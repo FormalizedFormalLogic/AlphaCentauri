@@ -15,7 +15,7 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "d2404ceff4a553e2650a734dc74799bdae31e54e",
+   "rev": "2272a83a169fff93513f906b2aa7b7277ed85e5a",
    "name": "Foundation",
    "manifestFile": "lake-manifest.json",
    "inputRev": "master",

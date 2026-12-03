@@ -17,7 +17,7 @@ open Interpretability Formula
 
 variable {α : Type*} {L : Language} [L.ReferenceableBy L] {T₀ T : Theory L}
 
-variable [L.DecidableEq] [Diagonalization T₀] [T₀ ⪯ T]
+variable [Diagonalization T₀] [T₀ ⪯ T]
   {𝔅 : Provability T₀ T} [𝔅.HBL] {𝔍 : Interpretability 𝔅} [𝔍.IL]
   {f : ProvabilityLogic.Realization α L} {A : Formula α}
 

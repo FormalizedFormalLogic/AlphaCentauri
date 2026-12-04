@@ -30,7 +30,7 @@ lemma matrixConj_elim [Entailment.Minimal 𝓢] :
 lemma matrixConj_intro [Entailment.Minimal 𝓢] {φ : F} :
     ∀ {k : ℕ} {v : Fin k → F}, (∀ i, 𝓢 ⊢ φ 🡒 v i) → 𝓢 ⊢ φ 🡒 Matrix.conj v
   | 0, _, _ => C_of_conseq verum
-  | _ + 1, v, h => right_K_intro (h 0) <| matrixConj_intro (v := Matrix.vecTail v) fun i ↦ h i.succ
+  | _ + 1, v, h => CK_of_C_of_C (h 0) <| matrixConj_intro (v := Matrix.vecTail v) fun i ↦ h i.succ
 
 lemma matrixConj_imp_matrixConj [Entailment.Cl 𝓢] {φ : F} {k : ℕ} {v u : Fin k → F}
     (h : ∀ i, 𝓢 ⊢ φ 🡒 v i 🡒 u i) : 𝓢 ⊢ φ 🡒 Matrix.conj v 🡒 Matrix.conj u := by

@@ -150,7 +150,7 @@ lemma shift_iterate_subst (w : SemitermVec V L n m) (φ : Semiformula V L n) :
     shift^[k] (φ.subst w) = (shift^[k] φ).subst (Semiterm.shift^[k] ⨟ w) := by
   induction k generalizing φ w with
   | zero => rfl
-  | succ k ih => simp [ih, Matrix.vecMap_vecMap_comp]
+  | succ k ih => simp [ih, Matrix.vecMap_vecMap_comp', Function.comp_def]
 
 @[simp]
 lemma free_and (φ ψ : Semiformula V L 1) : (φ ⋏ ψ).free = φ.free ⋏ ψ.free := by

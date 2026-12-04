@@ -111,7 +111,7 @@ end Formula
 
 open Interpretability Formula
 
-variable [L.DecidableEq] [Diagonalization T₀] [T₀ ⪯ T]
+variable [Diagonalization T₀] [T₀ ⪯ T]
   {𝔅 : Provability T₀ T} [𝔅.HBL] {𝔍 : Interpretability 𝔅} [𝔍.CL]
   {f : ProvabilityLogic.Realization α L} {𝔸 : FormulaSet α} {A : Formula α}
 

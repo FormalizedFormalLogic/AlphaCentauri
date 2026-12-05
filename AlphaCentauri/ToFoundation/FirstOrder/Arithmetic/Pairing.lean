@@ -134,7 +134,9 @@ lemma eq_of_envCode_eq {n m : ℕ} {v : Fin n → ℕ} {w : Fin m → ℕ} (h : 
 
 lemma envCode_injective {n : ℕ} : Function.Injective (envCode : (Fin n → ℕ) → ℕ) := by
   induction n with
-  | zero => exact fun _ _ _ ↦ Subsingleton.elim _ _
+  | zero =>
+    intro v w _
+    exact Subsingleton.elim _ _
   | succ n ih =>
     intro v w h
     obtain ⟨h₀, h₁⟩ := mkPair_inj.mp h
@@ -163,9 +165,13 @@ end envCode
 
 lemma exists_forall_mem_iff {s : Set ℕ} (hs : s.Finite) : ∃ c : ℕ, ∀ e : ℕ, e ∈ c ↔ e ∈ s := by
   induction s, hs using Set.Finite.induction_on with
-  | empty => exact ⟨0, by simp⟩
+  | empty =>
+    use 0
+    simp
   | @insert a s _ _ ih =>
     obtain ⟨c, hc⟩ := ih
-    exact ⟨insert a c, fun e ↦ by simp [hc]⟩
+    use insert a c
+    intro e
+    simp [hc]
 
 end FFL.FirstOrder.Arithmetic

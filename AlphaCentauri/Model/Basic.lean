@@ -277,6 +277,24 @@ instance oringStructure : ORingStructure I.carrier where
   mul a b := ⟨a.1 * b.1, I.mul_mem a.2 b.2⟩
   lt a b := a.1 < b.1
 
+@[simp]
+lemma zero_def : (0 : I.carrier) = ⟨0, I.zero_mem⟩ := rfl
+
+@[simp]
+lemma one_def : (1 : I.carrier) = ⟨1, I.one_mem⟩ := rfl
+
+@[simp]
+lemma mk_add_mk {a b : M} (ha : a ∈ I.carrier) (hb : b ∈ I.carrier) :
+    (⟨a, ha⟩ + ⟨b, hb⟩ : I.carrier) = ⟨a + b, I.add_mem ha hb⟩ := rfl
+
+@[simp]
+lemma mk_mul_mk {a b : M} (ha : a ∈ I.carrier) (hb : b ∈ I.carrier) :
+    (⟨a, ha⟩ * ⟨b, hb⟩ : I.carrier) = ⟨a * b, I.mul_mem ha hb⟩ := rfl
+
+@[simp]
+lemma mk_lt_mk {a b : M} (ha : a ∈ I.carrier) (hb : b ∈ I.carrier) :
+    (⟨a, ha⟩ : I.carrier) < ⟨b, hb⟩ ↔ a < b := Iff.rfl
+
 /-- `M` is an end extension of each of its closed cuts.
 - [HP98, Definition IV.1.3(2)] -/
 def endExtension : I.carrier ⊆ₑ M :=
@@ -293,6 +311,9 @@ def endExtension : I.carrier ⊆ₑ M :=
 
 @[simp]
 lemma endExtension_apply (x : I.carrier) : I.endExtension x = x.val := rfl
+
+@[simp]
+lemma range_endExtension_emb : Set.range I.endExtension.emb = I.carrier := Subtype.range_coe
 
 section
 

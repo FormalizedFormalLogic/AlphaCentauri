@@ -412,18 +412,6 @@ HSS25a:
     type: Repository
     title: arXiv
 
-Hor11:
-  type: Article
-  title: Theories of concatenation and essential undecidability (in Japanese)
-  author:
-  - Horihata, Yoshihiro
-  date: 2011
-  page-range: 18-35
-  parent:
-    type: Periodical
-    title: RIMS Kôkyûroku
-    volume: 1729
-
 Ign91:
   type: Report
   title: Partial conservativity and modal logics
@@ -779,23 +767,6 @@ Smi93a:
     title: Journal of Algebra
     volume: 159
     issue: 1
-
-Sve08:
-  type: Chapter
-  title: Weak Theories and Essential Incompleteness
-  author:
-  - Švejdar, Vítězslav
-  page-range: 213-224
-  date: 2008
-  parent:
-    type: Anthology
-    title: "The Logica Yearbook 2007: Proceedings of the Logica 07 International Conference"
-    editor:
-    - Peliš, Michal
-    date: 2008
-    publisher:
-      name: Philosophia
-      location: Prague
 
 Sve91:
   type: Article

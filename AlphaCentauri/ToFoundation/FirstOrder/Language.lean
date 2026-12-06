@@ -11,10 +11,12 @@ public import Mathlib.Logic.Encodable.Basic
 
 namespace FFL.FirstOrder.Language
 
-instance (C : Type*) [DecidableEq C] (k : ℕ) : DecidableEq (Constant.Func C k)
+variable (C : Type*) (L₁ L₂ : Language) (k : ℕ)
+
+instance [DecidableEq C] : DecidableEq (Constant.Func C k)
   | .const c, .const d => decidable_of_iff (c = d) (by simp)
 
-instance (C : Type*) [Encodable C] (k : ℕ) : Encodable (Constant.Func C k) where
+instance [Encodable C] : Encodable (Constant.Func C k) where
   encode | .const c => Encodable.encode c
   decode e :=
     match k with
@@ -22,18 +24,15 @@ instance (C : Type*) [Encodable C] (k : ℕ) : Encodable (Constant.Func C k) whe
     | _ + 1 => none
   encodek | .const c => by simp
 
-instance (C : Type*) [DecidableEq C] (k : ℕ) : DecidableEq ((constant C).Func k) :=
+instance [DecidableEq C] : DecidableEq ((constant C).Func k) :=
   inferInstanceAs (DecidableEq (Constant.Func C k))
 
-instance (C : Type*) (k : ℕ) : DecidableEq ((constant C).Rel k) :=
-  inferInstanceAs (DecidableEq PEmpty)
+instance : DecidableEq ((constant C).Rel k) := inferInstanceAs (DecidableEq PEmpty)
 
-instance (C : Type*) [Encodable C] (k : ℕ) : Encodable ((constant C).Func k) :=
+instance [Encodable C] : Encodable ((constant C).Func k) :=
   inferInstanceAs (Encodable (Constant.Func C k))
 
-instance (C : Type*) (k : ℕ) : Encodable ((constant C).Rel k) := inferInstanceAs (Encodable PEmpty)
-
-variable (L₁ L₂ : Language) (k : ℕ)
+instance : Encodable ((constant C).Rel k) := inferInstanceAs (Encodable PEmpty)
 
 instance [∀ k, DecidableEq (L₁.Func k)] [∀ k, DecidableEq (L₂.Func k)] :
     DecidableEq ((L₁.add L₂).Func k) :=

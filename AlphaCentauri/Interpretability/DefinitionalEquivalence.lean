@@ -41,6 +41,17 @@ lemma models_operatorIff_iff {k} {O O' : Semiformula.Operator L₁ k} :
       ∀ e : Fin k → V, (∀ i, D.val ![e i]) → (O.val e ↔ O'.val e) := by
   simp [models_iff, Function.comp_def, Matrix.constant_eq_singleton]
 
+omit [Nonempty V] in
+lemma id_rel_val_iff {k} {R : L₁.Rel k} {e : Fin k → V} :
+    ((DirectTranslation.id T).rel R).val e ↔ Tarski.Structure.rel R e := by
+  simp [id_rel_def, Semiformula.Operator.val, Semiformula.eval_rel, Function.comp_def]
+
+omit [Nonempty V] in
+lemma id_func_val_iff [Tarski.Structure.Eq L₁ V] {k} {f : L₁.Func k} {e : Fin (k + 1) → V} :
+    ((DirectTranslation.id T).func f).val e ↔ e 0 = Tarski.Structure.func f fun i ↦ e i.succ := by
+  simp [id_func_def, Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq,
+    Semiformula.eval_rel, Function.comp_def]
+
 end
 
 end DirectTranslation

@@ -458,6 +458,44 @@ lemma IsMapping.get_mem (h : IsMapping m) (hx : x ∈ domain m) :
 lemma IsMapping.get_uniq (h : IsMapping m) (hx : x ∈ domain m) (hy : ⟪x, y⟫ ∈ m) : y = h.get hx :=
     (h x hx).unique hy (by simp)
 
+namespace IsMapping
+
+open Classical in
+noncomputable def zget (m x : V) : V :=
+  if h : IsMapping m ∧ x ∈ domain m then IsMapping.get h.1 h.2 else 0
+
+protected lemma zget_mem (h : IsMapping m) (hx : x ∈ domain m) : ⟪x, zget m x⟫ ∈ m := by
+  simp [zget, h, hx]
+
+lemma zget_eq_of_mem (h : IsMapping m) (hi : ⟪x, y⟫ ∈ m) : zget m x = y :=
+  (h x (mem_domain_of_pair_mem hi)).unique (h.zget_mem (mem_domain_of_pair_mem hi)) hi
+
+lemma zget_prop_not (h : ¬IsMapping m ∨ x ∉ domain m) : zget m x = 0 := by
+  simp [zget, not_and_or.mpr h]
+
+private lemma zget_graph :
+    (∃ d ≤ 2 * m, d = domain m ∧
+      (IsMapping m ∧ x ∈ d → ⟪x, y⟫ ∈ m) ∧ (¬(IsMapping m ∧ x ∈ d) → y = 0)) ↔
+      y = zget m x := by
+  constructor
+  · rintro ⟨_, _, rfl, hp, hn⟩
+    by_cases hm : IsMapping m ∧ x ∈ domain m
+    · exact (hm.1 x hm.2).unique (hp hm) (hm.1.zget_mem hm.2)
+    · simpa [zget_prop_not (not_and_or.mp hm)] using hn hm
+  · rintro rfl
+    exact ⟨domain m, by simp, rfl, fun h ↦ h.1.zget_mem h.2,
+      fun h ↦ zget_prop_not (not_and_or.mp h)⟩
+
+instance zget_defined : 𝚺ᴬ₀-Function₂ (zget : V → V → V) via zgetDef := .mk fun v ↦ by
+  simpa [zgetDef, -not_and, not_and_or] using zget_graph (V := V)
+
+instance zget_definable : 𝚺ᴬ₀-Function₂ (zget : V → V → V) := zget_defined.to_definable
+
+instance zget_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Function₂ (zget : V → V → V) := zget_definable.of_zero
+
+end IsMapping
+
 @[simp]
 lemma IsMapping.empty : IsMapping (∅ : V) := by intro x; simp
 
@@ -761,30 +799,28 @@ lemma Seq.lt_lh_of_mem (h : Seq s) {i x} (hix : ⟪i, x⟫ ∈ s) : i < lh s := 
 
 noncomputable def seqCons (s x : V) : V := insert ⟪lh s, x⟫ s
 
-theorem znth_existsUnique (s i : V) :
-    ∃! x, (Seq s ∧ i < lh s → ⟪i, x⟫ ∈ s) ∧ (¬(Seq s ∧ i < lh s) → x = 0) := by
-  by_cases h : Seq s ∧ i < lh s
-  · simpa [h] using h.1.nth_exists_uniq h.2
-  · simp [h]
+open Classical in
+noncomputable def znth (s i : V) : V := if Seq s then IsMapping.zget s i else 0
 
-noncomputable def znth (s i : V) : V := Classical.choose! (znth_existsUnique s i)
+protected lemma Seq.znth (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s := by
+  simpa [znth, h] using h.isMapping.zget_mem (h.lt_lh_iff.mp hi)
 
-protected lemma Seq.znth (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s :=
-    Classical.choose!_spec (znth_existsUnique s i) |>.1 ⟨h, hi⟩
+lemma Seq.znth_eq_of_mem (h : Seq s) (hi : ⟪i, x⟫ ∈ s) : znth s i = x := by
+  simpa [znth, h] using h.isMapping.zget_eq_of_mem hi
 
-lemma Seq.znth_eq_of_mem (h : Seq s) (hi : ⟪i, x⟫ ∈ s) : znth s i = x :=
-  h.isMapping.uniq (h.znth (h.lt_lh_of_mem hi)) hi
+lemma znth_prop_not (h : ¬Seq s ∨ lh s ≤ i) : znth s i = 0 := by
+  rcases h with hs | hi
+  · simp [znth, hs]
+  · by_cases hs : Seq s
+    · have hx : i ∉ domain s := by simpa [hs.domain_eq] using not_lt_of_ge hi
+      simpa [znth, hs] using IsMapping.zget_prop_not (m := s) (x := i) (Or.inr hx)
+    · simp [znth, hs]
 
-lemma znth_prop_not (h : ¬Seq s ∨ lh s ≤ i) : znth s i = 0 :=
-  Classical.choose!_spec (znth_existsUnique s i) |>.2 (by simpa [-not_and, not_and_or] using h)
-
-private lemma znth_graph :
-    (∃ l ≤ 2 * s, l = lh s ∧ (Seq s ∧ i < l → ⟪i, x⟫ ∈ s) ∧ (¬(Seq s ∧ i < l) → x = 0)) ↔
-      x = znth s i := by
-  simp [znth, Classical.choose!_eq_iff_right]
+private lemma znth_graph : (Seq s → x = IsMapping.zget s i) ∧ (¬Seq s → x = 0) ↔ x = znth s i := by
+  by_cases hs : Seq s <;> simp [znth, hs]
 
 instance znth_defined : 𝚺ᴬ₀-Function₂ (znth : V → V → V) via znthDef := .mk fun v ↦ by
-  simpa [znthDef, -not_and, not_and_or] using znth_graph (V := V)
+  simpa [znthDef] using znth_graph (V := V)
 
 instance znth_definable : 𝚺ᴬ₀-Function₂ (znth : V → V → V) := znth_defined.to_definable
 

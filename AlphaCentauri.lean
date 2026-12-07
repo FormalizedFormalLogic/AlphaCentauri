@@ -208,7 +208,10 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
+public import AlphaCentauri.ToFoundation.FirstOrder.Decidability
+public import AlphaCentauri.ToFoundation.FirstOrder.FiniteModel
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
+public import AlphaCentauri.ToFoundation.FirstOrder.Language
 public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToFoundation.FirstOrder.Theory

@@ -54,11 +54,13 @@ public import AlphaCentauri.Calculus.Induction.Theory
 public import AlphaCentauri.Calculus.Induction.Witnessing
 public import AlphaCentauri.Calculus.Instantiation
 public import AlphaCentauri.Interpretability.Basic
+public import AlphaCentauri.Interpretability.DefinitionalEquivalence
 public import AlphaCentauri.Interpretability.Feferman
 public import AlphaCentauri.Interpretability.Formalized
 public import AlphaCentauri.Interpretability.Henkin
 public import AlphaCentauri.Interpretability.HenkinTruth
 public import AlphaCentauri.Interpretability.InterpretationExistence
+public import AlphaCentauri.Interpretability.NotInterprets
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Formula

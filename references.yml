@@ -623,6 +623,20 @@ Moh11:
       name: Cambridge University Press
       location: Cambridge
 
+Mur24a:
+  type: Article
+  title: A weak theory of building blocks
+  author:
+  - Murwanashyaka, Juvenal
+  date: 2024
+  page-range: 233-254
+  serial-number:
+    doi: "10.1002/malq.202300015"
+  parent:
+    type: Periodical
+    title: Mathematical Logic Quarterly
+    volume: 70
+
 MV20:
   type: Article
   title: Interpretability logics and generalized {Veltman} semantics

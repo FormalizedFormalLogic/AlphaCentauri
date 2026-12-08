@@ -193,10 +193,10 @@ lemma IsDownwardClosed.mulCore (hI : IsDownwardClosed I) : IsDownwardClosed (mul
   intro y hy
   obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp hz
   have h := hxs y hy
-  rw [RobinsonQPlus.mul_add] at h
+  rw [show c + (z + 1) = z + (c + 1) by ac_rfl, RobinsonQPlus.mul_add] at h
   by_cases hc : y * (c + 1) = 0
   · simpa [hc] using h
-  · exact hI _ _ (lt_of_not_zero hc) h
+  · exact hI _ _ (RobinsonQPlus.lt_add_of_ne_zero hc) h
 
 /-- The closed cut `cutClosure I` of an inductive set `I`.
 - [HP98, Lemma V.5.9, Lemma V.5.10] -/
@@ -533,17 +533,12 @@ lemma zero_or_succ_of_mem_domain (hx : x ∈ domain) : x = 0 ∨ ∃ y ∈ domai
     exact ⟨isPredecessorClosed_domain y hx, rfl⟩
 
 lemma lt_iff_of_mem_domain (hx : x ∈ domain) (hy : y ∈ domain) :
-    x < y ↔ ∃ c ∈ domain, x + (c + 1) = y := by
+    x < y ↔ ∃ c ∈ domain, c + (x + 1) = y := by
   constructor
   · intro h
-    obtain ⟨c, hc⟩ := Arithmetic.lt_def.mp h
-    have h₁ : c + 1 ∈ summandClosedSet := mem_summandClosedSet_of_add_mem (c := x) (hc ▸ hy.1.1.1)
-    obtain ⟨hA, hC, -⟩ := mem_baseSet_of_mem_domain hx
-    have h₂ : (c + 1) + x ∈ domain := by
-      rw [← h₁.1.1.2.2.2.1 x hA hC, hc]
-      exact hy
+    obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp h
     use c
-    exact ⟨isPredecessorClosed_domain c (mem_domain_of_add_mem h₂ hx), hc⟩
+    exact ⟨mem_domain_of_add_mem hy (isInductive_domain.2 x hx), rfl⟩
   · rintro ⟨c, -, hc⟩
     apply Arithmetic.lt_def.mpr
     use c
@@ -729,7 +724,6 @@ lemma isInductive_irreflexiveSet : IsInductive (irreflexiveSet : Set V) := by
     rw [Arithmetic.add_succ] at hc
     apply Arithmetic.lt_def.mpr
     use c
-    rw [show x + (c + 1) = x + 1 + c by ac_rfl]
     exact succ_inj hc
 
 lemma isInductive_zeroMulSet : IsInductive (zeroMulSet : Set V) := by
@@ -782,11 +776,13 @@ lemma mul_comm_of_mem_domain {y : V} (hx : x ∈ (domain V).carrier)
 lemma exists_succ_mem_domain_of_lt {y : V} (hy : y ∈ (domain V).carrier) (h : x < y) :
     ∃ c, c + 1 ∈ (domain V).carrier ∧ c + 1 < y + 1 ∧ x + (c + 1) = y := by
   obtain ⟨c, hc⟩ := Arithmetic.lt_def.mp h
+  rw [show c + (x + 1) = (c + 1) + x by ac_rfl] at hc
   have h₁ : c + 1 = y ∨ c + 1 < y := by
-    rw [← hc, RobinsonQPlus.add_comm x]
+    rw [← hc]
     rcases zero_or_succ x with rfl | ⟨x, rfl⟩
     · exact Or.inl Arithmetic.add_zero.symm
-    · exact Or.inr <| lt_of_not_zero (Arithmetic.succ_ne_zero x)
+    · exact Or.inr <| RobinsonQPlus.lt_add_of_ne_zero (Arithmetic.succ_ne_zero x)
+  rw [RobinsonQPlus.add_comm] at hc
   use c
   rcases h₁ with h₁ | h₁
   · exact ⟨h₁ ▸ hy, h₁ ▸ RobinsonQPlus.lt_succ_self _, hc⟩
@@ -806,7 +802,7 @@ lemma mul_lt_mul_of_mem_domain {y z : V} (hx : x ∈ (domain V).carrier)
   have h₁ : (x + (c + 1)) * (z + 1) = x * (z + 1) + (z + 1) * (c + 1) := by
     rw [mul_comm_of_mem_domain hy hz, RobinsonQPlus.mul_add, mul_comm_of_mem_domain hz hx]
   rw [h₁]
-  apply lt_of_not_zero
+  apply RobinsonQPlus.lt_add_of_ne_zero
   rw [Arithmetic.mul_succ, Arithmetic.add_succ]
   exact Arithmetic.succ_ne_zero _
 

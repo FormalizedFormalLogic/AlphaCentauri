@@ -80,6 +80,12 @@ protected lemma zero_eq_or_lt (x : M) : 0 = x ∨ 0 < x := by
   · exact Or.inl rfl
   · exact Or.inr <| RobinsonQPlus.zero_lt_succ x
 
+protected lemma lt_add_of_ne_zero (h : y ≠ 0) : x < x + y := by
+  obtain ⟨c, rfl⟩ := exists_succ_of_ne_zero h
+  apply Arithmetic.lt_def.mpr
+  use c
+  ac_rfl
+
 protected lemma eq_or_lt_of_lt_succ (h : y < x + 1) : y = x ∨ y < x := by
   obtain ⟨c, hc⟩ := Arithmetic.lt_def.mp h
   rw [Arithmetic.add_succ] at hc
@@ -88,7 +94,8 @@ protected lemma eq_or_lt_of_lt_succ (h : y < x + 1) : y = x ∨ y < x := by
   · apply Or.inr
     apply Arithmetic.lt_def.mpr
     use c
-    exact succ_inj hc
+    rw [← succ_inj hc]
+    ac_rfl
 
 protected lemma succ_eq_or_lt_of_lt (h : x < y) : x + 1 = y ∨ x + 1 < y := by
   obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp h

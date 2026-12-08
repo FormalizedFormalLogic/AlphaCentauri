@@ -16,7 +16,7 @@ namespace ProvabilityAbstraction
 open FFL.Entailment Diagonalization Provability
 
 variable
-  {L : Language} [L.ReferenceableBy L] [L.DecidableEq]
+  {L : Language} [L.ReferenceableBy L]
   {T₀ T : Theory L} [Diagonalization T₀] [T₀ ⪯ T] (𝔅 : Provability T₀ T) [𝔅.HBL]
 
 /-- $T_0$ proves that $\mathrm{Con}_{\mathfrak{B}}$ implies the unprovability of

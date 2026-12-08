@@ -60,7 +60,9 @@ public import AlphaCentauri.Interpretability.Formalized
 public import AlphaCentauri.Interpretability.Henkin
 public import AlphaCentauri.Interpretability.HenkinTruth
 public import AlphaCentauri.Interpretability.InterpretationExistence
+public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import AlphaCentauri.Interpretability.NotInterprets
+public import AlphaCentauri.Interpretability.R0
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Formula
@@ -207,6 +209,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
@@ -226,6 +229,7 @@ public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
 public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
+public import AlphaCentauri.ToMathlib.Data.Fintype.EquivFin
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

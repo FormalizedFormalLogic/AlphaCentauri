@@ -5,8 +5,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
 
 /-!
 # Local finite satisfiability of $\mathsf{R}_0$
-
-$\mathsf{R}_0$ is locally finitely satisfiable, so that it does not interpret $\mathsf{Q}$.
 -/
 
 @[expose] public section
@@ -20,7 +18,7 @@ def Truncation (N : ℕ) : Type := Fin (N + 1)
 
 namespace Truncation
 
-variable {N : ℕ}
+variable {N : ℕ} {x y : Truncation N}
 
 /-- The smaller of `n` and `N`. -/
 def of (N n : ℕ) : Truncation N := ⟨min n N, by omega⟩
@@ -34,33 +32,23 @@ instance : ORingStructure (Truncation N) where
   mul x y := of N (x.val * y.val)
   lt x y := x.val < y.val
 
-lemma ext_iff {x y : Truncation N} : x = y ↔ x.val = y.val := Fin.ext_iff
+lemma ext_iff : x = y ↔ x.val = y.val := Fin.ext_iff
 
 @[grind =]
-lemma lt_iff {x y : Truncation N} : x < y ↔ x.val < y.val := Iff.rfl
+lemma lt_iff : x < y ↔ x.val < y.val := Iff.rfl
 
 @[simp, grind =]
 lemma val_of (n : ℕ) : (of N n).val = min n N := rfl
 
-lemma of_add_of (n m : ℕ) : of N n + of N m = of N (n + m) := by
-  change of N (min n N + min m N) = of N (n + m)
-  simp only [ext_iff, val_of]
-  omega
+lemma of_add_of (n m : ℕ) : of N n + of N m = of N (n + m) :=
+  Fin.ext <| show min (min n N + min m N) N = min (n + m) N by omega
 
 private lemma of_mul_of (n m : ℕ) : of N n * of N m = of N (n * m) := by
-  have h (a : ℕ) {b : ℕ} (hb : 0 < b) : min (min a N * b) N = min (a * b) N := by
-    rcases le_total a N with h | h
-    · simp [h]
-    · simp [h, Nat.le_mul_of_pos_right _ hb, h.trans <| Nat.le_mul_of_pos_right _ hb]
-  change of N (min n N * min m N) = of N (n * m)
-  simp only [ext_iff, val_of]
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · simp
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  rw [h n (by omega), mul_comm, h m hn, mul_comm]
+  have h (a b : ℕ) : min (min a N * b) N = min (a * b) N := by
+    rcases b.eq_zero_or_pos with rfl | hb
+    · simp
+    rw [← Nat.mul_min_mul_right, min_assoc, min_eq_right (Nat.le_mul_of_pos_right N hb)]
+  exact Fin.ext <| show min (min n N * min m N) N = min (n * m) N by rw [h, mul_comm, h, mul_comm]
 
 @[simp]
 lemma numeral_eq : (n : ℕ) → (ORingStructure.numeral n : Truncation N) = of N n
@@ -70,7 +58,7 @@ lemma numeral_eq : (n : ℕ) → (ORingStructure.numeral n : Truncation N) = of 
     rw [ORingStructure.numeral, numeral_eq (n + 1)]
     exact of_add_of (n + 1) 1
 
-private lemma lt_of_iff_exists {n : ℕ} (h : n ≤ N) {x : Truncation N} :
+private lemma lt_of_iff_exists {n : ℕ} (h : n ≤ N) :
     x < of N n ↔ ∃ i < n, x = of N i := by
   simp only [lt_iff, ext_iff, val_of]
   constructor
@@ -90,8 +78,7 @@ theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitel
   apply Theory.LocallyFinitelySatisfiable.of_eventually Truncation
   rintro σ ⟨⟩
   case equal h =>
-    have (N : ℕ) : (Truncation N)↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
-    exact .of_forall fun N ↦ models_theory_iff.mp (this N) _ h
+    exact .of_forall fun N ↦ Theory.models (Truncation N) (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) h
   case Ω₁ n m => simp [models_iff, Truncation.of_add_of]
   case Ω₂ n m => simp [models_iff, Truncation.of_mul_of]
   case Ω₃ n =>

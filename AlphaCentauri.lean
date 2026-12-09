@@ -63,7 +63,9 @@ public import AlphaCentauri.Interpretability.Henkin
 public import AlphaCentauri.Interpretability.HenkinTruth
 public import AlphaCentauri.Interpretability.ISigma0
 public import AlphaCentauri.Interpretability.InterpretationExistence
+public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import AlphaCentauri.Interpretability.NotInterprets
+public import AlphaCentauri.Interpretability.R0
 public import AlphaCentauri.Interpretability.Restriction
 public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.Interpretability.Shortening
@@ -215,6 +217,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair

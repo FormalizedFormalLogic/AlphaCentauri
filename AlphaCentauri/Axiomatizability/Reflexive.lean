@@ -3,6 +3,7 @@ module
 public import Foundation.FirstOrder.Incompleteness.Second
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.Bootstrapping.Proof.ReadableSoundness
 public import AlphaCentauri.Bootstrapping.Proof.ComplexitySoundness
 public import AlphaCentauri.Bootstrapping.Proof.LocalReflection
@@ -118,6 +119,11 @@ theorem Peano.reflexive : 𝗣𝗔.Reflexive := Peano.essentiallyReflexive.refle
 - [HP98, Corollary III.2.24] -/
 theorem Peano.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗣𝗔 :=
   not_finiteAxiomatizable_of_reflexive Peano.reflexive
+
+theorem Peano.provable_con_RobinsonQ : 𝗣𝗔 ⊢ 𝗤.consistent.val := by
+  have h : 𝗣𝗔 ∪ 𝗤 ⪯ 𝗣𝗔 := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
+  exact h.wk <| Peano.essentiallyReflexive _ Set.subset_union_left _ Set.subset_union_right
+    RobinsonQ.finite
 
 /-- Every consistent extension of `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1] -/

@@ -388,6 +388,7 @@ lemma le_exp_exp_of_nth_le_exp_exp (hc : 1 ≤ c) (hl : len w = len v)
           (hG' (LocallyDelta0Function.var 1))))
     exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const W) hbody).of_iff
       fun u ↦ by
+        simp only [Matrix.cons_val_zero]
         constructor
         · intro H w hw hl h; exact H w hw hl fun i hi ↦ h i hi.le hi
         · intro H w hw hl h; exact H w hw hl fun i _ hi ↦ h i hi
@@ -519,7 +520,7 @@ private lemma phi_iff (param : Fin arity → V) (C pr : V) :
         t = ^func k f v ∧ y = c.func param k f v w) ) := by
   constructor
   · rintro ⟨ht, H⟩
-    use π₁ pr, by simp, π₂ pr, by simp, by simp, ht
+    refine ⟨π₁ pr, by simp, π₂ pr, by simp, by simp, ht, ?_⟩
     rcases H with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, w, ⟨hk, hw⟩, hk, rfl⟩)
     · disj 1; exact ⟨z, by simp⟩
     · disj 2; exact ⟨x, by simp⟩
@@ -775,14 +776,16 @@ lemma courseOfValuesResult_locallyDelta0 :
 lemma courseOfValuesResult_bvar (z : V) : c.courseOfValuesResult param (^#z) = c.bvar param z := by
   have e : c.courseOfValues.val param (^#z) (c.courseOfValues.table param (^#z)) =
       c.bvar param z := by simp [courseOfValues, qqBvar]
-  rw [courseOfValuesResult,
-    c.courseOfValues.result_eq_val (e.le.trans (c.bvar_le_bound param z)), e]
+  have hle := c.bvar_le_bound param z
+  rw [← e] at hle
+  rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]
 
 lemma courseOfValuesResult_fvar (x : V) : c.courseOfValuesResult param (^&x) = c.fvar param x := by
   have e : c.courseOfValues.val param (^&x) (c.courseOfValues.table param (^&x)) =
       c.fvar param x := by simp [courseOfValues, qqFvar]
-  rw [courseOfValuesResult,
-    c.courseOfValues.result_eq_val (e.le.trans (c.fvar_le_bound param x)), e]
+  have hle := c.fvar_le_bound param x
+  rw [← e] at hle
+  rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]
 
 lemma courseOfValuesResult_func (hk : k = len v) :
     ∃ w, len w = k ∧ (∀ i < k, w.[i] = c.courseOfValuesResult param v.[i]) ∧
@@ -798,8 +801,8 @@ lemma courseOfValuesResult_func (hk : k = len v) :
       c.func param k f v w := by simp [courseOfValues, qqFunc, w]
   have hle := c.func_le_bound param k f v w hk hw.symm fun i hi ↦ by
     rw [hwv i hi]; exact c.courseOfValuesResult_le_bound param _
-  exact ⟨w, hw, hwv, by
-    rw [courseOfValuesResult, c.courseOfValues.result_eq_val (e.le.trans hle), e]⟩
+  rw [← e] at hle
+  exact ⟨w, hw, hwv, by rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]⟩
 
 private lemma limSeq_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta0Function f) :
     LocallyDelta0Function fun w : Fin n → V ↦ (c.construction L).limSeq param (f w) := by
@@ -1349,7 +1352,7 @@ lemma IsSemiterm.fvar (n x : V) :
 
 @[simp]
 lemma IsSemiterm.func : IsSemiterm L n (^func k f v) ↔ L.IsFunc k f ∧ IsSemitermVec L k n v := by
-  rw [IsSemiterm.def, IsUTerm.func_iff]
+  simp only [IsSemiterm.def, IsUTerm.func_iff]
   constructor
   · rintro ⟨⟨hf, hbv⟩, hv⟩
     exact ⟨hf, hbv, by
@@ -1358,7 +1361,7 @@ lemma IsSemiterm.func : IsSemiterm L n (^func k f v) ↔ L.IsFunc k f ∧ IsSemi
       simpa [hbv, hi] using listMaxss_le_iff.mp this i (by simp [hbv, hi])⟩
   · rintro ⟨hf, h⟩
     exact ⟨⟨hf, h.isUTerm⟩, by
-      rw [termBV_func hf h.isUTerm]
+      simp only [hf, h.isUTerm, termBV_func]
       apply listMaxss_le_iff.mpr
       intro i hi
       have hi : i < k := by simpa [hf, h.isUTerm] using hi

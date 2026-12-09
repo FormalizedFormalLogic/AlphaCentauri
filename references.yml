@@ -886,6 +886,23 @@ Ver92:
   date: 1992
   note: Unpublished manuscript
 
+Vis14a:
+  type: Chapter
+  title: Why the theory R is special
+  author:
+  - Visser, Albert
+  page-range: 7-23
+  date: 2014
+  parent:
+    type: Anthology
+    title: "Foundational Adventures: Essays in Honour of Harvey Friedman"
+    editor:
+    - Tennant, Neil
+    date: 2014
+    publisher:
+      name: College Publications
+      location: London
+
 Vis26:
   type: Article
   title: From numbers to container strings

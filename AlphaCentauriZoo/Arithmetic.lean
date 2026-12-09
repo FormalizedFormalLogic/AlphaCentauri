@@ -128,14 +128,29 @@ def vertices (relations : Array Relation) : MetaM (Array Expr) := do
       unless ← vs.anyM (withReducible <| isDefEq e ·) do vs := vs.push e
   return vs
 
+/-- The theories `T` and `U` of the union `T ∪ U`, which elaborates to `max T U`. -/
+def unionParts? (e : Expr) : Option (Expr × Expr) := do
+  let_expr Max.max _ _ a b := e | none
+  return (a, b)
+
 /-- `T` is weaker than `T ∪ U` and `U ∪ T`, whenever both theories are vertices. -/
 def unionRelations (vs : Array Expr) : MetaM (Array Relation) := do
   let mut found := #[]
   for v in vs do
-    let_expr Union.union _ _ a b := v | continue
+    let some (a, b) := unionParts? v | continue
     for e in [a, b] do
       if let some w ← vs.findM? (withReducible <| isDefEq e ·) then
         found := found.push ⟨w, v, .sub, `Set.subset_union_left⟩
+  return found
+
+/-- The unions `T ∪ U` among `vs` of two vertices, as the indices of `T ∪ U`, `T` and `U`. -/
+def unions (vs : Array Expr) : MetaM (Array (Nat × Nat × Nat)) := do
+  let mut found := #[]
+  for i in [0:vs.size] do
+    let some (a, b) := unionParts? vs[i]! | continue
+    let some j ← (List.range vs.size).findM? (withReducible <| isDefEq a vs[·]!) | continue
+    let some k ← (List.range vs.size).findM? (withReducible <| isDefEq b vs[·]!) | continue
+    found := found.push (i, j, k)
   return found
 
 /--
@@ -222,6 +237,8 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
       proved := proved.insert ⟨a, b, r.type⟩
   let omitted := (vs.zip names).filterMap fun (v, n) =>
     if omittedHeads.any v.isAppOf then some n else none
+  proved := proved.withUnions <|
+    (← unions vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
   match proved.diagram conjectured (!omitted.contains ·) with
   | .ok d => return d
   | .error msg => throwError msg

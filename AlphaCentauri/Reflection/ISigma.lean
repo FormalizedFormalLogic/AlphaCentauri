@@ -21,7 +21,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open _root_.FFL.Entailment ProvabilityAbstraction
 
-variable {k m n : ℕ}
+variable {k m n s : ℕ}
 
 /-- For $n \le k$, $\mathsf{I}\Sigma_{k+1}$ proves the local reflection principle of
 $\mathsf{I}\Sigma_n$ for prenex $\Pi_{k+3}$ sentences.
@@ -40,21 +40,29 @@ theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) :
     (by simpa [models_iff, standardProvability_def, -Bounding.Prenex.val_piInv] using hp)
   simpa [models_iff] using this
 
-/-- $\mathsf{I}\Sigma_{k+1}$ proves the uniform reflection principle of $\mathsf{EA}$ for prenex
-$\Pi_{k+3}$ formulas.
+/-- For $s \le k + 3$, $\mathsf{I}\Sigma_{k+1}$ proves the uniform reflection principle of
+$\mathsf{EA}$ for prenex $\Pi_s$ formulas.
 - [Bek05, Theorem 7]
 - [Lei83] -/
-theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (k : ℕ) :
-    𝗜𝚺 (k + 1) ⊢* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] 𝗘𝗔 := by
+theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (hs : s ≤ k + 3) :
+    𝗜𝚺 (k + 1) ⊢* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] 𝗘𝗔 := by
   intro σ hσ
-  obtain ⟨m, _, ⟨φ, rfl⟩, rfl⟩ := mem_uniformReflectionOn_iff.mp hσ
+  obtain ⟨m, φ, hφ, rfl⟩ := mem_uniformReflectionOn_iff.mp hσ
+  obtain ⟨_, ⟨ψ, rfl⟩, hψ⟩ := hφ.exists_eval_iff_of_le hs
+  have himp : 𝗘𝗔 ⊢ ∀¹* (φ 🡒 ψ.val) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
+    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
+      LogicalConnective.Prop.arrow_eq]
+    intro e
+    exact (hψ V e _).mp
   apply Arithmetic.complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
   rw [models_iff, models_uniformReflectionSchema_iff]
   intro v hv
+  apply (hψ V v Empty.elim).mpr
   exact Bootstrapping.models_of_provable_substNumerals
-    Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic φ v hv
+    Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v
+    (Bootstrapping.provable_substNumerals_of_provable_imp himp hv)
 
 theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 k) := by

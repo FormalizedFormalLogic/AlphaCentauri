@@ -201,7 +201,7 @@ lemma allItr_subst_fvar {k : ℕ} (c : V) (B : Semiformula V L (1 + k)) :
           else Semiterm.fvar c) := by
   induction k with
   | zero =>
-    simp only [allItr_zero]
+    rw [allItr_zero]
     congr 1
     funext j
     obtain rfl := Subsingleton.elim j 0
@@ -292,7 +292,7 @@ lemma tprovable_unique_specialize (d A : Semiformula V L 1) (c y : V) :
 theorem definesElement_exists (d A : Semiformula V L 1) [𝗘𝗤 L ⪯ T] :
     T.internalize V ⊢ definesElement d A 🡒 ∃¹ (d ⋏ A) := by
   unfold definesElement
-  refine FiniteContext.emptyPrf <| TProof.exs_imp_exs! (Γ := []) <| FiniteContext.of ?_
+  apply FiniteContext.emptyPrf <| TProof.exs_imp_exs! (Γ := []) <| FiniteContext.of ?_
   have h₁ : T.internalize V ⊢ ∀¹ (uniqueAt d.shift A.shift 0) 🡒
         d.free 🡒 (A.free 🡘 Semiformula.equal (Semiterm.fvar 0) (Semiterm.fvar 0)) :=
     tprovable_unique_specialize d.shift A.shift 0 0

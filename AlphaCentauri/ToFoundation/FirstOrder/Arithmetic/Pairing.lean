@@ -39,12 +39,13 @@ lemma mkPair_inj {a b a' b' : ℕ} : mkPair a b = mkPair a' b' ↔ a = a' ∧ b 
   constructor
   · intro h
     have : a + b = a' + b' := by
-      simp only [mkPair] at h
+      unfold mkPair at h
       rcases lt_trichotomy (a + b) (a' + b') with h' | h' | h'
       · nlinarith
       · exact h'
       · nlinarith
-    simp only [mkPair, this] at h
+    unfold mkPair at h
+    rw [this] at h
     omega
   · rintro ⟨rfl, rfl⟩
     rfl
@@ -59,13 +60,13 @@ lemma left_lt_mkPair (a b : ℕ) : a < mkPair a b := by
 
 @[simp, grind .]
 lemma right_lt_mkPair (a b : ℕ) : b < mkPair a b := by
-  simp only [mkPair]
+  unfold mkPair
   nlinarith
 
 @[grind ←]
 lemma mkPair_le_mkPair {a b a' b' : ℕ} (ha : a ≤ a') (hb : b ≤ b') :
     mkPair a b ≤ mkPair a' b' := by
-  simp only [mkPair]
+  unfold mkPair
   gcongr
 
 @[simp, grind =]

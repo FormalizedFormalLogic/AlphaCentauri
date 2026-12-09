@@ -83,19 +83,17 @@ private lemma Peano.consistent_of_models {V : Type*} [ORingStructure V] [V↓[�
     rcases mem_bitInsert_iff.mp hr with rfl | hr
     · exact ⟨⊥, by simp, rfl⟩
     · obtain ⟨φ, hφ, rfl⟩ := LK2.Derivation.Sequent.mem_quote_iff'.mp hr
-      simp only [Derivation.negatedAxioms, List.mem_toFinset, Finset.mem_image] at hφ
-      obtain ⟨τ, hτ, rfl⟩ := hφ
-      exact ⟨∼τ, by simpa using hN τ hτ, by simp [Sentence.quote_def]⟩
+      obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.mp hφ
+      exact ⟨∼τ, by simpa using hN τ (List.mem_toFinset.mp hτ), by simp [Sentence.quote_def]⟩
   have hσ' := LK2.Derivation.Sequent.mem_quote_iff.mp (by simpa [Sentence.quote_def] using hσ :
     (⌜(σ : Proposition ℒₒᵣ)⌝ : V) ∈
       (⌜insert (⊥ : Proposition ℒₒᵣ) (Derivation.negatedAxioms l)⌝ : V))
-  simp only [Derivation.negatedAxioms, Finset.mem_insert, List.mem_toFinset,
-    Finset.mem_image] at hσ'
-  rcases hσ' with hσ' | ⟨τ, hτ, hτσ⟩
+  rcases Finset.mem_insert.mp hσ' with hσ' | hσ'
   · obtain rfl : σ = ⊥ := by simpa using hσ'
     simp at hmodel
-  · obtain rfl : σ = ∼τ := Rewriting.emb_injective (by simpa using hτσ.symm)
-    simp [hl τ hτ] at hmodel
+  · obtain ⟨τ, hτ, hτσ⟩ := Finset.mem_image.mp hσ'
+    obtain rfl : σ = ∼τ := Rewriting.emb_injective (by simpa using hτσ.symm)
+    simp [hl τ (List.mem_toFinset.mp hτ)] at hmodel
 
 /-- `𝗣𝗔` is essentially reflexive.
 - [Lin97, Corollary 1.8]

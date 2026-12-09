@@ -148,7 +148,7 @@ private lemma hierarchy_sigma_all {ξ : Type} {k m : ℕ} {φ : ArithmeticSemifo
 - [HP98, Remark I.1.77] -/
 lemma hierarchy_of_tarski {s : ℕ} {σ : ArithmeticSentence} (hσ : σ ∈ tarski) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (s + 3) σ := by
-  simp only [tarski, Set.mem_insert_iff, Set.mem_singleton_iff] at hσ
+  unfold tarski at hσ
   rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   simp [hierarchy_sigma_all, Bounding.Hierarchy.iff_iff, Bounding.Hierarchy.dummy_pi,

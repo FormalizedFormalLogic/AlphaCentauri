@@ -162,8 +162,10 @@ lemma substs_rel_val {k : ℕ} (R : L₂.Rel k) {c v : V} (hc : IsSemiterm L₂ 
       subst L₂ ?[c] (^rel (k : V) ⌜R⌝ v) = (Semiformula.rel R u).val := by
   have hw : IsSemitermVec L₂ (1 : V) 0 ?[c] := by simp [hc]
   obtain ⟨u, hu⟩ := exists_termVec (IsSemitermVec.termSubstVec hw hv)
-  refine ⟨u, fun i ↦ ?_, ?_⟩
-  · rw [← nth_termSubstVec hv.isUTerm (by simp), ← hu]
+  use u
+  and_intros
+  · intro i
+    rw [← nth_termSubstVec hv.isUTerm (by simp), ← hu]
     simp
   · rw [substs_rel (codeIn_rel_quote R) hv.isUTerm, Semiformula.rel_val, hu]
 
@@ -374,14 +376,12 @@ lemma derivable_insert_translate_substs (hT : IsTable L₁ L₂ tbl) {t b p Θ :
     IsFormulaSet.insert_iff.mpr ⟨hn₁, IsFormulaSet.insert_iff.mpr ⟨hn₂, hΘ⟩⟩
   have hXs := Derivable.wk (IsFormulaSet.insert_iff.mpr ⟨hX', hs⟩) (by
     intro x hx
-    simp at hx ⊢
-    tauto) hX
+    grind [mem_bitInsert_iff]) hX
   have hIs := Derivable.wk (IsFormulaSet.insert_iff.mpr
     ⟨IsSemiformula.iff.mpr ⟨hX', hY'⟩, hs⟩) (by
     intro x hx
-    simp only [substHyp, mem_bitInsert_iff] at hx ⊢
     have := @hD x
-    grind) hI
+    grind [substHyp, mem_bitInsert_iff]) hI
   exact derivable_of_iff_mp (⟨_, hX'⟩ : Formula V L₁) ⟨_, hY'⟩ hIs hXs
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
@@ -411,8 +411,7 @@ lemma derivable_exs_body (hT : IsTable L₁ L₂ tbl) {p b s : V} (hs : IsFormul
     (mem_bitInsert_iff.mpr (Or.inr (mem_bitInsert_iff.mpr (Or.inr hn))))
   have d₂ := Derivable.wk (IsFormulaSet.insert_iff.mpr ⟨hB, hs'⟩) (by
     intro x hx
-    simp at hx ⊢
-    tauto) hd
+    grind [mem_bitInsert_iff]) hd
   have h₁ : Derivable S (insert (substs1 L₁ (^&b) (tbl.[0] ^⋏ translate L₁ L₂ tbl p)) s) := by
     rw [hmem]
     exact Derivable.and_m (mem_bitInsert_iff.mpr (Or.inl rfl)) d₁ d₂
@@ -475,9 +474,8 @@ lemma derivable_exs_definesElement
     IsFormulaSet.insert_iff.mpr ⟨IsSemiformula.exs.mpr (by simpa using hδE), hΘ⟩
   exact Derivable.wk hF (by
     intro x hx
-    simp only [mem_bitInsert_iff] at hx ⊢
     have := @hD x
-    grind) h₁
+    grind [mem_bitInsert_iff]) h₁
 
 lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {Γ p t : V}
@@ -540,43 +538,43 @@ theorem TranslatedDerivable.of_derivable
   subst hds
   apply Derivation.induction1 𝚺 (P := fun d ↦ TranslatedDerivable S L₂ tbl (fstIdx d)) ?_ hd
   · intro s hs p hp hn
-    simp only [fstIdx_axL]
+    rw [fstIdx_axL]
     exact translated_em hT hs hp hn
   · intro s hs hv
-    simp only [fstIdx_verumIntro]
+    rw [fstIdx_verumIntro]
     exact translated_verum hT hs hv
   · intro s hs p q dp dq hpq hdp hdq ihp ihq
-    simp only [hdp.1] at ihp
-    simp only [hdq.1] at ihq
-    simp only [fstIdx_andIntro]
+    rw [hdp.1] at ihp
+    rw [hdq.1] at ihq
+    rw [fstIdx_andIntro]
     exact translated_and hS hT hdom hs hpq ihp ihq
   · intro s hs p q d hpq hd ih
-    simp only [hd.1] at ih
-    simp only [fstIdx_orIntro]
+    rw [hd.1] at ih
+    rw [fstIdx_orIntro]
     exact translated_or hS hT hdom hs hpq ih
   · intro s hs p d hp hd ih
-    simp only [hd.1] at ih
-    simp only [fstIdx_allIntro]
+    rw [hd.1] at ih
+    rw [fstIdx_allIntro]
     exact translated_all hS hT hdom hs hp ih
   · intro s hs p t d hp ht hd ih
-    simp only [hd.1] at ih
-    simp only [fstIdx_exsIntro]
+    rw [hd.1] at ih
+    rw [fstIdx_exsIntro]
     exact translated_exs hS h hL₂ hs hp ht ih
   · intro s hs d hsub _ ih
-    simp only [fstIdx_wkRule]
+    rw [fstIdx_wkRule]
     exact translated_wk hT hs hsub ih
   · intro s hs d hds hd' ih
-    simp only [fstIdx_shiftRule]
+    rw [fstIdx_shiftRule]
     subst hds
     exact translated_shift hS hT hdom (Derivation.isFormulaSet hd') ih
   · intro s hs p d₁ d₂ h₁ h₂ ih₁ ih₂
-    simp only [h₁.1] at ih₁
-    simp only [h₂.1] at ih₂
-    simp only [fstIdx_cutRule]
+    rw [h₁.1] at ih₁
+    rw [h₂.1] at ih₂
+    rw [fstIdx_cutRule]
     have hp : IsFormula L₂ p := (IsFormulaSet.insert_iff.mp h₁.isFormulaSet).1
     exact translated_cut hS hT hdom hs hp ih₁ ih₂
   · intro s hs p hps hpT
-    simp only [fstIdx_axm]
+    rw [fstIdx_axm]
     exact translated_axm hT hs hps (hax p hpT (hs p hps))
   · definability
 
@@ -627,8 +625,7 @@ theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSe
   have h₂ : Bootstrapping.translate L₁ L₂ tbl (⌜(⊥ : Sentence L₂)⌝ : V) =
       (⌜(⊥ : Sentence L₁)⌝ : V) :=
     translate_falsum tbl
-  rw [h₂] at h₁
-  exact h₁
+  rwa [h₂] at h₁
 
 end translation
 

@@ -107,8 +107,9 @@ theorem models_IOpen_iff [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* �
       have hφP (y : Nonneg R) : φ.Eval ![y] f ↔ φ.Eval ![(y : R)] fun i ↦ (f i : R) := by
         simpa [Matrix.constant_eq_singleton, Function.comp_def] using
           Semiformula.eval_hom_iff_of_open oRingEmbedding hφ (e₁ := ![y]) (ε₁ := f)
-      simp only [hφP] at h0 hs ⊢
-      exact h _ (isOpen_eval _ hφ) h0 (fun r hr ↦ hs ⟨r, hr⟩) x x.2
+      apply (hφP x).mpr
+      exact h _ (isOpen_eval _ hφ) ((hφP 0).mp h0)
+        (fun r hr hB ↦ (hφP (⟨r, hr⟩ + 1)).mp (hs ⟨r, hr⟩ ((hφP ⟨r, hr⟩).mpr hB))) x x.2
 
 /-- The natural number cast of the semiring structure that the $\mathsf{PA}^-$ model structure on
 `Nonneg R` induces agrees with the cast of `Nonneg R` itself. -/
@@ -252,7 +253,7 @@ lemma not_provable_IOpen_allClosure {n : ℕ} {φ : ArithmeticSemisentence n} (h
   intro hp
   obtain ⟨N, _, hN, ⟨Θ⟩⟩ := exists_embedding_models_IOpen M
   have := models_of_provable hN hp
-  simp only [models_iff, eval_allClosure] at this
+  have := Semiformula.eval_allClosure.mp (models_iff.mp this)
   apply h
   apply (eval_hom_iff_of_open Θ hφ (ε₁ := Empty.elim)).mpr
   rw [Subsingleton.elim (Θ ∘ Empty.elim) Empty.elim]

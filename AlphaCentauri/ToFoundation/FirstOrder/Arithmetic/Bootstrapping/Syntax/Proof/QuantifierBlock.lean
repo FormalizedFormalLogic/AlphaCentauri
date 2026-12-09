@@ -270,7 +270,7 @@ lemma tprovable_all_imp_imp_all (E F : Semiformula V L 1) :
     T.internalize V ⊢ ∀¹ (E 🡒 F) 🡒 ∀¹ E 🡒 ∀¹ F := by
   have h₂ := TProof.all_imp_subst (T := T) (E.shift 🡒 F.shift) (Semiterm.fvar 0)
   have h₃ := TProof.all_imp_subst (T := T) E.shift (Semiterm.fvar 0)
-  simp only [Semiformula.substs_imp] at h₂ h₃
+  rw [Semiformula.substs_imp] at h₂
   have h₁ : T.internalize V ⊢ ((∀¹ (E 🡒 F)) ⋏ (∀¹ E)) 🡒 ∀¹ F := by
     apply TProof.generalize_imp
     simp only [Semiformula.shift_and, Semiformula.shift_all, Semiformula.shift_imp,
@@ -381,7 +381,7 @@ lemma tprovable_all_iff_all_of_domain {D : Semiformula V L 1} (hd : T.internaliz
     (A B : Semiformula V L 1) : T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 (∀¹ A 🡘 ∀¹ (D 🡒 B)) := by
   have h₁ := TProof.all_imp_subst (T := T) (A.shift 🡘 B.shift) (Semiterm.fvar 0)
   have h₂ := TProof.all_imp_subst (T := T) D.shift (Semiterm.fvar 0)
-  simp only [Semiformula.substs_imply] at h₁
+  rw [Semiformula.substs_imply] at h₁
   have h₃ : T.internalize V ⊢ ((∀¹ (A 🡘 B)) ⋏ (∀¹ D)) 🡒 ∀¹ (A 🡘 (D 🡒 B)) := by
     apply TProof.generalize_imp
     simp only [Semiformula.shift_and, Semiformula.shift_all, Semiformula.shift_iff,
@@ -393,7 +393,7 @@ lemma tprovable_exs_iff_exs_of_domain {D : Semiformula V L 1} (hd : T.internaliz
     (A B : Semiformula V L 1) : T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 (∃¹ A 🡘 ∃¹ (D ⋏ B)) := by
   have h₁ := TProof.all_imp_subst (T := T) (A.shift 🡘 B.shift) (Semiterm.fvar 0)
   have h₂ := TProof.all_imp_subst (T := T) D.shift (Semiterm.fvar 0)
-  simp only [Semiformula.substs_imply] at h₁
+  rw [Semiformula.substs_imply] at h₁
   have h₃ : T.internalize V ⊢ ((∀¹ (A 🡘 B)) ⋏ (∀¹ D)) 🡒 ∀¹ (A 🡘 (D ⋏ B)) := by
     apply TProof.generalize_imp
     simp only [Semiformula.shift_and, Semiformula.shift_all, Semiformula.shift_iff,
@@ -412,8 +412,8 @@ lemma provable_iff_iff_tprovable (hp : IsFormula L p) (hq : IsFormula L q) :
 lemma provable_iff_and (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormula L Y)
     (hY' : IsFormula L Y') (h₁ : Provable T (iff L X X')) (h₂ : Provable T (iff L Y Y')) :
     Provable T (iff L (X ^⋏ Y) (X' ^⋏ Y')) := by
-  rw [provable_iff_iff_tprovable hX hX'] at h₁
-  rw [provable_iff_iff_tprovable hY hY'] at h₂
+  replace h₁ := (provable_iff_iff_tprovable hX hX').mp h₁
+  replace h₂ := (provable_iff_iff_tprovable hY hY').mp h₂
   have h₃ : T.internalize V ⊢ ((⟨X, hX⟩ : Formula V L) ⋏ ⟨Y, hY⟩) 🡘
       ((⟨X', hX'⟩ : Formula V L) ⋏ ⟨Y', hY'⟩) := by cl_prover [h₁, h₂]
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_and] using h₃
@@ -421,15 +421,15 @@ lemma provable_iff_and (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormu
 lemma provable_iff_or (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormula L Y)
     (hY' : IsFormula L Y') (h₁ : Provable T (iff L X X')) (h₂ : Provable T (iff L Y Y')) :
     Provable T (iff L (X ^⋎ Y) (X' ^⋎ Y')) := by
-  rw [provable_iff_iff_tprovable hX hX'] at h₁
-  rw [provable_iff_iff_tprovable hY hY'] at h₂
+  replace h₁ := (provable_iff_iff_tprovable hX hX').mp h₁
+  replace h₂ := (provable_iff_iff_tprovable hY hY').mp h₂
   have h₃ : T.internalize V ⊢ ((⟨X, hX⟩ : Formula V L) ⋎ ⟨Y, hY⟩) 🡘
       ((⟨X', hX'⟩ : Formula V L) ⋎ ⟨Y', hY'⟩) := by cl_prover [h₁, h₂]
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_or] using h₃
 
 lemma provable_iff_neg (hX : IsFormula L X) (hX' : IsFormula L X') (h : Provable T (iff L X X')) :
     Provable T (iff L (neg L X) (neg L X')) := by
-  rw [provable_iff_iff_tprovable hX hX'] at h
+  replace h := (provable_iff_iff_tprovable hX hX').mp h
   have h₁ : T.internalize V ⊢ (∼(⟨X, hX⟩ : Formula V L)) 🡘 ∼⟨X', hX'⟩ := by cl_prover [h]
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_neg] using h₁
 

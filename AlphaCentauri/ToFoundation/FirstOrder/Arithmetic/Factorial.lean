@@ -52,11 +52,12 @@ private lemma IsSeq.exists_ext_eq_mul (H : IsSeq L S k) (pos : 0 < d) :
     rcases hd with rfl | hd
     · exact ⟨S{L}[i], Nuon.ext_le_self L S i, by rw [hrec, mul_comm]⟩
     · obtain ⟨c, _, hc⟩ := IH (le_trans (by simp) hi) (lt_succ_iff_le.mp hd)
+      have hmul : S{L}[i + 1] = d * (c * (i + 1)) := by rw [hrec, hc, mul_assoc]
       have hle : c * (i + 1) ≤ S := calc
         c * (i + 1) ≤ d * (c * (i + 1)) := le_mul_of_one_le_left (by simp) (pos_iff_one_le.mp pos)
-        _           = S{L}[i + 1]       := by rw [hrec, hc, mul_assoc]
+        _           = S{L}[i + 1]       := hmul.symm
         _           ≤ S                 := Nuon.ext_le_self L S (i + 1)
-      exact ⟨c * (i + 1), hle, by rw [hrec, hc, mul_assoc]⟩
+      exact ⟨c * (i + 1), hle, hmul⟩
 
 lemma IsSeq.ext_dvd (H : IsSeq L S k) (pos : 0 < d) : ∀ i ≤ k, d ≤ i → d ∣ S{L}[i] := by
   intro i hi hd
@@ -129,7 +130,7 @@ private lemma IsSeq.append (H : IsSeq L S k) (hL : Exponential (x * ‖x‖) L)
   have hlt : ∀ j < k + 1, (Nuon.append I L S (k + 1) (S{L}[k] * (k + 1))){L}[j] = S{L}[j] :=
     fun j hj ↦ Nuon.ext_append_lt I L S (succ_le_length hI hk) hj
   constructor
-  · rw [hlt 0 (by simp)]; exact H.1
+  · exact (hlt 0 (by simp)).trans H.1
   · intro i hik
     rcases lt_succ_iff_le.mp hik with rfl | hik
     · rw [hlast, hlt i (by simp)]

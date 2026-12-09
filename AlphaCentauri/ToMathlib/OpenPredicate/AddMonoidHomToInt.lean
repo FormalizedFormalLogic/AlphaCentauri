@@ -53,8 +53,7 @@ lemma exists_eq_mul_not_three_dvd {d : R} (hd : 0 < d) :
       exact ⟨⟨h₁, h₂, finZeroElim⟩, h₃, h₄, h₅⟩
   obtain ⟨b, hb₀, hb, hmin⟩ := hL 2 Φ (by is_open) (d + 1) d hd.le <| (hB d).2 <| by
     use 1, 0
-    simp [hd]
-    linarith
+    grind
   obtain ⟨a, j, -, -, e, ha, hj⟩ := (hB b).1 hb
   use a, b, j
   and_intros

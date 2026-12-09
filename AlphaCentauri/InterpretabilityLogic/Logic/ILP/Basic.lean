@@ -219,8 +219,8 @@ instance [Adequate Φ] : Finite (IndexedBranch L Φ) := by
     (β := IndexedSet L Φ × {l : List (IndexedSet L Φ) // l.length ≤ Φ.card})
     fun w ↦ (w.head, ⟨w.tail, w.length_tail_le.trans (hc _)⟩);
   intro w u h;
-  simp only [Prod.mk.injEq, Subtype.mk.injEq] at h;
-  exact ext h.1 h.2
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj h;
+  exact ext h₁ (Subtype.mk.inj h₂)
 
 instance [Nonempty (IndexedSet L Φ)] : Nonempty (IndexedBranch L Φ) :=
   ⟨⟨Classical.arbitrary _, [], .singleton _⟩⟩

@@ -30,14 +30,12 @@ Subset relations for moving insertion across erasure and union. -/
 private lemma eraseIn (a e : ArithmeticFormula ℕ) (s : Sequent) :
     (insert a s).erase e ⊆ insert a (s.erase e) := by
   intro x hx
-  simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢
-  tauto
+  grind
 
 private lemma eraseOut {a e : ArithmeticFormula ℕ} (h : a ≠ e) (s : Sequent) :
     insert a (s.erase e) ⊆ (insert a s).erase e := by
   intro x hx
-  simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢
-  rcases hx with rfl | hx <;> tauto
+  grind
 
 private lemma frameIn (a e : ArithmeticFormula ℕ) (s t : Sequent) :
     (insert a s).erase e ∪ t ⊆ insert a (s.erase e ∪ t) := by
@@ -118,8 +116,7 @@ lemma remove_falsum (h : Z∞ ⊢[α, 0] insert ⊥ Γ) : Z∞ ⊢[α, 0] Γ := 
   obtain ⟨D, ho, hcr⟩ := h
   refine ((remove_falsumAux D hcr (Finset.mem_insert_self _ _)).weakening ?_).mono_ordinalBound ho
   intro x hx
-  simp only [Finset.mem_erase, Finset.mem_insert] at hx
-  exact hx.2.resolve_left hx.1
+  grind
 
 lemma cutReducible_verum : CutReducible θ 0 (⊤ : ArithmeticFormula ℕ) :=
   fun _ hδ _ h₂ => ⟨_, hδ, remove_falsum (by simpa using h₂)⟩
@@ -201,8 +198,7 @@ lemma remove_false_lit (hL : ¬LitTrue (signedLit b₀ r₀ v₀))
   refine ((remove_false_litAux hL D hcr
     (Finset.mem_insert_self _ _)).weakening ?_).mono_ordinalBound ho
   intro x hx
-  simp only [Finset.mem_erase, Finset.mem_insert] at hx
-  exact hx.2.resolve_left hx.1
+  grind
 
 variable {Δ : Sequent}
 
@@ -243,7 +239,7 @@ private lemma atom_cutAux (r : (ℒₒᵣ).Rel k) (v) (hNC : Z∞ ⊢[β, 0] ins
   | @weak Δ' Δ D' hsub ih =>
     by_cases hd : (Semiformula.rel r v) ∈ Δ'
     · refine (ih hcr hd).weakening ?_
-      intro x; simp only [Finset.mem_union, Finset.mem_erase]; grind
+      intro x; grind
     · refine ((show Z∞ ⊢[D'.ordinalBound, 0] Δ' from ⟨D', le_rfl, hcr⟩).weakening
         ?_).mono_ordinalBound (le_add_self.trans (lt_add_one _).le)
       intro x hx
@@ -321,16 +317,16 @@ lemma cut_reduce_and (hφ : CutReducible θ c φ) (hψ : CutReducible θ c ψ) :
   intro Γ γ δ hγ hδ hC hNC
   have hA : Z∞ ⊢[γ, c] insert φ Γ :=
     (hC.and_inv_left (Finset.mem_insert_self _ _)).weakening (by
-      intro x hx; simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢; tauto)
+      intro x hx; grind)
   have hB : Z∞ ⊢[γ, c] insert ψ Γ :=
     (hC.and_inv_right (Finset.mem_insert_self _ _)).weakening (by
-      intro x hx; simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢; tauto)
+      intro x hx; grind)
   have hNab : Z∞ ⊢[δ, c] insert (∼φ) (insert (∼ψ) Γ) :=
     ((show Z∞ ⊢[δ, c] insert (∼φ ⋎ ∼ψ) Γ by simpa using hNC).or_inv
       (Finset.mem_insert_self _ _)).weakening (by
-      intro x hx; simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢; tauto)
+      intro x hx; grind)
   obtain ⟨ε, hε, h⟩ := hφ hγ hδ (hA.weakening (by
-    intro x hx; simp only [Finset.mem_insert] at hx ⊢; tauto)) hNab
+    intro x hx; grind)) hNab
   exact hψ hγ hε hB h
 
 /-- Reducibility of both disjuncts implies reducibility of their disjunction.
@@ -367,7 +363,7 @@ private lemma cut_reduce_allAux (hqr : φₓ.qr < c)
   | @weak Δ' Δ D' hsub ih =>
     by_cases hd : (∃¹ ∼φₓ) ∈ Δ'
     · refine (ih hcr hd).weakening ?_
-      intro x; simp only [Finset.mem_union, Finset.mem_erase]; grind
+      intro x; grind
     · refine ((show Z∞ ⊢[D'.ordinalBound, c] Δ' from ⟨D', le_rfl, hcr⟩).weakening
         ?_).mono_ordinalBound (le_add_self.trans (lt_add_one _).le)
       intro x hx
@@ -397,17 +393,13 @@ private lemma cut_reduce_allAux (hqr : φₓ.qr < c)
         simpa using hqr
       have hfam := (fam n).weakening (show insert (φₓ/[(↑n : ArithmeticTerm ℕ)]) Γ
           ⊆ insert (φₓ/[(↑n : ArithmeticTerm ℕ)]) (Γ₁.erase (∃¹ ∼φₓ) ∪ Γ) from by
-        intro x hx; simp only [Finset.mem_insert, Finset.mem_union] at hx ⊢; tauto)
+        intro x hx; grind)
       by_cases hd : (∃¹ ∼φₓ) ∈ Γ₁
       · have hP : Z∞ ⊢[α + D'.ordinalBound + 1, c]
             insert (∼(φₓ/[(↑n : ArithmeticTerm ℕ)])) (Γ₁.erase (∃¹ ∼φₓ) ∪ Γ) := by
           apply (ih hcr (Finset.mem_insert_of_mem hd)).weakening
           intro x hx
-          simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_insert] at hx ⊢
-          rcases hx with ⟨hne, rfl | hx⟩ | hx
-          · left; simp
-          · exact Or.inr (Or.inl ⟨hne, hx⟩)
-          · exact Or.inr (Or.inr hx)
+          grind
         apply (cut _ hcut hfam hP).mono_ordinalBound
         gcongr
         exact max_le le_self_add (le_of_eq (add_assoc α D'.ordinalBound 1))
@@ -416,10 +408,7 @@ private lemma cut_reduce_allAux (hqr : φₓ.qr < c)
           refine (show Z∞ ⊢[D'.ordinalBound, c] insert ((∼φₓ)/[(↑n : ArithmeticTerm ℕ)]) Γ₁ from
             ⟨D', le_rfl, hcr⟩).weakening ?_
           intro x hx
-          simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_erase] at hx ⊢
-          rcases hx with rfl | hx
-          · left; simp
-          · exact Or.inr (Or.inl ⟨fun e => hd (e ▸ hx), hx⟩)
+          grind
         apply (cut _ hcut hfam hP).mono_ordinalBound
         gcongr
         exact max_le le_self_add ((lt_add_one _).le.trans le_add_self)
@@ -442,9 +431,9 @@ lemma cut_reduce_all (hθ : 0 < θ) (hqr : φₓ.qr < c) : CutReducible θ c (�
   intro Γ γ δ hγ hδ hC hNC
   have fam : ∀ n : ℕ, Z∞ ⊢[γ, c] insert (φₓ/[(↑n : ArithmeticTerm ℕ)]) Γ := fun n =>
     (hC.all_inv (Finset.mem_insert_self _ _) n).weakening (by
-      intro x hx; simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢; tauto)
+      intro x hx; grind)
   obtain ⟨D, ho, hcr⟩ : Z∞ ⊢[δ, c] insert (∃¹ ∼φₓ) Γ := by simpa using hNC
-  refine ⟨γ + δ + 1, Ordinal.add_one_lt_omega0_opow hθ (Ordinal.add_lt_omega0_opow hγ hδ), ?_⟩
+  use γ + δ + 1, Ordinal.add_one_lt_omega0_opow hθ (Ordinal.add_lt_omega0_opow hγ hδ)
   refine ((cut_reduce_allAux hqr fam D hcr
     (Finset.mem_insert_self _ _)).weakening ?_).mono_ordinalBound (by gcongr)
   grind
@@ -474,16 +463,16 @@ private lemma cutReducibleAux (hθ : 0 < θ) (m : ℕ) :
     | hrel r v => exact cutReducible_of_complexity_zero hθ (by simp)
     | hnrel r v => exact cutReducible_of_complexity_zero hθ (by simp)
     | hand φ ψ =>
-      simp only [Semiformula.complexity_and, Semiformula.qr_and] at hm hqr
-      exact cut_reduce_and (ih φ (by omega) (by omega)) (ih ψ (by omega) (by omega))
+      obtain ⟨hm₁, hm₂⟩ := max_le_iff.mp (Nat.le_of_succ_le_succ hm)
+      obtain ⟨hq₁, hq₂⟩ := max_le_iff.mp hqr
+      exact cut_reduce_and (ih φ hm₁ hq₁) (ih ψ hm₂ hq₂)
     | hor φ ψ =>
-      simp only [Semiformula.complexity_or, Semiformula.qr_or] at hm hqr
-      exact cut_reduce_or (ih φ (by omega) (by omega)) (ih ψ (by omega) (by omega))
+      obtain ⟨hm₁, hm₂⟩ := max_le_iff.mp (Nat.le_of_succ_le_succ hm)
+      obtain ⟨hq₁, hq₂⟩ := max_le_iff.mp hqr
+      exact cut_reduce_or (ih φ hm₁ hq₁) (ih ψ hm₂ hq₂)
     | hall φ =>
-      simp only [Semiformula.qr_all] at hqr
-      exact cut_reduce_all hθ (by omega)
+      exact cut_reduce_all hθ hqr
     | hexs φ =>
-      simp only [Semiformula.qr_exs] at hqr
       intro Δ γ δ hγ hδ h₁ h₂
       exact cut_reduce_all (φₓ := ∼φ) hθ (by simpa using Nat.lt_of_succ_le hqr) hδ hγ
         (by simpa using h₂) (by simpa using h₁)

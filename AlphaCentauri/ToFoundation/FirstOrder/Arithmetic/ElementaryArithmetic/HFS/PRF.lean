@@ -154,7 +154,7 @@ lemma initial : c.CSeq v !⟦c.zero v⟧ :=
 lemma successor {l : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ ∈ s) :
     c.CSeq v (s ⁀' c.succ v l z) :=
   ⟨ Hs.seq.seqCons _, by simp [seqCons, Hs.zero], by
-    simp only [Hs.seq.lh_seqCons, add_tsub_cancel_right]
+    rw [Hs.seq.lh_seqCons, add_tsub_cancel_right]
     intro i hi w hiw
     have hiws : ⟪i, w⟫ ∈ s := by
       rcases show i = lh s ∧ w = c.succ v l z ∨ ⟪i, w⟫ ∈ s by
@@ -165,7 +165,7 @@ lemma successor {l : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ �
     rcases this with (rfl | hil)
     · have : w = z := Hs.seq.isMapping.uniq hiws hz
       simp [this, hl]
-    · simp only [mem_seqCons_iff]; right
+    · apply mem_seqCons_iff.mpr; right
       exact Hs.succ i (by simp [← hl, hil]) w hiws ⟩
 
 /-- Every value of a computation sequence satisfies the invariant. -/
@@ -232,15 +232,13 @@ lemma CSeq.exists (l : V) : ∃ s, c.CSeq v s ∧ l + 1 = lh s := by
   have : ∀ m, m ≤ l → ∃ s < E, c.CSeq v s ∧ m + 1 = lh s := by
     apply LocallyDelta0Pred.succ_induction hP
     · intro _
-      use !⟦c.zero v⟧
-      exact ⟨CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp⟩
+      use !⟦c.zero v⟧, CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp
     · intro m ih hm
       obtain ⟨s, _, Hs, hls⟩ := ih (le_trans le_self_add hm)
       obtain ⟨z, hz⟩ := Hs.seq.exists (show m < lh s by simp [← hls])
       have H' := Hs.successor hls hz
       have hlh : lh (s ⁀' c.succ v m z) = m + 1 + 1 := by simp [Hs.seq, hls]
-      use s ⁀' c.succ v m z
-      exact ⟨H'.lt_exp_of_lh_le (by simpa [hlh] using hm), H', hlh.symm⟩
+      use s ⁀' c.succ v m z, H'.lt_exp_of_lh_le (by simpa [hlh] using hm), H', hlh.symm
   obtain ⟨s, -, H⟩ := this l le_rfl
   exact ⟨s, H⟩
 
@@ -353,7 +351,6 @@ lemma cseq_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.CSeq (v ·.succ) (v 0) : (F
 lemma cseq_defined_iff (v : Fin (k + 1) → V) :
     p.cseqDef.val.Evalb v ↔ c.CSeq (v ·.succ) (v 0) := c.cseq_defined.iff
 
-set_option linter.flexible false in
 lemma result_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v ↦ c.result (v ·.succ) (v 0) : (Fin (k + 1) → V) → V) p.resultDef := .mk fun v ↦ by
   simp [Arithmetic.PR.Blueprint.resultDef, Recursion.result_graph, c.cseq_defined_iff]
@@ -387,8 +384,7 @@ lemma LocallyDelta0Function.insert : LocallyDelta0Function₂ (insert : V → V 
 lemma znth_le (s i : V) : znth s i ≤ s := by
   by_cases h : Seq s ∧ i < lh s
   · obtain ⟨y, hy⟩ := h.1.exists h.2
-    rw [h.1.znth_eq_of_mem hy]
-    exact (lt_of_mem_rng hy).le
+    exact (h.1.znth_eq_of_mem hy).trans_le (lt_of_mem_rng hy).le
   · rw [znth_prop_not ((not_and_or.mp h).imp_right not_lt.mp)]
     simp
 

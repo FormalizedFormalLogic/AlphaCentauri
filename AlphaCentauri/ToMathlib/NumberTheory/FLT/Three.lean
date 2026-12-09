@@ -368,7 +368,6 @@ lemma solution_iff_boundedExists {K m₀ m : R} (hm : m ≤ m₀) :
     · simpa [descentPredicate, coordinate, hu] using
         ⟨h.norm_a_le, h.norm_b_le, h.eq, hsa, hsb, hsc, h.c_ne_zero⟩
   · rintro ⟨ys, -, h⟩
-    simp only [descentPredicate, coordinate, Fin.cons_succ, Fin.cons_zero] at h
     obtain ⟨ha, hb, hu, heq, hsa, hsb, hsc, hc0, hm⟩ := h
     exact ⟨_, _, _, _, ⟨ha, hb, isUnit_iff_norm_eq_one.mpr hu, heq,
       (not_dvd_iff hL).mpr ⟨_, hsa⟩, (not_dvd_iff hL).mpr ⟨_, hsb⟩, ⟨_, hsc⟩, hc0⟩, hm.symm⟩

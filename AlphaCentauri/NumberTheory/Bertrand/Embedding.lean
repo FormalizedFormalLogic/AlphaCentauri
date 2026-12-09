@@ -209,9 +209,8 @@ lemma LowerResidue.le_bound (h : LowerResidue B s n w) : w ≤ ⟪10, payloadBou
 lemma BandCarry.le_bound (hm : m ≤ n) (h : BandCarry B s m w) :
     w ≤ ⟪10, payloadBound B s n⟫ := by
   have hm₂ : m ≤ 2 * n := hm.trans (by simp)
-  rcases h with h | h
-  · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
-  · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
+  rcases h with h | h <;>
+    exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
 
 lemma BandDomain.le_bound (hm : m ≤ n) (h : BandDomain B s m w) :
     w ≤ ⟪10, payloadBound B s n⟫ := by
@@ -447,8 +446,8 @@ lemma exists_tagged_tagged_kummer {u : V} (h : Tagged 0 (Tagged 6 (Kummer B s n)
   obtain ⟨a, b, rfl⟩ := exists_pair₂ u
   obtain ⟨c, w, rfl⟩ := exists_pair₂ b
   obtain ⟨P, o, rfl⟩ := exists_pair₂ w
-  simp only [tagged_pair_iff] at h
-  obtain ⟨rfl, rfl, hk⟩ := h
+  obtain ⟨rfl, h'⟩ := tagged_pair_iff.mp h
+  obtain ⟨rfl, hk⟩ := tagged_pair_iff.mp h'
   use P, o
 
 lemma chebyshevMap_pair {P o v : V} :

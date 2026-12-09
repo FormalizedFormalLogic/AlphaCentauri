@@ -103,7 +103,7 @@ private lemma evalBound_iff_eval_bound {φ : ArithmeticSemiformula ξ n}
     EvalBound e ε (Semiterm.val e ε u) φ ↔ Semiformula.Eval e ε (bound u φ) := by
   induction φ using Semiformula.rec' with
   | hexs φ ih =>
-    simp only [evalBound_exs, bound_exs, Semiformula.eval_bexs]
+    rw [evalBound_exs, bound_exs, Semiformula.eval_bexs]
     constructor
     · rintro ⟨x, hx, h⟩
       exact ⟨x, by simpa using hx, ih.mp (by simpa using h)⟩
@@ -156,7 +156,7 @@ lemma evalBound_rew {ξ₁ ξ₂ : Type*} (ω : Rew ℒₒᵣ ξ₁ n₁ ξ₂ n
       have e₂ : (Semiterm.val (x :> e) ε ∘ ⇑ω.q ∘ Semiterm.fvar)
           = Semiterm.val e ε ∘ ⇑ω ∘ Semiterm.fvar := by funext y; simp
       rw [ih ω.q, e₁, e₂]
-    simp only [Rewriting.app_exs, evalBound_exs]
+    rw [Rewriting.app_exs]
     exact exists_congr fun x ↦ and_congr_right fun _ ↦ key x
   | _ => exact Semiformula.eval_rew ω _
 
@@ -166,7 +166,6 @@ lemma evalBound_congr_fvar [DecidableEq ξ] {n : ℕ} {φ : ArithmeticSemiformul
     EvalBound e ε b φ ↔ EvalBound e ε' b φ := by
   induction φ using Semiformula.rec' with
   | hexs φ ih =>
-    simp only [evalBound_exs]
     exact exists_congr fun x ↦ and_congr_right fun _ ↦
       ih (h.of_subset fun y hy ↦ by simpa using hy)
   | _ => exact Semiformula.eval_iff_of_funEqOn _ h
@@ -208,9 +207,10 @@ lemma exists_evalBound_of_closed (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ) (
 supplied by its bound variable. -/
 private lemma evalBound_iff_eval_bound_bShift :
     EvalBound ![] ε b φ ↔ Semiformula.Eval ![b] ε (bound #0 (Rew.bShift ▹ φ)) := by
-  have h := evalBound_iff_eval_bound (u := (#0 : ArithmeticSemiterm ℕ 1)) (e := ![b]) (ε := ε)
-    (φ := Rew.bShift ▹ φ)
-  simp only [Semiterm.val_bvar, Matrix.cons_val_zero] at h
+  have h : EvalBound ![b] ε b (Rew.bShift ▹ φ) ↔
+      Semiformula.Eval ![b] ε (bound #0 (Rew.bShift ▹ φ)) :=
+    evalBound_iff_eval_bound (u := (#0 : ArithmeticSemiterm ℕ 1)) (e := ![b]) (ε := ε)
+      (φ := Rew.bShift ▹ φ)
   rw [← h, evalBound_rew]
   simp [Function.comp_def, Matrix.empty_eq]
 
@@ -233,7 +233,7 @@ lemma primrecRel_evalBound (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ) :
   refine this.of_eq fun p ↦ ?_
   have e : (List.Vector.ofFn fun i : Fin ψ.fvSup ↦ p.2.getD (i : ℕ) 0).get
       = fun i : Fin ψ.fvSup ↦ p.2.getD (i : ℕ) 0 := funext (List.Vector.get_ofFn _)
-  simp only [List.Vector.cons_get, e]
+  rw [List.Vector.cons_get, e]
   exact (key p.1 p.2).symm
 
 /-- `primrecRel_evalBound` in the form the `primrec` tactic reads off a goal: the bound and the
@@ -449,7 +449,7 @@ lemma le_maxBelow (f : ℕ → ℕ) {x : ℕ} : {n : ℕ} → x < n → f x ≤ 
 lemma maxBelow_le (f : ℕ → ℕ) {c : ℕ} : {n : ℕ} → (∀ x < n, f x ≤ c) → maxBelow f n ≤ c
   | 0, _ => by simp [maxBelow]
   | n + 1, h => by
-    simp only [maxBelow, max_le_iff]
+    rw [maxBelow, max_le_iff]
     exact ⟨h n (by simp), maxBelow_le f fun x hx ↦ h x (by omega)⟩
 
 /-- A bounded search: the maximum below `n` of the partial identity on `p` is the unique element
@@ -467,8 +467,7 @@ private lemma evalBound_shift {n : ℕ} {χ : ArithmeticSemiformula ℕ n} {e : 
   have e₂ : ((Semiterm.val e fun y ↦ (x :: l).getD y 0) ∘
       ⇑(Rew.shift : SyntacticRew ℒₒᵣ n n) ∘ Semiterm.fvar) = fun y ↦ l.getD y 0 := by
     funext y; simp
-  simp only [Rewriting.shift]
-  rw [evalBound_rew, e₁, e₂]
+  rw [Rewriting.shift, evalBound_rew, e₁, e₂]
 
 private lemma evalBound_subst {ξ : ArithmeticSemiformula ℕ 1} {s : ArithmeticTerm ℕ} {c : ℕ}
     {l : List ℕ} :
@@ -482,8 +481,7 @@ private lemma evalBound_subst {ξ : ArithmeticSemiformula ℕ 1} {s : Arithmetic
     | succ i => exact i.elim0
   have e₂ : ((Semiterm.val ![] fun y ↦ l.getD y 0) ∘ ⇑(Rew.subst ![s]) ∘ Semiterm.fvar)
       = fun y ↦ l.getD y 0 := by funext y; simp
-  simp only [Rewriting.subst]
-  rw [evalBound_rew, e₁, e₂]
+  rw [Rewriting.subst, evalBound_rew, e₁, e₂]
 
 private lemma evalBound_free {χ : ArithmeticSemiformula ℕ 1} {c x : ℕ} {l : List ℕ} :
     EvalBound ![] ((x :: l).getD · 0) c (Rewriting.free χ) ↔ EvalBound ![x] (l.getD · 0) c χ := by
@@ -496,8 +494,7 @@ private lemma evalBound_free {χ : ArithmeticSemiformula ℕ 1} {c x : ℕ} {l :
   have e₂ : ((Semiterm.val ![] fun y ↦ (x :: l).getD y 0) ∘
       ⇑(Rew.free : SyntacticRew ℒₒᵣ 1 0) ∘ Semiterm.fvar) = fun y ↦ l.getD y 0 := by
     funext y; simp
-  simp only [Rewriting.free]
-  rw [evalBound_rew, e₁, e₂]
+  rw [Rewriting.free, evalBound_rew, e₁, e₂]
 
 /-- The universal rule when the principal formula is not $\Sigma_1$: the hypothesis refutes it
 below `b`, which bounds the counterexample. -/

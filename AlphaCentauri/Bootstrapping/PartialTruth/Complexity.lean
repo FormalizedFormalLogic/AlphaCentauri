@@ -130,18 +130,20 @@ lemma succ_iff (hp : IsUFormula ℒₒᵣ p) (h : formulaComplexity ℒₒᵣ p 
   induction N generalizing e p with
   | zero =>
     have hc : formulaComplexity ℒₒᵣ p = 0 := by simpa using h
-    rw [iff_boundedSatisfied hc, iff_boundedSatisfied hc]
+    exact (iff_boundedSatisfied hc).trans (iff_boundedSatisfied hc).symm
   | succ N ih =>
     by_cases hc : formulaComplexity ℒₒᵣ p = 0
-    · rw [iff_boundedSatisfied hc, iff_boundedSatisfied hc]
+    · exact (iff_boundedSatisfied hc).trans (iff_boundedSatisfied hc).symm
     rcases hp.cases_of_formulaComplexity_ne_zero hc with
       ⟨q, r, hq, hr, rfl⟩ | ⟨q, r, hq, hr, rfl⟩ | ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
-    · rw [succ_and hq hr, succ_and hq hr, ih hq (by simp_all), ih hr (by simp_all)]
-    · rw [succ_or hq hr, succ_or hq hr, ih hq (by simp_all), ih hr (by simp_all)]
-    · rw [succ_all hq, succ_all hq]
-      exact forall_congr' fun x ↦ ih hq (by simpa [hq] using h)
-    · rw [succ_exs hq, succ_exs hq]
-      exact exists_congr fun x ↦ ih hq (by simpa [hq] using h)
+    · exact (succ_and hq hr).trans
+        ((and_congr (ih hq (by simp_all)) (ih hr (by simp_all))).trans (succ_and hq hr).symm)
+    · exact (succ_or hq hr).trans
+        ((or_congr (ih hq (by simp_all)) (ih hr (by simp_all))).trans (succ_or hq hr).symm)
+    · exact (succ_all hq).trans
+        ((forall_congr' fun x ↦ ih hq (by simpa [hq] using h)).trans (succ_all hq).symm)
+    · exact (succ_exs hq).trans
+        ((exists_congr fun x ↦ ih hq (by simpa [hq] using h)).trans (succ_exs hq).symm)
 
 lemma and_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
     (h : formulaComplexity ℒₒᵣ (q ^⋏ r) ≤ N) :
@@ -149,7 +151,9 @@ lemma and_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
       ComplexitySatisfied N e q ∧ ComplexitySatisfied N e r := by
   cases N with
   | zero => simp [hq, hr] at h
-  | succ N => rw [succ_and hq hr, succ_iff hq (by simp_all), succ_iff hr (by simp_all)]
+  | succ N =>
+    exact (succ_and hq hr).trans
+      (and_congr (succ_iff hq (by simp_all)).symm (succ_iff hr (by simp_all)).symm)
 
 lemma or_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
     (h : formulaComplexity ℒₒᵣ (q ^⋎ r) ≤ N) :
@@ -157,23 +161,23 @@ lemma or_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
       ComplexitySatisfied N e q ∨ ComplexitySatisfied N e r := by
   cases N with
   | zero => simp [hq, hr] at h
-  | succ N => rw [succ_or hq hr, succ_iff hq (by simp_all), succ_iff hr (by simp_all)]
+  | succ N =>
+    exact (succ_or hq hr).trans
+      (or_congr (succ_iff hq (by simp_all)).symm (succ_iff hr (by simp_all)).symm)
 
 lemma all_iff (hq : IsUFormula ℒₒᵣ q) (h : formulaComplexity ℒₒᵣ (^∀ q) ≤ N) :
     ComplexitySatisfied N e (^∀ q) ↔ ∀ x, ComplexitySatisfied N (x ∷ e) q := by
   cases N with
   | zero => simp [hq] at h
   | succ N =>
-    rw [succ_all hq]
-    exact forall_congr' fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm
+    exact (succ_all hq).trans (forall_congr' fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm)
 
 lemma exs_iff (hq : IsUFormula ℒₒᵣ q) (h : formulaComplexity ℒₒᵣ (^∃ q) ≤ N) :
     ComplexitySatisfied N e (^∃ q) ↔ ∃ x, ComplexitySatisfied N (x ∷ e) q := by
   cases N with
   | zero => simp [hq] at h
   | succ N =>
-    rw [succ_exs hq]
-    exact exists_congr fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm
+    exact (succ_exs hq).trans (exists_congr fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm)
 
 @[simp]
 lemma verum : ComplexitySatisfied N e (^⊤ : V) := by
@@ -190,7 +194,8 @@ lemma subst {n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula
       ComplexitySatisfied N (termValVec e n w) p := by
   induction N generalizing n m w e p with
   | zero =>
-    simp only [ComplexitySatisfied, fomulaComplexity_substs hp hw]
+    change (_ = 0 ∧ _) ↔ (_ = 0 ∧ _)
+    rw [fomulaComplexity_substs hp hw]
     apply and_congr_right
     intro hc
     exact BoundedSatisfied.subst hw hp (hp.isUFormula.isBounded_of_formulaComplexity_eq_zero hc)
@@ -201,11 +206,13 @@ lemma subst {n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula
     rcases hp.isUFormula.cases_of_formulaComplexity_ne_zero hc with
       ⟨q, r, hq, hr, rfl⟩ | ⟨q, r, hq, hr, rfl⟩ | ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
     · obtain ⟨hq', hr'⟩ := IsSemiformula.and.mp hp
-      rw [substs_and hq hr, succ_and (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula,
-        succ_and hq hr, ih hw hq', ih hw hr']
+      rw [substs_and hq hr]
+      exact (succ_and (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula).trans
+        ((and_congr (ih hw hq') (ih hw hr')).trans (succ_and hq hr).symm)
     · obtain ⟨hq', hr'⟩ := IsSemiformula.or.mp hp
-      rw [substs_or hq hr, succ_or (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula,
-        succ_or hq hr, ih hw hq', ih hw hr']
+      rw [substs_or hq hr]
+      exact (succ_or (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula).trans
+        ((or_congr (ih hw hq') (ih hw hr')).trans (succ_or hq hr).symm)
     · have hq' := IsSemiformula.all.mp hp
       rw [substs_all hq, succ_all (hq'.subst hw.qVec).isUFormula, succ_all hq]
       exact forall_congr' fun x ↦ by rw [ih hw.qVec hq', termValVec_qVec hw]
@@ -248,21 +255,21 @@ lemma quote_iff {n : ℕ} (φ : ArithmeticSemisentence n) (h : φ.complexity ≤
     exact boundedSatisfied_quote_iff (by simp) v
   | hand φ ψ ihφ ihψ =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_and] at h
+    change max φ.complexity ψ.complexity + 1 ≤ N at h
     rw [Sentence.quote_and] at hV ⊢
     rw [and_iff (Sentence.quote_isUFormula φ) (Sentence.quote_isUFormula ψ) hV,
       ihφ (by omega), ihψ (by omega)]
     simp
   | hor φ ψ ihφ ihψ =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_or] at h
+    change max φ.complexity ψ.complexity + 1 ≤ N at h
     rw [Sentence.quote_or] at hV ⊢
     rw [or_iff (Sentence.quote_isUFormula φ) (Sentence.quote_isUFormula ψ) hV,
       ihφ (by omega), ihψ (by omega)]
     simp
   | hall φ ih =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_all] at h
+    change φ.complexity + 1 ≤ N at h
     rw [Sentence.quote_all] at hV ⊢
     rw [all_iff (Sentence.quote_isUFormula φ) hV, FirstOrder.Semiformula.eval_all]
     exact forall_congr' fun x ↦ by
@@ -270,7 +277,7 @@ lemma quote_iff {n : ℕ} (φ : ArithmeticSemisentence n) (h : φ.complexity ≤
       exact ih (by omega) _
   | hexs φ ih =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_exs] at h
+    change φ.complexity + 1 ≤ N at h
     rw [Sentence.quote_ex] at hV ⊢
     rw [exs_iff (Sentence.quote_isUFormula φ) hV, FirstOrder.Semiformula.eval_ex]
     exact exists_congr fun x ↦ by

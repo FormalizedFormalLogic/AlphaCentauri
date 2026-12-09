@@ -109,9 +109,9 @@ instance ssnumsCode.defined : 𝚺ᴬ₁-Function₁ (ssnumsCode : V → V) via 
 
 lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val⌝ := by
   unfold ssnums
-  rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-  rw [Sentence.quote_ex, Sentence.quote_and, Sentence.quote_and, Semisentence.quote_substs,
-    Semisentence.quote_substs, Semisentence.quote_conj]
+  rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma, Sentence.quote_ex, Sentence.quote_and,
+    Sentence.quote_and, Semisentence.quote_substs, Semisentence.quote_substs,
+    Semisentence.quote_conj]
   have hc : (matrixToVec fun i : Fin k ↦ (⌜(∃¹ ((nthDef.val : ArithmeticSemisentence 3) ⇜
       ![#0, #1, ↑(i : ℕ)] ⋏ (numeralGraph.val : ArithmeticSemisentence 2) ⇜
         ![#0, #i.succ.succ.succ.succ]) : ArithmeticSemisentence (k + 2 + 1))⌝ : V)) =
@@ -121,14 +121,13 @@ lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val
     constructor
     · simp
     · intro i
-      rw [nth_ssnumsConjuncts _ _ (by simp)]
-      rw [Sentence.quote_ex, Sentence.quote_and, Semisentence.quote_substs,
-        Semisentence.quote_substs]
+      rw [nth_ssnumsConjuncts _ _ (by simp), Sentence.quote_ex, Sentence.quote_and,
+        Semisentence.quote_substs, Semisentence.quote_substs]
       simp only [matrixToVec_succ, matrixToVec_nil, Matrix.vecHead, Matrix.vecTail,
         Function.comp_def, Matrix.cons_val_zero, Matrix.cons_val_succ, Semiterm.empty_quote_bvar,
         Semiterm.empty_quote_numeral, Fin.val_succ, ssnumsConjunct]
       have h : ((i : ℕ) : V) + 1 + 1 + 1 + 1 = (i : ℕ) + 4 := by
-        simp only [add_assoc]; norm_num
+        grind
       simp [h]
   rw [hc]
   simp only [matrixToVec_succ, matrixToVec_nil, Matrix.vecHead, Matrix.vecTail, Function.comp_def,

@@ -73,8 +73,7 @@ private lemma translateSet_graph (t tbl s : V) :
   · rintro ⟨h₁, h₂⟩
     apply mem_ext
     intro y
-    simp only [mem_translateSet_iff]
-    grind
+    grind [mem_translateSet_iff]
 
 instance translateSet.defined : 𝚺ᴬ₁-Function₂[V] translateSet L₁ L₂ via translateSetGraph L₁ L₂ :=
   .mk fun v ↦ by simp [translateSetGraph, translateSet_graph]
@@ -136,7 +135,8 @@ lemma fvSubstImage_freshVec_translateSet_of {tbl Γ j : V} (hT : IsTable L₁ L�
       shift L₁ (translate L₁ L₂ tbl p) := by
     intro p hp
     rw [← translate_fvSubst hT (freshVec_fvar j) (hΓ p hp), h p hp, translate_shift hT (hΓ p hp)]
-  refine mem_ext fun x ↦ ?_
+  apply mem_ext
+  intro x
   simp only [mem_fvSubstImage_iff, mem_translateSet_iff, mem_setShift_iff]
   constructor
   · rintro ⟨_, ⟨p, hp, rfl⟩, rfl⟩
@@ -216,7 +216,7 @@ lemma domainAt_zero (hT : IsTable L₁ L₂ tbl) : domainAt L₁ tbl 0 = tbl.[0]
 
 lemma translate_free (hT : IsTable L₁ L₂ tbl) {p : V} (hp : IsSemiformula L₂ 1 p) :
     translate L₁ L₂ tbl (free L₂ p) = free L₁ (translate L₁ L₂ tbl p) := by
-  simp only [free]
+  unfold free
   rw [translate_substs1_fvar hT 0 hp.shift, translate_shift hT hp]
 
 lemma elim_translateSet (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
@@ -259,8 +259,7 @@ lemma translated_insert (hT : IsTable L₁ L₂ tbl) {p Γ M : V}
     Derivable S
       (insert (translate L₁ L₂ tbl p) (translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] M)) := by
   have hw := derivable_translated_bound hT (IsFormulaSet.insert_iff.mpr ⟨hp, hΓ⟩) hM hd
-  rw [translateSet_insert_cup] at hw
-  exact hw
+  rwa [translateSet_insert_cup] at hw
 
 lemma translated_em (hT : IsTable L₁ L₂ tbl) {Γ p : V}
     (hΓ : IsFormulaSet L₂ Γ) (hp : p ∈ Γ) (hnp : neg L₂ p ∈ Γ) :
@@ -416,15 +415,13 @@ lemma translated_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
   have hmem : ^∀ imp L₁ tbl.[0] (translate L₁ L₂ tbl p) ∈ translateSet L₁ L₂ tbl Γ := by
     have h₁ : translate L₁ L₂ tbl (^∀ p) ∈ translateSet L₁ L₂ tbl Γ :=
       by simp; grind
-    rw [translate_all (IsSemiformula.isUFormula hp1), domainAt_zero hT] at h₁
-    exact h₁
+    rwa [translate_all (IsSemiformula.isUFormula hp1), domainAt_zero hT] at h₁
   have hfree : free L₁ (imp L₁ tbl.[0] (translate L₁ L₂ tbl p)) =
       neg L₁ (substs1 L₁ (^&0) tbl.[0]) ^⋎ free L₁ (translate L₁ L₂ tbl p) :=
     free_imp hT.domain (IsSemiformula.translate hT hp1)
   have hp' : Derivable S (insert (free L₁ (imp L₁ tbl.[0] (translate L₁ L₂ tbl p)))
       (setShift L₁ (translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] Γ))) := by
-    rw [hfree]
-    exact hX
+    rwa [hfree]
   unfold TranslatedDerivable
   exact Derivable.all_m (mem_cup_iff.mpr (Or.inl hmem)) hp'
 

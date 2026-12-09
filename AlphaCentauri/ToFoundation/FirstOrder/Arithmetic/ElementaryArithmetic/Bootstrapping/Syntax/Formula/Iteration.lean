@@ -67,12 +67,12 @@ lemma qqAlls_zero (p : V) : qqAlls p 0 = p := by simp [qqAlls, qqAlls.constructi
 lemma qqAlls_succ (p k : V) : qqAlls p (k + 1) = ^∀ (qqAlls p k) := by
   simp [qqAlls, qqAlls.construction]
 
-set_option linter.flexible false in
 instance qqAlls_defined : 𝚺ᴬ₁-Function₂ (qqAlls : V → V → V) via qqAllsDef := .mk
   fun v ↦ by
-    simp [qqAlls.construction.result_defined_iff, qqAllsDef, qqAlls]
-    rw [show (![v 1] : Fin 1 → V) = fun _ ↦ v 1 from funext fun j ↦ by
-      rw [Fin.fin_one_eq_zero j]; rfl]
+    suffices v 0 = qqAlls.construction.result (fun _ ↦ v 1) (v 2) ↔
+        v 0 = qqAlls.construction.result ![v 1] (v 2) by
+      simpa [qqAlls.construction.result_defined_iff, qqAllsDef, qqAlls] using this
+    rw [← Matrix.const_fin1_eq]
 
 instance qqAlls_definable : 𝚺ᴬ₁-Function₂ (qqAlls : V → V → V) :=
   qqAlls_defined.to_definable
@@ -83,12 +83,12 @@ instance qqAlls_definable' : Γᴬ_[m + 1]-Function₂ (qqAlls : V → V → V) 
 lemma qqAlls_locallyDelta0 : LocallyDelta0Function₂ (qqAlls : V → V → V) := by
   have := (qqAlls.construction (V := V)).result_locallyDelta0.retraction (![1, 0] : Fin 2 → Fin 2)
   convert this using 3
-  simp only [qqAlls]
+  unfold qqAlls
   congr 1
   exact funext fun j ↦ by rw [Fin.fin_one_eq_zero j]; rfl
 
 lemma le_qqAll (p : V) : p ≤ ^∀ p := by
-  simp only [qqAll]; exact le_trans (le_pair_right _ _) le_self_add
+  unfold qqAll; exact le_trans (le_pair_right _ _) le_self_add
 
 lemma qqAlls_all (p k : V) : qqAlls (^∀ p) k = ^∀ (qqAlls p k) := by
   have hP : LocallyDelta0Pred fun k : V ↦ qqAlls (^∀ p) k = ^∀ (qqAlls p k) :=
@@ -116,7 +116,7 @@ lemma le_qqAlls (p k : V) : p ≤ qqAlls p k := by
     exact ih.trans (le_qqAll _)
 
 lemma succ_le_qqAll (p : V) : p + 1 ≤ ^∀ p := by
-  simp only [qqAll]; exact add_le_add (le_pair_right _ _) (le_refl 1)
+  unfold qqAll; exact add_le_add (le_pair_right _ _) (le_refl 1)
 
 @[simp]
 lemma index_le_qqAlls (p k : V) : k ≤ qqAlls p k := by

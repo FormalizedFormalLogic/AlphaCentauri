@@ -147,9 +147,7 @@ private lemma exists_operationTerm (f : N → N → N) (t₁ t₂ : Semiterm ℒ
   simp only [squarePair_inj]
   constructor
   · rintro ⟨y', -, r, -, y₁, hy₁, y₂, hy₂, ⟨rfl, rfl⟩, rfl, hm₁, hm₂⟩
-    rw [hu₁ _ _ (hlt hy₁)] at hm₁
-    rw [hu₂ _ _ (hlt hy₂)] at hm₂
-    rw [hm₁, hm₂]
+    rw [(hu₁ _ _ (hlt hy₁)).mp hm₁, (hu₂ _ _ (hlt hy₂)).mp hm₂]
   · intro h
     exact ⟨y, (le_squarePair_left _ _).trans_lt he, tuple x, hr, _, h₁, _, h₂, ⟨rfl, rfl⟩, h,
       (hu₁ _ _ (hlt h₁)).mpr rfl, (hu₂ _ _ (hlt h₂)).mpr rfl⟩
@@ -187,9 +185,7 @@ private lemma exists_relationAtom (R : N → N → Prop) (t₁ t₂ : Semiterm �
   rw [hw _ he]
   constructor
   · rintro ⟨y₁, hy₁, y₂, hy₂, h, hm₁, hm₂⟩
-    rw [hu₁ _ _ (hlt hy₁)] at hm₁
-    rw [hu₂ _ _ (hlt hy₂)] at hm₂
-    rwa [← hm₁, ← hm₂]
+    rwa [← (hu₁ _ _ (hlt hy₁)).mp hm₁, ← (hu₂ _ _ (hlt hy₂)).mp hm₂]
   · intro h
     exact ⟨_, h₁, _, h₂, h, (hu₁ _ _ (hlt h₁)).mpr rfl, (hu₂ _ _ (hlt h₂)).mpr rfl⟩
 
@@ -349,7 +345,7 @@ private lemma induction_of_closure (hI : ∀ x ∈ I.carrier, Small x) {φ : Ari
 closure conditions of coded sets is a model of $\mathsf{I}\Delta_0$. -/
 theorem models_ISigma0_of_small (hI : ∀ x ∈ I.carrier, Small x) : I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
   have : I.carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := I.endExtension.models_peanoMinus
-  simp only [Semantics.ModelsSet.union_iff, InductionScheme]
+  apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact this
   · apply Semantics.ModelsSet.setOf_iff.mpr

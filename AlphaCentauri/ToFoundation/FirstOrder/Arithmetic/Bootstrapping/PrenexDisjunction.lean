@@ -80,11 +80,11 @@ lemma exists_prenex_eval_iff_prenexSatDef :
     obtain ⟨G, hG⟩ := exists_prenex_eval_iff_prenexSatDef .pi n;
     use (discharger := skip) (G.rew (Rew.subst ![‘(#0 + #1) * (#0 + #1) + #1 + 1’, #2])).sigma;
     intro W _ _ e;
-    rw [eval_prenexSatDef_sigma];
-    simp only [Bounding.Prenex.val_sigma, Bounding.Prenex.val_rew, Semiformula.eval_ex,
-      Semiformula.eval_rew, ← hG]
+    rw [eval_prenexSatDef_sigma, Bounding.Prenex.val_sigma, Bounding.Prenex.val_rew,
+      Semiformula.eval_ex]
     apply exists_congr
     intro x
+    rw [Semiformula.eval_rew, ← hG]
     apply iff_of_eq
     congr 2
     funext i
@@ -93,11 +93,11 @@ lemma exists_prenex_eval_iff_prenexSatDef :
     obtain ⟨G, hG⟩ := exists_prenex_eval_iff_prenexSatDef .sigma n;
     use (discharger := skip) (G.rew (Rew.subst ![‘(#0 + #1) * (#0 + #1) + #1 + 1’, #2])).pi;
     intro W _ _ e;
-    rw [eval_prenexSatDef_pi];
-    simp only [Bounding.Prenex.val_pi, Bounding.Prenex.val_rew, Semiformula.eval_all,
-      Semiformula.eval_rew, ← hG]
+    rw [eval_prenexSatDef_pi, Bounding.Prenex.val_pi, Bounding.Prenex.val_rew,
+      Semiformula.eval_all]
     apply forall_congr'
     intro x
+    rw [Semiformula.eval_rew, ← hG]
     apply iff_of_eq
     congr 2
     funext i

@@ -115,8 +115,7 @@ lemma Derivable.of_and {s p q c : V} (hc : c = p ∨ c = q) (h : Derivable S (in
     rcases hc with rfl | rfl <;> simp [hpq, hp, hq, hs]
   have h₁ : (p ^⋏ q ⫽ s) ⊆ (p ^⋏ q ⫽ c ⫽ s) := by
     intro x hx
-    simp at hx ⊢
-    tauto
+    grind [mem_bitInsert_iff]
   apply Derivable.cut (p ^⋏ q) (.wk hF h₁ h)
   rw [neg_and hp.isUFormula hq.isUFormula]
   rcases hc with rfl | rfl <;> exact .or (.em (by simp [hp, hq, hs]) c (by simp) (by simp))

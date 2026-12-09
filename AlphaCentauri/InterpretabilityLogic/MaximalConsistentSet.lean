@@ -67,10 +67,10 @@ variable {S : Finset (Formula α)} {A B : Formula α}
 
 private lemma subset_of_mem (h : A ∈ insert ⊥ (S.biUnion subformulas)) :
     A.subformulas ⊆ insert ⊥ (S.biUnion subformulas) := by
-  simp only [Finset.mem_insert, Finset.mem_biUnion] at h;
-  rcases h with rfl | ⟨C, hC, h⟩;
+  rcases Finset.mem_insert.mp h with rfl | h;
   · simp [subformulas];
-  · exact (subformulas_subset_of_mem h).trans <|
+  · obtain ⟨C, hC, h⟩ := Finset.mem_biUnion.mp h;
+    exact (subformulas_subset_of_mem h).trans <|
       (Finset.subset_biUnion_of_mem _ hC).trans (Finset.subset_insert _ _);
 
 private lemma mem_iff : A ∈ adequateClosure S ↔
@@ -85,8 +85,7 @@ private lemma mem_iff : A ∈ adequateClosure S ↔
 lemma subset : S ⊆ adequateClosure S := by
   intro A hA;
   apply mem_iff.mpr <| Or.inl _;
-  simp only [Finset.mem_insert, Finset.mem_biUnion];
-  exact .inr ⟨A, hA, mem_subformulas_self⟩
+  exact Finset.mem_insert_of_mem <| Finset.mem_biUnion.mpr ⟨A, hA, mem_subformulas_self⟩
 
 private lemma sub (h₁ : A ∈ insert ⊥ (S.biUnion subformulas)) (h₂ : B ∈ A.subformulas) :
     B ∈ adequateClosure S := mem_iff.mpr <| .inl <| subset_of_mem h₁ h₂
@@ -276,9 +275,7 @@ lemma exists_consistent_union (h : X *⊬[L] ⊥) :
   have hc : (↑T ∪ (∼·) '' ↑(Φ \ T)) *⊬[L] ⊥ := by
     intro h₁;
     apply hY <| Context.weakening _ h₁;
-    intro φ;
-    simp only [Set.mem_union, Set.mem_image];
-    tauto;
+    exact Set.union_subset_union_left _ Set.subset_union_right;
   use ⟨T, hT, hc⟩;
   simpa [literals, Set.union_assoc] using hY;
 
@@ -354,7 +351,6 @@ lemma exists_successor_of_box_not_mem [L.ExtendsGL] [Adequate Φ] (h₁ : □A �
   · intro h;
     apply hΔ <| Context.weakening _ h;
     intro B;
-    simp only [Set.mem_union, Set.mem_singleton_iff];
     rintro (rfl | hB);
     · exact .inl <| Set.mem_insert _ _;
     · exact .inr hB;
@@ -463,9 +459,7 @@ lemma exists_criticalSuccessor_of_consistent_union (hC : IsRhdOperand Φ C)
   · exact hm hC.mem (by simp [criticalSet]);
   · intro h₁;
     apply hΔ <| Context.weakening _ h₁;
-    intro A;
-    simp only [Set.mem_union];
-    tauto;
+    exact Set.union_subset_union_left _ Set.subset_union_right;
 
 lemma exists_criticalSuccessor_of_consistent (hC : IsRhdOperand Φ C)
     (h : Γ.criticalSet F C *⊬[ofILAxioms 𝔸] ⊥) (hs : □(∼C) ∉ Γ) :
@@ -540,16 +534,15 @@ private lemma rhdClosed_bot : RhdClosed T ⊥ := by
 
 private lemma rhdClosed_imp (hA : RhdClosed T A) (hB : RhdClosed T B) : RhdClosed T (A 🡒 B) := by
   intro B' C' h;
-  simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-  rcases h with h | h | h;
+  rcases Finset.mem_insert.mp h with h | h;
   · simp at h;
+  rcases Finset.mem_union.mp h with h | h;
   · exact hA B' C' h;
   · exact hB B' C' h;
 
 private lemma rhdClosed_box (hA : RhdClosed T A) : RhdClosed T (□A) := by
   intro B C h;
-  simp only [subformulas, Finset.mem_insert] at h;
-  rcases h with h | h;
+  rcases Finset.mem_insert.mp h with h | h;
   · simp at h;
   · exact hA B C h;
 
@@ -563,10 +556,11 @@ private lemma rhdClosed_disj : (l : List (Formula α)) → (∀ A ∈ l, RhdClos
 
 private lemma base_closed (hA : A ∈ insert ⊥ (S.biUnion subformulas)) (hB : B ∈ A.subformulas) :
     B ∈ insert ⊥ (S.biUnion subformulas) := by
-  simp only [Finset.mem_insert, Finset.mem_biUnion] at hA ⊢;
-  rcases hA with rfl | ⟨C, hC, hA⟩;
+  rcases Finset.mem_insert.mp hA with rfl | hA;
   · simp_all [subformulas];
-  · exact .inr ⟨C, hC, subformulas_subset_of_mem hA hB⟩
+  · obtain ⟨C, hC, hA⟩ := Finset.mem_biUnion.mp hA;
+    exact Finset.mem_insert_of_mem <| Finset.mem_biUnion.mpr
+      ⟨C, hC, subformulas_subset_of_mem hA hB⟩
 
 private lemma rhdClosed_of_base (hA : A ∈ insert ⊥ (S.biUnion subformulas)) :
     RhdClosed (insert ⊥ (S.biUnion subformulas)) A := by
@@ -586,10 +580,10 @@ private lemma rhdClosed_of_mem_gen {g : Formula α}
   rcases hg with ((hg | ⟨B, C, ⟨hB, hC⟩, rfl⟩) | ⟨B, hB, rfl⟩) | ⟨B, U, ⟨hB, hU⟩, rfl⟩;
   · exact rhdClosed_of_base hg;
   · intro B' C' h;
-    simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with h | h | h;
+    rcases Finset.mem_insert.mp h with h | h;
     · obtain ⟨rfl, rfl⟩ := rhd_inj.mp h;
       exact ⟨hB, hC⟩;
+    rcases Finset.mem_union.mp h with h | h;
     · exact rhdClosed_of_base hB B' C' h;
     · exact rhdClosed_of_base hC B' C' h;
   · exact rhdClosed_box <| rhdClosed_imp (rhdClosed_of_base hB) rhdClosed_bot;
@@ -622,9 +616,8 @@ private lemma isRhdOperand (h : IsRhdOperand (clAdequateClosure S) A) :
 lemma subset : S ⊆ clAdequateClosure S := by
   intro A hA;
   apply mem_of_gen;
-  simp only [Finset.mem_union];
-  exact .inl <| .inl <| .inl <| Finset.mem_insert_of_mem <|
-    Finset.mem_biUnion.mpr ⟨A, hA, mem_subformulas_self⟩
+  exact Finset.mem_union_left _ <| Finset.mem_union_left _ <| Finset.mem_union_left _ <|
+    Finset.mem_insert_of_mem <| Finset.mem_biUnion.mpr ⟨A, hA, mem_subformulas_self⟩
 
 instance : CLAdequate (clAdequateClosure S) where
   imp_left h := mem_sub h (by simp [subformulas])
@@ -721,11 +714,12 @@ private lemma rhd_of_mem_diaSet [(ofCLAxioms 𝔸).HasAxiomJ5] {A : Formula α}
     Γ.literals *⊢[ofCLAxioms 𝔸] A ▷ F := by
   have hJ5 {G : Formula α} : Γ.literals *⊢[ofCLAxioms 𝔸] ◇G ▷ G :=
     Context.of (HasAxiomJ5.J5 _);
-  simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image] at h;
-  rcases h with rfl | h | ⟨G, hG, rfl⟩;
+  rcases Finset.mem_insert.mp h with rfl | h;
   · exact hJ5;
+  rcases Finset.mem_union.mp h with h | h;
   · exact Context.by_axm <| mem_literals <| mem_rhdSet.mp h;
-  · have h₀ : ofCLAxioms 𝔸 ⊢ ◇G ▷ G ⋏ G ▷ F 🡒 ◇G ▷ F := ofCLAxioms.axiomJ2;
+  · obtain ⟨G, hG, rfl⟩ := Finset.mem_image.mp h;
+    have h₀ : ofCLAxioms 𝔸 ⊢ ◇G ▷ G ⋏ G ▷ F 🡒 ◇G ▷ F := ofCLAxioms.axiomJ2;
     have h₁ := Context.of (Γ := Γ.literals) h₀;
     have h₂ : Γ.literals *⊢[ofCLAxioms 𝔸] G ▷ F :=
       Context.by_axm <| mem_literals <| mem_rhdSet.mp hG;
@@ -735,11 +729,12 @@ private lemma rhd_of_mem_diaSet [(ofCLAxioms 𝔸).HasAxiomJ5] {A : Formula α}
 private lemma diaSet_spec (hF : IsRhdOperand Φ F) {A : Formula α}
     (h : A ∈ insert (◇F) (Φ.filter (· ▷ F ∈ Γ) ∪ (Φ.filter (· ▷ F ∈ Γ)).image (◇·))) :
     IsRhdOperand Φ A ∨ ∃ G, IsRhdOperand Φ G ∧ A = ◇G := by
-  simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image] at h;
-  rcases h with rfl | h | ⟨G, hG, rfl⟩;
+  rcases Finset.mem_insert.mp h with rfl | h;
   · exact .inr ⟨F, hF, rfl⟩;
+  rcases Finset.mem_union.mp h with h | h;
   · exact .inl <| .of_rhd_left <| mem_of_mem <| mem_rhdSet.mp h;
-  · exact .inr ⟨G, .of_rhd_left <| mem_of_mem <| mem_rhdSet.mp hG, rfl⟩;
+  · obtain ⟨G, hG, rfl⟩ := Finset.mem_image.mp h;
+    exact .inr ⟨G, .of_rhd_left <| mem_of_mem <| mem_rhdSet.mp hG, rfl⟩;
 
 private lemma criticalSuccessor_of_diaSet (hΔ : Successor Γ Δ)
     (hn : ∀ {P}, ofCLAxioms 𝔸 ⊢
@@ -756,8 +751,8 @@ private lemma criticalSuccessor_of_diaSet (hΔ : Successor Γ Δ)
   · intro A hA;
     apply hp (Adequate.box_neg_mem <| .of_rhd_left <| mem_of_mem hA);
     apply provable_box_neg_of_mem;
-    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image];
-    exact .inr <| .inr ⟨_, mem_rhdSet.mpr hA, rfl⟩;
+    exact Finset.mem_insert_of_mem <| Finset.mem_union_right _ <|
+      Finset.mem_image.mpr ⟨_, mem_rhdSet.mpr hA, rfl⟩;
 
 /-- - [KO21, Lemma 4.6] -/
 lemma exists_weakCriticalSuccessor_of_rhd_not_mem (h₁ : D ▷ E ∈ Φ) (h₂ : D ▷ E ∉ Γ) :

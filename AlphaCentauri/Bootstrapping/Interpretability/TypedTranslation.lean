@@ -133,7 +133,7 @@ lemma IsTable.transT_subst {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] 
     (hT : IsTable L L tbl) {n m : ℕ} (w : SemitermVec V L n m) (hw : IsVarVec w)
     (φ : Semiformula V L n) : hT.transT (φ.subst w) = (hT.transT φ).subst w := by
   ext
-  simp only [IsTable.transT_val, Semiformula.val_substs]
+  rw [IsTable.transT_val, Semiformula.val_substs, Semiformula.val_substs, IsTable.transT_val]
   apply translate_subst hT w.isSemitermVec ?_ φ.isSemiformula
   intro i hi
   obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi

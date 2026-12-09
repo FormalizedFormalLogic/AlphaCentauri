@@ -222,7 +222,6 @@ lemma exists_root (hR : 𝚺ᴬ₀.DefinableRel R) (ha : 0 < a) (htot : ∀ x < 
       rcases mod_two τ' with h | h <;> rw [h]
       · obtain ⟨e, he, hTe, hl⟩ := H₀ (τ' / 2) hτ
         have heq : ρ + p * (2 * (τ' / 2) + 0) = ρ + bexp (2 * a) (‖a‖ - d) * (τ' / 2) := by
-          rw [hP]
           grind
         use e
         and_intros
@@ -231,7 +230,6 @@ lemma exists_root (hR : 𝚺ᴬ₀.DefinableRel R) (ha : 0 < a) (htot : ∀ x < 
         · exact hl.cons ha hd' hc hc₀ (by simp) (Or.inl ⟨rfl, c₁, hc₁, hRc⟩)
       · obtain ⟨e, he, hTe, hl⟩ := H₁ (τ' / 2) hτ
         have heq : ρ + p * (2 * (τ' / 2) + 1) = ρ + p + bexp (2 * a) (‖a‖ - d) * (τ' / 2) := by
-          rw [hP]
           grind
         use e
         and_intros
@@ -349,8 +347,8 @@ theorem weakPigeonhole_two_mul {R : V → V → Prop} (hR : 𝚺ᴬ₀.Definable
   rcases (pos_iff_one_le.mp ha).eq_or_lt with rfl | ha1
   · obtain ⟨y, hy, h0⟩ := total 0 (by simp)
     obtain ⟨y', hy', h1⟩ := total 1 (by simp)
-    rw [lt_one_iff_eq_zero.mp hy] at h0
-    rw [lt_one_iff_eq_zero.mp hy'] at h1
+    obtain rfl := lt_one_iff_eq_zero.mp hy
+    obtain rfl := lt_one_iff_eq_zero.mp hy'
     exact zero_ne_one (hinj 0 (by simp) 1 (by simp) 0 zero_lt_one h0 h1)
   have hlt : ∀ {x β : V}, x < a → β < 2 → x + a * β < 2 * a := fun hx hβ ↦ by
     rw [mul_comm 2 a]
@@ -607,7 +605,7 @@ theorem WeakPigeonholeOnPrenexHierarchy_weakerThan_ISigma0_union_Omega1 :
     Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₀) inferInstance
   exact weakerThan_of_models.{0} _ _ fun V _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 0)
-    refine Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+    apply Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
     rintro _ ⟨φ, hφ, rfl⟩
     apply (models_weakPigeonholeAxiom_iff φ).mpr
     intro f a ha total

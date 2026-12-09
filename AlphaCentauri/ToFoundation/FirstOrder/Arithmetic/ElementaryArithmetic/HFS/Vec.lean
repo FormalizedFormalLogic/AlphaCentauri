@@ -255,12 +255,11 @@ lemma graph_unique {x₁ x₂ : V} : Graph ⟪v, i, x₁⟫ → Graph ⟪v, i, x
     exact this.of_iff fun w ↦ by simp
   have : ∀ i, ∀ v ≤ A, ∀ x₁ ≤ A, ∀ x₂ ≤ A, Graph ⟪v, i, x₁⟫ → Graph ⟪v, i, x₂⟫ → x₁ = x₂ := by
     apply LocallyDelta0Pred.succ_induction hP
-    · intro v _ x₁ _ x₂ _
-      simp only [graph_zero]
-      rintro rfl rfl; rfl
-    · intro i ih v hv x₁ hx₁ x₂ hx₂
-      simp only [graph_succ]
-      exact ih (sndIdx v) (le_trans (by simp) hv) x₁ hx₁ x₂ hx₂
+    · intro v _ x₁ _ x₂ _ h₁ h₂
+      exact (graph_zero.mp h₁).trans (graph_zero.mp h₂).symm
+    · intro i ih v hv x₁ hx₁ x₂ hx₂ h₁ h₂
+      exact ih (sndIdx v) (le_trans (by simp) hv) x₁ hx₁ x₂ hx₂ (graph_succ.mp h₁)
+        (graph_succ.mp h₂)
   exact this i v (by simp [A, add_assoc]) x₁ (by simp [A]) x₂ (by simp [A])
 
 lemma graph_existsUnique (v i : V) : ∃! x, Graph ⟪v, i, x⟫ := by
@@ -328,9 +327,8 @@ lemma adjoin_induction {P : V → Prop} (hP : LocallyDelta0Pred P)
     · exact nil
     · exact adjoin _ _ (ih v (by simp))
 
-set_option linter.flexible false in
 instance nth_defined : 𝚺ᴬ₁-Function₂ (nth : V → V → V) via nthDef := .mk fun v ↦ by
-  simp [nthDef]
+  suffices Nth.Graph ⟪v 1, ⟪v 2, v 0⟫⟫ ↔ v 0 = (v 1).[v 2] by simpa [nthDef] using this
   constructor
   · intro h; simp [nth_eq_of_graph h]
   · intro h; rw [h]; exact nth_graph _ _
@@ -478,7 +476,7 @@ lemma result_le_bound (xs : V) : c.result param xs ≤ c.bound param xs :=
 lemma result_nil : c.result param (0 : V) = c.nil param := by
   have : c.courseOfValues.val param 0 (c.courseOfValues.table param 0) = c.nil param := by
     simp [courseOfValues]
-  rw [result, c.courseOfValues.result_eq_val (by rw [this]; exact c.nil_le_bound param), this]
+  rw [result, c.courseOfValues.result_eq_val (this.le.trans (c.nil_le_bound param)), this]
 
 @[simp]
 lemma result_adjoin (x xs : V) :
@@ -492,8 +490,7 @@ lemma result_adjoin (x xs : V) :
       (znth (c.courseOfValues.table param (x ∷ xs)) (π₂ (x ∷ xs - 1)))) = _
     simp [e, hz]
   have hle := c.adjoin_le_bound param x xs _ (c.result_le_bound param xs)
-  rw [← hval] at hle
-  rw [result, c.courseOfValues.result_eq_val hle, hval]
+  rw [result, c.courseOfValues.result_eq_val (hval.le.trans hle), hval]
 
 lemma result_locallyDelta0 :
     LocallyDelta0Function fun w : Fin (arity + 1) → V ↦ c.result (w ·.succ) (w 0) :=
@@ -591,8 +588,8 @@ lemma graph_exists (xs : V) : ∃ y, c.Graph param ⟪xs, y⟫ := ⟨_, c.result
 variable {param}
 
 lemma graph_unique {y₁ y₂ : V} : c.Graph param ⟪xs, y₁⟫ → c.Graph param ⟪xs, y₂⟫ → y₁ = y₂ := by
-  simp only [graph_iff]
-  rintro rfl rfl; rfl
+  intro h₁ h₂
+  exact (c.graph_iff.mp h₁).trans (c.graph_iff.mp h₂).symm
 
 variable (param)
 
@@ -603,10 +600,10 @@ lemma graph_existsUnique (xs : V) : ∃! y, c.Graph param ⟪xs, y⟫ :=
 lemma result_eq_of_graph (h : c.Graph param ⟪xs, y⟫) : c.result param xs = y :=
   (c.graph_iff.mp h).symm
 
-set_option linter.flexible false in
 lemma result_defined :
     𝚺ᴬ₁.DefinedFunction (fun v ↦ c.result (v ·.succ) (v 0)) β.resultDef := .mk fun v ↦ by
-  simp [Arithmetic.VecRec.Blueprint.resultDef, c.graph_defined.iff]
+  suffices c.Graph (fun x ↦ v x.succ.succ) ⟪v 1, v 0⟫ ↔ v 0 = c.result (fun x ↦ v x.succ.succ) (v 1)
+    by simpa [Arithmetic.VecRec.Blueprint.resultDef, c.graph_defined.iff] using this
   constructor
   · intro h; symm; simpa using c.result_eq_of_graph _ h
   · intro h; rw [h]; exact c.result_graph _ _
@@ -918,7 +915,8 @@ lemma listMaxss_le (h : ∀ i < len v, v.[i] ≤ z) : listMax v ≤ z := by
     · intro _
       simp
     · intro x v ih h
-      simp only [listMax_adjoin, max_le_iff]
+      rw [listMax_adjoin]
+      apply max_le_iff.mpr
       constructor
       · simpa using h 0 (by simp)
       · exact ih (fun i hi ↦ by simpa using h (i + 1) (by simp [hi]))
@@ -1393,7 +1391,7 @@ lemma le_exp_exp_of_nth_le {B : V} :
     have hx : x ≤ B := by simpa using h 0 (by simp)
     have hw := ih fun i hi ↦ by simpa using h (i + 1) (by simpa using hi)
     have e : len (x ∷ w) + len (x ∷ w) + B + 3 = (len w + len w + B + 3) + 2 := by
-      simp only [len_adjoin]; grind
+      grind [len_adjoin]
     rw [e]
     exact adjoin_le_exp_exp (le_trans (by norm_num) le_add_self)
       (le_exp_exp (le_trans hx (le_trans le_add_self le_self_add))) hw

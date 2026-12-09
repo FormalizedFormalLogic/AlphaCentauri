@@ -37,8 +37,7 @@ private lemma Derivable.neg_all_all {p q : V} (hp : IsSemiformula L 1 p) (hq : I
     apply Derivable.wk ?_ ?_ h
     · simp [hp, hq]
     · intro x hx
-      simp only [mem_bitInsert_iff, mem_singleton_iff] at hx ⊢
-      tauto
+      grind [mem_bitInsert_iff, mem_singleton_iff]
   · simp [shift_neg hq, shift_exs hq.neg.isUFormula]
 
 private lemma isSemitermVec_of_bvar_fvar {m i v : V} (hvl : len v = m)

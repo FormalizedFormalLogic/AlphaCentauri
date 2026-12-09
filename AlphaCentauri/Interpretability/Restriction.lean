@@ -114,7 +114,7 @@ lemma restrict_elementaryEquiv {S : Type*} [Nonempty S] [Tarski.Structure L S] (
   · intro k f v w hw
     obtain rfl : w = I ∘ v := funext fun i ↦ (hw i).symm
     ext
-    simp only [restrict_val_func]
+    rw [restrict_val_func]
     exact EmbeddingClass.func ι f v
 
 end FFL.FirstOrder.DirectTranslation

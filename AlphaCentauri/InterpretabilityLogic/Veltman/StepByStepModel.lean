@@ -592,7 +592,7 @@ private lemma cr_const_deficiency {n a s t u : ℕ} {A : Formula α}
   induction hr : (𝒩 s).mu a using WithBot.recBotCoe with
   | bot =>
     rw [hr] at htρ;
-    simp only [WithBot.unbotD_bot] at htρ;
+    change t ∈ (𝒩 a).anc at htρ;
     have hua : u ≠ a := by
       rintro rfl;
       have := anc_le htρ;
@@ -601,7 +601,7 @@ private lemma cr_const_deficiency {n a s t u : ℕ} {A : Formula α}
     rw [ite_eq_right hua, biUnion_cr_eq_of_lt ih ha (Finset.mem_filter.mpr ⟨htρ, hut⟩)];
   | coe r =>
     rw [hr] at htρ;
-    simp only [WithBot.unbotD_coe] at htρ;
+    change t ∈ (𝒩 r).anc at htρ;
     exact cr_const_deficiency_coe ih ha hs has hr htρ hut (by rwa [(fields_deficiency hk).1] at hun)
 
 private lemma cr_const_step {n : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε τ m) : CrConst Γ₀ ε τ n := by
@@ -627,7 +627,7 @@ private lemma cr_mu_anchor {n u r : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε �
   · obtain ⟨-, hs, hus⟩ := lt_of_kind_deficiency hk
     rw [(fields_deficiency hk).2.2.1] at hr
     rw [(fields_deficiency hk).2.2.2.1]
-    simp only at hr ⊢
+    rw [ite_eq_left rfl] at hr ⊢
     exact (ih s hs).2.1 u r hus hr
 
 private lemma cr_mu_step {n : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε τ m) : CrMu Γ₀ ε τ n := by
@@ -658,8 +658,7 @@ private lemma cr_gap_anchor {n u a : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε 
   · have := anc_le (by simpa [parent, hk] using haρ)
     omega
   · obtain ⟨-, hs, hus⟩ := lt_of_kind_deficiency hk
-    rw [(fields_deficiency hk).2.2.2.1]
-    simp only
+    rw [(fields_deficiency hk).2.2.2.1, ite_eq_left rfl]
     have haρ' : a ∈ (𝒩 (((𝒩 s).mu u).unbotD u)).anc := by simpa [parent, hk] using haρ
     induction hr : (𝒩 s).mu u using WithBot.recBotCoe with
     | bot =>
@@ -668,7 +667,7 @@ private lemma cr_gap_anchor {n u a : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε 
       omega;
     | coe r =>
       rw [hr] at haρ';
-      simp only [WithBot.unbotD_coe] at haρ';
+      change a ∈ (𝒩 r).anc at haρ';
       obtain ⟨hur, -⟩ := mu_spec hus hr;
       have hra : a ≠ r := by
         rintro rfl;
@@ -753,9 +752,10 @@ private lemma box_mem_of_parent {n : ℕ} {C : Formula α} (hk : (𝒩 n).kind �
   unfold parent at hC;
   rcases hk' : (𝒩 n).kind with _ | ⟨a, B⟩ | ⟨a, s, A⟩;
   · exact absurd hk' hk;
-  · simp only [hk'] at hC;
+  · rw [hk'] at hC;
     exact ((assuring_anchor_problem hk').mono (Set.empty_subset _)).box_mem_of_box_mem hC |>.2;
-  · simp only [hk'] at hC;
+  · rw [hk'] at hC;
+    change □C ∈ (𝒩 (((𝒩 s).mu a).unbotD a)).set at hC;
     have h := assuring_anchor_deficiency hk';
     induction hr : (𝒩 s).mu a using WithBot.recBotCoe with
     | bot =>
@@ -763,7 +763,7 @@ private lemma box_mem_of_parent {n : ℕ} {C : Formula α} (hk : (𝒩 n).kind �
       exact (h.mono (Set.empty_subset _)).box_mem_of_box_mem (by simpa using hC) |>.2;
     | coe r =>
       rw [hr] at hC;
-      simp only [WithBot.unbotD_coe] at hC;
+      change □C ∈ (𝒩 r).set at hC;
       have h₁ : □(∼∼C) ∈ (𝒩 n).set := by
         apply h.subset;
         left;
@@ -915,7 +915,7 @@ lemma model_isIL {Ω : Finset (Formula α)} (hτ : ∀ n, (τ n).Mem Ω) : (mode
     have h₁ := Finset.card_lt_card (boxedNeg_ssubset hτ h);
     have h₂ : (boxedNeg Γ₀ ε τ Ω x).card ≤ Ω.card :=
       Finset.card_le_card (Finset.filter_subset _ Ω);
-    simp only [InvImage];
+    change Ω.card - (boxedNeg Γ₀ ε τ Ω x).card < Ω.card - (boxedNeg Γ₀ ε τ Ω y).card;
     omega
   rel_of_s_left h := h.1
   rel_of_s_right h := h.2.1

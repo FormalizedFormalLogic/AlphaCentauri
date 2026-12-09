@@ -125,14 +125,14 @@ theorem henkinTranslation_term {n : ℕ} (t : ClosedSemiterm L n)
   have hcons : S.Consistent V := consistent_of_models_con S T
   induction t with
   | bvar i =>
-    simp only [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Semiterm.val_bvar]
+    rw [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Semiterm.val_bvar]
     exact HenkinEq.symm S hS hcons (h i)
   | fvar x => exact x.elim
   | func f v ih =>
     have h₁ := DirectTranslation.Model.eval_func (π := henkinTranslation S T) (M := V) f
       fun i ↦ (v i).val e Empty.elim
     have h₂ := (henkinFunc_val S f _ _).mp h₁
-    simp only [Semiterm.empty_typed_quote_func, Semiterm.substs_func, Semiterm.val_func]
+    rw [Semiterm.empty_typed_quote_func, Semiterm.substs_func, Semiterm.val_func]
     exact henkinSet_equal_trans S hS hcons (henkinSet_equal_func S hS hcons f ih) h₂
 
 section quote
@@ -246,9 +246,9 @@ noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳ S where
     have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) S
     have : Nonempty V := ⟨0⟩
     rw [DirectTranslation.Model.translate_iff]
-    simp only [models_iff]
+    apply models_iff.mpr
     have h := henkinTranslation_truth S T (V := V) σ (e := ![]) (u := ![]) (fun i ↦ i.elim0)
-    refine h.mpr ?_
+    apply h.mpr
     rw [Bootstrapping.Semiformula.subst_nil_eq_self]
     exact HenkinSet.of_provable S (by simp) (internalize_provability (Entailment.by_axm hσ))
 

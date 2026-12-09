@@ -65,7 +65,7 @@ def rhdComponents (Γ : FormulaFinset α) : FormulaFinset α :=
     | _ => ∅
 
 lemma mem_rhdComponents : C ∈ Γ.rhdComponents ↔ ∃ D, C ▷ D ∈ Γ ∨ D ▷ C ∈ Γ := by
-  simp only [rhdComponents, Finset.mem_biUnion];
+  rw [rhdComponents, Finset.mem_biUnion];
   constructor;
   · rintro ⟨E, hE, hC⟩;
     cases E with
@@ -237,6 +237,11 @@ section closure
 
 variable {S : Sequent α} {A B C D : Formula α}
 
+lemma mem_closure_iff :
+    A ∈ closure S ↔ A = ⊥ ∨ (A ∈ S.subformulas ∨ ∃ C ∈ S.subformulas.rhdComponents, ∼C = A) ∨
+      ∃ C ∈ S.subformulas.rhdComponents, □(∼C) = A := by
+  simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image]
+
 lemma mem_closure_of_mem_subformulas (h : A ∈ S.subformulas) : A ∈ closure S := by
   simp [closure, h];
 
@@ -249,8 +254,7 @@ lemma subset_closure : S.ant ∪ S.suc ⊆ closure S := fun _ hA ↦
   mem_closure_of_mem_subformulas (FormulaFinset.subset_subformulas hA)
 
 lemma mem_closure_imp (h : A 🡒 B ∈ closure S) : A ∈ closure S ∧ B ∈ closure S := by
-  simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image] at h;
-  rcases h with h | (h | ⟨C, hC, h⟩) | ⟨C, hC, h⟩;
+  rcases mem_closure_iff.mp h with h | (h | ⟨C, hC, h⟩) | ⟨C, hC, h⟩;
   · simp at h;
   · constructor <;>
       exact mem_closure_of_mem_subformulas (FormulaFinset.mem_subformulas_subformulas h (by simp));
@@ -260,30 +264,28 @@ lemma mem_closure_imp (h : A 🡒 B ∈ closure S) : A ∈ closure S ∧ B ∈ c
   · simp at h;
 
 lemma mem_closure_box (h : □C ∈ closure S) : C ∈ closure S := by
-  simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image] at h;
-  rcases h with h | (h | ⟨D, hD, h⟩) | ⟨D, hD, h⟩;
+  rcases mem_closure_iff.mp h with h | (h | ⟨D, hD, h⟩) | ⟨D, hD, h⟩;
   · simp at h;
   · exact mem_closure_of_mem_subformulas (FormulaFinset.mem_subformulas_subformulas h (by simp));
   · simp at h;
   · obtain rfl := Formula.box_inj.mp h;
-    simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image];
+    apply mem_closure_iff.mpr;
     right; left; right;
     use D;
 
 lemma mem_closure_rhd (h : C ▷ D ∈ closure S) :
     C ∈ closure S ∧ □(∼C) ∈ closure S ∧ D ∈ closure S ∧ □(∼D) ∈ closure S := by
   have h' : C ▷ D ∈ S.subformulas := by
-    simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image] at h;
-    rcases h with h | (h | ⟨E, -, h⟩) | ⟨E, -, h⟩ <;> simp_all;
+    rcases mem_closure_iff.mp h with h | (h | ⟨E, -, h⟩) | ⟨E, -, h⟩ <;> simp_all;
   have hC : C ∈ S.subformulas.rhdComponents := FormulaFinset.mem_rhdComponents.mpr ⟨D, Or.inl h'⟩;
   have hD : D ∈ S.subformulas.rhdComponents := FormulaFinset.mem_rhdComponents.mpr ⟨C, Or.inr h'⟩;
   and_intros;
   · exact mem_closure_of_mem_subformulas (mem_subformulas_of_mem_rhdComponents hC);
-  · simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image];
+  · apply mem_closure_iff.mpr;
     right; right;
     use C;
   · exact mem_closure_of_mem_subformulas (mem_subformulas_of_mem_rhdComponents hD);
-  · simp only [closure, Finset.mem_insert, Finset.mem_union, Finset.mem_image];
+  · apply mem_closure_iff.mpr;
     right; right;
     use D;
 
@@ -323,8 +325,8 @@ instance : Finite (SaturatedSequent BS) :=
               ⟨x.suc, Finset.mem_powerset.mpr x.suc_subset⟩))
     (by
       intro x y h;
-      simp only [Prod.mk.injEq, Subtype.mk.injEq] at h;
-      exact ext h.1 h.2)
+      obtain ⟨h₁, h₂⟩ := Prod.mk.inj h;
+      exact ext (Subtype.mk.inj h₁) (Subtype.mk.inj h₂))
 
 lemma lindenbaum {S₀ : Sequent α} (h₀ : ⊬ᴳ[𝐈𝐋] S₀) (hant : S₀.ant ⊆ closure BS)
     (hsuc : S₀.suc ⊆ closure BS) : ∃ x : SaturatedSequent BS, S₀ ⊆ x.toSequent := by
@@ -461,7 +463,7 @@ lemma IsPath.length_le (hu : IsPath x₀ u) :
         simpa using (hu.1.box (FormulaFinset.mem_prebox.mp hC)).2;
     have := Finset.card_lt_card hsub;
     have := ih hu.2;
-    simp only [List.length_cons, current];
+    change u.length + 1 + x₀.ant.prebox.card ≤ y.ant.prebox.card;
     omega;
 
 instance : Finite (Path x₀) := by
@@ -535,12 +537,15 @@ lemma truthlemma :
       obtain ⟨y, hy, hchild⟩ := exists_child h trivial hav.principal
         (by
           intro C hC;
-          simp only [principal, Finset.mem_insert, Finset.mem_union, Finset.mem_image] at hC;
-          rcases hC with rfl | (hC | ⟨D, hD, rfl⟩) | ⟨D, hD, rfl⟩;
+          rcases Finset.mem_insert.mp hC with rfl | hC;
           · exact hB;
-          · exact prebox_subset hC;
-          · exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
-          · exact (hcl _ hD).2)
+          rcases Finset.mem_union.mp hC with hC | hC;
+          · rcases Finset.mem_union.mp hC with hC | hC;
+            · exact prebox_subset hC;
+            · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
+              exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
+          · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
+            exact (hcl _ hD).2)
         (by
           intro C hC;
           rcases Finset.mem_insert.mp hC with rfl | hC;
@@ -571,13 +576,17 @@ lemma truthlemma :
       obtain ⟨y, hy, hchild⟩ := exists_child hc.mem_suc hc.modal (hav.witness h hA)
         (by
           intro C hC;
-          simp only [witness, Finset.mem_insert, Finset.mem_union, Finset.mem_image] at hC;
-          rcases hC with rfl | rfl | ((hC | ⟨D, hD, rfl⟩) | ⟨D, hD, rfl⟩);
+          rcases Finset.mem_insert.mp hC with rfl | hC;
           · exact hB;
+          rcases Finset.mem_insert.mp hC with rfl | hC;
           · exact hB';
-          · exact prebox_subset hC;
-          · exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
-          · exact (hcl _ hD).2)
+          rcases Finset.mem_union.mp hC with hC | hC;
+          · rcases Finset.mem_union.mp hC with hC | hC;
+            · exact prebox_subset hC;
+            · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
+              exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
+          · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
+            exact (hcl _ hD).2)
         (fun _ hC ↦ (hcl _ hC).1)
         (fun _ hC ↦
           Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_union_left _ hC)))

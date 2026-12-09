@@ -148,6 +148,14 @@ private lemma henkinSet_subst_iff {n p : V} (hp : IsSemiformula L n p) (s : V) :
       (⟨subst L (henkinFvarVec n s) p, hp.subst (isSemitermVec_henkinFvarVec L n s)⟩ :
         Formula V L).val := Iff.rfl
 
+private lemma henkinSatisfies_ppair_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s u : V) :
+    HenkinSatisfies S p (n + 1) (ppair u s) ↔
+      HenkinSet S ((⟨subst L (qVec L (henkinFvarVec n s)) p, by
+        simpa using hp.subst (isSemitermVec_henkinFvarVec L n s).qVec⟩ :
+          Semiformula V L 1).subst ![(Semiterm.fvar u : Term V L)]).val := by
+  rw [Semiformula.val_subst_fvar, HenkinSatisfies, henkinFvarVec_ppair,
+    substs1_subst_qVec (isSemitermVec_henkinFvarVec L n s) hp (by simp)]
+
 variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
 include hS hcons
 
@@ -184,11 +192,7 @@ lemma henkinSatisfies_all_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s : V)
   have h₁ : HenkinSatisfies S (^∀ p) n s ↔ HenkinSet S (∀¹ φ).val := by
     simp [HenkinSatisfies, φ, hp.isUFormula]
   rw [h₁, henkinSet_all_iff S hS hcons]
-  apply forall_congr'
-  intro u
-  rw [Semiformula.val_subst_fvar, HenkinSatisfies, henkinFvarVec_ppair]
-  simp only [φ]
-  rw [substs1_subst_qVec hw hp (by simp)]
+  exact forall_congr' fun u ↦ (henkinSatisfies_ppair_iff hp s u).symm
 
 lemma henkinSatisfies_exs_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s : V) :
     HenkinSatisfies S (^∃ p) n s ↔ ∃ u, HenkinSatisfies S p (n + 1) (ppair u s) := by
@@ -198,11 +202,7 @@ lemma henkinSatisfies_exs_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s : V)
   have h₁ : HenkinSatisfies S (^∃ p) n s ↔ HenkinSet S (∃¹ φ).val := by
     simp [HenkinSatisfies, φ, hp.isUFormula]
   rw [h₁, henkinSet_exs_iff S hS hcons]
-  apply exists_congr
-  intro u
-  rw [Semiformula.val_subst_fvar, HenkinSatisfies, henkinFvarVec_ppair]
-  simp only [φ]
-  rw [substs1_subst_qVec hw hp (by simp)]
+  exact exists_congr fun u ↦ (henkinSatisfies_ppair_iff hp s u).symm
 
 omit hS hcons in
 lemma henkinSatisfies_zero_iff {p : V} (hp : IsFormula L p) (s : V) :
@@ -236,7 +236,7 @@ lemma isSemitermVec_matrixToVec {n : V} {k : ℕ} {t : Fin k → V}
   obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hi
   have hj : j < k := by exact_mod_cast hi
   have e := matrixToVec_nth t ⟨j, hj⟩
-  simp only at e
+  beta_reduce at e
   rw [e]
   exact ht _
 
@@ -255,10 +255,10 @@ private lemma termSubstVec_matrixToVec {n : V} {k : ℕ} {t : Fin k → V}
   have e := SemitermVec.val_nth_eq (fun j ↦
     (⟨termSubst L (henkinFvarVec n s) (t j), isSemiterm_termSubst (ht j) s⟩ : Term V L))
     ⟨j, hj⟩
-  simp only at e
+  beta_reduce at e
   rw [e]
   have e' := matrixToVec_nth t ⟨j, hj⟩
-  simp only at e'
+  beta_reduce at e'
   rw [e']
 
 variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
@@ -350,15 +350,6 @@ section arithmetic
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {S : ArithmeticTheory} [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
   (hS : ∀ p ∈ S.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (hcons : S.Consistent V)
-
-omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
-private lemma henkinSatisfies_ppair_iff {n p : V} (hp : IsSemiformula ℒₒᵣ (n + 1) p) (s u : V) :
-    HenkinSatisfies S p (n + 1) (ppair u s) ↔
-      HenkinSet S ((⟨subst ℒₒᵣ (qVec ℒₒᵣ (henkinFvarVec n s)) p, by
-        simpa using hp.subst (isSemitermVec_henkinFvarVec ℒₒᵣ n s).qVec⟩ :
-          Semiformula V ℒₒᵣ 1).subst ![(Semiterm.fvar u : Term V ℒₒᵣ)]).val := by
-  rw [Semiformula.val_subst_fvar, HenkinSatisfies, henkinFvarVec_ppair,
-    substs1_subst_qVec (isSemitermVec_henkinFvarVec ℒₒᵣ n s) hp (by simp)]
 
 include hS hcons
 

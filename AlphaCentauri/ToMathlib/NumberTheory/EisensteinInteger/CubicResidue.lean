@@ -31,7 +31,7 @@ lemma lambda_pow_four_dvd_cube_sub_one (h : lambda ∣ z - 1) : lambda ^ 4 ∣ z
       · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h _) _
       · exact dvd_mul_of_dvd_right h _
     convert dvd_add h3 (dvd_mul_right lambda (-(ω + 1) * t - ω ^ 2 * t ^ 2)) using 1
-    simp only [lambda]; ring
+    unfold lambda; ring
   use s
   linear_combination (z ^ 2 + z * (1 + lambda * t) + (1 + lambda * t) ^ 2) * ht
     + (lambda * t + lambda ^ 2 * t ^ 2) * three_eq (R := R) + lambda ^ 3 * hs
@@ -65,8 +65,8 @@ lemma exists_normalize {a b c u : EisensteinInteger R} (ha : ¬lambda ∣ a) (hb
     (hc : lambda ∣ c) (h : a ^ 3 + b ^ 3 = u * c ^ 3) :
     lambda ^ 2 ∣ a + b ∨ lambda ^ 2 ∣ a + ω * b ∨ lambda ^ 2 ∣ a + ω ^ 2 * b := by
   have hp := prime_lambda hL
-  have e₁ : a + ω * b = (a + b) + lambda * b := by simp only [lambda]; ring
-  have e₂ : a + ω ^ 2 * b = (a + b) + lambda * ((ω + 1) * b) := by simp only [lambda]; ring
+  have e₁ : a + ω * b = (a + b) + lambda * b := by unfold lambda; ring
+  have e₂ : a + ω ^ 2 * b = (a + b) + lambda * ((ω + 1) * b) := by unfold lambda; ring
   have h1 : lambda ∣ a ^ 3 + b ^ 3 :=
     (dvd_pow_self lambda three_ne_zero).trans (h ▸ (pow_dvd_pow_of_dvd hc 3).mul_left u)
   have hab : lambda ∣ a + b := hp.dvd_of_dvd_pow (n := 3) <| by

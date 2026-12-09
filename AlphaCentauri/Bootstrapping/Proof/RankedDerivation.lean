@@ -120,7 +120,7 @@ lemma case (h : RankedDerivation T r d) :
     ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, hsh, hd₀⟩ | ⟨s, p, d₁, d₂, rfl, hd₁, hd₂⟩ | h)
   · disj 1; exact h
   · disj 2; exact h
-  · simp only [cutRank_andIntro, max_le_iff] at hr
+  · rw [cutRank_andIntro, max_le_iff] at hr
     disj 3
     exact ⟨s, p, q, dp, dq, rfl, hpq, ⟨hdp.1, hdp.2, hr.1⟩, ⟨hdq.1, hdq.2, hr.2⟩⟩
   · rw [cutRank_orIntro] at hr
@@ -152,7 +152,7 @@ lemma toCutFreeDerivation (h : RankedDerivation T 0 d) : CutFreeDerivation T d :
   · intro s hs hv _
     exact CutFreeDerivation.verumIntro hs hv
   · intro s _ p q dp dq hpq hdp hdq ihp ihq hr
-    simp only [cutRank_andIntro, max_le_iff] at hr
+    rw [cutRank_andIntro, max_le_iff] at hr
     exact CutFreeDerivation.andIntro hpq ⟨hdp.1, ihp hr.1⟩ ⟨hdq.1, ihq hr.2⟩
   · intro s _ p q d hpq hd ih hr
     rw [cutRank_orIntro] at hr

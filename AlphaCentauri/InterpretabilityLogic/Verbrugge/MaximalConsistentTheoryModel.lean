@@ -100,16 +100,15 @@ instance : (countermodel 𝔸 A₀).IsIL where
   s_trans {w u V} Z h hZ := by
     and_intros;
     · exact h.1;
-    · simp only [Set.mem_iUnion];
-      rintro z ⟨v, hv, hz⟩;
+    · intro z hz;
+      obtain ⟨v, hv, hz⟩ := Set.mem_iUnion₂.mp hz;
       exact (hZ v hv).2.1 z hz;
     · intro S hS;
       obtain ⟨v, hv, hSv⟩ := h.2.2 S hS;
       obtain ⟨z, hz, hSz⟩ := (hZ v hv).2.2 S hSv;
       use z;
       and_intros;
-      · simp only [Set.mem_iUnion];
-        use v;
+      · exact Set.mem_iUnion₂.mpr ⟨v, hv, hz⟩;
       · exact hSz;
   s_of_rel {w u v} h₁ h₂ := by
     and_intros;
@@ -207,7 +206,7 @@ lemma hasR (hR : ∀ {A B C : Formula α}, Logic.ofILAxioms 𝔸 ⊢ Axioms.R A 
         ∃ v ∈ V, AssuringSuccessor (S ∪ x.1.boxLabel ∅) w.1 v.1 ∧ ∀ z, v ≺ z → z ∈ C := by
       intro S hS;
       by_contra hn;
-      simp only [not_exists, not_and, not_forall] at hn;
+      push Not at hn;
       let Z : Set (countermodel 𝔸 A₀).World :=
         {z | z ∉ C ∧ ∃ v ∈ V, AssuringSuccessor (S ∪ x.1.boxLabel ∅) w.1 v.1 ∧ v ≺ z};
       obtain ⟨z, hzZ, hzC⟩ := hC.2 Z <| by

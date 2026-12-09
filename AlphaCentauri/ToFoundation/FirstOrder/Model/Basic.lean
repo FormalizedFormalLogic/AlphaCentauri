@@ -83,7 +83,7 @@ theorem IsElementary.of_tarskiVaught (ι : M ↪ₛ[L] N)
   | hand φ ψ ihφ ihψ => simp [ihφ, ihψ]
   | hor φ ψ ihφ ihψ => simp [ihφ, ihψ]
   | hall φ ih =>
-    simp only [eval_all]
+    rw [eval_all, eval_all]
     constructor
     · intro h x
       exact (ih (x :> e)).mp <| by simpa [Matrix.comp_vecCons''] using h (ι x)
@@ -94,12 +94,11 @@ theorem IsElementary.of_tarskiVaught (ι : M ↪ₛ[L] N)
       exact (by simpa using hx : ¬φ.Eval (ι x :> ι ∘ e) (ι ∘ f)) <| by
         simpa [Matrix.comp_vecCons''] using (ih (x :> e)).mpr (h x)
   | hexs φ ih =>
-    simp only [eval_ex]
+    rw [eval_ex, eval_ex]
     constructor
     · intro h
       obtain ⟨x, hx⟩ := witness φ e f h
-      use x
-      exact (ih (x :> e)).mp <| by simpa [Matrix.comp_vecCons''] using hx
+      use x, (ih (x :> e)).mp <| by simpa [Matrix.comp_vecCons''] using hx
     · rintro ⟨x, hx⟩
       use ι x
       simpa [Matrix.comp_vecCons''] using (ih (x :> e)).mpr hx
@@ -219,8 +218,7 @@ def Tarski.Structure.Iso.toElementarySubstructure (f : M ≃ₛ[L] N) : M ≼ₑ
     apply IsElementary.of_tarskiVaught
     intro n φ e g ⟨x, hx⟩
     obtain ⟨a, rfl⟩ := f.toFun_bij.2 x
-    use a
-    exact hx
+    use a, hx
 
 /-- An embedding which is elementary after composition with an isomorphism is elementary. -/
 lemma IsElementary.of_comp_iso {Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop} {ι : M ↪ₛ[L] N}
@@ -273,11 +271,9 @@ lemma eval_ex_iff_of_witness {n : ℕ} {χ : Semiformula L ℕ (n + 1)} {e : Fin
   constructor
   · intro h₁
     obtain ⟨x, hx⟩ := witness h₁
-    use x
-    exact (h x).mp hx
+    use x, (h x).mp hx
   · rintro ⟨x, hx⟩
-    use ι x
-    exact (h x).mpr hx
+    use ι x, (h x).mpr hx
 
 /-- The Tarski–Vaught test for prenex formulas: `ι` is elementary for the prenex $\Sigma_m$ and
 $\Pi_m$ formulas, `m ≤ s`, when bounded formulas are absolute along `ι` and every prenex $\Pi_m$
@@ -454,7 +450,7 @@ theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) :
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => intro n e f; simp [ihφ, ihψ]
   | hall φ ih =>
     intro n e f
-    simp only [eval_all]
+    rw [eval_all, eval_all]
     constructor
     · intro h x
       exact (ih n (x :> e) f).mp (by simpa [Matrix.comp_vecCons''] using h (c.of n x))
@@ -465,7 +461,7 @@ theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) :
         (ih m (x :> c.map hn ∘ e) (c.map hn ∘ f)).mpr (eval_all.mp h₁ x)
   | hexs φ ih =>
     intro n e f
-    simp only [eval_ex]
+    rw [eval_ex, eval_ex]
     constructor
     · rintro ⟨y, h⟩
       obtain ⟨m, hn, x, rfl⟩ := c.exists_eq_of_le n y
@@ -572,7 +568,8 @@ theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarch
   apply models_theory_iff.mpr
   intro σ hσ
   have h := models_theory_iff.mp (inferInstance : N↓[L] ⊧* T) σ hσ
-  simp only [models_iff] at h ⊢
+  replace h := models_iff.mp h
+  apply models_iff.mpr
   exact Bounding.pi_one_downward e.emb (hT σ hσ) ![] Empty.elim <|
     Eval.of_eq h (funext (·.elim0)) (funext (·.elim))
 
@@ -597,8 +594,7 @@ protected def transLeft (e₁ : M ⊂ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) : M �
   not_surjective h := e₁.not_surjective <| by
     intro y
     obtain ⟨x, hx⟩ := h (e₂ y)
-    use x
-    exact e₂.emb_injective hx
+    use x, e₂.emb_injective hx
 
 /-- The composition of proper end extensions. -/
 @[trans]

@@ -36,7 +36,8 @@ lemma exists_eq_func_of_encode_eq (h : encode t = Nat.pair 2 (Nat.pair k (Nat.pa
   match t with
   | #x => simp at h
   | .func F u =>
-    simp only [encode_eq_toNat, toNat, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
+    rw [encode_eq_toNat, toNat, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair,
+      Nat.pair_eq_pair] at h
     obtain ⟨-, rfl, h⟩ := h
     use F, u
     simpa using h
@@ -53,7 +54,8 @@ lemma exists_eq_rel_of_encode_eq (h : encode φ = Nat.pair 0 (Nat.pair k (Nat.pa
   match φ with
   | .nrel _ _ | ⊤ | ⊥ | _ ⋏ _ | _ ⋎ _ | ∀¹ _ | ∃¹ _ => simp at h
   | .rel R t =>
-    simp only [encode_rel, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
+    rw [encode_rel, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair,
+      Nat.pair_eq_pair] at h
     obtain ⟨-, rfl, h⟩ := h
     use R, t
 
@@ -63,7 +65,8 @@ lemma exists_eq_nrel_of_encode_eq (h : encode φ = Nat.pair 1 (Nat.pair k (Nat.p
   match φ with
   | .rel _ _ | ⊤ | ⊥ | _ ⋏ _ | _ ⋎ _ | ∀¹ _ | ∃¹ _ => simp at h
   | .nrel R t =>
-    simp only [encode_nrel, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
+    rw [encode_nrel, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair,
+      Nat.pair_eq_pair] at h
     obtain ⟨-, rfl, h⟩ := h
     use R, t
 
@@ -77,36 +80,32 @@ lemma exists_eq_and_of_encode_eq (h : encode φ = Nat.pair 4 (Nat.pair q r) + 1)
   match φ with
   | .rel _ _ | .nrel _ _ | ⊤ | ⊥ | _ ⋎ _ | ∀¹ _ | ∃¹ _ => simp at h
   | φ₁ ⋏ φ₂ =>
-    simp only [encode_and, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
-    use φ₁, φ₂
-    exact ⟨rfl, h.2⟩
+    rw [encode_and, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair] at h
+    exact ⟨φ₁, φ₂, rfl, h.2⟩
 
 lemma exists_eq_or_of_encode_eq (h : encode φ = Nat.pair 5 (Nat.pair q r) + 1) :
     ∃ φ₁ φ₂, φ = φ₁ ⋎ φ₂ ∧ encode φ₁ = q ∧ encode φ₂ = r := by
   match φ with
   | .rel _ _ | .nrel _ _ | ⊤ | ⊥ | _ ⋏ _ | ∀¹ _ | ∃¹ _ => simp at h
   | φ₁ ⋎ φ₂ =>
-    simp only [encode_or, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
-    use φ₁, φ₂
-    exact ⟨rfl, h.2⟩
+    rw [encode_or, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair] at h
+    exact ⟨φ₁, φ₂, rfl, h.2⟩
 
 lemma exists_eq_all_of_encode_eq (h : encode φ = Nat.pair 6 q + 1) :
     ∃ φ₁, φ = ∀¹ φ₁ ∧ encode φ₁ = q := by
   match φ with
   | .rel _ _ | .nrel _ _ | ⊤ | ⊥ | _ ⋏ _ | _ ⋎ _ | ∃¹ _ => simp at h
   | ∀¹ φ₁ =>
-    simp only [encode_all, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
-    use φ₁
-    exact ⟨rfl, h.2⟩
+    rw [encode_all, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
+    use φ₁, rfl, h.2
 
 lemma exists_eq_ex_of_encode_eq (h : encode φ = Nat.pair 7 q + 1) :
     ∃ φ₁, φ = ∃¹ φ₁ ∧ encode φ₁ = q := by
   match φ with
   | .rel _ _ | .nrel _ _ | ⊤ | ⊥ | _ ⋏ _ | _ ⋎ _ | ∀¹ _ => simp at h
   | ∃¹ φ₁ =>
-    simp only [encode_ex, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
-    use φ₁
-    exact ⟨rfl, h.2⟩
+    rw [encode_ex, Nat.add_right_cancel_iff, Nat.pair_eq_pair] at h
+    use φ₁, rfl, h.2
 
 end Semiformula
 

@@ -149,8 +149,7 @@ private lemma cmpStep_spec (m : ℕ) : cmpStep ((List.range m).map Cnat) = some 
   · simp [Cnat, n, decodeONote, ONote.cmp, ordCode]
   · rw [List.getElem?_range, List.getElem?_range] <;> norm_num [n]
     · unfold Cnat
-      rw [n]
-      rw [decodeONote, decodeONote]
+      rw [n, decodeONote, decodeONote]
       simp +decide only [Nat.unpair_pair, ONote.cmp, ordCode_then, ordCode_cmp, PNat.mk_coe]
     · rw [← Nat.pair_unpair m, n]
       have e1 := Nat.unpair_left_le x
@@ -401,8 +400,7 @@ private lemma countNF_mono : Monotone countNF :=
   monotone_nat_of_le_succ (by simp +decide [countNF_succ])
 
 private lemma lt_countNF_succ_enc : a < countNF (enc a + 1) := by
-  rw [countNF_succ]
-  rw [countNF_enc, ite_eq_left (Nfb_enc a)]; linarith
+  rw [countNF_succ, countNF_enc, ite_eq_left (Nfb_enc a)]; linarith
 
 private lemma exists_count : ∃ n, a < countNF (n + 1) := ⟨enc a, lt_countNF_succ_enc a⟩
 

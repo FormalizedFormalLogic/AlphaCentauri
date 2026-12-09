@@ -243,21 +243,18 @@ private lemma consistent_of_not_mem_antecedents (h : B ∉ Γ.antecedents S) :
       · use A;
         and_intros;
         · exact hA;
-        · simp only [List.mem_cons, forall_eq_or_imp];
-          exact ⟨by cl_prover, hlA⟩;
+        · exact List.forall_mem_cons.mpr ⟨by cl_prover, hlA⟩;
       · use A;
         and_intros;
         · exact hA;
-        · simp only [List.mem_cons, forall_eq_or_imp];
-          exact ⟨by cl_prover, hlA⟩;
+        · exact List.forall_mem_cons.mpr ⟨by cl_prover, hlA⟩;
       all_goals
         use A ⋎ A';
         and_intros;
         · exact or_mem_antecedents hA hA';
         · have e₁ : ofILAxioms 𝔸 ⊢ □(∼(A ⋎ A')) 🡒 □(∼A) := box_mono <| by cl_prover;
           have e₂ : ofILAxioms 𝔸 ⊢ □(∼(A ⋎ A')) 🡒 □(∼A') := box_mono <| by cl_prover;
-          simp only [List.mem_cons, forall_eq_or_imp];
-          constructor;
+          refine List.forall_mem_cons.mpr ⟨?_, ?_⟩;
           · cl_prover [e₂];
           · intro D hD;
             have := hlA D hD;

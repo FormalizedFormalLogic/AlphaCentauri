@@ -47,9 +47,8 @@ lemma mem_deltaClass_ofList_iff (l : List (Sentence L)) (p : V) :
     change V ⊧/![p] (((Theory.Δ₁.singleton σ).ch ⋎
       (Theory.Δ₁.ofList l).ch).val) ↔
       ∃ τ ∈ σ :: l, p = (⌜τ⌝ : V)
-    simp only [HierarchySymbol.Semiformula.val_or, LogicalConnective.HomClass.map_or,
-      LogicalConnective.Prop.or_eq]
-    rw [Theory.Δ₁.singleton_toTDef_ch_val]
+    rw [HierarchySymbol.Semiformula.val_or, LogicalConnective.HomClass.map_or,
+      LogicalConnective.Prop.or_eq, Theory.Δ₁.singleton_toTDef_ch_val]
     have ih' : V ⊧/![p] (Theory.Δ₁.ofList l).ch.val ↔
         ∃ τ ∈ l, p = (⌜τ⌝ : V) := ih
     rw [ih']
@@ -66,8 +65,7 @@ theorem deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
   have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) := by
     apply mem_ext
     intro z
-    simp only [mem_cup_iff, mem_bitInsert_iff]
-    tauto
+    grind [mem_cup_iff, mem_bitInsert_iff]
   apply Derivation.induction1 𝚺 (P := fun d ↦
       ∃ d', Derivation U d' ∧ fstIdx d' = fstIdx d ∪ a) (by definability) hd
   · intro s hs p hp hnp
@@ -79,25 +77,23 @@ theorem deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
   · intro s _ p q dp dq hpq hdp hdq ihp ihq
     obtain ⟨dp', hdp', edp⟩ := ihp
     obtain ⟨dq', hdq', edq⟩ := ihq
-    refine ⟨Bootstrapping.andIntro (s ∪ a) p q dp' dq',
-      Derivation.andIntro (by simp [hpq]) ?_ ?_, by simp⟩
-    · exact ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
-    · exact ⟨by rw [edq, hdq.1, insert_union], hdq'⟩
+    exact ⟨Bootstrapping.andIntro (s ∪ a) p q dp' dq',
+      Derivation.andIntro (by simp [hpq]) ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
+        ⟨by rw [edq, hdq.1, insert_union], hdq'⟩, by simp⟩
   · intro s _ p q dp hpq hdp ih
     obtain ⟨dp', hdp', edp⟩ := ih
-    refine ⟨Bootstrapping.orIntro (s ∪ a) p q dp',
-      Derivation.orIntro (by simp [hpq]) ?_, by simp⟩
-    exact ⟨by rw [edp, hdp.1, insert_union, insert_union], hdp'⟩
+    exact ⟨Bootstrapping.orIntro (s ∪ a) p q dp',
+      Derivation.orIntro (by simp [hpq])
+        ⟨by rw [edp, hdp.1, insert_union, insert_union], hdp'⟩, by simp⟩
   · intro s _ p dp hp hdp ih
     obtain ⟨dp', hdp', edp⟩ := ih
-    refine ⟨Bootstrapping.allIntro (s ∪ a) p dp',
-      Derivation.allIntro (by simp [hp]) ?_, by simp⟩
-    exact ⟨by rw [edp, hdp.1, insert_union, mem_setShift_union, hsa], hdp'⟩
+    exact ⟨Bootstrapping.allIntro (s ∪ a) p dp',
+      Derivation.allIntro (by simp [hp])
+        ⟨by rw [edp, hdp.1, insert_union, mem_setShift_union, hsa], hdp'⟩, by simp⟩
   · intro s _ p t dp hp ht hdp ih
     obtain ⟨dp', hdp', edp⟩ := ih
-    refine ⟨Bootstrapping.exsIntro (s ∪ a) p t dp',
-      Derivation.exsIntro (by simp [hp]) ht ?_, by simp⟩
-    exact ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
+    exact ⟨Bootstrapping.exsIntro (s ∪ a) p t dp',
+      Derivation.exsIntro (by simp [hp]) ht ⟨by rw [edp, hdp.1, insert_union], hdp'⟩, by simp⟩
   · intro s hs d hsd _ ih
     obtain ⟨d', hd', ed⟩ := ih
     have hsub : fstIdx d' ⊆ s ∪ a := by
@@ -136,7 +132,7 @@ theorem derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
       ∃ q, neg L q ∈ a ∧ Derivable (∅ : Theory L) (insert (neg L q) ({p} : V)))
     (hd : Derivation T d) : Derivable (∅ : Theory L) (fstIdx d ∪ a) := by
   have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) :=
-    mem_ext fun z ↦ by simp only [mem_cup_iff, mem_bitInsert_iff]; tauto
+    mem_ext fun z ↦ by grind [mem_cup_iff, mem_bitInsert_iff]
   suffices d ≤ d → Derivable (∅ : Theory L) (fstIdx d ∪ a) from this le_rfl
   apply Derivation.induction1 𝚺 (P := fun e ↦ e ≤ d → Derivable (∅ : Theory L) (fstIdx e ∪ a))
     (by definability) hd
@@ -215,7 +211,7 @@ theorem deduction_insert {σ : Sentence L} {d : V}
     rw [shift_neg (n := 0) (by simp), Semisentence.shift_quote]
   obtain ⟨d', hd', e⟩ :=
     deductionAux (by simp) (by rw [mem_setShift_insert, setShift_empty, hs]) hax hd
-  refine ⟨d', hd', ?_⟩
+  use d', hd'
   rw [e]
   apply mem_ext
   intro x

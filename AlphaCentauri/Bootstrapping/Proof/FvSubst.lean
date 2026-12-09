@@ -149,9 +149,9 @@ lemma IsSemiterm.termFvSubst {n w t : V} (hw : IsSemitermVec L (len w) n w)
     · simpa [hx] using hw.nth hx
     · simp [hx]
   · intro k f v hf hv ih
-    simp only [termFvSubst_func hf hv.isUTerm, IsSemiterm.func, hf, true_and]
-    exact IsSemitermVec.iff.mpr
-      ⟨by simp [hv.isUTerm], fun i hi ↦ by rw [nth_termFvSubstVec hv.isUTerm hi]; exact ih i hi⟩
+    rw [termFvSubst_func hf hv.isUTerm]
+    exact IsSemiterm.func.mpr ⟨hf, IsSemitermVec.iff.mpr
+      ⟨by simp [hv.isUTerm], fun i hi ↦ by rw [nth_termFvSubstVec hv.isUTerm hi]; exact ih i hi⟩⟩
 
 /-- Free-variable substitution by a vector of `n`-ary semiterms preserves being an `n`-ary
 semiterm vector. -/
@@ -403,7 +403,7 @@ lemma termShift_termFvSubst {n w t : V}
       termShift_func hf (hw.termFvSubstVec hv).isUTerm,
       termShift_func hf hv.isUTerm,
       termFvSubst_func hf hv.termShiftVec.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k f)
     apply nth_ext' k (by rw [len_termShiftVec (hw.termFvSubstVec hv).isUTerm])
       (by rw [len_termFvSubstVec hv.termShiftVec.isUTerm])
     intro i hi
@@ -427,7 +427,7 @@ lemma shift_fvSubst {n w p : V} (hw : IsSemitermVec L (len w) n w)
       shift_rel hR (hw.termFvSubstVec hv).isUTerm,
       shift_rel hR hv.isUTerm,
       fvSubst_rel hR hv.termShiftVec.isUTerm]
-    simp only [qqRel_inj, true_and]
+    apply congrArg (qqRel k R)
     apply nth_ext' k
       (by rw [len_termShiftVec (hw.termFvSubstVec hv).isUTerm])
       (by rw [len_termFvSubstVec hv.termShiftVec.isUTerm])
@@ -442,7 +442,7 @@ lemma shift_fvSubst {n w p : V} (hw : IsSemitermVec L (len w) n w)
       shift_nrel hR (hw.termFvSubstVec hv).isUTerm,
       shift_nrel hR hv.isUTerm,
       fvSubst_nrel hR hv.termShiftVec.isUTerm]
-    simp only [qqNRel_inj, true_and]
+    apply congrArg (qqNRel k R)
     apply nth_ext' k
       (by rw [len_termShiftVec (hw.termFvSubstVec hv).isUTerm])
       (by rw [len_termFvSubstVec hv.termShiftVec.isUTerm])
@@ -499,7 +499,7 @@ lemma termFvSubst_termBShift_closed {n w t : V}
       termFvSubst_func hf hts.termBShiftVec.isUTerm,
       termFvSubst_func hf hts.isUTerm,
       termBShift_func hf (hw'.termFvSubstVec hts).isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k f)
     apply nth_ext' k
       (by rw [len_termFvSubstVec hts.termBShiftVec.isUTerm])
       (by rw [len_termBShiftVec (hw'.termFvSubstVec hts).isUTerm])
@@ -534,7 +534,7 @@ lemma termFvSubst_termSubst {n m w v t : V}
       termFvSubst_func hf (hv.termSubstVec hts).isUTerm,
       termFvSubst_func hf hts.isUTerm,
       termSubst_func hf (hw'.termFvSubstVec hts).isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k f)
     apply nth_ext' k
       (by rw [len_termFvSubstVec (hv.termSubstVec hts).isUTerm])
       (by rw [len_termSubstVec (hw'.termFvSubstVec hts).isUTerm])
@@ -561,10 +561,9 @@ lemma termFvSubstVec_qVec_closed {n m w v : V}
     simp [qVec]
   · have hi' : i < len v := by simpa using hi
     have hi'' : i < n := by simpa [hv.lh] using hi'
-    rw [qVec, hv.lh, termFvSubstVec_cons (by simp) hv.termBShiftVec.isUTerm, qVec]
-    simp only [nth_adjoin_succ]
-    simp only [len_termFvSubstVec hv.isUTerm]
-    rw [nth_termFvSubstVec hv.termBShiftVec.isUTerm hi'',
+    rw [qVec, hv.lh, termFvSubstVec_cons (by simp) hv.termBShiftVec.isUTerm, qVec,
+      nth_adjoin_succ, nth_adjoin_succ, len_termFvSubstVec hv.isUTerm,
+      nth_termFvSubstVec hv.termBShiftVec.isUTerm hi'',
       nth_termBShiftVec hv.isUTerm hi'',
       nth_termBShiftVec (hw.isUTerm.termFvSubstVec hv.isUTerm) hi'',
       nth_termFvSubstVec hv.isUTerm hi'']
@@ -625,8 +624,7 @@ private lemma fvSubstImage_graph (t w s : V) :
   · rintro ⟨h₁, h₂⟩
     apply mem_ext
     intro y
-    simp only [mem_fvSubstImage_iff]
-    grind
+    grind [mem_fvSubstImage_iff]
 
 instance fvSubstImage.defined :
     𝚺ᴬ₁-Function₂[V] fvSubstImage (L := L) via fvSubstImageGraph L :=
@@ -663,7 +661,7 @@ lemma fvSubst_subst {n m w v p : V}
       fvSubst_rel hR (hv.termSubstVec hts).isUTerm,
       fvSubst_rel hR hts.isUTerm,
       substs_rel hR (hw'.termFvSubstVec hts).isUTerm]
-    simp only [qqRel_inj, true_and]
+    apply congrArg (qqRel k R)
     apply nth_ext' k
       (by rw [len_termFvSubstVec (hv.termSubstVec hts).isUTerm])
       (by rw [len_termSubstVec (hw'.termFvSubstVec hts).isUTerm])
@@ -679,7 +677,7 @@ lemma fvSubst_subst {n m w v p : V}
       fvSubst_nrel hR (hv.termSubstVec hts).isUTerm,
       fvSubst_nrel hR hts.isUTerm,
       substs_nrel hR (hw'.termFvSubstVec hts).isUTerm]
-    simp only [qqNRel_inj, true_and]
+    apply congrArg (qqNRel k R)
     apply nth_ext' k
       (by rw [len_termFvSubstVec (hv.termSubstVec hts).isUTerm])
       (by rw [len_termSubstVec (hw'.termFvSubstVec hts).isUTerm])
@@ -732,7 +730,7 @@ lemma fvSubst_substs1 {n w t p : V}
   have hv : IsSemitermVec L 1 n ?[t] := by simp [ht]
   rw [show substs1 L t p = subst L ?[t] p by rfl,
     fvSubst_subst hw hv hp]
-  simp only [substs1]
+  unfold substs1
   have hvec : termFvSubstVec L 1 w (t ∷ 0) = termFvSubst L w t ∷ 0 := by
     simpa using (termFvSubstVec_cons (L := L) (k := 0) (w := w) (t := t) (v := 0)
       ht.isUTerm (by simp))

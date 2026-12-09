@@ -68,9 +68,8 @@ lemma definable_isPrimePower : 𝚺ᴬ₀.DefinableRel (IsPrimePower : V → V �
   unfold IsPrimePower
   definability
 
-lemma IsPrime.isPrimePower (hp : IsPrime p) : IsPrimePower p p := by
-  refine ⟨hp, hp.1, fun r hr hrp hrd ↦ ?_⟩
-  exact (hp.2 r hr hrd).resolve_left hrp.1.ne'
+lemma IsPrime.isPrimePower (hp : IsPrime p) : IsPrimePower p p :=
+  ⟨hp, hp.1, fun r hr hrp hrd ↦ (hp.2 r hr hrd).resolve_left hrp.1.ne'⟩
 
 lemma IsPrime.eq_of_sub_one_div_two_eq (hp : IsPrime p) (hp' : IsPrime p')
     (h : (p - 1) / 2 = (p' - 1) / 2) : p = p' := by
@@ -82,10 +81,7 @@ lemma IsPrime.eq_of_sub_one_div_two_eq (hp : IsPrime p) (hp' : IsPrime p')
       · simp at h
       · exact h.symm
     · right
-      have hmod : q % 2 = 1 := by
-        rcases mod_two q with h | h
-        · exact absurd (mod_eq_zero_iff_dvd.mp h) h2
-        · exact h
+      have hmod : q % 2 = 1 := (mod_two q).resolve_left fun h ↦ h2 (mod_eq_zero_iff_dvd.mp h)
       have hq' : q - 1 = 2 * (q / 2) := by
         conv_lhs => rw [← div_add_mod q 2, hmod]
         simp
@@ -122,10 +118,10 @@ lemma dvd (h : IsPrimePower p q) : p ∣ q := by
   obtain ⟨r, hr, hrq⟩ := exists_isPrime_dvd h.2.1
   exact h.2.2 r (le_of_dvd h.pos hrq) hr hrq ▸ hrq
 
-lemma mul_prime (h : IsPrimePower p q) : IsPrimePower p (q * p) := by
-  refine ⟨h.1, h.2.1.trans_le (le_mul_self_of_pos_right (pos_of_gt h.1.1)), fun r hr hrp hrd ↦ ?_⟩
-  exact (hrp.dvd_mul hrd).elim (fun hq ↦ h.2.2 r (le_of_dvd h.pos hq) hrp hq)
-    (fun hp ↦ h.1.isPrimePower.2.2 r (le_of_dvd (pos_of_gt h.1.1) hp) hrp hp)
+lemma mul_prime (h : IsPrimePower p q) : IsPrimePower p (q * p) :=
+  ⟨h.1, h.2.1.trans_le (le_mul_self_of_pos_right (pos_of_gt h.1.1)), fun r _ hrp hrd ↦
+    (hrp.dvd_mul hrd).elim (fun hq ↦ h.2.2 r (le_of_dvd h.pos hq) hrp hq)
+      (fun hp ↦ h.1.isPrimePower.2.2 r (le_of_dvd (pos_of_gt h.1.1) hp) hrp hp)⟩
 
 lemma unique (h : IsPrimePower p q) (h' : IsPrimePower p' q) : p = p' :=
   h'.2.2 p (le_of_dvd h'.pos h.dvd) h.1 h.dvd
@@ -205,24 +201,17 @@ lemma exists_greatest_primePowerDivisorsLE (y T : V) :
       rcases (Arithmetic.zero_le y).eq_or_lt with rfl | hy
       · use 0
         simp [PrimePowerDivisorsLE, IsPrimePower]
-      · use 1
-        and_intros
-        · exact one_le_of_zero_lt y hy
-        · simpa [add_comm] using add_tsub_cancel_of_le (one_le_of_zero_lt y hy)
-        · simp
-        · exact primePowerDivisorsLE_one T
-  use d
-  and_intros
-  · exact hdy
-  · exact hdvd
-  · exact hd
-  · intro d' hd'y hd'dvd hd'
-    have : e ≤ y - d' := by
-      by_contra h
-      exact hmin (y - d') (not_le.mp h) ⟨d', hd'y, by simp [hd'y], hd'dvd, hd'⟩
+      · have h1 := one_le_of_zero_lt y hy
+        use 1, h1, by simpa [add_comm] using add_tsub_cancel_of_le h1, by simp,
+          primePowerDivisorsLE_one T
+  use d, hdy, hdvd, hd
+  intro d' hd'y hd'dvd hd'
+  have : e ≤ y - d' := by
     by_contra h
-    have := add_lt_add_of_lt_of_le (not_le.mp h) this
-    simp [hde, hd'y] at this
+    exact hmin (y - d') (not_le.mp h) ⟨d', hd'y, by simp [hd'y], hd'dvd, hd'⟩
+  by_contra h
+  have := add_lt_add_of_lt_of_le (not_le.mp h) this
+  simp [hde, hd'y] at this
 
 /-- The largest divisor of `y` whose prime-power divisors are all at most `T`. -/
 noncomputable def divisorUpTo (y T : V) : V :=
@@ -289,27 +278,23 @@ lemma exists_isPrimePower_of_divisorUpTo_lt (hy : 0 < y)
   · obtain ⟨p, hp, hdvd⟩ := hA
     obtain ⟨e', he'⟩ := hp.dvd.trans hdvd
     have he'y : e' ∣ y := (Dvd.intro_left p he'.symm).trans (divisorUpTo_dvd y _)
-    use p
-    constructor
-    · exact hp
-    · constructor
-      · exact hdvd.trans (divisorUpTo_dvd y _)
-      · rw [he']
-        apply mul_le_mul_left
-        apply le_divisorUpTo hy he'y
-        intro q hq ⟨r, hrq, hr⟩ hqe'
-        have hqe : q ∣ divisorUpTo y (T + 1) := he' ▸ Dvd.dvd.mul_left hqe' p
-        have hq1 : q < T + 1 := by
-          by_cases hrp : r = p
-          · subst hrp
-            have hqr : q * r ∣ divisorUpTo y (T + 1) :=
-              he' ▸ mul_comm r e' ▸ mul_dvd_mul_right hqe' r
-            have := hle (q * r) (le_of_dvd hepos hqr)
-              ⟨r, le_mul_self_of_pos_left hr.pos, hr.mul_prime⟩ hqr
-            exact lt_of_lt_of_le (lt_mul_of_one_lt_right hr.pos hr.1.1) this
-          · exact lt_of_le_of_ne (hle q (le_of_dvd hepos hqe) ⟨r, hrq, hr⟩ hqe)
-              fun hq ↦ hrp (hr.unique (hq ▸ hp))
-        exact lt_succ_iff_le.mp hq1
+    use p, hp, hdvd.trans (divisorUpTo_dvd y _)
+    rw [he']
+    apply mul_le_mul_left
+    apply le_divisorUpTo hy he'y
+    intro q hq ⟨r, hrq, hr⟩ hqe'
+    have hqe : q ∣ divisorUpTo y (T + 1) := he' ▸ Dvd.dvd.mul_left hqe' p
+    have hq1 : q < T + 1 := by
+      by_cases hrp : r = p
+      · subst hrp
+        have hqr : q * r ∣ divisorUpTo y (T + 1) :=
+          he' ▸ mul_comm r e' ▸ mul_dvd_mul_right hqe' r
+        have := hle (q * r) (le_of_dvd hepos hqr)
+          ⟨r, le_mul_self_of_pos_left hr.pos, hr.mul_prime⟩ hqr
+        exact lt_of_lt_of_le (lt_mul_of_one_lt_right hr.pos hr.1.1) this
+      · exact lt_of_le_of_ne (hle q (le_of_dvd hepos hqe) ⟨r, hrq, hr⟩ hqe)
+          fun hq ↦ hrp (hr.unique (hq ▸ hp))
+    exact lt_succ_iff_le.mp hq1
   · exfalso
     refine h.not_ge <| le_divisorUpTo hy (divisorUpTo_dvd y _) fun q hq ⟨r, hrq, hr⟩ hqd ↦ ?_
     refine lt_succ_iff_le.mp <| lt_of_le_of_ne (hle q hq ⟨r, hrq, hr⟩ hqd) ?_
@@ -352,10 +337,7 @@ lemma exists_length_divisorUpTo_le_lt (hy : 0 < y) (hx : x + 1 < ‖y‖) :
     rintro rfl
     simp [divisorUpTo_zero hy] at hT'
   obtain ⟨T, rfl⟩ := eq_succ_of_pos (pos_of_ne_zero hT'0)
-  use T
-  constructor
-  · exact not_lt.mp <| hmin T (lt_succ_iff_le.mpr le_rfl)
-  · exact hT'
+  use T, not_lt.mp <| hmin T (lt_succ_iff_le.mpr le_rfl), hT'
 
 /-- The position `x + 1` falls between the lengths of the largest divisors of `y` whose
 prime-power divisors are at most `T` and at most `T + 1`. -/
@@ -373,14 +355,10 @@ lemma IsSegment.exists_isPrimePower (hy : 0 < y) (h : IsSegment y x T) :
     by_contra! hle
     exact absurd (h.1.trans_lt h.2) (not_lt.mpr (length_monotone hle))
   obtain ⟨p, hP, hdvd, hle⟩ := exists_isPrimePower_of_divisorUpTo_lt hy hlt
-  use p
-  constructor
-  · exact hP
-  · constructor
-    · exact hdvd
-    · apply (tsub_lt_iff_left h.1).mpr
-      rw [add_comm (‖divisorUpTo y T‖)]
-      exact h.2.trans_le <| (length_monotone hle).trans (length_mul_le _ _)
+  use p, hP, hdvd
+  apply (tsub_lt_iff_left h.1).mpr
+  rw [add_comm (‖divisorUpTo y T‖)]
+  exact h.2.trans_le <| (length_monotone hle).trans (length_mul_le _ _)
 
 lemma two_mul_length_add_lt (hD : 0 < d) (hP : IsPrimePower p (T + 1)) (hdvd : T + 1 ∣ d)
     (ho : o < ‖p‖) : 2 * ‖divisorUpTo d T‖ + o < 2 * ‖divisorUpTo d (T + 1)‖ := by

@@ -38,9 +38,9 @@ instance models : (Nonneg (factorialIntegerPartSubring N))↓[ℒₒᵣ] ⊧*
         φ.Eval ![y] f ↔ φ.Eval ![y.1] fun i ↦ (f i).1 := by
       simpa [Matrix.constant_eq_singleton, Function.comp_def] using
         Semiformula.eval_hom_iff_of_open Nonneg.oRingEmbedding hφ (e₁ := ![y]) (ε₁ := f)
-    simp only [hφP] at h0 hs ⊢
-    exact induction N (determinedBySigns_eval _ hφ hN) h0
-      (fun r hr ↦ hs ⟨r, hr⟩) x x.2
+    apply (hφP x).mpr
+    exact induction N (determinedBySigns_eval _ hφ hN) ((hφP 0).mp h0)
+      (fun r hr hB ↦ (hφP (⟨r, hr⟩ + 1)).mp (hs ⟨r, hr⟩ ((hφP ⟨r, hr⟩).mpr hB))) x x.2
 
 /-- The non-negative part of `factorialIntegerPartSubring N` is not a model of
 $\mathsf{IOpen}$. -/
@@ -74,7 +74,7 @@ theorem IOpen.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗜𝗢𝗽𝗲�
       · have h : ∃ φ' : ArithmeticSemiformula ℕ 1, φ'.Open ∧ Semiformula.univCl (succInd φ) =
             .univCl (succInd φ') := by use φ
         have hdeg : deg (.univCl (succInd φ)) ≤ N := Finset.le_sup (by simpa using hσ)
-        simp only [deg, h, ↓reduceDIte] at hdeg
+        replace hdeg : h.choose.degree ≤ N := (dite_eq_left h).symm.trans_le hdeg
         right
         use h.choose
         exact ⟨⟨h.choose_spec.1, hdeg⟩, h.choose_spec.2⟩

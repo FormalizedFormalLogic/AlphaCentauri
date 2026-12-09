@@ -183,7 +183,8 @@ lemma termFvAssign_termShift {b t : V} (ht : IsUTerm ℒₒᵣ t) :
     simp
   · intro k g v hg hv ih
     rw [termShift_func hg hv, termFvAssign_func hg hv.termShiftVec, termFvAssign_func hg hv]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termShiftVec]) (by simp [hv])
     intro i hi
     rw [nth_termFvAssignVec hv.termShiftVec hi, nth_termShiftVec hv hi,
@@ -200,7 +201,8 @@ lemma termFvAssign_termBShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
   · intro k g v hg hv ih
     rw [termBShift_func hg hv, termFvAssign_func hg hv.termBShiftVec, termFvAssign_func hg hv,
       termBShift_func hg hv.termFvAssignVec]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termBShiftVec]) (by simp [hv.termFvAssignVec])
     intro i hi
     rw [nth_termFvAssignVec hv.termBShiftVec hi, nth_termBShiftVec hv hi,
@@ -219,7 +221,8 @@ lemma termFvAssign_termSubst {n m w t : V} (hw : IsSemitermVec ℒₒᵣ n m w)
   · intro k g v hg hv ih
     rw [termSubst_func hg hv.isUTerm, termFvAssign_func hg (hw.termSubstVec hv).isUTerm,
       termFvAssign_func hg hv.isUTerm, termSubst_func hg hv.termFvAssignVec.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [(hw.termSubstVec hv).isUTerm])
       (by simp [hv.termFvAssignVec.isUTerm])
     intro i hi
@@ -564,7 +567,7 @@ lemma termFvAssign_eq_self {n t : V} (h : (ℒₒᵣ).IsClosedSemiterm n t) : te
   · intro k g v hg hv ih h
     rw [termShift_func hg hv, qqFunc_inj] at h
     rw [termFvAssign_func hg hv, qqFunc_inj]
-    refine ⟨rfl, rfl, ?_⟩
+    use rfl, rfl
     apply nth_ext' k (by simp [hv]) hv.lh.symm
     intro i hi
     rw [nth_termFvAssignVec hv hi]
@@ -627,7 +630,8 @@ lemma termFvAssign_congr (h : ∀ i, f.[i] = g.[i]) {t : V} (ht : IsUTerm ℒₒ
     simp [h x]
   · intro k g' v hg hv ih
     rw [termFvAssign_func hg hv, termFvAssign_func hg hv]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv]) (by simp [hv])
     intro i hi
     rw [nth_termFvAssignVec hv hi, nth_termFvAssignVec hv hi, ih i hi]
@@ -874,7 +878,8 @@ lemma termFvUnshift_termShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
     simp
   · intro k g v hg hv ih
     rw [termShift_func hg hv, termFvUnshift_func hg hv.termShiftVec]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termShiftVec]) hv.lh.symm
     intro i hi
     rw [nth_termFvUnshiftVec hv.termShiftVec hi, nth_termShiftVec hv hi, ih i hi]
@@ -890,7 +895,8 @@ lemma termFvUnshift_termBShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
   · intro k g v hg hv ih
     rw [termBShift_func hg hv, termFvUnshift_func hg hv.termBShiftVec,
       termFvUnshift_func hg hv, termBShift_func hg hv.termFvUnshiftVec]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termBShiftVec]) (by simp [hv.termFvUnshiftVec])
     intro i hi
     rw [nth_termFvUnshiftVec hv.termBShiftVec hi, nth_termBShiftVec hv hi,

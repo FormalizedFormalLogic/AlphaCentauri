@@ -114,11 +114,10 @@ private lemma evalBound_graph {v : Fin k → ℕ} {y b : ℕ} :
     EvalBound ![] ((y :: List.ofFn v).getD · 0) b
         (Rew.embSubsts (&0 :> fun i : Fin k ↦ (&i.succ : ArithmeticTerm ℕ)) ▹ φ.val) ↔
       EvalBound (y :> v) Empty.elim b φ.val := by
-  rw [evalBound_embSubsts]
   have e : (fun j : Fin (k + 1) ↦ Semiterm.val ![] ((y :: List.ofFn v).getD · 0)
       ((&0 :> fun i : Fin k ↦ (&i.succ : ArithmeticTerm ℕ)) j)) = y :> v := by
     funext j; cases j using Fin.cases <;> simp
-  rw [e]
+  rw [evalBound_embSubsts, e]
 
 /-- A `𝗜𝚺₁`-proof of totality yields a primitive recursive bound on the witness of the graph.
 

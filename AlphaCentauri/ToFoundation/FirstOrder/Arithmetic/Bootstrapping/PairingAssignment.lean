@@ -230,12 +230,14 @@ lemma dec_zero : dec (0 : V) = 0 :=
 def _root_.FFL.FirstOrder.Arithmetic.decGraph : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “y a. ∃ pr, !pairDef pr a y ∧ !Dec.graphDef pr”
 
-set_option linter.flexible false in
 instance dec_defined : 𝚺ᴬ₁-Function₁ (dec : V → V) via decGraph := .mk fun v ↦ by
-  simp [decGraph]
+  suffices Graph ⟪v 1, v 0⟫ ↔ v 0 = dec (v 1) by simpa [decGraph] using this
   constructor
-  · intro h; simp [dec_eq_of_graph h]
-  · intro h; rw [h]; exact dec_graph _
+  · intro h
+    exact (dec_eq_of_graph h).symm
+  · intro h
+    rw [h]
+    exact dec_graph _
 
 instance dec_definable : 𝚺ᴬ₁-Function₁ (dec : V → V) := dec_defined.to_definable
 

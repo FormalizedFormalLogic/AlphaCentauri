@@ -139,10 +139,9 @@ theorem Logic.ofCLAxioms.arithmetical_soundness (h𝔸 : ∀ A ∈ 𝔸, T₀ �
   | @axiomJ4 A B =>
     dsimp only [interpret];
     generalize A.interpret f 𝔅 𝔍 = σ, B.interpret f 𝔅 𝔍 = τ;
-    have h₁ : T₀ ⊢ 𝔍 σ τ 🡒 𝔅.dia σ 🡒 𝔅.dia τ := J4;
+    have h₁ : T₀ ⊢ 𝔍 σ τ 🡒 ∼𝔅 (∼σ) 🡒 ∼𝔅 (∼τ) := J4;
     have h₂ : T₀ ⊢ 𝔅 (∼σ) 🡒 𝔅 (σ 🡒 ⊥) := 𝔅.mono <| by cl_prover;
     have h₃ : T₀ ⊢ 𝔅 (τ 🡒 ⊥) 🡒 𝔅 (∼τ) := 𝔅.mono <| by cl_prover;
-    simp only [Provability.dia] at h₁;
     cl_prover [h₁, h₂, h₃];
   | _ => dsimp [interpret]; cl_prover;
 

@@ -180,23 +180,21 @@ lemma of_mem_subformulas (h : Tame X A) (hB : B ∈ A.subformulas) : Tame X B :=
 
 lemma falsum : Tame X ⊥ := by
   intro C hC
-  simp only [subformulas, Finset.mem_singleton] at hC
-  subst hC
+  obtain rfl := Finset.mem_singleton.mp hC
   exact ⟨by simp, by simp⟩
 
 lemma imp (hA : Tame X A) (hB : Tame X B) : Tame X (A 🡒 B) := by
   intro C hC
-  simp only [subformulas, Finset.mem_insert, Finset.mem_union] at hC
-  rcases hC with rfl | hC | hC
+  rcases Finset.mem_insert.mp hC with rfl | hC
   · exact ⟨by simp, by simp⟩
+  rcases Finset.mem_union.mp hC with hC | hC
   · exact hA C hC
   · exact hB C hC
 
 lemma box (hA : Tame X A) (h : ∃ E', IsBoxBody (atoms X) E' ∧ A = Formula.ofModal E') :
     Tame X (□A) := by
   intro C hC
-  simp only [subformulas, Finset.mem_insert] at hC
-  rcases hC with rfl | hC
+  rcases Finset.mem_insert.mp hC with rfl | hC
   · exact ⟨by simp, fun E hE ↦ .inr (by simpa [← box_inj.mp hE] using h)⟩
   · exact hA C hC
 
@@ -314,9 +312,9 @@ lemma tame_or_of_mem (h : A ∈ clmAdequateClosure X) :
     Finset.mem_powerset] at hg
   rcases hg with ((((hg | ⟨B, C, ⟨hB, hC⟩, rfl⟩) | ⟨B, hB, rfl⟩) | hg) | ⟨B, S, ⟨hB, hS⟩, rfl⟩)
   · exact .inl <| (Tame.of_mem hg).of_mem_subformulas hA
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union] at hA
-    rcases hA with rfl | hA | hA
+  · rcases Finset.mem_insert.mp hA with rfl | hA
     · exact .inr <| .inl ⟨B, hB, C, hC, rfl⟩
+    rcases Finset.mem_union.mp hA with hA | hA
     · exact .inl <| (Tame.of_mem_operands hB).of_mem_subformulas hA
     · exact .inl <| (Tame.of_mem_operands hC).of_mem_subformulas hA
   · obtain ⟨Z, hZ, rfl⟩ := exists_of_mem_operands hB
@@ -494,11 +492,11 @@ private lemma exists_and_box_neg {W₀ : ProvabilityLogic.Formula (Formula α)}
     (hY : ∀ E ∈ Y, ∃ b Z, LRClosure (atoms X) b Z ∧ L ⊢ E 🡘 □(∼Formula.ofModal Z)) :
     ∃ W, LRClosure (atoms X) true W ∧ L ⊢ Formula.ofModal W 🡘 Formula.ofModal W₀ ⋏ Y.conj := by
   induction Y using Finset.induction_on with
-  | empty => exact ⟨W₀, hW₀, by simp only [Finset.conj_empty]; cl_prover⟩
+  | empty => exact ⟨W₀, hW₀, by rw [Finset.conj_empty]; cl_prover⟩
   | @insert E Y _ ih =>
     obtain ⟨W, hW, h⟩ := ih fun E hE ↦ hY E (Finset.mem_insert_of_mem hE)
     obtain ⟨b, Z, hZ, hE⟩ := hY E (Finset.mem_insert_self _ _)
-    refine ⟨W ⋏ □(∼Z), .and_box_neg hW hZ, ?_⟩
+    use W ⋏ □(∼Z), .and_box_neg hW hZ
     have c₁ : L ⊢ (insert E Y).conj 🡒 E ⋏ Y.conj := CinsertFConjKFConj
     have c₂ : L ⊢ E ⋏ Y.conj 🡒 (insert E Y).conj := CKFConjinsertFConj
     change L ⊢ Formula.ofModal W ⋏ □(∼Formula.ofModal Z) 🡘 _
@@ -514,11 +512,11 @@ private lemma exists_and_box_imp {b₀ : Bool} {W₀ : ProvabilityLogic.Formula 
     ∃ b W, LRClosure (atoms X) b W ∧
       L ⊢ Formula.ofModal W 🡘 Formula.ofModal W₀ ⋏ Y.conj := by
   induction Y using Finset.induction_on with
-  | empty => exact ⟨b₀, W₀, hW₀, by simp only [Finset.conj_empty]; cl_prover⟩
+  | empty => exact ⟨b₀, W₀, hW₀, by rw [Finset.conj_empty]; cl_prover⟩
   | @insert E Y _ ih =>
     obtain ⟨b, W, hW, h⟩ := ih fun E hE ↦ hY E (Finset.mem_insert_of_mem hE)
     obtain ⟨G, S, T, hG, hS, hT, hE⟩ := hY E (Finset.mem_insert_self _ _)
-    refine ⟨false, W ⋏ □(G 🡒 S.disj ⋎ (T.image (◇·)).disj), .and_box_imp hW hG hS hT, ?_⟩
+    use false, W ⋏ □(G 🡒 S.disj ⋎ (T.image (◇·)).disj), .and_box_imp hW hG hS hT
     have c₁ : L ⊢ (insert E Y).conj 🡒 E ⋏ Y.conj := CinsertFConjKFConj
     have c₂ : L ⊢ E ⋏ Y.conj 🡒 (insert E Y).conj := CKFConjinsertFConj
     change L ⊢ Formula.ofModal W ⋏ □(Formula.ofModal (G 🡒 S.disj ⋎ (T.image (◇·)).disj)) 🡘 _
@@ -529,7 +527,7 @@ lemma exists_box_neg_of_mem_boxes {E : Formula α} (h : E ∈ boxes X) :
   classical
   rcases Finset.mem_union.mp h with h | h
   · obtain ⟨hE, D, rfl⟩ := Finset.mem_filter.mp h
-    refine ⟨true, .atom (∼D), .atom (neg_mem_atoms_of_mem (Adequate.box hE)), ?_⟩
+    use true, .atom (∼D), .atom (neg_mem_atoms_of_mem (Adequate.box hE))
     have h₁ : L ⊢ □D 🡒 □(∼∼D) := Logic.box_mono (by cl_prover)
     have h₂ : L ⊢ □(∼∼D) 🡒 □D := Logic.box_mono (by cl_prover)
     change L ⊢ □D 🡘 □(∼∼D)

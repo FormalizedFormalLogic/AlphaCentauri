@@ -44,10 +44,8 @@ lemma under_subset_under_of_le {j : V} : under i ⊆ under j ↔ i ≤ j :=
   ⟨by intro h; by_contra hij
       have : j < i := by simpa using hij
       simpa using h (mem_under_iff.mpr this),
-   by intro hij x
-      simp only [mem_under_iff]
-      intro hx
-      exact lt_of_lt_of_le hx hij⟩
+   by intro hij x hx
+      exact mem_under_iff.mpr (lt_of_lt_of_le (mem_under_iff.mp hx) hij)⟩
 
 lemma sUnion_exists_unique (s : V) :
     ∃! u : V, ∀ x, (x ∈ u ↔ ∃ t ∈ s, x ∈ t) := by
@@ -325,8 +323,8 @@ lemma domain_insert (x y s : V) : domain (insert ⟪x, y⟫ s) = insert x (domai
 @[simp]
 lemma domain_bound (s : V) : domain s ≤ 2 * s := le_iff_lt_succ.mpr
   <| lt_of_lt_log (by simp) (by
-    simp only [mem_domain_iff, forall_exists_index]
-    intro i x hix
+    intro i hi
+    obtain ⟨x, hix⟩ := mem_domain_iff.mp hi
     exact lt_of_le_of_lt (le_trans (le_pair_left i x) (le_log_of_mem hix))
       (by simp [log_two_mul_add_one_of_pos (pos_of_nonempty hix)]))
 
@@ -397,8 +395,8 @@ lemma range_empty : range (∅ : V) = ∅ := mem_ext (by simp [mem_range_iff])
 @[simp]
 lemma range_bound (s : V) : range s ≤ 2 * s := le_iff_lt_succ.mpr
   <| lt_of_lt_log (by simp) (by
-    simp only [mem_range_iff, forall_exists_index]
-    intro i x hix
+    intro i hi
+    obtain ⟨x, hix⟩ := mem_range_iff.mp hi
     exact lt_of_le_of_lt (le_trans (le_pair_right x i) (le_log_of_mem hix))
       (by simp [log_two_mul_add_one_of_pos (pos_of_nonempty hix)]))
 
@@ -844,7 +842,8 @@ lemma Seq.subset_seqCons (s x : V) : s ⊆ s ⁀' x := by simp [seqCons]
 
 lemma Seq.lt_seqCons {s} (hs : Seq s) (x : V) : s < s ⁀' x :=
   lt_iff_le_and_ne.mpr <| ⟨le_of_subset <| by simp, by
-    simp only [seqCons, ne_eq]; intro A
+    intro A
+    replace A : s = insert ⟪lh s, x⟫ s := A
     have : ⟪lh s, x⟫ ∈ s := by simpa [←A] using mem_insert ⟪lh s, x⟫ s
     simpa using hs.lt_lh_of_mem this⟩
 
@@ -966,7 +965,8 @@ lemma Seq.cases_iff : Seq s ↔ s = ∅ ∨ ∃ x s', Seq s' ∧ s = s' ⁀' x :
     let s' := bitRemove ⟪i, h.nth hi⟫ s
     have his : ⟪i, h.nth hi⟫ ∈ s := h.nth_mem hi
     have hdoms' : domain s' = under i := by
-      simp only [domain_bitRemove_of_isMapping_of_mem h.isMapping his, h.domain_eq, s']
+      change domain (bitRemove ⟪i, h.nth hi⟫ s) = under i
+      rw [domain_bitRemove_of_isMapping_of_mem h.isMapping his, h.domain_eq]
       apply mem_ext
       simpa [lhs_eq, and_or_left] using fun j hj ↦ ne_of_lt hj
     have hs' : Seq s' := ⟨ h.isMapping.of_subset (by simp [s']), i, hdoms' ⟩

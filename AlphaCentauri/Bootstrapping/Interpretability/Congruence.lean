@@ -117,16 +117,14 @@ lemma tprovable_varEqualT_iff (hL : L₂.SymbolsStandard V) (t : Term V L₂) :
       apply TProof.all!
       rw [Semiformula.free_iff]
       cl_prover
-    rw [tprovable_iff_provable, hE] at h₁
-    exact h₁
+    rwa [tprovable_iff_provable, hE] at h₁
   · intro k f v hf' hv ih
     obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf', hv⟩)
     have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT hT (u i) 🡘 varEqualT hT' (u i)) := by
       rw [tprovable_iff_provable, hE]
       simpa using ih ((i : ℕ) : V) (by simp)
     have h₁ := tprovable_funcGraph_iff hd hf F _ _ ih'
-    rw [← varEqualT_func, ← varEqualT_func, tprovable_iff_provable, hE, Semiterm.func_val] at h₁
-    exact h₁
+    rwa [← varEqualT_func, ← varEqualT_func, tprovable_iff_provable, hE, Semiterm.func_val] at h₁
 
 include hd hr hf in
 lemma tprovable_translate_rel_iff (hL : L₂.SymbolsStandard V) {k : ℕ} (R : L₂.Rel k)

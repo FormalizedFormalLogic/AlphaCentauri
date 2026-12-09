@@ -99,9 +99,9 @@ def Bit (i a : V) : Prop := LenBit (Exp.exp i) a
 
 scoped instance : Membership V V := ⟨fun a i ↦ Bit i a⟩
 
-set_option linter.flexible false in
 instance bit_defined : 𝚺ᴬ₀-Relation[V] (· ∈ ·) via bitDef := .mk fun v ↦ by
-  simp [bitDef]
+  suffices Exp.exp (v 0) ≤ v 1 ∧ LenBit (Exp.exp (v 0)) (v 1) ↔ v 0 ∈ v 1 by
+    simpa [bitDef] using this
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨by simp [h.le], h⟩⟩
 
 instance mem_definable : 𝚺ᴬ₀-Relation[V] (· ∈ ·) := bit_defined.to_definable
@@ -244,8 +244,13 @@ lemma mem_bitRemove_iff : i ∈ bitRemove j a ↔ i ≠ j ∧ i ∈ a := by
   by_cases h : j ∈ a
   · simpa [h, bitRemove, exp_inj.eq_iff] using!
       lenbit_sub_pow2_iff_of_lenbit (exp_pow2 i) (exp_pow2 j) h
-  · simp only [bitRemove, h, ↓reduceIte, ne_eq, iff_and_self]
-    rintro _ rfl; contradiction
+  · have e : bitRemove j a = a := by simp [bitRemove, h]
+    rw [e]
+    constructor
+    · intro hi
+      exact ⟨fun hij ↦ h (hij ▸ hi), hi⟩
+    · intro hi
+      exact hi.2
 
 lemma insert_graph (b i a : V) :
     b = insert i a ↔ (i ∈ a ∧ b = a) ∨ (i ∉ a ∧ ∃ e ≤ b, e = Exp.exp i ∧ b = a + e) :=
@@ -419,13 +424,13 @@ private lemma le_of_subset_of_le : ∀ b a : V, a ≤ c → a ⊆ b → a ≤ b 
     simp [eq_zero_of_subset_zero h]
   case even b _ IH =>
     intro a hac h
-    have IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac) (by simpa using subset_div_two h)
+    replace IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac) (by simpa using subset_div_two h)
     have : 2 * (a / 2) = a :=
       mul_div_self_of_dvd.mpr (zero_mem_iff.mp <| by intro ha; have : 0 ∈ 2 * b := h ha; simp_all)
     simpa [this] using mul_le_mul_left (a := 2) IH
   case odd b IH =>
     intro a hac h
-    have IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac)
+    replace IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac)
       (by simpa [div_mul_add' b 2 one_lt_two] using subset_div_two h)
     exact le_trans (le_two_mul_div_two_add_one a) (by simpa using IH)
 

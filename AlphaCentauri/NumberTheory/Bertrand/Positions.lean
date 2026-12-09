@@ -288,8 +288,8 @@ lemma legendreDown_pair {m t₀ t₁ t₂ k P o v : V} :
         (m < k ∧ 2 * (m / P) < k / P ∧ v = ⟪t₂, ⟪P, o⟫⟫) := by
   constructor
   · rintro ⟨k', -, P', -, o', -, h, H⟩
-    simp only [pair_ext_iff] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
+    obtain ⟨rfl, h'⟩ := pair_ext_iff.mp h
+    obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp h'
     exact H
   · intro H
     exact ⟨k, by simp, P, by simp, o, by simp, rfl, H⟩
@@ -334,8 +334,7 @@ lemma doubleUp_pair {m t₀ t₁ t₂ k y v : V} :
           v = ⟪t₂, m * s + k / 2 * s + (y - scaledLength B s (k / 2 + 1))⟫)) := by
   constructor
   · rintro ⟨k', -, y', -, h, H⟩
-    simp only [pair_ext_iff] at h
-    obtain ⟨rfl, rfl⟩ := h
+    obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp h
     exact H
   · intro H
     exact ⟨k, by simp, y, by simp, rfl, H⟩
@@ -455,8 +454,7 @@ lemma legendre_up_top (hP : 0 < P) (hodd : 2 * m / P % 2 = 1) :
     · exact le_antisymm (two_mul_div_bounds hP).2 (succ_le_iff_lt.mpr h')
   have h3 : 2 * m / P * P ≤ 2 * m := div_mul_le (2 * m) P
   have e : (2 * (m / P) + 1) * P = 2 * (m / P * P) + P := by grind
-  rw [hx] at h3 ⊢
-  rw [e] at h3 ⊢
+  rw [hx, e] at h3 ⊢
   refine ⟨lt_of_lt_of_le hP le_add_self, h3, ?_, lt_add_of_pos_right _ hP⟩
   calc
     m < P * (m / P + 1) := lt_mul_div m hP
@@ -619,16 +617,15 @@ lemma legendreUp_shape (h₀₁ : t₀ ≠ t₁) (h₀₂ : t₀ ≠ t₂) (h₁
       Or.inl ⟨hkm, rfl⟩⟩
   · obtain ⟨k, P, o, rfl⟩ := exists_pair₃ x
     obtain ⟨k', P', o', he, rfl⟩ := (legendreUp_tag_one h₀₁ h₁₂).mp hv
-    simp only [pair_ext_iff] at he
-    obtain ⟨rfl, rfl, rfl⟩ := he
+    obtain ⟨rfl, he'⟩ := pair_ext_iff.mp he
+    obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp he'
     obtain ⟨hk, hkm, hd, p, hpP, hp, ho⟩ := level_pair_iff.mp hx
     obtain ⟨h₁, h₂, h₃⟩ := legendre_up_mid hp.pos hd hk hkm
     exact ⟨level_pair_iff.mpr ⟨pos_of_gt h₁, h₂.trans (mul_le_mul_left (div_mul_le m P)), h₃, p,
       hpP, hp, ho⟩, _, P, o, rfl, Or.inr (Or.inl ⟨h₁, h₂, k, rfl, rfl⟩)⟩
   · obtain ⟨P, o, rfl⟩ := exists_pair₂ x
     obtain ⟨P', o', he, rfl⟩ := (legendreUp_tag_two h₀₂ h₁₂).mp hv
-    simp only [pair_ext_iff] at he
-    obtain ⟨rfl, rfl⟩ := he
+    obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp he
     obtain ⟨hodd, p, hpP, hp, ho⟩ := kummer_pair_iff.mp hx
     obtain ⟨h₁, h₂, h₃, h₄⟩ := legendre_up_top hp.pos hodd
     exact ⟨level_pair_iff.mpr ⟨h₁, h₂, dvd_mul_left P _, p, hpP, hp, ho⟩, _, P, o, rfl,
@@ -810,8 +807,8 @@ lemma isInj_legendreUp (h₀₁ : t₀ ≠ t₁) (h₀₂ : t₀ ≠ t₂) (h₁
   · intro u u' v hu hu' hv hv'
     obtain ⟨-, K, P, o, rfl, H⟩ := legendreUp_shape h₀₁ h₀₂ h₁₂ hu hv
     obtain ⟨-, K', P', o', he, H'⟩ := legendreUp_shape h₀₁ h₀₂ h₁₂ hu' hv'
-    simp only [pair_ext_iff] at he
-    obtain ⟨rfl, rfl, rfl⟩ := he
+    obtain ⟨rfl, he'⟩ := pair_ext_iff.mp he
+    obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp he'
     rcases H with ⟨hA, eA⟩ | ⟨hB₁, hB₂, kB, eB, hKB⟩ | ⟨hC₁, hC₂, eC, hKC⟩ <;>
       rcases H' with ⟨hA', eA'⟩ | ⟨hB₁', hB₂', kB', eB', hKB'⟩ | ⟨hC₁', hC₂', eC', hKC'⟩
     · exact eA.trans eA'.symm

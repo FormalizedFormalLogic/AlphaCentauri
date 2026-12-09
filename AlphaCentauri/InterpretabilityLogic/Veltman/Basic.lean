@@ -113,7 +113,7 @@ lemma forces_or : x ⊩ A ⋎ B ↔ x ⊩ A ∨ x ⊩ B := by
 lemma forces_neg : x ⊩ ∼A ↔ x ⊮ A := Iff.rfl
 @[grind =]
 lemma forces_iff : x ⊩ A 🡘 B ↔ (x ⊩ A ↔ x ⊩ B) := by
-  simp only [LogicalConnective.iff, forces_and]; grind;
+  grind [LogicalConnective.iff];
 @[grind =]
 lemma forces_box : x ⊩ □A ↔ ∀ y, x ≺ y → y ⊩ A := Iff.rfl
 @[grind =]

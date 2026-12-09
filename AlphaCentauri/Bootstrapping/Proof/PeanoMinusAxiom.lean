@@ -49,7 +49,7 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
       rfl
     rw [e] at this
     rw [this]
-    simp only [models_iff, Semiformula.eval_allClosure] at hσ
+    rw [models_iff, Semiformula.eval_allClosure] at hσ
     simpa using hσ _
 
 private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) :

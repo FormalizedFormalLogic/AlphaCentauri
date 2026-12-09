@@ -82,7 +82,7 @@ lemma exI_closed (ψ : ArithmeticSemiformula ℕ 1) (s : ArithmeticTerm ℕ)
   obtain ⟨β, h₂⟩ := em_cong (↑m) s (by simp [hm]) ψ
     (Γ := insert (∼(ψ/[s])) (insert (ψ/[(↑m : ArithmeticTerm ℕ)]) Γ)) (by simp) (by simp)
   have hcut : ((ψ/[s]) : ArithmeticFormula ℕ).qr < max c (ψ.qr + 1) := by
-    simp only [Semiformula.qr_substs]
+    rw [Semiformula.qr_substs]
     omega
   exact ⟨_, exI m (cut _ hcut h₁ (h₂.mono_cutRank (Nat.zero_le _)))⟩
 
@@ -111,7 +111,7 @@ theorem of_derivation2 (d : 𝗣𝗔 ⟹₂ Γ) :
   | @and Γ φ ψ hmem _ _ ih₁ ih₂ =>
     obtain ⟨c₁, ih₁⟩ := ih₁
     obtain ⟨c₂, ih₂⟩ := ih₂
-    refine ⟨max c₁ c₂, ?_⟩
+    use max c₁ c₂
     intro e
     obtain ⟨α₁, h₁⟩ := ih₁ e
     obtain ⟨α₂, h₂⟩ := ih₂ e
@@ -121,7 +121,7 @@ theorem of_derivation2 (d : 𝗣𝗔 ⟹₂ Γ) :
       (by simpa using Finset.mem_image_of_mem (fun φ => asg e ▹ φ) hmem)⟩
   | @or Γ φ ψ hmem _ ih =>
     obtain ⟨c, ih⟩ := ih
-    refine ⟨c, ?_⟩
+    use c
     intro e
     obtain ⟨α, h⟩ := ih e
     rw [Finset.image_insert, Finset.image_insert] at h
@@ -129,7 +129,7 @@ theorem of_derivation2 (d : 𝗣𝗔 ⟹₂ Γ) :
       h.orI.insert_absorb (by simpa using Finset.mem_image_of_mem (fun φ => asg e ▹ φ) hmem)⟩
   | @all Γ φ hmem _ ih =>
     obtain ⟨c, ih⟩ := ih
-    refine ⟨c, ?_⟩
+    use c
     intro e
     have hfam : ∀ n : ℕ, ∃ α, Z∞ ⊢[α, c]
         insert (((asg e).q ▹ φ)/[(↑n : ArithmeticTerm ℕ)]) (Γ.image fun ψ => asg e ▹ ψ) := by
@@ -143,7 +143,7 @@ theorem of_derivation2 (d : 𝗣𝗔 ⟹₂ Γ) :
       (by simpa using Finset.mem_image_of_mem (fun ψ => asg e ▹ ψ) hmem)⟩
   | @exs Γ φ hmem t _ ih =>
     obtain ⟨c, ih⟩ := ih
-    refine ⟨max c (φ.qr + 1), ?_⟩
+    use max c (φ.qr + 1)
     intro e
     obtain ⟨α, h⟩ := ih e
     rw [Finset.image_insert, Rew.app_substs (asg e) φ t] at h
@@ -155,20 +155,20 @@ theorem of_derivation2 (d : 𝗣𝗔 ⟹₂ Γ) :
     exact ⟨c, fun e => (ih e).imp fun _ h => h.weakening (Finset.image_subset_image hsub)⟩
   | @shift Γ _ ih =>
     obtain ⟨c, ih⟩ := ih
-    refine ⟨c, ?_⟩
+    use c
     intro e
     rw [asg_image_shift]
     exact ih (e ∘ Nat.succ)
   | @cut Γ φ _ _ ih₁ ih₂ =>
     obtain ⟨c₁, ih₁⟩ := ih₁
     obtain ⟨c₂, ih₂⟩ := ih₂
-    refine ⟨max (φ.qr + 1) (max c₁ c₂), ?_⟩
+    use max (φ.qr + 1) (max c₁ c₂)
     intro e
     obtain ⟨α₁, h₁⟩ := ih₁ e
     obtain ⟨α₂, h₂⟩ := ih₂ e
     rw [Finset.image_insert] at h₁ h₂
     rw [show (asg e ▹ (∼φ)) = ∼(asg e ▹ φ) by simp] at h₂
-    exact ⟨_, cut (asg e ▹ φ) (by simp only [Semiformula.qr_rew]; omega)
+    exact ⟨_, cut (asg e ▹ φ) (by rw [Semiformula.qr_rew]; omega)
       (h₁.mono_cutRank (by omega)) (h₂.mono_cutRank (by omega))⟩
 
 /-- Every `𝗣𝗔` derivation embeds cut-free into `Z_∞` under a numeral assignment.

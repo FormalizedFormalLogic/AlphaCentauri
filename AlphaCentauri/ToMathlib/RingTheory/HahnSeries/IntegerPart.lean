@@ -39,7 +39,7 @@ def supportedIn : Subring (Lex ℝ⟦ℚ⟧) where
     obtain ⟨i, hi, j, hj, rfl⟩ := support_mul_subset hg
     exact G.add_mem (hx i hi) (hy j hj)
   one_mem' g hg := by
-    simp only [ofLex_one, support_one, Set.mem_singleton_iff] at hg
+    replace hg : g = 0 := by simpa using hg
     exact hg ▸ G.zero_mem
   add_mem' {x y} hx hy g hg := by
     rcases support_add_subset (ofLex x) (ofLex y) hg with h | h
@@ -79,8 +79,7 @@ def integerPartSubring : Subring (Lex ℝ⟦ℚ⟧) where
   one_mem' := by
     constructor
     · intro g hg
-      simp only [ofLex_one, support_one, Set.mem_singleton_iff] at hg
-      subst hg
+      obtain rfl : g = 0 := by simpa using hg
       exact ⟨G.zero_mem, le_rfl⟩
     · use 1
       simp
@@ -196,7 +195,8 @@ lemma eval_ne_zero_of_order_notMem {N : ℕ}
     by_contra hne
     wlog hlt : i < j generalizing i j
     · exact this j hj i hi hij.symm (Ne.symm hne) (by omega)
-    simp only [T, Finset.mem_filter, Finset.mem_range] at hi hj
+    replace hi : i < f.natDegree + 1 ∧ f.coeff i ≠ 0 := by simpa [T] using hi
+    replace hj : j < f.natDegree + 1 ∧ f.coeff j ≠ 0 := by simpa [T] using hj
     apply hsG
     apply hG (j - i) (by omega) (by omega)
     have : ((j - i : ℕ) : ℚ) * γ = (ofLex (f.coeff i)).order - (ofLex (f.coeff j)).order := by
@@ -207,7 +207,7 @@ lemma eval_ne_zero_of_order_notMem {N : ℕ}
     exact G.sub_mem (order_mem_of_mem_supportedIn (hc i) hi.2)
       (order_mem_of_mem_supportedIn (hc j) hj.2)
   obtain ⟨j₀, hj₀, hmin⟩ := T.exists_min_image o ⟨f.natDegree, by simp [T, hf]⟩
-  simp only [T, Finset.mem_filter, Finset.mem_range] at hj₀
+  replace hj₀ : j₀ < f.natDegree + 1 ∧ f.coeff j₀ ≠ 0 := by simpa [T] using hj₀
   intro h0
   have h := congrArg (fun x : Lex ℝ⟦ℚ⟧ ↦ (ofLex x).coeff (o j₀)) h0
   simp only [eval_eq_sum_range] at h
@@ -244,9 +244,9 @@ lemma mem_supportedIn_of_isRoot {N : ℕ}
   set r : Lex ℝ⟦ℚ⟧ := toLex (truncLT γ (ofLex α))
   have hr : r ∈ supportedIn G := by
     intro g hg
-    simp only [r, ofLex_toLex, support_truncLT, Set.mem_ofPred_eq] at hg
+    replace hg : g < γ ∧ (ofLex α).coeff g ≠ 0 := by simpa [r] using hg
     by_contra h
-    exact hwf.not_lt_min hB ⟨hg.1, h⟩ hg.2
+    exact hwf.not_lt_min hB ⟨hg.2, h⟩ hg.1
   have hcoeff (g : ℚ) : (ofLex (α - r)).coeff g = if g < γ then 0 else (ofLex α).coeff g := by
     simp only [r, ofLex_sub, ofLex_toLex, coeff_sub, HahnSeries.coeff_truncLT]
     split_ifs <;> simp
@@ -425,8 +425,7 @@ theorem factorialIntegerPartSubring.not_openInduction :
     AddSubgroup.mul_ne_neg_one_of_mem_powDenominators hp
       (fun h ↦ by have := (Nat.Prime.dvd_factorial hp).mp h; omega) hq
   set a : factorialIntegerPartSubring N := ⟨toLex (single (-1 : ℚ) (1 : ℝ)), fun g hg ↦ by
-    simp only [ofLex_toLex, support_single_of_ne one_ne_zero, Set.mem_singleton_iff] at hg
-    subst hg
+    obtain rfl : g = -1 := by simpa using hg
     exact ⟨⟨0, -1, by simp⟩, by norm_num⟩, 0, by simp⟩
   have ha : (1 : factorialIntegerPartSubring N) < a := by
     change (1 : Lex ℝ⟦ℚ⟧) < toLex (single (-1 : ℚ) (1 : ℝ))
@@ -435,7 +434,7 @@ theorem factorialIntegerPartSubring.not_openInduction :
   by_cases hstep : ∀ x : factorialIntegerPartSubring N, 0 ≤ x → x ^ p ≤ a → (x + 1) ^ p ≤ a
   · have := hind (fun w ↦ w 0 ^ p ≤ a) (by is_open) (by simp [zero_pow hp.ne_zero]; linarith)
       (fun x hx h ↦ hstep x hx h) a (by linarith)
-    simp only [Matrix.cons_val_zero] at this
+    replace this : a ^ p ≤ a := this
     have : a < a ^ p := lt_self_pow₀ ha hp.one_lt
     linarith
   · push Not at hstep

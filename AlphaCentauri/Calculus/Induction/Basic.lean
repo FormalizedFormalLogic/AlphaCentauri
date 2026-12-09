@@ -517,7 +517,7 @@ lemma allOne (h : ⊢ᴸᴷᴵ[C] ⦃free ξ⦄) : ⊢ᴸᴷᴵ[C] ⦃∀¹ ξ�
 lemma allClosure_fixitr (h : ⊢ᴸᴷᴵ[C] ⦃φ⦄) : ∀ m : ℕ, ⊢ᴸᴷᴵ[C] ⦃∀¹* (Rew.fixitr 0 m ▹ φ)⦄
   | 0 => by simpa using h
   | m + 1 => by
-    simp only [LawfulSyntacticRewriting.allClosure_fixitr]
+    rw [LawfulSyntacticRewriting.allClosure_fixitr]
     apply allOne
     simpa using allClosure_fixitr h m
 

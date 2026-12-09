@@ -43,10 +43,7 @@ private lemma leastNumberPrinciple_of_boundedExists_induction
       ∃ z, 0 ≤ z ∧ z + of t ≤ of m₀ ∧ BoundedExists B Φ z := by
     constructor
     · rintro ⟨ys, -, h₁, h₂, h₃, h₄⟩
-      use ys 0
-      refine ⟨h₁, h₂, ?_⟩
-      use Fin.tail ys
-      exact ⟨h₃, by simpa using h₄⟩
+      use ys 0, h₁, h₂, Fin.tail ys, h₃, by simpa using h₄
     · rintro ⟨z, hz, e, ys, hys, h⟩
       use Fin.cons z ys
       have := abs_nonneg B
@@ -202,8 +199,8 @@ private lemma exists_e1 {n : ℕ} {Φ : (Fin (n + 1) → RingOfDifferences V) �
       · intro j
         simpa [pv, nv, hq', hpq] using hys j
     · rintro ⟨xs, -, h, h'⟩
-      use fun j ↦ of (xs (j.castAdd n)) - of (xs (j.natAdd n))
-      exact ⟨fun j ↦ by simpa [pv, nv] using h' j, h⟩
+      use fun j ↦ of (xs (j.castAdd n)) - of (xs (j.natAdd n)),
+        fun j ↦ by simpa [pv, nv] using h' j, h
 
 end
 

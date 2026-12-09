@@ -69,8 +69,8 @@ lemma id_tprovable_varEqualT_func {k : ℕ} (F : L.Func k) (u : Fin k → Term V
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [Function.iterate_succ_apply', ih, Semiformula.shift_equal]
-      simp only [Semiterm.shift_fvar, Semiterm.shift_func]
+      rw [Function.iterate_succ_apply', ih, Semiformula.shift_equal, Semiterm.shift_fvar,
+        Semiterm.shift_func]
       congr 2
       funext i
       simp
@@ -135,8 +135,7 @@ lemma id_tprovable_varEqualT (t : Term V L) :
       apply TProof.all!
       rw [Semiformula.free_iff]
       cl_prover
-    rw [tprovable_iff_provable, hE] at h₁
-    exact h₁
+    rwa [tprovable_iff_provable, hE] at h₁
   · intro k f v hf hv ih
     obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf, hv⟩)
     have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT (h.isTable hL) (u i) 🡘
@@ -144,8 +143,7 @@ lemma id_tprovable_varEqualT (t : Term V L) :
       rw [tprovable_iff_provable, hE]
       simpa using ih ((i : ℕ) : V) (by simp)
     have h₁ := h.id_tprovable_varEqualT_func hL F u ih'
-    rw [tprovable_iff_provable, hE, Semiterm.func_val] at h₁
-    exact h₁
+    rwa [tprovable_iff_provable, hE, Semiterm.func_val] at h₁
 
 lemma id_tprovable_rel_iff {k : ℕ} (R : L.Rel k) (u : Fin k → Term V L) :
     S.internalize V ⊢ Semiformula.rel R u 🡘 relativizedImp (h.isTable hL).domT
@@ -168,7 +166,8 @@ lemma id_tprovable_rel_iff {k : ℕ} (R : L.Rel k) (u : Fin k → Term V L) :
       fun i ↦ by
         have := tprovable_equal_symm_imp S (s i) (w i)
         cl_prover [this]
-    simp only [Semiformula.substs_rel, Semiterm.substs_vecMap_bvar_id]
+    rw [Semiformula.substs_rel, Semiformula.substs_rel, Semiterm.substs_vecMap_bvar_id,
+      Semiterm.substs_vecMap_bvar_id]
     cl_prover [h₁, h₂]
   have h₁ := relativizedImp_congr (T := S) (h.isTable hL).domT
     (fun i ↦ varEqualT (h.isTable hL) (u i))

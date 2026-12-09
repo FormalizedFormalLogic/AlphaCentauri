@@ -62,14 +62,14 @@ private lemma lemAux (hk : φ.complexity ≤ k) (hp : φ ∈ Γ) (hn : ∼φ ∈
     | hrel r v => exact (axL r v hp (by simpa using hn)).mono_ordinalBound zero_le
     | hnrel r v => exact (axL r v (by simpa using hn) hp).mono_ordinalBound zero_le
     | hand φ ψ =>
-      simp only [Semiformula.complexity_and] at hk
+      have hk' : max φ.complexity ψ.complexity ≤ k := Nat.le_of_succ_le_succ hk
       have h₁ := ih (φ := φ) (Γ := insert φ (insert (∼φ) (insert (∼ψ) Γ))) (by omega) (by simp)
         (by simp)
       have h₂ := ih (φ := ψ) (Γ := insert ψ (insert (∼φ) (insert (∼ψ) Γ))) (by omega) (by simp)
         (by simp)
       exact em_binaryStep hp (show (∼φ ⋎ ∼ψ) ∈ Γ by simpa using hn) h₁ h₂
     | hor φ ψ =>
-      simp only [Semiformula.complexity_or] at hk
+      have hk' : max φ.complexity ψ.complexity ≤ k := Nat.le_of_succ_le_succ hk
       have h₁ := ih (φ := φ) (Γ := insert (∼φ) (insert φ (insert ψ Γ))) (by omega) (by simp)
         (by simp)
       have h₂ := ih (φ := ψ) (Γ := insert (∼ψ) (insert φ (insert ψ Γ))) (by omega) (by simp)

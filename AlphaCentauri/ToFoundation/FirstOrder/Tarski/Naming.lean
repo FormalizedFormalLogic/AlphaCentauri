@@ -47,7 +47,7 @@ lemma exists_isNaming [Nonempty V] : ∃ val : ℕ → V, IsNaming L val := by
       use if h : ∃ a, V ⊧/(a :> u ∘ v) φ then h.choose else Classical.arbitrary V
       and_intros
       · intro n' φ' v' h hφ
-        simp only [mkPair_inj, true_and] at h
+        rw [mkPair_inj, mkPair_inj, eq_self_iff_true, true_and] at h
         obtain rfl := eq_of_envCode_eq h.2
         obtain rfl := encode_injective h.1
         obtain rfl := envCode_injective h.2
@@ -61,7 +61,7 @@ lemma exists_isNaming [Nonempty V] : ∃ val : ℕ → V, IsNaming L val := by
       · intro n φ v h
         exact absurd ⟨n, φ, v, h⟩ h₁
       · intro k' f' v' h
-        simp only [mkPair_inj, true_and] at h
+        rw [mkPair_inj, mkPair_inj, mkPair_inj, eq_self_iff_true, true_and] at h
         obtain ⟨⟨rfl, hf⟩, hv⟩ := h
         obtain rfl := encode_injective hf
         obtain rfl := envCode_injective hv
@@ -112,12 +112,8 @@ variable (val) in
 lemma exists_isCanonical (a : ℕ) : ∃ b ≤ a, IsCanonical val b ∧ val b = val a := by
   classical
   have h : ∃ b, val b = val a := ⟨a, rfl⟩
-  use Nat.find h
-  and_intros
-  · exact Nat.find_min' h rfl
-  · intro b hb H
-    exact Nat.find_min h hb <| H.trans <| Nat.find_spec h
-  · exact Nat.find_spec h
+  exact ⟨Nat.find h, Nat.find_min' h rfl,
+    fun b hb H ↦ Nat.find_min h hb <| H.trans <| Nat.find_spec h, Nat.find_spec h⟩
 
 variable (val) in
 lemma exists_isCanonical_le [Finite V] : ∃ D, ∀ a, IsCanonical val a → a ≤ D := by

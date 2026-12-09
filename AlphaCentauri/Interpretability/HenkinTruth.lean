@@ -563,7 +563,7 @@ lemma tprovable_henkinTermEquiv_bvar {i : V} (hi : i < n)
   have h₁ := tprovable_henkinEquatesF_bvar S T (Semiterm.fvar i) (assignment n) hi
   have h₂ := tprovable_tvF_fvar_assignment (T := T ∪ S.Con) n i hi
   rw [henkinTermEquiv, e, varEqualT_fvar]
-  simp only [Semiterm.bShift_fvar] at h₁
+  rw [Semiterm.bShift_fvar] at h₁
   exact h₁ ⨀ h₂
 
 variable (hd : hT.domT = henkinDomainF S)

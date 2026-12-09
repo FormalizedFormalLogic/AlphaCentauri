@@ -330,8 +330,7 @@ lemma derivationOf_specializeCode (hp : IsSemiformula L 1 p) (ht : IsTerm L t)
   refine ⟨by simp [specializeCode], Derivation.cutRule ⟨by simp, ?_⟩ ⟨by simp [hn], ?_⟩⟩
   · refine Derivation.wkRule (by simp [hall, hA]) ?_ hd
     intro x hx
-    simp only [mem_singleton_iff] at hx
-    simp [hx]
+    simp [mem_singleton_iff.mp hx]
   · refine Derivation.exsIntro (by simp) ht ⟨by simp [hsn], ?_⟩
     exact Derivation.axL (by simp [hA, hex, hnA]) (by simp) (by simp)
 
@@ -346,13 +345,11 @@ lemma derivationOf_modusPonensCode (ha : IsFormula L a) (hb : IsFormula L b)
   refine ⟨by simp [modusPonensCode], Derivation.cutRule ⟨by simp, ?_⟩ ⟨by simp [e], ?_⟩⟩
   · refine Derivation.wkRule (by simp [himp, hb]) ?_ hd₁
     intro x hx
-    simp only [mem_singleton_iff] at hx
-    simp [hx]
+    simp [mem_singleton_iff.mp hx]
   · refine Derivation.andIntro (by simp) ⟨by simp, ?_⟩ ⟨by simp, ?_⟩
     · refine Derivation.wkRule (by simp [ha, hand, hb]) ?_ hd₂
       intro x hx
-      simp only [mem_singleton_iff] at hx
-      simp [hx]
+      simp [mem_singleton_iff.mp hx]
     · exact Derivation.axL (by simp [hnb, hand, hb]) (by simp) (by simp)
 
 end codes
@@ -454,8 +451,9 @@ noncomputable def specializeSize (p t : V) : V :=
 lemma specializeCode_le_exp_exp (hn : 2 ≤ n) (hN : specializeSize L p t ≤ n)
     (hd : d ≤ Exp.exp (Exp.exp n)) :
     specializeCode L d p t ≤ Exp.exp (Exp.exp (n + 20)) := by
-  simp only [specializeSize, max_le_iff] at hN
-  obtain ⟨hA, hall, hex, hnp, hnA, ht⟩ := hN
+  obtain ⟨hA, hall, hex, hnp, hnA, ht⟩ : substs1 L t p ≤ n ∧ ^∀ p ≤ n ∧ ^∃ neg L p ≤ n ∧
+      neg L p ≤ n ∧ neg L (substs1 L t p) ≤ n ∧ t ≤ n := by
+    simpa [specializeSize, max_le_iff] using hN
   have hD1 := axL_le_exp_exp hn (set3_le_exp_exp hnA hex hA) (le_exp_exp hA)
   have hD2 := exsIntro_le_exp_exp (n := n + 2 + 2) (le_trans hn (by simp [add_assoc]))
     (le_exp_exp_add_four (set2_le_exp_exp hex hA)) (le_exp_exp_add_four (le_exp_exp hnp))
@@ -475,8 +473,9 @@ noncomputable def modusPonensSize (a b : V) : V :=
 lemma modusPonensCode_le_exp_exp (hn : 2 ≤ n) (hN : modusPonensSize L a b ≤ n)
     (hd₁ : d₁ ≤ Exp.exp (Exp.exp n)) (hd₂ : d₂ ≤ Exp.exp (Exp.exp n)) :
     modusPonensCode L d₁ d₂ a b ≤ Exp.exp (Exp.exp (n + 22)) := by
-  simp only [modusPonensSize, max_le_iff] at hN
-  obtain ⟨himp, ha, hb, hand, hnb⟩ := hN
+  obtain ⟨himp, ha, hb, hand, hnb⟩ :
+      imp L a b ≤ n ∧ a ≤ n ∧ b ≤ n ∧ a ^⋏ neg L b ≤ n ∧ neg L b ≤ n := by
+    simpa [modusPonensSize, max_le_iff] using hN
   have hwk := wkRule_le_exp_exp hn (set3_le_exp_exp ha hand hb) hd₂
   have hax := axL_le_exp_exp hn (set3_le_exp_exp hnb hand hb) (le_exp_exp hb)
   have hand' := andIntro_le_exp_exp (n := n + 2 + 2) (le_trans hn (by simp [add_assoc]))

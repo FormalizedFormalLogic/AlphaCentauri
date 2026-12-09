@@ -142,18 +142,13 @@ def isLeftmostDef (φ : ArithmeticSemisentence 1) (ψ : ArithmeticSemisentence 2
 /-- `j` is leftmost up to agreement below every `m` up to `n`. -/
 def IsPath (P : V → Prop) (R : V → V → Prop) (n j : V) : Prop := ∀ m, m ≤ᶜ n → IsLeftmost P R m j
 
-/-- `j` is leftmost up to agreement below every `m` up to `n`. -/
-def isPathDef (φ : ArithmeticSemisentence 1) (ψ : ArithmeticSemisentence 2) :
-    ArithmeticSemisentence 2 :=
-  “n j. ∀ m, !cobhamLEDef m n → !(isLeftmostDef φ ψ) m j”
-
 /-- `e` belongs to the limit of the sets `R · j`. -/
 def MemLimit (P : V → Prop) (R : V → V → Prop) (e : V) : Prop := ∃ j, IsPath P R (e + 1) j ∧ R e j
 
 /-- `e` belongs to the limit of the sets defined by `ψ`. -/
 def memLimitDef (φ : ArithmeticSemisentence 1) (ψ : ArithmeticSemisentence 2) :
     ArithmeticSemisentence 1 :=
-  “e. ∃ j, !(isPathDef φ ψ) (e + 1) j ∧ !ψ e j”
+  “e. ∃ j, (∀ m, !cobhamLEDef m (e + 1) → !(isLeftmostDef φ ψ) m j) ∧ !ψ e j”
 
 /-- There is a path of length `n`. -/
 def HasPath (P : V → Prop) (R : V → V → Prop) (n : V) : Prop := IsGood P R n ∧ ∃ j, IsPath P R n j
@@ -161,7 +156,7 @@ def HasPath (P : V → Prop) (R : V → V → Prop) (n : V) : Prop := IsGood P R
 /-- There is a path of length `n`. -/
 def hasPathDef (φ : ArithmeticSemisentence 1) (ψ : ArithmeticSemisentence 2) :
     ArithmeticSemisentence 1 :=
-  “n. !(isGoodDef φ ψ) n ∧ ∃ j, !(isPathDef φ ψ) n j”
+  “n. !(isGoodDef φ ψ) n ∧ ∃ j, ∀ m, !cobhamLEDef m n → !(isLeftmostDef φ ψ) m j”
 
 /-- The lengths of paths, shortened to be closed under addition and multiplication. -/
 def pathCut (P : V → Prop) (R : V → V → Prop) : Set V := mulCore <| addCore {n | HasPath P R n}
@@ -196,14 +191,11 @@ instance isCofinal_defined : ℒₒᵣ-relation[V] (IsCofinal P R) via isCofinal
 instance isLeftmost_defined : ℒₒᵣ-relation[V] (IsLeftmost P R) via isLeftmostDef φ ψ :=
   ⟨fun v ↦ by simp [isLeftmostDef, isLeftmost_iff]⟩
 
-instance isPath_defined : ℒₒᵣ-relation[V] (IsPath P R) via isPathDef φ ψ :=
-  ⟨fun v ↦ by simp [isPathDef, IsPath]⟩
-
 instance memLimit_defined : ℒₒᵣ-predicate[V] (MemLimit P R) via memLimitDef φ ψ :=
-  ⟨fun v ↦ by simp [memLimitDef, MemLimit]⟩
+  ⟨fun v ↦ by simp [memLimitDef, MemLimit, IsPath]⟩
 
 instance hasPath_defined : ℒₒᵣ-predicate[V] (HasPath P R) via hasPathDef φ ψ :=
-  ⟨fun v ↦ by simp [hasPathDef, HasPath]⟩
+  ⟨fun v ↦ by simp [hasPathDef, HasPath, IsPath]⟩
 
 lemma eval_pathCutFormula_iff (e : Fin 1 → V) :
     Semiformula.Eval e Empty.elim (mulCoreFormula (addCoreFormula (hasPathDef φ ψ))) ↔

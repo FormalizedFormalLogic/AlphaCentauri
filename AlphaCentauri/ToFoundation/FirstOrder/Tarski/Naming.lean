@@ -14,10 +14,10 @@ namespace FFL.FirstOrder.Tarski.Structure
 open Encodable Arithmetic
 
 /-- The name of the witness of the existential formula with the kernel of code `p`. -/
-def witnessName (p s : ℕ) : ℕ := mkPair (mkPair 0 p) s
+abbrev witnessName (p s : ℕ) : ℕ := mkPair (mkPair 0 p) s
 
 /-- The name of the value of the function symbol of code `f` and arity `k`. -/
-def funcName (k f d : ℕ) : ℕ := mkPair (mkPair 1 (mkPair k f)) d
+abbrev funcName (k f d : ℕ) : ℕ := mkPair (mkPair 1 (mkPair k f)) d
 
 variable {L : Language} [L.Encodable] {V : Type*} [Tarski.Structure L V] {val : ℕ → V}
   {a b n s : ℕ}
@@ -47,13 +47,13 @@ lemma exists_isNaming [Nonempty V] : ∃ val : ℕ → V, IsNaming L val := by
       use if h : ∃ a, V ⊧/(a :> u ∘ v) φ then h.choose else Classical.arbitrary V
       and_intros
       · intro n' φ' v' h hφ
-        simp only [witnessName, mkPair_inj, true_and] at h
+        simp only [mkPair_inj, true_and] at h
         obtain rfl := eq_of_envCode_eq h.2
         obtain rfl := encode_injective h.1
         obtain rfl := envCode_injective h.2
         simpa [hφ] using hφ.choose_spec
       · intro k f v' h
-        simp [witnessName, funcName] at h
+        simp at h
     by_cases h₂ : ∃ k, ∃ (f : L.Func k) (v : Fin k → ℕ), e = funcName k (encode f) (envCode v)
     · obtain ⟨k, f, v, rfl⟩ := h₂
       use Tarski.Structure.func f (u ∘ v)
@@ -61,7 +61,7 @@ lemma exists_isNaming [Nonempty V] : ∃ val : ℕ → V, IsNaming L val := by
       · intro n φ v h
         exact absurd ⟨n, φ, v, h⟩ h₁
       · intro k' f' v' h
-        simp only [funcName, mkPair_inj, true_and] at h
+        simp only [mkPair_inj, true_and] at h
         obtain ⟨⟨rfl, hf⟩, hv⟩ := h
         obtain rfl := encode_injective hf
         obtain rfl := envCode_injective hv

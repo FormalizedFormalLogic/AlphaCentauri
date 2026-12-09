@@ -79,7 +79,7 @@ def isSmallDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : ArithmeticSemisentenc
     !(mulCoreFormula (addCoreFormula (hasPathDef (hasStageDef A E) (memStageDef A E)))) x”
 
 /-- `x` belongs to the domain of the described structure. -/
-def InDomain (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (x : V) : Prop :=
+abbrev InDomain (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (x : V) : Prop :=
   IsSmall A E x ∧ Holds A E (numeral 2) x 0 0
 
 /-- `x` belongs to the domain of the described structure. -/
@@ -87,11 +87,11 @@ def inDomainDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : ArithmeticSemisenten
   “x. !(isSmallDef A E) x ∧ !(holdsDef A E) 2 x 0 0”
 
 /-- The relation of arity `n` and code `R` of the described structure. -/
-def describedRel (A : 𝚺ᴬ₀.Semisentence 2) (E n R : ℕ) : ArithmeticSemisentence n :=
+abbrev describedRel (A : 𝚺ᴬ₀.Semisentence 2) (E n R : ℕ) : ArithmeticSemisentence n :=
   (holdsDef A E)/[‘7’, ‘!mkPairTerm ↑n ↑R’, envCodeTerm fun i ↦ #i, ‘0’]
 
 /-- The function of arity `n` and code `f` of the described structure. -/
-def describedFunc (A : 𝚺ᴬ₀.Semisentence 2) (E n f : ℕ) : ArithmeticSemisentence (n + 1) :=
+abbrev describedFunc (A : 𝚺ᴬ₀.Semisentence 2) (E n f : ℕ) : ArithmeticSemisentence (n + 1) :=
   (holdsDef A E)/[‘8’, ‘!mkPairTerm ↑n ↑f’, envCodeTerm fun i : Fin n ↦ #i.succ, #0]
 
 /--
@@ -138,18 +138,18 @@ instance isSmall_defined : ℒₒᵣ-predicate[V] (IsSmall A E) via isSmallDef A
   ⟨fun v ↦ by simp [isSmallDef, IsSmall, eval_pathCutFormula_iff]⟩
 
 instance inDomain_defined : ℒₒᵣ-predicate[V] (InDomain A E) via inDomainDef A E :=
-  ⟨fun v ↦ by simp [inDomainDef, InDomain]⟩
+  ⟨fun v ↦ by simp [inDomainDef]⟩
 
 instance describedRel_defined {n r : ℕ} : Defined
     (fun v : Fin n → V ↦ Holds A E (numeral 7) (mkPair (numeral n) (numeral r)) (envCode v) 0)
     (describedRel A E n r) :=
-  ⟨fun v ↦ by simp [describedRel]⟩
+  ⟨fun v ↦ by simp⟩
 
 instance describedFunc_defined {n f : ℕ} : Defined
     (fun v : Fin (n + 1) → V ↦
       Holds A E (numeral 8) (mkPair (numeral n) (numeral f)) (envCode (v ·.succ)) (v 0))
     (describedFunc A E n f) :=
-  ⟨fun v ↦ by simp [describedFunc]⟩
+  ⟨fun v ↦ by simp⟩
 
 end defined
 

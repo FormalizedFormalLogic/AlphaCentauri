@@ -159,7 +159,7 @@ def hasPathDef (φ : ArithmeticSemisentence 1) (ψ : ArithmeticSemisentence 2) :
   “n. !(isGoodDef φ ψ) n ∧ ∃ j, ∀ m, !cobhamLEDef m n → !(isLeftmostDef φ ψ) m j”
 
 /-- The lengths of paths, shortened to be closed under addition and multiplication. -/
-def pathCut (P : V → Prop) (R : V → V → Prop) : Set V := mulCore <| addCore {n | HasPath P R n}
+abbrev pathCut (P : V → Prop) (R : V → V → Prop) : Set V := mulCore <| addCore {n | HasPath P R n}
 
 end definitions
 

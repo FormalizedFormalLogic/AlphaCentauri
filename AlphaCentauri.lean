@@ -211,9 +211,11 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinciple
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability

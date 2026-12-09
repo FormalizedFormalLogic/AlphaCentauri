@@ -475,12 +475,10 @@ lemma relocate_quote {m l : ℕ} (ψ : Semiproposition L (m + 1)) (x : Fin l) (s
   rw [relocate_eq_subst hψ, Semiformula.quote_substs]
   congr 1
   rw [eq_matrixToVec_iff]
-  and_intros
-  · simp
-  · intro i
-    cases i using Fin.cases with
-    | zero => simp
-    | succ j => simp [nth_bvarVec _ _ _ (show (j : V) < m by simp), hy]
+  refine ⟨by simp, fun i ↦ ?_⟩
+  cases i using Fin.cases with
+  | zero => simp
+  | succ j => simp [nth_bvarVec _ _ _ (show (j : V) < m by simp), hy]
 
 lemma isUTermVec_matrixToVec_quote {n k : ℕ} (v : Fin k → SyntacticSemiterm L n) :
     IsUTermVec L (k : V) (matrixToVec fun i ↦ (⌜v i⌝ : V)) :=
@@ -529,7 +527,7 @@ lemma guardVec_quote (h : IsTableOf π tbl) {m l k : ℕ} (ψ : Fin k → Semipr
   · intro i
     have hd := h.domainAt_quote (i.addCast l)
     have hr := relocate_quote (V := V) (ψ i) (i.addCast l) s y hy
-    rw [Fin.addCast_val] at hd hr
+    simp only [Fin.addCast_val] at hd hr
     rw [nth_guardVec _ _ _ _ _ (by simp), matrixToVec_nth, Semiformula.quote_and, hd, hr]
 
 lemma tableRel_eq_quote (h : IsTableOf π tbl) {n k : ℕ} (R : L₂.Rel k) :

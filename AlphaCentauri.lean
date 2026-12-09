@@ -160,6 +160,7 @@ public import AlphaCentauri.ProvablyTotal.Parsons
 public import AlphaCentauri.Reflection.Definability.SSNums
 public import AlphaCentauri.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.Reflection.ISigma
+public import AlphaCentauri.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.Reflection.Provability.Relativized
 public import AlphaCentauri.Reflection.UniformReflection.Induction

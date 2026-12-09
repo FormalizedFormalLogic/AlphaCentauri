@@ -28,35 +28,35 @@ $\mathsf{I}\Sigma_1 + \mathrm{Con}_T$.
 - [HP98, Lemma III.4.8] -/
 theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
   constructor
-  intro κ
+  intro π
   have h₀ : 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ T.Con := inferInstance
   have hcon (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (hV : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ ∪ T.Con) :=
     Theory.Δ₁.sentential_consistent T (V := V) <| by
       simpa [models_iff] using hV.models_set (Or.inr rfl)
   let : T.Δ₁ := Theory.Δ₁.sentential T inferInstance
-  have : 𝗜𝚺₁ ⪯ κ.taggedTheory := Entailment.WeakerThan.trans h₀ inferInstance
-  have : 𝗘𝗤 ℒₒᵣ ⪯ κ.taggedTheory := Entailment.WeakerThan.trans inferInstance this
-  have : Entailment.Consistent κ.taggedTheory := (κ.ofWeakerThanRight (U' := _)).consistent
-  apply consistent_unprovable κ.taggedTheory
+  have : 𝗜𝚺₁ ⪯ π.taggedTheory := Entailment.WeakerThan.trans h₀ inferInstance
+  have : 𝗘𝗤 ℒₒᵣ ⪯ π.taggedTheory := Entailment.WeakerThan.trans inferInstance this
+  have : Entailment.Consistent π.taggedTheory := (π.ofWeakerThanRight (U' := _)).consistent
+  apply consistent_unprovable π.taggedTheory
   apply Arithmetic.complete.{0}
   intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (U := κ.taggedTheory) inferInstance
-  have h₁ := hcon V (models_of_subtheory (U := κ.taggedTheory) inferInstance)
-  have h₂ := (κ.interpretable_taggedTheory (V := V)).consistent
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (U := π.taggedTheory) inferInstance
+  have h₁ := hcon V (models_of_subtheory (U := π.taggedTheory) inferInstance)
+  have h₂ := (π.interpretable_taggedTheory (V := V)).consistent
     (Theory.Δ₁.Sentential.forall_isSentence T) Language.SymbolsStandard.oRing h₁
   simpa [models_iff] using h₂
 
-/-- If `κ` interprets $\mathsf{I}\Sigma_1$ in a consistent theory `T` with a $\Delta_1$
-axiomatization, then `T` does not prove the `κ`-translation of $\mathrm{Con}_T$.
+/-- If `π` interprets $\mathsf{I}\Sigma_1$ in a consistent theory `T` with a $\Delta_1$
+axiomatization, then `T` does not prove the `π`-translation of $\mathrm{Con}_T$.
 - [HP98, Lemma III.4.8] -/
-theorem unprovable_translate_consistent (κ : T ⊳ 𝗜𝚺₁) : T ⊬ κ.trln.translate T.consistent.val := by
+theorem unprovable_translate_consistent (π : T ⊳ 𝗜𝚺₁) : T ⊬ π.trln.translate T.consistent.val := by
   intro h
   apply (not_interprets_ISigma1_union_con (T := T)).false
   exact {
-    trln := κ.trln
+    trln := π.trln
     interpret_theory σ hσ := by
       rcases hσ with hσ | rfl
-      · exact κ.interpret_theory σ hσ
+      · exact π.interpret_theory σ hσ
       · exact h }
 
 theorem ISigma1_not_interprets_ISigma2 : 𝗜𝚺₁ ⋫ 𝗜𝚺 2 := by

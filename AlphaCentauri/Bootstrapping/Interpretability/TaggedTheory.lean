@@ -22,33 +22,33 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace DirectInterpretation
 
-variable {T U : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] (κ : T ⊳ U)
+variable {T U : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] (π : T ⊳ U)
 
-/-- The axioms of `U` padded with codes of `T`-proofs of their `κ`-translations.
+/-- The axioms of `U` padded with codes of `T`-proofs of their `π`-translations.
 - [HP98, Lemma III.4.7] -/
 def taggedTheory : ArithmeticTheory :=
-  { φ | ∃ σ ∈ U, ∃ s : ℕ, Proof T s (⌜κ.trln.translate σ⌝ : ℕ) ∧ φ = σ.padding s }
+  { φ | ∃ σ ∈ U, ∃ s : ℕ, Proof T s (⌜π.trln.translate σ⌝ : ℕ) ∧ φ = σ.padding s }
 
 variable [U.Δ₁]
 
 /-- `x` codes a sentence `p ^⋏ qqVerums s` where `p` is an axiom of `U` and `s` is a `T`-proof of
-the translation of `p` along the table of `κ`. -/
+the translation of `p` along the table of `π`. -/
 def IsTaggedAxiom (x : V) : Prop :=
   (∃ s p, x = p ^⋏ qqVerums s ∧ p ∈ U.Δ₁Class ∧
-    Proof T s (Bootstrapping.translate ℒₒᵣ ℒₒᵣ (arithmeticTable κ.trln) p)) ∧
+    Proof T s (Bootstrapping.translate ℒₒᵣ ℒₒᵣ (arithmeticTable π.trln) p)) ∧
     Language.IsSentence ℒₒᵣ x
 
-/-- The formula defining `IsTaggedAxiom κ`. -/
+/-- The formula defining `IsTaggedAxiom π`. -/
 noncomputable def taggedAxiomDef : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
   (.mkSigma “x. (∃ s < x, ∃ p < x, ∃ v < x, !qqVerumsGraph v s ∧ !qqAndDef x p v ∧
-    !U.Δ₁ch.sigma p ∧ ∃ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable κ.trln : ℕ) p ∧
+    !U.Δ₁ch.sigma p ∧ ∃ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable π.trln : ℕ) p ∧
     !(proof T).sigma s q) ∧ !(isSentence ℒₒᵣ).sigma x”)
   (.mkPi “x. (∃ s < x, ∃ p < x, ∃ v < x, (∀ v', !qqVerumsGraph v' s → v' = v) ∧
     !qqAndDef x p v ∧ !U.Δ₁ch.pi p ∧
-    ∀ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable κ.trln : ℕ) p → !(proof T).pi s q) ∧
+    ∀ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable π.trln : ℕ) p → !(proof T).pi s q) ∧
     !(isSentence ℒₒᵣ).pi x”)
 
-instance IsTaggedAxiom.defined : 𝚫ᴬ₁-Predicate[V] κ.IsTaggedAxiom via κ.taggedAxiomDef := .mk <| by
+instance IsTaggedAxiom.defined : 𝚫ᴬ₁-Predicate[V] π.IsTaggedAxiom via π.taggedAxiomDef := .mk <| by
   have h {P : V → V → Prop} (x : V) : (∃ s < x, ∃ p < x, qqVerums s < x ∧ x = p ^⋏ qqVerums s ∧
       P s p) ↔ ∃ s p, x = p ^⋏ qqVerums s ∧ P s p := by
     constructor
@@ -71,8 +71,8 @@ instance IsTaggedAxiom.defined : 𝚫ᴬ₁-Predicate[V] κ.IsTaggedAxiom via κ
     simp [taggedAxiomDef, IsTaggedAxiom, numeral_eq_natCast, natCast_arithmeticTable, h]
 
 lemma isTaggedAxiom_quote_iff (φ : Proposition ℒₒᵣ) :
-    κ.IsTaggedAxiom (⌜φ⌝ : ℕ) ↔ ∃ σ ∈ κ.taggedTheory, φ = σ := by
-  have ht := isTableOf_arithmeticTable (V := ℕ) κ.trln
+    π.IsTaggedAxiom (⌜φ⌝ : ℕ) ↔ ∃ σ ∈ π.taggedTheory, φ = σ := by
+  have ht := isTableOf_arithmeticTable (V := ℕ) π.trln
   constructor
   · rintro ⟨⟨s, p, hφ, hp, hs⟩, -⟩
     obtain ⟨φ₁, φ₂, rfl, rfl, h₂⟩ := quote_eq_qqAnd_iff.mp hφ
@@ -97,47 +97,47 @@ lemma isTaggedAxiom_quote_iff (φ : Proposition ℒₒᵣ) :
     · rw [← Sentence.quote_def]
       exact .quote _
 
-noncomputable instance : κ.taggedTheory.Δ₁ where
-  ch := κ.taggedAxiomDef
-  mem_iff φ := (IsTaggedAxiom.defined κ (V := ℕ)).iff.trans (κ.isTaggedAxiom_quote_iff φ)
+noncomputable instance : π.taggedTheory.Δ₁ where
+  ch := π.taggedAxiomDef
+  mem_iff φ := (IsTaggedAxiom.defined π (V := ℕ)).iff.trans (π.isTaggedAxiom_quote_iff φ)
   isDelta1 :=
     Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      fun _ _ _ ↦ (IsTaggedAxiom.defined κ).proper
+      fun _ _ _ ↦ (IsTaggedAxiom.defined π).proper
 
 lemma mem_taggedTheory_Δ₁Class_iff {x : V} :
-    x ∈ κ.taggedTheory.Δ₁Class ↔ κ.IsTaggedAxiom x := (IsTaggedAxiom.defined κ).iff
+    x ∈ π.taggedTheory.Δ₁Class ↔ π.IsTaggedAxiom x := (IsTaggedAxiom.defined π).iff
 
-instance : Theory.Δ₁.Sentential κ.taggedTheory where
-  isSentence h := ((mem_taggedTheory_Δ₁Class_iff κ).mp h).2
+instance : Theory.Δ₁.Sentential π.taggedTheory where
+  isSentence h := ((mem_taggedTheory_Δ₁Class_iff π).mp h).2
 
 open _root_.FFL.Entailment in
-instance : κ.taggedTheory ⪯ U := WeakerThan.ofAxm! <| by
+instance : π.taggedTheory ⪯ U := WeakerThan.ofAxm! <| by
   rintro _ ⟨σ, hσ, s, -, rfl⟩
   exact mdp (C_of_E_mpr (Entailment.padding_iff σ s)) (by_axm hσ)
 
 open _root_.FFL.Entailment in
-instance : U ⪯ κ.taggedTheory := WeakerThan.ofAxm! <| by
+instance : U ⪯ π.taggedTheory := WeakerThan.ofAxm! <| by
   intro σ hσ
-  obtain ⟨s, hs⟩ := internalize_provability (V := ℕ) (κ.interpret_theory σ hσ)
-  have h : σ.padding s ∈ κ.taggedTheory := by
+  obtain ⟨s, hs⟩ := internalize_provability (V := ℕ) (π.interpret_theory σ hσ)
+  have h : σ.padding s ∈ π.taggedTheory := by
     use σ
     and_intros
     · exact hσ
     · use s
   exact mdp (C_of_E_mp (Entailment.padding_iff σ s)) (by_axm h)
 
-instance : κ.taggedTheory ≊ U := Entailment.Equiv.antisymm_iff.mpr ⟨inferInstance, inferInstance⟩
+instance : π.taggedTheory ≊ U := Entailment.Equiv.antisymm_iff.mpr ⟨inferInstance, inferInstance⟩
 
-/-- In every model of $\mathsf{I}\Sigma_1$, `κ` interprets the tagged axiomatization of `U` in `T`.
+/-- In every model of $\mathsf{I}\Sigma_1$, `π` interprets the tagged axiomatization of `U` in `T`.
 - [HP98, Lemma III.4.7] -/
-theorem interpretable_taggedTheory : Interpretable V T κ.taggedTheory := by
-  have h := isTableOf_arithmeticTable (V := V) κ.trln
+theorem interpretable_taggedTheory : Interpretable V T π.taggedTheory := by
+  have h := isTableOf_arithmeticTable (V := V) π.trln
   have hT := h.isTable Language.SymbolsStandard.oRing
-  use arithmeticTable κ.trln
+  use arithmeticTable π.trln
   constructor
   · exact h.isTranslationTable Language.SymbolsStandard.oRing
   · intro x hx hf
-    obtain ⟨⟨s, p, rfl, -, hs⟩, -⟩ := (mem_taggedTheory_Δ₁Class_iff κ).mp hx
+    obtain ⟨⟨s, p, rfl, -, hs⟩, -⟩ := (mem_taggedTheory_Δ₁Class_iff π).mp hx
     have hp : IsFormula ℒₒᵣ p := (IsSemiformula.and.mp hf).1
     have hq := IsSemiformula.translate hT hp
     rw [translate_and hp.isUFormula (IsSemiformula.qqVerums (n := 0) s).isUFormula,

@@ -6,6 +6,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
+public import Foundation.FirstOrder.Incompleteness.StandardProvability
 
 /-!
 # The deduction theorem for finite sets of axioms
@@ -338,4 +339,15 @@ end Derivation
 end DeductionTheorem
 
 end Bootstrapping
+
+/-- The formalized deduction theorem: `𝗜𝚺₁` proves that `ψ` is provable from `T ∪ {σ}` iff
+`σ → ψ` is provable from `T`.
+- [HP98, Section I.4(a)] -/
+lemma provable_standardProvability_union_singleton_iff {T : ArithmeticTheory} [T.Δ₁]
+    (σ ψ : ArithmeticSentence) :
+    𝗜𝚺₁ ⊢ (T ∪ {σ}).standardProvability ψ 🡘 T.standardProvability (σ 🡒 ψ) :=
+  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
+    simp [models_iff, standardProvability_def, Sentence.quote_eq,
+      Bootstrapping.Derivation.provable_union_singleton_iff]
+
 end FFL.FirstOrder.Arithmetic

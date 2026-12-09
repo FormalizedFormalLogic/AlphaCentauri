@@ -34,6 +34,21 @@ lemma IDelta_subset_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⊆ 𝗜𝚫�
 instance IDelta_weakerThan_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⪯ 𝗜𝚫⁺ s :=
   WeakerThan.ofSubset (IDelta_subset_IDeltaOnBroadHierarchy s)
 
+theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺ 0 ≊ 𝗜𝚺₀ := by
+  apply Equiv.antisymm
+  constructor
+  · apply weakerThan_of_models.{0}
+    intro V _ _
+    apply Semantics.ModelsSet.union_iff.mpr
+    constructor
+    · infer_instance
+    · apply Semantics.ModelsSet.setOf_iff.mpr
+      rintro _ ⟨φ, ψ, hφ, -, rfl⟩
+      apply (models_deltaInd_iff φ ψ).mpr
+      intro f _ zero succ
+      exact ISigma0.succ_induction (Bounding.definablePred_of_hierarchy hφ f) zero succ
+  · exact WeakerThan.ofSubset Set.subset_union_left
+
 instance models_IDeltaOnBroadHierarchy (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜𝚫⁺ s := by
   refine Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
   rintro _ ⟨φ, ψ, -, -, rfl⟩

@@ -14,7 +14,6 @@ variable {V : Type*} [ORingStructure V] {a b c d x y z : V}
 /--
 Addition of `x` on the right is associative, commutes with the successor on the left, has `0` as
 a left unit, and is cancellable.
-- [HP98, Theorem V.5.7]
 -/
 @[mk_iff]
 structure IsPreadditive (x : V) : Prop where
@@ -34,7 +33,6 @@ lemma eval_isPreadditiveDef : V ⊧/![x] isPreadditiveDef ↔ IsPreadditive x :=
 
 /--
 `x` is preadditive, and commutes and is comparable with every preadditive element.
-- [HP98, Theorem V.5.7]
 -/
 @[mk_iff]
 structure IsAdditive (x : V) : Prop extends IsPreadditive x where
@@ -53,7 +51,6 @@ lemma eval_isAdditiveDef : V ⊧/![x] isAdditiveDef ↔ IsAdditive x := by
 /--
 `x` is additive, and multiplication by `x` on the right preserves the additive elements,
 distributes over their sums from both sides, and has `0` and `1` as a left zero and a left unit.
-- [HP98, Theorem V.5.7]
 -/
 @[mk_iff]
 structure IsPremultiplicative (x : V) : Prop extends IsAdditive x where
@@ -76,7 +73,6 @@ lemma eval_isPremultiplicativeDef : V ⊧/![x] isPremultiplicativeDef ↔ IsPrem
 
 /--
 Multiplication by `x` on the right is associative.
-- [HP98, Theorem V.5.7]
 -/
 def IsMulAssoc (x : V) : Prop :=
   ∀ u v, IsAdditive u → IsPremultiplicative v → u * v * x = u * (v * x)
@@ -92,7 +88,6 @@ lemma eval_isMulAssocDef : V ⊧/![x] isMulAssocDef ↔ IsMulAssoc x := by
 /--
 `x` is premultiplicative, and multiplication by `x` on the right is associative and commutative,
 and preserves the premultiplicative elements.
-- [HP98, Theorem V.5.7]
 -/
 @[mk_iff]
 structure IsMultiplicative (x : V) : Prop extends IsPremultiplicative x where
@@ -112,7 +107,6 @@ lemma eval_isMultiplicativeDef : V ⊧/![x] isMultiplicativeDef ↔ IsMultiplica
 
 /--
 `y` is the sum of a successor and `x`.
-- [HP98, Theorem V.5.7]
 -/
 def LeftLT (x y : V) : Prop := ∃ z, z + 1 + x = y
 
@@ -349,7 +343,6 @@ open DirectTranslation
 /--
 The translation of the language of arithmetic into $\mathsf{Q}$ on the multiplicative elements:
 `0`, `1`, `+` and `*` are unchanged, and `<` is `LeftLT`.
-- [HP98, Theorem V.5.7]
 -/
 def multiplicativeTranslation : DirectTranslation 𝗤 ℒₒᵣ where
   domain := ⟨isMultiplicativeDef⟩

@@ -449,6 +449,15 @@ lemma translate_exs {tbl p : V} (hp : IsUFormula L₂ p) :
     translate L₁ L₂ tbl (^∃ p) = ^∃ (domainAt L₁ tbl 0 ^⋏ translate L₁ L₂ tbl p) := by
   simp [translate, hp, construction]
 
+@[simp]
+lemma translate_qqVerums (tbl k : V) : translate L₁ L₂ tbl (qqVerums k) = qqVerums k := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih =>
+    rw [qqVerums_succ, translate_and (by simp) (IsSemiformula.qqVerums (n := 0) k).isUFormula, ih]
+    simp
+
 end translate
 
 /-! ## Quoted formulas -/
@@ -642,6 +651,19 @@ noncomputable def arithmeticFunctionTable (π : DirectTranslation T ℒₒᵣ) :
 noncomputable def arithmeticTable (π : DirectTranslation T ℒₒᵣ) : V :=
   ?[⌜π.domain.sentence⌝, matrixToVec (arithmeticRelationTable π),
     matrixToVec (arithmeticFunctionTable π)]
+
+lemma natCast_arithmeticTable {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T]
+    (π : DirectTranslation T ℒₒᵣ) : ((arithmeticTable π : ℕ) : V) = arithmeticTable π := by
+  have e₁ : (fun i ↦ ((arithmeticRelationTable π i : ℕ) : V)) = arithmeticRelationTable π := by
+    funext i
+    unfold arithmeticRelationTable
+    split <;> simp [Sentence.coe_quote_eq_quote]
+  have e₂ : (fun i ↦ ((arithmeticFunctionTable π i : ℕ) : V)) = arithmeticFunctionTable π := by
+    funext i
+    unfold arithmeticFunctionTable
+    split <;> simp [Sentence.coe_quote_eq_quote]
+  rw [arithmeticTable, arithmeticTable, natCast_adjoin, natCast_adjoin, natCast_adjoin,
+    natCast_matrixToVec, natCast_matrixToVec, e₁, e₂, Sentence.coe_quote_eq_quote, Nat.cast_zero]
 
 private lemma nth_matrixToVec_pair {N : ℕ} (v : Fin N → V) (k r : ℕ) (h : Nat.pair k r < N) :
     (matrixToVec v).[⟪(k : V), (r : V)⟫] = v ⟨Nat.pair k r, h⟩ := by

@@ -36,6 +36,16 @@ lemma provable_of_provable_imp_of_provable {a b : V}
   have hφ : T.internalize V ⊢ φ := tprovable_iff_provable.mpr (by simpa [φ] using ha)
   simpa [φ, ψ] using tprovable_iff_provable.mp (hφψ ⨀ hφ)
 
+lemma provable_qqVerums (k : V) : Provable T (qqVerums k) := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable]
+    simp
+  case succ k ih =>
+    rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable] at ih ⊢
+    simpa using Entailment.K_intro Entailment.verum ih
+
 end modus_ponens
 
 section specialize

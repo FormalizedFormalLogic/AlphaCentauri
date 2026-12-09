@@ -25,10 +25,10 @@ variable {L₁ L₂ L₃ : Language} [L₁.Eq] [L₂.Eq] [L₃.Eq] {T : Theory L
   {U : Theory L₂} [𝗘𝗤 _ ⪯ U] {S : Theory L₃}
 
 /-- A theory interpreted in `T` does not interpret what `T` does not interpret. -/
-lemma of_left (h : T ⋫ S) (π : T ⊳ U) : U ⋫ S := ⟨fun ρ ↦ h.false (ρ.comp π)⟩
+lemma of_left (h : T ⋫ S) (π : T ⊳ U) : U ⋫ S := ⟨fun τ ↦ h.false (τ.comp π)⟩
 
 /-- `T` does not interpret a theory that interprets what `T` does not interpret. -/
-lemma of_right (h : T ⋫ S) (π : U ⊳ S) : T ⋫ U := ⟨fun ρ ↦ h.false (π.comp ρ)⟩
+lemma of_right (h : T ⋫ S) (π : U ⊳ S) : T ⋫ U := ⟨fun τ ↦ h.false (π.comp τ)⟩
 
 end NotInterprets
 

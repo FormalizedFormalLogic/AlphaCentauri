@@ -341,8 +341,7 @@ end DeductionTheorem
 end Bootstrapping
 
 /-- The formalized deduction theorem: `𝗜𝚺₁` proves that `ψ` is provable from `T ∪ {σ}` iff
-`σ → ψ` is provable from `T`.
-- [HP98, Section I.4(a)] -/
+`σ → ψ` is provable from `T`. -/
 lemma provable_standardProvability_union_singleton_iff {T : ArithmeticTheory} [T.Δ₁]
     (σ ψ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (T ∪ {σ}).standardProvability ψ 🡘 T.standardProvability (σ 🡒 ψ) :=

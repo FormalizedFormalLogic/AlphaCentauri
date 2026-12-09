@@ -47,7 +47,7 @@ section
 
 variable {T : ArithmeticTheory} [T.Δ₁]
 
-lemma provable_iterCon_iff_of_provable_standardProvability_bot_iff {n : ℕ}
+lemma provable_iterCon_consistent_iff_of_standardProvability_bot_iff {n : ℕ}
     (h : 𝗜𝚺₁ ⊢ (T.iterCon n).standardProvability ⊥ 🡘
       T.standardProvability (∼(T.standardProvability^[n] ⊥) 🡒 ⊥)) :
     𝗜𝚺₁ ⊢ (T.iterCon n).consistent.val 🡘 ∼(T.standardProvability^[n + 1] ⊥) := by
@@ -67,23 +67,12 @@ lemma provable_standardProvability_iterCon_iff (n : ℕ) (ψ : ArithmeticSentenc
   induction n generalizing ψ with
   | zero => exact T.standardProvability.ext (by rw [Function.iterate_zero_apply]; cl_prover)
   | succ n ih =>
-    have h₁ : 𝗜𝚺₁ ⊢ (T.iterCon (n + 1)).standardProvability ψ 🡘
-        (T.iterCon n).standardProvability ((T.iterCon n).consistent.val 🡒 ψ) :=
-      provable_standardProvability_union_singleton_iff (T := T.iterCon n) _ ψ
-    have h₂ := ih ((T.iterCon n).consistent.val 🡒 ψ)
-    have h₃ : T ⊢ (T.iterCon n).consistent.val 🡘 ∼(T.standardProvability^[n + 1] ⊥) :=
-      WeakerThan.pbl (provable_iterCon_iff_of_provable_standardProvability_bot_iff (ih ⊥))
-    have h₄ : T ⊢ T.standardProvability^[n] ⊥ 🡒 T.standardProvability^[n + 1] ⊥ :=
+    have h₁ : T ⊢ (T.iterCon n).consistent.val 🡘 ∼(T.standardProvability^[n + 1] ⊥) :=
+      WeakerThan.pbl (provable_iterCon_consistent_iff_of_standardProvability_bot_iff (ih ⊥))
+    have h₂ : T ⊢ T.standardProvability^[n] ⊥ 🡒 T.standardProvability^[n + 1] ⊥ :=
       boxBot_monotone n.le_succ
-    have h₅ : 𝗜𝚺₁ ⊢ T.standardProvability (∼(T.standardProvability^[n] ⊥) 🡒
-          (T.iterCon n).consistent.val 🡒 ψ) 🡘
-        T.standardProvability (∼(T.standardProvability^[n + 1] ⊥) 🡒 ψ) :=
-      T.standardProvability.ext <| by
-        generalize (T.iterCon n).consistent.val = c at h₃ ⊢
-        generalize T.standardProvability^[n + 1] ⊥ = b at h₃ h₄ ⊢
-        generalize T.standardProvability^[n] ⊥ = a at h₄ ⊢
-        cl_prover [h₃, h₄]
-    exact E_trans h₁ (E_trans h₂ h₅)
+    exact E_trans (provable_standardProvability_union_singleton_iff (T := T.iterCon n) _ ψ)
+      (E_trans (ih _) (T.standardProvability.ext (by cl_prover [h₁, h₂])))
 
 /-- Iterated consistency reduces to iterated provability of `⊥`: over `𝗜𝚺₁`, the formalized
 consistency statement of the `n`-times iterated-consistency extension of `T` is equivalent to
@@ -92,7 +81,7 @@ consistency statement of the `n`-times iterated-consistency extension of `T` is 
 - [AB05, Lemma 21] -/
 theorem provable_iterCon_iff_not_iterate_standardProvability_bot (n : ℕ) :
     𝗜𝚺₁ ⊢ (T.iterCon n).consistent.val 🡘 ∼(T.standardProvability^[n + 1] ⊥) :=
-  provable_iterCon_iff_of_provable_standardProvability_bot_iff
+  provable_iterCon_consistent_iff_of_standardProvability_bot_iff
     (provable_standardProvability_iterCon_iff n ⊥)
 
 end

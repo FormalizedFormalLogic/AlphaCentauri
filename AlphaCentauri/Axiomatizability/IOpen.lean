@@ -74,7 +74,7 @@ theorem IOpen.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗜𝗢𝗽𝗲�
       · have h : ∃ φ' : ArithmeticSemiformula ℕ 1, φ'.Open ∧ Semiformula.univCl (succInd φ) =
             .univCl (succInd φ') := by use φ
         have hdeg : deg (.univCl (succInd φ)) ≤ N := Finset.le_sup (by simpa using hσ)
-        have hdeg : h.choose.degree ≤ N := (dite_eq_left h).symm.trans_le hdeg
+        replace hdeg : h.choose.degree ≤ N := (dite_eq_left h).symm.trans_le hdeg
         right
         use h.choose
         exact ⟨⟨h.choose_spec.1, hdeg⟩, h.choose_spec.2⟩

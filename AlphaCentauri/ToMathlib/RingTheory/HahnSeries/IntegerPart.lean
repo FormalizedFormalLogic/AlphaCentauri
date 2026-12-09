@@ -39,7 +39,7 @@ def supportedIn : Subring (Lex ℝ⟦ℚ⟧) where
     obtain ⟨i, hi, j, hj, rfl⟩ := support_mul_subset hg
     exact G.add_mem (hx i hi) (hy j hj)
   one_mem' g hg := by
-    have hg : g = 0 := by simpa using hg
+    replace hg : g = 0 := by simpa using hg
     exact hg ▸ G.zero_mem
   add_mem' {x y} hx hy g hg := by
     rcases support_add_subset (ofLex x) (ofLex y) hg with h | h

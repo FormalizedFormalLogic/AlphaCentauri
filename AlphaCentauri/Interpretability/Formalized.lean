@@ -110,7 +110,7 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
   intro hφ
   apply Semantics.Not.models_not.mpr
   have hI := models_interpretability_iff.mp hI
-  have hφ := consistent_union_singleton_iff.mpr
+  replace hφ := consistent_union_singleton_iff.mpr
     (models_standardProvability_iff_provable.not.mp (Semantics.Not.models_not.mp hφ))
   exact models_standardProvability_iff_provable.not.mpr <| consistent_union_singleton_iff.mp <|
     hI.consistent (union_singleton_isSentence φ) Language.SymbolsStandard.oRing hφ

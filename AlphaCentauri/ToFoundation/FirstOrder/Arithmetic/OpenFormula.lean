@@ -66,10 +66,10 @@ lemma isOpen_eval (ε : ξ → R) {φ : ArithmeticSemiformula ξ n} (hφ : φ.Op
     exacts [(IsOpen.eq h₀ h₁).not.of_iff fun _ ↦ Iff.rfl,
       (IsOpen.lt h₀ h₁).not.of_iff fun _ ↦ Iff.rfl]
   | hand φ ψ ihφ ihψ =>
-    have hφ := Semiformula.open_and.mp hφ
+    replace hφ := Semiformula.open_and.mp hφ
     simpa using (ihφ hφ.1).and (ihψ hφ.2)
   | hor φ ψ ihφ ihψ =>
-    have hφ := Semiformula.open_or.mp hφ
+    replace hφ := Semiformula.open_or.mp hφ
     simpa using (ihφ hφ.1).or (ihψ hφ.2)
   | hall => simp at hφ
   | hexs => simp at hφ
@@ -215,12 +215,12 @@ lemma determinedBySigns_eval_comp {φ : ArithmeticSemiformula ξ n} (hφ : φ.Op
       | exact (DeterminedBySigns.eq hp' hq').not.of_iff fun x ↦ by rw [← hpv, ← hqv]; rfl
       | exact (DeterminedBySigns.lt hp' hq').not.of_iff fun x ↦ by rw [← hpv, ← hqv]; rfl
   | hand φ ψ ihφ ihψ =>
-    have hN := max_le_iff.mp hN
-    have hφ := Semiformula.open_and.mp hφ
+    replace hN := max_le_iff.mp hN
+    replace hφ := Semiformula.open_and.mp hφ
     simpa using (ihφ b hb hφ.1 hN.1).and (ihψ b hb hφ.2 hN.2)
   | hor φ ψ ihφ ihψ =>
-    have hN := max_le_iff.mp hN
-    have hφ := Semiformula.open_or.mp hφ
+    replace hN := max_le_iff.mp hN
+    replace hφ := Semiformula.open_or.mp hφ
     simpa using (ihφ b hb hφ.1 hN.1).or (ihψ b hb hφ.2 hN.2)
   | hall => simp at hφ
   | hexs => simp at hφ

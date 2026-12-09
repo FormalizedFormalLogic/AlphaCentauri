@@ -159,7 +159,7 @@ omit [L₁.Eq] in
 private lemma eval_rew_empty_iff {M : Type*} [Nonempty M] [Tarski.Structure L₁ M] {n}
     {e : Fin n → M} (σ : Sentence L₁) :
     (⟨Rew.empty ▹ σ⟩ : Semiformula.Operator L₁ n).val e ↔ M↓[L₁] ⊧ σ := by
-  unfold Semiformula.Operator.val
+  simp only [Semiformula.Operator.val]
   rw [Semiformula.eval_empty]
   exact ⟨fun h ↦ Semiformula.Eval.of_eq h rfl (funext fun a ↦ a.elim),
     fun h ↦ Semiformula.Eval.of_eq h rfl (funext fun a ↦ a.elim)⟩

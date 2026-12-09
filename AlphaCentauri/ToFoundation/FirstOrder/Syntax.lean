@@ -120,7 +120,7 @@ lemma subst_q_app (w : Fin n → Semiterm L ξ 0) (s : Semiterm L ξ 0)
 lemma val_subst_congr {M : Type*} [Tarski.Structure L M] {ε : ξ → M} {w w' : Fin n → Semiterm L ξ 0}
     (h : ∀ i, Semiterm.val ![] ε (w i) = Semiterm.val ![] ε (w' i)) (t : Semiterm L ξ n) :
     Semiterm.val ![] ε (Rew.subst w t) = Semiterm.val ![] ε (Rew.subst w' t) := by
-  rw [Semiterm.val_substs, Semiterm.val_substs]
+  simp only [Semiterm.val_substs]
   exact congrArg (Semiterm.val · ε t) (funext h)
 
 lemma rewrite_subst_shift_eq (f : ℕ → SyntacticTerm L) (t : SyntacticTerm L)
@@ -175,7 +175,7 @@ variable, is `Rewriting.free`. -/
 lemma rewriteMap_subst_eq_free (φ : Semiformula L ℕ 1) (h : ¬φ.FVar? m) :
     (@Rew.rewriteMap L ℕ ℕ 0 fun x ↦ if x = m then 0 else x + 1) ▹ (φ/[&m]) =
       Rewriting.free φ := by
-  rw [← TransitiveRewriting.comp_app]
+  simp only [← TransitiveRewriting.comp_app]
   exact Semiformula.rew_eq_of_funEqOn (by simp [Rew.comp_app])
     fun x hx ↦ by simp [Rew.comp_app, ne_of_mem_of_not_mem hx h]
 

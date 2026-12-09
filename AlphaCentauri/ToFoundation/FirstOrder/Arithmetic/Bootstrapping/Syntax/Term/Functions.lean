@@ -29,7 +29,7 @@ lemma termSubst_zero (ht : IsSemiterm L 0 t) : termSubst L v t = t := by
     simp
   · intro k f ts hf hts ih
     rw [termSubst_func hf hts.isUTerm]
-    congr 1
+    simp only [qqFunc_inj, true_and]
     apply nth_ext' k (by rw [len_termSubstVec hts.isUTerm]) (by simpa using hts.lh)
     intro i hi
     rw [nth_termSubstVec hts.isUTerm hi]
@@ -45,7 +45,7 @@ lemma termBShift_zero (ht : IsSemiterm L 0 t) : termBShift L t = t := by
     simp
   · intro k f ts hf hts ih
     rw [termBShift_func hf hts.isUTerm]
-    congr 1
+    simp only [qqFunc_inj, true_and]
     apply nth_ext' k (by rw [len_termBShiftVec hts.isUTerm]) (by simpa using hts.lh)
     intro i hi
     rw [nth_termBShiftVec hts.isUTerm hi]
@@ -119,7 +119,7 @@ lemma termSubst_congr (ht : IsSemiterm L m t) (H : ∀ i < m, w.[i] = w'.[i]) :
   · intro x; simp
   · intro k f v hf hv ih
     rw [termSubst_func hf hv.isUTerm, termSubst_func hf hv.isUTerm]
-    congr 1
+    simp only [qqFunc_inj, true_and]
     apply nth_ext' k (by rw [len_termSubstVec hv.isUTerm]) (by rw [len_termSubstVec hv.isUTerm])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi, ih i hi]
@@ -137,9 +137,9 @@ lemma qVec_congr (hw : IsUTermVec L k w) (hw' : IsUTermVec L k' w')
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp [qVec]
   · have hi : i < m := by simpa using hi
-    unfold qVec
-    rw [nth_adjoin_succ, nth_adjoin_succ, nth_termBShiftVec hw (lt_of_lt_of_le hi hk),
-      nth_termBShiftVec hw' (lt_of_lt_of_le hi hk'), H i hi]
+    simp only [qVec, nth_adjoin_succ]
+    rw [nth_termBShiftVec hw (lt_of_lt_of_le hi hk), nth_termBShiftVec hw' (lt_of_lt_of_le hi hk'),
+      H i hi]
 
 /-! ## Vectors of bound variables -/
 
@@ -270,7 +270,7 @@ lemma termSubst_bvarVec_termBShift (k : V) (ht : IsSemiterm L m t) :
   · intro k' f v hf hv ih
     rw [termBShift_func hf hv.isUTerm, termSubst_func hf hv.termBShiftVec.isUTerm,
       termSubst_func hf hv.isUTerm]
-    congr 1
+    simp only [qqFunc_inj, true_and]
     apply nth_ext' k' (len_termSubstVec hv.termBShiftVec.isUTerm) (len_termSubstVec hv.isUTerm)
     intro i hi
     rw [nth_termSubstVec hv.termBShiftVec.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
@@ -290,11 +290,10 @@ lemma termBShift_termSubst_bvarVec (k : V) (ht : IsSemiterm L m t) :
       (IsSemitermVec.bvarVec (k := m) (n := m + k) (j := k) (add_comm k m).le).termSubstVec hv
     rw [termSubst_func hf hv.isUTerm, termBShift_func hf hs.isUTerm,
       termSubst_func hf hv.isUTerm]
-    congr 1
+    simp only [qqFunc_inj, true_and]
     apply nth_ext' k' (len_termBShiftVec hs.isUTerm) (len_termSubstVec hv.isUTerm)
     intro i hi
-    rw [nth_termBShiftVec hs.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
-      nth_termSubstVec hv.isUTerm hi]
+    simp only [nth_termBShiftVec hs.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
     exact ih i hi
 
 lemma termSubst_bvarVec_zero (ht : IsSemiterm L m t) : termSubst L (bvarVec 0 m) t = t :=
@@ -395,9 +394,7 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
       t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t)) (by definability)
   · intro z hz u hu h
     rcases zero_or_succ z with rfl | ⟨z, rfl⟩
-    · rw [termSubst_bvar] at h
-      unfold qVec at h
-      rw [nth_adjoin_zero] at h
+    · simp only [termSubst_bvar, qVec, nth_adjoin_zero] at h
       exact absurd h.symm (termBShift_ne_bvar_zero hu)
     · have hz : z < n := by simpa using hz
       simp [nth_bvarVec 0 n z hz]

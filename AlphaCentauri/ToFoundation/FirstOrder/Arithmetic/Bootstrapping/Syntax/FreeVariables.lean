@@ -36,7 +36,8 @@ noncomputable def construction : Language.TermRec.Construction V blueprint where
   func _ _ _ _ v'   := listUnion v'
   bvar_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
   fvar_defined := .mk fun v ↦ by simp [blueprint, singleton_eq_insert, emptyset_def]
-  func_defined := .mk fun v ↦ by simp [blueprint]
+  func_defined := .mk fun v ↦ by
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]; simp
 
 end TermFreeVariables
 
@@ -209,8 +210,10 @@ noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
   or {_} := fun _ _ y₁ y₂ ↦ y₁ ∪ y₂
   all {_} := fun _ ys ↦ ys.[0]
   exs {_} := fun _ ys ↦ ys.[0]
-  rel_defined := .mk fun v ↦ by simp [blueprint]
-  nrel_defined := .mk fun v ↦ by simp [blueprint]
+  rel_defined := .mk fun v ↦ by
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]; simp
+  nrel_defined := .mk fun v ↦ by
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]; simp
   verum_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
   falsum_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
   and_defined := .mk fun v ↦ by simp [blueprint]

@@ -107,14 +107,14 @@ lemma subst_congr (hp : IsSemiformula L m p) {k' w' : V}
   · definability
   · intro m l R v hR hv k k' w w' _ _ _ _ H
     rw [substs_rel hR hv.isUTerm, substs_rel hR hv.isUTerm]
-    congr 1
+    simp only [qqRel_inj, true_and]
     apply nth_ext' l (by rw [len_termSubstVec hv.isUTerm]) (by rw [len_termSubstVec hv.isUTerm])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
       termSubst_congr (hv.nth hi) H]
   · intro m l R v hR hv k k' w w' _ _ _ _ H
     rw [substs_nrel hR hv.isUTerm, substs_nrel hR hv.isUTerm]
-    congr 1
+    simp only [qqNRel_inj, true_and]
     apply nth_ext' l (by rw [len_termSubstVec hv.isUTerm]) (by rw [len_termSubstVec hv.isUTerm])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
@@ -249,17 +249,17 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
   · exact hverum
   · exact hfalsum
   · have ih₁ : P p₁ :=
-      ih p₁ (le_max_of_le_left (le_of_lt (by simp)))
+      ih p₁ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
           (by simp [h₁.isUFormula, h₂.isUFormula]) h₁
     have ih₂ : P p₂ :=
-      ih p₂ (le_max_of_le_left (le_of_lt (by simp)))
+      ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
           (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
     exact hand _ _ h₁ h₂ ih₁ ih₂
   · have ih₁ : P p₁ :=
-      ih p₁ (le_max_of_le_left (le_of_lt (by simp)))
+      ih p₁ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
           (by simp [h₁.isUFormula, h₂.isUFormula]) h₁
     have ih₂ : P p₂ :=
-      ih p₂ (le_max_of_le_left (le_of_lt (by simp)))
+      ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
           (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
     exact hor _ _ h₁ h₂ ih₁ ih₂
   · have h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
@@ -269,7 +269,7 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
       h₁.subst hw
     have : P (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁) :=
       ih (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁)
-        (le_max_of_le_right (by simp [qqAll]))
+        (by simp only [le_sup_iff, f]; right; simp [qqAll])
         (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
     exact hall _ h₁ this
   · have h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
@@ -279,7 +279,7 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
       h₁.subst hw
     have : P (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁) :=
       ih (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁)
-        (le_max_of_le_right (by simp [qqExs]))
+        (by simp only [le_sup_iff, f]; right; simp [qqExs])
         (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
     exact hexs _ h₁ this
 
@@ -499,8 +499,7 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.or_iff :
 @[simp]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
     L.IsSemisentence n (^∀ p) ↔ L.IsSemisentence (n + 1) p := by
-  unfold Language.IsSemisentence
-  rw [IsSemiformula.all]
+  simp only [Language.IsSemisentence, IsSemiformula.all]
   apply and_congr_right
   intro hp
   rw [freeVariables_all hp.isUFormula]
@@ -508,8 +507,7 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
 @[simp]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.exs_iff :
     L.IsSemisentence n (^∃ p) ↔ L.IsSemisentence (n + 1) p := by
-  unfold Language.IsSemisentence
-  rw [IsSemiformula.exs]
+  simp only [Language.IsSemisentence, IsSemiformula.exs]
   apply and_congr_right
   intro hp
   rw [freeVariables_exs hp.isUFormula]

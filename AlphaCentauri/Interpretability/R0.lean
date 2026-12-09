@@ -109,7 +109,7 @@ variable [L.Finite] [L.Primcodable] [𝗘𝗤 L ⪯ T]
 
 /--
 A recursively enumerable locally finitely satisfiable theory is interpretable in $\mathsf{R}_0$.
-- [Vis14]
+- [Vis14a]
 -/
 lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈ T))
     (h : T.LocallyFinitelySatisfiable) : Nonempty (𝗥₀ ⊳ T) := by
@@ -160,7 +160,7 @@ A recursively enumerable theory of a finite language is interpretable in $\maths
 if it is locally finitely satisfiable.
 - [Hor11, §3, Theorem 3.3]
 - [Hor12, §4]
-- [Vis14]
+- [Vis14a]
 -/
 theorem nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
     Nonempty (𝗥₀ ⊳ T) ↔ T.LocallyFinitelySatisfiable :=

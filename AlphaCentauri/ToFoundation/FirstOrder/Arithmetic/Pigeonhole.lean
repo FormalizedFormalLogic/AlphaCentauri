@@ -302,8 +302,7 @@ lemma exists_set_of_definableRel (hR : 𝚺ᴬ_[m].DefinableRel R) (a b : V) :
   use w
   intro x hx y hy
   rw [H _ (pair_lt_pair hx hy)]
-  simp [pair_ext_iff]
-  grind
+  grind [pair_ext_iff]
 
 private def IsInjection (a w : V) : Prop :=
   (∀ x < a + 1, ∃ y < a, ⟪x, y⟫ ∈ w) ∧

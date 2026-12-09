@@ -388,7 +388,6 @@ lemma le_exp_exp_of_nth_le_exp_exp (hc : 1 ≤ c) (hl : len w = len v)
           (hG' (LocallyDelta0Function.var 1))))
     exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const W) hbody).of_iff
       fun u ↦ by
-        simp only [Matrix.cons_val_zero]
         constructor
         · intro H w hw hl h; exact H w hw hl fun i hi ↦ h i hi.le hi
         · intro H w hw hl h; exact H w hw hl fun i _ hi ↦ h i hi
@@ -1352,7 +1351,7 @@ lemma IsSemiterm.fvar (n x : V) :
 
 @[simp]
 lemma IsSemiterm.func : IsSemiterm L n (^func k f v) ↔ L.IsFunc k f ∧ IsSemitermVec L k n v := by
-  simp only [IsSemiterm.def, IsUTerm.func_iff]
+  rw [IsSemiterm.def, IsUTerm.func_iff]
   constructor
   · rintro ⟨⟨hf, hbv⟩, hv⟩
     exact ⟨hf, hbv, by
@@ -1361,7 +1360,7 @@ lemma IsSemiterm.func : IsSemiterm L n (^func k f v) ↔ L.IsFunc k f ∧ IsSemi
       simpa [hbv, hi] using listMaxss_le_iff.mp this i (by simp [hbv, hi])⟩
   · rintro ⟨hf, h⟩
     exact ⟨⟨hf, h.isUTerm⟩, by
-      simp only [hf, h.isUTerm, termBV_func]
+      rw [termBV_func hf h.isUTerm]
       apply listMaxss_le_iff.mpr
       intro i hi
       have hi : i < k := by simpa [hf, h.isUTerm] using hi

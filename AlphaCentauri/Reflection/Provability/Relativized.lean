@@ -376,11 +376,17 @@ derivability conditions.
 - [Bek99, Lemma 3.1(2)] -/
 instance : (T.relativizedProvability n).HBL where
   D2 := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simp only [Semantics.Imp.models_imply, models_relativizedProvability_iff]
-    exact RelativizedProv.modusPonens
+    apply Semantics.Imp.models_imply.mpr
+    intro h₁
+    apply Semantics.Imp.models_imply.mpr
+    intro h₂
+    exact (models_relativizedProvability_iff T).mpr <| RelativizedProv.modusPonens
+      ((models_relativizedProvability_iff T).mp h₁) ((models_relativizedProvability_iff T).mp h₂)
   D3 := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simp only [Semantics.Imp.models_imply, models_relativizedProvability_iff]
-    exact RelativizedProv.internalize
+    apply Semantics.Imp.models_imply.mpr
+    intro h
+    exact (models_relativizedProvability_iff T).mpr <|
+      RelativizedProv.internalize ((models_relativizedProvability_iff T).mp h)
 
 /-- Formalized $\Sigma_{n + 1}$-completeness of `Prov^n_T`.
 - [Bek99, Lemma 3.1(1)] -/
@@ -392,10 +398,10 @@ theorem relativizedProvability_formalizedCompleteOn (σ : ℬ[<, ℒₒᵣ].Pren
       provable_sigma_one_complete (T := T) σ.val_hierarchy
   | m + 1 =>
     exact complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-      simp only [Semantics.Imp.models_imply, models_relativizedProvability_iff]
+      apply Semantics.Imp.models_imply.mpr
       intro h
       obtain ⟨y, hy⟩ := (σ.models_sigmaInv ![]).mp (models_iff.mp h)
       rw [Bounding.Prenex.val_sigmaInv]
-      exact RelativizedProv.of_sigma σ.sigmaInv hy⟩
+      exact (models_relativizedProvability_iff T).mpr (RelativizedProv.of_sigma σ.sigmaInv hy)⟩
 
 end FFL.FirstOrder.Arithmetic

@@ -67,7 +67,7 @@ lemma relAllItr_specialize (d : Semiformula V L 1) :
       T.internalize V ⊢ relAllItr d k φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
   | 0, φ, w => by
     rw [Semiformula.subst_nil_eq_self]
-    simp only [relAllItr_zero]
+    rw [relAllItr_zero]
     cl_prover
   | k + 1, φ, w => by
     have h₁ := relAllItr_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)
@@ -78,8 +78,7 @@ lemma relAllItr_specialize (d : Semiformula V L 1) :
       show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
     simp only [Semiformula.substs_imp, Semiformula.substs_substs, Matrix.vecMap_cons',
       Matrix.head_cons, Matrix.vecMap_nil, Semiterm.substs_bvar] at h₁ h₂
-    rw [relAllItr_succ]
-    simp only [Matrix.conj]
+    rw [relAllItr_succ, Matrix.conj]
     cl_prover [h₁, h₂]
 
 /-- Specialisation of a relativized block of universal quantifiers. -/
@@ -88,7 +87,7 @@ lemma relAlls_specialize (d : Semiformula V L 1) :
       T.internalize V ⊢ relAlls d φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
   | 0, φ, w => by
     rw [Semiformula.subst_nil_eq_self]
-    simp only [relAlls]
+    rw [relAlls]
     cl_prover
   | n + 1, φ, w => by
     have h₁ := relAlls_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)

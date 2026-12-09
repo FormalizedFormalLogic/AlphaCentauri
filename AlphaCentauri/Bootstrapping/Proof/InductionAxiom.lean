@@ -147,7 +147,7 @@ private lemma coe_substCode_zero :
     ((substCode (‘0’ : ArithmeticSemiterm ℕ 0) : ℕ) : V) =
       SemitermVec.val (![Arithmetic.typedNumeral 0] : SemitermVec V ℒₒᵣ 1 0) := by
   have := Semiterm.quote_eq_encode' (V := V) ![(‘0’ : ArithmeticSemiterm ℕ 0)]
-  simp only [substCode]
+  unfold substCode
   rw [← this]
   congr 1
   ext i
@@ -158,7 +158,7 @@ private lemma coe_substCode_succ :
     ((substCode (‘#0 + 1’ : ArithmeticSemiterm ℕ 1) : ℕ) : V) =
       SemitermVec.val (![Semiterm.bvar 0 + Arithmetic.typedNumeral 1] : SemitermVec V ℒₒᵣ 1 1) := by
   have := Semiterm.quote_eq_encode' (V := V) ![(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)]
-  simp only [substCode]
+  unfold substCode
   rw [← this]
   congr 1
   ext i
@@ -315,8 +315,8 @@ theorem exists_derivable_prenexInductionAxiom {n : ℕ} {p : V}
   obtain ⟨b₃, b₄, rfl, -, h₄⟩ := exists_eq_or_of_subst_eq (IsUFormula.or.mp hU).2 h₂
   obtain ⟨Z, rfl, hZK⟩ := exists_eq_all_of_subst_eq (IsUFormula.or.mp (IsUFormula.or.mp hU).2).2 h₄
   have hZs : (ℒₒᵣ).IsSemisentence (m + 1) Z := by
-    simp only [Language.IsSemisentence.or_iff, Language.IsSemisentence.all_iff] at hbs
-    exact hbs.2.2
+    exact Language.IsSemisentence.all_iff.mp (Language.IsSemisentence.or_iff.mp
+      (Language.IsSemisentence.or_iff.mp hbs).2).2
   have hZp : IsPrenexHierarchy 𝚺 n Z :=
     IsPrenexHierarchy.of_subst hfv.qVec hZs.isSemiformula (hZK ▸ hKS)
   have hM : IsInductionMatrix n m Z := ⟨hZs, hZp⟩

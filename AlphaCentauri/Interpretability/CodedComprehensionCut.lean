@@ -349,7 +349,7 @@ private lemma induction_of_closure (hI : ∀ x ∈ I.carrier, Small x) {φ : Ari
 closure conditions of coded sets is a model of $\mathsf{I}\Delta_0$. -/
 theorem models_ISigma0_of_small (hI : ∀ x ∈ I.carrier, Small x) : I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
   have : I.carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := I.endExtension.models_peanoMinus
-  simp only [Semantics.ModelsSet.union_iff, InductionScheme]
+  apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact this
   · apply Semantics.ModelsSet.setOf_iff.mpr

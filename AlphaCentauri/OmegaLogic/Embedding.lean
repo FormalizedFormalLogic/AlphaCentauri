@@ -82,7 +82,7 @@ lemma exI_closed (ψ : ArithmeticSemiformula ℕ 1) (s : ArithmeticTerm ℕ)
   obtain ⟨β, h₂⟩ := em_cong (↑m) s (by simp [hm]) ψ
     (Γ := insert (∼(ψ/[s])) (insert (ψ/[(↑m : ArithmeticTerm ℕ)]) Γ)) (by simp) (by simp)
   have hcut : ((ψ/[s]) : ArithmeticFormula ℕ).qr < max c (ψ.qr + 1) := by
-    simp only [Semiformula.qr_substs]
+    rw [Semiformula.qr_substs]
     omega
   exact ⟨_, exI m (cut _ hcut h₁ (h₂.mono_cutRank (Nat.zero_le _)))⟩
 
@@ -168,7 +168,7 @@ theorem of_derivation2 (d : 𝗣𝗔 ⟹₂ Γ) :
     obtain ⟨α₂, h₂⟩ := ih₂ e
     rw [Finset.image_insert] at h₁ h₂
     rw [show (asg e ▹ (∼φ)) = ∼(asg e ▹ φ) by simp] at h₂
-    exact ⟨_, cut (asg e ▹ φ) (by simp only [Semiformula.qr_rew]; omega)
+    exact ⟨_, cut (asg e ▹ φ) (by rw [Semiformula.qr_rew]; omega)
       (h₁.mono_cutRank (by omega)) (h₂.mono_cutRank (by omega))⟩
 
 /-- Every `𝗣𝗔` derivation embeds cut-free into `Z_∞` under a numeral assignment.

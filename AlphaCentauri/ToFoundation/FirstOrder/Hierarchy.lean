@@ -314,7 +314,7 @@ lemma of_mem_peanoMinus {σ : ArithmeticSentence} (hσ : σ ∈ 𝗣𝗔⁻) : �
   cases hσ with
   | equal φ hφ => exact of_mem_eqAxiom hφ
   | addEqOfLt =>
-    simp only [PeanoMinus.Axiom.addEqOfLt]
+    unfold PeanoMinus.Axiom.addEqOfLt
     exact .all (.all (by rw [Semiformula.imp_eq]; exact .or (by simp) (.dummy_pi (by simp))))
   | _ => simp
 

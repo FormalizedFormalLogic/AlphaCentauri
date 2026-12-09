@@ -578,7 +578,6 @@ lemma rangeList_locallyDelta0 : LocallyDelta0Function₁ (rangeList : V → V) w
     exact ((LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
       (LocallyDelta0Function.var 1)).and hall).of_iff fun w ↦ by
         rw [rangeList_eq_iff]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
         apply and_congr Iff.rfl
         constructor
         · intro h i _ hi; exact h i hi
@@ -624,7 +623,7 @@ lemma prefixMax_locallyDelta0 : LocallyDelta0Function₁ (prefixMax f) := by
       (LocallyDelta0Function.add_one (LocallyDelta0Function.var (V := V) (0 : Fin 1))))
     (u := ![]) finZeroElim
   convert listMax_locallyDelta0.comp₁ this using 2 with u
-  simp only [prefixMax]
+  unfold prefixMax
   congr 2
   funext j
   exact j.elim0
@@ -1213,7 +1212,7 @@ lemma boundMax_locallyDelta0 :
       ⟨LocallyDelta0Function.var 0, Fin.forall_fin_succ.mpr
         ⟨LocallyDelta0Function.var 2, finZeroElim⟩⟩
   convert listMax_locallyDelta0.comp₁ this using 2 with w
-  simp only [boundMax]
+  unfold boundMax
   congr 2
   funext j
   cases j using Fin.cases with
@@ -1276,7 +1275,7 @@ lemma depthValue_le (hT : ∀ q' < q, ∀ e, (znth T q').[e] ≤ c.bound (c.iter
   have hb₁ : π₁ (π₂ (q - 1)) < q := lt_of_le_of_lt (pi₁_le_self _) hb
   have hb₂ : π₂ (π₂ (q - 1)) < q := lt_of_le_of_lt (pi₂_le_self _) hb
   unfold depthValue
-  simp only [h0, ↓reduceIte]
+  rw [ite_eq_right h0]
   split_ifs with h1 h2 h3 h4 h5 h6 h7 h8
   · have e : ^rel (π₁ (π₂ (q - 1))) (π₁ (π₂ (π₂ (q - 1)))) (π₂ (π₂ (π₂ (q - 1)))) = q := by
       rw [hq]; simp [qqRel, h1]
@@ -1348,7 +1347,7 @@ lemma depthList_locallyDelta0 :
       ⟨LocallyDelta0Function.var 0, Fin.forall_fin_succ.mpr
         ⟨LocallyDelta0Function.var 1, finZeroElim⟩⟩
   convert this using 2 with w
-  simp only [depthList]
+  unfold depthList
   congr 1
   funext j
   cases j using Fin.cases with
@@ -1445,7 +1444,7 @@ lemma depthValue_congr {P' T' : V} (hP : c.iter P d = c.iter P' e)
   have hb₂ : π₂ (π₂ (q - 1)) < q := lt_of_le_of_lt (pi₂_le_self _) hb
   have hP' : c.iter P (d + 1) = c.iter P' (e + 1) := by rw [c.iter_succ, c.iter_succ, hP]
   unfold depthValue
-  simp only [h0, ↓reduceIte]
+  rw [ite_eq_right h0]
   split_ifs <;> simp only [hP, (hT _ hb₁).1, (hT _ hb₂).1, (hT _ hb).2]
 
 /-- The entries of the lists of values do not depend on the depth bound, and an entry at a

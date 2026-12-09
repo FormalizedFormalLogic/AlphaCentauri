@@ -148,8 +148,7 @@ lemma iUnion_finset {ι : Type*} (I : Finset ι) {S : ι → Set (Formula α)}
   choose F hF using h
   use I.attach.biUnion fun i ↦ F i.1 i.2
   intro A hA
-  simp only [Set.mem_iUnion] at hA
-  obtain ⟨i, hi, hA⟩ := hA
+  obtain ⟨i, hi, hA⟩ := Set.mem_iUnion₂.mp hA
   obtain ⟨B, hB, h⟩ := hF i hi A hA
   exact ⟨B, Finset.mem_biUnion.mpr ⟨⟨i, hi⟩, Finset.mem_attach _ _, hB⟩, h⟩
 
@@ -455,7 +454,7 @@ private lemma finiteUpToEquiv_box_neg
     refine FiniteUpToEquiv.iUnion_finset P fun a ha ↦ ?_
     refine (BooleanCombination.finiteUpToEquiv (ih a ha)).image fun h ↦ ?_
     exact box_congr' <| imp_congr' (iff_of_forces fun _ _ x ↦ by
-      simp only [forces_and, forces_box]
+      rw [forces_and, forces_and, forces_box, forces_box]
       exact and_congr_right fun _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦
         forces_iff_of h y) iff_refl'
   refine hfin.of_forall_exists ?_
@@ -464,12 +463,11 @@ private lemma finiteUpToEquiv_box_neg
   · exact ⟨□(∼⊥), .inl rfl, box_congr' (imp_congr' h iff_refl')⟩
   · obtain ⟨D', hD', h'⟩ := exists_subst_bot_of_booleanCombination a hD
     refine ⟨□(∼(#a ⋏ □D')), .inr ?_, ?_⟩
-    · simp only [Set.mem_iUnion, Set.mem_image]
-      exact ⟨a, ha, D', hD', rfl⟩
+    · exact Set.mem_iUnion₂.mpr ⟨a, ha, D', hD', rfl⟩
     refine E_trans (box_congr' (imp_congr' h iff_refl')) <|
       E_trans box_neg_and_box_iff_subst_bot <| box_congr' <| imp_congr' ?_ iff_refl'
     exact iff_of_forces fun _ _ x ↦ by
-      simp only [forces_and, forces_box]
+      rw [forces_and, forces_and, forces_box, forces_box]
       exact and_congr_right fun _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦
         forces_iff_of h' y
 
@@ -654,8 +652,7 @@ lemma mem_of_atom_mem_subfmls (h : LRClosure P b Z) (ha : #a ∈ Z.subfmls) : a 
   induction h with
   | falsum => simp [subfmls] at ha
   | atom hc =>
-    simp only [subfmls, Finset.mem_singleton] at ha
-    cases ha
+    cases Finset.mem_singleton.mp ha
     exact hc
   | and_box_neg _ _ ihA ihB =>
     simp only [subfmls, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton,

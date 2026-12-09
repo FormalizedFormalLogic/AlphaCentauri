@@ -89,7 +89,6 @@ private lemma succ_graph :
       exact h x (lt_of_lt_of_le (lt_succ_iff_le.mpr (c.mem_succ_iff.mp hx).1)
         (by simp)) |>.mpr (c.mem_succ_iff.mp hx)⟩
 
-set_option linter.flexible false in
 lemma succ_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v : Fin (k + 2) → V ↦ c.succ (v ·.succ.succ) (v 1) (v 0)) φ.succDef :=
   .mk fun v ↦ by
@@ -212,10 +211,10 @@ lemma mem_limSeq_self [c.StrongFinite] : u ∈ c.limSeq v s → u ∈ c.limSeq v
     have : c.Φ v {z | z ∈ c.limSeq v t ∧ z < u} u := StrongFinite.strong_finite Hu
     have : c.Φ v {z | z ∈ c.limSeq v u} u :=
       c.monotone (by
-        simp only [Set.ofPred_subset_ofPred, and_imp]
-        intro z hz hzu
-        exact c.limSeq_cumulative (succ_le_iff_lt.mpr hzu)
-          (ih z hzu t (le_trans (by simp) ht) hz))
+        apply Set.ofPred_subset_ofPred.mpr
+        intro z hz
+        exact c.limSeq_cumulative (succ_le_iff_lt.mpr hz.2)
+          (ih z hz.2 t (le_trans (by simp) ht) hz.1))
         this
     exact c.mem_limSeq_succ_iff.mpr ⟨by rfl, this⟩
   exact this u s le_rfl

@@ -67,7 +67,8 @@ theorem provable_all_of_uniformReflection {T₀ : ArithmeticTheory} [T₀.Δ₁]
     Set.mem_union_right _ ⟨1, φ, hφ, rfl⟩
   have hσmodel : V↓[ℒₒᵣ] ⊧ U.uniformReflectionSchema φ := hVmod.models_set hσmem
   have hrfn := (models_uniformReflectionSchema_iff U φ).mp (by simpa [models_iff] using hσmodel)
-  simp only [models_iff, Semiformula.eval_all]
+  apply models_iff.mpr
+  apply Semiformula.eval_all.mpr
   intro x
   simpa using hrfn ![x] (hall x)
 
@@ -143,7 +144,8 @@ lemma provable_inductionImplication_zero :
   have h (p : Fin m → V) : (fun i ↦ Semiterm.val p Empty.elim
       ((‘0’ :> fun i ↦ #i : Fin (m + 1) → ArithmeticSemiterm Empty m) i)) = 0 :> p :=
     funext <| Fin.cases (by simp) (by simp)
-  simp only [models_iff, Semiformula.eval_allClosure]
+  apply models_iff.mpr
+  apply Semiformula.eval_allClosure.mpr
   intro p
   simp only [Semiformula.eval_rew, Function.comp_def, Rew.subst_bvar, h,
     show ∀ g : Empty → V, g = Empty.elim from fun _ ↦ funext (·.elim), hθ]
@@ -158,7 +160,8 @@ lemma provable_inductionImplication_succ :
       ((‘#0 + 1’ :> fun i ↦ #i.succ : Fin (m + 1) → ArithmeticSemiterm Empty (m + 1)) i)) =
       (x + 1) :> p :=
     funext <| Fin.cases (by simp) (by simp)
-  simp only [models_iff, Semiformula.eval_allClosure]
+  apply models_iff.mpr
+  apply Semiformula.eval_allClosure.mpr
   intro e
   obtain ⟨x, p, rfl⟩ : ∃ x p, e = x :> p := ⟨_, _, (Matrix.cons_head_tail e).symm⟩
   simp only [LogicalConnective.HomClass.map_imply, Semiformula.eval_rew, Function.comp_def,

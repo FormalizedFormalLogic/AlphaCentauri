@@ -131,8 +131,8 @@ lemma hardy_ofNat (k x : ℕ) : hardy (ofNat k) x = x + k := by
   induction k generalizing x with
   | zero => simp
   | succ k ih =>
-    simp only [hardy_succ _ (fundamentalSequence_ofNat_succ k)]
-    rw [ih (x + 1)]; omega
+    rw [hardy_succ _ (fundamentalSequence_ofNat_succ k)]
+    exact (ih (x + 1)).trans (by omega)
 
 /-- `oadd 1 1 0` represents `ω`. -/
 lemma hardy_omega (n : ℕ) : hardy (oadd 1 1 0) n = 2 * n + 1 := by
@@ -159,7 +159,7 @@ private lemma fundamentalSequence_ne_zero_of_limit {o : ONote} {f : ℕ → ONot
     · split at h <;>
         first
           | exact (Sum.inl_ne_inr h).elim
-          | (injection h with h'; subst h'; simp only []; exact (oadd_pos _ _ _).ne')
+          | (injection h with h'; subst h'; exact (oadd_pos _ _ _).ne')
 
 /-- The Hardy step: passes through the limit stages of `o`'s fundamental-sequence descent and
 stops after exactly one successor stage, at budget `n`. -/
@@ -400,8 +400,7 @@ private lemma hardy_omega_pow_coeff_comp (b : ONote) (k n : ℕ) :
     have e2 : oadd (0 : ONote) (Nat.succPNat k) 0 = ofNat (k + 1) := (ofNat_succ k).symm
     have e3 : oadd (0 : ONote) 1 0 = ofNat 1 := (ofNat_succ 0).symm
     rw [e1, e2, e3]
-    simp only [hardy_ofNat]
-    omega
+    grind
   · exact hardy_oadd_coeff_step b hb k n
 
 private lemma hardy_omega_pow_coeff_le {b : ONote}
@@ -432,7 +431,7 @@ theorem hardy_omega_pow_add_one_le : hardy (oadd a 1 0) n + 1 ≤ fastGrowing a 
       subst h0
       have hfs1 : fundamentalSequence (oadd 0 1 0) = Sum.inl (some 0) := rfl
       rw [hardy_succ (oadd 0 1 0) hfs1, hardy_zero, fastGrowing_zero]
-      simp only [id_eq]; omega
+      grind
     · have hlt : b < a := lt_of_fundamentalSequence_succ ha
       have homega : fundamentalSequence (oadd a 1 0) = Sum.inr (fun i => oadd b i.succPNat 0) :=
         fundamentalSequence_omega_pow_succ ha
@@ -468,7 +467,7 @@ theorem fastGrowing_le_hardy_omega_pow : fastGrowing a n ≤ hardy (oadd a 1 0) 
       subst h0
       have hfs1 : fundamentalSequence (oadd 0 1 0) = Sum.inl (some 0) := rfl
       rw [fastGrowing_zero, hardy_succ (oadd 0 1 0) hfs1, hardy_zero]
-      simp only [id_eq]; omega
+      grind
     · have hlt : b < a := lt_of_fundamentalSequence_succ ha
       have homega : fundamentalSequence (oadd a 1 0) = Sum.inr (fun i => oadd b i.succPNat 0) :=
         fundamentalSequence_omega_pow_succ ha

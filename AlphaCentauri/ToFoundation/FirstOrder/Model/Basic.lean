@@ -83,7 +83,7 @@ theorem IsElementary.of_tarskiVaught (ι : M ↪ₛ[L] N)
   | hand φ ψ ihφ ihψ => simp [ihφ, ihψ]
   | hor φ ψ ihφ ihψ => simp [ihφ, ihψ]
   | hall φ ih =>
-    simp only [eval_all]
+    rw [eval_all, eval_all]
     constructor
     · intro h x
       exact (ih (x :> e)).mp <| by simpa [Matrix.comp_vecCons''] using h (ι x)
@@ -94,7 +94,7 @@ theorem IsElementary.of_tarskiVaught (ι : M ↪ₛ[L] N)
       exact (by simpa using hx : ¬φ.Eval (ι x :> ι ∘ e) (ι ∘ f)) <| by
         simpa [Matrix.comp_vecCons''] using (ih (x :> e)).mpr (h x)
   | hexs φ ih =>
-    simp only [eval_ex]
+    rw [eval_ex, eval_ex]
     constructor
     · intro h
       obtain ⟨x, hx⟩ := witness φ e f h
@@ -454,7 +454,7 @@ theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) :
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => intro n e f; simp [ihφ, ihψ]
   | hall φ ih =>
     intro n e f
-    simp only [eval_all]
+    rw [eval_all, eval_all]
     constructor
     · intro h x
       exact (ih n (x :> e) f).mp (by simpa [Matrix.comp_vecCons''] using h (c.of n x))
@@ -465,7 +465,7 @@ theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) :
         (ih m (x :> c.map hn ∘ e) (c.map hn ∘ f)).mpr (eval_all.mp h₁ x)
   | hexs φ ih =>
     intro n e f
-    simp only [eval_ex]
+    rw [eval_ex, eval_ex]
     constructor
     · rintro ⟨y, h⟩
       obtain ⟨m, hn, x, rfl⟩ := c.exists_eq_of_le n y
@@ -572,7 +572,8 @@ theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarch
   apply models_theory_iff.mpr
   intro σ hσ
   have h := models_theory_iff.mp (inferInstance : N↓[L] ⊧* T) σ hσ
-  simp only [models_iff] at h ⊢
+  replace h := models_iff.mp h
+  apply models_iff.mpr
   exact Bounding.pi_one_downward e.emb (hT σ hσ) ![] Empty.elim <|
     Eval.of_eq h (funext (·.elim0)) (funext (·.elim))
 

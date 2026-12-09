@@ -33,7 +33,7 @@ theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) :
   apply Arithmetic.complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
-  simp only [Semantics.Imp.models_imply]
+  apply Semantics.Imp.models_imply.mpr
   intro hp
   have := Bootstrapping.models_of_provable_substNumerals
     (Bootstrapping.admitsFalseBlockReplacement_ISigma hn) π (![] : Fin 0 → V)

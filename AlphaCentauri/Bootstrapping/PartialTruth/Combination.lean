@@ -616,17 +616,17 @@ lemma CombinationReading.and_iff {q₁ q₂ : V} (hq₁ : IsUFormula ℒₒᵣ q
       AtomReading.iff (Γ := 𝚺) (s := 0) (θ := q₂) (IsPrenexAtMost.of_isBounded hb₂).isPrenexAtom
         rfl hb₂ hq₂]
     simp only [PrenexSatisfied.zero_iff, BoundedSatisfied.and_iff]
-  · simp only [CombinationReading, ha, IsEmpty.forall_iff, not_false_eq_true, forall_const,
-      true_and]
-    constructor
-    · rintro ⟨h, -⟩
-      exact h q₁ (by simp) q₂ (by simp) rfl
+  · constructor
+    · rintro ⟨-, h, -⟩
+      exact h ha q₁ (by simp) q₂ (by simp) rfl
     · intro h
-      constructor
-      · rintro q₁' - q₂' - he
+      and_intros
+      · intro h'
+        exact absurd h' ha
+      · rintro - q₁' - q₂' - he
         obtain ⟨rfl, rfl⟩ := (qqAnd_inj _ _ _ _).mp he
         exact h
-      · rintro q₁' - q₂' - he
+      · rintro - q₁' - q₂' - he
         simp [qqAnd, qqOr] at he
 
 lemma CombinationReading.or_iff {q₁ q₂ : V} (hq₁ : IsUFormula ℒₒᵣ q₁) (hq₂ : IsUFormula ℒₒᵣ q₂) :
@@ -643,16 +643,16 @@ lemma CombinationReading.or_iff {q₁ q₂ : V} (hq₁ : IsUFormula ℒₒᵣ q�
       AtomReading.iff (Γ := 𝚺) (s := 0) (θ := q₂) (IsPrenexAtMost.of_isBounded hb₂).isPrenexAtom
         rfl hb₂ hq₂]
     simp only [PrenexSatisfied.zero_iff, BoundedSatisfied.or_iff hb₁ hq₁ hb₂ hq₂]
-  · simp only [CombinationReading, ha, IsEmpty.forall_iff, not_false_eq_true, forall_const,
-      true_and]
-    constructor
-    · rintro ⟨-, h⟩
-      exact h q₁ (by simp) q₂ (by simp) rfl
+  · constructor
+    · rintro ⟨-, -, h⟩
+      exact h ha q₁ (by simp) q₂ (by simp) rfl
     · intro h
-      constructor
-      · rintro q₁' - q₂' - he
+      and_intros
+      · intro h'
+        exact absurd h' ha
+      · rintro - q₁' - q₂' - he
         simp [qqAnd, qqOr] at he
-      · rintro q₁' - q₂' - he
+      · rintro - q₁' - q₂' - he
         obtain ⟨rfl, rfl⟩ := (qqOr_inj _ _ _ _).mp he
         exact h
 

@@ -340,13 +340,7 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
       exact mem_negDomSet_iff.mpr ⟨x, var_lt_qqFvar x, rfl⟩
     have h₂ : Derivable S (insert (∀¹ (h₁.domT 🡒 (varEqualT hc (Semiterm.fvar x) 🡘
         h₁.transT (varEqualT hT₂ (Semiterm.fvar x))))).val (negDomSet L tbl₁.[0] (^&x))) :=
-      Derivable.ofSetEq (fun y ↦ by
-        simp only [mem_bitInsert_iff]
-        constructor
-        · rintro (rfl | h)
-          · exact Or.inr hmem
-          · exact h
-        · intro h; exact Or.inr h) h₀
+      Derivable.ofSetEq (fun y ↦ by grind [mem_bitInsert_iff]) h₀
     rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc] at h₂
     simpa using h₂
   · intro k f v hf' hv ih

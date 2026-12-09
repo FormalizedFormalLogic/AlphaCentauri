@@ -179,8 +179,10 @@ lemma exists_saturated {P : FormulaFinset α}
     fun p ↦ S₀.ant ⊆ p.1 ∧ S₀.suc ⊆ p.2 ∧ ¬Gentzen (p.1 ⟹ p.2);
   have hC : (S₀.ant, S₀.suc) ∈ C := by simp [C, hant, hsuc, h₀];
   obtain ⟨⟨Γ, Δ⟩, hp, hmax⟩ := C.exists_max_image (fun p ↦ p.1.card + p.2.card) ⟨_, hC⟩;
-  simp only [C, Finset.mem_filter, Finset.mem_product, Finset.mem_powerset] at hp;
-  obtain ⟨⟨hΓ, hΔ⟩, h₁, h₂, hD'⟩ := hp;
+  obtain ⟨hp, h₁, h₂, hD'⟩ := Finset.mem_filter.mp hp;
+  obtain ⟨hΓ, hΔ⟩ := Finset.mem_product.mp hp;
+  replace hΓ : Γ ⊆ P := Finset.mem_powerset.mp hΓ;
+  replace hΔ : Δ ⊆ P := Finset.mem_powerset.mp hΔ;
   have grow : ∀ {Γ' Δ'}, Γ ⊆ Γ' → Δ ⊆ Δ' → Γ' ⊆ P → Δ' ⊆ P → ¬Gentzen (Γ' ⟹ Δ') →
       Γ' = Γ ∧ Δ' = Δ := by
     intro Γ' Δ' hΓ' hΔ' hΓP hΔP hn;

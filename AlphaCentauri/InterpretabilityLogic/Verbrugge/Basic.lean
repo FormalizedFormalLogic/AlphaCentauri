@@ -180,8 +180,8 @@ theorem sound_verbrugge [M.IsIL] (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : ofILAxio
     use ⋃ v ∈ V, Z v;
     and_intros;
     · exact s_trans Z SxyV SxZ;
-    · simp only [Set.mem_iUnion];
-      rintro z ⟨v, hv, hz⟩;
+    · intro z hz;
+      obtain ⟨v, hv, hz⟩ := Set.mem_iUnion₂.mp hz;
       exact hZ v hv z hz;
   | axiomJ3 =>
     intro hx y Rxy hy;
@@ -248,13 +248,12 @@ instance [M.IsIL] : M.toVerbrugge.IsIL where
     rintro w u V Z ⟨-, v, hv, Suv⟩ hZ;
     obtain ⟨hZv, z, hz, Svz⟩ := hZ v hv;
     constructor;
-    · simp only [Set.mem_iUnion];
-      rintro y ⟨v', hv', hy⟩;
+    · intro y hy;
+      obtain ⟨v', hv', hy⟩ := Set.mem_iUnion₂.mp hy;
       exact (hZ v' hv').1 y hy;
     · use z;
       and_intros;
-      · simp only [Set.mem_iUnion];
-        use v;
+      · exact Set.mem_iUnion₂.mpr ⟨v, hv, hz⟩;
       · exact s_trans Suv Svz;
   s_of_rel := by
     intro w u v Rwu Ruv;
@@ -431,7 +430,7 @@ lemma choose_mem_of_isPlay (hG : ∀ v ∈ G, ∀ Z, v ≺[w] Z → (Z ∩ G).No
   | cons Z H ih =>
     obtain ⟨hH, hZ⟩ := isPlay_cons.mp hH;
     have h := hG _ (ih hH) Z hZ;
-    simp only [Strategy.choose, h, ↓reduceDIte];
+    rw [Strategy.choose, dite_eq_left h];
     exact h.some_mem.2;
 
 end Strategy
@@ -600,8 +599,7 @@ theorem forces_toVeltman {a : M.VeltmanWorld} {A : Formula α} :
           exact hZG ⟨z, hz, rel_of_mem_of_s hZ hz, h⟩;
         choose! V hV hVB using hz;
         obtain ⟨y, hy, hyB⟩ := hv _ (s_trans V hZ hV);
-        simp only [Set.mem_iUnion] at hy;
-        obtain ⟨z, hz, hy⟩ := hy;
+        obtain ⟨z, hz, hy⟩ := Set.mem_iUnion₂.mp hy;
         exact hyB <| hVB z hz y hy;
       have hu' : u ∈ G := by
         constructor;

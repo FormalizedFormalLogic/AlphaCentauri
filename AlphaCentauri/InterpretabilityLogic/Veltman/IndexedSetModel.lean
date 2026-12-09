@@ -49,9 +49,9 @@ instance [Adequate Φ] : Finite (IndexedSet L Φ) := by
     fun x ↦ (x.set, ⟨x.seq.pmap Subtype.mk fun A hA ↦ (x.isRhdOperand_of_mem_seq A hA).mem,
       by simpa using x.length_seq_le.trans (hc x.set)⟩);
   intro x y h;
-  simp only [Prod.mk.injEq, Subtype.mk.injEq] at h;
-  apply ext h.1;
-  simpa [List.map_pmap] using congrArg (List.map Subtype.val) h.2;
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj h;
+  apply ext h₁;
+  simpa [List.map_pmap] using congrArg (List.map Subtype.val) (Subtype.mk.inj h₂);
 
 instance [Entailment.Cl L] [Entailment.Consistent L] : Nonempty (IndexedSet L Φ) := by
   obtain ⟨Γ, -⟩ := exists_consistent_union (Φ := Φ) (L := L) (X := ∅) <| by

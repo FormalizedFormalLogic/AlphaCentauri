@@ -273,13 +273,13 @@ lemma iff_of_qqToPrenex_eq (heq : qqToPrenex Γ s θ = qqToPrenex Γ' s' θ') (h
   have hf' : IsUFormula ℒₒᵣ θ' := isUFormula_qqToPrenex.mp (heq ▸ isUFormula_qqToPrenex.mpr hf)
   induction s generalizing Γ Γ' s' θ' e with
   | zero =>
-    simp only [qqToPrenex_zero] at heq
+    rw [qqToPrenex_zero] at heq
     subst heq
     rw [zero_iff, iff_boundedSatisfied hθ hf']
   | succ s ih =>
     cases s' with
     | zero =>
-      simp only [qqToPrenex_zero] at heq
+      rw [qqToPrenex_zero] at heq
       subst heq
       rw [zero_iff, iff_boundedSatisfied hθ' hf]
     | succ s' =>

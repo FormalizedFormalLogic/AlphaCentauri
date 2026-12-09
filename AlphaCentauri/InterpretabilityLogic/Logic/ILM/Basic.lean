@@ -73,7 +73,6 @@ lemma Formula.exists_mem_subformulas_of_mem_conj₂ {A : Formula α} :
     {l : List (Formula α)} → A ∈ (⋀l).subformulas → (∀ B C, A ≠ B 🡒 C) → A ≠ ⊥ →
       ∃ B ∈ l, A ∈ B.subformulas
   | [], h, himp, hbot => by
-    simp only [List.conj₂_nil] at h;
     change A ∈ insert (⊥ 🡒 ⊥) _ at h;
     simp_all [subformulas];
   | [B], h, _, _ => ⟨B, by simp, h⟩
@@ -185,14 +184,13 @@ lemma Adequate.subformulas_subset {Φ : Finset (Formula α)} [Adequate Φ] {A : 
   | atom a => simpa [subformulas] using h;
   | falsum => simpa [subformulas] using h;
   | imp A B ihA ihB =>
-    simp only [subformulas, Finset.insert_subset_iff, Finset.union_subset_iff];
-    exact ⟨h, ihA (Adequate.imp_left h), ihB (Adequate.imp_right h)⟩
+    exact Finset.insert_subset_iff.mpr
+      ⟨h, Finset.union_subset (ihA (Adequate.imp_left h)) (ihB (Adequate.imp_right h))⟩
   | box A ih =>
-    simp only [subformulas, Finset.insert_subset_iff];
-    exact ⟨h, ih (Adequate.box h)⟩
+    exact Finset.insert_subset_iff.mpr ⟨h, ih (Adequate.box h)⟩
   | rhd A B ihA ihB =>
-    simp only [subformulas, Finset.insert_subset_iff, Finset.union_subset_iff];
-    exact ⟨h, ihA (Adequate.rhd_left h), ihB (Adequate.rhd_right h)⟩
+    exact Finset.insert_subset_iff.mpr
+      ⟨h, Finset.union_subset (ihA (Adequate.rhd_left h)) (ihB (Adequate.rhd_right h))⟩
 
 /-- `Φ` is adequate, and for every antecedent or consequent `B` of a `▷`-formula in `Φ` and every
 finite set `X` of `□`-formulas in `Φ`, some antecedent or consequent `B'` of a `▷`-formula in `Φ`
@@ -317,13 +315,15 @@ lemma mem_of_mem_tree (hO : O ⊆ rhdOperands Φ) (hA : A ∈ tree Φ O) (hB : B
       rcases Finset.mem_union.mp (hX (by simpa using hC)) with hC | hC;
       · exact .inl <| Adequate.subformulas_subset (mem_boxes.mp hC).1 hBC;
       · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
-        simp only [subformulas, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at hBC;
-        rcases hBC with rfl | rfl | hBC | rfl;
+        rcases Finset.mem_insert.mp hBC with rfl | hBC;
         · exact .inr ⟨D, tree_mono ((Finset.erase_subset _ _).trans hO) hD, rfl⟩
+        rcases Finset.mem_insert.mp hBC with rfl | hBC;
         · exact (himp _ _ rfl).elim;
+        rcases Finset.mem_union.mp hBC with hBC | hBC;
         · exact ih _ (hn ▸ Finset.card_erase_lt_of_mem hb) ((Finset.erase_subset _ _).trans hO) hD
             hBC rfl;
-        · exact (hbot rfl).elim;
+        · obtain rfl := Finset.mem_singleton.mp hBC;
+          exact (hbot rfl).elim;
 
 end mAdequateClosure
 
@@ -384,16 +384,17 @@ lemma operands_of_rhd_mem (h : A ▷ B ∈ mAdequateClosure Φ) : A ∈ operands
     · simp at h;
   rcases mem_iff.mp h with ⟨C, hC, h⟩ | ⟨C, hC, h⟩ | ⟨C, hC, D, hD, h⟩;
   · exact hΦ <| Adequate.subformulas_subset hC h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at h;
-    rcases h with h | h | h | h;
+  · rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
+    rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_tree (subset_refl _) hC h (.inl ⟨A, B, rfl⟩);
-    · simp at h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with h | h | h;
+    · exact absurd (Finset.mem_singleton.mp h) (by simp);
+  · rcases Finset.mem_insert.mp h with h | h;
     · obtain ⟨rfl, rfl⟩ := rhd_inj.mp h;
       exact ⟨hC, hD⟩
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_operands hC h (.inl ⟨A, B, rfl⟩);
     · exact hΦ' <| mem_of_mem_operands hD h (.inl ⟨A, B, rfl⟩);
 
@@ -414,15 +415,16 @@ lemma box_mem (h : □A ∈ mAdequateClosure Φ) :
     · exact .inr h
   rcases mem_iff.mp h with ⟨C, hC, h⟩ | ⟨C, hC, h⟩ | ⟨C, hC, D, hD, h⟩;
   · exact hΦ' <| .inl <| Adequate.subformulas_subset hC h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at h;
-    rcases h with h | h | h | h;
+  · rcases Finset.mem_insert.mp h with h | h;
     · exact .inr ⟨C, hC, h⟩
+    rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_tree (subset_refl _) hC h (.inr ⟨A, rfl⟩);
+    · exact absurd (Finset.mem_singleton.mp h) (by simp);
+  · rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with h | h | h;
-    · simp at h;
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_operands hC h (.inr ⟨A, rfl⟩);
     · exact hΦ' <| mem_of_mem_operands hD h (.inr ⟨A, rfl⟩);
 

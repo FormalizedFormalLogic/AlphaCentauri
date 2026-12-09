@@ -814,8 +814,9 @@ lemma tprovable_instFormula_ball (ht : (ℒₒᵣ).IsClosedSemiterm n t)
       ∀¹ (Semiterm.lessThan (Semiterm.bvar 0) (instTerm n t ht).bShift 🡒 B) := by
     have e : instFormula n (qqBall (termBShift ℒₒᵣ t) q) hp = B.ball (instTerm n t ht) := by
       ext;
-      simp only [instFormula, instTerm, B, Arithmetic.val_ball];
-      rw [subst_qqBall hw ht.isSemiterm hq.isSemiformula.isUFormula];
+      change subst ℒₒᵣ (fvarVec n) (qqBall (termBShift ℒₒᵣ t) q) =
+        (Semiformula.ball (instTerm n t ht) B).val;
+      rw [subst_qqBall hw ht.isSemiterm hq.isSemiformula.isUFormula, Arithmetic.val_ball];
       rfl;
     rw [e, Semiformula.ball_eqss_imp];
   have hB : B.free = instFormula (n + 1) q hq.isSemiformula := by
@@ -853,8 +854,9 @@ lemma tprovable_instFormula_bex (ht : (ℒₒᵣ).IsClosedSemiterm n t)
       ∃¹ (Semiterm.lessThan (Semiterm.bvar 0) (instTerm n t ht).bShift ⋏ B) := by
     have e : instFormula n (qqBex (termBShift ℒₒᵣ t) q) hp = B.bexs (instTerm n t ht) := by
       ext;
-      simp only [instFormula, instTerm, B, Arithmetic.val_bexs];
-      rw [subst_qqBex hw ht.isSemiterm hq.isSemiformula.isUFormula];
+      change subst ℒₒᵣ (fvarVec n) (qqBex (termBShift ℒₒᵣ t) q) =
+        (Semiformula.bexs (instTerm n t ht) B).val;
+      rw [subst_qqBex hw ht.isSemiterm hq.isSemiformula.isUFormula, Arithmetic.val_bexs];
       rfl;
     rw [e];
     rfl;
@@ -1046,10 +1048,8 @@ lemma tprovable_partialTrue_iff_exs_psatF (θ : V) :
       fun (h : e 0 = ^∃ (e 1)) ↦ by
         have hdec (x : W) : dec (x * x + 1) = x ∷ 0 := by simpa [ppair] using dec_ppair x 0;
         have hpt := (PartialTrue.sigma_defined (V := W) 1).df ![^∃ e 1];
-        simp only [Matrix.cons_val_zero] at hpt;
         rw [h];
-        simp only [hdec];
-        exact hpt.trans (by simp [PartialTrue, (lt_exists (e 1)).le])) ![𝕹 (^∃ θ), 𝕹 θ];
+        exact hpt.trans (by simp [PartialTrue, (lt_exists (e 1)).le, hdec])) ![𝕹 (^∃ θ), 𝕹 θ];
   have h₂ := tprovable_subst_numeral_of_sigma1 (T := T) exsCond
     (w := ![^∃ θ, θ]) (by simp [exsCond]);
   rw [numeral_vec_two] at h₂;
@@ -1065,7 +1065,7 @@ theorem tprovable_iff_partialTrue (φ : Formula V ℒₒᵣ) (hφ : IsPrenexHier
     (hs : φ.shift = φ) :
     T.internalize V ⊢ φ 🡘 (⌜(partialTrue 𝚺 1).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val] := by
   obtain ⟨θ, hφθ, hθb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp hφ;
-  simp only [qqToPrenex_succ, qqQuant_sigma, qqToPrenex_zero] at hφθ;
+  replace hφθ : φ.val = ^∃ θ := hφθ.trans (by simp);
   have hθ : IsSemiformula ℒₒᵣ ((1 : ℕ) : V) θ := by simpa [hφθ] using φ.isSemiformula;
   let Θ : Semiformula V ℒₒᵣ 1 := ⟨θ, hθ⟩;
   have hφΘ : φ = ∃¹ Θ := by ext; simp [Θ, hφθ];

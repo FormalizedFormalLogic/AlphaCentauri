@@ -47,7 +47,7 @@ lemma exists_isNaming [Nonempty V] : ∃ val : ℕ → V, IsNaming L val := by
       use if h : ∃ a, V ⊧/(a :> u ∘ v) φ then h.choose else Classical.arbitrary V
       and_intros
       · intro n' φ' v' h hφ
-        simp only [mkPair_inj, true_and] at h
+        rw [mkPair_inj, mkPair_inj, eq_self_iff_true, true_and] at h
         obtain rfl := eq_of_envCode_eq h.2
         obtain rfl := encode_injective h.1
         obtain rfl := envCode_injective h.2
@@ -61,7 +61,7 @@ lemma exists_isNaming [Nonempty V] : ∃ val : ℕ → V, IsNaming L val := by
       · intro n φ v h
         exact absurd ⟨n, φ, v, h⟩ h₁
       · intro k' f' v' h
-        simp only [mkPair_inj, true_and] at h
+        rw [mkPair_inj, mkPair_inj, mkPair_inj, eq_self_iff_true, true_and] at h
         obtain ⟨⟨rfl, hf⟩, hv⟩ := h
         obtain rfl := encode_injective hf
         obtain rfl := envCode_injective hv

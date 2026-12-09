@@ -221,8 +221,8 @@ lemma exists_finset_of_subset_ISigma0 {F : ArithmeticTheory} (hF : F ⊆ 𝗜�
     if h : ∃ φ, ℬ[<, ℒₒᵣ].Closure φ ∧ σ = (succInd φ).univCl then h.choose else ⊤
   use hfin.toFinset.image g
   and_intros
-  · simp only [Finset.mem_image, Set.Finite.mem_toFinset]
-    rintro _ ⟨σ, -, rfl⟩
+  · intro _ hφ
+    obtain ⟨σ, -, rfl⟩ := Finset.mem_image.mp hφ
     by_cases h : ∃ φ, ℬ[<, ℒₒᵣ].Closure φ ∧ σ = (succInd φ).univCl
     · simpa [g, h] using h.choose_spec.1
     · simp [g, h]
@@ -261,7 +261,7 @@ noncomputable abbrev interpretationOfFinite {F : ArithmeticTheory} (hF : F ⊆ �
       rw [ClosedCut.range_endExtension_emb]
       exact Set.ext_iff.mp (setOf_cutClosureFormula (h.choose.conj' inductionCoreFormula)) x
     · have : I.carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := I.endExtension.models_peanoMinus
-      simp only [Semantics.ModelsSet.union_iff]
+      apply Semantics.ModelsSet.union_iff.mpr
       and_intros
       · exact this
       · apply models_theory_iff.mpr

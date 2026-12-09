@@ -215,7 +215,8 @@ instance [𝗜𝚺₁ ⪯ T] : (T.conservativity Γ n).CL where
       T.standardProvability.mono <| by
         have : T ⊢ ∼χ.val := Entailment.WeakerThan.pbl hχ;
         cl_prover [this];
-    simp only [ProvabilityAbstraction.Provability.dia];
+    change 𝗜𝚺₁ ⊢ (T.conservativity Γ n) σ τ 🡒 ∼T.standardProvability (∼σ) 🡒
+      ∼T.standardProvability (∼τ);
     generalize (T.conservativity Γ n) σ τ = R at h₁ ⊢;
     generalize T.standardProvability (∼σ) = A at h₃ ⊢;
     generalize T.standardProvability (∼τ) = B at h₂ ⊢;
@@ -322,8 +323,8 @@ lemma conservativityLogic_unprovable_axiomJ5 (hn : Γ = 𝚺 ∧ 1 ≤ n ∨ 1 <
   obtain ⟨ψ, hP⟩ := exists_prenexHierarchy_provable_iff 𝗜𝚺₁ (.mkPolarity _ 𝚺 hσ) hn;
   rw [Bounding.HierarchySymbol.Semiformula.val_mkPolarity] at hP;
   intro h;
-  have h₀ : T ⊢ _ := h ⟨fun _ ↦ ⊥⟩;
-  simp only [interpret] at h₀;
+  have h₀ : T ⊢ (T.conservativity Γ n) (T.standardProvability (T.standardProvability ⊥ 🡒 ⊥) 🡒 ⊥)
+      (T.standardProvability ⊥) := h ⟨fun _ ↦ ⊥⟩;
   generalize hD : T.standardProvability (T.standardProvability ⊥ 🡒 ⊥) 🡒 ⊥ = D at h₀;
   have hψP : T ⊢ ψ.val 🡒 T.standardProvability ⊥ :=
     WeakerThan.pbl (𝓢 := 𝗜𝚺₁) <| by cl_prover [hP];

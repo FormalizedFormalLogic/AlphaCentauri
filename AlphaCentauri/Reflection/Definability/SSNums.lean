@@ -128,7 +128,7 @@ lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val
         Function.comp_def, Matrix.cons_val_zero, Matrix.cons_val_succ, Semiterm.empty_quote_bvar,
         Semiterm.empty_quote_numeral, Fin.val_succ, ssnumsConjunct]
       have h : ((i : ℕ) : V) + 1 + 1 + 1 + 1 = (i : ℕ) + 4 := by
-        simp only [add_assoc]; norm_num
+        grind
       simp [h]
   rw [hc]
   simp only [matrixToVec_succ, matrixToVec_nil, Matrix.vecHead, Matrix.vecTail, Function.comp_def,

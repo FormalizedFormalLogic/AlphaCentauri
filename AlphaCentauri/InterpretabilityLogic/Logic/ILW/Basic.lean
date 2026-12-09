@@ -287,8 +287,8 @@ lemma exists_criticalSolution (hE : IsRhdOperand Φ E) (hY : Y ⊆ Γ.rhdPairs E
     · subst hqp;
       exact h₅;
     · apply rhd_trans (hP q _) h₆;
-      simp only [Finset.mem_sdiff, Finset.mem_erase, not_and] at hq ⊢;
-      exact ⟨hq.1, fun h ↦ hq.2 hqp h⟩;
+      obtain ⟨hqY, hqX⟩ := Finset.mem_sdiff.mp hq;
+      exact Finset.mem_sdiff.mpr ⟨hqY, fun h ↦ hqX (Finset.mem_erase.mpr ⟨hqp, h⟩)⟩;
 
 lemma exists_isRank (hE : IsRhdOperand Φ E) :
     ∀ Y ⊆ Γ.rhdPairs E, ∃ r, Γ.IsRank E Y r := by
@@ -368,15 +368,15 @@ instance [Adequate Φ] : Finite (RankedSet L Φ) := by
     Finset.card_le_card_of_injOn (□·) (fun _ hA ↦ mem_of_mem (mem_prebox.mp hA))
       fun _ _ _ _ h ↦ box_inj.mp h;
   have hT (x : RankedSet L Φ) (p) (hp : p ∈ x.seq) : p ∈ T := by
-    simp only [T, Finset.mem_product, Finset.mem_range];
-    exact ⟨(x.isRhdOperand_of_mem_seq p hp).mem, Nat.lt_succ_of_le (x.le_of_mem_seq p hp)⟩;
+    exact Finset.mem_product.mpr ⟨(x.isRhdOperand_of_mem_seq p hp).mem,
+      Finset.mem_range.mpr (Nat.lt_succ_of_le (x.le_of_mem_seq p hp))⟩;
   apply Finite.of_injective (β := MaximalConsistentSet L Φ × {l : List T // l.length ≤ Φ.card})
     fun x ↦ (x.set, ⟨x.seq.pmap Subtype.mk (hT x), by
       simpa using x.length_seq_le.trans (hc x.set)⟩);
   intro x y h;
-  simp only [Prod.mk.injEq, Subtype.mk.injEq] at h;
-  apply ext h.1;
-  simpa [List.map_pmap] using congrArg (List.map Subtype.val) h.2;
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj h;
+  apply ext h₁;
+  simpa [List.map_pmap] using congrArg (List.map Subtype.val) (Subtype.mk.inj h₂);
 
 omit [DecidableEq α] in
 lemma eq_of_append_singleton_prefix {s l : List (Formula α × ℕ)} {a b : Formula α × ℕ}
@@ -449,8 +449,7 @@ lemma rel_isPrefix (h : (rankedCountermodel 𝔸 Φ).Rel x y) : x.seq <+: y.seq 
 
 lemma rel_length_lt (h : (rankedCountermodel 𝔸 Φ).Rel x y) : x.seq.length < y.seq.length := by
   obtain ⟨E, k, h⟩ := h;
-  have := h.append_prefix.length_le;
-  simp only [List.length_append, List.length_singleton] at this;
+  have : x.seq.length + 1 ≤ y.seq.length := by simpa using h.append_prefix.length_le;
   omega
 
 lemma rel_successor (h : (rankedCountermodel 𝔸 Φ).Rel x y) : Successor x.set y.set := by
@@ -501,9 +500,8 @@ instance [Adequate Φ] : (rankedCountermodel 𝔸 Φ).IsIL where
       · obtain ⟨E, i, hx⟩ := hwx
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj <|
           eq_of_append_singleton_prefix (hx.append_prefix.trans (rel_isPrefix hxy)) hy
-        have h₁ := hx.append_prefix.length_le
+        have h₁ : w.seq.length + 1 ≤ x.seq.length := by simpa using hx.append_prefix.length_le
         have h₂ := rel_length_lt hxy
-        simp only [List.length_append, List.length_singleton] at h₁
         exact .inr <| .inr ⟨E, i, k, hx.append_prefix, hz, by omega⟩
     · refine .inr <| .inr ?_
       rcases h₂ with rfl | hyz | ⟨F, j', k, hy', hz, hjk⟩
@@ -521,9 +519,8 @@ instance [Adequate Φ] : (rankedCountermodel 𝔸 Φ).HasW := HasW.of_finite <| 
   · exact rel_irrefl (rel_trans hxy hyx);
   · obtain ⟨-, rfl⟩ := Prod.mk.inj <|
       eq_of_append_singleton_prefix hy (hx.trans (rel_isPrefix hxy));
-    have h₁ := hx.length_le;
+    have h₁ : w.seq.length + 1 ≤ x.seq.length := by simpa using hx.length_le;
     have h₂ := rel_length_lt hxy;
-    simp only [List.length_append, List.length_singleton] at h₁;
     omega;
 
 instance [Adequate Φ] : (rankedCountermodel 𝔸 Φ).IsILW := {}
@@ -600,8 +597,7 @@ lemma truthlemma {x : (rankedCountermodel 𝔸 Φ).World} {A : Formula α} (hA :
       obtain ⟨v, hxv, hv, hCv⟩ := exists_rel_of_mem_rhdPairs hW hE hp;
       refine ⟨v, ⟨⟨E, k, hxu⟩, hxv, .inr <| .inr ⟨E, k, x.set.rank E (B, C), hxu.append_prefix,
         hv ▸ List.prefix_refl _, ?_⟩⟩, (ihC hC).mpr hCv⟩
-      have hl := hxu.append_prefix.length_le
-      simp only [List.length_append, List.length_singleton] at hl
+      have hl : x.seq.length + 1 ≤ u.seq.length := by simpa using hxu.append_prefix.length_le
       rcases lt_trichotomy (x.set.rank E (B, C)) k with hlt | rfl | hlt
       · exact .inl hlt
       · by_contra hn

@@ -128,8 +128,8 @@ lemma encode_unbindParams (σ : Semisentence L (k + m)) :
   have h : Rew.rewriteMap Fin.val ▹ (Rew.unbindParams L k m ▹ σ) =
       (Rewriting.emb σ : Semiproposition L (k + m)) ⇜
         (Fin.append (fun i ↦ #i) fun j : Fin m ↦ &j : Fin (k + m) → SyntacticSemiterm L k) := by
-    unfold Rewriting.emb
-    simp only [← TransitiveRewriting.comp_app]
+    unfold Rewriting.emb Rewriting.subst
+    rw [← TransitiveRewriting.comp_app, ← TransitiveRewriting.comp_app]
     apply Rewriting.smul_ext'
     apply Rew.ext
     · intro i
@@ -165,9 +165,8 @@ lemma satisfies_ofList_ch (l : List ArithmeticSentence) (p : V) :
     simp
   | cons φ l ih =>
     change V ⊧/![p] (Theory.Δ₁.ch ({φ} : Theory ℒₒᵣ) ⋎ (Theory.Δ₁.ofList l).ch).val ↔ _
-    simp only [Bounding.HierarchySymbol.Semiformula.val_or, LogicalConnective.HomClass.map_or,
-      Theory.Δ₁.singleton_toTDef_ch_val, ih]
-    simp [Sentence.quote_eq_encode, numeral_eq_natCast]
+    simp [Bounding.HierarchySymbol.Semiformula.val_or, Theory.Δ₁.singleton_toTDef_ch_val, ih,
+      Sentence.quote_eq_encode, numeral_eq_natCast]
 
 lemma eq_matrixToVec_iff {w : V} {u : Fin k → V} :
     w = matrixToVec u ↔ (k : V) = len w ∧ ∀ i : Fin k, w.[((i : ℕ) : V)] = u i := by
@@ -195,7 +194,6 @@ lemma matrixToVec_definable {f : Fin k → (Fin n → V) → V}
   induction k with
   | zero => simp
   | succ k ih =>
-    simp only [matrixToVec_succ, Matrix.vecHead, Matrix.vecTail, Function.comp_def]
     exact Bounding.HierarchySymbol.DefinableFunction₂.comp (hf 0) (ih fun i ↦ hf i.succ)
 
 lemma exists_termVec {v : V} (hv : IsSemitermVec L (k : V) 0 v) :
@@ -235,7 +233,7 @@ lemma quote_conj (φ : Fin k → Semiproposition L n) :
 
 lemma quote_substs (w : Fin n → SyntacticSemiterm L m) (φ : Semiproposition L n) :
     (⌜φ ⇜ w⌝ : V) = Bootstrapping.subst L (matrixToVec fun i ↦ (⌜w i⌝ : V)) ⌜φ⌝ := by
-  simp [quote_def, Semiterm.quote_def]
+  rw [quote_def, Semiformula.typed_quote_substs]
   rfl
 
 

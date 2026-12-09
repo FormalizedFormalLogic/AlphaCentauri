@@ -100,19 +100,19 @@ private lemma em_congAux : ∀ (k : ℕ) {n : ℕ} (w w' : Fin n → ArithmeticT
       exact em_atomic h false r v (by simpa [signedLit, Function.comp_def] using hp)
         (by simpa [signedLit, Function.comp_def] using hn)
     | hand a b =>
-      simp only [Semiformula.complexity_and] at hk
+      have hk' : max a.complexity b.complexity ≤ k := Nat.le_of_succ_le_succ hk
       refine em_binary (show ((Rew.subst w ▹ a) ⋏ (Rew.subst w ▹ b)) ∈ Γ by simpa using hp)
         (show (∼(Rew.subst w' ▹ a) ⋎ ∼(Rew.subst w' ▹ b)) ∈ Γ by simpa using hn)
         (ih w w' a (by omega) h (by simp) (by simp))
         (ih w w' b (by omega) h (by simp) (by simp))
     | hor a b =>
-      simp only [Semiformula.complexity_or] at hk
+      have hk' : max a.complexity b.complexity ≤ k := Nat.le_of_succ_le_succ hk
       refine em_binary (show (∼(Rew.subst w' ▹ a) ⋏ ∼(Rew.subst w' ▹ b)) ∈ Γ by simpa using hn)
         (show ((Rew.subst w ▹ a) ⋎ (Rew.subst w ▹ b)) ∈ Γ by simpa using hp)
         (ih w w' a (by omega) h (by simp) (by simp))
         (ih w w' b (by omega) h (by simp) (by simp))
     | hall a =>
-      simp only [Semiformula.complexity_all] at hk
+      have hk' : a.complexity ≤ k := Nat.le_of_succ_le_succ hk
       refine em_quant (show (∀¹ ((Rew.subst w).q ▹ a)) ∈ Γ by simpa using hp)
         (show (∃¹ ((Rew.subst w').q ▹ ∼a)) ∈ Γ by simpa using hn) fun m => ?_
       have hx := ih ((↑m : ArithmeticTerm ℕ) :> w) ((↑m : ArithmeticTerm ℕ) :> w') a (by omega)
@@ -124,7 +124,7 @@ private lemma em_congAux : ∀ (k : ℕ) {n : ℕ} (w w' : Fin n → ArithmeticT
         = ∼(((Rew.subst w').q ▹ a)/[(↑m : ArithmeticTerm ℕ)]) by simp, Finset.insert_comm]
       exact hx
     | hexs a =>
-      simp only [Semiformula.complexity_exs] at hk
+      have hk' : a.complexity ≤ k := Nat.le_of_succ_le_succ hk
       refine em_quant (show (∀¹ ((Rew.subst w').q ▹ ∼a)) ∈ Γ by simpa using hn)
         (show (∃¹ ((Rew.subst w).q ▹ a)) ∈ Γ by simpa using hp) fun m => ?_
       have hx := ih ((↑m : ArithmeticTerm ℕ) :> w) ((↑m : ArithmeticTerm ℕ) :> w') a (by omega)

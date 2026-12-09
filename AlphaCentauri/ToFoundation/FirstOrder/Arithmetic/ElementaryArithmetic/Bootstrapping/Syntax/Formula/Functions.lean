@@ -171,10 +171,10 @@ noncomputable def construction : UformulaRec1.Construction V blueprint where
   or_le_bound _ _ _ _ _ h₁ h₂ := adjoin_pair_le_exp_exp_of_le le_rfl
     (by exact_mod_cast (by norm_num)) h₁ h₂
   all_le_bound _ _ _ h := by
-    simp only [nth_adjoin_zero]
+    rw [nth_adjoin_zero]
     exact adjoin_le_exp_exp_of_le le_rfl (by exact_mod_cast (by norm_num)) h
   exs_le_bound _ _ _ h := by
-    simp only [nth_adjoin_zero]
+    rw [nth_adjoin_zero]
     exact adjoin_le_exp_exp_of_le le_rfl (by exact_mod_cast (by norm_num)) h
   bound_monotone _ _ _ h := exp_monotone_le.mpr (exp_monotone_le.mpr (by gcongr))
   bound_locallyDelta0 := LocallyDelta0Function.exp_exp_mul_add 8 (LocallyDelta0Function.var 1)
@@ -355,14 +355,12 @@ section iff
 
 @[simp]
 lemma IsUFormula.iff : IsUFormula L (iff L p q) ↔ IsUFormula L p ∧ IsUFormula L q := by
-  simp only [Bootstrapping.iff, and, imp, and_iff_left_iff_imp, and_imp]
-  intros; simp_all
+  simp_all [Bootstrapping.iff, and, imp]
 
 @[simp]
 lemma IsSemiformula.iff :
     IsSemiformula L n (iff L p q) ↔ IsSemiformula L n p ∧ IsSemiformula L n q := by
-  simp only [Bootstrapping.iff, and, imp, and_iff_left_iff_imp, and_imp]
-  intros; simp_all
+  simp_all [Bootstrapping.iff, and, imp]
 
 @[simp]
 lemma lt_iff_left (p q : V) : p < iff L p q := lt_trans (lt_or_right _ _) (lt_K!_right _ _)
@@ -435,10 +433,10 @@ noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
   or_le_bound _ _ _ _ _ h₁ h₂ := adjoin_pair_le_exp_exp_of_le one_le_two
     (by exact_mod_cast (by norm_num)) h₁ h₂
   all_le_bound _ _ _ h := by
-    simp only [nth_adjoin_zero]
+    rw [nth_adjoin_zero]
     exact adjoin_le_exp_exp_of_le one_le_two (by exact_mod_cast (by norm_num)) h
   exs_le_bound _ _ _ h := by
-    simp only [nth_adjoin_zero]
+    rw [nth_adjoin_zero]
     exact adjoin_le_exp_exp_of_le one_le_two (by exact_mod_cast (by norm_num)) h
   bound_monotone _ _ _ h := exp_monotone_le.mpr (exp_monotone_le.mpr (by gcongr))
   bound_locallyDelta0 := LocallyDelta0Function.exp_exp_mul_add 8 (LocallyDelta0Function.var 1)
@@ -615,7 +613,7 @@ lemma bvarRange_locallyDelta0 : LocallyDelta0Function₂ (bvarRange : V → V �
     (u := ![fun w : Fin 2 → V ↦ w 0]) <| Fin.forall_fin_succ.mpr
       ⟨LocallyDelta0Function.var 0, finZeroElim⟩
   convert this using 2 with w
-  simp only [bvarRange]
+  unfold bvarRange
   congr 1
   funext j
   rw [Fin.fin_one_eq_zero j]
@@ -688,13 +686,15 @@ lemma qVecIter_zero (w : V) : qVecIter L w 0 = w := by simp [qVecIter]
 open Classical in
 lemma len_qVecIter (hd : d ≠ 0) :
     len (qVecIter L w d) = d + if IsUTermVec L (len w) w then len w else 0 := by
-  simp only [qVecIter, hd, ↓reduceIte]
+  unfold qVecIter
+  rw [ite_eq_right hd]
   rw [len_listMap qVecIterAt_locallyDelta0, len_rangeList]
 
 open Classical in
 lemma nth_qVecIter (hd : d ≠ 0) (hi : i < d + if IsUTermVec L (len w) w then len w else 0) :
     (qVecIter L w d).[i] = if i < d then ^#i else termBShiftIter L d w.[i - d] := by
-  simp only [qVecIter, hd, ↓reduceIte]
+  unfold qVecIter
+  rw [ite_eq_right hd]
   rw [nth_listMap qVecIterAt_locallyDelta0 _ _ (by simpa using hi), nth_rangeList hi]
   simp
 
@@ -707,10 +707,10 @@ lemma isUTermVec_qVecIter (hd : d ≠ 0) :
   · simp
   · by_cases hw : IsUTermVec L (len w) w
     · have hi' : i - d < len w := by
-        simp only [hw, ↓reduceIte] at hi
+        rw [ite_eq_left hw] at hi
         exact (tsub_lt_iff_left (not_lt.mp h)).mpr hi
       exact (hw.2 _ hi').termBShiftIter d
-    · simp only [hw, ↓reduceIte, add_zero] at hi
+    · rw [ite_eq_right hw, add_zero] at hi
       exact absurd hi h
 
 open Classical in
@@ -718,9 +718,10 @@ lemma qVec_qVecIter (w d : V) : qVec L (qVecIter L w d) = qVecIter L w (d + 1) :
   have hlenR := len_qVecIter (L := L) (w := w) (d := d + 1) (by simp)
   by_cases hd : d = 0
   · subst hd
-    simp only [qVecIter_zero, zero_add] at hlenR ⊢
+    rw [zero_add] at hlenR
+    rw [qVecIter_zero, zero_add]
     by_cases hw : IsUTermVec L (len w) w
-    · simp only [hw, ↓reduceIte] at hlenR
+    · rw [ite_eq_left hw] at hlenR
       apply nth_ext (by rw [len_qVec hw, hlenR, add_comm])
       intro i hi
       rw [len_qVec hw] at hi
@@ -732,7 +733,7 @@ lemma qVec_qVecIter (w d : V) : qVec L (qVecIter L w d) = qVecIter L w (d + 1) :
         have e : termBShiftIter L 1 w.[j] = termBShift L w.[j] := by
           rw [← zero_add (1 : V), ← termBShift_termBShiftIter hj', termBShiftIter_zero hj']
         simp [qVec, nth_termBShiftVec hw hj, e]
-    · simp only [hw, ↓reduceIte, add_zero] at hlenR
+    · rw [ite_eq_right hw, add_zero] at hlenR
       have hq : qVec L w = ?[^#0] := by simp [qVec, termBShiftVec, hw]
       rw [hq]
       apply nth_ext (by simp [hlenR])
@@ -759,12 +760,12 @@ lemma qVec_qVecIter (w d : V) : qVec L (qVecIter L w d) = qVecIter L w (d + 1) :
       · simp [hjd]
       · have hw : IsUTermVec L (len w) w := by
           by_contra hw
-          simp only [hℓ, hw, ↓reduceIte, add_zero] at hj
+          rw [hℓ, ite_eq_right hw, add_zero] at hj
           exact hjd hj
         have hjw : j - d < len w := by
-          simp only [hℓ, hw, ↓reduceIte] at hj
+          rw [hℓ, ite_eq_left hw] at hj
           exact (tsub_lt_iff_left (not_lt.mp hjd)).mpr hj
-        simp only [hjd, ↓reduceIte, add_lt_add_iff_right, add_tsub_add_eq_tsub_right]
+        rw [ite_eq_right hjd, ite_eq_right (by simpa using hjd), add_tsub_add_eq_tsub_right]
         exact termBShift_termBShiftIter (hw.2 _ hjw) d
 
 open Classical in
@@ -785,10 +786,10 @@ lemma qVecIter_locallyDelta0 :
   have := LocallyDelta0Function.ite (LocallyDelta0.eq (v2 1) (LocallyDelta0Function.const 0))
     (v2 0) hmap
   convert this using 2 with v
-  simp only [qVecIter]
+  unfold qVecIter
   by_cases h : v 1 = 0
-  · simp only [h, ↓reduceIte]
-  · simp only [h, ↓reduceIte]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h]
     congr 1
     funext j
     cases j using Fin.cases with
@@ -863,7 +864,7 @@ lemma qVecIterMax_locallyDelta0 :
     (u := ![fun w : Fin 2 → V ↦ w 0]) <| Fin.forall_fin_succ.mpr
       ⟨LocallyDelta0Function.var 0, finZeroElim⟩
   convert listMax_locallyDelta0.comp₁ this using 2 with u
-  simp only [qVecIterMax]
+  unfold qVecIterMax
   congr 2
   funext j
   rw [Fin.fin_one_eq_zero j]
@@ -899,12 +900,12 @@ noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
   all_defined := .mk fun v ↦ by simp [blueprint]
   exs_defined := .mk fun v ↦ by simp [blueprint]
   allChanges_defined := .mk fun v ↦ by
-    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    rw [Semiformula.eval_substs]
+    unfold blueprint
+    rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma, Semiformula.eval_substs]
     simp [qVec.defined.df]
   exChanges_defined := .mk fun v ↦ by
-    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    rw [Semiformula.eval_substs]
+    unfold blueprint
+    rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma, Semiformula.eval_substs]
     simp [qVec.defined.df]
   change w := qVec L w
   iter w d := qVecIter L w d
@@ -952,14 +953,14 @@ noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
     (le_trans h₂ <| exp_exp_le_of_le <| by
       gcongr; exact qVecIterMax_monotone (lt_or_right _ _).le)
   all_le_bound w p₁ _ h := by
-    simp only [nth_adjoin_zero]
+    rw [nth_adjoin_zero]
     refine adjoin_le_exp_exp_of_le (one_le_add_four _)
       (by exact_mod_cast (by norm_num)) (le_trans h (exp_exp_le_of_le ?_))
     gcongr
     exact le_trans (qVecIterMax_qVec_le w p₁)
       (qVecIterMax_monotone (succ_le_iff_lt.mpr (lt_forall p₁)))
   exs_le_bound w p₁ _ h := by
-    simp only [nth_adjoin_zero]
+    rw [nth_adjoin_zero]
     refine adjoin_le_exp_exp_of_le (one_le_add_four _)
       (by exact_mod_cast (by norm_num)) (le_trans h (exp_exp_le_of_le ?_))
     gcongr
@@ -1161,7 +1162,7 @@ lemma shift_substs (hp : IsSemiformula L n p) :
       shift_rel hR (hw'.termSubstVec hv).isUTerm,
       shift_rel hR hv.isUTerm,
       substs_rel hR hv.termShiftVec.isUTerm]
-    simp only [qqRel_inj, true_and]
+    congr 1
     apply nth_ext' k
       (by rw [len_termShiftVec (hw'.termSubstVec hv).isUTerm])
       (by rw [len_termSubstVec hv.termShiftVec.isUTerm])
@@ -1176,7 +1177,7 @@ lemma shift_substs (hp : IsSemiformula L n p) :
       shift_nrel hR (hw'.termSubstVec hv).isUTerm,
       shift_nrel hR hv.isUTerm,
       substs_nrel hR hv.termShiftVec.isUTerm]
-    simp only [qqNRel_inj, true_and]
+    congr 1
     apply nth_ext' k
       (by rw [len_termShiftVec (hw'.termSubstVec hv).isUTerm])
       (by rw [len_termSubstVec hv.termShiftVec.isUTerm])
@@ -1247,7 +1248,7 @@ lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
     rw [substs_rel hR hts.isUTerm,
       substs_rel hR (hv'.termSubstVec hts).isUTerm,
       substs_rel hR hts.isUTerm]
-    simp only [qqRel_inj, true_and]
+    congr 1
     apply nth_ext' k (by rw [len_termSubstVec (hv'.termSubstVec hts).isUTerm])
         (by rw [len_termSubstVec hts.isUTerm])
     intro i hi
@@ -1259,7 +1260,7 @@ lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
     rw [substs_nrel hR hts.isUTerm,
       substs_nrel hR (hv'.termSubstVec hts).isUTerm,
       substs_nrel hR hts.isUTerm]
-    simp only [qqNRel_inj, true_and]
+    congr 1
     apply nth_ext' k (by rw [len_termSubstVec (hv'.termSubstVec hts).isUTerm])
         (by rw [len_termSubstVec hts.isUTerm])
     intro i hi
@@ -1281,7 +1282,7 @@ lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
       ihp hw' hv', ihq hw' hv']
   · intro d l p hp ih hw' hv'
     have ih := ih (by simpa only [add_assoc] using hw'.qVecIter) hv'.qVecIter
-    simp only [← qVec_qVecIter] at ih
+    rw [← qVec_qVecIter, ← qVec_qVecIter] at ih
     rw [substs_all hp.isUFormula,
       substs_all (hp.subst hv'.qVec).isUFormula,
       substs_all hp.isUFormula,
@@ -1289,7 +1290,7 @@ lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
       termSubstVec_qVec_qVec hv' hw']
   · intro d l p hp ih hw' hv'
     have ih := ih (by simpa only [add_assoc] using hw'.qVecIter) hv'.qVecIter
-    simp only [← qVec_qVecIter] at ih
+    rw [← qVec_qVecIter, ← qVec_qVecIter] at ih
     rw [substs_ex hp.isUFormula,
       substs_ex (hp.subst hv'.qVec).isUFormula,
       substs_ex hp.isUFormula,
@@ -1302,8 +1303,9 @@ lemma nth_qVec_eq_bvar (hw : IsSemitermVec L n n w) (H : ∀ i < n, w.[i] = ^#i)
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp [qVec]
   · have hi : i < n := by simpa using hi
-    simp only [qVec, nth_adjoin_succ]
-    rw [nth_termBShiftVec (by simpa [hw.lh] using hw.isUTerm) (by simp [hw.lh, hi])]
+    unfold qVec
+    rw [nth_adjoin_succ,
+      nth_termBShiftVec (by simpa [hw.lh] using hw.isUTerm) (by simp [hw.lh, hi])]
     simp [H i hi]
 
 lemma subst_eq_self (hp : IsSemiformula L n p) (hw : IsSemitermVec L n n w)
@@ -1327,12 +1329,14 @@ lemma subst_eq_self (hp : IsSemiformula L n p) (hw : IsSemitermVec L n n w)
         (qqBvar_locallyDelta0.comp₁ (v4 0)))).imp <| LocallyDelta0.eq
           (subst_locallyDelta0.comp₂ hwd (v3 2)) (v3 2)
   · intro d n k R v hR hv _ H'
-    simp only [substs_rel, qqRel_inj, true_and, hR, hv.isUTerm]
+    rw [substs_rel hR hv.isUTerm]
+    congr 1
     apply nth_ext' k (by simp [*, hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, termSubst_eq_self (hv.nth hi) H']
   · intro d n k R v hR hv _ H'
-    simp only [substs_nrel, qqNRel_inj, true_and, hR, hv.isUTerm]
+    rw [substs_nrel hR hv.isUTerm]
+    congr 1
     apply nth_ext' k (by simp [*, hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, termSubst_eq_self (hv.nth hi) H']
@@ -1758,19 +1762,19 @@ instance (Γ m) : Γᴬ_[m + 1]-Function₂ (qqLT : V → V → V) := .of_sigmaO
 instance (Γ m) : Γᴬ_[m + 1]-Function₂ (qqNLT : V → V → V) := .of_sigmaOne qqNLT_defined.to_definable
 
 lemma neg_eq (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^= u) = t ^≠ u := by
-  simp only [qqEQ, qqNEQ]
+  unfold qqEQ qqNEQ
   rw [neg_rel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
 
 lemma neg_neq (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^≠ u) = t ^= u := by
-  simp only [qqNEQ, qqEQ]
+  unfold qqNEQ qqEQ
   rw [neg_nrel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
 
 lemma neg_lt (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^< u) = t ^≮ u := by
-  simp only [qqLT, qqNLT]
+  unfold qqLT qqNLT
   rw [neg_rel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
 
 lemma neg_nlt (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^≮ u) = t ^< u := by
-  simp only [qqNLT, qqLT]
+  unfold qqNLT qqLT
   rw [neg_nrel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
 
 end Arithmetic

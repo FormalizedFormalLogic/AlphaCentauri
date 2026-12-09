@@ -87,7 +87,7 @@ lemma fvSubstImage_eq_setShift (hu : u < len w) (hw : ∀ x < u, w.[x] = ^&(x + 
     fvSubstImage (L := L) w s = setShift L s := by
   apply mem_ext
   intro x
-  simp only [mem_fvSubstImage_iff, mem_setShift_iff]
+  rw [mem_fvSubstImage_iff, mem_setShift_iff]
   constructor
   · rintro ⟨q, hq, rfl⟩
     exact ⟨q, hq, fvSubst_eq_shift hu hw (hs q hq) (le_of_lt <| lt_of_lt_of_le (lt_of_mem hq) h)⟩
@@ -246,8 +246,7 @@ lemma fvSubstImage_eq_self (hv : ∀ x < u, x < len v ∧ v.[x] = ^&x)
   intro x
   have key : ∀ q ∈ s, fvSubst L v q = q := fun q hq ↦
     fvSubst_eq_self hv (hs q hq) (le_of_lt <| lt_of_lt_of_le (lt_of_mem hq) h)
-  simp only [mem_fvSubstImage_iff]
-  grind
+  grind [mem_fvSubstImage_iff]
 
 /-- If `v` sends the entry of `w` at `x` back to `^&x` for every `x < u`, then substituting by `w`
 and then by `v` fixes the terms coded by a number at most `u`. -/
@@ -329,8 +328,7 @@ lemma fvSubstImage_fvSubstImage_eq_self (hw : IsSemitermVec L (len w) 0 w)
   intro x
   have key : ∀ q ∈ s, fvSubst L v (fvSubst L w q) = q := fun q hq ↦
     fvSubst_fvSubst_eq_self hw h (hs q hq) (le_of_lt <| lt_of_lt_of_le (lt_of_mem hq) hsu)
-  simp only [mem_fvSubstImage_iff]
-  grind
+  grind [mem_fvSubstImage_iff]
 
 end shiftComp
 

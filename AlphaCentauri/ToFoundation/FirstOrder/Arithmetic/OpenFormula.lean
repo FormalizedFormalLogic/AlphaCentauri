@@ -65,8 +65,12 @@ lemma isOpen_eval (ε : ξ → R) {φ : ArithmeticSemiformula ξ n} (hφ : φ.Op
     cases r <;> have h₀ := isPolynomial_val ε (v 0) <;> have h₁ := isPolynomial_val ε (v 1)
     exacts [(IsOpen.eq h₀ h₁).not.of_iff fun _ ↦ Iff.rfl,
       (IsOpen.lt h₀ h₁).not.of_iff fun _ ↦ Iff.rfl]
-  | hand φ ψ ihφ ihψ => simp at hφ; simpa using (ihφ hφ.1).and (ihψ hφ.2)
-  | hor φ ψ ihφ ihψ => simp at hφ; simpa using (ihφ hφ.1).or (ihψ hφ.2)
+  | hand φ ψ ihφ ihψ =>
+    have hφ := Semiformula.open_and.mp hφ
+    simpa using (ihφ hφ.1).and (ihψ hφ.2)
+  | hor φ ψ ihφ ihψ =>
+    have hφ := Semiformula.open_or.mp hφ
+    simpa using (ihφ hφ.1).or (ihψ hφ.2)
   | hall => simp at hφ
   | hexs => simp at hφ
 
@@ -153,30 +157,34 @@ lemma exists_polynomial_val (t : ArithmeticSemiterm ξ n) :
   | func f v ih =>
     cases f
     · use 0
-      simp only [Semiterm.degree, natDegree_zero, zero_le, eval_zero, true_and]
-      intro x
-      rfl
+      and_intros
+      · simp
+      · intro x
+        rw [eval_zero]
+        rfl
     · use 1
-      simp only [Semiterm.degree, natDegree_one, zero_le, eval_one, true_and]
-      intro x
-      rfl
+      and_intros
+      · simp
+      · intro x
+        rw [eval_one]
+        rfl
     · obtain ⟨p, hp, hpv⟩ := ih 0
       obtain ⟨q, hq, hqv⟩ := ih 1
       use p + q
       constructor
-      · simp only [Semiterm.degree, Fin.sum_univ_two]
+      · rw [Semiterm.degree, Fin.sum_univ_two]
         exact (natDegree_add_le p q).trans (max_le (hp.trans le_self_add) (hq.trans le_add_self))
       · intro x
-        simp only [eval_add, ← hpv, ← hqv]
+        rw [eval_add, ← hpv, ← hqv]
         rfl
     · obtain ⟨p, hp, hpv⟩ := ih 0
       obtain ⟨q, hq, hqv⟩ := ih 1
       use p * q
       constructor
-      · simp only [Semiterm.degree, Fin.sum_univ_two]
+      · rw [Semiterm.degree, Fin.sum_univ_two]
         exact natDegree_mul_le.trans (add_le_add hp hq)
       · intro x
-        simp only [eval_mul, ← hpv, ← hqv]
+        rw [eval_mul, ← hpv, ← hqv]
         rfl
 
 variable [IsStrictOrderedRing R] {N : ℕ}
@@ -190,7 +198,7 @@ lemma determinedBySigns_eval_comp {φ : ArithmeticSemiformula ξ n} (hφ : φ.Op
     cases r <;>
     · obtain ⟨p, hp, hpv⟩ := exists_polynomial_val b hb ε (v 0)
       obtain ⟨q, hq, hqv⟩ := exists_polynomial_val b hb ε (v 1)
-      simp only [Semiformula.degree, Fin.sum_univ_two] at hN
+      rw [Semiformula.degree, Fin.sum_univ_two] at hN
       have hp' := hp.trans (le_self_add.trans hN)
       have hq' := hq.trans (le_add_self.trans hN)
       first
@@ -200,19 +208,19 @@ lemma determinedBySigns_eval_comp {φ : ArithmeticSemiformula ξ n} (hφ : φ.Op
     cases r <;>
     · obtain ⟨p, hp, hpv⟩ := exists_polynomial_val b hb ε (v 0)
       obtain ⟨q, hq, hqv⟩ := exists_polynomial_val b hb ε (v 1)
-      simp only [Semiformula.degree, Fin.sum_univ_two] at hN
+      rw [Semiformula.degree, Fin.sum_univ_two] at hN
       have hp' := hp.trans (le_self_add.trans hN)
       have hq' := hq.trans (le_add_self.trans hN)
       first
       | exact (DeterminedBySigns.eq hp' hq').not.of_iff fun x ↦ by rw [← hpv, ← hqv]; rfl
       | exact (DeterminedBySigns.lt hp' hq').not.of_iff fun x ↦ by rw [← hpv, ← hqv]; rfl
   | hand φ ψ ihφ ihψ =>
-    simp only [Semiformula.degree, max_le_iff] at hN
-    simp at hφ
+    have hN := max_le_iff.mp hN
+    have hφ := Semiformula.open_and.mp hφ
     simpa using (ihφ b hb hφ.1 hN.1).and (ihψ b hb hφ.2 hN.2)
   | hor φ ψ ihφ ihψ =>
-    simp only [Semiformula.degree, max_le_iff] at hN
-    simp at hφ
+    have hN := max_le_iff.mp hN
+    have hφ := Semiformula.open_or.mp hφ
     simpa using (ihφ b hb hφ.1 hN.1).or (ihψ b hb hφ.2 hN.2)
   | hall => simp at hφ
   | hexs => simp at hφ

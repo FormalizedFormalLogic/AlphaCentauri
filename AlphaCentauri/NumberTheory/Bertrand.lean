@@ -158,14 +158,16 @@ lemma bandIndex_cases (hx : BandCodomain B (exponent n) (bandBound n r) x)
   rcases hq with ⟨y, -, rfl, hqy⟩ | ⟨c, -, k, -, i, -, h4, h5, rfl, hqc⟩
   · left
     obtain hy : y < 2 * bandBound n r * exponent n := by
-      simp only [BandCodomain, tagged_pair_iff] at hx
-      rcases hx with (h | h | ⟨-, h⟩) | h | h <;> first | exact h | exact absurd h.1 (by norm_num)
+      rcases hx with (h | h | h) | h | h <;> obtain ⟨h₁, h₂⟩ := tagged_pair_iff.mp h <;>
+        first | exact h₂ | exact absurd h₁ (by norm_num)
     use y
   · right
     obtain ⟨hc, hk0, hkM, hi⟩ : (c = 4 ∨ c = 5) ∧ 0 < k ∧ k ≤ bandBound n r ∧ i < ‖k‖ := by
-      simp only [BandCodomain, tagged_pair_iff, top_pair_iff] at hx
-      rcases hx with ((⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩) | ⟨hc, ht⟩ | ⟨hc, ht⟩) <;>
-        first | exact ⟨Or.inl hc, ht⟩ | exact ⟨Or.inr hc, ht⟩ | exact absurd h4 (by norm_num)
+      rcases hx with (h | h | h) | h | h <;> obtain ⟨hc, ht⟩ := tagged_pair_iff.mp h <;>
+        first
+          | exact ⟨Or.inl hc, top_pair_iff.mp ht⟩
+          | exact ⟨Or.inr hc, top_pair_iff.mp ht⟩
+          | (subst hc; exact absurd h4 (by norm_num))
     use c, k, i
 
 lemma bandIndex_spec (hr : bandBound n r ≤ n)
@@ -190,9 +192,9 @@ lemma bandIndex_spec (hr : bandBound n r ≤ n)
     · have h₁ : (c - 4) * (bandBound n r * (‖n‖ + 1)) + ((k - 1) * (‖n‖ + 1) + i) <
           2 * (bandBound n r * (‖n‖ + 1)) := by
         rcases hc with rfl | rfl
-        · simp only [tsub_self, zero_mul, zero_add]
+        · rw [tsub_self, zero_mul, zero_add]
           exact (hrem hk0 hkM hi).trans_le (le_mul_of_one_le_left (Arithmetic.zero_le _) one_le_two)
-        · simp only [h54, one_mul, two_mul]
+        · rw [h54, one_mul, two_mul]
           exact (add_lt_add_iff_left _).mpr (hrem hk0 hkM hi)
       rw [hqc]
       calc _ = 2 * bandBound n r * exponent n +

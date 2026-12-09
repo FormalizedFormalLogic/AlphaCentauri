@@ -201,7 +201,7 @@ lemma allItr_subst_fvar {k : ℕ} (c : V) (B : Semiformula V L (1 + k)) :
           else Semiterm.fvar c) := by
   induction k with
   | zero =>
-    simp only [allItr_zero]
+    rw [allItr_zero]
     congr 1
     funext j
     obtain rfl := Subsingleton.elim j 0

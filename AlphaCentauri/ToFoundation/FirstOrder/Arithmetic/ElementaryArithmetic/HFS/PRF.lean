@@ -154,7 +154,7 @@ lemma initial : c.CSeq v !⟦c.zero v⟧ :=
 lemma successor {l : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ ∈ s) :
     c.CSeq v (s ⁀' c.succ v l z) :=
   ⟨ Hs.seq.seqCons _, by simp [seqCons, Hs.zero], by
-    simp only [Hs.seq.lh_seqCons, add_tsub_cancel_right]
+    rw [Hs.seq.lh_seqCons, add_tsub_cancel_right]
     intro i hi w hiw
     have hiws : ⟪i, w⟫ ∈ s := by
       rcases show i = lh s ∧ w = c.succ v l z ∨ ⟪i, w⟫ ∈ s by
@@ -165,7 +165,7 @@ lemma successor {l : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ �
     rcases this with (rfl | hil)
     · have : w = z := Hs.seq.isMapping.uniq hiws hz
       simp [this, hl]
-    · simp only [mem_seqCons_iff]; right
+    · apply mem_seqCons_iff.mpr; right
       exact Hs.succ i (by simp [← hl, hil]) w hiws ⟩
 
 /-- Every value of a computation sequence satisfies the invariant. -/
@@ -353,7 +353,6 @@ lemma cseq_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.CSeq (v ·.succ) (v 0) : (F
 lemma cseq_defined_iff (v : Fin (k + 1) → V) :
     p.cseqDef.val.Evalb v ↔ c.CSeq (v ·.succ) (v 0) := c.cseq_defined.iff
 
-set_option linter.flexible false in
 lemma result_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v ↦ c.result (v ·.succ) (v 0) : (Fin (k + 1) → V) → V) p.resultDef := .mk fun v ↦ by
   simp [Arithmetic.PR.Blueprint.resultDef, Recursion.result_graph, c.cseq_defined_iff]

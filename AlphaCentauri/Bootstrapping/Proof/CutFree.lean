@@ -366,7 +366,7 @@ lemma andIntro {s p q dp dq : V} (h : p ^⋏ q ∈ s)
     (hdp : CutFreeDerivationOf T dp (insert p s)) (hdq : CutFreeDerivationOf T dq (insert q s)) :
     CutFreeDerivation T (andIntro s p q dp dq) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
+    ⟨by rw [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
       by disj 3; exact ⟨s, p, q, dp, dq, rfl, h, hdp, hdq⟩⟩
 
 /-- An or-introduction `orIntro s p q dpq` is a cut-free derivation of `s` whenever `s` contains
@@ -375,7 +375,7 @@ lemma orIntro {s p q dpq : V} (h : p ^⋎ q ∈ s)
     (hdpq : CutFreeDerivationOf T dpq (insert p (insert q s))) :
     CutFreeDerivation T (orIntro s p q dpq) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
+    ⟨by rw [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
       by disj 4; exact ⟨s, p, q, dpq, rfl, h, hdpq⟩⟩
 
 /-- An all-introduction `allIntro s p dp` is a cut-free derivation of `s` whenever `s` contains
@@ -384,7 +384,7 @@ lemma allIntro {s p dp : V} (h : ^∀ p ∈ s)
     (hdp : CutFreeDerivationOf T dp (insert (free L p) (setShift L s))) :
     CutFreeDerivation T (allIntro s p dp) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_allIntro]; intro q hq
+    ⟨by rw [fstIdx_allIntro]; intro q hq
         simpa using hdp.isFormulaSet (shift L q) (by simp [shift_mem_setShift hq]),
       by disj 5; exact ⟨s, p, dp, rfl, h, hdp⟩⟩
 
@@ -395,7 +395,7 @@ lemma exsIntro {s p t dp : V} (h : ^∃ p ∈ s) (ht : IsTerm L t)
     (hdp : CutFreeDerivationOf T dp (insert (substs1 L t p) s)) :
     CutFreeDerivation T (exsIntro s p t dp) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
+    ⟨by rw [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
       by disj 6; exact ⟨s, p, t, dp, rfl, h, ht, hdp⟩⟩
 
 /-- A weakening `wkRule s d` is a cut-free derivation of `s` whenever `d` cut-free derives some

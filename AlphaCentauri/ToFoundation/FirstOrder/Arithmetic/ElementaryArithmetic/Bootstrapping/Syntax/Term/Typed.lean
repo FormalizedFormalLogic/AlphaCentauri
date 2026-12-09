@@ -43,7 +43,7 @@ lemma fvarVecClosed_locallyDelta0 : LocallyDelta0Function₁ (fvarVecClosed : V 
     (rangeList_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
     (u := (![] : Fin 0 → (Fin 1 → V) → V)) finZeroElim
   convert this using 2 with w
-  simp only [fvarVecClosed]
+  unfold fvarVecClosed
   congr 1
   exact funext finZeroElim
 

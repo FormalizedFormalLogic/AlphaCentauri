@@ -64,7 +64,7 @@ theorem Derivable.conj_exs_elim
     have hF : IsFormulaSet L (insert (∃¹ ψ 0).val (insert Y.val s)) := by
       simp [hs]
     have h₄ : Derivable T (insert (∃¹ ψ 0).val (insert Y.val s)) :=
-      Derivable.wk hF (by intro x; simp; tauto) (h 0)
+      Derivable.wk hF (by intro x; grind [mem_bitInsert_iff]) (h 0)
     exact Derivable.cut (∃¹ ψ 0).val h₄ h₃
 
 end
@@ -125,8 +125,7 @@ private lemma negDomSet_graph (t d m : V) :
   · rintro ⟨h₁, h₂⟩
     apply mem_ext
     intro z
-    simp only [mem_negDomSet_iff]
-    grind
+    grind [mem_negDomSet_iff]
 
 instance negDomSet.defined : 𝚺ᴬ₁-Function₂[V] negDomSet L via negDomSetGraph L :=
   .mk fun v ↦ by simp [negDomSetGraph, negDomSet_graph]
@@ -147,13 +146,11 @@ lemma negDomSet_succ (d m : V) :
     negDomSet L d (m + 1) = insert (neg L (substs1 L (^&m) d)) (negDomSet L d m) := by
   apply mem_ext
   intro x
-  simp only [mem_negDomSet_iff, mem_bitInsert_iff, lt_succ_iff_le, le_iff_lt_or_eq]
-  grind
+  grind [mem_negDomSet_iff, mem_bitInsert_iff, lt_succ_iff_le, le_iff_lt_or_eq]
 
 lemma negDomSet_mono {d m m' : V} (h : m ≤ m') : negDomSet L d m ⊆ negDomSet L d m' := by
   intro x
-  simp only [mem_negDomSet_iff]
-  grind
+  grind [mem_negDomSet_iff]
 
 lemma IsFormulaSet.negDomSet {d : V} (hd : IsSemiformula L 1 d) (m : V) :
     IsFormulaSet L (negDomSet L d m) := by
@@ -257,7 +254,7 @@ theorem Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSent
         ih (j + 1) h₂ (le_trans hmj (by simp)) h₃
       rw [negDomSet_succ] at h₄
       have h₅ : Derivable T (insert (neg L (substs1 L (^&j) d)) (Δ ∪ negDomSet L d j)) :=
-        Derivable.ofSetEq (fun x ↦ by simp only [mem_cup_iff, mem_bitInsert_iff]; tauto) h₄
+        Derivable.ofSetEq (fun x ↦ by grind [mem_cup_iff, mem_bitInsert_iff]) h₄
       have h₆ : fvSubstImage (L := L) (freshVec j) (Δ ∪ negDomSet L d j) =
           setShift L (Δ ∪ negDomSet L d j) := by
         rw [fvSubstImage_union, hfresh j hmj h₁, fvSubstImage_freshVec_negDomSet hd,

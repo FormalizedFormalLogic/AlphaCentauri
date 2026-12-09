@@ -291,7 +291,7 @@ lemma size_inequality (hn : (1024 : V) ≤ ‖n‖) :
     have : 2 * n - 1 + 1 = 2 * n := sub_add_self_of_le (le_trans (pos_iff_one_le.mp hn0)
       (le_mul_of_one_le_left (Arithmetic.zero_le _) one_le_two))
     calc upperExcess n + ‖n‖ * ‖n‖ = (2 * n - 1 + 1) * (‖n‖ * ‖n‖) := by
-          simp only [upperExcess, exponent]; grind
+          unfold upperExcess exponent; grind
       _ = 2 * n * (‖n‖ * ‖n‖) := by rw [this]
   rw [hb]
   exact size_inequality_aux (L := ‖n‖ + 1) (s := ‖n‖ * ‖n‖) (K := ratio n) rfl

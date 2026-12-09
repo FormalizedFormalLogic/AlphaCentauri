@@ -135,14 +135,16 @@ private lemma conj_witness_ant {D : Formula α} :
       (witness Γ N D).ant.conj := by
   apply right_Fconj_intro;
   intro B hB;
-  simp only [witness, Finset.mem_insert, Finset.mem_union] at hB;
-  rcases hB with rfl | rfl | (hB | hB) | hB;
+  rcases Finset.mem_insert.mp hB with rfl | hB;
   · cl_prover;
+  rcases Finset.mem_insert.mp hB with rfl | hB;
   · cl_prover;
-  · have : ofILAxioms 𝔸 ⊢ Γ.conj 🡒 B := left_Fconj_intro hB;
-    cl_prover [this];
-  · have : ofILAxioms 𝔸 ⊢ Γ.box.conj 🡒 B := left_Fconj_intro hB;
-    cl_prover [this];
+  rcases Finset.mem_union.mp hB with hB | hB;
+  · rcases Finset.mem_union.mp hB with hB | hB;
+    · have : ofILAxioms 𝔸 ⊢ Γ.conj 🡒 B := left_Fconj_intro hB;
+      cl_prover [this];
+    · have : ofILAxioms 𝔸 ⊢ Γ.box.conj 🡒 B := left_Fconj_intro hB;
+      cl_prover [this];
   · have : ofILAxioms 𝔸 ⊢ (FormulaFinset.boxNeg N).conj 🡒 B := left_Fconj_intro hB;
     cl_prover [this];
 
@@ -241,13 +243,14 @@ lemma of_gentzen (h : ⊢ᴳ[𝐈𝐋] S) : 𝐈𝐋 ⊢ S.ant.conj 🡒 S.suc.d
         (insert (□B) (Γ ∪ Γ.box ∪ FormulaFinset.boxNeg N)).conj := by
       apply right_Fconj_intro;
       intro C hC;
-      simp only [Finset.mem_insert, Finset.mem_union] at hC;
-      rcases hC with rfl | (hC | hC) | hC;
+      rcases Finset.mem_insert.mp hC with rfl | hC;
       · cl_prover;
-      · have : 𝐈𝐋 ⊢ Γ.conj 🡒 C := left_Fconj_intro hC;
-        cl_prover [this];
-      · have : 𝐈𝐋 ⊢ Γ.box.conj 🡒 C := left_Fconj_intro hC;
-        cl_prover [this];
+      rcases Finset.mem_union.mp hC with hC | hC;
+      · rcases Finset.mem_union.mp hC with hC | hC;
+        · have : 𝐈𝐋 ⊢ Γ.conj 🡒 C := left_Fconj_intro hC;
+          cl_prover [this];
+        · have : 𝐈𝐋 ⊢ Γ.box.conj 🡒 C := left_Fconj_intro hC;
+          cl_prover [this];
       · have : 𝐈𝐋 ⊢ (FormulaFinset.boxNeg N).conj 🡒 C := left_Fconj_intro hC;
         cl_prover [this];
     have h₃ : 𝐈𝐋 ⊢ (insert B N).disj 🡒 B ⋎ N.disj := CinsertFDisjAFDisj;

@@ -190,7 +190,8 @@ lemma subst {n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula
       ComplexitySatisfied N (termValVec e n w) p := by
   induction N generalizing n m w e p with
   | zero =>
-    simp only [ComplexitySatisfied, fomulaComplexity_substs hp hw]
+    change (_ = 0 ∧ _) ↔ (_ = 0 ∧ _)
+    rw [fomulaComplexity_substs hp hw]
     apply and_congr_right
     intro hc
     exact BoundedSatisfied.subst hw hp (hp.isUFormula.isBounded_of_formulaComplexity_eq_zero hc)
@@ -248,21 +249,21 @@ lemma quote_iff {n : ℕ} (φ : ArithmeticSemisentence n) (h : φ.complexity ≤
     exact boundedSatisfied_quote_iff (by simp) v
   | hand φ ψ ihφ ihψ =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_and] at h
+    change max φ.complexity ψ.complexity + 1 ≤ N at h
     rw [Sentence.quote_and] at hV ⊢
     rw [and_iff (Sentence.quote_isUFormula φ) (Sentence.quote_isUFormula ψ) hV,
       ihφ (by omega), ihψ (by omega)]
     simp
   | hor φ ψ ihφ ihψ =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_or] at h
+    change max φ.complexity ψ.complexity + 1 ≤ N at h
     rw [Sentence.quote_or] at hV ⊢
     rw [or_iff (Sentence.quote_isUFormula φ) (Sentence.quote_isUFormula ψ) hV,
       ihφ (by omega), ihψ (by omega)]
     simp
   | hall φ ih =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_all] at h
+    change φ.complexity + 1 ≤ N at h
     rw [Sentence.quote_all] at hV ⊢
     rw [all_iff (Sentence.quote_isUFormula φ) hV, FirstOrder.Semiformula.eval_all]
     exact forall_congr' fun x ↦ by
@@ -270,7 +271,7 @@ lemma quote_iff {n : ℕ} (φ : ArithmeticSemisentence n) (h : φ.complexity ≤
       exact ih (by omega) _
   | hexs φ ih =>
     have hV := quote_formulaComplexity_le (V := V) h
-    simp only [Semiformula.complexity_exs] at h
+    change φ.complexity + 1 ≤ N at h
     rw [Sentence.quote_ex] at hV ⊢
     rw [exs_iff (Sentence.quote_isUFormula φ) hV, FirstOrder.Semiformula.eval_ex]
     exact exists_congr fun x ↦ by

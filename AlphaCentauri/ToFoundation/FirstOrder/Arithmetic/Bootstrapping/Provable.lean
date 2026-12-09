@@ -71,10 +71,10 @@ lemma provable_substNumerals_of_provable_substNumerals_all {m : ℕ}
     ⟨subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝, by simpa using hφ.subst hw.qVec⟩
   have h₁ : T.internalize V ⊢ ∀¹ ψ :=
     tprovable_iff_provable.mpr (by simpa [ψ, w, substNumerals] using h)
-  have h₂ := tprovable_iff_provable.mp (TProof.specialize! h₁ (𝕹 x))
-  have e := substs1_subst_qVec hw hφ (t := numeral x) (by simp)
-  simp only [substs1] at e
-  simp only [Semiformula.val_substs, ψ, SemitermVec.val_succ] at h₂
+  have h₂ : Provable T (subst ℒₒᵣ (numeral x ∷ 0) (subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝)) :=
+    tprovable_iff_provable.mp (TProof.specialize! h₁ (𝕹 x))
+  have e : subst ℒₒᵣ (numeral x ∷ 0) (subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝) =
+      subst ℒₒᵣ (numeral x ∷ w) ⌜φ⌝ := substs1_subst_qVec hw hφ (t := numeral x) (by simp)
   simpa [e, w, substNumerals, Matrix.vecHead, Matrix.vecTail, Function.comp_def] using h₂
 
 /-- Instantiating an internally-provable universal closure at numerals. -/
@@ -148,7 +148,8 @@ theorem provable_substNumerals_of_provable_zero_of_provable_succ {m : ℕ}
     (⌜φ⌝ : Semiformula V ℒₒᵣ (m + 1)).subst (Semiterm.bvar 0 :> fun i ↦ 𝕹 (p i))
   have hΦ (t : Term V ℒₒᵣ) :
       Φ.subst ![t] = (⌜φ⌝ : Semiformula V ℒₒᵣ (m + 1)).subst (t :> fun i ↦ 𝕹 (p i)) := by
-    simp only [Φ, Semiformula.substs_substs]
+    unfold Φ
+    rw [Semiformula.substs_substs]
     congr 1
     funext i
     cases i using Fin.cases <;> simp

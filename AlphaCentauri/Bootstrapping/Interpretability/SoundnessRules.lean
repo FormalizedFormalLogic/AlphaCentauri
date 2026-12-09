@@ -73,8 +73,7 @@ private lemma translateSet_graph (t tbl s : V) :
   · rintro ⟨h₁, h₂⟩
     apply mem_ext
     intro y
-    simp only [mem_translateSet_iff]
-    grind
+    grind [mem_translateSet_iff]
 
 instance translateSet.defined : 𝚺ᴬ₁-Function₂[V] translateSet L₁ L₂ via translateSetGraph L₁ L₂ :=
   .mk fun v ↦ by simp [translateSetGraph, translateSet_graph]
@@ -216,7 +215,7 @@ lemma domainAt_zero (hT : IsTable L₁ L₂ tbl) : domainAt L₁ tbl 0 = tbl.[0]
 
 lemma translate_free (hT : IsTable L₁ L₂ tbl) {p : V} (hp : IsSemiformula L₂ 1 p) :
     translate L₁ L₂ tbl (free L₂ p) = free L₁ (translate L₁ L₂ tbl p) := by
-  simp only [free]
+  unfold free
   rw [translate_substs1_fvar hT 0 hp.shift, translate_shift hT hp]
 
 lemma elim_translateSet (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)

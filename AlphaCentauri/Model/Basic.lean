@@ -146,7 +146,7 @@ theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧*
       obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
       simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _)))))
     exact (h₁ a).mpr (h₂ (e a) (by simp))
-  simp only [Semantics.ModelsSet.union_iff, InductionScheme]
+  apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact this
   · apply Semantics.ModelsSet.setOf_iff.mpr
@@ -444,7 +444,7 @@ theorem _root_.FFL.FirstOrder.IsElementary.models_peanoMinus {ι : S ↪ₛ[ℒ�
       exact (hι h e f).mp
     | exs => simp at hΓ
     | all _ ih =>
-      simp only [eval_all]
+      rw [eval_all]
       intro h₁ x
       exact ih rfl (x :> e) (by simpa [Matrix.comp_vecCons''] using h₁ (ι x))
   apply models_theory_iff.mpr

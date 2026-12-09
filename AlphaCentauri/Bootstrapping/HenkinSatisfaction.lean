@@ -236,7 +236,7 @@ lemma isSemitermVec_matrixToVec {n : V} {k : ℕ} {t : Fin k → V}
   obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hi
   have hj : j < k := by exact_mod_cast hi
   have e := matrixToVec_nth t ⟨j, hj⟩
-  simp only at e
+  beta_reduce at e
   rw [e]
   exact ht _
 
@@ -255,10 +255,10 @@ private lemma termSubstVec_matrixToVec {n : V} {k : ℕ} {t : Fin k → V}
   have e := SemitermVec.val_nth_eq (fun j ↦
     (⟨termSubst L (henkinFvarVec n s) (t j), isSemiterm_termSubst (ht j) s⟩ : Term V L))
     ⟨j, hj⟩
-  simp only at e
+  beta_reduce at e
   rw [e]
   have e' := matrixToVec_nth t ⟨j, hj⟩
-  simp only at e'
+  beta_reduce at e'
   rw [e']
 
 variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)

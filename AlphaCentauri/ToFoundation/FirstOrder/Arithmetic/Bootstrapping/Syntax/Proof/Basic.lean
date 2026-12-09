@@ -80,7 +80,8 @@ lemma quote_nrel_sentence (R : L.Rel k) (v : Fin k → ClosedSemiterm L n) :
 @[simp]
 lemma Semiformula.substs_equal (w : SemitermVec V L n m) (s t : Semiterm V L n) :
     (Semiformula.equal s t).subst w = Semiformula.equal (s.subst w) (t.subst w) := by
-  simp only [Semiformula.equal, Semiformula.substs_rel]
+  unfold Semiformula.equal
+  rw [Semiformula.substs_rel]
   congr 1
   funext i
   match i with
@@ -90,7 +91,8 @@ lemma Semiformula.substs_equal (w : SemitermVec V L n m) (s t : Semiterm V L n) 
 @[simp]
 lemma Semiformula.shift_equal (s t : Semiterm V L n) :
     (Semiformula.equal s t).shift = Semiformula.equal s.shift t.shift := by
-  simp only [Semiformula.equal, Semiformula.shift_rel]
+  unfold Semiformula.equal
+  rw [Semiformula.shift_rel]
   congr 1
   funext i
   match i with
@@ -165,7 +167,7 @@ lemma tprovable_subst_of_allClosure :
   | 0, σ, w, h => by simpa using h
   | n + 1, σ, w, h => by
     have h₁ := tprovable_subst_of_allClosure (σ := ∀¹ σ) (Matrix.vecTail w) h
-    simp only [LCWQIsoGödelQuote.all, Semiformula.substs_all] at h₁
+    rw [LCWQIsoGödelQuote.all, Semiformula.substs_all] at h₁
     have h₂ := TProof.specialize! h₁ (w 0)
     rwa [Semiformula.substs_q_substs_single,
       show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
@@ -195,34 +197,31 @@ lemma tprovable_equal_trans_imp [𝗘𝗤 L ⪯ S] (s t u : Semiterm V L 0) :
     (σ := (op(=).operator ![#2, #1] 🡒 op(=).operator ![#1, #0] 🡒 op(=).operator ![#2, #0] :
       Semisentence L 3))
     ![u, t, s] (tprovable_quote_eqAxiom S Theory.IsEqAxiom.trans)
-  simp only [LCWQIsoGödelQuote.imply, quote_eqop, Semiformula.substs_imp,
-    Semiformula.substs_equal] at h₁
-  simpa using _root_.FFL.Entailment.CK_of_CC h₁
+  have h₂ : S.internalize V ⊢
+      Semiformula.equal s t 🡒 Semiformula.equal t u 🡒 Semiformula.equal s u := by
+    simpa [LCWQIsoGödelQuote.imply, quote_eqop, Semiformula.substs_imp, Semiformula.substs_equal]
+      using h₁
+  exact _root_.FFL.Entailment.CK_of_CC h₂
 
 lemma tprovable_equal_func_imp [𝗘𝗤 L ⪯ S] (f : L.Func k) (s u : SemitermVec V L k 0) :
     S.internalize V ⊢ Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
       Semiformula.equal (Semiterm.func f s) (Semiterm.func f u) := by
   have h₁ := tprovable_subst_of_allClosure S (n := k + k) (w := Fin.append s u)
     (tprovable_quote_eqAxiom S (Theory.IsEqAxiom.funcExt f))
-  simp only [LCWQIsoGödelQuote.imply, quote_conj, quote_eqop, Semiformula.substs_imp,
-    Semiformula.substs_equal, Semiformula.substs_conj] at h₁
-  simp only [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Fin.append_addCast,
-    Fin.append_addNat, Semiterm.empty_typed_quote_func, Semiterm.substs_func] at h₁
-  rw [subst_append_addCast, subst_append_addNat] at h₁
-  exact h₁
+  simpa only [LCWQIsoGödelQuote.imply, quote_conj, quote_eqop, Semiformula.substs_imp,
+    Semiformula.substs_equal, Semiformula.substs_conj, Semiterm.empty_typed_quote_bvar,
+    Semiterm.substs_bvar, Fin.append_addCast, Fin.append_addNat, Semiterm.empty_typed_quote_func,
+    Semiterm.substs_func, subst_append_addCast, subst_append_addNat] using h₁
 
 lemma tprovable_rel_congr_imp [𝗘𝗤 L ⪯ S] (R : L.Rel k) (s u : SemitermVec V L k 0) :
     S.internalize V ⊢ Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
       (Semiformula.rel R s 🡒 Semiformula.rel R u) := by
   have h₁ := tprovable_subst_of_allClosure S (n := k + k) (w := Fin.append s u)
     (tprovable_quote_eqAxiom S (Theory.IsEqAxiom.relExt R))
-  simp only [LCWQIsoGödelQuote.imply, quote_conj, quote_eqop, quote_rel_sentence,
+  simpa only [LCWQIsoGödelQuote.imply, quote_conj, quote_eqop, quote_rel_sentence,
     Semiformula.substs_imp, Semiformula.substs_equal, Semiformula.substs_conj,
-    Semiformula.substs_rel] at h₁
-  simp only [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Fin.append_addCast,
-    Fin.append_addNat] at h₁
-  rw [subst_append_addCast, subst_append_addNat] at h₁
-  exact h₁
+    Semiformula.substs_rel, Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar,
+    Fin.append_addCast, Fin.append_addNat, subst_append_addCast, subst_append_addNat] using h₁
 
 end
 
@@ -281,8 +280,7 @@ lemma derivable_insert_or {nd tf : V} (hs : IsFormulaSet L s)
   have hX : IsFormula L (nd ^⋎ tf) := IsSemiformula.or.mpr ⟨hnd, htf⟩
   have hsub : insert nd (insert tf s) ⊆ insert nd (insert tf (insert (nd ^⋎ tf) s)) := by
     intro x hx
-    simp only [mem_bitInsert_iff] at hx ⊢
-    tauto
+    grind [mem_bitInsert_iff]
   have hF : IsFormulaSet L (insert nd (insert tf (insert (nd ^⋎ tf) s))) :=
     IsFormulaSet.insert_iff.mpr ⟨hnd, IsFormulaSet.insert_iff.mpr ⟨htf,
       IsFormulaSet.insert_iff.mpr ⟨hX, hs⟩⟩⟩

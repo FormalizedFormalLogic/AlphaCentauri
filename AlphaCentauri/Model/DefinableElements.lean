@@ -367,8 +367,9 @@ theorem exists_model_nonstandard_sigmaDefinableElement :
     (.mkPi (φ.sigmaInv.rew Rew.emb).val Bounding.Prenex.val_hierarchy) (e := ![]) (f := fun _ ↦ 0)
     (fun i ↦ i.elim0) (fun _ ↦ (0 : sigmaDefinableElements (0 + 1) M).2) (by simpa using h₁)
   have h₀ : ¬IsNonstandardElement x := fun hns ↦ h M _ inferInstance ⟨x, hns⟩ hx
-  simp only [IsNonstandardElement, not_forall, not_lt] at h₀
-  obtain ⟨m, hm⟩ := h₀
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, x ≤ (m : M) := by
+    by_contra hlt
+    exact h₀ fun m ↦ not_le.mp fun hm ↦ hlt ⟨m, hm⟩
   obtain ⟨i, hi⟩ := eq_nat_of_le_nat hm
   rw [hi] at h₂
   have h₃ : φ.sigmaInv.val.Eval ![i] Empty.elim := by
@@ -513,7 +514,7 @@ lemma existsUnique_realize (a : definableElements ℒₒᵣ M) :
     obtain ⟨z, hz, -⟩ := (ElementaryEquiv.existsUnique_iff (N := N) (θa ⋏ θ)).mp
       ⟨a.1, by simpa [(ha _).mpr rfl] using hθ, fun x hx ↦
         (ha x).mp (show M ⊧/![x] θa ∧ M ⊧/![x] θ by simpa using hx).1⟩
-    simp only [LogicalConnective.HomClass.map_and] at hz
+    rw [LogicalConnective.HomClass.map_and] at hz
     obtain rfl := huniq z hz.1
     exact hz.2
   · intro y' hy'
@@ -540,7 +541,7 @@ lemma evalb_primeModelMap {n : ℕ} (φ : ArithmeticSemisentence n)
     · intro hN
       by_contra hM
       have := h (∼φ) v (by simpa using hM)
-      simp only [LogicalConnective.HomClass.map_neg] at this
+      rw [LogicalConnective.HomClass.map_neg] at this
       exact this hN
     · exact h φ v
   intro n φ v

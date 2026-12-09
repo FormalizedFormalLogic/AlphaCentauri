@@ -447,8 +447,8 @@ lemma exists_tagged_tagged_kummer {u : V} (h : Tagged 0 (Tagged 6 (Kummer B s n)
   obtain ⟨a, b, rfl⟩ := exists_pair₂ u
   obtain ⟨c, w, rfl⟩ := exists_pair₂ b
   obtain ⟨P, o, rfl⟩ := exists_pair₂ w
-  simp only [tagged_pair_iff] at h
-  obtain ⟨rfl, rfl, hk⟩ := h
+  obtain ⟨rfl, h'⟩ := tagged_pair_iff.mp h
+  obtain ⟨rfl, hk⟩ := tagged_pair_iff.mp h'
   use P, o
 
 lemma chebyshevMap_pair {P o v : V} :

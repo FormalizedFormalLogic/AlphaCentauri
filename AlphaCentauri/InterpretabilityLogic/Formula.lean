@@ -175,20 +175,19 @@ lemma subformulas_subset_of_mem (h : B ∈ A.subformulas) : B.subformulas ⊆ A.
   | atom a => simp_all [subformulas];
   | falsum => simp_all [subformulas];
   | imp A₁ A₂ ih₁ ih₂ =>
-    simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with rfl | h | h;
+    rcases Finset.mem_insert.mp h with rfl | h;
     · rfl;
+    rcases Finset.mem_union.mp h with h | h;
     · exact (ih₁ h).trans <| fun x hx ↦ by simp [subformulas, hx];
     · exact (ih₂ h).trans <| fun x hx ↦ by simp [subformulas, hx];
   | box A ih =>
-    simp only [subformulas, Finset.mem_insert] at h;
-    rcases h with rfl | h;
+    rcases Finset.mem_insert.mp h with rfl | h;
     · rfl;
     · exact (ih h).trans <| fun x hx ↦ by simp [subformulas, hx];
   | rhd A₁ A₂ ih₁ ih₂ =>
-    simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with rfl | h | h;
+    rcases Finset.mem_insert.mp h with rfl | h;
     · rfl;
+    rcases Finset.mem_union.mp h with h | h;
     · exact (ih₁ h).trans <| fun x hx ↦ by simp [subformulas, hx];
     · exact (ih₂ h).trans <| fun x hx ↦ by simp [subformulas, hx];
 

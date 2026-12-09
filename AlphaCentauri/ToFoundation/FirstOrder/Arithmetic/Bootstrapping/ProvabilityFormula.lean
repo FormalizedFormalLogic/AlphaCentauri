@@ -61,7 +61,7 @@ lemma tprovable_provabilityFormula_imp [𝗜𝚺₁ ⪯ T] (φ ψ : Formula V �
         provabilityFormula T ψ.val := by
   have h₁ := tprovable_subst_numeral_of_models (T := T) (φ := provableImpFormula T)
     (fun W _ _ e ↦ by
-      simp only [provableImpFormula];
+      unfold provableImpFormula;
       simpa using fun h ↦ h ▸ provable_of_provable_imp_of_provable)
     ![(φ 🡒 ψ).val, φ.val, ψ.val];
   have h₂ := tprovable_subst_numeral_of_sigma1 (T := T) (impGraph ℒₒᵣ)

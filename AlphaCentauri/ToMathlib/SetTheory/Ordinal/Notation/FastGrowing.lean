@@ -690,8 +690,8 @@ theorem fastGrowing_lt_fastGrowingε₀ (o : ONote) (ho : o.NF) :
   obtain ⟨k, hk⟩ := tower_cofinal o ho
   refine ⟨max (max k (norm o + 1)) 2, ?_⟩
   intro n hn
-  simp only [ge_iff_le, max_le_iff] at hn
-  obtain ⟨⟨hkn, hnormn⟩, h2n⟩ := hn
+  obtain ⟨hn₁, h2n⟩ := max_le_iff.mp hn
+  obtain ⟨hkn, hnormn⟩ := max_le_iff.mp hn₁
   have hlt : o < tower n := lt_of_lt_of_le hk (tower_strictMono.monotone hkn)
   rw [fastGrowingε₀_eq]
   exact fastGrowing_lt_of_lt_tower ho n (by omega) h2n hlt

@@ -237,9 +237,10 @@ private lemma eq_bvar_zero_and_exists_termBShift (hw : IsSemitermVec ℒₒᵣ n
     (ha : IsSemiterm ℒₒᵣ (n + 1) a) (hc : IsSemiterm ℒₒᵣ (n + 1) c) (hu : IsUTerm ℒₒᵣ u)
     (h : termSubstVec ℒₒᵣ 2 (qVec ℒₒᵣ w) (?[a, c] : V) = ?[^#0, termBShift ℒₒᵣ u]) :
     a = ^#0 ∧ ∃ t, IsUTerm ℒₒᵣ t ∧ c = termBShift ℒₒᵣ t := by
-  simp only [termSubstVec_cons₂ ha.isUTerm hc.isUTerm, adjoin_inj] at h
-  exact ⟨eq_bvar_zero_of_termSubst_qVec_eq hw ha h.1,
-    exists_eq_termBShift_of_termSubst_qVec_eq hc hu h.2.1⟩
+  rw [termSubstVec_cons₂ ha.isUTerm hc.isUTerm] at h
+  obtain ⟨h₁, h₂⟩ := (adjoin_inj _ _ _ _).mp h
+  exact ⟨eq_bvar_zero_of_termSubst_qVec_eq hw ha h₁,
+    exists_eq_termBShift_of_termSubst_qVec_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
 
 lemma IsBounded.of_subst (hw : IsSemitermVec ℒₒᵣ n m w)
     (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.subst ℒₒᵣ w p)) : IsBounded p := by

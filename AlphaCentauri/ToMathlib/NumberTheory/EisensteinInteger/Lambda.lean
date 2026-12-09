@@ -53,7 +53,7 @@ variable [DiscretelyOrdered R] (hL : LeastNumberPrinciple R)
 lemma not_lambda_dvd_one : ¬lambda ∣ (1 : EisensteinInteger R) := by
   intro h
   obtain ⟨k, hk⟩ := exists_of_lambda_dvd h
-  simp at hk
+  replace hk : (1 : R) = 3 * k := by simpa using hk
   rcases le_or_gt k 0 with hk0 | hk0
   · linarith
   · linarith [DiscretelyOrdered.one_le_of_pos k hk0]

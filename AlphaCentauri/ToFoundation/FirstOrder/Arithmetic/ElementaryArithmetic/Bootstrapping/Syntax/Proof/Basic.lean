@@ -89,8 +89,9 @@ lemma mem_setShift_iff {y : V} : y ∈ setShift L s ↔ ∃ x ∈ s, y = shift L
   Classical.choose!_spec (setShift_existsUnique L s) y
 
 lemma IsFormulaSet.setShift (h : IsFormulaSet L s) : IsFormulaSet L (setShift L s) := by
-  simp only [IsFormulaSet, mem_setShift_iff, forall_exists_index, and_imp]
-  rintro _ p hp rfl; exact (h p hp).shift
+  intro q hq
+  obtain ⟨p, hp, rfl⟩ := mem_setShift_iff.mp hq
+  exact (h p hp).shift
 
 lemma shift_mem_setShift (h : p ∈ s) : shift L p ∈ setShift L s :=
   mem_setShift_iff.mpr ⟨p, h, rfl⟩
@@ -757,19 +758,19 @@ lemma andIntro {dq : V} (h : p ^⋏ q ∈ s) (hdp : DerivationOf T dp (insert p 
     (hdq : DerivationOf T dq (insert q s)) :
     Derivation T (andIntro s p q dp dq) :=
   Bootstrapping.Derivation.mk
-    ⟨by simp only [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
+    ⟨by rw [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
       by disj 3; exact ⟨s, p, q, dp, dq, rfl, h, hdp, hdq⟩⟩
 
 lemma orIntro {dpq : V} (h : p ^⋎ q ∈ s) (hdpq : DerivationOf T dpq (insert p (insert q s))) :
     Derivation T (orIntro s p q dpq) :=
   Bootstrapping.Derivation.mk
-    ⟨by simp only [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
+    ⟨by rw [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
       by disj 4; exact ⟨s, p, q, dpq, rfl, h, hdpq⟩⟩
 
 lemma allIntro (h : ^∀ p ∈ s) (hdp : DerivationOf T dp (insert (free L p) (setShift L s))) :
     Derivation T (allIntro s p dp) :=
   Bootstrapping.Derivation.mk
-    ⟨by simp only [fstIdx_allIntro]; intro q hq; simpa using
+    ⟨by rw [fstIdx_allIntro]; intro q hq; simpa using
           hdp.isFormulaSet (shift L q) (by simp [shift_mem_setShift hq]),
       by disj 5; exact ⟨s, p, dp, rfl, h, hdp⟩⟩
 
@@ -777,7 +778,7 @@ lemma exsIntro (h : ^∃ p ∈ s) (ht : IsTerm L t)
     (hdp : DerivationOf T dp (insert (substs1 L t p) s)) :
     Derivation T (exsIntro s p t dp) :=
   Bootstrapping.Derivation.mk
-    ⟨by simp only [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
+    ⟨by rw [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
       by disj 6; exact ⟨s, p, t, dp, rfl, h, ht, hdp⟩⟩
 
 lemma wkRule (hs : IsFormulaSet L s) (h : s' ⊆ s) (hd : DerivationOf T d s') :
@@ -793,7 +794,7 @@ lemma cutRule {d₁ d₂ : V} (hd₁ : DerivationOf T d₁ (insert p s))
     (hd₂ : DerivationOf T d₂ (insert (neg L p) s)) :
     Derivation T (cutRule s p d₁ d₂) :=
   Bootstrapping.Derivation.mk
-    ⟨by simp only [fstIdx_cutRule]; intro q hq; exact hd₁.isFormulaSet q (by simp [hq]),
+    ⟨by rw [fstIdx_cutRule]; intro q hq; exact hd₁.isFormulaSet q (by simp [hq]),
       by disj 9; exact ⟨s, p, d₁, d₂, rfl, hd₁, hd₂⟩⟩
 
 lemma axm (hs : IsFormulaSet L s) (hp : p ∈ s) (hT : p ∈ T.Δ₁Class) : Derivation T (axm s p) :=
@@ -869,7 +870,7 @@ lemma ofSetEq (h : ∀ x, x ∈ s' ↔ x ∈ s) (hd : Derivable T s') : Derivabl
   exact hd
 
 lemma exchange (h : Derivable T (insert p <| insert q s)) :
-    Derivable T (insert q <| insert p s) := h.ofSetEq (fun x ↦ by simp; tauto)
+    Derivable T (insert q <| insert p s) := h.ofSetEq (fun x ↦ by grind [mem_bitInsert_iff])
 
 lemma cut (p) (hd₁ : Derivable T (insert p s)) (hd₂ : Derivable T (insert (neg L p) s)) :
     Derivable T s := by
@@ -905,7 +906,7 @@ lemma all (hp : IsSemiformula L 1 p) (dp : Derivable T (insert (free L p) (setSh
 lemma exs (hp : IsSemiformula L 1 p) (ht : IsTerm L t)
     (dp : Derivable T (insert (substs1 L t p) s)) : Derivable T (insert (^∃ p) s) :=
   ex_m (p := p) (by simp) ht <|
-    wk (by simp [hp, by simpa using dp.isFormulaSet]) (by intro x; simp; tauto) dp
+    wk (by simp [hp, by simpa using dp.isFormulaSet]) (by intro x; grind [mem_bitInsert_iff]) dp
 
 end Derivable
 

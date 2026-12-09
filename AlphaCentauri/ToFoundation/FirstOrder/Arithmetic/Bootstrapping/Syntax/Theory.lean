@@ -57,8 +57,7 @@ instance Theory.Δ₁.Sentential.singleton (σ : Sentence L) : Theory.Δ₁.Sent
 noncomputable abbrev Theory.Δ₁.sentential (T : Theory L) (d : T.Δ₁) : T.Δ₁ where
   ch := T.Δ₁ch ⋏ Arithmetic.Bootstrapping.isSentence L
   mem_iff φ := by
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd,
-      Bounding.HierarchySymbol.Semiformula.val_and, LogicalConnective.HomClass.map_and,
+    rw [Bounding.HierarchySymbol.Semiformula.val_and, LogicalConnective.HomClass.map_and,
       LogicalConnective.Prop.and_eq]
     rw [d.mem_iff φ]
     constructor

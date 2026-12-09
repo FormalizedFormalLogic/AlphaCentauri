@@ -27,14 +27,12 @@ variable (b : ArithmeticFormula ℕ)
 private lemma inv_push (a e : ArithmeticFormula ℕ) (s : Sequent) :
     insert b ((insert a s).erase e) ⊆ insert a (insert b (s.erase e)) := by
   intro x hx
-  simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢
-  tauto
+  grind
 
 private lemma inv_pull {a e : ArithmeticFormula ℕ} (h : a ≠ e) (s : Sequent) :
     insert a (insert b (s.erase e)) ⊆ insert b ((insert a s).erase e) := by
   intro x hx
-  simp only [Finset.mem_insert, Finset.mem_erase] at hx ⊢
-  rcases hx with rfl | hx <;> tauto
+  grind
 
 private lemma inv_push₂ (a : ArithmeticFormula ℕ) (s : Sequent) :
     insert φ (insert ψ ((insert a s).erase (φ ⋎ ψ)))
@@ -68,9 +66,9 @@ private lemma orInvAux (D : Derivation Γ) (hcr : D.cutRank ≤ (c : ℕ∞)) (h
   | @weak Δ Γ D' hsub ih =>
     by_cases hd : (φ ⋎ ψ) ∈ Δ
     · refine (ih hcr hd).weakening ?_
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
     · refine (show Z∞ ⊢[D'.ordinalBound, c] Δ from ⟨D', le_rfl, hcr⟩).weakening ?_
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
   | @andI Γ₀ φ' ψ' D₁ D₂ ih₁ ih₂ =>
     refine (andI ?_ ?_).weakening (inv_pull₂ (by grind) Γ₀)
     · exact (ih₁ ((le_max_left _ _).trans hcr) (by grind)).weakening (inv_push₂ φ' Γ₀)
@@ -80,13 +78,13 @@ private lemma orInvAux (D : Derivation Γ) (hcr : D.cutRank ≤ (c : ℕ∞)) (h
     · obtain ⟨rfl, rfl⟩ := (Semiformula.or_inj _ _ _ _).mp hhd.symm
       by_cases hd : (φ ⋎ ψ) ∈ Γ₀
       · refine ((ih hcr (by simp [hd])).weakening ?_).mono_ordinalBound (lt_add_one _).le
-        intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+        intro χ; grind
       · refine ((show Z∞ ⊢[D'.ordinalBound, c] insert φ (insert ψ Γ₀) from
           ⟨D', le_rfl, hcr⟩).weakening ?_).mono_ordinalBound (lt_add_one _).le
-        intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+        intro χ; grind
     · refine (orI ?_).weakening (inv_pull₂ hhd Γ₀)
       apply (ih hcr (by grind)).weakening
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
   | @allω Γ₀ χ Dₓ ih =>
     refine (allω ?_).weakening (inv_pull₂ (by grind) Γ₀)
     intro n
@@ -128,9 +126,9 @@ private lemma allInvAux (n : ℕ) (D : Derivation Γ) (hcr : D.cutRank ≤ (c : 
   | @weak Δ Γ D' hsub ih =>
     by_cases hd : (∀¹ φₓ) ∈ Δ
     · refine (ih hcr hd).weakening ?_
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
     · refine (show Z∞ ⊢[D'.ordinalBound, c] Δ from ⟨D', le_rfl, hcr⟩).weakening ?_
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
   | @andI Γ₀ φ' ψ' D₁ D₂ ih₁ ih₂ =>
     refine (andI ?_ ?_).weakening (inv_pull _ (by grind) Γ₀)
     · exact (ih₁ ((le_max_left _ _).trans hcr) (by grind)).weakening (inv_push _ φ' _ Γ₀)
@@ -138,7 +136,7 @@ private lemma allInvAux (n : ℕ) (D : Derivation Γ) (hcr : D.cutRank ≤ (c : 
   | @orI Γ₀ φ' ψ' D' ih =>
     refine (orI ?_).weakening (inv_pull _ (by grind) Γ₀)
     apply (ih hcr (by grind)).weakening
-    intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+    intro χ; grind
   | @allω Γ₀ χ Dₓ ih =>
     by_cases hhd : (∀¹ χ) = (∀¹ φₓ)
     · obtain rfl := (Semiformula.all_inj _ _).mp hhd
@@ -147,10 +145,10 @@ private lemma allInvAux (n : ℕ) (D : Derivation Γ) (hcr : D.cutRank ≤ (c : 
         (Ordinal.le_iSup (fun m => (Dₓ m).ordinalBound) n).trans (lt_add_one _).le
       by_cases hd : (∀¹ χ) ∈ Γ₀
       · refine ((ih n hcrn (by simp [hd])).weakening ?_).mono_ordinalBound hb
-        intro x; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+        intro x; grind
       · refine ((show Z∞ ⊢[(Dₓ n).ordinalBound, c] insert (χ/[(↑n : ArithmeticTerm ℕ)]) Γ₀ from
           ⟨Dₓ n, le_rfl, hcrn⟩).weakening ?_).mono_ordinalBound hb
-        intro x; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+        intro x; grind
     · refine (allω ?_).weakening (inv_pull _ hhd Γ₀)
       intro m
       exact (ih m ((le_iSup (fun j => (Dₓ j).cutRank) m).trans hcr) (by grind)).weakening
@@ -196,14 +194,14 @@ private lemma andInvAux (D : Derivation Γ) (hcr : D.cutRank ≤ (c : ℕ∞)) (
   | @weak Δ Γ D' hsub ih =>
     by_cases hd : (φ ⋏ ψ) ∈ Δ
     · exact ⟨(ih hcr hd).1.weakening (by
-        intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind),
+        intro χ; grind),
         (ih hcr hd).2.weakening (by
-        intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind)⟩
+        intro χ; grind)⟩
     · have h : Z∞ ⊢[D'.ordinalBound, c] Δ := ⟨D', le_rfl, hcr⟩
       exact ⟨h.weakening (by
-        intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind),
+        intro χ; grind),
         h.weakening (by
-        intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind)⟩
+        intro χ; grind)⟩
   | @andI Γ₀ φ' ψ' D₁ D₂ ih₁ ih₂ =>
     have hcr₁ : D₁.cutRank ≤ (c : ℕ∞) := (le_max_left _ _).trans hcr
     have hcr₂ : D₂.cutRank ≤ (c : ℕ∞) := (le_max_right _ _).trans hcr
@@ -214,18 +212,18 @@ private lemma andInvAux (D : Derivation Γ) (hcr : D.cutRank ≤ (c : ℕ∞)) (
           (le_max_left _ _).trans (lt_add_one _).le
         by_cases hd : (φ ⋏ ψ) ∈ Γ₀
         · refine ((ih₁ hcr₁ (by simp [hd])).1.weakening ?_).mono_ordinalBound hb
-          intro x; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+          intro x; grind
         · refine ((show Z∞ ⊢[D₁.ordinalBound, c] insert φ Γ₀ from
             ⟨D₁, le_rfl, hcr₁⟩).weakening ?_).mono_ordinalBound hb
-          intro x; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+          intro x; grind
       · have hb : D₂.ordinalBound ≤ max D₁.ordinalBound D₂.ordinalBound + 1 :=
           (le_max_right _ _).trans (lt_add_one _).le
         by_cases hd : (φ ⋏ ψ) ∈ Γ₀
         · refine ((ih₂ hcr₂ (by simp [hd])).2.weakening ?_).mono_ordinalBound hb
-          intro x; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+          intro x; grind
         · refine ((show Z∞ ⊢[D₂.ordinalBound, c] insert ψ Γ₀ from
             ⟨D₂, le_rfl, hcr₂⟩).weakening ?_).mono_ordinalBound hb
-          intro x; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+          intro x; grind
     · constructor
       · refine (andI ?_ ?_).weakening (inv_pull _ hhd Γ₀)
         · exact (ih₁ hcr₁ (by grind)).1.weakening (inv_push _ φ' _ Γ₀)
@@ -237,10 +235,10 @@ private lemma andInvAux (D : Derivation Γ) (hcr : D.cutRank ≤ (c : ℕ∞)) (
     constructor
     · refine (orI ?_).weakening (inv_pull _ (by grind) Γ₀)
       apply (ih hcr (by grind)).1.weakening
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
     · refine (orI ?_).weakening (inv_pull _ (by grind) Γ₀)
       apply (ih hcr (by grind)).2.weakening
-      intro χ; simp only [Finset.mem_insert, Finset.mem_erase]; grind
+      intro χ; grind
   | @allω Γ₀ χ Dₓ ih =>
     constructor
     · refine (allω ?_).weakening (inv_pull _ (by grind) Γ₀)

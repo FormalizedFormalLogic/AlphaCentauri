@@ -62,7 +62,7 @@ theorem ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi (n :
       ModelsTheory.of_add_left V 𝗘𝗔 (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2)] 𝗘𝗔)
     have : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2)] 𝗘𝗔 :=
       ModelsTheory.of_add_right V 𝗘𝗔 (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2)] 𝗘𝗔)
-    simp only [Semantics.ModelsSet.union_iff, InductionScheme]
+    apply Semantics.ModelsSet.union_iff.mpr
     and_intros
     · infer_instance
     · apply Semantics.ModelsSet.setOf_iff.mpr

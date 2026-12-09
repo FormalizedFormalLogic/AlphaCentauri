@@ -204,47 +204,47 @@ theorem subformulas_induction {P : V → V → Prop}
     apply IsUFormula.ISigma1.pi1_succ_induction (P := fun p ↦ ∀ q ∈ subformulas L p, P p q) hP
     case hrel =>
       intro k R v hR hv q hq
-      simp only [subformulas_rel hR hv, mem_bitInsert_iff, not_mem_empty, or_false] at hq
-      subst hq
+      rw [subformulas_rel hR hv, mem_bitInsert_iff] at hq
+      obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp [hR, hv])
     case hnrel =>
       intro k R v hR hv q hq
-      simp only [subformulas_nrel hR hv, mem_bitInsert_iff, not_mem_empty, or_false] at hq
-      subst hq
+      rw [subformulas_nrel hR hv, mem_bitInsert_iff] at hq
+      obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp [hR, hv])
     case hverum =>
       intro q hq
-      simp only [subformulas_verum, mem_bitInsert_iff, not_mem_empty, or_false] at hq
-      subst hq
+      rw [subformulas_verum, mem_bitInsert_iff] at hq
+      obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp)
     case hfalsum =>
       intro q hq
-      simp only [subformulas_falsum, mem_bitInsert_iff, not_mem_empty, or_false] at hq
-      subst hq
+      rw [subformulas_falsum, mem_bitInsert_iff] at hq
+      obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp)
     case hand =>
       intro p₁ p₂ hp₁ hp₂ ih₁ ih₂ q hq
-      simp only [subformulas_and hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
+      rw [subformulas_and hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
       rcases hq with rfl | hq | hq
       · exact hself _ (by simp [hp₁, hp₂])
       · exact hstep _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inl rfl⟩⟩ (ih₁ q hq)
       · exact hstep _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inl rfl⟩⟩ (ih₂ q hq)
     case hor =>
       intro p₁ p₂ hp₁ hp₂ ih₁ ih₂ q hq
-      simp only [subformulas_or hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
+      rw [subformulas_or hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
       rcases hq with rfl | hq | hq
       · exact hself _ (by simp [hp₁, hp₂])
       · exact hstep _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inr <| Or.inr <| Or.inl rfl⟩⟩ (ih₁ q hq)
       · exact hstep _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inr <| Or.inr rfl⟩⟩ (ih₂ q hq)
     case hall =>
       intro p₁ hp₁ ih₁ q hq
-      simp only [subformulas_all hp₁, mem_bitInsert_iff] at hq
+      rw [subformulas_all hp₁, mem_bitInsert_iff] at hq
       rcases hq with rfl | hq
       · exact hself _ (by simp [hp₁])
       · exact hstep _ _ _ ⟨hp₁, Or.inr <| Or.inl rfl⟩ (ih₁ q hq)
     case hexs =>
       intro p₁ hp₁ ih₁ q hq
-      simp only [subformulas_exs hp₁, mem_bitInsert_iff] at hq
+      rw [subformulas_exs hp₁, mem_bitInsert_iff] at hq
       rcases hq with rfl | hq
       · exact hself _ (by simp [hp₁])
       · exact hstep _ _ _ ⟨hp₁, Or.inr <| Or.inr rfl⟩ (ih₁ q hq)

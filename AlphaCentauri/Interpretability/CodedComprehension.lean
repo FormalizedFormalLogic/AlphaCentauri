@@ -284,8 +284,10 @@ lemma ISigma0.provable_of_mem_codedComprehension {σ : ArithmeticSentence}
     simp [models_smallZero_iff, small_iff_exists_exponential]
   · apply Arithmetic.complete.{0}
     intro V _ _
-    simp only [models_smallSucc_iff, small_iff_exists_exponential]
-    rintro x ⟨y, hy⟩
+    apply models_smallSucc_iff.mpr
+    intro x hx
+    obtain ⟨y, hy⟩ := small_iff_exists_exponential.mp hx
+    apply small_iff_exists_exponential.mpr
     use 2 * y
     exact Exponential.exponential_succ_mul_two.mpr hy
   · apply Arithmetic.complete.{0}

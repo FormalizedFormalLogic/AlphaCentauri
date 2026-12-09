@@ -527,7 +527,7 @@ lemma guardVec_quote (h : IsTableOf π tbl) {m l k : ℕ} (ψ : Fin k → Semipr
   · intro i
     have hd := h.domainAt_quote (i.addCast l)
     have hr := relocate_quote (V := V) (ψ i) (i.addCast l) s y hy
-    simp only [Fin.addCast_val] at hd hr
+    rw [Fin.addCast_val] at hd hr
     rw [nth_guardVec _ _ _ _ _ (by simp), matrixToVec_nth, Semiformula.quote_and, hd, hr]
 
 lemma tableRel_eq_quote (h : IsTableOf π tbl) {n k : ℕ} (R : L₂.Rel k) :

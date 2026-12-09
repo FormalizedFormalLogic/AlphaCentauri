@@ -99,9 +99,9 @@ def Bit (i a : V) : Prop := LenBit (Exp.exp i) a
 
 scoped instance : Membership V V := ⟨fun a i ↦ Bit i a⟩
 
-set_option linter.flexible false in
 instance bit_defined : 𝚺ᴬ₀-Relation[V] (· ∈ ·) via bitDef := .mk fun v ↦ by
-  simp [bitDef]
+  suffices Exp.exp (v 0) ≤ v 1 ∧ LenBit (Exp.exp (v 0)) (v 1) ↔ v 0 ∈ v 1 by
+    simpa [bitDef] using this
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨by simp [h.le], h⟩⟩
 
 instance mem_definable : 𝚺ᴬ₀-Relation[V] (· ∈ ·) := bit_defined.to_definable
@@ -244,8 +244,13 @@ lemma mem_bitRemove_iff : i ∈ bitRemove j a ↔ i ≠ j ∧ i ∈ a := by
   by_cases h : j ∈ a
   · simpa [h, bitRemove, exp_inj.eq_iff] using!
       lenbit_sub_pow2_iff_of_lenbit (exp_pow2 i) (exp_pow2 j) h
-  · simp only [bitRemove, h, ↓reduceIte, ne_eq, iff_and_self]
-    rintro _ rfl; contradiction
+  · have e : bitRemove j a = a := by simp [bitRemove, h]
+    rw [e]
+    constructor
+    · intro hi
+      exact ⟨fun hij ↦ h (hij ▸ hi), hi⟩
+    · intro hi
+      exact hi.2
 
 lemma insert_graph (b i a : V) :
     b = insert i a ↔ (i ∈ a ∧ b = a) ∨ (i ∉ a ∧ ∃ e ≤ b, e = Exp.exp i ∧ b = a + e) :=

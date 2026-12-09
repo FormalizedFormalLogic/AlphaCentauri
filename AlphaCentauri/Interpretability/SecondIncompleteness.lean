@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Axiomatizability.Reflexive
 public import AlphaCentauri.Bootstrapping.Interpretability.TaggedTheory
 public import AlphaCentauri.Interpretability.Basic
 public import AlphaCentauri.Interpretability.NotInterprets
@@ -57,5 +58,19 @@ theorem unprovable_translate_consistent (κ : T ⊳ 𝗜𝚺₁) : T ⊬ κ.trln
       rcases hσ with hσ | rfl
       · exact κ.interpret_theory σ hσ
       · exact h }
+
+theorem ISigma1_not_interprets_ISigma2 : 𝗜𝚺₁ ⋫ 𝗜𝚺 2 := by
+  have : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺 2 := Entailment.WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact (ISigma_weakerThan_of_le (by decide : 1 ≤ 2)).pbl (Entailment.by_axm hσ)
+    · exact ISigma.provable_con_ISigma1
+  exact not_interprets_ISigma1_union_con.of_right (DirectInterpretation.ofWeakerThan _ _)
+
+theorem RobinsonQ_not_interprets_Peano : 𝗤 ⋫ 𝗣𝗔 := by
+  have : 𝗜𝚺₁ ∪ 𝗤.Con ⪯ 𝗣𝗔 := Entailment.WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact Entailment.WeakerThan.pbl (Entailment.by_axm hσ)
+    · exact Peano.provable_con_RobinsonQ
+  exact not_interprets_ISigma1_union_con.of_right (DirectInterpretation.ofWeakerThan _ _)
 
 end FFL.FirstOrder.Arithmetic

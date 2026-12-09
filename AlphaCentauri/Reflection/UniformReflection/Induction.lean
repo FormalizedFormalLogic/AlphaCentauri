@@ -27,9 +27,14 @@ section
 
 variable {T : ArithmeticTheory} [T.Δ₁]
 
+/-- `RFN` for $\Pi_1$ is equivalent to the consistency statement over `T`.
+- [AB05, Lemma 22(i)] -/
+axiom uniformReflectionOn_Pi_one_equiv_con [𝗜𝚺₁ ⪯ T] :
+    T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ≊ T ∪ T.Con
+
 /-- `RFN` for $\Sigma_n$ and `RFN` for $\Pi_{n + 1}$ are equivalent over `T`, for `n ≥ 1`.
 - [AB05, Lemma 22(ii)] -/
-axiom uniformReflectionOn_Sigma_equiv_Pi_succ {n : ℕ} (hn : 1 ≤ n) :
+axiom uniformReflectionOn_Sigma_equiv_Pi_succ [𝗜𝚺₁ ⪯ T] {n : ℕ} (hn : 1 ≤ n) :
     T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T ≊
       T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T
 

@@ -122,6 +122,7 @@ public import AlphaCentauri.Model.DefinableElements
 public import AlphaCentauri.Model.EnumerationCut
 public import AlphaCentauri.Model.InitialSegmentEmbedding
 public import AlphaCentauri.Model.OpenInduction
+public import AlphaCentauri.Model.OrderType
 public import AlphaCentauri.Model.Saturation
 public import AlphaCentauri.NumberTheory.Bertrand
 public import AlphaCentauri.NumberTheory.Bertrand.Embedding

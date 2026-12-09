@@ -13,9 +13,8 @@ namespace FFL.FirstOrder.Arithmetic.R0.Visser
 open ORingStructure Encodable
 
 variable {V : Type*} [ORingStructure V] {A : 𝚺ᴬ₀.Semisentence 2} {E : ℕ} {L : Language}
-  [L.Encodable] {P : V → Prop} {R S : V → V → Prop} {F : ℕ → V → V → V → Prop}
-  {φ : ArithmeticSemisentence 1} {ψ σ : ArithmeticSemisentence 2} {W : Type*}
-  [Tarski.Structure L W] {val : W → V} {a b c d j s x : V} {n p q r f v : ℕ}
+  [L.Encodable] {P : V → Prop} {F : ℕ → V → V → V → Prop} {W : Type*} [Tarski.Structure L W]
+  {val : W → V} {a b c d j s x : V} {n p q r f v : ℕ}
 
 section definitions
 
@@ -50,50 +49,50 @@ def memStageDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : ArithmeticSemisenten
   “x j. ∃ c, !(isStageDef A E) j c ∧ !bitDef x c”
 
 /--
-The fact of tag `k` about `x`, `y` and `z` belongs to the set that `S` assigns to the greatest good
-element or, if there is none, to the limit of the sets `R · j`.
+The fact of tag `k` about `x`, `y` and `z` belongs to the least certificate of the greatest good
+level or, if there is none, to the limit of the sets of the least certificates.
 -/
-def Holds (P : V → Prop) (R S : V → V → Prop) (k x y z : V) : Prop :=
-  (∃ m, IsGreatestGood P R m ∧ ∃ c, S m c ∧ HasFact c k x y z) ∨
-  (∀ m : V, ¬IsGreatestGood P R m) ∧ MemLimit P R (mkPair k (mkPair x (mkPair y z)))
+def Holds (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (k x y z : V) : Prop :=
+  (∃ m, IsGreatestGood (HasStage A E) (MemStage A E) m ∧ ∃ c, IsStage A E m c ∧ HasFact c k x y z) ∨
+  (∀ m : V, ¬IsGreatestGood (HasStage A E) (MemStage A E) m) ∧
+    MemLimit (HasStage A E) (MemStage A E) (mkPair k (mkPair x (mkPair y z)))
 
 /--
-The fact of tag `k` about `x`, `y` and `z` belongs to the set that `σ` assigns to the greatest good
-element or, if there is none, to the limit of the sets defined by `ψ`.
+The fact of tag `k` about `x`, `y` and `z` belongs to the least certificate of the greatest good
+level or, if there is none, to the limit of the sets of the least certificates.
 -/
-def holdsDef (φ : ArithmeticSemisentence 1) (ψ σ : ArithmeticSemisentence 2) :
-    ArithmeticSemisentence 4 := “k x y z.
-  (∃ m, !(isGreatestGoodDef φ ψ) m ∧ ∃ c, !σ m c ∧ !hasFactDef c k x y z) ∨
-  (∀ m, ¬!(isGreatestGoodDef φ ψ) m) ∧
-    !(memLimitDef φ ψ) (!mkPairTerm k (!mkPairTerm x (!mkPairTerm y z)))”
+def holdsDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : ArithmeticSemisentence 4 := “k x y z.
+  (∃ m, !(isGreatestGoodDef (hasStageDef A E) (memStageDef A E)) m ∧
+    ∃ c, !(isStageDef A E) m c ∧ !hasFactDef c k x y z) ∨
+  (∀ m, ¬!(isGreatestGoodDef (hasStageDef A E) (memStageDef A E)) m) ∧
+    !(memLimitDef (hasStageDef A E) (memStageDef A E))
+      (!mkPairTerm k (!mkPairTerm x (!mkPairTerm y z)))”
 
 /-- There is a greatest good element, or `x` belongs to the cut of the lengths of paths. -/
-def IsSmall (P : V → Prop) (R : V → V → Prop) (x : V) : Prop :=
-  (∃ m : V, IsGreatestGood P R m) ∨ x ∈ pathCut P R
+def IsSmall (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (x : V) : Prop :=
+  (∃ m : V, IsGreatestGood (HasStage A E) (MemStage A E) m) ∨
+    x ∈ pathCut (HasStage A E) (MemStage A E)
 
 /-- There is a greatest good element, or `x` belongs to the cut of the lengths of paths. -/
-def isSmallDef (φ : ArithmeticSemisentence 1) (ψ : ArithmeticSemisentence 2) :
-    ArithmeticSemisentence 1 :=
-  “x. (∃ m, !(isGreatestGoodDef φ ψ) m) ∨ !(mulCoreFormula (addCoreFormula (hasPathDef φ ψ))) x”
+def isSmallDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : ArithmeticSemisentence 1 := “x.
+  (∃ m, !(isGreatestGoodDef (hasStageDef A E) (memStageDef A E)) m) ∨
+    !(mulCoreFormula (addCoreFormula (hasPathDef (hasStageDef A E) (memStageDef A E)))) x”
 
 /-- `x` belongs to the domain of the described structure. -/
-def InDomain (P : V → Prop) (R S : V → V → Prop) (x : V) : Prop :=
-  IsSmall P R x ∧ Holds P R S (numeral 2) x 0 0
+def InDomain (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (x : V) : Prop :=
+  IsSmall A E x ∧ Holds A E (numeral 2) x 0 0
 
 /-- `x` belongs to the domain of the described structure. -/
-def inDomainDef (φ : ArithmeticSemisentence 1) (ψ σ : ArithmeticSemisentence 2) :
-    ArithmeticSemisentence 1 :=
-  “x. !(isSmallDef φ ψ) x ∧ !(holdsDef φ ψ σ) 2 x 0 0”
+def inDomainDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : ArithmeticSemisentence 1 :=
+  “x. !(isSmallDef A E) x ∧ !(holdsDef A E) 2 x 0 0”
 
 /-- The relation of arity `n` and code `R` of the described structure. -/
-def describedRel (φ : ArithmeticSemisentence 1) (ψ σ : ArithmeticSemisentence 2) (n R : ℕ) :
-    ArithmeticSemisentence n :=
-  (holdsDef φ ψ σ)/[‘7’, ‘!mkPairTerm ↑n ↑R’, envCodeTerm fun i ↦ #i, ‘0’]
+def describedRel (A : 𝚺ᴬ₀.Semisentence 2) (E n R : ℕ) : ArithmeticSemisentence n :=
+  (holdsDef A E)/[‘7’, ‘!mkPairTerm ↑n ↑R’, envCodeTerm fun i ↦ #i, ‘0’]
 
 /-- The function of arity `n` and code `f` of the described structure. -/
-def describedFunc (φ : ArithmeticSemisentence 1) (ψ σ : ArithmeticSemisentence 2) (n f : ℕ) :
-    ArithmeticSemisentence (n + 1) :=
-  (holdsDef φ ψ σ)/[‘8’, ‘!mkPairTerm ↑n ↑f’, envCodeTerm fun i : Fin n ↦ #i.succ, #0]
+def describedFunc (A : 𝚺ᴬ₀.Semisentence 2) (E n f : ℕ) : ArithmeticSemisentence (n + 1) :=
+  (holdsDef A E)/[‘8’, ‘!mkPairTerm ↑n ↑f’, envCodeTerm fun i : Fin n ↦ #i.succ, #0]
 
 /--
 The facts `F` about the elements of `P` agree, on finitely many elements and all elements below
@@ -132,26 +131,24 @@ instance hasStage_defined : ℒₒᵣ-predicate[V] (HasStage A E) via hasStageDe
 instance memStage_defined : ℒₒᵣ-relation[V] (MemStage A E) via memStageDef A E :=
   ⟨fun v ↦ by simp [memStageDef, MemStage]⟩
 
-variable [ℒₒᵣ-predicate[V] P via φ] [ℒₒᵣ-relation[V] R via ψ] [ℒₒᵣ-relation[V] S via σ]
-
-instance holds_defined : ℒₒᵣ-relation₄[V] (Holds P R S) via holdsDef φ ψ σ :=
+instance holds_defined : ℒₒᵣ-relation₄[V] (Holds A E) via holdsDef A E :=
   ⟨fun v ↦ by simp [holdsDef, Holds]⟩
 
-instance isSmall_defined : ℒₒᵣ-predicate[V] (IsSmall P R) via isSmallDef φ ψ :=
+instance isSmall_defined : ℒₒᵣ-predicate[V] (IsSmall A E) via isSmallDef A E :=
   ⟨fun v ↦ by simp [isSmallDef, IsSmall, eval_pathCutFormula_iff]⟩
 
-instance inDomain_defined : ℒₒᵣ-predicate[V] (InDomain P R S) via inDomainDef φ ψ σ :=
+instance inDomain_defined : ℒₒᵣ-predicate[V] (InDomain A E) via inDomainDef A E :=
   ⟨fun v ↦ by simp [inDomainDef, InDomain]⟩
 
 instance describedRel_defined {n r : ℕ} : Defined
-    (fun v : Fin n → V ↦ Holds P R S (numeral 7) (mkPair (numeral n) (numeral r)) (envCode v) 0)
-    (describedRel φ ψ σ n r) :=
+    (fun v : Fin n → V ↦ Holds A E (numeral 7) (mkPair (numeral n) (numeral r)) (envCode v) 0)
+    (describedRel A E n r) :=
   ⟨fun v ↦ by simp [describedRel]⟩
 
 instance describedFunc_defined {n f : ℕ} : Defined
     (fun v : Fin (n + 1) → V ↦
-      Holds P R S (numeral 8) (mkPair (numeral n) (numeral f)) (envCode (v ·.succ)) (v 0))
-    (describedFunc φ ψ σ n f) :=
+      Holds A E (numeral 8) (mkPair (numeral n) (numeral f)) (envCode (v ·.succ)) (v 0))
+    (describedFunc A E n f) :=
   ⟨fun v ↦ by simp [describedFunc]⟩
 
 end defined
@@ -468,8 +465,7 @@ lemma evalb {n : ℕ} (v : Fin n → W) (φ : Semisentence L n)
 end IsDescribedBy
 
 lemma isApproximable_holds (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A E c j) :
-    IsApproximable A E (IsSmall (V := V) (HasStage A E) (MemStage A E))
-      (fun k ↦ Holds (HasStage A E) (MemStage A E) (IsStage A E) (numeral k)) := by
+    IsApproximable A E (IsSmall (V := V) A E) (fun k ↦ Holds A E (numeral k)) := by
   have hP (j : ℕ) : HasStage A E (numeral j : V) := by
     classical
     have hnum (i j : ℕ) :
@@ -500,7 +496,7 @@ lemma isApproximable_holds (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A E c j)
     obtain ⟨c, hc⟩ := stage.exists_isStage
     have hle (n : ℕ) : numeral n ≤ᶜ m := hm.2 _ <| isGood_numeral hP n
     have holds (k x y z : V) :
-        Holds (HasStage A E) (MemStage A E) (IsStage A E) k x y z ↔ HasFact c k x y z := by
+        Holds A E k x y z ↔ HasFact c k x y z := by
       constructor
       · rintro (⟨m', hm', c', hc', h⟩ | ⟨h, -⟩)
         · obtain rfl := hm.1.tame.antisymm m' (hm'.2 m hm.1) (hm.2 m' hm'.1)
@@ -527,10 +523,10 @@ lemma isApproximable_holds (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A E c j)
     · intro k _ x y z _ _ _
       exact holds _ x y z
   push Not at hm
-  have small {x : V} : IsSmall (HasStage A E) (MemStage A E) x ↔
+  have small {x : V} : IsSmall A E x ↔
       x ∈ pathCut (HasStage A E) (MemStage A E) :=
     or_iff_right fun ⟨m, h⟩ ↦ hm m h
-  have holds {k x y z : V} : Holds (HasStage A E) (MemStage A E) (IsStage A E) k x y z ↔
+  have holds {k x y z : V} : Holds A E k x y z ↔
       MemLimit (HasStage A E) (MemStage A E) (mkPair k (mkPair x (mkPair y z))) :=
     (or_iff_right fun ⟨m, h, _⟩ ↦ hm m h).trans <| and_iff_right hm
   have num (n : ℕ) := numeral_mem_pathCut (R := MemStage A E) hP hm n

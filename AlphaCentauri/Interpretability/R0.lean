@@ -69,12 +69,9 @@ variable {L : Language} [L.Eq] [L.Encodable] {A : 𝚺ᴬ₀.Semisentence 2} {T 
 /-- The translation that describes the structures coded by the certificates. -/
 def certificateTranslation (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A (eqCode L) c j) :
     DirectTranslation 𝗥₀ L where
-  domain := ⟨inDomainDef (hasStageDef A (eqCode L)) (memStageDef A (eqCode L))
-    (isStageDef A (eqCode L))⟩
-  rel {n} R := ⟨describedRel (hasStageDef A (eqCode L)) (memStageDef A (eqCode L))
-    (isStageDef A (eqCode L)) n (encode R)⟩
-  func {n} f := ⟨describedFunc (hasStageDef A (eqCode L)) (memStageDef A (eqCode L))
-    (isStageDef A (eqCode L)) n (encode f)⟩
+  domain := ⟨inDomainDef A (eqCode L)⟩
+  rel {n} R := ⟨describedRel A (eqCode L) n (encode R)⟩
+  func {n} f := ⟨describedFunc A (eqCode L) n (encode f)⟩
   domain_nonempty := by
     apply complete.{0}
     intro V _ _
@@ -148,9 +145,8 @@ lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈
     apply complete.{0}
     intro V _ _
     have h := isApproximable_holds (V := V) hcert
-    have hW : IsDescribedBy L (IsSmall (HasStage A (eqCode L)) (MemStage A (eqCode L)))
-        (fun k ↦ Holds (HasStage A (eqCode L)) (MemStage A (eqCode L)) (IsStage A (eqCode L))
-          (numeral k)) (Model.val : (certificateTranslation hcert).Model V → V) := {
+    have hW : IsDescribedBy L (IsSmall A (eqCode L)) (fun k ↦ Holds A (eqCode L) (numeral k))
+        (Model.val : (certificateTranslation hcert).Model V → V) := {
       mem a := (inDomain_defined.iff _).mp a.dom
       exists_eq x hx hdx := ⟨⟨x, (inDomain_defined.iff _).mpr ⟨hx, hdx⟩⟩, rfl⟩
       rel _ v := describedRel_defined.iff (Model.val ∘ v)

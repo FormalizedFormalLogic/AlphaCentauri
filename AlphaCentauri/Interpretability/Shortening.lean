@@ -123,16 +123,15 @@ lemma IsDownwardClosed.mulCore (hI : IsDownwardClosed I) : IsDownwardClosed (mul
 
 /-- The closed cut `cutClosure I` of an inductive set `I`.
 - [HP98, Lemma V.5.9, Lemma V.5.10] -/
-def closedCutOfInductive (I : Set V) (hI : IsInductive I) : ClosedCut V where
-  carrier := cutClosure I
-  succ_mem {x} hx := (hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy).2 x hx
-  mem_of_lt {x y} h hy := isDownwardClosed_downCore.addCore.mulCore y x h hy
-  zero_mem := (hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy).1
-  one_mem := by
-    have h := hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
-    exact zero_add_one (M := V) ▸ h.2 0 h.1
-  add_mem := add_mem_mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
-  mul_mem := mul_mem_mulCore
+def closedCutOfInductive (I : Set V) (hI : IsInductive I) : ClosedCut V :=
+  have h := hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
+  { carrier := cutClosure I
+    succ_mem {x} hx := h.2 x hx
+    mem_of_lt {x y} hxy hy := isDownwardClosed_downCore.addCore.mulCore y x hxy hy
+    zero_mem := h.1
+    one_mem := zero_add_one (M := V) ▸ h.2 0 h.1
+    add_mem := add_mem_mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
+    mul_mem := mul_mem_mulCore }
 
 lemma closedCutOfInductive_subset (hI : IsInductive I) : (closedCutOfInductive I hI).carrier ⊆ I :=
   fun x hx ↦ hx.1.1 x (Or.inl rfl)

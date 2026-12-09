@@ -162,6 +162,7 @@ public import AlphaCentauri.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.Reflection.ISigma
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.Reflection.Provability.Relativized
+public import AlphaCentauri.Reflection.UniformReflection.FiniteAxiomatization
 public import AlphaCentauri.Reflection.UniformReflection.Induction
 public import AlphaCentauri.Reflection.UniformReflection.LeivantOno
 public import AlphaCentauri.Schemata.BoundedInduction

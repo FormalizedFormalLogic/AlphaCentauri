@@ -459,15 +459,7 @@ lemma isGood_numeral (n : ℕ) : IsGood P R (numeral n : V) := by
       obtain ⟨k, hk, rfl⟩ := cobhamLT_numeral_iff_exists.mp he
       by_contra H
       exact h ⟨k, hk, H⟩
-  constructor
-  · intro y hy
-    grind [eq_numeral_of_cobhamLE_numeral]
-  · intro w hw y z u hy hz hu
-    grind [eq_numeral_of_cobhamLE_numeral]
-  · intro y hy
-    grind [eq_numeral_of_cobhamLE_numeral]
-  · intro m hm i j
-    grind [eq_numeral_of_cobhamLE_numeral]
+  constructor <;> grind [eq_numeral_of_cobhamLE_numeral]
 
 variable (hno : ∀ m : V, ¬IsGreatestGood P R m)
 include hno hP

@@ -247,7 +247,7 @@ structure IsModelCode (val : ℕ → W) (j B c : ℕ) : Prop where
   canonical_le {a : ℕ} : IsCanonical val a → a ≤ B
   env_le {n s : ℕ} : n ≤ j + 3 → IsEnv val n s → s ≤ B
   mkPair_le {a b : ℕ} : a ≤ j → b ≤ j → mkPair a b ≤ B
-  fact {k x y z : ℕ} : HasFact c (ORingStructure.numeral k) x y z ↔
+  fact {k x y z : ℕ} : HasFact c (numeral k) x y z ↔
     x ≤ B ∧ y ≤ B ∧ z ≤ B ∧ ModelFact L val j B k x y z
 
 namespace IsModelCode
@@ -255,30 +255,30 @@ namespace IsModelCode
 variable (H : IsModelCode L val j B c)
 include H
 
-lemma domain {a : ℕ} (h : IsCanonical val a) : HasFact c (ORingStructure.numeral 2) a 0 0 :=
+lemma domain {a : ℕ} (h : IsCanonical val a) : HasFact c (numeral 2) a 0 0 :=
   H.fact.mpr ⟨H.canonical_le h, Nat.zero_le _, Nat.zero_le _, h, rfl, rfl⟩
 
 lemma env {n s : ℕ} (hn : n ≤ j + 3) (h : IsEnv val n s) :
-    HasFact c (ORingStructure.numeral 3) n s 0 :=
+    HasFact c (numeral 3) n s 0 :=
   H.fact.mpr ⟨by have := H.le; omega, H.env_le hn h, Nat.zero_le _, hn, h, rfl⟩
 
 lemma sat {n : ℕ} {φ : Semisentence L n} {v : Fin n → ℕ} (h : encode φ + n ≤ j)
     (hv : ∀ i, IsCanonical val (v i)) (hφ : W ⊧/(val ∘ v) φ) :
-    HasFact c (ORingStructure.numeral 4) (encode φ) (envCode v) 0 :=
+    HasFact c (numeral 4) (encode φ) (envCode v) 0 :=
   H.fact.mpr ⟨by have := H.le; omega, H.env_le (n := n) (by omega) ⟨v, hv, rfl⟩, Nat.zero_le _, n,
     φ, v, h, rfl, hv, rfl, hφ, rfl⟩
 
 lemma value {t n s a : ℕ} (ht : t ≤ j) (hn : n ≤ j + 3) (hs : IsEnv val n s)
     (ha : IsCanonical val a) (h : ∀ (n : ℕ) (t' : ClosedSemiterm L n) (v : Fin n → ℕ),
       t = encode t' → s = envCode v → val a = t'.val (val ∘ v) Empty.elim) :
-    HasFact c (ORingStructure.numeral 5) t s a :=
+    HasFact c (numeral 5) t s a :=
   H.fact.mpr ⟨by have := H.le; omega, H.env_le hn hs, H.canonical_le ha, ht, ⟨n, hn, hs⟩, ha, h⟩
 
 lemma values {v n s d k : ℕ} (hv : v ≤ j) (hn : n ≤ j + 3) (hs : IsEnv val n s) (hk : k ≤ v)
     (hd : IsEnv val k d) (h : ∀ (n k : ℕ) (t : Fin k → ClosedSemiterm L n) (w : Fin n → ℕ),
       v = Matrix.vecToNat (fun i ↦ encode (t i)) → s = envCode w →
         ∃ u : Fin k → ℕ, d = envCode u ∧ ∀ i, val (u i) = (t i).val (val ∘ w) Empty.elim) :
-    HasFact c (ORingStructure.numeral 6) v s d :=
+    HasFact c (numeral 6) v s d :=
   H.fact.mpr ⟨by have := H.le; omega, H.env_le hn hs, H.env_le (by omega) hd, hv, ⟨n, hn, hs⟩,
     ⟨k, hk, hd⟩, h⟩
 
@@ -287,7 +287,7 @@ lemma isCertificate₁ [Nonempty W] [Tarski.Structure.Eq L W]
     IsCertificate₁ A (eqCode L) c j := by
   have hjB := H.le
   have hBc := H.lt
-  have hnum (n : ℕ) : (ORingStructure.numeral n : ℕ) = n := by simp
+  have hnum (n : ℕ) : (numeral n : ℕ) = n := by simp
   constructor
   · omega
   · exact H.domain .zero
@@ -407,7 +407,7 @@ lemma isCertificate₃ (hval : IsNaming L val) : IsCertificate₃ c := by
     obtain ⟨-, -, -, n, φ, v, hj, rfl, hv, rfl, hφ, -⟩ := H.fact.mp h
     have hp := nat_isNode_iff.mp hp
     obtain ⟨φ₁, φ₂, rfl, rfl, rfl⟩ := Semiformula.exists_eq_and_of_encode_eq hp
-    have := le_pair (k := ORingStructure.numeral 4) (q := encode φ₁) (r := encode φ₂)
+    have := le_pair (k := numeral 4) (q := encode φ₁) (r := encode φ₂)
     have hφ : W ⊧/(val ∘ v) φ₁ ∧ W ⊧/(val ∘ v) φ₂ := by simpa using hφ
     exact ⟨H.sat (by omega) hv hφ.1, H.sat (by omega) hv hφ.2⟩
   · intro p _ x _ q _ r _ s _ hp hx h
@@ -415,7 +415,7 @@ lemma isCertificate₃ (hval : IsNaming L val) : IsCertificate₃ c := by
     obtain ⟨-, -, -, n, φ, v, hj, rfl, hv, rfl, hφ, -⟩ := H.fact.mp h
     have hp := nat_isNode_iff.mp hp
     obtain ⟨φ₁, φ₂, rfl, rfl, rfl⟩ := Semiformula.exists_eq_or_of_encode_eq hp
-    have := le_pair (k := ORingStructure.numeral 5) (q := encode φ₁) (r := encode φ₂)
+    have := le_pair (k := numeral 5) (q := encode φ₁) (r := encode φ₂)
     have hφ : W ⊧/(val ∘ v) φ₁ ∨ W ⊧/(val ∘ v) φ₂ := by simpa using hφ
     exact hφ.imp (H.sat (by omega) hv) (H.sat (by omega) hv)
   · intro p _ q _ s _ a _ hp h ha
@@ -423,7 +423,7 @@ lemma isCertificate₃ (hval : IsNaming L val) : IsCertificate₃ c := by
     obtain ⟨-, -, -, n, φ, v, hj, rfl, hv, rfl, hφ, -⟩ := H.fact.mp h
     have hp := nat_isNode_iff.mp hp
     obtain ⟨φ, rfl, rfl⟩ := Semiformula.exists_eq_all_of_encode_eq hp
-    have := Nat.right_le_pair (ORingStructure.numeral 6) (encode φ)
+    have := Nat.right_le_pair (numeral 6) (encode φ)
     have hφ : ∀ x, W ⊧/(x :> val ∘ v) φ := by simpa using hφ
     rw [← envCode_cons]
     apply H.sat (by omega)
@@ -433,7 +433,7 @@ lemma isCertificate₃ (hval : IsNaming L val) : IsCertificate₃ c := by
     obtain ⟨-, -, -, n, φ, v, hj, rfl, hv, rfl, hφ, -⟩ := H.fact.mp h
     have hp := nat_isNode_iff.mp hp
     obtain ⟨φ, rfl, rfl⟩ := Semiformula.exists_eq_ex_of_encode_eq hp
-    have := Nat.right_le_pair (ORingStructure.numeral 7) (encode φ)
+    have := Nat.right_le_pair (numeral 7) (encode φ)
     have hφ := hval.witness φ v <| by simpa using hφ
     obtain ⟨a, ha, hac, hae⟩ := exists_isCanonical val (witnessName (encode φ) (envCode v))
     have := H.sat (φ := φ) (v := a :> v) (by omega) (by simpa [Fin.forall_fin_succ] using ⟨hac, hv⟩)
@@ -513,21 +513,8 @@ lemma exists_isCertificate [Nonempty W] [Tarski.Structure.Eq L W] [Finite W] (j 
     env_le {n s} hn h := by have := hC n hn s h; omega
     mkPair_le ha hb := by have := mkPair_le_mkPair ha hb; omega
     fact {k x y z} := by
-      have h : HasFact c k x y z ↔
-          x < c ∧ y < c ∧ z < c ∧ mkPair k (mkPair x (mkPair y z)) ∈ c := by
-        simp [hasFact_iff]
-      rw [show (ORingStructure.numeral k : ℕ) = k by simp, h, hc]
-      constructor
-      · rintro ⟨-, -, -, _, _, _, _, hx, hy, hz, h, e⟩
-        simp only [mkPair_inj] at e
-        obtain ⟨rfl, rfl, rfl, rfl⟩ := e
-        exact ⟨hx, hy, hz, h⟩
-      · rintro ⟨hx, hy, hz, h⟩
-        and_intros
-        · omega
-        · omega
-        · omega
-        · use k, x, y, z }
+      simp [hasFact_iff, hc, mkPair_inj]
+      grind }
   use c
   exact ⟨H.isCertificate₁ hA, H.isCertificate₂ hval, H.isCertificate₃ hval⟩
 

@@ -57,6 +57,10 @@ lemma provable_iterCon_consistent_iff_of_standardProvability_bot_iff {n : ℕ}
   rw [Function.iterate_succ_apply']
   exact ENN_of_E (E_trans h h₁)
 
+lemma weakerThan_iterCon : ∀ n, T ⪯ T.iterCon n
+  | 0 => WeakerThan.refl T
+  | n + 1 => (weakerThan_iterCon n).trans <| WeakerThan.ofSubset Set.subset_union_left
+
 variable [𝗜𝚺₁ ⪯ T]
 
 /-- Provability in the `n`-times iterated-consistency extension of `T` is provability in `T`
@@ -83,6 +87,17 @@ theorem provable_iterCon_iff_not_iterate_standardProvability_bot (n : ℕ) :
     𝗜𝚺₁ ⊢ (T.iterCon n).consistent.val 🡘 ∼(T.standardProvability^[n + 1] ⊥) :=
   provable_iterCon_consistent_iff_of_standardProvability_bot_iff
     (provable_standardProvability_iterCon_iff n ⊥)
+
+lemma inconsistent_iterCon_of_provable_iterate_standardProvability_bot {n : ℕ}
+    (h : T ⊢ T.standardProvability^[n] ⊥) : Inconsistent (T.iterCon n) := by
+  apply inconsistent_of_provable
+  rcases n with _ | n
+  · exact h
+  · have h₁ : T.iterCon (n + 1) ⊢ (T.iterCon n).consistent.val :=
+      by_axm <| Set.mem_union_right _ rfl
+    have h₂ : T ⊢ (T.iterCon n).consistent.val 🡘 ∼(T.standardProvability^[n + 1] ⊥) :=
+      WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n)
+    cl_prover [h₁, (weakerThan_iterCon (n + 1)).pbl h, (weakerThan_iterCon (n + 1)).pbl h₂]
 
 end
 

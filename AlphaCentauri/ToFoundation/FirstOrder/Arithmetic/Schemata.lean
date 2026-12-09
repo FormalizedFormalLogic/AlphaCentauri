@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
 /-!
-# Induction and least number schemata of Arithmetic
+# Induction schemata of arithmetic
 -/
 
 @[expose] public section

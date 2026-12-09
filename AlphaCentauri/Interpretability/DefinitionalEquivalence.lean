@@ -20,12 +20,12 @@ variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 
 Two translations of `L₂` into `T` are equivalent if `T` proves that they have the same domain, and
 that on it they define the same relations and the same graphs of functions.
 -/
-structure Equivalent (π ρ : DirectTranslation T L₂) : Prop where
-  domain : T ⊢ “∀ x, %(π.domain) x ↔ %(ρ.domain) x”
+structure Equivalent (π τ : DirectTranslation T L₂) : Prop where
+  domain : T ⊢ “∀ x, %(π.domain) x ↔ %(τ.domain) x”
   rel {k} (R : L₂.Rel k) :
-    T ⊢ ∀¹* “(⋀ i, %(π.domain) #(i : Fin k)) → (%(π.rel R) ⋯ ↔ %(ρ.rel R) ⋯)”
+    T ⊢ ∀¹* “(⋀ i, %(π.domain) #(i : Fin k)) → (%(π.rel R) ⋯ ↔ %(τ.rel R) ⋯)”
   func {k} (f : L₂.Func k) :
-    T ⊢ ∀¹* “(⋀ i, %(π.domain) #(i : Fin (k + 1))) → (%(π.func f) ⋯ ↔ %(ρ.func f) ⋯)”
+    T ⊢ ∀¹* “(⋀ i, %(π.domain) #(i : Fin (k + 1))) → (%(π.func f) ⋯ ↔ %(τ.func f) ⋯)”
 
 section
 
@@ -100,22 +100,22 @@ theorem provable_translate_translate {n} (φ : Semisentence L₁ n) :
       simpa [models_iff] using this
     intro e
     have : (π.r.Model V)↓[L₂] ⊧* U := π.r.model_models_theory hT
-    let ρ := π.l.comp π.r
+    let τ := π.l.comp π.r
     have h := π.equivalent_id_left
-    have hD (x : V) : ρ.trln.Dom x ↔ (DirectTranslation.id T).Dom x :=
+    have hD (x : V) : τ.trln.Dom x ↔ (DirectTranslation.id T).Dom x :=
       models_domainIff_iff.mp (models_of_provable hT h.domain) x
     choose z hz using fun i ↦ (compDirectTranslation_Dom_iff π.l.trln π.r).mp <|
       (hD <| e i).mpr <| id_Dom <| e i
     have he : e = fun i ↦ ((z i : π.r.Model V) : V) := funext hz
-    let e' (i) : ρ.Model V := ⟨e i, (hD _).mpr <| id_Dom _⟩
+    let e' (i) : τ.Model V := ⟨e i, (hD _).mpr <| id_Dom _⟩
     let e'' (i) : (DirectTranslation.id T).Model V := ⟨e i, id_Dom _⟩
     calc
       _ ↔ (π.l.Model (π.r.Model V)) ⊧/z φ := by
         rw [he]
         exact Model.evalb_translate_iff.trans Model.evalb_translate_iff
-      _ ↔ (ρ.Model V) ⊧/e' φ :=
+      _ ↔ (τ.Model V) ⊧/e' φ :=
         (eval_compDirectTranslation_Model_equiv π.l.trln π.r (fun x ↦ x.elim) hz).symm
-      _ ↔ V ⊧/e (ρ.trln.translate φ) := Model.evalb_translate_iff.symm
+      _ ↔ V ⊧/e (τ.trln.translate φ) := Model.evalb_translate_iff.symm
       _ ↔ V ⊧/e ((DirectTranslation.id T).translate φ) := by
         apply eval_translate_congr
         · intro x

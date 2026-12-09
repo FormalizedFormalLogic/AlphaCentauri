@@ -69,7 +69,7 @@ lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
   obtain ⟨F, hFT, hfin, h⟩ := Theory.exists_finite_subset_weakerThan hΦ this
   have : F ⪯ T := Theory.Proof.weakerThan_of_le hFT
   have : 𝗘𝗤 L₁ ⪯ F := WeakerThan.trans (WeakerThan.ofSubset Set.subset_union_left) h
-  let ρ : DirectTranslation F L₂ := {
+  let τ : DirectTranslation F L₂ := {
     domain := π.trln.domain
     rel := π.trln.rel
     func := π.trln.func
@@ -77,16 +77,16 @@ lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
     func_defined f := h.pbl <| by_axm <|
       Set.mem_union_right _ <| Set.mem_union_right _ ⟨⟨_, f⟩, rfl⟩
     preserve_eq := h.pbl <| by_axm <| by simp [Φ, thm] }
-  have hρ (σ : Sentence L₂) : ρ.translate σ = π.translate σ :=
-    (ρ.ofWeakerThan_translate (T' := T) σ).symm
-  let ρ' : F ⊳ S :=
-    ⟨ρ, fun σ hσ ↦ hρ σ ▸ h.pbl (by_axm <| by simp [Φ, Set.mem_image_of_mem _ hσ])⟩
+  have hτ (σ : Sentence L₂) : τ.translate σ = π.translate σ :=
+    (τ.ofWeakerThan_translate (T' := T) σ).symm
+  let τ' : F ⊳ S :=
+    ⟨τ, fun σ hσ ↦ hτ σ ▸ h.pbl (by_axm <| by simp [Φ, Set.mem_image_of_mem _ hσ])⟩
   use F
   and_intros
   · exact hFT
   · exact hfin
   · use inferInstance
-    exact ⟨ρ'.ofWeakerThanRight⟩
+    exact ⟨τ'.ofWeakerThanRight⟩
 
 /--
 A finitely axiomatizable theory interpreted in a locally finitely satisfiable theory has a finite
@@ -95,11 +95,11 @@ model.
 -/
 lemma hasFiniteModel (hT : T.LocallyFinitelySatisfiable) (hU : FiniteAxiomatizable U) :
     U.HasFiniteModel := by
-  obtain ⟨F, hF, hfin, _, ⟨ρ⟩⟩ := π.exists_finite_subset hU
+  obtain ⟨F, hF, hfin, _, ⟨τ⟩⟩ := π.exists_finite_subset hU
   obtain ⟨V, _, _, _, _, _⟩ := (hT F hF hfin).exists_eq
-  have : Finite (ρ.Model V) := .of_injective _ fun _ _ ↦ DirectTranslation.Model.val_inj_iff.mp
-  use ρ.Model V, inferInstance, inferInstance, inferInstance
-  exact ρ.model_models_theory inferInstance
+  have : Finite (τ.Model V) := .of_injective _ fun _ _ ↦ DirectTranslation.Model.val_inj_iff.mp
+  use τ.Model V, inferInstance, inferInstance, inferInstance
+  exact τ.model_models_theory inferInstance
 
 /--
 A theory interpreted in a locally finitely satisfiable theory is locally finitely satisfiable.

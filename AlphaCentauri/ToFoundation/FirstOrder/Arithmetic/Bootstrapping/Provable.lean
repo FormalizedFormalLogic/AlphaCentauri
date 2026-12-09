@@ -190,6 +190,17 @@ end induction
 
 open FFL.Entailment Bootstrapping.Arithmetic
 
+/-- If `T` proves `∀ x⃗, φ(x⃗) 🡒 ψ(x⃗)`, then the instance of `ψ` by the numerals of `v` is
+internally provable whenever that of `φ` is. -/
+lemma provable_substNumerals_of_provable_imp {φ ψ : ArithmeticSemisentence k}
+    (h : T ⊢ ∀¹* (φ 🡒 ψ)) {v : Fin k → V} (hφ : Provable T (substNumerals (⌜φ⌝ : V) v)) :
+    Provable T (substNumerals (⌜ψ⌝ : V) v) := by
+  have h₁ := tprovable_subst_of_allClosure T (fun i ↦ 𝕹 (v i))
+    (internal_provable_of_outer_provable h)
+  rw [LCWQIsoGödelQuote.imply, Semiformula.substs_imp] at h₁
+  rw [substNumerals_eq_subst] at hφ ⊢
+  exact tprovable_iff_provable.mp (h₁ ⨀ tprovable_iff_provable.mpr hφ)
+
 /-- `∀¹ (∀u < #0 + 1, A u ⋎ ∀x < #0 + 1, B x)`. -/
 noncomputable abbrev allBallOrBall (A B : Semiformula V ℒₒᵣ 1) : Formula V ℒₒᵣ :=
   ∀¹ ((A.subst ![Semiterm.bvar 0]).ball (Semiterm.bvar 0 + 𝕹 1) ⋎

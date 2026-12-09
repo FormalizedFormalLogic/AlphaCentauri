@@ -1,860 +1,474 @@
 module
 
 public import AlphaCentauri.Interpretability.Restriction
-public import AlphaCentauri.Model.Basic
-public import AlphaCentauri.Schemata.RobinsonQPlus
+public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
-/-! # Interpretations in Robinson's arithmetic -/
+/-! # Interpretation of $\mathsf{PA}^-$ in $\mathsf{Q}$ -/
 
 @[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 
-/-! ## Operations on sets of numbers -/
+variable {V : Type*} [ORingStructure V] {a b c d x y z : V}
+
+/--
+Addition of `x` on the right is associative, commutes with the successor on the left, has `0` as
+a left unit, and is cancellable.
+- [Mur24, §6, Theorem 24]
+-/
+@[mk_iff]
+structure IsPreadditive (x : V) : Prop where
+  add_assoc : ∀ u v, u + v + x = u + (v + x)
+  zero_add : 0 + x = x
+  add_one_add : ∀ u, u + 1 + x = u + x + 1
+  add_right_cancel : ∀ u v, u + x = v + x → u = v
+
+/-- The formula defining `IsPreadditive`. -/
+def isPreadditiveDef : ArithmeticSemisentence 1 :=
+  “x. (∀ u v, u + v + x = u + (v + x)) ∧ 0 + x = x ∧ (∀ u, u + 1 + x = u + x + 1) ∧
+    (∀ u v, u + x = v + x → u = v)”
+
+@[simp]
+lemma eval_isPreadditiveDef : V ⊧/![x] isPreadditiveDef ↔ IsPreadditive x := by
+  simp [isPreadditiveDef, isPreadditive_iff]
+
+/--
+`x` is preadditive, and commutes and is comparable with every preadditive element.
+- [Mur24, §6, Theorem 24]
+-/
+@[mk_iff]
+structure IsAdditive (x : V) : Prop extends IsPreadditive x where
+  add_comm : ∀ u, IsPreadditive u → u + x = x + u
+  comparable : ∀ u, IsPreadditive u → ∃ z, z + x = u ∨ z + u = x
+
+/-- The formula defining `IsAdditive`. -/
+def isAdditiveDef : ArithmeticSemisentence 1 :=
+  “x. !isPreadditiveDef x ∧ (∀ u, !isPreadditiveDef u → u + x = x + u) ∧
+    (∀ u, !isPreadditiveDef u → ∃ z, z + x = u ∨ z + u = x)”
+
+@[simp]
+lemma eval_isAdditiveDef : V ⊧/![x] isAdditiveDef ↔ IsAdditive x := by
+  simp [isAdditiveDef, isAdditive_iff]
+
+/--
+`x` is additive, and multiplication by `x` on the right preserves the additive elements,
+distributes over their sums from both sides, and has `0` and `1` as a left zero and a left unit.
+- [Mur24, §6, Theorem 24]
+-/
+@[mk_iff]
+structure IsPremultiplicative (x : V) : Prop extends IsAdditive x where
+  isAdditive_mul : ∀ u, IsAdditive u → IsAdditive (u * x)
+  mul_add : ∀ u v, IsAdditive u → u * (v + x) = u * v + u * x
+  add_mul : ∀ u v, IsAdditive u → IsAdditive v → (u + v) * x = u * x + v * x
+  zero_mul : 0 * x = 0
+  one_mul : 1 * x = x
+
+/-- The formula defining `IsPremultiplicative`. -/
+def isPremultiplicativeDef : ArithmeticSemisentence 1 :=
+  “x. !isAdditiveDef x ∧ (∀ u, !isAdditiveDef u → !isAdditiveDef (u * x)) ∧
+    (∀ u v, !isAdditiveDef u → u * (v + x) = u * v + u * x) ∧
+    (∀ u v, !isAdditiveDef u → !isAdditiveDef v → (u + v) * x = u * x + v * x) ∧
+    0 * x = 0 ∧ 1 * x = x”
+
+@[simp]
+lemma eval_isPremultiplicativeDef : V ⊧/![x] isPremultiplicativeDef ↔ IsPremultiplicative x := by
+  simp [isPremultiplicativeDef, isPremultiplicative_iff]
+
+/--
+Multiplication by `x` on the right is associative.
+- [Mur24, §6, Theorem 24]
+-/
+def IsMulAssoc (x : V) : Prop :=
+  ∀ u v, IsAdditive u → IsPremultiplicative v → u * v * x = u * (v * x)
+
+/-- The formula defining `IsMulAssoc`. -/
+def isMulAssocDef : ArithmeticSemisentence 1 :=
+  “x. ∀ u v, !isAdditiveDef u → !isPremultiplicativeDef v → u * v * x = u * (v * x)”
+
+@[simp]
+lemma eval_isMulAssocDef : V ⊧/![x] isMulAssocDef ↔ IsMulAssoc x := by
+  simp [isMulAssocDef, IsMulAssoc]
+
+/--
+`x` is premultiplicative, and multiplication by `x` on the right is associative and commutative,
+and preserves the premultiplicative elements.
+- [Mur24, §6, Theorem 24]
+-/
+@[mk_iff]
+structure IsMultiplicative (x : V) : Prop extends IsPremultiplicative x where
+  mul_assoc : IsMulAssoc x
+  mul_comm : ∀ u, IsPremultiplicative u → IsMulAssoc u → u * x = x * u
+  isPremultiplicative_mul : ∀ u, IsPremultiplicative u → IsPremultiplicative (u * x)
+
+/-- The formula defining `IsMultiplicative`. -/
+def isMultiplicativeDef : ArithmeticSemisentence 1 :=
+  “x. !isPremultiplicativeDef x ∧ !isMulAssocDef x ∧
+    (∀ u, !isPremultiplicativeDef u → !isMulAssocDef u → u * x = x * u) ∧
+    (∀ u, !isPremultiplicativeDef u → !isPremultiplicativeDef (u * x))”
+
+@[simp]
+lemma eval_isMultiplicativeDef : V ⊧/![x] isMultiplicativeDef ↔ IsMultiplicative x := by
+  simp [isMultiplicativeDef, isMultiplicative_iff]
+
+/--
+`y` is the sum of a successor and `x`.
+- [Mur24, §6, Theorem 24]
+-/
+def LeftLT (x y : V) : Prop := ∃ z, z + 1 + x = y
+
+/-- The formula defining `LeftLT`. -/
+def leftLTDef : ArithmeticSemisentence 2 := “x y. ∃ z, z + 1 + x = y”
+
+@[simp]
+lemma eval_leftLTDef : V ⊧/![x, y] leftLTDef ↔ LeftLT x y := by
+  simp [leftLTDef, LeftLT]
+
+namespace IsPreadditive
+
+protected lemma add (hx : IsPreadditive x) (hy : IsPreadditive y) : IsPreadditive (x + y) where
+  add_assoc u v := by simp only [← hy.add_assoc, hx.add_assoc]
+  zero_add := by rw [← hy.add_assoc, hx.zero_add]
+  add_one_add u := by simp only [← hy.add_assoc, hx.add_one_add, hy.add_one_add]
+  add_right_cancel u v h := by
+    rw [← hy.add_assoc, ← hy.add_assoc] at h
+    exact hx.add_right_cancel _ _ <| hy.add_right_cancel _ _ h
+
+lemma of_add (hx : IsPreadditive x) (h : IsPreadditive (z + x)) : IsPreadditive z where
+  add_assoc u v := hx.add_right_cancel _ _ <| by
+    simp only [hx.add_assoc]
+    rw [← hx.add_assoc v z, hx.add_assoc, h.add_assoc]
+  zero_add := hx.add_right_cancel _ _ <| by rw [hx.add_assoc, h.zero_add]
+  add_one_add u := hx.add_right_cancel _ _ <| by
+    rw [hx.add_assoc, h.add_one_add, hx.add_one_add, hx.add_assoc]
+  add_right_cancel u v huv := h.add_right_cancel _ _ <| by
+    rw [← hx.add_assoc, ← hx.add_assoc, huv]
+
+end IsPreadditive
+
+namespace IsAdditive
+
+protected lemma add (hx : IsAdditive x) (hy : IsAdditive y) : IsAdditive (x + y) where
+  toIsPreadditive := hx.toIsPreadditive.add hy.toIsPreadditive
+  add_comm u hu := by
+    rw [← hy.add_assoc, hx.add_comm u hu, hy.add_assoc, hy.add_comm u hu, hu.add_assoc]
+  comparable u hu := by
+    obtain ⟨w, rfl | rfl⟩ := hy.comparable u hu
+    · obtain ⟨v, rfl | rfl⟩ := hx.comparable w <| hy.toIsPreadditive.of_add hu <;>
+        use v <;> simp [hy.add_assoc]
+    · use x + w
+      simp [hu.add_assoc]
+
+lemma of_add (hx : IsAdditive x) (h : IsAdditive (z + x)) : IsAdditive z where
+  toIsPreadditive := hx.toIsPreadditive.of_add h.toIsPreadditive
+  add_comm u hu := hx.add_right_cancel _ _ <| by
+    rw [hx.add_assoc, hx.add_assoc, hx.add_comm u hu, ← hu.add_assoc, h.add_comm u hu]
+  comparable u hu := by
+    obtain ⟨w, hw | hw⟩ := h.comparable (u + x) (hu.add hx.toIsPreadditive)
+    · use w
+      exact Or.inl <| hx.add_right_cancel _ _ <| by rw [hx.add_assoc, hw]
+    · use w
+      exact Or.inr <| hx.add_right_cancel _ _ <| by rw [hx.add_assoc, hw]
+
+lemma add_add_add_comm (hb : IsPreadditive b) (hc : IsAdditive c) (hd : IsPreadditive d) (a : V) :
+    a + b + (c + d) = a + c + (b + d) := by
+  rw [← hd.add_assoc, hc.add_assoc, hc.add_comm b hb, ← hb.add_assoc, hd.add_assoc]
+
+end IsAdditive
+
+protected lemma IsMultiplicative.mul (hx : IsMultiplicative x) (hy : IsMultiplicative y) :
+    IsMultiplicative (x * y) where
+  toIsPremultiplicative := hy.isPremultiplicative_mul x hx.toIsPremultiplicative
+  mul_assoc u v hu hv := by
+    rw [← hy.mul_assoc _ x (hv.isAdditive_mul u hu) hx.toIsPremultiplicative,
+      hx.mul_assoc u v hu hv, hy.mul_assoc u _ hu (hx.isPremultiplicative_mul v hv),
+      hy.mul_assoc v x hv.toIsAdditive hx.toIsPremultiplicative]
+  mul_comm u hu hu' := by
+    rw [← hy.mul_assoc u x hu.toIsAdditive hx.toIsPremultiplicative, hx.mul_comm u hu hu',
+      hy.mul_assoc x u hx.toIsAdditive hu, hy.mul_comm u hu hu',
+      hu' x y hx.toIsAdditive hy.toIsPremultiplicative]
+  isPremultiplicative_mul u hu := by
+    rw [← hy.mul_assoc u x hu.toIsAdditive hx.toIsPremultiplicative]
+    exact hy.isPremultiplicative_mul _ <| hx.isPremultiplicative_mul u hu
 
 section
 
-variable {V : Type*} [ORingStructure V]
+variable [V↓[ℒₒᵣ] ⊧* 𝗤]
 
-/-- A set containing `0` and closed under the successor. -/
-def IsInductive (I : Set V) : Prop := 0 ∈ I ∧ ∀ x ∈ I, x + 1 ∈ I
+namespace IsPreadditive
 
-/-- A set closed under the predecessor. -/
-def IsPredecessorClosed (I : Set V) : Prop := ∀ x, x + 1 ∈ I → x ∈ I
+protected lemma zero : IsPreadditive (0 : V) := by constructor <;> simp
 
-/-- The elements of `I` whose right summands all lie in `I`. -/
-def rightSummandCore (I : Set V) : Set V := {x | x ∈ I ∧ ∀ c y, c + y = x → y ∈ I}
+protected lemma one : IsPreadditive (1 : V) where
+  add_assoc u v := (Arithmetic.add_succ u v).symm
+  zero_add := zero_add_one
+  add_one_add _ := rfl
+  add_right_cancel _ _ := succ_inj
 
-/-- The elements of `I` which keep `I` closed when added on the right. -/
-def addCore (I : Set V) : Set V := {x | x ∈ I ∧ ∀ y ∈ I, y + x ∈ I}
+end IsPreadditive
 
-/-- The elements `y` of `I` such that `c + y ∈ I` implies `c ∈ I`. -/
-def subtractCore (I : Set V) : Set V := {y | y ∈ I ∧ ∀ c, c + y ∈ I → c ∈ I}
+namespace IsAdditive
 
-/-- The elements of `I` which keep `I` closed when multiplied on the right. -/
-def mulCore (I : Set V) : Set V := {x | x ∈ I ∧ ∀ y ∈ I, y * x ∈ I}
+protected lemma zero : IsAdditive (0 : V) where
+  toIsPreadditive := .zero
+  add_comm u hu := by rw [hu.zero_add, Arithmetic.add_zero]
+  comparable u _ := by
+    use u
+    simp
 
-/-- The elements all of whose predecessors under `<` and itself lie in `I`. -/
-def downCore (I : Set V) : Set V := {x | ∀ y, y = x ∨ y < x → y ∈ I}
+protected lemma one : IsAdditive (1 : V) where
+  toIsPreadditive := .one
+  add_comm u hu := by
+    nth_rw 2 [← zero_add_one]
+    rw [hu.add_one_add, hu.zero_add]
+  comparable u _ := by
+    rcases zero_or_succ u with rfl | ⟨z, rfl⟩
+    · use 1
+      simp
+    · use z
+      exact .inl rfl
 
-/-- `mulCore (addCore (downCore I))`.
-- [HP98, Lemma V.5.9, Lemma V.5.10] -/
-def cutClosure (I : Set V) : Set V := mulCore <| addCore <| downCore I
+end IsAdditive
 
-/-- The formula defining `rightSummandCore` of the set defined by `φ`. -/
-def rightSummandCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
-  “x. !φ x ∧ ∀ c y, c + y = x → !φ y”
+lemma mul_one_of_zero_add (hx : 0 + x = x) : x * 1 = x := by
+  rw [← zero_add_one, Arithmetic.mul_succ, Arithmetic.mul_zero, hx]
 
-/-- The formula defining `addCore` of the set defined by `φ`. -/
-def addCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
-  “x. !φ x ∧ ∀ y, !φ y → !φ (y + x)”
+namespace IsPremultiplicative
 
-/-- The formula defining `subtractCore` of the set defined by `φ`. -/
-def subtractCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
-  “y. !φ y ∧ ∀ c, !φ (c + y) → !φ c”
+protected lemma zero : IsPremultiplicative (0 : V) where
+  toIsAdditive := .zero
+  isAdditive_mul u _ := by simpa using IsAdditive.zero
+  mul_add u v _ := by simp
+  add_mul u v _ _ := by simp
+  zero_mul := by simp
+  one_mul := by simp
 
-/-- The formula defining `mulCore` of the set defined by `φ`. -/
-def mulCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
-  “x. !φ x ∧ ∀ y, !φ y → !φ (y * x)”
+protected lemma one : IsPremultiplicative (1 : V) where
+  toIsAdditive := .one
+  isAdditive_mul u hu := by rwa [mul_one_of_zero_add hu.zero_add]
+  mul_add u v hu := by rw [mul_one_of_zero_add hu.zero_add, Arithmetic.mul_succ]
+  add_mul u v hu hv := by simp only [mul_one_of_zero_add, (hu.add hv).zero_add, hu.zero_add,
+    hv.zero_add]
+  zero_mul := by simp
+  one_mul := by simp
 
-/-- The formula defining `downCore` of the set defined by `φ`. -/
-def downCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
-  “x. ∀ y, y = x ∨ y < x → !φ y”
+protected lemma add (hx : IsPremultiplicative x) (hy : IsPremultiplicative y) :
+    IsPremultiplicative (x + y) where
+  toIsAdditive := hx.toIsAdditive.add hy.toIsAdditive
+  isAdditive_mul u hu := by
+    rw [hy.mul_add u x hu]
+    exact (hx.isAdditive_mul u hu).add <| hy.isAdditive_mul u hu
+  mul_add u v hu := by
+    rw [← hy.add_assoc, hy.mul_add u _ hu, hx.mul_add u v hu, hy.mul_add u x hu,
+      (hy.isAdditive_mul u hu).add_assoc]
+  add_mul u v hu hv := by
+    rw [hy.mul_add _ x (hu.add hv), hy.mul_add u x hu, hy.mul_add v x hv, hx.add_mul u v hu hv,
+      hy.add_mul u v hu hv, IsAdditive.add_add_add_comm (hx.isAdditive_mul v hv).toIsPreadditive
+        (hy.isAdditive_mul u hu) (hy.isAdditive_mul v hv).toIsPreadditive]
+  zero_mul := by rw [hy.mul_add 0 x .zero, hx.zero_mul, hy.zero_mul, Arithmetic.add_zero]
+  one_mul := by rw [hy.mul_add 1 x .one, hx.one_mul, hy.one_mul]
 
-/-- The formula defining `cutClosure` of the set defined by `φ`. -/
-def cutClosureFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
-  mulCoreFormula <| addCoreFormula <| downCoreFormula φ
-
-variable (φ : ArithmeticSemisentence 1)
-
-@[simp]
-lemma setOf_rightSummandCoreFormula :
-    {x : V | V ⊧/![x] (rightSummandCoreFormula φ)} = rightSummandCore {x | V ⊧/![x] φ} := by
-  ext; simp [rightSummandCoreFormula, rightSummandCore]
-
-@[simp]
-lemma setOf_addCoreFormula : {x : V | V ⊧/![x] (addCoreFormula φ)} = addCore {x | V ⊧/![x] φ} := by
-  ext; simp [addCoreFormula, addCore]
-
-@[simp]
-lemma setOf_subtractCoreFormula :
-    {x : V | V ⊧/![x] (subtractCoreFormula φ)} = subtractCore {x | V ⊧/![x] φ} := by
-  ext; simp [subtractCoreFormula, subtractCore]
-
-@[simp]
-lemma setOf_mulCoreFormula : {x : V | V ⊧/![x] (mulCoreFormula φ)} = mulCore {x | V ⊧/![x] φ} := by
-  ext; simp [mulCoreFormula, mulCore]
-
-@[simp]
-lemma setOf_downCoreFormula :
-    {x : V | V ⊧/![x] (downCoreFormula φ)} = downCore {x | V ⊧/![x] φ} := by
-  ext; simp [downCoreFormula, downCore]
-
-@[simp]
-lemma setOf_cutClosureFormula :
-    {x : V | V ⊧/![x] (cutClosureFormula φ)} = cutClosure {x | V ⊧/![x] φ} := by
-  simp [cutClosureFormula, cutClosure]
-
-lemma IsInductive.rightSummandCore [V↓[ℒₒᵣ] ⊧* 𝗤] {I : Set V} (hI : IsInductive I) :
-    IsInductive (rightSummandCore I) := by
+lemma of_add (hx : IsPremultiplicative x) (h : IsPremultiplicative (z + x)) :
+    IsPremultiplicative z := by
+  have hz (u) (hu : IsAdditive u) : IsAdditive (u * z) :=
+    (hx.isAdditive_mul u hu).of_add <| by
+      rw [← hx.mul_add u z hu]
+      exact h.isAdditive_mul u hu
   constructor
-  · constructor
-    · exact hI.1
-    · intro c y h
-      rw [(eq_zero_of_eq_add_zero h).2]
-      exact hI.1
-  · rintro x ⟨hx, hxs⟩
-    constructor
-    · exact hI.2 x hx
-    · intro c y h
-      rcases zero_or_succ y with rfl | ⟨y, rfl⟩
-      · exact hI.1
-      · rw [Arithmetic.add_succ] at h
-        exact hI.2 y (hxs c y (succ_inj h))
+  · exact hx.toIsAdditive.of_add h.toIsAdditive
+  · exact hz
+  · intro u v hu
+    apply (hx.isAdditive_mul u hu).add_right_cancel
+    rw [← hx.mul_add u _ hu, hx.add_assoc, h.mul_add u v hu, hx.mul_add u z hu,
+      (hx.isAdditive_mul u hu).add_assoc]
+  · intro u v hu hv
+    apply (hx.isAdditive_mul _ (hu.add hv)).add_right_cancel
+    rw [← hx.mul_add _ z (hu.add hv), h.add_mul u v hu hv, hx.mul_add u z hu, hx.mul_add v z hv,
+      hx.add_mul u v hu hv, IsAdditive.add_add_add_comm (hx.isAdditive_mul u hu).toIsPreadditive
+        (hz v hv) (hx.isAdditive_mul v hv).toIsPreadditive]
+  · have h₁ := hx.mul_add 0 z .zero
+    rwa [h.zero_mul, hx.zero_mul, Arithmetic.add_zero, eq_comm] at h₁
+  · apply hx.add_right_cancel
+    have h₁ := hx.mul_add 1 z .one
+    rwa [h.one_mul, hx.one_mul, eq_comm] at h₁
+
+end IsPremultiplicative
+
+namespace IsMultiplicative
+
+protected lemma zero : IsMultiplicative (0 : V) where
+  toIsPremultiplicative := .zero
+  mul_assoc u v _ _ := by simp
+  mul_comm u hu _ := by simp [hu.zero_mul]
+  isPremultiplicative_mul u _ := by simpa using IsPremultiplicative.zero
+
+protected lemma one : IsMultiplicative (1 : V) where
+  toIsPremultiplicative := .one
+  mul_assoc u v hu hv := by
+    rw [mul_one_of_zero_add hv.zero_add, mul_one_of_zero_add (hv.isAdditive_mul u hu).zero_add]
+  mul_comm u hu _ := by rw [mul_one_of_zero_add hu.zero_add, hu.one_mul]
+  isPremultiplicative_mul u hu := by rwa [mul_one_of_zero_add hu.zero_add]
+
+protected lemma add (hx : IsMultiplicative x) (hy : IsMultiplicative y) :
+    IsMultiplicative (x + y) where
+  toIsPremultiplicative := hx.toIsPremultiplicative.add hy.toIsPremultiplicative
+  mul_assoc u v hu hv := by
+    rw [hy.mul_add _ x (hv.isAdditive_mul u hu), hy.mul_add v x hv.toIsAdditive,
+      (hy.isPremultiplicative_mul v hv).mul_add u _ hu, hx.mul_assoc u v hu hv,
+      hy.mul_assoc u v hu hv]
+  mul_comm u hu hu' := by
+    rw [hy.mul_add u x hu.toIsAdditive, hu.add_mul x y hx.toIsAdditive hy.toIsAdditive,
+      hx.mul_comm u hu hu', hy.mul_comm u hu hu']
+  isPremultiplicative_mul u hu := by
+    rw [hy.mul_add u x hu.toIsAdditive]
+    exact (hx.isPremultiplicative_mul u hu).add <| hy.isPremultiplicative_mul u hu
+
+lemma of_add (hx : IsMultiplicative x) (h : IsMultiplicative (z + x)) : IsMultiplicative z where
+  toIsPremultiplicative := hx.toIsPremultiplicative.of_add h.toIsPremultiplicative
+  mul_assoc u v hu hv := by
+    apply (hx.isAdditive_mul _ (hv.isAdditive_mul u hu)).add_right_cancel
+    rw [← hx.mul_add _ z (hv.isAdditive_mul u hu), h.mul_assoc u v hu hv,
+      hx.mul_add v z hv.toIsAdditive, (hx.isPremultiplicative_mul v hv).mul_add u _ hu,
+      hx.mul_assoc u v hu hv]
+  mul_comm u hu hu' := by
+    apply (hx.isAdditive_mul u hu.toIsAdditive).add_right_cancel
+    rw [← hx.mul_add u z hu.toIsAdditive, h.mul_comm u hu hu', hx.mul_comm u hu hu',
+      hu.add_mul z x (hx.toIsAdditive.of_add h.toIsAdditive) hx.toIsAdditive]
+  isPremultiplicative_mul u hu := by
+    apply (hx.isPremultiplicative_mul u hu).of_add
+    rw [← hx.mul_add u z hu.toIsAdditive]
+    exact h.isPremultiplicative_mul u hu
+
+end IsMultiplicative
 
 end
-
-/-! ## Cuts in $\mathsf{Q}^+$ -/
-
-section
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗤⁺] {I : Set V} {x y z : V}
-
-/-- A set closed downward under `<`. -/
-def IsDownwardClosed (I : Set V) : Prop := ∀ x y, y < x → x ∈ I → y ∈ I
-
-lemma IsInductive.downCore (hI : IsInductive I) : IsInductive (downCore I) := by
-  constructor
-  · rintro y (rfl | hy)
-    · exact hI.1
-    · exact absurd hy not_le_zero
-  · intro x hx y hy
-    rcases hy with rfl | hy
-    · exact hI.2 x (hx x (Or.inl rfl))
-    · exact hx y (RobinsonQPlus.eq_or_lt_of_lt_succ hy)
-
-lemma isDownwardClosed_downCore : IsDownwardClosed (downCore I) := by
-  intro x z hz hx y hy
-  rcases hy with rfl | hy
-  · exact hx y (Or.inr hz)
-  · exact hx y (Or.inr (RobinsonQPlus.lt_trans hy hz))
-
-lemma IsInductive.addCore (hI : IsInductive I) : IsInductive (addCore I) := by
-  constructor
-  · apply And.intro <| hI.1
-    intro y hy
-    simpa using hy
-  · rintro x ⟨hx, hxs⟩
-    apply And.intro <| hI.2 x hx
-    intro y hy
-    rw [Arithmetic.add_succ]
-    exact hI.2 _ (hxs y hy)
-
-lemma add_mem_addCore (hx : x ∈ addCore I) (hy : y ∈ addCore I) : x + y ∈ addCore I := by
-  apply And.intro <| hy.2 x hx.1
-  intro z hz
-  rw [← RobinsonQPlus.add_assoc]
-  exact hy.2 _ (hx.2 z hz)
-
-lemma IsDownwardClosed.addCore (hI : IsDownwardClosed I) : IsDownwardClosed (addCore I) := by
-  rintro x z hz ⟨hx, hxs⟩
-  apply And.intro <| hI x z hz hx
-  intro y hy
-  exact hI _ _ (RobinsonQPlus.add_lt_add_left hz y) (hxs y hy)
-
-lemma IsInductive.mulCore (hI : IsInductive I) (hadd : ∀ x ∈ I, ∀ y ∈ I, x + y ∈ I) :
-    IsInductive (mulCore I) := by
-  constructor
-  · apply And.intro <| hI.1
-    intro y _
-    simpa using hI.1
-  · rintro x ⟨hx, hxs⟩
-    apply And.intro <| hI.2 x hx
-    intro y hy
-    rw [Arithmetic.mul_succ]
-    exact hadd _ (hxs y hy) _ hy
-
-lemma add_mem_mulCore (hadd : ∀ x ∈ I, ∀ y ∈ I, x + y ∈ I) (hx : x ∈ mulCore I)
-    (hy : y ∈ mulCore I) : x + y ∈ mulCore I := by
-  apply And.intro <| hadd _ hx.1 _ hy.1
-  intro z hz
-  rw [RobinsonQPlus.mul_add]
-  exact hadd _ (hx.2 z hz) _ (hy.2 z hz)
-
-lemma mul_mem_mulCore (hx : x ∈ mulCore I) (hy : y ∈ mulCore I) : x * y ∈ mulCore I := by
-  apply And.intro <| hy.2 x hx.1
-  intro z hz
-  rw [← RobinsonQPlus.mul_assoc]
-  exact hy.2 _ (hx.2 z hz)
-
-lemma IsDownwardClosed.mulCore (hI : IsDownwardClosed I) : IsDownwardClosed (mulCore I) := by
-  rintro x z hz ⟨hx, hxs⟩
-  apply And.intro <| hI x z hz hx
-  intro y hy
-  obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp hz
-  have h := hxs y hy
-  rw [show c + (z + 1) = z + (c + 1) by ac_rfl, RobinsonQPlus.mul_add] at h
-  by_cases hc : y * (c + 1) = 0
-  · simpa [hc] using h
-  · exact hI _ _ (RobinsonQPlus.lt_add_of_ne_zero hc) h
-
-/-- The closed cut `cutClosure I` of an inductive set `I`.
-- [HP98, Lemma V.5.9, Lemma V.5.10] -/
-def closedCutOfInductive (I : Set V) (hI : IsInductive I) : ClosedCut V where
-  carrier := cutClosure I
-  succ_mem {x} hx := (hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy).2 x hx
-  mem_of_lt {x y} h hy := isDownwardClosed_downCore.addCore.mulCore y x h hy
-  zero_mem := (hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy).1
-  one_mem := by
-    have h := hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
-    exact zero_add_one (M := V) ▸ h.2 0 h.1
-  add_mem := add_mem_mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
-  mul_mem := mul_mem_mulCore
-
-lemma closedCutOfInductive_subset (hI : IsInductive I) : (closedCutOfInductive I hI).carrier ⊆ I :=
-  fun x hx ↦ hx.1.1 x (Or.inl rfl)
-
-end
-
-/-! ## $\mathsf{Q}^+$ in $\mathsf{Q}$ -/
-
-namespace RobinsonQPlus
-
-section
-
-variable {V : Type*} [ORingStructure V]
-
-/-- The elements `x` with `0 + x = x`. -/
-def zeroAddSet : Set V := {x | 0 + x = x}
-
-/-- The elements `x` with `(y + 1) + x = (y + x) + 1` for every `y`. -/
-def succAddSet : Set V := {x | ∀ y, (y + 1) + x = (y + x) + 1}
-
-/-- The elements `z` with `(x + y) + z = x + (y + z)` for all `x` and `y`. -/
-def addAssocSet : Set V := {z | ∀ x y, (x + y) + z = x + (y + z)}
-
-/-- The elements commuting with every element of `zeroAddSet ∩ succAddSet`. -/
-def addCommSet : Set V := {y | ∀ x ∈ zeroAddSet, x ∈ succAddSet → x + y = y + x}
-
-/-- The elements `z` with `x * (y + z) = x * y + x * z` for every `x ∈ addAssocSet` and every
-`y`. -/
-def distribSet : Set V := {z | ∀ x ∈ addAssocSet, ∀ y, x * (y + z) = x * y + x * z}
-
-/-- The elements `z` with `(x * y) * z = x * (y * z)` for every `x ∈ addAssocSet` and
-`y ∈ distribSet`. -/
-def mulAssocSet : Set V := {z | ∀ x ∈ addAssocSet, ∀ y ∈ distribSet, (x * y) * z = x * (y * z)}
-
-/-- The intersection of `zeroAddSet`, `succAddSet`, `addAssocSet`, `addCommSet`, `distribSet` and
-`mulAssocSet`. -/
-def baseSet : Set V := {x | x ∈ zeroAddSet ∧ x ∈ succAddSet ∧ x ∈ addAssocSet ∧ x ∈ addCommSet ∧
-  x ∈ distribSet ∧ x ∈ mulAssocSet}
-
-/-- The elements of `baseSet` all of whose right summands lie in `baseSet` together with their
-right summands. -/
-def summandClosedSet : Set V := rightSummandCore <| rightSummandCore baseSet
-
-def addClosedSet : Set V := addCore summandClosedSet
-
-def subtractClosedSet : Set V := subtractCore addClosedSet
-
-/-- The domain of the interpretation of $\mathsf{Q}^+$ in $\mathsf{Q}$.
-- [HP98, Lemma V.5.8] -/
-def domain : Set V := mulCore subtractClosedSet
-
-/-- The formula defining `zeroAddSet`. -/
-def zeroAddFormula : ArithmeticSemisentence 1 := “x. 0 + x = x”
-
-/-- The formula defining `succAddSet`. -/
-def succAddFormula : ArithmeticSemisentence 1 := “x. ∀ y, (y + 1) + x = (y + x) + 1”
-
-/-- The formula defining `addAssocSet`. -/
-def addAssocFormula : ArithmeticSemisentence 1 := “z. ∀ x y, (x + y) + z = x + (y + z)”
-
-/-- The formula defining `addCommSet`. -/
-def addCommFormula : ArithmeticSemisentence 1 :=
-  “y. ∀ x, !zeroAddFormula x → !succAddFormula x → x + y = y + x”
-
-/-- The formula defining `distribSet`. -/
-def distribFormula : ArithmeticSemisentence 1 :=
-  “z. ∀ x, !addAssocFormula x → ∀ y, x * (y + z) = x * y + x * z”
-
-/-- The formula defining `mulAssocSet`. -/
-def mulAssocFormula : ArithmeticSemisentence 1 :=
-  “z. ∀ x, !addAssocFormula x → ∀ y, !distribFormula y → (x * y) * z = x * (y * z)”
-
-/-- The formula defining `baseSet`. -/
-def baseFormula : ArithmeticSemisentence 1 :=
-  “x. !zeroAddFormula x ∧ !succAddFormula x ∧ !addAssocFormula x ∧ !addCommFormula x ∧
-    !distribFormula x ∧ !mulAssocFormula x”
-
-/-- The formula defining `domain`. -/
-def domainFormula : ArithmeticSemisentence 1 :=
-  mulCoreFormula <| subtractCoreFormula <| addCoreFormula <| rightSummandCoreFormula <|
-    rightSummandCoreFormula baseFormula
-
-variable {x : V}
-
-@[simp]
-lemma eval_zeroAddFormula : V ⊧/![x] zeroAddFormula ↔ x ∈ zeroAddSet := by
-  simp [zeroAddFormula, zeroAddSet]
-
-@[simp]
-lemma eval_succAddFormula : V ⊧/![x] succAddFormula ↔ x ∈ succAddSet := by
-  simp [succAddFormula, succAddSet]
-
-@[simp]
-lemma eval_addAssocFormula : V ⊧/![x] addAssocFormula ↔ x ∈ addAssocSet := by
-  simp [addAssocFormula, addAssocSet]
-
-@[simp]
-lemma eval_addCommFormula : V ⊧/![x] addCommFormula ↔ x ∈ addCommSet := by
-  simp [addCommFormula, addCommSet]
-
-@[simp]
-lemma eval_distribFormula : V ⊧/![x] distribFormula ↔ x ∈ distribSet := by
-  simp [distribFormula, distribSet]
-
-@[simp]
-lemma eval_mulAssocFormula : V ⊧/![x] mulAssocFormula ↔ x ∈ mulAssocSet := by
-  simp [mulAssocFormula, mulAssocSet]
-
-@[simp]
-lemma eval_domainFormula : V ⊧/![x] domainFormula ↔ x ∈ domain := by
-  have h : {x : V | V ⊧/![x] baseFormula} = baseSet := by
-    ext
-    simp [baseFormula, baseSet]
-  have h₁ : {x : V | V ⊧/![x] domainFormula} = domain := by
-    simp [domainFormula, domain, subtractClosedSet, addClosedSet, summandClosedSet, h]
-  exact Set.ext_iff.mp h₁ x
-
-variable [V↓[ℒₒᵣ] ⊧* 𝗤] {y z : V}
-
-lemma isInductive_zeroAddSet : IsInductive (zeroAddSet : Set V) := by
-  constructor
-  · exact Arithmetic.add_zero
-  · intro x hx
-    simp only [zeroAddSet, Set.mem_ofPred_eq, Arithmetic.add_succ] at hx ⊢
-    rw [hx]
-
-lemma isPredecessorClosed_zeroAddSet : IsPredecessorClosed (zeroAddSet : Set V) := by
-  intro x hx
-  simp only [zeroAddSet, Set.mem_ofPred_eq, Arithmetic.add_succ] at hx ⊢
-  exact succ_inj hx
-
-lemma isInductive_succAddSet : IsInductive (succAddSet : Set V) := by
-  constructor
-  · intro y
-    simp
-  · intro x hx y
-    rw [Arithmetic.add_succ, hx, Arithmetic.add_succ]
-
-lemma isPredecessorClosed_succAddSet : IsPredecessorClosed (succAddSet : Set V) := by
-  intro x hx y
-  have h := hx y
-  rw [Arithmetic.add_succ, Arithmetic.add_succ] at h
-  exact succ_inj h
-
-lemma isInductive_addAssocSet : IsInductive (addAssocSet : Set V) := by
-  constructor
-  · intro x y
-    simp
-  · intro z hz x y
-    simp only [Arithmetic.add_succ, hz x y]
-
-lemma isInductive_addCommSet : IsInductive (addCommSet : Set V) := by
-  constructor
-  · intro x hx _
-    simpa using hx.symm
-  · intro y hy x hx₁ hx₂
-    rw [Arithmetic.add_succ, hy x hx₁ hx₂, hx₂]
-
-lemma isInductive_distribSet : IsInductive (distribSet : Set V) := by
-  constructor
-  · intro x _ y
-    simp
-  · intro z hz x hx y
-    simp only [Arithmetic.add_succ, Arithmetic.mul_succ, hz x hx y, hx (x * y) (x * z)]
-
-lemma isInductive_mulAssocSet : IsInductive (mulAssocSet : Set V) := by
-  constructor
-  · intro x _ y _
-    simp
-  · intro z hz x hx y hy
-    simp only [Arithmetic.mul_succ, hz x hx y hy, hy x hx]
-
-lemma isInductive_baseSet : IsInductive (baseSet : Set V) := by
-  constructor
-  · exact ⟨isInductive_zeroAddSet.1, isInductive_succAddSet.1, isInductive_addAssocSet.1,
-      isInductive_addCommSet.1, isInductive_distribSet.1, isInductive_mulAssocSet.1⟩
-  · rintro x ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩
-    exact ⟨isInductive_zeroAddSet.2 x h₁, isInductive_succAddSet.2 x h₂,
-      isInductive_addAssocSet.2 x h₃, isInductive_addCommSet.2 x h₄,
-      isInductive_distribSet.2 x h₅, isInductive_mulAssocSet.2 x h₆⟩
-
-lemma isInductive_summandClosedSet : IsInductive (summandClosedSet : Set V) :=
-  isInductive_baseSet.rightSummandCore.rightSummandCore
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma mem_summandClosedSet_of_add_mem {c : V} (h : c + y ∈ summandClosedSet) :
-    y ∈ summandClosedSet := by
-  have hy : y ∈ rightSummandCore baseSet := h.2 c y rfl
-  apply And.intro <| hy
-  intro d w hw
-  have h₁ : (c + d) + w = c + y := by rw [← hw]; exact (hy.2 d w hw).2.2.1 c d
-  exact h.2 (c + d) w h₁
-
-lemma isPredecessorClosed_summandClosedSet : IsPredecessorClosed (summandClosedSet : Set V) := by
-  intro x hx
-  obtain ⟨h₁, h₂, -⟩ := hx.1.1
-  have h₃ := isPredecessorClosed_zeroAddSet x h₁
-  have h₄ : 1 + x = x + 1 := by
-    simpa [show (0 : V) + x = x from h₃] using isPredecessorClosed_succAddSet x h₂ 0
-  exact mem_summandClosedSet_of_add_mem (c := 1) (h₄ ▸ hx)
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma mem_addAssocSet_of_mem_summandClosedSet (h : x ∈ summandClosedSet) : x ∈ addAssocSet :=
-  h.1.1.2.2.1
-
-lemma isInductive_addClosedSet : IsInductive (addClosedSet : Set V) := by
-  constructor
-  · apply And.intro <| isInductive_summandClosedSet.1
-    intro y hy
-    simpa using hy
-  · rintro x ⟨hx, hxs⟩
-    apply And.intro <| isInductive_summandClosedSet.2 x hx
-    intro y hy
-    rw [Arithmetic.add_succ]
-    exact isInductive_summandClosedSet.2 _ (hxs y hy)
-
-lemma isPredecessorClosed_addClosedSet : IsPredecessorClosed (addClosedSet : Set V) := by
-  rintro x ⟨hx, hxs⟩
-  apply And.intro <| isPredecessorClosed_summandClosedSet x hx
-  intro y hy
-  apply isPredecessorClosed_summandClosedSet
-  rw [← Arithmetic.add_succ]
-  exact hxs y hy
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma add_mem_addClosedSet (hx : x ∈ addClosedSet) (hy : y ∈ addClosedSet) :
-    x + y ∈ addClosedSet := by
-  apply And.intro <| hy.2 x hx.1
-  intro z hz
-  rw [← mem_addAssocSet_of_mem_summandClosedSet hy.1 z x]
-  exact hy.2 _ (hx.2 z hz)
-
-lemma isInductive_subtractClosedSet : IsInductive (subtractClosedSet : Set V) := by
-  constructor
-  · apply And.intro <| isInductive_addClosedSet.1
-    intro c hc
-    simpa using hc
-  · rintro y ⟨hy, hys⟩
-    apply And.intro <| isInductive_addClosedSet.2 y hy
-    intro c hc
-    rw [Arithmetic.add_succ] at hc
-    exact hys c (isPredecessorClosed_addClosedSet _ hc)
-
-lemma isPredecessorClosed_subtractClosedSet :
-    IsPredecessorClosed (subtractClosedSet : Set V) := by
-  rintro y ⟨hy, hys⟩
-  apply And.intro <| isPredecessorClosed_addClosedSet y hy
-  intro c hc
-  apply hys c
-  rw [Arithmetic.add_succ]
-  exact isInductive_addClosedSet.2 _ hc
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma add_mem_subtractClosedSet (hx : x ∈ subtractClosedSet) (hy : y ∈ subtractClosedSet) :
-    x + y ∈ subtractClosedSet := by
-  apply And.intro <| add_mem_addClosedSet hx.1 hy.1
-  intro c hc
-  rw [← mem_addAssocSet_of_mem_summandClosedSet hy.1.1 c x] at hc
-  exact hx.2 c (hy.2 _ hc)
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma mem_subtractClosedSet_of_add_mem (h : x + y ∈ subtractClosedSet)
-    (hy : y ∈ subtractClosedSet) : x ∈ subtractClosedSet := by
-  apply And.intro <| hy.2 x h.1
-  intro c hc
-  apply h.2 c
-  rw [← mem_addAssocSet_of_mem_summandClosedSet hy.1.1 c x]
-  exact add_mem_addClosedSet hc hy.1
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma mem_baseSet_of_mem_domain (h : x ∈ domain) : x ∈ baseSet := h.1.1.1.1.1
-
-lemma isInductive_domain : IsInductive (domain : Set V) := by
-  constructor
-  · apply And.intro <| isInductive_subtractClosedSet.1
-    intro y _
-    simpa using isInductive_subtractClosedSet.1
-  · rintro x ⟨hx, hxs⟩
-    apply And.intro <| isInductive_subtractClosedSet.2 x hx
-    intro y hy
-    rw [Arithmetic.mul_succ]
-    exact add_mem_subtractClosedSet (hxs y hy) hy
-
-lemma isPredecessorClosed_domain : IsPredecessorClosed (domain : Set V) := by
-  rintro x ⟨hx, hxs⟩
-  apply And.intro <| isPredecessorClosed_subtractClosedSet x hx
-  intro y hy
-  apply mem_subtractClosedSet_of_add_mem _ hy
-  rw [← Arithmetic.mul_succ]
-  exact hxs y hy
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma add_mem_domain (hx : x ∈ domain) (hy : y ∈ domain) : x + y ∈ domain := by
-  apply And.intro <| add_mem_subtractClosedSet hx.1 hy.1
-  intro z hz
-  rw [(mem_baseSet_of_mem_domain hy).2.2.2.2.1 z (mem_addAssocSet_of_mem_summandClosedSet hz.1.1) x]
-  exact add_mem_subtractClosedSet (hx.2 z hz) (hy.2 z hz)
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma mul_mem_domain (hx : x ∈ domain) (hy : y ∈ domain) : x * y ∈ domain := by
-  apply And.intro <| hy.2 x hx.1
-  intro z hz
-  have hz' := mem_addAssocSet_of_mem_summandClosedSet hz.1.1
-  rw [← (mem_baseSet_of_mem_domain hy).2.2.2.2.2 z hz' x (mem_baseSet_of_mem_domain hx).2.2.2.2.1]
-  exact hy.2 _ (hx.2 z hz)
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗤] in
-lemma mem_domain_of_add_mem (h : x + y ∈ domain) (hy : y ∈ domain) : x ∈ domain := by
-  apply And.intro <| mem_subtractClosedSet_of_add_mem h.1 hy.1
-  intro z hz
-  apply mem_subtractClosedSet_of_add_mem _ (hy.2 z hz)
-  rw [← (mem_baseSet_of_mem_domain hy).2.2.2.2.1 z
-    (mem_addAssocSet_of_mem_summandClosedSet hz.1.1) x]
-  exact h.2 z hz
-
-lemma zero_or_succ_of_mem_domain (hx : x ∈ domain) : x = 0 ∨ ∃ y ∈ domain, x = y + 1 := by
-  rcases zero_or_succ x with h | ⟨y, rfl⟩
-  · exact Or.inl h
-  · apply Or.inr
-    use y
-    exact ⟨isPredecessorClosed_domain y hx, rfl⟩
-
-lemma lt_iff_of_mem_domain (hx : x ∈ domain) (hy : y ∈ domain) :
-    x < y ↔ ∃ c ∈ domain, c + (x + 1) = y := by
-  constructor
-  · intro h
-    obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp h
-    use c
-    exact ⟨mem_domain_of_add_mem hy (isInductive_domain.2 x hx), rfl⟩
-  · rintro ⟨c, -, hc⟩
-    apply Arithmetic.lt_def.mpr
-    use c
-
-lemma one_mem_domain : (1 : V) ∈ domain :=
-  zero_add_one (M := V) ▸ isInductive_domain.2 0 isInductive_domain.1
-
-instance : ORingStructure (domain : Set V) where
-  zero := ⟨0, isInductive_domain.1⟩
-  one := ⟨1, one_mem_domain⟩
-  add a b := ⟨a + b, add_mem_domain a.2 b.2⟩
-  mul a b := ⟨a * b, mul_mem_domain a.2 b.2⟩
-  lt a b := a.1 < b.1
-
-@[simp]
-lemma val_zero : ((0 : (domain : Set V)) : V) = 0 := rfl
-
-@[simp]
-lemma val_one : ((1 : (domain : Set V)) : V) = 1 := rfl
-
-@[simp]
-lemma val_add (a b : (domain : Set V)) : ((a + b : (domain : Set V)) : V) = a + b := rfl
-
-@[simp]
-lemma val_mul (a b : (domain : Set V)) : ((a * b : (domain : Set V)) : V) = a * b := rfl
-
-instance : (domain : Set V)↓[ℒₒᵣ] ⊧* 𝗤⁺ := models_theory_iff.mpr <| by
-  rintro σ (hσ | hσ)
-  · rcases hσ
-    case equal hσ =>
-      have h₁ : (domain : Set V)↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
-      exact models_theory_iff.mp h₁ _ hσ
-    case succNeZero => simp [models_iff, Subtype.ext_iff]
-    case succInj =>
-      simpa [models_iff, Subtype.ext_iff] using fun a _ b _ ↦ succ_inj (a := a) (b := b)
-    case zeroOrSucc =>
-      simpa [models_iff, Subtype.ext_iff] using fun a ha ↦ zero_or_succ_of_mem_domain (x := a) ha
-    case addZero => simp [models_iff, Subtype.ext_iff]
-    case addSucc =>
-      simpa [models_iff, Subtype.ext_iff] using fun a _ b _ ↦ Arithmetic.add_succ a b
-    case mulZero => simp [models_iff, Subtype.ext_iff]
-    case mulSucc =>
-      simpa [models_iff, Subtype.ext_iff] using fun a _ b _ ↦ Arithmetic.mul_succ a b
-    case ltDef =>
-      simpa [models_iff, Subtype.ext_iff] using fun a ha b hb ↦ lt_iff_of_mem_domain ha hb
-  · rcases hσ with rfl | rfl | rfl | rfl
-    · simpa [models_iff, Subtype.ext_iff] using fun a _ b _ c hc ↦
-        (mem_baseSet_of_mem_domain hc).2.2.1 a b
-    · simpa [models_iff, Subtype.ext_iff] using fun a ha b hb ↦
-        (mem_baseSet_of_mem_domain hb).2.2.2.1 a (mem_baseSet_of_mem_domain ha).1
-          (mem_baseSet_of_mem_domain ha).2.1
-    · simpa [models_iff, Subtype.ext_iff] using fun a ha b _ c hc ↦
-        (mem_baseSet_of_mem_domain hc).2.2.2.2.1 a (mem_baseSet_of_mem_domain ha).2.2.1 b
-    · simpa [models_iff, Subtype.ext_iff] using fun a ha b hb c hc ↦
-        (mem_baseSet_of_mem_domain hc).2.2.2.2.2 a (mem_baseSet_of_mem_domain ha).2.2.1 b
-          (mem_baseSet_of_mem_domain hb).2.2.2.2.1
-
-/-- The inclusion of `domain` into `V`. -/
-def domainEmbedding : (domain : Set V) ↪ₛ[ℒₒᵣ] V where
-  toFun := Subtype.val
-  func' f v := by cases f <;> rfl
-  rel' r _ := by cases r; exacts [congrArg Subtype.val, id]
-  toFun_inj := Subtype.val_injective
-  rel_inv' r _ := by cases r; exacts [Subtype.ext, id]
-
-@[simp]
-lemma domainEmbedding_apply (x : (domain : Set V)) : domainEmbedding x = x.val := rfl
-
-end
-
-/-- $\mathsf{Q}$ interprets $\mathsf{Q}^+$.
-- [HP98, Lemma V.5.8] -/
-noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗤⁺ := restrictInterpretation domainFormula <| by
-  intro V _ _
-  use (domain : Set V), inferInstance, domainEmbedding
-  and_intros
-  · intro x
-    simp
-  · infer_instance
-
-end RobinsonQPlus
 
 namespace PeanoMinus
 
-section
+open DirectTranslation
 
-variable {V : Type*} [ORingStructure V]
-
-/-- The elements comparable with every element. -/
-def trichotomySet : Set V := {x | ∀ y, x < y ∨ x = y ∨ y < x}
-
-/-- The elements `x` with `¬x < x`. -/
-def irreflexiveSet : Set V := {x | ¬x < x}
-
-/-- The elements `x` with `0 * x = 0`. -/
-def zeroMulSet : Set V := {x | 0 * x = 0}
-
-/-- The elements `x` with `(y + 1) * x = y * x + x` for every `y`. -/
-def succMulSet : Set V := {x | ∀ y, (y + 1) * x = y * x + x}
-
-/-- The elements commuting under multiplication with every element of `zeroMulSet ∩ succMulSet`. -/
-def mulCommSet : Set V := {x | ∀ y ∈ zeroMulSet, y ∈ succMulSet → x * y = y * x}
-
-/-- The intersection of `trichotomySet`, `irreflexiveSet`, `zeroMulSet`, `succMulSet` and
-`mulCommSet`. -/
-def baseSet : Set V := {x | x ∈ trichotomySet ∧ x ∈ irreflexiveSet ∧ x ∈ zeroMulSet ∧
-  x ∈ succMulSet ∧ x ∈ mulCommSet}
-
-/-- The formula defining `trichotomySet`. -/
-def trichotomyFormula : ArithmeticSemisentence 1 := “x. ∀ y, x < y ∨ x = y ∨ y < x”
-
-/-- The formula defining `irreflexiveSet`. -/
-def irreflexiveFormula : ArithmeticSemisentence 1 := “x. ¬x < x”
-
-/-- The formula defining `zeroMulSet`. -/
-def zeroMulFormula : ArithmeticSemisentence 1 := “x. 0 * x = 0”
-
-/-- The formula defining `succMulSet`. -/
-def succMulFormula : ArithmeticSemisentence 1 := “x. ∀ y, (y + 1) * x = y * x + x”
-
-/-- The formula defining `mulCommSet`. -/
-def mulCommFormula : ArithmeticSemisentence 1 :=
-  “x. ∀ y, !zeroMulFormula y → !succMulFormula y → x * y = y * x”
-
-/-- The formula defining `baseSet`. -/
-def baseFormula : ArithmeticSemisentence 1 :=
-  “x. !trichotomyFormula x ∧ !irreflexiveFormula x ∧ !zeroMulFormula x ∧ !succMulFormula x ∧
-    !mulCommFormula x”
-
-/-- The formula defining the domain of the interpretation of $\mathsf{PA}^-$ in $\mathsf{Q}^+$. -/
-def domainFormula : ArithmeticSemisentence 1 := cutClosureFormula baseFormula
-
-variable {x : V}
+/--
+The translation of the language of arithmetic into $\mathsf{Q}$ on the multiplicative elements:
+`0`, `1`, `+` and `*` are unchanged, and `<` is `LeftLT`.
+- [Mur24, §6, Theorem 24]
+-/
+def multiplicativeTranslation : DirectTranslation 𝗤 ℒₒᵣ where
+  domain := ⟨isMultiplicativeDef⟩
+  rel
+    | .eq => ⟨“x y. x = y”⟩
+    | .lt => ⟨leftLTDef⟩
+  func f := ⟨“z. z = !!(Semiterm.func f (#·.succ))”⟩
+  domain_nonempty := by
+    apply complete.{0}
+    intro V _ _
+    rw [models_domainNonempty_iff]
+    use 0
+    simpa [Semiformula.Operator.val] using IsMultiplicative.zero
+  func_defined f := by
+    apply complete.{0}
+    intro V _ _
+    rw [models_funcDefined_iff]
+    intro e he
+    have he (i) : IsMultiplicative (e i) := by simpa [Semiformula.Operator.val] using he i
+    have key {a : V} (ha : IsMultiplicative a) : ∃! y : V, IsMultiplicative y ∧ y = a :=
+      ⟨a, ⟨ha, rfl⟩, fun _ h ↦ h.2⟩
+    cases f
+    · suffices ∃! y : V, IsMultiplicative y ∧ y = 0 by
+        simpa [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
+      exact key IsMultiplicative.zero
+    · suffices ∃! y : V, IsMultiplicative y ∧ y = 1 by
+        simpa [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
+      exact key IsMultiplicative.one
+    · suffices ∃! y : V, IsMultiplicative y ∧ y = e 0 + e 1 by
+        simpa [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
+      exact key ((he 0).add (he 1))
+    · suffices ∃! y : V, IsMultiplicative y ∧ y = e 0 * e 1 by
+        simpa [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
+      exact key ((he 0).mul (he 1))
+  preserve_eq := by
+    apply complete.{0}
+    intro V _ _
+    rw [models_preserveEq_iff]
+    simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
 
 @[simp]
-lemma eval_trichotomyFormula : V ⊧/![x] trichotomyFormula ↔ x ∈ trichotomySet := by
-  simp [trichotomyFormula, trichotomySet]
-
-@[simp]
-lemma eval_irreflexiveFormula : V ⊧/![x] irreflexiveFormula ↔ x ∈ irreflexiveSet := by
-  simp [irreflexiveFormula, irreflexiveSet]
-
-@[simp]
-lemma eval_zeroMulFormula : V ⊧/![x] zeroMulFormula ↔ x ∈ zeroMulSet := by
-  simp [zeroMulFormula, zeroMulSet]
-
-@[simp]
-lemma eval_succMulFormula : V ⊧/![x] succMulFormula ↔ x ∈ succMulSet := by
-  simp [succMulFormula, succMulSet]
-
-@[simp]
-lemma eval_mulCommFormula : V ⊧/![x] mulCommFormula ↔ x ∈ mulCommSet := by
-  simp [mulCommFormula, mulCommSet]
-
-lemma setOf_domainFormula : {x : V | V ⊧/![x] domainFormula} = cutClosure baseSet := by
-  have h : {x : V | V ⊧/![x] baseFormula} = baseSet := by
-    ext
-    simp [baseFormula, baseSet]
-  simp [domainFormula, h]
-
-variable [V↓[ℒₒᵣ] ⊧* 𝗤⁺]
-
-lemma isInductive_trichotomySet : IsInductive (trichotomySet : Set V) := by
-  constructor
-  · intro y
-    rcases zero_or_succ y with rfl | ⟨y, rfl⟩
-    · exact Or.inr <| Or.inl rfl
-    · exact Or.inl <| RobinsonQPlus.zero_lt_succ y
-  · intro x hx y
-    rcases hx y with h | rfl | h
-    · rcases RobinsonQPlus.succ_eq_or_lt_of_lt h with h | h
-      · exact Or.inr <| Or.inl h
-      · exact Or.inl h
-    · exact Or.inr <| Or.inr <| RobinsonQPlus.lt_succ_self _
-    · exact Or.inr <| Or.inr <| RobinsonQPlus.lt_trans h (RobinsonQPlus.lt_succ_self x)
-
-lemma isInductive_irreflexiveSet : IsInductive (irreflexiveSet : Set V) := by
-  constructor
-  · exact not_le_zero
-  · intro x hx h
-    apply hx
-    obtain ⟨c, hc⟩ := Arithmetic.lt_def.mp h
-    rw [Arithmetic.add_succ] at hc
-    apply Arithmetic.lt_def.mpr
-    use c
-    exact succ_inj hc
-
-lemma isInductive_zeroMulSet : IsInductive (zeroMulSet : Set V) := by
-  constructor
-  · exact Arithmetic.mul_zero 0
-  · intro x hx
-    simp only [zeroMulSet, Set.mem_ofPred_eq, Arithmetic.mul_succ] at hx ⊢
-    simp [hx]
-
-lemma isInductive_succMulSet : IsInductive (succMulSet : Set V) := by
-  constructor
-  · intro y
-    simp
-  · intro x hx y
-    rw [Arithmetic.mul_succ, hx y, Arithmetic.mul_succ]
-    ac_rfl
-
-lemma isInductive_mulCommSet : IsInductive (mulCommSet : Set V) := by
-  constructor
-  · intro y hy _
-    rw [Arithmetic.mul_zero]
-    exact hy
-  · intro x hx y hy₁ hy₂
-    rw [hy₂ x, hx y hy₁ hy₂, Arithmetic.mul_succ]
-
-lemma isInductive_baseSet : IsInductive (baseSet : Set V) := by
-  constructor
-  · exact ⟨isInductive_trichotomySet.1, isInductive_irreflexiveSet.1, isInductive_zeroMulSet.1,
-      isInductive_succMulSet.1, isInductive_mulCommSet.1⟩
-  · rintro x ⟨h₁, h₂, h₃, h₄, h₅⟩
-    exact ⟨isInductive_trichotomySet.2 x h₁, isInductive_irreflexiveSet.2 x h₂,
-      isInductive_zeroMulSet.2 x h₃, isInductive_succMulSet.2 x h₄, isInductive_mulCommSet.2 x h₅⟩
-
-/-- The domain of the interpretation of $\mathsf{PA}^-$ in $\mathsf{Q}^+$.
-- [HP98, Lemma V.5.9, Lemma V.5.10] -/
-def domain (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗤⁺] : ClosedCut V :=
-  closedCutOfInductive baseSet isInductive_baseSet
-
-lemma eval_domainFormula : V ⊧/![x] domainFormula ↔ x ∈ (domain V).carrier :=
-  Set.ext_iff.mp setOf_domainFormula x
-
-lemma mem_baseSet_of_mem_domain (hx : x ∈ (domain V).carrier) : x ∈ baseSet :=
-  closedCutOfInductive_subset _ hx
-
-lemma mul_comm_of_mem_domain {y : V} (hx : x ∈ (domain V).carrier)
-    (hy : y ∈ (domain V).carrier) : x * y = y * x :=
-  (mem_baseSet_of_mem_domain hx).2.2.2.2 y (mem_baseSet_of_mem_domain hy).2.2.1
-    (mem_baseSet_of_mem_domain hy).2.2.2.1
-
-lemma exists_succ_mem_domain_of_lt {y : V} (hy : y ∈ (domain V).carrier) (h : x < y) :
-    ∃ c, c + 1 ∈ (domain V).carrier ∧ c + 1 < y + 1 ∧ x + (c + 1) = y := by
-  obtain ⟨c, hc⟩ := Arithmetic.lt_def.mp h
-  rw [show c + (x + 1) = (c + 1) + x by ac_rfl] at hc
-  have h₁ : c + 1 = y ∨ c + 1 < y := by
-    rw [← hc]
-    rcases zero_or_succ x with rfl | ⟨x, rfl⟩
-    · exact Or.inl Arithmetic.add_zero.symm
-    · exact Or.inr <| RobinsonQPlus.lt_add_of_ne_zero (Arithmetic.succ_ne_zero x)
-  rw [RobinsonQPlus.add_comm] at hc
-  use c
-  rcases h₁ with h₁ | h₁
-  · exact ⟨h₁ ▸ hy, h₁ ▸ RobinsonQPlus.lt_succ_self _, hc⟩
-  · exact ⟨(domain V).mem_of_lt h₁ hy, RobinsonQPlus.lt_trans h₁ (RobinsonQPlus.lt_succ_self _), hc⟩
-
-lemma exists_add_mem_domain_of_lt {y : V} (hy : y ∈ (domain V).carrier) (h : x < y) :
-    ∃ z, ∃ (_ : z ∈ (domain V).carrier), z < y + 1 ∧ x + z = y := by
-  obtain ⟨c, hc, h₁, h₂⟩ := exists_succ_mem_domain_of_lt hy h
-  use c + 1
-
-lemma mul_lt_mul_of_mem_domain {y z : V} (hx : x ∈ (domain V).carrier)
-    (hy : y ∈ (domain V).carrier) (hz : z ∈ (domain V).carrier) (h : x < y) (hz₀ : 0 < z) :
-    x * z < y * z := by
-  obtain ⟨c, hc, -, rfl⟩ := exists_succ_mem_domain_of_lt hy h
-  rcases zero_or_succ z with rfl | ⟨z, rfl⟩
-  · exact absurd hz₀ not_le_zero
-  have h₁ : (x + (c + 1)) * (z + 1) = x * (z + 1) + (z + 1) * (c + 1) := by
-    rw [mul_comm_of_mem_domain hy hz, RobinsonQPlus.mul_add, mul_comm_of_mem_domain hz hx]
-  rw [h₁]
-  apply RobinsonQPlus.lt_add_of_ne_zero
-  rw [Arithmetic.mul_succ, Arithmetic.add_succ]
-  exact Arithmetic.succ_ne_zero _
-
-instance : (domain V).carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_theory_iff.mpr <| by
-  intro σ hσ
-  rcases hσ
-  case equal hσ =>
-    have h₁ : (domain V).carrier↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
-    exact models_theory_iff.mp h₁ _ hσ
-  case addZero => simp [models_iff]
-  case mulZero => simp [models_iff]
-  case mulOne => simp [models_iff]
-  case addAssoc => simpa [models_iff] using fun a _ b _ c _ ↦ RobinsonQPlus.add_assoc a b c
-  case addComm => simpa [models_iff] using fun a _ b _ ↦ RobinsonQPlus.add_comm a b
-  case mulAssoc => simpa [models_iff] using fun a _ b _ c _ ↦ RobinsonQPlus.mul_assoc a b c
-  case distr => simpa [models_iff] using fun a _ b _ c _ ↦ RobinsonQPlus.mul_add a b c
-  case mulComm => simpa [models_iff] using fun a ha b hb ↦ mul_comm_of_mem_domain ha hb
-  case ltIrrefl => simpa [models_iff] using fun a ha ↦
-    show ¬a < a from (mem_baseSet_of_mem_domain ha).2.1
-  case ltTrans =>
-    simpa [models_iff] using fun a _ b _ c _ ↦ RobinsonQPlus.lt_trans (x := a) (y := b) (z := c)
-  case ltTri => simpa [models_iff] using fun a ha b _ ↦ (mem_baseSet_of_mem_domain ha).1 b
-  case zeroLe =>
-    simpa [models_iff, Tarski.Structure.le_iff_of_eq_of_lt] using fun a _ ↦
-      RobinsonQPlus.zero_eq_or_lt (M := V) a
-  case zeroLtOne => simp [models_iff]
-  case oneLeOfZeroLt =>
-    simpa [models_iff, Tarski.Structure.le_iff_of_eq_of_lt] using fun a _ (h : (0 : V) < a) ↦
-      zero_add_one (M := V) ▸ RobinsonQPlus.succ_eq_or_lt_of_lt h
-  case addLtAdd =>
-    simpa [models_iff] using fun a _ b _ c _ (h : a < b) ↦ RobinsonQPlus.add_lt_add_right h c
-  case mulLtMul =>
-    simpa [models_iff] using fun a ha b hb c hc h hc₀ ↦ mul_lt_mul_of_mem_domain ha hb hc h hc₀
-  case addEqOfLt =>
-    simpa [models_iff, Semiformula.eval_bexsLTSucc] using fun a _ b hb h ↦
-      exists_add_mem_domain_of_lt (x := a) hb h
-
-end
-
-/-- $\mathsf{Q}^+$ interprets $\mathsf{PA}^-$.
-- [HP98, Lemma V.5.9, Lemma V.5.10] -/
-noncomputable abbrev interpretationInQPlus : 𝗤⁺ ⊳ 𝗣𝗔⁻ := restrictInterpretation domainFormula <| by
-  intro V _ _
-  use (domain V).carrier, inferInstance, (domain V).endExtension.emb
-  and_intros
-  · simp [eval_domainFormula]
-  · infer_instance
+lemma multiplicativeTranslation.dom_iff :
+    multiplicativeTranslation.Dom x ↔ IsMultiplicative x := by
+  simp [DirectTranslation.dom_iff, multiplicativeTranslation, Semiformula.Operator.val]
 
 /-- $\mathsf{Q}$ interprets $\mathsf{PA}^-$.
-- [HP98, Lemma V.5.8, Lemma V.5.9, Lemma V.5.10] -/
-noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗣𝗔⁻ :=
-  interpretationInQPlus.comp RobinsonQPlus.interpretationInQ
+- [Mur24, §6, Theorem 24] -/
+noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗣𝗔⁻ where
+  trln := multiplicativeTranslation
+  interpret_theory σ hσ := by
+    apply complete.{0}
+    intro V _ _
+    apply Model.translate_iff.mpr
+    have h {k} (v : Fin k → multiplicativeTranslation.Model V) (o : Semiterm.Operator ℒₒᵣ k) :=
+      Model.val_operator_of_func_eq (π := multiplicativeTranslation) (fun _ ↦ rfl) v o
+    have hlt (a b : V) : Semiformula.Eval ![a, b] Empty.elim
+        (multiplicativeTranslation.rel Language.LT.lt).sentence ↔ LeftLT a b := eval_leftLTDef
+    cases hσ
+    case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
+    all_goals
+      simp only [models_iff, Semiformula.eval_all, Nat.succ_eq_add_one, Nat.reduceAdd,
+        Fin.Fin1.eq_one, Fin.isValue, Semiformula.eval_operator, Semiformula.Operator.val,
+        Function.comp_def, Matrix.comp_vecCons', Semiterm.val_operator, Semiterm.val_bvar,
+        Matrix.cons_val_fin_one, Matrix.empty_eq, Matrix.constant_eq_singleton,
+        Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq,
+        Semiformula.Operator.LE.sentence_eq, Semiformula.eval_rel, Tarski.Structure.eq_lang,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_app_two, ← Model.val_inj_iff, h,
+        Tarski.Structure.numeral_eq_numeral, ORingStructure.zero_eq_zero,
+        ORingStructure.one_eq_one, Tarski.Structure.Add.add, Tarski.Structure.Mul.mul,
+        Arithmetic.add_zero, Arithmetic.mul_zero, implies_true, Model.forall_iff, Model.rel_iff,
+        multiplicativeTranslation.dom_iff, hlt, Semiformula.bexsLTSucc, Semiformula.bexsLT,
+        Rew.finitary2, Rew.bShift_bvar, Fin.succ_zero_eq_one, Rew.finitary0,
+        LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_and,
+        LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_neg,
+        Semiformula.eval_bexs, Model.exists_iff, exists_and_left, exists_prop, and_imp,
+        LogicalConnective.Prop.and_eq, LogicalConnective.Prop.or_eq,
+        LogicalConnective.Prop.arrow_eq, LogicalConnective.Prop.neg_eq]
+    · exact fun x _ y _ z hz ↦ hz.add_assoc x y
+    · exact fun x hx y hy ↦ hy.add_comm x hx.toIsPreadditive
+    · rintro x hx _ hy ⟨c, rfl⟩
+      have hc : IsMultiplicative (c + 1) := IsMultiplicative.of_add hx hy
+      use c + 1
+      and_intros
+      · use x
+        rw [hc.add_one_add, ← hx.add_comm _ hc.toIsPreadditive]
+      · exact hc
+      · exact (hx.add_comm _ hc.toIsPreadditive).symm
+    · intro x _
+      rcases zero_or_succ x with rfl | ⟨y, rfl⟩
+      · exact Or.inl rfl
+      · exact Or.inr ⟨y, Arithmetic.add_zero⟩
+    · exact ⟨0, by simp⟩
+    · rintro x _ ⟨c, rfl⟩
+      rcases zero_or_succ c with rfl | ⟨d, rfl⟩
+      · simp
+      · exact Or.inr ⟨d, by simp⟩
+    · rintro x _ _ _ z hz ⟨c, rfl⟩
+      exact ⟨c, by rw [hz.add_assoc]⟩
+    · exact fun x hx ↦ mul_one_of_zero_add hx.zero_add
+    · exact fun x hx y hy z hz ↦ hz.mul_assoc x y hx.toIsAdditive hy.toIsPremultiplicative
+    · exact fun x hx y hy ↦ hy.mul_comm x hx.toIsPremultiplicative hx.mul_assoc
+    · rintro x hx _ hy z hz ⟨c, rfl⟩ ⟨e, he⟩
+      obtain rfl : e + 1 = z := by simpa using he
+      have hc : IsMultiplicative (c + 1) := IsMultiplicative.of_add hx hy
+      use (c + 1) * e + c
+      rw [← Arithmetic.add_succ, ← Arithmetic.mul_succ,
+        hz.add_mul _ _ hc.toIsAdditive hx.toIsAdditive]
+    · exact fun x hx y _ z hz ↦ hz.mul_add x y hx.toIsAdditive
+    · rintro x hx ⟨z, h⟩
+      exact Arithmetic.succ_ne_zero z <| hx.add_right_cancel _ _ <| h.trans hx.zero_add.symm
+    · rintro x hx _ _ _ _ ⟨c, rfl⟩ ⟨e, rfl⟩
+      exact ⟨e + 1 + c, by rw [← Arithmetic.add_succ, hx.add_assoc]⟩
+    · rintro x hx y hy
+      obtain ⟨z, hz | hz⟩ := hx.comparable y hy.toIsPreadditive <;>
+        rcases zero_or_succ z with rfl | ⟨d, rfl⟩
+      · exact Or.inr <| Or.inl <| hx.zero_add ▸ hz
+      · exact Or.inl ⟨d, hz⟩
+      · exact Or.inr <| Or.inl <| (hy.zero_add ▸ hz).symm
+      · exact Or.inr <| Or.inr ⟨d, hz⟩
 
 end PeanoMinus
 

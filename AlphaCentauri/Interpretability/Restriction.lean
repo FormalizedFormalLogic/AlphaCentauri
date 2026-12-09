@@ -19,6 +19,28 @@ lemma models_closed_iff {M : Type*} [Nonempty M] [Tarski.Structure L M] {k} (f :
       ∀ e : Fin k → M, (∀ i, D.val ![e i]) → D.val ![Tarski.Structure.func f e] := by
   simp [models_iff, Function.comp_def, Matrix.constant_eq_singleton]
 
+/-- A translation keeping the function symbols commutes with their values. -/
+lemma Model.val_func_of_func_eq {π : DirectTranslation T L} {M : Type*} [Nonempty M]
+    [Tarski.Structure L M] [Tarski.Structure.Eq L M] [M↓[L] ⊧* T]
+    (h : ∀ {k} (f : L.Func k), π.func f = (DirectTranslation.id T).func f) {k} (f : L.Func k)
+    (v : Fin k → π.Model M) :
+    ((Tarski.Structure.func f v : π.Model M) : M) = Tarski.Structure.func f fun i ↦ (v i : M) := by
+  simpa [h, id_func_def, Operator.val, Operator.Eq.sentence_eq, Function.comp_def] using
+    Model.eval_func f v
+
+/-- A translation keeping the function symbols commutes with the values of operators. -/
+lemma Model.val_operator_of_func_eq {π : DirectTranslation T L} {M : Type*} [Nonempty M]
+    [Tarski.Structure L M] [Tarski.Structure.Eq L M] [M↓[L] ⊧* T]
+    (h : ∀ {k} (f : L.Func k), π.func f = (DirectTranslation.id T).func f) {k}
+    (v : Fin k → π.Model M) (o : Semiterm.Operator L k) :
+    (Semiterm.Operator.val (M := π.Model M) v o : M) = o.val fun i ↦ (v i : M) := by
+  unfold Semiterm.Operator.val
+  generalize o.term = t
+  induction t with
+  | bvar x => rfl
+  | fvar x => exact x.elim
+  | func f w ih => simp [Semiterm.val_func, Model.val_func_of_func_eq h, ih, Function.comp_def]
+
 variable (nonempty : T ⊢ “∃ x, %D x”)
   (closed : ∀ {k} (f : L.Func k),
     T ⊢ ∀¹* “(⋀ i, %D #(i : Fin k)) → %D !!(Semiterm.func f (#·))”)
@@ -54,13 +76,8 @@ variable [Nonempty M] [Tarski.Structure.Eq L M] [M↓[L] ⊧* T]
 @[simp]
 lemma restrict_val_func {k} (f : L.Func k) (v : Fin k → (restrict D nonempty closed).Model M) :
     ((Tarski.Structure.func f v : (restrict D nonempty closed).Model M) : M) =
-      Tarski.Structure.func f fun i ↦ (v i : M) := by
-  symm
-  apply Model.func_iff'.mpr
-  and_intros
-  · exact (models_closed_iff D f).mp (models_of_provable inferInstance (closed f)) _
-      fun i ↦ (v i).dom
-  · simp [restrict, id_func_def, Operator.val, Operator.Eq.sentence_eq, Function.comp_def]
+      Tarski.Structure.func f fun i ↦ (v i : M) :=
+  Model.val_func_of_func_eq (π := restrict D nonempty closed) (fun _ ↦ rfl) f v
 
 @[simp]
 lemma restrict_rel_iff {k} (R : L.Rel k) (v : Fin k → (restrict D nonempty closed).Model M) :

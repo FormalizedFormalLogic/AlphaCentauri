@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.Interpretability.CodedComprehensionCut
+public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.Interpretability.Shortening
 
 /-! # Interpretation of $\mathsf{I}\Delta_0$ in $\mathsf{Q}$ -/

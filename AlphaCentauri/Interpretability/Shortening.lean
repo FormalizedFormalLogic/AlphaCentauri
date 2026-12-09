@@ -1,6 +1,7 @@
 module
 
-public import AlphaCentauri.Interpretability.RobinsonQ
+public import AlphaCentauri.Interpretability.Restriction
+public import AlphaCentauri.Model.Basic
 
 /-! # Local interpretability of $\mathsf{I}\Delta_0$ in $\mathsf{PA}^-$ -/
 
@@ -9,6 +10,133 @@ public import AlphaCentauri.Interpretability.RobinsonQ
 namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section
+
+variable {V : Type*} [ORingStructure V]
+
+/-- A set containing `0` and closed under the successor. -/
+def IsInductive (I : Set V) : Prop := 0 ∈ I ∧ ∀ x ∈ I, x + 1 ∈ I
+
+/-- A set closed downward under `<`. -/
+def IsDownwardClosed (I : Set V) : Prop := ∀ x y, y < x → x ∈ I → y ∈ I
+
+/-- The elements of `I` which keep `I` closed when added on the right. -/
+def addCore (I : Set V) : Set V := {x | x ∈ I ∧ ∀ y ∈ I, y + x ∈ I}
+
+/-- The elements of `I` which keep `I` closed when multiplied on the right. -/
+def mulCore (I : Set V) : Set V := {x | x ∈ I ∧ ∀ y ∈ I, y * x ∈ I}
+
+/-- The elements all of whose predecessors under `<` and itself lie in `I`. -/
+def downCore (I : Set V) : Set V := {x | ∀ y, y = x ∨ y < x → y ∈ I}
+
+/-- `mulCore (addCore (downCore I))`.
+- [HP98, Lemma V.5.9, Lemma V.5.10] -/
+def cutClosure (I : Set V) : Set V := mulCore <| addCore <| downCore I
+
+/-- The formula defining `addCore` of the set defined by `φ`. -/
+def addCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+  “x. !φ x ∧ ∀ y, !φ y → !φ (y + x)”
+
+/-- The formula defining `mulCore` of the set defined by `φ`. -/
+def mulCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+  “x. !φ x ∧ ∀ y, !φ y → !φ (y * x)”
+
+/-- The formula defining `downCore` of the set defined by `φ`. -/
+def downCoreFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+  “x. ∀ y, y = x ∨ y < x → !φ y”
+
+/-- The formula defining `cutClosure` of the set defined by `φ`. -/
+def cutClosureFormula (φ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+  mulCoreFormula <| addCoreFormula <| downCoreFormula φ
+
+variable (φ : ArithmeticSemisentence 1)
+
+@[simp]
+lemma setOf_addCoreFormula : {x : V | V ⊧/![x] (addCoreFormula φ)} = addCore {x | V ⊧/![x] φ} := by
+  ext; simp [addCoreFormula, addCore]
+
+@[simp]
+lemma setOf_mulCoreFormula : {x : V | V ⊧/![x] (mulCoreFormula φ)} = mulCore {x | V ⊧/![x] φ} := by
+  ext; simp [mulCoreFormula, mulCore]
+
+@[simp]
+lemma setOf_downCoreFormula :
+    {x : V | V ⊧/![x] (downCoreFormula φ)} = downCore {x | V ⊧/![x] φ} := by
+  ext; simp [downCoreFormula, downCore]
+
+@[simp]
+lemma setOf_cutClosureFormula :
+    {x : V | V ⊧/![x] (cutClosureFormula φ)} = cutClosure {x | V ⊧/![x] φ} := by
+  simp [cutClosureFormula, cutClosure]
+
+variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {I : Set V} {x y z : V}
+
+lemma IsInductive.downCore (hI : IsInductive I) : IsInductive (downCore I) := by
+  constructor
+  · rintro y (rfl | hy)
+    · exact hI.1
+    · exact absurd hy not_lt_zero
+  · intro x hx y hy
+    rcases hy with rfl | hy
+    · exact hI.2 x (hx x (Or.inl rfl))
+    · exact hx y (le_def.mp (lt_succ_iff_le.mp hy))
+
+lemma isDownwardClosed_downCore : IsDownwardClosed (downCore I) := by
+  intro x z hz hx y hy
+  exact hx y (Or.inr (hy.elim (· ▸ hz) (·.trans hz)))
+
+lemma IsInductive.addCore (hI : IsInductive I) : IsInductive (addCore I) := by
+  constructor
+  · exact ⟨hI.1, fun y hy ↦ by simpa using hy⟩
+  · rintro x ⟨hx, hxs⟩
+    exact ⟨hI.2 x hx, fun y hy ↦ by simpa [← add_assoc] using hI.2 _ (hxs y hy)⟩
+
+lemma add_mem_addCore (hx : x ∈ addCore I) (hy : y ∈ addCore I) : x + y ∈ addCore I :=
+  ⟨hy.2 x hx.1, fun z hz ↦ by simpa [← add_assoc] using hy.2 _ (hx.2 z hz)⟩
+
+lemma IsDownwardClosed.addCore (hI : IsDownwardClosed I) : IsDownwardClosed (addCore I) := by
+  rintro x z hz ⟨hx, hxs⟩
+  exact ⟨hI x z hz hx, fun y hy ↦ hI _ _ (add_lt_add_right hz y) (hxs y hy)⟩
+
+lemma IsInductive.mulCore (hI : IsInductive I) (hadd : ∀ x ∈ I, ∀ y ∈ I, x + y ∈ I) :
+    IsInductive (mulCore I) := by
+  constructor
+  · exact ⟨hI.1, fun y _ ↦ by simpa using hI.1⟩
+  · rintro x ⟨hx, hxs⟩
+    exact ⟨hI.2 x hx, fun y hy ↦ by simpa [mul_add_one] using hadd _ (hxs y hy) _ hy⟩
+
+lemma add_mem_mulCore (hadd : ∀ x ∈ I, ∀ y ∈ I, x + y ∈ I) (hx : x ∈ mulCore I)
+    (hy : y ∈ mulCore I) : x + y ∈ mulCore I :=
+  ⟨hadd _ hx.1 _ hy.1, fun z hz ↦ by simpa [mul_add] using hadd _ (hx.2 z hz) _ (hy.2 z hz)⟩
+
+lemma mul_mem_mulCore (hx : x ∈ mulCore I) (hy : y ∈ mulCore I) : x * y ∈ mulCore I :=
+  ⟨hy.2 x hx.1, fun z hz ↦ by simpa [← mul_assoc] using hy.2 _ (hx.2 z hz)⟩
+
+lemma IsDownwardClosed.mulCore (hI : IsDownwardClosed I) : IsDownwardClosed (mulCore I) := by
+  rintro x z hz ⟨hx, hxs⟩
+  refine ⟨hI x z hz hx, fun y hy ↦ ?_⟩
+  have h : y * z ≤ y * x := mul_le_mul_of_nonneg_left hz.le zero_le
+  rcases h.eq_or_lt with h | h
+  · exact h ▸ hxs y hy
+  · exact hI _ _ h (hxs y hy)
+
+/-- The closed cut `cutClosure I` of an inductive set `I`.
+- [HP98, Lemma V.5.9, Lemma V.5.10] -/
+def closedCutOfInductive (I : Set V) (hI : IsInductive I) : ClosedCut V :=
+  have h := hI.downCore.addCore.mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
+  { carrier := cutClosure I
+    succ_mem {x} hx := h.2 x hx
+    mem_of_lt {x y} hxy hy := isDownwardClosed_downCore.addCore.mulCore y x hxy hy
+    zero_mem := h.1
+    one_mem := zero_add_one (M := V) ▸ h.2 0 h.1
+    add_mem := add_mem_mulCore fun _ hx _ hy ↦ add_mem_addCore hx hy
+    mul_mem := mul_mem_mulCore }
+
+lemma closedCutOfInductive_subset (hI : IsInductive I) : (closedCutOfInductive I hI).carrier ⊆ I :=
+  fun x hx ↦ hx.1.1 x (Or.inl rfl)
+
+end
 
 /-- The universal closure of `φ` over its free variables, keeping its bound variable. -/
 def closeParameters (φ : ArithmeticSemiformula ℕ 1) : ArithmeticSemisentence 1 :=

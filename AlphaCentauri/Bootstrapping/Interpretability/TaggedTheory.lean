@@ -20,53 +20,6 @@ open Arithmetic Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-namespace Arithmetic.Bootstrapping
-
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable]
-
-@[simp]
-lemma translate_qqVerums [L₁.Eq] (tbl k : V) : translate L₁ L₂ tbl (qqVerums k) = qqVerums k := by
-  induction k using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ k ih =>
-    rw [qqVerums_succ, translate_and (by simp) (IsSemiformula.qqVerums (n := 0) k).isUFormula, ih]
-    simp
-
-lemma provable_qqVerums {T : Theory L₁} [T.Δ₁] (k : V) : Provable T (qqVerums k) := by
-  induction k using ISigma1.sigma1_succ_induction
-  · definability
-  case zero =>
-    rw [← Semiformula.val_verums (L := L₁) (n := 0), ← tprovable_iff_provable]
-    simp
-  case succ k ih =>
-    rw [← Semiformula.val_verums (L := L₁) (n := 0), ← tprovable_iff_provable] at ih ⊢
-    simpa using Entailment.K_intro Entailment.verum ih
-
-private lemma natCast_adjoin (a b : ℕ) : (((a ∷ b : ℕ)) : V) = (a : V) ∷ (b : V) := by
-  simp [adjoin_def, nat_cast_pair]
-
-private lemma natCast_matrixToVec {k : ℕ} (v : Fin k → ℕ) :
-    ((matrixToVec v : ℕ) : V) = matrixToVec fun i ↦ (v i : V) := by
-  induction k with
-  | zero => simp
-  | succ k ih => simp [natCast_adjoin, ih, Matrix.vecHead, Matrix.vecTail, Function.comp_def]
-
-lemma natCast_arithmeticTable {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T]
-    (π : DirectTranslation T ℒₒᵣ) : ((arithmeticTable π : ℕ) : V) = arithmeticTable π := by
-  have e₁ : (fun i ↦ ((arithmeticRelationTable π i : ℕ) : V)) = arithmeticRelationTable π := by
-    funext i
-    unfold arithmeticRelationTable
-    split <;> simp [Sentence.coe_quote_eq_quote]
-  have e₂ : (fun i ↦ ((arithmeticFunctionTable π i : ℕ) : V)) = arithmeticFunctionTable π := by
-    funext i
-    unfold arithmeticFunctionTable
-    split <;> simp [Sentence.coe_quote_eq_quote]
-  rw [arithmeticTable, arithmeticTable, natCast_adjoin, natCast_adjoin, natCast_adjoin,
-    natCast_matrixToVec, natCast_matrixToVec, e₁, e₂, Sentence.coe_quote_eq_quote, Nat.cast_zero]
-
-end Arithmetic.Bootstrapping
-
 namespace DirectInterpretation
 
 variable {T U : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] (κ : T ⊳ U)
@@ -100,10 +53,17 @@ instance IsTaggedAxiom.defined : 𝚫ᴬ₁-Predicate[V] κ.IsTaggedAxiom via κ
       P s p) ↔ ∃ s p, x = p ^⋏ qqVerums s ∧ P s p := by
     constructor
     · rintro ⟨s, _, p, _, _, hx, hP⟩
-      exact ⟨s, p, hx, hP⟩
+      use s, p
     · rintro ⟨s, p, rfl, hP⟩
-      exact ⟨s, lt_of_le_of_lt (le_qqVerums s) (lt_K!_right _ _), p, lt_K!_left _ _,
-        lt_K!_right _ _, rfl, hP⟩
+      use s
+      and_intros
+      · exact lt_of_le_of_lt (le_qqVerums s) (lt_K!_right _ _)
+      · use p
+        and_intros
+        · exact lt_K!_left _ _
+        · exact lt_K!_right _ _
+        · rfl
+        · exact hP
   constructor
   · intro v
     simp [taggedAxiomDef, numeral_eq_natCast, natCast_arithmeticTable]
@@ -159,7 +119,11 @@ open _root_.FFL.Entailment in
 instance : U ⪯ κ.taggedTheory := WeakerThan.ofAxm! <| by
   intro σ hσ
   obtain ⟨s, hs⟩ := internalize_provability (V := ℕ) (κ.interpret_theory σ hσ)
-  have h : σ.padding s ∈ κ.taggedTheory := ⟨σ, hσ, s, hs, rfl⟩
+  have h : σ.padding s ∈ κ.taggedTheory := by
+    use σ
+    and_intros
+    · exact hσ
+    · use s
   exact mdp (C_of_E_mp (Entailment.padding_iff σ s)) (by_axm h)
 
 instance : κ.taggedTheory ≊ U := Entailment.Equiv.antisymm_iff.mpr ⟨inferInstance, inferInstance⟩

@@ -180,6 +180,15 @@ lemma eq_matrixToVec_iff {w : V} {u : Fin k → V} :
     obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
     simp [h₂]
 
+lemma natCast_adjoin (a b : ℕ) : (((a ∷ b : ℕ)) : V) = (a : V) ∷ (b : V) := by
+  simp [adjoin_def, nat_cast_pair]
+
+lemma natCast_matrixToVec {k : ℕ} (v : Fin k → ℕ) :
+    ((matrixToVec v : ℕ) : V) = matrixToVec fun i ↦ (v i : V) := by
+  induction k with
+  | zero => simp
+  | succ k ih => simp [natCast_adjoin, ih, Matrix.vecHead, Matrix.vecTail, Function.comp_def]
+
 lemma matrixToVec_definable {f : Fin k → (Fin n → V) → V}
     (hf : ∀ i, 𝚺ᴬ_[m + 1].DefinableFunction (f i)) :
     𝚺ᴬ_[m + 1].DefinableFunction fun v ↦ matrixToVec fun i ↦ f i v := by

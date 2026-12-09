@@ -3,7 +3,9 @@ module
 public import Foundation.FirstOrder.Incompleteness.Definability
 
 /-!
-# $\Delta_1$ presentation of Robinson's $\mathsf{Q}$
+# Robinson's $\mathsf{Q}$
+
+The finiteness and $\Delta_1$ presentation of $\mathsf{Q}$.
 -/
 
 @[expose] public section

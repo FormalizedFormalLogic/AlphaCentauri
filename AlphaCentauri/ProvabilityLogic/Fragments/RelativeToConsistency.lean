@@ -3,6 +3,7 @@ module
 public import AlphaCentauri.Axiomatizability.ISigma.Finite
 public import AlphaCentauri.Reflection.ISigma
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import Foundation.ProvabilityLogic.Classification.General
 public import Foundation.ProvabilityLogic.Classification.Truth
 
@@ -30,7 +31,7 @@ theorem provabilityLogic_ISigma1_add_con_Peano_eq_A :
   apply provabilityLogic_add_con_eq_A;
   · exact InductionOnPrenexHierarchy.provable_standardProvability_imp_Peano 1;
   · intro σ hσ;
-    exact (inferInstance : 𝗜𝚺 2 ⪯ 𝗣𝗔).pbl (ISigma.provable_localReflectionOn_Sigma1 le_rfl hσ)
+    exact (inferInstance : 𝗜𝚺₂ ⪯ 𝗣𝗔).pbl (ISigma.provable_localReflectionOn_Sigma1 le_rfl hσ)
   · apply Theory.consistent_of_satisfiable ⟨ℕ↓[ℒₒᵣ], ?_⟩;
     apply Semantics.modelsSet_iff.mpr;
     rintro φ (hφ | rfl)

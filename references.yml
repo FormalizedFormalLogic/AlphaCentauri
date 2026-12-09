@@ -650,6 +650,20 @@ Moh11:
       name: Cambridge University Press
       location: Cambridge
 
+Mur24:
+  type: Article
+  title: Weak essentially undecidable theories of concatenation, part II
+  author:
+  - Murwanashyaka, Juvenal
+  date: 2024
+  page-range: 353-390
+  serial-number:
+    doi: "10.1007/s00153-023-00898-y"
+  parent:
+    type: Periodical
+    title: Archive for Mathematical Logic
+    volume: 63
+
 Mur24a:
   type: Article
   title: A weak theory of building blocks

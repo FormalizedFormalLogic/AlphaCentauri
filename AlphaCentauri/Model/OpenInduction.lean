@@ -5,10 +5,12 @@ public import AlphaCentauri.Schemata.ZRing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
 public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerConstantPolynomial
+public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerPolynomial
 public import AlphaCentauri.ToMathlib.OpenPredicate.PadicIntegralPolynomial
 public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
 public import Mathlib.Algebra.Order.Group.MinMax
 public import Mathlib.Algebra.Order.Nonneg.Ring
+public import Mathlib.Algebra.Order.Ring.Rat
 
 /-! # Models of open induction and of $\mathbb{Z}$-rings
 
@@ -172,6 +174,44 @@ theorem models_ZRing : (Nonneg (IntegerConstantPolynomial K))↓[ℒₒᵣ] ⊧*
   Nonneg.models_ZRing exists_eq_mul_add_of_pos
 
 end IntegerConstantPolynomial
+
+/-! ## Polynomials with integer coefficients -/
+
+namespace IntegerPolynomial
+
+open FFL FirstOrder
+
+variable (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- The non-negative part of `IntegerPolynomial K` does not satisfy division with remainder by
+$2$.
+- [Kay91, §2.1] -/
+lemma not_models_standardEuclideanDivisionBy_two :
+    (Nonneg (IntegerPolynomial K))↓[ℒₒᵣ] ⊭ Arithmetic.standardEuclideanDivisionBy 2 := by
+  rw [Semantics.NotModels, Arithmetic.models_standardEuclideanDivisionBy_iff]
+  simp only [Nonneg.natCast_foundation, not_forall, not_exists, not_and]
+  use ⟨X K, zero_le_X⟩
+  intro q r hr e
+  apply X_ne_two_mul_add r.2 (by exact_mod_cast hr)
+  exact_mod_cast congrArg Subtype.val e
+
+end IntegerPolynomial
+
+namespace FFL.FirstOrder.Arithmetic
+
+/-- $\mathsf{PA}^-$ is strictly weaker than $\mathsf{ZR}$.
+- [Kay91, §2.1] -/
+theorem PeanoMinus_strictlyWeakerThan_ZRing : 𝗣𝗔⁻ ⪱ ZRing :=
+  Entailment.StrictlyWeakerThan.of_unprovable_provable
+    (unprovable_of_countermodel _ (IntegerPolynomial.not_models_standardEuclideanDivisionBy_two ℚ))
+    (Entailment.by_axm (Set.mem_union_right _ ⟨1, rfl⟩))
+
+/-- $\mathsf{PA}^-$ is strictly weaker than $\mathsf{IOpen}$.
+- [Kay91, §2.1] -/
+theorem PeanoMinus_strictlyWeakerThan_IOpen : 𝗣𝗔⁻ ⪱ 𝗜𝗢𝗽𝗲𝗻 :=
+  Entailment.swt_of_swt_of_wt PeanoMinus_strictlyWeakerThan_ZRing inferInstance
+
+end FFL.FirstOrder.Arithmetic
 
 /-! ## Wilkie's extension theorem -/
 

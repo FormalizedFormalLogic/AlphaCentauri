@@ -4,8 +4,7 @@ public import AlphaCentauri.Calculus.Induction.Forcing
 public import AlphaCentauri.Calculus.Induction.Witnessing
 public import AlphaCentauri.ProvablyTotal.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Definability
-public import AlphaCentauri.ToMathlib.Data.Vector.Basic
-public import Foundation.FirstOrder.Arithmetic.HFS.PRF
+public import Foundation.FirstOrder.Arithmetic.ISigma1.Function
 public import Mathlib.Computability.Ackermann
 
 /-!
@@ -23,166 +22,28 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 namespace FFL.FirstOrder
 
-/-! ## The graphs of the primitive recursive functions -/
-
 open Arithmetic Bounding.HierarchySymbol
 
-variable {k n : ℕ}
-
-namespace Arithmetic
-
-variable {V : Type*} [ORingStructure V]
-
-private lemma definedFunction_zero :
-    𝚺ᴬ₁.DefinedFunction (fun _ : Fin 0 → V ↦ 0) (.mkSigma “y. y = 0”) := .mk fun _ ↦ by simp
-
-private lemma definedFunction_succ :
-    𝚺ᴬ₁.DefinedFunction (fun v : Fin 1 → V ↦ v 0 + 1) (.mkSigma “y x. y = x + 1”) :=
-  .mk fun _ ↦ by simp
-
-private lemma definedFunction_get (i : Fin k) :
-    𝚺ᴬ₁.DefinedFunction (fun v : Fin k → V ↦ v i)
-      ((.mkSigma “y x. y = x” : 𝚺ᴬ₁.Semisentence 2).rew (Rew.subst ![#0, #i.succ])) :=
-  .mk fun _ ↦ by simp
-
-/-- The blueprint of the primitive recursion whose base and step are given by the graphs `ψ` and
-`χ`, the arguments of `χ` being the recursion variable, the previous value, and the parameters.
-- [HP98, Lemma I.1.55] -/
-private def precBlueprint (ψ : 𝚺ᴬ₁.Semisentence (n + 1)) (χ : 𝚺ᴬ₁.Semisentence (n + 3)) :
-    PR.Blueprint n where
-  zero := ψ
-  succ := χ.rew (Rew.subst (#0 :> #2 :> #1 :> (#·.succ.succ.succ)))
-
-variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {ψ : 𝚺ᴬ₁.Semisentence (n + 1)} {χ : 𝚺ᴬ₁.Semisentence (n + 3)}
-
-/-- The primitive recursion built inside a model of `𝗜𝚺₁` from the functions defined by `ψ` and
-`χ`.
-- [HP98, Lemma I.1.55] -/
-private def precConstruction {f : (Fin n → V) → V} {g : (Fin (n + 2) → V) → V}
-    (hf : 𝚺ᴬ₁.DefinedFunction f ψ) (hg : 𝚺ᴬ₁.DefinedFunction g χ) :
-    PR.Construction V (precBlueprint ψ χ) where
-  zero := f
-  succ := fun v i z ↦ g (i :> z :> v)
-  zero_defined := hf
-  succ_defined := .mk fun v ↦ by
-    simp [precBlueprint, Semiformula.eval_rew, Empty.eq_elim, hg.iff, Matrix.comp_vecCons']
-
-private lemma result_precConstruction {f : (Fin n → ℕ) → ℕ} {g : (Fin (n + 2) → ℕ) → ℕ}
-    (hf : 𝚺ᴬ₁.DefinedFunction (V := ℕ) f ψ) (hg : 𝚺ᴬ₁.DefinedFunction (V := ℕ) g χ)
-    (v : Fin n → ℕ) (u : ℕ) :
-    (precConstruction hf hg).result v u = u.rec (f v) fun y ih ↦ g (y :> ih :> v) := by
-  induction u with
-  | zero => simp [precConstruction]
-  | succ u ih => rw [PR.Construction.result_succ, ih]; rfl
-
-end Arithmetic
-
-namespace ArithmeticTheory.ProvablyFunctionalVia
-
-variable {T : ArithmeticTheory}
-
-section
-variable {f g : (Fin k → ℕ) → ℕ} {φ : 𝚺ᴬ₁.Semisentence (k + 1)}
-
-private lemma of_eq (hf : T.ProvablyFunctionalVia f φ) (h : ∀ v, f v = g v) :
-    T.ProvablyFunctionalVia g φ :=
-  ⟨⟨DefinedFunction.of_eq h hf.defined, hf.total⟩, hf.functional⟩
-
-end
-
-section
-variable [𝗘𝗤 ℒₒᵣ ⪯ T]
-
-private lemma zero : T.ProvablyFunctionalVia (fun _ : Fin 0 → ℕ ↦ 0) (.mkSigma “y. y = 0”) :=
-  of_models definedFunction_zero fun _ _ _ ↦ ⟨_, definedFunction_zero⟩
-
-private lemma succ :
-    T.ProvablyFunctionalVia (fun v : Fin 1 → ℕ ↦ v 0 + 1) (.mkSigma “y x. y = x + 1”) :=
-  of_models definedFunction_succ fun _ _ _ ↦ ⟨_, definedFunction_succ⟩
-
-private lemma get (i : Fin k) :
-    T.ProvablyFunctionalVia (fun v : Fin k → ℕ ↦ v i)
-      ((.mkSigma “y x. y = x” : 𝚺ᴬ₁.Semisentence 2).rew (Rew.subst ![#0, #i.succ])) :=
-  of_models (definedFunction_get i) fun _ _ _ ↦ ⟨_, definedFunction_get i⟩
-
-section comp
-variable {l : ℕ} {g : (Fin l → ℕ) → ℕ} {h : Fin l → (Fin k → ℕ) → ℕ}
-  {ψ : 𝚺ᴬ₁.Semisentence (l + 1)} {χ : Fin l → 𝚺ᴬ₁.Semisentence (k + 1)}
-
-private lemma comp (hg : T.ProvablyFunctionalVia g ψ)
-    (hh : ∀ i, T.ProvablyFunctionalVia (h i) (χ i)) :
-    T.ProvablyFunctionalVia (fun v ↦ g fun i ↦ h i v) (compGraph ψ χ) := by
-  refine of_models (definedFunction_compGraph hg.defined fun i ↦ (hh i).defined) fun V _ _ ↦ ?_
-  obtain ⟨G, hG⟩ := hg.models V
-  choose H hH using fun i ↦ (hh i).models V
-  exact ⟨_, definedFunction_compGraph hG hH⟩
-
-end comp
-
-variable {f : (Fin n → ℕ) → ℕ} {g : (Fin (n + 2) → ℕ) → ℕ}
-  {ψ : 𝚺ᴬ₁.Semisentence (n + 1)} {χ : 𝚺ᴬ₁.Semisentence (n + 3)}
-
-private lemma prec [𝗜𝚺₁ ⪯ T] (hf : T.ProvablyFunctionalVia f ψ)
-    (hg : T.ProvablyFunctionalVia g χ) :
-    T.ProvablyFunctionalVia
-      (fun v : Fin (n + 1) → ℕ ↦ (v 0).rec (f (v ·.succ)) fun y ih ↦ g (y :> ih :> (v ·.succ)))
-      (precBlueprint ψ χ).resultDef := by
-  refine of_models (DefinedFunction.of_eq
-    (fun v ↦ result_precConstruction hf.defined hg.defined _ _)
-    (precConstruction hf.defined hg.defined).result_defined) fun V _ _ ↦ ?_
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ T inferInstance
-  obtain ⟨F, hF⟩ := hf.models V
-  obtain ⟨G, hG⟩ := hg.models V
-  exact ⟨_, (precConstruction hF hG).result_defined⟩
-
-
-end
-
-end ArithmeticTheory.ProvablyFunctionalVia
+variable {k : ℕ}
 
 namespace Arithmetic
 
 open ArithmeticTheory
-
-open ProvablyFunctionalVia in
-/-- Every primitive recursive function, in Mathlib's `List.Vector` form `Nat.Primrec'`, is
-`𝗜𝚺₁`-provably functional.
-- [HP98, Theorem I.1.54, Lemma I.1.55] -/
-theorem provablyFunctional_of_primrec' {f : List.Vector ℕ k → ℕ} (hf : Nat.Primrec' f) :
-    𝗜𝚺₁.ProvablyFunctional (fun v ↦ f (.ofFn v)) := by
-  induction hf with
-  | zero => exact ⟨_, zero.of_eq (by simp)⟩
-  | succ => exact ⟨_, succ.of_eq (by simp)⟩
-  | get i => exact ⟨_, (get i).of_eq (by simp)⟩
-  | comp g _ _ ihf ihg =>
-    obtain ⟨ψ, hψ⟩ := ihf
-    choose χ hχ using ihg
-    exact ⟨_, (hψ.comp hχ).of_eq (by simp)⟩
-  | prec _ _ ihf ihg =>
-    obtain ⟨ψ, hψ⟩ := ihf
-    obtain ⟨χ, hχ⟩ := ihg
-    exact ⟨_, (hψ.prec hχ).of_eq (by simp)⟩
-
-/-- Every primitive recursive function, in Mathlib's curried form `Primrec`, is `𝗜𝚺₁`-provably
-functional.
-- [HP98, Theorem I.1.54, Lemma I.1.55] -/
-theorem provablyFunctional_of_primrec {f : List.Vector ℕ k → ℕ} (hf : Primrec f) :
-    𝗜𝚺₁.ProvablyFunctional (fun v ↦ f (.ofFn v)) :=
-  provablyFunctional_of_primrec' (Nat.Primrec'.prim_iff.mpr hf)
 
 /-- Every primitive recursive function, in Mathlib's `List.Vector` form `Nat.Primrec'`, is
 `𝗜𝚺₁`-provably total.
 - [HP98, Theorem I.1.54, Lemma I.1.55] -/
 lemma provablyTotal_of_primrec' {f : List.Vector ℕ k → ℕ} (hf : Nat.Primrec' f) :
     𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  (provablyFunctional_of_primrec' hf).toProvablyTotal
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
+  provablyTotal_iff_isProvablyTotalFunction.mpr (isProvablyTotalFunction_of_primrec' hf)
 
 /-- Every primitive recursive function, in Mathlib's curried form `Primrec`, is `𝗜𝚺₁`-provably
 total.
 - [HP98, Theorem I.1.54, Lemma I.1.55] -/
 lemma provablyTotal_of_primrec {f : List.Vector ℕ k → ℕ} (hf : Primrec f) :
     𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  (provablyFunctional_of_primrec hf).toProvablyTotal
+  provablyTotal_of_primrec' (Nat.Primrec'.prim_iff.mpr hf)
 
 /-! ## From a proof of totality to an anchored derivation -/
 
@@ -203,18 +64,18 @@ lemma prenexBlock_embSubsts_exs (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val
 free variables `&0 … &(k-1)`.
 
 - [Bus98A, Section 3.1.3] -/
-theorem nonempty_anchored_instance_of_provable_totality (h : 𝗜𝚺₁ ⊢ totalitySentence φ) :
+theorem nonempty_anchored_instance_of_provable_totality (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
     ⊢ᴸᴷᴵ[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1,
       fun ψ ↦ ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 ψ ∨ ℬ[<, ℒₒᵣ].PrenexBlock 𝚷 ψ]
       ⦃Rew.embSubsts (fun i : Fin k ↦ (&i : ArithmeticTerm ℕ)) ▹ (∃¹ φ.val)⦄ := by
   obtain ⟨Δ, hΔ, ⟨d⟩⟩ := Theory.Proof.provable_iff.mp h
   have dcut : ⊢ᴸᴷ¹ ⦃Rew.embSubsts (fun i : Fin k ↦ (&i : ArithmeticTerm ℕ)) ▹ (∃¹ φ.val)⦄
       + ∼LK.Sequent.embed Δ :=
-    (cut (φ := (totalitySentence φ : ArithmeticProposition)) (Γ := ∼LK.Sequent.embed Δ)
+    (cut (φ := (isProvablyTotal φ : ArithmeticProposition)) (Γ := ∼LK.Sequent.embed Δ)
       (Δ := ⦃Rew.embSubsts (fun i : Fin k ↦ (&i : ArithmeticTerm ℕ)) ▹ (∃¹ φ.val)⦄)
       (d.cast (by simp [add_comm]))
       ((specializeMany (∃¹ φ.val) fun i ↦ &i).cast
-        (by simp [totalitySentence, add_comm]))).cast (by simp [add_comm])
+        (by simp [isProvablyTotal, add_comm]))).cast (by simp [add_comm])
   exact nonempty_anchored_of_derivation
     (fun _ hη _ ↦ .inl (Bounding.PrenexBlock.rew _ hη.prenexBlock))
     (fun τ hτ ↦ .inr (Bounding.PrenexBlock.rew _ (PeanoMinus.prenexBlock τ hτ))) hΔ dcut
@@ -263,7 +124,7 @@ private lemma evalBound_graph {v : Fin k → ℕ} {y b : ℕ} :
 
 - [Bus98A, Section 3.1.3] -/
 private lemma exists_primrec_bound (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
-    (h : 𝗜𝚺₁ ⊢ totalitySentence φ) :
+    (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
     ∃ g : List ℕ → ℕ → ℕ, Primrec₂ g ∧ ∀ v : Fin k → ℕ,
       ∃ y < g (List.ofFn v) 0, EvalBound (y :> v) Empty.elim (g (List.ofFn v) 0) φ.val := by
   obtain ⟨d, hd⟩ := Classical.choice (nonempty_anchored_instance_of_provable_totality h)
@@ -349,7 +210,7 @@ theorem exists_prenexHierarchy_provablyTotalVia {k : ℕ} {f : (Fin k → ℕ) �
   constructor
   · exact .mk fun v ↦ (heval ℕ v).symm.trans hmono.graph_iff
   · exact Arithmetic.complete _ _ fun (V : Type) _ _ ↦
-      models_totalitySentence_iff.mpr fun v ↦
+      (models_isProvablyTotal _).mpr fun v ↦
         have ⟨y, hy⟩ := hmono.models V v
         ⟨y, (heval V (y :> v)).mp hy⟩
 
@@ -381,9 +242,11 @@ is the class of primitive recursive functions of arity `k`.
 theorem provablyTotalFunctions_ISigma1 (k : ℕ) :
     𝗜𝚺₁.provablyTotalFunctions k = {f | Nat.Primrec' fun v : List.Vector ℕ k ↦ f v.get} := by
   ext f
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
   have e : (fun v : Fin k → ℕ ↦ f (List.Vector.ofFn v).get) = f :=
     funext fun v ↦ congrArg f (funext (List.Vector.get_ofFn v))
-  simpa [e] using (primrec'_iff_provablyTotal fun v : List.Vector ℕ k ↦ f v.get).symm
+  simpa [e, ← provablyTotal_iff_isProvablyTotalFunction] using
+    (primrec'_iff_provablyTotal fun v : List.Vector ℕ k ↦ f v.get).symm
 
 /-- In Mathlib's `Primrec` form, the `𝗜𝚺₁`-provably total functions are exactly the primitive
 recursive functions.

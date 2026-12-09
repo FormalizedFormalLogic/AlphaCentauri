@@ -54,15 +54,21 @@ public import AlphaCentauri.Calculus.Induction.Theory
 public import AlphaCentauri.Calculus.Induction.Witnessing
 public import AlphaCentauri.Calculus.Instantiation
 public import AlphaCentauri.Interpretability.Basic
+public import AlphaCentauri.Interpretability.CodedComprehension
+public import AlphaCentauri.Interpretability.CodedComprehensionCut
 public import AlphaCentauri.Interpretability.DefinitionalEquivalence
 public import AlphaCentauri.Interpretability.Feferman
 public import AlphaCentauri.Interpretability.Formalized
 public import AlphaCentauri.Interpretability.Henkin
 public import AlphaCentauri.Interpretability.HenkinTruth
+public import AlphaCentauri.Interpretability.ISigma0
 public import AlphaCentauri.Interpretability.InterpretationExistence
 public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import AlphaCentauri.Interpretability.NotInterprets
 public import AlphaCentauri.Interpretability.R0
+public import AlphaCentauri.Interpretability.Restriction
+public import AlphaCentauri.Interpretability.RobinsonQ
+public import AlphaCentauri.Interpretability.Shortening
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Formula
@@ -164,6 +170,7 @@ public import AlphaCentauri.Schemata.Strictness
 public import AlphaCentauri.Schemata.StrongCollection
 public import AlphaCentauri.Schemata.WeakPigeonhole
 public import AlphaCentauri.Schemata.ZRing
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.BitRelation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PairingAssignment
@@ -211,6 +218,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
 public import AlphaCentauri.ToFoundation.FirstOrder.Decidability
@@ -219,7 +227,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import AlphaCentauri.ToFoundation.FirstOrder.Language
 public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
-public import AlphaCentauri.ToFoundation.FirstOrder.Theory
 public import AlphaCentauri.ToFoundation.Logic.Compact
 public import AlphaCentauri.ToFoundation.Logic.Entailment
 public import AlphaCentauri.ToFoundation.ProvabilityLogic.GL.LRClosure
@@ -242,6 +249,7 @@ public import AlphaCentauri.ToMathlib.OpenPredicate
 public import AlphaCentauri.ToMathlib.OpenPredicate.AddMonoidHomToInt
 public import AlphaCentauri.ToMathlib.OpenPredicate.Induction
 public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerConstantPolynomial
+public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerPolynomial
 public import AlphaCentauri.ToMathlib.OpenPredicate.PadicIntegralPolynomial
 public import AlphaCentauri.ToMathlib.RingTheory.HahnSeries.IntegerPart
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Bounds

@@ -163,7 +163,7 @@ noncomputable def conservativeDef : ArithmeticSemisentence 2 :=
 lemma eval_conservativeDef {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     (Γ : Polarity) (n : ℕ) (a b : V) :
     V ⊧/![a, b] (conservativeDef T Γ n) ↔ Conservative T Γ n a b := by
-  simp [conservativeDef, Conservative]
+  simp [conservativeDef, Bootstrapping.Conservative]
 
 end FFL.FirstOrder.Arithmetic
 

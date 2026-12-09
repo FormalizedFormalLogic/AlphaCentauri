@@ -30,11 +30,7 @@ structure IsTame (x : V) : Prop where
   add_one_le : ∀ y, x ≤ᶜ y → x = y ∨ x + 1 ≤ᶜ y
   le_add_one_iff : ∀ y, y ≤ᶜ x + 1 ↔ y ≤ᶜ x ∨ y = x + 1
   not_add_one_le : ¬x + 1 ≤ᶜ x
-  add_zero : x + 0 = x
-  zero_add : 0 + x = x
-  mul_zero : x * 0 = 0
   mul_one : x * 1 = x
-  one_mul : 1 * x = x
 
 /-- Cobham's order has the order-theoretic properties of a numeral at `x`. -/
 def isTameDef : ArithmeticSemisentence 1 := “x.
@@ -44,8 +40,7 @@ def isTameDef : ArithmeticSemisentence 1 := “x.
   !cobhamLEDef 0 x ∧
   (∀ y, !cobhamLEDef x y → x = y ∨ !cobhamLEDef (x + 1) y) ∧
   (∀ y, !cobhamLEDef y (x + 1) ↔ !cobhamLEDef y x ∨ y = x + 1) ∧
-  ¬!cobhamLEDef (x + 1) x ∧
-  x + 0 = x ∧ 0 + x = x ∧ x * 0 = 0 ∧ x * 1 = x ∧ 1 * x = x”
+  ¬!cobhamLEDef (x + 1) x ∧ x * 1 = x”
 
 /-- Addition and multiplication behave at `x`, `y` and `z` as at numerals. -/
 @[mk_iff]
@@ -55,7 +50,6 @@ structure IsTame₃ (x y z : V) : Prop where
   mul_add : x * (y + z) = x * y + x * z
   add_le_add_left : y ≤ᶜ z → x + y ≤ᶜ x + z
   mul_le_mul_left : y ≤ᶜ z → x * y ≤ᶜ x * z
-  le_add_right : x ≤ᶜ x + y
   mkPair_le_left : y ≤ᶜ z → mkPair y x ≤ᶜ mkPair z x
   mkPair_le_right : y ≤ᶜ z → mkPair x y ≤ᶜ mkPair x z
 
@@ -64,7 +58,6 @@ def isTame₃Def : 𝚺ᴬ₀.Semisentence 3 := .mkSigma “x y z.
   x + y + z = x + (y + z) ∧ x * y * z = x * (y * z) ∧ x * (y + z) = x * y + x * z ∧
   (!cobhamLEDef y z → !cobhamLEDef (x + y) (x + z)) ∧
   (!cobhamLEDef y z → !cobhamLEDef (x * y) (x * z)) ∧
-  !cobhamLEDef x (x + y) ∧
   (!cobhamLEDef y z → !cobhamLEDef (!mkPairTerm y x) (!mkPairTerm z x)) ∧
   (!cobhamLEDef y z → !cobhamLEDef (!mkPairTerm x y) (!mkPairTerm x z))”
 
@@ -180,12 +173,8 @@ section defined
 instance isTame_defined : ℒₒᵣ-predicate[V] IsTame via isTameDef :=
   ⟨fun v ↦ by simp [isTameDef, isTame_iff]⟩
 
-instance isTame_definable : ℒₒᵣ-predicate[V] IsTame := isTame_defined.to_definable
-
 instance isTame₃_defined : 𝚺ᴬ₀-Relation₃[V] IsTame₃ via isTame₃Def := .mk fun v ↦ by
   simp [isTame₃Def, isTame₃_iff]
-
-instance isTame₃_definable : 𝚺ᴬ₀-Relation₃[V] IsTame₃ := isTame₃_defined.to_definable
 
 variable [ℒₒᵣ-predicate[V] P via φ] [ℒₒᵣ-relation[V] R via ψ]
 
@@ -441,11 +430,7 @@ lemma isTame_numeral (n : ℕ) : IsTame (numeral n : V) where
     grind [eq_numeral_of_cobhamLE_numeral]
   le_add_one_iff y := by grind [eq_numeral_of_cobhamLE_numeral]
   not_add_one_le := by simp
-  add_zero := by simpa using numeral_add_numeral (M := V) n 0
-  zero_add := by simpa using numeral_add_numeral (M := V) 0 n
-  mul_zero := by simpa using numeral_mul_numeral (M := V) n 0
   mul_one := by simpa using numeral_mul_numeral (M := V) n 1
-  one_mul := by simpa using numeral_mul_numeral (M := V) 1 n
 
 @[grind .]
 lemma isTame₃_numeral (k n m : ℕ) : IsTame₃ (numeral k : V) (numeral n) (numeral m) := by

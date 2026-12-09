@@ -103,8 +103,8 @@ structure IsApproximable (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (P : V → Pr
     (F : ℕ → V → V → V → Prop) : Prop where
   num (n : ℕ) : P (numeral n)
   pair (x y : V) : P x → P y → P (mkPair x y)
-  approx (s : List V) : (∀ x ∈ s, P x) → ∃ (c j : V) (Q : V → Prop), IsCertificate A E c j ∧
-    (∀ x ∈ s, Q x) ∧ (∀ x a, Q x → a ≤ᶜ x → Q a) ∧ (∀ a, Q a → P a) ∧
+  approx (s : List V) : s.Forall P → ∃ (c j : V) (Q : V → Prop), IsCertificate A E c j ∧
+    s.Forall Q ∧ (∀ x a, Q x → a ≤ᶜ x → Q a) ∧ (∀ a, Q a → P a) ∧
     (∀ x a y, P x → P y → Q (mkPair x y) → a ≤ᶜ x → Q (mkPair a y)) ∧
     (∀ n : ℕ, Q (numeral n) → numeral n < c ∧ numeral n ≤ᶜ j) ∧
     ∀ k ≤ 9, ∀ x y z, Q x → Q y → Q z → (F k x y z ↔ HasFact c (numeral k) x y z)
@@ -167,12 +167,12 @@ lemma one : P 1 := by simpa using h.num 1
 
 lemma domain_zero : F 2 0 0 0 := by
   obtain ⟨c, j, Q, hc, hs, -, -, -, -, hF⟩ := h.approx [0] (by simp [h.zero])
-  have v₀ := hs 0 (by simp)
+  have v₀ : Q 0 := hs
   exact (hF 2 (by simp) _ _ _ v₀ v₀ v₀).mpr hc.domain_zero
 
 lemma env_zero : F 3 (numeral 0) 0 0 := by
   obtain ⟨c, j, Q, hc, hs, -, -, -, -, hF⟩ := h.approx [0] (by simp [h.zero])
-  have v₀ := hs 0 (by simp)
+  have v₀ : Q 0 := hs
   simpa using (hF 3 (by simp) _ _ _ v₀ v₀ v₀).mpr hc.env_zero
 
 lemma func_total (hd : P d) (hnd : F 3 (numeral n) d 0) :
@@ -181,8 +181,7 @@ lemma func_total (hd : P d) (hnd : F 3 (numeral n) d 0) :
     [0, numeral n, d, numeral f, mkPair (numeral n) (numeral f),
       mkPair (mkPair 1 (mkPair (numeral n) (numeral f))) d]
     (by simp [h.zero, h.one, h.num, hd, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅⟩ := hl
   have hnd := (hF 3 (by simp) _ _ _ v₁ v₂ v₀).mp hnd
   obtain ⟨a, -, ha, hda, hfa⟩ :=
     hc.func_total _ hnd.lt₁ _ (hn _ v₃).1 _ hnd.lt₂ (hn _ v₁).2 (hn _ v₃).2 hnd
@@ -193,8 +192,7 @@ lemma func_total (hd : P d) (hnd : F 3 (numeral n) d 0) :
 lemma func_unique (hx : P x) (hd : P d) (ha : P a) (hb : P b) (hxa : F 8 x d a)
     (hxb : F 8 x d b) : a = b := by
   obtain ⟨c, j, Q, hc, hl, -, -, -, -, hF⟩ := h.approx [x, d, a, b] (by simp [hx, hd, ha, hb])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₁, v₂, v₃, v₄, -⟩ := hl
+  obtain ⟨v₁, v₂, v₃, v₄⟩ := hl
   have hxa := (hF 8 (by simp) _ _ _ v₁ v₂ v₃).mp hxa
   have hxb := (hF 8 (by simp) _ _ _ v₁ v₂ v₄).mp hxb
   exact hc.func_unique _ hxa.lt₁ _ hxa.lt₂ _ hxa.lt₃ _ hxb.lt₃ hxa hxb
@@ -204,8 +202,7 @@ lemma eq_iff (ha : P a) (hb : P b) (hda : F 2 a 0 0) (hdb : F 2 b 0 0) :
   obtain ⟨c, j, Q, hc, hl, -, -, -, -, hF⟩ := h.approx
     [0, a, b, mkPair (numeral 2) (numeral E), mkPair a (mkPair b 0)]
     (by simp [h.zero, h.num, ha, hb, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄⟩ := hl
   have hda := (hF 2 (by simp) _ _ _ v₁ v₀ v₀).mp hda
   have hdb := (hF 2 (by simp) _ _ _ v₂ v₀ v₀).mp hdb
   exact (hF 7 (by simp) _ _ _ v₃ v₄ v₀).trans <| hc.eq_iff _ hda.lt₁ _ hdb.lt₁ hda hdb
@@ -213,8 +210,7 @@ lemma eq_iff (ha : P a) (hb : P b) (hda : F 2 a 0 0) (hdb : F 2 b 0 0) :
 lemma vec_nil (hs : P s) (hns : F 3 (numeral n) s 0) : F 6 (numeral 0) s 0 := by
   obtain ⟨c, j, Q, hc, hl, -, -, -, -, hF⟩ := h.approx [0, numeral n, s]
     (by simp [h.zero, h.num, hs])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂⟩ := hl
   have hns := (hF 3 (by simp) _ _ _ v₁ v₂ v₀).mp hns
   simpa using (hF 6 (by simp) _ _ _ v₀ v₂ v₀).mpr <| hc.vec_nil _ hns.lt₁ _ hns.lt₂ hns
 
@@ -225,8 +221,7 @@ lemma env_succ (hs : P s) (ha : P a) (hns : F 3 (numeral n) s 0) (hda : F 2 a 0 
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx
     [0, numeral n, s, a, numeral (n + 1), mkPair a s]
     (by simp [h.zero, h.num, hs, ha, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅⟩ := hl
   have hns := (hF 3 (by simp) _ _ _ v₁ v₂ v₀).mp hns
   have hda := (hF 2 (by simp) _ _ _ v₃ v₀ v₀).mp hda
   apply (hF 3 (by simp) _ _ _ v₄ v₅ v₀).mpr
@@ -243,8 +238,7 @@ lemma env {n : ℕ} {v : Fin n → V} (hv : ∀ i, P (v i) ∧ F 2 (v i) 0 0) :
 lemma sat_axiom {w : ℕ} (hp : ℕ ⊧/![p, w] A.val) : F 4 (numeral p) 0 0 := by
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx [0, numeral p, numeral w]
     (by simp [h.zero, h.num])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂⟩ := hl
   apply (hF 4 (by simp) _ _ _ v₁ v₀ v₀).mpr
   apply hc.sat_axiom _ (hn _ v₁).1 _ (hn _ v₂).1 (hn _ v₁).2 (hn _ v₂).2
   simpa [Matrix.comp_vecCons'] using (R0.models_iff_of_Sigma0 A.sigma_prop (bv := ![p, w])).mpr hp
@@ -255,8 +249,7 @@ lemma bvar_zero (hs : P s) (ha : P a) (hns : F 3 (numeral n) s 0) (hda : F 2 a 0
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx
     [0, numeral n, s, a, numeral (n + 1), mkPair a s, numeral (Nat.pair 0 0 + 1)]
     (by simp [h.zero, h.num, hs, ha, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆⟩ := hl
   have hns := (hF 3 (by simp) _ _ _ v₁ v₂ v₀).mp hns
   have hda := (hF 2 (by simp) _ _ _ v₃ v₀ v₀).mp hda
   have has := (hF 3 (by simp) _ _ _ v₄ v₅ v₀).mp has
@@ -273,8 +266,7 @@ lemma bvar_succ {i : ℕ} (hs : P s) (ha : P a) (hb : P b) (hns : F 3 (numeral n
     [0, numeral n, s, a, b, numeral (n + 1), mkPair b s, numeral (Nat.pair 0 i + 1),
       numeral (Nat.pair 0 (i + 1) + 1), numeral i]
     (by simp [h.zero, h.num, hs, ha, hb, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉⟩ := hl
   have hns := (hF 3 (by simp) _ _ _ v₁ v₂ v₀).mp hns
   have hdb := (hF 2 (by simp) _ _ _ v₄ v₀ v₀).mp hdb
   have hbs := (hF 3 (by simp) _ _ _ v₅ v₆ v₀).mp hbs
@@ -293,8 +285,7 @@ lemma func (hs : P s) (hd : P d) (ha : P a) (hv : F 6 (numeral v) s d)
       numeral (Nat.pair f v), numeral (Nat.pair n (Nat.pair f v)),
       numeral (Nat.pair 2 (Nat.pair n (Nat.pair f v)) + 1)]
     (by simp [h.num, hs, hd, ha])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉, v₀, -⟩ := hl
+  obtain ⟨v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉, v₀⟩ := hl
   have hv := (hF 6 (by simp) _ _ _ v₄ v₁ v₂).mp hv
   have hf := (hF 8 (by simp) _ _ _ v₇ v₂ v₃).mp hf
   apply (hF 5 (by simp) _ _ _ v₀ v₁ v₃).mpr
@@ -307,8 +298,7 @@ lemma vec_cons {t : ℕ} (hs : P s) (ha : P a) (hd : P d) (ht : F 5 (numeral t) 
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx
     [s, a, d, numeral t, numeral v, numeral (Nat.pair t v + 1), mkPair a d]
     (by simp [h.num, hs, ha, hd, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₁, v₂, v₃, v₄, v₅, v₆, v₇, -⟩ := hl
+  obtain ⟨v₁, v₂, v₃, v₄, v₅, v₆, v₇⟩ := hl
   have ht := (hF 5 (by simp) _ _ _ v₄ v₁ v₂).mp ht
   have hv := (hF 6 (by simp) _ _ _ v₅ v₁ v₃).mp hv
   exact (hF 6 (by simp) _ _ _ v₆ v₁ v₇).mpr <| hc.vec_cons _ (hn _ v₆).1 _ ht.lt₁ _ hv.lt₁ _
@@ -319,8 +309,7 @@ lemma and (hs : P s) (hp : F 4 (numeral (Nat.pair 4 (Nat.pair q r) + 1)) s 0) :
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx
     [0, s, numeral q, numeral r, numeral (Nat.pair q r),
       numeral (Nat.pair 4 (Nat.pair q r) + 1)] (by simp [h.zero, h.num, hs])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₅ v₁ v₀).mp hp
   exact (hc.and _ hp.lt₁ _ (hn _ v₄).1 _ (hn _ v₂).1 _ (hn _ v₃).1 _ hp.lt₂ (isNode_numeral _ _)
     ((isPair_numeral_iff _ _).mpr rfl) hp).imp (hF 4 (by simp) _ _ _ v₂ v₁ v₀).mpr
@@ -331,8 +320,7 @@ lemma or (hs : P s) (hp : F 4 (numeral (Nat.pair 5 (Nat.pair q r) + 1)) s 0) :
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx
     [0, s, numeral q, numeral r, numeral (Nat.pair q r),
       numeral (Nat.pair 5 (Nat.pair q r) + 1)] (by simp [h.zero, h.num, hs])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₅ v₁ v₀).mp hp
   exact (hc.or _ hp.lt₁ _ (hn _ v₄).1 _ (hn _ v₂).1 _ (hn _ v₃).1 _ hp.lt₂ (isNode_numeral _ _)
     ((isPair_numeral_iff _ _).mpr rfl) hp).imp (hF 4 (by simp) _ _ _ v₂ v₁ v₀).mpr
@@ -343,8 +331,7 @@ lemma all (hs : P s) (ha : P a) (hp : F 4 (numeral (Nat.pair 6 q + 1)) s 0) (hda
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx
     [0, s, a, numeral q, numeral (Nat.pair 6 q + 1), mkPair a s]
     (by simp [h.zero, h.num, hs, ha, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₄ v₁ v₀).mp hp
   have hda := (hF 2 (by simp) _ _ _ v₂ v₀ v₀).mp hda
   exact (hF 4 (by simp) _ _ _ v₃ v₅ v₀).mpr <| hc.all _ hp.lt₁ _ (hn _ v₃).1 _ hp.lt₂ _ hda.lt₁
@@ -355,8 +342,7 @@ lemma exs (hs : P s) (hp : F 4 (numeral (Nat.pair 7 q + 1)) s 0) :
   obtain ⟨c, j, Q, hc, hl, hle, hQP, hQp, hn, hF⟩ := h.approx
     [0, s, numeral q, numeral (Nat.pair 7 q + 1), mkPair (mkPair 0 (numeral q)) s,
       mkPair (mkPair (mkPair 0 (numeral q)) s) s] (by simp [h.zero, h.num, hs, h.pair])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₃ v₁ v₀).mp hp
   obtain ⟨a, -, ha, hda, hqa⟩ := hc.exs _ hp.lt₁ _ (hn _ v₂).1 _ hp.lt₂ (isNode_numeral _ _) hp
   have va : Q a := hle _ _ v₄ ha
@@ -367,8 +353,7 @@ lemma exs (hs : P s) (hp : F 4 (numeral (Nat.pair 7 q + 1)) s 0) :
 lemma falsum (hs : P s) (hp : F 4 (numeral (Nat.pair 3 0 + 1)) s 0) : False := by
   obtain ⟨c, j, Q, hc, hl, -, -, -, hn, hF⟩ := h.approx [0, s, numeral (Nat.pair 3 0 + 1)]
     (by simp [h.zero, h.num, hs])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₂ v₁ v₀).mp hp
   exact hc.falsum _ hp.lt₁ _ hp.lt₂ (by simpa using isNode_numeral (V := V) 3 0) hp
 
@@ -380,8 +365,7 @@ lemma rel {R : ℕ} (hs : P s) (hd : P d)
       numeral (Nat.pair R v), numeral (Nat.pair n (Nat.pair R v)),
       numeral (Nat.pair 0 (Nat.pair n (Nat.pair R v)) + 1)]
     (by simp [h.zero, h.num, hs, hd])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₉ v₁ v₀).mp hp
   have hv := (hF 6 (by simp) _ _ _ v₃ v₁ v₂).mp hv
   exact (hF 7 (by simp) _ _ _ v₆ v₂ v₀).mpr <| hc.rel _ hp.lt₁ _ (hn _ v₈).1 _ (hn _ v₄).1 _
@@ -397,8 +381,7 @@ lemma nrel {R : ℕ} (hs : P s) (hd : P d)
       numeral (Nat.pair R v), numeral (Nat.pair n (Nat.pair R v)),
       numeral (Nat.pair 1 (Nat.pair n (Nat.pair R v)) + 1)]
     (by simp [h.zero, h.num, hs, hd])
-  simp only [List.forall_mem_cons] at hl
-  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉, -⟩ := hl
+  obtain ⟨v₀, v₁, v₂, v₃, v₄, v₅, v₆, v₇, v₈, v₉⟩ := hl
   have hp := (hF 4 (by simp) _ _ _ v₉ v₁ v₀).mp hp
   have hv := (hF 6 (by simp) _ _ _ v₃ v₁ v₂).mp hv
   exact (hF 7 (by simp) _ _ _ v₆ v₂ v₀).not.mpr <| hc.nrel _ hp.lt₁ _ (hn _ v₈).1 _ (hn _ v₄).1 _
@@ -535,7 +518,7 @@ lemma isApproximable_holds (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A E c j)
     use c, m, fun _ ↦ True
     and_intros
     · exact hc.isCertificate
-    · simp
+    · exact List.forall_iff_forall_mem.mpr fun _ _ ↦ trivial
     · simp
     · intro _ _
       exact .inl ⟨m, hm⟩
@@ -560,6 +543,7 @@ lemma isApproximable_holds (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A E c j)
   · intro x y hx hy
     exact small.mpr <| pair (small.mp hx) (small.mp hy)
   intro s hs
+  rw [List.forall_iff_forall_mem] at hs
   obtain ⟨b, hb, hsb⟩ :
       ∃ b : V, b ∈ pathCut (HasStage A E) (MemStage A E) ∧ ∀ x ∈ s, x ≤ᶜ b := by
     clear holds
@@ -587,7 +571,7 @@ lemma isApproximable_holds (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A E c j)
   use c, j, (· ≤ᶜ b)
   and_intros
   · exact hc.isCertificate
-  · exact hsb
+  · exact List.forall_iff_forall_mem.mpr hsb
   · intro x a hx ha
     exact (isGood_of_mem_pathCut hb).tame.trans x a ha hx
   · intro a ha

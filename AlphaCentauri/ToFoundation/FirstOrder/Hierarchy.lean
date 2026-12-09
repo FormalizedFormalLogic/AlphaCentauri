@@ -169,6 +169,22 @@ theorem exists_prenexHierarchy_eval_iff (φ : Semiformula L ξ n) :
         Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ.val :=
   hasPrenexNormalForm φ
 
+variable (ℬ) in
+/-- Every formula is $\Sigma_s$ and $\Pi_s$ for some `s`. -/
+lemma Hierarchy.exists_level (φ : Semiformula L ξ n) : ∃ s, ∀ Γ, ℬ.Hierarchy Γ s φ := by
+  induction φ using Semiformula.rec' with
+  | hverum | hfalsum | hrel | hnrel => exact ⟨0, by simp⟩
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    obtain ⟨s, hφ⟩ := ihφ
+    obtain ⟨t, hψ⟩ := ihψ
+    exact ⟨max s t, fun Γ ↦ by simp [(hφ Γ).mono (le_max_left s t), (hψ Γ).mono (le_max_right s t)]⟩
+  | hall φ ih =>
+    obtain ⟨s, h⟩ := ih
+    exact ⟨s + 2, (h 𝚺).pi.accum⟩
+  | hexs φ ih =>
+    obtain ⟨s, h⟩ := ih
+    exact ⟨s + 2, (h 𝚷).sigma.accum⟩
+
 end Bounding
 
 end

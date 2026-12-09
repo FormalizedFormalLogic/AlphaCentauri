@@ -64,7 +64,12 @@ public import AlphaCentauri.Interpretability.Henkin
 public import AlphaCentauri.Interpretability.HenkinTruth
 public import AlphaCentauri.Interpretability.ISigma0
 public import AlphaCentauri.Interpretability.InterpretationExistence
+public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import AlphaCentauri.Interpretability.NotInterprets
+public import AlphaCentauri.Interpretability.R0
+public import AlphaCentauri.Interpretability.R0.Approximation
+public import AlphaCentauri.Interpretability.R0.Certificate
+public import AlphaCentauri.Interpretability.R0.Cut
 public import AlphaCentauri.Interpretability.Restriction
 public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.Interpretability.SecondIncompleteness
@@ -213,10 +218,12 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinciple
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
@@ -228,6 +235,8 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import AlphaCentauri.ToFoundation.FirstOrder.Language
 public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax.Classical.Coding
+public import AlphaCentauri.ToFoundation.FirstOrder.Tarski.Naming
 public import AlphaCentauri.ToFoundation.Logic.Compact
 public import AlphaCentauri.ToFoundation.Logic.Entailment
 public import AlphaCentauri.ToFoundation.ProvabilityLogic.GL.LRClosure

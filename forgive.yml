@@ -74,6 +74,12 @@ declaration:
   OpenPredicate.openInduction_iff_integerPart:
     forgive:
       - OpenPredicate.openInduction_iff_integerPart
+  FFL.FirstOrder.Arithmetic.provable_iterCon_of_provable_localReflection_instances:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provable_iterCon_of_provable_localReflection_instances
+  FFL.FirstOrder.Arithmetic.provable_localReflection_iff_provable_iterCon:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provable_localReflection_iff_provable_iterCon
 
   # Declarations that inherit the debt of an unproved statement.
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:

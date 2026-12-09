@@ -186,8 +186,7 @@ lemma func_total (hd : P d) (hnd : F 3 (numeral n) d 0) :
   obtain ⟨a, -, ha, hda, hfa⟩ :=
     hc.func_total _ hnd.lt₁ _ (hn _ v₃).1 _ hnd.lt₂ (hn _ v₁).2 (hn _ v₃).2 hnd
   have va : Q a := hle _ _ v₅ ha
-  use a
-  exact ⟨hQP a va, (hF 2 (by simp) _ _ _ va v₀ v₀).mpr hda, (hF 8 (by simp) _ _ _ v₄ v₂ va).mpr hfa⟩
+  use a, hQP a va, (hF 2 (by simp) _ _ _ va v₀ v₀).mpr hda, (hF 8 (by simp) _ _ _ v₄ v₂ va).mpr hfa
 
 lemma func_unique (hx : P x) (hd : P d) (ha : P a) (hb : P b) (hxa : F 8 x d a)
     (hxb : F 8 x d b) : a = b := by

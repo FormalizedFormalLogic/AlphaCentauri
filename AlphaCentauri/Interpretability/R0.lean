@@ -143,8 +143,7 @@ lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈
     apply exists_isCertificate (W := V)
     intro p hp w _ hw
     obtain ⟨σ, hσ, rfl⟩ := (hA p).mpr ⟨w, hw⟩
-    use σ
-    exact ⟨rfl, models_theory_iff.mp hV σ <| .inr ⟨hσ, hp⟩⟩
+    use σ, rfl, models_theory_iff.mp hV σ <| .inr ⟨hσ, hp⟩
   have sound (σ : Sentence L) (hσ : σ ∈ T) : 𝗥₀ ⊢ (certificateTranslation hcert).translate σ := by
     apply complete.{0}
     intro V _ _

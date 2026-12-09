@@ -268,15 +268,13 @@ lemma LeftAt.congr_left (he : e <ᶜ n) (h : Agree R n j k) (hn : IsGood P R n)
 lemma IsCofinal.congr (hc : IsCofinal P R n i) (h : Agree R n i j) : IsCofinal P R n j := by
   intro k hk
   obtain ⟨i', hi', hki', ha⟩ := hc k hk
-  use i'
-  exact ⟨hi', hki', ha.trans h⟩
+  use i', hi', hki', ha.trans h
 
 lemma IsCofinal.mono (hm : IsGood P R m) (h : n ≤ᶜ m) (hc : IsCofinal P R m i) :
     IsCofinal P R n i := by
   intro k hk
   obtain ⟨i', hi', hki', ha⟩ := hc k hk
-  use i'
-  exact ⟨hi', hki', ha.mono hm h⟩
+  use i', hi', hki', ha.mono hm h
 
 lemma IsLeftmost.congr (hn : IsGood P R n) (hl : IsLeftmost P R n i) (h : Agree R n i j) :
     IsLeftmost P R n j where
@@ -347,8 +345,7 @@ lemma HasPath.exists_memLimit_iff (hn : HasPath P R n) (hk : IsGood P R k) :
     exact (((hj₁ _ <| cobhamLE_refl _).agree (hn.of_le he') (hj₀ _ he')) e <|
       (hn.of_le he.1).lt_add_one_iff.mpr <| .inr rfl).mp h
   · intro h
-    use j₀
-    exact ⟨hj₀.mono hn he', h⟩
+    use j₀, hj₀.mono hn he', h
 
 section noGreatest
 
@@ -401,8 +398,7 @@ lemma HasPath.add_one (hn : HasPath P R n) : HasPath P R (n + 1) := by
       apply And.intro hni
       intro k hk
       obtain ⟨i', hi', hki', hij', hni'⟩ := H k hk
-      use i'
-      exact ⟨hi', hki', agree (hij'.trans hij.symm) <| by tauto⟩
+      use i', hi', hki', agree (hij'.trans hij.symm) <| by tauto
     obtain ⟨i₀, hi₀, hki₀, hij₀⟩ := hj'.isCofinal k₀ hk₀
     use i₀
     apply path hij₀
@@ -486,8 +482,7 @@ lemma numeral_mem_pathCut (n : ℕ) : (numeral n : V) ∈ pathCut P R := by
       simpa using eq_numeral_of_cobhamLE_numeral (n := 0) (x := m) (by simpa using hm)
     constructor
     · intro k hk
-      use k
-      exact ⟨hk, cobhamLE_refl k, fun e he ↦ absurd he <| hlt e⟩
+      use k, hk, cobhamLE_refl k, fun e he ↦ absurd he <| hlt e
     · intro _ _ e he
       exact absurd he <| hlt e
   have h₁ : (1 : V) ∈ pathCut P R := by

@@ -78,16 +78,19 @@ theorem ISigma1_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi (hn
   ISigma_weakerThan_of_le_trans hn
     (ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n)
 
-/-- For $n \ge 1$, $\mathsf{I}\Sigma_n$ proves $\mathsf{EA}$ together with the uniform reflection
-principle of $\mathsf{EA}$ for prenex $\Pi_{n + 1}$ formulas.
-- [Bek05, Theorem 7] -/
-theorem ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma (hn : 1 ≤ n) :
-    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] 𝗘𝗔 ⪯ 𝗜𝚺 n := by
-  apply WeakerThan.ofAxm!
+lemma provable_union_uniformReflectionOn_Pi_ElementaryArithmetic {s : ℕ} (hn : 1 ≤ n)
+    (hs : s ≤ n + 2) : 𝗜𝚺 n ⊢* 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] 𝗘𝗔 := by
   rintro φ (hφ | hφ)
   · exact (ISigma_weakerThan_of_le hn).pbl (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hφ))
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (by omega) hφ
+
+/-- For $n \ge 1$, $\mathsf{I}\Sigma_n$ proves $\mathsf{EA}$ together with the uniform reflection
+principle of $\mathsf{EA}$ for prenex $\Pi_{n + 1}$ formulas.
+- [Bek05, Theorem 7] -/
+theorem ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma (hn : 1 ≤ n) :
+    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] 𝗘𝗔 ⪯ 𝗜𝚺 n :=
+  WeakerThan.ofAxm! (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic hn (by omega))
 
 /-- For $n \ge 1$, $\mathsf{I}\Sigma_n$ is equivalent to $\mathsf{EA}$ together with the uniform
 reflection principle of $\mathsf{EA}$ for prenex $\Pi_{n + 2}$ formulas.
@@ -98,10 +101,6 @@ theorem ISigma_equiv_uniformReflection_ElementaryArithmetic (hn : 1 ≤ n) :
   apply Equiv.antisymm
   constructor
   · exact ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n
-  · apply WeakerThan.ofAxm!
-    rintro φ (hφ | hφ)
-    · exact (ISigma_weakerThan_of_le hn).pbl (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hφ))
-    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
-      exact ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic le_rfl hφ
+  · exact WeakerThan.ofAxm! (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic hn le_rfl)
 
 end FFL.FirstOrder.Arithmetic

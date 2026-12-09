@@ -21,6 +21,7 @@ public import AlphaCentauri.Bootstrapping.Interpretability.Interpretable
 public import AlphaCentauri.Bootstrapping.Interpretability.RelativizedBlocks
 public import AlphaCentauri.Bootstrapping.Interpretability.Soundness
 public import AlphaCentauri.Bootstrapping.Interpretability.SoundnessRules
+public import AlphaCentauri.Bootstrapping.Interpretability.TaggedTheory
 public import AlphaCentauri.Bootstrapping.Interpretability.Translation
 public import AlphaCentauri.Bootstrapping.Interpretability.TranslationTable
 public import AlphaCentauri.Bootstrapping.Interpretability.TypedTranslation
@@ -66,6 +67,7 @@ public import AlphaCentauri.Interpretability.InterpretationExistence
 public import AlphaCentauri.Interpretability.NotInterprets
 public import AlphaCentauri.Interpretability.Restriction
 public import AlphaCentauri.Interpretability.RobinsonQ
+public import AlphaCentauri.Interpretability.SecondIncompleteness
 public import AlphaCentauri.Interpretability.Shortening
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity

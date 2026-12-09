@@ -72,6 +72,7 @@ public import AlphaCentauri.Interpretability.R0.Certificate
 public import AlphaCentauri.Interpretability.R0.Cut
 public import AlphaCentauri.Interpretability.Restriction
 public import AlphaCentauri.Interpretability.RobinsonQ
+public import AlphaCentauri.Interpretability.SecondIncompleteness
 public import AlphaCentauri.Interpretability.Shortening
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity

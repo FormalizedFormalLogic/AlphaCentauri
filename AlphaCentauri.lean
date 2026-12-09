@@ -66,6 +66,9 @@ public import AlphaCentauri.Interpretability.InterpretationExistence
 public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import AlphaCentauri.Interpretability.NotInterprets
 public import AlphaCentauri.Interpretability.R0
+public import AlphaCentauri.Interpretability.R0.Approximation
+public import AlphaCentauri.Interpretability.R0.Certificate
+public import AlphaCentauri.Interpretability.R0.Cut
 public import AlphaCentauri.Interpretability.Restriction
 public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.Interpretability.Shortening
@@ -229,6 +232,8 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import AlphaCentauri.ToFoundation.FirstOrder.Language
 public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax.Classical.Coding
+public import AlphaCentauri.ToFoundation.FirstOrder.Tarski.Naming
 public import AlphaCentauri.ToFoundation.Logic.Compact
 public import AlphaCentauri.ToFoundation.Logic.Entailment
 public import AlphaCentauri.ToFoundation.ProvabilityLogic.GL.LRClosure

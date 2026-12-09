@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.FiniteModel
@@ -22,6 +23,8 @@ lemma finite : Set.Finite 𝗤 := by
   rintro σ ⟨⟩ <;> simp [*]
 
 lemma finiteAxiomatizable : FiniteAxiomatizable 𝗤 := .of_finite finite
+
+noncomputable instance delta1 : 𝗤.Δ₁ := Theory.Δ₁.ofFinite _ finite
 
 lemma infinite_of_models (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗤] : Infinite V :=
   .of_injective (ORingStructure.numeral : ℕ → V) fun _ _ ↦ numeral_inj_iff.mp

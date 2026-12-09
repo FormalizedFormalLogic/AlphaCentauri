@@ -225,6 +225,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension

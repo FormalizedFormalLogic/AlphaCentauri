@@ -357,8 +357,7 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
           (v := SemitermVec.val u) (by simp)
     have h₂ := Derivable.of_tprovable_imp (tprovable_comp_varEqualT_func h₁ hT₂ hc F u)
       (Derivable.conj_typed hs ih')
-    rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
-    exact h₂
+    rwa [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
 
 end compValue
 
@@ -490,8 +489,7 @@ lemma derivable_comp_quant (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p
     rw [hXf, Semiformula.free_iff, ← IsTable.transT_free, ← IsTable.transT_free,
       ← IsTable.transT_free, Semiformula.val_or, Semiformula.val_neg, Semiformula.val_subst_fvar]
     rfl
-  rw [e]
-  exact h₅
+  rwa [e]
 
 omit [𝗘𝗤 L ⪯ S] in
 lemma derivable_comp_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (P : Semiformula V L 1)
@@ -575,8 +573,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
       (fun i ↦ by
         rw [Semiformula.rel_val, ← SemitermVec.val_nth_eq]
         exact lt_trans (nth_lt_self (by simp)) (v_lt_rel _ _ _))
-    rw [hv, Semiformula.rel_val] at h
-    exact h
+    rwa [hv, Semiformula.rel_val] at h
   · intro k r v hR hv'
     obtain ⟨k, R, rfl, rfl⟩ := hL.1 _ _ hR
     obtain ⟨u, rfl⟩ := exists_termVec hv'
@@ -612,8 +609,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)) 🡒 (hc.transT Q 🡘 h₁.transT (hT₂.transT Q)) 🡒
         (hc.transT (P ⋏ Q) 🡘 h₁.transT (hT₂.transT (P ⋏ Q))) by
           simp only [IsTable.transT_and]; cl_prover) hP hQ
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
   · intro p q hp hq ihp ihq
     let P : Formula V L := ⟨p, by simpa using hp⟩
     let Q : Formula V L := ⟨q, by simpa using hq⟩
@@ -627,18 +623,15 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)) 🡒 (hc.transT Q 🡘 h₁.transT (hT₂.transT Q)) 🡒
         (hc.transT (P ⋎ Q) 🡘 h₁.transT (hT₂.transT (P ⋎ Q))) by
           simp only [IsTable.transT_or]; cl_prover) hP hQ
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
   · intro p hp ih
     let P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
     have h := derivable_comp_all h₁ hT₂ hc hS P (by rw [hv, Semiformula.free_val]; exact ih)
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
   · intro p hp ih
     let P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
     have h := derivable_comp_exs h₁ hT₂ hc hS P (by rw [hv, Semiformula.free_val]; exact ih)
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
 
 include h₁ hT₂ hc in
 /-- Along the composite table and along the composite of the translations, every coded

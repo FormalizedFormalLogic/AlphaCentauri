@@ -36,19 +36,15 @@ lemma enumCode.anti {a B i z t t' : V} {G : V → V → Prop}
   · obtain ⟨hja, y, -, hGy⟩ := h4 j hj
     exact ⟨hja, y, ht j hj y hGy, hGy⟩
   · obtain ⟨-, w, hw, hGw⟩ := h4 0 (Arithmetic.zero_le i)
-    have hy₀w : y₀ = w := hfun _ _ _ hG₀ hGw
-    rw [hy₀w]
+    obtain rfl : y₀ = w := hfun _ _ _ hG₀ hGw
     by_cases hyt : y ≤ t
-    · exact h5 x hx y hyt hG w hw hGw
+    · exact h5 x hx y hyt hG y₀ hw hGw
     · exact hw.trans (not_le.mp hyt).le
   · obtain ⟨-, w₁, hw₁, hG₁⟩ := h4 j hj.le
     obtain ⟨-, w₂, hw₂, hG₂⟩ := h4 (j + 1) (succ_le_iff_lt.mpr hj)
-    have e₁ : y = w₁ := hfun _ _ _ hG hG₁
-    have e₂ : y' = w₂ := hfun _ _ _ hG' hG₂
-    rw [e₁] at hG
-    rw [e₂] at hG'
-    obtain ⟨hlt, hmin⟩ := h6 j hj w₁ hw₁ w₂ hw₂ hG hG'
-    rw [e₁, e₂]
+    obtain rfl : y = w₁ := hfun _ _ _ hG hG₁
+    obtain rfl : y' = w₂ := hfun _ _ _ hG' hG₂
+    obtain ⟨hlt, hmin⟩ := h6 j hj y hw₁ y' hw₂ hG hG'
     refine ⟨hlt, fun x hx w hw hGw hyw => ?_⟩
     by_cases hwt : w ≤ t
     · exact hmin x hx w hwt hGw hyw
@@ -98,7 +94,7 @@ private lemma exists_limitFails_of_not_mem {a I c p : V} {G : V → V → Prop}
     by_contra hle
     rcases lt_or_eq_of_le (not_lt.mp hle) with h | h
     · exact hn (K.mem_of_lt h hi'K)
-    · exact hn (by rw [h]; exact hi'K)
+    · exact hn (h ▸ hi'K)
   refine ⟨y, y₀, Or.inr (Or.inr ⟨j, lt_of_le_of_lt hji hi'lt, ?_, hy₀, hyy.le⟩)⟩
   rw [hc i' hi'K z t hcode j hji]
   exact hGy

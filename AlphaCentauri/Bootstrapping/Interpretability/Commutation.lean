@@ -150,7 +150,7 @@ lemma IsTable.isSemiformula_funcBody {tbl n k f v : V} (hT : IsTable L₁ L₂ t
 
 lemma IsSemiformula.varEqual {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
     IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t) := by
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦ IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
   · definability
@@ -237,7 +237,7 @@ lemma nth_varEqualVec_map {tbl k v v' : V} {F : V → V} (hv : IsUTermVec L₂ k
 
 lemma varEqual_termShift {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t) := by
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦ varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
   · definability
@@ -382,7 +382,7 @@ lemma varEqual_termSubst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w t : V}
     (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t) := by
   have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦
       varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
@@ -411,8 +411,7 @@ lemma varEqual_termSubst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w t : V}
       rw [e, h₇ (z + 1) (by simpa using hz), nth_qVec_succ hw₁.isUTerm hz,
         termSubst_bvarVec_termBShift k (hw₁.nth hz)]
     have hv₁ : IsSemitermVec L₁ (k + 1 + n) (m + 1 + k) v' := by
-      rw [add_arity_comm k n]
-      exact hv'
+      rwa [add_arity_comm k n]
     rw [termSubst_func hf hv.isUTerm, varEqual_func hf hvw, varEqual_func hf hv.isUTerm,
       subst_qqAlls_vec hw₁.qVec h₂.isUFormula hv' h₆ h₇, subst_imp hv' h₃ h₄,
       hT.subst_qqConj_guardVec hw₁ hv₁ le_self_add le_add_self (add_arity_comm k n).le h₆ hvs
@@ -436,8 +435,7 @@ lemma subst_translateRel {tbl n m k R v w : V} (hT : IsTable L₁ L₂ tbl)
       rw [nth_termSubstVec hv.isUTerm hi]; exact varEqual_termSubst hT hw hvar (hv.nth hi)
   obtain ⟨v', hv', h₆, h₇⟩ := exists_vec_shift hw₁ k
   have hv'' : IsSemitermVec L₁ (k + n) (m + k) v' := by
-    rw [add_comm k n]
-    exact hv'
+    rwa [add_comm k n]
   unfold Bootstrapping.translateRel
   rw [subst_qqAlls_vec hw₁ (hT.isSemiformula_relBody hR hv).isUFormula hv' h₆ h₇,
     subst_imp hv' h₁ h₂,
@@ -542,7 +540,7 @@ lemma IsTable.fvSubst_qqConj_guardVec {tbl n m k s w u u' : V} (hT : IsTable L�
 lemma varEqual_termFvSubst {tbl w n t : V} (hT : IsTable L₁ L₂ tbl)
     (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t) := by
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦ varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
   · definability

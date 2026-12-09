@@ -73,13 +73,7 @@ lemma isFunc_iff_LOR {k f : V} :
   suffices
     k = 0 ∧ f = 0 ∨ k = 0 ∧ f = 1 ∨ k = 2 ∧ f = 0 ∨ k = 2 ∧ f = 1 ↔ _ by simpa
   apply iff_of_eq
-  congr
-  · calc
-      (1 : V) = (1 : ℕ) := by simp
-      _       = ⌜(Language.One.one : (ℒₒᵣ).Func 0)⌝ := by rfl
-  · calc
-      (1 : V) = (1 : ℕ) := by simp
-      _       = ⌜(Language.Mul.mul : (ℒₒᵣ).Func 2)⌝ := by rfl
+  congr <;> exact (Nat.cast_one (R := V)).symm.trans rfl
 
 lemma isRel_iff_LOR {k R : V} :
     (ℒₒᵣ).IsRel k R ↔
@@ -90,7 +84,7 @@ lemma isRel_iff_LOR {k R : V} :
     k = 2 ∧ R = 0 ∨ k = 2 ∧ R = 1 ↔ _ by simpa
   apply iff_of_eq
   congr
-  · calc (1 : V) = (1 : ℕ) := by simp
+  exact (Nat.cast_one (R := V)).symm.trans rfl
 
 end ElementaryArithmetic.Bootstrapping.Arithmetic
 end FFL.FirstOrder.Arithmetic

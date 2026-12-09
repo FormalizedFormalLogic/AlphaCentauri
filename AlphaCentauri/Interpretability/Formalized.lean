@@ -65,11 +65,7 @@ lemma consistent_union_singleton_iff {φ : ArithmeticSentence} :
       simp [Sentence.typed_quote_def, Sentence.quote_def]
       rfl
     rw [e₁, e₂, ← tprovable_iff_provable, ← tprovable_iff_provable]
-    constructor
-    · intro h
-      cl_prover [h]
-    · intro h
-      cl_prover [h]
+    constructor <;> intro h <;> cl_prover [h]
   rw [Theory.Consistent, Derivation.provable_union_singleton_iff, h]
 
 lemma union_singleton_isSentence [Theory.Δ₁.Sentential T] {V : Type} [ORingStructure V]

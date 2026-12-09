@@ -179,10 +179,7 @@ lemma fvSubstImage_freshVec_negDomSet {d : V} (hd : L.IsSemisentence 1 d) (j : V
   intro x
   have := fun i : V ↦ shift_neg_substs1_qqFvar (j := i) hd
   simp only [mem_fvSubstImage_iff, mem_negDomSet_iff, mem_setShift_iff]
-  constructor
-  · rintro ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-    exact ⟨_, ⟨i, hi, rfl⟩, by rw [fvSubst_freshVec_neg_substs1_qqFvar hd hi, this]⟩
-  · rintro ⟨_, ⟨i, hi, rfl⟩, rfl⟩
+  constructor <;> rintro ⟨_, ⟨i, hi, rfl⟩, rfl⟩ <;>
     exact ⟨_, ⟨i, hi, rfl⟩, by rw [fvSubst_freshVec_neg_substs1_qqFvar hd hi, this]⟩
 
 lemma fvSubst_freshVec_shift {n q u j : V} (hq : IsSemiformula L n q) (hqu : q ≤ u)

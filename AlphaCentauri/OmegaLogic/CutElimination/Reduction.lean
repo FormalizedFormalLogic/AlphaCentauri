@@ -433,7 +433,7 @@ lemma cut_reduce_all (hθ : 0 < θ) (hqr : φₓ.qr < c) : CutReducible θ c (�
     (hC.all_inv (Finset.mem_insert_self _ _) n).weakening (by
       intro x hx; grind)
   obtain ⟨D, ho, hcr⟩ : Z∞ ⊢[δ, c] insert (∃¹ ∼φₓ) Γ := by simpa using hNC
-  refine ⟨γ + δ + 1, Ordinal.add_one_lt_omega0_opow hθ (Ordinal.add_lt_omega0_opow hγ hδ), ?_⟩
+  use γ + δ + 1, Ordinal.add_one_lt_omega0_opow hθ (Ordinal.add_lt_omega0_opow hγ hδ)
   refine ((cut_reduce_allAux hqr fam D hcr
     (Finset.mem_insert_self _ _)).weakening ?_).mono_ordinalBound (by gcongr)
   grind

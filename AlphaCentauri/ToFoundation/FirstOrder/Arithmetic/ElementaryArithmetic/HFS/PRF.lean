@@ -232,15 +232,13 @@ lemma CSeq.exists (l : V) : ∃ s, c.CSeq v s ∧ l + 1 = lh s := by
   have : ∀ m, m ≤ l → ∃ s < E, c.CSeq v s ∧ m + 1 = lh s := by
     apply LocallyDelta0Pred.succ_induction hP
     · intro _
-      use !⟦c.zero v⟧
-      exact ⟨CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp⟩
+      use !⟦c.zero v⟧, CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp
     · intro m ih hm
       obtain ⟨s, _, Hs, hls⟩ := ih (le_trans le_self_add hm)
       obtain ⟨z, hz⟩ := Hs.seq.exists (show m < lh s by simp [← hls])
       have H' := Hs.successor hls hz
       have hlh : lh (s ⁀' c.succ v m z) = m + 1 + 1 := by simp [Hs.seq, hls]
-      use s ⁀' c.succ v m z
-      exact ⟨H'.lt_exp_of_lh_le (by simpa [hlh] using hm), H', hlh.symm⟩
+      use s ⁀' c.succ v m z, H'.lt_exp_of_lh_le (by simpa [hlh] using hm), H', hlh.symm
   obtain ⟨s, -, H⟩ := this l le_rfl
   exact ⟨s, H⟩
 
@@ -386,8 +384,7 @@ lemma LocallyDelta0Function.insert : LocallyDelta0Function₂ (insert : V → V 
 lemma znth_le (s i : V) : znth s i ≤ s := by
   by_cases h : Seq s ∧ i < lh s
   · obtain ⟨y, hy⟩ := h.1.exists h.2
-    rw [h.1.znth_eq_of_mem hy]
-    exact (lt_of_mem_rng hy).le
+    exact (h.1.znth_eq_of_mem hy).trans_le (lt_of_mem_rng hy).le
   · rw [znth_prop_not ((not_and_or.mp h).imp_right not_lt.mp)]
     simp
 

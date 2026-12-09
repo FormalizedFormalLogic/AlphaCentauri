@@ -241,8 +241,7 @@ lemma derivable_definesElement_fvar (h : IsTranslationTable L₂ S tbl) (x : V) 
   have hTP := tprovable_definesElement_fvar (T := S) h.domT x
   rw [← varEqualT_fvar hT x] at hTP
   have h₁ := Derivable.of_tprovable_imp hTP hφD
-  rw [definesElement_domT_val h] at h₁
-  exact h₁
+  rwa [definesElement_domT_val h] at h₁
 
 omit [L₂.Eq] in
 lemma exists_func_termVec (hL₂ : L₂.SymbolsStandard V) {k f v : V}
@@ -296,8 +295,7 @@ lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.
   have hYeq : definesElement h.domT (funcGraph h.domT (fun i ↦ varEqualT hT (u i))
       (h.funcT F)) = definesElement h.domT (varEqualT hT (Semiterm.func F u)) := by
     rw [varEqualT_func hT F u]
-  rw [hYeq, definesElement_domT_val h] at hfin
-  exact hfin
+  rwa [hYeq, definesElement_domT_val h] at hfin
 
 theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t : V}
@@ -403,7 +401,7 @@ lemma termSubst_func_val {k : ℕ} (F : L₂.Func k) {c v : V} (hc : IsSemiterm 
   have hw : IsSemitermVec L₂ (1 : V) 0 ?[c] := by simp [hc]
   have hi (i : Fin k) : IsSemiterm L₂ 0 (termSubst L₂ ?[c] v.[(i : ℕ)]) :=
     IsSemitermVec.termSubst hw (hv.nth (by simp))
-  refine ⟨fun i ↦ ⟨termSubst L₂ ?[c] v.[(i : ℕ)], hi i⟩, fun i ↦ rfl, ?_⟩
+  use fun i ↦ ⟨termSubst L₂ ?[c] v.[(i : ℕ)], hi i⟩, fun i ↦ rfl
   rw [termSubst_func (codeIn_func_quote F) hv.isUTerm, Semiterm.func_val]
   congr 1
   change termSubstVec L₂ (k : V) ?[c] v = matrixToVec fun i : Fin k ↦ termSubst L₂ ?[c] v.[(i : ℕ)]
@@ -454,8 +452,7 @@ lemma derivable_termSubstEquiv_bvar
         Semiformula.equal (Semiterm.bvar 0) (Semiterm.fvar b))) := by
     rw [varEqualT_fvar]
     rfl
-  rw [termSubstEquiv_eq_typed h hu hu', hC]
-  exact h₃
+  rwa [termSubstEquiv_eq_typed h hu hu', hC]
 
 omit [𝗘𝗤 L₁ ⪯ S] in
 lemma derivable_termSubstEquiv_fvar (h : IsTranslationTable L₂ S tbl)

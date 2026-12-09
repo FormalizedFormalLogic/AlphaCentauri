@@ -35,8 +35,7 @@ lemma len_fvarVecClosed (k : V) : len (fvarVecClosed k) = k := by
   rw [fvarVecClosed, len_listMap fvarVecFun_locallyDelta0, len_rangeList]
 
 lemma nth_fvarVecClosed {k i : V} (hi : i < k) : (fvarVecClosed k).[i] = ^&i := by
-  rw [fvarVecClosed, nth_listMap fvarVecFun_locallyDelta0 _ _ (by simpa using hi),
-    nth_rangeList hi]
+  rw [fvarVecClosed, nth_listMap_rangeList fvarVecFun_locallyDelta0 _ hi]
 
 lemma fvarVecClosed_locallyDelta0 : LocallyDelta0Function₁ (fvarVecClosed : V → V) := by
   have := (listMap_locallyDelta0 (g := fun _ i ↦ ^&i) fvarVecFun_locallyDelta0).comp_cons
@@ -66,8 +65,7 @@ lemma fvarVecClosed_le (k : V) :
     fvarVecClosed k ≤ Exp.exp (Exp.exp (k + k + ^&k + 3)) := by
   have := le_exp_exp_of_nth_le (B := ^&k) (fvarVecClosed k) fun i hi ↦ by
     rw [len_fvarVecClosed] at hi
-    rw [nth_fvarVecClosed hi]
-    exact qqFvar_le_qqFvar hi.le
+    exact (nth_fvarVecClosed hi).trans_le (qqFvar_le_qqFvar hi.le)
   simpa [len_fvarVecClosed] using this
 
 lemma fvarVecBound_locallyDelta0 :

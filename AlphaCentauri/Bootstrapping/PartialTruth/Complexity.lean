@@ -130,18 +130,20 @@ lemma succ_iff (hp : IsUFormula ℒₒᵣ p) (h : formulaComplexity ℒₒᵣ p 
   induction N generalizing e p with
   | zero =>
     have hc : formulaComplexity ℒₒᵣ p = 0 := by simpa using h
-    rw [iff_boundedSatisfied hc, iff_boundedSatisfied hc]
+    exact (iff_boundedSatisfied hc).trans (iff_boundedSatisfied hc).symm
   | succ N ih =>
     by_cases hc : formulaComplexity ℒₒᵣ p = 0
-    · rw [iff_boundedSatisfied hc, iff_boundedSatisfied hc]
+    · exact (iff_boundedSatisfied hc).trans (iff_boundedSatisfied hc).symm
     rcases hp.cases_of_formulaComplexity_ne_zero hc with
       ⟨q, r, hq, hr, rfl⟩ | ⟨q, r, hq, hr, rfl⟩ | ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
-    · rw [succ_and hq hr, succ_and hq hr, ih hq (by simp_all), ih hr (by simp_all)]
-    · rw [succ_or hq hr, succ_or hq hr, ih hq (by simp_all), ih hr (by simp_all)]
-    · rw [succ_all hq, succ_all hq]
-      exact forall_congr' fun x ↦ ih hq (by simpa [hq] using h)
-    · rw [succ_exs hq, succ_exs hq]
-      exact exists_congr fun x ↦ ih hq (by simpa [hq] using h)
+    · exact (succ_and hq hr).trans
+        ((and_congr (ih hq (by simp_all)) (ih hr (by simp_all))).trans (succ_and hq hr).symm)
+    · exact (succ_or hq hr).trans
+        ((or_congr (ih hq (by simp_all)) (ih hr (by simp_all))).trans (succ_or hq hr).symm)
+    · exact (succ_all hq).trans
+        ((forall_congr' fun x ↦ ih hq (by simpa [hq] using h)).trans (succ_all hq).symm)
+    · exact (succ_exs hq).trans
+        ((exists_congr fun x ↦ ih hq (by simpa [hq] using h)).trans (succ_exs hq).symm)
 
 lemma and_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
     (h : formulaComplexity ℒₒᵣ (q ^⋏ r) ≤ N) :
@@ -149,7 +151,9 @@ lemma and_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
       ComplexitySatisfied N e q ∧ ComplexitySatisfied N e r := by
   cases N with
   | zero => simp [hq, hr] at h
-  | succ N => rw [succ_and hq hr, succ_iff hq (by simp_all), succ_iff hr (by simp_all)]
+  | succ N =>
+    exact (succ_and hq hr).trans
+      (and_congr (succ_iff hq (by simp_all)).symm (succ_iff hr (by simp_all)).symm)
 
 lemma or_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
     (h : formulaComplexity ℒₒᵣ (q ^⋎ r) ≤ N) :
@@ -157,23 +161,23 @@ lemma or_iff (hq : IsUFormula ℒₒᵣ q) (hr : IsUFormula ℒₒᵣ r)
       ComplexitySatisfied N e q ∨ ComplexitySatisfied N e r := by
   cases N with
   | zero => simp [hq, hr] at h
-  | succ N => rw [succ_or hq hr, succ_iff hq (by simp_all), succ_iff hr (by simp_all)]
+  | succ N =>
+    exact (succ_or hq hr).trans
+      (or_congr (succ_iff hq (by simp_all)).symm (succ_iff hr (by simp_all)).symm)
 
 lemma all_iff (hq : IsUFormula ℒₒᵣ q) (h : formulaComplexity ℒₒᵣ (^∀ q) ≤ N) :
     ComplexitySatisfied N e (^∀ q) ↔ ∀ x, ComplexitySatisfied N (x ∷ e) q := by
   cases N with
   | zero => simp [hq] at h
   | succ N =>
-    rw [succ_all hq]
-    exact forall_congr' fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm
+    exact (succ_all hq).trans (forall_congr' fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm)
 
 lemma exs_iff (hq : IsUFormula ℒₒᵣ q) (h : formulaComplexity ℒₒᵣ (^∃ q) ≤ N) :
     ComplexitySatisfied N e (^∃ q) ↔ ∃ x, ComplexitySatisfied N (x ∷ e) q := by
   cases N with
   | zero => simp [hq] at h
   | succ N =>
-    rw [succ_exs hq]
-    exact exists_congr fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm
+    exact (succ_exs hq).trans (exists_congr fun x ↦ (succ_iff hq (by simpa [hq] using h)).symm)
 
 @[simp]
 lemma verum : ComplexitySatisfied N e (^⊤ : V) := by
@@ -202,11 +206,13 @@ lemma subst {n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula
     rcases hp.isUFormula.cases_of_formulaComplexity_ne_zero hc with
       ⟨q, r, hq, hr, rfl⟩ | ⟨q, r, hq, hr, rfl⟩ | ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
     · obtain ⟨hq', hr'⟩ := IsSemiformula.and.mp hp
-      rw [substs_and hq hr, succ_and (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula,
-        succ_and hq hr, ih hw hq', ih hw hr']
+      rw [substs_and hq hr]
+      exact (succ_and (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula).trans
+        ((and_congr (ih hw hq') (ih hw hr')).trans (succ_and hq hr).symm)
     · obtain ⟨hq', hr'⟩ := IsSemiformula.or.mp hp
-      rw [substs_or hq hr, succ_or (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula,
-        succ_or hq hr, ih hw hq', ih hw hr']
+      rw [substs_or hq hr]
+      exact (succ_or (hq'.subst hw).isUFormula (hr'.subst hw).isUFormula).trans
+        ((or_congr (ih hw hq') (ih hw hr')).trans (succ_or hq hr).symm)
     · have hq' := IsSemiformula.all.mp hp
       rw [substs_all hq, succ_all (hq'.subst hw.qVec).isUFormula, succ_all hq]
       exact forall_congr' fun x ↦ by rw [ih hw.qVec hq', termValVec_qVec hw]

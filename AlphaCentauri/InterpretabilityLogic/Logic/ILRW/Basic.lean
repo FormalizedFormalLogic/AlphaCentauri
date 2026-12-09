@@ -136,7 +136,7 @@ instance : (𝐈𝐋𝐌₀𝐖 : Logic ℕ) ⪱ 𝐈𝐋𝐑𝐖 :=
       exact ⟨3, by decide, rfl⟩;
     have h₂ : (1 : countermodelR.World) ⊩[countermodelR] ∼(#0 ▷ ∼(#2)) := by
       apply not_forces_rhd.mpr;
-      refine ⟨2, by decide, rfl, ?_⟩;
+      use 2, by decide, rfl;
       intro z hz hz';
       exact hz' ((by decide : ∀ z, countermodelR.S 1 2 z → z = 2) z hz);
     obtain ⟨t, _, ht⟩ := H h₁ 1 (by decide) h₂;

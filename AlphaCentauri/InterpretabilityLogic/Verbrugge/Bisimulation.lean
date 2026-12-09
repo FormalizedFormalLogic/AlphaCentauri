@@ -322,14 +322,14 @@ private lemma finite_definable [Finite α] (n : ℕ) : {S | Definable M N n S}.F
       simp only [sumForces_imp, ihA hA₁, ihB hA₂];
     | box A =>
       have hS := hrep ⟨_, definable_forces (A := A) (by simpa using hA)⟩;
-      rw [sumForces_box_congr hS, sumForces_box_congr hS];
-      exact Set.ext_iff.mp hbox _;
+      exact (sumForces_box_congr hS).trans
+        ((Set.ext_iff.mp hbox _).trans (sumForces_box_congr hS).symm);
     | rhd A B =>
       obtain ⟨hA₁, hA₂⟩ := max_le_iff.mp (Nat.add_le_add_iff_right.mp hA);
       have hS := hrep ⟨_, definable_forces hA₁⟩;
       have hT := hrep ⟨_, definable_forces hA₂⟩;
-      rw [sumForces_rhd_congr hS hT, sumForces_rhd_congr hS hT];
-      exact Set.ext_iff.mp hrhd (_, _);
+      exact (sumForces_rhd_congr hS hT).trans
+        ((Set.ext_iff.mp hrhd (_, _)).trans (sumForces_rhd_congr hS hT).symm);
 
 variable (M N) in
 private def SumModalEquivalent (n : ℕ) (z w : M.World ⊕ N.World) : Prop :=

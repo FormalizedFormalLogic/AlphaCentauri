@@ -20,14 +20,14 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : 
 lemma isPrenexHierarchy_allBallOrBall {A B : Semiformula V ℒₒᵣ 1} (hA : IsBounded A.val)
     (hB : IsBounded B.val) : IsPrenexHierarchy 𝚷 1 (allBallOrBall A B).val := by
   have hw := SemitermVec.isSemitermVec (V := V) (L := ℒₒᵣ) (k := 1) (n := 2) ![Semiterm.bvar 0]
-  have hA' : IsBounded (A.subst ![Semiterm.bvar 0] : Semiformula V ℒₒᵣ 2).val := by
-    rw [Semiformula.val_substs]; exact IsBounded.subst hw A.isSemiformula hA
-  have hB' : IsBounded (B.subst ![Semiterm.bvar 0] : Semiformula V ℒₒᵣ 2).val := by
-    rw [Semiformula.val_substs]; exact IsBounded.subst hw B.isSemiformula hB
+  have hsubst (C : Semiformula V ℒₒᵣ 1) (hC : IsBounded C.val) :
+      IsBounded (C.subst ![Semiterm.bvar 0] : Semiformula V ℒₒᵣ 2).val := by
+    rw [Semiformula.val_substs]; exact IsBounded.subst hw C.isSemiformula hC
   have ht := (Semiterm.bvar 0 + 𝕹 1 : Semiterm V ℒₒᵣ 1).isSemiterm.isUTerm
   change IsPrenexHierarchy 𝚷 (0 + 1) (qqQuant 𝚷 _)
   rw [IsPrenexHierarchy.quant_iff]
-  simpa [IsPrenexHierarchy, qqBall] using And.intro (IsBounded.ball ht hA') (IsBounded.ball ht hB')
+  simpa [IsPrenexHierarchy, qqBall] using
+    And.intro (IsBounded.ball ht (hsubst A hA)) (IsBounded.ball ht (hsubst B hB))
 
 
 @[simp]

@@ -162,8 +162,10 @@ lemma substs_rel_val {k : ℕ} (R : L₂.Rel k) {c v : V} (hc : IsSemiterm L₂ 
       subst L₂ ?[c] (^rel (k : V) ⌜R⌝ v) = (Semiformula.rel R u).val := by
   have hw : IsSemitermVec L₂ (1 : V) 0 ?[c] := by simp [hc]
   obtain ⟨u, hu⟩ := exists_termVec (IsSemitermVec.termSubstVec hw hv)
-  refine ⟨u, fun i ↦ ?_, ?_⟩
-  · rw [← nth_termSubstVec hv.isUTerm (by simp), ← hu]
+  use u
+  and_intros
+  · intro i
+    rw [← nth_termSubstVec hv.isUTerm (by simp), ← hu]
     simp
   · rw [substs_rel (codeIn_rel_quote R) hv.isUTerm, Semiformula.rel_val, hu]
 
@@ -623,8 +625,7 @@ theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSe
   have h₂ : Bootstrapping.translate L₁ L₂ tbl (⌜(⊥ : Sentence L₂)⌝ : V) =
       (⌜(⊥ : Sentence L₁)⌝ : V) :=
     translate_falsum tbl
-  rw [h₂] at h₁
-  exact h₁
+  rwa [h₂] at h₁
 
 end translation
 

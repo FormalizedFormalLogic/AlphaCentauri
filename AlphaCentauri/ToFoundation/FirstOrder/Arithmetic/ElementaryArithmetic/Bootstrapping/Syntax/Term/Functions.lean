@@ -224,19 +224,19 @@ lemma qqBvar_add_one_le (z : V) : ^#(z + 1) ≤ Exp.exp (Exp.exp (8 * ^#z + 2)) 
   have : ^#(z + 1) = 0 ∷ (z + 1) := by rw [adjoin_def]; rfl
   rw [this]
   have hn : 1 ≤ ^#z := le_trans (by simp) (succ_le_iff_lt.mpr (var_lt_qqBvar z))
-  refine le_trans (adjoin_le_exp_exp hn (le_exp_exp (le_trans zero_le hn))
-    (le_exp_exp (succ_le_iff_lt.mpr (var_lt_qqBvar z)))) ?_
-  exact exp_monotone_le.mpr (exp_monotone_le.mpr
-    (add_le_add (le_mul_of_one_le_left zero_le (by norm_num)) le_rfl))
+  exact le_trans (adjoin_le_exp_exp hn (le_exp_exp (le_trans zero_le hn))
+    (le_exp_exp (succ_le_iff_lt.mpr (var_lt_qqBvar z))))
+    (exp_monotone_le.mpr (exp_monotone_le.mpr
+      (add_le_add (le_mul_of_one_le_left zero_le (by norm_num)) le_rfl)))
 
 lemma qqFvar_add_one_le (x : V) : ^&(x + 1) ≤ Exp.exp (Exp.exp (8 * ^&x + 2)) := by
   have : ^&(x + 1) = 1 ∷ (x + 1) := by rw [adjoin_def]; rfl
   rw [this]
   have hn : 1 ≤ ^&x := le_trans (by simp) (succ_le_iff_lt.mpr (var_lt_qqFvar x))
-  refine le_trans (adjoin_le_exp_exp hn (le_exp_exp hn)
-    (le_exp_exp (succ_le_iff_lt.mpr (var_lt_qqFvar x)))) ?_
-  exact exp_monotone_le.mpr (exp_monotone_le.mpr
-    (add_le_add (le_mul_of_one_le_left zero_le (by norm_num)) le_rfl))
+  exact le_trans (adjoin_le_exp_exp hn (le_exp_exp hn)
+    (le_exp_exp (succ_le_iff_lt.mpr (var_lt_qqFvar x))))
+    (exp_monotone_le.mpr (exp_monotone_le.mpr
+      (add_le_add (le_mul_of_one_le_left zero_le (by norm_num)) le_rfl)))
 
 namespace TermShift
 
@@ -750,8 +750,8 @@ lemma termSubstVec_qVec_qVec (hv : IsSemitermVec L l n v) (hw : IsSemitermVec L 
   intro i hi
   unfold qVec
   rcases hv.lh; rcases hw.lh
-  rw [(hw.termSubstVec hv).lh]
-  rw [termSubstVec_cons (by simp) (by rcases hv.lh; exact hv.termBShiftVec.isUTerm)]
+  rw [(hw.termSubstVec hv).lh,
+    termSubstVec_cons (by simp) (by rcases hv.lh; exact hv.termBShiftVec.isUTerm)]
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp
   · have hi : i < len v := by simpa using hi
@@ -1052,8 +1052,7 @@ lemma numeral_substs (_ : IsSemitermVec ℒₒᵣ n m w) (x : V) :
   · intro x ih
     rcases zero_or_succ x with (rfl | ⟨x, rfl⟩)
     · simp [qqOne_eq_qqFunc]
-    · rw [numeral_add_two]; unfold qqAdd
-      rw [termSubst_func (L := ℒₒᵣ) (by simp) (by simp [qqOne_eq_qqFunc])]
+    · rw [numeral_add_two, qqAdd, termSubst_func (L := ℒₒᵣ) (by simp) (by simp [qqOne_eq_qqFunc])]
       simp [ih, qqOne_eq_qqFunc]
 
 @[simp]
@@ -1067,8 +1066,7 @@ lemma numeral_shift (x : V) : termShift ℒₒᵣ (numeral x) = numeral x := by
   · intro x ih
     rcases zero_or_succ x with (rfl | ⟨x, rfl⟩)
     · simp [qqOne_eq_qqFunc]
-    · rw [numeral_add_two]; unfold qqAdd
-      rw [termShift_func (L := ℒₒᵣ) (by simp) (by simp [qqOne_eq_qqFunc])]
+    · rw [numeral_add_two, qqAdd, termShift_func (L := ℒₒᵣ) (by simp) (by simp [qqOne_eq_qqFunc])]
       simp [ih, qqOne_eq_qqFunc]
 
 @[simp]

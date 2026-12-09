@@ -775,8 +775,7 @@ private lemma inversion_all_and {a b dp dq B : V}
     (hdp : RankedDerivationOf (∅ : Theory L) r dp (insert a (insert (^∀ p) s)))
     (hdq : RankedDerivationOf (∅ : Theory L) r dq (insert b (insert (^∀ p) s))) :
     RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
-  rw [insert_comm a] at hdp
-  rw [insert_comm b] at hdq
+  rw [insert_comm] at hdp hdq
   have hep := ih dp (dp_lt_andIntro _ _ _ _ _) t htB p _ ht hdp
   have heq := ih dq (dq_lt_andIntro _ _ _ _ _) t htB p _ ht hdq
   rw [insert_comm] at hep heq
@@ -868,8 +867,7 @@ private lemma inversion_all_cut {e d₁ d₂ B : V}
     (hd₁ : RankedDerivationOf (∅ : Theory L) r d₁ (insert e (insert (^∀ p) s)))
     (hd₂ : RankedDerivationOf (∅ : Theory L) r d₂ (insert (neg L e) (insert (^∀ p) s))) :
     RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
-  rw [insert_comm e] at hd₁
-  rw [insert_comm (neg L e)] at hd₂
+  rw [insert_comm] at hd₁ hd₂
   have h₁ := ih d₁ (d₁_lt_cutRule _ _ _ _) t htB p _ ht hd₁
   have h₂ := ih d₂ (d₂_lt_cutRule _ _ _ _) t htB p _ ht hd₂
   rw [insert_comm] at h₁ h₂

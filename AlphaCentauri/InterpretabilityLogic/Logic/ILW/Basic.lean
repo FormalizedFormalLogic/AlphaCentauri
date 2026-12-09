@@ -300,7 +300,7 @@ lemma exists_isRank (hE : IsRhdOperand Φ E) :
     · exact ⟨fun _ ↦ 0, by simp [IsRank]⟩
     obtain ⟨X, hXY, hX, hsol⟩ := exists_criticalSolution hW hE hY hne;
     obtain ⟨r, hr⟩ := ih (Y \ X) (Finset.sdiff_ssubset hXY hX) (Finset.sdiff_subset.trans hY);
-    refine ⟨fun q ↦ if q ∈ X then 0 else r q + 1, ?_⟩
+    use fun q ↦ if q ∈ X then 0 else r q + 1
     intro p hp
     by_cases hpX : p ∈ X
     · obtain ⟨Δ, hΔ⟩ := hsol p hpX

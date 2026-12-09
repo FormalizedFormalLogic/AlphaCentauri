@@ -768,15 +768,13 @@ theorem IsTableOf.isTranslationTable (h : IsTableOf π tbl) (hL₂ : L₂.Symbol
     rw [← funcUniqueBody_val (h.isTable hL₂).domT rfl ((h.isTable hL₂).funcT F) rfl, hd, hg,
       ← quote_uniqSent]
     have h₁ := internalize_provability (V := V) (uniqSent_external π F)
-    rw [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_ofNat] at h₁
-    exact h₁
+    rwa [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_ofNat] at h₁
   func_congr hf := by
     obtain ⟨k, F, rfl, rfl⟩ := hL₂.2 _ _ hf
     have hg : (h.isTable hL₂).funcT F = ⌜(π.func F).sentence⌝ := Semiformula.ext (h.func F)
     rw [← funcCongrBody_val ((h.isTable hL₂).funcT F) rfl, hg, ← quote_congrSent]
     have h₁ := internalize_provability (V := V) (congrSent_external π F)
-    rw [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_succ] at h₁
-    exact h₁
+    rwa [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_succ] at h₁
   preserve_eq := by
     have hd : (h.isTable hL₂).domT = ⌜π.domain.sentence⌝ := Semiformula.ext h.domain
     have he : (h.isTable hL₂).relT (Language.Eq.eq : L₂.Rel 2) =

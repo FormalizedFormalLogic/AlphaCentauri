@@ -66,8 +66,7 @@ lemma relAllItr_specialize (d : Semiformula V L 1) :
     ∀ {k : ℕ} (φ : Semiformula V L (0 + k)) (w : SemitermVec V L (0 + k) 0),
       T.internalize V ⊢ relAllItr d k φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
   | 0, φ, w => by
-    rw [Semiformula.subst_nil_eq_self]
-    rw [relAllItr_zero]
+    rw [Semiformula.subst_nil_eq_self, relAllItr_zero]
     cl_prover
   | k + 1, φ, w => by
     have h₁ := relAllItr_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)
@@ -86,8 +85,7 @@ lemma relAlls_specialize (d : Semiformula V L 1) :
     ∀ {n : ℕ} (φ : Semiformula V L n) (w : SemitermVec V L n 0),
       T.internalize V ⊢ relAlls d φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
   | 0, φ, w => by
-    rw [Semiformula.subst_nil_eq_self]
-    rw [relAlls]
+    rw [Semiformula.subst_nil_eq_self, relAlls]
     cl_prover
   | n + 1, φ, w => by
     have h₁ := relAlls_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)

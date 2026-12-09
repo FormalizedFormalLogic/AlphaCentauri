@@ -454,8 +454,7 @@ lemma legendre_up_top (hP : 0 < P) (hodd : 2 * m / P % 2 = 1) :
     · exact le_antisymm (two_mul_div_bounds hP).2 (succ_le_iff_lt.mpr h')
   have h3 : 2 * m / P * P ≤ 2 * m := div_mul_le (2 * m) P
   have e : (2 * (m / P) + 1) * P = 2 * (m / P * P) + P := by grind
-  rw [hx] at h3 ⊢
-  rw [e] at h3 ⊢
+  rw [hx, e] at h3 ⊢
   refine ⟨lt_of_lt_of_le hP le_add_self, h3, ?_, lt_add_of_pos_right _ hP⟩
   calc
     m < P * (m / P + 1) := lt_mul_div m hP

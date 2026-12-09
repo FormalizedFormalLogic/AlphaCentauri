@@ -72,8 +72,7 @@ instance qqAlls_defined : 𝚺ᴬ₁-Function₂ (qqAlls : V → V → V) via qq
     suffices v 0 = qqAlls.construction.result (fun _ ↦ v 1) (v 2) ↔
         v 0 = qqAlls.construction.result ![v 1] (v 2) by
       simpa [qqAlls.construction.result_defined_iff, qqAllsDef, qqAlls] using this
-    rw [show (![v 1] : Fin 1 → V) = fun _ ↦ v 1 from funext fun j ↦ by
-      rw [Fin.fin_one_eq_zero j]; rfl]
+    rw [← Matrix.const_fin1_eq]
 
 instance qqAlls_definable : 𝚺ᴬ₁-Function₂ (qqAlls : V → V → V) :=
   qqAlls_defined.to_definable

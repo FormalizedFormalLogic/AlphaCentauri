@@ -255,9 +255,10 @@ lemma exists_update (hS : S < I ⨳ a) (hj : j < ‖I‖) (hv : v < a ⨳ 1) :
     (exp_bexp_of_lt hQlen).lt_iff_len_le.mp hT
   have hSQlen : ‖S % bexp (I ⨳ a) ((j + 1) * ‖a‖)‖ ≤ (j + 1) * ‖a‖ :=
     (exp_bexp_of_lt hQlen).lt_iff_len_le.mp (mod_lt _ hQpos)
-  refine ⟨S % bexp (I ⨳ a) (j * ‖a‖) + v * bexp (I ⨳ a) (j * ‖a‖) +
+  use S % bexp (I ⨳ a) (j * ‖a‖) + v * bexp (I ⨳ a) (j * ‖a‖) +
     S / bexp (I ⨳ a) ((j + 1) * ‖a‖) * bexp (I ⨳ a) ((j + 1) * ‖a‖),
-    add_div_mul_lt hdvd hS hT, ?_, ?_⟩
+    add_div_mul_lt hdvd hS hT
+  and_intros
   · rw [Nuon.ext_add₁_bexp (i := j + 1) hj1 (by simp)]
     exact Nuon.ext_append_last I a S hjI (lt_smash_one_iff.mp hv)
   · intro l hl hne
@@ -272,8 +273,7 @@ lemma exists_update (hS : S < I ⨳ a) (hj : j < ‖I‖) (hv : v < a ⨳ 1) :
         (S₁ := S % bexp (I ⨳ a) ((j + 1) * ‖a‖))
         (S₂ := S / bexp (I ⨳ a) ((j + 1) * ‖a‖)) hl hSQlen
       rw [mod_add_div_mul_eq] at h2
-      rw [h1]
-      exact h2.symm
+      exact h1.trans h2.symm
 
 lemma exists_swap (hS : S < I ⨳ a) (hj : j < ‖I‖) (hk : k < ‖I‖) :
     ∃ S' < I ⨳ a, Nuon.ext a S' j = Nuon.ext a S k ∧ Nuon.ext a S' k = Nuon.ext a S j ∧
@@ -289,11 +289,9 @@ lemma exists_swap (hS : S < I ⨳ a) (hj : j < ‖I‖) (hk : k < ‖I‖) :
     exact (h₂l l hl hlk).trans (h₁l l hl hlj)
 
 lemma ext_mod_smash (hj : j < ‖I‖) : Nuon.ext a (S % (I ⨳ a)) j = Nuon.ext a S j := by
-  have hS : S % (I ⨳ a) + S / (I ⨳ a) * (I ⨳ a) = S := by
-    rw [mul_comm, add_comm, div_add_mod]
   have h := Nuon.ext_add₁_bexp (I := I) (L := a) (i := ‖I‖) (j := j)
     (S₁ := S % (I ⨳ a)) (S₂ := S / (I ⨳ a)) le_rfl hj
-  rw [bexp_eq_smash, hS] at h
+  rw [bexp_eq_smash, mod_add_div_mul_eq] at h
   exact h.symm
 
 lemma ext_div_pow2 (hm : k + m ≤ ‖I‖) (hq : Exponential (k * ‖a‖) q) :
@@ -396,7 +394,7 @@ lemma exists_isSeq (hB : 0 < B) (hx : 0 < x) (hk : k * ‖x‖ < ‖B‖) :
       use Nuon.append B B S (i + 1) (S{B}[i] * x)
       and_intros
       · exact Nuon.append_lt_sq_smash B B S hiI hX hB
-      · rw [hlt 0 (by simp)]; exact H.1
+      · exact (hlt 0 (by simp)).trans H.1
       · intro j hj
         rcases lt_succ_iff_le.mp hj with rfl | hj
         · rw [hlast, hlt j (by simp)]

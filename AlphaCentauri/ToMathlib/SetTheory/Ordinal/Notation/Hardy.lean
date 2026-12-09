@@ -209,12 +209,12 @@ theorem hardy_oadd_tail (a : ONote) (m : ℕ+) (b : ONote) (n : ℕ) :
     rw [hardy_zero' b e, hb0]; rfl
   · have hlt : b' < b := lt_of_fundamentalSequence_succ e
     have hfs : fundamentalSequence (oadd a m b) = Sum.inl (some (oadd a m b')) := by
-      conv_lhs => rw [fundamentalSequence]; rw [e]
+      rw [fundamentalSequence, e]
     rw [hardy_succ _ hfs, hardy_succ b e]
     exact hardy_oadd_tail a m b' (n + 1)
   · have hlt : f n < b := fundamentalSequence_lt_of_limit e n
     have hfs : fundamentalSequence (oadd a m b) = Sum.inr (fun i => oadd a m (f i)) := by
-      conv_lhs => rw [fundamentalSequence]; rw [e]
+      rw [fundamentalSequence, e]
     rw [hardy_limit _ hfs, hardy_limit b e]
     exact hardy_oadd_tail a m (f n) n
 termination_by b
@@ -229,8 +229,7 @@ theorem hardy_oadd_coeff_step (b : ONote) (hb : b ≠ 0) (k x : ℕ) :
   · exact absurd (eq_zero_of_fundamentalSequence_none e) hb
   · have hfs : fundamentalSequence (oadd b (k + 1).succPNat 0)
         = Sum.inr (fun i => oadd b k.succPNat (oadd b' i.succPNat 0)) := by
-      conv_lhs => rw [fundamentalSequence]
-      rw [e]; rfl
+      rw [fundamentalSequence, e]; rfl
     rw [hardy_limit _ hfs]
     change hardy (oadd b k.succPNat (oadd b' x.succPNat 0)) x
         = hardy (oadd b k.succPNat 0) (hardy (oadd b 1 0) x)
@@ -238,8 +237,7 @@ theorem hardy_oadd_coeff_step (b : ONote) (hb : b ≠ 0) (k x : ℕ) :
         hardy_limit (oadd b 1 0) (fundamentalSequence_omega_pow_succ e)]
   · have hfs : fundamentalSequence (oadd b (k + 1).succPNat 0)
         = Sum.inr (fun i => oadd b k.succPNat (oadd (f i) 1 0)) := by
-      conv_lhs => rw [fundamentalSequence]
-      rw [e]; rfl
+      rw [fundamentalSequence, e]; rfl
     rw [hardy_limit _ hfs]
     change hardy (oadd b k.succPNat (oadd (f x) 1 0)) x
         = hardy (oadd b k.succPNat 0) (hardy (oadd b 1 0) x)
@@ -456,7 +454,6 @@ private lemma iterate_le_iterate_of_le {F g : ℕ → ℕ} (hFg : ∀ y, F y ≤
   induction m generalizing x with
   | zero => exact le_rfl
   | succ m ih =>
-      rw [Function.iterate_succ_apply, Function.iterate_succ_apply]
       exact le_trans (ih (F x)) (hg.iterate m (hFg x))
 
 theorem fastGrowing_le_hardy_omega_pow : fastGrowing a n ≤ hardy (oadd a 1 0) n := by
@@ -508,7 +505,6 @@ private lemma iterate_offset_le {g F : ℕ → ℕ} (hF : Monotone F) (h : ∀ y
   induction m generalizing y with
   | zero => exact le_rfl
   | succ m ih =>
-      rw [Function.iterate_succ_apply, Function.iterate_succ_apply]
       exact le_trans (ih (g y)) (hF.iterate m (h y))
 
 theorem hardy_coeff_add_one_le (a : ONote) (ha : a ≠ 0) (k n : ℕ) :
@@ -529,16 +525,13 @@ theorem hardy_omega_pow_coeff_bracket (a : ONote) (ha : a ≠ 0) (k n : ℕ) :
 tower level. -/
 
 theorem fastGrowingε₀_le_hardy_tower_succ (i : ℕ) : fastGrowingε₀ i ≤ hardy (tower (i + 1)) i := by
-  have h : fastGrowing (tower i) i ≤ hardy (oadd (tower i) 1 0) i :=
-    (hardy_omega_pow_bracket (tower i) i).1
-  rw [← tower_succ] at h
-  exact h
+  rw [tower_succ]
+  exact (hardy_omega_pow_bracket (tower i) i).1
 
 theorem hardy_tower_succ_lt_fastGrowing (i : ℕ) :
     hardy (tower (i + 1)) i < fastGrowing (tower i) (i + 1) := by
-  have h := (hardy_omega_pow_bracket (tower i) i).2
-  rw [← tower_succ] at h
-  exact h
+  rw [tower_succ]
+  exact (hardy_omega_pow_bracket (tower i) i).2
 
 
 end ONote

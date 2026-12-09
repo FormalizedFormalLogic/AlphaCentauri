@@ -77,25 +77,23 @@ theorem deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
   · intro s _ p q dp dq hpq hdp hdq ihp ihq
     obtain ⟨dp', hdp', edp⟩ := ihp
     obtain ⟨dq', hdq', edq⟩ := ihq
-    refine ⟨Bootstrapping.andIntro (s ∪ a) p q dp' dq',
-      Derivation.andIntro (by simp [hpq]) ?_ ?_, by simp⟩
-    · exact ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
-    · exact ⟨by rw [edq, hdq.1, insert_union], hdq'⟩
+    exact ⟨Bootstrapping.andIntro (s ∪ a) p q dp' dq',
+      Derivation.andIntro (by simp [hpq]) ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
+        ⟨by rw [edq, hdq.1, insert_union], hdq'⟩, by simp⟩
   · intro s _ p q dp hpq hdp ih
     obtain ⟨dp', hdp', edp⟩ := ih
-    refine ⟨Bootstrapping.orIntro (s ∪ a) p q dp',
-      Derivation.orIntro (by simp [hpq]) ?_, by simp⟩
-    exact ⟨by rw [edp, hdp.1, insert_union, insert_union], hdp'⟩
+    exact ⟨Bootstrapping.orIntro (s ∪ a) p q dp',
+      Derivation.orIntro (by simp [hpq])
+        ⟨by rw [edp, hdp.1, insert_union, insert_union], hdp'⟩, by simp⟩
   · intro s _ p dp hp hdp ih
     obtain ⟨dp', hdp', edp⟩ := ih
-    refine ⟨Bootstrapping.allIntro (s ∪ a) p dp',
-      Derivation.allIntro (by simp [hp]) ?_, by simp⟩
-    exact ⟨by rw [edp, hdp.1, insert_union, mem_setShift_union, hsa], hdp'⟩
+    exact ⟨Bootstrapping.allIntro (s ∪ a) p dp',
+      Derivation.allIntro (by simp [hp])
+        ⟨by rw [edp, hdp.1, insert_union, mem_setShift_union, hsa], hdp'⟩, by simp⟩
   · intro s _ p t dp hp ht hdp ih
     obtain ⟨dp', hdp', edp⟩ := ih
-    refine ⟨Bootstrapping.exsIntro (s ∪ a) p t dp',
-      Derivation.exsIntro (by simp [hp]) ht ?_, by simp⟩
-    exact ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
+    exact ⟨Bootstrapping.exsIntro (s ∪ a) p t dp',
+      Derivation.exsIntro (by simp [hp]) ht ⟨by rw [edp, hdp.1, insert_union], hdp'⟩, by simp⟩
   · intro s hs d hsd _ ih
     obtain ⟨d', hd', ed⟩ := ih
     have hsub : fstIdx d' ⊆ s ∪ a := by
@@ -213,7 +211,7 @@ theorem deduction_insert {σ : Sentence L} {d : V}
     rw [shift_neg (n := 0) (by simp), Semisentence.shift_quote]
   obtain ⟨d', hd', e⟩ :=
     deductionAux (by simp) (by rw [mem_setShift_insert, setShift_empty, hs]) hax hd
-  refine ⟨d', hd', ?_⟩
+  use d', hd'
   rw [e]
   apply mem_ext
   intro x

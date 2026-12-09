@@ -49,34 +49,29 @@ variable {R R' : (Fin k → V) → Prop}
 
 lemma of_definable (h : 𝚺ᴬ₀.Definable R) : LocallyDelta0 R := by
   intro _
-  use R
-  exact ⟨h, fun _ _ ↦ Iff.rfl⟩
+  use R, h, fun _ _ ↦ Iff.rfl
 
 lemma of_iff (h : LocallyDelta0 R) (e : ∀ v, R' v ↔ R v) : LocallyDelta0 R' := by
   intro X
   obtain ⟨Q, hQ, hRQ⟩ := h X
-  use Q
-  exact ⟨hQ, fun v hv ↦ (e v).trans (hRQ v hv)⟩
+  use Q, hQ, fun v hv ↦ (e v).trans (hRQ v hv)
 
 lemma and (h : LocallyDelta0 R) (h' : LocallyDelta0 R') : LocallyDelta0 fun v ↦ R v ∧ R' v := by
   intro X
   obtain ⟨Q, hQ, hRQ⟩ := h X
   obtain ⟨Q', hQ', hRQ'⟩ := h' X
-  use fun v ↦ Q v ∧ Q' v
-  exact ⟨hQ.and hQ', fun v hv ↦ and_congr (hRQ v hv) (hRQ' v hv)⟩
+  use fun v ↦ Q v ∧ Q' v, hQ.and hQ', fun v hv ↦ and_congr (hRQ v hv) (hRQ' v hv)
 
 lemma or (h : LocallyDelta0 R) (h' : LocallyDelta0 R') : LocallyDelta0 fun v ↦ R v ∨ R' v := by
   intro X
   obtain ⟨Q, hQ, hRQ⟩ := h X
   obtain ⟨Q', hQ', hRQ'⟩ := h' X
-  use fun v ↦ Q v ∨ Q' v
-  exact ⟨hQ.or hQ', fun v hv ↦ or_congr (hRQ v hv) (hRQ' v hv)⟩
+  use fun v ↦ Q v ∨ Q' v, hQ.or hQ', fun v hv ↦ or_congr (hRQ v hv) (hRQ' v hv)
 
 lemma not (h : LocallyDelta0 R) : LocallyDelta0 fun v ↦ ¬R v := by
   intro X
   obtain ⟨Q, hQ, hRQ⟩ := h X
-  use fun v ↦ ¬Q v
-  exact ⟨hQ.notSigma.of_zero, fun v hv ↦ not_congr (hRQ v hv)⟩
+  use fun v ↦ ¬Q v, hQ.notSigma.of_zero, fun v hv ↦ not_congr (hRQ v hv)
 
 lemma imp (h : LocallyDelta0 R) (h' : LocallyDelta0 R') : LocallyDelta0 fun v ↦ R v → R' v :=
   (h.not.or h').of_iff fun _ ↦ imp_iff_not_or
@@ -88,8 +83,7 @@ lemma retraction {R : (Fin l → V) → Prop} (h : LocallyDelta0 R) (σ : Fin l 
     LocallyDelta0 fun v : Fin k → V ↦ R fun i ↦ v (σ i) := by
   intro X
   obtain ⟨Q, hQ, hRQ⟩ := h X
-  use fun v ↦ Q fun i ↦ v (σ i)
-  exact ⟨hQ.retraction σ, fun v hv ↦ hRQ _ fun i ↦ hv (σ i)⟩
+  use fun v ↦ Q fun i ↦ v (σ i), hQ.retraction σ, fun v hv ↦ hRQ _ fun i ↦ hv (σ i)
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 

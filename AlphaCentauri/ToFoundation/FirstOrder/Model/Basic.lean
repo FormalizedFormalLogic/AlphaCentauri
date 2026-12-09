@@ -98,8 +98,7 @@ theorem IsElementary.of_tarskiVaught (ι : M ↪ₛ[L] N)
     constructor
     · intro h
       obtain ⟨x, hx⟩ := witness φ e f h
-      use x
-      exact (ih (x :> e)).mp <| by simpa [Matrix.comp_vecCons''] using hx
+      use x, (ih (x :> e)).mp <| by simpa [Matrix.comp_vecCons''] using hx
     · rintro ⟨x, hx⟩
       use ι x
       simpa [Matrix.comp_vecCons''] using (ih (x :> e)).mpr hx
@@ -219,8 +218,7 @@ def Tarski.Structure.Iso.toElementarySubstructure (f : M ≃ₛ[L] N) : M ≼ₑ
     apply IsElementary.of_tarskiVaught
     intro n φ e g ⟨x, hx⟩
     obtain ⟨a, rfl⟩ := f.toFun_bij.2 x
-    use a
-    exact hx
+    use a, hx
 
 /-- An embedding which is elementary after composition with an isomorphism is elementary. -/
 lemma IsElementary.of_comp_iso {Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop} {ι : M ↪ₛ[L] N}
@@ -273,11 +271,9 @@ lemma eval_ex_iff_of_witness {n : ℕ} {χ : Semiformula L ℕ (n + 1)} {e : Fin
   constructor
   · intro h₁
     obtain ⟨x, hx⟩ := witness h₁
-    use x
-    exact (h x).mp hx
+    use x, (h x).mp hx
   · rintro ⟨x, hx⟩
-    use ι x
-    exact (h x).mpr hx
+    use ι x, (h x).mpr hx
 
 /-- The Tarski–Vaught test for prenex formulas: `ι` is elementary for the prenex $\Sigma_m$ and
 $\Pi_m$ formulas, `m ≤ s`, when bounded formulas are absolute along `ι` and every prenex $\Pi_m$
@@ -598,8 +594,7 @@ protected def transLeft (e₁ : M ⊂ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) : M �
   not_surjective h := e₁.not_surjective <| by
     intro y
     obtain ⟨x, hx⟩ := h (e₂ y)
-    use x
-    exact e₂.emb_injective hx
+    use x, e₂.emb_injective hx
 
 /-- The composition of proper end extensions. -/
 @[trans]

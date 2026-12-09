@@ -51,11 +51,9 @@ lemma union (h : IsInj R X Y) (h' : IsInj S X' Y') (hY : ∀ y, Y y → Y' y →
   and_intros
   · rintro x (hx | hx)
     · obtain ⟨y, hy⟩ := h.1 x hx
-      use y
-      exact Or.inl ⟨hx, hy⟩
+      use y, Or.inl ⟨hx, hy⟩
     · obtain ⟨y, hy⟩ := h'.1 x hx
-      use y
-      exact Or.inr ⟨hx, hy⟩
+      use y, Or.inr ⟨hx, hy⟩
   · rintro x y - (⟨hx, hy⟩ | ⟨hx, hy⟩)
     · exact Or.inl (h.2.1 x y hx hy)
     · exact Or.inr (h'.2.1 x y hx hy)
@@ -152,8 +150,7 @@ lemma untag (h : IsInj R X Y) : IsInj (UntagMap t R) (Tagged t X) Y := by
   and_intros
   · rintro u ⟨hu₁, hu⟩
     obtain ⟨y, hy⟩ := h.1 _ hu
-    use y
-    exact ⟨hu₁, hy⟩
+    use y, hu₁, hy
   · rintro u v ⟨-, hu⟩ ⟨-, huv⟩
     exact h.2.1 _ _ hu huv
   · rintro u u' v ⟨hu₁, hu⟩ ⟨hu₁', hu'⟩ ⟨-, huv⟩ ⟨-, huv'⟩
@@ -198,8 +195,7 @@ lemma union (hX : 𝚺ᴬ₀.DefinablePred X) (hX' : 𝚺ᴬ₀.DefinablePred X'
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] in
 lemma mono (h : Embeds X Y) (hX : ∀ x, X' x → X x) (hY : ∀ y, Y y → Y' y) : Embeds X' Y' := by
   obtain ⟨R, hR, h⟩ := h
-  use R
-  exact ⟨hR, h.mono hX hY⟩
+  exact ⟨R, hR, h.mono hX hY⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] in
 lemma congr (h : Embeds X Y) (hX : ∀ x, X x ↔ X' x) (hY : ∀ y, Y y ↔ Y' y) : Embeds X' Y' :=
@@ -241,11 +237,9 @@ lemma extend {D T : V → Prop} {E E' : V → V → Prop} {N' c' : V}
       obtain ⟨t, ht⟩ := hFinj.1 u hu
       have hT' := hFinj.2.1 u t hu ht
       obtain ⟨w, hw⟩ := henc'.1 t hT'
-      use w
-      exact Or.inr ⟨u, hc u hu, hu, huv, t, hc' t hT', ht, hw⟩
+      use w, Or.inr ⟨u, hc u hu, hu, huv, t, hc' t hT', ht, hw⟩
     · push Not at hex
-      use v
-      exact Or.inl ⟨fun u _ hu ↦ hex u hu, rfl⟩
+      use v, Or.inl ⟨fun u _ hu ↦ hex u hu, rfl⟩
   · rintro v w hv (⟨hnot, rfl⟩ | ⟨u, -, hu, -, t, -, ht, hw⟩)
     · exact (hcover w hv fun u hu ↦ hnot u (hc u hu) hu).1
     · exact henc'.2.1 t w (hFinj.2.1 u t hu ht) hw
@@ -319,10 +313,7 @@ private lemma exists_isInjection_of_succ {a w : V} (h : IsInjection (a + 1) w) :
   · intro x hx
     obtain ⟨y, hy, hxy⟩ := hT x (by simp [lt_succ_iff_le, hx.le])
     rcases lt_or_eq_of_le (lt_succ_iff_le.mp hy) with hy | hya
-    · use y
-      and_intros
-      · exact hy
-      · exact (hw' x hx y hy).2 (Or.inl hxy)
+    · use y, hy, (hw' x hx y hy).2 (Or.inl hxy)
     · rw [hya] at hxy
       obtain ⟨y', hy', hxy'⟩ := hT (a + 1) (by simp)
       have hne : y' ≠ a := by
@@ -331,10 +322,7 @@ private lemma exists_isInjection_of_succ {a w : V} (h : IsInjection (a + 1) w) :
         have := hI x (by simp [lt_succ_iff_le, hx.le]) (a + 1) (by simp) a (by simp) hxy hxy'
         exact this.not_lt hx
       have hy'' : y' < a := lt_of_le_of_ne (lt_succ_iff_le.mp hy') hne
-      use y'
-      and_intros
-      · exact hy''
-      · exact (hw' x hx y' hy'').2 (Or.inr ⟨hxy, hxy'⟩)
+      use y', hy'', (hw' x hx y' hy'').2 (Or.inr ⟨hxy, hxy'⟩)
   · intro x hx x' hx' y hy h h'
     rw [hw' x hx y hy] at h
     rw [hw' x' hx' y hy] at h'
@@ -378,25 +366,11 @@ theorem pigeonhole (hR : 𝚺ᴬ_[m].DefinableRel R) (a : V) (total : ∀ x < a 
   constructor
   · intro x hx
     obtain ⟨y, hy, hxy⟩ := total x hx
-    use y
-    and_intros
-    · exact hy
-    · exact (hw x hx y hy).2 hxy
+    use y, hy, (hw x hx y hy).2 hxy
   · intro x hx x' hx' y hy h h'
     by_contra hxx
     apply hne
-    use x
-    and_intros
-    · exact hx
-    · use x'
-      and_intros
-      · exact hx'
-      · use y
-        and_intros
-        · exact hy
-        · exact hxx
-        · exact (hw x hx y hy).1 h
-        · exact (hw x' hx' y hy).1 h'
+    use x, hx, x', hx', y, hy, hxx, (hw x hx y hy).1 h, (hw x' hx' y hy).1 h'
 
 end
 
@@ -482,7 +456,7 @@ theorem no_coded_injection (a x S : V) (hx : x ≤ a)
   have htr : ∀ j ≤ x, Nuon.ext a (S % (I ⨳ a)) j = Nuon.ext a S j := fun j hj =>
     ext_mod_smash (lt_of_le_of_lt hj hxI)
   exact pigeonhole_induction hIlen x hx (S % (I ⨳ a)) (mod_lt S (smash_pos I a))
-    ⟨fun j hj => by rw [htr j hj]; exact hlt j hj,
+    ⟨fun j hj => (htr j hj).trans_lt (hlt j hj),
      fun j hj j' hj' heq => hinj j hj j' hj' ((htr j hj).symm.trans (heq.trans (htr j' hj')))⟩
 
 end

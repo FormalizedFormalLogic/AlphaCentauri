@@ -92,14 +92,7 @@ lemma eval_contract (φ : ℬ[<, ℒₒᵣ].Prenex Γ s ξ (n + 2)) (z : V) (e :
     · rintro ⟨a, -, b, -, rfl, hφ⟩
       simpa using hφ
     · intro hφ
-      use π₁ z
-      and_intros
-      · exact pi₁_le_self z
-      · use π₂ z
-        and_intros
-        · exact pi₂_le_self z
-        · simp
-        · exact hφ
+      use π₁ z, pi₁_le_self z, π₂ z, pi₂_le_self z, by simp, hφ
   | succ s ih =>
     rcases Γ with _ | _
     · simp only [contract, models_sigma, val_rew, Semiformula.eval_rew,

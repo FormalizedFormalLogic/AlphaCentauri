@@ -231,8 +231,7 @@ polynomials of degree at most `N`. -/
 lemma determinedBySigns_eval {φ : ArithmeticSemiformula ξ 1} (hφ : φ.Open) (hN : φ.degree ≤ N) :
     DeterminedBySigns N fun x ↦ φ.Eval ![x] ε := by
   have := determinedBySigns_eval_comp (fun _ ↦ X) (fun _ ↦ natDegree_X_le) ε hφ hN
-  refine this.of_iff fun x ↦ ?_
-  rw [show (fun _ : Fin 1 ↦ (X : R[X]).eval x) = ![x] from funext fun i ↦ by simp]
-
+  exact this.of_iff fun x ↦ by
+    rw [show (fun _ : Fin 1 ↦ (X : R[X]).eval x) = ![x] from funext fun i ↦ by simp]
 
 end OpenPredicate

@@ -674,7 +674,7 @@ lemma truthlemma {x : (countermodelM Φ).World} {A : Formula α} (hA : A ∈ Φ)
           ∀ F', x.seq ++ [F'] <+: u.seq → CriticalSuccessor F' x.set u.set → F' = F := by
         by_cases hc : ∃ F, x.seq ++ [F] <+: u.seq ∧ CriticalSuccessor F x.set u.set;
         · obtain ⟨F, hpre, hcrit⟩ := hc;
-          refine ⟨F, u.isRhdOperand_of_mem_seq F <| hpre.subset (by simp), hcrit, ?_⟩;
+          use F, u.isRhdOperand_of_mem_seq F <| hpre.subset (by simp), hcrit;
           intro F' hpre' _;
           have h₁ : x.seq ++ [F'] = x.seq ++ [F] :=
             (List.prefix_of_prefix_length_le hpre' hpre (by simp)).eq_of_length (by simp);

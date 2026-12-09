@@ -136,7 +136,8 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.caseCode {n p q : V}
   have hφ : IsSemiformula ℒₒᵣ 0 (⌜φ⌝ : V) := Sentence.quote_isSemiformula₀ φ
   have hp' := hp.isSemiformula
   have hq' := hq.isSemiformula
-  refine .of_shift_eq (by simp [Bootstrapping.caseCode, hφ.weaken (by simp), hp', hq']) ?_
+  apply Language.IsSemisentence.of_shift_eq
+    (by simp [Bootstrapping.caseCode, hφ.weaken (by simp), hp', hq'])
   simp [Bootstrapping.caseCode, hp'.isUFormula, hq'.isUFormula, hφ.isUFormula, shift_neg hφ,
     hp.shift_eq, hq.shift_eq]
 

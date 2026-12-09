@@ -70,7 +70,7 @@ private lemma phi_iff (C d : V) :
       (∃ s < d, ∃ p < d, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
   constructor
   · rintro ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (⟨s, p, rfl, h⟩ | ⟨s, rfl, h⟩ | ⟨s, p, q, dp, dq, rfl, h⟩ |
       ⟨s, p, q, dpq, rfl, h⟩ | ⟨s, p, dp, rfl, h⟩ | ⟨s, p, t, dp, rfl, h⟩ |
       ⟨s, d', rfl, h⟩ | ⟨s, d', rfl, h⟩ | ⟨s, p, rfl, h⟩)
@@ -91,7 +91,7 @@ private lemma phi_iff (C d : V) :
     · disj 9
       exact ⟨s, by simp, p, by simp, rfl, h⟩
   · rintro ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (⟨s, _, p, _, rfl, h⟩ | ⟨s, _, rfl, h⟩ |
       ⟨s, _, p, _, q, _, dp, _, dq, _, rfl, h⟩ | ⟨s, _, p, _, q, _, dpq, _, rfl, h⟩ |
       ⟨s, _, p, _, dp, _, rfl, h⟩ | ⟨s, _, p, _, t, _, dp, _, rfl, h⟩ |
@@ -171,7 +171,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
   defined := Phi_definable _
   monotone := by
     rintro C C' hC _ d ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
       ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
@@ -190,7 +190,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
 instance : (construction T).StrongFinite V where
   strong_finite := by
     rintro C _ d ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
       ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |

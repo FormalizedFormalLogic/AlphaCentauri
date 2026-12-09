@@ -496,7 +496,7 @@ private lemma exists_and_box_neg {W₀ : ProvabilityLogic.Formula (Formula α)}
   | @insert E Y _ ih =>
     obtain ⟨W, hW, h⟩ := ih fun E hE ↦ hY E (Finset.mem_insert_of_mem hE)
     obtain ⟨b, Z, hZ, hE⟩ := hY E (Finset.mem_insert_self _ _)
-    refine ⟨W ⋏ □(∼Z), .and_box_neg hW hZ, ?_⟩
+    use W ⋏ □(∼Z), .and_box_neg hW hZ
     have c₁ : L ⊢ (insert E Y).conj 🡒 E ⋏ Y.conj := CinsertFConjKFConj
     have c₂ : L ⊢ E ⋏ Y.conj 🡒 (insert E Y).conj := CKFConjinsertFConj
     change L ⊢ Formula.ofModal W ⋏ □(∼Formula.ofModal Z) 🡘 _
@@ -516,7 +516,7 @@ private lemma exists_and_box_imp {b₀ : Bool} {W₀ : ProvabilityLogic.Formula 
   | @insert E Y _ ih =>
     obtain ⟨b, W, hW, h⟩ := ih fun E hE ↦ hY E (Finset.mem_insert_of_mem hE)
     obtain ⟨G, S, T, hG, hS, hT, hE⟩ := hY E (Finset.mem_insert_self _ _)
-    refine ⟨false, W ⋏ □(G 🡒 S.disj ⋎ (T.image (◇·)).disj), .and_box_imp hW hG hS hT, ?_⟩
+    use false, W ⋏ □(G 🡒 S.disj ⋎ (T.image (◇·)).disj), .and_box_imp hW hG hS hT
     have c₁ : L ⊢ (insert E Y).conj 🡒 E ⋏ Y.conj := CinsertFConjKFConj
     have c₂ : L ⊢ E ⋏ Y.conj 🡒 (insert E Y).conj := CKFConjinsertFConj
     change L ⊢ Formula.ofModal W ⋏ □(Formula.ofModal (G 🡒 S.disj ⋎ (T.image (◇·)).disj)) 🡘 _
@@ -527,7 +527,7 @@ lemma exists_box_neg_of_mem_boxes {E : Formula α} (h : E ∈ boxes X) :
   classical
   rcases Finset.mem_union.mp h with h | h
   · obtain ⟨hE, D, rfl⟩ := Finset.mem_filter.mp h
-    refine ⟨true, .atom (∼D), .atom (neg_mem_atoms_of_mem (Adequate.box hE)), ?_⟩
+    use true, .atom (∼D), .atom (neg_mem_atoms_of_mem (Adequate.box hE))
     have h₁ : L ⊢ □D 🡒 □(∼∼D) := Logic.box_mono (by cl_prover)
     have h₂ : L ⊢ □(∼∼D) 🡒 □D := Logic.box_mono (by cl_prover)
     change L ⊢ □D 🡘 □(∼∼D)

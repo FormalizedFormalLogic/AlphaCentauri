@@ -186,9 +186,7 @@ lemma sub_inj_of_le {a j k : V} (hj : j ≤ a) (hk : k ≤ a) (h : a - j = a - k
 lemma exists_update_entry {a I z k v : V} (hz : z < I ⨳ a) (hI : ‖I‖ = a + 1) (hk : k ≤ a)
     (hv : v < a) :
     ∃ z' < I ⨳ a, entry a z' k = v ∧ ∀ j ≤ a, j ≠ k → entry a z' j = entry a z j := by
-  have hkI : a - k < ‖I‖ := by
-    rw [hI]
-    exact lt_of_le_of_lt (sub_le_self a k) (lt_add_one a)
+  have hkI : a - k < ‖I‖ := (lt_of_le_of_lt (sub_le_self a k) (lt_add_one a)).trans_eq hI.symm
   have hv' : v < a ⨳ 1 := lt_of_lt_of_le hv (lt_smash_one_right a).le
   obtain ⟨z', hz', h₁, h₂⟩ := exists_update hz hkI hv'
   use z'
@@ -198,8 +196,7 @@ lemma exists_update_entry {a I z k v : V} (hz : z < I ⨳ a) (hI : ‖I‖ = a +
   intro j hj hjk
   unfold entry
   apply h₂ (a - j)
-  · rw [hI]
-    exact (sub_le_self a j).trans le_self_add
+  · exact (sub_le_self a j).trans (le_self_add.trans_eq hI.symm)
   · intro hne
     exact hjk (sub_inj_of_le hj hk hne)
 
@@ -336,8 +333,7 @@ lemma enumCode.lt_of_enumCode {a I i z t : V} {G : V → V → Prop} (hG : 𝚺�
     · exact enumCode.entry_ne hG hfun h hgt' (hia ▸ hk) heq.symm
   have hlt_ext : ∀ j ≤ a, Nuon.ext a z j < a := by
     intro j hj
-    rw [ext_eq_entry hj]
-    exact (h.2.2.2.1 (a - j) (hia ▸ sub_le_self a j)).1
+    exact (ext_eq_entry hj).trans_lt (h.2.2.2.1 (a - j) (hia ▸ sub_le_self a j)).1
   have hinj_ext : ∀ j ≤ a, ∀ j' ≤ a, Nuon.ext a z j = Nuon.ext a z j' → j = j' := by
     intro j hj j' hj' heq
     rw [ext_eq_entry hj, ext_eq_entry hj'] at heq
@@ -450,9 +446,8 @@ lemma enumCode.exists_succ {a I i z t : V} {G : V → V → Prop} (hG : 𝚺ᴬ�
       rw [e₂ (j + 1) hj1a (lt_of_le_of_lt (succ_le_iff_lt.mpr hji) (lt_add_one i)).ne] at hGj'
       exact h'.2.2.2.2.2 j hji y hy y' hy' hGj hGj'
     · have hjeq : j = i := le_antisymm (lt_succ_iff_le.mp hj) (not_lt.mp hji)
-      rw [hjeq] at hGj hGj'
-      rw [e₂ i (le_of_lt hia) (lt_add_one i).ne] at hGj
-      rw [e₁] at hGj'
+      rw [hjeq, e₂ i (le_of_lt hia) (lt_add_one i).ne] at hGj
+      rw [hjeq, e₁] at hGj'
       have hyc : y = c := hfun _ _ _ hGj hGc
       have hys : y' = s₀ := hfun _ _ _ hGj' hGm
       rw [hyc, hys]
@@ -541,20 +536,17 @@ lemma enumCode.ext_eq_of_le {a I i i' z z' t t' : V} {G : V → V → Prop}
     ∀ M, a - i ≤ M → M ≤ a → Nuon.ext a z M = Nuon.ext a z' M := by
   have key := enumCode.exists_common_value hG hfun hii' h h'
   intro M hM hMa
-  have hj : a - M ≤ i := tsub_le_iff_right.mpr (by rw [add_comm]; exact tsub_le_iff_right.mp hM)
+  have hj : a - M ≤ i := tsub_le_iff_left.mpr (tsub_le_iff_right.mp hM)
   obtain ⟨y, -, hG₁, hG₂⟩ := key (a - M) hj
-  rw [ext_eq_entry hMa, ext_eq_entry hMa]
-  exact hinj _ _ y hG₁ hG₂
+  exact (ext_eq_entry hMa).trans ((hinj _ _ y hG₁ hG₂).trans (ext_eq_entry hMa).symm)
 
 lemma enumCode.mod_eq_zero {a I i z t q : V} {G : V → V → Prop} (hI : ‖I‖ = a + 1)
     (h : enumCode a (I ⨳ a) G i z t) (hq : Exponential ((a - i) * ‖a‖) q) : z % q = 0 := by
-  have hk : a - i ≤ ‖I‖ := by
-    rw [hI]
-    exact (sub_le_self a i).trans le_self_add
+  have hk : a - i ≤ ‖I‖ := (sub_le_self a i).trans (le_self_add.trans_eq hI.symm)
   apply Nuon.ext_ext hq (mod_lt z hq.range_pos) hq.range_pos
   intro m hm
   have hma : m ≤ a := hm.le.trans (sub_le_self a i)
-  have hia : i < a - m := lt_tsub_iff_right.mpr (by rw [add_comm]; exact lt_tsub_iff_right.mp hm)
+  have hia : i < a - m := lt_tsub_iff_left.mpr (lt_tsub_iff_right.mp hm)
   rw [Nuon.ext_zero, ext_mod_pow2 hk hm hq, ext_eq_entry hma]
   exact h.2.2.1 (a - m) (sub_le_self a m) hia
 
@@ -569,7 +561,7 @@ lemma enumCode.le_lt_add {a I i i' z z' t t' q : V} {G : V → V → Prop}
     (h : enumCode a (I ⨳ a) G i z t) (h' : enumCode a (I ⨳ a) G i' z' t')
     (hq : Exponential ((a - i) * ‖a‖) q) : z ≤ z' ∧ z' < z + q := by
   have hia : i ≤ a := h.1
-  have hi1 : i + 1 ≤ ‖I‖ := by rw [hI]; exact add_le_add_left hia 1
+  have hi1 : i + 1 ≤ ‖I‖ := (add_le_add_left hia 1).trans_eq hI.symm
   obtain ⟨b, hb⟩ : ∃ b, Exponential ((i + 1) * ‖a‖) b :=
     ⟨_, exp_bexp_of_lt (Nuon.mul_len_lt_len_smash hi1)⟩
   have hsum : (a - i) * ‖a‖ + (i + 1) * ‖a‖ = ‖I‖ * ‖a‖ := by
@@ -584,14 +576,14 @@ lemma enumCode.le_lt_add {a I i i' z z' t t' q : V} {G : V → V → Prop}
     have h₁ : q * b ≤ q * (x / q) := mul_le_mul_left hc
     have h₂ : q * (x / q) ≤ x := le_self_add.trans_eq (div_add_mod x q)
     exact not_lt.mpr (h₁.trans h₂) hx
-  have hzB : z < q * b := by rw [hqb]; exact h.2.1
-  have hz'B : z' < q * b := by rw [hqb]; exact h'.2.1
+  have hzB : z < q * b := h.2.1.trans_eq hqb.symm
+  have hz'B : z' < q * b := h'.2.1.trans_eq hqb.symm
   have hdz : z / q = z' / q := by
     apply Nuon.ext_ext hb (hdiv z hzB) (hdiv z' hz'B)
     intro m hm
     have hkm : a - i + m ≤ a := (add_le_add_right (lt_succ_iff_le.mp hm) (a - i)).trans_eq
       (tsub_add_cancel_of_le hia)
-    have hkI : a - i + m ≤ ‖I‖ := by rw [hI]; exact hkm.trans le_self_add
+    have hkI : a - i + m ≤ ‖I‖ := hkm.trans (le_self_add.trans_eq hI.symm)
     rw [ext_div_pow2 hkI hq, ext_div_pow2 hkI hq]
     exact enumCode.ext_eq_of_le hG hfun hinj hii' h h' (a - i + m) le_self_add hkm
   have hzq := enumCode.mul_div_eq hI h hq
@@ -611,7 +603,7 @@ lemma enumCode.ext_eq_of_le_lt {a I i z e t q : V} {G : V → V → Prop} (hI : 
     div_eq_of (by rw [hzq]; exact h₁) (by rw [mul_add, mul_one, hzq]; exact h₂)
   intro M hM hMa
   obtain ⟨m, rfl⟩ := le_iff_exists_add.mp hM
-  have hkI : a - i + m ≤ ‖I‖ := by rw [hI]; exact hMa.trans le_self_add
+  have hkI : a - i + m ≤ ‖I‖ := hMa.trans (le_self_add.trans_eq hI.symm)
   rw [← ext_div_pow2 hkI hq, hed, ext_div_pow2 hkI hq]
 
 private def codeBelow (a I : V) (G : V → V → Prop) (x : V) : Prop :=

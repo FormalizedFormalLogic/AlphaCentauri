@@ -248,7 +248,7 @@ noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳ S where
     rw [DirectTranslation.Model.translate_iff]
     apply models_iff.mpr
     have h := henkinTranslation_truth S T (V := V) σ (e := ![]) (u := ![]) (fun i ↦ i.elim0)
-    refine h.mpr ?_
+    apply h.mpr
     rw [Bootstrapping.Semiformula.subst_nil_eq_self]
     exact HenkinSet.of_provable S (by simp) (internalize_provability (Entailment.by_axm hσ))
 

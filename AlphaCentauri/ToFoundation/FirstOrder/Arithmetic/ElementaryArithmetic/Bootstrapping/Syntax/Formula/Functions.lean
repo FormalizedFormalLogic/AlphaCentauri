@@ -604,7 +604,7 @@ lemma len_bvarRange (a n : V) : len (bvarRange a n) = n := by
 
 @[simp]
 lemma nth_bvarRange (hi : i < n) : (bvarRange a n).[i] = ^#(a + i) := by
-  rw [bvarRange, nth_listMap bvarAt_locallyDelta0 _ _ (by simpa using hi), nth_rangeList hi]
+  rw [bvarRange, nth_listMap_rangeList bvarAt_locallyDelta0 _ hi]
   simp
 
 lemma bvarRange_locallyDelta0 : LocallyDelta0Function₂ (bvarRange : V → V → V) := by
@@ -687,15 +687,13 @@ open Classical in
 lemma len_qVecIter (hd : d ≠ 0) :
     len (qVecIter L w d) = d + if IsUTermVec L (len w) w then len w else 0 := by
   unfold qVecIter
-  rw [ite_eq_right hd]
-  rw [len_listMap qVecIterAt_locallyDelta0, len_rangeList]
+  rw [ite_eq_right hd, len_listMap qVecIterAt_locallyDelta0, len_rangeList]
 
 open Classical in
 lemma nth_qVecIter (hd : d ≠ 0) (hi : i < d + if IsUTermVec L (len w) w then len w else 0) :
     (qVecIter L w d).[i] = if i < d then ^#i else termBShiftIter L d w.[i - d] := by
   unfold qVecIter
-  rw [ite_eq_right hd]
-  rw [nth_listMap qVecIterAt_locallyDelta0 _ _ (by simpa using hi), nth_rangeList hi]
+  rw [ite_eq_right hd, nth_listMap_rangeList qVecIterAt_locallyDelta0 _ hi]
   simp
 
 open Classical in
@@ -824,7 +822,7 @@ lemma le_qVecIterMax (hd : d ≤ p) : qVecIter L w d ≤ qVecIterMax L w p := by
   have hd' : d < len (rangeList (p + 1)) := by simpa [lt_succ_iff_le] using hd
   have := nth_le_listMax (v := listMap (fun r d ↦ qVecIter L (r 0) d) ![w] (rangeList (p + 1)))
     (i := d) (by rwa [len_listMap qVecIterAt'_locallyDelta0])
-  rw [nth_listMap qVecIterAt'_locallyDelta0 _ _ hd', nth_rangeList (by simpa using hd')] at this
+  rw [nth_listMap_rangeList qVecIterAt'_locallyDelta0 _ (by simpa using hd')] at this
   exact this
 
 lemma le_qVecIterMax_self (w p : V) : w ≤ qVecIterMax L w p := by
@@ -834,7 +832,7 @@ lemma qVecIterMax_le {B : V} (h : ∀ d ≤ p, qVecIter L w d ≤ B) : qVecIterM
   apply listMaxss_le
   intro i hi
   rw [len_listMap qVecIterAt'_locallyDelta0] at hi
-  rw [nth_listMap qVecIterAt'_locallyDelta0 _ _ hi, nth_rangeList (by simpa using hi)]
+  rw [nth_listMap_rangeList qVecIterAt'_locallyDelta0 _ (by simpa using hi)]
   exact h i (lt_succ_iff_le.mp (by simpa using hi))
 
 lemma qVecIterMax_monotone (h : p ≤ q) : qVecIterMax L w p ≤ qVecIterMax L w q :=
@@ -1129,12 +1127,12 @@ lemma substs_neg (hp : IsSemiformula L n p) :
       neg_or (hp.subst hw').isUFormula (hq.subst hw').isUFormula,
       ihp hw', ihq hw']
   · intro d n p hp ih hw'
-    have ih := ih hw'.qVecIter
+    replace ih := ih hw'.qVecIter
     rw [← qVec_qVecIter] at ih
     rw [neg_all hp.isUFormula, substs_ex hp.neg.isUFormula,
       substs_all hp.isUFormula, neg_all (hp.subst hw'.qVec).isUFormula, ih]
   · intro d n p hp ih hw'
-    have ih := ih hw'.qVecIter
+    replace ih := ih hw'.qVecIter
     rw [← qVec_qVecIter] at ih
     rw [neg_ex hp.isUFormula, substs_all hp.neg.isUFormula,
       substs_ex hp.isUFormula, neg_ex (hp.subst hw'.qVec).isUFormula, ih]
@@ -1202,7 +1200,7 @@ lemma shift_substs (hp : IsSemiformula L n p) :
       substs_or hp.shift.isUFormula hq.shift.isUFormula,
       ihp hw', ihq hw']
   · intro d n p hp ih hw'
-    have ih := ih hw'.qVecIter
+    replace ih := ih hw'.qVecIter
     rw [← qVec_qVecIter] at ih
     rw [substs_all hp.isUFormula,
       shift_all (hp.subst hw'.qVec).isUFormula,
@@ -1211,7 +1209,7 @@ lemma shift_substs (hp : IsSemiformula L n p) :
       ih,
       termShift_qVec hw']
   · intro d n p hp ih hw'
-    have ih := ih hw'.qVecIter
+    replace ih := ih hw'.qVecIter
     rw [← qVec_qVecIter] at ih
     rw [substs_ex hp.isUFormula,
       shift_exs (hp.subst hw'.qVec).isUFormula,
@@ -1281,7 +1279,7 @@ lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
       substs_or hp.isUFormula hq.isUFormula,
       ihp hw' hv', ihq hw' hv']
   · intro d l p hp ih hw' hv'
-    have ih := ih (by simpa only [add_assoc] using hw'.qVecIter) hv'.qVecIter
+    replace ih := ih (by simpa only [add_assoc] using hw'.qVecIter) hv'.qVecIter
     rw [← qVec_qVecIter, ← qVec_qVecIter] at ih
     rw [substs_all hp.isUFormula,
       substs_all (hp.subst hv'.qVec).isUFormula,
@@ -1289,7 +1287,7 @@ lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
       ih,
       termSubstVec_qVec_qVec hv' hw']
   · intro d l p hp ih hw' hv'
-    have ih := ih (by simpa only [add_assoc] using hw'.qVecIter) hv'.qVecIter
+    replace ih := ih (by simpa only [add_assoc] using hw'.qVecIter) hv'.qVecIter
     rw [← qVec_qVecIter, ← qVec_qVecIter] at ih
     rw [substs_ex hp.isUFormula,
       substs_ex (hp.subst hv'.qVec).isUFormula,
@@ -1347,12 +1345,12 @@ lemma subst_eq_self (hp : IsSemiformula L n p) (hw : IsSemitermVec L n n w)
   · intro d n p q hp hq ihp ihq hw' H'
     simp [hp.isUFormula, hq.isUFormula, ihp hw' H', ihq hw' H']
   · intro d n p hp ih hw' H'
-    have ih := ih (by rw [← qVec_qVecIter]; exact hw'.qVec)
+    replace ih := ih (by rw [← qVec_qVecIter]; exact hw'.qVec)
       (by rw [← qVec_qVecIter]; exact nth_qVec_eq_bvar hw' H')
     rw [← qVec_qVecIter] at ih
     simp [hp.isUFormula, ih]
   · intro d n p hp ih hw' H'
-    have ih := ih (by rw [← qVec_qVecIter]; exact hw'.qVec)
+    replace ih := ih (by rw [← qVec_qVecIter]; exact hw'.qVec)
       (by rw [← qVec_qVecIter]; exact nth_qVec_eq_bvar hw' H')
     rw [← qVec_qVecIter] at ih
     simp [hp.isUFormula, ih]
@@ -1651,14 +1649,14 @@ lemma fomulaComplexity_substs (hp : IsSemiformula L n p) :
       ihp hw', ihq hw',
       formulaComplexity_or hp.isUFormula hq.isUFormula]
   · intro d n p hp ih hw'
-    have ih := ih hw'.qVecIter
+    replace ih := ih hw'.qVecIter
     rw [← qVec_qVecIter] at ih
     rw [substs_all hp.isUFormula,
      formulaComplexity_all (hp.subst hw'.qVec).isUFormula,
      ih,
      formulaComplexity_all hp.isUFormula]
   · intro d n p hp ih hw'
-    have ih := ih hw'.qVecIter
+    replace ih := ih hw'.qVecIter
     rw [← qVec_qVecIter] at ih
     rw [substs_ex hp.isUFormula,
      formulaComplexity_ex (hp.subst hw'.qVec).isUFormula,

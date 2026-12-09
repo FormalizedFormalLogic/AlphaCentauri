@@ -476,7 +476,7 @@ lemma result_le_bound (xs : V) : c.result param xs ≤ c.bound param xs :=
 lemma result_nil : c.result param (0 : V) = c.nil param := by
   have : c.courseOfValues.val param 0 (c.courseOfValues.table param 0) = c.nil param := by
     simp [courseOfValues]
-  rw [result, c.courseOfValues.result_eq_val (by rw [this]; exact c.nil_le_bound param), this]
+  rw [result, c.courseOfValues.result_eq_val (this.le.trans (c.nil_le_bound param)), this]
 
 @[simp]
 lemma result_adjoin (x xs : V) :
@@ -490,8 +490,7 @@ lemma result_adjoin (x xs : V) :
       (znth (c.courseOfValues.table param (x ∷ xs)) (π₂ (x ∷ xs - 1)))) = _
     simp [e, hz]
   have hle := c.adjoin_le_bound param x xs _ (c.result_le_bound param xs)
-  rw [← hval] at hle
-  rw [result, c.courseOfValues.result_eq_val hle, hval]
+  rw [result, c.courseOfValues.result_eq_val (hval.le.trans hle), hval]
 
 lemma result_locallyDelta0 :
     LocallyDelta0Function fun w : Fin (arity + 1) → V ↦ c.result (w ·.succ) (w 0) :=

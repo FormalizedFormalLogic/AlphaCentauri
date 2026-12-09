@@ -559,6 +559,11 @@ lemma len_rangeList (n : V) : len (rangeList n) = n :=
 lemma nth_rangeList (hi : i < n) : (rangeList n).[i] = i :=
   (Classical.choose_spec (rangeList_exists n)).2 i hi
 
+lemma nth_listMap_rangeList {k : ℕ} {g : (Fin k → V) → V → V}
+    (hg : LocallyDelta0Function fun w : Fin (k + 1) → V ↦ g (w ·.succ) (w 0))
+    (p : Fin k → V) (hi : i < n) : (listMap g p (rangeList n)).[i] = g p i := by
+  rw [nth_listMap hg _ _ (by simpa using hi), nth_rangeList hi]
+
 lemma rangeList_eq_iff {w : V} : w = rangeList n ↔ len w = n ∧ ∀ i < n, w.[i] = i := by
   constructor
   · rintro rfl; exact ⟨len_rangeList n, fun i hi ↦ nth_rangeList hi⟩
@@ -608,13 +613,13 @@ lemma le_prefixMax {i x : V} (h : i ≤ x) : f i ≤ prefixMax f x := by
   have hi : i < len (rangeList (x + 1)) := by simpa [lt_succ_iff_le] using h
   have := nth_le_listMax (v := listMap (fun (_ : Fin 0 → V) i ↦ f i) ![] (rangeList (x + 1)))
     (i := i) (by rwa [len_listMap hf])
-  rwa [nth_listMap hf _ _ hi, nth_rangeList (by simpa using hi)] at this
+  rwa [nth_listMap_rangeList hf _ (by simpa using hi)] at this
 
 lemma prefixMax_monotone (h : x ≤ y) : prefixMax f x ≤ prefixMax f y := by
   apply listMaxss_le
   intro i hi
   rw [len_listMap hf] at hi
-  rw [nth_listMap hf _ _ hi, nth_rangeList (by simpa using hi)]
+  rw [nth_listMap_rangeList hf _ (by simpa using hi)]
   exact le_prefixMax hf (le_trans (lt_succ_iff_le.mp (by simpa using hi)) h)
 
 lemma prefixMax_locallyDelta0 : LocallyDelta0Function₁ (prefixMax f) := by
@@ -789,7 +794,7 @@ private lemma phi_iff (C pr : V) :
     · disj 7; exact ⟨p₁, by simp, ys, hrv hl hys, ⟨hl.symm, hys⟩, rfl, rfl⟩;
     · disj 8; exact ⟨p₁, by simp, ys, hrv hl hys, ⟨hl.symm, hys⟩, rfl, rfl⟩;
   · rintro ⟨param, _, p, _, y, _, rfl, hp, H⟩
-    refine ⟨param, p, y, rfl, hp, ?_⟩
+    use param, p, y, rfl, hp
     rcases H with (⟨k, _, r, _, v, _, rfl, rfl⟩ | ⟨k, _, r, _, v, _, rfl, rfl⟩ |
       ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨p₁, _, p₂, _, y₁, _, y₂, _, h₁, h₂, rfl, rfl⟩ |
@@ -864,7 +869,7 @@ private lemma phi_iff_decode (C pr : V) :
         by rw [← hone ys hl]⟩
   · rintro ⟨hp, H⟩
     have hpr : pr = ⟪π₁ pr, π₁ (π₂ pr), π₂ (π₂ pr)⟫ := by simp
-    refine ⟨π₁ pr, π₁ (π₂ pr), π₂ (π₂ pr), hpr, hp, ?_⟩
+    use π₁ pr, π₁ (π₂ pr), π₂ (π₂ pr), hpr, hp
     rcases IsUFormula.case hp with (⟨k, r, v, _, _, e⟩ | ⟨k, r, v, _, _, e⟩ | e | e |
       ⟨p₁, p₂, _, _, e⟩ | ⟨p₁, p₂, _, _, e⟩ | ⟨p₁, _, e⟩ | ⟨p₁, _, e⟩) <;> rw [e] at H ⊢
     · obtain h | h | h | h | h | h | h | h := H
@@ -1084,7 +1089,7 @@ def construction : Fixpoint.Construction V (β.blueprint L) where
   monotone := by
     unfold Phi
     rintro C C' hC _ _ ⟨param, p, y, rfl, hp, H⟩
-    refine ⟨param, p, y, rfl, hp, ?_⟩
+    use param, p, y, rfl, hp
     rcases H with (h | h | h | h | ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ |
       ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)
@@ -1177,14 +1182,14 @@ lemma le_boundMax (hd : d ≤ J) : c.bound (c.iter P d) n ≤ c.boundMax P J n :
   have hd' : d < len (rangeList (J + 1)) := by simpa [lt_succ_iff_le] using hd
   have := nth_le_listMax (v := listMap (fun r d ↦ c.bound (c.iter (r 0) d) (r 1)) ![P, n]
     (rangeList (J + 1))) (i := d) (by rwa [len_listMap c.boundAt_locallyDelta0])
-  rw [nth_listMap c.boundAt_locallyDelta0 _ _ hd', nth_rangeList (by simpa using hd')] at this
+  rw [nth_listMap_rangeList c.boundAt_locallyDelta0 _ (by simpa using hd')] at this
   exact this
 
 lemma boundMax_monotone {m : V} (h : n ≤ m) : c.boundMax P J n ≤ c.boundMax P J m := by
   apply listMaxss_le
   intro i hi
   rw [len_listMap c.boundAt_locallyDelta0] at hi
-  rw [nth_listMap c.boundAt_locallyDelta0 _ _ hi, nth_rangeList (by simpa using hi)]
+  rw [nth_listMap_rangeList c.boundAt_locallyDelta0 _ (by simpa using hi)]
   exact le_trans (c.bound_monotone _ h) (c.le_boundMax (lt_succ_iff_le.mp (by simpa using hi)))
 
 private lemma iterAt_locallyDelta0 :
@@ -1200,7 +1205,7 @@ lemma le_iterMax (hd : d ≤ J) : c.iter P d ≤ c.iterMax P J := by
   have hd' : d < len (rangeList (J + 1)) := by simpa [lt_succ_iff_le] using hd
   have := nth_le_listMax (v := listMap (fun r d ↦ c.iter (r 0) d) ![P] (rangeList (J + 1)))
     (i := d) (by rwa [len_listMap c.iterAt_locallyDelta0])
-  rw [nth_listMap c.iterAt_locallyDelta0 _ _ hd', nth_rangeList (by simpa using hd')] at this
+  rw [nth_listMap_rangeList c.iterAt_locallyDelta0 _ (by simpa using hd')] at this
   exact this
 
 lemma boundMax_locallyDelta0 :
@@ -1395,7 +1400,7 @@ lemma depthList_spec (P J q : V) :
       (rangeList (J + 1))).[i] ≤ c.boundMax P J q := by
     intro i hi
     rw [len_listMap hg] at hi
-    rw [nth_listMap hg _ _ hi, nth_rangeList (by simpa using hi)]
+    rw [nth_listMap_rangeList hg _ (by simpa using hi)]
     exact le_trans (c.depthValue_le hT) (c.le_boundMax (lt_succ_iff_le.mp (by simpa using hi)))
   have hval_le : c.courseOfValues.val ![P, J] q T ≤ c.courseOfValues.bound ![P, J] q := by
     have := le_exp_exp_of_nth_le _ hentries
@@ -1407,7 +1412,7 @@ lemma depthList_spec (P J q : V) :
   refine ⟨heq, fun e he ↦ ?_⟩
   rw [heq] at he ⊢
   rw [len_listMap hg] at he
-  rw [nth_listMap hg _ _ he, nth_rangeList (by simpa using he)]
+  rw [nth_listMap_rangeList hg _ (by simpa using he)]
   exact c.depthValue_le hT
 
 lemma iter_add (P a d : V) : c.iter (c.iter P a) d = c.iter P (a + d) := by
@@ -1429,7 +1434,7 @@ lemma nth_depthList (hd : d ≤ J) :
       (fun (r : Fin 3 → V) d ↦ c.depthValue (r 0) (r 1) (r 2) d) (w ·.succ) (w 0) :=
     c.depthValueAt_locallyDelta0
   have hd' : d < len (rangeList (J + 1)) := by simpa using lt_succ_iff_le.mpr hd
-  rw [(c.depthList_spec P J q).1, nth_listMap hg _ _ hd', nth_rangeList (by simpa using hd')]
+  rw [(c.depthList_spec P J q).1, nth_listMap_rangeList hg _ (by simpa using hd')]
   simp
 
 lemma depthValue_congr {P' T' : V} (hP : c.iter P d = c.iter P' e)
@@ -1636,7 +1641,7 @@ lemma isUFormula_and_eq_of_mem_limSeq {s z : V} (h : z ∈ (c.construction L).li
         simpa using (ih _ (lt_of_mem h) h).2
       obtain ⟨param, p, y, rfl, hp, H⟩ := ((c.construction L).mem_limSeq_succ_iff.mp hz).2
       simp only [pi₁_pair, pi₂_pair]
-      refine ⟨hp, ?_⟩
+      use hp
       rcases H with (⟨k, R, v, rfl, rfl⟩ | ⟨k, R, v, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
         ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ |
         ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)
@@ -1693,7 +1698,7 @@ lemma mem_limSeq_of_isUFormula (hp : IsUFormula L p) :
         (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hp₁) K)
         (ih p₁ hp₁ (d + e) (le_trans le_self_add h₁) h₁ hu₁)
     apply (c.construction L).mem_limSeq_succ_iff.mpr
-    refine ⟨le_trans hle le_self_add, ?_⟩
+    use le_trans hle le_self_add
     change c.Phi L _ _
     refine ⟨c.iter P d, p', _, rfl, hu, ?_⟩
     rcases IsUFormula.case hu with (⟨k, R, v, _, _, rfl⟩ | ⟨k, R, v, _, _, rfl⟩ | rfl | rfl |
@@ -1761,7 +1766,7 @@ lemma Graph.case_iff :
   rw [c.graph_iff L]
   constructor
   · rintro ⟨hp, rfl⟩
-    refine ⟨hp, ?_⟩
+    use hp
     rcases IsUFormula.case hp with (⟨k, R, v, _, _, rfl⟩ | ⟨k, R, v, _, _, rfl⟩ | rfl | rfl |
       ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
     · disj 1; exact ⟨k, R, v, rfl, c.courseOfValuesResult_rel _ _ _ _⟩
@@ -1787,7 +1792,7 @@ lemma Graph.case_iff :
       rcases lt_one_iff_eq_zero.mp hi
       exact (c.graph_iff L).mpr ⟨hp₁, by simp [c.exsChanges_eq_change]⟩
   · rintro ⟨hp, H⟩
-    refine ⟨hp, ?_⟩
+    use hp
     rcases H with (⟨k, R, v, rfl, rfl⟩ | ⟨k, R, v, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)

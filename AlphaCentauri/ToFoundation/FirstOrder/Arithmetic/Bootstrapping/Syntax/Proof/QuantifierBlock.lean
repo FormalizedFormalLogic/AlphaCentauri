@@ -412,8 +412,8 @@ lemma provable_iff_iff_tprovable (hp : IsFormula L p) (hq : IsFormula L q) :
 lemma provable_iff_and (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormula L Y)
     (hY' : IsFormula L Y') (h₁ : Provable T (iff L X X')) (h₂ : Provable T (iff L Y Y')) :
     Provable T (iff L (X ^⋏ Y) (X' ^⋏ Y')) := by
-  rw [provable_iff_iff_tprovable hX hX'] at h₁
-  rw [provable_iff_iff_tprovable hY hY'] at h₂
+  replace h₁ := (provable_iff_iff_tprovable hX hX').mp h₁
+  replace h₂ := (provable_iff_iff_tprovable hY hY').mp h₂
   have h₃ : T.internalize V ⊢ ((⟨X, hX⟩ : Formula V L) ⋏ ⟨Y, hY⟩) 🡘
       ((⟨X', hX'⟩ : Formula V L) ⋏ ⟨Y', hY'⟩) := by cl_prover [h₁, h₂]
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_and] using h₃
@@ -421,15 +421,15 @@ lemma provable_iff_and (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormu
 lemma provable_iff_or (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormula L Y)
     (hY' : IsFormula L Y') (h₁ : Provable T (iff L X X')) (h₂ : Provable T (iff L Y Y')) :
     Provable T (iff L (X ^⋎ Y) (X' ^⋎ Y')) := by
-  rw [provable_iff_iff_tprovable hX hX'] at h₁
-  rw [provable_iff_iff_tprovable hY hY'] at h₂
+  replace h₁ := (provable_iff_iff_tprovable hX hX').mp h₁
+  replace h₂ := (provable_iff_iff_tprovable hY hY').mp h₂
   have h₃ : T.internalize V ⊢ ((⟨X, hX⟩ : Formula V L) ⋎ ⟨Y, hY⟩) 🡘
       ((⟨X', hX'⟩ : Formula V L) ⋎ ⟨Y', hY'⟩) := by cl_prover [h₁, h₂]
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_or] using h₃
 
 lemma provable_iff_neg (hX : IsFormula L X) (hX' : IsFormula L X') (h : Provable T (iff L X X')) :
     Provable T (iff L (neg L X) (neg L X')) := by
-  rw [provable_iff_iff_tprovable hX hX'] at h
+  replace h := (provable_iff_iff_tprovable hX hX').mp h
   have h₁ : T.internalize V ⊢ (∼(⟨X, hX⟩ : Formula V L)) 🡘 ∼⟨X', hX'⟩ := by cl_prover [h]
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_neg] using h₁
 

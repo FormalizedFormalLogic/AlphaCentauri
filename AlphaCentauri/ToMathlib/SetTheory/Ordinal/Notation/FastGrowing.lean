@@ -113,13 +113,13 @@ of the fast-growing hierarchy. -/
 lemma fundamentalSequence_oadd_succ {m : ℕ+} {b' : ONote}
     (h : fundamentalSequence b = Sum.inl (some b')) :
     fundamentalSequence (oadd a m b) = Sum.inl (some (oadd a m b')) := by
-  conv_lhs => rw [fundamentalSequence]; rw [h]
+  rw [fundamentalSequence, h]
 
 @[grind =>]
 lemma fundamentalSequence_oadd_limit {m : ℕ+} {h : ℕ → ONote}
     (hb : fundamentalSequence b = Sum.inr h) :
     fundamentalSequence (oadd a m b) = Sum.inr (fun i => oadd a m (h i)) := by
-  conv_lhs => rw [fundamentalSequence]; rw [hb]
+  rw [fundamentalSequence, hb]
 
 @[grind =>]
 lemma Reaches.oadd_tail {m : ℕ+} {d' d : ONote} (h : Reaches x d' d) :
@@ -147,17 +147,14 @@ private lemma reaches_coeff_step (e : ONote) (j x : ℕ) :
   · have h0 : e = 0 := by have hp := fundamentalSequence_has_prop e; rw [he] at hp; exact hp
     subst h0
     refine Reaches.succ ?_ (Reaches.refl _)
-    conv_lhs => rw [fundamentalSequence]
     rfl
   · have hlim : fundamentalSequence (oadd e (j + 1).succPNat 0)
         = Sum.inr (fun i => oadd e j.succPNat (oadd e' i.succPNat 0)) := by
-      conv_lhs => rw [fundamentalSequence]
-      rw [he]; rfl
+      rw [fundamentalSequence, he]; rfl
     exact Reaches.limit hlim (Reaches.oadd_tail (reaches_zero (oadd e' x.succPNat 0) x))
   · have hlim : fundamentalSequence (oadd e (j + 1).succPNat 0)
         = Sum.inr (fun i => oadd e j.succPNat (oadd (p i) 1 0)) := by
-      conv_lhs => rw [fundamentalSequence]
-      rw [he]; rfl
+      rw [fundamentalSequence, he]; rfl
     exact Reaches.limit hlim (Reaches.oadd_tail (reaches_zero (oadd (p x) 1 0) x))
 
 /-- `ω^e·(j+1)` descends to `ω^e·1`. -/
@@ -171,16 +168,14 @@ private lemma reaches_coeff_chain (e : ONote) (j x : ℕ) :
 @[grind =>]
 lemma fundamentalSequence_omega_pow_succ (he : fundamentalSequence o = Sum.inl (some a)) :
     fundamentalSequence (oadd o 1 0) = Sum.inr (fun i => oadd a i.succPNat 0) := by
-  conv_lhs => rw [fundamentalSequence]
-  rw [he]; rfl
+  rw [fundamentalSequence, he]; rfl
 
 /-- Fundamental sequence of `ω^{limit exponent}`. -/
 @[grind =>]
 lemma fundamentalSequence_omega_pow_limit {q : ℕ → ONote}
     (he : fundamentalSequence o = Sum.inr q) :
     fundamentalSequence (oadd o 1 0) = Sum.inr (fun i => oadd (q i) 1 0) := by
-  conv_lhs => rw [fundamentalSequence]
-  rw [he]; rfl
+  rw [fundamentalSequence, he]; rfl
 
 /-- A structural reach on exponents lifts through `ω^·`. -/
 private lemma reaches_omega_pow_lift {p r : ONote} (h : Reaches x p r) :
@@ -212,9 +207,8 @@ theorem fastGrowing_bachmann_reach {o : ONote} {f : ℕ → ONote}
     · -- b = 0 : leading-term cases
       rcases ha : fundamentalSequence a with (_ | a') | p
       · -- a = 0 : `oadd 0 m 0` is a successor → contradicts the limit hypothesis
-        rcases hm : m.natPred with _ | k
-        · rw [fundamentalSequence, hb, ha, hm] at h; exact (Sum.inl_ne_inr h).elim
-        · rw [fundamentalSequence, hb, ha, hm] at h; exact (Sum.inl_ne_inr h).elim
+        rcases hm : m.natPred with _ | k <;>
+          (rw [fundamentalSequence, hb, ha, hm] at h; exact (Sum.inl_ne_inr h).elim)
       · -- a successor (predecessor a')
         rcases hm : m.natPred with _ | k
         · have hf : f = fun i => oadd a' i.succPNat 0 := by
@@ -361,9 +355,8 @@ private theorem lt_fundamentalSequence_of_norm_le (o : ONote) (ho : o.NF) (g : �
     · -- b = 0 : leading-term cases
       rcases ha : fundamentalSequence a with (_ | a') | p
       · -- a = 0 : `oadd 0 m 0` is a successor → contradicts the limit `hg`
-        rcases hm : m.natPred with _ | k
-        · rw [fundamentalSequence, hb, ha, hm] at hg; exact (Sum.inl_ne_inr hg).elim
-        · rw [fundamentalSequence, hb, ha, hm] at hg; exact (Sum.inl_ne_inr hg).elim
+        rcases hm : m.natPred with _ | k <;>
+          (rw [fundamentalSequence, hb, ha, hm] at hg; exact (Sum.inl_ne_inr hg).elim)
       · -- a a successor (predecessor `a'`)
         have hpa := fundamentalSequence_has_prop a; rw [ha] at hpa
         have ha'NF : a'.NF := hpa.2 ho.fst
@@ -604,7 +597,7 @@ theorem omegaTower_zero (a : ONote) : omegaTower 0 a = a := rfl
 
 lemma omegaTower_succ (c : ℕ) (a : ONote) :
     omegaTower (c + 1) a = oadd (omegaTower c a) 1 0 := by
-  rw [omegaTower, omegaTower, Function.iterate_succ_apply']
+  exact Function.iterate_succ_apply' (fun x ↦ oadd x 1 0) c a
 
 lemma omegaTower_NF {a : ONote} (ha : a.NF) (c : ℕ) : (omegaTower c a).NF := by
   induction c with
@@ -640,7 +633,7 @@ theorem tower_cofinal (o : ONote) (h : o.NF) : ∃ k, o < tower k :=
   | 0, _ => ⟨1, by rw [lt_def]; simp [tower_succ]⟩
   | oadd e n a, h => by
       obtain ⟨j, hj⟩ := tower_cofinal e h.fst
-      refine ⟨j + 1, ?_⟩
+      use j + 1
       rw [lt_def, repr_tower_succ]
       have hej : e.repr < (tower j).repr := (lt_def).mp hj
       have hbelow : NFBelow (oadd e n a) (e.repr + 1) :=
@@ -688,7 +681,7 @@ theorem fastGrowing_lt_of_lt_tower {o : ONote} (ho : o.NF) (n : ℕ)
 theorem fastGrowing_lt_fastGrowingε₀ (o : ONote) (ho : o.NF) :
     ∃ N, ∀ n ≥ N, fastGrowing o n < fastGrowingε₀ n := by
   obtain ⟨k, hk⟩ := tower_cofinal o ho
-  refine ⟨max (max k (norm o + 1)) 2, ?_⟩
+  use max (max k (norm o + 1)) 2
   intro n hn
   obtain ⟨hn₁, h2n⟩ := max_le_iff.mp hn
   obtain ⟨hkn, hnormn⟩ := max_le_iff.mp hn₁

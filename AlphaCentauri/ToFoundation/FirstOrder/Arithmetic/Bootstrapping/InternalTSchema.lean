@@ -1101,9 +1101,8 @@ theorem tprovable_iff_partialTrue (φ : Formula V ℒₒᵣ) (hφ : IsPrenexHier
     rw [← e] at h;
     cl_prover [hdq, h];
   have h₃ := tprovable_partialTrue_iff_exs_psatF (T := T) θ;
-  rw [hφΘ];
   have e₃ : (∃¹ Θ).val = ^∃ θ := by simp [Θ];
-  rw [e₃];
+  rw [hφΘ, e₃];
   cl_prover [h₁, h₂, h₃]
 
 end Bootstrapping

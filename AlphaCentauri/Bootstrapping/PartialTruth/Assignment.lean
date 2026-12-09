@@ -567,7 +567,7 @@ lemma termFvAssign_eq_self {n t : V} (h : (ℒₒᵣ).IsClosedSemiterm n t) : te
   · intro k g v hg hv ih h
     rw [termShift_func hg hv, qqFunc_inj] at h
     rw [termFvAssign_func hg hv, qqFunc_inj]
-    refine ⟨rfl, rfl, ?_⟩
+    use rfl, rfl
     apply nth_ext' k (by simp [hv]) hv.lh.symm
     intro i hi
     rw [nth_termFvAssignVec hv hi]

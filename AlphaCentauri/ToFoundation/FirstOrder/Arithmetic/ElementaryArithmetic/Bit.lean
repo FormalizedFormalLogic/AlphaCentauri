@@ -424,13 +424,13 @@ private lemma le_of_subset_of_le : ∀ b a : V, a ≤ c → a ⊆ b → a ≤ b 
     simp [eq_zero_of_subset_zero h]
   case even b _ IH =>
     intro a hac h
-    have IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac) (by simpa using subset_div_two h)
+    replace IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac) (by simpa using subset_div_two h)
     have : 2 * (a / 2) = a :=
       mul_div_self_of_dvd.mpr (zero_mem_iff.mp <| by intro ha; have : 0 ∈ 2 * b := h ha; simp_all)
     simpa [this] using mul_le_mul_left (a := 2) IH
   case odd b IH =>
     intro a hac h
-    have IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac)
+    replace IH : a / 2 ≤ b := IH _ (le_trans (by simp) hac)
       (by simpa [div_mul_add' b 2 one_lt_two] using subset_div_two h)
     exact le_trans (le_two_mul_div_two_add_one a) (by simpa using IH)
 

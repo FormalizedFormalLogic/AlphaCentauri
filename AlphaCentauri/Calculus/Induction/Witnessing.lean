@@ -156,7 +156,7 @@ lemma evalBound_rew {ξ₁ ξ₂ : Type*} (ω : Rew ℒₒᵣ ξ₁ n₁ ξ₂ n
       have e₂ : (Semiterm.val (x :> e) ε ∘ ⇑ω.q ∘ Semiterm.fvar)
           = Semiterm.val e ε ∘ ⇑ω ∘ Semiterm.fvar := by funext y; simp
       rw [ih ω.q, e₁, e₂]
-    rw [Rewriting.app_exs, evalBound_exs, evalBound_exs]
+    rw [Rewriting.app_exs]
     exact exists_congr fun x ↦ and_congr_right fun _ ↦ key x
   | _ => exact Semiformula.eval_rew ω _
 
@@ -166,7 +166,6 @@ lemma evalBound_congr_fvar [DecidableEq ξ] {n : ℕ} {φ : ArithmeticSemiformul
     EvalBound e ε b φ ↔ EvalBound e ε' b φ := by
   induction φ using Semiformula.rec' with
   | hexs φ ih =>
-    rw [evalBound_exs, evalBound_exs]
     exact exists_congr fun x ↦ and_congr_right fun _ ↦
       ih (h.of_subset fun y hy ↦ by simpa using hy)
   | _ => exact Semiformula.eval_iff_of_funEqOn _ h

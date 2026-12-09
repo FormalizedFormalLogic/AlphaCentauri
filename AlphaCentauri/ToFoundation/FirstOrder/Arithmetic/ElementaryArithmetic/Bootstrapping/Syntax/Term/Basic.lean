@@ -519,7 +519,7 @@ private lemma phi_iff (param : Fin arity → V) (C pr : V) :
         t = ^func k f v ∧ y = c.func param k f v w) ) := by
   constructor
   · rintro ⟨ht, H⟩
-    refine ⟨π₁ pr, by simp, π₂ pr, by simp, by simp, ht, ?_⟩
+    use π₁ pr, by simp, π₂ pr, by simp, by simp, ht
     rcases H with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, w, ⟨hk, hw⟩, hk, rfl⟩)
     · disj 1; exact ⟨z, by simp⟩
     · disj 2; exact ⟨x, by simp⟩
@@ -775,16 +775,14 @@ lemma courseOfValuesResult_locallyDelta0 :
 lemma courseOfValuesResult_bvar (z : V) : c.courseOfValuesResult param (^#z) = c.bvar param z := by
   have e : c.courseOfValues.val param (^#z) (c.courseOfValues.table param (^#z)) =
       c.bvar param z := by simp [courseOfValues, qqBvar]
-  have hle := c.bvar_le_bound param z
-  rw [← e] at hle
-  rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]
+  rw [courseOfValuesResult,
+    c.courseOfValues.result_eq_val (e.le.trans (c.bvar_le_bound param z)), e]
 
 lemma courseOfValuesResult_fvar (x : V) : c.courseOfValuesResult param (^&x) = c.fvar param x := by
   have e : c.courseOfValues.val param (^&x) (c.courseOfValues.table param (^&x)) =
       c.fvar param x := by simp [courseOfValues, qqFvar]
-  have hle := c.fvar_le_bound param x
-  rw [← e] at hle
-  rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]
+  rw [courseOfValuesResult,
+    c.courseOfValues.result_eq_val (e.le.trans (c.fvar_le_bound param x)), e]
 
 lemma courseOfValuesResult_func (hk : k = len v) :
     ∃ w, len w = k ∧ (∀ i < k, w.[i] = c.courseOfValuesResult param v.[i]) ∧
@@ -800,8 +798,8 @@ lemma courseOfValuesResult_func (hk : k = len v) :
       c.func param k f v w := by simp [courseOfValues, qqFunc, w]
   have hle := c.func_le_bound param k f v w hk hw.symm fun i hi ↦ by
     rw [hwv i hi]; exact c.courseOfValuesResult_le_bound param _
-  rw [← e] at hle
-  exact ⟨w, hw, hwv, by rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]⟩
+  exact ⟨w, hw, hwv, by
+    rw [courseOfValuesResult, c.courseOfValues.result_eq_val (e.le.trans hle), e]⟩
 
 private lemma limSeq_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta0Function f) :
     LocallyDelta0Function fun w : Fin n → V ↦ (c.construction L).limSeq param (f w) := by

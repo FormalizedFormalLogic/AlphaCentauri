@@ -209,9 +209,8 @@ lemma LowerResidue.le_bound (h : LowerResidue B s n w) : w ≤ ⟪10, payloadBou
 lemma BandCarry.le_bound (hm : m ≤ n) (h : BandCarry B s m w) :
     w ≤ ⟪10, payloadBound B s n⟫ := by
   have hm₂ : m ≤ 2 * n := hm.trans (by simp)
-  rcases h with h | h
-  · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
-  · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
+  rcases h with h | h <;>
+    exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
 
 lemma BandDomain.le_bound (hm : m ≤ n) (h : BandDomain B s m w) :
     w ≤ ⟪10, payloadBound B s n⟫ := by

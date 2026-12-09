@@ -1,20 +1,26 @@
 module
 
 public import AlphaCentauri.Model.Basic
+public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Functions
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Rat.Encodable
 public import Mathlib.Order.Antisymmetrization
-public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Order.Sum.Order
+public import Mathlib.Order.CountableDenseLinearOrder
+public import Mathlib.Order.Hom.Lex
 
 /-!
-# The order type of a model of $\mathsf{PA}^-$
+# The order type of a model of arithmetic
 
-Galaxies of a model of $\mathsf{PA}^-$ and its order type $\mathbb{N} + \mathbb{Z} \cdot \nu$.
+Galaxies of a model of $\mathsf{PA}^-$ and the order type $\mathbb{N} + \mathbb{Z} \cdot \nu$.
 -/
 
 @[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
+
+section PeanoMinus
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {a b : NonstandardElement M}
 
@@ -212,5 +218,84 @@ the order of its galaxies.
 noncomputable def orderIsoGalaxy : M ≃o ℕ ⊕ₗ (Galaxy M ×ₗ ℤ) :=
   (StrictMono.orderIsoOfSurjective _ strictMono_orderTypeToModel
     surjective_orderTypeToModel).symm
+
+end PeanoMinus
+
+section IOpen
+
+variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻]
+
+lemma isNonstandardElement_div_two {a : M} (ha : IsNonstandardElement a) :
+    IsNonstandardElement (a / 2) := by
+  intro m
+  by_contra! h
+  have : a ≤ ((2 * m + 1 : ℕ) : M) :=
+    calc
+      a ≤ 2 * (a / 2) + 1 := le_two_mul_div_two_add_one a
+      _ ≤ 2 * m + 1 := by gcongr
+      _ = _ := by push_cast; rfl
+  exact not_lt_of_ge this (ha _)
+
+instance : NoMinOrder (Galaxy M) where
+  exists_lt γ := by
+    let h : NonstandardElement M :=
+      ⟨(Galaxy.rep γ : M) / 2, isNonstandardElement_div_two (Galaxy.rep γ).2⟩
+    use Galaxy.mk h
+    have : Galaxy.mk h < Galaxy.mk (Galaxy.rep γ) := by
+      rw [Galaxy.mk_lt_mk]
+      intro n
+      by_contra! hle
+      have : (h : M) + h ≤ h + n :=
+        calc
+          (h : M) + h = 2 * ((Galaxy.rep γ : M) / 2) := (two_mul _).symm
+          _ ≤ Galaxy.rep γ := mul_div_le _ _
+          _ ≤ h + n := hle
+      exact not_lt_of_ge (le_of_add_le_add_left this) (h.natCast_lt n)
+    rwa [Galaxy.mk_rep] at this
+
+instance : DenselyOrdered (Galaxy M) where
+  dense γ γ' hγ := by
+    have hlt : Galaxy.mk (Galaxy.rep γ) < Galaxy.mk (Galaxy.rep γ') := by
+      rwa [Galaxy.mk_rep, Galaxy.mk_rep]
+    replace hlt := Galaxy.mk_lt_mk.mp hlt
+    obtain ⟨d, hd⟩ := exists_add_of_le (show (Galaxy.rep γ : M) ≤ Galaxy.rep γ' by
+      simpa using (hlt 0).le)
+    have hd' : IsNonstandardElement d := by
+      intro m
+      by_contra! h
+      exact not_le_of_gt (hlt m) (hd ▸ add_le_add le_rfl h)
+    have hh := isNonstandardElement_div_two hd'
+    let c : NonstandardElement M :=
+      ⟨(Galaxy.rep γ : M) + d / 2, fun n ↦ lt_of_lt_of_le ((Galaxy.rep γ).natCast_lt n) le_self_add⟩
+    use Galaxy.mk c
+    and_intros
+    · have : Galaxy.mk (Galaxy.rep γ) < Galaxy.mk c :=
+        Galaxy.mk_lt_mk.mpr fun n ↦ add_lt_add_right (hh n) _
+      rwa [Galaxy.mk_rep] at this
+    · have : Galaxy.mk c < Galaxy.mk (Galaxy.rep γ') := by
+        rw [Galaxy.mk_lt_mk]
+        intro n
+        calc
+          (Galaxy.rep γ : M) + d / 2 + n = Galaxy.rep γ + (d / 2 + n) := add_assoc _ _ _
+          _ < Galaxy.rep γ + (d / 2 + d / 2) := by gcongr; exact hh n
+          _ = Galaxy.rep γ + 2 * (d / 2) := by rw [two_mul]
+          _ ≤ Galaxy.rep γ + d := by gcongr; exact mul_div_le _ _
+          _ = Galaxy.rep γ' := hd.symm
+      rwa [Galaxy.mk_rep] at this
+
+/-- A countable nonstandard model of $\mathsf{IOpen}$ has order type
+$\mathbb{N} + \mathbb{Z} \cdot \mathbb{Q}$.
+- [Kay91, §6.2, Theorem 6.4, Exercise 6.8] -/
+theorem nonempty_orderIso_rat [Countable M] [IsNonstandard M] :
+    Nonempty (M ≃o ℕ ⊕ₗ (ℚ ×ₗ ℤ)) := by
+  have : Countable (NonstandardElement M) :=
+    inferInstanceAs (Countable {c : M // IsNonstandardElement c})
+  have : Countable (Galaxy M) :=
+    Function.Surjective.countable (f := Galaxy.mk) fun γ ↦ ⟨Galaxy.rep γ, Galaxy.mk_rep γ⟩
+  obtain ⟨e⟩ := Order.iso_of_countable_dense (Galaxy M) ℚ
+  exact ⟨(orderIsoGalaxy M).trans
+    (OrderIso.sumLexCongr (.refl ℕ) (Prod.Lex.prodLexCongr e (.refl ℤ)))⟩
+
+end IOpen
 
 end FFL.FirstOrder.Arithmetic

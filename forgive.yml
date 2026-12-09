@@ -28,15 +28,15 @@ accept:
 
 declaration:
   # The unproved statements themselves.
-  FFL.FirstOrder.Arithmetic.provable_iterCon_iff_not_iterate_standardProvability_bot:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_iterCon_iff_not_iterate_standardProvability_bot
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_IParameterFree_Pi
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi
+  FFL.FirstOrder.Arithmetic.uniformReflectionOn_Pi_one_equiv_con:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.uniformReflectionOn_Pi_one_equiv_con
   FFL.FirstOrder.Arithmetic.uniformReflectionOn_Sigma_equiv_Pi_succ:
     forgive:
       - FFL.FirstOrder.Arithmetic.uniformReflectionOn_Sigma_equiv_Pi_succ
@@ -83,6 +83,9 @@ declaration:
   FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflectionOn_Sigma:
     forgive:
       - FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflectionOn_Sigma
+  FFL.FirstOrder.Arithmetic.exists_finiteAxiomatization_uniformReflectionOn_Sigma:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.exists_finiteAxiomatization_uniformReflectionOn_Sigma
 
   # Declarations that inherit the debt of an unproved statement.
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:

@@ -133,23 +133,23 @@ def unionParts? (e : Expr) : Option (Expr × Expr) := do
   let_expr Max.max _ _ a b := e | none
   return (a, b)
 
-/-- `T` is weaker than `T ∪ U` and `U ∪ T`, whenever both theories are vertices. -/
-def unionRelations (vs : Array Expr) : MetaM (Array Relation) := do
+/-- `T` is weaker than `T ∪ U` and `U ∪ T`, for the unions `us` and the theories `T` among `vs`. -/
+def unionRelations (us vs : Array Expr) : MetaM (Array Relation) := do
   let mut found := #[]
-  for v in vs do
+  for v in us do
     let some (a, b) := unionParts? v | continue
     for e in [a, b] do
       if let some w ← vs.findM? (withReducible <| isDefEq e ·) then
         found := found.push ⟨w, v, .sub, `Set.subset_union_left⟩
   return found
 
-/-- The unions `T ∪ U` among `vs` of two vertices, as the indices of `T ∪ U`, `T` and `U`. -/
-def unions (vs : Array Expr) : MetaM (Array (Nat × Nat × Nat)) := do
+/-- The unions `T ∪ U` among `us` of two theories of `vs`, as the indices in `vs` of the three. -/
+def unions (us vs : Array Expr) : MetaM (Array (Nat × Nat × Nat)) := do
+  let index (e : Expr) := (List.range vs.size).findM? (withReducible <| isDefEq e vs[·]!)
   let mut found := #[]
-  for i in [0:vs.size] do
-    let some (a, b) := unionParts? vs[i]! | continue
-    let some j ← (List.range vs.size).findM? (withReducible <| isDefEq a vs[·]!) | continue
-    let some k ← (List.range vs.size).findM? (withReducible <| isDefEq b vs[·]!) | continue
+  for u in us do
+    let some (a, b) := unionParts? u | continue
+    let (some i, some j, some k) := (← index u, ← index a, ← index b) | continue
     found := found.push (i, j, k)
   return found
 
@@ -218,7 +218,11 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
   for c in omittedHeads.push prenexHierarchy |>.push boundingLt do discard <| getConstInfo c
   let rels ← relations
   let vs ← vertices rels
-  let rels := rels ++ (← unionRelations vs)
+  -- A union stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T ∪ U` to
+  -- interpret `T ∪ U`, is related to nothing by its parts, and so drawn as no vertex either.
+  let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
+  let us ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
+  let rels := rels ++ (← unionRelations us vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
   let nameOf (e : Expr) : MetaM String := do
@@ -238,7 +242,7 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
   let omitted := (vs.zip names).filterMap fun (v, n) =>
     if omittedHeads.any v.isAppOf then some n else none
   proved := proved.withUnions <|
-    (← unions vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
+    (← unions us vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
   match proved.diagram conjectured (!omitted.contains ·) with
   | .ok d => return d
   | .error msg => throwError msg

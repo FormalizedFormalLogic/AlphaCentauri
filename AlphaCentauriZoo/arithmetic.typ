@@ -29,7 +29,6 @@
       "𝗣𝗛𝗣": ISigma0Scheme("PHP"),
       "𝗪𝗣𝗛𝗣": ISigma0Scheme("WPHP"),
       "ZRing": $sans("ZR")$,
-      "codedComprehension": $sans("CC")$,
     ),
     // Labels of whole theories the rule above draws badly, keyed by the pretty-printed theory.
     labels: (:),

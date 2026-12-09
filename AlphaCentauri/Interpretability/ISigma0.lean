@@ -32,12 +32,6 @@ noncomputable abbrev interpretationOfCodedComprehension : 𝗣𝗔⁻ ∪ codedC
       exact Set.ext_iff.mp (setOf_cutClosureFormula smallDef.val) x
     · exact models_ISigma0_of_small fun _ hx ↦ closedCutOfInductive_subset _ hx
 
-lemma PeanoMinus_union_codedComprehension_weakerThan : 𝗣𝗔⁻ ∪ codedComprehension ⪯ 𝗜𝚺₀ := by
-  apply Entailment.WeakerThan.ofAxm!
-  rintro σ (hσ | hσ)
-  · exact Entailment.WeakerThan.pbl (𝓢 := 𝗣𝗔⁻) (Entailment.by_axm hσ)
-  · exact provable_of_mem_codedComprehension hσ
-
 lemma exists_finite_weakerThan_codedComprehension :
     ∃ F ⊆ 𝗜𝚺₀, F.Finite ∧ codedComprehension ⪯ F := by
   choose F hF hfin hσ using fun σ (h : σ ∈ codedComprehension) ↦

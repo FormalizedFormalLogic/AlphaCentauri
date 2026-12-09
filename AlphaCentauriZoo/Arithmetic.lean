@@ -50,7 +50,7 @@ def holds (p : Expr) : MetaM Bool := do
 The instances of `type` obtained by instantiating each of its binders: a natural number by the
 indices up to `maxIndex`, an instance by the one found by type class resolution, and a decidable
 hypothesis by nothing if it holds. A binder of any other kind leaves no instance: a family over
-anything but indices is drawn only where it is stated for a particular member.
+anything but indices is drawn by `familyRelations`, between theories that are vertices already.
 -/
 partial def instantiations (type : Expr) : MetaM (Array Expr) := do
   let .forallE _ d b bi := type | return #[type]
@@ -115,6 +115,47 @@ def relations : MetaM (Array Relation) := do
         | continue
       if quantified && (exceedsMaxIndex a || exceedsMaxIndex b) then continue
       found := found.push ⟨a, b, t, name⟩
+  return found
+
+/--
+The relation between two theories of `vs` that instantiates the quantified statement `ci` with its
+source, if `isSrc`, or else its target unified with `v`. The binders left are instantiated as by
+`instantiations`, except that a natural number must be fixed by the unification too.
+-/
+def relationAt? (vertex : Expr) (vs : Array Expr) (ci : ConstantInfo) (v : Expr) (isSrc : Bool) :
+    MetaM (Option (Expr × Expr × EdgeType)) := withNewMCtxDepth do
+  let us ← ci.levelParams.mapM fun _ => mkFreshLevelMVar
+  let (xs, bis, body) ← forallMetaTelescopeReducing (ci.instantiateTypeLevelParams us)
+  let some (a, b, t) ← relationOf? vertex body | return none
+  unless ← withReducible <| isDefEq (if isSrc then a else b) v do return none
+  for (x, bi) in xs.zip bis do
+    if ← x.mvarId!.isAssigned then continue
+    let d ← instantiateMVars (← inferType x)
+    if bi.isInstImplicit then
+      let some inst ← synthInstance? d | return none
+      unless ← isDefEq x inst do return none
+    else if ← isProp d then
+      unless ← holds d do return none
+  let some a ← vs.findM? (withReducible <| isDefEq a ·) | return none
+  let some b ← vs.findM? (withReducible <| isDefEq b ·) | return none
+  return some (a, b, t)
+
+/--
+The relations between two theories of `vs` stated by a constant quantified over a family, such as
+`𝗜𝚺₀ ⪯ 𝗪𝗣𝗛𝗣 Γ s` over the polarities `Γ`, found by unifying either side with a theory of `vs`.
+-/
+def familyRelations (vs : Array Expr) : MetaM (Array Relation) := do
+  let vertex ← mkConstWithLevelParams vertexType
+  let mut found := #[]
+  for (name, ci) in (← getEnv).constants do
+    if ci.isUnsafe || name.isInternal || !ci.type.isForall then continue
+    let .const c _ := ci.type.getForallBody.getAppFn | continue
+    unless relationClasses.any (·.1 == c) do continue
+    for v in vs do
+      for isSrc in [true, false] do
+        let some (a, b, t) ← try relationAt? vertex vs ci v isSrc catch _ => pure none
+          | continue
+        found := found.push ⟨a, b, t, name⟩
   return found
 
 /--
@@ -218,11 +259,12 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
   for c in omittedHeads.push prenexHierarchy |>.push boundingLt do discard <| getConstInfo c
   let rels ← relations
   let vs ← vertices rels
-  -- A union stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T ∪ U` to
-  -- interpret `T ∪ U`, is related to nothing by its parts, and so drawn as no vertex either.
+  -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to
+  -- interpret `T`, gets no relation from a family or from the parts of a union, and so is drawn as
+  -- no vertex either.
   let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
-  let us ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
-  let rels := rels ++ (← unionRelations us vs)
+  let stated ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
+  let rels := rels ++ (← familyRelations stated) ++ (← unionRelations stated vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
   let nameOf (e : Expr) : MetaM String := do
@@ -242,7 +284,7 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
   let omitted := (vs.zip names).filterMap fun (v, n) =>
     if omittedHeads.any v.isAppOf then some n else none
   proved := proved.withUnions <|
-    (← unions us vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
+    (← unions stated vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
   match proved.diagram conjectured (!omitted.contains ·) with
   | .ok d => return d
   | .error msg => throwError msg

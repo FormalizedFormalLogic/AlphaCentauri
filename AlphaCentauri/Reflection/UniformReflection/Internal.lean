@@ -4,6 +4,7 @@ public import AlphaCentauri.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.Bootstrapping.Proof.UniversalClosure
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormula
 public import Foundation.FirstOrder.Incompleteness.Consistency
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 
 /-!
 # Internal uniform $\Pi_1$ reflection from consistency
@@ -97,6 +98,14 @@ lemma eval_numeralEntryDef (v : Fin 3 → V) :
     V ⊧/v numeralEntryDef.val ↔ (v 0).[v 1] = numeral (v 2) := by
   simp [numeralEntryDef]
 
+lemma numeralEntryDef_quote : (⌜numeralEntryDef.val⌝ : V) =
+    ^∃ (subst ℒₒᵣ ?[^#0, ^#1, ^#2] ⌜nthDef.val⌝ ^⋏ subst ℒₒᵣ ?[^#0, ^#3] ⌜numeralGraph.val⌝) := by
+  rw [numeralEntryDef, Bounding.HierarchySymbol.Semiformula.val_mkSigma, Sentence.quote_ex,
+    Sentence.quote_and, Semisentence.quote_substs, Semisentence.quote_substs]
+  simp only [matrixToVec_succ, matrixToVec_nil, Matrix.vecHead, Matrix.vecTail,
+    Function.comp_def, Matrix.cons_val_zero, Matrix.cons_val_succ, Semiterm.empty_quote_bvar]
+  simp
+
 /-- `w.[i]` is the numeral of the value of `^#i` under the assignment coded by `a`. -/
 noncomputable def assignedEntryDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “i w a. ∃ c, !qqBvarDef c i ∧ ∃ x, !tvDef x a c ∧ !numeralEntryDef w i x”
@@ -150,6 +159,54 @@ lemma models_reflectionCoreDef (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] �
   exact boundedSatisfied_of_provable_subst hcon hk.symm hδ hqs hθ (hy ▸ hpr)
 
 end standard
+
+section code
+
+variable {k m i w : V}
+
+lemma subst_ssnumsConjunct (hw : IsSemitermVec ℒₒᵣ (k + 3) m w) (hi : i < k) :
+    subst ℒₒᵣ w (ssnumsConjunct i) =
+      subst ℒₒᵣ ?[w.[0], numeral i, w.[i + 3]] ⌜numeralEntryDef.val⌝ := by
+  have hN : IsSemiformula ℒₒᵣ 3 (⌜nthDef.val⌝ : V) := by
+    simpa using (Language.IsSemisentence.quote (V := V) nthDef.val).isSemiformula
+  have hG : IsSemiformula ℒₒᵣ 2 (⌜numeralGraph.val⌝ : V) := by
+    simpa using (Language.IsSemisentence.quote (V := V) numeralGraph.val).isSemiformula
+  have hi₃ : i + 3 < k + 3 := (add_lt_add_iff_right 3).mpr hi
+  have h₀ := hw.nth (show (0 : V) < k + 3 by simp)
+  have h₃ := hw.nth hi₃
+  have hv : IsSemitermVec ℒₒᵣ 3 m (?[w.[0], numeral i, w.[i + 3]] : V) := by simp [h₀, h₃]
+  have e₃ (x v : V) : (x ∷ v).[3] = v.[2] := by
+    have := nth_adjoin_succ x v 2; norm_num at this; exact this
+  have hs₁ : IsSemitermVec ℒₒᵣ 3 (k + 3 + 1) (?[^#0, ^#1, numeral i] : V) := by
+    simp
+  have hs₂ : IsSemitermVec ℒₒᵣ 2 (k + 3 + 1) (?[^#0, ^#(i + 4)] : V) := by
+    have : i + 4 < k + 3 + 1 := by
+      rw [show k + 3 + 1 = k + 4 by rw [add_assoc]; norm_num]
+      exact (add_lt_add_iff_right 4).mpr hi
+    simp [this]
+  have hu₁ : IsSemitermVec ℒₒᵣ 3 (3 + 1) (?[^#0, ^#1, ^#2] : V) := by norm_num
+  have hu₂ : IsSemitermVec ℒₒᵣ 2 (3 + 1) (?[^#0, ^#3] : V) := by norm_num
+  have hw₁ : (qVec ℒₒᵣ w).[1] = termBShift ℒₒᵣ w.[0] := by
+    simp [qVec, hw.lh, nth_termBShiftVec hw.isUTerm]
+  have hw₄ : (qVec ℒₒᵣ w).[i + 4] = termBShift ℒₒᵣ w.[i + 3] := by
+    simp [qVec, hw.lh, nth_termBShiftVec hw.isUTerm, hi₃,
+      show i + 4 = i + 3 + 1 by rw [add_assoc]; norm_num]
+  have hv₁ : (qVec ℒₒᵣ (?[w.[0], numeral i, w.[i + 3]] : V)).[1] = termBShift ℒₒᵣ w.[0] := by
+    simp [qVec, hv.lh, h₀.isUTerm, h₃.isUTerm]
+  have hv₂ : (qVec ℒₒᵣ (?[w.[0], numeral i, w.[i + 3]] : V)).[2] = numeral i := by
+    simp [qVec, hv.lh, h₀.isUTerm, h₃.isUTerm]
+  have hv₃ : (qVec ℒₒᵣ (?[w.[0], numeral i, w.[i + 3]] : V)).[3] = termBShift ℒₒᵣ w.[i + 3] := by
+    simp [qVec, hv.lh, h₀.isUTerm, h₃.isUTerm, e₃]
+  rw [numeralEntryDef_quote, ssnumsConjunct,
+    substs_ex (IsSemiformula.and.mpr ⟨hN.subst hs₁, hG.subst hs₂⟩).isUFormula,
+    substs_ex (IsSemiformula.and.mpr ⟨hN.subst hu₁, hG.subst hu₂⟩).isUFormula,
+    substs_and (hN.subst hs₁).isUFormula (hG.subst hs₂).isUFormula,
+    substs_and (hN.subst hu₁).isUFormula (hG.subst hu₂).isUFormula,
+    substs_substs hN hw.qVec hs₁, substs_substs hN hv.qVec hu₁, substs_substs hG hw.qVec hs₂,
+    substs_substs hG hv.qVec hu₂]
+  simp [hw₁, hw₄, hv₁, hv₂, hv₃, numeral_substs hw.qVec]
+
+end code
 
 section internal
 

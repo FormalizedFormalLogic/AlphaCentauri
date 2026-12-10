@@ -19,6 +19,26 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 variable {a b i j k k' m n t u v w w' : V}
 
+@[simp] lemma IsSemitermVec.tripleton {t₁ t₂ t₃ : V} :
+    IsSemitermVec L 3 n (?[t₁, t₂, t₃] : V) ↔
+      IsSemiterm L n t₁ ∧ IsSemiterm L n t₂ ∧ IsSemiterm L n t₃ := by
+  rw [show (3 : V) = 2 + 1 by norm_num, IsSemitermVec.cons_iff]; simp
+
+@[simp] lemma termSubstVec_cons₃ {t₁ t₂ t₃ : V} (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
+    (ht₃ : IsUTerm L t₃) : termSubstVec L 3 w (?[t₁, t₂, t₃] : V) =
+      ?[termSubst L w t₁, termSubst L w t₂, termSubst L w t₃] := by
+  rw [show (3 : V) = 2 + 1 by norm_num, termSubstVec_cons] <;> simp [*]
+
+@[simp] lemma termShiftVec_cons₃ {t₁ t₂ t₃ : V} (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
+    (ht₃ : IsUTerm L t₃) :
+    termShiftVec L 3 (?[t₁, t₂, t₃] : V) = ?[termShift L t₁, termShift L t₂, termShift L t₃] := by
+  rw [show (3 : V) = 2 + 1 by norm_num, termShiftVec_cons] <;> simp [*]
+
+@[simp] lemma termBShiftVec_cons₃ {t₁ t₂ t₃ : V} (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
+    (ht₃ : IsUTerm L t₃) : termBShiftVec L 3 (?[t₁, t₂, t₃] : V) =
+      ?[termBShift L t₁, termBShift L t₂, termBShift L t₃] := by
+  rw [show (3 : V) = 2 + 1 by norm_num, termBShiftVec_cons] <;> simp [*]
+
 /-- Substituting the bound variables of a closed semiterm is the identity. -/
 lemma termSubst_zero (ht : IsSemiterm L 0 t) : termSubst L v t = t := by
   apply IsSemiterm.induction 𝚺 ?_ ?_ ?_ ?_ t ht

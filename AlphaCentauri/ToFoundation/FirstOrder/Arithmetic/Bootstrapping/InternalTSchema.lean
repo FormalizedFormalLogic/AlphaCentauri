@@ -702,11 +702,15 @@ lemma adjoin_termShiftVec_fvarVec (n : V) :
   · have hi' : i < n := by simpa using hi
     rw [nth_fvarVec (n + 1) (i + 1) hi]; simp [nth_termShiftVec hv hi', nth_fvarVec n i hi']
 
+lemma free_subst_qVec {w : V} (hw : IsSemitermVec ℒₒᵣ n 0 w)
+    (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
+    free ℒₒᵣ (subst ℒₒᵣ (qVec ℒₒᵣ w) q) = subst ℒₒᵣ (^&0 ∷ termShiftVec ℒₒᵣ n w) q := by
+  rw [free, shift_substs hq.isSemiformula hw.qVec, hq.shift_eq, termShift_qVec hw,
+    substs1_subst_qVec hw.termShiftVec hq.isSemiformula (by simp)]
+
 lemma free_subst_qVec_fvarVec (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
     free ℒₒᵣ (subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec n)) q) = subst ℒₒᵣ (fvarVec (n + 1)) q := by
-  have hw := isSemitermVec_fvarVec (L := ℒₒᵣ) n 0
-  rw [free, shift_substs hq.isSemiformula hw.qVec, hq.shift_eq, termShift_qVec hw,
-    substs1_subst_qVec hw.termShiftVec hq.isSemiformula (by simp), adjoin_termShiftVec_fvarVec]
+  rw [free_subst_qVec (isSemitermVec_fvarVec n 0) hq, adjoin_termShiftVec_fvarVec]
 
 /-- The formula obtained from `p` by replacing each bound variable `#i` by `&i`. -/
 noncomputable def instFormula (n p : V) (hp : IsSemiformula ℒₒᵣ n p) : Formula V ℒₒᵣ :=

@@ -109,33 +109,29 @@ instance ssnumsCode.defined : 𝚺ᴬ₁-Function₁ (ssnumsCode : V → V) via 
 
 lemma isSemisentence_ssnumsConjunct {k i : V} (hi : i < k) :
     (ℒₒᵣ).IsSemisentence (k + 3) (ssnumsConjunct i) := by
-  have h₃ : ((3 : ℕ) : V) = 2 + 1 := by norm_num
   rw [ssnumsConjunct, Language.IsSemisentence.exs_iff, Language.IsSemisentence.and_iff]
   constructor
-  · apply (Language.IsSemisentence.quote (V := V) nthDef.val).subst
-    · rw [h₃, IsSemitermVec.cons_iff]; simp
-    · rw [h₃, termShiftVec_cons (by simp) (by simp)]; simp
+  · apply (Language.IsSemisentence.quote (V := V) nthDef.val).subst <;> simp
   · apply (Language.IsSemisentence.quote (V := V) numeralGraph.val).subst
     · simpa [show k + 3 + 1 = k + 4 by rw [add_assoc]; norm_num] using add_lt_add_right hi 4
     · simp
 
+lemma isSemisentence_qqConj_ssnumsConjuncts (k : V) :
+    (ℒₒᵣ).IsSemisentence (k + 3) (^⋀ ssnumsConjuncts k) := by
+  apply Language.IsSemisentence.qqConj
+  intro i hi
+  rw [len_ssnumsConjuncts] at hi
+  rw [nth_ssnumsConjuncts k i hi]
+  exact isSemisentence_ssnumsConjunct hi
+
 lemma isSemisentence_ssnumsCode (k : V) : (ℒₒᵣ).IsSemisentence (k + 2) (ssnumsCode k) := by
-  have h₃ : ((3 : ℕ) : V) = 2 + 1 := by norm_num
   rw [ssnumsCode, Language.IsSemisentence.exs_iff, Language.IsSemisentence.and_iff,
     Language.IsSemisentence.and_iff]
-  refine ⟨?_, ?_, ?_⟩
-  · apply (Language.IsSemisentence.quote (V := V) lenDef.val).subst
-    · simp
-    · simp
-  · apply Language.IsSemisentence.qqConj
-    intro i hi
-    rw [len_ssnumsConjuncts] at hi
-    rw [nth_ssnumsConjuncts k i hi, show k + 2 + 1 = k + 3 by rw [add_assoc]; norm_num]
-    exact isSemisentence_ssnumsConjunct hi
-  · apply (Language.IsSemisentence.quote (V := V) (substsGraph ℒₒᵣ).val).subst
-    · rw [h₃, IsSemitermVec.cons_iff]
-      simpa using lt_add_of_le_of_pos (le_add_self : (2 : V) ≤ k + 2) one_pos
-    · rw [h₃, termShiftVec_cons (by simp) (by simp)]; simp
+  exact ⟨(Language.IsSemisentence.quote (V := V) lenDef.val).subst (by simp) (by simp),
+    by simpa [add_assoc, show (2 : V) + 1 = 3 by norm_num] using
+      isSemisentence_qqConj_ssnumsConjuncts k,
+    (Language.IsSemisentence.quote (V := V) (substsGraph ℒₒᵣ).val).subst
+      (by simpa using lt_add_of_le_of_pos (le_add_self : (2 : V) ≤ k + 2) one_pos) (by simp)⟩
 
 lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val⌝ := by
   unfold ssnums

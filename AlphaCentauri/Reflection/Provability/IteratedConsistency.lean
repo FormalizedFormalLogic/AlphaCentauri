@@ -47,6 +47,11 @@ section
 
 variable {T : ArithmeticTheory} [T.Δ₁]
 
+lemma weakerThan_iterCon (n : ℕ) : T ⪯ T.iterCon n := by
+  induction n with
+  | zero => exact WeakerThan.ofSubset le_rfl
+  | succ n ih => exact ih.trans (WeakerThan.ofSubset Set.subset_union_left)
+
 lemma provable_iterCon_consistent_iff_of_standardProvability_bot_iff {n : ℕ}
     (h : 𝗜𝚺₁ ⊢ (T.iterCon n).standardProvability ⊥ 🡘
       T.standardProvability (∼(T.standardProvability^[n] ⊥) 🡒 ⊥)) :

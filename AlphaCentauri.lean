@@ -124,6 +124,7 @@ public import AlphaCentauri.Model.InitialSegmentEmbedding
 public import AlphaCentauri.Model.OpenInduction
 public import AlphaCentauri.Model.OrderType
 public import AlphaCentauri.Model.Saturation
+public import AlphaCentauri.Model.Tennenbaum
 public import AlphaCentauri.NumberTheory.Bertrand
 public import AlphaCentauri.NumberTheory.Bertrand.Embedding
 public import AlphaCentauri.NumberTheory.Bertrand.Positions

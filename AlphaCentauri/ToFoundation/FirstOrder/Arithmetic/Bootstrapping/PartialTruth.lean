@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 
 /-!
 # Partial truth
@@ -320,6 +321,49 @@ lemma quote_iff {l : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty l) (v : Fin 
     prenexSatisfied_quote_iff φ v
 
 end PrenexFormulaSatisfied
+
+/-! ## A prenex form of `PrenexSatisfied` -/
+
+section prenex
+
+open Bounding
+
+/-- A prenex $\Gamma_{s + 1}$ formula `ψ(e, p)` equivalent to `PrenexSatisfied Γ (s + 1) e p` in
+every model of $\mathsf{I}\Sigma_1$. -/
+noncomputable def prenexSatisfiedPrenex :
+    (Γ : Polarity) → (s : ℕ) → ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) Empty 2
+  | Γ, 0 => (prenexSatisfied' Γ 0).polarity_prop.prenex
+  | 𝚺, s + 1 => Prenex.pairExs <| Prenex.sigma <| Prenex.pairAnd
+      (.ofΔ₀ ⟨Rew.subst ![#0, #1, #2] ▹ adjoinDef.val,
+        (Hierarchy.zero_iff_bounded.mp adjoinDef.sigma_prop).rew _⟩ 𝚷 (s + 1))
+      ((prenexSatisfiedPrenex 𝚷 s).rew (Rew.subst ![#0, #3]))
+  | 𝚷, s + 1 => Prenex.pi <| Prenex.pairExs <| Prenex.pairAnd
+      (.ofΔ₀ ⟨Rew.subst ![#0, #1, #2] ▹ adjoinDef.val,
+        (Hierarchy.zero_iff_bounded.mp adjoinDef.sigma_prop).rew _⟩ 𝚺 (s + 1))
+      ((prenexSatisfiedPrenex 𝚺 s).rew (Rew.subst ![#0, #3]))
+
+lemma eval_prenexSatisfiedPrenex {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
+    ∀ (Γ : Polarity) (s : ℕ) (e p : V),
+      V ⊧/![e, p] (prenexSatisfiedPrenex Γ s).val ↔ PrenexSatisfied Γ (s + 1) e p
+  | Γ, 0, e, p => by
+    have h := (Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺)
+      (prenexSatisfied' Γ 0).polarity_prop).choose_spec V ![e, p] Empty.elim
+    cases Γ <;> simpa [prenexSatisfiedPrenex, Hierarchy.prenex,
+      (PrenexSatisfied.sigma_defined' 0).df, (PrenexSatisfied.pi_defined' 0).df] using h.symm
+  | 𝚺, s + 1, e, p => by
+    simp only [prenexSatisfiedPrenex, Prenex.eval_pairExs, PrenexSatisfied.sigma_succ_iff,
+      Prenex.models_sigma, Prenex.eval_pairAnd, Prenex.models_ofΔ₀, Prenex.val_rew,
+      Semiformula.eval_rew]
+    simp [Function.comp_def, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
+      -Prenex.val_piInv, eval_prenexSatisfiedPrenex 𝚷 s]
+  | 𝚷, s + 1, e, p => by
+    simp only [prenexSatisfiedPrenex, Prenex.models_pi, PrenexSatisfied.pi_succ_iff,
+      Prenex.eval_pairExs, Prenex.eval_pairAnd, Prenex.models_ofΔ₀, Prenex.val_rew,
+      Semiformula.eval_rew]
+    simp [Function.comp_def, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
+      -Prenex.val_sigmaInv, eval_prenexSatisfiedPrenex 𝚺 s]
+
+end prenex
 
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

@@ -65,18 +65,18 @@ declaration:
   FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen
+  FFL.FirstOrder.Arithmetic.not_computable_add:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_computable_add
+  FFL.FirstOrder.Arithmetic.not_computable_mul:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_computable_mul
   FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
   OpenPredicate.openInduction_iff_integerPart:
     forgive:
       - OpenPredicate.openInduction_iff_integerPart
-  FFL.FirstOrder.Arithmetic.provable_iterCon_of_provable_localReflection_instances:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_iterCon_of_provable_localReflection_instances
-  FFL.FirstOrder.Arithmetic.provable_localReflection_iff_provable_iterCon:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_localReflection_iff_provable_iterCon
   FFL.FirstOrder.Arithmetic.not_provable_con_iterCon_of_localReflection_instances:
     forgive:
       - FFL.FirstOrder.Arithmetic.not_provable_con_iterCon_of_localReflection_instances
@@ -86,9 +86,6 @@ declaration:
   FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflectionOn_Sigma:
     forgive:
       - FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflectionOn_Sigma
-  FFL.FirstOrder.Arithmetic.exists_finiteAxiomatization_uniformReflectionOn_Sigma:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.exists_finiteAxiomatization_uniformReflectionOn_Sigma
 
   # Declarations that inherit the debt of an unproved statement.
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:

@@ -23,22 +23,6 @@ namespace OrdinalNotation.FastGrowing
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- The formula stating that the `k`-th jump of `Returns` holds below the finite notation `c`. -/
-noncomputable def belowIterateJumpReturnsDef (k : ℕ) : ArithmeticSemisentence 1 :=
-  “c. ∃ a, !addTermDef a 0 0 c ∧
-    !(ordinalNotationBelowDef (ordinalNotationJumpDef^[k] fastGrowingReturnsDef.val)) a”
-
-lemma eval_belowIterateJumpReturnsDef (k : ℕ) (c : V) :
-    V ⊧/![c] (belowIterateJumpReturnsDef k) ↔ Below (jump^[k] Returns) (addTerm 0 0 c) := by
-  have h (j : ℕ) (a : V) :
-      V ⊧/![a] (ordinalNotationJumpDef^[j] fastGrowingReturnsDef.val) ↔ (jump^[j] Returns) a := by
-    induction j generalizing a with
-    | zero => simp [returns_defined.iff]
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-      exact eval_ordinalNotationJumpDef ih a
-  simp [belowIterateJumpReturnsDef, eval_ordinalNotationBelowDef (h k)]
-
 variable {k : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(k + 1)]
 
 lemma progressive_iterateJump_returns : Progressive (jump^[k] Returns : V → Prop) :=
@@ -71,11 +55,6 @@ end OrdinalNotation.FastGrowing
 def fastGrowingDomainDef (o : ONote) : 𝚺ᴬ₁.Semisentence 1 :=
   .mkSigma “x. ∃ y, !fastGrowingDef y ↑(ONote.encodeONote o) x”
 
-lemma eval_fastGrowingDomainDef {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (o : ONote)
-    (x : V) : V ⊧/![x] (fastGrowingDomainDef o).val ↔
-      ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y := by
-  simp [fastGrowingDomainDef, OrdinalNotation.quote_def, numeral_eq_natCast]
-
 open OrdinalNotation OrdinalNotation.FastGrowing in
 /-- For $n \ge 1$, $\mathsf{I}\Sigma_1 + \mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n) \vdash
 F_{\omega_n}\downarrow$.
@@ -85,14 +64,28 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ⊢ fastGrowingTotal (ONote.omegaTower n 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   obtain ⟨φ, hφ⟩ := ISigma1.hasPrenex (fastGrowingDomainDef (ONote.omegaTower (k + 1) 1)).sigma_prop
-  set ψ := belowIterateJumpReturnsDef k
+  set ψ : ArithmeticSemisentence 1 := “c. ∃ a, !addTermDef a 0 0 c ∧
+    !(ordinalNotationBelowDef (ordinalNotationJumpDef^[k] fastGrowingReturnsDef.val)) a”
+  have hψ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (c : W) :
+      W ⊧/![c] ψ ↔ Below (jump^[k] Returns) (addTerm 0 0 c) := by
+    have hB {σ : ArithmeticSemisentence 1} {P : W → Prop} (hσ : ∀ a, W ⊧/![a] σ ↔ P a) (b : W) :
+        W ⊧/![b] (ordinalNotationBelowDef σ) ↔ Below P b := by
+      simp [ordinalNotationBelowDef, Below, hσ]
+    have hJ (j : ℕ) (a : W) :
+        W ⊧/![a] (ordinalNotationJumpDef^[j] fastGrowingReturnsDef.val) ↔ (jump^[j] Returns) a := by
+      induction j generalizing a with
+      | zero => simp [returns_defined.iff]
+      | succ j ih =>
+        rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+        simp [ordinalNotationJumpDef, jump, hB ih]
+    simp [ψ, hB (hJ k)]
   have hφW (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : W) :
       W ⊧/![x] φ.val ↔ ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : W) x y := by
     have h := models_iff.mp (consequence_iff'.mp (Theory.Proof.sound hφ) W)
-    rw [← eval_fastGrowingDomainDef]
     replace h := (Semiformula.eval_allClosure.mp h) ![x]
     simp only [LogicalConnective.HomClass.map_iff, LogicalConnective.Prop.iff_eq] at h
-    exact h.symm
+    rw [← h]
+    simp [fastGrowingDomainDef, quote_def, numeral_eq_natCast]
   have h₀ : 𝗜𝚺 (k + 1) ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ ψ) := by
     apply complete.{0}
     intro W _ _
@@ -100,7 +93,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     apply models_iff.mpr
     apply Semiformula.eval_allClosure.mpr
     intro e
-    simpa [ψ, eval_belowIterateJumpReturnsDef] using below_zero _
+    simpa [hψ] using below_zero _
   have hall (θ : ArithmeticSemisentence 1) (h : ∀ (W : Type) [ORingStructure W]
       [W↓[ℒₒᵣ] ⊧* 𝗜𝚺(k + 1)] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : W), W ⊧/![x] θ) : 𝗜𝚺 (k + 1) ⊢ ∀¹* θ := by
     apply complete.{0}
@@ -120,13 +113,13 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     simp only [LogicalConnective.HomClass.map_imply, Semiformula.eval_rew, Function.comp_def,
       Rew.subst_bvar, hv, show ∀ g : Empty → W, g = Empty.elim from fun _ ↦ funext (·.elim),
       LogicalConnective.Prop.arrow_eq]
-    rw [eval_belowIterateJumpReturnsDef, eval_belowIterateJumpReturnsDef]
+    rw [hψ, hψ]
     exact below_iterateJump_returns_succ
   have himp : 𝗜𝚺 (k + 1) ⊢ ∀¹* (ψ 🡒 φ.val) := by
     apply hall
     intro W _ _ _ x
     have h : W ⊧/![x] ψ → W ⊧/![x] φ.val := by
-      rw [eval_belowIterateJumpReturnsDef, hφW]
+      rw [hψ, hφW]
       exact exists_fastGrowing_of_below_iterateJump_returns
     simpa using h
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) :=
@@ -137,7 +130,8 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     ModelsTheory.of_add_left V 𝗜𝚺₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)))
   have : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) :=
     ModelsTheory.of_add_right V 𝗜𝚺₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)))
-  apply (models_fastGrowingTotal_iff _).mpr
+  suffices ∀ x : V, ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : V) x y by
+    simpa [fastGrowingTotal, models_iff, quote_def, numeral_eq_natCast] using this
   intro x
   have hrfn : V ⊧/![] ((𝗜𝚺 (k + 1)).uniformReflectionSchema φ.val) :=
     models_iff.mp <| Semantics.ModelsSet.models _
@@ -148,11 +142,17 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
   apply Bootstrapping.provable_substNumerals_of_provable_imp himp
   exact Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ ψ h₀ hs x ![]
 
-/-- For $n \ge 1$, $\mathsf{I}\Sigma_1 + F_{\omega_n}\downarrow$ proves
-$\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n)$.
-- [Fre15, Theorem 3.12]
+/-- $\mathsf{I}\Sigma_1 + F_{\omega_1}\downarrow$ proves
+$\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_1)$.
 - [Som95, Proposition 6.8] -/
-axiom ISigma.uniformReflection_of_fastGrowingTotal (hn : 1 ≤ n) :
+axiom ISigma1.uniformReflection_of_fastGrowingTotal :
+    insert (fastGrowingTotal (ONote.omegaTower 1 1)) 𝗜𝚺₁ ⊢*
+      𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁
+
+/-- For $n \ge 2$, $\mathsf{I}\Sigma_1 + F_{\omega_n}\downarrow$ proves
+$\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n)$.
+- [Fre15, Theorem 3.12] -/
+axiom ISigma.uniformReflection_of_fastGrowingTotal (hn : 2 ≤ n) :
     insert (fastGrowingTotal (ONote.omegaTower n 1)) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)
 
@@ -168,7 +168,9 @@ theorem ISigma.uniformReflection_equiv_fastGrowingTotal (hn : 1 ≤ n) :
   · apply WeakerThan.ofAxm!
     rintro σ (hσ | hσ)
     · exact by_axm (Set.mem_insert_of_mem _ hσ)
-    · exact ISigma.uniformReflection_of_fastGrowingTotal hn hσ
+    · rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | hn
+      · exact ISigma1.uniformReflection_of_fastGrowingTotal hσ
+      · exact ISigma.uniformReflection_of_fastGrowingTotal hn hσ
   · apply WeakerThan.ofAxm!
     rintro σ (rfl | hσ)
     · exact ISigma.uniformReflection_provable_fastGrowingTotal hn

@@ -274,18 +274,13 @@ lemma tprovable_imp_assignedEntries (t u : Term V ℒₒᵣ) (A : Formula V ℒ�
     rw [Semiformula.substs_substs]
     congr 1
     funext i
-    match i with
-    | 0 => simp
-    | 1 => simp
-    | 2 => simp
-  have hval (s : Term V ℒₒᵣ) :
-      (A 🡒 Φ.subst ![s]).val = imp ℒₒᵣ A.val (subst ℒₒᵣ ?[s.val] Φ.val) := by
-    simp
+    match i with | 0 | 1 | 2 => simp
+  have hval (j : V) : U.internalize V ⊢ A 🡒 Φ.subst ![𝕹 j] ↔
+      Provable U (imp ℒₒᵣ A.val (subst ℒₒᵣ ?[numeral j] Φ.val)) := by
+    rw [tprovable_iff_provable]; simp
   suffices ∀ j ≤ k, Provable U (imp ℒₒᵣ A.val (subst ℒₒᵣ ?[numeral j] Φ.val)) by
-    rw [← hΦ]
-    apply tprovable_iff_provable.mpr
-    rw [hval]
-    simpa using this k le_rfl
+    rw [← hΦ, hval]
+    exact this k le_rfl
   intro j
   induction j using ISigma1.sigma1_succ_induction
   · definability
@@ -298,33 +293,16 @@ lemma tprovable_imp_assignedEntries (t u : Term V ℒₒᵣ) (A : Formula V ℒ�
       simp only [assignedEntriesZero, typed_quote_rew_subst, Semiformula.substs_substs]
       congr 1
       funext i
-      match i with
-      | 0 => simp
-      | 1 => simp
-      | 2 => simp
+      match i with | 0 | 1 | 2 => simp
     rw [e] at h₁
-    have h₂ : U.internalize V ⊢ A 🡒 Φ.subst ![𝕹 0] := by cl_prover [h₁]
-    have := tprovable_iff_provable.mp h₂
-    rw [hval] at this
-    simpa using this
+    exact (hval 0).mp (by cl_prover [h₁])
   case succ j ih =>
     intro hj
-    have h₀ : U.internalize V ⊢ A 🡒 Φ.subst ![𝕹 j] := by
-      apply tprovable_iff_provable.mpr
-      rw [hval]
-      simpa using ih (le_trans le_self_add hj)
+    have h₀ := (hval j).mpr (ih (le_trans le_self_add hj))
     have h₁ := tprovable_subst_of_models (T := U) (φ := assignedEntriesSucc) (by
       intro W _ _ e
-      simp only [assignedEntriesSucc, Fin.isValue, LogicalConnective.HomClass.map_imply,
-        Semiformula.eval_substs, Matrix.comp₃, Semiterm.val_bvar, eval_assignedEntriesDef,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_app_two, Fin.Fin1.eq_one,
-        Matrix.cons_val_fin_one, eval_assignedEntryDef, Semiterm.val_operator, Matrix.comp₂,
-        Matrix.comp₀, Tarski.Structure.numeral_eq_numeral, ORingStructure.one_eq_one,
-        Tarski.Structure.Add.add, LogicalConnective.Prop.arrow_eq]
-      intro h₁ h₂ i hi
-      rcases (lt_succ_iff_le.mp hi).lt_or_eq with hi | rfl
-      · exact h₁ i hi
-      · exact h₂) ![𝕹 j, t, u]
+      simp [assignedEntriesSucc, lt_succ_iff_le, le_iff_lt_or_eq]
+      grind) ![𝕹 j, t, u]
     have e : (⌜assignedEntriesSucc⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 j, t, u] =
         (Φ.subst ![𝕹 j] 🡒 (⌜assignedEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 j, t, u] 🡒
           Φ.subst ![𝕹 j + 𝕹 1]) := by
@@ -332,25 +310,12 @@ lemma tprovable_imp_assignedEntries (t u : Term V ℒₒᵣ) (A : Formula V ℒ�
       unfold assignedEntriesSucc
       simp only [LCWQIsoGödelQuote.imply, Semiformula.substs_imp, typed_quote_rew_subst,
         Semiformula.substs_substs]
-      have v (s : ArithmeticSemiterm Empty 3) (x : Term V ℒₒᵣ)
-          (hx : Semiterm.subst ![𝕹 j, t, u] ⌜(Rew.emb s : SyntacticSemiterm ℒₒᵣ 3)⌝ = x) :
-          ((Semiterm.subst ![𝕹 j, t, u]) ⨟
-            fun i ↦ ⌜(Rew.emb (![s, #1, #2] i) : SyntacticSemiterm ℒₒᵣ 3)⌝) = ![x, t, u] := by
-        funext i
-        match i with
-        | 0 => simpa using hx
-        | 1 => simp
-        | 2 => simp
-      rw [v #0 (𝕹 j) (by simp), v ‘(#0 + 1)’ (𝕹 j + 𝕹 1) (by simp)]
+      congr 3 <;> (funext i; match i with | 0 | 1 | 2 => simp)
     rw [e] at h₁
     have h₂ := h j (lt_of_lt_of_le (lt_add_one j) hj)
     have h₃ := Arithmetic.replace U Φ (𝕹 j + 𝕹 1) (𝕹 (j + 1))
     have h₄ := Arithmetic.numeral_add U j 1
-    have h₅ : U.internalize V ⊢ A 🡒 Φ.subst ![𝕹 (j + 1)] := by
-      cl_prover [h₀, h₁, h₂, h₃, h₄]
-    have := tprovable_iff_provable.mp h₅
-    rw [hval] at this
-    simpa using this
+    exact (hval (j + 1)).mp (by cl_prover [h₀, h₁, h₂, h₃, h₄])
 
 private noncomputable def bvarCodeDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “c i. !qqBvarDef c i”
 

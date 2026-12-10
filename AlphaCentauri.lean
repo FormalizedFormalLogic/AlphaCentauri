@@ -32,6 +32,7 @@ public import AlphaCentauri.Bootstrapping.PartialTruth.Assignment
 public import AlphaCentauri.Bootstrapping.PartialTruth.Combination
 public import AlphaCentauri.Bootstrapping.PartialTruth.Complexity
 public import AlphaCentauri.Bootstrapping.PartialTruth.Disquotation
+public import AlphaCentauri.Bootstrapping.Proof.AtomicIdentity
 public import AlphaCentauri.Bootstrapping.Proof.AxiomReplacement
 public import AlphaCentauri.Bootstrapping.Proof.ComplexitySoundness
 public import AlphaCentauri.Bootstrapping.Proof.CutElimination

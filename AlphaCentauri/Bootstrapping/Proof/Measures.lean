@@ -111,6 +111,34 @@ instance pre₃_def : 𝚺ᴬ₁-Function₁[V] pre₃ via pre₃Graph := .mk fu
 instance pre₄_def : 𝚺ᴬ₁-Function₁[V] pre₄ via pre₄Graph := .mk fun v ↦ by
   simp [pre₄Graph, pre₄]
 
+instance tag_definable : 𝚺ᴬ₁-Function₁[V] tag := tag_def.to_definable
+
+instance last₁_definable : 𝚺ᴬ₁-Function₁[V] last₁ := last₁_def.to_definable
+
+instance last₂_definable : 𝚺ᴬ₁-Function₁[V] last₂ := last₂_def.to_definable
+
+instance last₃_definable : 𝚺ᴬ₁-Function₁[V] last₃ := last₃_def.to_definable
+
+instance last₄_definable : 𝚺ᴬ₁-Function₁[V] last₄ := last₄_def.to_definable
+
+instance pre₂_definable : 𝚺ᴬ₁-Function₁[V] pre₂ := pre₂_def.to_definable
+
+instance pre₃_definable : 𝚺ᴬ₁-Function₁[V] pre₃ := pre₃_def.to_definable
+
+instance pre₄_definable : 𝚺ᴬ₁-Function₁[V] pre₄ := pre₄_def.to_definable
+
+@[simp]
+lemma tag_axL (s p : V) : tag (axL s p) = 0 := by
+  simp [axL, tag, sndIdx]
+
+@[simp]
+lemma last₁_axL (s p : V) : last₁ (axL s p) = p := by
+  simp [axL, last₁, sndIdx]
+
+@[simp]
+lemma tag_verumIntro (s : V) : tag (verumIntro s) = 1 := by
+  simp [verumIntro, tag, sndIdx]
+
 @[simp]
 lemma tag_andIntro (s p q dp dq : V) : tag (andIntro s p q dp dq) = 2 := by
   simp [andIntro, tag, sndIdx]

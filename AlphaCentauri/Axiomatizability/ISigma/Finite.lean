@@ -256,7 +256,7 @@ private lemma exists_prenex_of_zero {k : ℕ} {Γ : Polarity} (φ : Γᴬ_[0].Se
 
 include n in
 private lemma models_ISigmaZero : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
-  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ 0 := models_IBroadSigma_of (n := n) (exists_prenex_of_zero (Γ := 𝚺))
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₀ := models_IBroadSigma_of (n := n) (exists_prenex_of_zero (Γ := 𝚺))
   inferInstance
 
 private lemma models_BPi : ∀ j ≤ n, M↓[ℒₒᵣ] ⊧* 𝗕𝚷 j := by

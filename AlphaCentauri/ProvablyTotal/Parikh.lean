@@ -47,7 +47,7 @@ private def termCut (c : Fin k → M) : ClosedCut M where
 
 end termCut
 
-/-- **Parikh's theorem**: a `𝚷ᴬ_[2]` sentence provable by `𝗜𝚺₀` is provable with the
+/-- **Parikh's theorem**: a `𝚷ᴬ₂` sentence provable by `𝗜𝚺₀` is provable with the
 existential quantifier bounded by a term. This is proven for `∀ … ∀ ∃`
 formulas, which have any number of unbounded universal quantifiers, then one unbounded
 existential.

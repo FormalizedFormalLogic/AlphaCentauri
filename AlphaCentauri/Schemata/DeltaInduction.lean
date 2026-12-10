@@ -28,13 +28,15 @@ abbrev IDeltaOnBroadHierarchy (s : ℕ) : ArithmeticTheory :=
 
 prefix:max "𝗜𝚫⁺ " => IDeltaOnBroadHierarchy
 
+notation "𝗜𝚫⁺₀" => IDeltaOnBroadHierarchy 0
+
 lemma IDelta_subset_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⊆ 𝗜𝚫⁺ s :=
   Set.union_subset_union_right _ (DeltaInductionScheme_subset (·.hierarchy))
 
 instance IDelta_weakerThan_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⪯ 𝗜𝚫⁺ s :=
   WeakerThan.ofSubset (IDelta_subset_IDeltaOnBroadHierarchy s)
 
-theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺ 0 ≊ 𝗜𝚺₀ := by
+theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺₀ ≊ 𝗜𝚺₀ := by
   apply Equiv.antisymm
   constructor
   · apply weakerThan_of_models.{0}

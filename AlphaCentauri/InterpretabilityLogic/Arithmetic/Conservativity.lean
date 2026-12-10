@@ -7,6 +7,7 @@ public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import Foundation.ProvabilityLogic.Arithmetic.Interpret
 public import Foundation.FirstOrder.Incompleteness.StandardProvability
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PrenexDisjunction
 
@@ -258,13 +259,13 @@ lemma conservativity_and [𝗜𝚺₁ ⪯ T] {Γ' : Polarity} {m : ℕ} [𝗕�
 
 instance [𝗜𝚺₁ ⪯ T] : (T.conservativity Γ (n + 2)).M where
   axiomM {σ τ χ} := by
-    have : 𝗕𝚺 1 ⪯ T := BSigma_weakerThan_ISigma.trans inferInstance;
+    have : 𝗕𝚺₁ ⪯ T := BSigma_weakerThan_ISigma.trans inferInstance;
     exact conservativity_and (Γ' := 𝚷) (m := 1) (by simp [standardProvability_def])
       (.inr (by omega))
 
 section
 
-variable [𝗕𝚺2 ⪯ T]
+variable [𝗕𝚺₂ ⪯ T]
 
 instance : (T.conservativity 𝚺 (n + 2)).Sa where
   axiomSa {_ _ χ ψ} := by

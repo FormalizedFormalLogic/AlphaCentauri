@@ -266,11 +266,13 @@ lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = (orderingCode (a.cmp
       rw [quote_oadd, quote_oadd, cmp_of_ne_zero (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
       simp only [exponent_oadd, tail_oadd, coefficient_oadd _ _ hn, coefficient_oadd _ _ hn',
         ihe, iha, ONote.cmp]
-      rcases h : e.cmp e' <;> simp only [orderingCode, Ordering.then] <;> simp
-      rcases lt_trichotomy n n' with (hc | rfl | hc)
-      · simp [hc, _root_.cmp, cmpUsing]
-      · simp [_root_.cmp, cmpUsing]
-      · simp [hc, hc.not_gt, _root_.cmp, cmpUsing]
+      rcases e.cmp e'
+      · simp [orderingCode]
+      · rcases lt_trichotomy n n' with (hc | rfl | hc)
+        · simp [orderingCode, hc, _root_.cmp, cmpUsing]
+        · simp [orderingCode, _root_.cmp, cmpUsing]
+        · simp [orderingCode, hc, hc.not_gt, _root_.cmp, cmpUsing]
+      · simp [orderingCode]
 
 end cmp
 
@@ -569,8 +571,12 @@ lemma pi₁_fundamentalSequence_eq (x y c : V) :
     · rw [fundamentalSequence_of_tail_ne_zero ht, fundamentalSequence_of_tail_ne_zero ht, pi₁_pair,
         pi₁_pair, ih _ (tail_lt hc)]
 
-lemma fundamentalSequence_eq_of_pi₁_eq_one (h : π₁ (fundamentalSequence x c) = 1) (y : V) :
-    fundamentalSequence y c = fundamentalSequence x c := by
+lemma fundamentalSequence_eq_of_eq_succ (h : fundamentalSequence x c = ⟪1, d⟫) (y : V) :
+    fundamentalSequence y c = ⟪1, d⟫ := by
+  replace h : π₁ (fundamentalSequence x c) = 1 ∧ fundamentalSequence x c = ⟪1, d⟫ :=
+    ⟨by simp [h], h⟩
+  rw [← h.2]
+  replace h := h.1
   induction c using ISigma1.pi1_order_induction generalizing x y
   · definability
   case ind c ih =>
@@ -582,7 +588,7 @@ lemma fundamentalSequence_eq_of_pi₁_eq_one (h : π₁ (fundamentalSequence x c
       split_ifs at h ⊢ <;> simp_all
     · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair] at h
       rw [fundamentalSequence_of_tail_ne_zero ht, fundamentalSequence_of_tail_ne_zero ht,
-        ih _ (tail_lt hc) h]
+        ih _ (tail_lt hc) y h]
 
 lemma NF.fundamentalSequence_lt (h : NF c) (hc : c ≠ 0) (x : V) :
     NF (π₂ (fundamentalSequence x c)) ∧ Lt (π₂ (fundamentalSequence x c)) c := by
@@ -707,12 +713,16 @@ lemma lt_of_fundamentalSequence_eq_succ {p : V} (hc : NF c) (hp : fundamentalSeq
         · right
           rw [← oadd_exponent_coefficient_tail hd₀, h₁, h₂, h₄]
 
+lemma eq_pair_of_pi₁_eq {s j : V} (h : π₁ s = j) : s = ⟪j, π₂ s⟫ := by rw [← h, pair_unpair]
+
 lemma oaddPred_ne_zero {t : V} (h : t ≠ 0) (e n : V) : oaddPred e n t ≠ 0 := by
   unfold oaddPred
   split_ifs <;> simp [h]
 
-lemma pi₂_fundamentalSequence_ne_zero (h : π₁ (fundamentalSequence x c) = 2) :
-    π₂ (fundamentalSequence x c) ≠ 0 := by
+lemma ne_zero_of_fundamentalSequence_eq_limit (h : fundamentalSequence x c = ⟪2, d⟫) : d ≠ 0 := by
+  replace h : π₁ (fundamentalSequence x c) = 2 ∧ π₂ (fundamentalSequence x c) = d := by simp [h]
+  rw [← h.2]
+  replace h := h.1
   have hc : c ≠ 0 := by
     rintro rfl
     simp [fundamentalSequence_zero] at h
@@ -722,9 +732,10 @@ lemma pi₂_fundamentalSequence_ne_zero (h : π₁ (fundamentalSequence x c) = 2
   · rw [fundamentalSequence_of_tail_ne_zero ht]
     simp
 
-lemma exists_lt_fundamentalSequence_of_limit (hc : NF c)
-    (hl : π₁ (fundamentalSequence 0 c) = 2) (hd : NF d) (h : Lt d c) :
+lemma exists_lt_fundamentalSequence_of_limit {l : V} (hc : NF c)
+    (hl : fundamentalSequence 0 c = ⟪2, l⟫) (hd : NF d) (h : Lt d c) :
     ∃ x ≤ d, Lt d (π₂ (fundamentalSequence x c)) := by
+  replace hl : π₁ (fundamentalSequence 0 c) = 2 := by simp [hl]
   induction c using ISigma1.pi1_order_induction generalizing d
   · definability
   case ind c ih =>
@@ -734,7 +745,7 @@ lemma exists_lt_fundamentalSequence_of_limit (hc : NF c)
     have hn : coefficient c ≠ 0 := (coefficient_pos c).ne'
     rcases eq_or_ne d 0 with (rfl | hd₀)
     · use 0
-      exact ⟨le_rfl, zero_lt (pi₂_fundamentalSequence_ne_zero (hl' 0))⟩
+      exact ⟨le_rfl, zero_lt (ne_zero_of_fundamentalSequence_eq_limit (eq_pair_of_pi₁_eq (hl' 0)))⟩
     rcases eq_or_ne (tail c) 0 with (ht | ht)
     · have hk (x : V) : π₁ (fundamentalSequence x (exponent c)) ≠ 0 := by
         intro hk
@@ -760,7 +771,7 @@ lemma exists_lt_fundamentalSequence_of_limit (hc : NF c)
             exact (pair_unpair _).symm
           have hpx (x : V) :
               fundamentalSequence x (exponent c) = fundamentalSequence 0 (exponent c) :=
-            fundamentalSequence_eq_of_pi₁_eq_one (hj.trans hj₁) x
+            (fundamentalSequence_eq_of_eq_succ hp x).trans hp.symm
           rcases lt_of_fundamentalSequence_eq_succ hc.fst hp hη.fst hηe with (h₁ | h₁)
           · use 0
             refine ⟨zero_le, (lt_iff hη₀ (oadd_ne_zero _ _ _)).mpr (Or.inl ?_)⟩
@@ -772,7 +783,7 @@ lemma exists_lt_fundamentalSequence_of_limit (hc : NF c)
             · simp [hj₁, coefficient_oadd]
         · have hl₀ : π₁ (fundamentalSequence 0 (exponent c)) = 2 :=
             (pi₁_fundamentalSequence_of_ne_zero he₀).resolve_left (hj ▸ hj₁)
-          obtain ⟨x, hx, hlt⟩ := ih _ (exponent_lt hc₀) hc.fst hl₀ hη.fst hηe
+          obtain ⟨x, hx, hlt⟩ := ih _ (exponent_lt hc₀) hc.fst hη.fst hηe hl₀
           use x
           refine ⟨hx.trans (exponent_le η), (lt_iff hη₀ (oadd_ne_zero _ _ _)).mpr (Or.inl ?_)⟩
           simpa [hj₁] using hlt
@@ -821,7 +832,7 @@ lemma exists_lt_fundamentalSequence_of_limit (hc : NF c)
       · use 0
         exact ⟨zero_le, (lt_iff hd₀ (oadd_ne_zero _ _ _)).mpr
           (Or.inr ⟨by simp [h₁], Or.inl (by simp [coefficient_oadd _ _ hn, h₂])⟩)⟩
-      · obtain ⟨x, hx, hlt⟩ := ih _ (tail_lt hc₀) hc.snd hlt' hd.snd h₃
+      · obtain ⟨x, hx, hlt⟩ := ih _ (tail_lt hc₀) hc.snd hd.snd h₃ hlt'
         use x
         exact ⟨hx.trans (tail_le d), (lt_iff hd₀ (oadd_ne_zero _ _ _)).mpr
           (Or.inr ⟨by simp [h₁],
@@ -1008,22 +1019,22 @@ lemma fundamentalSequence_addTerm_zero (hγ : NF γ) (hadm : NF (addTerm γ 0 1)
       rw [oadd_exponent_coefficient_tail hγ₀]
 
 lemma fundamentalSequence_addTerm_of_ne_zero (hγ : NF γ) (hβ : NF β) (hβ₀ : β ≠ 0)
-    (hadm : NF (addTerm γ β 1)) {m : V}
-    (hm : m = if π₁ (fundamentalSequence x β) = 1 then x + 1 else 1) :
-    fundamentalSequence x (addTerm γ β 1) = ⟪2, addTerm γ (π₂ (fundamentalSequence x β)) m⟫ := by
+    (hadm : NF (addTerm γ β 1)) {j : V} (hj : fundamentalSequence x β = ⟪j, d⟫) :
+    fundamentalSequence x (addTerm γ β 1) = ⟪2, addTerm γ d (if j = 1 then x + 1 else 1)⟫ := by
+  obtain ⟨m, hm⟩ : ∃ m, m = if j = 1 then x + 1 else 1 := ⟨_, rfl⟩
+  rw [← hm]
   have hm₀ : m ≠ 0 := by
     rw [hm]
     split_ifs <;> simp
-  have hj₀ : π₁ (fundamentalSequence x β) ≠ 0 := fun h ↦
-    hβ₀ (pi₁_fundamentalSequence_eq_zero_iff.mp h)
-  have hdβ : Lt (π₂ (fundamentalSequence x β)) β := (hβ.fundamentalSequence_lt hβ₀ x).2
-  have hterm : fundamentalSequence x (oadd β 1 0) =
-      ⟪2, oadd (π₂ (fundamentalSequence x β)) m 0⟫ := by
+  have hj₀ : j ≠ 0 := by
+    rintro rfl
+    exact hβ₀ ((pi₁_fundamentalSequence_eq_zero_iff (x := x)).mp (by simp [hj]))
+  have hdβ : Lt d β := by simpa [hj] using (hβ.fundamentalSequence_lt hβ₀ x).2
+  have hterm : fundamentalSequence x (oadd β 1 0) = ⟪2, oadd d m 0⟫ := by
     rw [fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp)]
-    simp only [exponent_oadd, coefficient_oadd _ _ one_ne_zero, oaddPred_one, hj₀, ↓reduceIte, hm]
+    simp only [exponent_oadd, coefficient_oadd _ _ one_ne_zero, oaddPred_one, hj, pi₁_pair,
+      pi₂_pair, hj₀, ↓reduceIte, hm]
     split_ifs <;> rfl
-  obtain ⟨d, hd⟩ : ∃ d, π₂ (fundamentalSequence x β) = d := ⟨_, rfl⟩
-  rw [hd] at hterm hdβ ⊢
   induction γ using ISigma1.pi1_order_induction
   · definability
   case ind γ ih =>
@@ -1037,7 +1048,7 @@ lemma fundamentalSequence_addTerm_of_ne_zero (hγ : NF γ) (hβ : NF β) (hβ₀
         have hn : coefficient γ + 1 ≠ 0 := by simp
         have hn₁ : coefficient γ + 1 ≠ 1 := by simpa using (coefficient_pos γ).ne'
         simp only [exponent_oadd, coefficient_oadd _ _ hn, oaddPred_of_ne_one hn₁,
-          add_tsub_cancel_right, hj₀, ↓reduceIte, hd, he]
+          add_tsub_cancel_right, hj, pi₁_pair, pi₂_pair, hj₀, ↓reduceIte, he]
         rw [hm]
         split_ifs <;> rfl
       · have hadm' := hadm

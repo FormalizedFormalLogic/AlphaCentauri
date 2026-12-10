@@ -33,14 +33,14 @@ axiom ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
 $\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_1)$.
 - [Som95, Proposition 6.8] -/
 axiom ISigma1.uniformReflection_of_fastGrowingTotal :
-    insert (fastGrowingTotal (ONote.omegaTower 1 1)) 𝗜𝚺₁ ⊢*
+    insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower 1 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁
 
 /-- For $n \ge 2$, $\mathsf{I}\Sigma_1 + F_{\omega_n}\downarrow$ proves
 $\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n)$.
 - [Fre15, Theorem 3.12] -/
 axiom ISigma.uniformReflection_of_fastGrowingTotal (hn : 2 ≤ n) :
-    insert (fastGrowingTotal (ONote.omegaTower n 1)) 𝗜𝚺₁ ⊢*
+    insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)
 
 /-- For $n \ge 1$, $\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n)$ and $F_{\omega_n}\downarrow$ are
@@ -49,7 +49,7 @@ equivalent over $\mathsf{I}\Sigma_1$.
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_equiv_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ≊
-      insert (fastGrowingTotal (ONote.omegaTower n 1)) 𝗜𝚺₁ := by
+      insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ := by
   apply Equiv.antisymm
   constructor
   · apply WeakerThan.ofAxm!

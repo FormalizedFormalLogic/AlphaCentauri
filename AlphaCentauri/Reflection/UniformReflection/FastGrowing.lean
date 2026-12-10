@@ -6,9 +6,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 
 /-!
-# Uniform `Σ₁` reflection and the fast-growing hierarchy
+# Uniform `𝚺ᴬ₁` reflection and the fast-growing hierarchy
 
-Uniform `Σ₁` reflection over `𝗜𝚺 n` and the totality of `ONote.fastGrowing (ONote.omegaTower n 1)`.
+Uniform `𝚺ᴬ₁` reflection over `𝗜𝚺 n` and the totality of `ONote.fastGrowing (ONote.omegaTower n 1)`.
 -/
 
 @[expose] public section

@@ -165,6 +165,10 @@ instance argument_definable : 𝚺ᴬ₁-Function₂ (argument : V → V → V) 
   unfold argument
   definability
 
+lemma argument_lt (ht : t ≠ 0) (i : V) : argument i t < t :=
+  lt_of_le_of_lt (le_trans (nth_le _ _) (le_trans (pi₂_le_self _)
+    (le_trans (pi₂_le_self _) (pi₂_le_self _)))) (tsub_lt_self (pos_iff_ne_zero.mpr ht) one_pos)
+
 @[simp]
 lemma argument_zero_qqAdd (t u : V) : argument 0 (t ^+ u) = t := by
   simp [argument, Arithmetic.qqAdd, qqFunc]
@@ -187,6 +191,22 @@ noncomputable def termValue (e t : V) : V := termVal 0 (termFvSubst ℒₒᵣ e 
 instance termValue_definable : 𝚺ᴬ₁-Function₂ (termValue : V → V → V) := by
   unfold termValue
   definability
+
+lemma termValue_qqAdd {u : V} (he : IsUTermVec ℒₒᵣ (len e) e) (ht : IsUTerm ℒₒᵣ t)
+    (hu : IsUTerm ℒₒᵣ u) : termValue e (t ^+ u) = termValue e t + termValue e u := by
+  have hv := he.termFvSubstVec (IsUTermVec.mkSeq₂_iff.mpr ⟨ht, hu⟩)
+  rw [termFvSubstVec_pair ht hu, IsUTermVec.mkSeq₂_iff] at hv
+  rw [termValue, Arithmetic.qqAdd, termFvSubst_func (by simp) (IsUTermVec.mkSeq₂_iff.mpr ⟨ht, hu⟩),
+    termFvSubstVec_pair ht hu, ← Arithmetic.qqAdd, termVal_add hv.1 hv.2]
+  rfl
+
+lemma termValue_qqMul {u : V} (he : IsUTermVec ℒₒᵣ (len e) e) (ht : IsUTerm ℒₒᵣ t)
+    (hu : IsUTerm ℒₒᵣ u) : termValue e (t ^* u) = termValue e t * termValue e u := by
+  have hv := he.termFvSubstVec (IsUTermVec.mkSeq₂_iff.mpr ⟨ht, hu⟩)
+  rw [termFvSubstVec_pair ht hu, IsUTermVec.mkSeq₂_iff] at hv
+  rw [termValue, Arithmetic.qqMul, termFvSubst_func (by simp) (IsUTermVec.mkSeq₂_iff.mpr ⟨ht, hu⟩),
+    termFvSubstVec_pair ht hu, ← Arithmetic.qqMul, termVal_mul hv.1 hv.2]
+  rfl
 
 /-- The finite ordinal `n`. -/
 noncomputable abbrev finiteOrdinal (n : V) : V := omegaMulAdd 0 n
@@ -330,9 +350,10 @@ noncomputable def universalFormula (D : V) : V := closedFormula D (^∀ pre₂ (
 /-- The least counterexample to the principal formula of the embedded `d = allIntro s p d'`. -/
 noncomputable def universalCounterexample (D : V) : V := counterexample (universalFormula D)
 
-/-- The bound `u` of the principal formula `∀ x < u, q` of the embedded `d = allIntro s p d'`. -/
+/-- The bound `u` of the closed principal formula `∀ x < u, q` of the embedded
+`d = allIntro s p d'`. -/
 noncomputable def universalBoundTerm (D : V) : V :=
-  argument 1 (π₁ (sndIdx (pre₂ (embeddedDerivation D))))
+  argument 1 (π₁ (sndIdx (sndIdx (universalFormula D))))
 
 instance universalFormula_definable : 𝚺ᴬ₁-Function₁ (universalFormula : V → V) := by
   unfold universalFormula

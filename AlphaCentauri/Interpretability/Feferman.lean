@@ -12,8 +12,8 @@ public import AlphaCentauri.ToFoundation.ProvabilityLogic.ProvabilityAbstraction
 /-!
 # Feferman's theorem
 
-For every arithmetical theory $T \supseteq \mathsf{PA}$, $T + \neg\mathrm{Con}_T$ is interpretable
-in $T$.
+For every arithmetical theory `𝗣𝗔 ⪯ T`, `T + ¬T.Con` is interpretable
+in `T`.
 
 ## References
 
@@ -42,8 +42,8 @@ variable [𝗣𝗔 ⪯ T]
 
 open Bootstrapping ProvabilityAbstraction
 
-/-- $\mathsf{I}\Sigma_1$ proves that $\mathrm{Con}_T$ implies
-$\mathrm{Con}_{T + \neg\mathrm{Con}_T}$.
+/-- `𝗜𝚺₁` proves that `T.Con` implies
+`(T + ¬T.Con).Con`.
 - [HP98, Lemma III.4.9] -/
 private lemma provable_consistent_imp_consistent_union_incon [𝗜𝚺₁ ⪯ T] :
     𝗜𝚺₁ ⊢ T.consistent.val 🡒 (T ∪ T.Incon).consistent.val := by
@@ -71,7 +71,7 @@ private lemma provable_consistent_union_incon : T ∪ T.Con ⊢ (T ∪ T.Incon).
   have : 𝗜𝚺₁ ⪯ T ∪ T.Con := (inferInstance : 𝗜𝚺₁ ⪯ T).trans inferInstance
   exact WeakerThan.pbl (provable_consistent_imp_consistent_union_incon T) ⨀ by_axm (by simp)
 
-/-- Feferman's theorem: $T + \neg\mathrm{Con}_T$ is interpretable in $T$.
+/-- Feferman's theorem: `T + ¬T.Con` is interpretable in `T`.
 
 - [Lin97, Theorem 6.8]
 - [HP98, Lemma III.4.9] -/

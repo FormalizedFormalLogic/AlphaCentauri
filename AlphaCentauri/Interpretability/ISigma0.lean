@@ -4,7 +4,7 @@ public import AlphaCentauri.Interpretability.CodedComprehensionCut
 public import AlphaCentauri.Interpretability.RobinsonQ
 public import AlphaCentauri.Interpretability.Shortening
 
-/-! # Interpretation of $\mathsf{I}\Delta_0$ in $\mathsf{Q}$ -/
+/-! # Interpretation of `𝗜𝚫₀` in `𝗤` -/
 
 @[expose] public section
 
@@ -44,7 +44,7 @@ lemma exists_finite_weakerThan_codedComprehension :
     intro σ h
     exact Entailment.Axiomatized.weakening (Set.subset_iUnion₂ σ h) (hσ σ h)
 
-/-- $\mathsf{I}\Delta_0$ is interpretable in $\mathsf{Q}$.
+/-- `𝗜𝚫₀` is interpretable in `𝗤`.
 - [HP98, Theorem V.5.7] -/
 noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗜𝚺₀ :=
   have h := exists_finite_weakerThan_codedComprehension

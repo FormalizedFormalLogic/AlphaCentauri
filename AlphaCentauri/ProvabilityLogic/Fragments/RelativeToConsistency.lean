@@ -8,10 +8,10 @@ public import Foundation.ProvabilityLogic.Classification.General
 public import Foundation.ProvabilityLogic.Classification.Truth
 
 /-!
-# Provability logic of $\mathsf{I}\Sigma_1$ over $\mathsf{I}\Sigma_1 + \mathrm{Con}(\mathsf{PA})$
+# Provability logic of `𝗜𝚺₁` over `𝗜𝚺₁ ∪ 𝗣𝗔.Con`
 
-The provability logic of $\mathsf{I}\Sigma_1$ relative to
-$\mathsf{I}\Sigma_1 + \mathrm{Con}(\mathsf{PA})$ is $\mathbf{A}$.
+The provability logic of `𝗜𝚺₁` relative to
+`𝗜𝚺₁ ∪ 𝗣𝗔.Con` is `𝐀`.
 
 - [AB05, Example 63]
 -/

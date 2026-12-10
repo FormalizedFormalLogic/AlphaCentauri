@@ -5,7 +5,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.ToFoundation.FirstOrder.Tarski.Naming
 
 /-!
-# Certificates of finite models in models of $\mathsf{R}_0$
+# Certificates of finite models in models of `𝗥₀`
 -/
 
 @[expose] public section
@@ -18,10 +18,10 @@ open scoped FFL.FirstOrder.Bounding
 variable {V : Type*} [ORingStructure V] {A : 𝚺ᴬ₀.Semisentence 2} {E : ℕ} {L : Language}
   [L.Encodable] {W : Type*} [Tarski.Structure L W] {val : ℕ → W} {j B c : ℕ}
 
-/-- $p = \langle k, x \rangle + 1$. -/
+/-- `p = ⟪k, x⟫ + 1`. -/
 def IsNode (p k x : V) : Prop := ∃ q, q < p ∧ IsPair q k x ∧ p = q + 1
 
-/-- $p = \langle k, x \rangle + 1$. -/
+/-- `p = ⟪k, x⟫ + 1`. -/
 def isNodeDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma “p k x. ∃ q < p, !pairDef q k x ∧ p = q + 1”
 
 instance isNode_defined : 𝚺ᴬ₀-Relation₃[V] IsNode via isNodeDef := .mk fun v ↦ by
@@ -179,7 +179,7 @@ instance isCertificate₃_defined : 𝚺ᴬ₀-Predicate[V] IsCertificate₃ via
 
 /--
 `c` is a certificate of level `j`: it codes a finite model of the sentences `p` with
-$A(p, w)$ for some `w`, `p` and `w` being at most `j`, where `E` is the code of the equality
+`A p w` for some `w`, `p` and `w` being at most `j`, where `E` is the code of the equality
 symbol.
 -/
 @[mk_iff]
@@ -188,7 +188,7 @@ structure IsCertificate (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) (c j : V) : Pr
 
 /--
 `c` is a certificate of level `j`: it codes a finite model of the sentences `p` with
-$A(p, w)$ for some `w`, `p` and `w` being at most `j`, where `E` is the code of the equality
+`A p w` for some `w`, `p` and `w` being at most `j`, where `E` is the code of the equality
 symbol.
 -/
 def isCertificateDef (A : 𝚺ᴬ₀.Semisentence 2) (E : ℕ) : 𝚺ᴬ₀.Semisentence 2 :=

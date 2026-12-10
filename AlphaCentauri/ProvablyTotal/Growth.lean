@@ -30,7 +30,7 @@ open Semantics (modelsSet_iff)
 
 variable {k : ℕ}
 
-/-- An $\mathsf{I}\Sigma_0$-provably total function with a $\Delta_0$ graph is bounded by a term,
+/-- An `𝗜𝚺₀`-provably total function with a `𝚫₀` graph is bounded by a term,
 hence grows at most polynomially.
 - [HP98, Theorem V.1.4]
 - [Bus98A, Theorem 1.2.7.1] -/
@@ -45,26 +45,26 @@ theorem exists_term_bound_of_provablyTotal {f φ}
   obtain ⟨y, hy, hy'⟩ := h₁ v;
   exact le_of_lt (h.graph_iff.mp hy' ▸ hy)
 
-/-- The provably total functions of $\mathsf{I}\Pi_{n+1}^-$, for $n \ge 1$, are the extended
-Grzegorczyk class $\mathcal{E}^{\omega_n}$.
+/-- The provably total functions of `𝗜ᶠ 𝚷 (n + 1)`, for `1 ≤ n`, are the extended
+Grzegorczyk class `ℰ^{ω_n}`.
 - [Bek99, Theorem 8] -/
 axiom provablyTotalFunctions_IParameterFree_Pi (n k : ℕ) (hn : 1 ≤ n) :
     (𝗜ᶠ 𝚷 (n + 1)).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
 
-/-- The provably total functions of $\mathsf{I}\Sigma_n + \mathsf{I}\Pi_{n+1}^-$, for $n \ge 1$, are
-the extended Grzegorczyk class $\mathcal{E}^{\omega_{n+1}(2)}$.
+/-- The provably total functions of `𝗜𝚺 n ∪ 𝗜ᶠ 𝚷 (n + 1)`, for `1 ≤ n`, are
+the extended Grzegorczyk class `ℰ^{ω_{n+1}(2)}`.
 - [Bek99, Theorem 9] -/
 axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n k : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n ∪ 𝗜ᶠ 𝚷 (n + 1)).provablyTotalFunctions k =
       ONote.extendedGrzegorczyk (ONote.omegaTower (n + 1) 2) k
 
-/-- The provably total functions of $\mathsf{I}\Sigma_n$, for $n \ge 1$, are the extended
-Grzegorczyk class $\mathcal{E}^{\omega_n}$.
+/-- The provably total functions of `𝗜𝚺 n`, for `1 ≤ n`, are the extended
+Grzegorczyk class `ℰ^{ω_n}`.
 - [Som95, Lemma 4.2, Proposition 6.4, Corollary 6.6] -/
 axiom provablyTotalFunctions_ISigma (n k : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
 
-/-- $F_{\omega_n}$ is not provably total in $\mathsf{I}\Sigma_n$, for $n \ge 1$.
+/-- `F_{ω_n}` is not provably total in `𝗜𝚺 n`, for `1 ≤ n`.
 - [Som95, Corollary 6.6] -/
 theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
     ¬(𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing (ONote.omegaTower n 1) (v 0) := by

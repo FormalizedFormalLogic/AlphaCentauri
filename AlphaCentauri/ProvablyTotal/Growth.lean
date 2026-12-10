@@ -76,4 +76,38 @@ theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
   exact ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
 
+/-- The provably total functions of $\mathsf{PA}$ are the union of the extended Grzegorczyk
+classes at `ω_n := ω_n(1)`.
+- [BW87, Theorem 3, Theorem 5]
+- [Som95, Corollary 6.6] -/
+theorem provablyTotalFunctions_Peano (k : ℕ) :
+    𝗣𝗔.provablyTotalFunctions k = ⋃ n, ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k := by
+  ext f
+  constructor
+  · rintro ⟨φ, hφ⟩
+    obtain ⟨s, hs⟩ := Peano.exists_provable_ISigma hφ.total
+    apply Set.mem_iUnion.mpr
+    use s + 1
+    rw [← provablyTotalFunctions_ISigma _ _ (by omega)]
+    use φ
+    exact ⟨hφ.defined, (ISigma_weakerThan_of_le (by omega)).pbl hs⟩
+  · intro hf
+    obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hf
+    apply ArithmeticTheory.IsProvablyTotalFunction.mono (T := 𝗜𝚺 (n + 1)) inferInstance
+    rw [← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_ISigma _ _ (by omega)]
+    exact ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ n)) k hn
+
+/-- $F_{\varepsilon_0}$ is not provably total in $\mathsf{PA}$.
+- [BW87, Theorem 5] -/
+theorem not_provablyTotal_fastGrowingε₀_Peano :
+    ¬𝗣𝗔.ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowingε₀ (v 0) := by
+  have : 𝗕𝚺₁ ⪯ 𝗣𝗔 := BSigma_weakerThan_ISigma.trans inferInstance
+  rw [ArithmeticTheory.provablyTotal_iff_isProvablyTotalFunction,
+    ← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_Peano]
+  intro hf
+  obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hf
+  obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr n
+  apply ONote.fastGrowingε₀_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
+  exact ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ n)) 1 hn
+
 end FFL.FirstOrder.Arithmetic

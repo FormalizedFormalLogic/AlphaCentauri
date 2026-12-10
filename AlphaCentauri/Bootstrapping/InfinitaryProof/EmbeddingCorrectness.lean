@@ -23,7 +23,7 @@ namespace PreProof
 
 open EmbeddingData
 
-variable {a b c d d' e i k m n p q r s t w x A D M M' X X' Δ ψ dp dq : V}
+variable {a b c d d' e i k m n p q r s t w x y A D M M' X X' Δ ψ dp dq : V}
 
 /-! ## Hidden formulas -/
 
@@ -88,6 +88,32 @@ lemma hide_of_ne_exs (hX : ∀ x ∈ X, IsInductionEntry c X x) (hψ : ∀ C, ψ
     exact absurd (by rw [hC, qqExss_exs]) (hψ _)
   · rfl
 
+lemma entry_spec (h : ∃ x ∈ X, π₁ x = ψ) : entry X ψ ∈ X ∧ π₁ (entry X ψ) = ψ := by
+  have hP : 𝚺ᴬ₁-Predicate fun x : V ↦ x ∈ π₁ ⟪X, ψ⟫ ∧ π₁ x = π₂ ⟪X, ψ⟫ := by definability
+  obtain ⟨x, hx, hxψ⟩ := h
+  simpa [entry, entryBelow] using leastBelow_spec hP ⟨x, lt_of_mem hx, by simpa using ⟨hx, hxψ⟩⟩
+
+lemma IsInductionEntry.mono (h : IsInductionEntry c X x) (hX : X ⊆ X') :
+    IsInductionEntry c X' x := by
+  obtain ⟨φ, hφ, m, hm, Z, hZ, j, hj, v, hv, rfl, hZs, hc, hjm, h₀, h₁⟩ := h
+  exact ⟨φ, hφ, m, hm, Z, hZ, j, hj, v, hv, rfl, hZs, hc, hjm, h₀,
+    fun hj ↦ (h₁ hj).imp fun _ hy ↦ ⟨hX hy.1, hy.2⟩⟩
+
+/-- An entry `⟪φ, m, Z, j, w⟫` with `j < m` gives the entry `⟪φ', m, Z, j + 1, v⟫` of the instance
+`φ'` of `φ` at `v`. -/
+lemma IsInductionEntry.succ {φ m Z j w : V} (hy : IsInductionEntry c X ⟪φ, m, Z, j, w⟫)
+    (hyX : ⟪φ, m, Z, j, w⟫ ∈ X') (hj : j < m) (v : V) :
+    IsInductionEntry c X' ⟪allInstance φ v, m, Z, j + 1, v⟫ := by
+  obtain ⟨φ', -, m', -, Z', -, j', -, w', -, he, hZ, hc, -, -, -⟩ := hy
+  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ : φ = φ' ∧ m = m' ∧ Z = Z' ∧ j = j' ∧ w = w' := by simpa using he
+  have h₁ := le_pair_right (allInstance φ v) ⟪m, Z, j + 1, v⟫
+  have h₂ := le_pair_right m ⟪Z, j + 1, v⟫
+  have h₃ := le_pair_right Z ⟪j + 1, v⟫
+  exact ⟨allInstance φ v, by simp, m, le_trans (by simp) h₁, Z, le_trans (by simp) (h₂.trans h₁),
+    j + 1, le_trans (by simp) (h₃.trans (h₂.trans h₁)), v,
+    le_trans (by simp) (h₃.trans (h₂.trans h₁)), rfl, hZ, hc, lt_iff_succ_le.mp hj,
+    fun h ↦ absurd h (by simp), fun _ ↦ ⟨⟪φ, m, Z, j, w⟫, hyX, by simp⟩⟩
+
 /-! ## End-sequents of embeddings -/
 
 lemma natNotMem_mem_embeddingEndSequent (d M e X : V) :
@@ -100,11 +126,13 @@ lemma embeddedFormula_mem_embeddingEndSequent (hp : p ∈ fstIdx d) :
 
 /-- The end-sequent of the embedding of `d'` with `M'`, `e'` and `X' ⊇ X` is included in `Δ` when
 `Δ` contains `natNotMem M'` and the end-sequent of the embedding of `d`, and each formula of `d'`
-is closed either to the closed form of a formula of `d` or to a formula of `Δ`. -/
+whose closed form is not hidden by `X'` is closed either to the closed form of a formula of `d` or
+to a formula of `Δ`. -/
 lemma embeddingEndSequent_subset {e' : V} (hX : X ⊆ X') (hM : natNotMem M' ∈ Δ)
     (hΔ : embeddingEndSequent d M e X ⊆ Δ)
-    (h : ∀ r ∈ fstIdx d', (∃ r' ∈ fstIdx d, nf (fvSubst ℒₒᵣ e' r) = nf (fvSubst ℒₒᵣ e r')) ∨
-      nf (fvSubst ℒₒᵣ e' r) ∈ Δ) :
+    (h : ∀ r ∈ fstIdx d', (¬∃ x ∈ X', π₁ x = nf (fvSubst ℒₒᵣ e' r)) →
+      (∃ r' ∈ fstIdx d, nf (fvSubst ℒₒᵣ e' r) = nf (fvSubst ℒₒᵣ e r')) ∨
+        nf (fvSubst ℒₒᵣ e' r) ∈ Δ) :
     embeddingEndSequent d' M' e' X' ⊆ Δ := by
   intro ψ hψ
   rcases mem_embeddingEndSequent_iff.mp hψ with rfl | ⟨r, hr, rfl⟩
@@ -112,7 +140,7 @@ lemma embeddingEndSequent_subset {e' : V} (hX : X ⊆ X') (hM : natNotMem M' ∈
   · unfold embeddedFormula hide
     split_ifs with hh
     · exact hM
-    · rcases h r hr with ⟨r', hr', hrr'⟩ | h'
+    · rcases h r hr hh with ⟨r', hr', hrr'⟩ | h'
       · have hn : ¬∃ x ∈ X, π₁ x = nf (fvSubst ℒₒᵣ e r') := by
           rintro ⟨x, hx, hxe⟩
           exact hh ⟨x, hX hx, by rw [hxe, hrr']⟩
@@ -284,7 +312,7 @@ lemma isLocallyCorrectAt_embedding_andIntro
         insert (nf (fvSubst ℒₒᵣ e r)) (embeddingEndSequent (andIntro s p q dp dq) M e X) := by
     apply embeddingEndSequent_subset (d := andIntro s p q dp dq) (M := M) (e := e) (X := X)
       (fun _ h ↦ h) (by simp [natNotMem_mem_embeddingEndSequent]) (fun _ h ↦ by simp [h])
-    intro x hx
+    intro x hx _
     rw [hd'] at hx
     rcases mem_bitInsert_iff.mp hx with rfl | hx
     · right
@@ -342,7 +370,7 @@ lemma isLocallyCorrectAt_embedding_orIntro
       (insert (nf (fvSubst ℒₒᵣ e q)) (embeddingEndSequent (orIntro s p q d') M e X)) := by
     apply embeddingEndSequent_subset (d := orIntro s p q d') (M := M) (e := e) (X := X)
       (fun _ h ↦ h) (by simp [natNotMem_mem_embeddingEndSequent]) (fun _ h ↦ by simp [h])
-    intro x hx
+    intro x hx _
     rw [hd'.1] at hx
     rcases mem_bitInsert_iff.mp hx with rfl | hx
     · right
@@ -384,7 +412,7 @@ lemma isLocallyCorrectAt_embedding_wkRule (h : IsEmbeddingCondition (wkRule s d'
   have hsub : embeddingEndSequent d' M e X ⊆ embeddingEndSequent (wkRule s d') M e X := by
     apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
       (fun _ h ↦ h)
-    intro x hx
+    intro x hx _
     left
     exact ⟨x, by simpa using hs' hx, rfl⟩
   have hE : IsEndCorrectAt (embedding (wkRule s d') M e X c) n :=
@@ -435,7 +463,7 @@ lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRul
       embeddingEndSequent d' M (sndIdx e) X ⊆ embeddingEndSequent (shiftRule s d') M e X := by
     apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
       (fun _ h ↦ h)
-    intro r hr
+    intro r hr _
     left
     exact ⟨shift ℒₒᵣ r, hsh hr, by rw [heq hr]⟩
   have hE : IsEndCorrectAt (embedding (shiftRule s d') M e X c) n :=
@@ -574,7 +602,7 @@ lemma embeddingEndSequent_allIntro_instance_subset
     · simp [max_eq_left h, natNotMem_mem_embeddingEndSequent]
   apply embeddingEndSequent_subset (d := allIntro s p d') (M := M) (e := e) (X := X)
     (fun _ h ↦ h) hM' (fun _ h ↦ by simp [h])
-  intro r hr
+  intro r hr _
   rw [hd'.1] at hr
   rcases mem_bitInsert_iff.mp hr with rfl | hr
   · right
@@ -833,7 +861,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
     rw [hpre₁ 1 rfl, endSequent_inflate, endSequent_embedding, endSequent_embedding, hE, hw]
     apply embeddingEndSequent_subset (d := exsIntro s p t d') (M := M) (e := e) (X := X)
       (fun _ h ↦ h) (by simp [natNotMem_mem_embeddingEndSequent]) (fun _ h ↦ by simp [h])
-    intro r hr
+    intro r hr _
     rw [hd'.1] at hr
     rcases mem_bitInsert_iff.mp hr with rfl | hr
     · right
@@ -845,6 +873,68 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
     (by rw [lastRule_embedding, hrule]; simp [RuleTag.existential]) hstep,
     isEndCorrectAt_of_lastRule_eq_existential (by rw [lastRule_embedding, hrule])
       (by simpa using hmem) hE₀ hE₁ n⟩
+
+lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+    (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
+    (hP : IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) (n : V) :
+    IsLocallyCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
+  by_cases hA : IsAxiom (embeddingEndSequent (exsIntro s p t d') M e X)
+  · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
+  set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
+  have hpf : IsSemiformula ℒₒᵣ 1 p := by
+    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hE := existentialFormula_exsIntro h hp
+  rw [← hD] at hE
+  have hXD : hidden D = X := by simp [D]
+  obtain ⟨hy, hyφ⟩ := entry_spec (by simpa [IsHiddenExistential, hXD] using hP.1)
+  have hX' : ∀ x ∈ insert (instanceEntry D) X,
+      IsInductionEntry c (insert (instanceEntry D) X) x := by
+    intro x hx
+    rcases mem_bitInsert_iff.mp hx with rfl | hx
+    · obtain ⟨φ, -, m, -, Z, -, j, -, w, -, hyeq, -⟩ := h.2.2.2.2.2 _ hy
+      rw [hyeq] at hy hyφ
+      have hj : j < m := by simpa [hidingEntry, hXD, hyeq] using hP.2
+      have := (h.2.2.2.2.2 _ hy).succ (X' := insert (instanceEntry D) X)
+        (mem_bitInsert_iff.mpr (Or.inr hy)) hj (witnessValue D)
+      simp only [pi₁_pair] at hyφ
+      simpa [instanceEntry, hidingEntry, hXD, hyeq, hyφ] using this
+    · exact (h.2.2.2.2.2 x hx).mono fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)
+  have hcond : IsEmbeddingCondition d' M e (insert (instanceEntry D) X) c :=
+    ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1,
+      h.2.2.2.1, le_trans (le_of_lt (by simp)) h.2.2.2.2.1, hX'⟩
+  have h₄ : (4 : V) ≤ 5 := by norm_num
+  have h₇ : (5 : V) ≤ 7 := by norm_num
+  have hrule : embeddingRule D = RuleTag.accumulation 0 := by
+    simp [D, embeddingRule, hA, lastInference, hP.1, h₄, h₇]
+  have hr : embeddingRule D ≠ RuleTag.axiomLeaf := by
+    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
+  have hpre (n : V) : embeddingPremise D n = inflate (omegaMulAdd (2 * exsIntro s p t d') 0)
+      (embedding d' M e (insert (instanceEntry D) X) c) := by
+    simp [D, embeddingPremise, lastInference, existentialPremiseAt, hP, parameterPremise,
+      premiseLevel]
+  have hinst : nf (fvSubst ℒₒᵣ e (substs1 ℒₒᵣ t p)) = π₁ (instanceEntry D) := by
+    rw [h.nf_fvSubst_substs1 hpf ht (le_of_lt (by simp)) (le_of_lt (by simp))]
+    simp [instanceEntry, hE, allInstance, qqExs, sndIdx, D, witnessValue]
+  have hsub : embeddingEndSequent d' M e (insert (instanceEntry D) X) ⊆
+      embeddingEndSequent (exsIntro s p t d') M e X := by
+    apply embeddingEndSequent_subset (d := exsIntro s p t d') (M := M) (e := e) (X := X)
+      (fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+      (fun _ h ↦ h)
+    intro r hr hh
+    rw [hd'.1] at hr
+    rcases mem_bitInsert_iff.mp hr with rfl | hr
+    · exact absurd ⟨instanceEntry D, by simp, hinst.symm⟩ hh
+    · left
+      exact ⟨r, by simpa using hr, rfl⟩
+  have hE' : IsEndCorrectAt (embedding (exsIntro s p t d') M e X c) n :=
+    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
+      (by
+        rw [premise_embedding hr, hpre, endSequent_inflate, endSequent_embedding,
+          endSequent_embedding]
+        exact hsub) n
+  exact isLocallyCorrectAt_embedding_of_inflate hr (by rw [hrule]; simp [RuleTag.accumulation])
+    (by simp [D, embeddingStep, hA, lastInference, hP]) (hpre n) (by simp) hcond hE'
 
 end PreProof
 

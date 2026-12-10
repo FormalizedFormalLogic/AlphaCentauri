@@ -297,6 +297,35 @@ lemma Lt.trichotomy (a b : V) : Lt a b ∨ a = b ∨ Lt b a := by
     change cmp b a = 0
     simp [cmp_swap a b, h]
 
+lemma cmp_eq_one_iff : cmp a b = 1 ↔ a = b := by
+  constructor
+  · exact eq_of_cmp_eq_one
+  · rintro rfl
+    exact cmp_self a
+
+lemma lt_iff (ha : a ≠ 0) (hb : b ≠ 0) : Lt a b ↔
+    Lt (exponent a) (exponent b) ∨ exponent a = exponent b ∧
+      (coefficient a < coefficient b ∨ coefficient a = coefficient b ∧ Lt (tail a) (tail b)) := by
+  simp only [Lt, cmp_eq_zero_iff ha hb, cmp_eq_one_iff]
+
+lemma zero_lt (h : b ≠ 0) : Lt 0 b := cmp_zero_left h
+
+@[simp]
+lemma not_lt_zero (a : V) : ¬Lt a 0 := by
+  rcases eq_or_ne a 0 with (rfl | ha)
+  · exact Lt.irrefl 0
+  · simp [Lt, cmp_zero_right ha]
+
+lemma Lt.ne_zero (h : Lt a b) : b ≠ 0 := by
+  rintro rfl
+  exact not_lt_zero a h
+
+lemma Lt.exponent_le (ha : a ≠ 0) (h : Lt a b) :
+    Lt (exponent a) (exponent b) ∨ exponent a = exponent b := by
+  rcases (lt_iff ha h.ne_zero).mp h with (h | ⟨h, _⟩)
+  · exact Or.inl h
+  · exact Or.inr h
+
 lemma lt_quote_iff {a b : ONote} [a.NF] [b.NF] : Lt (⌜a⌝ : V) ⌜b⌝ ↔ a < b := by
   rw [Lt, cmp_quote, ← (ONote.cmp_compares a b).eq_lt]
   rcases a.cmp b <;> simp [orderingCode]
@@ -385,12 +414,12 @@ lemma nf_iff (h : c ≠ 0) : NF c ↔
 lemma nf_oadd_iff : NF (oadd e n a) ↔ NF e ∧ NF a ∧ (a = 0 ∨ Lt (exponent a) e) := by
   simpa using nf_iff (oadd_ne_zero e n a)
 
-lemma NF.exponent (h : NF c) : NF (exponent c) := by
+lemma NF.fst (h : NF c) : NF (exponent c) := by
   rcases eq_or_ne c 0 with (rfl | hc)
   · simp
   · exact ((nf_iff hc).mp h).1
 
-lemma NF.tail (h : NF c) : NF (tail c) := by
+lemma NF.snd (h : NF c) : NF (tail c) := by
   rcases eq_or_ne c 0 with (rfl | hc)
   · simp
   · exact ((nf_iff hc).mp h).2.1
@@ -421,6 +450,160 @@ lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
         simp [Lt, cmp_quote, ht, orderingCode]
 
 end normalForm
+
+section fundamentalSequence
+
+lemma oaddPred_one (e t : V) : oaddPred e 1 t = t := by simp [oaddPred]
+
+lemma oaddPred_of_ne_one (h : n ≠ 1) (e t : V) : oaddPred e n t = oadd e (n - 1) t := by
+  simp [oaddPred, h]
+
+lemma sub_one_ne_zero_of_coefficient (h : coefficient c ≠ 1) : coefficient c - 1 ≠ 0 := by
+  intro h'
+  have := coefficient_pos c
+  have : coefficient c ≤ 1 := by simpa using h'
+  exact h (le_antisymm this (pos_iff_one_le.mp (coefficient_pos c)))
+
+lemma fundamentalSequence_zero (x : V) : fundamentalSequence x (0 : V) = ⟪0, 0⟫ := by
+  rw [fundamentalSequence_eq]
+  simp [fundamentalSequenceAux]
+
+lemma fundamentalSequence_of_tail_ne_zero (h : tail c ≠ 0) : fundamentalSequence x c =
+    ⟪π₁ (fundamentalSequence x (tail c)),
+      oadd (exponent c) (coefficient c) (π₂ (fundamentalSequence x (tail c)))⟫ := by
+  have hc : c ≠ 0 := by
+    rintro rfl
+    simp at h
+  rw [fundamentalSequence_eq]
+  simp [fundamentalSequenceAux, hc, h]
+
+lemma fundamentalSequence_of_tail_eq_zero (hc : c ≠ 0) (h : tail c = 0) : fundamentalSequence x c =
+    if π₁ (fundamentalSequence x (exponent c)) = 0 then ⟪1, oaddPred 0 (coefficient c) 0⟫
+    else if π₁ (fundamentalSequence x (exponent c)) = 1 then
+      ⟪2, oaddPred (exponent c) (coefficient c)
+        (oadd (π₂ (fundamentalSequence x (exponent c))) (x + 1) 0)⟫
+    else ⟪2, oaddPred (exponent c) (coefficient c)
+      (oadd (π₂ (fundamentalSequence x (exponent c))) 1 0)⟫ := by
+  rw [fundamentalSequence_eq]
+  simp [fundamentalSequenceAux, hc, h]
+
+lemma pi₁_fundamentalSequence_eq_zero_iff : π₁ (fundamentalSequence x c) = 0 ↔ c = 0 := by
+  induction c using ISigma1.pi1_order_induction generalizing x
+  · definability
+  case ind c ih =>
+    rcases eq_or_ne c 0 with (rfl | hc)
+    · simp [fundamentalSequence_zero]
+    simp only [hc, iff_false]
+    rcases eq_or_ne (tail c) 0 with (ht | ht)
+    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
+      split_ifs <;> simp
+    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair, ih _ (tail_lt hc)]
+      exact ht
+
+lemma pi₁_fundamentalSequence_of_ne_zero (hc : c ≠ 0) :
+    π₁ (fundamentalSequence x c) = 1 ∨ π₁ (fundamentalSequence x c) = 2 := by
+  induction c using ISigma1.pi1_order_induction generalizing x
+  · definability
+  case ind c ih =>
+    rcases eq_or_ne (tail c) 0 with (ht | ht)
+    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
+      split_ifs <;> simp
+    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair]
+      exact ih _ (tail_lt hc) ht
+
+lemma pi₁_fundamentalSequence_eq (x y c : V) :
+    π₁ (fundamentalSequence x c) = π₁ (fundamentalSequence y c) := by
+  induction c using ISigma1.pi1_order_induction generalizing x y
+  · definability
+  case ind c ih =>
+    rcases eq_or_ne c 0 with (rfl | hc)
+    · simp [fundamentalSequence_zero]
+    rcases eq_or_ne (tail c) 0 with (ht | ht)
+    · have h := ih _ (exponent_lt hc) x y
+      rw [fundamentalSequence_of_tail_eq_zero hc ht, fundamentalSequence_of_tail_eq_zero hc ht, h]
+      split_ifs <;> simp
+    · rw [fundamentalSequence_of_tail_ne_zero ht, fundamentalSequence_of_tail_ne_zero ht, pi₁_pair,
+        pi₁_pair, ih _ (tail_lt hc)]
+
+lemma fundamentalSequence_eq_of_pi₁_eq_one (h : π₁ (fundamentalSequence x c) = 1) (y : V) :
+    fundamentalSequence y c = fundamentalSequence x c := by
+  induction c using ISigma1.pi1_order_induction generalizing x y
+  · definability
+  case ind c ih =>
+    rcases eq_or_ne c 0 with (rfl | hc)
+    · simp [fundamentalSequence_zero]
+    rcases eq_or_ne (tail c) 0 with (ht | ht)
+    · rw [fundamentalSequence_of_tail_eq_zero hc ht] at h ⊢
+      rw [fundamentalSequence_of_tail_eq_zero hc ht, pi₁_fundamentalSequence_eq y x]
+      split_ifs at h ⊢ <;> simp_all
+    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair] at h
+      rw [fundamentalSequence_of_tail_ne_zero ht, fundamentalSequence_of_tail_ne_zero ht,
+        ih _ (tail_lt hc) h]
+
+lemma NF.fundamentalSequence_lt (h : NF c) (hc : c ≠ 0) (x : V) :
+    NF (π₂ (fundamentalSequence x c)) ∧ Lt (π₂ (fundamentalSequence x c)) c := by
+  induction c using ISigma1.pi1_order_induction generalizing x
+  · definability
+  case ind c ih =>
+    have hn : coefficient c ≠ 0 := (coefficient_pos c).ne'
+    rcases eq_or_ne (tail c) 0 with (ht | ht)
+    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
+      by_cases k₀ : π₁ (fundamentalSequence x (exponent c)) = 0
+      · have he : exponent c = 0 := pi₁_fundamentalSequence_eq_zero_iff.mp k₀
+        simp only [k₀, ↓reduceIte, pi₂_pair]
+        by_cases hn₁ : coefficient c = 1
+        · simpa [oaddPred_one, hn₁] using zero_lt hc
+        rw [oaddPred_of_ne_one hn₁]
+        have hn' := sub_one_ne_zero_of_coefficient hn₁
+        refine ⟨by simp [nf_oadd_iff], (lt_iff (oadd_ne_zero _ _ _) hc).mpr ?_⟩
+        simp [coefficient_oadd _ _ hn', he, pos_iff_ne_zero.mpr hn]
+      have hne : exponent c ≠ 0 := fun h' ↦ k₀ (pi₁_fundamentalSequence_eq_zero_iff.mpr h')
+      obtain ⟨hd, hdl⟩ := ih _ (exponent_lt hc) h.fst hne x
+      have key : ∀ m ≠ (0 : V), NF (oaddPred (exponent c) (coefficient c)
+          (oadd (π₂ (fundamentalSequence x (exponent c))) m 0)) ∧
+          Lt (oaddPred (exponent c) (coefficient c)
+            (oadd (π₂ (fundamentalSequence x (exponent c))) m 0)) c := by
+        intro m hm
+        have ht' : NF (oadd (π₂ (fundamentalSequence x (exponent c))) m 0) := by
+          simp [nf_oadd_iff, hd]
+        by_cases hn₁ : coefficient c = 1
+        · rw [hn₁, oaddPred_one]
+          refine ⟨ht', (lt_iff (oadd_ne_zero _ _ _) hc).mpr (Or.inl ?_)⟩
+          simpa using hdl
+        rw [oaddPred_of_ne_one hn₁]
+        have hn' := sub_one_ne_zero_of_coefficient hn₁
+        refine ⟨nf_oadd_iff.mpr ⟨h.fst, ht', Or.inr (by simpa using hdl)⟩,
+          (lt_iff (oadd_ne_zero _ _ _) hc).mpr ?_⟩
+        simp [coefficient_oadd _ _ hn', pos_iff_ne_zero.mpr hn]
+      by_cases k₁ : π₁ (fundamentalSequence x (exponent c)) = 1
+      · simpa [k₀, k₁] using key (x + 1) (by simp)
+      · simpa [k₀, k₁] using key 1 (by simp)
+    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₂_pair]
+      obtain ⟨hd, hdl⟩ := ih _ (tail_lt hc) h.snd ht x
+      have hct := ((nf_iff hc).mp h).2.2.resolve_left ht
+      refine ⟨nf_oadd_iff.mpr ⟨h.fst, hd, ?_⟩, (lt_iff (oadd_ne_zero _ _ _) hc).mpr ?_⟩
+      · rcases eq_or_ne (π₂ (fundamentalSequence x (tail c))) 0 with (h₀ | h₀)
+        · exact Or.inl h₀
+        · rcases hdl.exponent_le h₀ with (h' | h')
+          · exact Or.inr (h'.trans hct)
+          · exact Or.inr (h' ▸ hct)
+      · simp [coefficient_oadd _ _ hn, hdl]
+
+lemma NF.fundamentalSequence_cases (h : NF c) (x : V) :
+    fundamentalSequence x c = ⟪0, 0⟫ ∨ ∃ d, (fundamentalSequence x c = ⟪1, d⟫ ∨
+      fundamentalSequence x c = ⟪2, d⟫) ∧ NF d ∧ Lt d c := by
+  rcases eq_or_ne c 0 with (rfl | hc)
+  · exact Or.inl (fundamentalSequence_zero x)
+  right
+  use π₂ (fundamentalSequence x c)
+  refine ⟨?_, h.fundamentalSequence_lt hc x⟩
+  rcases pi₁_fundamentalSequence_of_ne_zero (x := x) hc with (h₁ | h₁)
+  · left
+    rw [← h₁, pair_unpair]
+  · right
+    rw [← h₁, pair_unpair]
+
+end fundamentalSequence
 
 end OrdinalNotation
 

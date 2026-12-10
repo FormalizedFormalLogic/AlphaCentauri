@@ -754,7 +754,7 @@ lemma termSubstVec_qVec_qVec (hv : IsSemitermVec L l n v) (hw : IsSemitermVec L 
     termSubstVec_cons (by simp) (by rcases hv.lh; exact hv.termBShiftVec.isUTerm)]
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp
-  · have hi : i < len v := by simpa using hi
+  · replace hi : i < len v := by simpa using hi
     simp [nth_termSubstVec hv.termBShiftVec.isUTerm hi,
       nth_termBShiftVec hv.isUTerm hi,
       nth_termBShiftVec (hw.termSubstVec hv).isUTerm hi,

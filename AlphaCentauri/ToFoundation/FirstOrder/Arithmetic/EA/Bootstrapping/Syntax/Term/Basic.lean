@@ -146,8 +146,8 @@ private lemma phi_iff (C : V) (t : V) :
       L.IsFunc k f ∧ k = len v ∧ (∀ i < k, v.[i] ∈ C) ∧ t = ^func k f v) where
   mp := by
     rintro (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hkf, hk, hv, rfl⟩)
-    · disj 1; exact ⟨z, lt_succ_iff_le.mpr <| by simp, rfl⟩
-    · disj 2; exact ⟨x, lt_succ_iff_le.mpr <| by simp, rfl⟩
+    · disj 1; use z; simp
+    · disj 2; use x; simp
     · disj 3; exact ⟨k, by simp, f, by simp, v, by simp, hkf, hk, hv, rfl⟩
   mpr := by
     unfold Phi
@@ -271,8 +271,11 @@ lemma two_iff : IsUTermVec L 2 v ↔ ∃ t₁ t₂, IsUTerm L t₁ ∧ IsUTerm L
   constructor
   · intro h
     rcases eq_doubleton_of_len_eq_two.mp h.lh.symm with ⟨t₁, t₂, rfl⟩
-    exact ⟨t₁, t₂, by simpa using h.nth (show 0 < 2 by simp),
-      by simpa using h.nth (show 1 < 2 by simp), rfl⟩
+    use t₁, t₂
+    and_intros
+    · simpa using h.nth (show 0 < 2 by simp)
+    · simpa using h.nth (show 1 < 2 by simp)
+    · rfl
   · rintro ⟨t₁, t₂, h₁, h₂, rfl⟩
     exact ⟨by simp [one_add_one_eq_two],
       by simp [lt_two_iff_le_one, le_one_iff_eq_zero_or_one, h₁, h₂]⟩
@@ -1113,7 +1116,7 @@ lemma resultVec_cons (hw : IsUTermVec L k w) (ht : IsUTerm L t) :
     c.resultVec L param (k + 1) (t ∷ w) = c.result L param t ∷ c.resultVec L param k w :=
   nth_ext (by simp [hw, hw.adjoin ht]) (by
     intro i hi
-    have hi : i < k + 1 := by simpa [hw.adjoin ht, resultVec_lh] using hi
+    replace hi : i < k + 1 := by simpa [hw.adjoin ht, resultVec_lh] using hi
     rw [c.nth_resultVec L param (hw.adjoin ht) hi]
     rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
     · simp
@@ -1370,7 +1373,7 @@ lemma IsSemiterm.func : IsSemiterm L n (^func k f v) ↔ L.IsFunc k f ∧ IsSemi
       simp only [hf, h.isUTerm, termBV_func]
       apply listMaxss_le_iff.mpr
       intro i hi
-      have hi : i < k := by simpa [hf, h.isUTerm] using hi
+      replace hi : i < k := by simpa [hf, h.isUTerm] using hi
       simpa [hf, h.isUTerm, hi] using (h.nth hi).bv⟩
 
 @[simp]

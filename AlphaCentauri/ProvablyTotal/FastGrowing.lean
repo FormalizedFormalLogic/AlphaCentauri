@@ -41,8 +41,10 @@ theorem provablyTotal_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
       OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0)
   · intro V _ _ v
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le hn
-    obtain ⟨y, hy⟩ := (models_fastGrowingTotal_iff o).mp (consequence_iff'.mp
-      (Theory.Proof.sound (ISigma.provable_fastGrowingTotal hn ho h)) V) (v 0)
+    have hT : ∀ x : V, ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y := by
+      simpa [fastGrowingTotal, models_iff, OrdinalNotation.quote_def, numeral_eq_natCast] using
+        consequence_iff'.mp (Theory.Proof.sound (ISigma.provable_fastGrowingTotal hn ho h)) V
+    obtain ⟨y, hy⟩ := hT (v 0)
     use y
     rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
       Semiformula.eval_substs, fastGrowing_defined.iff]

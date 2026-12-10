@@ -1053,6 +1053,18 @@ lemma tprovable_instFormula_qqAll_iff (hq : (ℒₒᵣ).IsSemisentence (n + 1) q
   rw [e]
   exact tprovable_all_iff_all B _ ⨀ h₁
 
+/-- A true internal $\Delta_0$ sentence is internally provable. -/
+lemma provable_of_boundedSatisfied (hp : (ℒₒᵣ).IsSemisentence 0 p) (hpb : IsBounded p)
+    (h : BoundedSatisfied (dec 0) p) : Provable T p := by
+  have h₁ := (tprovable_instFormula_iff (T := T) hp.isSemiformula).mpr <|
+    provable_iff_psat_of_isBounded p p hpb 0 (by simp) (by simp) hp
+  have h₂ : T.internalize V ⊢ psatF (assignment 0) p := by
+    have := tprovable_subst_numeral_of_sigma1 (T := T) psatDef (w := ![0, p]) (by simpa using h)
+    rwa [numeral_vec_two, ← psatF, ← assignment_zero] at this
+  have e : (instFormula 0 p hp.isSemiformula).val = p :=
+    subst_eq_self_of_le hp.isSemiformula (by simp) le_rfl (by simp)
+  simpa [e] using tprovable_iff_provable.mp (K_right h₁ ⨀ h₂)
+
 end formulaDisquotation
 
 /-! ## The internal T-schema for prenex $\Sigma_1$ partial truth -/

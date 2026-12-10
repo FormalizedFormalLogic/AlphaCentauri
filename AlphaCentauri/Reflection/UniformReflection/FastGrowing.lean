@@ -83,7 +83,13 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     replace h := (Semiformula.eval_allClosure.mp h) ![x]
     simp only [LogicalConnective.HomClass.map_iff, LogicalConnective.Prop.iff_eq] at h
     rw [← h]
-    simp [fastGrowingGraph, quote_def, numeral_eq_natCast]
+    generalize ONote.omegaTower (k + 1) 1 = o
+    rw [Semiformula.eval_ex]
+    apply exists_congr
+    intro y
+    rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
+      Semiformula.eval_substs, fastGrowing_defined.iff]
+    simp [quote_def, numeral_eq_natCast]
   have h₀ : 𝗜𝚺 (k + 1) ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ ψ) := by
     apply complete.{0}
     intro W _ _
@@ -135,6 +141,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     use y
     rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
       Semiformula.eval_substs, fastGrowing_defined.iff]
+    generalize ONote.omegaTower (k + 1) 1 = o at hy ⊢
     simpa [quote_def, numeral_eq_natCast] using hy
   set x := v 0
   have hrfn : V ⊧/![] ((𝗜𝚺 (k + 1)).uniformReflectionSchema φ.val) :=

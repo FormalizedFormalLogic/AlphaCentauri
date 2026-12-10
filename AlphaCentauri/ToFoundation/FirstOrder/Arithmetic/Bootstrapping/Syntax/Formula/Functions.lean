@@ -47,7 +47,7 @@ lemma subst_subst_qVec_fvarVec (hZ : IsSemiformula ℒₒᵣ (m + 1) Z) (ht : Is
   rw [nth_termSubstVec h₂.isUTerm hi]
   rcases zero_or_succ i with rfl | ⟨i, rfl⟩
   · simp [qVec]
-  · have hi : i < m := by simpa using hi
+  · replace hi : i < m := by simpa using hi
     simp [nth_qVec_succ h₃ hi, nth_fvarVec m i hi]
 
 lemma substs1_subst_qVec (hw : IsSemitermVec L j 0 w)
@@ -62,7 +62,7 @@ lemma substs1_subst_qVec (hw : IsSemitermVec L j 0 w)
   rw [nth_termSubstVec h₂.isUTerm hi]
   rcases zero_or_succ i with rfl | ⟨i, rfl⟩
   · simp [qVec]
-  · have hi : i < j := by simpa using hi
+  · replace hi : i < j := by simpa using hi
     rw [qVec, nth_adjoin_succ, hw.lh, nth_termBShiftVec hw.isUTerm hi,
       termBShift_zero (hw.nth hi), termSubst_eq_self (hw.nth hi) (by simp)]
     simp
@@ -213,7 +213,7 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
       ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
           (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
     exact hor _ _ h₁ h₂ ih₁ ih₂
-  · have h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
+  · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
     have hw : IsSemitermVec L 2 1 (?[^&(g (^∀ p₁)), ^#(0 : V)] : V) :=
       isSemitermVec_fvar_bvar _
     have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁) :=
@@ -223,7 +223,7 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
         (by simp only [le_sup_iff, f]; right; simp [qqAll])
         (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
     exact hall _ h₁ this
-  · have h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
+  · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
     have hw : IsSemitermVec L 2 1 (?[^&(g (^∃ p₁)), ^#(0 : V)] : V) :=
       isSemitermVec_fvar_bvar _
     have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁) :=
@@ -670,7 +670,7 @@ lemma substs1_qqExss {t q v r : V} (ht : IsSemiterm ℒₒᵣ 0 t) (hq : IsSemif
       intro i hi
       rcases zero_or_succ i with rfl | ⟨i, rfl⟩
       · simp [qVec, hvb 0 (by simp)]
-      · have hi : i < r + 1 := by simpa using hi
+      · replace hi : i < r + 1 := by simpa using hi
         rw [qVec, nth_adjoin_succ, hv'l, nth_termBShiftVec hv'u hi]
         rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
         · simp [hv'b i hir, hvb (i + 1) (by simpa using hir)]

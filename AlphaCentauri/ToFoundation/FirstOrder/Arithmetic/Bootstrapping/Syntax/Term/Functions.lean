@@ -155,7 +155,7 @@ lemma qVec_congr (hw : IsUTermVec L k w) (hw' : IsUTermVec L k' w')
   intro i hi
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp [qVec]
-  · have hi : i < m := by simpa using hi
+  · replace hi : i < m := by simpa using hi
     simp only [qVec, nth_adjoin_succ]
     rw [nth_termBShiftVec hw (lt_of_lt_of_le hi hk), nth_termBShiftVec hw' (lt_of_lt_of_le hi hk'),
       H i hi]
@@ -420,7 +420,7 @@ lemma eq_bvar_zero_of_termSubst_qVec_eq (hw : IsSemitermVec L n m w)
   rcases ht.case with (⟨z, hz, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
   · rcases zero_or_succ z with rfl | ⟨z, rfl⟩
     · rfl
-    · have hz : z < len w := by simpa [hw.lh] using hz
+    · replace hz : z < len w := by simpa [hw.lh] using hz
       rw [termSubst_bvar, qVec, nth_adjoin_succ, nth_termBShiftVec (hw.lh ▸ hw.isUTerm) hz] at h
       exact absurd h (termBShift_ne_bvar_zero (hw.nth (hw.lh ▸ hz)).isUTerm)
   · rw [termSubst_fvar] at h
@@ -446,7 +446,7 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
     rcases zero_or_succ z with rfl | ⟨z, rfl⟩
     · simp only [termSubst_bvar, qVec, nth_adjoin_zero] at h
       exact absurd h.symm (termBShift_ne_bvar_zero hu)
-    · have hz : z < n := by simpa using hz
+    · replace hz : z < n := by simpa using hz
       simp [nth_bvarVec 0 n z hz]
   · intro x u _ _
     simp

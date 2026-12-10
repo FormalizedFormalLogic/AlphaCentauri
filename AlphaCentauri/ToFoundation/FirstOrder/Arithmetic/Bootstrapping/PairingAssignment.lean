@@ -110,7 +110,7 @@ private lemma phi_iff (C pr : V) :
       pr = ⟪pb, xs⟫ ∧ ∃ bs < C, bs = ⟪b, s⟫ ∧ bs ∈ C) := by
   constructor
   · rintro (⟨a, rfl, h⟩ | ⟨x, b, s, rfl, hC⟩)
-    · left; exact ⟨a, by simp, rfl, h⟩
+    · left; use a; simp [h]
     · have hpb : ppair x b ≤ ⟪ppair x b, x ∷ s⟫ := le_pair_left _ _
       have hxs : x ∷ s ≤ ⟪ppair x b, x ∷ s⟫ := le_pair_right _ _
       right

@@ -647,8 +647,6 @@ lemma lt_of_fundamentalSequence_eq_succ {p : V} (hc : NF c) (hp : fundamentalSeq
         · right
           rw [← oadd_exponent_coefficient_tail hd₀, h₁, h₂, h₄]
 
-lemma eq_pair_of_pi₁_eq {s j : V} (h : π₁ s = j) : s = ⟪j, π₂ s⟫ := by rw [← h, pair_unpair]
-
 lemma ne_zero_of_fundamentalSequence_eq_limit (h : fundamentalSequence x c = ⟪2, d⟫) : d ≠ 0 := by
   replace h : π₁ (fundamentalSequence x c) = 2 ∧ π₂ (fundamentalSequence x c) = d := by simp [h]
   rw [← h.2]
@@ -678,7 +676,7 @@ lemma exists_lt_fundamentalSequence_of_limit {l : V} (hc : NF c)
     have hn : coefficient c ≠ 0 := (coefficient_pos c).ne'
     rcases eq_or_ne d 0 with (rfl | hd₀)
     · use 0, le_rfl
-      exact zero_lt (ne_zero_of_fundamentalSequence_eq_limit (eq_pair_of_pi₁_eq (hl' 0)))
+      exact zero_lt (ne_zero_of_fundamentalSequence_eq_limit (by rw [← hl' 0, pair_unpair]))
     rcases eq_or_ne (tail c) 0 with (ht | ht)
     · have hk (x : V) : π₁ (fundamentalSequence x (exponent c)) ≠ 0 := by
         intro hk

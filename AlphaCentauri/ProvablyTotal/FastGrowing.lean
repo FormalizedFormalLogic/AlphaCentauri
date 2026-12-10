@@ -60,12 +60,12 @@ lemma progressive_returns : Progressive (Returns : V → Prop) := by
         · obtain ⟨y', hy'⟩ := hb _ hd hdγ y (⟪γ, l⟫ ∷ r) y
           use y'
           apply Reaches.of_step
-          rw [step_of_succ (eq_pair_of_pi₁_eq h₁)]
+          rw [step_of_succ (d := π₂ (fundamentalSequence y γ)) (by rw [← h₁, pair_unpair])]
           exact hy'
         · obtain ⟨y', hy'⟩ := hb _ hd hdγ 1 (⟪γ, l⟫ ∷ r) y
           use y'
           apply Reaches.of_step
-          rw [step_of_limit (eq_pair_of_pi₁_eq h₂)]
+          rw [step_of_limit (d := π₂ (fundamentalSequence y γ)) (by rw [← h₂, pair_unpair])]
           exact hy'
       obtain ⟨y', hy'⟩ := hstep
       use l, y'

@@ -604,14 +604,6 @@ lemma omegaTower_NF {a : ONote} (ha : a.NF) (c : ℕ) : (omegaTower c a).NF := b
   | zero => simpa using ha
   | succ c ih => rw [omegaTower_succ]; exact @NF.oadd_zero _ _ ih
 
-lemma exists_eq_ofNat_of_lt_omegaTower_one {o : ONote} (h : o.NF) (hlt : o < omegaTower 1 1) :
-    ∃ c : ℕ, o = ofNat c := by
-  have : o.repr < ω := by simpa [lt_def, omegaTower_succ] using hlt
-  obtain ⟨c, hc⟩ := Ordinal.lt_omega0.mp this
-  use c
-  have := h
-  exact repr_inj.mp (by simpa using hc)
-
 /-- The **diagonal tower**: `0, 1, ω, ω^ω, …`. -/
 def tower (i : ℕ) : ONote := omegaTower i 0
 

@@ -90,8 +90,11 @@ lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜�
     (hα : α.NF) (hlt : α < ONote.omegaTower (k + 1) 1) : P ⌜α⌝ := by
   induction k generalizing m P α with
   | zero =>
-    obtain ⟨c, rfl⟩ := ONote.exists_eq_ofNat_of_lt_omegaTower_one hα hlt
-    clear hα hlt
+    obtain ⟨c, hc⟩ :=
+      Ordinal.lt_omega0.mp (by simpa [ONote.lt_def, ONote.omegaTower_succ] using hlt)
+    have := hα
+    obtain rfl : α = ONote.ofNat c := ONote.repr_inj.mp (by simpa using hc)
+    clear hα hlt hc this
     induction c using Nat.strong_induction_on with
     | _ c ih =>
       apply h _ ((nf_quote _).mpr inferInstance)

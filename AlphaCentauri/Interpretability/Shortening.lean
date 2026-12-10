@@ -241,7 +241,7 @@ end
 
 namespace ISigma0
 
-/-- `𝗣𝗔⁻` interprets `𝗣𝗔⁻ + F` for every finite set `F` of axioms of
+/-- `𝗣𝗔⁻` interprets `𝗣𝗔⁻ ∪ F` for every finite set `F` of axioms of
 `𝗜𝚫₀`.
 - [HP98, Lemma V.5.11] -/
 noncomputable abbrev interpretationOfFinite {F : ArithmeticTheory} (hF : F ⊆ 𝗜𝚺₀)

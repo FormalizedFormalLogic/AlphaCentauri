@@ -30,7 +30,7 @@ section formalized
 
 variable (T : ArithmeticTheory) [T.Δ₁]
 
-/-- The sentence saying that `T + ψ` is interpretable in `T + φ`.
+/-- The sentence saying that `T ∪ {ψ}` is interpretable in `T ∪ {φ}`.
 - [Vis90, §5.5] -/
 noncomputable def _root_.FFL.FirstOrder.ArithmeticTheory.interpretability
     (φ ψ : ArithmeticSentence) : ArithmeticSentence :=

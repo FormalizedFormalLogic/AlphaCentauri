@@ -32,7 +32,7 @@ section existence
 variable {T : ArithmeticTheory} [T.Δ₁] [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T] (φ : ArithmeticSentence)
 
 omit [Theory.Δ₁.Sentential T] in
-/-- The consistency of `T + φ` follows from `T + ¬Pr(¬φ)`. -/
+/-- The consistency of `T ∪ {φ}` follows from `T ∪ {∼T.standardProvability (∼φ)}`. -/
 lemma weakerThan_union_con_union_singleton :
     T ∪ (T ∪ {φ}).Con ⪯ T ∪ {∼T.standardProvability (∼φ)} :=
   Arithmetic.weakerThan_of_models.{0} _ _ fun (V : Type) _ _ ↦ by
@@ -60,8 +60,8 @@ lemma provable_union_singleton_of_provable_union_singleton {σ χ : ArithmeticSe
     (h.toDerivable.of_ss fun _ hp ↦ Theory.Δ₁Class.mem_union.mpr (Or.inl hp)).toProvable
   exact provable_of_provable_imp_of_provable h₁ (internalize_provability hχ)
 
-/-- In every model of `𝗜𝚺₁`, `T + φ` is interpretable in
-`T + ¬Pr(¬φ)`.
+/-- In every model of `𝗜𝚺₁`, `T ∪ {φ}` is interpretable in
+`T ∪ {∼T.standardProvability (∼φ)}`.
 - [Vis90, §6.2.2.1] -/
 theorem interpretable_union_singleton_neg_standardProvability_neg :
     Interpretable V (T ∪ {∼T.standardProvability (∼φ)}) (T ∪ {φ}) := by
@@ -78,7 +78,7 @@ theorem interpretable_union_singleton_neg_standardProvability_neg :
     provable_translate_henkinTranslation (T ∪ {φ}) T hπ.of_ofWeakerThan hp hf
 
 /-- The arithmetical form of `J5`, the formalized interpretation existence lemma:
-`T + ¬Pr(¬φ)` interprets `T + φ`.
+`T ∪ {∼T.standardProvability (∼φ)}` interprets `T ∪ {φ}`.
 - [Vis90, §6.2.2.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_consistency :
     𝗜𝚺₁ ⊢ T.interpretability (∼T.standardProvability (∼φ)) φ :=

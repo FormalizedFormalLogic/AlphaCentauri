@@ -24,7 +24,7 @@ open Bootstrapping
 variable {T : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] [Entailment.Consistent T]
 
 /-- A consistent theory with a `𝚫₁` axiomatization does not interpret
-`𝗜𝚺₁ + T.Con`.
+`𝗜𝚺₁ ∪ T.Con`.
 - [HP98, Lemma III.4.8] -/
 theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
   constructor

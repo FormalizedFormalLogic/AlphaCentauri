@@ -24,7 +24,7 @@ open Entailment FirstOrder FirstOrder.Arithmetic
 
 variable {α : Type*}
 
-/-- The provability logic of `𝗜𝚺₁` relative to `𝗜𝚺₁ + Con(𝗣𝗔)` is `𝐀`.
+/-- The provability logic of `𝗜𝚺₁` relative to `𝗜𝚺₁ ∪ 𝗣𝗔.Con` is `𝐀`.
 - [AB05, Example 63] -/
 theorem provabilityLogic_ISigma1_add_con_Peano_eq_A :
     (𝗜𝚺₁).provabilityLogicRelativeTo (𝗜𝚺₁ ∪ 𝗣𝗔.Con) (α := α) = 𝐀 := by

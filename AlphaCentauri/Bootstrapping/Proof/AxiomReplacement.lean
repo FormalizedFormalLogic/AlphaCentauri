@@ -10,10 +10,10 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
 
 /-!
-# Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by false blocks
+# Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$
 
-Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by blocks of existential quantifiers
-with false instances.
+Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by sentences whose negations are
+adjoined to the end-sequent, and by blocks of existential quantifiers with false instances.
 -/
 
 @[expose] public section
@@ -99,6 +99,17 @@ theorem exists_isAxiomReplacement {n : ℕ} {p : V} (hp : p ∈ (𝗜𝚺n).Δ�
   · obtain ⟨m, hm, Z, hZ, hM, hd⟩ := exists_derivable_prenexInductionAxiom h
     exact ⟨_, hd, Or.inr ⟨m, hm, Z, hZ, hM, rfl⟩⟩
 
+lemma IsAxiomReplacement.isSentence_neg {n : ℕ} {p q : V} (h : IsAxiomReplacement n p q) :
+    (ℒₒᵣ).IsSentence (neg ℒₒᵣ q) := by
+  apply Language.IsSemisentence.neg_iff.mpr
+  rcases h.2 with ⟨hp, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩
+  · obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff _).mp hp
+    exact Language.IsSentence.quote σ
+  · have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
+      simpa [add_assoc, one_add_one_eq_two] using hM.isSemisentence_prenexInductionMatrix
+    apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simpa using hq.1))
+    rw [shift_qqAlls hq.1.isUFormula, hq.shift_eq]
+
 theorem IsAxiomReplacement.isFalseBlock {n k : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1)] (hn : n ≤ k)
     {p q : V} (h : IsAxiomReplacement n p q) : IsFalseBlock k 3 (neg ℒₒᵣ q) := by
   rcases h.2 with ⟨hp, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩
@@ -161,6 +172,68 @@ lemma admitsFalseBlockReplacement_ElementaryArithmetic [V↓[ℒₒᵣ] ⊧* �
         isFalseBlock_neg_quote_expAxiom⟩
 
 end AxiomReplacement
+
+section ReplacementSet
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {T : ArithmeticTheory} [T.Δ₁] {R : V → V → Prop}
+
+/-- Given a $\Sigma_1$ relation `R` assigning to every axiom of the internal `T` a replacement whose
+negation is a sentence, below any code `d` there is a set of such negations, closed under the shift,
+that contains the negation of a replacement of each axiom of `T` below `d`. -/
+lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R) (hex : ∀ p ∈ T.Δ₁Class, ∃ q, R p q)
+    (hsen : ∀ p q, R p q → (ℒₒᵣ).IsSentence (neg ℒₒᵣ q)) (d : V) :
+    ∃ a : V, IsFormulaSet ℒₒᵣ a ∧ setShift ℒₒᵣ a = a ∧ (∀ e ∈ a, ∃ p q, R p q ∧ e = neg ℒₒᵣ q) ∧
+      ∀ p ≤ d, p ∈ T.Δ₁Class → ∃ q, R p q ∧ neg ℒₒᵣ q ∈ a := by
+  obtain ⟨s, hs, hsP⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun p : V ↦ p ∈ T.Δ₁Class)
+    (by definability) (d + 1)
+  obtain ⟨F, hF, rfl, hFR⟩ := sigmaOne_skolem
+    (R := fun x y : V ↦ ∃ q, y = neg ℒₒᵣ q ∧ R x q) (by definability) (s := s) fun x hx ↦ by
+      obtain ⟨q, hq⟩ := hex x <|
+        (hsP x (exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hx) hs))).mp hx
+      exact ⟨_, q, rfl, hq⟩
+  have hmem : ∀ e ∈ range F, ∃ p q, R p q ∧ e = neg ℒₒᵣ q := by
+    intro e he
+    obtain ⟨x, hx⟩ := mem_range_iff.mp he
+    obtain ⟨q, rfl, hq⟩ := hFR x e hx
+    exact ⟨x, q, hq, rfl⟩
+  have hs' : ∀ e ∈ range F, (ℒₒᵣ).IsSentence e := by
+    intro e he
+    obtain ⟨p, q, hq, rfl⟩ := hmem e he
+    exact hsen p q hq
+  use range F
+  and_intros
+  · intro e he
+    exact (hs' e he).isSemiformula
+  · apply mem_ext
+    intro y
+    rw [mem_setShift_iff]
+    exact ⟨fun ⟨x, hx, hy⟩ ↦ by rwa [hy, (hs' x hx).shift_eq], fun hy ↦
+      ⟨y, hy, ((hs' y hy).shift_eq).symm⟩⟩
+  · exact hmem
+  · intro p hp hpT
+    obtain ⟨y, hy⟩ := mem_domain_iff.mp ((hsP p (lt_succ_iff_le.mpr hp)).mpr hpT)
+    obtain ⟨q, rfl, hq⟩ := hFR p y hy
+    exact ⟨q, hq, mem_range_iff.mpr ⟨p, hy⟩⟩
+
+/-- A derivation `d` from the internal $\mathsf{I}\Sigma_n$ yields a cut-free derivation in pure
+logic of its end-sequent together with the negations of finitely many replacements of axioms.
+- [HP98, Section I.4(a)] -/
+theorem Derivation.exists_cutFreeDerivable_ISigma {n : ℕ} {d : V} (hd : Derivation 𝗜𝚺n d) :
+    ∃ a : V, (∀ e ∈ a, ∃ p q, IsAxiomReplacement n p q ∧ e = neg ℒₒᵣ q) ∧
+      CutFreeDerivable (∅ : Theory ℒₒᵣ) (fstIdx d ∪ a) := by
+  obtain ⟨a, ha, hsa, hmem, hax⟩ := exists_replacementSet (T := 𝗜𝚺n) inferInstance
+    (fun _ hp ↦ exists_isAxiomReplacement hp) (fun _ _ h ↦ h.isSentence_neg) d
+  use a
+  and_intros
+  · exact hmem
+  · apply Derivable.cutFree
+    apply Derivation.derivable_union_of_replacement ha hsa _ hd
+    intro p hp hpT
+    obtain ⟨q, hq, hqa⟩ := hax p hp hpT
+    exact ⟨q, hqa, hq.1⟩
+
+end ReplacementSet
 
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

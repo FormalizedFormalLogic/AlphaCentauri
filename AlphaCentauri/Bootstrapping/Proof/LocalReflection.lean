@@ -38,37 +38,18 @@ private lemma exists_falseBlock_set (hT : AdmitsFalseBlockReplacement T V k) (d 
       ∀ p ≤ d, p ∈ T.Δ₁Class →
         ∃ q, neg ℒₒᵣ q ∈ a ∧ Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ q) ({p} : V)) := by
   obtain ⟨R, hRdef, hRex, hR⟩ := hT
-  obtain ⟨s, hs, hsP⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun p : V ↦ p ∈ T.Δ₁Class)
-    (by definability) (d + 1)
-  have hsd : ∀ x ∈ s, x ≤ d ∧ x ∈ T.Δ₁Class := by
-    intro x hx
-    have hx' : x < d + 1 := exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hx) hs)
-    exact ⟨lt_succ_iff_le.mp hx', (hsP x hx').mp hx⟩
-  obtain ⟨F, hF, rfl, hFR⟩ := sigmaOne_skolem
-    (R := fun x y : V ↦ ∃ q, y = neg ℒₒᵣ q ∧ R x q) (by definability)
-    (s := s) fun x hx ↦ by
-      obtain ⟨q, hq⟩ := hRex x (hsd x hx).2
-      exact ⟨_, q, rfl, hq⟩
-  have hmem : ∀ e ∈ range F, IsFalseBlock k 3 e := by
-    intro e he
-    obtain ⟨x, hx⟩ := mem_range_iff.mp he
-    obtain ⟨q, rfl, hq⟩ := hFR x e hx
-    exact (hR x q hq).2
-  use range F
+  obtain ⟨a, ha, hsa, hmem, hax⟩ :=
+    exists_replacementSet hRdef hRex (fun p q h ↦ (hR p q h).2.isSentence) d
+  use a
   and_intros
+  · exact ha
+  · exact hsa
   · intro e he
-    exact (hmem e he).isFormula
-  · apply mem_ext
-    intro y
-    rw [mem_setShift_iff]
-    exact ⟨fun ⟨x, hx, hy⟩ ↦ by rwa [hy, (hmem x hx).isSentence.shift_eq], fun hy ↦
-      ⟨y, hy, ((hmem y hy).isSentence.shift_eq).symm⟩⟩
-  · exact hmem
+    obtain ⟨p, q, hq, rfl⟩ := hmem e he
+    exact (hR p q hq).2
   · intro p hp hpT
-    obtain ⟨y, hy⟩ := mem_domain_iff.mp ((hsP p (lt_succ_iff_le.mpr hp)).mpr hpT)
-    obtain ⟨q, rfl, hq⟩ := hFR p y hy
-    use q
-    exact ⟨mem_range_iff.mpr ⟨p, hy⟩, (hR p q hq).1⟩
+    obtain ⟨q, hq, hqa⟩ := hax p hp hpT
+    exact ⟨q, hqa, (hR p q hq).1⟩
 
 /-- In a model of $\mathsf{I}\Sigma^+_{k+1}$, a prenex $\Pi_{k+3}$ formula holds of
 `v` if the internal `T`, each of whose axioms has a replacement by a false block, proves its

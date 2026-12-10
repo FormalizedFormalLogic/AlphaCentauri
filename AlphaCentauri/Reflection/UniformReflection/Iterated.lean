@@ -1,7 +1,8 @@
 module
 
-public import AlphaCentauri.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
+public import AlphaCentauri.Reflection.UniformReflection.Induction
+public import AlphaCentauri.Reflection.UniformReflection.Internal
 
 @[expose] public section
 /-!
@@ -17,6 +18,8 @@ it is the tower of iterated consistency.
 open scoped FFL.FirstOrder.Bounding
 
 namespace FFL.FirstOrder.Arithmetic
+
+open FFL.Entailment Bootstrapping
 
 variable {T : ArithmeticTheory} [T.Δ₁]
 
@@ -50,10 +53,75 @@ lemma iterUniformReflection_succ (m : ℕ) :
       T.iterUniformReflection n m ∪
         𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] (T.iterUniformReflection n m) := rfl
 
+lemma weakerThan_iterUniformReflection (m : ℕ) : T ⪯ T.iterUniformReflection n m := by
+  induction m with
+  | zero => exact WeakerThan.ofSubset le_rfl
+  | succ m ih => exact ih.trans (WeakerThan.ofSubset Set.subset_union_left)
+
 end
 
+variable [𝗜𝚺₁ ⪯ T]
+
+lemma provable_iterUniformReflection_one_iff_provable_iterCon (m : ℕ) {V : Type}
+    [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : V) :
+    Provable (T.iterUniformReflection 1 m) x ↔ Provable (T.iterCon m) x := by
+  induction m generalizing V x with
+  | zero => rfl
+  | succ m ih =>
+    set U := T.iterUniformReflection 1 m
+    have : 𝗜𝚺₁ ⪯ U := WeakerThan.trans ‹_› (weakerThan_iterUniformReflection T 1 m)
+    have hU : 𝗜𝚺₁ ⪯ T.iterUniformReflection 1 (m + 1) :=
+      WeakerThan.trans ‹_› (weakerThan_iterUniformReflection T 1 (m + 1))
+    have hT : 𝗜𝚺₁ ⪯ T.iterCon (m + 1) := WeakerThan.trans ‹_› (weakerThan_iterCon (m + 1))
+    have hcon : 𝗜𝚺₁ ⊢ U.consistent.val 🡘 (T.iterCon m).consistent.val := by
+      apply Arithmetic.complete.{0}
+      intro W _ hW
+      have : W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := hW
+      simpa [models_iff, Theory.Consistent] using (ih (⌜(⊥ : ArithmeticSentence)⌝ : W)).not
+    have hUT : T.iterUniformReflection 1 (m + 1) ⊢ (T.iterCon m).consistent.val := by
+      have h : U ∪ U.Con ⊢ U.consistent.val := by_axm <| Set.mem_union_right _ rfl
+      have h' : U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U ⊢ U.consistent.val :=
+        (uniformReflectionOn_Pi_one_equiv_con (T := U)).symm.le.pbl h
+      exact K_left (hU.pbl hcon) ⨀ h'
+    have hTU : T.iterCon (m + 1) ⊢ U.consistent.val := by
+      have h : T.iterCon (m + 1) ⊢ (T.iterCon m).consistent.val :=
+        by_axm <| Set.mem_union_right _ rfl
+      exact K_right (hT.pbl hcon) ⨀ h
+    have hUU : Theory.Δ₁Class (V := V) U ⊆ Theory.Δ₁Class (T.iterUniformReflection 1 (m + 1)) := by
+      intro q hq
+      exact (Theory.Δ₁Class.mem_union (T := U)
+        (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mpr <| Or.inl hq
+    have hTT : Theory.Δ₁Class (V := V) (T.iterCon m) ⊆ Theory.Δ₁Class (T.iterCon (m + 1)) := by
+      intro q hq
+      exact (Theory.Δ₁Class.mem_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mpr <| Or.inl hq
+    constructor
+    · intro hx
+      apply Derivable.of_forall_provable _ hx
+      intro p hp hpf
+      have hp' : p ∈ Theory.Δ₁Class U ∨
+          p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U) :=
+        Theory.Δ₁Class.mem_union.mp hp
+      rcases hp' with hp | hp
+      · exact Derivable.of_ss hTT <| (ih p).mp <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
+      · have h := (Derivation.provable_union_singleton_iff _).mp
+          (provable_union_con_of_mem_uniformReflectionOn_Pi1 hp)
+        exact provable_of_provable_imp_of_provable (Derivable.of_ss hTT ((ih _).mp h))
+          (internalize_provability hTU)
+    · intro hx
+      apply Derivable.of_forall_provable _ hx
+      intro p hp hpf
+      have hp' : p ∈ Theory.Δ₁Class (T.iterCon m) ∨ p ∈ Theory.Δ₁Class (T.iterCon m).Con :=
+        Theory.Δ₁Class.mem_union.mp hp
+      rcases hp' with hp | hp
+      · exact Derivable.of_ss hUU <| (ih p).mpr <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
+      · rw [(Derivation.mem_deltaClass_singleton_iff _ p).mp hp]
+        exact internalize_provability hUT
+
 /-- Iterated uniform $\Pi_1$ reflection is iterated consistency. -/
-axiom iterUniformReflection_one_equiv_iterCon [𝗜𝚺₁ ⪯ T] (m : ℕ) :
-    T.iterUniformReflection 1 m ≊ T.iterCon m
+theorem iterUniformReflection_one_equiv_iterCon (m : ℕ) :
+    T.iterUniformReflection 1 m ≊ T.iterCon m := by
+  apply Equiv.iff.mpr
+  intro σ
+  simpa using provable_iterUniformReflection_one_iff_provable_iterCon m (⌜σ⌝ : ℕ)
 
 end FFL.FirstOrder.Arithmetic

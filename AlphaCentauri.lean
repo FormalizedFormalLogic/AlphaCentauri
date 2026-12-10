@@ -116,6 +116,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
+public import AlphaCentauri.Model.AgreeUpTo
 public import AlphaCentauri.Model.BSigma
 public import AlphaCentauri.Model.Basic
 public import AlphaCentauri.Model.DefinableElements

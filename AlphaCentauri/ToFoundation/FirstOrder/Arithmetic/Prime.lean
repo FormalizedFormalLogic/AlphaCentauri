@@ -16,6 +16,27 @@ namespace Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic
 
+section PeanoMinus
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+
+@[simp]
+lemma natCast_dvd_natCast {m n : ℕ} : (m : V) ∣ n ↔ m ∣ n := by
+  simpa using (Defined.sigmaZero_absolute V (dvd_defined (V := ℕ)) dvd_defined ![m, n]).symm
+
+@[simp]
+lemma isPrime_natCast_iff {p : ℕ} : IsPrime (p : V) ↔ p.Prime := by
+  have h : IsPrime p ↔ p.Prime := by
+    constructor
+    · rintro ⟨h₁, h₂⟩
+      exact Nat.prime_def.mpr ⟨h₁, fun m hm ↦ h₂ m (le_of_dvd (by omega) hm) hm⟩
+    · intro hp
+      exact ⟨hp.one_lt, fun b _ hd ↦ (Nat.prime_def.mp hp).2 b hd⟩
+  simpa [h] using
+    (Defined.sigmaZero_absolute V (isPrime_defined (V := ℕ)) isPrime_defined ![p]).symm
+
+end PeanoMinus
+
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
   {a b c d n o o' p p' q q' x y z T T' u v : V}
 
@@ -104,11 +125,6 @@ lemma IsPrime.eq_of_sub_one_div_two_eq (hp : IsPrime p) (hp' : IsPrime p')
   · exact (htwo hp' (h.symm.trans hzero)).symm
   · exact htwo hp (h.trans hzero)
   · rw [← tsub_add_cancel_of_le (hle hp), ← tsub_add_cancel_of_le (hle hp'), hp2, hp2', h]
-
-lemma isPrime_natCast {p : ℕ} (hp : p.Prime) : IsPrime (p : V) := by
-  have h : IsPrime p := ⟨hp.one_lt, fun b hb hd ↦ (Nat.prime_def.mp hp).2 b hd⟩
-  simpa using (Defined.sigmaZero_absolute (V := V) (isPrime_defined (V := ℕ))
-    (isPrime_defined (V := V)) ![p]).mp h
 
 namespace IsPrimePower
 

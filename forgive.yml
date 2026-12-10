@@ -40,6 +40,12 @@ declaration:
   FFL.FirstOrder.Arithmetic.not_provablyTotal_fastGrowing_ISigma:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+  FFL.FirstOrder.Arithmetic.provablyTotalFunctions_Peano:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+  FFL.FirstOrder.Arithmetic.not_provablyTotal_fastGrowingε₀_Peano:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
   FFL.FirstOrder.Arithmetic.uniformReflection_of_parameterFreeInduction:
     forgive:
       # Quoted by Bek99 from Beklemishev 1997 without proof.
@@ -55,22 +61,22 @@ declaration:
       - FFL.FirstOrder.Arithmetic.not_provable_bezout_IOpen_greatestCommonDivisor
   FFL.FirstOrder.Arithmetic.not_provable_IOpen_allClosure:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   FFL.FirstOrder.not_provable_irrationalSqrtTwo_IOpen:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   FFL.FirstOrder.Arithmetic.IOpen_strictlyWeakerThan_IOpen_bezout:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   HahnSeries.isRealClosed_lex:
     forgive:
       - HahnSeries.isRealClosed_lex
   FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen
-  FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen:
+  FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   OpenPredicate.openInduction_iff_integerPart:
     forgive:
       - OpenPredicate.openInduction_iff_integerPart
@@ -87,19 +93,19 @@ declaration:
       - FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   FFL.FirstOrder.Arithmetic.not_provable_fermatLastTheoremCaseOne_IOpen_of_models_ZRing:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   FFL.FirstOrder.not_provable_fermatLastTheoremCaseOne_seven_IOpen:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   FFL.FirstOrder.exists_not_provable_fermatLastTheoremCaseOne_IOpen:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   FFL.FirstOrder.Arithmetic.provable_univCl_IOpen_iff:
     forgive:
-      - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   HahnSeries.factorialIntegerPartSubring.induction:
     forgive:
       - HahnSeries.isRealClosed_lex

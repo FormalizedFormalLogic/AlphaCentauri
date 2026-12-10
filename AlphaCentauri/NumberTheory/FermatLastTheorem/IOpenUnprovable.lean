@@ -38,7 +38,7 @@ lemma not_provable_fermatLastTheoremCaseOne_IOpen_of_models_ZRing {M : Type} [OR
     [M↓[ℒₒᵣ] ⊧* ZRing] {r : ℕ} (hr₀ : 0 < r) (hr : r < n) {x y z w : M}
     (h : x ^ n + y ^ n = z ^ n) (hxyz : x * y * z = w * n + r) :
     𝗜𝗢𝗽𝗲𝗻 ⊬ fermatLastTheoremCaseOne n := by
-  obtain ⟨W, _, hW, ⟨Θ⟩⟩ := exists_embedding_models_IOpen M
+  obtain ⟨W, _, hW, ⟨Θ⟩⟩ := exists_models_IOpen_embedding_of_models_ZRing M
   intro hp
   have hC : ∀ a b c : W, a ^ n + b ^ n = c ^ n → (n : W) ∣ a * b * c := by
     simpa [models_iff, fermatLastTheoremCaseOne, numeral_eq_natCast] using

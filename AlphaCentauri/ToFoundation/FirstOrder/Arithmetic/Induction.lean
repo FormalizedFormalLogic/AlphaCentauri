@@ -64,6 +64,23 @@ lemma models_Peano_iff {V : Type*} [ORingStructure V] :
       have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s := inferInstance
       exact Semantics.modelsSet_iff.mp this (Or.inr ⟨φ, hφ 𝚺, rfl⟩)
 
+lemma Peano.exists_provable_ISigma {σ : ArithmeticSentence} (h : 𝗣𝗔 ⊢ σ) : ∃ s, 𝗜𝚺 s ⊢ σ := by
+  obtain ⟨U, hU, hfin, hσ⟩ := Entailment.Compact.finite_provable h
+  have hlevel : ∀ τ ∈ U, ∃ s, τ ∈ 𝗜𝚺⁺ s := by
+    intro τ hτ
+    rcases hU hτ with hτ | ⟨φ, -, rfl⟩
+    · use 0
+      exact Or.inl hτ
+    · obtain ⟨s, hs⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] φ
+      use s
+      exact Or.inr ⟨φ, hs 𝚺, rfl⟩
+  choose! S hS using hlevel
+  use hfin.toFinset.sup S
+  have hsub : U ⊆ 𝗜𝚺⁺ (hfin.toFinset.sup S) := by
+    intro τ hτ
+    exact IBroadSigma_subset_mono (Finset.le_sup (hfin.mem_toFinset.mpr hτ)) (hS τ hτ)
+  exact (ISigma_equiv_IBroadSigma _).symm.le.pbl <| (Entailment.WeakerThan.ofSubset hsub).pbl hσ
+
 /-! ## Least witnesses of total $\Delta_1$ relations -/
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

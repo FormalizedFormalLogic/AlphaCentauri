@@ -34,18 +34,21 @@ declaration:
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi
+  FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma:
     forgive:
-      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk
   FFL.FirstOrder.Arithmetic.not_provablyTotal_fastGrowing_ISigma:
     forgive:
-      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_Peano:
     forgive:
-      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk
   FFL.FirstOrder.Arithmetic.not_provablyTotal_fastGrowingε₀_Peano:
     forgive:
-      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk
   FFL.FirstOrder.Arithmetic.uniformReflection_of_parameterFreeInduction:
     forgive:
       # Quoted by Bek99 from Beklemishev 1997 without proof.

@@ -3,7 +3,10 @@ module
 public import AlphaCentauri.Model.Basic
 public import AlphaCentauri.Schemata.ParameterFreeInduction
 public import AlphaCentauri.ProvablyTotal.Basic
+public import AlphaCentauri.ProvablyTotal.FastGrowing
 public import AlphaCentauri.ProvablyTotal.Parikh
+public import AlphaCentauri.ProvablyTotal.Parsons
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
@@ -25,7 +28,7 @@ Growth rates of provably total functions of fragments of arithmetic.
 
 namespace FFL.FirstOrder.Arithmetic
 
-open _root_.FFL.Entailment Semiformula
+open _root_.FFL.Entailment Semiformula ArithmeticTheory
 open Semantics (modelsSet_iff)
 
 variable {k : ℕ}
@@ -58,11 +61,43 @@ axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n : ℕ) (hn : 1 �
     (𝗜𝚺 n ∪ 𝗜ᶠ 𝚷 (n + 1)).provablyTotalFunctions k =
       ONote.extendedGrzegorczyk (ONote.omegaTower (n + 1) 2) k
 
+/-- For `1 ≤ n`, every function in the extended Grzegorczyk class of `ONote.omegaTower n 1` is
+`𝗜𝚺 n`-provably total.
+- [Som95, Corollary 6.6] -/
+lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
+    ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k ⊆ (𝗜𝚺 n).provablyTotalFunctions k := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hle : 𝗜𝚺₁ ⪯ 𝗜𝚺 (m + 1) := ISigma_weakerThan_of_le hn
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 (m + 1) := BSigma_weakerThan_ISigma.trans hle
+  intro f hf
+  induction hf with
+  | @base k f hf =>
+    rcases k with _ | _ | k
+    · exact hf.elim
+    · obtain ⟨β, hβ, hβo, rfl⟩ := hf
+      exact provablyTotal_iff_isProvablyTotalFunction.mp
+        (provablyTotal_fastGrowing_ISigma hn hβ hβo)
+    · exact hf.elim
+  | zero | succ | proj _ | add | sub | mul | «exp» =>
+    apply provablyTotalFunctions_subset hle
+    rw [provablyTotalFunctions_ISigma1]
+    exact Nat.Primrec'.prim_iff.mpr (by primrec)
+  | comp _ _ ihg ihh => exact ihg.comp ihh
+  | boundedRec _ _ _ _ ihf ihg _ => exact ihf.primitiveRecursion ihg
+
+/-- For `1 ≤ n`, every `𝗜𝚺 n`-provably total function is in the extended Grzegorczyk class of
+`ONote.omegaTower n 1`.
+- [Som95, Corollary 6.6] -/
+axiom provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn : 1 ≤ n) :
+    (𝗜𝚺 n).provablyTotalFunctions k ⊆ ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
+
 /-- The provably total functions of `𝗜𝚺 n`, for `1 ≤ n`, are the extended
 Grzegorczyk class of `ONote.omegaTower n 1`.
 - [Som95, Corollary 6.6] -/
-axiom provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
-    (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
+theorem provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
+    (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k :=
+  (provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk n hn).antisymm
+    (extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma n hn)
 
 /-- For `1 ≤ n`, `ONote.fastGrowing (ONote.omegaTower n 1)` is not provably total in `𝗜𝚺 n`.
 - [Som95, Proposition 5.1] -/
@@ -70,11 +105,11 @@ theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
     ¬(𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing (ONote.omegaTower n 1) (v 0) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺 (m + 1) := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le (by omega))
-  rw [ArithmeticTheory.provablyTotal_iff_isProvablyTotalFunction,
-    ← ArithmeticTheory.mem_provablyTotalFunctions,
-    provablyTotalFunctions_ISigma _ hn]
+  intro h
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
-  exact ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
+  apply ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
+  apply provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk _ hn
+  exact provablyTotal_iff_isProvablyTotalFunction.mp h
 
 /-- The provably total functions of `𝗣𝗔` are the union of the extended Grzegorczyk
 classes of `ONote.omegaTower n 1`.

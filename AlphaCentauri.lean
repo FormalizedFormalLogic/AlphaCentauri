@@ -187,6 +187,7 @@ public import AlphaCentauri.Schemata.ZRing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.BitRelation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Normalization
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PairingAssignment
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PrenexDisjunction

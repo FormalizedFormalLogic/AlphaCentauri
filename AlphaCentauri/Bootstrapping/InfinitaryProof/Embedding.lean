@@ -130,18 +130,26 @@ lemma cutRank_inflate (β p : V) : cutRank (inflate β p) = cutRank p := by simp
 lemma accumulationRank_inflate (β p : V) : accumulationRank (inflate β p) = accumulationRank p := by
   simp [inflate]
 
+/-- Raising a pre-proof with ordinal tag `ω · a + c'` below `ω · b + j` gives the ordinal tag
+`ω · b + j`. -/
+lemma ordinalTag_inflate_omegaMulAdd (hα : ordinalTag q = omegaMulAdd a c')
+    (h : a < b ∨ a = b ∧ c' < j) : ordinalTag (inflate (omegaMulAdd b j) q) = omegaMulAdd b j := by
+  have hs := shows_descend (c := c') (j := j) h
+  rw [← hα] at hs
+  simpa using hs.2.2.2
+
 lemma isProper_inflate (hq : IsProper q) (hα : ordinalTag q = omegaMulAdd a c')
     (h : a < b ∨ a = b ∧ c' < j) (hc : c' ≤ natBound (endSequent q)) :
     IsProper (inflate (omegaMulAdd b j) q) ∧
       ordinalTag (inflate (omegaMulAdd b j) q) = omegaMulAdd b j := by
   have hs := shows_descend (c := c') (j := j) h
   rw [← hα, ← omegaMulAdd_add_one, ← hα] at hs
-  constructor
-  · simp only [inflate, isProper_accumulation, hq, and_true, IsAccumulationCondition,
+  use by
+    simp only [inflate, isProper_accumulation, hq, and_true, IsAccumulationCondition,
       endSequent_accumulation_zero]
     rw [hs.2.2.2]
     exact hs.mono hc
-  · simpa using hs.2.2.2
+  exact ordinalTag_inflate_omegaMulAdd hα h
 
 /-- The proper embedding of a derivation `d'` below `d`, raised to `ω * (2 * d)`, is proper with
 ordinal tag `ω * (2 * d)`. -/

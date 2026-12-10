@@ -578,6 +578,18 @@ lemma isStepCorrectAt_of_shows (h₀ : lastRule p ≠ RuleTag.axiomLeaf)
   · intro _ _
     exact h
 
+lemma isStepCorrectAt_of_shows_existential (h₅ : fstIdx (lastRule p) = 5)
+    (h : Shows (lastStep p) (addTerm (ordinalTag (premise p n)) 0 2) (stepBase p) (ordinalTag p)) :
+    IsStepCorrectAt p n := by
+  unfold IsStepCorrectAt
+  and_intros
+  · intro h'
+    simp [h', RuleTag.axiomLeaf] at h₅
+  · intro _
+    exact h
+  · intro _ h'
+    exact absurd h₅ h'
+
 lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
     (h₀ : endSequent (premise p 0) ⊆ insert (complement A) (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert A (endSequent p)) (n : V) : IsEndCorrectAt p n := by

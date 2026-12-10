@@ -994,6 +994,9 @@ lemma stepDown_omegaMulAdd_zero (p n : V) :
 lemma nf_omegaMulAdd (p q : V) : NF (omegaMulAdd p q) :=
   nf_addTerm_zero (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q
 
+lemma omegaMulAdd_add_one (p q : V) : addTerm (omegaMulAdd p q) 0 1 = omegaMulAdd p (q + 1) := by
+  simp [omegaMulAdd, addTerm_add_one]
+
 lemma stepDown_omegaMulAdd_succ (p q n : V) :
     stepDown n (omegaMulAdd p (q + 1)) = omegaMulAdd p q :=
   stepDown_addTerm_succ (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q n

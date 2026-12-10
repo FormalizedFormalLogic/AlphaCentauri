@@ -26,7 +26,7 @@ namespace PreProof
 
 open EmbeddingData
 
-variable {c i k m n s t A D p q r α Γ : V}
+variable {c d e i k m n s t A D M X p q r α Γ : V}
 
 /-! ## Rule tags of cuts -/
 
@@ -209,6 +209,11 @@ lemma lastStep_accumulation (m s p : V) : lastStep (accumulation m s p) = s := b
 lemma lastStep_cut (k A p q : V) :
     lastStep (cut k A p q) = identity (addTerm (ordinalTag p) 0 1) := by
   simp [cut, lastStep_node, lastStepStep]
+
+@[simp]
+lemma lastStep_embedding (d M e X c : V) :
+    lastStep (embedding d M e X c) = embeddingStep ⟪d, M, e, X, c⟫ := by
+  simp [embedding, lastStep_node, lastStepStep]
 
 /-! ## Immediate subproofs -/
 
@@ -429,6 +434,13 @@ lemma premise_cut (k A p q n : V) : premise (cut k A p q) n = if n = 1 then q el
   rw [premise_node, premiseStep]
   split_ifs <;> simp_all
 
+lemma premise_embedding (h : embeddingRule ⟪d, M, e, X, c⟫ ≠ RuleTag.axiomLeaf) (n : V) :
+    premise (embedding d M e X c) n = embeddingPremise ⟪d, M, e, X, c⟫ n := by
+  rw [← lastRule_embedding] at h
+  rw [embedding] at h ⊢
+  rw [premise_node, premiseStep]
+  simp [h]
+
 /-! ## Local correctness -/
 
 open OrdinalNotation StepDownArgument
@@ -615,6 +627,14 @@ lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     isStepCorrectAt_of_shows (by simp [hk', RuleTag.axiomLeaf, RuleTag.cut]) (by simp [hk']) hstep,
     isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk']) (by simpa using hsub₀)
       (by simpa using hsub₁) n⟩
+
+lemma isLocallyCorrectAt_embedding_of_isAxiom (hA : IsAxiom (embeddingEndSequent d M e X)) (n : V) :
+    IsLocallyCorrectAt (embedding d M e X c) n := by
+  apply isLocallyCorrectAt_of_lastRule_eq_axiomLeaf
+  · simp [embeddingRule, hA]
+  · simpa using hA
+  · rw [ordinalTag_embedding, lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    simp [zero_lt]
 
 end PreProof
 

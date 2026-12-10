@@ -27,7 +27,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace PreProof
 
-variable {c d e i m t w x A B D M N P X β : V}
+variable {a b c c' d d' e i j m q t w x A B D M N P X β : V}
 
 /-! ## The data of an embedding -/
 
@@ -119,6 +119,40 @@ instance inflate_definable : 𝚺ᴬ₁-Function₂ (inflate : V → V → V) :=
 @[simp]
 lemma ordinalTag_inflate (β p : V) : ordinalTag (inflate β p) = top (descend (ordinalTag p) β) := by
   simp [inflate]
+
+@[simp]
+lemma endSequent_inflate (β p : V) : endSequent (inflate β p) = endSequent p := by simp [inflate]
+
+@[simp]
+lemma cutRank_inflate (β p : V) : cutRank (inflate β p) = cutRank p := by simp [inflate]
+
+@[simp]
+lemma accumulationRank_inflate (β p : V) : accumulationRank (inflate β p) = accumulationRank p := by
+  simp [inflate]
+
+lemma isProper_inflate (hq : IsProper q) (hα : ordinalTag q = omegaMulAdd a c')
+    (h : a < b ∨ a = b ∧ c' < j) (hc : c' ≤ natBound (endSequent q)) :
+    IsProper (inflate (omegaMulAdd b j) q) ∧
+      ordinalTag (inflate (omegaMulAdd b j) q) = omegaMulAdd b j := by
+  have hs := shows_descend (c := c') (j := j) h
+  rw [← hα, ← omegaMulAdd_add_one, ← hα] at hs
+  constructor
+  · simp only [inflate, isProper_accumulation, hq, and_true, IsAccumulationCondition,
+      endSequent_accumulation_zero]
+    rw [hs.2.2.2]
+    exact hs.mono hc
+  · simpa using hs.2.2.2
+
+/-- The embedding of a derivation `d'` below `d` with the data of `D`, raised to `ω * (2 * d)`, is
+proper. -/
+lemma isProper_inflate_embedding (hd : d' < d) (h : IsProper (embedding d' M e X c)) :
+    IsProper (inflate (omegaMulAdd (2 * d) 0) (embedding d' M e X c)) := by
+  apply (isProper_inflate h (a := 2 * d' + 1) (c' := 0) (by simp [omegaMulAdd_of_ne_zero]) _
+    (by simp)).1
+  left
+  calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
+    _ = 2 * (d' + 1) := by grind
+    _ ≤ 2 * d := by gcongr; exact lt_iff_succ_le.mp hd
 
 /-! ## Membership of values of terms in `N` -/
 

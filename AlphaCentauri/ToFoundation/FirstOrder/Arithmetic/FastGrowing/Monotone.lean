@@ -332,6 +332,53 @@ lemma FastGrowing.of_stepsDown (hβ : NF β) (hn : n ≠ 0) (hsd : StepsDown n �
   · have hn' : 1 ≤ n := pos_iff_one_le.mp (pos_iff_ne_zero.mpr hn)
     exact (dominates_of_stepsDown le_rfl le_rfl hn' hβ hab hsd (embeds_zero_left 0)).reaches h
 
+/-- If $F_\alpha$ is total then so is $F_\beta$ for every normal form $\beta < \alpha$.
+- [Som95, Proposition 5.4] -/
+lemma FastGrowing.total_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α)
+    (htot : ∀ x, ∃ y, FastGrowing α x y) (x : V) : ∃ y, FastGrowing β x y := by
+  obtain ⟨Y, hY⟩ := htot (x + β + 1)
+  obtain ⟨Z, -, hZ⟩ := FastGrowing.of_stepsDown hβ (by simp)
+    (stepsDown_of_lt hα hβ h (le_trans le_add_self le_self_add)) hY
+  obtain ⟨X, -, hX⟩ := FastGrowing.mono hβ (le_trans le_self_add le_self_add) hZ
+  use X
+
+/-- If $K = F_\alpha(k)$ with $k \ge 3$ and `α` steps down at `k` to $\beta + 1$, then
+$F_\beta(k) < K$, and $F_\beta(k') < K$ for every $k' \le F_\beta(k)$.
+- [Fre15, Lemma 3.9] -/
+lemma FastGrowing.lt_of_stepsDown_succ {K : V} (hα : NF α) (hβ : NF β) (hk : 3 ≤ k)
+    (hsd : StepsDown k α (addTerm β 0 1)) (hK : FastGrowing α k K) :
+    ∃ z < K, FastGrowing β k z ∧ ∀ k' ≤ z, ∃ y < K, FastGrowing β k' y := by
+  have hsucc : NF (addTerm β 0 1) := by
+    obtain ⟨i, hi⟩ := hsd
+    simpa [hi] using (hα.stepDownIterate k i).1
+  have hk₀ : k ≠ 0 := by
+    rintro rfl
+    simp at hk
+  obtain ⟨Z, hZK, hZ⟩ := FastGrowing.of_stepsDown hsucc hk₀ hsd hK
+  have hfs := fundamentalSequence_addTerm_zero hβ hsucc k
+  have hsd₁ : stepDown k (addTerm β 0 1) = β := by simp [stepDown, hfs]
+  replace hZ := (fastGrowing_iff_of_succ (by simp [hfs])).mp hZ
+  rw [hsd₁] at hZ
+  obtain ⟨X, hXZ, hX⟩ := FastGrowingIterate.mono hβ le_rfl 
+    (show 0 + 1 + 1 + 1 ≤ k by rwa [zero_add, one_add_one_eq_two, two_add_one_eq_three]) hZ
+  obtain ⟨z₁, h₁, hX⟩ := fastGrowingIterate_succ_iff.mp hX
+  obtain ⟨z₂, h₂, hX⟩ := fastGrowingIterate_succ_iff.mp hX
+  obtain ⟨z₃, h₃, hX⟩ := fastGrowingIterate_succ_iff.mp hX
+  obtain rfl := fastGrowingIterate_zero_iff.mp hX
+  have hz₁ : z₁ ≠ 0 := (lt_of_lt_of_le (pos_iff_ne_zero.mpr hk₀) h₁.le).ne'
+  have hz₂ : z₂ ≠ 0 := (lt_of_lt_of_le (pos_iff_ne_zero.mpr hz₁) h₂.le).ne'
+  have hz₂K : z₂ < K := lt_of_lt_of_le (h₃.lt hz₂) (hXZ.trans hZK)
+  use z₁
+  and_intros
+  · exact lt_trans (h₂.lt hz₁) hz₂K
+  · exact h₁
+  · intro k' hk'
+    obtain ⟨y, hy, h'⟩ := FastGrowing.mono hβ hk' h₂
+    use y
+    and_intros
+    · exact lt_of_le_of_lt hy hz₂K
+    · exact h'
+
 end OrdinalNotation
 
 end FFL.FirstOrder.Arithmetic

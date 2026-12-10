@@ -437,6 +437,70 @@ lemma stepsDown_stepDown_of_le (hα : NF α) (hmn : m ≤ n) : StepsDown n α (s
 
 end bachmann
 
+section lt
+
+lemma NF.stepDownIterate (hα : NF α) (n i : V) :
+    NF (OrdinalNotation.stepDownIterate n α i) ∧ (OrdinalNotation.stepDownIterate n α i = α ∨
+      Lt (OrdinalNotation.stepDownIterate n α i) α) := by
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp [hα]
+  case succ i ih =>
+    obtain ⟨hnf, hle⟩ := ih
+    rw [stepDownIterate_succ]
+    rcases eq_or_ne (OrdinalNotation.stepDownIterate n α i) 0 with (h₀ | h₀)
+    · rw [h₀, OrdinalNotation.stepDown_zero]
+      rw [h₀] at hle
+      exact ⟨nf_zero, hle⟩
+    obtain ⟨hnf', hlt⟩ := hnf.stepDown h₀ n
+    use hnf'
+    right
+    rcases hle with (h | h)
+    · exact Eq.subst (motive := fun x ↦
+        Lt (OrdinalNotation.stepDown n (OrdinalNotation.stepDownIterate n α i)) x) h hlt
+    · exact hlt.trans h
+
+lemma StepsDown.eq_or_lt (h : StepsDown n α β) (hα : NF α) : β = α ∨ Lt β α := by
+  obtain ⟨i, rfl⟩ := h
+  exact (hα.stepDownIterate n i).2
+
+lemma eq_or_lt_stepDown_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α) (hn : β ≤ n) :
+    β = stepDown n α ∨ Lt β (stepDown n α) := by
+  have hα₀ : α ≠ 0 := h.ne_zero
+  rcases pi₁_fundamentalSequence_of_ne_zero (x := n) hα₀ with (h₁ | h₂)
+  · exact (lt_of_fundamentalSequence_eq_succ hα (fundamentalSequence_eq_stepDown h₁) hβ h).symm
+  have h₂' : π₁ fundamentalSequence 0 α = 2 := by rw [pi₁_fundamentalSequence_eq 0 n, h₂]
+  obtain ⟨x, hx, hlt⟩ :=
+    exists_lt_fundamentalSequence_of_limit hα (fundamentalSequence_eq_stepDown h₂') hβ h
+  have hsd := (stepsDown_stepDown_of_le hα (le_trans hx hn)).stepDown
+    (hα.stepDown hα₀ x).2.ne.symm
+  right
+  rcases hsd.eq_or_lt (hα.stepDown hα₀ n).1 with (e | e)
+  · rwa [← e]
+  · exact Lt.trans hlt e
+
+/-- Every normal form `β` below a normal form `α` is reached from `α` by step-downs at any `n`
+at least the code of `β`. -/
+lemma stepsDown_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α) (hn : β ≤ n) : StepsDown n α β := by
+  have hP : 𝚺ᴬ₁-Predicate fun i : V ↦ ¬Lt β (stepDownIterate n α i) := by definability
+  obtain ⟨i₀, hi₀⟩ := stepsDown_zero n α
+  have h₀ : ¬Lt β (stepDownIterate n α i₀) := by
+    rw [hi₀]
+    exact not_lt_zero β
+  obtain ⟨i, hi, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 hP h₀
+  rcases zero_or_succ i with (rfl | ⟨j, rfl⟩)
+  · simp only [stepDownIterate_zero] at hi
+    exact absurd h hi
+  have hj : Lt β (stepDownIterate n α j) := not_not.mp <| hmin j (by simp)
+  rw [stepDownIterate_succ] at hi
+  use j + 1
+  rw [stepDownIterate_succ]
+  rcases eq_or_lt_stepDown_of_lt (hα.stepDownIterate n j).1 hβ hj hn with (e | e)
+  · exact e.symm
+  · exact absurd e hi
+
+end lt
+
 end OrdinalNotation
 
 end FFL.FirstOrder.Arithmetic

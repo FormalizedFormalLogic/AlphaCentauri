@@ -17,7 +17,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
 
-variable {P : V → Prop} {β γ d : V} {m : ℕ}
+variable {P : V → Prop} {γ d : V} {m : ℕ}
 
 /-- `P` holds at every normal form below `γ`. -/
 def Below (P : V → Prop) (γ : V) : Prop := ∀ δ, NF δ → Lt δ γ → P δ
@@ -45,14 +45,7 @@ lemma jump_definable (hP : 𝚷ᴬ_[m + 1].DefinablePred P) : 𝚷ᴬ_[m + 2].De
   have : 𝚺ᴬ_[m + 2].DefinablePred (Below P) := hB.of_lt (by simp)
   have : 𝚷ᴬ_[m + 2].DefinablePred (Below P) := hB.of_lt (by simp)
   unfold jump
-  apply Bounding.HierarchySymbol.Definable.all
-  apply Bounding.HierarchySymbol.Definable.imp
-  · definability
-  apply Bounding.HierarchySymbol.Definable.imp
-  · definability
-  apply Bounding.HierarchySymbol.Definable.imp
-  · definability
-  · definability
+  definability
 
 lemma below_addTerm [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (hd : jump P d)
     (hγ : NF γ) (hadm : ∀ k ≠ 0, NF (addTerm γ d k)) (hb : Below P γ) (k : V) :
@@ -89,24 +82,22 @@ lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m +
   intro k hk
   exact nf_addTerm_of_lt hγ hadm hd hdβ hk
 
-lemma progressive_quote_ofNat (h : Progressive P) (c : ℕ) : P ⌜ONote.ofNat c⌝ := by
-  induction c using Nat.strong_induction_on with
-  | _ c ih =>
-    apply h _ ((nf_quote _).mpr inferInstance)
-    intro δ hδ hlt
-    obtain ⟨i, hi, rfl⟩ := exists_eq_quote_ofNat_of_lt hδ hlt
-    exact ih i hi
-
 /-- In models of $\mathsf{I}\Sigma_n$, a progressive $\Pi_{m + 1}$ predicate holds at every
 notation below $\omega_{k + 1}$ in normal form, provided $m + k \le n$.
-- [Som95, Theorem 4.1] -/
-theorem Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (k : ℕ) {m : ℕ}
+- [Som95, Theorem 4.1(a)] -/
+lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (k : ℕ) {m : ℕ}
     (hmk : m + k ≤ n) (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {α : ONote}
     (hα : α.NF) (hlt : α < ONote.omegaTower (k + 1) 1) : P ⌜α⌝ := by
   induction k generalizing m P α with
   | zero =>
     obtain ⟨c, rfl⟩ := ONote.exists_eq_ofNat_of_lt_omegaTower_one hα hlt
-    exact progressive_quote_ofNat h c
+    clear hα hlt
+    induction c using Nat.strong_induction_on with
+    | _ c ih =>
+      apply h _ ((nf_quote _).mpr inferInstance)
+      intro δ hδ hlt
+      obtain ⟨i, hi, rfl⟩ := exists_eq_quote_ofNat_of_lt hδ hlt
+      exact ih i hi
   | succ k ih =>
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := mod_ISigma_of_le (s₂ := n) (by omega)
     cases α with
@@ -116,10 +107,10 @@ theorem Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜�
       have he : NF (⌜e⌝ : V) := (nf_quote e).mpr hα.fst
       have hj : jump P (⌜e⌝ : V) := ih (by omega) (jump_definable hP) (progressive_jump hP h)
         hα.fst (ONote.lt_of_oadd_lt_oadd_one hlt)
-      have hb := below_addTerm hP hj nf_zero (by
-        intro k hk
-        simpa [addTerm_zero_left hk] using nf_oadd_iff.mpr ⟨he, nf_zero, Or.inl rfl⟩)
-        (below_zero P) (((c : ℕ) : V) + 1)
+      have hadm (k : V) (hk : k ≠ 0) : NF (addTerm 0 (⌜e⌝ : V) k) := by
+        rw [addTerm_zero_left hk]
+        exact nf_oadd_iff.mpr ⟨he, nf_zero, Or.inl rfl⟩
+      have hb := below_addTerm hP hj nf_zero hadm (below_zero P) (((c : ℕ) : V) + 1)
       rw [addTerm_zero_left (by simp)] at hb
       apply hb _ ((nf_quote _).mpr hα)
       have hlt' : ONote.oadd e c a < ONote.oadd e (c + 1) 0 :=

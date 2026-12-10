@@ -21,12 +21,10 @@ variable {n : ℕ} {o : ONote}
 
 namespace OrdinalNotation.FastGrowing
 
-section
-
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `Returns γ` states that the machine started from any stack `⟪γ, k⟫ ∷ r` and argument `x`
-reaches the stack `r`, so the iterates of $F_\gamma$ are total. -/
+reaches the stack `r`. -/
 def Returns (γ : V) : Prop := ∀ k r x : V, ∃ y, Reaches ⟪⟪γ, k⟫ ∷ r, x⟫ ⟪r, y⟫
 
 lemma returns_definable : 𝚷ᴬ_[2].DefinablePred (Returns : V → Prop) := by
@@ -80,26 +78,20 @@ lemma progressive_returns : Progressive (Returns : V → Prop) := by
   use y
   exact hy.trans (Reaches.of_step (by simpa using Reaches.refl _))
 
-/-- For $n \ge 1$ and $o < \omega_n$, $F_o$ is total in models of $\mathsf{I}\Sigma_n$. -/
-lemma exists_fastGrowing_of_lt_omegaTower [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (hn : 1 ≤ n) (ho : o.NF)
-    (h : o < ONote.omegaTower n 1) (x : V) : ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  exact Progressive.quote_of_lt_omegaTower (n := k + 1) k (m := 1) (by omega) returns_definable
-    progressive_returns ho h 1 0 x
-
-end
-
 end OrdinalNotation.FastGrowing
 
 /-- For $n \ge 1$ and $o < \omega_n$, $\mathsf{I}\Sigma_n \vdash F_o\downarrow$.
-- [Som95, Proposition 5.1, Theorem 4.1] -/
+- [Som95, Proposition 5.1, Theorem 4.1(a), Lemma 4.4] -/
 theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONote.omegaTower n 1) :
     𝗜𝚺 n ⊢ fastGrowingTotal o := by
   apply complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
   apply (models_fastGrowingTotal_iff o).mpr
-  exact OrdinalNotation.FastGrowing.exists_fastGrowing_of_lt_omegaTower hn ho h
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  exact OrdinalNotation.Progressive.quote_of_lt_omegaTower (V := V) (n := k + 1) k (m := 1)
+    (by omega) OrdinalNotation.FastGrowing.returns_definable
+    OrdinalNotation.FastGrowing.progressive_returns ho h 1 0
 
 /-- The $\Sigma_1$ formula defining the graph of $F_o$. -/
 def fastGrowingGraph (o : ONote) : 𝚺ᴬ₁.Semisentence 2 :=

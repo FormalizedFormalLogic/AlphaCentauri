@@ -106,7 +106,7 @@ private lemma phi_iff (C d : V) :
     · disj 8; exact ⟨s, d', rfl, h⟩
     · disj 9; exact ⟨s, p, h⟩
 
-/-- The $\Delta_1$ fixpoint blueprint of `Phi`. -/
+/-- The `𝚫₁` fixpoint blueprint of `Phi`. -/
 noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
   (.mkSigma “d C.
     (∃ fst, !fstIdxDef fst d ∧ !(isFormulaSet L).sigma fst) ∧
@@ -158,7 +158,7 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
           s = ss ∧ d' ∈ C) ∨
       (∃ s < d, ∃ p < d, !axmGraph d s p ∧ p ∈ s ∧ !T.Δ₁ch.pi p) )”)⟩
 
-/-- `Phi` is $\Delta_1$-defined by `blueprint`. -/
+/-- `Phi` is `𝚫₁`-defined by `blueprint`. -/
 lemma Phi_definable :
     𝚫ᴬ₁.Defined (fun v : Fin 2 → V ↦ Phi T {x | x ∈ v 1} (v 0)) (blueprint T).core := .mk <| by
   constructor
@@ -224,16 +224,16 @@ def CutFreeDerivationOf (T : Theory L) [T.Δ₁] (d s : V) : Prop :=
 /-- `CutFreeDerivable T s`: the sequent `s` has some cut-free derivation over `T`. -/
 def CutFreeDerivable (T : Theory L) [T.Δ₁] (s : V) : Prop := ∃ d, CutFreeDerivationOf T d s
 
-/-- The $\Delta_1$ semisentence defining `CutFreeDerivation`. -/
+/-- The `𝚫₁` semisentence defining `CutFreeDerivation`. -/
 noncomputable def cutFreeDerivation (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 1 :=
   (CutFreeDerivation.blueprint T).fixpointDefΔ₁
 
-/-- The $\Delta_1$ semisentence defining `CutFreeDerivationOf`. -/
+/-- The `𝚫₁` semisentence defining `CutFreeDerivationOf`. -/
 noncomputable def cutFreeDerivationOf (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
   (.mkSigma “d s. !fstIdxDef s d ∧ !(cutFreeDerivation T).sigma d”)
   (.mkPi “d s. !fstIdxDef s d ∧ !(cutFreeDerivation T).pi d”)
 
-/-- The $\Sigma_1$ semisentence defining `CutFreeDerivable`. -/
+/-- The `𝚺₁` semisentence defining `CutFreeDerivable`. -/
 noncomputable def cutFreeDerivable (T : Theory L) [T.Δ₁] : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
   “Γ. ∃ d, !(cutFreeDerivationOf T).sigma d Γ”
 
@@ -424,7 +424,7 @@ lemma axm {s p : V} (hs : IsFormulaSet L s) (hp : p ∈ s) (hT : p ∈ T.Δ₁Cl
 
 variable {U : Theory L} [U.Δ₁]
 
-/-- Cut-free derivability is monotone in the theory: enlarging the set of $\Delta_1$-axioms
+/-- Cut-free derivability is monotone in the theory: enlarging the set of `𝚫₁`-axioms
 preserves cut-free derivations. -/
 lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) {d : V} :
     CutFreeDerivation T d → CutFreeDerivation U d := by

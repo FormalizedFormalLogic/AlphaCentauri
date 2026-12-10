@@ -41,13 +41,13 @@ lemma translate_sigmaOne (tbl : V) : 𝚺ᴬ₁-Function₁ (translate L₁ L₂
 
 variable (L₁ L₂) in
 /-- `translateSet L₁ L₂ tbl s` is the coded set of the translations along `tbl` of the coded
-$L_2$-formulas in `s`. -/
+`L₂`-formulas in `s`. -/
 noncomputable def translateSet (tbl s : V) : V := by
   letI : 𝚺ᴬ₁-Function₁ (translate L₁ L₂ tbl) := translate_sigmaOne L₁ L₂ tbl
   exact hfsImage (translate L₁ L₂ tbl) s
 
 variable (L₁ L₂) in
-/-- The $\Sigma_1$ graph of `translateSet`; argument order `(t, tbl, s)`,
+/-- The `𝚺₁` graph of `translateSet`; argument order `(t, tbl, s)`,
 `t = translateSet tbl s`. -/
 noncomputable def translateSetGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “t tbl s. (∀ z ∈' t, ∃ p ∈' s, !(translateGraph L₁ L₂) z tbl p) ∧
@@ -163,7 +163,7 @@ variable (S : Theory L₁) [S.Δ₁]
 variable (L₂ : Language) [L₂.Encodable] [L₂.LORDefinable]
 variable (tbl Γ : V)
 
-/-- $\Gamma^* \cup D_\Gamma$ is derivable in `S`.
+/-- `translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] Γ` is derivable in `S`.
 
 - [Lin97, Fact 12]
 -/

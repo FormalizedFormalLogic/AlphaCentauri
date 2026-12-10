@@ -10,9 +10,9 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
 
 /-!
-# Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by false blocks
+# Replacing the axioms of `𝗜𝚺 n` and `𝗘𝗔` by false blocks
 
-Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by blocks of existential quantifiers
+Replacing the axioms of `𝗜𝚺 n` and `𝗘𝗔` by blocks of existential quantifiers
 with false instances.
 -/
 
@@ -30,7 +30,7 @@ open Arithmetic (numeral substNumerals)
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k D : ℕ}
 
 /-- The instance by the numerals of `v` of the code of `∃y ρ(y, x⃗)`, with `ρ` a prenex
-$\Pi_{s+1}$ formula and $s \le k$, is a false block when `ρ(b, v)` fails for every `b`. -/
+`𝚷-[s + 1]` formula and `s ≤ k`, is a false block when `ρ(b, v)` fails for every `b`. -/
 lemma isFalseBlock_substNumerals_exs {s m : ℕ} (hs : s ≤ k)
     (ρ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (s + 1) Empty (m + 1)) (v : Fin m → V)
     (h : ∀ b : V, ¬V ⊧/(b :> v) ρ.val) :
@@ -79,7 +79,7 @@ lemma isFalseBlock_substNumerals_exs {s m : ℕ} (hs : s ≤ k)
     | zero => simp
     | succ i => simp [w]
 
-/-- `q` is the replacement of the axiom `p` of `𝗜𝚺 n`: an axiom of $\mathsf{PA}^-$ is its own
+/-- `q` is the replacement of the axiom `p` of `𝗜𝚺 n`: an axiom of `𝗣𝗔⁻` is its own
 replacement, and an induction axiom is replaced by the prenex form of the induction axiom of the
 matrix it is built from. -/
 def IsAxiomReplacement (n : ℕ) (p q : V) : Prop :=
@@ -123,7 +123,7 @@ private lemma isFalseBlock_neg_quote_expAxiom : IsFalseBlock k D (neg ℒₒᵣ 
     simpa [E] using ⟨y, hy⟩
   rwa [substNumerals_quote_of_isEmpty, ← e, quote_neg_sentence] at h
 
-/-- Every axiom `p` of the internal `T` has a replacement `q`, chosen by a $\Sigma_1$ relation, such
+/-- Every axiom `p` of the internal `T` has a replacement `q`, chosen by a `𝚺₁` relation, such
 that `p` follows in pure logic from the negation of `q` and the negation of `q` is a false block. -/
 def AdmitsFalseBlockReplacement (T : ArithmeticTheory) [T.Δ₁] (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (k : ℕ) : Prop :=

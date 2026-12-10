@@ -55,21 +55,17 @@ lemma tail_lt (h : c ≠ 0) : tail c < c := by
   obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left h
   simpa [tail] using lt_of_le_of_lt (pi₂_le_self v) (lt_adjoin' x v)
 
+@[simp]
+lemma tail_zero : tail (0 : V) = 0 := by
+  have : π₂ (0 : V) = 0 := by simpa using pi₂_le_self (0 : V)
+  simp [tail, sndIdx, this]
+
 lemma oadd_exponent_coefficient_tail (h : c ≠ 0) :
     oadd (exponent c) (coefficient c) (tail c) = c := by
   obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left h
   simp [oadd, exponent, coefficient, tail]
 
 lemma coefficient_pos (c : V) : 0 < coefficient c := by simp [coefficient]
-
-@[simp]
-lemma exponent_zero : exponent (0 : V) = 0 := by
-  simpa [exponent, fstIdx] using pi₁_le_self (0 : V)
-
-@[simp]
-lemma tail_zero : tail (0 : V) = 0 := by
-  have : π₂ (0 : V) = 0 := by simpa using pi₂_le_self (0 : V)
-  simp [tail, sndIdx, this]
 
 section definability
 
@@ -234,17 +230,6 @@ lemma pi₁_fundamentalSequence_eq_zero_iff : π₁ (fundamentalSequence x c) = 
     · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair, ih _ (tail_lt hc)]
       exact ht
 
-lemma pi₁_fundamentalSequence_of_ne_zero (hc : c ≠ 0) :
-    π₁ (fundamentalSequence x c) = 1 ∨ π₁ (fundamentalSequence x c) = 2 := by
-  induction c using ISigma1.pi1_order_induction generalizing x
-  · definability
-  case ind c ih =>
-    rcases eq_or_ne (tail c) 0 with (ht | ht)
-    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
-      split_ifs <;> simp
-    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair]
-      exact ih _ (tail_lt hc) ht
-
 end fundamentalSequence
 
 section appendTerm
@@ -315,12 +300,6 @@ lemma appendTerm_oadd (hn : n ≠ 0) : appendTerm (oadd e n a) β k = oadd e n (
   · simp
   · simp [appendTerm_eq (oadd e n a), appendTermAux, hk, hn]
 
-lemma appendTerm_ne_zero (hk : k ≠ 0) (γ β : V) : appendTerm γ β k ≠ 0 := by
-  rcases eq_or_ne γ 0 with (rfl | hγ)
-  · simp [appendTerm_zero_left hk]
-  · rw [← oadd_exponent_coefficient_tail hγ, appendTerm_oadd (coefficient_pos γ).ne']
-    simp
-
 lemma pi₂_fundamentalSequence_appendTerm (γ β k x : V) :
     π₂ (fundamentalSequence x (appendTerm γ β (k + 1))) =
       appendTerm (appendTerm γ β k) (π₂ (fundamentalSequence x β))
@@ -343,11 +322,13 @@ lemma pi₂_fundamentalSequence_appendTerm (γ β k x : V) :
     · have hn := (coefficient_pos γ).ne'
       have ht : tail (appendTerm γ β (k + 1)) ≠ 0 := by
         rw [← oadd_exponent_coefficient_tail hγ, appendTerm_oadd hn, tail_oadd]
-        exact appendTerm_ne_zero (by simp) _ _
-      rw [fundamentalSequence_of_tail_ne_zero ht, pi₂_pair]
-      rw [← oadd_exponent_coefficient_tail hγ] at ht ⊢
-      simp only [appendTerm_oadd hn, tail_oadd, exponent_oadd, coefficient_oadd _ _ hn]
-      rw [ih _ (tail_lt hγ)]
+        rcases eq_or_ne (tail γ) 0 with (h | h)
+        · simp [h, appendTerm_zero_left]
+        · rw [← oadd_exponent_coefficient_tail h, appendTerm_oadd (coefficient_pos _).ne']
+          simp
+      rw [fundamentalSequence_of_tail_ne_zero ht, pi₂_pair, ← oadd_exponent_coefficient_tail hγ]
+      simp only [appendTerm_oadd hn, tail_oadd, exponent_oadd, coefficient_oadd _ _ hn,
+        ih _ (tail_lt hγ)]
 
 end appendTerm
 

@@ -83,8 +83,7 @@ lemma appendNotation_zero (α : ONote) : appendNotation (0 : V) α = ⌜α⌝ :=
   | oadd e n a _ iha => simp [appendNotation, appendTerm_zero_left, hoadd, iha]
 
 /-- In models of `𝗜𝚺 n`, a progressive `𝚷ᴬ_[m + 1]` predicate `P` with `m + k ≤ n` is preserved by
-`appendNotation · α` for every `α` in normal form below `ONote.omegaTower (k + 1) 1`.
-- [Som95, Theorem 4.1(a)] -/
+`appendNotation · α` for every `α` in normal form below `ONote.omegaTower (k + 1) 1`. -/
 lemma Progressive.appendNotation [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (k : ℕ) (hmk : m + k ≤ n)
     (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {α : ONote} (hα : α.NF)
     (hlt : α < ONote.omegaTower (k + 1) 1) (hγ : P γ) : P (appendNotation γ α) := by

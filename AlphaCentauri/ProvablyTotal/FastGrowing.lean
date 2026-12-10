@@ -49,17 +49,10 @@ lemma exists_reaches_of_returns (l r : V) : (γ ≠ 0 → Returns (π₂ (fundam
   · use x + 1
     apply Reaches.of_step
     rw [step_of_zero (fundamentalSequence_zero x)]
-  rcases pi₁_fundamentalSequence_of_ne_zero (x := x) hγ with (h₁ | h₂)
-  · obtain ⟨y, hy⟩ := h hγ x (⟪γ, l⟫ ∷ r) x
-    use y
-    apply Reaches.of_step
-    rw [step_of_succ (d := π₂ (fundamentalSequence x γ)) (by rw [← h₁, pair_unpair])]
-    exact hy
-  · obtain ⟨y, hy⟩ := h hγ 1 (⟪γ, l⟫ ∷ r) x
-    use y
-    apply Reaches.of_step
-    rw [step_of_limit (d := π₂ (fundamentalSequence x γ)) (by rw [← h₂, pair_unpair])]
-    exact hy
+  obtain ⟨y, hy⟩ := h hγ (if π₁ (fundamentalSequence x γ) = 1 then x else 1) (⟪γ, l⟫ ∷ r) x
+  use y
+  apply Reaches.of_step
+  simpa [step, stepAdjoin, pi₁_fundamentalSequence_eq_zero_iff, hγ] using hy
 
 lemma progressive_returns : Progressive (Returns : V → Prop) := by
   intro γ hb k r x
@@ -96,15 +89,13 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have hT : ∀ x : V, ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y := by
-    have hR := OrdinalNotation.FastGrowing.progressive_returns (V := V)
-    have := hR.appendNotation (n := k + 1) k (m := 1) (by omega)
-      OrdinalNotation.FastGrowing.returns_definable ho h hR.zero
-    rw [OrdinalNotation.appendNotation_zero] at this
-    exact this 1 0
+  have hR := OrdinalNotation.FastGrowing.progressive_returns (V := V)
+  have hT := hR.appendNotation (n := k + 1) k (m := 1) (by omega)
+    OrdinalNotation.FastGrowing.returns_definable ho h hR.zero
+  rw [OrdinalNotation.appendNotation_zero] at hT
   apply (models_isProvablyTotal _).mpr
   intro v
-  obtain ⟨y, hy⟩ := hT (v 0)
+  obtain ⟨y, hy⟩ : ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) (v 0) y := hT 1 0 (v 0)
   use y
   rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
     Semiformula.eval_substs, fastGrowing_defined.iff]

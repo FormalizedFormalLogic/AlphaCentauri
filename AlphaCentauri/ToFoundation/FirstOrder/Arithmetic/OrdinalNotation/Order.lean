@@ -24,6 +24,10 @@ lemma coefficient_le (h : c ≠ 0) : coefficient c ≤ c := by
   obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left h
   simpa [coefficient, succ_le_iff_lt] using lt_of_le_of_lt (pi₁_le_self v) (lt_adjoin' x v)
 
+@[simp]
+lemma exponent_zero : exponent (0 : V) = 0 := by
+  simpa [exponent, fstIdx] using pi₁_le_self (0 : V)
+
 lemma exponent_le (c : V) : exponent c ≤ c := by
   rcases eq_or_ne c 0 with (rfl | h)
   · simp
@@ -347,6 +351,17 @@ lemma sub_one_ne_zero_of_coefficient (h : coefficient c ≠ 1) : coefficient c -
   have := coefficient_pos c
   have : coefficient c ≤ 1 := by simpa using h'
   exact h (le_antisymm this (pos_iff_one_le.mp (coefficient_pos c)))
+
+lemma pi₁_fundamentalSequence_of_ne_zero (hc : c ≠ 0) :
+    π₁ (fundamentalSequence x c) = 1 ∨ π₁ (fundamentalSequence x c) = 2 := by
+  induction c using ISigma1.pi1_order_induction generalizing x
+  · definability
+  case ind c ih =>
+    rcases eq_or_ne (tail c) 0 with (ht | ht)
+    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
+      split_ifs <;> simp
+    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair]
+      exact ih _ (tail_lt hc) ht
 
 lemma pi₁_fundamentalSequence_eq (x y c : V) :
     π₁ (fundamentalSequence x c) = π₁ (fundamentalSequence y c) := by

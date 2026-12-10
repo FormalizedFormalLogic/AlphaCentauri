@@ -220,10 +220,6 @@ lemma fastGrowing_quote_iff (o : ONote) (x : ℕ) {y : V} :
 
 end OrdinalNotation
 
-lemma eval_fastGrowingDef (o : ONote) (x y : ℕ) :
-    fastGrowingDef.val.Evalb ![y, ONote.encodeONote o, x] ↔ y = ONote.fastGrowing o x := by
-  simpa [quote_def] using (fastGrowing_quote_iff (V := ℕ) o x (y := y))
-
 /-- The sentence $F_\alpha\downarrow$, that is $\forall x\, \exists y\, F_\alpha(x) = y$, for the
 code $\alpha$ of `o`. -/
 def fastGrowingTotal (o : ONote) : ArithmeticSentence :=

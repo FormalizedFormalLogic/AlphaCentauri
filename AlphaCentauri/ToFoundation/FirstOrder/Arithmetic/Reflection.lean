@@ -1,11 +1,11 @@
 module
 
-public import Foundation.FirstOrder.Incompleteness.Reflection.Local
+public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 
 /-!
-# Local reflection
+# Reflection
 
-Local reflection for prenex sentences.
+Local and uniform reflection for arithmetic theories.
 -/
 
 @[expose] public section
@@ -14,7 +14,7 @@ namespace FFL.FirstOrder
 namespace Arithmetic
 
 open scoped FFL.FirstOrder.Bounding
-open FFL.Entailment ProvabilityAbstraction
+open FFL.Entailment ProvabilityAbstraction Bootstrapping.Arithmetic
 
 variable {T S : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ Γ' : Polarity} {s s' : ℕ}
 
@@ -46,6 +46,32 @@ lemma provable_localReflectionOn_prenexHierarchy_of_lt (hTS : T ⪯ S) (hs : s <
     (hσ.exists_eval_iff_of_lt Γ' hs).imp fun _ H ↦ ⟨H.1, by
       simpa using provable_iff_of_models_iff.{0} (T := T) (n := 0) fun V _ _ e ↦ by
         simpa [models_iff] using H.2 V e Empty.elim⟩
+
+omit [𝗜𝚺₁ ⪯ T] in
+lemma provable_uniformReflectionSchema_of_models {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {k : ℕ}
+    (φ : ArithmeticSemisentence k)
+    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V↓[ℒₒᵣ] ⊧* U →
+      ∀ v : Fin k → V, Bootstrapping.Provable T (substNumerals (⌜φ⌝ : V) v) →
+        V ⊧/v φ) :
+    U ⊢ T.uniformReflectionSchema φ := by
+  have : 𝗘𝗤 ℒₒᵣ ⪯ U := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
+  apply Arithmetic.complete.{0}
+  intro V _ hV
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hV
+  exact (models_uniformReflectionSchema_iff T φ).mpr (h V hV)
+
+lemma weakerThan_union_uniformReflectionOn {U : ArithmeticTheory} (hTU : T ⪯ U)
+    {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop}
+    (h : ∀ {k : ℕ} (φ : ArithmeticSemisentence k), Γ φ →
+      ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V↓[ℒₒᵣ] ⊧* U →
+        ∀ v : Fin k → V, Bootstrapping.Provable T (substNumerals (⌜φ⌝ : V) v) →
+          V ⊧/v φ) :
+    T ∪ 𝗥𝗙𝗡[Γ] T ⪯ U := by
+  have : 𝗜𝚺₁ ⪯ U := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hTU
+  apply WeakerThan.ofAxm!
+  rintro _ (hσ | ⟨k, φ, hφ, rfl⟩)
+  · exact hTU.pbl (by_axm hσ)
+  · exact provable_uniformReflectionSchema_of_models φ (h φ hφ)
 
 end Arithmetic
 end FFL.FirstOrder

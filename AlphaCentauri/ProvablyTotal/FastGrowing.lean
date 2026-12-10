@@ -87,11 +87,12 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
   apply complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
-  apply (models_fastGrowingTotal_iff o).mpr
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  exact OrdinalNotation.Progressive.quote_of_lt_omegaTower (V := V) (n := k + 1) k (m := 1)
-    (by omega) OrdinalNotation.FastGrowing.returns_definable
-    OrdinalNotation.FastGrowing.progressive_returns ho h 1 0
+  have hT : ∀ x : V, ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y :=
+    OrdinalNotation.Progressive.quote_of_lt_omegaTower (n := k + 1) k (m := 1) (by omega)
+      OrdinalNotation.FastGrowing.returns_definable OrdinalNotation.FastGrowing.progressive_returns
+      ho h 1 0
+  simpa [fastGrowingTotal, models_iff, OrdinalNotation.quote_def, numeral_eq_natCast] using hT
 
 /-- The $\Sigma_1$ formula defining the graph of $F_o$. -/
 def fastGrowingGraph (o : ONote) : 𝚺ᴬ₁.Semisentence 2 :=

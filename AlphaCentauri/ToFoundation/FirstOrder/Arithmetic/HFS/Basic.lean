@@ -276,6 +276,25 @@ lemma vecAppend_singleton (x r : V) : vecAppend ?[x] r = x ∷ r := by
 lemma vecAppend_eq_zero_iff {v r : V} : vecAppend v r = 0 ↔ v = 0 ∧ r = 0 := by
   rcases nil_or_adjoin v with (rfl | ⟨x, v, rfl⟩) <;> simp
 
+lemma two_mul_add_two_le_pair {a : V} (ha : 2 ≤ a) (b : V) : 2 * b + 2 ≤ ⟪a, b⟫ := by
+  unfold pair
+  split_ifs with h
+  · have h3 : 2 + 1 ≤ b := lt_iff_succ_le.mp (lt_of_le_of_lt ha h)
+    calc 2 * b + 2 ≤ 2 * b + b := by
+          gcongr
+          exact le_trans le_self_add h3
+      _ = (2 + 1) * b := by grind
+      _ ≤ b * b := mul_le_mul_of_nonneg_right h3 (by simp)
+      _ ≤ b * b + a := le_self_add
+  · have h2 : a + 2 ≤ a * a := calc
+      a + 2 ≤ a + a := by gcongr
+      _ = 2 * a := by grind
+      _ ≤ a * a := mul_le_mul_of_nonneg_right ha (by simp)
+    calc 2 * b + 2 = (b + 2) + b := by grind
+      _ ≤ a * a + a + b := by
+        gcongr
+        exact le_trans (not_lt.mp h) (le_trans le_self_add h2)
+
 section adjoin
 
 variable {c : V}

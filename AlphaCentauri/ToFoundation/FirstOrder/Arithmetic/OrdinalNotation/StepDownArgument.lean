@@ -982,6 +982,34 @@ lemma stepDown_omegaMulAdd_zero (p n : V) :
   · rw [oaddPred_of_ne_one (by simpa using hp), add_tsub_cancel_right, omegaMulAdd_of_ne_zero hp,
       addTerm_zero_left (by simp)]
 
+lemma nf_omegaMulAdd (p q : V) : NF (omegaMulAdd p q) :=
+  nf_addTerm_zero (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q
+
+lemma stepDown_omegaMulAdd_succ (p q n : V) :
+    stepDown n (omegaMulAdd p (q + 1)) = omegaMulAdd p q :=
+  stepDown_addTerm_succ (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q n
+
+lemma stepDownIterate_omegaMulAdd_add (p q i : V) :
+    stepDownIterate 0 (omegaMulAdd p (q + i)) i = omegaMulAdd p q := by
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ i ih =>
+    rw [add_comm i 1, stepDownIterate_add, stepDownIterate_one,
+      show q + (1 + i) = q + i + 1 by grind, stepDown_omegaMulAdd_succ, ih]
+
+lemma stepDownIterate_omegaMulAdd_zero (p k : V) :
+    stepDownIterate 0 (omegaMulAdd (p + k) 0) (2 * k) = omegaMulAdd p 0 := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih =>
+    have h2 : stepDownIterate 0 (omegaMulAdd (p + k + 1) 0) 2 = omegaMulAdd (p + k) 0 := by
+      rw [show (2 : V) = 1 + 1 by grind, stepDownIterate_add, stepDownIterate_one,
+        stepDownIterate_one, stepDown_omegaMulAdd_zero, show (0 : V) + 1 = 0 + 1 from rfl,
+        stepDown_omegaMulAdd_succ]
+    rw [show 2 * (k + 1) = 2 + 2 * k by grind, stepDownIterate_add, ← add_assoc, h2, ih]
+
 /-- The code of `3 ^ α` for a code `α` of `ω * p + q`, namely `ω ^ p * 3 ^ q`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def ordinalThreePow (α : V) : V :=
@@ -1303,9 +1331,23 @@ instance fundIterate_defined :
 instance fundIterate_definable : 𝚺ᴬ₁-Function₃ (fundIterate : V → V → V → V) :=
   fundIterate_defined.to_definable
 
+lemma shows_fundIterate (hα : NF α) (m i : V) :
+    Shows (fundIterate m α i) (stepDownIterate m α i) m α := by
+  induction i using ISigma1.sigma1_succ_induction
+  · unfold Shows WellTyped
+    definability
+  case zero =>
+    rw [fundIterate_zero, stepDownIterate_zero]
+    exact (shows_identity hα).mono (by simp)
+  case succ i ih =>
+    rw [fundIterate_succ, stepDownIterate_succ]
+    exact (Shows.fund (hα.stepDownIterate m i).1 m).composition ih
+
 end fundIterate
 
 section descend
+
+variable {a b : V}
 
 open Classical in
 /-- The step-down argument from `β = ω · b + j` to `α + 1` for `α = ω · a + c` below `β`: `j`
@@ -1325,6 +1367,31 @@ instance descend_definable : 𝚺ᴬ₁-Function₂ (descend : V → V → V) :=
   unfold descend
   apply definableFunction_ite (by definability) (by definability)
   definability
+
+lemma shows_descend (h : a < b ∨ a = b ∧ c < j) :
+    Shows (descend (omegaMulAdd a c) (omegaMulAdd b j)) (omegaMulAdd a (c + 1)) c
+      (omegaMulAdd b j) := by
+  rcases h with (hab | ⟨rfl, hcj⟩)
+  · obtain ⟨k, rfl⟩ := exists_add_of_le (lt_iff_succ_le.mp hab)
+    have hiter : stepDownIterate 0 (omegaMulAdd (a + 1 + k) j) (j + 2 * k) =
+        omegaMulAdd (a + 1) 0 := by
+      have h := stepDownIterate_omegaMulAdd_add (a + 1 + k) 0 j
+      rw [zero_add] at h
+      rw [stepDownIterate_add, h, stepDownIterate_omegaMulAdd_zero]
+    have hne : a ≠ a + 1 + k := ne_of_lt (lt_of_lt_of_le (lt_add_one a) le_self_add)
+    have hsub : a + 1 + k - a - 1 = k := by
+      rw [add_assoc, add_tsub_cancel_left, add_tsub_cancel_left]
+    simp only [descend, omegaCoefficient_omegaMulAdd, finitePart_omegaMulAdd, hne, ite_false, hsub]
+    rw [hiter]
+    have := (Shows.fund (nf_omegaMulAdd (a + 1) 0) c).composition
+      (hiter ▸ (shows_fundIterate (nf_omegaMulAdd (a + 1 + k) j) 0 (j + 2 * k)).mono (by simp))
+    rwa [stepDown_omegaMulAdd_zero] at this
+  · obtain ⟨k, rfl⟩ := exists_add_of_le (lt_iff_succ_le.mp hcj)
+    have hsub : c + 1 + k - c - 1 = k := by
+      rw [add_assoc, add_tsub_cancel_left, add_tsub_cancel_left]
+    simp only [descend, omegaCoefficient_omegaMulAdd, finitePart_omegaMulAdd, ite_true, hsub]
+    have := (shows_fundIterate (nf_omegaMulAdd a (c + 1 + k)) 0 k).mono (zero_le (a := c))
+    rwa [stepDownIterate_omegaMulAdd_add] at this
 
 end descend
 

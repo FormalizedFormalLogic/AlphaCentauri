@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.Bootstrapping.Proof.CutFree
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 
 /-!
@@ -206,6 +207,23 @@ lemma pre₃_cutRule (s p d₁ d₂ : V) : pre₃ (cutRule s p d₁ d₂) = d₁
 @[simp]
 lemma last₃_cutRule (s p d₁ d₂ : V) : last₃ (cutRule s p d₁ d₂) = d₂ := by
   simp [cutRule, last₃, sndIdx]
+
+lemma two_mul_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * π₂ (sndIdx d) + 3 ≤ d := by
+  have hd : d ≠ 0 := by
+    rintro rfl
+    have : tag (0 : V) = 0 := by simpa [tag, sndIdx_zero] using pi₁_le_self (0 : V)
+    simp [this] at h
+  calc 2 * π₂ (sndIdx d) + 3 = 2 * π₂ (sndIdx d) + 2 + 1 := by grind
+    _ ≤ sndIdx d + 1 := by
+      gcongr
+      simpa [tag] using two_mul_add_two_le_pair h (π₂ (sndIdx d))
+    _ ≤ d := lt_iff_succ_le.mp (sndIdx_lt hd)
+
+lemma two_mul_pre₂_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * pre₂ d + 3 ≤ d :=
+  le_trans (by gcongr; exact pi₁_le_self _) (two_mul_add_three_le h)
+
+lemma two_mul_pre₃_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * pre₃ d + 3 ≤ d :=
+  le_trans (by gcongr; exact le_trans (pi₁_le_self _) (pi₂_le_self _)) (two_mul_add_three_le h)
 
 variable (L : Language) [L.Encodable] [L.LORDefinable]
 

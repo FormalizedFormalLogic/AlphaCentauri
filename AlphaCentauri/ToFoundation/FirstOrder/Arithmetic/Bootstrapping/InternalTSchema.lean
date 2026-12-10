@@ -702,11 +702,24 @@ lemma adjoin_termShiftVec_fvarVec (n : V) :
   · have hi' : i < n := by simpa using hi
     rw [nth_fvarVec (n + 1) (i + 1) hi]; simp [nth_termShiftVec hv hi', nth_fvarVec n i hi']
 
+lemma free_subst_qVec {w : V} (hw : IsSemitermVec ℒₒᵣ n 0 w)
+    (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
+    free ℒₒᵣ (subst ℒₒᵣ (qVec ℒₒᵣ w) q) = subst ℒₒᵣ (^&0 ∷ termShiftVec ℒₒᵣ n w) q := by
+  rw [free, shift_substs hq.isSemiformula hw.qVec, hq.shift_eq, termShift_qVec hw,
+    substs1_subst_qVec hw.termShiftVec hq.isSemiformula (by simp)]
+
+lemma exists_exs_eq_subst_qqExs {w : V} (hw : IsSemitermVec ℒₒᵣ n 0 w)
+    (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
+    ∃ Φ : Semiformula V ℒₒᵣ 1, (∃¹ Φ).val = subst ℒₒᵣ w (^∃ q) ∧
+      Φ.free.val = subst ℒₒᵣ (^&0 ∷ termShiftVec ℒₒᵣ n w) q := by
+  have hΦ : IsSemiformula ℒₒᵣ ((1 : ℕ) : V) (subst ℒₒᵣ (qVec ℒₒᵣ w) q) := by
+    simpa using hq.isSemiformula.subst hw.qVec
+  use ⟨_, hΦ⟩
+  simp [substs_ex hq.isSemiformula.isUFormula, free_subst_qVec hw hq]
+
 lemma free_subst_qVec_fvarVec (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
     free ℒₒᵣ (subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec n)) q) = subst ℒₒᵣ (fvarVec (n + 1)) q := by
-  have hw := isSemitermVec_fvarVec (L := ℒₒᵣ) n 0
-  rw [free, shift_substs hq.isSemiformula hw.qVec, hq.shift_eq, termShift_qVec hw,
-    substs1_subst_qVec hw.termShiftVec hq.isSemiformula (by simp), adjoin_termShiftVec_fvarVec]
+  rw [free_subst_qVec (isSemitermVec_fvarVec n 0) hq, adjoin_termShiftVec_fvarVec]
 
 /-- The formula obtained from `p` by replacing each bound variable `#i` by `&i`. -/
 noncomputable def instFormula (n p : V) (hp : IsSemiformula ℒₒᵣ n p) : Formula V ℒₒᵣ :=
@@ -1028,6 +1041,42 @@ lemma provable_iff_psat_of_isBounded (N : V) :
       (by rw [add_assoc, add_comm 1 q]; exact hb) hqs
     exact (tprovable_instFormula_iff hp).mp <|
       tprovable_instFormula_bex hts hqs hqb ih hp
+
+/-- An internal $\Pi_1$ formula `^∀ q` with a $\Delta_0$ matrix, its bound variables replaced by
+`&0, …, &(n - 1)`, is internally equivalent to the satisfaction of `q` under every extension of
+`assignment n`. -/
+lemma tprovable_instFormula_qqAll_iff (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) (hqb : IsBounded q)
+    (hp : IsSemiformula ℒₒᵣ n (^∀ q)) :
+    T.internalize V ⊢ instFormula n (^∀ q) hp 🡘
+      ∀¹ psatF (pTerm (Semiterm.bvar 0) (assignment n).bShift) q := by
+  have hw := isSemitermVec_fvarVec (L := ℒₒᵣ) n 0
+  let B : Semiformula V ℒₒᵣ 1 :=
+    ⟨subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec n)) q, by simpa using hq.isSemiformula.subst hw.qVec⟩
+  have e : instFormula n (^∀ q) hp = ∀¹ B := by
+    ext; simp [instFormula, B, hq.isSemiformula.isUFormula]
+  have hB : B.free = instFormula (n + 1) q hq.isSemiformula := by
+    ext; simp [B, instFormula, free_subst_qVec_fvarVec hq]
+  have hF : (psatF (pTerm (Semiterm.bvar 0) (assignment n).bShift) q).free =
+      psatF (assignment (n + 1)) q := by
+    rw [assignment_succ]; simp [Semiformula.free, ← Semiterm.bShift_shift_comm]
+  have ih := (tprovable_instFormula_iff (T := T) hq.isSemiformula).mpr <|
+    provable_iff_psat_of_isBounded (n + 1 + q) q hqb (n + 1) le_self_add le_rfl hq
+  have h₁ : T.internalize V ⊢ ∀¹ (B 🡘 psatF (pTerm (Semiterm.bvar 0) (assignment n).bShift) q) :=
+    TProof.all! <| by simpa [hB, hF] using ih
+  rw [e]
+  exact tprovable_all_iff_all B _ ⨀ h₁
+
+/-- A true internal $\Delta_0$ sentence is internally provable. -/
+lemma provable_of_boundedSatisfied (hp : (ℒₒᵣ).IsSemisentence 0 p) (hpb : IsBounded p)
+    (h : BoundedSatisfied (dec 0) p) : Provable T p := by
+  have h₁ := (tprovable_instFormula_iff (T := T) hp.isSemiformula).mpr <|
+    provable_iff_psat_of_isBounded p p hpb 0 (by simp) (by simp) hp
+  have h₂ : T.internalize V ⊢ psatF (assignment 0) p := by
+    have := tprovable_subst_numeral_of_sigma1 (T := T) psatDef (w := ![0, p]) (by simpa using h)
+    rwa [numeral_vec_two, ← psatF, ← assignment_zero] at this
+  have e : (instFormula 0 p hp.isSemiformula).val = p :=
+    subst_eq_self_of_le hp.isSemiformula (by simp) le_rfl (by simp)
+  simpa [e] using tprovable_iff_provable.mp (K_right h₁ ⨀ h₂)
 
 end formulaDisquotation
 

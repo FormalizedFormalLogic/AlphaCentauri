@@ -28,9 +28,6 @@ accept:
 
 declaration:
   # The unproved statements themselves.
-  FFL.FirstOrder.Arithmetic.Bootstrapping.provable_union_con_of_mem_uniformReflectionOn_Pi1:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.Bootstrapping.provable_union_con_of_mem_uniformReflectionOn_Pi1
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_IParameterFree_Pi
@@ -73,12 +70,6 @@ declaration:
       - OpenPredicate.openInduction_iff_integerPart
 
   # Declarations that inherit the debt of an unproved statement.
-  FFL.FirstOrder.Arithmetic.provable_iterUniformReflection_one_iff_provable_iterCon:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.Bootstrapping.provable_union_con_of_mem_uniformReflectionOn_Pi1
-  FFL.FirstOrder.Arithmetic.iterUniformReflection_one_equiv_iterCon:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.Bootstrapping.provable_union_con_of_mem_uniformReflectionOn_Pi1
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen

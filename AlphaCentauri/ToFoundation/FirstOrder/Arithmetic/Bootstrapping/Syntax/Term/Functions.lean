@@ -19,6 +19,26 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 variable {a b i j k k' m n t u v w w' : V}
 
+@[simp] lemma IsSemitermVec.tripleton {t₁ t₂ t₃ : V} :
+    IsSemitermVec L 3 n (?[t₁, t₂, t₃] : V) ↔
+      IsSemiterm L n t₁ ∧ IsSemiterm L n t₂ ∧ IsSemiterm L n t₃ := by
+  rw [show (3 : V) = 2 + 1 by norm_num, IsSemitermVec.cons_iff]; simp
+
+@[simp] lemma termSubstVec_cons₃ {t₁ t₂ t₃ : V} (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
+    (ht₃ : IsUTerm L t₃) : termSubstVec L 3 w (?[t₁, t₂, t₃] : V) =
+      ?[termSubst L w t₁, termSubst L w t₂, termSubst L w t₃] := by
+  rw [show (3 : V) = 2 + 1 by norm_num, termSubstVec_cons] <;> simp [*]
+
+@[simp] lemma termShiftVec_cons₃ {t₁ t₂ t₃ : V} (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
+    (ht₃ : IsUTerm L t₃) :
+    termShiftVec L 3 (?[t₁, t₂, t₃] : V) = ?[termShift L t₁, termShift L t₂, termShift L t₃] := by
+  rw [show (3 : V) = 2 + 1 by norm_num, termShiftVec_cons] <;> simp [*]
+
+@[simp] lemma termBShiftVec_cons₃ {t₁ t₂ t₃ : V} (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
+    (ht₃ : IsUTerm L t₃) : termBShiftVec L 3 (?[t₁, t₂, t₃] : V) =
+      ?[termBShift L t₁, termBShift L t₂, termBShift L t₃] := by
+  rw [show (3 : V) = 2 + 1 by norm_num, termBShiftVec_cons] <;> simp [*]
+
 /-- Substituting the bound variables of a closed semiterm is the identity. -/
 lemma termSubst_zero (ht : IsSemiterm L 0 t) : termSubst L v t = t := by
   apply IsSemiterm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
@@ -244,6 +264,17 @@ lemma termShiftVec_bvarVec_cons (i s n : V) :
   have h₁ : IsUTermVec L n (bvarVec s n) :=
     (IsSemitermVec.bvarVec (L := L) (n := s + n) le_rfl).isUTerm
   rw [termShiftVec_cons (show IsUTerm L ^#i by simp) h₁, termShift_bvar, termShiftVec_bvarVec]
+
+lemma termSubstVec_fvarVec_bvarVec (k : V) :
+    termSubstVec ℒₒᵣ k (fvarVec (k + 1)) (bvarVec 1 k) = termShiftVec ℒₒᵣ k (fvarVec k) := by
+  have hb := (IsSemitermVec.bvarVec (L := ℒₒᵣ) (j := 1) (k := k) (n := k + 1)
+    (by rw [add_comm])).isUTerm
+  have hf := (isSemitermVec_fvarVec (L := ℒₒᵣ) k 0).isUTerm
+  apply nth_ext' k (by simp [hb]) (by simp [hf])
+  intro i hi
+  rw [nth_termSubstVec hb hi, nth_bvarVec _ _ _ hi, termSubst_bvar,
+    nth_fvarVec (k + 1) (1 + i) (by rw [add_comm 1 i]; simpa using hi), nth_termShiftVec hf hi,
+    nth_fvarVec k i hi, termShift_fvar, add_comm]
 
 lemma IsSemitermVec.of_var {L' : Language} [L'.Encodable] [L'.LORDefinable]
     (hw : IsSemitermVec L n m w) (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) :

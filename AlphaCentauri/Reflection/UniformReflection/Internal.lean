@@ -195,17 +195,6 @@ lemma subst_ssnumsConjunct (hw : IsSemitermVec ℒₒᵣ (k + 3) m w) (hi : i < 
     substs_substs hG hv.qVec hu₂]
   simp [hw₁, hw₄, hv₁, hv₂, hv₃, numeral_substs hw.qVec]
 
-lemma termSubstVec_fvarVec_bvarVec (k : V) :
-    termSubstVec ℒₒᵣ k (fvarVec (k + 1)) (bvarVec 1 k) = termShiftVec ℒₒᵣ k (fvarVec k) := by
-  have hb := (IsSemitermVec.bvarVec (L := ℒₒᵣ) (j := 1) (k := k) (n := k + 1)
-    (by rw [add_comm])).isUTerm
-  have hf := (isSemitermVec_fvarVec (L := ℒₒᵣ) k 0).isUTerm
-  apply nth_ext' k (by simp [hb]) (by simp [hf])
-  intro i hi
-  rw [nth_termSubstVec hb hi, nth_bvarVec _ _ _ hi, termSubst_bvar,
-    nth_fvarVec (k + 1) (1 + i) (by rw [add_comm 1 i]; simpa using hi), nth_termShiftVec hf hi,
-    nth_fvarVec k i hi, termShift_fvar, add_comm]
-
 omit [𝗜𝚺₁ ⪯ U] in
 lemma subst_fvarVec_uniformReflectionMatrix (hq : (ℒₒᵣ).IsSemisentence k q) :
     subst ℒₒᵣ (fvarVec (k + 1)) (imp ℒₒᵣ (subst ℒₒᵣ (^#0 ∷ numeral q ∷ bvarVec 1 k) (ssnumsCode k))
@@ -520,20 +509,16 @@ theorem provable_union_con_of_mem_uniformReflectionOn_Pi1 {p : V}
   rw [uniformReflectionCode, ← qqAlls_succ']
   apply Provable.qqAlls_of_subst_fvarVec
   · have hb : IsSemitermVec ℒₒᵣ k (k + 1) (bvarVec 1 k) := IsSemitermVec.bvarVec (by rw [add_comm])
-    have hbs : termShiftVec ℒₒᵣ k (bvarVec 1 k) = bvarVec 1 k := by
-      apply nth_ext' k (by simp [hb.isUTerm]) (by simp)
-      intro i hi
-      rw [nth_termShiftVec hb.isUTerm hi, nth_bvarVec _ _ _ hi, termShift_bvar]
     have hc : (ℒₒᵣ).IsSemisentence (k + 1 + 1) (ssnumsCode k) := by
       simpa [add_assoc, one_add_one_eq_two] using isSemisentence_ssnumsCode (V := V) k
     have hv : termShiftVec ℒₒᵣ (k + 1 + 1) (^#0 ∷ numeral (^∀ θ) ∷ bvarVec 1 k) =
         ^#0 ∷ numeral (^∀ θ) ∷ bvarVec 1 k := by
       rw [termShiftVec_cons (by simp) (by simp [hb.isUTerm]),
-        termShiftVec_cons (by simp) hb.isUTerm, hbs]
+        termShiftVec_cons (by simp) hb.isUTerm, termShiftVec_bvarVec 1 k]
       simp
     rw [Language.IsSemisentence.imp_iff, Language.IsSemisentence.imp_iff]
-    exact ⟨hc.subst (by simp [hb]) hv,
-      (Language.IsSemisentence.quote _).subst (by simp) (by simp), hq.subst hb hbs⟩
+    exact ⟨hc.subst (by simp [hb]) hv, (Language.IsSemisentence.quote _).subst (by simp) (by simp),
+      hq.subst hb (termShiftVec_bvarVec 1 k)⟩
   · rw [subst_fvarVec_uniformReflectionMatrix hq, Derivation.provable_union_singleton_iff]
     exact provable_consistent_imp_uniformReflectionMatrix hq hθ
 

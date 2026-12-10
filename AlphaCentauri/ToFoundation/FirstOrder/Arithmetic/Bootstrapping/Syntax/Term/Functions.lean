@@ -265,6 +265,17 @@ lemma termShiftVec_bvarVec_cons (i s n : V) :
     (IsSemitermVec.bvarVec (L := L) (n := s + n) le_rfl).isUTerm
   rw [termShiftVec_cons (show IsUTerm L ^#i by simp) h₁, termShift_bvar, termShiftVec_bvarVec]
 
+lemma termSubstVec_fvarVec_bvarVec (k : V) :
+    termSubstVec ℒₒᵣ k (fvarVec (k + 1)) (bvarVec 1 k) = termShiftVec ℒₒᵣ k (fvarVec k) := by
+  have hb := (IsSemitermVec.bvarVec (L := ℒₒᵣ) (j := 1) (k := k) (n := k + 1)
+    (by rw [add_comm])).isUTerm
+  have hf := (isSemitermVec_fvarVec (L := ℒₒᵣ) k 0).isUTerm
+  apply nth_ext' k (by simp [hb]) (by simp [hf])
+  intro i hi
+  rw [nth_termSubstVec hb hi, nth_bvarVec _ _ _ hi, termSubst_bvar,
+    nth_fvarVec (k + 1) (1 + i) (by rw [add_comm 1 i]; simpa using hi), nth_termShiftVec hf hi,
+    nth_fvarVec k i hi, termShift_fvar, add_comm]
+
 lemma IsSemitermVec.of_var {L' : Language} [L'.Encodable] [L'.LORDefinable]
     (hw : IsSemitermVec L n m w) (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) :
     IsSemitermVec L' n m w := by

@@ -180,6 +180,56 @@ instance fundamentalSequence_definable : 𝚺ᴬ₁-Function₂ (fundamentalSequ
 
 end fundamentalSequence
 
+section quote
+
+noncomputable instance : GödelQuote ONote V := ⟨fun o ↦ (ONote.encodeONote o : V)⟩
+
+lemma quote_def (o : ONote) : (⌜o⌝ : V) = (ONote.encodeONote o : V) := rfl
+
+@[simp]
+lemma quote_zero : (⌜(0 : ONote)⌝ : V) = 0 := by
+  simp [quote_def, ← ONote.zero_def, ONote.encodeONote]
+
+@[simp]
+lemma quote_oadd (e : ONote) (n : ℕ+) (a : ONote) :
+    (⌜ONote.oadd e n a⌝ : V) = oadd ⌜e⌝ ((n : ℕ) : V) ⌜a⌝ := by
+  obtain ⟨k, hk⟩ : ∃ k, (n : ℕ) = k + 1 := ⟨_, (Nat.succ_pred_eq_of_pos n.pos).symm⟩
+  simp [quote_def, ONote.encodeONote, oadd, adjoin_def, coe_pair_eq_pair_coe, hk]
+
+lemma quote_ne_zero {o : ONote} (h : o ≠ 0) : (⌜o⌝ : V) ≠ 0 := by
+  cases o with
+  | zero => exact absurd ONote.zero_def h
+  | oadd e n a => simp
+
+/-- The code of a value of `ONote.fundamentalSequence`, evaluated at `x`. -/
+noncomputable def quoteFundamentalSequence (x : ℕ) : Option ONote ⊕ (ℕ → ONote) → V
+  | .inl none => ⟪0, 0⟫
+  | .inl (some a) => ⟪1, ⌜a⌝⟫
+  | .inr f => ⟪2, ⌜f x⌝⟫
+
+lemma fundamentalSequence_quote (x : ℕ) (o : ONote) :
+    fundamentalSequence (x : V) ⌜o⌝ = quoteFundamentalSequence x o.fundamentalSequence := by
+  induction o with
+  | zero =>
+    rw [fundamentalSequence_eq, ONote.zero_def]
+    simp [fundamentalSequenceAux, quoteFundamentalSequence, ONote.fundamentalSequence]
+  | oadd e n a ihe iha =>
+    obtain ⟨k, rfl⟩ : ∃ k, n = k.succPNat := ⟨n.natPred, (PNat.succPNat_natPred n).symm⟩
+    rw [fundamentalSequence_eq, quote_oadd, ONote.fundamentalSequence]
+    simp only [exponent_oadd, tail_oadd, Nat.succPNat_coe, Nat.cast_succ, ihe, iha,
+      Nat.natPred_succPNat]
+    rcases ha : a.fundamentalSequence with (⟨_ | a'⟩ | f)
+    · obtain rfl : a = 0 := (ONote.fundamentalSequenceProp_inl_none a).mp
+        (ha ▸ ONote.fundamentalSequence_has_prop a)
+      rcases he : e.fundamentalSequence with (⟨_ | e'⟩ | f) <;> cases k <;>
+        simp [fundamentalSequenceAux, quoteFundamentalSequence, oaddPred]
+    · have : a ≠ 0 := by rintro rfl; simp [ONote.fundamentalSequence] at ha
+      simp [fundamentalSequenceAux, quoteFundamentalSequence, quote_ne_zero this]
+    · have : a ≠ 0 := by rintro rfl; simp [ONote.fundamentalSequence] at ha
+      simp [fundamentalSequenceAux, quoteFundamentalSequence, quote_ne_zero this]
+
+end quote
+
 end OrdinalNotation
 
 end FFL.FirstOrder.Arithmetic

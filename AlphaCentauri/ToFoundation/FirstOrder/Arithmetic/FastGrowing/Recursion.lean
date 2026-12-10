@@ -5,7 +5,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Vec
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 
 /-!
-# The recursion equations of the fast-growing hierarchy in models of $\mathsf{I}\Sigma_1$
+# The recursion equations of the fast-growing hierarchy in models of `𝗜𝚺₁`
 -/
 
 @[expose] public section
@@ -155,7 +155,7 @@ end FastGrowing
 
 open FastGrowing
 
-/-- `FastGrowingIterate α k x y` states $F_\alpha^k(x) = y$, as the run of the machine
+/-- `FastGrowingIterate α k x y` states `F_α^[k] x = y`, as the run of the machine
 `FastGrowing.step` from the stack `?[⟪α, k⟫]` and the argument `x`.
 - [Som95, §5.2] -/
 def FastGrowingIterate (α k x y : V) : Prop := Computes ?[⟪α, k⟫] x y
@@ -173,27 +173,27 @@ lemma fastGrowing_iff_computes : FastGrowing α x y ↔ Computes (⟪α, 0 + 1�
   rw [zero_add]
   exact Iff.rfl
 
-/-- $F_0(x) = x + 1$.
+/-- `F_0 x = x + 1`.
 - [Som95, Theorem 5.3] -/
 lemma fastGrowing_zero_iff : FastGrowing (0 : V) x y ↔ y = x + 1 := by
   rw [fastGrowing_iff_computes, computes_zero_succ_iff, computes_adjoin_zero_iff,
     computes_nil_iff]
 
-/-- $F_\alpha(x) = F_{\{\alpha\}(x)}^x(x)$ at a successor `α`.
+/-- `F_α x = F_(stepDown x α)^[x] x` at a successor `α`.
 - [Som95, Theorem 5.3] -/
 lemma fastGrowing_iff_of_succ (h : π₁ fundamentalSequence x α = 1) :
     FastGrowing α x y ↔ FastGrowingIterate (stepDown x α) x x y := by
   rw [fastGrowing_iff_computes, computes_succ_iff h, computes_push_iff]
   exact Iff.rfl
 
-/-- $F_\alpha(x) = F_{\{\alpha\}(x)}(x)$ at a limit `α`.
+/-- `F_α x = F_(stepDown x α) x` at a limit `α`.
 - [Som95, Theorem 5.3] -/
 lemma fastGrowing_iff_of_limit (h : π₁ fundamentalSequence x α = 2) :
     FastGrowing α x y ↔ FastGrowing (stepDown x α) x y := by
   rw [fastGrowing_iff_computes, computes_limit_iff h, computes_push_iff]
   exact Iff.rfl
 
-/-- $F_\alpha^{k + 1}(x) = F_\alpha^k(F_\alpha(x))$.
+/-- `F_α^[k + 1] x = F_α^[k] (F_α x)`.
 - [Som95, Theorem 5.3] -/
 lemma fastGrowingIterate_succ_iff :
     FastGrowingIterate α (k + 1) x y ↔ ∃ z, FastGrowing α x z ∧ FastGrowingIterate α k z y := by
@@ -206,7 +206,7 @@ lemma fastGrowingIterate_succ_iff :
       computes_adjoin_iff (r := (⟪α, k⟫ ∷ 0 : V))]
     rfl
 
-/-- $x < F_\alpha^k(x)$ for $k, x > 0$.
+/-- `x < F_α^[k] x` for `0 < k` and `0 < x`.
 - [Som95, Proposition 5.4] -/
 lemma FastGrowingIterate.lt (h : FastGrowingIterate α k x y) (hk : k ≠ 0) (hx : x ≠ 0) : x < y := by
   have key (i : V) : x < π₂ (run ⟪?[⟪α, k⟫], x⟫ i) ∨ (π₁ run ⟪?[⟪α, k⟫], x⟫ i ≠ 0 ∧
@@ -237,7 +237,7 @@ lemma FastGrowingIterate.lt (h : FastGrowingIterate α k x y) (hk : k ≠ 0) (hx
   · simpa [hN] using h
   · simp [hN] at h
 
-/-- $x < F_\alpha(x)$ for $x > 0$.
+/-- `x < F_α x` for `0 < x`.
 - [Som95, Proposition 5.4] -/
 lemma FastGrowing.lt (h : FastGrowing α x y) (hx : x ≠ 0) : x < y :=
   FastGrowingIterate.lt h one_ne_zero hx

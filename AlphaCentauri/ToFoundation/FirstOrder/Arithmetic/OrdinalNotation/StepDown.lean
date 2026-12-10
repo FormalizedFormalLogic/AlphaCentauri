@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.Order
 
 /-!
-# Step-downs of ordinal notations in models of $\mathsf{I}\Sigma_1$
+# Step-downs of ordinal notations in models of `𝗜𝚺₁`
 
-Iterating the fundamental sequences at a fixed argument inside a model of $\mathsf{I}\Sigma_1$.
+Iterating the fundamental sequences at a fixed argument inside a model of `𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ variable {n m e k l b c d α β γ : V}
 
 section stepDown
 
-/-- `stepDown n α` is $\{\alpha\}(n)$: zero at zero, the predecessor at a successor, and the
+/-- `stepDown n α` is `{α}(n)`: zero at zero, the predecessor at a successor, and the
 `n`-th term of the fundamental sequence at a limit.
 - [Fre15, p. 11] -/
 noncomputable def stepDown (n α : V) : V := π₂ (fundamentalSequence n α)
@@ -98,7 +98,7 @@ noncomputable def stepDownIterateConstruction : PR.Construction V stepDownIterat
     simp only [stepDownIterateBlueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
     simp [stepDown_defined.iff]
 
-/-- `stepDownIterate n α i` is $\mathrm{Fund}(\alpha, n, i)$, the result of `i` step-downs
+/-- `stepDownIterate n α i` is `Fund(α, n, i)`, the result of `i` step-downs
 `stepDown n` from `α`.
 - [Fre15, Definition 3.6] -/
 noncomputable def stepDownIterate (n α i : V) : V := stepDownIterateConstruction.result ![n, α] i
@@ -144,7 +144,7 @@ end stepDownIterate
 
 section stepsDown
 
-/-- `StepsDown n α β` is $\alpha \searrow_n \beta$: finitely many step-downs `stepDown n` lead
+/-- `StepsDown n α β` is `α ↘ₙ β`: finitely many step-downs `stepDown n` lead
 from `α` to `β`.
 - [Fre15, Definition 3.6] -/
 def StepsDown (n α β : V) : Prop := ∃ i, stepDownIterate n α i = β
@@ -158,7 +158,7 @@ lemma StepsDown.refl (n α : V) : StepsDown n α α := by
   use 0
   simp
 
-/-- The relation $\searrow_n$ is transitive.
+/-- The relation `StepsDown n` is transitive.
 - [Fre15, Lemma 4.2] -/
 lemma StepsDown.trans (h₁ : StepsDown n α β) (h₂ : StepsDown n β γ) : StepsDown n α γ := by
   obtain ⟨i, rfl⟩ := h₁
@@ -247,7 +247,7 @@ noncomputable def stepDownMeasureConstruction :
   val v c T := stepDownMeasureAux (v 0) c (znth T (exponent c)) (znth T (tail c))
   val_defined := .mk fun w ↦ by simp [stepDownMeasureBlueprint]
 
-/-- The value of the Cantor normal form coded by `c` with $\omega$ replaced by $2^{n + 1}$. -/
+/-- The value of the Cantor normal form coded by `c` with `ω` replaced by `2 ^ (n + 1)`. -/
 noncomputable def stepDownMeasure (n c : V) : V := stepDownMeasureConstruction.result ![n] c
 
 lemma stepDownMeasure_eq (n c : V) : stepDownMeasure n c =
@@ -354,7 +354,7 @@ end measure
 
 section bachmann
 
-/-- $\omega^e \cdot k \searrow_n \omega^e \cdot l$ for $0 < l \le k$.
+/-- `ω ^ e * k ↘ₙ ω ^ e * l` for `0 < l ≤ k`.
 - [Fre15, Lemma 4.5] -/
 lemma stepsDown_oadd_coefficient (hl : l ≠ 0) (hlk : l ≤ k) :
     StepsDown n (oadd e k 0) (oadd e l 0) := by
@@ -381,7 +381,7 @@ lemma stepsDown_oadd_coefficient (hl : l ≠ 0) (hlk : l ≤ k) :
   obtain ⟨i, rfl⟩ := exists_add_of_le hlk
   exact key i
 
-/-- Step-downs lift to powers of $\omega$.
+/-- Step-downs lift to powers of `ω`.
 - [Fre15, Lemma 4.4] -/
 lemma StepsDown.omega_pow (h : StepsDown n β γ) :
     StepsDown n (OrdinalNotation.oadd β 1 0) (OrdinalNotation.oadd γ 1 0) := by

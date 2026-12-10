@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing.Recursion
 
 /-!
-# Monotonicity of the fast-growing hierarchy in models of $\mathsf{I}\Sigma_1$
+# Monotonicity of the fast-growing hierarchy in models of `𝗜𝚺₁`
 -/
 
 @[expose] public section
@@ -296,13 +296,13 @@ lemma FastGrowingIterate.mono (hα : NF α) (hxy : x ≤ y) (hk : k ≤ k')
     dominates_of_embeds hxy <| Embeds.adjoin (entryLE_pair hk hα) (embeds_zero_left 0)
   exact hd.reaches h
 
-/-- $F_\alpha$ is monotone.
+/-- `F_α` is monotone.
 - [Fre15, Lemma 3.8] -/
 lemma FastGrowing.mono (hα : NF α) (hxy : x ≤ y) (h : FastGrowing α y Y) :
     ∃ X ≤ Y, FastGrowing α x X :=
   FastGrowingIterate.mono hα hxy le_rfl h
 
-/-- $F_\alpha(n)$ bounds $F_\beta(n)$ when `α` steps down to `β` at `n`.
+/-- `F_α n` bounds `F_β n` when `α` steps down to `β` at `n`.
 - [Fre15, Lemma 3.8] -/
 lemma FastGrowing.of_stepsDown (hβ : NF β) (hn : n ≠ 0) (hsd : StepsDown n α β)
     (h : FastGrowing α n Y) : ∃ Z ≤ Y, FastGrowing β n Z := by
@@ -312,7 +312,7 @@ lemma FastGrowing.of_stepsDown (hβ : NF β) (hn : n ≠ 0) (hsd : StepsDown n �
   · have hn' : 1 ≤ n := pos_iff_one_le.mp (pos_iff_ne_zero.mpr hn)
     exact (dominates_of_stepsDown le_rfl le_rfl hn' hβ hab hsd (embeds_zero_left 0)).reaches h
 
-/-- If $F_\alpha$ is total then so is $F_\beta$ for every normal form $\beta < \alpha$.
+/-- If `F_α` is total then so is `F_β` for every normal form `β < α`.
 - [Som95, Proposition 5.4] -/
 lemma FastGrowing.total_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α)
     (htot : ∀ x, ∃ y, FastGrowing α x y) (x : V) : ∃ y, FastGrowing β x y := by
@@ -322,8 +322,8 @@ lemma FastGrowing.total_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α)
   obtain ⟨X, -, hX⟩ := FastGrowing.mono hβ (le_trans le_self_add le_self_add) hZ
   use X
 
-/-- If $K = F_\alpha(k)$ with $k \ge 3$ and `α` steps down at `k` to $\beta + 1$, then
-$F_\beta(k) < K$, and $F_\beta(k') < K$ for every $k' \le F_\beta(k)$.
+/-- If `K = F_α k` with `3 ≤ k` and `α` steps down at `k` to `β + 1`, then
+`F_β k < K`, and `F_β k' < K` for every `k' ≤ F_β k`.
 - [Fre15, Lemma 3.9] -/
 lemma FastGrowing.lt_of_stepsDown_succ (hα : NF α) (hβ : NF β) (hk : 3 ≤ k)
     (hsd : StepsDown k α (addTerm β 0 1)) (hK : FastGrowing α k K) :

@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 
 /-!
-# Sums of meshing ordinal notations in models of $\mathsf{I}\Sigma_1$
+# Sums of meshing ordinal notations in models of `𝗜𝚺₁`
 
-The sum $\alpha + \beta$ of codes when `α` meshes with `β`, and its step-downs.
+The sum `α + β` of codes when `α` meshes with `β`, and its step-downs.
 -/
 
 @[expose] public section
@@ -151,7 +151,7 @@ noncomputable def meshingSumConstruction : CourseOfValues.Construction V meshing
   val v α T := meshingSumAux α (v 0) (znth T (tail α))
   val_defined := .mk fun w ↦ by simp [meshingSumBlueprint]
 
-/-- The code of $\alpha + \beta$ when `α` meshes with `β`: the terms of `β` follow those of `α`,
+/-- The code of `α + β` when `α` meshes with `β`: the terms of `β` follow those of `α`,
 and the first of them is merged with the last of `α` if their exponents agree. -/
 noncomputable def meshingSum (α β : V) : V := meshingSumConstruction.result ![β] α
 
@@ -361,8 +361,8 @@ lemma stepDown_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) (hβ₀
         stepDown_oadd_of_ne_zero hk (meshingSum_ne_zero ht β),
         ih _ (tail_lt hα₀) hα.snd (h.tail ht)]
 
-/-- If `α` meshes with `β` and $\beta \searrow_n \gamma$, then
-$\alpha + \beta \searrow_n \alpha + \gamma$.
+/-- If `α` meshes with `β` and `β ↘ₙ γ`, then
+`α + β ↘ₙ α + γ`.
 - [Fre15, Lemma 4.3] -/
 lemma StepsDown.meshingSum (h : StepsDown n β γ) (hα : NF α) (hβ : NF β) (hm : Meshes α β) :
     StepsDown n (meshingSum α β) (meshingSum α γ) := by

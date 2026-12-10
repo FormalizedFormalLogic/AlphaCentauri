@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 
 /-!
-# Coded lists in models of $\mathsf{I}\Sigma_1$
+# Coded lists in models of `𝗜𝚺₁`
 -/
 
 @[expose] public section

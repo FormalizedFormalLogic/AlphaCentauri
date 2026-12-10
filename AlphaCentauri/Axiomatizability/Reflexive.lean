@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Incompleteness.Second
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.Bootstrapping.Proof.ReadableSoundness
 public import AlphaCentauri.Bootstrapping.Proof.ComplexitySoundness

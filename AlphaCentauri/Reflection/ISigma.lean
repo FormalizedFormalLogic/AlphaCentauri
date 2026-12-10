@@ -1,8 +1,8 @@
 module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Local
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.Bootstrapping.Proof.LocalReflection

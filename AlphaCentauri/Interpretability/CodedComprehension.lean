@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.BitRelation
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential.BitRelation
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing.Square
 
 /-!
 # Coded comprehension

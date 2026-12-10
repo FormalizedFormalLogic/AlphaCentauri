@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Interpretability.Shortening
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 
 /-!

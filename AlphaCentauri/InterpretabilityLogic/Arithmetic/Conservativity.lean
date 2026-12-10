@@ -346,7 +346,7 @@ lemma conservativityLogic_unprovable_axiomJ5 (hn : Γ = 𝚺 ∧ 1 ≤ n ∨ 1 <
   have h₄ : T ⊢ T.standardProvability (T.standardProvability (T.standardProvability ⊥ 🡒 ⊥) 🡒
       T.standardProvability ⊥) :=
     WeakerThan.pbl <| T.standardProvability.D1 <|
-      WeakerThan.pbl formalized_löb_theorem;
+      WeakerThan.pbl ProvabilityAbstraction.formalized_löb_theorem;
   apply iIncon_unprovable_of_sigma1_sound (𝔅 := T.standardProvability) 2;
   simpa using h₃ ⨀ (h₂ ⨀ K_intro h₀ h₁) ⨀ h₄
 

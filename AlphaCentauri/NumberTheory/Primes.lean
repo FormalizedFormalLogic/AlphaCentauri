@@ -3,8 +3,8 @@ module
 public import Foundation.FirstOrder.Arithmetic.EA.Basic
 public import AlphaCentauri.Schemata.Pigeonhole
 public import AlphaCentauri.Schemata.WeakPigeonhole
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Factorial
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Prime
 import AlphaCentauri.OpenProblem
 
 /-!

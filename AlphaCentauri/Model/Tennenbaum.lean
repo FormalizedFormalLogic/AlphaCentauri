@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Model.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Prime
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import Foundation.FirstOrder.Arithmetic.Prenex
 public import Foundation.FirstOrder.Arithmetic.R0.Representation

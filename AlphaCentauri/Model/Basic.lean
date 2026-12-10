@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
 public import Foundation.FirstOrder.Arithmetic.Collection.Basic

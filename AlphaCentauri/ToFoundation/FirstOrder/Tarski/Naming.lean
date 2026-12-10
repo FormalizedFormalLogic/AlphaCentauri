@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing.Basic
 public import Foundation.FirstOrder.Syntax.Classical.Coding
 
 /-!

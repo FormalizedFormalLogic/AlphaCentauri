@@ -219,8 +219,9 @@ lemma exists_exs_eq_subst_ssnumsCode (hw : IsSemitermVec ℒₒᵣ (k + 2) 0 w) 
   rw [ssnumsCode, Language.IsSemisentence.exs_iff] at hB
   obtain ⟨Φ, h₁, h₂⟩ := exists_exs_eq_subst_qqExs hw hB
   use Φ
-  rw [h₂, ssnumsCode]
-  refine ⟨h₁, ?_⟩
+  and_intros
+  · rwa [ssnumsCode]
+  rw [h₂]
   rw [Language.IsSemisentence.and_iff, Language.IsSemisentence.and_iff] at hB
   obtain ⟨hL, hC, hS⟩ := hB
   have hρ : IsSemitermVec ℒₒᵣ (k + 2 + 1) 0 (^&0 ∷ termShiftVec ℒₒᵣ (k + 2) w) :=

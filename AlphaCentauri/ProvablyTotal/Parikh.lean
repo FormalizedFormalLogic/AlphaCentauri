@@ -12,7 +12,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 /-!
 # Parikh's theorem
 
-Parikh's theorem for $\mathsf{I}\Sigma_0$.
+Parikh's theorem for `𝗜𝚺₀`.
 
 - [HP98, Theorem V.1.4]
 - [Bus98A, Theorem 1.2.7.1]
@@ -47,8 +47,8 @@ private def termCut (c : Fin k → M) : ClosedCut M where
 
 end termCut
 
-/-- **Parikh's theorem**: a $\Pi^0_2$ sentence provable by `𝗜𝚺₀` is provable with the
-existential quantifier bounded by a term. This is proven for $\forall\ldots\forall\exists`
+/-- **Parikh's theorem**: a `𝚷₂` sentence provable by `𝗜𝚺₀` is provable with the
+existential quantifier bounded by a term. This is proven for `∀ … ∀ ∃`
 formulas, which have any number of unbounded universal quantifiers, then one unbounded
 existential.
 - [HP98, Theorem V.1.4]
@@ -104,7 +104,7 @@ theorem parikh (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Cl
   -- The elements bounded by the value of a closed term form a cut, which models `𝗜𝚺₀`.
   set K : ClosedCut (ModelOfSatEq sat) := termCut (cstVal sat);
   have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
-  -- Soundness in the cut gives a witness `b ≤ t(c)`, and `φ` being $\Delta_0$ it holds in the
+  -- Soundness in the cut gives a witness `b ≤ t(c)`, and `φ` being `𝚫₀` it holds in the
   -- model too.
   have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.Evalb (b :> w) := by
     simpa [models_iff, eval_allClosure] using models_of_provable hK h

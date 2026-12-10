@@ -101,8 +101,8 @@ variable (S : ArithmeticTheory) [S.Δ₁] [Theory.Δ₁.Sentential S]
 instance : 𝗜𝚺₁ ⪯ T ∪ S.Con :=
   Entailment.WeakerThan.trans (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) (inferInstance : 𝗣𝗔 ⪯ T ∪ S.Con)
 
-/-- A clause `φ` that holds in every model of $\mathsf{PA}$ in which `S` is consistent under a
-$\Sigma_1$ condition on its first `k` variables is internally provable from `T ∪ S.Con` at every
+/-- A clause `φ` that holds in every model of `𝗣𝗔` in which `S` is consistent under a
+`𝚺₁` condition on its first `k` variables is internally provable from `T ∪ S.Con` at every
 vector of terms whose first `k` entries are the numerals of elements satisfying the condition. -/
 lemma tprovable_subst_of_models_henkin {k m : ℕ} (c : 𝚺ᴬ₁.Semisentence k)
     (φ : ArithmeticSemisentence (k + m))
@@ -799,7 +799,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Bootstrapping FFL.Entailment
 
-/-- In every model of $\mathsf{I}\Sigma_1$, along a table of the Henkin translation of `S`, every
+/-- In every model of `𝗜𝚺₁`, along a table of the Henkin translation of `S`, every
 axiom of `S` translates to a formula provable from `T` and the consistency of `S`.
 - [Vis90, §6.2.2.1] -/
 theorem provable_translate_henkinTranslation (S : ArithmeticTheory) [S.Δ₁]

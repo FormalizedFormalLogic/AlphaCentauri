@@ -10,7 +10,7 @@ public import Mathlib.Computability.Ackermann
 /-!
 # Parsons' theorem
 
-The $\mathsf{I}\Sigma_1$-provably total functions are the primitive recursive functions.
+The `𝗜𝚺₁`-provably total functions are the primitive recursive functions.
 
 - [Bus98A, Theorem 3.1.1, Section 3.1.3]
 - [HP98, Theorem I.1.54, Lemma I.1.55, Corollary IV.3.7]
@@ -180,7 +180,7 @@ theorem primrec'_of_provablyTotalVia (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 �
 
 end
 
-/-! ## Normalising the graph to a strict $\Sigma_1$ formula -/
+/-! ## Normalising the graph to a strict `𝚺₁` formula -/
 
 section
 
@@ -193,7 +193,7 @@ private lemma models_allClosure_iff_evalb {k : ℕ} {φ ψ : ArithmeticSemisente
       ∀ v : Fin (k + 1) → V, φ.Evalb v ↔ ψ.Evalb v := by
   simp [models_iff]
 
-/-- An `𝗜𝚺₁`-provably total function has a strict $\Sigma_1$ graph whose totality `𝗜𝚺₁` proves.
+/-- An `𝗜𝚺₁`-provably total function has a strict `𝚺₁` graph whose totality `𝗜𝚺₁` proves.
 - [HP98, Theorem I.2.5(3), Lemma I.2.9] -/
 theorem exists_prenexHierarchy_provablyTotalVia {k : ℕ} {f : (Fin k → ℕ) → ℕ}
     (h : 𝗜𝚺₁.ProvablyTotal f) :

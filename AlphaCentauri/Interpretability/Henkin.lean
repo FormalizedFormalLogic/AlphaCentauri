@@ -43,7 +43,7 @@ instance : 𝗣𝗔 ⪯ T ∪ S.Con :=
 section models
 
 omit [Theory.Δ₁.Sentential S] [𝗘𝗤 L ⪯ S] [L.Eq] [𝗣𝗔 ⪯ T] in
-/-- A model of $T$ and the consistency of $S$ satisfies the consistency of $S$. -/
+/-- A model of `T` and the consistency of `S` satisfies the consistency of `S`. -/
 lemma consistent_of_models_con {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
     [V↓[ℒₒᵣ] ⊧* T ∪ S.Con] : S.Consistent V := by
   have h : V↓[ℒₒᵣ] ⊧ (S.consistent : ArithmeticSentence) :=
@@ -79,8 +79,8 @@ lemma henkinRel_eq_iff {a b : V} (ha : (henkinDomain S).val ![a]) (hb : (henkinD
 end models
 
 omit [L.Eq] [𝗘𝗤 L ⪯ S] in
-/-- An arithmetical sentence that holds in every model of $\mathsf{PA}$ in which `S` is consistent
-and its $\Delta_1$ numeration consists of sentences is provable from $T$ and the consistency of
+/-- An arithmetical sentence that holds in every model of `𝗣𝗔` in which `S` is consistent
+and its `𝚫₁` numeration consists of sentences is provable from `T` and the consistency of
 `S`. -/
 lemma provable_of_models_henkin (σ : ArithmeticSentence)
     (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔],

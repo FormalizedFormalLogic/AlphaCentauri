@@ -77,7 +77,7 @@ section meshes
 
 /-- `α` meshes with `β`: one of them is zero, or the leading exponent of `β` is at most the last
 exponent of `α`.
-- [Fre15, Definition 2.1] -/
+- [FRW13, Definition 2.6] -/
 def Meshes (α β : V) : Prop :=
   α = 0 ∨ β = 0 ∨ Lt (exponent β) (lastExponent α) ∨ exponent β = lastExponent α
 

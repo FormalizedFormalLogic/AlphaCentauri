@@ -24,7 +24,7 @@ section stepDown
 
 /-- `stepDown n α` is $\{\alpha\}(n)$: zero at zero, the predecessor at a successor, and the
 `n`-th term of the fundamental sequence at a limit.
-- [Fre15, Definition 3.6] -/
+- [Fre15, p. 11] -/
 noncomputable def stepDown (n α : V) : V := π₂ (fundamentalSequence n α)
 
 def _root_.FFL.FirstOrder.Arithmetic.stepDownDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
@@ -126,8 +126,6 @@ instance stepDownIterate_definable : 𝚺ᴬ₁-Function₃ (stepDownIterate : V
 lemma stepDownIterate_one (n α : V) : stepDownIterate n α 1 = stepDown n α := by
   simpa using stepDownIterate_succ n α 0
 
-/-- $\mathrm{Fund}(\alpha, n, i + j) = \mathrm{Fund}(\mathrm{Fund}(\alpha, n, i), n, j)$.
-- [Fre15, Lemma 4.2] -/
 lemma stepDownIterate_add (n α i j : V) :
     stepDownIterate n α (i + j) = stepDownIterate n (stepDownIterate n α i) j := by
   induction j using ISigma1.sigma1_succ_induction

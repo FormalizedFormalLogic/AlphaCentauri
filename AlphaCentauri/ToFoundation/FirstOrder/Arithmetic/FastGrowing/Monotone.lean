@@ -290,8 +290,6 @@ end FastGrowing
 
 open FastGrowing
 
-/-- $F_\alpha^k(x)$ is monotone in `x` and `k`.
-- [Fre15, Lemma 3.8] -/
 lemma FastGrowingIterate.mono (hα : NF α) (hxy : x ≤ y) (hk : k ≤ k')
     (h : FastGrowingIterate α k' y Y) : ∃ X ≤ Y, FastGrowingIterate α k x X := by
   have hd : Dominates ⟪⟪α, k⟫ ∷ 0, x⟫ ⟪⟪α, k'⟫ ∷ 0, y⟫ :=

@@ -317,8 +317,6 @@ lemma nth_locallyDelta0 : LocallyDelta0Function₂ (nth : V → V → V) where
     intro w hw
     exact le_trans (nth_le _ _) (hw 0)
 
-lemma adjoin_cases (x : V) : x = 0 ∨ ∃ y v, x = y ∷ v := nil_or_adjoin x
-
 lemma adjoin_induction {P : V → Prop} (hP : LocallyDelta0Pred P)
     (nil : P 0) (adjoin : ∀ x v, P v → P (x ∷ v)) : ∀ v, P v :=
   hP.order_induction <| by

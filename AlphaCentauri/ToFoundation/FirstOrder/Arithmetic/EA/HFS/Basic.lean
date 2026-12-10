@@ -23,10 +23,10 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {a b c f
 /-! ## Union, intersection, product and domain -/
 
 @[simp]
-lemma susbset_insert (x a : V) : a ⊆ insert x a := by intro z hz; simp [hz]
+lemma subset_insert (x a : V) : a ⊆ insert x a := by intro z hz; simp [hz]
 
 @[simp]
-lemma bitRemove_susbset (x a : V) : bitRemove x a ⊆ a := by intro z; simp
+lemma bitRemove_subset (x a : V) : bitRemove x a ⊆ a := by intro z; simp
 
 lemma lt_of_mem_dom (h : ⟪x, y⟫ ∈ m) : x < m := lt_of_le_of_lt (by simp) (lt_of_mem h)
 

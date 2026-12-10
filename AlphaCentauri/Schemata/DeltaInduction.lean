@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
+import AlphaCentauri.OpenProblem
 
 /-! # $\Delta$ induction schemes -/
 
@@ -33,8 +34,23 @@ lemma IDelta_subset_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⊆ 𝗜𝚫�
 instance IDelta_weakerThan_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⪯ 𝗜𝚫⁺ s :=
   WeakerThan.ofSubset (IDelta_subset_IDeltaOnBroadHierarchy s)
 
+theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺ 0 ≊ 𝗜𝚺₀ := by
+  apply Equiv.antisymm
+  constructor
+  · apply weakerThan_of_models.{0}
+    intro V _ _
+    apply Semantics.ModelsSet.union_iff.mpr
+    constructor
+    · infer_instance
+    · apply Semantics.ModelsSet.setOf_iff.mpr
+      rintro _ ⟨φ, ψ, hφ, -, rfl⟩
+      apply (models_deltaInd_iff φ ψ).mpr
+      intro f _ zero succ
+      exact ISigma0.succ_induction (Bounding.definablePred_of_hierarchy hφ f) zero succ
+  · exact WeakerThan.ofSubset Set.subset_union_left
+
 instance models_IDeltaOnBroadHierarchy (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜𝚫⁺ s := by
-  refine Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  apply Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
   rintro _ ⟨φ, ψ, -, -, rfl⟩
   apply models_deltaInd_iff _ _ |>.mpr
   intro f _ hzero hsucc x
@@ -61,7 +77,7 @@ lemma models_IDeltaOnBroadHierarchy_of_models_BSigma_succ (n : ℕ) (V : Type*) 
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n :=
     have : 𝗕𝚷 n ⪯ 𝗕𝚺 (n + 1) := CollectionOnPrenexHierarchy_weakerThan_BSigma_succ 𝚷 n
     models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1))
-  refine Semantics.ModelsSet.union_iff.mpr ⟨h₀, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  apply Semantics.ModelsSet.union_iff.mpr ⟨h₀, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
   rintro _ ⟨φ, ψ, hφ, hψ, rfl⟩
   apply (models_deltaInd_iff φ ψ).mpr
   intro f heq zero succ
@@ -76,11 +92,11 @@ theorem IDeltaOnBroadHierarchy_weakerThan_BSigma (n : ℕ) : 𝗜𝚫⁺(n + 1) 
   weakerThan_of_models.{0} _ _ fun V _ _ ↦
     models_IDeltaOnBroadHierarchy_of_models_BSigma_succ n V
 
-/-- $\mathsf{I}\Delta_{n + 1}$ proves $\mathsf{B}\Sigma_{n + 1}$ for every $n$. An open problem;
-it holds once exponentiation is adjoined to $\mathsf{I}\Delta_0$.
+/-- Does $\mathsf{I}\Delta_{n + 1}$ prove $\mathsf{B}\Sigma_{n + 1}$ for every $n$? It holds once
+exponentiation is adjoined to $\mathsf{I}\Delta_0$.
 - [HP98, Remark after Theorem I.2.5]
 - [Sla04] -/
-def BSigmaWeakerThanIDelta : Prop := ∀ n : ℕ, 𝗕𝚺(n + 1) ⪯ 𝗜𝚫(n + 1)
+open_problem BSigma_weakerThan_IDelta := ∀ n : ℕ, 𝗕𝚺(n + 1) ⪯ 𝗜𝚫(n + 1)
 
 
 end FFL.FirstOrder.Arithmetic

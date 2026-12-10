@@ -1,10 +1,7 @@
 module
 
 public import AlphaCentauri.Schemata.BoundedInduction
-public import AlphaCentauri.ToFoundation.FirstOrder.BinderNotation
-public import AlphaCentauri.ToFoundation.FirstOrder.Fvar
-public import AlphaCentauri.ToFoundation.FirstOrder.Rew
-public import AlphaCentauri.ToFoundation.FirstOrder.Semiformula
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToMathlib.OpenPredicate
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.Schemata.DeltaInduction
@@ -12,9 +9,8 @@ public import AlphaCentauri.Schemata.DeltaInduction
 /-!
 # The least number principle in the ring of differences of a model of $\mathsf{I}\mathsf{E}_1$
 
-Supplements `Foundation.FirstOrder.Arithmetic.Schemata`. Over a model $V$ of
-$\mathsf{I}\mathsf{E}_1$, the ring of differences of $V$ is discretely ordered and satisfies
-`LeastNumberPrinciple` for bounded existential open predicates.
+The ring of differences of a model of $\mathsf{I}\mathsf{E}_1$ satisfies `LeastNumberPrinciple` for
+bounded existential open predicates.
 
 - [Wil85]
 - [Smi93, Theorem 2.3]
@@ -47,10 +43,7 @@ private lemma leastNumberPrinciple_of_boundedExists_induction
       ∃ z, 0 ≤ z ∧ z + of t ≤ of m₀ ∧ BoundedExists B Φ z := by
     constructor
     · rintro ⟨ys, -, h₁, h₂, h₃, h₄⟩
-      use ys 0
-      refine ⟨h₁, h₂, ?_⟩
-      use Fin.tail ys
-      exact ⟨h₃, by simpa using h₄⟩
+      use ys 0, h₁, h₂, Fin.tail ys, h₃, by simpa using h₄
     · rintro ⟨z, hz, e, ys, hys, h⟩
       use Fin.cons z ys
       have := abs_nonneg B
@@ -206,8 +199,8 @@ private lemma exists_e1 {n : ℕ} {Φ : (Fin (n + 1) → RingOfDifferences V) �
       · intro j
         simpa [pv, nv, hq', hpq] using hys j
     · rintro ⟨xs, -, h, h'⟩
-      use fun j ↦ of (xs (j.castAdd n)) - of (xs (j.natAdd n))
-      exact ⟨fun j ↦ by simpa [pv, nv] using h' j, h⟩
+      use fun j ↦ of (xs (j.castAdd n)) - of (xs (j.natAdd n)),
+        fun j ↦ by simpa [pv, nv] using h' j, h
 
 end
 

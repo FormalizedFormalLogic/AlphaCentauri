@@ -10,12 +10,7 @@ public import Foundation.FirstOrder.Incompleteness.StandardProvability
 /-!
 # Formalized relative interpretability
 
-For an arithmetical theory $T$ with $\Delta_1$ axioms and sentences $\varphi, \psi$, the sentence
-`T.interpretability φ ψ` says that $T + \psi$ is interpretable in $T + \varphi$. The theory
-$\mathsf{I}\Sigma_1$ proves the arithmetical forms of the principles $\mathbf{J1}$–$\mathbf{J4}$ of
-interpretability logic for it. For $T \supseteq \mathsf{PA}$, it also proves that
-$T + \neg\mathrm{Pr}_T(\neg\varphi)$ interprets $T + \varphi$, the arithmetical form of the
-principle $\mathbf{J5}$.
+The arithmetized relative interpretability of an arithmetical theory and its basic principles.
 
 ## References
 
@@ -70,17 +65,13 @@ lemma consistent_union_singleton_iff {φ : ArithmeticSentence} :
       simp [Sentence.typed_quote_def, Sentence.quote_def]
       rfl
     rw [e₁, e₂, ← tprovable_iff_provable, ← tprovable_iff_provable]
-    constructor
-    · intro h
-      cl_prover [h]
-    · intro h
-      cl_prover [h]
+    constructor <;> intro h <;> cl_prover [h]
   rw [Theory.Consistent, Derivation.provable_union_singleton_iff, h]
 
-lemma union_singleton_shift_eq [Theory.Δ₁.Sentential T] {V : Type} [ORingStructure V]
+lemma union_singleton_isSentence [Theory.Δ₁.Sentential T] {V : Type} [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (φ : ArithmeticSentence) :
-    ∀ p ∈ (T ∪ {φ}).Δ₁Class (V := V), Bootstrapping.shift ℒₒᵣ p = p :=
-  Theory.Δ₁.Sentential.forall_shift_eq (T ∪ {φ})
+    ∀ p ∈ (T ∪ {φ}).Δ₁Class (V := V), (ℒₒᵣ).IsSentence p :=
+  Theory.Δ₁.Sentential.forall_isSentence (T ∪ {φ})
 
 lemma quote_imp_sentence (φ ψ : ArithmeticSentence) :
     (⌜φ 🡒 ψ⌝ : V) = imp ℒₒᵣ (⌜φ⌝ : V) ⌜ψ⌝ := by
@@ -109,13 +100,16 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
       ∼T.standardProvability (∼ψ) := by
   apply Arithmetic.complete.{0}
   intro V _ _
-  simp only [models_iff, LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_neg,
-    LogicalConnective.Prop.arrow_eq, LogicalConnective.Prop.neg_eq]
-  intro hI hφ
+  apply Semantics.Imp.models_imply.mpr
+  intro hI
+  apply Semantics.Imp.models_imply.mpr
+  intro hφ
+  apply Semantics.Not.models_not.mpr
   have hI := models_interpretability_iff.mp hI
-  have hφ := consistent_union_singleton_iff.mpr (models_standardProvability_iff_provable.not.mp hφ)
+  replace hφ := consistent_union_singleton_iff.mpr
+    (models_standardProvability_iff_provable.not.mp (Semantics.Not.models_not.mp hφ))
   exact models_standardProvability_iff_provable.not.mpr <| consistent_union_singleton_iff.mp <|
-    hI.consistent (union_singleton_shift_eq φ) Language.SymbolsStandard.oRing hφ
+    hI.consistent (union_singleton_isSentence φ) Language.SymbolsStandard.oRing hφ
 
 /-- The arithmetical form of $\mathbf{J1}$: provable implication yields interpretability.
 - [Vis90, §6.1] -/
@@ -124,7 +118,7 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_of_provable [�
     𝗜𝚺₁ ⊢ T.standardProvability (φ 🡒 ψ) 🡒 T.interpretability φ ψ := by
   apply Arithmetic.complete.{0}
   intro V _ _
-  simp only [models_iff, LogicalConnective.HomClass.map_imply, LogicalConnective.Prop.arrow_eq]
+  apply Semantics.Imp.models_imply.mpr
   intro h
   exact models_interpretability_iff.mpr <| interpretable_of_provable_imp <|
     models_standardProvability_iff_provable.mp h
@@ -136,12 +130,12 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_trans [𝗘𝗤 
     𝗜𝚺₁ ⊢ T.interpretability φ ψ ⋏ T.interpretability ψ χ 🡒 T.interpretability φ χ := by
   apply Arithmetic.complete.{0}
   intro V _ _
-  simp only [models_iff, LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_and,
-    LogicalConnective.Prop.arrow_eq, LogicalConnective.Prop.and_eq]
-  rintro ⟨h₁, h₂⟩
+  apply Semantics.Imp.models_imply.mpr
+  intro h
+  obtain ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
   exact models_interpretability_iff.mpr <|
-    (models_interpretability_iff.mp h₁).trans (union_singleton_shift_eq φ)
-      (union_singleton_shift_eq χ) (models_interpretability_iff.mp h₂)
+    (models_interpretability_iff.mp h₁).trans (union_singleton_isSentence φ)
+      (union_singleton_isSentence χ) (models_interpretability_iff.mp h₂)
 
 /-- The arithmetical form of $\mathbf{J3}$: interpretability in each disjunct yields
 interpretability in the disjunction.
@@ -151,9 +145,9 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_or [𝗘𝗤 ℒ
     𝗜𝚺₁ ⊢ T.interpretability φ χ ⋏ T.interpretability ψ χ 🡒 T.interpretability (φ ⋎ ψ) χ := by
   apply Arithmetic.complete.{0}
   intro V _ _
-  simp only [models_iff, LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_and,
-    LogicalConnective.Prop.arrow_eq, LogicalConnective.Prop.and_eq]
-  rintro ⟨h₁, h₂⟩
+  apply Semantics.Imp.models_imply.mpr
+  intro h
+  obtain ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
   exact models_interpretability_iff.mpr <|
     (models_interpretability_iff.mp h₁).union_or (models_interpretability_iff.mp h₂)
 

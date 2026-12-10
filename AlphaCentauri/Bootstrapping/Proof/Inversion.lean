@@ -9,13 +9,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 /-!
 # Inversion for the internal calculus of bounded cut rank
 
-This module proves that the rules of the internal calculus for `∧`, `∨` and `∀` are invertible
-for derivations of cut rank at most `r`: a derivation of a sequent containing a conjunction yields
-derivations of the sequent with either conjunct in its place, one containing a disjunction yields
-a derivation with both disjuncts in its place, and one containing a universal formula yields, for
-every term, a derivation with the instance at that term in its place. It also shows that `⊥` can
-be deleted from a derivable sequent, and records the injectivity of the external-variable shift
-on codes, which the shift rule needs.
+Inversion of the rules of the internal calculus for derivations of bounded cut rank.
 -/
 
 @[expose] public section
@@ -673,8 +667,9 @@ private lemma all_bounds {d p s : V} (h : fstIdx d = insert (^∀ p) s) : p ≤ 
 
 /-! ### Universal inversion -/
 
-/-- The empty theory has no axioms, so in particular none with free variables. -/
-private lemma shift_eq_of_mem_empty (p : V) (hp : p ∈ (∅ : Theory L).Δ₁Class) : shift L p = p :=
+/-- The empty theory has no axioms, so in particular none that is not a sentence. -/
+private lemma isSentence_of_mem_empty (p : V) (hp : p ∈ (∅ : Theory L).Δ₁Class) :
+    L.IsSentence p :=
   absurd hp (not_mem_empty_Δ₁Class p)
 
 namespace RankedDerivable
@@ -697,7 +692,7 @@ lemma substs1_of_free {t p s : V} (ht : IsTerm L t) (hp : IsSemiformula L 1 p)
     have hx' : x < len ι := by rwa [hιl]
     exact ⟨hx', by simp [hx']⟩
   have h₂ : ∀ x < p + s, x < len ι ∧ ι.[x] = ^&x := fun x hx ↦ ⟨by rwa [hιl], hι x hx⟩
-  have := rewrite shift_eq_of_mem_empty hu h
+  have := rewrite isSentence_of_mem_empty hu h
   rwa [fvSubstImage_insert, free,
     fvSubst_substs1 hu (by simp : IsSemiterm L 0 (^&0 : V)) hp.shift, h₀,
     fvSubst_shift h₁ hp (by simp), fvSubst_eq_self h₂ hp (by simp),
@@ -723,7 +718,7 @@ lemma shift_substs1_of_fvar {M t p s : V} (ht : IsTerm L t) (hp : IsSemiformula 
       simp
     · rw [(hw i (by rwa [hwl] at hi)).2 hiM]
       exact ht⟩
-  have := rewrite shift_eq_of_mem_empty hwc h
+  have := rewrite isSentence_of_mem_empty hwc h
   rwa [fvSubstImage_insert, fvSubst_substs1 hwc (by simp : IsSemiterm L 0 (^&M : V)) hp,
     termFvSubst_fvar, ite_eq_left hM, (hw M (by simp)).2 le_rfl, fvSubst_eq_shift hM hw₁ hp hpM,
     fvSubstImage_eq_setShift hM hw₁ hs hsM] at this
@@ -780,8 +775,7 @@ private lemma inversion_all_and {a b dp dq B : V}
     (hdp : RankedDerivationOf (∅ : Theory L) r dp (insert a (insert (^∀ p) s)))
     (hdq : RankedDerivationOf (∅ : Theory L) r dq (insert b (insert (^∀ p) s))) :
     RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
-  rw [insert_comm a] at hdp
-  rw [insert_comm b] at hdq
+  rw [insert_comm] at hdp hdq
   have hep := ih dp (dp_lt_andIntro _ _ _ _ _) t htB p _ ht hdp
   have heq := ih dq (dq_lt_andIntro _ _ _ _ _) t htB p _ ht hdq
   rw [insert_comm] at hep heq
@@ -873,8 +867,7 @@ private lemma inversion_all_cut {e d₁ d₂ B : V}
     (hd₁ : RankedDerivationOf (∅ : Theory L) r d₁ (insert e (insert (^∀ p) s)))
     (hd₂ : RankedDerivationOf (∅ : Theory L) r d₂ (insert (neg L e) (insert (^∀ p) s))) :
     RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
-  rw [insert_comm e] at hd₁
-  rw [insert_comm (neg L e)] at hd₂
+  rw [insert_comm] at hd₁ hd₂
   have h₁ := ih d₁ (d₁_lt_cutRule _ _ _ _) t htB p _ ht hd₁
   have h₂ := ih d₂ (d₂_lt_cutRule _ _ _ _) t htB p _ ht hd₂
   rw [insert_comm] at h₁ h₂

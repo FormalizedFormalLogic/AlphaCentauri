@@ -4,16 +4,12 @@ public import AlphaCentauri.Bootstrapping.Interpretability.Translation
 public import AlphaCentauri.Bootstrapping.Proof.Substitution
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 
 /-!
 # Commutation of the internal translation
 
-Along a table satisfying `IsTable`, the internal translation sends negation to negation and shift
-to shift, and it sends a coded $L_2$-formula to a coded $L_1$-formula of the same arity. It
-commutes with the substitution of a vector of variables for the variables of a formula, and with
-the substitution of free variables by a vector of free variables.
+The internal translation commutes with the syntactic operations.
 -/
 
 @[expose] public section
@@ -28,15 +24,13 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-! ## Negation, shift and arity -/
 
-/-- `tbl` lists, for the languages `L₁` and `L₂`, shift-invariant formulas of the right arities. -/
+/-- `tbl` lists, for the languages `L₁` and `L₂`, sentences with the right numbers of
+bound variables. -/
 structure IsTable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
     [L₂.LORDefinable] (tbl : V) : Prop where
-  domain : IsSemiformula L₁ 1 (tableDomain tbl)
-  domain_shift : shift L₁ (tableDomain tbl) = tableDomain tbl
-  rel {k r : V} : L₂.IsRel k r → IsSemiformula L₁ k (tableRel tbl k r)
-  rel_shift {k r : V} : L₂.IsRel k r → shift L₁ (tableRel tbl k r) = tableRel tbl k r
-  func {k f : V} : L₂.IsFunc k f → IsSemiformula L₁ (k + 1) (tableFunc tbl k f)
-  func_shift {k f : V} : L₂.IsFunc k f → shift L₁ (tableFunc tbl k f) = tableFunc tbl k f
+  domain : L₁.IsSemisentence 1 (tableDomain tbl)
+  rel {k r : V} : L₂.IsRel k r → L₁.IsSemisentence k (tableRel tbl k r)
+  func {k f : V} : L₂.IsFunc k f → L₁.IsSemisentence (k + 1) (tableFunc tbl k f)
 
 lemma IsSemiformula.relocate {n m i s p : V} (hp : IsSemiformula L (n + 1) p) (hi : i < m)
     (hs : s + n ≤ m) : IsSemiformula L m (relocate L i s p) := by
@@ -59,27 +53,27 @@ lemma IsTable.shift_domainAt {tbl : V} (hT : IsTable L₁ L₂ tbl) (i : V) :
     shift L₁ (domainAt L₁ tbl i) = domainAt L₁ tbl i := by
   have h₁ : IsSemitermVec L₁ 1 (i + 1) ?[^#i] :=
     IsSemitermVec.singleton.mpr (IsSemiterm.bvar.mpr (by simp))
-  rw [domainAt, shift_substs hT.domain h₁, hT.domain_shift,
+  rw [domainAt, shift_substs hT.domain.isSemiformula h₁, hT.domain.shift_eq,
     termShiftVec_cons₁ (show IsUTerm L₁ ^#i by simp),
     termShift_bvar]
 
 lemma IsTable.lt_len_rel {tbl : V} (hT : IsTable L₁ L₂ tbl) {k r : V} (h : L₂.IsRel k r) :
     ⟪k, r⟫ < len tbl.[1] := by
   by_contra hlt
-  have := (hT.rel h).isUFormula.pos
+  have := (hT.rel h).isSemiformula.isUFormula.pos
   rw [tableRel, nth_lt_len (not_lt.mp hlt)] at this
   simp at this
 
 lemma IsTable.lt_len_func {tbl : V} (hT : IsTable L₁ L₂ tbl) {k f : V} (h : L₂.IsFunc k f) :
     ⟪k, f⟫ < len tbl.[2] := by
   by_contra hlt
-  have := (hT.func h).isUFormula.pos
+  have := (hT.func h).isSemiformula.isUFormula.pos
   rw [tableFunc, nth_lt_len (not_lt.mp hlt)] at this
   simp at this
 
 lemma IsTable.isSemiformula_domainAt {tbl : V} (hT : IsTable L₁ L₂ tbl) {m i : V} (hi : i < m) :
     IsSemiformula L₁ m (domainAt L₁ tbl i) :=
-  hT.domain.subst (IsSemitermVec.singleton.mpr (IsSemiterm.bvar.mpr hi))
+  hT.domain.isSemiformula.subst (IsSemitermVec.singleton.mpr (IsSemiterm.bvar.mpr hi))
 
 lemma IsTable.isSemiformula_domainAt_zero {tbl : V} (hT : IsTable L₁ L₂ tbl) (n : V) :
     IsSemiformula L₁ (n + 1) (domainAt L₁ tbl 0) := hT.isSemiformula_domainAt (by simp)
@@ -89,13 +83,14 @@ lemma IsTable.isSemiformula_funcTail {tbl k f m : V} (hT : IsTable L₁ L₂ tbl
   have h₁ : IsSemitermVec L₁ (k + 1) m (^#k ∷ bvarVec 0 k) :=
     IsSemitermVec.adjoin (IsSemitermVec.bvarVec (by simpa using hk.le)) (IsSemiterm.bvar.mpr hk)
   rw [funcTail]
-  exact (hT.func hf).subst h₁
+  exact (hT.func hf).isSemiformula.subst h₁
 
 lemma IsTable.shift_funcTail {tbl k f : V} (hT : IsTable L₁ L₂ tbl) (hf : L₂.IsFunc k f) :
     shift L₁ (funcTail L₁ tbl k f) = funcTail L₁ tbl k f := by
   have h₁ : IsSemitermVec L₁ (k + 1) (k + 1) (^#k ∷ bvarVec 0 k) :=
     IsSemitermVec.adjoin (IsSemitermVec.bvarVec (by simp)) (IsSemiterm.bvar.mpr (by simp))
-  rw [funcTail, shift_substs (hT.func hf) h₁, termShiftVec_bvarVec_cons, hT.func_shift hf]
+  rw [funcTail, shift_substs (hT.func hf).isSemiformula h₁, termShiftVec_bvarVec_cons,
+    (hT.func hf).shift_eq]
 
 lemma IsTable.isSemiformula_guardVec {tbl n m k s w j : V} (hT : IsTable L₁ L₂ tbl) (hk : k ≤ m)
     (hs : s + n ≤ m) (hw : ∀ i < k, IsSemiformula L₁ (n + 1) w.[i]) (hj : j < k) :
@@ -134,7 +129,8 @@ lemma IsTable.shift_qqConj_guardVec {tbl n m k s w w' : V} (hT : IsTable L₁ L�
   hT.map_qqConj_guardVec (fun _ _ ↦ shift_and) (by simp) hk hs hw (fun i _ ↦ hT.shift_domainAt i)
     fun i hi ↦ by rw [shift_relocate (hw i hi) (lt_of_lt_of_le hi hk) hs, hw' i hi]
 
-@[simp] lemma isRel_eq_quote : L₁.IsRel 2 (Encodable.encode (Language.Eq.eq : L₁.Rel 2) : V) :=
+@[simp]
+lemma isRel_eq_quote : L₁.IsRel 2 (Encodable.encode (Language.Eq.eq : L₁.Rel 2) : V) :=
   codeIn_rel_quote (V := V) Language.Eq.eq
 
 lemma IsTable.isSemiformula_funcBody {tbl n k f v : V} (hT : IsTable L₁ L₂ tbl) (hf : L₂.IsFunc k f)
@@ -154,7 +150,7 @@ lemma IsTable.isSemiformula_funcBody {tbl n k f v : V} (hT : IsTable L₁ L₂ t
 
 lemma IsSemiformula.varEqual {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
     IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t) := by
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦ IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
   · definability
@@ -178,7 +174,7 @@ lemma IsTable.isSemiformula_relBody {tbl n k R v : V} (hT : IsTable L₁ L₂ tb
       (imp L₁ (^⋀ guardVec L₁ tbl k (varEqualVec L₁ L₂ tbl k v) k) (tableRel tbl k R)) :=
   IsSemiformula.imp.mpr
     ⟨IsSemiformula.qqConj_guardVec hT (by simp) (add_comm k n).le
-      fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi, (hT.rel hR).weaken (by simp)⟩
+      fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi, (hT.rel hR).isSemiformula.weaken (by simp)⟩
 
 lemma IsSemiformula.translateRel {tbl n k R v : V} (hT : IsTable L₁ L₂ tbl) (hR : L₂.IsRel k R)
     (hv : IsSemitermVec L₂ k n v) :
@@ -241,7 +237,7 @@ lemma nth_varEqualVec_map {tbl k v v' : V} {F : V → V} (hv : IsUTermVec L₂ k
 
 lemma varEqual_termShift {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t) := by
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦ varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
   · definability
@@ -270,7 +266,7 @@ lemma shift_translateRel {tbl n k R v : V} (hT : IsTable L₁ L₂ tbl) (hR : L�
   unfold Bootstrapping.translateRel
   rw [shift_qqAlls (hT.isSemiformula_relBody hR hv).isUFormula k, shift_imp h₁ h₂,
     hT.shift_qqConj_guardVec (by simp) (add_comm k n).le
-      (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃, hT.rel_shift hR]
+      (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃, (hT.rel hR).shift_eq]
 
 lemma translate_shift {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemiformula L₂ n p) :
     translate L₁ L₂ tbl (shift L₂ p) = shift L₁ (translate L₁ L₂ tbl p) := by
@@ -308,26 +304,15 @@ lemma IsTableOf.isTable {T : Theory L₁} [𝗘𝗤 _ ⪯ T] {π : DirectTransla
     (h : IsTableOf π tbl) (hL₂ : L₂.SymbolsStandard V) : IsTable L₁ L₂ tbl where
   domain := by
     rw [h.domain]
-    simp
-  domain_shift := by
-    rw [h.domain]
-    exact Semisentence.shift_quote _
+    simpa using Language.IsSemisentence.quote (V := V) π.domain.sentence
   rel hr := by
     obtain ⟨k', R, rfl, rfl⟩ := hL₂.1 _ _ hr
     rw [h.rel R]
-    exact Sentence.quote_isSemiformula _
-  rel_shift hr := by
-    obtain ⟨k', R, rfl, rfl⟩ := hL₂.1 _ _ hr
-    rw [h.rel R]
-    exact Semisentence.shift_quote _
+    exact .quote _
   func hf := by
     obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hf
     rw [h.func F]
-    simpa using Sentence.quote_isSemiformula (π.func F).sentence
-  func_shift hf := by
-    obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hf
-    rw [h.func F]
-    exact Semisentence.shift_quote _
+    simpa using Language.IsSemisentence.quote (V := V) (π.func F).sentence
 
 end isTable
 
@@ -397,7 +382,7 @@ lemma varEqual_termSubst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w t : V}
     (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t) := by
   have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦
       varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
@@ -426,8 +411,7 @@ lemma varEqual_termSubst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w t : V}
       rw [e, h₇ (z + 1) (by simpa using hz), nth_qVec_succ hw₁.isUTerm hz,
         termSubst_bvarVec_termBShift k (hw₁.nth hz)]
     have hv₁ : IsSemitermVec L₁ (k + 1 + n) (m + 1 + k) v' := by
-      rw [add_arity_comm k n]
-      exact hv'
+      rwa [add_arity_comm k n]
     rw [termSubst_func hf hv.isUTerm, varEqual_func hf hvw, varEqual_func hf hv.isUTerm,
       subst_qqAlls_vec hw₁.qVec h₂.isUFormula hv' h₆ h₇, subst_imp hv' h₃ h₄,
       hT.subst_qqConj_guardVec hw₁ hv₁ le_self_add le_add_self (add_arity_comm k n).le h₆ hvs
@@ -451,14 +435,13 @@ lemma subst_translateRel {tbl n m k R v w : V} (hT : IsTable L₁ L₂ tbl)
       rw [nth_termSubstVec hv.isUTerm hi]; exact varEqual_termSubst hT hw hvar (hv.nth hi)
   obtain ⟨v', hv', h₆, h₇⟩ := exists_vec_shift hw₁ k
   have hv'' : IsSemitermVec L₁ (k + n) (m + k) v' := by
-    rw [add_comm k n]
-    exact hv'
+    rwa [add_comm k n]
   unfold Bootstrapping.translateRel
   rw [subst_qqAlls_vec hw₁ (hT.isSemiformula_relBody hR hv).isUFormula hv' h₆ h₇,
     subst_imp hv' h₁ h₂,
     hT.subst_qqConj_guardVec hw₁ hv'' le_rfl (by simp) (add_comm k n).le h₆ h₇
       (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃,
-    subst_eq_self_of_le (hT.rel hR) hv'.isUTerm (by simp) h₆]
+    subst_eq_self_of_le (hT.rel hR).isSemiformula hv'.isUTerm (by simp) h₆]
 
 lemma translate_subst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w p : V} (hw : IsSemitermVec L₂ n m w)
     (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) (hp : IsSemiformula L₂ n p) :
@@ -536,11 +519,13 @@ variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
 
 lemma IsTable.fvSubst_domainAt {tbl w i m : V} (hT : IsTable L₁ L₂ tbl) (hi : i < m) :
     fvSubst L₁ w (domainAt L₁ tbl i) = domainAt L₁ tbl i :=
-  fvSubst_eq_self_of_shift (hT.isSemiformula_domainAt hi) (hT.shift_domainAt i)
+  (Language.IsSemisentence.of_shift_eq (hT.isSemiformula_domainAt hi)
+    (hT.shift_domainAt i)).fvSubst_eq_self
 
 lemma IsTable.fvSubst_funcTail {tbl w k f m : V} (hT : IsTable L₁ L₂ tbl) (hf : L₂.IsFunc k f)
     (hk : k < m) : fvSubst L₁ w (funcTail L₁ tbl k f) = funcTail L₁ tbl k f :=
-  fvSubst_eq_self_of_shift (hT.isSemiformula_funcTail hf hk) (hT.shift_funcTail hf)
+  (Language.IsSemisentence.of_shift_eq (hT.isSemiformula_funcTail hf hk)
+    (hT.shift_funcTail hf)).fvSubst_eq_self
 
 lemma IsTable.fvSubst_qqConj_guardVec {tbl n m k s w u u' : V} (hT : IsTable L₁ L₂ tbl)
     (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (hk : k ≤ m) (hs : s + n ≤ m)
@@ -555,7 +540,7 @@ lemma IsTable.fvSubst_qqConj_guardVec {tbl n m k s w u u' : V} (hT : IsTable L�
 lemma varEqual_termFvSubst {tbl w n t : V} (hT : IsTable L₁ L₂ tbl)
     (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t) := by
-  refine IsSemiterm.sigma1_induction
+  apply IsSemiterm.sigma1_induction
     (P := fun t ↦ varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t))
     ?_ ?_ ?_ ?_ t ht
   · definability
@@ -593,7 +578,7 @@ lemma fvSubst_translateRel {tbl n k R v w : V} (hT : IsTable L₁ L₂ tbl)
     fvSubst_imp (isSemitermVec_of_fvar (L := L₁) (n + k) hw) h₁ h₂,
     hT.fvSubst_qqConj_guardVec hw (by simp) (add_comm k n).le
       (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃,
-    fvSubst_eq_self_of_shift h₂ (hT.rel_shift hR)]
+    (hT.rel hR).fvSubst_eq_self]
 
 lemma translate_fvSubst {tbl w n p : V} (hT : IsTable L₁ L₂ tbl)
     (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (hp : IsSemiformula L₂ n p) :

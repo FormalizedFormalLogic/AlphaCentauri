@@ -3,18 +3,15 @@ module
 public import AlphaCentauri.Bootstrapping.Interpretability.TranslationTable
 public import AlphaCentauri.Bootstrapping.Proof.ExistsElimination
 public import AlphaCentauri.Interpretability.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Equality
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ProvableIff
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import Foundation.Meta.ClProver
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Provable
 
 /-!
 # Defining an element by a formula
 
-The internal formula `definesElement d A` states that a formula `A` defines a unique element of the
-domain `d`, and the graph of a function symbol under equivalent hypotheses is congruent.
+The internal formula stating that a formula defines a unique element of a domain.
 -/
 
 @[expose] public section
@@ -204,7 +201,7 @@ lemma allItr_subst_fvar {k : ℕ} (c : V) (B : Semiformula V L (1 + k)) :
           else Semiterm.fvar c) := by
   induction k with
   | zero =>
-    simp only [allItr_zero]
+    rw [allItr_zero]
     congr 1
     funext j
     obtain rfl := Subsingleton.elim j 0
@@ -262,11 +259,13 @@ noncomputable def definesElement (d A : Semiformula V L 1) : Formula V L :=
 noncomputable def uniqueAt (d A : Semiformula V L 1) (c : V) : Semiformula V L 1 :=
   d 🡒 (A 🡘 Semiformula.equal (Semiterm.bvar 0) (Semiterm.fvar c))
 
-@[simp] lemma shift_uniqueAt (d A : Semiformula V L 1) (c : V) :
+@[simp]
+lemma shift_uniqueAt (d A : Semiformula V L 1) (c : V) :
     (uniqueAt d A c).shift = uniqueAt d.shift A.shift (c + 1) := by
   simp [uniqueAt]
 
-@[simp] lemma shift_definesElementBody (d A : Semiformula V L 1) :
+@[simp]
+lemma shift_definesElementBody (d A : Semiformula V L 1) :
     (definesElementBody d A).shift = definesElementBody d.shift A.shift := by
   simp [definesElementBody]
 
@@ -293,7 +292,7 @@ lemma tprovable_unique_specialize (d A : Semiformula V L 1) (c y : V) :
 theorem definesElement_exists (d A : Semiformula V L 1) [𝗘𝗤 L ⪯ T] :
     T.internalize V ⊢ definesElement d A 🡒 ∃¹ (d ⋏ A) := by
   unfold definesElement
-  refine FiniteContext.emptyPrf <| TProof.exs_imp_exs! (Γ := []) <| FiniteContext.of ?_
+  apply FiniteContext.emptyPrf <| TProof.exs_imp_exs! (Γ := []) <| FiniteContext.of ?_
   have h₁ : T.internalize V ⊢ ∀¹ (uniqueAt d.shift A.shift 0) 🡒
         d.free 🡒 (A.free 🡘 Semiformula.equal (Semiterm.fvar 0) (Semiterm.fvar 0)) :=
     tprovable_unique_specialize d.shift A.shift 0 0
@@ -375,7 +374,8 @@ lemma witnessConj_dA [𝗘𝗤 L ⪯ T] (d : Semiformula V L 1) {k : ℕ} (A : F
   have h₃ := tprovable_equal_refl (S := T) (Semiterm.fvar (c i))
   cl_prover [h₁, h₂, h₃]
 
-@[simp] private lemma cast_zero_add_addCast {k : ℕ} (i : Fin k) :
+@[simp]
+private lemma cast_zero_add_addCast {k : ℕ} (i : Fin k) :
     Fin.cast (Nat.zero_add k) (Fin.addCast 0 i) = i := rfl
 
 lemma funcGraph_specialize_witness [𝗘𝗤 L ⪯ T] {k : ℕ} (d : Semiformula V L 1)
@@ -416,14 +416,16 @@ lemma witness_eq_mem [𝗘𝗤 L ⪯ T] (d : Semiformula V L 1) {k : ℕ} (A : F
   have h₃ := tprovable_equal_symm_imp (S := T) (Semiterm.fvar (w i)) (Semiterm.fvar (c i))
   cl_prover [h₁, h₂, h₃]
 
-@[simp] lemma shift_iterate_equal {n : ℕ} (s t : Semiterm V L n) (k : ℕ) :
+@[simp]
+lemma shift_iterate_equal {n : ℕ} (s t : Semiterm V L n) (k : ℕ) :
     Semiformula.shift^[k] (Semiformula.equal s t) =
       Semiformula.equal (Semiterm.shift^[k] s) (Semiterm.shift^[k] t) := by
   induction k with
   | zero => rfl
   | succ k ih => simp [Function.iterate_succ_apply', ih]
 
-@[simp] lemma shift_witnessConj (d : Semiformula V L 1) {k : ℕ} (A : Fin k → Semiformula V L 1)
+@[simp]
+lemma shift_witnessConj (d : Semiformula V L 1) {k : ℕ} (A : Fin k → Semiformula V L 1)
     (c : Fin k → V) :
     (witnessConj d A c).shift = witnessConj d.shift (fun i ↦ (A i).shift) (fun i ↦ c i + 1) := by
   simp [witnessConj]

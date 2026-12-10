@@ -6,11 +6,7 @@ public import Foundation.FirstOrder.LK.Hauptsatz
 /-!
 # Forcing over anchored derivations
 
-Avigad's algebraic proof of cut elimination reads a sequent `p` as a forcing condition and the
-cut-free derivations of `∼p` as the proofs of `⊥` over it. Taking instead the `D`-anchored
-derivations of `LKI[C]` as the base gives a forcing relation over which `LJ` is still sound, so
-that a classical proof from axioms that are forced yields an anchored derivation: free cuts are
-eliminated, and the cuts on the axioms remain.
+Forcing over anchored derivations of the calculus with an induction rule.
 
 - [Avi01]
 - [Bus98A, Section 1.4.2]
@@ -41,7 +37,8 @@ def graft {Ξ Γ : LK.Sequent ℒₒᵣ} (b : ⊢ᴸᴷᴵ[C]! Ξ) : (Ξ ⟶⁺ 
   | .contraction d => (b.graft d).contraction
   | .refl => b
 
-@[simp] lemma anchored_graft_iff {Ξ : LK.Sequent ℒₒᵣ} {b : ⊢ᴸᴷᴵ[C]! Ξ} :
+@[simp]
+lemma anchored_graft_iff {Ξ : LK.Sequent ℒₒᵣ} {b : ⊢ᴸᴷᴵ[C]! Ξ} :
     ∀ {Γ} (d : Ξ ⟶⁺ Γ), Anchored D (b.graft d) ↔ Anchored D b
   | _, .or d => by simpa [graft] using anchored_graft_iff d
   | _, .exs d => by simpa [graft] using anchored_graft_iff d
@@ -70,7 +67,8 @@ def Forces (C : ArithmeticSemiformula ℕ 1 → Prop) (D : ArithmeticProposition
   |     ∃¹ φ => (t : ArithmeticTerm ℕ) × Forces C D p (φ/[t])
   termination_by φ => φ.complexity
 
-@[inherit_doc] notation:45 p:45 " ⊩[" C ", " D "] " φ:45 => Forces C D p φ
+@[inherit_doc]
+notation:45 p:45 " ⊩[" C ", " D "] " φ:45 => Forces C D p φ
 
 namespace Forces
 
@@ -233,8 +231,7 @@ def sound {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ}
   decreasing_by
     all_goals simp [LJ.Derivation.height]
     all_goals try omega
-    all_goals
-      exact Nat.lt_succ_iff.mpr <| Nat.le_of_eq <|
+    exact Nat.lt_succ_iff.mpr <| Nat.le_of_eq <|
         (LJ.Derivation.height_cast _ _ _).trans (LJ.Derivation.height_rewrite (t :>ₙ fun x ↦ &x) d)
 
 /-! ## The reflexive forcing of a formula by itself -/

@@ -11,10 +11,7 @@ public import AlphaCentauri.Bootstrapping.Proof.ProofByCases
 /-!
 # Interpretability in a model
 
-In a model `V` of $\mathsf{I}\Sigma_1$, a theory `U` of $L_2$ is interpretable in a theory `S` of
-$L_1$ when there is a table of a translation of $L_2$ in `S` along which every axiom of `U` in `V`
-translates to a formula provable in `S`. The sentence `interpretableDef S U` defines this in every
-model of $\mathsf{I}\Sigma_1$. Consistency transfers along interpretability.
+Interpretability of theories, formalized inside a model of $\mathsf{I}\Sigma_1$.
 -/
 
 @[expose] public section
@@ -119,7 +116,7 @@ def Interpretable (S : Theory L₁) [S.Δ₁] (U : Theory L₂) [U.Δ₁] : Prop
 
 /-- If `U` is interpretable in `S` and `S` is consistent in `V`, so is `U`. -/
 theorem Interpretable.consistent {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {U : Theory L₂} [U.Δ₁]
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p) (hL₂ : L₂.SymbolsStandard V)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p) (hL₂ : L₂.SymbolsStandard V)
     (h : Interpretable V S U) (hcon : S.Consistent V) : U.Consistent V := by
   obtain ⟨tbl, h⟩ := h
   exact consistent_of_translate hS h.toIsTranslationTable hL₂
@@ -231,13 +228,13 @@ open _root_.FFL.Entailment in
 /-- Interpretability is transitive.
 - [Vis90, §6.1] -/
 theorem Interpretable.trans {S U W : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [W.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift ℒₒᵣ p = p)
-    (hW : ∀ p ∈ W.Δ₁Class (V := V), Bootstrapping.shift ℒₒᵣ p = p)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p)
+    (hW : ∀ p ∈ W.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p)
     (h₁ : Interpretable V S U) (h₂ : Interpretable V U W) : Interpretable V S W := by
   obtain ⟨tbl₁, h₁⟩ := h₁
   obtain ⟨tbl₂, h₂⟩ := h₂
   have hL := Language.SymbolsStandard.oRing (V := V)
-  have hsound : ∀ φ : V, Bootstrapping.shift ℒₒᵣ φ = φ → Provable U φ →
+  have hsound : ∀ φ : V, (ℒₒᵣ).IsSentence φ → Provable U φ →
       Provable S (translate ℒₒᵣ ℒₒᵣ tbl₁ φ) := fun φ hφ hpr ↦
     provable_translate hS h₁.toIsTranslationTable hL (fun _ hp hf ↦ h₁.translate_axiom hp hf) hφ hpr
   have hc := h₁.toIsTable.compTable h₂.toIsTable
@@ -245,13 +242,13 @@ theorem Interpretable.trans {S U W : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [W.Δ
   exact { toIsTranslationTable := h₁.toIsTranslationTable.compTable h₂.toIsTranslationTable hsound
           translate_axiom := fun {p} hp hp' ↦ by
             have hps := hW p hp
-            have h₃ := hsound _ (by rw [← translate_shift h₂.toIsTable hp', hps])
+            have h₃ := hsound _ (h₂.toIsTable.isSemisentence_translate hps)
               (h₂.translate_axiom hp hp')
             have ha := IsSemiformula.translate hc hp'
             have hb := IsSemiformula.translate h₁.toIsTable
               (IsSemiformula.translate h₂.toIsTable hp')
             have h₄ := (provable_iff_iff_tprovable ha hb).mp
-              (provable_comp_translate_iff h₁.toIsTranslationTable h₂.toIsTable hc hS hL hp' hps)
+              (provable_comp_translate_iff h₁.toIsTranslationTable h₂.toIsTable hc hS hL hps)
             have h₅ : S.internalize V ⊢ (⟨_, hb⟩ : Formula V ℒₒᵣ) := tprovable_iff_provable.mpr h₃
             exact tprovable_iff_provable.mp (K_right h₄ ⨀ h₅) }
 
@@ -291,12 +288,10 @@ variable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
 
 /-- The formula defining `IsTable L₁ L₂`. -/
 noncomputable def isTableDef : ArithmeticSemisentence 1 :=
-  “tbl. ∃ d, !tableDomainGraph.val d tbl ∧ !(isSemiformula L₁).val 1 d ∧
-    !(shiftGraph L₁).val d d ∧
-    (∀ k r, !L₂.isRel.val k r → ∃ e, !tableRelGraph.val e tbl k r ∧
-      !(isSemiformula L₁).val k e ∧ !(shiftGraph L₁).val e e) ∧
-    (∀ k f, !L₂.isFunc.val k f → ∃ e, !tableFuncGraph.val e tbl k f ∧
-      !(isSemiformula L₁).val (k + 1) e ∧ !(shiftGraph L₁).val e e)”
+  “tbl. ∃ d, !tableDomainGraph.val d tbl ∧ !(isSemisentence L₁).val 1 d ∧
+    (∀ k r, !L₂.isRel.val k r → ∃ e, !tableRelGraph.val e tbl k r ∧ !(isSemisentence L₁).val k e) ∧
+    (∀ k f, !L₂.isFunc.val k f →
+      ∃ e, !tableFuncGraph.val e tbl k f ∧ !(isSemisentence L₁).val (k + 1) e)”
 
 omit [L₂.Eq] in
 variable {L₁ L₂} in
@@ -310,12 +305,10 @@ lemma eval_isTableDef (tbl : V) : V ⊧/![tbl] (isTableDef L₁ L₂) ↔ IsTabl
     Matrix.cons_app_two, Fin.succ_one_eq_two, Fin.succ_two_eq_three, LogicalConnective.Prop.and_eq,
     exists_eq_left, LogicalConnective.Prop.arrow_eq, Tarski.Structure.Add.add]
   constructor
-  · rintro ⟨hd, hds, hr, hf⟩
-    exact ⟨hd, hds.symm, fun h ↦ (hr _ _ h).1, fun h ↦ (hr _ _ h).2.symm, fun h ↦ (hf _ _ h).1,
-      fun h ↦ (hf _ _ h).2.symm⟩
+  · rintro ⟨hd, hr, hf⟩
+    exact ⟨hd, fun h ↦ hr _ _ h, fun h ↦ hf _ _ h⟩
   · intro h
-    exact ⟨h.domain, h.domain_shift.symm, fun _ _ hr ↦ ⟨h.rel hr, (h.rel_shift hr).symm⟩,
-      fun _ _ hf ↦ ⟨h.func hf, (h.func_shift hf).symm⟩⟩
+    exact ⟨h.domain, fun _ _ hr ↦ h.rel hr, fun _ _ hf ↦ h.func hf⟩
 
 variable (S : Theory L₁) [S.Δ₁] (U : Theory L₂) [U.Δ₁]
 

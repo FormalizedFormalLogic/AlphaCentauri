@@ -5,12 +5,9 @@ public import AlphaCentauri.OmegaLogic.Derivation
 /-!
 # Bounded derivability in `Z_∞`
 
-`Z∞ ⊢[α, c] Γ` for ordinal height at most `α` and cut rank at most `c`, with its structural rules,
-logical rules, and soundness.
+Derivability in `Z_∞` with bounds on ordinal height and cut rank.
 
-- [Tow20, Section 13]
-- [Tow20, Section 14]
-- [Tow20, Section 18]
+- [Tow20, Section 13, Section 14, Section 18]
 -/
 
 @[expose] public section
@@ -24,7 +21,8 @@ namespace OmegaLogic
 def Provable (α : Ordinal.{0}) (c : ℕ) (Γ : Sequent) : Prop :=
   ∃ D : Derivation Γ, D.ordinalBound ≤ α ∧ D.cutRank ≤ (c : ℕ∞)
 
-@[inherit_doc] scoped notation:45 "Z∞" " ⊢[" α ", " c "] " Γ:46 => Provable α c Γ
+@[inherit_doc]
+scoped notation:45 "Z∞" " ⊢[" α ", " c "] " Γ:46 => Provable α c Γ
 
 namespace Provable
 

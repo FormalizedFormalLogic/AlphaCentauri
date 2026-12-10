@@ -1,17 +1,11 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bootstrapping.Syntax.Formula.Functions
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Bounded
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bootstrapping.Syntax.Formula.Bounded
 
 /-!
 # Iterated connectives and quantifiers in models of $\mathsf{EA}$
 
-The part of `Foundation/FirstOrder/Arithmetic/Bootstrapping/Syntax/Formula/Iteration.lean` on the
-iterated universal quantifier `qqAlls`, ported to models of $\mathsf{EA}$. The blueprint and the
-formula `qqAllsDef` are Foundation's; the recursion carries a bound on its values, and inductions
-are on locally $\Delta_0$ predicates.
+Iterated quantifiers on codes of formulas in models of $\mathsf{EA}$.
 -/
 
 @[expose] public section
@@ -25,9 +19,7 @@ open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping (isBounded)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
 
-variable {L : Language} [L.Encodable] [L.LORDefinable]
-
-/-! ### Iterated universal quantifier -/
+variable {L : Language} [L.Encodable] [L.LORDefinable] {Γ : Polarity} {m : ℕ} {k n p : V}
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.qqAlls (blueprint)
 
@@ -68,33 +60,35 @@ noncomputable def qqAlls.construction : PR.Construction V blueprint where
 /-- `qqAlls p k = ^∀ ^∀ ... ^∀ p` (`k` universal quantifiers). -/
 noncomputable def qqAlls (p k : V) : V := qqAlls.construction.result ![p] k
 
-@[simp] lemma qqAlls_zero (p : V) : qqAlls p 0 = p := by simp [qqAlls, qqAlls.construction]
+@[simp]
+lemma qqAlls_zero (p : V) : qqAlls p 0 = p := by simp [qqAlls, qqAlls.construction]
 
-@[simp] lemma qqAlls_succ (p k : V) : qqAlls p (k + 1) = ^∀ (qqAlls p k) := by
+@[simp]
+lemma qqAlls_succ (p k : V) : qqAlls p (k + 1) = ^∀ (qqAlls p k) := by
   simp [qqAlls, qqAlls.construction]
 
-set_option linter.flexible false in
 instance qqAlls_defined : 𝚺ᴬ₁-Function₂ (qqAlls : V → V → V) via qqAllsDef := .mk
   fun v ↦ by
-    simp [qqAlls.construction.result_defined_iff, qqAllsDef, qqAlls]
-    rw [show (![v 1] : Fin 1 → V) = fun _ ↦ v 1 from funext fun j ↦ by
-      rw [Fin.fin_one_eq_zero j]; rfl]
+    suffices v 0 = qqAlls.construction.result (fun _ ↦ v 1) (v 2) ↔
+        v 0 = qqAlls.construction.result ![v 1] (v 2) by
+      simpa [qqAlls.construction.result_defined_iff, qqAllsDef, qqAlls] using this
+    rw [← Matrix.const_fin1_eq]
 
 instance qqAlls_definable : 𝚺ᴬ₁-Function₂ (qqAlls : V → V → V) :=
   qqAlls_defined.to_definable
 
-instance qqAlls_definable' {Γ : Polarity} {m : ℕ} :
-    Γᴬ_[m + 1]-Function₂ (qqAlls : V → V → V) := qqAlls_definable.of_sigmaOne
+instance qqAlls_definable' : Γᴬ_[m + 1]-Function₂ (qqAlls : V → V → V) :=
+  qqAlls_definable.of_sigmaOne
 
 lemma qqAlls_locallyDelta0 : LocallyDelta0Function₂ (qqAlls : V → V → V) := by
   have := (qqAlls.construction (V := V)).result_locallyDelta0.retraction (![1, 0] : Fin 2 → Fin 2)
   convert this using 3
-  simp only [qqAlls]
+  unfold qqAlls
   congr 1
   exact funext fun j ↦ by rw [Fin.fin_one_eq_zero j]; rfl
 
 lemma le_qqAll (p : V) : p ≤ ^∀ p := by
-  simp only [qqAll]; exact le_trans (le_pair_right _ _) le_self_add
+  unfold qqAll; exact le_trans (le_pair_right _ _) le_self_add
 
 lemma qqAlls_all (p k : V) : qqAlls (^∀ p) k = ^∀ (qqAlls p k) := by
   have hP : LocallyDelta0Pred fun k : V ↦ qqAlls (^∀ p) k = ^∀ (qqAlls p k) :=
@@ -122,9 +116,10 @@ lemma le_qqAlls (p k : V) : p ≤ qqAlls p k := by
     exact ih.trans (le_qqAll _)
 
 lemma succ_le_qqAll (p : V) : p + 1 ≤ ^∀ p := by
-  simp only [qqAll]; exact add_le_add (le_pair_right _ _) (le_refl 1)
+  unfold qqAll; exact add_le_add (le_pair_right _ _) (le_refl 1)
 
-@[simp] lemma index_le_qqAlls (p k : V) : k ≤ qqAlls p k := by
+@[simp]
+lemma index_le_qqAlls (p k : V) : k ≤ qqAlls p k := by
   have hP : LocallyDelta0Pred fun k : V ↦ k ≤ qqAlls p k :=
     LocallyDelta0.le (LocallyDelta0Function.var 0) (qqAlls_locallyDelta0.comp₂
       (LocallyDelta0Function.const p) (LocallyDelta0Function.var 0))
@@ -134,7 +129,8 @@ lemma succ_le_qqAll (p : V) : p + 1 ≤ ^∀ p := by
     rw [qqAlls_succ]
     exact le_trans (add_le_add ih (le_refl 1)) (succ_le_qqAll _)
 
-@[simp] lemma isUFormula_qqAlls {p k : V} : IsUFormula L (qqAlls p k) ↔ IsUFormula L p := by
+@[simp]
+lemma isUFormula_qqAlls : IsUFormula L (qqAlls p k) ↔ IsUFormula L p := by
   have hP : LocallyDelta0Pred fun k : V ↦ IsUFormula L (qqAlls p k) ↔ IsUFormula L p :=
     ((isUFormula_locallyDelta0 (L := L)).pred_comp (qqAlls_locallyDelta0.comp₂
       (LocallyDelta0Function.const p) (LocallyDelta0Function.var 0))).iff
@@ -145,7 +141,7 @@ lemma succ_le_qqAll (p : V) : p + 1 ≤ ^∀ p := by
   · intro k ih
     rw [qqAlls_succ, IsUFormula.all, ih]
 
-lemma bv_qqAlls {p k : V} (hp : IsUFormula L p) : bv L (qqAlls p k) = bv L p - k := by
+lemma bv_qqAlls (hp : IsUFormula L p) : bv L (qqAlls p k) = bv L p - k := by
   have hsub : LocallyDelta0 fun y : Fin 3 → V ↦ y 0 = y 1 - y 2 :=
     LocallyDelta0.of_definable (by definability)
   have hP : LocallyDelta0Pred fun k : V ↦ bv L (qqAlls p k) = bv L p - k :=
@@ -159,8 +155,7 @@ lemma bv_qqAlls {p k : V} (hp : IsUFormula L p) : bv L (qqAlls p k) = bv L p - k
   · intro k ih
     rw [qqAlls_succ, bv_all (isUFormula_qqAlls.mpr hp), ih, Arithmetic.sub_sub]
 
-lemma IsSemiformula.qqAlls {n k p : V} (h : IsSemiformula L (n + k) p) :
-    IsSemiformula L n (qqAlls p k) := by
+lemma IsSemiformula.qqAlls (h : IsSemiformula L (n + k) p) : IsSemiformula L n (qqAlls p k) := by
   rw [isSemiformula_iff] at h ⊢
   obtain ⟨hu, hbv⟩ := h
   exact ⟨isUFormula_qqAlls.mpr hu, by rwa [bv_qqAlls hu, tsub_le_iff_right]⟩

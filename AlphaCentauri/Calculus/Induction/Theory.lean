@@ -5,9 +5,8 @@ public import AlphaCentauri.Schemata.DeltaInduction
 
 /-! # What `LKI[C]` proves
 
-The induction rule derives the induction axiom for every formula of `C` — which is what its side
-formulas are for — so the whole `C`-induction scheme is derivable. A theory whose axioms are all
-`LKI[C]`-derivable proves only `LKI[C]`-derivable sentences.
+The derivable instances of the induction scheme of `LKI[C]`, and what a theory whose axioms are
+`LKI[C]`-derivable proves.
 
 - [Bus98A, Section 1.4.2]
 -/
@@ -52,8 +51,8 @@ theorem derivable_succInd (hξ : C ξ) : ⊢ᴸᴷᴵ[C] ⦃succInd ξ⦄ := by
     apply Derivable.all
     have h := Derivable.ind (ξ := shift ξ) (RewriteClosed.shift hξ) &0
       (Γ := ⦃shift (∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’])))⦄)
-      ((step (shift (shift ξ))).cast (by simp [Rewriting.shifts, Rew.shift_subst_eq]; try abel))
-    exact h.cast (by simp [Rewriting.shifts, Rew.shift_subst_eq]; try abel)
+      ((step (shift (shift ξ))).cast (by simp [Rewriting.shifts, Rew.shift_subst_eq]; abel))
+    exact h.cast (by simp [Rewriting.shifts, Rew.shift_subst_eq]; abel)
   rw [show (succInd ξ : ArithmeticProposition)
       = ∼(ξ/[‘0’]) ⋎ ((∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’]))) ⋎ (∀¹ ξ))
       from by simp [succInd, Semiformula.imp_eq]]

@@ -12,10 +12,8 @@ public import Foundation.FirstOrder.Incompleteness.Definability
 /-!
 # Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by false blocks
 
-Every axiom `p` of the internal $\mathsf{I}\Sigma_n$ or $\mathsf{EA}$ has a replacement `q` such
-that `p` follows in pure logic from the negation of `q`. For $n \le k$, the negation of a
-replacement is a block of existential quantifiers over a closed matrix in `IsReadable k 3` all of
-whose instances are false.
+Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by blocks of existential quantifiers
+with false instances.
 -/
 
 @[expose] public section
@@ -60,7 +58,8 @@ lemma isFalseBlock_substNumerals_exs {s m : ℕ} (hs : s ≤ k)
   · rw [substNumerals, Sentence.quote_ex, substs_ex hr.isUFormula, ← zero_add (1 : V),
       qqExss_succ, qqExss_zero]
   · exact hr.subst hq
-  · rw [shift_substs hr hq, Semisentence.shift_quote, termShift_qVec hw, hshift]
+  · rw [← shift_eq_self_iff (hr.subst hq).isUFormula, shift_substs hr hq,
+      Semisentence.shift_quote, termShift_qVec hw, hshift]
   · intro p
     rw [ρ.val_piInv, Sentence.quote_all, substs_all (Sentence.quote_isUFormula _)]
     simp [qqAll, qqExs]

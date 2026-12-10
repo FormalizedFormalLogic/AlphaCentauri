@@ -3,22 +3,10 @@ module
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D3
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Equality
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ProvableIff
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.PeanoMinus
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.EquationalTheory
 
 /-!
-# Gaps in Foundation's `DerivabilityCondition`
-
-Generic facts about `Bootstrapping.Provable`: instantiating an internally-provable instance by
-numerals of a universal formula at one more numeral, modus ponens for arbitrary (not necessarily
-quoted) codes, induction on a numeral of a formula whose base case and induction step are
-provable, the internal provability of the numeral instances of a theorem of `𝗜𝚺₁` and of a
-true $\Sigma_1$ formula, and the internal equivalence of `(∀¹ A) ⋎ (∀¹ B)` with
-`∀¹ (∀u < #0 + 1, A u ⋎ ∀x < #0 + 1, B x)` for formulas without free variables.
+# Internal provability of instances, modus ponens and induction
 -/
 
 @[expose] public section
@@ -28,7 +16,8 @@ namespace Bootstrapping
 
 open FirstOrder
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : ArithmeticTheory} [T.Δ₁]
+  {k m n : ℕ} {φ : ArithmeticSemisentence k}
 
 section modus_ponens
 
@@ -47,15 +36,24 @@ lemma provable_of_provable_imp_of_provable {a b : V}
   have hφ : T.internalize V ⊢ φ := tprovable_iff_provable.mpr (by simpa [φ] using ha)
   simpa [φ, ψ] using tprovable_iff_provable.mp (hφψ ⨀ hφ)
 
+lemma provable_qqVerums (k : V) : Provable T (qqVerums k) := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable]
+    simp
+  case succ k ih =>
+    rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable] at ih ⊢
+    simpa using Entailment.K_intro Entailment.verum ih
+
 end modus_ponens
 
 section specialize
 
 open Bootstrapping.Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁]
-
-@[simp] lemma substNumerals_quote_of_isEmpty (σ : ArithmeticSentence) (v : Fin 0 → V) :
+@[simp]
+lemma substNumerals_quote_of_isEmpty (σ : ArithmeticSentence) (v : Fin 0 → V) :
     substNumerals (⌜σ⌝ : V) v = ⌜σ⌝ := by
   simpa [Matrix.empty_eq] using substNumerals_app_quote (V := V) σ ![]
 
@@ -73,14 +71,14 @@ lemma provable_substNumerals_of_provable_substNumerals_all {m : ℕ}
     ⟨subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝, by simpa using hφ.subst hw.qVec⟩
   have h₁ : T.internalize V ⊢ ∀¹ ψ :=
     tprovable_iff_provable.mpr (by simpa [ψ, w, substNumerals] using h)
-  have h₂ := tprovable_iff_provable.mp (TProof.specialize! h₁ (𝕹 x))
-  have e := substs1_subst_qVec hw hφ (t := numeral x) (by simp)
-  simp only [substs1] at e
-  simp only [Semiformula.val_substs, ψ, SemitermVec.val_succ] at h₂
+  have h₂ : Provable T (subst ℒₒᵣ (numeral x ∷ 0) (subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝)) :=
+    tprovable_iff_provable.mp (TProof.specialize! h₁ (𝕹 x))
+  have e : subst ℒₒᵣ (numeral x ∷ 0) (subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝) =
+      subst ℒₒᵣ (numeral x ∷ w) ⌜φ⌝ := substs1_subst_qVec hw hφ (t := numeral x) (by simp)
   simpa [e, w, substNumerals, Matrix.vecHead, Matrix.vecTail, Function.comp_def] using h₂
 
 /-- Instantiating an internally-provable universal closure at numerals. -/
-lemma provable_substNumerals_of_provable_allClosure {k : ℕ} (φ : ArithmeticSemisentence k)
+lemma provable_substNumerals_of_provable_allClosure (φ : ArithmeticSemisentence k)
     (h : Provable T (⌜∀¹* φ⌝ : V)) (v : Fin k → V) : Provable T (substNumerals (⌜φ⌝ : V) v) := by
   induction k with
   | zero => simpa using h
@@ -92,7 +90,7 @@ variable [𝗜𝚺₁ ⪯ T]
 
 /-- A theorem of `𝗜𝚺₁`, given by its truth in every model, is internally provable at every
 vector of terms. -/
-lemma tprovable_subst_of_models {k : ℕ} {φ : ArithmeticSemisentence k}
+lemma tprovable_subst_of_models
     (h : ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin k → W), W ⊧/e φ)
     (w : SemitermVec V ℒₒᵣ k 0) :
     T.internalize V ⊢ (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst w :=
@@ -100,7 +98,7 @@ lemma tprovable_subst_of_models {k : ℕ} {φ : ArithmeticSemisentence k}
     Entailment.WeakerThan.pbl <| complete 𝗜𝚺₁ _ fun W _ _ ↦ by simpa [models_iff] using h W
 
 /-- A theorem of `𝗜𝚺₁`, given by its truth in every model, is internally provable at numerals. -/
-lemma tprovable_subst_numeral_of_models {k : ℕ} {φ : ArithmeticSemisentence k}
+lemma tprovable_subst_numeral_of_models
     (h : ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin k → W), W ⊧/e φ)
     (w : Fin k → V) :
     T.internalize V ⊢ (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst (fun i ↦ 𝕹 (w i)) :=
@@ -108,10 +106,10 @@ lemma tprovable_subst_numeral_of_models {k : ℕ} {φ : ArithmeticSemisentence k
     Entailment.WeakerThan.pbl <| complete 𝗜𝚺₁ _ fun W _ _ ↦ by simpa [models_iff] using h W
 
 /-- A $\Sigma_1$ formula true at `w` is internally provable at the numerals of `w`. -/
-lemma tprovable_subst_numeral_of_sigma1 {k : ℕ} {φ : ArithmeticSemisentence k}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {w : Fin k → V} (h : V ⊧/w φ) :
-    T.internalize V ⊢ (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst (fun i ↦ 𝕹 (w i)) :=
-  bold_sigma_one_complete T hφ h
+lemma tprovable_subst_numeral_of_sigma1 (φ : 𝚺ᴬ₁.Semisentence k) {w : Fin k → V}
+    (h : V ⊧/w φ.val) :
+    T.internalize V ⊢ (⌜φ.val⌝ : Semiformula V ℒₒᵣ k).subst (fun i ↦ 𝕹 (w i)) :=
+  bold_sigma_one_complete T φ.sigma_prop h
 
 end specialize
 
@@ -119,22 +117,22 @@ section induction
 
 open Bootstrapping.Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗣𝗔⁻ ⪯ T]
+variable [𝗣𝗔⁻ ⪯ T]
 
-lemma substNumerals_eq_subst {k : ℕ} (φ : ArithmeticSemisentence k) (v : Fin k → V) :
+lemma substNumerals_eq_subst (φ : ArithmeticSemisentence k) (v : Fin k → V) :
     substNumerals (⌜φ⌝ : V) v =
       ((⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ (𝕹 (v i) : Term V ℒₒᵣ)).val := by
   simp [substNumerals, Sentence.quote_eq]
   rfl
 
-lemma typed_quote_shift {n : ℕ} (σ : ArithmeticSemisentence n) :
+lemma typed_quote_shift (σ : ArithmeticSemisentence n) :
     (⌜σ⌝ : Semiformula V ℒₒᵣ n).shift = ⌜σ⌝ := by
   ext;
   change shift ℒₒᵣ (⌜σ⌝ : V) = ⌜σ⌝;
   rw [Sentence.quote_def, ← Semiformula.quote_shift];
   simp [Rewriting.shift, Rewriting.emb, ← TransitiveRewriting.comp_app]
 
-lemma typed_quote_rew_subst {k j : ℕ} (φ : ArithmeticSemisentence k)
+lemma typed_quote_rew_subst {j : ℕ} (φ : ArithmeticSemisentence k)
     (w : Fin k → ArithmeticSemiterm Empty j) :
     (⌜Rew.subst w ▹ φ⌝ : Semiformula V ℒₒᵣ j) =
       (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ ⌜(Rew.emb (w i) : SyntacticSemiterm ℒₒᵣ j)⌝ := by
@@ -150,7 +148,8 @@ theorem provable_substNumerals_of_provable_zero_of_provable_succ {m : ℕ}
     (⌜φ⌝ : Semiformula V ℒₒᵣ (m + 1)).subst (Semiterm.bvar 0 :> fun i ↦ 𝕹 (p i))
   have hΦ (t : Term V ℒₒᵣ) :
       Φ.subst ![t] = (⌜φ⌝ : Semiformula V ℒₒᵣ (m + 1)).subst (t :> fun i ↦ 𝕹 (p i)) := by
-    simp only [Φ, Semiformula.substs_substs]
+    unfold Φ
+    rw [Semiformula.substs_substs]
     congr 1
     funext i
     cases i using Fin.cases <;> simp
@@ -192,7 +191,16 @@ end induction
 
 open FFL.Entailment Bootstrapping.Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+/-- If `T` proves `∀ x⃗, φ(x⃗) 🡒 ψ(x⃗)`, then the instance of `ψ` by the numerals of `v` is
+internally provable whenever that of `φ` is. -/
+lemma provable_substNumerals_of_provable_imp {φ ψ : ArithmeticSemisentence k}
+    (h : T ⊢ ∀¹* (φ 🡒 ψ)) {v : Fin k → V} (hφ : Provable T (substNumerals (⌜φ⌝ : V) v)) :
+    Provable T (substNumerals (⌜ψ⌝ : V) v) := by
+  have h₁ := tprovable_subst_of_allClosure T (fun i ↦ 𝕹 (v i))
+    (internal_provable_of_outer_provable h)
+  rw [LCWQIsoGödelQuote.imply, Semiformula.substs_imp] at h₁
+  rw [substNumerals_eq_subst] at hφ ⊢
+  exact tprovable_iff_provable.mp (h₁ ⨀ tprovable_iff_provable.mpr hφ)
 
 /-- `∀¹ (∀u < #0 + 1, A u ⋎ ∀x < #0 + 1, B x)`. -/
 noncomputable abbrev allBallOrBall (A B : Semiformula V ℒₒᵣ 1) : Formula V ℒₒᵣ :=

@@ -2,20 +2,16 @@ module
 
 public import AlphaCentauri.Bootstrapping.Proof.FvSubst
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 
 /-!
 # Numeral assignments to free variables
 
-`fvAssign f p` replaces every free variable `^&i` of the coded formula `p` by the numeral of
-`f.[i]`, the `i`-th entry of the sequence `f` (which is `0` beyond the length of `f`). It commutes
-with the connectives, negation, substitution for bound variables, the shift of free variables and
-`free`, and preserves the internal $\Delta_0$ and prenex classes; so do `fvSubst` by closed
-terms and `fvUnshift`, which lowers the indices of free variables and undoes `shift`.
+Substituting numerals for the free variables of internal formulas.
 -/
 
 @[expose] public section
@@ -90,42 +86,50 @@ section
 
 variable {f : V}
 
-@[simp] lemma termFvAssign_bvar (z : V) : termFvAssign f ^#z = ^#z := by
+@[simp]
+lemma termFvAssign_bvar (z : V) : termFvAssign f ^#z = ^#z := by
   simp [termFvAssign, construction]
 
-@[simp] lemma termFvAssign_fvar (x : V) : termFvAssign f ^&x = numeral f.[x] := by
+@[simp]
+lemma termFvAssign_fvar (x : V) : termFvAssign f ^&x = numeral f.[x] := by
   simp [termFvAssign, construction]
 
-@[simp] lemma termFvAssign_func {k g v : V} (hg : (ℒₒᵣ).IsFunc k g) (hv : IsUTermVec ℒₒᵣ k v) :
+@[simp]
+lemma termFvAssign_func {k g v : V} (hg : (ℒₒᵣ).IsFunc k g) (hv : IsUTermVec ℒₒᵣ k v) :
     termFvAssign f (^func k g v) = ^func k g (termFvAssignVec k f v) := by
   simp [termFvAssign, construction, hg, hv]
   rfl
 
-@[simp] lemma len_termFvAssignVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) :
-    len (termFvAssignVec k f v) = k :=
+@[simp]
+lemma len_termFvAssignVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) : len (termFvAssignVec k f v) = k :=
   construction.resultVec_lh ℒₒᵣ _ hv
 
-@[simp] lemma nth_termFvAssignVec {k v i : V} (hv : IsUTermVec ℒₒᵣ k v) (hi : i < k) :
+@[simp]
+lemma nth_termFvAssignVec {k v i : V} (hv : IsUTermVec ℒₒᵣ k v) (hi : i < k) :
     (termFvAssignVec k f v).[i] = termFvAssign f v.[i] :=
   construction.nth_resultVec ℒₒᵣ _ hv hi
 
-@[simp] lemma termFvAssignVec_nil : termFvAssignVec 0 f (0 : V) = 0 :=
+@[simp]
+lemma termFvAssignVec_nil : termFvAssignVec 0 f (0 : V) = 0 :=
   construction.resultVec_nil ℒₒᵣ _
 
 lemma termFvAssignVec_cons {k t v : V} (ht : IsUTerm ℒₒᵣ t) (hv : IsUTermVec ℒₒᵣ k v) :
     termFvAssignVec (k + 1) f (t ∷ v) = termFvAssign f t ∷ termFvAssignVec k f v :=
   construction.resultVec_cons ℒₒᵣ ![f] hv ht
 
-@[simp] lemma termFvAssignVec_cons₁ {t : V} (ht : IsUTerm ℒₒᵣ t) :
+@[simp]
+lemma termFvAssignVec_cons₁ {t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvAssignVec 1 f ?[t] = ?[termFvAssign f t] := by
   simpa using termFvAssignVec_cons (f := f) ht IsUTermVec.empty
 
-@[simp] lemma termFvAssignVec_cons₂ {t₁ t₂ : V} (ht₁ : IsUTerm ℒₒᵣ t₁) (ht₂ : IsUTerm ℒₒᵣ t₂) :
+@[simp]
+lemma termFvAssignVec_cons₂ {t₁ t₂ : V} (ht₁ : IsUTerm ℒₒᵣ t₁) (ht₂ : IsUTerm ℒₒᵣ t₂) :
     termFvAssignVec 2 f ?[t₁, t₂] = ?[termFvAssign f t₁, termFvAssign f t₂] := by
   rw [show (2 : V) = 0 + 1 + 1 by simp [one_add_one_eq_two], termFvAssignVec_cons] <;>
     simp [*]
 
-@[simp] lemma IsSemiterm.termFvAssign {n t : V} (ht : IsSemiterm ℒₒᵣ n t) :
+@[simp]
+lemma IsSemiterm.termFvAssign {n t : V} (ht : IsSemiterm ℒₒᵣ n t) :
     IsSemiterm ℒₒᵣ n (termFvAssign f t) := by
   apply IsSemiterm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
   · definability
@@ -142,7 +146,8 @@ lemma termFvAssignVec_cons {k t v : V} (ht : IsUTerm ℒₒᵣ t) (hv : IsUTermV
       rw [nth_termFvAssignVec hv.isUTerm hi]
       exact ih i hi
 
-@[simp] lemma IsSemitermVec.termFvAssignVec {k n v : V} (hv : IsSemitermVec ℒₒᵣ k n v) :
+@[simp]
+lemma IsSemitermVec.termFvAssignVec {k n v : V} (hv : IsSemitermVec ℒₒᵣ k n v) :
     IsSemitermVec ℒₒᵣ k n (termFvAssignVec k f v) := by
   apply IsSemitermVec.iff.mpr
   constructor
@@ -155,7 +160,8 @@ lemma IsUTermVec.termFvAssignVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) :
     IsUTermVec ℒₒᵣ k (termFvAssignVec k f v) :=
   hv.isSemitermVec.termFvAssignVec.isUTerm
 
-@[simp] lemma termFvAssign_numeral (x : V) : termFvAssign f (numeral x) = numeral x := by
+@[simp]
+lemma termFvAssign_numeral (x : V) : termFvAssign f (numeral x) = numeral x := by
   induction x using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp [Arithmetic.zero, Arithmetic.qqFunc_absolute, qqFuncN_eq_qqFunc]
@@ -177,7 +183,8 @@ lemma termFvAssign_termShift {b t : V} (ht : IsUTerm ℒₒᵣ t) :
     simp
   · intro k g v hg hv ih
     rw [termShift_func hg hv, termFvAssign_func hg hv.termShiftVec, termFvAssign_func hg hv]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termShiftVec]) (by simp [hv])
     intro i hi
     rw [nth_termFvAssignVec hv.termShiftVec hi, nth_termShiftVec hv hi,
@@ -194,7 +201,8 @@ lemma termFvAssign_termBShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
   · intro k g v hg hv ih
     rw [termBShift_func hg hv, termFvAssign_func hg hv.termBShiftVec, termFvAssign_func hg hv,
       termBShift_func hg hv.termFvAssignVec]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termBShiftVec]) (by simp [hv.termFvAssignVec])
     intro i hi
     rw [nth_termFvAssignVec hv.termBShiftVec hi, nth_termBShiftVec hv hi,
@@ -213,7 +221,8 @@ lemma termFvAssign_termSubst {n m w t : V} (hw : IsSemitermVec ℒₒᵣ n m w)
   · intro k g v hg hv ih
     rw [termSubst_func hg hv.isUTerm, termFvAssign_func hg (hw.termSubstVec hv).isUTerm,
       termFvAssign_func hg hv.isUTerm, termSubst_func hg hv.termFvAssignVec.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [(hw.termSubstVec hv).isUTerm])
       (by simp [hv.termFvAssignVec.isUTerm])
     intro i hi
@@ -311,40 +320,47 @@ section
 
 variable {f : V}
 
-@[simp] lemma fvAssign_rel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
+@[simp]
+lemma fvAssign_rel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
     fvAssign f (^rel k R v) = ^rel k R (termFvAssignVec k f v) := by
   simp [fvAssign, hR, hv, FvAssign.construction]
 
-@[simp] lemma fvAssign_nrel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
+@[simp]
+lemma fvAssign_nrel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
     fvAssign f (^nrel k R v) = ^nrel k R (termFvAssignVec k f v) := by
   simp [fvAssign, hR, hv, FvAssign.construction]
 
-@[simp] lemma fvAssign_verum : fvAssign f (^⊤ : V) = ^⊤ := by
+@[simp]
+lemma fvAssign_verum : fvAssign f (^⊤ : V) = ^⊤ := by
   simp [fvAssign, FvAssign.construction]
 
-@[simp] lemma fvAssign_falsum : fvAssign f (^⊥ : V) = ^⊥ := by
+@[simp]
+lemma fvAssign_falsum : fvAssign f (^⊥ : V) = ^⊥ := by
   simp [fvAssign, FvAssign.construction]
 
-@[simp] lemma fvAssign_and {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
+@[simp]
+lemma fvAssign_and {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
     fvAssign f (p ^⋏ q) = fvAssign f p ^⋏ fvAssign f q := by
   simp [fvAssign, hp, hq, FvAssign.construction]
 
-@[simp] lemma fvAssign_or {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
+@[simp]
+lemma fvAssign_or {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
     fvAssign f (p ^⋎ q) = fvAssign f p ^⋎ fvAssign f q := by
   simp [fvAssign, hp, hq, FvAssign.construction]
 
-@[simp] lemma fvAssign_all {p : V} (hp : IsUFormula ℒₒᵣ p) :
-    fvAssign f (^∀ p) = ^∀ (fvAssign f p) := by
+@[simp]
+lemma fvAssign_all {p : V} (hp : IsUFormula ℒₒᵣ p) : fvAssign f (^∀ p) = ^∀ (fvAssign f p) := by
   simp [fvAssign, hp, FvAssign.construction]
 
-@[simp] lemma fvAssign_exs {p : V} (hp : IsUFormula ℒₒᵣ p) :
-    fvAssign f (^∃ p) = ^∃ (fvAssign f p) := by
+@[simp]
+lemma fvAssign_exs {p : V} (hp : IsUFormula ℒₒᵣ p) : fvAssign f (^∃ p) = ^∃ (fvAssign f p) := by
   simp [fvAssign, hp, FvAssign.construction]
 
 lemma fvAssign_not_uformula {p : V} (hp : ¬IsUFormula ℒₒᵣ p) : fvAssign f p = 0 :=
   FvAssign.construction.result_prop_not _ hp
 
-@[simp] lemma IsSemiformula.fvAssign {n p : V} (hp : IsSemiformula ℒₒᵣ n p) :
+@[simp]
+lemma IsSemiformula.fvAssign {n p : V} (hp : IsSemiformula ℒₒᵣ n p) :
     IsSemiformula ℒₒᵣ n (fvAssign f p) := by
   apply IsSemiformula.pi1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
   · definability
@@ -387,7 +403,8 @@ lemma fvAssign_neg {p : V} (hp : IsUFormula ℒₒᵣ p) :
   · intro p hp ih
     rw [neg_ex hp, fvAssign_all hp.neg, fvAssign_exs hp, neg_ex hp.fvAssign, ih]
 
-@[simp] lemma formulaComplexity_fvAssign {p : V} :
+@[simp]
+lemma formulaComplexity_fvAssign {p : V} :
     IsUFormula ℒₒᵣ p → formulaComplexity ℒₒᵣ (fvAssign f p) = formulaComplexity ℒₒᵣ p := by
   apply IsUFormula.ISigma1.sigma1_succ_induction
   · definability
@@ -537,8 +554,9 @@ section fixed
 
 variable {f g : V}
 
-lemma termFvAssign_eq_self {t : V} (ht : IsUTerm ℒₒᵣ t) (h : termShift ℒₒᵣ t = t) :
-    termFvAssign f t = t := by
+lemma termFvAssign_eq_self {n t : V} (h : (ℒₒᵣ).IsClosedSemiterm n t) : termFvAssign f t = t := by
+  have ht := h.isSemiterm.isUTerm
+  replace h := h.termShift_eq
   revert h
   apply IsUTerm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
   · definability
@@ -549,7 +567,7 @@ lemma termFvAssign_eq_self {t : V} (ht : IsUTerm ℒₒᵣ t) (h : termShift ℒ
   · intro k g v hg hv ih h
     rw [termShift_func hg hv, qqFunc_inj] at h
     rw [termFvAssign_func hg hv, qqFunc_inj]
-    refine ⟨rfl, rfl, ?_⟩
+    use rfl, rfl
     apply nth_ext' k (by simp [hv]) hv.lh.symm
     intro i hi
     rw [nth_termFvAssignVec hv hi]
@@ -560,10 +578,12 @@ lemma termFvAssignVec_eq_self {k v : V} (hv : IsUTermVec ℒₒᵣ k v)
   apply nth_ext' k (by simp [hv]) hv.lh.symm
   intro i hi
   rw [nth_termFvAssignVec hv hi]
-  exact termFvAssign_eq_self (hv.nth hi) (by rw [← nth_termShiftVec hv hi, h])
+  exact termFvAssign_eq_self <|
+    .of_termShift_eq (hv.nth hi).isSemiterm (by rw [← nth_termShiftVec hv hi, h])
 
-lemma fvAssign_eq_self {p : V} (hp : IsUFormula ℒₒᵣ p) (h : shift ℒₒᵣ p = p) :
-    fvAssign f p = p := by
+lemma fvAssign_eq_self {n p : V} (h : (ℒₒᵣ).IsSemisentence n p) : fvAssign f p = p := by
+  have hp := h.isSemiformula.isUFormula
+  replace h := h.shift_eq
   revert h
   apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
   · definability
@@ -588,9 +608,9 @@ lemma fvAssign_eq_self {p : V} (hp : IsUFormula ℒₒᵣ p) (h : shift ℒₒ�
     rw [shift_exs hp, qqExs_inj] at h
     rw [fvAssign_exs hp, ih h]
 
-@[simp] lemma fvAssign_quote {n : ℕ} (σ : ArithmeticSemisentence n) :
-    fvAssign f (⌜σ⌝ : V) = ⌜σ⌝ :=
-  fvAssign_eq_self (by simp) (Semisentence.shift_quote σ)
+@[simp]
+lemma fvAssign_quote {n : ℕ} (σ : ArithmeticSemisentence n) : fvAssign f (⌜σ⌝ : V) = ⌜σ⌝ :=
+  fvAssign_eq_self (.quote σ)
 
 lemma fvAssign_qqExss {f p : V} (hp : IsUFormula ℒₒᵣ p) (k : V) :
     fvAssign f (qqExss p k) = qqExss (fvAssign f p) k := by
@@ -610,7 +630,8 @@ lemma termFvAssign_congr (h : ∀ i, f.[i] = g.[i]) {t : V} (ht : IsUTerm ℒₒ
     simp [h x]
   · intro k g' v hg hv ih
     rw [termFvAssign_func hg hv, termFvAssign_func hg hv]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv]) (by simp [hv])
     intro i hi
     rw [nth_termFvAssignVec hv hi, nth_termFvAssignVec hv hi, ih i hi]
@@ -782,22 +803,26 @@ instance termFvUnshift.definable : 𝚺ᴬ₁-Function₁ (termFvUnshift : V →
 instance termFvUnshiftVec.definable : 𝚺ᴬ₁-Function₂ (termFvUnshiftVec : V → V → V) :=
   termFvUnshiftVec.defined.to_definable
 
-@[simp] lemma termFvUnshift_bvar (z : V) : termFvUnshift ^#z = ^#z := by
+@[simp]
+lemma termFvUnshift_bvar (z : V) : termFvUnshift ^#z = ^#z := by
   simp [termFvUnshift, TermFvUnshift.construction]
 
-@[simp] lemma termFvUnshift_fvar (x : V) : termFvUnshift ^&x = ^&(x - 1) := by
+@[simp]
+lemma termFvUnshift_fvar (x : V) : termFvUnshift ^&x = ^&(x - 1) := by
   simp [termFvUnshift, TermFvUnshift.construction]
 
-@[simp] lemma termFvUnshift_func {k g v : V} (hg : (ℒₒᵣ).IsFunc k g) (hv : IsUTermVec ℒₒᵣ k v) :
+@[simp]
+lemma termFvUnshift_func {k g v : V} (hg : (ℒₒᵣ).IsFunc k g) (hv : IsUTermVec ℒₒᵣ k v) :
     termFvUnshift (^func k g v) = ^func k g (termFvUnshiftVec k v) := by
   simp [termFvUnshift, TermFvUnshift.construction, hg, hv]
   rfl
 
-@[simp] lemma len_termFvUnshiftVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) :
-    len (termFvUnshiftVec k v) = k :=
+@[simp]
+lemma len_termFvUnshiftVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) : len (termFvUnshiftVec k v) = k :=
   TermFvUnshift.construction.resultVec_lh ℒₒᵣ _ hv
 
-@[simp] lemma nth_termFvUnshiftVec {k v i : V} (hv : IsUTermVec ℒₒᵣ k v) (hi : i < k) :
+@[simp]
+lemma nth_termFvUnshiftVec {k v i : V} (hv : IsUTermVec ℒₒᵣ k v) (hi : i < k) :
     (termFvUnshiftVec k v).[i] = termFvUnshift v.[i] :=
   TermFvUnshift.construction.nth_resultVec ℒₒᵣ _ hv hi
 
@@ -805,14 +830,17 @@ lemma termFvUnshiftVec_cons {k t v : V} (ht : IsUTerm ℒₒᵣ t) (hv : IsUTerm
     termFvUnshiftVec (k + 1) (t ∷ v) = termFvUnshift t ∷ termFvUnshiftVec k v :=
   TermFvUnshift.construction.resultVec_cons ℒₒᵣ ![] hv ht
 
-@[simp] lemma termFvUnshiftVec_nil : termFvUnshiftVec 0 (0 : V) = 0 :=
+@[simp]
+lemma termFvUnshiftVec_nil : termFvUnshiftVec 0 (0 : V) = 0 :=
   TermFvUnshift.construction.resultVec_nil ℒₒᵣ _
 
-@[simp] lemma termFvUnshiftVec_cons₁ {t : V} (ht : IsUTerm ℒₒᵣ t) :
+@[simp]
+lemma termFvUnshiftVec_cons₁ {t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvUnshiftVec 1 (?[t] : V) = ?[termFvUnshift t] := by
   simpa using termFvUnshiftVec_cons ht IsUTermVec.empty
 
-@[simp] lemma termFvUnshiftVec_cons₂ {t₁ t₂ : V} (ht₁ : IsUTerm ℒₒᵣ t₁) (ht₂ : IsUTerm ℒₒᵣ t₂) :
+@[simp]
+lemma termFvUnshiftVec_cons₂ {t₁ t₂ : V} (ht₁ : IsUTerm ℒₒᵣ t₁) (ht₂ : IsUTerm ℒₒᵣ t₂) :
     termFvUnshiftVec 2 (?[t₁, t₂] : V) = ?[termFvUnshift t₁, termFvUnshift t₂] := by
   rw [show (2 : V) = 0 + 1 + 1 by simp [one_add_one_eq_two], termFvUnshiftVec_cons] <;> simp [*]
 
@@ -850,7 +878,8 @@ lemma termFvUnshift_termShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
     simp
   · intro k g v hg hv ih
     rw [termShift_func hg hv, termFvUnshift_func hg hv.termShiftVec]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termShiftVec]) hv.lh.symm
     intro i hi
     rw [nth_termFvUnshiftVec hv.termShiftVec hi, nth_termShiftVec hv hi, ih i hi]
@@ -866,7 +895,8 @@ lemma termFvUnshift_termBShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
   · intro k g v hg hv ih
     rw [termBShift_func hg hv, termFvUnshift_func hg hv.termBShiftVec,
       termFvUnshift_func hg hv, termBShift_func hg hv.termFvUnshiftVec]
-    simp only [qqFunc_inj, true_and]
+    apply qqFunc_inj.mpr
+    use rfl, rfl
     apply nth_ext' k (by simp [hv.termBShiftVec]) (by simp [hv.termFvUnshiftVec])
     intro i hi
     rw [nth_termFvUnshiftVec hv.termBShiftVec hi, nth_termBShiftVec hv hi,
@@ -915,34 +945,40 @@ end FvUnshift
 it undoes `shift`. -/
 noncomputable def fvUnshift (p : V) : V := FvUnshift.construction.result ℒₒᵣ 0 p
 
-@[simp] lemma fvUnshift_rel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
+@[simp]
+lemma fvUnshift_rel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
     fvUnshift (^rel k R v) = ^rel k R (termFvUnshiftVec k v) := by
   simp [fvUnshift, hR, hv, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_nrel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
+@[simp]
+lemma fvUnshift_nrel {k R v : V} (hR : (ℒₒᵣ).IsRel k R) (hv : IsUTermVec ℒₒᵣ k v) :
     fvUnshift (^nrel k R v) = ^nrel k R (termFvUnshiftVec k v) := by
   simp [fvUnshift, hR, hv, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_verum : fvUnshift (^⊤ : V) = ^⊤ := by
+@[simp]
+lemma fvUnshift_verum : fvUnshift (^⊤ : V) = ^⊤ := by
   simp [fvUnshift, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_falsum : fvUnshift (^⊥ : V) = ^⊥ := by
+@[simp]
+lemma fvUnshift_falsum : fvUnshift (^⊥ : V) = ^⊥ := by
   simp [fvUnshift, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_and {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
+@[simp]
+lemma fvUnshift_and {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
     fvUnshift (p ^⋏ q) = fvUnshift p ^⋏ fvUnshift q := by
   simp [fvUnshift, hp, hq, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_or {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
+@[simp]
+lemma fvUnshift_or {p q : V} (hp : IsUFormula ℒₒᵣ p) (hq : IsUFormula ℒₒᵣ q) :
     fvUnshift (p ^⋎ q) = fvUnshift p ^⋎ fvUnshift q := by
   simp [fvUnshift, hp, hq, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_all {p : V} (hp : IsUFormula ℒₒᵣ p) :
-    fvUnshift (^∀ p) = ^∀ (fvUnshift p) := by
+@[simp]
+lemma fvUnshift_all {p : V} (hp : IsUFormula ℒₒᵣ p) : fvUnshift (^∀ p) = ^∀ (fvUnshift p) := by
   simp [fvUnshift, hp, FvUnshift.construction]
 
-@[simp] lemma fvUnshift_exs {p : V} (hp : IsUFormula ℒₒᵣ p) :
-    fvUnshift (^∃ p) = ^∃ (fvUnshift p) := by
+@[simp]
+lemma fvUnshift_exs {p : V} (hp : IsUFormula ℒₒᵣ p) : fvUnshift (^∃ p) = ^∃ (fvUnshift p) := by
   simp [fvUnshift, hp, FvUnshift.construction]
 
 lemma fvUnshift_shift {p : V} (hp : IsUFormula ℒₒᵣ p) : fvUnshift (shift ℒₒᵣ p) = p := by

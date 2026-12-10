@@ -1,24 +1,22 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.BinderNotation
-public import AlphaCentauri.ToFoundation.FirstOrder.Fvar
-public import AlphaCentauri.ToFoundation.FirstOrder.Rew
-public import AlphaCentauri.ToFoundation.FirstOrder.Semiformula
-public import Foundation.FirstOrder.Arithmetic.Schemata
-public import Foundation.FirstOrder.Arithmetic.Induction.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
+public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
+public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-!
-# Rewriting an induction axiom, and reading a collection axiom
+# Induction axioms and least witnesses
 
-The induction axiom of a formula is built from it by substitution and quantification, so a
-rewriting passes through it; the collection axiom of a formula reads in a model of `𝗣𝗔⁻` as the
-statement that witnesses below a bound admit a common bound.
+Induction and collection axioms of a formula, and definable functions obtained by taking least
+witnesses in models of $\mathsf{I}\Sigma_1$.
 -/
 
 @[expose] public section
 
 namespace FFL.FirstOrder
 namespace Arithmetic
+
+section
 
 open Rewriting LawfulSyntacticRewriting
 
@@ -47,6 +45,54 @@ lemma models_collectionAxiom_iff {V : Type*} [ORingStructure V]
         ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] f := by
   simp [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
     Semiformula.eval_bexsLT, Semiformula.eval_substs]
+
+end
+
+/-- A model of arithmetic satisfies $\mathsf{PA}$ exactly when it satisfies every
+$\mathsf{I}\Sigma_s$. -/
+lemma models_Peano_iff {V : Type*} [ORingStructure V] :
+    V↓[ℒₒᵣ] ⊧* 𝗣𝗔 ↔ ∀ s, V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s := by
+  constructor
+  · intro _ s
+    exact ModelsTheory.of_provably_subtheory V (𝗜𝚺 s) 𝗣𝗔 inferInstance
+  · intro h
+    apply Semantics.modelsSet_iff.mpr
+    rintro _ (hσ | ⟨φ, -, rfl⟩)
+    · exact Semantics.modelsSet_iff.mp (h 0) (.inl hσ)
+    · obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] φ
+      have := h s
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s := inferInstance
+      exact Semantics.modelsSet_iff.mp this (Or.inr ⟨φ, hφ 𝚺, rfl⟩)
+
+/-! ## Least witnesses of total $\Delta_1$ relations -/
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+lemma ISigma1.exists_sigma1Function_of_forall_exists {R : V → V → Prop} (hR : 𝚫ᴬ₁-Relation R)
+    (h : ∀ x, ∃ y, R x y) : ∃ f : V → V, (𝚺ᴬ₁-Function₁ f) ∧ ∀ x, R x (f x) := by
+  have hl (x : V) : ∃ y, R x y ∧ ∀ z < y, ¬R x z := by
+    obtain ⟨y, hy⟩ := h x
+    exact InductionOnHierarchy.least_number_sigma 𝚺 1 (P := R x) (by definability) hy
+  choose f hf using hl
+  use f
+  constructor
+  · have : 𝚺ᴬ₁-Relation fun y x : V ↦ R x y ∧ ∀ z < y, ¬R x z := by definability
+    apply this.of_iff
+    intro v
+    change v 0 = f (v 1) ↔ R (v 1) (v 0) ∧ ∀ z < v 0, ¬R (v 1) z
+    constructor
+    · intro e
+      rw [e]
+      exact hf (v 1)
+    · rintro ⟨hy, hmin⟩
+      rcases lt_trichotomy (v 0) (f (v 1)) with hlt | heq | hgt
+      · exact absurd hy ((hf (v 1)).2 _ hlt)
+      · exact heq
+      · exact absurd (hf (v 1)).1 (hmin _ hgt)
+  · intro x
+    exact (hf x).1
 
 end Arithmetic
 end FFL.FirstOrder

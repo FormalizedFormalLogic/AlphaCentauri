@@ -2,19 +2,13 @@ module
 
 public import AlphaCentauri.Bootstrapping.Interpretability.Commutation
 public import AlphaCentauri.Interpretability.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Equality
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ProvableIff
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 
 /-!
 # Tables of translations
 
-A table `tbl` is a table of a translation of $L_2$ in a theory $S$ of $L_1$, in a model `V` of
-$\mathsf{I}\Sigma_1$, when its entries are formulas of the right arities and `S` proves in `V`
-that the domain formula of `tbl` is nonempty, and that the graph of each function symbol defines
-a unique value on the domain and respects equality. A table of a direct translation `π` is a table
-of a translation in this sense.
+Tables of translations, defined inside a model of $\mathsf{I}\Sigma_1$.
 -/
 
 @[expose] public section
@@ -100,26 +94,31 @@ instance equationVec.definable' : Γᴬ_[m + 1]-Function₃[V] equationVec L :=
   equationVec.definable.of_sigmaOne
 
 omit [L.Eq] in
-@[simp] lemma domainVec_zero (tbl s : V) : domainVec L tbl s 0 = 0 := by
+@[simp]
+lemma domainVec_zero (tbl s : V) : domainVec L tbl s 0 = 0 := by
   simp [domainVec, domainVec.construction]
 
 omit [L.Eq] in
-@[simp] lemma domainVec_succ (tbl s k : V) :
+@[simp]
+lemma domainVec_succ (tbl s k : V) :
     domainVec L tbl s (k + 1) = concat (domainVec L tbl s k) (domainAt L tbl (s + k)) := by
   simp [domainVec, domainVec.construction]
 
 omit [L.LORDefinable] in
-@[simp] lemma equationVec_zero (a b : V) : equationVec L a b 0 = 0 := by
+@[simp]
+lemma equationVec_zero (a b : V) : equationVec L a b 0 = 0 := by
   simp [equationVec, equationVec.construction]
 
 omit [L.LORDefinable] in
-@[simp] lemma equationVec_succ (a b k : V) :
+@[simp]
+lemma equationVec_succ (a b k : V) :
     equationVec L a b (k + 1) = concat (equationVec L a b k)
       (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#(a + k), ^#(b + k)]) := by
   simp [equationVec, equationVec.construction]
 
 omit [L.Eq] in
-@[simp] lemma len_domainVec (tbl s k : V) : len (domainVec L tbl s k) = k := by
+@[simp]
+lemma len_domainVec (tbl s k : V) : len (domainVec L tbl s k) = k := by
   induction k using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp
@@ -139,7 +138,8 @@ lemma nth_domainVec (tbl s k : V) :
     · rw [domainVec_succ, concat_nth_len' _ _ (by simp)]
 
 omit [L.LORDefinable] in
-@[simp] lemma len_equationVec (a b k : V) : len (equationVec L a b k) = k := by
+@[simp]
+lemma len_equationVec (a b k : V) : len (equationVec L a b k) = k := by
   induction k using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp
@@ -263,33 +263,37 @@ namespace IsTable
 variable (hT : IsTable L₁ L₂ tbl)
 
 /-- The domain formula of the table, as a typed formula. -/
-noncomputable def domT : Semiformula V L₁ 1 := ⟨tableDomain tbl, by simpa using hT.domain⟩
+noncomputable def domT : Semiformula V L₁ 1 :=
+  ⟨tableDomain tbl, by simpa using hT.domain.isSemiformula⟩
 
 /-- The formula of the graph of the function symbol `F`, as a typed formula. -/
 noncomputable def funcT {k : ℕ} (F : L₂.Func k) : Semiformula V L₁ (k + 1) :=
-  ⟨tableFunc tbl k ⌜F⌝, by simpa using hT.func (codeIn_func_quote F)⟩
+  ⟨tableFunc tbl k ⌜F⌝, by simpa using (hT.func (codeIn_func_quote F)).isSemiformula⟩
 
 /-- The formula interpreting the relation symbol `R`, as a typed formula. -/
 noncomputable def relT {k : ℕ} (R : L₂.Rel k) : Semiformula V L₁ k :=
-  ⟨tableRel tbl k ⌜R⌝, hT.rel (codeIn_rel_quote R)⟩
+  ⟨tableRel tbl k ⌜R⌝, (hT.rel (codeIn_rel_quote R)).isSemiformula⟩
 
-@[simp] lemma domT_val : hT.domT.val = tableDomain tbl := rfl
+@[simp]
+lemma domT_val : hT.domT.val = tableDomain tbl := rfl
 
-@[simp] lemma funcT_val {k : ℕ} (F : L₂.Func k) : (hT.funcT F).val = tableFunc tbl k ⌜F⌝ := rfl
+@[simp]
+lemma funcT_val {k : ℕ} (F : L₂.Func k) : (hT.funcT F).val = tableFunc tbl k ⌜F⌝ := rfl
 
-@[simp] lemma relT_val {k : ℕ} (R : L₂.Rel k) : (hT.relT R).val = tableRel tbl k ⌜R⌝ := rfl
+@[simp]
+lemma relT_val {k : ℕ} (R : L₂.Rel k) : (hT.relT R).val = tableRel tbl k ⌜R⌝ := rfl
 
 lemma domT_shift : hT.domT.shift = hT.domT := by
   ext
-  simp [hT.domain_shift]
+  simp [hT.domain.shift_eq]
 
 lemma funcT_shift {k : ℕ} (F : L₂.Func k) : (hT.funcT F).shift = hT.funcT F := by
   ext
-  simp [hT.func_shift (codeIn_func_quote F)]
+  simp [(hT.func (codeIn_func_quote F)).shift_eq]
 
 lemma relT_shift {k : ℕ} (R : L₂.Rel k) : (hT.relT R).shift = hT.relT R := by
   ext
-  simp [hT.rel_shift (codeIn_rel_quote R)]
+  simp [(hT.rel (codeIn_rel_quote R)).shift_eq]
 
 end IsTable
 
@@ -764,15 +768,13 @@ theorem IsTableOf.isTranslationTable (h : IsTableOf π tbl) (hL₂ : L₂.Symbol
     rw [← funcUniqueBody_val (h.isTable hL₂).domT rfl ((h.isTable hL₂).funcT F) rfl, hd, hg,
       ← quote_uniqSent]
     have h₁ := internalize_provability (V := V) (uniqSent_external π F)
-    rw [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_ofNat] at h₁
-    exact h₁
+    rwa [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_ofNat] at h₁
   func_congr hf := by
     obtain ⟨k, F, rfl, rfl⟩ := hL₂.2 _ _ hf
     have hg : (h.isTable hL₂).funcT F = ⌜(π.func F).sentence⌝ := Semiformula.ext (h.func F)
     rw [← funcCongrBody_val ((h.isTable hL₂).funcT F) rfl, hg, ← quote_congrSent]
     have h₁ := internalize_provability (V := V) (congrSent_external π F)
-    rw [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_succ] at h₁
-    exact h₁
+    rwa [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_succ] at h₁
   preserve_eq := by
     have hd : (h.isTable hL₂).domT = ⌜π.domain.sentence⌝ := Semiformula.ext h.domain
     have he : (h.isTable hL₂).relT (Language.Eq.eq : L₂.Rel 2) =

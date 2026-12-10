@@ -33,6 +33,10 @@ rewrite, so it is written as if it were already there.
 - **Module system.** Every file opts into the Lean module system exactly as Foundation does:
   it starts with `module`, imports are `public import`, and the module docstring precedes
   `@[expose] public section`.
+- **Module docstrings.** A module docstring is as short as it can be: a title, `/-! # … -/`,
+  with at most a sentence or two saying what the file is about. It does not list or paraphrase
+  the declarations, and it is not extended when a declaration is added: a result is documented
+  by the docstring of its declaration.
 - **Root module.** `AlphaCentauri.lean` imports every module and is regenerated with
   `just mk-all` (`lake exe mk_all --lib AlphaCentauri --module`); CI checks it.
 - **Linters.** The library builds with Mathlib's standard linter set, which `lakefile.toml`
@@ -46,6 +50,11 @@ rewrite, so it is written as if it were already there.
   ```
   - [HP98, Theorem I.2.4]
   - [Lin97, Lemma 5.2]
+  ```
+  A key appears at most once in a docstring: results from the same reference go on one line,
+  separated by commas, never on one line each:
+  ```
+  - [Bek99, §3, Lemma 4.3]
   ```
   A key used in a docstring must have an entry in `references.yml`; add the entry in the same
   pull request.
@@ -65,6 +74,21 @@ rewrite, so it is written as if it were already there.
   `lake build`, `just axiom-audit`, nor `just mk-all` catches it. This happened in PR #107 and was
   fixed in PR #112. A `statement-formalized` PR must run `#check @Name` on every `axiom` it adds
   and confirm the printed type keeps every intended hypothesis.
+- **Open problems are stated with `open_problem`, never as axioms.** An `axiom` is reserved for a
+  known theorem awaiting formalization: a statement of unknown truth may be false, or contradict
+  a known theorem together with another one. `open_problem Name := p` (from
+  `AlphaCentauri/OpenProblem.lean`) declares `def Name : Prop := p` and records it, so that
+  `just open-problems` lists it, with its docstring, on the project's pages; it is not listed in
+  `forgive.yml`. `Name` is the name the theorem would carry, following the naming of theorems
+  (`provable_infinitudeOfPrimes_ISigma0`, `IE1_strictlyWeakerThan_ISigma0`), so that proving it
+  keeps the name. The docstring is mandatory and asks `p` as a question (`Does
+  $\mathsf{I}\Delta_0$ prove the infinitude of primes?`), then cites the source; it does not say
+  that the problem is open. A result that depends on an open problem takes it as a hypothesis
+  `(h : Name)`.
+- **No `axiom` or `open_problem` in a `Basic.lean`.** As a rule, a `Basic.lean` holds only the
+  definitions of its subject and the facts proved about them, which every other module of the
+  subject imports. An `axiom` or an `open_problem` goes in a module of its own, or in the module
+  of the results it is about, never in `Basic.lean`.
 - **Reuse before restating.** Foundation's theories, notations, definability classes, and the
   hierarchy are the vocabulary. A definition that duplicates a Foundation definition under a
   new name is rejected in review. If Foundation's API is missing or awkward, say so in the
@@ -73,10 +97,24 @@ rewrite, so it is written as if it were already there.
   parentheses whenever the argument runs to the end of the term: `exact Or.inr <| Or.inl h`, not
   `exact Or.inr (Or.inl h)`. Foundation's guidelines do not choose between the two spellings;
   Mathlib's `style.dollarSyntax` linter does, and this repository follows it.
+- **Attributes on their own line.** An attribute goes on the line above the declaration it
+  marks, never in front of it on the same line, so that it does not lengthen the header:
+  ```
+  @[simp]
+  lemma card_empty : …
+  ```
+  not `@[simp] lemma card_empty : …`. The same holds for modifiers after the attribute
+  (`@[simp]` above `private lemma …`) and for `@[inherit_doc]` above a `notation`; only
+  `@[expose] public section` stays on one line.
 - **Avoid `?_`.** Prefer `apply f` to `refine f ?_`, and a direct term to a `refine` with holes;
   [`style.md`](style.md)'s preference for direct term construction is the same rule seen from the
   other side. `use` takes data only — a witness of a `Type`, never a proof of a hypothesis: split
   what remains with `and_intros` rather than passing the proof to `use`.
+- **A declaration header takes as few lines as fit.** A header that fits within the
+  100-character line limit is written on one line,
+  `noncomputable def primeModelEmbedding : definableElements M ≼ₑ[ℒₒᵣ] N where`, not with its type
+  broken onto a second line. A header too long for one line is broken as late as possible, each
+  line filled up to the limit, with continuation lines indented four spaces.
 - **AI disclosure.** As in Foundation: every commit carries a `Co-Authored-By` trailer for the
   model, and the PR body says an AI agent wrote it. Here that is the normal case, not the
   exception, so every PR body says so explicitly.

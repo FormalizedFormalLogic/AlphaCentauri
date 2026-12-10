@@ -14,7 +14,7 @@ build: cache
     lake build
 
 axiom-audit:
-    lake exe forgive AlphaCentauri --json .lake/audit.json
+    lake exe forgive AlphaCentauri
 
 no-sorry:
     #!/usr/bin/env bash
@@ -42,6 +42,11 @@ zoo:
     mkdir -p pages/zoo
     typst compile AlphaCentauriZoo/arithmetic.typ pages/zoo/arithmetic.png
     typst compile AlphaCentauriZoo/arithmetic.typ pages/zoo/arithmetic.pdf
+
+open-problems:
+    lake exe open_problems pages/open-problems/open-problems.json
+    yq --output-format=json . references.yml \
+      | python3 references.py > pages/open-problems/references.json
 
 import-graph:
     lake exe graph --to AlphaCentauri import_graph.png import_graph.pdf import_graph.html

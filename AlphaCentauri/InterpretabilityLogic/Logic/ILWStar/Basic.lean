@@ -8,9 +8,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 /-!
 # The logic $\mathbf{ILW}^*$
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{W}^*$, which coincides with
-$\mathbf{ILM}_0\mathbf{W}$. It proves exactly the formulas valid in the Veltman models satisfying
-the frame conditions of $\mathsf{W}$ and $\mathsf{M}_0$.
+The logic $\mathbf{ILW}^*$ and its completeness with respect to Veltman models.
 -/
 
 @[expose] public section
@@ -22,7 +20,7 @@ open Entailment Formula
 variable {α : Type*}
 
 /-- - [Vis97] -/
-abbrev Logic.ILWStar : Logic α := Logic.ofAxioms {Axioms.Wstar A B C | (A) (B) (C)}
+abbrev Logic.ILWStar : Logic α := Logic.ofILAxioms {Axioms.Wstar A B C | (A) (B) (C)}
 
 notation "𝐈𝐋𝐖*" => Logic.ILWStar
 
@@ -40,14 +38,15 @@ end Veltman.Model
 
 namespace Logic
 
-open ofAxioms Veltman Veltman.Model Veltman.Model.World
+open ofILAxioms Veltman Veltman.Model Veltman.Model.World
 
 variable {A B C : Formula α} {κ : Type*} [Nonempty κ] {M : Model κ α}
 
-@[simp] lemma ILWStar.axiomWstar : 𝐈𝐋𝐖* ⊢ Axioms.Wstar A B C := axm ⟨A, B, C, rfl⟩
+@[simp]
+lemma ILWStar.axiomWstar : 𝐈𝐋𝐖* ⊢ Axioms.Wstar A B C := axm ⟨A, B, C, rfl⟩
 
 lemma ILWStar.axiomW : 𝐈𝐋𝐖* ⊢ Axioms.W A B := by
-  have h₁ : (𝐈𝐋𝐖* : Logic α) ⊢ □⊤ := nec verum;
+  have h₁ : (𝐈𝐋𝐖* : Logic α) ⊢ □⊤ := nec ofILAxioms.verum;
   have h₂ : 𝐈𝐋𝐖* ⊢ A ▷ B 🡒 A ▷ (B ⋏ □⊤) := rhd_mono_right (by cl_prover [h₁]);
   have h₃ : 𝐈𝐋𝐖* ⊢ (B ⋏ □⊤) ▷ (B ⋏ □⊤ ⋏ □(∼A)) 🡒 (B ⋏ □⊤) ▷ (B ⋏ □(∼A)) :=
     rhd_mono_right (by cl_prover);

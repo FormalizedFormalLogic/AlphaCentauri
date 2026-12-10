@@ -8,14 +8,7 @@ public import Mathlib.RingTheory.Algebraic.Defs
 /-!
 # Criteria for open induction
 
-A discretely ordered ring satisfies open induction if and only if it is an integer part of the
-real closure of its fraction field (Shepherdson's criterion).
-
-A predicate on a commutative ordered ring `R` is `DeterminedBySigns N` if its truth value at `x`
-depends only on the signs of finitely many polynomials of degree at most `N` at `x`. If `R` is
-discretely ordered and embeds into an ordered field `K` with the intermediate value property for
-polynomials, in which every root of a nonzero polynomial over `R` of degree at most `N` has an
-integer part in `R`, then induction holds for such predicates.
+Criteria for open induction in discretely ordered rings.
 -/
 
 @[expose] public section
@@ -108,9 +101,9 @@ theorem induction (hP : DeterminedBySigns N P) (h0 : P 0)
   set A : Finset K := (s.filter (· ≠ 0)).biUnion fun p ↦ (p.map ι).roots.toFinset
   have hA : ∀ α ∈ A, ∃ r : R, ι r ≤ α ∧ α < ι r + 1 := by
     intro α hα
-    simp only [A, Finset.mem_biUnion, Finset.mem_filter, Multiset.mem_toFinset] at hα
-    obtain ⟨p, ⟨hps, hp0⟩, hα⟩ := hα
-    exact hint p hp0 (hdeg p hps) α (mem_roots'.mp hα).2
+    obtain ⟨p, hp, hα⟩ := Finset.mem_biUnion.mp hα
+    obtain ⟨hps, hp0⟩ := Finset.mem_filter.mp hp
+    exact hint p hp0 (hdeg p hps) α (mem_roots'.mp (Multiset.mem_toFinset.mp hα)).2
   choose! fl hfl using hA
   have hdisc {x y : R} (h : x < y + 1) : x ≤ y := by
     by_contra h'
@@ -125,8 +118,8 @@ theorem induction (hP : DeterminedBySigns N P) (h0 : P 0)
     by_cases hp0 : p = 0
     · simp [hp0]
     have hmem (α : K) (h : (p.map ι).IsRoot α) : α ∈ A := by
-      simp only [A, Finset.mem_biUnion, Finset.mem_filter, Multiset.mem_toFinset]
-      exact ⟨p, ⟨hps, hp0⟩, (mem_roots ((Polynomial.map_ne_zero_iff hι.injective).mpr hp0)).mpr h⟩
+      exact Finset.mem_biUnion.mpr ⟨p, Finset.mem_filter.mpr ⟨hps, hp0⟩, Multiset.mem_toFinset.mpr
+        ((mem_roots ((Polynomial.map_ne_zero_iff hι.injective).mpr hp0)).mpr h)⟩
     have hx : p.eval x ≠ 0 := fun h ↦ hroot _ (hmem _ (by simp [IsRoot, hevalι, h]))
       ⟨le_rfl, hι.monotone hxy⟩
     have hy : p.eval y ≠ 0 := fun h ↦ hroot _ (hmem _ (by simp [IsRoot, hevalι, h]))
@@ -156,7 +149,7 @@ theorem induction (hP : DeterminedBySigns N P) (h0 : P 0)
   set C : Finset R := insert 0 (insert c (A.image fl ∪ A.image (fl · + 1)))
   set S := C.filter fun y ↦ 0 ≤ y ∧ ¬P y
   obtain ⟨m, hmS, hmin⟩ := S.exists_min_image id ⟨c, by simp [S, C, hc, hPc]⟩
-  simp only [S, Finset.mem_filter] at hmS
+  replace hmS := Finset.mem_filter.mp hmS
   have hflC (α : K) (hα : α ∈ A) : fl α ∈ C ∧ fl α + 1 ∈ C :=
     ⟨Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_union_left _ (Finset.mem_image_of_mem fl hα))),

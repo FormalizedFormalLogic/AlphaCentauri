@@ -2,20 +2,12 @@ module
 
 public import AlphaCentauri.Bootstrapping.Proof.Substitution
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Equality
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ProvableIff
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import Foundation.Meta.ClProver
 
 /-!
 # Existential elimination in the internal calculus
-
-Internal `∃`-elimination with fresh eigenvariables, iterated over a finite conjunction of
-existential hypotheses. For a formula code `d` and a bound `m`, the coded set `negDomSet L d m`
-collects the negations of the instances `substs1 L (^&i) d` with `i < m`. The module records its
-membership, definability, behaviour under successor and shift, and the internal existential
-elimination rule with the free variables of the instances as eigenvariables.
 -/
 
 @[expose] public section
@@ -39,7 +31,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
 derivable under `s`, then `Y` is derivable under `s`.
 - [HP98, Theorem I.4.9] -/
 theorem Derivable.conj_exs_elim
-    (hT : ∀ p ∈ T.Δ₁Class (V := V), Bootstrapping.shift L p = p) {k : ℕ}
+    (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) {k : ℕ}
     (ψ : Fin k → Semiformula V L 1) (Y : Formula V L) {s : V} (hs : IsFormulaSet L s)
     (hY : ∀ u : Fin k → V, T.internalize V ⊢
       Matrix.conj (fun i ↦ (ψ i).subst ![Semiterm.fvar (u i)]) 🡒 Y)
@@ -72,7 +64,7 @@ theorem Derivable.conj_exs_elim
     have hF : IsFormulaSet L (insert (∃¹ ψ 0).val (insert Y.val s)) := by
       simp [hs]
     have h₄ : Derivable T (insert (∃¹ ψ 0).val (insert Y.val s)) :=
-      Derivable.wk hF (by intro x; simp; tauto) (h 0)
+      Derivable.wk hF (by intro x; grind [mem_bitInsert_iff]) (h 0)
     exact Derivable.cut (∃¹ ψ 0).val h₄ h₃
 
 end
@@ -89,16 +81,16 @@ open PeanoMinus ISigma0 ISigma1
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-lemma fvSubst_freshVec_neg_substs1_qqFvar {d i j : V} (hd : IsSemiformula L 1 d)
-    (hds : shift L d = d) (hij : i < j) :
+lemma fvSubst_freshVec_neg_substs1_qqFvar {d i j : V} (hd : L.IsSemisentence 1 d) (hij : i < j) :
     fvSubst L (freshVec j) (neg L (substs1 L (^&i) d)) = neg L (substs1 L (^&(i + 1)) d) := by
   have hw : IsSemitermVec L (len (freshVec j : V)) 0 (freshVec j) := isSemitermVec_freshVec j
   have ht : IsSemiterm L 0 (^&i) := by simp
   have hil : i < len (freshVec j : V) := by
     rw [len_freshVec]
     exact lt_trans hij (by simp)
-  rw [fvSubst_neg hw (IsSemiformula.substs1 ht hd), fvSubst_substs1 hw ht hd, termFvSubst_fvar,
-    ite_eq_left hil, nth_freshVec_of_lt hij, fvSubst_eq_self_of_shift hd hds]
+  rw [fvSubst_neg hw (IsSemiformula.substs1 ht hd.isSemiformula),
+    fvSubst_substs1 hw ht hd.isSemiformula, termFvSubst_fvar, ite_eq_left hil,
+    nth_freshVec_of_lt hij, hd.fvSubst_eq_self]
 
 variable (L) in
 /-- `negDomSet L d m` is the coded set of the negations of the instances `substs1 L (^&i) d`
@@ -107,7 +99,8 @@ noncomputable def negDomSet (d m : V) : V := by
   letI : 𝚺ᴬ₁-Function₁ (fun i : V ↦ neg L (substs1 L (^&i) d)) := by definability
   exact hfsImage (fun i : V ↦ neg L (substs1 L (^&i) d)) (under m)
 
-@[simp] lemma mem_negDomSet_iff {d m x : V} :
+@[simp]
+lemma mem_negDomSet_iff {d m x : V} :
     x ∈ negDomSet L d m ↔ ∃ i < m, x = neg L (substs1 L (^&i) d) := by
   let _ : 𝚺ᴬ₁-Function₁ (fun i : V ↦ neg L (substs1 L (^&i) d)) := by definability
   change x ∈ hfsImage (fun i : V ↦ neg L (substs1 L (^&i) d)) (under m) ↔ _
@@ -132,8 +125,7 @@ private lemma negDomSet_graph (t d m : V) :
   · rintro ⟨h₁, h₂⟩
     apply mem_ext
     intro z
-    simp only [mem_negDomSet_iff]
-    grind
+    grind [mem_negDomSet_iff]
 
 instance negDomSet.defined : 𝚺ᴬ₁-Function₂[V] negDomSet L via negDomSetGraph L :=
   .mk fun v ↦ by simp [negDomSetGraph, negDomSet_graph]
@@ -144,7 +136,8 @@ instance negDomSet.definable : 𝚺ᴬ₁-Function₂[V] negDomSet L :=
 instance negDomSet.definable' {Γ : SigmaPiDelta} {m : ℕ} : Γᴬ_[m + 1]-Function₂[V] negDomSet L :=
   negDomSet.definable.of_sigmaOne
 
-@[simp] lemma negDomSet_zero (d : V) : negDomSet L d 0 = ∅ := by
+@[simp]
+lemma negDomSet_zero (d : V) : negDomSet L d 0 = ∅ := by
   apply mem_ext
   intro x
   simp
@@ -153,13 +146,11 @@ lemma negDomSet_succ (d m : V) :
     negDomSet L d (m + 1) = insert (neg L (substs1 L (^&m) d)) (negDomSet L d m) := by
   apply mem_ext
   intro x
-  simp only [mem_negDomSet_iff, mem_bitInsert_iff, lt_succ_iff_le, le_iff_lt_or_eq]
-  grind
+  grind [mem_negDomSet_iff, mem_bitInsert_iff, lt_succ_iff_le, le_iff_lt_or_eq]
 
 lemma negDomSet_mono {d m m' : V} (h : m ≤ m') : negDomSet L d m ⊆ negDomSet L d m' := by
   intro x
-  simp only [mem_negDomSet_iff]
-  grind
+  grind [mem_negDomSet_iff]
 
 lemma IsFormulaSet.negDomSet {d : V} (hd : IsSemiformula L 1 d) (m : V) :
     IsFormulaSet L (negDomSet L d m) := by
@@ -167,12 +158,11 @@ lemma IsFormulaSet.negDomSet {d : V} (hd : IsSemiformula L 1 d) (m : V) :
   obtain ⟨i, _, rfl⟩ := mem_negDomSet_iff.mp hp
   exact (IsSemiformula.substs1 (n := 0) (by simp) hd).neg
 
-lemma negDomSet_succ_eq_insert_setShift {d : V} (hd : IsSemiformula L 1 d)
-    (hds : Bootstrapping.shift L d = d) (m : V) :
+lemma negDomSet_succ_eq_insert_setShift {d : V} (hd : L.IsSemisentence 1 d) (m : V) :
     negDomSet L d (m + 1) = insert (neg L (substs1 L (^&0) d)) (setShift L (negDomSet L d m)) := by
   apply mem_ext
   intro x
-  have := fun j : V ↦ shift_neg_substs1_qqFvar (j := j) hd hds
+  have := fun j : V ↦ shift_neg_substs1_qqFvar (j := j) hd
   simp only [mem_negDomSet_iff, mem_bitInsert_iff, mem_setShift_iff]
   constructor
   · rintro ⟨i, hi, rfl⟩
@@ -183,18 +173,14 @@ lemma negDomSet_succ_eq_insert_setShift {d : V} (hd : IsSemiformula L 1 d)
     · exact ⟨0, by simp, rfl⟩
     · exact ⟨j + 1, by simpa using hj, this j⟩
 
-lemma fvSubstImage_freshVec_negDomSet {d : V} (hd : IsSemiformula L 1 d)
-    (hds : Bootstrapping.shift L d = d) (j : V) :
+lemma fvSubstImage_freshVec_negDomSet {d : V} (hd : L.IsSemisentence 1 d) (j : V) :
     fvSubstImage (L := L) (freshVec j) (negDomSet L d j) = setShift L (negDomSet L d j) := by
   apply mem_ext
   intro x
-  have := fun i : V ↦ shift_neg_substs1_qqFvar (j := i) hd hds
+  have := fun i : V ↦ shift_neg_substs1_qqFvar (j := i) hd
   simp only [mem_fvSubstImage_iff, mem_negDomSet_iff, mem_setShift_iff]
-  constructor
-  · rintro ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-    exact ⟨_, ⟨i, hi, rfl⟩, by rw [fvSubst_freshVec_neg_substs1_qqFvar hd hds hi, this]⟩
-  · rintro ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-    exact ⟨_, ⟨i, hi, rfl⟩, by rw [fvSubst_freshVec_neg_substs1_qqFvar hd hds hi, this]⟩
+  constructor <;> rintro ⟨_, ⟨i, hi, rfl⟩, rfl⟩ <;>
+    exact ⟨_, ⟨i, hi, rfl⟩, by rw [fvSubst_freshVec_neg_substs1_qqFvar hd hi, this]⟩
 
 lemma fvSubst_freshVec_shift {n q u j : V} (hq : IsSemiformula L n q) (hqu : q ≤ u)
     (huj : u < j) :
@@ -241,9 +227,9 @@ variable {T : Theory L} [T.Δ₁]
 /-- If `Δ` has a fresh eigenvariable at every `j` in `[m, m')`, then the derivability of `Δ`
 together with the negated instances `negDomSet L d m'` yields that together with
 `negDomSet L d m`, provided `d` is provable as an existential formula. -/
-theorem Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), Bootstrapping.shift L p = p)
-    {d : V} (hd : IsSemiformula L 1 d) (hds : Bootstrapping.shift L d = d)
-    (hne : Provable T (^∃ d)) {Δ m m' : V} (hΔ : IsFormulaSet L Δ) (hm : m ≤ m')
+theorem Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
+    {d : V} (hd : L.IsSemisentence 1 d) (hne : Provable T (^∃ d)) {Δ m m' : V}
+    (hΔ : IsFormulaSet L Δ) (hm : m ≤ m')
     (hfresh : ∀ j, m ≤ j → j < m' →
       fvSubstImage (L := L) (freshVec j) Δ = Bootstrapping.setShift L Δ)
     (h : Derivable T (Δ ∪ negDomSet L d m')) : Derivable T (Δ ∪ negDomSet L d m) := by
@@ -265,19 +251,20 @@ theorem Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), Bootstra
         ih (j + 1) h₂ (le_trans hmj (by simp)) h₃
       rw [negDomSet_succ] at h₄
       have h₅ : Derivable T (insert (neg L (substs1 L (^&j) d)) (Δ ∪ negDomSet L d j)) :=
-        Derivable.ofSetEq (fun x ↦ by simp only [mem_cup_iff, mem_bitInsert_iff]; tauto) h₄
+        Derivable.ofSetEq (fun x ↦ by grind [mem_cup_iff, mem_bitInsert_iff]) h₄
       have h₆ : fvSubstImage (L := L) (freshVec j) (Δ ∪ negDomSet L d j) =
           setShift L (Δ ∪ negDomSet L d j) := by
-        rw [fvSubstImage_union, hfresh j hmj h₁, fvSubstImage_freshVec_negDomSet hd hds,
+        rw [fvSubstImage_union, hfresh j hmj h₁, fvSubstImage_freshVec_negDomSet hd,
           mem_setShift_union]
       have h₇ : fvSubst L (freshVec j) d = Bootstrapping.shift L d := by
-        rw [hds]
-        exact fvSubst_eq_self_of_shift hd hds
+        rw [hd.shift_eq]
+        exact hd.fvSubst_eq_self
       have h₈ : Derivable T (insert (neg L (^∃ d)) (Δ ∪ negDomSet L d j)) :=
-        Derivable.neg_exs_of_free hT (isSemitermVec_freshVec j) (by simp) (by simp) h₆ h₇ hd h₅
+        Derivable.neg_exs_of_free hT (isSemitermVec_freshVec j) (by simp) (by simp) h₆ h₇
+          hd.isSemiformula h₅
       have h₉ : IsFormulaSet L (insert (^∃ d) (Δ ∪ negDomSet L d j)) :=
         IsFormulaSet.insert_iff.mpr ⟨(IsFormulaSet.insert_iff.mp hne.toDerivable.isFormulaSet).1,
-          IsFormulaSet.union.mpr ⟨hΔ, IsFormulaSet.negDomSet hd j⟩⟩
+          IsFormulaSet.union.mpr ⟨hΔ, IsFormulaSet.negDomSet hd.isSemiformula j⟩⟩
       have h₁₀ : Derivable T (insert (^∃ d) (Δ ∪ negDomSet L d j)) :=
         Derivable.wk h₉ (by intro x hx; simp_all) hne.toDerivable
       exact Derivable.cut (^∃ d) h₁₀ h₈

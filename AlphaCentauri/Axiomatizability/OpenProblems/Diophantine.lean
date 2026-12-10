@@ -1,18 +1,16 @@
 module
 
-public import AlphaCentauri.Axiomatizability.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Theory
+public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
+import AlphaCentauri.OpenProblem
 
 /-!
 # Diophantine equivalents of $\Delta_0$ formulas
 
-Whether every $\Delta_0$ formula is equivalent over $\mathsf{I}\Delta_0$, or over
-$\mathsf{I}\Delta_0 + \Omega_1$, to a Diophantine formula is open. A positive answer would give
-$\mathsf{NP} = \mathsf{coNP}$, as Wilkie observed.
+An open problem on Diophantine equivalents of $\Delta_0$ formulas.
 
 - [DAq05, Question 8.1]
 -/
@@ -32,19 +30,19 @@ inductive Semiformula.Diophantine {L : Language} {ξ : Type*} :
 
 namespace Arithmetic
 
-/-- $\mathsf{I}\Delta_0$ proves that every $\Delta_0$ formula is equivalent to a Diophantine
-formula. An open problem.
+/-- Does $\mathsf{I}\Delta_0$ prove that every $\Delta_0$ formula is equivalent to a Diophantine
+formula?
 - [DAq05, Question 8.1] -/
-def ExistsDiophantineEquivISigma0 : Prop :=
-  ∀ φ : ArithmeticFormula ℕ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ →
-    ∃ ψ : ArithmeticFormula ℕ, Semiformula.Diophantine ψ ∧ 𝗜𝚺₀ ⊢ (φ 🡘 ψ).univCl
+open_problem exists_diophantine_equiv_ISigma0 :=
+  ∀ φ : 𝚺ᴬ₀.Semiformula ℕ 0,
+    ∃ ψ : ArithmeticFormula ℕ, Semiformula.Diophantine ψ ∧ 𝗜𝚺₀ ⊢ (φ.val 🡘 ψ).univCl
 
-/-- $\mathsf{I}\Delta_0 + \Omega_1$ proves that every $\Delta_0$ formula is equivalent to a
-Diophantine formula. An open problem.
+/-- Does $\mathsf{I}\Delta_0 + \Omega_1$ prove that every $\Delta_0$ formula is equivalent to a
+Diophantine formula?
 - [DAq05, §8] -/
-def ExistsDiophantineEquivISigma0UnionOmega1 : Prop :=
-  ∀ φ : ArithmeticFormula ℕ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ →
-    ∃ ψ : ArithmeticFormula ℕ, Semiformula.Diophantine ψ ∧ 𝗜𝚺₀ ∪ 𝝮₁ ⊢ (φ 🡘 ψ).univCl
+open_problem exists_diophantine_equiv_ISigma0_union_Omega1 :=
+  ∀ φ : 𝚺ᴬ₀.Semiformula ℕ 0,
+    ∃ ψ : ArithmeticFormula ℕ, Semiformula.Diophantine ψ ∧ 𝗜𝚺₀ ∪ 𝝮₁ ⊢ (φ.val 🡘 ψ).univCl
 
 end Arithmetic
 

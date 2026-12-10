@@ -36,7 +36,7 @@ rev = "master"
 [[require]]
 name = "Forgive"
 git = "https://github.com/FormalizedFormalLogic/forgive"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # Generator of the theory zoo. Kept out of `defaultTargets`: it is built by `just zoo`.
 [[lean_lib]]
@@ -46,4 +46,11 @@ globs = ["AlphaCentauriZoo.+"]
 [[lean_exe]]
 name = "zoo_arithmetic"
 root = "AlphaCentauriZoo.Arithmetic"
+supportInterpreter = true
+
+# Generator of the list of open problems, declared by `open_problem`. Kept out of `defaultTargets`:
+# it is built by `just open-problems`. The page itself is `pages/open-problems/`.
+[[lean_exe]]
+name = "open_problems"
+root = "OpenProblems"
 supportInterpreter = true

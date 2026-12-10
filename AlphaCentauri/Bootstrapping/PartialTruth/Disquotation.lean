@@ -1,19 +1,14 @@
 module
 
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Absoluteness
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastWitness
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.PrenexDefinable
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Primrec
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
 
 /-!
 # The Tarski conditions and disquotation over `𝗣𝗔⁻`
 
-The finite theory `tarski` of Tarski conditions for $\Delta_0$ satisfaction, provable in `𝗜𝚺₁`.
-In a model of `𝗣𝗔⁻ ∪ tarski`, the partial satisfaction `Reading.PrenexSatisfied Γ s` holds
-of the code of a prenex formula with a $\Delta_0$ matrix exactly when the formula holds.
+The Tarski conditions and disquotation for partial satisfaction over `𝗣𝗔⁻`.
 
 ## References
 
@@ -144,19 +139,6 @@ noncomputable def tarski : ArithmeticTheory := {
 
 lemma tarski_finite : tarski.Finite := by simp [tarski]
 
-private lemma hierarchy_sigmaOne {k m : ℕ} (σ : 𝚺ᴬ₁.Semisentence k) (Γ : Polarity)
-    (h : 1 < m) : ℬ[<, ℒₒᵣ].Hierarchy Γ m σ.val :=
-  σ.sigma_prop.strict_mono Γ h
-
-private lemma hierarchy_deltaOne {k m : ℕ} (δ : 𝚫ᴬ₁.Semisentence k) (Γ : Polarity)
-    (h : 1 < m) : ℬ[<, ℒₒᵣ].Hierarchy Γ m δ.val :=
-  (by simpa [HierarchySymbol.Semiformula.val_sigma] using δ.sigma.sigma_prop :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 δ.val).strict_mono Γ h
-
-private lemma hierarchy_piOne {k m : ℕ} (π : 𝚷ᴬ₁.Semisentence k) (Γ : Polarity)
-    (h : 1 < m) : ℬ[<, ℒₒᵣ].Hierarchy Γ m π.val :=
-  π.pi_prop.strict_mono Γ h
-
 private lemma hierarchy_sigma_all {ξ : Type} {k m : ℕ} {φ : ArithmeticSemiformula ξ (k + 1)}
     (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) φ) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1 + 1) (∀¹ φ) :=
@@ -166,11 +148,10 @@ private lemma hierarchy_sigma_all {ξ : Type} {k m : ℕ} {φ : ArithmeticSemifo
 - [HP98, Remark I.1.77] -/
 lemma hierarchy_of_tarski {s : ℕ} {σ : ArithmeticSentence} (hσ : σ ∈ tarski) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (s + 3) σ := by
-  simp only [tarski, Set.mem_insert_iff, Set.mem_singleton_iff] at hσ
+  unfold tarski at hσ
   rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  simp [hierarchy_sigmaOne, hierarchy_deltaOne, hierarchy_piOne, hierarchy_sigma_all,
-    Bounding.Hierarchy.iff_iff, Bounding.Hierarchy.dummy_pi,
+  simp [hierarchy_sigma_all, Bounding.Hierarchy.iff_iff, Bounding.Hierarchy.dummy_pi,
     Tarski.boundedSatisfiedVerum, Tarski.boundedSatisfiedFalsum,
     Tarski.boundedSatisfiedEq, Tarski.boundedSatisfiedNeq, Tarski.boundedSatisfiedLt,
     Tarski.boundedSatisfiedNlt, Tarski.boundedSatisfiedAnd, Tarski.boundedSatisfiedOr,

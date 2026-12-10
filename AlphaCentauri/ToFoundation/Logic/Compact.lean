@@ -3,9 +3,9 @@ module
 public import Foundation.Logic.Semantics
 
 /-!
-# Gaps in Foundation's `Logic.Semantics`: compactness along a cumulative sequence
+# Compactness along a cumulative sequence
 
-The two directions of `FFL.Compact.compact_cumulative`.
+Compactness for cumulative unions of theories.
 -/
 
 @[expose] public section

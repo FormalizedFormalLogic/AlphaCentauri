@@ -11,8 +11,7 @@ public import Foundation.FirstOrder.Incompleteness.Definability
 /-!
 # The axioms of $\mathsf{PA}^-$ as false blocks
 
-In a model of $\mathsf{I}\Sigma_1$, the negation of the code of each axiom of $\mathsf{PA}^-$ is a
-block of existential quantifiers over a $\Delta_0$ matrix all of whose instances are false.
+The axioms of $\mathsf{PA}^-$ as blocks of existential quantifiers with false instances.
 -/
 
 @[expose] public section
@@ -39,10 +38,9 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     (hσ : V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence)) :
     IsFalseBlock k D (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
   have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
-  refine ⟨m, ⌜∼θ⌝, ?_, ?_, ?_, quote_neg_ne_exs hn, ?_, ?_⟩
+  refine ⟨m, ⌜∼θ⌝, ?_, ?_, quote_neg_ne_exs hn, ?_, ?_⟩
   · rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
-  · exact Sentence.quote_isSemiformula _
-  · exact Semisentence.shift_quote _
+  · exact .quote _
   · exact .of_isPrenexAtom (IsPrenexAtMost.of_isBounded hb).isPrenexAtom
   · intro w hw
     have := ReadableTruth.subst_quote_iff (V := V) (k := k) (D := D) (Γ := 𝚺) (s := 0)
@@ -51,7 +49,7 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
       rfl
     rw [e] at this
     rw [this]
-    simp only [models_iff, Semiformula.eval_allClosure] at hσ
+    rw [models_iff, Semiformula.eval_allClosure] at hσ
     simpa using hσ _
 
 private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) :

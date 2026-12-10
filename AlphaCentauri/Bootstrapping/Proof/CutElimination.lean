@@ -2,16 +2,9 @@ module
 
 public import AlphaCentauri.Bootstrapping.Proof.Inversion
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastWitness
 
 /-!
 # Cut elimination for the internal calculus
-
-In every model of $\mathsf{I}\Sigma_1$, a cut on a formula of complexity at most `r` between two
-derivations of cut rank at most `r` over the empty theory can be replaced by a derivation of cut
-rank at most `r`. Hence the cut rank of a derivation over the empty theory can be lowered step by
-step, and every internal derivation over the empty theory has a cut-free counterpart with the same
-end-sequent.
 -/
 
 @[expose] public section
@@ -347,7 +340,7 @@ private lemma cut_aux_shift {d₀ : V} (hρ : ∀ x, IsRewriting L r x (ρ x))
       rw [← fvSubst_eq_shift (by simp) (fun x hx ↦ nth_freshVec_of_lt hx) hq hqN]
       exact fvSubst_fvSubst_eq_self (isSemitermVec_freshVec (s + d)) hvw hq hqN
     have he' := hρ ⟪freshVecInverse (s + d), e⟫ (by simpa using he.2) (by simpa using hw)
-    simp only [pi₁_pair, pi₂_pair] at he'
+    rw [pi₁_pair, pi₂_pair] at he'
     rw [he.1, fvSubstImage_insert, fvSubst_neg hw hp₀F.shift,
       hback _ hp₀F (le_trans (le_of_lt (lt_of_mem hp₀)) hΔN)] at he'
     have h₂ : fstIdx d₀ ⊆ insert p₀ (fvSubstImage (L := L) (freshVecInverse (s + d)) s) := by
@@ -516,7 +509,7 @@ theorem RankedDerivable.of_succ {s : V} (h : RankedDerivable (∅ : Theory L) (r
   · intro s hs hv _
     simpa using RankedDerivable.verum hs hv
   · intro s _ p q dp dq hpq hdp hdq ihp ihq hr
-    simp only [cutRank_andIntro, max_le_iff] at hr
+    rw [cutRank_andIntro, max_le_iff] at hr
     simpa using RankedDerivable.and_m hpq (hdp.1 ▸ ihp hr.1) (hdq.1 ▸ ihq hr.2)
   · intro s _ p q d hpq hd ih hr
     simpa using RankedDerivable.or_m hpq (hd.1 ▸ ih (by simpa using hr))

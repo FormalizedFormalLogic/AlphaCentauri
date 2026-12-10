@@ -28,9 +28,6 @@ accept:
 
 declaration:
   # The unproved statements themselves.
-  FFL.FirstOrder.Arithmetic.provable_iterCon_iff_not_iterate_standardProvability_bot:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_iterCon_iff_not_iterate_standardProvability_bot
   FFL.FirstOrder.Arithmetic.iterUniformReflection_one_equiv_iterCon:
     forgive:
       - FFL.FirstOrder.Arithmetic.iterUniformReflection_one_equiv_iterCon
@@ -40,9 +37,6 @@ declaration:
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi
-  FFL.FirstOrder.Arithmetic.uniformReflectionOn_Sigma_equiv_Pi_succ:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.uniformReflectionOn_Sigma_equiv_Pi_succ
   FFL.FirstOrder.Arithmetic.uniformReflection_of_parameterFreeInduction:
     forgive:
       # Quoted by Bek99 from Beklemishev 1997 without proof.
@@ -77,9 +71,24 @@ declaration:
   OpenPredicate.openInduction_iff_integerPart:
     forgive:
       - OpenPredicate.openInduction_iff_integerPart
-  FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation:
+  FFL.FirstOrder.Arithmetic.provable_iterCon_of_provable_localReflection_instances:
     forgive:
-      - FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation
+      - FFL.FirstOrder.Arithmetic.provable_iterCon_of_provable_localReflection_instances
+  FFL.FirstOrder.Arithmetic.provable_localReflection_iff_provable_iterCon:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provable_localReflection_iff_provable_iterCon
+  FFL.FirstOrder.Arithmetic.not_provable_con_iterCon_of_localReflection_instances:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_provable_con_iterCon_of_localReflection_instances
+  FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflection:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflection
+  FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflectionOn_Sigma:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_finiteAxiomatizable_over_localReflectionOn_Sigma
+  FFL.FirstOrder.Arithmetic.exists_finiteAxiomatization_uniformReflectionOn_Sigma:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.exists_finiteAxiomatization_uniformReflectionOn_Sigma
 
   # Declarations that inherit the debt of an unproved statement.
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:
@@ -106,15 +115,3 @@ declaration:
   FFL.FirstOrder.Arithmetic.IOpen.not_finiteAxiomatizable:
     forgive:
       - HahnSeries.isRealClosed_lex
-  FFL.FirstOrder.Arithmetic.interpretable_union_singleton_neg_standardProvability_neg:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation
-  FFL.FirstOrder.ArithmeticTheory.interpretability_consistency:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation
-  FFL.InterpretabilityLogic.instILInterpretabilityAbstraction:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation
-  FFL.InterpretabilityLogic.Logic.IL.arithmetical_soundness_interpretability:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation

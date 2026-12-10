@@ -6,10 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 /-!
 # The language of arithmetic in models of $\mathsf{EA}$
 
-The file `Foundation/FirstOrder/Arithmetic/Bootstrapping/Syntax/Language.lean` on the internalized
-language $\mathcal{L}_{\mathrm{OR}}$, ported to models of $\mathsf{EA}$: the codes of the function
-and relation symbols of $\mathcal{L}_{\mathrm{OR}}$ are the ones given by `zeroIndex`, ...,
-`ltIndex`, and `isFunc_iff_LOR` and `isRel_iff_LOR` describe the codes of symbols.
+Codes of the symbols of the language of arithmetic in models of $\mathsf{EA}$.
 
 - [HP98, §V.3]
 -/
@@ -22,7 +19,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 namespace FFL.FirstOrder.Arithmetic
 namespace ElementaryArithmetic.Bootstrapping.Arithmetic
 
--- `Arithmetic` is intentionally re-opened here, as in Foundation.
+-- `Arithmetic` is intentionally re-opened here.
 set_option linter.dupNamespace false
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping
@@ -30,22 +27,28 @@ open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
 
-@[simp] lemma LOR_func_zeroIndex : (ℒₒᵣ).IsFunc 0 (zeroIndex : V) := by
+@[simp]
+lemma LOR_func_zeroIndex : (ℒₒᵣ).IsFunc 0 (zeroIndex : V) := by
   simpa using! codeIn_func_quote (V := V) (L := ℒₒᵣ) Language.Zero.zero
 
-@[simp] lemma LOR_func_oneIndex : (ℒₒᵣ).IsFunc 0 (oneIndex : V) := by
+@[simp]
+lemma LOR_func_oneIndex : (ℒₒᵣ).IsFunc 0 (oneIndex : V) := by
   simpa using! codeIn_func_quote (V := V) (L := ℒₒᵣ) Language.One.one
 
-@[simp] lemma LOR_func_addIndex : (ℒₒᵣ).IsFunc 2 (addIndex : V) := by
+@[simp]
+lemma LOR_func_addIndex : (ℒₒᵣ).IsFunc 2 (addIndex : V) := by
   simpa using! codeIn_func_quote (V := V) (L := ℒₒᵣ) Language.Add.add
 
-@[simp] lemma LOR_func_mulIndex : (ℒₒᵣ).IsFunc 2 (mulIndex : V) := by
+@[simp]
+lemma LOR_func_mulIndex : (ℒₒᵣ).IsFunc 2 (mulIndex : V) := by
   simpa using! codeIn_func_quote (V := V) (L := ℒₒᵣ) Language.Mul.mul
 
-@[simp] lemma LOR_rel_eqIndex : (ℒₒᵣ).IsRel 2 (eqIndex : V) := by
+@[simp]
+lemma LOR_rel_eqIndex : (ℒₒᵣ).IsRel 2 (eqIndex : V) := by
   simpa using! codeIn_rel_quote (V := V) (L := ℒₒᵣ) Language.Eq.eq
 
-@[simp] lemma LOR_rel_ltIndex : (ℒₒᵣ).IsRel 2 (ltIndex : V) := by
+@[simp]
+lemma LOR_rel_ltIndex : (ℒₒᵣ).IsRel 2 (ltIndex : V) := by
   simpa using! codeIn_rel_quote (V := V) (L := ℒₒᵣ) Language.LT.lt
 
 private lemma func_def_LOR :
@@ -54,9 +57,11 @@ private lemma func_def_LOR :
 
 private lemma rel_def_LOR : (ℒₒᵣ).isRel = .mkSigma “k r. (k = 2 ∧ r = 0) ∨ (k = 2 ∧ r = 1)” := rfl
 
-@[reducible] instance gödelQuoteFuncLOR (k) : GödelQuote ((ℒₒᵣ).Func k) V := gödelQuoteFunc k
+@[reducible]
+instance gödelQuoteFuncLOR (k) : GödelQuote ((ℒₒᵣ).Func k) V := gödelQuoteFunc k
 
-@[reducible] instance gödelQuoteRelLOR (k) : GödelQuote ((ℒₒᵣ).Rel k) V := gödelQuoteRel k
+@[reducible]
+instance gödelQuoteRelLOR (k) : GödelQuote ((ℒₒᵣ).Rel k) V := gödelQuoteRel k
 
 lemma isFunc_iff_LOR {k f : V} :
     (ℒₒᵣ).IsFunc k f ↔
@@ -68,13 +73,7 @@ lemma isFunc_iff_LOR {k f : V} :
   suffices
     k = 0 ∧ f = 0 ∨ k = 0 ∧ f = 1 ∨ k = 2 ∧ f = 0 ∨ k = 2 ∧ f = 1 ↔ _ by simpa
   apply iff_of_eq
-  congr
-  · calc
-      (1 : V) = (1 : ℕ) := by simp
-      _       = ⌜(Language.One.one : (ℒₒᵣ).Func 0)⌝ := by rfl
-  · calc
-      (1 : V) = (1 : ℕ) := by simp
-      _       = ⌜(Language.Mul.mul : (ℒₒᵣ).Func 2)⌝ := by rfl
+  congr <;> exact (Nat.cast_one (R := V)).symm.trans rfl
 
 lemma isRel_iff_LOR {k R : V} :
     (ℒₒᵣ).IsRel k R ↔
@@ -85,7 +84,7 @@ lemma isRel_iff_LOR {k R : V} :
     k = 2 ∧ R = 0 ∨ k = 2 ∧ R = 1 ↔ _ by simpa
   apply iff_of_eq
   congr
-  · calc (1 : V) = (1 : ℕ) := by simp
+  exact (Nat.cast_one (R := V)).symm.trans rfl
 
 end ElementaryArithmetic.Bootstrapping.Arithmetic
 end FFL.FirstOrder.Arithmetic

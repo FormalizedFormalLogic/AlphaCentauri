@@ -6,9 +6,7 @@ public import Mathlib.RingTheory.Coprime.Lemmas
 /-!
 # Additive homomorphisms to `ℤ` from a ring with the least number principle
 
-Let `R` be a discretely ordered commutative ring satisfying `LeastNumberPrinciple` with an element
-above every natural number. Every additive homomorphism `R →+ ℤ` is zero, so `ℤ` is not a direct
-summand of the additive group of `R`.
+Additive homomorphisms to `ℤ` from a ring satisfying the least number principle.
 
 - [Car16, Lemma 5]
 -/
@@ -55,8 +53,7 @@ lemma exists_eq_mul_not_three_dvd {d : R} (hd : 0 < d) :
       exact ⟨⟨h₁, h₂, finZeroElim⟩, h₃, h₄, h₅⟩
   obtain ⟨b, hb₀, hb, hmin⟩ := hL 2 Φ (by is_open) (d + 1) d hd.le <| (hB d).2 <| by
     use 1, 0
-    simp [hd]
-    linarith
+    grind
   obtain ⟨a, j, -, -, e, ha, hj⟩ := (hB b).1 hb
   use a, b, j
   and_intros

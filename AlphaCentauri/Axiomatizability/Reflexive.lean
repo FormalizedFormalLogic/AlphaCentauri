@@ -2,7 +2,9 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.Second
 public import Foundation.FirstOrder.Incompleteness.Definability
-public import AlphaCentauri.Axiomatizability.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.Bootstrapping.Proof.ReadableSoundness
 public import AlphaCentauri.Bootstrapping.Proof.ComplexitySoundness
 public import AlphaCentauri.Bootstrapping.Proof.LocalReflection
@@ -10,8 +12,7 @@ public import AlphaCentauri.Bootstrapping.Proof.LocalReflection
 /-!
 # Reflexive theories
 
-A theory is reflexive if it proves the consistency of each of its finite subtheories. Every
-reflexive extension of `𝗜𝚺₁` fails to be finitely axiomatizable.
+Reflexive theories and their failure of finite axiomatizability.
 -/
 
 @[expose] public section
@@ -47,7 +48,7 @@ variable {T : ArithmeticTheory}
 - [HP98, Corollary III.2.24] -/
 theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] (h : T.Reflexive) :
     ¬FiniteAxiomatizable T := by
-  by_contra! hfa
+  by_contra hfa
   obtain ⟨F, hFT, hfin, hequiv⟩ := finiteAxiomatizable_iff_exists_finite_subset.mp hfa
   let : F.Δ₁ := Theory.Δ₁.ofFinite F hfin
   have : 𝗜𝚺₁ ⪯ F := WeakerThan.trans inferInstance hequiv.le
@@ -56,8 +57,8 @@ theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] 
 
 /-- `𝗜𝚺₂` proves the consistency of `𝗜𝚺₁`.
 - [HP98, Corollary I.4.34(1)] -/
-theorem ISigma.provable_con_ISigma1 : 𝗜𝚺 2 ⊢ 𝗜𝚺₁.consistent.val := by
-  apply Arithmetic.complete.{0} (𝗜𝚺 2) _
+theorem ISigma.provable_con_ISigma1 : 𝗜𝚺₂ ⊢ 𝗜𝚺₁.consistent.val := by
+  apply Arithmetic.complete.{0} (𝗜𝚺₂) _
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₁ := mod_IBroadSigma_of_le (s₂ := 2) (by simp)
   exact (Bootstrapping.consistent.defined _).mpr <|
@@ -82,19 +83,17 @@ private lemma Peano.consistent_of_models {V : Type*} [ORingStructure V] [V↓[�
     rcases mem_bitInsert_iff.mp hr with rfl | hr
     · exact ⟨⊥, by simp, rfl⟩
     · obtain ⟨φ, hφ, rfl⟩ := LK2.Derivation.Sequent.mem_quote_iff'.mp hr
-      simp only [Derivation.negatedAxioms, List.mem_toFinset, Finset.mem_image] at hφ
-      obtain ⟨τ, hτ, rfl⟩ := hφ
-      exact ⟨∼τ, by simpa using hN τ hτ, by simp [Sentence.quote_def]⟩
+      obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.mp hφ
+      exact ⟨∼τ, by simpa using hN τ (List.mem_toFinset.mp hτ), by simp [Sentence.quote_def]⟩
   have hσ' := LK2.Derivation.Sequent.mem_quote_iff.mp (by simpa [Sentence.quote_def] using hσ :
     (⌜(σ : Proposition ℒₒᵣ)⌝ : V) ∈
       (⌜insert (⊥ : Proposition ℒₒᵣ) (Derivation.negatedAxioms l)⌝ : V))
-  simp only [Derivation.negatedAxioms, Finset.mem_insert, List.mem_toFinset,
-    Finset.mem_image] at hσ'
-  rcases hσ' with hσ' | ⟨τ, hτ, hτσ⟩
+  rcases Finset.mem_insert.mp hσ' with hσ' | hσ'
   · obtain rfl : σ = ⊥ := by simpa using hσ'
     simp at hmodel
-  · obtain rfl : σ = ∼τ := Rewriting.emb_injective (by simpa using hτσ.symm)
-    simp [hl τ hτ] at hmodel
+  · obtain ⟨τ, hτ, hτσ⟩ := Finset.mem_image.mp hσ'
+    obtain rfl : σ = ∼τ := Rewriting.emb_injective (by simpa using hτσ.symm)
+    simp [hl τ (List.mem_toFinset.mp hτ)] at hmodel
 
 /-- `𝗣𝗔` is essentially reflexive.
 - [Lin97, Corollary 1.8]
@@ -119,6 +118,11 @@ theorem Peano.reflexive : 𝗣𝗔.Reflexive := Peano.essentiallyReflexive.refle
 - [HP98, Corollary III.2.24] -/
 theorem Peano.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗣𝗔 :=
   not_finiteAxiomatizable_of_reflexive Peano.reflexive
+
+theorem Peano.provable_con_RobinsonQ : 𝗣𝗔 ⊢ 𝗤.consistent.val := by
+  have h : 𝗣𝗔 ∪ 𝗤 ⪯ 𝗣𝗔 := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
+  exact h.wk <| Peano.essentiallyReflexive _ Set.subset_union_left _ Set.subset_union_right
+    RobinsonQ.finite
 
 /-- Every consistent extension of `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1] -/

@@ -1,18 +1,13 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.BlockSequence
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Power
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
+import AlphaCentauri.OpenProblem
 
 /-! # The pigeonhole schemata `𝗣𝗛𝗣`
 
-The pigeonhole axiom for `φ` says that `φ` defines no injection of $a + 1$ into $a$. Whether
-$\mathsf{I}\Delta_0$ proves the pigeonhole principle for $\Delta_0$ formulas is open.
-
-A formula is read here as a multivalued function: the hypothesis asks only that every element of
-the domain has a value, not that it has exactly one.
+The pigeonhole schemata.
 
 - [HP98, §I.2(b)]
 - [PWW88, Problems 1 and 2]
@@ -49,12 +44,12 @@ def weakPigeonholeAxiom {ξ} (φ : Semiformula L ξ 2) : Formula L ξ :=
 /-- The pigeonhole scheme for the class `Γ` of `ArithmeticSemiformula ℕ 2`.
 - [HP98, I.2.22] -/
 def PigeonholeScheme (Γ : ArithmeticSemiformula ℕ 2 → Prop) : Set ArithmeticSentence :=
-  (fun φ ↦ .univCl (pigeonholeAxiom φ)) '' Γ
+  { ψ | ∃ φ : ArithmeticSemiformula ℕ 2, Γ φ ∧ ψ = .univCl (pigeonholeAxiom φ) }
 
 /-- The weak pigeonhole scheme for the class `Γ` of `ArithmeticSemiformula ℕ 2`.
 - [PWW88, Theorem 1] -/
 def WeakPigeonholeScheme (Γ : ArithmeticSemiformula ℕ 2 → Prop) : Set ArithmeticSentence :=
-  (fun φ ↦ .univCl (weakPigeonholeAxiom φ)) '' Γ
+  { ψ | ∃ φ : ArithmeticSemiformula ℕ 2, Γ φ ∧ ψ = .univCl (weakPigeonholeAxiom φ) }
 
 /-- `𝗣𝗛𝗣 Γ s` is `𝗜𝚺₀` together with the pigeonhole scheme for `ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s`.
 - [HP98, I.2.22] -/
@@ -113,7 +108,7 @@ end models
 
 
 instance models_PigeonholeOnPrenexHierarchy (Γ : Polarity) (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗛𝗣 Γ s := by
-  refine Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  apply Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
   rintro _ ⟨φ, -, rfl⟩
   apply models_pigeonholeAxiom_iff _ |>.mpr
   intro f a h
@@ -125,7 +120,7 @@ instance models_PigeonholeOnPrenexHierarchy (Γ : Polarity) (s : ℕ) : ℕ↓[�
   exact ⟨x, hx, x', hx', g x, hlt x hx, hne, hφ x hx, heq ▸ hφ x' hx'⟩
 
 instance models_WeakPigeonholeOnPrenexHierarchy (Γ : Polarity) (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗪𝗣𝗛𝗣 Γ s := by
-  refine Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  apply Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
   rintro _ ⟨φ, -, rfl⟩
   apply models_weakPigeonholeAxiom_iff _ |>.mpr
   intro f a ha h
@@ -144,15 +139,14 @@ instance (Γ : Polarity) (s : ℕ) : Consistent (𝗪𝗣𝗛𝗣 Γ s) :=
 
 
 
-/-- $\mathsf{I}\Delta_0$ proves the pigeonhole principle for $\Delta_0$ formulas. An open problem.
+/-- Does $\mathsf{I}\Delta_0$ prove the pigeonhole principle for $\Delta_0$ formulas?
 - [PWW88, Problem 2]
 - [HP98, §V.1(a), p. 276] -/
-def PigeonholeOnPrenexHierarchyWeakerThanISigma0 : Prop := 𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀
+open_problem PigeonholeOnPrenexHierarchy_weakerThan_ISigma0 := 𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀
 
-/-- $\mathsf{I}\Delta_0 + \Omega_1$ proves the pigeonhole principle for $\Delta_0$ formulas. An
-open problem.
+/-- Does $\mathsf{I}\Delta_0 + \Omega_1$ prove the pigeonhole principle for $\Delta_0$ formulas?
 - [HP98, §V.5(g), p. 395] -/
-def PigeonholeOnPrenexHierarchyWeakerThanISigma0UnionOmega1 : Prop := 𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ ∪ 𝝮₁
+open_problem PigeonholeOnPrenexHierarchy_weakerThan_ISigma0_union_Omega1 := 𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ ∪ 𝝮₁
 
 
 

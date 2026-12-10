@@ -6,8 +6,7 @@ public import AlphaCentauri.Bootstrapping.Interpretability.RelativizedBlocks
 /-!
 # Typed translations along a table
 
-The translation along a table of a typed formula is a typed formula, and the translation of a block
-of quantifiers is a block of quantifiers relativized to the domain.
+The internal translation respects typed formulas.
 -/
 
 @[expose] public section
@@ -35,36 +34,44 @@ noncomputable def IsTable.transT {n : ℕ} (φ : Semiformula V L₂ n) : Semifor
 
 namespace IsTable
 
-@[simp] lemma transT_val {n : ℕ} (φ : Semiformula V L₂ n) :
+@[simp]
+lemma transT_val {n : ℕ} (φ : Semiformula V L₂ n) :
     (hT.transT φ).val = translate L₁ L₂ tbl φ.val := rfl
 
-@[simp] lemma transT_verum {n : ℕ} : hT.transT (⊤ : Semiformula V L₂ n) = ⊤ := by
+@[simp]
+lemma transT_verum {n : ℕ} : hT.transT (⊤ : Semiformula V L₂ n) = ⊤ := by
   ext; simp
 
-@[simp] lemma transT_falsum {n : ℕ} : hT.transT (⊥ : Semiformula V L₂ n) = ⊥ := by
+@[simp]
+lemma transT_falsum {n : ℕ} : hT.transT (⊥ : Semiformula V L₂ n) = ⊥ := by
   ext; simp
 
-@[simp] lemma transT_and {n : ℕ} (φ ψ : Semiformula V L₂ n) :
+@[simp]
+lemma transT_and {n : ℕ} (φ ψ : Semiformula V L₂ n) :
     hT.transT (φ ⋏ ψ) = hT.transT φ ⋏ hT.transT ψ := by
   ext; simp [φ.isSemiformula.isUFormula, ψ.isSemiformula.isUFormula]
 
-@[simp] lemma transT_or {n : ℕ} (φ ψ : Semiformula V L₂ n) :
+@[simp]
+lemma transT_or {n : ℕ} (φ ψ : Semiformula V L₂ n) :
     hT.transT (φ ⋎ ψ) = hT.transT φ ⋎ hT.transT ψ := by
   ext; simp [φ.isSemiformula.isUFormula, ψ.isSemiformula.isUFormula]
 
-@[simp] lemma transT_neg {n : ℕ} (φ : Semiformula V L₂ n) :
-    hT.transT (∼φ) = ∼hT.transT φ := by
+@[simp]
+lemma transT_neg {n : ℕ} (φ : Semiformula V L₂ n) : hT.transT (∼φ) = ∼hT.transT φ := by
   ext; simp [translate_neg hT φ.isSemiformula]
 
-@[simp] lemma transT_imp {n : ℕ} (φ ψ : Semiformula V L₂ n) :
+@[simp]
+lemma transT_imp {n : ℕ} (φ ψ : Semiformula V L₂ n) :
     hT.transT (φ 🡒 ψ) = hT.transT φ 🡒 hT.transT ψ := by
   simp [Semiformula.imp_def]
 
-@[simp] lemma transT_iff {n : ℕ} (φ ψ : Semiformula V L₂ n) :
+@[simp]
+lemma transT_iff {n : ℕ} (φ ψ : Semiformula V L₂ n) :
     hT.transT (φ 🡘 ψ) = hT.transT φ 🡘 hT.transT ψ := by
   simp [LogicalConnective.iff]
 
-@[simp] lemma transT_conj {n m : ℕ} (v : Fin m → Semiformula V L₂ n) :
+@[simp]
+lemma transT_conj {n m : ℕ} (v : Fin m → Semiformula V L₂ n) :
     hT.transT (Matrix.conj v) = Matrix.conj fun i ↦ hT.transT (v i) :=
   Matrix.conj_map hT.transT (transT_verum hT) (transT_and hT) v
 
@@ -73,12 +80,14 @@ lemma domainAt_zero_typed {n : ℕ} :
   rw [Semiformula.val_substs, domT_val, domainAt]
   simp
 
-@[simp] lemma transT_all {n : ℕ} (φ : Semiformula V L₂ (n + 1)) :
+@[simp]
+lemma transT_all {n : ℕ} (φ : Semiformula V L₂ (n + 1)) :
     hT.transT (∀¹ φ) = ∀¹ (hT.domT.subst ![Semiterm.bvar 0] 🡒 hT.transT φ) := by
   ext
   simp [φ.isSemiformula.isUFormula, domainAt_zero_typed hT (n := n)]
 
-@[simp] lemma transT_exs {n : ℕ} (φ : Semiformula V L₂ (n + 1)) :
+@[simp]
+lemma transT_exs {n : ℕ} (φ : Semiformula V L₂ (n + 1)) :
     hT.transT (∃¹ φ) = ∃¹ (hT.domT.subst ![Semiterm.bvar 0] ⋏ hT.transT φ) := by
   ext
   simp [φ.isSemiformula.isUFormula, domainAt_zero_typed hT (n := n)]
@@ -97,6 +106,13 @@ lemma translate_qqAlls : ∀ {n : ℕ} (φ : Semiformula V L₂ n),
     rw [Semiformula.val_all, ← qqAlls_succ', transT_all] at h
     rw [show ((n + 1 : ℕ) : V) = (n : V) + 1 by simp, h]
     rfl
+
+lemma transT_rel {k : ℕ} (R : L₂.Rel k) (v : Fin k → Term V L₂) :
+    hT.transT (Semiformula.rel R v) =
+      relativizedImp hT.domT (fun i ↦ varEqualT hT (v i))
+        ((hT.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0)) := by
+  ext
+  rw [transT_val, translate_rel_typed]
 
 lemma transT_shift {n : ℕ} (φ : Semiformula V L₂ n) :
     hT.transT φ.shift = (hT.transT φ).shift := by
@@ -117,7 +133,7 @@ lemma IsTable.transT_subst {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] 
     (hT : IsTable L L tbl) {n m : ℕ} (w : SemitermVec V L n m) (hw : IsVarVec w)
     (φ : Semiformula V L n) : hT.transT (φ.subst w) = (hT.transT φ).subst w := by
   ext
-  simp only [IsTable.transT_val, Semiformula.val_substs]
+  rw [IsTable.transT_val, Semiformula.val_substs, Semiformula.val_substs, IsTable.transT_val]
   apply translate_subst hT w.isSemitermVec ?_ φ.isSemiformula
   intro i hi
   obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi

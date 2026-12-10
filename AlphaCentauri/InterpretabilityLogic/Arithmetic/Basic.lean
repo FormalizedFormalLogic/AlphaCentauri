@@ -10,10 +10,7 @@ public import Foundation.FirstOrder.Incompleteness.StandardProvability
 /-!
 # Arithmetical soundness of interpretability logics
 
-An interpretability abstraction over a provability abstraction `𝔅` is a binary operator on
-sentences. Interpreting `□` by `𝔅` and `▷` by the operator, the theorems of a logic extending
-$\mathbf{IL}^-$ are provable under every realization once the arithmetical forms of its axioms
-are.
+Arithmetical soundness of interpretability logics with respect to interpretability abstractions.
 
 ## References
 
@@ -42,21 +39,40 @@ instance : CoeFun (Interpretability 𝔅) (fun _ ↦ Sentence L → Sentence L �
 
 variable (𝔍 : Interpretability 𝔅)
 
-/-- $T_0$ proves the arithmetical forms of the axioms $\mathbf{J1}$–$\mathbf{J5}$ of
-$\mathbf{IL}$. -/
-class IL where
+/-- $T_0$ proves the arithmetical forms of the axioms $\mathbf{J1}$–$\mathbf{J4}$ of
+$\mathbf{CL}$. -/
+class CL where
   J1 {σ τ : Sentence L} : T₀ ⊢ 𝔅 (σ 🡒 τ) 🡒 𝔍 σ τ
   J2 {σ τ χ : Sentence L} : T₀ ⊢ 𝔍 σ τ ⋏ 𝔍 τ χ 🡒 𝔍 σ χ
   J3 {σ τ χ : Sentence L} : T₀ ⊢ 𝔍 σ χ ⋏ 𝔍 τ χ 🡒 𝔍 (σ ⋎ τ) χ
   J4 {σ τ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔅.dia σ 🡒 𝔅.dia τ
+export CL (J1 J2 J3 J4)
+
+/-- $T_0$ proves the arithmetical forms of the axioms $\mathbf{J1}$–$\mathbf{J5}$ of
+$\mathbf{IL}$. -/
+class IL extends 𝔍.CL where
   J5 {σ : Sentence L} : T₀ ⊢ 𝔍 (𝔅.dia σ) σ
-export IL (J1 J2 J3 J4 J5)
+export IL (J5)
 
 /-- $T_0$ proves the arithmetical form of the axiom $\mathbf{M}$. -/
 class M where
   axiomM {σ τ χ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 (σ ⋏ 𝔅 χ) (τ ⋏ 𝔅 χ)
 
-variable {𝔍} [𝔍.IL] {σ σ' τ τ' χ : Sentence L}
+/-- $T_0$ proves the arithmetical form of the axiom $\mathsf{Sa}$.
+
+- [Ign91, Definition 2.4]
+-/
+class Sa where
+  axiomSa {σ τ χ ψ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 (σ ⋏ 𝔍 χ ψ) (τ ⋏ 𝔍 χ ψ)
+
+/-- $T_0$ proves the arithmetical form of the axiom $\mathsf{Sb}$.
+
+- [Ign91, Definition 2.4]
+-/
+class Sb where
+  axiomSb {σ τ χ ψ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 (σ ⋏ ∼𝔍 χ ψ) (τ ⋏ ∼𝔍 χ ψ)
+
+variable {𝔍} [𝔍.CL] {σ σ' τ τ' χ χ' : Sentence L}
 
 lemma rhd_anti_left (h : T ⊢ σ' 🡒 σ) : T₀ ⊢ 𝔍 σ χ 🡒 𝔍 σ' χ := by
   have h₁ : T₀ ⊢ 𝔍 σ' σ := J1 ⨀ 𝔅.D1 h;
@@ -67,6 +83,15 @@ lemma rhd_mono_right (h : T ⊢ τ 🡒 τ') : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 σ 
   have h₁ : T₀ ⊢ 𝔍 τ τ' := J1 ⨀ 𝔅.D1 h;
   have h₂ : T₀ ⊢ 𝔍 σ τ ⋏ 𝔍 τ τ' 🡒 𝔍 σ τ' := J2;
   cl_prover [h₁, h₂];
+
+lemma rhd_and_of_iff (h : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 (σ ⋏ χ) (τ ⋏ χ)) (hχ : T ⊢ χ 🡘 χ') :
+    T₀ ⊢ 𝔍 σ τ 🡒 𝔍 ((σ 🡒 χ' 🡒 ⊥) 🡒 ⊥) ((τ 🡒 χ' 🡒 ⊥) 🡒 ⊥) := by
+  have h₁ : T₀ ⊢ 𝔍 (σ ⋏ χ) (τ ⋏ χ) 🡒 𝔍 ((σ 🡒 χ' 🡒 ⊥) 🡒 ⊥) (τ ⋏ χ) :=
+    rhd_anti_left <| by cl_prover [hχ];
+  have h₂ : T₀ ⊢ 𝔍 ((σ 🡒 χ' 🡒 ⊥) 🡒 ⊥) (τ ⋏ χ) 🡒
+      𝔍 ((σ 🡒 χ' 🡒 ⊥) 🡒 ⊥) ((τ 🡒 χ' 🡒 ⊥) 🡒 ⊥) :=
+    rhd_mono_right <| by cl_prover [hχ];
+  cl_prover [h, h₁, h₂];
 
 end Interpretability
 
@@ -86,12 +111,12 @@ end Formula
 
 open Interpretability Formula
 
-variable [L.DecidableEq] [Diagonalization T₀] [T₀ ⪯ T]
-  {𝔅 : Provability T₀ T} [𝔅.HBL] {𝔍 : Interpretability 𝔅} [𝔍.IL]
+variable [Diagonalization T₀] [T₀ ⪯ T]
+  {𝔅 : Provability T₀ T} [𝔅.HBL] {𝔍 : Interpretability 𝔅} [𝔍.CL]
   {f : ProvabilityLogic.Realization α L} {𝔸 : FormulaSet α} {A : Formula α}
 
-theorem Logic.ofAxioms.arithmetical_soundness (h𝔸 : ∀ A ∈ 𝔸, T₀ ⊢ A.interpret f 𝔅 𝔍)
-    (h : ofAxioms 𝔸 ⊢ A) : T₀ ⊢ A.interpret f 𝔅 𝔍 := by
+theorem Logic.ofCLAxioms.arithmetical_soundness (h𝔸 : ∀ A ∈ 𝔸, T₀ ⊢ A.interpret f 𝔅 𝔍)
+    (h : ofCLAxioms 𝔸 ⊢ A) : T₀ ⊢ A.interpret f 𝔅 𝔍 := by
   induction h with
   | axm hA => exact h𝔸 _ hA;
   | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂;
@@ -114,17 +139,10 @@ theorem Logic.ofAxioms.arithmetical_soundness (h𝔸 : ∀ A ∈ 𝔸, T₀ ⊢ 
   | @axiomJ4 A B =>
     dsimp only [interpret];
     generalize A.interpret f 𝔅 𝔍 = σ, B.interpret f 𝔅 𝔍 = τ;
-    have h₁ : T₀ ⊢ 𝔍 σ τ 🡒 𝔅.dia σ 🡒 𝔅.dia τ := J4;
+    have h₁ : T₀ ⊢ 𝔍 σ τ 🡒 ∼𝔅 (∼σ) 🡒 ∼𝔅 (∼τ) := J4;
     have h₂ : T₀ ⊢ 𝔅 (∼σ) 🡒 𝔅 (σ 🡒 ⊥) := 𝔅.mono <| by cl_prover;
     have h₃ : T₀ ⊢ 𝔅 (τ 🡒 ⊥) 🡒 𝔅 (∼τ) := 𝔅.mono <| by cl_prover;
     cl_prover [h₁, h₂, h₃];
-  | @axiomJ5 A =>
-    dsimp only [interpret];
-    generalize A.interpret f 𝔅 𝔍 = σ;
-    have h₁ : T₀ ⊢ 𝔅 (∼σ) 🡒 𝔅 (σ 🡒 ⊥) := 𝔅.mono <| by cl_prover;
-    have h₂ : T₀ ⊢ 𝔍 (𝔅.dia σ) σ 🡒 𝔍 (𝔅 (σ 🡒 ⊥) 🡒 ⊥) σ :=
-      Interpretability.rhd_anti_left <| WeakerThan.pbl (𝓢 := T₀) <| by cl_prover [h₁];
-    exact h₂ ⨀ J5;
   | _ => dsimp [interpret]; cl_prover;
 
 end
@@ -143,6 +161,15 @@ standard provability predicate of `T`.
 noncomputable def _root_.FFL.FirstOrder.ArithmeticTheory.interpretabilityAbstraction :
     Interpretability T.standardProvability :=
   ⟨T.interpretability⟩
+
+/-- The interpretability logic of `T`: the formulas provable in `T` under every realization,
+reading `□` as provability in `T` and `▷` as formalized relative interpretability over `T`.
+
+- [Vis90, §6.1]
+-/
+def _root_.FFL.FirstOrder.ArithmeticTheory.interpretabilityLogic {α : Type*} : Logic α :=
+  { A | ∀ f : ProvabilityLogic.Realization α ℒₒᵣ,
+    T ⊢ A.interpret f T.standardProvability T.interpretabilityAbstraction }
 
 variable [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T]
 

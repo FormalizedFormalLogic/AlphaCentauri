@@ -7,8 +7,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Coding
 /-!
 # Internal cut-free derivations
 
-This module defines the cut-free fragment of Foundation's internal one-sided calculus.  It is a
-separate least fixpoint so that cut-freeness remains a $\Delta_1$ property in every model of `𝗜𝚺₁`.
+The cut-free fragment of the internal calculus.
 -/
 
 @[expose] public section
@@ -71,7 +70,7 @@ private lemma phi_iff (C d : V) :
       (∃ s < d, ∃ p < d, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
   constructor
   · rintro ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (⟨s, p, rfl, h⟩ | ⟨s, rfl, h⟩ | ⟨s, p, q, dp, dq, rfl, h⟩ |
       ⟨s, p, q, dpq, rfl, h⟩ | ⟨s, p, dp, rfl, h⟩ | ⟨s, p, t, dp, rfl, h⟩ |
       ⟨s, d', rfl, h⟩ | ⟨s, d', rfl, h⟩ | ⟨s, p, rfl, h⟩)
@@ -92,7 +91,7 @@ private lemma phi_iff (C d : V) :
     · disj 9
       exact ⟨s, by simp, p, by simp, rfl, h⟩
   · rintro ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (⟨s, _, p, _, rfl, h⟩ | ⟨s, _, rfl, h⟩ |
       ⟨s, _, p, _, q, _, dp, _, dq, _, rfl, h⟩ | ⟨s, _, p, _, q, _, dpq, _, rfl, h⟩ |
       ⟨s, _, p, _, dp, _, rfl, h⟩ | ⟨s, _, p, _, t, _, dp, _, rfl, h⟩ |
@@ -172,7 +171,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
   defined := Phi_definable _
   monotone := by
     rintro C C' hC _ d ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
       ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
@@ -191,7 +190,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
 instance : (construction T).StrongFinite V where
   strong_finite := by
     rintro C _ d ⟨hs, H⟩
-    refine ⟨hs, ?_⟩
+    use hs
     rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
       ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
@@ -367,7 +366,7 @@ lemma andIntro {s p q dp dq : V} (h : p ^⋏ q ∈ s)
     (hdp : CutFreeDerivationOf T dp (insert p s)) (hdq : CutFreeDerivationOf T dq (insert q s)) :
     CutFreeDerivation T (andIntro s p q dp dq) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
+    ⟨by rw [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
       by disj 3; exact ⟨s, p, q, dp, dq, rfl, h, hdp, hdq⟩⟩
 
 /-- An or-introduction `orIntro s p q dpq` is a cut-free derivation of `s` whenever `s` contains
@@ -376,7 +375,7 @@ lemma orIntro {s p q dpq : V} (h : p ^⋎ q ∈ s)
     (hdpq : CutFreeDerivationOf T dpq (insert p (insert q s))) :
     CutFreeDerivation T (orIntro s p q dpq) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
+    ⟨by rw [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
       by disj 4; exact ⟨s, p, q, dpq, rfl, h, hdpq⟩⟩
 
 /-- An all-introduction `allIntro s p dp` is a cut-free derivation of `s` whenever `s` contains
@@ -385,7 +384,7 @@ lemma allIntro {s p dp : V} (h : ^∀ p ∈ s)
     (hdp : CutFreeDerivationOf T dp (insert (free L p) (setShift L s))) :
     CutFreeDerivation T (allIntro s p dp) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_allIntro]; intro q hq
+    ⟨by rw [fstIdx_allIntro]; intro q hq
         simpa using hdp.isFormulaSet (shift L q) (by simp [shift_mem_setShift hq]),
       by disj 5; exact ⟨s, p, dp, rfl, h, hdp⟩⟩
 
@@ -396,7 +395,7 @@ lemma exsIntro {s p t dp : V} (h : ^∃ p ∈ s) (ht : IsTerm L t)
     (hdp : CutFreeDerivationOf T dp (insert (substs1 L t p) s)) :
     CutFreeDerivation T (exsIntro s p t dp) :=
   CutFreeDerivation.mk
-    ⟨by simp only [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
+    ⟨by rw [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
       by disj 6; exact ⟨s, p, t, dp, rfl, h, ht, hdp⟩⟩
 
 /-- A weakening `wkRule s d` is a cut-free derivation of `s` whenever `d` cut-free derives some

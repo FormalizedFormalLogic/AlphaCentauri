@@ -1,15 +1,11 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.EA.Basic
-public import Foundation.FirstOrder.Arithmetic.Omega1.Nuon
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Power
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.BlockSequence
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
 
 /-!
 # Factorial
 
-The factorial function on a model of $\mathsf{E}\mathsf{A}$, read off from the last block of a
-number whose blocks list the partial products $0!, 1!, \dots, x!$.
+The factorial function on a model of $\mathsf{E}\mathsf{A}$.
 -/
 
 @[expose] public section
@@ -20,15 +16,13 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 noncomputable section
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {a d i k k' x y L L' I S S' U : V}
 
 attribute [local instance] ElementaryArithmetic.models_ISigma0_union_Omega1
 
 local notation S "{" L "}[" i "]" => Nuon.ext L S i
 
 namespace Factorial
-
-variable {a d x k k' L L' I S S' U : V}
 
 /-- The blocks of `S` of width `‖L‖` list the partial products up to `k!`. -/
 def IsSeq (L S k : V) : Prop := S{L}[0] = 1 ∧ ∀ i < k, S{L}[i + 1] = S{L}[i] * (i + 1)
@@ -58,11 +52,12 @@ private lemma IsSeq.exists_ext_eq_mul (H : IsSeq L S k) (pos : 0 < d) :
     rcases hd with rfl | hd
     · exact ⟨S{L}[i], Nuon.ext_le_self L S i, by rw [hrec, mul_comm]⟩
     · obtain ⟨c, _, hc⟩ := IH (le_trans (by simp) hi) (lt_succ_iff_le.mp hd)
+      have hmul : S{L}[i + 1] = d * (c * (i + 1)) := by rw [hrec, hc, mul_assoc]
       have hle : c * (i + 1) ≤ S := calc
         c * (i + 1) ≤ d * (c * (i + 1)) := le_mul_of_one_le_left (by simp) (pos_iff_one_le.mp pos)
-        _           = S{L}[i + 1]       := by rw [hrec, hc, mul_assoc]
+        _           = S{L}[i + 1]       := hmul.symm
         _           ≤ S                 := Nuon.ext_le_self L S (i + 1)
-      exact ⟨c * (i + 1), hle, by rw [hrec, hc, mul_assoc]⟩
+      exact ⟨c * (i + 1), hle, hmul⟩
 
 lemma IsSeq.ext_dvd (H : IsSeq L S k) (pos : 0 < d) : ∀ i ≤ k, d ≤ i → d ∣ S{L}[i] := by
   intro i hi hd
@@ -78,8 +73,7 @@ lemma IsSeq.ext_eq (H : IsSeq L S k) (H' : IsSeq L' S' k) : ∀ i ≤ k, S{L}[i]
     intro hi
     rw [H.2 i (succ_le_iff_lt.mp hi), H'.2 i (succ_le_iff_lt.mp hi), IH (le_trans (by simp) hi)]
 
-private lemma mul_length_lt_length (hL : Exponential (x * ‖x‖) L) {i : V} (hi : i ≤ x) :
-    i * ‖x‖ < ‖L‖ := by
+private lemma mul_length_lt_length (hL : Exponential (x * ‖x‖) L) (hi : i ≤ x) : i * ‖x‖ < ‖L‖ := by
   rw [hL.length_eq]; exact lt_succ_iff_le.mpr (mul_le_mul_right hi)
 
 private lemma length_lt_length (hL : Exponential (x * ‖x‖) L) : ‖x‖ < ‖L‖ := by
@@ -136,7 +130,7 @@ private lemma IsSeq.append (H : IsSeq L S k) (hL : Exponential (x * ‖x‖) L)
   have hlt : ∀ j < k + 1, (Nuon.append I L S (k + 1) (S{L}[k] * (k + 1))){L}[j] = S{L}[j] :=
     fun j hj ↦ Nuon.ext_append_lt I L S (succ_le_length hI hk) hj
   constructor
-  · rw [hlt 0 (by simp)]; exact H.1
+  · exact (hlt 0 (by simp)).trans H.1
   · intro i hik
     rcases lt_succ_iff_le.mp hik with rfl | hik
     · rw [hlast, hlt i (by simp)]
@@ -188,21 +182,24 @@ lemma Factorial.exists_unique (x : V) : ∃! y, Factorial x y := by
 /-- - [HP98, Theorem I.1.58(1)] -/
 def factorial (x : V) : V := Classical.choose! (Factorial.exists_unique x)
 
-@[simp] lemma factorial_factorial (x : V) : Factorial x (factorial x) :=
+@[simp]
+lemma factorial_factorial (x : V) : Factorial x (factorial x) :=
   Classical.choose!_spec (Factorial.exists_unique x)
 
-lemma Factorial.factorial_eq {x y : V} (h : Factorial x y) : factorial x = y :=
+lemma Factorial.factorial_eq (h : Factorial x y) : factorial x = y :=
   (Factorial.exists_unique x).unique (factorial_factorial x) h
 
-lemma Factorial.eq_iff {x y : V} : y = factorial x ↔ Factorial x y :=
+lemma Factorial.eq_iff : y = factorial x ↔ Factorial x y :=
   Classical.choose!_eq_iff_right (Factorial.exists_unique x)
 
-@[simp] lemma factorial_zero : factorial (0 : V) = 1 :=
+@[simp]
+lemma factorial_zero : factorial (0 : V) = 1 :=
   Factorial.factorial_eq
     ⟨1, 1, ⟨Nuon.ext_zero_eq_self_of_le (by simp), by simp⟩,
       Nuon.ext_zero_eq_self_of_le (by simp)⟩
 
-@[simp] lemma factorial_succ (x : V) : factorial (x + 1) = factorial x * (x + 1) := by
+@[simp]
+lemma factorial_succ (x : V) : factorial (x + 1) = factorial x * (x + 1) := by
   obtain ⟨L, S, H⟩ := Factorial.exists_isSeq (x + 1)
   rw [Factorial.factorial_eq (⟨L, S, H, rfl⟩ : Factorial (x + 1) _),
     Factorial.factorial_eq (⟨L, S, H.of_le (by simp), rfl⟩ : Factorial x _),
@@ -216,12 +213,13 @@ instance factorial_defined : 𝚺ᴬ₁-Function₁[V] factorial via factorialDe
 
 instance factorial_definable : 𝚺ᴬ₁-Function₁[V] factorial := factorial_defined.to_definable
 
-@[simp] lemma factorial_pos (x : V) : 0 < factorial x := by
+@[simp]
+lemma factorial_pos (x : V) : 0 < factorial x := by
   obtain ⟨L, S, H⟩ := Factorial.exists_isSeq x
   rw [Factorial.factorial_eq (⟨L, S, H, rfl⟩ : Factorial x _)]
   exact H.ext_pos x le_rfl
 
-lemma dvd_factorial {d x : V} (pos : 0 < d) (h : d ≤ x) : d ∣ factorial x := by
+lemma dvd_factorial (pos : 0 < d) (h : d ≤ x) : d ∣ factorial x := by
   obtain ⟨L, S, H⟩ := Factorial.exists_isSeq x
   rw [Factorial.factorial_eq (⟨L, S, H, rfl⟩ : Factorial x _)]
   exact H.ext_dvd pos x le_rfl h

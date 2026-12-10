@@ -7,11 +7,6 @@ public import AlphaCentauri.NumberTheory.Bertrand.Sizes
 /-!
 # The injection that refutes the failure of Bertrand's postulate
 
-If there is no prime in $(n, 2n]$, the positions of the prime-power decompositions of
-$1, \dots, 2n$ and of the Chebyshev bands $\binom{2M_r}{M_r}$, $M_r \approx n / (3 \cdot 2^r)$,
-embed into each other as `Embeds (Domain B s n) (Codomain B s n)`, with the common part carried
-along.
-
 - [HP98, §V.5(f)]
 - [PWW88, remark before Theorem 12]
 -/
@@ -214,9 +209,8 @@ lemma LowerResidue.le_bound (h : LowerResidue B s n w) : w ≤ ⟪10, payloadBou
 lemma BandCarry.le_bound (hm : m ≤ n) (h : BandCarry B s m w) :
     w ≤ ⟪10, payloadBound B s n⟫ := by
   have hm₂ : m ≤ 2 * n := hm.trans (by simp)
-  rcases h with h | h
-  · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
-  · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
+  rcases h with h | h <;>
+    exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Bits.le_payloadBound hx hm₂
 
 lemma BandDomain.le_bound (hm : m ≤ n) (h : BandDomain B s m w) :
     w ≤ ⟪10, payloadBound B s n⟫ := by
@@ -326,6 +320,18 @@ lemma definable_bandStep_bandBound (n : V) :
   unfold bandBound bandSize cutoff
   definability
 
+lemma definable_tagged_family_bandDomain (n : V) : 𝚺ᴬ₀.DefinablePred
+    (Tagged 1 (Family (bandCount n) fun r ↦ BandDomain B s (bandBound n r))) := by
+  have := definable_bits B s
+  have := definable_kummer B s
+  apply definable_tagged
+  unfold Family BandDomain Tagged bandBound bandSize bandCount cutoff
+  definability
+
+lemma definable_chebyshevMap (n : V) : 𝚺ᴬ₀.DefinableRel (ChebyshevMap n : V → V → Prop) := by
+  unfold ChebyshevMap bandBound bandSize bandCount
+  definability
+
 lemma definable_pieces (n : V) :
     𝚺ᴬ₀.DefinablePred (Tagged 0 (LowerDomain B s n)) ∧
     𝚺ᴬ₀.DefinablePred (Tagged 0 (Tagged 6 (Kummer B s n))) ∧
@@ -364,13 +370,8 @@ lemma definable_pieces (n : V) :
     apply definable_tagged
     unfold LowerResidue
     definability
-  · have := definable_bits B s
-    have := definable_kummer B s
-    apply definable_tagged
-    unfold Family BandDomain Tagged bandBound bandSize bandCount cutoff
-    definability
-  · unfold ChebyshevMap bandBound bandSize bandCount
-    definability
+  · exact definable_tagged_family_bandDomain n
+  · exact definable_chebyshevMap n
 
 
 section chebyshev
@@ -445,8 +446,8 @@ lemma exists_tagged_tagged_kummer {u : V} (h : Tagged 0 (Tagged 6 (Kummer B s n)
   obtain ⟨a, b, rfl⟩ := exists_pair₂ u
   obtain ⟨c, w, rfl⟩ := exists_pair₂ b
   obtain ⟨P, o, rfl⟩ := exists_pair₂ w
-  simp only [tagged_pair_iff] at h
-  obtain ⟨rfl, rfl, hk⟩ := h
+  obtain ⟨rfl, h'⟩ := tagged_pair_iff.mp h
+  obtain ⟨rfl, hk⟩ := tagged_pair_iff.mp h'
   use P, o
 
 lemma chebyshevMap_pair {P o v : V} :

@@ -2,21 +2,15 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.Reflection.Definability.SSNums
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
-public import AlphaCentauri.ToFoundation.FirstOrder.BinderNotation
-public import AlphaCentauri.ToFoundation.FirstOrder.Fvar
-public import AlphaCentauri.ToFoundation.FirstOrder.Rew
-public import AlphaCentauri.ToFoundation.FirstOrder.Semiformula
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 
 /-!
 # $\Delta_1$ presentation of the uniform reflection schema
 
-The code of the uniform reflection schema as a function of the arity and the code of the formula,
-the $\Delta_1$ predicate on codes defining the schema, and the resulting $\Delta_1$ presentation of
-`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n] T`.
+The uniform reflection schema has a $\Delta_1$ presentation.
 -/
 
 @[expose] public section
@@ -98,18 +92,18 @@ lemma le_uniformReflectionCode (k q : V) :
 semisentence `φ` whose code satisfies `S`. -/
 def UniformReflectionR (S : V → Prop) (p : V) : Prop :=
   ∃ k ≤ p, ∃ b ≤ p, ∃ q, q = subst ℒₒᵣ (numeral 0 ∷ bvarVec 0 k) b ∧
-    IsSemiformula ℒₒᵣ k q ∧ shift ℒₒᵣ q = q ∧ S q ∧ p = uniformReflectionCode T k q
+    (ℒₒᵣ).IsSemisentence k q ∧ S q ∧ p = uniformReflectionCode T k q
 
 noncomputable def chUniformReflection (cond : 𝚫ᴬ₁.Semisentence 1) : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
   (.mkSigma “p.
     ∃ k < p + 1, ∃ b < p + 1, ∃ w, !bvarVecDef w 0 k ∧ ∃ z, !numeralGraph z 0 ∧
       ∃ v, !adjoinDef v z w ∧ ∃ q, !(substsGraph ℒₒᵣ) q v b ∧
-        !(isSemiformula ℒₒᵣ).sigma k q ∧ !(shiftGraph ℒₒᵣ) q q ∧ !cond.sigma q ∧
+        !(isSemisentence ℒₒᵣ).sigma k q ∧ !cond.sigma q ∧
           !(uniformReflectionCodeGraph T) p k q”)
   (.mkPi “p.
     ∃ k < p + 1, ∃ b < p + 1, ∀ w, !bvarVecDef w 0 k → ∀ z, !numeralGraph z 0 →
       ∀ v, !adjoinDef v z w → ∀ q, !(substsGraph ℒₒᵣ) q v b →
-        !(isSemiformula ℒₒᵣ).pi k q ∧ (∀ y, !(shiftGraph ℒₒᵣ) y q → y = q) ∧ !cond.pi q ∧
+        !(isSemisentence ℒₒᵣ).pi k q ∧ !cond.pi q ∧
           ∀ y, !(uniformReflectionCodeGraph T) y k q → p = y”)
 
 instance UniformReflectionR.defined {S : V → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}
@@ -119,26 +113,22 @@ instance UniformReflectionR.defined {S : V → Prop} {cond : 𝚫ᴬ₁.Semisent
   · intro v; simp [chUniformReflection, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm]
   · intro v
     simp [chUniformReflection, Bounding.HierarchySymbol.Semiformula.val_sigma, UniformReflectionR,
-      lt_succ_iff_le, eq_comm]
+      lt_succ_iff_le]
 
 lemma uniformReflectionR_quote_iff {S : ℕ → Prop} {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop}
     (hS : ∀ k (φ : ArithmeticSemisentence k), S ⌜φ⌝ ↔ Γ φ) (ψ : ArithmeticSemiproposition 0) :
     UniformReflectionR T S (⌜ψ⌝ : ℕ) ↔ ∃ σ ∈ 𝗥𝗙𝗡[Γ] T, ψ = σ := by
   constructor
-  · rintro ⟨k, -, b, -, q, -, hq, hsh, hSq, hp⟩
-    obtain ⟨F, rfl⟩ := IsSemiformula.sound hq
-    have hfree : F.freeVariables = ∅ := Semiformula.freeVariables_eq_empty_of_shift_eq <|
-      (Semiformula.quote_inj_iff (V := ℕ)).mp <| by rw [Semiformula.quote_shift]; exact hsh
-    set φ := F.toEmpty hfree
-    have hφ : (⌜φ⌝ : ℕ) = ⌜F⌝ := by simp [φ, Sentence.quote_def, Semiformula.emb_toEmpty]
+  · rintro ⟨k, -, b, -, q, -, hq, hSq, hp⟩
+    obtain ⟨φ, rfl⟩ := hq.sound
     use T.uniformReflectionSchema φ
     and_intros
     · use k, φ
       and_intros
-      · exact (hS k φ).mp <| hφ ▸ hSq
+      · exact (hS k φ).mp hSq
       · rfl
     · apply (Semiformula.quote_inj_iff (V := ℕ)).mp
-      rw [hp, ← hφ, ← Sentence.quote_def]
+      rw [hp, ← Sentence.quote_def]
       simpa using uniformReflectionCode_quote (V := ℕ) T φ
   · rintro ⟨_, ⟨k, φ, hφ, rfl⟩, rfl⟩
     have hp : (⌜(T.uniformReflectionSchema φ : ArithmeticSemiproposition 0)⌝ : ℕ) =
@@ -153,12 +143,9 @@ lemma uniformReflectionR_quote_iff {S : ℕ → Prop} {Γ : ∀ {k : ℕ}, Arith
       · rw [quote_bShift]
         simpa using le_uniformReflectionCode (V := ℕ) T k ⌜φ⌝
       · use ⌜φ⌝
-        and_intros
+        apply And.intro
         · simpa using (subst_quote_bShift (V := ℕ) φ).symm
-        · simpa using Sentence.quote_isSemiformula (V := ℕ) φ
-        · exact Semisentence.shift_quote φ
-        · exact (hS k φ).mpr hφ
-        · simp
+        · exact ⟨by simpa using Language.IsSemisentence.quote (V := ℕ) φ, (hS k φ).mpr hφ, rfl⟩
 
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.uniformReflectionOn.delta1_of
     {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}

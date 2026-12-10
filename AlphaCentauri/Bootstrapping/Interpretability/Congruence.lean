@@ -7,9 +7,7 @@ public import AlphaCentauri.Bootstrapping.Interpretability.ValueLemma
 /-!
 # Translations along provably equivalent tables
 
-If the domain formulas, the formulas of the relation symbols and the graphs of the function symbols
-of two tables are provably equivalent in `S`, every formula code has provably equivalent
-translations along the two tables.
+Translations along provably equivalent tables are provably equivalent.
 -/
 
 @[expose] public section
@@ -119,16 +117,14 @@ lemma tprovable_varEqualT_iff (hL : L₂.SymbolsStandard V) (t : Term V L₂) :
       apply TProof.all!
       rw [Semiformula.free_iff]
       cl_prover
-    rw [tprovable_iff_provable, hE] at h₁
-    exact h₁
+    rwa [tprovable_iff_provable, hE] at h₁
   · intro k f v hf' hv ih
     obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf', hv⟩)
     have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT hT (u i) 🡘 varEqualT hT' (u i)) := by
       rw [tprovable_iff_provable, hE]
       simpa using ih ((i : ℕ) : V) (by simp)
     have h₁ := tprovable_funcGraph_iff hd hf F _ _ ih'
-    rw [← varEqualT_func, ← varEqualT_func, tprovable_iff_provable, hE, Semiterm.func_val] at h₁
-    exact h₁
+    rwa [← varEqualT_func, ← varEqualT_func, tprovable_iff_provable, hE, Semiterm.func_val] at h₁
 
 include hd hr hf in
 lemma tprovable_translate_rel_iff (hL : L₂.SymbolsStandard V) {k : ℕ} (R : L₂.Rel k)
@@ -211,14 +207,14 @@ theorem provable_iff_translate_of_equiv (hL : L₂.SymbolsStandard V) {p : V}
     rw [translate_free hT hp, translate_free hT' hp] at ih
     rw [translate_all hp.isUFormula, translate_all hp.isUFormula, domainAt_zero hT,
       domainAt_zero hT']
-    exact provable_all_imp_iff_all_imp hT.domain hT'.domain hdd (IsSemiformula.translate hT hp)
-      (IsSemiformula.translate hT' hp) ih
+    exact provable_all_imp_iff_all_imp hT.domain.isSemiformula hT'.domain.isSemiformula hdd
+      (IsSemiformula.translate hT hp) (IsSemiformula.translate hT' hp) ih
   · intro p hp ih
     rw [translate_free hT hp, translate_free hT' hp] at ih
     rw [translate_exs hp.isUFormula, translate_exs hp.isUFormula, domainAt_zero hT,
       domainAt_zero hT']
-    exact provable_exs_and_iff_exs_and hT.domain hT'.domain hdd (IsSemiformula.translate hT hp)
-      (IsSemiformula.translate hT' hp) ih
+    exact provable_exs_and_iff_exs_and hT.domain.isSemiformula hT'.domain.isSemiformula hdd
+      (IsSemiformula.translate hT hp) (IsSemiformula.translate hT' hp) ih
 
 include hd in
 lemma tprovable_conj_domT_imp {m : ℕ} (u : Fin m → Term V L₁) :

@@ -1,92 +1,268 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Bounded
 public import Foundation.FirstOrder.Arithmetic.Definability.Hierarchy
-public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
-public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
 
 /-!
-# The arithmetical hierarchy of a universal closure
+# Bounded formulas and the hierarchy of formulas
 
-`ℬ[<, L].Hierarchy 𝚷 (s + 1)` passes through `Semiformula.univCl`, and every axiom of `𝗣𝗔⁻` is
-$\Pi_2$. `ℬ.PrenexBlock Γ` collects the formulas that are a block of `Γ`-quantifiers over a
-`ℬ`-bounded matrix, which `ℬ.PrenexHierarchy Γ 1` does not, as it has exactly one quantifier; every
-axiom of `𝗣𝗔⁻` is such a block of universal quantifiers.
+The class $\Delta_0$ of bounded formulas and the hierarchy of formulas.
 -/
 
 @[expose] public section
 
 namespace FFL.FirstOrder
-namespace Bounding.Hierarchy
 
 open Arithmetic
 
-variable {L : Language} [L.LT] {ξ : Type*} {Γ : Polarity} {s n : ℕ}
+universe u
 
-@[simp] lemma toEmpty_iff [DecidableEq ξ] {φ : Semiformula L ξ n} (h : φ.freeVariables = ∅) :
-    ℬ[<, L].Hierarchy Γ s (φ.toEmpty h) ↔ ℬ[<, L].Hierarchy Γ s φ := by
-  have : ℬ[<, L].Hierarchy Γ s (Rew.emb ▹ (φ.toEmpty h) : Semiformula L ξ n) ↔
-      ℬ[<, L].Hierarchy Γ s (φ.toEmpty h) := rew_iff
-  rwa [show (Rew.emb ▹ (φ.toEmpty h) : Semiformula L ξ n) = φ from Semiformula.emb_toEmpty φ h,
-    iff_comm] at this
+variable {L : Language} [L.LT] {ℬ : Bounding L} {ξ : Type*} {n s : ℕ} {Γ : Polarity}
+  {φ ψ : Semiformula L ξ n}
 
-@[simp] lemma allClosure_iff {φ : Semiformula L ξ n} :
-    ℬ[<, L].Hierarchy 𝚷 (s + 1) (∀¹* φ) ↔ ℬ[<, L].Hierarchy 𝚷 (s + 1) φ := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [allClosure_succ]; simp [ih]
+/-! ## Boolean combinations of a class of formulas
 
-@[simp] lemma univCl_iff {φ : Proposition L} :
-    ℬ[<, L].Hierarchy 𝚷 (s + 1) (Semiformula.univCl φ) ↔ ℬ[<, L].Hierarchy 𝚷 (s + 1) φ := by
-  simp [Semiformula.univCl, Semiformula.univCl']
+`BooleanCombination Γ` is the closure of a predicate `Γ` on formulas, together with the negations
+of its members, under `⋏` and `⋎`.
 
-/-- Every axiom of `𝗘𝗤 ℒₒᵣ` is $\Pi_2$. -/
-lemma of_mem_eqAxiom {σ : ArithmeticSentence} (hσ : σ ∈ 𝗘𝗤 ℒₒᵣ) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ := by
-  cases hσ with
-  | funcExt f => simp [Theory.Eq.funcExt]
-  | relExt r => simp [Theory.Eq.relExt]
-  | _ => simp
+- [Bek99, §2]
+-/
 
-/-- Every axiom of `𝗣𝗔⁻` is $\Pi_2$. -/
-lemma of_mem_peanoMinus {σ : ArithmeticSentence} (hσ : σ ∈ 𝗣𝗔⁻) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ := by
-  cases hσ with
-  | equal φ hφ => exact of_mem_eqAxiom hφ
-  | addEqOfLt =>
-    simp only [PeanoMinus.Axiom.addEqOfLt]
-    exact .all (.all (by rw [Semiformula.imp_eq]; exact .or (by simp) (.dummy_pi (by simp))))
-  | _ => simp
+section
 
-end Bounding.Hierarchy
-end FFL.FirstOrder
+omit [L.LT]
 
-namespace FFL.FirstOrder
+/-- The Boolean combinations of the formulas satisfying `Γ`.
+- [Bek99, §2] -/
+inductive BooleanCombination (Γ : Semiformula L ξ n → Prop) : Semiformula L ξ n → Prop
+  | pos {φ : Semiformula L ξ n} : Γ φ → BooleanCombination Γ φ
+  | neg {φ : Semiformula L ξ n} : Γ φ → BooleanCombination Γ (∼φ)
+  | and {φ ψ : Semiformula L ξ n} :
+      BooleanCombination Γ φ → BooleanCombination Γ ψ → BooleanCombination Γ (φ ⋏ ψ)
+  | or {φ ψ : Semiformula L ξ n} :
+      BooleanCombination Γ φ → BooleanCombination Γ ψ → BooleanCombination Γ (φ ⋎ ψ)
+
+namespace BooleanCombination
+
+variable {Γ Γ' : Semiformula L ξ n → Prop}
+
+@[simp, grind =]
+lemma neg_iff : BooleanCombination Γ (∼φ) ↔ BooleanCombination Γ φ := by
+  have H : ∀ {φ : Semiformula L ξ n}, BooleanCombination Γ φ → BooleanCombination Γ (∼φ) := by
+    intro φ h
+    induction h with
+    | pos hφ => exact neg hφ
+    | neg hφ => simpa using pos hφ
+    | and _ _ ih₁ ih₂ => simpa using ih₁.or ih₂
+    | or _ _ ih₁ ih₂ => simpa using ih₁.and ih₂
+  exact ⟨fun h ↦ by simpa using H h, H⟩
+
+lemma mono (h : ∀ {φ}, Γ' φ → BooleanCombination Γ φ) :
+    BooleanCombination Γ' φ → BooleanCombination Γ φ := by
+  intro hφ
+  induction hφ with
+  | pos hφ' => exact h hφ'
+  | neg hφ' => simpa using h hφ'
+  | and _ _ ih₁ ih₂ => exact ih₁.and ih₂
+  | or _ _ ih₁ ih₂ => exact ih₁.or ih₂
+
+end BooleanCombination
+
+/-! ## Prenex normal form
+
+Every formula is equivalent, in every nonempty structure, to a prenex formula of either polarity
+and of every large enough level.
+-/
+
 namespace Bounding
 
-variable {L : Language} [L.LT] {ξ : Type*} {n : ℕ}
+variable (ℬ) in
+/-- `φ` is equivalent, in every nonempty structure, to a `ℬ`-prenex formula of either polarity and
+of every large enough level. -/
+private def HasPrenexNormalForm (φ : Semiformula L ξ n) : Prop :=
+  ∃ s, ∀ Γ s', s ≤ s' → ∃ ψ : ℬ.Prenex Γ s' ξ n,
+    ∀ (M : Type u) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
+      Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ.val
 
-/-- The body of a bounded existential is bounded. -/
+namespace HasPrenexNormalForm
+
+private lemma of_iff (h : HasPrenexNormalForm.{u} ℬ ψ)
+    (H : ∀ (M : Type u) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
+      Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) : HasPrenexNormalForm.{u} ℬ φ := by
+  obtain ⟨s, hs⟩ := h
+  exact ⟨s, fun Γ s' hs' ↦ (hs Γ s' hs').imp fun _ hχ M _ _ e f ↦
+    (H M e f).trans (hχ M e f)⟩
+
+private lemma of_prenex (φ : ℬ.Prenex Γ s ξ n) : HasPrenexNormalForm.{u} ℬ φ.val :=
+  ⟨s + 1, fun Γ' _ hs ↦
+    have ⟨_, ⟨ψ, rfl⟩, H⟩ := φ.val_prenexHierarchy.exists_eval_iff_of_lt Γ' hs
+    ⟨ψ, H⟩⟩
+
+private lemma of_closure (h : ℬ.Closure φ) : HasPrenexNormalForm.{u} ℬ φ :=
+  of_prenex (Γ := 𝚺) (s := 0) ⟨⟨φ, h⟩⟩
+
+private lemma neg (h : HasPrenexNormalForm.{u} ℬ φ) : HasPrenexNormalForm.{u} ℬ (∼φ) := by
+  obtain ⟨s, hs⟩ := h
+  use s
+  intro Γ s' hs'
+  obtain ⟨ψ, H⟩ := hs Γ.alt s' hs'
+  rw [← Γ.alt_alt]
+  use ∼ψ
+  intro M _ _ e f
+  simp [H M e f]
+
+private lemma all {φ : Semiformula L ξ (n + 1)} (h : HasPrenexNormalForm.{u} ℬ φ) :
+    HasPrenexNormalForm.{u} ℬ (∀¹ φ) := by
+  obtain ⟨s, hs⟩ := h
+  obtain ⟨ψ, H⟩ := hs 𝚺 s le_rfl
+  exact (of_prenex ψ.pi).of_iff fun M _ _ e f ↦ by simp [H M, -Prenex.val_piInv]
+
+private lemma exs {φ : Semiformula L ξ (n + 1)} (h : HasPrenexNormalForm.{u} ℬ φ) :
+    HasPrenexNormalForm.{u} ℬ (∃¹ φ) := by
+  obtain ⟨s, hs⟩ := h
+  obtain ⟨ψ, H⟩ := hs 𝚷 s le_rfl
+  exact (of_prenex ψ.sigma).of_iff fun M _ _ e f ↦ by simp [H M, -Prenex.val_sigmaInv]
+
+private lemma and_of_prenex : {Γ₁ Γ₂ : Polarity} → {s₁ s₂ n : ℕ} → (ψ₁ : ℬ.Prenex Γ₁ s₁ ξ n) →
+    (ψ₂ : ℬ.Prenex Γ₂ s₂ ξ n) → HasPrenexNormalForm.{u} ℬ (ψ₁.val ⋏ ψ₂.val)
+  | _, _, 0, 0, _, ψ₁, ψ₂ => of_closure <| ψ₁.matrix.bounded.and ψ₂.matrix.bounded
+  | 𝚺, _, _ + 1, _, _, ψ₁, ψ₂ =>
+    (and_of_prenex ψ₁.sigmaInv (ψ₂.rew Rew.bShift)).exs.of_iff fun M _ _ e f ↦ by
+      simp [Prenex.models_sigmaInv, -Prenex.val_sigmaInv, -Prenex.val_piInv]
+  | 𝚷, _, _ + 1, _, _, ψ₁, ψ₂ =>
+    (and_of_prenex ψ₁.piInv (ψ₂.rew Rew.bShift)).all.of_iff fun M _ _ e f ↦ by
+      simp [Prenex.models_piInv, forall_and_right, -Prenex.val_sigmaInv, -Prenex.val_piInv]
+  | _, 𝚺, 0, _ + 1, _, ψ₁, ψ₂ =>
+    (and_of_prenex (ψ₁.rew Rew.bShift) ψ₂.sigmaInv).exs.of_iff fun M _ _ e f ↦ by simp
+  | _, 𝚷, 0, _ + 1, _, ψ₁, ψ₂ =>
+    (and_of_prenex (ψ₁.rew Rew.bShift) ψ₂.piInv).all.of_iff fun M _ _ e f ↦ by
+      simp [forall_and_left]
+termination_by _ _ s₁ s₂ => s₁ + s₂
+
+private lemma and {φ₁ φ₂ : Semiformula L ξ n} (h₁ : HasPrenexNormalForm.{u} ℬ φ₁)
+    (h₂ : HasPrenexNormalForm.{u} ℬ φ₂) : HasPrenexNormalForm.{u} ℬ (φ₁ ⋏ φ₂) := by
+  obtain ⟨s₁, hs₁⟩ := h₁
+  obtain ⟨s₂, hs₂⟩ := h₂
+  obtain ⟨ψ₁, H₁⟩ := hs₁ 𝚺 s₁ le_rfl
+  obtain ⟨ψ₂, H₂⟩ := hs₂ 𝚺 s₂ le_rfl
+  exact (and_of_prenex ψ₁ ψ₂).of_iff fun M _ _ e f ↦ by simp [H₁ M, H₂ M]
+
+end HasPrenexNormalForm
+
+private lemma hasPrenexNormalForm (φ : Semiformula L ξ n) : HasPrenexNormalForm.{u} ℬ φ := by
+  induction φ using Semiformula.rec' with
+  | hverum => exact .of_closure (.verum _)
+  | hfalsum => exact .of_closure (.falsum _)
+  | hrel r v => exact .of_closure (.rel r v)
+  | hnrel r v => exact .of_closure (.nrel r v)
+  | hand _ _ ih₁ ih₂ => exact ih₁.and ih₂
+  | hor _ _ ih₁ ih₂ => simpa using (ih₁.neg.and ih₂.neg).neg
+  | hall _ ih => exact ih.all
+  | hexs _ ih => exact ih.exs
+
+variable (ℬ) in
+/-- Every formula is equivalent, in every nonempty structure, to a `ℬ`-prenex formula of either
+polarity and of every large enough level.
+- [HP98, p. 8] -/
+theorem exists_prenexHierarchy_eval_iff (φ : Semiformula L ξ n) :
+    ∃ s, ∀ Γ s', s ≤ s' → ∃ ψ : ℬ.Prenex Γ s' ξ n,
+      ∀ (M : Type u) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
+        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ.val :=
+  hasPrenexNormalForm φ
+
+variable (ℬ) in
+/-- Every formula is $\Sigma_s$ and $\Pi_s$ for some `s`. -/
+lemma Hierarchy.exists_level (φ : Semiformula L ξ n) : ∃ s, ∀ Γ, ℬ.Hierarchy Γ s φ := by
+  induction φ using Semiformula.rec' with
+  | hverum | hfalsum | hrel | hnrel => exact ⟨0, by simp⟩
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    obtain ⟨s, hφ⟩ := ihφ
+    obtain ⟨t, hψ⟩ := ihψ
+    exact ⟨max s t, fun Γ ↦ by simp [(hφ Γ).mono (le_max_left s t), (hψ Γ).mono (le_max_right s t)]⟩
+  | hall φ ih =>
+    obtain ⟨s, h⟩ := ih
+    exact ⟨s + 2, (h 𝚺).pi.accum⟩
+  | hexs φ ih =>
+    obtain ⟨s, h⟩ := ih
+    exact ⟨s + 2, (h 𝚷).sigma.accum⟩
+
+end Bounding
+
+end
+
+/-! ## $\Delta_0$ formulas -/
+
+namespace Bounding.Closure
+
+attribute [grind .] verum falsum rel nrel
+
+/-- A bounded formula sits at every zero level of the arithmetical hierarchy. -/
+@[grind ←]
+theorem hierarchy (h : ℬ[<, L].Closure φ) : ℬ[<, L].Hierarchy Γ 0 φ :=
+  .bounded _ _ _ h
+
+@[simp]
+lemma imp_iff : ℬ[<, L].Closure (φ 🡒 ψ) ↔ ℬ[<, L].Closure φ ∧ ℬ[<, L].Closure ψ := by
+  simp [Semiformula.imp_eq]
+
+lemma of_open (h : φ.Open) : ℬ[<, L].Closure φ :=
+  Bounding.Hierarchy.zero_iff_bounded.mp (Bounding.Hierarchy.of_open (Γ := 𝚺) (s := 0) h)
+
+/-- Recursion on `ℬ[<, L]`-bounded formulas, with the literals collected into a single case for open
+formulas. -/
+lemma induction_open {P : (n : ℕ) → Semiformula L ξ n → Prop}
+    (hOpen : ∀ n φ, Semiformula.Open φ → P n φ)
+    (hAnd : ∀ n φ ψ, ℬ[<, L].Closure φ → ℬ[<, L].Closure ψ → P n φ → P n ψ → P n (φ ⋏ ψ))
+    (hOr : ∀ n φ ψ, ℬ[<, L].Closure φ → ℬ[<, L].Closure ψ → P n φ → P n ψ → P n (φ ⋎ ψ))
+    (hBall : ∀ n t φ, ℬ[<, L].Closure φ → P (n + 1) φ → P n (∀¹[“#0 < !!(Rew.bShift t)”] φ))
+    (hBex : ∀ n t φ, ℬ[<, L].Closure φ → P (n + 1) φ → P n (∃¹[“#0 < !!(Rew.bShift t)”] φ))
+    (h : ℬ[<, L].Closure φ) : P n φ := by
+  induction h with
+  | verum | falsum | rel | nrel => exact hOpen _ _ (by simp)
+  | and hp hq ihp ihq => exact hAnd _ _ _ hp hq ihp ihq
+  | or hp hq ihp ihq => exact hOr _ _ _ hp hq ihp ihq
+  | ball hR pt hp ih =>
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    simpa [Semiformula.Operator.lt_def] using hBall _ t _ hp ih
+  | bexs hR pt hp ih =>
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    simpa [Semiformula.Operator.lt_def] using hBex _ t _ hp ih
+
+variable {φ : Semiformula L ξ (n + 1)}
+
+lemma arithmetic_ball {t : Semiterm L ξ (n + 1)} (ht : t.Positive) (h : ℬ[<, L].Closure φ) :
+    ℬ[<, L].Closure (∀¹[“x. x < !!t”] φ) :=
+  ball (R := Semiformula.Operator.LT.lt) (by rfl) ht h
+
+lemma arithmetic_bexs {t : Semiterm L ξ (n + 1)} (ht : t.Positive) (h : ℬ[<, L].Closure φ) :
+    ℬ[<, L].Closure (∃¹[“x. x < !!t”] φ) :=
+  bexs (R := Semiformula.Operator.LT.lt) (by rfl) ht h
+
+@[simp]
+lemma ballLT_iff {t : Semiterm L ξ n} : ℬ[<, L].Closure (φ.ballLT t) ↔ ℬ[<, L].Closure φ := by
+  simp [← Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)]
+
+@[simp]
+lemma bexsLT_iff {t : Semiterm L ξ n} : ℬ[<, L].Closure (φ.bexsLT t) ↔ ℬ[<, L].Closure φ := by
+  simp [← Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)]
+
 @[grind →]
-lemma Closure.of_exs {φ : Semiformula L ξ (n + 1)} (h : ℬ[<, L].Closure (∃¹ φ)) :
-    ℬ[<, L].Closure φ := by
+lemma of_exs (h : ℬ[<, L].Closure (∃¹ φ)) : ℬ[<, L].Closure φ := by
   cases h with
   | bexs hR _ hφ =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     exact .and (.rel _ _) hφ
 
-/-- The body of a bounded universal is bounded. -/
 @[grind →]
-lemma Closure.of_all {φ : Semiformula L ξ (n + 1)} (h : ℬ[<, L].Closure (∀¹ φ)) :
-    ℬ[<, L].Closure φ := by
+lemma of_all (h : ℬ[<, L].Closure (∀¹ φ)) : ℬ[<, L].Closure φ := by
   cases h with
   | ball hR _ hφ =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     exact Closure.imp_iff.mpr ⟨.rel _ _, hφ⟩
 
-/-- A bounded universal quantifies below a term. -/
 @[grind →]
-lemma Closure.exists_of_all {φ : Semiformula L ξ (n + 1)} (h : ℬ[<, L].Closure (∀¹ φ)) :
+lemma exists_of_all (h : ℬ[<, L].Closure (∀¹ φ)) :
     ∃ (t : Semiterm L ξ n) (ψ : Semiformula L ξ (n + 1)),
       φ = “#0 < !!(Rew.bShift t)” 🡒 ψ ∧ ℬ[<, L].Closure ψ := by
   cases h with
@@ -95,6 +271,56 @@ lemma Closure.exists_of_all {φ : Semiformula L ξ (n + 1)} (h : ℬ[<, L].Closu
     obtain rfl := Set.mem_singleton_iff.mp hR
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
     exact ⟨t, ψ, rfl, hψ⟩
+
+end Bounding.Closure
+
+/-! ## The arithmetical hierarchy of a universal closure
+
+`ℬ[<, L].Hierarchy 𝚷 (s + 1)` passes through `Semiformula.univCl`, and every axiom of `𝗣𝗔⁻` is
+$\Pi_2$. `ℬ.PrenexBlock Γ` collects the formulas that are a block of `Γ`-quantifiers over a
+`ℬ`-bounded matrix, which `ℬ.PrenexHierarchy Γ 1` does not, as it has exactly one quantifier; every
+axiom of `𝗣𝗔⁻` is such a block of universal quantifiers. `ℬ.PrenexHierarchyLE s` collects the
+prenex $\Sigma_m$ and $\Pi_m$ formulas with `m ≤ s`.
+-/
+
+namespace Bounding.Hierarchy
+
+@[simp]
+lemma toEmpty_iff [DecidableEq ξ] (h : φ.freeVariables = ∅) :
+    ℬ[<, L].Hierarchy Γ s (φ.toEmpty h) ↔ ℬ[<, L].Hierarchy Γ s φ := by
+  have : ℬ[<, L].Hierarchy Γ s (Rew.emb ▹ (φ.toEmpty h) : Semiformula L ξ n) ↔
+      ℬ[<, L].Hierarchy Γ s (φ.toEmpty h) := rew_iff
+  rwa [show (Rew.emb ▹ (φ.toEmpty h) : Semiformula L ξ n) = φ from Semiformula.emb_toEmpty φ h,
+    iff_comm] at this
+
+@[simp]
+lemma allClosure_iff : ℬ[<, L].Hierarchy 𝚷 (s + 1) (∀¹* φ) ↔ ℬ[<, L].Hierarchy 𝚷 (s + 1) φ := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [allClosure_succ]; simp [ih]
+
+@[simp]
+lemma univCl_iff {φ : Proposition L} :
+    ℬ[<, L].Hierarchy 𝚷 (s + 1) (Semiformula.univCl φ) ↔ ℬ[<, L].Hierarchy 𝚷 (s + 1) φ := by
+  simp [Semiformula.univCl, Semiformula.univCl']
+
+lemma of_mem_eqAxiom {σ : ArithmeticSentence} (hσ : σ ∈ 𝗘𝗤 ℒₒᵣ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ := by
+  cases hσ with
+  | funcExt f => simp [Theory.Eq.funcExt]
+  | relExt r => simp [Theory.Eq.relExt]
+  | _ => simp
+
+lemma of_mem_peanoMinus {σ : ArithmeticSentence} (hσ : σ ∈ 𝗣𝗔⁻) : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ := by
+  cases hσ with
+  | equal φ hφ => exact of_mem_eqAxiom hφ
+  | addEqOfLt =>
+    unfold PeanoMinus.Axiom.addEqOfLt
+    exact .all (.all (by rw [Semiformula.imp_eq]; exact .or (by simp) (.dummy_pi (by simp))))
+  | _ => simp
+
+end Bounding.Hierarchy
+
+namespace Bounding
 
 /-- A block of `Γ`-quantifiers in front of a `ℬ`-bounded formula; a bounded formula is the block
 of length zero.
@@ -107,7 +333,7 @@ inductive PrenexBlock (ℬ : Bounding L) : Polarity → {n : ℕ} → Semiformul
 
 namespace PrenexBlock
 
-variable {Γ : Polarity} {φ : Semiformula L ξ n}
+variable {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*}
 
 attribute [grind .] bounded exs all
 
@@ -117,20 +343,20 @@ lemma neg : ∀ {Γ n} {φ : Semiformula L ξ n}, ℬ[<, L].PrenexBlock Γ φ �
   | _, _, _, exs h => by simpa using (neg h).all
   | _, _, _, all h => by simpa using (neg h).exs
 
-@[simp, grind =] lemma neg_iff : ℬ[<, L].PrenexBlock Γ.alt (∼φ) ↔ ℬ[<, L].PrenexBlock Γ φ :=
+@[simp, grind =]
+lemma neg_iff : ℬ[<, L].PrenexBlock Γ.alt (∼φ) ↔ ℬ[<, L].PrenexBlock Γ φ :=
   ⟨fun h ↦ by simpa using h.neg, fun h ↦ by simpa using h.neg⟩
 
-lemma rew {Γ : Polarity} {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {φ : Semiformula L ξ₁ n₁}
-    (ω : Rew L ξ₁ n₁ ξ₂ n₂) (h : ℬ[<, L].PrenexBlock Γ φ) :
-    ℬ[<, L].PrenexBlock Γ (ω ▹ φ) := by
+lemma rew {φ : Semiformula L ξ₁ n₁} (ω : Rew L ξ₁ n₁ ξ₂ n₂)
+    (h : ℬ[<, L].PrenexBlock Γ φ) : ℬ[<, L].PrenexBlock Γ (ω ▹ φ) := by
   induction h generalizing n₂ with
   | bounded h => exact bounded (h.rew ω)
   | exs h ih => simpa using (ih ω.q).exs
   | all h ih => simpa using (ih ω.q).all
 
-lemma of_rew {Γ : Polarity} {n₂ : ℕ} {ξ₂ : Type*} {ψ : Semiformula L ξ₂ n₂}
-    (h : ℬ[<, L].PrenexBlock Γ ψ) {ξ₁ : Type*} {n₁ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
-    {φ : Semiformula L ξ₁ n₁} (e : ω ▹ φ = ψ) : ℬ[<, L].PrenexBlock Γ φ := by
+lemma of_rew {ψ : Semiformula L ξ₂ n₂} (h : ℬ[<, L].PrenexBlock Γ ψ)
+    {ω : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformula L ξ₁ n₁} (e : ω ▹ φ = ψ) :
+    ℬ[<, L].PrenexBlock Γ φ := by
   induction h generalizing n₁ with
   | bounded h => exact bounded (by rw [← e] at h; simpa using h)
   | exs h ih =>
@@ -141,12 +367,11 @@ lemma of_rew {Γ : Polarity} {n₂ : ℕ} {ξ₂ : Type*} {ψ : Semiformula L ξ
     exact all (ih hφ')
 
 @[simp, grind =]
-lemma rew_iff {Γ : Polarity} {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
-    {φ : Semiformula L ξ₁ n₁} :
+lemma rew_iff {ω : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformula L ξ₁ n₁} :
     ℬ[<, L].PrenexBlock Γ (ω ▹ φ) ↔ ℬ[<, L].PrenexBlock Γ φ :=
   ⟨fun h ↦ h.of_rew rfl, rew ω⟩
 
-lemma of_deltaZero {Γ : Polarity} {φ : Semiformula L ξ n} (h : ℬ[<, L].Hierarchy 𝚺 0 φ) :
+lemma of_deltaZero (h : ℬ[<, L].Hierarchy 𝚺 0 φ) :
     ℬ[<, L].PrenexBlock Γ φ := bounded (Hierarchy.zero_iff_bounded.mp h)
 
 lemma allClosure : ∀ {n} {φ : Semiformula L ξ n},
@@ -154,7 +379,6 @@ lemma allClosure : ∀ {n} {φ : Semiformula L ξ n},
   | 0, _, h => h
   | _ + 1, _, h => by rw [allClosure_succ]; exact allClosure h.all
 
-/-- The body of a block of existential quantifiers is a block of existential quantifiers. -/
 @[grind →]
 lemma of_exs {φ : Semiformula L ξ (n + 1)} (h : ℬ[<, L].PrenexBlock 𝚺 (∃¹ φ)) :
     ℬ[<, L].PrenexBlock 𝚺 φ := by
@@ -181,23 +405,24 @@ lemma bounded_of_ne (h : ℬ[<, L].PrenexBlock Γ φ) (hne : ∀ ψ, φ ≠ ∃�
 
 end PrenexBlock
 
-lemma PrenexHierarchy.prenexBlock {Γ : Polarity} {φ : Semiformula L ξ n}
-    (h : ℬ[<, L].PrenexHierarchy Γ 1 φ) : ℬ[<, L].PrenexBlock Γ φ := by
+lemma PrenexHierarchy.prenexBlock (h : ℬ[<, L].PrenexHierarchy Γ 1 φ) :
+    ℬ[<, L].PrenexBlock Γ φ := by
   rcases Γ
   · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.sigma_succ_iff.mp h
     exact .exs (.bounded (PrenexHierarchy.zero_iff_bounded.mp hψ))
   · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.pi_succ_iff.mp h
     exact .all (.bounded (PrenexHierarchy.zero_iff_bounded.mp hψ))
 
-end Bounding
-end FFL.FirstOrder
+/-- `φ` is a prenex $\Sigma_m$ or $\Pi_m$ formula for some `m ≤ s`. -/
+abbrev PrenexHierarchyLE (ℬ : Bounding L) (s : ℕ) (φ : Semiformula L ξ n) : Prop :=
+  ∃ m ≤ s, ∃ Γ, ℬ.PrenexHierarchy Γ m φ
 
-namespace FFL.FirstOrder.Arithmetic
-namespace PeanoMinus
+end Bounding
+
+namespace Arithmetic.PeanoMinus
 
 open Bounding
 
-/-- Every axiom of `𝗣𝗔⁻` is a block of universal quantifiers over a bounded formula. -/
 theorem prenexBlock : ∀ φ ∈ 𝗣𝗔⁻, ℬ[<, ℒₒᵣ].PrenexBlock 𝚷 φ := by
   rintro φ ⟨⟩
   case equal h =>
@@ -225,16 +450,53 @@ theorem prenexBlock : ∀ φ ∈ 𝗣𝗔⁻, ℬ[<, ℒₒᵣ].PrenexBlock 𝚷
   case ltTrans => exact .all (.all (.all (.of_deltaZero (by simp))))
   case ltTri => exact .all (.all (.of_deltaZero (by simp)))
 
-end PeanoMinus
-end FFL.FirstOrder.Arithmetic
+end Arithmetic.PeanoMinus
 
-namespace FFL.FirstOrder
 namespace Bounding.HierarchySymbol.Semiformula
 
-variable {L : Language} {ℬ : Bounding L} {ξ : Type*} {n s : ℕ}
+omit [L.LT]
 
-@[simp] lemma hierarchy_succ {C : HierarchySymbol ℬ} {Γ : Polarity} (φ : C.Semiformula ξ n)
+@[simp]
+lemma hierarchy_succ {C : HierarchySymbol ℬ} (φ : C.Semiformula ξ n)
     (h : C.rank ≤ s + 1) : ℬ.Hierarchy Γ (s + 2) φ.val := hierarchy_of_lt φ (by omega)
 
 end Bounding.HierarchySymbol.Semiformula
+
+namespace Arithmetic
+
+open FFL.FirstOrder (BooleanCombination)
+open scoped FFL.FirstOrder.Bounding
+
+namespace BooleanCombination
+
+/-- Every Boolean combination of prenex formulas of level `s` lies at level `s + 1` of either
+polarity.
+- [Bek99, §2] -/
+theorem hierarchy_succ (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ)
+    (Γ' : Polarity) : ℬ[<, L].Hierarchy Γ' (s + 1) φ := by
+  induction h with
+  | pos hφ => exact hφ.hierarchy.strict_mono Γ' (by omega)
+  | neg hφ => exact hφ.neg.hierarchy.strict_mono Γ' (by omega)
+  | and _ _ ih₁ ih₂ => exact ih₁.and ih₂
+  | or _ _ ih₁ ih₂ => exact ih₁.or ih₂
+
+theorem prenexHierarchy_alt (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ) :
+    BooleanCombination (ℬ[<, L].PrenexHierarchy Γ.alt s) φ := by
+  induction h with
+  | pos hφ => simpa using (BooleanCombination.neg hφ.neg)
+  | neg hφ => exact .pos hφ.neg
+  | and _ _ ih₁ ih₂ => exact ih₁.and ih₂
+  | or _ _ ih₁ ih₂ => exact ih₁.or ih₂
+
+/-- $\mathcal{B}(\Sigma_s) = \mathcal{B}(\Pi_s)$: a Boolean combination of prenex formulas of
+level `s` and polarity `Γ` is one of polarity `Γ.alt`, and conversely.
+- [Bek99, §2] -/
+theorem prenexHierarchy_alt_iff : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ ↔
+      BooleanCombination (ℬ[<, L].PrenexHierarchy Γ.alt s) φ :=
+  ⟨prenexHierarchy_alt, fun h ↦ by simpa using prenexHierarchy_alt h⟩
+
+end BooleanCombination
+
+end Arithmetic
+
 end FFL.FirstOrder

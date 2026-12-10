@@ -1,16 +1,9 @@
 module
 
 public import AlphaCentauri.Calculus.Instantiation
-public import AlphaCentauri.ToFoundation.FirstOrder.Bounded
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastWitness
-public import AlphaCentauri.ToFoundation.FirstOrder.BinderNotation
-public import AlphaCentauri.ToFoundation.FirstOrder.BooleanCombination
-public import AlphaCentauri.ToFoundation.FirstOrder.Fvar
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
-public import AlphaCentauri.ToFoundation.FirstOrder.PrenexNormalForm
-public import AlphaCentauri.ToFoundation.FirstOrder.Rew
-public import AlphaCentauri.ToFoundation.FirstOrder.Semiformula
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 public import Foundation.FirstOrder.LK.Basic
 public import AlphaCentauri.Schemata.DeltaInduction
@@ -18,17 +11,7 @@ public import AlphaCentauri.Schemata.DeltaInduction
 /-!
 # A one-sided sequent calculus with an induction rule
 
-`LKI[C]` is Foundation's one-sided calculus `LK.Derivation` over `ℒₒᵣ` with two further rules: a
-leaf `axm` for the axioms of `𝗣𝗔⁻`, and an induction rule for the formulas of a class `C`,
-carrying the side formulas that make it as strong as the induction axioms for `C`. A derivation
-is `Anchored D` when every cut formula belongs to `D`.
-
-The induction class is a parameter: taking `C` to be the prenex $\Sigma_1$ formulas and `D` the
-blocks of existential and of universal quantifiers over a bounded matrix gives the calculus for
-$\mathsf{I}\Sigma_1$, and the same calculus serves the other induction schemes.
-
-- [Bus98A, Section 1.4.1]
-- [Bus98A, Section 1.4.2]
+- [Bus98A, Section 1.4.1, Section 1.4.2]
 -/
 
 @[expose] public section
@@ -72,8 +55,7 @@ namespace LKI
 /-- Derivations of `LKI[C]`: Foundation's one-sided calculus for `ℒₒᵣ`, together with a leaf for
 the axioms of `𝗣𝗔⁻` and an induction rule for the formulas of `C`.
 
-- [Bus98A, Section 1.4.1]
-- [Bus98A, Section 1.4.2] -/
+- [Bus98A, Section 1.4.1, Section 1.4.2] -/
 inductive Derivation (C : ArithmeticSemiformula ℕ 1 → Prop) : LK.Sequent ℒₒᵣ → Type
   | axm {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) : Derivation C ⦃σ⦄
   | ind {Γ} (φ) (hφ : C φ) (t) :
@@ -89,7 +71,8 @@ inductive Derivation (C : ArithmeticSemiformula ℕ 1 → Prop) : LK.Sequent ℒ
   | all {Γ φ} : Derivation C (Γ⁺ + ⦃free φ⦄) → Derivation C (Γ + ⦃∀¹ φ⦄)
   | exs {Γ φ t} : Derivation C (Γ + ⦃φ/[t]⦄) → Derivation C (Γ + ⦃∃¹ φ⦄)
 
-@[inherit_doc] notation:45 "⊢ᴸᴷᴵ[" C "]! " Γ:45 => Derivation C Γ
+@[inherit_doc]
+notation:45 "⊢ᴸᴷᴵ[" C "]! " Γ:45 => Derivation C Γ
 
 /-- `⊢ᴸᴷᴵ[C] Γ` says that the sequent `Γ` is derivable in `LKI[C]`.
 
@@ -97,7 +80,8 @@ inductive Derivation (C : ArithmeticSemiformula ℕ 1 → Prop) : LK.Sequent ℒ
 def Derivable (C : ArithmeticSemiformula ℕ 1 → Prop) (Γ : LK.Sequent ℒₒᵣ) : Prop :=
   Nonempty (⊢ᴸᴷᴵ[C]! Γ)
 
-@[inherit_doc] notation:45 "⊢ᴸᴷᴵ[" C "] " Γ:45 => Derivable C Γ
+@[inherit_doc]
+notation:45 "⊢ᴸᴷᴵ[" C "] " Γ:45 => Derivable C Γ
 
 namespace Derivation
 
@@ -254,52 +238,67 @@ def Anchored (D : ArithmeticProposition → Prop) {Γ} : (⊢ᴸᴷᴵ[C]! Γ) �
   | all d => Anchored D d
   | exs d => Anchored D d
 
-@[simp] lemma anchored_axm {σ : ArithmeticSentence} {h : σ ∈ 𝗣𝗔⁻} :
+@[simp]
+lemma anchored_axm {σ : ArithmeticSentence} {h : σ ∈ 𝗣𝗔⁻} :
     Anchored D (axm (C := C) h) := trivial
 
-@[simp] lemma anchored_ind_iff {hξ} {d : ⊢ᴸᴷᴵ[C]! Γ⁺ + ⦃∼(free ξ), (shift ξ)/[‘&0 + 1’]⦄} :
+@[simp]
+lemma anchored_ind_iff {hξ} {d : ⊢ᴸᴷᴵ[C]! Γ⁺ + ⦃∼(free ξ), (shift ξ)/[‘&0 + 1’]⦄} :
     Anchored D (ind ξ hξ t d) ↔ Anchored D d := Iff.rfl
 
-@[simp] lemma anchored_identity {k} {r : (ℒₒᵣ).Rel k} {v} :
+@[simp]
+lemma anchored_identity {k} {r : (ℒₒᵣ).Rel k} {v} :
     Anchored D (identity (C := C) r v) := trivial
 
-@[simp] lemma anchored_cut_iff {dp : ⊢ᴸᴷᴵ[C]! Γ + ⦃χ⦄} {dn : ⊢ᴸᴷᴵ[C]! Δ + ⦃∼χ⦄} :
+@[simp]
+lemma anchored_cut_iff {dp : ⊢ᴸᴷᴵ[C]! Γ + ⦃χ⦄} {dn : ⊢ᴸᴷᴵ[C]! Δ + ⦃∼χ⦄} :
     Anchored D (dp.cut dn) ↔ D χ ∧ Anchored D dp ∧ Anchored D dn := Iff.rfl
 
-@[simp] lemma anchored_contraction_iff {d : ⊢ᴸᴷᴵ[C]! Γ + ⦃φ, φ⦄} :
+@[simp]
+lemma anchored_contraction_iff {d : ⊢ᴸᴷᴵ[C]! Γ + ⦃φ, φ⦄} :
     Anchored D d.contraction ↔ Anchored D d := Iff.rfl
 
-@[simp] lemma anchored_weakening_iff {d : ⊢ᴸᴷᴵ[C]! Γ} :
+@[simp]
+lemma anchored_weakening_iff {d : ⊢ᴸᴷᴵ[C]! Γ} :
     Anchored D (d.weakening (φ := φ)) ↔ Anchored D d := Iff.rfl
 
-@[simp] lemma anchored_verum : Anchored D (verum (C := C)) := trivial
+@[simp]
+lemma anchored_verum : Anchored D (verum (C := C)) := trivial
 
-@[simp] lemma anchored_or_iff {d : ⊢ᴸᴷᴵ[C]! Γ + ⦃φ, ψ⦄} :
+@[simp]
+lemma anchored_or_iff {d : ⊢ᴸᴷᴵ[C]! Γ + ⦃φ, ψ⦄} :
     Anchored D d.or ↔ Anchored D d := Iff.rfl
 
-@[simp] lemma anchored_and_iff {dp : ⊢ᴸᴷᴵ[C]! Γ + ⦃φ⦄} {dq : ⊢ᴸᴷᴵ[C]! Γ + ⦃ψ⦄} :
+@[simp]
+lemma anchored_and_iff {dp : ⊢ᴸᴷᴵ[C]! Γ + ⦃φ⦄} {dq : ⊢ᴸᴷᴵ[C]! Γ + ⦃ψ⦄} :
     Anchored D (dp.and dq) ↔ Anchored D dp ∧ Anchored D dq := Iff.rfl
 
-@[simp] lemma anchored_all_iff {d : ⊢ᴸᴷᴵ[C]! Γ⁺ + ⦃free ξ⦄} :
+@[simp]
+lemma anchored_all_iff {d : ⊢ᴸᴷᴵ[C]! Γ⁺ + ⦃free ξ⦄} :
     Anchored D d.all ↔ Anchored D d := Iff.rfl
 
-@[simp] lemma anchored_exs_iff {d : ⊢ᴸᴷᴵ[C]! Γ + ⦃ξ/[t]⦄} :
+@[simp]
+lemma anchored_exs_iff {d : ⊢ᴸᴷᴵ[C]! Γ + ⦃ξ/[t]⦄} :
     Anchored D d.exs ↔ Anchored D d := Iff.rfl
 
-@[simp] lemma anchored_cast_iff {d : ⊢ᴸᴷᴵ[C]! Δ} {e : Δ = Γ} :
+@[simp]
+lemma anchored_cast_iff {d : ⊢ᴸᴷᴵ[C]! Δ} {e : Δ = Γ} :
     Anchored D (cast d e) ↔ Anchored D d := by rcases e; rfl
 
-@[simp] lemma anchored_structural_cast_iff {d : ⊢ᴸᴷᴵ[C]! Γ} {e : Γ = Δ} :
+@[simp]
+lemma anchored_structural_cast_iff {d : ⊢ᴸᴷᴵ[C]! Γ} {e : Γ = Δ} :
     Anchored D (Structural.cast (𝔇 := Derivation C) d e) ↔ Anchored D d := by rcases e; rfl
 
-@[simp] lemma anchored_weakeningMany_iff {t : Δ.Traversal} {d : ⊢ᴸᴷᴵ[C]! Γ} :
+@[simp]
+lemma anchored_weakeningMany_iff {t : Δ.Traversal} {d : ⊢ᴸᴷᴵ[C]! Γ} :
     Anchored D (weakeningMany t d) ↔ Anchored D d := by
   induction t with
   | zero => simp [weakeningMany, Structural.weakenMany]
   | succ φ t ih => simpa [weakeningMany, Structural.weakenMany, Structural.weakening] using ih
 
 /-- The excluded middle is derived without a cut, so its derivation is anchored in every class. -/
-@[simp] lemma anchored_lem : ∀ φ : ArithmeticProposition, Anchored D (lem (C := C) φ)
+@[simp]
+lemma anchored_lem : ∀ φ : ArithmeticProposition, Anchored D (lem (C := C) φ)
   | .rel _ _ => by unfold lem; trivial
   | .nrel _ _ => by unfold lem; exact anchored_cast_iff.mpr trivial
   | ⊤ => by unfold lem; simp
@@ -441,7 +440,8 @@ end Derivation
 abbrev AnchoredDerivation (C : ArithmeticSemiformula ℕ 1 → Prop) (D : ArithmeticProposition → Prop)
     (Γ : LK.Sequent ℒₒᵣ) := {d : ⊢ᴸᴷᴵ[C]! Γ // Derivation.Anchored D d}
 
-@[inherit_doc] notation:45 "⊢ᴸᴷᴵ[" C ", " D "]! " Γ:45 => AnchoredDerivation C D Γ
+@[inherit_doc]
+notation:45 "⊢ᴸᴷᴵ[" C ", " D "]! " Γ:45 => AnchoredDerivation C D Γ
 
 /-- `⊢ᴸᴷᴵ[C, D] Γ` says that `Γ` has a `D`-anchored derivation in `LKI[C]`. -/
 notation:45 "⊢ᴸᴷᴵ[" C ", " D "] " Γ:45 => Nonempty (AnchoredDerivation C D Γ)
@@ -517,7 +517,7 @@ lemma allOne (h : ⊢ᴸᴷᴵ[C] ⦃free ξ⦄) : ⊢ᴸᴷᴵ[C] ⦃∀¹ ξ�
 lemma allClosure_fixitr (h : ⊢ᴸᴷᴵ[C] ⦃φ⦄) : ∀ m : ℕ, ⊢ᴸᴷᴵ[C] ⦃∀¹* (Rew.fixitr 0 m ▹ φ)⦄
   | 0 => by simpa using h
   | m + 1 => by
-    simp only [LawfulSyntacticRewriting.allClosure_fixitr]
+    rw [LawfulSyntacticRewriting.allClosure_fixitr]
     apply allOne
     simpa using allClosure_fixitr h m
 

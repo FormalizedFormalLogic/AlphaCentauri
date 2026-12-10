@@ -6,7 +6,6 @@ public import AlphaCentauri.Bootstrapping.Proof.UniversalClosure
 public import AlphaCentauri.Bootstrapping.Proof.ReadableSoundness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 public import Foundation.FirstOrder.Incompleteness.Definability
@@ -14,14 +13,7 @@ public import Foundation.FirstOrder.Incompleteness.Definability
 /-!
 # Induction axioms in prenex form
 
-An induction axiom of `𝗜𝚺 n` is coded as `qqAlls b m`, where `b` is the body
-`K(0) → ∀x (K(x) → K(x + 1)) → ∀x K(x)` of a prenex $\Sigma_n$ formula `K` whose parameters are
-the variables bound by the block. If `Z` codes `K` with its parameters as the bound variables
-`1, …, m`, then `prenexInductionAxiom m Z` codes the prenex form
-`∀p⃗ ∀x ∃y (¬K(0) ∨ ((K(y) ∧ ¬K(y + 1)) ∨ K(x)))` of the axiom. The induction axiom follows from
-its prenex form in pure logic. The negation of the prenex form is a block of existential
-quantifiers over `∀y ¬B`, where `B` is the matrix above; for `n ≤ k`, this formula belongs to
-`IsReadable k 3`, and in a model of `𝗜𝚺⁺ (k + 1)` each of its instances by closed terms is false.
+Induction axioms of $\mathsf{I}\Sigma_n$ in prenex form.
 -/
 
 @[expose] public section
@@ -59,7 +51,7 @@ noncomputable def prenexInductionAxiom (m Z : V) : V :=
 /-- `Z` is a prenex $\Sigma_n$ formula without free variables, whose bound variable `0` is the
 induction variable and whose bound variables `1, …, m` are the parameters. -/
 def IsInductionMatrix (n : ℕ) (m Z : V) : Prop :=
-  IsSemiformula ℒₒᵣ (m + 1) Z ∧ shift ℒₒᵣ Z = Z ∧ IsPrenexHierarchy 𝚺 n Z
+  (ℒₒᵣ).IsSemisentence (m + 1) Z ∧ IsPrenexHierarchy 𝚺 n Z
 
 instance prenexInductionAtom.definable :
     𝚺ᴬ₁-Function₃ (prenexInductionAtom : V → V → V → V) := by
@@ -82,6 +74,9 @@ instance IsInductionMatrix.definable (n : ℕ) :
 
 variable {n : ℕ} {m Z : V}
 
+lemma IsInductionMatrix.isSemiformula (h : IsInductionMatrix n m Z) :
+    IsSemiformula ℒₒᵣ (m + 1) Z := h.1.isSemiformula
+
 private lemma isSemitermVec_cons_bvarVec {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :
     IsSemitermVec ℒₒᵣ (m + 1) (m + 2) (t ∷ bvarVec 2 m) :=
   IsSemitermVec.cons_iff.mpr ⟨ht, IsSemitermVec.bvarVec (by rw [add_comm])⟩
@@ -90,17 +85,19 @@ private lemma isSemiformula_prenexInductionAtom (hZ : IsSemiformula ℒₒᵣ (m
     (ht : IsSemiterm ℒₒᵣ (m + 2) t) : IsSemiformula ℒₒᵣ (m + 2) (prenexInductionAtom m Z t) :=
   hZ.subst (isSemitermVec_cons_bvarVec ht)
 
-private lemma shift_prenexInductionAtom (hZ : IsSemiformula ℒₒᵣ (m + 1) Z)
-    (hsZ : shift ℒₒᵣ Z = Z) {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) (hst : termShift ℒₒᵣ t = t) :
-    shift ℒₒᵣ (prenexInductionAtom m Z t) = prenexInductionAtom m Z t := by
-  have hw := isSemitermVec_cons_bvarVec ht
-  rw [prenexInductionAtom, shift_substs hZ hw, hsZ]
+private lemma isSemisentence_prenexInductionAtom (hZ : (ℒₒᵣ).IsSemisentence (m + 1) Z) {t : V}
+    (ht : (ℒₒᵣ).IsClosedSemiterm (m + 2) t) :
+    (ℒₒᵣ).IsSemisentence (m + 2) (prenexInductionAtom m Z t) := by
+  apply Language.IsSemisentence.of_shift_eq
+    (isSemiformula_prenexInductionAtom hZ.isSemiformula ht.isSemiterm)
+  have hw := isSemitermVec_cons_bvarVec ht.isSemiterm
+  rw [prenexInductionAtom, shift_substs hZ.isSemiformula hw, hZ.shift_eq]
   congr 1
   apply nth_ext' (m + 1) (by simp [hw.isUTerm]) (by simp)
   intro i hi
   rw [nth_termShiftVec hw.isUTerm hi]
   rcases zero_or_succ i with rfl | ⟨i, rfl⟩
-  · simpa using hst
+  · simpa using ht.termShift_eq
   · simp [nth_bvarVec 2 m i (by simpa using hi)]
 
 private lemma isSemiterm_bvar_zero : IsSemiterm ℒₒᵣ (m + 2) (^#0 : V) := by simp
@@ -113,18 +110,11 @@ private lemma isSemiterm_succ_bvar_zero : IsSemiterm ℒₒᵣ (m + 2) (^#0 ^+ n
 
 lemma IsInductionMatrix.isSemiformula_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
     IsSemiformula ℒₒᵣ (m + 2) (prenexInductionMatrix m Z) := by
-  have hA {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) := isSemiformula_prenexInductionAtom h.1 ht
+  have hA {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :=
+    isSemiformula_prenexInductionAtom h.isSemiformula ht
   simp only [prenexInductionMatrix, IsSemiformula.or, IsSemiformula.and, IsSemiformula.neg_iff]
   exact ⟨hA (numeral_semiterm _ _), ⟨hA isSemiterm_bvar_zero, hA isSemiterm_succ_bvar_zero⟩,
     hA isSemiterm_bvar_one⟩
-
-private lemma shift_or_and {a₀ a₁ a₂ a₃ : V} (h₀ : IsUFormula ℒₒᵣ a₀) (h₁ : IsUFormula ℒₒᵣ a₁)
-    (h₂ : IsUFormula ℒₒᵣ a₂) (h₃ : IsUFormula ℒₒᵣ a₃) (hs₀ : shift ℒₒᵣ a₀ = a₀)
-    (hs₁ : shift ℒₒᵣ a₁ = a₁) (hs₂ : shift ℒₒᵣ a₂ = a₂) (hs₃ : shift ℒₒᵣ a₃ = a₃) :
-    shift ℒₒᵣ (neg ℒₒᵣ a₀ ^⋎ ((a₁ ^⋏ neg ℒₒᵣ a₂) ^⋎ a₃)) =
-      neg ℒₒᵣ a₀ ^⋎ ((a₁ ^⋏ neg ℒₒᵣ a₂) ^⋎ a₃) := by
-  simp [h₀, h₁, h₂, h₃, hs₁, hs₃, shift_neg h₀.isSemiformula, shift_neg h₂.isSemiformula, hs₀,
-    hs₂]
 
 private lemma termShift_succ_bvar_zero :
     termShift ℒₒᵣ (^#0 ^+ numeral 1 : V) = ^#0 ^+ numeral 1 := by
@@ -134,16 +124,16 @@ private lemma termShift_succ_bvar_zero :
     termShiftVec_cons₂ (by simp) (Arithmetic.numeral_uterm 1), termShift_bvar,
     Arithmetic.numeral_shift]
 
-lemma IsInductionMatrix.shift_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
-    shift ℒₒᵣ (prenexInductionMatrix m Z) = prenexInductionMatrix m Z :=
-  shift_or_and (isSemiformula_prenexInductionAtom h.1 (numeral_semiterm _ 0)).isUFormula
-    (isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_zero).isUFormula
-    (isSemiformula_prenexInductionAtom h.1 isSemiterm_succ_bvar_zero).isUFormula
-    (isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_one).isUFormula
-    (shift_prenexInductionAtom h.1 h.2.1 (numeral_semiterm _ 0) (Arithmetic.numeral_shift 0))
-    (shift_prenexInductionAtom h.1 h.2.1 isSemiterm_bvar_zero (termShift_bvar 0))
-    (shift_prenexInductionAtom h.1 h.2.1 isSemiterm_succ_bvar_zero termShift_succ_bvar_zero)
-    (shift_prenexInductionAtom h.1 h.2.1 isSemiterm_bvar_one (termShift_bvar 1))
+lemma IsInductionMatrix.isSemisentence_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
+    (ℒₒᵣ).IsSemisentence (m + 2) (prenexInductionMatrix m Z) := by
+  simp only [prenexInductionMatrix, Language.IsSemisentence.or_iff, Language.IsSemisentence.and_iff,
+    Language.IsSemisentence.neg_iff]
+  have hA {t : V} (ht : (ℒₒᵣ).IsClosedSemiterm (m + 2) t) :=
+    isSemisentence_prenexInductionAtom h.1 ht
+  exact ⟨hA (.numeral _ 0),
+    ⟨hA (.of_termShift_eq isSemiterm_bvar_zero (termShift_bvar 0)),
+      hA (.of_termShift_eq isSemiterm_succ_bvar_zero termShift_succ_bvar_zero)⟩,
+    hA (.of_termShift_eq isSemiterm_bvar_one (termShift_bvar 1))⟩
 
 end prenexInductionAxiom
 
@@ -157,7 +147,7 @@ private lemma coe_substCode_zero :
     ((substCode (‘0’ : ArithmeticSemiterm ℕ 0) : ℕ) : V) =
       SemitermVec.val (![Arithmetic.typedNumeral 0] : SemitermVec V ℒₒᵣ 1 0) := by
   have := Semiterm.quote_eq_encode' (V := V) ![(‘0’ : ArithmeticSemiterm ℕ 0)]
-  simp only [substCode]
+  unfold substCode
   rw [← this]
   congr 1
   ext i
@@ -168,7 +158,7 @@ private lemma coe_substCode_succ :
     ((substCode (‘#0 + 1’ : ArithmeticSemiterm ℕ 1) : ℕ) : V) =
       SemitermVec.val (![Semiterm.bvar 0 + Arithmetic.typedNumeral 1] : SemitermVec V ℒₒᵣ 1 1) := by
   have := Semiterm.quote_eq_encode' (V := V) ![(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)]
-  simp only [substCode]
+  unfold substCode
   rw [← this]
   congr 1
   ext i
@@ -277,41 +267,37 @@ private lemma prenexIndFormula_val {n : ℕ} (h : IsInductionMatrix n m Z)
   have hv : IsSemitermVec ℒₒᵣ (m + 2) 2 (qVec ℒₒᵣ (qVec ℒₒᵣ (fvarVec m))) := by
     simpa [add_assoc, one_add_one_eq_two] using (isSemitermVec_fvarVec (L := ℒₒᵣ) m 0).qVec.qVec
   have hB := h.isSemiformula_prenexInductionMatrix
-  have h₀ := isSemiformula_prenexInductionAtom h.1 (numeral_semiterm _ 0)
-  have h₁ := isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_zero
-  have h₂ := isSemiformula_prenexInductionAtom h.1 isSemiterm_succ_bvar_zero
-  have h₃ := isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_one
+  have h₀ := isSemiformula_prenexInductionAtom h.isSemiformula (numeral_semiterm _ 0)
+  have h₁ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_zero
+  have h₂ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_succ_bvar_zero
+  have h₃ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_one
   have hY := IsUFormula.and.mpr ⟨h₁.isUFormula, h₂.isUFormula.neg⟩
   rw [substs_all (by simpa using hB.isUFormula), substs_ex hB.isUFormula, prenexInductionMatrix,
     substs_or h₀.isUFormula.neg (IsUFormula.or.mpr ⟨hY, h₃.isUFormula⟩), substs_neg h₀ hv,
     substs_or hY h₃.isUFormula, substs_and h₁.isUFormula h₂.isUFormula.neg, substs_neg h₂ hv,
-    subst_qVec_qVec_prenexInductionAtom h.1 (numeral_semiterm _ 0),
-    subst_qVec_qVec_prenexInductionAtom h.1 (by simp),
-    subst_qVec_qVec_prenexInductionAtom h.1 (by simp [Arithmetic.qqAdd]),
-    subst_qVec_qVec_prenexInductionAtom h.1 (IsSemiterm.bvar.mpr one_lt_two), hK,
-    subst_subst_qVec_fvarVec h.1 (numeral_semiterm _ 0), subst_subst_qVec_fvarVec h.1 (by simp),
-    subst_subst_qVec_fvarVec h.1 (by simp [Arithmetic.qqAdd]),
-    subst_subst_qVec_fvarVec h.1 (IsSemiterm.bvar.mpr one_lt_two)]
+    subst_qVec_qVec_prenexInductionAtom h.isSemiformula (numeral_semiterm _ 0),
+    subst_qVec_qVec_prenexInductionAtom h.isSemiformula (by simp),
+    subst_qVec_qVec_prenexInductionAtom h.isSemiformula (by simp [Arithmetic.qqAdd]),
+    subst_qVec_qVec_prenexInductionAtom h.isSemiformula (IsSemiterm.bvar.mpr one_lt_two), hK,
+    subst_subst_qVec_fvarVec h.isSemiformula (numeral_semiterm _ 0),
+    subst_subst_qVec_fvarVec h.isSemiformula (by simp),
+    subst_subst_qVec_fvarVec h.isSemiformula (by simp [Arithmetic.qqAdd]),
+    subst_subst_qVec_fvarVec h.isSemiformula (IsSemiterm.bvar.mpr one_lt_two)]
 
 end typed
 
 private lemma derivable_neg_prenexInductionAxiom {n : ℕ} {m b K Z : V}
-    (hM : IsInductionMatrix n m Z) (hbs : IsSemiformula ℒₒᵣ m b) (hsh : shift ℒₒᵣ b = b)
+    (hM : IsInductionMatrix n m Z) (hb : (ℒₒᵣ).IsSemisentence m b)
     (hKs : IsSemiformula ℒₒᵣ 1 K) (hZK : subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) Z = K)
     (hsub : subst ℒₒᵣ (fvarVec m) b = indBodyVal K) :
     Derivable (∅ : Theory ℒₒᵣ)
       (insert (neg ℒₒᵣ (prenexInductionAxiom m Z)) ({qqAlls b m} : V)) := by
-  have hB := hM.isSemiformula_prenexInductionMatrix
-  have hq : IsSemiformula ℒₒᵣ m (^∀ ^∃ prenexInductionMatrix m Z) := by
-    rw [IsSemiformula.all, IsSemiformula.exs, add_assoc, one_add_one_eq_two]
-    exact hB
-  have hsq : shift ℒₒᵣ (^∀ ^∃ prenexInductionMatrix m Z) = ^∀ ^∃ prenexInductionMatrix m Z := by
-    rw [shift_all (by simpa using hB.isUFormula), shift_exs hB.isUFormula,
-      hM.shift_prenexInductionMatrix]
+  have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
+    simpa [add_assoc, one_add_one_eq_two] using hM.isSemisentence_prenexInductionMatrix
   let Kt : Semiformula V ℒₒᵣ 1 := ⟨K, by simpa using hKs⟩
   have d := derivable_prenexIndFormula Kt
   rw [prenexIndFormula_val Kt hM hZK.symm, ← indBodyVal_val Kt, ← hsub] at d
-  exact Derivable.neg_qqAlls_qqAlls hbs hq hsh hsq d
+  exact Derivable.neg_qqAlls_qqAlls hb hq d
 
 /-- In pure logic, every induction axiom of `𝗜𝚺 n` follows from the prenex form of the induction
 axiom of a matrix `Z` coded below it.
@@ -321,26 +307,23 @@ theorem exists_derivable_prenexInductionAxiom {n : ℕ} {p : V}
     ∃ m ≤ p, ∃ Z ≤ p, IsInductionMatrix n m Z ∧
       Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ (prenexInductionAxiom m Z)) ({p} : V)) := by
   obtain ⟨m, hm, b, hb, rfl, hU, hsh, hbv, K, hK, hKs, hKS, hsub⟩ := h
-  have hbs : IsSemiformula ℒₒᵣ m b := hbv ▸ hU.isSemiformula
+  have hbs : (ℒₒᵣ).IsSemisentence m b := .of_shift_eq (hbv ▸ hU.isSemiformula) hsh
   have hfv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
   have hsub₀ := hsub
   rw [show indBodyVal K = _ ^⋎ (_ ^⋎ ^∀ K) from rfl] at hsub
   obtain ⟨b₁, b₂, rfl, -, h₂⟩ := exists_eq_or_of_subst_eq hU hsub
   obtain ⟨b₃, b₄, rfl, -, h₄⟩ := exists_eq_or_of_subst_eq (IsUFormula.or.mp hU).2 h₂
   obtain ⟨Z, rfl, hZK⟩ := exists_eq_all_of_subst_eq (IsUFormula.or.mp (IsUFormula.or.mp hU).2).2 h₄
-  obtain ⟨hb₁, hb₂⟩ := IsSemiformula.or.mp hbs
-  obtain ⟨hb₃, hb₄⟩ := IsSemiformula.or.mp hb₂
-  have hZs : IsSemiformula ℒₒᵣ (m + 1) Z := IsSemiformula.all.mp hb₄
-  have hsZ : shift ℒₒᵣ Z = Z := by
-    rw [shift_or hb₁.isUFormula (IsUFormula.or.mpr ⟨hb₃.isUFormula, hb₄.isUFormula⟩),
-      shift_or hb₃.isUFormula hb₄.isUFormula, shift_all hZs.isUFormula] at hsh
-    exact (by simpa [qqOr_inj, qqAll_inj] using hsh : _ ∧ _ ∧ _).2.2
+  have hZs : (ℒₒᵣ).IsSemisentence (m + 1) Z := by
+    exact Language.IsSemisentence.all_iff.mp (Language.IsSemisentence.or_iff.mp
+      (Language.IsSemisentence.or_iff.mp hbs).2).2
   have hZp : IsPrenexHierarchy 𝚺 n Z :=
-    IsPrenexHierarchy.of_subst hfv.qVec hZs (hZK ▸ hKS)
-  have hM : IsInductionMatrix n m Z := ⟨hZs, hsZ, hZp⟩
+    IsPrenexHierarchy.of_subst hfv.qVec hZs.isSemiformula (hZK ▸ hKS)
+  have hM : IsInductionMatrix n m Z := ⟨hZs, hZp⟩
   have hZle : Z ≤ qqAlls (b₁ ^⋎ b₃ ^⋎ ^∀ Z) m :=
     (le_qqAll Z).trans <| (lt_or_right b₃ _).le.trans <| (lt_or_right b₁ _).le.trans hb
-  exact ⟨m, hm, Z, hZle, hM, derivable_neg_prenexInductionAxiom hM hbs hsh hKs hZK hsub₀⟩
+  exact ⟨m, hm, Z, hZle, hM,
+    derivable_neg_prenexInductionAxiom hM hbs hKs hZK hsub₀⟩
 
 end derivation
 
@@ -353,7 +336,7 @@ variable {k : ℕ} {n : ℕ} {m Z : V}
 lemma IsInductionMatrix.isPrenexHierarchy_prenexInductionAtom (h : IsInductionMatrix n m Z)
     {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :
     IsPrenexHierarchy 𝚺 n (prenexInductionAtom m Z t) :=
-  h.2.2.subst (isSemitermVec_cons_bvarVec ht) h.1
+  h.2.subst (isSemitermVec_cons_bvarVec ht) h.isSemiformula
 
 lemma IsInductionMatrix.neg_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
     neg ℒₒᵣ (prenexInductionMatrix m Z) =
@@ -361,10 +344,11 @@ lemma IsInductionMatrix.neg_prenexInductionMatrix (h : IsInductionMatrix n m Z) 
         ((neg ℒₒᵣ (prenexInductionAtom m Z ^#0) ^⋎
             prenexInductionAtom m Z (^#0 ^+ numeral 1)) ^⋏
           neg ℒₒᵣ (prenexInductionAtom m Z ^#1)) := by
-  have h₀ := (isSemiformula_prenexInductionAtom h.1 (numeral_semiterm _ 0)).isUFormula
-  have h₁ := (isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_zero).isUFormula
-  have h₂ := (isSemiformula_prenexInductionAtom h.1 isSemiterm_succ_bvar_zero).isUFormula
-  have h₃ := (isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_one).isUFormula
+  have h₀ := (isSemiformula_prenexInductionAtom h.isSemiformula (numeral_semiterm _ 0)).isUFormula
+  have h₁ := (isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_zero).isUFormula
+  have h₂ :=
+    (isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_succ_bvar_zero).isUFormula
+  have h₃ := (isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_one).isUFormula
   have h₄ := IsUFormula.and.mpr ⟨h₁, h₂.neg⟩
   rw [prenexInductionMatrix, neg_or h₀.neg (IsUFormula.or.mpr ⟨h₄, h₃⟩), h₀.neg_neg,
     neg_or h₄ h₃, neg_and h₁ h₂.neg, h₂.neg_neg]
@@ -378,7 +362,7 @@ private lemma IsInductionMatrix.isCombination_neg_prenexInductionAtom
     (h : IsInductionMatrix n m Z) (hn : n ≤ k) {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) {D : ℕ} :
     IsCombination k D (neg ℒₒᵣ (prenexInductionAtom m Z t)) :=
   (h.isCombination_prenexInductionAtom hn ht).neg
-    (isSemiformula_prenexInductionAtom h.1 ht).isUFormula
+    (isSemiformula_prenexInductionAtom h.isSemiformula ht).isUFormula
 
 lemma IsInductionMatrix.isCombination_neg_prenexInductionMatrix (h : IsInductionMatrix n m Z)
     (hn : n ≤ k) : IsCombination k 3 (neg ℒₒᵣ (prenexInductionMatrix m Z)) := by
@@ -430,10 +414,10 @@ private lemma subst_neg_prenexInductionMatrix {a b w' : V} (h : IsInductionMatri
         ((neg ℒₒᵣ (subst ℒₒᵣ (a ∷ b ∷ w') (prenexInductionAtom m Z ^#0)) ^⋎
             subst ℒₒᵣ (a ∷ b ∷ w') (prenexInductionAtom m Z (^#0 ^+ numeral 1))) ^⋏
           neg ℒₒᵣ (subst ℒₒᵣ (a ∷ b ∷ w') (prenexInductionAtom m Z ^#1))) := by
-  have h₀ := isSemiformula_prenexInductionAtom h.1 (numeral_semiterm _ 0)
-  have h₁ := isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_zero
-  have h₂ := isSemiformula_prenexInductionAtom h.1 isSemiterm_succ_bvar_zero
-  have h₃ := isSemiformula_prenexInductionAtom h.1 isSemiterm_bvar_one
+  have h₀ := isSemiformula_prenexInductionAtom h.isSemiformula (numeral_semiterm _ 0)
+  have h₁ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_zero
+  have h₂ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_succ_bvar_zero
+  have h₃ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_one
   have hY := IsUFormula.or.mpr ⟨h₁.isUFormula.neg, h₂.isUFormula⟩
   rw [h.neg_prenexInductionMatrix, substs_and h₀.isUFormula
     (IsUFormula.and.mpr ⟨hY, h₃.isUFormula.neg⟩), substs_and hY h₃.isUFormula.neg,
@@ -463,14 +447,14 @@ private lemma readableTruth_subst_neg_prenexInductionMatrix_iff {θ a b w' : V}
   have hu := isSemitermVec_cons_cons ha hb hw'
   have hA {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :
       IsSemiformula ℒₒᵣ 0 (subst ℒₒᵣ (a ∷ b ∷ w') (prenexInductionAtom m Z t)) :=
-    (isSemiformula_prenexInductionAtom h.1 ht).subst hu
+    (isSemiformula_prenexInductionAtom h.isSemiformula ht).subst hu
   have hRd {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :
       IsReadable k 3 (subst ℒₒᵣ (a ∷ b ∷ w') (prenexInductionAtom m Z t)) :=
     .of_isCombination <|
       (h.isCombination_prenexInductionAtom hn ht).subst hu
-        (isSemiformula_prenexInductionAtom h.1 ht)
+        (isSemiformula_prenexInductionAtom h.isSemiformula ht)
   have hT {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :=
-    readableTruth_subst_prenexInductionAtom_iff (D := 3) hθ hθb h.1 hn ha hb hw' ht
+    readableTruth_subst_prenexInductionAtom_iff (D := 3) hθ hθb h.isSemiformula hn ha hb hw' ht
   have hV {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :
       termVal 0 (termSubst ℒₒᵣ (a ∷ b ∷ w') t) = termVal (termValVec 0 (m + 2) (a ∷ b ∷ w')) t :=
     termVal_termSubst hu ht
@@ -518,7 +502,7 @@ theorem IsInductionMatrix.not_readableTruth_subst [V↓[ℒₒᵣ] ⊧* 𝗜𝚺
     (h : IsInductionMatrix n m Z) (hn : n ≤ k) {w : V} (hw : IsSemitermVec ℒₒᵣ (m + 1) 0 w) :
     ¬ReadableTruth k 3 (subst ℒₒᵣ w (^∀ neg ℒₒᵣ (prenexInductionMatrix m Z))) := by
   obtain ⟨w₀, w', rfl, hw₀, hw'⟩ := hw.exists_cons
-  obtain ⟨θ, hθ, hθb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp h.2.2
+  obtain ⟨θ, hθ, hθb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp h.2
   intro hT
   have hP := (readableTruth_subst_all_neg_prenexInductionMatrix_iff h hn hθ hθb hw₀ hw').mp hT
   have hd : 𝚷ᴬ_[k + 1].DefinablePred fun a : V ↦
@@ -536,14 +520,11 @@ theorem IsInductionMatrix.isFalseBlock_neg_prenexInductionAxiom [V↓[ℒₒᵣ]
     (h : IsInductionMatrix n m Z) (hn : n ≤ k) :
     IsFalseBlock k 3 (neg ℒₒᵣ (prenexInductionAxiom m Z)) := by
   have hB := h.isSemiformula_prenexInductionMatrix
-  have hnB : IsSemiformula ℒₒᵣ (m + 1 + 1) (neg ℒₒᵣ (prenexInductionMatrix m Z)) := by
-    rw [add_assoc, one_add_one_eq_two]
-    exact hB.neg
-  refine ⟨m + 1, ^∀ neg ℒₒᵣ (prenexInductionMatrix m Z), ?_, IsSemiformula.all.mpr hnB, ?_, ?_,
+  refine ⟨m + 1, ^∀ neg ℒₒᵣ (prenexInductionMatrix m Z), ?_, ?_, ?_,
     h.isReadable_all_neg_prenexInductionMatrix hn, fun w hw ↦ h.not_readableTruth_subst hn hw⟩
   · rw [prenexInductionAxiom, neg_qqAlls (IsUFormula.all.mpr (IsUFormula.ex.mpr hB.isUFormula)),
       neg_all (IsUFormula.ex.mpr hB.isUFormula), neg_ex hB.isUFormula, qqExss_succ']
-  · rw [shift_all hB.neg.isUFormula, shift_neg hB, h.shift_prenexInductionMatrix]
+  · simpa [add_assoc, one_add_one_eq_two] using h.isSemisentence_prenexInductionMatrix
   · intro p
     simp [qqAll, qqExs]
 

@@ -5,14 +5,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
 /-!
 # Generalised Veltman semantics
 
-Generalised Veltman models (Verbrugge semantics), in which each `≺[w]` relates a world to a set of
-worlds, forcing, the soundness of extensions of $\mathbf{IL}$ with respect to generalised Veltman
-models validating their axioms, and frame conditions for the principles $\mathsf{P}_0$,
-$\mathsf{R}$ and $\mathsf{W}$.
-
-A Veltman model is a generalised Veltman model, and conversely the Veltman model of a generalised
-Veltman model `M` has as worlds the worlds of `M` paired with strategies choosing an element of
-each `≺[x]`-successor set along a play, and forces the same formulas as `M`.
+Generalised Veltman semantics (Verbrugge semantics) for interpretability logic.
 -/
 
 @[expose] public section
@@ -88,27 +81,40 @@ scoped notation:55 x:56 " ⊩ " A:56 => Forces _ x A
 
 scoped notation:55 x:56 " ⊮ " A:56 => ¬Forces _ x A
 
-@[simp, grind =] lemma forces_atom {a : α} : x ⊩ #a ↔ M x a := Iff.rfl
-@[simp, grind .] lemma not_forces_bot : x ⊮ ⊥ := id
-@[simp, grind .] lemma forces_top : x ⊩ ⊤ := id
-@[grind =] lemma forces_imp : x ⊩ A 🡒 B ↔ x ⊮ A ∨ x ⊩ B := imp_iff_not_or
-@[grind =] lemma forces_and : x ⊩ A ⋏ B ↔ x ⊩ A ∧ x ⊩ B := by
+@[simp, grind =]
+lemma forces_atom {a : α} : x ⊩ #a ↔ M x a := Iff.rfl
+@[simp, grind .]
+lemma not_forces_bot : x ⊮ ⊥ := id
+@[simp, grind .]
+lemma forces_top : x ⊩ ⊤ := id
+@[grind =]
+lemma forces_imp : x ⊩ A 🡒 B ↔ x ⊮ A ∨ x ⊩ B := imp_iff_not_or
+@[grind =]
+lemma forces_and : x ⊩ A ⋏ B ↔ x ⊩ A ∧ x ⊩ B := by
   change ((_ → _ → False) → False) ↔ _; tauto;
-@[grind =] lemma forces_or : x ⊩ A ⋎ B ↔ x ⊩ A ∨ x ⊩ B := by
+@[grind =]
+lemma forces_or : x ⊩ A ⋎ B ↔ x ⊩ A ∨ x ⊩ B := by
   change ((_ → False) → _) ↔ _; tauto;
-@[grind =] lemma forces_neg : x ⊩ ∼A ↔ x ⊮ A := Iff.rfl
-@[grind =] lemma forces_iff : x ⊩ A 🡘 B ↔ (x ⊩ A ↔ x ⊩ B) := by
+@[grind =]
+lemma forces_neg : x ⊩ ∼A ↔ x ⊮ A := Iff.rfl
+@[grind =]
+lemma forces_iff : x ⊩ A 🡘 B ↔ (x ⊩ A ↔ x ⊩ B) := by
   simp only [LogicalConnective.iff, forces_and]; grind;
-@[grind =] lemma forces_box : x ⊩ □A ↔ ∀ y, x ≺ y → y ⊩ A := Iff.rfl
-@[grind =] lemma forces_dia : x ⊩ ◇A ↔ ∃ y, x ≺ y ∧ y ⊩ A := by
+@[grind =]
+lemma forces_box : x ⊩ □A ↔ ∀ y, x ≺ y → y ⊩ A := Iff.rfl
+@[grind =]
+lemma forces_dia : x ⊩ ◇A ↔ ∃ y, x ≺ y ∧ y ⊩ A := by
   change ((∀ y, x ≺ y → y ⊩ A → False) → False) ↔ _; grind;
-@[grind =] lemma forces_rhd :
+@[grind =]
+lemma forces_rhd :
     x ⊩ A ▷ B ↔ ∀ y, x ≺ y → y ⊩ A → ∃ V, y ≺[x] V ∧ ∀ z ∈ V, z ⊩ B := Iff.rfl
 
-@[grind =] lemma not_forces_imp : x ⊮ A 🡒 B ↔ x ⊩ A ∧ x ⊮ B := by grind;
-@[grind =] lemma not_forces_box : x ⊮ □A ↔ ∃ y, x ≺ y ∧ y ⊮ A := by grind;
-@[grind =] lemma not_forces_rhd :
-    x ⊮ A ▷ B ↔ ∃ y, x ≺ y ∧ y ⊩ A ∧ ∀ V, y ≺[x] V → ∃ z ∈ V, z ⊮ B := by
+@[grind =]
+lemma not_forces_imp : x ⊮ A 🡒 B ↔ x ⊩ A ∧ x ⊮ B := by grind;
+@[grind =]
+lemma not_forces_box : x ⊮ □A ↔ ∃ y, x ≺ y ∧ y ⊮ A := by grind;
+@[grind =]
+lemma not_forces_rhd : x ⊮ A ▷ B ↔ ∃ y, x ≺ y ∧ y ⊩ A ∧ ∀ V, y ≺[x] V → ∃ z ∈ V, z ⊮ B := by
   grind;
 
 lemma forces_axiomL [IsTrans _ M.Rel] [IsConverseWellFounded _ M.Rel] :
@@ -142,7 +148,7 @@ end Verbrugge
 
 /-! ### Soundness -/
 
-namespace Logic.ofAxioms
+namespace Logic.ofILAxioms
 
 open Verbrugge Verbrugge.Model Verbrugge.Model.World
 
@@ -151,7 +157,7 @@ variable {κ α : Type*} [Nonempty κ] {M : Model κ α} {𝔸 : FormulaSet α} 
 /-- - [JMMV20, Theorem 3.2]
 - [Mas20, §6.2]
 -/
-theorem sound_verbrugge [M.IsIL] (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : ofAxioms 𝔸 ⊢ A) : M ⊧ A := by
+theorem sound_verbrugge [M.IsIL] (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : ofILAxioms 𝔸 ⊢ A) : M ⊧ A := by
   intro x;
   induction h generalizing x with
   | axm hA => exact h𝔸 _ hA x;
@@ -174,8 +180,8 @@ theorem sound_verbrugge [M.IsIL] (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : ofAxioms
     use ⋃ v ∈ V, Z v;
     and_intros;
     · exact s_trans Z SxyV SxZ;
-    · simp only [Set.mem_iUnion];
-      rintro z ⟨v, hv, hz⟩;
+    · intro z hz;
+      obtain ⟨v, hv, hz⟩ := Set.mem_iUnion₂.mp hz;
       exact hZ v hv z hz;
   | axiomJ3 =>
     intro hx y Rxy hy;
@@ -202,7 +208,7 @@ theorem sound_verbrugge [M.IsIL] (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : ofAxioms
     · simpa;
   | _ => grind;
 
-end Logic.ofAxioms
+end Logic.ofILAxioms
 
 /-! ### Veltman models as generalised Veltman models -/
 
@@ -242,13 +248,12 @@ instance [M.IsIL] : M.toVerbrugge.IsIL where
     rintro w u V Z ⟨-, v, hv, Suv⟩ hZ;
     obtain ⟨hZv, z, hz, Svz⟩ := hZ v hv;
     constructor;
-    · simp only [Set.mem_iUnion];
-      rintro y ⟨v', hv', hy⟩;
+    · intro y hy;
+      obtain ⟨v', hv', hy⟩ := Set.mem_iUnion₂.mp hy;
       exact (hZ v' hv').1 y hy;
     · use z;
       and_intros;
-      · simp only [Set.mem_iUnion];
-        use v;
+      · exact Set.mem_iUnion₂.mpr ⟨v, hv, hz⟩;
       · exact s_trans Suv Svz;
   s_of_rel := by
     intro w u v Rwu Ruv;
@@ -350,13 +355,16 @@ variable {σ : M.Strategy} {H H₁ H₂ : List (Set M.World)}
 /-- The strategy `σ` continued after the history `H`. -/
 def shift (σ : M.Strategy) (H : List (Set M.World)) : M.Strategy := fun Y ↦ σ (Y ++ H)
 
-@[simp] lemma shift_apply {Y : List (Set M.World)} : σ.shift H Y = σ (Y ++ H) := rfl
+@[simp]
+lemma shift_apply {Y : List (Set M.World)} : σ.shift H Y = σ (Y ++ H) := rfl
 
-@[simp] lemma shift_nil : σ.shift [] = σ := by
+@[simp]
+lemma shift_nil : σ.shift [] = σ := by
   funext Y;
   simp;
 
-@[simp] lemma shift_shift : (σ.shift H₁).shift H₂ = σ.shift (H₂ ++ H₁) := by
+@[simp]
+lemma shift_shift : (σ.shift H₁).shift H₂ = σ.shift (H₂ ++ H₁) := by
   funext Y;
   simp;
 
@@ -388,9 +396,11 @@ section Strategy
 
 variable {x u w : M.World} {σ : M.Strategy} {H H₁ H₂ : List (Set M.World)} {G : Set M.World}
 
-@[simp] lemma isPlay_nil : M.IsPlay x σ [] := trivial
+@[simp]
+lemma isPlay_nil : M.IsPlay x σ [] := trivial
 
-@[simp] lemma isPlay_cons {Z : Set M.World} : M.IsPlay x σ (Z :: H) ↔ M.IsPlay x σ H ∧ σ H ≺[x] Z :=
+@[simp]
+lemma isPlay_cons {Z : Set M.World} : M.IsPlay x σ (Z :: H) ↔ M.IsPlay x σ H ∧ σ H ≺[x] Z :=
   Iff.rfl
 
 lemma isPlay_append : M.IsPlay x σ (H₂ ++ H₁) ↔ M.IsPlay x σ H₁ ∧ M.IsPlay x (σ.shift H₁) H₂ := by
@@ -420,7 +430,7 @@ lemma choose_mem_of_isPlay (hG : ∀ v ∈ G, ∀ Z, v ≺[w] Z → (Z ∩ G).No
   | cons Z H ih =>
     obtain ⟨hH, hZ⟩ := isPlay_cons.mp hH;
     have h := hG _ (ih hH) Z hZ;
-    simp only [Strategy.choose, h, ↓reduceDIte];
+    rw [Strategy.choose, dite_eq_left h];
     exact h.some_mem.2;
 
 end Strategy
@@ -479,9 +489,11 @@ noncomputable def successor (a : M.VeltmanWorld) (hu : a.world ≺ u)
 
 variable {a : M.VeltmanWorld} {hu : a.world ≺ u} {hτ : M.IsStrategy a.world u τ}
 
-@[simp] lemma successor_world : (a.successor hu hτ).world = u := rfl
+@[simp]
+lemma successor_world : (a.successor hu hτ).world = u := rfl
 
-@[simp] lemma successor_strategy_self : (a.successor hu hτ).strategy a.world = τ := by
+@[simp]
+lemma successor_strategy_self : (a.successor hu hτ).strategy a.world = τ := by
   simp [successor, (ConverseWellFounded.irrefl (r := M.Rel)).irrefl a.world];
 
 lemma rel_successor : Rel a (a.successor hu hτ) := by
@@ -587,8 +599,7 @@ theorem forces_toVeltman {a : M.VeltmanWorld} {A : Formula α} :
           exact hZG ⟨z, hz, rel_of_mem_of_s hZ hz, h⟩;
         choose! V hV hVB using hz;
         obtain ⟨y, hy, hyB⟩ := hv _ (s_trans V hZ hV);
-        simp only [Set.mem_iUnion] at hy;
-        obtain ⟨z, hz, hy⟩ := hy;
+        obtain ⟨z, hz, hy⟩ := Set.mem_iUnion₂.mp hy;
         exact hyB <| hVB z hz y hy;
       have hu' : u ∈ G := by
         constructor;

@@ -3,14 +3,13 @@ module
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
-public import AlphaCentauri.ToFoundation.FirstOrder.Semiformula
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 
 /-!
 # $\Delta_1$ definability of `ssnums`
 
-The code of `ssnums` as a function of its arity is $\Sigma_1$-definable, through the code of its
-list of conjuncts.
+The code of `ssnums` is $\Delta_1$-definable.
 -/
 
 @[expose] public section
@@ -55,10 +54,12 @@ noncomputable def ssnumsConjuncts.construction : PR.Construction V ssnumsConjunc
 /-- `ssnumsConjuncts k = ⟨ssnumsConjunct 0, …, ssnumsConjunct (k - 1)⟩`. -/
 noncomputable def ssnumsConjuncts (k : V) : V := ssnumsConjuncts.construction.result ![] k
 
-@[simp] lemma ssnumsConjuncts_zero : ssnumsConjuncts (0 : V) = 0 := by
+@[simp]
+lemma ssnumsConjuncts_zero : ssnumsConjuncts (0 : V) = 0 := by
   simp [ssnumsConjuncts, ssnumsConjuncts.construction]
 
-@[simp] lemma ssnumsConjuncts_succ (k : V) :
+@[simp]
+lemma ssnumsConjuncts_succ (k : V) :
     ssnumsConjuncts (k + 1) = concat (ssnumsConjuncts k) (ssnumsConjunct k) := by
   simp [ssnumsConjuncts, ssnumsConjuncts.construction]
 
@@ -71,7 +72,8 @@ instance ssnumsConjuncts.defined :
 instance ssnumsConjuncts.definable : 𝚺ᴬ₁-Function₁ (ssnumsConjuncts : V → V) :=
   ssnumsConjuncts.defined.to_definable
 
-@[simp] lemma len_ssnumsConjuncts (k : V) : len (ssnumsConjuncts k) = k := by
+@[simp]
+lemma len_ssnumsConjuncts (k : V) : len (ssnumsConjuncts k) = k := by
   induction k using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp
@@ -107,9 +109,9 @@ instance ssnumsCode.defined : 𝚺ᴬ₁-Function₁ (ssnumsCode : V → V) via 
 
 lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val⌝ := by
   unfold ssnums
-  rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-  rw [Sentence.quote_ex, Sentence.quote_and, Sentence.quote_and, Semisentence.quote_substs,
-    Semisentence.quote_substs, Semisentence.quote_conj]
+  rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma, Sentence.quote_ex, Sentence.quote_and,
+    Sentence.quote_and, Semisentence.quote_substs, Semisentence.quote_substs,
+    Semisentence.quote_conj]
   have hc : (matrixToVec fun i : Fin k ↦ (⌜(∃¹ ((nthDef.val : ArithmeticSemisentence 3) ⇜
       ![#0, #1, ↑(i : ℕ)] ⋏ (numeralGraph.val : ArithmeticSemisentence 2) ⇜
         ![#0, #i.succ.succ.succ.succ]) : ArithmeticSemisentence (k + 2 + 1))⌝ : V)) =
@@ -119,14 +121,13 @@ lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val
     constructor
     · simp
     · intro i
-      rw [nth_ssnumsConjuncts _ _ (by simp)]
-      rw [Sentence.quote_ex, Sentence.quote_and, Semisentence.quote_substs,
-        Semisentence.quote_substs]
+      rw [nth_ssnumsConjuncts _ _ (by simp), Sentence.quote_ex, Sentence.quote_and,
+        Semisentence.quote_substs, Semisentence.quote_substs]
       simp only [matrixToVec_succ, matrixToVec_nil, Matrix.vecHead, Matrix.vecTail,
         Function.comp_def, Matrix.cons_val_zero, Matrix.cons_val_succ, Semiterm.empty_quote_bvar,
         Semiterm.empty_quote_numeral, Fin.val_succ, ssnumsConjunct]
       have h : ((i : ℕ) : V) + 1 + 1 + 1 + 1 = (i : ℕ) + 4 := by
-        simp only [add_assoc]; norm_num
+        grind
       simp [h]
   rw [hc]
   simp only [matrixToVec_succ, matrixToVec_nil, Matrix.vecHead, Matrix.vecTail, Function.comp_def,

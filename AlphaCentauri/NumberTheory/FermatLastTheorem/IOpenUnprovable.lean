@@ -1,9 +1,8 @@
 module
 
-public import AlphaCentauri.Model.IntegerConstantPolynomial
-public import AlphaCentauri.Model.NonnegativePart
 public import AlphaCentauri.Model.OpenInduction
 public import AlphaCentauri.NumberTheory.FermatLastTheorem.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerConstantPolynomial
 public import AlphaCentauri.ToMathlib.OpenPredicate.PadicIntegralPolynomial
 public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
@@ -15,10 +14,7 @@ public import Mathlib.NumberTheory.Padics.Hensel
 /-!
 # Non-provability of Fermat's Last Theorem in $\mathsf{IOpen}$
 
-$\mathsf{IOpen}$ does not prove Fermat's Last Theorem for any exponent $n \ge 3$, and does not
-prove Case I of it for some exponent. A nonzero solution of $x^n + y^n = z^n$ in a discretely
-ordered ring is a counterexample to Fermat's Last Theorem in its non-negative part, and
-$\mathsf{IOpen}$ proves only the universal sentences true in every model of $\mathsf{ZR}$.
+$\mathsf{IOpen}$ does not prove Fermat's Last Theorem or its Case I.
 
 - [She64]
 - [Smi92b]
@@ -49,10 +45,10 @@ lemma not_provable_fermatLastTheoremCaseOne_IOpen_of_models_ZRing {M : Type} [OR
       models_of_provable hW hp
   let f : M →+* W :=
     { toFun := Θ
-      map_zero' := by simpa [Function.comp_def] using HomClass.func Θ Language.Zero.zero ![]
-      map_one' := by simpa [Function.comp_def] using HomClass.func Θ Language.One.one ![]
-      map_add' a b := by simpa [Function.comp_def] using HomClass.func Θ Language.Add.add ![a, b]
-      map_mul' a b := by simpa [Function.comp_def] using HomClass.func Θ Language.Mul.mul ![a, b] }
+      map_zero' := HomClass.map_zero Θ
+      map_one' := HomClass.map_one Θ
+      map_add' := HomClass.map_add Θ
+      map_mul' := HomClass.map_mul Θ }
   have e₁ : f x ^ n + f y ^ n = f z ^ n := by simpa using congrArg f h
   have e₂ : f x * f y * f z = f w * n + r := by simpa using congrArg f hxyz
   have := hC _ _ _ e₁
@@ -124,13 +120,13 @@ theorem not_provable_fermatLastTheorem_IOpen {n : ℕ} (hn : 3 ≤ n) :
     ring
 
 private lemma irreducible_X_pow_seven_sub_C : Irreducible (X ^ 7 - C (5 ^ 7 - 1 : ℚ)) := by
-  apply X_pow_sub_C_irreducible_of_prime (by decide : Nat.Prime 7)
+  apply irreducible_X_pow_sub_C_of_prime (by decide : Nat.Prime 7)
   intro b hb
   have hden : b.den = 1 := by
     have := Rat.den_pow b 7
     rw [hb] at this
     simpa using this.symm
-  rw [← Rat.coe_int_num_of_den_eq_one hden] at hb
+  rw [← Rat.intCast_num_of_den_eq_one hden] at hb
   have hn : b.num ^ 7 = 5 ^ 7 - 1 := by exact_mod_cast hb
   have h₁ : b.num < 5 := by
     by_contra h
@@ -142,18 +138,18 @@ private lemma irreducible_X_pow_seven_sub_C : Irreducible (X ^ 7 - C (5 ^ 7 - 1 
     omega
   omega
 
-private lemma exists_padicInt_pow_seven_eq [Fact (Nat.Prime 7)] :
+local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+
+private lemma exists_padicInt_pow_seven_eq :
     ∃ y : ℤ_[7], y ^ 7 = 5 ^ 7 - 1 ∧ (7 : ℤ_[7]) ∣ y - 4 := by
   have h₇ : ‖(7 : ℤ_[7])‖ = 7⁻¹ := by exact_mod_cast PadicInt.norm_p (p := 7)
   have hu (k : ℤ) (hk : ¬(7 : ℤ) ∣ k) : ‖(k : ℤ_[7])‖ = 1 :=
     le_antisymm (PadicInt.norm_le_one _)
       (not_lt.mp ((PadicInt.norm_int_lt_one_iff_dvd k).not.mpr hk))
   have e₁ : (X ^ 7 - C (5 ^ 7 - 1) : ℤ_[7][X]).eval 4 = 7 ^ 3 * ((-180 : ℤ) : ℤ_[7]) := by
-    simp only [eval_sub, eval_pow, eval_X, eval_C]
     norm_num
   have e₂ : (derivative (X ^ 7 - C (5 ^ 7 - 1) : ℤ_[7][X])).eval 4 = 7 * ((4096 : ℤ) : ℤ_[7]) := by
     rw [derivative_sub, derivative_X_pow, derivative_C, sub_zero]
-    simp
     norm_num
   have hd : ‖(derivative (X ^ 7 - C (5 ^ 7 - 1) : ℤ_[7][X])).eval 4‖ = 7⁻¹ := by
     rw [e₂, norm_mul, h₇, hu _ (by decide), mul_one]
@@ -161,7 +157,7 @@ private lemma exists_padicInt_pow_seven_eq [Fact (Nat.Prime 7)] :
     change ‖eval 4 _‖ < ‖eval 4 _‖ ^ 2
     rw [hd, e₁, norm_mul, norm_pow, h₇, hu _ (by decide)]
     norm_num
-  simp only [coe_aeval_eq_eval] at hy hy₄
+  rw [coe_aeval_eq_eval] at hy hy₄
   rw [hd] at hy₄
   use y
   and_intros
@@ -174,7 +170,6 @@ $\mathsf{IOpen}$ has $x^7 + y^7 = z^7$ with $x y z \equiv 6 \pmod 7$.
 - [Wil78, Lemma 3.2] -/
 theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
     𝗜𝗢𝗽𝗲𝗻 ⊬ Arithmetic.fermatLastTheoremCaseOne 7 := by
-  have : Fact (Nat.Prime 7) := ⟨by decide⟩
   obtain ⟨y₀, hy₀, t, ht⟩ := exists_padicInt_pow_seven_eq
   have hy₀' : (y₀ : ℚ_[7]) ^ 7 = 5 ^ 7 - 1 := by
     have := congrArg ((↑) : ℤ_[7] → ℚ_[7]) hy₀
@@ -236,7 +231,7 @@ theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
   have hw : 0 ≤ w := by
     have ha : 5 * s / 7 ≠ 0 := by positivity
     rw [LeadingCoeffOrder.nonneg_iff]
-    simp only [w]
+    change 0 ≤ (C (5 * s / 7) * Polynomial.X ^ 3 - C (6 / 7) : Polynomial ℚ⟮σ⟯).leadingCoeff
     rw [leadingCoeff_sub_of_degree_lt, leadingCoeff_C_mul_X_pow]
     · positivity
     · rw [degree_C_mul_X_pow 3 ha]

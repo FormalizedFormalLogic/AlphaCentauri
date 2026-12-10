@@ -118,6 +118,24 @@ def relationsFrom (adj : Std.HashMap String (Array (String × EdgeType))) (src :
       pending := pending.push (w, t.comp u)
   return found
 
+/--
+`es` together with `T ∪ U ⪯ S` for every theory `S` that `es` makes stronger than both `T` and `U`,
+for each union given in `unions` as `(T ∪ U, T, U)`.
+-/
+partial def withUnions (es : Edges) (unions : Array (String × String × String)) : Edges :=
+  let adj := adjacency es
+  let vertices := es.fold (init := (∅ : Std.HashSet String)) fun vs e =>
+    (vs.insert e.src).insert e.dst
+  let above (t : String) : Std.HashSet String :=
+    (relationsFrom adj t).fold (init := {t}) fun vs v _ => vs.insert v
+  let new := unions.flatMap fun (u, t₁, t₂) =>
+    let (a₁, a₂, b) := (above t₁, above t₂, above u)
+    vertices.toArray.filterMap fun s => do
+      guard <| a₁.contains s && a₂.contains s && !b.contains s
+      return ⟨u, s, .sub⟩
+  -- The edges added put the unions below more theories, and so possibly other unions too.
+  if new.isEmpty then es else withUnions (es.insertMany new) unions
+
 /-- Names are listed shortest first, so that a theory's own notation comes before an unfolding. -/
 def nameLt (a b : String) : Bool := a.length < b.length || (a.length == b.length && a < b)
 

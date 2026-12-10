@@ -9,10 +9,7 @@ public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Coding
 /-!
 # Computability of `ONote` comparison
 
-Mathlib proves that `ONote.cmp` computes the order on Cantor normal forms
-(`NONote.cmp_compares`) but packages it neither as `Primcodable` nor as `Computable`. This module
-supplies a structural `Primcodable ONote` instance, and shows the order pulled back to `ℕ` along
-the structural coding `natCode` to be recursively enumerable.
+Computability of the order on Cantor normal forms.
 -/
 
 @[expose] public section
@@ -30,11 +27,12 @@ private lemma encodeONote_decodeONote (n : ℕ) : encodeONote (decodeONote n) = 
     simp +arith +decide [encodeONote, ih _ (Nat.lt_succ_of_le (Nat.unpair_left_le _)),
       ih _ (Nat.lt_succ_of_le (Nat.unpair_right_le _ |> le_trans <| Nat.unpair_right_le _))]
 
-@[simp] private lemma decode_eq (n : ℕ) :
-    (Encodable.decode n : Option ONote) = some (decodeONote n) := by
+@[simp]
+private lemma decode_eq (n : ℕ) : (Encodable.decode n : Option ONote) = some (decodeONote n) := by
   rfl
 
-@[simp] private lemma encode_eq (x : ONote) : Encodable.encode x = encodeONote x := by
+@[simp]
+private lemma encode_eq (x : ONote) : Encodable.encode x = encodeONote x := by
   rfl
 
 private lemma encode_decode_eq (n : ℕ) :
@@ -60,16 +58,19 @@ lemma computable_decodeONote : Computable decodeONote := by
 
 /-! ### Ordering encoded as `ℕ` (lt = 0, eq = 1, gt = 2) -/
 
-@[grind =] private def ordCode : Ordering → ℕ
+@[grind =]
+private def ordCode : Ordering → ℕ
   | Ordering.lt => 0
   | Ordering.eq => 1
   | Ordering.gt => 2
 
 /-- `ℕ`-level version of `Ordering.then`. -/
-@[grind =] private def thenNat (a b : ℕ) : ℕ := if a = 1 then b else a
+@[grind =]
+private def thenNat (a b : ℕ) : ℕ := if a = 1 then b else a
 
 /-- `ℕ`-level version of `_root_.cmp` on `ℕ`, returning an `ordCode`. -/
-@[grind =] private def cmpNat (a b : ℕ) : ℕ := if a < b then 0 else if a = b then 1 else 2
+@[grind =]
+private def cmpNat (a b : ℕ) : ℕ := if a < b then 0 else if a = b then 1 else 2
 
 private lemma ordCode_then (o p : Ordering) :
     ordCode (o.then p) = thenNat (ordCode o) (ordCode p) := by
@@ -94,15 +95,20 @@ private def cmpNV (m : ℕ) : ℕ :=
   cmpNat ((Nat.unpair (Nat.unpair ((Nat.unpair m).1 - 1)).2).1 + 1)
          ((Nat.unpair (Nat.unpair ((Nat.unpair m).2 - 1)).2).1 + 1)
 
-@[primrec] private lemma primrec_cmpIdxE : Primrec cmpIdxE := by unfold cmpIdxE; primrec
+@[primrec]
+private lemma primrec_cmpIdxE : Primrec cmpIdxE := by unfold cmpIdxE; primrec
 
-@[primrec] private lemma primrec_cmpIdxA : Primrec cmpIdxA := by unfold cmpIdxA; primrec
+@[primrec]
+private lemma primrec_cmpIdxA : Primrec cmpIdxA := by unfold cmpIdxA; primrec
 
-@[primrec] private lemma primrec_thenNat : Primrec₂ thenNat := by unfold thenNat; primrec
+@[primrec]
+private lemma primrec_thenNat : Primrec₂ thenNat := by unfold thenNat; primrec
 
-@[primrec] private lemma primrec_cmpNat : Primrec₂ cmpNat := by unfold cmpNat; primrec
+@[primrec]
+private lemma primrec_cmpNat : Primrec₂ cmpNat := by unfold cmpNat; primrec
 
-@[primrec] private lemma primrec_cmpNV : Primrec cmpNV := by unfold cmpNV; primrec
+@[primrec]
+private lemma primrec_cmpNV : Primrec cmpNV := by unfold cmpNV; primrec
 
 /-- Step function for the strong recursion computing `ordCode ∘ cmp`. -/
 private def cmpStep (L : List ℕ) : Option ℕ :=
@@ -143,8 +149,7 @@ private lemma cmpStep_spec (m : ℕ) : cmpStep ((List.range m).map Cnat) = some 
   · simp [Cnat, n, decodeONote, ONote.cmp, ordCode]
   · rw [List.getElem?_range, List.getElem?_range] <;> norm_num [n]
     · unfold Cnat
-      rw [n]
-      rw [decodeONote, decodeONote]
+      rw [n, decodeONote, decodeONote]
       simp +decide only [Nat.unpair_pair, ONote.cmp, ordCode_then, ordCode_cmp, PNat.mk_coe]
     · rw [← Nat.pair_unpair m, n]
       have e1 := Nat.unpair_left_le x
@@ -186,9 +191,11 @@ private def nfTB (c : ℕ) : Bool :=
   if nfIdxA c = 0 then true
   else decide (Cnat (Nat.pair (Nat.unpair (nfIdxA c - 1)).1 (nfIdxE c)) = 0)
 
-@[primrec] private lemma primrec_nfIdxE : Primrec nfIdxE := by unfold nfIdxE; primrec
+@[primrec]
+private lemma primrec_nfIdxE : Primrec nfIdxE := by unfold nfIdxE; primrec
 
-@[primrec] private lemma primrec_nfIdxA : Primrec nfIdxA := by unfold nfIdxA; primrec
+@[primrec]
+private lemma primrec_nfIdxA : Primrec nfIdxA := by unfold nfIdxA; primrec
 
 private lemma computable_nfTB : Computable nfTB := by
   have hidx : Primrec (fun c : ℕ => Nat.pair (Nat.unpair (nfIdxA c - 1)).1 (nfIdxE c)) := by
@@ -294,8 +301,7 @@ private lemma nf_decode_enc : (decodeONote (enc a)).NF := by
 private lemma enc_injective : Function.Injective enc := by
   intro a b hab
   apply_fun decodeONote at hab
-  have h_eq : (natCode a).1 = (natCode b).1 := by
-    grind +suggestions
+  have h_eq : (natCode a).1 = (natCode b).1 := by simpa [decodeONote_enc] using hab
   exact natCode.injective (Subtype.ext h_eq)
 
 private lemma enc_surjOn {n : ℕ} (h : (decodeONote n).NF) : ∃ a, enc a = n := by
@@ -381,8 +387,8 @@ private lemma countNF_enc : countNF (enc a) = a := by
   rw [Finset.card_image_of_injective _ enc_injective] at h_card
   aesop
 
-@[grind =] private lemma countNF_succ (n : ℕ) :
-    countNF (n + 1) = countNF n + (if Nfb n then 1 else 0) := by
+@[grind =]
+private lemma countNF_succ (n : ℕ) : countNF (n + 1) = countNF n + (if Nfb n then 1 else 0) := by
   have h_filter : List.filter (fun k => Nfb k) (List.range (n + 1)) =
       List.filter (fun k => Nfb k) (List.range n) ++ if Nfb n then [n] else [] := by
     simp +decide [List.range_succ]
@@ -394,8 +400,7 @@ private lemma countNF_mono : Monotone countNF :=
   monotone_nat_of_le_succ (by simp +decide [countNF_succ])
 
 private lemma lt_countNF_succ_enc : a < countNF (enc a + 1) := by
-  rw [countNF_succ]
-  rw [countNF_enc, ite_eq_left (Nfb_enc a)]; linarith
+  rw [countNF_succ, countNF_enc, ite_eq_left (Nfb_enc a)]; linarith
 
 private lemma exists_count : ∃ n, a < countNF (n + 1) := ⟨enc a, lt_countNF_succ_enc a⟩
 

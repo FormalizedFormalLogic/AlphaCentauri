@@ -1,19 +1,12 @@
 module
 
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.HFS.CourseOfValues
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.HFS.PRF
 public import Foundation.FirstOrder.Arithmetic.HFS.Fixpoint
 
 /-!
 # Fixpoint construction in models of $\mathsf{EA}$
 
-The file `Foundation/FirstOrder/Arithmetic/HFS/Fixpoint.lean` on inductively defined sets in
-models of $\mathsf{I}\Sigma_1$, ported to models of $\mathsf{EA}$. The operator is required to be
-locally $\Delta_0$; the stages `limSeq` are then given by bounded primitive recursion, and the
-formulas of Foundation's `Fixpoint.Blueprint` define them. For strongly finite operators the
-fixpoint is locally $\Delta_0$, is a fixed point of the operator, and satisfies induction on
-locally $\Delta_0$ predicates. For operators that are only finite, a premise is reached at a
-stage that has to be given explicitly.
+Inductively defined sets in models of $\mathsf{EA}$.
 
 - [HP98, §V.3]
 -/
@@ -27,7 +20,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {ih m s u x S : V}
 
 namespace Fixpoint
 
@@ -79,13 +72,13 @@ noncomputable def succ (s ih : V) : V := Classical.choose! (c.succ_existsUnique 
 
 variable {v}
 
-lemma mem_succ_iff {s ih x : V} : x ∈ c.succ v s ih ↔ x ≤ s ∧ c.Φ v {z | z ∈ ih} x :=
+lemma mem_succ_iff : x ∈ c.succ v s ih ↔ x ≤ s ∧ c.Φ v {z | z ∈ ih} x :=
   Classical.choose!_spec (c.succ_existsUnique v s ih) x
 
 lemma succ_lt_exp (s ih : V) : c.succ v s ih < Exp.exp (s + 1) :=
   lt_exp_iff.mpr fun _ hj ↦ lt_succ_iff_le.mpr (c.mem_succ_iff.mp hj).1
 
-private lemma succ_graph {u s ih : V} :
+private lemma succ_graph :
     u = c.succ v s ih ↔ ∀ x < u + (s + 1), x ∈ u ↔ x ≤ s ∧ c.Φ v {z | z ∈ ih} x :=
   ⟨by rintro rfl x _; simp [mem_succ_iff], by
     intro h; apply mem_ext
@@ -96,7 +89,6 @@ private lemma succ_graph {u s ih : V} :
       exact h x (lt_of_lt_of_le (lt_succ_iff_le.mpr (c.mem_succ_iff.mp hx).1)
         (by simp)) |>.mpr (c.mem_succ_iff.mp hx)⟩
 
-set_option linter.flexible false in
 lemma succ_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v : Fin (k + 2) → V ↦ c.succ (v ·.succ.succ) (v 1) (v 0)) φ.succDef :=
   .mk fun v ↦ by
@@ -155,7 +147,8 @@ noncomputable def limSeq (s : V) : V := c.prConstruction.result v s
 
 variable {v}
 
-@[simp] lemma limSeq_zero : c.limSeq v 0 = ∅ := by simp [limSeq, prConstruction]
+@[simp]
+lemma limSeq_zero : c.limSeq v 0 = ∅ := by simp [limSeq, prConstruction]
 
 lemma limSeq_succ (s : V) : c.limSeq v (s + 1) = c.succ v s (c.limSeq v s) := by
   simp [limSeq, prConstruction]
@@ -164,7 +157,8 @@ lemma termSet_defined :
     𝚺ᴬ₁.DefinedFunction (fun v ↦ c.limSeq (v ·.succ) (v 0)) φ.limSeqDef := .mk fun v ↦ by
   simp [c.prConstruction.result_defined_iff, Arithmetic.Fixpoint.Blueprint.limSeqDef]; rfl
 
-@[simp] lemma eval_limSeqDef (v : Fin (k + 2) → V) :
+@[simp]
+lemma eval_limSeqDef (v : Fin (k + 2) → V) :
     φ.limSeqDef.val.Evalb v ↔ v 0 = c.limSeq (v ·.succ.succ) (v 1) := c.termSet_defined.iff
 
 lemma limSeq_locallyDelta0 :
@@ -175,11 +169,10 @@ private lemma limSeq_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta
     LocallyDelta0Function fun w : Fin n → V ↦ c.limSeq v (f w) := by
   simpa using c.limSeq_locallyDelta0.comp_cons hf fun j ↦ LocallyDelta0Function.const (v j)
 
-lemma mem_limSeq_succ_iff {x s : V} :
-    x ∈ c.limSeq v (s + 1) ↔ x ≤ s ∧ c.Φ v {z | z ∈ c.limSeq v s} x := by
+lemma mem_limSeq_succ_iff : x ∈ c.limSeq v (s + 1) ↔ x ≤ s ∧ c.Φ v {z | z ∈ c.limSeq v s} x := by
   simp [limSeq_succ, mem_succ_iff]
 
-lemma limSeq_cumulative {s s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s' := by
+lemma limSeq_cumulative {s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s' := by
   have hR : LocallyDelta0 fun y : Fin 2 → V ↦ c.limSeq v (y 0) ⊆ c.limSeq v (y 1) := by
     exact ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ y 0 ⊆ y 1)
       (by definability)).comp₂ (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
@@ -198,8 +191,7 @@ lemma limSeq_cumulative {s s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s'
       exact c.mem_limSeq_succ_iff.mpr ⟨le_trans hu hs, c.monotone (fun z hz ↦ ih s hs hz) Hu⟩
   exact this s' s
 
-lemma mem_limSeq_self [c.StrongFinite] {u s : V} :
-    u ∈ c.limSeq v s → u ∈ c.limSeq v (u + 1) := by
+lemma mem_limSeq_self [c.StrongFinite] : u ∈ c.limSeq v s → u ∈ c.limSeq v (u + 1) := by
   have hR : LocallyDelta0 fun y : Fin 2 → V ↦
       y 1 ∈ c.limSeq v (y 0) → y 1 ∈ c.limSeq v (y 1 + 1) := by
     exact ((LocallyDelta0.of_definable (R := fun y : Fin 3 → V ↦ y 0 ∈ y 1 → y 0 ∈ y 2)
@@ -219,10 +211,10 @@ lemma mem_limSeq_self [c.StrongFinite] {u s : V} :
     have : c.Φ v {z | z ∈ c.limSeq v t ∧ z < u} u := StrongFinite.strong_finite Hu
     have : c.Φ v {z | z ∈ c.limSeq v u} u :=
       c.monotone (by
-        simp only [Set.ofPred_subset_ofPred, and_imp]
-        intro z hz hzu
-        exact c.limSeq_cumulative (succ_le_iff_lt.mpr hzu)
-          (ih z hzu t (le_trans (by simp) ht) hz))
+        apply Set.ofPred_subset_ofPred.mpr
+        intro z hz
+        exact c.limSeq_cumulative (succ_le_iff_lt.mpr hz.2)
+          (ih z hz.2 t (le_trans (by simp) ht) hz.1))
         this
     exact c.mem_limSeq_succ_iff.mpr ⟨by rfl, this⟩
   exact this u s le_rfl
@@ -235,33 +227,34 @@ def Fixpoint (x : V) : Prop := ∃ s, x ∈ c.limSeq v s
 
 variable {v}
 
-lemma fixpoint_iff [c.StrongFinite] {x : V} : c.Fixpoint v x ↔ x ∈ c.limSeq v (x + 1) :=
+lemma fixpoint_iff [c.StrongFinite] : c.Fixpoint v x ↔ x ∈ c.limSeq v (x + 1) :=
   ⟨by rintro ⟨s, hs⟩; exact c.mem_limSeq_self hs, fun h ↦ ⟨x + 1, h⟩⟩
 
-lemma fixpoint_iff_succ {x : V} : c.Fixpoint v x ↔ ∃ u, x ∈ c.limSeq v (u + 1) :=
+lemma fixpoint_iff_succ : c.Fixpoint v x ↔ ∃ u, x ∈ c.limSeq v (u + 1) :=
   ⟨by
     rintro ⟨u, h⟩
     rcases zero_or_succ u with (rfl | ⟨u, rfl⟩)
     · simp at h
     · exact ⟨u, h⟩, by rintro ⟨u, h⟩; exact ⟨u + 1, h⟩⟩
 
-lemma case_mp {x : V} : c.Fixpoint v x → c.Φ v {z | c.Fixpoint v z} x := by
+lemma case_mp : c.Fixpoint v x → c.Φ v {z | c.Fixpoint v z} x := by
   intro h
   obtain ⟨u, hu⟩ := c.fixpoint_iff_succ.mp h
   have : c.Φ v {z | z ∈ c.limSeq v u} x := (c.mem_limSeq_succ_iff.mp hu).2
   exact c.monotone (C' := {z | c.Fixpoint v z}) (fun _ hx ↦ ⟨u, hx⟩) this
 
 /-- A point whose premises below `m` all appear by the stage `S` belongs to the fixpoint. -/
-lemma case_mpr_of_stage {x m S : V} (hΦ : c.Φ v {z | c.Fixpoint v z ∧ z < m} x)
+lemma case_mpr_of_stage (hΦ : c.Φ v {z | c.Fixpoint v z ∧ z < m} x)
     (hS : ∀ z < m, c.Fixpoint v z → z ∈ c.limSeq v S) : c.Fixpoint v x := by
   have : c.Φ v {z | z ∈ c.limSeq v S} x :=
-    c.monotone (C' := {z | z ∈ c.limSeq v S}) (fun z hz ↦ hS z hz.2 hz.1) hΦ
+    c.monotone (C := {z | c.Fixpoint v z ∧ z < m}) (C' := {z | z ∈ c.limSeq v S})
+      (fun z hz ↦ hS z hz.2 hz.1) hΦ
   use max S x + 1
   exact c.mem_limSeq_succ_iff.mpr
     ⟨by simp, c.monotone (C' := {z | z ∈ c.limSeq v (max S x)})
       (fun _ hz ↦ c.limSeq_cumulative (by simp) hz) this⟩
 
-theorem case [c.StrongFinite] {x : V} : c.Fixpoint v x ↔ c.Φ v {z | c.Fixpoint v z} x := by
+theorem case [c.StrongFinite] : c.Fixpoint v x ↔ c.Φ v {z | c.Fixpoint v z} x := by
   constructor
   · exact c.case_mp
   · intro hx
@@ -273,7 +266,8 @@ lemma fixpoint_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.Fixpoint (v ·.succ) (v
   .mk fun v ↦ by
   simp [Arithmetic.Fixpoint.Blueprint.fixpointDef, c.eval_limSeqDef]; rfl
 
-@[simp] lemma eval_fixpointDef (v : Fin (k + 1) → V) :
+@[simp]
+lemma eval_fixpointDef (v : Fin (k + 1) → V) :
     φ.fixpointDef.val.Evalb v ↔ c.Fixpoint (v ·.succ) (v 0) := c.fixpoint_defined.iff
 
 lemma fixpoint_definedΔ₁ [c.StrongFinite] :
@@ -281,7 +275,8 @@ lemma fixpoint_definedΔ₁ [c.StrongFinite] :
   ⟨by intro v; simp [Arithmetic.Fixpoint.Blueprint.fixpointDefΔ₁, c.eval_limSeqDef],
    by intro v; simp [Arithmetic.Fixpoint.Blueprint.fixpointDefΔ₁, c.eval_limSeqDef, fixpoint_iff]⟩
 
-@[simp] lemma eval_fixpointDefΔ₁ [c.StrongFinite] (v : Fin (k + 1) → V) :
+@[simp]
+lemma eval_fixpointDefΔ₁ [c.StrongFinite] (v : Fin (k + 1) → V) :
     φ.fixpointDefΔ₁.val.Evalb v ↔ c.Fixpoint (v ·.succ) (v 0) := c.fixpoint_definedΔ₁.iff
 
 lemma fixpoint_locallyDelta0 [c.StrongFinite] :

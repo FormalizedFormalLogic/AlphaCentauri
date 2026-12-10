@@ -5,10 +5,7 @@ public import AlphaCentauri.Bootstrapping.Interpretability.Soundness
 /-!
 # The composite table
 
-For a table `tbl₁` of a translation of $L_2$ into $L_1$ and a table `tbl₂` of a translation of
-$L_3$ into $L_2$, the composite table has as domain formula the conjunction of the domain formula
-of `tbl₁` and the translation along `tbl₁` of the domain formula of `tbl₂`, and as the entries of
-the symbols the translations along `tbl₁` of the entries of `tbl₂`.
+The table of the composite of two translations.
 -/
 
 @[expose] public section
@@ -66,15 +63,18 @@ instance translateVec.defined :
 instance translateVec.definable : 𝚺ᴬ₁-Function₃[V] translateVec L₁ L₂ :=
   translateVec.defined.to_definable
 
-@[simp] lemma translateVec_zero (tbl u : V) : translateVec L₁ L₂ tbl u 0 = 0 := by
+@[simp]
+lemma translateVec_zero (tbl u : V) : translateVec L₁ L₂ tbl u 0 = 0 := by
   simp [translateVec, translateVec.construction]
 
-@[simp] lemma translateVec_succ (tbl u k : V) :
+@[simp]
+lemma translateVec_succ (tbl u k : V) :
     translateVec L₁ L₂ tbl u (k + 1) =
       concat (translateVec L₁ L₂ tbl u k) (translate L₁ L₂ tbl u.[k]) := by
   simp [translateVec, translateVec.construction]
 
-@[simp] lemma len_translateVec (tbl u k : V) : len (translateVec L₁ L₂ tbl u k) = k := by
+@[simp]
+lemma len_translateVec (tbl u k : V) : len (translateVec L₁ L₂ tbl u k) = k := by
   induction k using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp
@@ -107,28 +107,25 @@ lemma tableFunc_compTable {tbl₁ tbl₂ k f : V} (h : ⟪k, f⟫ < len tbl₂.[
 
 variable {L₃ : Language} [L₂.Eq] [L₃.Encodable] [L₃.LORDefinable] {tbl₁ tbl₂ : V}
 
+omit [L₂.Eq] in
+lemma IsTable.isSemisentence_translate {n p : V} (hT : IsTable L₁ L₂ tbl₁)
+    (hp : L₂.IsSemisentence n p) :
+    L₁.IsSemisentence n (translate L₁ L₂ tbl₁ p) :=
+  .of_shift_eq (IsSemiformula.translate hT hp.isSemiformula)
+    (by rw [← translate_shift hT hp.isSemiformula, hp.shift_eq])
+
 /-- The composite of two tables is a table. -/
 lemma IsTable.compTable (hT₁ : IsTable L₁ L₂ tbl₁) (hT₂ : IsTable L₂ L₃ tbl₂) :
     IsTable L₁ L₃ (compTable L₁ L₂ tbl₁ tbl₂) where
   domain := by
     rw [tableDomain_compTable]
-    simp [hT₁.domain, IsSemiformula.translate hT₁ hT₂.domain]
-  domain_shift := by
-    rw [tableDomain_compTable]
-    simp [hT₁.domain.isUFormula, (IsSemiformula.translate hT₁ hT₂.domain).isUFormula,
-      ← translate_shift hT₁ hT₂.domain, hT₁.domain_shift, hT₂.domain_shift]
+    simp [hT₁.domain, hT₁.isSemisentence_translate hT₂.domain]
   rel h := by
     rw [tableRel_compTable (hT₂.lt_len_rel h)]
-    exact IsSemiformula.translate hT₁ (hT₂.rel h)
-  rel_shift h := by
-    rw [tableRel_compTable (hT₂.lt_len_rel h), ← translate_shift hT₁ (hT₂.rel h),
-      hT₂.rel_shift h]
+    exact hT₁.isSemisentence_translate (hT₂.rel h)
   func h := by
     rw [tableFunc_compTable (hT₂.lt_len_func h)]
-    exact IsSemiformula.translate hT₁ (hT₂.func h)
-  func_shift h := by
-    rw [tableFunc_compTable (hT₂.lt_len_func h), ← translate_shift hT₁ (hT₂.func h),
-      hT₂.func_shift h]
+    exact hT₁.isSemisentence_translate (hT₂.func h)
 
 end compTable
 

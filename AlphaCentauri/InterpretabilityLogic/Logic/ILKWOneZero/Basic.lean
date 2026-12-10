@@ -5,9 +5,6 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 
 /-!
 # The logic $\mathbf{ILKW1}^0$
-
-The extension of $\mathbf{IL}$ by the principle $\mathsf{KW1}^0$, which is equivalent to
-$\mathbf{ILKW2}$.
 -/
 
 @[expose] public section
@@ -19,17 +16,18 @@ open Entailment Formula
 variable {α : Type*}
 
 /-- - [Sve91] -/
-abbrev Logic.ILKW1Zero : Logic α := Logic.ofAxioms {Axioms.KW1Zero A B | (A) (B)}
+abbrev Logic.ILKW1Zero : Logic α := Logic.ofILAxioms {Axioms.KW1Zero A B | (A) (B)}
 
 notation "𝐈𝐋𝐊𝐖𝟏⁰" => Logic.ILKW1Zero
 
 namespace Logic
 
-open ofAxioms
+open ofILAxioms
 
 variable {A B C : Formula α}
 
-@[simp] lemma ILKW1Zero.axiomKW1Zero : 𝐈𝐋𝐊𝐖𝟏⁰ ⊢ Axioms.KW1Zero A B := axm ⟨A, B, rfl⟩
+@[simp]
+lemma ILKW1Zero.axiomKW1Zero : 𝐈𝐋𝐊𝐖𝟏⁰ ⊢ Axioms.KW1Zero A B := axm ⟨A, B, rfl⟩
 
 lemma ILKW1Zero.axiomKW2 : 𝐈𝐋𝐊𝐖𝟏⁰ ⊢ Axioms.KW2 A B := by
   have h : 𝐈𝐋𝐊𝐖𝟏⁰ ⊢ A ▷ ◇B 🡒 (B ⋏ A) ▷ ◇B := rhd_anti_left and₂;

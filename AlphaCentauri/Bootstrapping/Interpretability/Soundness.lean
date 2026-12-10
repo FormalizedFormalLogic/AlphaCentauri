@@ -7,25 +7,15 @@ public import AlphaCentauri.Bootstrapping.Proof.CutFree
 public import AlphaCentauri.Bootstrapping.Proof.Deduction
 public import AlphaCentauri.Bootstrapping.Proof.ExistsElimination
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Equality
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ProvableIff
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
 # Internal soundness of a translation
 
-Along a table of a direct translation, the translations of `φ[t]` and of `φ[&b]` are provably
-equivalent under the hypotheses `substHyp`, for every formula `φ`. Translated derivability is
-closed under the existential rule: for `^∃ p ∈ Γ` and a closed term `t`, the translated
-derivability of `Γ` follows from that of `insert (substs1 t p) Γ`. Every set of $L_2$-formulas
-derivable in a theory `S'` is translated derivable in `S`, provided the $\Delta_1$ axioms of `S'`
-are provable in `S` after translation. Consequently, provability of formula codes is transferred
-along a translation, and so is consistency.
+Internal soundness of translations: provability and consistency transfer along them.
 -/
 
 @[expose] public section
@@ -172,12 +162,14 @@ lemma substs_rel_val {k : ℕ} (R : L₂.Rel k) {c v : V} (hc : IsSemiterm L₂ 
       subst L₂ ?[c] (^rel (k : V) ⌜R⌝ v) = (Semiformula.rel R u).val := by
   have hw : IsSemitermVec L₂ (1 : V) 0 ?[c] := by simp [hc]
   obtain ⟨u, hu⟩ := exists_termVec (IsSemitermVec.termSubstVec hw hv)
-  refine ⟨u, fun i ↦ ?_, ?_⟩
-  · rw [← nth_termSubstVec hv.isUTerm (by simp), ← hu]
+  use u
+  and_intros
+  · intro i
+    rw [← nth_termSubstVec hv.isUTerm (by simp), ← hu]
     simp
   · rw [substs_rel (codeIn_rel_quote R) hv.isUTerm, Semiformula.rel_val, hu]
 
-lemma derivable_iff_translate_rel (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+lemma derivable_iff_translate_rel (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b : V}
     (ht : IsSemiterm L₂ 0 t)
     {k : ℕ} (R : L₂.Rel k) {v : V} (hv : IsSemitermVec L₂ (k : V) 1 v) :
@@ -209,7 +201,7 @@ lemma isSemiformula_translate_subst (hT : IsTable L₁ L₂ tbl) {t q : V} (ht :
   IsSemiformula.translate hT (hq.subst h)
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
-lemma derivable_all_of_quantFresh (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+lemma derivable_all_of_quantFresh (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (hT : IsTable L₁ L₂ tbl) {t b q x : V} (ht : IsSemiterm L₂ 0 t) (hq : IsSemiformula L₂ 2 q)
     (hx : π₂(x - 1) = q)
     (ih : Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b
@@ -244,7 +236,7 @@ lemma derivable_all_of_quantFresh (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstr
     (by rw [e]; exact ih)
 
 theorem derivable_translateSubstEquiv
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b p : V}
     (ht : IsSemiterm L₂ 0 t) (hp : IsSemiformula L₂ 1 p) :
     Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b p) (substHyp L₁ L₂ tbl t b)) := by
@@ -369,7 +361,7 @@ lemma derivable_insert_translate_substs (hT : IsTable L₁ L₂ tbl) {t b p Θ :
       (insert (neg L₁ (substs1 L₁ (^&b) tbl.[0]))
         (insert (neg L₁ (substs1 L₁ (^&b) (varEqual L₁ L₂ tbl t))) Θ))) := by
   have hn₁ : IsFormula L₁ (neg L₁ (substs1 L₁ (^&b) tbl.[0])) :=
-    (IsSemiformula.substs1 (n := 0) (by simp) hT.domain).neg
+    (IsSemiformula.substs1 (n := 0) (by simp) hT.domain.isSemiformula).neg
   have hE : IsSemiformula L₁ 1 (varEqual L₁ L₂ tbl t) := by
     simpa using IsSemiformula.varEqual hT ht
   have hn₂ : IsFormula L₁ (neg L₁ (substs1 L₁ (^&b) (varEqual L₁ L₂ tbl t))) :=
@@ -384,14 +376,12 @@ lemma derivable_insert_translate_substs (hT : IsTable L₁ L₂ tbl) {t b p Θ :
     IsFormulaSet.insert_iff.mpr ⟨hn₁, IsFormulaSet.insert_iff.mpr ⟨hn₂, hΘ⟩⟩
   have hXs := Derivable.wk (IsFormulaSet.insert_iff.mpr ⟨hX', hs⟩) (by
     intro x hx
-    simp at hx ⊢
-    tauto) hX
+    grind [mem_bitInsert_iff]) hX
   have hIs := Derivable.wk (IsFormulaSet.insert_iff.mpr
     ⟨IsSemiformula.iff.mpr ⟨hX', hY'⟩, hs⟩) (by
     intro x hx
-    simp only [substHyp, mem_bitInsert_iff] at hx ⊢
     have := @hD x
-    grind) hI
+    grind [substHyp, mem_bitInsert_iff]) hI
   exact derivable_of_iff_mp (⟨_, hX'⟩ : Formula V L₁) ⟨_, hY'⟩ hIs hXs
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
@@ -400,7 +390,7 @@ lemma derivable_exs_body (hT : IsTable L₁ L₂ tbl) {p b s : V} (hs : IsFormul
     (hn : neg L₁ (substs1 L₁ (^&b) tbl.[0]) ∈ s)
     (hd : Derivable S (insert (translate L₁ L₂ tbl (substs1 L₂ (^&b) p)) s)) :
     Derivable S s := by
-  have hδ : IsSemiformula L₁ 1 tbl.[0] := hT.domain
+  have hδ : IsSemiformula L₁ 1 tbl.[0] := hT.domain.isSemiformula
   have hp' : IsSemiformula L₁ 1 (translate L₁ L₂ tbl p) := IsSemiformula.translate hT hp
   have hA : IsFormula L₁ (substs1 L₁ (^&b) tbl.[0]) := IsSemiformula.substs1 (n := 0) (by simp) hδ
   have hB : IsFormula L₁ (substs1 L₁ (^&b) (translate L₁ L₂ tbl p)) :=
@@ -421,8 +411,7 @@ lemma derivable_exs_body (hT : IsTable L₁ L₂ tbl) {p b s : V} (hs : IsFormul
     (mem_bitInsert_iff.mpr (Or.inr (mem_bitInsert_iff.mpr (Or.inr hn))))
   have d₂ := Derivable.wk (IsFormulaSet.insert_iff.mpr ⟨hB, hs'⟩) (by
     intro x hx
-    simp at hx ⊢
-    tauto) hd
+    grind [mem_bitInsert_iff]) hd
   have h₁ : Derivable S (insert (substs1 L₁ (^&b) (tbl.[0] ^⋏ translate L₁ L₂ tbl p)) s) := by
     rw [hmem]
     exact Derivable.and_m (mem_bitInsert_iff.mpr (Or.inl rfl)) d₁ d₂
@@ -430,13 +419,13 @@ lemma derivable_exs_body (hT : IsTable L₁ L₂ tbl) {p b s : V} (hs : IsFormul
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
 lemma derivable_neg_exs_definesElement
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p) (hT : IsTable L₁ L₂ tbl)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p) (hT : IsTable L₁ L₂ tbl)
     {t b Θ : V} (ht : IsSemiterm L₂ 0 t) (hΘ : IsFormulaSet L₁ Θ) (hsu : Θ ≤ b)
     (hpu : tbl.[0] ^⋏ varEqual L₁ L₂ tbl t ≤ b)
     (hd : Derivable S (insert (neg L₁ (substs1 L₁ (^&b) tbl.[0]))
       (insert (neg L₁ (substs1 L₁ (^&b) (varEqual L₁ L₂ tbl t))) Θ))) :
     Derivable S (insert (neg L₁ (^∃ (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t))) Θ) := by
-  have hδ : IsSemiformula L₁ 1 tbl.[0] := hT.domain
+  have hδ : IsSemiformula L₁ 1 tbl.[0] := hT.domain.isSemiformula
   have hE : IsSemiformula L₁ 1 (varEqual L₁ L₂ tbl t) := by
     simpa using IsSemiformula.varEqual hT ht
   have hn₁ : IsFormula L₁ (neg L₁ (substs1 L₁ (^&b) tbl.[0])) :=
@@ -459,7 +448,7 @@ lemma derivable_neg_exs_definesElement
   exact Derivable.neg_exs_of_fresh hS hsu hpu hp h₁
 
 lemma derivable_exs_definesElement
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t Θ : V}
     (ht : IsSemiterm L₂ 0 t)
     (hΘ : IsFormulaSet L₁ Θ) (hD : negDomSet L₁ tbl.[0] t ⊆ Θ) :
@@ -476,7 +465,7 @@ lemma derivable_exs_definesElement
       ^∃ (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t) := by
     simp only [Semiformula.val_exs, Semiformula.val_and, varEqualT_val, ← hd]
   rw [hval] at h₁
-  have hδ : IsSemiformula L₁ 1 tbl.[0] := hT.domain
+  have hδ : IsSemiformula L₁ 1 tbl.[0] := hT.domain.isSemiformula
   have hE : IsSemiformula L₁ 1 (varEqual L₁ L₂ tbl t) := by
     simpa using IsSemiformula.varEqual hT ht
   have hδE : IsSemiformula L₁ 1 (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t) :=
@@ -485,11 +474,10 @@ lemma derivable_exs_definesElement
     IsFormulaSet.insert_iff.mpr ⟨IsSemiformula.exs.mpr (by simpa using hδE), hΘ⟩
   exact Derivable.wk hF (by
     intro x hx
-    simp only [mem_bitInsert_iff] at hx ⊢
     have := @hD x
-    grind) h₁
+    grind [mem_bitInsert_iff]) h₁
 
-lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {Γ p t : V}
     (hΓ : IsFormulaSet L₂ Γ)
     (hp : ^∃ p ∈ Γ) (ht : IsTerm L₂ t)
@@ -539,7 +527,7 @@ variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 theorem TranslatedDerivable.of_derivable
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Δ₁]
     (hax : ∀ p ∈ S'.Δ₁Class (V := V), IsFormula L₂ p →
       Provable S (Bootstrapping.translate L₁ L₂ tbl p)) {s : V}
@@ -550,43 +538,43 @@ theorem TranslatedDerivable.of_derivable
   subst hds
   apply Derivation.induction1 𝚺 (P := fun d ↦ TranslatedDerivable S L₂ tbl (fstIdx d)) ?_ hd
   · intro s hs p hp hn
-    simp only [fstIdx_axL]
+    rw [fstIdx_axL]
     exact translated_em hT hs hp hn
   · intro s hs hv
-    simp only [fstIdx_verumIntro]
+    rw [fstIdx_verumIntro]
     exact translated_verum hT hs hv
   · intro s hs p q dp dq hpq hdp hdq ihp ihq
-    simp only [hdp.1] at ihp
-    simp only [hdq.1] at ihq
-    simp only [fstIdx_andIntro]
+    rw [hdp.1] at ihp
+    rw [hdq.1] at ihq
+    rw [fstIdx_andIntro]
     exact translated_and hS hT hdom hs hpq ihp ihq
   · intro s hs p q d hpq hd ih
-    simp only [hd.1] at ih
-    simp only [fstIdx_orIntro]
+    rw [hd.1] at ih
+    rw [fstIdx_orIntro]
     exact translated_or hS hT hdom hs hpq ih
   · intro s hs p d hp hd ih
-    simp only [hd.1] at ih
-    simp only [fstIdx_allIntro]
+    rw [hd.1] at ih
+    rw [fstIdx_allIntro]
     exact translated_all hS hT hdom hs hp ih
   · intro s hs p t d hp ht hd ih
-    simp only [hd.1] at ih
-    simp only [fstIdx_exsIntro]
+    rw [hd.1] at ih
+    rw [fstIdx_exsIntro]
     exact translated_exs hS h hL₂ hs hp ht ih
   · intro s hs d hsub _ ih
-    simp only [fstIdx_wkRule]
+    rw [fstIdx_wkRule]
     exact translated_wk hT hs hsub ih
   · intro s hs d hds hd' ih
-    simp only [fstIdx_shiftRule]
+    rw [fstIdx_shiftRule]
     subst hds
     exact translated_shift hS hT hdom (Derivation.isFormulaSet hd') ih
   · intro s hs p d₁ d₂ h₁ h₂ ih₁ ih₂
-    simp only [h₁.1] at ih₁
-    simp only [h₂.1] at ih₂
-    simp only [fstIdx_cutRule]
+    rw [h₁.1] at ih₁
+    rw [h₂.1] at ih₂
+    rw [fstIdx_cutRule]
     have hp : IsFormula L₂ p := (IsFormulaSet.insert_iff.mp h₁.isFormulaSet).1
     exact translated_cut hS hT hdom hs hp ih₁ ih₂
   · intro s hs p hps hpT
-    simp only [fstIdx_axm]
+    rw [fstIdx_axm]
     exact translated_axm hT hs hps (hax p hpT (hs p hps))
   · definability
 
@@ -599,15 +587,14 @@ section translation
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
-/-- A formula code fixed by the shift of free variables and provable in `S'` has its translation
-provable in `S`.
+/-- A sentence code provable in `S'` has its translation provable in `S`.
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
-theorem provable_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+theorem provable_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Δ₁]
     (hax : ∀ p ∈ S'.Δ₁Class (V := V), IsFormula L₂ p →
       Provable S (Bootstrapping.translate L₁ L₂ tbl p)) {φ : V}
-    (hφ : Bootstrapping.shift L₂ φ = φ) (hpr : Provable S' φ) :
+    (hφ : L₂.IsSentence φ) (hpr : Provable S' φ) :
     Provable S (Bootstrapping.translate L₁ L₂ tbl φ) := by
   have hΓ : IsFormulaSet L₂ (insert φ ∅ : V) := hpr.toDerivable.isFormulaSet
   have hφF : IsFormula L₂ φ := (IsFormulaSet.insert_iff.mp hΓ).1
@@ -615,7 +602,7 @@ theorem provable_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.
       fvSubst L₂ (freshVec j) q = shift L₂ q := by
     intro j _ _ q hq
     obtain rfl : q = φ := by simpa using hq
-    exact (fvSubst_eq_self_of_shift hφF hφ).trans hφ.symm
+    exact hφ.fvSubst_eq_self.trans hφ.shift_eq.symm
   have hd : Derivable S (translateSet L₁ L₂ tbl (insert φ ∅) ∪
       negDomSet L₁ tbl.[0] (insert φ ∅)) :=
     TranslatedDerivable.of_derivable hS h hL₂ hax hpr.toDerivable
@@ -626,7 +613,7 @@ theorem provable_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.
 /-- If `S` is consistent in `V`, then so is `S'`.
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
-theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Δ₁]
     (hax : ∀ p ∈ S'.Δ₁Class (V := V), IsFormula L₂ p →
       Provable S (Bootstrapping.translate L₁ L₂ tbl p))
@@ -634,12 +621,11 @@ theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrap
   intro hp
   apply hcon
   have h₁ := provable_translate hS h hL₂ hax (φ := (⌜(⊥ : Sentence L₂)⌝ : V))
-    (shift_falsum (L := L₂)) hp
+    (.quote _) hp
   have h₂ : Bootstrapping.translate L₁ L₂ tbl (⌜(⊥ : Sentence L₂)⌝ : V) =
       (⌜(⊥ : Sentence L₁)⌝ : V) :=
     translate_falsum tbl
-  rw [h₂] at h₁
-  exact h₁
+  rwa [h₂] at h₁
 
 end translation
 
@@ -648,14 +634,14 @@ section finite
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S]
 
-/-- For a finite theory `S'` interpreted in `S`, provability of a formula code from `S'` yields
+/-- For a finite theory `S'` interpreted in `S`, provability of a sentence code from `S'` yields
 provability of its translation in `S`, without assuming the hypothesis on the axioms.
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
-theorem provable_translate_of_finite (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+theorem provable_translate_of_finite (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (l : List (Sentence L₂)) (π : S ⊳ {φ | φ ∈ l})
     {tbl : V} (h : IsTableOf π.trln tbl) (hL₂ : L₂.SymbolsStandard V) {φ : V}
-    (hφ : Bootstrapping.shift L₂ φ = φ) :
+    (hφ : L₂.IsSentence φ) :
     letI := Theory.Δ₁.ofList l
     Provable ({φ | φ ∈ l} : Theory L₂) φ → Provable S (Bootstrapping.translate L₁ L₂ tbl φ) := by
   let _ := Theory.Δ₁.ofList l

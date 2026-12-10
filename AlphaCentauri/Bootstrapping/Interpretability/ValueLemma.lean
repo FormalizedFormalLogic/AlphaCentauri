@@ -4,18 +4,14 @@ public import AlphaCentauri.Bootstrapping.Interpretability.DefinesElement
 public import AlphaCentauri.Bootstrapping.Interpretability.TranslationTable
 public import AlphaCentauri.Bootstrapping.Proof.ExistsElimination
 public import AlphaCentauri.Interpretability.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.Meta.ClProver
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Provable
 
 /-!
 # Values of closed terms along the internal translation
 
-Along a table, the internal translation of a typed term or formula of $L_2$ is the typed formula
-built from the entries of the table. Along a table of a translation, the internal value of a closed
-typed term is defined by a formula, these defining formulas are derivable under the negated domain
-instances of the term, and the defining formula is transported along the substitution of a closed
-term for a variable.
+The values of closed terms along the internal translation.
 -/
 
 @[expose] public section
@@ -45,7 +41,8 @@ variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
 noncomputable def varEqualT (hT : IsTable L₁ L₂ tbl) (t : Term V L₂) : Semiformula V L₁ 1 :=
   ⟨varEqual L₁ L₂ tbl t.val, by simpa using IsSemiformula.varEqual hT t.isSemiterm⟩
 
-@[simp] lemma varEqualT_val (hT : IsTable L₁ L₂ tbl) (t : Term V L₂) :
+@[simp]
+lemma varEqualT_val (hT : IsTable L₁ L₂ tbl) (t : Term V L₂) :
     (varEqualT hT t).val = varEqual L₁ L₂ tbl t.val := rfl
 
 lemma varEqualT_fvar (hT : IsTable L₁ L₂ tbl) (x : V) :
@@ -227,7 +224,7 @@ lemma derivable_definesElement_fvar (h : IsTranslationTable L₂ S tbl) (x : V) 
   have hT := h.toIsTable
   have hd : tbl.[0] = h.domT.val := rfl
   have hs : IsFormulaSet L₁ (negDomSet L₁ tbl.[0] ^&x) :=
-    IsFormulaSet.negDomSet hT.domain _
+    IsFormulaSet.negDomSet hT.domain.isSemiformula _
   have hφv : (h.domT.subst ![Semiterm.fvar x] : Formula V L₁).val = substs1 L₁ ^&x tbl.[0] := by
     rw [Semiformula.val_subst_fvar, hd]
   have hm : neg L₁ (h.domT.subst ![Semiterm.fvar x] : Formula V L₁).val ∈
@@ -244,8 +241,7 @@ lemma derivable_definesElement_fvar (h : IsTranslationTable L₂ S tbl) (x : V) 
   have hTP := tprovable_definesElement_fvar (T := S) h.domT x
   rw [← varEqualT_fvar hT x] at hTP
   have h₁ := Derivable.of_tprovable_imp hTP hφD
-  rw [definesElement_domT_val h] at h₁
-  exact h₁
+  rwa [definesElement_domT_val h] at h₁
 
 omit [L₂.Eq] in
 lemma exists_func_termVec (hL₂ : L₂.SymbolsStandard V) {k f v : V}
@@ -257,7 +253,7 @@ lemma exists_func_termVec (hL₂ : L₂.SymbolsStandard V) {k f v : V}
   obtain ⟨u, hu⟩ := exists_termVec hv
   exact ⟨k', F, u, rfl, rfl, hu⟩
 
-lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) {k : ℕ} (F : L₂.Func k) (u : Fin k → Term V L₂)
     (ih : ∀ i, Derivable S (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl (u i).val))
       (negDomSet L₁ tbl.[0] (u i).val))) :
@@ -266,7 +262,7 @@ lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), Boots
   have hT := h.toIsTable
   have hd : tbl.[0] = h.domT.val := rfl
   have hsF : IsFormulaSet L₁ (negDomSet L₁ tbl.[0] (Semiterm.func F u).val) :=
-    IsFormulaSet.negDomSet hT.domain _
+    IsFormulaSet.negDomSet hT.domain.isSemiformula _
   have hlt (i : Fin k) : (u i).val < (Semiterm.func F u).val := by
     have h₁ := nth_lt_qqFunc_of_lt (i := ((i : ℕ) : V)) (k := (k : V)) (f := (⌜F⌝ : V))
       (v := SemitermVec.val u) (by simp)
@@ -299,10 +295,9 @@ lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), Boots
   have hYeq : definesElement h.domT (funcGraph h.domT (fun i ↦ varEqualT hT (u i))
       (h.funcT F)) = definesElement h.domT (varEqualT hT (Semiterm.func F u)) := by
     rw [varEqualT_func hT F u]
-  rw [hYeq, definesElement_domT_val h] at hfin
-  exact hfin
+  rwa [hYeq, definesElement_domT_val h] at hfin
 
-theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t : V}
     (ht : IsSemiterm L₂ 0 t) :
     Derivable S
@@ -363,12 +358,13 @@ lemma isFormulaSet_substHyp (hT : IsTable L₁ L₂ tbl) {t : V} (ht : IsSemiter
     IsFormulaSet L₁ (substHyp L₁ L₂ tbl t b) := by
   have h₁ : IsSemiformula L₁ 1 (varEqual L₁ L₂ tbl t) := by
     simpa using IsSemiformula.varEqual hT ht
-  exact IsFormulaSet.insert_iff.mpr ⟨(IsSemiformula.substs1 (n := 0) (by simp) hT.domain).neg,
-    IsFormulaSet.insert_iff.mpr ⟨(IsSemiformula.substs1 (n := 0) (by simp) h₁).neg,
-      IsFormulaSet.negDomSet hT.domain t⟩⟩
+  exact IsFormulaSet.insert_iff.mpr
+    ⟨(IsSemiformula.substs1 (n := 0) (by simp) hT.domain.isSemiformula).neg,
+      IsFormulaSet.insert_iff.mpr ⟨(IsSemiformula.substs1 (n := 0) (by simp) h₁).neg,
+        IsFormulaSet.negDomSet hT.domain.isSemiformula t⟩⟩
 
 lemma derivable_definesElement_substHyp
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t : V}
     (ht : IsSemiterm L₂ 0 t) (b : V) :
     Derivable S (insert (definesElement h.domT
@@ -405,7 +401,7 @@ lemma termSubst_func_val {k : ℕ} (F : L₂.Func k) {c v : V} (hc : IsSemiterm 
   have hw : IsSemitermVec L₂ (1 : V) 0 ?[c] := by simp [hc]
   have hi (i : Fin k) : IsSemiterm L₂ 0 (termSubst L₂ ?[c] v.[(i : ℕ)]) :=
     IsSemitermVec.termSubst hw (hv.nth (by simp))
-  refine ⟨fun i ↦ ⟨termSubst L₂ ?[c] v.[(i : ℕ)], hi i⟩, fun i ↦ rfl, ?_⟩
+  use fun i ↦ ⟨termSubst L₂ ?[c] v.[(i : ℕ)], hi i⟩, fun i ↦ rfl
   rw [termSubst_func (codeIn_func_quote F) hv.isUTerm, Semiterm.func_val]
   congr 1
   change termSubstVec L₂ (k : V) ?[c] v = matrixToVec fun i : Fin k ↦ termSubst L₂ ?[c] v.[(i : ℕ)]
@@ -416,7 +412,7 @@ lemma termSubst_func_val {k : ℕ} (F : L₂.Func k) {c v : V} (hc : IsSemiterm 
     rw [nth_termSubstVec hv.isUTerm (by simp)]
 
 lemma derivable_termSubstEquiv_bvar
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b : V}
     (ht : IsSemiterm L₂ 0 t) :
     Derivable S (insert (termSubstEquiv L₁ L₂ tbl t b (^#0)) (substHyp L₁ L₂ tbl t b)) := by
@@ -456,8 +452,7 @@ lemma derivable_termSubstEquiv_bvar
         Semiformula.equal (Semiterm.bvar 0) (Semiterm.fvar b))) := by
     rw [varEqualT_fvar]
     rfl
-  rw [termSubstEquiv_eq_typed h hu hu', hC]
-  exact h₃
+  rwa [termSubstEquiv_eq_typed h hu hu', hC]
 
 omit [𝗘𝗤 L₁ ⪯ S] in
 lemma derivable_termSubstEquiv_fvar (h : IsTranslationTable L₂ S tbl)
@@ -502,7 +497,7 @@ lemma derivable_termSubstEquiv_func
     varEqualT_func hT F u']
   exact hg'
 
-theorem derivable_termSubstEquiv (hS : ∀ p ∈ S.Δ₁Class (V := V), Bootstrapping.shift L₁ p = p)
+theorem derivable_termSubstEquiv (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b s : V}
     (ht : IsSemiterm L₂ 0 t)
     (hs : IsSemiterm L₂ 1 s) :

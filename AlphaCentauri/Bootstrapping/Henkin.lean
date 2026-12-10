@@ -2,33 +2,14 @@ module
 
 public import AlphaCentauri.Bootstrapping.Proof.Substitution
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Coding
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Equality
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ProvableIff
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.QuantifierBlock
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
 # Henkin completion inside $\mathsf{PA}$
 
-Henkin's construction carried out in a model `V` of $\mathsf{PA}$: the Henkin formulas, the
-contexts of the decision sequence, and the closure properties of the formulas decided positively.
-The free variables `^&u` of internal formulas play the role of the Henkin constants. The decision
-sequence exists and is unique, and the set of formulas decided positively along it, the Henkin set,
-is $\Delta_2$-definable, by a formula `henkinSetDef S` that does not depend on the model.
-
-The Henkin set of a theory $S$ in a model of $\mathsf{PA}$ in which $S$ is consistent behaves like
-the set of sentences true in a term model: it is a complete theory closed under internal
-provability with the Henkin property. Provable equality of free variables is an equivalence
-relation, every class has a least element, its representative, and every application of a function
-symbol to free variables equals the free variable of a unique representative. Equality of
-arbitrary terms is symmetric and transitive, and function and relation symbols respect it.
-
-The arithmetical operators of the Henkin translation of a language $L$ into arithmetic are read
-off from the Henkin set: the domain consists of the representatives, a relation holds of
-representatives when the atomic formula on the corresponding free variables is in the Henkin set,
-and a function symbol is interpreted by the graph given by the equation of its application with a
-free variable.
+Henkin's construction for the completeness theorem carried out inside a model of $\mathsf{PA}$.
 
 ## References
 
@@ -94,11 +75,13 @@ instance henkinFormula.defined :
 instance henkinFormula.definable : 𝚺ᴬ₁-Function₂ (henkinFormula (V := V) L) :=
   henkinFormula.defined.to_definable
 
-@[simp] lemma isFormula_formulaOfCode (n : V) : IsFormula L (formulaOfCode L n) := by
+@[simp]
+lemma isFormula_formulaOfCode (n : V) : IsFormula L (formulaOfCode L n) := by
   unfold formulaOfCode
   split_ifs with h <;> simp [h]
 
-@[simp] lemma formulaOfCode_of_isFormula {n : V} (h : IsFormula L n) : formulaOfCode L n = n :=
+@[simp]
+lemma formulaOfCode_of_isFormula {n : V} (h : IsFormula L n) : formulaOfCode L n = n :=
   ite_eq_left h
 
 lemma henkinFormula_exs {α : V} (hα : IsSemiformula L 1 α) (u : V) :
@@ -107,7 +90,8 @@ lemma henkinFormula_exs {α : V} (hα : IsSemiformula L 1 α) (u : V) :
   rw [ite_eq_left ⟨by simpa using hα, α, by simp, rfl⟩]
   simp [qqExs]
 
-@[simp] lemma isFormula_henkinFormula (n u : V) : IsFormula L (henkinFormula L n u) := by
+@[simp]
+lemma isFormula_henkinFormula (n u : V) : IsFormula L (henkinFormula L n u) := by
   unfold henkinFormula
   split_ifs with h
   · obtain ⟨hn, α, -, rfl⟩ := h
@@ -131,14 +115,14 @@ lemma Derivable.of_and {s p q c : V} (hc : c = p ∨ c = q) (h : Derivable S (in
     rcases hc with rfl | rfl <;> simp [hpq, hp, hq, hs]
   have h₁ : (p ^⋏ q ⫽ s) ⊆ (p ^⋏ q ⫽ c ⫽ s) := by
     intro x hx
-    simp at hx ⊢
-    tauto
+    grind [mem_bitInsert_iff]
   apply Derivable.cut (p ^⋏ q) (.wk hF h₁ h)
   rw [neg_and hp.isUFormula hq.isUFormula]
   rcases hc with rfl | rfl <;> exact .or (.em (by simp [hp, hq, hs]) c (by simp) (by simp))
 
-private lemma not_derivable_insert_neg_henkinFormula (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p)
-    {Γ : V} (hΓ : IsFormulaSet L Γ) (n : V) (h : ¬Derivable S Γ) :
+private lemma not_derivable_insert_neg_henkinFormula
+    (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) {Γ : V} (hΓ : IsFormulaSet L Γ) (n : V)
+    (h : ¬Derivable S Γ) :
     ¬Derivable S (insert (neg L (henkinFormula L n (n + Γ))) Γ) := by
   intro hd
   by_cases hn : IsFormula L n ∧ ∃ p < n, n = ^∃ p
@@ -256,7 +240,8 @@ private lemma IsHenkinSeq.znth_eq_henkinContext {n y : V} (hy : IsHenkinSeq S n 
     znth y n = henkinContext S n :=
   hy.znth_eq (Classical.choose_spec (exists_isHenkinSeq S n)) le_rfl le_rfl
 
-@[simp] lemma henkinContext_zero : henkinContext S (0 : V) = ∅ := by
+@[simp]
+lemma henkinContext_zero : henkinContext S (0 : V) = ∅ := by
   obtain ⟨y, hy⟩ := exists_isHenkinSeq S (0 : V)
   rw [← hy.znth_eq_henkinContext, hy.2.2.1]
 
@@ -356,7 +341,8 @@ private lemma mem_henkinContext_of_not_henkinSet {n : V} (hn : IsFormula L n) (h
   have := mem_henkinContext_decision (S := S) n
   rwa [ite_eq_right (mt (henkinSet_iff hn).mpr h), formulaOfCode_of_isFormula hn] at this
 
-@[simp] private lemma isFormulaSet_henkinContext (n : V) : IsFormulaSet L (henkinContext S n) := by
+@[simp]
+private lemma isFormulaSet_henkinContext (n : V) : IsFormulaSet L (henkinContext S n) := by
   have : 𝚫ᴬ_[2]-Predicate[V] IsFormulaSet L :=
     Bounding.HierarchySymbol.Definable.of_lt IsFormulaSet.definable (by simp)
   apply InductionOnHierarchy.succ_induction_sigma 𝚫 2
@@ -416,7 +402,7 @@ theorem HenkinSet.of_provable {φ : V} (hφ : IsFormula L φ) (h : Provable S φ
     obtain rfl : x = φ := by simpa using hx
     simp [hφ]
 
-variable {S} (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (hcons : S.Consistent V)
+variable {S} (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
 include hS hcons
 
 /-- No context of the decision sequence is derivable when `S` is consistent. -/
@@ -528,7 +514,7 @@ theorem henkinSet_of_tprovable {φ : Formula V L} (h : S.internalize V ⊢ φ) :
     HenkinSet S φ.val :=
   HenkinSet.of_provable S (Semiformula.isSemiformula_zero φ) (tprovable_iff_provable.mp h)
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (hcons : S.Consistent V)
+variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
 include hS hcons
 
 theorem henkinSet_of_tprovable_imp {φ ψ : Formula V L} (h : S.internalize V ⊢ φ 🡒 ψ)
@@ -619,7 +605,7 @@ theorem henkinSet_equal_refl (t : Semiterm V L 0) : HenkinSet S (Semiformula.equ
 
 theorem HenkinEq.refl (u : V) : HenkinEq S u u := henkinSet_equal_refl S (Semiterm.fvar u)
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (hcons : S.Consistent V)
+variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
 include hS hcons
 
 theorem henkinSet_equal_symm {s t : Semiterm V L 0}
@@ -738,19 +724,22 @@ noncomputable def henkinRel {k : ℕ} (R : L.Rel k) : Semiformula.Operator ℒ�
 noncomputable def henkinFunc {k : ℕ} (f : L.Func k) : Semiformula.Operator ℒₒᵣ (k + 1) :=
   ⟨(henkinFuncDef S f).val⟩
 
-@[simp] theorem henkinDomain_val (a : V) : (henkinDomain S).val ![a] ↔ IsRepresentative S a := by
+@[simp]
+theorem henkinDomain_val (a : V) : (henkinDomain S).val ![a] ↔ IsRepresentative S a := by
   simp [henkinDomain, henkinDomainDef, Semiformula.Operator.val, IsRepresentative, HenkinEq,
     Semiformula.equal, numeral_eq_natCast, quote_rel_def]
 
 omit [L.Eq] in
-@[simp] theorem henkinRel_val {k : ℕ} (R : L.Rel k) (v : Fin k → V) :
+@[simp]
+theorem henkinRel_val {k : ℕ} (R : L.Rel k) (v : Fin k → V) :
     (henkinRel S R).val v ↔
       HenkinSet S (Semiformula.rel R (fun i ↦ Semiterm.fvar (v i)) : Formula V L).val := by
   simp [henkinRel, henkinRelDef, Semiformula.Operator.val]
   simp only [numeral_eq_natCast, ← and_assoc, ← eq_matrixToVec_iff, exists_eq_left]
   rfl
 
-@[simp] theorem henkinFunc_val {k : ℕ} (f : L.Func k) (z : V) (v : Fin k → V) :
+@[simp]
+theorem henkinFunc_val {k : ℕ} (f : L.Func k) (z : V) (v : Fin k → V) :
     (henkinFunc S f).val (z :> v) ↔
       HenkinSet S (Semiformula.equal (Semiterm.func f (fun i ↦ Semiterm.fvar (v i)))
         (Semiterm.fvar z) : Formula V L).val := by

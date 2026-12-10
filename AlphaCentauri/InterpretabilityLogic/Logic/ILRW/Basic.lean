@@ -20,7 +20,7 @@ open Entailment Formula
 variable {α : Type*}
 
 abbrev Logic.ILRW : Logic α :=
-  Logic.ofAxioms ({Axioms.R A B C | (A) (B) (C)} ∪ {Axioms.W A B | (A) (B)})
+  Logic.ofILAxioms ({Axioms.R A B C | (A) (B) (C)} ∪ {Axioms.W A B | (A) (B)})
 
 notation "𝐈𝐋𝐑𝐖" => Logic.ILRW
 
@@ -48,13 +48,15 @@ end Verbrugge.Model
 
 namespace Logic
 
-open ofAxioms Veltman Veltman.Model Veltman.Model.World
+open ofILAxioms Veltman Veltman.Model Veltman.Model.World
 
 variable {A B C : Formula α} {κ : Type*} [Nonempty κ] {M : Model κ α}
 
-@[simp] lemma ILRW.axiomR : 𝐈𝐋𝐑𝐖 ⊢ Axioms.R A B C := axm <| .inl ⟨A, B, C, rfl⟩
+@[simp]
+lemma ILRW.axiomR : 𝐈𝐋𝐑𝐖 ⊢ Axioms.R A B C := axm <| .inl ⟨A, B, C, rfl⟩
 
-@[simp] lemma ILRW.axiomW : 𝐈𝐋𝐑𝐖 ⊢ Axioms.W A B := axm <| .inr ⟨A, B, rfl⟩
+@[simp]
+lemma ILRW.axiomW : 𝐈𝐋𝐑𝐖 ⊢ Axioms.W A B := axm <| .inr ⟨A, B, rfl⟩
 
 lemma ILRW.axiomRstar : 𝐈𝐋𝐑𝐖 ⊢ Axioms.Rstar A B C := by
   have h : 𝐈𝐋𝐑𝐖 ⊢
@@ -70,7 +72,7 @@ instance : (𝐈𝐋𝐌₀𝐖 : Logic α) ⪯ 𝐈𝐋𝐑𝐖 := weakerThan_i
   · exact ILRW.axiomW
 
 theorem ILRW.sound [M.IsILRW] (h : 𝐈𝐋𝐑𝐖 ⊢ A) : M ⊧ A := by
-  apply ofAxioms.sound _ h;
+  apply ofILAxioms.sound _ h;
   rintro _ (⟨A, B, C, rfl⟩ | ⟨A, B, rfl⟩) x;
   · exact forces_axiomR;
   · exact forces_axiomW;
@@ -134,7 +136,7 @@ instance : (𝐈𝐋𝐌₀𝐖 : Logic ℕ) ⪱ 𝐈𝐋𝐑𝐖 :=
       exact ⟨3, by decide, rfl⟩;
     have h₂ : (1 : countermodelR.World) ⊩[countermodelR] ∼(#0 ▷ ∼(#2)) := by
       apply not_forces_rhd.mpr;
-      refine ⟨2, by decide, rfl, ?_⟩;
+      use 2, by decide, rfl;
       intro z hz hz';
       exact hz' ((by decide : ∀ z, countermodelR.S 1 2 z → z = 2) z hz);
     obtain ⟨t, _, ht⟩ := H h₁ 1 (by decide) h₂;
@@ -143,20 +145,6 @@ instance : (𝐈𝐋𝐌₀𝐖 : Logic ℕ) ⪱ 𝐈𝐋𝐑𝐖 :=
     exact (show (4 : Fin 5) ≠ 2 by decide) (ht 4 (by decide))) ILRW.axiomR
 
 end Logic
-
-/-- $\mathbf{ILRW}$ is complete with respect to Veltman frames. An open problem.
-- [JMMV20, §6.5] -/
-def ILRWVeltmanCompletenessProblem : Prop :=
-  ∀ A : Formula ℕ,
-    (∀ (κ : Type) [Nonempty κ] (M : Veltman.Model κ ℕ) [M.IsILRW], M ⊧ A) →
-      𝐈𝐋𝐑𝐖 ⊢ A
-
-/-- $\mathbf{ILRW}$ is complete with respect to generalised Veltman frames. An open problem.
-- [JMMV20, §6.5] -/
-def ILRWVerbruggeCompletenessProblem : Prop :=
-  ∀ A : Formula ℕ,
-    (∀ (κ : Type) [Nonempty κ] (M : Verbrugge.Model κ ℕ) [M.IsILRW], M ⊧ A) →
-      𝐈𝐋𝐑𝐖 ⊢ A
 
 end FFL.InterpretabilityLogic
 

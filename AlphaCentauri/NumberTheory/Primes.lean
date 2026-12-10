@@ -5,17 +5,12 @@ public import AlphaCentauri.Schemata.Pigeonhole
 public import AlphaCentauri.Schemata.WeakPigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+import AlphaCentauri.OpenProblem
 
 /-!
 # The infinitude of primes
 
-Euclid's argument needs a bound on the next prime: $x!$ over $\mathsf{E}\mathsf{A} =
-\mathsf{I}\Delta_0 + \mathrm{Exp}$, from which $\mathsf{I}\Sigma_1$ inherits it; over
-$\mathsf{I}\Delta_0$ no term bounds it. With $\Omega_1$ adjoined the sentence is a theorem of
-Paris, Wilkie and Woods: if every prime is at most $a$, the $a$ consecutive numbers
-$a^{20} + i$, $i < a$, have no prime factor above $a$, and their factorizations give a
-$\Delta_0$ injection of $18a\|a\|$ into $16a\|a\|$, against the weak pigeonhole principle
-with ratio $9/8$. Over $\mathsf{I}\Delta_0$ alone it is an open problem.
+The infinitude of primes in fragments of arithmetic.
 
 - [HP98, Theorem I.1.58(2), Remark I.1.59(3)]
 - [PWW88, Problem 1, Theorem 11, Corollary 8]
@@ -32,7 +27,8 @@ noncomputable section
 
 variable {V : Type*} [ORingStructure V]
 
-@[simp] lemma models_infinitudeOfPrimes_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] :
+@[simp]
+lemma models_infinitudeOfPrimes_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] :
     V↓[ℒₒᵣ] ⊧ infinitudeOfPrimes ↔ ∀ x : V, ∃ p, x < p ∧ IsPrime p := by
   simp [models_iff, infinitudeOfPrimes]
 
@@ -250,9 +246,9 @@ end
 
 end InfinitudeOfPrimes
 
-/-- $\mathsf{I}\Delta_0$ proves the infinitude of primes. An open problem.
+/-- Does $\mathsf{I}\Delta_0$ prove the infinitude of primes?
 - [PWW88, Problem 1] -/
-def ProvableInfinitudeOfPrimesISigma0 : Prop := 𝗜𝚺₀ ⊢ infinitudeOfPrimes
+open_problem provable_infinitudeOfPrimes_ISigma0 := 𝗜𝚺₀ ⊢ infinitudeOfPrimes
 
 open InfinitudeOfPrimes in
 /-- - [PWW88, Theorem 11, Corollary 8] -/

@@ -8,17 +8,7 @@ public import Mathlib.Data.Nat.Pairing
 /-!
 # The step-by-step models of $\mathbf{ILM}_0$ and $\mathbf{ILW}^*$
 
-A step-by-step construction of a Veltman model satisfying the frame condition of $\mathsf{M}_0$, for
-any extension of $\mathbf{IL}$ by axioms proving $\mathsf{M}_0$. One world is added at each step,
-with no successors; its predecessors are the ancestors of the world it is added for along a parent
-map, so the predecessors of every world form a chain. Every world is labelled by a maximal
-consistent set, and the worlds added to remove deficiencies are assuring successors carrying the
-promises of criticality, the boxed formulas required by $\mathsf{M}_0$, and, for a deficiency of
-`A ▷ B`, a set `ε A` of further promises fixed in advance.
-
-The same construction in which every world added to remove a deficiency of `A ▷ B` also promises
-`□∼A` yields a Veltman model satisfying the frame conditions of $\mathsf{W}$ and $\mathsf{M}_0$,
-whence the completeness of $\mathbf{ILW}^*$.
+Step-by-step Veltman models behind the completeness of $\mathbf{ILM}_0$ and $\mathbf{ILW}^*$.
 -/
 
 @[expose] public section
@@ -27,7 +17,7 @@ namespace FFL.InterpretabilityLogic
 
 section
 
-open Entailment Formula Logic Logic.ofAxioms MaximalConsistentTheory
+open Entailment Formula Logic Logic.ofILAxioms MaximalConsistentTheory
 
 namespace Veltman.StepByStep
 
@@ -45,7 +35,7 @@ map, and, for each `u`, the world supplying the boxed formulas, the criticality 
 further promises that its `≺[u]`-successors must satisfy. -/
 structure Node (𝔸 : FormulaSet α) where
   kind : Kind α
-  set : MaximalConsistentTheory (ofAxioms 𝔸)
+  set : MaximalConsistentTheory (ofILAxioms 𝔸)
   pre : Finset ℕ
   anc : Finset ℕ
   mu : ℕ → WithBot ℕ
@@ -72,13 +62,13 @@ def boxes (r : WithBot ℕ) : FormulaSet α :=
 def label (x y : ℕ) : FormulaSet α := (get y).cr x ∪ (get y).extra x ∪ boxes get ((get y).mu x)
 
 /-- The isolated world `n` labelled by `Δ`. -/
-def isolatedNode (n : ℕ) (Δ : MaximalConsistentTheory (ofAxioms 𝔸)) : Node 𝔸 :=
+def isolatedNode (n : ℕ) (Δ : MaximalConsistentTheory (ofILAxioms 𝔸)) : Node 𝔸 :=
   ⟨.isolated, Δ, ∅, {n}, fun _ ↦ ⊥, fun _ ↦ ∅, fun _ ↦ ∅⟩
 
 /-- The world `n` of kind `k` labelled by `Δ`, given the earlier worlds, where a world added to
 remove a deficiency of `A ▷ B` promises `ε A`. -/
 noncomputable def mk (ε : Formula α → FormulaSet α) (n : ℕ) (k : Kind α)
-    (Δ : MaximalConsistentTheory (ofAxioms 𝔸)) : Node 𝔸 :=
+    (Δ : MaximalConsistentTheory (ofILAxioms 𝔸)) : Node 𝔸 :=
   match k with
   | .isolated => isolatedNode n Δ
   | .problem a B =>
@@ -93,7 +83,7 @@ noncomputable def mk (ε : Formula α → FormulaSet α) (n : ℕ) (k : Kind α)
 
 end
 
-variable (Γ₀ : MaximalConsistentTheory (ofAxioms 𝔸)) (ε : Formula α → FormulaSet α)
+variable (Γ₀ : MaximalConsistentTheory (ofILAxioms 𝔸)) (ε : Formula α → FormulaSet α)
   (τ : ℕ → Job α)
 
 open Classical in
@@ -129,11 +119,13 @@ lemma restr_of_lt {n m : ℕ} (h : m < n) : restr Γ₀ ε τ n m = node Γ₀ �
   simp [restr, h]
 
 omit [DecidableEq α] in
-@[simp] lemma mk_kind {get : ℕ → Node 𝔸} {n : ℕ} {k : Kind α} {Δ} : (mk get ε n k Δ).kind = k := by
+@[simp]
+lemma mk_kind {get : ℕ → Node 𝔸} {n : ℕ} {k : Kind α} {Δ} : (mk get ε n k Δ).kind = k := by
   cases k <;> rfl
 
 omit [DecidableEq α] in
-@[simp] lemma mk_set {get : ℕ → Node 𝔸} {n : ℕ} {k : Kind α} {Δ} : (mk get ε n k Δ).set = Δ := by
+@[simp]
+lemma mk_set {get : ℕ → Node 𝔸} {n : ℕ} {k : Kind α} {Δ} : (mk get ε n k Δ).set = Δ := by
   cases k <;> rfl
 
 lemma node_eq_mk (n : ℕ) :
@@ -600,7 +592,7 @@ private lemma cr_const_deficiency {n a s t u : ℕ} {A : Formula α}
   induction hr : (𝒩 s).mu a using WithBot.recBotCoe with
   | bot =>
     rw [hr] at htρ;
-    simp only [WithBot.unbotD_bot] at htρ;
+    change t ∈ (𝒩 a).anc at htρ;
     have hua : u ≠ a := by
       rintro rfl;
       have := anc_le htρ;
@@ -609,7 +601,7 @@ private lemma cr_const_deficiency {n a s t u : ℕ} {A : Formula α}
     rw [ite_eq_right hua, biUnion_cr_eq_of_lt ih ha (Finset.mem_filter.mpr ⟨htρ, hut⟩)];
   | coe r =>
     rw [hr] at htρ;
-    simp only [WithBot.unbotD_coe] at htρ;
+    change t ∈ (𝒩 r).anc at htρ;
     exact cr_const_deficiency_coe ih ha hs has hr htρ hut (by rwa [(fields_deficiency hk).1] at hun)
 
 private lemma cr_const_step {n : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε τ m) : CrConst Γ₀ ε τ n := by
@@ -635,7 +627,7 @@ private lemma cr_mu_anchor {n u r : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε �
   · obtain ⟨-, hs, hus⟩ := lt_of_kind_deficiency hk
     rw [(fields_deficiency hk).2.2.1] at hr
     rw [(fields_deficiency hk).2.2.2.1]
-    simp only at hr ⊢
+    rw [ite_eq_left rfl] at hr ⊢
     exact (ih s hs).2.1 u r hus hr
 
 private lemma cr_mu_step {n : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε τ m) : CrMu Γ₀ ε τ n := by
@@ -666,8 +658,7 @@ private lemma cr_gap_anchor {n u a : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε 
   · have := anc_le (by simpa [parent, hk] using haρ)
     omega
   · obtain ⟨-, hs, hus⟩ := lt_of_kind_deficiency hk
-    rw [(fields_deficiency hk).2.2.2.1]
-    simp only
+    rw [(fields_deficiency hk).2.2.2.1, ite_eq_left rfl]
     have haρ' : a ∈ (𝒩 (((𝒩 s).mu u).unbotD u)).anc := by simpa [parent, hk] using haρ
     induction hr : (𝒩 s).mu u using WithBot.recBotCoe with
     | bot =>
@@ -676,7 +667,7 @@ private lemma cr_gap_anchor {n u a : ℕ} (ih : ∀ m < n, CrInvariant Γ₀ ε 
       omega;
     | coe r =>
       rw [hr] at haρ';
-      simp only [WithBot.unbotD_coe] at haρ';
+      change a ∈ (𝒩 r).anc at haρ';
       obtain ⟨hur, -⟩ := mu_spec hus hr;
       have hra : a ≠ r := by
         rintro rfl;
@@ -761,9 +752,10 @@ private lemma box_mem_of_parent {n : ℕ} {C : Formula α} (hk : (𝒩 n).kind �
   unfold parent at hC;
   rcases hk' : (𝒩 n).kind with _ | ⟨a, B⟩ | ⟨a, s, A⟩;
   · exact absurd hk' hk;
-  · simp only [hk'] at hC;
+  · rw [hk'] at hC;
     exact ((assuring_anchor_problem hk').mono (Set.empty_subset _)).box_mem_of_box_mem hC |>.2;
-  · simp only [hk'] at hC;
+  · rw [hk'] at hC;
+    change □C ∈ (𝒩 (((𝒩 s).mu a).unbotD a)).set at hC;
     have h := assuring_anchor_deficiency hk';
     induction hr : (𝒩 s).mu a using WithBot.recBotCoe with
     | bot =>
@@ -771,7 +763,7 @@ private lemma box_mem_of_parent {n : ℕ} {C : Formula α} (hk : (𝒩 n).kind �
       exact (h.mono (Set.empty_subset _)).box_mem_of_box_mem (by simpa using hC) |>.2;
     | coe r =>
       rw [hr] at hC;
-      simp only [WithBot.unbotD_coe] at hC;
+      change □C ∈ (𝒩 r).set at hC;
       have h₁ : □(∼∼C) ∈ (𝒩 n).set := by
         apply h.subset;
         left;
@@ -816,7 +808,7 @@ lemma assuring_cr {n u : ℕ} (hu : u ∈ (𝒩 n).pre) :
     · rw [(fields_problem hk).2.2.2.1]
       simpa using assuring_anchor_problem hk
     · rw [(fields_deficiency hk).2.2.2.1]
-      simpa using (assuring_anchor_deficiency hk).mono fun _ h ↦ .inl (.inl (.inl h))
+      simpa using (assuring_anchor_deficiency hk).mono fun _ h ↦ Or.inl (Or.inl (Or.inl h))
   · rw [cr_of_anchor_ne hau];
     by_cases hne : (above 𝒩 (𝒩 n).pre u).Nonempty;
     · obtain ⟨t₀, h₀⟩ := hne;
@@ -826,7 +818,7 @@ lemma assuring_cr {n u : ℕ} (hu : u ∈ (𝒩 n).pre) :
     · rw [Finset.not_nonempty_iff_eq_empty.mp hne];
       simpa using successor_of_mem_pre hu;
 
-variable (hM₀ : ∀ {A B C : Formula α}, ofAxioms 𝔸 ⊢ Axioms.M₀ A B C)
+variable (hM₀ : ∀ {A B C : Formula α}, ofILAxioms 𝔸 ⊢ Axioms.M₀ A B C)
 
 include hM₀ in
 lemma assuring_label {x u : ℕ} (hu : u ∈ (𝒩 x).pre) :
@@ -894,7 +886,7 @@ lemma boxedNeg_ssubset {Ω : Finset (Formula α)} (hτ : ∀ n, (τ n).Mem Ω) {
     obtain ⟨hΩ, -⟩ : (Job.problem a A B).Mem Ω := hτn ▸ hτ n
     refine ⟨A, Finset.mem_filter.mpr ⟨hΩ, hA⟩, fun hm ↦ ?_⟩;
     apply hAB;
-    exact mem_of_imp (C_trans (box_mono (show ofAxioms 𝔸 ⊢ ∼A 🡒 A 🡒 B by cl_prover)) axiomJ1)
+    exact mem_of_imp (C_trans (box_mono (show ofILAxioms 𝔸 ⊢ ∼A 🡒 A 🡒 B by cl_prover)) axiomJ1)
       (Finset.mem_filter.mp (h₁ hm)).2;
   · obtain ⟨-, -, has, B, hτn, hAB, hA, -, -, hB⟩ := this
     obtain ⟨-, hΩ⟩ : (Job.deficiency a s A B).Mem Ω := hτn ▸ hτ n
@@ -923,7 +915,7 @@ lemma model_isIL {Ω : Finset (Formula α)} (hτ : ∀ n, (τ n).Mem Ω) : (mode
     have h₁ := Finset.card_lt_card (boxedNeg_ssubset hτ h);
     have h₂ : (boxedNeg Γ₀ ε τ Ω x).card ≤ Ω.card :=
       Finset.card_le_card (Finset.filter_subset _ Ω);
-    simp only [InvImage];
+    change Ω.card - (boxedNeg Γ₀ ε τ Ω x).card < Ω.card - (boxedNeg Γ₀ ε τ Ω y).card;
     omega
   rel_of_s_left h := h.1
   rel_of_s_right h := h.2.1
@@ -952,7 +944,7 @@ lemma kind_of_problem {n x : ℕ} {A B : Formula α} (hτn : τ n = .problem x A
   · simp;
   · exact absurd ⟨hx, by rwa [restr_of_lt hx]⟩ hc;
 
-variable (hε : ∀ {S : FormulaSet α} {Γ Δ : MaximalConsistentTheory (ofAxioms 𝔸)}
+variable (hε : ∀ {S : FormulaSet α} {Γ Δ : MaximalConsistentTheory (ofILAxioms 𝔸)}
   {A B : Formula α}, AssuringSuccessor S Γ Δ → A ▷ B ∈ Γ → A ∈ Δ →
     ∃ Θ, AssuringSuccessor (S ∪ ε A) Γ Θ ∧ B ∈ Θ ∧ □(∼B) ∈ Θ)
 
@@ -1092,23 +1084,23 @@ def jobFormulas (A : Formula α) : Finset (Formula α) :=
 
 lemma bot_mem_jobFormulas {A : Formula α} : ⊥ ∈ jobFormulas A := by simp [jobFormulas]
 
-variable (hM₀ : ∀ {A B C : Formula α}, ofAxioms 𝔸 ⊢ Axioms.M₀ A B C)
+variable (hM₀ : ∀ {A B C : Formula α}, ofILAxioms 𝔸 ⊢ Axioms.M₀ A B C)
   {ε : Formula α → FormulaSet α}
-  (hε : ∀ {S : FormulaSet α} {Γ Δ : MaximalConsistentTheory (ofAxioms 𝔸)} {A B : Formula α},
+  (hε : ∀ {S : FormulaSet α} {Γ Δ : MaximalConsistentTheory (ofILAxioms 𝔸)} {A B : Formula α},
     AssuringSuccessor S Γ Δ → A ▷ B ∈ Γ → A ∈ Δ →
       ∃ Θ, AssuringSuccessor (S ∪ ε A) Γ Θ ∧ B ∈ Θ ∧ □(∼B) ∈ Θ)
 
 include hM₀ hε in
-/-- A formula not provable in `ofAxioms 𝔸` fails at the world `0` of the model of the construction
+/-- A formula not provable in `ofILAxioms 𝔸` fails at the world `0` of the model of the construction
 for some initial maximal consistent set. -/
-lemma exists_not_forces {A : Formula α} (hA : ¬ofAxioms 𝔸 ⊢ A) :
-    ∃ Γ₀ : MaximalConsistentTheory (ofAxioms 𝔸),
+lemma exists_not_forces {A : Formula α} (hA : ¬ofILAxioms 𝔸 ⊢ A) :
+    ∃ Γ₀ : MaximalConsistentTheory (ofILAxioms 𝔸),
       ¬Model.World.Forces (model Γ₀ ε (enumJob (jobFormulas A).toList)) 0 A := by
   classical
-  have hX : ({∼A} : FormulaSet α) *⊬[ofAxioms 𝔸] ⊥ := by
+  have hX : ({∼A} : FormulaSet α) *⊬[ofILAxioms 𝔸] ⊥ := by
     intro h₁;
     apply hA;
-    have h₂ : ofAxioms 𝔸 ⊢ ∼A 🡒 ⊥ := Context.emptyPrf <| Context.deduct <| by simpa using h₁;
+    have h₂ : ofILAxioms 𝔸 ⊢ ∼A 🡒 ⊥ := Context.emptyPrf <| Context.deduct <| by simpa using h₁;
     cl_prover [h₂];
   obtain ⟨Γ₀, hΓ₀⟩ := MaximalConsistentTheory.exists_superset hX;
   use Γ₀;
@@ -1125,12 +1117,12 @@ end
 
 section
 
-open Entailment Formula Logic Logic.ofAxioms MaximalConsistentTheory
+open Entailment Formula Logic Logic.ofILAxioms MaximalConsistentTheory
 
 namespace Veltman.StepByStep
 
 variable {α : Type*} [DecidableEq α] {𝔸 : FormulaSet α}
-  {Γ₀ : MaximalConsistentTheory (ofAxioms 𝔸)} {ε : Formula α → FormulaSet α} {τ : ℕ → Job α}
+  {Γ₀ : MaximalConsistentTheory (ofILAxioms 𝔸)} {ε : Formula α → FormulaSet α} {τ : ℕ → Job α}
   {Ω : Finset (Formula α)}
 
 local notation "𝒩" => node Γ₀ ε τ

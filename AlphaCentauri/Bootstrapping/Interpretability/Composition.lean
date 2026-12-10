@@ -7,10 +7,7 @@ public import AlphaCentauri.Bootstrapping.Interpretability.TypedTranslation
 /-!
 # Composition of translations
 
-Along the composite of two tables, every formula code has a translation provably equivalent to the
-translation along `tbl₁` of its translation along `tbl₂`. If every theorem of `U` translates to a
-theorem of `S` along `tbl₁`, the composite of a table of a translation in `S` and a table of a
-translation in `U` is a table of a translation in `S`.
+Internal translations compose along composite tables.
 -/
 
 @[expose] public section
@@ -329,7 +326,7 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
       (iff L (varEqual L L (Bootstrapping.compTable L L tbl₁ tbl₂) t)
         (translate L L tbl₁ (varEqual L L tbl₂ t)))) (negDomSet L tbl₁.[0] t)) := by
     definability
-  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain
+  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain.isSemiformula
   have key := IsSemiterm.sigma1_induction hP (n := 0) (fun z hz ↦ by simp at hz) ?_ ?_ t.val
     t.isSemiterm
   · rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc]
@@ -343,13 +340,7 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
       exact mem_negDomSet_iff.mpr ⟨x, var_lt_qqFvar x, rfl⟩
     have h₂ : Derivable S (insert (∀¹ (h₁.domT 🡒 (varEqualT hc (Semiterm.fvar x) 🡘
         h₁.transT (varEqualT hT₂ (Semiterm.fvar x))))).val (negDomSet L tbl₁.[0] (^&x))) :=
-      Derivable.ofSetEq (fun y ↦ by
-        simp only [mem_bitInsert_iff]
-        constructor
-        · rintro (rfl | h)
-          · exact Or.inr hmem
-          · exact h
-        · intro h; exact Or.inr h) h₀
+      Derivable.ofSetEq (fun y ↦ by grind [mem_bitInsert_iff]) h₀
     rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc] at h₂
     simpa using h₂
   · intro k f v hf' hv ih
@@ -366,8 +357,7 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
           (v := SemitermVec.val u) (by simp)
     have h₂ := Derivable.of_tprovable_imp (tprovable_comp_varEqualT_func h₁ hT₂ hc F u)
       (Derivable.conj_typed hs ih')
-    rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
-    exact h₂
+    rwa [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
 
 end compValue
 
@@ -411,7 +401,7 @@ lemma derivable_comp_rel (hL : L.SymbolsStandard V) {k : ℕ} (R : L.Rel k) (u :
     {M : V} (hM : ∀ i, (u i).val < M) :
     Derivable S (insert (hc.transT (Semiformula.rel R u) 🡘
       h₁.transT (hT₂.transT (Semiformula.rel R u))).val (negDomSet L tbl₁.[0] M)) := by
-  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain
+  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain.isSemiformula
   have ih' (i : Fin k) := derivable_insert_negDomSet_mono hdom _ (le_of_lt (hM i))
     (derivable_comp_varEqual h₁ hT₂ hc hL (u i))
   exact Derivable.of_tprovable_imp (tprovable_comp_rel h₁ hT₂ hc R u)
@@ -454,21 +444,20 @@ lemma free_subst_bvar_zero {d : Semiformula V L 1} (hd : d.shift = d) :
   simp [Semiformula.free, hd]
 
 omit [𝗘𝗤 L ⪯ S] in
-lemma derivable_comp_quant (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p)
+lemma derivable_comp_quant (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p)
     (P : Semiformula V L 1) {M : V} (hM : P.val ≤ M)
     (ih : Derivable S (insert (hc.transT P.free 🡘 h₁.transT (hT₂.transT P.free)).val
       (negDomSet L tbl₁.[0] P.free.val))) :
     Derivable S (insert (∼(h₁.domT.subst ![Semiterm.fvar 0]) ⋎
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)).free).val
         (setShift L (negDomSet L tbl₁.[0] M))) := by
-  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain
-  have hds : shift L tbl₁.[0] = tbl₁.[0] := h₁.domain_shift
+  have hdom : L.IsSemisentence 1 tbl₁.[0] := h₁.domain
   have hp : IsSemiformula L 1 P.val := by simp
   set Xf : Formula V L := hc.transT P.free 🡘 h₁.transT (hT₂.transT P.free) with hXf
   have hX : IsFormula L Xf.val := by simp
   have h₁' : Derivable S (insert Xf.val
       (negDomSet L tbl₁.[0] (P.free.val + (M + 1)))) :=
-    derivable_insert_negDomSet_mono hdom Xf (le_add_right le_rfl) ih
+    derivable_insert_negDomSet_mono hdom.isSemiformula Xf (le_add_right le_rfl) ih
   have h₂ : Derivable S (insert Xf.val ∅ ∪ negDomSet L tbl₁.[0] (P.free.val + (M + 1))) :=
     Derivable.ofSetEq (fun x ↦ by simp) h₁'
   have hfresh : ∀ j, M + 1 ≤ j → j < P.free.val + (M + 1) →
@@ -484,26 +473,26 @@ lemma derivable_comp_quant (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p)
       Semiformula.free_val, fvSubst_iff_code (isSemitermVec_freshVec j) ha hb,
       fvSubst_freshVec_translate_free hc hp hM hj',
       fvSubst_freshVec_translate_translate_free h₁.toIsTable hT₂ hp hM hj', shift_iff_code ha hb]
-  have h₃ := Derivable.elim_negDomSet hS hdom hds h₁.exs_domain
+  have h₃ := Derivable.elim_negDomSet hS hdom h₁.exs_domain
     (by simp) (le_add_left le_rfl) hfresh h₂
-  rw [negDomSet_succ_eq_insert_setShift hdom hds] at h₃
+  rw [negDomSet_succ_eq_insert_setShift hdom] at h₃
   have hnd : IsFormula L (neg L (substs1 L (^&0) tbl₁.[0])) :=
-    (IsSemiformula.substs1 (n := 0) (by simp) hdom).neg
+    (IsSemiformula.substs1 (n := 0) (by simp) hdom.isSemiformula).neg
   have h₄ : Derivable S (insert (neg L (substs1 L (^&0) tbl₁.[0])) (insert Xf.val
       (setShift L (negDomSet L tbl₁.[0] M)))) :=
     Derivable.ofSetEq (fun x ↦ by simp; tauto) h₃
-  have h₅ := derivable_insert_or (IsFormulaSet.setShift (IsFormulaSet.negDomSet hdom _)) hnd hX h₄
+  have h₅ := derivable_insert_or
+    (IsFormulaSet.setShift (IsFormulaSet.negDomSet hdom.isSemiformula _)) hnd hX h₄
   have e : (∼(h₁.domT.subst ![Semiterm.fvar 0]) ⋎
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)).free).val =
         neg L (substs1 L (^&0) tbl₁.[0]) ^⋎ Xf.val := by
     rw [hXf, Semiformula.free_iff, ← IsTable.transT_free, ← IsTable.transT_free,
       ← IsTable.transT_free, Semiformula.val_or, Semiformula.val_neg, Semiformula.val_subst_fvar]
     rfl
-  rw [e]
-  exact h₅
+  rwa [e]
 
 omit [𝗘𝗤 L ⪯ S] in
-lemma derivable_comp_all (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (P : Semiformula V L 1)
+lemma derivable_comp_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (P : Semiformula V L 1)
     (ih : Derivable S (insert (hc.transT P.free 🡘 h₁.transT (hT₂.transT P.free)).val
       (negDomSet L tbl₁.[0] P.free.val))) :
     Derivable S (insert (hc.transT (∀¹ P) 🡘 h₁.transT (hT₂.transT (∀¹ P))).val
@@ -525,8 +514,8 @@ lemma derivable_comp_all (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (
   rw [Semiformula.free_val] at h₁'
   have hP1 : IsSemiformula L 1 P.val := by simp
   have h₂ := Derivable.all (by
-    simp [hc.domain, h₁.domain, IsSemiformula.translate hc hP1,
-      IsSemiformula.translate h₁.toIsTable hT₂.domain,
+    simp [hc.domain.isSemiformula, h₁.domain.isSemiformula, IsSemiformula.translate hc hP1,
+      IsSemiformula.translate h₁.toIsTable hT₂.domain.isSemiformula,
       IsSemiformula.translate h₁.toIsTable (IsSemiformula.translate hT₂ hP1)]) h₁'
   rw [← Semiformula.val_all] at h₂
   have h₃ := Derivable.of_tprovable_imp (tprovable_all_iff_all _ _) h₂
@@ -535,7 +524,7 @@ lemma derivable_comp_all (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (
   exact h₃
 
 omit [𝗘𝗤 L ⪯ S] in
-lemma derivable_comp_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (P : Semiformula V L 1)
+lemma derivable_comp_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (P : Semiformula V L 1)
     (ih : Derivable S (insert (hc.transT P.free 🡘 h₁.transT (hT₂.transT P.free)).val
       (negDomSet L tbl₁.[0] P.free.val))) :
     Derivable S (insert (hc.transT (∃¹ P) 🡘 h₁.transT (hT₂.transT (∃¹ P))).val
@@ -557,8 +546,8 @@ lemma derivable_comp_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (
   rw [Semiformula.free_val] at h₁'
   have hP1 : IsSemiformula L 1 P.val := by simp
   have h₂ := Derivable.all (by
-    simp [hc.domain, h₁.domain, IsSemiformula.translate hc hP1,
-      IsSemiformula.translate h₁.toIsTable hT₂.domain,
+    simp [hc.domain.isSemiformula, h₁.domain.isSemiformula, IsSemiformula.translate hc hP1,
+      IsSemiformula.translate h₁.toIsTable hT₂.domain.isSemiformula,
       IsSemiformula.translate h₁.toIsTable (IsSemiformula.translate hT₂ hP1)]) h₁'
   rw [← Semiformula.val_all] at h₂
   have h₃ := Derivable.of_tprovable_imp (tprovable_all_iff_exs _ _) h₂
@@ -569,11 +558,11 @@ lemma derivable_comp_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p) (
 include h₁ hT₂ hc in
 /-- Along the composite table and along the composite of the translations, every formula code
 has equivalent translations, given the domain of `tbl₁` at its free variables. -/
-theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p)
+theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p)
     (hL : L.SymbolsStandard V) {p : V} (hp : IsFormula L p) :
     Derivable S (insert (iff L (translate L L (Bootstrapping.compTable L L tbl₁ tbl₂) p)
       (translate L L tbl₁ (translate L L tbl₂ p))) (negDomSet L tbl₁.[0] p)) := by
-  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain
+  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain.isSemiformula
   have hs (M : V) := IsFormulaSet.negDomSet (L := L) hdom M
   have hv := IsTable.comp_iff_val h₁ hT₂ hc
   apply IsFormula.sigma1_structural_induction (by definability) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
@@ -584,8 +573,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L 
       (fun i ↦ by
         rw [Semiformula.rel_val, ← SemitermVec.val_nth_eq]
         exact lt_trans (nth_lt_self (by simp)) (v_lt_rel _ _ _))
-    rw [hv, Semiformula.rel_val] at h
-    exact h
+    rwa [hv, Semiformula.rel_val] at h
   · intro k r v hR hv'
     obtain ⟨k, R, rfl, rfl⟩ := hL.1 _ _ hR
     obtain ⟨u, rfl⟩ := exists_termVec hv'
@@ -621,8 +609,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L 
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)) 🡒 (hc.transT Q 🡘 h₁.transT (hT₂.transT Q)) 🡒
         (hc.transT (P ⋏ Q) 🡘 h₁.transT (hT₂.transT (P ⋏ Q))) by
           simp only [IsTable.transT_and]; cl_prover) hP hQ
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
   · intro p q hp hq ihp ihq
     let P : Formula V L := ⟨p, by simpa using hp⟩
     let Q : Formula V L := ⟨q, by simpa using hq⟩
@@ -636,46 +623,42 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L 
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)) 🡒 (hc.transT Q 🡘 h₁.transT (hT₂.transT Q)) 🡒
         (hc.transT (P ⋎ Q) 🡘 h₁.transT (hT₂.transT (P ⋎ Q))) by
           simp only [IsTable.transT_or]; cl_prover) hP hQ
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
   · intro p hp ih
     let P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
     have h := derivable_comp_all h₁ hT₂ hc hS P (by rw [hv, Semiformula.free_val]; exact ih)
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
   · intro p hp ih
     let P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
     have h := derivable_comp_exs h₁ hT₂ hc hS P (by rw [hv, Semiformula.free_val]; exact ih)
-    rw [hv] at h
-    exact h
+    rwa [hv] at h
 
 include h₁ hT₂ hc in
-/-- Along the composite table and along the composite of the translations, every formula code
-fixed by the shift has provably equivalent translations. -/
-theorem provable_comp_translate_iff (hS : ∀ p ∈ S.Δ₁Class (V := V), shift L p = p)
-    (hL : L.SymbolsStandard V) {p : V} (hp : IsFormula L p) (hps : shift L p = p) :
+/-- Along the composite table and along the composite of the translations, every coded
+sentence has provably equivalent translations. -/
+theorem provable_comp_translate_iff (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p)
+    (hL : L.SymbolsStandard V) {p : V} (hp : L.IsSentence p) :
     Provable S (iff L (translate L L (Bootstrapping.compTable L L tbl₁ tbl₂) p)
       (translate L L tbl₁ (translate L L tbl₂ p))) := by
-  have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain
-  have hds : shift L tbl₁.[0] = tbl₁.[0] := h₁.domain_shift
-  have ha := IsSemiformula.translate hc hp
-  have hb := IsSemiformula.translate h₁.toIsTable (IsSemiformula.translate hT₂ hp)
-  have h₀ := derivable_comp_translate h₁ hT₂ hc hS hL hp
+  have hp' := hp.isSemiformula
+  have ha := IsSemiformula.translate hc hp'
+  have hb := IsSemiformula.translate h₁.toIsTable (IsSemiformula.translate hT₂ hp')
+  have h₀ := derivable_comp_translate h₁ hT₂ hc hS hL hp'
   set X := iff L (translate L L (Bootstrapping.compTable L L tbl₁ tbl₂) p)
     (translate L L tbl₁ (translate L L tbl₂ p)) with hXdef
   have hX : IsFormula L X := by simp [hXdef, ha, hb]
   have hXs : shift L X = X := by
-    rw [hXdef, shift_iff_code ha hb, ← translate_shift hc hp,
-      ← translate_shift h₁.toIsTable (IsSemiformula.translate hT₂ hp), ← translate_shift hT₂ hp,
-      hps]
+    rw [hXdef, shift_iff_code ha hb, ← translate_shift hc hp',
+      ← translate_shift h₁.toIsTable (IsSemiformula.translate hT₂ hp'), ← translate_shift hT₂ hp',
+      hp.shift_eq]
   have h₂ : Derivable S (insert X ∅ ∪ negDomSet L tbl₁.[0] p) :=
     Derivable.ofSetEq (fun x ↦ by simp) h₀
   have hfresh : ∀ j, 0 ≤ j → j < p →
       fvSubstImage (L := L) (freshVec j) (insert X ∅) = setShift L (insert X ∅) := by
     intro j _ _
     rw [fvSubstImage_insert, fvSubstImage_empty, mem_setShift_insert, setShift_empty,
-      fvSubst_eq_self_of_shift hX hXs, hXs]
-  have h₃ := Derivable.elim_negDomSet hS hdom hds h₁.exs_domain (by simp [hX]) zero_le hfresh h₂
+      (Language.IsSemisentence.of_shift_eq hX hXs).fvSubst_eq_self, hXs]
+  have h₃ := Derivable.elim_negDomSet hS h₁.domain h₁.exs_domain (by simp [hX]) zero_le hfresh h₂
   rw [negDomSet_zero] at h₃
   exact internal_provable_iff_internal_derivable.mpr (Derivable.ofSetEq (fun x ↦ by simp) h₃)
 
@@ -787,17 +770,15 @@ section compConditions
 variable {S U : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] {tbl₁ tbl₂ : V}
   (h₁ : IsTranslationTable ℒₒᵣ S tbl₁) (h₂ : IsTranslationTable ℒₒᵣ U tbl₂)
   (hc : IsTable ℒₒᵣ ℒₒᵣ (Bootstrapping.compTable ℒₒᵣ ℒₒᵣ tbl₁ tbl₂))
-  (hsound : ∀ φ : V, shift ℒₒᵣ φ = φ → Provable U φ →
+  (hsound : ∀ φ : V, (ℒₒᵣ).IsSentence φ → Provable U φ →
     Provable S (translate ℒₒᵣ ℒₒᵣ tbl₁ φ))
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
 include h₁ h₂ hsound in
 lemma comp_exs_domain :
     Provable S (^∃ tableDomain (Bootstrapping.compTable ℒₒᵣ ℒₒᵣ tbl₁ tbl₂)) := by
-  have hs : shift ℒₒᵣ (^∃ tableDomain tbl₂) = ^∃ tableDomain tbl₂ := by
-    simp [h₂.domain.isUFormula, h₂.domain_shift]
-  have h := hsound _ hs h₂.exs_domain
-  rwa [translate_exs h₂.domain.isUFormula, domainAt_zero h₁.toIsTable, ← tableDomain,
+  have h := hsound _ (by simpa using h₂.domain) h₂.exs_domain
+  rwa [translate_exs h₂.domain.isSemiformula.isUFormula, domainAt_zero h₁.toIsTable, ← tableDomain,
     ← tableDomain_compTable] at h
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
@@ -807,7 +788,8 @@ to the domain of `tbl₁`, provable in `S`. -/
 lemma tprovable_relAllItr_of_provable {k : ℕ} (φ : Semiformula V ℒₒᵣ (0 + k)) (hφ : φ.shift = φ)
     (h : Provable U (∀¹^[k] φ).val) :
     S.internalize V ⊢ relAllItr h₁.domT k (h₁.transT φ) := by
-  have hs : shift ℒₒᵣ (∀¹^[k] φ).val = (∀¹^[k] φ).val := by
+  have hs : (ℒₒᵣ).IsSentence (∀¹^[k] φ).val := by
+    apply Language.IsSemisentence.of_shift_eq (by simp)
     rw [← Semiformula.val_shift, Semiformula.shift_allItr, hφ]
   have h' := hsound _ hs h
   rw [← IsTable.transT_val h₁.toIsTable, IsTable.transT_allItr] at h'
@@ -869,7 +851,8 @@ omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
 include h₁ hsound in
 lemma tprovable_relAlls_of_provable {n : ℕ} (φ : Semiformula V ℒₒᵣ n) (hφ : φ.shift = φ)
     (h : Provable U (qqAlls φ.val n)) : S.internalize V ⊢ relAlls h₁.domT (h₁.transT φ) := by
-  have hs : shift ℒₒᵣ (qqAlls φ.val n) = qqAlls φ.val n := by
+  have hs : (ℒₒᵣ).IsSentence (qqAlls φ.val n) := by
+    apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simp))
     rw [shift_qqAlls φ.isSemiformula.isUFormula, ← Semiformula.val_shift, hφ]
   have h' := hsound _ hs h
   rw [IsTable.translate_qqAlls h₁.toIsTable] at h'

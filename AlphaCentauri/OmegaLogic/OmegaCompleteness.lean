@@ -38,14 +38,14 @@ private lemma of_trueAux (hk : φ.complexity ≤ k) (ht : LitTrue φ) (hmem : φ
     | hrel r v => exact (axTrue true r v ht hmem).mono_ordinalBound zero_le
     | hnrel r v => exact (axTrue false r v ht hmem).mono_ordinalBound zero_le
     | hand φ ψ =>
-      simp only [Semiformula.complexity_and] at hk
+      have hk' : max φ.complexity ψ.complexity ≤ k := Nat.le_of_succ_le_succ hk
       have h₁ := ih (φ := φ) (Γ := insert φ Γ) (by omega) (litTrue_and.mp ht).1 (by simp)
       have h₂ := ih (φ := ψ) (Γ := insert ψ Γ) (by omega) (litTrue_and.mp ht).2 (by simp)
       rw [hcast]
       simpa using (andI h₁ h₂).insert_absorb hmem
     | hor φ ψ =>
       rw [hcast]
-      simp only [Semiformula.complexity_or] at hk
+      have hk' : max φ.complexity ψ.complexity ≤ k := Nat.le_of_succ_le_succ hk
       rcases litTrue_or.mp ht with h | h
       · have h₁ := ih (φ := φ) (Γ := insert φ (insert ψ Γ)) (by omega) h (by simp)
         exact h₁.orI.insert_absorb hmem

@@ -1,11 +1,11 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Schemata
+import AlphaCentauri.OpenProblem
 
 /-! # Induction for bounded existential formulas
 
-$\mathsf{I}\mathsf{E}_k$ is induction for $E_k$ formulas over $\mathsf{PA}^-$, where $E_k$ and
-$U_k$ count the alternations of blocks of bounded quantifiers over an open matrix.
+Induction for bounded existential formulas over $\mathsf{PA}^-$.
 
 - [Wil85]
 - [Smi93, Definition 2.1, Definition 2.2]
@@ -56,9 +56,11 @@ end
 abbrev IE (k : ℕ) : ArithmeticTheory :=
   𝗣𝗔⁻ ∪ InductionScheme ℒₒᵣ (IsBoundedExistential k)
 
-@[inherit_doc] notation "𝗜𝗘₁" => IE 1
+@[inherit_doc]
+notation "𝗜𝗘₁" => IE 1
 
-@[inherit_doc] notation "𝗜𝗘₂" => IE 2
+@[inherit_doc]
+notation "𝗜𝗘₂" => IE 2
 
 instance (k : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ IE k :=
   Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻)
@@ -77,19 +79,19 @@ instance {k : ℕ} [V↓[ℒₒᵣ] ⊧* IE k] :
 
 end
 
-/-- $\mathsf{I}\mathsf{E}_1$ is strictly weaker than $\mathsf{I}\Delta_0$. An open problem.
+/-- Is $\mathsf{I}\mathsf{E}_1$ strictly weaker than $\mathsf{I}\Delta_0$?
 - [DAq05, §8] -/
-def IE1StrictlyWeakerThanISigma0 : Prop := 𝗜𝗘₁ ⪱ 𝗜𝚺₀
+open_problem IE1_strictlyWeakerThan_ISigma0 := 𝗜𝗘₁ ⪱ 𝗜𝚺₀
 
-/-- $\mathsf{I}\mathsf{E}_k$ is strictly weaker than $\mathsf{I}\mathsf{E}_{k + 1}$ for each
-$k \ge 1$. An open problem.
+/-- Is $\mathsf{I}\mathsf{E}_k$ strictly weaker than $\mathsf{I}\mathsf{E}_{k + 1}$ for each
+$k \ge 1$?
 - [Wil85, §4.13, Problem (1)]
 - [Car16] -/
-def IEStrictlyWeakerThanIESucc : Prop := ∀ k : ℕ, 1 ≤ k → IE k ⪱ IE (k + 1)
+open_problem IE_strictlyWeakerThan_IE_succ := ∀ k : ℕ, 1 ≤ k → IE k ⪱ IE (k + 1)
 
-/-- $\mathsf{I}\mathsf{E}_1$ proves the least number principle for $U_1$ formulas. An open problem.
+/-- Does $\mathsf{I}\mathsf{E}_1$ prove the least number principle for $U_1$ formulas?
 - [Wil85, §4.13, Problem (2)] -/
-def LeastNumberBoundedUniversalWeakerThanIE1 : Prop :=
+open_problem LeastNumberScheme_boundedUniversal_weakerThan_IE1 :=
   𝗣𝗔⁻ ∪ LeastNumberScheme (IsBoundedUniversal 1) ⪯ 𝗜𝗘₁
 
 end BoundedInduction

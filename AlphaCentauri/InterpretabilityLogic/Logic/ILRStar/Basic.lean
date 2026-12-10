@@ -17,7 +17,7 @@ open Entailment Formula
 variable {α : Type*}
 
 /-- - [GJ11] -/
-abbrev Logic.ILRStar : Logic α := Logic.ofAxioms {Axioms.Rstar A B C | (A) (B) (C)}
+abbrev Logic.ILRStar : Logic α := Logic.ofILAxioms {Axioms.Rstar A B C | (A) (B) (C)}
 
 notation "𝐈𝐋𝐑*" => Logic.ILRStar
 
@@ -35,11 +35,12 @@ end Veltman.Model
 
 namespace Logic
 
-open ofAxioms Veltman Veltman.Model Veltman.Model.World
+open ofILAxioms Veltman Veltman.Model Veltman.Model.World
 
 variable {A B C : Formula α} {κ : Type*} [Nonempty κ] {M : Model κ α}
 
-@[simp] lemma ILRStar.axiomRstar : 𝐈𝐋𝐑* ⊢ Axioms.Rstar A B C := axm ⟨A, B, C, rfl⟩
+@[simp]
+lemma ILRStar.axiomRstar : 𝐈𝐋𝐑* ⊢ Axioms.Rstar A B C := axm ⟨A, B, C, rfl⟩
 
 lemma ILRStar.axiomR : 𝐈𝐋𝐑* ⊢ Axioms.R A B C := by
   have h : 𝐈𝐋𝐑* ⊢ ∼(A ▷ ∼C) ▷ (B ⋏ □C ⋏ □(∼A)) 🡒 ∼(A ▷ ∼C) ▷ (B ⋏ □C) :=

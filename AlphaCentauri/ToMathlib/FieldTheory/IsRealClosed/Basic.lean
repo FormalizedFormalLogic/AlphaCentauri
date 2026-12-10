@@ -11,8 +11,7 @@ public import Mathlib.RingTheory.Trace.Basic
 /-!
 # Real closed fields
 
-An irreducible polynomial over a real closed field has degree at most two, and a polynomial over a
-real closed ordered field that changes sign on an interval has a root inside it.
+Basic facts about real closed fields.
 -/
 
 @[expose] public section
@@ -37,7 +36,7 @@ lemma finrank_eq_one_of_odd {F : Type*} [Field F] [Algebra R F] [FiniteDimension
 lemma exists_finrank_eq_two_pow {L : Type*} [Field L] [Algebra R L] [FiniteDimensional R L]
     [IsGalois R L] : ∃ k, finrank R L = 2 ^ k := by
   obtain ⟨P⟩ : Nonempty (Sylow 2 Gal(L/R)) := inferInstance
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup'
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup
   use k
   have h₁ := Module.finrank_mul_finrank R (IntermediateField.fixedField P.toSubgroup) L
   rw [IntermediateField.finrank_fixedField_eq_card, hk] at h₁
@@ -119,9 +118,10 @@ lemma eval_mul_eval_pos_of_irreducible {f : R[X]} (hf : Irreducible f) {a b : R}
     (hroot : ∀ x ∈ Set.Icc a b, ¬ f.IsRoot x) : 0 < f.eval a * f.eval b := by
   have heval (x : R) : f.eval x = f.coeff 2 * (x * x) + f.coeff 1 * x + f.coeff 0 := by
     rw [eval_eq_sum_range' (n := 3) (by have := natDegree_le_two_of_irreducible hf; omega)]
-    simp [Finset.sum_range_succ]
-    ring
-  simp only [IsRoot.def, heval] at hroot ⊢
+    simp [Finset.sum_range_succ, sq, add_assoc, add_comm]
+  rw [heval a, heval b]
+  replace hroot : ∀ x ∈ Set.Icc a b, f.coeff 2 * (x * x) + f.coeff 1 * x + f.coeff 0 ≠ 0 :=
+    fun x hx h ↦ hroot x hx ((heval x).trans h)
   have hdeg := natDegree_le_two_of_irreducible hf
   rcases (show f.natDegree = 1 ∨ f.natDegree = 2 by have := hf.natDegree_pos; omega) with h | h
   · have h₂ : f.coeff 2 = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
@@ -134,8 +134,11 @@ lemma eval_mul_eval_pos_of_irreducible {f : R[X]} (hf : Irreducible f) {a b : R}
     have e : (f.coeff 1 * a + f.coeff 0) * (f.coeff 1 * b + f.coeff 0) =
         f.coeff 1 ^ 2 * ((a - r) * (b - r)) := by
       linear_combination (f.coeff 1 * a + f.coeff 1 * b - f.coeff 1 * r + f.coeff 0) * hr
-    simp only [h₂, zero_mul, zero_add, e]
-    exact mul_pos (by positivity) (by rcases hr' with hr' | hr' <;> nlinarith)
+    have hpos : 0 < f.coeff 1 ^ 2 * ((a - r) * (b - r)) :=
+      mul_pos (by positivity) (by rcases hr' with hr' | hr' <;> nlinarith)
+    rw [← e] at hpos
+    rw [h₂]
+    linarith
   · have hw : f.coeff 2 ≠ 0 := by rw [← h]; exact leadingCoeff_ne_zero.mpr hf.ne_zero
     have hne (x : R) : f.coeff 2 * (x * x) + f.coeff 1 * x + f.coeff 0 ≠ 0 := by
       intro hx

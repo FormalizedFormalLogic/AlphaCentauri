@@ -6,14 +6,6 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Basi
 /-!
 # Codes of formulas in models of $\mathsf{EA}$
 
-The part of `Foundation/FirstOrder/Arithmetic/Bootstrapping/Syntax/Formula/Basic.lean` before the
-recursion on formulas, ported to models of $\mathsf{EA}$: the codes `qqRel`, `qqNRel`, `qqVerum`,
-`qqFalsum`, `qqAnd`, `qqOr`, `qqAll` and `qqExs` of atomic formulas, their negations, the
-constants, conjunctions, disjunctions and quantifications, and the predicate `IsUFormula L` of
-codes of formulas with induction on locally $\Delta_0$ predicates. The formulas are Foundation's
-`qqRelDef`, …, `qqExsDef` and `isUFormula`. The bound variables `bv` of a formula and the predicate
-`IsSemiformula` follow, defined by Foundation's `bvGraph` and `isSemiformula`.
-
 - [HP98, §V.3]
 -/
 
@@ -27,7 +19,8 @@ namespace ElementaryArithmetic.Bootstrapping
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping (isUFormula)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
-  {L : Language} [L.Encodable] [L.LORDefinable]
+  {L : Language} [L.Encodable] [L.LORDefinable] {Γ : Polarity} {m : ℕ}
+  {d e i j J k n p p₁ p₂ P q r r₁ r₂ R T v x y ys : V}
 
 section formula
 
@@ -109,65 +102,83 @@ instance qqAll_definable : 𝚺ᴬ₀-Function₁ (qqAll : V → V) := qqForall_
 
 instance qqExs_definable : 𝚺ᴬ₀-Function₁ (qqExs : V → V) := qqExsists_defined.to_definable
 
-@[simp] lemma qqRel_inj (k₁ r₁ v₁ k₂ r₂ v₂ : V) :
+@[simp]
+lemma qqRel_inj (k₁ r₁ v₁ k₂ r₂ v₂ : V) :
     ^rel k₁ r₁ v₁ = ^rel k₂ r₂ v₂ ↔ k₁ = k₂ ∧ r₁ = r₂ ∧ v₁ = v₂ := by simp [qqRel]
 
-@[simp] lemma qqNRel_inj (k₁ r₁ v₁ k₂ r₂ v₂ : V) :
+@[simp]
+lemma qqNRel_inj (k₁ r₁ v₁ k₂ r₂ v₂ : V) :
     ^nrel k₁ r₁ v₁ = ^nrel k₂ r₂ v₂ ↔ k₁ = k₂ ∧ r₁ = r₂ ∧ v₁ = v₂ := by simp [qqNRel]
 
-@[simp] lemma qqAnd_inj (p₁ q₁ p₂ q₂ : V) :
+@[simp]
+lemma qqAnd_inj (p₁ q₁ p₂ q₂ : V) :
     p₁ ^⋏ q₁ = p₂ ^⋏ q₂ ↔ p₁ = p₂ ∧ q₁ = q₂ := by simp [qqAnd]
 
-@[simp] lemma qqOr_inj (p₁ q₁ p₂ q₂ : V) :
+@[simp]
+lemma qqOr_inj (p₁ q₁ p₂ q₂ : V) :
     p₁ ^⋎ q₁ = p₂ ^⋎ q₂ ↔ p₁ = p₂ ∧ q₁ = q₂ := by simp [qqOr]
 
-@[simp] lemma qqAll_inj (p₁ p₂ : V) : ^∀ p₁ = ^∀ p₂ ↔ p₁ = p₂ := by simp [qqAll]
+@[simp]
+lemma qqAll_inj (p₁ p₂ : V) : ^∀ p₁ = ^∀ p₂ ↔ p₁ = p₂ := by simp [qqAll]
 
-@[simp] lemma qqExs_inj (p₁ p₂ : V) : ^∃ p₁ = ^∃ p₂ ↔ p₁ = p₂ := by simp [qqExs]
+@[simp]
+lemma qqExs_inj (p₁ p₂ : V) : ^∃ p₁ = ^∃ p₂ ↔ p₁ = p₂ := by simp [qqExs]
 
-@[simp] lemma arity_lt_rel (k r v : V) : k < ^rel k r v :=
+@[simp]
+lemma arity_lt_rel (k r v : V) : k < ^rel k r v :=
   le_iff_lt_succ.mp <| le_trans (le_pair_left k ⟪r, v⟫) <| le_pair_right _ _
 
-@[simp] lemma r_lt_rel (k r v : V) : r < ^rel k r v :=
+@[simp]
+lemma r_lt_rel (k r v : V) : r < ^rel k r v :=
   le_iff_lt_succ.mp <| le_trans (le_trans (le_pair_left _ _) <| le_pair_right _ _) <|
     le_pair_right _ _
 
-@[simp] lemma v_lt_rel (k r v : V) : v < ^rel k r v :=
+@[simp]
+lemma v_lt_rel (k r v : V) : v < ^rel k r v :=
   le_iff_lt_succ.mp <| le_trans (le_trans (le_pair_right _ _) <| le_pair_right _ _) <|
     le_pair_right _ _
 
-@[simp] lemma arity_lt_nrel (k r v : V) : k < ^nrel k r v :=
+@[simp]
+lemma arity_lt_nrel (k r v : V) : k < ^nrel k r v :=
   le_iff_lt_succ.mp <| le_trans (le_pair_left _ _) <| le_pair_right _ _
 
-@[simp] lemma r_lt_nrel (k r v : V) : r < ^nrel k r v :=
+@[simp]
+lemma r_lt_nrel (k r v : V) : r < ^nrel k r v :=
   le_iff_lt_succ.mp <| le_trans (le_trans (le_pair_left _ _) <| le_pair_right _ _) <|
     le_pair_right _ _
 
-@[simp] lemma v_lt_nrel (k r v : V) : v < ^nrel k r v :=
+@[simp]
+lemma v_lt_nrel (k r v : V) : v < ^nrel k r v :=
   le_iff_lt_succ.mp <| le_trans (le_trans (le_pair_right _ _) <| le_pair_right _ _) <|
     le_pair_right _ _
 
-lemma nth_lt_qqRel_of_lt {i k r v : V} (hi : i < len v) : v.[i] < ^rel k r v :=
+lemma nth_lt_qqRel_of_lt (hi : i < len v) : v.[i] < ^rel k r v :=
   lt_trans (nth_lt_self hi) (v_lt_rel _ _ _)
 
-lemma nth_lt_qqNRel_of_lt {i k r v : V} (hi : i < len v) : v.[i] < ^nrel k r v :=
+lemma nth_lt_qqNRel_of_lt (hi : i < len v) : v.[i] < ^nrel k r v :=
   lt_trans (nth_lt_self hi) (v_lt_nrel _ _ _)
 
-@[simp] lemma lt_K!_left (p q : V) : p < p ^⋏ q :=
+@[simp]
+lemma lt_K!_left (p q : V) : p < p ^⋏ q :=
   le_iff_lt_succ.mp <| le_trans (le_pair_left _ _) <| le_pair_right _ _
 
-@[simp] lemma lt_K!_right (p q : V) : q < p ^⋏ q :=
+@[simp]
+lemma lt_K!_right (p q : V) : q < p ^⋏ q :=
   le_iff_lt_succ.mp <| le_trans (le_pair_right _ _) <| le_pair_right _ _
 
-@[simp] lemma lt_or_left (p q : V) : p < p ^⋎ q :=
+@[simp]
+lemma lt_or_left (p q : V) : p < p ^⋎ q :=
   le_iff_lt_succ.mp <| le_trans (le_pair_left _ _) <| le_pair_right _ _
 
-@[simp] lemma lt_or_right (p q : V) : q < p ^⋎ q :=
+@[simp]
+lemma lt_or_right (p q : V) : q < p ^⋎ q :=
   le_iff_lt_succ.mp <| le_trans (le_pair_right _ _) <| le_pair_right _ _
 
-@[simp] lemma lt_forall (p : V) : p < ^∀ p := le_iff_lt_succ.mp <| le_pair_right _ _
+@[simp]
+lemma lt_forall (p : V) : p < ^∀ p := le_iff_lt_succ.mp <| le_pair_right _ _
 
-@[simp] lemma lt_exists (p : V) : p < ^∃ p := le_iff_lt_succ.mp <| le_pair_right _ _
+@[simp]
+lemma lt_exists (p : V) : p < ^∃ p := le_iff_lt_succ.mp <| le_pair_right _ _
 
 private lemma pair_le_square (a b : V) : ⟪a, b⟫ ≤ (a + b + 1) * (a + b + 1) := by
   simpa [sq] using pair_polybound a b
@@ -402,7 +413,7 @@ lemma isUFormula_locallyDelta0 : LocallyDelta0Pred (IsUFormula L (V := V)) :=
 
 namespace IsUFormula
 
-lemma case_iff {p : V} :
+lemma case_iff :
     IsUFormula L p ↔
     (∃ k R v, L.IsRel k R ∧ IsUTermVec L k v ∧ p = ^rel k R v) ∨
     (∃ k R v, L.IsRel k R ∧ IsUTermVec L k v ∧ p = ^nrel k R v) ∨
@@ -417,8 +428,8 @@ lemma case_iff {p : V} :
 alias ⟨case, mk⟩ := case_iff
 
 set_option linter.flexible false in
-@[simp] lemma rel {k r v : V} :
-    IsUFormula L (^rel k r v) ↔ L.IsRel k r ∧ IsUTermVec L k v :=
+@[simp]
+lemma rel : IsUFormula L (^rel k r v) ↔ L.IsRel k r ∧ IsUTermVec L k v :=
   ⟨by intro h
       rcases h.case with (⟨k, r, v, hkr, hv, h⟩ | ⟨_, _, _, _, _, h⟩ | h | h |
         ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩) <;>
@@ -429,8 +440,8 @@ set_option linter.flexible false in
       exact mk <| by disj 1; exact ⟨k, r, v, hkr, hv, rfl⟩⟩
 
 set_option linter.flexible false in
-@[simp] lemma nrel {k r v : V} :
-    IsUFormula L (^nrel k r v) ↔ L.IsRel k r ∧ IsUTermVec L k v :=
+@[simp]
+lemma nrel : IsUFormula L (^nrel k r v) ↔ L.IsRel k r ∧ IsUTermVec L k v :=
   ⟨by intro h
       rcases h.case with (⟨_, _, _, _, _, h⟩ | ⟨k, r, v, hkr, hv, h⟩ | h | h |
         ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩) <;>
@@ -440,15 +451,17 @@ set_option linter.flexible false in
    by rintro ⟨hkr, hv⟩
       exact mk <| by disj 2; exact ⟨k, r, v, hkr, hv, rfl⟩⟩
 
-@[simp] lemma verum : IsUFormula L (^⊤ : V) :=
+@[simp]
+lemma verum : IsUFormula L (^⊤ : V) :=
   mk <| by disj 3; rfl
 
-@[simp] lemma falsum : IsUFormula L (^⊥ : V) :=
+@[simp]
+lemma falsum : IsUFormula L (^⊥ : V) :=
   mk <| by disj 4; rfl
 
 set_option linter.flexible false in
-@[simp] lemma and {p q : V} :
-    IsUFormula L (p ^⋏ q) ↔ IsUFormula L p ∧ IsUFormula L q :=
+@[simp]
+lemma and : IsUFormula L (p ^⋏ q) ↔ IsUFormula L p ∧ IsUFormula L q :=
   ⟨by intro h
       rcases h.case with (⟨_, _, _, _, _, h⟩ | ⟨_, _, _, _, _, h⟩ | h | h |
         ⟨_, _, hp, hq, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩) <;>
@@ -459,8 +472,8 @@ set_option linter.flexible false in
       exact mk <| by disj 5; exact ⟨p, q, hp, hq, rfl⟩⟩
 
 set_option linter.flexible false in
-@[simp] lemma or {p q : V} :
-    IsUFormula L (p ^⋎ q) ↔ IsUFormula L p ∧ IsUFormula L q :=
+@[simp]
+lemma or : IsUFormula L (p ^⋎ q) ↔ IsUFormula L p ∧ IsUFormula L q :=
   ⟨by intro h
       rcases h.case with (⟨_, _, _, _, _, h⟩ | ⟨_, _, _, _, _, h⟩ | h | h |
         ⟨_, _, _, _, h⟩ | ⟨_, _, hp, hq, h⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩) <;>
@@ -471,7 +484,8 @@ set_option linter.flexible false in
       exact mk <| by disj 6; exact ⟨p, q, hp, hq, rfl⟩⟩
 
 set_option linter.flexible false in
-@[simp] lemma all {p : V} : IsUFormula L (^∀ p) ↔ IsUFormula L p :=
+@[simp]
+lemma all : IsUFormula L (^∀ p) ↔ IsUFormula L p :=
   ⟨by intro h
       rcases h.case with (⟨_, _, _, _, _, h⟩ | ⟨_, _, _, _, _, h⟩ | h | h |
         ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, hp, h⟩ | ⟨_, _, h⟩) <;>
@@ -482,7 +496,8 @@ set_option linter.flexible false in
       exact mk <| by disj 7; exact ⟨p, hp, rfl⟩⟩
 
 set_option linter.flexible false in
-@[simp] lemma ex {p : V} : IsUFormula L (^∃ p) ↔ IsUFormula L p :=
+@[simp]
+lemma ex : IsUFormula L (^∃ p) ↔ IsUFormula L p :=
   ⟨by intro h
       rcases h.case with (⟨_, _, _, _, _, h⟩ | ⟨_, _, _, _, _, h⟩ | h | h |
         ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, h⟩ | ⟨_, hp, h⟩) <;>
@@ -492,12 +507,13 @@ set_option linter.flexible false in
    by intro hp
       exact mk <| by disj 8; exact ⟨p, hp, rfl⟩⟩
 
-lemma pos {p : V} (h : IsUFormula L p) : 0 < p := by
+lemma pos (h : IsUFormula L p) : 0 < p := by
   rcases h.case with (⟨_, _, _, _, _, _, rfl⟩ | ⟨_, _, _, _, _, _, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ |
     ⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, rfl⟩ | ⟨_, _, _, rfl⟩) <;>
     simp [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
 
-@[simp] lemma not_zero : ¬IsUFormula L (0 : V) := by
+@[simp]
+lemma not_zero : ¬IsUFormula L (0 : V) := by
   intro h
   simpa using h.pos
 
@@ -535,13 +551,20 @@ lemma rangeList_exists (n : V) : ∃ w, len w = n ∧ ∀ i < n, w.[i] = i :=
 /-- The list `[0, 1, …, n - 1]`. -/
 noncomputable def rangeList (n : V) : V := Classical.choose (rangeList_exists n)
 
-@[simp] lemma len_rangeList (n : V) : len (rangeList n) = n :=
+@[simp]
+lemma len_rangeList (n : V) : len (rangeList n) = n :=
   (Classical.choose_spec (rangeList_exists n)).1
 
-@[simp] lemma nth_rangeList {n i : V} (hi : i < n) : (rangeList n).[i] = i :=
+@[simp]
+lemma nth_rangeList (hi : i < n) : (rangeList n).[i] = i :=
   (Classical.choose_spec (rangeList_exists n)).2 i hi
 
-lemma rangeList_eq_iff {n w : V} : w = rangeList n ↔ len w = n ∧ ∀ i < n, w.[i] = i := by
+lemma nth_listMap_rangeList {k : ℕ} {g : (Fin k → V) → V → V}
+    (hg : LocallyDelta0Function fun w : Fin (k + 1) → V ↦ g (w ·.succ) (w 0))
+    (p : Fin k → V) (hi : i < n) : (listMap g p (rangeList n)).[i] = g p i := by
+  rw [nth_listMap hg _ _ (by simpa using hi), nth_rangeList hi]
+
+lemma rangeList_eq_iff {w : V} : w = rangeList n ↔ len w = n ∧ ∀ i < n, w.[i] = i := by
   constructor
   · rintro rfl; exact ⟨len_rangeList n, fun i hi ↦ nth_rangeList hi⟩
   · rintro ⟨hl, hw⟩
@@ -560,7 +583,6 @@ lemma rangeList_locallyDelta0 : LocallyDelta0Function₁ (rangeList : V → V) w
     exact ((LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
       (LocallyDelta0Function.var 1)).and hall).of_iff fun w ↦ by
         rw [rangeList_eq_iff]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
         apply and_congr Iff.rfl
         constructor
         · intro h i _ hi; exact h i hi
@@ -591,13 +613,13 @@ lemma le_prefixMax {i x : V} (h : i ≤ x) : f i ≤ prefixMax f x := by
   have hi : i < len (rangeList (x + 1)) := by simpa [lt_succ_iff_le] using h
   have := nth_le_listMax (v := listMap (fun (_ : Fin 0 → V) i ↦ f i) ![] (rangeList (x + 1)))
     (i := i) (by rwa [len_listMap hf])
-  rwa [nth_listMap hf _ _ hi, nth_rangeList (by simpa using hi)] at this
+  rwa [nth_listMap_rangeList hf _ (by simpa using hi)] at this
 
-lemma prefixMax_monotone {x y : V} (h : x ≤ y) : prefixMax f x ≤ prefixMax f y := by
+lemma prefixMax_monotone (h : x ≤ y) : prefixMax f x ≤ prefixMax f y := by
   apply listMaxss_le
   intro i hi
   rw [len_listMap hf] at hi
-  rw [nth_listMap hf _ _ hi, nth_rangeList (by simpa using hi)]
+  rw [nth_listMap_rangeList hf _ (by simpa using hi)]
   exact le_prefixMax hf (le_trans (lt_succ_iff_le.mp (by simpa using hi)) h)
 
 lemma prefixMax_locallyDelta0 : LocallyDelta0Function₁ (prefixMax f) := by
@@ -606,14 +628,14 @@ lemma prefixMax_locallyDelta0 : LocallyDelta0Function₁ (prefixMax f) := by
       (LocallyDelta0Function.add_one (LocallyDelta0Function.var (V := V) (0 : Fin 1))))
     (u := ![]) finZeroElim
   convert listMax_locallyDelta0.comp₁ this using 2 with u
-  simp only [prefixMax]
+  unfold prefixMax
   congr 2
   funext j
   exact j.elim0
 
 end prefixMax
 
-private lemma add_add_le_of_lt {d e p₁ p' p : V} (he : e ≤ 1) (hp₁ : p₁ < p') (hdp : d + p' ≤ p) :
+private lemma add_add_le_of_lt {p' : V} (he : e ≤ 1) (hp₁ : p₁ < p') (hdp : d + p' ≤ p) :
     d + e + p₁ ≤ p := by
   refine le_trans ?_ hdp
   calc d + e + p₁ ≤ d + (1 + p₁) := by rw [add_assoc]; gcongr
@@ -772,7 +794,7 @@ private lemma phi_iff (C pr : V) :
     · disj 7; exact ⟨p₁, by simp, ys, hrv hl hys, ⟨hl.symm, hys⟩, rfl, rfl⟩;
     · disj 8; exact ⟨p₁, by simp, ys, hrv hl hys, ⟨hl.symm, hys⟩, rfl, rfl⟩;
   · rintro ⟨param, _, p, _, y, _, rfl, hp, H⟩
-    refine ⟨param, p, y, rfl, hp, ?_⟩
+    use param, p, y, rfl, hp
     rcases H with (⟨k, _, r, _, v, _, rfl, rfl⟩ | ⟨k, _, r, _, v, _, rfl, rfl⟩ |
       ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨p₁, _, p₂, _, y₁, _, y₂, _, h₁, h₂, rfl, rfl⟩ |
@@ -847,7 +869,7 @@ private lemma phi_iff_decode (C pr : V) :
         by rw [← hone ys hl]⟩
   · rintro ⟨hp, H⟩
     have hpr : pr = ⟪π₁ pr, π₁ (π₂ pr), π₂ (π₂ pr)⟫ := by simp
-    refine ⟨π₁ pr, π₁ (π₂ pr), π₂ (π₂ pr), hpr, hp, ?_⟩
+    use π₁ pr, π₁ (π₂ pr), π₂ (π₂ pr), hpr, hp
     rcases IsUFormula.case hp with (⟨k, r, v, _, _, e⟩ | ⟨k, r, v, _, _, e⟩ | e | e |
       ⟨p₁, p₂, _, _, e⟩ | ⟨p₁, p₂, _, _, e⟩ | ⟨p₁, _, e⟩ | ⟨p₁, _, e⟩) <;> rw [e] at H ⊢
     · obtain h | h | h | h | h | h | h | h := H
@@ -957,7 +979,6 @@ lemma phi_locallyDelta0 :
   have hpred {n : ℕ} {g : (Fin n → V) → V} (hg : LocallyDelta0Function g) :
       LocallyDelta0Function fun u ↦ g u - 1 :=
     LocallyDelta0Function.sub.comp₂ hg (LocallyDelta0Function.const 1)
-  -- components of the pair `pr = u j`
   have hparam {n : ℕ} (j : Fin n) := p₁ (LocallyDelta0Function.var (V := V) j)
   have hform {n : ℕ} (j : Fin n) := p₁ (p₂ (LocallyDelta0Function.var (V := V) j))
   have hval {n : ℕ} (j : Fin n) := p₂ (p₂ (LocallyDelta0Function.var (V := V) j))
@@ -1068,7 +1089,7 @@ def construction : Fixpoint.Construction V (β.blueprint L) where
   monotone := by
     unfold Phi
     rintro C C' hC _ _ ⟨param, p, y, rfl, hp, H⟩
-    refine ⟨param, p, y, rfl, hp, ?_⟩
+    use param, p, y, rfl, hp
     rcases H with (h | h | h | h | ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ |
       ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)
@@ -1157,18 +1178,18 @@ private lemma boundAt_locallyDelta0 :
 noncomputable def boundMax (P J n : V) : V :=
   listMax (listMap (fun r d ↦ c.bound (c.iter (r 0) d) (r 1)) ![P, n] (rangeList (J + 1)))
 
-lemma le_boundMax {P J n d : V} (hd : d ≤ J) : c.bound (c.iter P d) n ≤ c.boundMax P J n := by
+lemma le_boundMax (hd : d ≤ J) : c.bound (c.iter P d) n ≤ c.boundMax P J n := by
   have hd' : d < len (rangeList (J + 1)) := by simpa [lt_succ_iff_le] using hd
   have := nth_le_listMax (v := listMap (fun r d ↦ c.bound (c.iter (r 0) d) (r 1)) ![P, n]
     (rangeList (J + 1))) (i := d) (by rwa [len_listMap c.boundAt_locallyDelta0])
-  rw [nth_listMap c.boundAt_locallyDelta0 _ _ hd', nth_rangeList (by simpa using hd')] at this
+  rw [nth_listMap_rangeList c.boundAt_locallyDelta0 _ (by simpa using hd')] at this
   exact this
 
-lemma boundMax_monotone {P J n m : V} (h : n ≤ m) : c.boundMax P J n ≤ c.boundMax P J m := by
+lemma boundMax_monotone {m : V} (h : n ≤ m) : c.boundMax P J n ≤ c.boundMax P J m := by
   apply listMaxss_le
   intro i hi
   rw [len_listMap c.boundAt_locallyDelta0] at hi
-  rw [nth_listMap c.boundAt_locallyDelta0 _ _ hi, nth_rangeList (by simpa using hi)]
+  rw [nth_listMap_rangeList c.boundAt_locallyDelta0 _ (by simpa using hi)]
   exact le_trans (c.bound_monotone _ h) (c.le_boundMax (lt_succ_iff_le.mp (by simpa using hi)))
 
 private lemma iterAt_locallyDelta0 :
@@ -1180,11 +1201,11 @@ private lemma iterAt_locallyDelta0 :
 noncomputable def iterMax (P J : V) : V :=
   listMax (listMap (fun r d ↦ c.iter (r 0) d) ![P] (rangeList (J + 1)))
 
-lemma le_iterMax {P J d : V} (hd : d ≤ J) : c.iter P d ≤ c.iterMax P J := by
+lemma le_iterMax (hd : d ≤ J) : c.iter P d ≤ c.iterMax P J := by
   have hd' : d < len (rangeList (J + 1)) := by simpa [lt_succ_iff_le] using hd
   have := nth_le_listMax (v := listMap (fun r d ↦ c.iter (r 0) d) ![P] (rangeList (J + 1)))
     (i := d) (by rwa [len_listMap c.iterAt_locallyDelta0])
-  rw [nth_listMap c.iterAt_locallyDelta0 _ _ hd', nth_rangeList (by simpa using hd')] at this
+  rw [nth_listMap_rangeList c.iterAt_locallyDelta0 _ (by simpa using hd')] at this
   exact this
 
 lemma boundMax_locallyDelta0 :
@@ -1196,7 +1217,7 @@ lemma boundMax_locallyDelta0 :
       ⟨LocallyDelta0Function.var 0, Fin.forall_fin_succ.mpr
         ⟨LocallyDelta0Function.var 2, finZeroElim⟩⟩
   convert listMax_locallyDelta0.comp₁ this using 2 with w
-  simp only [boundMax]
+  unfold boundMax
   congr 2
   funext j
   cases j using Fin.cases with
@@ -1245,12 +1266,11 @@ noncomputable def courseOfValues : CourseOfValues.Construction V 2 where
 /-- The list of the values of the code `q` at the depths `d ≤ J`. -/
 noncomputable def depthList (P J q : V) : V := c.courseOfValues.result ![P, J] q
 
-private lemma qqDecode {q : V} (hq : q ≠ 0) : q = ⟪π₁ (q - 1), π₂ (q - 1)⟫ + 1 := by
+private lemma qqDecode (hq : q ≠ 0) : q = ⟪π₁ (q - 1), π₂ (q - 1)⟫ + 1 := by
   rw [pair_unpair]
   exact (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hq))).symm
 
-lemma depthValue_le {P q T d : V}
-    (hT : ∀ q' < q, ∀ e, (znth T q').[e] ≤ c.bound (c.iter P e) q') :
+lemma depthValue_le (hT : ∀ q' < q, ∀ e, (znth T q').[e] ≤ c.bound (c.iter P e) q') :
     c.depthValue P q T d ≤ c.bound (c.iter P d) q := by
   by_cases h0 : q = 0
   · simp [depthValue, h0]
@@ -1260,7 +1280,7 @@ lemma depthValue_le {P q T d : V}
   have hb₁ : π₁ (π₂ (q - 1)) < q := lt_of_le_of_lt (pi₁_le_self _) hb
   have hb₂ : π₂ (π₂ (q - 1)) < q := lt_of_le_of_lt (pi₂_le_self _) hb
   unfold depthValue
-  simp only [h0, ↓reduceIte]
+  rw [ite_eq_right h0]
   split_ifs with h1 h2 h3 h4 h5 h6 h7 h8
   · have e : ^rel (π₁ (π₂ (q - 1))) (π₁ (π₂ (π₂ (q - 1)))) (π₂ (π₂ (π₂ (q - 1)))) = q := by
       rw [hq]; simp [qqRel, h1]
@@ -1332,7 +1352,7 @@ lemma depthList_locallyDelta0 :
       ⟨LocallyDelta0Function.var 0, Fin.forall_fin_succ.mpr
         ⟨LocallyDelta0Function.var 1, finZeroElim⟩⟩
   convert this using 2 with w
-  simp only [depthList]
+  unfold depthList
   congr 1
   funext j
   cases j using Fin.cases with
@@ -1380,7 +1400,7 @@ lemma depthList_spec (P J q : V) :
       (rangeList (J + 1))).[i] ≤ c.boundMax P J q := by
     intro i hi
     rw [len_listMap hg] at hi
-    rw [nth_listMap hg _ _ hi, nth_rangeList (by simpa using hi)]
+    rw [nth_listMap_rangeList hg _ (by simpa using hi)]
     exact le_trans (c.depthValue_le hT) (c.le_boundMax (lt_succ_iff_le.mp (by simpa using hi)))
   have hval_le : c.courseOfValues.val ![P, J] q T ≤ c.courseOfValues.bound ![P, J] q := by
     have := le_exp_exp_of_nth_le _ hentries
@@ -1392,7 +1412,7 @@ lemma depthList_spec (P J q : V) :
   refine ⟨heq, fun e he ↦ ?_⟩
   rw [heq] at he ⊢
   rw [len_listMap hg] at he
-  rw [nth_listMap hg _ _ he, nth_rangeList (by simpa using he)]
+  rw [nth_listMap_rangeList hg _ (by simpa using he)]
   exact c.depthValue_le hT
 
 lemma iter_add (P a d : V) : c.iter (c.iter P a) d = c.iter P (a + d) := by
@@ -1408,16 +1428,16 @@ lemma iter_add (P a d : V) : c.iter (c.iter P a) d = c.iter P (a + d) := by
   · intro d ih
     rw [c.iter_succ, ih, ← add_assoc, c.iter_succ]
 
-lemma nth_depthList {P J q d : V} (hd : d ≤ J) :
+lemma nth_depthList (hd : d ≤ J) :
     (c.depthList P J q).[d] = c.depthValue P q (c.courseOfValues.table ![P, J] q) d := by
   have hg : LocallyDelta0Function fun w : Fin 4 → V ↦
       (fun (r : Fin 3 → V) d ↦ c.depthValue (r 0) (r 1) (r 2) d) (w ·.succ) (w 0) :=
     c.depthValueAt_locallyDelta0
   have hd' : d < len (rangeList (J + 1)) := by simpa using lt_succ_iff_le.mpr hd
-  rw [(c.depthList_spec P J q).1, nth_listMap hg _ _ hd', nth_rangeList (by simpa using hd')]
+  rw [(c.depthList_spec P J q).1, nth_listMap_rangeList hg _ (by simpa using hd')]
   simp
 
-lemma depthValue_congr {P P' q T T' d e : V} (hP : c.iter P d = c.iter P' e)
+lemma depthValue_congr {P' T' : V} (hP : c.iter P d = c.iter P' e)
     (hT : ∀ q' < q, (znth T q').[d] = (znth T' q').[e] ∧
       (znth T q').[d + 1] = (znth T' q').[e + 1]) :
     c.depthValue P q T d = c.depthValue P' q T' e := by
@@ -1429,7 +1449,7 @@ lemma depthValue_congr {P P' q T T' d e : V} (hP : c.iter P d = c.iter P' e)
   have hb₂ : π₂ (π₂ (q - 1)) < q := lt_of_le_of_lt (pi₂_le_self _) hb
   have hP' : c.iter P (d + 1) = c.iter P' (e + 1) := by rw [c.iter_succ, c.iter_succ, hP]
   unfold depthValue
-  simp only [h0, ↓reduceIte]
+  rw [ite_eq_right h0]
   split_ifs <;> simp only [hP, (hT _ hb₁).1, (hT _ hb₂).1, (hT _ hb).2]
 
 /-- The entries of the lists of values do not depend on the depth bound, and an entry at a
@@ -1494,7 +1514,7 @@ lemma courseOfValuesResult_le_bound (P q : V) : c.courseOfValuesResult P q ≤ c
   simpa [c.iter_zero, courseOfValuesResult] using
     (c.depthList_spec P q q).2 0 (by simp [c.len_depthList])
 
-lemma nth_depthList_eq_courseOfValuesResult {P J p d : V} (h : d + p ≤ J) :
+lemma nth_depthList_eq_courseOfValuesResult (h : d + p ≤ J) :
     (c.depthList P J p).[d] = c.courseOfValuesResult (c.iter P d) p := by
   have hd : d ≤ J := le_trans le_self_add h
   have := c.nth_depthList_eq P J J p le_rfl (le_trans le_add_self h) p 0 zero_le d hd d hd 0
@@ -1505,7 +1525,7 @@ private lemma courseOfValuesResult_eq_depthValue (P q : V) :
     c.courseOfValuesResult P q = c.depthValue P q (c.courseOfValues.table ![P, q] q) 0 :=
   c.nth_depthList zero_le
 
-private lemma znth_table_eq {P q p d : V} (hp : p < q) (hd : d ≤ 1) :
+private lemma znth_table_eq (hp : p < q) (hd : d ≤ 1) :
     (znth (c.courseOfValues.table ![P, q] q) p).[d] = c.courseOfValuesResult (c.iter P d) p := by
   rw [c.courseOfValues.znth_table hp]
   refine c.nth_depthList_eq_courseOfValuesResult ?_
@@ -1569,14 +1589,14 @@ lemma courseOfValuesResult_exs (P p₁ : V) :
   rw [courseOfValuesResult_eq_depthValue, depthValue_exs, zero_add,
     c.znth_table_eq (by simp) le_rfl, ← c.change_eq_iter, c.iter_zero]
 
-lemma all_eq_courseOfValuesResult {P p₁ ys : V} (hl : len ys = c.allSize P p₁)
+lemma all_eq_courseOfValuesResult (hl : len ys = c.allSize P p₁)
     (h₀ : ys.[0] = c.courseOfValuesResult (c.change P) p₁) :
     c.all P p₁ ys = c.courseOfValuesResult P (^∀ p₁) := by
   obtain ⟨x, rfl⟩ := eq_singleton_iff_len_eq_one.mp (by rwa [c.allSize_eq_one] at hl)
   rw [c.courseOfValuesResult_all, ← h₀]
   simp
 
-lemma exs_eq_courseOfValuesResult {P p₁ ys : V} (hl : len ys = c.exsSize P p₁)
+lemma exs_eq_courseOfValuesResult (hl : len ys = c.exsSize P p₁)
     (h₀ : ys.[0] = c.courseOfValuesResult (c.change P) p₁) :
     c.exs P p₁ ys = c.courseOfValuesResult P (^∃ p₁) := by
   obtain ⟨x, rfl⟩ := eq_singleton_iff_len_eq_one.mp (by rwa [c.exsSize_eq_one] at hl)
@@ -1621,7 +1641,7 @@ lemma isUFormula_and_eq_of_mem_limSeq {s z : V} (h : z ∈ (c.construction L).li
         simpa using (ih _ (lt_of_mem h) h).2
       obtain ⟨param, p, y, rfl, hp, H⟩ := ((c.construction L).mem_limSeq_succ_iff.mp hz).2
       simp only [pi₁_pair, pi₂_pair]
-      refine ⟨hp, ?_⟩
+      use hp
       rcases H with (⟨k, R, v, rfl, rfl⟩ | ⟨k, R, v, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
         ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ |
         ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)
@@ -1639,7 +1659,7 @@ lemma isUFormula_and_eq_of_mem_limSeq {s z : V} (h : z ∈ (c.construction L).li
         exact c.exs_eq_courseOfValuesResult hl (ih' h₀)
   exact this s z (lt_of_mem h) h
 
-lemma mem_limSeq_of_isUFormula {P p : V} (hp : IsUFormula L p) :
+lemma mem_limSeq_of_isUFormula (hp : IsUFormula L p) :
     ⟪P, p, c.courseOfValuesResult P p⟫ ∈
       (c.construction L).limSeq ![] (⟪c.iterMax P p, p, c.boundMax P p p⟫ + p + 1) := by
   set K := ⟪c.iterMax P p, p, c.boundMax P p p⟫
@@ -1678,7 +1698,7 @@ lemma mem_limSeq_of_isUFormula {P p : V} (hp : IsUFormula L p) :
         (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hp₁) K)
         (ih p₁ hp₁ (d + e) (le_trans le_self_add h₁) h₁ hu₁)
     apply (c.construction L).mem_limSeq_succ_iff.mpr
-    refine ⟨le_trans hle le_self_add, ?_⟩
+    use le_trans hle le_self_add
     change c.Phi L _ _
     refine ⟨c.iter P d, p', _, rfl, hu, ?_⟩
     rcases IsUFormula.case hu with (⟨k, R, v, _, _, rfl⟩ | ⟨k, R, v, _, _, rfl⟩ | rfl | rfl |
@@ -1714,7 +1734,7 @@ lemma mem_limSeq_of_isUFormula {P p : V} (hp : IsUFormula L p) :
   have := this p 0 zero_le (by simp) hp
   rwa [c.iter_zero] at this
 
-lemma graph_iff {param p y : V} :
+lemma graph_iff {param : V} :
     c.Graph L param p y ↔ IsUFormula L p ∧ y = c.courseOfValuesResult param p := by
   constructor
   · rintro ⟨s, h⟩
@@ -1726,7 +1746,7 @@ variable {param : V}
 
 variable {L c}
 
-lemma Graph.case_iff {p y : V} :
+lemma Graph.case_iff :
     c.Graph L param p y ↔
     IsUFormula L p ∧ (
     (∃ k R v, p = ^rel k R v ∧ y = c.rel param k R v) ∨
@@ -1746,7 +1766,7 @@ lemma Graph.case_iff {p y : V} :
   rw [c.graph_iff L]
   constructor
   · rintro ⟨hp, rfl⟩
-    refine ⟨hp, ?_⟩
+    use hp
     rcases IsUFormula.case hp with (⟨k, R, v, _, _, rfl⟩ | ⟨k, R, v, _, _, rfl⟩ | rfl | rfl |
       ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
     · disj 1; exact ⟨k, R, v, rfl, c.courseOfValuesResult_rel _ _ _ _⟩
@@ -1772,7 +1792,7 @@ lemma Graph.case_iff {p y : V} :
       rcases lt_one_iff_eq_zero.mp hi
       exact (c.graph_iff L).mpr ⟨hp₁, by simp [c.exsChanges_eq_change]⟩
   · rintro ⟨hp, H⟩
-    refine ⟨hp, ?_⟩
+    use hp
     rcases H with (⟨k, R, v, rfl, rfl⟩ | ⟨k, R, v, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)
@@ -1794,7 +1814,8 @@ variable (c β)
 lemma graph_defined : 𝚺ᴬ₁-Relation₃ c.Graph L via β.graph L := .mk fun v ↦ by
   simp [Blueprint.graph, (c.construction L).fixpoint_defined.iff, Matrix.empty_eq]; rfl
 
-@[simp] lemma eval_graphDef (v : Fin 3 → V) :
+@[simp]
+lemma eval_graphDef (v : Fin 3 → V) :
     (β.graph L).val.Evalb v ↔ c.Graph L (v 0) (v 1) (v 2) := (graph_defined β c).iff
 
 instance graph_definable : 𝚺ᴬ_[0 + 1]-Relation₃ c.Graph L := c.graph_defined.to_definable
@@ -1820,37 +1841,37 @@ lemma graph_falsum :
     c.Graph L param ^⊥ (c.falsum param) :=
   (Graph.case_iff).mpr ⟨by simp, by disj 4; exact ⟨rfl, rfl⟩⟩
 
-lemma graph_and {p₁ p₂ r₁ r₂ : V} (hp₁ : IsUFormula L p₁) (hp₂ : IsUFormula L p₂)
-    (h₁ : c.Graph L param p₁ r₁) (h₂ : c.Graph L param p₂ r₂) :
+lemma graph_and (hp₁ : IsUFormula L p₁) (hp₂ : IsUFormula L p₂) (h₁ : c.Graph L param p₁ r₁)
+    (h₂ : c.Graph L param p₂ r₂) :
     c.Graph L param (p₁ ^⋏ p₂) (c.and param p₁ p₂ r₁ r₂) :=
   (Graph.case_iff).mpr ⟨by simp [hp₁, hp₂], by disj 5; exact ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩⟩
 
-lemma graph_or {p₁ p₂ r₁ r₂ : V} (hp₁ : IsUFormula L p₁) (hp₂ : IsUFormula L p₂)
-    (h₁ : c.Graph L param p₁ r₁) (h₂ : c.Graph L param p₂ r₂) :
+lemma graph_or (hp₁ : IsUFormula L p₁) (hp₂ : IsUFormula L p₂) (h₁ : c.Graph L param p₁ r₁)
+    (h₂ : c.Graph L param p₂ r₂) :
     c.Graph L param (p₁ ^⋎ p₂) (c.or param p₁ p₂ r₁ r₂) :=
   (Graph.case_iff).mpr ⟨by simp [hp₁, hp₂], by disj 6; exact ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩⟩
 
-lemma graph_all {p₁ ys : V} (hp₁ : IsUFormula L p₁) (hl : len ys = c.allSize param p₁)
+lemma graph_all (hp₁ : IsUFormula L p₁) (hl : len ys = c.allSize param p₁)
     (h₁ : ∀ i < c.allSize param p₁, c.Graph L (c.allChanges param i) p₁ ys.[i]) :
     c.Graph L param (^∀ p₁) (c.all param p₁ ys) :=
   (Graph.case_iff).mpr ⟨by simp [hp₁], by disj 7; exact ⟨p₁, ys, ⟨hl, h₁⟩, rfl, rfl⟩⟩
 
-lemma graph_ex {p₁ ys : V} (hp₁ : IsUFormula L p₁) (hl : len ys = c.exsSize param p₁)
+lemma graph_ex (hp₁ : IsUFormula L p₁) (hl : len ys = c.exsSize param p₁)
     (h₁ : ∀ i < c.exsSize param p₁, c.Graph L (c.exsChanges param i) p₁ ys.[i]) :
     c.Graph L param (^∃ p₁) (c.exs param p₁ ys) :=
   (Graph.case_iff).mpr ⟨by simp [hp₁], by disj 8; exact ⟨p₁, ys, ⟨hl, h₁⟩, rfl, rfl⟩⟩
 
 variable (param)
 
-lemma graph_exists {p : V} : IsUFormula L p → ∃ y, c.Graph L param p y := fun hp ↦
+lemma graph_exists : IsUFormula L p → ∃ y, c.Graph L param p y := fun hp ↦
   ⟨_, (c.graph_iff L).mpr ⟨hp, rfl⟩⟩
 
-lemma graph_unique {p : V} : IsUFormula L p → ∀ {param r r'}, c.Graph L param p r → c.Graph L param
+lemma graph_unique : IsUFormula L p → ∀ {param r r'}, c.Graph L param p r → c.Graph L param
     p r' → r = r' := by
   intro _ _ _ _ h h'
   rw [((c.graph_iff L).mp h).2, ((c.graph_iff L).mp h').2]
 
-lemma exists_unique {p : V} (hp : IsUFormula L p) : ∃! r, c.Graph L param p r := by
+lemma exists_unique (hp : IsUFormula L p) : ∃! r, c.Graph L param p r := by
   rcases c.graph_exists param hp with ⟨r, hr⟩
   exact ExistsUnique.intro r hr (fun r' hr' ↦ c.graph_unique hp hr' hr)
 
@@ -1864,10 +1885,10 @@ noncomputable def result (p : V) : V := Classical.choose! (c.exists_unique_all L
 
 variable {L}
 
-lemma result_prop {p : V} (hp : IsUFormula L p) : c.Graph L param p (c.result L param p) :=
+lemma result_prop (hp : IsUFormula L p) : c.Graph L param p (c.result L param p) :=
   Classical.choose!_spec (c.exists_unique_all L param p) |>.1 hp
 
-lemma result_prop_not {p : V} (hp : ¬IsUFormula L p) : c.result L param p = 0 :=
+lemma result_prop_not (hp : ¬IsUFormula L p) : c.result L param p = 0 :=
   Classical.choose!_spec (c.exists_unique_all L param p) |>.2 hp
 
 variable {param}
@@ -1875,36 +1896,44 @@ variable {param}
 lemma result_eq_of_graph {p r} (h : c.Graph L param p r) : c.result L param p = r := Eq.symm <|
   Classical.choose_uniq (c.exists_unique_all L param p) (by simp [c.graph_dom_uformula h, h])
 
-@[simp] lemma result_rel {k R v} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
+@[simp]
+lemma result_rel {k R v} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
     c.result L param (^rel k R v) = c.rel param k R v :=
   c.result_eq_of_graph (c.graph_rel hR hv)
 
-@[simp] lemma result_nrel {k R v} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
+@[simp]
+lemma result_nrel {k R v} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
     c.result L param (^nrel k R v) = c.nrel param k R v :=
   c.result_eq_of_graph (c.graph_nrel hR hv)
 
-@[simp] lemma result_verum : c.result L param ^⊤ = c.verum param := c.result_eq_of_graph
+@[simp]
+lemma result_verum : c.result L param ^⊤ = c.verum param := c.result_eq_of_graph
   c.graph_verum
 
-@[simp] lemma result_falsum : c.result L param ^⊥ = c.falsum param := c.result_eq_of_graph
+@[simp]
+lemma result_falsum : c.result L param ^⊥ = c.falsum param := c.result_eq_of_graph
   c.graph_falsum
 
-@[simp] lemma result_and {p q}
+@[simp]
+lemma result_and {p q}
     (hp : IsUFormula L p) (hq : IsUFormula L q) :
     c.result L param (p ^⋏ q) = c.and param p q (c.result L param p) (c.result L param q) :=
   c.result_eq_of_graph (c.graph_and hp hq (c.result_prop param hp) (c.result_prop param hq))
 
-@[simp] lemma result_or {p q}
+@[simp]
+lemma result_or {p q}
     (hp : IsUFormula L p) (hq : IsUFormula L q) :
     c.result L param (p ^⋎ q) = c.or param p q (c.result L param p) (c.result L param q) :=
   c.result_eq_of_graph (c.graph_or hp hq (c.result_prop param hp) (c.result_prop param hq))
 
-@[simp] lemma result_all {p} (hp : IsUFormula L p) (hs : c.allSize param p = 1) :
+@[simp]
+lemma result_all {p} (hp : IsUFormula L p) (hs : c.allSize param p = 1) :
     c.result L param (^∀ p) = c.all param p ?[c.result L (c.allChanges param 0) p] :=
   c.result_eq_of_graph (c.graph_all hp (by simp [hs]) fun i hi ↦ by
     rcases lt_one_iff_eq_zero.mp (hs ▸ hi); simpa using c.result_prop _ hp)
 
-@[simp] lemma result_exs {p} (hp : IsUFormula L p) (hs : c.exsSize param p = 1) :
+@[simp]
+lemma result_exs {p} (hp : IsUFormula L p) (hs : c.exsSize param p = 1) :
     c.result L param (^∃ p) = c.exs param p ?[c.result L (c.exsChanges param 0) p] :=
   c.result_eq_of_graph (c.graph_ex hp (by simp [hs]) fun i hi ↦ by
     rcases lt_one_iff_eq_zero.mp (hs ▸ hi); simpa using c.result_prop _ hp)
@@ -1938,8 +1967,6 @@ end Construction
 end UformulaRec1
 
 section bv
-
-variable {Γ : Polarity} {m : ℕ}
 
 namespace BV
 
@@ -2034,26 +2061,34 @@ lemma bv_locallyDelta0 : LocallyDelta0Function₁ (bv (V := V) L) :=
   ((BV.construction L).result_locallyDelta0 L).comp₂ (LocallyDelta0Function.const 0)
     (LocallyDelta0Function.var 0)
 
-@[simp] lemma bv_rel {k R v : V} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
+@[simp]
+lemma bv_rel (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
     bv L (^rel k R v) = listMax (termBVVec L k v) := by simp [bv, hR, hv, BV.construction]
 
-@[simp] lemma bv_nrel {k R v : V} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
+@[simp]
+lemma bv_nrel (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
     bv L (^nrel k R v) = listMax (termBVVec L k v) := by simp [bv, hR, hv, BV.construction]
 
-@[simp] lemma bv_verum : bv L (^⊤ : V) = 0 := by simp [bv, BV.construction]
+@[simp]
+lemma bv_verum : bv L (^⊤ : V) = 0 := by simp [bv, BV.construction]
 
-@[simp] lemma bv_falsum : bv L (^⊥ : V) = 0 := by simp [bv, BV.construction]
+@[simp]
+lemma bv_falsum : bv L (^⊥ : V) = 0 := by simp [bv, BV.construction]
 
-@[simp] lemma bv_and {p q : V} (hp : IsUFormula L p) (hq : IsUFormula L q) :
+@[simp]
+lemma bv_and (hp : IsUFormula L p) (hq : IsUFormula L q) :
     bv L (p ^⋏ q) = Max.max (bv L p) (bv L q) := by simp [bv, hp, hq, BV.construction]
 
-@[simp] lemma bv_or {p q : V} (hp : IsUFormula L p) (hq : IsUFormula L q) :
+@[simp]
+lemma bv_or (hp : IsUFormula L p) (hq : IsUFormula L q) :
     bv L (p ^⋎ q) = Max.max (bv L p) (bv L q) := by simp [bv, hp, hq, construction]
 
-@[simp] lemma bv_all {p : V} (hp : IsUFormula L p) : bv L (^∀ p) = bv L p - 1 := by
+@[simp]
+lemma bv_all (hp : IsUFormula L p) : bv L (^∀ p) = bv L p - 1 := by
   simp [bv, hp, construction]
 
-@[simp] lemma bv_ex {p : V} (hp : IsUFormula L p) : bv L (^∃ p) = bv L p - 1 := by
+@[simp]
+lemma bv_ex (hp : IsUFormula L p) : bv L (^∃ p) = bv L p - 1 := by
   simp [bv, hp, construction]
 
 end bv
@@ -2061,8 +2096,6 @@ end bv
 section isSemiformula
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping (isSemiformula)
-
-variable {Γ : Polarity} {m : ℕ}
 
 variable (L)
 
@@ -2076,8 +2109,7 @@ abbrev IsFormula (p : V) : Prop := IsSemiformula L 0 p
 
 variable {L}
 
-lemma isSemiformula_iff {n p : V} :
-    IsSemiformula L n p ↔ IsUFormula L p ∧ bv L p ≤ n :=
+lemma isSemiformula_iff : IsSemiformula L n p ↔ IsUFormula L p ∧ bv L p ≤ n :=
   ⟨fun h ↦ ⟨h.isUFormula, h.bv_le⟩, by rintro ⟨hp, h⟩; exact ⟨hp, h⟩⟩
 
 lemma isSemiformula_locallyDelta0 : LocallyDelta0Rel (IsSemiformula (V := V) L) := by
@@ -2100,13 +2132,13 @@ instance IsSemiformula.definable : 𝚫ᴬ₁-Relation IsSemiformula (V := V) L 
 instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V) L :=
   IsSemiformula.definable.of_deltaOne
 
-@[simp] lemma IsUFormula.isSemiformula {p : V} (h : IsUFormula L p) : IsSemiformula L (bv L p) p
-  where
+@[simp]
+lemma IsUFormula.isSemiformula (h : IsUFormula L p) : IsSemiformula L (bv L p) p where
   isUFormula := h
   bv_le := by rfl
 
-@[simp] lemma IsSemiformula.rel {n k r v : V} :
-    IsSemiformula L n (^rel k r v) ↔ L.IsRel k r ∧ IsSemitermVec L k n v := by
+@[simp]
+lemma IsSemiformula.rel : IsSemiformula L n (^rel k r v) ↔ L.IsRel k r ∧ IsSemitermVec L k n v := by
   constructor
   · intro h
     have hrv : L.IsRel k r ∧ IsUTermVec L k v := by simpa using h.isUFormula
@@ -2121,7 +2153,8 @@ instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V
       have := hv.bv (i := i) (by simpa [hv.isUTerm] using hi)
       rwa [nth_termBVVec hv.isUTerm (by simpa [hv.isUTerm] using hi)]⟩
 
-@[simp] lemma IsSemiformula.nrel {n k r v : V} :
+@[simp]
+lemma IsSemiformula.nrel :
     IsSemiformula L n (^nrel k r v) ↔ L.IsRel k r ∧ IsSemitermVec L k n v := by
   constructor
   · intro h
@@ -2137,11 +2170,14 @@ instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V
       have := hv.bv (i := i) (by simpa [hv.isUTerm] using hi)
       rwa [nth_termBVVec hv.isUTerm (by simpa [hv.isUTerm] using hi)]⟩
 
-@[simp] lemma IsSemiformula.verum {n : V} : IsSemiformula L n ^⊤ := ⟨by simp, by simp⟩
+@[simp]
+lemma IsSemiformula.verum : IsSemiformula L n ^⊤ := ⟨by simp, by simp⟩
 
-@[simp] lemma IsSemiformula.falsum {n : V} : IsSemiformula L n ^⊥ := ⟨by simp, by simp⟩
+@[simp]
+lemma IsSemiformula.falsum : IsSemiformula L n ^⊥ := ⟨by simp, by simp⟩
 
-@[simp] lemma IsSemiformula.and {n p q : V} :
+@[simp]
+lemma IsSemiformula.and :
     IsSemiformula L n (p ^⋏ q) ↔ IsSemiformula L n p ∧ IsSemiformula L n q := by
   constructor
   · intro h
@@ -2152,7 +2188,8 @@ instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V
     exact ⟨by simp [hp.isUFormula, hq.isUFormula], by simp [hp.isUFormula, hq.isUFormula, hp.bv_le,
       hq.bv_le]⟩
 
-@[simp] lemma IsSemiformula.or {n p q : V} :
+@[simp]
+lemma IsSemiformula.or :
     IsSemiformula L n (p ^⋎ q) ↔ IsSemiformula L n p ∧ IsSemiformula L n q := by
   constructor
   · intro h
@@ -2163,8 +2200,8 @@ instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V
     exact ⟨by simp [hp.isUFormula, hq.isUFormula], by simp [hp.isUFormula, hq.isUFormula, hp.bv_le,
       hq.bv_le]⟩
 
-@[simp] lemma IsSemiformula.all {n p : V} :
-    IsSemiformula L n (^∀ p) ↔ IsSemiformula L (n + 1) p := by
+@[simp]
+lemma IsSemiformula.all : IsSemiformula L n (^∀ p) ↔ IsSemiformula L (n + 1) p := by
   constructor
   · intro h
     exact ⟨by simpa using h.isUFormula, by
@@ -2172,8 +2209,8 @@ instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V
   · intro h
     exact ⟨by simp [h.isUFormula], by simp [h.isUFormula, h.bv_le]⟩
 
-@[simp] lemma IsSemiformula.exs {n p : V} :
-    IsSemiformula L n (^∃ p) ↔ IsSemiformula L (n + 1) p := by
+@[simp]
+lemma IsSemiformula.exs : IsSemiformula L n (^∃ p) ↔ IsSemiformula L (n + 1) p := by
   constructor
   · intro h
     exact ⟨by simpa using h.isUFormula, by
@@ -2181,7 +2218,7 @@ instance IsSemiformula.definable' : Γᴬ_[m + 1]-Relation IsSemiformula (V := V
   · intro h
     exact ⟨by simp [h.isUFormula], by simp [h.isUFormula, h.bv_le]⟩
 
-lemma IsSemiformula.case_iff {n p : V} :
+lemma IsSemiformula.case_iff :
     IsSemiformula L n p ↔
     (∃ k R v, L.IsRel k R ∧ IsSemitermVec L k n v ∧ p = ^rel k R v) ∨
     (∃ k R v, L.IsRel k R ∧ IsSemitermVec L k n v ∧ p = ^nrel k R v) ∨
@@ -2282,20 +2319,13 @@ lemma IsSemiformula.induction {P : V → V → Prop} (hP : LocallyDelta0Rel P)
     · exact hexs _ _ h₁ (hsub (by simp) le_rfl h₁)
   exact this p n le_self_add le_rfl hnp
 
-lemma IsSemiformula.pos {n p : V} (h : IsSemiformula L n p) : 0 < p := h.isUFormula.pos
+lemma IsSemiformula.pos (h : IsSemiformula L n p) : 0 < p := h.isUFormula.pos
 
-@[simp] lemma IsSemiformula.not_zero (m : V) : ¬IsSemiformula L m (0 : V) := by intro h; simpa
+@[simp]
+lemma IsSemiformula.not_zero (m : V) : ¬IsSemiformula L m (0 : V) := by intro h; simpa
   using h.pos
 
 end isSemiformula
-
-namespace UformulaRec1.Construction
-
-open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.UformulaRec1 (Blueprint)
-
-variable {β : Blueprint} {c : Construction V β} {param : V}
-
-end UformulaRec1.Construction
 
 end ElementaryArithmetic.Bootstrapping
 end FFL.FirstOrder.Arithmetic

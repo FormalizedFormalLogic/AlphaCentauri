@@ -1,19 +1,11 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.HFS.Seq
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.HFS.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.LocallyDelta0
 public import Foundation.FirstOrder.Arithmetic.HFS.PRF
 
 /-!
 # Primitive recursion in models of $\mathsf{EA}$
-
-The file `Foundation/FirstOrder/Arithmetic/HFS/PRF.lean` on functions defined by primitive
-recursion in models of $\mathsf{I}\Sigma_1$, ported to models of $\mathsf{EA}$. A recursion
-(`PR.Recursion`) consists of locally $\Delta_0$ functions together with a monotone bound on the
-values, so that every computation sequence is bounded and the recursion is carried out by
-induction on a locally $\Delta_0$ predicate; its result is locally $\Delta_0$. A construction
-(`PR.Construction`) adds the formulas of Foundation's `PR.Blueprint` defining the functions, and
-these formulas then define the result.
 
 - [HP98, §V.3]
 -/
@@ -27,7 +19,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {i s z : V}
 
 namespace PR
 
@@ -121,8 +113,6 @@ variable {c v}
 
 namespace CSeq
 
-variable {s : V}
-
 lemma seq (h : c.CSeq v s) : Seq s := h.1
 
 lemma zero (h : c.CSeq v s) : ⟪0, c.zero v⟫ ∈ s := h.2.1
@@ -161,10 +151,10 @@ lemma unique {s₁ s₂ : V} (H₁ : c.CSeq v s₁) (H₂ : c.CSeq v s₂) (h₁
 lemma initial : c.CSeq v !⟦c.zero v⟧ :=
   ⟨by simp, by simp [seqCons], by simp⟩
 
-lemma successor {s l z : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ ∈ s) :
+lemma successor {l : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ ∈ s) :
     c.CSeq v (s ⁀' c.succ v l z) :=
   ⟨ Hs.seq.seqCons _, by simp [seqCons, Hs.zero], by
-    simp only [Hs.seq.lh_seqCons, add_tsub_cancel_right]
+    rw [Hs.seq.lh_seqCons, add_tsub_cancel_right]
     intro i hi w hiw
     have hiws : ⟪i, w⟫ ∈ s := by
       rcases show i = lh s ∧ w = c.succ v l z ∨ ⟪i, w⟫ ∈ s by
@@ -175,11 +165,11 @@ lemma successor {s l z : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z�
     rcases this with (rfl | hil)
     · have : w = z := Hs.seq.isMapping.uniq hiws hz
       simp [this, hl]
-    · simp only [mem_seqCons_iff]; right
+    · apply mem_seqCons_iff.mpr; right
       exact Hs.succ i (by simp [← hl, hil]) w hiws ⟩
 
 /-- Every value of a computation sequence satisfies the invariant. -/
-lemma inv_of_mem (H : c.CSeq v s) {i z : V} (h : ⟪i, z⟫ ∈ s) : c.inv v i z := by
+lemma inv_of_mem (H : c.CSeq v s) (h : ⟪i, z⟫ ∈ s) : c.inv v i z := by
   have hinv : LocallyDelta0 fun x : Fin 2 → V ↦ c.inv v (x 1) (x 0) := by
     have := c.inv_locallyDelta0.comp (f := (fun x : Fin 2 → V ↦ x 0) :> (fun x ↦ x 1) :>
       fun j _ ↦ v j) <| Fin.cases (LocallyDelta0Function.var 0) <|
@@ -205,7 +195,7 @@ lemma inv_of_mem (H : c.CSeq v s) {i z : V} (h : ⟪i, z⟫ ∈ s) : c.inv v i z
   exact this i z (lt_of_mem_rng h) h
 
 /-- Every value of a computation sequence lies below the bound. -/
-lemma lt_bound (H : c.CSeq v s) {i z : V} (h : ⟪i, z⟫ ∈ s) : z < c.bound v i :=
+lemma lt_bound (H : c.CSeq v s) (h : ⟪i, z⟫ ∈ s) : z < c.bound v i :=
   c.lt_bound_of_inv v i z (H.inv_of_mem h)
 
 /-- A computation sequence of length at most `l + 1` lies below `Exp.exp ⟪l + 1, c.bound v l⟫`. -/
@@ -242,15 +232,13 @@ lemma CSeq.exists (l : V) : ∃ s, c.CSeq v s ∧ l + 1 = lh s := by
   have : ∀ m, m ≤ l → ∃ s < E, c.CSeq v s ∧ m + 1 = lh s := by
     apply LocallyDelta0Pred.succ_induction hP
     · intro _
-      use !⟦c.zero v⟧
-      exact ⟨CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp⟩
+      use !⟦c.zero v⟧, CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp
     · intro m ih hm
       obtain ⟨s, _, Hs, hls⟩ := ih (le_trans le_self_add hm)
       obtain ⟨z, hz⟩ := Hs.seq.exists (show m < lh s by simp [← hls])
       have H' := Hs.successor hls hz
       have hlh : lh (s ⁀' c.succ v m z) = m + 1 + 1 := by simp [Hs.seq, hls]
-      use s ⁀' c.succ v m z
-      exact ⟨H'.lt_exp_of_lh_le (by simpa [hlh] using hm), H', hlh.symm⟩
+      use s ⁀' c.succ v m z, H'.lt_exp_of_lh_le (by simpa [hlh] using hm), H', hlh.symm
   obtain ⟨s, -, H⟩ := this l le_rfl
   exact ⟨s, H⟩
 
@@ -267,11 +255,13 @@ noncomputable def result (u : V) : V := Classical.choose! (c.cSeq_result_existsU
 lemma result_spec (u : V) : ∃ s, c.CSeq v s ∧ u + 1 = lh s ∧ ⟪u, c.result v u⟫ ∈ s :=
   Classical.choose!_spec (c.cSeq_result_existsUnique v u)
 
-@[simp] theorem result_zero : c.result v 0 = c.zero v := by
+@[simp]
+theorem result_zero : c.result v 0 = c.zero v := by
   obtain ⟨s, Hs, _, h0⟩ := c.result_spec v 0
   exact Hs.seq.isMapping.uniq h0 Hs.zero
 
-@[simp] theorem result_succ (u : V) : c.result v (u + 1) = c.succ v u (c.result v u) := by
+@[simp]
+theorem result_succ (u : V) : c.result v (u + 1) = c.succ v u (c.result v u) := by
   obtain ⟨s, Hs, hk, h⟩ := c.result_spec v u
   have : CSeq c v (s ⁀' c.succ v u (result c v u)) := Hs.successor hk h
   exact Eq.symm <| Classical.choose_uniq (c.cSeq_result_existsUnique v (u + 1))
@@ -357,15 +347,16 @@ lemma cseq_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.CSeq (v ·.succ) (v 0) : (F
     p.cseqDef := .mk fun v ↦ by
   simp [Arithmetic.PR.Blueprint.cseqDef, cseq_iff, c.zero_defined.iff, c.succ_defined.iff]
 
-@[simp] lemma cseq_defined_iff (v : Fin (k + 1) → V) :
+@[simp]
+lemma cseq_defined_iff (v : Fin (k + 1) → V) :
     p.cseqDef.val.Evalb v ↔ c.CSeq (v ·.succ) (v 0) := c.cseq_defined.iff
 
-set_option linter.flexible false in
 lemma result_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v ↦ c.result (v ·.succ) (v 0) : (Fin (k + 1) → V) → V) p.resultDef := .mk fun v ↦ by
   simp [Arithmetic.PR.Blueprint.resultDef, Recursion.result_graph, c.cseq_defined_iff]
 
-@[simp] lemma result_defined_iff (v : Fin (k + 2) → V) :
+@[simp]
+lemma result_defined_iff (v : Fin (k + 2) → V) :
     p.resultDef.val.Evalb v ↔ v 0 = c.result (v ·.succ.succ) (v 1) :=
   c.result_defined.iff
 
@@ -393,8 +384,7 @@ lemma LocallyDelta0Function.insert : LocallyDelta0Function₂ (insert : V → V 
 lemma znth_le (s i : V) : znth s i ≤ s := by
   by_cases h : Seq s ∧ i < lh s
   · obtain ⟨y, hy⟩ := h.1.exists h.2
-    rw [h.1.znth_eq_of_mem hy]
-    exact (lt_of_mem_rng hy).le
+    exact (h.1.znth_eq_of_mem hy).trans_le (lt_of_mem_rng hy).le
   · rw [znth_prop_not ((not_and_or.mp h).imp_right not_lt.mp)]
     simp
 
@@ -405,15 +395,14 @@ lemma LocallyDelta0Function.znth : LocallyDelta0Function₂ (znth : V → V → 
     intro w hw
     exact le_trans (znth_le _ _) (hw 0)
 
-lemma Seq.znth_of_lt {s i : V} (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s := by
+lemma Seq.znth_of_lt (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s := by
   obtain ⟨y, hy⟩ := h.exists hi
   rwa [h.znth_eq_of_mem hy]
 
-lemma Seq.znth_seqCons_of_lt {s x i : V} (h : Seq s) (hi : i < lh s) :
-    znth (s ⁀' x) i = znth s i :=
+lemma Seq.znth_seqCons_of_lt {x : V} (h : Seq s) (hi : i < lh s) : znth (s ⁀' x) i = znth s i :=
   (h.seqCons x).znth_eq_of_mem <| (Seq.mem_seqCons_iff_of_lt hi).mpr (h.znth_of_lt hi)
 
-lemma Seq.znth_seqCons_lh {s x : V} (h : Seq s) : znth (s ⁀' x) (lh s) = x :=
+lemma Seq.znth_seqCons_lh {x : V} (h : Seq s) : znth (s ⁀' x) (lh s) = x :=
   (h.seqCons x).znth_eq_of_mem (Seq.mem_seqCons s x)
 
 end ElementaryArithmetic

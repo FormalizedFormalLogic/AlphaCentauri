@@ -9,8 +9,7 @@ public import AlphaCentauri.Bootstrapping.Proof.Deduction
 /-!
 # The case-split table
 
-For a sentence `φ` and two tables, the case-split table has as each entry the formula
-`(φ ∧ e₁) ∨ (¬φ ∧ e₂)` built from the corresponding entries `e₁` and `e₂` of the two tables.
+A table defined by case distinction on a sentence.
 -/
 
 @[expose] public section
@@ -83,14 +82,17 @@ instance caseVec.defined : 𝚺ᴬ₁-Function₄[V] caseVec L via caseVecGraph 
 
 instance caseVec.definable : 𝚺ᴬ₁-Function₄[V] caseVec L := caseVec.defined.to_definable
 
-@[simp] lemma caseVec_zero (s u v : V) : caseVec L s u v 0 = 0 := by
+@[simp]
+lemma caseVec_zero (s u v : V) : caseVec L s u v 0 = 0 := by
   simp [caseVec, caseVec.construction]
 
-@[simp] lemma caseVec_succ (s u v k : V) :
+@[simp]
+lemma caseVec_succ (s u v k : V) :
     caseVec L s u v (k + 1) = concat (caseVec L s u v k) (caseCode L s u.[k] v.[k]) := by
   simp [caseVec, caseVec.construction]
 
-@[simp] lemma len_caseVec (s u v k : V) : len (caseVec L s u v k) = k := by
+@[simp]
+lemma len_caseVec (s u v k : V) : len (caseVec L s u v k) = k := by
   induction k using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp
@@ -128,37 +130,29 @@ section sentence
 
 variable (φ : ArithmeticSentence) {L₂ : Language} [L₂.Encodable] [L₂.LORDefinable] {tbl₁ tbl₂ : V}
 
-lemma IsSemiformula.caseCode {n p q : V} (hp : IsSemiformula ℒₒᵣ n p)
-    (hq : IsSemiformula ℒₒᵣ n q) : IsSemiformula ℒₒᵣ n (caseCode ℒₒᵣ ⌜φ⌝ p q) := by
-  have hφ : IsSemiformula ℒₒᵣ n (⌜φ⌝ : V) := (Sentence.quote_isSemiformula₀ φ).weaken (by simp)
-  simp [Bootstrapping.caseCode, hφ, hp, hq]
-
-lemma shift_caseCode {n p q : V} (hp : IsSemiformula ℒₒᵣ n p) (hq : IsSemiformula ℒₒᵣ n q) :
-    shift ℒₒᵣ (caseCode ℒₒᵣ ⌜φ⌝ p q) = caseCode ℒₒᵣ ⌜φ⌝ (shift ℒₒᵣ p) (shift ℒₒᵣ q) := by
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.caseCode {n p q : V}
+    (hp : (ℒₒᵣ).IsSemisentence n p) (hq : (ℒₒᵣ).IsSemisentence n q) :
+    (ℒₒᵣ).IsSemisentence n (caseCode ℒₒᵣ ⌜φ⌝ p q) := by
   have hφ : IsSemiformula ℒₒᵣ 0 (⌜φ⌝ : V) := Sentence.quote_isSemiformula₀ φ
-  simp [Bootstrapping.caseCode, hp.isUFormula, hq.isUFormula, hφ.isUFormula, shift_neg hφ]
+  have hp' := hp.isSemiformula
+  have hq' := hq.isSemiformula
+  apply Language.IsSemisentence.of_shift_eq
+    (by simp [Bootstrapping.caseCode, hφ.weaken (by simp), hp', hq'])
+  simp [Bootstrapping.caseCode, hp'.isUFormula, hq'.isUFormula, hφ.isUFormula, shift_neg hφ,
+    hp.shift_eq, hq.shift_eq]
 
 /-- The case-split table of two tables is a table. -/
 lemma IsTable.caseTable (hT₁ : IsTable ℒₒᵣ L₂ tbl₁) (hT₂ : IsTable ℒₒᵣ L₂ tbl₂) :
     IsTable ℒₒᵣ L₂ (caseTable ℒₒᵣ ⌜φ⌝ tbl₁ tbl₂) where
   domain := by
     rw [tableDomain_caseTable]
-    exact IsSemiformula.caseCode φ hT₁.domain hT₂.domain
-  domain_shift := by
-    rw [tableDomain_caseTable, shift_caseCode φ hT₁.domain hT₂.domain, hT₁.domain_shift,
-      hT₂.domain_shift]
+    exact .caseCode φ hT₁.domain hT₂.domain
   rel h := by
     rw [tableRel_caseTable (hT₁.lt_len_rel h)]
-    exact IsSemiformula.caseCode φ (hT₁.rel h) (hT₂.rel h)
-  rel_shift h := by
-    rw [tableRel_caseTable (hT₁.lt_len_rel h), shift_caseCode φ (hT₁.rel h) (hT₂.rel h),
-      hT₁.rel_shift h, hT₂.rel_shift h]
+    exact .caseCode φ (hT₁.rel h) (hT₂.rel h)
   func h := by
     rw [tableFunc_caseTable (hT₁.lt_len_func h)]
-    exact IsSemiformula.caseCode φ (hT₁.func h) (hT₂.func h)
-  func_shift h := by
-    rw [tableFunc_caseTable (hT₁.lt_len_func h), shift_caseCode φ (hT₁.func h) (hT₂.func h),
-      hT₁.func_shift h, hT₂.func_shift h]
+    exact .caseCode φ (hT₁.func h) (hT₂.func h)
 
 section
 

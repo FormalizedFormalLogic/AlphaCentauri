@@ -6,11 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
 /-!
 # Typed terms in models of $\mathsf{EA}$
 
-The part of `Foundation/FirstOrder/Arithmetic/Bootstrapping/Syntax/Term/Typed.lean` on the
-internal free-variable vector `fvarVec`, ported to models of $\mathsf{EA}$. The blueprint and the
-formula `fvarVecDef` are Foundation's; the values of the recursion are not bounded below a
-fixed bound, so the recursion carries the invariant that the value is the list of the first free
-variables.
+The internal free-variable vector in models of $\mathsf{EA}$.
 -/
 
 @[expose] public section
@@ -21,8 +17,6 @@ namespace FFL.FirstOrder.Arithmetic
 namespace ElementaryArithmetic.Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
-
-/-! ## Internal free-variable vector `fvarVec` -/
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.fvarVec (blueprint)
 
@@ -41,15 +35,14 @@ lemma len_fvarVecClosed (k : V) : len (fvarVecClosed k) = k := by
   rw [fvarVecClosed, len_listMap fvarVecFun_locallyDelta0, len_rangeList]
 
 lemma nth_fvarVecClosed {k i : V} (hi : i < k) : (fvarVecClosed k).[i] = ^&i := by
-  rw [fvarVecClosed, nth_listMap fvarVecFun_locallyDelta0 _ _ (by simpa using hi),
-    nth_rangeList hi]
+  rw [fvarVecClosed, nth_listMap_rangeList fvarVecFun_locallyDelta0 _ hi]
 
 lemma fvarVecClosed_locallyDelta0 : LocallyDelta0Function₁ (fvarVecClosed : V → V) := by
   have := (listMap_locallyDelta0 (g := fun _ i ↦ ^&i) fvarVecFun_locallyDelta0).comp_cons
     (rangeList_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
     (u := (![] : Fin 0 → (Fin 1 → V) → V)) finZeroElim
   convert this using 2 with w
-  simp only [fvarVecClosed]
+  unfold fvarVecClosed
   congr 1
   exact funext finZeroElim
 
@@ -72,8 +65,7 @@ lemma fvarVecClosed_le (k : V) :
     fvarVecClosed k ≤ Exp.exp (Exp.exp (k + k + ^&k + 3)) := by
   have := le_exp_exp_of_nth_le (B := ^&k) (fvarVecClosed k) fun i hi ↦ by
     rw [len_fvarVecClosed] at hi
-    rw [nth_fvarVecClosed hi]
-    exact qqFvar_le_qqFvar hi.le
+    exact (nth_fvarVecClosed hi).trans_le (qqFvar_le_qqFvar hi.le)
   simpa [len_fvarVecClosed] using this
 
 lemma fvarVecBound_locallyDelta0 :
@@ -111,9 +103,11 @@ noncomputable def fvarVec.construction : PR.Construction V blueprint where
 /-- `fvarVec k = ⟨^&0, …, ^&(k-1)⟩`. -/
 noncomputable def fvarVec (k : V) : V := fvarVec.construction.result ![] k
 
-@[simp] lemma fvarVec_zero : fvarVec (0 : V) = 0 := by simp [fvarVec, fvarVec.construction]
+@[simp]
+lemma fvarVec_zero : fvarVec (0 : V) = 0 := by simp [fvarVec, fvarVec.construction]
 
-@[simp] lemma fvarVec_succ (k : V) : fvarVec (k + 1) = concat (fvarVec k) (^&k) := by
+@[simp]
+lemma fvarVec_succ (k : V) : fvarVec (k + 1) = concat (fvarVec k) (^&k) := by
   simp [fvarVec, fvarVec.construction]
 
 instance fvarVec_defined : 𝚺ᴬ₁-Function₁ (fvarVec : V → V) via fvarVecDef := .mk
@@ -129,7 +123,8 @@ lemma fvarVec_locallyDelta0 : LocallyDelta0Function₁ (fvarVec : V → V) := by
   convert fvarVec.construction.result_locallyDelta0 (V := V) using 3
   simp [fvarVec, Matrix.empty_eq]
 
-@[simp] lemma len_fvarVec (k : V) : len (fvarVec k) = k := by
+@[simp]
+lemma len_fvarVec (k : V) : len (fvarVec k) = k := by
   have hP : LocallyDelta0Pred fun k : V ↦ len (fvarVec k) = k :=
     LocallyDelta0.eq (len_locallyDelta0.comp₁ (fvarVec_locallyDelta0.comp₁
       (LocallyDelta0Function.var (0 : Fin 1)))) (LocallyDelta0Function.var 0)

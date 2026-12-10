@@ -1,20 +1,18 @@
 module
 
-public import AlphaCentauri.Model.Cut
+public import AlphaCentauri.Model.Basic
 public import AlphaCentauri.ProvablyTotal.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ConstantExtension
+public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
 public import AlphaCentauri.ToFoundation.Logic.Compact
 public import Foundation.FirstOrder.Tarski.Ultraproduct
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Grzegorczyk
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Completeness
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 
 /-!
 # Parikh's theorem
 
-A $\Pi^0_2$ sentence provable by $\mathsf{I}\Sigma_0$ is provable with its unbounded existential
-quantifier bounded by a closed term. The statement covers formulas with any number of unbounded
-universal quantifiers followed by one unbounded existential quantifier.
+Parikh's theorem for $\mathsf{I}\Sigma_0$.
 
 - [HP98, Theorem V.1.4]
 - [Bus98A, Theorem 1.2.7.1]
@@ -34,12 +32,10 @@ section termCut
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 /-- The elements of `M` bounded by the value at `c` of some closed term. -/
-private def termCut (c : Fin k → M) : Cut M where
+private def termCut (c : Fin k → M) : ClosedCut M where
   carrier := {x | ∃ t : ClosedSemiterm ℒₒᵣ k, x ≤ t.valb c}
   succ_mem := fun ⟨t, ht⟩ ↦ ⟨‘!!t + 1’, by simpa using add_le_add_right ht 1⟩
   mem_of_lt := fun hab ⟨t, ht⟩ ↦ ⟨t, le_trans hab.le ht⟩
-
-private instance termCut_closed (c : Fin k → M) : (termCut c).Closed where
   zero_mem := ⟨‘0’, by simp⟩
   one_mem := ⟨‘1’, by simp⟩
   add_mem := fun ⟨s, hs⟩ ⟨t, ht⟩ ↦ ⟨‘!!s + !!t’, by
@@ -106,11 +102,8 @@ theorem parikh (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Cl
       <| Set.mem_iUnion_of_mem (Encodable.encode t + 1)
       <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
   -- The elements bounded by the value of a closed term form a cut, which models `𝗜𝚺₀`.
-  set K : Cut (ModelOfSatEq sat) := termCut (cstVal sat);
-  let _ : K.Closed := termCut_closed _
-  let _ : ↥K.carrier ⊆ₑ ModelOfSatEq sat := K.endExtension
-  have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
-    EndExtension.models_ISigma0 (M := ↥K.carrier) (N := ModelOfSatEq sat)
+  set K : ClosedCut (ModelOfSatEq sat) := termCut (cstVal sat);
+  have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
   -- Soundness in the cut gives a witness `b ≤ t(c)`, and `φ` being $\Delta_0$ it holds in the
   -- model too.
   have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.Evalb (b :> w) := by
@@ -118,8 +111,7 @@ theorem parikh (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Cl
   obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨cstVal sat i, Semiterm.bvar i, by simp⟩
   obtain ⟨t, ht⟩ : ∃ t : ClosedSemiterm ℒₒᵣ k, (b : ModelOfSatEq sat) ≤ t.valb (cstVal sat) := b.2
   have hbM : φ.Evalb ((b : ModelOfSatEq sat) :> cstVal sat) := by
-    have h₂ :=
-      (absolute_of_bounded (T := 𝗣𝗔⁻) hφ (↥K.carrier) (ModelOfSatEq sat) _ Empty.elim).mp hb
+    have h₂ := (Bounding.bounded_absolute K.endExtension.emb hφ _ Empty.elim).mp hb
     simp only [Matrix.comp_vecCons'', Empty.eq_elim] at h₂
     exact h₂
   -- But `b` is below the value of `t + 1`, which contradicts that no witness lies

@@ -1,18 +1,13 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.BinderNotation
-public import AlphaCentauri.ToFoundation.FirstOrder.Fvar
-public import AlphaCentauri.ToFoundation.FirstOrder.Rew
-public import AlphaCentauri.ToFoundation.FirstOrder.Semiformula
+public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import Foundation.FirstOrder.LK.Interpretation
+public import Foundation.FirstOrder.Tarski.Definability
 
 /-!
 # API for `DirectInterpretation`
 
-Additional API for Foundation's `DirectTranslation` and `DirectInterpretation` (`T ⊳ U`):
-transport of a translation along a stronger base theory, consistency transfer, monotonicity in
-both arguments, the disjunction lemma, faithful interpretations, and commutation of translation
-with the renaming of variables.
+Additional API for Foundation's `DirectTranslation` and `DirectInterpretation`.
 -/
 
 @[expose] public section
@@ -39,22 +34,27 @@ section ofWeakerThan
 
 variable {T' : Theory L₁} [𝗘𝗤 _ ⪯ T'] [T ⪯ T'] (π : DirectTranslation T L₂)
 
-@[simp] lemma ofWeakerThan_domain : (π.ofWeakerThan (T' := T')).domain = π.domain := rfl
+@[simp]
+lemma ofWeakerThan_domain : (π.ofWeakerThan (T' := T')).domain = π.domain := rfl
 
-@[simp] lemma ofWeakerThan_rel {k} (R : L₂.Rel k) :
+@[simp]
+lemma ofWeakerThan_rel {k} (R : L₂.Rel k) :
     (π.ofWeakerThan (T' := T')).rel R = π.rel R := rfl
 
-@[simp] lemma ofWeakerThan_func {k} (f : L₂.Func k) :
+@[simp]
+lemma ofWeakerThan_func {k} (f : L₂.Func k) :
     (π.ofWeakerThan (T' := T')).func f = π.func f := rfl
 
-@[simp] lemma ofWeakerThan_varEqual {ξ n} (t : Semiterm L₂ ξ n) :
+@[simp]
+lemma ofWeakerThan_varEqual {ξ n} (t : Semiterm L₂ ξ n) :
     (π.ofWeakerThan (T' := T')).varEqual t = π.varEqual t := by
   induction t with
   | bvar x => rfl
   | fvar x => rfl
   | func f v ih => simp [DirectTranslation.varEqual, ih]
 
-@[simp] lemma ofWeakerThan_translate {ξ n} (φ : Semiformula L₂ ξ n) :
+@[simp]
+lemma ofWeakerThan_translate {ξ n} (φ : Semiformula L₂ ξ n) :
     (π.ofWeakerThan (T' := T')).translate φ = π.translate φ := by
   induction φ using Semiformula.rec' with
   | hverum => rfl
@@ -89,6 +89,24 @@ lemma models_preserveEq_iff (D : Semiformula.Operator L₁ 1) (E : Semiformula.O
     M↓[L₁] ⊧ “∀ x y, %D x → %D y → (%E x y ↔ x = y)” ↔
       ∀ x y : M, D.val ![x] → D.val ![y] → (E.val ![x, y] ↔ x = y) := by
   simp [models_iff]
+
+variable {U : Theory L₂}
+
+/-- A sentence of `U` translates to one true in `M` when the model of the translation in `M`
+satisfies `U`. -/
+lemma models_translate_of_mem {π : DirectTranslation T L₂} [M↓[L₁] ⊧* T]
+    [(π.Model M)↓[L₂] ⊧* U] {σ : Sentence L₂} (hσ : σ ∈ U) : M↓[L₁] ⊧ π.translate σ :=
+  Model.translate_iff.mpr <| models_theory_iff.mp inferInstance σ hσ
+
+/-- A binary function symbol translated to a formula that defines `R` takes a value related by `R`
+to its arguments. -/
+lemma Model.rel_func_of_defined {π : DirectTranslation T L₂} [M↓[L₁] ⊧* T] {f : L₂.Func 2}
+    {R : M → M → M → Prop} {φ : Semisentence L₁ 3} (hf : π.func f = ⟨φ⟩)
+    [L₁-relation₃[M] R via φ] (a b : π.Model M) :
+    R (Tarski.Structure.func f ![a, b] : π.Model M) a b := by
+  have h := Model.eval_func (π := π) (M := M) f ![a, b]
+  rw [Matrix.fun_eq_vec_two fun i ↦ ((![a, b] : Fin 2 → π.Model M) i : M), hf] at h
+  simpa [Semiformula.Operator.val, Defined.eval_iff] using h
 
 end models
 

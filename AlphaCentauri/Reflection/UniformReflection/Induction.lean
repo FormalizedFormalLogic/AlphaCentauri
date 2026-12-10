@@ -2,8 +2,8 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness.UniformReflection
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness.Definability
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Provable
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bootstrapping.Provable
 public import AlphaCentauri.Schemata.DeltaInduction
@@ -12,18 +12,10 @@ public import AlphaCentauri.Schemata.ParameterFreeInduction
 /-!
 # Uniform reflection and induction
 
-The uniform reflection schemas for $\Sigma_n$ and $\Pi_{n + 1}$ formulas are equivalent over `T`.
+Uniform reflection and parameter-free induction.
 
-Each instance of the parameter-free induction schema follows, over a base theory `T₀ ⊇ 𝗜𝚺₁`, from
-uniform reflection for `T₀` together with that instance's induction hypothesis. Conversely, each
-$\Pi_{n + 2}$ sentence has an induction instance proving that implication for every reflection
-instance.
-
-- [AB05, §4.2]
-- [AB05, Lemma 22]
-- [Bek99, Proposition 2.1]
-- [Bek99, Proposition 2.2]
-- [Bek99, Lemma 5.1]
+- [AB05, §4.2, Lemma 22]
+- [Bek99, Proposition 2.1, Proposition 2.2, Lemma 5.1]
 -/
 
 @[expose] public section
@@ -32,19 +24,79 @@ open scoped FFL.FirstOrder.Bounding
 
 namespace FFL.FirstOrder.Arithmetic
 
+open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
+
 section
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
 
-/-- `RFN` for $\Sigma_n$ and `RFN` for $\Pi_{n + 1}$ are equivalent over `T`, for `n ≥ 1`.
+local instance : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
+
+/-- `RFN` for $\Pi_1$ is equivalent to the consistency statement over `T`.
+- [AB05, Lemma 22(i)] -/
+theorem uniformReflectionOn_Pi_one_equiv_con :
+    T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ≊ T ∪ T.Con := by
+  apply Equiv.antisymm
+  constructor
+  · apply weakerThan_union_uniformReflectionOn inferInstance
+    intro k φ hφ V _ _ hV v h
+    by_contra hn
+    have hc : T.Consistent V := by
+      simpa [models_iff] using hV.models_set (Set.mem_union_right _ rfl)
+    let ψ : 𝚺ᴬ₁.Semisentence k := .mkSigma (∼φ) (by simpa using hφ.hierarchy)
+    have h₀ : V ⊧/v ψ.val := by simpa [ψ] using hn
+    have h₁ : T.internalize V ⊢ (⌜φ⌝ : Bootstrapping.Semiformula V ℒₒᵣ k).subst
+        (fun i ↦ 𝕹 (v i)) :=
+      tprovable_iff_provable.mpr (substNumerals_eq_subst φ v ▸ h)
+    have h₂ : T.internalize V ⊢ ∼(⌜φ⌝ : Bootstrapping.Semiformula V ℒₒᵣ k).subst
+        (fun i ↦ 𝕹 (v i)) := by
+      simpa [ψ] using tprovable_subst_numeral_of_sigma1 (T := T) ψ h₀
+    have h₃ : T.internalize V ⊢ ⊥ := by cl_prover [h₁, h₂]
+    apply hc
+    simpa [Sentence.quote_def] using tprovable_iff_provable.mp h₃
+  · apply WeakerThan.ofAxm!
+    rintro _ (hσ | rfl)
+    · exact by_axm (Set.mem_union_left _ hσ)
+    · apply Arithmetic.complete.{0}
+      intro V _ hV
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hV
+      have hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 (∀¹ ⊥ : ArithmeticSentence) :=
+        Bounding.PrenexHierarchy.all (Bounding.PrenexHierarchy.zero_iff.mpr (by simp))
+      have h₁ := (models_uniformReflectionSchema_iff T _).mp
+        (hV.models_set (Set.mem_union_right _ ⟨0, _, hφ, rfl⟩)) ![]
+      have h₂ : T ⊢ ∀¹* ((⊥ : ArithmeticSentence) 🡒 ∀¹ ⊥) := by simp
+      apply models_iff.mpr
+      apply (consistent.defined T).mpr
+      intro h
+      simpa using h₁ (provable_substNumerals_of_provable_imp h₂ (by simpa using h))
+
+/-- `RFN` for $\Sigma_n$ and `RFN` for $\Pi_{n + 1}$ are equivalent over `T`.
 - [AB05, Lemma 22(ii)] -/
-axiom uniformReflectionOn_Sigma_equiv_Pi_succ {n : ℕ} (hn : 1 ≤ n) :
+theorem uniformReflectionOn_Sigma_equiv_Pi_succ {n : ℕ} :
     T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T ≊
-      T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T
+      T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T := by
+  apply Equiv.antisymm
+  constructor
+  · apply weakerThan_union_uniformReflectionOn inferInstance
+    intro k φ hφ V _ _ hV v h
+    have hψ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1) (∀¹ (Rew.bShift ▹ φ)) :=
+      Bounding.PrenexHierarchy.all (hφ.rew _)
+    have h₁ := (models_uniformReflectionSchema_iff T _).mp
+      (hV.models_set (Set.mem_union_right _ ⟨k, _, hψ, rfl⟩)) v
+    have h₂ : T ⊢ ∀¹* (φ 🡒 ∀¹ (Rew.bShift ▹ φ)) :=
+      Arithmetic.complete.{0} T _ fun _ _ _ ↦ by simp [models_iff]
+    exact (Semiformula.eval_bShift φ).mp
+      (Semiformula.eval_all.mp (h₁ (provable_substNumerals_of_provable_imp h₂ h)) 0)
+  · apply weakerThan_union_uniformReflectionOn inferInstance
+    intro k φ hφ V _ _ hV v h
+    obtain ⟨ψ, hψ, rfl⟩ := Bounding.PrenexHierarchy.pi_succ_iff.mp hφ
+    have h₁ := (models_uniformReflectionSchema_iff T ψ).mp
+      (hV.models_set (Set.mem_union_right _ ⟨k + 1, ψ, hψ, rfl⟩))
+    apply Semiformula.eval_all.mpr
+    intro x
+    exact h₁ (x :> v) (provable_substNumerals_of_provable_substNumerals_all ψ h x)
 
 end
-
-open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
 /-- The induction hypothesis of `φ`: `φ(0) ⋏ ∀ x, φ(x) 🡒 φ(x + 1)`. -/
 def inductionHypothesis (φ : ArithmeticSemisentence 1) : ArithmeticSentence :=
@@ -76,20 +128,20 @@ theorem provable_all_of_uniformReflection {T₀ : ArithmeticTheory} [T₀.Δ₁]
     Set.mem_union_right _ ⟨1, φ, hφ, rfl⟩
   have hσmodel : V↓[ℒₒᵣ] ⊧ U.uniformReflectionSchema φ := hVmod.models_set hσmem
   have hrfn := (models_uniformReflectionSchema_iff U φ).mp (by simpa [models_iff] using hσmodel)
-  simp only [models_iff, Semiformula.eval_all]
+  apply models_iff.mpr
+  apply Semiformula.eval_all.mpr
   intro x
   simpa using hrfn ![x] (hall x)
 
 /-- The converse of `provable_all_of_uniformReflection`, quoted by Bek99 from Beklemishev 1997
 without proof: every $\Pi_{n + 2}$ sentence `P` has a $\Pi_{n + 1}$ induction instance over `T₀`
 proving `P 🡒 σ`, for every uniform $\Pi_{n + 1}$ reflection instance `σ` for `T₀ ∪ {P}`.
-- [Bek99, Proposition 2.1]
-- [Bek99, Lemma 5.1] -/
+- [Bek99, Proposition 2.1, Lemma 5.1] -/
 axiom uniformReflection_of_parameterFreeInduction {n : ℕ} {T₀ : ArithmeticTheory} [T₀.Δ₁]
-    (hT₀ : 𝗜𝚺₁ ⪯ T₀) (P : ArithmeticSentence) (hP : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2) P) :
-    ∃ φ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1) φ ∧
-      ∀ σ ∈ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] (T₀ ∪ {P}),
-        T₀ ∪ {parameterFreeSuccInd ℒₒᵣ φ} ⊢ P 🡒 σ
+    (hT₀ : 𝗜𝚺₁ ⪯ T₀) (P : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 0) :
+    ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 1) Empty 1,
+      ∀ σ ∈ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] (T₀ ∪ {P.val}),
+        T₀ ∪ {parameterFreeSuccInd ℒₒᵣ φ.val} ⊢ P.val 🡒 σ
 
 section inductionImplication
 
@@ -102,9 +154,9 @@ variable {ξ : Type*} {n m : ℕ}
 /-- The induction instance of a prenex $\Sigma_n$ formula `ψ(x, p⃗)` at `x` is equivalent, in every
 model of `𝗜𝗢𝗽𝗲𝗻`, to a prenex $\Pi_{n + 2}$ formula. -/
 lemma exists_inductionImplication (ψ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n ξ (m + 1)) :
-    ∃ θ : Semiformula ℒₒᵣ ξ (m + 1), ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2) θ ∧
+    ∃ θ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) ξ (m + 1),
       ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] (f : ξ → V) (x : V) (p : Fin m → V),
-        Semiformula.Eval (x :> p) f θ ↔
+        Semiformula.Eval (x :> p) f θ.val ↔
           (Semiformula.Eval (0 :> p) f ψ.val →
             (∀ y, Semiformula.Eval (y :> p) f ψ.val → Semiformula.Eval ((y + 1) :> p) f ψ.val) →
               Semiformula.Eval (x :> p) f ψ.val) := by
@@ -115,25 +167,23 @@ lemma exists_inductionImplication (ψ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n ξ (m + 
   obtain ⟨_, ⟨θ, rfl⟩, hθ⟩ := (Prenex.pairOr A <| Prenex.pairOr
       (Prenex.pairExs <| Prenex.pairAnd (ψ.rew (Rew.subst (#0 :> fun i ↦ #i.succ.succ))).succ B)
       ψ.succ).val_prenexHierarchy.exists_eval_iff_of_lt.{_, u} 𝚷 (Nat.lt_succ_self (n + 1))
-  use θ.val
-  and_intros
-  · exact θ.val_prenexHierarchy
-  · intro V _ _ f x p
-    have h₀ : (fun i ↦ Semiterm.val (x :> p) f
-        ((‘0’ :> fun i ↦ #i.succ : Fin (m + 1) → ArithmeticSemiterm ξ (m + 1)) i)) = 0 :> p :=
-      funext <| Fin.cases (by simp) (by simp)
-    have h₁ (y : V) : (fun i ↦ Semiterm.val (y :> x :> p) f
-        ((#0 :> fun i ↦ #i.succ.succ : Fin (m + 1) → ArithmeticSemiterm ξ (m + 2)) i)) = y :> p :=
-      funext <| Fin.cases (by simp) (by simp)
-    have h₂ (y : V) : (fun i ↦ Semiterm.val (y :> x :> p) f
-        ((‘#0 + 1’ :> fun i ↦ #i.succ.succ : Fin (m + 1) → ArithmeticSemiterm ξ (m + 2)) i)) =
-        (y + 1) :> p :=
-      funext <| Fin.cases (by simp) (by simp)
-    simp only [← hθ, Prenex.eval_pairOr, Prenex.eval_pairExs, Prenex.eval_pairAnd,
-      Prenex.models_succ, ← hA, ← hB, LogicalConnective.HomClass.map_neg, Prenex.val_rew,
-      Semiformula.eval_rew, Function.comp_def, Rew.subst_bvar, Rew.subst_fvar, Semiterm.val_fvar,
-      h₀, h₁, h₂, LogicalConnective.Prop.neg_eq]
-    grind
+  use θ
+  intro V _ _ f x p
+  have h₀ : (fun i ↦ Semiterm.val (x :> p) f
+      ((‘0’ :> fun i ↦ #i.succ : Fin (m + 1) → ArithmeticSemiterm ξ (m + 1)) i)) = 0 :> p :=
+    funext <| Fin.cases (by simp) (by simp)
+  have h₁ (y : V) : (fun i ↦ Semiterm.val (y :> x :> p) f
+      ((#0 :> fun i ↦ #i.succ.succ : Fin (m + 1) → ArithmeticSemiterm ξ (m + 2)) i)) = y :> p :=
+    funext <| Fin.cases (by simp) (by simp)
+  have h₂ (y : V) : (fun i ↦ Semiterm.val (y :> x :> p) f
+      ((‘#0 + 1’ :> fun i ↦ #i.succ.succ : Fin (m + 1) → ArithmeticSemiterm ξ (m + 2)) i)) =
+      (y + 1) :> p :=
+    funext <| Fin.cases (by simp) (by simp)
+  simp only [← hθ, Prenex.eval_pairOr, Prenex.eval_pairExs, Prenex.eval_pairAnd,
+    Prenex.models_succ, ← hA, ← hB, LogicalConnective.HomClass.map_neg, Prenex.val_rew,
+    Semiformula.eval_rew, Function.comp_def, Rew.subst_bvar, Rew.subst_fvar, Semiterm.val_fvar,
+    h₀, h₁, h₂, LogicalConnective.Prop.neg_eq]
+  grind
 
 end inductionImplication
 
@@ -155,7 +205,8 @@ lemma provable_inductionImplication_zero :
   have h (p : Fin m → V) : (fun i ↦ Semiterm.val p Empty.elim
       ((‘0’ :> fun i ↦ #i : Fin (m + 1) → ArithmeticSemiterm Empty m) i)) = 0 :> p :=
     funext <| Fin.cases (by simp) (by simp)
-  simp only [models_iff, Semiformula.eval_allClosure]
+  apply models_iff.mpr
+  apply Semiformula.eval_allClosure.mpr
   intro p
   simp only [Semiformula.eval_rew, Function.comp_def, Rew.subst_bvar, h,
     show ∀ g : Empty → V, g = Empty.elim from fun _ ↦ funext (·.elim), hθ]
@@ -170,7 +221,8 @@ lemma provable_inductionImplication_succ :
       ((‘#0 + 1’ :> fun i ↦ #i.succ : Fin (m + 1) → ArithmeticSemiterm Empty (m + 1)) i)) =
       (x + 1) :> p :=
     funext <| Fin.cases (by simp) (by simp)
-  simp only [models_iff, Semiformula.eval_allClosure]
+  apply models_iff.mpr
+  apply Semiformula.eval_allClosure.mpr
   intro e
   obtain ⟨x, p, rfl⟩ : ∃ x p, e = x :> p := ⟨_, _, (Matrix.cons_head_tail e).symm⟩
   simp only [LogicalConnective.HomClass.map_imply, Semiformula.eval_rew, Function.comp_def,

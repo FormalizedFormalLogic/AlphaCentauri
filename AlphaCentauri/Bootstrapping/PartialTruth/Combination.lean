@@ -5,13 +5,7 @@ public import AlphaCentauri.Bootstrapping.PartialTruth.Assignment
 /-!
 # Truth for combinations of prenex formulas
 
-For standard `k` and `D`, `IsReadable k D` is the $\Delta_1$ class of internal formulas consisting
-of the prenex formulas with a $\Delta_0$ matrix and at most `k` quantifiers, their combinations by
-`^⋏` and `^⋎` of depth at most `D`, the universal quantifications of such combinations, and the
-prenex $\Pi_{k+1}$ formulas with a $\Delta_0$ matrix. `ReadableSatisfaction k D p f` says that
-`p` belongs to this class and is true when its free variables take the values `f`; it is
-$\Pi_{k+1}$, satisfies the Tarski conditions, and does not depend on how a formula is read when it
-falls into several of the clauses above.
+Truth for combinations of prenex formulas with a $\Delta_0$ matrix.
 
 ## References
 
@@ -252,7 +246,8 @@ lemma IsReadable.of_isPrenexAtom (h : IsPrenexAtom k p) : IsReadable k D p :=
 lemma IsReadable.all (h : IsCombination k D p) : IsReadable k D (^∀ p) :=
   Or.inr <| Or.inl ⟨p, by simp, rfl, h⟩
 
-@[simp] lemma IsReadable.verum : IsReadable k D (^⊤ : V) :=
+@[simp]
+lemma IsReadable.verum : IsReadable k D (^⊤ : V) :=
   .of_isCombination <| .of_isPrenexAtMost <| .of_isBounded <| by simp
 
 lemma IsReadable.isCombination_of_and (h : IsReadable k D (p ^⋏ q)) :
@@ -384,7 +379,8 @@ lemma IsReadable.fvUnshift (hp : IsUFormula ℒₒᵣ p) (h : IsReadable k D p) 
   IsReadable.map_uformula (fun _ _ _ hp h ↦ h.fvUnshift hp) (fun _ _ ↦ fvUnshift_and)
     (fun _ _ ↦ fvUnshift_or) (fun _ ↦ fvUnshift_all) hp h
 
-@[simp] lemma IsReadable.shift_iff (hp : IsUFormula ℒₒᵣ p) :
+@[simp]
+lemma IsReadable.shift_iff (hp : IsUFormula ℒₒᵣ p) :
     IsReadable k D (Bootstrapping.shift ℒₒᵣ p) ↔ IsReadable k D p := by
   constructor
   · intro h
@@ -584,7 +580,7 @@ lemma AtomReading.substs1_iff {t : V} (hs : s ≤ k) (hθ : IsBounded θ)
   have hb : IsBounded (subst ℒₒᵣ ((qVec ℒₒᵣ)^[s] ?[t]) θ) := hθ.subst (hw.iterate_qVec s) hθs
   have ha : IsPrenexAtom k (substs1 ℒₒᵣ t (qqToPrenex Γ s θ)) :=
     he ▸ IsPrenexAtom.of_qqToPrenex (.of_le hs) hb
-  refine ⟨ha, ?_⟩
+  use ha
   rw [AtomReading.iff ha he hb (hχ.substs1 ht).isUFormula, PrenexSatisfied.subst hw hθs hθ,
     termValVec_cons₁ ht.isUTerm]
 
@@ -620,17 +616,17 @@ lemma CombinationReading.and_iff {q₁ q₂ : V} (hq₁ : IsUFormula ℒₒᵣ q
       AtomReading.iff (Γ := 𝚺) (s := 0) (θ := q₂) (IsPrenexAtMost.of_isBounded hb₂).isPrenexAtom
         rfl hb₂ hq₂]
     simp only [PrenexSatisfied.zero_iff, BoundedSatisfied.and_iff]
-  · simp only [CombinationReading, ha, IsEmpty.forall_iff, not_false_eq_true, forall_const,
-      true_and]
-    constructor
-    · rintro ⟨h, -⟩
-      exact h q₁ (by simp) q₂ (by simp) rfl
+  · constructor
+    · rintro ⟨-, h, -⟩
+      exact h ha q₁ (by simp) q₂ (by simp) rfl
     · intro h
-      constructor
-      · rintro q₁' - q₂' - he
+      and_intros
+      · intro h'
+        exact absurd h' ha
+      · rintro - q₁' - q₂' - he
         obtain ⟨rfl, rfl⟩ := (qqAnd_inj _ _ _ _).mp he
         exact h
-      · rintro q₁' - q₂' - he
+      · rintro - q₁' - q₂' - he
         simp [qqAnd, qqOr] at he
 
 lemma CombinationReading.or_iff {q₁ q₂ : V} (hq₁ : IsUFormula ℒₒᵣ q₁) (hq₂ : IsUFormula ℒₒᵣ q₂) :
@@ -647,16 +643,16 @@ lemma CombinationReading.or_iff {q₁ q₂ : V} (hq₁ : IsUFormula ℒₒᵣ q�
       AtomReading.iff (Γ := 𝚺) (s := 0) (θ := q₂) (IsPrenexAtMost.of_isBounded hb₂).isPrenexAtom
         rfl hb₂ hq₂]
     simp only [PrenexSatisfied.zero_iff, BoundedSatisfied.or_iff hb₁ hq₁ hb₂ hq₂]
-  · simp only [CombinationReading, ha, IsEmpty.forall_iff, not_false_eq_true, forall_const,
-      true_and]
-    constructor
-    · rintro ⟨-, h⟩
-      exact h q₁ (by simp) q₂ (by simp) rfl
+  · constructor
+    · rintro ⟨-, -, h⟩
+      exact h ha q₁ (by simp) q₂ (by simp) rfl
     · intro h
-      constructor
-      · rintro q₁' - q₂' - he
+      and_intros
+      · intro h'
+        exact absurd h' ha
+      · rintro - q₁' - q₂' - he
         simp [qqAnd, qqOr] at he
-      · rintro q₁' - q₂' - he
+      · rintro - q₁' - q₂' - he
         obtain ⟨rfl, rfl⟩ := (qqOr_inj _ _ _ _).mp he
         exact h
 
@@ -666,13 +662,15 @@ lemma CombinationReading.succ_iff (h : IsCombination k D q) (hq : IsUFormula ℒ
   | zero => exact iff_atomReading (IsPrenexAtMost.isPrenexAtom h)
   | succ D ih =>
     rcases h.cases with h | ⟨D', hD, ⟨q₁, q₂, rfl, h₁, h₂⟩ | ⟨q₁, q₂, rfl, h₁, h₂⟩⟩
-    · rw [iff_atomReading h.isPrenexAtom, iff_atomReading h.isPrenexAtom]
+    · exact (iff_atomReading h.isPrenexAtom).trans (iff_atomReading h.isPrenexAtom).symm
     · obtain rfl : D' = D := by omega
       obtain ⟨hq₁, hq₂⟩ := IsUFormula.and.mp hq
-      rw [and_iff hq₁ hq₂, and_iff hq₁ hq₂, ih h₁ hq₁, ih h₂ hq₂]
+      exact (and_iff hq₁ hq₂).trans
+        ((and_congr (ih h₁ hq₁) (ih h₂ hq₂)).trans (and_iff hq₁ hq₂).symm)
     · obtain rfl : D' = D := by omega
       obtain ⟨hq₁, hq₂⟩ := IsUFormula.or.mp hq
-      rw [or_iff hq₁ hq₂, or_iff hq₁ hq₂, ih h₁ hq₁, ih h₂ hq₂]
+      exact (or_iff hq₁ hq₂).trans
+        ((or_congr (ih h₁ hq₁) (ih h₂ hq₂)).trans (or_iff hq₁ hq₂).symm)
 
 lemma CombinationReading.le_iff {D' : ℕ} (h : IsCombination k D q) (hq : IsUFormula ℒₒᵣ q)
     (hD : D ≤ D') : CombinationReading k D' q ↔ CombinationReading k D q := by
@@ -721,11 +719,12 @@ lemma ReadableTruth.iff_combinationReading (h : IsCombination k D q) :
   · intro h'
     exact h'.2.1
   · intro h'
-    refine ⟨.of_isCombination h, h', ?_⟩
+    use .of_isCombination h, h'
     rintro ha χ - rfl
     exact absurd h.isPrenexAtMost_of_all.isPrenexAtom ha
 
-@[simp] lemma ReadableTruth.verum : ReadableTruth k D (^⊤ : V) := by
+@[simp]
+lemma ReadableTruth.verum : ReadableTruth k D (^⊤ : V) := by
   have ha : IsPrenexAtom k (^⊤ : V) := (IsPrenexAtMost.of_isBounded (by simp)).isPrenexAtom
   rw [iff_atomReading ha, AtomReading.iff (Γ := 𝚺) (s := 0) (θ := ^⊤) ha rfl (by simp) (by simp)]
   simp
@@ -783,7 +782,7 @@ lemma ReadableTruth.all_iff (h : IsReadable k D (^∀ χ)) (hχ : IsSemiformula 
       · intro h' x
         exact h'.2.2 ha χ (by simp) rfl x
       · intro h'
-        refine ⟨h, CombinationReading.of_not_isPrenexAtom_all ha, ?_⟩
+        use h, CombinationReading.of_not_isPrenexAtom_all ha
         rintro - χ' - he
         obtain rfl := (qqAll_inj _ _).mp he
         exact h'
@@ -958,7 +957,8 @@ variable {k D : ℕ} {p q f : V}
 lemma ReadableSatisfaction.isReadable (h : ReadableSatisfaction k D p f) :
     IsReadable k D (fvAssign f p) := h.1
 
-@[simp] lemma ReadableSatisfaction.verum : ReadableSatisfaction k D (^⊤ : V) f := by
+@[simp]
+lemma ReadableSatisfaction.verum : ReadableSatisfaction k D (^⊤ : V) f := by
   simp [ReadableSatisfaction]
 
 lemma ReadableSatisfaction.and_iff (h : IsReadable k D (p ^⋏ q)) (hp : IsUFormula ℒₒᵣ p)
@@ -1002,7 +1002,8 @@ lemma ReadableSatisfaction.exs_of_substs1 {t : V} (h : IsReadable k D (^∃ p))
   rw [ReadableSatisfaction, fvAssign_exs hp.isUFormula]
   exact ReadableTruth.exs_of_substs1 h' hp.fvAssign ht.termFvAssign ht'
 
-@[simp] lemma ReadableSatisfaction.shift_iff {b : V} :
+@[simp]
+lemma ReadableSatisfaction.shift_iff {b : V} :
     ReadableSatisfaction k D (shift ℒₒᵣ p) (b ∷ f) ↔ ReadableSatisfaction k D p f := by
   by_cases hp : IsUFormula ℒₒᵣ p
   · rw [ReadableSatisfaction, fvAssign_shift hp, ReadableSatisfaction]

@@ -8,9 +8,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.IndexedSetModel
 /-!
 # The logic $\mathbf{ILM}$
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{M}$, with its soundness, consistency, and
-completeness with respect to the finite Veltman models satisfying the frame condition of
-$\mathsf{M}$.
+The logic $\mathbf{ILM}$ and its completeness with respect to finite Veltman models.
 -/
 
 @[expose] public section
@@ -22,17 +20,18 @@ open Entailment Formula
 variable {α : Type*}
 
 /-- - [Vis90, §6.4] -/
-abbrev Logic.ILM : Logic α := Logic.ofAxioms {Axioms.M A B C | (A) (B) (C)}
+abbrev Logic.ILM : Logic α := Logic.ofILAxioms {Axioms.M A B C | (A) (B) (C)}
 
 notation "𝐈𝐋𝐌" => Logic.ILM
 
 namespace Logic
 
-open ofAxioms
+open ofILAxioms
 
 variable {A B C : Formula α}
 
-@[simp] lemma ILM.axiomM : 𝐈𝐋𝐌 ⊢ Axioms.M A B C := axm ⟨A, B, C, rfl⟩
+@[simp]
+lemma ILM.axiomM : 𝐈𝐋𝐌 ⊢ Axioms.M A B C := axm ⟨A, B, C, rfl⟩
 
 /-- - [Vis90, §6.4.1] -/
 lemma ILM.axiomW : 𝐈𝐋𝐌 ⊢ Axioms.W A B := by
@@ -74,7 +73,6 @@ lemma Formula.exists_mem_subformulas_of_mem_conj₂ {A : Formula α} :
     {l : List (Formula α)} → A ∈ (⋀l).subformulas → (∀ B C, A ≠ B 🡒 C) → A ≠ ⊥ →
       ∃ B ∈ l, A ∈ B.subformulas
   | [], h, himp, hbot => by
-    simp only [List.conj₂_nil] at h;
     change A ∈ insert (⊥ 🡒 ⊥) _ at h;
     simp_all [subformulas];
   | [B], h, _, _ => ⟨B, by simp, h⟩
@@ -186,14 +184,13 @@ lemma Adequate.subformulas_subset {Φ : Finset (Formula α)} [Adequate Φ] {A : 
   | atom a => simpa [subformulas] using h;
   | falsum => simpa [subformulas] using h;
   | imp A B ihA ihB =>
-    simp only [subformulas, Finset.insert_subset_iff, Finset.union_subset_iff];
-    exact ⟨h, ihA (Adequate.imp_left h), ihB (Adequate.imp_right h)⟩
+    exact Finset.insert_subset_iff.mpr
+      ⟨h, Finset.union_subset (ihA (Adequate.imp_left h)) (ihB (Adequate.imp_right h))⟩
   | box A ih =>
-    simp only [subformulas, Finset.insert_subset_iff];
-    exact ⟨h, ih (Adequate.box h)⟩
+    exact Finset.insert_subset_iff.mpr ⟨h, ih (Adequate.box h)⟩
   | rhd A B ihA ihB =>
-    simp only [subformulas, Finset.insert_subset_iff, Finset.union_subset_iff];
-    exact ⟨h, ihA (Adequate.rhd_left h), ihB (Adequate.rhd_right h)⟩
+    exact Finset.insert_subset_iff.mpr
+      ⟨h, Finset.union_subset (ihA (Adequate.rhd_left h)) (ihB (Adequate.rhd_right h))⟩
 
 /-- `Φ` is adequate, and for every antecedent or consequent `B` of a `▷`-formula in `Φ` and every
 finite set `X` of `□`-formulas in `Φ`, some antecedent or consequent `B'` of a `▷`-formula in `Φ`
@@ -318,13 +315,15 @@ lemma mem_of_mem_tree (hO : O ⊆ rhdOperands Φ) (hA : A ∈ tree Φ O) (hB : B
       rcases Finset.mem_union.mp (hX (by simpa using hC)) with hC | hC;
       · exact .inl <| Adequate.subformulas_subset (mem_boxes.mp hC).1 hBC;
       · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
-        simp only [subformulas, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at hBC;
-        rcases hBC with rfl | rfl | hBC | rfl;
+        rcases Finset.mem_insert.mp hBC with rfl | hBC;
         · exact .inr ⟨D, tree_mono ((Finset.erase_subset _ _).trans hO) hD, rfl⟩
+        rcases Finset.mem_insert.mp hBC with rfl | hBC;
         · exact (himp _ _ rfl).elim;
+        rcases Finset.mem_union.mp hBC with hBC | hBC;
         · exact ih _ (hn ▸ Finset.card_erase_lt_of_mem hb) ((Finset.erase_subset _ _).trans hO) hD
             hBC rfl;
-        · exact (hbot rfl).elim;
+        · obtain rfl := Finset.mem_singleton.mp hBC;
+          exact (hbot rfl).elim;
 
 end mAdequateClosure
 
@@ -385,16 +384,17 @@ lemma operands_of_rhd_mem (h : A ▷ B ∈ mAdequateClosure Φ) : A ∈ operands
     · simp at h;
   rcases mem_iff.mp h with ⟨C, hC, h⟩ | ⟨C, hC, h⟩ | ⟨C, hC, D, hD, h⟩;
   · exact hΦ <| Adequate.subformulas_subset hC h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at h;
-    rcases h with h | h | h | h;
+  · rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
+    rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_tree (subset_refl _) hC h (.inl ⟨A, B, rfl⟩);
-    · simp at h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with h | h | h;
+    · exact absurd (Finset.mem_singleton.mp h) (by simp);
+  · rcases Finset.mem_insert.mp h with h | h;
     · obtain ⟨rfl, rfl⟩ := rhd_inj.mp h;
       exact ⟨hC, hD⟩
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_operands hC h (.inl ⟨A, B, rfl⟩);
     · exact hΦ' <| mem_of_mem_operands hD h (.inl ⟨A, B, rfl⟩);
 
@@ -415,15 +415,16 @@ lemma box_mem (h : □A ∈ mAdequateClosure Φ) :
     · exact .inr h
   rcases mem_iff.mp h with ⟨C, hC, h⟩ | ⟨C, hC, h⟩ | ⟨C, hC, D, hD, h⟩;
   · exact hΦ' <| .inl <| Adequate.subformulas_subset hC h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at h;
-    rcases h with h | h | h | h;
+  · rcases Finset.mem_insert.mp h with h | h;
     · exact .inr ⟨C, hC, h⟩
+    rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_tree (subset_refl _) hC h (.inr ⟨A, rfl⟩);
+    · exact absurd (Finset.mem_singleton.mp h) (by simp);
+  · rcases Finset.mem_insert.mp h with h | h;
     · simp at h;
-  · simp only [subformulas, Finset.mem_insert, Finset.mem_union] at h;
-    rcases h with h | h | h;
-    · simp at h;
+    rcases Finset.mem_union.mp h with h | h;
     · exact hΦ' <| mem_of_mem_operands hC h (.inr ⟨A, rfl⟩);
     · exact hΦ' <| mem_of_mem_operands hD h (.inr ⟨A, rfl⟩);
 
@@ -469,7 +470,7 @@ end mAdequateClosure
 
 namespace MaximalConsistentSet
 
-open Logic.ofAxioms
+open Logic.ofILAxioms
 
 variable {Φ : Finset (Formula α)} [MAdequate Φ] {Γ Δ : MaximalConsistentSet 𝐈𝐋𝐌 Φ}
   {B C E : Formula α}
@@ -618,7 +619,7 @@ instance : Std.Irrefl (countermodelM Φ).Rel := ⟨fun _ h ↦ h.1.irrefl⟩
 instance [Adequate Φ] : (countermodelM Φ).IsIL where
   rel_of_s_left h := h.1.1.1
   rel_of_s_right h := h.1.1.2
-  s_refl h := ⟨countermodel.s_refl Logic.ofAxioms.rhd_refl h, List.prefix_refl _, fun h ↦ h⟩
+  s_refl h := ⟨countermodel.s_refl Logic.ofILAxioms.rhd_refl h, List.prefix_refl _, fun h ↦ h⟩
   s_trans h₁ h₂ := ⟨countermodel.s_trans h₁.1 h₂.1, h₁.2.1.trans h₂.2.1, fun h ↦ h₂.2.2 (h₁.2.2 h)⟩
   s_of_rel h₁ h₂ := ⟨countermodel.s_of_rel h₁ h₂, h₂.2, fun h ↦ h₂.1.box_mem_of_box_mem h⟩
 
@@ -665,7 +666,7 @@ lemma truthlemma {x : (countermodelM Φ).World} {A : Formula α} (hA : A ∈ Φ)
         ⟨hΔ.toSuccessor, List.prefix_append _ _⟩
       obtain ⟨v, hS, hv⟩ := h _ hR ((ihB hB).mpr hBΔ);
       have hCC : C ▷ C ∈ x.set :=
-        (mem_iff_provable (Adequate.rhd_mem hC' hC')).mpr <| Context.of Logic.ofAxioms.rhd_refl;
+        (mem_iff_provable (Adequate.rhd_mem hC' hC')).mpr <| Context.of Logic.ofILAxioms.rhd_refl;
       exact (hS.1.2 C (List.prefix_refl _) hΔ (hΔ.box_neg_mem hCC)).2.2.1 <| (ihC hC).mp hv;
     · intro h u Rxu hu;
       replace hu := (ihB hB).mp hu;
@@ -673,18 +674,18 @@ lemma truthlemma {x : (countermodelM Φ).World} {A : Formula α} (hA : A ∈ Φ)
           ∀ F', x.seq ++ [F'] <+: u.seq → CriticalSuccessor F' x.set u.set → F' = F := by
         by_cases hc : ∃ F, x.seq ++ [F] <+: u.seq ∧ CriticalSuccessor F x.set u.set;
         · obtain ⟨F, hpre, hcrit⟩ := hc;
-          refine ⟨F, u.isRhdOperand_of_mem_seq F <| hpre.subset (by simp), hcrit, ?_⟩;
+          use F, u.isRhdOperand_of_mem_seq F <| hpre.subset (by simp), hcrit;
           intro F' hpre' _;
           have h₁ : x.seq ++ [F'] = x.seq ++ [F] :=
             (List.prefix_of_prefix_length_le hpre' hpre (by simp)).eq_of_length (by simp);
           simpa using h₁;
-        · refine ⟨⊥, .bot, Rxu.1.criticalSuccessor_bot Logic.ofAxioms.rhd_bot, ?_⟩;
+        · refine ⟨⊥, .bot, Rxu.1.criticalSuccessor_bot Logic.ofILAxioms.rhd_bot, ?_⟩;
           intro F' hpre' hcrit';
           exact (hc ⟨F', hpre', hcrit'⟩).elim
       obtain ⟨F, hF, hcrit, huniq⟩ := hF;
       obtain ⟨Θ, hΘ, hCΘ, hbox⟩ := hcrit.exists_criticalSuccessor_box_subset hF h hu;
       refine ⟨u.withSet Θ hbox, ⟨?_, List.prefix_refl _, hbox⟩, (ihC hC).mpr hCΘ⟩;
-      apply countermodel.s_of_rhd_refl (y := u.withSet Θ hbox) Logic.ofAxioms.rhd_refl Rxu
+      apply countermodel.s_of_rhd_refl (y := u.withSet Θ hbox) Logic.ofILAxioms.rhd_refl Rxu
         ⟨hΘ.toSuccessor, Rxu.2⟩;
       intro F' hpre' hcrit';
       obtain rfl := huniq F' hpre' hcrit';
@@ -714,7 +715,7 @@ theorem ILM.semantics_TFAE : [
   ].TFAE := by
   tfae_have 1 → 2 := by
     intro h _ _ M _;
-    exact ofAxioms.sound (by rintro _ ⟨A, B, C, rfl⟩ x; exact forces_axiomM) h;
+    exact ofILAxioms.sound (by rintro _ ⟨A, B, C, rfl⟩ x; exact forces_axiomM) h;
   tfae_have 2 → 3 := by
     intro h _ _ _ M _;
     exact h M;
@@ -754,27 +755,41 @@ theorem ILM.iff_valid_finite :
 end
 
 open scoped Veltman
-open Entailment Veltman.Model Veltman.Model.World ofAxioms
+open Entailment Veltman.Model Veltman.Model.World ofILAxioms
 
 variable {α : Type*}
 
-private abbrev countermodelM : Veltman.Model (Fin 4) ℕ where
+/-- A model satisfying the frame conditions of $\mathbf{IL}$, $\mathsf{R}$ and $\mathsf{W}$ but not
+that of $\mathsf{M}$. -/
+abbrev countermodelM : Veltman.Model (Fin 4) ℕ where
   Rel' x y := x = 0 ∧ 0 < y ∨ x = 2 ∧ y = 3
   S' w x y := w = 0 ∧ 1 ≤ x ∧ x ≤ y ∨ w = 2 ∧ x = 3 ∧ y = 3
   Val' t a := match a with | 0 => t = 1 | 1 => t = 2 | _ => False
 
-private instance : IsTrans _ countermodelM.Rel := ⟨by decide⟩
-private instance : Std.Irrefl countermodelM.Rel := ⟨by decide⟩
+instance : IsTrans _ countermodelM.Rel := ⟨by decide⟩
+instance : Std.Irrefl countermodelM.Rel := ⟨by decide⟩
 
-private instance : countermodelM.IsIL where
+instance : countermodelM.IsIL where
   rel_of_s_left := by decide
   rel_of_s_right := by decide
   s_refl := by decide
   s_trans := by decide
   s_of_rel := by decide
 
-private instance : countermodelM.HasR := ⟨by decide⟩
-private instance : countermodelM.HasW := HasW.of_finite (by decide)
+instance : countermodelM.HasR := ⟨by decide⟩
+instance : countermodelM.HasW := HasW.of_finite (by decide)
+
+lemma countermodelM.not_models_axiomM : ¬countermodelM ⊧ Axioms.M (#0) (#1) (#2) := by
+  intro H;
+  have h₁ : (0 : countermodelM.World) ⊩[countermodelM] #0 ▷ #1 := by
+    intro v _ hv;
+    obtain rfl : v = 1 := hv;
+    exact ⟨2, by decide, rfl⟩;
+  obtain ⟨t, _, ht⟩ := H 0 h₁ 1 (by decide) (forces_and.mpr ⟨rfl, fun y hy ↦
+    ((by decide : ∀ y, ¬countermodelM.Rel 1 y) y hy).elim⟩);
+  obtain ⟨htz, ht⟩ := forces_and.mp ht;
+  obtain rfl : t = 2 := htz;
+  exact ht 3 (by decide);
 
 instance : (𝐈𝐋𝐑𝐖 : Logic α) ⪯ 𝐈𝐋𝐌 := weakerThan_iff.mpr <| subset_of_provable <| by
   rintro _ (⟨A, B, C, rfl⟩ | ⟨A, B, rfl⟩)
@@ -782,17 +797,8 @@ instance : (𝐈𝐋𝐑𝐖 : Logic α) ⪯ 𝐈𝐋𝐌 := weakerThan_iff.mpr 
   · exact ILM.axiomW
 
 instance : (𝐈𝐋𝐑𝐖 : Logic ℕ) ⪱ 𝐈𝐋𝐌 :=
-  .of_unprovable_provable (φ := Axioms.M (#0) (#1) (#2)) (fun h ↦ by
-    have H := ILRW.sound (M := countermodelM) h 0;
-    have h₁ : (0 : countermodelM.World) ⊩[countermodelM] #0 ▷ #1 := by
-      intro v _ hv;
-      obtain rfl : v = 1 := hv;
-      exact ⟨2, by decide, rfl⟩;
-    obtain ⟨t, _, ht⟩ := H h₁ 1 (by decide) (forces_and.mpr ⟨rfl, fun y hy ↦
-      ((by decide : ∀ y, ¬countermodelM.Rel 1 y) y hy).elim⟩);
-    obtain ⟨htz, ht⟩ := forces_and.mp ht;
-    obtain rfl : t = 2 := htz;
-    exact ht 3 (by decide)) ILM.axiomM
+  .of_unprovable_provable (φ := Axioms.M (#0) (#1) (#2))
+    (fun h ↦ countermodelM.not_models_axiomM (ILRW.sound h)) ILM.axiomM
 
 end Logic
 

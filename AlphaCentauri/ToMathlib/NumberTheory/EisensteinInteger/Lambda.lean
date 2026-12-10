@@ -7,9 +7,7 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # The prime `λ = ω - 1` of Eisenstein integers
 
-`λ = ω - 1` has norm `3`, and over a discretely ordered ring with the least number principle,
-`EisensteinInteger R` has a Euclidean division with respect to the norm, is a Bézout domain, and
-`λ` is a prime element with residue classes `0` and `±1`.
+The prime `λ = ω - 1` of the Eisenstein integers over a discretely ordered ring.
 -/
 
 @[expose] public section
@@ -55,7 +53,7 @@ variable [DiscretelyOrdered R] (hL : LeastNumberPrinciple R)
 lemma not_lambda_dvd_one : ¬lambda ∣ (1 : EisensteinInteger R) := by
   intro h
   obtain ⟨k, hk⟩ := exists_of_lambda_dvd h
-  simp at hk
+  replace hk : (1 : R) = 3 * k := by simpa using hk
   rcases le_or_gt k 0 with hk0 | hk0
   · linarith
   · linarith [DiscretelyOrdered.one_le_of_pos k hk0]

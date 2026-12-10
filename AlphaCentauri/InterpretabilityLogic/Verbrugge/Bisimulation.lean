@@ -7,10 +7,7 @@ public import Mathlib.Data.Fintype.Powerset
 /-!
 # w-bisimulations between generalised Veltman models
 
-w-bisimulations and their finite approximations, $n$-w-bisimulations, between generalised Veltman
-models. w-bisimilar worlds force the same formulas, $n$-w-bisimilar worlds force the same formulas
-of modal depth at most $n$, and over finitely many propositional variables the converse of the
-latter holds.
+Bisimulations between generalised Veltman models.
 
 ## References
 
@@ -133,8 +130,8 @@ theorem forces_iff (hi : i ≤ n) (h : Z.toRel i x y) (hA : A.depth ≤ i) :
   | atom a => exact Z.atomic <| Z.toRel_zero hi h;
   | falsum => rfl;
   | imp A B ihA ihB =>
-    simp only [Formula.depth_imp, max_le_iff] at hA;
-    exact imp_congr (ihA hi h hA.1) (ihB hi h hA.2);
+    obtain ⟨hA₁, hA₂⟩ := max_le_iff.mp hA;
+    exact imp_congr (ihA hi h hA₁) (ihB hi h hA₂);
   | box A ih =>
     obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by simp at hA; omega⟩;
     have ih' {u : M.World} {u' : N.World} (h : Z.toRel j u u') : u ⊩[M] A ↔ u' ⊩[N] A :=
@@ -144,11 +141,11 @@ theorem forces_iff (hi : i ≤ n) (h : Z.toRel i x y) (hA : A.depth ≤ i) :
     · exact WForth.forces_box (Z.forth (i := j) (by omega)) h fun _ _ h ↦ ih' h;
   | rhd A B ihA ihB =>
     obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by simp at hA; omega⟩;
-    simp only [Formula.depth_rhd, add_le_add_iff_right, max_le_iff] at hA;
+    obtain ⟨hA₁, hA₂⟩ := max_le_iff.mp (Nat.add_le_add_iff_right.mp hA);
     have ihA' {u : M.World} {u' : N.World} (h : Z.toRel j u u') : u ⊩[M] A ↔ u' ⊩[N] A :=
-      ihA (by omega) h hA.1;
+      ihA (by omega) h hA₁;
     have ihB' {u : M.World} {u' : N.World} (h : Z.toRel j u u') : u ⊩[M] B ↔ u' ⊩[N] B :=
-      ihB (by omega) h hA.2;
+      ihB (by omega) h hA₂;
     constructor;
     · exact WForth.forces_rhd (Z.back (i := j) (by omega)) h (fun _ _ h ↦ (ihA' h).symm)
         fun _ _ h ↦ (ihB' h).symm;
@@ -300,8 +297,8 @@ private lemma finite_definable [Finite α] (n : ℕ) : {S | Definable M N n S}.F
     | atom a => exact Set.ext_iff.mp hz a;
     | falsum => exact iff_of_false sumForces_bot sumForces_bot;
     | imp A B ihA ihB =>
-      simp only [Formula.depth_imp, nonpos_iff_eq_zero, Nat.max_eq_zero_iff] at hA;
-      simp only [sumForces_imp, ihA hA.1.le, ihB hA.2.le];
+      obtain ⟨hA₁, hA₂⟩ := max_le_iff.mp hA;
+      simp only [sumForces_imp, ihA hA₁, ihB hA₂];
     | box A => simp at hA;
     | rhd A B => simp at hA;
   | succ n ih =>
@@ -315,24 +312,24 @@ private lemma finite_definable [Finite α] (n : ℕ) : {S | Definable M N n S}.F
        {p : {S | Definable M N n S} × {S | Definable M N n S} |
           SumForces M N z (rep p.1 ▷ rep p.2)});
     intro A hA z z' hz;
-    simp only [Prod.mk.injEq] at hz;
-    obtain ⟨hatom, hbox, hrhd⟩ := hz;
+    obtain ⟨hatom, hz⟩ := Prod.mk.inj hz;
+    obtain ⟨hbox, hrhd⟩ := Prod.mk.inj hz;
     induction A with
     | atom a => exact Set.ext_iff.mp hatom a;
     | falsum => exact iff_of_false sumForces_bot sumForces_bot;
     | imp A B ihA ihB =>
-      simp only [Formula.depth_imp, max_le_iff] at hA;
-      simp only [sumForces_imp, ihA hA.1, ihB hA.2];
+      obtain ⟨hA₁, hA₂⟩ := max_le_iff.mp hA;
+      simp only [sumForces_imp, ihA hA₁, ihB hA₂];
     | box A =>
       have hS := hrep ⟨_, definable_forces (A := A) (by simpa using hA)⟩;
-      rw [sumForces_box_congr hS, sumForces_box_congr hS];
-      exact Set.ext_iff.mp hbox _;
+      exact (sumForces_box_congr hS).trans
+        ((Set.ext_iff.mp hbox _).trans (sumForces_box_congr hS).symm);
     | rhd A B =>
-      simp only [Formula.depth_rhd, add_le_add_iff_right, max_le_iff] at hA;
-      have hS := hrep ⟨_, definable_forces hA.1⟩;
-      have hT := hrep ⟨_, definable_forces hA.2⟩;
-      rw [sumForces_rhd_congr hS hT, sumForces_rhd_congr hS hT];
-      exact Set.ext_iff.mp hrhd (_, _);
+      obtain ⟨hA₁, hA₂⟩ := max_le_iff.mp (Nat.add_le_add_iff_right.mp hA);
+      have hS := hrep ⟨_, definable_forces hA₁⟩;
+      have hT := hrep ⟨_, definable_forces hA₂⟩;
+      exact (sumForces_rhd_congr hS hT).trans
+        ((Set.ext_iff.mp hrhd (_, _)).trans (sumForces_rhd_congr hS hT).symm);
 
 variable (M N) in
 private def SumModalEquivalent (n : ℕ) (z w : M.World ⊕ N.World) : Prop :=

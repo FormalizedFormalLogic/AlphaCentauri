@@ -38,26 +38,24 @@ theorem iterate_bot_of_strongly_refuted_localReflection {n : ℕ} (τ : Fin n �
     𝔅.mono <| by simp only [hyp, Formula.interpret]; cl_prover [hc]
   have hG : T ⊢ (hyp m 🡒 □hyp m 🡒 reflection m 🡒 #none).interpret f 𝔅 :=
     WeakerThan.pbl <| Logic.GL.arithmetical_soundness (𝔅 := 𝔅) (collapse_mem m)
+  have e' {i : ℕ} (h : T ⊢ (seq (#none) i).interpret f 𝔅 🡘 𝔅^[i] ⊥) :
+      T ⊢ 𝔅 ((seq (#none) i).interpret f 𝔅) 🡘 𝔅^[i + 1] ⊥ := by
+    rw [Function.iterate_succ_apply']
+    exact WeakerThan.pbl (𝔅.ext h)
   have e (i : ℕ) : T ⊢ (seq (#none) i).interpret f 𝔅 🡘 𝔅^[i] ⊥ := by
     induction i with
     | zero => exact E_id
     | succ i ih =>
-      have hb : T ⊢ 𝔅 ((seq (#none) i).interpret f 𝔅) 🡘 𝔅^[i + 1] ⊥ := by
-        rw [Function.iterate_succ_apply']
-        exact WeakerThan.pbl (𝔅.ext ih)
       simp only [seq, Formula.interpret]
-      cl_prover [ih, hb, boxBot_monotone (𝔅 := 𝔅) (Nat.le_succ i)]
+      cl_prover [ih, e' ih, boxBot_monotone (𝔅 := 𝔅) (Nat.le_succ i)]
   have hR : T ⊢ ∼𝔅^[m + 1] ⊥ 🡒 (reflection m).interpret f 𝔅 := by
     apply interpret_conj_right
     intro B hB
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hB
-    have e' : T ⊢ 𝔅 ((seq (#none) i).interpret f 𝔅) 🡘 𝔅^[i + 1] ⊥ := by
-      rw [Function.iterate_succ_apply']
-      exact WeakerThan.pbl (𝔅.ext (e i))
     simp only [Formula.interpret]
-    cl_prover [e i, e', boxBot_monotone (𝔅 := 𝔅) i.isLt]
-  simp only [hyp, Formula.interpret] at hG hb
-  rw [show f.val none = ⊥ from rfl] at hG hb
+    cl_prover [e i, e' (e i), boxBot_monotone (𝔅 := 𝔅) i.isLt]
+  have hf : f.val none = ⊥ := rfl
+  simp only [hyp, Formula.interpret, hf] at hG hb
   cl_prover [hc, WeakerThan.pbl (𝓣 := T) hb, hG, hR]
 
 end FFL.FirstOrder.ProvabilityAbstraction.Provability

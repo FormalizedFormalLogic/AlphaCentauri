@@ -34,20 +34,18 @@ theorem not_provable_con_iterCon_of_localReflection_instances {n : ℕ} [Consist
     cl_prover [h, h₁]
   have h₃ : T ⊢ ∼R 🡒 T.standardProvability (∼R) 🡒 T.standardProvability^[n] ⊥ :=
     T.standardProvability.iterate_bot_of_strongly_refuted_localReflection φ
-  have h₄ : T ⊢ T.standardProvability (T.standardProvability (T.standardProvability^[n] ⊥)) 🡒
-      T.standardProvability (∼R) :=
-    WeakerThan.pbl (T.standardProvability.mono h₂)
-  have h₅ : T ⊢ T.standardProvability^[n] ⊥ :=
+  have h₄ : T ⊢ T.standardProvability^[n] ⊥ :=
     ProvabilityAbstraction.löb_theorem (𝔅 := T.standardProvability) <|
-      mdp₁ (C_trans h₂ h₃) (C_trans (WeakerThan.pbl T.standardProvability.D3) h₄)
-  exact (inconsistent_iterCon_of_provable_iterate_standardProvability_bot h₅).not_con inferInstance
+      mdp₁ (C_trans h₂ h₃) <|
+        C_trans (WeakerThan.pbl T.standardProvability.D3)
+          (WeakerThan.pbl (T.standardProvability.mono h₂))
+  exact (inconsistent_iterCon_of_provable_iterate_standardProvability_bot h₄).not_con inferInstance
 
 variable [∀ n, Consistent (T.iterCon n)]
 
 lemma not_finiteAxiomatizable_over_localReflectionOn {Γ : ArithmeticSentence → Prop}
     (hΓ : ∀ σ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ → Γ σ) :
     ¬∃ F : Finset ArithmeticSentence, T ∪ 𝗥𝗳𝗻[Γ] T ≊ T ∪ ↑F := by
-  classical
   rintro ⟨F, e⟩
   have hF : T ∪ 𝗥𝗳𝗻[Γ] T ⊢ F.conj :=
     e.symm.le.pbl <| FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm <| Set.mem_union_right _ hσ
@@ -68,7 +66,7 @@ lemma not_finiteAxiomatizable_over_localReflectionOn {Γ : ArithmeticSentence �
   obtain ⟨⟨t, ht⟩, htF⟩ := Theory.compact_add_right (e.le.pbl hcon)
   apply not_provable_con_iterCon_of_localReflection_instances (T := T) φ
   change T ⊢ ⋀(List.ofFn fun i ↦ T.standardProvability.refl (φ i)) 🡒 _
-  simp only [hφ, List.ofFn_get]
+  rw [(congrArg List.ofFn (funext hφ)).trans (List.ofFn_get _)]
   exact C_trans hsF <| C_trans (CFConjFConj_of_subset ht) htF
 
 /-- `𝗥𝗳𝗻[fun _ ↦ True] T` is not finitely axiomatizable over `T` if every `Tₙ` is consistent.

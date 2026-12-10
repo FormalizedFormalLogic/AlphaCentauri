@@ -107,7 +107,8 @@ def IsLocallyProperAt (t D p q : V) : Prop :=
     (t = 5 ∧ ∃ B < π₁ D, π₁ D = ^∀ B) ∨
     (t = 6 ∧ ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
     (t = 7 ∧ ∃ A₀ < D, ∃ A₁ < D, D = A₀ ^⋎ A₁) ∨
-    (t = 8 ∧ 1 ≤ π₁ D ∧ IsCutFormula (π₁ D) (π₂ D) ∧ Meshes (ordinalTag p) (ordinalTag q)) ∨
+    (t = 8 ∧ 1 ≤ π₁ D ∧ IsCutFormula (π₁ D) (π₂ D) ∧ (∃ B < π₂ D, π₂ D = ^∃ B) ∧
+      Meshes (ordinalTag p) (ordinalTag q)) ∨
     (t = 9 ∧ IsCutEliminationZeroCondition p) ∨
     t = 10
 
@@ -197,8 +198,8 @@ lemma isProper_inversionOr :
 @[simp]
 lemma isProper_reduction :
     IsProper (reduction k A p q) ↔
-      1 ≤ k ∧ IsCutFormula k A ∧ Meshes (ordinalTag p) (ordinalTag q) ∧ IsProper p ∧
-        IsProper q := by
+      1 ≤ k ∧ IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ Meshes (ordinalTag p) (ordinalTag q) ∧
+        IsProper p ∧ IsProper q := by
   simp [reduction, isProper_node, IsLocallyProperAt, and_assoc]
 
 @[simp]

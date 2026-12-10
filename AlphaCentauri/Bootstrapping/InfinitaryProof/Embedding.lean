@@ -2,13 +2,14 @@ module
 
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.PreProof
 public import AlphaCentauri.Bootstrapping.Proof.Measures
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastBelow
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument.Iterate
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Definability
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
 
 /-!
-# Auxiliary pre-proofs of the embedding
+# The embedding of finite derivations
 
-The pre-proofs out of which the immediate subproofs of an embedded derivation are built.
+The pre-proofs out of which the immediate subproofs of an embedded derivation are built, and the
+last rule, the step-down argument and the immediate subproofs of an embedding.
 -/
 
 @[expose] public section
@@ -564,6 +565,161 @@ noncomputable def inductionPremise (D : V) : V :=
 
 instance inductionPremise_definable : 𝚺ᴬ₁-Function₁ (inductionPremise : V → V) := by
   unfold inductionPremise
+  definability
+
+open EmbeddingData
+
+variable {n p q r : V}
+
+/-! ## The embedding -/
+
+/-- The tag of the last inference of the embedded derivation. -/
+noncomputable def lastInference (D : V) : V := tag (embeddedDerivation D)
+
+instance lastInference_definable : 𝚺ᴬ₁-Function₁ (lastInference : V → V) := by
+  unfold lastInference
+  definability
+
+/-- The ordinal tag `ω · (2 * d + 1)` of the embedding of `d`. -/
+noncomputable def embeddingTag (D : V) : V := oadd (oadd 0 1 0) (2 * embeddedDerivation D + 1) 0
+
+instance embeddingTag_definable : 𝚺ᴬ₁-Function₁ (embeddingTag : V → V) := by
+  unfold embeddingTag
+  definability
+
+/-- The principal formula of the embedded `d = exsIntro s p t d'` is hidden by an entry. -/
+def IsHiddenExistential (D : V) : Prop := ∃ x ∈ hidden D, π₁ x = existentialFormula D
+
+instance IsHiddenExistential.definable : 𝚫ᴬ₁-Predicate (IsHiddenExistential : V → Prop) := by
+  unfold IsHiddenExistential
+  definability
+
+/-- The principal formula of the embedded `d = exsIntro s p t d'` is hidden by an entry
+`⟪φ, m, Z, j, v⟫` with `j < m`. -/
+def IsParameterExistential (D : V) : Prop :=
+  IsHiddenExistential D ∧ π₁ (π₂ (π₂ (π₂ (hidingEntry D)))) < π₁ (π₂ (hidingEntry D))
+
+instance IsParameterExistential.definable :
+    𝚫ᴬ₁-Predicate (IsParameterExistential : V → Prop) := by
+  unfold IsParameterExistential
+  definability
+
+open Classical in
+/-- The last rule of the embedding with data `D`.
+- [Fre15, Definition 2.10] -/
+noncomputable def embeddingRule (D : V) : V :=
+  if IsAxiom (embeddingEndSequentOfData D) then RuleTag.axiomLeaf
+  else if lastInference D = 2 then
+    RuleTag.conjunction
+      (closedFormula D (pre₂ (embeddedDerivation D) ^⋏ pre₃ (embeddedDerivation D)))
+  else if lastInference D = 3 then
+    RuleTag.disjunction
+      (closedFormula D (pre₂ (embeddedDerivation D) ^⋎ pre₃ (embeddedDerivation D)))
+  else if lastInference D = 4 ∧ ¬IsBounded (universalFormula D) then
+    RuleTag.universal (universalFormula D)
+  else if lastInference D = 5 ∧ ¬IsHiddenExistential D then
+    RuleTag.existential (witnessValue D) (existentialFormula D)
+  else if 4 ≤ lastInference D ∧ lastInference D ≤ 7 then RuleTag.accumulation 0
+  else RuleTag.axiomLeaf
+
+open Classical in
+instance embeddingRule_definable : 𝚺ᴬ₁-Function₁ (embeddingRule : V → V) := by
+  unfold embeddingRule RuleTag.axiomLeaf
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+open Classical in
+/-- The step-down argument of the embedding with data `D`.
+- [Fre15, Definition 2.10] -/
+noncomputable def embeddingStep (D : V) : V :=
+  if IsAxiom (embeddingEndSequentOfData D) then identity 0
+  else if lastInference D = 4 ∧ IsBounded (universalFormula D) then fund 2 (embeddingTag D)
+  else if lastInference D = 5 ∧ ¬IsParameterExistential D then fund 1 (embeddingTag D)
+  else fund 0 (embeddingTag D)
+
+open Classical in
+instance embeddingStep_definable : 𝚺ᴬ₁-Function₁ (embeddingStep : V → V) := by
+  unfold embeddingStep
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+/-- The embedding of the derivation `d'` with the data of `D`, raised to the ordinal tag
+`ω · (2 * d)`. -/
+noncomputable def inflatedPremise (D d' : V) : V := inflate (premiseLevel D) (embedWith D d')
+
+instance inflatedPremise_definable : 𝚺ᴬ₁-Function₂ (inflatedPremise : V → V → V) := by
+  unfold inflatedPremise
+  definability
+
+/-- The immediate subproof of the embedded `d = shiftRule s d'`. -/
+noncomputable def shiftPremise (D : V) : V :=
+  inflate (premiseLevel D)
+    (embedding (last₁ (embeddedDerivation D)) (bound D) (sndIdx (environment D)) (hidden D)
+      (rank D))
+
+instance shiftPremise_definable : 𝚺ᴬ₁-Function₁ (shiftPremise : V → V) := by
+  unfold shiftPremise embedding
+  definability
+
+open Classical in
+/-- The `n`-th immediate subproof of the embedded `d = allIntro s p d'`. -/
+noncomputable def universalPremise (D n : V) : V :=
+  if IsBounded (universalFormula D) then boundedUniversalPremise D
+  else inflate (premiseLevel D) (universalInstance D n)
+
+open Classical in
+instance universalPremise_definable : 𝚺ᴬ₁-Function₂ (universalPremise : V → V → V) := by
+  unfold universalPremise
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+open Classical in
+/-- The `n`-th immediate subproof of the embedded `d = exsIntro s p t d'`. -/
+noncomputable def existentialPremiseAt (D n : V) : V :=
+  if IsParameterExistential D then parameterPremise D
+  else if IsHiddenExistential D then inductionPremise D
+  else if n = 1 then inflate (premiseLevel D) (existentialPremise D)
+  else inflate (premiseLevel D)
+    (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D)))
+
+open Classical in
+instance existentialPremiseAt_definable : 𝚺ᴬ₁-Function₂ (existentialPremiseAt : V → V → V) := by
+  unfold existentialPremiseAt
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+open Classical in
+/-- The `n`-th immediate subproof of the embedding with data `D`.
+- [Fre15, Definition 2.10] -/
+noncomputable def embeddingPremise (D n : V) : V :=
+  if lastInference D = 2 ∧ n = 1 then inflatedPremise D (last₄ (embeddedDerivation D))
+  else if lastInference D = 2 then inflatedPremise D (pre₄ (embeddedDerivation D))
+  else if lastInference D = 3 then inflatedPremise D (last₃ (embeddedDerivation D))
+  else if lastInference D = 4 then universalPremise D n
+  else if lastInference D = 5 then existentialPremiseAt D n
+  else if lastInference D = 6 then inflatedPremise D (last₁ (embeddedDerivation D))
+  else if lastInference D = 7 then shiftPremise D
+  else node 1 D 0 0
+
+open Classical in
+instance embeddingPremise_definable : 𝚺ᴬ₁-Function₂ (embeddingPremise : V → V → V) := by
+  unfold embeddingPremise
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
   definability
 
 end PreProof

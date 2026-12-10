@@ -669,7 +669,7 @@ private lemma codeCut_proper {a I : V} {G : V → V → Prop} (hG : 𝚺ᴬ₀.D
     rintro ⟨i, z, t, hc, hBz⟩
     exact lt_irrefl z (hc.2.1.trans hBz)
 
-lemma exists_gap {a I : V} [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {G : V → V → Prop} (hG : 𝚺ᴬ₀.DefinableRel G)
+lemma exists_gap {a I : V} [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] {G : V → V → Prop} (hG : 𝚺ᴬ₀.DefinableRel G)
     (hdom : ∀ x y, G x y → x < a) (hfun : ∀ x y y', G x y → G x y' → y = y')
     (hinj : ∀ x x' y, G x y → G x' y → x = x') (hunb : ∀ s, ∃ x y, G x y ∧ s < y) (hI : ‖I‖ = a + 1)
     (hnomax : ∀ i z t, enumCode a (I ⨳ a) G i z t →
@@ -700,7 +700,7 @@ lemma exists_gap {a I : V} [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {G : V → V → Pr
 
 /-- The codes of the initial segments of an enumeration cut converge to a single code.
 - [Tha05, Lemma 1] -/
-theorem exists_coded_limit [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {a I : V} {f : V → V}
+theorem exists_coded_limit [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] {a I : V} {f : V → V}
     (hI : ‖I‖ = a + 1) (hinj : ∀ x < a, ∀ y < a, f x = f y → x = y)
     (hunb : ∀ s, ∃ x < a, s < f x) (hgraph : 𝚺ᴬ₀.DefinableRel fun x y ↦ x < a ∧ f x = y) :
     ∃ e < I ⨳ a, ∀ i ∈ (enumerationCut a I f hI hunb hgraph).carrier, ∀ z t,

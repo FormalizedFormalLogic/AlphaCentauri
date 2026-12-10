@@ -100,14 +100,14 @@ variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Δ₁]
 `s` is in the Henkin set of `S`. -/
 def HenkinSatisfies (a n s : V) : Prop := HenkinSet S (subst L (henkinFvarVec n s) a)
 
-/-- The `𝚺ᴬ_[2]` formula defining `HenkinSatisfies S`. -/
-noncomputable def henkinSatisfiesDef : 𝚺ᴬ_[2].Semisentence 3 := .mkSigma
+/-- The `𝚺ᴬ₂` formula defining `HenkinSatisfies S`. -/
+noncomputable def henkinSatisfiesDef : 𝚺ᴬ₂.Semisentence 3 := .mkSigma
   “a n s. ∃ w, !henkinFvarVecGraph w n s ∧ ∃ c, !(substsGraph L) c w a ∧
     !(henkinSetDef S).sigma.val c”
-  (by simp [HierarchySymbol.Semiformula.hierarchy_of_lt])
+  (by simp)
 
 instance HenkinSatisfies.defined :
-    𝚺ᴬ_[2]-Relation₃[V] (HenkinSatisfies S) via henkinSatisfiesDef S := .mk fun v ↦ by
+    𝚺ᴬ₂-Relation₃[V] (HenkinSatisfies S) via henkinSatisfiesDef S := .mk fun v ↦ by
   simp [henkinSatisfiesDef, HenkinSatisfies]
 
 section equality
@@ -120,20 +120,20 @@ def HenkinEquates (t n s z : V) : Prop :=
   HenkinSet S (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V)
     ?[termSubst L (henkinFvarVec n s) t, ^&z])
 
-/-- The `𝚺ᴬ_[2]` formula defining `HenkinEquates S`. -/
-noncomputable def henkinEquatesDef : 𝚺ᴬ_[2].Semisentence 4 := .mkSigma
+/-- The `𝚺ᴬ₂` formula defining `HenkinEquates S`. -/
+noncomputable def henkinEquatesDef : 𝚺ᴬ₂.Semisentence 4 := .mkSigma
   “t n s z. ∃ w, !henkinFvarVecGraph w n s ∧ ∃ u, !(termSubstGraph L) u w t ∧
     ∃ x, !qqFvarDef x z ∧ ∃ e, !mkVec₂Def e u x ∧
     ∃ c, !qqRelDef c 2 ↑(Encodable.encode (Language.Eq.eq : L.Rel 2)) e ∧
     !(henkinSetDef S).sigma.val c”
-  (by simp [HierarchySymbol.Semiformula.hierarchy_of_lt])
+  (by simp)
 
 instance HenkinEquates.defined :
-    𝚺ᴬ_[2]-Relation₄[V] (HenkinEquates S) via henkinEquatesDef S := .mk fun v ↦ by
+    𝚺ᴬ₂-Relation₄[V] (HenkinEquates S) via henkinEquatesDef S := .mk fun v ↦ by
   simp [henkinEquatesDef, HenkinEquates, numeral_eq_natCast]
 
 instance IsRepresentative.defined :
-    𝚷ᴬ_[2]-Predicate[V] (IsRepresentative S) via henkinDomainDef S := .mk fun v ↦ by
+    𝚷ᴬ₂-Predicate[V] (IsRepresentative S) via henkinDomainDef S := .mk fun v ↦ by
   simp [henkinDomainDef, IsRepresentative, HenkinEq, Semiformula.equal, numeral_eq_natCast,
     quote_rel_def]
 

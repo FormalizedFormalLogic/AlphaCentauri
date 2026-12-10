@@ -326,7 +326,7 @@ end
 - [Kay91, Chapter 16, p. 269]
 - [WP89] -/
 open_problem exists_proper_endExtension_ISigma0_of_BSigma1 :=
-  ∀ (M : Type) [Countable M] [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗕𝚺1],
+  ∀ (M : Type) [Countable M] [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗕𝚺₁],
     ∃ (N : Type) (_ : ORingStructure N) (_ : M ⊂ₑ N), N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀
 
 end FFL.FirstOrder.Arithmetic

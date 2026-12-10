@@ -9,7 +9,7 @@ public import Foundation.FirstOrder.Arithmetic.Schemata
 
 /-! # Collection for `𝚫ᴬ₀` formulas from `𝚫ᴬ₁` induction
 
-Over a model of `𝗘𝗔`, `𝗜𝚫 1` yields collection for `𝚫ᴬ₀`-definable
+Over a model of `𝗘𝗔`, `𝗜𝚫₁` yields collection for `𝚫ᴬ₀`-definable
 relations, and hence the collection scheme `𝗕𝚺₁`.
 -/
 
@@ -152,7 +152,7 @@ lemma prenexDefinable_mem_of_enumCode {a I : V} {G : V → V → Prop}
 can be bounded uniformly by some `w`.
 - [Sla04, Theorem 2.1]
 - [Tha05, Theorem 2] -/
-theorem collection_of_models_IDelta_one [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1]
+theorem collection_of_models_IDelta_one [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁]
     {Q : V → V → Prop} (hQ : 𝚺ᴬ₀.DefinableRel Q) (a : V) (hex : ∀ x < a, ∃ u, Q u x) :
     ∃ w, ∀ x < a, ∃ u < w, Q u x := by
   by_contra hne
@@ -189,7 +189,7 @@ lemma definableRel_exists_pair {Q : V → V → V → Prop} (hQ : 𝚺ᴬ₀.Def
   definability
 
 /-- Collection for a `𝚫ᴬ₀`-definable three-place relation whose witnesses are pairs. -/
-theorem collection_of_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {Q : V → V → V → Prop}
+theorem collection_of_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] {Q : V → V → V → Prop}
     (hQ : 𝚺ᴬ₀.DefinableRel₃ Q) (a : V) (h : ∀ x < a, ∃ y u, Q u x y) :
     ∃ b, ∀ x < a, ∃ y < b, ∃ u, Q u x y := by
   obtain ⟨w, hw⟩ := collection_of_models_IDelta_one (definableRel_exists_pair hQ) a
@@ -201,7 +201,7 @@ theorem collection_of_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {Q : V → V
   exact ⟨y, lt_of_le_of_lt hy hp, u, hq⟩
 
 /-- Collection for the prenex `𝚺ᴬ₁` formulas, as a scheme over `V`. -/
-lemma models_collection_prenex_sigmaOne [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] :
+lemma models_collection_prenex_sigmaOne [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] :
     V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1) := by
   apply Semantics.ModelsSet.setOf_iff.mpr
   rintro _ ⟨φ, hφ, rfl⟩
@@ -227,21 +227,21 @@ lemma models_collection_prenex_sigmaOne [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] :
     obtain ⟨y, hy, u, hu⟩ := hw x hx
     exact ⟨y, hy, (hEq x y).mpr ⟨u, hu⟩⟩⟩
 
-/-- The collection scheme `𝗕𝚺 1`, over a model of `𝗘𝗔` and `𝗜𝚫 1`. -/
-lemma models_BSigma_one [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 1 :=
+/-- The collection scheme `𝗕𝚺₁`, over a model of `𝗘𝗔` and `𝗜𝚫₁`. -/
+lemma models_BSigma_one [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ :=
   Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, models_collection_prenex_sigmaOne⟩
 
-/-- Over `𝗘𝗔`, `𝗜𝚫 1` proves the collection scheme `𝗕𝚺 1`.
+/-- Over `𝗘𝗔`, `𝗜𝚫₁` proves the collection scheme `𝗕𝚺₁`.
 - [Sla04, Theorem 2.1]
 - [Tha05, Theorem 2] -/
-theorem BSigma_one_weakerThan_EA_IDelta_one : 𝗘𝗔 ∪ 𝗕𝚺 1 ⪯ 𝗘𝗔 ∪ 𝗜𝚫 1 := by
-  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗜𝚫 1 :=
+theorem BSigma_one_weakerThan_EA_IDelta_one : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ := by
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ :=
     WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔)
       (WeakerThan.ofSubset Set.subset_union_left)
   refine weakerThan_of_models.{0} _ _ fun M _ _ ↦ ?_
-  have hEA : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 := models_of_ss (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗜𝚫 1)
+  have hEA : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 := models_of_ss (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗜𝚫₁)
     Set.subset_union_left
-  have hID : M↓[ℒₒᵣ] ⊧* 𝗜𝚫 1 := models_of_ss (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗜𝚫 1)
+  have hID : M↓[ℒₒᵣ] ⊧* 𝗜𝚫₁ := models_of_ss (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗜𝚫₁)
     Set.subset_union_right
   exact Semantics.ModelsSet.union_iff.mpr ⟨hEA, models_BSigma_one⟩
 

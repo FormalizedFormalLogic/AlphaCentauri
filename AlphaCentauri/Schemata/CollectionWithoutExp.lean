@@ -19,7 +19,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 /-- Does `𝗜𝚺₀ ∪ {∼expAxiom}` prove `𝗕𝚺₁`?
 - [WP89] -/
-open_problem BSigma1_weakerThan_ISigma0_union_not_exp := 𝗕𝚺 1 ⪯ 𝗜𝚺₀ ∪ {∼expAxiom}
+open_problem BSigma1_weakerThan_ISigma0_union_not_exp := 𝗕𝚺₁ ⪯ 𝗜𝚺₀ ∪ {∼expAxiom}
 
 
 end FFL.FirstOrder.Arithmetic

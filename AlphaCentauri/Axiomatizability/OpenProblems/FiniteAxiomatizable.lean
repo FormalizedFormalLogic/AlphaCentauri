@@ -26,7 +26,7 @@ namespace Arithmetic
 
 /-- Is `𝗕𝚺₁` finitely axiomatizable?
 - [Kay91, Exercise 10.4] -/
-open_problem BSigma1_finiteAxiomatizable := FiniteAxiomatizable (𝗕𝚺 1)
+open_problem BSigma1_finiteAxiomatizable := FiniteAxiomatizable (𝗕𝚺₁)
 
 /-- Is `𝗜𝚺₀` finitely axiomatizable?
 - [HP98, Corollary V.4.39]

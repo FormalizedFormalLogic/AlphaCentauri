@@ -868,6 +868,12 @@ lemma addTerm_zero_right (γ β : V) : addTerm γ β 0 = γ := by simp [addTerm_
 lemma addTerm_zero_left (hk : k ≠ 0) : addTerm 0 β k = oadd β k 0 := by
   simp [addTerm_eq 0 β k, addTermAux, hk]
 
+lemma nf_addTerm_zero_zero (k : V) : NF (addTerm 0 0 k) := by
+  rcases eq_or_ne k 0 with (rfl | hk)
+  · simp
+  · rw [addTerm_zero_left hk]
+    exact nf_oadd_iff.mpr ⟨nf_zero, nf_zero, Or.inl rfl⟩
+
 lemma addTerm_of_tail_ne_zero (hk : k ≠ 0) (ht : tail γ ≠ 0) :
     addTerm γ β k = oadd (exponent γ) (coefficient γ) (addTerm (tail γ) β k) := by
   have hγ : γ ≠ 0 := by

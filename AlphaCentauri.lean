@@ -10,6 +10,8 @@ public import AlphaCentauri.Axiomatizability.OpenProblems.Omega1Conservativity
 public import AlphaCentauri.Axiomatizability.Reflexive
 public import AlphaCentauri.Bootstrapping.Henkin
 public import AlphaCentauri.Bootstrapping.HenkinSatisfaction
+public import AlphaCentauri.Bootstrapping.InfinitaryProof.PreProof
+public import AlphaCentauri.Bootstrapping.InfinitaryProof.Proper
 public import AlphaCentauri.Bootstrapping.Interpretability.CaseSplit
 public import AlphaCentauri.Bootstrapping.Interpretability.Commutation
 public import AlphaCentauri.Bootstrapping.Interpretability.CompositeTable

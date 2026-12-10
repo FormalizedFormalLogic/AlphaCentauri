@@ -209,5 +209,20 @@ lemma card_eq_zero_iff : card s = 0 ↔ s = ∅ := by
 @[simp]
 lemma card_empty : card (∅ : V) = 0 := card_eq_zero_iff.mpr rfl
 
+/-! ## Removing an element -/
+
+def _root_.FFL.FirstOrder.Arithmetic.bitRemoveDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
+  “y i a. (i ∈ a ∧ ∃ e <⁺ a, !expDef e i ∧ y + e = a) ∨ (i ∉ a ∧ y = a)”
+
+instance bitRemove_defined : 𝚺ᴬ₀-Function₂ (bitRemove : V → V → V) via bitRemoveDef :=
+  .mk fun v ↦ by
+    by_cases h : v 1 ∈ v 2
+    · simp [bitRemoveDef, bitRemove, h, exp_le_of_mem h,
+        eq_tsub_iff_add_eq_of_le (exp_le_of_mem h)]
+    · simp [bitRemoveDef, bitRemove, h]
+
+instance bitRemove_definable : 𝚺ᴬ₀-Function₂ (bitRemove : V → V → V) :=
+  bitRemove_defined.to_definable
+
 end Arithmetic
 end FFL.FirstOrder

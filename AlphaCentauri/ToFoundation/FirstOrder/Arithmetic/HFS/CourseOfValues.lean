@@ -109,6 +109,120 @@ lemma result_defined : 𝚺ᴬ₁.DefinedFunction (fun w ↦ c.result (w ·.succ
 
 end Construction
 
+/-! ## Recursion on two positions below the argument with a definable step -/
+
+namespace TreeRec
+
+/-- The value at `x` of the table `T` of the values below `i`, and `0` when `x` is not below `i`. -/
+noncomputable def below (T i x : V) : V := if x < i then znth T x else 0
+
+def _root_.FFL.FirstOrder.Arithmetic.treeRecBelowDef : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
+  “y T i x. (x < i ∧ !znthDef y T x) ∨ (¬x < i ∧ y = 0)”
+
+instance below_defined : 𝚺ᴬ₁-Function₃ (below : V → V → V → V) via treeRecBelowDef :=
+  .mk fun v ↦ by
+    by_cases h : v 3 < v 2 <;> simp [treeRecBelowDef, below, h]
+
+instance below_definable : 𝚺ᴬ₁-Function₃ (below : V → V → V → V) := below_defined.to_definable
+
+variable (l r : V → V) (step : V → V → V → V)
+
+/-- `T` lists the values below `n` of the recursion whose value at `i` is `step i` applied to
+the values at `l i` and `r i`. -/
+def IsTable (n T : V) : Prop :=
+  Seq T ∧ lh T = n ∧ ∀ i < n, znth T i = step i (below T i (l i)) (below T i (r i))
+
+variable [𝚺ᴬ₁-Function₁ l] [𝚺ᴬ₁-Function₁ r] [𝚺ᴬ₁-Function₃ step]
+
+instance isTable_definable : 𝚺ᴬ₁-Relation (IsTable l r step) := by
+  unfold IsTable
+  definability
+
+variable {l r step}
+
+private lemma znth_seqCons_of_lt {T z i : V} (hT : Seq T) (hi : i < lh T) :
+    znth (T ⁀' z) i = znth T i :=
+  (hT.seqCons z).znth_eq_of_mem (Seq.subset_seqCons _ _ (hT.znth hi))
+
+private lemma below_seqCons {T z i x : V} (hT : Seq T) (hi : i ≤ lh T) :
+    below (T ⁀' z) i x = below T i x := by
+  by_cases hx : x < i
+  · simp [below, hx, znth_seqCons_of_lt hT (lt_of_lt_of_le hx hi)]
+  · simp [below, hx]
+
+variable (l r step) in
+lemma exists_isTable (n : V) : ∃ T, IsTable l r step n T := by
+  induction n using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => exact ⟨∅, by simp [IsTable]⟩
+  case succ n ih =>
+    obtain ⟨T, hT, hlh, hval⟩ := ih
+    use T ⁀' step n (below T n (l n)) (below T n (r n))
+    refine ⟨hT.seqCons _, by simp [hT, hlh], ?_⟩
+    intro i hi
+    rw [below_seqCons hT (by simpa [hlh] using lt_succ_iff_le.mp hi),
+      below_seqCons hT (by simpa [hlh] using lt_succ_iff_le.mp hi)]
+    rcases (lt_succ_iff_le.mp hi).lt_or_eq with (hi | rfl)
+    · rw [znth_seqCons_of_lt hT (by simpa [hlh] using hi)]
+      exact hval i hi
+    · rw [← hlh]
+      exact (hT.seqCons _).znth_eq_of_mem (Seq.mem_seqCons T _)
+
+omit [𝚺ᴬ₁-Function₁ l] [𝚺ᴬ₁-Function₁ r] [𝚺ᴬ₁-Function₃ step] in
+lemma IsTable.znth_eq {n n' T T' : V} (hT : IsTable l r step n T) (hT' : IsTable l r step n' T') :
+    ∀ i, i < n → i < n' → znth T i = znth T' i := by
+  intro i
+  induction i using ISigma1.sigma1_order_induction
+  · definability
+  case ind i ih =>
+    intro hi hi'
+    have hb : ∀ x, below T i x = below T' i x := by
+      intro x
+      by_cases hx : x < i
+      · simp [below, hx, ih x hx (lt_trans hx hi) (lt_trans hx hi')]
+      · simp [below, hx]
+    rw [hT.2.2 i hi, hT'.2.2 i hi', hb, hb]
+
+variable (l r step) in
+/-- The value at `x` of the recursion whose value at `i` is `step i` applied to the values at
+`l i` and `r i`, a position not below `i` contributing `0`. -/
+noncomputable def result (x : V) : V :=
+  znth (Classical.choose (exists_isTable l r step (x + 1))) x
+
+lemma IsTable.znth_eq_result {n T x : V} (hT : IsTable l r step n T) (hx : x < n) :
+    znth T x = result l r step x :=
+  hT.znth_eq (Classical.choose_spec (exists_isTable l r step (x + 1))) x hx (by simp)
+
+lemma result_eq (x : V) :
+    result l r step x = step x (if l x < x then result l r step (l x) else 0)
+      (if r x < x then result l r step (r x) else 0) := by
+  have hT := Classical.choose_spec (exists_isTable l r step (x + 1))
+  have hb : ∀ y, below (Classical.choose (exists_isTable l r step (x + 1))) x y =
+      if y < x then result l r step y else 0 := by
+    intro y
+    by_cases hy : y < x
+    · simp [below, hy, hT.znth_eq_result (lt_trans hy (by simp))]
+    · simp [below, hy]
+  rw [result, hT.2.2 x (by simp), hb, hb]
+
+lemma result_eq_of_lt {x : V} (hl : l x < x) (hr : r x < x) :
+    result l r step x = step x (result l r step (l x)) (result l r step (r x)) := by
+  rw [result_eq]
+  simp [hl, hr]
+
+instance result_definable : 𝚺ᴬ₁-Function₁ (result l r step) := by
+  apply Bounding.HierarchySymbol.Definable.of_iff
+    (Q := fun v ↦ ∃ T, IsTable l r step (v 1 + 1) T ∧ v 0 = znth T (v 1))
+  · definability
+  · intro v
+    constructor
+    · intro h
+      exact ⟨_, Classical.choose_spec (exists_isTable l r step (v 1 + 1)), h⟩
+    · rintro ⟨T, hT, h⟩
+      simpa [h] using hT.znth_eq_result (x := v 1) (by simp)
+
+end TreeRec
+
 end CourseOfValues
 
 end FFL.FirstOrder.Arithmetic

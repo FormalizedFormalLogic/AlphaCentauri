@@ -204,5 +204,20 @@ lemma PrenexDefinable.exists_exists_exists_of_sigmaZero [V↓[ℒₒᵣ] ⊧* �
     fun v ↦ ⟨fun ⟨x, y, z, h⟩ ↦ ⟨⟪x, y⟫, z, y, le_pair_right x y, x, le_pair_left x y, rfl, h⟩,
       fun ⟨_, t, y, _, x, _, _, h⟩ ↦ ⟨x, y, t, h⟩⟩
 
+/-! ## Case distinctions -/
+
+/-- A case distinction on a $\Delta_1$ condition between two $\Sigma_1$ functions is a $\Sigma_1$
+function. -/
+lemma definableFunction_ite {P : (Fin k → V) → Prop} [DecidablePred P]
+    {f g : (Fin k → V) → V} (hP : 𝚫ᴬ₁.Definable P) (hf : 𝚺ᴬ₁.DefinableFunction f)
+    (hg : 𝚺ᴬ₁.DefinableFunction g) :
+    𝚺ᴬ₁.DefinableFunction (fun v ↦ if P v then f v else g v) := by
+  apply HierarchySymbol.Definable.of_iff
+    (Q := fun v ↦ (P (v ·.succ) ∧ v 0 = f (v ·.succ)) ∨ (¬P (v ·.succ) ∧ v 0 = g (v ·.succ)))
+  · exact .or (.and (hP.of_delta.retraction Fin.succ) hf)
+      (.and ((HierarchySymbol.Definable.notDelta hP).of_delta.retraction Fin.succ) hg)
+  · intro v
+    by_cases h : P (v ·.succ) <;> simp [h]
+
 end Arithmetic
 end FFL.FirstOrder

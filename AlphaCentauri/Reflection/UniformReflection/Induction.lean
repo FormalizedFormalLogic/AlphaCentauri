@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Provable
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bootstrapping.Provable
@@ -23,24 +24,79 @@ open scoped FFL.FirstOrder.Bounding
 
 namespace FFL.FirstOrder.Arithmetic
 
+open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
+
 section
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+
+local instance : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
 
 /-- `RFN` for $\Pi_1$ is equivalent to the consistency statement over `T`.
 - [AB05, Lemma 22(i)] -/
-axiom uniformReflectionOn_Pi_one_equiv_con [𝗜𝚺₁ ⪯ T] :
-    T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ≊ T ∪ T.Con
+theorem uniformReflectionOn_Pi_one_equiv_con :
+    T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ≊ T ∪ T.Con := by
+  apply Equiv.antisymm
+  constructor
+  · apply weakerThan_union_uniformReflectionOn inferInstance
+    intro k φ hφ V _ _ hV v h
+    by_contra hn
+    have hc : T.Consistent V := by
+      simpa [models_iff] using hV.models_set (Set.mem_union_right _ rfl)
+    let ψ : 𝚺ᴬ₁.Semisentence k := .mkSigma (∼φ) (by simpa using hφ.hierarchy)
+    have h₀ : V ⊧/v ψ.val := by simpa [ψ] using hn
+    have h₁ : T.internalize V ⊢ (⌜φ⌝ : Bootstrapping.Semiformula V ℒₒᵣ k).subst
+        (fun i ↦ 𝕹 (v i)) :=
+      tprovable_iff_provable.mpr (substNumerals_eq_subst φ v ▸ h)
+    have h₂ : T.internalize V ⊢ ∼(⌜φ⌝ : Bootstrapping.Semiformula V ℒₒᵣ k).subst
+        (fun i ↦ 𝕹 (v i)) := by
+      simpa [ψ] using tprovable_subst_numeral_of_sigma1 (T := T) ψ h₀
+    have h₃ : T.internalize V ⊢ ⊥ := by cl_prover [h₁, h₂]
+    apply hc
+    simpa [Sentence.quote_def] using tprovable_iff_provable.mp h₃
+  · apply WeakerThan.ofAxm!
+    rintro _ (hσ | rfl)
+    · exact by_axm (Set.mem_union_left _ hσ)
+    · apply Arithmetic.complete.{0}
+      intro V _ hV
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hV
+      have hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 (∀¹ ⊥ : ArithmeticSentence) :=
+        Bounding.PrenexHierarchy.all (Bounding.PrenexHierarchy.zero_iff.mpr (by simp))
+      have h₁ := (models_uniformReflectionSchema_iff T _).mp
+        (hV.models_set (Set.mem_union_right _ ⟨0, _, hφ, rfl⟩)) ![]
+      have h₂ : T ⊢ ∀¹* ((⊥ : ArithmeticSentence) 🡒 ∀¹ ⊥) := by simp
+      apply models_iff.mpr
+      apply (consistent.defined T).mpr
+      intro h
+      simpa using h₁ (provable_substNumerals_of_provable_imp h₂ (by simpa using h))
 
-/-- `RFN` for $\Sigma_n$ and `RFN` for $\Pi_{n + 1}$ are equivalent over `T`, for `n ≥ 1`.
+/-- `RFN` for $\Sigma_n$ and `RFN` for $\Pi_{n + 1}$ are equivalent over `T`.
 - [AB05, Lemma 22(ii)] -/
-axiom uniformReflectionOn_Sigma_equiv_Pi_succ [𝗜𝚺₁ ⪯ T] {n : ℕ} (hn : 1 ≤ n) :
+theorem uniformReflectionOn_Sigma_equiv_Pi_succ {n : ℕ} :
     T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T ≊
-      T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T
+      T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T := by
+  apply Equiv.antisymm
+  constructor
+  · apply weakerThan_union_uniformReflectionOn inferInstance
+    intro k φ hφ V _ _ hV v h
+    have hψ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1) (∀¹ (Rew.bShift ▹ φ)) :=
+      Bounding.PrenexHierarchy.all (hφ.rew _)
+    have h₁ := (models_uniformReflectionSchema_iff T _).mp
+      (hV.models_set (Set.mem_union_right _ ⟨k, _, hψ, rfl⟩)) v
+    have h₂ : T ⊢ ∀¹* (φ 🡒 ∀¹ (Rew.bShift ▹ φ)) :=
+      Arithmetic.complete.{0} T _ fun _ _ _ ↦ by simp [models_iff]
+    exact (Semiformula.eval_bShift φ).mp
+      (Semiformula.eval_all.mp (h₁ (provable_substNumerals_of_provable_imp h₂ h)) 0)
+  · apply weakerThan_union_uniformReflectionOn inferInstance
+    intro k φ hφ V _ _ hV v h
+    obtain ⟨ψ, hψ, rfl⟩ := Bounding.PrenexHierarchy.pi_succ_iff.mp hφ
+    have h₁ := (models_uniformReflectionSchema_iff T ψ).mp
+      (hV.models_set (Set.mem_union_right _ ⟨k + 1, ψ, hψ, rfl⟩))
+    apply Semiformula.eval_all.mpr
+    intro x
+    exact h₁ (x :> v) (provable_substNumerals_of_provable_substNumerals_all ψ h x)
 
 end
-
-open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
 /-- The induction hypothesis of `φ`: `φ(0) ⋏ ∀ x, φ(x) 🡒 φ(x + 1)`. -/
 def inductionHypothesis (φ : ArithmeticSemisentence 1) : ArithmeticSentence :=

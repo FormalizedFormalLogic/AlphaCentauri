@@ -132,36 +132,26 @@ lemma exists_recursivelyInseparable_prime : ∃ A B : Set ℕ, REPred (· ∈ A)
   · exact hC.image hg
   · rintro _ (⟨n, -, rfl⟩ | ⟨n, -, rfl⟩) <;> exact hprime n
 
-lemma of_iterate {C : Set ℕ} {f : ℕ → ℕ → ℕ} (hf : Computable₂ f) {z u c : ℕ}
-    (h₁ : ∀ n, n ∈ C ↔ ∃ x, ∃ r < 2 ^ n, c = f ((f · x)^[2 ^ (n + 1)] z) ((f · u)^[2 ^ n + r] z))
-    (h₂ : ∀ n, n ∉ C ↔ ∃ x, ∃ r < 2 ^ n, c = f ((f · x)^[2 ^ (n + 1)] z) ((f · u)^[r] z)) :
-    ComputablePred (· ∈ C) := by
-  have hit := hf.iterate z
-  have hpow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.mp Nat.Primrec.pow
-  have hre (g : ℕ → ℕ → ℕ) (hg : Computable₂ g) :
-      REPred fun n ↦ ∃ x, ∃ r < 2 ^ n, c = f ((f · x)^[2 ^ (n + 1)] z) ((f · u)^[g n r] z) := by
-    have hx : Primrec fun p : ℕ × ℕ ↦ p.2.unpair.1 := Primrec.fst.comp (Primrec.unpair.comp .snd)
-    have hr : Primrec fun p : ℕ × ℕ ↦ p.2.unpair.2 := Primrec.snd.comp (Primrec.unpair.comp .snd)
-    have hn (k : ℕ) : Primrec fun p : ℕ × ℕ ↦ 2 ^ (p.1 + k) :=
-      hpow.comp (.const 2) (Primrec.nat_add.comp .fst (.const k))
-    apply (rePred_exists (p := fun n w ↦ w.unpair.2 < 2 ^ n ∧
-      c = f ((f · w.unpair.1)^[2 ^ (n + 1)] z) ((f · u)^[g n w.unpair.2] z)) _).of_eq
-    · intro n
-      constructor
-      · rintro ⟨w, hw⟩
-        use w.unpair.1, w.unpair.2
-      · rintro ⟨x, r, h⟩
-        use Nat.pair x r
-        simpa using h
-    · apply Computable.computablePred
-      apply (Primrec.and.to_comp.comp (Primrec.nat_lt.decide.comp hr (hn 0)).to_comp
-        (Primrec.eq.decide.to_comp.comp (.const c) (hf.comp (hit.comp (hn 1).to_comp hx.to_comp)
-          (hit.comp (hg.comp .fst hr.to_comp) (.const u))))).of_eq
-      simp
+lemma of_iterate {f : ℕ → ℕ → ℕ} (hf : Computable₂ f) {z c c' : ℕ}
+    (h : ∀ p, p.Prime → ((¬∃ t, c = (f · t)^[p] z) ↔ ∃ t, c' = (f · t)^[p] z)) :
+    ComputablePred fun p ↦ p.Prime → ∃ t, c = (f · t)^[p] z := by
+  have hprime : Computable fun w : ℕ × ℕ ↦ decide w.1.Prime :=
+    (Primrec.nat_prime.decide.comp .fst).to_comp
+  have hiter (c : ℕ) : Computable fun w : ℕ × ℕ ↦ decide (c = (f · w.2)^[w.1] z) :=
+    Primrec.eq.decide.to_comp.comp (.const c) (hf.iterate z)
   apply computable_iff_re_compl_re'.mpr
   and_intros
-  · exact (hre (fun n r ↦ 2 ^ n + r)
-      (Primrec.nat_add.comp (hpow.comp (.const 2) .fst) .snd).to_comp).of_eq fun n ↦ (h₁ n).symm
-  · exact (hre (fun _ r ↦ r) Computable.snd).of_eq fun n ↦ (h₂ n).symm
+  · apply (rePred_exists (p := fun p t ↦ ¬p.Prime ∨ c = (f · t)^[p] z) <|
+      Computable.computablePred <| (Primrec.or.to_comp.comp (Primrec.not.to_comp.comp hprime)
+        (hiter c)).of_eq <| by simp).of_eq
+    intro p
+    by_cases hp : p.Prime <;> simp [hp]
+  · apply (rePred_exists (p := fun p t ↦ p.Prime ∧ c' = (f · t)^[p] z) <|
+      Computable.computablePred <| (Primrec.and.to_comp.comp hprime (hiter c')).of_eq <|
+        by simp).of_eq
+    intro p
+    by_cases hp : p.Prime
+    · simpa [hp] using (h p hp).symm
+    · simp [hp]
 
 end ComputablePred

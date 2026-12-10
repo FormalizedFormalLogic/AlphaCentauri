@@ -74,9 +74,6 @@ declaration:
   FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen
-  FFL.FirstOrder.Arithmetic.not_computable_mul_of_delta0Overspill:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.not_computable_mul_of_delta0Overspill
   FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing

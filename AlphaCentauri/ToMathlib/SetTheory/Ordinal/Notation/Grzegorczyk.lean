@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
+public import Mathlib.Tactic.Linarith
 
 /-!
 # The extended Grzegorczyk hierarchy over `ONote`
@@ -11,8 +12,8 @@ public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 
 namespace ONote
 
-/-- The family, by arity, of the fast-growing functions `F_β` for normal forms `β < o`; empty
-away from arity `1`.
+/-- The family, by arity, of the fast-growing functions $F_\beta$ for normal forms $\beta < o$;
+empty away from arity $1$.
 - [Bek99, §6] -/
 def fastGrowingFamily (o : ONote) : ∀ k, Set ((Fin k → ℕ) → ℕ)
   | 1 => {f | ∃ β, β.NF ∧ β < o ∧ f = fun v : Fin 1 → ℕ ↦ fastGrowing β (v 0)}
@@ -28,8 +29,8 @@ lemma fastGrowingFamily_mono {o o' : ONote} (h : o ≤ o') (k : ℕ) :
   · intro f hf
     exact hf.elim
 
-/-- The extended Grzegorczyk (fast-growing) hierarchy class `𝓔^o` at arity `k`: the elementary
-closure of `{F_β | β < o}`.
+/-- The extended Grzegorczyk (fast-growing) hierarchy class $\mathcal{E}^o$ at arity $k$: the
+elementary closure of $\{F_\beta \mid \beta < o\}$.
 - [Bek99, §6] -/
 def extendedGrzegorczyk (o : ONote) (k : ℕ) : Set ((Fin k → ℕ) → ℕ) :=
   Nat.elementaryClosure (fastGrowingFamily o) k
@@ -42,16 +43,7 @@ lemma extendedGrzegorczyk_mono {o o' : ONote} (h : o ≤ o') (k : ℕ) :
 
 section Bound
 
-variable {o : ONote} {s : ℕ → ONote} {k a m : ℕ}
-
-private lemma le_mul_self_of_le (h : a ≤ m + 1) : a ≤ (m + 1) * (m + 1) :=
-  h.trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos m))
-
-private lemma le_two_pow_mul_of_le (h : a ≤ (m + 1) * (m + 1) ∨ a ≤ 2 ^ (m + 1)) :
-    a ≤ 2 ^ (m + 1) * (m + 1) := by
-  rcases h with h | h
-  · exact h.trans (Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le)
-  · exact h.trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos m))
+variable {o : ONote} {s : ℕ → ONote} {k : ℕ}
 
 private lemma fundamentalSequenceProp_of_eq_inr (hs : fundamentalSequence o = Sum.inr s) :
     Order.IsSuccLimit o.repr ∧ (∀ i, s i < s (i + 1) ∧ s i < o ∧ (o.NF → (s i).NF)) ∧
@@ -99,9 +91,9 @@ private lemma exists_bound_of_le_fastGrowing_two {f : (Fin k → ℕ) → ℕ}
   calc f v ≤ fastGrowing 2 (Finset.univ.sup v + 1) := by simpa [fastGrowing_two] using hf v
     _ ≤ fastGrowing (s i) (Finset.univ.sup v + (1 + norm 2 + 1)) := hi _
 
-/-- Every function in `𝓔^o`, for a limit `o` with fundamental sequence `s`, is bounded by some
-`F_{s i}` applied to the maximum of its arguments plus a constant. -/
-theorem exists_fastGrowing_bound_of_mem_extendedGrzegorczyk {f : (Fin k → ℕ) → ℕ}
+/-- Every function in $\mathcal{E}^o$, for a limit $o$ with fundamental sequence $s$, is bounded
+by some $F_{s_i}$ applied to the maximum of its arguments plus a constant. -/
+lemma exists_fastGrowing_bound_of_mem_extendedGrzegorczyk {f : (Fin k → ℕ) → ℕ}
     (hf : f ∈ extendedGrzegorczyk o k) :
     ∃ i c, ∀ v, f v ≤ fastGrowing (s i) (Finset.univ.sup v + c) := by
   have hp := fundamentalSequenceProp_of_eq_inr hs
@@ -118,42 +110,18 @@ theorem exists_fastGrowing_bound_of_mem_extendedGrzegorczyk {f : (Fin k → ℕ)
         _ ≤ _ := hi _
     · exact hf.elim
   | zero => exact exists_bound_of_le_fastGrowing_two ho hs fun _ ↦ Nat.zero_le _
-  | succ =>
-    apply exists_bound_of_le_fastGrowing_two ho hs
-    intro v
-    apply le_two_pow_mul_of_le <| Or.inl <| le_mul_self_of_le ?_
-    exact Nat.succ_le_succ (Finset.le_sup (f := v) (Finset.mem_univ 0))
   | proj i =>
     apply exists_bound_of_le_fastGrowing_two ho hs
     intro v
-    apply le_two_pow_mul_of_le <| Or.inl <| le_mul_self_of_le ?_
-    exact (Finset.le_sup (f := v) (Finset.mem_univ i)).trans (Nat.le_succ _)
-  | sub =>
+    have := Finset.le_sup (f := v) (Finset.mem_univ i)
+    nlinarith [Nat.lt_two_pow_self (n := Finset.univ.sup v + 1)]
+  | succ | sub | add | mul | exp =>
     apply exists_bound_of_le_fastGrowing_two ho hs
     intro v
-    apply le_two_pow_mul_of_le <| Or.inl <| le_mul_self_of_le ?_
-    have := Finset.le_sup (f := v) (Finset.mem_univ 0)
-    omega
-  | add =>
-    apply exists_bound_of_le_fastGrowing_two ho hs
-    intro v
-    apply le_two_pow_mul_of_le <| Or.inr ?_
-    have := Finset.le_sup (f := v) (Finset.mem_univ 0)
-    have := Finset.le_sup (f := v) (Finset.mem_univ 1)
-    have := Nat.lt_two_pow_self (n := Finset.univ.sup v)
-    rw [pow_succ]
-    omega
-  | mul =>
-    apply exists_bound_of_le_fastGrowing_two ho hs
-    intro v
-    apply le_two_pow_mul_of_le <| Or.inl <| Nat.mul_le_mul ?_ ?_
-    · exact (Finset.le_sup (f := v) (Finset.mem_univ 0)).trans (Nat.le_succ _)
-    · exact (Finset.le_sup (f := v) (Finset.mem_univ 1)).trans (Nat.le_succ _)
-  | exp =>
-    apply exists_bound_of_le_fastGrowing_two ho hs
-    intro v
-    apply le_two_pow_mul_of_le <| Or.inr <| Nat.pow_le_pow_right (by omega) ?_
-    exact (Finset.le_sup (f := v) (Finset.mem_univ 0)).trans (Nat.le_succ _)
+    have h₀ := Finset.le_sup (f := v) (Finset.mem_univ 0)
+    have h₁ := Finset.le_sup (f := v) (Finset.mem_univ 1)
+    have := Nat.pow_le_pow_right (n := 2) two_pos (h₀.trans (Nat.le_add_right _ 1))
+    nlinarith [Nat.lt_two_pow_self (n := Finset.univ.sup v + 1), Nat.sub_le (v 0) (v 1)]
   | @comp k l g h _ _ ihg ihh =>
     obtain ⟨ig, cg, hg⟩ := ihg
     choose I C hh using ihh
@@ -193,9 +161,9 @@ theorem exists_fastGrowing_bound_of_mem_extendedGrzegorczyk {f : (Fin k → ℕ)
     intro v
     exact (hbound v).trans (hb v)
 
-/-- Every unary function in `𝓔^o`, for a limit `o`, is eventually bounded by `F_β` for some
-`β < o`. -/
-theorem exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk {f : (Fin 1 → ℕ) → ℕ}
+/-- Every unary function in $\mathcal{E}^o$, for a limit $o$, is eventually bounded by $F_\beta$
+for some $\beta < o$. -/
+lemma exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk {f : (Fin 1 → ℕ) → ℕ}
     (hf : f ∈ extendedGrzegorczyk o 1) :
     ∃ β, β.NF ∧ β < o ∧ ∃ N, ∀ v : Fin 1 → ℕ, N ≤ v 0 → f v ≤ fastGrowing β (v 0) := by
   have hp := fundamentalSequenceProp_of_eq_inr hs
@@ -207,9 +175,13 @@ theorem exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk {f : (Fin 1 
   use c + 1
   intro v hv
   have hsup : Finset.univ.sup v = v 0 := by simp [Finset.univ_unique]
-  calc f v ≤ fastGrowing (s i) (v 0 + c) := hsup ▸ hf v
-    _ ≤ fastGrowing (osucc (s i)) (v 0) := fastGrowing_add_le_osucc ((hp.2.1 i).2.2 ho) hv
+  set F := fastGrowing (s i)
+  calc f v ≤ F (v 0 + c) := hsup ▸ hf v
+    _ ≤ F (F^[c] (v 0)) := fastGrowing_monotone _ (add_le_fastGrowing_iterate _ (by omega) c)
+    _ = F^[c + 1] (v 0) := (Function.iterate_succ_apply' _ _ _).symm
+    _ ≤ fastGrowing (osucc (s i)) (v 0) := fastGrowing_iterate_le_osucc ((hp.2.1 i).2.2 ho) hv
 
+/-- $F_o$ is not in $\mathcal{E}^o$ for a limit $o$. -/
 theorem fastGrowing_not_mem_extendedGrzegorczyk :
     (fun v : Fin 1 → ℕ ↦ fastGrowing o (v 0)) ∉ extendedGrzegorczyk o 1 := by
   intro hf
@@ -220,6 +192,7 @@ theorem fastGrowing_not_mem_extendedGrzegorczyk :
     hβo (x := x) (by omega) (by omega)
   omega
 
+/-- $F_{\varepsilon_0}$ is not in $\mathcal{E}^o$ for a limit $o$. -/
 theorem fastGrowingε₀_not_mem_extendedGrzegorczyk :
     (fun v : Fin 1 → ℕ ↦ fastGrowingε₀ (v 0)) ∉ extendedGrzegorczyk o 1 := by
   intro hf

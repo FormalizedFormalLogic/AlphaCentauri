@@ -664,7 +664,7 @@ end Norm
 
 section Comparison
 
-variable {o β γ : ONote} {c m x : ℕ}
+variable {o β γ : ONote} {m x : ℕ}
 
 lemma fastGrowing_le_of_le (hβ : β.NF) (hγ : γ.NF) (h : β ≤ γ) (hx : 1 ≤ x) (hnorm : norm β ≤ x) :
     fastGrowing β x ≤ fastGrowing γ x := by
@@ -688,15 +688,7 @@ lemma fastGrowing_iterate_le_osucc (ho : o.NF) (hm : m ≤ x) :
   rw [fastGrowing_succ _ (fundamentalSequence_osucc ho)]
   exact Function.monotone_iterate_of_id_le (id_le_fastGrowing o) hm x
 
-lemma fastGrowing_add_le_osucc (ho : o.NF) (hx : c + 1 ≤ x) :
-    fastGrowing o (x + c) ≤ fastGrowing (osucc o) x :=
-  calc fastGrowing o (x + c)
-      ≤ fastGrowing o ((fastGrowing o)^[c] x) :=
-        fastGrowing_monotone o (add_le_fastGrowing_iterate o (by omega) c)
-    _ = (fastGrowing o)^[c + 1] x := (Function.iterate_succ_apply' _ _ _).symm
-    _ ≤ fastGrowing (osucc o) x := fastGrowing_iterate_le_osucc ho hx
-
-theorem fastGrowing_lt_of_lt_of_isSuccLimit (ho : o.NF) (hlim : Order.IsSuccLimit o.repr)
+lemma fastGrowing_lt_of_lt_of_isSuccLimit (ho : o.NF) (hlim : Order.IsSuccLimit o.repr)
     (hβ : β.NF) (h : β < o) (hx : norm β < x) (h2 : 2 ≤ x) :
     fastGrowing β x < fastGrowing o x := by
   have hlt : osucc β < o := by

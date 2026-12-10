@@ -218,10 +218,10 @@ instance wkRule.defined : 𝚺ᴬ₀-Function₂ (wkRule : V → V → V) via wk
 instance shiftRule.defined : 𝚺ᴬ₀-Function₂ (shiftRule : V → V → V) via shiftRuleGraph :=
   .mk fun v ↦ by simp_all [shiftRuleGraph, numeral_eq_natCast, shiftRule]
 
-instance cutRule_defined : 𝚺ᴬ₀-Function₄ (cutRule : V → V → V → V → V) via cutRuleGraph :=
+instance cutRule.defined : 𝚺ᴬ₀-Function₄ (cutRule : V → V → V → V → V) via cutRuleGraph :=
   .mk fun v ↦ by simp_all [cutRuleGraph, numeral_eq_natCast, cutRule]
 
-instance axm_defined : 𝚺ᴬ₀-Function₂ (axm : V → V → V) via axmGraph :=
+instance axm.defined : 𝚺ᴬ₀-Function₂ (axm : V → V → V) via axmGraph :=
   .mk fun v ↦ by simp_all [axmGraph, numeral_eq_natCast, axm]
 
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
@@ -230,13 +230,13 @@ instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ-Function₂ (axm : V → V → V) :=
-  .of_zero axm_defined.to_definable
+  .of_zero axm.defined.to_definable
 
 @[simp]
 lemma seq_lt_axL (s p : V) : s < axL s p := by
   grind [axL, lt_succ_iff_le, le_pair_left, le_pair_right]
 @[simp]
-lemma arity_lt_axL (s p : V) : p < axL s p := by
+lemma p_lt_axL (s p : V) : p < axL s p := by
   grind [axL, lt_succ_iff_le, le_pair_left, le_pair_right]
 
 @[simp]
@@ -361,8 +361,6 @@ variable {T U : Theory L} [T.Δ₁] [U.Δ₁]
 
 namespace Derivation
 
-noncomputable abbrev conseq (x : V) : V := π₁ x
-
 variable (T) in
 /-- The operator generating the codes of derivations from the axioms of `T`. -/
 def Phi (C : Set V) (d : V) : Prop :=
@@ -432,16 +430,16 @@ private lemma phi_iff (C d : V) :
       ⟨s, _, p, _, q, _, dpq, _, rfl, h⟩ |
       ⟨s, _, p, _, dp, _, rfl, h⟩ | ⟨s, _, p, _, t, _, dp, _, rfl, h⟩ | ⟨s, _, d', _, rfl, h⟩ |
       ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, p, _, d₁, _, d₂, _, rfl, h⟩ | ⟨s, _, p, _, h⟩)
-    · disj 1; exact ⟨s, p, rfl, h⟩
-    · disj 2; exact ⟨s, rfl, h⟩
-    · disj 3; exact ⟨s, p, q, dp, dq, rfl, h⟩
-    · disj 4; exact ⟨s, p, q, dpq, rfl, h⟩
-    · disj 5; exact ⟨s, p, dp, rfl, h⟩
-    · disj 6; exact ⟨s, p, t, dp, rfl, h⟩
-    · disj 7; exact ⟨s, d', rfl, h⟩
-    · disj 8; exact ⟨s, d', rfl, h⟩
-    · disj 9; exact ⟨s, p, d₁, d₂, rfl, h⟩
-    · disj 10; exact ⟨s, p, h⟩
+    · disj 1; use s, p
+    · disj 2; use s
+    · disj 3; use s, p, q, dp, dq; exact ⟨rfl, h⟩
+    · disj 4; use s, p, q, dpq; exact ⟨rfl, h⟩
+    · disj 5; use s, p, dp; exact ⟨rfl, h⟩
+    · disj 6; use s, p, t, dp; exact ⟨rfl, h⟩
+    · disj 7; use s, d'; exact ⟨rfl, h⟩
+    · disj 8; use s, d'; exact ⟨rfl, h⟩
+    · disj 9; use s, p, d₁, d₂; exact ⟨rfl, h⟩
+    · disj 10; use s, p
 
 open LocallyDelta0 LocallyDelta0Function in
 lemma phi_locallyDelta0 [LocallyDelta0Axioms T V] :
@@ -749,37 +747,37 @@ lemma
   simpa [h.1] using h.2.case.1
 
 lemma axL (hs : IsFormulaSet L s) (h : p ∈ s) (hn : neg L p ∈ s) : Derivation T (axL s p) :=
-  Bootstrapping.Derivation.mk ⟨by simpa using hs, by disj 1; exact ⟨s, p, rfl, h, hn⟩⟩
+  Bootstrapping.Derivation.mk ⟨by simpa using hs, by disj 1; use s, p⟩
 
 lemma verumIntro (hs : IsFormulaSet L s) (h : ^⊤ ∈ s) : Derivation T (verumIntro s) :=
-  Bootstrapping.Derivation.mk ⟨by simpa using hs, by disj 2; exact ⟨s, rfl, h⟩⟩
+  Bootstrapping.Derivation.mk ⟨by simpa using hs, by disj 2; use s⟩
 
 lemma andIntro {dq : V} (h : p ^⋏ q ∈ s) (hdp : DerivationOf T dp (insert p s))
     (hdq : DerivationOf T dq (insert q s)) :
     Derivation T (andIntro s p q dp dq) :=
   Bootstrapping.Derivation.mk
     ⟨by rw [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
-      by disj 3; exact ⟨s, p, q, dp, dq, rfl, h, hdp, hdq⟩⟩
+      by disj 3; use s, p, q, dp, dq⟩
 
 lemma orIntro {dpq : V} (h : p ^⋎ q ∈ s) (hdpq : DerivationOf T dpq (insert p (insert q s))) :
     Derivation T (orIntro s p q dpq) :=
   Bootstrapping.Derivation.mk
     ⟨by rw [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
-      by disj 4; exact ⟨s, p, q, dpq, rfl, h, hdpq⟩⟩
+      by disj 4; use s, p, q, dpq⟩
 
 lemma allIntro (h : ^∀ p ∈ s) (hdp : DerivationOf T dp (insert (free L p) (setShift L s))) :
     Derivation T (allIntro s p dp) :=
   Bootstrapping.Derivation.mk
     ⟨by rw [fstIdx_allIntro]; intro q hq; simpa using
           hdp.isFormulaSet (shift L q) (by simp [shift_mem_setShift hq]),
-      by disj 5; exact ⟨s, p, dp, rfl, h, hdp⟩⟩
+      by disj 5; use s, p, dp⟩
 
 lemma exsIntro (h : ^∃ p ∈ s) (ht : IsTerm L t)
     (hdp : DerivationOf T dp (insert (substs1 L t p) s)) :
     Derivation T (exsIntro s p t dp) :=
   Bootstrapping.Derivation.mk
     ⟨by rw [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
-      by disj 6; exact ⟨s, p, t, dp, rfl, h, ht, hdp⟩⟩
+      by disj 6; use s, p, t, dp⟩
 
 lemma wkRule (hs : IsFormulaSet L s) (h : s' ⊆ s) (hd : DerivationOf T d s') :
     Derivation T (wkRule s d) :=
@@ -795,11 +793,11 @@ lemma cutRule {d₁ d₂ : V} (hd₁ : DerivationOf T d₁ (insert p s))
     Derivation T (cutRule s p d₁ d₂) :=
   Bootstrapping.Derivation.mk
     ⟨by rw [fstIdx_cutRule]; intro q hq; exact hd₁.isFormulaSet q (by simp [hq]),
-      by disj 9; exact ⟨s, p, d₁, d₂, rfl, hd₁, hd₂⟩⟩
+      by disj 9; use s, p, d₁, d₂⟩
 
 lemma axm (hs : IsFormulaSet L s) (hp : p ∈ s) (hT : p ∈ T.Δ₁Class) : Derivation T (axm s p) :=
   Bootstrapping.Derivation.mk
-    ⟨by simpa using hs, by disj 10; exact ⟨s, p, rfl, hp, hT⟩⟩
+    ⟨by simpa using hs, by disj 10; use s, p⟩
 
 variable [LocallyDelta0Axioms U V]
 

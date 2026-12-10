@@ -154,7 +154,7 @@ private lemma phi_iff (C : V) (t : V) :
     rintro (⟨z, _, rfl⟩ | ⟨x, _, rfl⟩ | ⟨k, _, f, _, v, _, hkf, hk, hv, rfl⟩)
     · disj 1; use z
     · disj 2; use x
-    · disj 3; exact ⟨k, f, v, hkf, hk, hv, rfl⟩
+    · disj 3; use k, f, v; exact ⟨hkf, hk, hv, rfl⟩
 
 lemma phi_locallyDelta0 :
     LocallyDelta0 fun w : Fin 2 → V ↦ Phi L {x | x ∈ w 1} (w 0) := by
@@ -197,7 +197,7 @@ def construction : Fixpoint.Construction V (blueprint L) where
     rintro C C' hC _ x (h | h | ⟨k, f, v, hkf, hk, h, rfl⟩)
     · disj 1; exact h
     · disj 2; exact h
-    · disj 3; exact ⟨k, f, v, hkf, hk, fun i hi ↦ hC (h i hi), rfl⟩
+    · disj 3; use k, f, v; exact ⟨hkf, hk, fun i hi ↦ hC (h i hi), rfl⟩
   Φ_locallyDelta0 := phi_locallyDelta0 L
 
 instance : (construction L).StrongFinite V where
@@ -206,7 +206,8 @@ instance : (construction L).StrongFinite V where
     · disj 1; exact h
     · disj 2; exact h
     · disj 3
-      exact ⟨k, f, v, hkf, hk, fun i hi ↦ ⟨h i hi, lt_of_le_of_lt (nth_le _ _) (by simp)⟩, rfl⟩
+      use k, f, v
+      exact ⟨hkf, hk, fun i hi ↦ ⟨h i hi, lt_of_le_of_lt (nth_le _ _) (by simp)⟩, rfl⟩
 
 end FormalizedTerm
 
@@ -388,7 +389,6 @@ lemma le_exp_exp_of_nth_le_exp_exp (hc : 1 ≤ c) (hl : len w = len v)
           (hG' (LocallyDelta0Function.var 1))))
     exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const W) hbody).of_iff
       fun u ↦ by
-        simp only [Matrix.cons_val_zero]
         constructor
         · intro H w hw hl h; exact H w hw hl fun i hi ↦ h i hi.le hi
         · intro H w hw hl h; exact H w hw hl fun i _ hi ↦ h i hi
@@ -510,6 +510,11 @@ def Phi (param : Fin arity → V) (C : Set V) (pr : V) : Prop :=
     (∃ k f v w : V,
       (k = len w ∧ ∀ i < k, ⟪v.[i], w.[i]⟫ ∈ C) ∧ pr = ⟪^func k f v, c.func param k f v w⟫) )
 
+private lemma le_repeatVec {C : V} (hk : k = len w) (hw : ∀ i < k, ⟪v.[i], w.[i]⟫ ∈ C) :
+    w ≤ repeatVec C k := by
+  rcases hk
+  exact len_repeatVec_of_nth_le fun i hi ↦ le_of_lt <| lt_of_mem_rng <| hw i hi
+
 private lemma phi_iff (param : Fin arity → V) (C pr : V) :
     c.Phi L param {x | x ∈ C} pr ↔
     ∃ t ≤ pr, ∃ y ≤ pr, pr = ⟪t, y⟫ ∧ IsUTerm L t ∧
@@ -520,16 +525,20 @@ private lemma phi_iff (param : Fin arity → V) (C pr : V) :
         t = ^func k f v ∧ y = c.func param k f v w) ) := by
   constructor
   · rintro ⟨ht, H⟩
-    refine ⟨π₁ pr, by simp, π₂ pr, by simp, by simp, ht, ?_⟩
+    use π₁ pr
+    and_intros
+    · simp
+    use π₂ pr
+    and_intros
+    · simp
+    · simp
+    · exact ht
     rcases H with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, w, ⟨hk, hw⟩, hk, rfl⟩)
-    · disj 1; exact ⟨z, by simp⟩
-    · disj 2; exact ⟨x, by simp⟩
-    · disj 3
-      refine ⟨k, by simp, f, by simp, v, by simp, w, ?_, ⟨hk, hw⟩, by simp⟩
-      rcases hk
-      exact len_repeatVec_of_nth_le fun i hi ↦ le_of_lt <| lt_of_mem_rng <| hw i hi
+    · disj 1; use z; simp
+    · disj 2; use x; simp
+    · disj 3; exact ⟨k, by simp, f, by simp, v, by simp, w, le_repeatVec hk hw, ⟨hk, hw⟩, by simp⟩
   · rintro ⟨t, _, y, _, rfl, ht, H⟩
-    refine ⟨by simpa using ht, ?_⟩
+    apply And.intro (by simpa using ht)
     rcases H with
       (⟨z, _, rfl, rfl⟩ | ⟨x, _, rfl, rfl⟩ | ⟨k, _, f, _, v, _, w, _, ⟨hk, hw⟩, rfl, rfl⟩)
     · disj 1; use z
@@ -548,28 +557,27 @@ private lemma phi_iff_decode (param : Fin arity → V) (C pr : V) :
           (π₂ (π₂ (π₂ (π₁ pr - 1)))) w) ) := by
   constructor
   · rintro ⟨ht, H⟩
-    refine ⟨ht, ?_⟩
+    apply And.intro ht
     rcases H with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, w, ⟨hk, hw⟩, rfl⟩)
     · disj 1; simp [qqBvar]
     · disj 2; simp [qqFvar]
     · disj 3
       simp only [pi₁_pair, qqFunc, add_tsub_cancel_right, pi₂_pair, true_and]
-      refine ⟨w, ?_, ⟨hk, hw⟩, rfl⟩
-      rcases hk
-      exact len_repeatVec_of_nth_le fun i hi ↦ le_of_lt <| lt_of_mem_rng <| hw i hi
+      use w
+      exact ⟨le_repeatVec hk hw, ⟨hk, hw⟩, rfl⟩
   · rintro ⟨ht, H⟩
-    refine ⟨ht, ?_⟩
+    apply And.intro ht
     have hpr : pr = ⟪π₁ pr, π₂ pr⟫ := by simp
     rcases IsUTerm.case ht with (⟨z, hz⟩ | ⟨x, hx⟩ | ⟨k, f, v, _, _, hkfv⟩)
     · rw [hz] at H
       rcases H with (⟨_, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩)
-      · disj 1; exact ⟨z, by rw [hpr, hz, hy]; simp [qqBvar]⟩
+      · disj 1; use z; rw [hpr, hz, hy]; simp [qqBvar]
       · simp [qqBvar] at h
       · simp [qqBvar] at h
     · rw [hx] at H
       rcases H with (⟨h, _⟩ | ⟨_, hy⟩ | ⟨h, _⟩)
       · simp [qqFvar] at h
-      · disj 2; exact ⟨x, by rw [hpr, hx, hy]; simp [qqFvar]⟩
+      · disj 2; use x; rw [hpr, hx, hy]; simp [qqFvar]
       · simp [qqFvar] at h
     · rw [hkfv] at H
       rcases H with (⟨h, _⟩ | ⟨h, _⟩ | ⟨_, w, _, ⟨hk, hw⟩, hy⟩)
@@ -577,7 +585,8 @@ private lemma phi_iff_decode (param : Fin arity → V) (C pr : V) :
       · simp [qqFunc] at h
       · simp only [qqFunc, add_tsub_cancel_right, pi₂_pair, pi₁_pair] at hk hw hy
         disj 3
-        exact ⟨k, f, v, w, ⟨hk, hw⟩, by rw [hpr, hkfv, hy]⟩
+        use k, f, v, w
+        exact ⟨⟨hk, hw⟩, by rw [hpr, hkfv, hy]⟩
 
 private lemma pi₁_comp {n : ℕ} {g : (Fin n → V) → V} (hg : LocallyDelta0Function g) :
     LocallyDelta0Function fun u ↦ π₁ (g u) := LocallyDelta0Function.pi₁.comp₁ hg
@@ -687,11 +696,11 @@ def construction : Fixpoint.Construction V (β.blueprint L) where
   monotone := by
     unfold Phi
     rintro C C' hC v pr ⟨ht, H⟩
-    refine ⟨ht, ?_⟩
+    apply And.intro ht
     rcases H with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, w, ⟨hk, hw⟩, rfl⟩)
     · disj 1; use z
     · disj 2; use x
-    · disj 3; exact ⟨k, f, v, w, ⟨hk, fun i hi ↦ hC (hw i hi)⟩, rfl⟩
+    · disj 3; use k, f, v, w; exact ⟨⟨hk, fun i hi ↦ hC (hw i hi)⟩, rfl⟩
   Φ_locallyDelta0 := c.phi_locallyDelta0 L
 
 /-- `c.Graph L param t y` states that the recursion takes the value `y` at the term `t`. -/
@@ -802,7 +811,8 @@ lemma courseOfValuesResult_func (hk : k = len v) :
   have hle := c.func_le_bound param k f v w hk hw.symm fun i hi ↦ by
     rw [hwv i hi]; exact c.courseOfValuesResult_le_bound param _
   rw [← e] at hle
-  exact ⟨w, hw, hwv, by rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]⟩
+  use w
+  exact ⟨hw, hwv, by rw [courseOfValuesResult, c.courseOfValues.result_eq_val hle, e]⟩
 
 private lemma limSeq_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta0Function f) :
     LocallyDelta0Function fun w : Fin n → V ↦ (c.construction L).limSeq param (f w) := by
@@ -879,20 +889,24 @@ lemma mem_limSeq_of_isUTerm (ht : IsUTerm L t) :
       pair_le_pair ht' (le_trans (c.courseOfValuesResult_le_bound param t')
         (c.bound_monotone param ht'))
     apply (c.construction L).mem_limSeq_succ_iff.mpr
-    refine ⟨le_trans hle le_self_add, ?_⟩
+    apply And.intro (le_trans hle le_self_add)
     change c.Phi L param _ _
-    refine ⟨by simpa using hu, ?_⟩
+    apply And.intro (by simpa using hu)
     rcases IsUTerm.case hu with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, _, hv, rfl⟩)
-    · disj 1; exact ⟨z, by rw [courseOfValuesResult_bvar]⟩
-    · disj 2; exact ⟨x, by rw [courseOfValuesResult_fvar]⟩
+    · disj 1; use z; simp [courseOfValuesResult_bvar]
+    · disj 2; use x; simp [courseOfValuesResult_fvar]
     · disj 3
       obtain ⟨w, hw, hwv, he⟩ := c.courseOfValuesResult_func param (f := f) hv.lh
-      refine ⟨k, f, v, w, ⟨hw.symm, fun i hi ↦ ?_⟩, by rw [he]⟩
-      have hvi : v.[i] < ^func k f v := nth_lt_qqFunc_of_lt (by simpa [← hv.lh] using hi)
-      rw [hwv i hi]
-      exact (c.construction L).limSeq_cumulative
-        (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hvi) K)
-        (ih _ hvi (le_trans hvi.le ht') (hv.nth hi))
+      use k, f, v, w
+      and_intros
+      · exact hw.symm
+      · intro i hi
+        have hvi : v.[i] < ^func k f v := nth_lt_qqFunc_of_lt (by simpa [← hv.lh] using hi)
+        rw [hwv i hi]
+        exact (c.construction L).limSeq_cumulative
+          (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hvi) K)
+          (ih _ hvi (le_trans hvi.le ht') (hv.nth hi))
+      · rw [he]
   exact this t le_rfl ht
 
 variable {param}
@@ -916,16 +930,16 @@ lemma Graph.case_iff :
   rw [c.graph_iff L]
   constructor
   · rintro ⟨ht, rfl⟩
-    refine ⟨ht, ?_⟩
+    apply And.intro ht
     rcases IsUTerm.case ht with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, _, hv, rfl⟩)
-    · disj 1; exact ⟨z, rfl, by rw [courseOfValuesResult_bvar]⟩
-    · disj 2; exact ⟨x, rfl, by rw [courseOfValuesResult_fvar]⟩
+    · disj 1; use z; simp [courseOfValuesResult_bvar]
+    · disj 2; use x; simp [courseOfValuesResult_fvar]
     · disj 3
       obtain ⟨w, hw, hwv, he⟩ := c.courseOfValuesResult_func param (f := f) hv.lh
-      exact ⟨k, f, v, w, ⟨hw.symm, fun i hi ↦
-        (c.graph_iff L).mpr ⟨hv.nth hi, hwv i hi⟩⟩, rfl, he⟩
+      use k, f, v, w
+      exact ⟨⟨hw.symm, fun i hi ↦ (c.graph_iff L).mpr ⟨hv.nth hi, hwv i hi⟩⟩, rfl, he⟩
   · rintro ⟨ht, H⟩
-    refine ⟨ht, ?_⟩
+    apply And.intro ht
     rcases H with (⟨z, rfl, rfl⟩ | ⟨x, rfl, rfl⟩ | ⟨k, f, v, w, ⟨hk, hw⟩, rfl, rfl⟩)
     · rw [courseOfValuesResult_bvar]
     · rw [courseOfValuesResult_fvar]
@@ -944,10 +958,6 @@ lemma graph_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.Graph L (v ·.succ.succ) (
   .mk fun v ↦ by
   simp [Blueprint.graph, (c.construction L).fixpoint_defined.iff, Graph]
 
-@[simp]
-lemma eval_graphDef (v : Fin (arity + 2) → V) :
-    (β.graph L).val.Evalb v ↔ c.Graph L (v ·.succ.succ) (v 0) (v 1) := (graph_defined c).iff
-
 instance graph_definable : 𝚺ᴬ₁.Definable fun v ↦ c.Graph L (v ·.succ.succ) (v 0) (v 1) :=
   (graph_defined c).to_definable
 
@@ -963,7 +973,7 @@ lemma graph_bvar_iff {z} :
     · rcases (by simpa using h); rfl
     · simp [qqBvar, qqFvar] at h
     · simp [qqBvar, qqFunc] at h
-  · rintro rfl; exact Graph.case_iff.mpr ⟨by simp, by disj 1; exact ⟨z, by simp⟩⟩
+  · rintro rfl; exact Graph.case_iff.mpr ⟨by simp, by disj 1; use z⟩
 
 lemma graph_fvar_iff (x) :
     c.Graph L param ^&x y ↔ y = c.fvar param x := by
@@ -973,13 +983,12 @@ lemma graph_fvar_iff (x) :
     · simp [qqFvar, qqBvar] at h
     · rcases (by simpa using h); rfl
     · simp [qqFvar, qqFunc] at h
-  · rintro rfl; exact Graph.case_iff.mpr ⟨by simp, by disj 2; exact ⟨x, by simp⟩⟩
+  · rintro rfl; exact Graph.case_iff.mpr ⟨by simp, by disj 2; use x⟩
 
 lemma graph_func {k f v w} (hkr : L.IsFunc k f) (hv : IsUTermVec L k v)
     (hkw : k = len w) (hw : ∀ i < k, c.Graph L param v.[i] w.[i]) :
     c.Graph L param (^func k f v) (c.func param k f v w) := by
-  exact Graph.case_iff.mpr
-    ⟨by simp [hkr, hv], by disj 3; exact ⟨k, f, v, w, ⟨hkw, hw⟩, by simp⟩⟩
+  exact Graph.case_iff.mpr ⟨by simp [hkr, hv], by disj 3; use k, f, v, w⟩
 
 variable {c} (param n)
 
@@ -1002,10 +1011,10 @@ lemma graph_existsUnique_total (t : V) : ∃! y,
 
 noncomputable def result (t : V) : V := Classical.choose! (c.graph_existsUnique_total L param t)
 
-theorem result_prop (ht : IsUTerm L t) : c.Graph L param t (c.result L param t) :=
+lemma result_prop (ht : IsUTerm L t) : c.Graph L param t (c.result L param t) :=
   Classical.choose!_spec (c.graph_existsUnique_total L param t) |>.1 ht
 
-theorem result_prop_not (ht : ¬IsUTerm L t) : c.result L param t = 0 :=
+lemma result_prop_not (ht : ¬IsUTerm L t) : c.result L param t = 0 :=
   Classical.choose!_spec (c.graph_existsUnique_total L param t) |>.2 ht
 
 variable {L c param}
@@ -1059,7 +1068,8 @@ lemma graph_existsUnique_vec (hw : IsUTermVec L k w) :
     ∃! w' : V, k = len w' ∧ ∀ i < k, c.Graph L param w.[i] w'.[i] := by
   have hres := c.result_locallyDelta0 (L := L)
   apply ExistsUnique.intro (listMap (fun p x ↦ c.result L p x) param w)
-  · refine ⟨by rw [len_listMap hres, hw.lh], fun i hi ↦ ?_⟩
+  · apply And.intro (by rw [len_listMap hres, hw.lh])
+    intro i hi
     rw [nth_listMap hres _ _ (by simpa [← hw.lh] using hi)]
     exact c.result_prop L param (hw.nth hi)
   · rintro w'' ⟨hkw'', hw''⟩
@@ -1092,7 +1102,7 @@ lemma nth_resultVec (hw : IsUTermVec L k w) (hi : i < k) :
   c.result_eq_of_graph (hw.nth hi) (c.graph_of_mem_resultVec L param hw hi) |>.symm
 
 @[simp]
-theorem resultVec_of_not (hw : ¬IsUTermVec L k w) : c.resultVec L param k w = 0 :=
+lemma resultVec_of_not (hw : ¬IsUTermVec L k w) : c.resultVec L param k w = 0 :=
   Classical.choose!_spec (c.graph_existsUnique_vec_total L param k w) |>.2 hw
 
 @[simp]
@@ -1138,7 +1148,7 @@ lemma resultVec_le_exp_exp {C : V} (hC : 1 ≤ C)
     (hb : ∀ t, c.bound param t ≤ Exp.exp (Exp.exp (8 * t + C))) (k w : V) :
     c.resultVec L param k w ≤ Exp.exp (Exp.exp (8 * w + C)) := by
   by_cases hw : IsUTermVec L k w
-  · refine le_exp_exp_of_nth_le_exp_exp hC (by rw [c.resultVec_lh L param hw, hw.lh]) ?_
+  · apply le_exp_exp_of_nth_le_exp_exp hC (by rw [c.resultVec_lh L param hw, hw.lh])
     intro i hi
     rw [c.nth_resultVec L param hw (by simpa [hw.lh] using hi)]
     exact le_trans (c.result_le_bound L param _) (hb _)
@@ -1157,11 +1167,7 @@ lemma result_defined : 𝚺ᴬ₁.DefinedFunction (fun v ↦ c.result L (v ·.su
   (β.result L) := .mk fun v ↦ by
   simp [Blueprint.result, Bounding.HierarchySymbol.Semiformula.val_sigma,
     IsUTerm.defined.proper.iff',
-    c.eval_graphDef, result, Classical.choose!_eq_iff_right]
-
-@[simp]
-lemma result_graphDef (v : Fin (arity + 2) → V) :
-    (β.result L).val.Evalb v ↔ v 0 = c.result L (v ·.succ.succ) (v 1) := (result_defined c).iff
+    c.graph_defined.iff, result, Classical.choose!_eq_iff_right]
 
 private lemma resultVec_graph {w' k w} :
     w' = c.resultVec L param k w ↔
@@ -1175,7 +1181,7 @@ lemma resultVec_defined :
   symm
   simpa [Blueprint.resultVec, Bounding.HierarchySymbol.Semiformula.val_sigma,
     IsUTermVec.defined.proper.iff',
-    c.eval_graphDef] using c.resultVec_graph
+    c.graph_defined.iff] using c.resultVec_graph
 
 end Construction
 
@@ -1439,9 +1445,9 @@ lemma IsSemiterm.case_iff :
   constructor
   · intro h
     rcases h.isUTerm.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, _, rfl⟩)
-    · disj 1; exact ⟨z, by simpa [succ_le_iff_lt] using h.bv, rfl⟩;
-    · disj 2; use x;
-    · disj 3; exact ⟨k, f, v, hf, by simp_all, rfl⟩;
+    · disj 1; use z; simpa [succ_le_iff_lt] using h.bv
+    · disj 2; use x
+    · disj 3; use k, f, v; exact ⟨hf, by simp_all, rfl⟩
   · rintro (⟨z, hz, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
     · simp [hz]
     · simp
@@ -1454,12 +1460,14 @@ lemma IsSemiterm.induction {P : V → Prop} (hP : LocallyDelta0Pred P)
     (hfunc : ∀ k f v, L.IsFunc k f → IsSemitermVec L k n v → (∀ i < k, P v.[i]) → P (^func k f v)) :
     ∀ t, IsSemiterm L n t → P t := by
   intro t ht
-  suffices IsSemiterm L n t → P t by exact this ht
+  suffices IsSemiterm L n t → P t from this ht
   apply IsUTerm.induction ?_ ?_ ?_ ?_ t ht.isUTerm
   · exact (isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const n)
       (LocallyDelta0Function.var (0 : Fin 1))).imp hP
-  · intro z; simp only [bvar]; exact hbvar z
-  · intro x _; exact hfvar x
+  · intro z hz
+    exact hbvar z (bvar.mp hz)
+  · intro x _
+    exact hfvar x
   · intro k f v hf _ ih h
     have hv : IsSemitermVec L k n v := by simp_all
     exact hfunc k f v hf hv (fun i hi ↦ ih i hi (hv.nth hi))

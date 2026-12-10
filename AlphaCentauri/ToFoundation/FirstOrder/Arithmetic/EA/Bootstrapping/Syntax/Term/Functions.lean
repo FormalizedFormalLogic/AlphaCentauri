@@ -143,8 +143,8 @@ lemma termSubstVec_cons₂ (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂) :
 @[simp]
 lemma IsSemitermVec.termSubst {t} (hw : IsSemitermVec L n m w) (ht : IsSemiterm L n t) :
     IsSemiterm L m (termSubst L w t) := by
-  refine IsSemiterm.induction
-    (P := fun t ↦ IsSemiterm L m (Bootstrapping.termSubst L w t)) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const m)
       (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const w) (LocallyDelta0Function.var 0))
   · intro z hz; simpa using hw.nth hz
@@ -169,7 +169,8 @@ lemma IsSemitermVec.termSubstVec {k n m v}
 
 @[simp]
 lemma substs_nil (ht : IsSemiterm L 0 t) : termSubst L 0 t = t := by
-  refine IsSemiterm.induction (P := fun t ↦ termSubst L 0 t = t) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const 0)
       (LocallyDelta0Function.var 0)) (LocallyDelta0Function.var 0)
   · intro z; simp
@@ -183,9 +184,8 @@ lemma substs_nil (ht : IsSemiterm L 0 t) : termSubst L 0 t = t := by
 
 lemma termSubst_termSubst (hv : IsSemitermVec L l n v) (ht : IsSemiterm L l t) :
     termSubst L w (termSubst L v t) = termSubst L (termSubstVec L l w v) t := by
-  refine IsSemiterm.induction
-    (P := fun t ↦ termSubst L w (termSubst L v t) = termSubst L (termSubstVec L l w v) t)
-    ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const w)
       (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const v)
         (LocallyDelta0Function.var 0)))
@@ -206,7 +206,8 @@ lemma termSubst_termSubst (hv : IsSemitermVec L l n v) (ht : IsSemiterm L l t) :
 
 lemma termSubst_eq_self (ht : IsSemiterm L n t) (H : ∀ i < n, w.[i] = ^#i) :
     termSubst L w t = t := by
-  refine IsSemiterm.induction (P := fun t ↦ termSubst L w t = t) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const w)
       (LocallyDelta0Function.var 0)) (LocallyDelta0Function.var 0)
   · intro z hz; simp [hz, H]
@@ -349,26 +350,26 @@ lemma termShiftVec_cons₂ (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂) :
 
 @[simp]
 lemma IsUTerm.termShift {t} (ht : IsUTerm L t) : IsUTerm L (termShift L t : V) := by
-  refine IsUTerm.induction (P := fun t ↦ IsUTerm L (Bootstrapping.termShift L t : V)) ?_ ?_ ?_ ?_
-    t ht
+  revert t
+  apply IsUTerm.induction
   · exact isUTerm_locallyDelta0.pred_comp (termShift_locallyDelta0.comp₁
       (LocallyDelta0Function.var (0 : Fin 1)))
   · intro z; simp
   · intro x; simp
-  · intro k f v hkf hv ih;
+  · intro k f v hkf hv ih
     rw [termShift_func hkf hv]
     exact IsUTerm.func_iff.mpr
       ⟨hkf, by simp [hv], by intro i hi; rw [nth_termShiftVec hv hi]; exact ih i hi⟩
 
 @[simp]
 lemma IsSemiterm.termShift (ht : IsSemiterm L n t) : IsSemiterm L n (termShift L t) := by
-  refine IsSemiterm.induction (P := fun t ↦ IsSemiterm L n (Bootstrapping.termShift L t)) ?_ ?_ ?_
-    ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const n)
       (termShift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · intro z hz; simp [hz]
   · intro x; simp
-  · intro k f v hkf hv ih;
+  · intro k f v hkf hv ih
     rw [termShift_func hkf hv.isUTerm]
     apply IsSemiterm.func.mpr
     apply And.intro hkf
@@ -393,8 +394,8 @@ lemma IsSemitermVec.termShiftVec (hv : IsSemitermVec L k n v) :
 @[simp]
 lemma IsUTerm.termBVtermShift (ht : IsUTerm L t) :
     termBV L (Bootstrapping.termShift L t) = termBV L t := by
-  refine IsUTerm.induction (P := fun t ↦ termBV L (Bootstrapping.termShift L t) = termBV L t) ?_
-    ?_ ?_ ?_ t ht
+  revert t
+  apply IsUTerm.induction
   · exact LocallyDelta0.eq (termBV_locallyDelta0.comp₁ (termShift_locallyDelta0.comp₁
       (LocallyDelta0Function.var (0 : Fin 1)))) (termBV_locallyDelta0.comp₁
         (LocallyDelta0Function.var (0 : Fin 1)))
@@ -524,13 +525,13 @@ lemma termBShiftVec_cons₂ (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂) :
 
 @[simp]
 lemma IsSemiterm.termBShift (ht : IsSemiterm L n t) : IsSemiterm L (n + 1) (termBShift L t) := by
-  refine IsSemiterm.induction (P := fun t ↦ IsSemiterm L (n + 1) (Bootstrapping.termBShift L t))
-    ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const (n + 1))
       (termBShift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · intro z hz; simp [hz]
   · intro x; simp
-  · intro k f v hkf hv ih;
+  · intro k f v hkf hv ih
     rw [termBShift_func hkf hv.isUTerm]
     apply IsSemiterm.func.mpr
     apply And.intro hkf
@@ -550,8 +551,8 @@ lemma IsSemitermVec.termBShiftVec (hv : IsSemitermVec L k n v) :
 
 lemma termBShift_termShift (ht : IsSemiterm L n t) :
     termBShift L (termShift L t) = termShift L (termBShift L t) := by
-  refine IsSemiterm.induction
-    (P := fun t ↦ termBShift L (termShift L t) = termShift L (termBShift L t)) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq
       (termBShift_locallyDelta0.comp₁ (termShift_locallyDelta0.comp₁
         (LocallyDelta0Function.var (0 : Fin 1))))
@@ -573,7 +574,8 @@ lemma termBShift_termShift (ht : IsSemiterm L n t) :
       nth_termShiftVec hv.termBShiftVec.isUTerm hi, nth_termBShiftVec hv.isUTerm hi, ih i hi]
 
 lemma le_termBShift (ht : IsUTerm L t) : t ≤ termBShift L t := by
-  refine IsUTerm.induction (P := fun t ↦ t ≤ Bootstrapping.termBShift L t) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsUTerm.induction
   · exact LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
       (termBShift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · intro z
@@ -603,8 +605,8 @@ lemma IsUTermVec.termBShiftVec (hv : IsUTermVec L k v) : IsUTermVec L k (termBSh
 
 lemma termBV_termBShift_le (ht : IsUTerm L t) (m : V) :
     termBV L (termBShift L t) ≤ m + 1 ↔ termBV L t ≤ m := by
-  refine IsUTerm.induction
-    (P := fun t ↦ termBV L (Bootstrapping.termBShift L t) ≤ m + 1 ↔ termBV L t ≤ m) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsUTerm.induction
   · exact LocallyDelta0.iff
       (LocallyDelta0.le (termBV_locallyDelta0.comp₁ (termBShift_locallyDelta0.comp₁
         (LocallyDelta0Function.var (0 : Fin 1)))) (LocallyDelta0Function.const (m + 1)))
@@ -664,8 +666,8 @@ lemma IsSemitermVec.qVec (h : IsSemitermVec L k n w) :
 
 lemma substs_cons_bShift (ht : IsSemiterm L n t) :
     termSubst L (u ∷ w) (termBShift L t) = termSubst L w t := by
-  refine IsSemiterm.induction
-    (P := fun t ↦ termSubst L (u ∷ w) (termBShift L t) = termSubst L w t) ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const (u ∷ w))
       (termBShift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const w)
@@ -688,9 +690,8 @@ lemma substs_cons_bShift (ht : IsSemiterm L n t) :
 
 lemma termShift_termSubsts (ht : IsSemiterm L n t) (hw : IsSemitermVec L n m w) :
     termShift L (termSubst L w t) = termSubst L (termShiftVec L n w) (termShift L t) := by
-  refine IsSemiterm.induction
-    (P := fun t ↦ termShift L (termSubst L w t) = termSubst L (termShiftVec L n w) (termShift L t))
-    ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq
       (termShift_locallyDelta0.comp₁ (termSubst_locallyDelta0.comp₂
         (LocallyDelta0Function.const w) (LocallyDelta0Function.var (0 : Fin 1))))
@@ -715,9 +716,8 @@ lemma termShift_termSubsts (ht : IsSemiterm L n t) (hw : IsSemitermVec L n m w) 
 
 lemma bShift_substs (ht : IsSemiterm L n t) (hw : IsSemitermVec L n m w) :
     termBShift L (termSubst L w t) = termSubst L (termBShiftVec L n w) t := by
-  refine IsSemiterm.induction
-    (P := fun t ↦ termBShift L (termSubst L w t) = termSubst L (termBShiftVec L n w) t)
-    ?_ ?_ ?_ ?_ t ht
+  revert t
+  apply IsSemiterm.induction
   · exact LocallyDelta0.eq
       (termBShift_locallyDelta0.comp₁ (termSubst_locallyDelta0.comp₂
         (LocallyDelta0Function.const w) (LocallyDelta0Function.var (0 : Fin 1))))
@@ -914,8 +914,7 @@ lemma qqAdd_one_le_exp_exp (hn : ((𝟏 + addIndex + 2 : ℕ) : V) ≤ n) (ht : 
   have h5 : ^func 2 (addIndex : V) ?[t, (𝟏 : V)] ≤ Exp.exp (Exp.exp (n + 2 + 2 + 2 + 2 + 2)) :=
     adjoin_le_exp_exp (le_trans h1n (m1.trans (m2.trans (m3.trans m4))))
       (hle h2 (m1.trans (m2.trans (m3.trans m4)))) h4
-  refine le_trans h5 (exp_monotone_le.mpr (exp_monotone_le.mpr (le_of_eq ?_)))
-  grind
+  exact le_trans h5 (exp_exp_le_of_le (le_of_eq (by grind)))
 
 lemma bound_locallyDelta0 : LocallyDelta0Function fun v : Fin (0 + 1) → V ↦
     Exp.exp (Exp.exp (16 * v 0 + ((𝟏 + addIndex + 2 : ℕ) : V))) :=
@@ -937,8 +936,9 @@ noncomputable def construction : PR.Construction V blueprint where
     exact lt_of_le_of_lt (by exact_mod_cast (by omega : 𝟏 ≤ 𝟏 + addIndex + 2))
       (lt_trans (lt_exp _) (exp_monotone.mpr (lt_exp _)))
   succ_lt_bound _ i z h := by
-    refine lt_of_le_of_lt (qqAdd_one_le_exp_exp le_add_self h.le)
-      (exp_monotone.mpr (exp_monotone.mpr ?_))
+    apply lt_of_le_of_lt (qqAdd_one_le_exp_exp le_add_self h.le)
+    apply exp_monotone.mpr
+    apply exp_monotone.mpr
     rw [show 16 * (i + 1) + ((𝟏 + addIndex + 2 : ℕ) : V) =
       (16 * i + ((𝟏 + addIndex + 2 : ℕ) : V)) + 16 by grind]
     gcongr
@@ -971,7 +971,7 @@ lemma numeralAux_locallyDelta0 : LocallyDelta0Function₁ (numeralAux : V → V)
 
 @[simp]
 lemma lt_numeralAux_self (n : V) : n < numeralAux n := by
-  refine LocallyDelta0Pred.succ_induction (P := fun n ↦ n < numeralAux n) ?_ ?_ ?_ n
+  apply LocallyDelta0Pred.succ_induction (P := fun n ↦ n < numeralAux n)
   · exact LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 1))
       (numeralAux_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · rw [numeralAux_zero, qqOne_eq_qqFunc]
@@ -981,7 +981,7 @@ lemma lt_numeralAux_self (n : V) : n < numeralAux n := by
 
 @[simp]
 lemma numeralAux_semiterm (n x : V) : IsSemiterm ℒₒᵣ n (numeralAux x) := by
-  refine LocallyDelta0Pred.succ_induction (P := fun x ↦ IsSemiterm ℒₒᵣ n (numeralAux x)) ?_ ?_ ?_ x
+  apply LocallyDelta0Pred.succ_induction (P := fun x ↦ IsSemiterm ℒₒᵣ n (numeralAux x))
   · exact isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const n)
       (numeralAux_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · simp
@@ -1043,8 +1043,7 @@ lemma numeral_locallyDelta0 : LocallyDelta0Function₁ (numeral : V → V) :=
 @[simp]
 lemma numeral_substs (_ : IsSemitermVec ℒₒᵣ n m w) (x : V) :
     termSubst ℒₒᵣ w (numeral x) = numeral x := by
-  refine LocallyDelta0Pred.succ_induction (P := fun x ↦ termSubst ℒₒᵣ w (numeral x) = numeral x)
-    ?_ ?_ ?_ x
+  apply LocallyDelta0Pred.succ_induction (P := fun x ↦ termSubst ℒₒᵣ w (numeral x) = numeral x)
   · exact LocallyDelta0.eq (termSubst_locallyDelta0.comp₂ (LocallyDelta0Function.const w)
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
@@ -1057,8 +1056,7 @@ lemma numeral_substs (_ : IsSemitermVec ℒₒᵣ n m w) (x : V) :
 
 @[simp]
 lemma numeral_shift (x : V) : termShift ℒₒᵣ (numeral x) = numeral x := by
-  refine LocallyDelta0Pred.succ_induction (P := fun x ↦ termShift ℒₒᵣ (numeral x) = numeral x)
-    ?_ ?_ ?_ x
+  apply LocallyDelta0Pred.succ_induction (P := fun x ↦ termShift ℒₒᵣ (numeral x) = numeral x)
   · exact LocallyDelta0.eq (termShift_locallyDelta0.comp₁
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
@@ -1071,8 +1069,7 @@ lemma numeral_shift (x : V) : termShift ℒₒᵣ (numeral x) = numeral x := by
 
 @[simp]
 lemma numeral_bShift (x : V) : termBShift ℒₒᵣ (numeral x) = numeral x := by
-  refine LocallyDelta0Pred.succ_induction (P := fun x ↦ termBShift ℒₒᵣ (numeral x) = numeral x)
-    ?_ ?_ ?_ x
+  apply LocallyDelta0Pred.succ_induction (P := fun x ↦ termBShift ℒₒᵣ (numeral x) = numeral x)
   · exact LocallyDelta0.eq (termBShift_locallyDelta0.comp₁
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))

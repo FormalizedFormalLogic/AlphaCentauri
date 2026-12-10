@@ -196,16 +196,6 @@ noncomputable def _root_.FFL.FirstOrder.Arithmetic.ordinalNotationJumpDef
   “β. ∀ γ, !ordinalNotationNFDef.sigma γ → ∀ s, !addTermDef s γ β 1 →
     !ordinalNotationNFDef.sigma s → !(ordinalNotationBelowDef σ) γ → !(ordinalNotationBelowDef σ) s”
 
-variable {σ : ArithmeticSemisentence 1}
-
-lemma eval_ordinalNotationBelowDef (hσ : ∀ a : V, V ⊧/![a] σ ↔ P a) (γ : V) :
-    V ⊧/![γ] (ordinalNotationBelowDef σ) ↔ Below P γ := by
-  simp [ordinalNotationBelowDef, Below, hσ]
-
-lemma eval_ordinalNotationJumpDef (hσ : ∀ a : V, V ⊧/![a] σ ↔ P a) (β : V) :
-    V ⊧/![β] (ordinalNotationJumpDef σ) ↔ jump P β := by
-  simp [ordinalNotationJumpDef, jump, eval_ordinalNotationBelowDef hσ]
-
 end OrdinalNotation
 
 end FFL.FirstOrder.Arithmetic

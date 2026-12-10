@@ -485,6 +485,11 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.subst (hp : L.IsSemisentence
   .of_shift_eq (hp.isSemiformula.subst hw) <| by
     rw [shift_substs hp.isSemiformula hw, hp.shift_eq, hws]
 
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.substs1_numeral {p : V}
+    (hp : (ℒₒᵣ).IsSemisentence 1 p) (a : V) :
+    (ℒₒᵣ).IsSentence (substs1 ℒₒᵣ (Arithmetic.numeral a) p) :=
+  hp.subst (by simp) (by simp [Arithmetic.numeral_shift])
+
 @[simp]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.imp_iff :
     L.IsSemisentence n (imp L p q) ↔ L.IsSemisentence n p ∧ L.IsSemisentence n q := by

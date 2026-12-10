@@ -447,5 +447,13 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
     apply ih i hi v'.[i] (hv'.nth hi)
     simpa [nth_termSubstVec hv.isUTerm hi, nth_termBShiftVec hv' hi] using congrArg (·.[i]) hvv
 
+lemma isSemitermVec_of_eq_numeral {e : V} (h : ∀ i < len e, ∃ a, e.[i] = Arithmetic.numeral a) :
+    IsSemitermVec ℒₒᵣ (len e) 0 e := by
+  apply IsSemitermVec.iff.mpr ⟨rfl, ?_⟩
+  intro i hi
+  obtain ⟨a, ha⟩ := h i hi
+  rw [ha]
+  exact Arithmetic.numeral_semiterm _ _
+
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

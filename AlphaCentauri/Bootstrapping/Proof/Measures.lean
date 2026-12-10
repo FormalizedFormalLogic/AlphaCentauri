@@ -145,6 +145,14 @@ lemma tag_andIntro (s p q dp dq : V) : tag (andIntro s p q dp dq) = 2 := by
   simp [andIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_andIntro (s p q dp dq : V) : pre₂ (andIntro s p q dp dq) = p := by
+  simp [andIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_andIntro (s p q dp dq : V) : pre₃ (andIntro s p q dp dq) = q := by
+  simp [andIntro, pre₃, sndIdx]
+
+@[simp]
 lemma pre₄_andIntro (s p q dp dq : V) : pre₄ (andIntro s p q dp dq) = dp := by
   simp [andIntro, pre₄, sndIdx]
 
@@ -157,6 +165,14 @@ lemma tag_orIntro (s p q d : V) : tag (orIntro s p q d) = 3 := by
   simp [orIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_orIntro (s p q d : V) : pre₂ (orIntro s p q d) = p := by
+  simp [orIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_orIntro (s p q d : V) : pre₃ (orIntro s p q d) = q := by
+  simp [orIntro, pre₃, sndIdx]
+
+@[simp]
 lemma last₃_orIntro (s p q d : V) : last₃ (orIntro s p q d) = d := by
   simp [orIntro, last₃, sndIdx]
 
@@ -165,12 +181,24 @@ lemma tag_allIntro (s p d : V) : tag (allIntro s p d) = 4 := by
   simp [allIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_allIntro (s p d : V) : pre₂ (allIntro s p d) = p := by
+  simp [allIntro, pre₂, sndIdx]
+
+@[simp]
 lemma last₂_allIntro (s p d : V) : last₂ (allIntro s p d) = d := by
   simp [allIntro, last₂, sndIdx]
 
 @[simp]
 lemma tag_exsIntro (s p t d : V) : tag (exsIntro s p t d) = 5 := by
   simp [exsIntro, tag, sndIdx]
+
+@[simp]
+lemma pre₂_exsIntro (s p t d : V) : pre₂ (exsIntro s p t d) = p := by
+  simp [exsIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_exsIntro (s p t d : V) : pre₃ (exsIntro s p t d) = t := by
+  simp [exsIntro, pre₃, sndIdx]
 
 @[simp]
 lemma last₃_exsIntro (s p t d : V) : last₃ (exsIntro s p t d) = d := by

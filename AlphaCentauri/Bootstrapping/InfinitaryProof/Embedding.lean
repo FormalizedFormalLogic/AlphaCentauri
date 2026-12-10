@@ -143,12 +143,14 @@ lemma isProper_inflate (hq : IsProper q) (hα : ordinalTag q = omegaMulAdd a c')
     exact hs.mono hc
   · simpa using hs.2.2.2
 
-/-- The embedding of a derivation `d'` below `d` with the data of `D`, raised to `ω * (2 * d)`, is
-proper. -/
+/-- The proper embedding of a derivation `d'` below `d`, raised to `ω * (2 * d)`, is proper with
+ordinal tag `ω * (2 * d)`. -/
 lemma isProper_inflate_embedding (hd : d' < d) (h : IsProper (embedding d' M e X c)) :
-    IsProper (inflate (omegaMulAdd (2 * d) 0) (embedding d' M e X c)) := by
-  apply (isProper_inflate h (a := 2 * d' + 1) (c' := 0) (by simp [omegaMulAdd_of_ne_zero]) _
-    (by simp)).1
+    IsProper (inflate (omegaMulAdd (2 * d) 0) (embedding d' M e X c)) ∧
+      ordinalTag (inflate (omegaMulAdd (2 * d) 0) (embedding d' M e X c)) =
+        omegaMulAdd (2 * d) 0 := by
+  apply isProper_inflate h (a := 2 * d' + 1) (c' := 0) (by simp [omegaMulAdd_of_ne_zero]) _
+    (by simp)
   left
   calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
     _ = 2 * (d' + 1) := by grind

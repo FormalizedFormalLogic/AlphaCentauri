@@ -370,6 +370,12 @@ lemma nf_exs (hp : IsUFormula ℒₒᵣ p) : nf (^∃ p) = ^∃ nf p := by
 lemma nf_qqQuant {Γ : Polarity} (hp : IsUFormula ℒₒᵣ p) : nf (qqQuant Γ p) = qqQuant Γ (nf p) := by
   cases Γ <;> simp [hp]
 
+lemma nf_qqExss (hp : IsUFormula ℒₒᵣ p) (k : V) : nf (qqExss p k) = qqExss (nf p) k := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih => rw [qqExss_succ, nf_exs (isUFormula_qqExss.mpr hp), ih, qqExss_succ]
+
 @[simp]
 lemma IsSemiformula.nf (hp : IsSemiformula ℒₒᵣ n p) : IsSemiformula ℒₒᵣ n (nf p) := by
   apply IsSemiformula.pi1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp

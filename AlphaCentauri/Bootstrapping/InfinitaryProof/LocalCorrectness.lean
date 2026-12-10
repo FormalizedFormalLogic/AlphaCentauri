@@ -593,6 +593,119 @@ lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
        exact ⟨h₀, h₁⟩)
     | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential] at h')
 
+lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
+    (h : lastRule p = RuleTag.conjunction (B ^⋏ C)) (hA : B ^⋏ C ∈ endSequent p)
+    (h₀ : endSequent (premise p 0) ⊆ insert B (endSequent p))
+    (h₁ : endSequent (premise p 1) ⊆ insert C (endSequent p)) (n : V) : IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt
+  rw [h]
+  and_intros
+  · intro h'
+    simp [RuleTag.conjunction, RuleTag.axiomLeaf] at h'
+  · intro h'
+    simp [RuleTag.conjunction, RuleTag.accumulation] at h'
+  · intro _ _ h'
+    simp [RuleTag.conjunction, RuleTag.disjunction] at h'
+  · intro A' _ h'
+    obtain rfl : B ^⋏ C = A' := by simpa [RuleTag.conjunction] using h'
+    simpa [qqAnd, sndIdx] using ⟨hA, h₀, h₁⟩
+  · intro _ _ _ _ h'
+    simp [RuleTag.conjunction, RuleTag.cut] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.conjunction, RuleTag.existential] at h'
+  · intro _ _ h'
+    simp [RuleTag.conjunction, RuleTag.universal] at h'
+
+lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
+    (h : lastRule p = RuleTag.disjunction (B ^⋎ C)) (hA : B ^⋎ C ∈ endSequent p)
+    (h₀ : endSequent (premise p 0) ⊆ insert B (insert C (endSequent p))) (n : V) :
+    IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt
+  rw [h]
+  and_intros
+  · intro h'
+    simp [RuleTag.disjunction, RuleTag.axiomLeaf] at h'
+  · intro h'
+    simp [RuleTag.disjunction, RuleTag.accumulation] at h'
+  · intro A' _ h'
+    obtain rfl : B ^⋎ C = A' := by simpa [RuleTag.disjunction] using h'
+    simpa [qqOr, sndIdx] using ⟨hA, h₀⟩
+  · intro _ _ h'
+    simp [RuleTag.disjunction, RuleTag.conjunction] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.disjunction, RuleTag.cut] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.disjunction, RuleTag.existential] at h'
+  · intro _ _ h'
+    simp [RuleTag.disjunction, RuleTag.universal] at h'
+
+lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accumulation 0)
+    (h₀ : endSequent (premise p 0) ⊆ endSequent p) (n : V) : IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt
+  rw [h]
+  and_intros
+  · intro h'
+    simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h'
+  · intro h'
+    obtain rfl : n = 0 := by simpa [RuleTag.accumulation, eq_comm] using h'
+    exact h₀
+  · intro _ _ h'
+    simp [RuleTag.accumulation, RuleTag.disjunction] at h'
+  · intro _ _ h'
+    simp [RuleTag.accumulation, RuleTag.conjunction] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.accumulation, RuleTag.cut] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.accumulation, RuleTag.existential] at h'
+  · intro _ _ h'
+    simp [RuleTag.accumulation, RuleTag.universal] at h'
+
+lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universal A)
+    (hA : A ∈ endSequent p)
+    (h₁ : endSequent (premise p n) ⊆
+      insert (natNotMem n) (insert (allInstance A n) (endSequent p))) : IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt
+  rw [h]
+  and_intros
+  · intro h'
+    simp [RuleTag.universal, RuleTag.axiomLeaf] at h'
+  · intro h'
+    simp [RuleTag.universal, RuleTag.accumulation] at h'
+  · intro _ _ h'
+    simp [RuleTag.universal, RuleTag.disjunction] at h'
+  · intro _ _ h'
+    simp [RuleTag.universal, RuleTag.conjunction] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.universal, RuleTag.cut] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.universal, RuleTag.existential] at h'
+  · intro A' _ h'
+    obtain rfl : A = A' := by simpa [RuleTag.universal] using h'
+    exact ⟨hA, h₁⟩
+
+lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existential m A)
+    (hA : A ∈ endSequent p) (h₀ : endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p))
+    (h₁ : endSequent (premise p 1) ⊆ insert (allInstance A m) (endSequent p)) (n : V) :
+    IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt
+  rw [h]
+  and_intros
+  · intro h'
+    simp [RuleTag.existential, RuleTag.axiomLeaf] at h'
+  · intro h'
+    simp [RuleTag.existential, RuleTag.accumulation] at h'
+  · intro _ _ h'
+    simp [RuleTag.existential, RuleTag.disjunction] at h'
+  · intro _ _ h'
+    simp [RuleTag.existential, RuleTag.conjunction] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.existential, RuleTag.cut] at h'
+  · intro m' _ A' _ h'
+    obtain ⟨rfl, rfl⟩ : m = m' ∧ A = A' := by simpa [RuleTag.existential] using h'
+    exact ⟨hA, h₀, h₁⟩
+  · intro _ _ h'
+    simp [RuleTag.existential, RuleTag.universal] at h'
+
 lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     IsLocallyCorrectAt (cut k A p q) n := by
   obtain ⟨-, hpq, hp, -⟩ := isProper_cut.mp h
@@ -627,14 +740,6 @@ lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     isStepCorrectAt_of_shows (by simp [hk', RuleTag.axiomLeaf, RuleTag.cut]) (by simp [hk']) hstep,
     isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk']) (by simpa using hsub₀)
       (by simpa using hsub₁) n⟩
-
-lemma isLocallyCorrectAt_embedding_of_isAxiom (hA : IsAxiom (embeddingEndSequent d M e X)) (n : V) :
-    IsLocallyCorrectAt (embedding d M e X c) n := by
-  apply isLocallyCorrectAt_of_lastRule_eq_axiomLeaf
-  · simp [embeddingRule, hA]
-  · simpa using hA
-  · rw [ordinalTag_embedding, lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
-    simp [zero_lt]
 
 end PreProof
 

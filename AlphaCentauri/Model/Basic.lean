@@ -2,7 +2,10 @@ module
 
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
-public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.Elementary
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.EndExtension
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.Type
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.DefinableElement
 public import Foundation.FirstOrder.Arithmetic.Collection.Basic
 public import Foundation.FirstOrder.Arithmetic.Definability.PrenexDefinable
 public import Foundation.FirstOrder.Arithmetic.Exponential.Bit

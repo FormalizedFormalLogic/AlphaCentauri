@@ -246,10 +246,12 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
 public import AlphaCentauri.ToFoundation.FirstOrder.FiniteModel
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
-public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Essentially
 public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Reflection.Uniform
-public import AlphaCentauri.ToFoundation.FirstOrder.Model.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.DefinableElement
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.Elementary
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.EndExtension
+public import AlphaCentauri.ToFoundation.FirstOrder.Model.Type
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.ToFoundation.FirstOrder.Tarski.Naming

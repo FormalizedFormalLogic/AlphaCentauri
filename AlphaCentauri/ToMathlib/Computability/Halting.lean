@@ -11,6 +11,11 @@ computable function.
 
 @[expose] public section
 
+/-- No computable set contains `A` and is disjoint from `B`.
+- [Kay91, §11.3] -/
+def RecursivelyInseparable {α : Type*} [Primcodable α] (A B : Set α) : Prop :=
+  ∀ C : Set α, A ⊆ C → Disjoint C B → ¬ComputablePred (· ∈ C)
+
 namespace ComputablePred
 
 open Nat.Partrec Encodable Denumerable
@@ -28,7 +33,7 @@ lemma rePred_exists {p : α → ℕ → Prop} (hp : ComputablePred fun x : α ×
 contains the first and is disjoint from the second.
 - [Kay91, §11.3] -/
 lemma exists_recursivelyInseparable : ∃ A B : Set ℕ, REPred (· ∈ A) ∧ REPred (· ∈ B) ∧
-    Disjoint A B ∧ ∀ C : Set ℕ, A ⊆ C → Disjoint C B → ¬ComputablePred (· ∈ C) := by
+    Disjoint A B ∧ RecursivelyInseparable A B := by
   have h (i : ℕ) : REPred fun n ↦ i ∈ (ofNat Code n).eval n := by
     have h₁ : PrimrecPred fun x : ℕ × ℕ ↦ i ∈ Code.evaln x.2 (ofNat Code x.1) x.1 :=
       Primrec.eq.comp (Code.primrec_evaln.comp (.pair (.pair .snd ((Primrec.ofNat Code).comp .fst))
@@ -41,7 +46,7 @@ lemma exists_recursivelyInseparable : ∃ A B : Set ℕ, REPred (· ∈ A) ∧ R
   · apply Set.disjoint_left.mpr
     intro n h₀ h₁
     exact zero_ne_one (Part.mem_unique h₀ h₁)
-  · rintro C hA hB ⟨_, hC⟩
+  · intro C hA hB ⟨_, hC⟩
     obtain ⟨c, hc⟩ := Code.exists_code.mp <| Partrec.nat_iff.mp <|
       (Computable.cond hC (Computable.const 1) (Computable.const 0)).partrec
     by_cases h₁ : encode c ∈ C

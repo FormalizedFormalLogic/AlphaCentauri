@@ -67,6 +67,10 @@ lemma right_lt (hc : c ≠ 0) : right c < c := lt_of_le_of_lt (pi₂_le_self _) 
 
 @[simp] lemma node_ne_zero (t D p q : V) : node t D p q ≠ 0 := by simp [node]
 
+lemma eq_node (hc : c ≠ 0) : c = node (fstIdx c) (data c) (left c) (right c) := by
+  obtain ⟨t, x, rfl⟩ := (nil_or_adjoin c).resolve_left hc
+  simp [node, data, left, right]
+
 /-- The embedding `[d]_(M, e)` of a cut-free derivation `d`, whose free variables are evaluated
 by the numerals `e`, hiding the formulas listed in the first components of `X`, with cut rank
 `c`.
@@ -366,6 +370,13 @@ lemma endSequent_accumulation_zero (s p : V) :
 lemma endSequent_accumulation (hm : m ≠ 0) (s p : V) :
     endSequent (accumulation m s p) = insert (natNotMem (m - 1)) (endSequent p) := by
   simp [endSequent, accumulation, recursion_eq, endSequentStep, hm]
+
+lemma endSequent_subset_accumulation (m s p : V) :
+    endSequent p ⊆ endSequent (accumulation m s p) := by
+  rcases eq_or_ne m 0 with (rfl | hm)
+  · simp
+  · intro x hx
+    simp [endSequent_accumulation hm, hx]
 
 @[simp]
 lemma endSequent_cut (k A p q : V) :
@@ -816,21 +827,23 @@ instance IsCutEliminationZeroCondition.definable :
   definability
 
 /-- The side condition of Definition 2.6 at a node with tag `t`, data `D` and immediate subterms
-`p` and `q`, apart from the properness of `p` and `q`.
+`p` and `q`, apart from the properness of `p` and `q`; the subterms a constructor does not use are
+`0`.
 - [Fre15, Definition 2.6] -/
 def IsLocallyProperAt (t D p q : V) : Prop :=
-  (t = 1 ∧ IsEmbeddingCondition (π₁ D) (π₁ (π₂ D)) (π₁ (π₂ (π₂ D))) (π₁ (π₂ (π₂ (π₂ D))))
-      (π₂ (π₂ (π₂ (π₂ D))))) ∨
-    (t = 2 ∧ IsAxiomCondition (π₁ D) (π₂ D)) ∨
-    (t = 3 ∧ IsAccumulationCondition (π₁ D) (π₂ D) p) ∨
+  (t = 1 ∧ p = 0 ∧ q = 0 ∧
+      IsEmbeddingCondition (π₁ D) (π₁ (π₂ D)) (π₁ (π₂ (π₂ D))) (π₁ (π₂ (π₂ (π₂ D))))
+        (π₂ (π₂ (π₂ (π₂ D))))) ∨
+    (t = 2 ∧ p = 0 ∧ q = 0 ∧ IsAxiomCondition (π₁ D) (π₂ D)) ∨
+    (t = 3 ∧ q = 0 ∧ IsAccumulationCondition (π₁ D) (π₂ D) p) ∨
     (t = 4 ∧ IsCutFormula (π₁ D) (π₂ D) ∧ ordinalTag p = ordinalTag q) ∨
-    (t = 5 ∧ ∃ B < π₁ D, π₁ D = ^∀ B) ∨
-    (t = 6 ∧ ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
-    (t = 7 ∧ ∃ A₀ < D, ∃ A₁ < D, D = A₀ ^⋎ A₁) ∨
+    (t = 5 ∧ q = 0 ∧ ∃ B < π₁ D, π₁ D = ^∀ B) ∨
+    (t = 6 ∧ q = 0 ∧ ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
+    (t = 7 ∧ q = 0 ∧ ∃ A₀ < D, ∃ A₁ < D, D = A₀ ^⋎ A₁) ∨
     (t = 8 ∧ 1 ≤ π₁ D ∧ IsCutFormula (π₁ D) (π₂ D) ∧ (∃ B < π₂ D, π₂ D = ^∃ B) ∧
       Meshes (ordinalTag p) (ordinalTag q)) ∨
-    (t = 9 ∧ IsCutEliminationZeroCondition p) ∨
-    t = 10
+    (t = 9 ∧ D = 0 ∧ q = 0 ∧ IsCutEliminationZeroCondition p) ∨
+    (t = 10 ∧ D = 0 ∧ q = 0)
 
 instance IsLocallyProperAt.definable :
     𝚫ᴬ₁-Relation₄ (IsLocallyProperAt : V → V → V → V → Prop) := by
@@ -930,6 +943,76 @@ lemma isProper_cutEliminationZero :
 @[simp]
 lemma isProper_cutElimination : IsProper (cutElimination p) ↔ IsProper p := by
   simp [cutElimination, isProper_node, IsLocallyProperAt]
+
+lemma not_isProper_zero : ¬IsProper (0 : V) := by
+  rw [IsProper, properIndicator, recursion, CourseOfValues.TreeRec.result_eq, properIndicatorStep]
+  simp [IsLocallyProperAt, fstIdx_zero]
+
+/-- A proper pre-proof is built by one of the constructors. -/
+lemma IsProper.cases (h : IsProper p) :
+    (∃ d M e X c, p = embedding d M e X c) ∨ (∃ α Γ, p = axiomLeaf α Γ) ∨
+      (∃ m s q, p = accumulation m s q) ∨ (∃ k A q r, p = cut k A q r) ∨
+      (∃ A m q, p = inversionAll A m q) ∨ (∃ A j q, p = inversionAnd A j q) ∨
+      (∃ A q, p = inversionOr A q) ∨ (∃ k A q r, p = reduction k A q r) ∨
+      (∃ q, p = cutEliminationZero q) ∨ ∃ q, p = cutElimination q := by
+  have hp : p ≠ 0 := by
+    rintro rfl
+    exact not_isProper_zero h
+  rw [eq_node hp] at h ⊢
+  obtain ⟨hl, -, -⟩ := (isProper_node _ _ _ _).mp h
+  generalize fstIdx p = t, data p = D, left p = l, right p = r at hl ⊢
+  rcases hl with (⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ |
+    ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl⟩)
+  · left
+    use π₁ D, π₁ (π₂ D), π₁ (π₂ (π₂ D)), π₁ (π₂ (π₂ (π₂ D))), π₂ (π₂ (π₂ (π₂ D)))
+    simp [embedding]
+  · right; left
+    use π₁ D, π₂ D
+    simp [axiomLeaf]
+  · right; right; left
+    use π₁ D, π₂ D, l
+    simp [accumulation]
+  · right; right; right; left
+    use π₁ D, π₂ D, l, r
+    simp [cut]
+  · right; right; right; right; left
+    use π₁ D, π₂ D, l
+    simp [inversionAll]
+  · right; right; right; right; right; left
+    use π₁ D, π₂ D, l
+    simp [inversionAnd]
+  · right; right; right; right; right; right; left
+    use D, l
+    simp [inversionOr]
+  · right; right; right; right; right; right; right; left
+    use π₁ D, π₂ D, l, r
+    simp [reduction]
+  · right; right; right; right; right; right; right; right; left
+    use l
+    simp [cutEliminationZero]
+  · right; right; right; right; right; right; right; right; right
+    use l
+    simp [cutElimination]
+
+lemma IsProper.nf_ordinalTag (h : IsProper p) : NF (ordinalTag p) := by
+  induction p using ISigma1.sigma1_order_induction
+  · definability
+  case ind p ih =>
+    rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
+      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩)
+    · simp [nf_oadd_iff, nf_zero]
+    · simpa using (isProper_axiomLeaf.mp h).2.2.1
+    · simpa using (isProper_accumulation.mp h).1.nf_top
+    · simpa using nf_addTerm_zero (ih q (lt_cut_left k A q r) (isProper_cut.mp h).2.2.1) 1
+    · simpa using ih q (lt_inversionAll A m q) (isProper_inversionAll.mp h).2
+    · simpa using ih q (lt_inversionAnd A j q) (isProper_inversionAnd.mp h).2
+    · simpa using ih q (lt_inversionOr A q) (isProper_inversionOr.mp h).2
+    · obtain ⟨-, -, -, hm, hq, hr⟩ := isProper_reduction.mp h
+      simpa using nf_meshingSum (ih q (lt_reduction_left k A q r) hq)
+        (ih r (lt_reduction_right k A q r) hr) hm
+    · simpa [ordinalThreePow] using nf_addTerm_zero_left (nf_addTerm_zero_zero _) _
+    · simpa [nf_oadd_iff, nf_zero] using
+        ih q (lt_cutElimination q) (isProper_cutElimination.mp h)
 
 end PreProof
 

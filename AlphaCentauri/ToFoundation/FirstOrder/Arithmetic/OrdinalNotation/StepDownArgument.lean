@@ -60,6 +60,15 @@ lemma one_le_threePow (x : V) : 1 ≤ threePow x := by
     rw [threePow_succ]
     exact le_trans ih (le_mul_of_one_le_left (by simp) (by simp))
 
+lemma lt_threePow (x : V) : x < threePow x := by
+  induction x using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ x ih =>
+    rw [threePow_succ]
+    exact lt_of_le_of_lt (lt_iff_succ_le.mp ih)
+      (lt_mul_of_one_lt_left (lt_of_lt_of_le zero_lt_one (one_le_threePow x)) (by simp))
+
 lemma threePow_le_threePow (h : x ≤ y) : threePow x ≤ threePow y := by
   obtain ⟨d, rfl⟩ := exists_add_of_le h
   induction d using ISigma1.sigma1_succ_induction

@@ -26,7 +26,7 @@ namespace PreProof
 
 open EmbeddingData
 
-variable {c i n t A D p q r : V}
+variable {c i k m n s t A D p q r α Γ : V}
 
 /-! ## Rule tags of cuts -/
 
@@ -40,6 +40,12 @@ instance cutRule_definable : 𝚺ᴬ₁-Function₂ (cutRule : V → V → V) :=
   unfold cutRule
   apply definableFunction_ite (by definability) (by definability)
   definability
+
+lemma exists_cutRule_eq_cut (k A : V) : ∃ k', cutRule k A = RuleTag.cut k' A := by
+  unfold cutRule
+  split_ifs
+  · use k
+  · use 0
 
 /-- `r` is the tag of the rule introducing the existential formula `A`. -/
 def IsExistentialRuleOf (A r : V) : Prop := fstIdx r = 5 ∧ π₂ (sndIdx r) = A
@@ -194,6 +200,15 @@ instance lastStep_definable : 𝚺ᴬ₁-Function₁ (lastStep : V → V) := by
 lemma lastStep_node (t D p q : V) :
     lastStep (node t D p q) = lastStepStep (node t D p q) (lastStep p) (lastStep q) :=
   recursion_eq lastStepStep t D p q
+
+@[simp]
+lemma lastStep_accumulation (m s p : V) : lastStep (accumulation m s p) = s := by
+  simp [accumulation, lastStep_node, lastStepStep]
+
+@[simp]
+lemma lastStep_cut (k A p q : V) :
+    lastStep (cut k A p q) = identity (addTerm (ordinalTag p) 0 1) := by
+  simp [cut, lastStep_node, lastStepStep]
 
 /-! ## Immediate subproofs -/
 
@@ -393,6 +408,27 @@ lemma premise_eq_self (h : lastRule p = RuleTag.axiomLeaf) (n : V) : premise p n
   · rw [premiseAt, CourseOfValues.TreeRec.result_eq]
     simp [premiseAtStep, hstep]
 
+@[simp]
+lemma premise_axiomLeaf (α Γ n : V) : premise (axiomLeaf α Γ) n = axiomLeaf α Γ :=
+  premise_eq_self (by simp) n
+
+@[simp]
+lemma premise_accumulation (m s p n : V) : premise (accumulation m s p) n = p := by
+  have hne : lastRule (accumulation m s p) ≠ RuleTag.axiomLeaf := by
+    simp [RuleTag.axiomLeaf, RuleTag.accumulation]
+  rw [accumulation] at hne ⊢
+  rw [premise_node, premiseStep]
+  simp [hne]
+
+@[simp]
+lemma premise_cut (k A p q n : V) : premise (cut k A p q) n = if n = 1 then q else p := by
+  obtain ⟨k', hk'⟩ := exists_cutRule_eq_cut k A
+  have hne : lastRule (cut k A p q) ≠ RuleTag.axiomLeaf := by
+    simp [hk', RuleTag.axiomLeaf, RuleTag.cut]
+  rw [cut] at hne ⊢
+  rw [premise_node, premiseStep]
+  split_ifs <;> simp_all
+
 /-! ## Local correctness -/
 
 open OrdinalNotation StepDownArgument
@@ -484,6 +520,101 @@ instance IsLocallyCorrectAt.definable : 𝚫ᴬ₁-Relation (IsLocallyCorrectAt 
 instance IsLocallyCorrect.definable : 𝚷ᴬ₁-Predicate (IsLocallyCorrect : V → Prop) := by
   unfold IsLocallyCorrect
   definability
+
+/-! ## Local correctness of axioms, accumulations and cuts -/
+
+lemma natBound_le_stepBase (p : V) : natBound (endSequent p) ≤ stepBase p := by
+  unfold stepBase
+  split_ifs
+  · rfl
+  · exact le_of_lt (lt_of_le_of_lt le_self_add (lt_threePow _))
+
+/-- A pre-proof whose last rule is the axiom rule is locally correct when its end-sequent is an
+axiom and its ordinal tag is at least `2`. -/
+lemma isLocallyCorrectAt_of_lastRule_eq_axiomLeaf (h : lastRule p = RuleTag.axiomLeaf)
+    (hΓ : IsAxiom (endSequent p)) (hα : Lt (oadd 0 1 0) (ordinalTag p)) (n : V) :
+    IsLocallyCorrectAt p n := by
+  have hp := premise_eq_self h n
+  simp [IsLocallyCorrectAt, IsCutCorrectAt, IsAccumulationCorrectAt, IsStepCorrectAt,
+    IsEndCorrectAt, h, hp, hΓ, hα, RuleTag.cutRank_of_ne, RuleTag.axiomLeaf, RuleTag.accumulation,
+    RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut, RuleTag.existential, RuleTag.universal]
+
+lemma isLocallyCorrectAt_axiomLeaf (h : IsProper (axiomLeaf α Γ)) (n : V) :
+    IsLocallyCorrectAt (axiomLeaf α Γ) n := by
+  obtain ⟨-, hΓ, -, hα⟩ := isProper_axiomLeaf.mp h
+  exact isLocallyCorrectAt_of_lastRule_eq_axiomLeaf (by simp) (by simpa using hΓ)
+    (by simpa using hα) n
+
+lemma isLocallyCorrectAt_accumulation (h : IsProper (accumulation m s p)) (n : V) :
+    IsLocallyCorrectAt (accumulation m s p) n := by
+  have hs := (isProper_accumulation.mp h).1
+  simp [IsLocallyCorrectAt, IsCutCorrectAt, IsAccumulationCorrectAt, IsStepCorrectAt,
+    IsEndCorrectAt, RuleTag.cutRank_of_ne, RuleTag.axiomLeaf, RuleTag.accumulation,
+    RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut, RuleTag.existential, RuleTag.universal,
+    hs.mono (natBound_le_stepBase _), endSequent_subset_accumulation]
+
+lemma isStepCorrectAt_of_shows (h₀ : lastRule p ≠ RuleTag.axiomLeaf)
+    (h₅ : fstIdx (lastRule p) ≠ 5)
+    (h : Shows (lastStep p) (addTerm (ordinalTag (premise p n)) 0 1) (stepBase p) (ordinalTag p)) :
+    IsStepCorrectAt p n := by
+  unfold IsStepCorrectAt
+  and_intros
+  · intro h'
+    exact absurd h' h₀
+  · intro h'
+    exact absurd h' h₅
+  · intro _ _
+    exact h
+
+lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
+    (h₀ : endSequent (premise p 0) ⊆ insert (complement A) (endSequent p))
+    (h₁ : endSequent (premise p 1) ⊆ insert A (endSequent p)) (n : V) : IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt
+  rw [h]
+  and_intros
+  all_goals first
+    | (intro h'; simp [RuleTag.cut, RuleTag.axiomLeaf, RuleTag.accumulation] at h')
+    | (intro _ _ h'; simp [RuleTag.cut, RuleTag.disjunction, RuleTag.conjunction,
+        RuleTag.universal] at h')
+    | (intro k' _ A' _ h'
+       obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using h'
+       exact ⟨h₀, h₁⟩)
+    | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential] at h')
+
+lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
+    IsLocallyCorrectAt (cut k A p q) n := by
+  obtain ⟨-, hpq, hp, -⟩ := isProper_cut.mp h
+  obtain ⟨k', hk'⟩ := exists_cutRule_eq_cut k A
+  have hrank : k' ≤ k := by
+    have : RuleTag.cutRank (cutRule k A) ≤ k := by
+      unfold cutRule
+      split_ifs <;> simp
+    simpa [hk'] using this
+  have hsub₀ : endSequent p ⊆ insert (complement A) (endSequent (cut k A p q)) := by
+    intro x hx
+    rcases eq_or_ne x (complement A) with (rfl | hne)
+    · simp
+    · simp [hx, hne, mem_bitRemove_iff]
+  have hsub₁ : endSequent q ⊆ insert A (endSequent (cut k A p q)) := by
+    intro x hx
+    rcases eq_or_ne x A with (rfl | hne)
+    · simp
+    · simp [hx, hne, mem_bitRemove_iff]
+  have hid := (shows_identity (nf_addTerm_zero hp.nf_ordinalTag 1)).mono
+    (zero_le (a := stepBase (cut k A p q)))
+  have hstep : Shows (lastStep (cut k A p q)) (addTerm (ordinalTag (premise (cut k A p q) n)) 0 1)
+      (stepBase (cut k A p q)) (ordinalTag (cut k A p q)) := by
+    rcases eq_or_ne n 1 with (rfl | hn)
+    · simpa [← hpq] using hid
+    · simpa [hn] using hid
+  have hcut : IsCutCorrectAt (cut k A p q) n := by
+    rcases eq_or_ne n 1 with (rfl | hn) <;> simp [IsCutCorrectAt, *]
+  have hacc : IsAccumulationCorrectAt (cut k A p q) n := by
+    rcases eq_or_ne n 1 with (rfl | hn) <;> simp [IsAccumulationCorrectAt, *]
+  exact ⟨hcut, hacc,
+    isStepCorrectAt_of_shows (by simp [hk', RuleTag.axiomLeaf, RuleTag.cut]) (by simp [hk']) hstep,
+    isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk']) (by simpa using hsub₀)
+      (by simpa using hsub₁) n⟩
 
 end PreProof
 

@@ -23,7 +23,6 @@ variable {n : ℕ}
 
 /-- For `1 ≤ n`, `𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)` proves the totality of
 `ONote.fastGrowing (ONote.omegaTower n 1)`.
-- [Fre15, p. 2]
 - [Som95, Proposition 6.8] -/
 axiom ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ⊢
@@ -45,7 +44,6 @@ axiom ISigma.uniformReflection_of_fastGrowingTotal (hn : 2 ≤ n) :
 
 /-- For `1 ≤ n`, `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)` and the totality of
 `ONote.fastGrowing (ONote.omegaTower n 1)` are equivalent over `𝗜𝚺₁`.
-- [Fre15, p. 2, Theorem 3.12]
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_equiv_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ≊

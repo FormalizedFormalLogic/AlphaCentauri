@@ -19,7 +19,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {n : ℕ} {o : ONote}
 
 /-- For `1 ≤ n` and `o < ONote.omegaTower n 1`, `𝗜𝚺 n` proves the totality of `ONote.fastGrowing o`.
-- [Som95, Proposition 5.1, Lemma 5.5, Theorem 4.1] -/
+- [Som95, Proposition 5.1] -/
 axiom ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONote.omegaTower n 1) :
     𝗜𝚺 n ⊢ isProvablyTotal (fastGrowingGraph o)
 

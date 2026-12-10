@@ -60,12 +60,12 @@ axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n : ℕ) (hn : 1 �
 
 /-- The provably total functions of `𝗜𝚺 n`, for `1 ≤ n`, are the extended
 Grzegorczyk class of `ONote.omegaTower n 1`.
-- [Som95, Lemma 4.2, Proposition 6.4, Corollary 6.6] -/
+- [Som95, Corollary 6.6] -/
 axiom provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
 
 /-- For `1 ≤ n`, `ONote.fastGrowing (ONote.omegaTower n 1)` is not provably total in `𝗜𝚺 n`.
-- [Som95, Corollary 6.6] -/
+- [Som95, Proposition 5.1] -/
 theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
     ¬(𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing (ONote.omegaTower n 1) (v 0) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -78,8 +78,7 @@ theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
 
 /-- The provably total functions of `𝗣𝗔` are the union of the extended Grzegorczyk
 classes of `ONote.omegaTower n 1`.
-- [BW87, Theorem 3, Theorem 5]
-- [Som95, Corollary 6.6] -/
+- [BW87, Theorem 3, Theorem 5] -/
 theorem provablyTotalFunctions_Peano :
     𝗣𝗔.provablyTotalFunctions k = ⋃ n, ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k := by
   ext f
@@ -98,7 +97,7 @@ theorem provablyTotalFunctions_Peano :
     exact ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ n)) k hn
 
 /-- `ONote.fastGrowingε₀` is not provably total in `𝗣𝗔`.
-- [BW87, Theorem 5] -/
+- [BW87, p. 180] -/
 theorem not_provablyTotal_fastGrowingε₀_Peano :
     ¬𝗣𝗔.ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowingε₀ (v 0) := by
   have : 𝗕𝚺₁ ⪯ 𝗣𝗔 := BSigma_weakerThan_ISigma.trans inferInstance

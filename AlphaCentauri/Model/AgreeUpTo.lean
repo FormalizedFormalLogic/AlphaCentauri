@@ -192,7 +192,6 @@ private lemma exists_eval_iff {ξ n} {φ : Semiformula ℒₒᵣ ξ n} (hφ : �
 /-- If `M` and `N` agree up to `e` and `e'` via `f`, then for each `𝚫ᴬ₀` formula
 `θ` there is a standard `m` such that `M ⊧ θ(d)` iff `N ⊧ θ(f d)` whenever
 `(d i + 2) ^ m ≤ e` for all `i`.
-- [FRW13, Definition 3.9]
 - [DP82, Proposition 1] -/
 theorem evalb_iff {k : ℕ} (θ : 𝚺ᴬ₀.Semisentence k) :
     ∃ m : ℕ, ∀ d : Fin k → Set.Iic e, (∀ i, ((d i : M) + 2) ^ m ≤ e) →

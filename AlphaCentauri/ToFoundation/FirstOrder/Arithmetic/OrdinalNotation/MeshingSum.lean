@@ -63,9 +63,6 @@ instance lastExponent_defined : 𝚺ᴬ₁-Function₁ (lastExponent : V → V) 
 instance lastExponent_definable : 𝚺ᴬ₁-Function₁ (lastExponent : V → V) :=
   lastExponent_defined.to_definable
 
-instance lastExponent_definable' (Γ m) : Γᴬ_[m + 1]-Function₁ (lastExponent : V → V) :=
-  .of_sigmaOne lastExponent_definable
-
 attribute [irreducible] lastExponent
 
 lemma lastExponent_of_tail_eq_zero (h : tail c = 0) : lastExponent c = exponent c := by
@@ -158,8 +155,7 @@ noncomputable def meshingSumConstruction : CourseOfValues.Construction V meshing
 and the first of them is merged with the last of `α` if their exponents agree. -/
 noncomputable def meshingSum (α β : V) : V := meshingSumConstruction.result ![β] α
 
-lemma meshingSum_eq (α β : V) :
-    meshingSum α β = meshingSumAux α β (meshingSum (tail α) β) := by
+lemma meshingSum_eq (α β : V) : meshingSum α β = meshingSumAux α β (meshingSum (tail α) β) := by
   let C : CourseOfValues.Construction V meshingSumBlueprint := meshingSumConstruction
   change C.result ![β] α = meshingSumAux α β (C.result ![β] (tail α))
   rw [C.result_eq]
@@ -178,9 +174,6 @@ instance meshingSum_defined : 𝚺ᴬ₁-Function₂ (meshingSum : V → V → V
 
 instance meshingSum_definable : 𝚺ᴬ₁-Function₂ (meshingSum : V → V → V) :=
   meshingSum_defined.to_definable
-
-instance meshingSum_definable' (Γ m) : Γᴬ_[m + 1]-Function₂ (meshingSum : V → V → V) :=
-  .of_sigmaOne meshingSum_definable
 
 attribute [irreducible] meshingSum
 
@@ -260,22 +253,6 @@ end meshingSum
 
 section stepDown
 
-lemma stepDown_oadd_eq_oaddPred (hk : k ≠ 0) (n e : V) :
-    stepDown n (oadd e k 0) = oaddPred e k (stepDown n (oadd e 1 0)) := by
-  rcases eq_or_ne e 0 with (rfl | he)
-  · rw [stepDown_oadd_zero_zero hk, stepDown_oadd_zero_zero one_ne_zero, oaddPred_one]
-  rcases pi₁_fundamentalSequence_of_ne_zero (x := n) he with (h₁ | h₂)
-  · rw [stepDown_oadd_of_succ hk h₁, stepDown_oadd_of_succ one_ne_zero h₁, oaddPred_one]
-  · rw [stepDown_oadd_of_limit hk h₂, stepDown_oadd_of_limit one_ne_zero h₂, oaddPred_one]
-
-lemma exponent_ne_of_lt_oadd (hc : c ≠ 0) (h : Lt c (oadd e 1 0)) : exponent c ≠ e := by
-  intro he
-  rcases (lt_iff hc (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
-  · exact Lt.irrefl _ (by simpa [he] using h)
-  · have := coefficient_pos c
-    simp_all
-  · simp at h
-
 lemma stepDown_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) (hβ₀ : β ≠ 0) (n : V) :
     stepDown n (meshingSum α β) = meshingSum α (stepDown n β) := by
   induction α using ISigma1.pi1_order_induction
@@ -290,19 +267,33 @@ lemma stepDown_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) (hβ₀
       by_cases he : exponent α = exponent β
       · rw [meshingSum_of_exponent_eq hα₀ ht hβ₀ he]
         rcases eq_or_ne (tail β) 0 with (htβ | htβ)
-        · rw [htβ, stepDown_oadd_eq_oaddPred (by simp [hk])]
+        · have hpred {j : V} (hj : j ≠ 0) : stepDown n (oadd (exponent α) j 0) =
+              oaddPred (exponent α) j (stepDown n (oadd (exponent α) 1 0)) := by
+            rcases eq_or_ne (exponent α) 0 with (he₀ | he₀)
+            · rw [he₀, stepDown_oadd_zero_zero hj, stepDown_oadd_zero_zero one_ne_zero,
+                oaddPred_one]
+            rcases pi₁_fundamentalSequence_of_ne_zero (x := n) he₀ with (h₁ | h₂)
+            · rw [stepDown_oadd_of_succ hj h₁, stepDown_oadd_of_succ one_ne_zero h₁, oaddPred_one]
+            · rw [stepDown_oadd_of_limit hj h₂, stepDown_oadd_of_limit one_ne_zero h₂, oaddPred_one]
+          rw [htβ, hpred (by simp [hk])]
           have hβ' : β = oadd (exponent α) (coefficient β) 0 := by
             rw [he, ← htβ, oadd_exponent_coefficient_tail hβ₀]
-          conv_rhs => rw [hβ', stepDown_oadd_eq_oaddPred hk']
+          conv_rhs => rw [hβ', hpred hk']
           obtain ⟨Y, hY⟩ : ∃ Y, Y = stepDown n (oadd (exponent α) 1 0) := ⟨_, rfl⟩
           rw [← hY]
           have hYα : Y = 0 ∨ exponent Y ≠ exponent α := by
             rcases eq_or_ne Y 0 with (hY₀ | hY₀)
             · exact Or.inl hY₀
             right
-            apply exponent_ne_of_lt_oadd hY₀
-            rw [hY]
-            exact ((nf_oadd_iff.mpr ⟨hα.fst, nf_zero, Or.inl rfl⟩).stepDown (by simp) n).2
+            intro hYe
+            have hlt : Lt Y (oadd (exponent α) 1 0) := by
+              rw [hY]
+              exact ((nf_oadd_iff.mpr ⟨hα.fst, nf_zero, Or.inl rfl⟩).stepDown (by simp) n).2
+            rcases (lt_iff hY₀ (oadd_ne_zero _ _ _)).mp hlt with (h' | ⟨-, h' | ⟨-, h'⟩⟩)
+            · exact Lt.irrefl _ (by simpa [hYe] using h')
+            · rw [coefficient_oadd _ _ one_ne_zero] at h'
+              exact not_lt.mpr (pos_iff_one_le.mp (coefficient_pos Y)) h'
+            · simp at h'
           have hk₁ : coefficient α + coefficient β ≠ 1 := by
             intro h'
             have := pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk')
@@ -345,7 +336,9 @@ lemma stepDown_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) (hβ₀
         stepDown_oadd_of_ne_zero hk (meshingSum_ne_zero ht β),
         ih _ (tail_lt hα₀) hα.snd (h.tail ht)]
 
-/-- [Fre15, Lemma 4.3] -/
+/-- If `α` meshes with `β` and $\beta \searrow_n \gamma$, then
+$\alpha + \beta \searrow_n \alpha + \gamma$.
+- [Fre15, Lemma 4.3] -/
 lemma StepsDown.meshingSum (h : StepsDown n β γ) (hα : NF α) (hβ : NF β) (hm : Meshes α β) :
     StepsDown n (meshingSum α β) (meshingSum α γ) := by
   have hP : 𝚺ᴬ₁-Predicate fun i : V ↦ stepDownIterate n β i = γ := by definability
@@ -367,7 +360,8 @@ lemma StepsDown.meshingSum (h : StepsDown n β γ) (hα : NF α) (hβ : NF β) (
       obtain ⟨hnf, hle⟩ := hβ.stepDownIterate n j
       rw [stepDownIterate_succ, ih (le_trans (by simp) hj), stepDownIterate_succ,
         stepDown_meshingSum hα hnf (hm.of_eq_or_lt hle) hjβ]
-  exact ⟨i, by rw [key i le_rfl, hi]⟩
+  use i
+  rw [key i le_rfl, hi]
 
 end stepDown
 

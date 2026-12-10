@@ -39,7 +39,7 @@ lemma vecAppend_nil (r : V) : vecAppend 0 r = r := by
 lemma vecAppend_adjoin (x v r : V) : vecAppend (x ∷ v) r = x ∷ vecAppend v r := by
   simp [vecAppend, VecAppend.construction]
 
-def _root_.FFL.FirstOrder.Arithmetic.vecAppendDef : 𝚺ᴬ₁.Semisentence 3 :=
+def vecAppendDef : 𝚺ᴬ₁.Semisentence 3 :=
   VecAppend.blueprint.resultDef
 
 instance vecAppend_defined : 𝚺ᴬ₁-Function₂ (vecAppend : V → V → V) via vecAppendDef :=
@@ -50,7 +50,7 @@ instance vecAppend_definable : 𝚺ᴬ₁-Function₂ (vecAppend : V → V → V
 
 @[simp]
 lemma vecAppend_singleton (x r : V) : vecAppend ?[x] r = x ∷ r := by
-  simp [vecAppend_adjoin]
+  simp
 
 lemma vecAppend_eq_zero_iff {v r : V} : vecAppend v r = 0 ↔ v = 0 ∧ r = 0 := by
   rcases nil_or_adjoin v with (rfl | ⟨x, v, rfl⟩) <;> simp

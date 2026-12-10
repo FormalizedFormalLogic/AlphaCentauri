@@ -4,9 +4,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing.Recur
 
 /-!
 # Monotonicity of the fast-growing hierarchy in models of $\mathsf{I}\Sigma_1$
-
-The run of the machine `FastGrowing.step` on a smaller argument is simulated step by step by the
-run on a larger one.
 -/
 
 @[expose] public section
@@ -19,9 +16,9 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
 
-namespace FastGrowing
+variable {s t e f c d n x y X Y K α β β' k k' : V}
 
-variable {s t e f x y α β β' k k' : V}
+namespace FastGrowing
 
 section embeds
 
@@ -122,10 +119,8 @@ lemma embeds_adjoin_iff :
     Embeds (e ∷ s) (f ∷ t) ↔ (EntryLE e f ∧ Embeds s t) ∨ Embeds (e ∷ s) t := by
   unfold Embeds
   rw [embedsIndicator_eq]
-  by_cases h : (EntryLE e f ∧ embedsIndicator s t = 1) ∨ embedsIndicator (e ∷ s) t = 1
-  · simp [embedsAux, h]
-  · simp only [embedsAux, adjoin_ne_zero, ↓reduceIte, fstIdx_adjoin, sndIdx_adjoin, h]
-    simp
+  by_cases h : (EntryLE e f ∧ embedsIndicator s t = 1) ∨ embedsIndicator (e ∷ s) t = 1 <;>
+    simp [embedsAux, h]
 
 lemma Embeds.adjoin_right (h : Embeds s t) (f : V) : Embeds s (f ∷ t) := by
   rcases nil_or_adjoin s with (rfl | ⟨e, s, rfl⟩)
@@ -196,13 +191,6 @@ lemma dominates_step_of_stepsDown (hxy : x ≤ y) (hk : 1 ≤ k) (hy : 1 ≤ y) 
   · rw [e]
     exact key 1 le_rfl
 
-lemma stepsDown_stepDown_of_limit (hα : NF α) (hxy : x ≤ y) (h : π₁ fundamentalSequence x α = 2) :
-    StepsDown y (stepDown y α) (stepDown x α) := by
-  have hα₀ : α ≠ 0 := by
-    rintro rfl
-    simp [fundamentalSequence_zero] at h
-  exact (stepsDown_stepDown_of_le hα hxy).stepDown (hα.stepDown hα₀ x).2.ne.symm
-
 lemma dominates_step_of_entryLE {kL kR : V} (hxy : x ≤ y) (hkk : kL ≤ kR) (hα : NF α)
     (h : Embeds s t) : Dominates (step ⟪⟪α, kL⟫ ∷ s, x⟫) (step ⟪⟪α, kR⟫ ∷ t, y⟫) := by
   rcases zero_or_succ kL with (rfl | ⟨k, rfl⟩)
@@ -230,8 +218,8 @@ lemma dominates_step_of_entryLE {kL kR : V} (hxy : x ≤ y) (hkk : kL ≤ kR) (h
         · obtain rfl : x = 0 := by simpa using hxy
           exact absurd rfl hab
         · exact pos_iff_one_le.mp (pos_iff_ne_zero.mpr hy)
-      exact dominates_of_stepsDown hxy le_rfl hy hd hab
-        (stepsDown_stepDown_of_limit hα hxy h₂) hrest
+      have hsd := (stepsDown_stepDown_of_le hα hxy).stepDown (hα.stepDown hα₀ x).2.ne.symm
+      exact dominates_of_stepsDown hxy le_rfl hy hd hab hsd hrest
 
 lemma dominates_step (h : Dominates ⟪s, x⟫ ⟪t, y⟫) (ht : t ≠ 0) :
     Dominates ⟪s, x⟫ (step ⟪t, y⟫) ∨ Dominates (step ⟪s, x⟫) (step ⟪t, y⟫) := by
@@ -253,46 +241,42 @@ lemma dominates_step (h : Dominates ⟪s, x⟫ ⟪t, y⟫) (ht : t ≠ 0) :
   · left
     exact dominates_step_of_stepsDown hxy hk hy hβ hne hsd he
 
-variable {c d X Y : V}
-
-lemma exists_run_dominates (h : Dominates c d) (N : V) :
-    ∃ m ≤ N, Dominates (run c m) (run d N) := by
-  induction N using ISigma1.sigma1_succ_induction
-  · definability
-  case zero =>
-    use 0
-    simpa using h
-  case succ N ih =>
-    obtain ⟨m, hm, hd⟩ := ih
-    rw [← pair_unpair (run c m), ← pair_unpair (run d N)] at hd
-    by_cases ht : π₁ (run d N) = 0
-    · use m
-      constructor
-      · exact le_trans hm (by simp)
-      · rw [run_succ, ← pair_unpair (run d N), ht, step_nil, ← pair_unpair (run c m), ← ht]
-        exact hd
-    · rcases dominates_step hd ht with (h' | h')
+/-- If `c` is dominated by `d` and `d` ends with `Y`, then `c` ends with some value at most `Y`. -/
+lemma Dominates.reaches (h : Dominates c d) (hd : Reaches d ⟪0, Y⟫) :
+    ∃ X ≤ Y, Reaches c ⟪0, X⟫ := by
+  have key (N : V) : ∃ m ≤ N, Dominates (run c m) (run d N) := by
+    induction N using ISigma1.sigma1_succ_induction
+    · definability
+    case zero =>
+      use 0
+      simpa using h
+    case succ N ih =>
+      obtain ⟨m, hm, hd⟩ := ih
+      rw [← pair_unpair (run c m), ← pair_unpair (run d N)] at hd
+      by_cases ht : π₁ (run d N) = 0
       · use m
         constructor
         · exact le_trans hm (by simp)
-        · rw [run_succ, ← pair_unpair (run d N), ← pair_unpair (run c m)]
-          exact h'
-      · use m + 1
-        constructor
-        · simpa using hm
-        · rw [run_succ, run_succ, ← pair_unpair (run d N), ← pair_unpair (run c m)]
-          exact h'
-
-/-- A dominated configuration ends no later and with no larger value. -/
-lemma Dominates.reaches (h : Dominates c d) (hd : Reaches d ⟪0, Y⟫) :
-    ∃ X ≤ Y, Reaches c ⟪0, X⟫ := by
+        · rw [run_succ, ← pair_unpair (run d N), ht, step_nil, ← pair_unpair (run c m), ← ht]
+          exact hd
+      · rcases dominates_step hd ht with (h' | h')
+        · use m
+          constructor
+          · exact le_trans hm (by simp)
+          · rw [run_succ, ← pair_unpair (run d N), ← pair_unpair (run c m)]
+            exact h'
+        · use m + 1
+          constructor
+          · simpa using hm
+          · rw [run_succ, run_succ, ← pair_unpair (run d N), ← pair_unpair (run c m)]
+            exact h'
   obtain ⟨N, hN⟩ := hd
-  obtain ⟨m, -, hm⟩ := exists_run_dominates h N
+  obtain ⟨m, -, hm⟩ := key N
   rw [hN] at hm
   simp only [Dominates, pi₂_pair, pi₁_pair] at hm
   obtain ⟨hXY, h₀ | ⟨β, s, β', k, t, -, h₀, -⟩⟩ := hm
   · use π₂ (run c m)
-    constructor
+    and_intros
     · exact hXY
     · use m
       have e := pair_unpair (run c m)
@@ -305,8 +289,6 @@ end dominates
 end FastGrowing
 
 open FastGrowing
-
-variable {x y Y n α β k k' : V}
 
 /-- $F_\alpha^k(x)$ is monotone in `x` and `k`.
 - [Fre15, Lemma 3.8] -/
@@ -345,7 +327,7 @@ lemma FastGrowing.total_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α)
 /-- If $K = F_\alpha(k)$ with $k \ge 3$ and `α` steps down at `k` to $\beta + 1$, then
 $F_\beta(k) < K$, and $F_\beta(k') < K$ for every $k' \le F_\beta(k)$.
 - [Fre15, Lemma 3.9] -/
-lemma FastGrowing.lt_of_stepsDown_succ {K : V} (hα : NF α) (hβ : NF β) (hk : 3 ≤ k)
+lemma FastGrowing.lt_of_stepsDown_succ (hα : NF α) (hβ : NF β) (hk : 3 ≤ k)
     (hsd : StepsDown k α (addTerm β 0 1)) (hK : FastGrowing α k K) :
     ∃ z < K, FastGrowing β k z ∧ ∀ k' ≤ z, ∃ y < K, FastGrowing β k' y := by
   have hsucc : NF (addTerm β 0 1) := by
@@ -359,7 +341,7 @@ lemma FastGrowing.lt_of_stepsDown_succ {K : V} (hα : NF α) (hβ : NF β) (hk :
   have hsd₁ : stepDown k (addTerm β 0 1) = β := by simp [stepDown, hfs]
   replace hZ := (fastGrowing_iff_of_succ (by simp [hfs])).mp hZ
   rw [hsd₁] at hZ
-  obtain ⟨X, hXZ, hX⟩ := FastGrowingIterate.mono hβ le_rfl 
+  obtain ⟨X, hXZ, hX⟩ := FastGrowingIterate.mono hβ le_rfl
     (show 0 + 1 + 1 + 1 ≤ k by rwa [zero_add, one_add_one_eq_two, two_add_one_eq_three]) hZ
   obtain ⟨z₁, h₁, hX⟩ := fastGrowingIterate_succ_iff.mp hX
   obtain ⟨z₂, h₂, hX⟩ := fastGrowingIterate_succ_iff.mp hX

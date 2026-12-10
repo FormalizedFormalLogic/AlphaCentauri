@@ -18,7 +18,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
 
-variable {n m e k b c d α β γ : V}
+variable {n m e k l b c d α β γ : V}
 
 section stepDown
 
@@ -117,17 +117,14 @@ instance stepDownIterate_definable : 𝚺ᴬ₁-Function₃ (stepDownIterate : V
 lemma stepDownIterate_one (n α : V) : stepDownIterate n α 1 = stepDown n α := by
   simpa using stepDownIterate_succ n α 0
 
-/-- [Fre15, Lemma 4.2] -/
+/-- $\mathrm{Fund}(\alpha, n, i + j) = \mathrm{Fund}(\mathrm{Fund}(\alpha, n, i), n, j)$.
+- [Fre15, Lemma 4.2] -/
 lemma stepDownIterate_add (n α i j : V) :
     stepDownIterate n α (i + j) = stepDownIterate n (stepDownIterate n α i) j := by
   induction j using ISigma1.sigma1_succ_induction
   · definability
   case zero => simp
   case succ j ih => rw [← add_assoc, stepDownIterate_succ, ih, stepDownIterate_succ]
-
-lemma stepDownIterate_succ' (n α i : V) :
-    stepDownIterate n α (i + 1) = stepDownIterate n (stepDown n α) i := by
-  rw [add_comm, stepDownIterate_add, stepDownIterate_one]
 
 @[simp]
 lemma stepDownIterate_zero_left (n i : V) : stepDownIterate n 0 i = 0 := by
@@ -150,26 +147,31 @@ instance stepsDown_definable : 𝚺ᴬ₁-Relation₃ (StepsDown : V → V → V
   definability
 
 @[refl]
-lemma StepsDown.refl (n α : V) : StepsDown n α α := ⟨0, by simp⟩
+lemma StepsDown.refl (n α : V) : StepsDown n α α := by
+  use 0
+  simp
 
-lemma StepsDown.of_eq (h : α = β) (n : V) : StepsDown n α β := h ▸ StepsDown.refl n α
-
-/-- [Fre15, Lemma 4.2] -/
+/-- The relation $\searrow_n$ is transitive.
+- [Fre15, Lemma 4.2] -/
 lemma StepsDown.trans (h₁ : StepsDown n α β) (h₂ : StepsDown n β γ) : StepsDown n α γ := by
   obtain ⟨i, rfl⟩ := h₁
   obtain ⟨j, rfl⟩ := h₂
-  exact ⟨i + j, stepDownIterate_add n α i j⟩
+  use i + j
+  exact stepDownIterate_add n α i j
+
+lemma stepsDown_stepDown (n α : V) : StepsDown n α (stepDown n α) := by
+  use 1
+  exact stepDownIterate_one n α
 
 lemma StepsDown.of_stepDown (h : StepsDown n (stepDown n α) β) : StepsDown n α β :=
-  StepsDown.trans ⟨1, stepDownIterate_one n α⟩ h
-
-lemma stepsDown_stepDown (n α : V) : StepsDown n α (stepDown n α) := ⟨1, stepDownIterate_one n α⟩
+  (stepsDown_stepDown n α).trans h
 
 lemma StepsDown.stepDown (h : StepsDown n α β) (hne : α ≠ β) : StepsDown n (stepDown n α) β := by
   obtain ⟨i, rfl⟩ := h
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp at hne
-  · exact ⟨i, (stepDownIterate_succ' n α i).symm⟩
+  · use i
+    rw [add_comm, stepDownIterate_add, stepDownIterate_one]
 
 lemma StepsDown.ne_zero (h : StepsDown n α β) (hne : α ≠ β) : α ≠ 0 := by
   rintro rfl
@@ -197,7 +199,8 @@ lemma StepsDown.oadd (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
         exact hmin j (lt_of_lt_of_le (by simp) hj) (by rw [h0, ← hzero, hi])
       rw [stepDownIterate_succ, ih (le_trans (by simp) hj), stepDownIterate_succ,
         stepDown_oadd_of_ne_zero hk hjb]
-  exact ⟨i, by rw [key i le_rfl, hi]⟩
+  use i
+  rw [key i le_rfl, hi]
 
 lemma StepsDown.oaddPred (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
     StepsDown n (oaddPred e k b) (oaddPred e k c) := by
@@ -237,8 +240,7 @@ noncomputable def stepDownMeasureConstruction :
   val v c T := stepDownMeasureAux (v 0) c (znth T (exponent c)) (znth T (tail c))
   val_defined := .mk fun w ↦ by simp [stepDownMeasureBlueprint]
 
-/-- The value of the Cantor normal form of `c` with $\omega$ replaced by $2^{n + 1}$, which
-`stepDown n` decreases. -/
+/-- The value of the Cantor normal form coded by `c` with $\omega$ replaced by $2^{n + 1}$. -/
 noncomputable def stepDownMeasure (n c : V) : V := stepDownMeasureConstruction.result ![n] c
 
 lemma stepDownMeasure_eq (n c : V) : stepDownMeasure n c =
@@ -272,57 +274,51 @@ lemma stepDownMeasure_oadd (hk : k ≠ 0) (n e a : V) : stepDownMeasure n (oadd 
     Exp.exp ((n + 1) * stepDownMeasure n e) * k + stepDownMeasure n a := by
   simp [stepDownMeasure_eq n (oadd e k a), stepDownMeasureAux, coefficient_oadd _ _ hk]
 
-lemma stepDownMeasure_oaddPred (n e j t : V) : stepDownMeasure n (oaddPred e (j + 1) t) =
-    Exp.exp ((n + 1) * stepDownMeasure n e) * j + stepDownMeasure n t := by
-  rcases eq_or_ne j 0 with (rfl | hj)
-  · simp [oaddPred_one]
-  · rw [oaddPred_of_ne_one (by simpa using hj), add_tsub_cancel_right, stepDownMeasure_oadd hj]
-
-lemma stepDownMeasure_stepDown_oadd_lt {j a : V}
-    (he : e ≠ 0 → stepDownMeasure n (stepDown n e) < stepDownMeasure n e)
-    (ha : a ≠ 0 → stepDownMeasure n (stepDown n a) < stepDownMeasure n a) :
-    stepDownMeasure n (stepDown n (oadd e (j + 1) a)) <
-      stepDownMeasure n (oadd e (j + 1) a) := by
-  set E := Exp.exp ((n + 1) * stepDownMeasure n e)
-  rw [stepDownMeasure_oadd (by simp)]
-  rcases eq_or_ne a 0 with (rfl | ha₀)
-  · have key {t : V} (ht : stepDownMeasure n t < E) :
-        stepDownMeasure n (oaddPred e (j + 1) t) < E * (j + 1) + stepDownMeasure n 0 := by
-      rw [stepDownMeasure_oaddPred, stepDownMeasure_zero, add_zero, mul_add_one]
-      exact add_lt_add_of_le_of_lt le_rfl ht
-    rcases eq_or_ne e 0 with (rfl | he₀)
-    · rw [stepDown_oadd_zero_zero (by simp)]
-      apply key
-      simp [E]
-    have hlt := he he₀
-    rcases pi₁_fundamentalSequence_of_ne_zero (x := n) he₀ with (h₁ | h₂)
-    · rw [stepDown_oadd_of_succ (by simp) h₁]
-      apply key
-      rw [stepDownMeasure_oadd (by simp), stepDownMeasure_zero, add_zero]
-      have : Exp.exp ((n + 1) * stepDownMeasure n (stepDown n e)) * (n + 1) <
-          Exp.exp ((n + 1) * stepDownMeasure n (stepDown n e) + (n + 1)) := by
-        rw [exp_add]
-        exact (mul_lt_mul_iff_right₀ (exp_pos _)).mpr (lt_exp _)
-      apply lt_of_lt_of_le this
-      apply exp_monotone_le.mpr
-      rw [← mul_add_one]
-      exact mul_le_mul_of_nonneg_left (succ_le_iff_lt.mpr hlt) (by simp)
-    · rw [stepDown_oadd_of_limit (by simp) h₂]
-      apply key
-      rw [stepDownMeasure_oadd one_ne_zero, stepDownMeasure_zero, add_zero, mul_one]
-      apply exp_monotone.mpr
-      exact (mul_lt_mul_iff_right₀ (by simp)).mpr hlt
-  · rw [stepDown_oadd_of_ne_zero (by simp) ha₀, stepDownMeasure_oadd (by simp)]
-    simpa using ha ha₀
-
-lemma stepDownMeasure_stepDown_lt (n : V) {c : V} (hc : c ≠ 0) :
+lemma stepDownMeasure_stepDown_lt (n : V) (hc : c ≠ 0) :
     stepDownMeasure n (stepDown n c) < stepDownMeasure n c := by
   induction c using ISigma1.sigma1_order_induction
   · definability
   case ind c ih =>
     obtain ⟨j, hj⟩ := (zero_or_succ (coefficient c)).resolve_left (coefficient_pos c).ne'
+    have he := ih _ (exponent_lt hc)
+    have ha := ih _ (tail_lt hc)
     rw [← oadd_exponent_coefficient_tail hc, hj]
-    exact stepDownMeasure_stepDown_oadd_lt (ih _ (exponent_lt hc)) (ih _ (tail_lt hc))
+    generalize exponent c = e at he ⊢
+    generalize tail c = a at ha ⊢
+    set E := Exp.exp ((n + 1) * stepDownMeasure n e)
+    rw [stepDownMeasure_oadd (by simp)]
+    rcases eq_or_ne a 0 with (rfl | ha₀)
+    · have key {t : V} (ht : stepDownMeasure n t < E) :
+          stepDownMeasure n (oaddPred e (j + 1) t) < E * (j + 1) + stepDownMeasure n 0 := by
+        rcases eq_or_ne j 0 with (rfl | hj)
+        · simpa [oaddPred_one] using ht
+        rw [oaddPred_of_ne_one (by simpa using hj), add_tsub_cancel_right, stepDownMeasure_oadd hj,
+          stepDownMeasure_zero, add_zero, mul_add_one]
+        exact add_lt_add_of_le_of_lt le_rfl ht
+      rcases eq_or_ne e 0 with (rfl | he₀)
+      · rw [stepDown_oadd_zero_zero (by simp)]
+        apply key
+        simp [E]
+      replace he := he he₀
+      rcases pi₁_fundamentalSequence_of_ne_zero (x := n) he₀ with (h₁ | h₂)
+      · rw [stepDown_oadd_of_succ (by simp) h₁]
+        apply key
+        rw [stepDownMeasure_oadd (by simp), stepDownMeasure_zero, add_zero]
+        have : Exp.exp ((n + 1) * stepDownMeasure n (stepDown n e)) * (n + 1) <
+            Exp.exp ((n + 1) * stepDownMeasure n (stepDown n e) + (n + 1)) := by
+          rw [exp_add]
+          exact (mul_lt_mul_iff_right₀ (exp_pos _)).mpr (lt_exp _)
+        apply lt_of_lt_of_le this
+        apply exp_monotone_le.mpr
+        rw [← mul_add_one]
+        exact mul_le_mul_of_nonneg_left (succ_le_iff_lt.mpr he) (by simp)
+      · rw [stepDown_oadd_of_limit (by simp) h₂]
+        apply key
+        rw [stepDownMeasure_oadd one_ne_zero, stepDownMeasure_zero, add_zero, mul_one]
+        apply exp_monotone.mpr
+        exact (mul_lt_mul_iff_right₀ (by simp)).mpr he
+    · rw [stepDown_oadd_of_ne_zero (by simp) ha₀, stepDownMeasure_oadd (by simp)]
+      simpa using ha ha₀
 
 /-- Repeated step-downs at a fixed argument reach zero.
 - [Fre15, Lemma 4.7] -/
@@ -344,47 +340,39 @@ lemma stepsDown_zero (n α : V) : StepsDown n α 0 := by
       rw [stepDownIterate_succ, ← add_assoc, add_right_comm]
       exact le_trans (add_le_add h' le_rfl) h
   rcases key (stepDownMeasure n α + 1) with (h | h)
-  · exact ⟨_, h⟩
+  · use stepDownMeasure n α + 1
   · exact absurd h (not_le.mpr (lt_of_lt_of_le (lt_add_one _) le_add_self))
 
 end measure
 
 section bachmann
 
-/-- [Fre15, Lemma 4.5] -/
-lemma stepsDown_oadd_coefficient {δ l : V} (hl : l ≠ 0) (hlk : l ≤ k) :
-    StepsDown n (oadd δ k 0) (oadd δ l 0) := by
-  have step (j : V) (hj : j ≠ 0) : StepsDown n (oadd δ (j + 1) 0) (oadd δ j 0) := by
+/-- $\omega^e \cdot k \searrow_n \omega^e \cdot l$ for $0 < l \le k$.
+- [Fre15, Lemma 4.5] -/
+lemma stepsDown_oadd_coefficient (hl : l ≠ 0) (hlk : l ≤ k) :
+    StepsDown n (oadd e k 0) (oadd e l 0) := by
+  have step (j : V) (hj : j ≠ 0) : StepsDown n (oadd e (j + 1) 0) (oadd e j 0) := by
     apply StepsDown.of_stepDown
-    rcases eq_or_ne δ 0 with (rfl | hδ)
+    rcases eq_or_ne e 0 with (rfl | he)
     · rw [stepDown_oadd_zero_zero (by simp), oaddPred_of_ne_one (by simpa using hj),
         add_tsub_cancel_right]
-    obtain ⟨T, hT⟩ : ∃ T, stepDown n (oadd δ (j + 1) 0) = oaddPred δ (j + 1) T := by
-      rcases pi₁_fundamentalSequence_of_ne_zero (x := n) hδ with (h₁ | h₂)
-      · exact ⟨_, stepDown_oadd_of_succ (by simp) h₁⟩
-      · exact ⟨_, stepDown_oadd_of_limit (by simp) h₂⟩
+    obtain ⟨T, hT⟩ : ∃ T, stepDown n (oadd e (j + 1) 0) = oaddPred e (j + 1) T := by
+      rcases pi₁_fundamentalSequence_of_ne_zero (x := n) he with (h₁ | h₂)
+      · use oadd (stepDown n e) (n + 1) 0
+        exact stepDown_oadd_of_succ (by simp) h₁
+      · use oadd (stepDown n e) 1 0
+        exact stepDown_oadd_of_limit (by simp) h₂
     rw [hT, oaddPred_of_ne_one (by simpa using hj), add_tsub_cancel_right]
-    exact (stepsDown_zero n T).oadd hj δ
-  have key (i : V) : StepsDown n (oadd δ (l + i) 0) (oadd δ l 0) := by
+    exact (stepsDown_zero n T).oadd hj e
+  have key (i : V) : StepsDown n (oadd e (l + i) 0) (oadd e l 0) := by
     induction i using ISigma1.sigma1_succ_induction
     · definability
-    case zero => simpa using StepsDown.refl n (oadd δ l 0)
+    case zero => simpa using StepsDown.refl n (oadd e l 0)
     case succ i ih =>
       rw [← add_assoc]
       exact (step _ (by simp [hl])).trans ih
   obtain ⟨i, rfl⟩ := exists_add_of_le hlk
   exact key i
-
-lemma stepsDown_oadd_one_stepDown (n γ : V) :
-    StepsDown n (oadd γ 1 0) (oadd (stepDown n γ) 1 0) := by
-  rcases eq_or_ne γ 0 with (rfl | hγ)
-  · rw [stepDown_zero]
-  rcases pi₁_fundamentalSequence_of_ne_zero (x := n) hγ with (h₁ | h₂)
-  · apply StepsDown.of_stepDown
-    rw [stepDown_oadd_of_succ one_ne_zero h₁, oaddPred_one]
-    exact stepsDown_oadd_coefficient one_ne_zero (by simp)
-  · rw [← oaddPred_one γ (oadd (stepDown n γ) 1 0), ← stepDown_oadd_of_limit one_ne_zero h₂]
-    exact stepsDown_stepDown n _
 
 /-- Step-downs lift to powers of $\omega$.
 - [Fre15, Lemma 4.4] -/
@@ -397,7 +385,17 @@ lemma StepsDown.omega_pow (h : StepsDown n β γ) :
     case zero => rw [stepDownIterate_zero]
     case succ i ih =>
       rw [stepDownIterate_succ]
-      exact ih.trans (stepsDown_oadd_one_stepDown n _)
+      apply ih.trans
+      generalize stepDownIterate n β i = γ
+      rcases eq_or_ne γ 0 with (rfl | hγ)
+      · rw [OrdinalNotation.stepDown_zero]
+      rcases pi₁_fundamentalSequence_of_ne_zero (x := n) hγ with (h₁ | h₂)
+      · apply StepsDown.of_stepDown
+        rw [stepDown_oadd_of_succ one_ne_zero h₁, oaddPred_one]
+        exact stepsDown_oadd_coefficient one_ne_zero (by simp)
+      · rw [← oaddPred_one γ (OrdinalNotation.oadd (OrdinalNotation.stepDown n γ) 1 0),
+          ← stepDown_oadd_of_limit one_ne_zero h₂]
+        exact stepsDown_stepDown n _
   obtain ⟨i, rfl⟩ := h
   exact key i
 
@@ -464,21 +462,6 @@ lemma StepsDown.eq_or_lt (h : StepsDown n α β) (hα : NF α) : β = α ∨ Lt 
   obtain ⟨i, rfl⟩ := h
   exact (hα.stepDownIterate n i).2
 
-lemma eq_or_lt_stepDown_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α) (hn : β ≤ n) :
-    β = stepDown n α ∨ Lt β (stepDown n α) := by
-  have hα₀ : α ≠ 0 := h.ne_zero
-  rcases pi₁_fundamentalSequence_of_ne_zero (x := n) hα₀ with (h₁ | h₂)
-  · exact (lt_of_fundamentalSequence_eq_succ hα (fundamentalSequence_eq_stepDown h₁) hβ h).symm
-  have h₂' : π₁ fundamentalSequence 0 α = 2 := by rw [pi₁_fundamentalSequence_eq 0 n, h₂]
-  obtain ⟨x, hx, hlt⟩ :=
-    exists_lt_fundamentalSequence_of_limit hα (fundamentalSequence_eq_stepDown h₂') hβ h
-  have hsd := (stepsDown_stepDown_of_le hα (le_trans hx hn)).stepDown
-    (hα.stepDown hα₀ x).2.ne.symm
-  right
-  rcases hsd.eq_or_lt (hα.stepDown hα₀ n).1 with (e | e)
-  · rwa [← e]
-  · exact Lt.trans hlt e
-
 /-- Every normal form `β` below a normal form `α` is reached from `α` by step-downs at any `n`
 at least the code of `β`. -/
 lemma stepsDown_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α) (hn : β ≤ n) : StepsDown n α β := by
@@ -489,15 +472,28 @@ lemma stepsDown_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α) (hn : β ≤ n)
     exact not_lt_zero β
   obtain ⟨i, hi, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 hP h₀
   rcases zero_or_succ i with (rfl | ⟨j, rfl⟩)
-  · simp only [stepDownIterate_zero] at hi
+  · rw [stepDownIterate_zero] at hi
     exact absurd h hi
   have hj : Lt β (stepDownIterate n α j) := not_not.mp <| hmin j (by simp)
   rw [stepDownIterate_succ] at hi
   use j + 1
   rw [stepDownIterate_succ]
-  rcases eq_or_lt_stepDown_of_lt (hα.stepDownIterate n j).1 hβ hj hn with (e | e)
-  · exact e.symm
-  · exact absurd e hi
+  obtain ⟨hγ, -⟩ := hα.stepDownIterate n j
+  generalize stepDownIterate n α j = γ at hγ hj hi ⊢
+  have hγ₀ : γ ≠ 0 := hj.ne_zero
+  rcases pi₁_fundamentalSequence_of_ne_zero (x := n) hγ₀ with (h₁ | h₂)
+  · rcases lt_of_fundamentalSequence_eq_succ hγ (fundamentalSequence_eq_stepDown h₁) hβ hj with
+      (e | e)
+    · exact absurd e hi
+    · exact e.symm
+  have h₂' : π₁ fundamentalSequence 0 γ = 2 := by rw [pi₁_fundamentalSequence_eq 0 n, h₂]
+  obtain ⟨x, hx, hlt⟩ :=
+    exists_lt_fundamentalSequence_of_limit hγ (fundamentalSequence_eq_stepDown h₂') hβ hj
+  have hsd := (stepsDown_stepDown_of_le hγ (le_trans hx hn)).stepDown
+    (hγ.stepDown hγ₀ x).2.ne.symm
+  rcases hsd.eq_or_lt (hγ.stepDown hγ₀ n).1 with (e | e)
+  · exact absurd (e ▸ hlt) hi
+  · exact absurd (Lt.trans hlt e) hi
 
 end lt
 

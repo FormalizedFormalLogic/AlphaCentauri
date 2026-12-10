@@ -28,6 +28,9 @@ accept:
 
 declaration:
   # The unproved statements themselves.
+  FFL.FirstOrder.Arithmetic.iterUniformReflection_one_equiv_iterCon:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.iterUniformReflection_one_equiv_iterCon
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_IParameterFree_Pi

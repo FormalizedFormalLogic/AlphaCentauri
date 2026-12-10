@@ -130,7 +130,7 @@ lemma union_range_iterCon_consistent_equiv_Conω :
 
 /-- For a $\Sigma_1$-sound `T`, the extension of `T` by all iterated consistency statements
 `Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T`.
-- [Lin97, Theorem 4(a)] -/
+- [Lin97, §4.1, Theorem 4(a)] -/
 theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
     T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
   have h₁ : T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by

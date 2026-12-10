@@ -352,6 +352,28 @@ private lemma tprovable_reflectionCore_rearrange {L C S E M R K Ψ X : Formula V
     U.internalize V ⊢ L ⋏ (C ⋏ S) 🡒 K 🡒 R 🡒 X := by
   cl_prover 256 [h₁, h₂, h₃, h₄]
 
+/-- The instance at `ρ` of the conjunction of the conjuncts of `ssnumsCode k` internally implies
+the entry conditions below `k`. -/
+lemma tprovable_subst_ssnumsConjuncts_imp_assignedEntries {k ρ : V}
+    (hρ : IsSemitermVec ℒₒᵣ (k + 3) 0 ρ) (hρ0 : ρ.[0] = ^&0)
+    (hρi : ∀ i < k, ρ.[i + 3] = ^&(i + 2)) :
+    U.internalize V ⊢ (⟨subst ℒₒᵣ ρ (^⋀ ssnumsConjuncts k),
+        (isSemisentence_qqConj_ssnumsConjuncts k).isSemiformula.subst hρ⟩ : Formula V ℒₒᵣ) 🡒
+      (⌜assignedEntriesDef.val⌝ : Semiformula V ℒₒᵣ 3).subst
+        ![𝕹 k, Semiterm.fvar 0, (assignment k).shift.shift] := by
+  apply tprovable_imp_assignedEntries
+  intro i hi
+  have h := provable_imp_subst_qqConj_nth (T := U) hρ (ssnumsConjuncts k)
+    (qqConj_semiformula.mp (isSemisentence_qqConj_ssnumsConjuncts k).isSemiformula) i
+    (by simpa using hi)
+  rw [nth_ssnumsConjuncts k i hi, subst_ssnumsConjunct hρ hi, hρ0, hρi i hi] at h
+  have htv : U.internalize V ⊢ tvF (Semiterm.fvar (i + 2)) (assignment k).shift.shift (^#i) := by
+    simpa [add_assoc, one_add_one_eq_two] using
+      TProof.shift! (TProof.shift! (tprovable_tvF_fvar_assignment (T := U) k i hi))
+  apply C_trans _ (tprovable_numeralEntry_imp_assignedEntry (Semiterm.fvar 0) _ _ i htv)
+  apply tprovable_iff_provable.mpr
+  simpa [Sentence.quote_eq] using h
+
 lemma provable_consistent_imp_uniformReflectionMatrix {k θ : V}
     (hq : (ℒₒᵣ).IsSemisentence k (^∀ θ)) (hθ : IsBounded θ) :
     Provable U (imp ℒₒᵣ ⌜U.consistent.val⌝
@@ -404,37 +426,15 @@ lemma provable_consistent_imp_uniformReflectionMatrix {k θ : V}
       nth_termShiftVec hρ₀.isUTerm hi₂, show i + 2 = i + 1 + 1 by rw [add_assoc]; norm_num,
       nth_adjoin_succ, nth_adjoin_succ, nth_termShiftVec hfk.isUTerm hi, nth_fvarVec k i hi,
       termShift_fvar, termShift_fvar]
-  have hCs : IsSemiformula ℒₒᵣ 0 (subst ℒₒᵣ ρ (^⋀ ssnumsConjuncts k)) := by
-    have := Φ.free.isSemiformula
-    rw [hΦ₂] at this
-    exact (IsSemiformula.and.mp (IsSemiformula.and.mp this).2).1
-  let Cj : Formula V ℒₒᵣ := ⟨_, hCs⟩
+  let Cj : Formula V ℒₒᵣ :=
+    ⟨_, (isSemisentence_qqConj_ssnumsConjuncts k).isSemiformula.subst hρ⟩
   have eΦ : Φ.free = (⌜lenDef.val⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 k, Semiterm.fvar 0] ⋏
       (Cj ⋏ (⌜(substsGraph ℒₒᵣ).val⌝ : Semiformula V ℒₒᵣ 3).subst
         ![Semiterm.fvar 1, Semiterm.fvar 0, 𝕹 (^∀ θ)]) := by
     ext
     rw [hΦ₂]
     simp [Cj, Sentence.quote_eq]
-  have hNE : ∀ i < k, U.internalize V ⊢ Cj 🡒 (⌜numeralEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst
-      ![Semiterm.fvar 0, 𝕹 i, Semiterm.fvar (i + 2)] := by
-    intro i hi
-    have h := provable_imp_subst_qqConj_nth (T := U) hρ (ssnumsConjuncts k) (by
-      intro j hj
-      rw [len_ssnumsConjuncts] at hj
-      rw [nth_ssnumsConjuncts k j hj]
-      exact (isSemisentence_ssnumsConjunct hj).isSemiformula) i (by simpa using hi)
-    rw [nth_ssnumsConjuncts k i hi, subst_ssnumsConjunct hρ hi, hρ0, hρi i hi] at h
-    apply tprovable_iff_provable.mpr
-    simpa [Cj, Sentence.quote_eq] using h
-  have hAE : U.internalize V ⊢ Cj 🡒
-      (⌜assignedEntriesDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 k, Semiterm.fvar 0, A] := by
-    apply tprovable_imp_assignedEntries
-    intro i hi
-    have htv : U.internalize V ⊢ tvF (Semiterm.fvar (i + 2)) A (^#i) := by
-      simpa [A, add_assoc, one_add_one_eq_two] using
-        TProof.shift! (TProof.shift! (tprovable_tvF_fvar_assignment (T := U) k i hi))
-    have := tprovable_numeralEntry_imp_assignedEntry (Semiterm.fvar 0) _ A i htv
-    exact C_trans (hNE i hi) this
+  have hAE := tprovable_subst_ssnumsConjuncts_imp_assignedEntries (U := U) hρ hρ0 hρi
   let P : Formula V ℒₒᵣ := (⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 0]
   let Q : Formula V ℒₒᵣ := (instFormula k (^∀ θ) hq.isSemiformula).shift
   have h₅ : U.internalize V ⊢ Φ.free 🡒

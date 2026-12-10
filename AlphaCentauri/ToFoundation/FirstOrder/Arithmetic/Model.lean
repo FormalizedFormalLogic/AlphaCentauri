@@ -37,6 +37,8 @@ open Arithmetic
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
+/-- In a model of $\mathsf{PA}^-$, the value of a term is at most a standard power of $b + 2$,
+where $b$ bounds the values of its variables. -/
 lemma exists_val_le_pow {ξ n} (t : Semiterm ℒₒᵣ ξ n) :
     ∃ k : ℕ, ∀ (b : M) (v : Fin n → M) (ε : ξ → M), (∀ i, v i ≤ b) → (∀ x, ε x ≤ b) →
       t.val v ε ≤ (b + 2) ^ k := by

@@ -77,46 +77,32 @@ omit [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] in
 private lemma pow_le_of_le {k l : ℕ} (hkl : k ≤ l) (he : (b + 2) ^ l ≤ e) : (b + 2) ^ k ≤ e :=
   (pow_le_pow_right₀ (one_le_two.trans le_add_self) hkl).trans he
 
-private lemma exists_map_val {ξ n} (t : Semiterm ℒₒᵣ ξ n) :
-    ∃ k : ℕ, ∀ (b : M) (v : Fin n → M) (ε : ξ → M), (∀ i, v i ≤ b) → (∀ x, ε x ≤ b) →
-      (b + 2) ^ k ≤ e →
-        t.val v ε ≤ (b + 2) ^ k ∧ h.map (t.val v ε) = t.val (h.map ∘ v) (h.map ∘ ε) := by
+private lemma map_val {ξ n} (t : Semiterm ℒₒᵣ ξ n) {v : Fin n → M} {ε : ξ → M}
+    (ht : t.val v ε ≤ e) :
+    h.map (t.val v ε) = t.val (h.map ∘ v) (h.map ∘ ε) := by
   induction t with
-  | bvar x =>
-    use 1
-    intro b v ε hv _ he
-    simpa using (hv x).trans le_self_add
-  | fvar x =>
-    use 1
-    intro b v ε _ hε he
-    simpa using (hε x).trans le_self_add
+  | bvar x => rfl
+  | fvar x => rfl
   | func f w ih =>
-    choose k hk using ih
-    obtain ⟨l, hl⟩ := Semiterm.exists_val_le_pow (M := M) (Semiterm.func f w)
-    use max l (Finset.univ.sup k)
-    intro b v ε hv hε he
-    have hw : ∀ i, (w i).val v ε ≤ e ∧
-        h.map ((w i).val v ε) = (w i).val (h.map ∘ v) (h.map ∘ ε) := by
-      intro i
-      have he' := pow_le_of_le ((Finset.le_sup (Finset.mem_univ i)).trans (le_max_right _ _)) he
-      obtain ⟨hi, hmap⟩ := hk i b v ε hv hε he'
-      exact ⟨hi.trans he', hmap⟩
-    have ht : (Semiterm.func f w).val v ε ≤ (b + 2) ^ max l (Finset.univ.sup k) :=
-      (hl b v ε hv hε).trans (pow_le_pow_right₀ (one_le_two.trans le_add_self) (le_max_left _ _))
-    constructor
-    · exact ht
-    replace ht := ht.trans he
     cases f with
     | zero => exact h.map_zero
     | one => exact h.map_one ht
     | add =>
       change h.map ((w 0).val v ε + (w 1).val v ε) =
         (w 0).val (h.map ∘ v) (h.map ∘ ε) + (w 1).val (h.map ∘ v) (h.map ∘ ε)
-      rw [h.map_add ht, (hw 0).2, (hw 1).2]
+      change (w 0).val v ε + (w 1).val v ε ≤ e at ht
+      rw [h.map_add ht, ih 0 (le_self_add.trans ht), ih 1 (le_add_self.trans ht)]
     | mul =>
       change h.map ((w 0).val v ε * (w 1).val v ε) =
         (w 0).val (h.map ∘ v) (h.map ∘ ε) * (w 1).val (h.map ∘ v) (h.map ∘ ε)
-      rw [h.map_mul (hw 0).1 (hw 1).1 ht, (hw 0).2, (hw 1).2]
+      change (w 0).val v ε * (w 1).val v ε ≤ e at ht
+      rcases eq_zero_or_pos ((w 0).val v ε) with h₀ | h₀
+      · rw [← ih 0 (h₀ ▸ zero_le), h₀, zero_mul, h.map_zero, zero_mul]
+      rcases eq_zero_or_pos ((w 1).val v ε) with h₁ | h₁
+      · rw [← ih 1 (h₁ ▸ zero_le), h₁, mul_zero, h.map_zero, mul_zero]
+      have hw₀ := (le_mul_of_one_le_right zero_le (pos_iff_one_le.mp h₁)).trans ht
+      have hw₁ := (le_mul_of_one_le_left zero_le (pos_iff_one_le.mp h₀)).trans ht
+      rw [h.map_mul hw₀ hw₁ ht, ih 0 hw₀, ih 1 hw₁]
 
 private lemma forall_lt_map_iff (hc : c ≤ e) {P : N → Prop} :
     (∀ y' < h.map c, P y') ↔ ∀ y < c, P (h.map y) := by
@@ -156,18 +142,15 @@ private lemma exists_eval_iff {ξ n} {φ : Semiformula ℒₒᵣ ξ n} (hφ : �
     use 0
     simp
   | rel r w | nrel r w =>
-    choose k hk using fun i ↦ h.exists_map_val (w i)
-    use Finset.univ.sup k
+    choose l hl using fun i ↦ Semiterm.exists_val_le_pow (M := M) (w i)
+    use Finset.univ.sup l
     intro b v ε hv hε he
-    have hw : ∀ i, (w i).val v ε ≤ e ∧
-        h.map ((w i).val v ε) = (w i).val (h.map ∘ v) (h.map ∘ ε) := by
-      intro i
-      have he' := pow_le_of_le (Finset.le_sup (Finset.mem_univ i)) he
-      obtain ⟨hi, hmap⟩ := hk i b v ε hv hε he'
-      exact ⟨hi.trans he', hmap⟩
+    have hw : ∀ i, (w i).val v ε ≤ e := fun i ↦
+      (hl i b v ε hv hε).trans (pow_le_of_le (Finset.le_sup (Finset.mem_univ i)) he)
     have hcomp : Semiterm.val (h.map ∘ v) (h.map ∘ ε) ∘ w = h.map ∘ (Semiterm.val v ε ∘ w) :=
-      funext fun i ↦ (hw i).2.symm
-    simp only [eval_rel, eval_nrel, hcomp, ← h.rel_iff r (Semiterm.val v ε ∘ w) fun i ↦ (hw i).1]
+      funext fun i ↦
+        (h.map_val (w i) (hw i)).symm
+    simp only [eval_rel, eval_nrel, hcomp, ← h.rel_iff r (Semiterm.val v ε ∘ w) hw]
   | and _ _ ihφ ihψ | or _ _ ihφ ihψ =>
     obtain ⟨k₁, hk₁⟩ := ihφ
     obtain ⟨k₂, hk₂⟩ := ihψ
@@ -178,12 +161,13 @@ private lemma exists_eval_iff {ξ n} {φ : Semiformula ℒₒᵣ ξ n} (hφ : �
   | @ball n R φ t hR ht _ ih | @bexs n R φ t hR ht _ ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht
-    obtain ⟨l, hl⟩ := h.exists_map_val t
+    obtain ⟨l, hl⟩ := Semiterm.exists_val_le_pow (M := M) t
     obtain ⟨k, hk⟩ := ih
     use (l + 1) * k + l
     intro b v ε hv hε he
-    obtain ⟨hc, hmap⟩ := hl b v ε hv hε (pow_le_of_le (Nat.le_add_left l _) he)
-    have hce := hc.trans (pow_le_of_le (Nat.le_add_left l _) he)
+    have hc : t.val v ε ≤ (b + 2) ^ l := hl b v ε hv hε
+    have hce : t.val v ε ≤ e := hc.trans (pow_le_of_le (Nat.le_add_left l _) he)
+    have hmap := h.map_val t hce
     have H : ∀ y < t.val v ε,
         (φ.Eval (y :> v) ε ↔ φ.Eval (h.map y :> h.map ∘ v) (h.map ∘ ε)) := by
       intro y hy
@@ -202,13 +186,8 @@ private lemma exists_eval_iff {ξ n} {φ : Semiformula ℒₒᵣ ξ n} (hφ : �
         ((pow_le_pow_left₀ zero_le hy₂ k).trans
           (by rw [← pow_mul]; exact pow_le_of_le (Nat.le_add_right _ _) he))
       rwa [Matrix.comp_vecCons''] at this
-    simp only [eval_ball, eval_bexs, eval_operator, Matrix.comp₂, Semiterm.val_bvar,
-      Matrix.cons_val_zero, Semiterm.val_bShift, Tarski.Structure.lt_iff_lt, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, LogicalConnective.Prop.and_eq, ← hmap, h.forall_lt_map_iff hce,
-      h.exists_lt_map_iff hce]
-    first
-    | exact forall₂_congr H
-    | exact exists_congr fun y ↦ and_congr_right (H y)
+    simp [← hmap, h.forall_lt_map_iff hce, h.exists_lt_map_iff hce,
+      fun y ↦ imp_congr_right (H y), fun y ↦ and_congr_right (H y)]
 
 /-- If $M$ and $N$ agree up to $e$ and $e'$ via $f$, then for each $\Delta_0$ formula
 $\theta(\vec{x})$ there is a standard $m$ such that $M \models \theta(\vec{d})$ iff

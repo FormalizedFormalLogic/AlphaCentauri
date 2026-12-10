@@ -217,6 +217,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.LocallyDelta0
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential.Bit
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
@@ -250,8 +251,8 @@ public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
 public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
+public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
-public import AlphaCentauri.ToMathlib.Computability.RecursivelyInseparable
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

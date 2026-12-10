@@ -17,18 +17,18 @@ open FFL.Entailment ProvabilityAbstraction
 
 variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {π : ArithmeticSentence}
 
-lemma provable_standardProvability_or_imp (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π)
-    (σ : ArithmeticSentence) : T ⊢ T.standardProvability (π ⋎ σ) 🡒 π ⋎ T.standardProvability σ := by
-  have h₁ : T ⊢ ∼π 🡒 T.standardProvability (∼π) :=
-    WeakerThan.pbl (provable_sigma_one_complete (by simpa using hπ.neg))
-  have h₂ : T ⊢ T.standardProvability (π ⋎ σ) 🡒 T.standardProvability (∼π 🡒 σ) :=
-    WeakerThan.pbl (T.standardProvability.mono (by cl_prover))
-  have h₃ : T ⊢ T.standardProvability (∼π 🡒 σ) 🡒 T.standardProvability (∼π) 🡒
-      T.standardProvability σ := WeakerThan.pbl T.standardProvability.D2
-  generalize T.standardProvability (π ⋎ σ) = α at *
-  generalize T.standardProvability (∼π 🡒 σ) = β at *
-  generalize T.standardProvability (∼π) = γ at *
-  generalize T.standardProvability σ = δ at *
+lemma provable_standardProvability_imp_or_iterate (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π)
+    {ρ : ArithmeticSentence} {i : ℕ} (h : T ⊢ ρ 🡒 π ⋎ T.standardProvability^[i] ⊥) :
+    T ⊢ T.standardProvability ρ 🡒 π ⋎ T.standardProvability^[i + 1] ⊥ := by
+  rw [Function.iterate_succ_apply']
+  set 𝔅 := T.standardProvability
+  have h₁ : T ⊢ ∼π 🡒 𝔅 (∼π) := WeakerThan.pbl (provable_sigma_one_complete (by simpa using hπ.neg))
+  have h₂ : T ⊢ 𝔅 ρ 🡒 𝔅 (∼π 🡒 𝔅^[i] ⊥) := WeakerThan.pbl (𝔅.mono (by cl_prover [h]))
+  have h₃ : T ⊢ 𝔅 (∼π 🡒 𝔅^[i] ⊥) 🡒 𝔅 (∼π) 🡒 𝔅 (𝔅^[i] ⊥) := WeakerThan.pbl 𝔅.D2
+  generalize 𝔅 ρ = α at *
+  generalize 𝔅 (∼π 🡒 𝔅^[i] ⊥) = γ at *
+  generalize 𝔅 (∼π) = δ at *
+  generalize 𝔅 (𝔅^[i] ⊥) = ε at *
   cl_prover [h₁, h₂, h₃]
 
 /-- `T` together with any `n` instances of the local reflection schema of `T` is
@@ -52,40 +52,22 @@ theorem provable_iterCon_of_provable_localReflection_instances {n : ℕ}
     induction i with
     | zero => exact or₁
     | succ i ih =>
-      have h₁ : T ⊢ 𝔅 (𝔅.collapseSeq π i) 🡒 𝔅 (π ⋎ 𝔅^[i] ⊥) := WeakerThan.pbl (𝔅.mono ih)
-      have h₂ := provable_standardProvability_or_imp (T := T) hπ (𝔅^[i] ⊥)
-      have h₃ : T ⊢ 𝔅^[i] ⊥ 🡒 𝔅^[i + 1] ⊥ := boxBot_monotone i.le_succ
-      rw [Function.iterate_succ_apply'] at h₃ ⊢
+      have h₃ := provable_standardProvability_imp_or_iterate hπ ih
+      have h₄ : T ⊢ 𝔅^[i] ⊥ 🡒 𝔅^[i + 1] ⊥ := boxBot_monotone i.le_succ
       change T ⊢ _ ⋎ _ 🡒 _
-      generalize 𝔅.collapseSeq π i = ρ at *
-      generalize 𝔅^[i] ⊥ = β at *
-      generalize 𝔅 (π ⋎ β) = γ at *
-      generalize 𝔅 ρ = δ at *
-      generalize 𝔅 β = ε at *
-      cl_prover [ih, h₁, h₂, h₃]
+      cl_prover [ih, h₃, h₄]
   have h₂ : T ⊢ ∼π ⋏ ∼𝔅^[m + 1] ⊥ 🡒 ⩕ i : Fin (m + 1), 𝔅.refl (𝔅.collapseSeq π i) := by
     apply right_Uconj_intro
     intro i
-    have h₃ : T ⊢ 𝔅 (𝔅.collapseSeq π i) 🡒 𝔅 (π ⋎ 𝔅^[i] ⊥) := WeakerThan.pbl (𝔅.mono (e i))
-    have h₄ := provable_standardProvability_or_imp (T := T) hπ (𝔅^[i] ⊥)
-    have h₅ : T ⊢ 𝔅^[i + 1] ⊥ 🡒 𝔅^[m + 1] ⊥ := boxBot_monotone i.isLt
-    have h₆ := e i
-    rw [Function.iterate_succ_apply'] at h₅
+    have h₃ := provable_standardProvability_imp_or_iterate hπ (e i)
+    have h₄ : T ⊢ 𝔅^[i + 1] ⊥ 🡒 𝔅^[m + 1] ⊥ := boxBot_monotone i.isLt
     change T ⊢ _ ⋏ _ 🡒 𝔅 (𝔅.collapseSeq π i) 🡒 𝔅.collapseSeq π i
-    generalize 𝔅.collapseSeq π i = ρ at *
-    generalize 𝔅^[i] ⊥ = β at *
-    generalize 𝔅^[m + 1] ⊥ = β' at *
-    generalize 𝔅 (π ⋎ β) = γ at *
-    generalize 𝔅 ρ = δ at *
-    generalize 𝔅 β = ε at *
-    cl_prover [h₃, h₄, h₅, h₆]
-  have h₇ : T.iterCon (m + 1) ⊢ ∼𝔅^[m + 1] ⊥ := by
+    cl_prover [h₃, h₄]
+  have h₃ : T.iterCon (m + 1) ⊢ ∼𝔅^[m + 1] ⊥ := by
     have : 𝗜𝚺₁ ⪯ T.iterCon (m + 1) := (inferInstance : 𝗜𝚺₁ ⪯ T).trans (weakerThan_iterCon _)
-    have h₈ : T.iterCon (m + 1) ⊢ (T.iterCon m).consistent.val :=
-      by_axm (Set.mem_union_right _ rfl)
     exact C_of_E_mp (WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot m))
-      ⨀ h₈
-  exact (weakerThan_iterCon (m + 1)).pbl (by cl_prover [h₁, h₂] : T ⊢ ∼𝔅^[m + 1] ⊥ 🡒 π) ⨀ h₇
+      ⨀ by_axm (Set.mem_union_right _ rfl)
+  exact (weakerThan_iterCon (m + 1)).pbl (by cl_prover [h₁, h₂] : T ⊢ ∼𝔅^[m + 1] ⊥ 🡒 π) ⨀ h₃
 
 /-- `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` and `⋃ₙ Tₙ` prove the same $\Pi_1$ sentences.
 - [AB05, Theorem 30] -/

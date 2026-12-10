@@ -11,7 +11,7 @@ public import AlphaCentauri.Bootstrapping.Proof.ProofByCases
 /-!
 # Interpretability in a model
 
-Interpretability of theories, formalized inside a model of $\mathsf{I}\Sigma_1$.
+Interpretability of theories, formalized inside a model of `𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -34,14 +34,14 @@ section graphs
 
 variable (L : Language) [L.Encodable] [L.LORDefinable] [L.Eq]
 
-/-- The $\Sigma_1$ graph of `funcExistsCode`, with argument order `(y, tbl, k, f)`. -/
+/-- The `𝚺₁` graph of `funcExistsCode`, with argument order `(y, tbl, k, f)`. -/
 noncomputable def funcExistsCodeGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y tbl k f. ∃ dv, !(domainVecGraph L) dv tbl 0 k ∧ ∃ c, !qqConjGraph c dv ∧
     ∃ d, !(domainAtGraph L) d tbl 0 ∧ ∃ g, !tableFuncGraph g tbl k f ∧ ∃ b, !qqBvarDef b 0 ∧
     ∃ bs, !bvarVecDef bs 1 k ∧ ∃ w, !adjoinDef w b bs ∧ ∃ sg, !(substsGraph L) sg w g ∧
     ∃ a, !qqAndDef a d sg ∧ ∃ e, !qqExsDef e a ∧ !(impGraph L) y c e”
 
-/-- The $\Sigma_1$ graph of `funcUniqueCode`, with argument order `(y, tbl, k, f)`. -/
+/-- The `𝚺₁` graph of `funcUniqueCode`, with argument order `(y, tbl, k, f)`. -/
 noncomputable def funcUniqueCodeGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y tbl k f. ∃ dv, !(domainVecGraph L) dv tbl 2 k ∧ ∃ c, !qqConjGraph c dv ∧
     ∃ d₀, !(domainAtGraph L) d₀ tbl 0 ∧ ∃ d₁, !(domainAtGraph L) d₁ tbl 1 ∧
@@ -52,7 +52,7 @@ noncomputable def funcUniqueCodeGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
     ∃ a₀, !qqAndDef a₀ c a₁ ∧ ∃ e, !mkVec₂Def e b₀ b₁ ∧
     ∃ r, !qqRelDef r 2 ↑(Encodable.encode (Language.Eq.eq : L.Rel 2)) e ∧ !(impGraph L) y a₀ r”
 
-/-- The $\Sigma_1$ graph of `funcCongrCode`, with argument order `(y, tbl, k, f)`. -/
+/-- The `𝚺₁` graph of `funcCongrCode`, with argument order `(y, tbl, k, f)`. -/
 noncomputable def funcCongrCodeGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y tbl k f. ∃ ev, !(equationVecGraph L) ev 0 (k + 1) (k + 1) ∧ ∃ c, !qqConjGraph c ev ∧
     ∃ g, !tableFuncGraph g tbl k f ∧ ∃ bs₀, !bvarVecDef bs₀ 0 (k + 1) ∧
@@ -76,7 +76,7 @@ instance funcCongrCode.defined :
 variable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq]
 
-/-- The $\Sigma_1$ graph of `preserveEqCode`, with argument order `(y, tbl)`. -/
+/-- The `𝚺₁` graph of `preserveEqCode`, with argument order `(y, tbl)`. -/
 noncomputable def preserveEqCodeGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “y tbl. ∃ d₁, !(domainAtGraph L₁) d₁ tbl 1 ∧ ∃ d₀, !(domainAtGraph L₁) d₀ tbl 0 ∧
     ∃ b₁, !qqBvarDef b₁ 1 ∧ ∃ b₀, !qqBvarDef b₀ 0 ∧ ∃ w, !mkVec₂Def w b₁ b₀ ∧
@@ -210,7 +210,7 @@ lemma IsInterpretationTable.caseTable_right (h₂ : IsInterpretationTable S U tb
 
 end caseSplit
 
-/-- Every theory of arithmetic has, in every model of $\mathsf{I}\Sigma_1$, a table of a
+/-- Every theory of arithmetic has, in every model of `𝗜𝚺₁`, a table of a
 translation of arithmetic along which every provable formula translates to a provable formula.
 - [Vis90, §5.5] -/
 theorem exists_isTranslationTable_provable_translate (V : Type*) [ORingStructure V]

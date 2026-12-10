@@ -144,7 +144,7 @@ private lemma hierarchy_sigma_all {ξ : Type} {k m : ℕ} {φ : ArithmeticSemifo
     ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1 + 1) (∀¹ φ) :=
   h.all.accum 𝚺
 
-/-- Every Tarski condition is a $\Pi_{s + 3}$ sentence.
+/-- Every Tarski condition is a `𝚷-[s + 3]` sentence.
 - [HP98, Remark I.1.77] -/
 lemma hierarchy_of_tarski {s : ℕ} {σ : ArithmeticSentence} (hσ : σ ∈ tarski) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (s + 3) σ := by

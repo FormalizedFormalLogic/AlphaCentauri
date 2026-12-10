@@ -314,7 +314,7 @@ private lemma inversion_and_cut {e d₁ d₂ : V} (hc : c = p ∨ c = q)
 
 end invertAnd
 
-/-- The $\Sigma_1$ form of the conjunction inversion: every piece of data is bounded by the
+/-- The `𝚺₁` form of the conjunction inversion: every piece of data is bounded by the
 derivation it is read off. -/
 private lemma inversion_and_aux (r : V) :
     ∀ d : V, ∀ p ≤ d, ∀ q ≤ d, ∀ c ≤ d, ∀ s ≤ d, (c = p ∨ c = q) →
@@ -476,7 +476,7 @@ private lemma inversion_or_cut {e d₁ d₂ : V}
 
 end invertOr
 
-/-- The $\Sigma_1$ form of the disjunction inversion: every piece of data is bounded by the
+/-- The `𝚺₁` form of the disjunction inversion: every piece of data is bounded by the
 derivation it is read off. -/
 private lemma inversion_or_aux (r : V) :
     ∀ d : V, ∀ p ≤ d, ∀ q ≤ d, ∀ s ≤ d,

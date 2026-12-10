@@ -100,7 +100,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Δ₁]
 `s` is in the Henkin set of `S`. -/
 def HenkinSatisfies (a n s : V) : Prop := HenkinSet S (subst L (henkinFvarVec n s) a)
 
-/-- The $\Sigma_2$ formula defining `HenkinSatisfies S`. -/
+/-- The `𝚺₂` formula defining `HenkinSatisfies S`. -/
 noncomputable def henkinSatisfiesDef : 𝚺ᴬ_[2].Semisentence 3 := .mkSigma
   “a n s. ∃ w, !henkinFvarVecGraph w n s ∧ ∃ c, !(substsGraph L) c w a ∧
     !(henkinSetDef S).sigma.val c”
@@ -120,7 +120,7 @@ def HenkinEquates (t n s z : V) : Prop :=
   HenkinSet S (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V)
     ?[termSubst L (henkinFvarVec n s) t, ^&z])
 
-/-- The $\Sigma_2$ formula defining `HenkinEquates S`. -/
+/-- The `𝚺₂` formula defining `HenkinEquates S`. -/
 noncomputable def henkinEquatesDef : 𝚺ᴬ_[2].Semisentence 4 := .mkSigma
   “t n s z. ∃ w, !henkinFvarVecGraph w n s ∧ ∃ u, !(termSubstGraph L) u w t ∧
     ∃ x, !qqFvarDef x z ∧ ∃ e, !mkVec₂Def e u x ∧

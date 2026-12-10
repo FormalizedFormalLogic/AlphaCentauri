@@ -7,7 +7,7 @@ public import Mathlib.Data.Set.Finite.List
 /-!
 # The model on labelled sets
 
-The Veltman model on labelled sets, behind the completeness of $\mathbf{CL}$.
+The Veltman model on labelled sets, behind the completeness of `𝐂𝐋`.
 -/
 
 @[expose] public section
@@ -138,7 +138,7 @@ private lemma not_mem_of_weakCriticalSuccessor
   h.not_mem <| (mem_iff_provable (Adequate.rhd_mem hC hC)).mpr <|
     Context.of ofCLAxioms.rhd_refl
 
-/-- The condition for $\mathbf{CL}$.
+/-- The condition for `𝐂𝐋`.
 
 - [KO21, Theorem 5.1]
 -/

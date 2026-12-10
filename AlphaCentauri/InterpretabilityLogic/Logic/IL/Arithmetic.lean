@@ -4,9 +4,9 @@ public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
 
 /-!
-# Arithmetical soundness of $\mathbf{IL}$
+# Arithmetical soundness of `𝐈𝐋`
 
-The arithmetical interpretation of $\mathbf{IL}$ is sound for provability in an arithmetical theory.
+The arithmetical interpretation of `𝐈𝐋` is sound for provability in an arithmetical theory.
 -/
 
 @[expose] public section
@@ -44,8 +44,8 @@ open FirstOrder FirstOrder.Arithmetic
 
 variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T]
 
-/-- Arithmetical soundness of $\mathbf{IL}$: every theorem of $\mathbf{IL}$ is provable in $T$
-when `□` is read as provability in $T$ and `▷` as formalized relative interpretability over $T$.
+/-- Arithmetical soundness of `𝐈𝐋`: every theorem of `𝐈𝐋` is provable in `T`
+when `□` is read as provability in `T` and `▷` as formalized relative interpretability over `T`.
 
 - [Vis90, §6.1, §6.2.2.1]
 -/

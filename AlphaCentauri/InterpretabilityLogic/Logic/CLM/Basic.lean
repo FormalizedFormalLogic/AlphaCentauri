@@ -5,9 +5,9 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.ILM.Basic
 public import AlphaCentauri.ToFoundation.ProvabilityLogic.GL.LRClosure
 
 /-!
-# The logic $\mathbf{CLM}$
+# The logic `𝐂𝐋𝐌`
 
-The logic $\mathbf{CLM}$ and its completeness with respect to finite models.
+The logic `𝐂𝐋𝐌` and its completeness with respect to finite models.
 
 - [Ign91, §6]
 -/
@@ -105,7 +105,7 @@ lemma provable_ofModal {A : ProvabilityLogic.Formula (Formula α)} (h : 𝐆𝐋
 
 end Logic
 
-/-! ## Adequate sets for $\mathbf{CLM}$ -/
+/-! ## Adequate sets for `𝐂𝐋𝐌` -/
 
 section
 
@@ -121,7 +121,7 @@ variable (X : Finset (Formula α))
 /-- The members of `X` and their negations. -/
 noncomputable def atoms : Finset (Formula α) := X ∪ X.image (∼·)
 
-/-- Representatives up to $\mathbf{GL}$-equivalence of the two parts of the LR-closure of
+/-- Representatives up to `𝐆𝐋`-equivalence of the two parts of the LR-closure of
 `atoms X`. -/
 noncomputable def reps (b : Bool) : Finset (ProvabilityLogic.Formula (Formula α)) :=
   (LRClosure.finiteUpToEquiv (atoms X) b).exists_finset_subset.choose
@@ -253,7 +253,7 @@ end Tame
 end clmAdequateClosure
 
 open clmAdequateClosure in
-/-- A finite set containing `X` whose operands are, up to $\mathbf{GL}$-equivalence, closed under
+/-- A finite set containing `X` whose operands are, up to `𝐆𝐋`-equivalence, closed under
 conjunction with `□`-formulas.
 
 - [Ign91, Lemma 6.5]

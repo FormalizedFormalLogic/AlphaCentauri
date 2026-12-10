@@ -5,9 +5,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 
 /-!
-# The logic $\mathbf{ILP}_0$
+# The logic `𝐈𝐋𝐏₀`
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{P}_0$.
+The extension of `𝐈𝐋` by the principle `P₀`.
 -/
 
 @[expose] public section

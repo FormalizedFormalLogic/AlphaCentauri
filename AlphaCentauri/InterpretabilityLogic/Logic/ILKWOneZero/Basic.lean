@@ -4,7 +4,7 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.ILKW2.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 
 /-!
-# The logic $\mathbf{ILKW1}^0$
+# The logic `𝐈𝐋𝐊𝐖𝟏⁰`
 -/
 
 @[expose] public section

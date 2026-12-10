@@ -5,7 +5,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.LabelledSetModel
 
 /-!
-# Soundness and completeness of $\mathbf{CL}$
+# Soundness and completeness of `𝐂𝐋`
 -/
 
 @[expose] public section

@@ -162,7 +162,7 @@ end standard
 
 section code
 
-variable {k m i w : V}
+variable {k m i q w : V}
 
 lemma subst_ssnumsConjunct (hw : IsSemitermVec ℒₒᵣ (k + 3) m w) (hi : i < k) :
     subst ℒₒᵣ w (ssnumsConjunct i) =
@@ -205,6 +205,43 @@ lemma subst_ssnumsConjunct (hw : IsSemitermVec ℒₒᵣ (k + 3) m w) (hi : i < 
     substs_substs hN hw.qVec hs₁, substs_substs hN hv.qVec hu₁, substs_substs hG hw.qVec hs₂,
     substs_substs hG hv.qVec hu₂]
   simp [hw₁, hw₄, hv₁, hv₂, hv₃, numeral_substs hw.qVec]
+
+lemma termSubstVec_fvarVec_bvarVec (k : V) :
+    termSubstVec ℒₒᵣ k (fvarVec (k + 1)) (bvarVec 1 k) = termShiftVec ℒₒᵣ k (fvarVec k) := by
+  have hb := (IsSemitermVec.bvarVec (L := ℒₒᵣ) (j := 1) (k := k) (n := k + 1)
+    (by rw [add_comm])).isUTerm
+  have hf := (isSemitermVec_fvarVec (L := ℒₒᵣ) k 0).isUTerm
+  apply nth_ext' k (by simp [hb]) (by simp [hf])
+  intro i hi
+  rw [nth_termSubstVec hb hi, nth_bvarVec _ _ _ hi, termSubst_bvar,
+    nth_fvarVec (k + 1) (1 + i) (by rw [add_comm 1 i]; simpa using hi), nth_termShiftVec hf hi,
+    nth_fvarVec k i hi, termShift_fvar, add_comm]
+
+omit [𝗜𝚺₁ ⪯ U] in
+lemma subst_fvarVec_uniformReflectionMatrix (hq : (ℒₒᵣ).IsSemisentence k q) :
+    subst ℒₒᵣ (fvarVec (k + 1)) (imp ℒₒᵣ (subst ℒₒᵣ (^#0 ∷ numeral q ∷ bvarVec 1 k) (ssnumsCode k))
+      (imp ℒₒᵣ (subst ℒₒᵣ ?[^#0] ⌜(provable U).val⌝) (subst ℒₒᵣ (bvarVec 1 k) q))) =
+    imp ℒₒᵣ (subst ℒₒᵣ (^&0 ∷ numeral q ∷ termShiftVec ℒₒᵣ k (fvarVec k)) (ssnumsCode k))
+      (imp ℒₒᵣ (subst ℒₒᵣ ?[^&0] ⌜(provable U).val⌝) (shift ℒₒᵣ (subst ℒₒᵣ (fvarVec k) q))) := by
+  have hf := isSemitermVec_fvarVec (L := ℒₒᵣ) (k + 1) 0
+  have hc : (ℒₒᵣ).IsSemisentence (k + 1 + 1) (ssnumsCode k) := by
+    simpa [add_assoc, one_add_one_eq_two] using isSemisentence_ssnumsCode (V := V) k
+  have hb : IsSemitermVec ℒₒᵣ k (k + 1) (bvarVec 1 k) := IsSemitermVec.bvarVec (by rw [add_comm])
+  have hv : IsSemitermVec ℒₒᵣ (k + 1 + 1) (k + 1) (^#0 ∷ numeral q ∷ bvarVec 1 k) := by
+    simp [hb]
+  have hpr : IsSemiformula ℒₒᵣ 1 (⌜(provable U).val⌝ : V) := by simp
+  have h₁ : IsSemitermVec ℒₒᵣ 1 (k + 1) (?[^#0] : V) := by simp
+  have hS := hc.isSemiformula.subst hv
+  have hP := hpr.subst h₁
+  have hQ := hq.isSemiformula.subst hb
+  rw [subst_imp hf hS (IsSemiformula.imp.mpr ⟨hP, hQ⟩), subst_imp hf hP hQ,
+    substs_substs hc.isSemiformula hf hv, substs_substs hpr hf h₁,
+    substs_substs hq.isSemiformula hf hb,
+    shift_substs hq.isSemiformula (isSemitermVec_fvarVec k 0), hq.shift_eq,
+    termSubstVec_fvarVec_bvarVec, termSubstVec_cons (by simp) (by simp [hb.isUTerm]),
+    termSubstVec_cons (by simp) hb.isUTerm, termSubstVec_fvarVec_bvarVec]
+  rw [termSubstVec_cons₁ (by simp), termSubst_bvar, nth_fvarVec (k + 1) 0 (by simp),
+    numeral_substs hf]
 
 end code
 

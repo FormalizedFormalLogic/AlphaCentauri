@@ -43,7 +43,9 @@ theorem provablyTotal_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
     (𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing o (v 0) := by
   use fastGrowingGraph o
   apply ArithmeticTheory.ProvablyTotalVia.of_models
-  · exact .mk fun v ↦ (eval_fastGrowingGraph v).trans
+  · constructor
+    intro v
+    exact (eval_fastGrowingGraph v).trans
       (by simpa using OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0))
   · intro V _ _ v
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le hn

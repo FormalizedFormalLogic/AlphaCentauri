@@ -5,7 +5,7 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
 
 /-!
-# Arithmetical soundness of $\mathbf{CL}$
+# Arithmetical soundness of `𝐂𝐋`
 -/
 
 @[expose] public section

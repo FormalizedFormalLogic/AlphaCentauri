@@ -216,8 +216,8 @@ lemma tprovable_iff_prenexSatDef {Γ : Polarity} {n : ℕ} {φ : Formula V ℒ�
     rw [e₁, Semiformula.subst_nil_eq_self];
   rwa [e, assignment_zero] at h
 
-/-- The disjunction of two internal prenex $\Gamma_n$ sentences is internally equivalent to an
-internal prenex $\Gamma_n$ sentence. -/
+/-- The disjunction of two internal prenex `Γ n` sentences is internally equivalent to an
+internal prenex `Γ n` sentence. -/
 theorem exists_isPrenexHierarchy_tprovable_or_iff {Γ : Polarity} {n : ℕ}
     {φ ψ : Formula V ℒₒᵣ} (hφs : φ.shift = φ) (hψs : ψ.shift = ψ)
     (hφ : IsPrenexHierarchy Γ n φ.val) (hψ : IsPrenexHierarchy Γ n ψ.val) :

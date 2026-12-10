@@ -30,7 +30,7 @@ section formalized
 
 variable (T : ArithmeticTheory) [T.Δ₁]
 
-/-- The sentence saying that $T + \psi$ is interpretable in $T + \varphi$.
+/-- The sentence saying that `T ∪ {ψ}` is interpretable in `T ∪ {φ}`.
 - [Vis90, §5.5] -/
 noncomputable def _root_.FFL.FirstOrder.ArithmeticTheory.interpretability
     (φ ψ : ArithmeticSentence) : ArithmeticSentence :=
@@ -92,7 +92,7 @@ lemma interpretable_of_provable_imp [𝗘𝗤 ℒₒᵣ ⪯ T] {φ ψ : Arithmet
 
 end model
 
-/-- The arithmetical form of $\mathbf{J4}$: interpretability transfers consistency.
+/-- The arithmetical form of `J4`: interpretability transfers consistency.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
     [𝗘𝗤 ℒₒᵣ ⪯ T] [Theory.Δ₁.Sentential T] {φ ψ : ArithmeticSentence} :
@@ -111,7 +111,7 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
   exact models_standardProvability_iff_provable.not.mpr <| consistent_union_singleton_iff.mp <|
     hI.consistent (union_singleton_isSentence φ) Language.SymbolsStandard.oRing hφ
 
-/-- The arithmetical form of $\mathbf{J1}$: provable implication yields interpretability.
+/-- The arithmetical form of `J1`: provable implication yields interpretability.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_of_provable [𝗘𝗤 ℒₒᵣ ⪯ T]
     {φ ψ : ArithmeticSentence} :
@@ -123,7 +123,7 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_of_provable [�
   exact models_interpretability_iff.mpr <| interpretable_of_provable_imp <|
     models_standardProvability_iff_provable.mp h
 
-/-- The arithmetical form of $\mathbf{J2}$: interpretability is transitive.
+/-- The arithmetical form of `J2`: interpretability is transitive.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_trans [𝗘𝗤 ℒₒᵣ ⪯ T]
     [Theory.Δ₁.Sentential T] {φ ψ χ : ArithmeticSentence} :
@@ -137,7 +137,7 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_trans [𝗘𝗤 
     (models_interpretability_iff.mp h₁).trans (union_singleton_isSentence φ)
       (union_singleton_isSentence χ) (models_interpretability_iff.mp h₂)
 
-/-- The arithmetical form of $\mathbf{J3}$: interpretability in each disjunct yields
+/-- The arithmetical form of `J3`: interpretability in each disjunct yields
 interpretability in the disjunction.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_or [𝗘𝗤 ℒₒᵣ ⪯ T]

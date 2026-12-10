@@ -6,9 +6,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 
 /-!
-# The logic $\mathbf{ILW}^*$
+# The logic `𝐈𝐋𝐖*`
 
-The logic $\mathbf{ILW}^*$ and its completeness with respect to Veltman models.
+The logic `𝐈𝐋𝐖*` and its completeness with respect to Veltman models.
 -/
 
 @[expose] public section

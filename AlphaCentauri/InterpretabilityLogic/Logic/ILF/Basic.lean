@@ -4,9 +4,9 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 
 /-!
-# The logic $\mathbf{ILF}$
+# The logic `𝐈𝐋𝐅`
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{F}$.
+The extension of `𝐈𝐋` by the principle `F`.
 -/
 
 @[expose] public section

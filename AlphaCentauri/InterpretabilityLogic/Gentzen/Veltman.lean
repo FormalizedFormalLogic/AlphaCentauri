@@ -5,9 +5,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.IndexedSetModel
 public import Mathlib.Data.Set.Finite.List
 
 /-!
-# Veltman semantics of the sequent calculus for $\mathbf{IL}$
+# Veltman semantics of the sequent calculus for `𝐈𝐋`
 
-The sequent calculus for $\mathbf{IL}$ with respect to Veltman semantics.
+The sequent calculus for `𝐈𝐋` with respect to Veltman semantics.
 -/
 
 @[expose] public section

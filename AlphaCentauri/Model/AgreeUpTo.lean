@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Definability.Absoluteness
 
 /-! # Models of arithmetic agreeing up to an element
 
-Models of $\mathsf{PA}^-$ agreeing up to an element decide $\Delta_0$ formulas alike on small
+Models of `𝗣𝗔⁻` agreeing up to an element decide `𝚫ᴬ₀` formulas alike on small
 arguments.
 -/
 
@@ -18,8 +18,8 @@ open Semiformula
 variable {M N : Type*} [ORingStructure M] [ORingStructure N] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 variable (M N) in
-/-- Models $M$ and $N$ of $\mathsf{PA}^-$ agree up to $e \in M$ and $e' \in N$: an order
-isomorphism of $[0, e]$ onto $[0, e']$ preserves the graphs of addition and multiplication.
+/-- Models `M` and `N` of `𝗣𝗔⁻` agree up to `e ∈ M` and `e' ∈ N`: an order
+isomorphism of `[0, e]` onto `[0, e']` preserves the graphs of addition and multiplication.
 - [FRW13, Definition 3.9] -/
 structure AgreeUpTo (e : M) (e' : N) where
   toOrderIso : Set.Iic e ≃o Set.Iic e'
@@ -189,9 +189,9 @@ private lemma exists_eval_iff {ξ n} {φ : Semiformula ℒₒᵣ ξ n} (hφ : �
     simp [← hmap, h.forall_lt_map_iff hce, h.exists_lt_map_iff hce,
       fun y ↦ imp_congr_right (H y), fun y ↦ and_congr_right (H y)]
 
-/-- If $M$ and $N$ agree up to $e$ and $e'$ via $f$, then for each $\Delta_0$ formula
-$\theta(\vec{x})$ there is a standard $m$ such that $M \models \theta(\vec{d})$ iff
-$N \models \theta(f(\vec{d}))$ whenever $(d_i + 2)^m \le e$ for all $i$.
+/-- If `M` and `N` agree up to `e` and `e'` via `f`, then for each `𝚫ᴬ₀` formula
+`θ` there is a standard `m` such that `M ⊧ θ(d)` iff `N ⊧ θ(f d)` whenever
+`(d i + 2) ^ m ≤ e` for all `i`.
 - [FRW13, Definition 3.9]
 - [DP82, Proposition 1] -/
 theorem evalb_iff {k : ℕ} (θ : 𝚺ᴬ₀.Semisentence k) :

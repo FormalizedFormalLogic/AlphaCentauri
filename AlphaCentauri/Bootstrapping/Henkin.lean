@@ -7,9 +7,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
-# Henkin completion inside $\mathsf{PA}$
+# Henkin completion inside `𝗣𝗔`
 
-Henkin's construction for the completeness theorem carried out inside a model of $\mathsf{PA}$.
+Henkin's construction for the completeness theorem carried out inside a model of `𝗣𝗔`.
 
 ## References
 
@@ -155,7 +155,7 @@ noncomputable def henkinStep (n s : V) : V :=
     (insert (if Derivable S (insert (neg L (henkinFormula L n (n + s)))
         (insert (formulaOfCode L n) s)) then neg L (formulaOfCode L n) else formulaOfCode L n) s)
 
-/-- The $\Sigma_2$ graph of `henkinStep S`. -/
+/-- The `𝚺ᴬ_[2]` graph of `henkinStep S`. -/
 noncomputable def henkinStepGraph : 𝚺ᴬ_[2].Semisentence 3 := .mkSigma
   “y n s. ∃ h, !(henkinFormulaGraph L) h n (n + s) ∧ ∃ nh, !(negGraph L) nh h ∧
     ∃ f, !(formulaOfCodeGraph L) f n ∧ ∃ a, !insertDef a f s ∧ ∃ b, !insertDef b nh a ∧
@@ -180,7 +180,7 @@ completion of `S`. -/
 def IsHenkinSeq (n y : V) : Prop :=
   Seq y ∧ lh y = n + 1 ∧ znth y 0 = ∅ ∧ ∀ i < n, znth y (i + 1) = henkinStep S i (znth y i)
 
-/-- The $\Delta_2$ formula saying that `y` is a decision sequence of length `n + 1`. -/
+/-- The `𝚫ᴬ_[2]` formula saying that `y` is a decision sequence of length `n + 1`. -/
 noncomputable def isHenkinSeq : 𝚫ᴬ_[2].Semisentence 2 := .mkDelta
   (.mkSigma “n y. !seqDef y ∧ !lhDef (n + 1) y ∧ !znthDef 0 y 0 ∧
     ∀ i < n, ∃ a, !znthDef a y (i + 1) ∧ ∃ b, !znthDef b y i ∧ !(henkinStepGraph S).val a i b”)
@@ -252,7 +252,7 @@ lemma henkinContext_succ (n : V) :
   exact congrArg (henkinStep S n) <| hy.znth_eq (Classical.choose_spec (exists_isHenkinSeq S n))
     le_self_add le_rfl
 
-/-- The $\Delta_2$ graph of `henkinContext S`. -/
+/-- The `𝚫ᴬ_[2]` graph of `henkinContext S`. -/
 noncomputable def henkinContextGraph : 𝚫ᴬ_[2].Semisentence 2 := .mkDelta
   (.mkSigma “c n. ∃ y, !(isHenkinSeq S).sigma.val n y ∧ !znthDef c y n”)
   (.mkPi “c n. ∀ y, !(isHenkinSeq S).sigma.val n y → !znthDef c y n”)
@@ -285,12 +285,12 @@ def HenkinSet (x : V) : Prop :=
   IsFormula L x ∧ Derivable S (insert (neg L (henkinFormula L x (x + henkinContext S x)))
     (insert x (henkinContext S x)))
 
-/-- The $\Sigma_1$ formula saying that `x` is decided positively along the context `c`. -/
+/-- The `𝚺ᴬ₁` formula saying that `x` is decided positively along the context `c`. -/
 noncomputable def henkinMemDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “x c. !(isSemiformula L).sigma 0 x ∧ ∃ h, !(henkinFormulaGraph L) h x (x + c) ∧
     ∃ nh, !(negGraph L) nh h ∧ ∃ a, !insertDef a x c ∧ ∃ b, !insertDef b nh a ∧ !(derivable S) b”
 
-/-- The $\Delta_2$ formula defining the Henkin set of `S`. -/
+/-- The `𝚫ᴬ_[2]` formula defining the Henkin set of `S`. -/
 noncomputable def henkinSetDef : 𝚫ᴬ_[2].Semisentence 1 := .mkDelta
   (.mkSigma “x. ∃ c, !(henkinContextGraph S).sigma.val c x ∧ !(henkinMemDef S) x c”
     (by simp [HierarchySymbol.Semiformula.hierarchy_of_lt]))
@@ -305,7 +305,7 @@ instance henkinMemDef.defined :
 instance HenkinSet.defined : 𝚫ᴬ_[2]-Predicate[V] (HenkinSet S) via henkinSetDef S := .mk
   ⟨by intro v; simp [henkinSetDef], by intro v; simp [henkinSetDef, HenkinSet]⟩
 
-/-- The Henkin set is $\Delta_2$-definable.
+/-- The Henkin set is `𝚫ᴬ_[2]`-definable.
 
 - [Lin97, Theorem 6.4]
 - [HP98, Theorem I.4.25] -/
@@ -689,20 +689,20 @@ section operators
 
 variable [L.Eq]
 
-/-- The $\Pi_2$ formula of `henkinDomain S`. -/
+/-- The `𝚷ᴬ_[2]` formula of `henkinDomain S`. -/
 noncomputable def henkinDomainDef : 𝚷ᴬ_[2].Semisentence 1 := .mkPi
   “a. ∀ y < a, ∀ t, !qqFvarDef t y → ∀ s, !qqFvarDef s a → ∀ e, !mkVec₂Def e t s →
     ∀ c, !qqRelDef c 2 ↑(Encodable.encode (Language.Eq.eq : L.Rel 2)) e →
     ¬!(henkinSetDef S).sigma.val c”
   (by simp [HierarchySymbol.Semiformula.hierarchy_of_lt])
 
-/-- The $\Sigma_2$ formula of `henkinRel S R`. -/
+/-- The `𝚺ᴬ_[2]` formula of `henkinRel S R`. -/
 noncomputable def henkinRelDef {k : ℕ} (R : L.Rel k) : 𝚺ᴬ_[2].Semisentence k := .mkSigma
   “∃ w, !lenDef ↑k w ∧ (⋀ i, ∃ z, !nthDef z w ↑(i : Fin k).val ∧ !qqFvarDef z #i.succ.succ) ∧
     ∃ c, !qqRelDef c ↑k ↑(Encodable.encode R) w ∧ !(henkinSetDef S).sigma.val c”
   (by simp [HierarchySymbol.Semiformula.hierarchy_of_lt])
 
-/-- The $\Sigma_2$ formula of `henkinFunc S f`. -/
+/-- The `𝚺ᴬ_[2]` formula of `henkinFunc S f`. -/
 noncomputable def henkinFuncDef {k : ℕ} (f : L.Func k) : 𝚺ᴬ_[2].Semisentence (k + 1) := .mkSigma
   “z. ∃ w, !lenDef ↑k w ∧
     (⋀ i, ∃ t, !nthDef t w ↑(i : Fin k).val ∧ !qqFvarDef t #i.succ.succ.succ) ∧

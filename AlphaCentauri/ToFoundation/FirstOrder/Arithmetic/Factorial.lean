@@ -5,7 +5,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
 /-!
 # Factorial
 
-The factorial function on a model of $\mathsf{E}\mathsf{A}$.
+The factorial function on a model of `𝗘𝗔`.
 -/
 
 @[expose] public section

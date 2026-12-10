@@ -9,7 +9,7 @@ public import Foundation.FirstOrder.Incompleteness.Second
 /-!
 # The second incompleteness theorem for interpretability
 
-A consistent theory with a $\Delta_1$ axiomatization does not interpret $\mathsf{I}\Sigma_1$
+A consistent theory with a `𝚫ᴬ₁` axiomatization does not interpret `𝗜𝚺₁`
 together with its own consistency.
 -/
 
@@ -23,8 +23,8 @@ open Bootstrapping
 
 variable {T : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] [Entailment.Consistent T]
 
-/-- A consistent theory with a $\Delta_1$ axiomatization does not interpret
-$\mathsf{I}\Sigma_1 + \mathrm{Con}_T$.
+/-- A consistent theory with a `𝚫ᴬ₁` axiomatization does not interpret
+`𝗜𝚺₁ ∪ T.Con`.
 - [HP98, Lemma III.4.8] -/
 theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
   constructor
@@ -46,8 +46,8 @@ theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
     (Theory.Δ₁.Sentential.forall_isSentence T) Language.SymbolsStandard.oRing h₁
   simpa [models_iff] using h₂
 
-/-- If `π` interprets $\mathsf{I}\Sigma_1$ in a consistent theory `T` with a $\Delta_1$
-axiomatization, then `T` does not prove the `π`-translation of $\mathrm{Con}_T$.
+/-- If `π` interprets `𝗜𝚺₁` in a consistent theory `T` with a `𝚫ᴬ₁`
+axiomatization, then `T` does not prove the `π`-translation of `T.Con`.
 - [HP98, Lemma III.4.8] -/
 theorem unprovable_translate_consistent (π : T ⊳ 𝗜𝚺₁) : T ⊬ π.trln.translate T.consistent.val := by
   intro h

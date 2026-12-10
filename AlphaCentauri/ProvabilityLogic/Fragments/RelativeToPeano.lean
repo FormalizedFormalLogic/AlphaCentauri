@@ -7,10 +7,10 @@ public import Foundation.ProvabilityLogic.Classification.General
 public import Foundation.ProvabilityLogic.Classification.Truth
 
 /-!
-# Provability logic of $\mathsf{I}\Sigma_n$ relative to $\mathsf{PA}$
+# Provability logic of `𝗜𝚺 n` relative to `𝗣𝗔`
 
-For $n \ge 1$, the provability logic of $\mathsf{I}\Sigma_n$ relative to $\mathsf{PA}$ is
-$\mathbf{S}$.
+For `1 ≤ n`, the provability logic of `𝗜𝚺 n` relative to `𝗣𝗔` is
+`𝐒`.
 
 - [AB05, Example 61]
 -/
@@ -23,8 +23,8 @@ open Entailment FirstOrder FirstOrder.Arithmetic
 
 variable {α : Type*} {n : ℕ}
 
-/-- For $n \ge 1$, the provability logic of $\mathsf{I}\Sigma_n$ relative to $\mathsf{PA}$ is
-$\mathbf{S}$.
+/-- For `1 ≤ n`, the provability logic of `𝗜𝚺 n` relative to `𝗣𝗔` is
+`𝐒`.
 - [AB05, Example 61] -/
 theorem provabilityLogic_ISigma_Peano_eq_S (hn : 1 ≤ n) :
     (𝗜𝚺 n).provabilityLogicRelativeTo 𝗣𝗔 (α := α) = 𝐒 := by

@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Ring.Subring.Basic
 /-!
 # Ordering subrings of polynomials by the leading coefficient
 
-The order on subrings of $K[X]$ given by the sign of the leading coefficient.
+The order on subrings of `K[X]` given by the sign of the leading coefficient.
 -/
 
 @[expose] public noncomputable section

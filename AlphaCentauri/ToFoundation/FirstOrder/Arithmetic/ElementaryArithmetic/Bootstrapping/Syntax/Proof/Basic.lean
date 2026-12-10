@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 
 /-!
-# Derivations in models of $\mathsf{EA}$
+# Derivations in models of `𝗘𝗔`
 
-Codes of derivations in models of $\mathsf{EA}$.
+Codes of derivations in models of `𝗘𝗔`.
 
 - [HP98, §V.3]
 -/

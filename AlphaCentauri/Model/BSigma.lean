@@ -4,9 +4,9 @@ public import AlphaCentauri.Model.DefinableElements
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
 import AlphaCentauri.OpenProblem
 
-/-! # Models of $\mathsf{B}\Sigma_n$
+/-! # Models of `𝗕𝚺 n`
 
-Models of $\mathsf{B}\Sigma_n$ obtained from cuts and end extensions.
+Models of `𝗕𝚺 n` obtained from cuts and end extensions.
 -/
 
 @[expose] public section
@@ -77,8 +77,8 @@ private lemma exists_bound_of_isElementary (hI : ∃ c, c ∉ I.carrier)
   · use ⟨z, I.mem_of_lt hz hb⟩
     exact (hψ' x ⟨y, _⟩ ⟨z, _⟩).mp h₃
 
-/-- A proper cut of a model of $\mathsf{I}\Sigma_j$ which is closed under the operations and
-$\Sigma_j$-elementary satisfies $\mathsf{B}\Sigma_{j+1}$.
+/-- A proper cut of a model of `𝗜𝚺 j` which is closed under the operations and
+`𝚺ᴬ_[j]`-elementary satisfies `𝗕𝚺 (j + 1)`.
 - [HP98, Lemma IV.1.22] -/
 theorem models_BSigma_succ (hI : ∃ c, c ∉ I.carrier)
     (hj : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j) I.endExtension.emb) :
@@ -108,7 +108,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {j : ℕ} {M : Type} [ORingStructure M]
 
-/-- The elements of `M` below a $\Sigma_{j+1}$-definable element.
+/-- The elements of `M` below a `𝚺ᴬ_[j + 1]`-definable element.
 - [HP98, Definition IV.1.32] -/
 def definableCut (j : ℕ) (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : ClosedCut M where
   carrier := {a | ∃ c ∈ sigmaDefinableElements (j + 1) M, a < c}
@@ -148,7 +148,7 @@ lemma mem_iff {a : M} :
     a ∈ (definableCut j M).carrier ↔ ∃ c ∈ sigmaDefinableElements (j + 1) M, a < c := Iff.rfl
 
 open Bootstrapping in
-/-- A prenex $\Pi_m$ formula, `m < j`, with parameters from the cut and a witness in `M` has a
+/-- A prenex `𝚷ᴬ_[m]` formula, `m < j`, with parameters from the cut and a witness in `M` has a
 witness in the cut. -/
 private lemma exists_witness {m : ℕ} (hm : m < j) {n : ℕ}
     (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 m ℕ (n + 1)) (e : Fin n → (definableCut j M).carrier)
@@ -247,7 +247,7 @@ theorem sigmaElementary : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j)
 variable (a : NonstandardElement M) (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M)
 include a
 
-/-- The cut below the definable elements satisfies $\mathsf{B}\Sigma_{j+1}$ once `M` is
+/-- The cut below the definable elements satisfies `𝗕𝚺 (j + 1)` once `M` is
 nonstandard.
 - [HP98, Lemma IV.1.44(1)] -/
 theorem models_BSigma : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := by
@@ -259,7 +259,7 @@ theorem models_BSigma : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (
   exact (definableCut j M).models_BSigma_succ hI sigmaElementary
 
 include ha in
-/-- The cut below the definable elements refutes $\mathsf{I}\Sigma_{j+1}$ once one of them is
+/-- The cut below the definable elements refutes `𝗜𝚺 (j + 1)` once one of them is
 nonstandard.
 - [HP98, Lemma IV.1.44(3)] -/
 theorem not_models_ISigma : ¬(definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺 (j + 1) := by
@@ -319,10 +319,10 @@ end definableCut
 
 end
 
-/-! ## End extensions of models of $\mathsf{B}\Sigma_1$ -/
+/-! ## End extensions of models of `𝗕𝚺₁` -/
 
-/-- Does every countable model of $\mathsf{B}\Sigma_1$ have a proper end extension to a model of
-$\mathsf{I}\Delta_0$?
+/-- Does every countable model of `𝗕𝚺₁` have a proper end extension to a model of
+`𝗜𝚺₀`?
 - [Kay91, Chapter 16, p. 269]
 - [WP89] -/
 open_problem exists_proper_endExtension_ISigma0_of_BSigma1 :=

@@ -4,7 +4,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Basic
 
 /-!
-# Codes of terms in models of $\mathsf{EA}$
+# Codes of terms in models of `𝗘𝗔`
 
 - [HP98, §V.3]
 -/
@@ -474,7 +474,7 @@ open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Language.TermRec (Blueprint)
 
 variable (V)
 
-/-- A recursion on terms in a model of $\mathsf{EA}$, with a monotone bound on its values. -/
+/-- A recursion on terms in a model of `𝗘𝗔`, with a monotone bound on its values. -/
 structure Construction {k : ℕ} (φ : Blueprint k) where
   bvar : (Fin k → V) → V → V
   fvar : (Fin k → V) → V → V

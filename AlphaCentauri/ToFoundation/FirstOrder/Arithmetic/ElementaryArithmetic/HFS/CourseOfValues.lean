@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.HFS.PRF
 
 /-!
-# Course-of-values recursion in models of $\mathsf{EA}$
+# Course-of-values recursion in models of `𝗘𝗔`
 
 - [HP98, §V.3]
 -/

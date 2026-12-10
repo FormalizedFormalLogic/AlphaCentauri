@@ -71,7 +71,7 @@ theorem derivable_of_provable_induction (h : 𝗣𝗔⁻ ∪ InductionScheme ℒ
   · obtain ⟨ξ, hξ, rfl⟩ := by simpa [InductionScheme] using hσ
     simpa using (derivable_succInd hξ).univCl'
 
-/-- `LKI` over the prenex $\Sigma_1$ formulas derives everything `𝗜𝚺₁` proves: the induction
+/-- `LKI` over the prenex `𝚺ᴬ₁` formulas derives everything `𝗜𝚺₁` proves: the induction
 scheme of `𝗜𝚺₁` is the one its induction rule is as strong as.
 
 - [Bus98A, Section 1.4.2] -/

@@ -5,7 +5,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 
 /-!
-# Definable cuts in models of $\mathsf{R}_0$
+# Definable cuts in models of `𝗥₀`
 -/
 
 @[expose] public section

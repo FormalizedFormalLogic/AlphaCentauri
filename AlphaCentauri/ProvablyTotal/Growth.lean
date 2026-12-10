@@ -30,7 +30,7 @@ open Semantics (modelsSet_iff)
 
 variable {k : ℕ}
 
-/-- An $\mathsf{I}\Sigma_0$-provably total function with a $\Delta_0$ graph is bounded by a term,
+/-- An `𝗜𝚺₀`-provably total function with a `𝚫ᴬ₀` graph is bounded by a term,
 hence grows at most polynomially.
 - [HP98, Theorem V.1.4]
 - [Bus98A, Theorem 1.2.7.1] -/
@@ -64,7 +64,7 @@ Grzegorczyk class of `ONote.omegaTower n 1`.
 axiom provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
 
-/-- $F_{\omega_n}$ is not provably total in $\mathsf{I}\Sigma_n$, for $n \ge 1$.
+/-- For `1 ≤ n`, `ONote.fastGrowing (ONote.omegaTower n 1)` is not provably total in `𝗜𝚺 n`.
 - [Som95, Corollary 6.6] -/
 theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
     ¬(𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing (ONote.omegaTower n 1) (v 0) := by
@@ -97,7 +97,7 @@ theorem provablyTotalFunctions_Peano :
     rw [← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_ISigma _ (by omega)]
     exact ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ n)) k hn
 
-/-- $F_{\varepsilon_0}$ is not provably total in $\mathsf{PA}$.
+/-- `ONote.fastGrowingε₀` is not provably total in `𝗣𝗔`.
 - [BW87, Theorem 5] -/
 theorem not_provablyTotal_fastGrowingε₀_Peano :
     ¬𝗣𝗔.ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowingε₀ (v 0) := by

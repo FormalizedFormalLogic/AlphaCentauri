@@ -7,10 +7,10 @@ public import Foundation.ProvabilityLogic.Classification.General
 public import Foundation.ProvabilityLogic.Classification.Truth
 
 /-!
-# Provability logic of $\mathsf{I}\Sigma_m$ relative to $\mathsf{I}\Sigma_n$
+# Provability logic of `𝗜𝚺 m` relative to `𝗜𝚺 n`
 
-For $1 \le m < n$, the provability logic of $\mathsf{I}\Sigma_m$ relative to $\mathsf{I}\Sigma_n$ is
-$\mathbf{D}$.
+For `1 ≤ m` and `m < n`, the provability logic of `𝗜𝚺 m` relative to `𝗜𝚺 n` is
+`𝐃`.
 
 - [AB05, Example 62]
 -/
@@ -23,8 +23,8 @@ open Entailment FirstOrder FirstOrder.Arithmetic
 
 variable {α : Type*} {m n : ℕ}
 
-/-- For $1 \le m < n$, the trace of the provability logic of $\mathsf{I}\Sigma_m$ relative to
-$\mathsf{I}\Sigma_n$ is `ω`. -/
+/-- For `1 ≤ m` and `m < n`, the trace of the provability logic of `𝗜𝚺 m` relative to
+`𝗜𝚺 n` is `ω`. -/
 lemma trace_provabilityLogic_ISigma_ISigma_eq_univ (hm : 1 ≤ m) (hmn : m < n) :
     ((𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α)).trace = .univ := by
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := ISigma_weakerThan_of_le (by omega)
@@ -32,8 +32,8 @@ lemma trace_provabilityLogic_ISigma_ISigma_eq_univ (hm : 1 ≤ m) (hmn : m < n) 
   exact trace_provabilityLogic_eq_univ_of_provable_localReflectionOn_Sigma1
     (ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn)
 
-/-- For $1 \le m < n$, `𝐃` is weaker than the provability logic of $\mathsf{I}\Sigma_m$ relative
-to $\mathsf{I}\Sigma_n$. -/
+/-- For `1 ≤ m` and `m < n`, `𝐃` is weaker than the provability logic of `𝗜𝚺 m` relative
+to `𝗜𝚺 n`. -/
 lemma D_weakerThan_provabilityLogic_ISigma_ISigma (hm : 1 ≤ m) (hmn : m < n) :
     𝐃 ⪯ (𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α) := by
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := ISigma_weakerThan_of_le (by omega)
@@ -41,8 +41,8 @@ lemma D_weakerThan_provabilityLogic_ISigma_ISigma (hm : 1 ≤ m) (hmn : m < n) :
   exact D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1
     (ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn)
 
-/-- For $1 \le m < n$, the provability logic of $\mathsf{I}\Sigma_m$ relative to
-$\mathsf{I}\Sigma_n$ is $\mathbf{D}$.
+/-- For `1 ≤ m` and `m < n`, the provability logic of `𝗜𝚺 m` relative to
+`𝗜𝚺 n` is `𝐃`.
 - [AB05, Example 62] -/
 theorem provabilityLogic_ISigma_ISigma_eq_D (hm : 1 ≤ m) (hmn : m < n) :
     (𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α) = 𝐃 := by

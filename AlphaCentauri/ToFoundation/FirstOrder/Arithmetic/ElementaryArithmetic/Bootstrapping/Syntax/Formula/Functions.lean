@@ -5,9 +5,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 
 /-!
-# Functions on codes of formulas in models of $\mathsf{EA}$
+# Functions on codes of formulas in models of `𝗘𝗔`
 
-Operations on codes of formulas in models of $\mathsf{EA}$.
+Operations on codes of formulas in models of `𝗘𝗔`.
 
 - [HP98, §V.3]
 -/

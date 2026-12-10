@@ -76,7 +76,7 @@ structure ProvablyTotalVia (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ)
   defined : HierarchySymbol.DefinedFunction (V := ℕ) f φ
   total : T ⊢ isProvablyTotal φ
 
-/-- `f` is `T`-provably total: some $\Sigma_1$ formula witnesses `T.ProvablyTotalVia f`.
+/-- `f` is `T`-provably total: some `𝚺ᴬ₁` formula witnesses `T.ProvablyTotalVia f`.
 - [HP98, Definition I.1.51, Definition IV.3.1]
 - [AB05, §10.2] -/
 def ProvablyTotal (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ) : Prop :=
@@ -90,7 +90,7 @@ lemma graph_iff (h : T.ProvablyTotalVia f φ) {v : Fin (k + 1) → ℕ} :
 lemma mono (h : T.ProvablyTotalVia f φ) (hT : T ⪯ U) : U.ProvablyTotalVia f φ :=
   ⟨h.defined, hT.pbl h.total⟩
 
-/-- Provable totality depends only on the $\Pi_2$ consequences of the theory.
+/-- Provable totality depends only on the `𝚷ᴬ_[2]` consequences of the theory.
 - [AB05, §10.2] -/
 lemma of_Pi2 (h : T.ProvablyTotalVia f φ)
     (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) :
@@ -154,7 +154,7 @@ namespace ProvablyTotal
 lemma mono (h : T.ProvablyTotal f) (hT : T ⪯ U) : U.ProvablyTotal f :=
   have ⟨_, h⟩ := h; ⟨_, h.mono hT⟩
 
-/-- Provable totality depends only on the $\Pi_2$ consequences of the theory.
+/-- Provable totality depends only on the `𝚷ᴬ_[2]` consequences of the theory.
 - [AB05, §10.2] -/
 lemma of_Pi2 (h : T.ProvablyTotal f)
     (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) : U.ProvablyTotal f :=

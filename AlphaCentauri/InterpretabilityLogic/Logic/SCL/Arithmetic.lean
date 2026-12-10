@@ -4,7 +4,7 @@ public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Logic.SCL.Basic
 
 /-!
-# Arithmetical soundness of $\mathbf{SCL}$
+# Arithmetical soundness of `𝐒𝐂𝐋`
 -/
 
 @[expose] public section

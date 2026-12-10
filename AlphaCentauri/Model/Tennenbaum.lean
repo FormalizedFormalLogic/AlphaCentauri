@@ -10,7 +10,7 @@ public import Mathlib.Algebra.BigOperators.Associated
 /-!
 # Tennenbaum's theorem
 
-Nonstandard models of `𝗜𝚺₁`, and of `𝗣𝗔⁻` with `𝚺₀`-overspill, are not recursive.
+Nonstandard models of `𝗜𝚺₁`, and of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, are not recursive.
 -/
 
 @[expose] public section
@@ -24,7 +24,7 @@ section PeanoMinus
 variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 /-- In a nonstandard model of `𝗣𝗔⁻`, every pair of disjoint recursively enumerable sets is separated
-by a `𝚺₀`-definable predicate.
+by a `𝚺ᴬ₀`-definable predicate.
 - [Kay91, proof of Theorem 11.8] -/
 lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (· ∈ A))
     (hB : REPred (· ∈ B)) (hAB : Disjoint A B) :
@@ -67,9 +67,9 @@ lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (�
     · obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat h
       exact Set.disjoint_left.mp hAB ((hθA n).mpr ⟨y, (habs θA y n).mp hy⟩) hnB
 
-/-- In a model of `𝗣𝗔⁻` with `𝚺₀`-overspill, if a `𝚺₀`-definable relation `R` codes, through
+/-- In a model of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, if a `𝚺ᴬ₀`-definable relation `R` codes, through
 standard elements, the standard primes dividing each standard number, then it codes every
-`𝚺₀`-definable predicate and its complement on the standard primes through elements below any given
+`𝚺ᴬ₀`-definable predicate and its complement on the standard primes through elements below any given
 nonstandard element.
 - [Kay91, proof of Theorem 11.8] -/
 lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Prop}
@@ -117,8 +117,8 @@ lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Pr
     · intro p hp
       exact h p (hc p).le (isPrime_natCast_iff.mpr hp)
 
-/-- In a model of `𝗣𝗔⁻` with `𝚺₀`-overspill, a binary operation `f` transported to `ℕ` along a
-bijection is not computable if some `𝚺₀`-definable relation `R` agrees, below a nonstandard
+/-- In a model of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, a binary operation `f` transported to `ℕ` along a
+bijection is not computable if some `𝚺ᴬ₀`-definable relation `R` agrees, below a nonstandard
 element and at the standard primes `p`, with being of the form `(f · t)^[p] z`, and codes the
 standard primes dividing each standard number as in `exists_iff_of_delta0Overspill`.
 - [Kay91, proof of Theorem 11.8] -/
@@ -154,7 +154,7 @@ lemma not_computable_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ)
     · intro p hp
       rw [← hiter s hs p hp, ← hiter s' hs' p hp, (h p hp).1, (h p hp).2]
 
-/-- The addition of a model of `𝗣𝗔⁻` satisfying overspill for `𝚺₀` formulas and the standard cut,
+/-- The addition of a model of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the standard cut,
 transported to `ℕ` along a bijection, is not computable.
 - [Kay91, Theorem 11.8] -/
 theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) :
@@ -168,7 +168,7 @@ theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M �
     rintro p -
     exact natCast_dvd_natCast
 
-/-- Some `𝚺₀`-definable relation `Ψ s x u y` on a model of `𝗣𝗔⁻` agrees with `y = x ^ u` for all
+/-- Some `𝚺ᴬ₀`-definable relation `Ψ s x u y` on a model of `𝗣𝗔⁻` agrees with `y = x ^ u` for all
 standard `y` and all standard `x, u ≤ n` when `s` is a suitable standard number depending on `n`. -/
 lemma exists_Delta0_approximating_pow : ∃ Ψ : M → M → M → M → Prop, 𝚺ᴬ₀.DefinableRel₄ Ψ ∧
     ∀ n : ℕ, ∃ S : ℕ, ∀ x ≤ n, ∀ u ≤ n, ∀ y : ℕ, Ψ S x u y ↔ y = x ^ u := by
@@ -224,7 +224,7 @@ lemma exists_Delta0_approximating_pow : ∃ Ψ : M → M → M → M → Prop, �
       · exact_mod_cast hw
       · exact h
 
-/-- In a model of `𝗣𝗔⁻` with `𝚺₀`-overspill, some `𝚺₀`-definable relation agrees with `y = x ^ p`
+/-- In a model of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, some `𝚺ᴬ₀`-definable relation agrees with `y = x ^ p`
 for every standard `p` and all `x` and `y` below some nonstandard element. -/
 lemma exists_Delta0_pow_of_delta0Overspill (hM : Delta0Overspill M) :
     ∃ r : NonstandardElement M, ∃ P : M → M → M → Prop, 𝚺ᴬ₀.DefinableRel₃ P ∧
@@ -281,7 +281,7 @@ lemma exists_Delta0_pow_of_delta0Overspill (hM : Delta0Overspill M) :
       rw [Nat.cast_succ, (hs p (hr p) x hx y hy).2,
         hstep s r p (by exact_mod_cast (hr 1).le) ih x hx y hy]
 
-/-- The multiplication of a model of `𝗣𝗔⁻` satisfying overspill for `𝚺₀` formulas and the standard
+/-- The multiplication of a model of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the standard
 cut, transported to `ℕ` along a bijection, is not computable.
 - [Kay91, §11.3] -/
 theorem not_computable_mul_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) :

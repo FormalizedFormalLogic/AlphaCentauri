@@ -165,7 +165,7 @@ noncomputable def guardVec.construction : PR.Construction V (guardVec.blueprint 
 the domain formula of `tbl` at `^#j` and `relocate L j s w.[j]`. -/
 noncomputable def guardVec (tbl s w k : V) : V := (guardVec.construction L).result ![tbl, s, w] k
 
-/-- The $\Sigma_1$ graph of `guardVec`, with argument order `(y, tbl, s, w, k)`. -/
+/-- The `𝚺ᴬ₁` graph of `guardVec`, with argument order `(y, tbl, s, w, k)`. -/
 noncomputable def guardVecGraph : 𝚺ᴬ₁.Semisentence 5 :=
   (guardVec.blueprint L).resultDef |>.rew (Rew.subst ![#0, #4, #1, #2, #3])
 
@@ -247,19 +247,19 @@ open VarEqual
 
 variable (L₁ L₂)
 
-/-- `varEqual L₁ L₂ tbl t` is the coded $L_1$-formula saying, along the table `tbl`, that the
-bound variable `^#0` is the value of the coded $L_2$-term `t`, whose bound variable `^#x` becomes
+/-- `varEqual L₁ L₂ tbl t` is the coded `L₁`-formula saying, along the table `tbl`, that the
+bound variable `^#0` is the value of the coded `L₂`-term `t`, whose bound variable `^#x` becomes
 `^#(x + 1)`. -/
 noncomputable def varEqual (tbl t : V) : V := (construction L₁).result L₂ ![tbl] t
 
 /-- `varEqual L₁ L₂ tbl` applied entrywise to the coded `k`-vector `v`. -/
 noncomputable def varEqualVec (tbl k v : V) : V := (construction L₁).resultVec L₂ ![tbl] k v
 
-/-- The $\Sigma_1$ graph of `varEqual`, with argument order `(y, tbl, t)`. -/
+/-- The `𝚺ᴬ₁` graph of `varEqual`, with argument order `(y, tbl, t)`. -/
 noncomputable def varEqualGraph : 𝚺ᴬ₁.Semisentence 3 :=
   (blueprint L₁).result L₂ |>.rew <| Rew.subst ![#0, #2, #1]
 
-/-- The $\Sigma_1$ graph of `varEqualVec`, with argument order `(y, tbl, k, v)`. -/
+/-- The `𝚺ᴬ₁` graph of `varEqualVec`, with argument order `(y, tbl, k, v)`. -/
 noncomputable def varEqualVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
   (blueprint L₁).resultVec L₂ |>.rew <| Rew.subst ![#0, #2, #3, #1]
 
@@ -334,7 +334,7 @@ variable (L₁ L₂)
 noncomputable def translateRel (tbl k R v : V) : V :=
   qqAlls (imp L₁ (^⋀ guardVec L₁ tbl k (varEqualVec L₁ L₂ tbl k v) k) (tableRel tbl k R)) k
 
-/-- The $\Sigma_1$ graph of `translateRel`, with argument order `(y, tbl, k, R, v)`. -/
+/-- The `𝚺ᴬ₁` graph of `translateRel`, with argument order `(y, tbl, k, R, v)`. -/
 noncomputable def translateRelGraph : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
   “y tbl k R v. ∃ w, !(varEqualVecGraph L₁ L₂) w tbl k v ∧ ∃ g, !(guardVecGraph L₁) g tbl k w k ∧
     ∃ c, !qqConjGraph c g ∧ ∃ r, !tableRelGraph r tbl k R ∧ ∃ i, !(impGraph L₁) i c r ∧
@@ -394,11 +394,11 @@ open Translate
 
 variable (L₁ L₂)
 
-/-- `translate L₁ L₂ tbl p` is the translation along `tbl` of the coded $L_2$-formula `p` into a
-coded $L_1$-formula, with quantifiers relativized to the domain formula of `tbl`. -/
+/-- `translate L₁ L₂ tbl p` is the translation along `tbl` of the coded `L₂`-formula `p` into a
+coded `L₁`-formula, with quantifiers relativized to the domain formula of `tbl`. -/
 noncomputable def translate (tbl p : V) : V := (construction L₁ L₂).result L₂ tbl p
 
-/-- The $\Sigma_1$ graph of `translate`, with argument order `(y, tbl, p)`. -/
+/-- The `𝚺ᴬ₁` graph of `translate`, with argument order `(y, tbl, p)`. -/
 noncomputable def translateGraph : 𝚺ᴬ₁.Semisentence 3 := (blueprint L₁ L₂).result L₂
 
 variable {L₁ L₂}

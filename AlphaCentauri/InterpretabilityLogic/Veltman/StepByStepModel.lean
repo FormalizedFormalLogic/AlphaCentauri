@@ -6,9 +6,9 @@ public import Mathlib.Logic.Encodable.Basic
 public import Mathlib.Data.Nat.Pairing
 
 /-!
-# The step-by-step models of $\mathbf{ILM}_0$ and $\mathbf{ILW}^*$
+# The step-by-step models of `𝐈𝐋𝐌₀` and `𝐈𝐋𝐖*`
 
-Step-by-step Veltman models behind the completeness of $\mathbf{ILM}_0$ and $\mathbf{ILW}^*$.
+Step-by-step Veltman models behind the completeness of `𝐈𝐋𝐌₀` and `𝐈𝐋𝐖*`.
 -/
 
 @[expose] public section
@@ -1113,7 +1113,7 @@ end Veltman.StepByStep
 
 end
 
-/-! ## $\mathbf{ILW}^*$ -/
+/-! ## `𝐈𝐋𝐖*` -/
 
 section
 

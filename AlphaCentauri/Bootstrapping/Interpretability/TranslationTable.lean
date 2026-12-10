@@ -8,7 +8,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 /-!
 # Tables of translations
 
-Tables of translations, defined inside a model of $\mathsf{I}\Sigma_1$.
+Tables of translations, defined inside a model of `𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -44,7 +44,7 @@ noncomputable def domainVec.construction : PR.Construction V (domainVec.blueprin
 `tbl` at `^#(s + j)`. -/
 noncomputable def domainVec (tbl s k : V) : V := (domainVec.construction L).result ![tbl, s] k
 
-/-- The $\Sigma_1$ graph of `domainVec`, with argument order `(y, tbl, s, k)`. -/
+/-- The `𝚺ᴬ₁` graph of `domainVec`, with argument order `(y, tbl, s, k)`. -/
 noncomputable def domainVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
   (domainVec.blueprint L).resultDef |>.rew (Rew.subst ![#0, #3, #1, #2])
 
@@ -67,7 +67,7 @@ noncomputable def equationVec.construction : PR.Construction V (equationVec.blue
 `^#(a + j) = ^#(b + j)`. -/
 noncomputable def equationVec (a b k : V) : V := (equationVec.construction L).result ![a, b] k
 
-/-- The $\Sigma_1$ graph of `equationVec`, with argument order `(y, a, b, k)`. -/
+/-- The `𝚺ᴬ₁` graph of `equationVec`, with argument order `(y, a, b, k)`. -/
 noncomputable def equationVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
   (equationVec.blueprint L).resultDef |>.rew (Rew.subst ![#0, #3, #1, #2])
 

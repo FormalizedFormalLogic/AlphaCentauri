@@ -86,6 +86,71 @@ lemma boundedSatisfied_of_provable_subst (hU : U.Consistent V) (hw : len w = k)
 
 end model
 
+section standard
+
+/-- `w.[i]` is the numeral of `x`. -/
+noncomputable def numeralEntryDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “w i x. ∃ z, !nthDef z w i ∧ !numeralGraph z x”
+
+@[simp]
+lemma eval_numeralEntryDef (v : Fin 3 → V) :
+    V ⊧/v numeralEntryDef.val ↔ (v 0).[v 1] = numeral (v 2) := by
+  simp [numeralEntryDef]
+
+/-- `w.[i]` is the numeral of the value of `^#i` under the assignment coded by `a`. -/
+noncomputable def assignedEntryDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “i w a. ∃ c, !qqBvarDef c i ∧ ∃ x, !tvDef x a c ∧ !numeralEntryDef w i x”
+
+@[simp]
+lemma eval_assignedEntryDef (v : Fin 3 → V) :
+    V ⊧/v assignedEntryDef.val ↔ (v 1).[v 0] = numeral (dec (v 2)).[v 0] := by
+  simp [assignedEntryDef]
+
+/-- `w.[i]` is the numeral of the value of `^#i` under `a` for every `i < k`. -/
+noncomputable def assignedEntriesDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “k w a. ∀ i < k, !assignedEntryDef i w a”
+
+@[simp]
+lemma eval_assignedEntriesDef (v : Fin 3 → V) :
+    V ⊧/v assignedEntriesDef.val ↔ ∀ i < v 0, (v 1).[i] = numeral (dec (v 2)).[i] := by
+  simp [assignedEntriesDef]
+
+/-- `q = ^∀ θ` is a semisentence of arity `k` with a $\Delta_0$ matrix `θ`. -/
+noncomputable def piOneMatrixDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “k q θ. !qqAllDef q θ ∧ !(isSemisentence ℒₒᵣ).sigma k q ∧ !isBounded.sigma θ”
+
+@[simp]
+lemma eval_piOneMatrixDef (v : Fin 3 → V) :
+    V ⊧/v piOneMatrixDef.val ↔
+      v 1 = ^∀ v 2 ∧ (ℒₒᵣ).IsSemisentence (v 0) (v 1) ∧ IsBounded (v 2) := by
+  simp [piOneMatrixDef]
+
+variable (U) in
+/-- The formalized core of $\mathrm{Con}(U) \to \mathrm{RFN}_U(\Pi_1)$, in the variables
+`y w k q θ a`. -/
+noncomputable def reflectionCoreDef : ArithmeticSemisentence 6 :=
+  lenDef.val/[#2, #1] 🡒 assignedEntriesDef.val/[#2, #1, #5] 🡒
+    (substsGraph ℒₒᵣ).val/[#0, #1, #3] 🡒 piOneMatrixDef.val/[#2, #3, #4] 🡒
+      (provable U).val/[#0] 🡒 U.consistent.val/[] 🡒
+        ∀¹ psatDef.val/[‘(#0 + #6) * (#0 + #6) + #6 + 1’, #5]
+
+lemma models_reflectionCoreDef (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin 6 → W) :
+    W ⊧/e (reflectionCoreDef U) := by
+  simp only [reflectionCoreDef, Fin.isValue, LogicalConnective.HomClass.map_imply,
+    Semiformula.eval_substs, Matrix.comp₂, Semiterm.val_bvar, Bounding.HierarchySymbol.Defined.iff,
+    Matrix.cons_val_zero, Fin.Fin1.eq_one, Fin.succ_zero_eq_one, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, Matrix.comp₃, eval_assignedEntriesDef, Matrix.cons_app_two,
+    Fin.succ_one_eq_two, eval_piOneMatrixDef, Matrix.comp₁, Matrix.comp₀, consistent.defined,
+    Semiformula.eval_all, Semiterm.val_operator, Matrix.cons_app_six, Tarski.Structure.Add.add,
+    Tarski.Structure.Mul.mul, Tarski.Structure.numeral_eq_numeral, ORingStructure.one_eq_one,
+    Matrix.cons_app_five, eval_psatDef, LogicalConnective.Prop.arrow_eq, and_imp]
+  intro hk hδ hy hq hqs hθ hpr hcon z
+  rw [show (z + e 5) * (z + e 5) + e 5 + 1 = ppair z (e 5) from rfl, dec_ppair]
+  rw [hq] at hy hqs
+  exact boundedSatisfied_of_provable_subst hcon hk.symm hδ hqs hθ (hy ▸ hpr)
+
+end standard
+
 /-- In a model of `𝗜𝚺₁`, every internal axiom of uniform $\Pi_1$ reflection for `U` is internally
 provable from `U` together with the consistency statement of `U`. -/
 axiom provable_union_con_of_mem_uniformReflectionOn_Pi1 {U : ArithmeticTheory} [U.Δ₁] [𝗜𝚺₁ ⪯ U]

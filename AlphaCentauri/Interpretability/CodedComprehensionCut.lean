@@ -341,8 +341,8 @@ private lemma induction_of_closure (hI : ∀ x ∈ I.carrier, Small x) {φ : Ari
   have h₃ := hs ⟨z, hzI⟩ <| (h₁ _).mpr <| not_not.mp <| (h₂ (hz.le.trans hya)).not.mp (hmin z hz)
   exact (h₂ hya).mp hy ((h₁ _).mp h₃)
 
-/-- A closed cut consisting of elements satisfying `smallDef` in a model of $\mathsf{PA}^-$ and the
-closure conditions of coded sets is a model of $\mathsf{I}\Delta_0$. -/
+/-- A closed cut consisting of elements satisfying `smallDef` in a model of `𝗣𝗔⁻` and the
+closure conditions of coded sets is a model of `𝗜𝚫₀`. -/
 theorem models_ISigma0_of_small (hI : ∀ x ∈ I.carrier, Small x) : I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
   have : I.carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := I.endExtension.models_peanoMinus
   apply Semantics.ModelsSet.union_iff.mpr

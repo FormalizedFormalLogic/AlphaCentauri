@@ -5,9 +5,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
-/-! # The weak pigeonhole principle over $\mathsf{I}\Delta_0 + \Omega_1$
+/-! # The weak pigeonhole principle over `𝗜𝚺₀ ∪ 𝝮₁`
 
-The weak pigeonhole principle for $\Delta_0$ relations over $\mathsf{I}\Delta_0 + \Omega_1$.
+The weak pigeonhole principle for `𝚫ᴬ₀` relations over `𝗜𝚺₀ ∪ 𝝮₁`.
 
 - [PWW88, Theorem 1, Corollary 2]
 -/
@@ -43,7 +43,7 @@ def IsPath (d s c τ : V) : Prop :=
   Nuon.ext a s 0 = c ∧
     ∀ i < d, Nuon.ext a s (i + 1) < a ∧ C (fbit τ i) (Nuon.ext a s i) (Nuon.ext a s (i + 1))
 
-/-- The path of length `d` from `c` along `τ` ends at `e`: $H^d_c(\tau) = e$.
+/-- The path of length `d` from `c` along `τ` ends at `e`: `H^d_c(τ) = e`.
 - [PWW88, proof of Theorem 1] -/
 def IsLeaf (d c τ e : V) : Prop :=
   ∃ s < (2 * a) ⨳ a, IsPath C a d s c τ ∧ Nuon.ext a s d = e
@@ -173,9 +173,9 @@ lemma IsLeaf.unique {d c τ e e' : V} (hc : c < a) (h : IsLeaf (IsChild R a) a d
 
 end injective
 
-/-- For a $\Delta_0$-definable relation `T` with a value below `a` everywhere, every
-$\rho < 2^{\|a\| - d}$ has a root `c < a` whose leaf along each $\tau < 2^d$ is a value of `T`
-at $\rho + 2^{\|a\| - d} \tau$.
+/-- For a `𝚫ᴬ₀`-definable relation `T` with a value below `a` everywhere, every
+`ρ < 2 ^ (‖a‖ - d)` has a root `c < a` whose leaf along each `τ < 2 ^ d` is a value of `T`
+at `ρ + 2 ^ (‖a‖ - d) * τ`.
 - [PWW88, Claim in the proof of Theorem 1] -/
 lemma exists_root (hR : 𝚺ᴬ₀.DefinableRel R) (ha : 0 < a) (htot : ∀ x < a * a, ∃ y < a, R x y)
     {T : V → V → Prop} (hT : 𝚺ᴬ₀.DefinableRel T) (hTa : ∀ σ, ∃ e < a, T σ e) :
@@ -247,8 +247,8 @@ lemma definable_diagonal (hR : 𝚺ᴬ₀.DefinableRel R) :
 end WeakPigeonhole
 
 open WeakPigeonhole in
-/-- In a model of $\mathsf{I}\Delta_0 + \Omega_1$, no $\Delta_0$-definable relation is an injection
-of $a^2$ into $a$, for $a > 1$.
+/-- In a model of `𝗜𝚺₀ ∪ 𝝮₁`, no `𝚫ᴬ₀`-definable relation is an injection
+of `a ^ 2` into `a`, for `1 < a`.
 - [PWW88, Theorem 1] -/
 theorem weakPigeonhole {R : V → V → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) {a : V} (ha : 1 < a)
     (total : ∀ x < a * a, ∃ y < a, R x y) :
@@ -295,7 +295,7 @@ lemma definable_isPreimage (hR : 𝚺ᴬ₀.DefinableRel R) : 𝚺ᴬ₀.Definab
   unfold IsPreimage
   definability
 
-/-- A $\Delta_0$-definable injection of `2 * a` into `a` makes every pair `e + a * τ` below `a * a`
+/-- A `𝚫ᴬ₀`-definable injection of `2 * a` into `a` makes every pair `e + a * τ` below `a * a`
 a leaf at depth `‖a‖`: `τ` gives the bits, read upwards from `e`. -/
 lemma exists_root_of_two_mul (ha : 0 < a) (hR : 𝚺ᴬ₀.DefinableRel R)
     (htot : ∀ x < 2 * a, ∃ y < a, R x y) {e : V} (he : e < a) :
@@ -333,8 +333,8 @@ lemma definable_isLeafPair (hR : 𝚺ᴬ₀.DefinableRel R) : 𝚺ᴬ₀.Definab
 end WeakPigeonhole
 
 open WeakPigeonhole in
-/-- In a model of $\mathsf{I}\Delta_0 + \Omega_1$, no $\Delta_0$-definable relation is an injection
-of $2a$ into $a$, for $a > 0$.
+/-- In a model of `𝗜𝚺₀ ∪ 𝝮₁`, no `𝚫ᴬ₀`-definable relation is an injection
+of `2 * a` into `a`, for `0 < a`.
 - [PWW88, Corollary 2] -/
 theorem weakPigeonhole_two_mul {R : V → V → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) {a : V} (ha : 0 < a)
     (total : ∀ x < 2 * a, ∃ y < a, R x y) :
@@ -396,7 +396,7 @@ namespace WeakPigeonhole
 variable (R : V → V → Prop) (K b : V)
 
 /-- `R` on the first `(K + 1) * b` numbers and the shift down by `b` above them: an injection of
-`(k + 1) * b` into `k * b` for every `k ≥ K` if `R` is one of `(K + 1) * b` into `K * b`. -/
+`(k + 1) * b` into `k * b` for every `K ≤ k` if `R` is one of `(K + 1) * b` into `K * b`. -/
 def ShiftStep (e z : V) : Prop :=
   (e < (K + 1) * b ∧ z < K * b ∧ R e z) ∨ ((K + 1) * b ≤ e ∧ z + b = e)
 
@@ -559,8 +559,8 @@ lemma exists_le_length (n : ℕ) : ∃ I : V, (n : V) ≤ ‖I‖ := by
 
 end WeakPigeonhole
 open WeakPigeonhole in
-/-- In a model of $\mathsf{I}\Delta_0 + \Omega_1$, no $\Delta_0$-definable relation is an injection
-of $(K + 1)b$ into $Kb$, for $b > 0$ and $0 < K \le \|I\|$. -/
+/-- In a model of `𝗜𝚺₀ ∪ 𝝮₁`, no `𝚫ᴬ₀`-definable relation is an injection
+of `(K + 1) * b` into `K * b`, for `0 < b` and `0 < K ≤ ‖I‖`. -/
 theorem weakPigeonhole_succ_mul_of_le_length {R : V → V → Prop} (hR : 𝚺ᴬ₀.DefinableRel R)
     {K b I : V} (hb : 0 < b) (hK : 0 < K) (hKI : K ≤ ‖I‖)
     (total : ∀ x < (K + 1) * b, ∃ y < K * b, R x y) :
@@ -585,8 +585,8 @@ theorem weakPigeonhole_succ_mul_of_le_length {R : V → V → Prop} (hR : 𝚺�
   exact hxx (hs.eq_of_shiftStep hinj hs' (hsy.trans hsy'.symm))
 
 open WeakPigeonhole in
-/-- In a model of $\mathsf{I}\Delta_0 + \Omega_1$, no $\Delta_0$-definable relation is an injection
-of $(n + 1)a$ into $na$, for a standard $n$ and $a > 0$.
+/-- In a model of `𝗜𝚺₀ ∪ 𝝮₁`, no `𝚫ᴬ₀`-definable relation is an injection
+of `(n + 1) * a` into `n * a`, for a standard `n` and `0 < a`.
 - [PWW88, Corollary 2] -/
 theorem weakPigeonhole_succ_mul (n : ℕ) {R : V → V → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) {a : V}
     (ha : 0 < a) (total : ∀ x < (n + 1) * a, ∃ y < n * a, R x y) :
@@ -597,7 +597,7 @@ theorem weakPigeonhole_succ_mul (n : ℕ) {R : V → V → Prop} (hR : 𝚺ᴬ�
   obtain ⟨I, hI⟩ := WeakPigeonhole.exists_le_length (V := V) n
   exact weakPigeonhole_succ_mul_of_le_length hR ha (by exact_mod_cast hn) hI total
 
-/-- $\mathsf{I}\Delta_0 + \Omega_1$ proves the weak pigeonhole principle for $\Delta_0$ formulas.
+/-- `𝗜𝚺₀ ∪ 𝝮₁` proves the weak pigeonhole principle for `𝚫ᴬ₀` formulas.
 - [PWW88, Theorem 1] -/
 theorem WeakPigeonholeOnPrenexHierarchy_weakerThan_ISigma0_union_Omega1 :
     𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ ∪ 𝝮₁ := by

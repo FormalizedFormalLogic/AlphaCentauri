@@ -20,9 +20,9 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M N : Type*} [ORingStructure M] [ORingStructure N] {n l : ℕ} {b : N}
 
-/-! ## Tuples with the same $\Pi_n$ properties -/
+/-! ## Tuples with the same `𝚷ᴬ_[n]` properties -/
 
-/-- Every $\Pi_n$ formula with a witness in `M` for the parameters `u` has a witness in `N` below
+/-- Every `𝚷ᴬ_[n]` formula with a witness in `M` for the parameters `u` has a witness in `N` below
 `b` for the parameters `v`.
 - [Kay91, Theorem 12.3] -/
 def PiWitnessBelow (n : ℕ) (b : N) (u : Fin l → M) (v : Fin l → N) : Prop :=
@@ -180,7 +180,7 @@ end PiWitnessBelow
 /-! ## The embedding -/
 
 variable (M n b) in
-/-- A tuple of `M` and a tuple of `N` such that every $\Pi_n$ formula with a witness in `M` for the
+/-- A tuple of `M` and a tuple of `N` such that every `𝚷ᴬ_[n]` formula with a witness in `M` for the
 former has a witness in `N` below `b` for the latter. -/
 structure PartialInitialEmbedding where
   length : ℕ
@@ -288,8 +288,8 @@ private lemma exists_piWitnessBelow_comp (hSSy : standardSystem M = standardSyst
     exact hG fun i ↦ hf (u i)
 
 /-- Let `M` and `N` be countable nonstandard models of `𝗣𝗔` with the same standard system. If every
-$\Pi_n$ formula satisfiable in `M` with the parameter `c` is satisfiable in `N`, with the parameter
-`a`, below `b`, then `M` embeds onto a $\Sigma_n$-elementary initial segment of `N` which does not
+`𝚷ᴬ_[n]` formula satisfiable in `M` with the parameter `c` is satisfiable in `N`, with the parameter
+`a`, below `b`, then `M` embeds onto a `𝚺ᴬ_[n]`-elementary initial segment of `N` which does not
 contain `b`, with `c` sent to `a`.
 - [Kay91, Theorem 12.3] -/
 theorem exists_initialSegmentEmbedding (n : ℕ) (a b : N) (c : M)
@@ -358,7 +358,7 @@ theorem exists_initialSegmentEmbedding (n : ℕ) (a b : N) (c : M)
     exact lt_irrefl _ hy
 
 /-- Friedman's theorem: every countable nonstandard model of `𝗣𝗔` embeds onto a proper
-$\Sigma_n$-elementary initial segment of itself containing a given element.
+`𝚺ᴬ_[n]`-elementary initial segment of itself containing a given element.
 - [Kay91, Theorem 12.4] -/
 theorem exists_selfEmbedding_onto_properInitialSegment (n : ℕ) (a : M) :
     ∃ ι : M ↪ₛ[ℒₒᵣ] M, (∀ x y, y < ι x → y ∈ Set.range ι) ∧ ¬Function.Surjective ι ∧
@@ -397,7 +397,7 @@ theorem exists_selfEmbedding_onto_properInitialSegment (n : ℕ) (a : M) :
   · use a
 
 /-- Friedman's theorem for cuts: every countable nonstandard model of `𝗣𝗔` is isomorphic to a proper
-closed cut of itself which contains a given element and is a $\Sigma_n$-elementary substructure.
+closed cut of itself which contains a given element and is a `𝚺ᴬ_[n]`-elementary substructure.
 - [Kay91, Theorem 12.4] -/
 theorem exists_proper_closedCut_iso (n : ℕ) (a : M) : ∃ I : ClosedCut M, I.Proper ∧ a ∈ I.carrier ∧
     IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n φ) I.endExtension.emb ∧

@@ -8,7 +8,7 @@ public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 /-!
 # Provable totality of the fast-growing hierarchy
 
-The functions $F_\alpha$ with $\alpha < \omega_n$ are provably total in $\mathsf{I}\Sigma_n$.
+The functions `ONote.fastGrowing o` with `o < ONote.omegaTower n 1` are provably total in `𝗜𝚺 n`.
 -/
 
 @[expose] public section
@@ -27,7 +27,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 reaches the stack `r`. -/
 def Returns (γ : V) : Prop := ∀ k r x : V, ∃ y, Reaches ⟪⟪γ, k⟫ ∷ r, x⟫ ⟪r, y⟫
 
-/-- The $\Pi_2$ formula defining `Returns`. -/
+/-- The `𝚷ᴬ_[2]` formula defining `Returns`. -/
 def _root_.FFL.FirstOrder.Arithmetic.fastGrowingReturnsDef : 𝚷ᴬ_[2].Semisentence 1 := .mkPi
   “γ. ∀ k r x, ∃ y, ∃ p, !pairDef p γ k ∧ ∃ q, !adjoinDef q p r ∧ ∃ s, !pairDef s q x ∧
     ∃ t, !pairDef t r y ∧ ∃ n, !fastGrowingRunDef t s n” (by
@@ -84,8 +84,8 @@ lemma progressive_returns : Progressive (Returns : V → Prop) := by
 
 end OrdinalNotation.FastGrowing
 
-/-- For $n \ge 1$ and $o < \omega_n$, $\mathsf{I}\Sigma_n \vdash F_o\downarrow$.
-- [Som95, Proposition 5.1, Theorem 4.1(a), Lemma 4.4] -/
+/-- For `1 ≤ n` and `o < ONote.omegaTower n 1`, `𝗜𝚺 n` proves the totality of `ONote.fastGrowing o`.
+- [Som95, Proposition 5.1] -/
 theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONote.omegaTower n 1) :
     𝗜𝚺 n ⊢ isProvablyTotal (fastGrowingGraph o) := by
   apply complete.{0}
@@ -104,7 +104,7 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
     Semiformula.eval_substs, fastGrowing_defined.iff]
   simpa [OrdinalNotation.quote_def, numeral_eq_natCast] using hy
 
-/-- For $n \ge 1$ and $o < \omega_n$, $F_o$ is $\mathsf{I}\Sigma_n$-provably total.
+/-- For `1 ≤ n` and `o < ONote.omegaTower n 1`, `ONote.fastGrowing o` is `𝗜𝚺 n`-provably total.
 - [Som95, Proposition 5.1] -/
 theorem provablyTotal_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF) (h : o < ONote.omegaTower n 1) :
     (𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing o (v 0) := by
@@ -118,7 +118,7 @@ theorem provablyTotal_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
       OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0)
   · exact ISigma.provable_fastGrowingTotal hn ho h
 
-/-- $\mathsf{PA} \vdash F_o\downarrow$ for every $o$ in normal form.
+/-- `𝗣𝗔` proves the totality of `ONote.fastGrowing o` for every `o` in normal form.
 - [BW87, Theorem 3] -/
 theorem Peano.provable_fastGrowingTotal (ho : o.NF) :
     𝗣𝗔 ⊢ isProvablyTotal (fastGrowingGraph o) := by

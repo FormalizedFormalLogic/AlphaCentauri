@@ -7,9 +7,9 @@ public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.Schemata.DeltaInduction
 
 /-!
-# The least number principle in the ring of differences of a model of $\mathsf{I}\mathsf{E}_1$
+# The least number principle in the ring of differences of a model of `𝗜𝗘₁`
 
-The ring of differences of a model of $\mathsf{I}\mathsf{E}_1$ satisfies `LeastNumberPrinciple` for
+The ring of differences of a model of `𝗜𝗘₁` satisfies `LeastNumberPrinciple` for
 bounded existential open predicates.
 
 - [Wil85]
@@ -209,7 +209,7 @@ variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 instance : DiscretelyOrdered (RingOfDifferences V) :=
   ⟨fun _ hx ↦ one_le_of_pos one_le_of_zero_lt hx⟩
 
-/-- The ring of differences of a model of $\mathsf{PA}^-$ that satisfies induction for bounded
+/-- The ring of differences of a model of `𝗣𝗔⁻` that satisfies induction for bounded
 existential formulas satisfies the least number principle for bounded existential open
 predicates.
 - [Wil85]

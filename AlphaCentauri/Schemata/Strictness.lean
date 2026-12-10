@@ -9,7 +9,7 @@ public import AlphaCentauri.Model.BSigma
 namespace FFL.FirstOrder.Arithmetic
 
 
-/-- $\mathsf{I}\Sigma_n$ is strictly weaker than $\mathsf{B}\Sigma_{n + 1}$.
+/-- `𝗜𝚺 n` is strictly weaker than `𝗕𝚺 (n + 1)`.
 
 - [HP98, Theorem IV.1.29(1)]
 -/
@@ -23,7 +23,7 @@ theorem ISigma_strictlyWeakerThan_BSigma_succ (n : ℕ) : 𝗜𝚺 n ⪱ 𝗕�
       (definableElementsOver_mono (fun _ hφ ↦ hφ.mono (by omega)) ha)
       (models_of_subtheory (T := 𝗕𝚺 (n + 1)) (U := 𝗜𝚺 n) this)
 
-/-- $\mathsf{B}\Sigma_{n + 1}$ is strictly weaker than $\mathsf{I}\Sigma_{n + 1}$.
+/-- `𝗕𝚺 (n + 1)` is strictly weaker than `𝗜𝚺 (n + 1)`.
 
 - [HP98, Theorem IV.1.29(1)]
 - [Bus98A, Theorem 3.4.2]

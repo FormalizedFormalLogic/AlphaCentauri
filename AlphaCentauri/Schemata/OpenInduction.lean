@@ -9,9 +9,9 @@ public import AlphaCentauri.NumberTheory.FermatLastTheorem.IOpenUnprovable
 public import AlphaCentauri.NumberTheory.FermatLastTheorem.Three
 
 /-!
-# What $\mathsf{IOpen}$ does not prove
+# What `𝗜𝗢𝗽𝗲𝗻` does not prove
 
-Statements about the theory $\mathsf{IOpen}$ that it does not prove.
+Statements about the theory `𝗜𝗢𝗽𝗲𝗻` that it does not prove.
 -/
 
 @[expose] public section
@@ -36,14 +36,14 @@ axiom not_provable_infinitudeOfPrimes_IOpen : 𝗜𝗢𝗽𝗲𝗻 ⊬ infinitud
 - [DAq05, §2] -/
 axiom not_provable_primeDvdMul_IOpen : 𝗜𝗢𝗽𝗲𝗻 ⊬ primeDvdMul
 
-/-- $\mathsf{IOpen}$ with greatest common divisors does not prove Bézout's theorem.
+/-- `𝗜𝗢𝗽𝗲𝗻` with greatest common divisors does not prove Bézout's theorem.
 - [Smi93a]
 - [Smi92b, §3]
 - [Moh11, §2] -/
 axiom not_provable_bezout_IOpen_greatestCommonDivisor :
     insert greatestCommonDivisor 𝗜𝗢𝗽𝗲𝗻 ⊬ bezout
 
-/-- $\mathsf{IOpen}$ has a nonstandard model, on the type $\mathbb{N}$ up to a bijection, whose
+/-- `𝗜𝗢𝗽𝗲𝗻` has a nonstandard model, on the type `ℕ` up to a bijection, whose
 addition, multiplication and order are computable.
 - [She64]
 - [BO96, §1] -/

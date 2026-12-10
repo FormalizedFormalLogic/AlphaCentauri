@@ -4,9 +4,9 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.ILMZero.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 
 /-!
-# The logic $\mathbf{ILM}_0\mathbf{W}$
+# The logic `𝐈𝐋𝐌₀𝐖`
 
-The extension of $\mathbf{ILM}_0$ by the principle $\mathsf{W}$.
+The extension of `𝐈𝐋𝐌₀` by the principle `W`.
 -/
 
 @[expose] public section

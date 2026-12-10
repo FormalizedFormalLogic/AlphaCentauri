@@ -31,7 +31,7 @@ def ComplexitySatisfied : ℕ → V → V → Prop
 instance ComplexitySatisfied.definable :
     (N : ℕ) → 𝚫ᴬ_[N + 1]-Relation (ComplexitySatisfied N : V → V → Prop)
   | 0 => by
-    have : 𝚫ᴬ_[1]-Relation fun e p : V ↦ formulaComplexity ℒₒᵣ p = 0 ∧ BoundedSatisfied e p := by
+    have : 𝚫ᴬ₁-Relation fun e p : V ↦ formulaComplexity ℒₒᵣ p = 0 ∧ BoundedSatisfied e p := by
       definability
     exact this.of_iff fun _ ↦ Iff.rfl
   | N + 1 => by

@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.Interpretability.R0.Certificate
 
 /-!
-# Approximating structures by certificates in models of $\mathsf{R}_0$
+# Approximating structures by certificates in models of `𝗥₀`
 -/
 
 @[expose] public section

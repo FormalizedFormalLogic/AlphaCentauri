@@ -7,9 +7,9 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
 
 /-!
-# Interpretability logic $\mathbf{IL}$
+# Interpretability logic `𝐈𝐋`
 
-The interpretability logic $\mathbf{IL}$ and its completeness with respect to finite Veltman models.
+The interpretability logic `𝐈𝐋` and its completeness with respect to finite Veltman models.
 -/
 
 @[expose] public section
@@ -73,13 +73,13 @@ instance {α : Type*} : Entailment.Consistent (𝐈𝐋 : Logic α) :=
   .of_unprovable (φ := ⊥) fun h ↦
     Logic.ofILAxioms.sound (M := Veltman.Model.pointModel fun _ ↦ False) (by simp) h 0
 
-/-! ## $\mathbf{IL}$ as an extension of $\mathbf{CL}$ -/
+/-! ## `𝐈𝐋` as an extension of `𝐂𝐋` -/
 
 namespace Logic.ofILAxioms
 
 variable {𝔸 : FormulaSet α} {A : Formula α}
 
-/-- The extension of $\mathbf{IL}$ by `𝔸` is the extension of $\mathbf{CL}$ by $\mathbf{J5}$ and
+/-- The extension of `𝐈𝐋` by `𝔸` is the extension of `𝐂𝐋` by `J5` and
 `𝔸`.
 
 - [KO21, §3.5]
@@ -150,7 +150,7 @@ namespace Veltman
 
 open Model Model.World
 
-/-- A model satisfying $\mathbf{J1}$ and $\mathbf{J2}$ but not $\mathbf{J5}$. -/
+/-- A model satisfying `J1` and `J2` but not `J5`. -/
 abbrev countermodelJ5 (α : Type*) : Model (Fin 3) α :=
   ⟨(· < ·), fun w x y ↦ w < x ∧ x = y, fun _ _ ↦ False⟩
 

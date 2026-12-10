@@ -176,7 +176,7 @@ instance [M.IsIL] : M.IsJ2 where
 instance [M.IsIL] : M.IsJ5 := ⟨s_of_rel⟩
 
 /-- `≺` is transitive and conversely well-founded, `x ≺[w] y` implies `w ≺ x`, and the conditions of
-$\mathbf{J1}$ and $\mathbf{J2}$ hold.
+`J1` and `J2` hold.
 
 - [KO21, Definition 2.2]
 -/
@@ -232,7 +232,7 @@ end Model.World
 
 end Veltman
 
-/-! ### Soundness of $\mathbf{CL}$ and its extensions -/
+/-! ### Soundness of `𝐂𝐋` and its extensions -/
 
 namespace Logic.ofCLAxioms
 

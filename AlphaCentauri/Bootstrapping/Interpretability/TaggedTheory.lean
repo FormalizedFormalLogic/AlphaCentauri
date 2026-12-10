@@ -128,7 +128,7 @@ instance : U ⪯ π.taggedTheory := WeakerThan.ofAxm! <| by
 
 instance : π.taggedTheory ≊ U := Entailment.Equiv.antisymm_iff.mpr ⟨inferInstance, inferInstance⟩
 
-/-- In every model of $\mathsf{I}\Sigma_1$, `π` interprets the tagged axiomatization of `U` in `T`.
+/-- In every model of `𝗜𝚺₁`, `π` interprets the tagged axiomatization of `U` in `T`.
 - [HP98, Lemma III.4.7] -/
 theorem interpretable_taggedTheory : Interpretable V T π.taggedTheory := by
   have h := isTableOf_arithmeticTable (V := V) π.trln

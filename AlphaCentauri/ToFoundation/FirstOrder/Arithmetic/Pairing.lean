@@ -22,10 +22,10 @@ variable {V : Type*} [ORingStructure V]
 
 section pair
 
-/-- The pairing $(a + b + 1) (a + b + 1) + a$. -/
+/-- The pairing `(a + b + 1) * (a + b + 1) + a`. -/
 def mkPair (a b : V) : V := (a + b + 1) * (a + b + 1) + a
 
-/-- The pairing $(a + b + 1) (a + b + 1) + a$. -/
+/-- The pairing `(a + b + 1) * (a + b + 1) + a`. -/
 def mkPairTerm : ClosedSemiterm ℒₒᵣ 2 := ‘a b. (a + b + 1) * (a + b + 1) + a’
 
 @[simp]
@@ -76,8 +76,8 @@ lemma mkPair_numeral [V↓[ℒₒᵣ] ⊧* 𝗥₀] (a b : ℕ) :
   simp only [mkPair, h, numeral_add_numeral, numeral_mul_numeral]
 
 /--
-`p` is the pair of `a` and `b` in Foundation's coding of pairs: $b^2 + a$ if $a < b$, and
-$a^2 + a + b$ otherwise.
+`p` is the pair of `a` and `b` in Foundation's coding of pairs: `b ^ 2 + a` if `a < b`, and
+`a ^ 2 + a + b` otherwise.
 -/
 def IsPair (p a b : V) : Prop := (a < b ∧ p = b * b + a) ∨ ((b = a ∨ b < a) ∧ p = a * a + a + b)
 

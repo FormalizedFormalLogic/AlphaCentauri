@@ -32,7 +32,7 @@ variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
 
 local instance : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
 
-/-- `RFN` for $\Pi_1$ is equivalent to the consistency statement over `T`.
+/-- `RFN` for `𝚷ᴬ₁` is equivalent to the consistency statement over `T`.
 - [AB05, Lemma 22(i)] -/
 theorem uniformReflectionOn_Pi_one_equiv_con :
     T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ≊ T ∪ T.Con := by
@@ -70,7 +70,7 @@ theorem uniformReflectionOn_Pi_one_equiv_con :
       intro h
       simpa using h₁ (provable_substNumerals_of_provable_imp h₂ (by simpa using h))
 
-/-- `RFN` for $\Sigma_n$ and `RFN` for $\Pi_{n + 1}$ are equivalent over `T`.
+/-- `RFN` for `𝚺ᴬ_[n]` and `RFN` for `𝚷ᴬ_[n + 1]` are equivalent over `T`.
 - [AB05, Lemma 22(ii)] -/
 theorem uniformReflectionOn_Sigma_equiv_Pi_succ {n : ℕ} :
     T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T ≊
@@ -134,8 +134,8 @@ theorem provable_all_of_uniformReflection {T₀ : ArithmeticTheory} [T₀.Δ₁]
   simpa using hrfn ![x] (hall x)
 
 /-- The converse of `provable_all_of_uniformReflection`, quoted by Bek99 from Beklemishev 1997
-without proof: every $\Pi_{n + 2}$ sentence `P` has a $\Pi_{n + 1}$ induction instance over `T₀`
-proving `P 🡒 σ`, for every uniform $\Pi_{n + 1}$ reflection instance `σ` for `T₀ ∪ {P}`.
+without proof: every `𝚷ᴬ_[n + 2]` sentence `P` has a `𝚷ᴬ_[n + 1]` induction instance over `T₀`
+proving `P 🡒 σ`, for every uniform `𝚷ᴬ_[n + 1]` reflection instance `σ` for `T₀ ∪ {P}`.
 - [Bek99, Proposition 2.1, Lemma 5.1] -/
 axiom uniformReflection_of_parameterFreeInduction {n : ℕ} {T₀ : ArithmeticTheory} [T₀.Δ₁]
     (hT₀ : 𝗜𝚺₁ ⪯ T₀) (P : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 0) :
@@ -151,8 +151,8 @@ universe u
 
 variable {ξ : Type*} {n m : ℕ}
 
-/-- The induction instance of a prenex $\Sigma_n$ formula `ψ(x, p⃗)` at `x` is equivalent, in every
-model of `𝗜𝗢𝗽𝗲𝗻`, to a prenex $\Pi_{n + 2}$ formula. -/
+/-- The induction instance of a prenex `𝚺ᴬ_[n]` formula `ψ(x, p⃗)` at `x` is equivalent, in every
+model of `𝗜𝗢𝗽𝗲𝗻`, to a prenex `𝚷ᴬ_[n + 2]` formula. -/
 lemma exists_inductionImplication (ψ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n ξ (m + 1)) :
     ∃ θ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) ξ (m + 1),
       ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] (f : ξ → V) (x : V) (p : Fin m → V),

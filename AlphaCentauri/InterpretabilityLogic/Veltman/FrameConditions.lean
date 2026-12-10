@@ -4,9 +4,9 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
 
 /-!
-# Frame conditions of the extensions of $\mathbf{IL}$
+# Frame conditions of the extensions of `𝐈𝐋`
 
-Frame conditions for the extensions of $\mathbf{IL}$.
+Frame conditions for the extensions of `𝐈𝐋`.
 -/
 
 @[expose] public section

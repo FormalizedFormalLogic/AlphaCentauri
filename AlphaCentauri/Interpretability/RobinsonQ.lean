@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.Interpretability.Restriction
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
-/-! # Interpretation of $\mathsf{PA}^-$ in $\mathsf{Q}$ -/
+/-! # Interpretation of `𝗣𝗔⁻` in `𝗤` -/
 
 @[expose] public section
 
@@ -341,7 +341,7 @@ namespace PeanoMinus
 open DirectTranslation
 
 /--
-The translation of the language of arithmetic into $\mathsf{Q}$ on the multiplicative elements:
+The translation of the language of arithmetic into `𝗤` on the multiplicative elements:
 `0`, `1`, `+` and `*` are unchanged, and `<` is `LeftLT`.
 -/
 def multiplicativeTranslation : DirectTranslation 𝗤 ℒₒᵣ where
@@ -388,7 +388,7 @@ lemma multiplicativeTranslation.dom_iff :
     multiplicativeTranslation.Dom x ↔ IsMultiplicative x := by
   simp [DirectTranslation.dom_iff, multiplicativeTranslation, Semiformula.Operator.val]
 
-/-- $\mathsf{Q}$ interprets $\mathsf{PA}^-$.
+/-- `𝗤` interprets `𝗣𝗔⁻`.
 - [HP98, Theorem V.5.7] -/
 noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗣𝗔⁻ where
   trln := multiplicativeTranslation

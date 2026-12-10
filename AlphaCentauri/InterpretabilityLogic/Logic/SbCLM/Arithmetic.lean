@@ -4,7 +4,7 @@ public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Logic.SbCLM.Basic
 
 /-!
-# Arithmetical soundness of $\mathbf{SbCLM}$
+# Arithmetical soundness of `𝐒𝐛𝐂𝐋𝐌`
 -/
 
 @[expose] public section
@@ -34,7 +34,7 @@ namespace FFL.FirstOrder.ArithmeticTheory
 
 open InterpretabilityLogic
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗕𝚺2 ⪯ T] {n : ℕ}
+variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗕𝚺₂ ⪯ T] {n : ℕ}
 
 /-- - [Ign91, Theorem A.2] -/
 instance :

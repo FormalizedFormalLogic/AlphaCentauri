@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
 /-! # Saturation of nonstandard models of Peano arithmetic
 
-Coded sets, coded types and $\Sigma_n$-recursive saturation of nonstandard models of `𝗣𝗔`.
+Coded sets, coded types and `𝚺ᴬ_[n]`-recursive saturation of nonstandard models of `𝗣𝗔`.
 -/
 
 @[expose] public section
@@ -96,7 +96,7 @@ lemma exists_forall_of_setOf_mem_standardSystem {α : Type*} {q : α → Arithme
   apply hx
   use φ
 
-/-- The codes of the prenex $\Sigma_n$ formulas, or prenex $\Pi_n$ formulas, whose code satisfies a
+/-- The codes of the prenex `𝚺ᴬ_[n]` formulas, or prenex `𝚷ᴬ_[n]` formulas, whose code satisfies a
 definable predicate form a coded set. -/
 lemma setOf_prenexHierarchy_mem_standardSystem (Γ : Polarity) (n l : ℕ) {P : M → Prop}
     (hP : 𝚺ᴬ_[m + 1]-Predicate P) : {e : ℕ | ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ n Empty l,
@@ -116,7 +116,7 @@ lemma setOf_prenexHierarchy_mem_standardSystem (Γ : Polarity) (n l : ℕ) {P : 
     obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff φ).mp hφ
     use φ
 
-/-- The prenex $\Sigma_n$ type, or prenex $\Pi_n$ type, of a tuple is a coded set.
+/-- The prenex `𝚺ᴬ_[n]` type, or prenex `𝚷ᴬ_[n]` type, of a tuple is a coded set.
 - [Kay91, Lemma 12.1] -/
 theorem mem_standardSystem_hierarchyType (Γ : Polarity) (n : ℕ) {l : ℕ} (a : Fin l → M) :
     {e : ℕ | ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ n Empty l, M ⊧/a φ.val ∧ ⌜φ.val⌝ = e} ∈ standardSystem M := by
@@ -129,7 +129,7 @@ theorem mem_standardSystem_hierarchyType (Γ : Polarity) (n : ℕ) {l : ℕ} (a 
 
 end Arithmetic
 
-/-- A type of prenex $\Sigma_n$ formulas, or of prenex $\Pi_n$ formulas, over a nonstandard model
+/-- A type of prenex `𝚺ᴬ_[n]` formulas, or of prenex `𝚷ᴬ_[n]` formulas, over a nonstandard model
 of `𝗣𝗔` is realized when its set of codes is in the standard system.
 - [Kay91, Lemma 12.2] -/
 theorem «Type».realized_of_mem_standardSystem (Γ : Polarity) (n : ℕ)
@@ -191,7 +191,7 @@ theorem «Type».realized_of_mem_standardSystem (Γ : Polarity) (n : ℕ)
   have h₁ := (hR x (h.symm ▸ hφ)).mp (hx _ (h.symm ▸ hφ))
   rwa [h] at h₁
 
-/-- A nonstandard model of `𝗣𝗔` is $\Sigma_n$-recursively saturated.
+/-- A nonstandard model of `𝗣𝗔` is `𝚺ᴬ_[n]`-recursively saturated.
 - [Kay91, Theorem 11.5] -/
 theorem sigmaRecursivelySaturated_of_nonstandard (n : ℕ) :
     SigmaRecursivelySaturated M ℬ[<, ℒₒᵣ] n := by

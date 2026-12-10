@@ -26,8 +26,7 @@ def Below (P : V → Prop) (γ : V) : Prop := ∀ δ, NF δ → Lt δ γ → P �
 def Progressive (P : V → Prop) : Prop := ∀ γ, NF γ → Below P γ → P γ
 
 /-- The Gentzen jump of `P`: `jump P β` states that `Below P γ` implies
-`Below P (γ + ω ^ β)` for every normal form `γ` with `γ + ω ^ β` in normal form.
-- [Som95, Lemma 4.4] -/
+`Below P (γ + ω ^ β)` for every normal form `γ` with `γ + ω ^ β` in normal form. -/
 def jump (P : V → Prop) (β : V) : Prop :=
   ∀ γ, NF γ → NF (addTerm γ β 1) → Below P γ → Below P (addTerm γ β 1)
 
@@ -70,8 +69,7 @@ lemma Progressive.jump_zero (h : Progressive P) : jump P 0 := by
   · exact hb δ hδ hlt
   · exact h δ hγ hb
 
-/-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`.
-- [Som95, Lemma 4.4] -/
+/-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`. -/
 lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P)
     (h : Progressive P) : Progressive (jump P) := by
   intro β hβ ih γ hγ hadm hb δ hδ hlt
@@ -137,9 +135,9 @@ lemma Progressive.iterate_jump {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : �
     rw [Function.iterate_succ_apply]
     exact ih (by omega) (jump_definable hP) (progressive_jump hP h)
 
-/-- In models of $\mathsf{I}\Sigma_n$, if the `j`-th jump of a progressive $\Pi_{m + 1}$ predicate
-`P` holds at the finite notation $x + 1$, then `P` holds at the `x`-th member of the fundamental
-sequence of $\omega_{j + 1}$, provided $m + j \le n$. -/
+/-- In models of `𝗜𝚺 n`, if the `j`-th jump of a progressive `𝚷ᴬ_[m + 1]` predicate `P` holds at
+the finite notation `addTerm 0 0 (x + 1)`, then `P` holds at the `x`-th member of the fundamental
+sequence of `ONote.omegaTower (j + 1) 1`, provided `m + j ≤ n`. -/
 lemma Progressive.fundamentalSequence_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : ℕ)
     (hmj : m + j ≤ n) (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {x : V}
     (hx : (jump^[j] P) (addTerm 0 0 (x + 1))) :

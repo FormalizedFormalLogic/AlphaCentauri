@@ -10,7 +10,7 @@ public import AlphaCentauri.Bootstrapping.Proof.LocalReflection
 /-!
 # Reflection principles proved by the fragments of arithmetic
 
-Reflection principles proved by the fragments $\mathsf{I}\Sigma_n$ of arithmetic.
+Reflection principles proved by the fragments `𝗜𝚺 n` of arithmetic.
 -/
 
 @[expose] public section
@@ -23,8 +23,8 @@ open _root_.FFL.Entailment ProvabilityAbstraction
 
 variable {k m n s : ℕ}
 
-/-- For $n \le k$, $\mathsf{I}\Sigma_{k+1}$ proves the local reflection principle of
-$\mathsf{I}\Sigma_n$ for prenex $\Pi_{k+3}$ sentences.
+/-- For `n ≤ k`, `𝗜𝚺 (k + 1)` proves the local reflection principle of
+`𝗜𝚺 n` for prenex `𝚷ᴬ_[k + 3]` sentences.
 - [HP98, Corollary I.4.34(3)] -/
 theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) := by
@@ -40,8 +40,8 @@ theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) :
     (by simpa [models_iff, standardProvability_def, -Bounding.Prenex.val_piInv] using hp)
   simpa [models_iff] using this
 
-/-- For $s \le k + 3$, $\mathsf{I}\Sigma_{k+1}$ proves the uniform reflection principle of
-$\mathsf{EA}$ for prenex $\Pi_s$ formulas.
+/-- For `s ≤ k + 3`, `𝗜𝚺 (k + 1)` proves the uniform reflection principle of
+`𝗘𝗔` for prenex `𝚷ᴬ_[s]` formulas.
 - [Bek05, Theorem 7]
 - [Lei83] -/
 theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (hs : s ≤ k + 3) :
@@ -76,7 +76,7 @@ theorem ISigma.provable_localReflectionOn_Sigma1_of_lt (hm : 1 ≤ m) (hmn : m <
     𝗜𝚺 n ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 m) := fun hσ ↦
   (ISigma_weakerThan_of_le hmn).pbl (ISigma.provable_localReflectionOn_Sigma1 hm hσ)
 
-/-- For every $n$, $\mathsf{PA}$ proves the local reflection principle of $\mathsf{I}\Sigma_n$.
+/-- For every `n`, `𝗣𝗔` proves the local reflection principle of `𝗜𝚺 n`.
 - [HP98, Corollary I.4.34(3)] -/
 theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 n) := by
   rintro _ ⟨σ, -, rfl⟩

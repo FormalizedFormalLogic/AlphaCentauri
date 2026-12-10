@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.Definability.Definable
 public import Foundation.FirstOrder.Arithmetic.R0.Cobham
 
 /-!
-# Cobham's order on models of $\mathsf{R}_0$
+# Cobham's order on models of `𝗥₀`
 
 Definability of Cobham's order, and Cobham's order on `ℕ`.
 -/

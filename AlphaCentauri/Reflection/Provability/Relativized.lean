@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 /-!
 # Relativized provability
 
-Provability relativized to the true $\Pi_n$ sentences.
+Provability relativized to the true `𝚷ᴬ_[n]` sentences.
 
 - [Bek99, §3]
 -/
@@ -26,7 +26,7 @@ section hypothesis
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- `p = ⟪k, θ, e⟫` with the prenex $\Pi_k$ formula of matrix `θ` satisfied under `e`. -/
+/-- `p = ⟪k, θ, e⟫` with the prenex `𝚷ᴬ_[k]` formula of matrix `θ` satisfied under `e`. -/
 def TaggedPrenexSatisfied (k : ℕ) (p : V) : Prop :=
   ∃ θ e, p = ⟪(k : V), θ, e⟫ ∧ PrenexSatisfied 𝚷 k e θ
 
@@ -54,7 +54,7 @@ lemma TaggedPrenexSatisfied.of_eq {k j : ℕ} {p θ e : V} (h : TaggedPrenexSati
   obtain ⟨hk, rfl, rfl⟩ : (k : V) = j ∧ θ' = θ ∧ e' = e := by simpa using hp
   exact ⟨by exact_mod_cast hk, hs⟩
 
-/-- `c` is a set of tagged satisfied prenex $\Pi_{k + 1}$ formulas with `k ≤ n`. -/
+/-- `c` is a set of tagged satisfied prenex `𝚷ᴬ_[k + 1]` formulas with `k ≤ n`. -/
 def RelativizedHypothesis (n : ℕ) (c : V) : Prop :=
   ∀ p ∈ c, ∃ k ≤ n, TaggedPrenexSatisfied (k + 1) p
 
@@ -67,7 +67,7 @@ noncomputable def relativizedHypothesisMember : (n : ℕ) → 𝚷ᴬ_[n + 1].Se
           (relativizedHypothesisMember n).pi_prop.mono (by omega)
         simp [h])
 
-/-- The $\Pi_{n + 1}$ formula defining `RelativizedHypothesis n`. -/
+/-- The `𝚷ᴬ_[n + 1]` formula defining `RelativizedHypothesis n`. -/
 noncomputable def relativizedHypothesis (n : ℕ) : 𝚷ᴬ_[n + 1].Semisentence 1 := .mkPi
   “c. ∀ p ∈' c, !(relativizedHypothesisMember n).val p”
 
@@ -87,9 +87,9 @@ end hypothesis
 
 variable (T : ArithmeticTheory) [T.Δ₁] {n : ℕ}
 
-/-- The $\Sigma_{n + 1}$ formula `Prov^n_T(x)`: `Prov^0_T` is the standard provability predicate
+/-- The `𝚺ᴬ_[n + 1]` formula `Prov^n_T(x)`: `Prov^0_T` is the standard provability predicate
 of `T`, and `Prov^{n + 1}_T(x)` says that `T` proves `x` from the formula `H(c̄)` stating that `c`
-is a set of tagged satisfied prenex $\Pi_{k + 1}$ formulas with `k ≤ n`, for some `c` for which
+is a set of tagged satisfied prenex `𝚷ᴬ_[k + 1]` formulas with `k ≤ n`, for some `c` for which
 this holds.
 - [Bek99, §3] -/
 noncomputable def _root_.FFL.FirstOrder.Theory.relativizedProvabilityPred :
@@ -221,7 +221,7 @@ lemma RelativizedProv.modusPonens {σ τ : ArithmeticSentence} :
     have hστ' : T.internalize V ⊢ hypothesisFormula n c₁ 🡒 (⌜σ⌝ 🡒 ⌜τ⌝) := by simpa using hστ
     exact Entailment.mdp₁ (Entailment.C_trans e₁ hστ') (Entailment.C_trans e₂ hσ)
 
-/-- The $\Sigma_1$ part of `Prov^{n + 1}_T(σ)` for the hypothesis set `c`. -/
+/-- The `𝚺₁` part of `Prov^{n + 1}_T(σ)` for the hypothesis set `c`. -/
 private noncomputable def provableFromHypothesis (n : ℕ) (σ : ArithmeticSentence) :
     𝚺ᴬ₁.Semisentence 1 := .mkSigma
   “c. ∃ h, !ssnum h !!(⌜(relativizedHypothesis n).val⌝) c ∧
@@ -276,7 +276,7 @@ private lemma eval_memHypothesis {W : Type*} [ORingStructure W] [W↓[ℒₒᵣ]
     W ⊧/v (memHypothesis n θ).val ↔ ⟪((n + 1 : ℕ) : W), (⌜θ⌝ : W), v 1 ∷ 0⟫ ∈ v 0 := by
   simp [memHypothesis, numeral_eq_natCast]
 
-/-- A true $\Sigma_{n + 2}$ sentence `∃¹ φ`, with `φ` prenex $\Pi_{n + 1}$, is
+/-- A true `𝚺ᴬ_[n + 2]` sentence `∃¹ φ`, with `φ` prenex `𝚷ᴬ_[n + 1]`, is
 `Prov^{n + 1}_T`-provable. -/
 lemma RelativizedProv.of_sigma (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 1) Empty 1) {y : V}
     (hy : V ⊧/![y] φ.val) : RelativizedProv T (n + 1) (⌜(∃¹ φ.val : ArithmeticSentence)⌝ : V) := by
@@ -318,7 +318,7 @@ theorem _root_.FFL.FirstOrder.Theory.relativizedProvability_D1 (n : ℕ) {σ : A
     simpa [models_iff, (RelativizedProv.defined T n).df] using
       RelativizedProv.of_provable (internalize_provability (V := V) h) n
 
-/-- Provability relativized to true $\Pi_n$ sentences, as a `Provability 𝗜𝚺₁ T` instance.
+/-- Provability relativized to true `𝚷ᴬ_[n]` sentences, as a `Provability 𝗜𝚺₁ T` instance.
 - [Bek99, §3] -/
 noncomputable def _root_.FFL.FirstOrder.Theory.relativizedProvability (n : ℕ) :
     Provability 𝗜𝚺₁ T where
@@ -331,7 +331,7 @@ private lemma models_relativizedProvability_iff {V : Type} [ORingStructure V]
   simp [Theory.relativizedProvability, Provability.pr, models_iff,
     (RelativizedProv.defined T n).df]
 
-/-- The standard provability predicate implies provability relativized to true $\Pi_n$
+/-- The standard provability predicate implies provability relativized to true `𝚷ᴬ_[n]`
 sentences, over the standard model.
 - [Bek99, §3] -/
 lemma models_relativizedProvability_of_standardProvability {σ : ArithmeticSentence}
@@ -361,7 +361,7 @@ theorem provable_relativizedProvability_of_le {n m : ℕ} (hnm : n ≤ m) {σ : 
     have h := provable_relativizedProvability_succ_of_relativizedProvability T m (σ := σ)
     cl_prover [ih, h]
 
-/-- Provability relativized to true $\Pi_n$ sentences is monotone in `n`, over the standard
+/-- Provability relativized to true `𝚷ᴬ_[n]` sentences is monotone in `n`, over the standard
 model.
 - [Bek99, §3] -/
 theorem models_relativizedProvability_succ_of_models_relativizedProvability
@@ -371,7 +371,7 @@ theorem models_relativizedProvability_succ_of_models_relativizedProvability
     (models_of_provable inferInstance
       (provable_relativizedProvability_succ_of_relativizedProvability T n)) h
 
-/-- Provability relativized to true $\Pi_n$ sentences satisfies the Hilbert–Bernays–Löb
+/-- Provability relativized to true `𝚷ᴬ_[n]` sentences satisfies the Hilbert–Bernays–Löb
 derivability conditions.
 - [Bek99, Lemma 3.1(2)] -/
 instance : (T.relativizedProvability n).HBL where
@@ -388,7 +388,7 @@ instance : (T.relativizedProvability n).HBL where
     exact (models_relativizedProvability_iff T).mpr <|
       RelativizedProv.internalize ((models_relativizedProvability_iff T).mp h)
 
-/-- Formalized $\Sigma_{n + 1}$-completeness of `Prov^n_T`.
+/-- Formalized `𝚺ᴬ_[n + 1]`-completeness of `Prov^n_T`.
 - [Bek99, Lemma 3.1(1)] -/
 theorem relativizedProvability_formalizedCompleteOn (σ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0) :
     (T.relativizedProvability n).FormalizedCompleteOn σ.val := ⟨by

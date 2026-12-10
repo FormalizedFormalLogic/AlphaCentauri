@@ -2,9 +2,9 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
 
-/-! # The theory $\mathsf{ZR}$ of discretely ordered $\mathbb{Z}$-rings
+/-! # The theory `ZRing` of discretely ordered `ℤ`-rings
 
-The theory of non-negative parts of discretely ordered $\mathbb{Z}$-rings.
+The theory of non-negative parts of discretely ordered `ℤ`-rings.
 
 - [Wil78]
 - [BO96, §1]
@@ -19,7 +19,7 @@ namespace FFL.FirstOrder.Arithmetic
 def standardEuclideanDivisionBy (n : ℕ) : ArithmeticSentence :=
   “∀ b, ∃ q r, r < ↑n ∧ b = ↑n * q + r”
 
-/-- $\mathsf{ZR}$: $\mathsf{PA}^-$ together with division with remainder by every standard
+/-- `ZRing`: `𝗣𝗔⁻` together with division with remainder by every standard
 positive integer.
 - [Wil78, §2]
 - [BO96, §1] -/
@@ -45,7 +45,7 @@ instance : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (U := ZRing) 
 
 end ZRing
 
-/-- $\mathsf{IOpen}$ proves $\mathsf{ZR}$.
+/-- `𝗜𝗢𝗽𝗲𝗻` proves `ZRing`.
 - [Smi92b, Lemma 3.6, Corollary 3.7] -/
 instance ZRing_weakerThan_IOpen : ZRing ⪯ 𝗜𝗢𝗽𝗲𝗻 :=
   weakerThan_of_models.{0} _ _ fun V _ _ ↦ models_theory_iff.mpr <| by

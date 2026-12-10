@@ -24,7 +24,7 @@ namespace FFL.FirstOrder.Arithmetic
 open FFL.Entailment ProvabilityAbstraction
 
 /-- The pair of the iterated-consistency theory `T₀ = T`, `Tₙ₊₁ = Tₙ ∪ Tₙ.Con` and its
-$\Delta_1$-definability witness.
+`𝚫₁`-definability witness.
 - [Lin97, §4, p. 55, the `Con(n, S)` tower]
 - [AB05, §4.1, the `Tₙ` tower] -/
 noncomputable def _root_.FFL.FirstOrder.Theory.iterConSigma

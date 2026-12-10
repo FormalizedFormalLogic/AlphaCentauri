@@ -5,7 +5,7 @@ import AlphaCentauri.OpenProblem
 
 /-! # Induction for bounded existential formulas
 
-Induction for bounded existential formulas over $\mathsf{PA}^-$.
+Induction for bounded existential formulas over `𝗣𝗔⁻`.
 
 - [Wil85]
 - [Smi93, Definition 2.1, Definition 2.2]
@@ -50,7 +50,7 @@ inductive IsBoundedUniversal : ℕ → {n : ℕ} → ArithmeticSemiformula ξ n 
 
 end
 
-/-- Induction for `Eₖ` formulas over $\mathsf{PA}^-$.
+/-- Induction for `Eₖ` formulas over `𝗣𝗔⁻`.
 - [Wil85]
 - [Smi93, Definition 2.2] -/
 abbrev IE (k : ℕ) : ArithmeticTheory :=
@@ -79,17 +79,17 @@ instance {k : ℕ} [V↓[ℒₒᵣ] ⊧* IE k] :
 
 end
 
-/-- Is $\mathsf{I}\mathsf{E}_1$ strictly weaker than $\mathsf{I}\Delta_0$?
+/-- Is `𝗜𝗘₁` strictly weaker than `𝗜𝚺₀`?
 - [DAq05, §8] -/
 open_problem IE1_strictlyWeakerThan_ISigma0 := 𝗜𝗘₁ ⪱ 𝗜𝚺₀
 
-/-- Is $\mathsf{I}\mathsf{E}_k$ strictly weaker than $\mathsf{I}\mathsf{E}_{k + 1}$ for each
-$k \ge 1$?
+/-- Is `𝗜𝗘 k` strictly weaker than `𝗜𝗘 (k + 1)` for each
+`1 ≤ k`?
 - [Wil85, §4.13, Problem (1)]
 - [Car16] -/
 open_problem IE_strictlyWeakerThan_IE_succ := ∀ k : ℕ, 1 ≤ k → IE k ⪱ IE (k + 1)
 
-/-- Does $\mathsf{I}\mathsf{E}_1$ prove the least number principle for $U_1$ formulas?
+/-- Does `𝗜𝗘₁` prove the least number principle for `U₁` formulas?
 - [Wil85, §4.13, Problem (2)] -/
 open_problem LeastNumberScheme_boundedUniversal_weakerThan_IE1 :=
   𝗣𝗔⁻ ∪ LeastNumberScheme (IsBoundedUniversal 1) ⪯ 𝗜𝗘₁

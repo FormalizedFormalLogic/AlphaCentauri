@@ -124,10 +124,26 @@ lemma embeddingEndSequent_subset {e' : V} (hX : X ⊆ X') (hM : natNotMem M' ∈
 /-! ## Conditions of embeddings of subderivations -/
 
 lemma IsEmbeddingCondition.of_lt (h : IsEmbeddingCondition d M e X c)
-    (hd' : CutFreeDerivation (∅ : Theory ℒₒᵣ) d') (ha : HasAtomicAxioms d') (hlt : d' < d)
-    (hs : ∀ r ∈ fstIdx d', (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e r)) :
+    (hd' : CutFreeDerivation (∅ : Theory ℒₒᵣ) d') (ha : HasAtomicAxioms d') (hlt : d' < d) :
     IsEmbeddingCondition d' M e X c :=
-  ⟨hd', ha, le_trans hlt.le h.2.2.1, h.2.2.2.1, hs, h.2.2.2.2.2⟩
+  ⟨hd', ha, le_trans hlt.le h.2.2.1, h.2.2.2.1, le_trans hlt.le h.2.2.2.2.1, h.2.2.2.2.2⟩
+
+lemma IsEmbeddingCondition.isSemitermVec (h : IsEmbeddingCondition d M e X c) :
+    IsSemitermVec ℒₒᵣ (len e) 0 e :=
+  isSemitermVec_of_eq_numeral fun i hi ↦ (h.2.2.2.1 i hi).imp fun _ h ↦ h.2
+
+/-- A semiformula coded by a number at most `d` is closed by `e`. -/
+lemma IsEmbeddingCondition.isSemisentence_fvSubst (h : IsEmbeddingCondition d M e X c)
+    (hp : IsSemiformula ℒₒᵣ n p) (hpd : p ≤ d) : (ℒₒᵣ).IsSemisentence n (fvSubst ℒₒᵣ e p) := by
+  apply isSemisentence_fvSubst_of_le h.isSemitermVec _ hp (le_trans hpd h.2.2.2.2.1)
+  intro i hi
+  obtain ⟨a, -, ha⟩ := h.2.2.2.1 i hi
+  rw [ha, Arithmetic.numeral_shift]
+
+lemma IsEmbeddingCondition.isSentence (h : IsEmbeddingCondition d M e X c) (hp : p ∈ fstIdx d) :
+    (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e p) :=
+  h.isSemisentence_fvSubst ((CutFreeDerivation.case h.1).1 p hp)
+    (le_of_lt (lt_of_lt_of_le (lt_of_mem hp) (fstIdx_le_self d)))
 
 /-! ## Closed formulas -/
 
@@ -209,25 +225,11 @@ lemma isLocallyCorrectAt_embedding_andIntro
     IsLocallyCorrectAt (embedding (andIntro s p q dp dq) M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (andIntro s p q dp dq) M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
-  obtain ⟨hd, ha, hM, he, hs, hX⟩ := h
-  have hfs := (CutFreeDerivation.case hd).1
+  have hX := h.2.2.2.2.2
   obtain ⟨hpf, hqf⟩ : IsFormula ℒₒᵣ p ∧ IsFormula ℒₒᵣ q :=
-    IsSemiformula.and.mp (hfs _ (by simpa using hpq))
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (he i hi).imp fun _ h ↦ h.2
-  obtain ⟨hps, hqs⟩ : (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e p) ∧ (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e q) := by
-    have := hs _ (by simpa using hpq)
-    rw [fvSubst_and hpf.isUFormula hqf.isUFormula] at this
-    exact Language.IsSemisentence.and_iff.mp this
-  have hcond {d' r : V} (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert r s))
-      (ha' : HasAtomicAxioms d') (hlt : d' < andIntro s p q dp dq)
-      (hr : (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e r)) : IsEmbeddingCondition d' M e X c := by
-    apply IsEmbeddingCondition.of_lt ⟨hd, ha, hM, he, hs, hX⟩ hd'.2 ha' hlt
-    rw [hd'.1]
-    intro x hx
-    rcases mem_bitInsert_iff.mp hx with rfl | hx
-    · exact hr
-    · exact hs x (by simpa using hx)
-  obtain ⟨hap, haq⟩ := HasAtomicAxioms.andIntro_iff.mp ha
+    IsSemiformula.and.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hpq))
+  have hev := h.isSemitermVec
+  obtain ⟨hap, haq⟩ := HasAtomicAxioms.andIntro_iff.mp h.2.1
   have hcD (x : V) : closedFormula ⟪andIntro s p q dp dq, M, e, X, c⟫ x = nf (fvSubst ℒₒᵣ e x) := by
     simp [closedFormula]
   have hrule : embeddingRule ⟪andIntro s p q dp dq, M, e, X, c⟫ =
@@ -269,10 +271,10 @@ lemma isLocallyCorrectAt_embedding_andIntro
   rcases eq_or_ne n 1 with rfl | hn
   · exact isLocallyCorrectAt_embedding_of_inflate hr h₅ hstep
       (by simp [embeddingPremise, lastInference, inflatedPremise, premiseLevel, embedWith])
-      (by simp) (hcond hdq haq (by simp) hqs) hE
+      (by simp) (h.of_lt hdq.2 haq (by simp)) hE
   · exact isLocallyCorrectAt_embedding_of_inflate hr h₅ hstep
       (by simp [embeddingPremise, lastInference, inflatedPremise, premiseLevel, embedWith, hn])
-      (by simp) (hcond hdp hap (by simp) hps) hE
+      (by simp) (h.of_lt hdp.2 hap (by simp)) hE
 
 /-! ## The disjunction rule -/
 
@@ -283,23 +285,10 @@ lemma isLocallyCorrectAt_embedding_orIntro
   by_cases hA : IsAxiom (embeddingEndSequent (orIntro s p q d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
   have hX := h.2.2.2.2.2
-  have hs := h.2.2.2.2.1
   obtain ⟨hpf, hqf⟩ : IsFormula ℒₒᵣ p ∧ IsFormula ℒₒᵣ q :=
     IsSemiformula.or.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hpq))
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (h.2.2.2.1 i hi).imp fun _ h ↦ h.2
-  obtain ⟨hps, hqs⟩ : (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e p) ∧ (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e q) := by
-    have := hs _ (by simpa using hpq)
-    rw [fvSubst_or hpf.isUFormula hqf.isUFormula] at this
-    exact Language.IsSemisentence.or_iff.mp this
-  have hcond : IsEmbeddingCondition d' M e X c := by
-    apply h.of_lt hd'.2 (HasAtomicAxioms.orIntro_iff.mp h.2.1) (by simp)
-    rw [hd'.1]
-    intro x hx
-    rcases mem_bitInsert_iff.mp hx with rfl | hx
-    · exact hps
-    rcases mem_bitInsert_iff.mp hx with rfl | hx
-    · exact hqs
-    · exact hs x (by simpa using hx)
+  have hev := h.isSemitermVec
+  have hcond := h.of_lt hd'.2 (HasAtomicAxioms.orIntro_iff.mp h.2.1) (by simp)
   have hcD (x : V) : closedFormula ⟪orIntro s p q d', M, e, X, c⟫ x = nf (fvSubst ℒₒᵣ e x) := by
     simp [closedFormula]
   have hrule : embeddingRule ⟪orIntro s p q d', M, e, X, c⟫ =
@@ -349,10 +338,7 @@ lemma isLocallyCorrectAt_embedding_wkRule (h : IsEmbeddingCondition (wkRule s d'
     IsLocallyCorrectAt (embedding (wkRule s d') M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (wkRule s d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
-  have hcond : IsEmbeddingCondition d' M e X c := by
-    apply h.of_lt hd' (HasAtomicAxioms.wkRule_iff.mp h.2.1) (by simp)
-    intro x hx
-    exact h.2.2.2.2.1 x (by simpa using hs' hx)
+  have hcond := h.of_lt hd' (HasAtomicAxioms.wkRule_iff.mp h.2.1) (by simp)
   have hrule : embeddingRule ⟪wkRule s d', M, e, X, c⟫ = RuleTag.accumulation 0 := by
     have h₄ : (4 : V) ≤ 6 := by norm_num
     have h₇ : (6 : V) ≤ 7 := by norm_num
@@ -381,29 +367,29 @@ lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRul
     IsLocallyCorrectAt (embedding (shiftRule s d') M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (shiftRule s d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
-  obtain ⟨-, ha, hM, he, hs, hX⟩ := h
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (he i hi).imp fun _ h ↦ h.2
+  have hev := h.isSemitermVec
   have hfs := (CutFreeDerivation.case hd').1
   have hsh {r : V} (hr : r ∈ fstIdx d') : shift ℒₒᵣ r ∈ fstIdx (shiftRule s d') := by
     rw [fstIdx_shiftRule, hs']
     exact shift_mem_setShift hr
   have heq {r : V} (hr : r ∈ fstIdx d') :
       fvSubst ℒₒᵣ (sndIdx e) r = fvSubst ℒₒᵣ e (shift ℒₒᵣ r) :=
-    fvSubst_sndIdx hev (hfs r hr) (hs _ (hsh hr))
+    fvSubst_sndIdx hev (hfs r hr) (h.isSentence (hsh hr))
   have hcond : IsEmbeddingCondition d' M (sndIdx e) X c := by
     have hn : ∀ i < len (sndIdx e), ∃ a ≤ M, (sndIdx e).[i] = numeral a := by
       intro i hi
       rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
       · simp [sndIdx, pi₂_zero] at hi
       · rw [sndIdx_adjoin] at hi ⊢
-        obtain ⟨a, ha, hae⟩ := he (i + 1) (by simp [hi])
+        obtain ⟨a, ha, hae⟩ := h.2.2.2.1 (i + 1) (by simp [hi])
         exact ⟨a, ha, by simpa using hae⟩
-    have hsent : ∀ r ∈ fstIdx d', (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ (sndIdx e) r) := by
-      intro r hr
-      rw [heq hr]
-      exact hs _ (hsh hr)
-    exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp ha, le_trans (le_of_lt (by simp)) hM, hn, hsent,
-      hX⟩
+    have hlen : d' ≤ len (sndIdx e) := by
+      have hlt : d' < len e := lt_of_lt_of_le (by simp) h.2.2.2.2.1
+      rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
+      · simp at hlt
+      · simpa [sndIdx_adjoin, lt_succ_iff_le] using hlt
+    exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1, hn,
+      hlen, h.2.2.2.2.2⟩
   have hrule : embeddingRule ⟪shiftRule s d', M, e, X, c⟫ = RuleTag.accumulation 0 := by
     have h₄ : (4 : V) ≤ 7 := by norm_num
     simp [embeddingRule, hA, lastInference, h₄]
@@ -502,42 +488,25 @@ lemma fvSubst_numeral_cons_free (he : IsSemitermVec ℒₒᵣ (len e) 0 e)
 lemma universalFormula_allIntro (h : IsEmbeddingCondition (allIntro s p d') M e X c)
     (hp : ^∀ p ∈ s) :
     universalFormula ⟪allIntro s p d', M, e, X, c⟫ = ^∀ nf (fvSubst ℒₒᵣ e p) := by
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (h.2.2.2.1 i hi).imp fun _ h ↦ h.2
+  have hev := h.isSemitermVec
   have hpf : IsSemiformula ℒₒᵣ 1 p := by
     simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
   rw [universalFormula, closedFormula_all (by simpa using hev) (by simpa using hpf)]
   simp [closedFormula]
 
 lemma IsEmbeddingCondition.allIntro_instance (h : IsEmbeddingCondition (allIntro s p d') M e X c)
-    (hp : ^∀ p ∈ s)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (free ℒₒᵣ p) (setShift ℒₒᵣ s)))
     (n : V) : IsEmbeddingCondition d' (max M n) (numeral n ∷ e) X c := by
-  obtain ⟨hd, ha, hM, he, hs, hX⟩ := h
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (he i hi).imp fun _ h ↦ h.2
-  have hfs := (CutFreeDerivation.case hd).1
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.all.mp (hfs _ (by simpa using hp))
-  have hps : (ℒₒᵣ).IsSemisentence 1 (fvSubst ℒₒᵣ e p) := by
-    have := hs _ (by simpa using hp)
-    rw [fvSubst_all hpf.isUFormula] at this
-    simpa using Language.IsSemisentence.all_iff.mp this
   have hn : ∀ i < len (numeral n ∷ e), ∃ a ≤ max M n, (numeral n ∷ e).[i] = numeral a := by
     intro i hi
     rcases zero_or_succ i with rfl | ⟨i, rfl⟩
     · exact ⟨n, le_max_right _ _, by simp⟩
-    · obtain ⟨a, ha, hae⟩ := he i (by simpa using hi)
+    · obtain ⟨a, ha, hae⟩ := h.2.2.2.1 i (by simpa using hi)
       exact ⟨a, le_trans ha (le_max_left _ _), by simpa using hae⟩
-  have hsent : ∀ r ∈ fstIdx d', (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ (numeral n ∷ e) r) := by
-    rw [hd'.1]
-    intro r hr
-    rcases mem_bitInsert_iff.mp hr with rfl | hr
-    · rw [fvSubst_numeral_cons_free hev hpf hps]
-      exact hps.substs1_numeral n
-    · obtain ⟨r', hr', rfl⟩ := mem_setShift_iff.mp hr
-      rw [fvSubst_adjoin_shift hev (hfs r' (by simpa using hr')) (hs r' (by simpa using hr'))]
-      exact hs r' (by simpa using hr')
-  exact ⟨hd'.2, HasAtomicAxioms.allIntro_iff.mp ha,
-    le_trans (le_of_lt (by simp)) (le_trans hM (le_max_left _ _)), hn, hsent, hX⟩
+  have hlt : d' < allIntro s p d' := by simp
+  exact ⟨hd'.2, HasAtomicAxioms.allIntro_iff.mp h.2.1,
+    le_trans hlt.le (le_trans h.2.2.1 (le_max_left _ _)), hn,
+    le_trans hlt.le (le_trans h.2.2.2.2.1 (by simp)), h.2.2.2.2.2⟩
 
 lemma embeddingEndSequent_allIntro_instance_subset
     (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s)
@@ -547,15 +516,11 @@ lemma embeddingEndSequent_allIntro_instance_subset
       insert (natNotMem n) (insert (allInstance (universalFormula ⟪allIntro s p d', M, e, X, c⟫) n)
         (embeddingEndSequent (allIntro s p d') M e X)) := by
   rw [universalFormula_allIntro h hp]
-  obtain ⟨hd, -, -, he, hs, -⟩ := h
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (he i hi).imp fun _ h ↦ h.2
-  have hfs := (CutFreeDerivation.case hd).1
+  have hev := h.isSemitermVec
+  have hfs := (CutFreeDerivation.case h.1).1
   have hpf : IsSemiformula ℒₒᵣ 1 p := by
     simpa using IsSemiformula.all.mp (hfs _ (by simpa using hp))
-  have hps : (ℒₒᵣ).IsSemisentence 1 (fvSubst ℒₒᵣ e p) := by
-    have := hs _ (by simpa using hp)
-    rw [fvSubst_all hpf.isUFormula] at this
-    simpa using Language.IsSemisentence.all_iff.mp this
+  have hps := h.isSemisentence_fvSubst hpf (le_of_lt (by simp))
   have hM' : natNotMem (max M n) ∈ insert (natNotMem n) (insert (allInstance (^∀ nf
       (fvSubst ℒₒᵣ e p)) n) (embeddingEndSequent (allIntro s p d') M e X)) := by
     rcases le_total M n with h | h
@@ -574,7 +539,8 @@ lemma embeddingEndSequent_allIntro_instance_subset
   · obtain ⟨r', hr', rfl⟩ := mem_setShift_iff.mp hr
     left
     exact ⟨r', by simpa using hr', by
-      rw [fvSubst_adjoin_shift hev (hfs r' (by simpa using hr')) (hs r' (by simpa using hr'))]⟩
+      rw [fvSubst_adjoin_shift hev (hfs r' (by simpa using hr'))
+        (h.isSentence (by simpa using hr'))]⟩
 
 lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
     (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s)
@@ -583,7 +549,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
     IsLocallyCorrectAt (embedding (allIntro s p d') M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (allIntro s p d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (h.2.2.2.1 i hi).imp fun _ h ↦ h.2
+  have hev := h.isSemitermVec
   have hpf : IsSemiformula ℒₒᵣ 1 p := by
     simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
   have hrule : embeddingRule ⟪allIntro s p d', M, e, X, c⟫ =
@@ -609,7 +575,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
           embeddingEndSequent_allIntro_instance_subset h hp hd' n)
   exact isLocallyCorrectAt_embedding_of_inflate hr (by simp [hrule])
     (by simp [embeddingStep, hA, lastInference, hb]) (hpre n) (by simp)
-    (h.allIntro_instance hp hd' n) hE
+    (h.allIntro_instance hd' n) hE
 
 lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
     (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s)
@@ -620,13 +586,10 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
   set D := ⟪allIntro s p d', M, e, X, c⟫ with hD
   have hU := universalFormula_allIntro h hp
-  have hev := isSemitermVec_of_eq_numeral fun i hi ↦ (h.2.2.2.1 i hi).imp fun _ h ↦ h.2
+  have hev := h.isSemitermVec
   have hps : (ℒₒᵣ).IsSemisentence 1 (fvSubst ℒₒᵣ e p) := by
-    have hpf : IsSemiformula ℒₒᵣ 1 p := by
-      simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
-    have := h.2.2.2.2.1 _ (by simpa using hp)
-    rw [fvSubst_all hpf.isUFormula] at this
-    simpa using Language.IsSemisentence.all_iff.mp this
+    apply h.isSemisentence_fvSubst _ (le_of_lt (by simp))
+    simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
   have h₄ : (4 : V) ≤ 7 := by norm_num
   have hrule : embeddingRule D = RuleTag.accumulation 0 := by
     simp [D, embeddingRule, hA, lastInference, hb, h₄]
@@ -643,7 +606,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
       ht.isSemiterm.termBShift.isUTerm
   obtain ⟨hnE, hnc, hna⟩ := natMemDerivation_spec (M := M) hev.isUTerm hbound
   obtain ⟨m, hm⟩ : ∃ m, m = universalCounterexample D := ⟨_, rfl⟩
-  have hcond := h.allIntro_instance hp hd' m
+  have hcond := h.allIntro_instance hd' m
   have hα := (isProper_inflate_embedding (d := allIntro s p d') (by simp)
     (isProper_embedding.mpr hcond)).2
   have hsub := embeddingEndSequent_allIntro_instance_subset h hp hd' m

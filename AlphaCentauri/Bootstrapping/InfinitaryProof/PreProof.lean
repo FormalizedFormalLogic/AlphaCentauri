@@ -782,13 +782,12 @@ instance IsInductionEntry.definable : 𝚫ᴬ₁-Relation₃ (IsInductionEntry :
 
 /-- The side condition of the embedding `[d]_(M, e)` hiding the entries of `X` with cut rank
 `c`: `d` is a cut-free derivation whose identity axioms are on literals, bounded by `M`, `e` is a
-list of numerals of values at most `M` closing the end-sequent of `d`, and `X` consists of entries
-of induction axioms of rank at most `c`.
+list of at least `d` numerals of values at most `M`, and `X` consists of entries of induction
+axioms of rank at most `c`.
 - [Fre15, Definition 2.6] -/
 def IsEmbeddingCondition (d M e X c : V) : Prop :=
   CutFreeDerivation (∅ : Theory ℒₒᵣ) d ∧ HasAtomicAxioms d ∧ d ≤ M ∧
-    (∀ i < len e, ∃ a ≤ M, e.[i] = numeral a) ∧
-    (∀ p ∈ fstIdx d, (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e p)) ∧ ∀ x ∈ X, IsInductionEntry c X x
+    (∀ i < len e, ∃ a ≤ M, e.[i] = numeral a) ∧ d ≤ len e ∧ ∀ x ∈ X, IsInductionEntry c X x
 
 instance IsEmbeddingCondition.definable :
     𝚫ᴬ₁-Relation₅ (IsEmbeddingCondition : V → V → V → V → V → Prop) := by

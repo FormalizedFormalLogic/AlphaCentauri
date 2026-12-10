@@ -491,6 +491,80 @@ lemma fvSubst_sndIdx (hw : IsSemitermVec L (len w) 0 w) (hr : IsSemiformula L n 
       simp [termFvSubst_fvar, h']
   · simp at hc
 
+/-- Substituting closed terms `w` in a term coded by a number at most `len w` gives a closed
+term. -/
+lemma termShift_termFvSubst_of_le (hw : IsUTermVec L (len w) w)
+    (hc : ∀ i < len w, termShift L w.[i] = w.[i]) (ht : IsSemiterm L n t) (htw : t ≤ len w) :
+    termShift L (termFvSubst L w t) = termFvSubst L w t := by
+  revert htw
+  apply IsSemiterm.induction 𝚷
+    (P := fun t ↦ t ≤ len w → termShift L (termFvSubst L w t) = termFvSubst L w t) ?_ ?_ ?_ ?_ t ht
+  · definability
+  · intro z _ _
+    simp
+  · intro x hx
+    have hxw : x < len w := lt_of_lt_of_le (by simp) hx
+    simp [termFvSubst_fvar, hxw, hc x hxw]
+  · intro k f ts hf hts ih hle
+    have hts' := hw.termFvSubstVec hts.isUTerm
+    rw [termFvSubst_func hf hts.isUTerm, termShift_func hf hts']
+    apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
+    exact ih i hi (le_of_lt <| lt_of_lt_of_le (nth_lt_qqFunc_of_lt (by rw [hts.lh]; exact hi)) hle)
+
+/-- Substituting closed terms `w` in a semiformula coded by a number at most `len w` gives a
+semisentence. -/
+lemma isSemisentence_fvSubst_of_le (hw : IsSemitermVec L (len w) 0 w)
+    (hc : ∀ i < len w, termShift L w.[i] = w.[i]) {p : V} (hp : IsSemiformula L n p)
+    (hpw : p ≤ len w) : L.IsSemisentence n (fvSubst L w p) := by
+  apply Language.IsSemisentence.of_shift_eq (hp.fvSubst (hw.weaken (zero_le (a := n))))
+  revert hpw
+  apply IsSemiformula.pi1_structural_induction
+    (P := fun _ p ↦ p ≤ len w → shift L (fvSubst L w p) = fvSubst L w p)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
+  · definability
+  · intro n k R ts hR hts hle
+    have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
+    rw [fvSubst_rel hR hts.isUTerm, shift_rel hR hts']
+    apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
+    exact termShift_termFvSubst_of_le hw.isUTerm hc (hts.nth hi)
+      (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
+  · intro n k R ts hR hts hle
+    have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
+    rw [fvSubst_nrel hR hts.isUTerm, shift_nrel hR hts']
+    apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
+    exact termShift_termFvSubst_of_le hw.isUTerm hc (hts.nth hi)
+      (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
+  · intro n _
+    simp
+  · intro n _
+    simp
+  · intro n p q hp hq ihp ihq hle
+    have hw' := hw.weaken (zero_le (a := n))
+    rw [fvSubst_and hp.isUFormula hq.isUFormula,
+      shift_and (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula,
+      ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle),
+      ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+  · intro n p q hp hq ihp ihq hle
+    have hw' := hw.weaken (zero_le (a := n))
+    rw [fvSubst_or hp.isUFormula hq.isUFormula,
+      shift_or (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula,
+      ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle),
+      ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+  · intro n p hp ih hle
+    have hw' := hw.weaken (zero_le (a := n + 1))
+    rw [fvSubst_all hp.isUFormula, shift_all (hp.fvSubst hw').isUFormula,
+      ih (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+  · intro n p hp ih hle
+    have hw' := hw.weaken (zero_le (a := n + 1))
+    rw [fvSubst_exs hp.isUFormula, shift_exs (hp.fvSubst hw').isUFormula,
+      ih (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+
 end congr
 
 /-- A coded closed term is fixed by every free-variable substitution. -/

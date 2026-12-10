@@ -182,7 +182,7 @@ lemma typed_quote_rew_subst {j : ℕ} (φ : ArithmeticSemisentence k)
 
 /-- If `T` proves the base case `∀ p⃗, φ(0, p⃗)` and the induction step
 `∀ x p⃗, φ(x, p⃗) 🡒 φ(x + 1, p⃗)`, then every instance of `φ` by numerals is internally provable. -/
-theorem provable_substNumerals_of_provable_zero_of_provable_succ {m : ℕ}
+lemma provable_substNumerals_of_provable_zero_of_provable_succ {m : ℕ}
     (φ : ArithmeticSemisentence (m + 1)) (h₀ : T ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ φ))
     (hs : T ⊢ ∀¹* (φ 🡒 Rew.subst (‘#0 + 1’ :> fun i ↦ #i.succ) ▹ φ)) (x : V) (p : Fin m → V) :
     Provable T (substNumerals (⌜φ⌝ : V) (x :> p)) := by

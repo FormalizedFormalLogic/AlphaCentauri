@@ -6,8 +6,6 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityConditi
 
 /-!
 # Equality and typed derivability in the internal calculus
-
-Equality and typed derivability in the internal proof calculus.
 -/
 
 @[expose] public section

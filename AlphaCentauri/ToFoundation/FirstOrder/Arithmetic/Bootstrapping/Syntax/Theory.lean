@@ -5,8 +5,6 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
 # `𝚫ᴬ₁` numerations whose elements are sentences
-
-`𝚫ᴬ₁` numerations of theories whose elements are sentences.
 -/
 
 @[expose] public section
@@ -32,17 +30,13 @@ lemma Theory.Δ₁.Sentential.forall_isSentence (T : Theory L) [T.Δ₁]
     Arithmetic.complete.{0} _ _ fun W _ _ ↦ by
       simpa [models_iff, Bounding.HierarchySymbol.Semiformula.val_sigma] using
         fun p hp ↦ isSentence (T := T) (V := W) (p := p) hp
-  have h₁ : ∀ p : V, p ∈ T.Δ₁Class → L.IsSentence p := by
-    simpa [models_iff, Bounding.HierarchySymbol.Semiformula.val_sigma] using
-      models_of_provable (M := V) inferInstance h
-  exact h₁
+  simpa [models_iff, Bounding.HierarchySymbol.Semiformula.val_sigma] using
+    models_of_provable (M := V) inferInstance h
 
 instance Theory.Δ₁.Sentential.union (T U : Theory L) [T.Δ₁] [U.Δ₁] [Theory.Δ₁.Sentential T]
     [Theory.Δ₁.Sentential U] : Theory.Δ₁.Sentential (T ∪ U) where
   isSentence h := by
-    rcases Theory.Δ₁Class.mem_union.mp h with h | h
-    · exact Theory.Δ₁.Sentential.isSentence h
-    · exact Theory.Δ₁.Sentential.isSentence h
+    rcases Theory.Δ₁Class.mem_union.mp h with h | h <;> exact Theory.Δ₁.Sentential.isSentence h
 
 instance Theory.Δ₁.Sentential.singleton (σ : Sentence L) : Theory.Δ₁.Sentential {σ} where
   isSentence {V} _ _ p h := by

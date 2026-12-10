@@ -5,11 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Genera
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 
 /-!
-# Partial truth
-
-Partial truth of bounded and prenex formulas.
-
-- [HP98, 1.64(5), Theorem I.1.75]
+# Partial truth of bounded and prenex formulas
 -/
 
 @[expose] public section

@@ -4,8 +4,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 
 /-!
 # Provability of formula codes with quantifier blocks
-
-Internal provability of codes of formulas with blocks of quantifiers.
 -/
 
 @[expose] public section

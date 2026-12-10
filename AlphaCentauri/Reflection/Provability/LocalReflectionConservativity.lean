@@ -105,4 +105,10 @@ theorem provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].H
           (WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n))
           ⨀ provable_neg_iterate_standardProvability_bot hU (n + 1)
 
+/-- For a $\Sigma_1$-sound `T`, the extension of `T` by all iterated consistency statements
+`Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T`.
+- [Lin97, Theorem 4(a)] -/
+axiom iterCon_strictlyWeakerThan_localReflection [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T
+
 end FFL.FirstOrder.Arithmetic

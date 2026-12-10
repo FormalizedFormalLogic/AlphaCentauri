@@ -167,6 +167,7 @@ public import AlphaCentauri.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.Reflection.Provability.LocalReflectionConservativity
 public import AlphaCentauri.Reflection.Provability.Relativized
+public import AlphaCentauri.Reflection.UniformReflection.FastGrowing
 public import AlphaCentauri.Reflection.UniformReflection.FiniteAxiomatization
 public import AlphaCentauri.Reflection.UniformReflection.Induction
 public import AlphaCentauri.Reflection.UniformReflection.Internal

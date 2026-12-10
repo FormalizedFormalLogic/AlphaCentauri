@@ -71,6 +71,9 @@ declaration:
   FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal:
     forgive:
       - FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal
+  FFL.FirstOrder.Arithmetic.ISigma.uniformReflection_provable_fastGrowingTotal:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.ISigma.uniformReflection_provable_fastGrowingTotal
 
   # Declarations that inherit the debt of an unproved statement.
   FFL.FirstOrder.Arithmetic.provablyTotal_fastGrowing_ISigma:

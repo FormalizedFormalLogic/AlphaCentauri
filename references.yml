@@ -823,6 +823,21 @@ Smi93a:
     volume: 159
     issue: 1
 
+Som95:
+  type: Article
+  title: Transfinite induction within Peano arithmetic
+  author:
+  - Sommer, Richard
+  date: 1995
+  page-range: 231-289
+  serial-number:
+    doi: "10.1016/0168-0072(95)00029-G"
+  parent:
+    type: Periodical
+    title: Annals of Pure and Applied Logic
+    volume: 76
+    issue: 3
+
 Sve08:
   type: Chapter
   title: Weak Theories and Essential Incompleteness

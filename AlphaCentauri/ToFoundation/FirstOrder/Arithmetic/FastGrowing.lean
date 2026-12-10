@@ -20,7 +20,7 @@ namespace OrdinalNotation
 
 namespace FastGrowing
 
-variable {s t u x y α k d r n m : V}
+variable {s t u x y α k d r : V}
 
 /-- The step of the machine from the stack `⟪α, k⟫ ∷ r` with argument `x`. -/
 noncomputable def stepAdjoin (x α k r : V) : V :=
@@ -32,7 +32,8 @@ noncomputable def stepAdjoin (x α k r : V) : V :=
 
 /-- The step of the machine computing the fast-growing hierarchy. A state `⟪s, x⟫` consists of an
 argument `x` and a stack `s` of entries `⟪α, k⟫`, each standing for the `k`-th iterate of
-$F_\alpha$; the entry on top is applied first, and the states with the empty stack are fixed. -/
+$F_\alpha$; the entry on top is applied first, and the states with the empty stack are fixed.
+- [Som95, §5.2] -/
 noncomputable def step (s : V) : V :=
   if π₁ s = 0 then s
   else stepAdjoin (π₂ s) (π₁ (fstIdx (π₁ s))) (π₂ (fstIdx (π₁ s))) (sndIdx (π₁ s))
@@ -154,7 +155,8 @@ open FastGrowing
 
 /-- `FastGrowing α x y` states $F_\alpha(x) = y$ for the fast-growing hierarchy
 `ONote.fastGrowing`, as the run of the machine `FastGrowing.step` from the stack `?[⟪α, 1⟫]` and
-the argument `x` to the empty stack and `y`. -/
+the argument `x` to the empty stack and `y`.
+- [Som95, §5.2] -/
 def FastGrowing (α x y : V) : Prop := Reaches ⟪?[⟪α, 1⟫], x⟫ ⟪0, y⟫
 
 lemma FastGrowing.unique {α x y y' : V} (h : FastGrowing α x y) (h' : FastGrowing α x y') :
@@ -165,7 +167,8 @@ end OrdinalNotation
 
 open OrdinalNotation
 
-/-- The $\Sigma_1$ formula `fastGrowingDef y α x` defining $F_\alpha(x) = y$. -/
+/-- The $\Sigma_1$ formula `fastGrowingDef y α x` defining $F_\alpha(x) = y$.
+- [Som95, §5.2] -/
 def fastGrowingDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “y α x. ∃ p, !pairDef p α 1 ∧ ∃ st, !adjoinDef st p 0 ∧ ∃ s, !pairDef s st x ∧
     ∃ t, !pairDef t 0 y ∧ ∃ n, !fastGrowingRunDef t s n”
@@ -192,26 +195,20 @@ lemma reaches_quote (o : ONote) (k x : ℕ) (r : V) :
     simpa using Reaches.refl (⟪r, (x : V)⟫ : V)
   | succ k ihk =>
     have hfs := ONote.fundamentalSequence_has_prop o
-    rcases h : o.fundamentalSequence with (⟨_ | a⟩ | f) <;> rw [h] at hfs
-    · have := fundamentalSequence_quote (V := V) x o
-      rw [h] at this
-      apply Reaches.of_step
-      rw [Nat.cast_succ, step_of_zero (by simpa [quoteFundamentalSequence] using this)]
+    have hq := fundamentalSequence_quote (V := V) x o
+    apply Reaches.of_step
+    rw [Nat.cast_succ]
+    rcases h : o.fundamentalSequence with (⟨_ | a⟩ | f) <;> rw [h] at hfs hq
+    · rw [step_of_zero (by simpa [quoteFundamentalSequence] using hq)]
       simpa [Function.iterate_succ_apply, ONote.fastGrowing_zero' o h] using ihk (x + 1) r
-    · have := fundamentalSequence_quote (V := V) x o
-      rw [h] at this
-      apply Reaches.of_step
-      rw [Nat.cast_succ, step_of_succ (by simpa [quoteFundamentalSequence] using this)]
+    · rw [step_of_succ (by simpa [quoteFundamentalSequence] using hq)]
       have ha : a < o := by rw [ONote.lt_def, hfs.1]; exact Order.lt_succ _
-      refine (ih a ha x x _).trans ?_
+      apply (ih a ha x x _).trans
       simpa [Function.iterate_succ_apply, ONote.fastGrowing_succ o h] using ihk _ r
-    · have := fundamentalSequence_quote (V := V) x o
-      rw [h] at this
-      apply Reaches.of_step
-      rw [Nat.cast_succ, step_of_limit (by simpa [quoteFundamentalSequence] using this)]
-      refine (by simpa using ih (f x) (hfs.2.1 x).2.1 1 x _ :
-        Reaches (⟪⟪⌜f x⌝, 1⟫ ∷ ⟪⌜o⌝, (k : V)⟫ ∷ r, (x : V)⟫ : V)
-          ⟪⟪⌜o⌝, (k : V)⟫ ∷ r, ((ONote.fastGrowing (f x) x : ℕ) : V)⟫).trans ?_
+    · rw [step_of_limit (by simpa [quoteFundamentalSequence] using hq)]
+      have hf := ih (f x) (hfs.2.1 x).2.1 1 x (⟪⌜o⌝, (k : V)⟫ ∷ r)
+      rw [Nat.cast_one, Function.iterate_one] at hf
+      apply hf.trans
       simpa [Function.iterate_succ_apply, ONote.fastGrowing_limit o h] using ihk _ r
 
 lemma fastGrowing_quote_iff (o : ONote) (x : ℕ) {y : V} :
@@ -226,7 +223,8 @@ lemma eval_fastGrowingDef (o : ONote) (x y : ℕ) :
     fastGrowingDef.val.Evalb ![y, ONote.encodeONote o, x] ↔ y = ONote.fastGrowing o x := by
   simpa [quote_def] using (fastGrowing_quote_iff (V := ℕ) o x (y := y))
 
-/-- The sentence $\forall x\, \exists y\, F_\alpha(x) = y$ for the code $\alpha$ of `o`. -/
+/-- The sentence $F_\alpha\downarrow$, that is $\forall x\, \exists y\, F_\alpha(x) = y$, for the
+code $\alpha$ of `o`. -/
 def fastGrowingTotal (o : ONote) : ArithmeticSentence :=
   “∀ x, ∃ y, !fastGrowingDef.val y ↑(ONote.encodeONote o) x”
 

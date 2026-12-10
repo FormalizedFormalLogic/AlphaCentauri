@@ -151,10 +151,9 @@ noncomputable def fundamentalSequenceConstruction :
 zero, `⟪1, d⟫` at the successor of `d`, and `⟪2, d⟫` at a limit whose `x`-th term is `d`. -/
 noncomputable def fundamentalSequence (x c : V) : V := fundamentalSequenceConstruction.result ![x] c
 
-lemma fundamentalSequence_eq (x c : V) :
-    fundamentalSequence x c =
-      fundamentalSequenceAux x c (fundamentalSequence x (tail c))
-        (fundamentalSequence x (exponent c)) := by
+lemma fundamentalSequence_eq (x c : V) : fundamentalSequence x c =
+    fundamentalSequenceAux x c (fundamentalSequence x (tail c))
+      (fundamentalSequence x (exponent c)) := by
   let C : CourseOfValues.Construction V fundamentalSequenceBlueprint :=
     fundamentalSequenceConstruction
   change C.result ![x] c = fundamentalSequenceAux x c (C.result ![x] (tail c))
@@ -223,9 +222,8 @@ lemma fundamentalSequence_quote (x : ℕ) (o : ONote) :
         (ha ▸ ONote.fundamentalSequence_has_prop a)
       rcases he : e.fundamentalSequence with (⟨_ | e'⟩ | f) <;> cases k <;>
         simp [fundamentalSequenceAux, quoteFundamentalSequence, oaddPred]
-    · have : a ≠ 0 := by rintro rfl; simp [ONote.fundamentalSequence] at ha
-      simp [fundamentalSequenceAux, quoteFundamentalSequence, quote_ne_zero this]
-    · have : a ≠ 0 := by rintro rfl; simp [ONote.fundamentalSequence] at ha
+    all_goals
+      have : a ≠ 0 := by rintro rfl; simp [ONote.fundamentalSequence] at ha
       simp [fundamentalSequenceAux, quoteFundamentalSequence, quote_ne_zero this]
 
 end quote

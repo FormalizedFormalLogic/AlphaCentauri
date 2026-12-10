@@ -4,7 +4,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.O
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 
 /-!
-# Transfinite induction along ordinal notations in models of $\mathsf{I}\Sigma_n$
+# Transfinite induction along ordinal notations in models of `𝗜𝚺 n`
 -/
 
 @[expose] public section
@@ -63,8 +63,7 @@ lemma below_addTerm [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1]
     · rw [addTerm_add_one]
       exact hadm _ (by simp)
 
-/-- The jump of a progressive $\Pi_{m + 1}$ predicate is progressive in models of
-$\mathsf{I}\Sigma_{m + 1}$.
+/-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`.
 - [Som95, Lemma 4.4] -/
 lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P)
     (h : Progressive P) : Progressive (jump P) := by
@@ -82,8 +81,8 @@ lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m +
   intro k hk
   exact nf_addTerm_of_lt hγ hadm hd hdβ hk
 
-/-- In models of $\mathsf{I}\Sigma_n$, a progressive $\Pi_{m + 1}$ predicate holds at every
-notation below $\omega_{k + 1}$ in normal form, provided $m + k \le n$.
+/-- In models of `𝗜𝚺 n`, a progressive `𝚷ᴬ_[m + 1]` predicate holds at every notation below
+`ONote.omegaTower (k + 1) 1` in normal form, provided `m + k ≤ n`.
 - [Som95, Theorem 4.1(a)] -/
 lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (k : ℕ) {m : ℕ}
     (hmk : m + k ≤ n) (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {α : ONote}

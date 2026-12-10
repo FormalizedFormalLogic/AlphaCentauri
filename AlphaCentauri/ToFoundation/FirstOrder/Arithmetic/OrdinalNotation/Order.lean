@@ -3,10 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation
 
 /-!
-# The order of ordinal notations in models of $\mathsf{I}\Sigma_1$
+# The order of ordinal notations in models of `𝗜𝚺₁`
 
-The comparison `ONote.cmp` and the normal forms `ONote.NF` on codes inside a model of
-$\mathsf{I}\Sigma_1$.
+The comparison `ONote.cmp` and the normal forms `ONote.NF` on codes inside a model of `𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -822,9 +821,8 @@ noncomputable def addTermConstruction : CourseOfValues.Construction V addTermBlu
   val v γ T := addTermAux γ (v 0) (v 1) (znth T (tail γ))
   val_defined := .mk fun w ↦ by simp [addTermBlueprint]
 
-/-- The code of $\gamma + \omega^\beta \cdot k$ when every exponent of `γ` is at least `β`: the
-term $\omega^\beta \cdot k$ is appended to the last term of `γ`, and merged with it if its exponent
-is `β`. -/
+/-- The code of `γ + ω ^ β * k` when every exponent of `γ` is at least `β`: the term `ω ^ β * k`
+is appended to the last term of `γ`, and merged with it if its exponent is `β`. -/
 noncomputable def addTerm (γ β k : V) : V := addTermConstruction.result ![β, k] γ
 
 lemma addTerm_eq (γ β k : V) : addTerm γ β k = addTermAux γ β k (addTerm (tail γ) β k) := by

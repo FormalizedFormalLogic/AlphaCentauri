@@ -80,8 +80,17 @@ declaration:
   OpenPredicate.openInduction_iff_integerPart:
     forgive:
       - OpenPredicate.openInduction_iff_integerPart
+  FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal
 
   # Declarations that inherit the debt of an unproved statement.
+  FFL.FirstOrder.Arithmetic.provablyTotal_fastGrowing_ISigma:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal
+  FFL.FirstOrder.Arithmetic.Peano.provable_fastGrowingTotal:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.ISigma.provable_fastGrowingTotal
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing

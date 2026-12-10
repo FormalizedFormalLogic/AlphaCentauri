@@ -27,14 +27,18 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 reaches the stack `r`. -/
 def Returns (γ : V) : Prop := ∀ k r x : V, ∃ y, Reaches ⟪⟪γ, k⟫ ∷ r, x⟫ ⟪r, y⟫
 
-lemma returns_definable : 𝚷ᴬ_[2].DefinablePred (Returns : V → Prop) := by
-  have h : 𝚺ᴬ₁.Definable fun w : Fin 4 → V ↦ ∃ y n, run ⟪⟪w 3, w 2⟫ ∷ w 1, w 0⟫ n = ⟪w 1, y⟫ := by
-    definability
-  unfold Returns Reaches
-  apply Bounding.HierarchySymbol.Definable.all
-  apply Bounding.HierarchySymbol.Definable.all
-  apply Bounding.HierarchySymbol.Definable.all
-  exact h.of_lt (by simp)
+/-- The `𝚷ᴬ_[2]` formula defining `Returns`. -/
+def _root_.FFL.FirstOrder.Arithmetic.fastGrowingReturnsDef : 𝚷ᴬ_[2].Semisentence 1 := .mkPi
+  “γ. ∀ k r x, ∃ y, ∃ p, !pairDef p γ k ∧ ∃ q, !adjoinDef q p r ∧ ∃ s, !pairDef s q x ∧
+    ∃ t, !pairDef t r y ∧ ∃ n, !fastGrowingRunDef t s n” (by
+    simp only [Bounding.Hierarchy.all_iff]
+    exact (show ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 _ by simp).strict_mono 𝚷 (by decide))
+
+instance returns_defined : 𝚷ᴬ_[2]-Predicate (Returns : V → Prop) via fastGrowingReturnsDef :=
+  .mk fun v ↦ by simp [fastGrowingReturnsDef, Returns, Reaches, eq_comm]
+
+lemma returns_definable : 𝚷ᴬ_[2].DefinablePred (Returns : V → Prop) :=
+  returns_defined.to_definable
 
 lemma progressive_returns : Progressive (Returns : V → Prop) := by
   intro γ hγ hb k r x

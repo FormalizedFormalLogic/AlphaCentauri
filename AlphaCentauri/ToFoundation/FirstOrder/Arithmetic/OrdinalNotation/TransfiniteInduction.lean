@@ -62,15 +62,19 @@ lemma below_addTerm [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1]
     · rw [addTerm_add_one]
       exact hadm _ (by simp)
 
+lemma Progressive.jump_zero (h : Progressive P) : jump P 0 := by
+  intro γ hγ hadm hb δ hδ hlt
+  rcases lt_of_fundamentalSequence_eq_succ hadm (fundamentalSequence_addTerm_zero hγ hadm 0) hδ
+    hlt with (hlt | rfl)
+  · exact hb δ hδ hlt
+  · exact h δ hγ hb
+
 /-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`. -/
 lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P)
     (h : Progressive P) : Progressive (jump P) := by
   intro β hβ ih γ hγ hadm hb δ hδ hlt
   rcases eq_or_ne β 0 with (rfl | hβ₀)
-  · rcases lt_of_fundamentalSequence_eq_succ hadm (fundamentalSequence_addTerm_zero hγ hadm 0) hδ
-      hlt with (hlt | rfl)
-    · exact hb δ hδ hlt
-    · exact h δ hγ hb
+  · exact h.jump_zero γ hγ hadm hb δ hδ hlt
   obtain ⟨x, -, hx⟩ := exists_lt_fundamentalSequence_of_limit hadm
     (fundamentalSequence_addTerm_of_ne_zero hγ hβ hβ₀ hadm (pair_unpair _).symm) hδ hlt
   rw [fundamentalSequence_addTerm_of_ne_zero hγ hβ hβ₀ hadm (pair_unpair _).symm, pi₂_pair] at hx
@@ -121,6 +125,79 @@ lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜�
       have := hα
       have := hα.fst
       simpa using (lt_quote_iff (V := V)).mpr hlt'
+
+lemma Progressive.iterate_jump {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : ℕ) (hmj : m + j ≤ n)
+    (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) : Progressive (jump^[j] P) := by
+  induction j generalizing m P with
+  | zero => exact h
+  | succ j ih =>
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := mod_ISigma_of_le (s₂ := n) (by omega)
+    rw [Function.iterate_succ_apply]
+    exact ih (by omega) (jump_definable hP) (progressive_jump hP h)
+
+/-- In models of `𝗜𝚺 n`, if the `j`-th jump of a progressive `𝚷ᴬ_[m + 1]` predicate `P` holds at
+the finite notation `addTerm 0 0 (x + 1)`, then `P` holds at the `x`-th member of the fundamental
+sequence of `ONote.omegaTower (j + 1) 1`, provided `m + j ≤ n`. -/
+lemma Progressive.fundamentalSequence_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : ℕ)
+    (hmj : m + j ≤ n) (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {x : V}
+    (hx : (jump^[j] P) (addTerm 0 0 (x + 1))) :
+    ∃ d, fundamentalSequence x (⌜ONote.omegaTower (j + 1) 1⌝ : V) = ⟪2, d⟫ ∧ P d := by
+  induction j generalizing m P with
+  | zero =>
+    use addTerm 0 0 (x + 1)
+    and_intros
+    · have hone : (⌜(1 : ONote)⌝ : V) = addTerm 0 0 1 := by
+        rw [addTerm_zero_left one_ne_zero, ← quote_zero, ← Nat.cast_one, ← PNat.val_ofNat 1,
+          ← quote_oadd]
+        rfl
+      have h₁ : NF (⌜(1 : ONote)⌝ : V) := (nf_quote _).mpr ONote.nf_one
+      have hω : (⌜ONote.omegaTower 1 1⌝ : V) = addTerm 0 ⌜(1 : ONote)⌝ 1 := by
+        rw [ONote.omegaTower_succ, quote_oadd, addTerm_zero_left one_ne_zero]
+        simp
+      have hadm : NF (addTerm 0 (⌜(1 : ONote)⌝ : V) 1) := by
+        rw [← hω]
+        exact (nf_quote _).mpr (ONote.omegaTower_NF ONote.nf_one 1)
+      have hfs : fundamentalSequence x (⌜(1 : ONote)⌝ : V) = ⟪1, 0⟫ := by
+        rw [hone]
+        exact fundamentalSequence_addTerm_zero nf_zero (hone ▸ h₁) x
+      rw [hω, fundamentalSequence_addTerm_of_ne_zero nf_zero h₁ (quote_ne_zero (by decide)) hadm
+        hfs]
+      simp
+    · exact hx
+  | succ j ih =>
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := mod_ISigma_of_le (s₂ := n) (by omega)
+    rw [Function.iterate_succ_apply] at hx
+    obtain ⟨d, hd, hjd⟩ := ih (by omega) (jump_definable hP) (progressive_jump hP h) hx
+    have hω : NF (⌜ONote.omegaTower (j + 1) 1⌝ : V) :=
+      (nf_quote _).mpr (ONote.omegaTower_NF ONote.nf_one _)
+    have hω₀ : (⌜ONote.omegaTower (j + 1) 1⌝ : V) ≠ 0 :=
+      quote_ne_zero (by simp [ONote.omegaTower_succ])
+    have hdnf : NF d := by simpa [hd] using (hω.fundamentalSequence_lt hω₀ x).1
+    have hadm : NF (addTerm 0 d 1) := by
+      rw [addTerm_zero_left one_ne_zero]
+      exact nf_oadd_iff.mpr ⟨hdnf, nf_zero, Or.inl rfl⟩
+    have he : (⌜ONote.omegaTower (j + 2) 1⌝ : V) = addTerm 0 ⌜ONote.omegaTower (j + 1) 1⌝ 1 := by
+      rw [ONote.omegaTower_succ (j + 1), quote_oadd, addTerm_zero_left one_ne_zero]
+      simp
+    have hadm' : NF (addTerm 0 (⌜ONote.omegaTower (j + 1) 1⌝ : V) 1) := by
+      rw [← he]
+      exact (nf_quote _).mpr (ONote.omegaTower_NF ONote.nf_one _)
+    use addTerm 0 d 1
+    and_intros
+    · rw [he, fundamentalSequence_addTerm_of_ne_zero nf_zero hω hω₀ hadm' hd]
+      simp
+    · exact h _ hadm (hjd 0 nf_zero hadm (below_zero P))
+
+/-- The formula defining `Below P` from a formula `σ` defining `P`. -/
+noncomputable def _root_.FFL.FirstOrder.Arithmetic.ordinalNotationBelowDef
+    (σ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+  “γ. ∀ δ, !ordinalNotationNFDef.sigma δ → !ordinalNotationLtDef.sigma δ γ → !σ δ”
+
+/-- The formula defining `jump P` from a formula `σ` defining `P`. -/
+noncomputable def _root_.FFL.FirstOrder.Arithmetic.ordinalNotationJumpDef
+    (σ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+  “β. ∀ γ, !ordinalNotationNFDef.sigma γ → ∀ s, !addTermDef s γ β 1 →
+    !ordinalNotationNFDef.sigma s → !(ordinalNotationBelowDef σ) γ → !(ordinalNotationBelowDef σ) s”
 
 end OrdinalNotation
 

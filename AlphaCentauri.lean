@@ -223,6 +223,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential.BitRelation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction.Basic

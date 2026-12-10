@@ -13,7 +13,6 @@ Bit-coded sets and sequences in models of `𝗘𝗔`.
 
 @[expose] public section
 
-
 namespace FFL.FirstOrder.Arithmetic
 namespace EA
 
@@ -40,19 +39,19 @@ lemma insert_subset_insert_of_subset (x : V) (h : a ⊆ b) : insert x a ⊆ inse
   · simp [h hz]
 
 @[simp]
-lemma under_subset_under_of_le {j : V} : under i ⊆ under j ↔ i ≤ j :=
-  ⟨by intro h; by_contra hij
-      have : j < i := by simpa using hij
-      simpa using h (mem_under_iff.mpr this),
-   by intro hij x hx
-      exact mem_under_iff.mpr (lt_of_lt_of_le (mem_under_iff.mp hx) hij)⟩
+lemma under_subset_under_of_le {j : V} : under i ⊆ under j ↔ i ≤ j := by
+  constructor
+  · intro h
+    by_contra hij
+    have : j < i := by simpa using hij
+    simpa using h (mem_under_iff.mpr this)
+  · intro hij x hx
+    exact mem_under_iff.mpr (lt_of_lt_of_le (mem_under_iff.mp hx) hij)
 
-lemma sUnion_exists_unique (s : V) :
-    ∃! u : V, ∀ x, (x ∈ u ↔ ∃ t ∈ s, x ∈ t) := by
+lemma sUnion_exists_unique (s : V) : ∃! u : V, ∀ x, (x ∈ u ↔ ∃ t ∈ s, x ∈ t) := by
   have : 𝚺ᴬ₀-Predicate fun x ↦ ∃ t ∈ s, x ∈ t := by definability
   exact finite_comprehension! this
-    ⟨s, fun i ↦ by
-      rintro ⟨t, ht, hi⟩; exact lt_trans (lt_of_mem hi) (lt_of_mem ht)⟩
+    ⟨s, by rintro i ⟨t, ht, hi⟩; exact lt_trans (lt_of_mem hi) (lt_of_mem ht)⟩
 
 noncomputable def sUnion (s : V) : V := Classical.choose! (sUnion_exists_unique s)
 
@@ -95,8 +94,7 @@ instance sUnion_defined : 𝚺ᴬ₀-Function₁[V] sUnion via sUnionDef :=
 
 instance sUnion_definable : 𝚺ᴬ₀-Function₁[V] sUnion := sUnion_defined.to_definable
 
-instance sUnion_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
-    ℌ-Function₁[V] sUnion :=
+instance sUnion_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Function₁[V] sUnion :=
   sUnion_definable.of_zero
 
 noncomputable def union (a b : V) : V := ⋃ʰᶠ {a, b}
@@ -122,8 +120,7 @@ instance union_defined : 𝚺ᴬ₀-Function₂[V] (· ∪ ·) via unionDef := .
 
 instance union_definable : 𝚺ᴬ₀-Function₂[V] (· ∪ ·) := union_defined.to_definable
 
-instance union_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
-    ℌ-Function₂[V] (· ∪ ·) :=
+instance union_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Function₂[V] (· ∪ ·) :=
   union_definable.of_zero
 
 lemma insert_eq_union_singleton (a s : V) : insert a s = {a} ∪ s := mem_ext (fun x ↦ by simp)
@@ -132,17 +129,14 @@ lemma insert_eq_union_singleton (a s : V) : insert a s = {a} ∪ s := mem_ext (f
 lemma union_polybound (a b : V) : a ∪ b ≤ 2 * (a + b) := by
   suffices ∀ i, i ∈ a ∨ i ∈ b → i < log (2 * (a + b) + 1) from
     le_iff_lt_succ.mpr <| lt_of_lt_log (by simp) <| by simpa
-  rintro i (hi | hi)
-  · calc
-      i ≤ log (a + b) := le_trans (le_log_of_mem hi) (log_monotone (by simp))
-      _ < log (2 * (a + b)) := by
-        simp [log_two_mul_of_pos (show 0 < a + b from by simp [pos_of_nonempty hi])]
-      _ ≤ log (2 * (a + b) + 1) := log_monotone (by simp)
-  · calc
-      i ≤ log (a + b) := le_trans (le_log_of_mem hi) (log_monotone (by simp))
-      _ < log (2 * (a + b)) := by
-        simp [log_two_mul_of_pos (show 0 < a + b from by simp [pos_of_nonempty hi])]
-      _ ≤ log (2 * (a + b) + 1) := log_monotone (by simp)
+  intro i hi
+  have h₁ : i ≤ log (a + b) := by
+    rcases hi with hi | hi <;> exact le_trans (le_log_of_mem hi) (log_monotone (by simp))
+  have h₂ : 0 < a + b := by rcases hi with hi | hi <;> simp [pos_of_nonempty hi]
+  calc
+    i ≤ log (a + b) := h₁
+    _ < log (2 * (a + b)) := by simp [log_two_mul_of_pos h₂]
+    _ ≤ log (2 * (a + b) + 1) := log_monotone (by simp)
 
 instance : Bounded₂ ((· ∪ ·) : V → V → V) := ⟨‘x y. 2 * (x + y)’, fun _ ↦ by simp⟩
 
@@ -164,12 +158,11 @@ lemma union_empty_eq_right (a : V) : a ∪ ∅ = a := mem_ext <| by simp
 @[simp]
 lemma union_empty_eq_left (a : V) : ∅ ∪ a = a := mem_ext <| by simp
 
-lemma sInter_exists_unique (s : V) :
-    ∃! u : V, ∀ x, (x ∈ u ↔ s ≠ ∅ ∧ ∀ t ∈ s, x ∈ t) := by
+lemma sInter_exists_unique (s : V) : ∃! u : V, ∀ x, (x ∈ u ↔ s ≠ ∅ ∧ ∀ t ∈ s, x ∈ t) := by
   have : 𝚺ᴬ₀-Predicate fun x ↦ s ≠ ∅ ∧ ∀ t ∈ s, x ∈ t := by definability
   exact finite_comprehension! this
-    ⟨s, fun i ↦ by
-      rintro ⟨hs, h⟩
+    ⟨s, by
+      rintro i ⟨hs, h⟩
       have : log s ∈ s := log_mem_of_pos <| pos_iff_ne_zero.mpr hs
       exact _root_.trans (lt_of_mem <| h (log s) this) (lt_of_mem this)⟩
 
@@ -199,14 +192,12 @@ lemma inter_comm (a b : V) : a ∩ b = b ∩ a := mem_ext (by simp [and_comm])
 
 lemma inter_eq_self_of_subset (h : a ⊆ b) : a ∩ b = a := mem_ext (by simpa using fun i hi↦ h hi)
 
-lemma product_exists_unique (a b : V) :
-    ∃! u : V, ∀ x, (x ∈ u ↔ ∃ y ∈ a, ∃ z ∈ b, x = ⟪y, z⟫) := by
+lemma product_exists_unique (a b : V) : ∃! u : V, ∀ x, (x ∈ u ↔ ∃ y ∈ a, ∃ z ∈ b, x = ⟪y, z⟫) := by
   have : 𝚺ᴬ₀-Predicate fun x ↦ ∃ y ∈ a, ∃ z ∈ b, x = ⟪y, z⟫ := by definability
   exact finite_comprehension! this
-    ⟨⟪log a, log b⟫ + 1, fun i ↦ by
-      rintro ⟨y, hy, z, hz, rfl⟩
-      simpa [lt_succ_iff_le]
-      using pair_le_pair (le_log_of_mem hy) (le_log_of_mem hz)⟩
+    ⟨⟪log a, log b⟫ + 1, by
+      rintro i ⟨y, hy, z, hz, rfl⟩
+      simpa [lt_succ_iff_le] using pair_le_pair (le_log_of_mem hy) (le_log_of_mem hz)⟩
 
 noncomputable def product (a b : V) : V := Classical.choose! (product_exists_unique a b)
 
@@ -243,28 +234,27 @@ instance product_defined : 𝚺ᴬ₀-Function₂[V] (· ×ʰᶠ ·) via product
 
 instance product_definable : 𝚺ᴬ₀-Function₂[V] (· ×ʰᶠ ·) := product_defined.to_definable
 
-instance product_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
-    ℌ-Function₂[V] (· ×ʰᶠ ·) :=
+instance product_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Function₂[V] (· ×ʰᶠ ·) :=
   product_definable.of_zero
 
 @[simp]
-lemma zero_product : ∅ ×ʰᶠ b = ∅ := by
-  refine mem_ext (fun i ↦ ⟨fun hi ↦ ?_, fun hi ↦ ?_⟩) <;> simp_all [mem_product_iff]
+lemma zero_product : ∅ ×ʰᶠ b = ∅ := mem_ext fun i ↦ by simp [mem_product_iff]
 
 @[simp]
-lemma product_zero : a ×ʰᶠ ∅ = ∅ := by
-  refine mem_ext (fun i ↦ ⟨fun hi ↦ ?_, fun hi ↦ ?_⟩) <;> simp_all [mem_product_iff]
+lemma product_zero : a ×ʰᶠ ∅ = ∅ := mem_ext fun i ↦ by simp [mem_product_iff]
 
-lemma domain_exists_unique (s : V) :
-    ∃! d : V, ∀ x, x ∈ d ↔ ∃ y, ⟪x, y⟫ ∈ s := by
+private lemma exists_pair_mem_iff_exists_lt_left : (∃ y, ⟪x, y⟫ ∈ s) ↔ ∃ y < s, ⟪x, y⟫ ∈ s :=
+  ⟨by rintro ⟨y, hy⟩; exact ⟨y, lt_of_mem_rng hy, hy⟩, by rintro ⟨y, _, hy⟩; exact ⟨y, hy⟩⟩
+
+private lemma exists_pair_mem_iff_exists_lt_right : (∃ x, ⟪x, y⟫ ∈ s) ↔ ∃ x < s, ⟪x, y⟫ ∈ s :=
+  ⟨by rintro ⟨x, hx⟩; exact ⟨x, lt_of_mem_dom hx, hx⟩, by rintro ⟨x, _, hx⟩; exact ⟨x, hx⟩⟩
+
+lemma domain_exists_unique (s : V) : ∃! d : V, ∀ x, x ∈ d ↔ ∃ y, ⟪x, y⟫ ∈ s := by
   have : 𝚺ᴬ₀-Predicate fun x ↦ ∃ y, ⟪x, y⟫ ∈ s :=
     Bounding.HierarchySymbol.DefinablePred.of_iff (Q := fun x ↦ ∃ y < s, ⟪x, y⟫ ∈ s)
-      (by definability)
-      (fun x ↦ ⟨by rintro ⟨y, hy⟩; exact ⟨y, lt_of_le_of_lt (le_pair_right x y) (lt_of_mem hy), hy⟩,
-                by rintro ⟨y, _, hy⟩; exact ⟨y, hy⟩⟩)
-  exact finite_comprehension!
-    this
-    (⟨s, fun x ↦ by rintro ⟨y, hy⟩; exact lt_of_le_of_lt (le_pair_left x y) (lt_of_mem hy)⟩)
+      (by definability) fun x ↦ exists_pair_mem_iff_exists_lt_left
+  exact finite_comprehension! this
+    ⟨s, by rintro x ⟨y, hy⟩; exact lt_of_le_of_lt (le_pair_left x y) (lt_of_mem hy)⟩
 
 noncomputable def domain (s : V) : V := Classical.choose! (domain_exists_unique s)
 
@@ -276,8 +266,7 @@ private lemma domain_graph : u = domain s ↔
   constructor
   · rintro rfl x _
     suffices (∃ y, ⟪x, y⟫ ∈ s) ↔ ∃ y < s, ⟪x, y⟫ ∈ s by simpa [mem_domain_iff]
-    exact ⟨by rintro ⟨y, hy⟩; exact ⟨y, lt_of_le_of_lt (le_pair_right x y) (lt_of_mem hy), hy⟩, by
-      rintro ⟨y, _, hy⟩; exact ⟨y, hy⟩⟩
+    exact exists_pair_mem_iff_exists_lt_left
   · intro h; apply mem_ext; intro x
     suffices x ∈ u ↔ ∃ y, ⟪x, y⟫ ∈ s by simpa [mem_domain_iff]
     constructor
@@ -293,24 +282,15 @@ instance domain_defined : 𝚺ᴬ₀-Function₁[V] domain via domainDef :=
 
 instance domain_definable : 𝚺ᴬ₀-Function₁[V] domain := domain_defined.to_definable
 
-instance domain_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
-    ℌ-Function₁[V] domain :=
+instance domain_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Function₁[V] domain :=
   domain_definable.of_zero
 
 @[simp]
 lemma domain_empty : domain (∅ : V) = ∅ := mem_ext (by simp [mem_domain_iff])
 
 @[simp]
-lemma domain_union (a b : V) : domain (a ∪ b) = domain a ∪ domain b := mem_ext (by
-  suffices ∀ i, (∃ y, ⟪i, y⟫ ∈ a ∨ ⟪i, y⟫ ∈ b) ↔
-      (∃ y, ⟪i, y⟫ ∈ a) ∨ ∃ y, ⟪i, y⟫ ∈ b by simpa [mem_domain_iff]
-  intro x; constructor
-  · rintro ⟨y, (hy | hy)⟩
-    · left; exact ⟨y, hy⟩
-    · right; exact ⟨y, hy⟩
-  · rintro (⟨y, hy⟩ | ⟨y, hy⟩)
-    · exact ⟨y, Or.inl hy⟩
-    · exact ⟨y, Or.inr hy⟩)
+lemma domain_union (a b : V) : domain (a ∪ b) = domain a ∪ domain b :=
+  mem_ext fun _ ↦ by simp [mem_domain_iff, exists_or]
 
 @[simp]
 lemma domain_singleton (x y : V) : (domain {⟪x, y⟫} : V) = {x} :=
@@ -339,23 +319,22 @@ lemma domain_subset_domain_of_subset (h : s ⊆ t) : domain s ⊆ domain t := by
   exact mem_domain_iff.mpr ⟨y, h hy⟩
 
 @[simp]
-lemma domain_eq_empty_iff_eq_empty : domain s = ∅ ↔ s = ∅ :=
-  ⟨by simp only [isempty_iff, mem_domain_iff, not_exists]
-      intro h x hx
-      exact h (π₁ x) (π₂ x) (by simpa using hx), by rintro rfl; simp⟩
+lemma domain_eq_empty_iff_eq_empty : domain s = ∅ ↔ s = ∅ := by
+  constructor
+  · intro h
+    apply isempty_iff.mpr
+    intro x hx
+    exact isempty_iff.mp h (π₁ x) (mem_domain_of_pair_mem (y := π₂ x) (by simpa using hx))
+  · rintro rfl; simp
 
 /-! ## Range -/
 
-lemma range_exists_unique (s : V) :
-    ∃! r : V, ∀ y, y ∈ r ↔ ∃ x, ⟪x, y⟫ ∈ s := by
+lemma range_exists_unique (s : V) : ∃! r : V, ∀ y, y ∈ r ↔ ∃ x, ⟪x, y⟫ ∈ s := by
   have : 𝚺ᴬ₀-Predicate fun y ↦ ∃ x, ⟪x, y⟫ ∈ s :=
     Bounding.HierarchySymbol.DefinablePred.of_iff (Q := fun y ↦ ∃ x < s, ⟪x, y⟫ ∈ s)
-      (by definability)
-      (fun y ↦ ⟨by rintro ⟨x, hy⟩; exact ⟨x, lt_of_le_of_lt (le_pair_left x y) (lt_of_mem hy), hy⟩,
-                by rintro ⟨y, _, hy⟩; exact ⟨y, hy⟩⟩)
-  exact finite_comprehension!
-    this
-    (⟨s, fun y ↦ by rintro ⟨x, hx⟩; exact lt_of_le_of_lt (le_pair_right x y) (lt_of_mem hx)⟩)
+      (by definability) fun y ↦ exists_pair_mem_iff_exists_lt_right
+  exact finite_comprehension! this
+    ⟨s, by rintro y ⟨x, hx⟩; exact lt_of_le_of_lt (le_pair_right x y) (lt_of_mem hx)⟩
 
 noncomputable def range (s : V) : V := Classical.choose! (range_exists_unique s)
 
@@ -366,8 +345,7 @@ private lemma range_graph {s' : V} : s' = range s ↔
     ∀ y < s' + s, (y ∈ s' ↔ ∃ x < s, ∃ z ∈ s, z = ⟪x, y⟫) :=
   ⟨by rintro rfl y _
       suffices (∃ x, ⟪x, y⟫ ∈ s) ↔ ∃ x < s, ⟪x, y⟫ ∈ s by simpa [mem_range_iff]
-      exact ⟨by rintro ⟨x, hx⟩; exact ⟨x, lt_of_mem_dom hx, hx⟩,
-        by rintro ⟨y, _, hy⟩; exact ⟨y, hy⟩⟩,
+      exact exists_pair_mem_iff_exists_lt_right,
    by intro h
       apply mem_ext
       intro y
@@ -385,8 +363,7 @@ instance range_defined : 𝚺ᴬ₀-Function₁[V] range via rangeDef :=
 
 instance range_definable : 𝚺ᴬ₀-Function₁[V] range := range_defined.to_definable
 
-instance range_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
-    ℌ-Function₁[V] range :=
+instance range_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Function₁[V] range :=
   range_definable.of_zero
 
 @[simp]
@@ -440,8 +417,7 @@ instance isMapping_defined : 𝚺ᴬ₀-Predicate[V] IsMapping via isMappingDef 
 instance isMapping_definable : 𝚺ᴬ₀-Predicate[V] IsMapping :=
   isMapping_defined.to_definable
 
-instance isMapping_definable'
-    (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Predicate[V] IsMapping :=
+instance isMapping_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Predicate[V] IsMapping :=
   isMapping_definable.of_zero
 
 lemma IsMapping.get_exists_uniq (h : IsMapping m) (hx : x ∈ domain m) : ∃! y, ⟪x, y⟫ ∈ m := h x hx
@@ -597,11 +573,10 @@ lemma IsMapping.surjective_empty : IsMapping.Surjective (∅ : V) := by intro y;
 
 /-! ## Restriction of mapping -/
 
-lemma restr_exists_unique (f s : V) :
-    ∃! g : V, ∀ x, (x ∈ g ↔ x ∈ f ∧ π₁ x ∈ s) := by
+lemma restr_exists_unique (f s : V) : ∃! g : V, ∀ x, (x ∈ g ↔ x ∈ f ∧ π₁ x ∈ s) := by
   have : 𝚺ᴬ₀-Predicate fun x ↦ x ∈ f ∧ π₁ x ∈ s := by definability
   exact finite_comprehension! this
-    ⟨f, fun i ↦ by rintro ⟨hi, _⟩; exact lt_of_mem hi⟩
+    ⟨f, by rintro i ⟨hi, _⟩; exact lt_of_mem hi⟩
 
 noncomputable def restr (f s : V) : V := Classical.choose! (restr_exists_unique f s)
 
@@ -633,11 +608,11 @@ lemma domain_restr_of_subset_domain (h : s ⊆ domain f) : domain (f ↾ s) = s 
 
 def IsMapping.IsFunction (f : V) : Prop := IsMapping f ∧ f ⊆ domain f ×ʰᶠ range f
 
-set_option linter.flexible false in
 instance IsMapping.isFunction_defined :
     𝚺ᴬ₀-Predicate[V] IsMapping.IsFunction via IsMapping.isFunctionDef :=
   .mk fun v ↦ by
-    simp [IsMapping.isFunctionDef]
+    suffices (IsMapping (v 0) ∧ ∀ x < v 0, x ∈ v 0 → ∃ x_1 < v 0, ∃ x_2 < v 0, x = ⟪x_1, x_2⟫) ↔
+        IsFunction (v 0) by simpa [IsMapping.isFunctionDef]
     constructor <;> intro h
     · apply And.intro h.1
       intro p hpmem
@@ -660,19 +635,6 @@ instance IsMapping.isFunction_definable : 𝚺ᴬ₀-Predicate[V] IsMapping.IsFu
 instance IsMapping.isFunction_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ-Predicate[V] IsMapping.IsFunction :=
   IsMapping.isFunction_definable.of_zero
-
-/-- Induction on `𝚺ᴬ₀` predicates along insertion of an element. -/
-@[elab_as_elim]
-theorem insert_induction {P : V → Prop} (hP : 𝚺ᴬ₀-Predicate P)
-    (hempty : P ∅) (hinsert : ∀ a s, a ∉ s → P s → P (insert a s)) : ∀ s, P s := by
-  intro s
-  induction s using ISigma0.order_induction
-  · exact hP
-  case ind s IH =>
-    rcases eq_empty_or_nonempty s with (rfl | ⟨x, hx⟩)
-    · exact hempty
-    · simpa [insert_remove hx] using
-        hinsert x (bitRemove x s) (by simp) (IH _ (bitRemove_lt_of_mem hx))
 
 noncomputable def fstIdx (p : V) : V := π₁ (p - 1)
 
@@ -706,7 +668,7 @@ instance sndIdx_definable' (Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 
 def Seq (s : V) : Prop := IsMapping s ∧ ∃ l, domain s = under l
 
-theorem Seq.isMapping (h : Seq s) : IsMapping s := h.1
+lemma Seq.isMapping (h : Seq s) : IsMapping s := h.1
 
 private lemma seq_iff (s : V) :
     Seq s ↔ IsMapping s ∧ ∃ l ≤ 2 * s, ∃ d ≤ 2 * s, d = domain s ∧ d = under l :=
@@ -954,45 +916,37 @@ lemma Seq.seqCons_ext {a₁ a₂ : V} (H₁ : Seq s₁) (H₂ : Seq s₂) :
 lemma ne_zero_iff_one_le : a ≠ 0 ↔ 1 ≤ a :=
     Iff.trans pos_iff_ne_zero.symm (pos_iff_one_le (a := a))
 
-lemma Seq.cases_iff : Seq s ↔ s = ∅ ∨ ∃ x s', Seq s' ∧ s = s' ⁀' x := ⟨fun h ↦ by
-  by_cases hs : lh s = 0
-  · left
-    simpa [hs] using h.domain_eq
-  · right
-    let i := lh s - 1
-    have hi : i < lh s := pred_lt_self_of_pos (pos_iff_ne_zero.mpr hs)
-    have lhs_eq : lh s = i + 1 := Eq.symm <| tsub_add_cancel_of_le <| ne_zero_iff_one_le.mp hs
-    let s' := bitRemove ⟪i, h.nth hi⟫ s
-    have his : ⟪i, h.nth hi⟫ ∈ s := h.nth_mem hi
-    have hdoms' : domain s' = under i := by
-      change domain (bitRemove ⟪i, h.nth hi⟫ s) = under i
-      rw [domain_bitRemove_of_isMapping_of_mem h.isMapping his, h.domain_eq]
+lemma Seq.cases_iff : Seq s ↔ s = ∅ ∨ ∃ x s', Seq s' ∧ s = s' ⁀' x := by
+  constructor
+  · intro h
+    by_cases hs : lh s = 0
+    · left
+      simpa [hs] using h.domain_eq
+    · right
+      let i := lh s - 1
+      have hi : i < lh s := pred_lt_self_of_pos (pos_iff_ne_zero.mpr hs)
+      have lhs_eq : lh s = i + 1 := Eq.symm <| tsub_add_cancel_of_le <| ne_zero_iff_one_le.mp hs
+      let s' := bitRemove ⟪i, h.nth hi⟫ s
+      have his : ⟪i, h.nth hi⟫ ∈ s := h.nth_mem hi
+      have hdoms' : domain s' = under i := by
+        change domain (bitRemove ⟪i, h.nth hi⟫ s) = under i
+        rw [domain_bitRemove_of_isMapping_of_mem h.isMapping his, h.domain_eq]
+        apply mem_ext
+        simpa [lhs_eq, and_or_left] using fun j hj ↦ ne_of_lt hj
+      have hs' : Seq s' := ⟨h.isMapping.of_subset (by simp [s']), i, hdoms'⟩
+      have hs'i : lh s' = i := by simpa [hs'.domain_eq] using hdoms'
+      use h.nth hi, s'
+      apply And.intro hs'
       apply mem_ext
-      simpa [lhs_eq, and_or_left] using fun j hj ↦ ne_of_lt hj
-    have hs' : Seq s' := ⟨ h.isMapping.of_subset (by simp [s']), i, hdoms' ⟩
-    have hs'i : lh s' = i := by simpa [hs'.domain_eq] using hdoms'
-    exact ⟨h.nth hi, s', hs', mem_ext <| fun v ↦ by
+      intro v
       simp only [seqCons, hs'i, mem_bitInsert_iff]
       simp [s']
-      by_cases hv : v = ⟪i, h.nth hi⟫ <;> simp [hv]⟩,
-  by  rintro (rfl | ⟨x, s', hs', rfl⟩)
-      · simp
-      · exact hs'.seqCons x⟩
+      by_cases hv : v = ⟪i, h.nth hi⟫ <;> simp [hv]
+  · rintro (rfl | ⟨x, s', hs', rfl⟩)
+    · simp
+    · exact hs'.seqCons x
 
 alias ⟨Seq.cases, _⟩ := Seq.cases_iff
-
-@[elab_as_elim]
-theorem seq_induction {P : V → Prop} (hP : 𝚺ᴬ₀-Predicate P)
-    (hnil : P ∅) (hcons : ∀ s x, Seq s → P s → P (s ⁀' x)) :
-    ∀ {s : V}, Seq s → P s := by
-  intro s sseq
-  induction s using ISigma0.order_induction
-  · definability
-  case ind s ih =>
-    have : s = ∅ ∨ ∃ x s', Seq s' ∧ s = s' ⁀' x := sseq.cases
-    rcases this with (rfl | ⟨x, s, hs, rfl⟩)
-    · exact hnil
-    · exact hcons s x hs (ih s (hs.lt_seqCons x) hs)
 
 scoped macro_rules
   | `(!⟦$terms:term,*, $term:term⟧) => `(seqCons !⟦$terms,*⟧ $term)

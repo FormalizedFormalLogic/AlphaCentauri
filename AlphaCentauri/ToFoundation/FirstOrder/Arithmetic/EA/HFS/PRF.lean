@@ -77,11 +77,10 @@ private lemma cseq_iff_bounded (s : V) : c.CSeq v s ↔
     exact ⟨Hs, hz, fun i hi z hiz ↦ hs i (lt_of_mem_dom hiz)
       (by simpa [lt_tsub_iff_right] using hi) z (lt_of_mem_rng hiz) hiz⟩
 
-lemma cseq_locallyDelta0 :
-    LocallyDelta0 (k := k + 1) fun w ↦ c.CSeq (w ·.succ) (w 0) := by
+lemma cseq_locallyDelta0 : LocallyDelta0 (k := k + 1) fun w ↦ c.CSeq (w ·.succ) (w 0) := by
   have hsucc : LocallyDelta0Function fun x : Fin (k + 3) → V ↦
-      c.succ (fun j ↦ x j.succ.succ.succ) (x 1) (x 0) :=
-    by simpa using c.succ_locallyDelta0.retraction (0 :> 1 :> fun j ↦ j.succ.succ.succ)
+      c.succ (fun j ↦ x j.succ.succ.succ) (x 1) (x 0) := by
+    simpa using c.succ_locallyDelta0.retraction (0 :> 1 :> fun j ↦ j.succ.succ.succ)
   have hstep : LocallyDelta0 fun x : Fin (k + 3) → V ↦
       ⟪x 1, x 0⟫ ∈ x 2 → ⟪x 1 + 1, c.succ (fun j ↦ x j.succ.succ.succ) (x 1) (x 0)⟫ ∈ x 2 := by
     apply LocallyDelta0.imp
@@ -347,13 +346,9 @@ lemma cseq_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.CSeq (v ·.succ) (v 0) : (F
     p.cseqDef := .mk fun v ↦ by
   simp [Arithmetic.PR.Blueprint.cseqDef, cseq_iff, c.zero_defined.iff, c.succ_defined.iff]
 
-@[simp]
-lemma cseq_defined_iff (v : Fin (k + 1) → V) :
-    p.cseqDef.val.Evalb v ↔ c.CSeq (v ·.succ) (v 0) := c.cseq_defined.iff
-
 lemma result_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v ↦ c.result (v ·.succ) (v 0) : (Fin (k + 1) → V) → V) p.resultDef := .mk fun v ↦ by
-  simp [Arithmetic.PR.Blueprint.resultDef, Recursion.result_graph, c.cseq_defined_iff]
+  simp [Arithmetic.PR.Blueprint.resultDef, Recursion.result_graph, c.cseq_defined.iff]
 
 @[simp]
 lemma result_defined_iff (v : Fin (k + 2) → V) :
@@ -395,12 +390,8 @@ lemma LocallyDelta0Function.znth : LocallyDelta0Function₂ (znth : V → V → 
     intro w hw
     exact le_trans (znth_le _ _) (hw 0)
 
-lemma Seq.znth_of_lt (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s := by
-  obtain ⟨y, hy⟩ := h.exists hi
-  rwa [h.znth_eq_of_mem hy]
-
 lemma Seq.znth_seqCons_of_lt {x : V} (h : Seq s) (hi : i < lh s) : znth (s ⁀' x) i = znth s i :=
-  (h.seqCons x).znth_eq_of_mem <| (Seq.mem_seqCons_iff_of_lt hi).mpr (h.znth_of_lt hi)
+  (h.seqCons x).znth_eq_of_mem <| (Seq.mem_seqCons_iff_of_lt hi).mpr (h.znth hi)
 
 lemma Seq.znth_seqCons_lh {x : V} (h : Seq s) : znth (s ⁀' x) (lh s) = x :=
   (h.seqCons x).znth_eq_of_mem (Seq.mem_seqCons s x)

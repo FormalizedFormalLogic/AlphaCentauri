@@ -60,8 +60,7 @@ private lemma phi_comp {n : ℕ} {f g : (Fin n → V) → V} (hf : LocallyDelta0
     LocallyDelta0 fun w : Fin n → V ↦ c.Φ v {z | z ∈ g w} (f w) := by
   simpa using c.Φ_locallyDelta0.comp_cons₂ hf hg fun j ↦ LocallyDelta0Function.const (v j)
 
-lemma succ_existsUnique (s ih : V) :
-    ∃! u : V, ∀ x, (x ∈ u ↔ x ≤ s ∧ c.Φ v {z | z ∈ ih} x) := by
+lemma succ_existsUnique (s ih : V) : ∃! u : V, ∀ x, (x ∈ u ↔ x ≤ s ∧ c.Φ v {z | z ∈ ih} x) := by
   have : LocallyDelta0Pred fun x ↦ x ≤ s ∧ c.Φ v {z | z ∈ ih} x :=
     (LocallyDelta0.of_definable (R := fun w : Fin 1 → V ↦ w 0 ≤ s) (by definability)).and
       (c.phi_comp v (LocallyDelta0Function.var 0) (LocallyDelta0Function.const ih))
@@ -92,13 +91,10 @@ private lemma succ_graph :
 lemma succ_defined : 𝚺ᴬ₁.DefinedFunction
     (fun v : Fin (k + 2) → V ↦ c.succ (v ·.succ.succ) (v 1) (v 0)) φ.succDef :=
   .mk fun v ↦ by
-  simp [Arithmetic.Fixpoint.Blueprint.succDef, succ_graph,
-    Bounding.HierarchySymbol.Semiformula.val_sigma, c.eval_formula,
-    c.defined.proper.iff', -and_imp, BinderNotation.finSuccItr]
-  grind
-
-lemma eval_succDef (v : Fin (k + 3) → V) :
-    φ.succDef.val.Evalb v ↔ v 0 = c.succ (v ·.succ.succ.succ) (v 2) (v 1) := c.succ_defined.iff
+    simp [Arithmetic.Fixpoint.Blueprint.succDef, succ_graph,
+      Bounding.HierarchySymbol.Semiformula.val_sigma, c.eval_formula,
+      c.defined.proper.iff', -and_imp, BinderNotation.finSuccItr]
+    grind
 
 lemma succ_locallyDelta0 :
     LocallyDelta0Function fun w : Fin (k + 2) → V ↦ c.succ (w ·.succ.succ) (w 1) (w 0) where
@@ -120,8 +116,7 @@ lemma succ_locallyDelta0 :
     intro w hw
     exact le_trans (c.succ_lt_exp _ _).le (exp_monotone_le.mpr (by simpa using hw 1))
 
-lemma stageBound_locallyDelta0 :
-    LocallyDelta0Function fun w : Fin (k + 1) → V ↦ Exp.exp (w 0) := by
+lemma stageBound_locallyDelta0 : LocallyDelta0Function fun w : Fin (k + 1) → V ↦ Exp.exp (w 0) := by
   simpa using LocallyDelta0Function.exp.retraction (fun _ : Fin 1 ↦ (0 : Fin (k + 1)))
 
 /-- The stages of the construction, as a bounded primitive recursion. -/
@@ -129,7 +124,8 @@ noncomputable def prConstruction : PR.Construction V φ.prBlueprint where
   zero := fun _ ↦ ∅
   succ := c.succ
   zero_defined := .mk fun v ↦ by simp [Arithmetic.Fixpoint.Blueprint.prBlueprint, emptyset_def]
-  succ_defined := .mk fun v ↦ by simp [Arithmetic.Fixpoint.Blueprint.prBlueprint, c.eval_succDef]
+  succ_defined := .mk fun v ↦ by
+    simp [Arithmetic.Fixpoint.Blueprint.prBlueprint, c.succ_defined.iff]
   zero_locallyDelta0 := LocallyDelta0Function.const ∅
   succ_locallyDelta0 := c.succ_locallyDelta0
   bound := fun _ i ↦ Exp.exp i
@@ -153,13 +149,9 @@ lemma limSeq_zero : c.limSeq v 0 = ∅ := by simp [limSeq, prConstruction]
 lemma limSeq_succ (s : V) : c.limSeq v (s + 1) = c.succ v s (c.limSeq v s) := by
   simp [limSeq, prConstruction]
 
-lemma termSet_defined :
+lemma limSeq_defined :
     𝚺ᴬ₁.DefinedFunction (fun v ↦ c.limSeq (v ·.succ) (v 0)) φ.limSeqDef := .mk fun v ↦ by
   simp [c.prConstruction.result_defined_iff, Arithmetic.Fixpoint.Blueprint.limSeqDef]; rfl
-
-@[simp]
-lemma eval_limSeqDef (v : Fin (k + 2) → V) :
-    φ.limSeqDef.val.Evalb v ↔ v 0 = c.limSeq (v ·.succ.succ) (v 1) := c.termSet_defined.iff
 
 lemma limSeq_locallyDelta0 :
     LocallyDelta0Function fun w : Fin (k + 1) → V ↦ c.limSeq (w ·.succ) (w 0) :=
@@ -173,8 +165,8 @@ lemma mem_limSeq_succ_iff : x ∈ c.limSeq v (s + 1) ↔ x ≤ s ∧ c.Φ v {z |
   simp [limSeq_succ, mem_succ_iff]
 
 lemma limSeq_cumulative {s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s' := by
-  have hR : LocallyDelta0 fun y : Fin 2 → V ↦ c.limSeq v (y 0) ⊆ c.limSeq v (y 1) := by
-    exact ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ y 0 ⊆ y 1)
+  have hR : LocallyDelta0 fun y : Fin 2 → V ↦ c.limSeq v (y 0) ⊆ c.limSeq v (y 1) :=
+    ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ y 0 ⊆ y 1)
       (by definability)).comp₂ (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
         (c.limSeq_comp (v := v) (LocallyDelta0Function.var 1))).of_iff fun y ↦ by simp
   have hP : LocallyDelta0Pred fun s' ↦ ∀ s ≤ s', c.limSeq v s ⊆ c.limSeq v s' :=
@@ -193,8 +185,8 @@ lemma limSeq_cumulative {s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s' :
 
 lemma mem_limSeq_self [c.StrongFinite] : u ∈ c.limSeq v s → u ∈ c.limSeq v (u + 1) := by
   have hR : LocallyDelta0 fun y : Fin 2 → V ↦
-      y 1 ∈ c.limSeq v (y 0) → y 1 ∈ c.limSeq v (y 1 + 1) := by
-    exact ((LocallyDelta0.of_definable (R := fun y : Fin 3 → V ↦ y 0 ∈ y 1 → y 0 ∈ y 2)
+      y 1 ∈ c.limSeq v (y 0) → y 1 ∈ c.limSeq v (y 1 + 1) :=
+    ((LocallyDelta0.of_definable (R := fun y : Fin 3 → V ↦ y 0 ∈ y 1 → y 0 ∈ y 2)
       (by definability)).comp₃ (LocallyDelta0Function.var 1)
         (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
         (c.limSeq_comp (v := v) (LocallyDelta0Function.var (1 : Fin 2)).add_one)).of_iff
@@ -221,6 +213,7 @@ lemma mem_limSeq_self [c.StrongFinite] : u ∈ c.limSeq v s → u ∈ c.limSeq v
 
 variable (v)
 
+-- The predicate keeps Foundation's name `Construction.Fixpoint`, which repeats the namespace.
 set_option linter.dupNamespace false in
 /-- `c.Fixpoint v x` states that `x` belongs to the least fixed point of the operator. -/
 def Fixpoint (x : V) : Prop := ∃ s, x ∈ c.limSeq v s
@@ -264,20 +257,13 @@ theorem case [c.StrongFinite] : c.Fixpoint v x ↔ c.Φ v {z | c.Fixpoint v z} x
 
 lemma fixpoint_defined : 𝚺ᴬ₁.Defined (fun v ↦ c.Fixpoint (v ·.succ) (v 0)) φ.fixpointDef :=
   .mk fun v ↦ by
-  simp [Arithmetic.Fixpoint.Blueprint.fixpointDef, c.eval_limSeqDef]; rfl
-
-@[simp]
-lemma eval_fixpointDef (v : Fin (k + 1) → V) :
-    φ.fixpointDef.val.Evalb v ↔ c.Fixpoint (v ·.succ) (v 0) := c.fixpoint_defined.iff
+    simp [Arithmetic.Fixpoint.Blueprint.fixpointDef, c.limSeq_defined.iff]; rfl
 
 lemma fixpoint_definedΔ₁ [c.StrongFinite] :
     𝚫ᴬ₁.Defined (fun v ↦ c.Fixpoint (v ·.succ) (v 0)) φ.fixpointDefΔ₁ :=
-  ⟨by intro v; simp [Arithmetic.Fixpoint.Blueprint.fixpointDefΔ₁, c.eval_limSeqDef],
-   by intro v; simp [Arithmetic.Fixpoint.Blueprint.fixpointDefΔ₁, c.eval_limSeqDef, fixpoint_iff]⟩
-
-@[simp]
-lemma eval_fixpointDefΔ₁ [c.StrongFinite] (v : Fin (k + 1) → V) :
-    φ.fixpointDefΔ₁.val.Evalb v ↔ c.Fixpoint (v ·.succ) (v 0) := c.fixpoint_definedΔ₁.iff
+  ⟨by intro v; simp [Arithmetic.Fixpoint.Blueprint.fixpointDefΔ₁, c.limSeq_defined.iff], by
+    intro v
+    simp [Arithmetic.Fixpoint.Blueprint.fixpointDefΔ₁, c.limSeq_defined.iff, fixpoint_iff]⟩
 
 lemma fixpoint_locallyDelta0 [c.StrongFinite] :
     LocallyDelta0 fun w : Fin (k + 1) → V ↦ c.Fixpoint (w ·.succ) (w 0) := by

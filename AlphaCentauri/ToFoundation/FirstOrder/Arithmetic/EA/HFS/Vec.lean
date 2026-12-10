@@ -402,8 +402,8 @@ lemma phi_locallyDelta0 :
       (2 :> 1 :> 0 :> fun j ↦ j.succ.succ.succ.succ.succ)
   have hbody : LocallyDelta0 fun y : Fin (arity + 5) → V ↦
       y 3 = ⟪y 2 ∷ y 1, c.adjoin (fun j ↦ y j.succ.succ.succ.succ.succ) (y 2) (y 1) (y 0)⟫ ∧
-        ⟪y 1, y 0⟫ ∈ y 4 := by
-    exact (LocallyDelta0.eq (LocallyDelta0Function.var 3) <| LocallyDelta0Function.pairing.comp₂
+        ⟪y 1, y 0⟫ ∈ y 4 :=
+    (LocallyDelta0.eq (LocallyDelta0Function.var 3) <| LocallyDelta0Function.pairing.comp₂
       (LocallyDelta0Function.adjoin.comp₂ (LocallyDelta0Function.var 2)
         (LocallyDelta0Function.var 1)) hadjoin).and <|
       LocallyDelta0.mem (LocallyDelta0Function.pairing.comp₂ (LocallyDelta0Function.var 1)
@@ -509,8 +509,8 @@ lemma eq_of_mem_limSeq {s : V} (h : z ∈ c.construction.limSeq param s) :
     z = ⟪π₁ z, c.result param (π₁ z)⟫ := by
   have hR : LocallyDelta0 fun y : Fin 2 → V ↦
       y 0 ∈ c.construction.limSeq param (y 1) →
-        y 0 = ⟪π₁ (y 0), c.result param (π₁ (y 0))⟫ := by
-    exact (LocallyDelta0.mem (LocallyDelta0Function.var (0 : Fin 2))
+        y 0 = ⟪π₁ (y 0), c.result param (π₁ (y 0))⟫ :=
+    (LocallyDelta0.mem (LocallyDelta0Function.var (0 : Fin 2))
       (c.limSeq_comp param (LocallyDelta0Function.var 1))).imp <|
       LocallyDelta0.eq (LocallyDelta0Function.var 0) <| LocallyDelta0Function.pairing.comp₂
         (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.var 0))
@@ -541,8 +541,8 @@ lemma mem_limSeq_result (xs : V) :
       c.construction.limSeq param (⟪xs, c.bound param xs⟫ + xs + 1) := by
   set K := ⟪xs, c.bound param xs⟫
   have hP : LocallyDelta0Pred fun ys ↦
-      ys ≤ xs → ⟪ys, c.result param ys⟫ ∈ c.construction.limSeq param (K + ys + 1) := by
-    exact (LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
+      ys ≤ xs → ⟪ys, c.result param ys⟫ ∈ c.construction.limSeq param (K + ys + 1) :=
+    (LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
       (LocallyDelta0Function.const xs)).imp <|
       LocallyDelta0.mem (LocallyDelta0Function.pairing.comp₂ (LocallyDelta0Function.var 0)
         (c.result_comp param (LocallyDelta0Function.var 0)))
@@ -607,10 +607,6 @@ lemma result_defined :
   constructor
   · intro h; symm; simpa using c.result_eq_of_graph _ h
   · intro h; rw [h]; exact c.result_graph _ _
-
-@[simp]
-lemma eval_resultDef (v : Fin (arity + 2) → V) :
-    β.resultDef.val.Evalb v ↔ v 0 = c.result (v ·.succ.succ) (v 1) := c.result_defined.iff
 
 lemma result_definable : 𝚺ᴬ₁.DefinableFunction (fun v ↦ c.result (v ·.succ) (v 0)) :=
   c.result_defined.to_definable
@@ -777,7 +773,7 @@ lemma nth_lt_self (hi : i < len v) : v.[i] < v := by
       · simpa using lt_trans (ih j (le_trans le_self_add hj) (by simpa using hl)) (by simp)
   exact this i le_rfl hi
 
-theorem sigmaZero_skolem_vec {R : V → V → Prop} (hR : LocallyDelta0Rel R) {l B : V}
+lemma sigmaZero_skolem_vec {R : V → V → Prop} (hR : LocallyDelta0Rel R) {l B : V}
     (H : ∀ x < l, ∃ y < B, R x y) : ∃ v, len v = l ∧ ∀ i < l, R i v.[i] := by
   have hE : LocallyDelta0Function fun w : Fin 1 → V ↦ Exp.exp (Exp.exp (w 0 + w 0 + B + 3)) :=
     LocallyDelta0Function.exp.comp₁ <| LocallyDelta0Function.exp.comp₁ <|
@@ -1166,13 +1162,13 @@ lemma SubsetVec.refl (v : V) : v ⊆ᵥ v := fun _ hx ↦ hx
 @[simp]
 lemma subsetVec_insert_tail (x v : V) : v ⊆ᵥ x ∷ v := by intro y hy; simp [hy]
 
-set_option linter.flexible false in
 instance subsetVec_defined : 𝚫ᴬ₁-Relation (SubsetVec : V → V → Prop) via subsetVecDef :=
   ⟨by intro v; simp [subsetVecDef, Bounding.HierarchySymbol.Semiformula.val_sigma,
     memVec_defined.proper.iff'],
    by intro v
-      simp [subsetVecDef, Bounding.HierarchySymbol.Semiformula.val_sigma,
-        memVec_defined.proper.iff']
+      suffices (∀ x ≤ v 0, x ∈ᵥ v 0 → x ∈ᵥ v 1) ↔ v 0 ⊆ᵥ v 1 by
+        simpa [subsetVecDef, Bounding.HierarchySymbol.Semiformula.val_sigma,
+          memVec_defined.proper.iff']
       constructor
       · intro h x hx; exact h x (le_of_memVec hx) hx
       · intro h x _; exact h x⟩
@@ -1194,8 +1190,7 @@ lemma repeatVec.bound_locallyDelta0 : LocallyDelta0Function fun v : Fin (1 + 1) 
           (LocallyDelta0Function.var 0)) (LocallyDelta0Function.var 1))
         (LocallyDelta0Function.const 3)
 
-noncomputable def repeatVec.construction :
-    PR.Construction V Arithmetic.repeatVec.blueprint where
+noncomputable def repeatVec.construction : PR.Construction V Arithmetic.repeatVec.blueprint where
   zero := fun _ ↦ 0
   succ := fun p _ ih ↦ p 0 ∷ ih
   zero_defined := .mk fun v ↦ by simp [Arithmetic.repeatVec.blueprint]
@@ -1259,7 +1254,7 @@ lemma len_repeatVec (x k : V) : len (repeatVec x k) = k := by
     simp [ih]
 
 @[simp]
-lemma le_repaetVec (x k : V) : k ≤ repeatVec x k := by
+lemma le_repeatVec (x k : V) : k ≤ repeatVec x k := by
   simpa using len_le (repeatVec x k)
 
 lemma nth_repeatVec (x k : V) {i} (h : i < k) : (repeatVec x k).[i] = x := by
@@ -1422,7 +1417,7 @@ lemma listMap_existsUnique (p : Fin k → V) (v : V) :
       have := hY (v.[i] :> p) fun j ↦ by
         cases j using Fin.cases with
         | zero => exact le_trans (nth_le v i) le_self_add
-          | succ j =>
+        | succ j =>
           change p j ≤ v + ∑ j, p j
           exact le_trans (Finset.single_le_sum (fun j _ ↦ by simp) (Finset.mem_univ j))
             le_add_self

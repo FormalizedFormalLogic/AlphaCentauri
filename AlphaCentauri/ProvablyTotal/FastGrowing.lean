@@ -87,25 +87,16 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
   apply complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
-  apply (models_fastGrowingTotal_iff o).mpr
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  exact OrdinalNotation.Progressive.quote_of_lt_omegaTower (V := V) (n := k + 1) k (m := 1)
-    (by omega) OrdinalNotation.FastGrowing.returns_definable
-    OrdinalNotation.FastGrowing.progressive_returns ho h 1 0
+  have hT : ∀ x : V, ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y :=
+    OrdinalNotation.Progressive.quote_of_lt_omegaTower (n := k + 1) k (m := 1) (by omega)
+      OrdinalNotation.FastGrowing.returns_definable OrdinalNotation.FastGrowing.progressive_returns
+      ho h 1 0
+  simpa [fastGrowingTotal, models_iff, OrdinalNotation.quote_def, numeral_eq_natCast] using hT
 
 /-- The $\Sigma_1$ formula defining the graph of $F_o$. -/
 def fastGrowingGraph (o : ONote) : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “y x. !fastGrowingDef y ↑(ONote.encodeONote o) x”
-
-lemma eval_fastGrowingGraph {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin 2 → V) :
-    (fastGrowingGraph o).val.Evalb v ↔ OrdinalNotation.FastGrowing (⌜o⌝ : V) (v 1) (v 0) := by
-  simp only [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
-    Semiformula.eval_substs]
-  have e : (Semiterm.val v Empty.elim ∘
-      ![#0, ((o.encodeONote : ℕ) : Semiterm ℒₒᵣ Empty 2), #1]) = ![v 0, ⌜o⌝, v 1] := by
-    simp [OrdinalNotation.quote_def, numeral_eq_natCast]
-  rw [e]
-  exact fastGrowing_defined.iff
 
 /-- For $n \ge 1$ and $o < \omega_n$, $F_o$ is $\mathsf{I}\Sigma_n$-provably total.
 - [Som95, Proposition 5.1] -/
@@ -115,14 +106,20 @@ theorem provablyTotal_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
   apply ArithmeticTheory.ProvablyTotalVia.of_models
   · constructor
     intro v
-    exact (eval_fastGrowingGraph v).trans
-      (by simpa using OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0))
+    rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
+      Semiformula.eval_substs, fastGrowing_defined.iff]
+    simpa [OrdinalNotation.quote_def] using
+      OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0)
   · intro V _ _ v
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le hn
-    obtain ⟨y, hy⟩ := (models_fastGrowingTotal_iff o).mp (consequence_iff'.mp
-      (Theory.Proof.sound (ISigma.provable_fastGrowingTotal hn ho h)) V) (v 0)
+    have hT : ∀ x : V, ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y := by
+      simpa [fastGrowingTotal, models_iff, OrdinalNotation.quote_def, numeral_eq_natCast] using
+        consequence_iff'.mp (Theory.Proof.sound (ISigma.provable_fastGrowingTotal hn ho h)) V
+    obtain ⟨y, hy⟩ := hT (v 0)
     use y
-    exact (eval_fastGrowingGraph _).mpr hy
+    rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
+      Semiformula.eval_substs, fastGrowing_defined.iff]
+    simpa [OrdinalNotation.quote_def, numeral_eq_natCast] using hy
 
 /-- $\mathsf{PA} \vdash F_o\downarrow$ for every $o$ in normal form.
 - [BW87, Theorem 3] -/

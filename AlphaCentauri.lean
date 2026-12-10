@@ -237,6 +237,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.MeshingSum
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDown
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole

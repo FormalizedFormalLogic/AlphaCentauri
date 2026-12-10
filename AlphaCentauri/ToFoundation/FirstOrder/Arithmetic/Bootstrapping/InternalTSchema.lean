@@ -1029,6 +1029,30 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     exact (tprovable_instFormula_iff hp).mp <|
       tprovable_instFormula_bex hts hqs hqb ih hp
 
+/-- An internal $\Pi_1$ formula `^∀ q` with a $\Delta_0$ matrix, its bound variables replaced by
+`&0, …, &(n - 1)`, is internally equivalent to the satisfaction of `q` under every extension of
+`assignment n`. -/
+lemma tprovable_instFormula_qqAll_iff (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) (hqb : IsBounded q)
+    (hp : IsSemiformula ℒₒᵣ n (^∀ q)) :
+    T.internalize V ⊢ instFormula n (^∀ q) hp 🡘
+      ∀¹ psatF (pTerm (Semiterm.bvar 0) (assignment n).bShift) q := by
+  have hw := isSemitermVec_fvarVec (L := ℒₒᵣ) n 0
+  let B : Semiformula V ℒₒᵣ 1 :=
+    ⟨subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec n)) q, by simpa using hq.isSemiformula.subst hw.qVec⟩
+  have e : instFormula n (^∀ q) hp = ∀¹ B := by
+    ext; simp [instFormula, B, hq.isSemiformula.isUFormula]
+  have hB : B.free = instFormula (n + 1) q hq.isSemiformula := by
+    ext; simp [B, instFormula, free_subst_qVec_fvarVec hq]
+  have hF : (psatF (pTerm (Semiterm.bvar 0) (assignment n).bShift) q).free =
+      psatF (assignment (n + 1)) q := by
+    rw [assignment_succ]; simp [Semiformula.free, ← Semiterm.bShift_shift_comm]
+  have ih := (tprovable_instFormula_iff (T := T) hq.isSemiformula).mpr <|
+    provable_iff_psat_of_isBounded (n + 1 + q) q hqb (n + 1) le_self_add le_rfl hq
+  have h₁ : T.internalize V ⊢ ∀¹ (B 🡘 psatF (pTerm (Semiterm.bvar 0) (assignment n).bShift) q) :=
+    TProof.all! <| by simpa [hB, hF] using ih
+  rw [e]
+  exact tprovable_all_iff_all B _ ⨀ h₁
+
 end formulaDisquotation
 
 /-! ## The internal T-schema for prenex $\Sigma_1$ partial truth -/

@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.PreProof
+public import AlphaCentauri.Bootstrapping.Proof.AtomicIdentity
 
 /-!
 # Proper proofs of the infinitary proof system $Z_\infty$
@@ -52,11 +53,13 @@ instance IsInductionEntry.definable : 𝚫ᴬ₁-Relation₃ (IsInductionEntry :
   definability
 
 /-- The side condition of the embedding $[d]_{(M, e)}$ hiding the entries of `X` with cut rank
-`c`: `d` is a cut-free derivation bounded by `M`, `e` is a list of numerals of values at most `M`
-closing the end-sequent of `d`, and `X` consists of entries of induction axioms of rank at most `c`.
+`c`: `d` is a cut-free derivation whose identity axioms are on literals, bounded by `M`, `e` is a
+list of numerals of values at most `M` closing the end-sequent of `d`, and `X` consists of entries
+of induction axioms of rank at most `c`.
 - [Fre15, Definition 2.6] -/
 def IsEmbeddingCondition (d M e X c : V) : Prop :=
-  CutFreeDerivation (∅ : Theory ℒₒᵣ) d ∧ d ≤ M ∧ (∀ i < len e, ∃ a ≤ M, e.[i] = numeral a) ∧
+  CutFreeDerivation (∅ : Theory ℒₒᵣ) d ∧ HasAtomicAxioms d ∧ d ≤ M ∧
+    (∀ i < len e, ∃ a ≤ M, e.[i] = numeral a) ∧
     (∀ p ∈ fstIdx d, (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e p)) ∧ ∀ x ∈ X, IsInductionEntry c X x
 
 instance IsEmbeddingCondition.definable :

@@ -69,7 +69,7 @@ def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentenc
          (j ≠ 0 ∧ j ≠ 1 ∧ ∃ q, !pairDef q d 1 ∧ ∃ c, !adjoinDef c q b ∧ !pairDef t c x))))))”
 
 instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef := .mk fun v ↦ by
-  simp only [fastGrowingStepDef, step, stepAdjoin]
+  unfold fastGrowingStepDef step stepAdjoin
   by_cases h₀ : π₁ (v 1) = 0
   · simp [h₀]
   by_cases hk : π₂ (fstIdx (π₁ (v 1))) = 0
@@ -178,8 +178,7 @@ instance fastGrowing_defined :
   .mk fun v ↦ by simp [fastGrowingDef, FastGrowing, FastGrowing.Reaches, eq_comm]
 
 instance fastGrowing_definable : 𝚺ᴬ₁-Relation₃ (FastGrowing : V → V → V → Prop) :=
-  ⟨fastGrowingDef.rew (Rew.embSubsts ![#2, #0, #1]), by
-    intro v; simp [fastGrowing_defined.iff]⟩
+  ⟨fastGrowingDef.rew (Rew.embSubsts ![#2, #0, #1]), fun v ↦ by simp [fastGrowing_defined.iff]⟩
 
 namespace OrdinalNotation
 

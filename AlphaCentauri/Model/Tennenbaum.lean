@@ -20,7 +20,7 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- In a nonstandard model of $\mathsf{I}\Sigma_1$, every pair of disjoint recursively enumerable
 sets is separated by a coded set.
-- [Kay91, Theorem 11.8] -/
+- [Kay91, proof of Theorem 11.8] -/
 lemma exists_codedSet_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (· ∈ A))
     (hB : REPred (· ∈ B)) (hAB : Disjoint A B) :
     ∃ s : M, A ⊆ codedSet s ∧ Disjoint (codedSet s) B := by
@@ -71,7 +71,7 @@ lemma exists_codedSet_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred 
 /-- The addition of a nonstandard model of $\mathsf{I}\Sigma_1$, transported to `ℕ` along a
 bijection, is not computable.
 - [Ten59]
-- [Kay91, Theorem 11.7, Theorem 11.8] -/
+- [Kay91, Theorem 11.7] -/
 theorem not_computable_add [IsNonstandard M] (e : M ≃ ℕ) :
     ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a + e.symm b)) := by
   intro hf
@@ -94,7 +94,7 @@ theorem not_computable_add [IsNonstandard M] (e : M ≃ ℕ) :
 /-- The multiplication of a nonstandard model of $\mathsf{I}\Sigma_1$, transported to `ℕ` along a
 bijection, is not computable.
 - [Ten59]
-- [Kay91, Theorem 11.7, Theorem 11.8] -/
+- [Kay91, Theorem 11.7] -/
 theorem not_computable_mul [IsNonstandard M] (e : M ≃ ℕ) :
     ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a * e.symm b)) := by
   intro hf

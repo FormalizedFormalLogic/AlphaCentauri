@@ -250,6 +250,34 @@ lemma tprovable_imp_assignedEntries (t u : Term V ℒₒᵣ) (A : Formula V ℒ�
     rw [hval] at this
     simpa using this
 
+private noncomputable def bvarCodeDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “c i. !qqBvarDef c i”
+
+private noncomputable def assignedEntryOfValue : ArithmeticSemisentence 5 :=
+  “i w a x c. !bvarCodeDef c i → !tvDef x a c → !numeralEntryDef w i x → !assignedEntryDef i w a”
+
+/-- If `x` is the value of `^#i` under `a`, then `w.[i]` being the numeral of `x` internally
+implies the entry condition. -/
+lemma tprovable_numeralEntry_imp_assignedEntry (w x a : Term V ℒₒᵣ) (i : V)
+    (h : U.internalize V ⊢ tvF x a (^#i)) :
+    U.internalize V ⊢ (⌜numeralEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![w, 𝕹 i, x] 🡒
+      (⌜assignedEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 i, w, a] := by
+  have h₁ := tprovable_subst_of_models (T := U) (φ := assignedEntryOfValue) (by
+    intro W _ _ e
+    simpa [assignedEntryOfValue, bvarCodeDef] using
+      fun (h₁ : e 4 = ^#(e 0)) (h₂ : e 3 = termVal (dec (e 2)) (e 4))
+        (h₃ : (e 1).[e 0] = numeral (e 3)) ↦ by rw [h₃, h₂, h₁, termVal_bvar])
+    ![𝕹 i, w, a, x, 𝕹 (^#i)]
+  have h₂ := tprovable_subst_numeral_of_sigma1 (T := U) bvarCodeDef (w := ![^#i, i]) (by
+    simp [bvarCodeDef])
+  rw [numeral_vec_two] at h₂
+  simp only [assignedEntryOfValue, LCWQIsoGödelQuote.imply, Semiformula.substs_imp,
+    typed_quote_rew_subst, Semiformula.substs_substs] at h₁
+  have h₃ : U.internalize V ⊢ (⌜bvarCodeDef.val⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 (^#i), 𝕹 i] 🡒
+      tvF x a (^#i) 🡒 (⌜numeralEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![w, 𝕹 i, x] 🡒
+        (⌜assignedEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 i, w, a] := by
+    simpa [tvF, Matrix.vecHead, Matrix.vecTail] using h₁
+  exact h₃ ⨀ h₂ ⨀ h
+
 end internal
 
 /-- In a model of `𝗜𝚺₁`, every internal axiom of uniform $\Pi_1$ reflection for `U` is internally

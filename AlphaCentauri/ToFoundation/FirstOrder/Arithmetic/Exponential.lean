@@ -6,12 +6,12 @@ public import Foundation.FirstOrder.Arithmetic.Omega1.Nuon
 /-!
 # Exponentiation, block sequences and powers
 
-Exponentiation, block sequences and powers in models of $\mathsf{EA}$.
+Exponentiation, block sequences and powers in models of `𝗘𝗔`.
 -/
 
 @[expose] public section
 
-/-! ## Pairs below $a^2$, bounded exponentials and bits -/
+/-! ## Pairs below `a ^ 2`, bounded exponentials and bits -/
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -148,10 +148,10 @@ lemma exists_natCast_of_length_le (j : ℕ) (h : ‖x‖ ≤ j) : ∃ k : ℕ, x
 
 end
 
-/-! ## Block-coded sequences over $\mathsf{I}\Sigma_0 + \Omega_1$
+/-! ## Block-coded sequences over `𝗜𝚺₀ + 𝝮₁`
 
-Over a model of $\mathsf{I}\Sigma_0 + \Omega_1$, a number $S$ codes a sequence of length $i$ whose
-entries are the blocks of width $\|a\|$ of $S$ below $2^{i \|a\|}$, read off by `Nuon.ext`. This
+Over a model of `𝗜𝚺₀ + 𝝮₁`, a number `S` codes a sequence of length `i` whose
+entries are the blocks of width `‖a‖` of `S` below `2 ^ (i * ‖a‖)`, read off by `Nuon.ext`. This
 file collects the facts about appending an entry and about determining a code by its entries.
 -/
 
@@ -312,11 +312,11 @@ lemma ext_mod_pow2 (hk : k ≤ ‖I‖) (hm : m < k) (hq : Exponential (k * ‖a
   rw [hqb, mod_add_div_mul_eq] at h
   exact h.symm
 
-/-! ## Bounded powers over $\mathsf{I}\Sigma_0 + \Omega_1$
+/-! ## Bounded powers over `𝗜𝚺₀ + 𝝮₁`
 
-Over a model of $\mathsf{I}\Sigma_0 + \Omega_1$, `bpow B x k` is $x^k$ whenever $k \|x\| \le \|B\|$:
-the value is read off from a number below $(B \mathbin{\#} B)^2$ whose blocks of width $\|B\|$ list
-the partial powers $x^0, \dots, x^k$. The graph is $\Delta_0$ in the parameter `B`.
+Over a model of `𝗜𝚺₀ + 𝝮₁`, `bpow B x k` is `x ^ k` whenever `k * ‖x‖ ≤ ‖B‖`:
+the value is read off from a number below `(B # B) ^ 2` whose blocks of width `‖B‖` list
+the partial powers `x ^ 0, …, x ^ k`. The graph is `𝚺₀` in the parameter `B`.
 -/
 
 local notation S "{" L "}[" i "]" => Nuon.ext L S i
@@ -333,7 +333,7 @@ lemma one_lt_sq_smash (hB : 0 < B) : (1 : V) < (B ⨳ B) ^ 2 := by
 lemma ext_one_zero (hB : 0 < B) : (1 : V){B}[0] = 1 :=
   Nuon.ext_zero_eq_self_of_le (by simpa using pos_iff_one_le.mp (length_pos_iff.mpr hB))
 
-/-- The blocks of `S` of width `‖L‖` list the powers $x^0, \dots, x^k$. -/
+/-- The blocks of `S` of width `‖L‖` list the powers `x ^ 0, …, x ^ k`. -/
 def IsSeq (L S x k : V) : Prop := S{L}[0] = 1 ∧ ∀ i < k, S{L}[i + 1] = S{L}[i] * x
 
 def isSeqDef : 𝚺ᴬ₀.Semisentence 4 := .mkSigma
@@ -402,7 +402,7 @@ lemma exists_isSeq (hB : 0 < B) (hx : 0 < x) (hk : k * ‖x‖ < ‖B‖) :
       · rwa [hlast]
   exact key k le_rfl
 
-/-- `y` is $x^k$, as listed by a sequence with blocks of width `‖B‖`. -/
+/-- `y` is `x ^ k`, as listed by a sequence with blocks of width `‖B‖`. -/
 def IsPow (B x k y : V) : Prop := ∃ S < (B ⨳ B) ^ 2, IsSeq B S x k ∧ S{B}[k] = y
 
 lemma IsPow.unique {y' : V} (h : IsPow B x k y) (h' : IsPow B x k y') : y = y' := by
@@ -424,7 +424,7 @@ end Power
 open Power
 
 open Classical in
-/-- $x^k$, computed with blocks of width `‖B‖`; it is $0$ if no such sequence exists. -/
+/-- `x ^ k`, computed with blocks of width `‖B‖`; it is `0` if no such sequence exists. -/
 def bpow (B x k : V) : V := if h : ∃ y, IsPow B x k y then h.choose else 0
 
 lemma Power.IsPow.bpow_eq (h : IsPow B x k y) : bpow B x k = y := by

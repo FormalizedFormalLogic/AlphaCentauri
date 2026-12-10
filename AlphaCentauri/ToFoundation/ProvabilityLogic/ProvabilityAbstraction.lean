@@ -19,8 +19,8 @@ variable
   {L : Language} [L.ReferenceableBy L]
   {T₀ T : Theory L} [Diagonalization T₀] [T₀ ⪯ T] (𝔅 : Provability T₀ T) [𝔅.HBL]
 
-/-- $T_0$ proves that $\mathrm{Con}_{\mathfrak{B}}$ implies the unprovability of
-$\mathrm{Con}_{\mathfrak{B}}$ in $\mathfrak{B}$.
+/-- `T₀` proves that `Con 𝔅` implies the unprovability of
+`Con 𝔅` in `𝔅`.
 - [HP98, Theorem III.2.21, Corollary III.2.22] -/
 theorem formalized_con_unprovable : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝔅.con := by
   have h₁ : T₀ ⊢ gödel 𝔅 🡘 𝔅.con := gödel_iff_con
@@ -28,8 +28,8 @@ theorem formalized_con_unprovable : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝔅.con := b
   have h₃ : T₀ ⊢ 𝔅 𝔅.con 🡒 𝔅 (gödel 𝔅) := mono' (K_right h₁)
   exact C_trans h₂ (contra h₃)
 
-/-- $T_0$ proves that $\mathrm{Con}_{\mathfrak{B}}$ implies that $\neg\mathrm{Con}_{\mathfrak{B}}$
-is not refutable in $\mathfrak{B}$.
+/-- `T₀` proves that `Con 𝔅` implies that `¬Con 𝔅`
+is not refutable in `𝔅`.
 - [HP98, Lemma III.4.9] -/
 theorem formalized_not_con_unrefutable : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 (∼𝔅.con 🡒 ⊥) := by
   have h₁ : T₀ ⊢ 𝔅 (∼𝔅.con 🡒 ⊥) 🡒 𝔅 𝔅.con := mono' <| by cl_prover

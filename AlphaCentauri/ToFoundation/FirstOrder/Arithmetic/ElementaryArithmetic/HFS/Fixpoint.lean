@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.HFS.Fixpoint
 
 /-!
-# Fixpoint construction in models of $\mathsf{EA}$
+# Fixpoint construction in models of `𝗘𝗔`
 
-Inductively defined sets in models of $\mathsf{EA}$.
+Inductively defined sets in models of `𝗘𝗔`.
 
 - [HP98, §V.3]
 -/
@@ -26,7 +26,7 @@ namespace Fixpoint
 
 variable (V)
 
-/-- A monotone, locally $\Delta_0$ operator defined by the core of a blueprint. -/
+/-- A monotone, locally `𝚺₀` operator defined by the core of a blueprint. -/
 structure Construction {k : ℕ} (φ : Arithmetic.Fixpoint.Blueprint k) where
   /-- `c.Φ v Y x` states that `x ∈ Φ(Y)`. -/
   Φ : (Fin k → V) → Set V → V → Prop

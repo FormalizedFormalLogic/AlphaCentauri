@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
-# $\Delta_1$ numerations whose elements are sentences
+# `𝚫₁` numerations whose elements are sentences
 
-$\Delta_1$ numerations of theories whose elements are sentences.
+`𝚫₁` numerations of theories whose elements are sentences.
 -/
 
 @[expose] public section
@@ -19,7 +19,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- Every element of the numeration, in every model of $\mathsf{I}\Sigma_1$, is a sentence. -/
+/-- Every element of the numeration, in every model of `𝗜𝚺₁`, is a sentence. -/
 class Theory.Δ₁.Sentential (T : Theory L) [T.Δ₁] : Prop where
   isSentence {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {p : V}
     (h : p ∈ T.Δ₁Class) : L.IsSentence p

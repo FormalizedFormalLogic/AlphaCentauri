@@ -5,9 +5,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D1
 
 /-!
-# Provability in models of $\mathsf{EA}$
+# Provability in models of `𝗘𝗔`
 
-Internal provability of codes of formulas in models of $\mathsf{EA}$.
+Internal provability of codes of formulas in models of `𝗘𝗔`.
 -/
 
 @[expose] public section
@@ -134,7 +134,7 @@ private lemma numeral_comp_elim :
     (ORingStructure.numeral ∘ (Empty.elim : Empty → ℕ) : Empty → V) = Empty.elim :=
   funext fun x ↦ x.elim
 
-/-- A function on `V` and a function on `ℕ` defined by the same $\Sigma_1$ formula agree on
+/-- A function on `V` and a function on `ℕ` defined by the same `𝚺₁` formula agree on
 standard arguments. -/
 lemma natCast_apply_of_defined {F : 𝚺ᴬ₁.Semisentence (k + 1)} {f : (Fin k → V) → V}
     {g : (Fin k → ℕ) → ℕ} (hf : 𝚺ᴬ₁.DefinedFunction f F) (hg : 𝚺ᴬ₁.DefinedFunction g F)
@@ -148,7 +148,7 @@ lemma natCast_apply_of_defined {F : 𝚺ᴬ₁.Semisentence (k + 1)} {f : (Fin k
   rw [e, numeral_comp_elim] at hV
   simpa [hf.iff, eq_comm] using hV
 
-/-- A predicate on `V` and a predicate on `ℕ` defined by the same $\Sigma_1$ formula: the second
+/-- A predicate on `V` and a predicate on `ℕ` defined by the same `𝚺₁` formula: the second
 at standard arguments implies the first. -/
 lemma of_natCast_of_defined {F : 𝚺ᴬ₁.Semisentence k} {P : (Fin k → V) → Prop}
     {Q : (Fin k → ℕ) → Prop} (hP : 𝚺ᴬ₁.Defined P F) (hQ : 𝚺ᴬ₁.Defined Q F) {a : Fin k → ℕ}

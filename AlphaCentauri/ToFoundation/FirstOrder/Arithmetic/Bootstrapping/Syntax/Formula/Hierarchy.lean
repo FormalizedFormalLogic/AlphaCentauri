@@ -208,7 +208,7 @@ lemma IsPrenexHierarchy.shift (hp : IsUFormula ℒₒᵣ p) (h : IsPrenexHierarc
   have hθ' : IsUFormula ℒₒᵣ θ := isUFormula_qqToPrenex.mp hp
   exact isPrenexHierarchy_iff_exists_qqToPrenex.mpr ⟨_, shift_qqToPrenex hθ', hθ.shift hθ'⟩
 
-/-- A $\Delta_0$ formula is of the form `qqToPrenex Γ s θ` only for `s ≤ 1`. -/
+/-- A `𝚺₀` formula is of the form `qqToPrenex Γ s θ` only for `s ≤ 1`. -/
 lemma le_one_of_isBounded_qqToPrenex (h : IsBounded (qqToPrenex Γ s θ)) : s ≤ 1 := by
   match s, h with
   | 0, _ => simp
@@ -231,7 +231,7 @@ lemma qqToPrenex_eq_or (h : qqToPrenex Γ s θ = p ^⋎ q) : s = 0 := by
   · rfl
   · cases Γ <;> simp [qqExs, qqAll, qqOr] at h
 
-/-! ## The $\Delta_0$ and prenex classes -/
+/-! ## The `𝚺₀` and prenex classes -/
 
 private lemma eq_bvar_zero_and_exists_termBShift (hw : IsSemitermVec ℒₒᵣ n m w)
     (ha : IsSemiterm ℒₒᵣ (n + 1) a) (hc : IsSemiterm ℒₒᵣ (n + 1) c) (hu : IsUTerm ℒₒᵣ u)

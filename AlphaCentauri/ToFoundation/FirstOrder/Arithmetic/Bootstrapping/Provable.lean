@@ -46,6 +46,35 @@ lemma provable_qqVerums (k : V) : Provable T (qqVerums k) := by
     rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable] at ih ⊢
     simpa using Entailment.K_intro Entailment.verum ih
 
+/-- An instance of a conjunction internally implies the same instance of each conjunct. -/
+lemma provable_imp_subst_qqConj_nth {n w : V} (hw : IsSemitermVec L n 0 w) (ps : V)
+    (hps : ∀ i < len ps, IsSemiformula L n ps.[i]) :
+    ∀ i < len ps, Provable T (imp L (subst L w (^⋀ ps)) (subst L w ps.[i])) := by
+  revert hps
+  induction ps using adjoin_ISigma1.sigma1_succ_induction
+  · definability
+  case nil => simp
+  case adjoin p ps ih =>
+    intro hps i hi
+    have h₁ : IsSemiformula L n p := by simpa using hps 0 (by simp)
+    have h₂ : ∀ i < len ps, IsSemiformula L n ps.[i] := by
+      intro i hi
+      simpa using hps (i + 1) (by simpa using hi)
+    have h₃ := qqConj_semiformula.mpr h₂
+    let P : Formula V L := ⟨subst L w p, h₁.subst hw⟩
+    let Q : Formula V L := ⟨subst L w (^⋀ ps), h₃.subst hw⟩
+    have e : subst L w (^⋀ (p ∷ ps)) = (P ⋏ Q).val := by
+      rw [qqConj_cons, substs_and h₁.isUFormula h₃.isUFormula]; rfl
+    rw [e]
+    rcases zero_or_succ i with rfl | ⟨i, rfl⟩
+    · have h : T.internalize V ⊢ P ⋏ Q 🡒 P := by cl_prover
+      simpa using tprovable_iff_provable.mp h
+    · have hi' : i < len ps := by simpa using hi
+      let R : Formula V L := ⟨subst L w ps.[i], (h₂ i hi').subst hw⟩
+      have hQR : T.internalize V ⊢ Q 🡒 R := tprovable_iff_provable.mpr (by simpa using ih h₂ i hi')
+      have h : T.internalize V ⊢ P ⋏ Q 🡒 R := by cl_prover [hQR]
+      simpa using tprovable_iff_provable.mp h
+
 end modus_ponens
 
 section specialize

@@ -336,6 +336,35 @@ end Deduction
 
 end Derivation
 
+variable {U : Theory L} [U.Δ₁]
+
+/-- If every axiom of `T` is provable from `U`, every sequent derivable from `T` is derivable from
+`U`. -/
+theorem Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
+    {s : V} (hs : Derivable T s) : Derivable U s := by
+  obtain ⟨d, rfl, hd⟩ := hs
+  apply Derivation.induction1 𝚺 (P := fun d ↦ Derivable U (fstIdx d)) (by definability) hd
+  · intro s hs p hp hn
+    simpa using Derivable.em hs p hp hn
+  · intro s hs hv
+    simpa using Derivable.verum hs hv
+  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+    simpa using Derivable.and_m hpq (hdp.1 ▸ ihp) (hdq.1 ▸ ihq)
+  · intro s _ p q d hpq hd ih
+    simpa using Derivable.or_m hpq (hd.1 ▸ ih)
+  · intro s _ p d hp hd ih
+    simpa using Derivable.all_m hp (hd.1 ▸ ih)
+  · intro s _ p t d hp ht hd ih
+    simpa using Derivable.ex_m hp ht (hd.1 ▸ ih)
+  · intro s hs d hds _ ih
+    simpa using Derivable.wk hs hds ih
+  · rintro s _ d rfl _ ih
+    simpa using Derivable.shift ih
+  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂
+    simpa using Derivable.cut p (hd₁.1 ▸ ih₁) (hd₂.1 ▸ ih₂)
+  · intro s hs p hps hpT
+    simpa using Derivable.wk hs (by intro x hx; rwa [mem_singleton_iff.mp hx]) (h p hpT (hs p hps))
+
 end DeductionTheorem
 
 end Bootstrapping

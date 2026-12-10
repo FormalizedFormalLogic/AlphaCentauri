@@ -439,21 +439,9 @@ lemma provable_consistent_imp_uniformReflectionMatrix {k θ : V}
   let Q : Formula V ℒₒᵣ := (instFormula k (^∀ θ) hq.isSemiformula).shift
   have h₅ : U.internalize V ⊢ Φ.free 🡒
       ((⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒 P 🡒 Q).shift := by
-    have e : ((⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒 P 🡒 Q).shift =
-        ((⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒
-          (⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 1] 🡒 Q.shift) := by
-      have e₁ : (((⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 0] :
-          Formula V ℒₒᵣ)).shift =
-          ((⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 1] :
-            Formula V ℒₒᵣ) := by
-        rw [Semiformula.shift_substs, typed_quote_shift]
-        congr 1
-        funext i
-        match i with
-        | 0 => simp
-      simp [P, typed_quote_shift, e₁]
-    rw [e, eΦ]
-    exact tprovable_reflectionCore_rearrange h₂ h₃ h₄ hAE
+    rw [eΦ]
+    simpa [P, typed_quote_shift, Semiformula.shift_substs] using
+      tprovable_reflectionCore_rearrange h₂ h₃ h₄ hAE
   have h₆ := TProof.exs_imp_of_free h₅
   have h₇ : U.internalize V ⊢ (⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒 ∃¹ Φ 🡒 P 🡒 Q := by
     cl_prover [h₆]

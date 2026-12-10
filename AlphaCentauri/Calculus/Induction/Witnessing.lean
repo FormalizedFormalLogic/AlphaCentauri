@@ -9,7 +9,7 @@ public import Foundation.FirstOrder.Tarski.Basic
 /-!
 # Bounded approximation and witnessing
 
-Bounded approximation of $\Sigma_1$-block formulas, and primitive recursive bounds on witnesses read
+Bounded approximation of `𝚺ᴬ₁`-block formulas, and primitive recursive bounds on witnesses read
 off from `LKI[C]` derivations.
 
 - [Bus98A, Section 3.1.2, Section 3.1.3]
@@ -19,7 +19,7 @@ off from `LKI[C]` derivations.
 
 namespace FFL.FirstOrder.Arithmetic
 
-/-! ## Bounded approximation of $\Sigma_1$-block formulas -/
+/-! ## Bounded approximation of `𝚺ᴬ₁`-block formulas -/
 
 section
 variable {ξ : Type*} {n : ℕ}
@@ -38,7 +38,7 @@ private lemma bound_exs (u : ArithmeticSemiterm ξ n)
     (φ : ArithmeticSemiformula ξ (n + 1)) :
     bound u (∃¹ φ) = ∃¹[“#0 < !!(Rew.bShift u)”] bound (Rew.bShift u) φ := rfl
 
-/-- The approximation of a $\Sigma_1$-block formula is $\Delta_0$. -/
+/-- The approximation of a `𝚺ᴬ₁`-block formula is `𝚫ᴬ₀`. -/
 private lemma bounded_bound {n : ℕ} {φ : ArithmeticSemiformula ξ n} (h : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ)
     (u : ArithmeticSemiterm ξ n) : ℬ[<, ℒₒᵣ].Closure (bound u φ) := by
   induction φ using Semiformula.rec' with
@@ -127,7 +127,7 @@ lemma evalBound_mono {n : ℕ} {φ : ArithmeticSemiformula ξ n} {b b' : ℕ} (h
   | hexs φ ih => grind
   | _ => exact h
 
-/-- A true $\Sigma_1$-block formula has an approximation. -/
+/-- A true `𝚺ᴬ₁`-block formula has an approximation. -/
 lemma exists_evalBound {φ : ArithmeticSemiformula ξ n} (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ)
     {e : Fin n → ℕ} {ε : ξ → ℕ} (h : Semiformula.Eval e ε φ) : ∃ b, EvalBound e ε b φ := by
   induction φ using Semiformula.rec' with
@@ -170,7 +170,7 @@ lemma evalBound_congr_fvar [DecidableEq ξ] {n : ℕ} {φ : ArithmeticSemiformul
       ih (h.of_subset fun y hy ↦ by simpa using hy)
   | _ => exact Semiformula.eval_iff_of_funEqOn _ h
 
-/-- A true $\Delta_0$ formula has an approximation bounded by a term of the formula: only its
+/-- A true `𝚫ᴬ₀` formula has an approximation bounded by a term of the formula: only its
 leading bounded existential has to be witnessed. -/
 lemma exists_term_evalBound_of_bounded {n : ℕ} {φ : ArithmeticSemiformula ξ n}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
@@ -196,14 +196,14 @@ end
 section
 variable {φ : ArithmeticProposition} {b : ℕ} {ε : ℕ → ℕ}
 
-/-- A true $\Sigma_1$-block sentence has an approximation that does not depend on the
+/-- A true `𝚺ᴬ₁`-block sentence has an approximation that does not depend on the
 assignment. -/
 lemma exists_evalBound_of_closed (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ) (hfv : ∀ x, ¬φ.FVar? x)
     (h : ∀ ε : ℕ → ℕ, φ.Evalf ε) : ∃ c, ∀ ε, EvalBound ![] ε c φ := by
   obtain ⟨c, hc⟩ := exists_evalBound hφ (h fun _ ↦ 0)
   exact ⟨c, fun ε ↦ (evalBound_congr_fvar fun x hx ↦ absurd hx (hfv x)).mp hc⟩
 
-/-- The approximation of a proposition is the truth of a fixed $\Delta_0$ formula, with the bound
+/-- The approximation of a proposition is the truth of a fixed `𝚫ᴬ₀` formula, with the bound
 supplied by its bound variable. -/
 private lemma evalBound_iff_eval_bound_bShift :
     EvalBound ![] ε b φ ↔ Semiformula.Eval ![b] ε (bound #0 (Rew.bShift ▹ φ)) := by
@@ -254,8 +254,8 @@ variable {Γ Δ : LK.Sequent ℒₒᵣ} {φ ψ : ArithmeticProposition} {f g : L
 
 /-! ## Witnessing -/
 
-/-- `Witnesses Γ f` says that `f` bounds the witnesses of the $\Sigma_1$ formulas of `Γ`: if every
-non-$\Sigma_1$ formula of `Γ` is refuted below `b` under `l`, then some $\Sigma_1$ formula of `Γ`
+/-- `Witnesses Γ f` says that `f` bounds the witnesses of the `𝚺ᴬ₁` formulas of `Γ`: if every
+non-`𝚺ᴬ₁` formula of `Γ` is refuted below `b` under `l`, then some `𝚺ᴬ₁` formula of `Γ`
 holds below `f l b`.
 
 - [Bus98A, Section 3.1.3] -/
@@ -496,7 +496,7 @@ private lemma evalBound_free {χ : ArithmeticSemiformula ℕ 1} {c x : ℕ} {l :
     funext y; simp
   rw [Rewriting.free, evalBound_rew, e₁, e₂]
 
-/-- The universal rule when the principal formula is not $\Sigma_1$: the hypothesis refutes it
+/-- The universal rule when the principal formula is not `𝚺ᴬ₁`: the hypothesis refutes it
 below `b`, which bounds the counterexample. -/
 lemma witnesses_all_pi {ξ : ArithmeticSemiformula ℕ 1} (hnσ : ¬ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 (∀¹ ξ))
     (H : Witnesses (Γ⁺ + ⦃Rewriting.free ξ⦄) f) :
@@ -574,7 +574,7 @@ lemma le_indBound (f : List ℕ → ℕ → ℕ) (l : List ℕ) (b : ℕ) : ∀ 
   | n + 1 => le_trans (le_indBound f l b n) (le_max_left _ _)
 
 /-- The induction rule: the bound is iterated along the term. `B` supplies the standard bound of
-the induction formula, which is called for only when that formula is $\Delta_0$. -/
+the induction formula, which is called for only when that formula is `𝚫ᴬ₀`. -/
 lemma witnesses_ind {ξ : ArithmeticSemiformula ℕ 1} {t : ArithmeticTerm ℕ} {B : List ℕ → ℕ}
     (hξ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 ξ)
     (hB : ℬ[<, ℒₒᵣ].Closure ξ → ∀ l : List ℕ,
@@ -661,7 +661,7 @@ lemma primrec_indBound {α : Type*} [Primcodable α] {f : List ℕ → ℕ → �
 
 /-! ## The witnessing lemma -/
 
-/-- Witnessing: from an anchored derivation of a sequent of $\Sigma_1$-block and $\Pi_1$-block
+/-- Witnessing: from an anchored derivation of a sequent of `𝚺ᴬ₁`-block and `𝚷ᴬ₁`-block
 formulas one reads a primitive recursive bound on the witnesses.
 
 - [Bus98A, Section 3.1.3] -/

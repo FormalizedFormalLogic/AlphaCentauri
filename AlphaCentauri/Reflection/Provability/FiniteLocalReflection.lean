@@ -75,7 +75,7 @@ theorem not_finiteAxiomatizable_over_localReflection :
     ¬∃ F : Finset ArithmeticSentence, T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ≊ T ∪ ↑F :=
   not_finiteAxiomatizable_over_localReflectionOn fun _ _ ↦ trivial
 
-/-- `𝗥𝗳𝗻[𝚺 m] T` is not finitely axiomatizable over `T` for `m ≥ 1` if every `Tₙ` is consistent.
+/-- `𝗥𝗳𝗻[𝚺 m] T` is not finitely axiomatizable over `T` for `1 ≤ m` if every `Tₙ` is consistent.
 - [AB05, Theorem 28] -/
 theorem not_finiteAxiomatizable_over_localReflectionOn_Sigma {m : ℕ} (hm : 1 ≤ m) :
     ¬∃ F : Finset ArithmeticSentence, T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 m] T ≊ T ∪ ↑F :=

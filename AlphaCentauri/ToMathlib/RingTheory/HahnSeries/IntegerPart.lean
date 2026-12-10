@@ -383,7 +383,7 @@ open OpenPredicate
 
 variable (N : ℕ)
 
-/-- The Hahn series supported in the non-positive part of $\mathbb{Z}[1/N!]$ with an integer
+/-- The Hahn series supported in the non-positive part of `ℤ[1 / N!]` with an integer
 constant coefficient. -/
 abbrev factorialIntegerPartSubring : Subring (Lex ℝ⟦ℚ⟧) :=
   integerPartSubring (AddSubgroup.powDenominators N.factorial)

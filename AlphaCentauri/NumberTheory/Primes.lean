@@ -246,7 +246,7 @@ end
 
 end InfinitudeOfPrimes
 
-/-- Does $\mathsf{I}\Delta_0$ prove the infinitude of primes?
+/-- Does `𝗜𝚺₀` prove the infinitude of primes?
 - [PWW88, Problem 1] -/
 open_problem provable_infinitudeOfPrimes_ISigma0 := 𝗜𝚺₀ ⊢ infinitudeOfPrimes
 

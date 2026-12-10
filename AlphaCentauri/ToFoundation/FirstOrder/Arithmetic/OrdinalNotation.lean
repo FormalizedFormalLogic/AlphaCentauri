@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.CourseOfValue
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Coding
 
 /-!
-# Ordinal notations in models of $\mathsf{I}\Sigma_1$
+# Ordinal notations in models of `𝗜𝚺₁`
 
-Codes of Cantor normal forms and their fundamental sequences inside a model of $\mathsf{I}\Sigma_1$,
+Codes of Cantor normal forms and their fundamental sequences inside a model of `𝗜𝚺₁`,
 following `ONote.encodeONote` and `ONote.fundamentalSequence`.
 -/
 
@@ -20,7 +20,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
 
-/-- The code of $\omega^e \cdot n + a$. -/
+/-- The code of `ω ^ e * n + a`. -/
 noncomputable def oadd (e n a : V) : V := e ∷ ⟪n - 1, a⟫
 
 /-- The exponent of the leading term. -/
@@ -94,7 +94,7 @@ end definability
 
 section fundamentalSequence
 
-/-- The code of $\omega^e \cdot (m - 1) + t$. -/
+/-- The code of `ω ^ e * (m - 1) + t`. -/
 noncomputable def oaddPred (e m t : V) : V := if m = 1 then t else oadd e (m - 1) t
 
 def _root_.FFL.FirstOrder.Arithmetic.oaddPredDef : 𝚺ᴬ₁.Semisentence 4 := .mkSigma

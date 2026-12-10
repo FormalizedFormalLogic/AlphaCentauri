@@ -5,7 +5,7 @@ public import AlphaCentauri.Bootstrapping.PartialTruth.Assignment
 /-!
 # Truth for combinations of prenex formulas
 
-Truth for combinations of prenex formulas with a $\Delta_0$ matrix.
+Truth for combinations of prenex formulas with a `𝚫ᴬ₀` matrix.
 
 ## References
 
@@ -33,10 +33,10 @@ variable (k : ℕ)
 quantifiers beginning with a universal one. -/
 def IsAtomLevel (Γ : Polarity) (s : ℕ) : Prop := s ≤ k ∨ Γ = 𝚷 ∧ s = k + 1
 
-/-- `p` is a prenex formula with a $\Delta_0$ matrix and at most `k` quantifiers. -/
+/-- `p` is a prenex formula with a `𝚫ᴬ₀` matrix and at most `k` quantifiers. -/
 def IsPrenexAtMost (p : V) : Prop := ∃ Γ, ∃ s ≤ k, IsPrenexHierarchy Γ s p
 
-/-- `p` is a prenex formula with a $\Delta_0$ matrix whose class is read directly. -/
+/-- `p` is a prenex formula with a `𝚫ᴬ₀` matrix whose class is read directly. -/
 def IsPrenexAtom (p : V) : Prop := ∃ Γ s, IsAtomLevel k Γ s ∧ IsPrenexHierarchy Γ s p
 
 /-- `p` is built from formulas of `IsPrenexAtMost k` by `^⋏` and `^⋎`, nested at most `D` deep. -/
@@ -500,7 +500,7 @@ section truth
 
 variable (k : ℕ)
 
-/-- `q` is true when read as `qqToPrenex Γ s θ` with a $\Delta_0$ matrix `θ`. -/
+/-- `q` is true when read as `qqToPrenex Γ s θ` with a `𝚫ᴬ₀` matrix `θ`. -/
 def PrenexReading (Γ : Polarity) (s : ℕ) (q : V) : Prop :=
   ∀ θ ≤ q, q = qqToPrenex Γ s θ → IsBounded θ → PrenexSatisfied Γ s 0 θ
 
@@ -1030,7 +1030,7 @@ section quote
 
 variable {k D : ℕ} {Γ : Polarity} {s n : ℕ}
 
-/-- An instance of a prenex formula `qqToPrenex Γ s θ` with a $\Delta_0$ matrix, read directly, by
+/-- An instance of a prenex formula `qqToPrenex Γ s θ` with a `𝚫ᴬ₀` matrix, read directly, by
 closed terms is true exactly when the matrix is satisfied by the values of the terms.
 - [HP98, Theorem I.1.75] -/
 theorem ReadableTruth.subst_qqToPrenex_iff {n θ u : V} (hs : IsAtomLevel k Γ s)

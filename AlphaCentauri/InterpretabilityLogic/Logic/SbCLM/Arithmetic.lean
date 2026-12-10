@@ -4,7 +4,7 @@ public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Logic.SbCLM.Basic
 
 /-!
-# Arithmetical soundness of $\mathbf{SbCLM}$
+# Arithmetical soundness of `𝐒𝐛𝐂𝐋𝐌`
 -/
 
 @[expose] public section

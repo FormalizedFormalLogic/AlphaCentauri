@@ -3,9 +3,9 @@ module
 public import Foundation.ProvabilityLogic.GL.Basic
 
 /-!
-# The LR-closure is finite up to $\mathbf{GL}$-equivalence
+# The LR-closure is finite up to `𝐆𝐋`-equivalence
 
-Finiteness of the LR-closure of a finite set of atoms up to $\mathbf{GL}$-equivalence.
+Finiteness of the LR-closure of a finite set of atoms up to `𝐆𝐋`-equivalence.
 
 - [Ign91, Lemma 6.3]
 -/
@@ -113,7 +113,7 @@ lemma imp_congr' (h₁ : 𝐆𝐋 ⊢ A 🡘 B) (h₂ : 𝐆𝐋 ⊢ C 🡘 D) :
 lemma box_congr' (h : 𝐆𝐋 ⊢ A 🡘 B) : 𝐆𝐋 ⊢ □A 🡘 □B :=
   iff_of_forces fun _ _ _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦ forces_iff_of h y
 
-/-- Every formula in `S` is $\mathbf{GL}$-equivalent to one in some finite set. -/
+/-- Every formula in `S` is `𝐆𝐋`-equivalent to one in some finite set. -/
 def FiniteUpToEquiv (S : Set (Formula α)) : Prop :=
   ∃ F : Finset (Formula α), ∀ A ∈ S, ∃ B ∈ F, 𝐆𝐋 ⊢ A 🡘 B
 
@@ -152,7 +152,7 @@ lemma iUnion_finset {ι : Type*} (I : Finset ι) {S : ι → Set (Formula α)}
   obtain ⟨B, hB, h⟩ := hF i hi A hA
   exact ⟨B, Finset.mem_biUnion.mpr ⟨⟨i, hi⟩, Finset.mem_attach _ _, hB⟩, h⟩
 
-/-- A set finite up to $\mathbf{GL}$-equivalence has representatives in itself. -/
+/-- A set finite up to `𝐆𝐋`-equivalence has representatives in itself. -/
 lemma exists_finset_subset (h : FiniteUpToEquiv S) :
     ∃ F : Finset (Formula α), ↑F ⊆ S ∧ ∀ A ∈ S, ∃ B ∈ F, 𝐆𝐋 ⊢ A 🡘 B := by
   classical
@@ -230,7 +230,7 @@ lemma exists_of_forall_exists (hST : ∀ A ∈ S, ∃ B, BooleanCombination T B 
     exact ⟨A' 🡒 B', imp hA' hB', imp_congr' h₁ h₂⟩
 
 open Logic.GL in
-/-- A Boolean combination of a finite set of formulas is $\mathbf{GL}$-equivalent to a disjunction
+/-- A Boolean combination of a finite set of formulas is `𝐆𝐋`-equivalent to a disjunction
 of the formulas fixing which members of the set hold. -/
 private lemma exists_finset_powerset_of_finset [DecidableEq α] (h : BooleanCombination ↑F A) :
     ∃ 𝒯 ⊆ F.powerset, 𝐆𝐋 ⊢ A 🡘 (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj := by

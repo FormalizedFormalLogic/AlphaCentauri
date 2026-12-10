@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 
 /-!
-# The language of arithmetic in models of $\mathsf{EA}$
+# The language of arithmetic in models of `𝗘𝗔`
 
-Codes of the symbols of the language of arithmetic in models of $\mathsf{EA}$.
+Codes of the symbols of the language of arithmetic in models of `𝗘𝗔`.
 
 - [HP98, §V.3]
 -/

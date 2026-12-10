@@ -5,7 +5,7 @@ public import AlphaCentauri.Interpretability.R0.Approximation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
 
 /-!
-# Interpretability in $\mathsf{R}_0$
+# Interpretability in `𝗥₀`
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ private lemma val_numeral {N : ℕ} :
     rw [ORingStructure.numeral, Fin.val_add, val_numeral (n + 1), Fin.val_one', ← Nat.add_mod]
 
 /--
-$\mathsf{R}_0$ is locally finitely satisfiable.
+`𝗥₀` is locally finitely satisfiable.
 - [Hor11, §3, Proposition 3.2]
 - [Hor12, §1]
 -/
@@ -54,7 +54,7 @@ theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitel
       exact hi
 
 /--
-$\mathsf{R}_0$ does not interpret $\mathsf{Q}$.
+`𝗥₀` does not interpret `𝗤`.
 - [Hor11, §3, Proposition 3.2]
 - [Hor12, §1]
 -/
@@ -108,7 +108,7 @@ def certificateTranslation (h : ∀ j : ℕ, ∃ c : ℕ, IsCertificate A (eqCod
 variable [L.Finite] [L.Primcodable] [𝗘𝗤 L ⪯ T]
 
 /--
-A recursively enumerable locally finitely satisfiable theory is interpretable in $\mathsf{R}_0$.
+A recursively enumerable locally finitely satisfiable theory is interpretable in `𝗥₀`.
 - [Vis14a]
 -/
 lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈ T))
@@ -156,7 +156,7 @@ lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈
   exact ⟨⟨certificateTranslation hcert, sound⟩⟩
 
 /--
-A recursively enumerable theory of a finite language is interpretable in $\mathsf{R}_0$ if and only
+A recursively enumerable theory of a finite language is interpretable in `𝗥₀` if and only
 if it is locally finitely satisfiable.
 - [Hor11, §3, Theorem 3.3]
 - [Hor12, §4]

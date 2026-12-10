@@ -6,9 +6,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 
 /-!
-# The logic $\mathbf{ILR}$
+# The logic `𝐈𝐋𝐑`
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{R}$.
+The extension of `𝐈𝐋` by the principle `R`.
 -/
 
 @[expose] public section

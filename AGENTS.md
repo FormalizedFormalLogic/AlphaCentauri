@@ -80,11 +80,13 @@ descriptive slug and open the pull request directly; the PR is the record.
   or has no source.
 - **Keep docstrings informative, not redundant.** A docstring may state only what its declaration
   says, never how or why its proof works; omit it when it merely repeats or paraphrases the
-  declaration, unless a citation or a genuinely useful statement-level explanation remains. In
-  prose — docstrings, pull request bodies, issues — write hierarchy classes in TeX, e.g.
-  `$\Pi_{m + 1}$`, not the Lean notation `𝚷-[m + 1]` and not `𝚷ₘ₊₁`; Lean identifiers stay in
-  backticks as code. In a declaration's *name* a hierarchy class is spelled out capitalised with
-  an arabic index, e.g. `Sigma1`, `Pi1`, `Delta0` — never `sigmaOne`, `piOne` or `delta₀`.
+  declaration, unless a citation or a genuinely useful statement-level explanation remains.
+- **Docstrings write mathematics in Lean, not TeX.** Use the definitions and notations the code
+  itself uses, as code in backticks: `2 ≤ n`, not `$n \ge 2$`; `𝗜𝚺₁`, not
+  `$\mathsf{I}\Sigma_1$`; `𝚺ᴬ₁`, not `$\Sigma_1$`. Where Lean has no counterpart, write plain
+  Unicode (`ε₀`) or words. Pull request bodies and issues are rendered by GitHub and keep TeX,
+  e.g. `$\Pi_{m + 1}$`. In a declaration's *name* a hierarchy class is spelled out capitalised
+  with an arabic index, e.g. `Sigma1`, `Pi1`, `Delta0` — never `sigmaOne`, `piOne` or `delta₀`.
 - **Use Foundation's vocabulary.** Search Foundation (and Mathlib) before defining anything; see
   [`docs/conventions.md`](docs/conventions.md) ("Reuse before restating") for the rule. Never
   patch Foundation's sources under `.lake/`.

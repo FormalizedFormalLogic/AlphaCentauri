@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Bounded
 
 /-!
-# Internal $\Delta_0$ formulas in models of $\mathsf{EA}$
+# Internal `𝚺ᴬ₀` formulas in models of `𝗘𝗔`
 
-Codes of bounded formulas in models of $\mathsf{EA}$.
+Codes of bounded formulas in models of `𝗘𝗔`.
 
 - [HP98, 0.30, Lemma I.1.68]
 -/
@@ -83,7 +83,7 @@ lemma shift_qqBex : shift ℒₒᵣ (qqBex u q) = qqBex (termShift ℒₒᵣ u) 
 
 end qqBex
 
-/-! ## Internal $\Delta_0$ predicate `IsBounded` -/
+/-! ## Internal `𝚺ᴬ₀` predicate `IsBounded` -/
 
 namespace IsBoundedF
 

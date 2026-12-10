@@ -6,7 +6,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.FiniteModel
 
 /-!
-# Robinson's arithmetic $\mathsf{Q}$
+# Robinson's arithmetic `𝗤`
 -/
 
 @[expose] public section
@@ -30,7 +30,7 @@ lemma infinite_of_models (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* �
   .of_injective (ORingStructure.numeral : ℕ → V) fun _ _ ↦ numeral_inj_iff.mp
 
 /--
-$\mathsf{Q}$ has no finite models.
+`𝗤` has no finite models.
 - [Hor11, §3, Proposition 3.2]
 -/
 lemma not_hasFiniteModel : ¬(𝗤 : ArithmeticTheory).HasFiniteModel := by
@@ -45,7 +45,7 @@ lemma not_hasFiniteModel : ¬(𝗤 : ArithmeticTheory).HasFiniteModel := by
 end RobinsonQ
 
 /--
-$\mathsf{Q}$ is essentially undecidable.
+`𝗤` is essentially undecidable.
 - [Sve08, §2]
 -/
 instance : Entailment.EssentiallyUndecidable 𝗤 fun _ ↦ True := .of_weakerThan 𝗥₀ 𝗤

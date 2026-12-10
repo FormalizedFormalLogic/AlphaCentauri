@@ -5,9 +5,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.IndexedSetModel
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 
 /-!
-# The logic $\mathbf{ILP}$
+# The logic `𝐈𝐋𝐏`
 
-The logic $\mathbf{ILP}$ and its completeness with respect to finite Veltman models.
+The logic `𝐈𝐋𝐏` and its completeness with respect to finite Veltman models.
 -/
 
 @[expose] public section
@@ -104,7 +104,7 @@ open Entailment Formula MaximalConsistentSet
 
 variable {α : Type*} [DecidableEq α]
 
-/-! ### $\mathbf{ILP}$-adequate sets -/
+/-! ### `𝐈𝐋𝐏`-adequate sets -/
 
 /-- `Φ` is adequate and contains `□(A ▷ B)` for each `A ▷ B ∈ Φ`.
 

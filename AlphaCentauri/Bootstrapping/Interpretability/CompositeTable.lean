@@ -50,7 +50,7 @@ noncomputable def compTable (tbl₁ tbl₂ : V) : V :=
     translateVec L₁ L₂ tbl₁ tbl₂.[1] (len tbl₂.[1]),
     translateVec L₁ L₂ tbl₁ tbl₂.[2] (len tbl₂.[2])]
 
-/-- The $\Sigma_1$ graph of `translateVec`, with argument order `(y, tbl, u, k)`. -/
+/-- The `𝚺ᴬ₁` graph of `translateVec`, with argument order `(y, tbl, u, k)`. -/
 noncomputable def translateVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
   (translateVec.blueprint L₁ L₂).resultDef |>.rew (Rew.subst ![#0, #3, #1, #2])
 

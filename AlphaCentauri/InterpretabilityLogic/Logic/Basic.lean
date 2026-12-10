@@ -36,9 +36,9 @@ lemma equiv_iff : L₁ ≊ L₂ ↔ L₁ = L₂ := ⟨fun h ↦ h.eq, fun h ↦ 
 
 end Logic
 
-/-! ### Logics containing $\mathbf{GL}$ -/
+/-! ### Logics containing `𝐆𝐋` -/
 
-/-- `L` is closed under necessitation and proves the axioms $\mathbf{K}$ and $\mathbf{L}$. -/
+/-- `L` is closed under necessitation and proves the axioms `K` and `L`. -/
 class Logic.ExtendsGL (L : Logic α) : Prop where
   nec {A : Formula α} : L ⊢ A → L ⊢ □A
   axiomK {A B : Formula α} : L ⊢ □(A 🡒 B) 🡒 □A 🡒 □B
@@ -88,7 +88,7 @@ lemma box_of_provable {T : FormulaSet α} (h : (T ∪ (□·) '' T) *⊢[L] A) :
 
 end Logic
 
-/-! ### Axioms of $\mathbf{IL}$ -/
+/-! ### Axioms of `𝐈𝐋` -/
 
 namespace Axioms
 
@@ -111,7 +111,7 @@ protected abbrev J5 : Formula α := ◇A ▷ A
 
 end Axioms
 
-/-! ### Extensions of $\mathbf{IL}$ -/
+/-! ### Extensions of `𝐈𝐋` -/
 
 /-- The derivability predicate of `Logic.ofILAxioms`. -/
 inductive Logic.OfILAxioms (𝔸 : FormulaSet α) : Formula α → Prop
@@ -136,7 +136,7 @@ inductive Logic.OfILAxioms (𝔸 : FormulaSet α) : Formula α → Prop
   | axiomJ4 {A B}    : OfILAxioms 𝔸 (Axioms.J4 A B)
   | axiomJ5 {A}      : OfILAxioms 𝔸 (Axioms.J5 A)
 
-/-- The smallest logic containing `𝔸` and the axioms of $\mathbf{IL}$, closed under modus ponens
+/-- The smallest logic containing `𝔸` and the axioms of `𝐈𝐋`, closed under modus ponens
 and necessitation.
 
 - [Vis90, §6.1]
@@ -216,7 +216,7 @@ lemma rhd_anti_left (h : ofILAxioms 𝔸 ⊢ A 🡒 B) : ofILAxioms 𝔸 ⊢ B �
   have h₂ : ofILAxioms 𝔸 ⊢ A ▷ B ⋏ B ▷ C 🡒 A ▷ C := axiomJ2;
   cl_prover [h₁, h₂];
 
-/-- `ofILAxioms 𝔸` is contained in every extension of $\mathbf{IL}$ that proves `𝔸`. -/
+/-- `ofILAxioms 𝔸` is contained in every extension of `𝐈𝐋` that proves `𝔸`. -/
 lemma subset_of_provable (h : ∀ A ∈ 𝔸, ofILAxioms 𝔹 ⊢ A) : ofILAxioms 𝔸 ⊆ ofILAxioms 𝔹 := by
   intro A hA;
   induction (hA : OfILAxioms 𝔸 A) with
@@ -246,7 +246,7 @@ lemma subset_of_subset (h : 𝔸 ⊆ 𝔹) : ofILAxioms 𝔸 ⊆ ofILAxioms 𝔹
 
 end Logic.ofILAxioms
 
-/-! ### Theorems of extensions of $\mathbf{IL}$ -/
+/-! ### Theorems of extensions of `𝐈𝐋` -/
 
 namespace Logic.ofILAxioms
 
@@ -299,7 +299,7 @@ lemma fdisj_rhd {𝒢 : Finset (Formula α)} (h : ∀ G ∈ 𝒢, X *⊢[ofILAxi
 
 end Logic.ofILAxioms
 
-/-! ### Principles beyond $\mathbf{IL}$ -/
+/-! ### Principles beyond `𝐈𝐋` -/
 
 namespace Axioms
 
@@ -357,7 +357,7 @@ protected abbrev Rstar : Formula α := A ▷ B 🡒 ∼(A ▷ ∼C) ▷ (B ⋏ �
 
 end Axioms
 
-/-! ### Theorems of $\mathbf{IL}$ -/
+/-! ### Theorems of `𝐈𝐋` -/
 
 namespace Logic.ofILAxioms
 
@@ -378,7 +378,7 @@ end Logic.ofILAxioms
 
 
 
-/-! ### Axioms of $\mathbf{CL}$ -/
+/-! ### Axioms of `𝐂𝐋` -/
 
 namespace Axioms
 
@@ -400,7 +400,7 @@ protected abbrev Sb : Formula α := A ▷ B 🡒 (A ⋏ ∼(C ▷ D)) ▷ (B ⋏
 
 end Axioms
 
-/-! ### Extensions of $\mathbf{CL}$ -/
+/-! ### Extensions of `𝐂𝐋` -/
 
 /-- The derivability predicate of `Logic.ofCLAxioms`. -/
 inductive Logic.OfCLAxioms (𝔸 : FormulaSet α) : Formula α → Prop
@@ -424,7 +424,7 @@ inductive Logic.OfCLAxioms (𝔸 : FormulaSet α) : Formula α → Prop
   | axiomJ3 {A B C}  : OfCLAxioms 𝔸 (Axioms.J3 A B C)
   | axiomJ4 {A B}    : OfCLAxioms 𝔸 (Axioms.J4 A B)
 
-/-- The smallest logic containing `𝔸` and the axioms of $\mathbf{CL}$, closed under modus ponens
+/-- The smallest logic containing `𝔸` and the axioms of `𝐂𝐋`, closed under modus ponens
 and necessitation.
 
 - [Ign91, Definition 2.2]
@@ -493,7 +493,7 @@ instance : Entailment.Cl (ofCLAxioms 𝔸) where
 
 instance : (ofCLAxioms 𝔸).ExtendsGL := ⟨nec, axiomK, axiomL⟩
 
-/-- `ofCLAxioms 𝔸` is contained in every extension of $\mathbf{CL}$ that proves `𝔸`. -/
+/-- `ofCLAxioms 𝔸` is contained in every extension of `𝐂𝐋` that proves `𝔸`. -/
 lemma subset_of_provable (h : ∀ A ∈ 𝔸, ofCLAxioms 𝔹 ⊢ A) :
     ofCLAxioms 𝔸 ⊆ ofCLAxioms 𝔹 := by
   intro A hA;
@@ -583,7 +583,7 @@ lemma fdisj_rhd [DecidableEq α] {X : FormulaSet α} {𝒢 : Finset (Formula α)
 
 end Logic.ofCLAxioms
 
-/-! ### Logics proving $\mathbf{J5}$ -/
+/-! ### Logics proving `J5` -/
 
 class Logic.HasAxiomJ5 (L : Logic α) : Prop where
   J5 (A : Formula α) : L ⊢ Axioms.J5 A

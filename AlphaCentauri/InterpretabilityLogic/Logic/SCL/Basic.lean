@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.InterpretabilityLogic.Logic.SbCLM.Basic
 
 /-!
-# The logic $\mathbf{SCL}$
+# The logic `𝐒𝐂𝐋`
 
-The extension of $\mathbf{CL}$ by the principles $\mathsf{Sa}$ and $\mathsf{Sb}$.
+The extension of `𝐂𝐋` by the principles `Sa` and `Sb`.
 -/
 
 @[expose] public section

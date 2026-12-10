@@ -4,9 +4,9 @@ public import AlphaCentauri.Model.OpenInduction
 public import AlphaCentauri.NumberTheory.FermatLastTheorem.Basic
 
 /-!
-# Case I of Fermat's Last Theorem in $\mathsf{IOpen}$ for exponents $3$ and $5$
+# Case I of Fermat's Last Theorem in `𝗜𝗢𝗽𝗲𝗻` for exponents `3` and `5`
 
-$\mathsf{IOpen}$ proves Case I of Fermat's Last Theorem for the exponents $3$ and $5$.
+`𝗜𝗢𝗽𝗲𝗻` proves Case I of Fermat's Last Theorem for the exponents `3` and `5`.
 
 - [Smi92b]
 -/
@@ -74,12 +74,12 @@ lemma provable_fermatLastTheoremCaseOne_IOpen_of_forall (hn : 0 < n)
       h₃.add <| h₄.mul_right _
     _ = _ := by ring
 
-/-- $\mathsf{IOpen}$ proves Case I of Fermat's Last Theorem for exponent $3$.
+/-- `𝗜𝗢𝗽𝗲𝗻` proves Case I of Fermat's Last Theorem for exponent `3`.
 - [Smi92b, Lemma 3.6] -/
 theorem provable_fermatLastTheoremCaseOne_three_IOpen : 𝗜𝗢𝗽𝗲𝗻 ⊢ fermatLastTheoremCaseOne 3 :=
   provable_fermatLastTheoremCaseOne_IOpen_of_forall (by norm_num) (by decide +kernel)
 
-/-- $\mathsf{IOpen}$ proves Case I of Fermat's Last Theorem for exponent $5$.
+/-- `𝗜𝗢𝗽𝗲𝗻` proves Case I of Fermat's Last Theorem for exponent `5`.
 - [Smi92b, Lemma 3.6] -/
 theorem provable_fermatLastTheoremCaseOne_five_IOpen : 𝗜𝗢𝗽𝗲𝗻 ⊢ fermatLastTheoremCaseOne 5 :=
   provable_fermatLastTheoremCaseOne_IOpen_of_forall (by norm_num) (by decide +kernel)

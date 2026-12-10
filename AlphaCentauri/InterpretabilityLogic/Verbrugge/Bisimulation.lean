@@ -26,8 +26,8 @@ variable {κ κ' α : Type*} [Nonempty κ] [Nonempty κ'] {M : Model κ α} {N :
 variable (M N) in
 /-- The w-forth condition from `Z₁` to `Z₀`: for every `≺`-successor `u` of `x` and every
 `Z₁`-related `y`, there is a nonempty set `U` of `≺`-successors of `y`, each `Z₀`-related to `u`,
-such that whenever every `u' ∈ U` is given some $u' \mathrel{≺[y]} V'(u')$, some
-$u \mathrel{≺[x]} V$ has every element `Z₀`-related to an element of $\bigcup_{u' ∈ U} V'(u')$.
+such that whenever every `u' ∈ U` is given some `u' ≺[y] V' u'`, some
+`u ≺[x] V` has every element `Z₀`-related to an element of `⋃ u' ∈ U, V' u'`.
 
 - [HPV23, Definition 2.7, Definition 3.1]
 -/
@@ -97,9 +97,9 @@ theorem WBisimulation.forces_iff (Z : WBisimulation M N) (h : Z x y) : x ⊩[M] 
     · exact WForth.forces_rhd Z.forth h (fun _ _ h ↦ ihA h) fun _ _ h ↦ ihB h;
 
 variable (M N) in
-/-- An $n$-w-bisimulation: a sequence $Z_n ⊆ ⋯ ⊆ Z_0$ of relations between worlds such that
-$Z_0$ preserves atoms and each $Z_{i + 1}$ satisfies the w-forth and the w-back conditions with
-respect to $Z_i$.
+/-- An `n`-w-bisimulation: a sequence `Zₙ ⊆ ⋯ ⊆ Z₀` of relations between worlds such that
+`Z₀` preserves atoms and each `Z (i + 1)` satisfies the w-forth and the w-back conditions with
+respect to `Zᵢ`.
 
 - [HPV23, Definition 3.1]
 -/
@@ -119,8 +119,8 @@ lemma toRel_zero (hi : i ≤ n) (h : Z.toRel i x y) : Z.toRel 0 x y := by
   | zero => exact h;
   | succ i ih => exact ih (by omega) <| Z.antitone (by omega) h;
 
-/-- Worlds related by $Z_i$ in an $n$-w-bisimulation, $i ≤ n$, force the same formulas of modal
-depth at most $i$.
+/-- Worlds related by `Zᵢ` in an `n`-w-bisimulation, `i ≤ n`, force the same formulas of modal
+depth at most `i`.
 
 - [HPV23, Proposition 3.2]
 -/
@@ -155,7 +155,7 @@ theorem forces_iff (hi : i ≤ n) (h : Z.toRel i x y) (hA : A.depth ≤ i) :
 end NWBisimulation
 
 variable (M N) in
-/-- `x` and `y` are $n$-w-bisimilar: some $n$-w-bisimulation relates them by $Z_n$.
+/-- `x` and `y` are `n`-w-bisimilar: some `n`-w-bisimulation relates them by `Zₙ`.
 
 - [HPV23, Definition 3.1]
 -/
@@ -163,8 +163,8 @@ def NWBisimilar (n : ℕ) (x : M.World) (y : N.World) : Prop :=
   ∃ Z : NWBisimulation M N n, Z.toRel n x y
 
 variable (M N) in
-/-- `x` and `y` are $n$-modally equivalent: they force the same formulas of modal depth at most
-$n$.
+/-- `x` and `y` are `n`-modally equivalent: they force the same formulas of modal depth at most
+`n`.
 
 - [HPV23, §2]
 -/
@@ -363,8 +363,8 @@ private lemma definable_modalEquivalent_union [Finite α] (n : ℕ) (C : Set (M.
     exact definable_modalEquivalent_class n c;
   exact Definable.sUnion ((finite_definable n).subset hC) hC;
 
-/-- Over finitely many propositional variables, $(n + 1)$-modal equivalence satisfies the w-forth
-condition with respect to $n$-modal equivalence.
+/-- Over finitely many propositional variables, `(n + 1)`-modal equivalence satisfies the w-forth
+condition with respect to `n`-modal equivalence.
 
 - [HPV23, Theorem 4.3, Remark 3.3]
 -/
@@ -407,8 +407,8 @@ lemma wForth_modalEquivalent [Finite α] (n : ℕ) :
 
 end Definable
 
-/-- Over finitely many propositional variables, worlds are $n$-w-bisimilar if and only if they are
-$n$-modally equivalent.
+/-- Over finitely many propositional variables, worlds are `n`-w-bisimilar if and only if they are
+`n`-modally equivalent.
 
 - [HPV23, Proposition 3.2, Theorem 4.3]
 -/

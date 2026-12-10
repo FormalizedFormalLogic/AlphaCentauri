@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-! # Pieces and strong collection in `𝗜𝚺 (n + 1)`
 
-Piecewise coding and strong collection in models of $\mathsf{I}\Sigma_{n + 1}$.
+Piecewise coding and strong collection in models of `𝗜𝚺 (n + 1)`.
 
 - [HP98, Definition I.2.6, Lemma I.2.13(a), Lemma I.2.27]
 -/
@@ -21,7 +21,7 @@ open _root_.FFL.Entailment
 
 variable {V : Type*} [ORingStructure V] {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(n + 1)]
 
-/-- A $\Sigma_{n + 1}$ predicate has a piece of every length `z`: a sequence of length `z`
+/-- A `𝚺ᴬ_[n + 1]` predicate has a piece of every length `z`: a sequence of length `z`
 whose `i`-th entry is `1` exactly when the predicate holds at `i`.
 - [HP98, Definition I.2.6, Lemma I.2.13(a)] -/
 theorem exists_piece [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {P : V → Prop} (hP : 𝚺ᴬ_[n + 1].DefinablePred P) (z : V) :
@@ -38,7 +38,7 @@ theorem exists_piece [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {P : V → Prop} (hP : �
     rcases hmem i x hx with ⟨h, rfl⟩ | ⟨h, rfl⟩ <;> simp [h]
   use q
 
-/-- Strong $\Sigma_{n + 1}$ collection: below every `u`, the witnesses of a $\Sigma_{n + 1}$
+/-- Strong `𝚺ᴬ_[n + 1]` collection: below every `u`, the witnesses of a `𝚺ᴬ_[n + 1]`
 relation are bounded at all arguments that have one.
 - [HP98, Lemma I.2.27] -/
 theorem strong_collection {R : V → V → Prop} (hR : 𝚺ᴬ_[n + 1].DefinableRel R) (u : V) :

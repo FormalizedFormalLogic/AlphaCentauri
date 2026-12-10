@@ -71,9 +71,9 @@ lemma definableRel_graph [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {Q : V → V → Pro
     ‘#1 + 1’
   exact (hlt.and hB).of_iff (by intro v; simp)
 
-/-- If a $\Delta_0$-definable relation `Q` has a witness `u` for every `x < a`, but no bound `w`
+/-- If a `𝚫ᴬ₀`-definable relation `Q` has a witness `u` for every `x < a`, but no bound `w`
 bounds the witnesses of all `x < a`, then there is an injective unbounded map `f` on `a` whose
-graph restricted to `a` is $\Delta_0$-definable.
+graph restricted to `a` is `𝚫ᴬ₀`-definable.
 - [Sla04, Lemma 2.2] -/
 theorem exists_injective_unbounded_of_not_collection [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     {Q : V → V → Prop} (hQ : 𝚺ᴬ₀.DefinableRel Q) (a : V)
@@ -126,8 +126,8 @@ end
 
 /-! ## The cut of an enumeration of the range of an injection
 
-Over a model of $\mathsf{EA}$, an unbounded injection on $[0, a)$ enumerates its range in increasing
-order by a block-coded sequence; the codes form a $\Sigma_1$ cut of $[0, a)$.
+Over a model of `𝗘𝗔`, an unbounded injection on `[0, a)` enumerates its range in increasing
+order by a block-coded sequence; the codes form a `𝚺ᴬ₁` cut of `[0, a)`.
 -/
 
 noncomputable section EnumerationCut
@@ -516,9 +516,9 @@ end EnumerationCut
 
 /-! ## The coded limit of an enumeration cut
 
-Over a model of $\mathsf{EA}$, two codes of initial segments of an enumeration cut agree on the
+Over a model of `𝗘𝗔`, two codes of initial segments of an enumeration cut agree on the
 entries of the shorter one, and the longer code lies less than one block-bound above the shorter.
-Under $\mathsf{I}\Delta_1$, a single code agrees with every code of the cut on its entries.
+Under `𝗜𝚫₁`, a single code agrees with every code of the cut on its entries.
 -/
 
 noncomputable section

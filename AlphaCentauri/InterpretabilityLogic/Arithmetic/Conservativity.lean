@@ -11,9 +11,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.PrenexDisjunction
 
 /-!
-# $\Gamma$-conservativity as an interpretability abstraction
+# `Γ`-conservativity as an interpretability abstraction
 
-$\Gamma$-conservativity as an interpretability abstraction, and the principles of interpretability
+`Γ`-conservativity as an interpretability abstraction, and the principles of interpretability
 logic it satisfies.
 
 ## References
@@ -37,7 +37,7 @@ namespace Bootstrapping
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable (T) in
-/-- For every internal prenex $\Gamma_n$ sentence `x`, if `T` proves `b 🡒 x` then `T` proves
+/-- For every internal prenex `Γ n` sentence `x`, if `T` proves `b 🡒 x` then `T` proves
 `a 🡒 x`. -/
 def Conservative (Γ : Polarity) (n : ℕ) (a b : V) : Prop :=
   ∀ x, (ℒₒᵣ).IsSentence x → IsPrenexHierarchy Γ n x →
@@ -135,8 +135,8 @@ lemma Conservative.and_provabilityPred_pi1 [𝗜𝚺₁ ⪯ T] (h : Conservative
     cl_prover [hP, hAn, h₂, h₃];
   simpa [hπB] using h₄
 
-/-- If $\neg\chi$ is equivalent in `T` to a prenex $\Gamma_n$ sentence, conjoining `χ` to both
-sides preserves $\Gamma_n$-conservativity. -/
+/-- If `∼χ` is equivalent in `T` to a prenex `Γ n` sentence, conjoining `χ` to both
+sides preserves `Γ n`-conservativity. -/
 lemma Conservative.and [𝗜𝚺₁ ⪯ T] {ψ : ℬ[<, ℒₒᵣ].Prenex Γ n Empty 0} (hχψ : T ⊢ ∼χ 🡘 ψ.val)
     (h : Conservative T Γ n (⌜σ⌝ : V) ⌜τ⌝) : Conservative T Γ n (⌜σ ⋏ χ⌝ : V) ⌜τ ⋏ χ⌝ := by
   rw [conservative_quote_iff] at h ⊢;
@@ -173,8 +173,8 @@ open Arithmetic
 
 variable (T : ArithmeticTheory) [T.Δ₁] (Γ : Polarity) (n : ℕ)
 
-/-- $\varphi \rhd \psi$ read as: every prenex $\Gamma_n$ sentence provable in $T + \psi$ is provable
-in $T + \varphi$.
+/-- `φ ▷ ψ` read as: for every prenex `Γ n` sentence `π`, `T ⊢ ψ 🡒 π` implies
+`T ⊢ φ 🡒 π`.
 
 - [HM90, Definition 3.1]
 -/
@@ -245,8 +245,8 @@ lemma hierarchy_conservativity {σ τ : ArithmeticSentence} :
   simp [conservativity, conservativeDef, h]
 
 open Bootstrapping in
-/-- If $\neg\chi$ is a $\Gamma'_m$ sentence with $\Gamma'_m \subseteq \Gamma_n$, conjoining `χ` to
-both sides preserves $\Gamma_n$-conservativity. -/
+/-- If `∼χ` is a `Γ' m` sentence where `Γ' m` is below `Γ n`, conjoining `χ` to
+both sides preserves `Γ n`-conservativity. -/
 lemma conservativity_and [𝗜𝚺₁ ⪯ T] {Γ' : Polarity} {m : ℕ} [𝗕𝚺m ⪯ T]
     {σ τ χ : ArithmeticSentence} (hχ : ℬ[<, ℒₒᵣ].Hierarchy Γ' m (∼χ))
     (hn : Γ = Γ' ∧ m ≤ n ∨ m < n) :
@@ -300,8 +300,8 @@ section
 
 variable (T Γ n) {α : Type*}
 
-/-- The $\Gamma_n$-conservativity logic of `T`: the formulas provable in `T` under every
-realization, reading `□` as provability in `T` and `▷` as $\Gamma_n$-conservativity over `T`.
+/-- The `Γ n`-conservativity logic of `T`: the formulas provable in `T` under every
+realization, reading `□` as provability in `T` and `▷` as `Γ n`-conservativity over `T`.
 
 - [Ign91, Definition 2.8]
 -/
@@ -349,9 +349,9 @@ lemma conservativityLogic_unprovable_axiomJ5 (hn : Γ = 𝚺 ∧ 1 ≤ n ∨ 1 <
   apply iIncon_unprovable_of_sigma1_sound (𝔅 := T.standardProvability) 2;
   simpa using h₃ ⨀ (h₂ ⨀ K_intro h₀ h₁) ⨀ h₄
 
-/-- The instance $\Diamond\Box\bot \rhd \Box\bot$ of $\mathbf{J5}$ is not provable in
-the $\Sigma_{n + 1}$-conservativity logic of a $\Sigma_1$-sound theory containing
-$\mathsf{I}\Sigma_1$.
+/-- The instance `◇□⊥ ▷ □⊥` of `J5` is not provable in
+the `𝚺ᴬ_[n + 1]`-conservativity logic of a `𝚺ᴬ₁`-sound theory containing
+`𝗜𝚺₁`.
 
 - [Ign91, §1]
 -/
@@ -359,9 +359,9 @@ theorem conservativityLogic_sigma_unprovable_axiomJ5 :
     T.conservativityLogic 𝚺 (n + 1) (α := α) ⊬ Axioms.J5 (□⊥) :=
   conservativityLogic_unprovable_axiomJ5 <| .inl ⟨rfl, by omega⟩
 
-/-- The instance $\Diamond\Box\bot \rhd \Box\bot$ of $\mathbf{J5}$ is not provable in
-the $\Pi_{n + 2}$-conservativity logic of a $\Sigma_1$-sound theory containing
-$\mathsf{I}\Sigma_1$.
+/-- The instance `◇□⊥ ▷ □⊥` of `J5` is not provable in
+the `𝚷ᴬ_[n + 2]`-conservativity logic of a `𝚺ᴬ₁`-sound theory containing
+`𝗜𝚺₁`.
 
 - [Ign91, §1]
 -/

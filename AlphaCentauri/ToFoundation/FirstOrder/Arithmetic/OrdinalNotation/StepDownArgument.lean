@@ -817,9 +817,13 @@ lemma shows_toOne (hα : NF α) (h : α ≠ 0) : Shows (toOne α) (oadd 0 1 0) 0
 - [Fre15, Lemma 2.3] -/
 noncomputable def toZero (α : V) : V := toZeroOf α (toOne α)
 
-instance toZero_definable : 𝚺ᴬ₁-Function₁ (toZero : V → V) := by
-  unfold toZero
-  definability
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToZeroDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “y α. ∃ r, !stepDownArgumentToOneDef r α ∧ !stepDownArgumentToZeroOfDef y α r”
+
+instance toZero_defined : 𝚺ᴬ₁-Function₁ (toZero : V → V) via stepDownArgumentToZeroDef :=
+  .mk fun v ↦ by simp [stepDownArgumentToZeroDef, toZero, toOne_defined.iff, toZeroOf_defined.iff]
+
+instance toZero_definable : 𝚺ᴬ₁-Function₁ (toZero : V → V) := toZero_defined.to_definable
 
 /-- [Fre15, Lemma 2.3] -/
 lemma shows_toZero (hα : NF α) : Shows (toZero α) 0 0 α :=
@@ -831,6 +835,26 @@ noncomputable def toTwo (α : V) : V :=
   if exponent α = 0 then add (oadd 0 1 0) (toOne (oaddPred 0 (coefficient α) 0))
   else composition (fund 1 (oadd (oadd 0 1 0) 1 0)) (composition (omegaPow (toOne (exponent α)))
     (add (oadd (exponent α) 1 0) (toZero (oaddPred (exponent α) (coefficient α) (tail α)))))
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToTwoDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “y α. ∃ e, !exponentDef e α ∧ ∃ k, !coefficientDef k α ∧ ∃ b, !tailDef b α ∧
+    ∃ o, !oaddDef o 0 1 0 ∧
+    ((e = 0 ∧ ∃ d, !oaddPredDef d 0 k 0 ∧ ∃ r, !stepDownArgumentToOneDef r d ∧
+        !stepDownArgumentAddDef y o r) ∨
+      (e ≠ 0 ∧ ∃ w, !oaddDef w o 1 0 ∧ ∃ f, !stepDownArgumentFundDef f 1 w ∧
+        ∃ r, !stepDownArgumentToOneDef r e ∧ ∃ m, !stepDownArgumentOmegaPowDef m r ∧
+        ∃ x, !oaddDef x e 1 0 ∧ ∃ d, !oaddPredDef d e k b ∧ ∃ z, !stepDownArgumentToZeroDef z d ∧
+        ∃ a, !stepDownArgumentAddDef a x z ∧ ∃ i, !stepDownArgumentCompositionDef i m a ∧
+        !stepDownArgumentCompositionDef y f i))”
+
+instance toTwo_defined : 𝚺ᴬ₁-Function₁ (toTwo : V → V) via stepDownArgumentToTwoDef :=
+  .mk fun v ↦ by
+    unfold stepDownArgumentToTwoDef toTwo
+    by_cases h : exponent (v 1) = 0 <;>
+      simp [h, fund_defined.iff, composition_defined.iff, add_defined.iff, omegaPow_defined.iff,
+        toOne_defined.iff, toZero_defined.iff]
+
+instance toTwo_definable : 𝚺ᴬ₁-Function₁ (toTwo : V → V) := toTwo_defined.to_definable
 
 /-- [Fre15, Lemma 2.3] -/
 lemma shows_toTwo (hα : NF α) (h : Lt (oadd 0 1 0) α) : Shows (toTwo α) (oadd 0 2 0) 1 α := by

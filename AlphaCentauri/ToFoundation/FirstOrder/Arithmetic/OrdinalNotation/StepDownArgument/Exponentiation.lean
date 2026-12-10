@@ -259,6 +259,19 @@ $\omega^P \cdot N$ to $\omega^P \cdot M$. -/
 noncomputable def dropCoefficient (P N M : V) : V :=
   add (addTerm 0 P M) (toZero (addTerm 0 P (N - M)))
 
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentDropCoefficientDef :
+    𝚺ᴬ₁.Semisentence 4 := .mkSigma
+  “y P N M. ∃ a, !addTermDef a 0 P M ∧ ∃ n, !subDef n N M ∧ ∃ b, !addTermDef b 0 P n ∧
+    ∃ z, !stepDownArgumentToZeroDef z b ∧ !stepDownArgumentAddDef y a z”
+
+instance dropCoefficient_defined : 𝚺ᴬ₁-Function₃ (dropCoefficient : V → V → V → V) via
+    stepDownArgumentDropCoefficientDef := .mk fun v ↦ by
+  simp [stepDownArgumentDropCoefficientDef, dropCoefficient, addTerm_defined.iff,
+    toZero_defined.iff, add_defined.iff]
+
+instance dropCoefficient_definable : 𝚺ᴬ₁-Function₃ (dropCoefficient : V → V → V → V) :=
+  dropCoefficient_defined.to_definable
+
 lemma shows_dropCoefficient (hP : NF P) (h : M ≤ N) :
     Shows (dropCoefficient P N M) (addTerm 0 P M) 0 (addTerm 0 P N) := by
   have := (shows_toZero (nf_addTerm_zero_left hP (N - M))).add (nf_addTerm_zero_left hP M)
@@ -267,6 +280,16 @@ lemma shows_dropCoefficient (hP : NF P) (h : M ≤ N) :
 
 /-- The step-down argument $s_d^\alpha$ for $d = 1, 2$. -/
 noncomputable def toFinite (d α : V) : V := if d = 1 then toOne α else toTwo α
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToFiniteDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “y d α. (d = 1 ∧ !stepDownArgumentToOneDef y α) ∨ (d ≠ 1 ∧ !stepDownArgumentToTwoDef y α)”
+
+instance toFinite_defined : 𝚺ᴬ₁-Function₂ (toFinite : V → V → V) via stepDownArgumentToFiniteDef :=
+  .mk fun v ↦ by
+    unfold stepDownArgumentToFiniteDef toFinite
+    by_cases h : v 1 = 1 <;> simp [h, toOne_defined.iff, toTwo_defined.iff]
+
+instance toFinite_definable : 𝚺ᴬ₁-Function₂ (toFinite : V → V → V) := toFinite_defined.to_definable
 
 lemma shows_toFinite (hP : NF P) (hd : d = 1 ∨ d = 2) (hm : d ≤ m) :
     Shows (toFinite d (addTerm 0 P m)) (addTerm 0 0 d) 1 (addTerm 0 P m) := by
@@ -307,6 +330,31 @@ noncomputable def threePowLiftAux (c d p q p' q' : V) : V :=
         (composition (omegaPow (dropCoefficient 0 p (p' + 1)))
           (dropCoefficient (addTerm 0 0 p) (threePow q) 1)))
 
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentThreePowLiftAuxDef :
+    𝚺ᴬ₁.Semisentence 7 := .mkSigma
+  “y c d p q p' q'. ∃ P', !addTermDef P' 0 0 p' ∧ ∃ t, !threePowDef t q' ∧
+    ∃ u, !addTermDef u 0 P' (t * c) ∧ ∃ v, !addTermDef v 0 P' d ∧
+    ∃ f, !stepDownArgumentToFiniteDef f d v ∧ ∃ l, !stepDownArgumentAddDef l u f ∧
+    ∃ P, !addTermDef P 0 0 p ∧ ∃ T, !threePowDef T q ∧
+    ((p' = p ∧ ∃ r, !stepDownArgumentDropCoefficientDef r P T (t * c + d) ∧
+        !stepDownArgumentCompositionDef y l r) ∨
+      (p' ≠ p ∧ ∃ m, !subDef m (t * c + d) 1 ∧ ∃ E, !addTermDef E 0 0 (p' + 1) ∧
+        ∃ w, !oaddDef w E 1 0 ∧ ∃ g, !stepDownArgumentFundDef g m w ∧
+        ∃ r₁, !stepDownArgumentDropCoefficientDef r₁ 0 p (p' + 1) ∧
+        ∃ o, !stepDownArgumentOmegaPowDef o r₁ ∧
+        ∃ r₂, !stepDownArgumentDropCoefficientDef r₂ P T 1 ∧
+        ∃ i, !stepDownArgumentCompositionDef i o r₂ ∧ ∃ j, !stepDownArgumentCompositionDef j g i ∧
+        !stepDownArgumentCompositionDef y l j))”
+
+instance threePowLiftAux_defined : 𝚺ᴬ₁.DefinedFunction
+    (fun v : Fin 6 → V ↦ threePowLiftAux (v 0) (v 1) (v 2) (v 3) (v 4) (v 5))
+    stepDownArgumentThreePowLiftAuxDef := .mk fun v ↦ by
+  unfold stepDownArgumentThreePowLiftAuxDef threePowLiftAux
+  by_cases h : v 5 = v 3 <;>
+    simp [h, addTerm_defined.iff, threePow_defined.iff, toFinite_defined.iff, add_defined.iff,
+      dropCoefficient_defined.iff, composition_defined.iff, fund_defined.iff,
+      omegaPow_defined.iff]
+
 /-- From a step-down argument `s` for $\omega \cdot p' + q' + d \le_k \omega \cdot p + q$, the
 step-down argument for
 $3^{\omega \cdot p' + q'} \cdot c + d \le_{3^{k + 1}} 3^{\omega \cdot p + q}$; Freund's
@@ -315,6 +363,22 @@ $3^{s \cdot 2 + 1}$, $3^{s + 1}$ and $3^{s + 2}$ are the cases $(c, d) = (2, 1),
 noncomputable def threePowLift (c d s : V) : V :=
   threePowLiftAux c d (omegaCoefficient (top s)) (finitePart (top s))
     (omegaCoefficient (bottom s)) (finitePart (bottom s) - d)
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentThreePowLiftDef :
+    𝚺ᴬ₁.Semisentence 4 := .mkSigma
+  “y c d s. ∃ t, !stepDownArgumentTopDef t s ∧ ∃ b, !stepDownArgumentBottomDef b s ∧
+    ∃ p, !omegaCoefficientDef p t ∧ ∃ q, !finitePartDef q t ∧ ∃ p', !omegaCoefficientDef p' b ∧
+    ∃ f, !finitePartDef f b ∧ ∃ q', !subDef q' f d ∧
+    !stepDownArgumentThreePowLiftAuxDef y c d p q p' q'”
+
+instance threePowLift_defined :
+    𝚺ᴬ₁-Function₃ (threePowLift : V → V → V → V) via stepDownArgumentThreePowLiftDef :=
+  .mk fun v ↦ by
+    simp [stepDownArgumentThreePowLiftDef, threePowLift, top_defined.iff, bottom_defined.iff,
+      omegaCoefficient_defined.iff, finitePart_defined.iff, threePowLiftAux_defined.iff]
+
+instance threePowLift_definable : 𝚺ᴬ₁-Function₃ (threePowLift : V → V → V → V) :=
+  threePowLift_defined.to_definable
 
 /-- [Fre15, Lemma 2.3] -/
 theorem Shows.threePowLift (h : Shows s (omegaMulAdd p' (q' + d)) k (omegaMulAdd p q))
@@ -375,6 +439,10 @@ and $\omega^s_{+2}$ are the cases $(c, d) = (2, 1), (1, 1), (1, 2)$.
 - [Fre15, Lemma 2.3] -/
 noncomputable def omegaPowLift (c d s : V) : V :=
   omegaPowLiftAux c d (stepDownIterate 0 (bottom s) d) s
+
+instance omegaPowLift_definable : 𝚺ᴬ₁-Function₃ (omegaPowLift : V → V → V → V) := by
+  unfold omegaPowLift omegaPowLiftAux
+  definability
 
 /-- [Fre15, Lemma 2.3] -/
 theorem Shows.omegaPowLift (h : Shows s (addTerm α 0 d) k β) (hα : NF α) (hk : 2 ≤ k)

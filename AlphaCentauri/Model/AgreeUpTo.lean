@@ -28,7 +28,7 @@ structure AgreeUpTo (e : M) (e' : N) where
 
 namespace AgreeUpTo
 
-variable {e a b c y : M} {e' : N} (h : AgreeUpTo M N e e')
+variable {e a b c : M} {e' : N} (h : AgreeUpTo M N e e')
 
 private noncomputable def map (x : M) : N := if hx : x ≤ e then h.toOrderIso ⟨x, hx⟩ else 0
 
@@ -133,10 +133,14 @@ private lemma exists_lt_map_iff (hc : c ≤ e) {P : N → Prop} :
   · rintro ⟨y', hy', hP⟩
     obtain ⟨y, hye, rfl⟩ := h.exists_map_eq (hy'.le.trans (h.map_le hc))
     use y
-    exact ⟨(h.map_lt_map_iff hye hc).mp hy', hP⟩
+    and_intros
+    · exact (h.map_lt_map_iff hye hc).mp hy'
+    · exact hP
   · rintro ⟨y, hy, hP⟩
     use h.map y
-    exact ⟨(h.map_lt_map_iff (hy.le.trans hc) hc).mpr hy, hP⟩
+    and_intros
+    · exact (h.map_lt_map_iff (hy.le.trans hc) hc).mpr hy
+    · exact hP
 
 private lemma rel_iff {k} (r : (ℒₒᵣ).Rel k) (u : Fin k → M) (hu : ∀ i, u i ≤ e) :
     Tarski.Structure.rel r u ↔ Tarski.Structure.rel r (h.map ∘ u) := by

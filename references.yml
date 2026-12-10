@@ -261,6 +261,24 @@ dJV99:
       name: Amsterdam University Press
       location: Amsterdam
 
+DP82:
+  type: Chapter
+  title: Truth definitions for Δ₀ formulae
+  author:
+  - Dimitracopoulos, Costas
+  - Paris, Jeff B.
+  date: 1982
+  page-range: 317-329
+  parent:
+    type: Anthology
+    title: "Logic and Algorithmic: An International Symposium Held in Honour of Ernst Specker"
+    publisher: Université de Genève
+    location: Geneva
+    parent:
+      type: Book
+      title: Monographies de L'Enseignement Mathématique
+      volume: 30
+
 ELV25:
   type: Article
   title: Completions of restricted complexity I, weak arithmetical theories
@@ -289,6 +307,23 @@ EW12:
   parent:
     type: Repository
     title: arXiv
+
+FRW13:
+  type: Article
+  title: Slow consistency
+  author:
+  - Friedman, Sy-David
+  - Rathjen, Michael
+  - Weiermann, Andreas
+  date: 2013
+  page-range: 382-393
+  parent:
+    type: Periodical
+    title: Annals of Pure and Applied Logic
+    volume: 164
+    issue: 3
+  serial-number:
+    doi: "10.1016/j.apal.2012.11.009"
 
 GBJM20:
   type: Article

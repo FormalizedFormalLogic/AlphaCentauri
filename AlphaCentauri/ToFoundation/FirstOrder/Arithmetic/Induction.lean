@@ -8,7 +8,7 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 # Induction axioms and least witnesses
 
 Induction and collection axioms of a formula, and definable functions obtained by taking least
-witnesses in models of $\mathsf{I}\Sigma_1$.
+witnesses in models of `𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -48,8 +48,8 @@ lemma models_collectionAxiom_iff {V : Type*} [ORingStructure V]
 
 end
 
-/-- A model of arithmetic satisfies $\mathsf{PA}$ exactly when it satisfies every
-$\mathsf{I}\Sigma_s$. -/
+/-- A model of arithmetic satisfies `𝗣𝗔` exactly when it satisfies every
+`𝗜𝚺 s`. -/
 lemma models_Peano_iff {V : Type*} [ORingStructure V] :
     V↓[ℒₒᵣ] ⊧* 𝗣𝗔 ↔ ∀ s, V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s := by
   constructor
@@ -64,7 +64,7 @@ lemma models_Peano_iff {V : Type*} [ORingStructure V] :
       have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s := inferInstance
       exact Semantics.modelsSet_iff.mp this (Or.inr ⟨φ, hφ 𝚺, rfl⟩)
 
-/-! ## Least witnesses of total $\Delta_1$ relations -/
+/-! ## Least witnesses of total `𝚫₁` relations -/
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

@@ -4,7 +4,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 
 /-!
-# Theories whose axioms are locally $\Delta_0$ in models of $\mathsf{EA}$
+# Theories whose axioms are locally `𝚺₀` in models of `𝗘𝗔`
 -/
 
 @[expose] public section
@@ -17,8 +17,8 @@ open Bounding
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-/-- In the model `V` of $\mathsf{EA}$, the $\Sigma$ and $\Pi$ parts of the $\Delta_1$ formula of
-the axioms of `T` agree, and the codes of the axioms form a locally $\Delta_0$ set. -/
+/-- In the model `V` of `𝗘𝗔`, the `𝚺` and `𝚷` parts of the `𝚫₁` formula of
+the axioms of `T` agree, and the codes of the axioms form a locally `𝚺₀` set. -/
 class LocallyDelta0Axioms (T : Theory L) [T.Δ₁] (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] : Prop where
   properOn : T.Δ₁ch.ProperOn V
@@ -41,7 +41,7 @@ instance singleton (φ : Sentence L) : LocallyDelta0Axioms ({φ} : Theory L) V w
     (R := fun v : Fin 1 → V ↦ v 0 = (Encodable.encode φ : V)) (by definability)).of_iff
       fun v ↦ by simp [Theory.Δ₁Class, numeral_eq_natCast]
 
-/-- The class is preserved by the union of the $\Delta_1$ formulas. -/
+/-- The class is preserved by the union of the `𝚫₁` formulas. -/
 lemma add (dT : T.Δ₁) (dU : U.Δ₁) [hT : @LocallyDelta0Axioms L _ _ T dT V _ _]
     [hU : @LocallyDelta0Axioms L _ _ U dU V _ _] :
     @LocallyDelta0Axioms L _ _ (T ∪ U) (dT.add dU) V _ _ := by

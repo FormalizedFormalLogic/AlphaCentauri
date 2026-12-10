@@ -75,7 +75,7 @@ lemma termVal_numeral (e x : V) : termVal e (numeral x) = x := by
     · rw [numeral_add_two, termVal_add (Arithmetic.numeral_uterm _)
         (Arithmetic.one_semiterm (n := 0)).isUTerm, ih, termVal_one]
 
-/-! ## $\Delta_0$ satisfaction -/
+/-! ## `𝚺₀` satisfaction -/
 
 namespace BoundedSatisfied
 
@@ -220,7 +220,7 @@ lemma congr (hp : IsSemiformula ℒₒᵣ n p) (hp' : IsBounded p) (h : ∀ i < 
     simp [hb.isUTerm, hi, nth_bvarVec _ _ _ hi, h i hi]
   rw [← hp₀, subst hb hp hp', subst hb hp hp', hv]
 
-/-- A $\Delta_0$ formula `qqQuant Γ θ` is satisfied exactly when `θ` is satisfied for all, or
+/-- A `𝚺₀` formula `qqQuant Γ θ` is satisfied exactly when `θ` is satisfied for all, or
 some, values of the quantified variable. -/
 lemma qqQuant_iff {Γ : Polarity} (h : IsBounded (qqQuant Γ θ)) (hθ : IsUFormula ℒₒᵣ θ) :
     BoundedSatisfied e (qqQuant Γ θ) ↔ PrenexSatisfied Γ 1 e θ := by
@@ -269,7 +269,7 @@ lemma subst (hw : IsSemitermVec ℒₒᵣ n m w) (hθ : IsSemiformula ℒₒᵣ 
       simpa [add_assoc, add_comm (1 : V)] using hθ
     cases Γ <;> simp [Function.iterate_succ_apply, ih hw.qVec hθs, termValVec_qVec hw]
 
-/-- A $\Delta_0$ formula `qqToPrenex Γ s θ` is read the same by `PrenexSatisfied Γ s`
+/-- A `𝚺₀` formula `qqToPrenex Γ s θ` is read the same by `PrenexSatisfied Γ s`
 and by `BoundedSatisfied`. -/
 lemma iff_boundedSatisfied (h : IsBounded (qqToPrenex Γ s θ)) (hθ : IsUFormula ℒₒᵣ θ) :
     PrenexSatisfied Γ s e θ ↔ BoundedSatisfied e (qqToPrenex Γ s θ) := by
@@ -277,7 +277,7 @@ lemma iff_boundedSatisfied (h : IsBounded (qqToPrenex Γ s θ)) (hθ : IsUFormul
   | 0, _ => simp
   | 1, _ => exact (BoundedSatisfied.qqQuant_iff h hθ).symm
 
-/-- Two decompositions of the same code as a prenex formula with a $\Delta_0$ matrix are read the
+/-- Two decompositions of the same code as a prenex formula with a `𝚺₀` matrix are read the
 same. -/
 lemma iff_of_qqToPrenex_eq (heq : qqToPrenex Γ s θ = qqToPrenex Γ' s' θ') (hθ : IsBounded θ)
     (hθ' : IsBounded θ') (hf : IsUFormula ℒₒᵣ θ) :
@@ -312,7 +312,7 @@ end PrenexSatisfied
 instance qqToPrenex.definable (Γ : Polarity) (s : ℕ) (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ.DefinableFunction₁ (qqToPrenex Γ s : V → V) := (qqToPrenex_defined Γ s).to_definable₀
 
-/-- `p` codes a prenex formula with a $\Delta_0$ matrix, with `s` alternating quantifiers starting
+/-- `p` codes a prenex formula with a `𝚺₀` matrix, with `s` alternating quantifiers starting
 with `Γ`, which holds under the assignment `e`.
 - [HP98, Theorem I.1.75] -/
 def PrenexFormulaSatisfied (Γ : Polarity) (s : ℕ) (e p : V) : Prop :=
@@ -339,8 +339,8 @@ section prenex
 
 open Bounding
 
-/-- A prenex $\Gamma_{s + 1}$ formula `ψ(e, p)` equivalent to `PrenexSatisfied Γ (s + 1) e p` in
-every model of $\mathsf{I}\Sigma_1$. -/
+/-- A prenex `Γ (s + 1)` formula `ψ(e, p)` equivalent to `PrenexSatisfied Γ (s + 1) e p` in
+every model of `𝗜𝚺₁`. -/
 noncomputable def prenexSatisfiedPrenex :
     (Γ : Polarity) → (s : ℕ) → ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) Empty 2
   | Γ, 0 => (prenexSatisfied' Γ 0).polarity_prop.prenex

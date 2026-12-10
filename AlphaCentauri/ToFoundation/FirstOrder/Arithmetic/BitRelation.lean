@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Exponential
 /-!
 # Binary digits through the graph of exponentiation
 
-Binary digits in models of $\mathsf{I}\Sigma_0$, where $2^i$ need not exist.
+Binary digits in models of `𝗜𝚺₀`, where `2 ^ i` need not exist.
 -/
 
 @[expose] public section

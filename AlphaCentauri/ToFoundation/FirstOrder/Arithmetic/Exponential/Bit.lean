@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Exponential.Bit
 /-!
 # Binary digits of standard positions
 
-Membership of a numeral in a model of $\mathsf{I}\Sigma_1$ in terms of division by numerals and by
+Membership of a numeral in a model of `𝗜𝚺₁` in terms of division by numerals and by
 powers.
 -/
 

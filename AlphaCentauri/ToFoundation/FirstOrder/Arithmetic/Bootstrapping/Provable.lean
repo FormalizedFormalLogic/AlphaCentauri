@@ -147,7 +147,7 @@ lemma tprovable_subst_numeral_of_models
   tprovable_subst_of_allClosure T _ <| internal_provable_of_outer_provable <|
     Entailment.WeakerThan.pbl <| complete 𝗜𝚺₁ _ fun W _ _ ↦ by simpa [models_iff] using h W
 
-/-- A $\Sigma_1$ formula true at `w` is internally provable at the numerals of `w`. -/
+/-- A `𝚺₁` formula true at `w` is internally provable at the numerals of `w`. -/
 lemma tprovable_subst_numeral_of_sigma1 (φ : 𝚺ᴬ₁.Semisentence k) {w : Fin k → V}
     (h : V ⊧/w φ.val) :
     T.internalize V ⊢ (⌜φ.val⌝ : Semiformula V ℒₒᵣ k).subst (fun i ↦ 𝕹 (w i)) :=

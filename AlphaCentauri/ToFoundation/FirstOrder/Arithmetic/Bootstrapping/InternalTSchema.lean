@@ -7,7 +7,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Par
 /-!
 # The internal T-schema
 
-The internal T-schema for prenex $\Sigma_1$ partial truth.
+The internal T-schema for prenex `𝚺₁` partial truth.
 -/
 
 @[expose] public section
@@ -688,7 +688,7 @@ lemma tprovable_tvF_instTerm (ht : (ℒₒᵣ).IsClosedSemiterm n t) :
 
 end termDisquotation
 
-/-! ## Disquotation for $\Delta_0$ formulas -/
+/-! ## Disquotation for `𝚺₀` formulas -/
 
 section formulaDisquotation
 
@@ -1042,7 +1042,7 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     exact (tprovable_instFormula_iff hp).mp <|
       tprovable_instFormula_bex hts hqs hqb ih hp
 
-/-- An internal $\Pi_1$ formula `^∀ q` with a $\Delta_0$ matrix, its bound variables replaced by
+/-- An internal `𝚷₁` formula `^∀ q` with a `𝚺₀` matrix, its bound variables replaced by
 `&0, …, &(n - 1)`, is internally equivalent to the satisfaction of `q` under every extension of
 `assignment n`. -/
 lemma tprovable_instFormula_qqAll_iff (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) (hqb : IsBounded q)
@@ -1066,7 +1066,7 @@ lemma tprovable_instFormula_qqAll_iff (hq : (ℒₒᵣ).IsSemisentence (n + 1) q
   rw [e]
   exact tprovable_all_iff_all B _ ⨀ h₁
 
-/-- A true internal $\Delta_0$ sentence is internally provable. -/
+/-- A true internal `𝚺₀` sentence is internally provable. -/
 lemma provable_of_boundedSatisfied (hp : (ℒₒᵣ).IsSemisentence 0 p) (hpb : IsBounded p)
     (h : BoundedSatisfied (dec 0) p) : Provable T p := by
   have h₁ := (tprovable_instFormula_iff (T := T) hp.isSemiformula).mpr <|
@@ -1080,7 +1080,7 @@ lemma provable_of_boundedSatisfied (hp : (ℒₒᵣ).IsSemisentence 0 p) (hpb : 
 
 end formulaDisquotation
 
-/-! ## The internal T-schema for prenex $\Sigma_1$ partial truth -/
+/-! ## The internal T-schema for prenex `𝚺₁` partial truth -/
 
 private noncomputable def exsCond : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “z θ. !qqExsDef z θ”
 
@@ -1109,7 +1109,7 @@ lemma tprovable_partialTrue_iff_exs_psatF (θ : V) :
       SemitermVec.q, Matrix.vecHead, Matrix.vecTail, Matrix.constant_eq_singleton] using h₁;
   exact h₃ ⨀ h₂
 
-/-- Every internal prenex $\Sigma_1$ sentence is internally equivalent to its partial truth. -/
+/-- Every internal prenex `𝚺₁` sentence is internally equivalent to its partial truth. -/
 theorem tprovable_iff_partialTrue (φ : Formula V ℒₒᵣ) (hφ : IsPrenexHierarchy 𝚺 1 φ.val)
     (hs : φ.shift = φ) :
     T.internalize V ⊢ φ 🡘 (⌜(partialTrue 𝚺 1).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val] := by

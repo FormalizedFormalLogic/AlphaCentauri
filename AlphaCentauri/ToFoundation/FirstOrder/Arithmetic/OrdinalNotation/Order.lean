@@ -3,10 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation
 
 /-!
-# The order of ordinal notations in models of $\mathsf{I}\Sigma_1$
+# The order of ordinal notations in models of `𝗜𝚺₁`
 
-The comparison `ONote.cmp` and the normal forms `ONote.NF` on codes inside a model of
-$\mathsf{I}\Sigma_1$.
+The comparison `ONote.cmp` and the normal forms `ONote.NF` on codes inside a model of `𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -176,21 +175,15 @@ lemma cmp_eq_zero_iff (ha : a ≠ 0) (hb : b ≠ 0) : cmp a b = 0 ↔
     · simp [he, hc, hc.not_gt, hc.ne']
   · simp [he]
 
-/-- The code of an `Ordering` in `cmp`. -/
-def orderingCode : Ordering → ℕ
-  | .lt => 0
-  | .eq => 1
-  | .gt => 2
-
-lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = (orderingCode (a.cmp b) : V) := by
+lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = ((a.cmp b).ctorIdx : V) := by
   induction a generalizing b with
   | zero =>
     cases b with
-    | zero => simp [ONote.cmp, orderingCode]
-    | oadd e n a => simp [cmp_zero_left, ONote.cmp, orderingCode]
+    | zero => simp [ONote.cmp, Ordering.ctorIdx]
+    | oadd e n a => simp [cmp_zero_left, ONote.cmp, Ordering.ctorIdx]
   | oadd e n a ihe iha =>
     cases b with
-    | zero => simp [cmp_zero_right, ONote.cmp, orderingCode]
+    | zero => simp [cmp_zero_right, ONote.cmp, Ordering.ctorIdx]
     | oadd e' n' a' =>
       have hn : ((n : ℕ) : V) ≠ 0 := by simp
       have hn' : ((n' : ℕ) : V) ≠ 0 := by simp
@@ -198,12 +191,12 @@ lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = (orderingCode (a.cmp
       simp only [exponent_oadd, tail_oadd, coefficient_oadd _ _ hn, coefficient_oadd _ _ hn',
         ihe, iha, ONote.cmp]
       rcases e.cmp e'
-      · simp [orderingCode]
+      · simp [Ordering.ctorIdx]
       · rcases lt_trichotomy n n' with (hc | rfl | hc)
-        · simp [orderingCode, hc, _root_.cmp, cmpUsing]
-        · simp [orderingCode, _root_.cmp, cmpUsing]
-        · simp [orderingCode, hc, hc.not_gt, _root_.cmp, cmpUsing]
-      · simp [orderingCode]
+        · simp [Ordering.ctorIdx, hc, _root_.cmp, cmpUsing]
+        · simp [Ordering.ctorIdx, _root_.cmp, cmpUsing]
+        · simp [Ordering.ctorIdx, hc, hc.not_gt, _root_.cmp, cmpUsing]
+      · simp [Ordering.ctorIdx]
 
 end cmp
 
@@ -291,7 +284,7 @@ lemma Lt.exponent_le (ha : a ≠ 0) (h : Lt a b) :
 
 lemma lt_quote_iff {a b : ONote} [a.NF] [b.NF] : Lt (⌜a⌝ : V) ⌜b⌝ ↔ a < b := by
   rw [Lt, cmp_quote, ← (ONote.cmp_compares a b).eq_lt]
-  rcases a.cmp b <;> simp [orderingCode]
+  rcases a.cmp b <;> simp [Ordering.ctorIdx]
 
 end lt
 
@@ -402,7 +395,7 @@ lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
       | oadd e' n' a' =>
         change e'.cmp e = .lt
         simp only [quote_oadd, oadd_ne_zero, false_or, exponent_oadd, Lt, cmp_quote] at h
-        rcases hc : e'.cmp e <;> simp_all [orderingCode]
+        rcases hc : e'.cmp e <;> simp_all [Ordering.ctorIdx]
     · intro h
       have he := h.fst
       obtain ⟨ha, ht⟩ := ONote.nfBelow_iff_topBelow.mp h.snd'
@@ -411,7 +404,7 @@ lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
       | zero => simp
       | oadd e' n' a' =>
         change e'.cmp e = .lt at ht
-        simp [Lt, cmp_quote, ht, orderingCode]
+        simp [Lt, cmp_quote, ht, Ordering.ctorIdx]
 
 lemma quote_ofNat_succ (k : ℕ) : (⌜ONote.ofNat (k + 1)⌝ : V) = oadd 0 ((k + 1 : ℕ) : V) 0 := by
   simp [ONote.ofNat_succ]
@@ -653,8 +646,6 @@ lemma lt_of_fundamentalSequence_eq_succ {p : V} (hc : NF c) (hp : fundamentalSeq
         · right
           rw [← oadd_exponent_coefficient_tail hd₀, h₁, h₂, h₄]
 
-lemma eq_pair_of_pi₁_eq {s j : V} (h : π₁ s = j) : s = ⟪j, π₂ s⟫ := by rw [← h, pair_unpair]
-
 lemma ne_zero_of_fundamentalSequence_eq_limit (h : fundamentalSequence x c = ⟪2, d⟫) : d ≠ 0 := by
   replace h : π₁ (fundamentalSequence x c) = 2 ∧ π₂ (fundamentalSequence x c) = d := by simp [h]
   rw [← h.2]
@@ -684,7 +675,7 @@ lemma exists_lt_fundamentalSequence_of_limit {l : V} (hc : NF c)
     have hn : coefficient c ≠ 0 := (coefficient_pos c).ne'
     rcases eq_or_ne d 0 with (rfl | hd₀)
     · use 0, le_rfl
-      exact zero_lt (ne_zero_of_fundamentalSequence_eq_limit (eq_pair_of_pi₁_eq (hl' 0)))
+      exact zero_lt (ne_zero_of_fundamentalSequence_eq_limit (by rw [← hl' 0, pair_unpair]))
     rcases eq_or_ne (tail c) 0 with (ht | ht)
     · have hk (x : V) : π₁ (fundamentalSequence x (exponent c)) ≠ 0 := by
         intro hk
@@ -830,9 +821,8 @@ noncomputable def addTermConstruction : CourseOfValues.Construction V addTermBlu
   val v γ T := addTermAux γ (v 0) (v 1) (znth T (tail γ))
   val_defined := .mk fun w ↦ by simp [addTermBlueprint]
 
-/-- The code of $\gamma + \omega^\beta \cdot k$ when every exponent of `γ` is at least `β`: the
-term $\omega^\beta \cdot k$ is appended to the last term of `γ`, and merged with it if its exponent
-is `β`. -/
+/-- The code of `γ + ω ^ β * k` when every exponent of `γ` is at least `β`: the term `ω ^ β * k`
+is appended to the last term of `γ`, and merged with it if its exponent is `β`. -/
 noncomputable def addTerm (γ β k : V) : V := addTermConstruction.result ![β, k] γ
 
 lemma addTerm_eq (γ β k : V) : addTerm γ β k = addTermAux γ β k (addTerm (tail γ) β k) := by

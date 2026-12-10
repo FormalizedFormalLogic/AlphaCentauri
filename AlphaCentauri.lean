@@ -156,6 +156,7 @@ public import AlphaCentauri.ProvabilityLogic.Fragments.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Fragments.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Fragments.RelativeToPeano
 public import AlphaCentauri.ProvablyTotal.Basic
+public import AlphaCentauri.ProvablyTotal.FastGrowing
 public import AlphaCentauri.ProvablyTotal.Growth
 public import AlphaCentauri.ProvablyTotal.Parikh
 public import AlphaCentauri.ProvablyTotal.Parsons

@@ -61,8 +61,8 @@ axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n k : ℕ) (hn : 1 
     (𝗜𝚺 n ∪ 𝗜ᶠ 𝚷 (n + 1)).provablyTotalFunctions k =
       ONote.extendedGrzegorczyk (ONote.omegaTower (n + 1) 2) k
 
-/-- For $n \ge 1$, every function in $\mathcal{E}^{\omega_n}$ is $\mathsf{I}\Sigma_n$-provably
-total.
+/-- For `1 ≤ n`, every function in `ONote.extendedGrzegorczyk (ONote.omegaTower n 1)` is
+`𝗜𝚺 n`-provably total.
 - [Som95, Proposition 5.1, Proposition 6.4] -/
 lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n k : ℕ) (hn : 1 ≤ n) :
     ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k ⊆ (𝗜𝚺 n).provablyTotalFunctions k := by
@@ -85,14 +85,14 @@ lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n k : ℕ) (hn :
   | comp _ _ ihg ihh => exact ihg.comp ihh
   | boundedRec _ _ _ _ ihf ihg _ => exact ihf.primitiveRecursion ihg
 
-/-- For $n \ge 1$, every $\mathsf{I}\Sigma_n$-provably total function is in
-$\mathcal{E}^{\omega_n}$.
+/-- For `1 ≤ n`, every `𝗜𝚺 n`-provably total function is in
+`ONote.extendedGrzegorczyk (ONote.omegaTower n 1)`.
 - [Som95, Lemma 4.2, Proposition 6.4, Corollary 6.6] -/
 axiom provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n k : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k ⊆ ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
 
-/-- The provably total functions of $\mathsf{I}\Sigma_n$, for $n \ge 1$, are the extended
-Grzegorczyk class $\mathcal{E}^{\omega_n}$.
+/-- The provably total functions of `𝗜𝚺 n`, for `1 ≤ n`, are the extended Grzegorczyk class
+`ONote.extendedGrzegorczyk (ONote.omegaTower n 1)`.
 - [Som95, Lemma 4.2, Proposition 5.1, Proposition 6.4, Corollary 6.6] -/
 theorem provablyTotalFunctions_ISigma (n k : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k :=

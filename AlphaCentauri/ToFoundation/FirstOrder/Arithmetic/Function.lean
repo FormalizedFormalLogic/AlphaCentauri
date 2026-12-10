@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.HFS.PRF
 /-!
 # Primitive recursion of provably total functions
 
-Over $\mathsf{I}\Sigma_1$, the provably total functions are closed under primitive recursion.
+Over `𝗜𝚺₁`, the provably total functions are closed under primitive recursion.
 -/
 
 @[expose] public section
@@ -48,7 +48,7 @@ namespace ArithmeticTheory
 variable {T : ArithmeticTheory} [𝗜𝚺₁ ⪯ T] {n : ℕ} {f : (Fin n → ℕ) → ℕ}
   {g : (Fin (n + 2) → ℕ) → ℕ}
 
-/-- Over $\mathsf{I}\Sigma_1$, the provably total functions are closed under primitive recursion.
+/-- Over `𝗜𝚺₁`, the provably total functions are closed under primitive recursion.
 - [HP98, Theorem I.1.54] -/
 lemma IsProvablyTotalFunction.primitiveRecursion (hf : T.IsProvablyTotalFunction f)
     (hg : T.IsProvablyTotalFunction g) :

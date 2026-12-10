@@ -1,0 +1,573 @@
+module
+
+public import AlphaCentauri.Bootstrapping.InfinitaryProof.PreProof
+public import AlphaCentauri.Bootstrapping.Proof.Measures
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastBelow
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument.Iterate
+
+/-!
+# Auxiliary pre-proofs of the embedding
+
+The pre-proofs out of which the immediate subproofs of an embedded derivation are built.
+-/
+
+@[expose] public section
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+namespace FFL.FirstOrder.Arithmetic
+namespace Bootstrapping
+namespace InfinitaryProof
+
+open OrdinalNotation StepDownArgument InternalMeasures
+open Arithmetic (numeral)
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+namespace PreProof
+
+variable {c d e i m t w x A B D M N P X β : V}
+
+/-! ## The data of an embedding -/
+
+namespace EmbeddingData
+
+/-- The derivation `d` of the data `⟪d, M, e, X, c⟫` of an embedding. -/
+noncomputable def embeddedDerivation (D : V) : V := π₁ D
+
+/-- The bound `M` of the data `⟪d, M, e, X, c⟫` of an embedding. -/
+noncomputable def bound (D : V) : V := π₁ (π₂ D)
+
+/-- The numerals `e` of the data `⟪d, M, e, X, c⟫` of an embedding. -/
+noncomputable def environment (D : V) : V := π₁ (π₂ (π₂ D))
+
+/-- The entries `X` of the data `⟪d, M, e, X, c⟫` of an embedding. -/
+noncomputable def hidden (D : V) : V := π₁ (π₂ (π₂ (π₂ D)))
+
+/-- The cut rank `c` of the data `⟪d, M, e, X, c⟫` of an embedding. -/
+noncomputable def rank (D : V) : V := π₂ (π₂ (π₂ (π₂ D)))
+
+instance embeddedDerivation_definable : 𝚺ᴬ₁-Function₁ (embeddedDerivation : V → V) := by
+  unfold embeddedDerivation
+  definability
+
+instance bound_definable : 𝚺ᴬ₁-Function₁ (bound : V → V) := by
+  unfold bound
+  definability
+
+instance environment_definable : 𝚺ᴬ₁-Function₁ (environment : V → V) := by
+  unfold environment
+  definability
+
+instance hidden_definable : 𝚺ᴬ₁-Function₁ (hidden : V → V) := by
+  unfold hidden
+  definability
+
+instance rank_definable : 𝚺ᴬ₁-Function₁ (rank : V → V) := by
+  unfold rank
+  definability
+
+@[simp] lemma embeddedDerivation_pair (d M e X c : V) : embeddedDerivation ⟪d, M, e, X, c⟫ = d := by
+  simp [embeddedDerivation]
+
+@[simp] lemma bound_pair (d M e X c : V) : bound ⟪d, M, e, X, c⟫ = M := by simp [bound]
+
+@[simp] lemma environment_pair (d M e X c : V) : environment ⟪d, M, e, X, c⟫ = e := by
+  simp [environment]
+
+@[simp] lemma hidden_pair (d M e X c : V) : hidden ⟪d, M, e, X, c⟫ = X := by simp [hidden]
+
+@[simp] lemma rank_pair (d M e X c : V) : rank ⟪d, M, e, X, c⟫ = c := by simp [rank]
+
+/-- The closed normal form of the formula `p` of the derivation, before hiding. -/
+noncomputable def closedFormula (D p : V) : V := nf (fvSubst ℒₒᵣ (environment D) p)
+
+instance closedFormula_definable : 𝚺ᴬ₁-Function₂ (closedFormula : V → V → V) := by
+  unfold closedFormula
+  definability
+
+/-- The ordinal tag `ω · (2 * d)` of the immediate subproofs of the embedding of `d`. -/
+noncomputable def premiseLevel (D : V) : V := omegaMulAdd (2 * embeddedDerivation D) 0
+
+instance premiseLevel_definable : 𝚺ᴬ₁-Function₁ (premiseLevel : V → V) := by
+  unfold premiseLevel
+  definability
+
+/-- The embedding of the derivation `d'` with the bound, the numerals, the entries and the cut
+rank of `D`. -/
+noncomputable def embedWith (D d' : V) : V :=
+  embedding d' (bound D) (environment D) (hidden D) (rank D)
+
+instance embedWith_definable : 𝚺ᴬ₁-Function₂ (embedWith : V → V → V) := by
+  unfold embedWith embedding
+  definability
+
+end EmbeddingData
+
+open EmbeddingData
+
+/-! ## Raising the ordinal tag -/
+
+/-- The accumulation raising the ordinal tag of `p` to `β`.
+- [Fre15, Definition 2.4] -/
+noncomputable def inflate (β p : V) : V := accumulation 0 (descend (ordinalTag p) β) p
+
+instance inflate_definable : 𝚺ᴬ₁-Function₂ (inflate : V → V → V) := by
+  unfold inflate
+  definability
+
+@[simp]
+lemma ordinalTag_inflate (β p : V) : ordinalTag (inflate β p) = top (descend (ordinalTag p) β) := by
+  simp [inflate]
+
+/-! ## Membership of values of terms in `N` -/
+
+/-- The `i`-th argument of a function term or a relation atom. -/
+noncomputable def argument (i t : V) : V := (π₂ (π₂ (π₂ (t - 1)))).[i]
+
+instance argument_definable : 𝚺ᴬ₁-Function₂ (argument : V → V → V) := by
+  unfold argument
+  definability
+
+@[simp]
+lemma argument_zero_qqAdd (t u : V) : argument 0 (t ^+ u) = t := by
+  simp [argument, Arithmetic.qqAdd, qqFunc]
+
+@[simp]
+lemma argument_one_qqAdd (t u : V) : argument 1 (t ^+ u) = u := by
+  simp [argument, Arithmetic.qqAdd, qqFunc]
+
+@[simp]
+lemma argument_zero_qqMul (t u : V) : argument 0 (t ^* u) = t := by
+  simp [argument, Arithmetic.qqMul, qqFunc]
+
+@[simp]
+lemma argument_one_qqMul (t u : V) : argument 1 (t ^* u) = u := by
+  simp [argument, Arithmetic.qqMul, qqFunc]
+
+/-- The value of a term `t` whose free variables are evaluated by the numerals `e`. -/
+noncomputable def termValue (e t : V) : V := termVal 0 (termFvSubst ℒₒᵣ e t)
+
+instance termValue_definable : 𝚺ᴬ₁-Function₂ (termValue : V → V → V) := by
+  unfold termValue
+  definability
+
+/-- The finite ordinal `n`. -/
+noncomputable abbrev finiteOrdinal (n : V) : V := omegaMulAdd 0 n
+
+/-- The value of the `i`-th argument of the term `t` for `x = ⟪t, e, M⟫`. -/
+noncomputable def argumentValue (x i : V) : V := termValue (π₁ (π₂ x)) (argument i (π₁ x))
+
+instance argumentValue_definable : 𝚺ᴬ₁-Function₂ (argumentValue : V → V → V) := by
+  unfold argumentValue
+  definability
+
+/-- For `x = ⟪t, e, M⟫`, the cuts of the derivations `a` and `b` of the values of the arguments of
+`t` in `N` with the axiom of `N` stating that `w` is in `N`. -/
+noncomputable def natMemCuts (x a b w : V) : V :=
+  cut 0 (natMem (argumentValue x 1))
+    (cut 0 (natMem (argumentValue x 0))
+      (axiomLeaf (finiteOrdinal (2 * π₁ x))
+        (insert (natNotMem (argumentValue x 0)) (insert (natNotMem (argumentValue x 1))
+          {natMem w})))
+      (inflate (finiteOrdinal (2 * π₁ x)) a))
+    (inflate (finiteOrdinal (2 * π₁ x + 1)) b)
+
+instance natMemCuts_definable : 𝚺ᴬ₁-Function₄ (natMemCuts : V → V → V → V → V) := by
+  unfold natMemCuts
+  definability
+
+/-- The sum `argument 0 t + argument 1 t` of the arguments of `t`. -/
+noncomputable def sumOfArguments (t : V) : V := argument 0 t ^+ argument 1 t
+
+/-- The product `argument 0 t * argument 1 t` of the arguments of `t`. -/
+noncomputable def productOfArguments (t : V) : V := argument 0 t ^* argument 1 t
+
+instance sumOfArguments_definable : 𝚺ᴬ₁-Function₁ (sumOfArguments : V → V) := by
+  unfold sumOfArguments
+  definability
+
+instance productOfArguments_definable : 𝚺ᴬ₁-Function₁ (productOfArguments : V → V) := by
+  unfold productOfArguments
+  definability
+
+/-- For `x = ⟪t, e, M⟫`, the cuts deriving `termValue e t ∈ N` for a sum `t`. -/
+noncomputable def sumCuts (x a b : V) : V :=
+  natMemCuts x a b (argumentValue x 0 + argumentValue x 1)
+
+/-- For `x = ⟪t, e, M⟫`, the cuts deriving `termValue e t ∈ N` for a product `t`. -/
+noncomputable def productCuts (x a b : V) : V :=
+  natMemCuts x a b (argumentValue x 0 * argumentValue x 1)
+
+/-- For `x = ⟪t, e, M⟫`, the axiom `{termValue e t ∈ N, M ∉ N}`. -/
+noncomputable def natMemLeaf (x : V) : V :=
+  axiomLeaf (finiteOrdinal (2 * π₁ x + 2))
+    (insert (natMem (termValue (π₁ (π₂ x)) (π₁ x))) {natNotMem (π₂ (π₂ x))})
+
+instance sumCuts_definable : 𝚺ᴬ₁-Function₃ (sumCuts : V → V → V → V) := by
+  unfold sumCuts
+  definability
+
+instance productCuts_definable : 𝚺ᴬ₁-Function₃ (productCuts : V → V → V → V) := by
+  unfold productCuts
+  definability
+
+instance natMemLeaf_definable : 𝚺ᴬ₁-Function₁ (natMemLeaf : V → V) := by
+  unfold natMemLeaf
+  definability
+
+open Classical in
+/-- The value of `natMemDerivation` at `x = ⟪t, e, M⟫`, given its values `a` and `b` at the
+arguments of `t`. -/
+noncomputable def natMemDerivationStep (x a b : V) : V :=
+  if π₁ x = sumOfArguments (π₁ x) then sumCuts x a b
+  else if π₁ x = productOfArguments (π₁ x) then productCuts x a b
+  else natMemLeaf x
+
+open Classical in
+instance natMemDerivationStep_definable :
+    𝚺ᴬ₁-Function₃ (natMemDerivationStep : V → V → V → V) := by
+  unfold natMemDerivationStep
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+/-- The position `⟪argument 0 t, w⟫` of the first argument of `t` for `x = ⟪t, w⟫`. -/
+noncomputable def firstArgumentPosition (x : V) : V := ⟪argument 0 (π₁ x), π₂ x⟫
+
+/-- The position `⟪argument 1 t, w⟫` of the second argument of `t` for `x = ⟪t, w⟫`. -/
+noncomputable def secondArgumentPosition (x : V) : V := ⟪argument 1 (π₁ x), π₂ x⟫
+
+instance firstArgumentPosition_definable :
+    𝚺ᴬ₁-Function₁ (firstArgumentPosition : V → V) := by
+  unfold firstArgumentPosition
+  definability
+
+instance secondArgumentPosition_definable :
+    𝚺ᴬ₁-Function₁ (secondArgumentPosition : V → V) := by
+  unfold secondArgumentPosition
+  definability
+
+/-- The derivation of `{termValue e t ∈ N, M ∉ N}` along the construction of the term `t`, with
+the finite ordinal tag `2 * t + 2`. -/
+noncomputable def natMemDerivation (e M t : V) : V :=
+  CourseOfValues.TreeRec.result firstArgumentPosition secondArgumentPosition natMemDerivationStep
+    ⟪t, e, M⟫
+
+instance natMemDerivation_definable : 𝚺ᴬ₁-Function₃ (natMemDerivation : V → V → V → V) := by
+  unfold natMemDerivation
+  definability
+
+lemma natMemDerivation_eq (h₀ : argument 0 t < t) (h₁ : argument 1 t < t) :
+    natMemDerivation e M t =
+      natMemDerivationStep ⟪t, e, M⟫ (natMemDerivation e M (argument 0 t))
+        (natMemDerivation e M (argument 1 t)) := by
+  have := CourseOfValues.TreeRec.result_eq_of_lt (l := firstArgumentPosition)
+    (r := secondArgumentPosition) (step := natMemDerivationStep) (x := ⟪t, e, M⟫)
+    (by simpa [firstArgumentPosition] using pair_lt_pair_left h₀ _)
+    (by simpa [secondArgumentPosition] using pair_lt_pair_left h₁ _)
+  simpa [natMemDerivation, firstArgumentPosition, secondArgumentPosition] using this
+
+/-- The cut of a derivation `p` of `w ∈ N` with the axiom `{w ∉ N, (w + 1) ∈ N}`. -/
+noncomputable def natSucc (w p : V) : V :=
+  cut 0 (natMem w) (axiomLeaf (ordinalTag p) (insert (natNotMem w) {natMem (w + 1)})) p
+
+instance natSucc_definable : 𝚺ᴬ₁-Function₂ (natSucc : V → V → V) := by
+  unfold natSucc
+  definability
+
+/-! ## False bounded universal formulas -/
+
+/-- The least `m < A` at which the instance of the universal formula `A` is not true. -/
+noncomputable def counterexample (A : V) : V :=
+  leastBelow (fun m ↦ ¬BoundedTrue (allInstance A m)) A
+
+instance counterexample_definable : 𝚺ᴬ₁-Function₁ (counterexample : V → V) := by
+  have : 𝚫ᴬ₁-Relation fun A m : V ↦ ¬BoundedTrue (allInstance A m) := by definability
+  have := leastBelow_definable (P := fun A m : V ↦ ¬BoundedTrue (allInstance A m))
+  exact Bounding.HierarchySymbol.DefinableFunction₂.comp (F := fun A b : V ↦
+    leastBelow (fun m ↦ ¬BoundedTrue (allInstance A m)) b) (by definability) (by definability)
+
+/-- The closed normal form of the principal formula `∀ p` of the embedded `d = allIntro s p d'`. -/
+noncomputable def universalFormula (D : V) : V := closedFormula D (^∀ pre₂ (embeddedDerivation D))
+
+/-- The least counterexample to the principal formula of the embedded `d = allIntro s p d'`. -/
+noncomputable def universalCounterexample (D : V) : V := counterexample (universalFormula D)
+
+/-- The bound `u` of the principal formula `∀ x < u, q` of the embedded `d = allIntro s p d'`. -/
+noncomputable def universalBoundTerm (D : V) : V :=
+  argument 1 (π₁ (sndIdx (pre₂ (embeddedDerivation D))))
+
+instance universalFormula_definable : 𝚺ᴬ₁-Function₁ (universalFormula : V → V) := by
+  unfold universalFormula
+  definability
+
+instance universalCounterexample_definable :
+    𝚺ᴬ₁-Function₁ (universalCounterexample : V → V) := by
+  unfold universalCounterexample
+  definability
+
+instance universalBoundTerm_definable : 𝚺ᴬ₁-Function₁ (universalBoundTerm : V → V) := by
+  unfold universalBoundTerm
+  definability
+
+/-- The embedding of `d'` at the numeral `m` for the embedded `d = allIntro s p d'`. -/
+noncomputable def universalInstance (D m : V) : V :=
+  embedding (last₂ (embeddedDerivation D)) (max (bound D) m) (numeral m ∷ environment D) (hidden D)
+    (rank D)
+
+instance universalInstance_definable : 𝚺ᴬ₁-Function₂ (universalInstance : V → V → V) := by
+  unfold universalInstance embedding
+  definability
+
+/-- The derivation of `m ∈ N` from the value of the bound term of the embedded
+`d = allIntro s p d'`, for its least counterexample `m`. -/
+noncomputable def counterexampleNatMem (D : V) : V :=
+  cut 0 (natMem (termValue (environment D) (universalBoundTerm D)))
+    (axiomLeaf (ordinalTag (natMemDerivation (environment D) (bound D) (universalBoundTerm D)))
+      (insert (natNotMem (termValue (environment D) (universalBoundTerm D)))
+        {natMem (universalCounterexample D)}))
+    (natMemDerivation (environment D) (bound D) (universalBoundTerm D))
+
+instance counterexampleNatMem_definable : 𝚺ᴬ₁-Function₁ (counterexampleNatMem : V → V) := by
+  unfold counterexampleNatMem
+  definability
+
+/-- The immediate subproof of the embedded `d = allIntro s p d'` whose principal formula is
+bounded and false: the instance of `d'` at the least counterexample `m`, whose instance of the
+principal formula is cut against an axiom and whose `m ∉ N` is cut against `m ∈ N`. -/
+noncomputable def boundedUniversalPremise (D : V) : V :=
+  cut 0 (natMem (universalCounterexample D))
+    (cut 0 (complement (allInstance (universalFormula D) (universalCounterexample D)))
+      (inflate (premiseLevel D) (universalInstance D (universalCounterexample D)))
+      (axiomLeaf (premiseLevel D)
+        {complement (allInstance (universalFormula D) (universalCounterexample D))}))
+    (inflate (addTerm (premiseLevel D) 0 1) (counterexampleNatMem D))
+
+instance boundedUniversalPremise_definable :
+    𝚺ᴬ₁-Function₁ (boundedUniversalPremise : V → V) := by
+  unfold boundedUniversalPremise
+  definability
+
+/-! ## Instances of hidden formulas -/
+
+/-- The least `x < b` in `π₁ a` with first component `π₂ a`. -/
+noncomputable def entryBelow (a b : V) : V := leastBelow (fun x ↦ x ∈ π₁ a ∧ π₁ x = π₂ a) b
+
+instance entryBelow_definable : 𝚺ᴬ₁-Function₂ (entryBelow : V → V → V) := by
+  have : 𝚫ᴬ₁-Relation fun a x : V ↦ x ∈ π₁ a ∧ π₁ x = π₂ a := by definability
+  exact leastBelow_definable (P := fun a x : V ↦ x ∈ π₁ a ∧ π₁ x = π₂ a)
+
+/-- The least entry of `X` whose first component is `φ`, or `0` when there is none. -/
+noncomputable def entry (X φ : V) : V := entryBelow ⟪X, φ⟫ X
+
+instance entry_definable : 𝚺ᴬ₁-Function₂ (entry : V → V → V) := by
+  unfold entry
+  definability
+
+/-- The closed normal form of the principal formula `∃ p` of the embedded
+`d = exsIntro s p t d'`. -/
+noncomputable def existentialFormula (D : V) : V := closedFormula D (^∃ pre₂ (embeddedDerivation D))
+
+/-- The value of the term `t` of the embedded `d = exsIntro s p t d'`. -/
+noncomputable def witnessValue (D : V) : V :=
+  termValue (environment D) (pre₃ (embeddedDerivation D))
+
+/-- The entry of `X` hiding the principal formula of the embedded `d = exsIntro s p t d'`. -/
+noncomputable def hidingEntry (D : V) : V := entry (hidden D) (existentialFormula D)
+
+instance existentialFormula_definable : 𝚺ᴬ₁-Function₁ (existentialFormula : V → V) := by
+  unfold existentialFormula
+  definability
+
+instance witnessValue_definable : 𝚺ᴬ₁-Function₁ (witnessValue : V → V) := by
+  unfold witnessValue
+  definability
+
+instance hidingEntry_definable : 𝚺ᴬ₁-Function₁ (hidingEntry : V → V) := by
+  unfold hidingEntry
+  definability
+
+/-- For the embedded `d = exsIntro s p t d'` whose principal formula `φ` is hidden by the entry
+`⟪φ, m, Z, j, v⟫`, the entry `⟪φ', m, Z, j + 1, s⟫` of the instance `φ'` of `φ` at the value `s`
+of `t`. -/
+noncomputable def instanceEntry (D : V) : V :=
+  ⟪allInstance (existentialFormula D) (witnessValue D), π₁ (π₂ (hidingEntry D)),
+    π₁ (π₂ (π₂ (hidingEntry D))), π₁ (π₂ (π₂ (π₂ (hidingEntry D)))) + 1, witnessValue D⟫
+
+instance instanceEntry_definable : 𝚺ᴬ₁-Function₁ (instanceEntry : V → V) := by
+  unfold instanceEntry
+  definability
+
+/-- The immediate subproof of the embedded `d = exsIntro s p t d'` whose principal formula is
+hidden by an entry `⟪φ, m, Z, j, v⟫` with `j < m`: the embedding of `d'` hiding also the instance
+of `φ`. -/
+noncomputable def parameterPremise (D : V) : V :=
+  inflate (premiseLevel D)
+    (embedding (last₃ (embeddedDerivation D)) (bound D) (environment D)
+      (insert (instanceEntry D) (hidden D)) (rank D))
+
+instance parameterPremise_definable : 𝚺ᴬ₁-Function₁ (parameterPremise : V → V) := by
+  unfold parameterPremise embedding
+  definability
+
+/-! ## The induction chain -/
+
+/-- The embedding of `d'` for the embedded `d = exsIntro s p t d'`. -/
+noncomputable def existentialPremise (D : V) : V := embedWith D (last₃ (embeddedDerivation D))
+
+instance existentialPremise_definable : 𝚺ᴬ₁-Function₁ (existentialPremise : V → V) := by
+  unfold existentialPremise
+  definability
+
+/-- From a pre-proof `P` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`, the
+pre-proof of `K(0)`. -/
+noncomputable def inductionBase (B P : V) : V :=
+  cut 0 (natMem 0) (inversionAnd (allInstance B 0) 0 (inversionAll B 0 P))
+    (axiomLeaf (ordinalTag P) {natMem 0})
+
+/-- From a pre-proof `P` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`, the
+pre-proof of `¬K(i)` and `K(i + 1)` with `N ∉ N`. -/
+noncomputable def inductionStep (B P N i : V) : V :=
+  cut 0 (natMem i)
+    (inversionOr (π₁ (sndIdx (π₂ (sndIdx (allInstance B i)))))
+      (inversionAnd (π₂ (sndIdx (allInstance B i))) 0
+        (inversionAnd (allInstance B i) 1 (inversionAll B i P))))
+    (axiomLeaf (ordinalTag P) (insert (natMem i) {natNotMem N}))
+
+/-- From a pre-proof `P` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`, the
+pre-proof of `¬K(s)`. -/
+noncomputable def inductionNegation (B P : V) : V :=
+  cut 0 (natMem 0)
+    (inversionAnd (π₂ (sndIdx (allInstance B 0))) 1
+      (inversionAnd (allInstance B 0) 1 (inversionAll B 0 P)))
+    (axiomLeaf (ordinalTag P) {natMem 0})
+
+/-- The formula `K(i)` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`. -/
+noncomputable def inductionFormula (B i : V) : V :=
+  complement (π₁ (sndIdx (π₁ (sndIdx (π₂ (sndIdx (allInstance B i)))))))
+
+instance inductionBase_definable : 𝚺ᴬ₁-Function₂ (inductionBase : V → V → V) := by
+  unfold inductionBase
+  definability
+
+instance inductionStep_definable : 𝚺ᴬ₁-Function₄ (inductionStep : V → V → V → V → V) := by
+  unfold inductionStep
+  definability
+
+instance inductionNegation_definable : 𝚺ᴬ₁-Function₂ (inductionNegation : V → V → V) := by
+  unfold inductionNegation
+  definability
+
+instance inductionFormula_definable : 𝚺ᴬ₁-Function₂ (inductionFormula : V → V → V) := by
+  unfold inductionFormula
+  definability
+
+/-- The link at `i` of `inductionChain` with the parameters `w = ⟪c, B, P, N⟫`, given the link `a`
+at `i - 1`. -/
+noncomputable def inductionLink (i w a : V) : V :=
+  cut (π₁ w) (inductionFormula (π₁ (π₂ w)) (i - 1))
+    (inflate (addTerm (ordinalTag (π₁ (π₂ (π₂ w)))) 0 (i + 1))
+      (inductionStep (π₁ (π₂ w)) (π₁ (π₂ (π₂ w))) (π₂ (π₂ (π₂ w))) (i - 1))) a
+
+instance inductionLink_definable : 𝚺ᴬ₁-Function₃ (inductionLink : V → V → V → V) := by
+  unfold inductionLink
+  definability
+
+open Classical in
+/-- The recursion of `inductionChain`, on `x = ⟪i, w⟫`. -/
+noncomputable def inductionChainStep (x a _b : V) : V :=
+  if π₁ x = 0 then
+    inflate (addTerm (ordinalTag (π₁ (π₂ (π₂ (π₂ x))))) 0 2)
+      (inductionBase (π₁ (π₂ (π₂ x))) (π₁ (π₂ (π₂ (π₂ x)))))
+  else inductionLink (π₁ x) (π₂ x) a
+
+open Classical in
+instance inductionChainStep_definable :
+    𝚺ᴬ₁-Function₃ (inductionChainStep : V → V → V → V) := by
+  unfold inductionChainStep
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+/-- The position `⟪i - 1, w⟫` of the preceding link for `x = ⟪i, w⟫`. -/
+noncomputable def precedingLink (x : V) : V := ⟪π₁ x - 1, π₂ x⟫
+
+instance precedingLink_definable : 𝚺ᴬ₁-Function₁ (precedingLink : V → V) := by
+  unfold precedingLink
+  definability
+
+/-- For `w = ⟪c, B, P, N⟫`, the chain of cuts of rank `c` on `K(0), …, K(i - 1)` deriving `K(i)`
+from the pre-proof `P` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`.
+- [Fre15, Lemma 2.8] -/
+noncomputable def inductionChain (w i : V) : V :=
+  CourseOfValues.TreeRec.result precedingLink precedingLink inductionChainStep ⟪i, w⟫
+
+instance inductionChain_definable : 𝚺ᴬ₁-Function₂ (inductionChain : V → V → V) := by
+  unfold inductionChain
+  definability
+
+lemma inductionChain_zero (c B P N : V) :
+    inductionChain ⟪c, B, P, N⟫ 0 = inflate (addTerm (ordinalTag P) 0 2) (inductionBase B P) := by
+  rw [inductionChain, CourseOfValues.TreeRec.result_eq]
+  simp [inductionChainStep]
+
+lemma inductionChain_succ (w i : V) :
+    inductionChain w (i + 1) = inductionLink (i + 1) w (inductionChain w i) := by
+  have hl : precedingLink ⟪i + 1, w⟫ < (⟪i + 1, w⟫ : V) := by
+    simpa [precedingLink] using pair_lt_pair_left (lt_add_one i) w
+  rw [inductionChain, CourseOfValues.TreeRec.result_eq_of_lt hl hl]
+  simp [inductionChainStep, precedingLink, inductionChain]
+
+/-- The closed normal form `∀ y, C(y)` of the instance of the principal formula of the embedded
+`d = exsIntro s p t d'` at `t`. -/
+noncomputable def inductionMatrix (D : V) : V :=
+  closedFormula D (substs1 ℒₒᵣ (pre₃ (embeddedDerivation D)) (pre₂ (embeddedDerivation D)))
+
+instance inductionMatrix_definable : 𝚺ᴬ₁-Function₁ (inductionMatrix : V → V) := by
+  unfold inductionMatrix
+  definability
+
+/-- The cut of the induction chain up to the value `s` of `t` with `¬K(s)`, for the embedded
+`d = exsIntro s p t d'`.
+- [Fre15, Lemma 2.8] -/
+noncomputable def inductionConclusion (D : V) : V :=
+  cut (rank D) (inductionFormula (inductionMatrix D) (witnessValue D))
+    (inflate (addTerm (ordinalTag (existentialPremise D)) 0 (witnessValue D + 2))
+      (inductionNegation (inductionMatrix D) (existentialPremise D)))
+    (inductionChain
+      ⟪rank D, inductionMatrix D, existentialPremise D, witnessValue D + 3⟫
+      (witnessValue D))
+
+instance inductionConclusion_definable : 𝚺ᴬ₁-Function₁ (inductionConclusion : V → V) := by
+  unfold inductionConclusion
+  definability
+
+/-- The derivation of `(s + 3) ∈ N` for the value `s` of `t` of the embedded
+`d = exsIntro s p t d'`. -/
+noncomputable def witnessNatMem (D : V) : V :=
+  natSucc (witnessValue D + 2) (natSucc (witnessValue D + 1) (natSucc (witnessValue D)
+    (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D)))))
+
+instance witnessNatMem_definable : 𝚺ᴬ₁-Function₁ (witnessNatMem : V → V) := by
+  unfold witnessNatMem
+  definability
+
+/-- The immediate subproof of the embedded `d = exsIntro s p t d'` whose principal formula is
+hidden by an entry `⟪φ, m, Z, m, v⟫`: `inductionConclusion`, raised by an accumulation adding
+`(s + 3) ∉ N`, and cut against `(s + 3) ∈ N`.
+- [Fre15, Lemma 2.8] -/
+noncomputable def inductionPremise (D : V) : V :=
+  cut 0 (natMem (witnessValue D + 3))
+    (accumulation (witnessValue D + 4)
+      (descend (ordinalTag (inductionConclusion D)) (premiseLevel D)) (inductionConclusion D))
+    (inflate (premiseLevel D) (witnessNatMem D))
+
+instance inductionPremise_definable : 𝚺ᴬ₁-Function₁ (inductionPremise : V → V) := by
+  unfold inductionPremise
+  definability
+
+end PreProof
+
+end InfinitaryProof
+end Bootstrapping
+end FFL.FirstOrder.Arithmetic

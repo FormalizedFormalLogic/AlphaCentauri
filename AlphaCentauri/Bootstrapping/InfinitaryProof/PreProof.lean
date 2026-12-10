@@ -106,6 +106,46 @@ noncomputable def cutEliminationZero (p : V) : V := node 9 0 p 0
 - [Fre15, Definition 2.4] -/
 noncomputable def cutElimination (p : V) : V := node 10 0 p 0
 
+instance node_definable : 𝚺ᴬ₁-Function₄ (node : V → V → V → V → V) := by
+  unfold node
+  definability
+
+instance axiomLeaf_definable : 𝚺ᴬ₁-Function₂ (axiomLeaf : V → V → V) := by
+  unfold axiomLeaf
+  definability
+
+instance accumulation_definable : 𝚺ᴬ₁-Function₃ (accumulation : V → V → V → V) := by
+  unfold accumulation
+  definability
+
+instance cut_definable : 𝚺ᴬ₁-Function₄ (cut : V → V → V → V → V) := by
+  unfold cut
+  definability
+
+instance inversionAll_definable : 𝚺ᴬ₁-Function₃ (inversionAll : V → V → V → V) := by
+  unfold inversionAll
+  definability
+
+instance inversionAnd_definable : 𝚺ᴬ₁-Function₃ (inversionAnd : V → V → V → V) := by
+  unfold inversionAnd
+  definability
+
+instance inversionOr_definable : 𝚺ᴬ₁-Function₂ (inversionOr : V → V → V) := by
+  unfold inversionOr
+  definability
+
+instance reduction_definable : 𝚺ᴬ₁-Function₄ (reduction : V → V → V → V → V) := by
+  unfold reduction
+  definability
+
+instance cutEliminationZero_definable : 𝚺ᴬ₁-Function₁ (cutEliminationZero : V → V) := by
+  unfold cutEliminationZero
+  definability
+
+instance cutElimination_definable : 𝚺ᴬ₁-Function₁ (cutElimination : V → V) := by
+  unfold cutElimination
+  definability
+
 lemma lt_accumulation (m s p : V) : p < accumulation m s p := by
   simpa [accumulation] using left_lt (node_ne_zero 3 ⟪m, s⟫ p 0)
 

@@ -176,6 +176,12 @@ theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M �
     intro p hp
     exact (hs p hp).1.not.trans (hs p hp).2.symm
 
+/-- The multiplication of a model of $\mathsf{PA}^-$ satisfying overspill for $\Delta_0$ formulas
+and the standard cut, transported to `ℕ` along a bijection, is not computable.
+- [Kay91, §11.3] -/
+axiom not_computable_mul_of_delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+    (hM : Delta0Overspill M) (e : M ≃ ℕ) : ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a * e.symm b))
+
 end PeanoMinus
 
 section ISigma1

@@ -76,7 +76,7 @@ private lemma provable_uniformReflectionSchema_of_prenexSatisfiedPrenex
   have h := hσ _ (provable_substNumerals_prenexSatisfiedPrenex φ hv)
   rwa [eval_prenexSatisfiedPrenex, prenexSatisfied_quote_iff] at h
 
-/-- `RFN` for `𝚺ᴬ_[n]` is finitely axiomatizable over `T`, for `n ≥ 1`.
+/-- `RFN` for `𝚺ᴬ_[n]` is finitely axiomatizable over `T`, for `1 ≤ n`.
 - [AB05, §4.2] -/
 theorem exists_finiteAxiomatization_uniformReflectionOn_Sigma {n : ℕ} (hn : 1 ≤ n) :
     ∃ σ : ArithmeticSentence, T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T ≊ insert σ T := by

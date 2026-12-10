@@ -50,7 +50,7 @@ inductive IsBoundedUniversal : ℕ → {n : ℕ} → ArithmeticSemiformula ξ n 
 
 end
 
-/-- Induction for `Eₖ` formulas over `𝗣𝗔⁻`.
+/-- Induction for `IsBoundedExistential k` formulas over `𝗣𝗔⁻`.
 - [Wil85]
 - [Smi93, Definition 2.2] -/
 abbrev IE (k : ℕ) : ArithmeticTheory :=
@@ -83,7 +83,7 @@ end
 - [DAq05, §8] -/
 open_problem IE1_strictlyWeakerThan_ISigma0 := 𝗜𝗘₁ ⪱ 𝗜𝚺₀
 
-/-- Is `𝗜𝗘 k` strictly weaker than `𝗜𝗘 (k + 1)` for each
+/-- Is `IE k` strictly weaker than `IE (k + 1)` for each
 `1 ≤ k`?
 - [Wil85, §4.13, Problem (1)]
 - [Car16] -/

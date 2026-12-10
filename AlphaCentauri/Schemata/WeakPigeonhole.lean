@@ -396,7 +396,7 @@ namespace WeakPigeonhole
 variable (R : V → V → Prop) (K b : V)
 
 /-- `R` on the first `(K + 1) * b` numbers and the shift down by `b` above them: an injection of
-`(k + 1) * b` into `k * b` for every `k ≥ K` if `R` is one of `(K + 1) * b` into `K * b`. -/
+`(k + 1) * b` into `k * b` for every `K ≤ k` if `R` is one of `(K + 1) * b` into `K * b`. -/
 def ShiftStep (e z : V) : Prop :=
   (e < (K + 1) * b ∧ z < K * b ∧ R e z) ∨ ((K + 1) * b ≤ e ∧ z + b = e)
 

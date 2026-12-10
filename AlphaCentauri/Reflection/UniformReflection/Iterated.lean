@@ -9,8 +9,9 @@ public import AlphaCentauri.Reflection.UniformReflection.Internal
 # Iterated uniform reflection
 
 The tower of iterated uniform `𝚷ᴬ_[n]` reflection, `T.iterUniformReflection n 0 = T` and
-`T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[𝚷ᴬ_[n]] U` for `U = T.iterUniformReflection n m`,
-is `𝚫₁` at every stage; for `n = 1` it is the tower of iterated consistency.
+`T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U`
+for `U = T.iterUniformReflection n m`, is `𝚫₁` at every stage; for `n = 1` it is the tower of
+iterated consistency.
 
 - [Bek99, §5]
 -/
@@ -36,7 +37,8 @@ noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflectionSigma
 
 /-- The `m`-th stage `T.iterUniformReflection n m` of iterated uniform `𝚷ᴬ_[n]` reflection over `T`:
 `T.iterUniformReflection n 0 = T` and
-`T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[𝚷ᴬ_[n]] U` for `U = T.iterUniformReflection n m`.
+`T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U`
+for `U = T.iterUniformReflection n m`.
 - [Bek99, §5] -/
 noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflection (T : ArithmeticTheory) [T.Δ₁]
     (n m : ℕ) : ArithmeticTheory :=

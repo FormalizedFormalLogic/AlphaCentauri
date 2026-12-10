@@ -112,8 +112,8 @@ lemma eval_piOneMatrixDef (v : Fin 3 → V) :
   simp [piOneMatrixDef]
 
 variable (U) in
-/-- The formalized core of `U.consistent → 𝗥𝗙𝗡[𝚷₁] U`, in the variables
-`y w k q θ a`. -/
+/-- The formalized core of the implication from `U.consistent.val` to
+`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U`, in the variables `y w k q θ a`. -/
 noncomputable def reflectionCoreDef : ArithmeticSemisentence 6 :=
   lenDef.val/[#2, #1] 🡒 assignedEntriesDef.val/[#2, #1, #5] 🡒
     (substsGraph ℒₒᵣ).val/[#0, #1, #3] 🡒 piOneMatrixDef.val/[#2, #3, #4] 🡒

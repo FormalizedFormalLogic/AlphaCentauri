@@ -20,25 +20,9 @@ namespace OrdinalNotation
 
 variable {a b c d e n x : V}
 
-lemma oadd_exponent_coefficient_tail (h : c ≠ 0) :
-    oadd (exponent c) (coefficient c) (tail c) = c := by
-  obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left h
-  simp [oadd, exponent, coefficient, tail]
-
-lemma coefficient_pos (c : V) : 0 < coefficient c := by simp [coefficient]
-
 lemma coefficient_le (h : c ≠ 0) : coefficient c ≤ c := by
   obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left h
   simpa [coefficient, succ_le_iff_lt] using lt_of_le_of_lt (pi₁_le_self v) (lt_adjoin' x v)
-
-@[simp]
-lemma exponent_zero : exponent (0 : V) = 0 := by
-  simpa [exponent, fstIdx] using pi₁_le_self (0 : V)
-
-@[simp]
-lemma tail_zero : tail (0 : V) = 0 := by
-  have : π₂ (0 : V) = 0 := by simpa using pi₂_le_self (0 : V)
-  simp [tail, sndIdx, this]
 
 lemma exponent_le (c : V) : exponent c ≤ c := by
   rcases eq_or_ne c 0 with (rfl | h)
@@ -175,29 +159,6 @@ lemma cmp_eq_zero_iff (ha : a ≠ 0) (hb : b ≠ 0) : cmp a b = 0 ↔
     · simp [he, hc, hc.not_gt, hc.ne']
   · simp [he]
 
-lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = ((a.cmp b).ctorIdx : V) := by
-  induction a generalizing b with
-  | zero =>
-    cases b with
-    | zero => simp [ONote.cmp, Ordering.ctorIdx]
-    | oadd e n a => simp [cmp_zero_left, ONote.cmp, Ordering.ctorIdx]
-  | oadd e n a ihe iha =>
-    cases b with
-    | zero => simp [cmp_zero_right, ONote.cmp, Ordering.ctorIdx]
-    | oadd e' n' a' =>
-      have hn : ((n : ℕ) : V) ≠ 0 := by simp
-      have hn' : ((n' : ℕ) : V) ≠ 0 := by simp
-      rw [quote_oadd, quote_oadd, cmp_of_ne_zero (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
-      simp only [exponent_oadd, tail_oadd, coefficient_oadd _ _ hn, coefficient_oadd _ _ hn',
-        ihe, iha, ONote.cmp]
-      rcases e.cmp e'
-      · simp [Ordering.ctorIdx]
-      · rcases lt_trichotomy n n' with (hc | rfl | hc)
-        · simp [Ordering.ctorIdx, hc, _root_.cmp, cmpUsing]
-        · simp [Ordering.ctorIdx, _root_.cmp, cmpUsing]
-        · simp [Ordering.ctorIdx, hc, hc.not_gt, _root_.cmp, cmpUsing]
-      · simp [Ordering.ctorIdx]
-
 end cmp
 
 section lt
@@ -281,10 +242,6 @@ lemma Lt.exponent_le (ha : a ≠ 0) (h : Lt a b) :
   rcases (lt_iff ha h.ne_zero).mp h with (h | ⟨h, _⟩)
   · exact Or.inl h
   · exact Or.inr h
-
-lemma lt_quote_iff {a b : ONote} [a.NF] [b.NF] : Lt (⌜a⌝ : V) ⌜b⌝ ↔ a < b := by
-  rw [Lt, cmp_quote, ← (ONote.cmp_compares a b).eq_lt]
-  rcases a.cmp b <;> simp [Ordering.ctorIdx]
 
 end lt
 
@@ -381,123 +338,15 @@ lemma NF.snd (h : NF c) : NF (tail c) := by
   · simp
   · exact ((nf_iff hc).mp h).2.1
 
-lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
-  induction o with
-  | zero => simpa using ONote.NF.zero
-  | oadd e n a ihe iha =>
-    rw [quote_oadd, nf_oadd_iff, ihe, iha]
-    constructor
-    · rintro ⟨he, ha, h⟩
-      apply ONote.NF.oadd he n
-      apply ONote.nfBelow_iff_topBelow.mpr ⟨ha, ?_⟩
-      cases a with
-      | zero => trivial
-      | oadd e' n' a' =>
-        change e'.cmp e = .lt
-        simp only [quote_oadd, oadd_ne_zero, false_or, exponent_oadd, Lt, cmp_quote] at h
-        rcases hc : e'.cmp e <;> simp_all [Ordering.ctorIdx]
-    · intro h
-      have he := h.fst
-      obtain ⟨ha, ht⟩ := ONote.nfBelow_iff_topBelow.mp h.snd'
-      use he, ha
-      cases a with
-      | zero => simp
-      | oadd e' n' a' =>
-        change e'.cmp e = .lt at ht
-        simp [Lt, cmp_quote, ht, Ordering.ctorIdx]
-
-lemma quote_ofNat_succ (k : ℕ) : (⌜ONote.ofNat (k + 1)⌝ : V) = oadd 0 ((k + 1 : ℕ) : V) 0 := by
-  simp [ONote.ofNat_succ]
-
-lemma exists_eq_quote_ofNat_of_lt {c : ℕ} (hd : NF d) (h : Lt d ⌜ONote.ofNat c⌝) :
-    ∃ i < c, d = ⌜ONote.ofNat i⌝ := by
-  rcases c with (_ | k)
-  · simp at h
-  rw [quote_ofNat_succ] at h
-  rcases eq_or_ne d 0 with (rfl | hd₀)
-  · use 0
-    simp
-  have hk : ((k + 1 : ℕ) : V) ≠ 0 := by simp
-  rcases (lt_iff hd₀ (oadd_ne_zero _ _ _)).mp h with (h₁ | ⟨h₁, h₂ | ⟨_, h₂⟩⟩)
-  · simp at h₁
-  · have hde : exponent d = 0 := by simpa using h₁
-    have hdt : tail d = 0 := by
-      by_contra hdt
-      have := ((nf_iff hd₀).mp hd).2.2.resolve_left hdt
-      simp [hde] at this
-    rw [coefficient_oadd _ _ hk] at h₂
-    obtain ⟨m, hm⟩ := eq_nat_of_lt_nat h₂
-    have hm₀ : m ≠ 0 := by
-      rintro rfl
-      exact (coefficient_pos d).ne' (by simpa using hm)
-    obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-    use j + 1
-    and_intros
-    · simpa [hm] using h₂
-    · rw [quote_ofNat_succ, ← oadd_exponent_coefficient_tail hd₀, hde, hm, hdt]
-  · simp at h₂
-
 end normalForm
 
 section fundamentalSequence
-
-lemma oaddPred_one (e t : V) : oaddPred e 1 t = t := by simp [oaddPred]
-
-lemma oaddPred_of_ne_one (h : n ≠ 1) (e t : V) : oaddPred e n t = oadd e (n - 1) t := by
-  simp [oaddPred, h]
 
 lemma sub_one_ne_zero_of_coefficient (h : coefficient c ≠ 1) : coefficient c - 1 ≠ 0 := by
   intro h'
   have := coefficient_pos c
   have : coefficient c ≤ 1 := by simpa using h'
   exact h (le_antisymm this (pos_iff_one_le.mp (coefficient_pos c)))
-
-lemma fundamentalSequence_zero (x : V) : fundamentalSequence x (0 : V) = ⟪0, 0⟫ := by
-  rw [fundamentalSequence_eq]
-  simp [fundamentalSequenceAux]
-
-lemma fundamentalSequence_of_tail_ne_zero (h : tail c ≠ 0) : fundamentalSequence x c =
-    ⟪π₁ (fundamentalSequence x (tail c)),
-      oadd (exponent c) (coefficient c) (π₂ (fundamentalSequence x (tail c)))⟫ := by
-  have hc : c ≠ 0 := by
-    rintro rfl
-    simp at h
-  rw [fundamentalSequence_eq]
-  simp [fundamentalSequenceAux, hc, h]
-
-lemma fundamentalSequence_of_tail_eq_zero (hc : c ≠ 0) (h : tail c = 0) : fundamentalSequence x c =
-    if π₁ (fundamentalSequence x (exponent c)) = 0 then ⟪1, oaddPred 0 (coefficient c) 0⟫
-    else if π₁ (fundamentalSequence x (exponent c)) = 1 then
-      ⟪2, oaddPred (exponent c) (coefficient c)
-        (oadd (π₂ (fundamentalSequence x (exponent c))) (x + 1) 0)⟫
-    else ⟪2, oaddPred (exponent c) (coefficient c)
-      (oadd (π₂ (fundamentalSequence x (exponent c))) 1 0)⟫ := by
-  rw [fundamentalSequence_eq]
-  simp [fundamentalSequenceAux, hc, h]
-
-lemma pi₁_fundamentalSequence_eq_zero_iff : π₁ (fundamentalSequence x c) = 0 ↔ c = 0 := by
-  induction c using ISigma1.pi1_order_induction generalizing x
-  · definability
-  case ind c ih =>
-    rcases eq_or_ne c 0 with (rfl | hc)
-    · simp [fundamentalSequence_zero]
-    simp only [hc, iff_false]
-    rcases eq_or_ne (tail c) 0 with (ht | ht)
-    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
-      split_ifs <;> simp
-    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair, ih _ (tail_lt hc)]
-      exact ht
-
-lemma pi₁_fundamentalSequence_of_ne_zero (hc : c ≠ 0) :
-    π₁ (fundamentalSequence x c) = 1 ∨ π₁ (fundamentalSequence x c) = 2 := by
-  induction c using ISigma1.pi1_order_induction generalizing x
-  · definability
-  case ind c ih =>
-    rcases eq_or_ne (tail c) 0 with (ht | ht)
-    · rw [fundamentalSequence_of_tail_eq_zero hc ht]
-      split_ifs <;> simp
-    · rw [fundamentalSequence_of_tail_ne_zero ht, pi₁_pair]
-      exact ih _ (tail_lt hc) ht
 
 lemma pi₁_fundamentalSequence_eq (x y c : V) :
     π₁ (fundamentalSequence x c) = π₁ (fundamentalSequence y c) := by
@@ -884,15 +733,6 @@ lemma addTerm_ne_zero (hk : k ≠ 0) (γ β : V) : addTerm γ β k ≠ 0 := by
   simp only [addTermAux, hk, ↓reduceIte]
   split_ifs <;> simp
 
-lemma exponent_addTerm (hγ : γ ≠ 0) : exponent (addTerm γ β k) = exponent γ := by
-  rcases eq_or_ne k 0 with (rfl | hk)
-  · simp
-  rcases eq_or_ne (tail γ) 0 with (ht | ht)
-  · by_cases he : exponent γ = β
-    · simp [addTerm_of_exponent_eq hk hγ ht he, he]
-    · simp [addTerm_of_exponent_ne hk hγ ht he]
-  · simp [addTerm_of_tail_ne_zero hk ht]
-
 lemma addTerm_add_one (γ β j : V) : addTerm (addTerm γ β j) β 1 = addTerm γ β (j + 1) := by
   rcases eq_or_ne j 0 with (rfl | hj)
   · simp
@@ -917,30 +757,6 @@ lemma addTerm_add_one (γ β j : V) : addTerm (addTerm γ β j) β 1 = addTerm �
     · rw [addTerm_of_tail_ne_zero hj ht, addTerm_of_tail_ne_zero hk₀ ht,
         addTerm_of_tail_ne_zero one_ne_zero (by simp [addTerm_ne_zero hj]), ← ih _ (tail_lt hγ)]
       simp [coefficient_oadd _ _ (coefficient_pos γ).ne']
-
-lemma nf_addTerm_of_lt (hγ : NF γ) (hadm : NF (addTerm γ β 1)) (hd : NF d) (hdβ : Lt d β)
-    (hk : k ≠ 0) : NF (addTerm γ d k) := by
-  induction γ using ISigma1.pi1_order_induction
-  · definability
-  case ind γ ih =>
-    rcases eq_or_ne γ 0 with (rfl | hγ₀)
-    · simp [addTerm_zero_left hk, nf_oadd_iff, hd]
-    rcases eq_or_ne (tail γ) 0 with (ht | ht)
-    · by_cases he : exponent γ = β
-      · rw [addTerm_of_exponent_ne hk hγ₀ ht (he ▸ hdβ.ne.symm)]
-        exact nf_oadd_iff.mpr ⟨hγ.fst, by simp [nf_oadd_iff, hd], Or.inr (by simpa [he] using hdβ)⟩
-      · rw [addTerm_of_exponent_ne one_ne_zero hγ₀ ht he, nf_oadd_iff] at hadm
-        have hβe : Lt β (exponent γ) := by simpa using hadm.2.2
-        rw [addTerm_of_exponent_ne hk hγ₀ ht (hdβ.trans hβe).ne.symm]
-        exact nf_oadd_iff.mpr
-          ⟨hγ.fst, by simp [nf_oadd_iff, hd], Or.inr (by simpa using hdβ.trans hβe)⟩
-    · rw [addTerm_of_tail_ne_zero one_ne_zero ht, nf_oadd_iff] at hadm
-      rw [addTerm_of_tail_ne_zero hk ht]
-      apply nf_oadd_iff.mpr
-      use hγ.fst, ih _ (tail_lt hγ₀) hγ.snd hadm.2.1
-      right
-      rw [exponent_addTerm ht]
-      exact ((nf_iff hγ₀).mp hγ).2.2.resolve_left ht
 
 lemma fundamentalSequence_addTerm_zero (hγ : NF γ) (hadm : NF (addTerm γ 0 1)) (x : V) :
     fundamentalSequence x (addTerm γ 0 1) = ⟪1, γ⟫ := by
@@ -974,53 +790,6 @@ lemma fundamentalSequence_addTerm_zero (hγ : NF γ) (hadm : NF (addTerm γ 0 1)
       simp only [exponent_oadd, tail_oadd, coefficient_oadd _ _ (coefficient_pos γ).ne',
         ih _ (tail_lt hγ₀) hγ.snd hadm'.2.1, pi₁_pair, pi₂_pair]
       rw [oadd_exponent_coefficient_tail hγ₀]
-
-lemma fundamentalSequence_addTerm_of_ne_zero (hγ : NF γ) (hβ : NF β) (hβ₀ : β ≠ 0)
-    (hadm : NF (addTerm γ β 1)) {j : V} (hj : fundamentalSequence x β = ⟪j, d⟫) :
-    fundamentalSequence x (addTerm γ β 1) = ⟪2, addTerm γ d (if j = 1 then x + 1 else 1)⟫ := by
-  obtain ⟨m, hm⟩ : ∃ m, m = if j = 1 then x + 1 else 1 := ⟨_, rfl⟩
-  rw [← hm]
-  have hm₀ : m ≠ 0 := by
-    rw [hm]
-    split_ifs <;> simp
-  have hj₀ : j ≠ 0 := by
-    rintro rfl
-    exact hβ₀ ((pi₁_fundamentalSequence_eq_zero_iff (x := x)).mp (by simp [hj]))
-  have hdβ : Lt d β := by simpa [hj] using (hβ.fundamentalSequence_lt hβ₀ x).2
-  have hterm : fundamentalSequence x (oadd β 1 0) = ⟪2, oadd d m 0⟫ := by
-    rw [fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp)]
-    simp only [exponent_oadd, coefficient_oadd _ _ one_ne_zero, oaddPred_one, hj, pi₁_pair,
-      pi₂_pair, hj₀, ↓reduceIte, hm]
-    split_ifs <;> rfl
-  induction γ using ISigma1.pi1_order_induction
-  · definability
-  case ind γ ih =>
-    rcases eq_or_ne γ 0 with (rfl | hγ₀)
-    · rw [addTerm_zero_left one_ne_zero, addTerm_zero_left hm₀, hterm]
-    rcases eq_or_ne (tail γ) 0 with (ht | ht)
-    · by_cases he : exponent γ = β
-      · rw [addTerm_of_exponent_eq one_ne_zero hγ₀ ht he,
-          fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp),
-          addTerm_of_exponent_ne hm₀ hγ₀ ht (he ▸ hdβ.ne.symm)]
-        have hn : coefficient γ + 1 ≠ 0 := by simp
-        have hn₁ : coefficient γ + 1 ≠ 1 := by simpa using (coefficient_pos γ).ne'
-        simp only [exponent_oadd, coefficient_oadd _ _ hn, oaddPred_of_ne_one hn₁,
-          add_tsub_cancel_right, hj, pi₁_pair, pi₂_pair, hj₀, ↓reduceIte, he]
-        rw [hm]
-        split_ifs <;> rfl
-      · have hadm' := hadm
-        rw [addTerm_of_exponent_ne one_ne_zero hγ₀ ht he, nf_oadd_iff] at hadm'
-        have hβe : Lt β (exponent γ) := by simpa using hadm'.2.2
-        rw [addTerm_of_exponent_ne one_ne_zero hγ₀ ht he,
-          fundamentalSequence_of_tail_ne_zero (by simp),
-          addTerm_of_exponent_ne hm₀ hγ₀ ht (hdβ.trans hβe).ne.symm]
-        simp [hterm, coefficient_oadd _ _ (coefficient_pos γ).ne']
-    · have hadm' := hadm
-      rw [addTerm_of_tail_ne_zero one_ne_zero ht, nf_oadd_iff] at hadm'
-      rw [addTerm_of_tail_ne_zero one_ne_zero ht,
-        fundamentalSequence_of_tail_ne_zero (by simp [addTerm_ne_zero]),
-        addTerm_of_tail_ne_zero hm₀ ht]
-      simp [ih _ (tail_lt hγ₀) hγ.snd hadm'.2.1, coefficient_oadd _ _ (coefficient_pos γ).ne']
 
 end addTerm
 

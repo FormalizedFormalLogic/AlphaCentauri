@@ -30,25 +30,14 @@ variable {k : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(k + 1)]
 lemma progressive_iterateJump_returns : Progressive (jump^[k] Returns : V → Prop) :=
   progressive_returns.iterate_jump (n := k + 1) k (by omega) returns_definable
 
-lemma below_iterateJump_returns_succ {c : V} (h : Below (jump^[k] Returns) (addTerm 0 0 c)) :
-    Below (jump^[k] Returns) (addTerm 0 0 (c + 1)) := by
-  rw [← addTerm_add_one]
-  apply progressive_iterateJump_returns.jump_zero _ (nf_addTerm_zero_zero c)
-  · rw [addTerm_add_one]
-    exact nf_addTerm_zero_zero _
-  · exact h
-
-lemma exists_fastGrowing_of_below_iterateJump_returns {x : V}
-    (h : Below (jump^[k] Returns) (addTerm 0 0 x)) :
+lemma exists_fastGrowing_of_iterateJump_returns {x : V}
+    (h : (jump^[k] Returns) (appendTerm 0 0 x)) :
     ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : V) x y := by
-  have hq := progressive_iterateJump_returns _ (nf_addTerm_zero_zero (x + 1))
-    (below_iterateJump_returns_succ h)
-  obtain ⟨d, hd, hr⟩ := progressive_returns.fundamentalSequence_omegaTower (n := k + 1) k
-    (by omega) returns_definable hq
-  obtain ⟨y, hy⟩ := hr 1 (⟪⌜ONote.omegaTower (k + 1) 1⌝, 0⟫ ∷ 0) x
+  have hr := progressive_returns.fundamentalSequence_omegaTower (n := k + 1) k (by omega)
+    returns_definable (progressive_iterateJump_returns.appendTerm_zero_succ h)
+  obtain ⟨y, hy⟩ := exists_reaches_of_returns 0 0 (fun _ ↦ hr)
   use y
-  apply Reaches.of_step
-  rw [show (1 : V) = 0 + 1 by simp, step_of_limit hd]
+  rw [zero_add] at hy
   exact hy.trans (Reaches.of_step (by simpa using Reaches.refl _))
 
 end OrdinalNotation.FastGrowing
@@ -62,21 +51,18 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
       isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1)) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   obtain ⟨φ, hφ⟩ := ISigma1.hasPrenex (fastGrowingGraph (ONote.omegaTower (k + 1) 1)).sigma_prop.exs
-  set ψ : ArithmeticSemisentence 1 := “c. ∃ a, !addTermDef a 0 0 c ∧
-    !(ordinalNotationBelowDef (ordinalNotationJumpDef^[k] fastGrowingReturnsDef.val)) a”
+  set ψ : ArithmeticSemisentence 1 := “c. ∃ a, !appendTermDef a 0 0 c ∧
+    !(ordinalNotationJumpDef^[k] fastGrowingReturnsDef.val) a”
   have hψ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (c : W) :
-      W ⊧/![c] ψ ↔ Below (jump^[k] Returns) (addTerm 0 0 c) := by
-    have hB {σ : ArithmeticSemisentence 1} {P : W → Prop} (hσ : ∀ a, W ⊧/![a] σ ↔ P a) (b : W) :
-        W ⊧/![b] (ordinalNotationBelowDef σ) ↔ Below P b := by
-      simp [ordinalNotationBelowDef, Below, hσ]
+      W ⊧/![c] ψ ↔ (jump^[k] Returns) (appendTerm 0 0 c) := by
     have hJ (j : ℕ) (a : W) :
         W ⊧/![a] (ordinalNotationJumpDef^[j] fastGrowingReturnsDef.val) ↔ (jump^[j] Returns) a := by
       induction j generalizing a with
       | zero => simp [returns_defined.iff]
       | succ j ih =>
         rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-        simp [ordinalNotationJumpDef, jump, hB ih]
-    simp [ψ, hB (hJ k)]
+        simp [ordinalNotationJumpDef, jump, ih]
+    simp [ψ, hJ k]
   have hφW (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : W) :
       W ⊧/![x] φ.val ↔ ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : W) x y := by
     have h := models_iff.mp (consequence_iff'.mp (Theory.Proof.sound hφ) W)
@@ -97,7 +83,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     apply models_iff.mpr
     apply Semiformula.eval_allClosure.mpr
     intro e
-    simpa [hψ] using below_zero _
+    simpa [hψ] using progressive_iterateJump_returns.zero
   have hall (θ : ArithmeticSemisentence 1) (h : ∀ (W : Type) [ORingStructure W]
       [W↓[ℒₒᵣ] ⊧* 𝗜𝚺(k + 1)] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : W), W ⊧/![x] θ) : 𝗜𝚺 (k + 1) ⊢ ∀¹* θ := by
     apply complete.{0}
@@ -118,13 +104,13 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
       Rew.subst_bvar, hv, show ∀ g : Empty → W, g = Empty.elim from fun _ ↦ funext (·.elim),
       LogicalConnective.Prop.arrow_eq]
     rw [hψ, hψ]
-    exact below_iterateJump_returns_succ
+    exact progressive_iterateJump_returns.appendTerm_zero_succ
   have himp : 𝗜𝚺 (k + 1) ⊢ ∀¹* (ψ 🡒 φ.val) := by
     apply hall
     intro W _ _ _ x
     have h : W ⊧/![x] ψ → W ⊧/![x] φ.val := by
       rw [hψ, hφW]
-      exact exists_fastGrowing_of_below_iterateJump_returns
+      exact exists_fastGrowing_of_iterateJump_returns
     simpa using h
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) :=
     WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁) inferInstance

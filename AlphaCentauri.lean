@@ -238,6 +238,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.M
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument.Exponentiation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
@@ -248,6 +249,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.SquarePair
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ThreePow
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
 public import AlphaCentauri.ToFoundation.FirstOrder.Decidability

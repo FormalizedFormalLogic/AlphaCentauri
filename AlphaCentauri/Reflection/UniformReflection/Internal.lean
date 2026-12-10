@@ -401,6 +401,121 @@ lemma tprovable_numeralEntry_imp_assignedEntry (w x a : Term V ℒₒᵣ) (i : V
     simpa [tvF, Matrix.vecHead, Matrix.vecTail] using h₁
   exact h₃ ⨀ h₂ ⨀ h
 
+omit [𝗜𝚺₁ ⪯ U] in
+private lemma tprovable_reflectionCore_rearrange {L C S E M R K Ψ X : Formula V ℒₒᵣ}
+    (h₁ : U.internalize V ⊢ L 🡒 E 🡒 S 🡒 M 🡒 R 🡒 K 🡒 Ψ) (h₂ : U.internalize V ⊢ M)
+    (h₃ : U.internalize V ⊢ X 🡘 Ψ) (h₄ : U.internalize V ⊢ C 🡒 E) :
+    U.internalize V ⊢ L ⋏ (C ⋏ S) 🡒 K 🡒 R 🡒 X := by
+  cl_prover 256 [h₁, h₂, h₃, h₄]
+
+lemma provable_consistent_imp_uniformReflectionMatrix {k θ : V}
+    (hq : (ℒₒᵣ).IsSemisentence k (^∀ θ)) (hθ : IsBounded θ) :
+    Provable U (imp ℒₒᵣ ⌜U.consistent.val⌝
+      (imp ℒₒᵣ (subst ℒₒᵣ (^&0 ∷ numeral (^∀ θ) ∷ termShiftVec ℒₒᵣ k (fvarVec k)) (ssnumsCode k))
+        (imp ℒₒᵣ (subst ℒₒᵣ ?[^&0] ⌜(provable U).val⌝)
+          (shift ℒₒᵣ (subst ℒₒᵣ (fvarVec k) (^∀ θ)))))) := by
+  let A : Term V ℒₒᵣ := (assignment k).shift.shift
+  have h₁ := tprovable_subst_of_models (T := U) (φ := reflectionCoreDef U)
+    (fun W _ _ e ↦ models_reflectionCoreDef W e)
+    ![Semiterm.fvar 1, Semiterm.fvar 0, 𝕹 k, 𝕹 (^∀ θ), 𝕹 θ, A]
+  simp only [reflectionCoreDef, LCWQIsoGödelQuote.imply, Semiformula.substs_imp,
+    typed_quote_rew_subst, Semiformula.substs_substs] at h₁
+  have h₂ : U.internalize V ⊢ (⌜lenDef.val⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 k, Semiterm.fvar 0] 🡒
+      (⌜assignedEntriesDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 k, Semiterm.fvar 0, A] 🡒
+      (⌜(substsGraph ℒₒᵣ).val⌝ : Semiformula V ℒₒᵣ 3).subst
+        ![Semiterm.fvar 1, Semiterm.fvar 0, 𝕹 (^∀ θ)] 🡒
+      (⌜piOneMatrixDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 k, 𝕹 (^∀ θ), 𝕹 θ] 🡒
+      (⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 1] 🡒
+      (⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒
+      ∀¹ psatF (pTerm (Semiterm.bvar 0) A.bShift) θ := by
+    simpa [psatF, pTerm, typed_quote_rew_subst, Semiformula.substs_substs, SemitermVec.q,
+      Matrix.vecHead, Matrix.vecTail, Matrix.constant_eq_singleton] using h₁
+  have h₃ : U.internalize V ⊢
+      (⌜piOneMatrixDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 k, 𝕹 (^∀ θ), 𝕹 θ] := by
+    have := tprovable_subst_numeral_of_sigma1 (T := U) piOneMatrixDef (w := ![k, ^∀ θ, θ])
+      (by simp [hq, hθ])
+    rwa [numeral_vec_three] at this
+  have h₄ : U.internalize V ⊢ (instFormula k (^∀ θ) hq.isSemiformula).shift.shift 🡘
+      ∀¹ psatF (pTerm (Semiterm.bvar 0) A.bShift) θ := by
+    have := tprovable_instFormula_qqAll_iff (T := U) (Language.IsSemisentence.all_iff.mp hq) hθ
+      hq.isSemiformula
+    simpa [A, ← Semiterm.bShift_shift_comm] using TProof.shift! (TProof.shift! this)
+  have hfk := isSemitermVec_fvarVec (L := ℒₒᵣ) k 0
+  have hρ₀ : IsSemitermVec ℒₒᵣ (k + 2) 0
+      (^&0 ∷ numeral (^∀ θ) ∷ termShiftVec ℒₒᵣ k (fvarVec k)) := by
+    have := (hfk.termShiftVec.adjoin (show IsSemiterm ℒₒᵣ 0 (numeral (^∀ θ)) by simp)).adjoin
+      (show IsSemiterm ℒₒᵣ 0 (^&0 : V) by simp)
+    rwa [add_assoc, one_add_one_eq_two] at this
+  obtain ⟨Φ, hΦ₁, hΦ₂⟩ := exists_exs_eq_subst_ssnumsCode hρ₀
+  set ρ := ^&0 ∷ termShiftVec ℒₒᵣ (k + 2) (^&0 ∷ numeral (^∀ θ) ∷ termShiftVec ℒₒᵣ k (fvarVec k))
+    with hρdef
+  have hρ : IsSemitermVec ℒₒᵣ (k + 3) 0 ρ := by
+    have := hρ₀.termShiftVec.adjoin (show IsSemiterm ℒₒᵣ 0 (^&0 : V) by simp)
+    rwa [add_assoc, show (2 : V) + 1 = 3 by norm_num] at this
+  have hρ0 : ρ.[0] = ^&0 := by simp [ρ]
+  have hρi : ∀ i < k, ρ.[i + 3] = ^&(i + 2) := by
+    intro i hi
+    have hi₂ : i + 2 < k + 2 := (add_lt_add_iff_right 2).mpr hi
+    rw [hρdef, show i + 3 = i + 2 + 1 by rw [add_assoc]; norm_num, nth_adjoin_succ,
+      nth_termShiftVec hρ₀.isUTerm hi₂, show i + 2 = i + 1 + 1 by rw [add_assoc]; norm_num,
+      nth_adjoin_succ, nth_adjoin_succ, nth_termShiftVec hfk.isUTerm hi, nth_fvarVec k i hi,
+      termShift_fvar, termShift_fvar]
+  have hCs : IsSemiformula ℒₒᵣ 0 (subst ℒₒᵣ ρ (^⋀ ssnumsConjuncts k)) := by
+    have := Φ.free.isSemiformula
+    rw [hΦ₂] at this
+    exact (IsSemiformula.and.mp (IsSemiformula.and.mp this).2).1
+  let Cj : Formula V ℒₒᵣ := ⟨_, hCs⟩
+  have eΦ : Φ.free = (⌜lenDef.val⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 k, Semiterm.fvar 0] ⋏
+      (Cj ⋏ (⌜(substsGraph ℒₒᵣ).val⌝ : Semiformula V ℒₒᵣ 3).subst
+        ![Semiterm.fvar 1, Semiterm.fvar 0, 𝕹 (^∀ θ)]) := by
+    ext
+    rw [hΦ₂]
+    simp [Cj, Sentence.quote_eq]
+  have hNE : ∀ i < k, U.internalize V ⊢ Cj 🡒 (⌜numeralEntryDef.val⌝ : Semiformula V ℒₒᵣ 3).subst
+      ![Semiterm.fvar 0, 𝕹 i, Semiterm.fvar (i + 2)] := by
+    intro i hi
+    have h := provable_imp_subst_qqConj_nth (T := U) hρ (ssnumsConjuncts k) (by
+      intro j hj
+      rw [len_ssnumsConjuncts] at hj
+      rw [nth_ssnumsConjuncts k j hj]
+      exact (isSemisentence_ssnumsConjunct hj).isSemiformula) i (by simpa using hi)
+    rw [nth_ssnumsConjuncts k i hi, subst_ssnumsConjunct hρ hi, hρ0, hρi i hi] at h
+    apply tprovable_iff_provable.mpr
+    simpa [Cj, Sentence.quote_eq] using h
+  have hAE : U.internalize V ⊢ Cj 🡒
+      (⌜assignedEntriesDef.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 k, Semiterm.fvar 0, A] := by
+    apply tprovable_imp_assignedEntries
+    intro i hi
+    have htv : U.internalize V ⊢ tvF (Semiterm.fvar (i + 2)) A (^#i) := by
+      simpa [A, add_assoc, one_add_one_eq_two] using
+        TProof.shift! (TProof.shift! (tprovable_tvF_fvar_assignment (T := U) k i hi))
+    have := tprovable_numeralEntry_imp_assignedEntry (Semiterm.fvar 0) _ A i htv
+    exact C_trans (hNE i hi) this
+  let P : Formula V ℒₒᵣ := (⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 0]
+  let Q : Formula V ℒₒᵣ := (instFormula k (^∀ θ) hq.isSemiformula).shift
+  have h₅ : U.internalize V ⊢ Φ.free 🡒
+      ((⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒 P 🡒 Q).shift := by
+    have e : ((⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒 P 🡒 Q).shift =
+        ((⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒
+          (⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 1] 🡒 Q.shift) := by
+      have e₁ : (((⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 0] :
+          Formula V ℒₒᵣ)).shift =
+          ((⌜(provable U).val⌝ : Semiformula V ℒₒᵣ 1).subst ![Semiterm.fvar 1] :
+            Formula V ℒₒᵣ) := by
+        rw [Semiformula.shift_substs, typed_quote_shift]
+        congr 1
+        funext i
+        match i with
+        | 0 => simp
+      simp [P, typed_quote_shift, e₁]
+    rw [e, eΦ]
+    exact tprovable_reflectionCore_rearrange h₂ h₃ h₄ hAE
+  have h₆ := TProof.exs_imp_of_free h₅
+  have h₇ : U.internalize V ⊢ (⌜U.consistent.val⌝ : Semiformula V ℒₒᵣ 0) 🡒 ∃¹ Φ 🡒 P 🡒 Q := by
+    cl_prover [h₆]
+  rw [← hΦ₁]
+  simpa [P, Q, instFormula, Sentence.quote_eq] using tprovable_iff_provable.mp h₇
+
 end internal
 
 /-- In a model of `𝗜𝚺₁`, every internal axiom of uniform $\Pi_1$ reflection for `U` is internally

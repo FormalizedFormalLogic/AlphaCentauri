@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation
 
 /-!
-# The fast-growing hierarchy in models of $\mathsf{I}\Sigma_1$
+# The fast-growing hierarchy in models of `𝗜𝚺₁`
 
-The graph of `ONote.fastGrowing` as a $\Sigma_1$ relation, through the runs of a stack machine.
+The graph of `ONote.fastGrowing` as a `𝚺₁` relation, through the runs of a stack machine.
 -/
 
 @[expose] public section
@@ -32,7 +32,7 @@ noncomputable def stepAdjoin (x α k r : V) : V :=
 
 /-- The step of the machine computing the fast-growing hierarchy. A state `⟪s, x⟫` consists of an
 argument `x` and a stack `s` of entries `⟪α, k⟫`, each standing for the `k`-th iterate of
-$F_\alpha$; the entry on top is applied first, and the states with the empty stack are fixed.
+`F_α`; the entry on top is applied first, and the states with the empty stack are fixed.
 - [Som95, §5.2] -/
 noncomputable def step (s : V) : V :=
   if π₁ s = 0 then s
@@ -153,7 +153,7 @@ end FastGrowing
 
 open FastGrowing
 
-/-- `FastGrowing α x y` states $F_\alpha(x) = y$ for the fast-growing hierarchy
+/-- `FastGrowing α x y` states `F_α x = y` for the fast-growing hierarchy
 `ONote.fastGrowing`, as the run of the machine `FastGrowing.step` from the stack `?[⟪α, 1⟫]` and
 the argument `x` to the empty stack and `y`.
 - [Som95, §5.2] -/
@@ -167,7 +167,7 @@ end OrdinalNotation
 
 open OrdinalNotation
 
-/-- The $\Sigma_1$ formula `fastGrowingDef y α x` defining $F_\alpha(x) = y$.
+/-- The `𝚺₁` formula `fastGrowingDef y α x` defining `F_α x = y`.
 - [Som95, §5.2] -/
 def fastGrowingDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “y α x. ∃ p, !pairDef p α 1 ∧ ∃ st, !adjoinDef st p 0 ∧ ∃ s, !pairDef s st x ∧
@@ -220,7 +220,7 @@ lemma fastGrowing_quote_iff (o : ONote) (x : ℕ) {y : V} :
 
 end OrdinalNotation
 
-/-- The $\Sigma_1$ formula defining the graph of $F_o$. -/
+/-- The `𝚺₁` formula defining the graph of `ONote.fastGrowing o`. -/
 def fastGrowingGraph (o : ONote) : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “y x. !fastGrowingDef y ↑(ONote.encodeONote o) x”
 

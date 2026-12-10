@@ -76,8 +76,8 @@ theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
   exact ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
 
-/-- The provably total functions of $\mathsf{PA}$ are the union of the extended Grzegorczyk
-classes $\mathcal{E}^{\omega_n}$.
+/-- The provably total functions of `𝗣𝗔` are the union of the extended Grzegorczyk
+classes `ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k`.
 - [BW87, Theorem 3, Theorem 5]
 - [Som95, Corollary 6.6] -/
 theorem provablyTotalFunctions_Peano (k : ℕ) :
@@ -97,7 +97,7 @@ theorem provablyTotalFunctions_Peano (k : ℕ) :
     rw [← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_ISigma _ _ (by omega)]
     exact ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ n)) k hn
 
-/-- $F_{\varepsilon_0}$ is not provably total in $\mathsf{PA}$.
+/-- `ONote.fastGrowingε₀` is not provably total in `𝗣𝗔`.
 - [BW87, Theorem 5] -/
 theorem not_provablyTotal_fastGrowingε₀_Peano :
     ¬𝗣𝗔.ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowingε₀ (v 0) := by

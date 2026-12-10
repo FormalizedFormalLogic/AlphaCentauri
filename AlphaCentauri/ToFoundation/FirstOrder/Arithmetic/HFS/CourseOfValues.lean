@@ -69,7 +69,8 @@ lemma table_succ (n : V) : c.table v (n + 1) = c.table v n ⁀' c.val v n (c.tab
 
 lemma table_definable : 𝚺ᴬ₁-Function₁ (c.table v) :=
   ⟨p.prBlueprint.resultDef.rew (Rew.embSubsts (#0 :> #1 :> fun i ↦ &(v i))), by
-    intro w; simp [table, c.prConstruction.result_defined_iff]⟩
+    intro w
+    simp [table, c.prConstruction.result_defined_iff]⟩
 
 lemma table_seq (n : V) : Seq (c.table v n) ∧ lh (c.table v n) = n := by
   induction n using ISigma1.sigma1_succ_induction

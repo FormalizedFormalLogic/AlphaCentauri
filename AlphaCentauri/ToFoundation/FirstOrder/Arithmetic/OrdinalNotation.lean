@@ -32,7 +32,7 @@ noncomputable def coefficient (c : V) : V := π₁ (sndIdx c) + 1
 /-- The notation after the leading term. -/
 noncomputable def tail (c : V) : V := π₂ (sndIdx c)
 
-variable {c e n a : V}
+variable {c n : V}
 
 @[simp]
 lemma oadd_ne_zero (e n a : V) : oadd e n a ≠ 0 := by simp [oadd]
@@ -127,7 +127,7 @@ def _root_.FFL.FirstOrder.Arithmetic.fundamentalSequenceAuxDef : 𝚺ᴬ₁.Semi
 instance fundamentalSequenceAux_defined :
     𝚺ᴬ₁-Function₄ (fundamentalSequenceAux : V → V → V → V → V) via fundamentalSequenceAuxDef :=
   .mk fun v ↦ by
-    simp only [fundamentalSequenceAuxDef, fundamentalSequenceAux]
+    unfold fundamentalSequenceAuxDef fundamentalSequenceAux
     by_cases h₀ : v 2 = 0
     · simp [h₀]
     by_cases ha : tail (v 2) = 0
@@ -166,7 +166,7 @@ lemma fundamentalSequence_eq (x c : V) : fundamentalSequence x c =
   · rw [C.znth_table (tail_lt hc), C.znth_table (exponent_lt hc)]
 
 def _root_.FFL.FirstOrder.Arithmetic.fundamentalSequenceDef : 𝚺ᴬ₁.Semisentence 3 :=
-  (fundamentalSequenceBlueprint.resultDef).rew (Rew.subst ![#0, #2, #1])
+  fundamentalSequenceBlueprint.resultDef.rew (Rew.subst ![#0, #2, #1])
 
 instance fundamentalSequence_defined :
     𝚺ᴬ₁-Function₂ (fundamentalSequence : V → V → V) via fundamentalSequenceDef :=

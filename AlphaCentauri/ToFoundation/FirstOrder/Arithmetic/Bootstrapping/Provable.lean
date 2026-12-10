@@ -75,6 +75,19 @@ lemma provable_imp_subst_qqConj_nth {n w : V} (hw : IsSemitermVec L n 0 w) (ps :
       have h : T.internalize V ⊢ P ⋏ Q 🡒 R := by cl_prover [hQR]
       simpa using tprovable_iff_provable.mp h
 
+/-- If a closed instance of `θ` is refutable, so is the instance of `^∀ θ`. -/
+lemma provable_neg_subst_qqAll {k w t θ : V} (hθ : L.IsSemisentence (k + 1) θ)
+    (hw : IsSemitermVec L k 0 w) (ht : IsSemiterm L 0 t)
+    (h : Provable T (neg L (subst L (t ∷ w) θ))) : Provable T (neg L (subst L w (^∀ θ))) := by
+  have hq : IsSemiformula L 1 (subst L (qVec L w) θ) := by
+    simpa using hθ.isSemiformula.subst hw.qVec
+  rw [substs_all hθ.isSemiformula.isUFormula, neg_all hq.isUFormula]
+  apply Derivable.toProvable
+  apply Derivable.exs hq.neg ht
+  rw [substs1, substs_neg hq (m := 0) (by simpa using ht), ← substs1,
+    substs1_subst_qVec hw hθ.isSemiformula ht]
+  exact h.toDerivable
+
 end modus_ponens
 
 section specialize

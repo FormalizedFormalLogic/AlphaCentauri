@@ -38,15 +38,11 @@ lemma boundedSatisfied_of_provable_subst (hU : U.Consistent V) (hw : len w = k)
   have hv : IsSemitermVec ℒₒᵣ (k + 1) 0 (numeral z ∷ w) := hws.adjoin (by simp)
   have hφ : IsSemiformula ℒₒᵣ 0 (subst ℒₒᵣ (numeral z ∷ w) θ) := hθ'.isSemiformula.subst hv
   have hφb : IsBounded (subst ℒₒᵣ (numeral z ∷ w) θ) := IsBounded.subst hv hθ'.isSemiformula hθb
-  have hws' : termShiftVec ℒₒᵣ k w = w := by
-    apply nth_ext' k (by simp [hws.isUTerm]) hw
-    intro i hi
-    simp [hws.isUTerm, hi, hδ i hi]
-  have hφs : (ℒₒᵣ).IsSemisentence 0 (neg ℒₒᵣ (subst ℒₒᵣ (numeral z ∷ w) θ)) := by
-    rw [Language.IsSemisentence.neg_iff]
-    apply Language.IsSemisentence.of_shift_eq hφ
-    rw [shift_substs hθ'.isSemiformula hv, hθ'.shift_eq, termShiftVec_cons (by simp) hws.isUTerm,
-      hws', numeral_shift]
+  have hws' : termShiftVec ℒₒᵣ k w = w :=
+    (termShiftVec_eq_self_iff_forall hws.isUTerm).mpr fun i hi ↦ by simp [hδ i hi]
+  have hφs : (ℒₒᵣ).IsSemisentence 0 (neg ℒₒᵣ (subst ℒₒᵣ (numeral z ∷ w) θ)) :=
+    Language.IsSemisentence.neg_iff.mpr <| hθ'.subst hv <| by
+      rw [termShiftVec_cons (by simp) hws.isUTerm, hws', numeral_shift]
   have hb : BoundedSatisfied (dec 0) (neg ℒₒᵣ (subst ℒₒᵣ (numeral z ∷ w) θ)) := by
     rw [BoundedSatisfied.neg_iff hφb hφ.isUFormula, BoundedSatisfied.subst hv hθ'.isSemiformula hθb,
       termValVec_cons (by simp) hws.isUTerm]
@@ -57,15 +53,7 @@ lemma boundedSatisfied_of_provable_subst (hU : U.Consistent V) (hw : len w = k)
     · have hi : i < k := by simpa using hi
       simp [hws.isUTerm, hi, hδ i hi]
   have h₁ := provable_of_boundedSatisfied (T := U) hφs (hφb.neg hφ.isUFormula) hb
-  have h₂ : Provable U (neg ℒₒᵣ (subst ℒₒᵣ w (^∀ θ))) := by
-    have hq : IsSemiformula ℒₒᵣ 1 (subst ℒₒᵣ (qVec ℒₒᵣ w) θ) := by
-      simpa using hθ'.isSemiformula.subst hws.qVec
-    rw [substs_all hθ'.isSemiformula.isUFormula, neg_all hq.isUFormula]
-    apply Derivable.toProvable
-    apply Derivable.exs hq.neg (t := numeral z) (by simp)
-    rw [substs1, substs_neg hq (m := 0) (by simp), ← substs1,
-      substs1_subst_qVec hws hθ'.isSemiformula (by simp)]
-    exact h₁.toDerivable
+  have h₂ := provable_neg_subst_qqAll hθ' hws (by simp : IsSemiterm ℒₒᵣ 0 (numeral z)) h₁
   have hy : IsFormula ℒₒᵣ (subst ℒₒᵣ w (^∀ θ)) := hθ.isSemiformula.subst hws
   let φ : Formula V ℒₒᵣ := ⟨subst ℒₒᵣ w (^∀ θ), hy⟩
   have h₃ : U.internalize V ⊢ φ := tprovable_iff_provable.mpr h

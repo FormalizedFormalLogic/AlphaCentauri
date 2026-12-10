@@ -40,14 +40,14 @@ instance stepDown_definable : 𝚺ᴬ₁-Function₂ (stepDown : V → V → V) 
 lemma stepDown_zero (n : V) : stepDown n (0 : V) = 0 := by
   simp [stepDown, fundamentalSequence_zero]
 
-lemma fundamentalSequence_eq_stepDown {j : V} (h : π₁ (fundamentalSequence n α) = j) :
+lemma fundamentalSequence_eq_stepDown {j : V} (h : π₁ fundamentalSequence n α = j) :
     fundamentalSequence n α = ⟪j, stepDown n α⟫ :=
   eq_pair_of_pi₁_eq h
 
 lemma NF.stepDown (hα : NF α) (h : α ≠ 0) (n : V) : NF (stepDown n α) ∧ Lt (stepDown n α) α :=
   hα.fundamentalSequence_lt h n
 
-lemma stepDown_of_succ (h : π₁ (fundamentalSequence n α) = 1) (m : V) :
+lemma stepDown_of_succ (h : π₁ fundamentalSequence n α = 1) (m : V) :
     stepDown m α = stepDown n α := by
   have := fundamentalSequence_eq_of_eq_succ (fundamentalSequence_eq_stepDown h) m
   simp [stepDown, this]
@@ -61,12 +61,12 @@ lemma stepDown_oadd_zero_zero (hk : k ≠ 0) : stepDown n (oadd 0 k 0) = oaddPre
   rw [stepDown, fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp)]
   simp [coefficient_oadd _ _ hk, fundamentalSequence_zero]
 
-lemma stepDown_oadd_of_succ (hk : k ≠ 0) (he : π₁ (fundamentalSequence n e) = 1) :
+lemma stepDown_oadd_of_succ (hk : k ≠ 0) (he : π₁ fundamentalSequence n e = 1) :
     stepDown n (oadd e k 0) = oaddPred e k (oadd (stepDown n e) (n + 1) 0) := by
   rw [stepDown, fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp)]
   simp [coefficient_oadd _ _ hk, he, stepDown]
 
-lemma stepDown_oadd_of_limit (hk : k ≠ 0) (he : π₁ (fundamentalSequence n e) = 2) :
+lemma stepDown_oadd_of_limit (hk : k ≠ 0) (he : π₁ fundamentalSequence n e = 2) :
     stepDown n (oadd e k 0) = oaddPred e k (oadd (stepDown n e) 1 0) := by
   rw [stepDown, fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp)]
   simp [coefficient_oadd _ _ hk, he, stepDown]

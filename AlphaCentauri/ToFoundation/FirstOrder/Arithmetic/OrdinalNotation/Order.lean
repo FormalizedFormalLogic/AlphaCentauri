@@ -898,6 +898,9 @@ instance addTerm_defined : 𝚺ᴬ₁-Function₃ (addTerm : V → V → V → V
 instance addTerm_definable : 𝚺ᴬ₁-Function₃ (addTerm : V → V → V → V) :=
   addTerm_defined.to_definable
 
+instance addTerm_definable' (Γ m) : Γᴬ_[m + 1]-Function₃ (addTerm : V → V → V → V) :=
+  .of_sigmaOne addTerm_definable
+
 attribute [irreducible] addTerm
 
 variable {γ β k : V}

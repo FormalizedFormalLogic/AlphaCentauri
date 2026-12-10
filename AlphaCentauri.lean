@@ -231,6 +231,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.Order
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex

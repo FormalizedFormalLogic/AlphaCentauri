@@ -238,7 +238,7 @@ alias parsons := primrec'_iff_provablyTotal
 /-- **Parsons' theorem** in class form: the class of `𝗜𝚺₁`-provably total functions of arity `k`
 is the class of primitive recursive functions of arity `k`.
 - [HP98, Corollary IV.3.7] -/
-theorem provablyTotalFunctions_ISigma1 (k : ℕ) :
+theorem provablyTotalFunctions_ISigma1 :
     𝗜𝚺₁.provablyTotalFunctions k = {f | Nat.Primrec' fun v : List.Vector ℕ k ↦ f v.get} := by
   ext f
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma

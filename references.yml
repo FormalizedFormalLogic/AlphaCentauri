@@ -308,6 +308,16 @@ EW12:
     type: Repository
     title: arXiv
 
+Fre15:
+  type: Article
+  title: A uniform characterization of Σ₁-reflection over the fragments of Peano arithmetic
+  author:
+  - Freund, Anton
+  date: 2015
+  serial-number:
+    arxiv: "1512.05122"
+  note: "Published in K. Mainzer, P. Schuster, H. Schwichtenberg (eds.), Proof and Computation II, World Scientific 2021, pp. 189-253, doi:10.1142/9789811236488_0005; theorem numbers follow the arXiv version"
+
 FRW13:
   type: Article
   title: Slow consistency

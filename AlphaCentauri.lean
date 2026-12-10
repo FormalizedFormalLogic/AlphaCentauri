@@ -223,6 +223,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential.Bit
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction

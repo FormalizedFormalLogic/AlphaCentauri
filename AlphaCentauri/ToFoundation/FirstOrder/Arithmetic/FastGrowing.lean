@@ -178,7 +178,9 @@ instance fastGrowing_defined :
   .mk fun v ↦ by simp [fastGrowingDef, FastGrowing, FastGrowing.Reaches, eq_comm]
 
 instance fastGrowing_definable : 𝚺ᴬ₁-Relation₃ (FastGrowing : V → V → V → Prop) :=
-  ⟨fastGrowingDef.rew (Rew.embSubsts ![#2, #0, #1]), fun v ↦ by simp [fastGrowing_defined.iff]⟩
+  ⟨fastGrowingDef.rew (Rew.embSubsts ![#2, #0, #1]), by
+    intro v
+    simp [fastGrowing_defined.iff]⟩
 
 namespace OrdinalNotation
 

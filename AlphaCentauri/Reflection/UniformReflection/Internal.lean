@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.Reflection.Definability.UniformReflectionCode
+public import AlphaCentauri.Bootstrapping.Proof.Deduction
 public import AlphaCentauri.Bootstrapping.Proof.UniversalClosure
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormula
 public import Foundation.FirstOrder.Incompleteness.Consistency
@@ -520,8 +521,31 @@ end internal
 
 /-- In a model of `𝗜𝚺₁`, every internal axiom of uniform $\Pi_1$ reflection for `U` is internally
 provable from `U` together with the consistency statement of `U`. -/
-axiom provable_union_con_of_mem_uniformReflectionOn_Pi1 {U : ArithmeticTheory} [U.Δ₁] [𝗜𝚺₁ ⪯ U]
-    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {p : V}
-    (hp : p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)) : Provable (U ∪ U.Con) p
+theorem provable_union_con_of_mem_uniformReflectionOn_Pi1 {p : V}
+    (hp : p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)) : Provable (U ∪ U.Con) p := by
+  obtain ⟨k, -, b, -, q, -, hq, hS, rfl⟩ :=
+    (UniformReflectionR.defined U (hcond := IsPrenexHierarchy.defined 𝚷 1)).df ![p] |>.mp hp
+  obtain ⟨θ, rfl, hθ⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp hS
+  change (ℒₒᵣ).IsSemisentence k (^∀ θ) at hq
+  change Provable _ (uniformReflectionCode U k (^∀ θ))
+  rw [uniformReflectionCode, ← qqAlls_succ']
+  apply Provable.qqAlls_of_subst_fvarVec
+  · have hb : IsSemitermVec ℒₒᵣ k (k + 1) (bvarVec 1 k) := IsSemitermVec.bvarVec (by rw [add_comm])
+    have hbs : termShiftVec ℒₒᵣ k (bvarVec 1 k) = bvarVec 1 k := by
+      apply nth_ext' k (by simp [hb.isUTerm]) (by simp)
+      intro i hi
+      rw [nth_termShiftVec hb.isUTerm hi, nth_bvarVec _ _ _ hi, termShift_bvar]
+    have hc : (ℒₒᵣ).IsSemisentence (k + 1 + 1) (ssnumsCode k) := by
+      simpa [add_assoc, one_add_one_eq_two] using isSemisentence_ssnumsCode (V := V) k
+    have hv : termShiftVec ℒₒᵣ (k + 1 + 1) (^#0 ∷ numeral (^∀ θ) ∷ bvarVec 1 k) =
+        ^#0 ∷ numeral (^∀ θ) ∷ bvarVec 1 k := by
+      rw [termShiftVec_cons (by simp) (by simp [hb.isUTerm]),
+        termShiftVec_cons (by simp) hb.isUTerm, hbs]
+      simp
+    rw [Language.IsSemisentence.imp_iff, Language.IsSemisentence.imp_iff]
+    exact ⟨hc.subst (by simp [hb]) hv,
+      (Language.IsSemisentence.quote _).subst (by simp) (by simp), hq.subst hb hbs⟩
+  · rw [subst_fvarVec_uniformReflectionMatrix hq, Derivation.provable_union_singleton_iff]
+    exact provable_consistent_imp_uniformReflectionMatrix hq hθ
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

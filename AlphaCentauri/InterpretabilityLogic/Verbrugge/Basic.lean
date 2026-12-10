@@ -313,12 +313,12 @@ class HasP₀ : Prop where
   exists_subset_of_rel_rel_s {w x u : M.World} {V Z : Set M.World} :
     w ≺ x → x ≺ u → u ≺[w] V → (∀ v ∈ V, ∃ z ∈ Z, v ≺ z) → ∃ Z' ⊆ Z, u ≺[x] Z'
 
-/-- The family of sets `C ⊆ R[x]` meeting every `Z` with `u ≺[x] Z`. -/
+/-- The family of sets `C ⊆ {y | x ≺ y}` meeting every `Z` with `u ≺[x] Z`. -/
 def choiceSets (x u : M.World) : Set (Set M.World) :=
   {C | (∀ y ∈ C, x ≺ y) ∧ ∀ Z, u ≺[x] Z → (Z ∩ C).Nonempty}
 
 /-- If `w ≺ x ≺ u ≺[w] V`, then every choice set `C` has `U ⊆ V` with `x ≺[w] U`
-and `R[U] ⊆ C`.
+and `∀ y ∈ U, ∀ z, y ≺ z → z ∈ C`.
 
 - [MV20, §2.5]
 - [JMMV20, §4.2]

@@ -60,7 +60,7 @@ protected abbrev J4star : Formula α := A ▷ B 🡒 A.sigma1Possibility 🡒 B.
 -/
 protected abbrev C : Formula α := A.sigma1Possibility 🡒 ⊤ ▷ A
 
-/-- The principle `D` with `θ(B)` in place of `⟨1⟩ B`.
+/-- The principle `D` with `θ(B)` in place of `⟨1⟩B`.
 
 - [Ign92, Theorem 8.2]
 - [Ign93, Theorem 12.2]

@@ -173,8 +173,8 @@ open Arithmetic
 
 variable (T : ArithmeticTheory) [T.Δ₁] (Γ : Polarity) (n : ℕ)
 
-/-- `φ ▷ ψ` read as: every prenex `Γ n` sentence provable in `T + ψ` is provable
-in `T + φ`.
+/-- `φ ▷ ψ` read as: for every prenex `Γ n` sentence `π`, `T ⊢ ψ 🡒 π` implies
+`T ⊢ φ 🡒 π`.
 
 - [HM90, Definition 3.1]
 -/

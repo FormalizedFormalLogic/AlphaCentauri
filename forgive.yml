@@ -68,6 +68,12 @@ declaration:
   FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen
+  FFL.FirstOrder.Arithmetic.not_computable_add:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_computable_add
+  FFL.FirstOrder.Arithmetic.not_computable_mul:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.not_computable_mul
   FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen

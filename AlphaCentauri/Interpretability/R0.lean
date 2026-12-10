@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.Interpretability.LocallyFinitelySatisfiable
 public import AlphaCentauri.Interpretability.R0.Approximation
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Q.Basic
 
 /-!
 # Interpretability in `𝗥₀`

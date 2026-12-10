@@ -201,11 +201,8 @@ lemma matrixToVec_definable {f : Fin k → (Fin n → V) → V}
 lemma exists_termVec {v : V} (hv : IsSemitermVec L (k : V) 0 v) :
     ∃ u : Fin k → Term V L, SemitermVec.val u = v := by
   have hu : ∀ i : Fin k, IsSemiterm L 0 v.[((i : ℕ) : V)] := fun i ↦ hv.nth (by simp)
-  exact ⟨fun i ↦ ⟨v.[((i : ℕ) : V)], hu i⟩, by
-    change matrixToVec (fun i : Fin k ↦ v.[((i : ℕ) : V)]) = v
-    symm
-    rw [eq_matrixToVec_iff]
-    exact ⟨hv.lh.symm, fun i ↦ rfl⟩⟩
+  use fun i ↦ ⟨v.[((i : ℕ) : V)], hu i⟩
+  exact (eq_matrixToVec_iff.mpr ⟨hv.lh.symm, fun i ↦ rfl⟩).symm
 
 end Arithmetic.Bootstrapping
 
@@ -237,7 +234,6 @@ lemma quote_substs (w : Fin n → SyntacticSemiterm L m) (φ : Semiproposition L
     (⌜φ ⇜ w⌝ : V) = Bootstrapping.subst L (matrixToVec fun i ↦ (⌜w i⌝ : V)) ⌜φ⌝ := by
   simp [quote_def, Semiterm.quote_def]
   rfl
-
 
 end Semiformula
 

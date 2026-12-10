@@ -6,9 +6,6 @@ public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 # Axiomatizability
 
 Axiomatizability and finite axiomatizability of theories.
-
-- [Lin97, Ch. 4 §1]
-- [HP98, Theorem I.2.52]
 -/
 
 @[expose] public section
@@ -64,15 +61,19 @@ lemma finiteAxiomatizable_iff_exists_finite_subset :
       by_cases hσ : σ ∈ 𝓕
       · obtain ⟨F, hsub, hfin, hprf⟩ :=
           Compact.finite_provable (h𝓕.symm.le.wk (Axiomatized.by_axm hσ))
-        exact ⟨F, hsub, by simpa using hfin, fun _ ↦ hprf⟩
-      · exact ⟨∅, by simp, by simp, fun h ↦ absurd h hσ⟩
+        use F, hsub, by simpa using hfin, fun _ ↦ hprf
+      · use ∅, by simp, by simp, fun h ↦ absurd h hσ
     choose f hsub hfin hprf using H
     have hsub' : (⋃ σ ∈ 𝓕, f σ) ⊆ T := Set.iUnion₂_subset fun σ _ ↦ hsub σ
-    refine ⟨⋃ σ ∈ 𝓕, f σ, hsub', h𝓕fin.biUnion fun σ _ ↦ hfin σ, Equiv.antisymm_iff.mpr
-      ⟨h𝓕.le.trans (WeakerThan.ofAxm! ?_), Theory.Proof.weakerThan_of_le hsub'⟩⟩
-    intro σ hσ
-    replace hσ : σ ∈ 𝓕 := by simpa using hσ
-    exact Axiomatized.weakening (Set.subset_biUnion_of_mem hσ) (hprf σ hσ)
+    use ⋃ σ ∈ 𝓕, f σ, hsub', h𝓕fin.biUnion fun σ _ ↦ hfin σ
+    apply Equiv.antisymm_iff.mpr
+    and_intros
+    · apply h𝓕.le.trans
+      apply WeakerThan.ofAxm!
+      intro σ hσ
+      replace hσ : σ ∈ 𝓕 := by simpa using hσ
+      exact Axiomatized.weakening (Set.subset_biUnion_of_mem hσ) (hprf σ hσ)
+    · exact Theory.Proof.weakerThan_of_le hsub'
   · rintro ⟨F, _, hfin, heq⟩
     exact ⟨F, hfin, heq⟩
 
@@ -93,7 +94,8 @@ lemma finiteAxiomatizable_iff_exists_finset :
 lemma equiv_singleton_Fconj (F : Finset (Sentence L)) :
     ({F.conj} : Theory L) ≊ (↑F : Theory L) := by
   classical
-  refine Equiv.antisymm_iff.mpr ⟨WeakerThan.ofAxm! ?_, WeakerThan.ofAxm! ?_⟩
+  apply Equiv.antisymm_iff.mpr
+  and_intros <;> apply WeakerThan.ofAxm!
   · rintro σ (rfl : σ = F.conj)
     exact FConj_iff_forall_provable.mpr fun φ hφ ↦ Axiomatized.by_axm hφ
   · intro σ hσ
@@ -138,7 +140,6 @@ lemma not_finiteAxiomatizable_iff :
     exact ⟨hle, fun hle' ↦ h ⟨F, hsub, hfin, Equiv.antisymm_iff.mpr ⟨hle', hle⟩⟩⟩
   · rintro h ⟨F, hsub, hfin, heq⟩
     exact (h F hsub hfin).notWT (Equiv.antisymm_iff.mp heq).1
-
 
 namespace Arithmetic
 

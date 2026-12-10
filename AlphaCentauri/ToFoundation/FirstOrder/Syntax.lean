@@ -120,7 +120,7 @@ lemma subst_q_app (w : Fin n → Semiterm L ξ 0) (s : Semiterm L ξ 0)
 lemma val_subst_congr {M : Type*} [Tarski.Structure L M] {ε : ξ → M} {w w' : Fin n → Semiterm L ξ 0}
     (h : ∀ i, Semiterm.val ![] ε (w i) = Semiterm.val ![] ε (w' i)) (t : Semiterm L ξ n) :
     Semiterm.val ![] ε (Rew.subst w t) = Semiterm.val ![] ε (Rew.subst w' t) := by
-  simp only [Semiterm.val_substs]
+  rw [Semiterm.val_substs, Semiterm.val_substs]
   exact congrArg (Semiterm.val · ε t) (funext h)
 
 lemma rewrite_subst_shift_eq (f : ℕ → SyntacticTerm L) (t : SyntacticTerm L)
@@ -175,7 +175,7 @@ variable, is `Rewriting.free`. -/
 lemma rewriteMap_subst_eq_free (φ : Semiformula L ℕ 1) (h : ¬φ.FVar? m) :
     (@Rew.rewriteMap L ℕ ℕ 0 fun x ↦ if x = m then 0 else x + 1) ▹ (φ/[&m]) =
       Rewriting.free φ := by
-  simp only [← TransitiveRewriting.comp_app]
+  rw [← TransitiveRewriting.comp_app]
   exact Semiformula.rew_eq_of_funEqOn (by simp [Rew.comp_app])
     fun x hx ↦ by simp [Rew.comp_app, ne_of_mem_of_not_mem hx h]
 
@@ -195,12 +195,7 @@ lemma map_rewriteMap_eq_shifts (Γ : Multiset (Semiformula L ℕ 0))
     Γ.map (fun φ ↦ (@Rew.rewriteMap L ℕ ℕ 0 fun x ↦ if x = m then 0 else x + 1) ▹ φ) = Γ⁺ :=
   Multiset.map_congr rfl fun φ hφ ↦ rewriteMap_eq_shift φ (h φ hφ)
 
-/-! ## Free variables of a formula as bound variables of a semisentence
-
-`Semiformula.toSemisentence` turns a formula with `ℕ`-indexed free variables into a semisentence
-whose extra bound variables are those free variables, with the original bound variables placed by
-a caller-supplied substitution `b`.
--/
+/-! ## Free variables of a formula as bound variables of a semisentence -/
 
 /-- The substitution sending the bound variables of `φ` to `b` and the free variables below
 `φ.fvSup` to the remaining bound variables. -/
@@ -231,8 +226,7 @@ lemma eval_toSemisentence [NeZero k] {φ : Semiformula L ℕ k}
   simp [paramSubst, hlt, hv ⟨y, hlt⟩]
 
 /-- `eval_toSemisentence` at `k = 1`, with `b` placing the bound variable at `#0`. -/
-lemma eval_toSemisentence_one (φ : Semiformula L ℕ 1) (x : M)
-    (f : ℕ → M) :
+lemma eval_toSemisentence_one (φ : Semiformula L ℕ 1) (x : M) (f : ℕ → M) :
     M ⊧/(x :> fun i : Fin φ.fvSup ↦ f i) (φ.toSemisentence ![#0]) ↔ φ.Eval ![x] f :=
   eval_toSemisentence ![#0]
     (fun i ↦ by induction i using Fin.cases with | zero => simp | succ i => exact i.elim0)
@@ -240,8 +234,7 @@ lemma eval_toSemisentence_one (φ : Semiformula L ℕ 1) (x : M)
 
 /-- `eval_toSemisentence` at `k = 2`, with `b` placing the two bound variables at `#1`, `#0` (the
 witness-then-bound order). -/
-lemma eval_toSemisentence_two (φ : Semiformula L ℕ 2) (x y : M)
-    (f : ℕ → M) :
+lemma eval_toSemisentence_two (φ : Semiformula L ℕ 2) (x y : M) (f : ℕ → M) :
     M ⊧/(y :> x :> fun i : Fin φ.fvSup ↦ f i) (φ.toSemisentence ![#1, #0]) ↔ φ.Eval ![x, y] f :=
   eval_toSemisentence ![#1, #0]
     (fun i ↦ by
@@ -309,7 +302,7 @@ include hf
 
 lemma Semiterm.encode_rewriteMap (t : Semiterm L ξ n) :
     encode (Rew.rewriteMap f t) = encode t := by
-  simp only [encode_eq_toNat]
+  rw [encode_eq_toNat, encode_eq_toNat]
   induction t with
   | bvar => simp [toNat]
   | fvar => simp [toNat, hf]
@@ -323,16 +316,14 @@ lemma Semiformula.encode_rewriteMap [(k : ℕ) → Encodable (L.Rel k)] (φ : Se
 
 end
 
-/-! ## Notation for a power by a variable exponent
-
-`t ^' n` in the term notation of `“…”`, where `n` is a natural number given by an identifier. It is
-the power of `t` by the numeral `n`, as `t ^' 3` is for a numeral literal.
--/
+/-! ## Notation for a power by a variable exponent -/
 
 namespace BinderNotation
 
 open Semiterm
 
+/-- `t ^' n` in the term notation of `“…”` is the power of `t` by the numeral `n`, a natural number
+given by an identifier. -/
 syntax:70 first_order_term " ^' " ident : first_order_term
 
 macro_rules

@@ -6,8 +6,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 
 /-!
 # Functions on formula codes
-
-Basic operations on codes of formulas and sentences.
 -/
 
 @[expose] public section
@@ -35,36 +33,6 @@ lemma neg_ne_self (hp : IsUFormula L p) : neg L p ≠ p := by
   · rw [neg_all hq]; simp [qqAll, qqExs]
   · rw [neg_ex hq]; simp [qqAll, qqExs]
 
-/-- The shift of free variables does not decrease the code of a formula. -/
-lemma le_shift (hp : IsSemiformula L n p) : p ≤ shift L p := by
-  apply IsSemiformula.pi1_structural_induction (P := fun _ p ↦ p ≤ shift L p)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R v hR hv
-    rw [shift_rel hR hv.isUTerm]
-    simpa [qqRel] using
-      pair_le_pair_right 0 <| pair_le_pair_right k <| pair_le_pair_right R (le_termShiftVec hv)
-  · intro n k R v hR hv
-    rw [shift_nrel hR hv.isUTerm]
-    simpa [qqNRel] using
-      pair_le_pair_right 1 <| pair_le_pair_right k <| pair_le_pair_right R (le_termShiftVec hv)
-  · intro n
-    simp
-  · intro n
-    simp
-  · intro n p q hp hq ihp ihq
-    rw [shift_and hp.isUFormula hq.isUFormula]
-    simpa [qqAnd] using pair_le_pair_right 4 <| pair_le_pair ihp ihq
-  · intro n p q hp hq ihp ihq
-    rw [shift_or hp.isUFormula hq.isUFormula]
-    simpa [qqOr] using pair_le_pair_right 5 <| pair_le_pair ihp ihq
-  · intro n p hp ih
-    rw [shift_all hp.isUFormula]
-    simpa [qqAll] using pair_le_pair_right 6 ih
-  · intro n p hp ih
-    rw [shift_exs hp.isUFormula]
-    simpa [qqExs] using pair_le_pair_right 7 ih
-
 lemma subst_subst_qVec_fvarVec (hZ : IsSemiformula ℒₒᵣ (m + 1) Z) (ht : IsSemiterm ℒₒᵣ 2 t) :
     subst ℒₒᵣ ?[t] (subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) Z) = subst ℒₒᵣ (t ∷ fvarVec m) Z := by
   have h₁ : IsSemitermVec ℒₒᵣ 1 2 (?[t] : V) := by simp [ht]
@@ -79,7 +47,7 @@ lemma subst_subst_qVec_fvarVec (hZ : IsSemiformula ℒₒᵣ (m + 1) Z) (ht : Is
   rw [nth_termSubstVec h₂.isUTerm hi]
   rcases zero_or_succ i with rfl | ⟨i, rfl⟩
   · simp [qVec]
-  · have hi : i < m := by simpa using hi
+  · replace hi : i < m := by simpa using hi
     simp [nth_qVec_succ h₃ hi, nth_fvarVec m i hi]
 
 lemma substs1_subst_qVec (hw : IsSemitermVec L j 0 w)
@@ -94,7 +62,7 @@ lemma substs1_subst_qVec (hw : IsSemitermVec L j 0 w)
   rw [nth_termSubstVec h₂.isUTerm hi]
   rcases zero_or_succ i with rfl | ⟨i, rfl⟩
   · simp [qVec]
-  · have hi : i < j := by simpa using hi
+  · replace hi : i < j := by simpa using hi
     rw [qVec, nth_adjoin_succ, hw.lh, nth_termBShiftVec hw.isUTerm hi,
       termBShift_zero (hw.nth hi), termSubst_eq_self (hw.nth hi) (by simp)]
     simp
@@ -107,14 +75,14 @@ lemma subst_congr (hp : IsSemiformula L m p) {k' w' : V}
   · definability
   · intro m l R v hR hv k k' w w' _ _ _ _ H
     rw [substs_rel hR hv.isUTerm, substs_rel hR hv.isUTerm]
-    simp only [qqRel_inj, true_and]
+    apply congrArg (qqRel l R)
     apply nth_ext' l (by rw [len_termSubstVec hv.isUTerm]) (by rw [len_termSubstVec hv.isUTerm])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
       termSubst_congr (hv.nth hi) H]
   · intro m l R v hR hv k k' w w' _ _ _ _ H
     rw [substs_nrel hR hv.isUTerm, substs_nrel hR hv.isUTerm]
-    simp only [qqNRel_inj, true_and]
+    apply congrArg (qqNRel l R)
     apply nth_ext' l (by rw [len_termSubstVec hv.isUTerm]) (by rw [len_termSubstVec hv.isUTerm])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
@@ -139,33 +107,28 @@ section connective
 attribute [local simp] substs_rel substs_nrel substs_verum substs_falsum substs_and substs_or
   substs_all substs_ex
 
+local macro "cases_uformula " hp:term : tactic =>
+  `(tactic|
+    (rcases ($hp).case with
+        (⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, _, _, rfl⟩ | rfl | rfl | ⟨_, _, _, _, rfl⟩ |
+          ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) <;> simp_all;
+      all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]))
+
 lemma exists_eq_or_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = q₁ ^⋎ q₂) :
     ∃ p₁ p₂, p = p₁ ^⋎ p₂ ∧ subst L w p₁ = q₁ ∧ subst L w p₂ = q₂ := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_and_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = q₁ ^⋏ q₂) :
     ∃ p₁ p₂, p = p₁ ^⋏ p₂ ∧ subst L w p₁ = q₁ ∧ subst L w p₂ = q₂ := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_all_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = ^∀ q) :
     ∃ p₁, p = ^∀ p₁ ∧ subst L (qVec L w) p₁ = q := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_exs_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = ^∃ q) :
     ∃ p₁, p = ^∃ p₁ ∧ subst L (qVec L w) p₁ = q := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_rel_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = ^rel k R v) :
     ∃ v', IsUTermVec L k v' ∧ p = ^rel k R v' ∧ termSubstVec L k w v' = v := by
@@ -174,7 +137,7 @@ lemma exists_eq_rel_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = ^rel k 
   case inl =>
     rw [substs_rel hR hv, qqRel_inj] at h
     obtain ⟨rfl, rfl, rfl⟩ := h
-    exact ⟨v', hv, rfl, rfl⟩
+    use v'
   all_goals simp_all
   all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
 
@@ -185,37 +148,25 @@ lemma exists_eq_nrel_of_subst_eq (hp : IsUFormula L p) (h : subst L w p = ^nrel 
   case inr.inl =>
     rw [substs_nrel hR hv, qqNRel_inj] at h
     obtain ⟨rfl, rfl, rfl⟩ := h
-    exact ⟨v', hv, rfl, rfl⟩
+    use v'
   all_goals simp_all
   all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
 
 lemma exists_eq_or_of_shift_eq (hp : IsUFormula L p) (h : shift L p = q₁ ^⋎ q₂) :
     ∃ p₁ p₂, p = p₁ ^⋎ p₂ ∧ shift L p₁ = q₁ ∧ shift L p₂ = q₂ := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_and_of_shift_eq (hp : IsUFormula L p) (h : shift L p = q₁ ^⋏ q₂) :
     ∃ p₁ p₂, p = p₁ ^⋏ p₂ ∧ shift L p₁ = q₁ ∧ shift L p₂ = q₂ := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_all_of_shift_eq (hp : IsUFormula L p) (h : shift L p = ^∀ q) :
     ∃ p₁, p = ^∀ p₁ ∧ shift L p₁ = q := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 lemma exists_eq_exs_of_shift_eq (hp : IsUFormula L p) (h : shift L p = ^∃ q) :
     ∃ p₁, p = ^∃ p₁ ∧ shift L p₁ = q := by
-  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
-    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩) <;>
-    simp_all
-  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+  cases_uformula hp
 
 end connective
 
@@ -262,7 +213,7 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
       ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
           (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
     exact hor _ _ h₁ h₂ ih₁ ih₂
-  · have h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
+  · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
     have hw : IsSemitermVec L 2 1 (?[^&(g (^∀ p₁)), ^#(0 : V)] : V) :=
       isSemitermVec_fvar_bvar _
     have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁) :=
@@ -272,7 +223,7 @@ lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Pred
         (by simp only [le_sup_iff, f]; right; simp [qqAll])
         (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
     exact hall _ h₁ this
-  · have h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
+  · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
     have hw : IsSemitermVec L 2 1 (?[^&(g (^∃ p₁)), ^#(0 : V)] : V) :=
       isSemitermVec_fvar_bvar _
     have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁) :=
@@ -290,7 +241,7 @@ lemma exists_map_qqConj {f : V → V} [𝚺ᴬ₁-Function₁ f]
   revert hps
   induction ps using adjoin_ISigma1.sigma1_succ_induction
   · definability
-  case nil => intro _; exact ⟨0, by simp [hverum]⟩
+  case nil => intro _; use 0; simp [hverum]
   case adjoin p ps ih =>
     intro hps
     have h₁ : IsSemiformula L n p := by simpa using hps 0 (by simp)
@@ -298,8 +249,11 @@ lemma exists_map_qqConj {f : V → V} [𝚺ᴬ₁-Function₁ f]
       intro i hi
       simpa using hps (i + 1) (by simpa using hi)
     obtain ⟨qs, hlen, hq, hsh⟩ := ih h₂
-    refine ⟨f p ∷ qs, by simp [hlen], fun i hi ↦ ?_, ?_⟩
-    · rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
+    use f p ∷ qs
+    and_intros
+    · simp [hlen]
+    · intro i hi
+      rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
       · simp
       · simpa using hq i (by simpa using hi)
     · rw [qqConj_cons, qqConj_cons, hand p _ h₁.isUFormula (qqConj_semiformula.mpr h₂).isUFormula,
@@ -499,7 +453,8 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.or_iff :
 @[simp]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
     L.IsSemisentence n (^∀ p) ↔ L.IsSemisentence (n + 1) p := by
-  simp only [Language.IsSemisentence, IsSemiformula.all]
+  unfold Language.IsSemisentence
+  rw [IsSemiformula.all]
   apply and_congr_right
   intro hp
   rw [freeVariables_all hp.isUFormula]
@@ -507,7 +462,8 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
 @[simp]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.exs_iff :
     L.IsSemisentence n (^∃ p) ↔ L.IsSemisentence (n + 1) p := by
-  simp only [Language.IsSemisentence, IsSemiformula.exs]
+  unfold Language.IsSemisentence
+  rw [IsSemiformula.exs]
   apply and_congr_right
   intro hp
   rw [freeVariables_exs hp.isUFormula]
@@ -591,7 +547,7 @@ lemma subst_qqAlls {w' : V} (hw : IsSemitermVec L (len w) 0 w) (hp : IsUFormula 
         · obtain ⟨j, rfl⟩ := exists_add_of_le hik
           have hj : j < len w := by simpa [hvl] using hi'
           rw [hvk j hj, termBShift_zero (hw.nth hj), ← h₂ j hj, add_right_comm]
-    rw [qqAlls_succ', ih (by simpa using hp) hvl (fun i hi ↦ hv₁ i hi) hvk, substs_all hp,
+    rw [qqAlls_succ', ih (by simpa using hp) hvl hv₁ hvk, substs_all hp,
       ← qqAlls_succ', hqv]
 
 lemma free_qqAlls (hp : IsUFormula L p) (hl : len w = k + 1)
@@ -703,7 +659,8 @@ lemma substs1_qqExss {t q v r : V} (ht : IsSemiterm ℒₒᵣ 0 t) (hq : IsSemif
   case succ r ih =>
     obtain ⟨v', hv'l, hv'b, hv'r⟩ := exists_vec_bvar_term r t
     have hv'u : IsUTermVec ℒₒᵣ (r + 1) v' := by
-      refine ⟨hv'l.symm, ?_⟩
+      constructor
+      · exact hv'l.symm
       intro i hi
       rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
       · simp [hv'b i hir]
@@ -713,7 +670,7 @@ lemma substs1_qqExss {t q v r : V} (ht : IsSemiterm ℒₒᵣ 0 t) (hq : IsSemif
       intro i hi
       rcases zero_or_succ i with rfl | ⟨i, rfl⟩
       · simp [qVec, hvb 0 (by simp)]
-      · have hi : i < r + 1 := by simpa using hi
+      · replace hi : i < r + 1 := by simpa using hi
         rw [qVec, nth_adjoin_succ, hv'l, nth_termBShiftVec hv'u hi]
         rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
         · simp [hv'b i hir, hvb (i + 1) (by simpa using hir)]
@@ -735,7 +692,7 @@ lemma subst_qqAlls_vec (hw : IsSemitermVec L n m w) (hp : IsUFormula L p)
     obtain ⟨v', hv', hv'₁, hv'₂⟩ := exists_vec_shift hw k
     have hqv : qVec L v' = v := by
       have hl : len (qVec L v') = len v := by rw [len_qVec hv'.isUTerm, hv.lh, add_assoc]
-      refine nth_ext' (len v) hl rfl ?_
+      apply nth_ext' (len v) hl rfl
       intro i hi
       rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
       · rw [nth_qVec_zero, h₁ 0 (by simp)]

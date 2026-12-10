@@ -133,20 +133,20 @@ end Arithmetic
 of `𝗣𝗔` is realized when its set of codes is in the standard system.
 - [Kay91, Lemma 12.2] -/
 theorem «Type».realized_of_mem_standardSystem (Γ : Polarity) (n : ℕ)
-    {Φ : FirstOrder.Type ℒₒᵣ (Fin m) k} {b : Fin m → M}
-    (hΦ : ∀ φ ∈ Φ, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n φ)
-    (hs : Encodable.encode '' Φ ∈ standardSystem M) (hf : Φ.FinitelySatisfied M b) :
-    Φ.Realized M b := by
+    {p : FirstOrder.Type ℒₒᵣ (Fin m) k} {b : Fin m → M}
+    (hp : ∀ φ ∈ p, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n φ)
+    (hs : Encodable.encode '' p ∈ standardSystem M) (hf : p.FinitelySatisfied M b) :
+    p.Realized M b := by
   classical
   obtain ⟨c, hc⟩ := hs
   let U (σ : ArithmeticSemisentence (k + m)) : ArithmeticSemiformula (Fin m) k :=
     Rew.unbindParams ℒₒᵣ k m ▹ σ
   let w : M := matrixToVec fun i ↦
     ⌜(Fin.append (fun i ↦ #i) (fun j : Fin m ↦ &j) i : SyntacticSemiterm ℒₒᵣ k)⌝
-  have hw (σ : ArithmeticSemisentence (k + m)) : subst ℒₒᵣ w ⌜σ⌝ ∈ c ↔ U σ ∈ Φ := by
+  have hw (σ : ArithmeticSemisentence (k + m)) : subst ℒₒᵣ w ⌜σ⌝ ∈ c ↔ U σ ∈ p := by
     rw [← encode_unbindParams, ← mem_codedSet, hc]
     simp [U]
-  have hS : {e : ℕ | ∃ σ, U σ ∈ Φ ∧ ⌜σ⌝ = e} ∈ standardSystem M := by
+  have hS : {e : ℕ | ∃ σ, U σ ∈ p ∧ ⌜σ⌝ = e} ∈ standardSystem M := by
     apply Set.mem_of_eq_of_mem _ <| setOf_mem_standardSystem (m := 0)
       (P := fun e ↦ (ℒₒᵣ).IsSemisentence ((k + m : ℕ) : M) e ∧ subst ℒₒᵣ w e ∈ c) (by definability)
     ext e
@@ -170,10 +170,10 @@ theorem «Type».realized_of_mem_standardSystem (Γ : Polarity) (n : ℕ)
       simp only [Fin.append_left]
       definability
     | right j => simp
-  have hR (x : M) {σ : ArithmeticSemisentence (k + m)} (hσ : U σ ∈ Φ) :
+  have hR (x : M) {σ : ArithmeticSemisentence (k + m)} (hσ : U σ ∈ p) :
       PrenexFormulaSatisfied Γ n (env x) ⌜σ⌝ ↔ (U σ).Eval (fun i ↦ x.[((i : ℕ) : M)]) b := by
     obtain ⟨σ, rfl⟩ : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n σ := by
-      simpa [U] using (hΦ _ hσ).rew (Rew.bindParams ℒₒᵣ k m)
+      simpa [U] using (hp _ hσ).rew (Rew.bindParams ℒₒᵣ k m)
     rw [PrenexFormulaSatisfied.quote_iff σ, ← Semiformula.eval_bindParams,
       Rew.bindParams_app_unbindParams_app]
   obtain ⟨x, hx⟩ := exists_forall_of_setOf_mem_standardSystem hS
@@ -195,8 +195,8 @@ theorem «Type».realized_of_mem_standardSystem (Γ : Polarity) (n : ℕ)
 - [Kay91, Theorem 11.5] -/
 theorem sigmaRecursivelySaturated_of_nonstandard (n : ℕ) :
     SigmaRecursivelySaturated M ℬ[<, ℒₒᵣ] n := by
-  intro k m Φ b hΦ hr hf
-  apply Type.realized_of_mem_standardSystem 𝚺 n hΦ _ hf
+  intro k m p b hp hr hf
+  apply Type.realized_of_mem_standardSystem 𝚺 n hp _ hf
   exact mem_standardSystem_of_computablePred hr
 
 end FFL.FirstOrder

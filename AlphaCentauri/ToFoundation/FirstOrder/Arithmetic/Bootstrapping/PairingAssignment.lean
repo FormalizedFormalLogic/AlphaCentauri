@@ -110,7 +110,7 @@ private lemma phi_iff (C pr : V) :
       pr = ⟪pb, xs⟫ ∧ ∃ bs < C, bs = ⟪b, s⟫ ∧ bs ∈ C) := by
   constructor
   · rintro (⟨a, rfl, h⟩ | ⟨x, b, s, rfl, hC⟩)
-    · left; exact ⟨a, by simp, rfl, h⟩
+    · left; use a; simp [h]
     · have hpb : ppair x b ≤ ⟪ppair x b, x ∷ s⟫ := le_pair_left _ _
       have hxs : x ∷ s ≤ ⟪ppair x b, x ∷ s⟫ := le_pair_right _ _
       right
@@ -118,8 +118,8 @@ private lemma phi_iff (C pr : V) :
         s, (lt_adjoin' x s).le.trans hxs, ppair x b, hpb, rfl, x ∷ s, hxs, rfl, rfl,
         _, lt_of_mem hC, rfl, hC⟩
   · rintro (⟨a, _, rfl, h⟩ | ⟨x, _, b, _, s, _, pb, _, rfl, xs, _, rfl, rfl, bs, _, rfl, hC⟩)
-    · left; exact ⟨a, rfl, h⟩
-    · right; exact ⟨x, b, s, rfl, hC⟩
+    · left; use a
+    · right; use x, b, s; exact ⟨rfl, hC⟩
 
 def blueprint : Fixpoint.Blueprint 0 where
   core := .ofZero
@@ -136,13 +136,13 @@ def construction : Fixpoint.Construction V blueprint where
   monotone := by
     rintro C C' hC _ x (h | ⟨x, b, s, rfl, h⟩)
     · left; exact h
-    · right; exact ⟨x, b, s, rfl, hC h⟩
+    · right; use x, b, s; exact ⟨rfl, hC h⟩
 
 instance : construction.Finite V where
   finite := by
     rintro C v pr (h | ⟨x, b, s, rfl, h⟩)
-    · exact ⟨0, Or.inl h⟩
-    · exact ⟨⟪b, s⟫ + 1, Or.inr ⟨x, b, s, rfl, h, by simp⟩⟩
+    · use 0; exact .inl h
+    · use ⟪b, s⟫ + 1; exact .inr ⟨x, b, s, rfl, h, by simp⟩
 
 def Graph : V → Prop := construction.Fixpoint ![]
 
@@ -173,9 +173,9 @@ lemma graph_ppair : Graph ⟪ppair x b, s⟫ ↔ ∃ s', s = x ∷ s' ∧ Graph 
     · exact absurd ((show ppair x b = a ∧ s = 0 by simpa using h).1 ▸ isPPair_ppair x b) hn
     · rcases show ppair x b = ppair x' b' ∧ s = x' ∷ s' by simpa using h with ⟨h1, rfl⟩
       rcases ppair_inj.mp h1 with ⟨rfl, rfl⟩
-      exact ⟨s', rfl, hs⟩
+      use s'
   · rintro ⟨s', rfl, hs⟩
-    exact graph_case.mpr <| Or.inr ⟨x, b, s', rfl, hs⟩
+    exact graph_case.mpr <| .inr ⟨x, b, s', rfl, hs⟩
 
 lemma graph_exists (a : V) : ∃ s, Graph ⟪a, s⟫ := by
   induction a using ISigma1.sigma1_order_induction
@@ -184,8 +184,10 @@ lemma graph_exists (a : V) : ∃ s, Graph ⟪a, s⟫ := by
     by_cases ha : IsPPair a
     · rcases isPPair_iff.mp ha with ⟨x, b, rfl⟩
       rcases ih b (lt_ppair_right x b) with ⟨s, hs⟩
-      exact ⟨x ∷ s, graph_ppair.mpr ⟨s, rfl, hs⟩⟩
-    · exact ⟨0, (graph_of_not_isPPair ha).mpr rfl⟩
+      use x ∷ s
+      exact graph_ppair.mpr ⟨s, rfl, hs⟩
+    · use 0
+      exact (graph_of_not_isPPair ha).mpr rfl
 
 lemma graph_unique : Graph ⟪a, s₁⟫ → Graph ⟪a, s₂⟫ → s₁ = s₂ := by
   induction a using ISigma1.pi1_order_induction generalizing s₁ s₂

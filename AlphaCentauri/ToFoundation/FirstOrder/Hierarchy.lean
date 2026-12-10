@@ -30,13 +30,7 @@ universe u
 variable {L : Language} [L.LT] {ℬ : Bounding L} {ξ : Type*} {n s : ℕ} {Γ : Polarity}
   {φ ψ : Semiformula L ξ n}
 
-/-! ## Boolean combinations of a class of formulas
-
-`BooleanCombination Γ` is the closure of a predicate `Γ` on formulas, together with the negations
-of its members, under `⋏` and `⋎`.
-
-- [Bek99, §2]
--/
+/-! ## Boolean combinations -/
 
 section
 
@@ -65,7 +59,10 @@ lemma neg_iff : BooleanCombination Γ (∼φ) ↔ BooleanCombination Γ φ := by
     | neg hφ => simpa using pos hφ
     | and _ _ ih₁ ih₂ => simpa using ih₁.or ih₂
     | or _ _ ih₁ ih₂ => simpa using ih₁.and ih₂
-  exact ⟨fun h ↦ by simpa using H h, H⟩
+  constructor
+  · intro h
+    simpa using H h
+  · exact H
 
 lemma mono (h : ∀ {φ}, Γ' φ → BooleanCombination Γ φ) :
     BooleanCombination Γ' φ → BooleanCombination Γ φ := by
@@ -78,11 +75,7 @@ lemma mono (h : ∀ {φ}, Γ' φ → BooleanCombination Γ φ) :
 
 end BooleanCombination
 
-/-! ## Prenex normal form
-
-Every formula is equivalent, in every nonempty structure, to a prenex formula of either polarity
-and of every large enough level.
--/
+/-! ## Prenex normal form -/
 
 namespace Bounding
 
@@ -100,13 +93,17 @@ private lemma of_iff (h : HasPrenexNormalForm.{u} ℬ ψ)
     (H : ∀ (M : Type u) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
       Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) : HasPrenexNormalForm.{u} ℬ φ := by
   obtain ⟨s, hs⟩ := h
-  exact ⟨s, fun Γ s' hs' ↦ (hs Γ s' hs').imp fun _ hχ M _ _ e f ↦
-    (H M e f).trans (hχ M e f)⟩
+  use s
+  intro Γ s' hs'
+  apply (hs Γ s' hs').imp
+  intro _ hχ M _ _ e f
+  exact (H M e f).trans (hχ M e f)
 
-private lemma of_prenex (φ : ℬ.Prenex Γ s ξ n) : HasPrenexNormalForm.{u} ℬ φ.val :=
-  ⟨s + 1, fun Γ' _ hs ↦
-    have ⟨_, ⟨ψ, rfl⟩, H⟩ := φ.val_prenexHierarchy.exists_eval_iff_of_lt Γ' hs
-    ⟨ψ, H⟩⟩
+private lemma of_prenex (φ : ℬ.Prenex Γ s ξ n) : HasPrenexNormalForm.{u} ℬ φ.val := by
+  use s + 1
+  intro Γ' _ hs
+  obtain ⟨_, ⟨ψ, rfl⟩, H⟩ := φ.val_prenexHierarchy.exists_eval_iff_of_lt Γ' hs
+  use ψ, H
 
 private lemma of_closure (h : ℬ.Closure φ) : HasPrenexNormalForm.{u} ℬ φ :=
   of_prenex (Γ := 𝚺) (s := 0) ⟨⟨φ, h⟩⟩
@@ -184,17 +181,21 @@ variable (ℬ) in
 /-- Every formula is `𝚺 s` and `𝚷 s` for some `s`. -/
 lemma Hierarchy.exists_level (φ : Semiformula L ξ n) : ∃ s, ∀ Γ, ℬ.Hierarchy Γ s φ := by
   induction φ using Semiformula.rec' with
-  | hverum | hfalsum | hrel | hnrel => exact ⟨0, by simp⟩
+  | hverum | hfalsum | hrel | hnrel =>
+    use 0
+    simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
     obtain ⟨s, hφ⟩ := ihφ
     obtain ⟨t, hψ⟩ := ihψ
-    exact ⟨max s t, fun Γ ↦ by simp [(hφ Γ).mono (le_max_left s t), (hψ Γ).mono (le_max_right s t)]⟩
+    use max s t
+    intro Γ
+    simp [(hφ Γ).mono (le_max_left s t), (hψ Γ).mono (le_max_right s t)]
   | hall φ ih =>
     obtain ⟨s, h⟩ := ih
-    exact ⟨s + 2, (h 𝚺).pi.accum⟩
+    use s + 2, (h 𝚺).pi.accum
   | hexs φ ih =>
     obtain ⟨s, h⟩ := ih
-    exact ⟨s + 2, (h 𝚷).sigma.accum⟩
+    use s + 2, (h 𝚷).sigma.accum
 
 end Bounding
 
@@ -208,7 +209,7 @@ attribute [grind .] verum falsum rel nrel
 
 /-- A bounded formula sits at every zero level of the arithmetical hierarchy. -/
 @[grind ←]
-theorem hierarchy (h : ℬ[<, L].Closure φ) : ℬ[<, L].Hierarchy Γ 0 φ :=
+lemma hierarchy (h : ℬ[<, L].Closure φ) : ℬ[<, L].Hierarchy Γ 0 φ :=
   .bounded _ _ _ h
 
 @[simp]
@@ -281,18 +282,11 @@ lemma exists_of_all (h : ℬ[<, L].Closure (∀¹ φ)) :
     rename_i ψ _
     obtain rfl := Set.mem_singleton_iff.mp hR
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
-    exact ⟨t, ψ, rfl, hψ⟩
+    use t, ψ, rfl, hψ
 
 end Bounding.Closure
 
-/-! ## The arithmetical hierarchy of a universal closure
-
-`ℬ[<, L].Hierarchy 𝚷 (s + 1)` passes through `Semiformula.univCl`, and every axiom of `𝗣𝗔⁻` is
-`𝚷ᴬ₂`. `ℬ.PrenexBlock Γ` collects the formulas that are a block of `Γ`-quantifiers over a
-`ℬ`-bounded matrix, which `ℬ.PrenexHierarchy Γ 1` does not, as it has exactly one quantifier; every
-axiom of `𝗣𝗔⁻` is such a block of universal quantifiers. `ℬ.PrenexHierarchyLE s` collects the
-prenex `𝚺 m` and `𝚷 m` formulas with `m ≤ s`.
--/
+/-! ## The arithmetical hierarchy of a universal closure -/
 
 namespace Bounding.Hierarchy
 
@@ -434,7 +428,7 @@ namespace Arithmetic.PeanoMinus
 
 open Bounding
 
-theorem prenexBlock : ∀ φ ∈ 𝗣𝗔⁻, ℬ[<, ℒₒᵣ].PrenexBlock 𝚷 φ := by
+lemma prenexBlock : ∀ φ ∈ 𝗣𝗔⁻, ℬ[<, ℒₒᵣ].PrenexBlock 𝚷 φ := by
   rintro φ ⟨⟩
   case equal h =>
     rcases h
@@ -483,7 +477,7 @@ namespace BooleanCombination
 /-- Every Boolean combination of prenex formulas of level `s` lies at level `s + 1` of either
 polarity.
 - [Bek99, §2] -/
-theorem hierarchy_succ (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ)
+lemma hierarchy_succ (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ)
     (Γ' : Polarity) : ℬ[<, L].Hierarchy Γ' (s + 1) φ := by
   induction h with
   | pos hφ => exact hφ.hierarchy.strict_mono Γ' (by omega)
@@ -491,7 +485,7 @@ theorem hierarchy_succ (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) 
   | and _ _ ih₁ ih₂ => exact ih₁.and ih₂
   | or _ _ ih₁ ih₂ => exact ih₁.or ih₂
 
-theorem prenexHierarchy_alt (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ) :
+lemma prenexHierarchy_alt (h : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ) :
     BooleanCombination (ℬ[<, L].PrenexHierarchy Γ.alt s) φ := by
   induction h with
   | pos hφ => simpa using (BooleanCombination.neg hφ.neg)
@@ -502,7 +496,7 @@ theorem prenexHierarchy_alt (h : BooleanCombination (ℬ[<, L].PrenexHierarchy �
 /-- A Boolean combination of prenex formulas of
 level `s` and polarity `Γ` is one of polarity `Γ.alt`, and conversely.
 - [Bek99, §2] -/
-theorem prenexHierarchy_alt_iff : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ ↔
+lemma prenexHierarchy_alt_iff : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ ↔
       BooleanCombination (ℬ[<, L].PrenexHierarchy Γ.alt s) φ :=
   ⟨prenexHierarchy_alt, fun h ↦ by simpa using prenexHierarchy_alt h⟩
 

@@ -81,17 +81,13 @@ lemma Delta1_cast₁ (σ : 𝚫ᴬ₁.Semisentence 1) (h : ℕ ⊧/![a] σ.val) 
 
 end
 
-/-! ## Primitive recursion for truth of `𝚺ᴬ₀` formulas
-
-Truth of a `𝚺ᴬ₀` formula, evaluated in either `List.Vector` or `Fin k → ℕ` argument form, is
-a primitive recursive predicate.
--/
+/-! ## Primitive recursion for truth of bounded formulas -/
 
 section
 
 variable {ξ : Type*} (ε : ξ → ℕ)
 
-/-- The truth of a `𝚺ᴬ₀` formula is primitive recursive in `List.Vector` form.
+/-- The truth of a bounded formula is primitive recursive in `List.Vector` form.
 - [HP98, Theorem 0.35] -/
 lemma bounded_primrec_vec :
     (k : ℕ) → (φ : ArithmeticSemiformula ξ k) → ℬ[<, ℒₒᵣ].Closure φ →
@@ -127,7 +123,7 @@ lemma bounded_primrec_vec :
       (bounded_primrec_vec _ _ hφ).comp Primrec.vector_cons
     simpa [List.Vector.cons_get] using (PrimrecRel.exists_lt' h).comp (term_primrec t) .id
 
-/-- The truth of a `𝚺ᴬ₀` formula is primitive recursive in `Fin k → ℕ` form.
+/-- The truth of a bounded formula is primitive recursive in `Fin k → ℕ` form.
 - [HP98, Theorem 0.35] -/
 @[primrec]
 lemma bounded_primrec {k} {φ : ArithmeticSemiformula ξ k} (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
@@ -162,9 +158,17 @@ lemma PrenexDefinable.exists_of_sigmaZero {R : (Fin k → V) → V → Prop}
   obtain ⟨φ, hφ⟩ := hR
   have h₁ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 0 φ.val :=
     Bounding.PrenexHierarchy.zero_iff.mpr φ.sigma_prop
-  exact ⟨∃¹ φ.val, Bounding.PrenexHierarchy.exs h₁, by intro v; simp [hφ.iff]⟩
+  use ∃¹ φ.val
+  constructor
+  · exact Bounding.PrenexHierarchy.exs h₁
+  · intro v
+    simp [hφ.iff]
 
-private lemma definable_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {R : (Fin k → V) → V → V → Prop}
+section
+
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+
+private lemma definable_exists_pair {R : (Fin k → V) → V → V → Prop}
     (hR : 𝚺ᴬ₀.Definable fun v : Fin (k + 2) → V ↦ R (fun i ↦ v i.succ.succ) (v 0) (v 1)) :
     𝚺ᴬ₀.Definable (k := k + 1) fun w ↦
       ∃ y ≤ w 0, ∃ x ≤ w 0, w 0 = ⟪x, y⟫ ∧ R (fun i ↦ w i.succ) x y := by
@@ -185,15 +189,15 @@ private lemma definable_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {R : (Fin
         R (fun i ↦ (y :> w) i.succ.succ) x ((y :> w) 0))
     (hI.of_iff (by intro w; simp)) #0).of_iff (by intro w; simp)
 
-lemma PrenexDefinable.exists_exists_of_sigmaZero [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {R : (Fin k → V) → V → V → Prop}
+lemma PrenexDefinable.exists_exists_of_sigmaZero {R : (Fin k → V) → V → V → Prop}
     (hR : 𝚺ᴬ₀.Definable fun v : Fin (k + 2) → V ↦ R (fun i ↦ v i.succ.succ) (v 0) (v 1)) :
-    PrenexDefinable 𝚺 1 fun v ↦ ∃ x y, R v x y := by
-  exact (PrenexDefinable.exists_of_sigmaZero
+    PrenexDefinable 𝚺 1 fun v ↦ ∃ x y, R v x y :=
+  (PrenexDefinable.exists_of_sigmaZero
     (R := fun v p ↦ ∃ y ≤ p, ∃ x ≤ p, p = ⟪x, y⟫ ∧ R v x y) (definable_exists_pair hR)).of_iff
-    fun v ↦ ⟨fun ⟨x, y, h⟩ ↦ ⟨⟪x, y⟫, y, le_pair_right x y, x, le_pair_left x y, rfl, h⟩,
+    fun _ ↦ ⟨fun ⟨x, y, h⟩ ↦ ⟨⟪x, y⟫, y, le_pair_right x y, x, le_pair_left x y, rfl, h⟩,
       fun ⟨_, y, _, x, _, _, h⟩ ↦ ⟨x, y, h⟩⟩
 
-lemma PrenexDefinable.exists_exists_exists_of_sigmaZero [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+lemma PrenexDefinable.exists_exists_exists_of_sigmaZero
     {R : (Fin k → V) → V → V → V → Prop} (hR : 𝚺ᴬ₀.Definable fun v : Fin (k + 3) → V ↦
       R (fun i ↦ v i.succ.succ.succ) (v 0) (v 1) (v 2)) :
     PrenexDefinable 𝚺 1 fun v ↦ ∃ x y z, R v x y z := by
@@ -203,6 +207,8 @@ lemma PrenexDefinable.exists_exists_exists_of_sigmaZero [V↓[ℒₒᵣ] ⊧* �
     (R := fun v p t ↦ ∃ y ≤ p, ∃ x ≤ p, p = ⟪x, y⟫ ∧ R v x y t) hS).of_iff
     fun v ↦ ⟨fun ⟨x, y, z, h⟩ ↦ ⟨⟪x, y⟫, z, y, le_pair_right x y, x, le_pair_left x y, rfl, h⟩,
       fun ⟨_, t, y, _, x, _, _, h⟩ ↦ ⟨x, y, t, h⟩⟩
+
+end
 
 /-! ## Case distinctions -/
 

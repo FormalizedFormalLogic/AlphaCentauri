@@ -6,10 +6,10 @@ public import AlphaCentauri.ProvablyTotal.Basic
 public import AlphaCentauri.ProvablyTotal.FastGrowing
 public import AlphaCentauri.ProvablyTotal.Parikh
 public import AlphaCentauri.ProvablyTotal.Parsons
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ToFoundation.Logic.Compact
 public import Foundation.FirstOrder.Tarski.Ultraproduct
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Grzegorczyk

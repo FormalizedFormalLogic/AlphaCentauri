@@ -4,8 +4,6 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax
 
 /-!
 # Substitution and bound variables of term codes
-
-Substitution and bound variables of codes of terms.
 -/
 
 @[expose] public section
@@ -49,7 +47,7 @@ lemma termSubst_zero (ht : IsSemiterm L 0 t) : termSubst L v t = t := by
     simp
   · intro k f ts hf hts ih
     rw [termSubst_func hf hts.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k f)
     apply nth_ext' k (by rw [len_termSubstVec hts.isUTerm]) (by simpa using hts.lh)
     intro i hi
     rw [nth_termSubstVec hts.isUTerm hi]
@@ -65,7 +63,7 @@ lemma termBShift_zero (ht : IsSemiterm L 0 t) : termBShift L t = t := by
     simp
   · intro k f ts hf hts ih
     rw [termBShift_func hf hts.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k f)
     apply nth_ext' k (by rw [len_termBShiftVec hts.isUTerm]) (by simpa using hts.lh)
     intro i hi
     rw [nth_termBShiftVec hts.isUTerm hi]
@@ -127,7 +125,8 @@ lemma IsSemitermVec.exists_cons (hw : IsSemitermVec ℒₒᵣ (m + 1) 0 w) :
     ∃ w₀ w', w = w₀ ∷ w' ∧ IsSemiterm ℒₒᵣ 0 w₀ ∧ IsSemitermVec ℒₒᵣ m 0 w' := by
   rcases nil_or_adjoin w with rfl | ⟨w₀, w', rfl⟩
   · simpa using hw.lh
-  · exact ⟨w₀, w', rfl, IsSemitermVec.cons_iff.mp hw⟩
+  · use w₀, w'
+    exact ⟨rfl, IsSemitermVec.cons_iff.mp hw⟩
 
 /-! ## Congruence of substitution -/
 
@@ -139,7 +138,7 @@ lemma termSubst_congr (ht : IsSemiterm L m t) (H : ∀ i < m, w.[i] = w'.[i]) :
   · intro x; simp
   · intro k f v hf hv ih
     rw [termSubst_func hf hv.isUTerm, termSubst_func hf hv.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k f)
     apply nth_ext' k (by rw [len_termSubstVec hv.isUTerm]) (by rw [len_termSubstVec hv.isUTerm])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi, ih i hi]
@@ -156,19 +155,17 @@ lemma qVec_congr (hw : IsUTermVec L k w) (hw' : IsUTermVec L k' w')
   intro i hi
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp [qVec]
-  · have hi : i < m := by simpa using hi
+  · replace hi : i < m := by simpa using hi
     simp only [qVec, nth_adjoin_succ]
     rw [nth_termBShiftVec hw (lt_of_lt_of_le hi hk), nth_termBShiftVec hw' (lt_of_lt_of_le hi hk'),
       H i hi]
 
 /-! ## Vectors of bound variables -/
 
-/-- The recursion defining `bvarVec`. -/
 def bvarVec.blueprint : PR.Blueprint 1 where
   zero := .mkSigma “y j. y = 0”
   succ := .mkSigma “y ih k j. ∃ b, !qqBvarDef b (j + k) ∧ !concatDef y ih b”
 
-/-- The realization of `bvarVec.blueprint`. -/
 noncomputable def bvarVec.construction : PR.Construction V bvarVec.blueprint where
   zero := fun _ ↦ 0
   succ := fun x k ih ↦ concat ih (^#(x 0 + k))
@@ -233,18 +230,30 @@ lemma exists_vec_bvar_append (w k : V) :
     ∃ v : V, len v = k + len w ∧ (∀ i < k, v.[i] = ^#i) ∧ ∀ j < len w, v.[k + j] = w.[j] := by
   obtain ⟨v, hvl, hv⟩ := sigmaOne_skolem_vec
     (R := fun i y : V ↦ (i < k → y = ^#i) ∧ (k ≤ i → y = w.[i - k])) (by definability)
-    (l := k + len w) (fun i _ ↦ by
+    (l := k + len w) (by
+      intro i _
       by_cases hi : i < k
-      · exact ⟨^#i, fun _ ↦ rfl, fun h ↦ absurd hi (not_lt.mpr h)⟩
-      · exact ⟨w.[i - k], fun h ↦ absurd h hi, fun _ ↦ rfl⟩)
-  exact ⟨v, hvl, fun i hi ↦ (hv i (by simp [lt_of_lt_of_le hi])).1 hi,
-    fun j hj ↦ by simpa using (hv (k + j) (by simpa using hj)).2 (by simp)⟩
+      · use ^#i
+        exact ⟨fun _ ↦ rfl, fun h ↦ absurd hi (not_lt.mpr h)⟩
+      · use w.[i - k]
+        exact ⟨fun h ↦ absurd h hi, fun _ ↦ rfl⟩)
+  use v
+  and_intros
+  · exact hvl
+  · intro i hi
+    exact (hv i (by simp [lt_of_lt_of_le hi])).1 hi
+  · intro j hj
+    simpa using (hv (k + j) (by simpa using hj)).2 (by simp)
 
 /-- The vector `^#0, …, ^#(r - 1), t`. -/
 lemma exists_vec_bvar_term (r t : V) :
     ∃ v, len v = r + 1 ∧ (∀ i < r, v.[i] = ^#i) ∧ v.[r] = t := by
   obtain ⟨v, hvl, hv₁, hvk⟩ := exists_vec_bvar_append (?[t] : V) r
-  exact ⟨v, by simpa using hvl, hv₁, by simpa using hvk 0 (by simp)⟩
+  use v
+  and_intros
+  · simpa using hvl
+  · exact hv₁
+  · simpa using hvk 0 (by simp)
 
 lemma isSemitermVec_fvar_bvar (u : V) : IsSemitermVec L 2 1 (?[^&u, ^#(0 : V)] : V) :=
   IsSemitermVec.adjoin (IsSemitermVec.adjoin (IsSemitermVec.nil _) (by simp)) (by simp)
@@ -279,7 +288,10 @@ lemma termSubstVec_fvarVec_bvarVec (k : V) :
 lemma IsSemitermVec.of_var {L' : Language} [L'.Encodable] [L'.LORDefinable]
     (hw : IsSemitermVec L n m w) (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) :
     IsSemitermVec L' n m w := by
-  refine IsSemitermVec.iff.mpr ⟨hw.lh, fun i hi ↦ ?_⟩
+  apply IsSemitermVec.iff.mpr
+  and_intros
+  · exact hw.lh
+  intro i hi
   have h := hw.nth hi
   rcases hvar i hi with ⟨z, hz⟩ | ⟨x, hx⟩
   · rw [hz] at h
@@ -301,7 +313,7 @@ lemma termSubst_bvarVec_termBShift (k : V) (ht : IsSemiterm L m t) :
   · intro k' f v hf hv ih
     rw [termBShift_func hf hv.isUTerm, termSubst_func hf hv.termBShiftVec.isUTerm,
       termSubst_func hf hv.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k' f)
     apply nth_ext' k' (len_termSubstVec hv.termBShiftVec.isUTerm) (len_termSubstVec hv.isUTerm)
     intro i hi
     rw [nth_termSubstVec hv.termBShiftVec.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
@@ -321,7 +333,7 @@ lemma termBShift_termSubst_bvarVec (k : V) (ht : IsSemiterm L m t) :
       (IsSemitermVec.bvarVec (k := m) (n := m + k) (j := k) (add_comm k m).le).termSubstVec hv
     rw [termSubst_func hf hv.isUTerm, termBShift_func hf hs.isUTerm,
       termSubst_func hf hv.isUTerm]
-    simp only [qqFunc_inj, true_and]
+    apply congrArg (qqFunc k' f)
     apply nth_ext' k' (len_termBShiftVec hs.isUTerm) (len_termSubstVec hv.isUTerm)
     intro i hi
     simp only [nth_termBShiftVec hs.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
@@ -368,8 +380,13 @@ lemma exists_vec_shift (hw : IsSemitermVec L n m w) (k : V) :
     hsub.termSubstVec hw
   have hl : len (termSubstVec L n (bvarVec k m) w) = n := len_termSubstVec hw.isUTerm
   obtain ⟨v, hvl, hv₁, hv₂⟩ := exists_vec_bvar_append (termSubstVec L n (bvarVec k m) w) k
-  refine ⟨v, IsSemitermVec.iff.mpr ⟨by rw [hvl, hl, add_comm], fun i hi ↦ ?_⟩, hv₁, fun j hj ↦ ?_⟩
-  · rcases lt_or_ge i k with hik | hik
+  use v
+  and_intros
+  · apply IsSemitermVec.iff.mpr
+    and_intros
+    · rw [hvl, hl, add_comm]
+    intro i hi
+    rcases lt_or_ge i k with hik | hik
     · rw [hv₁ i hik]
       exact IsSemiterm.bvar.mpr (lt_of_lt_of_le hik le_add_self)
     · obtain ⟨j, rfl⟩ := exists_add_of_le hik
@@ -378,7 +395,9 @@ lemma exists_vec_shift (hw : IsSemitermVec L n m w) (k : V) :
         exact (add_lt_add_iff_left k).mp hi
       rw [hv₂ j (by rw [hl]; exact hj'), nth_termSubstVec hw.isUTerm hj']
       exact hsub.termSubst (hw.nth hj')
-  · rw [hv₂ j (by rw [hl]; exact hj), nth_termSubstVec hw.isUTerm hj]
+  · exact hv₁
+  · intro j hj
+    rw [hv₂ j (by rw [hl]; exact hj), nth_termSubstVec hw.isUTerm hj]
 
 lemma isSemitermVec_of_fvar (n : V) (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) :
     IsSemitermVec L (len w) n w :=
@@ -401,7 +420,7 @@ lemma eq_bvar_zero_of_termSubst_qVec_eq (hw : IsSemitermVec L n m w)
   rcases ht.case with (⟨z, hz, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
   · rcases zero_or_succ z with rfl | ⟨z, rfl⟩
     · rfl
-    · have hz : z < len w := by simpa [hw.lh] using hz
+    · replace hz : z < len w := by simpa [hw.lh] using hz
       rw [termSubst_bvar, qVec, nth_adjoin_succ, nth_termBShiftVec (hw.lh ▸ hw.isUTerm) hz] at h
       exact absurd h (termBShift_ne_bvar_zero (hw.nth (hw.lh ▸ hz)).isUTerm)
   · rw [termSubst_fvar] at h
@@ -427,7 +446,7 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
     rcases zero_or_succ z with rfl | ⟨z, rfl⟩
     · simp only [termSubst_bvar, qVec, nth_adjoin_zero] at h
       exact absurd h.symm (termBShift_ne_bvar_zero hu)
-    · have hz : z < n := by simpa using hz
+    · replace hz : z < n := by simpa using hz
       simp [nth_bvarVec 0 n z hz]
   · intro x u _ _
     simp
@@ -442,7 +461,11 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
     rw [termBShift_func hf' hv', qqFunc_inj] at h
     obtain ⟨rfl, rfl, hvv⟩ := h
     rw [termSubst_func hf hv.isUTerm, termBShift_func hf hρv.isUTerm, qqFunc_inj]
-    refine ⟨rfl, rfl, nth_ext' k hv.lh (by simp [hρv.isUTerm]) fun i hi ↦ ?_⟩
+    and_intros
+    · rfl
+    · rfl
+    apply nth_ext' k hv.lh (by simp [hρv.isUTerm])
+    intro i hi
     rw [nth_termBShiftVec hρv.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
     apply ih i hi v'.[i] (hv'.nth hi)
     simpa [nth_termSubstVec hv.isUTerm hi, nth_termBShiftVec hv' hi] using congrArg (·.[i]) hvv

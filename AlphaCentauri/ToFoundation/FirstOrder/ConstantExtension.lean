@@ -103,16 +103,6 @@ lemma Tarski.Struc.models_lift_iff (N : Tarski.Struc (L.add (Language.constant (
   simp only [lift, eval_substs, Semiformula.eval_lMap]
   exact Iff.rfl
 
-lemma Tarski.Struc.eval_liftParameters_iff (φ : Semiformula L ι k) (e : Fin k → N) :
-    (liftParameters φ).Eval e Empty.elim ↔ φ.Eval (s := N.reduct.struc) e N.cstVal := by
-  have hc : (fun i ↦ Semiterm.val e Empty.elim
-      (cst i : Semiterm (L.add (Language.constant ι)) Empty k)) = N.cstVal := by
-    funext i
-    exact congrArg (Tarski.Structure.func _) (funext fun j ↦ j.elim0)
-  rw [liftParameters, eval_rew]
-  simp only [Function.comp_def, Rew.rewrite_bvar, Rew.rewrite_fvar, Semiformula.eval_lMap,
-    Semiterm.val_bvar, hc]
-
 end
 
 end
@@ -136,8 +126,7 @@ def dominatingTerm (k : ℕ) : ℕ → ClosedSemiterm ℒₒᵣ k
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 lemma valb_le_valb_dominatingTerm {n : ℕ} {t : ClosedSemiterm ℒₒᵣ k}
-  (ht : Encodable.encode t < n) (e : Fin k → M)
-  : t.valb e ≤ (dominatingTerm k n).valb e := by
+    (ht : Encodable.encode t < n) (e : Fin k → M) : t.valb e ≤ (dominatingTerm k n).valb e := by
   induction n with
   | zero => simp at ht
   | succ n ih =>
@@ -164,9 +153,9 @@ lemma reduct_eq :
   have : Tarski.Structure.One ℒₒᵣ (ModelOfSatEq sat) := ⟨rfl⟩
   have : Tarski.Structure.Add ℒₒᵣ (ModelOfSatEq sat) := ⟨fun _ _ ↦ rfl⟩
   have : Tarski.Structure.Mul ℒₒᵣ (ModelOfSatEq sat) := ⟨fun _ _ ↦ rfl⟩
-  have : Tarski.Structure.Eq ℒₒᵣ (ModelOfSatEq sat) := ⟨by
-    intro _ _;
-    simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq, Matrix.fun_eq_vec_two]⟩
+  have : Tarski.Structure.Eq ℒₒᵣ (ModelOfSatEq sat) :=
+    ⟨fun _ _ ↦ by
+      simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq, Matrix.fun_eq_vec_two]⟩
   have : Tarski.Structure.LT ℒₒᵣ (ModelOfSatEq sat) := ⟨fun _ _ ↦ iff_of_eq rfl⟩
   standardModel_unique _ _
 

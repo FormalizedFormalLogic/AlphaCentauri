@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.Axiomatizability.ISigma.Finite
 public import AlphaCentauri.Reflection.ISigma
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 public import Foundation.ProvabilityLogic.Classification.General
 public import Foundation.ProvabilityLogic.Classification.Truth

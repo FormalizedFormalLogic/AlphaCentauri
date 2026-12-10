@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
 public import Foundation.FirstOrder.Arithmetic.Definability.Absoluteness
 
 /-! # Models of arithmetic agreeing up to an element

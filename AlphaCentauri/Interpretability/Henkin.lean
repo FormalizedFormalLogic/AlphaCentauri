@@ -6,7 +6,7 @@ public import AlphaCentauri.Bootstrapping.Proof.Deduction
 public import AlphaCentauri.Interpretability.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Incompleteness.Second
-public import AlphaCentauri.ToFoundation.ProvabilityLogic.ProvabilityAbstraction
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 
 /-!
 # Henkin interpretations

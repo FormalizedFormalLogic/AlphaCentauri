@@ -5,8 +5,6 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hier
 
 /-!
 # Substitution and prenex decompositions of formula codes
-
-Substitution and prenex decompositions on codes of formulas in the arithmetical hierarchy.
 -/
 
 @[expose] public section
@@ -29,8 +27,8 @@ lemma IsUFormula.rel_cases (h : IsUFormula ℒₒᵣ (^rel k r v)) :
   obtain ⟨hr, hv⟩ := IsUFormula.rel.mp h
   rcases Arithmetic.isRel_iff_LOR.mp hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     obtain ⟨a, b, ha, hb, rfl⟩ := IsUTermVec.two_iff.mp hv
-  · exact Or.inl ⟨a, b, ha, hb, rfl⟩
-  · exact Or.inr ⟨a, b, ha, hb, rfl⟩
+  · left; use a, b; exact ⟨ha, hb, rfl⟩
+  · right; use a, b; exact ⟨ha, hb, rfl⟩
 
 lemma IsUFormula.nrel_cases (h : IsUFormula ℒₒᵣ (^nrel k r v)) :
     (∃ t u, IsUTerm ℒₒᵣ t ∧ IsUTerm ℒₒᵣ u ∧ ^nrel k r v = t ^≠ u) ∨
@@ -38,8 +36,8 @@ lemma IsUFormula.nrel_cases (h : IsUFormula ℒₒᵣ (^nrel k r v)) :
   obtain ⟨hr, hv⟩ := IsUFormula.nrel.mp h
   rcases Arithmetic.isRel_iff_LOR.mp hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     obtain ⟨a, b, ha, hb, rfl⟩ := IsUTermVec.two_iff.mp hv
-  · exact Or.inl ⟨a, b, ha, hb, rfl⟩
-  · exact Or.inr ⟨a, b, ha, hb, rfl⟩
+  · left; use a, b; exact ⟨ha, hb, rfl⟩
+  · right; use a, b; exact ⟨ha, hb, rfl⟩
 
 lemma IsSemiterm.of_termBShift (ht : IsUTerm ℒₒᵣ t)
     (h : IsSemiterm ℒₒᵣ (n + 1) (Bootstrapping.termBShift ℒₒᵣ t)) : IsSemiterm ℒₒᵣ n t :=
@@ -291,9 +289,11 @@ lemma IsPrenexHierarchy.of_subst
     obtain ⟨q, hq, hqs⟩ := h
     cases Γ
     · obtain ⟨p₁, rfl, hp₁⟩ := exists_eq_exs_of_subst_eq hp.isUFormula hq
-      exact ⟨p₁, rfl, ih hw.qVec (IsSemiformula.exs.mp hp) (hp₁ ▸ hqs)⟩
+      use p₁
+      exact ⟨rfl, ih hw.qVec (IsSemiformula.exs.mp hp) (hp₁ ▸ hqs)⟩
     · obtain ⟨p₁, rfl, hp₁⟩ := exists_eq_all_of_subst_eq hp.isUFormula hq
-      exact ⟨p₁, rfl, ih hw.qVec (IsSemiformula.all.mp hp) (hp₁ ▸ hqs)⟩
+      use p₁
+      exact ⟨rfl, ih hw.qVec (IsSemiformula.all.mp hp) (hp₁ ▸ hqs)⟩
 
 /-! ## Prenex `𝚺` classes with an internal index -/
 

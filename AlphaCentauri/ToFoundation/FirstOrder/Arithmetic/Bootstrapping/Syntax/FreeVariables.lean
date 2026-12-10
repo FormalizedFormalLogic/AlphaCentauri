@@ -5,8 +5,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 
 /-!
 # Free variables of coded terms and formulas
-
-The free variables of coded terms and formulas.
 -/
 
 @[expose] public section

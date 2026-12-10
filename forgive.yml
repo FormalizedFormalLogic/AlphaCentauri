@@ -65,12 +65,6 @@ declaration:
   FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_computable_nonstandard_model_IOpen
-  FFL.FirstOrder.Arithmetic.delta0Overspill:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.delta0Overspill
-  FFL.FirstOrder.Arithmetic.not_computable_add_of_delta0Overspill:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.not_computable_add_of_delta0Overspill
   FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_embedding_models_IOpen

@@ -262,8 +262,17 @@ end
 /-- Every nonstandard model of $\mathsf{I}\Delta_0$ satisfies overspill for $\Delta_0$ formulas
 and the standard cut.
 - [Kay91, Theorem 11.8] -/
-axiom delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
-    Delta0Overspill M
+lemma delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
+    Delta0Overspill M := by
+  intro P hP h
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚺 0 :=
+    InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺 ▸ inferInstance
+  obtain ⟨c, hc, hP⟩ := overspill_definablePred (natCastProperEndExtension M) 𝚺 0
+    (P := fun c ↦ ∀ x ≤ c, P x) (by definability) <| by
+      intro n x hx
+      obtain ⟨m, rfl⟩ := eq_nat_of_le_nat hx
+      exact h m
+  use ⟨c, isNonstandardElement_iff_not_mem_range.mpr hc⟩
 
 /-! ## Cuts -/
 

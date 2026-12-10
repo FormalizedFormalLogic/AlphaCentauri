@@ -12,9 +12,9 @@ public import Mathlib.FieldTheory.KummerPolynomial
 public import Mathlib.NumberTheory.Padics.Hensel
 
 /-!
-# Non-provability of Fermat's Last Theorem in $\mathsf{IOpen}$
+# Non-provability of Fermat's Last Theorem in `𝗜𝗢𝗽𝗲𝗻`
 
-$\mathsf{IOpen}$ does not prove Fermat's Last Theorem or its Case I.
+`𝗜𝗢𝗽𝗲𝗻` does not prove Fermat's Last Theorem or its Case I.
 
 - [She64]
 - [Smi92b]
@@ -30,15 +30,15 @@ namespace Arithmetic
 variable {n : ℕ}
 
 open Tarski.Structure in
-/-- A model of $\mathsf{ZR}$ with a solution of $x^n + y^n = z^n$ for which $x y z$ leaves a
-non-zero remainder modulo $n$ embeds into a model of $\mathsf{IOpen}$ refuting Case I of Fermat's
-Last Theorem for exponent $n$.
+/-- A model of `ZRing` with a solution of `x ^ n + y ^ n = z ^ n` for which `x * y * z` leaves a
+non-zero remainder modulo `n` embeds into a model of `𝗜𝗢𝗽𝗲𝗻` refuting Case I of Fermat's
+Last Theorem for exponent `n`.
 - [Wil78, Lemma 3.2] -/
 lemma not_provable_fermatLastTheoremCaseOne_IOpen_of_models_ZRing {M : Type} [ORingStructure M]
     [M↓[ℒₒᵣ] ⊧* ZRing] {r : ℕ} (hr₀ : 0 < r) (hr : r < n) {x y z w : M}
     (h : x ^ n + y ^ n = z ^ n) (hxyz : x * y * z = w * n + r) :
     𝗜𝗢𝗽𝗲𝗻 ⊬ fermatLastTheoremCaseOne n := by
-  obtain ⟨W, _, hW, ⟨Θ⟩⟩ := exists_embedding_models_IOpen M
+  obtain ⟨W, _, hW, ⟨Θ⟩⟩ := exists_models_IOpen_embedding_of_models_ZRing M
   intro hp
   have hC : ∀ a b c : W, a ^ n + b ^ n = c ^ n → (n : W) ∣ a * b * c := by
     simpa [models_iff, fermatLastTheoremCaseOne, numeral_eq_natCast] using
@@ -86,7 +86,7 @@ private lemma not_evalb_fermatLastTheorem_of_pow_add_pow {R : Type*} [CommRing R
       (h.trans (hpow ⟨c, hc⟩).symm)
   all_goals assumption
 
-/-- $\mathsf{IOpen}$ does not prove Fermat's Last Theorem for any exponent $n \ge 3$.
+/-- `𝗜𝗢𝗽𝗲𝗻` does not prove Fermat's Last Theorem for any exponent `3 ≤ n`.
 - [She64]
 - [Smi92b, Introduction]
 - [DAq05, §2] -/
@@ -164,8 +164,8 @@ private lemma exists_padicInt_pow_seven_eq :
   · simpa [sub_eq_zero] using hy
   · exact (PadicInt.norm_lt_one_iff_dvd _).mp (hy₄.trans (by norm_num))
 
-/-- $\mathsf{IOpen}$ does not prove Case I of Fermat's Last Theorem for exponent $7$: some model of
-$\mathsf{IOpen}$ has $x^7 + y^7 = z^7$ with $x y z \equiv 6 \pmod 7$.
+/-- `𝗜𝗢𝗽𝗲𝗻` does not prove Case I of Fermat's Last Theorem for exponent `7`: some model of
+`𝗜𝗢𝗽𝗲𝗻` has `x ^ 7 + y ^ 7 = z ^ 7` with `x * y * z ≡ 6 [MOD 7]`.
 - [Smi92b, Question 5.1]
 - [Wil78, Lemma 3.2] -/
 theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
@@ -268,7 +268,7 @@ theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
   · rw [Nonneg.natCast_foundation, Nonneg.natCast_foundation]
     exact Subtype.ext hxyz
 
-/-- $\mathsf{IOpen}$ does not prove Case I of Fermat's Last Theorem for some exponent $n \ge 3$.
+/-- `𝗜𝗢𝗽𝗲𝗻` does not prove Case I of Fermat's Last Theorem for some exponent `3 ≤ n`.
 - [Smi92b, Question 5.1] -/
 theorem exists_not_provable_fermatLastTheoremCaseOne_IOpen :
     ∃ n : ℕ, 3 ≤ n ∧ 𝗜𝗢𝗽𝗲𝗻 ⊬ Arithmetic.fermatLastTheoremCaseOne n := by

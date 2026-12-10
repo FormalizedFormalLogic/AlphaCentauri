@@ -51,38 +51,38 @@ noncomputable def pre₃ (d : V) : V := π₁ (π₂ (π₂ (sndIdx d)))
 /-- The first component of the last pair stored by `andIntro`, i.e. its first child `dp`. -/
 noncomputable def pre₄ (d : V) : V := π₁ (π₂ (π₂ (π₂ (sndIdx d))))
 
-/-- The $\Sigma_1$ graph of `tag`. -/
+/-- The `𝚺ᴬ₁` graph of `tag`. -/
 def tagGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “t d. ∃ r, !sndIdxDef r d ∧ !pi₁Def t r”
 
-/-- The $\Sigma_1$ graph of `last₁`. -/
+/-- The `𝚺ᴬ₁` graph of `last₁`. -/
 def last₁Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ !pi₂Def a r”
 
-/-- The $\Sigma_1$ graph of `last₂`. -/
+/-- The `𝚺ᴬ₁` graph of `last₂`. -/
 def last₂Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ ∃ q, !pi₂Def q r ∧ !pi₂Def a q”
 
-/-- The $\Sigma_1$ graph of `last₃`. -/
+/-- The `𝚺ᴬ₁` graph of `last₃`. -/
 def last₃Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ ∃ q, !pi₂Def q r ∧
     ∃ q', !pi₂Def q' q ∧ !pi₂Def a q'”
 
-/-- The $\Sigma_1$ graph of `last₄`. -/
+/-- The `𝚺ᴬ₁` graph of `last₄`. -/
 def last₄Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ ∃ q, !pi₂Def q r ∧
     ∃ q', !pi₂Def q' q ∧ ∃ q'', !pi₂Def q'' q' ∧ !pi₂Def a q''”
 
-/-- The $\Sigma_1$ graph of `pre₂`. -/
+/-- The `𝚺ᴬ₁` graph of `pre₂`. -/
 def pre₂Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ ∃ q, !pi₂Def q r ∧ !pi₁Def a q”
 
-/-- The $\Sigma_1$ graph of `pre₃`. -/
+/-- The `𝚺ᴬ₁` graph of `pre₃`. -/
 def pre₃Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ ∃ q, !pi₂Def q r ∧
     ∃ q', !pi₂Def q' q ∧ !pi₁Def a q'”
 
-/-- The $\Sigma_1$ graph of `pre₄`. -/
+/-- The `𝚺ᴬ₁` graph of `pre₄`. -/
 def pre₄Graph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a d. ∃ r, !sndIdxDef r d ∧ ∃ q, !pi₂Def q r ∧
     ∃ q', !pi₂Def q' q ∧ ∃ q'', !pi₂Def q'' q' ∧ !pi₁Def a q''”
@@ -197,7 +197,7 @@ noncomputable def nodeCutRank (d ih : V) : V :=
     max (max (znth ih (pre₃ d)) (znth ih (last₃ d))) (formulaComplexity L (pre₂ d) + 1)
   else 0
 
-/-- The $\Sigma_1$ graph of `nodeCutRank`. -/
+/-- The `𝚺ᴬ₁` graph of `nodeCutRank`. -/
 noncomputable def nodeCutRankGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “r d ih. (∃ t, !tagGraph t d ∧ t = 2 ∧ ∃ p, !pre₄Graph p d ∧ ∃ q, !last₄Graph q d ∧
       ∃ rp, !znthDef rp ih p ∧ ∃ rq, !znthDef rq ih q ∧ !max.dfn r rp rq) ∨
@@ -232,7 +232,7 @@ noncomputable def cutRankConstruction : PR.Construction V (cutRankBlueprint L) w
 /-- The primitive-recursive history of cut ranks through the internal code `d`. -/
 noncomputable def cutRankSeq (d : V) : V := (cutRankConstruction L).result ![] d
 
-/-- The $\Sigma_1$ graph of `cutRankSeq`. -/
+/-- The `𝚺ᴬ₁` graph of `cutRankSeq`. -/
 noncomputable def cutRankSeqGraph : 𝚺ᴬ₁.Semisentence 2 := (cutRankBlueprint L).resultDef
 
 /-- The primitive-recursive cut rank assigned to an internal proof code: one more than the greatest
@@ -241,7 +241,7 @@ complexity of a formula cut on in `d`, and `0` when `d` cuts on nothing.
 - [Bus98, Ch. I §2.4] -/
 noncomputable def cutRank (d : V) : V := znth (cutRankSeq L d) d
 
-/-- The $\Sigma_1$ graph of `cutRank`. -/
+/-- The `𝚺ᴬ₁` graph of `cutRank`. -/
 noncomputable def cutRankGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “r d. ∃ s, !(cutRankBlueprint L).resultDef s d ∧ !znthDef r s d”
 

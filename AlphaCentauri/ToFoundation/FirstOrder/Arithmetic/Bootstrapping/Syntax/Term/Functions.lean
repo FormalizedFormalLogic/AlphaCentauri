@@ -186,7 +186,7 @@ lemma bvarVec_zero (j : V) : bvarVec j 0 = 0 := by
 lemma bvarVec_succ (j k : V) : bvarVec j (k + 1) = concat (bvarVec j k) (^#(j + k)) := by
   simp [bvarVec, bvarVec.construction]
 
-/-- The $\Sigma_1$ graph of `bvarVec`, with argument order `(y, j, k)`. -/
+/-- The `𝚺ᴬ₁` graph of `bvarVec`, with argument order `(y, j, k)`. -/
 def _root_.FFL.FirstOrder.Arithmetic.bvarVecDef : 𝚺ᴬ₁.Semisentence 3 :=
   bvarVec.blueprint.resultDef |>.rew (Rew.subst ![#0, #2, #1])
 

@@ -108,7 +108,7 @@ lemma mem_negDomSet_iff {d m x : V} :
   simp only [mem_under_iff]
 
 variable (L) in
-/-- The $\Sigma_1$ graph of `negDomSet`; argument order `(t, d, m)`, `t = negDomSet d m`. -/
+/-- The `𝚺ᴬ₁` graph of `negDomSet`; argument order `(t, d, m)`, `t = negDomSet d m`. -/
 noncomputable def negDomSetGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “y d m. (∀ z ∈' y, ∃ i < m, ∃ fi, !qqFvarDef fi i ∧ ∃ s, !(substs1Graph L) s fi d ∧
       !(negGraph L) z s) ∧

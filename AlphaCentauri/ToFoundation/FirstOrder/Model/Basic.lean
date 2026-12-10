@@ -59,7 +59,7 @@ end Tarski.Structure.Embedding
 
 section
 
-/-- `ι` is $\Gamma$-elementary: every formula of $\Gamma$ takes the same truth value at elements of
+/-- `ι` is `Γ`-elementary: every formula of `Γ` takes the same truth value at elements of
 `M` as at their images.
 - [Kay91, §2.2]
 - [HP98, Definition IV.1.17] -/
@@ -129,7 +129,7 @@ lemma IsElementary.modelsTheory [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
     (h : IsElementary (fun {_} _ ↦ True) ι) [N↓[L] ⊧* T] : M↓[L] ⊧* T :=
   ⟨fun σ hσ ↦ (h.models_iff σ).mp <| Semantics.ModelsSet.models _ hσ⟩
 
-/-- A $\Gamma$-elementary substructure: an embedding of `M` into `N` which is $\Gamma$-elementary.
+/-- A `Γ`-elementary substructure: an embedding of `M` into `N` which is `Γ`-elementary.
 - [Kay91, §2.2] -/
 structure ElementarySubstructureOn (Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop)
     (M : Type u) (N : Type v) [Tarski.Structure L M] [Tarski.Structure L N] where
@@ -143,7 +143,7 @@ abbrev ElementarySubstructure (M : Type u) (N : Type v) [Tarski.Structure L M]
     [Tarski.Structure L N] :=
   ElementarySubstructureOn (L := L) (fun {_} _ ↦ True) M N
 
-/-- A proper $\Gamma$-elementary substructure: a $\Gamma$-elementary substructure which is not
+/-- A proper `Γ`-elementary substructure: a `Γ`-elementary substructure which is not
 surjective. -/
 structure ProperElementarySubstructureOn (Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop)
     (M : Type u) (N : Type v) [Tarski.Structure L M] [Tarski.Structure L N]
@@ -177,7 +177,7 @@ instance : CoeFun (M ≺ₑ[L; Γ] N) (fun _ ↦ M → N) := ⟨fun e ↦ e.emb�
 namespace ElementarySubstructureOn
 
 variable (M Γ) in
-/-- The identity $\Gamma$-elementary substructure. -/
+/-- The identity `Γ`-elementary substructure. -/
 @[refl]
 protected def refl : M ≼ₑ[L; Γ] M where
   emb := .refl L M
@@ -186,7 +186,7 @@ protected def refl : M ≼ₑ[L; Γ] M where
 @[simp]
 lemma refl_apply (x : M) : ElementarySubstructureOn.refl M Γ x = x := rfl
 
-/-- The composition of $\Gamma$-elementary substructures. -/
+/-- The composition of `Γ`-elementary substructures. -/
 @[trans]
 protected def trans (e₁ : M ≼ₑ[L; Γ] N) (e₂ : N ≼ₑ[L; Γ] K) : M ≼ₑ[L; Γ] K where
   emb := e₁.emb.trans e₂.emb
@@ -196,8 +196,8 @@ protected def trans (e₁ : M ≼ₑ[L; Γ] N) (e₂ : N ≼ₑ[L; Γ] K) : M �
 lemma trans_apply (e₁ : M ≼ₑ[L; Γ] N) (e₂ : N ≼ₑ[L; Γ] K) (x : M) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
 
-/-- A $\Gamma$-elementary substructure is $\Gamma'$-elementary for every $\Gamma'$ contained in
-$\Gamma$. -/
+/-- A `Γ`-elementary substructure is `Γ'`-elementary for every `Γ'` contained in
+`Γ`. -/
 def mono (e : M ≼ₑ[L; Γ] N) (h : ∀ {n : ℕ} {φ : Semiformula L ℕ n}, Γ' φ → Γ φ) :
     M ≼ₑ[L; Γ'] N where
   emb := e.emb
@@ -205,8 +205,8 @@ def mono (e : M ≼ₑ[L; Γ] N) (h : ∀ {n : ℕ} {φ : Semiformula L ℕ n}, 
 
 end ElementarySubstructureOn
 
-/-- A proper $\Gamma$-elementary substructure is proper $\Gamma'$-elementary for every $\Gamma'$
-contained in $\Gamma$. -/
+/-- A proper `Γ`-elementary substructure is proper `Γ'`-elementary for every `Γ'`
+contained in `Γ`. -/
 def ProperElementarySubstructureOn.mono (e : M ≺ₑ[L; Γ] N)
     (h : ∀ {n : ℕ} {φ : Semiformula L ℕ n}, Γ' φ → Γ φ) : M ≺ₑ[L; Γ'] N where
   toElementarySubstructureOn := e.toElementarySubstructureOn.mono h
@@ -275,8 +275,8 @@ lemma eval_ex_iff_of_witness {n : ℕ} {χ : Semiformula L ℕ (n + 1)} {e : Fin
   · rintro ⟨x, hx⟩
     use ι x, (h x).mpr hx
 
-/-- The Tarski–Vaught test for prenex formulas: `ι` is elementary for the prenex $\Sigma_m$ and
-$\Pi_m$ formulas, `m ≤ s`, when bounded formulas are absolute along `ι` and every prenex $\Pi_m$
+/-- The Tarski–Vaught test for prenex formulas: `ι` is elementary for the prenex `𝚺 m` and
+`𝚷 m` formulas, `m ≤ s`, when bounded formulas are absolute along `ι` and every prenex `𝚷 m`
 formula, `m < s`, with parameters from `S` and a witness in `M` has a witness in `S`.
 - [HP98, Lemma IV.1.19] -/
 theorem IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
@@ -559,7 +559,7 @@ protected def trans (e₁ : M ⊆ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) : M ⊆ₑ
 lemma trans_apply (e₁ : M ⊆ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) (x : M) : e₁.trans e₂ x = e₂ (e₁ x) :=
   rfl
 
-/-- An end extension is a $\Delta_0$-elementary substructure.
+/-- An end extension is a `𝚺ᴬ₀`-elementary substructure.
 - [Kay91, Theorem 2.7]
 - [HP98, Fact IV.1.3(4)] -/
 def toElementarySubstructureOn : M ≼ₑ[L; fun {_} φ ↦ ℬ.Closure φ] N where
@@ -567,7 +567,7 @@ def toElementarySubstructureOn : M ≼ₑ[L; fun {_} φ ↦ ℬ.Closure φ] N wh
   isElementary hφ v f := (Bounding.bounded_absolute e.emb hφ v f).symm
 
 include e in
-/-- A theory all of whose members are $\Pi_1$ sentences holds in `M` as soon as it holds in an end
+/-- A theory all of whose members are `𝚷ᴬ₁` sentences holds in `M` as soon as it holds in an end
 extension of `M`.
 - [HP98, Remark IV.1.18, Remark IV.1.21(2)] -/
 theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarchy 𝚷 1 σ)
@@ -581,7 +581,7 @@ theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarch
     Eval.of_eq h (funext (·.elim0)) (funext (·.elim))
 
 include e in
-/-- A $\Pi_1$-axiomatizable theory holds in `M` as soon as it holds in an end extension of `M`.
+/-- A `𝚷ᴬ₁`-axiomatizable theory holds in `M` as soon as it holds in an end extension of `M`.
 - [HP98, Remark IV.1.18, Remark IV.1.21(2)] -/
 theorem models_of_Pi1Axiomatizable [Nonempty M] [Nonempty N]
     (hT : Axiomatizable (ℬ.Hierarchy 𝚷 1) T) [N↓[L] ⊧* T] : M↓[L] ⊧* T := by
@@ -614,7 +614,7 @@ end
 
 /-! ## Types -/
 
-/-- A $k$-type of `L` with parameters indexed by `ξ`: a set of formulas in `k` variables, whose
+/-- A `k`-type of `L` with parameters indexed by `ξ`: a set of formulas in `k` variables, whose
 free variables are the parameters.
 - [Kay91, §8.1] -/
 abbrev _root_.FFL.FirstOrder.Type (L : Language) (ξ : Type*) (k : ℕ) := Set (Semiformula L ξ k)
@@ -803,7 +803,7 @@ def RecursivelySaturated : Prop :=
   ∀ (k m : ℕ) (Φ : FirstOrder.Type L (Fin m) k) (b : Fin m → M),
     Φ.IsRecursive → Φ.FinitelySatisfied M b → Φ.Realized M b
 
-/-- Every finitely satisfied recursive type over `M` of prenex $\Sigma_n$ formulas with finitely
+/-- Every finitely satisfied recursive type over `M` of prenex `𝚺 n` formulas with finitely
 many parameters is realized in `M`.
 - [Kay91, §11.2] -/
 def SigmaRecursivelySaturated (ℬ : Bounding L) (n : ℕ) : Prop :=

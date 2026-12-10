@@ -6,7 +6,7 @@ public import AlphaCentauri.Reflection.ISigma
 /-!
 # Leivant–Ono theorem
 
-$\mathsf{I}\Sigma_n$ as $\mathsf{EA}$ with uniform reflection.
+`𝗜𝚺 n` as `𝗘𝗔` with uniform reflection.
 
 - [AB05, Theorem 154]
 - [Bek05, Theorem 7]
@@ -20,8 +20,8 @@ open FFL.Entailment
 
 variable {n : ℕ}
 
-/-- A model of `𝗘𝗔` and of uniform prenex $\Pi_{n + 2}$ reflection for `𝗘𝗔` satisfies induction
-for prenex $\Sigma_n$ formulas.
+/-- A model of `𝗘𝗔` and of uniform prenex `𝚷ᴬ_[n + 2]` reflection for `𝗘𝗔` satisfies induction
+for prenex `𝚺ᴬ_[n]` formulas.
 - [Bek05, Theorem 7] -/
 lemma models_succInd_of_uniformReflection_ElementaryArithmetic {V : Type} [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] [V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2)] 𝗘𝗔]
@@ -49,8 +49,8 @@ lemma models_succInd_of_uniformReflection_ElementaryArithmetic {V : Type} [ORing
   simp only [hψ] at h
   simpa using h (by simpa using h₀) (by simpa using hs)
 
-/-- $\mathsf{EA}$ together with the uniform reflection principle of $\mathsf{EA}$ for prenex
-$\Pi_{n + 2}$ formulas proves $\mathsf{I}\Sigma_n$.
+/-- `𝗘𝗔` together with the uniform reflection principle of `𝗘𝗔` for prenex
+`𝚷ᴬ_[n + 2]` formulas proves `𝗜𝚺 n`.
 - [AB05, Theorem 154]
 - [Bek05, Theorem 7] -/
 theorem ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi (n : ℕ) :
@@ -69,8 +69,8 @@ theorem ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi (n :
       rintro _ ⟨_, ⟨φ, rfl⟩, rfl⟩
       exact models_succInd_of_uniformReflection_ElementaryArithmetic φ
 
-/-- For $n \ge 1$, $\mathsf{EA}$ together with the uniform reflection principle of $\mathsf{EA}$ for
-prenex $\Pi_{n + 2}$ formulas proves $\mathsf{I}\Sigma_1$.
+/-- For `1 ≤ n`, `𝗘𝗔` together with the uniform reflection principle of `𝗘𝗔` for
+prenex `𝚷ᴬ_[n + 2]` formulas proves `𝗜𝚺₁`.
 - [AB05, Theorem 154]
 - [Bek05, Theorem 7] -/
 theorem ISigma1_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi (hn : 1 ≤ n) :
@@ -85,15 +85,15 @@ lemma provable_union_uniformReflectionOn_Pi_ElementaryArithmetic {s : ℕ} (hn :
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (by omega) hφ
 
-/-- For $n \ge 1$, $\mathsf{I}\Sigma_n$ proves $\mathsf{EA}$ together with the uniform reflection
-principle of $\mathsf{EA}$ for prenex $\Pi_{n + 1}$ formulas.
+/-- For `1 ≤ n`, `𝗜𝚺 n` proves `𝗘𝗔` together with the uniform reflection
+principle of `𝗘𝗔` for prenex `𝚷ᴬ_[n + 1]` formulas.
 - [Bek05, Theorem 7] -/
 theorem ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma (hn : 1 ≤ n) :
     𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] 𝗘𝗔 ⪯ 𝗜𝚺 n :=
   WeakerThan.ofAxm! (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic hn (by omega))
 
-/-- For $n \ge 1$, $\mathsf{I}\Sigma_n$ is equivalent to $\mathsf{EA}$ together with the uniform
-reflection principle of $\mathsf{EA}$ for prenex $\Pi_{n + 2}$ formulas.
+/-- For `1 ≤ n`, `𝗜𝚺 n` is equivalent to `𝗘𝗔` together with the uniform
+reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ_[n + 2]` formulas.
 - [AB05, Theorem 154]
 - [Bek05, Theorem 7] -/
 theorem ISigma_equiv_uniformReflection_ElementaryArithmetic (hn : 1 ≤ n) :

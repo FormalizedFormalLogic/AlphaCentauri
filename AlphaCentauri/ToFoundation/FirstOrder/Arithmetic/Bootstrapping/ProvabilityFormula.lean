@@ -77,7 +77,7 @@ lemma val_subst_numeral (φ : Semiformula V ℒₒᵣ 1) (z : V) :
     (φ.subst ![𝕹 z] : Formula V ℒₒᵣ).val = substNumeral φ.val z := by
   simp [substNumeral]
 
-/-- A standard $\Sigma_1$ formula with one parameter internally implies its own provability at
+/-- A standard `𝚺ᴬ₁` formula with one parameter internally implies its own provability at
 every numeral. -/
 lemma tprovable_imp_provabilityFormula_subst [𝗜𝚺₁ ⪯ T] (ψ : 𝚺ᴬ₁.Semisentence 1) (z : V) :
     T.internalize V ⊢ (⌜ψ.val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 z] 🡒
@@ -104,7 +104,7 @@ lemma tprovable_imp_provabilityFormula_subst [𝗜𝚺₁ ⪯ T] (ψ : 𝚺ᴬ�
     cl_prover [h₂, h₃];
   simpa [provabilityFormula, val_subst_numeral, substNumeral, Sentence.quote_eq] using h₄
 
-/-- Every internal prenex $\Sigma_1$ sentence internally implies its own provability. -/
+/-- Every internal prenex `𝚺ᴬ₁` sentence internally implies its own provability. -/
 theorem tprovable_imp_provabilityFormula_of_sigma1 [𝗜𝚺₁ ⪯ T] (φ : Formula V ℒₒᵣ)
     (hφ : IsPrenexHierarchy 𝚺 1 φ.val) (hs : φ.shift = φ) :
     T.internalize V ⊢ φ 🡒 provabilityFormula T φ.val := by

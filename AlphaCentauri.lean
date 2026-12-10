@@ -168,6 +168,7 @@ public import AlphaCentauri.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.Reflection.Provability.LocalReflectionConservativity
 public import AlphaCentauri.Reflection.Provability.Relativized
+public import AlphaCentauri.Reflection.UniformReflection.FastGrowing
 public import AlphaCentauri.Reflection.UniformReflection.FiniteAxiomatization
 public import AlphaCentauri.Reflection.UniformReflection.Induction
 public import AlphaCentauri.Reflection.UniformReflection.Internal
@@ -221,7 +222,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.LocallyDelta0
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential.Bit
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function

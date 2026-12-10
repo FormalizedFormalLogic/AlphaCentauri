@@ -24,7 +24,7 @@ namespace FFL.FirstOrder.Arithmetic
 open Semiformula
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-/-- The elements of `M` defined by a $\Sigma_k$ formula without parameters.
+/-- The elements of `M` defined by a `𝚺ᴬ_[k]` formula without parameters.
 - [HP98, Definition IV.1.32] -/
 abbrev sigmaDefinableElements (k : ℕ) (M : Type*) [ORingStructure M] : Set M :=
   definableElementsOver (∅ : Set M) (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
@@ -37,7 +37,7 @@ lemma mem_sigmaDefinableElements_iff {k : ℕ} {a : M} : a ∈ sigmaDefinableEle
     fun _ _ h ↦ h.rew _).trans
     ⟨fun ⟨φ, hφ, h⟩ ↦ ⟨.mkSigma φ hφ, h⟩, fun ⟨φ, h⟩ ↦ ⟨φ.val, φ.sigma_prop, h⟩⟩
 
-/-- An element defined uniquely from definable elements by a $\Sigma_k$ formula is definable. -/
+/-- An element defined uniquely from definable elements by a `𝚺ᴬ_[k]` formula is definable. -/
 lemma mem_sigmaDefinableElements_of_unique {k m : ℕ} (hk : 1 ≤ k)
     (ψ : 𝚺ᴬ_[k].Semisentence (m + 1)) {v : Fin m → M} (hv : ∀ i, v i ∈ sigmaDefinableElements k M)
     {a : M} (ha : ∀ x, M ⊧/(x :> v) ψ.val ↔ x = a) :
@@ -62,7 +62,7 @@ lemma mem_sigmaDefinableElements_of_unique {k m : ℕ} (hk : 1 ≤ k)
       simp [← ha x, hv₀, hw]
 
 /-- The least witness of a formula with parameters is defined by a formula whose parameters are
-among those of the formula, and which is $\Sigma_{j+1}$ if the formula is $\Pi_j$. -/
+among those of the formula, and which is `𝚺ᴬ_[j + 1]` if the formula is `𝚷ᴬ_[j]`. -/
 lemma exists_defining_formula_of_least [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ} {φ : ArithmeticSemiformula ℕ (n + 1)}
     {e : Fin n → M} {f : ℕ → M} {x : M} (hx : φ.Eval (x :> e) f)
     (hmin : ∀ y < x, ¬φ.Eval (y :> e) f) :
@@ -103,8 +103,8 @@ lemma exists_defining_formula_of_least [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ}
     · rintro rfl
       exact ⟨hx, hmin⟩
 
-/-- A $\Pi_j$ formula with parameters among the $\Sigma_{j+1}$-definable elements and a witness
-has a least witness, and it is $\Sigma_{j+1}$-definable. -/
+/-- A `𝚷ᴬ_[j]` formula with parameters among the `𝚺ᴬ_[j + 1]`-definable elements and a witness
+has a least witness, and it is `𝚺ᴬ_[j + 1]`-definable. -/
 lemma exists_least_mem_sigmaDefinableElements [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ}
     (φ : 𝚷ᴬ_[j].Semiformula ℕ (n + 1)) {e : Fin n → M} {f : ℕ → M}
     (he : ∀ i, e i ∈ sigmaDefinableElements (j + 1) M)
@@ -220,12 +220,12 @@ open Bootstrapping
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- `x` is the element defined by the code `c`: `c` codes the matrix of a prenex $\Pi_j$ formula
+/-- `x` is the element defined by the code `c`: `c` codes the matrix of a prenex `𝚷ᴬ_[j]` formula
 in one variable, and `x` is the first component of the least element satisfying it. -/
 def DefinesElement (j : ℕ) (c x : V) : Prop :=
   ∃ p, π₁ p = x ∧ PrenexSatisfied 𝚷 j (p ∷ 0) c ∧ ∀ q < p, ¬PrenexSatisfied 𝚷 j (q ∷ 0) c
 
-/-- The $\Sigma_{j+1}$ definition of `DefinesElement j`. -/
+/-- The `𝚺ᴬ_[j + 1]` definition of `DefinesElement j`. -/
 noncomputable def definesElementDef : (j : ℕ) → 𝚺ᴬ_[j + 1].Semisentence 2
   | 0 => .mkSigma “c x. ∃ p, !pi₁Def x p ∧ (∃ e, !adjoinDef e p 0 ∧ !boundedSatisfied.sigma e c) ∧
       ∀ q < p, ∃ e, !adjoinDef e q 0 ∧ ¬!boundedSatisfied.pi e c”
@@ -256,7 +256,7 @@ lemma DefinesElement.unique {c x x' : V} (h : DefinesElement j c x)
       exact hmin' p h hp
   rfl
 
-/-- Every $\Sigma_{j+1}$-definable element of a model of $\mathsf{I}\Sigma_{j+1}$ is defined by a
+/-- Every `𝚺ᴬ_[j + 1]`-definable element of a model of `𝗜𝚺 (j + 1)` is defined by a
 standard code. -/
 lemma exists_definesElement [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] {x : V}
     (hx : x ∈ sigmaDefinableElements (j + 1) V) : ∃ c : ℕ, DefinesElement j (c : V) x := by
@@ -294,7 +294,7 @@ lemma exists_definesElement [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] {x : V}
   · exact hp
   · exact hmin
 
-/-- In a nonstandard model of $\mathsf{I}\Sigma_{j+1}$ the $\Sigma_{j+1}$-definable elements are
+/-- In a nonstandard model of `𝗜𝚺 (j + 1)` the `𝚺ᴬ_[j + 1]`-definable elements are
 bounded.
 - [HP98, Lemma IV.1.37] -/
 theorem exists_bound_sigmaDefinableElements [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] (a : NonstandardElement V) :
@@ -314,7 +314,7 @@ theorem exists_bound_sigmaDefinableElements [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1
 
 end code
 
-/-- The definable elements refute $\mathsf{B}\Sigma_{j+1}$ once one of them is nonstandard.
+/-- The definable elements refute `𝗕𝚺 (j + 1)` once one of them is nonstandard.
 - [HP98, Lemma IV.1.41] -/
 theorem sigmaDefinableElements.not_models_BSigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (a : NonstandardElement M)
     (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M) :
@@ -349,7 +349,7 @@ theorem sigmaDefinableElements.not_models_BSigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
   exact hne <| hx.unique hx'
 
 
-/-- A model of `𝗣𝗔` with a nonstandard $\Sigma_1$-definable element.
+/-- A model of `𝗣𝗔` with a nonstandard `𝚺ᴬ₁`-definable element.
 - [HP98, Observation IV.1.31] -/
 theorem exists_model_nonstandard_sigmaDefinableElement :
     ∃ (M : Type) (_ : ORingStructure M) (_ : M↓[ℒₒᵣ] ⊧* 𝗣𝗔),

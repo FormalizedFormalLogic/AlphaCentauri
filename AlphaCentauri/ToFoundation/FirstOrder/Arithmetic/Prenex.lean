@@ -45,7 +45,7 @@ def contract : {Γ : Polarity} → {s n : ℕ} →
       (Rew.subst (#1 :> #0 :> fun i ↦ #i.succ.succ))).pi
 
 /-- The conjunction of two prenex formulas of the same polarity and level, with the two
-existential quantifiers at each $\Sigma$ level merged by pairing. -/
+existential quantifiers at each `𝚺` level merged by pairing. -/
 def pairAnd : {Γ : Polarity} → {s n : ℕ} →
     ℬ[<, ℒₒᵣ].Prenex Γ s ξ n → ℬ[<, ℒₒᵣ].Prenex Γ s ξ n → ℬ[<, ℒₒᵣ].Prenex Γ s ξ n
   | _, 0, _, φ, ψ => φ ⋏ ψ
@@ -55,7 +55,7 @@ def pairAnd : {Γ : Polarity} → {s n : ℕ} →
   | 𝚷, _ + 1, _, φ, ψ => (pairAnd φ.piInv ψ.piInv).pi
 
 /-- The disjunction of two prenex formulas of the same polarity and level, with the two
-universal quantifiers at each $\Pi$ level merged by pairing. -/
+universal quantifiers at each `𝚷` level merged by pairing. -/
 def pairOr : {Γ : Polarity} → {s n : ℕ} →
     ℬ[<, ℒₒᵣ].Prenex Γ s ξ n → ℬ[<, ℒₒᵣ].Prenex Γ s ξ n → ℬ[<, ℒₒᵣ].Prenex Γ s ξ n
   | _, 0, _, φ, ψ => φ ⋎ ψ
@@ -64,7 +64,7 @@ def pairOr : {Γ : Polarity} → {s n : ℕ} →
     (contract (pairOr (φ.piInv.rew (Rew.subst (#0 :> fun i ↦ #i.succ.succ)))
       (ψ.piInv.rew (Rew.subst (#1 :> fun i ↦ #i.succ.succ))))).pi
 
-/-- The existential quantification of a prenex $\Sigma_{s + 1}$ formula, with its two outermost
+/-- The existential quantification of a prenex `𝚺 (s + 1)` formula, with its two outermost
 existential quantifiers merged by pairing. -/
 def pairExs {s n : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) ξ (n + 1)) : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) ξ n :=
   (contract φ.sigmaInv).sigma
@@ -162,8 +162,8 @@ namespace Arithmetic
 
 variable {Γ Γ' : Polarity} {m n : ℕ} (T : ArithmeticTheory) [𝗕𝚺m ⪯ T]
 
-/-- Over $\mathsf{B}\Sigma_m$, every $\Gamma'_m$ sentence is equivalent to a prenex $\Gamma_n$
-sentence if $\Gamma = \Gamma'$ and $m \leq n$, or if $m < n$. -/
+/-- Over `𝗕𝚺 m`, every `Γ'ᴬ_[m]` sentence is equivalent to a prenex `Γ n`
+sentence if `Γ = Γ'` and `m ≤ n`, or if `m < n`. -/
 lemma exists_prenexHierarchy_provable_iff (σ : Γ'ᴬ_[m].Sentence)
     (hn : Γ = Γ' ∧ m ≤ n ∨ m < n) : ∃ ψ : ℬ[<, ℒₒᵣ].Prenex Γ n Empty 0, T ⊢ σ.val 🡘 ψ.val := by
   obtain ⟨φ, hφ⟩ := exists_prenex_of_hierarchy T σ.polarity_prop;

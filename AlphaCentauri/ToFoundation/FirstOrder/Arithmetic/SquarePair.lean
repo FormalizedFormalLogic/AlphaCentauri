@@ -3,9 +3,9 @@ module
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
 /-!
-# The pairing $(x + y)^2 + x$
+# The pairing `(x + y) ^ 2 + x`
 
-The pairing function $(x + y)^2 + x$ in models of $\mathsf{PA}^-$.
+The pairing function `(x + y) ^ 2 + x` in models of `𝗣𝗔⁻`.
 -/
 
 @[expose] public section
@@ -16,7 +16,7 @@ open scoped FFL.FirstOrder.Arithmetic
 
 variable {V : Type*} [ORingStructure V]
 
-/-- The pairing $(x + y)^2 + x$. -/
+/-- The pairing `(x + y) ^ 2 + x`. -/
 def squarePair (x y : V) : V := (x + y) * (x + y) + x
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {x y x' y' : V}

@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bootstrapping.Syntax.Formula.Bounded
 
 /-!
-# Iterated connectives and quantifiers in models of $\mathsf{EA}$
+# Iterated connectives and quantifiers in models of `𝗘𝗔`
 
-Iterated quantifiers on codes of formulas in models of $\mathsf{EA}$.
+Iterated quantifiers on codes of formulas in models of `𝗘𝗔`.
 -/
 
 @[expose] public section

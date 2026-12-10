@@ -5,6 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Definability.Absoluteness
 public import Foundation.FirstOrder.LK.Completeness
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import AlphaCentauri.Calculus.Induction.Basic
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Schemata
 
 /-!
 # Provably total functions
@@ -76,7 +77,7 @@ structure ProvablyTotalVia (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ)
   defined : HierarchySymbol.DefinedFunction (V := ℕ) f φ
   total : T ⊢ isProvablyTotal φ
 
-/-- `f` is `T`-provably total: some $\Sigma_1$ formula witnesses `T.ProvablyTotalVia f`.
+/-- `f` is `T`-provably total: some `𝚺ᴬ₁` formula witnesses `T.ProvablyTotalVia f`.
 - [HP98, Definition I.1.51, Definition IV.3.1]
 - [AB05, §10.2] -/
 def ProvablyTotal (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ) : Prop :=
@@ -90,7 +91,7 @@ lemma graph_iff (h : T.ProvablyTotalVia f φ) {v : Fin (k + 1) → ℕ} :
 lemma mono (h : T.ProvablyTotalVia f φ) (hT : T ⪯ U) : U.ProvablyTotalVia f φ :=
   ⟨h.defined, hT.pbl h.total⟩
 
-/-- Provable totality depends only on the $\Pi_2$ consequences of the theory.
+/-- Provable totality depends only on the `𝚷ᴬ₂` consequences of the theory.
 - [AB05, §10.2] -/
 lemma of_Pi2 (h : T.ProvablyTotalVia f φ)
     (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) :
@@ -113,11 +114,11 @@ lemma leastGraph_iff (h : T.ProvablyTotalVia f φ) {v : Fin (k + 1) → ℕ} :
   simp [h.graph_iff]
   omega
 
-/-- Over a theory containing `𝗟𝚺1`, the `∃` form of totality implies the stronger `∃!` form
+/-- Over a theory containing `𝗟𝚺₁`, the `∃` form of totality implies the stronger `∃!` form
 stating that the least witness of `φ` exists and is unique in every model of `T`.
 - [HP98, Lemma IV.3.4] -/
-lemma exists_unique [𝗟𝚺1 ⪯ T] (h : T.ProvablyTotalVia f φ) : T ⊢ uniqueTotalitySentence φ := by
-  have : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗟𝚺1) inferInstance inferInstance;
+lemma exists_unique [𝗟𝚺₁ ⪯ T] (h : T.ProvablyTotalVia f φ) : T ⊢ uniqueTotalitySentence φ := by
+  have : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗟𝚺₁) inferInstance inferInstance;
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗣𝗔⁻) inferInstance inferInstance;
   have : 𝗟𝚺⁺1 ⪯ T := (LSigma_equiv_LBroadSigma 1).symm.le.trans inferInstance;
   apply Arithmetic.complete.{0};
@@ -154,7 +155,7 @@ namespace ProvablyTotal
 lemma mono (h : T.ProvablyTotal f) (hT : T ⪯ U) : U.ProvablyTotal f :=
   have ⟨_, h⟩ := h; ⟨_, h.mono hT⟩
 
-/-- Provable totality depends only on the $\Pi_2$ consequences of the theory.
+/-- Provable totality depends only on the `𝚷ᴬ₂` consequences of the theory.
 - [AB05, §10.2] -/
 lemma of_Pi2 (h : T.ProvablyTotal f)
     (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) : U.ProvablyTotal f :=
@@ -173,9 +174,9 @@ lemma comp (hg : T.ProvablyTotal g) (hh : ∀ i, T.ProvablyTotal (h i)) :
 
 end
 
-/-- Over a theory containing `𝗟𝚺1`, the `∃` form of totality implies the stronger `∃!` form.
+/-- Over a theory containing `𝗟𝚺₁`, the `∃` form of totality implies the stronger `∃!` form.
 - [HP98, Lemma IV.3.4] -/
-lemma exists_unique [𝗟𝚺1 ⪯ T] (h : T.ProvablyTotal f) :
+lemma exists_unique [𝗟𝚺₁ ⪯ T] (h : T.ProvablyTotal f) :
     ∃ φ, T.ProvablyTotalVia f φ ∧ T ⊢ uniqueTotalitySentence φ :=
   have ⟨_, h⟩ := h; ⟨_, h, h.exists_unique⟩
 

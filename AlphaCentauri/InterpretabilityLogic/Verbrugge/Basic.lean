@@ -39,7 +39,7 @@ instance : CoeFun (Model κ α) (fun M ↦ M.World → α → Prop) := ⟨fun M 
 
 /-- `≺` is transitive and conversely well-founded, and each `≺[w]` relates `≺`-successors of `w`
 to nonempty sets of `≺`-successors of `w`, is quasi-reflexive and quasi-transitive, contains
-$u \mathrel{≺[w]} \{v\}$ whenever $w ≺ u ≺ v$, and is monotone.
+`u ≺[w] {v}` whenever `w ≺ u ≺ v`, and is monotone.
 
 - [JMMV20, Definition 3.1]
 - [Ver92]
@@ -216,8 +216,8 @@ namespace Veltman.Model
 
 variable {κ α : Type*} [Nonempty κ] {M : Model κ α}
 
-/-- The generalised Veltman model on the frame of `M` in which $u \mathrel{≺[w]} V$ holds when
-every element of $V$ is a `≺`-successor of `w` and $u \mathrel{≺[w]} v$ in `M` for some $v ∈ V$.
+/-- The generalised Veltman model on the frame of `M` in which `u ≺[w] V` holds when
+every element of `V` is a `≺`-successor of `w` and `u ≺[w] v` in `M` for some `v ∈ V`.
 
 - [JMMV20, Theorem 3.2]
 - [Mas20, §9]
@@ -304,8 +304,8 @@ namespace Verbrugge.Model
 
 variable {κ α : Type*} [Nonempty κ] (M : Model κ α)
 
-/-- If $w ≺ x ≺ u ≺[w] V$ and every element of $V$ has a `≺`-successor in $Z$, then
-$u \mathrel{≺[x]} Z'$ for some $Z' \subseteq Z$.
+/-- If `w ≺ x ≺ u ≺[w] V` and every element of `V` has a `≺`-successor in `Z`, then
+`u ≺[x] Z'` for some `Z' ⊆ Z`.
 
 - [MV20, §2.4]
 -/
@@ -313,12 +313,12 @@ class HasP₀ : Prop where
   exists_subset_of_rel_rel_s {w x u : M.World} {V Z : Set M.World} :
     w ≺ x → x ≺ u → u ≺[w] V → (∀ v ∈ V, ∃ z ∈ Z, v ≺ z) → ∃ Z' ⊆ Z, u ≺[x] Z'
 
-/-- The family of sets $C \subseteq \mathrm{R}[x]$ meeting every $Z$ with $u \mathrel{≺[x]} Z$. -/
+/-- The family of sets `C ⊆ {y | x ≺ y}` meeting every `Z` with `u ≺[x] Z`. -/
 def choiceSets (x u : M.World) : Set (Set M.World) :=
   {C | (∀ y ∈ C, x ≺ y) ∧ ∀ Z, u ≺[x] Z → (Z ∩ C).Nonempty}
 
-/-- If $w ≺ x ≺ u ≺[w] V$, then every choice set $C$ has $U \subseteq V$ with $x \mathrel{≺[w]} U$
-and $\mathrm{R}[U] \subseteq C$.
+/-- If `w ≺ x ≺ u ≺[w] V`, then every choice set `C` has `U ⊆ V` with `x ≺[w] U`
+and `∀ y ∈ U, ∀ z, y ≺ z → z ∈ C`.
 
 - [MV20, §2.5]
 - [JMMV20, §4.2]
@@ -328,8 +328,8 @@ class HasR : Prop where
     w ≺ x → x ≺ u → u ≺[w] V → ∀ C ∈ M.choiceSets x u,
       ∃ U ⊆ V, x ≺[w] U ∧ ∀ y ∈ U, ∀ z, y ≺ z → z ∈ C
 
-/-- If $u \mathrel{≺[w]} V$, then there is $V' \subseteq V$ with $u \mathrel{≺[w]} V'$ such that no
-$≺$-successor of an element of $V'$ has $y \mathrel{≺[w]} V$.
+/-- If `u ≺[w] V`, then there is `V' ⊆ V` with `u ≺[w] V'` such that no
+`≺`-successor of an element of `V'` has `y ≺[w] V`.
 
 - [MV20, §3]
 - [JMMV20, §6.4]
@@ -471,7 +471,7 @@ lemma isPlay_singleton {a : M.VeltmanWorld} {x : M.World} (hx : x ≺ a.world) (
 
 open Classical in
 /-- The world over `u` whose strategy for the world of `a` is `τ` and whose strategy for each
-`≺`-predecessor `x` of the world of `a` continues that of `a` after $\{u\}$. -/
+`≺`-predecessor `x` of the world of `a` continues that of `a` after `{u}`. -/
 noncomputable def successor (a : M.VeltmanWorld) (hu : a.world ≺ u)
     (hτ : M.IsStrategy a.world u τ) : M.VeltmanWorld where
   world := u

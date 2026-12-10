@@ -26,8 +26,7 @@ def Below (P : V → Prop) (γ : V) : Prop := ∀ δ, NF δ → Lt δ γ → P �
 def Progressive (P : V → Prop) : Prop := ∀ γ, NF γ → Below P γ → P γ
 
 /-- The Gentzen jump of `P`: `jump P β` states that `Below P γ` implies
-`Below P (γ + ω ^ β)` for every normal form `γ` with `γ + ω ^ β` in normal form.
-- [Som95, Lemma 4.4] -/
+`Below P (γ + ω ^ β)` for every normal form `γ` with `γ + ω ^ β` in normal form. -/
 def jump (P : V → Prop) (β : V) : Prop :=
   ∀ γ, NF γ → NF (addTerm γ β 1) → Below P γ → Below P (addTerm γ β 1)
 
@@ -63,8 +62,7 @@ lemma below_addTerm [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1]
     · rw [addTerm_add_one]
       exact hadm _ (by simp)
 
-/-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`.
-- [Som95, Lemma 4.4] -/
+/-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`. -/
 lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P)
     (h : Progressive P) : Progressive (jump P) := by
   intro β hβ ih γ hγ hadm hb δ hδ hlt

@@ -11,7 +11,7 @@ public import AlphaCentauri.Calculus.Induction.Basic
 /-!
 # Finite axiomatizability of `𝗜𝚺 n`
 
-`𝗜𝚺 n` is finitely axiomatizable for `n ≥ 1`.
+`𝗜𝚺 n` is finitely axiomatizable for `1 ≤ n`.
 
 ## References
 
@@ -38,7 +38,7 @@ assignment coded by `&1`, and `prenexSatisfied 𝚺 (n + 1)` holds of the code `
 noncomputable def indFormula (n : ℕ) : ArithmeticSemiformula ℕ 1 :=
   “x. ∃ ev, !adjoinDef.val ev x &1 ∧ !(prenexSatisfied' 𝚺 n).val ev &0”
 
-/-- The induction formula is $\Sigma_{n + 1}$.
+/-- The induction formula is `𝚺ᴬ_[n + 1]`.
 - [HP98, Theorem I.2.52] -/
 @[simp]
 lemma hierarchy_indFormula : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1) (indFormula n) := by
@@ -56,7 +56,7 @@ noncomputable def collFormula (n : ℕ) : ArithmeticSemiformula ℕ 2 :=
   “x y. ∃ ev₀, !adjoinDef.val ev₀ x &1 ∧
     ∃ ev, !adjoinDef.val ev y ev₀ ∧ !(prenexSatisfied' 𝚺 n).val ev &0”
 
-/-- The collection formula is $\Sigma_{n + 1}$.
+/-- The collection formula is `𝚺ᴬ_[n + 1]`.
 - [HP98, Theorem I.2.52] -/
 @[simp]
 lemma hierarchy_collFormula : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1) (collFormula n) := by
@@ -191,7 +191,7 @@ private lemma exists_assignment_eval_collFormula (φ : ℬ[<, ℒₒᵣ].Prenex 
     obtain ⟨ev, hadj⟩ := read_adjoinTotal hM y ev₀;
     exact ⟨ev₀, hadj₀, ev, hadj, (H hadj₀ hadj).mpr h⟩;
 
-/-- A model of the finite theory satisfies induction for $\Sigma_{n + 1}$ prenex formulas.
+/-- A model of the finite theory satisfies induction for `𝚺ᴬ_[n + 1]` prenex formulas.
 - [HP98, Theorem I.2.52] -/
 lemma succ_induction_prenex (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1) (f : ℕ → M)
     (zero : φ.val.Eval ![0] f)
@@ -203,7 +203,7 @@ lemma succ_induction_prenex (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1) (
   exact (hg x).mp <| (models_succInd_iff _).mp hInd g ((hg 0).mpr zero)
     (fun y hy ↦ (hg (y + 1)).mpr (succ y ((hg y).mp hy))) x;
 
-/-- A model of the finite theory satisfies collection for $\Sigma_{n + 1}$ prenex formulas.
+/-- A model of the finite theory satisfies collection for `𝚺ᴬ_[n + 1]` prenex formulas.
 - [HP98, Theorem I.2.52] -/
 lemma collection_prenex (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2) (f : ℕ → M) (a : M)
     (h : ∀ x < a, ∃ y, φ.val.Eval ![x, y] f) : ∃ b, ∀ x < a, ∃ y < b, φ.val.Eval ![x, y] f := by
@@ -256,7 +256,7 @@ private lemma exists_prenex_of_zero {k : ℕ} {Γ : Polarity} (φ : Γᴬ_[0].Se
 
 include n in
 private lemma models_ISigmaZero : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
-  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ 0 := models_IBroadSigma_of (n := n) (exists_prenex_of_zero (Γ := 𝚺))
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₀ := models_IBroadSigma_of (n := n) (exists_prenex_of_zero (Γ := 𝚺))
   inferInstance
 
 private lemma models_BPi : ∀ j ≤ n, M↓[ℒₒᵣ] ⊧* 𝗕𝚷 j := by
@@ -301,7 +301,7 @@ theorem finiteAxiomatizableBy (n : ℕ) :
     FiniteAxiomatizableBy (𝗜𝚺 (n + 1)) (finiteAxiomatization n) :=
   ⟨finiteAxiomatization_finite, (finiteAxiomatization_equiv n).symm⟩
 
-/-- For `n ≥ 1`, `𝗜𝚺 n` is finitely axiomatizable.
+/-- For `1 ≤ n`, `𝗜𝚺 n` is finitely axiomatizable.
 - [HP98, Theorem I.2.52] -/
 theorem finiteAxiomatizable (n : ℕ) (hn : 1 ≤ n) : FiniteAxiomatizable (𝗜𝚺 n) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩

@@ -9,9 +9,9 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
 
 /-!
-# The axioms of $\mathsf{PA}^-$ as false blocks
+# The axioms of `𝗣𝗔⁻` as false blocks
 
-The axioms of $\mathsf{PA}^-$ as blocks of existential quantifiers with false instances.
+The axioms of `𝗣𝗔⁻` as blocks of existential quantifiers with false instances.
 -/
 
 @[expose] public section
@@ -31,7 +31,7 @@ lemma mem_peanoMinus_Δ₁Class_iff (p : V) :
   rw [satisfies_ofList_ch]
   simp
 
-/-- The negation of the code of a universal closure of a $\Delta_0$ formula that is true in `V`
+/-- The negation of the code of a universal closure of a `𝚫ᴬ₀` formula that is true in `V`
 is a block of existential quantifiers whose instances are all false. -/
 private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSemisentence m}
     (hθ : ℬ[<, ℒₒᵣ].Closure θ) (hn : ∀ ψ, θ ≠ ∀¹ ψ)

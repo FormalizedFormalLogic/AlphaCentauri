@@ -13,7 +13,7 @@ public import Mathlib.Order.Hom.Lex
 /-!
 # The order type of a model of arithmetic
 
-The galaxies of a model of $\mathsf{PA}^-$ and the order type $\mathbb{N} + \mathbb{Z} \cdot \nu$.
+The galaxies of a model of `𝗣𝗔⁻` and the order type `ℕ + ℤ * ν`.
 -/
 
 @[expose] public section
@@ -142,7 +142,7 @@ private lemma intShift_add_one (a : NonstandardElement M) (z : ℤ) :
 private lemma strictMono_intShift (a : NonstandardElement M) : StrictMono (intShift (a : M)) :=
   strictMono_int_of_lt_succ fun z ↦ by rw [intShift_add_one]; exact lt_add_one _
 
-/-- The embedding of $\mathbb{N} + \mathbb{Z} \cdot \nu$ into `M` by shifts of representatives. -/
+/-- The embedding of `ℕ + ℤ * ν` into `M` by shifts of representatives. -/
 private noncomputable def orderTypeToModel : ℕ ⊕ₗ (Galaxy M ×ₗ ℤ) → M := fun x ↦
   Sum.elim (fun n : ℕ ↦ (n : M))
     (fun p : Galaxy M ×ₗ ℤ ↦ intShift (Galaxy.rep (ofLex p).1) (ofLex p).2) (ofLex x)
@@ -200,7 +200,7 @@ private lemma surjective_orderTypeToModel :
     rfl
 
 variable (M) in
-/-- A model of $\mathsf{PA}^-$ has order type $\mathbb{N} + \mathbb{Z} \cdot \nu$, where $\nu$ is
+/-- A model of `𝗣𝗔⁻` has order type `ℕ + ℤ * ν`, where `ν` is
 the order of its galaxies.
 - [Kay91, §6.2] -/
 @[no_expose]
@@ -272,8 +272,8 @@ instance : DenselyOrdered (Galaxy M) where
           _ = Galaxy.rep γ' := hd.symm
       rwa [Galaxy.mk_rep] at this
 
-/-- A countable nonstandard model of $\mathsf{IOpen}$ has order type
-$\mathbb{N} + \mathbb{Z} \cdot \mathbb{Q}$.
+/-- A countable nonstandard model of `𝗜𝗢𝗽𝗲𝗻` has order type
+`ℕ + ℤ * ℚ`.
 - [Kay91, §6.2, Theorem 6.4, Exercise 6.8] -/
 theorem nonempty_orderIso_rat [Countable M] [IsNonstandard M] :
     Nonempty (M ≃o ℕ ⊕ₗ (ℚ ×ₗ ℤ)) := by

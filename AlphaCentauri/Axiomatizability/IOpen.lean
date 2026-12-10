@@ -6,9 +6,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
 public import AlphaCentauri.ToMathlib.RingTheory.HahnSeries.IntegerPart
 
 /-!
-# $\mathsf{IOpen}$ is not finitely axiomatizable
+# `𝗜𝗢𝗽𝗲𝗻` is not finitely axiomatizable
 
-A model of $\mathsf{PA}^-$ built from Hahn series satisfying all but one open induction axiom
+A model of `𝗣𝗔⁻` built from Hahn series satisfying all but one open induction axiom
 degree.
 -/
 
@@ -20,7 +20,7 @@ namespace HahnSeries.factorialIntegerPartSubring
 
 variable (N : ℕ)
 
-/-- The non-negative part of `factorialIntegerPartSubring N` is a model of $\mathsf{PA}^-$ with
+/-- The non-negative part of `factorialIntegerPartSubring N` is a model of `𝗣𝗔⁻` with
 induction for the open formulas of degree at most `N`. -/
 instance models : (Nonneg (factorialIntegerPartSubring N))↓[ℒₒᵣ] ⊧*
     𝗣𝗔⁻ ∪ Arithmetic.InductionScheme ℒₒᵣ fun φ ↦ φ.Open ∧ φ.degree ≤ N := by
@@ -43,7 +43,7 @@ instance models : (Nonneg (factorialIntegerPartSubring N))↓[ℒₒᵣ] ⊧*
       (fun r hr hB ↦ (hφP (⟨r, hr⟩ + 1)).mp (hs ⟨r, hr⟩ ((hφP ⟨r, hr⟩).mpr hB))) x x.2
 
 /-- The non-negative part of `factorialIntegerPartSubring N` is not a model of
-$\mathsf{IOpen}$. -/
+`𝗜𝗢𝗽𝗲𝗻`. -/
 lemma not_models_IOpen : ¬(Nonneg (factorialIntegerPartSubring N))↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 := by
   rw [Nonneg.models_IOpen_iff]
   exact not_openInduction N
@@ -52,7 +52,7 @@ end HahnSeries.factorialIntegerPartSubring
 
 namespace FFL.FirstOrder.Arithmetic
 
-/-- $\mathsf{IOpen}$ is not finitely axiomatizable.
+/-- `𝗜𝗢𝗽𝗲𝗻` is not finitely axiomatizable.
 - [Bou91]
 - [Moh11, Corollary E]
 - [Kov24, Theorem 2.2] -/

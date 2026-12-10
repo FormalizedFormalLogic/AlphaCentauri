@@ -5,7 +5,7 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Arithmetic
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILM.Basic
 
 /-!
-# Arithmetical soundness of $\mathbf{ILM}$
+# Arithmetical soundness of `𝐈𝐋𝐌`
 -/
 
 @[expose] public section

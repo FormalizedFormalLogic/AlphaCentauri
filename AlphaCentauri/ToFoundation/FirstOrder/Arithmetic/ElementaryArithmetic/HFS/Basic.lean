@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.HFS.Seq
 
 /-!
-# Hereditarily finite sets and sequences in models of $\mathsf{EA}$
+# Hereditarily finite sets and sequences in models of `𝗘𝗔`
 
-Bit-coded sets and sequences in models of $\mathsf{EA}$.
+Bit-coded sets and sequences in models of `𝗘𝗔`.
 
 - [HP98, §I.1(b)]
 -/
@@ -661,7 +661,7 @@ instance IsMapping.isFunction_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, 
     ℌ-Predicate[V] IsMapping.IsFunction :=
   IsMapping.isFunction_definable.of_zero
 
-/-- Induction on $\Delta_0$ predicates along insertion of an element. -/
+/-- Induction on `𝚺ᴬ₀` predicates along insertion of an element. -/
 @[elab_as_elim]
 theorem insert_induction {P : V → Prop} (hP : 𝚺ᴬ₀-Predicate P)
     (hempty : P ∅) (hinsert : ∀ a s, a ∉ s → P s → P (insert a s)) : ∀ s, P s := by

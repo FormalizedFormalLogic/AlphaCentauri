@@ -9,7 +9,7 @@ public import Mathlib.RingTheory.PrincipalIdealDomain
 /-!
 # Fermat's Last Theorem for exponent 3 from the least number principle
 
-Fermat's Last Theorem for exponent $3$ over a discretely ordered ring satisfying the least number
+Fermat's Last Theorem for exponent `3` over a discretely ordered ring satisfying the least number
 principle.
 -/
 

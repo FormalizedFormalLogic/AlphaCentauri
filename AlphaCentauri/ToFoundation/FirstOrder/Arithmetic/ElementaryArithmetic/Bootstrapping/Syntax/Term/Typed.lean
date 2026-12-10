@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
 
 /-!
-# Typed terms in models of $\mathsf{EA}$
+# Typed terms in models of `𝗘𝗔`
 
-The internal free-variable vector in models of $\mathsf{EA}$.
+The internal free-variable vector in models of `𝗘𝗔`.
 -/
 
 @[expose] public section

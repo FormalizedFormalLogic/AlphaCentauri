@@ -35,7 +35,7 @@ variable (L : Language) [L.Encodable] [L.LORDefinable]
 /-- The code of `(σ ∧ p) ∨ (¬σ ∧ q)`. -/
 noncomputable def caseCode (s p q : V) : V := (s ^⋏ p) ^⋎ (neg L s ^⋏ q)
 
-/-- The `𝚺₁` graph of `caseCode`, with argument order `(y, s, p, q)`. -/
+/-- The `𝚺ᴬ₁` graph of `caseCode`, with argument order `(y, s, p, q)`. -/
 noncomputable def caseCodeGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y s p q. ∃ n, !(negGraph L) n s ∧ ∃ a, !qqAndDef a s p ∧ ∃ b, !qqAndDef b n q ∧
     !qqOrDef y a b”
@@ -69,7 +69,7 @@ noncomputable def caseTable (s tbl₁ tbl₂ : V) : V :=
   ?[caseCode L s tbl₁.[0] tbl₂.[0], caseVec L s tbl₁.[1] tbl₂.[1] (len tbl₁.[1]),
     caseVec L s tbl₁.[2] tbl₂.[2] (len tbl₁.[2])]
 
-/-- The `𝚺₁` graph of `caseVec`, with argument order `(y, s, u, v, k)`. -/
+/-- The `𝚺ᴬ₁` graph of `caseVec`, with argument order `(y, s, u, v, k)`. -/
 noncomputable def caseVecGraph : 𝚺ᴬ₁.Semisentence 5 :=
   (caseVec.blueprint L).resultDef |>.rew (Rew.subst ![#0, #4, #1, #2, #3])
 

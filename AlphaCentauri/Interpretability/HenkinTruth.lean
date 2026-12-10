@@ -102,7 +102,7 @@ instance : 𝗜𝚺₁ ⪯ T ∪ S.Con :=
   Entailment.WeakerThan.trans (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) (inferInstance : 𝗣𝗔 ⪯ T ∪ S.Con)
 
 /-- A clause `φ` that holds in every model of `𝗣𝗔` in which `S` is consistent under a
-`𝚺₁` condition on its first `k` variables is internally provable from `T ∪ S.Con` at every
+`𝚺ᴬ₁` condition on its first `k` variables is internally provable from `T ∪ S.Con` at every
 vector of terms whose first `k` entries are the numerals of elements satisfying the condition. -/
 lemma tprovable_subst_of_models_henkin {k m : ℕ} (c : 𝚺ᴬ₁.Semisentence k)
     (φ : ArithmeticSemisentence (k + m))

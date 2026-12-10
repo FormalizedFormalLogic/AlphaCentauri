@@ -25,13 +25,13 @@ section
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {a b c m : ℕ}
 
-/-- A `𝚺₁` fact about standard numbers is inherited by every model of `𝗣𝗔⁻`.
+/-- A `𝚺ᴬ₁` fact about standard numbers is inherited by every model of `𝗣𝗔⁻`.
 - [HP98, Theorem I.1.6] -/
 lemma Sigma1_cast (σ : 𝚺ᴬ₁.Semisentence m) {u : Fin m → ℕ}
     (h : ℕ ⊧/u σ.val) : V ⊧/(fun i ↦ (u i : V)) σ.val := by
   simpa [Function.comp_def] using sigmaOne_upward_absolute V σ u h
 
-/-- The `𝚫₁` form of `Sigma1_cast`, reading the `𝚺₁` half of the definition.
+/-- The `𝚫ᴬ₁` form of `Sigma1_cast`, reading the `𝚺ᴬ₁` half of the definition.
 - [HP98, Theorem I.1.6] -/
 lemma Delta1_cast (σ : 𝚫ᴬ₁.Semisentence m) {u : Fin m → ℕ}
     (h : ℕ ⊧/u σ.val) : V ⊧/(fun i ↦ (u i : V)) σ.val := by
@@ -53,20 +53,20 @@ lemma Sigma1_cast₃ (σ : 𝚺ᴬ₁.Semisentence 3) (h : ℕ ⊧/![a, b, c] σ
   simpa [Matrix.comp_vecCons', Matrix.empty_eq, Matrix.constant_eq_singleton]
     using Sigma1_cast (V := V) σ h
 
-/-- `𝚺₀` cast at one argument.
+/-- `𝚺ᴬ₀` cast at one argument.
 - [HP98, Theorem I.1.6] -/
 lemma Sigma0_cast₁ (σ : 𝚺ᴬ₀.Semisentence 1) (h : ℕ ⊧/![a] σ.val) : V ⊧/![(a : V)] σ.val := by
   simpa [Function.comp_def, Matrix.comp_vecCons', Matrix.empty_eq, Matrix.constant_eq_singleton]
     using (sigmaZero_absolute V σ ![a]).mp h
 
-/-- `𝚺₀` cast at two arguments.
+/-- `𝚺ᴬ₀` cast at two arguments.
 - [HP98, Theorem I.1.6] -/
 lemma Sigma0_cast₂ (σ : 𝚺ᴬ₀.Semisentence 2) (h : ℕ ⊧/![a, b] σ.val) :
     V ⊧/![(a : V), (b : V)] σ.val := by
   simpa [Function.comp_def, Matrix.comp_vecCons', Matrix.empty_eq, Matrix.constant_eq_singleton]
     using (sigmaZero_absolute V σ ![a, b]).mp h
 
-/-- `𝚺₀` cast at three arguments.
+/-- `𝚺ᴬ₀` cast at three arguments.
 - [HP98, Theorem I.1.6] -/
 lemma Sigma0_cast₃ (σ : 𝚺ᴬ₀.Semisentence 3) (h : ℕ ⊧/![a, b, c] σ.val) :
     V ⊧/![(a : V), (b : V), (c : V)] σ.val := by
@@ -81,9 +81,9 @@ lemma Delta1_cast₁ (σ : 𝚫ᴬ₁.Semisentence 1) (h : ℕ ⊧/![a] σ.val) 
 
 end
 
-/-! ## Primitive recursion for truth of `𝚺₀` formulas
+/-! ## Primitive recursion for truth of `𝚺ᴬ₀` formulas
 
-Truth of a `𝚺₀` formula, evaluated in either `List.Vector` or `Fin k → ℕ` argument form, is
+Truth of a `𝚺ᴬ₀` formula, evaluated in either `List.Vector` or `Fin k → ℕ` argument form, is
 a primitive recursive predicate.
 -/
 
@@ -91,7 +91,7 @@ section
 
 variable {ξ : Type*} (ε : ξ → ℕ)
 
-/-- The truth of a `𝚺₀` formula is primitive recursive in `List.Vector` form.
+/-- The truth of a `𝚺ᴬ₀` formula is primitive recursive in `List.Vector` form.
 - [HP98, Theorem 0.35] -/
 lemma bounded_primrec_vec :
     (k : ℕ) → (φ : ArithmeticSemiformula ξ k) → ℬ[<, ℒₒᵣ].Closure φ →
@@ -127,7 +127,7 @@ lemma bounded_primrec_vec :
       (bounded_primrec_vec _ _ hφ).comp Primrec.vector_cons
     simpa [List.Vector.cons_get] using (PrimrecRel.exists_lt' h).comp (term_primrec t) .id
 
-/-- The truth of a `𝚺₀` formula is primitive recursive in `Fin k → ℕ` form.
+/-- The truth of a `𝚺ᴬ₀` formula is primitive recursive in `Fin k → ℕ` form.
 - [HP98, Theorem 0.35] -/
 @[primrec]
 lemma bounded_primrec {k} {φ : ArithmeticSemiformula ξ k} (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
@@ -152,7 +152,7 @@ lemma primrec_termVal {α : Type*} [Primcodable α] {l : α → List ℕ} (hl : 
 
 end
 
-/-! ## Prenex `𝚺₁` definability of existentially quantified relations -/
+/-! ## Prenex `𝚺ᴬ₁` definability of existentially quantified relations -/
 
 variable {V : Type*} [ORingStructure V] {k : ℕ}
 

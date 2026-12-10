@@ -350,7 +350,7 @@ lemma conservativityLogic_unprovable_axiomJ5 (hn : Γ = 𝚺 ∧ 1 ≤ n ∨ 1 <
   simpa using h₃ ⨀ (h₂ ⨀ K_intro h₀ h₁) ⨀ h₄
 
 /-- The instance `◇□⊥ ▷ □⊥` of `J5` is not provable in
-the `𝚺-[n + 1]`-conservativity logic of a `𝚺₁`-sound theory containing
+the `𝚺ᴬ_[n + 1]`-conservativity logic of a `𝚺ᴬ₁`-sound theory containing
 `𝗜𝚺₁`.
 
 - [Ign91, §1]
@@ -360,7 +360,7 @@ theorem conservativityLogic_sigma_unprovable_axiomJ5 :
   conservativityLogic_unprovable_axiomJ5 <| .inl ⟨rfl, by omega⟩
 
 /-- The instance `◇□⊥ ▷ □⊥` of `J5` is not provable in
-the `𝚷-[n + 2]`-conservativity logic of a `𝚺₁`-sound theory containing
+the `𝚷ᴬ_[n + 2]`-conservativity logic of a `𝚺ᴬ₁`-sound theory containing
 `𝗜𝚺₁`.
 
 - [Ign91, §1]

@@ -48,7 +48,7 @@ with a block of `m` universal quantifiers over the parameters.
 noncomputable def prenexInductionAxiom (m Z : V) : V :=
   qqAlls (^∀ ^∃ prenexInductionMatrix m Z) m
 
-/-- `Z` is a prenex `𝚺-[n]` formula without free variables, whose bound variable `0` is the
+/-- `Z` is a prenex `𝚺ᴬ_[n]` formula without free variables, whose bound variable `0` is the
 induction variable and whose bound variables `1, …, m` are the parameters. -/
 def IsInductionMatrix (n : ℕ) (m Z : V) : Prop :=
   (ℒₒᵣ).IsSemisentence (m + 1) Z ∧ IsPrenexHierarchy 𝚺 n Z

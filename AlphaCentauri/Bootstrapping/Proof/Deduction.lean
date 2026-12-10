@@ -32,7 +32,7 @@ variable {T : Theory L} [T.Δ₁]
 
 namespace Derivation
 
-/-- A formula code belongs to the `𝚫₁`-class of a finite list of sentences, presented as a
+/-- A formula code belongs to the `𝚫ᴬ₁`-class of a finite list of sentences, presented as a
 theory, iff it is the quote of one of the listed sentences. -/
 lemma mem_deltaClass_ofList_iff (l : List (Sentence L)) (p : V) :
     p ∈ @Theory.Δ₁Class V _ L _ _ {p | p ∈ l} (Theory.Δ₁.ofList l) ↔
@@ -191,7 +191,7 @@ theorem derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
     · exact mem_cup_iff.mpr <| Or.inr hq
     · exact mem_cup_iff.mpr <| Or.inl <| (mem_singleton_iff.mp hx) ▸ hp
 
-/-- The `𝚫₁`-class of the singleton theory `{σ}` consists of the code of `σ` alone. -/
+/-- The `𝚫ᴬ₁`-class of the singleton theory `{σ}` consists of the code of `σ` alone. -/
 lemma mem_deltaClass_singleton_iff (σ : Sentence L) (p : V) :
     p ∈ ({σ} : Theory L).Δ₁Class ↔ p = ⌜σ⌝ := by
   change V ⊧/![p] ({σ} : Theory L).Δ₁ch.val ↔ p = ⌜σ⌝

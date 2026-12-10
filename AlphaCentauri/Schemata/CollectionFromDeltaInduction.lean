@@ -7,9 +7,9 @@ public import Foundation.FirstOrder.Arithmetic.EA.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
-/-! # Collection for `𝚫₀` formulas from `𝚫₁` induction
+/-! # Collection for `𝚫ᴬ₀` formulas from `𝚫ᴬ₁` induction
 
-Over a model of `𝗘𝗔`, `𝗜𝚫 1` yields collection for `𝚫₀`-definable
+Over a model of `𝗘𝗔`, `𝗜𝚫 1` yields collection for `𝚫ᴬ₀`-definable
 relations, and hence the collection scheme `𝗕𝚺₁`.
 -/
 
@@ -148,7 +148,7 @@ lemma prenexDefinable_mem_of_enumCode {a I : V} {G : V → V → Prop}
     rw [hK]
     exact ⟨fun ⟨z, hz, t, h⟩ ↦ ⟨z, t, h⟩, fun ⟨z, t, h⟩ ↦ ⟨z, h.2.1, t, h⟩⟩
 
-/-- If a `𝚫₀`-definable relation `Q` has a witness `u` for every `x < a`, then the witnesses
+/-- If a `𝚫ᴬ₀`-definable relation `Q` has a witness `u` for every `x < a`, then the witnesses
 can be bounded uniformly by some `w`.
 - [Sla04, Theorem 2.1]
 - [Tha05, Theorem 2] -/
@@ -188,7 +188,7 @@ lemma definableRel_exists_pair {Q : V → V → V → Prop} (hQ : 𝚺ᴬ₀.Def
   have hpair : 𝚺ᴬ₀.DefinableRel₃ fun y u p : V ↦ p = ⟪y, u⟫ := by definability
   definability
 
-/-- Collection for a `𝚫₀`-definable three-place relation whose witnesses are pairs. -/
+/-- Collection for a `𝚫ᴬ₀`-definable three-place relation whose witnesses are pairs. -/
 theorem collection_of_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {Q : V → V → V → Prop}
     (hQ : 𝚺ᴬ₀.DefinableRel₃ Q) (a : V) (h : ∀ x < a, ∃ y u, Q u x y) :
     ∃ b, ∀ x < a, ∃ y < b, ∃ u, Q u x y := by
@@ -200,7 +200,7 @@ theorem collection_of_exists_pair [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {Q : V → V
   obtain ⟨p, hp, y, hy, u, -, -, hq⟩ := hw x hx
   exact ⟨y, lt_of_le_of_lt hy hp, u, hq⟩
 
-/-- Collection for the prenex `𝚺₁` formulas, as a scheme over `V`. -/
+/-- Collection for the prenex `𝚺ᴬ₁` formulas, as a scheme over `V`. -/
 lemma models_collection_prenex_sigmaOne [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] :
     V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1) := by
   apply Semantics.ModelsSet.setOf_iff.mpr

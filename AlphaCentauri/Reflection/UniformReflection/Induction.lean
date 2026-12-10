@@ -32,7 +32,7 @@ variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
 
 local instance : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
 
-/-- `RFN` for `𝚷₁` is equivalent to the consistency statement over `T`.
+/-- `RFN` for `𝚷ᴬ₁` is equivalent to the consistency statement over `T`.
 - [AB05, Lemma 22(i)] -/
 theorem uniformReflectionOn_Pi_one_equiv_con :
     T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ≊ T ∪ T.Con := by

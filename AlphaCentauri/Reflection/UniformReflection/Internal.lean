@@ -7,7 +7,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Pro
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
-# Internal uniform `𝚷₁` reflection from consistency
+# Internal uniform `𝚷ᴬ₁` reflection from consistency
 -/
 
 @[expose] public section
@@ -101,7 +101,7 @@ lemma eval_assignedEntriesDef (v : Fin 3 → V) :
     V ⊧/v assignedEntriesDef.val ↔ ∀ i < v 0, (v 1).[i] = numeral (dec (v 2)).[i] := by
   simp [assignedEntriesDef]
 
-/-- `q = ^∀ θ` is a semisentence of arity `k` with a `𝚫₀` matrix `θ`. -/
+/-- `q = ^∀ θ` is a semisentence of arity `k` with a `𝚫ᴬ₀` matrix `θ`. -/
 noncomputable def piOneMatrixDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “k q θ. !qqAllDef q θ ∧ !(isSemisentence ℒₒᵣ).sigma k q ∧ !isBounded.sigma θ”
 
@@ -439,7 +439,7 @@ lemma provable_consistent_imp_uniformReflectionMatrix {k θ : V}
 
 end internal
 
-/-- In a model of `𝗜𝚺₁`, every internal axiom of uniform `𝚷₁` reflection for `U` is internally
+/-- In a model of `𝗜𝚺₁`, every internal axiom of uniform `𝚷ᴬ₁` reflection for `U` is internally
 provable from `U` together with the consistency statement of `U`. -/
 theorem provable_union_con_of_mem_uniformReflectionOn_Pi1 {p : V}
     (hp : p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)) : Provable (U ∪ U.Con) p := by

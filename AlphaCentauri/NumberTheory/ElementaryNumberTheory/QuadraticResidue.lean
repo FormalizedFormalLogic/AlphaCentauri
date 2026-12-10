@@ -50,7 +50,7 @@ in `𝗜𝗘₁` with counting for `∇₁` formulas.
 open_problem provable_quadraticResidueNegOne_IE1 := 𝗜𝗘₁ ⊢ quadraticResidueNegOne
 
 /-- Does `𝗜𝚺₀` prove that `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`?
-`𝗜𝚺₀` with equality of `𝚫₀` definable sets and `𝗜𝚺₀` with counting for `𝚫₀` formulas
+`𝗜𝚺₀` with equality of `𝚫ᴬ₀` definable sets and `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas
 prove it.
 - [Smi93, Question 5.1]
 - [BI91, Theorem 3.5]
@@ -78,7 +78,7 @@ open_problem provable_quadraticReciprocityConverse_IE1 :=
   ∀ p : ℕ, p.Prime → p ≠ 2 → 𝗜𝗘₁ ⊢ quadraticReciprocityConverse p
 
 /-- Does `𝗜𝚺₀` prove the converse of [Smi93, Theorem 3.11] for each standard odd
-prime `p`? `𝗜𝚺₀` with counting for `𝚫₀` formulas proves it.
+prime `p`? `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas proves it.
 - [Smi93, Theorem 3.11, Question 5.2]
 - [Jer10, Theorem 5.7] -/
 open_problem provable_quadraticReciprocityConverse_ISigma0 :=
@@ -95,7 +95,7 @@ def quadraticReciprocity : ArithmeticSentence :=
       (!quadraticResidue p q ↔ !quadraticResidue q p))”
 
 /-- Does `𝗜𝗘₁` prove quadratic reciprocity for arbitrary, possibly nonstandard,
-primes? `𝗜𝚺₀` with counting for `𝚫₀` formulas proves it, and Jeřábek states that his
+primes? `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas proves it, and Jeřábek states that his
 proof of quadratic reciprocity and its supplementary laws can be formalized in
 `𝗜𝗘₁` with counting for `∇₁` formulas.
 - [Smi93, Question 5.2]

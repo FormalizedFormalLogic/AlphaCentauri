@@ -34,7 +34,7 @@ def blueprint : Language.TermRec.Blueprint 1 where
   func := .mkSigma “y k f v v' w. !qqFuncDef y k f v'”
 
 /-- The realization of `TermFvSubst.blueprint` as a `Language.TermRec.Construction`, together
-with the `𝚺₁`-definability witness for each clause. -/
+with the `𝚺ᴬ₁`-definability witness for each clause. -/
 noncomputable def construction : Language.TermRec.Construction V blueprint where
   bvar (_ z) := ^#z
   fvar (param x) := if x < len (param 0) then (param 0).[x] else ^&x
@@ -60,11 +60,11 @@ noncomputable def termFvSubst (w t : V) : V := construction.result L ![w] t
 /-- `termFvSubstVec L k w v`: `termFvSubst L w` applied entrywise to the coded `k`-vector `v`. -/
 noncomputable def termFvSubstVec (k w v : V) : V := construction.resultVec L ![w] k v
 
-/-- The `𝚺₁` graph of `termFvSubst`; argument order `(y, w, t)`, `y = termFvSubst L w t`. -/
+/-- The `𝚺ᴬ₁` graph of `termFvSubst`; argument order `(y, w, t)`, `y = termFvSubst L w t`. -/
 noncomputable def termFvSubstGraph : 𝚺ᴬ₁.Semisentence 3 :=
   (blueprint.result L).rew <| Rew.subst ![#0, #2, #1]
 
-/-- The `𝚺₁` graph of `termFvSubstVec`; argument order `(y, w, k, v)`. -/
+/-- The `𝚺ᴬ₁` graph of `termFvSubstVec`; argument order `(y, w, k, v)`. -/
 noncomputable def termFvSubstVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
   (blueprint.resultVec L).rew <| Rew.subst ![#0, #1, #3, #2]
 
@@ -202,7 +202,7 @@ noncomputable def blueprint (L : Language) [L.Encodable] [L.LORDefinable] :
   exs := .mkSigma “y w p ys. ∃ p', !nthDef p' ys 0 ∧ !qqExsDef y p'”
 
 /-- The realization of `FvSubst.blueprint` as a `UformulaRec1.Construction`, together with the
-`𝚺₁`-definability witness for each clause. -/
+`𝚺ᴬ₁`-definability witness for each clause. -/
 noncomputable def construction (L : Language) [L.Encodable] [L.LORDefinable] :
     UformulaRec1.Construction V (blueprint L) where
   rel w := fun k R v ↦ ^rel k R (termFvSubstVec L k w v)
@@ -233,7 +233,7 @@ below the length of `w` with the corresponding entries of `w` throughout, leavin
 and out-of-range free variables unchanged. -/
 noncomputable def fvSubst (w p : V) : V := (FvSubst.construction L).result L w p
 
-/-- The `𝚺₁` graph of `fvSubst`; argument order `(y, w, p)`, `y = fvSubst L w p`. -/
+/-- The `𝚺ᴬ₁` graph of `fvSubst`; argument order `(y, w, p)`, `y = fvSubst L w p`. -/
 noncomputable def fvSubstGraph : 𝚺ᴬ₁.Semisentence 3 := (blueprint L).result L
 
 variable {L}
@@ -609,7 +609,7 @@ lemma fvSubstImage_union (w s₁ s₂ : V) :
   exact mem_hfsImage_union
 
 variable (L) in
-/-- The `𝚺₁` graph of `fvSubstImage`; argument order `(t, w, s)`, `t = fvSubstImage w s`. -/
+/-- The `𝚺ᴬ₁` graph of `fvSubstImage`; argument order `(t, w, s)`, `t = fvSubstImage w s`. -/
 noncomputable def fvSubstImageGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “t w s. (∀ y ∈' t, ∃ x ∈' s, !(fvSubstGraph L) y w x) ∧
     (∀ x ∈' s, ∃ y, !(fvSubstGraph L) y w x ∧ y ∈ t)”

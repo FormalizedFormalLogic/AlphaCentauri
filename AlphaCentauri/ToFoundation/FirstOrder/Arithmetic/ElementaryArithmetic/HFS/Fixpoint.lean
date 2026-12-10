@@ -26,7 +26,7 @@ namespace Fixpoint
 
 variable (V)
 
-/-- A monotone, locally `𝚺₀` operator defined by the core of a blueprint. -/
+/-- A monotone, locally `𝚺ᴬ₀` operator defined by the core of a blueprint. -/
 structure Construction {k : ℕ} (φ : Arithmetic.Fixpoint.Blueprint k) where
   /-- `c.Φ v Y x` states that `x ∈ Φ(Y)`. -/
   Φ : (Fin k → V) → Set V → V → Prop

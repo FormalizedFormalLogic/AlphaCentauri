@@ -559,7 +559,7 @@ protected def trans (e₁ : M ⊆ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) : M ⊆ₑ
 lemma trans_apply (e₁ : M ⊆ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) (x : M) : e₁.trans e₂ x = e₂ (e₁ x) :=
   rfl
 
-/-- An end extension is a `𝚺₀`-elementary substructure.
+/-- An end extension is a `𝚺ᴬ₀`-elementary substructure.
 - [Kay91, Theorem 2.7]
 - [HP98, Fact IV.1.3(4)] -/
 def toElementarySubstructureOn : M ≼ₑ[L; fun {_} φ ↦ ℬ.Closure φ] N where
@@ -567,7 +567,7 @@ def toElementarySubstructureOn : M ≼ₑ[L; fun {_} φ ↦ ℬ.Closure φ] N wh
   isElementary hφ v f := (Bounding.bounded_absolute e.emb hφ v f).symm
 
 include e in
-/-- A theory all of whose members are `𝚷₁` sentences holds in `M` as soon as it holds in an end
+/-- A theory all of whose members are `𝚷ᴬ₁` sentences holds in `M` as soon as it holds in an end
 extension of `M`.
 - [HP98, Remark IV.1.18, Remark IV.1.21(2)] -/
 theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarchy 𝚷 1 σ)
@@ -581,7 +581,7 @@ theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarch
     Eval.of_eq h (funext (·.elim0)) (funext (·.elim))
 
 include e in
-/-- A `𝚷₁`-axiomatizable theory holds in `M` as soon as it holds in an end extension of `M`.
+/-- A `𝚷ᴬ₁`-axiomatizable theory holds in `M` as soon as it holds in an end extension of `M`.
 - [HP98, Remark IV.1.18, Remark IV.1.21(2)] -/
 theorem models_of_Pi1Axiomatizable [Nonempty M] [Nonempty N]
     (hT : Axiomatizable (ℬ.Hierarchy 𝚷 1) T) [N↓[L] ⊧* T] : M↓[L] ⊧* T := by

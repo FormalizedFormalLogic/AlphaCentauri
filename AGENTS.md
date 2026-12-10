@@ -83,7 +83,7 @@ descriptive slug and open the pull request directly; the PR is the record.
   declaration, unless a citation or a genuinely useful statement-level explanation remains.
 - **Docstrings write mathematics in Lean, not TeX.** Use the definitions and notations the code
   itself uses, as code in backticks: `2 ≤ n`, not `$n \ge 2$`; `𝗜𝚺₁`, not
-  `$\mathsf{I}\Sigma_1$`; `𝚺₁`, not `$\Sigma_1$`. Where Lean has no counterpart, write plain
+  `$\mathsf{I}\Sigma_1$`; `𝚺ᴬ₁`, not `$\Sigma_1$`. Where Lean has no counterpart, write plain
   Unicode (`ε₀`) or words. Pull request bodies and issues are rendered by GitHub and keep TeX,
   e.g. `$\Pi_{m + 1}$`. In a declaration's *name* a hierarchy class is spelled out capitalised
   with an arabic index, e.g. `Sigma1`, `Pi1`, `Delta0` — never `sigmaOne`, `piOne` or `delta₀`.

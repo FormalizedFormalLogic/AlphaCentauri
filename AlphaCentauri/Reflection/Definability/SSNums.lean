@@ -7,9 +7,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 
 /-!
-# `𝚫₁` definability of `ssnums`
+# `𝚫ᴬ₁` definability of `ssnums`
 
-The code of `ssnums` is `𝚫₁`-definable.
+The code of `ssnums` is `𝚫ᴬ₁`-definable.
 -/
 
 @[expose] public section

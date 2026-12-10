@@ -30,7 +30,7 @@ open Semantics (modelsSet_iff)
 
 variable {k : ℕ}
 
-/-- An `𝗜𝚺₀`-provably total function with a `𝚫₀` graph is bounded by a term,
+/-- An `𝗜𝚺₀`-provably total function with a `𝚫ᴬ₀` graph is bounded by a term,
 hence grows at most polynomially.
 - [HP98, Theorem V.1.4]
 - [Bus98A, Theorem 1.2.7.1] -/

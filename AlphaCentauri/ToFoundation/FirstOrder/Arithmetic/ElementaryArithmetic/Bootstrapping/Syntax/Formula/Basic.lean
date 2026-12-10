@@ -2271,7 +2271,7 @@ lemma IsSemiformula.case {P : V → V → Prop} {n p} (hp : IsSemiformula L n p)
   · exact hall _ _ h₁
   · exact hexs _ _ h₁
 
-/-- Structural induction on semiformulas for locally `𝚺₀` predicates. -/
+/-- Structural induction on semiformulas for locally `𝚺ᴬ₀` predicates. -/
 lemma IsSemiformula.induction {P : V → V → Prop} (hP : LocallyDelta0Rel P)
     (hrel : ∀ n k r v, L.IsRel k r → IsSemitermVec L k n v → P n (^rel k r v))
     (hnrel : ∀ n k r v, L.IsRel k r → IsSemitermVec L k n v → P n (^nrel k r v))

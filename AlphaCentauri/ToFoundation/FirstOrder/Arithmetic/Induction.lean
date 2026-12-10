@@ -81,7 +81,7 @@ lemma Peano.exists_provable_ISigma {σ : ArithmeticSentence} (h : 𝗣𝗔 ⊢ �
     exact IBroadSigma_subset_mono (Finset.le_sup (hfin.mem_toFinset.mpr hτ)) (hS τ hτ)
   exact (ISigma_equiv_IBroadSigma _).symm.le.pbl <| (Entailment.WeakerThan.ofSubset hsub).pbl hσ
 
-/-! ## Least witnesses of total `𝚫₁` relations -/
+/-! ## Least witnesses of total `𝚫ᴬ₁` relations -/
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

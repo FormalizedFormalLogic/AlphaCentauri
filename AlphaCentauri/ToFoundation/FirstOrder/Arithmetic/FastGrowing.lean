@@ -5,7 +5,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation
 /-!
 # The fast-growing hierarchy in models of `𝗜𝚺₁`
 
-The graph of `ONote.fastGrowing` as a `𝚺₁` relation, through the runs of a stack machine.
+The graph of `ONote.fastGrowing` as a `𝚺ᴬ₁` relation, through the runs of a stack machine.
 -/
 
 @[expose] public section
@@ -167,7 +167,7 @@ end OrdinalNotation
 
 open OrdinalNotation
 
-/-- The `𝚺₁` formula `fastGrowingDef y α x` defining `F_α x = y`.
+/-- The `𝚺ᴬ₁` formula `fastGrowingDef y α x` defining `F_α x = y`.
 - [Som95, §5.2] -/
 def fastGrowingDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “y α x. ∃ p, !pairDef p α 1 ∧ ∃ st, !adjoinDef st p 0 ∧ ∃ s, !pairDef s st x ∧
@@ -220,7 +220,7 @@ lemma fastGrowing_quote_iff (o : ONote) (x : ℕ) {y : V} :
 
 end OrdinalNotation
 
-/-- The `𝚺₁` formula defining the graph of `ONote.fastGrowing o`. -/
+/-- The `𝚺ᴬ₁` formula defining the graph of `ONote.fastGrowing o`. -/
 def fastGrowingGraph (o : ONote) : 𝚺ᴬ₁.Semisentence 2 :=
   .mkSigma “y x. !fastGrowingDef y ↑(ONote.encodeONote o) x”
 

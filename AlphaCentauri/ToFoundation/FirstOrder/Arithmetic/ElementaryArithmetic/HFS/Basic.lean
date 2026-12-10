@@ -661,7 +661,7 @@ instance IsMapping.isFunction_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, 
     ℌ-Predicate[V] IsMapping.IsFunction :=
   IsMapping.isFunction_definable.of_zero
 
-/-- Induction on `𝚺₀` predicates along insertion of an element. -/
+/-- Induction on `𝚺ᴬ₀` predicates along insertion of an element. -/
 @[elab_as_elim]
 theorem insert_induction {P : V → Prop} (hP : 𝚺ᴬ₀-Predicate P)
     (hempty : P ∅) (hinsert : ∀ a s, a ∉ s → P s → P (insert a s)) : ∀ s, P s := by

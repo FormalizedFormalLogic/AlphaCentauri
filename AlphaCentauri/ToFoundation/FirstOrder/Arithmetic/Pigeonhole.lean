@@ -168,7 +168,7 @@ lemma tagOut (h : IsInj R X Y) : IsInj (TagOutMap t R) X (Tagged t Y) := by
 
 end IsInj
 
-/-- Some `𝚺₀`-definable relation is an injection of `X` into `Y`. -/
+/-- Some `𝚺ᴬ₀`-definable relation is an injection of `X` into `Y`. -/
 def Embeds (X Y : V → Prop) : Prop := ∃ R : V → V → Prop, 𝚺ᴬ₀.DefinableRel R ∧ IsInj R X Y
 
 namespace Embeds

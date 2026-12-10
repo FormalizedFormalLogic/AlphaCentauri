@@ -80,7 +80,7 @@ end models
 
 omit [L.Eq] [𝗘𝗤 L ⪯ S] in
 /-- An arithmetical sentence that holds in every model of `𝗣𝗔` in which `S` is consistent
-and its `𝚫₁` numeration consists of sentences is provable from `T` and the consistency of
+and its `𝚫ᴬ₁` numeration consists of sentences is provable from `T` and the consistency of
 `S`. -/
 lemma provable_of_models_henkin (σ : ArithmeticSentence)
     (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔],

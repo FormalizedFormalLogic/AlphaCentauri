@@ -70,7 +70,7 @@ private lemma exists_falseBlock_set (hT : AdmitsFalseBlockReplacement T V k) (d 
     use q
     exact ⟨mem_range_iff.mpr ⟨p, hy⟩, (hR p q hq).1⟩
 
-/-- In a model of `𝗜𝚺⁺(k + 1)`, a prenex `𝚷-[k + 3]` formula holds of
+/-- In a model of `𝗜𝚺⁺(k + 1)`, a prenex `𝚷ᴬ_[k + 3]` formula holds of
 `v` if the internal `T`, each of whose axioms has a replacement by a false block, proves its
 instance by the numerals of `v`.
 - [HP98, Corollary I.4.34]

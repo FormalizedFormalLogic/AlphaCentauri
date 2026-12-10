@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Definability.Hierarchy
 /-!
 # Bounded formulas and the hierarchy of formulas
 
-The class `𝚺₀` of bounded formulas and the hierarchy of formulas.
+The class `𝚺ᴬ₀` of bounded formulas and the hierarchy of formulas.
 -/
 
 @[expose] public section
@@ -189,7 +189,7 @@ end Bounding
 
 end
 
-/-! ## `𝚺₀` formulas -/
+/-! ## `𝚺ᴬ₀` formulas -/
 
 namespace Bounding.Closure
 
@@ -277,7 +277,7 @@ end Bounding.Closure
 /-! ## The arithmetical hierarchy of a universal closure
 
 `ℬ[<, L].Hierarchy 𝚷 (s + 1)` passes through `Semiformula.univCl`, and every axiom of `𝗣𝗔⁻` is
-`𝚷₂`. `ℬ.PrenexBlock Γ` collects the formulas that are a block of `Γ`-quantifiers over a
+`𝚷ᴬ_[2]`. `ℬ.PrenexBlock Γ` collects the formulas that are a block of `Γ`-quantifiers over a
 `ℬ`-bounded matrix, which `ℬ.PrenexHierarchy Γ 1` does not, as it has exactly one quantifier; every
 axiom of `𝗣𝗔⁻` is such a block of universal quantifiers. `ℬ.PrenexHierarchyLE s` collects the
 prenex `𝚺 m` and `𝚷 m` formulas with `m ≤ s`.

@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
-# `𝚫₁` numerations whose elements are sentences
+# `𝚫ᴬ₁` numerations whose elements are sentences
 
-`𝚫₁` numerations of theories whose elements are sentences.
+`𝚫ᴬ₁` numerations of theories whose elements are sentences.
 -/
 
 @[expose] public section

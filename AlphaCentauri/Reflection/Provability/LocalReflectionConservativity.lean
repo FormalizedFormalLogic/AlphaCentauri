@@ -34,7 +34,7 @@ lemma provable_standardProvability_imp_or_iterate (hπ : ℬ[<, ℒₒᵣ].Hiera
   cl_prover [h₁, h₂, h₃]
 
 /-- `T` together with any `n` instances of the local reflection schema of `T` is
-`𝚷₁`-conservative over `Tₙ`.
+`𝚷ᴬ₁`-conservative over `Tₙ`.
 - [AB05, Theorem 29] -/
 theorem provable_iterCon_of_provable_localReflection_instances {n : ℕ}
     (φ : Fin n → ArithmeticSentence) (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
@@ -87,7 +87,7 @@ lemma iterCon_weakerThan_localReflection (n : ℕ) : T.iterCon n ⪯ T ∪ 𝗥�
         (WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n))
         ⨀ provable_neg_iterate_standardProvability_bot hU (n + 1)
 
-/-- `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` and `⋃ₙ Tₙ` prove the same `𝚷₁` sentences.
+/-- `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` and `⋃ₙ Tₙ` prove the same `𝚷ᴬ₁` sentences.
 - [AB05, Theorem 30] -/
 theorem provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
     T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢ π ↔ ∃ n, T.iterCon n ⊢ π := by
@@ -128,7 +128,7 @@ lemma union_range_iterCon_consistent_equiv_Conω :
     · exact C_of_E_mp (h n (WeakerThan.ofSubset Set.subset_union_left))
         ⨀ by_axm (Set.mem_union_right _ ⟨n, rfl⟩)
 
-/-- For a `𝚺₁`-sound `T`, the extension of `T` by all iterated consistency statements
+/-- For a `𝚺ᴬ₁`-sound `T`, the extension of `T` by all iterated consistency statements
 `Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T`.
 - [Lin97, §4.1, Theorem 4(a)] -/
 theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :

@@ -47,7 +47,7 @@ noncomputable def translateSet (tbl s : V) : V := by
   exact hfsImage (translate L₁ L₂ tbl) s
 
 variable (L₁ L₂) in
-/-- The `𝚺₁` graph of `translateSet`; argument order `(t, tbl, s)`,
+/-- The `𝚺ᴬ₁` graph of `translateSet`; argument order `(t, tbl, s)`,
 `t = translateSet tbl s`. -/
 noncomputable def translateSetGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “t tbl s. (∀ z ∈' t, ∃ p ∈' s, !(translateGraph L₁ L₂) z tbl p) ∧

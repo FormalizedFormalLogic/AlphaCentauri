@@ -8,7 +8,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 /-!
 # Incompleteness in models of `𝗘𝗔`
 
-Uniform reflection and the locally `𝚺₀` axioms of arithmetic theories in models of
+Uniform reflection and the locally `𝚺ᴬ₀` axioms of arithmetic theories in models of
 `𝗘𝗔`.
 -/
 
@@ -93,8 +93,8 @@ lemma inductionR_locallyDelta0 (hS : LocallyDelta0Pred S) : LocallyDelta0Pred (I
     (LocallyDelta0.bexs_le_function (LocallyDelta0Function.var 1) hbody)).of_iff
       fun w ↦ by simp [InductionR]
 
-/-- A theory whose `𝚫₁` formula is `chInd cond`, for a formula `cond` defining a locally
-`𝚺₀` predicate `S`, has locally `𝚺₀` axioms. -/
+/-- A theory whose `𝚫ᴬ₁` formula is `chInd cond`, for a formula `cond` defining a locally
+`𝚺ᴬ₀` predicate `S`, has locally `𝚺ᴬ₀` axioms. -/
 lemma locallyDelta0Axioms_of_chInd {T : ArithmeticTheory} [T.Δ₁] {cond : 𝚫ᴬ₁.Semisentence 1}
     (hch : T.Δ₁ch = chInd cond) [𝚫ᴬ₁-Predicate[V] S via cond] (hS : LocallyDelta0Pred S) :
     LocallyDelta0Axioms T V where

@@ -23,7 +23,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {i s z :
 
 namespace PR
 
-/-- The default invariant `z < bound v i` is locally `𝚺₀`. -/
+/-- The default invariant `z < bound v i` is locally `𝚺ᴬ₀`. -/
 lemma lt_bound_locallyDelta0 {k : ℕ} {bound : (Fin k → V) → V → V}
     (h : LocallyDelta0Function fun v : Fin (k + 1) → V ↦ bound (v ·.succ) (v 0)) :
     LocallyDelta0 fun w : Fin (k + 2) → V ↦ w 0 < bound (w ·.succ.succ) (w 1) :=

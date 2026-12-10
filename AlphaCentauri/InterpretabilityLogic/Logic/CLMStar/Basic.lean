@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
 
 /-!
-# The logic `𝐂𝐋` extended by `M*` and principles of `𝚺₁`-conservativity
+# The logic `𝐂𝐋` extended by `M*` and principles of `𝚺ᴬ₁`-conservativity
 -/
 
 @[expose] public section
@@ -15,7 +15,7 @@ open Entailment Formula
 variable {α : Type*}
 
 /-- `θ(A) = ◇A ⋏ (A ▷ (A ⋏ ◇A))`, the formula equivalent to
-`⟨1⟩A` under the arithmetical interpretation of `▷` as `𝚺₁`-conservativity.
+`⟨1⟩A` under the arithmetical interpretation of `▷` as `𝚺ᴬ₁`-conservativity.
 
 - [Ign92, Theorem 8.1]
 - [Ign93, Theorem 12.1]

@@ -8,9 +8,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syn
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 
 /-!
-# `𝚫₁` presentation of the uniform reflection schema
+# `𝚫ᴬ₁` presentation of the uniform reflection schema
 
-The uniform reflection schema has a `𝚫₁` presentation.
+The uniform reflection schema has a `𝚫ᴬ₁` presentation.
 -/
 
 @[expose] public section

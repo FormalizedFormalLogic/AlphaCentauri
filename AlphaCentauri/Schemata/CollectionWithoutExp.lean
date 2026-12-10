@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.EA.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 import AlphaCentauri.OpenProblem
 
-/-! # `𝚺₁` collection without exponentiation
+/-! # `𝚺ᴬ₁` collection without exponentiation
 
 Whether `𝗜𝚺₀` together with the failure of exponentiation proves
 `𝗕𝚺₁` is open.

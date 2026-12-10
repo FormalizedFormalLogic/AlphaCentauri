@@ -489,7 +489,7 @@ end finiteSet
 
 variable {P : V → Prop}
 
-/-- Comprehension for a `𝚺₀` predicate on `{0, …, a - 1}`.
+/-- Comprehension for a `𝚺ᴬ₀` predicate on `{0, …, a - 1}`.
 - [HP98, Theorem I.1.36] -/
 theorem finset_comprehension (hP : 𝚺ᴬ₀.DefinablePred P) (a : V) :
     ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by

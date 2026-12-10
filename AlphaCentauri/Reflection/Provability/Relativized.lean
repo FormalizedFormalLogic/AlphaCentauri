@@ -221,7 +221,7 @@ lemma RelativizedProv.modusPonens {σ τ : ArithmeticSentence} :
     have hστ' : T.internalize V ⊢ hypothesisFormula n c₁ 🡒 (⌜σ⌝ 🡒 ⌜τ⌝) := by simpa using hστ
     exact Entailment.mdp₁ (Entailment.C_trans e₁ hστ') (Entailment.C_trans e₂ hσ)
 
-/-- The `𝚺₁` part of `Prov^{n + 1}_T(σ)` for the hypothesis set `c`. -/
+/-- The `𝚺ᴬ₁` part of `Prov^{n + 1}_T(σ)` for the hypothesis set `c`. -/
 private noncomputable def provableFromHypothesis (n : ℕ) (σ : ArithmeticSentence) :
     𝚺ᴬ₁.Semisentence 1 := .mkSigma
   “c. ∃ h, !ssnum h !!(⌜(relativizedHypothesis n).val⌝) c ∧

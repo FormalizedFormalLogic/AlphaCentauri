@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
 
 /-!
-# The logic $\mathbf{CL} + \mathsf{M}^*$ and principles of $\Sigma_1$-conservativity
+# The logic `𝐂𝐋` extended by `M*` and principles of `𝚺₁`-conservativity
 -/
 
 @[expose] public section
@@ -14,8 +14,8 @@ open Entailment Formula
 
 variable {α : Type*}
 
-/-- $\theta(A) = \Diamond A \land (A \rhd (A \land \Diamond A))$, the formula equivalent to
-$\langle 1 \rangle A$ under the arithmetical interpretation of $\rhd$ as $\Sigma_1$-conservativity.
+/-- `θ(A) = ◇A ⋏ (A ▷ (A ⋏ ◇A))`, the formula equivalent to
+`⟨1⟩A` under the arithmetical interpretation of `▷` as `𝚺₁`-conservativity.
 
 - [Ign92, Theorem 8.1]
 - [Ign93, Theorem 12.1]
@@ -32,35 +32,35 @@ variable (A B C : Formula α)
 -/
 protected abbrev Mstar : Formula α := A ▷ B 🡒 (A ⋏ ◇C) ▷ (B ⋏ ◇C)
 
-/-- The principle $\mathsf{A5}^*$ with $\theta(A)$ in place of $\langle 1 \rangle A$.
+/-- The principle `A5*` with `θ(A)` in place of `⟨1⟩A`.
 
 - [Ign92, Theorem 8.2]
 - [Ign93, Theorem 12.2]
 -/
 protected abbrev J5star : Formula α := A.sigma1Possibility ▷ A
 
-/-- The principle $\mathsf{P}^*$ with $\theta(A \rhd B)$ in place of $\langle 1 \rangle (A \rhd B)$.
+/-- The principle `P*` with `θ(A ▷ B)` in place of `⟨1⟩(A ▷ B)`.
 
 - [Ign92, Theorem 8.2]
 - [Ign93, Theorem 12.2]
 -/
 protected abbrev Pstar : Formula α := (A ▷ B).sigma1Possibility 🡒 A ▷ B
 
-/-- The principle $\mathsf{A2}^*$ with $\theta$ in place of $\langle 1 \rangle$.
+/-- The principle `A2*` with `θ` in place of `⟨1⟩`.
 
 - [Ign92, Theorem 8.2]
 - [Ign93, Theorem 12.2]
 -/
 protected abbrev J4star : Formula α := A ▷ B 🡒 A.sigma1Possibility 🡒 B.sigma1Possibility
 
-/-- The principle $\mathsf{C}$ with $\theta(A)$ in place of $\langle 1 \rangle A$.
+/-- The principle `C` with `θ(A)` in place of `⟨1⟩A`.
 
 - [Ign92, Theorem 8.2]
 - [Ign93, Theorem 12.2]
 -/
 protected abbrev C : Formula α := A.sigma1Possibility 🡒 ⊤ ▷ A
 
-/-- The principle $\mathsf{D}$ with $\theta(B)$ in place of $\langle 1 \rangle B$.
+/-- The principle `D` with `θ(B)` in place of `⟨1⟩ B`.
 
 - [Ign92, Theorem 8.2]
 - [Ign93, Theorem 12.2]

@@ -7,7 +7,7 @@ public import Mathlib.Data.Set.Finite.List
 /-!
 # The model on indexed sets
 
-The Veltman model on indexed sets, behind the completeness of $\mathbf{IL}$.
+The Veltman model on indexed sets, behind the completeness of `𝐈𝐋`.
 -/
 
 @[expose] public section
@@ -232,7 +232,7 @@ open Veltman Veltman.Model.World
 variable {α : Type*} [DecidableEq α] {𝔸 : FormulaSet α} {Φ : Finset (Formula α)}
   {A : Formula α}
 
-/-- If an extension of $\mathbf{CL}$ proving $\mathbf{J5}$ does not prove
+/-- If an extension of `𝐂𝐋` proving `J5` does not prove
 `A`, then `A` fails at some world of the countermodel over an adequate set containing `A`.
 
 - [KO21, Theorem 5.4]

@@ -6,9 +6,9 @@ public import Mathlib.Data.Finset.Max
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
 
 /-!
-# A sequent calculus for $\mathbf{IL}$
+# A sequent calculus for `𝐈𝐋`
 
-A cut-free sequent calculus for $\mathbf{IL}$.
+A cut-free sequent calculus for `𝐈𝐋`.
 
 ## References
 
@@ -127,7 +127,7 @@ lemma mem_rhdFormulas {l : List (Formula α × Formula α)} {C : Formula α} :
     C ∈ rhdFormulas l ↔ ∃ A B, (A, B) ∈ l ∧ C = A ▷ B := by
   simp [rhdFormulas, eq_comm]
 
-/-- The cut-free sequent calculus for $\mathbf{IL}$: the rules `rhd` and `box` take, for a list
+/-- The cut-free sequent calculus for `𝐈𝐋`: the rules `rhd` and `box` take, for a list
 `l` of pairs `(C, D)` of the formulas `C ▷ D` on the left, one premise for each pair and one for the
 formula on the right, the premise of a pair mentioning the antecedents of the pairs after it.
 

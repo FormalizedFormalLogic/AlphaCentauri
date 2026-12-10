@@ -119,6 +119,38 @@ theorem Derivable.neg_qqAlls_qqAlls {m p q : V} (hp : L.IsSemisentence m p)
     apply Derivable.neg_all_all (hs p hp.isSemiformula) (hs q hq.isSemiformula)
     rwa [free_qqAlls_subst hp hvl hv hv'l hv', free_qqAlls_subst hq hvl hv hv'l hv']
 
+/-- If `p` is provable once its `m` bound variables are replaced by the free variables
+`^&0, …, ^&(m - 1)`, then `qqAlls p m` is provable. -/
+theorem Provable.qqAlls_of_subst_fvarVec {m p : V} (hp : L.IsSemisentence m p)
+    (h : Provable T (subst L (fvarVec m) p)) : Provable T (qqAlls p m) := by
+  suffices ∀ i ≤ m, ∃ v, (len v = m ∧ ∀ x < m, (x < i → v.[x] = ^#x) ∧ (i ≤ x → v.[x] = ^&(x - i)))
+      ∧ Provable T (qqAlls (subst L v p) i) by
+    obtain ⟨v, ⟨hvl, hv⟩, hd⟩ := this m le_rfl
+    have hvm : IsSemitermVec L m m v := isSemitermVec_of_bvar_fvar hvl hv
+    rwa [subst_eq_self hp.isSemiformula hvm fun x hx ↦ (hv x hx).1 hx] at hd
+  intro i
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    intro _
+    exact ⟨fvarVec m, ⟨len_fvarVec m, fun x hx ↦ ⟨by simp, fun _ ↦ by simp [nth_fvarVec m x hx]⟩⟩,
+      by simpa using h⟩
+  case succ i ih =>
+    intro hi
+    obtain ⟨v, ⟨hvl, hv⟩, hd⟩ := ih (le_trans (by simp) hi)
+    obtain ⟨v', hv'l, hv'⟩ := exists_vec_bvar_fvar m (i + 1)
+    have hv's : IsSemitermVec L m (i + 1) v' := isSemitermVec_of_bvar_fvar hv'l hv'
+    use v'
+    and_intros
+    · exact hv'l
+    · exact hv'
+    rw [qqAlls_succ]
+    apply Derivable.toProvable
+    apply Derivable.all <| IsSemiformula.qqAlls <| by
+      simpa [add_comm] using hp.isSemiformula.subst hv's
+    rw [free_qqAlls_subst hp hvl hv hv'l hv']
+    simpa using hd.toDerivable
+
 end UniversalClosure
 
 

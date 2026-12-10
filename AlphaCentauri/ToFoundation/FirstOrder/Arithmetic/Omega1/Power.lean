@@ -16,8 +16,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 noncomputable section
 
-variable {V : Type*} [ORingStructure V]
-  {a b c i j k k' m p q u u' v v' x y z B I P Q S S' T L L' β : V}
+variable {V : Type*} [ORingStructure V] {i j k k' x y B S S' L L' : V}
 
 section
 

@@ -176,22 +176,14 @@ lemma refl : Embeds X X := ⟨_, by unfold IdMap; definability, IsInj.id⟩
 lemma comp (h : Embeds X Y) (h' : Embeds Y W) (hY : ∀ y, Y y → y < c) : Embeds X W := by
   obtain ⟨R, hR, h⟩ := h
   obtain ⟨S, hS, h'⟩ := h'
-  use CompMap c R S
-  constructor
-  · unfold CompMap
-    definability
-  · exact h.comp h' hY
+  exact ⟨_, by unfold CompMap; definability, h.comp h' hY⟩
 
 lemma union (hX : 𝚺ᴬ₀.DefinablePred X) (hX' : 𝚺ᴬ₀.DefinablePred X') (h : Embeds X Y)
     (h' : Embeds X' Y') (hY : ∀ y, Y y → Y' y → False) :
     Embeds (fun x ↦ X x ∨ X' x) (fun y ↦ Y y ∨ Y' y) := by
   obtain ⟨R, hR, h⟩ := h
   obtain ⟨S, hS, h'⟩ := h'
-  use UnionMap X R X' S
-  constructor
-  · unfold UnionMap
-    definability
-  · exact h.union h' hY
+  exact ⟨_, by unfold UnionMap; definability, h.union h' hY⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] in
 lemma mono (h : Embeds X Y) (hX : ∀ x, X' x → X x) (hY : ∀ y, Y y → Y' y) : Embeds X' Y' := by
@@ -207,27 +199,15 @@ lemma congr (h : Embeds X Y) (hX : ∀ x, X x ↔ X' x) (hY : ∀ y, Y y ↔ Y' 
 
 lemma tag (h : Embeds X Y) : Embeds (Tagged t X) (Tagged t' Y) := by
   obtain ⟨R, hR, h⟩ := h
-  use TagMap t t' R
-  constructor
-  · unfold TagMap
-    definability
-  · exact h.tag
+  exact ⟨_, by unfold TagMap; definability, h.tag⟩
 
 lemma untag (h : Embeds X Y) : Embeds (Tagged t X) Y := by
   obtain ⟨R, hR, h⟩ := h
-  use UntagMap t R
-  constructor
-  · unfold UntagMap
-    definability
-  · exact h.untag
+  exact ⟨_, by unfold UntagMap; definability, h.untag⟩
 
 lemma tagOut (h : Embeds X Y) : Embeds X (Tagged t Y) := by
   obtain ⟨R, hR, h⟩ := h
-  use TagOutMap t R
-  constructor
-  · unfold TagOutMap
-    definability
-  · exact h.tagOut
+  exact ⟨_, by unfold TagOutMap; definability, h.tagOut⟩
 
 lemma family {F : V → V → V → Prop} (hF : 𝚺ᴬ₀.DefinableRel₃ F) {X Y : V → V → Prop}
     (h : ∀ r < N, IsInj (F r) (X r) (Y r)) : Embeds (Family N X) (Family N Y) :=

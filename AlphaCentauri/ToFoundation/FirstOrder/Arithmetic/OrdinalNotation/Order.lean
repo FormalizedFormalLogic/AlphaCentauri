@@ -794,7 +794,160 @@ lemma exists_lt_fundamentalSequence_of_limit (hc : NF c)
         exact ⟨hx.trans (tail_le d), (lt_iff hd₀ (oadd_ne_zero _ _ _)).mpr
           (Or.inr ⟨by simp [h₁], Or.inr ⟨by simp [coefficient_oadd _ _ hn, h₂], by simpa using hlt⟩⟩)⟩
 
+lemma quote_ofNat_succ (k : ℕ) : (⌜ONote.ofNat (k + 1)⌝ : V) = oadd 0 ((k + 1 : ℕ) : V) 0 := by
+  simp [ONote.ofNat_succ]
+
+lemma exists_eq_quote_ofNat_of_lt {c : ℕ} (hd : NF d) (h : Lt d ⌜ONote.ofNat c⌝) :
+    ∃ i < c, d = ⌜ONote.ofNat i⌝ := by
+  rcases c with (_ | k)
+  · simp at h
+  rw [quote_ofNat_succ] at h
+  rcases eq_or_ne d 0 with (rfl | hd₀)
+  · exact ⟨0, by simp, by simp⟩
+  have hk : ((k + 1 : ℕ) : V) ≠ 0 := by simp
+  rcases (lt_iff hd₀ (oadd_ne_zero _ _ _)).mp h with (h₁ | ⟨h₁, h₂ | ⟨_, h₂⟩⟩)
+  · simp at h₁
+  · have hde : exponent d = 0 := by simpa using h₁
+    have hdt : tail d = 0 := by
+      by_contra hdt
+      have := ((nf_iff hd₀).mp hd).2.2.resolve_left hdt
+      simp [hde] at this
+    rw [coefficient_oadd _ _ hk] at h₂
+    obtain ⟨m, hm⟩ := eq_nat_of_lt_nat h₂
+    have hm₀ : m ≠ 0 := by
+      rintro rfl
+      exact (coefficient_pos d).ne' (by simpa using hm)
+    obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+    refine ⟨j + 1, by simpa [hm] using h₂, ?_⟩
+    rw [quote_ofNat_succ, ← oadd_exponent_coefficient_tail hd₀, hde, hm, hdt]
+  · simp at h₂
+
 end fundamentalSequence
+
+section addTerm
+
+/-- The value of `addTerm γ β k`, given its value `r` at the tail of `γ`. -/
+noncomputable def addTermAux (γ β k r : V) : V :=
+  if k = 0 then γ
+  else if γ = 0 then oadd β k 0
+  else if tail γ ≠ 0 then oadd (exponent γ) (coefficient γ) r
+  else if exponent γ = β then oadd β (coefficient γ + k) 0
+  else oadd (exponent γ) (coefficient γ) (oadd β k 0)
+
+def _root_.FFL.FirstOrder.Arithmetic.addTermAuxDef : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
+  “y γ β k r. (k = 0 ∧ y = γ) ∨ (k ≠ 0 ∧ γ = 0 ∧ !oaddDef y β k 0) ∨
+    (k ≠ 0 ∧ γ ≠ 0 ∧ ∃ e, !exponentDef e γ ∧ ∃ n, !coefficientDef n γ ∧ ∃ a, !tailDef a γ ∧
+      ((a ≠ 0 ∧ !oaddDef y e n r) ∨ (a = 0 ∧ e = β ∧ !oaddDef y β (n + k) 0) ∨
+       (a = 0 ∧ e ≠ β ∧ ∃ t, !oaddDef t β k 0 ∧ !oaddDef y e n t)))”
+
+instance addTermAux_defined : 𝚺ᴬ₁-Function₄ (addTermAux : V → V → V → V → V) via addTermAuxDef :=
+  .mk fun v ↦ by
+    simp only [addTermAuxDef, addTermAux]
+    by_cases hk : v 3 = 0
+    · simp [hk]
+    by_cases hγ : v 1 = 0
+    · simp [hk, hγ]
+    by_cases ht : tail (v 1) = 0
+    · by_cases he : exponent (v 1) = v 2 <;> simp [hk, hγ, ht, he]
+    · simp [hk, hγ, ht]
+
+def addTermBlueprint : CourseOfValues.Blueprint 2 where
+  val := .mkSigma “y T γ β k. ∃ a, !tailDef a γ ∧ ∃ r, !znthDef r T a ∧ !addTermAuxDef y γ β k r”
+
+noncomputable def addTermConstruction : CourseOfValues.Construction V addTermBlueprint where
+  val v γ T := addTermAux γ (v 0) (v 1) (znth T (tail γ))
+  val_defined := .mk fun w ↦ by simp [addTermBlueprint]
+
+/-- The code of $\gamma + \omega^\beta \cdot k$ when every exponent of `γ` is at least `β`: the
+term $\omega^\beta \cdot k$ is appended to the last term of `γ`, and merged with it if its exponent
+is `β`. -/
+noncomputable def addTerm (γ β k : V) : V := addTermConstruction.result ![β, k] γ
+
+lemma addTerm_eq (γ β k : V) : addTerm γ β k = addTermAux γ β k (addTerm (tail γ) β k) := by
+  let C : CourseOfValues.Construction V addTermBlueprint := addTermConstruction
+  change C.result ![β, k] γ = addTermAux γ β k (C.result ![β, k] (tail γ))
+  rw [C.result_eq]
+  change addTermAux γ β k (znth (C.table ![β, k] γ) (tail γ)) = _
+  rcases eq_or_ne γ 0 with (rfl | hγ)
+  · simp [addTermAux]
+  · rw [C.znth_table (tail_lt hγ)]
+
+def _root_.FFL.FirstOrder.Arithmetic.addTermDef : 𝚺ᴬ₁.Semisentence 4 := addTermBlueprint.resultDef
+
+instance addTerm_defined : 𝚺ᴬ₁-Function₃ (addTerm : V → V → V → V) via addTermDef := .mk fun v ↦ by
+  simp only [addTermDef, addTerm, addTermConstruction.result_defined.iff]
+  rw [Matrix.fun_eq_vec_two (fun i : Fin 2 ↦ v i.succ.succ)]
+  rfl
+
+instance addTerm_definable : 𝚺ᴬ₁-Function₃ (addTerm : V → V → V → V) :=
+  addTerm_defined.to_definable
+
+attribute [irreducible] addTerm
+
+variable {γ β k : V}
+
+@[simp]
+lemma addTerm_zero_right (γ β : V) : addTerm γ β 0 = γ := by simp [addTerm_eq γ β 0, addTermAux]
+
+@[simp]
+lemma addTerm_zero_left (hk : k ≠ 0) : addTerm 0 β k = oadd β k 0 := by
+  simp [addTerm_eq 0 β k, addTermAux, hk]
+
+lemma addTerm_of_tail_ne_zero (hk : k ≠ 0) (ht : tail γ ≠ 0) :
+    addTerm γ β k = oadd (exponent γ) (coefficient γ) (addTerm (tail γ) β k) := by
+  have hγ : γ ≠ 0 := by
+    rintro rfl
+    simp at ht
+  simp [addTerm_eq γ β k, addTermAux, hk, hγ, ht]
+
+lemma addTerm_of_exponent_eq (hk : k ≠ 0) (hγ : γ ≠ 0) (ht : tail γ = 0) (he : exponent γ = β) :
+    addTerm γ β k = oadd β (coefficient γ + k) 0 := by
+  simp [addTerm_eq γ β k, addTermAux, hk, hγ, ht, he]
+
+lemma addTerm_of_exponent_ne (hk : k ≠ 0) (hγ : γ ≠ 0) (ht : tail γ = 0) (he : exponent γ ≠ β) :
+    addTerm γ β k = oadd (exponent γ) (coefficient γ) (oadd β k 0) := by
+  simp [addTerm_eq γ β k, addTermAux, hk, hγ, ht, he]
+
+lemma addTerm_ne_zero (hk : k ≠ 0) (γ β : V) : addTerm γ β k ≠ 0 := by
+  rw [addTerm_eq]
+  simp only [addTermAux, hk, ↓reduceIte]
+  split_ifs <;> simp
+
+lemma exponent_addTerm (hγ : γ ≠ 0) : exponent (addTerm γ β k) = exponent γ := by
+  rcases eq_or_ne k 0 with (rfl | hk)
+  · simp
+  rcases eq_or_ne (tail γ) 0 with (ht | ht)
+  · by_cases he : exponent γ = β
+    · simp [addTerm_of_exponent_eq hk hγ ht he, he]
+    · simp [addTerm_of_exponent_ne hk hγ ht he]
+  · simp [addTerm_of_tail_ne_zero hk ht]
+
+lemma addTerm_add_one (γ β j : V) : addTerm (addTerm γ β j) β 1 = addTerm γ β (j + 1) := by
+  rcases eq_or_ne j 0 with (rfl | hj)
+  · simp
+  induction γ using ISigma1.sigma1_order_induction
+  · definability
+  case ind γ ih =>
+    rcases eq_or_ne γ 0 with (rfl | hγ)
+    · rw [addTerm_zero_left hj, addTerm_zero_left (by simp),
+        addTerm_of_exponent_eq one_ne_zero (oadd_ne_zero _ _ _) (by simp) (by simp)]
+      simp [hj]
+    have hk₀ : j + 1 ≠ 0 := by simp
+    rcases eq_or_ne (tail γ) 0 with (ht | ht)
+    · by_cases he : exponent γ = β
+      · rw [addTerm_of_exponent_eq hj hγ ht he, addTerm_of_exponent_eq hk₀ hγ ht he,
+          addTerm_of_exponent_eq one_ne_zero (oadd_ne_zero _ _ _) (by simp) (by simp)]
+        simp [add_assoc, (add_pos_of_pos_of_nonneg (coefficient_pos γ) zero_le).ne']
+      · rw [addTerm_of_exponent_ne hj hγ ht he, addTerm_of_exponent_ne hk₀ hγ ht he,
+          addTerm_of_tail_ne_zero one_ne_zero (by simp)]
+        simp only [exponent_oadd, tail_oadd, coefficient_oadd _ _ (coefficient_pos γ).ne']
+        rw [addTerm_of_exponent_eq one_ne_zero (oadd_ne_zero _ _ _) (by simp) (by simp)]
+        simp [coefficient_oadd _ _ hj]
+    · rw [addTerm_of_tail_ne_zero hj ht, addTerm_of_tail_ne_zero hk₀ ht,
+        addTerm_of_tail_ne_zero one_ne_zero (by simp [addTerm_ne_zero hj]), ← ih _ (tail_lt hγ)]
+      simp [coefficient_oadd _ _ (coefficient_pos γ).ne']
+
+end addTerm
 
 end OrdinalNotation
 

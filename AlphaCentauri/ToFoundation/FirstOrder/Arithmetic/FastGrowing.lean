@@ -225,14 +225,11 @@ code $\alpha$ of `o`. -/
 def fastGrowingTotal (o : ONote) : ArithmeticSentence :=
   “∀ x, ∃ y, !fastGrowingDef.val y ↑(ONote.encodeONote o) x”
 
-lemma models_fastGrowingTotal_iff (o : ONote) :
-    V↓[ℒₒᵣ] ⊧ fastGrowingTotal o ↔ ∀ x : V, ∃ y, FastGrowing (⌜o⌝ : V) x y := by
-  simp [fastGrowingTotal, models_iff, quote_def, numeral_eq_natCast]
-
 lemma nat_models_fastGrowingTotal (o : ONote) : ℕ↓[ℒₒᵣ] ⊧ fastGrowingTotal o := by
-  apply (models_fastGrowingTotal_iff o).mpr
-  intro x
-  use ONote.fastGrowing o x
-  simpa using (fastGrowing_quote_iff (V := ℕ) o x).mpr rfl
+  have h : ∀ x : ℕ, ∃ y, FastGrowing (⌜o⌝ : ℕ) x y := by
+    intro x
+    use ONote.fastGrowing o x
+    simpa using (fastGrowing_quote_iff (V := ℕ) o x).mpr rfl
+  simpa [fastGrowingTotal, models_iff, quote_def, numeral_eq_natCast] using h
 
 end FFL.FirstOrder.Arithmetic

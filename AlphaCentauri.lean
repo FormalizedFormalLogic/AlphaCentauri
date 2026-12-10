@@ -11,6 +11,7 @@ public import AlphaCentauri.Axiomatizability.Reflexive
 public import AlphaCentauri.Bootstrapping.Henkin
 public import AlphaCentauri.Bootstrapping.HenkinSatisfaction
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.EmbeddingTerms
+public import AlphaCentauri.Bootstrapping.InfinitaryProof.ImmediateSubproof
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.PreProof
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.Proper
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.Rule

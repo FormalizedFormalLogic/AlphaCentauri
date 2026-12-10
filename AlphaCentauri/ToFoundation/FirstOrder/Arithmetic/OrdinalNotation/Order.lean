@@ -28,6 +28,15 @@ lemma oadd_exponent_coefficient_tail (h : c ≠ 0) :
 
 lemma coefficient_pos (c : V) : 0 < coefficient c := by simp [coefficient]
 
+@[simp]
+lemma exponent_zero : exponent (0 : V) = 0 := by
+  simpa [exponent, fstIdx] using pi₁_le_self (0 : V)
+
+@[simp]
+lemma tail_zero : tail (0 : V) = 0 := by
+  have : π₂ (0 : V) = 0 := by simpa using pi₂_le_self (0 : V)
+  simp [tail, sndIdx, this]
+
 section cmp
 
 /-- The comparison at codes `a` and `b`, given the comparisons `r` of their exponents and `s` of
@@ -293,6 +302,125 @@ lemma lt_quote_iff {a b : ONote} [a.NF] [b.NF] : Lt (⌜a⌝ : V) ⌜b⌝ ↔ a 
   rcases a.cmp b <;> simp [orderingCode]
 
 end lt
+
+section normalForm
+
+/-- The value of `normalFormIndicator` at `c`, given its values `r` at `exponent c` and `s` at
+`tail c`. -/
+noncomputable def normalFormIndicatorAux (c r s : V) : V :=
+  if c = 0 then 1
+  else if r = 1 ∧ s = 1 ∧ (tail c = 0 ∨ cmp (exponent (tail c)) (exponent c) = 0) then 1 else 0
+
+def _root_.FFL.FirstOrder.Arithmetic.normalFormIndicatorAuxDef : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
+  “y c r s. (c = 0 ∧ y = 1) ∨
+    (c ≠ 0 ∧ ∃ e, !exponentDef e c ∧ ∃ a, !tailDef a c ∧ ∃ ea, !exponentDef ea a ∧
+      ∃ k, !cmpDef k ea e ∧
+      ((r = 1 ∧ s = 1 ∧ (a = 0 ∨ k = 0) ∧ y = 1) ∨ (¬(r = 1 ∧ s = 1 ∧ (a = 0 ∨ k = 0)) ∧ y = 0)))”
+
+instance normalFormIndicatorAux_defined :
+    𝚺ᴬ₁-Function₃ (normalFormIndicatorAux : V → V → V → V) via normalFormIndicatorAuxDef :=
+  .mk fun v ↦ by
+    simp only [normalFormIndicatorAuxDef, normalFormIndicatorAux]
+    by_cases h : v 1 = 0
+    · simp [h]
+    by_cases h₁ : v 2 = 1 <;> by_cases h₂ : v 3 = 1 <;> by_cases h₃ : tail (v 1) = 0 <;>
+      by_cases h₄ : cmp (exponent (tail (v 1))) (exponent (v 1)) = 0 <;> simp [h, h₁, h₂, h₃, h₄]
+
+def normalFormIndicatorBlueprint : CourseOfValues.Blueprint 0 where
+  val := .mkSigma “y T c. ∃ e, !exponentDef e c ∧ ∃ r, !znthDef r T e ∧
+    ∃ a, !tailDef a c ∧ ∃ s, !znthDef s T a ∧ !normalFormIndicatorAuxDef y c r s”
+
+noncomputable def normalFormIndicatorConstruction :
+    CourseOfValues.Construction V normalFormIndicatorBlueprint where
+  val _ c T := normalFormIndicatorAux c (znth T (exponent c)) (znth T (tail c))
+  val_defined := .mk fun w ↦ by simp [normalFormIndicatorBlueprint]
+
+/-- `1` if `c` codes a notation in normal form, `0` otherwise. -/
+noncomputable def normalFormIndicator (c : V) : V := normalFormIndicatorConstruction.result ![] c
+
+lemma normalFormIndicator_eq (c : V) : normalFormIndicator c =
+    normalFormIndicatorAux c (normalFormIndicator (exponent c)) (normalFormIndicator (tail c)) := by
+  let C : CourseOfValues.Construction V normalFormIndicatorBlueprint :=
+    normalFormIndicatorConstruction
+  change C.result ![] c = normalFormIndicatorAux c (C.result ![] (exponent c)) (C.result ![] (tail c))
+  rw [C.result_eq]
+  change normalFormIndicatorAux c (znth (C.table ![] c) (exponent c))
+    (znth (C.table ![] c) (tail c)) = _
+  rcases eq_or_ne c 0 with (rfl | hc)
+  · simp [normalFormIndicatorAux]
+  · rw [C.znth_table (tail_lt hc), C.znth_table (exponent_lt hc)]
+
+def _root_.FFL.FirstOrder.Arithmetic.normalFormIndicatorDef : 𝚺ᴬ₁.Semisentence 2 :=
+  normalFormIndicatorBlueprint.resultDef
+
+instance normalFormIndicator_defined :
+    𝚺ᴬ₁-Function₁ (normalFormIndicator : V → V) via normalFormIndicatorDef := .mk fun v ↦ by
+  simp [normalFormIndicatorDef, normalFormIndicator,
+    normalFormIndicatorConstruction.result_defined.iff, Matrix.empty_eq]
+
+/-- `NF c` states that `c` codes a notation in normal form, as `ONote.NF`. -/
+def NF (c : V) : Prop := normalFormIndicator c = 1
+
+def _root_.FFL.FirstOrder.Arithmetic.ordinalNotationNFDef : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
+  (.mkSigma “c. ∃ y, !normalFormIndicatorDef y c ∧ y = 1”)
+  (.mkPi “c. ∀ y, !normalFormIndicatorDef y c → y = 1”)
+
+instance nf_defined : 𝚫ᴬ₁-Predicate (NF : V → Prop) via ordinalNotationNFDef :=
+  .mk ⟨by intro v; simp [ordinalNotationNFDef], by intro v; simp [ordinalNotationNFDef, NF]⟩
+
+instance nf_definable : 𝚫ᴬ₁-Predicate (NF : V → Prop) := nf_defined.to_definable
+
+instance nf_definable' (Γ m) : Γᴬ_[m + 1]-Predicate (NF : V → Prop) := nf_definable.of_deltaOne
+
+@[simp]
+lemma nf_zero : NF (0 : V) := by simp [NF, normalFormIndicator_eq (0 : V), normalFormIndicatorAux]
+
+lemma nf_iff (h : c ≠ 0) : NF c ↔
+    NF (exponent c) ∧ NF (tail c) ∧ (tail c = 0 ∨ Lt (exponent (tail c)) (exponent c)) := by
+  rw [NF, normalFormIndicator_eq c]
+  by_cases h₁ : NF (exponent c) <;> by_cases h₂ : NF (tail c) <;> by_cases h₃ : tail c = 0 <;>
+    by_cases h₄ : Lt (exponent (tail c)) (exponent c) <;>
+    simp_all [normalFormIndicatorAux, NF, Lt]
+
+lemma nf_oadd_iff : NF (oadd e n a) ↔ NF e ∧ NF a ∧ (a = 0 ∨ Lt (exponent a) e) := by
+  simpa using nf_iff (oadd_ne_zero e n a)
+
+lemma NF.exponent (h : NF c) : NF (exponent c) := by
+  rcases eq_or_ne c 0 with (rfl | hc)
+  · simp
+  · exact ((nf_iff hc).mp h).1
+
+lemma NF.tail (h : NF c) : NF (tail c) := by
+  rcases eq_or_ne c 0 with (rfl | hc)
+  · simp
+  · exact ((nf_iff hc).mp h).2.1
+
+lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
+  induction o with
+  | zero => simpa using ONote.NF.zero
+  | oadd e n a ihe iha =>
+    rw [quote_oadd, nf_oadd_iff, ihe, iha]
+    constructor
+    · rintro ⟨he, ha, h⟩
+      apply ONote.NF.oadd he n
+      apply ONote.nfBelow_iff_topBelow.mpr ⟨ha, ?_⟩
+      cases a with
+      | zero => trivial
+      | oadd e' n' a' =>
+        change e'.cmp e = .lt
+        simp only [quote_oadd, oadd_ne_zero, false_or, exponent_oadd, Lt, cmp_quote] at h
+        rcases hc : e'.cmp e <;> simp_all [orderingCode]
+    · intro h
+      have he := h.fst
+      obtain ⟨ha, ht⟩ := ONote.nfBelow_iff_topBelow.mp h.snd'
+      refine ⟨he, ha, ?_⟩
+      cases a with
+      | zero => simp
+      | oadd e' n' a' =>
+        change e'.cmp e = .lt at ht
+        simp [Lt, cmp_quote, ht, orderingCode]
+
+end normalForm
 
 end OrdinalNotation
 

@@ -2,10 +2,10 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prenex
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Reflection.Uniform
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Provable
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bootstrapping.Provable
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.EA.Bootstrapping.Provable
 public import AlphaCentauri.Schemata.DeltaInduction
 public import AlphaCentauri.Schemata.ParameterFreeInduction
 

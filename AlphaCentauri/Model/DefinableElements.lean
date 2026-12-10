@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Model.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Pigeonhole
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General

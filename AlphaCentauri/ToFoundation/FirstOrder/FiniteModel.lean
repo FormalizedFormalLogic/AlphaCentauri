@@ -28,15 +28,15 @@ lemma HasFiniteModel.exists_eq [L.Eq] [𝗘𝗤 L ⪯ T] (h : T.HasFiniteModel) 
   have : V↓[L] ⊧* 𝗘𝗤 L := models_of_subtheory hT
   have : Finite (Tarski.Structure.Eq.QuotEq L V) :=
     inferInstanceAs (Finite (Quotient (Tarski.Structure.Eq.eqvSetoid L V)))
-  exact ⟨Tarski.Structure.Eq.QuotEq L V, inferInstance, inferInstance, inferInstance, inferInstance,
-    (Tarski.Structure.Eq.QuotEq.elementaryEquiv L V).modelsTheory.mpr hT⟩
+  use Tarski.Structure.Eq.QuotEq L V, inferInstance, inferInstance, inferInstance, inferInstance
+  exact (Tarski.Structure.Eq.QuotEq.elementaryEquiv L V).modelsTheory.mpr hT
 
 /-- Finitely many theorems of `T` follow from finitely many axioms of `T`. -/
 lemma exists_finite_subset_weakerThan (hU : U.Finite) (h : U ⪯ T) :
     ∃ F ⊆ T, F.Finite ∧ U ⪯ F := by
   have (σ : U) : ∃ F : Theory L, F ⊆ T ∧ F.Finite ∧ F ⊢ σ.val := by
     obtain ⟨F, hF, hfin, hσ⟩ := Compact.finite_provable (h.pbl <| by_axm σ.prop)
-    exact ⟨F, hF, by simpa using hfin, hσ⟩
+    use F, hF, by simpa using hfin
   choose F hF hfin hσ using this
   have := hU.to_subtype
   use ⋃ σ, F σ, Set.iUnion_subset hF, Set.finite_iUnion hfin

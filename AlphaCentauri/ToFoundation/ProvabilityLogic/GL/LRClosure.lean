@@ -4,10 +4,6 @@ public import Foundation.ProvabilityLogic.GL.Basic
 
 /-!
 # The LR-closure is finite up to `𝐆𝐋`-equivalence
-
-Finiteness of the LR-closure of a finite set of atoms up to `𝐆𝐋`-equivalence.
-
-- [Ign91, Lemma 6.3]
 -/
 
 @[expose] public section
@@ -31,6 +27,83 @@ lemma of_forces
 lemma forces_of_provable [M.IsGL] (h : 𝐆𝐋 ⊢ A) (x : M.World) : x ⊩ A :=
   sound M h x
 
+lemma iff_of_forces
+    (h : ∀ {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFiniteGL] (x : M.World),
+      x ⊩ A ↔ x ⊩ B) :
+    𝐆𝐋 ⊢ A 🡘 B :=
+  of_forces fun M _ x ↦ forces_iff.mpr (h M x)
+
+lemma forces_iff_of [M.IsGL] (h : 𝐆𝐋 ⊢ A 🡘 B) (x : M.World) : x ⊩ A ↔ x ⊩ B :=
+  forces_iff.mp (forces_of_provable h x)
+
+lemma iff_refl' : 𝐆𝐋 ⊢ A 🡘 A := iff_of_forces fun _ _ _ ↦ Iff.rfl
+
+lemma imp_congr' (h₁ : 𝐆𝐋 ⊢ A 🡘 B) (h₂ : 𝐆𝐋 ⊢ C 🡘 D) : 𝐆𝐋 ⊢ (A 🡒 C) 🡘 (B 🡒 D) :=
+  iff_of_forces fun _ _ x ↦ imp_congr (forces_iff_of h₁ x) (forces_iff_of h₂ x)
+
+lemma box_congr' (h : 𝐆𝐋 ⊢ A 🡘 B) : 𝐆𝐋 ⊢ □A 🡘 □B :=
+  iff_of_forces fun _ _ _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦ forces_iff_of h y
+
+/-- Every formula in `S` is `𝐆𝐋`-equivalent to one in some finite set. -/
+def FiniteUpToEquiv (S : Set (Formula α)) : Prop :=
+  ∃ F : Finset (Formula α), ∀ A ∈ S, ∃ B ∈ F, 𝐆𝐋 ⊢ A 🡘 B
+
+namespace FiniteUpToEquiv
+
+lemma of_forall_exists (hT : FiniteUpToEquiv T) (h : ∀ A ∈ S, ∃ B ∈ T, 𝐆𝐋 ⊢ A 🡘 B) :
+    FiniteUpToEquiv S := by
+  obtain ⟨F, hF⟩ := hT
+  use F
+  intro A hA
+  obtain ⟨B, hB, hAB⟩ := h A hA
+  obtain ⟨C, hC, hBC⟩ := hF B hB
+  use C, hC, E_trans hAB hBC
+
+lemma of_subset (hT : FiniteUpToEquiv T) (h : S ⊆ T) : FiniteUpToEquiv S :=
+  hT.of_forall_exists fun A hA ↦ ⟨A, h hA, iff_refl'⟩
+
+lemma union (hS : FiniteUpToEquiv S) (hT : FiniteUpToEquiv T) : FiniteUpToEquiv (S ∪ T) := by
+  classical
+  obtain ⟨F, hF⟩ := hS
+  obtain ⟨G, hG⟩ := hT
+  use F ∪ G
+  rintro A (hA | hA)
+  · obtain ⟨B, hB, h⟩ := hF A hA
+    use B, Finset.mem_union_left _ hB, h
+  · obtain ⟨B, hB, h⟩ := hG A hA
+    use B, Finset.mem_union_right _ hB, h
+
+lemma iUnion_finset {ι : Type*} (I : Finset ι) {S : ι → Set (Formula α)}
+    (h : ∀ i ∈ I, FiniteUpToEquiv (S i)) : FiniteUpToEquiv (⋃ i ∈ I, S i) := by
+  classical
+  choose F hF using h
+  use I.attach.biUnion fun i ↦ F i.1 i.2
+  intro A hA
+  obtain ⟨i, hi, hA⟩ := Set.mem_iUnion₂.mp hA
+  obtain ⟨B, hB, h⟩ := hF i hi A hA
+  use B, Finset.mem_biUnion.mpr ⟨⟨i, hi⟩, Finset.mem_attach _ _, hB⟩, h
+
+/-- A set finite up to `𝐆𝐋`-equivalence has representatives in itself. -/
+lemma exists_finset_subset (h : FiniteUpToEquiv S) :
+    ∃ F : Finset (Formula α), ↑F ⊆ S ∧ ∀ A ∈ S, ∃ B ∈ F, 𝐆𝐋 ⊢ A 🡘 B := by
+  classical
+  obtain ⟨F, hF⟩ := h
+  let G := F.filter fun B ↦ ∃ A ∈ S, 𝐆𝐋 ⊢ A 🡘 B
+  have hG {B} (hB : B ∈ G) : ∃ A ∈ S, 𝐆𝐋 ⊢ A 🡘 B := (Finset.mem_filter.mp hB).2
+  use G.attach.image fun B ↦ (hG B.2).choose
+  constructor
+  · intro A hA
+    obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hA
+    exact (hG B.2).choose_spec.1
+  · intro A hA
+    obtain ⟨B, hB, hAB⟩ := hF A hA
+    have hB' : B ∈ G := Finset.mem_filter.mpr ⟨hB, A, hA, hAB⟩
+    use (hG hB').choose, Finset.mem_image.mpr ⟨⟨B, hB'⟩, Finset.mem_attach _ _, rfl⟩
+    exact E_trans hAB <| iff_of_forces fun _ _ x ↦
+      (forces_iff_of (hG hB').choose_spec.2 x).symm
+
+end FiniteUpToEquiv
+
 end Logic.GL
 
 namespace Kripke.Model.World
@@ -50,7 +123,14 @@ lemma forces_subst_bot_iff [IsTrans _ M.Rel] (h : ∀ y, x = y ∨ x ≺ y → �
   | falsum => rfl
   | imp D E ihD ihE => exact imp_congr (ihD h) (ihE h)
   | box D ih =>
-    refine forall_congr' fun y ↦ imp_congr_right fun Rxy ↦ ih fun z hz ↦ h z (.inr ?_)
+    apply forall_congr'
+    intro y
+    apply imp_congr_right
+    intro Rxy
+    apply ih
+    intro z hz
+    apply h z
+    right
     rcases hz with rfl | Ryz
     · exact Rxy
     · exact IsTrans.trans _ _ _ Rxy Ryz
@@ -91,87 +171,6 @@ lemma box_neg_and_box_iff_subst_bot : 𝐆𝐋 ⊢ □(∼(#a ⋏ □D)) 🡘 �
     forces_subst_bot_iff hy
   exact forces_iff.mpr
     ⟨forces_box_neg_and_box_of h, forces_box_neg_and_box_of fun y hy ↦ (h y hy).symm⟩
-
-end Logic.GL
-
-namespace Logic.GL
-
-lemma iff_of_forces
-    (h : ∀ {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFiniteGL] (x : M.World),
-      x ⊩ A ↔ x ⊩ B) :
-    𝐆𝐋 ⊢ A 🡘 B :=
-  of_forces fun M _ x ↦ forces_iff.mpr (h M x)
-
-lemma forces_iff_of [M.IsGL] (h : 𝐆𝐋 ⊢ A 🡘 B) (x : M.World) : x ⊩ A ↔ x ⊩ B :=
-  forces_iff.mp (forces_of_provable h x)
-
-lemma iff_refl' : 𝐆𝐋 ⊢ A 🡘 A := iff_of_forces fun _ _ _ ↦ Iff.rfl
-
-lemma imp_congr' (h₁ : 𝐆𝐋 ⊢ A 🡘 B) (h₂ : 𝐆𝐋 ⊢ C 🡘 D) : 𝐆𝐋 ⊢ (A 🡒 C) 🡘 (B 🡒 D) :=
-  iff_of_forces fun _ _ x ↦ imp_congr (forces_iff_of h₁ x) (forces_iff_of h₂ x)
-
-lemma box_congr' (h : 𝐆𝐋 ⊢ A 🡘 B) : 𝐆𝐋 ⊢ □A 🡘 □B :=
-  iff_of_forces fun _ _ _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦ forces_iff_of h y
-
-/-- Every formula in `S` is `𝐆𝐋`-equivalent to one in some finite set. -/
-def FiniteUpToEquiv (S : Set (Formula α)) : Prop :=
-  ∃ F : Finset (Formula α), ∀ A ∈ S, ∃ B ∈ F, 𝐆𝐋 ⊢ A 🡘 B
-
-namespace FiniteUpToEquiv
-
-lemma of_forall_exists (hT : FiniteUpToEquiv T) (h : ∀ A ∈ S, ∃ B ∈ T, 𝐆𝐋 ⊢ A 🡘 B) :
-    FiniteUpToEquiv S := by
-  obtain ⟨F, hF⟩ := hT
-  use F
-  intro A hA
-  obtain ⟨B, hB, hAB⟩ := h A hA
-  obtain ⟨C, hC, hBC⟩ := hF B hB
-  exact ⟨C, hC, E_trans hAB hBC⟩
-
-lemma of_subset (hT : FiniteUpToEquiv T) (h : S ⊆ T) : FiniteUpToEquiv S :=
-  hT.of_forall_exists fun A hA ↦ ⟨A, h hA, iff_refl'⟩
-
-lemma union (hS : FiniteUpToEquiv S) (hT : FiniteUpToEquiv T) : FiniteUpToEquiv (S ∪ T) := by
-  classical
-  obtain ⟨F, hF⟩ := hS
-  obtain ⟨G, hG⟩ := hT
-  use F ∪ G
-  rintro A (hA | hA)
-  · obtain ⟨B, hB, h⟩ := hF A hA
-    exact ⟨B, Finset.mem_union_left _ hB, h⟩
-  · obtain ⟨B, hB, h⟩ := hG A hA
-    exact ⟨B, Finset.mem_union_right _ hB, h⟩
-
-lemma iUnion_finset {ι : Type*} (I : Finset ι) {S : ι → Set (Formula α)}
-    (h : ∀ i ∈ I, FiniteUpToEquiv (S i)) : FiniteUpToEquiv (⋃ i ∈ I, S i) := by
-  classical
-  choose F hF using h
-  use I.attach.biUnion fun i ↦ F i.1 i.2
-  intro A hA
-  obtain ⟨i, hi, hA⟩ := Set.mem_iUnion₂.mp hA
-  obtain ⟨B, hB, h⟩ := hF i hi A hA
-  exact ⟨B, Finset.mem_biUnion.mpr ⟨⟨i, hi⟩, Finset.mem_attach _ _, hB⟩, h⟩
-
-/-- A set finite up to `𝐆𝐋`-equivalence has representatives in itself. -/
-lemma exists_finset_subset (h : FiniteUpToEquiv S) :
-    ∃ F : Finset (Formula α), ↑F ⊆ S ∧ ∀ A ∈ S, ∃ B ∈ F, 𝐆𝐋 ⊢ A 🡘 B := by
-  classical
-  obtain ⟨F, hF⟩ := h
-  let G := F.filter fun B ↦ ∃ A ∈ S, 𝐆𝐋 ⊢ A 🡘 B
-  have hG {B} (hB : B ∈ G) : ∃ A ∈ S, 𝐆𝐋 ⊢ A 🡘 B := (Finset.mem_filter.mp hB).2
-  use G.attach.image fun B ↦ (hG B.2).choose
-  constructor
-  · intro A hA
-    obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hA
-    exact (hG B.2).choose_spec.1
-  · intro A hA
-    obtain ⟨B, hB, hAB⟩ := hF A hA
-    have hB' : B ∈ G := Finset.mem_filter.mpr ⟨hB, A, hA, hAB⟩
-    refine ⟨(hG hB').choose, Finset.mem_image.mpr ⟨⟨B, hB'⟩, Finset.mem_attach _ _, rfl⟩, ?_⟩
-    exact E_trans hAB <| iff_of_forces fun _ _ x ↦
-      (forces_iff_of (hG hB').choose_spec.2 x).symm
-
-end FiniteUpToEquiv
 
 end Logic.GL
 
@@ -223,11 +222,11 @@ lemma exists_of_forall_exists (hST : ∀ A ∈ S, ∃ B, BooleanCombination T B 
     (h : BooleanCombination S A) : ∃ B, BooleanCombination T B ∧ 𝐆𝐋 ⊢ A 🡘 B := by
   induction h with
   | mem hA => exact hST _ hA
-  | falsum => exact ⟨⊥, falsum, iff_refl'⟩
+  | falsum => use ⊥, falsum, iff_refl'
   | imp _ _ ihA ihB =>
     obtain ⟨A', hA', h₁⟩ := ihA
     obtain ⟨B', hB', h₂⟩ := ihB
-    exact ⟨A' 🡒 B', imp hA' hB', imp_congr' h₁ h₂⟩
+    use A' 🡒 B', imp hA' hB', imp_congr' h₁ h₂
 
 open Logic.GL in
 /-- A Boolean combination of a finite set of formulas is `𝐆𝐋`-equivalent to a disjunction
@@ -255,24 +254,38 @@ private lemma exists_finset_powerset_of_finset [DecidableEq α] (h : BooleanComb
       · intro hB
         exact ⟨Finset.mem_powerset.mp (h𝒯 hT) hB, forces_conj.mp h₁ B hB⟩
     · intro h
-      refine ⟨_, Finset.mem_image_of_mem _ h, forces_and.mpr ⟨forces_conj.mpr fun B hB ↦
-        (Finset.mem_filter.mp hB).2, forces_conj.mpr fun C hC ↦ ?_⟩⟩
-      obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-      obtain ⟨hB, hn⟩ := Finset.mem_sdiff.mp hB
-      exact fun hx ↦ hn (Finset.mem_filter.mpr ⟨hB, hx⟩)
+      let T := F.filter fun B ↦ Forces M x B
+      use T.conj ⋏ ((F \ T).image (∼·)).conj, Finset.mem_image_of_mem _ h
+      apply forces_and.mpr
+      and_intros
+      · apply forces_conj.mpr
+        intro B hB
+        exact (Finset.mem_filter.mp hB).2
+      · apply forces_conj.mpr
+        intro C hC
+        obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
+        obtain ⟨hB, hn⟩ := Finset.mem_sdiff.mp hB
+        intro hx
+        exact hn (Finset.mem_filter.mpr ⟨hB, hx⟩)
   induction h with
   | @mem A hA =>
-    refine ⟨F.powerset.filter (A ∈ ·), Finset.filter_subset _ _, iff_of_forces fun M _ x ↦ ?_⟩
+    use F.powerset.filter (A ∈ ·), Finset.filter_subset _ _
+    apply iff_of_forces
+    intro _ _ M _ x
     rw [key x (Finset.filter_subset _ _)]
     simpa [Finset.mem_filter] using fun _ ↦ hA
   | falsum =>
-    exact ⟨∅, Finset.empty_subset _, iff_of_forces fun M _ x ↦ by
-      rw [key x (Finset.empty_subset _)]; simp⟩
+    use ∅, Finset.empty_subset _
+    apply iff_of_forces
+    intro _ _ M _ x
+    rw [key x (Finset.empty_subset _)]
+    simp
   | @imp A B _ _ ihA ihB =>
     obtain ⟨𝒜, h𝒜, hA⟩ := ihA
     obtain ⟨ℬ, hℬ, hB⟩ := ihB
-    refine ⟨(F.powerset \ 𝒜) ∪ ℬ, Finset.union_subset Finset.sdiff_subset hℬ,
-      iff_of_forces fun M _ x ↦ ?_⟩
+    use (F.powerset \ 𝒜) ∪ ℬ, Finset.union_subset Finset.sdiff_subset hℬ
+    apply iff_of_forces
+    intro _ _ M _ x
     rw [key x (Finset.union_subset Finset.sdiff_subset hℬ), forces_imp,
       forces_iff_of hA x, forces_iff_of hB x, key x h𝒜, key x hℬ]
     simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_powerset, Finset.filter_subset,
@@ -283,12 +296,14 @@ lemma finiteUpToEquiv (h : FiniteUpToEquiv S) :
     FiniteUpToEquiv {A | BooleanCombination S A} := by
   classical
   obtain ⟨F, hF⟩ := h
-  refine ⟨F.powerset.powerset.image fun 𝒯 ↦
-    (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj, fun A hA ↦ ?_⟩
+  use F.powerset.powerset.image fun 𝒯 ↦
+    (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj
+  intro A hA
   obtain ⟨B, hB, hAB⟩ := exists_of_forall_exists (T := ↑F)
     (fun A hA ↦ (hF A hA).imp fun B hB ↦ ⟨mem hB.1, hB.2⟩) hA
   obtain ⟨𝒯, h𝒯, h⟩ := exists_finset_powerset_of_finset hB
-  exact ⟨_, Finset.mem_image.mpr ⟨𝒯, Finset.mem_powerset.mpr h𝒯, rfl⟩, E_trans hAB h⟩
+  use (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj,
+    Finset.mem_image.mpr ⟨𝒯, Finset.mem_powerset.mpr h𝒯, rfl⟩, E_trans hAB h
 
 end BooleanCombination
 
@@ -300,10 +315,10 @@ lemma image {f : Formula α → Formula α} (hf : ∀ {A B}, 𝐆𝐋 ⊢ A 🡘
     (h : FiniteUpToEquiv S) : FiniteUpToEquiv (f '' S) := by
   classical
   obtain ⟨F, hF⟩ := h
-  refine ⟨F.image f, ?_⟩
+  use F.image f
   rintro _ ⟨A, hA, rfl⟩
   obtain ⟨B, hB, h⟩ := hF A hA
-  exact ⟨f B, Finset.mem_image_of_mem _ hB, hf h⟩
+  use f B, Finset.mem_image_of_mem _ hB, hf h
 
 end Logic.GL.FiniteUpToEquiv
 
@@ -344,25 +359,43 @@ lemma exists_atom_and_box (h : LRClosure P b Z) :
   induction h with
   | falsum => exact .inl iff_refl'
   | @atom a ha =>
-    refine .inr ⟨a, ha, ⊤, top, iff_of_forces fun _ _ x ↦ ?_⟩
+    right
+    use a, ha, ⊤, top
+    apply iff_of_forces
+    intro _ _ _ _ x
     simp [forces_and, forces_box]
   | @and_box_neg A B b' _ hB ih _ =>
     rcases ih with h | ⟨a, ha, D, hD, h⟩
-    · refine .inl <| iff_of_forces fun _ _ x ↦ ?_
+    · left
+      apply iff_of_forces
+      intro _ _ _ _ x
       simp [forces_and, forces_iff_of h x]
-    · refine .inr ⟨a, ha, D ⋏ ∼B, and hD (neg (mem (.inl ⟨b', hB⟩))), iff_of_forces fun _ _ x ↦ ?_⟩
+    · right
+      use a, ha, D ⋏ ∼B, and hD (neg (mem (.inl ⟨b', hB⟩)))
+      apply iff_of_forces
+      intro _ _ _ _ x
       simp only [forces_and, forces_iff_of h x, forces_box]
       grind
   | @and_box_imp A B b' S T _ hB hS hT ih _ _ _ =>
     have hE : BooleanCombination (base P) (B 🡒 S.disj ⋎ (T.image (◇·)).disj) := by
-      refine imp (mem (.inl ⟨true, hB⟩)) (or (disj fun C hC ↦ mem (.inl ⟨true, hS C hC⟩)) ?_)
-      refine disj fun C hC ↦ ?_
-      obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC
-      exact neg (mem (.inr ⟨D, hT D hD, rfl⟩))
+      have h₁ : BooleanCombination (base P) B := mem (.inl ⟨true, hB⟩)
+      have h₂ : BooleanCombination (base P) S.disj :=
+        disj fun C hC ↦ mem (.inl ⟨true, hS C hC⟩)
+      have h₃ : BooleanCombination (base P) (T.image (◇·)).disj := by
+        apply disj
+        intro C hC
+        obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC
+        exact neg (mem (.inr ⟨D, hT D hD, rfl⟩))
+      exact imp h₁ (or h₂ h₃)
     rcases ih with h | ⟨a, ha, D, hD, h⟩
-    · refine .inl <| iff_of_forces fun _ _ x ↦ ?_
+    · left
+      apply iff_of_forces
+      intro _ _ _ _ x
       simp [forces_and, forces_iff_of h x]
-    · refine .inr ⟨a, ha, _, and hD hE, iff_of_forces fun _ _ x ↦ ?_⟩
+    · right
+      use a, ha, D ⋏ (B 🡒 S.disj ⋎ (T.image (◇·)).disj), and hD hE
+      apply iff_of_forces
+      intro _ _ _ _ x
       simp only [forces_and, forces_iff_of h x, forces_box]
       grind
 
@@ -376,16 +409,18 @@ equivalence. -/
 lemma exists_subst_bot (a : α) (h : LRClosure P b Z) :
     ∃ Z', LRClosure (P.erase a) b Z' ∧ 𝐆𝐋 ⊢ Z⟦a ↦ ⊥⟧ 🡘 Z' := by
   induction h with
-  | falsum => exact ⟨⊥, falsum, iff_refl'⟩
+  | falsum => use ⊥, falsum, iff_refl'
   | @atom c hc =>
     by_cases hca : c = a
     · subst hca
-      exact ⟨⊥, falsum, by simp⟩
-    · exact ⟨#c, atom (Finset.mem_erase.mpr ⟨hca, hc⟩), by simp [hca]⟩
+      use ⊥, falsum, by simp
+    · use #c, atom (Finset.mem_erase.mpr ⟨hca, hc⟩), by simp [hca]
   | and_box_neg _ _ ihA ihB =>
     obtain ⟨A', hA', h₁⟩ := ihA
     obtain ⟨B', hB', h₂⟩ := ihB
-    refine ⟨_, and_box_neg hA' hB', iff_of_forces fun _ _ x ↦ ?_⟩
+    use A' ⋏ □(∼B'), and_box_neg hA' hB'
+    apply iff_of_forces
+    intro _ _ _ _ x
     simp only [subst_and, subst_box, subst_neg, forces_and, forces_iff_of h₁ x, forces_box,
       forces_neg]
     exact and_congr_right fun _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦
@@ -395,53 +430,63 @@ lemma exists_subst_bot (a : α) (h : LRClosure P b Z) :
     obtain ⟨B', hB', h₂⟩ := ihB
     choose f hf hf' using ihS
     choose g hg hg' using ihT
-    refine ⟨_, and_box_imp (S := S.attach.image fun C ↦ f C.1 C.2)
-      (T := T.attach.image fun C ↦ g C.1 C.2) hA' hB' ?_ ?_, iff_of_forces fun _ _ x ↦ ?_⟩
-    · intro C hC
+    let S' := S.attach.image fun C ↦ f C.1 C.2
+    let T' := T.attach.image fun C ↦ g C.1 C.2
+    have hS' : ∀ C ∈ S', LRClosure (P.erase a) true C := by
+      intro C hC
       obtain ⟨⟨D, hD⟩, -, rfl⟩ := Finset.mem_image.mp hC
       exact hf D hD
-    · intro C hC
+    have hT' : ∀ C ∈ T', LRClosure (P.erase a) true C := by
+      intro C hC
       obtain ⟨⟨D, hD⟩, -, rfl⟩ := Finset.mem_image.mp hC
       exact hg D hD
+    use A' ⋏ □(B' 🡒 S'.disj ⋎ (T'.image (◇·)).disj), and_box_imp hA' hB' hS' hT'
+    apply iff_of_forces
+    intro _ _ _ _ x
     simp only [subst_and, subst_box, subst_imp, subst_or, forces_and, forces_iff_of h₁ x,
-      forces_box, forces_imp, forces_or, forces_subst_disj, forces_disj]
-    refine and_congr_right fun _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦ ?_
+      forces_box, forces_imp, forces_or, forces_subst_disj, forces_disj, S', T']
+    apply and_congr_right
+    intro _
+    apply forall_congr'
+    intro y
+    apply imp_congr_right
+    intro _
     rw [forces_iff_of h₂ y]
     apply or_congr_right
     apply or_congr
     · constructor
       · rintro ⟨C, hC, hy⟩
-        exact ⟨f C hC, Finset.mem_image.mpr ⟨⟨C, hC⟩, Finset.mem_attach _ _, rfl⟩,
-          (forces_iff_of (hf' C hC) y).mp hy⟩
+        use f C hC, Finset.mem_image.mpr ⟨⟨C, hC⟩, Finset.mem_attach _ _, rfl⟩,
+          (forces_iff_of (hf' C hC) y).mp hy
       · rintro ⟨_, hC, hy⟩
         obtain ⟨⟨D, hD⟩, -, rfl⟩ := Finset.mem_image.mp hC
-        exact ⟨D, hD, (forces_iff_of (hf' D hD) y).mpr hy⟩
+        use D, hD, (forces_iff_of (hf' D hD) y).mpr hy
     · simp only [Finset.mem_image, exists_exists_and_eq_and, subst_dia, forces_dia]
       constructor
       · rintro ⟨C, hC, z, Ryz, hz⟩
-        exact ⟨⟨C, hC⟩, Finset.mem_attach _ _, z, Ryz, (forces_iff_of (hg' C hC) z).mp hz⟩
+        use ⟨C, hC⟩, Finset.mem_attach _ _, z, Ryz, (forces_iff_of (hg' C hC) z).mp hz
       · rintro ⟨⟨C, hC⟩, -, z, Ryz, hz⟩
-        exact ⟨C, hC, z, Ryz, (forces_iff_of (hg' C hC) z).mpr hz⟩
+        use C, hC, z, Ryz, (forces_iff_of (hg' C hC) z).mpr hz
 
 lemma exists_subst_bot_of_mem_base (a : α) (h : A ∈ base P) :
     ∃ A' ∈ base (P.erase a), 𝐆𝐋 ⊢ A⟦a ↦ ⊥⟧ 🡘 A' := by
   rcases h with ⟨b, h⟩ | ⟨A, h, rfl⟩
   · obtain ⟨A', hA', h⟩ := exists_subst_bot a h
-    exact ⟨A', .inl ⟨b, hA'⟩, h⟩
+    use A', .inl ⟨b, hA'⟩, h
   · obtain ⟨A', hA', h⟩ := exists_subst_bot a h
-    exact ⟨□(∼A'), .inr ⟨A', hA', rfl⟩, box_congr' (imp_congr' h iff_refl')⟩
+    use □(∼A'), .inr ⟨A', hA', rfl⟩, box_congr' (imp_congr' h iff_refl')
 
 lemma exists_subst_bot_of_booleanCombination (a : α) (h : BooleanCombination (base P) D) :
     ∃ D', BooleanCombination (base (P.erase a)) D' ∧ 𝐆𝐋 ⊢ D⟦a ↦ ⊥⟧ 🡘 D' := by
   induction h with
   | mem hA =>
     obtain ⟨A', hA', h⟩ := exists_subst_bot_of_mem_base a hA
-    exact ⟨A', mem hA', h⟩
-  | falsum => exact ⟨⊥, BooleanCombination.falsum, iff_refl'⟩
+    use A', mem hA', h
+  | falsum => use ⊥, BooleanCombination.falsum, iff_refl'
   | imp _ _ ihA ihB =>
     obtain ⟨A', hA', h₁⟩ := ihA
     obtain ⟨B', hB', h₂⟩ := ihB
-    exact ⟨A' 🡒 B', imp hA' hB', imp_congr' h₁ h₂⟩
+    use A' 🡒 B', imp hA' hB', imp_congr' h₁ h₂
 
 /-- The formulas `□∼A` for `A` in the LR-closure are finitely many up to equivalence, provided the
 bases over `P.erase a` are. -/
@@ -454,19 +499,18 @@ private lemma finiteUpToEquiv_box_neg
       exact and_congr_right fun _ ↦ forall_congr' fun y ↦ imp_congr_right fun _ ↦
         forces_iff_of h y
   have hfin : FiniteUpToEquiv ({□(∼⊥)} ∪ ⋃ a ∈ P,
-      (fun D ↦ □(∼(#a ⋏ □D))) '' {D | BooleanCombination (base (P.erase a)) D}) := by
-    exact FiniteUpToEquiv.union ⟨{□(∼⊥)}, fun A hA ↦ ⟨A, by simpa using hA, iff_refl'⟩⟩ <|
+      (fun D ↦ □(∼(#a ⋏ □D))) '' {D | BooleanCombination (base (P.erase a)) D}) :=
+    FiniteUpToEquiv.union ⟨{□(∼⊥)}, fun A hA ↦ ⟨A, by simpa using hA, iff_refl'⟩⟩ <|
       FiniteUpToEquiv.iUnion_finset P fun a ha ↦
         (BooleanCombination.finiteUpToEquiv (ih a ha)).image fun h ↦
           box_congr' <| imp_congr' (hconj h) iff_refl'
-  refine hfin.of_forall_exists ?_
+  apply hfin.of_forall_exists
   rintro _ ⟨Z, ⟨b, hZ⟩, rfl⟩
   rcases exists_atom_and_box hZ with h | ⟨a, ha, D, hD, h⟩
-  · exact ⟨□(∼⊥), .inl rfl, box_congr' (imp_congr' h iff_refl')⟩
+  · use □(∼⊥), .inl rfl, box_congr' (imp_congr' h iff_refl')
   · obtain ⟨D', hD', h'⟩ := exists_subst_bot_of_booleanCombination a hD
-    refine ⟨□(∼(#a ⋏ □D')), .inr ?_, ?_⟩
-    · exact Set.mem_iUnion₂.mpr ⟨a, ha, D', hD', rfl⟩
-    refine E_trans (box_congr' (imp_congr' h iff_refl')) <|
+    use □(∼(#a ⋏ □D')), .inr (Set.mem_iUnion₂.mpr ⟨a, ha, D', hD', rfl⟩)
+    exact E_trans (box_congr' (imp_congr' h iff_refl')) <|
       E_trans box_neg_and_box_iff_subst_bot <| box_congr' <| imp_congr' (hconj h') iff_refl'
 
 /-- - [Ign91, Lemma 6.3] -/
@@ -479,29 +523,38 @@ theorem finiteUpToEquiv_base (P : Finset α) : FiniteUpToEquiv (base P) := by
       ∃ B ∈ insert ⊥ (P.biUnion fun a ↦ F.powerset.image fun X ↦ #a ⋏ X.conj), 𝐆𝐋 ⊢ Z 🡘 B := by
     intro b Z h
     induction h with
-    | falsum => exact fun _ ↦ ⟨⊥, Finset.mem_insert_self _ _, iff_refl'⟩
+    | falsum =>
+      intro _
+      use ⊥, Finset.mem_insert_self _ _, iff_refl'
     | @atom a ha =>
-      refine fun _ ↦ ⟨#a ⋏ (∅ : Finset (Formula α)).conj, Finset.mem_insert_of_mem <|
-        Finset.mem_biUnion.mpr ⟨a, ha, Finset.mem_image.mpr ⟨∅, by simp, rfl⟩⟩,
-        iff_of_forces fun _ _ x ↦ ?_⟩
+      intro _
+      use #a ⋏ (∅ : Finset (Formula α)).conj, Finset.mem_insert_of_mem <|
+        Finset.mem_biUnion.mpr ⟨a, ha, Finset.mem_image.mpr ⟨∅, by simp, rfl⟩⟩
+      apply iff_of_forces
+      intro _ _ _ _ x
       simp [forces_and]
     | @and_box_neg A B b' _ hB ihA _ =>
       intro _
       obtain ⟨E, hE, hBE⟩ := hF _ ⟨B, ⟨b', hB⟩, rfl⟩
       obtain ⟨A', hA', hAA'⟩ := ihA rfl
       rcases Finset.mem_insert.mp hA' with rfl | hA'
-      · refine ⟨⊥, Finset.mem_insert_self _ _, iff_of_forces fun _ _ x ↦ ?_⟩
+      · use ⊥, Finset.mem_insert_self _ _
+        apply iff_of_forces
+        intro _ _ _ _ x
         simp [forces_and, forces_iff_of hAA' x]
       · obtain ⟨a, ha, hX⟩ := Finset.mem_biUnion.mp hA'
         obtain ⟨X, hX', rfl⟩ := Finset.mem_image.mp hX
-        refine ⟨#a ⋏ (insert E X).conj, Finset.mem_insert_of_mem <| Finset.mem_biUnion.mpr
+        use #a ⋏ (insert E X).conj, Finset.mem_insert_of_mem <| Finset.mem_biUnion.mpr
           ⟨a, ha, Finset.mem_image.mpr ⟨insert E X, Finset.mem_powerset.mpr <|
-            Finset.insert_subset hE (Finset.mem_powerset.mp hX'), rfl⟩⟩,
-          iff_of_forces fun _ _ x ↦ ?_⟩
+            Finset.insert_subset hE (Finset.mem_powerset.mp hX'), rfl⟩⟩
+        apply iff_of_forces
+        intro _ _ _ _ x
         simp only [forces_and, forces_iff_of hAA' x, forces_conj, Finset.mem_insert,
           forall_eq_or_imp, ← forces_iff_of hBE x]
         tauto
-    | and_box_imp => exact fun h ↦ Bool.noConfusion h
+    | and_box_imp =>
+      intro h
+      cases h
   obtain ⟨G, hGsub, hG⟩ := FiniteUpToEquiv.exists_finset_subset
     (S := {Z | LRClosure P true Z}) ⟨_, fun Z hZ ↦ hL hZ rfl⟩
   let H := (G ×ˢ (G.powerset ×ˢ G.powerset)).image fun p ↦
@@ -510,7 +563,9 @@ theorem finiteUpToEquiv_base (P : Finset α) : FiniteUpToEquiv (base P) := by
       ∃ l ∈ G, ∃ Y ⊆ H, 𝐆𝐋 ⊢ Z 🡘 l ⋏ Y.conj := by
     intro b Z h
     induction h with
-    | falsum | atom | and_box_neg => exact fun h ↦ Bool.noConfusion h
+    | falsum | atom | and_box_neg =>
+      intro h
+      cases h
     | @and_box_imp A B b' S T hA hB hS hT ihA _ _ _ =>
       intro _
       obtain ⟨B', hB', hBB'⟩ := hG B hB
@@ -535,40 +590,48 @@ theorem finiteUpToEquiv_base (P : Finset α) : FiniteUpToEquiv (base P) := by
         intro κ _ M _ x
         simp only [forces_box, forces_imp, forces_or, forces_disj, Finset.mem_image,
           exists_exists_and_eq_and, forces_dia, S', T']
-        refine forall_congr' fun y ↦ imp_congr_right fun _ ↦ ?_
+        apply forall_congr'
+        intro y
+        apply imp_congr_right
+        intro _
         rw [forces_iff_of hBB' y]
-        refine or_congr_right (or_congr ⟨?_, ?_⟩ ⟨?_, ?_⟩)
+        apply or_congr_right
+        apply or_congr <;> constructor
         · rintro ⟨C, hC, hy⟩
-          exact ⟨⟨C, hC⟩, Finset.mem_attach _ _, (forces_iff_of (hf' C hC) y).mp hy⟩
+          use ⟨C, hC⟩, Finset.mem_attach _ _, (forces_iff_of (hf' C hC) y).mp hy
         · rintro ⟨⟨C, hC⟩, -, hy⟩
-          exact ⟨C, hC, (forces_iff_of (hf' C hC) y).mpr hy⟩
+          use C, hC, (forces_iff_of (hf' C hC) y).mpr hy
         · rintro ⟨C, hC, z, Ryz, hz⟩
-          exact ⟨⟨C, hC⟩, Finset.mem_attach _ _, z, Ryz, (forces_iff_of (hg' C hC) z).mp hz⟩
+          use ⟨C, hC⟩, Finset.mem_attach _ _, z, Ryz, (forces_iff_of (hg' C hC) z).mp hz
         · rintro ⟨⟨C, hC⟩, -, z, Ryz, hz⟩
-          exact ⟨C, hC, z, Ryz, (forces_iff_of (hg' C hC) z).mpr hz⟩
+          use C, hC, z, Ryz, (forces_iff_of (hg' C hC) z).mpr hz
       cases b' with
       | true =>
         obtain ⟨l, hl, hAl⟩ := hG A hA
-        refine ⟨l, hl, {_}, Finset.singleton_subset_iff.mpr hc, iff_of_forces fun M _ x ↦ ?_⟩
+        use l, hl, {□(B' 🡒 S'.disj ⋎ (T'.image (◇·)).disj)}, Finset.singleton_subset_iff.mpr hc
+        apply iff_of_forces
+        intro _ _ M _ x
         simp only [forces_and, forces_iff_of hAl x, Finset.conj_singleton, hbox M x]
       | false =>
         obtain ⟨l, hl, Y, hY, hAY⟩ := ihA rfl
-        refine ⟨l, hl, insert _ Y, Finset.insert_subset hc hY, iff_of_forces fun M _ x ↦ ?_⟩
+        use l, hl, insert (□(B' 🡒 S'.disj ⋎ (T'.image (◇·)).disj)) Y, Finset.insert_subset hc hY
+        apply iff_of_forces
+        intro _ _ M _ x
         simp only [forces_and, forces_iff_of hAY x, forces_conj, Finset.mem_insert,
           forall_eq_or_imp, hbox M x]
         tauto
-  refine ⟨G ∪ (G ×ˢ H.powerset).image (fun p ↦ p.1 ⋏ p.2.conj) ∪ F, ?_⟩
+  use G ∪ (G ×ˢ H.powerset).image (fun p ↦ p.1 ⋏ p.2.conj) ∪ F
   rintro Z (⟨b, hZ⟩ | ⟨A, hA, rfl⟩)
   · cases b with
     | true =>
       obtain ⟨l, hl, h⟩ := hG Z hZ
-      exact ⟨l, Finset.mem_union_left _ (Finset.mem_union_left _ hl), h⟩
+      use l, Finset.mem_union_left _ (Finset.mem_union_left _ hl), h
     | false =>
       obtain ⟨l, hl, Y, hY, h⟩ := hR hZ rfl
-      exact ⟨_, Finset.mem_union_left _ <| Finset.mem_union_right _ <| Finset.mem_image.mpr
-        ⟨(l, Y), Finset.mem_product.mpr ⟨hl, Finset.mem_powerset.mpr hY⟩, rfl⟩, h⟩
+      use l ⋏ Y.conj, Finset.mem_union_left _ <| Finset.mem_union_right _ <| Finset.mem_image.mpr
+        ⟨(l, Y), Finset.mem_product.mpr ⟨hl, Finset.mem_powerset.mpr hY⟩, rfl⟩, h
   · obtain ⟨E, hE, h⟩ := hF _ ⟨A, ⟨true, hA⟩, rfl⟩
-    exact ⟨E, Finset.mem_union_right _ hE, h⟩
+    use E, Finset.mem_union_right _ hE, h
 
 /-- - [Ign91, Lemma 6.3] -/
 theorem finiteUpToEquiv (P : Finset α) (b : Bool) :
@@ -586,13 +649,13 @@ private lemma box_mem_subfmls_disj₂ :
     simp only [subfmls, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton,
       reduceCtorEq, false_or, or_false] at h
     rcases h with h | h
-    · exact ⟨A, by simp, h⟩
+    · use A, by simp, h
     · obtain ⟨C, hC, h⟩ := box_mem_subfmls_disj₂ h
-      exact ⟨C, by simp_all, h⟩
+      use C, by simp_all, h
 
 lemma box_mem_subfmls_disj (h : □E ∈ S.disj.subfmls) : ∃ C ∈ S, □E ∈ C.subfmls := by
   obtain ⟨C, hC, h⟩ := box_mem_subfmls_disj₂ h
-  exact ⟨C, Finset.mem_toList.mp hC, h⟩
+  use C, Finset.mem_toList.mp hC, h
 
 /-- The bodies of the `□`-formulas occurring in the LR-closure: `∼B` for `B` in the closure, and
 `B 🡒 ⋁S ⋎ ⋁◇T` for `B` and the members of `S` and `T` in its first part. -/
@@ -638,13 +701,13 @@ private lemma atom_mem_subfmls_disj₂ :
     simp only [subfmls, Finset.mem_insert, Finset.mem_union, Finset.mem_singleton,
       reduceCtorEq, false_or, or_false] at h
     rcases h with h | h
-    · exact ⟨A, by simp, h⟩
+    · use A, by simp, h
     · obtain ⟨C, hC, h⟩ := atom_mem_subfmls_disj₂ h
-      exact ⟨C, by simp_all, h⟩
+      use C, by simp_all, h
 
 lemma atom_mem_subfmls_disj (h : #a ∈ S.disj.subfmls) : ∃ C ∈ S, #a ∈ C.subfmls := by
   obtain ⟨C, hC, h⟩ := atom_mem_subfmls_disj₂ h
-  exact ⟨C, Finset.mem_toList.mp hC, h⟩
+  use C, Finset.mem_toList.mp hC, h
 
 lemma mem_of_atom_mem_subfmls (h : LRClosure P b Z) (ha : #a ∈ Z.subfmls) : a ∈ P := by
   induction h with

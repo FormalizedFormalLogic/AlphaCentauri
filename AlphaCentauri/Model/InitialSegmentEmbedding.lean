@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Model.Saturation
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
 public import Mathlib.Order.Ideal
 
 /-! # Initial segment embeddings

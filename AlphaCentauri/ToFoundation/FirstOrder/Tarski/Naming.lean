@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing.Basic
 public import Foundation.FirstOrder.Syntax.Classical.Coding
 
 /-!
@@ -112,8 +112,8 @@ variable (val) in
 lemma exists_isCanonical (a : ℕ) : ∃ b ≤ a, IsCanonical val b ∧ val b = val a := by
   classical
   have h : ∃ b, val b = val a := ⟨a, rfl⟩
-  exact ⟨Nat.find h, Nat.find_min' h rfl,
-    fun b hb H ↦ Nat.find_min h hb <| H.trans <| Nat.find_spec h, Nat.find_spec h⟩
+  use Nat.find h, Nat.find_min' h rfl,
+    fun b hb H ↦ Nat.find_min h hb <| H.trans <| Nat.find_spec h, Nat.find_spec h
 
 variable (val) in
 lemma exists_isCanonical_le [Finite V] : ∃ D, ∀ a, IsCanonical val a → a ≤ D := by

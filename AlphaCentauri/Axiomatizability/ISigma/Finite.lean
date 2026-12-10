@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.ToFoundation.FirstOrder.Axiomatizability
 public import AlphaCentauri.Bootstrapping.PartialTruth.Disquotation
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Syntax
 public import AlphaCentauri.ToFoundation.FirstOrder.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv

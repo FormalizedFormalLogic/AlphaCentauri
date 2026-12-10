@@ -5,8 +5,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 
 /-!
 # Free variables of coded terms and formulas
-
-The free variables of coded terms and formulas.
 -/
 
 @[expose] public section
@@ -148,10 +146,6 @@ variable (L) in
 /-- `t` codes a closed semiterm: a semiterm with `n` bound variables and no free variables. -/
 def _root_.FFL.FirstOrder.Language.IsClosedSemiterm (n t : V) : Prop :=
   IsSemiterm L n t ∧ termFreeVariables L t = ∅
-
-variable (L) in
-/-- `t` codes a closed term: a term with neither bound nor free variables. -/
-abbrev _root_.FFL.FirstOrder.Language.IsClosedTerm (t : V) : Prop := L.IsClosedSemiterm 0 t
 
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.isSemiterm (h : L.IsClosedSemiterm n t) :
     IsSemiterm L n t := h.1

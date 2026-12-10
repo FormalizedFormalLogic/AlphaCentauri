@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.R0.Cobham
 /-!
 # Cobham's order on models of `𝗥₀`
 
-Definability of Cobham's order, and Cobham's order on `ℕ`.
+Definability of Cobham's order.
 -/
 
 @[expose] public section

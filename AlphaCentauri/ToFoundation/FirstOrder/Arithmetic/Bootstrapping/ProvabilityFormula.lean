@@ -29,7 +29,6 @@ lemma isPrenexHierarchy_allBallOrBall {A B : Semiformula V ℒₒᵣ 1} (hA : Is
   simpa [IsPrenexHierarchy, qqBall] using
     And.intro (IsBounded.ball ht (hsubst A hA)) (IsBounded.ball ht (hsubst B hB))
 
-
 @[simp]
 lemma models_provabilityPred_iff (σ : ArithmeticSentence) :
     V↓[ℒₒᵣ] ⊧ provabilityPred T σ ↔ Provable T (⌜σ⌝ : V) := by

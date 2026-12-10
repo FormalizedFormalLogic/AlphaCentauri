@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Model.OpenInduction
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinciple
+public import AlphaCentauri.Schemata.LeastNumberPrinciple
 public import AlphaCentauri.ToMathlib.OpenPredicate.AddMonoidHomToInt
 
 /-!

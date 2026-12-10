@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.NumberTheory.FermatLastTheorem.Basic
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinciple
+public import AlphaCentauri.Schemata.LeastNumberPrinciple
 public import AlphaCentauri.ToMathlib.NumberTheory.FLT.Three
 
 /-!

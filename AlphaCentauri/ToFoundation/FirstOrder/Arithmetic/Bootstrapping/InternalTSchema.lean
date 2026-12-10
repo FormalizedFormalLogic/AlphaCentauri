@@ -6,8 +6,6 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Par
 
 /-!
 # The internal T-schema
-
-The internal T-schema for prenex `𝚺ᴬ₁` partial truth.
 -/
 
 @[expose] public section

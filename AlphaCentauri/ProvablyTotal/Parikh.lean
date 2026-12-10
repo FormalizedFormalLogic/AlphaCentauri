@@ -6,8 +6,8 @@ public import AlphaCentauri.ToFoundation.FirstOrder.ConstantExtension
 public import AlphaCentauri.ToFoundation.Logic.Compact
 public import Foundation.FirstOrder.Tarski.Ultraproduct
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Grzegorczyk
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Reflection
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.Reflection.Uniform
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model.Basic
 
 /-!
 # Parikh's theorem

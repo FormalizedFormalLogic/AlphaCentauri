@@ -41,11 +41,11 @@ lemma models_succInd_of_uniformReflection_ElementaryArithmetic {V : Type} [ORing
         ⟨_, _, θ.val_prenexHierarchy, rfl⟩)
   intro h₀ hs x
   have hprov :=
-    ElementaryArithmetic.Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ
+    EA.Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ
       (T := 𝗘𝗔) θ.val (provable_inductionImplication_zero hθψ)
       (provable_inductionImplication_succ hθψ) x (fun i ↦ f i)
   have h := (hθψ V Empty.elim x _).mp
-    ((ElementaryArithmetic.models_uniformReflectionSchema_iff 𝗘𝗔 θ.val).mp hrfn _ hprov)
+    ((EA.models_uniformReflectionSchema_iff 𝗘𝗔 θ.val).mp hrfn _ hprov)
   simp only [hψ] at h
   simpa using h (by simpa using h₀) (by simpa using hs)
 

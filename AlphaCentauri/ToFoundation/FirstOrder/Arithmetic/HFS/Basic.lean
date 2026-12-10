@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 /-!
 # Hereditarily finite sets in models of arithmetic
 
-Basic operations on coded hereditarily finite sets: unions and cardinalities.
+Basic operations on coded hereditarily finite sets.
 -/
 
 @[expose] public section
@@ -104,12 +104,23 @@ lemma mem_listUnion_iff : x ∈ listUnion v ↔ ∃ i < len v, x ∈ v.[i] := by
     rw [listUnion_adjoin, mem_cup_iff, ih]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨0, by simp, by simpa using h⟩
-      · exact ⟨i + 1, by simpa using hi, by simpa using h⟩
+      · use 0
+        and_intros
+        · simp
+        · simpa using h
+      · use i + 1
+        and_intros
+        · simpa using hi
+        · simpa using h
     · rintro ⟨i, hi, h⟩
       rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
-      · left; simpa using h
-      · right; exact ⟨i, by simpa using hi, by simpa using h⟩
+      · left
+        simpa using h
+      · right
+        use i
+        and_intros
+        · simpa using hi
+        · simpa using h
 
 lemma listUnion_eq_empty_iff : listUnion v = ∅ ↔ ∀ i < len v, v.[i] = ∅ := by
   simp only [mem_ext_iff, mem_listUnion_iff, not_mem_empty, iff_false, not_exists, not_and]
@@ -170,8 +181,7 @@ def _root_.FFL.FirstOrder.Arithmetic.cardDef : 𝚺ᴬ₁.Semisentence 2 := .mkS
 
 instance card_defined : 𝚺ᴬ₁-Function₁ (card : V → V) via cardDef := .mk
   fun v ↦ by
-    simp only [cardDef, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    simp [card]
+    simp [cardDef, card]
 
 instance card_definable : 𝚺ᴬ₁-Function₁ (card : V → V) := card_defined.to_definable
 

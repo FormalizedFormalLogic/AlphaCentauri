@@ -1,9 +1,9 @@
 module
 
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Omega1.Power
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Pigeonhole
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Factorial
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.NumberTheory.Prime
 
 /-!
 # Positions in the factorizations of the numbers up to `m`

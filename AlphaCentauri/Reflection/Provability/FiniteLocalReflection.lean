@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
-public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.ProvabilityAbstraction.FiniteLocalReflection
+public import AlphaCentauri.ToFoundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 
 /-!
 # Finite local reflection

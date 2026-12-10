@@ -222,7 +222,8 @@ namespace FFL.FirstOrder.Arithmetic
 - [Wil78, Lemma 3.2]
 - [BO96, Theorem 1.2]
 - [Raf10, Wilkie's Extension Theorem] -/
-axiom exists_embedding_models_IOpen (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* ZRing] :
+axiom exists_models_IOpen_embedding_of_models_ZRing
+    (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* ZRing] :
     ∃ (N : Type) (_ : ORingStructure N), N↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ∧ Nonempty (M ↪ₛ[ℒₒᵣ] N)
 
 open _root_.FFL.FirstOrder.Semiformula in
@@ -235,7 +236,7 @@ theorem provable_univCl_IOpen_iff {φ : ArithmeticSemiformula ℕ 0} (hφ : φ.O
   · intro h
     apply complete.{0}
     intro M _ _
-    obtain ⟨N, _, hN, ⟨Θ⟩⟩ := exists_embedding_models_IOpen M
+    obtain ⟨N, _, hN, ⟨Θ⟩⟩ := exists_models_IOpen_embedding_of_models_ZRing M
     have hN := models_iff_proposition.mp <| models_of_provable hN h
     apply models_iff_proposition.mpr
     intro f
@@ -251,7 +252,7 @@ lemma not_provable_IOpen_allClosure {n : ℕ} {φ : ArithmeticSemisentence n} (h
     {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* ZRing] {e : Fin n → M} (h : ¬ Evalb e φ) :
     𝗜𝗢𝗽𝗲𝗻 ⊬ ∀¹* φ := by
   intro hp
-  obtain ⟨N, _, hN, ⟨Θ⟩⟩ := exists_embedding_models_IOpen M
+  obtain ⟨N, _, hN, ⟨Θ⟩⟩ := exists_models_IOpen_embedding_of_models_ZRing M
   have := models_of_provable hN hp
   have := Semiformula.eval_allClosure.mp (models_iff.mp this)
   apply h

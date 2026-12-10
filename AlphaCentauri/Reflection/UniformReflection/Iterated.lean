@@ -70,9 +70,6 @@ lemma provable_iterUniformReflection_one_iff_provable_iterCon (m : ℕ) {V : Typ
   | succ m ih =>
     set U := T.iterUniformReflection 1 m
     have : 𝗜𝚺₁ ⪯ U := WeakerThan.trans ‹_› (weakerThan_iterUniformReflection T 1 m)
-    have hU : 𝗜𝚺₁ ⪯ T.iterUniformReflection 1 (m + 1) :=
-      WeakerThan.trans ‹_› (weakerThan_iterUniformReflection T 1 (m + 1))
-    have hT : 𝗜𝚺₁ ⪯ T.iterCon (m + 1) := WeakerThan.trans ‹_› (weakerThan_iterCon (m + 1))
     have hcon : 𝗜𝚺₁ ⊢ U.consistent.val 🡘 (T.iterCon m).consistent.val := by
       apply Arithmetic.complete.{0}
       intro W _ hW
@@ -82,38 +79,37 @@ lemma provable_iterUniformReflection_one_iff_provable_iterCon (m : ℕ) {V : Typ
       have h : U ∪ U.Con ⊢ U.consistent.val := by_axm <| Set.mem_union_right _ rfl
       have h' : U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U ⊢ U.consistent.val :=
         (uniformReflectionOn_Pi_one_equiv_con (T := U)).symm.le.pbl h
-      exact K_left (hU.pbl hcon) ⨀ h'
+      exact K_left ((weakerThan_iterUniformReflection T 1 (m + 1)).pbl (‹𝗜𝚺₁ ⪯ T›.pbl hcon)) ⨀ h'
     have hTU : T.iterCon (m + 1) ⊢ U.consistent.val := by
       have h : T.iterCon (m + 1) ⊢ (T.iterCon m).consistent.val :=
         by_axm <| Set.mem_union_right _ rfl
-      exact K_right (hT.pbl hcon) ⨀ h
-    have hUU : Theory.Δ₁Class (V := V) U ⊆ Theory.Δ₁Class (T.iterUniformReflection 1 (m + 1)) := by
-      intro q hq
-      exact (Theory.Δ₁Class.mem_union (T := U)
-        (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mpr <| Or.inl hq
-    have hTT : Theory.Δ₁Class (V := V) (T.iterCon m) ⊆ Theory.Δ₁Class (T.iterCon (m + 1)) := by
-      intro q hq
-      exact (Theory.Δ₁Class.mem_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mpr <| Or.inl hq
+      exact K_right ((weakerThan_iterCon (m + 1)).pbl (‹𝗜𝚺₁ ⪯ T›.pbl hcon)) ⨀ h
+    have hUU : Theory.Δ₁Class (V := V) U ⊆ Theory.Δ₁Class (T.iterUniformReflection 1 (m + 1)) :=
+      fun q hq ↦ (Theory.Δ₁Class.mem_union (T := U)
+        (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mpr <| .inl hq
+    have hTT : Theory.Δ₁Class (V := V) (T.iterCon m) ⊆ Theory.Δ₁Class (T.iterCon (m + 1)) :=
+      fun q hq ↦
+        (Theory.Δ₁Class.mem_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mpr <| .inl hq
     constructor
     · intro hx
       apply Derivable.of_forall_provable _ hx
       intro p hp hpf
-      have hp' : p ∈ Theory.Δ₁Class U ∨
-          p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U) :=
-        Theory.Δ₁Class.mem_union.mp hp
-      rcases hp' with hp | hp
-      · exact Derivable.of_ss hTT <| (ih p).mp <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
+      rcases (Theory.Δ₁Class.mem_union (T := U) (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mp hp
+        with hp | hp
+      · exact Derivable.of_ss hTT <|
+          (ih p).mp <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
       · have h := (Derivation.provable_union_singleton_iff _).mp
           (provable_union_con_of_mem_uniformReflectionOn_Pi1 hp)
-        exact provable_of_provable_imp_of_provable (Derivable.of_ss hTT ((ih _).mp h))
+        exact provable_of_provable_imp_of_provable
+          (Derivable.of_ss hTT ((ih _).mp h))
           (internalize_provability hTU)
     · intro hx
       apply Derivable.of_forall_provable _ hx
       intro p hp hpf
-      have hp' : p ∈ Theory.Δ₁Class (T.iterCon m) ∨ p ∈ Theory.Δ₁Class (T.iterCon m).Con :=
-        Theory.Δ₁Class.mem_union.mp hp
-      rcases hp' with hp | hp
-      · exact Derivable.of_ss hUU <| (ih p).mpr <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
+      rcases (Theory.Δ₁Class.mem_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mp hp
+        with hp | hp
+      · exact Derivable.of_ss hUU <|
+          (ih p).mpr <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
       · rw [(Derivation.mem_deltaClass_singleton_iff _ p).mp hp]
         exact internalize_provability hUT
 

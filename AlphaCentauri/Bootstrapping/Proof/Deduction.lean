@@ -340,7 +340,7 @@ variable {U : Theory L} [U.Δ₁]
 
 /-- If every axiom of `T` is provable from `U`, every sequent derivable from `T` is derivable from
 `U`. -/
-theorem Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
+lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
     {s : V} (hs : Derivable T s) : Derivable U s := by
   obtain ⟨d, rfl, hd⟩ := hs
   apply Derivation.induction1 𝚺 (P := fun d ↦ Derivable U (fstIdx d)) (by definability) hd

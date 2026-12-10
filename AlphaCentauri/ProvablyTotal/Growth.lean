@@ -77,7 +77,7 @@ theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
   exact ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
 
 /-- The provably total functions of $\mathsf{PA}$ are the union of the extended Grzegorczyk
-classes at `ω_n := ω_n(1)`.
+classes $\mathcal{E}^{\omega_n}$.
 - [BW87, Theorem 3, Theorem 5]
 - [Som95, Corollary 6.6] -/
 theorem provablyTotalFunctions_Peano (k : ℕ) :

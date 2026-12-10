@@ -23,18 +23,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 section model
 
-variable {e e' w k θ a z : V}
-
-lemma boundedSatisfied_congr (hθ : IsSemiformula ℒₒᵣ k θ) (hθb : IsBounded θ)
-    (h : ∀ i < k, e.[i] = e'.[i]) : BoundedSatisfied e θ ↔ BoundedSatisfied e' θ := by
-  have hb : IsSemitermVec ℒₒᵣ k k (bvarVec 0 k) := IsSemitermVec.bvarVec (by simp)
-  have hθ' : subst ℒₒᵣ (bvarVec 0 k) θ = θ :=
-    subst_eq_self hθ hb fun i hi ↦ by rw [nth_bvarVec _ _ _ hi, zero_add]
-  have hv : termValVec e k (bvarVec 0 k) = termValVec e' k (bvarVec 0 k) := by
-    apply nth_ext' k (by simp [hb.isUTerm]) (by simp [hb.isUTerm])
-    intro i hi
-    simp [hb.isUTerm, hi, nth_bvarVec _ _ _ hi, h i hi]
-  rw [← hθ', BoundedSatisfied.subst hb hθ hθb, BoundedSatisfied.subst hb hθ hθb, hv]
+variable {w k θ a z : V}
 
 /-- If `U` is consistent and proves the instance of `^∀ θ` by the numerals listed in `w`, then
 `θ` is satisfied whenever its free bound variables take the values the numerals denote. -/
@@ -61,7 +50,7 @@ lemma boundedSatisfied_of_provable_subst (hU : U.Consistent V) (hw : len w = k)
   have hb : BoundedSatisfied (dec 0) (neg ℒₒᵣ (subst ℒₒᵣ (numeral z ∷ w) θ)) := by
     rw [BoundedSatisfied.neg_iff hφb hφ.isUFormula, BoundedSatisfied.subst hv hθ'.isSemiformula hθb,
       termValVec_cons (by simp) hws.isUTerm]
-    rwa [boundedSatisfied_congr hθ'.isSemiformula hθb]
+    rwa [BoundedSatisfied.congr hθ'.isSemiformula hθb]
     intro i hi
     rcases zero_or_succ i with rfl | ⟨i, rfl⟩
     · simp

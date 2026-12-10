@@ -20,7 +20,7 @@ namespace FFL.FirstOrder.Arithmetic
 namespace Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-  {e k m n p q r t v w x θ θ' : V} {Γ Γ' : Polarity} {s s' : ℕ}
+  {e e' k m n p q r t v w x θ θ' : V} {Γ Γ' : Polarity} {s s' : ℕ}
 
 open Arithmetic (numeral numeral_add_two qqNLT)
 
@@ -208,6 +208,17 @@ lemma subst (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula ℒₒᵣ n
     exact substReads_ball ht hdq ih
   · intro t q ht hdq ih
     exact substReads_bex ht ih
+
+lemma congr (hp : IsSemiformula ℒₒᵣ n p) (hp' : IsBounded p) (h : ∀ i < n, e.[i] = e'.[i]) :
+    BoundedSatisfied e p ↔ BoundedSatisfied e' p := by
+  have hb : IsSemitermVec ℒₒᵣ n n (bvarVec 0 n) := IsSemitermVec.bvarVec (by simp)
+  have hp₀ : Bootstrapping.subst ℒₒᵣ (bvarVec 0 n) p = p :=
+    subst_eq_self hp hb fun i hi ↦ by rw [nth_bvarVec _ _ _ hi, zero_add]
+  have hv : termValVec e n (bvarVec 0 n) = termValVec e' n (bvarVec 0 n) := by
+    apply nth_ext' n (by simp [hb.isUTerm]) (by simp [hb.isUTerm])
+    intro i hi
+    simp [hb.isUTerm, hi, nth_bvarVec _ _ _ hi, h i hi]
+  rw [← hp₀, subst hb hp hp', subst hb hp hp', hv]
 
 /-- A $\Delta_0$ formula `qqQuant Γ θ` is satisfied exactly when `θ` is satisfied for all, or
 some, values of the quantified variable. -/

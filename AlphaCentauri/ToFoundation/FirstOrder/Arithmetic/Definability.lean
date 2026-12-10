@@ -206,8 +206,7 @@ lemma PrenexDefinable.exists_exists_exists_of_sigmaZero [V↓[ℒₒᵣ] ⊧* �
 
 /-! ## Case distinctions -/
 
-/-- A case distinction on a $\Delta_1$ condition between two $\Sigma_1$ functions is a $\Sigma_1$
-function. -/
+/-- A case distinction on a `𝚫ᴬ₁` condition between two `𝚺ᴬ₁` functions is a `𝚺ᴬ₁` function. -/
 lemma definableFunction_ite {P : (Fin k → V) → Prop} [DecidablePred P]
     {f g : (Fin k → V) → V} (hP : 𝚫ᴬ₁.Definable P) (hf : 𝚺ᴬ₁.DefinableFunction f)
     (hg : 𝚺ᴬ₁.DefinableFunction g) :

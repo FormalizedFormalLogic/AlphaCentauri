@@ -34,7 +34,7 @@ noncomputable def threePowConstruction : PR.Construction V threePowBlueprint whe
   zero_defined := .mk fun v ↦ by simp [threePowBlueprint]
   succ_defined := .mk fun v ↦ by simp [threePowBlueprint]
 
-/-- `threePow x` is $3^x$. -/
+/-- `threePow x` is `3 ^ x`. -/
 noncomputable def threePow (x : V) : V := threePowConstruction.result ![] x
 
 variable {x y : V}
@@ -89,19 +89,19 @@ variable {c e r s t m n k k' α β γ : V}
 
 section code
 
-/-- The step-down argument $\mathrm{Fund}(m)$ from `α` to $\{\alpha\}(m)$.
+/-- The step-down argument `Fund(m)` from `α` to `{α}(m)`.
 - [Fre15, Definition 2.1] -/
 noncomputable def fund (m α : V) : V := 0 ∷ ⟪m, α⟫
 
-/-- The composition $s \ast t$ of the step-down argument `t` followed by `s`.
+/-- The composition `s ∗ t` of the step-down argument `t` followed by `s`.
 - [Fre15, Definition 2.1] -/
 noncomputable def composition (s t : V) : V := 1 ∷ ⟪s, t⟫
 
-/-- The step-down argument $\alpha + s$.
+/-- The step-down argument `α + s`.
 - [Fre15, Definition 2.1] -/
 noncomputable def add (α s : V) : V := 2 ∷ ⟪α, s⟫
 
-/-- The step-down argument $\omega^s$.
+/-- The step-down argument `ω ^ s`.
 - [Fre15, Definition 2.1] -/
 noncomputable def omegaPow (s : V) : V := 3 ∷ s
 
@@ -349,7 +349,7 @@ noncomputable def baseConstruction : CourseOfValues.Construction V baseBlueprint
   val _ c T := baseAux c (znth T (π₁ (sndIdx c))) (znth T (π₂ (sndIdx c))) (znth T (sndIdx c))
   val_defined := .mk fun w ↦ by simp [baseBlueprint]
 
-/-- The base of the step-down argument `s`: the largest `m` of its subterms $\mathrm{Fund}(m)$.
+/-- The base of the step-down argument `s`: the largest `m` of its subterms `Fund(m)`.
 - [Fre15, Definition 2.1] -/
 noncomputable def base (c : V) : V := baseConstruction.result ![] c
 
@@ -483,8 +483,8 @@ instance wellTypedIndicator_defined :
 instance wellTypedIndicator_definable : 𝚺ᴬ₁-Function₁ (wellTypedIndicator : V → V) :=
   wellTypedIndicator_defined.to_definable
 
-/-- `c` codes a step-down argument whose subterms fit together: the composition $s \ast t$ needs
-`t` to end where `s` starts, and $\alpha + s$ needs `α` to mesh with `top s`.
+/-- `c` codes a step-down argument whose subterms fit together: the composition `s ∗ t` needs
+`t` to end where `s` starts, and `α + s` needs `α` to mesh with `top s`.
 - [Fre15, Definition 2.1] -/
 def WellTyped (c : V) : Prop := wellTypedIndicator c = 1
 
@@ -556,7 +556,7 @@ end wellTyped
 
 section interpretation
 
-/-- `Shows s α k β` is $s \vdash \alpha \le_k \beta$: the well-typed step-down argument `s` leads
+/-- `Shows s α k β` is `s ⊢ α ≤ₖ β`: the well-typed step-down argument `s` leads
 from `β` to `α` and has base at most `k`.
 - [Fre15, Definition 2.1] -/
 def Shows (s α k β : V) : Prop := WellTyped s ∧ bottom s = α ∧ base s ≤ k ∧ top s = β
@@ -597,7 +597,7 @@ lemma WellTyped.stepsDown (h : WellTyped s) (hn : base s ≤ n) : StepsDown n (t
       rw [base_omegaPow] at hn
       simpa using (ih s (by simp) h hn).omega_pow
 
-/-- A step-down argument for $\alpha \le_k \beta$ gives $\beta \searrow_k \alpha$.
+/-- A step-down argument for `α ≤ₖ β` gives `β ↘ₖ α`.
 - [Fre15, Proposition 3.7] -/
 theorem Shows.stepsDown (h : Shows s α k β) : StepsDown k β α := by
   obtain ⟨hs, rfl, hk, rfl⟩ := h
@@ -640,7 +640,7 @@ end shows
 
 section construction
 
-/-- The step-down argument $\mathrm{Id}^\alpha$ from `α` to itself.
+/-- The step-down argument `Id^α` from `α` to itself.
 - [Fre15, Lemma 2.3] -/
 noncomputable def identity (α : V) : V := add α (fund 0 0)
 
@@ -715,7 +715,7 @@ noncomputable def toOneConstruction : CourseOfValues.Construction V toOneBluepri
     (znth T (oaddPred (exponent c) (coefficient c) (tail c)))
   val_defined := .mk fun w ↦ by simp [toOneBlueprint]
 
-/-- The step-down argument $s_1^\alpha$ from `α` to `1`.
+/-- The step-down argument `s₁^α` from `α` to `1`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def toOne (α : V) : V := toOneConstruction.result ![] α
 
@@ -799,7 +799,7 @@ lemma shows_toOne (hα : NF α) (h : α ≠ 0) : Shows (toOne α) (oadd 0 1 0) 0
         · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
           exact ⟨hα'.1, hα'.2.1, hb⟩
 
-/-- The step-down argument $s_0^\alpha$ from `α` to `0`.
+/-- The step-down argument `s₀^α` from `α` to `0`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def toZero (α : V) : V := toZeroOf α (toOne α)
 
@@ -815,7 +815,7 @@ instance toZero_definable : 𝚺ᴬ₁-Function₁ (toZero : V → V) := toZero_
 lemma shows_toZero (hα : NF α) : Shows (toZero α) 0 0 α :=
   shows_toZeroOf hα (shows_toOne hα)
 
-/-- The step-down argument $s_2^\alpha$ from `α` to `2`.
+/-- The step-down argument `s₂^α` from `α` to `2`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def toTwo (α : V) : V :=
   if exponent α = 0 then add (oadd 0 1 0) (toOne (oaddPred 0 (coefficient α) 0))
@@ -895,7 +895,7 @@ variable {α β γ P s : V} {c d j k m n p q p' q' M N : V}
 
 section omegaMulAdd
 
-/-- The code of $\omega \cdot p + q$. -/
+/-- The code of `ω * p + q`. -/
 noncomputable def omegaMulAdd (p q : V) : V := addTerm (addTerm 0 (oadd 0 1 0) p) 0 q
 
 instance omegaMulAdd_definable : 𝚺ᴬ₁-Function₂ (omegaMulAdd : V → V → V) := by
@@ -914,7 +914,7 @@ lemma omegaMulAdd_of_ne_zero (hp : p ≠ 0) (q : V) :
   · rw [addTerm_of_exponent_ne hq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) (by simp),
       addTerm_zero_left hq, coefficient_oadd _ _ hp, exponent_oadd]
 
-/-- The coefficient `p` of $\omega$ in a code of $\omega \cdot p + q$. -/
+/-- The coefficient `p` of `ω` in a code of `ω * p + q`. -/
 noncomputable def omegaCoefficient (α : V) : V := if exponent α = 0 then 0 else coefficient α
 
 def _root_.FFL.FirstOrder.Arithmetic.omegaCoefficientDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
@@ -928,7 +928,7 @@ instance omegaCoefficient_defined :
 instance omegaCoefficient_definable : 𝚺ᴬ₁-Function₁ (omegaCoefficient : V → V) :=
   omegaCoefficient_defined.to_definable
 
-/-- The finite part `q` of a code of $\omega \cdot p + q$. -/
+/-- The finite part `q` of a code of `ω * p + q`. -/
 noncomputable def finitePart (α : V) : V :=
   if α = 0 then 0
   else if exponent α = 0 then coefficient α
@@ -982,7 +982,7 @@ lemma stepDown_omegaMulAdd_zero (p n : V) :
   · rw [oaddPred_of_ne_one (by simpa using hp), add_tsub_cancel_right, omegaMulAdd_of_ne_zero hp,
       addTerm_zero_left (by simp)]
 
-/-- The code of $3^\alpha$ for a code `α` of $\omega \cdot p + q$, namely $\omega^p \cdot 3^q$.
+/-- The code of `3 ^ α` for a code `α` of `ω * p + q`, namely `ω ^ p * 3 ^ q`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def ordinalThreePow (α : V) : V :=
   addTerm 0 (addTerm 0 0 (omegaCoefficient α)) (threePow (finitePart α))
@@ -1000,8 +1000,8 @@ end omegaMulAdd
 
 namespace StepDownArgument
 
-/-- If `s` leads from $\omega \cdot p + q$ to `γ` with base at most `k`, then `γ` is some
-$\omega \cdot p' + q'$ with either $p' = p$ and $q' \le q$, or $p' < p$ and $q' \le k + 1$.
+/-- If `s` leads from `ω * p + q` to `γ` with base at most `k`, then `γ` is some `ω * p' + q'`
+with either `p' = p` and `q' ≤ q`, or `p' < p` and `q' ≤ k + 1`.
 - [Fre15, Lemma 2.2] -/
 lemma Shows.exists_omegaMulAdd (h : Shows s γ k (omegaMulAdd p q)) :
     ∃ p' q', γ = omegaMulAdd p' q' ∧ (p' = p ∧ q' ≤ q ∨ p' < p ∧ q' ≤ k + 1) := by
@@ -1039,8 +1039,7 @@ lemma Shows.exists_omegaMulAdd (h : Shows s γ k (omegaMulAdd p q)) :
         · exact Or.inl ⟨h₁, le_trans (by simp) h₂⟩
         · exact Or.inr ⟨h₁, le_trans (by simp) h₂⟩
 
-/-- The step-down argument $\omega^P \cdot M + s_0^{\omega^P \cdot (N - M)}$ from
-$\omega^P \cdot N$ to $\omega^P \cdot M$. -/
+/-- The step-down argument `ω ^ P * M + s₀^(ω ^ P * (N - M))` from `ω ^ P * N` to `ω ^ P * M`. -/
 noncomputable def dropCoefficient (P N M : V) : V :=
   add (addTerm 0 P M) (toZero (addTerm 0 P (N - M)))
 
@@ -1063,7 +1062,7 @@ lemma shows_dropCoefficient (hP : NF P) (h : M ≤ N) :
     (meshes_addTerm_zero_left P M (N - M))
   rwa [meshingSum_zero_right, meshingSum_addTerm_zero_left, add_tsub_cancel_of_le h] at this
 
-/-- The step-down argument $s_d^\alpha$ for $d = 1, 2$. -/
+/-- The step-down argument `s_d^α` for `d = 1, 2`. -/
 noncomputable def toFinite (d α : V) : V := if d = 1 then toOne α else toTwo α
 
 def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToFiniteDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
@@ -1094,7 +1093,7 @@ lemma shows_toFinite (hP : NF P) (hd : d = 1 ∨ d = 2) (hm : d ≤ m) :
     simpa [toFinite, addTerm_zero_left] using shows_toTwo hnf hlt
 
 /-- The step-down argument built by `threePowLift` from the decoded ordinals
-$\omega \cdot p + q$ and $\omega \cdot p' + q'$. -/
+`ω * p + q` and `ω * p' + q'`. -/
 noncomputable def threePowLiftAux (c d p q p' q' : V) : V :=
   if p' = p then
     composition (add (addTerm 0 (addTerm 0 0 p') (threePow q' * c))
@@ -1132,10 +1131,9 @@ instance threePowLiftAux_defined : 𝚺ᴬ₁.DefinedFunction
       dropCoefficient_defined.iff, composition_defined.iff, fund_defined.iff,
       omegaPow_defined.iff]
 
-/-- From a step-down argument `s` for $\omega \cdot p' + q' + d \le_k \omega \cdot p + q$, the
-step-down argument for
-$3^{\omega \cdot p' + q'} \cdot c + d \le_{3^{k + 1}} 3^{\omega \cdot p + q}$; Freund's
-$3^{s \cdot 2 + 1}$, $3^{s + 1}$ and $3^{s + 2}$ are the cases $(c, d) = (2, 1), (1, 1), (1, 2)$.
+/-- From a step-down argument `s` for `ω * p' + q' + d ≤ₖ ω * p + q`, the step-down argument for
+`3 ^ (ω * p' + q') * c + d ≤_(3 ^ (k + 1)) 3 ^ (ω * p + q)`; Freund's `3 ^ (s * 2 + 1)`,
+`3 ^ (s + 1)` and `3 ^ (s + 2)` are the cases `(c, d) = (2, 1), (1, 1), (1, 2)`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def threePowLift (c d s : V) : V :=
   threePowLiftAux c d (omegaCoefficient (top s)) (finitePart (top s))
@@ -1210,9 +1208,9 @@ noncomputable def omegaPowLiftAux (c d α s : V) : V :=
     (composition (fund 2 (oadd (addTerm α 0 1) 1 0))
       (composition (omegaPow (add (addTerm α 0 1) (toZero (addTerm 0 0 (d - 1))))) (omegaPow s)))
 
-/-- From a step-down argument `s` for $\alpha + d \le_k \beta$, the step-down argument for
-$\omega^\alpha \cdot c + d \le_k \omega^\beta$; Freund's $\omega^s_{\cdot 2 + 1}$, $\omega^s_{+1}$
-and $\omega^s_{+2}$ are the cases $(c, d) = (2, 1), (1, 1), (1, 2)$.
+/-- From a step-down argument `s` for `α + d ≤ₖ β`, the step-down argument for
+`ω ^ α * c + d ≤ₖ ω ^ β`; Freund's `ω ^ s_(* 2 + 1)`, `ω ^ s_(+ 1)` and `ω ^ s_(+ 2)` are the
+cases `(c, d) = (2, 1), (1, 1), (1, 2)`.
 - [Fre15, Lemma 2.3] -/
 noncomputable def omegaPowLift (c d s : V) : V :=
   omegaPowLiftAux c d (stepDownIterate 0 (bottom s) d) s
@@ -1281,8 +1279,7 @@ noncomputable def fundIterateConstruction : PR.Construction V fundIterateBluepri
     simp [stepDownIterate_defined.iff, fund_defined.iff, composition_defined.iff]
 
 /-- `fundIterate m α i` is `fund m` applied `i` times from `α`, the step-down argument from `α` to
-`stepDownIterate m α i`.
-- [Fre15, Definition 2.1] -/
+`stepDownIterate m α i`. -/
 noncomputable def fundIterate (m α i : V) : V := fundIterateConstruction.result ![m, α] i
 
 @[simp]
@@ -1313,8 +1310,7 @@ section descend
 open Classical in
 /-- The step-down argument from `β = ω · b + j` to `α + 1` for `α = ω · a + c` below `β`: `j`
 step-downs to `ω · b`, then `fund 0` down to `ω · (a + 1)` and `fund c` to `ω · a + c + 1`, or
-`j - c - 1` step-downs when `a = b`.
-- [Fre15, Definition 2.1] -/
+`j - c - 1` step-downs when `a = b`. -/
 noncomputable def descend (α β : V) : V :=
   if omegaCoefficient α = omegaCoefficient β then
     fundIterate 0 β (finitePart β - finitePart α - 1)

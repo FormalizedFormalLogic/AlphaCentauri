@@ -109,8 +109,7 @@ open EmbeddingData
 
 /-! ## Raising the ordinal tag -/
 
-/-- The accumulation raising the ordinal tag of `p` to `β`.
-- [Fre15, Definition 2.4] -/
+/-- The accumulation raising the ordinal tag of `p` to `β`. -/
 noncomputable def inflate (β p : V) : V := accumulation 0 (descend (ordinalTag p) β) p
 
 instance inflate_definable : 𝚺ᴬ₁-Function₂ (inflate : V → V → V) := by
@@ -498,8 +497,7 @@ instance precedingLink_definable : 𝚺ᴬ₁-Function₁ (precedingLink : V →
   definability
 
 /-- For `w = ⟪c, B, P, N⟫`, the chain of cuts of rank `c` on `K(0), …, K(i - 1)` deriving `K(i)`
-from the pre-proof `P` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`.
-- [Fre15, Lemma 2.8] -/
+from the pre-proof `P` of `∀ y, C(y)` with `C(y) = K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(s))`. -/
 noncomputable def inductionChain (w i : V) : V :=
   CourseOfValues.TreeRec.result precedingLink precedingLink inductionChainStep ⟪i, w⟫
 
@@ -529,8 +527,7 @@ instance inductionMatrix_definable : 𝚺ᴬ₁-Function₁ (inductionMatrix : V
   definability
 
 /-- The cut of the induction chain up to the value `s` of `t` with `¬K(s)`, for the embedded
-`d = exsIntro s p t d'`.
-- [Fre15, Lemma 2.8] -/
+`d = exsIntro s p t d'`. -/
 noncomputable def inductionConclusion (D : V) : V :=
   cut (rank D) (inductionFormula (inductionMatrix D) (witnessValue D))
     (inflate (addTerm (ordinalTag (existentialPremise D)) 0 (witnessValue D + 2))
@@ -555,8 +552,7 @@ instance witnessNatMem_definable : 𝚺ᴬ₁-Function₁ (witnessNatMem : V →
 
 /-- The immediate subproof of the embedded `d = exsIntro s p t d'` whose principal formula is
 hidden by an entry `⟪φ, m, Z, m, v⟫`: `inductionConclusion`, raised by an accumulation adding
-`(s + 3) ∉ N`, and cut against `(s + 3) ∈ N`.
-- [Fre15, Lemma 2.8] -/
+`(s + 3) ∉ N`, and cut against `(s + 3) ∈ N`. -/
 noncomputable def inductionPremise (D : V) : V :=
   cut 0 (natMem (witnessValue D + 3))
     (accumulation (witnessValue D + 4)

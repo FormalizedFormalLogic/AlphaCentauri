@@ -31,8 +31,7 @@ variable {c i n t A D p q r : V}
 /-! ## Rule tags of cuts -/
 
 open Classical in
-/-- The tag of the cut on `A`, of rank `k` if `A` is existential and of rank `0` otherwise.
-- [Fre15, Definition 2.12] -/
+/-- The tag of the cut on `A`, of rank `k` if `A` is existential and of rank `0` otherwise. -/
 noncomputable def cutRule (k A : V) : V :=
   if ∃ B < A, A = ^∃ B then RuleTag.cut k A else RuleTag.cut 0 A
 
@@ -122,8 +121,7 @@ lemma lastRule_cut (k A p q : V) : lastRule (cut k A p q) = cutRule k A := by
 
 open Classical in
 /-- The step-down argument `α + s` of the reduction of a pre-proof with ordinal tag `α` against a
-pre-proof with step-down argument `s`, or the identity on `0` if it is not well-typed.
-- [Fre15, Definition 2.10] -/
+pre-proof with step-down argument `s`, or the identity on `0` if it is not well-typed. -/
 noncomputable def reductionStep (α s : V) : V :=
   if WellTyped (StepDownArgument.add α s) then StepDownArgument.add α s else identity 0
 
@@ -244,8 +242,7 @@ instance crucialInversionPremise_definable :
 
 open Classical in
 /-- The `i`-th immediate subproof of the reduction `c`, given the triple `b` of the `0`-th, the
-`1`-st and the `i`-th immediate subproofs of its right subterm.
-- [Fre15, Definition 2.10] -/
+`1`-st and the `i`-th immediate subproofs of its right subterm. -/
 noncomputable def reductionPremise (c i b : V) : V :=
   if IsExistentialRuleOf (π₂ (data c)) (lastRule (right c)) ∧ i = 1 then
     crucialInversionPremise c (π₁ b)
@@ -264,8 +261,7 @@ open Classical in
 /-- The immediate subproof of the cut elimination `c`, given the triple `a` of the `0`-th, the
 `1`-st and the `i`-th immediate subproofs of its subterm: the reduction of the cut eliminations
 of the premises of a cut of positive rank, and the cut elimination of the `i`-th immediate
-subproof otherwise.
-- [Fre15, Definition 2.10] -/
+subproof otherwise. -/
 noncomputable def eliminationPremise (c a : V) : V :=
   if 1 ≤ RuleTag.cutRank (lastRule (left c)) then
     reduction (π₁ (sndIdx (lastRule (left c)))) (π₂ (sndIdx (lastRule (left c))))
@@ -280,8 +276,7 @@ instance eliminationPremise_definable : 𝚺ᴬ₁-Function₂ (eliminationPremi
 
 open Classical in
 /-- The `i`-th immediate subproof of `c`, given the triples `a` and `b` of the `0`-th, the `1`-st
-and the `i`-th immediate subproofs of its immediate subterms.
-- [Fre15, Definition 2.10] -/
+and the `i`-th immediate subproofs of its immediate subterms. -/
 noncomputable def premiseStep (c i a b : V) : V :=
   if lastRule c = RuleTag.axiomLeaf then c
   else if fstIdx c = 1 then embeddingPremise (data c) i
@@ -405,7 +400,7 @@ open OrdinalNotation StepDownArgument
 open Classical in
 /-- The base of the step-downs of `p`: `natBound (endSequent p)` if `p` has accumulation rank `0`,
 and `threePow (natBound (endSequent p) + 1)` otherwise.
-- [Fre15, Definition 2.13] -/
+- [Fre15, p. 11] -/
 noncomputable def stepBase (p : V) : V :=
   if accumulationRank p = 0 then natBound (endSequent p)
   else threePow (natBound (endSequent p) + 1)

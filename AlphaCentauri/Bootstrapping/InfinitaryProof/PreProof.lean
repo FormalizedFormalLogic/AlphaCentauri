@@ -67,21 +67,21 @@ lemma right_lt (hc : c ≠ 0) : right c < c := lt_of_le_of_lt (pi₂_le_self _) 
 
 @[simp] lemma node_ne_zero (t D p q : V) : node t D p q ≠ 0 := by simp [node]
 
-/-- The embedding $[d]_{(M, e)}$ of a cut-free derivation `d`, whose free variables are evaluated
+/-- The embedding `[d]_(M, e)` of a cut-free derivation `d`, whose free variables are evaluated
 by the numerals `e`, hiding the formulas listed in the first components of `X`, with cut rank
 `c`.
 - [Fre15, Definition 2.4] -/
 noncomputable def embedding (d M e X c : V) : V := node 1 ⟪d, M, e, X, c⟫ 0 0
 
-/-- The axiom $\mathrm{Ax}^\alpha_\Gamma$.
+/-- The axiom `Ax^α_Γ`.
 - [Fre15, Definition 2.4] -/
 noncomputable def axiomLeaf (α Γ : V) : V := node 2 ⟪α, Γ⟫ 0 0
 
-/-- The accumulation $\mathrm{Acc}_{m, s} p$.
+/-- The accumulation `Acc_(m, s) p`.
 - [Fre15, Definition 2.4] -/
 noncomputable def accumulation (m s p : V) : V := node 3 ⟪m, s⟫ p 0
 
-/-- The cut $\mathrm{Cut}_A p q$ of rank `k`, where `p` contains the complement of `A`.
+/-- The cut `Cut_A p q` of rank `k`, where `p` contains the complement of `A`.
 - [Fre15, Definition 2.4] -/
 noncomputable def cut (k A p q : V) : V := node 4 ⟪k, A⟫ p q
 
@@ -95,15 +95,15 @@ noncomputable def inversionAnd (A j p : V) : V := node 6 ⟪A, j⟫ p 0
 /-- The inversion of the disjunction `A` to both disjuncts. -/
 noncomputable def inversionOr (A p : V) : V := node 7 A p 0
 
-/-- The reduction $R_A p q$ of rank `k`.
+/-- The reduction `R_A p q` of rank `k`.
 - [Fre15, Definition 2.4] -/
 noncomputable def reduction (k A p q : V) : V := node 8 ⟪k, A⟫ p q
 
-/-- The cut elimination $E_0$ for ordinal tags below $\omega^2$.
+/-- The cut elimination `E₀` for ordinal tags below `ω ^ 2`.
 - [Fre15, Definition 2.4] -/
 noncomputable def cutEliminationZero (p : V) : V := node 9 0 p 0
 
-/-- The cut elimination $E$.
+/-- The cut elimination `E`.
 - [Fre15, Definition 2.4] -/
 noncomputable def cutElimination (p : V) : V := node 10 0 p 0
 
@@ -190,7 +190,7 @@ lemma recursion_eq (step : V → V → V → V) [𝚺ᴬ₁-Function₃ step] (t
 /-! ## End-sequents -/
 
 open Classical in
-/-- The formula `ψ` of an embedded derivation, or $M \notin \mathrm{N}$ if `ψ` is listed in the
+/-- The formula `ψ` of an embedded derivation, or `natNotMem M` if `ψ` is listed in the
 first components of `X`. -/
 noncomputable def hide (X M ψ : V) : V := if ∃ x ∈ X, π₁ x = ψ then natNotMem M else ψ
 
@@ -200,7 +200,7 @@ instance hide_definable : 𝚺ᴬ₁-Function₃ (hide : V → V → V → V) :=
   apply definableFunction_ite <;> definability
 
 /-- The closed normal form of a formula `p` of an embedded derivation, whose free variables are
-evaluated by the numerals `e`, or $M \notin \mathrm{N}$ if it is listed in `X`. -/
+evaluated by the numerals `e`, or `natNotMem M` if it is listed in `X`. -/
 noncomputable def embeddedFormula (e X M p : V) : V := hide X M (nf (fvSubst ℒₒᵣ e p))
 
 instance embeddedFormula_definable :
@@ -208,8 +208,8 @@ instance embeddedFormula_definable :
   unfold embeddedFormula
   definability
 
-/-- The end-sequent of the embedding $[d]_{(M, e)}$: the closed normal forms of the formulas of
-the end-sequent of `d` that are not listed in `X`, together with $M \notin \mathrm{N}$.
+/-- The end-sequent of the embedding `[d]_(M, e)`: the closed normal forms of the formulas of
+the end-sequent of `d` that are not listed in `X`, together with `natNotMem M`.
 - [Fre15, Definition 2.5] -/
 noncomputable def embeddingEndSequent (d M e X : V) : V :=
   letI : 𝚺ᴬ₁-Function₁ (embeddedFormula e X M) := by definability
@@ -264,22 +264,22 @@ lemma embeddingEndSequentOfData_eq (d M e X c : V) :
     embeddingEndSequentOfData ⟪d, M, e, X, c⟫ = embeddingEndSequent d M e X := by
   simp [embeddingEndSequentOfData]
 
-/-- The instance $B(m)$ of a universal formula $A \equiv \forall x\, B(x)$, in normal form. -/
+/-- The instance `B(m)` of a universal formula `A = ∀ x, B(x)`, in normal form. -/
 noncomputable def allInstance (A m : V) : V := nf (substs1 ℒₒᵣ (numeral m) (sndIdx A))
 
 instance allInstance_definable : 𝚺ᴬ₁-Function₂ (allInstance : V → V → V) := by
   unfold allInstance
   definability
 
-/-- The end-sequent $\Gamma \setminus \{\neg A\} \cup \Delta \setminus \{A\}$ of a cut on `A`. -/
+/-- The end-sequent `Γ \ {¬A} ∪ Δ \ {A}` of a cut on `A`. -/
 noncomputable def cutEndSequent (A Γ Δ : V) : V := bitRemove (complement A) Γ ∪ bitRemove A Δ
 
 instance cutEndSequent_definable : 𝚺ᴬ₁-Function₃ (cutEndSequent : V → V → V → V) := by
   unfold cutEndSequent
   definability
 
-/-- The end-sequent $\{m \notin \mathrm{N}, B(m)\} \cup \Gamma \setminus \{A\}$ of the inversion of
-$A \equiv \forall x\, B(x)$ at `m`. -/
+/-- The end-sequent `{natNotMem m, B(m)} ∪ Γ \ {A}` of the inversion of
+`A = ∀ x, B(x)` at `m`. -/
 noncomputable def inversionAllEndSequent (A m Γ : V) : V :=
   insert (natNotMem m) (insert (allInstance A m) (bitRemove A Γ))
 
@@ -288,8 +288,8 @@ instance inversionAllEndSequent_definable :
   unfold inversionAllEndSequent
   definability
 
-/-- The end-sequent $\{A_j\} \cup \Gamma \setminus \{A\}$ of the inversion of
-$A \equiv A_0 \land A_1$ to $A_j$. -/
+/-- The end-sequent `{A_j} ∪ Γ \ {A}` of the inversion of
+`A = A₀ ∧ A₁` to `A_j`. -/
 noncomputable def inversionAndEndSequent (A j Γ : V) : V :=
   insert (if j = 0 then π₁ (sndIdx A) else π₂ (sndIdx A)) (bitRemove A Γ)
 
@@ -302,8 +302,8 @@ instance inversionAndEndSequent_definable :
   · intro v
     by_cases h : v 2 = 0 <;> simp [inversionAndEndSequent, h]
 
-/-- The end-sequent $\{A_0, A_1\} \cup \Gamma \setminus \{A\}$ of the inversion of
-$A \equiv A_0 \lor A_1$. -/
+/-- The end-sequent `{A₀, A₁} ∪ Γ \ {A}` of the inversion of
+`A = A₀ ∨ A₁`. -/
 noncomputable def inversionOrEndSequent (A Γ : V) : V :=
   insert (π₁ (sndIdx A)) (insert (π₂ (sndIdx A)) (bitRemove A Γ))
 
@@ -443,7 +443,7 @@ instance ordinalTagStep_definable : 𝚺ᴬ₁-Function₃ (ordinalTagStep : V �
   apply definableFunction_ite (by definability) (by definability)
   definability
 
-/-- The ordinal tag of a pre-proof. The embedding of a derivation `d` gets $\omega \cdot (2d + 1)$,
+/-- The ordinal tag of a pre-proof. The embedding of a derivation `d` gets `ω * (2 * d + 1)`,
 the code `d` bounding the height of the derivation.
 - [Fre15, Definition 2.5] -/
 noncomputable def ordinalTag : V → V := recursion ordinalTagStep
@@ -745,8 +745,8 @@ variable {c d e j k m s A M X Z Γ p q x α : V}
 
 /-! ## Side conditions -/
 
-/-- `A` may be cut at rank `k`: a formula of $Z_\infty$ that is a prenex $\Sigma_i$ formula for
-some $i \le k$, or of the form $n \in \mathrm{N}$.
+/-- `A` may be cut at rank `k`: a formula of `Z∞` with `IsSigmaPrenex i A` for some `i ≤ k`, or
+of the form `natMem n`.
 - [Fre15, Definition 2.4] -/
 def IsCutFormula (k A : V) : Prop :=
   IsSequentFormula A ∧ ((∃ i ≤ k, IsSigmaPrenex i A) ∨ ∃ n < A, A = natMem n)
@@ -769,7 +769,7 @@ instance IsInductionEntry.definable : 𝚫ᴬ₁-Relation₃ (IsInductionEntry :
   unfold IsInductionEntry
   definability
 
-/-- The side condition of the embedding $[d]_{(M, e)}$ hiding the entries of `X` with cut rank
+/-- The side condition of the embedding `[d]_(M, e)` hiding the entries of `X` with cut rank
 `c`: `d` is a cut-free derivation whose identity axioms are on literals, bounded by `M`, `e` is a
 list of numerals of values at most `M` closing the end-sequent of `d`, and `X` consists of entries
 of induction axioms of rank at most `c`.
@@ -784,8 +784,8 @@ instance IsEmbeddingCondition.definable :
   unfold IsEmbeddingCondition
   definability
 
-/-- The side condition of the axiom $\mathrm{Ax}^\alpha_\Gamma$: `Γ` is an axiom of $Z_\infty$
-and `α` is an ordinal notation at least $2$.
+/-- The side condition of the axiom `Ax^α_Γ`: `Γ` is an axiom of `Z∞` and `α` is an ordinal
+notation at least `2`.
 - [Fre15, Definition 2.4] -/
 def IsAxiomCondition (α Γ : V) : Prop := IsSequent Γ ∧ IsAxiom Γ ∧ NF α ∧ Lt (oadd 0 1 0) α
 
@@ -793,8 +793,8 @@ instance IsAxiomCondition.definable : 𝚫ᴬ₁-Relation (IsAxiomCondition : V 
   unfold IsAxiomCondition
   definability
 
-/-- The side condition of the accumulation $\mathrm{Acc}_{m, s} p$:
-$s \vdash \mathrm{Ord}(p) + 1 \le_{k(\Gamma)} \mathrm{top}(s)$ for its end-sequent $\Gamma$.
+/-- The side condition of the accumulation `Acc_(m, s) p`:
+`s ⊢ Ord(p) + 1 ≤_k(Γ) top(s)` for its end-sequent `Γ`.
 - [Fre15, Definition 2.6] -/
 def IsAccumulationCondition (m s p : V) : Prop :=
   Shows s (addTerm (ordinalTag p) 0 1) (natBound (endSequent (accumulation m s p))) (top s)
@@ -804,8 +804,8 @@ instance IsAccumulationCondition.definable :
   unfold IsAccumulationCondition Shows WellTyped accumulation
   definability
 
-/-- The side condition of the cut elimination $E_0$: `p` has accumulation rank $0$ and an ordinal
-tag below $\omega^2$.
+/-- The side condition of the cut elimination `E₀`: `p` has accumulation rank `0` and an ordinal
+tag below `ω ^ 2`.
 - [Fre15, Definition 2.6] -/
 def IsCutEliminationZeroCondition (p : V) : Prop :=
   accumulationRank p = 0 ∧ Lt (ordinalTag p) (oadd (oadd 0 2 0) 1 0)
@@ -861,7 +861,7 @@ instance properIndicator_definable : 𝚺ᴬ₁-Function₁ (properIndicator : V
   unfold properIndicator
   infer_instance
 
-/-- The pre-proof `p` is proper: it denotes a proof of $Z_\infty$.
+/-- The pre-proof `p` is proper: it denotes a proof of `Z∞`.
 - [Fre15, Definition 2.6] -/
 def IsProper (p : V) : Prop := properIndicator p = 1
 

@@ -295,7 +295,7 @@ lemma IsPrenexHierarchy.of_subst
     · obtain ⟨p₁, rfl, hp₁⟩ := exists_eq_all_of_subst_eq hp.isUFormula hq
       exact ⟨p₁, rfl, ih hw.qVec (IsSemiformula.all.mp hp) (hp₁ ▸ hqs)⟩
 
-/-! ## Prenex $\Sigma$ classes with an internal index -/
+/-! ## Prenex `𝚺` classes with an internal index -/
 
 namespace SigmaPrenexUnwind
 
@@ -342,7 +342,7 @@ lemma sigmaPrenexUnwind_succ' (p i : V) :
   case zero => simpa using sigmaPrenexUnwind_succ p 0
   case succ i ih => rw [sigmaPrenexUnwind_succ, ih, ← sigmaPrenexUnwind_succ]
 
-/-- `p` is a prenex $\Sigma_k$ formula with strictly alternating unbounded quantifiers, for an
+/-- `p` is a prenex `𝚺ᴬ_[k]` formula with strictly alternating unbounded quantifiers, for an
 index `k` of the model. -/
 def IsSigmaPrenex (k p : V) : Prop :=
   (∀ i < k, ∃ q < sigmaPrenexUnwind p i, sigmaPrenexUnwind p i = ^∃ q) ∧

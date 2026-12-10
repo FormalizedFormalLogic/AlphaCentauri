@@ -10,9 +10,9 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
 
 /-!
-# Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$
+# Replacing the axioms of `𝗜𝚺 n` and `𝗘𝗔`
 
-Replacing the axioms of $\mathsf{I}\Sigma_n$ and $\mathsf{EA}$ by sentences whose negations are
+Replacing the axioms of `𝗜𝚺 n` and `𝗘𝗔` by sentences whose negations are
 adjoined to the end-sequent, and by blocks of existential quantifiers with false instances.
 -/
 
@@ -178,7 +178,7 @@ section ReplacementSet
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 variable {T : ArithmeticTheory} [T.Δ₁] {R : V → V → Prop}
 
-/-- Given a $\Sigma_1$ relation `R` assigning to every axiom of the internal `T` a replacement whose
+/-- Given a `𝚺ᴬ₁` relation `R` assigning to every axiom of the internal `T` a replacement whose
 negation is a sentence, below any code `d` there is a set of such negations, closed under the shift,
 that contains the negation of a replacement of each axiom of `T` below `d`. -/
 lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R) (hex : ∀ p ∈ T.Δ₁Class, ∃ q, R p q)
@@ -216,7 +216,7 @@ lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R) (hex : ∀ p ∈ T.Δ�
     obtain ⟨q, rfl, hq⟩ := hFR p y hy
     exact ⟨q, hq, mem_range_iff.mpr ⟨p, hy⟩⟩
 
-/-- A derivation `d` from the internal $\mathsf{I}\Sigma_n$ yields a cut-free derivation in pure
+/-- A derivation `d` from the internal `𝗜𝚺 n` yields a cut-free derivation in pure
 logic of its end-sequent together with the negations of finitely many replacements of axioms.
 - [HP98, Section I.4(a)] -/
 theorem Derivation.exists_cutFreeDerivable_ISigma {n : ℕ} {d : V} (hd : Derivation 𝗜𝚺n d) :

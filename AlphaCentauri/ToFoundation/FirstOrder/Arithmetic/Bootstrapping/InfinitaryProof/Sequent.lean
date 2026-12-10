@@ -3,10 +3,10 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Normalization
 
 /-!
-# Sequents of the infinitary proof system $Z_\infty$
+# Sequents of the infinitary proof system `Z∞`
 
-A sequent of $Z_\infty$ is a finite set of normalized sentences and of the special formulas
-$n \in \mathrm{N}$ and $n \notin \mathrm{N}$.
+A sequent of `Z∞` is a finite set of normalized sentences and of the special formulas `n ∈ N` and
+`n ∉ N`.
 -/
 
 @[expose] public section
@@ -23,11 +23,11 @@ variable {Γ Δ k m n p : V}
 
 /-! ## Special formulas -/
 
-/-- The special formula $n \in \mathrm{N}$.
+/-- The special formula `n ∈ N`.
 - [Fre15, §2] -/
 noncomputable def natMem (n : V) : V := 8 ∷ n
 
-/-- The special formula $n \notin \mathrm{N}$.
+/-- The special formula `n ∉ N`.
 - [Fre15, §2] -/
 noncomputable def natNotMem (n : V) : V := 9 ∷ n
 
@@ -91,12 +91,12 @@ lemma natNotMem_not_isUFormula (n : V) : ¬IsUFormula ℒₒᵣ (natNotMem n) :=
 
 /-! ## Formulas and sequents -/
 
-/-- `p` is a formula of $Z_\infty$: a normalized sentence or a special formula.
+/-- `p` is a formula of `Z∞`: a normalized sentence or a special formula.
 - [Fre15, §2] -/
 def IsSequentFormula (p : V) : Prop :=
   ((ℒₒᵣ).IsSentence p ∧ nf p = p) ∨ ∃ n < p, p = natMem n ∨ p = natNotMem n
 
-/-- `Γ` is a sequent of $Z_\infty$: a finite set of formulas of $Z_\infty$.
+/-- `Γ` is a sequent of `Z∞`: a finite set of formulas of `Z∞`.
 - [Fre15, §2] -/
 def IsSequent (Γ : V) : Prop := ∀ p ∈ Γ, IsSequentFormula p
 
@@ -136,7 +136,7 @@ lemma IsSequent.of_subset (hΔ : IsSequent Δ) (h : Γ ⊆ Δ) : IsSequent Γ :=
 
 /-! ## The complement of a formula -/
 
-/-- The complement of a formula of $Z_\infty$: the negation of a sentence, and the other special
+/-- The complement of a formula of `Z∞`: the negation of a sentence, and the other special
 formula of a special formula.
 - [Fre15, §2] -/
 noncomputable def complement (p : V) : V :=
@@ -190,9 +190,9 @@ lemma IsSequentFormula.complement_complement (hp : IsSequentFormula p) :
   · simp
   · simp
 
-/-! ## The number $k(\Gamma)$ -/
+/-! ## The number `k(Γ)` -/
 
-/-- `k` is the maximum of $1$ and the numbers `n` such that $n \notin \mathrm{N}$ is in `Γ`. -/
+/-- `k` is the maximum of `1` and the numbers `n` such that `n ∉ N` is in `Γ`. -/
 def IsNatBound (Γ k : V) : Prop :=
   1 ≤ k ∧ (∀ n, natNotMem n ∈ Γ → n ≤ k) ∧ (k = 1 ∨ natNotMem k ∈ Γ)
 
@@ -221,7 +221,7 @@ lemma IsNatBound.exists_unique (Γ : V) : ∃! k, IsNatBound Γ k := by
   · exact hb₁
   · exact hb' k h
 
-/-- $k(\Gamma)$: the maximum of $1$ and the numbers `n` such that $n \notin \mathrm{N}$ is in `Γ`.
+/-- `k(Γ)`: the maximum of `1` and the numbers `n` such that `n ∉ N` is in `Γ`.
 - [Fre15, §2] -/
 noncomputable def natBound (Γ : V) : V := Classical.choose! (IsNatBound.exists_unique Γ)
 
@@ -302,20 +302,19 @@ lemma natBound_insert_of_ne (h : ∀ n, p ≠ natNotMem n) (Γ : V) :
 
 /-! ## Axioms -/
 
-/-- `Γ` contains a true $\Delta_0$ sentence.
+/-- `Γ` contains a true `𝚫ᴬ₀` sentence.
 - [Fre15, §2] -/
 def IsTruthAxiom (Γ : V) : Prop := ∃ p ∈ Γ, IsBounded p ∧ BoundedTrue p
 
-/-- `Γ` is an axiom about $\mathrm{N}$: it contains $m \in \mathrm{N}$ for some $m \le k(\Gamma)$,
-or it contains $m \notin \mathrm{N}$ and $n \notin \mathrm{N}$ together with one of
-$(n + 1) \in \mathrm{N}$, $(m + n) \in \mathrm{N}$ and $(m \cdot n) \in \mathrm{N}$.
+/-- `Γ` is an axiom about `N`: it contains `m ∈ N` for some `m ≤ k(Γ)`, or it contains `m ∉ N` and
+`n ∉ N` together with one of `n + 1 ∈ N`, `m + n ∈ N` and `m * n ∈ N`.
 - [Fre15, §2] -/
 def IsNatAxiom (Γ : V) : Prop :=
   (∃ m ≤ natBound Γ, natMem m ∈ Γ) ∨
     ∃ m < Γ, ∃ n < Γ, natNotMem m ∈ Γ ∧ natNotMem n ∈ Γ ∧
       (natMem (n + 1) ∈ Γ ∨ natMem (m + n) ∈ Γ ∨ natMem (m * n) ∈ Γ)
 
-/-- `Γ` is an axiom of $Z_\infty$.
+/-- `Γ` is an axiom of `Z∞`.
 - [Fre15, §2] -/
 def IsAxiom (Γ : V) : Prop := IsTruthAxiom Γ ∨ IsNatAxiom Γ
 

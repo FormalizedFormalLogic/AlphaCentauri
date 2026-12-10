@@ -105,8 +105,11 @@ lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜�
     | oadd e c a =>
       rw [ONote.omegaTower_succ (k + 1)] at hlt
       have he : NF (⌜e⌝ : V) := (nf_quote e).mpr hα.fst
+      have he_lt : e < ONote.omegaTower (k + 1) 1 := by
+        rw [ONote.lt_def] at hlt ⊢
+        exact (hα.below_of_lt' (by simpa using hlt)).lt
       have hj : jump P (⌜e⌝ : V) := ih (by omega) (jump_definable hP) (progressive_jump hP h)
-        hα.fst (ONote.lt_of_oadd_lt_oadd_one hlt)
+        hα.fst he_lt
       have hadm (k : V) (hk : k ≠ 0) : NF (addTerm 0 (⌜e⌝ : V) k) := by
         rw [addTerm_zero_left hk]
         exact nf_oadd_iff.mpr ⟨he, nf_zero, Or.inl rfl⟩

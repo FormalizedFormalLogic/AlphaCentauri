@@ -612,12 +612,6 @@ lemma exists_eq_ofNat_of_lt_omegaTower_one {o : ONote} (h : o.NF) (hlt : o < ome
   have := h
   exact repr_inj.mp (by simpa using hc)
 
-lemma lt_of_oadd_lt_oadd_one {e a b : ONote} {k : ℕ+} (h : oadd e k a < oadd b 1 0) : e < b := by
-  rw [lt_def] at h ⊢
-  have := (omega0_le_oadd e k a).trans_lt h
-  simp only [repr, PNat.one_coe, Nat.cast_one, mul_one, add_zero] at this
-  exact (opow_lt_opow_iff_right one_lt_omega0).mp this
-
 /-- The **diagonal tower**: `0, 1, ω, ω^ω, …`. -/
 def tower (i : ℕ) : ONote := omegaTower i 0
 

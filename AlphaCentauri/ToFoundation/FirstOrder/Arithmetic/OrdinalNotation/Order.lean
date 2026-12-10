@@ -176,21 +176,15 @@ lemma cmp_eq_zero_iff (ha : a ≠ 0) (hb : b ≠ 0) : cmp a b = 0 ↔
     · simp [he, hc, hc.not_gt, hc.ne']
   · simp [he]
 
-/-- The code of an `Ordering` in `cmp`. -/
-def orderingCode : Ordering → ℕ
-  | .lt => 0
-  | .eq => 1
-  | .gt => 2
-
-lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = (orderingCode (a.cmp b) : V) := by
+lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = ((a.cmp b).ctorIdx : V) := by
   induction a generalizing b with
   | zero =>
     cases b with
-    | zero => simp [ONote.cmp, orderingCode]
-    | oadd e n a => simp [cmp_zero_left, ONote.cmp, orderingCode]
+    | zero => simp [ONote.cmp, Ordering.ctorIdx]
+    | oadd e n a => simp [cmp_zero_left, ONote.cmp, Ordering.ctorIdx]
   | oadd e n a ihe iha =>
     cases b with
-    | zero => simp [cmp_zero_right, ONote.cmp, orderingCode]
+    | zero => simp [cmp_zero_right, ONote.cmp, Ordering.ctorIdx]
     | oadd e' n' a' =>
       have hn : ((n : ℕ) : V) ≠ 0 := by simp
       have hn' : ((n' : ℕ) : V) ≠ 0 := by simp
@@ -198,12 +192,12 @@ lemma cmp_quote (a b : ONote) : cmp (⌜a⌝ : V) ⌜b⌝ = (orderingCode (a.cmp
       simp only [exponent_oadd, tail_oadd, coefficient_oadd _ _ hn, coefficient_oadd _ _ hn',
         ihe, iha, ONote.cmp]
       rcases e.cmp e'
-      · simp [orderingCode]
+      · simp [Ordering.ctorIdx]
       · rcases lt_trichotomy n n' with (hc | rfl | hc)
-        · simp [orderingCode, hc, _root_.cmp, cmpUsing]
-        · simp [orderingCode, _root_.cmp, cmpUsing]
-        · simp [orderingCode, hc, hc.not_gt, _root_.cmp, cmpUsing]
-      · simp [orderingCode]
+        · simp [Ordering.ctorIdx, hc, _root_.cmp, cmpUsing]
+        · simp [Ordering.ctorIdx, _root_.cmp, cmpUsing]
+        · simp [Ordering.ctorIdx, hc, hc.not_gt, _root_.cmp, cmpUsing]
+      · simp [Ordering.ctorIdx]
 
 end cmp
 
@@ -291,7 +285,7 @@ lemma Lt.exponent_le (ha : a ≠ 0) (h : Lt a b) :
 
 lemma lt_quote_iff {a b : ONote} [a.NF] [b.NF] : Lt (⌜a⌝ : V) ⌜b⌝ ↔ a < b := by
   rw [Lt, cmp_quote, ← (ONote.cmp_compares a b).eq_lt]
-  rcases a.cmp b <;> simp [orderingCode]
+  rcases a.cmp b <;> simp [Ordering.ctorIdx]
 
 end lt
 
@@ -402,7 +396,7 @@ lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
       | oadd e' n' a' =>
         change e'.cmp e = .lt
         simp only [quote_oadd, oadd_ne_zero, false_or, exponent_oadd, Lt, cmp_quote] at h
-        rcases hc : e'.cmp e <;> simp_all [orderingCode]
+        rcases hc : e'.cmp e <;> simp_all [Ordering.ctorIdx]
     · intro h
       have he := h.fst
       obtain ⟨ha, ht⟩ := ONote.nfBelow_iff_topBelow.mp h.snd'
@@ -411,7 +405,7 @@ lemma nf_quote (o : ONote) : NF (⌜o⌝ : V) ↔ o.NF := by
       | zero => simp
       | oadd e' n' a' =>
         change e'.cmp e = .lt at ht
-        simp [Lt, cmp_quote, ht, orderingCode]
+        simp [Lt, cmp_quote, ht, Ordering.ctorIdx]
 
 lemma quote_ofNat_succ (k : ℕ) : (⌜ONote.ofNat (k + 1)⌝ : V) = oadd 0 ((k + 1 : ℕ) : V) 0 := by
   simp [ONote.ofNat_succ]

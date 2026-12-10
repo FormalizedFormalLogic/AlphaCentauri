@@ -220,16 +220,8 @@ lemma fastGrowing_quote_iff (o : ONote) (x : ℕ) {y : V} :
 
 end OrdinalNotation
 
-/-- The sentence $F_\alpha\downarrow$, that is $\forall x\, \exists y\, F_\alpha(x) = y$, for the
-code $\alpha$ of `o`. -/
-def fastGrowingTotal (o : ONote) : ArithmeticSentence :=
-  “∀ x, ∃ y, !fastGrowingDef.val y ↑(ONote.encodeONote o) x”
-
-lemma nat_models_fastGrowingTotal (o : ONote) : ℕ↓[ℒₒᵣ] ⊧ fastGrowingTotal o := by
-  have h : ∀ x : ℕ, ∃ y, FastGrowing (⌜o⌝ : ℕ) x y := by
-    intro x
-    use ONote.fastGrowing o x
-    simpa using (fastGrowing_quote_iff (V := ℕ) o x).mpr rfl
-  simpa [fastGrowingTotal, models_iff, quote_def, numeral_eq_natCast] using h
+/-- The $\Sigma_1$ formula defining the graph of $F_o$. -/
+def fastGrowingGraph (o : ONote) : 𝚺ᴬ₁.Semisentence 2 :=
+  .mkSigma “y x. !fastGrowingDef y ↑(ONote.encodeONote o) x”
 
 end FFL.FirstOrder.Arithmetic

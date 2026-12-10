@@ -12,6 +12,7 @@ public import AlphaCentauri.Bootstrapping.Henkin
 public import AlphaCentauri.Bootstrapping.HenkinSatisfaction
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.PreProof
 public import AlphaCentauri.Bootstrapping.InfinitaryProof.Proper
+public import AlphaCentauri.Bootstrapping.InfinitaryProof.Rule
 public import AlphaCentauri.Bootstrapping.Interpretability.CaseSplit
 public import AlphaCentauri.Bootstrapping.Interpretability.Commutation
 public import AlphaCentauri.Bootstrapping.Interpretability.CompositeTable
@@ -235,6 +236,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Vec
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastBelow
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinciple
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Model
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OpenFormula
@@ -244,6 +246,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.O
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument.Exponentiation
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument.Iterate
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pairing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Pigeonhole

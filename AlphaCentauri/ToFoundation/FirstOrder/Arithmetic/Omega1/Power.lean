@@ -23,13 +23,6 @@ section
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ ∪ 𝝮₁]
 
-/-! ## Bounded powers over `𝗜𝚺₀ ∪ 𝝮₁`
-
-Over a model of `𝗜𝚺₀ ∪ 𝝮₁`, `bpow B x k` is `x ^ k` whenever `k * ‖x‖ ≤ ‖B‖`:
-the value is read off from a number below `(B ⨳ B) ^ 2` whose blocks of width `‖B‖` list
-the partial powers `x ^ 0, …, x ^ k`. The graph is `𝚺ᴬ₀` in the parameter `B`.
--/
-
 local notation S "{" L "}[" i "]" => Nuon.ext L S i
 
 namespace Power

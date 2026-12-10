@@ -43,17 +43,21 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 lemma exists_isPrime_dvd (h : 1 < n) : ∃ p, IsPrime p ∧ p ∣ n := by
   obtain ⟨p, ⟨hp1, hpn⟩, hmin⟩ :=
     ISigma0.least_number (P := fun d ↦ 1 < d ∧ d ∣ n) (by definability) ⟨h, dvd_refl n⟩
-  refine ⟨p, ⟨hp1, ?_⟩, hpn⟩
-  intro b hbp hbd
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hb1, hbp'⟩ := hcon
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    rw [zero_dvd_iff] at hbd
-    simp [hbd] at hp1
-  have hb1' : 1 < b := lt_of_le_of_ne (one_le_of_zero_lt b (pos_iff_ne_zero.mpr hb0)) (Ne.symm hb1)
-  exact hmin b (lt_of_le_of_ne hbp hbp') ⟨hb1', hbd.trans hpn⟩
+  use p
+  and_intros
+  · exact hp1
+  · intro b hbp hbd
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨hb1, hbp'⟩ := hcon
+    have hb0 : b ≠ 0 := by
+      rintro rfl
+      rw [zero_dvd_iff] at hbd
+      simp [hbd] at hp1
+    have hb1' : 1 < b :=
+      lt_of_le_of_ne (one_le_of_zero_lt b (pos_iff_ne_zero.mpr hb0)) (Ne.symm hb1)
+    exact hmin b (lt_of_le_of_ne hbp hbp') ⟨hb1', hbd.trans hpn⟩
+  · exact hpn
 
 lemma dvd_of_dvd_add (h : a ∣ b) (h' : a ∣ b + c) : a ∣ c := by
   obtain ⟨s, rfl⟩ := h
@@ -278,12 +282,13 @@ lemma divisorUpTo_self (hy : 0 < y) : divisorUpTo y y = y :=
   le_antisymm (divisorUpTo_le y y) (le_divisorUpTo hy dvd_rfl fun _ hq _ _ ↦ hq)
 
 lemma divisorUpTo_zero (hy : 0 < y) : divisorUpTo y 0 = 1 := by
-  refine le_antisymm ?_ (one_le_of_zero_lt _ (divisorUpTo_pos hy))
-  by_contra h
-  obtain ⟨p, hp, hpd⟩ := exists_isPrime_dvd (not_le.mp h)
-  have := primePowerDivisorsLE_divisorUpTo y 0 p (le_of_dvd (divisorUpTo_pos hy) hpd)
-    ⟨p, le_rfl, hp.isPrimePower⟩ hpd
-  exact absurd (pos_of_gt hp.1) (not_lt.mpr this)
+  apply le_antisymm
+  · by_contra h
+    obtain ⟨p, hp, hpd⟩ := exists_isPrime_dvd (not_le.mp h)
+    have := primePowerDivisorsLE_divisorUpTo y 0 p (le_of_dvd (divisorUpTo_pos hy) hpd)
+      ⟨p, le_rfl, hp.isPrimePower⟩ hpd
+    exact absurd (pos_of_gt hp.1) (not_lt.mpr this)
+  · exact one_le_of_zero_lt _ (divisorUpTo_pos hy)
 
 lemma exists_isPrimePower_of_divisorUpTo_lt (hy : 0 < y)
     (h : divisorUpTo y T < divisorUpTo y (T + 1)) :
@@ -312,8 +317,11 @@ lemma exists_isPrimePower_of_divisorUpTo_lt (hy : 0 < y)
           fun hq ↦ hrp (hr.unique (hq ▸ hp))
     exact lt_succ_iff_le.mp hq1
   · exfalso
-    refine h.not_ge <| le_divisorUpTo hy (divisorUpTo_dvd y _) fun q hq ⟨r, hrq, hr⟩ hqd ↦ ?_
-    refine lt_succ_iff_le.mp <| lt_of_le_of_ne (hle q hq ⟨r, hrq, hr⟩ hqd) ?_
+    apply h.not_ge
+    apply le_divisorUpTo hy (divisorUpTo_dvd y _)
+    intro q hq ⟨r, hrq, hr⟩ hqd
+    apply lt_succ_iff_le.mp
+    apply lt_of_le_of_ne (hle q hq ⟨r, hrq, hr⟩ hqd)
     rintro rfl
     exact hA ⟨r, hr, hqd⟩
 

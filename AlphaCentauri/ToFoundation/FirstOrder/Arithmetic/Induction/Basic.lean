@@ -7,8 +7,8 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 /-!
 # Induction axioms and least witnesses
 
-Induction and collection axioms of a formula, and definable functions obtained by taking least
-witnesses in models of `𝗜𝚺₁`.
+Induction and collection axioms of a formula, and least witnesses of total relations in models of
+`𝗜𝚺₁`.
 -/
 
 @[expose] public section
@@ -47,22 +47,6 @@ lemma models_collectionAxiom_iff {V : Type*} [ORingStructure V]
     Semiformula.eval_bexsLT, Semiformula.eval_substs]
 
 end
-
-/-- A model of arithmetic satisfies `𝗣𝗔` exactly when it satisfies every
-`𝗜𝚺 s`. -/
-lemma models_Peano_iff {V : Type*} [ORingStructure V] :
-    V↓[ℒₒᵣ] ⊧* 𝗣𝗔 ↔ ∀ s, V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s := by
-  constructor
-  · intro _ s
-    exact ModelsTheory.of_provably_subtheory V (𝗜𝚺 s) 𝗣𝗔 inferInstance
-  · intro h
-    apply Semantics.modelsSet_iff.mpr
-    rintro _ (hσ | ⟨φ, -, rfl⟩)
-    · exact Semantics.modelsSet_iff.mp (h 0) (.inl hσ)
-    · obtain ⟨s, hφ⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] φ
-      have := h s
-      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s := inferInstance
-      exact Semantics.modelsSet_iff.mp this (Or.inr ⟨φ, hφ 𝚺, rfl⟩)
 
 lemma Peano.exists_provable_ISigma {σ : ArithmeticSentence} (h : 𝗣𝗔 ⊢ σ) : ∃ s, 𝗜𝚺 s ⊢ σ := by
   obtain ⟨U, hU, hfin, hσ⟩ := Entailment.Compact.finite_provable h

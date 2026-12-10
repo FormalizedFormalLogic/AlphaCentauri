@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 /-!
 # Models of arithmetic
 
-Homomorphisms and embeddings of models of arithmetic, and models refuting unprovable sentences.
+Models of arithmetic and the homomorphisms and embeddings between them.
 -/
 
 @[expose] public section

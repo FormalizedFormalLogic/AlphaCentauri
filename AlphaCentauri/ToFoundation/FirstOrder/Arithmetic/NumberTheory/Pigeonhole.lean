@@ -10,13 +10,7 @@ Injections between coded sets, and the pigeonhole principle for them.
 
 @[expose] public section
 
-/-! ## Injections between sets of a model
-
-A relation `R` is an injection of a set `X` into `Y` if it relates every element of `X` to some
-element, relates elements of `X` only to elements of `Y`, and relates no two elements of `X` to the
-same one. Injections compose, combine over disjoint unions, and lift to tagged copies
-`Tagged t X` and to indexed families `Family N X`.
--/
+/-! ## Injections between sets of a model -/
 
 namespace FFL.FirstOrder
 namespace Arithmetic
@@ -98,13 +92,13 @@ def UntagMap (t : V) (R : V → V → Prop) (u v : V) : Prop := π₁ u = t ∧ 
 /-- `R`, landing in the tag-`t` copy. -/
 def TagOutMap (t : V) (R : V → V → Prop) (u v : V) : Prop := π₁ v = t ∧ R u (π₂ v)
 
-/-- The copy of `X` with the tag `t`: the pairs `⟪t, x⟫` with `X x`. -/
+/-- The copy `{⟪t, x⟫ | x ∈ X}` of `X` with the tag `t`. -/
 def Tagged (t : V) (X : V → Prop) (u : V) : Prop := π₁ u = t ∧ X (π₂ u)
 
 /-- `R` acting on the tag-`t` copy and landing in the tag-`t'` copy. -/
 def TagMap (t t' : V) (R : V → V → Prop) (u v : V) : Prop := π₁ u = t ∧ π₁ v = t' ∧ R (π₂ u) (π₂ v)
 
-/-- The indexed family of the pairs `⟪r, x⟫` with `r < N` and `X r x`. -/
+/-- The indexed family `{⟪r, x⟫ | r < N, x ∈ X r}`. -/
 def Family (N : V) (X : V → V → Prop) (u : V) : Prop := π₁ u < N ∧ X (π₁ u) (π₂ u)
 
 /-- `F r` acting on the `r`-th member of a family. -/
@@ -182,19 +176,30 @@ lemma refl : Embeds X X := ⟨_, by unfold IdMap; definability, IsInj.id⟩
 lemma comp (h : Embeds X Y) (h' : Embeds Y W) (hY : ∀ y, Y y → y < c) : Embeds X W := by
   obtain ⟨R, hR, h⟩ := h
   obtain ⟨S, hS, h'⟩ := h'
-  exact ⟨_, by unfold CompMap; definability, h.comp h' hY⟩
+  use CompMap c R S
+  constructor
+  · unfold CompMap
+    definability
+  · exact h.comp h' hY
 
 lemma union (hX : 𝚺ᴬ₀.DefinablePred X) (hX' : 𝚺ᴬ₀.DefinablePred X') (h : Embeds X Y)
     (h' : Embeds X' Y') (hY : ∀ y, Y y → Y' y → False) :
     Embeds (fun x ↦ X x ∨ X' x) (fun y ↦ Y y ∨ Y' y) := by
   obtain ⟨R, hR, h⟩ := h
   obtain ⟨S, hS, h'⟩ := h'
-  exact ⟨_, by unfold UnionMap; definability, h.union h' hY⟩
+  use UnionMap X R X' S
+  constructor
+  · unfold UnionMap
+    definability
+  · exact h.union h' hY
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] in
 lemma mono (h : Embeds X Y) (hX : ∀ x, X' x → X x) (hY : ∀ y, Y y → Y' y) : Embeds X' Y' := by
   obtain ⟨R, hR, h⟩ := h
-  exact ⟨R, hR, h.mono hX hY⟩
+  use R
+  constructor
+  · exact hR
+  · exact h.mono hX hY
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] in
 lemma congr (h : Embeds X Y) (hX : ∀ x, X x ↔ X' x) (hY : ∀ y, Y y ↔ Y' y) : Embeds X' Y' :=
@@ -202,24 +207,35 @@ lemma congr (h : Embeds X Y) (hX : ∀ x, X x ↔ X' x) (hY : ∀ y, Y y ↔ Y' 
 
 lemma tag (h : Embeds X Y) : Embeds (Tagged t X) (Tagged t' Y) := by
   obtain ⟨R, hR, h⟩ := h
-  exact ⟨_, by unfold TagMap; definability, h.tag⟩
+  use TagMap t t' R
+  constructor
+  · unfold TagMap
+    definability
+  · exact h.tag
 
 lemma untag (h : Embeds X Y) : Embeds (Tagged t X) Y := by
   obtain ⟨R, hR, h⟩ := h
-  exact ⟨_, by unfold UntagMap; definability, h.untag⟩
+  use UntagMap t R
+  constructor
+  · unfold UntagMap
+    definability
+  · exact h.untag
 
 lemma tagOut (h : Embeds X Y) : Embeds X (Tagged t Y) := by
   obtain ⟨R, hR, h⟩ := h
-  exact ⟨_, by unfold TagOutMap; definability, h.tagOut⟩
+  use TagOutMap t R
+  constructor
+  · unfold TagOutMap
+    definability
+  · exact h.tagOut
 
 lemma family {F : V → V → V → Prop} (hF : 𝚺ᴬ₀.DefinableRel₃ F) {X Y : V → V → Prop}
     (h : ∀ r < N, IsInj (F r) (X r) (Y r)) : Embeds (Family N X) (Family N Y) :=
   ⟨_, by unfold FamilyMap; definability, IsInj.family h⟩
 
-/-- An injection of `D` into `T` gives one of the numbers below `N` into the numbers
-below `N'`, along a functional encoding `E` of `D` and an injective encoding `E'` of `T` below
-`N'`, provided every number below `N` that encodes no element of `D` is below `N'` and encodes no
-element of `T`. -/
+/-- An injection of `D` into `T` gives one of `[0, N)` into `[0, N')`, along a functional
+encoding `E` of `D` and an injective encoding `E'` of `T` in `[0, N')`, provided every number below
+`N` that encodes no element of `D` is below `N'` and encodes no element of `T`. -/
 lemma extend {D T : V → Prop} {E E' : V → V → Prop} {N' c' : V}
     (hD : 𝚺ᴬ₀.DefinablePred D) (hE : 𝚺ᴬ₀.DefinableRel E) (hE' : 𝚺ᴬ₀.DefinableRel E')
     (h : Embeds D T) (hc : ∀ u, D u → u < c) (hc' : ∀ t, T t → t < c')
@@ -263,11 +279,7 @@ lemma definable_tagged (hX : 𝚺ᴬ₀.DefinablePred X) : 𝚺ᴬ₀.DefinableP
 
 end
 
-/-! ## The pigeonhole principle in models of `𝗜𝚺 m`
-
-In a model of `𝗜𝚺 m`, `1 ≤ m`, no `𝚺ᴬ_[m]`-definable relation is an injection of
-`a + 1` into `a`.
--/
+/-! ## The pigeonhole principle in models of `𝗜𝚺 m` -/
 
 variable [ORingStructure V]
 
@@ -374,11 +386,7 @@ theorem pigeonhole (hR : 𝚺ᴬ_[m].DefinableRel R) (a : V) (total : ∀ x < a 
 
 end
 
-/-! ## The pigeonhole principle for coded injections
-
-Over a model of `𝗘𝗔`, a number coding a sequence of blocks of width `‖a‖` cannot code an
-injection of the numbers `0, …, x` into the numbers `0, …, x - 1` for `x ≤ a`.
--/
+/-! ## The pigeonhole principle for coded injections -/
 
 noncomputable section
 

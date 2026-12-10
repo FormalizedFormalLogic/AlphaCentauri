@@ -7,8 +7,7 @@ public import Mathlib.Tactic.Linarith
 /-!
 # Codes of finite objects
 
-A pairing that is defined by a term, the codes of tuples it gives, and the codes of finite sets of
-numbers.
+A pairing defined by a term, and the codes of tuples and of finite sets of numbers built from it.
 -/
 
 @[expose] public section
@@ -25,7 +24,6 @@ section pair
 /-- The pairing `(a + b + 1) * (a + b + 1) + a`. -/
 def mkPair (a b : V) : V := (a + b + 1) * (a + b + 1) + a
 
-/-- The pairing `(a + b + 1) * (a + b + 1) + a`. -/
 def mkPairTerm : ClosedSemiterm ℒₒᵣ 2 := ‘a b. (a + b + 1) * (a + b + 1) + a’
 
 @[simp]
@@ -64,8 +62,7 @@ lemma right_lt_mkPair (a b : ℕ) : b < mkPair a b := by
   nlinarith
 
 @[grind ←]
-lemma mkPair_le_mkPair {a b a' b' : ℕ} (ha : a ≤ a') (hb : b ≤ b') :
-    mkPair a b ≤ mkPair a' b' := by
+lemma mkPair_le_mkPair {a b a' b' : ℕ} (ha : a ≤ a') (hb : b ≤ b') : mkPair a b ≤ mkPair a' b' := by
   unfold mkPair
   gcongr
 
@@ -109,8 +106,7 @@ def envCode : {n : ℕ} → (Fin n → V) → V
 lemma envCode_zero {v : Fin 0 → V} : envCode v = 0 := rfl
 
 @[simp, grind =]
-lemma envCode_cons {n : ℕ} {a : V} {v : Fin n → V} :
-    envCode (a :> v) = mkPair a (envCode v) := by
+lemma envCode_cons {n : ℕ} {a : V} {v : Fin n → V} : envCode (a :> v) = mkPair a (envCode v) := by
   simp [envCode]
 
 lemma lt_envCode {n : ℕ} {v : Fin n → ℕ} (i : Fin n) : v i < envCode v := by

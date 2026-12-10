@@ -22,8 +22,7 @@ noncomputable section
 variable {V : Type*} [ORingStructure V]
   {a b c i j k k' m p q u u' v v' x y z B I P Q S S' T L L' β : V}
 
-lemma add_mul_lt_mul_of_lt [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hu : u < a) (hv : v < b) :
-    u + a * v < a * b := calc
+lemma add_mul_lt_mul_of_lt [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hu : u < a) (hv : v < b) : u + a * v < a * b := calc
   u + a * v < a + a * v := by simpa using hu
   _ = a * (v + 1) := by rw [mul_add, mul_one, add_comm]
   _ ≤ a * b := mul_le_mul_left (succ_le_iff_lt.mpr hv)
@@ -148,11 +147,10 @@ lemma exists_natCast_of_length_le (j : ℕ) (h : ‖x‖ ≤ j) : ∃ k : ℕ, x
 
 end
 
-/-! ## Block-coded sequences over `𝗜𝚺₀ ∪ 𝝮₁`
+/-! ## Block-coded sequences
 
-Over a model of `𝗜𝚺₀ ∪ 𝝮₁`, a number `S` codes a sequence of length `i` whose
-entries are the blocks of width `‖a‖` of `S` below `2 ^ (i * ‖a‖)`, read off by `Nuon.ext`. This
-file collects the facts about appending an entry and about determining a code by its entries.
+Over a model of `𝗜𝚺₀ ∪ 𝝮₁`, `S` codes a sequence of length `i` whose entries are the blocks of width
+`‖a‖` of `S` below `2 ^ (i * ‖a‖)`, read off by `Nuon.ext`.
 -/
 
 lemma exists_exponential_mul_length [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] (i a : V) : ∃ b, Exponential (i * ‖a‖) b :=
@@ -281,10 +279,13 @@ lemma exists_swap (hS : S < I ⨳ a) (hj : j < ‖I‖) (hk : k < ‖I‖) :
   have hv : ∀ l, Nuon.ext a S l < a ⨳ 1 := fun l => mod_lt _ (smash_pos a 1)
   obtain ⟨S₁, hS₁, h₁j, h₁l⟩ := exists_update hS hj (hv k)
   obtain ⟨S₂, hS₂, h₂k, h₂l⟩ := exists_update hS₁ hk (hv j)
-  refine ⟨S₂, hS₂, ?_, h₂k, ?_⟩
+  use S₂
+  and_intros
+  · exact hS₂
   · rcases eq_or_ne j k with rfl | hjk
     · exact h₂k
     · exact (h₂l j (le_of_lt hj) hjk).trans h₁j
+  · exact h₂k
   · intro l hl hlj hlk
     exact (h₂l l hl hlk).trans (h₁l l hl hlj)
 

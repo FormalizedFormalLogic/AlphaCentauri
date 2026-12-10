@@ -26,9 +26,6 @@ lemma finiteAxiomatizable : FiniteAxiomatizable 𝗤 := .of_finite finite
 
 noncomputable instance delta1 : 𝗤.Δ₁ := Theory.Δ₁.ofFinite _ finite
 
-lemma infinite_of_models (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗤] : Infinite V :=
-  .of_injective (ORingStructure.numeral : ℕ → V) fun _ _ ↦ numeral_inj_iff.mp
-
 /--
 `𝗤` has no finite models.
 - [Hor11, §3, Proposition 3.2]

@@ -50,14 +50,17 @@ private lemma IsSeq.exists_ext_eq_mul (H : IsSeq L S k) (pos : 0 < d) :
     intro hi hd
     have hrec : S{L}[i + 1] = S{L}[i] * (i + 1) := H.2 i (succ_le_iff_lt.mp hi)
     rcases hd with rfl | hd
-    · exact ⟨S{L}[i], Nuon.ext_le_self L S i, by rw [hrec, mul_comm]⟩
+    · use S{L}[i]
+      and_intros
+      · exact Nuon.ext_le_self L S i
+      · rw [hrec, mul_comm]
     · obtain ⟨c, _, hc⟩ := IH (le_trans (by simp) hi) (lt_succ_iff_le.mp hd)
       have hmul : S{L}[i + 1] = d * (c * (i + 1)) := by rw [hrec, hc, mul_assoc]
       have hle : c * (i + 1) ≤ S := calc
         c * (i + 1) ≤ d * (c * (i + 1)) := le_mul_of_one_le_left (by simp) (pos_iff_one_le.mp pos)
         _           = S{L}[i + 1]       := hmul.symm
         _           ≤ S                 := Nuon.ext_le_self L S (i + 1)
-      exact ⟨c * (i + 1), hle, hmul⟩
+      use c * (i + 1)
 
 lemma IsSeq.ext_dvd (H : IsSeq L S k) (pos : 0 < d) : ∀ i ≤ k, d ≤ i → d ∣ S{L}[i] := by
   intro i hi hd
@@ -144,20 +147,25 @@ lemma exists_lt_isSeq (hL : Exponential (x * ‖x‖) L) (hI : Exponential x I)
   · definability
   case zero =>
     intro _
-    exact ⟨1, hone, Nuon.ext_zero_eq_self_of_le (by simp [hL.length_eq]), by simp⟩
+    use 1
+    and_intros
+    · exact hone
+    · exact Nuon.ext_zero_eq_self_of_le (by simp [hL.length_eq])
+    · simp
   case succ k IH =>
     intro hk
     obtain ⟨S, _, H⟩ := IH (le_trans (by simp) hk)
-    exact ⟨Nuon.append I L S (k + 1) (S{L}[k] * (k + 1)),
-      lt_of_lt_of_le (Nuon.append_lt_sq_smash I L S (succ_le_length hI hk)
-        (H.length_ext_mul_le hL hk) hI.range_pos) hU,
-      H.append hL hI hk⟩
+    use Nuon.append I L S (k + 1) (S{L}[k] * (k + 1))
+    constructor
+    · exact lt_of_lt_of_le (Nuon.append_lt_sq_smash I L S (succ_le_length hI hk)
+        (H.length_ext_mul_le hL hk) hI.range_pos) hU
+    · exact H.append hL hI hk
 
 lemma exists_isSeq (x : V) : ∃ L S, IsSeq L S x := by
   obtain ⟨L, hL⟩ := ElementaryArithmetic.exponential_total (x * ‖x‖)
   obtain ⟨I, hI⟩ := ElementaryArithmetic.exponential_total x
   obtain ⟨S, _, H⟩ := exists_lt_isSeq hL hI (le_refl ((I ⨳ L) ^ 2)) x le_rfl
-  exact ⟨L, S, H⟩
+  use L, S
 
 def isSeqDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
   “L S k.

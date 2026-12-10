@@ -9,7 +9,8 @@ public import Foundation.FirstOrder.Arithmetic.R0.Representation
 /-!
 # Tennenbaum's theorem
 
-Nonstandard models of $\mathsf{I}\Sigma_1$ are not recursive.
+Nonstandard models of $\mathsf{I}\Sigma_1$, and of $\mathsf{PA}^-$ with $\Delta_0$-overspill, are
+not recursive.
 -/
 
 @[expose] public section
@@ -115,5 +116,11 @@ theorem not_computable_mul [IsNonstandard M] (e : M ≃ ℕ) :
     rw [mem_codedSet, natCast_not_mem_iff, exists_exp_eq_pow_mul_iff (pow_ne_zero _ two_ne_zero)
       (· < 2 ^ n) (·), e.exists_congr_left]
     simp [h, h₁]
+
+/-- The addition of a model of $\mathsf{PA}^-$ satisfying overspill for $\Delta_0$ formulas and the
+standard cut, transported to `ℕ` along a bijection, is not computable.
+- [Kay91, Theorem 11.8] -/
+axiom not_computable_add_of_delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+    (hM : Delta0Overspill M) (e : M ≃ ℕ) : ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a + e.symm b))
 
 end FFL.FirstOrder.Arithmetic

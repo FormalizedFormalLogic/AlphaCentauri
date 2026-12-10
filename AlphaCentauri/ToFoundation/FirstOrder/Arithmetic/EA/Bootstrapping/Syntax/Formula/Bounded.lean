@@ -185,7 +185,6 @@ lemma phi_locallyDelta0 :
     fun w ↦ by simpa using phi_iff (w 1) (w 0)
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.IsBoundedF (blueprint) in
-/-- The construction of the codes of bounded formulas. -/
 def construction : Fixpoint.Construction V blueprint where
   Φ := fun _ ↦ Phi
   defined := .mk <| by
@@ -248,11 +247,11 @@ lemma IsBounded.falsum : IsBounded (V := V) (^⊥) := IsBounded.mk <| by disj 2;
 
 @[simp]
 lemma IsBounded.rel : IsBounded (^rel k r v) :=
-  IsBounded.mk <| by disj 3; exact ⟨k, r, v, rfl⟩
+  IsBounded.mk <| by disj 3; use k, r, v
 
 @[simp]
 lemma IsBounded.nrel : IsBounded (^nrel k r v) :=
-  IsBounded.mk <| by disj 4; exact ⟨k, r, v, rfl⟩
+  IsBounded.mk <| by disj 4; use k, r, v
 
 @[simp]
 lemma IsBounded.and_iff : IsBounded (p ^⋏ q) ↔ IsBounded p ∧ IsBounded q := by
@@ -262,7 +261,7 @@ lemma IsBounded.and_iff : IsBounded (p ^⋏ q) ↔ IsBounded p ∧ IsBounded q :
       | ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩) <;>
       simp_all [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex]
   · rintro ⟨hp, hq⟩
-    exact IsBounded.mk <| by disj 5; exact ⟨p, q, hp, hq, rfl⟩
+    exact IsBounded.mk <| by disj 5; use p, q
 
 @[simp]
 lemma IsBounded.or_iff : IsBounded (p ^⋎ q) ↔ IsBounded p ∧ IsBounded q := by
@@ -272,7 +271,7 @@ lemma IsBounded.or_iff : IsBounded (p ^⋎ q) ↔ IsBounded p ∧ IsBounded q :=
       | ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩) <;>
       simp_all [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex]
   · rintro ⟨hp, hq⟩
-    exact IsBounded.mk <| by disj 6; exact ⟨p, q, hp, hq, rfl⟩
+    exact IsBounded.mk <| by disj 6; use p, q
 
 lemma IsBounded.ball (ht : IsUTerm ℒₒᵣ t) (hq : IsBounded q) :
     IsBounded (qqBall (termBShift ℒₒᵣ t) q) :=
@@ -281,30 +280,6 @@ lemma IsBounded.ball (ht : IsUTerm ℒₒᵣ t) (hq : IsBounded q) :
 lemma IsBounded.bex (ht : IsUTerm ℒₒᵣ t) (hq : IsBounded q) :
     IsBounded (qqBex (termBShift ℒₒᵣ t) q) :=
   IsBounded.mk <| by disj 8; exact ⟨_, q, ⟨t, ht, rfl⟩, hq, rfl⟩
-
-lemma IsBounded.of_all (h : IsBounded (^∀ p)) :
-    ∃ u q, (∃ t, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ IsBounded q ∧ p = (^#0 ^≮ u) ^⋎ q := by
-  rcases h.case with (h | h | ⟨_, _, _, h⟩ | ⟨_, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩
-    | ⟨_, _, ht, hq, h⟩ | ⟨_, _, _, _, h⟩) <;>
-    simp_all [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex,
-      Arithmetic.qqNLT]
-
-lemma IsBounded.of_ex (h : IsBounded (^∃ p)) :
-    ∃ u q, (∃ t, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ IsBounded q ∧ p = (^#0 ^< u : V) ^⋏ q := by
-  rcases h.case with (h | h | ⟨_, _, _, h⟩ | ⟨_, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩
-    | ⟨_, _, _, _, h⟩ | ⟨_, _, ht, hq, h⟩) <;>
-    simp_all [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex,
-      Arithmetic.qqLT]
-
-lemma IsBounded.of_qqBall (h : IsBounded (qqBall u p)) : IsBounded p := by
-  obtain ⟨u', q', -, hq', heq⟩ := IsBounded.of_all (p := (Arithmetic.qqNLT (qqBvar 0) u) ^⋎ p) h
-  obtain ⟨-, rfl⟩ := (qqOr_inj _ _ _ _).mp heq
-  exact hq'
-
-lemma IsBounded.of_qqBex (h : IsBounded (qqBex u p)) : IsBounded p := by
-  obtain ⟨u', q', -, hq', heq⟩ := IsBounded.of_ex (p := (Arithmetic.qqLT (qqBvar 0) u) ^⋏ p) h
-  obtain ⟨-, rfl⟩ := (qqAnd_inj _ _ _ _).mp heq
-  exact hq'
 
 lemma IsBounded.induction {P : V → Prop} (hP : LocallyDelta0Pred P)
     (hverum : P ^⊤) (hfalsum : P ^⊥)

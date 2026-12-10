@@ -85,49 +85,9 @@ lemma qqAlls_locallyDelta0 : LocallyDelta0Function₂ (qqAlls : V → V → V) :
   convert this using 3
   unfold qqAlls
   congr 1
-  exact funext fun j ↦ by rw [Fin.fin_one_eq_zero j]; rfl
-
-lemma le_qqAll (p : V) : p ≤ ^∀ p := by
-  unfold qqAll; exact le_trans (le_pair_right _ _) le_self_add
-
-lemma qqAlls_all (p k : V) : qqAlls (^∀ p) k = ^∀ (qqAlls p k) := by
-  have hP : LocallyDelta0Pred fun k : V ↦ qqAlls (^∀ p) k = ^∀ (qqAlls p k) :=
-    LocallyDelta0.eq (qqAlls_locallyDelta0.comp₂
-      (qqAll_locallyDelta0.comp₁ (LocallyDelta0Function.const p)) (LocallyDelta0Function.var 0))
-      (qqAll_locallyDelta0.comp₁ (qqAlls_locallyDelta0.comp₂ (LocallyDelta0Function.const p)
-        (LocallyDelta0Function.var 0)))
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    rw [qqAlls_succ, ih, qqAlls_succ]
-
-lemma qqAlls_succ' (p k : V) : qqAlls p (k + 1) = qqAlls (^∀ p) k := by
-  rw [qqAlls_succ, qqAlls_all]
-
-@[simp]
-lemma le_qqAlls (p k : V) : p ≤ qqAlls p k := by
-  have hP : LocallyDelta0Pred fun k : V ↦ p ≤ qqAlls p k :=
-    LocallyDelta0.le (LocallyDelta0Function.const p) (qqAlls_locallyDelta0.comp₂
-      (LocallyDelta0Function.const p) (LocallyDelta0Function.var 0))
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    rw [qqAlls_succ]
-    exact ih.trans (le_qqAll _)
-
-lemma succ_le_qqAll (p : V) : p + 1 ≤ ^∀ p := by
-  unfold qqAll; exact add_le_add (le_pair_right _ _) (le_refl 1)
-
-@[simp]
-lemma index_le_qqAlls (p k : V) : k ≤ qqAlls p k := by
-  have hP : LocallyDelta0Pred fun k : V ↦ k ≤ qqAlls p k :=
-    LocallyDelta0.le (LocallyDelta0Function.var 0) (qqAlls_locallyDelta0.comp₂
-      (LocallyDelta0Function.const p) (LocallyDelta0Function.var 0))
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    rw [qqAlls_succ]
-    exact le_trans (add_le_add ih (le_refl 1)) (succ_le_qqAll _)
+  funext j
+  rw [Fin.fin_one_eq_zero j]
+  rfl
 
 @[simp]
 lemma isUFormula_qqAlls : IsUFormula L (qqAlls p k) ↔ IsUFormula L p := by

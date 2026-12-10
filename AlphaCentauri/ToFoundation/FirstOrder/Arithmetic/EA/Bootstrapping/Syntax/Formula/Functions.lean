@@ -31,7 +31,7 @@ lemma seven_le_exp_exp (hn : 2 ≤ n) : (7 : V) ≤ Exp.exp (Exp.exp n) := by
     rw [show (2 : V) = 1 + 1 from one_add_one_eq_two.symm, exp_succ, exp_one]; norm_num
   have h4 : Exp.exp (4 : V) = 16 := by
     rw [show (4 : V) = 2 * 2 by norm_num, exp_even, h2, sq]; norm_num
-  refine le_trans ?_ (exp_exp_le_of_le hn)
+  apply le_trans _ (exp_exp_le_of_le hn)
   rw [h2, h4]
   exact_mod_cast (by norm_num : (7 : ℕ) ≤ 16)
 
@@ -242,9 +242,7 @@ lemma neg_ex (hp : IsUFormula L p) : neg L (^∃ p) = ^∀ (neg L p) := by simp 
 lemma neg_not_uformula (h : ¬IsUFormula L x) : neg L x = 0 := construction.result_prop_not _ h
 
 lemma IsUFormula.neg : IsUFormula L p → IsUFormula L (Bootstrapping.neg L p) := by
-  intro hp
-  refine IsUFormula.induction (P := fun p ↦ IsUFormula L (Bootstrapping.neg L p)) ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_ ?_ p hp
+  apply IsUFormula.induction (P := fun p ↦ IsUFormula L (Bootstrapping.neg L p))
   · exact isUFormula_locallyDelta0.pred_comp
       (neg_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · intro k r v hr hv; simp [hr, hv]
@@ -258,9 +256,7 @@ lemma IsUFormula.neg : IsUFormula L p → IsUFormula L (Bootstrapping.neg L p) :
 
 @[simp]
 lemma IsUFormula.bv_neg : IsUFormula L p → bv L (Bootstrapping.neg L p) = bv L p := by
-  intro hp
-  refine IsUFormula.induction (P := fun p ↦ bv L (Bootstrapping.neg L p) = bv L p) ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_ ?_ p hp
+  apply IsUFormula.induction (P := fun p ↦ bv L (Bootstrapping.neg L p) = bv L p)
   · exact LocallyDelta0.eq
       (bv_locallyDelta0.comp₁ (neg_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (bv_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
@@ -275,9 +271,7 @@ lemma IsUFormula.bv_neg : IsUFormula L p → bv L (Bootstrapping.neg L p) = bv L
 
 @[simp]
 lemma IsUFormula.neg_neg : IsUFormula L p → Bootstrapping.neg L (Bootstrapping.neg L p) = p := by
-  intro hp
-  refine IsUFormula.induction
-    (P := fun p ↦ Bootstrapping.neg L (Bootstrapping.neg L p) = p) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
+  apply IsUFormula.induction (P := fun p ↦ Bootstrapping.neg L (Bootstrapping.neg L p) = p)
   · exact LocallyDelta0.eq
       (neg_locallyDelta0.comp₁ (neg_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (LocallyDelta0Function.var (0 : Fin 1))
@@ -506,9 +500,7 @@ lemma shift_not_uformula (h : ¬IsUFormula L x) :
     shift L x = 0 := (construction L).result_prop_not _ h
 
 lemma IsUFormula.shift : IsUFormula L p → IsUFormula L (Bootstrapping.shift L p) := by
-  intro hp
-  refine IsUFormula.induction (P := fun p ↦ IsUFormula L (Bootstrapping.shift L p)) ?_ ?_ ?_ ?_
-    ?_ ?_ ?_ ?_ ?_ p hp
+  apply IsUFormula.induction (P := fun p ↦ IsUFormula L (Bootstrapping.shift L p))
   · exact isUFormula_locallyDelta0.pred_comp
       (shift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
   · intro k r v hr hv; simp [hr, hv]
@@ -521,9 +513,7 @@ lemma IsUFormula.shift : IsUFormula L p → IsUFormula L (Bootstrapping.shift L 
   · intro p hp ihp; simp [hp, ihp]
 
 lemma IsUFormula.bv_shift : IsUFormula L p → bv L (Bootstrapping.shift L p) = bv L p := by
-  intro hp
-  refine IsUFormula.induction (P := fun p ↦ bv L (Bootstrapping.shift L p) = bv L p) ?_ ?_ ?_ ?_
-    ?_ ?_ ?_ ?_ ?_ p hp
+  apply IsUFormula.induction (P := fun p ↦ bv L (Bootstrapping.shift L p) = bv L p)
   · exact LocallyDelta0.eq
       (bv_locallyDelta0.comp₁ (shift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (bv_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
@@ -537,9 +527,7 @@ lemma IsUFormula.bv_shift : IsUFormula L p → bv L (Bootstrapping.shift L p) = 
   · intro p hp ihp; simp [hp, ihp, hp.shift]
 
 lemma IsSemiformula.shift : IsSemiformula L n p → IsSemiformula L n (Bootstrapping.shift L p) := by
-  intro hp
-  refine IsSemiformula.induction
-    (P := fun n p ↦ IsSemiformula L n (Bootstrapping.shift L p)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
+  apply IsSemiformula.induction (P := fun n p ↦ IsSemiformula L n (Bootstrapping.shift L p))
   · exact isSemiformula_locallyDelta0.rel_comp₂ (LocallyDelta0Function.var (0 : Fin 2))
       (shift_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
   · intro n k r v hr hv; simp [hr, hv.isUTerm]
@@ -699,7 +687,8 @@ lemma nth_qVecIter (hd : d ≠ 0) (hi : i < d + if IsUTermVec L (len w) w then l
 open Classical in
 lemma isUTermVec_qVecIter (hd : d ≠ 0) :
     IsUTermVec L (d + if IsUTermVec L (len w) w then len w else 0) (qVecIter L w d) := by
-  refine ⟨(len_qVecIter hd).symm, fun i hi ↦ ?_⟩
+  refine ⟨(len_qVecIter hd).symm, ?_⟩
+  intro i hi
   rw [nth_qVecIter hd hi]
   split_ifs with h
   · simp
@@ -952,15 +941,15 @@ noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
       gcongr; exact qVecIterMax_monotone (lt_or_right _ _).le)
   all_le_bound w p₁ _ h := by
     rw [nth_adjoin_zero]
-    refine adjoin_le_exp_exp_of_le (one_le_add_four _)
-      (by exact_mod_cast (by norm_num)) (le_trans h (exp_exp_le_of_le ?_))
+    apply adjoin_le_exp_exp_of_le (one_le_add_four _)
+      (by exact_mod_cast (by norm_num)) (le_trans h (exp_exp_le_of_le _))
     gcongr
     exact le_trans (qVecIterMax_qVec_le w p₁)
       (qVecIterMax_monotone (succ_le_iff_lt.mpr (lt_forall p₁)))
   exs_le_bound w p₁ _ h := by
     rw [nth_adjoin_zero]
-    refine adjoin_le_exp_exp_of_le (one_le_add_four _)
-      (by exact_mod_cast (by norm_num)) (le_trans h (exp_exp_le_of_le ?_))
+    apply adjoin_le_exp_exp_of_le (one_le_add_four _)
+      (by exact_mod_cast (by norm_num)) (le_trans h (exp_exp_le_of_le _))
     gcongr
     exact le_trans (qVecIterMax_qVec_le w p₁)
       (qVecIterMax_monotone (succ_le_iff_lt.mpr (lt_exists p₁)))
@@ -1136,87 +1125,6 @@ lemma substs_neg (hp : IsSemiformula L n p) :
     rw [← qVec_qVecIter] at ih
     rw [neg_ex hp.isUFormula, substs_all hp.neg.isUFormula,
       substs_ex hp.isUFormula, neg_ex (hp.subst hw'.qVec).isUFormula, ih]
-
-lemma shift_substs (hp : IsSemiformula L n p) :
-    IsSemitermVec L n m w → shift L (subst L w p) = subst L (termShiftVec L n w) (shift L p) := by
-  intro hw
-  suffices H : ∀ d ≤ n, IsSemitermVec L n (m + d) (qVecIter L w d) →
-      shift L (subst L (qVecIter L w d) p) =
-        subst L (termShiftVec L n (qVecIter L w d)) (shift L p) by
-    simpa using H 0 zero_le (by simpa using hw)
-  have v3 := fun i : Fin 3 ↦ LocallyDelta0Function.var (V := V) i
-  have hwd := qVecIter_var_locallyDelta0 (L := L) w (0 : Fin 3)
-  have hmd := add_var_locallyDelta0 m (0 : Fin 3)
-  refine IsSemiformula.depth_induction
-    (Q := fun d n p ↦ IsSemitermVec L n (m + d) (qVecIter L w d) →
-      shift L (subst L (qVecIter L w d) p) =
-        subst L (termShiftVec L n (qVecIter L w d)) (shift L p)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · exact (isSemitermVec_locallyDelta0.comp₃ (v3 1) hmd hwd).imp <| LocallyDelta0.eq
-      (shift_locallyDelta0.comp₁ (subst_locallyDelta0.comp₂ hwd (v3 2)))
-      (subst_locallyDelta0.comp₂ (termShiftVec_locallyDelta0.comp₂ (v3 1) hwd)
-        (shift_locallyDelta0.comp₁ (v3 2)))
-  · intro d n k R v hR hv hw'
-    rw [substs_rel hR hv.isUTerm,
-      shift_rel hR (hw'.termSubstVec hv).isUTerm,
-      shift_rel hR hv.isUTerm,
-      substs_rel hR hv.termShiftVec.isUTerm]
-    congr 1
-    apply nth_ext' k
-      (by rw [len_termShiftVec (hw'.termSubstVec hv).isUTerm])
-      (by rw [len_termSubstVec hv.termShiftVec.isUTerm])
-    intro i hi
-    rw [nth_termShiftVec (hw'.termSubstVec hv).isUTerm hi,
-      nth_termSubstVec hv.isUTerm hi,
-      nth_termSubstVec hv.termShiftVec.isUTerm hi,
-      nth_termShiftVec hv.isUTerm hi,
-      termShift_termSubsts (hv.nth hi) hw']
-  · intro d n k R v hR hv hw'
-    rw [substs_nrel hR hv.isUTerm,
-      shift_nrel hR (hw'.termSubstVec hv).isUTerm,
-      shift_nrel hR hv.isUTerm,
-      substs_nrel hR hv.termShiftVec.isUTerm]
-    congr 1
-    apply nth_ext' k
-      (by rw [len_termShiftVec (hw'.termSubstVec hv).isUTerm])
-      (by rw [len_termSubstVec hv.termShiftVec.isUTerm])
-    intro i hi
-    rw [nth_termShiftVec (hw'.termSubstVec hv).isUTerm hi,
-      nth_termSubstVec hv.isUTerm hi,
-      nth_termSubstVec hv.termShiftVec.isUTerm hi,
-      nth_termShiftVec hv.isUTerm hi,
-      termShift_termSubsts (hv.nth hi) hw']
-  · intro d n hw'; simp
-  · intro d n hw'; simp
-  · intro d n p q hp hq ihp ihq hw'
-    rw [substs_and hp.isUFormula hq.isUFormula,
-      shift_and (hp.subst hw').isUFormula (hq.subst hw').isUFormula,
-      shift_and hp.isUFormula hq.isUFormula,
-      substs_and hp.shift.isUFormula hq.shift.isUFormula,
-      ihp hw', ihq hw']
-  · intro d n p q hp hq ihp ihq hw'
-    rw [substs_or hp.isUFormula hq.isUFormula,
-      shift_or (hp.subst hw').isUFormula (hq.subst hw').isUFormula,
-      shift_or hp.isUFormula hq.isUFormula,
-      substs_or hp.shift.isUFormula hq.shift.isUFormula,
-      ihp hw', ihq hw']
-  · intro d n p hp ih hw'
-    replace ih := ih hw'.qVecIter
-    rw [← qVec_qVecIter] at ih
-    rw [substs_all hp.isUFormula,
-      shift_all (hp.subst hw'.qVec).isUFormula,
-      shift_all hp.isUFormula,
-      substs_all hp.shift.isUFormula,
-      ih,
-      termShift_qVec hw']
-  · intro d n p hp ih hw'
-    replace ih := ih hw'.qVecIter
-    rw [← qVec_qVecIter] at ih
-    rw [substs_ex hp.isUFormula,
-      shift_exs (hp.subst hw'.qVec).isUFormula,
-      shift_exs hp.isUFormula,
-      substs_ex hp.shift.isUFormula,
-      ih,
-      termShift_qVec hw']
 
 lemma substs_substs {l : V} (hp : IsSemiformula L l p) :
     IsSemitermVec L n m w → IsSemitermVec L l n v →
@@ -1574,10 +1482,7 @@ lemma formulaComplexity_ex (hp : IsUFormula L p) :
 @[simp]
 lemma formulaComplexity_neg :
     IsUFormula L p → formulaComplexity L (neg L p) = formulaComplexity L p := by
-  intro hp
-  refine IsUFormula.induction
-    (P := fun p ↦ formulaComplexity L (neg L p) = formulaComplexity L p) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    p hp
+  apply IsUFormula.induction (P := fun p ↦ formulaComplexity L (neg L p) = formulaComplexity L p)
   · exact LocallyDelta0.eq
       (formulaComplexity_locallyDelta0.comp₁
         (neg_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
@@ -1594,10 +1499,7 @@ lemma formulaComplexity_neg :
 @[simp]
 lemma formulaComplexity_shift :
     IsUFormula L p → formulaComplexity L (shift L p) = formulaComplexity L p := by
-  intro hp
-  refine IsUFormula.induction
-    (P := fun p ↦ formulaComplexity L (shift L p) = formulaComplexity L p) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ p hp
+  apply IsUFormula.induction (P := fun p ↦ formulaComplexity L (shift L p) = formulaComplexity L p)
   · exact LocallyDelta0.eq
       (formulaComplexity_locallyDelta0.comp₁
         (shift_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
@@ -1611,69 +1513,6 @@ lemma formulaComplexity_shift :
   · intro p q hp hq ihp ihq; simp [hp, hq, ihp, ihq]
   · intro p hp ihp; simp [hp, ihp]
   · intro p hp ihp; simp [hp, ihp]
-
-lemma fomulaComplexity_substs (hp : IsSemiformula L n p) :
-    IsSemitermVec L n m w → formulaComplexity L (subst L w p) = formulaComplexity L p := by
-  intro hw
-  suffices H : ∀ d ≤ n, IsSemitermVec L n (m + d) (qVecIter L w d) →
-      formulaComplexity L (subst L (qVecIter L w d) p) = formulaComplexity L p by
-    simpa using H 0 zero_le (by simpa using hw)
-  have v3 := fun i : Fin 3 ↦ LocallyDelta0Function.var (V := V) i
-  have hwd := qVecIter_var_locallyDelta0 (L := L) w (0 : Fin 3)
-  have hmd := add_var_locallyDelta0 m (0 : Fin 3)
-  refine IsSemiformula.depth_induction
-    (Q := fun d n p ↦ IsSemitermVec L n (m + d) (qVecIter L w d) →
-      formulaComplexity L (subst L (qVecIter L w d) p) = formulaComplexity L p)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · exact (isSemitermVec_locallyDelta0.comp₃ (v3 1) hmd hwd).imp <| LocallyDelta0.eq
-      (formulaComplexity_locallyDelta0.comp₁ (subst_locallyDelta0.comp₂ hwd (v3 2)))
-      (formulaComplexity_locallyDelta0.comp₁ (v3 2))
-  · intro d n k R v hR hv hw'
-    rw [formulaComplexity_rel hR hv.isUTerm, substs_rel hR hv.isUTerm,
-        formulaComplexity_rel hR (hw'.termSubstVec hv).isUTerm]
-  · intro d n k R v hR hv hw'
-    rw [formulaComplexity_nrel hR hv.isUTerm, substs_nrel hR hv.isUTerm,
-        formulaComplexity_nrel hR (hw'.termSubstVec hv).isUTerm]
-  · intro d n hw'
-    rw [substs_verum]
-  · intro d n hw'
-    rw [substs_falsum]
-  · intro d n p q hp hq ihp ihq hw'
-    rw [substs_and hp.isUFormula hq.isUFormula,
-      formulaComplexity_and (hp.subst hw').isUFormula (hq.subst hw').isUFormula,
-      ihp hw', ihq hw',
-      formulaComplexity_and hp.isUFormula hq.isUFormula]
-  · intro d n p q hp hq ihp ihq hw'
-    rw [substs_or hp.isUFormula hq.isUFormula,
-      formulaComplexity_or (hp.subst hw').isUFormula (hq.subst hw').isUFormula,
-      ihp hw', ihq hw',
-      formulaComplexity_or hp.isUFormula hq.isUFormula]
-  · intro d n p hp ih hw'
-    replace ih := ih hw'.qVecIter
-    rw [← qVec_qVecIter] at ih
-    rw [substs_all hp.isUFormula,
-     formulaComplexity_all (hp.subst hw'.qVec).isUFormula,
-     ih,
-     formulaComplexity_all hp.isUFormula]
-  · intro d n p hp ih hw'
-    replace ih := ih hw'.qVecIter
-    rw [← qVec_qVecIter] at ih
-    rw [substs_ex hp.isUFormula,
-     formulaComplexity_ex (hp.subst hw'.qVec).isUFormula,
-     ih,
-     formulaComplexity_ex hp.isUFormula]
-
-lemma fomulaComplexity_substs1 (hp : IsSemiformula L 1 p) (ht : IsSemiterm L m t) :
-    formulaComplexity L (substs1 L t p) = formulaComplexity L p := by
-  unfold substs1
-  rw [fomulaComplexity_substs hp (IsSemitermVec.singleton.mpr ht)]
-
-lemma fomulaComplexity_free (hp : IsSemiformula L 1 p) :
-    formulaComplexity L (free L p) = formulaComplexity L p := by
-  unfold free
-  have : IsSemiterm (V := V) L 0 ^&0 := by simp
-  rw [fomulaComplexity_substs1 hp.shift this,
-    formulaComplexity_shift hp.isUFormula]
 
 end complexity
 
@@ -1762,18 +1601,6 @@ instance (Γ m) : Γᴬ_[m + 1]-Function₂ (qqNLT : V → V → V) := .of_sigma
 lemma neg_eq (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^= u) = t ^≠ u := by
   unfold qqEQ qqNEQ
   rw [neg_rel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
-
-lemma neg_neq (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^≠ u) = t ^= u := by
-  unfold qqNEQ qqEQ
-  rw [neg_nrel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
-
-lemma neg_lt (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^< u) = t ^≮ u := by
-  unfold qqLT qqNLT
-  rw [neg_rel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
-
-lemma neg_nlt (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) : neg ℒₒᵣ (t ^≮ u) = t ^< u := by
-  unfold qqNLT qqLT
-  rw [neg_nrel (L := ℒₒᵣ) (by simp) (by simp [ht, hu])]
 
 end Arithmetic
 

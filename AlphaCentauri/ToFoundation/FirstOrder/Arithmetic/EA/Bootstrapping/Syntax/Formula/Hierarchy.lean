@@ -153,8 +153,6 @@ lemma phi_locallyDelta0 (Γ : Polarity) {P : V → Prop} (hP : LocallyDelta0Pred
     fun w ↦ by simpa using phi_iff Γ P (w 1) (w 0)
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.IsHierarchyF (blueprint) in
-/-- The construction of the codes of formulas of a level of the hierarchy from the formulas of
-the lower level `P`. -/
 def construction (Γ : Polarity) {P : V → Prop} {θ : 𝚫ᴬ₁.Semisentence 1}
     (hP : 𝚫ᴬ₁-Predicate P via θ) (hP' : LocallyDelta0Pred P) :
     Fixpoint.Construction V (blueprint Γ θ) where
@@ -263,7 +261,7 @@ lemma IsHierarchy.succ_induction {P : V → Prop} (hP : LocallyDelta0Pred P)
 /-! ### Closure properties -/
 
 lemma IsHierarchy.of_alt (h : IsHierarchy Γ.alt n p) : IsHierarchy Γ (n + 1) p :=
-  IsHierarchy.succ_mk <| by left; exact h
+  IsHierarchy.succ_mk <| Or.inl h
 
 lemma IsHierarchy.of_bounded (h : IsBounded p) : IsHierarchy Γ n p := by
   induction n generalizing Γ with
@@ -297,7 +295,7 @@ lemma IsHierarchy.and_iff : IsHierarchy Γ n (p ^⋏ q) ↔ IsHierarchy Γ n p �
       · exact ⟨(ih.mp h).1.of_alt, (ih.mp h).2.of_alt⟩
       all_goals cases Γ <;> simp_all [qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex]
     · rintro ⟨hp, hq⟩
-      exact IsHierarchy.succ_mk <| by disj 2; exact ⟨p, q, hp, hq, rfl⟩
+      exact IsHierarchy.succ_mk <| by disj 2; use p, q
 
 @[simp]
 lemma IsHierarchy.or_iff : IsHierarchy Γ n (p ^⋎ q) ↔ IsHierarchy Γ n p ∧ IsHierarchy Γ n q := by
@@ -310,7 +308,7 @@ lemma IsHierarchy.or_iff : IsHierarchy Γ n (p ^⋎ q) ↔ IsHierarchy Γ n p �
       · exact ⟨(ih.mp h).1.of_alt, (ih.mp h).2.of_alt⟩
       all_goals cases Γ <;> simp_all [qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex]
     · rintro ⟨hp, hq⟩
-      exact IsHierarchy.succ_mk <| by disj 3; exact ⟨p, q, hp, hq, rfl⟩
+      exact IsHierarchy.succ_mk <| by disj 3; use p, q
 
 lemma IsHierarchy.ball (ht : IsUTerm ℒₒᵣ t) (hq : IsHierarchy Γ n q) :
     IsHierarchy Γ n (qqBall (termBShift ℒₒᵣ t) q) := by
@@ -325,7 +323,7 @@ lemma IsHierarchy.bex (ht : IsUTerm ℒₒᵣ t) (hq : IsHierarchy Γ n q) :
   | succ n => exact IsHierarchy.succ_mk <| by disj 5; exact ⟨_, q, ⟨t, ht, rfl⟩, hq, rfl⟩
 
 lemma IsHierarchy.quant (h : IsHierarchy Γ (n + 1) p) : IsHierarchy Γ (n + 1) (qqQuant Γ p) :=
-  IsHierarchy.succ_mk <| by disj 6; exact ⟨p, h, rfl⟩
+  IsHierarchy.succ_mk <| by disj 6; use p
 
 lemma IsSigma.ex (h : IsSigma (n + 1) p) : IsSigma (n + 1) (^∃ p) := IsHierarchy.quant h
 
@@ -333,9 +331,6 @@ lemma IsPi.all (h : IsPi (n + 1) p) : IsPi (n + 1) (^∀ p) := IsHierarchy.quant
 
 lemma IsSigma.sigma (h : IsPi n p) : IsSigma (n + 1) (^∃ p) :=
   IsSigma.ex (IsHierarchy.of_alt (Γ := 𝚺) h)
-
-lemma IsPi.pi (h : IsSigma n p) : IsPi (n + 1) (^∀ p) :=
-  IsPi.all (IsHierarchy.of_alt (Γ := 𝚷) h)
 
 lemma IsHierarchy.succ (h : IsHierarchy Γ n p) : IsHierarchy Γ (n + 1) p := by
   induction n generalizing Γ p with
@@ -347,13 +342,6 @@ lemma IsHierarchy.succ (h : IsHierarchy Γ n p) : IsHierarchy Γ (n + 1) p := by
       (fun p q _ _ hp hq ↦ IsHierarchy.or_iff.mpr ⟨hp, hq⟩)
       (fun t q ht _ hq ↦ IsHierarchy.ball ht hq) (fun t q ht _ hq ↦ IsHierarchy.bex ht hq)
       (fun q _ hq ↦ IsHierarchy.quant hq) p h
-
-lemma IsHierarchy.accum (Γ' : Polarity) (h : IsHierarchy Γ n p) : IsHierarchy Γ' (n + 1) p := by
-  cases Γ <;> cases Γ'
-  · exact h.succ
-  · exact IsHierarchy.of_alt (Γ := 𝚷) h
-  · exact IsHierarchy.of_alt (Γ := 𝚺) h
-  · exact h.succ
 
 lemma IsHierarchy.mono (hmn : m ≤ n) (h : IsHierarchy Γ m p) : IsHierarchy Γ n p := by
   induction hmn with
@@ -465,7 +453,8 @@ lemma isPrenexHierarchy_locallyDelta0 (Γ : Polarity) (n : ℕ) :
       (LocallyDelta0.eq (LocallyDelta0Function.var 1)
         ((qqQuant_locallyDelta0 Γ).comp₁ (LocallyDelta0Function.var 0))).and
         ((ih Γ.alt).pred_comp (LocallyDelta0Function.var (0 : Fin 2)))
-    refine this.of_iff fun w ↦ ?_
+    apply this.of_iff
+    intro w
     constructor
     · rintro ⟨q, hp, h⟩
       exact ⟨q, hp ▸ lt_qqQuant Γ q, hp, h⟩
@@ -476,10 +465,6 @@ lemma isPrenexHierarchy_locallyDelta0 (Γ : Polarity) (n : ℕ) :
 lemma IsPrenexHierarchy.quant_iff :
     IsPrenexHierarchy Γ (n + 1) (qqQuant Γ p) ↔ IsPrenexHierarchy Γ.alt n p := by
   simp [IsPrenexHierarchy]
-
-lemma isPrenexHierarchy_iff_exists_qqToPrenex :
-    IsPrenexHierarchy Γ n p ↔ ∃ θ, p = qqToPrenex Γ n θ ∧ IsBounded θ := by
-  induction n generalizing Γ p <;> simp [IsPrenexHierarchy, *]
 
 lemma IsPrenexHierarchy.neg (hp : IsUFormula ℒₒᵣ p) (h : IsPrenexHierarchy Γ n p) :
     IsPrenexHierarchy Γ.alt n (Bootstrapping.neg ℒₒᵣ p) := by

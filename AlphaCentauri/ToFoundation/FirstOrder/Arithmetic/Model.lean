@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
+public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
 /-!
 # Models of arithmetic
@@ -29,6 +30,59 @@ lemma models_iff_of_provable_allClosure {T : ArithmeticTheory} {M : Type*} [ORin
   exact h₁ v
 
 end Arithmetic
+
+namespace Semiterm
+
+open Arithmetic
+
+variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+
+/-- In a model of $\mathsf{PA}^-$, the value of a term is at most a standard power of $b + 2$,
+where $b$ bounds the values of its variables. -/
+lemma exists_val_le_pow {ξ n} (t : Semiterm ℒₒᵣ ξ n) :
+    ∃ k : ℕ, ∀ (b : M) (v : Fin n → M) (ε : ξ → M), (∀ i, v i ≤ b) → (∀ x, ε x ≤ b) →
+      t.val v ε ≤ (b + 2) ^ k := by
+  induction t with
+  | bvar x =>
+    use 1
+    intro b v ε hv _
+    simpa using (hv x).trans le_self_add
+  | fvar x =>
+    use 1
+    intro b v ε _ hε
+    simpa using (hε x).trans le_self_add
+  | func f w ih =>
+    choose k hk using ih
+    cases f with
+    | zero =>
+      use 0
+      intro b v ε _ _
+      exact zero_le_one
+    | one =>
+      use 0
+      intro b v ε _ _
+      exact (pow_zero _).ge
+    | add =>
+      use max (k 0) (k 1) + 1
+      intro b v ε hv hε
+      change (w 0).val v ε + (w 1).val v ε ≤ _
+      have hb : 1 ≤ b + 2 := one_le_two.trans le_add_self
+      calc
+        _ ≤ (b + 2) ^ max (k 0) (k 1) + (b + 2) ^ max (k 0) (k 1) :=
+          add_le_add ((hk 0 b v ε hv hε).trans (pow_le_pow_right₀ hb (le_max_left _ _)))
+            ((hk 1 b v ε hv hε).trans (pow_le_pow_right₀ hb (le_max_right _ _)))
+        _ = (b + 2) ^ max (k 0) (k 1) * 2 := (mul_two _).symm
+        _ ≤ (b + 2) ^ (max (k 0) (k 1) + 1) := by
+          rw [pow_succ]
+          exact mul_le_mul_of_nonneg_left le_add_self zero_le
+    | mul =>
+      use k 0 + k 1
+      intro b v ε hv hε
+      change (w 0).val v ε * (w 1).val v ε ≤ _
+      rw [pow_add]
+      exact mul_le_mul (hk 0 b v ε hv hε) (hk 1 b v ε hv hε) zero_le zero_le
+
+end Semiterm
 
 namespace Tarski.Structure
 

@@ -8,9 +8,10 @@ public import AlphaCentauri.Reflection.UniformReflection.Internal
 /-!
 # Iterated uniform reflection
 
-The tower of iterated uniform $\Pi_n$ reflection, $(T)^n_0 = T$ and
-$(T)^n_{m + 1} = (T)^n_m + \mathrm{RFN}_{(T)^n_m}(\Pi_n)$, is $\Delta_1$ at every stage; for $n = 1$
-it is the tower of iterated consistency.
+The tower of iterated uniform `𝚷ᴬ_[n]` reflection, `T.iterUniformReflection n 0 = T` and
+`T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U`
+for `U = T.iterUniformReflection n m`, is `𝚫₁` at every stage; for `n = 1` it is the tower of
+iterated consistency.
 
 - [Bek99, §5]
 -/
@@ -25,8 +26,8 @@ variable {T : ArithmeticTheory} [T.Δ₁]
 
 section
 
-/-- The pair of the `m`-th stage of iterated uniform $\Pi_n$ reflection over `T` and its
-$\Delta_1$ presentation. -/
+/-- The pair of the `m`-th stage of iterated uniform `𝚷ᴬ_[n]` reflection over `T` and its
+`𝚫₁` presentation. -/
 noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflectionSigma
     (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) : ℕ → Σ' U : ArithmeticTheory, U.Δ₁
   | 0 => ⟨T, ‹_›⟩
@@ -34,8 +35,10 @@ noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflectionSigma
     match T.iterUniformReflectionSigma n m with
     | ⟨U, hU⟩ => letI := hU; ⟨U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U, inferInstance⟩
 
-/-- The `m`-th stage $(T)^n_m$ of iterated uniform $\Pi_n$ reflection over `T`: $(T)^n_0 = T$ and
-$(T)^n_{m + 1} = (T)^n_m + \mathrm{RFN}_{(T)^n_m}(\Pi_n)$.
+/-- The `m`-th stage `T.iterUniformReflection n m` of iterated uniform `𝚷ᴬ_[n]` reflection over `T`:
+`T.iterUniformReflection n 0 = T` and
+`T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U`
+for `U = T.iterUniformReflection n m`.
 - [Bek99, §5] -/
 noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflection (T : ArithmeticTheory) [T.Δ₁]
     (n m : ℕ) : ArithmeticTheory :=
@@ -113,7 +116,7 @@ lemma provable_iterUniformReflection_one_iff_provable_iterCon (m : ℕ) {V : Typ
       · rw [(Derivation.mem_deltaClass_singleton_iff _ p).mp hp]
         exact internalize_provability hUT
 
-/-- Iterated uniform $\Pi_1$ reflection is iterated consistency. -/
+/-- Iterated uniform `𝚷₁` reflection is iterated consistency. -/
 theorem iterUniformReflection_one_equiv_iterCon (m : ℕ) :
     T.iterUniformReflection 1 m ≊ T.iterCon m := by
   apply Equiv.iff.mpr

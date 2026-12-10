@@ -8,9 +8,9 @@ public import Foundation.FirstOrder.Arithmetic.Schemata
 import AlphaCentauri.OpenProblem
 
 /-!
-# Diophantine equivalents of $\Delta_0$ formulas
+# Diophantine equivalents of `𝚫₀` formulas
 
-An open problem on Diophantine equivalents of $\Delta_0$ formulas.
+An open problem on Diophantine equivalents of `𝚫₀` formulas.
 
 - [DAq05, Question 8.1]
 -/
@@ -30,14 +30,14 @@ inductive Semiformula.Diophantine {L : Language} {ξ : Type*} :
 
 namespace Arithmetic
 
-/-- Does $\mathsf{I}\Delta_0$ prove that every $\Delta_0$ formula is equivalent to a Diophantine
+/-- Does `𝗜𝚺₀` prove that every `𝚫₀` formula is equivalent to a Diophantine
 formula?
 - [DAq05, Question 8.1] -/
 open_problem exists_diophantine_equiv_ISigma0 :=
   ∀ φ : 𝚺ᴬ₀.Semiformula ℕ 0,
     ∃ ψ : ArithmeticFormula ℕ, Semiformula.Diophantine ψ ∧ 𝗜𝚺₀ ⊢ (φ.val 🡘 ψ).univCl
 
-/-- Does $\mathsf{I}\Delta_0 + \Omega_1$ prove that every $\Delta_0$ formula is equivalent to a
+/-- Does `𝗜𝚺₀ ∪ 𝝮₁` prove that every `𝚫₀` formula is equivalent to a
 Diophantine formula?
 - [DAq05, §8] -/
 open_problem exists_diophantine_equiv_ISigma0_union_Omega1 :=

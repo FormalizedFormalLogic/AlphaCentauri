@@ -8,9 +8,9 @@ public import Foundation.FirstOrder.Arithmetic.Schemata
 import AlphaCentauri.OpenProblem
 
 /-!
-# $\Pi_1$-conservativity of $\Omega_1$ over $\mathsf{I}\Delta_0$
+# `𝚷₁`-conservativity of `𝝮₁` over `𝗜𝚺₀`
 
-An open problem on conservativity of $\Omega_1$ over $\mathsf{I}\Delta_0$.
+An open problem on conservativity of `𝝮₁` over `𝗜𝚺₀`.
 
 - [HP98, §V.1(a), p. 274, §V.5(g), p. 395]
 -/
@@ -22,7 +22,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 namespace FFL.FirstOrder
 
 
-/-- Is $\mathsf{I}\Delta_0 + \Omega_1$ $\Pi_1$-conservative over $\mathsf{I}\Delta_0$?
+/-- Is `𝗜𝚺₀ ∪ 𝝮₁` `𝚷₁`-conservative over `𝗜𝚺₀`?
 - [HP98, §V.1(a), p. 274, §V.5(g), p. 395] -/
 open_problem Arithmetic.ISigma0_union_Omega1_weakerThanOn_Pi1_ISigma0 :=
   𝗜𝚺₀ ∪ 𝝮₁ ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ] 𝗜𝚺₀

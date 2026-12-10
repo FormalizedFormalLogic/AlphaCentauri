@@ -7,7 +7,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Pro
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!
-# Internal uniform $\Pi_1$ reflection from consistency
+# Internal uniform `𝚷₁` reflection from consistency
 -/
 
 @[expose] public section
@@ -101,7 +101,7 @@ lemma eval_assignedEntriesDef (v : Fin 3 → V) :
     V ⊧/v assignedEntriesDef.val ↔ ∀ i < v 0, (v 1).[i] = numeral (dec (v 2)).[i] := by
   simp [assignedEntriesDef]
 
-/-- `q = ^∀ θ` is a semisentence of arity `k` with a $\Delta_0$ matrix `θ`. -/
+/-- `q = ^∀ θ` is a semisentence of arity `k` with a `𝚫₀` matrix `θ`. -/
 noncomputable def piOneMatrixDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “k q θ. !qqAllDef q θ ∧ !(isSemisentence ℒₒᵣ).sigma k q ∧ !isBounded.sigma θ”
 
@@ -112,8 +112,8 @@ lemma eval_piOneMatrixDef (v : Fin 3 → V) :
   simp [piOneMatrixDef]
 
 variable (U) in
-/-- The formalized core of $\mathrm{Con}(U) \to \mathrm{RFN}_U(\Pi_1)$, in the variables
-`y w k q θ a`. -/
+/-- The formalized core of the implication from `U.consistent.val` to
+`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U`, in the variables `y w k q θ a`. -/
 noncomputable def reflectionCoreDef : ArithmeticSemisentence 6 :=
   lenDef.val/[#2, #1] 🡒 assignedEntriesDef.val/[#2, #1, #5] 🡒
     (substsGraph ℒₒᵣ).val/[#0, #1, #3] 🡒 piOneMatrixDef.val/[#2, #3, #4] 🡒
@@ -439,7 +439,7 @@ lemma provable_consistent_imp_uniformReflectionMatrix {k θ : V}
 
 end internal
 
-/-- In a model of `𝗜𝚺₁`, every internal axiom of uniform $\Pi_1$ reflection for `U` is internally
+/-- In a model of `𝗜𝚺₁`, every internal axiom of uniform `𝚷₁` reflection for `U` is internally
 provable from `U` together with the consistency statement of `U`. -/
 theorem provable_union_con_of_mem_uniformReflectionOn_Pi1 {p : V}
     (hp : p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)) : Provable (U ∪ U.Con) p := by

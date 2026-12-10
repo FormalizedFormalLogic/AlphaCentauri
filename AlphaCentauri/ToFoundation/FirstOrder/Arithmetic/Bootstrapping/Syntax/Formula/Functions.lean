@@ -523,6 +523,28 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.neg_iff :
     exact ⟨by simp [h.isSemiformula],
       by rw [freeVariables_neg h.isSemiformula.isUFormula]; exact h.freeVariables_eq⟩
 
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.subst (hp : L.IsSemisentence n p)
+    (hw : IsSemitermVec L n m w) (hws : termShiftVec L n w = w) :
+    L.IsSemisentence m (subst L w p) :=
+  .of_shift_eq (hp.isSemiformula.subst hw) <| by
+    rw [shift_substs hp.isSemiformula hw, hp.shift_eq, hws]
+
+@[simp]
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.imp_iff :
+    L.IsSemisentence n (imp L p q) ↔ L.IsSemisentence n p ∧ L.IsSemisentence n q := by
+  simp [imp]
+
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.qqConj (ps : V)
+    (h : ∀ i < len ps, L.IsSemisentence n ps.[i]) : L.IsSemisentence n (^⋀ ps) := by
+  revert h
+  induction ps using adjoin_ISigma1.sigma1_succ_induction
+  · definability
+  case nil => simp
+  case adjoin p ps ih =>
+    intro h
+    rw [qqConj_cons, Language.IsSemisentence.and_iff]
+    exact ⟨by simpa using h 0 (by simp), ih fun i hi ↦ by simpa using h (i + 1) (by simpa using hi)⟩
+
 end sentence
 
 lemma shift_neg_substs1_qqFvar (hd : L.IsSemisentence 1 d) :

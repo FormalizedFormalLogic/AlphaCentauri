@@ -81,7 +81,7 @@ lemma exists_eq_and_of_encode_eq (h : encode φ = Nat.pair 4 (Nat.pair q r) + 1)
   | .rel _ _ | .nrel _ _ | ⊤ | ⊥ | _ ⋎ _ | ∀¹ _ | ∃¹ _ => simp at h
   | φ₁ ⋏ φ₂ =>
     rw [encode_and, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair] at h
-    exact ⟨φ₁, φ₂, rfl, h.2⟩
+    use φ₁, φ₂, rfl, h.2.1, h.2.2
 
 lemma exists_eq_or_of_encode_eq (h : encode φ = Nat.pair 5 (Nat.pair q r) + 1) :
     ∃ φ₁ φ₂, φ = φ₁ ⋎ φ₂ ∧ encode φ₁ = q ∧ encode φ₂ = r := by
@@ -89,7 +89,7 @@ lemma exists_eq_or_of_encode_eq (h : encode φ = Nat.pair 5 (Nat.pair q r) + 1) 
   | .rel _ _ | .nrel _ _ | ⊤ | ⊥ | _ ⋏ _ | ∀¹ _ | ∃¹ _ => simp at h
   | φ₁ ⋎ φ₂ =>
     rw [encode_or, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Nat.pair_eq_pair] at h
-    exact ⟨φ₁, φ₂, rfl, h.2⟩
+    use φ₁, φ₂, rfl, h.2.1, h.2.2
 
 lemma exists_eq_all_of_encode_eq (h : encode φ = Nat.pair 6 q + 1) :
     ∃ φ₁, φ = ∀¹ φ₁ ∧ encode φ₁ = q := by

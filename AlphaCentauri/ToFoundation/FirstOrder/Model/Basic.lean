@@ -8,10 +8,7 @@ public import Foundation.Vorspiel.Computability
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.DirectedInverseSystem
 
-/-! # Elementary substructures, end extensions, types and definable elements
-
-Elementary substructures, end extensions, types and definable elements of structures.
--/
+/-! # Elementary substructures, end extensions, types and definable elements -/
 
 @[expose] public section
 
@@ -237,18 +234,6 @@ lemma Tarski.Structure.ElementaryEquiv.of_elementarySubstructure [Nonempty M] [N
     (e : M ≼ₑ[L] N) : M ≡ₑ[L] N :=
   ⟨fun {σ} ↦ (IsElementary.models_iff e.isElementary σ).symm⟩
 
-lemma Tarski.Structure.ElementaryEquiv.of_complete (T : Theory L) [Entailment.Complete T]
-    (M : Type u) (N : Type v) [Nonempty M] [Nonempty N] [Tarski.Structure L M]
-    [Tarski.Structure L N] [M↓[L] ⊧* T] [N↓[L] ⊧* T] : M ≡ₑ[L] N := by
-  constructor
-  intro σ
-  rcases Entailment.Complete.con (𝓢 := T) σ with h | h
-  · exact iff_of_true (models_of_provable inferInstance h) (models_of_provable inferInstance h)
-  · have hM := models_of_provable (M := M) inferInstance h
-    have hN := models_of_provable (M := N) inferInstance h
-    simp only [models_iff, LogicalConnective.HomClass.map_neg] at hM hN ⊢
-    exact iff_of_false hM hN
-
 lemma Tarski.Structure.ElementaryEquiv.existsUnique_iff [Nonempty M] [Nonempty N] [L.Eq]
     [Tarski.Structure.Eq L M] [Tarski.Structure.Eq L N] [M ≡ₑ[L] N] (θ : Semisentence L 1) :
     (∃! x : M, M ⊧/![x] θ) ↔ ∃! y : N, N ⊧/![y] θ := by
@@ -279,7 +264,7 @@ lemma eval_ex_iff_of_witness {n : ℕ} {χ : Semiformula L ℕ (n + 1)} {e : Fin
 `𝚷 m` formulas, `m ≤ s`, when bounded formulas are absolute along `ι` and every prenex `𝚷 m`
 formula, `m < s`, with parameters from `S` and a witness in `M` has a witness in `S`.
 - [HP98, Lemma IV.1.19] -/
-theorem IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
+lemma IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
     (bounded : IsElementary (fun {_} φ ↦ ℬ.Closure φ) ι)
     (witness : ∀ m < s, ∀ {n : ℕ} (φ : ℬ.Prenex 𝚷 m ℕ (n + 1)) (e : Fin n → S) (f : ℕ → S),
       (∃ x : M, φ.val.Eval (x :> ι ∘ e) (ι ∘ f)) → ∃ x : S, φ.val.Eval (ι x :> ι ∘ e) (ι ∘ f)) :
@@ -304,7 +289,7 @@ theorem IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
 
 /-- The Tarski–Vaught test for bounded formulas: bounded formulas are absolute along `ι` as soon as
 every bounded formula with parameters from `S` and a witness in `M` has a witness in `S`. -/
-theorem IsElementary.bounded_of_tarskiVaught [L.LT]
+lemma IsElementary.bounded_of_tarskiVaught [L.LT]
     (witness : ∀ {n : ℕ} {φ : Semiformula L ℕ (n + 1)}, ℬ[<, L].Closure φ →
       ∀ (e : Fin n → S) (f : ℕ → S),
         (∃ x : M, φ.Eval (x :> ι ∘ e) (ι ∘ f)) → ∃ x : S, φ.Eval (ι x :> ι ∘ e) (ι ∘ f)) :
@@ -381,8 +366,7 @@ lemma mk_eq_mk_iff {x : c m} {y : c n} (hm : m ≤ k) (hn : n ≤ k) :
   · intro h
     obtain ⟨j, hmj, hnj, hj⟩ := Quotient.exact h
     apply EmbeddingClass.map_inj (c.map (le_max_left k j)).emb
-    simp only [map_map]
-    rw [← c.map_map hmj (le_max_right k j), ← c.map_map hnj (le_max_right k j)]
+    rw [map_map, map_map, ← c.map_map hmj (le_max_right k j), ← c.map_map hnj (le_max_right k j)]
     exact congrArg _ hj
   · intro h
     rw [← DirectLimit.mk_apply m k x hm, ← DirectLimit.mk_apply n k y hn]
@@ -570,7 +554,7 @@ include e in
 /-- A theory all of whose members are `𝚷ᴬ₁` sentences holds in `M` as soon as it holds in an end
 extension of `M`.
 - [HP98, Remark IV.1.18, Remark IV.1.21(2)] -/
-theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarchy 𝚷 1 σ)
+lemma models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarchy 𝚷 1 σ)
     [N↓[L] ⊧* T] : M↓[L] ⊧* T := by
   apply models_theory_iff.mpr
   intro σ hσ
@@ -583,7 +567,7 @@ theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarch
 include e in
 /-- A `𝚷ᴬ₁`-axiomatizable theory holds in `M` as soon as it holds in an end extension of `M`.
 - [HP98, Remark IV.1.18, Remark IV.1.21(2)] -/
-theorem models_of_Pi1Axiomatizable [Nonempty M] [Nonempty N]
+lemma models_of_Pi1Axiomatizable [Nonempty M] [Nonempty N]
     (hT : Axiomatizable (ℬ.Hierarchy 𝚷 1) T) [N↓[L] ⊧* T] : M↓[L] ⊧* T := by
   obtain ⟨U, hU, hTU⟩ := hT
   have : U ⪯ T := hTU.symm.le
@@ -671,8 +655,7 @@ section theory
 
 open _root_.FFL.Entailment
 
-
-variable {L : Language.{u}} {k : ℕ}
+variable {L : Language.{u}}
 
 /-- `T + Φ(c̄)`: `T` together with the formulas of `Φ`, their variables filled by new constants.
 - [Kay91, §8.1] -/
@@ -699,7 +682,7 @@ def IsPrincipalOver (Φ : FirstOrder.Type L Empty k) (T : Theory L) : Prop :=
 /-- A type over `T` is realized in some model of `T`, and a set of formulas realized in a model of
 `T` is a type over `T`.
 - [Kay91, §8.1] -/
-theorem isTypeOver_iff_exists_realized {T : Theory L} {Φ : FirstOrder.Type L Empty k} :
+lemma isTypeOver_iff_exists_realized {T : Theory L} {Φ : FirstOrder.Type L Empty k} :
     Φ.IsTypeOver T ↔ ∃ N : Tarski.Struc.{u} L, N ⊧* T ∧ Φ.Realized N Empty.elim := by
   constructor
   · intro h
@@ -723,7 +706,7 @@ theorem isTypeOver_iff_exists_realized {T : Theory L} {Φ : FirstOrder.Type L Em
 /-- A set of formulas with parameters `b` is finitely satisfied in `M` if and only if, with the
 parameters read as constants, it is a type over the theory of `(M, b)`.
 - [Kay91, §11.2] -/
-theorem isTypeOver_theory_iff_finitelySatisfied {ι : Type*} {M : Type*} [Nonempty M]
+lemma isTypeOver_theory_iff_finitelySatisfied {ι : Type*} {M : Type*} [Nonempty M]
     [Tarski.Structure L M] {Φ : FirstOrder.Type L ι k} {b : ι → M} :
     IsTypeOver (liftParameters '' Φ) (Semantics.theory (strucOfTuple M b)) ↔
       Φ.FinitelySatisfied M b := by
@@ -844,7 +827,7 @@ abbrev definableElements : Set M := definableClosure L (∅ : Set M)
 lemma definableElementsOver_mono {A : Set M} {C D : Semiformula L A 1 → Prop}
     (h : ∀ φ, C φ → D φ) : definableElementsOver A C ⊆ definableElementsOver A D := by
   rintro a ⟨φ, hφ, ha⟩
-  exact ⟨φ, h φ hφ, ha⟩
+  use φ, h φ hφ, ha
 
 end
 

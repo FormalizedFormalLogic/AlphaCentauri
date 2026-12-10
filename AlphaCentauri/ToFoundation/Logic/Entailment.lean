@@ -4,8 +4,6 @@ public import Foundation.Meta.ClProver
 
 /-!
 # Consistency and conjunctions of vectors
-
-Consistency and conjunctions of vectors of formulas in entailment systems.
 -/
 
 @[expose] public section

@@ -34,6 +34,12 @@ declaration:
   FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi:
     forgive:
       - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma_union_IParameterFree_Pi
+  FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
+  FFL.FirstOrder.Arithmetic.not_provablyTotal_fastGrowing_ISigma:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.provablyTotalFunctions_ISigma
   FFL.FirstOrder.Arithmetic.uniformReflection_of_parameterFreeInduction:
     forgive:
       # Quoted by Bek99 from Beklemishev 1997 without proof.

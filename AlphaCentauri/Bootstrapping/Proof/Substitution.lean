@@ -334,7 +334,7 @@ end shiftComp
 
 section congr
 
-variable {u w w' : V}
+variable {n r t u w w' : V}
 
 /-- Substituting by `w'` agrees with substituting by `w` on a term coded by a number at most `u`
 whose substitution by `w` is closed, if it does so at each `^&x` with `x < u` sent by `w` to a
@@ -432,6 +432,64 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     rw [fvSubst_exs hp.isUFormula, shift_exs (hp.fvSubst hw').isUFormula] at hc
     rw [fvSubst_exs hp.isUFormula, fvSubst_exs hp.isUFormula,
       ih (le_of_lt <| lt_of_lt_of_le (by simp) hle) (by simpa using hc)]
+
+
+lemma exists_vec_termFvSubst_fvar_succ (w u : V) :
+    ∃ v, len v = u ∧ ∀ x < u, v.[x] = termFvSubst L w ^&(x + 1) := by
+  obtain ⟨v, hvl, hv⟩ := sigmaOne_skolem_vec
+    (R := fun x y : V ↦ (x + 1 < len w ∧ y = w.[x + 1]) ∨ (len w ≤ x + 1 ∧ y = ^&(x + 1)))
+    (by definability) (l := u) (by
+      intro x _
+      rcases lt_or_ge (x + 1) (len w) with h | h
+      · exact ⟨_, Or.inl ⟨h, rfl⟩⟩
+      · exact ⟨_, Or.inr ⟨h, rfl⟩⟩)
+  use v, hvl
+  intro x hx
+  rcases hv x hx with ⟨h, e⟩ | ⟨h, e⟩
+  · simp [termFvSubst_fvar, h, e]
+  · simp [termFvSubst_fvar, not_lt.mpr h, e]
+
+lemma IsSemitermVec.termFvSubst_fvar_succ (hw : IsSemitermVec L (len w) 0 w) {v u : V}
+    (hvl : len v = u) (hv : ∀ x < u, v.[x] = termFvSubst L w ^&(x + 1)) :
+    IsSemitermVec L (len v) 0 v := by
+  apply IsSemitermVec.iff.mpr ⟨rfl, ?_⟩
+  intro x hx
+  rw [hv x (by rwa [← hvl]), termFvSubst_fvar]
+  split_ifs with h
+  · exact hw.nth h
+  · simp
+
+/-- Substituting `t ∷ w` after the shift of free variables is substituting `w`, on a formula whose
+substitution by `w` has no free variables. -/
+lemma fvSubst_adjoin_shift (hw : IsSemitermVec L (len w) 0 w) (hr : IsSemiformula L n r)
+    (hs : L.IsSemisentence n (fvSubst L w r)) : fvSubst L (t ∷ w) (shift L r) = fvSubst L w r := by
+  obtain ⟨v, hvl, hv⟩ := exists_vec_termFvSubst_fvar_succ (L := L) (t ∷ w) r
+  rw [fvSubst_shift (u := r) (v := v) (fun x hx ↦ ⟨by rwa [hvl], hv x hx⟩) hr le_rfl]
+  apply fvSubst_eq_of_shift_eq hw ?_ hr le_rfl hs.shift_eq
+  intro x hx hc
+  rw [termFvSubst_fvar w] at hc ⊢
+  split_ifs at hc ⊢ with h
+  · have hxv : x < len v := by rwa [hvl]
+    simp [termFvSubst_fvar, hxv, hv x hx, h]
+  · simp at hc
+
+/-- Substituting the tail of `w` is substituting `w` after the shift of free variables, on a
+formula whose substitution in this way has no free variables. -/
+lemma fvSubst_sndIdx (hw : IsSemitermVec L (len w) 0 w) (hr : IsSemiformula L n r)
+    (hs : L.IsSemisentence n (fvSubst L w (shift L r))) :
+    fvSubst L (sndIdx w) r = fvSubst L w (shift L r) := by
+  obtain ⟨v, hvl, hv⟩ := exists_vec_termFvSubst_fvar_succ (L := L) w r
+  rw [fvSubst_shift (u := r) (v := v) (fun x hx ↦ ⟨by rwa [hvl], hv x hx⟩) hr le_rfl] at hs ⊢
+  apply fvSubst_eq_of_shift_eq (hw.termFvSubst_fvar_succ hvl hv) ?_ hr le_rfl hs.shift_eq
+  intro x hx hc
+  have hxv : x < len v := by rwa [hvl]
+  simp only [termFvSubst_fvar v, hxv, ite_true, hv x hx, termFvSubst_fvar w] at hc ⊢
+  split_ifs at hc ⊢ with h
+  · rcases nil_or_adjoin w with rfl | ⟨y, w', rfl⟩
+    · simp at h
+    · have h' : x < len w' := by simpa using h
+      simp [termFvSubst_fvar, h']
+  · simp at hc
 
 end congr
 

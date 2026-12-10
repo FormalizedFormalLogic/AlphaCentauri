@@ -245,6 +245,26 @@ theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗�
 
 end
 
+section
+
+variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+
+variable (M) in
+/-- `M` satisfies overspill for $\Delta_0$ formulas and the standard cut: a $\Delta_0$-definable
+predicate holding at every natural number holds below some nonstandard element.
+- [Kay91, Theorem 11.8] -/
+def Delta0Overspill : Prop :=
+  ∀ P : M → Prop, 𝚺ᴬ₀.DefinablePred P → (∀ n : ℕ, P n) →
+    ∃ c : NonstandardElement M, ∀ x ≤ (c : M), P x
+
+end
+
+/-- Every nonstandard model of $\mathsf{I}\Delta_0$ satisfies overspill for $\Delta_0$ formulas
+and the standard cut.
+- [Kay91, Theorem 11.8] -/
+axiom delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
+    Delta0Overspill M
+
 /-! ## Cuts -/
 
 section

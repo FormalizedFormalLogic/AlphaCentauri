@@ -132,8 +132,7 @@ lemma _root_.FFL.FirstOrder.Bounding.HierarchySymbol.Definable.arithmetic_ball_m
     · exact Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂_zero
         (R := (· ∈ ·)) (.var 0) (hf.retraction Fin.succ)
     · exact h
-  exact this.of_iff <| by
-    intro v; exact ⟨fun h x _ hxv ↦ h x hxv, fun h x hx ↦ h x (lt_of_mem hx) hx⟩
+  exact this.of_iff fun v ↦ by grind [lt_of_mem]
 
 @[definability]
 lemma _root_.FFL.FirstOrder.Bounding.HierarchySymbol.Definable.arithmetic_bexs_mem_zero
@@ -146,9 +145,7 @@ lemma _root_.FFL.FirstOrder.Bounding.HierarchySymbol.Definable.arithmetic_bexs_m
     · exact Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂_zero
         (R := (· ∈ ·)) (.var 0) (hf.retraction Fin.succ)
     · exact h
-  exact this.of_iff <| by
-    intro v; exact ⟨by rintro ⟨x, hx, hxv⟩; exact ⟨x, lt_of_mem hx, hx, hxv⟩,
-      by rintro ⟨x, _, hx, hxv⟩; exact ⟨x, hx, hxv⟩⟩
+  exact this.of_iff fun v ↦ by grind [lt_of_mem]
 
 scoped instance : Tarski.Structure.Mem ℒₒᵣ V :=
   ⟨by intro a b; simp [Semiformula.Operator.val, operator_mem_def, bit_defined.iff]⟩
@@ -160,9 +157,7 @@ lemma eval_ballIn {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
   suffices
     (∀ x < t.val bv fv, x ∈ t.val bv fv → φ.Eval (x :> bv) fv) ↔
     ∀ x ∈ t.val bv fv, φ.Eval (x :> bv) fv by simpa [ballIn]
-  constructor
-  · intro h x hx; exact h x (lt_of_mem hx) hx
-  · intro h x _ hx; exact h x hx
+  grind [lt_of_mem]
 
 @[simp]
 lemma eval_bexsIn {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
@@ -171,9 +166,7 @@ lemma eval_bexsIn {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
   suffices
     (∃ x < t.val bv fv, x ∈ t.val bv fv ∧ φ.Eval (x :> bv) fv) ↔
     ∃ x ∈ t.val bv fv, φ.Eval (x :> bv) fv by simpa [bexsIn]
-  constructor
-  · rintro ⟨x, _, hx, h⟩; exact ⟨x, hx, h⟩
-  · rintro ⟨x, hx, h⟩; exact ⟨x, lt_of_mem hx, hx, h⟩
+  grind [lt_of_mem]
 
 instance memRel_defined : 𝚺ᴬ₀-Relation₃ (fun r x y : V ↦ ⟪x, y⟫ ∈ r) via memRel :=
   .mk fun v ↦ by simp [memRel]
@@ -248,19 +241,14 @@ lemma mem_bitRemove_iff : i ∈ bitRemove j a ↔ i ≠ j ∧ i ∈ a := by
       lenbit_sub_pow2_iff_of_lenbit (exp_pow2 i) (exp_pow2 j) h
   · have e : bitRemove j a = a := by simp [bitRemove, h]
     rw [e]
-    constructor
-    · intro hi
-      exact ⟨fun hij ↦ h (hij ▸ hi), hi⟩
-    · intro hi
-      exact hi.2
+    grind
 
 lemma insert_graph (b i a : V) :
-    b = insert i a ↔ (i ∈ a ∧ b = a) ∨ (i ∉ a ∧ ∃ e ≤ b, e = Exp.exp i ∧ b = a + e) :=
-  ⟨by rintro rfl; by_cases hi : i ∈ a <;> simp [hi, insert, bitInsert],
-   by by_cases hi : i ∈ a <;> simp only [hi, true_and, not_true_eq_false, false_and,
-        or_false, insert, bitInsert, ↓reduceIte, imp_self,
-        not_false_eq_true, true_and, false_or, forall_exists_index, and_imp]
-      rintro x _ rfl rfl; rfl⟩
+    b = insert i a ↔ (i ∈ a ∧ b = a) ∨ (i ∉ a ∧ ∃ e ≤ b, e = Exp.exp i ∧ b = a + e) := by
+  constructor
+  · rintro rfl
+    by_cases hi : i ∈ a <;> simp [hi, insert, bitInsert]
+  · by_cases hi : i ∈ a <;> simp [hi, insert, bitInsert]
 
 instance insert_defined : 𝚺ᴬ₀-Function₂[V] insert via insertDef :=
   .mk fun v ↦ by simp [insertDef, insert_graph, exp_defined_deltaZero.iff]
@@ -308,12 +296,14 @@ lemma le_log_of_mem (h : i ∈ a) : i ≤ log a :=
 lemma succ_mem_iff_mem_div_two : i + 1 ∈ a ↔ i ∈ a / 2 := by
   simp [mem_iff_bit, Bit, LenBit.iff_rem, exp_succ, Arithmetic.div_mul]
 
-lemma lt_exp_iff : a < Exp.exp i ↔ ∀ j ∈ a, j < i :=
-  ⟨fun h j hj ↦ exp_monotone.mp <| lt_of_le_of_lt (exp_le_of_mem hj) h,
-   by suffices Exp.exp i ≤ a → ∃ x ∈ a, i ≤ x by contrapose; simpa
-      intro h
-      have pos : 0 < a := lt_of_lt_of_le (by simp) h
-      exact ⟨log a, log_mem_of_pos pos, (exp_le_iff_le_log pos).mp h⟩⟩
+lemma lt_exp_iff : a < Exp.exp i ↔ ∀ j ∈ a, j < i := by
+  constructor
+  · intro h j hj
+    exact exp_monotone.mp <| lt_of_le_of_lt (exp_le_of_mem hj) h
+  · intro h
+    by_contra! H
+    have pos : 0 < a := lt_of_lt_of_le (by simp) H
+    exact (h _ (log_mem_of_pos pos)).not_ge ((exp_le_iff_le_log pos).mp H)
 
 scoped instance : HasSubset V := ⟨fun a b ↦ ∀ ⦃i⦄, i ∈ a → i ∈ b⟩
 
@@ -493,7 +483,7 @@ variable {P : V → Prop}
 
 /-- Comprehension for a `𝚺ᴬ₀` predicate on `{0, …, a - 1}`.
 - [HP98, Theorem I.1.36] -/
-theorem finset_comprehension (hP : 𝚺ᴬ₀.DefinablePred P) (a : V) :
+lemma finset_comprehension (hP : 𝚺ᴬ₀.DefinablePred P) (a : V) :
     ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by
   have hs : ∀ i < a, P i → i ∈ under a := by
     intro i hi _
@@ -518,7 +508,7 @@ theorem finset_comprehension (hP : 𝚺ᴬ₀.DefinablePred P) (a : V) :
   · intro i hi
     exact ⟨this i hi, ht i hi⟩
 
-theorem finite_comprehension! (hP : 𝚺ᴬ₀.DefinablePred P) (fin : ∃ m, ∀ i, P i → i < m) :
+lemma finite_comprehension! (hP : 𝚺ᴬ₀.DefinablePred P) (fin : ∃ m, ∀ i, P i → i < m) :
     ∃! s : V, ∀ i, i ∈ s ↔ P i := by
   obtain ⟨m, hm⟩ := fin
   obtain ⟨s, hs, Hs⟩ := finset_comprehension hP m

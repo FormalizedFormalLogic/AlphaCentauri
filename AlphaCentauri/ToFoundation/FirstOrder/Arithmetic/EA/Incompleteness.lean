@@ -61,8 +61,8 @@ instance InductionR.defined {cond : 𝚫ᴬ₁.Semisentence 1} [hcond : 𝚫ᴬ�
     simp [chInd, HierarchySymbol.Semiformula.val_sigma, InductionR, lt_succ_iff_le, eq_comm]
 
 lemma InductionR.mono (hS : ∀ K, S K → S' K) (h : InductionR S p) : InductionR S' p := by
-  obtain ⟨m, hm, b, hb, hp, hU, hsh, hbv, K, hK, hKs, hKS, hsub⟩ := h
-  exact ⟨m, hm, b, hb, hp, hU, hsh, hbv, K, hK, hKs, hS K hKS, hsub⟩
+  unfold InductionR at *
+  grind
 
 lemma inductionR_locallyDelta0 (hS : LocallyDelta0Pred S) : LocallyDelta0Pred (InductionR S) := by
   have v4 : ∀ i : Fin 4, LocallyDelta0Function fun w : Fin 4 → V ↦ w i :=
@@ -111,10 +111,6 @@ instance InductionScheme.locallyDelta0Axioms_prenexHierarchy (Γ : Polarity) (s 
   locallyDelta0Axioms_of_chInd rfl (isPrenexHierarchy_locallyDelta0 Γ s)
 
 instance : LocallyDelta0Axioms 𝗣𝗔⁻ V := LocallyDelta0Axioms.ofFinite _ _
-
-example (Γ : Polarity) (s : ℕ) : LocallyDelta0Axioms (𝗜𝗡𝗗 Γ s) V := inferInstance
-
-example : LocallyDelta0Axioms 𝗘𝗔 V := inferInstance
 
 /-! ## Uniform reflection -/
 

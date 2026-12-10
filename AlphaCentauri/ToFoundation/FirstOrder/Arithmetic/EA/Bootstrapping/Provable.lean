@@ -60,8 +60,13 @@ lemma isSemitermVec_matrixToVec :
     rw [matrixToVec_succ, Nat.cast_succ, IsSemitermVec.cons_iff, ih, Fin.forall_fin_succ]
     rfl
 
-lemma isUTermVec_matrixToVec (hv : ∀ i, IsUTerm L (v i)) : IsUTermVec L (k : V) (matrixToVec v) :=
-  ⟨by simp, fun i hi ↦ by obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi; simpa using hv i⟩
+lemma isUTermVec_matrixToVec (hv : ∀ i, IsUTerm L (v i)) :
+    IsUTermVec L (k : V) (matrixToVec v) := by
+  constructor
+  · simp
+  · intro i hi
+    obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+    simpa using hv i
 
 lemma termSubstVec_matrixToVec {w : V} (hv : ∀ i, IsUTerm L (v i)) :
     termSubstVec L (k : V) w (matrixToVec v) = matrixToVec fun i ↦ termSubst L w (v i) := by
@@ -78,6 +83,7 @@ end matrixToVec
 
 namespace Bootstrapping.Arithmetic
 
+-- The namespace mirrors Foundation's `Bootstrapping.Arithmetic`, so `Arithmetic` is duplicated.
 set_option linter.dupNamespace false
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic (ssnum ssnums)
@@ -106,7 +112,7 @@ instance substNumerals.defined :
     simpa [ssnums, substNumerals, numeral_eq_natCast]
   constructor
   · intro h
-    refine ⟨matrixToVec fun i ↦ numeral (v i.succ.succ), ?_⟩
+    use matrixToVec fun i ↦ numeral (v i.succ.succ)
     simpa
   · rintro ⟨x, hx, h, e⟩
     suffices (matrixToVec fun i ↦ numeral (v i.succ.succ)) = x by simpa [this]
@@ -284,7 +290,7 @@ section
 variable {T : Theory L} [T.Δ₁] [LocallyDelta0Axioms T V]
 
 /-- A theorem of `T` is internally provable. -/
-theorem provable_natCast_quote_of_provable {σ : Sentence L} (h : T ⊢ σ) :
+lemma provable_natCast_quote_of_provable {σ : Sentence L} (h : T ⊢ σ) :
     Provable T (((⌜σ⌝ : ℕ) : ℕ) : V) := by
   have hℕ : Arithmetic.Bootstrapping.Provable T (⌜σ⌝ : ℕ) :=
     Arithmetic.Bootstrapping.internalize_provability (V := ℕ) h
@@ -327,11 +333,19 @@ lemma derivationOf_specializeCode (hp : IsSemiformula L 1 p) (ht : IsTerm L t)
   have hn : neg L (^∀ p) = ^∃ neg L p := neg_all hp.isUFormula
   have hsn : substs1 L t (neg L p) = neg L (substs1 L t p) :=
     substs_neg (m := 0) hp (by simp [ht])
-  refine ⟨by simp [specializeCode], Derivation.cutRule ⟨by simp, ?_⟩ ⟨by simp [hn], ?_⟩⟩
-  · refine Derivation.wkRule (by simp [hall, hA]) ?_ hd
+  constructor
+  · simp [specializeCode]
+  apply Derivation.cutRule
+  · constructor
+    · simp
+    apply Derivation.wkRule (by simp [hall, hA]) _ hd
     intro x hx
     simp [mem_singleton_iff.mp hx]
-  · refine Derivation.exsIntro (by simp) ht ⟨by simp [hsn], ?_⟩
+  · constructor
+    · simp [hn]
+    apply Derivation.exsIntro (by simp) ht
+    constructor
+    · simp [hsn]
     exact Derivation.axL (by simp [hA, hex, hnA]) (by simp) (by simp)
 
 lemma derivationOf_modusPonensCode (ha : IsFormula L a) (hb : IsFormula L b)
@@ -342,32 +356,38 @@ lemma derivationOf_modusPonensCode (ha : IsFormula L a) (hb : IsFormula L b)
   have hand : IsFormula L (a ^⋏ neg L b) := by simp [ha, hnb]
   have e : neg L (imp L a b) = a ^⋏ neg L b := by
     simp [imp, ha.isUFormula, hb.isUFormula]
-  refine ⟨by simp [modusPonensCode], Derivation.cutRule ⟨by simp, ?_⟩ ⟨by simp [e], ?_⟩⟩
-  · refine Derivation.wkRule (by simp [himp, hb]) ?_ hd₁
+  constructor
+  · simp [modusPonensCode]
+  apply Derivation.cutRule
+  · constructor
+    · simp
+    apply Derivation.wkRule (by simp [himp, hb]) _ hd₁
     intro x hx
     simp [mem_singleton_iff.mp hx]
-  · refine Derivation.andIntro (by simp) ⟨by simp, ?_⟩ ⟨by simp, ?_⟩
-    · refine Derivation.wkRule (by simp [ha, hand, hb]) ?_ hd₂
+  · constructor
+    · simp [e]
+    apply Derivation.andIntro (by simp)
+    · constructor
+      · simp
+      apply Derivation.wkRule (by simp [ha, hand, hb]) _ hd₂
       intro x hx
       simp [mem_singleton_iff.mp hx]
-    · exact Derivation.axL (by simp [hnb, hand, hb]) (by simp) (by simp)
+    · constructor
+      · simp
+      exact Derivation.axL (by simp [hnb, hand, hb]) (by simp) (by simp)
 
 end codes
 
-private lemma le_exp_exp_add (k : V) (h : a ≤ Exp.exp (Exp.exp n)) :
-    a ≤ Exp.exp (Exp.exp (n + k)) :=
-  le_trans h (exp_exp_le_of_le le_self_add)
-
 private lemma le_exp_exp_add_four (h : a ≤ Exp.exp (Exp.exp n)) :
-    a ≤ Exp.exp (Exp.exp (n + 2 + 2)) := by
-  simpa [add_assoc] using le_exp_exp_add (2 + 2) h
+    a ≤ Exp.exp (Exp.exp (n + 2 + 2)) :=
+  le_trans h (exp_exp_le_of_le (by simp [add_assoc]))
 
 private lemma nine_le_exp_exp (hn : 2 ≤ n) : (9 : V) ≤ Exp.exp (Exp.exp n) := by
   have h2 : Exp.exp (2 : V) = 4 := by
     rw [show (2 : V) = 1 + 1 from one_add_one_eq_two.symm, exp_succ, exp_one]; norm_num
   have h4 : Exp.exp (4 : V) = 16 := by
     rw [show (4 : V) = 2 * 2 by norm_num, exp_even, h2, sq]; norm_num
-  refine le_trans ?_ (exp_exp_le_of_le hn)
+  apply le_trans _ (exp_exp_le_of_le hn)
   rw [h2, h4]
   exact_mod_cast (by norm_num : (9 : ℕ) ≤ 16)
 
@@ -626,7 +646,8 @@ lemma provable_succ_of_derivationOf_all {A : V → V} (hA : LocallyDelta0Functio
         (le_exp_exp (le_trans (le_trans le_add_self le_self_add) (hM (y + 1)))) hd'B)
         (exp_exp_le_of_le h₁), derivationOf_modusPonensCode (hAf _) (hAf _) hspec hd'⟩
   obtain ⟨d', -, hd'⟩ := key y
-  exact ⟨d', hd'⟩
+  use d'
+  exact hd'
 
 omit [T.Δ₁] in
 private lemma provable_one_of_provable_zero_of_provable_succ [𝗣𝗔⁻ ⪯ T]
@@ -712,9 +733,8 @@ theorem provable_substNumerals_of_provable_zero_of_provable_succ [𝗣𝗔⁻ �
   set w : V := matrixToVec fun i ↦ numeral (p i)
   have hW (y : V) : IsSemitermVec ℒₒᵣ ((m + 1 : ℕ) : V) 0 (numeral y ∷ w) := by
     simpa using (isSemitermVec_numerals p 0).adjoin (numeral_semiterm 0 y)
-  have hA : LocallyDelta0Function₁ fun y ↦ substNumerals ((⌜φ⌝ : ℕ) : V) (y :> p) := by
-    simp only [substNumerals_cons]
-    exact subst_locallyDelta0.comp₂ (LocallyDelta0Function.adjoin.comp₂
+  have hA : LocallyDelta0Function₁ fun y ↦ substNumerals ((⌜φ⌝ : ℕ) : V) (y :> p) :=
+    subst_locallyDelta0.comp₂ (LocallyDelta0Function.adjoin.comp₂
       (numeral_locallyDelta0.comp₁ (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const w))
       (LocallyDelta0Function.const _)
   rcases zero_or_succ x with rfl | ⟨y, rfl⟩

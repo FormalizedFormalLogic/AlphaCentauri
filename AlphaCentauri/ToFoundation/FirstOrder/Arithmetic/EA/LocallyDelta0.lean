@@ -109,11 +109,11 @@ lemma comp {R : (Fin l → V) → Prop} {f : Fin l → (Fin k → V) → V} (h :
     · simpa using hQ.retraction fun j ↦ Fin.natAdd k j
   · intro v hv
     have hgraph (i : Fin l) (y : V) (hy : y ≤ Z) : y = f i v ↔ G i (y :> v) := by
-      refine Iff.trans (by simp) (hfG i (y :> v) ?_)
-      intro j
-      cases j using Fin.cases with
-      | zero => simpa using le_trans hy le_add_self
-      | succ j => simpa using le_trans (hv j) le_self_add
+      have h (j : Fin (k + 1)) : (y :> v) j ≤ X + Z := by
+        cases j using Fin.cases with
+        | zero => simpa using le_trans hy le_add_self
+        | succ j => simpa using le_trans (hv j) le_self_add
+      exact Iff.trans (by simp) (hfG i (y :> v) h)
     constructor
     · intro hR
       use fun i ↦ f i v
@@ -329,17 +329,18 @@ lemma ball_le_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
     LocallyDelta0 fun v ↦ ∀ x ≤ f v, P (x :> v) :=
   (bexs_le_function hf h.not).not.of_iff fun _ ↦ by simp
 
-private lemma lt_function (hf : LocallyDelta0Function f) :
-    LocallyDelta0 fun v : Fin (k + 1) → V ↦ v 0 < f (v ·.succ) :=
-  ((LocallyDelta0.of_definable (R := fun w : Fin 2 → V ↦ w 0 < w 1) (by definability)).comp₂
-    (LocallyDelta0Function.var 0) (hf.retraction Fin.succ)).of_iff fun v ↦ by simp
-
 /-- Bounded existential quantification strictly below a locally `𝚺ᴬ₀` function. -/
 lemma bexs_lt_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
-    LocallyDelta0 fun v ↦ ∃ x < f v, P (x :> v) :=
-  (bexs_le_function hf ((lt_function hf).and h)).of_iff fun v ↦
-    ⟨fun ⟨x, hx, hP⟩ ↦ ⟨x, hx.le, by simpa using hx, hP⟩,
-      fun ⟨x, _, hx, hP⟩ ↦ ⟨x, by simpa using hx, hP⟩⟩
+    LocallyDelta0 fun v ↦ ∃ x < f v, P (x :> v) := by
+  have hlt : LocallyDelta0 fun v : Fin (k + 1) → V ↦ v 0 < f (v ·.succ) :=
+    lt (LocallyDelta0Function.var 0) (hf.retraction Fin.succ)
+  apply (bexs_le_function hf (hlt.and h)).of_iff
+  intro v
+  constructor
+  · rintro ⟨x, hx, hP⟩
+    exact ⟨x, hx.le, by simpa using hx, hP⟩
+  · rintro ⟨x, _, hx, hP⟩
+    exact ⟨x, by simpa using hx, hP⟩
 
 /-- Bounded universal quantification strictly below a locally `𝚺ᴬ₀` function. -/
 lemma ball_lt_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
@@ -443,24 +444,31 @@ end induction
 variable [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {P : V → Prop}
 
 /-- Comprehension for a locally `𝚺ᴬ₀` predicate on `{0, …, a - 1}`. -/
-theorem LocallyDelta0Pred.finset_comprehension (hP : LocallyDelta0Pred P) (a : V) :
+lemma LocallyDelta0Pred.finset_comprehension (hP : LocallyDelta0Pred P) (a : V) :
     ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by
   obtain ⟨Q, hQ, hPQ⟩ := hP a
   obtain ⟨s, hs, Hs⟩ := EA.finset_comprehension (P := fun x ↦ Q ![x])
     ((hQ.retraction (![0] : Fin 1 → Fin 1)).of_iff fun v ↦ iff_of_eq <| congrArg Q <|
       funext fun i ↦ by simp) a
   use s
-  exact ⟨hs, fun i hi ↦ (Hs i hi).trans <| by
-    simpa [Matrix.constant_eq_singleton] using (hPQ ![i] (by simpa using hi.le)).symm⟩
+  and_intros
+  · exact hs
+  · intro i hi
+    apply (Hs i hi).trans
+    simpa [Matrix.constant_eq_singleton] using (hPQ ![i] (by simpa using hi.le)).symm
 
-theorem LocallyDelta0Pred.finite_comprehension! (hP : LocallyDelta0Pred P)
+lemma LocallyDelta0Pred.finite_comprehension! (hP : LocallyDelta0Pred P)
     (fin : ∃ m, ∀ i, P i → i < m) : ∃! s : V, ∀ i, i ∈ s ↔ P i := by
   obtain ⟨m, hm⟩ := fin
   obtain ⟨s, hs, Hs⟩ := hP.finset_comprehension m
   have H : ∀ i, i ∈ s ↔ P i := fun i ↦
     ⟨fun h ↦ (Hs i (exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem h) hs))).mp h,
       fun h ↦ (Hs i (hm i h)).mpr h⟩
-  exact ExistsUnique.intro s H fun s' H' ↦ mem_ext fun i ↦ by simp [H, H']
+  apply ExistsUnique.intro s H
+  intro s' H'
+  apply mem_ext
+  intro i
+  simp [H, H']
 
 end EA
 end FFL.FirstOrder.Arithmetic

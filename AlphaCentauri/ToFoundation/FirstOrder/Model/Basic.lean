@@ -333,42 +333,49 @@ section
 
 variable (L : Language) in
 /-- A countable elementary chain: a sequence of `L`-structures
-`M 0 ≼ₑ[L] M 1 ≼ₑ[L] M 2 ≼ₑ[L] ⋯`.
+`chain 0 ≼ₑ[L] chain 1 ≼ₑ[L] chain 2 ≼ₑ[L] ⋯`.
 - [Kay91, Lemma 0.6] -/
-structure ElementaryChain (M : ℕ → Type u) [∀ n, Tarski.Structure L (M n)] where
-  step : ∀ n, M n ≼ₑ[L] M (n + 1)
+structure ElementaryChain where
+  chain : ℕ → Type u
+  [inst : ∀ n, Tarski.Structure L (chain n)]
+  step : ∀ n, chain n ≼ₑ[L] chain (n + 1)
 
 namespace ElementaryChain
 
-variable {M : ℕ → Type u} [∀ n, Tarski.Structure L (M n)]
-  (c : ElementaryChain L M) {k l m n : ℕ}
+attribute [instance] inst
 
-/-- The elementary substructure `M m ≼ₑ[L] M n` composed of the steps from `m` to `n`. -/
-def map (h : m ≤ n) : M m ≼ₑ[L] M n := Nat.leRecOn h (fun e ↦ e.trans (c.step _)) (.refl _ _)
+instance : CoeFun (ElementaryChain.{u} L) fun _ ↦ ℕ → Type u := ⟨chain⟩
+
+variable (c : ElementaryChain.{u} L) {k l m n : ℕ}
+
+/-- The elementary substructure `c m ≼ₑ[L] c n` of the steps from `m` to `n`. -/
+def map (h : m ≤ n) : c m ≼ₑ[L] c n :=
+  Nat.leRecOn h (fun e ↦ e.trans (c.step _)) (.refl _ _)
 
 @[simp]
-lemma map_self (x : M m) : c.map le_rfl x = x := by
+lemma map_self (x : c m) : c.map le_rfl x = x := by
   simp [map, Nat.leRecOn_self]
 
-lemma map_succ (h : m ≤ n) (x : M m) : c.map (h.trans n.le_succ) x = c.step n (c.map h x) := by
+lemma map_succ (h : m ≤ n) (x : c m) :
+    c.map (h.trans n.le_succ) x = c.step n (c.map h x) := by
   simp [map, Nat.leRecOn_succ h]
 
 @[simp]
-lemma map_map (h₁ : l ≤ m) (h₂ : m ≤ n) (x : M l) :
+lemma map_map (h₁ : l ≤ m) (h₂ : m ≤ n) (x : c l) :
     c.map h₂ (c.map h₁ x) = c.map (h₁.trans h₂) x := by
   induction n, h₂ using Nat.le_induction with
   | base => simp
   | succ n h ih => rw [map_succ c h, ih, ← map_succ]
 
-instance : DirectedSystem M fun _ _ h ↦ (c.map h).emb where
+instance : DirectedSystem c fun _ _ h ↦ (c.map h).emb where
   map_self _ := c.map_self
   map_map _ _ _ := c.map_map
 
 /-- The union of an elementary chain.
 - [Kay91, Lemma 0.6] -/
-abbrev Union : Type u := DirectLimit M fun _ _ h ↦ (c.map h).emb
+abbrev Union : Type u := DirectLimit c fun _ _ h ↦ (c.map h).emb
 
-lemma mk_eq_mk_iff {x : M m} {y : M n} (hm : m ≤ k) (hn : n ≤ k) :
+lemma mk_eq_mk_iff {x : c m} {y : c n} (hm : m ≤ k) (hn : n ≤ k) :
     (⟦⟨m, x⟩⟧ : c.Union) = ⟦⟨n, y⟩⟧ ↔ c.map hm x = c.map hn y := by
   constructor
   · intro h
@@ -379,13 +386,13 @@ lemma mk_eq_mk_iff {x : M m} {y : M n} (hm : m ≤ k) (hn : n ≤ k) :
     exact congrArg _ hj
   · intro h
     rw [← DirectLimit.mk_apply m k x hm, ← DirectLimit.mk_apply n k y hn]
-    exact congrArg (fun z : M k ↦ (⟦⟨k, z⟩⟧ : c.Union)) h
+    exact congrArg (fun z : c k ↦ (⟦⟨k, z⟩⟧ : c.Union)) h
 
 /-- A stage of the chain at which finitely many elements of its union all appear. -/
 noncomputable def stage (v : Fin k → c.Union) : ℕ := Finset.univ.sup fun i ↦ (v i).out.1
 
 /-- Finitely many elements of the union, as elements of a common stage. -/
-noncomputable def lift (v : Fin k → c.Union) (i : Fin k) : M (c.stage v) :=
+noncomputable def lift (v : Fin k → c.Union) (i : Fin k) : c (c.stage v) :=
   c.map (Finset.le_sup (f := fun i ↦ (v i).out.1) (Finset.mem_univ i)) (v i).out.2
 
 lemma mk_lift (v : Fin k → c.Union) (i : Fin k) : (⟦⟨c.stage v, c.lift v i⟩⟧ : c.Union) = v i :=
@@ -395,7 +402,7 @@ noncomputable instance : Tarski.Structure L c.Union where
   func _ f v := ⟦⟨c.stage v, func f (c.lift v)⟩⟧
   rel _ r v := rel r (c.lift v)
 
-lemma func_mk (f : L.Func k) (w : Fin k → M n) :
+lemma func_mk (f : L.Func k) (w : Fin k → c n) :
     func f (fun i ↦ (⟦⟨n, w i⟩⟧ : c.Union)) = ⟦⟨n, func f w⟩⟧ := by
   let v : Fin k → c.Union := fun i ↦ ⟦⟨n, w i⟩⟧
   have hs := le_max_left (c.stage v) n
@@ -406,7 +413,7 @@ lemma func_mk (f : L.Func k) (w : Fin k → M n) :
   funext i
   exact (c.mk_eq_mk_iff hs hn).mp (c.mk_lift v i)
 
-lemma rel_mk (r : L.Rel k) (w : Fin k → M n) :
+lemma rel_mk (r : L.Rel k) (w : Fin k → c n) :
     rel r (fun i ↦ (⟦⟨n, w i⟩⟧ : c.Union)) ↔ rel r w := by
   let v : Fin k → c.Union := fun i ↦ ⟦⟨n, w i⟩⟧
   have hs := le_max_left (c.stage v) n
@@ -417,8 +424,8 @@ lemma rel_mk (r : L.Rel k) (w : Fin k → M n) :
   funext i
   exact (c.mk_eq_mk_iff hs hn).mp (c.mk_lift v i)
 
-/-- The embedding of `M n` into the union of the chain. -/
-noncomputable def of (n : ℕ) : M n ↪ₛ[L] c.Union where
+/-- The embedding of `c n` into the union of the chain. -/
+noncomputable def of (n : ℕ) : c n ↪ₛ[L] c.Union where
   toFun x := ⟦⟨n, x⟩⟧
   func' f v := (c.func_mk f v).symm
   rel' r v h := (c.rel_mk r v).mpr h
@@ -426,7 +433,7 @@ noncomputable def of (n : ℕ) : M n ↪ₛ[L] c.Union where
   rel_inv' r v h := (c.rel_mk r v).mp h
 
 @[simp]
-lemma of_map (h : m ≤ n) (x : M m) : c.of n (c.map h x) = c.of m x :=
+lemma of_map (h : m ≤ n) (x : c m) : c.of n (c.map h x) = c.of m x :=
   DirectLimit.mk_apply ..
 
 @[simp]
@@ -441,7 +448,7 @@ lemma exists_eq_of_le (n : ℕ) (y : c.Union) : ∃ m, ∃ _ : n ≤ m, ∃ x, y
 each structure in the chain.
 - [Kay91, Lemma 0.6] -/
 theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) := by
-  suffices ∀ {k} (φ : Semiformula L ℕ k) (n : ℕ) (e : Fin k → M n) (f : ℕ → M n),
+  suffices ∀ {k} (φ : Semiformula L ℕ k) (n : ℕ) (e : Fin k → c n) (f : ℕ → c n),
       φ.Eval (c.of n ∘ e) (c.of n ∘ f) ↔ φ.Eval e f from fun {_ φ} _ ↦ this φ n
   intro k φ
   induction φ using Semiformula.rec' with
@@ -473,7 +480,7 @@ theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) :
       simpa [Matrix.comp_vecCons''] using (ih n (x :> e) f).mpr h
 
 /-- Each structure in an elementary chain is an elementary substructure of its union. -/
-noncomputable def toUnion (n : ℕ) : M n ≼ₑ[L] c.Union where
+noncomputable def toUnion (n : ℕ) : c n ≼ₑ[L] c.Union where
   emb := c.of n
   isElementary := c.isElementary_of n
 

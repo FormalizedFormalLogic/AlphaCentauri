@@ -20,7 +20,7 @@ namespace OrdinalNotation
 
 namespace StepDownArgument
 
-variable {c s t m n k k' α β γ : V}
+variable {c e r s t m n k k' α β γ : V}
 
 section code
 
@@ -52,6 +52,8 @@ lemma pi₂_sndIdx_lt (hc : c ≠ 0) : π₂ (sndIdx c) < c :=
 
 lemma fstIdx_zero : fstIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (fstIdx_le_self 0)
 
+lemma sndIdx_zero : sndIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (sndIdx_le_self 0)
+
 @[simp]
 lemma lt_composition_left (s t : V) : s < composition s t :=
   lt_of_le_of_lt (le_pair_left s t) (lt_adjoin' 1 _)
@@ -65,6 +67,40 @@ lemma lt_add (α s : V) : s < add α s := lt_of_le_of_lt (le_pair_right α s) (l
 
 @[simp]
 lemma lt_omegaPow (s : V) : s < omegaPow s := lt_adjoin' 3 s
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentFundDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “c m α. ∃ p, !pairDef p m α ∧ !adjoinDef c 0 p”
+
+instance fund_defined : 𝚺ᴬ₁-Function₂ (fund : V → V → V) via stepDownArgumentFundDef :=
+  .mk fun v ↦ by simp [stepDownArgumentFundDef, fund]
+
+instance fund_definable : 𝚺ᴬ₁-Function₂ (fund : V → V → V) := fund_defined.to_definable
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentCompositionDef : 𝚺ᴬ₁.Semisentence 3 :=
+  .mkSigma “c s t. ∃ p, !pairDef p s t ∧ !adjoinDef c 1 p”
+
+instance composition_defined :
+    𝚺ᴬ₁-Function₂ (composition : V → V → V) via stepDownArgumentCompositionDef :=
+  .mk fun v ↦ by simp [stepDownArgumentCompositionDef, composition]
+
+instance composition_definable : 𝚺ᴬ₁-Function₂ (composition : V → V → V) :=
+  composition_defined.to_definable
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentAddDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “c α s. ∃ p, !pairDef p α s ∧ !adjoinDef c 2 p”
+
+instance add_defined : 𝚺ᴬ₁-Function₂ (add : V → V → V) via stepDownArgumentAddDef :=
+  .mk fun v ↦ by simp [stepDownArgumentAddDef, add]
+
+instance add_definable : 𝚺ᴬ₁-Function₂ (add : V → V → V) := add_defined.to_definable
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentOmegaPowDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “c s. !adjoinDef c 3 s”
+
+instance omegaPow_defined : 𝚺ᴬ₁-Function₁ (omegaPow : V → V) via stepDownArgumentOmegaPowDef :=
+  .mk fun v ↦ by simp [stepDownArgumentOmegaPowDef, omegaPow]
+
+instance omegaPow_definable : 𝚺ᴬ₁-Function₁ (omegaPow : V → V) := omegaPow_defined.to_definable
 
 end code
 
@@ -533,6 +569,313 @@ lemma Shows.nf_bottom (h : Shows s α k β) : NF α := by
 lemma Shows.eq_or_lt (h : Shows s α k β) : α = β ∨ Lt α β := h.stepsDown.eq_or_lt h.nf_top
 
 end interpretation
+
+section shows
+
+lemma Shows.fund (hα : NF α) (m : V) : Shows (fund m α) (stepDown m α) m α := by
+  simp [Shows, hα]
+
+lemma Shows.composition (hs : Shows s α k β) (ht : Shows t β k γ) :
+    Shows (composition s t) α k γ := by
+  obtain ⟨hs, rfl, hsk, rfl⟩ := hs
+  obtain ⟨ht, htb, htk, rfl⟩ := ht
+  simp [Shows, hs, ht, htb, hsk, htk]
+
+lemma Shows.add (h : Shows s α k β) (hγ : NF γ) (hm : Meshes γ β) :
+    Shows (add γ s) (meshingSum γ α) k (meshingSum γ β) := by
+  obtain ⟨hs, rfl, hk, rfl⟩ := h
+  simp [Shows, hs, hγ, hm, hk]
+
+lemma Shows.omegaPow (h : Shows s α k β) : Shows (omegaPow s) (oadd α 1 0) k (oadd β 1 0) := by
+  obtain ⟨hs, rfl, hk, rfl⟩ := h
+  simp [Shows, hs, hk]
+
+end shows
+
+section construction
+
+lemma stepDown_one (n : V) : stepDown n (oadd 0 1 0 : V) = 0 := by
+  rw [stepDown_oadd_zero_zero one_ne_zero, oaddPred_one]
+
+lemma stepDown_omega (n : V) : stepDown n (oadd (oadd 0 1 0) 1 0 : V) = oadd 0 (n + 1) 0 := by
+  have he : π₁ (fundamentalSequence n (oadd 0 1 0 : V)) = 1 := by
+    rw [fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (tail_oadd _ _ _)]
+    simp [fundamentalSequence_zero]
+  rw [stepDown_oadd_of_succ one_ne_zero he, oaddPred_one, stepDown_one]
+
+lemma nf_one : NF (oadd 0 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
+lemma nf_omega : NF (oadd (oadd 0 1 0) 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
+lemma one_lt_of_ne (hk : k ≠ 0) (h : k ≠ 1) : 1 < k :=
+  lt_of_le_of_ne (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk)) (Ne.symm h)
+
+lemma oadd_one_zero_lt (hk : k ≠ 0) (h : k ≠ 1 ∨ β ≠ 0) (e : V) : oadd e 1 0 < oadd e k β := by
+  simp only [oadd, adjoin_def, tsub_self, add_lt_add_iff_right]
+  apply pair_lt_pair_right
+  rcases h with (h | h)
+  · exact lt_of_lt_of_le (pair_lt_pair_left (tsub_pos_of_lt (one_lt_of_ne hk h)) 0)
+      (pair_le_pair_right _ (by simp))
+  · exact lt_of_lt_of_le (pair_lt_pair_right 0 (pos_iff_ne_zero.mpr h))
+      (pair_le_pair_left (by simp) β)
+
+lemma oaddPred_lt (hk : k ≠ 0) (e β : V) : oaddPred e k β < oadd e k β := by
+  rcases eq_or_ne k 1 with (rfl | h)
+  · simpa [oaddPred_one] using tail_lt (oadd_ne_zero e 1 β)
+  · rw [oaddPred_of_ne_one h]
+    simp only [oadd, adjoin_def, add_lt_add_iff_right]
+    apply pair_lt_pair_right
+    apply pair_lt_pair_left
+    apply tsub_lt_self
+    · exact tsub_pos_of_lt (one_lt_of_ne hk h)
+    · exact one_pos
+
+lemma meshes_oadd_one_oaddPred (hβ : β = 0 ∨ Lt (exponent β) e) (k : V) :
+    Meshes (oadd e 1 0) (oaddPred e k β) := by
+  unfold Meshes
+  rw [lastExponent_of_tail_eq_zero (tail_oadd _ _ _), exponent_oadd]
+  rcases eq_or_ne k 1 with (rfl | h)
+  · rw [oaddPred_one]
+    rcases hβ with (hβ | hβ)
+    · exact Or.inr (Or.inl hβ)
+    · exact Or.inr (Or.inr (Or.inl hβ))
+  · simp [oaddPred_of_ne_one h]
+
+lemma meshingSum_oadd_one_oaddPred (hk : k ≠ 0) (h : k ≠ 1 ∨ β ≠ 0)
+    (hβ : β = 0 ∨ Lt (exponent β) e) : meshingSum (oadd e 1 0) (oaddPred e k β) = oadd e k β := by
+  rcases eq_or_ne k 1 with (rfl | hk₁)
+  · have hβ₀ := h.resolve_left (by simp)
+    rw [oaddPred_one, meshingSum_of_exponent_ne (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
+      (by simpa using (hβ.resolve_left hβ₀).ne.symm)]
+    simp
+  · have hk' : k - 1 ≠ 0 := (tsub_pos_of_lt (one_lt_of_ne hk hk₁)).ne'
+    rw [oaddPred_of_ne_one hk₁, meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
+      (oadd_ne_zero _ _ _) (by simp), coefficient_oadd _ _ one_ne_zero, coefficient_oadd _ _ hk',
+      add_tsub_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk))]
+    simp
+
+/-- The step-down argument $\mathrm{Id}^\alpha$ from `α` to itself.
+- [Fre15, Lemma 2.3] -/
+noncomputable def identity (α : V) : V := add α (fund 0 0)
+
+instance identity_definable : 𝚺ᴬ₁-Function₁ (identity : V → V) := by
+  unfold identity
+  definability
+
+/-- [Fre15, Lemma 2.3] -/
+lemma shows_identity (hα : NF α) : Shows (identity α) α 0 α := by
+  simpa [identity, stepDown_zero] using (Shows.fund (nf_zero (V := V)) 0).add hα (by simp [Meshes])
+
+/-- The step-down argument from `α` to `0`, given one `r` from `α` to `1`. -/
+noncomputable def toZeroOf (α r : V) : V :=
+  if α = 0 then fund 0 0 else composition (fund 0 (oadd 0 1 0)) r
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToZeroOfDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “y α r. (α = 0 ∧ !stepDownArgumentFundDef y 0 0) ∨
+    (α ≠ 0 ∧ ∃ o, !oaddDef o 0 1 0 ∧ ∃ f, !stepDownArgumentFundDef f 0 o ∧
+      !stepDownArgumentCompositionDef y f r)”
+
+instance toZeroOf_defined : 𝚺ᴬ₁-Function₂ (toZeroOf : V → V → V) via stepDownArgumentToZeroOfDef :=
+  .mk fun v ↦ by
+    unfold stepDownArgumentToZeroOfDef toZeroOf
+    by_cases h : v 1 = 0 <;> simp [h, fund_defined.iff, composition_defined.iff]
+
+instance toZeroOf_definable : 𝚺ᴬ₁-Function₂ (toZeroOf : V → V → V) :=
+  toZeroOf_defined.to_definable
+
+lemma shows_toZeroOf (hα : NF α) (h : α ≠ 0 → Shows r (oadd 0 1 0) 0 α) :
+    Shows (toZeroOf α r) 0 0 α := by
+  unfold toZeroOf
+  split_ifs with hα₀
+  · subst hα₀
+    simpa [stepDown_zero] using Shows.fund (nf_zero (V := V)) 0
+  · simpa [stepDown_one] using (Shows.fund nf_one 0).composition (h hα₀)
+
+/-- The value of `toOne c`, given its values `r` at `exponent c`, `t` at `oadd (exponent c) 1 0`
+and `u` at `oaddPred (exponent c) (coefficient c) (tail c)`. -/
+noncomputable def toOneAux (c r t u : V) : V :=
+  if coefficient c = 1 ∧ tail c = 0 then
+    if exponent c = 0 then identity (oadd 0 1 0)
+    else composition (fund 0 (oadd (oadd 0 1 0) 1 0)) (omegaPow r)
+  else composition t
+    (add (oadd (exponent c) 1 0) (toZeroOf (oaddPred (exponent c) (coefficient c) (tail c)) u))
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToOneAuxDef : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
+  “y c r t u. ∃ e, !exponentDef e c ∧ ∃ k, !coefficientDef k c ∧ ∃ b, !tailDef b c ∧
+    ∃ o, !oaddDef o 0 1 0 ∧
+    ((k = 1 ∧ b = 0 ∧ e = 0 ∧ ∃ f, !stepDownArgumentFundDef f 0 0 ∧ !stepDownArgumentAddDef y o f) ∨
+      (k = 1 ∧ b = 0 ∧ e ≠ 0 ∧ ∃ w, !oaddDef w o 1 0 ∧ ∃ f, !stepDownArgumentFundDef f 0 w ∧
+        ∃ p, !stepDownArgumentOmegaPowDef p r ∧ !stepDownArgumentCompositionDef y f p) ∨
+      (¬(k = 1 ∧ b = 0) ∧ ∃ x, !oaddDef x e 1 0 ∧ ∃ d, !oaddPredDef d e k b ∧
+        ∃ z, !stepDownArgumentToZeroOfDef z d u ∧ ∃ a, !stepDownArgumentAddDef a x z ∧
+        !stepDownArgumentCompositionDef y t a))”
+
+instance toOneAux_defined :
+    𝚺ᴬ₁-Function₄ (toOneAux : V → V → V → V → V) via stepDownArgumentToOneAuxDef :=
+  .mk fun v ↦ by
+    unfold stepDownArgumentToOneAuxDef toOneAux identity
+    by_cases h₁ : coefficient (v 1) = 1 <;> by_cases h₂ : tail (v 1) = 0 <;>
+      by_cases he : exponent (v 1) = 0 <;>
+      simp [h₁, h₂, he, fund_defined.iff, composition_defined.iff, add_defined.iff,
+        omegaPow_defined.iff, toZeroOf_defined.iff]
+
+def toOneBlueprint : CourseOfValues.Blueprint 0 where
+  val := .mkSigma “y T c. ∃ e, !exponentDef e c ∧ ∃ r, !znthDef r T e ∧ ∃ o, !oaddDef o e 1 0 ∧
+    ∃ t, !znthDef t T o ∧ ∃ k, !coefficientDef k c ∧ ∃ b, !tailDef b c ∧
+    ∃ d, !oaddPredDef d e k b ∧ ∃ u, !znthDef u T d ∧ !stepDownArgumentToOneAuxDef y c r t u”
+
+noncomputable def toOneConstruction : CourseOfValues.Construction V toOneBlueprint where
+  val _ c T := toOneAux c (znth T (exponent c)) (znth T (oadd (exponent c) 1 0))
+    (znth T (oaddPred (exponent c) (coefficient c) (tail c)))
+  val_defined := .mk fun w ↦ by simp [toOneBlueprint]
+
+/-- The step-down argument $s_1^\alpha$ from `α` to `1`.
+- [Fre15, Lemma 2.3] -/
+noncomputable def toOne (α : V) : V := toOneConstruction.result ![] α
+
+lemma toOne_eq (c : V) : toOne c = toOneAux c (toOne (exponent c)) (toOne (oadd (exponent c) 1 0))
+    (toOne (oaddPred (exponent c) (coefficient c) (tail c))) := by
+  let C : CourseOfValues.Construction V toOneBlueprint := toOneConstruction
+  change C.result ![] c = toOneAux c (C.result ![] (exponent c))
+    (C.result ![] (oadd (exponent c) 1 0))
+    (C.result ![] (oaddPred (exponent c) (coefficient c) (tail c)))
+  rw [C.result_eq]
+  change toOneAux c (znth (C.table ![] c) (exponent c))
+    (znth (C.table ![] c) (oadd (exponent c) 1 0))
+    (znth (C.table ![] c) (oaddPred (exponent c) (coefficient c) (tail c))) = _
+  by_cases h : coefficient c = 1 ∧ tail c = 0
+  · simp only [toOneAux, h.1, h.2, and_self, ↓reduceIte]
+    split_ifs with he
+    · rfl
+    · have hc : c ≠ 0 := by
+        rintro rfl
+        exact he exponent_zero
+      rw [C.znth_table (exponent_lt hc)]
+  · have hc : c ≠ 0 := by
+      rintro rfl
+      simp [coefficient, tail_zero, sndIdx_zero, pi₁_zero] at h
+    have hk : coefficient c ≠ 0 := (coefficient_pos c).ne'
+    have h' : coefficient c ≠ 1 ∨ tail c ≠ 0 := by tauto
+    have hlt := oadd_one_zero_lt hk h' (exponent c)
+    have hlt' := oaddPred_lt hk (exponent c) (tail c)
+    rw [oadd_exponent_coefficient_tail hc] at hlt hlt'
+    simp only [toOneAux, h, ↓reduceIte]
+    rw [C.znth_table hlt, C.znth_table hlt']
+
+def _root_.FFL.FirstOrder.Arithmetic.stepDownArgumentToOneDef : 𝚺ᴬ₁.Semisentence 2 :=
+  toOneBlueprint.resultDef
+
+instance toOne_defined : 𝚺ᴬ₁-Function₁ (toOne : V → V) via stepDownArgumentToOneDef :=
+  .mk fun v ↦ by
+    simp [stepDownArgumentToOneDef, toOne, toOneConstruction.result_defined.iff, Matrix.empty_eq]
+
+instance toOne_definable : 𝚺ᴬ₁-Function₁ (toOne : V → V) := toOne_defined.to_definable
+
+/-- [Fre15, Lemma 2.3] -/
+lemma shows_toOne (hα : NF α) (h : α ≠ 0) : Shows (toOne α) (oadd 0 1 0) 0 α := by
+  induction α using ISigma1.sigma1_order_induction
+  · definability
+  case ind α ih =>
+    have hα' := (nf_iff h).mp hα
+    have hk : coefficient α ≠ 0 := (coefficient_pos α).ne'
+    have hb : tail α = 0 ∨ Lt (exponent (tail α)) (exponent α) := hα'.2.2
+    rw [toOne_eq]
+    by_cases hkb : coefficient α = 1 ∧ tail α = 0
+    · simp only [toOneAux, hkb.1, hkb.2, and_self, ↓reduceIte]
+      have hαe : α = oadd (exponent α) 1 0 := by
+        rw [← hkb.1, ← hkb.2, oadd_exponent_coefficient_tail h]
+      split_ifs with he
+      · rw [hαe, he]
+        exact shows_identity nf_one
+      · have := ((Shows.fund nf_omega 0).composition
+          (ih _ (exponent_lt h) hα'.1 he).omegaPow)
+        rw [stepDown_omega, zero_add] at this
+        rwa [← hαe] at this
+    · simp only [toOneAux, hkb, ↓reduceIte]
+      have h' : coefficient α ≠ 1 ∨ tail α ≠ 0 := by tauto
+      have hlt := oadd_one_zero_lt hk h' (exponent α)
+      have hlt' := oaddPred_lt hk (exponent α) (tail α)
+      rw [oadd_exponent_coefficient_tail h] at hlt hlt'
+      have hω : NF (oadd (exponent α) 1 0) := by simp [nf_oadd_iff, hα'.1, nf_zero]
+      have hz := shows_toZeroOf (r := toOne (oaddPred (exponent α) (coefficient α) (tail α)))
+        (α := oaddPred (exponent α) (coefficient α) (tail α)) ?_ ?_
+      · have := (ih _ hlt hω (oadd_ne_zero _ _ _)).composition
+          (by simpa using hz.add hω (meshes_oadd_one_oaddPred hb _))
+        rwa [meshingSum_oadd_one_oaddPred hk h' hb, oadd_exponent_coefficient_tail h] at this
+      · rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
+        · simpa [h₁, oaddPred_one] using hα'.2.1
+        · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
+          exact ⟨hα'.1, hα'.2.1, hb⟩
+      · intro hz₀
+        apply ih _ hlt' _ hz₀
+        rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
+        · simpa [h₁, oaddPred_one] using hα'.2.1
+        · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
+          exact ⟨hα'.1, hα'.2.1, hb⟩
+
+/-- The step-down argument $s_0^\alpha$ from `α` to `0`.
+- [Fre15, Lemma 2.3] -/
+noncomputable def toZero (α : V) : V := toZeroOf α (toOne α)
+
+instance toZero_definable : 𝚺ᴬ₁-Function₁ (toZero : V → V) := by
+  unfold toZero
+  definability
+
+/-- [Fre15, Lemma 2.3] -/
+lemma shows_toZero (hα : NF α) : Shows (toZero α) 0 0 α :=
+  shows_toZeroOf hα (shows_toOne hα)
+
+/-- The step-down argument $s_2^\alpha$ from `α` to `2`.
+- [Fre15, Lemma 2.3] -/
+noncomputable def toTwo (α : V) : V :=
+  if exponent α = 0 then add (oadd 0 1 0) (toOne (oaddPred 0 (coefficient α) 0))
+  else composition (fund 1 (oadd (oadd 0 1 0) 1 0)) (composition (omegaPow (toOne (exponent α)))
+    (add (oadd (exponent α) 1 0) (toZero (oaddPred (exponent α) (coefficient α) (tail α)))))
+
+/-- [Fre15, Lemma 2.3] -/
+lemma shows_toTwo (hα : NF α) (h : Lt (oadd 0 1 0) α) : Shows (toTwo α) (oadd 0 2 0) 1 α := by
+  have hα₀ := h.ne_zero
+  have hα' := (nf_iff hα₀).mp hα
+  have hk : coefficient α ≠ 0 := (coefficient_pos α).ne'
+  have hb : tail α = 0 ∨ Lt (exponent (tail α)) (exponent α) := hα'.2.2
+  have hpred : NF (oaddPred (exponent α) (coefficient α) (tail α)) := by
+    rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
+    · simpa [h₁, oaddPred_one] using hα'.2.1
+    · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
+      exact ⟨hα'.1, hα'.2.1, hb⟩
+  unfold toTwo
+  split_ifs with he
+  · have hb₀ : tail α = 0 := by simpa [he] using hb
+    have hk₁ : coefficient α ≠ 1 := by
+      rintro hk₁
+      rw [lt_iff (oadd_ne_zero _ _ _) hα₀] at h
+      simp [he, hk₁, hb₀] at h
+    have hαe : α = oadd 0 (coefficient α) 0 := by
+      conv_lhs => rw [← oadd_exponent_coefficient_tail hα₀]
+      rw [he, hb₀]
+    rw [he, hb₀] at hpred
+    have := ((shows_toOne hpred (by simp [oaddPred_of_ne_one hk₁])).add nf_one
+      (meshes_oadd_one_oaddPred (Or.inl rfl) _)).mono zero_le_one
+    rw [meshingSum_oadd_one_oaddPred hk (Or.inl hk₁) (Or.inl rfl), ← hαe,
+      meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) (oadd_ne_zero _ _ _)
+        (by simp), coefficient_oadd _ _ one_ne_zero, one_add_one_eq_two, tail_oadd,
+      exponent_oadd] at this
+    exact this
+  · have hω : NF (oadd (exponent α) 1 0) := by simp [nf_oadd_iff, hα'.1, nf_zero]
+    have hz := (shows_toZero hpred).add hω (meshes_oadd_one_oaddPred hb _)
+    have hsum : meshingSum (oadd (exponent α) 1 0)
+        (oaddPred (exponent α) (coefficient α) (tail α)) = α := by
+      by_cases hkb : coefficient α = 1 ∧ tail α = 0
+      · rw [hkb.1, hkb.2, oaddPred_one, meshingSum_zero_right]
+        conv_rhs => rw [← oadd_exponent_coefficient_tail hα₀]
+        rw [hkb.1, hkb.2]
+      · rw [meshingSum_oadd_one_oaddPred hk (by tauto) hb, oadd_exponent_coefficient_tail hα₀]
+    rw [meshingSum_zero_right, hsum] at hz
+    have := (Shows.fund nf_omega 1).composition
+      (((shows_toOne hα'.1 he).omegaPow.mono zero_le_one).composition (hz.mono zero_le_one))
+    rwa [stepDown_omega, one_add_one_eq_two] at this
+
+end construction
 
 end StepDownArgument
 

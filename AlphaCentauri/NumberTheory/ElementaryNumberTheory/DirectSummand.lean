@@ -5,10 +5,10 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinci
 public import AlphaCentauri.ToMathlib.OpenPredicate.AddMonoidHomToInt
 
 /-!
-# $\mathbb{Z}$ is not a direct summand of the ring of differences
+# `ℤ` is not a direct summand of the ring of differences
 
-$\mathbb{Z}$ is not a direct summand of the ring of differences of a nonstandard model of
-$\mathsf{I}\mathsf{E}_1$.
+`ℤ` is not a direct summand of the ring of differences of a nonstandard model of
+`𝗜𝗘₁`.
 
 - [Car16]
 -/
@@ -25,7 +25,7 @@ variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗘₁] (hV : 
 include hV
 
 /-- Every additive homomorphism from the ring of differences of a nonstandard model of
-$\mathsf{I}\mathsf{E}_1$ to $\mathbb{Z}$ is zero.
+`𝗜𝗘₁` to `ℤ` is zero.
 - [Car16, Lemma 5] -/
 lemma addMonoidHom_eq_zero_IE1 (f : RingOfDifferences V →+ ℤ) : f = 0 := by
   apply leastNumberPrinciple_of_models_induction.addMonoidHom_eq_zero
@@ -34,8 +34,8 @@ lemma addMonoidHom_eq_zero_IE1 (f : RingOfDifferences V →+ ℤ) : f = 0 := by
   intro n
   simpa using of_lt_of.2 (hx n)
 
-/-- $\mathbb{Z}$ is not a direct summand of the additive group of the ring of differences of a
-nonstandard model of $\mathsf{I}\mathsf{E}_1$.
+/-- `ℤ` is not a direct summand of the additive group of the ring of differences of a
+nonstandard model of `𝗜𝗘₁`.
 - [Car16, Theorem 4] -/
 theorem not_int_directSummand_IE1 :
     ¬∃ (f : RingOfDifferences V →+ ℤ) (s : ℤ →+ RingOfDifferences V), f.comp s = .id ℤ := by

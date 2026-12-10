@@ -250,7 +250,7 @@ section
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 variable (M) in
-/-- `M` satisfies overspill for $\Delta_0$ formulas and the standard cut: a $\Delta_0$-definable
+/-- `M` satisfies overspill for `𝚫ᴬ₀` formulas and the standard cut: a `𝚫ᴬ₀`-definable
 predicate holding at every natural number holds below some nonstandard element.
 - [Kay91, Theorem 11.8] -/
 def Delta0Overspill : Prop :=
@@ -259,7 +259,7 @@ def Delta0Overspill : Prop :=
 
 end
 
-/-- Every nonstandard model of $\mathsf{I}\Delta_0$ satisfies overspill for $\Delta_0$ formulas
+/-- Every nonstandard model of `𝗜𝚺₀` satisfies overspill for `𝚫ᴬ₀` formulas
 and the standard cut.
 - [Kay91, Theorem 11.8] -/
 lemma delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
@@ -414,15 +414,15 @@ structure Cut.Proper (I : Cut M) : Prop where
   zero_mem : (0 : M) ∈ I.carrier
   exists_not_mem : ∃ c, c ∉ I.carrier
 
-/-- A cut definable by a $\Sigma_0$ formula with parameters is not proper.
+/-- A cut definable by a `𝚺ᴬ₀` formula with parameters is not proper.
 - [HP98, Observation IV.1.15] -/
 lemma Cut.not_proper_of_definable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : Cut M)
     (hI : 𝚺ᴬ₀.DefinablePred (· ∈ I.carrier)) : ¬I.Proper := by
   rintro ⟨h0, c, hc⟩
   exact hc <| ISigma0.succ_induction (P := (· ∈ I.carrier)) hI h0 (fun _ hx ↦ I.succ_mem hx) c
 
-/-- A proper cut whose membership relation and complement are both definable by prenex $\Sigma_n$
-formulas with parameters refutes $\Delta_s$ induction.
+/-- A proper cut whose membership relation and complement are both definable by prenex `𝚺ᴬ_[n]`
+formulas with parameters refutes `𝚫ᴬ_[s]` induction.
 - [Sla04, §1.1] -/
 lemma not_models_IDelta_of_proper_cut (I : Cut M) (n : ℕ) (hI : I.Proper)
     (hσ : PrenexDefinablePred 𝚺 n (· ∈ I.carrier))
@@ -461,7 +461,7 @@ section
 
 variable {S : Type u} {M : Type v} [ORingStructure S] [ORingStructure M]
 
-/-- A $\Delta_0$-elementary substructure of a model of `𝗣𝗔⁻` is a model of `𝗣𝗔⁻`.
+/-- A `𝚫ᴬ₀`-elementary substructure of a model of `𝗣𝗔⁻` is a model of `𝗣𝗔⁻`.
 - [HP98, Remark IV.1.21(2)] -/
 theorem _root_.FFL.FirstOrder.IsElementary.models_peanoMinus {ι : S ↪ₛ[ℒₒᵣ] M}
     (hι : IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Closure φ) ι) [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
@@ -482,8 +482,8 @@ theorem _root_.FFL.FirstOrder.IsElementary.models_peanoMinus {ι : S ↪ₛ[ℒ�
   simpa [models_iff] using h ((PeanoMinus.prenexBlock σ hσ).rew Rew.emb) rfl ![] (fun _ ↦ 0)
     (by simpa [models_iff] using h₁)
 
-/-- If `S` embeds onto a $\Sigma_n$-elementary initial segment of a model `M` of `𝗣𝗔⁻`, a
-$\Pi_n$ formula satisfiable in `S` with the parameter `c` is satisfiable in `M`, with the image of
+/-- If `S` embeds onto a `𝚺ᴬ_[n]`-elementary initial segment of a model `M` of `𝗣𝗔⁻`, a
+`𝚷ᴬ_[n]` formula satisfiable in `S` with the parameter `c` is satisfiable in `M`, with the image of
 `c` as parameter, below any element outside the image.
 - [Kay91, Theorem 12.3] -/
 theorem exists_lt_of_initialSegmentEmbedding [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {n : ℕ} {ι : S ↪ₛ[ℒₒᵣ] M}
@@ -501,8 +501,8 @@ theorem exists_lt_of_initialSegmentEmbedding [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] 
   · have h₁ := hel (φ := Rewriting.emb (∼θ.val)) (θ.pi_prop.neg.rew Rew.emb) ![x, c] (fun _ ↦ c)
     simpa [Matrix.comp_vecCons''] using h₁.not.mpr (by simpa using hx)
 
-/-- A $\Sigma_s$-elementary embedding preserves the truth of $\Sigma_s$ and $\Pi_s$ sentences
-between models of $\mathsf{B}\Sigma_s$. -/
+/-- A `𝚺ᴬ_[s]`-elementary embedding preserves the truth of `𝚺ᴬ_[s]` and `𝚷ᴬ_[s]` sentences
+between models of `𝗕𝚺 s`. -/
 lemma _root_.FFL.FirstOrder.IsElementary.models_iff_of_hierarchy {ι : S ↪ₛ[ℒₒᵣ] M} {s : ℕ}
     (hι : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE s) ι) [S↓[ℒₒᵣ] ⊧* 𝗕𝚺s] [M↓[ℒₒᵣ] ⊧* 𝗕𝚺s]
     {Γ : Polarity} {n : ℕ} (φ : Γᴬ_[s].Semisentence n) (v : Fin n → S) :

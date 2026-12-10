@@ -11,7 +11,7 @@ public import Mathlib.Algebra.BigOperators.Associated
 /-!
 # Tennenbaum's theorem
 
-Nonstandard models of $\mathsf{I}\Sigma_1$, and of $\mathsf{PA}^-$ with $\Delta_0$-overspill, are
+Nonstandard models of `𝗜𝚺₁`, and of `𝗣𝗔⁻` with `𝚫ᴬ₀`-overspill, are
 not recursive.
 -/
 
@@ -25,8 +25,8 @@ section PeanoMinus
 
 variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
-/-- In a nonstandard model of $\mathsf{PA}^-$, every pair of disjoint recursively enumerable sets is
-separated by a $\Delta_0$-definable predicate.
+/-- In a nonstandard model of `𝗣𝗔⁻`, every pair of disjoint recursively enumerable sets is
+separated by a `𝚫ᴬ₀`-definable predicate.
 - [Kay91, proof of Theorem 11.8] -/
 lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (· ∈ A))
     (hB : REPred (· ∈ B)) (hAB : Disjoint A B) :
@@ -69,7 +69,7 @@ lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (�
     · obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat h
       exact Set.disjoint_left.mp hAB ((hθA n).mpr ⟨y, (habs θA y n).mp hy⟩) hnB
 
-/-- In a model of $\mathsf{PA}^-$ with $\Delta_0$-overspill, every $\Delta_0$-definable predicate
+/-- In a model of `𝗣𝗔⁻` with `𝚫ᴬ₀`-overspill, every `𝚫ᴬ₀`-definable predicate
 and its complement are coded on the standard primes by divisibility.
 - [Kay91, proof of Theorem 11.8] -/
 lemma exists_dvd_iff_of_delta0Overspill (hM : Delta0Overspill M) {D : M → Prop}
@@ -154,7 +154,7 @@ lemma computablePred_dvd_of_computable_add (e : M ≃ ℕ)
     · simpa [hp] using (hdvd s' p).trans (hs p hp).symm
     · simp [hp]
 
-/-- The addition of a model of $\mathsf{PA}^-$ satisfying overspill for $\Delta_0$ formulas and the
+/-- The addition of a model of `𝗣𝗔⁻` satisfying overspill for `𝚫ᴬ₀` formulas and the
 standard cut, transported to `ℕ` along a bijection, is not computable.
 - [Kay91, Theorem 11.8] -/
 theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) :
@@ -182,7 +182,7 @@ section ISigma1
 
 variable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- In a nonstandard model of $\mathsf{I}\Sigma_1$, every pair of disjoint recursively enumerable
+/-- In a nonstandard model of `𝗜𝚺₁`, every pair of disjoint recursively enumerable
 sets is separated by a coded set.
 - [Kay91, proof of Theorem 11.8] -/
 lemma exists_codedSet_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (· ∈ A))
@@ -199,7 +199,7 @@ lemma exists_codedSet_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred 
     intro n hn hnB
     exact hDB n hnB ((hs n (hk n)).mp hn)
 
-/-- The addition of a nonstandard model of $\mathsf{I}\Sigma_1$, transported to `ℕ` along a
+/-- The addition of a nonstandard model of `𝗜𝚺₁`, transported to `ℕ` along a
 bijection, is not computable.
 - [Ten59]
 - [Kay91, Theorem 11.7] -/
@@ -207,7 +207,7 @@ theorem not_computable_add [IsNonstandard M] (e : M ≃ ℕ) :
     ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a + e.symm b)) :=
   not_computable_add_of_delta0Overspill delta0Overspill e
 
-/-- The multiplication of a nonstandard model of $\mathsf{I}\Sigma_1$, transported to `ℕ` along a
+/-- The multiplication of a nonstandard model of `𝗜𝚺₁`, transported to `ℕ` along a
 bijection, is not computable.
 - [Ten59]
 - [Kay91, Theorem 11.7] -/

@@ -12,8 +12,8 @@ public import Mathlib.Tactic.Linarith
 
 namespace ONote
 
-/-- The family, by arity, of the fast-growing functions $F_\beta$ for normal forms $\beta < o$;
-empty away from arity $1$.
+/-- The family, by arity, of the fast-growing functions `fastGrowing β` for normal forms `β < o`;
+empty away from arity `1`.
 - [Bek99, §6] -/
 def fastGrowingFamily (o : ONote) : ∀ k, Set ((Fin k → ℕ) → ℕ)
   | 1 => {f | ∃ β, β.NF ∧ β < o ∧ f = fun v : Fin 1 → ℕ ↦ fastGrowing β (v 0)}
@@ -29,8 +29,8 @@ lemma fastGrowingFamily_mono {o o' : ONote} (h : o ≤ o') (k : ℕ) :
   · intro f hf
     exact hf.elim
 
-/-- The extended Grzegorczyk (fast-growing) hierarchy class $\mathcal{E}^o$ at arity $k$: the
-elementary closure of $\{F_\beta \mid \beta < o\}$.
+/-- The extended Grzegorczyk (fast-growing) hierarchy class `extendedGrzegorczyk o`
+at arity `k`: the elementary closure of `{fastGrowing β | β < o}`.
 - [Bek99, §6] -/
 def extendedGrzegorczyk (o : ONote) (k : ℕ) : Set ((Fin k → ℕ) → ℕ) :=
   Nat.elementaryClosure (fastGrowingFamily o) k
@@ -91,8 +91,8 @@ private lemma exists_bound_of_le_fastGrowing_two {f : (Fin k → ℕ) → ℕ}
   calc f v ≤ fastGrowing 2 (Finset.univ.sup v + 1) := by simpa [fastGrowing_two] using hf v
     _ ≤ fastGrowing (s i) (Finset.univ.sup v + (1 + norm 2 + 1)) := hi _
 
-/-- Every function in $\mathcal{E}^o$, for a limit $o$ with fundamental sequence $s$, is bounded
-by some $F_{s_i}$ applied to the maximum of its arguments plus a constant. -/
+/-- Every function in `extendedGrzegorczyk o`, for a limit `o` with fundamental sequence `s`, is
+bounded by some `fastGrowing (s i)` applied to the maximum of its arguments plus a constant. -/
 lemma exists_fastGrowing_bound_of_mem_extendedGrzegorczyk {f : (Fin k → ℕ) → ℕ}
     (hf : f ∈ extendedGrzegorczyk o k) :
     ∃ i c, ∀ v, f v ≤ fastGrowing (s i) (Finset.univ.sup v + c) := by
@@ -161,8 +161,8 @@ lemma exists_fastGrowing_bound_of_mem_extendedGrzegorczyk {f : (Fin k → ℕ) �
     intro v
     exact (hbound v).trans (hb v)
 
-/-- Every unary function in $\mathcal{E}^o$, for a limit $o$, is eventually bounded by $F_\beta$
-for some $\beta < o$. -/
+/-- Every unary function in `extendedGrzegorczyk o`, for a limit `o`, is eventually bounded by
+`fastGrowing β` for some `β < o`. -/
 lemma exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk {f : (Fin 1 → ℕ) → ℕ}
     (hf : f ∈ extendedGrzegorczyk o 1) :
     ∃ β, β.NF ∧ β < o ∧ ∃ N, ∀ v : Fin 1 → ℕ, N ≤ v 0 → f v ≤ fastGrowing β (v 0) := by
@@ -181,7 +181,7 @@ lemma exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk {f : (Fin 1 �
     _ = F^[c + 1] (v 0) := (Function.iterate_succ_apply' _ _ _).symm
     _ ≤ fastGrowing (osucc (s i)) (v 0) := fastGrowing_iterate_le_osucc ((hp.2.1 i).2.2 ho) hv
 
-/-- $F_o$ is not in $\mathcal{E}^o$ for a limit $o$. -/
+/-- `fastGrowing o` is not in `extendedGrzegorczyk o` for a limit `o`. -/
 theorem fastGrowing_not_mem_extendedGrzegorczyk :
     (fun v : Fin 1 → ℕ ↦ fastGrowing o (v 0)) ∉ extendedGrzegorczyk o 1 := by
   intro hf
@@ -192,7 +192,7 @@ theorem fastGrowing_not_mem_extendedGrzegorczyk :
     hβo (x := x) (by omega) (by omega)
   omega
 
-/-- $F_{\varepsilon_0}$ is not in $\mathcal{E}^o$ for a limit $o$. -/
+/-- `fastGrowing ε₀` is not in `extendedGrzegorczyk o` for a limit `o`. -/
 theorem fastGrowingε₀_not_mem_extendedGrzegorczyk :
     (fun v : Fin 1 → ℕ ↦ fastGrowingε₀ (v 0)) ∉ extendedGrzegorczyk o 1 := by
   intro hf

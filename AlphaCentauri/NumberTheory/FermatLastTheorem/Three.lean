@@ -5,9 +5,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.LeastNumberPrinci
 public import AlphaCentauri.ToMathlib.NumberTheory.FLT.Three
 
 /-!
-# Fermat's Last Theorem for exponent three in $\mathsf{I}\mathsf{E}_1$
+# Fermat's Last Theorem for exponent three in `𝗜𝗘₁`
 
-$\mathsf{I}\mathsf{E}_1$ proves Fermat's Last Theorem for exponent $3$.
+`𝗜𝗘₁` proves Fermat's Last Theorem for exponent `3`.
 
 - [Wil85]
 - [Smi93]
@@ -19,7 +19,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open RingOfDifferences OpenPredicate
 
-/-- $\mathsf{I}\mathsf{E}_1$ proves Fermat's Last Theorem for exponent $3$.
+/-- `𝗜𝗘₁` proves Fermat's Last Theorem for exponent `3`.
 - [Wil85]
 - [Smi93, Question 5.5] -/
 theorem provable_fermatLastTheorem_three_IE1 : 𝗜𝗘₁ ⊢ fermatLastTheorem 3 := by

@@ -12,9 +12,9 @@ public import Mathlib.Algebra.Order.Group.MinMax
 public import Mathlib.Algebra.Order.Nonneg.Ring
 public import Mathlib.Algebra.Order.Ring.Rat
 
-/-! # Models of open induction and of $\mathbb{Z}$-rings
+/-! # Models of open induction and of `ℤ`-rings
 
-Models of open induction and of $\mathbb{Z}$-rings, and Wilkie's extension theorem.
+Models of open induction and of `ℤ`-rings, and Wilkie's extension theorem.
 -/
 
 @[expose] public section
@@ -45,7 +45,7 @@ private lemma Nonneg.models_mulLtMul : (Nonneg R)↓[ℒₒᵣ] ⊧ Arithmetic.P
 private lemma Nonneg.models_distr : (Nonneg R)↓[ℒₒᵣ] ⊧ Arithmetic.PeanoMinus.Axiom.distr := by
   simpa [models_iff] using fun x y z : Nonneg R ↦ mul_add x y z
 
-/-- The non-negative part of a discretely ordered ring is a model of $\mathsf{PA}^-$.
+/-- The non-negative part of a discretely ordered ring is a model of `𝗣𝗔⁻`.
 - [Kay91, §2.1] -/
 instance [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_theory_iff.mpr fun {σ} h ↦ by
   rcases (h : Arithmetic.IsPeanoMinusAxiom σ)
@@ -79,7 +79,7 @@ def oRingEmbedding : Nonneg R ↪ₛ[ℒₒᵣ] R where
 @[simp]
 lemma coe_oRingEmbedding : ⇑(oRingEmbedding : Nonneg R ↪ₛ[ℒₒᵣ] R) = Subtype.val := rfl
 
-/-- The non-negative part of a discretely ordered ring is a model of $\mathsf{IOpen}$ if and only
+/-- The non-negative part of a discretely ordered ring is a model of `𝗜𝗢𝗽𝗲𝗻` if and only
 if the ring satisfies open induction.
 - [BO96, §1]
 - [GG17, §2.3] -/
@@ -111,7 +111,7 @@ theorem models_IOpen_iff [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* �
       exact h _ (isOpen_eval _ hφ) ((hφP 0).mp h0)
         (fun r hr hB ↦ (hφP (⟨r, hr⟩ + 1)).mp (hs ⟨r, hr⟩ ((hφP ⟨r, hr⟩).mpr hB))) x x.2
 
-/-- The natural number cast of the semiring structure that the $\mathsf{PA}^-$ model structure on
+/-- The natural number cast of the semiring structure that the `𝗣𝗔⁻` model structure on
 `Nonneg R` induces agrees with the cast of `Nonneg R` itself. -/
 lemma natCast_foundation [DiscretelyOrdered R] (m : ℕ) :
     @Nat.cast (Nonneg R) Arithmetic.instCommSemiring_foundation.toNatCast m = (m : Nonneg R) := by
@@ -121,7 +121,7 @@ lemma natCast_foundation [DiscretelyOrdered R] (m : ℕ) :
   | succ m ih => rw [@Nat.cast_succ _ Arithmetic.instCommSemiring_foundation.toAddMonoidWithOne,
       Nat.cast_succ, ih]
 
-/-- The numerals of the $\mathsf{PA}^-$ model structure on `Nonneg R` are those of `R`. -/
+/-- The numerals of the `𝗣𝗔⁻` model structure on `Nonneg R` are those of `R`. -/
 lemma coe_ofNat_foundation [DiscretelyOrdered R] (n : ℕ) [n.AtLeastTwo] :
     ((@OfNat.ofNat (Nonneg R) n (@instOfNatAtLeastTwo _ n
       Arithmetic.instCommSemiring_foundation.toNatCast _) : Nonneg R) : R) = OfNat.ofNat n := by
@@ -130,7 +130,7 @@ lemma coe_ofNat_foundation [DiscretelyOrdered R] (n : ℕ) [n.AtLeastTwo] :
   exact Nat.cast_ofNat
 
 /-- The non-negative part of a discretely ordered ring in which every element can be divided with
-remainder by every positive natural number is a model of $\mathsf{ZR}$.
+remainder by every positive natural number is a model of `ZRing`.
 - [Wil78, §2]
 - [BO96, §1] -/
 theorem models_ZRing [DiscretelyOrdered R]
@@ -168,7 +168,7 @@ open FFL FirstOrder Polynomial
 
 variable (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- The non-negative part of `IntegerConstantPolynomial K` is a model of $\mathsf{ZR}$.
+/-- The non-negative part of `IntegerConstantPolynomial K` is a model of `ZRing`.
 - [DAq05, §2]
 - [Raf10, Introduction] -/
 theorem models_ZRing : (Nonneg (IntegerConstantPolynomial K))↓[ℒₒᵣ] ⊧* Arithmetic.ZRing :=
@@ -185,7 +185,7 @@ open FFL FirstOrder
 variable (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- The non-negative part of `IntegerPolynomial K` does not satisfy division with remainder by
-$2$.
+`2`.
 - [Kay91, §2.1] -/
 lemma not_models_standardEuclideanDivisionBy_two :
     (Nonneg (IntegerPolynomial K))↓[ℒₒᵣ] ⊭ Arithmetic.standardEuclideanDivisionBy 2 := by
@@ -200,14 +200,14 @@ end IntegerPolynomial
 
 namespace FFL.FirstOrder.Arithmetic
 
-/-- $\mathsf{PA}^-$ is strictly weaker than $\mathsf{ZR}$.
+/-- `𝗣𝗔⁻` is strictly weaker than `ZRing`.
 - [Kay91, §2.1] -/
 theorem PeanoMinus_strictlyWeakerThan_ZRing : 𝗣𝗔⁻ ⪱ ZRing :=
   Entailment.StrictlyWeakerThan.of_unprovable_provable
     (unprovable_of_countermodel _ (IntegerPolynomial.not_models_standardEuclideanDivisionBy_two ℚ))
     (Entailment.by_axm (Set.mem_union_right _ ⟨1, rfl⟩))
 
-/-- $\mathsf{PA}^-$ is strictly weaker than $\mathsf{IOpen}$.
+/-- `𝗣𝗔⁻` is strictly weaker than `𝗜𝗢𝗽𝗲𝗻`.
 - [Kay91, §2.1] -/
 theorem PeanoMinus_strictlyWeakerThan_IOpen : 𝗣𝗔⁻ ⪱ 𝗜𝗢𝗽𝗲𝗻 :=
   Entailment.swt_of_swt_of_wt PeanoMinus_strictlyWeakerThan_ZRing inferInstance
@@ -218,7 +218,7 @@ end FFL.FirstOrder.Arithmetic
 
 namespace FFL.FirstOrder.Arithmetic
 
-/-- Every model of $\mathsf{ZR}$ embeds into a model of $\mathsf{IOpen}$.
+/-- Every model of `ZRing` embeds into a model of `𝗜𝗢𝗽𝗲𝗻`.
 - [Wil78, Lemma 3.2]
 - [BO96, Theorem 1.2]
 - [Raf10, Wilkie's Extension Theorem] -/
@@ -226,7 +226,7 @@ axiom exists_embedding_models_IOpen (M : Type) [ORingStructure M] [M↓[ℒₒ�
     ∃ (N : Type) (_ : ORingStructure N), N↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ∧ Nonempty (M ↪ₛ[ℒₒᵣ] N)
 
 open _root_.FFL.FirstOrder.Semiformula in
-/-- $\mathsf{IOpen}$ and $\mathsf{ZR}$ prove the same universal closures of open formulas.
+/-- `𝗜𝗢𝗽𝗲𝗻` and `ZRing` prove the same universal closures of open formulas.
 - [Wil78, §1]
 - [Moh11, §1] -/
 theorem provable_univCl_IOpen_iff {φ : ArithmeticSemiformula ℕ 0} (hφ : φ.Open) :
@@ -244,8 +244,8 @@ theorem provable_univCl_IOpen_iff {φ : ArithmeticSemiformula ℕ 0} (hφ : φ.O
   · exact ZRing_weakerThan_IOpen.pbl
 
 open _root_.FFL.FirstOrder.Semiformula in
-/-- The universal closure of an open formula that fails in some model of $\mathsf{ZR}$ is not
-provable in $\mathsf{IOpen}$.
+/-- The universal closure of an open formula that fails in some model of `ZRing` is not
+provable in `𝗜𝗢𝗽𝗲𝗻`.
 - [Wil78, §1] -/
 lemma not_provable_IOpen_allClosure {n : ℕ} {φ : ArithmeticSemisentence n} (hφ : φ.Open)
     {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* ZRing] {e : Fin n → M} (h : ¬ Evalb e φ) :

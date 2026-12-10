@@ -52,8 +52,6 @@ lemma one_le_threePow (x : V) : 1 ≤ threePow x := by
     rw [threePow_succ]
     exact le_trans ih (le_mul_of_one_le_left (by simp) (by simp))
 
-lemma threePow_ne_zero (x : V) : threePow x ≠ 0 := (pos_iff_one_le.mpr (one_le_threePow x)).ne'
-
 lemma threePow_le_threePow (h : x ≤ y) : threePow x ≤ threePow y := by
   obtain ⟨d, rfl⟩ := exists_add_of_le h
   induction d using ISigma1.sigma1_succ_induction
@@ -62,5 +60,13 @@ lemma threePow_le_threePow (h : x ≤ y) : threePow x ≤ threePow y := by
   case succ d ih =>
     rw [← add_assoc, threePow_succ]
     exact le_trans (ih (by simp)) (le_mul_of_one_le_left (by simp) (by simp))
+
+lemma threePow_mul_add_le (h : x + y ≤ 3) (q : V) :
+    threePow q * x + y ≤ threePow (q + 1) := calc
+  threePow q * x + y ≤ threePow q * x + threePow q * y :=
+    add_le_add le_rfl (le_mul_of_one_le_left zero_le (one_le_threePow q))
+  _ = threePow q * (x + y) := (mul_add _ _ _).symm
+  _ ≤ threePow q * 3 := mul_le_mul_of_nonneg_left h zero_le
+  _ = threePow (q + 1) := by rw [threePow_succ, mul_comm]
 
 end FFL.FirstOrder.Arithmetic

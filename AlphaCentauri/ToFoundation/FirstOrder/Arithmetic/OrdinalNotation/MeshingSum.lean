@@ -249,6 +249,31 @@ lemma nf_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) : NF (meshing
       exact ⟨hα.fst, ih _ (tail_lt hα₀) hα.snd (h.tail ht),
         Or.inr (((nf_iff hα₀).mp hα).2.2.resolve_left ht)⟩
 
+lemma meshes_oadd_one_oaddPred (hβ : β = 0 ∨ Lt (exponent β) e) (k : V) :
+    Meshes (oadd e 1 0) (oaddPred e k β) := by
+  unfold Meshes
+  rw [lastExponent_of_tail_eq_zero (tail_oadd _ _ _), exponent_oadd]
+  rcases eq_or_ne k 1 with (rfl | h)
+  · rw [oaddPred_one]
+    rcases hβ with (hβ | hβ)
+    · exact Or.inr (Or.inl hβ)
+    · exact Or.inr (Or.inr (Or.inl hβ))
+  · simp [oaddPred_of_ne_one h]
+
+lemma meshingSum_oadd_one_oaddPred (hk : k ≠ 0) (h : k ≠ 1 ∨ β ≠ 0)
+    (hβ : β = 0 ∨ Lt (exponent β) e) : meshingSum (oadd e 1 0) (oaddPred e k β) = oadd e k β := by
+  rcases eq_or_ne k 1 with (rfl | hk₁)
+  · have hβ₀ := h.resolve_left (by simp)
+    rw [oaddPred_one, meshingSum_of_exponent_ne (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
+      (by simpa using (hβ.resolve_left hβ₀).ne.symm)]
+    simp
+  · have hk' : k - 1 ≠ 0 := (tsub_pos_of_lt (lt_of_le_of_ne (pos_iff_one_le.mp
+      (pos_iff_ne_zero.mpr hk)) (Ne.symm hk₁))).ne'
+    rw [oaddPred_of_ne_one hk₁, meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
+      (oadd_ne_zero _ _ _) (by simp), coefficient_oadd _ _ one_ne_zero, coefficient_oadd _ _ hk',
+      add_tsub_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk))]
+    simp
+
 end meshingSum
 
 section stepDown
@@ -364,6 +389,81 @@ lemma StepsDown.meshingSum (h : StepsDown n β γ) (hα : NF α) (hβ : NF β) (
   rw [key i le_rfl, hi]
 
 end stepDown
+
+section addTerm
+
+lemma addTerm_eq_meshingSum (γ k : V) : addTerm γ 0 k = meshingSum γ (addTerm 0 0 k) := by
+  rcases eq_or_ne k 0 with (rfl | hk)
+  · simp
+  rw [addTerm_zero_left hk]
+  induction γ using ISigma1.sigma1_order_induction
+  · definability
+  case ind γ ih =>
+    rcases eq_or_ne γ 0 with (rfl | hγ)
+    · simp [addTerm_zero_left hk]
+    rcases eq_or_ne (tail γ) 0 with (ht | ht)
+    · by_cases he : exponent γ = 0
+      · rw [addTerm_of_exponent_eq hk hγ ht he,
+          meshingSum_of_exponent_eq hγ ht (oadd_ne_zero _ _ _) (by simpa using he),
+          coefficient_oadd _ _ hk, he]
+        simp
+      · rw [addTerm_of_exponent_ne hk hγ ht he,
+          meshingSum_of_exponent_ne hγ ht (by simpa using he)]
+    · rw [addTerm_of_tail_ne_zero hk ht, meshingSum_of_tail_ne_zero ht, ih _ (tail_lt hγ)]
+
+lemma meshes_addTerm_zero_zero (α k : V) : Meshes α (addTerm 0 0 k) := by
+  rcases eq_or_ne k 0 with (rfl | hk)
+  · simp [Meshes]
+  unfold Meshes
+  rw [addTerm_zero_left hk, exponent_oadd]
+  rcases eq_or_ne (lastExponent α) 0 with (h | h)
+  · simp [h]
+  · simp [zero_lt h]
+
+lemma nf_addTerm_zero (hα : NF α) (k : V) : NF (addTerm α 0 k) := by
+  rw [addTerm_eq_meshingSum]
+  exact nf_meshingSum hα (nf_addTerm_zero_zero k) (meshes_addTerm_zero_zero α k)
+
+lemma stepDown_addTerm_succ (hα : NF α) (j m : V) :
+    stepDown m (addTerm α 0 (j + 1)) = addTerm α 0 j := by
+  rw [← addTerm_add_one, stepDown, fundamentalSequence_addTerm_zero (nf_addTerm_zero hα j)
+    (by simpa [addTerm_add_one] using nf_addTerm_zero hα (j + 1)) m, pi₂_pair]
+
+lemma stepDown_oadd_addTerm_succ (hα : NF α) (hk : k ≠ 0) (j m : V) :
+    stepDown m (oadd (addTerm α 0 (j + 1)) k 0) =
+      oaddPred (addTerm α 0 (j + 1)) k (oadd (addTerm α 0 j) (m + 1) 0) := by
+  have he : π₁ (fundamentalSequence m (addTerm α 0 (j + 1))) = 1 := by
+    rw [← addTerm_add_one, fundamentalSequence_addTerm_zero (nf_addTerm_zero hα j)
+      (by simpa [addTerm_add_one] using nf_addTerm_zero hα (j + 1)) m, pi₁_pair]
+  rw [stepDown_oadd_of_succ hk he, stepDown_addTerm_succ hα]
+
+lemma nf_addTerm_zero_left (he : NF e) (n : V) : NF (addTerm 0 e n) := by
+  rcases eq_or_ne n 0 with (rfl | hn)
+  · simp [nf_zero]
+  · simp [addTerm_zero_left hn, nf_oadd_iff, he, nf_zero]
+
+lemma meshingSum_addTerm_zero_left (P M N : V) :
+    meshingSum (addTerm 0 P M) (addTerm 0 P N) = addTerm 0 P (M + N) := by
+  rcases eq_or_ne M 0 with (rfl | hM)
+  · simp
+  rcases eq_or_ne N 0 with (rfl | hN)
+  · simp
+  rw [addTerm_zero_left hM, addTerm_zero_left hN,
+    addTerm_zero_left (add_pos_of_pos_of_nonneg (pos_iff_ne_zero.mpr hM) zero_le).ne',
+    meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) (oadd_ne_zero _ _ _) (by simp),
+    coefficient_oadd _ _ hM, coefficient_oadd _ _ hN]
+  simp
+
+lemma meshes_addTerm_zero_left (P M N : V) : Meshes (addTerm 0 P M) (addTerm 0 P N) := by
+  rcases eq_or_ne M 0 with (rfl | hM)
+  · simp [Meshes]
+  rcases eq_or_ne N 0 with (rfl | hN)
+  · simp [Meshes]
+  unfold Meshes
+  rw [addTerm_zero_left hM, addTerm_zero_left hN, lastExponent_of_tail_eq_zero (tail_oadd _ _ _)]
+  simp
+
+end addTerm
 
 end OrdinalNotation
 

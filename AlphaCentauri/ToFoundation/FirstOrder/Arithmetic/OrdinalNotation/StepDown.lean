@@ -71,6 +71,15 @@ lemma stepDown_oadd_of_limit (hk : k ≠ 0) (he : π₁ fundamentalSequence n e 
   rw [stepDown, fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (by simp)]
   simp [coefficient_oadd _ _ hk, he, stepDown]
 
+lemma stepDown_one (n : V) : stepDown n (oadd 0 1 0 : V) = 0 := by
+  rw [stepDown_oadd_zero_zero one_ne_zero, oaddPred_one]
+
+lemma stepDown_omega (n : V) : stepDown n (oadd (oadd 0 1 0) 1 0 : V) = oadd 0 (n + 1) 0 := by
+  have he : π₁ (fundamentalSequence n (oadd 0 1 0 : V)) = 1 := by
+    rw [fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (tail_oadd _ _ _)]
+    simp [fundamentalSequence_zero]
+  rw [stepDown_oadd_of_succ one_ne_zero he, oaddPred_one, stepDown_one]
+
 end stepDown
 
 section stepDownIterate

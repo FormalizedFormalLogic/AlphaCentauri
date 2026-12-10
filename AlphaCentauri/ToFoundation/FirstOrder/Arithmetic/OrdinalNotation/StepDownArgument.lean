@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Vec
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.MeshingSum
 
 /-!
@@ -39,20 +40,6 @@ noncomputable def add (α s : V) : V := 2 ∷ ⟪α, s⟫
 /-- The step-down argument $\omega^s$.
 - [Fre15, Definition 2.1] -/
 noncomputable def omegaPow (s : V) : V := 3 ∷ s
-
-lemma sndIdx_lt (hc : c ≠ 0) : sndIdx c < c := by
-  obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left hc
-  simp
-
-lemma pi₁_sndIdx_lt (hc : c ≠ 0) : π₁ (sndIdx c) < c :=
-  lt_of_le_of_lt (pi₁_le_self _) (sndIdx_lt hc)
-
-lemma pi₂_sndIdx_lt (hc : c ≠ 0) : π₂ (sndIdx c) < c :=
-  lt_of_le_of_lt (pi₂_le_self _) (sndIdx_lt hc)
-
-lemma fstIdx_zero : fstIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (fstIdx_le_self 0)
-
-lemma sndIdx_zero : sndIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (sndIdx_le_self 0)
 
 @[simp]
 lemma lt_composition_left (s t : V) : s < composition s t :=
@@ -559,11 +546,6 @@ lemma Shows.mono (h : Shows s α k β) (hk : k ≤ k') : Shows s α k' β := by
 
 lemma Shows.nf_top (h : Shows s α k β) : NF β := h.2.2.2 ▸ h.1.nf_top
 
-lemma Shows.nf_bottom (h : Shows s α k β) : NF α := by
-  obtain ⟨i, hi⟩ := h.stepsDown
-  rw [← hi]
-  exact (h.nf_top.stepDownIterate k i).1
-
 /-- The bottom of a step-down argument is at most its top.
 - [Fre15, Lemma 2.2] -/
 lemma Shows.eq_or_lt (h : Shows s α k β) : α = β ∨ Lt α β := h.stepsDown.eq_or_lt h.nf_top
@@ -593,66 +575,6 @@ lemma Shows.omegaPow (h : Shows s α k β) : Shows (omegaPow s) (oadd α 1 0) k 
 end shows
 
 section construction
-
-lemma stepDown_one (n : V) : stepDown n (oadd 0 1 0 : V) = 0 := by
-  rw [stepDown_oadd_zero_zero one_ne_zero, oaddPred_one]
-
-lemma stepDown_omega (n : V) : stepDown n (oadd (oadd 0 1 0) 1 0 : V) = oadd 0 (n + 1) 0 := by
-  have he : π₁ (fundamentalSequence n (oadd 0 1 0 : V)) = 1 := by
-    rw [fundamentalSequence_of_tail_eq_zero (oadd_ne_zero _ _ _) (tail_oadd _ _ _)]
-    simp [fundamentalSequence_zero]
-  rw [stepDown_oadd_of_succ one_ne_zero he, oaddPred_one, stepDown_one]
-
-lemma nf_one : NF (oadd 0 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
-
-lemma nf_omega : NF (oadd (oadd 0 1 0) 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
-
-lemma one_lt_of_ne (hk : k ≠ 0) (h : k ≠ 1) : 1 < k :=
-  lt_of_le_of_ne (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk)) (Ne.symm h)
-
-lemma oadd_one_zero_lt (hk : k ≠ 0) (h : k ≠ 1 ∨ β ≠ 0) (e : V) : oadd e 1 0 < oadd e k β := by
-  simp only [oadd, adjoin_def, tsub_self, add_lt_add_iff_right]
-  apply pair_lt_pair_right
-  rcases h with (h | h)
-  · exact lt_of_lt_of_le (pair_lt_pair_left (tsub_pos_of_lt (one_lt_of_ne hk h)) 0)
-      (pair_le_pair_right _ (by simp))
-  · exact lt_of_lt_of_le (pair_lt_pair_right 0 (pos_iff_ne_zero.mpr h))
-      (pair_le_pair_left (by simp) β)
-
-lemma oaddPred_lt (hk : k ≠ 0) (e β : V) : oaddPred e k β < oadd e k β := by
-  rcases eq_or_ne k 1 with (rfl | h)
-  · simpa [oaddPred_one] using tail_lt (oadd_ne_zero e 1 β)
-  · rw [oaddPred_of_ne_one h]
-    simp only [oadd, adjoin_def, add_lt_add_iff_right]
-    apply pair_lt_pair_right
-    apply pair_lt_pair_left
-    apply tsub_lt_self
-    · exact tsub_pos_of_lt (one_lt_of_ne hk h)
-    · exact one_pos
-
-lemma meshes_oadd_one_oaddPred (hβ : β = 0 ∨ Lt (exponent β) e) (k : V) :
-    Meshes (oadd e 1 0) (oaddPred e k β) := by
-  unfold Meshes
-  rw [lastExponent_of_tail_eq_zero (tail_oadd _ _ _), exponent_oadd]
-  rcases eq_or_ne k 1 with (rfl | h)
-  · rw [oaddPred_one]
-    rcases hβ with (hβ | hβ)
-    · exact Or.inr (Or.inl hβ)
-    · exact Or.inr (Or.inr (Or.inl hβ))
-  · simp [oaddPred_of_ne_one h]
-
-lemma meshingSum_oadd_one_oaddPred (hk : k ≠ 0) (h : k ≠ 1 ∨ β ≠ 0)
-    (hβ : β = 0 ∨ Lt (exponent β) e) : meshingSum (oadd e 1 0) (oaddPred e k β) = oadd e k β := by
-  rcases eq_or_ne k 1 with (rfl | hk₁)
-  · have hβ₀ := h.resolve_left (by simp)
-    rw [oaddPred_one, meshingSum_of_exponent_ne (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
-      (by simpa using (hβ.resolve_left hβ₀).ne.symm)]
-    simp
-  · have hk' : k - 1 ≠ 0 := (tsub_pos_of_lt (one_lt_of_ne hk hk₁)).ne'
-    rw [oaddPred_of_ne_one hk₁, meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
-      (oadd_ne_zero _ _ _) (by simp), coefficient_oadd _ _ one_ne_zero, coefficient_oadd _ _ hk',
-      add_tsub_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk))]
-    simp
 
 /-- The step-down argument $\mathrm{Id}^\alpha$ from `α` to itself.
 - [Fre15, Lemma 2.3] -/

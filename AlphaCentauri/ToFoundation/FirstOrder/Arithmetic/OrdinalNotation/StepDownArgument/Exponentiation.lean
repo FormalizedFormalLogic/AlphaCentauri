@@ -22,81 +22,6 @@ namespace OrdinalNotation
 
 variable {α β γ P s : V} {c d j k m n p q p' q' M N : V}
 
-section addTerm
-
-lemma addTerm_eq_meshingSum (γ k : V) : addTerm γ 0 k = meshingSum γ (addTerm 0 0 k) := by
-  rcases eq_or_ne k 0 with (rfl | hk)
-  · simp
-  rw [addTerm_zero_left hk]
-  induction γ using ISigma1.sigma1_order_induction
-  · definability
-  case ind γ ih =>
-    rcases eq_or_ne γ 0 with (rfl | hγ)
-    · simp [addTerm_zero_left hk]
-    rcases eq_or_ne (tail γ) 0 with (ht | ht)
-    · by_cases he : exponent γ = 0
-      · rw [addTerm_of_exponent_eq hk hγ ht he,
-          meshingSum_of_exponent_eq hγ ht (oadd_ne_zero _ _ _) (by simpa using he),
-          coefficient_oadd _ _ hk, he]
-        simp
-      · rw [addTerm_of_exponent_ne hk hγ ht he,
-          meshingSum_of_exponent_ne hγ ht (by simpa using he)]
-    · rw [addTerm_of_tail_ne_zero hk ht, meshingSum_of_tail_ne_zero ht, ih _ (tail_lt hγ)]
-
-lemma meshes_addTerm_zero_zero (α k : V) : Meshes α (addTerm 0 0 k) := by
-  rcases eq_or_ne k 0 with (rfl | hk)
-  · simp [Meshes]
-  unfold Meshes
-  rw [addTerm_zero_left hk, exponent_oadd]
-  rcases eq_or_ne (lastExponent α) 0 with (h | h)
-  · simp [h]
-  · simp [zero_lt h]
-
-lemma nf_addTerm_zero (hα : NF α) (k : V) : NF (addTerm α 0 k) := by
-  rw [addTerm_eq_meshingSum]
-  exact nf_meshingSum hα (nf_addTerm_zero_zero k) (meshes_addTerm_zero_zero α k)
-
-lemma stepDown_addTerm_succ (hα : NF α) (j m : V) :
-    stepDown m (addTerm α 0 (j + 1)) = addTerm α 0 j := by
-  rw [← addTerm_add_one, stepDown, fundamentalSequence_addTerm_zero (nf_addTerm_zero hα j)
-    (by simpa [addTerm_add_one] using nf_addTerm_zero hα (j + 1)) m, pi₂_pair]
-
-lemma stepDown_oadd_addTerm_succ (hα : NF α) (hk : k ≠ 0) (j m : V) :
-    stepDown m (oadd (addTerm α 0 (j + 1)) k 0) =
-      oaddPred (addTerm α 0 (j + 1)) k (oadd (addTerm α 0 j) (m + 1) 0) := by
-  have he : π₁ (fundamentalSequence m (addTerm α 0 (j + 1))) = 1 := by
-    rw [← addTerm_add_one, fundamentalSequence_addTerm_zero (nf_addTerm_zero hα j)
-      (by simpa [addTerm_add_one] using nf_addTerm_zero hα (j + 1)) m, pi₁_pair]
-  rw [stepDown_oadd_of_succ hk he, stepDown_addTerm_succ hα]
-
-lemma nf_addTerm_zero_left (hP : NF P) (n : V) : NF (addTerm 0 P n) := by
-  rcases eq_or_ne n 0 with (rfl | hn)
-  · simp [nf_zero]
-  · simp [addTerm_zero_left hn, nf_oadd_iff, hP, nf_zero]
-
-lemma meshingSum_addTerm_zero_left (P M N : V) :
-    meshingSum (addTerm 0 P M) (addTerm 0 P N) = addTerm 0 P (M + N) := by
-  rcases eq_or_ne M 0 with (rfl | hM)
-  · simp
-  rcases eq_or_ne N 0 with (rfl | hN)
-  · simp
-  rw [addTerm_zero_left hM, addTerm_zero_left hN,
-    addTerm_zero_left (add_pos_of_pos_of_nonneg (pos_iff_ne_zero.mpr hM) zero_le).ne',
-    meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) (oadd_ne_zero _ _ _) (by simp),
-    coefficient_oadd _ _ hM, coefficient_oadd _ _ hN]
-  simp
-
-lemma meshes_addTerm_zero_left (P M N : V) : Meshes (addTerm 0 P M) (addTerm 0 P N) := by
-  rcases eq_or_ne M 0 with (rfl | hM)
-  · simp [Meshes]
-  rcases eq_or_ne N 0 with (rfl | hN)
-  · simp [Meshes]
-  unfold Meshes
-  rw [addTerm_zero_left hM, addTerm_zero_left hN, lastExponent_of_tail_eq_zero (tail_oadd _ _ _)]
-  simp
-
-end addTerm
-
 section omegaMulAdd
 
 /-- The code of $\omega \cdot p + q$. -/
@@ -176,13 +101,6 @@ lemma finitePart_omegaMulAdd (p q : V) : finitePart (omegaMulAdd p q) = q := by
 lemma omegaMulAdd_injective (h : omegaMulAdd p q = omegaMulAdd p' q') : p = p' ∧ q = q' :=
   ⟨by simpa using congrArg omegaCoefficient h, by simpa using congrArg finitePart h⟩
 
-lemma nf_omegaMulAdd (p q : V) : NF (omegaMulAdd p q) :=
-  nf_addTerm_zero (nf_addTerm_zero_left StepDownArgument.nf_one p) q
-
-lemma stepDown_omegaMulAdd_succ (p q n : V) :
-    stepDown n (omegaMulAdd p (q + 1)) = omegaMulAdd p q :=
-  stepDown_addTerm_succ (nf_addTerm_zero_left StepDownArgument.nf_one p) q n
-
 lemma stepDown_omegaMulAdd_zero (p n : V) :
     stepDown n (omegaMulAdd (p + 1) 0) = omegaMulAdd p (n + 1) := by
   have h := stepDown_oadd_addTerm_succ (nf_zero (V := V)) (k := p + 1) (by simp) 0 n
@@ -192,42 +110,6 @@ lemma stepDown_omegaMulAdd_zero (p n : V) :
   · simp [oaddPred_one, addTerm_zero_left]
   · rw [oaddPred_of_ne_one (by simpa using hp), add_tsub_cancel_right, omegaMulAdd_of_ne_zero hp,
       addTerm_zero_left (by simp)]
-
-lemma stepsDown_omegaMulAdd (h : StepsDown k (omegaMulAdd p q) γ) :
-    ∃ p' q', γ = omegaMulAdd p' q' ∧ (p' = p ∧ q' ≤ q ∨ p' < p ∧ q' ≤ k + 1) := by
-  obtain ⟨i, rfl⟩ := h
-  induction i using ISigma1.sigma1_succ_induction
-  · definability
-  case zero =>
-    use p, q
-    simp
-  case succ i ih =>
-    obtain ⟨p', q', e, h⟩ := ih
-    rw [stepDownIterate_succ, e]
-    rcases eq_or_ne q' 0 with (rfl | hq)
-    · rcases eq_or_ne p' 0 with (rfl | hp)
-      · use 0, 0
-        constructor
-        · simp [stepDown_zero]
-        · rcases eq_or_ne p 0 with (rfl | hp)
-          · simp
-          · exact Or.inr ⟨pos_iff_ne_zero.mpr hp, zero_le⟩
-      · obtain ⟨p'', rfl⟩ : ∃ p'', p' = p'' + 1 :=
-          ⟨p' - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hp))).symm⟩
-        use p'', k + 1
-        rw [stepDown_omegaMulAdd_zero]
-        refine ⟨rfl, Or.inr ⟨lt_of_lt_of_le (lt_add_one p'') ?_, le_rfl⟩⟩
-        rcases h with (⟨h, -⟩ | ⟨h, -⟩)
-        · exact h.le
-        · exact h.le
-    · obtain ⟨q'', rfl⟩ : ∃ q'', q' = q'' + 1 :=
-        ⟨q' - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hq))).symm⟩
-      use p', q''
-      rw [stepDown_omegaMulAdd_succ]
-      refine ⟨rfl, ?_⟩
-      rcases h with (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
-      · exact Or.inl ⟨h₁, le_trans (by simp) h₂⟩
-      · exact Or.inr ⟨h₁, le_trans (by simp) h₂⟩
 
 /-- The code of $3^\alpha$ for a code `α` of $\omega \cdot p + q$, namely $\omega^p \cdot 3^q$.
 - [Fre15, Lemma 2.3] -/
@@ -251,8 +133,40 @@ namespace StepDownArgument
 $\omega \cdot p' + q'$ with either $p' = p$ and $q' \le q$, or $p' < p$ and $q' \le k + 1$.
 - [Fre15, Lemma 2.2] -/
 lemma Shows.exists_omegaMulAdd (h : Shows s γ k (omegaMulAdd p q)) :
-    ∃ p' q', γ = omegaMulAdd p' q' ∧ (p' = p ∧ q' ≤ q ∨ p' < p ∧ q' ≤ k + 1) :=
-  stepsDown_omegaMulAdd h.stepsDown
+    ∃ p' q', γ = omegaMulAdd p' q' ∧ (p' = p ∧ q' ≤ q ∨ p' < p ∧ q' ≤ k + 1) := by
+  obtain ⟨i, rfl⟩ := h.stepsDown
+  clear h
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    use p, q
+    simp
+  case succ i ih =>
+    obtain ⟨p', q', e, h⟩ := ih
+    rw [stepDownIterate_succ, e]
+    rcases eq_or_ne q' 0 with (rfl | hq)
+    · rcases eq_or_ne p' 0 with (rfl | hp)
+      · use 0, 0
+        and_intros
+        · simp [stepDown_zero]
+        · rcases eq_or_ne p 0 with (rfl | hp)
+          · simp
+          · exact Or.inr ⟨pos_iff_ne_zero.mpr hp, zero_le⟩
+      · obtain ⟨p'', rfl⟩ : ∃ p'', p' = p'' + 1 :=
+          ⟨p' - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hp))).symm⟩
+        use p'', k + 1
+        and_intros
+        · exact stepDown_omegaMulAdd_zero p'' k
+        · right
+          use lt_of_lt_of_le (lt_add_one p'') (h.elim (·.1.le) (·.1.le))
+    · obtain ⟨q'', rfl⟩ : ∃ q'', q' = q'' + 1 :=
+        ⟨q' - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hq))).symm⟩
+      use p', q''
+      and_intros
+      · exact stepDown_addTerm_succ (nf_addTerm_zero_left nf_one p') q'' k
+      · rcases h with (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
+        · exact Or.inl ⟨h₁, le_trans (by simp) h₂⟩
+        · exact Or.inr ⟨h₁, le_trans (by simp) h₂⟩
 
 /-- The step-down argument $\omega^P \cdot M + s_0^{\omega^P \cdot (N - M)}$ from
 $\omega^P \cdot N$ to $\omega^P \cdot M$. -/
@@ -307,14 +221,6 @@ lemma shows_toFinite (hP : NF P) (hd : d = 1 ∨ d = 2) (hm : d ≤ m) :
       · simpa [coefficient_oadd _ _ hm₀] using lt_of_lt_of_le one_lt_two hm
       · simp [zero_lt hP₀]
     simpa [toFinite, addTerm_zero_left] using shows_toTwo hnf hlt
-
-lemma threePow_mul_add_le (hcd : c + d ≤ 3) (q : V) :
-    threePow q * c + d ≤ threePow (q + 1) := calc
-  threePow q * c + d ≤ threePow q * c + threePow q * d :=
-    add_le_add le_rfl (le_mul_of_one_le_left zero_le (one_le_threePow q))
-  _ = threePow q * (c + d) := (mul_add _ _ _).symm
-  _ ≤ threePow q * 3 := mul_le_mul_of_nonneg_left hcd zero_le
-  _ = threePow (q + 1) := by rw [threePow_succ, mul_comm]
 
 /-- The step-down argument built by `threePowLift` from the decoded ordinals
 $\omega \cdot p + q$ and $\omega \cdot p' + q'$. -/

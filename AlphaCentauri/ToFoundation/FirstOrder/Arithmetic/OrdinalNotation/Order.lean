@@ -444,6 +444,10 @@ lemma exists_eq_quote_ofNat_of_lt {c : ℕ} (hd : NF d) (h : Lt d ⌜ONote.ofNat
     · rw [quote_ofNat_succ, ← oadd_exponent_coefficient_tail hd₀, hde, hm, hdt]
   · simp at h₂
 
+lemma nf_one : NF (oadd 0 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
+lemma nf_omega : NF (oadd (oadd 0 1 0) 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
 end normalForm
 
 section fundamentalSequence
@@ -458,6 +462,28 @@ lemma sub_one_ne_zero_of_coefficient (h : coefficient c ≠ 1) : coefficient c -
   have := coefficient_pos c
   have : coefficient c ≤ 1 := by simpa using h'
   exact h (le_antisymm this (pos_iff_one_le.mp (coefficient_pos c)))
+
+lemma oadd_one_zero_lt (hn : n ≠ 0) (h : n ≠ 1 ∨ a ≠ 0) (e : V) : oadd e 1 0 < oadd e n a := by
+  simp only [oadd, adjoin_def, tsub_self, add_lt_add_iff_right]
+  apply pair_lt_pair_right
+  rcases h with (h | h)
+  · have hn₁ : 1 < n := lt_of_le_of_ne (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hn)) (Ne.symm h)
+    exact lt_of_lt_of_le (pair_lt_pair_left (tsub_pos_of_lt hn₁) 0)
+      (pair_le_pair_right _ (by simp))
+  · exact lt_of_lt_of_le (pair_lt_pair_right 0 (pos_iff_ne_zero.mpr h))
+      (pair_le_pair_left (by simp) a)
+
+lemma oaddPred_lt (hn : n ≠ 0) (e a : V) : oaddPred e n a < oadd e n a := by
+  rcases eq_or_ne n 1 with (rfl | h)
+  · simpa [oaddPred_one] using tail_lt (oadd_ne_zero e 1 a)
+  · rw [oaddPred_of_ne_one h]
+    simp only [oadd, adjoin_def, add_lt_add_iff_right]
+    apply pair_lt_pair_right
+    apply pair_lt_pair_left
+    apply tsub_lt_self
+    · exact tsub_pos_of_lt (lt_of_le_of_ne (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hn))
+        (Ne.symm h))
+    · exact one_pos
 
 lemma fundamentalSequence_zero (x : V) : fundamentalSequence x (0 : V) = ⟪0, 0⟫ := by
   rw [fundamentalSequence_eq]

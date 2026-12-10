@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 
 /-!
-# Concatenation of coded lists in models of $\mathsf{I}\Sigma_1$
+# Coded lists in models of $\mathsf{I}\Sigma_1$
 -/
 
 @[expose] public section
@@ -54,5 +54,25 @@ lemma vecAppend_singleton (x r : V) : vecAppend ?[x] r = x ∷ r := by
 
 lemma vecAppend_eq_zero_iff {v r : V} : vecAppend v r = 0 ↔ v = 0 ∧ r = 0 := by
   rcases nil_or_adjoin v with (rfl | ⟨x, v, rfl⟩) <;> simp
+
+section adjoin
+
+variable {c : V}
+
+lemma sndIdx_lt (hc : c ≠ 0) : sndIdx c < c := by
+  obtain ⟨x, v, rfl⟩ := (nil_or_adjoin c).resolve_left hc
+  simp
+
+lemma pi₁_sndIdx_lt (hc : c ≠ 0) : π₁ (sndIdx c) < c :=
+  lt_of_le_of_lt (pi₁_le_self _) (sndIdx_lt hc)
+
+lemma pi₂_sndIdx_lt (hc : c ≠ 0) : π₂ (sndIdx c) < c :=
+  lt_of_le_of_lt (pi₂_le_self _) (sndIdx_lt hc)
+
+lemma fstIdx_zero : fstIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (fstIdx_le_self 0)
+
+lemma sndIdx_zero : sndIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (sndIdx_le_self 0)
+
+end adjoin
 
 end FFL.FirstOrder.Arithmetic

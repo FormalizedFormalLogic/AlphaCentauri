@@ -604,6 +604,21 @@ lemma omegaTower_NF {a : ONote} (ha : a.NF) (c : ℕ) : (omegaTower c a).NF := b
   | zero => simpa using ha
   | succ c ih => rw [omegaTower_succ]; exact @NF.oadd_zero _ _ ih
 
+lemma omegaTower_monotone (a : ONote) : Monotone (omegaTower · a) := by
+  apply monotone_nat_of_le_succ
+  intro c
+  rw [omegaTower_succ, le_def]
+  simpa using right_le_opow (omegaTower c a).repr one_lt_omega0
+
+lemma exists_fundamentalSequence_omegaTower_eq_inr (n : ℕ) :
+    ∃ s, fundamentalSequence (omegaTower (n + 1) 1) = Sum.inr s := by
+  induction n with
+  | zero => exact ⟨_, fundamentalSequence_omega_pow_succ (o := 1) (a := 0) rfl⟩
+  | succ n ih =>
+    obtain ⟨s, hs⟩ := ih
+    rw [omegaTower_succ]
+    exact ⟨_, fundamentalSequence_omega_pow_limit hs⟩
+
 /-- The **diagonal tower**: `0, 1, ω, ω^ω, …`. -/
 def tower (i : ℕ) : ONote := omegaTower i 0
 
@@ -645,6 +660,55 @@ theorem tower_cofinal (o : ONote) (h : o.NF) : ∃ k, o < tower k :=
 
 end Norm
 
+/-! ### Comparison across indices -/
+
+section Comparison
+
+variable {o β γ : ONote} {c m x : ℕ}
+
+lemma fastGrowing_le_of_le (hβ : β.NF) (hγ : γ.NF) (h : β ≤ γ) (hx : 1 ≤ x) (hnorm : norm β ≤ x) :
+    fastGrowing β x ≤ fastGrowing γ x := by
+  rcases (le_def.mp h).lt_or_eq with h | h
+  · exact fastGrowing_le_of_reaches hx (reaches_of_lt γ hγ β hβ (lt_def.mpr h) hnorm)
+  · have := hβ
+    have := hγ
+    rw [repr_inj.mp h]
+
+lemma add_le_fastGrowing_iterate (o : ONote) (hx : 1 ≤ x) (c : ℕ) :
+    x + c ≤ (fastGrowing o)^[c] x := by
+  induction c with
+  | zero => simp
+  | succ c ih =>
+    rw [Function.iterate_succ_apply']
+    have := lt_fastGrowing o (n := (fastGrowing o)^[c] x) (by omega)
+    omega
+
+lemma fastGrowing_iterate_le_osucc (ho : o.NF) (hm : m ≤ x) :
+    (fastGrowing o)^[m] x ≤ fastGrowing (osucc o) x := by
+  rw [fastGrowing_succ _ (fundamentalSequence_osucc ho)]
+  exact Function.monotone_iterate_of_id_le (id_le_fastGrowing o) hm x
+
+lemma fastGrowing_add_le_osucc (ho : o.NF) (hx : c + 1 ≤ x) :
+    fastGrowing o (x + c) ≤ fastGrowing (osucc o) x :=
+  calc fastGrowing o (x + c)
+      ≤ fastGrowing o ((fastGrowing o)^[c] x) :=
+        fastGrowing_monotone o (add_le_fastGrowing_iterate o (by omega) c)
+    _ = (fastGrowing o)^[c + 1] x := (Function.iterate_succ_apply' _ _ _).symm
+    _ ≤ fastGrowing (osucc o) x := fastGrowing_iterate_le_osucc ho hx
+
+theorem fastGrowing_lt_of_lt_of_isSuccLimit (ho : o.NF) (hlim : Order.IsSuccLimit o.repr)
+    (hβ : β.NF) (h : β < o) (hx : norm β < x) (h2 : 2 ≤ x) :
+    fastGrowing β x < fastGrowing o x := by
+  have hlt : osucc β < o := by
+    rw [lt_def, repr_osucc hβ, ← Order.succ_eq_add_one]
+    exact hlim.succ_lt (lt_def.1 h)
+  calc fastGrowing β x
+      < fastGrowing (osucc β) x := fastGrowing_lt_succ_index (fundamentalSequence_osucc hβ) h2
+    _ ≤ fastGrowing o x :=
+        fastGrowing_le_of_le (osucc_NF hβ) ho hlt.le (by omega) (norm_osucc_le.trans (by omega))
+
+end Comparison
+
 /-! ### Domination by `fastGrowingε₀`
 
 Every fixed level `fastGrowing o` is eventually strictly dominated by the diagonal
@@ -655,28 +719,13 @@ private lemma fastGrowingε₀_eq (i : ℕ) : fastGrowingε₀ i = fastGrowing (
 theorem fastGrowing_lt_of_lt_tower {o : ONote} (ho : o.NF) (n : ℕ)
     (hn : norm o < n) (h2 : 2 ≤ n) (h : o < tower n) :
     fastGrowing o n < fastGrowing (tower n) n := by
-  -- `tower n` is a limit ordinal for `n ≥ 2`: `repr (tower n) = ω^(repr (tower (n-1)))`
-  -- with `tower (n-1) > 0`, so `ω^·` is a limit.
-  have hlimit : Order.IsSuccLimit (tower n).repr := by
-    obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
-    rw [repr_tower_succ]
-    refine isSuccLimit_opow_left isSuccLimit_omega0 ?_
-    have hpos : (0 : ONote) < tower j :=
-      tower_zero ▸ tower_strictMono (show (0 : ℕ) < j by omega)
-    rw [← repr_zero]; exact (lt_def.1 hpos).ne'
-  -- Reach the *successor* of `o`, then take one strict successor step.
-  have hNF : (osucc o).NF := osucc_NF ho
-  have hlt : osucc o < tower n := by
-    rw [lt_def, repr_osucc ho, ← Order.succ_eq_add_one]
-    exact hlimit.succ_lt (lt_def.1 h)
-  have hnorm : norm (osucc o) ≤ n := le_trans norm_osucc_le (by omega)
-  have hreach : Reaches n (tower n) (osucc o) :=
-    reaches_of_lt (tower n) (tower_NF n) (osucc o) hNF hlt hnorm
-  have hle : fastGrowing (osucc o) n ≤ fastGrowing (tower n) n :=
-    fastGrowing_le_of_reaches (le_trans one_le_two h2) hreach
-  have hstrict : fastGrowing o n < fastGrowing (osucc o) n :=
-    fastGrowing_lt_succ_index (fundamentalSequence_osucc ho) h2
-  exact lt_of_lt_of_le hstrict hle
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
+  have hpos : (0 : ONote) < tower j := tower_zero ▸ tower_strictMono (show (0 : ℕ) < j by omega)
+  apply fastGrowing_lt_of_lt_of_isSuccLimit (tower_NF _) _ ho h hn h2
+  rw [repr_tower_succ]
+  apply isSuccLimit_opow_left isSuccLimit_omega0
+  rw [← repr_zero]
+  exact (lt_def.1 hpos).ne'
 
 theorem fastGrowing_lt_fastGrowingε₀ (o : ONote) (ho : o.NF) :
     ∃ N, ∀ n ≥ N, fastGrowing o n < fastGrowingε₀ n := by

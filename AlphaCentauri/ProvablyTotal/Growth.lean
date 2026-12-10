@@ -58,4 +58,22 @@ axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n k : ℕ) (hn : 1 
     (𝗜𝚺 n ∪ 𝗜ᶠ 𝚷 (n + 1)).provablyTotalFunctions k =
       ONote.extendedGrzegorczyk (ONote.omegaTower (n + 1) 2) k
 
+/-- The provably total functions of $\mathsf{I}\Sigma_n$, for `n ≥ 1`, are the extended
+Grzegorczyk class at `ω_n := ω_n(1)`.
+- [Som95, Lemma 4.2, Proposition 6.4, Corollary 6.6] -/
+axiom provablyTotalFunctions_ISigma (n k : ℕ) (hn : 1 ≤ n) :
+    (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
+
+/-- $F_{\omega_n}$ is not provably total in $\mathsf{I}\Sigma_n$, for `n ≥ 1`.
+- [Som95, Corollary 6.6] -/
+theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
+    ¬(𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing (ONote.omegaTower n 1) (v 0) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 (m + 1) := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le (by omega))
+  rw [ArithmeticTheory.provablyTotal_iff_isProvablyTotalFunction,
+    ← ArithmeticTheory.mem_provablyTotalFunctions,
+    provablyTotalFunctions_ISigma _ _ hn]
+  obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
+  exact ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
+
 end FFL.FirstOrder.Arithmetic

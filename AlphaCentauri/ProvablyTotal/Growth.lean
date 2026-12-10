@@ -63,8 +63,8 @@ axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n k : ℕ) (hn : 1 
 
 /-- For `1 ≤ n`, every function in `ONote.extendedGrzegorczyk (ONote.omegaTower n 1)` is
 `𝗜𝚺 n`-provably total.
-- [Som95, Proposition 5.1, Proposition 6.4] -/
-lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n k : ℕ) (hn : 1 ≤ n) :
+- [Som95, Corollary 6.6] -/
+lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
     ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k ⊆ (𝗜𝚺 n).provablyTotalFunctions k := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hle : 𝗜𝚺₁ ⪯ 𝗜𝚺 (m + 1) := ISigma_weakerThan_of_le hn
@@ -87,17 +87,17 @@ lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n k : ℕ) (hn :
 
 /-- For `1 ≤ n`, every `𝗜𝚺 n`-provably total function is in
 `ONote.extendedGrzegorczyk (ONote.omegaTower n 1)`.
-- [Som95, Lemma 4.2, Proposition 6.4, Corollary 6.6] -/
-axiom provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n k : ℕ) (hn : 1 ≤ n) :
+- [Som95, Corollary 6.6] -/
+axiom provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k ⊆ ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
 
 /-- The provably total functions of `𝗜𝚺 n`, for `1 ≤ n`, are the extended Grzegorczyk class
 `ONote.extendedGrzegorczyk (ONote.omegaTower n 1)`.
-- [Som95, Lemma 4.2, Proposition 5.1, Proposition 6.4, Corollary 6.6] -/
-theorem provablyTotalFunctions_ISigma (n k : ℕ) (hn : 1 ≤ n) :
+- [Som95, Corollary 6.6] -/
+theorem provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k = ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k :=
-  (provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk n k hn).antisymm
-    (extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma n k hn)
+  (provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk n hn).antisymm
+    (extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma n hn)
 
 /-- $F_{\omega_n}$ is not provably total in $\mathsf{I}\Sigma_n$, for $n \ge 1$.
 - [Som95, Corollary 6.6] -/
@@ -108,7 +108,7 @@ theorem not_provablyTotal_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
   intro h
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
   apply ONote.fastGrowing_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
-  apply provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk _ _ hn
+  apply provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk _ hn
   exact provablyTotal_iff_isProvablyTotalFunction.mp h
 
 end FFL.FirstOrder.Arithmetic

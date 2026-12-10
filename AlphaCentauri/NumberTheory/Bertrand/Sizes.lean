@@ -24,43 +24,44 @@ namespace Bertrand
 
 variable (n : V)
 
-/-- The exponent $s = \|n\|^2$. -/
+/-- The exponent `s = ‖n‖ * ‖n‖`. -/
 def exponent : V := ‖n‖ * ‖n‖
 
-/-- $\Lambda = s(\|n\| + 1) + 1$, which bounds the scaled lengths of the numbers up to $2n$. -/
+/-- The width `s * (‖n‖ + 1) + 1`, which bounds the scaled lengths of the numbers up to `2 * n`. -/
 def blockWidth : V := exponent n * (‖n‖ + 1) + 1
 
-/-- $x = \lfloor 2n / 3 \rfloor$: under the failure of Bertrand's postulate, no prime power above
-`x` contributes to $\binom{2n}{n}$ except the proper prime powers in $(n, 2n]$. -/
+/-- The cutoff `x = 2 * n / 3`: under the failure of Bertrand's postulate, no prime power above
+`x` contributes to `(2 * n).choose n` except the proper prime powers in `(n, 2 * n]`. -/
 def cutoff : V := 2 * n / 3
 
-/-- The number $R = \|x\|$ of Chebyshev bands. -/
+/-- The number `R = ‖x‖` of Chebyshev bands. -/
 def bandCount : V := ‖cutoff n‖
 
-/-- $u_r = \lfloor x / 2^r \rfloor$. -/
+/-- The size `x / 2 ^ r` of the `r`-th Chebyshev band. -/
 def bandSize (r : V) : V := cutoff n / bexp (2 * cutoff n + 1) r
 
-/-- $w = s + \|n\| + 1$, the size per number of a band. -/
+/-- The size `s + ‖n‖ + 1` per number of a band. -/
 def bandUnit : V := exponent n + ‖n‖ + 1
 
-/-- $z = (2R + 2) n \Lambda$, the size of the boxes of the positions that are carried along. -/
+/-- The size `(2 * R + 2) * n * Λ` of the boxes of the positions that are carried
+along. -/
 def lowerSize : V := (2 * bandCount n + 2) * n * blockWidth n
 
-/-- $a = (2n - 1)s$. -/
+/-- The excess `(2 * n - 1) * s`. -/
 def upperExcess : V := (2 * n - 1) * exponent n
 
-/-- $b$, the size of the box of the errors and of the Chebyshev bands. -/
+/-- The excess `b`, the size of the box of the errors and of the Chebyshev bands. -/
 def targetExcess : V :=
   blockWidth n + 2 * n * (‖n‖ + 1) + (√(2 * n) + 1) * blockWidth n +
     2 * cutoff n * bandUnit n + 2 * bandCount n * bandUnit n
 
-/-- $K = 16 (\|n\| + 1)^2$. -/
+/-- The ratio `K = 16 * (‖n‖ + 1) ^ 2`. -/
 def ratio : V := 16 * (‖n‖ + 1) * (‖n‖ + 1)
 
-/-- The block width $B$ for the powers $k^s$, $k \le 4n$. -/
+/-- The block width `B` for the powers `k ^ s`, `k ≤ 4 * n`. -/
 def powerBound : V := (n ⨳ n) ⨳ (2 * (2 * n))
 
-/-- A number of length at least $K$. -/
+/-- A number of length at least `K`. -/
 def lengthBound : V := ((2 * n) ⨳ (2 * n)) ⨳ ((2 * n) ⨳ (2 * n))
 
 variable {n}
@@ -224,8 +225,8 @@ private lemma ratio_exponent_term_le (hK : K = 16 * L * L) (hn : 1632 ≤ n) :
   _ ≤ L * L * s * n := by gcongr; exact le_trans (by norm_cast) hn
   _ = L * L * n * s := by grind
 
-/-- The sizes of the injection, over abstract values of $L = \|n\| + 1$, $s = \|n\|^2$,
-$K = 16 L^2$, $x = \lfloor 2n / 3 \rfloor$, $R = \|x\|$ and $a = (2n - 1) s$. -/
+/-- The sizes of the injection, over abstract values of `L = ‖n‖ + 1`, `s = ‖n‖ ^ 2`,
+`K = 16 * L ^ 2`, `x = 2 * n / 3`, `R = ‖x‖` and `a = (2 * n - 1) * s`. -/
 private lemma size_inequality_aux (hK : K = 16 * L * L) (hL : 409 ≤ L) (hg : 28 ≤ g)
     (hG : 7 * L * (g + 2) ≤ n) (hRL : R + 1 ≤ L) (hLs : 204 * L ≤ s) (hLL : L * L ≤ 2 * s)
     (hΛ : s * L + 1 ≤ 2 * s * L) (h3x : 3 * x ≤ 2 * n) (ha : a + s = 2 * n * s) :

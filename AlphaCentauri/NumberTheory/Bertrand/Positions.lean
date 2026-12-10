@@ -6,9 +6,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Prime
 
 /-!
-# Positions in the factorizations of $1, \dots, m$
+# Positions in the factorizations of the numbers up to `m`
 
-Positions in the prime-power factorizations of $1, \dots, m$ and injections between them.
+Positions in the prime-power factorizations of `1, …, m` and injections between them.
 -/
 
 @[expose] public section
@@ -27,7 +27,7 @@ namespace Bertrand
 
 variable (B s : V)
 
-/-- $\|y^s\| - 1$, which approximates $s \log_2 y$. -/
+/-- The length `‖y ^ s‖ - 1`, which approximates `s * log₂ y`. -/
 def scaledLength (y : V) : V := ‖bpow B y s‖ - 1
 
 instance : 𝚺ᴬ₀.DefinableFunction₁ (scaledLength B s) := by
@@ -107,20 +107,20 @@ end scaledLength
 
 variable (B s)
 
-/-- $\{(k, y) : 1 \le k \le m, y < \lambda(k)\}$. -/
+/-- `{(k, y) | 1 ≤ k ∧ k ≤ m ∧ y < scaledLength B s k}`. -/
 def Bits (m w : V) : Prop :=
   ∃ k ≤ w, ∃ y ≤ w, w = ⟪k, y⟫ ∧ 0 < k ∧ k ≤ m ∧ y < scaledLength B s k
 
-/-- $\{(k, P, o) : 1 \le k \le m, P \mid k, P \text{ a power of the prime } p, o < \lambda(p)\}$. -/
+/-- `{(k, P, o) | 1 ≤ k ∧ k ≤ m ∧ P ∣ k ∧ o < scaledLength B s p}`, where `P` is a power of a
+prime `p`. -/
 def Level (m w : V) : Prop :=
   ∃ k ≤ w, ∃ P ≤ w, ∃ o ≤ w, w = ⟪k, P, o⟫ ∧ 0 < k ∧ k ≤ m ∧ P ∣ k ∧
     ∃ p ≤ P, IsPrimePower p P ∧ o < scaledLength B s p
 
-/-- $\{(k, i) : 1 \le k \le m, i < \|k\|\}$. -/
+/-- `{(k, i) | 1 ≤ k ∧ k ≤ m ∧ i < ‖k‖}`. -/
 def Top (m w : V) : Prop := ∃ k ≤ w, ∃ i ≤ w, w = ⟪k, i⟫ ∧ 0 < k ∧ k ≤ m ∧ i < ‖k‖
 
-/-- $\{(P, o) : P \text{ a power of the prime } p, \lfloor 2m / P \rfloor \text{ odd},
-o < \lambda(p)\}$. -/
+/-- `{(P, o) | 2 * m / P % 2 = 1 ∧ o < scaledLength B s p}`, where `P` is a power of a prime `p`. -/
 def Kummer (m w : V) : Prop :=
   ∃ P ≤ w, ∃ o ≤ w, w = ⟪P, o⟫ ∧ 2 * m / P % 2 = 1 ∧
     ∃ p ≤ P, IsPrimePower p P ∧ o < scaledLength B s p
@@ -144,14 +144,14 @@ lemma definable_kummer : 𝚺ᴬ₀.DefinableRel (Kummer B s) := by
   unfold Kummer
   definability
 
-/-- $(k, P, o) \mapsto (k, \lambda(k^{(P - 1)}) + o)$: the level `P` of `k` occupies the
-positions of $k^s$ from $\lambda(k^{(P - 1)})$ on. -/
+/-- `(k, P, o) ↦ (k, scaledLength B s (divisorUpTo k (P - 1)) + o)`: the level `P` of `k`
+occupies the positions of `k ^ s` from `scaledLength B s (divisorUpTo k (P - 1))` on. -/
 def LevelToBits (w v : V) : Prop :=
   ∃ k ≤ w, ∃ P ≤ w, ∃ o ≤ w, w = ⟪k, P, o⟫ ∧
     v = ⟪k, scaledLength B s (divisorUpTo k (P - 1)) + o⟫
 
-/-- The position `y` of $k^s$ lies in the level `T + 1` of `k`; it goes to that level if its
-offset is below $\lambda(p)$, and to `Top` otherwise. -/
+/-- The position `y` of `k ^ s` lies in the level `T + 1` of `k`; it goes to that level if its
+offset is below `scaledLength B s p`, and to `Top` otherwise. -/
 def BitsToLevel (t₀ t₁ w v : V) : Prop :=
   ∃ k ≤ w, ∃ y ≤ w, w = ⟪k, y⟫ ∧ ∃ T < k,
     scaledLength B s (divisorUpTo k T) ≤ y ∧ y < scaledLength B s (divisorUpTo k (T + 1)) ∧
@@ -162,9 +162,9 @@ def BitsToLevel (t₀ t₁ w v : V) : Prop :=
           scaledLength B s p ≤ y - scaledLength B s (divisorUpTo k T)) ∧
         v = ⟪t₁, ⟪k, ‖divisorUpTo k T‖⟫⟫))
 
-/-- Legendre's matching: the multiples $qP \le m$ stay, the multiples $qP \in (m, 2m]$ with
-$q \le 2 \lfloor m / P \rfloor$ go to $(q - \lfloor m / P \rfloor) P$, and the last one, if
-$\lfloor 2m / P \rfloor$ is odd, goes to `Kummer`. -/
+/-- Legendre's matching: the multiples `q * P ≤ m` stay, the multiples `q * P ∈ (m, 2 * m]` with
+`q ≤ 2 * (m / P)` go to `(q - m / P) * P`, and the last one, if `2 * m / P` is odd, goes to
+`Kummer`. -/
 def LegendreDown (m t₀ t₁ t₂ w v : V) : Prop :=
   ∃ k ≤ w, ∃ P ≤ w, ∃ o ≤ w, w = ⟪k, P, o⟫ ∧
     ((k ≤ m ∧ v = ⟪t₀, w⟫) ∨
@@ -177,9 +177,10 @@ def LegendreUp (m t₀ t₁ t₂ u v : V) : Prop :=
     (π₁ u = t₁ ∧ ∃ k ≤ u, ∃ P ≤ u, ∃ o ≤ u, π₂ u = ⟪k, P, o⟫ ∧ v = ⟪k + m / P * P, P, o⟫) ∨
     (π₁ u = t₂ ∧ ∃ P ≤ u, ∃ o ≤ u, π₂ u = ⟪P, o⟫ ∧ v = ⟪2 * m / P * P, P, o⟫)
 
-/-- $\lambda(2j) = \lambda(j) + s$ and $\lambda(2j - 1) \le \lambda(j) + s$: the positions of
-$2j$ and $2j - 1$ below $\lambda(j)$ go to two copies of $(j, y)$, the others to numbers below
-$2ms$. -/
+/-- `scaledLength B s (2 * j) = scaledLength B s j + s` and
+`scaledLength B s (2 * j - 1) ≤ scaledLength B s j + s`: the positions of `2 * j` and `2 * j - 1`
+below `scaledLength B s j` go to two copies of `(j, y)`, the others to numbers below
+`2 * m * s`. -/
 def DoubleUp (m t₀ t₁ t₂ w v : V) : Prop :=
   ∃ k ≤ w, ∃ y ≤ w, w = ⟪k, y⟫ ∧
     ((k % 2 = 0 ∧ y < scaledLength B s (k / 2) ∧ v = ⟪t₀, ⟪k / 2, y⟫⟫) ∨
@@ -189,8 +190,9 @@ def DoubleUp (m t₀ t₁ t₂ w v : V) : Prop :=
       (k % 2 = 1 ∧ scaledLength B s (k / 2 + 1) ≤ y ∧
         v = ⟪t₂, m * s + k / 2 * s + (y - scaledLength B s (k / 2 + 1))⟫))
 
-/-- The two copies of $(j, y)$ go to $(2j, y)$ and $(2j + 1, y)$ (the last one to a number below
-$\lambda(m)$), and $qs + t$ goes to the position $\lambda(j) + t$ of $2j$ or of $2j + 1$. -/
+/-- The two copies of `(j, y)` go to `(2 * j, y)` and `(2 * j + 1, y)` (the last one to a number
+below `scaledLength B s m`), and `q * s + t` goes to the position `scaledLength B s j + t` of
+`2 * j` or of `2 * j + 1`. -/
 def DoubleDown (m t₀ t₁ t₂ t₃ t₄ u v : V) : Prop :=
   (π₁ u = t₀ ∧ ∃ k ≤ u, ∃ y ≤ u, π₂ u = ⟪k, y⟫ ∧ v = ⟪t₃, ⟪2 * k, y⟫⟫) ∨
     (π₁ u = t₁ ∧ ∃ k ≤ u, ∃ y ≤ u, π₂ u = ⟪k, y⟫ ∧

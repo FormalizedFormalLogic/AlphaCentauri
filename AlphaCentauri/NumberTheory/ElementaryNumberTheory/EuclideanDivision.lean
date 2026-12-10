@@ -5,9 +5,9 @@ public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Functions
 public import Mathlib.Tactic.Ring
 
 /-!
-# Euclidean division in $\mathsf{PA}^-$
+# Euclidean division in `𝗣𝗔⁻`
 
-Euclidean division over $\mathsf{PA}^-$.
+Euclidean division over `𝗣𝗔⁻`.
 
 - [Kat26b]
 - [Vis26]

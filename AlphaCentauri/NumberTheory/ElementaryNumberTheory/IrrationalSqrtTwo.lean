@@ -6,9 +6,9 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.LinearCombination
 
 /-!
-# Irrationality of $\sqrt{2}$ over $\mathsf{IOpen}$
+# Irrationality of `√2` over `𝗜𝗢𝗽𝗲𝗻`
 
-The irrationality of $\sqrt{2}$ over $\mathsf{IOpen}$.
+The irrationality of `√2` over `𝗜𝗢𝗽𝗲𝗻`.
 
 - [She64]
 - [DAq05]
@@ -22,10 +22,10 @@ namespace FFL.FirstOrder
 
 open Polynomial Semiformula
 
-/-- The irrationality of $\sqrt{2}$: $x^2 = 2 y^2$ implies $y = 0$. -/
+/-- The irrationality of `√2`: `x ^ 2 = 2 * y ^ 2` implies `y = 0`. -/
 def Arithmetic.irrationalSqrtTwo : ArithmeticSentence := “∀ x y, x * x = 2 * (y * y) → y = 0”
 
-/-- $\mathsf{IOpen}$ does not prove the irrationality of $\sqrt{2}$.
+/-- `𝗜𝗢𝗽𝗲𝗻` does not prove the irrationality of `√2`.
 - [She64]
 - [DAq05, §2]
 - [Wil78] -/
@@ -88,7 +88,7 @@ lemma false_of_mul_self_eq_two_mul_of_bezout {x y : V} (hbez : V↓[ℒₒᵣ] �
   have h₄ : (1 + t * (2 * a)) % 2 = 0 := mod_eq_zero_iff_dvd.mpr ⟨s * b, by grind⟩
   simp [mod_add_remove_right_of_dvd (b := t * (2 * a)) (m := 2) ⟨t * a, by grind⟩ (by simp)] at h₄
 
-/-- $\mathsf{IOpen} + \mathrm{Bez}$ proves the irrationality of $\sqrt{2}$.
+/-- `insert bezout 𝗜𝗢𝗽𝗲𝗻` proves the irrationality of `√2`.
 - [DAq05, §2]
 - [Smi92b, Theorem 1.14] -/
 theorem provable_irrationalSqrtTwo_IOpen_bezout :
@@ -106,7 +106,7 @@ theorem provable_irrationalSqrtTwo_IOpen_bezout :
   exact false_of_mul_self_eq_two_mul_of_bezout
     (models_of_mem (T := insert bezout 𝗜𝗢𝗽𝗲𝗻) (Set.mem_insert _ _)) hy h
 
-/-- $\mathsf{IOpen}$ is strictly weaker than $\mathsf{IOpen} + \mathrm{Bez}$.
+/-- `𝗜𝗢𝗽𝗲𝗻` is strictly weaker than `insert bezout 𝗜𝗢𝗽𝗲𝗻`.
 - [DAq05, §2]
 - [Smi92b, Theorem 1.14] -/
 theorem IOpen_strictlyWeakerThan_IOpen_bezout : 𝗜𝗢𝗽𝗲𝗻 ⪱ insert bezout 𝗜𝗢𝗽𝗲𝗻 := by

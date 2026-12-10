@@ -8,7 +8,7 @@ public import Mathlib.SetTheory.Ordinal.Veblen
 /-!
 # ε₀-completeness of CNF notations
 
-Surjectivity of the representation of Cantor normal forms onto $\varepsilon_0$.
+Surjectivity of the representation of Cantor normal forms onto `ε₀`.
 -/
 
 @[expose] public section

@@ -854,6 +854,17 @@ Sve91:
   serial-number:
     doi: "10.1007/BF00370385"
 
+Ten59:
+  type: Article
+  title: Non-archimedean models for arithmetic
+  author: "Tennenbaum, Stanley"
+  date: 1959
+  page-range: 270
+  parent:
+    type: Periodical
+    title: Notices of the American Mathematical Society
+    volume: 6
+
 Tha05:
   type: Article
   title: "A note on Δ₁ induction and Σ₁ collection"

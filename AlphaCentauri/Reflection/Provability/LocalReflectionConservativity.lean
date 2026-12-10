@@ -2,6 +2,8 @@ module
 
 public import AlphaCentauri.Reflection.Provability.IteratedConsistency
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.FiniteLocalReflection
+public import Foundation.FirstOrder.Incompleteness.Reflection.IteratedConsistency
+public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
 
 /-!
 # Conservativity of local reflection
@@ -69,6 +71,22 @@ theorem provable_iterCon_of_provable_localReflection_instances {n : ℕ}
       ⨀ by_axm (Set.mem_union_right _ rfl)
   exact (weakerThan_iterCon (m + 1)).pbl (by cl_prover [h₁, h₂] : T ⊢ ∼𝔅^[m + 1] ⊥ 🡒 π) ⨀ h₃
 
+lemma iterCon_weakerThan_localReflection (n : ℕ) : T.iterCon n ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
+  have : 𝗜𝚺₁ ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
+    (inferInstance : 𝗜𝚺₁ ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left)
+  have hU : T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
+    rintro _ ⟨σ, -, rfl⟩
+    exact by_axm (Set.mem_union_right _ ⟨σ, trivial, rfl⟩)
+  induction n with
+  | zero => exact WeakerThan.ofSubset Set.subset_union_left
+  | succ n ih =>
+    apply WeakerThan.ofAxm!
+    rintro φ (hφ | rfl)
+    · exact ih.pbl (by_axm hφ)
+    · exact C_of_E_mpr
+        (WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n))
+        ⨀ provable_neg_iterate_standardProvability_bot hU (n + 1)
+
 /-- `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` and `⋃ₙ Tₙ` prove the same $\Pi_1$ sentences.
 - [AB05, Theorem 30] -/
 theorem provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
@@ -88,27 +106,46 @@ theorem provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].H
     obtain ⟨i, rfl⟩ := List.mem_iff_get.mp (Finset.mem_toList.mpr hσ)
     exact left_Conj₂_intro (List.mem_ofFn.mpr ⟨i, hφ i⟩)
   · rintro ⟨n, h⟩
-    have : 𝗜𝚺₁ ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
-      (inferInstance : 𝗜𝚺₁ ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left)
-    have hU : T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
-      rintro _ ⟨σ, -, rfl⟩
-      exact by_axm (Set.mem_union_right _ ⟨σ, trivial, rfl⟩)
-    suffices T.iterCon n ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T from this.pbl h
-    clear h
-    induction n with
-    | zero => exact WeakerThan.ofSubset Set.subset_union_left
-    | succ n ih =>
-      apply WeakerThan.ofAxm!
-      rintro φ (hφ | rfl)
-      · exact ih.pbl (by_axm hφ)
-      · exact C_of_E_mpr
-          (WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n))
-          ⨀ provable_neg_iterate_standardProvability_bot hU (n + 1)
+    exact (iterCon_weakerThan_localReflection n).pbl h
+
+lemma union_range_iterCon_consistent_equiv_Conω :
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ≊ T ∪ T.Conω := by
+  have h (n : ℕ) {S : ArithmeticTheory} (hS : T ⪯ S) :
+      S ⊢ (T.iterCon n).consistent.val 🡘 T.standardProvability.conItr (n + 1) :=
+    have : 𝗜𝚺₁ ⪯ S := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hS
+    WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n)
+  apply Equiv.antisymm
+  constructor
+  · apply WeakerThan.ofAxm!
+    rintro φ (hφ | ⟨n, rfl⟩)
+    · exact by_axm (Set.mem_union_left _ hφ)
+    · exact C_of_E_mpr (h n (WeakerThan.ofSubset Set.subset_union_left))
+        ⨀ by_axm (Set.mem_union_right _ ⟨n + 1, rfl⟩)
+  · apply WeakerThan.ofAxm!
+    rintro φ (hφ | ⟨_ | n, rfl⟩)
+    · exact by_axm (Set.mem_union_left _ hφ)
+    · simp [ProvabilityAbstraction.Provability.conItr]
+    · exact C_of_E_mp (h n (WeakerThan.ofSubset Set.subset_union_left))
+        ⨀ by_axm (Set.mem_union_right _ ⟨n, rfl⟩)
 
 /-- For a $\Sigma_1$-sound `T`, the extension of `T` by all iterated consistency statements
 `Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T`.
 - [Lin97, Theorem 4(a)] -/
-axiom iterCon_strictlyWeakerThan_localReflection [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
-    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T
+theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
+  have h₁ : T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
+    apply WeakerThan.ofAxm!
+    rintro φ (hφ | ⟨n, rfl⟩)
+    · exact by_axm (Set.mem_union_left _ hφ)
+    · exact (iterCon_weakerThan_localReflection (n + 1)).pbl (by_axm (Set.mem_union_right _ rfl))
+  obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_turingOmega (T := T)
+  constructor
+  · exact h₁
+  · intro h
+    apply not_provable_localReflectionOn_union (n := 0) (Γ := 𝚷) hU
+      (union_range_iterCon_consistent_equiv_Conω.trans e) (Consistent.of_le inferInstance h₁)
+    intro σ hσ
+    exact h.pbl <| by_axm <| Set.mem_union_right _ <|
+      T.standardProvability.localReflectionOn_mono (Γ' := fun _ ↦ True) (fun _ _ ↦ trivial) hσ
 
 end FFL.FirstOrder.Arithmetic

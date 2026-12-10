@@ -15,8 +15,7 @@ Injections between coded sets, and the pigeonhole principle for them.
 A relation `R` is an injection of a set `X` into `Y` if it relates every element of `X` to some
 element, relates elements of `X` only to elements of `Y`, and relates no two elements of `X` to the
 same one. Injections compose, combine over disjoint unions, and lift to tagged copies
-`{⟪t, x⟫ | x ∈ X}` and to indexed families
-`{⟪r, x⟫ | r < R, x ∈ X r}`.
+`Tagged t X` and to indexed families `Family N X`.
 -/
 
 namespace FFL.FirstOrder
@@ -99,13 +98,13 @@ def UntagMap (t : V) (R : V → V → Prop) (u v : V) : Prop := π₁ u = t ∧ 
 /-- `R`, landing in the tag-`t` copy. -/
 def TagOutMap (t : V) (R : V → V → Prop) (u v : V) : Prop := π₁ v = t ∧ R u (π₂ v)
 
-/-- The copy `{⟪t, x⟫ | x ∈ X}` of `X` with the tag `t`. -/
+/-- The copy of `X` with the tag `t`: the pairs `⟪t, x⟫` with `X x`. -/
 def Tagged (t : V) (X : V → Prop) (u : V) : Prop := π₁ u = t ∧ X (π₂ u)
 
 /-- `R` acting on the tag-`t` copy and landing in the tag-`t'` copy. -/
 def TagMap (t t' : V) (R : V → V → Prop) (u v : V) : Prop := π₁ u = t ∧ π₁ v = t' ∧ R (π₂ u) (π₂ v)
 
-/-- The indexed family `{⟪r, x⟫ | r < N, x ∈ X r}`. -/
+/-- The indexed family of the pairs `⟪r, x⟫` with `r < N` and `X r x`. -/
 def Family (N : V) (X : V → V → Prop) (u : V) : Prop := π₁ u < N ∧ X (π₁ u) (π₂ u)
 
 /-- `F r` acting on the `r`-th member of a family. -/
@@ -217,9 +216,10 @@ lemma family {F : V → V → V → Prop} (hF : 𝚺ᴬ₀.DefinableRel₃ F) {X
     (h : ∀ r < N, IsInj (F r) (X r) (Y r)) : Embeds (Family N X) (Family N Y) :=
   ⟨_, by unfold FamilyMap; definability, IsInj.family h⟩
 
-/-- An injection of `D` into `T` gives one of `[0, N)` into `[0, N')`, along a functional
-encoding `E` of `D` and an injective encoding `E'` of `T` in `[0, N')`, provided every number below
-`N` that encodes no element of `D` is below `N'` and encodes no element of `T`. -/
+/-- An injection of `D` into `T` gives one of the numbers below `N` into the numbers
+below `N'`, along a functional encoding `E` of `D` and an injective encoding `E'` of `T` below
+`N'`, provided every number below `N` that encodes no element of `D` is below `N'` and encodes no
+element of `T`. -/
 lemma extend {D T : V → Prop} {E E' : V → V → Prop} {N' c' : V}
     (hD : 𝚺ᴬ₀.DefinablePred D) (hE : 𝚺ᴬ₀.DefinableRel E) (hE' : 𝚺ᴬ₀.DefinableRel E')
     (h : Embeds D T) (hc : ∀ u, D u → u < c) (hc' : ∀ t, T t → t < c')
@@ -265,7 +265,7 @@ end
 
 /-! ## The pigeonhole principle in models of `𝗜𝚺 m`
 
-In a model of `𝗜𝚺 m`, `1 ≤ m`, no `𝚺 m`-definable relation is an injection of
+In a model of `𝗜𝚺 m`, `1 ≤ m`, no `𝚺ᴬ_[m]`-definable relation is an injection of
 `a + 1` into `a`.
 -/
 
@@ -354,7 +354,7 @@ private lemma not_isInjection (a w : V) : ¬IsInjection a w := by
 
 end
 
-/-- A `𝚺 m`-definable relation giving every `x < a + 1` some value below `a` gives two of
+/-- A `𝚺ᴬ_[m]`-definable relation giving every `x < a + 1` some value below `a` gives two of
 them a common value.
 - [HP98, Theorem I.1.41] -/
 theorem pigeonhole (hR : 𝚺ᴬ_[m].DefinableRel R) (a : V) (total : ∀ x < a + 1, ∃ y < a, R x y) :
@@ -377,7 +377,7 @@ end
 /-! ## The pigeonhole principle for coded injections
 
 Over a model of `𝗘𝗔`, a number coding a sequence of blocks of width `‖a‖` cannot code an
-injection of `{0, …, x}` into `{0, …, x - 1}` for `x ≤ a`.
+injection of the numbers `0, …, x` into the numbers `0, …, x - 1` for `x ≤ a`.
 -/
 
 noncomputable section

@@ -488,7 +488,7 @@ theorem prenexHierarchy_alt (h : BooleanCombination (ℬ[<, L].PrenexHierarchy �
   | and _ _ ih₁ ih₂ => exact ih₁.and ih₂
   | or _ _ ih₁ ih₂ => exact ih₁.or ih₂
 
-/-- `ℬ (𝚺 s) = ℬ (𝚷 s)`: a Boolean combination of prenex formulas of
+/-- A Boolean combination of prenex formulas of
 level `s` and polarity `Γ` is one of polarity `Γ.alt`, and conversely.
 - [Bek99, §2] -/
 theorem prenexHierarchy_alt_iff : BooleanCombination (ℬ[<, L].PrenexHierarchy Γ s) φ ↔

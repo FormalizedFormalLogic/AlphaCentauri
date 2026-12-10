@@ -148,9 +148,9 @@ lemma exists_natCast_of_length_le (j : ℕ) (h : ‖x‖ ≤ j) : ∃ k : ℕ, x
 
 end
 
-/-! ## Block-coded sequences over `𝗜𝚺₀ + 𝝮₁`
+/-! ## Block-coded sequences over `𝗜𝚺₀ ∪ 𝝮₁`
 
-Over a model of `𝗜𝚺₀ + 𝝮₁`, a number `S` codes a sequence of length `i` whose
+Over a model of `𝗜𝚺₀ ∪ 𝝮₁`, a number `S` codes a sequence of length `i` whose
 entries are the blocks of width `‖a‖` of `S` below `2 ^ (i * ‖a‖)`, read off by `Nuon.ext`. This
 file collects the facts about appending an entry and about determining a code by its entries.
 -/
@@ -312,10 +312,10 @@ lemma ext_mod_pow2 (hk : k ≤ ‖I‖) (hm : m < k) (hq : Exponential (k * ‖a
   rw [hqb, mod_add_div_mul_eq] at h
   exact h.symm
 
-/-! ## Bounded powers over `𝗜𝚺₀ + 𝝮₁`
+/-! ## Bounded powers over `𝗜𝚺₀ ∪ 𝝮₁`
 
-Over a model of `𝗜𝚺₀ + 𝝮₁`, `bpow B x k` is `x ^ k` whenever `k * ‖x‖ ≤ ‖B‖`:
-the value is read off from a number below `(B # B) ^ 2` whose blocks of width `‖B‖` list
+Over a model of `𝗜𝚺₀ ∪ 𝝮₁`, `bpow B x k` is `x ^ k` whenever `k * ‖x‖ ≤ ‖B‖`:
+the value is read off from a number below `(B ⨳ B) ^ 2` whose blocks of width `‖B‖` list
 the partial powers `x ^ 0, …, x ^ k`. The graph is `𝚺₀` in the parameter `B`.
 -/
 

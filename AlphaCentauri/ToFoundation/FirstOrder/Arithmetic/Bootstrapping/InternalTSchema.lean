@@ -708,6 +708,15 @@ lemma free_subst_qVec {w : V} (hw : IsSemitermVec ℒₒᵣ n 0 w)
   rw [free, shift_substs hq.isSemiformula hw.qVec, hq.shift_eq, termShift_qVec hw,
     substs1_subst_qVec hw.termShiftVec hq.isSemiformula (by simp)]
 
+lemma exists_exs_eq_subst_qqExs {w : V} (hw : IsSemitermVec ℒₒᵣ n 0 w)
+    (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
+    ∃ Φ : Semiformula V ℒₒᵣ 1, (∃¹ Φ).val = subst ℒₒᵣ w (^∃ q) ∧
+      Φ.free.val = subst ℒₒᵣ (^&0 ∷ termShiftVec ℒₒᵣ n w) q := by
+  have hΦ : IsSemiformula ℒₒᵣ ((1 : ℕ) : V) (subst ℒₒᵣ (qVec ℒₒᵣ w) q) := by
+    simpa using hq.isSemiformula.subst hw.qVec
+  use ⟨_, hΦ⟩
+  simp [substs_ex hq.isSemiformula.isUFormula, free_subst_qVec hw hq]
+
 lemma free_subst_qVec_fvarVec (hq : (ℒₒᵣ).IsSemisentence (n + 1) q) :
     free ℒₒᵣ (subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec n)) q) = subst ℒₒᵣ (fvarVec (n + 1)) q := by
   rw [free_subst_qVec (isSemitermVec_fvarVec n 0) hq, adjoin_termShiftVec_fvarVec]

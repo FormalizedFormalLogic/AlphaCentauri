@@ -4,7 +4,6 @@ public import AlphaCentauri.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.Bootstrapping.Proof.UniversalClosure
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormula
 public import Foundation.FirstOrder.Incompleteness.Consistency
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 
 /-!
 # Internal uniform $\Pi_1$ reflection from consistency
@@ -242,6 +241,36 @@ lemma subst_fvarVec_uniformReflectionMatrix (hq : (ℒₒᵣ).IsSemisentence k q
     termSubstVec_cons (by simp) hb.isUTerm, termSubstVec_fvarVec_bvarVec]
   rw [termSubstVec_cons₁ (by simp), termSubst_bvar, nth_fvarVec (k + 1) 0 (by simp),
     numeral_substs hf]
+
+lemma exists_exs_eq_subst_ssnumsCode (hw : IsSemitermVec ℒₒᵣ (k + 2) 0 w) :
+    ∃ Φ : Semiformula V ℒₒᵣ 1, (∃¹ Φ).val = subst ℒₒᵣ w (ssnumsCode k) ∧
+      Φ.free.val = subst ℒₒᵣ ?[numeral k, ^&0] ⌜lenDef.val⌝ ^⋏
+        (subst ℒₒᵣ (^&0 ∷ termShiftVec ℒₒᵣ (k + 2) w) (^⋀ ssnumsConjuncts k) ^⋏
+          subst ℒₒᵣ ?[termShift ℒₒᵣ w.[0], ^&0, termShift ℒₒᵣ w.[1]]
+            ⌜(substsGraph ℒₒᵣ).val⌝) := by
+  have hB := isSemisentence_ssnumsCode (V := V) k
+  rw [ssnumsCode, Language.IsSemisentence.exs_iff] at hB
+  obtain ⟨Φ, h₁, h₂⟩ := exists_exs_eq_subst_qqExs hw hB
+  use Φ
+  rw [h₂, ssnumsCode]
+  refine ⟨h₁, ?_⟩
+  rw [Language.IsSemisentence.and_iff, Language.IsSemisentence.and_iff] at hB
+  obtain ⟨hL, hC, hS⟩ := hB
+  have hρ : IsSemitermVec ℒₒᵣ (k + 2 + 1) 0 (^&0 ∷ termShiftVec ℒₒᵣ (k + 2) w) :=
+    hw.termShiftVec.adjoin (by simp)
+  have hlen : IsSemiformula ℒₒᵣ 2 (⌜lenDef.val⌝ : V) := by
+    simpa using (Language.IsSemisentence.quote (V := V) lenDef.val).isSemiformula
+  have hsg : IsSemiformula ℒₒᵣ 3 (⌜(substsGraph ℒₒᵣ).val⌝ : V) := by
+    simpa using (Language.IsSemisentence.quote (V := V) (substsGraph ℒₒᵣ).val).isSemiformula
+  have hv₂ : IsSemitermVec ℒₒᵣ 2 (k + 2 + 1) (?[numeral k, ^#0] : V) := by simp
+  have hv₃ : IsSemitermVec ℒₒᵣ 3 (k + 2 + 1) (?[^#1, ^#0, ^#2] : V) := by
+    simpa using lt_add_of_le_of_pos (le_add_self : (2 : V) ≤ k + 2) one_pos
+  rw [substs_and hL.isSemiformula.isUFormula
+      (IsSemiformula.and.mpr ⟨hC.isSemiformula, hS.isSemiformula⟩).isUFormula,
+    substs_and hC.isSemiformula.isUFormula hS.isSemiformula.isUFormula,
+    substs_substs hlen hρ hv₂, substs_substs hsg hρ hv₃]
+  simp [numeral_substs hρ, nth_termShiftVec hw.isUTerm,
+    nth_termShiftVec hw.isUTerm (lt_of_lt_of_le one_lt_two (le_add_self : (2 : V) ≤ k + 2))]
 
 end code
 

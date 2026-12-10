@@ -104,7 +104,7 @@ end
 
 variable [DecidableEq α]
 
-/-- The formulas `A` with $A ▷ \bigvee_{G ∈ S'} ¬G ∈ Γ$ for some finite $S' \subseteq S$. -/
+/-- The formulas `A` with `A ▷ (S'.image (∼·)).disj ∈ Γ` for some finite `S' ⊆ S`. -/
 def antecedents (Γ : MaximalConsistentTheory L) (S : FormulaSet α) : FormulaSet α :=
   {A | ∃ T : Finset (Formula α), ↑T ⊆ S ∧ A ▷ (T.image (∼·)).disj ∈ Γ}
 
@@ -116,7 +116,7 @@ def boxLabel (Γ : MaximalConsistentTheory L) (S : FormulaSet α) : FormulaSet �
   (fun A ↦ □(∼A)) '' Γ.antecedents S
 
 /-- `Δ` is an `S`-assuring successor of `Γ`: `∼A` and `□∼A` belong to `Δ` whenever
-$A ▷ \bigvee_{G ∈ S'} ¬G ∈ Γ$ for some finite $S' \subseteq S$.
+`A ▷ (S'.image (∼·)).disj ∈ Γ` for some finite `S' ⊆ S`.
 
 - [MV20, Definition 4]
 -/
@@ -270,7 +270,7 @@ private lemma consistent_of_not_mem_antecedents (h : B ∉ Γ.antecedents S) :
   have e₇ : ofILAxioms 𝔸 ⊢ Axioms.J2 B (B ⋏ □(∼B)) A := axiomJ2;
   exact h <| antecedents_of_rhd_mem (mem_of_theorem (by cl_prover [e₃, e₄, e₅, e₆, e₇])) hA
 
-/-- If $B ▷ \bigvee_{G ∈ S'} ¬G \notin Γ$ for every finite $S' \subseteq S$, then `Γ` has an
+/-- If `B ▷ (S'.image (∼·)).disj ∉ Γ` for every finite `S' ⊆ S`, then `Γ` has an
 `S`-assuring successor containing `B` and `□∼B`. -/
 lemma exists_assuringSuccessor (h : B ∉ Γ.antecedents S) :
     ∃ Δ, AssuringSuccessor S Γ Δ ∧ B ∈ Δ ∧ □(∼B) ∈ Δ := by

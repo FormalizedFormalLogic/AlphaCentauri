@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.Interpretability.Restriction
 public import AlphaCentauri.Model.Basic
 
-/-! # Local interpretability of $\mathsf{I}\Delta_0$ in $\mathsf{PA}^-$ -/
+/-! # Local interpretability of `𝗜𝚫₀` in `𝗣𝗔⁻` -/
 
 @[expose] public section
 
@@ -241,8 +241,8 @@ end
 
 namespace ISigma0
 
-/-- $\mathsf{PA}^-$ interprets $\mathsf{PA}^- + F$ for every finite set $F$ of axioms of
-$\mathsf{I}\Delta_0$.
+/-- `𝗣𝗔⁻` interprets `𝗣𝗔⁻ ∪ F` for every finite set `F` of axioms of
+`𝗜𝚫₀`.
 - [HP98, Lemma V.5.11] -/
 noncomputable abbrev interpretationOfFinite {F : ArithmeticTheory} (hF : F ⊆ 𝗜𝚺₀)
     (hfin : F.Finite) : 𝗣𝗔⁻ ⊳ 𝗣𝗔⁻ ∪ F :=

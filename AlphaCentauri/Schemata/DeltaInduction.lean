@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
 import AlphaCentauri.OpenProblem
 
-/-! # $\Delta$ induction schemes -/
+/-! # `𝚫` induction schemes -/
 
 @[expose] public section
 
@@ -28,13 +28,15 @@ abbrev IDeltaOnBroadHierarchy (s : ℕ) : ArithmeticTheory :=
 
 prefix:max "𝗜𝚫⁺ " => IDeltaOnBroadHierarchy
 
+notation "𝗜𝚫⁺₀" => IDeltaOnBroadHierarchy 0
+
 lemma IDelta_subset_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⊆ 𝗜𝚫⁺ s :=
   Set.union_subset_union_right _ (DeltaInductionScheme_subset (·.hierarchy))
 
 instance IDelta_weakerThan_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⪯ 𝗜𝚫⁺ s :=
   WeakerThan.ofSubset (IDelta_subset_IDeltaOnBroadHierarchy s)
 
-theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺ 0 ≊ 𝗜𝚺₀ := by
+theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺₀ ≊ 𝗜𝚺₀ := by
   apply Equiv.antisymm
   constructor
   · apply weakerThan_of_models.{0}
@@ -62,7 +64,7 @@ instance models_IDeltaOnBroadHierarchy (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜�
 
 /-! ## The `Δ` induction schemes between `𝗜𝚺 n` and `𝗕𝚺(n + 1)`
 
-A $\Delta_{n + 1}$ predicate of a model of `𝗕𝚺(n + 1)` obeys successor induction, also when it is
+A `𝚫ᴬ_[n + 1]` predicate of a model of `𝗕𝚺(n + 1)` obeys successor induction, also when it is
 defined by formulas of the broad hierarchy; whether `𝗜𝚫(n + 1)` proves `𝗕𝚺(n + 1)` is open.
 
 - [Sla04, §2.1]
@@ -92,8 +94,8 @@ theorem IDeltaOnBroadHierarchy_weakerThan_BSigma (n : ℕ) : 𝗜𝚫⁺(n + 1) 
   weakerThan_of_models.{0} _ _ fun V _ _ ↦
     models_IDeltaOnBroadHierarchy_of_models_BSigma_succ n V
 
-/-- Does $\mathsf{I}\Delta_{n + 1}$ prove $\mathsf{B}\Sigma_{n + 1}$ for every $n$? It holds once
-exponentiation is adjoined to $\mathsf{I}\Delta_0$.
+/-- Does `𝗜𝚫(n + 1)` prove `𝗕𝚺 (n + 1)` for every `n`? It holds once
+exponentiation is adjoined to `𝗜𝚺₀`.
 - [HP98, Remark after Theorem I.2.5]
 - [Sla04] -/
 open_problem BSigma_weakerThan_IDelta := ∀ n : ℕ, 𝗕𝚺(n + 1) ⪯ 𝗜𝚫(n + 1)

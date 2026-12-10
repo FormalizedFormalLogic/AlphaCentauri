@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Bit
 
 /-!
-# Relations that are $\Delta_0$ below every bound
+# Relations that are `𝚺ᴬ₀` below every bound
 
-Relations and functions that are $\Delta_0$ below every bound in models of $\mathsf{EA}$.
+Relations and functions that are `𝚺ᴬ₀` below every bound in models of `𝗘𝗔`.
 
 - [HP98, §V.3]
 -/
@@ -24,7 +24,7 @@ open Bounding
 variable {V : Type*} [ORingStructure V] {k l : ℕ} {f f' f'' g : (Fin k → V) → V}
   {u : Fin l → (Fin k → V) → V} {P : (Fin (k + 1) → V) → Prop}
 
-/-- `R` agrees, on the arguments below any given bound, with a $\Delta_0$ relation with
+/-- `R` agrees, on the arguments below any given bound, with a `𝚺ᴬ₀` relation with
 parameters. -/
 def LocallyDelta0 (R : (Fin k → V) → Prop) : Prop :=
   ∀ X : V, ∃ Q : (Fin k → V) → Prop, 𝚺ᴬ₀.Definable Q ∧ ∀ v, (∀ i, v i ≤ X) → (R v ↔ Q v)
@@ -33,7 +33,7 @@ abbrev LocallyDelta0Pred (P : V → Prop) : Prop := LocallyDelta0 (k := 1) fun v
 
 abbrev LocallyDelta0Rel (R : V → V → Prop) : Prop := LocallyDelta0 (k := 2) fun v ↦ R (v 0) (v 1)
 
-/-- `f` has a locally $\Delta_0$ graph and is bounded on every bounded set of arguments. -/
+/-- `f` has a locally `𝚺ᴬ₀` graph and is bounded on every bounded set of arguments. -/
 structure LocallyDelta0Function (f : (Fin k → V) → V) : Prop where
   graph : LocallyDelta0 (k := k + 1) fun v ↦ v 0 = f (v ·.succ)
   bounded : ∀ X : V, ∃ Y, ∀ v, (∀ i, v i ≤ X) → f v ≤ Y
@@ -87,7 +87,7 @@ lemma retraction {R : (Fin l → V) → Prop} (h : LocallyDelta0 R) (σ : Fin l 
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
-/-- Substitution of locally $\Delta_0$ functions into a locally $\Delta_0$ relation. -/
+/-- Substitution of locally `𝚺ᴬ₀` functions into a locally `𝚺ᴬ₀` relation. -/
 lemma comp {R : (Fin l → V) → Prop} {f : Fin l → (Fin k → V) → V} (h : LocallyDelta0 R)
     (hf : ∀ i, LocallyDelta0Function (f i)) :
     LocallyDelta0 fun v ↦ R fun i ↦ f i v := by
@@ -216,7 +216,7 @@ lemma comp₃ {g : V → V → V → V} (hg : LocallyDelta0Function (k := 3) fun
   hg.comp (f := ![f, f', f'']) <| Fin.forall_fin_succ.mpr ⟨hf, Fin.forall_fin_succ.mpr
     ⟨hf', Fin.forall_fin_succ.mpr ⟨hf'', finZeroElim⟩⟩⟩
 
-/-- Substitution of locally $\Delta_0$ functions for the variables of a locally $\Delta_0$
+/-- Substitution of locally `𝚺ᴬ₀` functions for the variables of a locally `𝚺ᴬ₀`
 function, one of them for the first variable. -/
 lemma comp_cons {g : (Fin (l + 1) → V) → V} (hg : LocallyDelta0Function g)
     (hf : LocallyDelta0Function f) (hu : ∀ j, LocallyDelta0Function (u j)) :
@@ -282,7 +282,7 @@ lemma lt (hf : LocallyDelta0Function f) (hf' : LocallyDelta0Function f') :
     LocallyDelta0 fun v ↦ f v < f' v :=
   (of_definable (R := fun w : Fin 2 → V ↦ w 0 < w 1) (by definability)).comp₂ hf hf'
 
-/-- Substitution of locally $\Delta_0$ functions for the variables of a locally $\Delta_0$
+/-- Substitution of locally `𝚺ᴬ₀` functions for the variables of a locally `𝚺ᴬ₀`
 relation, one of them for the first variable. -/
 lemma comp_cons {R : (Fin (l + 1) → V) → Prop} (h : LocallyDelta0 R) (hf : LocallyDelta0Function f)
     (hu : ∀ j, LocallyDelta0Function (u j)) : LocallyDelta0 fun v ↦ R (f v :> fun j ↦ u j v) :=
@@ -292,7 +292,7 @@ lemma comp_cons {R : (Fin (l + 1) → V) → Prop} (h : LocallyDelta0 R) (hf : L
     | succ j => simpa using hu j).of_iff fun v ↦ iff_of_eq <| congrArg R <| funext fun i ↦ by
       cases i using Fin.cases <;> simp
 
-/-- Substitution of locally $\Delta_0$ functions for the variables of a locally $\Delta_0$
+/-- Substitution of locally `𝚺ᴬ₀` functions for the variables of a locally `𝚺ᴬ₀`
 relation, two of them for the first two variables. -/
 lemma comp_cons₂ {R : (Fin (l + 2) → V) → Prop} (h : LocallyDelta0 R) (hf : LocallyDelta0Function f)
     (hf' : LocallyDelta0Function f') (hu : ∀ j, LocallyDelta0Function (u j)) :
@@ -309,7 +309,7 @@ lemma comp_cons₂ {R : (Fin (l + 2) → V) → Prop} (h : LocallyDelta0 R) (hf 
         · rename_i j
           cases j using Fin.cases <;> simp
 
-/-- Bounded existential quantification below a locally $\Delta_0$ function. -/
+/-- Bounded existential quantification below a locally `𝚺ᴬ₀` function. -/
 lemma bexs_le_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
     LocallyDelta0 fun v ↦ ∃ x ≤ f v, P (x :> v) := by
   have := (bexs_le h).comp (f := f :> fun i v ↦ v i) fun j ↦ by
@@ -324,7 +324,7 @@ lemma bexs_le_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
   apply iff_of_eq
   congr 1
 
-/-- Bounded universal quantification below a locally $\Delta_0$ function. -/
+/-- Bounded universal quantification below a locally `𝚺ᴬ₀` function. -/
 lemma ball_le_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
     LocallyDelta0 fun v ↦ ∀ x ≤ f v, P (x :> v) :=
   (bexs_le_function hf h.not).not.of_iff fun _ ↦ by simp
@@ -334,21 +334,21 @@ private lemma lt_function (hf : LocallyDelta0Function f) :
   ((LocallyDelta0.of_definable (R := fun w : Fin 2 → V ↦ w 0 < w 1) (by definability)).comp₂
     (LocallyDelta0Function.var 0) (hf.retraction Fin.succ)).of_iff fun v ↦ by simp
 
-/-- Bounded existential quantification strictly below a locally $\Delta_0$ function. -/
+/-- Bounded existential quantification strictly below a locally `𝚺ᴬ₀` function. -/
 lemma bexs_lt_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
     LocallyDelta0 fun v ↦ ∃ x < f v, P (x :> v) :=
   (bexs_le_function hf ((lt_function hf).and h)).of_iff fun v ↦
     ⟨fun ⟨x, hx, hP⟩ ↦ ⟨x, hx.le, by simpa using hx, hP⟩,
       fun ⟨x, _, hx, hP⟩ ↦ ⟨x, by simpa using hx, hP⟩⟩
 
-/-- Bounded universal quantification strictly below a locally $\Delta_0$ function. -/
+/-- Bounded universal quantification strictly below a locally `𝚺ᴬ₀` function. -/
 lemma ball_lt_function (hf : LocallyDelta0Function f) (h : LocallyDelta0 P) :
     LocallyDelta0 fun v ↦ ∀ x < f v, P (x :> v) :=
   (bexs_lt_function hf h.not).not.of_iff fun _ ↦ by simp
 
 end LocallyDelta0
 
-/-- A case distinction on a locally $\Delta_0$ condition. -/
+/-- A case distinction on a locally `𝚺ᴬ₀` condition. -/
 lemma LocallyDelta0Function.ite [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {Q : (Fin k → V) → Prop} [DecidablePred Q]
     (hQ : LocallyDelta0 Q) (hf : LocallyDelta0Function f) (hg : LocallyDelta0Function g) :
     LocallyDelta0Function fun v ↦ if Q v then f v else g v where
@@ -442,7 +442,7 @@ end induction
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {P : V → Prop}
 
-/-- Comprehension for a locally $\Delta_0$ predicate on `{0, …, a - 1}`. -/
+/-- Comprehension for a locally `𝚺ᴬ₀` predicate on `{0, …, a - 1}`. -/
 theorem LocallyDelta0Pred.finset_comprehension (hP : LocallyDelta0Pred P) (a : V) :
     ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by
   obtain ⟨Q, hQ, hPQ⟩ := hP a

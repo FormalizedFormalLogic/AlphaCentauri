@@ -4,7 +4,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Basic
 
 /-!
-# Codes of formulas in models of $\mathsf{EA}$
+# Codes of formulas in models of `𝗘𝗔`
 
 - [HP98, §V.3]
 -/
@@ -648,7 +648,7 @@ open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.UformulaRec1 (Blueprint)
 
 variable (V)
 
-/-- A recursion on formulas in a model of $\mathsf{EA}$. Under a quantifier the parameter
+/-- A recursion on formulas in a model of `𝗘𝗔`. Under a quantifier the parameter
 changes by `change`, whose iterates are `iter`, and the values are bounded by `bound`. -/
 structure Construction (φ : Blueprint) where
   rel (param k R v : V) : V
@@ -2271,7 +2271,7 @@ lemma IsSemiformula.case {P : V → V → Prop} {n p} (hp : IsSemiformula L n p)
   · exact hall _ _ h₁
   · exact hexs _ _ h₁
 
-/-- Structural induction on semiformulas for locally $\Delta_0$ predicates. -/
+/-- Structural induction on semiformulas for locally `𝚺ᴬ₀` predicates. -/
 lemma IsSemiformula.induction {P : V → V → Prop} (hP : LocallyDelta0Rel P)
     (hrel : ∀ n k r v, L.IsRel k r → IsSemitermVec L k n v → P n (^rel k r v))
     (hnrel : ∀ n k r v, L.IsRel k r → IsSemitermVec L k n v → P n (^nrel k r v))

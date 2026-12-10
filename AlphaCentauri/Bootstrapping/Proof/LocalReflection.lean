@@ -10,7 +10,7 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
 
 /-!
-# Uniform reflection in a model of $\mathsf{I}\Sigma_{k+1}$
+# Uniform reflection in a model of `𝗜𝚺 (k + 1)`
 
 ## References
 
@@ -51,7 +51,7 @@ private lemma exists_falseBlock_set (hT : AdmitsFalseBlockReplacement T V k) (d 
     obtain ⟨q, hq, hqa⟩ := hax p hp hpT
     exact ⟨q, hqa, (hR p q hq).1⟩
 
-/-- In a model of $\mathsf{I}\Sigma^+_{k+1}$, a prenex $\Pi_{k+3}$ formula holds of
+/-- In a model of `𝗜𝚺⁺(k + 1)`, a prenex `𝚷ᴬ_[k + 3]` formula holds of
 `v` if the internal `T`, each of whose axioms has a replacement by a false block, proves its
 instance by the numerals of `v`.
 - [HP98, Corollary I.4.34]
@@ -76,8 +76,8 @@ theorem models_of_provable_substNumerals [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1
     exact he ▸ isFalseBlock_substNumerals_exs le_rfl ρ (a :> v) ha
   · exact hAfb e he
 
-/-- In a model of $\mathsf{I}\Sigma^+_{k+1}$, the internal $\mathsf{I}\Sigma_n$ is consistent for
-$n \le k$.
+/-- In a model of `𝗜𝚺⁺(k + 1)`, the internal `𝗜𝚺 n` is consistent for
+`n ≤ k`.
 - [HP98, Corollary I.4.34] -/
 lemma consistent_ISigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1)] (hn : n ≤ k) :
     (𝗜𝚺 n).Consistent V := by

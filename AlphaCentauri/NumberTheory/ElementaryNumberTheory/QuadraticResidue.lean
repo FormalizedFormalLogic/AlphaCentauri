@@ -9,8 +9,8 @@ import AlphaCentauri.OpenProblem
 /-!
 # Quadratic residues in weak arithmetic
 
-Open questions on quadratic residues and on primes of the form $x^2 + ny^2$ over
-$\mathsf{I}\mathsf{E}_1$ and $\mathsf{I}\Delta_0$.
+Open questions on quadratic residues and on primes of the form `x ^ 2 + n * y ^ 2` over
+`𝗜𝗘₁` and `𝗜𝚺₀`.
 
 - [Smi93]
 - [BI91]
@@ -37,20 +37,20 @@ def negOneHasRoot (k : ℕ) : ArithmeticSemisentence 1 :=
 - [Smi93, §4] -/
 def squareAddMulSquare (n : ℕ) : ArithmeticSemisentence 1 := “q. ∃ x y, q = x * x + ↑n * y * y”
 
-/-- $(-1/q) = 1$ for every prime $q \equiv 1 \pmod 4$.
+/-- `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`.
 - [Smi93, Question 5.1] -/
 def quadraticResidueNegOne : ArithmeticSentence :=
   “∀ q, !isPrime q → (∃ k, q = 4 * k + 1) → !(negOneHasRoot 2) q”
 
-/-- Does $\mathsf{I}\mathsf{E}_1$ prove that $(-1/q) = 1$ for every prime $q \equiv 1 \pmod 4$?
+/-- Does `𝗜𝗘₁` prove that `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`?
 Jeřábek states that his proof of the supplementary laws of quadratic reciprocity can be formalized
-in $\mathsf{I}\mathsf{E}_1 + \mathrm{Count}_2(\nabla_1)$.
+in `𝗜𝗘₁` with counting for `∇₁` formulas.
 - [Smi93, Question 5.1]
 - [Jer21, Chapter 0, §2.2] -/
 open_problem provable_quadraticResidueNegOne_IE1 := 𝗜𝗘₁ ⊢ quadraticResidueNegOne
 
-/-- Does $\mathsf{I}\Delta_0$ prove that $(-1/q) = 1$ for every prime $q \equiv 1 \pmod 4$?
-$\mathsf{I}\Delta_0 + \Delta_0\mathrm{EQ}$ and $\mathsf{I}\Delta_0 + \mathrm{Count}_2(\Delta_0)$
+/-- Does `𝗜𝚺₀` prove that `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`?
+`𝗜𝚺₀` with equality of `𝚫ᴬ₀` definable sets and `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas
 prove it.
 - [Smi93, Question 5.1]
 - [BI91, Theorem 3.5]
@@ -58,8 +58,8 @@ prove it.
 open_problem provable_quadraticResidueNegOne_ISigma0 := 𝗜𝚺₀ ⊢ quadraticResidueNegOne
 
 /-- The converse of [Smi93, Theorem 3.11] for the odd prime `p`: for every odd
-prime $q \ne p$, $(q/p) = 1$ implies $(p/q) = 1$ unless $p \equiv q \equiv 3 \pmod 4$, in which
-case $(p/q) = -1$ implies $(q/p) = 1$.
+prime `q ≠ p`, `(q / p) = 1` implies `(p / q) = 1` unless `p ≡ 3 [MOD 4]` and
+`q ≡ 3 [MOD 4]`, in which case `(p / q) = -1` implies `(q / p) = 1`.
 - [Smi93, Theorem 3.11, Question 5.2] -/
 def quadraticReciprocityConverse (p : ℕ) : ArithmeticSentence :=
   “∀ q, !isPrime q → q ≠ 2 → q ≠ ↑p →
@@ -68,24 +68,24 @@ def quadraticReciprocityConverse (p : ℕ) : ArithmeticSentence :=
     (¬((∃ k, ↑p = 4 * k + 3) ∧ (∃ k, q = 4 * k + 3)) →
       !quadraticResidue q ↑p → !quadraticResidue ↑p q)”
 
-/-- Does $\mathsf{I}\mathsf{E}_1$ prove the converse of [Smi93, Theorem 3.11] for each standard odd
+/-- Does `𝗜𝗘₁` prove the converse of [Smi93, Theorem 3.11] for each standard odd
 prime `p`? It follows from quadratic reciprocity, and Jeřábek states that his proof of quadratic
 reciprocity and its supplementary laws can be formalized in
-$\mathsf{I}\mathsf{E}_1 + \mathrm{Count}_2(\nabla_1)$.
+`𝗜𝗘₁` with counting for `∇₁` formulas.
 - [Smi93, Theorem 3.11, Question 5.2]
 - [Jer21, Chapter 0, §2.2] -/
 open_problem provable_quadraticReciprocityConverse_IE1 :=
   ∀ p : ℕ, p.Prime → p ≠ 2 → 𝗜𝗘₁ ⊢ quadraticReciprocityConverse p
 
-/-- Does $\mathsf{I}\Delta_0$ prove the converse of [Smi93, Theorem 3.11] for each standard odd
-prime `p`? $\mathsf{I}\Delta_0 + \mathrm{Count}_2(\Delta_0)$ proves it.
+/-- Does `𝗜𝚺₀` prove the converse of [Smi93, Theorem 3.11] for each standard odd
+prime `p`? `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas proves it.
 - [Smi93, Theorem 3.11, Question 5.2]
 - [Jer10, Theorem 5.7] -/
 open_problem provable_quadraticReciprocityConverse_ISigma0 :=
   ∀ p : ℕ, p.Prime → p ≠ 2 → 𝗜𝚺₀ ⊢ quadraticReciprocityConverse p
 
-/-- Quadratic reciprocity: for distinct odd primes $p$ and $q$, $(p/q) = (q/p)$ unless
-$p \equiv q \equiv 3 \pmod 4$, in which case $(p/q) = -(q/p)$.
+/-- Quadratic reciprocity: for distinct odd primes `p` and `q`, `(p / q) = (q / p)` unless
+`p ≡ 3 [MOD 4]` and `q ≡ 3 [MOD 4]`, in which case `(p / q) = -(q / p)`.
 - [Smi93, Question 5.2] -/
 def quadraticReciprocity : ArithmeticSentence :=
   “∀ p q, !isPrime p → !isPrime q → p ≠ 2 → q ≠ 2 → p ≠ q →
@@ -94,40 +94,41 @@ def quadraticReciprocity : ArithmeticSentence :=
     (¬((∃ k, p = 4 * k + 3) ∧ (∃ k, q = 4 * k + 3)) →
       (!quadraticResidue p q ↔ !quadraticResidue q p))”
 
-/-- Does $\mathsf{I}\mathsf{E}_1$ prove quadratic reciprocity for arbitrary, possibly nonstandard,
-primes? $\mathsf{I}\Delta_0 + \mathrm{Count}_2(\Delta_0)$ proves it, and Jeřábek states that his
+/-- Does `𝗜𝗘₁` prove quadratic reciprocity for arbitrary, possibly nonstandard,
+primes? `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas proves it, and Jeřábek states that his
 proof of quadratic reciprocity and its supplementary laws can be formalized in
-$\mathsf{I}\mathsf{E}_1 + \mathrm{Count}_2(\nabla_1)$.
+`𝗜𝗘₁` with counting for `∇₁` formulas.
 - [Smi93, Question 5.2]
 - [Jer10, Theorem 5.7]
 - [Jer21, Chapter 0, §2.2] -/
 open_problem provable_quadraticReciprocity_IE1 := 𝗜𝗘₁ ⊢ quadraticReciprocity
 
-/-- If $m - 1 = 2^r s$ with $s$ odd, then $-1$ has no $2^r$-th root modulo $m$.
-The case $r = 2$ is $m \equiv 5 \pmod 8$, and the case $r = 1$ is [Smi93, Lemma 3.2].
+/-- If `m - 1 = 2 ^ r * s` with `s` odd, then `-1` has no `2 ^ r`-th root modulo `m`.
+The case `r = 2` is `m ≡ 5 [MOD 8]`, and the case `r = 1` is [Smi93, Lemma 3.2].
 - [Smi93, Lemma 3.2, Question 5.3] -/
 def noRootNegOne (r : ℕ) : ArithmeticSentence :=
   “∀ m, (∃ k, m = ↑(2 ^ (r + 1)) * k + ↑(2 ^ r + 1)) → ¬!(negOneHasRoot (2 ^ r)) m”
 
-/-- Does $\mathsf{I}\mathsf{E}_1$ prove that $-1$ has no $2^r$-th root modulo any $m$ with
-$m - 1 = 2^r s$, $s$ odd, for each standard $r \ge 2$?
+/-- Does `𝗜𝗘₁` prove that `-1` has no `2 ^ r`-th root modulo any `m` with
+`m - 1 = 2 ^ r * s`, `s` odd, for each standard `2 ≤ r`?
 - [Smi93, Question 5.3] -/
 open_problem provable_noRootNegOne_IE1 := ∀ r : ℕ, 2 ≤ r → 𝗜𝗘₁ ⊢ noRootNegOne r
 
-/-- Does $\mathsf{I}\Delta_0$ prove that $-1$ has no $2^r$-th root modulo any $m$ with
-$m - 1 = 2^r s$, $s$ odd, for each standard $r \ge 2$?
+/-- Does `𝗜𝚺₀` prove that `-1` has no `2 ^ r`-th root modulo any `m` with
+`m - 1 = 2 ^ r * s`, `s` odd, for each standard `2 ≤ r`?
 - [Smi93, Question 5.3] -/
 open_problem provable_noRootNegOne_ISigma0 := ∀ r : ℕ, 2 ≤ r → 𝗜𝚺₀ ⊢ noRootNegOne r
 
-/-- A prime $q \nmid 4n$ is of the form $x^2 + ny^2$ if and only if $q \bmod 4n$ lies in `S`.
+/-- A prime `q` not dividing `4 * n` is of the form `x ^ 2 + n * y ^ 2` if and only if
+`q % (4 * n)` lies in `S`.
 - [Smi93, Question 5.4] -/
 noncomputable def squareAddMulSquareIff (n : ℕ) (S : Finset ℕ) : ArithmeticSentence :=
   let residue : ArithmeticSemisentence 1 := ⩖ r ∈ S, “q. ∃ k, q = ↑(4 * n) * k + ↑r”
   “∀ q, !isPrime q → ¬q ∣ ↑(4 * n) → (!(squareAddMulSquare n) q ↔ !residue q)”
 
-/-- For $n > 4$, $\mathsf{I}\mathsf{E}_1$ proves each characterization of the primes of the form
-$x^2 + ny^2$ by a congruence modulo $4n$ that holds in $\mathbb{N}$. Smith asks what can be said
-of these primes for $n > 4$, where $(-n/q) = 1$ no longer suffices; under this reading the
+/-- For `4 < n`, `𝗜𝗘₁` proves each characterization of the primes of the form
+`x ^ 2 + n * y ^ 2` by a congruence modulo `4 * n` that holds in `ℕ`. Smith asks what can be said
+of these primes for `4 < n`, where `(-n / q) = 1` no longer suffices; under this reading the
 question is open.
 - [Smi93, Question 5.4] -/
 def ProvableSquareAddMulSquareIffIE1 : Prop :=

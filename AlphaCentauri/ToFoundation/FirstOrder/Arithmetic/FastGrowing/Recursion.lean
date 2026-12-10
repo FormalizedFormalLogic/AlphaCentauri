@@ -121,7 +121,7 @@ lemma computes_adjoin_iff : Computes (e ∷ r) x y ↔ ∃ z, Computes ?[e] x z 
     use π₂ (run ⟪?[e], x⟫ n)
     constructor
     · use n
-      exact eq_pair_of_pi₁_eq hn
+      nth_rw 1 [← pair_unpair (run ⟪?[e], x⟫ n), hn]
     · have hnN : n ≤ N := by
         by_contra hlt
         have := hrun N (fun j hj ↦ hmin j (lt_trans hj (not_le.mp hlt)))
@@ -133,7 +133,8 @@ lemma computes_adjoin_iff : Computes (e ∷ r) x y ↔ ∃ z, Computes ?[e] x z 
   · rintro ⟨z, ⟨N, hN⟩, hzy⟩
     obtain ⟨n, hn, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 hP (x := N) (by simp [hN])
     have hrn : run ⟪?[e], x⟫ n = ⟪0, z⟫ := by
-      have h' : run ⟪?[e], x⟫ n = ⟪0, π₂ (run ⟪?[e], x⟫ n)⟫ := eq_pair_of_pi₁_eq hn
+      have h' : run ⟪?[e], x⟫ n = ⟪0, π₂ (run ⟪?[e], x⟫ n)⟫ := by
+        nth_rw 1 [← pair_unpair (run ⟪?[e], x⟫ n), hn]
       rw [h', Reaches.nil_unique ⟨n, h'⟩ ⟨N, hN⟩]
     have hrn' := hrun n hmin
     rw [hrn, pi₁_pair, pi₂_pair, vecAppend_nil] at hrn'

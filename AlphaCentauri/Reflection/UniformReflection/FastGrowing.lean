@@ -1,13 +1,14 @@
 module
 
+public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.ProvablyTotal.FastGrowing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Bootstrapping.Provable
 
 /-!
-# Uniform $\Sigma_1$ reflection and the fast-growing hierarchy
+# Uniform `𝚺ᴬ₁` reflection and the fast-growing hierarchy
 
-Uniform $\Sigma_1$ reflection over $\mathsf{I}\Sigma_n$ and the totality of $F_{\omega_n}$.
+Uniform `𝚺ᴬ₁` reflection over `𝗜𝚺 n` and the totality of `ONote.fastGrowing (ONote.omegaTower n 1)`.
 -/
 
 @[expose] public section
@@ -15,6 +16,7 @@ Uniform $\Sigma_1$ reflection over $\mathsf{I}\Sigma_n$ and the totality of $F_{
 namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
 open FFL.Entailment
 
 variable {n : ℕ}
@@ -51,19 +53,15 @@ lemma exists_fastGrowing_of_below_iterateJump_returns {x : V}
 
 end OrdinalNotation.FastGrowing
 
-/-- The $\Sigma_1$ formula stating that $F_o(x)$ is defined. -/
-def fastGrowingDomainDef (o : ONote) : 𝚺ᴬ₁.Semisentence 1 :=
-  .mkSigma “x. ∃ y, !fastGrowingDef y ↑(ONote.encodeONote o) x”
-
 open OrdinalNotation OrdinalNotation.FastGrowing in
-/-- For $n \ge 1$, $\mathsf{I}\Sigma_1 + \mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n) \vdash
-F_{\omega_n}\downarrow$.
-- [Fre15, p. 2]
+/-- For `1 ≤ n`, `𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)` proves the totality of
+`ONote.fastGrowing (ONote.omegaTower n 1)`.
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
-    𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ⊢ fastGrowingTotal (ONote.omegaTower n 1) := by
+    𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ⊢
+      isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1)) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨φ, hφ⟩ := ISigma1.hasPrenex (fastGrowingDomainDef (ONote.omegaTower (k + 1) 1)).sigma_prop
+  obtain ⟨φ, hφ⟩ := ISigma1.hasPrenex (fastGrowingGraph (ONote.omegaTower (k + 1) 1)).sigma_prop.exs
   set ψ : ArithmeticSemisentence 1 := “c. ∃ a, !addTermDef a 0 0 c ∧
     !(ordinalNotationBelowDef (ordinalNotationJumpDef^[k] fastGrowingReturnsDef.val)) a”
   have hψ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (c : W) :
@@ -85,7 +83,13 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     replace h := (Semiformula.eval_allClosure.mp h) ![x]
     simp only [LogicalConnective.HomClass.map_iff, LogicalConnective.Prop.iff_eq] at h
     rw [← h]
-    simp [fastGrowingDomainDef, quote_def, numeral_eq_natCast]
+    generalize ONote.omegaTower (k + 1) 1 = o
+    rw [Semiformula.eval_ex]
+    apply exists_congr
+    intro y
+    rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
+      Semiformula.eval_substs, fastGrowing_defined.iff]
+    simp [quote_def, numeral_eq_natCast]
   have h₀ : 𝗜𝚺 (k + 1) ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ ψ) := by
     apply complete.{0}
     intro W _ _
@@ -130,9 +134,16 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     ModelsTheory.of_add_left V 𝗜𝚺₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)))
   have : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) :=
     ModelsTheory.of_add_right V 𝗜𝚺₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)))
-  suffices ∀ x : V, ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : V) x y by
-    simpa [fastGrowingTotal, models_iff, quote_def, numeral_eq_natCast] using this
-  intro x
+  apply (models_isProvablyTotal _).mpr
+  intro v
+  suffices ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : V) (v 0) y by
+    obtain ⟨y, hy⟩ := this
+    use y
+    rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
+      Semiformula.eval_substs, fastGrowing_defined.iff]
+    generalize ONote.omegaTower (k + 1) 1 = o at hy ⊢
+    simpa [quote_def, numeral_eq_natCast] using hy
+  set x := v 0
   have hrfn : V ⊧/![] ((𝗜𝚺 (k + 1)).uniformReflectionSchema φ.val) :=
     models_iff.mp <| Semantics.ModelsSet.models _
       (show _ ∈ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) from
@@ -142,27 +153,27 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
   apply Bootstrapping.provable_substNumerals_of_provable_imp himp
   exact Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ ψ h₀ hs x ![]
 
-/-- $\mathsf{I}\Sigma_1 + F_{\omega_1}\downarrow$ proves
-$\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_1)$.
+
+/-- `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower 1 1)` proves
+`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁`.
 - [Som95, Proposition 6.8] -/
 axiom ISigma1.uniformReflection_of_fastGrowingTotal :
-    insert (fastGrowingTotal (ONote.omegaTower 1 1)) 𝗜𝚺₁ ⊢*
+    insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower 1 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁
 
-/-- For $n \ge 2$, $\mathsf{I}\Sigma_1 + F_{\omega_n}\downarrow$ proves
-$\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n)$.
+/-- For `2 ≤ n`, `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower n 1)` proves
+`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)`.
 - [Fre15, Theorem 3.12] -/
 axiom ISigma.uniformReflection_of_fastGrowingTotal (hn : 2 ≤ n) :
-    insert (fastGrowingTotal (ONote.omegaTower n 1)) 𝗜𝚺₁ ⊢*
+    insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)
 
-/-- For $n \ge 1$, $\mathrm{RFN}_{\Sigma_1}(\mathsf{I}\Sigma_n)$ and $F_{\omega_n}\downarrow$ are
-equivalent over $\mathsf{I}\Sigma_1$.
-- [Fre15, p. 2, Theorem 3.12]
+/-- For `1 ≤ n`, `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)` and the totality of
+`ONote.fastGrowing (ONote.omegaTower n 1)` are equivalent over `𝗜𝚺₁`.
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_equiv_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ≊
-      insert (fastGrowingTotal (ONote.omegaTower n 1)) 𝗜𝚺₁ := by
+      insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ := by
   apply Equiv.antisymm
   constructor
   · apply WeakerThan.ofAxm!

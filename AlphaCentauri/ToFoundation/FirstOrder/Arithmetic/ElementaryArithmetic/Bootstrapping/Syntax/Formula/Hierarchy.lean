@@ -4,9 +4,9 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
 
 /-!
-# Internal arithmetical hierarchy in models of $\mathsf{EA}$
+# Internal arithmetical hierarchy in models of `𝗘𝗔`
 
-The arithmetical hierarchy on codes of formulas in models of $\mathsf{EA}$.
+The arithmetical hierarchy on codes of formulas in models of `𝗘𝗔`.
 
 - [HP98, Lemma I.1.69]
 -/

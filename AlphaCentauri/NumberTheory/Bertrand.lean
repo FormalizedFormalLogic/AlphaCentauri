@@ -7,7 +7,7 @@ public import AlphaCentauri.NumberTheory.Bertrand.Sizes
 import AlphaCentauri.OpenProblem
 
 /-!
-# Bertrand's postulate over $\mathsf{I}\Delta_0 + \Omega_1$
+# Bertrand's postulate over `𝗜𝚺₀ ∪ 𝝮₁`
 
 - [HP98, §V.5(f)]
 - [PWW88, remark before Theorem 12]
@@ -29,27 +29,29 @@ variable {B s : V}
 
 variable (n : V)
 
-/-- The positions $(k, y)$ of a copy `c` of $\mathrm{Bits}(n)$ or of $\mathrm{Bits}(M_r)$ are
-numbered in blocks of $n \Lambda$. -/
+/-- The positions `(k, y)` of a copy `c` of `Bits n` or of `Bits (bandBound n r)` are
+numbered in blocks of `n * blockWidth n`. -/
 def CarryEncode (u v : V) : Prop :=
   (∃ c ≤ u, ∃ k ≤ u, ∃ y ≤ u, c ≤ 1 ∧ u = ⟪0, c, k, y⟫ ∧
       v = c * (n * blockWidth n) + (k - 1) * blockWidth n + y) ∨
     (∃ r ≤ u, ∃ c ≤ u, ∃ k ≤ u, ∃ y ≤ u, c ≤ 1 ∧ u = ⟪1, r, c, k, y⟫ ∧
       v = (2 + 2 * r + c) * (n * blockWidth n) + (k - 1) * blockWidth n + y)
 
-/-- The encoding of the domain in $[0, z + a)$. -/
+/-- The encoding of the domain in `[0, lowerSize n + upperExcess n)`. -/
 def DomainEncode (u v : V) : Prop :=
   CarryEncode n u v ∨ ∃ y ≤ u, u = ⟪0, 2, y⟫ ∧ v = lowerSize n + y
 
-/-- The index of an element of the $r$-th band in $[0, 2 M_r w)$. -/
+/-- The index of an element of the `r`-th band in `[0, 2 * bandBound n r * bandUnit n)`. -/
 def BandIndex (r x q : V) : Prop :=
   (∃ y ≤ x, x = ⟪3, y⟫ ∧ q = y) ∨
     (∃ c ≤ x, ∃ k ≤ x, ∃ i ≤ x, 4 ≤ c ∧ c ≤ 5 ∧ x = ⟪c, k, i⟫ ∧
       q = 2 * bandBound n r * exponent n + (c - 4) * (bandBound n r * (‖n‖ + 1)) +
         (k - 1) * (‖n‖ + 1) + i)
 
-/-- The position of the `q`-th element of the $r$-th band: the first $2 u_{r + 1} w$ elements
-go to $[w(2x - 2u_r), w(2x - u_r))$, and the remaining $2w$ to the end. -/
+/-- The position of the `q`-th element of the `r`-th band: the first
+`2 * bandSize n (r + 1) * bandUnit n` elements go to
+`[bandUnit n * (2 * cutoff n - 2 * bandSize n r), bandUnit n * (2 * cutoff n - bandSize n r))`,
+and the remaining `2 * bandUnit n` to the end. -/
 def BandPosition (r q v : V) : Prop :=
   (q < 2 * bandSize n (r + 1) * bandUnit n ∧
       v = bandUnit n * (2 * cutoff n - 2 * bandSize n r) + q) ∨
@@ -60,7 +62,7 @@ def BandPosition (r q v : V) : Prop :=
 def bandOffset : V :=
   lowerSize n + blockWidth n + 2 * n * (‖n‖ + 1) + ((√(2 * n) : V) + 1) * blockWidth n
 
-/-- The encoding of the codomain in $[0, z + b)$. -/
+/-- The encoding of the codomain in `[0, lowerSize n + targetExcess n)`. -/
 def CodomainEncode (u v : V) : Prop :=
   CarryEncode n u v ∨
     (∃ y ≤ u, u = ⟪0, 4, y⟫ ∧ v = lowerSize n + y) ∨
@@ -652,7 +654,7 @@ lemma domainEncode_cover :
       exact le_self_add.trans (le_self_add.trans le_self_add)
     exact lt_irrefl _ (hvz.trans_le (this.trans hlo))
 
-/-- If $\|n\| \ge 1024$, there is a prime in $(n, 2n]$. -/
+/-- If `1024 ≤ ‖n‖`, there is a prime in `(n, 2 * n]`. -/
 lemma exists_prime_of_length : ∃ p, n < p ∧ p ≤ 2 * n ∧ IsPrime p := by
   have hfunctional : ∀ u v v', Domain (powerBound n) (exponent n) n u → DomainEncode n u v →
       DomainEncode n u v' → v = v' := by
@@ -709,7 +711,7 @@ lemma exists_prime_of_length : ∃ p, n < p ∧ p ≤ 2 * n ∧ IsPrime p := by
 
 end Bertrand
 
-/-- Between $n$ and $2n$ there is a prime, for every $n \ge 1$. -/
+/-- Between `n` and `2 * n` there is a prime, for every `1 ≤ n`. -/
 def bertrandPostulate : ArithmeticSentence :=
   “∀ n, 1 ≤ n → ∃ p, n < p ∧ p ≤ 2 * n ∧ !isPrime p”
 
@@ -742,7 +744,7 @@ theorem provable_bertrandPostulate_ISigma0_union_Omega1 : 𝗜𝚺₀ ∪ 𝝮�
     have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 0)
     simpa [models_iff, bertrandPostulate] using fun n : M ↦ exists_prime_lt_le_two_mul (V := M) n
 
-/-- Does $\mathsf{I}\Delta_0$ prove Bertrand's postulate?
+/-- Does `𝗜𝚺₀` prove Bertrand's postulate?
 - [HP98, §V.5(f), p. 393] -/
 open_problem provable_bertrandPostulate_ISigma0 := 𝗜𝚺₀ ⊢ bertrandPostulate
 

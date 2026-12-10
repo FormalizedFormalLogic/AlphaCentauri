@@ -81,8 +81,8 @@ rewrite, so it is written as if it were already there.
   `just open-problems` lists it, with its docstring, on the project's pages; it is not listed in
   `forgive.yml`. `Name` is the name the theorem would carry, following the naming of theorems
   (`provable_infinitudeOfPrimes_ISigma0`, `IE1_strictlyWeakerThan_ISigma0`), so that proving it
-  keeps the name. The docstring is mandatory and asks `p` as a question (`Does
-  $\mathsf{I}\Delta_0$ prove the infinitude of primes?`), then cites the source; it does not say
+  keeps the name. The docstring is mandatory and asks `p` as a question (``Does
+  `𝗜𝚺₀` prove `infinitudeOfPrimes`?``), then cites the source; it does not say
   that the problem is open. A result that depends on an open problem takes it as a hypothesis
   `(h : Name)`.
 - **No `axiom` or `open_problem` in a `Basic.lean`.** As a rule, a `Basic.lean` holds only the

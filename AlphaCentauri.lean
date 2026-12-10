@@ -120,6 +120,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
+public import AlphaCentauri.Model.AgreeUpTo
 public import AlphaCentauri.Model.BSigma
 public import AlphaCentauri.Model.Basic
 public import AlphaCentauri.Model.DefinableElements
@@ -227,10 +228,10 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithme
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.Incompleteness
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.ElementaryArithmetic.LocallyDelta0
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
-public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential.Bit
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Factorial
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.FastGrowing.Recursion
+public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Function
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Induction

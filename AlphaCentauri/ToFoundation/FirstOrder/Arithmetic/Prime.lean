@@ -6,7 +6,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.Exponential
 /-!
 # Prime factors and prime powers
 
-Prime divisors and prime powers in models of $\mathsf{I}\Sigma_0$.
+Prime divisors and prime powers in models of `𝗜𝚺₀`.
 -/
 
 @[expose] public section

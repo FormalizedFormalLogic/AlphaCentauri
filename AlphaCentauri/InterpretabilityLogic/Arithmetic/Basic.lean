@@ -39,8 +39,8 @@ instance : CoeFun (Interpretability 𝔅) (fun _ ↦ Sentence L → Sentence L �
 
 variable (𝔍 : Interpretability 𝔅)
 
-/-- $T_0$ proves the arithmetical forms of the axioms $\mathbf{J1}$–$\mathbf{J4}$ of
-$\mathbf{CL}$. -/
+/-- `T₀` proves the arithmetical forms of the axioms `J1`–`J4` of
+`𝐂𝐋`. -/
 class CL where
   J1 {σ τ : Sentence L} : T₀ ⊢ 𝔅 (σ 🡒 τ) 🡒 𝔍 σ τ
   J2 {σ τ χ : Sentence L} : T₀ ⊢ 𝔍 σ τ ⋏ 𝔍 τ χ 🡒 𝔍 σ χ
@@ -48,24 +48,24 @@ class CL where
   J4 {σ τ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔅.dia σ 🡒 𝔅.dia τ
 export CL (J1 J2 J3 J4)
 
-/-- $T_0$ proves the arithmetical forms of the axioms $\mathbf{J1}$–$\mathbf{J5}$ of
-$\mathbf{IL}$. -/
+/-- `T₀` proves the arithmetical forms of the axioms `J1`–`J5` of
+`𝐈𝐋`. -/
 class IL extends 𝔍.CL where
   J5 {σ : Sentence L} : T₀ ⊢ 𝔍 (𝔅.dia σ) σ
 export IL (J5)
 
-/-- $T_0$ proves the arithmetical form of the axiom $\mathbf{M}$. -/
+/-- `T₀` proves the arithmetical form of the axiom `M`. -/
 class M where
   axiomM {σ τ χ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 (σ ⋏ 𝔅 χ) (τ ⋏ 𝔅 χ)
 
-/-- $T_0$ proves the arithmetical form of the axiom $\mathsf{Sa}$.
+/-- `T₀` proves the arithmetical form of the axiom `Sa`.
 
 - [Ign91, Definition 2.4]
 -/
 class Sa where
   axiomSa {σ τ χ ψ : Sentence L} : T₀ ⊢ 𝔍 σ τ 🡒 𝔍 (σ ⋏ 𝔍 χ ψ) (τ ⋏ 𝔍 χ ψ)
 
-/-- $T_0$ proves the arithmetical form of the axiom $\mathsf{Sb}$.
+/-- `T₀` proves the arithmetical form of the axiom `Sb`.
 
 - [Ign91, Definition 2.4]
 -/

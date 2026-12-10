@@ -6,9 +6,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import Mathlib.Data.Set.Finite.List
 
 /-!
-# The logic $\mathbf{ILW}$
+# The logic `𝐈𝐋𝐖`
 
-The logic $\mathbf{ILW}$ and its completeness with respect to finite Veltman models.
+The logic `𝐈𝐋𝐖` and its completeness with respect to finite Veltman models.
 -/
 
 @[expose] public section
@@ -623,7 +623,7 @@ instance [Entailment.Consistent (ofILAxioms 𝔸)] : Nonempty (RankedSet (ofILAx
       efq ⨀ Context.emptyPrf h;
   exact ⟨⟨Γ, [], by simp, by simp, by simp⟩⟩
 
-/-- If an extension `ofILAxioms 𝔸` of $\mathbf{IL}$ proving $\mathsf{W}$ does not prove `A`, then
+/-- If an extension `ofILAxioms 𝔸` of `𝐈𝐋` proving `W` does not prove `A`, then
 `A` fails at some world of the ranked countermodel over the adequate closure of `{A}`.
 
 - [dJV99, Theorem 13]

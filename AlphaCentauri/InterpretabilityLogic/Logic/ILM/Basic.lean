@@ -6,9 +6,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Veltman.IndexedSetModel
 
 /-!
-# The logic $\mathbf{ILM}$
+# The logic `𝐈𝐋𝐌`
 
-The logic $\mathbf{ILM}$ and its completeness with respect to finite Veltman models.
+The logic `𝐈𝐋𝐌` and its completeness with respect to finite Veltman models.
 -/
 
 @[expose] public section
@@ -87,7 +87,7 @@ lemma Formula.exists_mem_subformulas_of_mem_conj₂ {A : Formula α} :
       | obtain ⟨D, hD, h⟩ := exists_mem_subformulas_of_mem_conj₂ (l := C :: l) h himp hbot;
         exact ⟨D, by simp_all, h⟩
 
-/-! ### Lemmas of $\mathbf{GL}$ -/
+/-! ### Lemmas of `𝐆𝐋` -/
 
 namespace Logic
 
@@ -176,7 +176,7 @@ lemma imp_or_dia_of_box_neg_imp_iff (hX : ∀ B ∈ X, ∃ C, B = □C)
 
 end Logic
 
-/-! ### Adequate sets for $\mathbf{ILM}$ -/
+/-! ### Adequate sets for `𝐈𝐋𝐌` -/
 
 lemma Adequate.subformulas_subset {Φ : Finset (Formula α)} [Adequate Φ] {A : Formula α}
     (h : A ∈ Φ) : A.subformulas ⊆ Φ := by
@@ -194,7 +194,7 @@ lemma Adequate.subformulas_subset {Φ : Finset (Formula α)} [Adequate Φ] {A : 
 
 /-- `Φ` is adequate, and for every antecedent or consequent `B` of a `▷`-formula in `Φ` and every
 finite set `X` of `□`-formulas in `Φ`, some antecedent or consequent `B'` of a `▷`-formula in `Φ`
-satisfies `B ⋏ X.conj 🡒 B' ⋎ ◇B'` and `B' 🡒 (B ⋏ X.conj) ⋎ ◇(B ⋏ X.conj)` in $\mathbf{IL}$.
+satisfies `B ⋏ X.conj 🡒 B' ⋎ ◇B'` and `B' 🡒 (B ⋏ X.conj) ⋎ ◇(B ⋏ X.conj)` in `𝐈𝐋`.
 
 - [dJV90, Definition 6.1]
 -/
@@ -759,8 +759,8 @@ open Entailment Veltman.Model Veltman.Model.World ofILAxioms
 
 variable {α : Type*}
 
-/-- A model satisfying the frame conditions of $\mathbf{IL}$, $\mathsf{R}$ and $\mathsf{W}$ but not
-that of $\mathsf{M}$. -/
+/-- A model satisfying the frame conditions of `𝐈𝐋`, `R` and `W` but not
+that of `M`. -/
 abbrev countermodelM : Veltman.Model (Fin 4) ℕ where
   Rel' x y := x = 0 ∧ 0 < y ∨ x = 2 ∧ y = 3
   S' w x y := w = 0 ∧ 1 ≤ x ∧ x ≤ y ∨ w = 2 ∧ x = 3 ∧ y = 3

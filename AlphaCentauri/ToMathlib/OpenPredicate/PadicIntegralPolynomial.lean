@@ -6,9 +6,9 @@ public import Mathlib.Data.Nat.Factorization.Induction
 public import Mathlib.NumberTheory.Padics.RingHoms
 
 /-!
-# Discretely ordered ring of polynomials with $p$-adic integral values
+# Discretely ordered ring of polynomials with `p`-adic integral values
 
-The discretely ordered ring of polynomials with $p$-adic integral values.
+The discretely ordered ring of polynomials with `p`-adic integral values.
 -/
 
 @[expose] public noncomputable section

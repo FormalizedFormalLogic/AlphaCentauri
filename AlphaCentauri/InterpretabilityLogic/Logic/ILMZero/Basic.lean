@@ -5,9 +5,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 
 /-!
-# The logic $\mathbf{ILM}_0$
+# The logic `𝐈𝐋𝐌₀`
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{M}_0$.
+The extension of `𝐈𝐋` by the principle `M₀`.
 -/
 
 @[expose] public section

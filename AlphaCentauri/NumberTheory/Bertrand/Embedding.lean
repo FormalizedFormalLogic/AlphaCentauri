@@ -25,45 +25,46 @@ namespace Bertrand
 
 variable (B s : V)
 
-/-- The bound $\langle 2m, \langle 2m, B \mathbin{\#} 1 + 2ms \rangle \rangle$ of the elements of
+/-- The bound `⟪2 * m, 2 * m, B ⨳ 1 + 2 * m * s⟫` of the elements of
 the sets of positions occurring in the band of `m`. -/
 def payloadBound (m : V) : V := ⟪2 * m, 2 * m, B ⨳ 1 + 2 * m * s⟫
 
-/-- The domain of a band: $\mathrm{K}(m)$ and two copies of $\mathrm{Bits}(m)$. -/
+/-- The domain of a band: `Kummer B s m` and two copies of `Bits B s m`. -/
 def BandDomain (m u : V) : Prop :=
   Tagged 2 (Kummer B s m) u ∨ Tagged 0 (Bits B s m) u ∨ Tagged 1 (Bits B s m) u
 
-/-- The codomain of a band: two copies of $\mathrm{Bits}(m)$, the $2ms$ numbers of the Chebyshev
-estimate, and two copies of $\mathrm{Top}(m)$. -/
+/-- The codomain of a band: two copies of `Bits B s m`, the `2 * m * s` numbers of the Chebyshev
+estimate, and two copies of `Top m`. -/
 def BandCodomain (m u : V) : Prop :=
   (Tagged 0 (Bits B s m) u ∨ Tagged 1 (Bits B s m) u ∨ Tagged 3 (Below (2 * m * s)) u) ∨
     (Tagged 4 (Top m) u ∨ Tagged 5 (Top m) u)
 
-/-- Cut the two copies of $\mathrm{Bits}(m)$ into levels. -/
+/-- Cut the two copies of `Bits B s m` into levels. -/
 def bandLevelMap (m : V) : V → V → Prop :=
   UnionMap (Tagged 2 (Kummer B s m)) IdMap
     (fun u ↦ Tagged 0 (Bits B s m) u ∨ Tagged 1 (Bits B s m) u)
     (UnionMap (Tagged 0 (Bits B s m)) (UntagMap 0 (BitsToLevel B s 6 4))
       (Tagged 1 (Bits B s m)) (UntagMap 1 (BitsToLevel B s 7 5)))
 
-/-- Legendre's matching backwards: two copies of $\mathrm{Level}(m)$ and $\mathrm{K}(m)$ into
-$\mathrm{Level}(2m)$. -/
+/-- Legendre's matching backwards: two copies of `Level B s m` and `Kummer B s m` into
+`Level B s (2 * m)`. -/
 def bandLegendreMap (m : V) : V → V → Prop :=
   UnionMap (fun u ↦ Tagged 6 (Level B s m) u ∨ Tagged 7 (Level B s m) u ∨ Tagged 2 (Kummer B s m) u)
     (TagOutMap 8 (LegendreUp m 6 7 2)) (fun u ↦ Tagged 4 (Top m) u ∨ Tagged 5 (Top m) u) IdMap
 
-/-- Levels of $1, \dots, 2m$ into positions. -/
+/-- Levels of `1, …, 2 * m` into positions. -/
 def bandBitsMap (m : V) : V → V → Prop :=
   UnionMap (Tagged 8 (Level B s (2 * m))) (TagMap 8 9 (LevelToBits B s))
     (fun u ↦ Tagged 4 (Top m) u ∨ Tagged 5 (Top m) u) IdMap
 
-/-- Halve the positions of $1, \dots, 2m$. -/
+/-- Halve the positions of `1, …, 2 * m`. -/
 def bandDoubleMap (m : V) : V → V → Prop :=
   UnionMap (Tagged 9 (Bits B s (2 * m))) (UntagMap 9 (DoubleUp B s m 0 1 3))
     (fun u ↦ Tagged 4 (Top m) u ∨ Tagged 5 (Top m) u) IdMap
 
-/-- The injection of a band: $\mathrm{K}(m) + 2\,\mathrm{Bits}(m) \le 2\,\mathrm{Bits}(m) + 2ms +
-2\,\mathrm{Top}(m)$, i.e. $\log_2 \binom{2m}{m} \lesssim 2m$. -/
+/-- The injection of a band from `Kummer B s m` and two copies of `Bits B s m` into two copies of
+`Bits B s m`, `2 * m * s` numbers and two copies of `Top m`, i.e.
+`log₂ ((2 * m).choose m) ≲ 2 * m`. -/
 def BandStep (m : V) : V → V → Prop :=
   CompMap (⟪10, payloadBound B s m⟫ + 1)
     (CompMap (⟪10, payloadBound B s m⟫ + 1)
@@ -71,34 +72,34 @@ def BandStep (m : V) : V → V → Prop :=
       (bandBitsMap B s m))
     (bandDoubleMap B s m)
 
-/-- The domain of the lower part: two copies of $\mathrm{Bits}(n)$ and $(2n - 1)s$ numbers. -/
+/-- The domain of the lower part: two copies of `Bits B s n` and `(2 * n - 1) * s` numbers. -/
 def LowerDomain (n u : V) : Prop :=
   Tagged 0 (Bits B s n) u ∨ Tagged 1 (Bits B s n) u ∨ Tagged 2 (Below ((2 * n - 1) * s)) u
 
-/-- The codomain of the lower part: two copies of $\mathrm{Bits}(n)$, $\mathrm{K}(n)$, and the
-errors $\mathrm{Top}(2n)$ and $\lambda(n)$. -/
+/-- The codomain of the lower part: two copies of `Bits B s n`, `Kummer B s n`, and the
+errors `Top (2 * n)` and `scaledLength B s n`. -/
 def LowerCodomain (n u : V) : Prop :=
   (Tagged 0 (Bits B s n) u ∨ Tagged 1 (Bits B s n) u) ∨
     (Tagged 6 (Kummer B s n) u ∨ Tagged 3 (Top (2 * n)) u ∨
       Tagged 4 (Below (scaledLength B s n)) u)
 
-/-- $M_r = u_{r + 1} + 1$: the band $(M_r, 2M_r]$ of the Chebyshev estimate. -/
+/-- The bound `M = bandSize n (r + 1) + 1`: the band `(M, 2 * M]` of the Chebyshev estimate. -/
 def bandBound (n r : V) : V := bandSize n (r + 1) + 1
 
-/-- $\{(p, o) : p \text{ prime}, p^2 \le 2n, o < \lambda(p)\}$: the proper prime powers in
-$(n, 2n]$, recorded by their primes. -/
+/-- `{(p, o) | IsPrime p ∧ p ^ 2 ≤ 2 * n ∧ o < scaledLength B s p}`: the proper prime powers in
+`(n, 2 * n]`, recorded by their primes. -/
 def Small (n w : V) : Prop :=
   ∃ p ≤ w, ∃ o ≤ w, w = ⟪p, o⟫ ∧ IsPrime p ∧ p * p ≤ 2 * n ∧ o < scaledLength B s p
 
-/-- A position $(P, o)$ of $\binom{2n}{n}$ goes to the Chebyshev band of `P` if $P \le$
-`cutoff n`, and to `Small` otherwise. -/
+/-- A position `(P, o)` of `(2 * n).choose n` goes to the Chebyshev band of `P` if
+`P ≤ cutoff n`, and to `Small` otherwise. -/
 def ChebyshevMap (n u v : V) : Prop :=
   ∃ P ≤ u, ∃ o ≤ u, π₂ u = ⟪6, P, o⟫ ∧
     ((P ≤ cutoff n ∧ ∃ r < bandCount n, (∀ r' < r, P ≤ bandBound n r') ∧ bandBound n r < P ∧
         v = ⟪1, r, 2, P, o⟫) ∨
       (cutoff n < P ∧ ∃ p ≤ P, IsPrimePower p P ∧ v = ⟪0, 5, p, o⟫))
 
-/-- The two copies of $\mathrm{Bits}(m)$ that a band carries along. -/
+/-- The two copies of `Bits B s m` that a band carries along. -/
 def BandCarry (m u : V) : Prop := Tagged 0 (Bits B s m) u ∨ Tagged 1 (Bits B s m) u
 
 /-- The domain of the whole injection. -/
@@ -542,8 +543,9 @@ lemma isInj_bandStep : IsInj (BandStep B s m) (BandDomain B s m) (BandCodomain B
     · exact hb (by norm_cast) htop u hu
 
 include hB hs hn₄ in
-/-- $2\,\mathrm{Bits}(n) + (2n - 1)s \le 2\,\mathrm{Bits}(n) + \mathrm{K}(n) + \mathrm{Top}(2n) +
-\lambda(n)$, i.e. $\log_2 \binom{2n}{n} \gtrsim 2n$. -/
+/-- The embedding of two copies of `Bits B s n` and `(2 * n - 1) * s` numbers into two copies of
+`Bits B s n`, `Kummer B s n`, `Top (2 * n)` and `scaledLength B s n`, i.e.
+`log₂ ((2 * n).choose n) ≳ 2 * n`. -/
 lemma embeds_lower : Embeds (LowerDomain B s n) (LowerCodomain B s n) := by
   have hn : s * ‖2 * n‖ < ‖B‖ := lt_of_le_of_lt (mul_le_mul_left (length_monotone (by simp))) hn₄
   have e₁ : Embeds (LowerDomain B s n) fun u ↦

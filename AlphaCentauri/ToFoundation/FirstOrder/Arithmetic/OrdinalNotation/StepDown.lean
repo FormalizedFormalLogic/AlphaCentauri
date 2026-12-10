@@ -43,8 +43,8 @@ lemma stepDown_zero (n : V) : stepDown n (0 : V) = 0 := by
   simp [stepDown, fundamentalSequence_zero]
 
 lemma fundamentalSequence_eq_stepDown {j : V} (h : π₁ fundamentalSequence n α = j) :
-    fundamentalSequence n α = ⟪j, stepDown n α⟫ :=
-  eq_pair_of_pi₁_eq h
+    fundamentalSequence n α = ⟪j, stepDown n α⟫ := by
+  rw [← h, stepDown, pair_unpair]
 
 lemma NF.stepDown (hα : NF α) (h : α ≠ 0) (n : V) : NF (stepDown n α) ∧ Lt (stepDown n α) α :=
   hα.fundamentalSequence_lt h n

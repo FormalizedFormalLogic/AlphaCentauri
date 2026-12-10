@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Polynomial.Lifts
 /-!
 # Discretely ordered ring of polynomials with integer coefficients
 
-The discretely ordered ring $\mathbb{Z}[X]$, as the polynomials over a field with integer
+The discretely ordered ring `ℤ[X]`, as the polynomials over a field with integer
 coefficients.
 -/
 

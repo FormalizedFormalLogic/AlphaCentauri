@@ -71,9 +71,9 @@ lemma definableRel_graph [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {Q : V → V → Pro
     ‘#1 + 1’
   exact (hlt.and hB).of_iff (by intro v; simp)
 
-/-- If a $\Delta_0$-definable relation `Q` has a witness `u` for every `x < a`, but no bound `w`
+/-- If a `𝚫ᴬ₀`-definable relation `Q` has a witness `u` for every `x < a`, but no bound `w`
 bounds the witnesses of all `x < a`, then there is an injective unbounded map `f` on `a` whose
-graph restricted to `a` is $\Delta_0$-definable.
+graph restricted to `a` is `𝚫ᴬ₀`-definable.
 - [Sla04, Lemma 2.2] -/
 theorem exists_injective_unbounded_of_not_collection [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     {Q : V → V → Prop} (hQ : 𝚺ᴬ₀.DefinableRel Q) (a : V)
@@ -126,8 +126,8 @@ end
 
 /-! ## The cut of an enumeration of the range of an injection
 
-Over a model of $\mathsf{EA}$, an unbounded injection on $[0, a)$ enumerates its range in increasing
-order by a block-coded sequence; the codes form a $\Sigma_1$ cut of $[0, a)$.
+Over a model of `𝗘𝗔`, an unbounded injection on `[0, a)` enumerates its range in increasing
+order by a block-coded sequence; the codes form a `𝚺ᴬ₁` cut of `[0, a)`.
 -/
 
 noncomputable section EnumerationCut
@@ -516,9 +516,9 @@ end EnumerationCut
 
 /-! ## The coded limit of an enumeration cut
 
-Over a model of $\mathsf{EA}$, two codes of initial segments of an enumeration cut agree on the
+Over a model of `𝗘𝗔`, two codes of initial segments of an enumeration cut agree on the
 entries of the shorter one, and the longer code lies less than one block-bound above the shorter.
-Under $\mathsf{I}\Delta_1$, a single code agrees with every code of the cut on its entries.
+Under `𝗜𝚫₁`, a single code agrees with every code of the cut on its entries.
 -/
 
 noncomputable section
@@ -669,7 +669,7 @@ private lemma codeCut_proper {a I : V} {G : V → V → Prop} (hG : 𝚺ᴬ₀.D
     rintro ⟨i, z, t, hc, hBz⟩
     exact lt_irrefl z (hc.2.1.trans hBz)
 
-lemma exists_gap {a I : V} [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {G : V → V → Prop} (hG : 𝚺ᴬ₀.DefinableRel G)
+lemma exists_gap {a I : V} [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] {G : V → V → Prop} (hG : 𝚺ᴬ₀.DefinableRel G)
     (hdom : ∀ x y, G x y → x < a) (hfun : ∀ x y y', G x y → G x y' → y = y')
     (hinj : ∀ x x' y, G x y → G x' y → x = x') (hunb : ∀ s, ∃ x y, G x y ∧ s < y) (hI : ‖I‖ = a + 1)
     (hnomax : ∀ i z t, enumCode a (I ⨳ a) G i z t →
@@ -700,7 +700,7 @@ lemma exists_gap {a I : V} [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {G : V → V → Pr
 
 /-- The codes of the initial segments of an enumeration cut converge to a single code.
 - [Tha05, Lemma 1] -/
-theorem exists_coded_limit [V↓[ℒₒᵣ] ⊧* 𝗜𝚫 1] {a I : V} {f : V → V}
+theorem exists_coded_limit [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] {a I : V} {f : V → V}
     (hI : ‖I‖ = a + 1) (hinj : ∀ x < a, ∀ y < a, f x = f y → x = y)
     (hunb : ∀ s, ∃ x < a, s < f x) (hgraph : 𝚺ᴬ₀.DefinableRel fun x y ↦ x < a ∧ f x = y) :
     ∃ e < I ⨳ a, ∀ i ∈ (enumerationCut a I f hI hunb hgraph).carrier, ∀ z t,

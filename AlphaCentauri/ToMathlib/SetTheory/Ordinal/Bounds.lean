@@ -5,7 +5,7 @@ public import Mathlib.SetTheory.Ordinal.Principal
 /-!
 # Ordinal bounds
 
-Bounds on ordinal arithmetic and the $\omega$-tower.
+Bounds on ordinal arithmetic and the `ω`-tower.
 -/
 
 @[expose] public section

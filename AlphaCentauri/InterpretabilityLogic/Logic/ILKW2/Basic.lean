@@ -4,9 +4,9 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.ILF.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 
 /-!
-# The logic $\mathbf{ILKW2}$
+# The logic `𝐈𝐋𝐊𝐖𝟐`
 
-The extension of $\mathbf{IL}$ by the principle $\mathsf{KW2}$.
+The extension of `𝐈𝐋` by the principle `KW2`.
 -/
 
 @[expose] public section

@@ -4,7 +4,7 @@ public import AlphaCentauri.ToFoundation.FirstOrder.Arithmetic.OrdinalNotation.O
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 
 /-!
-# Transfinite induction along ordinal notations in models of $\mathsf{I}\Sigma_n$
+# Transfinite induction along ordinal notations in models of `𝗜𝚺 n`
 -/
 
 @[expose] public section
@@ -26,8 +26,7 @@ def Below (P : V → Prop) (γ : V) : Prop := ∀ δ, NF δ → Lt δ γ → P �
 def Progressive (P : V → Prop) : Prop := ∀ γ, NF γ → Below P γ → P γ
 
 /-- The Gentzen jump of `P`: `jump P β` states that `Below P γ` implies
-`Below P (γ + ω ^ β)` for every normal form `γ` with `γ + ω ^ β` in normal form.
-- [Som95, Lemma 4.4] -/
+`Below P (γ + ω ^ β)` for every normal form `γ` with `γ + ω ^ β` in normal form. -/
 def jump (P : V → Prop) (β : V) : Prop :=
   ∀ γ, NF γ → NF (addTerm γ β 1) → Below P γ → Below P (addTerm γ β 1)
 
@@ -70,9 +69,7 @@ lemma Progressive.jump_zero (h : Progressive P) : jump P 0 := by
   · exact hb δ hδ hlt
   · exact h δ hγ hb
 
-/-- The jump of a progressive $\Pi_{m + 1}$ predicate is progressive in models of
-$\mathsf{I}\Sigma_{m + 1}$.
-- [Som95, Lemma 4.4] -/
+/-- The jump of a progressive `𝚷ᴬ_[m + 1]` predicate is progressive in models of `𝗜𝚺(m + 1)`. -/
 lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P)
     (h : Progressive P) : Progressive (jump P) := by
   intro β hβ ih γ hγ hadm hb δ hδ hlt
@@ -86,16 +83,19 @@ lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m +
   intro k hk
   exact nf_addTerm_of_lt hγ hadm hd hdβ hk
 
-/-- In models of $\mathsf{I}\Sigma_n$, a progressive $\Pi_{m + 1}$ predicate holds at every
-notation below $\omega_{k + 1}$ in normal form, provided $m + k \le n$.
+/-- In models of `𝗜𝚺 n`, a progressive `𝚷ᴬ_[m + 1]` predicate holds at every notation below
+`ONote.omegaTower (k + 1) 1` in normal form, provided `m + k ≤ n`.
 - [Som95, Theorem 4.1(a)] -/
 lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (k : ℕ) {m : ℕ}
     (hmk : m + k ≤ n) (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {α : ONote}
     (hα : α.NF) (hlt : α < ONote.omegaTower (k + 1) 1) : P ⌜α⌝ := by
   induction k generalizing m P α with
   | zero =>
-    obtain ⟨c, rfl⟩ := ONote.exists_eq_ofNat_of_lt_omegaTower_one hα hlt
-    clear hα hlt
+    obtain ⟨c, hc⟩ :=
+      Ordinal.lt_omega0.mp (by simpa [ONote.lt_def, ONote.omegaTower_succ] using hlt)
+    have := hα
+    obtain rfl : α = ONote.ofNat c := ONote.repr_inj.mp (by simpa using hc)
+    clear hα hlt hc this
     induction c using Nat.strong_induction_on with
     | _ c ih =>
       apply h _ ((nf_quote _).mpr inferInstance)
@@ -109,8 +109,11 @@ lemma Progressive.quote_of_lt_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜�
     | oadd e c a =>
       rw [ONote.omegaTower_succ (k + 1)] at hlt
       have he : NF (⌜e⌝ : V) := (nf_quote e).mpr hα.fst
+      have he_lt : e < ONote.omegaTower (k + 1) 1 := by
+        rw [ONote.lt_def] at hlt ⊢
+        exact (hα.below_of_lt' (by simpa using hlt)).lt
       have hj : jump P (⌜e⌝ : V) := ih (by omega) (jump_definable hP) (progressive_jump hP h)
-        hα.fst (ONote.lt_of_oadd_lt_oadd_one hlt)
+        hα.fst he_lt
       have hadm (k : V) (hk : k ≠ 0) : NF (addTerm 0 (⌜e⌝ : V) k) := by
         rw [addTerm_zero_left hk]
         exact nf_oadd_iff.mpr ⟨he, nf_zero, Or.inl rfl⟩
@@ -132,9 +135,9 @@ lemma Progressive.iterate_jump {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : �
     rw [Function.iterate_succ_apply]
     exact ih (by omega) (jump_definable hP) (progressive_jump hP h)
 
-/-- In models of $\mathsf{I}\Sigma_n$, if the `j`-th jump of a progressive $\Pi_{m + 1}$ predicate
-`P` holds at the finite notation $x + 1$, then `P` holds at the `x`-th member of the fundamental
-sequence of $\omega_{j + 1}$, provided $m + j \le n$. -/
+/-- In models of `𝗜𝚺 n`, if the `j`-th jump of a progressive `𝚷ᴬ_[m + 1]` predicate `P` holds at
+the finite notation `addTerm 0 0 (x + 1)`, then `P` holds at the `x`-th member of the fundamental
+sequence of `ONote.omegaTower (j + 1) 1`, provided `m + j ≤ n`. -/
 lemma Progressive.fundamentalSequence_omegaTower {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : ℕ)
     (hmj : m + j ≤ n) (hP : 𝚷ᴬ_[m + 1].DefinablePred P) (h : Progressive P) {x : V}
     (hx : (jump^[j] P) (addTerm 0 0 (x + 1))) :

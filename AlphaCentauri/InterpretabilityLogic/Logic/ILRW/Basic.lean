@@ -6,9 +6,9 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 
 /-!
-# The logic $\mathbf{ILRW}$
+# The logic `𝐈𝐋𝐑𝐖`
 
-The extension of $\mathbf{IL}$ by the principles $\mathsf{R}$ and $\mathsf{W}$.
+The extension of `𝐈𝐋` by the principles `R` and `W`.
 -/
 
 @[expose] public section

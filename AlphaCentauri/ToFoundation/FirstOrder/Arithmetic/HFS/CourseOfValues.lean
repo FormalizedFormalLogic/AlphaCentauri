@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 
 /-!
-# Course-of-values recursion in models of $\mathsf{I}\Sigma_1$
+# Course-of-values recursion in models of `𝗜𝚺₁`
 -/
 
 @[expose] public section

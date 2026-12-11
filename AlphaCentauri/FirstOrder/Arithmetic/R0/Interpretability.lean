@@ -22,8 +22,6 @@ private lemma val_numeral {N : ℕ} :
 
 /--
 `𝗥₀` is locally finitely satisfiable.
-- [Hor11, §3, Proposition 3.2]
-- [Hor12, §1]
 -/
 theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitelySatisfiable := by
   apply Theory.LocallyFinitelySatisfiable.of_eventually fun N ↦ Fin (N + 1)
@@ -54,8 +52,6 @@ theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitel
 
 /--
 `𝗥₀` does not interpret `𝗤`.
-- [Hor11, §3, Proposition 3.2]
-- [Hor12, §1]
 -/
 theorem notInterprets_Q : 𝗥₀ ⋫ 𝗤 :=
   DirectInterpretation.notInterprets_of_not_hasFiniteModel locallyFinitelySatisfiable

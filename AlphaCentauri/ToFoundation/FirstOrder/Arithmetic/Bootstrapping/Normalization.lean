@@ -505,6 +505,12 @@ lemma nf_subst (hw : IsSemitermVec ℒₒᵣ n m w) (hw' : IsSemitermVec ℒₒ�
       nf_exs (hp.subst hw.qVec).isUFormula, nf_exs (hp.nf.subst hw'.qVec).isUFormula,
       ih hw.qVec hw'.qVec (termNf_nth_qVec hw hw' H)]
 
+lemma nf_substs1_congr (hp : IsSemiformula ℒₒᵣ 1 p) (ht : IsSemiterm ℒₒᵣ 0 t)
+    (hu : IsSemiterm ℒₒᵣ 0 u) (h : termNf t = termNf u) :
+    nf (substs1 ℒₒᵣ t p) = nf (substs1 ℒₒᵣ u p) := by
+  have hvt : IsSemitermVec ℒₒᵣ 1 0 (?[t] : V) := by simp [ht]
+  have hvu : IsSemitermVec ℒₒᵣ 1 0 (?[u] : V) := by simp [hu]
+  rw [substs1, substs1, nf_subst hvt hvu (by simp [h]) hp, ← nf_subst hvu hvu (fun _ _ ↦ rfl) hp]
 
 /-! ### Bounded formulas and truth -/
 

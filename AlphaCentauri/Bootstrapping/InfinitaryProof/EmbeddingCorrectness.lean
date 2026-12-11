@@ -27,13 +27,13 @@ variable {a b c d d' e i k m n p q r s t w x y A D M M' X X' Δ ψ dp dq : V}
 
 /-! ## Hidden formulas -/
 
-/-- The formula of an entry `⟪φ, m, Z, j, v⟫` of `X` is `qqExss (^∃ C) (m - j)`. -/
-lemma exists_eq_qqExss_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c X x) {x : V}
-    (hx : x ∈ X) :
-    ∃ C, IsSemiformula ℒₒᵣ (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x))) + 1) C ∧
-      π₁ x = qqExss (^∃ C) (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x)))) := by
-  suffices ∀ j, ∀ x ∈ X, π₁ (π₂ (π₂ (π₂ x))) = j →
-      ∃ C, IsSemiformula ℒₒᵣ (π₁ (π₂ x) - j + 1) C ∧ π₁ x = qqExss (^∃ C) (π₁ (π₂ x) - j) by
+/-- The formula of an entry `⟪φ, m, Z, j, v⟫` of `X` is the closed normal form of the negated
+prenex induction axiom of some `Q` with `m - j` parameters. -/
+lemma exists_eq_nf_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c X x) (hx : x ∈ X) :
+    ∃ Q, IsSemiformula ℒₒᵣ (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x))) + 1) Q ∧
+      π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x)))) Q)) := by
+  suffices ∀ j, ∀ x ∈ X, π₁ (π₂ (π₂ (π₂ x))) = j → ∃ Q, IsSemiformula ℒₒᵣ (π₁ (π₂ x) - j + 1) Q ∧
+      π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom (π₁ (π₂ x) - j) Q)) by
     exact this _ x hx rfl
   intro j
   induction j using ISigma1.sigma1_succ_induction
@@ -44,22 +44,18 @@ lemma exists_eq_qqExss_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c
     simp only [pi₂_pair, pi₁_pair] at hj ⊢
     subst hj
     rw [tsub_zero]
-    have hM := isSemiformula_prenexInductionMatrix hZ.isSemiformula
-    use nf (^∀ neg ℒₒᵣ (prenexInductionMatrix m Z))
-    constructor
-    · exact (IsSemiformula.all.mpr (by rw [add_assoc, one_add_one_eq_two]; exact hM.neg)).nf
-    · simp [h₀ rfl, prenexInductionAxiom, neg_qqAlls, hM.isUFormula, nf_qqExss]
+    exact ⟨Z, hZ.isSemiformula, h₀ rfl⟩
   case succ j ih =>
     intro x hx hj
     obtain ⟨φ, -, m, -, Z, -, j', -, v, -, rfl, -, -, hjm, -, h₁⟩ := hX x hx
     simp only [pi₂_pair, pi₁_pair] at hj ⊢
     subst hj
     obtain ⟨y, hy, rfl, -, hyj, rfl⟩ := h₁ (by simp)
-    obtain ⟨C, hC, hyC⟩ := ih y hy (by simpa using hyj)
+    obtain ⟨Q, hQ, hyQ⟩ := ih y hy (by simpa using hyj)
     obtain ⟨r, hr⟩ := exists_add_of_le hjm
-    rw [hr] at hC hyC ⊢
+    rw [hr] at hQ hyQ ⊢
     have e₁ : j + 1 + r - j = r + 1 := by rw [add_assoc, add_tsub_cancel_left, add_comm]
-    rw [e₁] at hC hyC
+    rw [e₁] at hQ hyQ
     rw [add_tsub_cancel_left]
     have ht : IsSemiterm ℒₒᵣ 0 (numeral v : V) := numeral_semiterm _ _
     obtain ⟨w, hwl, hwb, hwr⟩ := exists_vec_bvar_term r (numeral v : V)
@@ -69,22 +65,111 @@ lemma exists_eq_qqExss_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c
       rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
       · simp [hwb i hir, hir]
       · rw [hwr]
-        exact IsSemiterm.def.mpr ⟨ht.isUTerm, le_trans (IsSemiterm.def.mp ht).2 (by simp)⟩
-    have hC' : IsSemiformula ℒₒᵣ (r + 1 + 1) C := by simpa [add_assoc] using hC
-    have hCw := hC'.subst hws.qVec
-    use nf (subst ℒₒᵣ (qVec ℒₒᵣ w) C)
-    constructor
-    · exact hCw.nf
-    · rw [allInstance, hyC, qqExss_succ, sndIdx_qqExs,
-        substs1_qqExss ht (IsSemiformula.exs.mpr hC') hwl hwb hwr, substs_ex hC'.isUFormula,
-        nf_qqExss (by simpa using hCw.isUFormula), nf_exs hCw.isUFormula]
+        exact numeral_semiterm _ _
+    have hQ' : IsSemiformula ℒₒᵣ (r + 1 + 1) Q := by simpa [add_assoc] using hQ
+    have hQs := hQ'.subst hws.qVec
+    have hM := isSemiformula_prenexInductionMatrix hQ'
+    have hM' := isSemiformula_prenexInductionMatrix hQs
+    have hC : IsSemiformula ℒₒᵣ (r + 1 + 1) (^∀ neg ℒₒᵣ (prenexInductionMatrix (r + 1) Q)) :=
+      IsSemiformula.all.mpr (by rw [add_assoc (r + 1) 1 1, one_add_one_eq_two]; exact hM.neg)
+    have hC' : IsSemiformula ℒₒᵣ (r + 1)
+        (^∀ neg ℒₒᵣ (prenexInductionMatrix r (subst ℒₒᵣ (qVec ℒₒᵣ w) Q))) :=
+      IsSemiformula.all.mpr (by rw [add_assoc r 1 1, one_add_one_eq_two]; exact hM'.neg)
+    have hqq : IsSemitermVec ℒₒᵣ (r + 1 + 2) (r + 2) (qVec ℒₒᵣ (qVec ℒₒᵣ w)) := by
+      have := hws.qVec.qVec
+      rwa [show r + 1 + 1 + 1 = r + 1 + 2 by rw [add_assoc (r + 1), one_add_one_eq_two],
+        show r + 1 + 1 = r + 2 by rw [add_assoc, one_add_one_eq_two]] at this
+    use subst ℒₒᵣ (qVec ℒₒᵣ w) Q, hQs
+    rw [neg_prenexInductionAxiom (by simpa [add_assoc] using hQ)] at hyQ
+    rw [allInstance, hyQ, neg_prenexInductionAxiom hQs, nf_qqExss (by simpa using hC.isUFormula),
+      nf_exs hC.isUFormula, qqExss_succ, sndIdx_qqExs,
+      substs1_qqExss ht (IsSemiformula.exs.mpr hC.nf) hwl hwb hwr, substs_ex hC.nf.isUFormula,
+      nf_qqExss (by simpa using (hC.nf.subst hws.qVec).isUFormula),
+      nf_exs (hC.nf.subst hws.qVec).isUFormula, nf_qqExss (by simpa using hC'.isUFormula),
+      nf_exs hC'.isUFormula, ← nf_subst hws.qVec hws.qVec (fun _ _ ↦ rfl) hC,
+      substs_all (by simpa using hM.neg.isUFormula), substs_neg hM hqq,
+      subst_qVec_qVec_prenexInductionMatrix hQ' hwl hwb hwr]
+
+/-- Instantiating the negated prenex induction axiom of `Q` without parameters at `s` and then
+at `i`. -/
+lemma allInstance_allInstance_nf_neg_prenexInductionAxiom {Q : V} (hQ : IsSemiformula ℒₒᵣ 1 Q)
+    (s i : V) :
+    allInstance (allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q))) s) i =
+      nf (substs1 ℒₒᵣ (numeral 0) Q) ^⋏
+        ((neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral i) Q)) ^⋎ nf (substs1 ℒₒᵣ (numeral (i + 1)) Q)) ^⋏
+          neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral s) Q))) := by
+  have hM : IsSemiformula ℒₒᵣ 2 (prenexInductionMatrix 0 Q) := by
+    simpa using isSemiformula_prenexInductionMatrix (V := V) (m := 0) (by simpa using hQ)
+  have hN := hM.neg
+  have hs : IsSemitermVec ℒₒᵣ 1 0 (?[numeral s] : V) := by simp [numeral_semiterm]
+  have hqs : IsSemitermVec ℒₒᵣ 2 1 (qVec ℒₒᵣ ?[numeral s] : V) := by
+    simpa only [zero_add, one_add_one_eq_two] using hs.qVec
+  have hNs := hN.subst hqs
+  have hi : IsSemitermVec ℒₒᵣ 1 0 (?[numeral i] : V) := by simp [numeral_semiterm]
+  have hI : allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q))) s =
+      ^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ ?[numeral s]) (neg ℒₒᵣ (prenexInductionMatrix 0 Q))) := by
+    rw [neg_prenexInductionAxiom (by simpa using hQ), qqExss_zero, nf_exs (by simp [hN.isUFormula]),
+      nf_all hN.isUFormula, allInstance, sndIdx_qqExs, substs1, substs_all hN.isUFormula.nf,
+      nf_all (hN.nf.subst hqs).isUFormula, ← nf_subst hqs hqs (fun _ _ ↦ rfl) hN]
+  have hw : termSubstVec ℒₒᵣ 2 ?[numeral i] (qVec ℒₒᵣ ?[numeral s]) =
+      (?[numeral i, numeral s] : V) := by
+    simp [qVec, Arithmetic.numeral_substs hi]
+  have hw₂ : IsSemitermVec ℒₒᵣ 2 0 (?[numeral i, numeral s] : V) := by simp [numeral_semiterm]
+  have hA {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) : IsSemiformula ℒₒᵣ 2 (prenexInductionAtom 0 Q t) := by
+    rw [prenexInductionAtom, bvarVec_zero]
+    exact hQ.subst (by simp [ht])
+  have h₀ : IsSemiterm ℒₒᵣ 2 (numeral 0 : V) := numeral_semiterm _ _
+  have h₁ : IsSemiterm ℒₒᵣ 2 (^#0 : V) := by simp
+  have h₂ : IsSemiterm ℒₒᵣ 2 (^#0 ^+ numeral 1 : V) := by simp [Arithmetic.qqAdd]
+  have h₃ : IsSemiterm ℒₒᵣ 2 (^#1 : V) := IsSemiterm.bvar.mpr one_lt_two
+  have h₁₂ := IsSemiformula.and.mpr ⟨hA h₁, (hA h₂).neg⟩
+  have e {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) := subst_prenexInductionAtom_zero hQ hw₂ ht
+  rw [hI, allInstance, sndIdx_qqAll, substs1, ← nf_subst hi hi (fun _ _ ↦ rfl) hNs,
+    substs_substs hN hi hqs, hw, substs_neg hM hw₂, prenexInductionMatrix,
+    substs_or (hA h₀).neg.isUFormula (IsSemiformula.or.mpr ⟨h₁₂, hA h₃⟩).isUFormula,
+    substs_or h₁₂.isUFormula (hA h₃).isUFormula,
+    substs_and (hA h₁).isUFormula (hA h₂).neg.isUFormula, substs_neg (hA h₀) hw₂,
+    substs_neg (hA h₂) hw₂, e h₀, e h₁, e h₂, e h₃]
+  have ht₁ : termSubst ℒₒᵣ ?[numeral i, numeral s] (^#0 : V) = numeral i := by simp
+  have ht₃ : termSubst ℒₒᵣ ?[numeral i, numeral s] (^#1 : V) = numeral s := by simp
+  have ht₂ : termSubst ℒₒᵣ ?[numeral i, numeral s] (^#0 ^+ numeral 1 : V) =
+      numeral i ^+ numeral 1 := by
+    rw [Arithmetic.qqAdd, Arithmetic.qqAdd,
+      termSubst_func (by simp) (IsUTermVec.mkSeq₂_iff.mpr ⟨by simp, Arithmetic.numeral_uterm 1⟩),
+      termSubstVec_cons₂ (by simp) (Arithmetic.numeral_uterm 1), ht₁,
+      Arithmetic.numeral_substs hw₂]
+  have hS {t : V} (ht : IsSemiterm ℒₒᵣ 0 t) : IsUFormula ℒₒᵣ (substs1 ℒₒᵣ t Q) :=
+    (hQ.subst (m := 0) (by simp [ht])).isUFormula
+  have hc : (ℒₒᵣ).IsClosedTerm (numeral i ^+ numeral 1 : V) := by
+    rw [Arithmetic.qqAdd]
+    apply (Language.IsClosedSemiterm.func_iff (by simp) (IsUTermVec.mkSeq₂_iff.mpr
+      ⟨Arithmetic.numeral_uterm i, Arithmetic.numeral_uterm 1⟩)).mpr
+    intro j hj
+    rcases zero_or_succ j with rfl | ⟨j, rfl⟩
+    · simp
+    · obtain rfl : j = 0 := by simpa [← one_add_one_eq_two] using hj
+      simpa using Language.IsClosedSemiterm.numeral (V := V) 0 1
+  have hsucc : termNf (numeral i ^+ numeral 1 : V) = termNf (numeral (i + 1)) := by
+    rw [termNf_of_isClosedTerm hc, termNf_of_isClosedTerm (.numeral 0 _), termVal_numeral,
+      termVal_add (Arithmetic.numeral_uterm i) (Arithmetic.numeral_uterm 1), termVal_numeral,
+      termVal_numeral]
+  rw [Arithmetic.numeral_substs hw₂ 0, ht₁, ht₂, ht₃]
+  simp only [neg_or, neg_and, nf_and, nf_or, nf_neg, IsUFormula.neg_neg, hS (numeral_semiterm 0 0),
+    hS (numeral_semiterm 0 i), hS (numeral_semiterm 0 s), hS (t := numeral i ^+ numeral 1)
+    (by simp [Arithmetic.qqAdd, numeral_semiterm]), IsUFormula.neg, IsUFormula.and, IsUFormula.or,
+    and_self]
+  rw [nf_substs1_congr hQ (by simp [Arithmetic.qqAdd, numeral_semiterm]) (numeral_semiterm 0 _)
+    hsucc]
 
 lemma hide_of_ne_exs (hX : ∀ x ∈ X, IsInductionEntry c X x) (hψ : ∀ C, ψ ≠ ^∃ C) :
     hide X M ψ = ψ := by
   unfold hide
   split_ifs with h
   · obtain ⟨x, hx, rfl⟩ := h
-    obtain ⟨C, -, hC⟩ := exists_eq_qqExss_of_isInductionEntry hX hx
+    obtain ⟨Q, hQ, hC⟩ := exists_eq_nf_of_isInductionEntry hX hx
+    have hM := isSemiformula_prenexInductionMatrix hQ
+    rw [neg_prenexInductionAxiom hQ, nf_qqExss (by simp [hM.isUFormula]),
+      nf_exs (by simp [hM.isUFormula])] at hC
     exact absurd (by rw [hC, qqExss_exs]) (hψ _)
   · rfl
 
@@ -935,6 +1020,299 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
         exact hsub) n
   exact isLocallyCorrectAt_embedding_of_inflate hr (by rw [hrule]; simp [RuleTag.accumulation])
     (by simp [D, embeddingStep, hA, lastInference, hP]) (hpre n) (by simp) hcond hE'
+
+
+/-! ## The induction chain -/
+
+section inductionChain
+
+variable {B N P : V} {K : V → V}
+  (hB : ∀ i, allInstance B i = K 0 ^⋏ ((neg ℒₒᵣ (K i) ^⋎ K (i + 1)) ^⋏ neg ℒₒᵣ (K s)))
+include hB
+
+lemma inductionFormula_eq_of_allInstance (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) (i : V) :
+    inductionFormula B i = K i := by
+  have h : π₁ (sndIdx (π₁ (sndIdx (π₂ (sndIdx (allInstance B i)))))) = neg ℒₒᵣ (K i) := by
+    simp [hB]
+  rw [inductionFormula, h, complement_of_isUFormula (hK i).neg, (hK i).neg_neg]
+
+lemma endSequent_inductionBase_subset (P : V) :
+    endSequent (inductionBase B P) ⊆ insert (K 0) (bitRemove B (endSequent P)) := by
+  intro x hx
+  simp [inductionBase, hB, complement_natMem, mem_cup_iff, mem_bitRemove_iff,
+    mem_bitInsert_iff] at hx ⊢
+  tauto
+
+lemma endSequent_inductionStep_subset (P N i : V) :
+    endSequent (inductionStep B P N i) ⊆ insert (neg ℒₒᵣ (K i))
+      (insert (K (i + 1)) (insert (natNotMem N) (bitRemove B (endSequent P)))) := by
+  intro x hx
+  simp [inductionStep, hB, complement_natMem, mem_cup_iff, mem_bitRemove_iff,
+    mem_bitInsert_iff] at hx ⊢
+  tauto
+
+lemma endSequent_inductionNegation_subset (P : V) :
+    endSequent (inductionNegation B P) ⊆ insert (neg ℒₒᵣ (K s)) (bitRemove B (endSequent P)) := by
+  intro x hx
+  simp [inductionNegation, hB, complement_natMem, mem_cup_iff, mem_bitRemove_iff,
+    mem_bitInsert_iff] at hx ⊢
+  tauto
+
+lemma endSequent_inductionChain_subset (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) (c P N i : V) :
+    endSequent (inductionChain ⟪c, B, P, N⟫ i) ⊆
+      insert (K i) (insert (natNotMem N) (bitRemove B (endSequent P))) := by
+  have hF := inductionFormula_eq_of_allInstance hB hK
+  suffices endSequent (inductionChain ⟪c, B, P, N⟫ i) ⊆
+      insert (inductionFormula B i) (insert (natNotMem N) (bitRemove B (endSequent P))) by
+    rwa [hF] at this
+  induction i using ISigma1.sigma1_succ_induction
+  · clear hF hB hK
+    definability
+  case zero =>
+    rw [inductionChain_zero, endSequent_inflate, hF]
+    intro x hx
+    have := endSequent_inductionBase_subset hB P hx
+    simp only [mem_bitInsert_iff] at this ⊢
+    tauto
+  case succ i ih =>
+    rw [inductionChain_succ, hF]
+    rw [hF] at ih
+    intro x hx
+    simp only [inductionLink, pi₁_pair, pi₂_pair, add_tsub_cancel_right, endSequent_cut,
+      endSequent_inflate, mem_cup_iff, mem_bitRemove_iff, hF,
+      complement_of_isUFormula (hK i)] at hx
+    rcases hx with ⟨hne, hx⟩ | ⟨hne, hx⟩
+    · have := endSequent_inductionStep_subset hB P N i hx
+      simp only [mem_bitInsert_iff] at this ⊢
+      tauto
+    · have := ih hx
+      simp only [mem_bitInsert_iff] at this ⊢
+      tauto
+
+end inductionChain
+
+lemma cutRank_inductionChain_le (c B P N i : V) :
+    cutRank (inductionChain ⟪c, B, P, N⟫ i) ≤ max c (cutRank P) := by
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp [inductionChain_zero, inductionBase]
+  case succ i ih =>
+    rw [inductionChain_succ]
+    simp only [inductionLink, inductionStep, pi₁_pair, pi₂_pair, cutRank_cut, cutRank_inflate,
+      cutRank_inversionOr, cutRank_inversionAnd, cutRank_inversionAll, cutRank_axiomLeaf]
+    exact max_le (le_max_left _ _) (max_le (by simp) ih)
+
+lemma accumulationRank_inductionChain (c B P N i : V) :
+    accumulationRank (inductionChain ⟪c, B, P, N⟫ i) = accumulationRank P := by
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp [inductionChain_zero, inductionBase]
+  case succ i ih =>
+    rw [inductionChain_succ]
+    simp [inductionLink, inductionStep, ih]
+
+lemma endSequent_natSucc_subset (w p : V) :
+    endSequent (natSucc w p) ⊆ insert (natMem (w + 1)) (bitRemove (natMem w) (endSequent p)) := by
+  intro x hx
+  simp [natSucc, complement_natMem, mem_cup_iff, mem_bitRemove_iff, mem_bitInsert_iff] at hx ⊢
+  tauto
+
+lemma endSequent_witnessNatMem_subset (he : IsUTermVec ℒₒᵣ (len (environment D)) (environment D))
+    (ht : IsUTerm ℒₒᵣ (pre₃ (embeddedDerivation D))) :
+    endSequent (witnessNatMem D) ⊆ insert (natMem (witnessValue D + 3)) {natNotMem (bound D)} := by
+  have h₀ : endSequent (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D))) ⊆
+      insert (natMem (witnessValue D)) {natNotMem (bound D)} :=
+    (natMemDerivation_spec he ht).1
+  have h₁ := endSequent_natSucc_subset (witnessValue D)
+    (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D)))
+  have h₂ := endSequent_natSucc_subset (witnessValue D + 1) (natSucc (witnessValue D)
+    (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D))))
+  have h₃ := endSequent_natSucc_subset (witnessValue D + 2) (natSucc (witnessValue D + 1)
+    (natSucc (witnessValue D)
+      (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D)))))
+  rw [add_assoc, one_add_one_eq_two] at h₂
+  rw [add_assoc, show (2 + 1 : V) = 3 by norm_num] at h₃
+  intro x hx
+  have := h₃ hx
+  simp only [mem_bitInsert_iff, mem_bitRemove_iff, mem_singleton_iff] at this ⊢
+  rcases this with h | ⟨hne₂, hx⟩
+  · exact Or.inl h
+  have := h₂ hx
+  simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this
+  rcases this with h | ⟨hne₁, hx⟩
+  · exact absurd h hne₂
+  have := h₁ hx
+  simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this
+  rcases this with h | ⟨hne₀, hx⟩
+  · exact absurd h hne₁
+  have := h₀ hx
+  simp only [mem_bitInsert_iff, mem_singleton_iff] at this
+  rcases this with h | h
+  · exact absurd h hne₀
+  · exact Or.inr h
+
+lemma endSequent_inductionConclusion_subset {K : V → V} (hK : ∀ i, IsUFormula ℒₒᵣ (K i))
+    (hB : ∀ i, allInstance (inductionMatrix D) i =
+      K 0 ^⋏ ((neg ℒₒᵣ (K i) ^⋎ K (i + 1)) ^⋏ neg ℒₒᵣ (K (witnessValue D)))) :
+    endSequent (inductionConclusion D) ⊆ insert (natNotMem (witnessValue D + 3))
+      (bitRemove (inductionMatrix D) (endSequent (existentialPremise D))) := by
+  intro x hx
+  simp only [inductionConclusion, endSequent_cut, endSequent_inflate, mem_cup_iff,
+    mem_bitRemove_iff, inductionFormula_eq_of_allInstance hB hK,
+    complement_of_isUFormula (hK _)] at hx
+  rcases hx with ⟨hne, hx⟩ | ⟨hne, hx⟩
+  · have := endSequent_inductionNegation_subset hB _ hx
+    simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this ⊢
+    tauto
+  · have := endSequent_inductionChain_subset hB hK _ _ _ _ hx
+    simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this ⊢
+    tauto
+
+/-! ## The existential rule hiding an induction axiom -/
+
+lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+    (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
+    (hH : IsHiddenExistential ⟪exsIntro s p t d', M, e, X, c⟫)
+    (hP : ¬IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) (n : V) :
+    IsLocallyCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
+  by_cases hA : IsAxiom (embeddingEndSequent (exsIntro s p t d') M e X)
+  · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
+  set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
+  have hev := h.isSemitermVec
+  have hpf : IsSemiformula ℒₒᵣ 1 p := by
+    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hE := existentialFormula_exsIntro h hp
+  rw [← hD] at hE
+  have hXD : hidden D = X := by simp [D]
+  obtain ⟨hy, hyφ⟩ := entry_spec (by simpa [IsHiddenExistential, hXD] using hH)
+  obtain ⟨Q, hQ, hφQ⟩ := exists_eq_nf_of_isInductionEntry h.2.2.2.2.2 hy
+  obtain ⟨φ, -, m, -, Z, -, j, -, v, -, hyeq, -, -, hjm, -, -⟩ := h.2.2.2.2.2 _ hy
+  have hj : j = m := by
+    have : ¬j < m := by simpa [IsParameterExistential, hH, hidingEntry, hXD, hyeq] using hP
+    exact le_antisymm hjm (not_lt.mp this)
+  rw [hyeq] at hQ hφQ hyφ
+  simp only [pi₁_pair, pi₂_pair, hj, tsub_self, zero_add] at hQ hφQ hyφ
+  have hw : witnessValue D = termValue e t := by simp [D, witnessValue]
+  have hBφ : inductionMatrix D = allInstance (existentialFormula D) (witnessValue D) := by
+    rw [hE, allInstance, sndIdx_qqExs, hw,
+      ← h.nf_fvSubst_substs1 hpf ht (le_of_lt (by simp)) (le_of_lt (by simp))]
+    simp [D, inductionMatrix, closedFormula]
+  have hK (k : V) : IsUFormula ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral k) Q)) :=
+    (hQ.subst (m := 0) (by simp [numeral_semiterm])).nf.isUFormula
+  have hB (i : V) : allInstance (inductionMatrix D) i =
+      nf (substs1 ℒₒᵣ (numeral 0) Q) ^⋏ ((neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral i) Q)) ^⋎
+        nf (substs1 ℒₒᵣ (numeral (i + 1)) Q)) ^⋏
+          neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral (witnessValue D)) Q))) := by
+    rw [hBφ, ← hyφ, hφQ]
+    exact allInstance_allInstance_nf_neg_prenexInductionAxiom hQ _ i
+  have hIC := endSequent_inductionConclusion_subset (K := fun k ↦ nf (substs1 ℒₒᵣ (numeral k) Q))
+    hK hB
+  have hWN := endSequent_witnessNatMem_subset (D := D) (by simpa [D] using hev.isUTerm)
+    (by simpa [D] using ht.isUTerm)
+  have hEP : existentialPremise D = embedding d' M e X c := by
+    simp [D, existentialPremise, embedWith]
+  have h₄ : (4 : V) ≤ 5 := by norm_num
+  have h₇ : (5 : V) ≤ 7 := by norm_num
+  have hrule : embeddingRule D = RuleTag.accumulation 0 := by
+    simp [D, embeddingRule, hA, lastInference, hH, h₄, h₇]
+  have hr : embeddingRule D ≠ RuleTag.axiomLeaf := by
+    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
+  have hstepD : embeddingStep D = fund 1 (embeddingTag D) := by
+    simp [D, embeddingStep, hA, lastInference, hP]
+  have hpre : premise (embedding (exsIntro s p t d') M e X c) n = inductionPremise D := by
+    rw [premise_embedding hr]
+    simp [D, embeddingPremise, lastInference, existentialPremiseAt, hP, hH]
+  obtain ⟨-, hnc, hna⟩ := natMemDerivation_spec (M := M) hev.isUTerm ht.isUTerm
+  have hrank : rank D = c := by simp [D]
+  have hcut : IsCutCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
+    have := cutRank_inductionChain_le (rank D) (inductionMatrix D) (existentialPremise D)
+      (witnessValue D + 3) (witnessValue D)
+    simp only [IsCutCorrectAt, lastRule_embedding, cutRank_embeddingRule, hpre, cutRank_embedding]
+    simpa [inductionPremise, inductionConclusion, inductionNegation, witnessNatMem, natSucc, hEP,
+      hrank, D, hnc] using this
+  have hacc : IsAccumulationCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
+    have := accumulationRank_inductionChain (rank D) (inductionMatrix D) (existentialPremise D)
+      (witnessValue D + 3) (witnessValue D)
+    simpa [IsAccumulationCorrectAt, hpre, inductionPremise, inductionConclusion, inductionNegation,
+      witnessNatMem, natSucc, hEP, D, hna] using this
+  have hd0 : (0 : V) < 2 * exsIntro s p t d' :=
+    mul_pos two_pos (pos_of_gt (d_lt_exsIntro s p t d'))
+  have hτ' : oadd (oadd 0 1 0) (2 * d' + 1) 0 = omegaMulAdd (2 * d' + 1) 0 := by
+    simp [omegaMulAdd_of_ne_zero]
+  have hEPtag : ordinalTag (existentialPremise D) = omegaMulAdd (2 * d' + 1) 0 := by
+    rw [hEP, ordinalTag_embedding, hτ']
+  have hNtag : ordinalTag (inflate (addTerm (ordinalTag (existentialPremise D)) 0
+      (witnessValue D + 2)) (inductionNegation (inductionMatrix D) (existentialPremise D))) =
+      omegaMulAdd (2 * d' + 1) (witnessValue D + 2) := by
+    rw [hEPtag, omegaMulAdd_zero_addTerm]
+    apply ordinalTag_inflate_omegaMulAdd (c' := 1) _
+      (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩)
+    simp [inductionNegation, hEPtag, omegaMulAdd_add_one]
+  have hICtag :
+      ordinalTag (inductionConclusion D) = omegaMulAdd (2 * d' + 1) (witnessValue D + 3) := by
+    rw [inductionConclusion, ordinalTag_cut, hNtag, omegaMulAdd_add_one, add_assoc,
+      show (2 + 1 : V) = 3 by norm_num]
+  have hlt : 2 * d' + 1 < 2 * exsIntro s p t d' :=
+    calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
+      _ = 2 * (d' + 1) := by grind
+      _ ≤ 2 * exsIntro s p t d' := by gcongr; exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+  have hPtag : ordinalTag (inductionPremise D) = omegaMulAdd (2 * exsIntro s p t d') 1 := by
+    rw [inductionPremise, ordinalTag_cut, ordinalTag_accumulation, ← ordinalTag_inflate,
+      show premiseLevel D = omegaMulAdd (2 * exsIntro s p t d') 0 by simp [D, premiseLevel],
+      ordinalTag_inflate_omegaMulAdd hICtag (Or.inl hlt), omegaMulAdd_add_one, zero_add]
+  have hτ : oadd (oadd 0 1 0) (2 * exsIntro s p t d' + 1) 0 =
+      omegaMulAdd (2 * exsIntro s p t d' + 1) 0 := by
+    simp [omegaMulAdd_of_ne_zero]
+  have hET : embeddingTag D = omegaMulAdd (2 * exsIntro s p t d' + 1) 0 := by
+    rw [← hτ]
+    simp [D, embeddingTag]
+  have hstep : Shows (lastStep (embedding (exsIntro s p t d') M e X c))
+      (addTerm (ordinalTag (premise (embedding (exsIntro s p t d') M e X c) n)) 0 1)
+      (stepBase (embedding (exsIntro s p t d') M e X c))
+      (ordinalTag (embedding (exsIntro s p t d') M e X c)) := by
+    have hs := Shows.fund (nf_omegaMulAdd (2 * exsIntro s p t d' + 1) 0) 1
+    rw [stepDown_omegaMulAdd_zero, one_add_one_eq_two] at hs
+    rw [lastStep_embedding, hstepD, hpre, hPtag, omegaMulAdd_add_one, one_add_one_eq_two,
+      ordinalTag_embedding, hET, hτ]
+    exact hs.mono (le_trans (one_le_natBound _) (natBound_le_stepBase _))
+  have hMat : nf (fvSubst ℒₒᵣ e (substs1 ℒₒᵣ t p)) = inductionMatrix D := by
+    simp [D, inductionMatrix, closedFormula]
+  have hEnd : endSequent (inductionPremise D) ⊆
+      endSequent (embedding (exsIntro s p t d') M e X c) := by
+    rw [endSequent_embedding]
+    intro x hx
+    rw [inductionPremise, endSequent_cut, endSequent_accumulation (by simp), endSequent_inflate,
+      complement_natMem, show witnessValue D + 4 - 1 = witnessValue D + 3 by
+        rw [show (4 : V) = 3 + 1 by norm_num, ← add_assoc, add_tsub_cancel_right]] at hx
+    simp only [mem_cup_iff, mem_bitRemove_iff, mem_bitInsert_iff] at hx
+    rcases hx with ⟨hne, rfl | hx⟩ | ⟨hne, hx⟩
+    · exact absurd rfl hne
+    · have := hIC hx
+      rw [hEP, endSequent_embedding] at this
+      simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this
+      rcases this with rfl | ⟨hB', hx⟩
+      · exact absurd rfl hne
+      rcases mem_embeddingEndSequent_iff.mp hx with rfl | ⟨r, hr, rfl⟩
+      · exact natNotMem_mem_embeddingEndSequent _ _ _ _
+      rw [hd'.1] at hr
+      rcases mem_bitInsert_iff.mp hr with rfl | hr
+      · unfold embeddedFormula hide at hB' ⊢
+        split_ifs at hB' ⊢ with hh
+        · exact natNotMem_mem_embeddingEndSequent _ _ _ _
+        · exact absurd hMat hB'
+      · exact embeddedFormula_mem_embeddingEndSequent (by simpa using hr)
+    · have := hWN hx
+      simp only [mem_bitInsert_iff, mem_singleton_iff] at this
+      rcases this with rfl | rfl
+      · exact absurd rfl hne
+      · simpa [D] using natNotMem_mem_embeddingEndSequent (exsIntro s p t d') M e X
+  exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
+    (by rw [lastRule_embedding, hrule]; simp [RuleTag.accumulation]) hstep,
+    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
+      (by rw [premise_embedding hr]; simpa [D, embeddingPremise, lastInference,
+        existentialPremiseAt, hP, hH] using hEnd) n⟩
+
 
 end PreProof
 

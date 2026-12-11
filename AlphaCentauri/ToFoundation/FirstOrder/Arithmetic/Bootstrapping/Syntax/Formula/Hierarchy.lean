@@ -314,6 +314,15 @@ end SigmaPrenexUnwind
 @[simp]
 lemma sndIdx_qqExs (p : V) : sndIdx (^∃ p) = p := by simp [qqExs, sndIdx]
 
+@[simp]
+lemma sndIdx_qqAll (p : V) : sndIdx (^∀ p) = p := by simp [qqAll, sndIdx]
+
+@[simp]
+lemma sndIdx_qqAnd (p q : V) : sndIdx (p ^⋏ q) = ⟪p, q⟫ := by simp [qqAnd, sndIdx]
+
+@[simp]
+lemma sndIdx_qqOr (p q : V) : sndIdx (p ^⋎ q) = ⟪p, q⟫ := by simp [qqOr, sndIdx]
+
 /-- `p` with `i` leading quantifiers removed, the body being negated after each removal. -/
 noncomputable def sigmaPrenexUnwind (p i : V) : V := SigmaPrenexUnwind.construction.result ![p] i
 

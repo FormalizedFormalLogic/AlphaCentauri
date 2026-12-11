@@ -291,10 +291,14 @@ noncomputable def natMemDerivationStep (x a b : V) : V :=
 open Classical in
 instance natMemDerivationStep_definable :
     𝚺ᴬ₁-Function₃ (natMemDerivationStep : V → V → V → V) := by
+  have hs : 𝚫ᴬ₁.Definable fun v : Fin 3 → V ↦ π₁ (v 0) = sumOfArguments (π₁ (v 0)) := by
+    definability
+  have hp : 𝚫ᴬ₁.Definable fun v : Fin 3 → V ↦ π₁ (v 0) = productOfArguments (π₁ (v 0)) := by
+    definability
+  have hl : 𝚺ᴬ₁.DefinableFunction fun v : Fin 3 → V ↦ natMemLeaf (v 0) := by definability
   unfold natMemDerivationStep
-  apply definableFunction_ite (by definability) (by definability)
-  apply definableFunction_ite (by definability) (by definability)
-  definability
+  exact definableFunction_ite hs sumCuts_definable
+    (definableFunction_ite hp productCuts_definable hl)
 
 /-- The position `⟪argument 0 t, w⟫` of the first argument of `t` for `x = ⟪t, w⟫`. -/
 noncomputable def firstArgumentPosition (x : V) : V := ⟪argument 0 (π₁ x), π₂ x⟫

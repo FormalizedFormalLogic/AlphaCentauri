@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.SbCLM.Basic
-
 /-!
 # The logic `𝐒𝐂𝐋`
 

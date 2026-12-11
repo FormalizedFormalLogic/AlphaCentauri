@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
-
 /-!
 # Arithmetical soundness of `𝐈𝐋`
 

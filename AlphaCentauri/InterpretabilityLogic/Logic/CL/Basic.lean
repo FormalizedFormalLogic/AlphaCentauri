@@ -3,7 +3,6 @@ module
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.LabelledSetModel
-
 /-!
 # Soundness and completeness of `𝐂𝐋`
 -/

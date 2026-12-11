@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.CLM.Basic
-
 /-!
 # The logic `𝐒𝐛𝐂𝐋𝐌`
 

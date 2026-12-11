@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILKW2.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
-
 /-!
 # The logic `𝐈𝐋𝐊𝐖𝟏⁰`
 -/

@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.ToMathlib.NumberTheory.EisensteinInteger.Basic
 public import AlphaCentauri.ToMathlib.OpenPredicate
-
 /-!
 # Eisenstein-valued polynomial functions
 -/

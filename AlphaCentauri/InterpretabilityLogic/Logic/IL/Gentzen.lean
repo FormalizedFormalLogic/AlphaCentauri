@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Gentzen.Veltman
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
-
 /-!
 # The sequent calculus for `𝐈𝐋` and its Veltman semantics
 

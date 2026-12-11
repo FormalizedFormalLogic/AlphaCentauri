@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILMZero.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
-
 /-!
 # The logic `𝐈𝐋𝐌₀𝐖`
 

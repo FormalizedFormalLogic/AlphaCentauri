@@ -4,7 +4,6 @@ public import AlphaCentauri.InterpretabilityLogic.Formula
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Max
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
-
 /-!
 # A sequent calculus for `𝐈𝐋`
 

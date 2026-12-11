@@ -40,8 +40,22 @@ instance returns_defined : 𝚷ᴬ₂-Predicate (Returns : V → Prop) via fastG
 lemma returns_definable : 𝚷ᴬ₂.DefinablePred (Returns : V → Prop) :=
   returns_defined.to_definable
 
+variable {γ x : V}
+
+lemma exists_reaches_of_returns (l r : V) : (γ ≠ 0 → Returns (π₂ (fundamentalSequence x γ))) →
+    ∃ y, Reaches ⟪⟪γ, l + 1⟫ ∷ r, x⟫ ⟪⟪γ, l⟫ ∷ r, y⟫ := by
+  intro h
+  rcases eq_or_ne γ 0 with (rfl | hγ)
+  · use x + 1
+    apply Reaches.of_step
+    rw [step_of_zero (fundamentalSequence_zero x)]
+  obtain ⟨y, hy⟩ := h hγ (if π₁ (fundamentalSequence x γ) = 1 then x else 1) (⟪γ, l⟫ ∷ r) x
+  use y
+  apply Reaches.of_step
+  simpa [step, stepAdjoin, pi₁_fundamentalSequence_eq_zero_iff, hγ] using hy
+
 lemma progressive_returns : Progressive (Returns : V → Prop) := by
-  intro γ hγ hb k r x
+  intro γ hb k r x
   have key (j : V) : j ≤ k → ∃ i y, i + j = k ∧ Reaches ⟪⟪γ, k⟫ ∷ r, x⟫ ⟪⟪γ, i⟫ ∷ r, y⟫ := by
     induction j using ISigma1.sigma1_succ_induction
     · unfold Reaches
@@ -54,24 +68,7 @@ lemma progressive_returns : Progressive (Returns : V → Prop) := by
       intro hj
       obtain ⟨i, y, hij, hy⟩ := ih (le_trans (by simp) hj)
       obtain ⟨l, rfl⟩ := (zero_or_succ i).resolve_left (by rintro rfl; simp [← hij] at hj)
-      have hstep : ∃ y', Reaches ⟪⟪γ, l + 1⟫ ∷ r, y⟫ ⟪⟪γ, l⟫ ∷ r, y'⟫ := by
-        rcases eq_or_ne γ 0 with (rfl | hγ₀)
-        · use y + 1
-          apply Reaches.of_step
-          rw [step_of_zero (fundamentalSequence_zero y)]
-        obtain ⟨hd, hdγ⟩ := hγ.fundamentalSequence_lt hγ₀ y
-        rcases pi₁_fundamentalSequence_of_ne_zero (x := y) hγ₀ with (h₁ | h₂)
-        · obtain ⟨y', hy'⟩ := hb _ hd hdγ y (⟪γ, l⟫ ∷ r) y
-          use y'
-          apply Reaches.of_step
-          rw [step_of_succ (d := π₂ (fundamentalSequence y γ)) (by rw [← h₁, pair_unpair])]
-          exact hy'
-        · obtain ⟨y', hy'⟩ := hb _ hd hdγ 1 (⟪γ, l⟫ ∷ r) y
-          use y'
-          apply Reaches.of_step
-          rw [step_of_limit (d := π₂ (fundamentalSequence y γ)) (by rw [← h₂, pair_unpair])]
-          exact hy'
-      obtain ⟨y', hy'⟩ := hstep
+      obtain ⟨y', hy'⟩ := exists_reaches_of_returns l r (fun hγ ↦ hb hγ y)
       use l, y'
       constructor
       · rw [← hij]
@@ -92,13 +89,13 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have hT : ∀ x : V, ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) x y :=
-    OrdinalNotation.Progressive.quote_of_lt_omegaTower (n := k + 1) k (m := 1) (by omega)
-      OrdinalNotation.FastGrowing.returns_definable OrdinalNotation.FastGrowing.progressive_returns
-      ho h 1 0
+  have hR := OrdinalNotation.FastGrowing.progressive_returns (V := V)
+  have hT := hR.appendNotation (n := k + 1) k (m := 1) (by omega)
+    OrdinalNotation.FastGrowing.returns_definable ho h hR.zero
+  rw [OrdinalNotation.appendNotation_zero] at hT
   apply (models_isProvablyTotal _).mpr
   intro v
-  obtain ⟨y, hy⟩ := hT (v 0)
+  obtain ⟨y, hy⟩ : ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) (v 0) y := hT 1 0 (v 0)
   use y
   rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
     Semiformula.eval_substs, fastGrowing_defined.iff]

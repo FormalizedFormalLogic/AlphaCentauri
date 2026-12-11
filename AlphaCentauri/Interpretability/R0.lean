@@ -158,8 +158,6 @@ lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈
 /--
 A recursively enumerable theory of a finite language is interpretable in `𝗥₀` if and only
 if it is locally finitely satisfiable.
-- [Hor11, §3, Theorem 3.3]
-- [Hor12, §4]
 - [Vis14a]
 -/
 theorem nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :

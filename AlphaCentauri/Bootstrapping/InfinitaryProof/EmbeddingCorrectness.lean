@@ -236,10 +236,14 @@ lemma embeddingEndSequent_subset {e' : V} (hX : X ⊆ X') (hM : natNotMem M' ∈
 
 /-! ## Conditions of embeddings of subderivations -/
 
+lemma IsEmbeddingCondition.two_mul_add_three_le (h : IsEmbeddingCondition d M e X c)
+    (hd : d' ≤ d) : 2 * d' + 3 ≤ M :=
+  le_trans (by gcongr) h.2.2.1
+
 lemma IsEmbeddingCondition.of_lt (h : IsEmbeddingCondition d M e X c)
     (hd' : CutFreeDerivation (∅ : Theory ℒₒᵣ) d') (ha : HasAtomicAxioms d') (hlt : d' < d) :
     IsEmbeddingCondition d' M e X c :=
-  ⟨hd', ha, le_trans hlt.le h.2.2.1, h.2.2.2.1, le_trans hlt.le h.2.2.2.2.1, h.2.2.2.2.2⟩
+  ⟨hd', ha, h.two_mul_add_three_le hlt.le, h.2.2.2.1, le_trans hlt.le h.2.2.2.2.1, h.2.2.2.2.2⟩
 
 lemma IsEmbeddingCondition.isSemitermVec (h : IsEmbeddingCondition d M e X c) :
     IsSemitermVec ℒₒᵣ (len e) 0 e :=
@@ -534,8 +538,8 @@ lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRul
       rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
       · simp at hlt
       · simpa [sndIdx_adjoin, lt_succ_iff_le] using hlt
-    exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1, hn,
-      hlen, h.2.2.2.2.2⟩
+    exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
+      hn, hlen, h.2.2.2.2.2⟩
   have hrule : embeddingRule ⟪shiftRule s d', M, e, X, c⟫ = RuleTag.accumulation 0 := by
     have h₄ : (4 : V) ≤ 7 := by norm_num
     simp [embeddingRule, hA, lastInference, h₄]
@@ -664,7 +668,7 @@ lemma IsEmbeddingCondition.allIntro_instance (h : IsEmbeddingCondition (allIntro
       exact ⟨a, le_trans ha (le_max_left _ _), by simpa using hae⟩
   have hlt : d' < allIntro s p d' := by simp
   exact ⟨hd'.2, HasAtomicAxioms.allIntro_iff.mp h.2.1,
-    le_trans hlt.le (le_trans h.2.2.1 (le_max_left _ _)), hn,
+    le_trans (h.two_mul_add_three_le hlt.le) (le_max_left _ _), hn,
     le_trans hlt.le (le_trans h.2.2.2.2.1 (by simp)), h.2.2.2.2.2⟩
 
 lemma embeddingEndSequent_allIntro_instance_subset
@@ -704,7 +708,7 @@ lemma embeddingEndSequent_allIntro_instance_subset
 lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
     (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (free ℒₒᵣ p) (setShift ℒₒᵣ s)))
-    (hb : ¬IsBounded (universalFormula ⟪allIntro s p d', M, e, X, c⟫)) (n : V) :
+    (hb : ¬IsBounded (^∀ p)) (n : V) :
     IsLocallyCorrectAt (embedding (allIntro s p d') M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (allIntro s p d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
@@ -739,7 +743,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
 lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
     (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (free ℒₒᵣ p) (setShift ℒₒᵣ s)))
-    (hb : IsBounded (universalFormula ⟪allIntro s p d', M, e, X, c⟫)) (n : V) :
+    (hb : IsBounded (^∀ p)) (n : V) :
     IsLocallyCorrectAt (embedding (allIntro s p d') M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (allIntro s p d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
@@ -759,9 +763,8 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
     rw [premise_embedding hr]
     simp [D, embeddingPremise, lastInference, universalPremise, hb]
   have hbound : IsUTerm ℒₒᵣ (universalBoundTerm D) := by
-    obtain ⟨u, q, ⟨t, ht, rfl⟩, -, hq⟩ := IsBounded.of_all (by rwa [hU] at hb)
-    rw [universalBoundTerm, hU, hq]
-    simpa [argument, Arithmetic.qqNLT, qqNRel, qqOr, qqAll, sndIdx] using
+    obtain ⟨u, q, ⟨t, ht, rfl⟩, -, hq⟩ := IsBounded.of_all hb
+    simpa [D, universalBoundTerm, hq, argument, Arithmetic.qqNLT, qqNRel, qqOr, sndIdx] using
       ht.isSemiterm.termBShift.isUTerm
   obtain ⟨hnE, hnc, hna⟩ := natMemDerivation_spec (M := M) hev.isUTerm hbound
   obtain ⟨m, hm⟩ : ∃ m, m = universalCounterexample D := ⟨_, rfl⟩
@@ -805,7 +808,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
     calc (2 : V) ≤ allIntro s p d' :=
           le_trans (le_trans (by norm_num : (2 : V) ≤ 3) le_add_self)
             (two_mul_add_three_le (by rw [tag_allIntro]; norm_num))
-      _ ≤ M := h.2.2.1
+      _ ≤ M := le_trans (by rw [two_mul]; exact le_trans le_add_self le_self_add) h.2.2.1
       _ ≤ natBound (endSequent (embedding (allIntro s p d') M e X c)) := by
           rw [endSequent_embedding]
           exact le_natBound (natNotMem_mem_embeddingEndSequent _ _ _ _)
@@ -986,7 +989,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
       simpa [instanceEntry, hidingEntry, hXD, hyeq, hyφ] using this
     · exact (h.2.2.2.2.2 x hx).mono fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)
   have hcond : IsEmbeddingCondition d' M e (insert (instanceEntry D) X) c :=
-    ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1,
+    ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
       h.2.2.2.1, le_trans (le_of_lt (by simp)) h.2.2.2.2.1, hX'⟩
   have h₄ : (4 : V) ≤ 5 := by norm_num
   have h₇ : (5 : V) ≤ 7 := by norm_num

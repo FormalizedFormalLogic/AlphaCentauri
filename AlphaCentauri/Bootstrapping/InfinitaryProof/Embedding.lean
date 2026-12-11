@@ -362,10 +362,9 @@ noncomputable def universalFormula (D : V) : V := closedFormula D (^∀ pre₂ (
 /-- The least counterexample to the principal formula of the embedded `d = allIntro s p d'`. -/
 noncomputable def universalCounterexample (D : V) : V := counterexample (universalFormula D)
 
-/-- The bound `u` of the closed principal formula `∀ x < u, q` of the embedded
-`d = allIntro s p d'`. -/
+/-- The bound `u` of the principal formula `∀ x < u, q` of the embedded `d = allIntro s p d'`. -/
 noncomputable def universalBoundTerm (D : V) : V :=
-  argument 1 (π₁ (sndIdx (sndIdx (universalFormula D))))
+  argument 1 (π₁ (sndIdx (pre₂ (embeddedDerivation D))))
 
 instance universalFormula_definable : 𝚺ᴬ₁-Function₁ (universalFormula : V → V) := by
   unfold universalFormula
@@ -680,7 +679,7 @@ noncomputable def embeddingRule (D : V) : V :=
   else if lastInference D = 3 then
     RuleTag.disjunction
       (closedFormula D (pre₂ (embeddedDerivation D) ^⋎ pre₃ (embeddedDerivation D)))
-  else if lastInference D = 4 ∧ ¬IsBounded (universalFormula D) then
+  else if lastInference D = 4 ∧ ¬IsBounded (^∀ pre₂ (embeddedDerivation D)) then
     RuleTag.universal (universalFormula D)
   else if lastInference D = 5 ∧ ¬IsHiddenExistential D then
     RuleTag.existential (witnessValue D) (existentialFormula D)
@@ -703,7 +702,8 @@ open Classical in
 - [Fre15, Definition 2.10] -/
 noncomputable def embeddingStep (D : V) : V :=
   if IsAxiom (embeddingEndSequentOfData D) then identity 0
-  else if lastInference D = 4 ∧ IsBounded (universalFormula D) then fund 2 (embeddingTag D)
+  else if lastInference D = 4 ∧ IsBounded (^∀ pre₂ (embeddedDerivation D)) then
+    fund 2 (embeddingTag D)
   else if lastInference D = 5 ∧ ¬IsParameterExistential D then fund 1 (embeddingTag D)
   else fund 0 (embeddingTag D)
 
@@ -736,7 +736,7 @@ instance shiftPremise_definable : 𝚺ᴬ₁-Function₁ (shiftPremise : V → V
 open Classical in
 /-- The `n`-th immediate subproof of the embedded `d = allIntro s p d'`. -/
 noncomputable def universalPremise (D n : V) : V :=
-  if IsBounded (universalFormula D) then boundedUniversalPremise D
+  if IsBounded (^∀ pre₂ (embeddedDerivation D)) then boundedUniversalPremise D
   else inflate (premiseLevel D) (universalInstance D n)
 
 open Classical in

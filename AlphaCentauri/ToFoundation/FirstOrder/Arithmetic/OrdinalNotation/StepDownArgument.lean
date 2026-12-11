@@ -1000,6 +1000,18 @@ lemma omegaMulAdd_add_one (p q : V) : addTerm (omegaMulAdd p q) 0 1 = omegaMulAd
 lemma omegaMulAdd_zero_addTerm (p k : V) : addTerm (omegaMulAdd p 0) 0 k = omegaMulAdd p k := by
   simp [omegaMulAdd, addTerm_zero_right]
 
+lemma one_lt_omegaMulAdd {p q : V} (h : p ≠ 0 ∨ 1 < q) : Lt (oadd 0 1 0) (omegaMulAdd p q) := by
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · have h₁ : 1 < q := by simpa using h
+    have hq : q ≠ 0 := by
+      rintro rfl
+      simp at h₁
+    rw [omegaMulAdd_zero_left, addTerm_zero_left hq,
+      lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    simpa [coefficient_oadd _ _ hq] using h₁
+  · rw [omegaMulAdd_of_ne_zero hp, lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    simp [zero_lt (oadd_ne_zero (0 : V) 1 0)]
+
 lemma stepDown_omegaMulAdd_succ (p q n : V) :
     stepDown n (omegaMulAdd p (q + 1)) = omegaMulAdd p q :=
   stepDown_addTerm_succ (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q n

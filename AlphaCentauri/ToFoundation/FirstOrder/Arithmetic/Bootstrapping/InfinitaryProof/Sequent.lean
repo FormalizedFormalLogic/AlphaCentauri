@@ -124,6 +124,10 @@ lemma isSequent_empty : IsSequent (∅ : V) := by simp [IsSequent]
 lemma isSequent_insert : IsSequent (insert p Γ) ↔ IsSequentFormula p ∧ IsSequent Γ := by
   simp [IsSequent]
 
+@[simp]
+lemma isSequent_singleton : IsSequent ({p} : V) ↔ IsSequentFormula p := by
+  simp [IsSequent]
+
 lemma IsSequent.union (hΓ : IsSequent Γ) (hΔ : IsSequent Δ) : IsSequent (Γ ∪ Δ) := by
   intro p hp
   rcases mem_cup_iff.mp hp with hp | hp

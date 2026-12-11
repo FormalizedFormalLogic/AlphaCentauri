@@ -766,6 +766,10 @@ instance IsCutFormula.definable : 𝚫ᴬ₁-Relation (IsCutFormula : V → V �
   unfold IsCutFormula
   definability
 
+@[simp]
+lemma isCutFormula_natMem (k n : V) : IsCutFormula k (natMem n) :=
+  ⟨by simp, Or.inr ⟨n, by simp, rfl⟩⟩
+
 /-- `x = ⟪φ, m, Z, j, v⟫` is an entry of `X` recording that `φ` is obtained from the closed normal
 form of the negated induction axiom of an induction matrix `Z` of rank at most `c` with `m`
 parameters by instantiating its first `j ≤ m` existential quantifiers, the last one by `v`. -/

@@ -580,6 +580,20 @@ lemma IsPrenexHierarchy.nf {Γ : Polarity} {s : ℕ} (hp : IsUFormula ℒₒᵣ 
     have hq' : IsUFormula ℒₒᵣ q := by cases Γ <;> simpa using hp
     exact ⟨Bootstrapping.nf q, nf_qqQuant hq', ih hq' hq⟩
 
+lemma IsSigmaPrenex.nf {k : V} (hp : IsUFormula ℒₒᵣ p) (h : IsSigmaPrenex k p) :
+    IsSigmaPrenex k (nf p) := by
+  induction k using ISigma1.pi1_succ_induction generalizing p
+  · definability
+  case zero => simpa using IsBounded.nf hp (by simpa using h)
+  case succ k ih =>
+    obtain ⟨q, rfl, hq⟩ := isSigmaPrenex_succ_iff.mp h
+    have hq' : IsUFormula ℒₒᵣ q := by simpa using hp
+    rw [nf_exs hq']
+    apply isSigmaPrenex_succ_iff.mpr
+    use Bootstrapping.nf q, rfl
+    rw [← nf_neg hq']
+    exact ih hq'.neg hq
+
 lemma BoundedSatisfied.nf_iff (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) :
     BoundedSatisfied e (nf p) ↔ BoundedSatisfied e p := by
   suffices ∀ p : V, IsBounded p → IsUFormula ℒₒᵣ p →

@@ -28,30 +28,31 @@ variable {a b c d d' e i k m n p q r s t w x y A D M M' X X' Δ ψ dp dq : V}
 /-! ## Hidden formulas -/
 
 /-- The formula of an entry `⟪φ, m, Z, j, v⟫` of `X` is the closed normal form of the negated
-prenex induction axiom of some `Q` with `m - j` parameters. -/
+prenex induction axiom of some `Q` of rank at most `c` with `m - j` parameters. -/
 lemma exists_eq_nf_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c X x) (hx : x ∈ X) :
     ∃ Q, IsSemiformula ℒₒᵣ (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x))) + 1) Q ∧
-      π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x)))) Q)) := by
+      (∃ i ≤ c, IsSigmaPrenex i Q) ∧
+        π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom (π₁ (π₂ x) - π₁ (π₂ (π₂ (π₂ x)))) Q)) := by
   suffices ∀ j, ∀ x ∈ X, π₁ (π₂ (π₂ (π₂ x))) = j → ∃ Q, IsSemiformula ℒₒᵣ (π₁ (π₂ x) - j + 1) Q ∧
-      π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom (π₁ (π₂ x) - j) Q)) by
+      (∃ i ≤ c, IsSigmaPrenex i Q) ∧ π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom (π₁ (π₂ x) - j) Q)) by
     exact this _ x hx rfl
   intro j
   induction j using ISigma1.sigma1_succ_induction
   · definability
   case zero =>
     intro x hx hj
-    obtain ⟨φ, -, m, -, Z, -, j, -, v, -, rfl, hZ, -, -, h₀, -⟩ := hX x hx
+    obtain ⟨φ, -, m, -, Z, -, j, -, v, -, rfl, hZ, hZk, -, h₀, -⟩ := hX x hx
     simp only [pi₂_pair, pi₁_pair] at hj ⊢
     subst hj
     rw [tsub_zero]
-    exact ⟨Z, hZ.isSemiformula, h₀ rfl⟩
+    exact ⟨Z, hZ.isSemiformula, hZk, h₀ rfl⟩
   case succ j ih =>
     intro x hx hj
     obtain ⟨φ, -, m, -, Z, -, j', -, v, -, rfl, -, -, hjm, -, h₁⟩ := hX x hx
     simp only [pi₂_pair, pi₁_pair] at hj ⊢
     subst hj
     obtain ⟨y, hy, rfl, -, hyj, rfl⟩ := h₁ (by simp)
-    obtain ⟨Q, hQ, hyQ⟩ := ih y hy (by simpa using hyj)
+    obtain ⟨Q, hQ, ⟨k, hk, hQk⟩, hyQ⟩ := ih y hy (by simpa using hyj)
     obtain ⟨r, hr⟩ := exists_add_of_le hjm
     rw [hr] at hQ hyQ ⊢
     have e₁ : j + 1 + r - j = r + 1 := by rw [add_assoc, add_tsub_cancel_left, add_comm]
@@ -79,7 +80,7 @@ lemma exists_eq_nf_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c X x
       have := hws.qVec.qVec
       rwa [show r + 1 + 1 + 1 = r + 1 + 2 by rw [add_assoc (r + 1), one_add_one_eq_two],
         show r + 1 + 1 = r + 2 by rw [add_assoc, one_add_one_eq_two]] at this
-    use subst ℒₒᵣ (qVec ℒₒᵣ w) Q, hQs
+    use subst ℒₒᵣ (qVec ℒₒᵣ w) Q, hQs, ⟨k, hk, IsSigmaPrenex.subst hws.qVec hQ' hQk⟩
     rw [neg_prenexInductionAxiom (by simpa [add_assoc] using hQ)] at hyQ
     rw [allInstance, hyQ, neg_prenexInductionAxiom hQs, nf_qqExss (by simpa using hC.isUFormula),
       nf_exs hC.isUFormula, qqExss_succ, sndIdx_qqExs,
@@ -89,6 +90,20 @@ lemma exists_eq_nf_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c X x
       nf_exs hC'.isUFormula, ← nf_subst hws.qVec hws.qVec (fun _ _ ↦ rfl) hC,
       substs_all (by simpa using hM.neg.isUFormula), substs_neg hM hqq,
       subst_qVec_qVec_prenexInductionMatrix hQ' hwl hwb hwr]
+
+/-- Instantiating the negated prenex induction axiom of `Q` without parameters at `s`. -/
+lemma allInstance_nf_neg_prenexInductionAxiom {Q : V} (hQ : IsSemiformula ℒₒᵣ 1 Q) (s : V) :
+    allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q))) s =
+      ^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ ?[numeral s]) (neg ℒₒᵣ (prenexInductionMatrix 0 Q))) := by
+  have hM : IsSemiformula ℒₒᵣ 2 (prenexInductionMatrix 0 Q) := by
+    simpa using isSemiformula_prenexInductionMatrix (V := V) (m := 0) (by simpa using hQ)
+  have hN := hM.neg
+  have hs : IsSemitermVec ℒₒᵣ 1 0 (?[numeral s] : V) := by simp [numeral_semiterm]
+  have hqs : IsSemitermVec ℒₒᵣ 2 1 (qVec ℒₒᵣ ?[numeral s] : V) := by
+    simpa only [zero_add, one_add_one_eq_two] using hs.qVec
+  rw [neg_prenexInductionAxiom (by simpa using hQ), qqExss_zero, nf_exs (by simp [hN.isUFormula]),
+    nf_all hN.isUFormula, allInstance, sndIdx_qqExs, substs1, substs_all hN.isUFormula.nf,
+    nf_all (hN.nf.subst hqs).isUFormula, ← nf_subst hqs hqs (fun _ _ ↦ rfl) hN]
 
 /-- Instantiating the negated prenex induction axiom of `Q` without parameters at `s` and then
 at `i`. -/
@@ -106,11 +121,6 @@ lemma allInstance_allInstance_nf_neg_prenexInductionAxiom {Q : V} (hQ : IsSemifo
     simpa only [zero_add, one_add_one_eq_two] using hs.qVec
   have hNs := hN.subst hqs
   have hi : IsSemitermVec ℒₒᵣ 1 0 (?[numeral i] : V) := by simp [numeral_semiterm]
-  have hI : allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q))) s =
-      ^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ ?[numeral s]) (neg ℒₒᵣ (prenexInductionMatrix 0 Q))) := by
-    rw [neg_prenexInductionAxiom (by simpa using hQ), qqExss_zero, nf_exs (by simp [hN.isUFormula]),
-      nf_all hN.isUFormula, allInstance, sndIdx_qqExs, substs1, substs_all hN.isUFormula.nf,
-      nf_all (hN.nf.subst hqs).isUFormula, ← nf_subst hqs hqs (fun _ _ ↦ rfl) hN]
   have hw : termSubstVec ℒₒᵣ 2 ?[numeral i] (qVec ℒₒᵣ ?[numeral s]) =
       (?[numeral i, numeral s] : V) := by
     simp [qVec, Arithmetic.numeral_substs hi]
@@ -124,7 +134,8 @@ lemma allInstance_allInstance_nf_neg_prenexInductionAxiom {Q : V} (hQ : IsSemifo
   have h₃ : IsSemiterm ℒₒᵣ 2 (^#1 : V) := IsSemiterm.bvar.mpr one_lt_two
   have h₁₂ := IsSemiformula.and.mpr ⟨hA h₁, (hA h₂).neg⟩
   have e {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) := subst_prenexInductionAtom_zero hQ hw₂ ht
-  rw [hI, allInstance, sndIdx_qqAll, substs1, ← nf_subst hi hi (fun _ _ ↦ rfl) hNs,
+  rw [allInstance_nf_neg_prenexInductionAxiom hQ, allInstance, sndIdx_qqAll, substs1,
+    ← nf_subst hi hi (fun _ _ ↦ rfl) hNs,
     substs_substs hN hi hqs, hw, substs_neg hM hw₂, prenexInductionMatrix,
     substs_or (hA h₀).neg.isUFormula (IsSemiformula.or.mpr ⟨h₁₂, hA h₃⟩).isUFormula,
     substs_or h₁₂.isUFormula (hA h₃).isUFormula,
@@ -166,7 +177,7 @@ lemma hide_of_ne_exs (hX : ∀ x ∈ X, IsInductionEntry c X x) (hψ : ∀ C, ψ
   unfold hide
   split_ifs with h
   · obtain ⟨x, hx, rfl⟩ := h
-    obtain ⟨Q, hQ, hC⟩ := exists_eq_nf_of_isInductionEntry hX hx
+    obtain ⟨Q, hQ, -, hC⟩ := exists_eq_nf_of_isInductionEntry hX hx
     have hM := isSemiformula_prenexInductionMatrix hQ
     rw [neg_prenexInductionAxiom hQ, nf_qqExss (by simp [hM.isUFormula]),
       nf_exs (by simp [hM.isUFormula])] at hC
@@ -512,6 +523,23 @@ lemma isLocallyCorrectAt_embedding_wkRule (h : IsEmbeddingCondition (wkRule s d'
 
 /-! ## The shift rule -/
 
+lemma IsEmbeddingCondition.of_shiftRule (h : IsEmbeddingCondition (shiftRule s d') M e X c)
+    (hd' : CutFreeDerivation (∅ : Theory ℒₒᵣ) d') : IsEmbeddingCondition d' M (sndIdx e) X c := by
+  have hn : ∀ i < len (sndIdx e), ∃ a ≤ M, (sndIdx e).[i] = numeral a := by
+    intro i hi
+    rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
+    · simp [sndIdx, pi₂_zero] at hi
+    · rw [sndIdx_adjoin] at hi ⊢
+      obtain ⟨a, ha, hae⟩ := h.2.2.2.1 (i + 1) (by simp [hi])
+      exact ⟨a, ha, by simpa using hae⟩
+  have hlen : d' ≤ len (sndIdx e) := by
+    have hlt : d' < len e := lt_of_lt_of_le (by simp) h.2.2.2.2.1
+    rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
+    · simp at hlt
+    · simpa [sndIdx_adjoin, lt_succ_iff_le] using hlt
+  exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
+    hn, hlen, h.2.2.2.2.2⟩
+
 lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRule s d') M e X c)
     (hs' : s = setShift ℒₒᵣ (fstIdx d')) (hd' : CutFreeDerivation (∅ : Theory ℒₒᵣ) d') (n : V) :
     IsLocallyCorrectAt (embedding (shiftRule s d') M e X c) n := by
@@ -525,21 +553,7 @@ lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRul
   have heq {r : V} (hr : r ∈ fstIdx d') :
       fvSubst ℒₒᵣ (sndIdx e) r = fvSubst ℒₒᵣ e (shift ℒₒᵣ r) :=
     fvSubst_sndIdx hev (hfs r hr) (h.isSentence (hsh hr))
-  have hcond : IsEmbeddingCondition d' M (sndIdx e) X c := by
-    have hn : ∀ i < len (sndIdx e), ∃ a ≤ M, (sndIdx e).[i] = numeral a := by
-      intro i hi
-      rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
-      · simp [sndIdx, pi₂_zero] at hi
-      · rw [sndIdx_adjoin] at hi ⊢
-        obtain ⟨a, ha, hae⟩ := h.2.2.2.1 (i + 1) (by simp [hi])
-        exact ⟨a, ha, by simpa using hae⟩
-    have hlen : d' ≤ len (sndIdx e) := by
-      have hlt : d' < len e := lt_of_lt_of_le (by simp) h.2.2.2.2.1
-      rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
-      · simp at hlt
-      · simpa [sndIdx_adjoin, lt_succ_iff_le] using hlt
-    exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
-      hn, hlen, h.2.2.2.2.2⟩
+  have hcond := h.of_shiftRule hd'
   have hrule : embeddingRule ⟪shiftRule s d', M, e, X, c⟫ = RuleTag.accumulation 0 := by
     have h₄ : (4 : V) ≤ 7 := by norm_num
     simp [embeddingRule, hA, lastInference, h₄]
@@ -962,18 +976,14 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
     isEndCorrectAt_of_lastRule_eq_existential (by rw [lastRule_embedding, hrule])
       (by simpa using hmem) hE₀ hE₁ n⟩
 
-lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
-    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+/-- The embedding condition of the immediate subproof of the embedded `d = exsIntro s p t d'` whose
+principal formula is hidden by an entry `⟪φ, m, Z, j, v⟫` with `j < m`. -/
+lemma IsEmbeddingCondition.exsIntro_instanceEntry
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
-    (hP : IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) (n : V) :
-    IsLocallyCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
-  by_cases hA : IsAxiom (embeddingEndSequent (exsIntro s p t d') M e X)
-  · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
+    (hP : IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) :
+    IsEmbeddingCondition d' M e (insert (instanceEntry ⟪exsIntro s p t d', M, e, X, c⟫) X) c := by
   set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
-  have hE := existentialFormula_exsIntro h hp
-  rw [← hD] at hE
   have hXD : hidden D = X := by simp [D]
   obtain ⟨hy, hyφ⟩ := entry_spec (by simpa [IsHiddenExistential, hXD] using hP.1)
   have hX' : ∀ x ∈ insert (instanceEntry D) X,
@@ -988,9 +998,22 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
       simp only [pi₁_pair] at hyφ
       simpa [instanceEntry, hidingEntry, hXD, hyeq, hyφ] using this
     · exact (h.2.2.2.2.2 x hx).mono fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)
-  have hcond : IsEmbeddingCondition d' M e (insert (instanceEntry D) X) c :=
-    ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
-      h.2.2.2.1, le_trans (le_of_lt (by simp)) h.2.2.2.2.1, hX'⟩
+  exact ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
+    h.2.2.2.1, le_trans (le_of_lt (by simp)) h.2.2.2.2.1, hX'⟩
+
+lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+    (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
+    (hP : IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) (n : V) :
+    IsLocallyCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
+  by_cases hA : IsAxiom (embeddingEndSequent (exsIntro s p t d') M e X)
+  · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
+  set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
+  have hpf : IsSemiformula ℒₒᵣ 1 p := by
+    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hE := existentialFormula_exsIntro h hp
+  rw [← hD] at hE
+  have hcond := h.exsIntro_instanceEntry hd' hP
   have h₄ : (4 : V) ≤ 5 := by norm_num
   have h₇ : (5 : V) ≤ 7 := by norm_num
   have hrule : embeddingRule D = RuleTag.accumulation 0 := by
@@ -1173,6 +1196,37 @@ lemma endSequent_inductionConclusion_subset {K : V → V} (hK : ∀ i, IsUFormul
 
 /-! ## The existential rule hiding an induction axiom -/
 
+/-- The closed normal form of the instance of the hidden principal formula of the embedded
+`d = exsIntro s p t d'` at `t` is the instance at the value of `t` of the negated prenex induction
+axiom of some `Q` of rank at most `c` without parameters. -/
+lemma exists_inductionMatrix_eq
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+    (hH : IsHiddenExistential ⟪exsIntro s p t d', M, e, X, c⟫)
+    (hP : ¬IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) :
+    ∃ Q, IsSemiformula ℒₒᵣ 1 Q ∧ (∃ i ≤ c, IsSigmaPrenex i Q) ∧
+      inductionMatrix ⟪exsIntro s p t d', M, e, X, c⟫ =
+        allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q)))
+          (witnessValue ⟪exsIntro s p t d', M, e, X, c⟫) := by
+  set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
+  have hpf : IsSemiformula ℒₒᵣ 1 p := by
+    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hE := existentialFormula_exsIntro h hp
+  rw [← hD] at hE
+  have hXD : hidden D = X := by simp [D]
+  obtain ⟨hy, hyφ⟩ := entry_spec (by simpa [IsHiddenExistential, hXD] using hH)
+  obtain ⟨Q, hQ, hQk, hφQ⟩ := exists_eq_nf_of_isInductionEntry h.2.2.2.2.2 hy
+  obtain ⟨φ, -, m, -, Z, -, j, -, v, -, hyeq, -, -, hjm, -, -⟩ := h.2.2.2.2.2 _ hy
+  have hj : j = m := by
+    have : ¬j < m := by simpa [IsParameterExistential, hH, hidingEntry, hXD, hyeq] using hP
+    exact le_antisymm hjm (not_lt.mp this)
+  rw [hyeq] at hQ hφQ hyφ
+  simp only [pi₁_pair, pi₂_pair, hj, tsub_self, zero_add] at hQ hφQ hyφ
+  have hw : witnessValue D = termValue e t := by simp [D, witnessValue]
+  use Q, hQ, hQk
+  rw [← hφQ, hyφ, hE, allInstance, sndIdx_qqExs, hw,
+    ← h.nf_fvSubst_substs1 hpf ht (le_of_lt (by simp)) (le_of_lt (by simp))]
+  simp [D, inductionMatrix, closedFormula]
+
 lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential
     (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
@@ -1181,33 +1235,16 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential
     IsLocallyCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
   by_cases hA : IsAxiom (embeddingEndSequent (exsIntro s p t d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
+  obtain ⟨Q, hQ, -, hBQ⟩ := exists_inductionMatrix_eq h hp ht hH hP
   set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
   have hev := h.isSemitermVec
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
-  have hE := existentialFormula_exsIntro h hp
-  rw [← hD] at hE
-  have hXD : hidden D = X := by simp [D]
-  obtain ⟨hy, hyφ⟩ := entry_spec (by simpa [IsHiddenExistential, hXD] using hH)
-  obtain ⟨Q, hQ, hφQ⟩ := exists_eq_nf_of_isInductionEntry h.2.2.2.2.2 hy
-  obtain ⟨φ, -, m, -, Z, -, j, -, v, -, hyeq, -, -, hjm, -, -⟩ := h.2.2.2.2.2 _ hy
-  have hj : j = m := by
-    have : ¬j < m := by simpa [IsParameterExistential, hH, hidingEntry, hXD, hyeq] using hP
-    exact le_antisymm hjm (not_lt.mp this)
-  rw [hyeq] at hQ hφQ hyφ
-  simp only [pi₁_pair, pi₂_pair, hj, tsub_self, zero_add] at hQ hφQ hyφ
-  have hw : witnessValue D = termValue e t := by simp [D, witnessValue]
-  have hBφ : inductionMatrix D = allInstance (existentialFormula D) (witnessValue D) := by
-    rw [hE, allInstance, sndIdx_qqExs, hw,
-      ← h.nf_fvSubst_substs1 hpf ht (le_of_lt (by simp)) (le_of_lt (by simp))]
-    simp [D, inductionMatrix, closedFormula]
   have hK (k : V) : IsUFormula ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral k) Q)) :=
     (hQ.subst (m := 0) (by simp [numeral_semiterm])).nf.isUFormula
   have hB (i : V) : allInstance (inductionMatrix D) i =
       nf (substs1 ℒₒᵣ (numeral 0) Q) ^⋏ ((neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral i) Q)) ^⋎
         nf (substs1 ℒₒᵣ (numeral (i + 1)) Q)) ^⋏
           neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral (witnessValue D)) Q))) := by
-    rw [hBφ, ← hyφ, hφQ]
+    rw [hBQ]
     exact allInstance_allInstance_nf_neg_prenexInductionAxiom hQ _ i
   have hIC := endSequent_inductionConclusion_subset (K := fun k ↦ nf (substs1 ℒₒᵣ (numeral k) Q))
     hK hB

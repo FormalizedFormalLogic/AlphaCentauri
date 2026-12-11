@@ -39,10 +39,6 @@ lemma IsUFormula.nrel_cases (h : IsUFormula ℒₒᵣ (^nrel k r v)) :
   · left; use a, b; exact ⟨ha, hb, rfl⟩
   · right; use a, b; exact ⟨ha, hb, rfl⟩
 
-lemma IsSemiterm.of_termBShift (ht : IsUTerm ℒₒᵣ t)
-    (h : IsSemiterm ℒₒᵣ (n + 1) (Bootstrapping.termBShift ℒₒᵣ t)) : IsSemiterm ℒₒᵣ n t :=
-  IsSemiterm.def.mpr ⟨ht, (termBV_termBShift_le ht n).mp (IsSemiterm.def.mp h).2⟩
-
 lemma IsSemiformula.of_qqBall (ht : IsUTerm ℒₒᵣ t)
     (h : IsSemiformula ℒₒᵣ n (qqBall (termBShift ℒₒᵣ t) p)) :
     IsSemiterm ℒₒᵣ n t ∧ IsSemiformula ℒₒᵣ (n + 1) p := by
@@ -400,6 +396,20 @@ lemma isSigmaPrenex_natCast_iff {k : ℕ} (hp : IsUFormula ℒₒᵣ p) :
       have hq : IsUFormula ℒₒᵣ q := by simpa using hp
       use q
       simpa using (ih hq.neg).mpr (h.neg hq)
+
+lemma IsSigmaPrenex.subst {k p n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w)
+    (hp : IsSemiformula ℒₒᵣ n p) (h : IsSigmaPrenex k p) : IsSigmaPrenex k (subst ℒₒᵣ w p) := by
+  induction k using ISigma1.pi1_succ_induction generalizing p n m w
+  · definability
+  case zero => simpa using IsBounded.subst hw hp (by simpa using h)
+  case succ k ih =>
+    obtain ⟨q, rfl, hq⟩ := isSigmaPrenex_succ_iff.mp h
+    have hq' : IsSemiformula ℒₒᵣ (n + 1) q := by simpa using hp
+    rw [substs_ex hq'.isUFormula]
+    apply isSigmaPrenex_succ_iff.mpr
+    use Bootstrapping.subst ℒₒᵣ (qVec ℒₒᵣ w) q, rfl
+    rw [← substs_neg hq' hw.qVec]
+    exact ih hw.qVec hq'.neg hq
 
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

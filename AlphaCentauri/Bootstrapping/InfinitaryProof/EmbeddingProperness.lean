@@ -103,6 +103,14 @@ lemma isProper_natMemCuts (ha : IsProper a) (hb : IsProper b)
   · rw [natMemCuts, endSequent_cut]
     exact mem_cup_iff.mpr (Or.inr (mem_bitRemove_iff.mpr ⟨by simp, by simpa using hbM⟩))
 
+lemma two_mul_add_five_le_exsIntro {t : V} (ht : 0 < t) (s p d : V) :
+    2 * t + 5 ≤ exsIntro s p t d := by
+  have h : t < π₂ (sndIdx (exsIntro s p t d)) := by
+    simpa [exsIntro, sndIdx] using lt_of_lt_of_le (lt_pair_left_of_pos ht d) (le_pair_right p _)
+  calc 2 * t + 5 = 2 * (t + 1) + 3 := by grind
+    _ ≤ 2 * π₂ (sndIdx (exsIntro s p t d)) + 3 := by gcongr; exact lt_iff_succ_le.mp h
+    _ ≤ exsIntro s p t d := two_mul_add_three_le (by rw [tag_exsIntro]; norm_num)
+
 lemma isProper_natMemDerivation (he : ∀ i < len e, ∃ a ≤ M, e.[i] = numeral a)
     (ht : IsUTerm ℒₒᵣ t) (htl : t ≤ len e) (htM : 2 * t + 2 ≤ M) :
     IsProper (natMemDerivation e M t) ∧ natNotMem M ∈ endSequent (natMemDerivation e M t) := by
@@ -305,11 +313,15 @@ lemma isProper_boundedUniversalPremise
     simp [D, universalBoundTerm, hpq, argument, Arithmetic.qqNLT, qqNRel, qqOr, sndIdx]
   have hTu : IsUTerm ℒₒᵣ (universalBoundTerm D) := by
     simpa [hT] using htu.isSemiterm.termBShift.isUTerm
-  have hTd : universalBoundTerm D < allIntro s p d' := by
+  have hTp : universalBoundTerm D < p := by
     rw [hT]
-    exact lt_trans (lt_trans (Arithmetic.lt_qqNLT_right _ _) (hpq ▸ lt_or_left _ _))
-      (p_lt_allIntro s p d')
-  have hT3 : 2 * universalBoundTerm D + 3 ≤ M := h.two_mul_add_three_le hTd.le
+    exact lt_trans (Arithmetic.lt_qqNLT_right _ _) (hpq ▸ lt_or_left _ _)
+  have hTd : universalBoundTerm D < allIntro s p d' := lt_trans hTp (p_lt_allIntro s p d')
+  have hT3 : 2 * universalBoundTerm D + 3 ≤ M :=
+    calc 2 * universalBoundTerm D + 3 ≤ 2 * pre₂ (allIntro s p d') + 3 := by
+          rw [pre₂_allIntro]; gcongr
+      _ ≤ allIntro s p d' := two_mul_pre₂_add_three_le (by rw [tag_allIntro]; norm_num)
+      _ ≤ M := h.2.2.1
   obtain ⟨hnP, hnM⟩ := isProper_natMemDerivation h.2.2.2.1 hTu
     (le_trans hTd.le h.2.2.2.2.1) (le_trans (by gcongr; norm_num) hT3)
   have hnα := ordinalTag_natMemDerivation (e := e) (M := M) hTu
@@ -523,9 +535,7 @@ lemma isProper_inductionPremise
       simp))
   have hev := h.isSemitermVec
   have htd : t < exsIntro s p t d' := t_lt_exsIntro s p t d'
-  have ht5 : 2 * t + 5 ≤ M := le_trans (by
-      calc 2 * t + 5 = 2 * (t + 1) + 3 := by grind
-        _ ≤ 2 * exsIntro s p t d' + 3 := by gcongr; exact lt_iff_succ_le.mp htd) h.2.2.1
+  have ht5 : 2 * t + 5 ≤ M := le_trans (two_mul_add_five_le_exsIntro ht.isUTerm.pos s p d') h.2.2.1
   obtain ⟨hnP, hnM⟩ := isProper_natMemDerivation h.2.2.2.1 ht.isUTerm
     (le_trans htd.le h.2.2.2.2.1) (le_trans (by gcongr; norm_num) ht5)
   have hnα := ordinalTag_natMemDerivation (e := e) (M := M) ht.isUTerm
@@ -680,8 +690,8 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
           existentialPremise, embedWith] using
           hinf (by simp) (h.of_lt hd'.2 (HasAtomicAxioms.exsIntro_iff.mp h.2.1) (by simp))
       · have htd : t < exsIntro s p t d' := t_lt_exsIntro s p t d'
-        have ht2 : 2 * t + 2 ≤ M :=
-          le_trans (by gcongr; norm_num) (h.two_mul_add_three_le htd.le)
+        have ht2 : 2 * t + 2 ≤ M := le_trans (by gcongr; norm_num)
+          (le_trans (two_mul_add_five_le_exsIntro ht.isUTerm.pos s p d') h.2.2.1)
         obtain ⟨hnP, hnM⟩ := isProper_natMemDerivation h.2.2.2.1 ht.isUTerm
           (le_trans htd.le h.2.2.2.2.1) ht2
         simpa [embeddingPremise, lastInference, existentialPremiseAt, hP, hH, premiseLevel, hn]

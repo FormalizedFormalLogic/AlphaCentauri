@@ -247,14 +247,10 @@ lemma embeddingEndSequent_subset {e' : V} (hX : X ⊆ X') (hM : natNotMem M' ∈
 
 /-! ## Conditions of embeddings of subderivations -/
 
-lemma IsEmbeddingCondition.two_mul_add_three_le (h : IsEmbeddingCondition d M e X c)
-    (hd : d' ≤ d) : 2 * d' + 3 ≤ M :=
-  le_trans (by gcongr) h.2.2.1
-
 lemma IsEmbeddingCondition.of_lt (h : IsEmbeddingCondition d M e X c)
     (hd' : CutFreeDerivation (∅ : Theory ℒₒᵣ) d') (ha : HasAtomicAxioms d') (hlt : d' < d) :
     IsEmbeddingCondition d' M e X c :=
-  ⟨hd', ha, h.two_mul_add_three_le hlt.le, h.2.2.2.1, le_trans hlt.le h.2.2.2.2.1, h.2.2.2.2.2⟩
+  ⟨hd', ha, le_trans hlt.le h.2.2.1, h.2.2.2.1, le_trans hlt.le h.2.2.2.2.1, h.2.2.2.2.2⟩
 
 lemma IsEmbeddingCondition.isSemitermVec (h : IsEmbeddingCondition d M e X c) :
     IsSemitermVec ℒₒᵣ (len e) 0 e :=
@@ -537,7 +533,7 @@ lemma IsEmbeddingCondition.of_shiftRule (h : IsEmbeddingCondition (shiftRule s d
     rcases nil_or_adjoin e with rfl | ⟨y, e', rfl⟩
     · simp at hlt
     · simpa [sndIdx_adjoin, lt_succ_iff_le] using hlt
-  exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
+  exact ⟨hd', HasAtomicAxioms.shiftRule_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1,
     hn, hlen, h.2.2.2.2.2⟩
 
 lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRule s d') M e X c)
@@ -682,7 +678,7 @@ lemma IsEmbeddingCondition.allIntro_instance (h : IsEmbeddingCondition (allIntro
       exact ⟨a, le_trans ha (le_max_left _ _), by simpa using hae⟩
   have hlt : d' < allIntro s p d' := by simp
   exact ⟨hd'.2, HasAtomicAxioms.allIntro_iff.mp h.2.1,
-    le_trans (h.two_mul_add_three_le hlt.le) (le_max_left _ _), hn,
+    le_trans (le_trans hlt.le h.2.2.1) (le_max_left _ _), hn,
     le_trans hlt.le (le_trans h.2.2.2.2.1 (by simp)), h.2.2.2.2.2⟩
 
 lemma embeddingEndSequent_allIntro_instance_subset
@@ -822,7 +818,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
     calc (2 : V) ≤ allIntro s p d' :=
           le_trans (le_trans (by norm_num : (2 : V) ≤ 3) le_add_self)
             (two_mul_add_three_le (by rw [tag_allIntro]; norm_num))
-      _ ≤ M := le_trans (by rw [two_mul]; exact le_trans le_add_self le_self_add) h.2.2.1
+      _ ≤ M := h.2.2.1
       _ ≤ natBound (endSequent (embedding (allIntro s p d') M e X c)) := by
           rw [endSequent_embedding]
           exact le_natBound (natNotMem_mem_embeddingEndSequent _ _ _ _)
@@ -998,7 +994,7 @@ lemma IsEmbeddingCondition.exsIntro_instanceEntry
       simp only [pi₁_pair] at hyφ
       simpa [instanceEntry, hidingEntry, hXD, hyeq, hyφ] using this
     · exact (h.2.2.2.2.2 x hx).mono fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)
-  exact ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, h.two_mul_add_three_le (le_of_lt (by simp)),
+  exact ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1,
     h.2.2.2.1, le_trans (le_of_lt (by simp)) h.2.2.2.2.1, hX'⟩
 
 lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential

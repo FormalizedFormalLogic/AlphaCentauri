@@ -69,6 +69,10 @@ lemma termBShift_zero (ht : IsSemiterm L 0 t) : termBShift L t = t := by
     rw [nth_termBShiftVec hts.isUTerm hi]
     exact ih i hi
 
+lemma IsUTerm.pos (ht : IsUTerm L t) : 0 < t := by
+  rcases IsUTerm.case ht with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, -, -, rfl⟩) <;>
+    simp [qqBvar, qqFvar, qqFunc]
+
 lemma IsSemiterm.of_termBShift {n t : V} (ht : IsUTerm L t)
     (h : IsSemiterm L (n + 1) (Bootstrapping.termBShift L t)) : IsSemiterm L n t :=
   IsSemiterm.def.mpr ⟨ht, (termBV_termBShift_le ht n).mp (IsSemiterm.def.mp h).2⟩

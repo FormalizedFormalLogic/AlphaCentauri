@@ -346,37 +346,37 @@ instance natSucc_definable : 𝚺ᴬ₁-Function₂ (natSucc : V → V → V) :=
 
 /-! ## False bounded universal formulas -/
 
-/-- The least `m < A` at which the instance of the universal formula `A` is not true. -/
-noncomputable def counterexample (A : V) : V :=
-  leastBelow (fun m ↦ ¬BoundedTrue (allInstance A m)) A
+/-- The least `m < b` at which the instance of the universal formula `A` is not true. -/
+noncomputable def counterexample (A b : V) : V :=
+  leastBelow (fun m ↦ ¬BoundedTrue (allInstance A m)) b
 
-instance counterexample_definable : 𝚺ᴬ₁-Function₁ (counterexample : V → V) := by
+instance counterexample_definable : 𝚺ᴬ₁-Function₂ (counterexample : V → V → V) := by
   have : 𝚫ᴬ₁-Relation fun A m : V ↦ ¬BoundedTrue (allInstance A m) := by definability
-  have := leastBelow_definable (P := fun A m : V ↦ ¬BoundedTrue (allInstance A m))
-  exact Bounding.HierarchySymbol.DefinableFunction₂.comp (F := fun A b : V ↦
-    leastBelow (fun m ↦ ¬BoundedTrue (allInstance A m)) b) (by definability) (by definability)
+  exact leastBelow_definable (P := fun A m : V ↦ ¬BoundedTrue (allInstance A m))
 
 /-- The closed normal form of the principal formula `∀ p` of the embedded `d = allIntro s p d'`. -/
 noncomputable def universalFormula (D : V) : V := closedFormula D (^∀ pre₂ (embeddedDerivation D))
-
-/-- The least counterexample to the principal formula of the embedded `d = allIntro s p d'`. -/
-noncomputable def universalCounterexample (D : V) : V := counterexample (universalFormula D)
 
 /-- The bound `u` of the principal formula `∀ x < u, q` of the embedded `d = allIntro s p d'`. -/
 noncomputable def universalBoundTerm (D : V) : V :=
   argument 1 (π₁ (sndIdx (pre₂ (embeddedDerivation D))))
 
+/-- The least counterexample to the principal formula `∀ x < u, q` of the embedded
+`d = allIntro s p d'` below the value of `u`. -/
+noncomputable def universalCounterexample (D : V) : V :=
+  counterexample (universalFormula D) (termValue (environment D) (universalBoundTerm D))
+
 instance universalFormula_definable : 𝚺ᴬ₁-Function₁ (universalFormula : V → V) := by
   unfold universalFormula
+  definability
+
+instance universalBoundTerm_definable : 𝚺ᴬ₁-Function₁ (universalBoundTerm : V → V) := by
+  unfold universalBoundTerm
   definability
 
 instance universalCounterexample_definable :
     𝚺ᴬ₁-Function₁ (universalCounterexample : V → V) := by
   unfold universalCounterexample
-  definability
-
-instance universalBoundTerm_definable : 𝚺ᴬ₁-Function₁ (universalBoundTerm : V → V) := by
-  unfold universalBoundTerm
   definability
 
 /-- The embedding of `d'` at the numeral `m` for the embedded `d = allIntro s p d'`. -/

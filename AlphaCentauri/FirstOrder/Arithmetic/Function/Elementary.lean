@@ -32,7 +32,7 @@ lemma elementaryClosure_valb (t : Semiterm ℒₒᵣ Empty n) :
 open scoped Classical in
 /-- The characteristic function of a bounded arithmetic formula, evaluated in `ℕ`, lies in the
 elementary closure of every family `K`. -/
-theorem elementaryClosure_ite_evalb {θ : ArithmeticSemisentence n} (hθ : ℬ[<, ℒₒᵣ].Closure θ) :
+lemma elementaryClosure_ite_evalb {θ : ArithmeticSemisentence n} (hθ : ℬ[<, ℒₒᵣ].Closure θ) :
     Nat.ElementaryClosure K (fun v : Fin n → ℕ ↦ if θ.Evalb v then 1 else 0) := by
   induction hθ with
   | verum => simpa using Nat.ElementaryClosure.const 1

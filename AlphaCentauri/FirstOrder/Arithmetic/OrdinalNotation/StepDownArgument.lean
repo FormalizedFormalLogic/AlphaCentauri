@@ -608,7 +608,7 @@ lemma WellTyped.stepsDown (h : WellTyped s) (hn : base s ≤ n) : StepsDown n (t
 
 /-- A step-down argument for `α ≤ₖ β` gives `β ↘ₖ α`.
 - [Fre15, Proposition 3.7] -/
-theorem Shows.stepsDown (h : Shows s α k β) : StepsDown k β α := by
+lemma Shows.stepsDown (h : Shows s α k β) : StepsDown k β α := by
   obtain ⟨hs, rfl, hk, rfl⟩ := h
   exact hs.stepsDown hk
 
@@ -660,6 +660,14 @@ instance identity_definable : 𝚺ᴬ₁-Function₁ (identity : V → V) := by
 /-- [Fre15, Lemma 2.3] -/
 lemma shows_identity (hα : NF α) : Shows (identity α) α 0 α := by
   simpa [identity, stepDown_zero] using (Shows.fund (nf_zero (V := V)) 0).add hα (by simp [Meshes])
+
+lemma nf_oaddPred (hα : NF α) (h : α ≠ 0) :
+    NF (oaddPred (exponent α) (coefficient α) (tail α)) := by
+  have hα' := (nf_iff h).mp hα
+  rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
+  · simpa [h₁, oaddPred_one] using hα'.2.1
+  · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
+    exact ⟨hα'.1, hα'.2.1, hα'.2.2⟩
 
 /-- The step-down argument from `α` to `0`, given one `r` from `α` to `1`. -/
 noncomputable def toZeroOf (α r : V) : V :=
@@ -792,21 +800,11 @@ lemma shows_toOne (hα : NF α) (h : α ≠ 0) : Shows (toOne α) (oadd 0 1 0) 0
       have hlt' := oaddPred_lt hk (exponent α) (tail α)
       rw [oadd_exponent_coefficient_tail h] at hlt hlt'
       have hω : NF (oadd (exponent α) 1 0) := by simp [nf_oadd_iff, hα'.1, nf_zero]
-      have hz := shows_toZeroOf (r := toOne (oaddPred (exponent α) (coefficient α) (tail α)))
-        (α := oaddPred (exponent α) (coefficient α) (tail α)) ?_ ?_
-      · have := (ih _ hlt hω (oadd_ne_zero _ _ _)).composition
-          (by simpa using hz.add hω (meshes_oadd_one_oaddPred hb _))
-        rwa [meshingSum_oadd_one_oaddPred hk h' hb, oadd_exponent_coefficient_tail h] at this
-      · rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
-        · simpa [h₁, oaddPred_one] using hα'.2.1
-        · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
-          exact ⟨hα'.1, hα'.2.1, hb⟩
-      · intro hz₀
-        apply ih _ hlt' _ hz₀
-        rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
-        · simpa [h₁, oaddPred_one] using hα'.2.1
-        · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
-          exact ⟨hα'.1, hα'.2.1, hb⟩
+      have hpred := nf_oaddPred hα h
+      have hz := shows_toZeroOf hpred (ih _ hlt' hpred)
+      have := (ih _ hlt hω (oadd_ne_zero _ _ _)).composition
+        (by simpa using hz.add hω (meshes_oadd_one_oaddPred hb _))
+      rwa [meshingSum_oadd_one_oaddPred hk h' hb, oadd_exponent_coefficient_tail h] at this
 
 /-- The step-down argument `s₀^α` from `α` to `0`.
 - [Fre15, Lemma 2.3] -/
@@ -857,11 +855,7 @@ lemma shows_toTwo (hα : NF α) (h : Lt (oadd 0 1 0) α) : Shows (toTwo α) (oad
   have hα' := (nf_iff hα₀).mp hα
   have hk : coefficient α ≠ 0 := (coefficient_pos α).ne'
   have hb : tail α = 0 ∨ Lt (exponent (tail α)) (exponent α) := hα'.2.2
-  have hpred : NF (oaddPred (exponent α) (coefficient α) (tail α)) := by
-    rcases eq_or_ne (coefficient α) 1 with (h₁ | h₁)
-    · simpa [h₁, oaddPred_one] using hα'.2.1
-    · rw [oaddPred_of_ne_one h₁, nf_oadd_iff]
-      exact ⟨hα'.1, hα'.2.1, hb⟩
+  have hpred := nf_oaddPred hα hα₀
   unfold toTwo
   split_ifs with he
   · have hb₀ : tail α = 0 := by simpa [he] using hb
@@ -977,9 +971,6 @@ lemma finitePart_omegaMulAdd (p q : V) : finitePart (omegaMulAdd p q) = q := by
   · rcases eq_or_ne q 0 with (rfl | hq)
     · simp [finitePart, omegaMulAdd_of_ne_zero hp]
     · simp [finitePart, omegaMulAdd_of_ne_zero hp, addTerm_zero_left hq, coefficient_oadd _ _ hq]
-
-lemma omegaMulAdd_injective (h : omegaMulAdd p q = omegaMulAdd p' q') : p = p' ∧ q = q' :=
-  ⟨by simpa using congrArg omegaCoefficient h, by simpa using congrArg finitePart h⟩
 
 lemma stepDown_omegaMulAdd_zero (p n : V) :
     stepDown n (omegaMulAdd (p + 1) 0) = omegaMulAdd p (n + 1) := by
@@ -1112,8 +1103,7 @@ lemma one_lt_ordinalThreePow_omegaMulAdd (h : p ≠ 0 ∨ q ≠ 0) :
     Lt (oadd 0 1 0) (ordinalThreePow (omegaMulAdd p q)) := by
   rw [ordinalThreePow_omegaMulAdd, addTerm_zero_left (pos_iff_one_le.mpr (one_le_threePow q)).ne']
   rcases eq_or_ne p 0 with (rfl | hp)
-  · obtain ⟨q, rfl⟩ : ∃ j, q = j + 1 := ⟨q - 1, (tsub_add_cancel_of_le
-      (pos_iff_one_le.mp (pos_iff_ne_zero.mpr (h.resolve_left (by simp))))).symm⟩
+  · obtain ⟨q, rfl⟩ := exists_succ_of_ne_zero (h.resolve_left (by simp))
     rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
     right
     have h3 : (0 : V) < threePow (q + 1) := pos_iff_one_le.mpr (one_le_threePow _)
@@ -1159,15 +1149,13 @@ lemma Shows.exists_omegaMulAdd (h : Shows s γ k (omegaMulAdd p q)) :
         · rcases eq_or_ne p 0 with (rfl | hp)
           · simp
           · exact Or.inr ⟨pos_iff_ne_zero.mpr hp, zero_le⟩
-      · obtain ⟨p'', rfl⟩ : ∃ p'', p' = p'' + 1 :=
-          ⟨p' - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hp))).symm⟩
+      · obtain ⟨p'', rfl⟩ := exists_succ_of_ne_zero hp
         use p'', k + 1
         and_intros
         · exact stepDown_omegaMulAdd_zero p'' k
         · right
           use lt_of_lt_of_le (lt_add_one p'') (h.elim (·.1.le) (·.1.le))
-    · obtain ⟨q'', rfl⟩ : ∃ q'', q' = q'' + 1 :=
-        ⟨q' - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hq))).symm⟩
+    · obtain ⟨q'', rfl⟩ := exists_succ_of_ne_zero hq
       use p', q''
       and_intros
       · exact stepDown_addTerm_succ (nf_addTerm_zero_left nf_one p') q'' k
@@ -1292,12 +1280,13 @@ instance threePowLift_definable : 𝚺ᴬ₁-Function₃ (threePowLift : V → V
   threePowLift_defined.to_definable
 
 /-- [Fre15, Lemma 2.3] -/
-theorem Shows.threePowLift (h : Shows s (omegaMulAdd p' (q' + d)) k (omegaMulAdd p q))
+lemma Shows.threePowLift (h : Shows s (omegaMulAdd p' (q' + d)) k (omegaMulAdd p q))
     (hd : d = 1 ∨ d = 2) (hcd : c + d ≤ 3) :
     Shows (threePowLift c d s) (addTerm (addTerm 0 (addTerm 0 0 p') (threePow q' * c)) 0 d)
       (threePow (k + 1)) (ordinalThreePow (omegaMulAdd p q)) := by
   obtain ⟨p'', q'', e, hpq⟩ := h.exists_omegaMulAdd
-  obtain ⟨rfl, he⟩ := omegaMulAdd_injective e
+  obtain ⟨rfl, he⟩ : p' = p'' ∧ q' + d = q'' :=
+    ⟨by simpa using congrArg omegaCoefficient e, by simpa using congrArg finitePart e⟩
   rw [← he] at hpq
   have hd₁ : 1 ≤ d := by rcases hd with (rfl | rfl) <;> simp
   have hN := threePow_mul_add_le hcd q'
@@ -1356,7 +1345,7 @@ instance omegaPowLift_definable : 𝚺ᴬ₁-Function₃ (omegaPowLift : V → V
   definability
 
 /-- [Fre15, Lemma 2.3] -/
-theorem Shows.omegaPowLift (h : Shows s (addTerm α 0 d) k β) (hα : NF α) (hk : 2 ≤ k)
+lemma Shows.omegaPowLift (h : Shows s (addTerm α 0 d) k β) (hα : NF α) (hk : 2 ≤ k)
     (hd : d = 1 ∨ d = 2) (hcd : c + d ≤ 3) :
     Shows (omegaPowLift c d s) (addTerm (addTerm 0 α c) 0 d) k (oadd β 1 0) := by
   have hα₁ : NF (addTerm α 0 1) := nf_addTerm_zero hα 1

@@ -108,9 +108,6 @@ instance cmp_defined : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) via cmpDef :
 
 instance cmp_definable : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) := cmp_defined.to_definable
 
-@[simp]
-lemma cmp_zero_zero : cmp (0 : V) 0 = 1 := by simp [cmp_eq (0 : V), cmpAux]
-
 lemma cmp_zero_left (h : b ≠ 0) : cmp 0 b = 0 := by simp [cmp_eq 0 b, cmpAux, h]
 
 lemma cmp_zero_right (h : a ≠ 0) : cmp a 0 = 2 := by simp [cmp_eq a 0, cmpAux, h]
@@ -128,7 +125,7 @@ lemma cmp_self (a : V) : cmp a a = 1 := by
   · definability
   case ind a ih =>
     rcases eq_or_ne a 0 with (rfl | ha)
-    · simp
+    · simp [cmp_eq (0 : V), cmpAux]
     · simp [cmp_of_ne_zero ha ha, ih _ (exponent_lt ha), ih _ (tail_lt ha)]
 
 lemma eq_of_cmp_eq_one : cmp a b = 1 → a = b := by

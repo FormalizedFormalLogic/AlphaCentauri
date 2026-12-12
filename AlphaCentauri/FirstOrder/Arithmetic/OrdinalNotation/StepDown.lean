@@ -187,14 +187,14 @@ lemma StepsDown.ne_zero (h : StepsDown n α β) (hne : α ≠ β) : α ≠ 0 := 
   obtain ⟨i, rfl⟩ := h
   simp at hne
 
-/-- Step-downs below a fixed leading term. -/
-lemma StepsDown.oadd (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
-    StepsDown n (oadd e k b) (oadd e k c) := by
+/-- Step-downs are preserved by a definable map that commutes with `stepDown n` along the way. -/
+lemma StepsDown.map {F : V → V} [𝚺ᴬ₁-Function₁ F]
+    (hF : ∀ x, StepsDown n b x → x ≠ 0 →
+      OrdinalNotation.stepDown n (F x) = F (OrdinalNotation.stepDown n x))
+    (h : StepsDown n b c) : StepsDown n (F b) (F c) := by
   have hP : 𝚺ᴬ₁-Predicate fun i : V ↦ stepDownIterate n b i = c := by definability
   obtain ⟨i, hi, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 hP h.choose_spec
-  have key (j : V) : j ≤ i →
-      stepDownIterate n (OrdinalNotation.oadd e k b) j =
-        OrdinalNotation.oadd e k (stepDownIterate n b j) := by
+  have key (j : V) : j ≤ i → stepDownIterate n (F b) j = F (stepDownIterate n b j) := by
     induction j using ISigma1.sigma1_succ_induction
     · definability
     case zero => simp
@@ -206,10 +206,18 @@ lemma StepsDown.oadd (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
           obtain ⟨l, hl⟩ := exists_add_of_le (le_trans (by simp) hj : j ≤ i)
           rw [hl, stepDownIterate_add, h0, stepDownIterate_zero_left]
         exact hmin j (lt_of_lt_of_le (by simp) hj) (by rw [h0, ← hzero, hi])
-      rw [stepDownIterate_succ, ih (le_trans (by simp) hj), stepDownIterate_succ,
-        stepDown_oadd_of_ne_zero hk hjb]
+      rw [stepDownIterate_succ, ih (le_trans (by simp) hj), stepDownIterate_succ]
+      exact hF _ ⟨j, rfl⟩ hjb
   use i
   rw [key i le_rfl, hi]
+
+/-- Step-downs below a fixed leading term. -/
+lemma StepsDown.oadd (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
+    StepsDown n (oadd e k b) (oadd e k c) := by
+  have : 𝚺ᴬ₁-Function₁ fun x : V ↦ OrdinalNotation.oadd e k x := by definability
+  apply h.map (F := fun x ↦ OrdinalNotation.oadd e k x)
+  intro x _ hx
+  exact stepDown_oadd_of_ne_zero hk hx
 
 lemma StepsDown.oaddPred (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
     StepsDown n (oaddPred e k b) (oaddPred e k c) := by
@@ -463,8 +471,8 @@ lemma NF.stepDownIterate (hα : NF α) (n i : V) :
     use hnf'
     right
     rcases hle with (h | h)
-    · exact Eq.subst (motive := fun x ↦
-        Lt (OrdinalNotation.stepDown n (OrdinalNotation.stepDownIterate n α i)) x) h hlt
+    · rw [h] at hlt ⊢
+      exact hlt
     · exact hlt.trans h
 
 lemma StepsDown.eq_or_lt (h : StepsDown n α β) (hα : NF α) : β = α ∨ Lt β α := by
@@ -556,9 +564,6 @@ attribute [irreducible] lastExponent
 lemma lastExponent_of_tail_eq_zero (h : tail c = 0) : lastExponent c = exponent c := by
   simp [lastExponent_eq c, lastExponentAux, h]
 
-lemma lastExponent_of_tail_ne_zero (h : tail c ≠ 0) : lastExponent c = lastExponent (tail c) := by
-  simp [lastExponent_eq c, lastExponentAux, h]
-
 end lastExponent
 
 section meshes
@@ -579,7 +584,9 @@ instance meshes_definable_pi : 𝚷ᴬ₁-Relation (Meshes : V → V → Prop) :
 
 lemma Meshes.tail (h : Meshes α β) (ht : tail α ≠ 0) : Meshes (tail α) β := by
   unfold Meshes at h ⊢
-  rw [← lastExponent_of_tail_ne_zero ht, or_iff_right ht]
+  have hl : lastExponent α = lastExponent (OrdinalNotation.tail α) := by
+    simp [lastExponent_eq α, lastExponentAux, ht]
+  rw [← hl, or_iff_right ht]
   apply h.resolve_left
   rintro rfl
   simp at ht
@@ -928,27 +935,11 @@ lemma stepDown_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) (hβ₀
 - [Fre15, Lemma 4.3] -/
 lemma StepsDown.meshingSum (h : StepsDown n β γ) (hα : NF α) (hβ : NF β) (hm : Meshes α β) :
     StepsDown n (meshingSum α β) (meshingSum α γ) := by
-  have hP : 𝚺ᴬ₁-Predicate fun i : V ↦ stepDownIterate n β i = γ := by definability
-  obtain ⟨i, hi, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 hP h.choose_spec
-  have key (j : V) : j ≤ i →
-      stepDownIterate n (OrdinalNotation.meshingSum α β) j =
-        OrdinalNotation.meshingSum α (stepDownIterate n β j) := by
-    induction j using ISigma1.sigma1_succ_induction
-    · definability
-    case zero => simp
-    case succ j ih =>
-      intro hj
-      have hjβ : stepDownIterate n β j ≠ 0 := by
-        intro h0
-        have hzero : stepDownIterate n β i = 0 := by
-          obtain ⟨l, hl⟩ := exists_add_of_le (le_trans (by simp) hj : j ≤ i)
-          rw [hl, stepDownIterate_add, h0, stepDownIterate_zero_left]
-        exact hmin j (lt_of_lt_of_le (by simp) hj) (by rw [h0, ← hzero, hi])
-      obtain ⟨hnf, hle⟩ := hβ.stepDownIterate n j
-      rw [stepDownIterate_succ, ih (le_trans (by simp) hj), stepDownIterate_succ,
-        stepDown_meshingSum hα hnf (hm.of_eq_or_lt hle) hjβ]
-  use i
-  rw [key i le_rfl, hi]
+  have : 𝚺ᴬ₁-Function₁ fun x : V ↦ OrdinalNotation.meshingSum α x := by definability
+  apply h.map (F := fun x ↦ OrdinalNotation.meshingSum α x)
+  rintro x ⟨i, rfl⟩ hx
+  obtain ⟨hnf, hle⟩ := hβ.stepDownIterate n i
+  exact stepDown_meshingSum hα hnf (hm.of_eq_or_lt hle) hx n
 
 end stepDown
 
@@ -1039,8 +1030,7 @@ lemma addTerm_zero_injective (hα : NF α) (hβ : NF β) (h : addTerm α 0 k = a
     rw [← stepDown_addTerm_succ hα k 0, h, stepDown_addTerm_succ hβ]
 
 lemma lt_addTerm_zero (hα : NF α) (hk : k ≠ 0) : Lt α (addTerm α 0 k) := by
-  obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 :=
-    ⟨k - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk))).symm⟩
+  obtain ⟨k, rfl⟩ := exists_succ_of_ne_zero hk
   clear hk
   induction k using ISigma1.sigma1_succ_induction
   · definability

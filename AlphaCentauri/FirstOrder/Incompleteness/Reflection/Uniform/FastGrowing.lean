@@ -143,7 +143,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
 open OrdinalNotation OrdinalNotation.FastGrowing in
 /-- For `1 ≤ n`, `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower n 1)` proves
 `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)`.
-- [Fre15, Theorem 3.12] -/
+- [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_of_fastGrowingTotal (hn : 1 ≤ n) :
     insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) := by

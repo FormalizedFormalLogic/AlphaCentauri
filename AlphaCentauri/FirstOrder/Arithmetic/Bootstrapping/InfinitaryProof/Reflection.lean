@@ -313,7 +313,7 @@ lemma isSentence_substNumerals {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 E
 
 /-- In a model of `𝗜𝚺₁` in which `ONote.fastGrowing (ONote.omegaTower n 1)` is total for `1 ≤ n`,
 a prenex `𝚺ᴬ₁` formula holds of `v` if `𝗜𝚺 n` proves its instance by the numerals of `v`.
-- [Fre15, Theorem 3.12] -/
+- [Som95, Proposition 6.8] -/
 theorem models_of_provable_substNumerals_of_fastGrowing {n k : ℕ} (hn : 1 ≤ n)
     (htot : ∀ x : V, ∃ y, FastGrowing (⌜ONote.omegaTower n 1⌝ : V) x y)
     (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V)

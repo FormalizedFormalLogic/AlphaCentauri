@@ -273,6 +273,31 @@ lemma IsSemiterm.induction' (Γ : Polarity) {motive : (t : V) → IsSemiterm L n
     (fun x _ ↦ fvar x) (fun k f v hf hv ih _ ↦ func k f v hf hv fun i hi ↦ ih i hi (hv.nth hi))
     t ht ht
 
+/-- Stopgap form of `IsUFormula.induction1` usable with `induction`, until it is restated like the
+others in Foundation. -/
+@[elab_as_elim]
+lemma IsUFormula.induction1' (Γ : Polarity) {motive : (p : V) → IsUFormula L p → Prop}
+    (definable : Γᴬ_[1]-Predicate fun p ↦ ∀ h : IsUFormula L p, motive p h)
+    (rel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
+      motive (^rel k r v) (by simp [hr, hv]))
+    (nrel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
+      motive (^nrel k r v) (by simp [hr, hv]))
+    (verum : motive ^⊤ (by simp))
+    (falsum : motive ^⊥ (by simp))
+    (and : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q),
+      motive p hp → motive q hq → motive (p ^⋏ q) (by simp [hp, hq]))
+    (or : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q),
+      motive p hp → motive q hq → motive (p ^⋎ q) (by simp [hp, hq]))
+    (all : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∀ p) (by simp [hp]))
+    (exs : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∃ p) (by simp [hp]))
+    {p : V} (hp : IsUFormula L p) : motive p hp :=
+  IsUFormula.induction1 Γ (P := fun p ↦ ∀ h, motive p h) definable
+    (fun k r v hr hv _ ↦ rel k r v hr hv) (fun k r v hr hv _ ↦ nrel k r v hr hv)
+    (fun _ ↦ verum) (fun _ ↦ falsum)
+    (fun p q hp hq ihp ihq _ ↦ and p q hp hq (ihp hp) (ihq hq))
+    (fun p q hp hq ihp ihq _ ↦ or p q hp hq (ihp hp) (ihq hq))
+    (fun p hp ih _ ↦ all p hp (ih hp)) (fun p hp ih _ ↦ exs p hp (ih hp)) p hp hp
+
 /-- Stopgap form of `IsUFormula.ISigma1.sigma1_succ_induction` usable with `induction`, until
 Foundation's PR #1065 is taken in. -/
 @[elab_as_elim]

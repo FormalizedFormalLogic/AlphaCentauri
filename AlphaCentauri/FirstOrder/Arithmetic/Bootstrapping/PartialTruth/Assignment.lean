@@ -385,23 +385,23 @@ lemma IsUFormula.fvAssign {p : V} (hp : IsUFormula ℒₒᵣ p) : IsUFormula ℒ
 
 lemma fvAssign_neg {p : V} (hp : IsUFormula ℒₒᵣ p) :
     fvAssign f (neg ℒₒᵣ p) = neg ℒₒᵣ (fvAssign f p) := by
-  apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
-  · definability
-  · intro k R v hR hv
+  induction hp using IsUFormula.induction1' 𝚺 with
+  | definable => definability
+  | rel k R v hR hv =>
     rw [neg_rel hR hv, fvAssign_nrel hR hv, fvAssign_rel hR hv, neg_rel hR hv.termFvAssignVec]
-  · intro k R v hR hv
+  | nrel k R v hR hv =>
     rw [neg_nrel hR hv, fvAssign_rel hR hv, fvAssign_nrel hR hv, neg_nrel hR hv.termFvAssignVec]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq =>
     rw [neg_and hp hq, fvAssign_or hp.neg hq.neg, fvAssign_and hp hq,
       neg_and hp.fvAssign hq.fvAssign, ihp, ihq]
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     rw [neg_or hp hq, fvAssign_and hp.neg hq.neg, fvAssign_or hp hq,
       neg_or hp.fvAssign hq.fvAssign, ihp, ihq]
-  · intro p hp ih
+  | all p hp ih =>
     rw [neg_all hp, fvAssign_exs hp.neg, fvAssign_all hp, neg_all hp.fvAssign, ih]
-  · intro p hp ih
+  | exs p hp ih =>
     rw [neg_ex hp, fvAssign_all hp.neg, fvAssign_exs hp, neg_ex hp.fvAssign, ih]
 
 @[simp]
@@ -421,23 +421,23 @@ lemma formulaComplexity_fvAssign {p : V} :
 
 lemma fvAssign_shift {b p : V} (hp : IsUFormula ℒₒᵣ p) :
     fvAssign (b ∷ f) (shift ℒₒᵣ p) = fvAssign f p := by
-  apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
-  · definability
-  · intro k R v hR hv
+  induction hp using IsUFormula.induction1' 𝚺 with
+  | definable => definability
+  | rel k R v hR hv =>
     rw [shift_rel hR hv, fvAssign_rel hR hv.termShiftVec, fvAssign_rel hR hv,
       termFvAssignVec_termShiftVec hv]
-  · intro k R v hR hv
+  | nrel k R v hR hv =>
     rw [shift_nrel hR hv, fvAssign_nrel hR hv.termShiftVec, fvAssign_nrel hR hv,
       termFvAssignVec_termShiftVec hv]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq =>
     rw [shift_and hp hq, fvAssign_and hp.shift hq.shift, fvAssign_and hp hq, ihp, ihq]
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     rw [shift_or hp hq, fvAssign_or hp.shift hq.shift, fvAssign_or hp hq, ihp, ihq]
-  · intro p hp ih
+  | all p hp ih =>
     rw [shift_all hp, fvAssign_all hp.shift, fvAssign_all hp, ih]
-  · intro p hp ih
+  | exs p hp ih =>
     rw [shift_exs hp, fvAssign_exs hp.shift, fvAssign_exs hp, ih]
 
 lemma fvAssign_subst {n m w p : V} (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula ℒₒᵣ n p) :
@@ -605,26 +605,32 @@ lemma fvAssign_eq_self {n p : V} (h : (ℒₒᵣ).IsSemisentence n p) : fvAssign
   have hp := h.isSemiformula.isUFormula
   replace h := h.shift_eq
   revert h
-  apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
-  · definability
-  · intro k R v hR hv h
+  induction hp using IsUFormula.induction1' 𝚺 with
+  | definable => definability
+  | rel k R v hR hv =>
+    intro h
     rw [shift_rel hR hv, qqRel_inj] at h
     rw [fvAssign_rel hR hv, termFvAssignVec_eq_self hv h.2.2]
-  · intro k R v hR hv h
+  | nrel k R v hR hv =>
+    intro h
     rw [shift_nrel hR hv, qqNRel_inj] at h
     rw [fvAssign_nrel hR hv, termFvAssignVec_eq_self hv h.2.2]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq h
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq =>
+    intro h
     rw [shift_and hp hq, qqAnd_inj] at h
     rw [fvAssign_and hp hq, ihp h.1, ihq h.2]
-  · intro p q hp hq ihp ihq h
+  | or p q hp hq ihp ihq =>
+    intro h
     rw [shift_or hp hq, qqOr_inj] at h
     rw [fvAssign_or hp hq, ihp h.1, ihq h.2]
-  · intro p hp ih h
+  | all p hp ih =>
+    intro h
     rw [shift_all hp, qqAll_inj] at h
     rw [fvAssign_all hp, ih h]
-  · intro p hp ih h
+  | exs p hp ih =>
+    intro h
     rw [shift_exs hp, qqExs_inj] at h
     rw [fvAssign_exs hp, ih h]
 
@@ -664,21 +670,21 @@ lemma termFvAssignVec_congr (h : ∀ i, f.[i] = g.[i]) {k v : V} (hv : IsUTermVe
 
 lemma fvAssign_congr (h : ∀ i, f.[i] = g.[i]) (p : V) : fvAssign f p = fvAssign g p := by
   by_cases hp : IsUFormula ℒₒᵣ p
-  · apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
-    · definability
-    · intro k R v hR hv
+  · induction hp using IsUFormula.induction1' 𝚺 with
+    | definable => definability
+    | rel k R v hR hv =>
       rw [fvAssign_rel hR hv, fvAssign_rel hR hv, termFvAssignVec_congr h hv]
-    · intro k R v hR hv
+    | nrel k R v hR hv =>
       rw [fvAssign_nrel hR hv, fvAssign_nrel hR hv, termFvAssignVec_congr h hv]
-    · simp
-    · simp
-    · intro p q hp hq ihp ihq
+    | verum => simp
+    | falsum => simp
+    | and p q hp hq ihp ihq =>
       rw [fvAssign_and hp hq, fvAssign_and hp hq, ihp, ihq]
-    · intro p q hp hq ihp ihq
+    | or p q hp hq ihp ihq =>
       rw [fvAssign_or hp hq, fvAssign_or hp hq, ihp, ihq]
-    · intro p hp ih
+    | all p hp ih =>
       rw [fvAssign_all hp, fvAssign_all hp, ih]
-    · intro p hp ih
+    | exs p hp ih =>
       rw [fvAssign_exs hp, fvAssign_exs hp, ih]
   · rw [fvAssign_not_uformula hp, fvAssign_not_uformula hp]
 
@@ -1008,40 +1014,34 @@ lemma fvUnshift_exs {p : V} (hp : IsUFormula ℒₒᵣ p) : fvUnshift (^∃ p) =
   simp [fvUnshift, hp, FvUnshift.construction]
 
 lemma fvUnshift_shift {p : V} (hp : IsUFormula ℒₒᵣ p) : fvUnshift (shift ℒₒᵣ p) = p := by
-  apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
-  · definability
-  · intro k R v hR hv
+  induction hp using IsUFormula.induction1' 𝚺 with
+  | definable => definability
+  | rel k R v hR hv =>
     rw [shift_rel hR hv, fvUnshift_rel hR hv.termShiftVec, termFvUnshiftVec_termShiftVec hv]
-  · intro k R v hR hv
+  | nrel k R v hR hv =>
     rw [shift_nrel hR hv, fvUnshift_nrel hR hv.termShiftVec, termFvUnshiftVec_termShiftVec hv]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq =>
     rw [shift_and hp hq, fvUnshift_and hp.shift hq.shift, ihp, ihq]
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     rw [shift_or hp hq, fvUnshift_or hp.shift hq.shift, ihp, ihq]
-  · intro p hp ih
+  | all p hp ih =>
     rw [shift_all hp, fvUnshift_all hp.shift, ih]
-  · intro p hp ih
+  | exs p hp ih =>
     rw [shift_exs hp, fvUnshift_exs hp.shift, ih]
 
 lemma IsUFormula.fvUnshift {p : V} (hp : IsUFormula ℒₒᵣ p) : IsUFormula ℒₒᵣ (fvUnshift p) := by
-  apply IsUFormula.induction1 𝚺 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp
-  · definability
-  · intro k R v hR hv
-    simp [hR, hv, hv.termFvUnshiftVec]
-  · intro k R v hR hv
-    simp [hR, hv, hv.termFvUnshiftVec]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq
-    simp [hp, hq, ihp, ihq]
-  · intro p q hp hq ihp ihq
-    simp [hp, hq, ihp, ihq]
-  · intro p hp ih
-    simp [hp, ih]
-  · intro p hp ih
-    simp [hp, ih]
+  induction hp using IsUFormula.induction1' 𝚺 with
+  | definable => definability
+  | rel k R v hR hv => simp [hR, hv, hv.termFvUnshiftVec]
+  | nrel k R v hR hv => simp [hR, hv, hv.termFvUnshiftVec]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
+  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
+  | all p hp ih => simp [hp, ih]
+  | exs p hp ih => simp [hp, ih]
 
 lemma fvUnshift_qqToPrenex {Γ : Polarity} {s : ℕ} {θ : V} (hθ : IsUFormula ℒₒᵣ θ) :
     fvUnshift (qqToPrenex Γ s θ) = qqToPrenex Γ s (fvUnshift θ) := by

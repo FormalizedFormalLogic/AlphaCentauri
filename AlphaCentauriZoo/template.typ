@@ -1,4 +1,4 @@
-#import "@preview/diagraph:0.3.5": *
+#import "@preview/cetz:0.5.2"
 
 #let Theory(T) = $upright(sans(#T))$
 
@@ -170,62 +170,41 @@
   vertex.replace("𝚺", "\u{1}").replace("𝚷", "\u{2}").replace("𝚫", "\u{3}"),
 )
 
-// Renders the JSON emitted by a `zoo_*` executable as a Graphviz digraph.
+// Draws the JSON emitted by a `zoo_*` executable.
 //
-// Each vertex is a class of equivalent theories. An edge from `a` to `b` says that `a` is weaker
-// than `b`, so the arrows are drawn from `b` to `a`: solid for `⪱`, dashed for `⪯`. An edge that
-// is an open problem is drawn in red, and leaves the layout to the known relations wherever both
-// of its ends have one.
-#let zoo(path, labels: (:), names: (:), columns: 3, width: 640pt) = {
+// Each vertex is a class of equivalent theories, drawn as the row of their names. An edge from `a`
+// to `b` says that `a` is weaker than `b`, so the arrows are drawn from `b` down to `a`: solid for
+// `⪱`, dashed for `⪯`. An edge that is an open problem is drawn in red.
+//
+// The drawing is divided between Typst and `layout.py`. With `--input zoo=measure` this function
+// only emits the sizes of the labels, as the metadata labelled `<zoo-sizes>`; `layout.py` turns
+// them and the diagram into the centres of the labels and the routes of the edges in `layout`; and
+// without the input this function draws the labels and the routes found there.
+#let zoo(path, layout, labels: (:), names: (:)) = context {
   let data = json(path)
-  let node(i) = "c" + str(i)
-
-  let node-labels = (:)
-  for (i, members) in data.classes.enumerate() {
-    let drawn = members.sorted(key: member-key).map(m => label-of(m, labels, names))
-    node-labels.insert(node(i), stack(
-      dir: ttb,
-      spacing: 0.5em,
-      ..drawn.chunks(columns).map(row => row.join($space equiv space$)),
-    ))
+  let texts = data.classes.map(members => members.sorted(key: member-key).map(
+    m => label-of(m, labels, names),
+  ).join($space equiv space$))
+  if sys.inputs.at("zoo", default: "draw") == "measure" {
+    return [#metadata(texts.map(t => {
+      let size = measure(t)
+      (width: size.width.pt(), height: size.height.pt())
+    })) <zoo-sizes>]
   }
-
-  let known = data.edges.filter(e => not e.conjectural).map(e => (e.from, e.to)).flatten()
-  let edges = data.edges.map(e => {
-    let attributes = ()
-    if e.type == "sub" { attributes.push("style = dashed") }
-    if e.type == "eq" { attributes.push("dir = none") }
-    if e.conjectural {
-      attributes.push("color = \"#c0392b\"")
-      if e.from in known and e.to in known { attributes.push("constraint = false") }
-    }
-    let edge = node(e.to) + " -> " + node(e.from)
-    if attributes.len() > 0 { edge += " [" + attributes.join(", ") + "]" }
-    edge + ";"
-  })
-
-  raw-render(
-    raw(
-      "digraph Zoo {
-        rankdir = TB;
-        ranksep = 0.3;
-
-        node [
-          shape = none
-          margin = 0.05
-          width = 0
-          height = 0
-        ]
-
-        edge [
-          style = solid
-          arrowhead = vee
-          arrowsize = 0.5
-        ];
-
-      " + edges.join("\n") + "}",
-    ),
-    labels: node-labels,
-    width: width,
+  let placed = json(layout)
+  let edge-stroke(e) = (
+    paint: if e.conjectural { rgb("#c0392b") } else { black },
+    thickness: 0.6pt,
+    dash: if e.type == "sub" { "dashed" } else { none },
   )
+  cetz.canvas(length: 1pt, {
+    for e in placed.edges {
+      cetz.draw.line(
+        ..e.points.map(p => (p.at(0), p.at(1))),
+        stroke: edge-stroke(e),
+        mark: (end: "stealth", fill: if e.conjectural { rgb("#c0392b") } else { black }, scale: 0.5),
+      )
+    }
+    for (v, at) in placed.vertices.enumerate() { cetz.draw.content((at.x, at.y), texts.at(v)) }
+  })
 }

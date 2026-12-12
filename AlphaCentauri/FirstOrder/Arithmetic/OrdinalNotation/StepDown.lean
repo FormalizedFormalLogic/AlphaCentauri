@@ -1288,11 +1288,6 @@ lemma one_lt_ordinalThreePow_omegaMulAdd (h : p ≠ 0 ∨ q ≠ 0) :
       addTerm_zero_left hp]
     exact Or.inl (zero_lt (oadd_ne_zero _ _ _))
 
-lemma meshingSum_ordinalThreePow_self (p q : V) :
-    meshingSum (ordinalThreePow (omegaMulAdd p q)) (ordinalThreePow (omegaMulAdd p q)) =
-      addTerm 0 (addTerm 0 0 p) (threePow q * 2) := by
-  rw [ordinalThreePow_omegaMulAdd, meshingSum_addTerm_zero_left, mul_two]
-
 /-! ## Step-down arguments -/
 
 namespace StepDownArgument

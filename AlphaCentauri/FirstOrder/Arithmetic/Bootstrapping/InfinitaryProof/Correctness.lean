@@ -771,7 +771,8 @@ lemma isProper_premise_and_isLocallyCorrectAt_cutEliminationZero
       apply isStepCorrectAt_of_shows (by simp [hr, RuleTag.accumulation, RuleTag.axiomLeaf])
         (by simp [hr, RuleTag.accumulation])
       simp only [hP n, ordinalTag_reduction, ordinalTag_cutEliminationZero]
-      rw [hβ, hab, meshingSum_ordinalThreePow_self, lastStep_cutEliminationZero,
+      rw [hβ, hab, ordinalThreePow_omegaMulAdd, meshingSum_addTerm_zero_left, ← mul_two,
+        lastStep_cutEliminationZero,
         eliminationCoefficient, ite_eq_left hk, eliminationSummand, ite_eq_right h₅]
       exact hlift (c := 2) (Or.inl rfl) (by norm_num) 0 hab (hs0.2.2 h₀ h₅)
     have hend : IsEndCorrectAt (cutEliminationZero q) n := by

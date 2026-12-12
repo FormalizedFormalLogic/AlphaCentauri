@@ -456,20 +456,10 @@ private lemma IsSigma1Formula.isBounded_of_tag (h : IsSigma1Formula j A)
   · exact hb
   · exact absurd e (pair_add_one_ne h₇)
 
-lemma IsSigma1Formula.isBounded_or (h : IsSigma1Formula j (A₀ ^⋎ A₁)) : IsBounded (A₀ ^⋎ A₁) :=
-  h.isBounded_of_tag ⟨5, ⟪A₀, A₁⟫, rfl, by norm_num, by norm_num, by norm_num⟩
-
-lemma IsSigma1Formula.isBounded_and (h : IsSigma1Formula j (A₀ ^⋏ A₁)) :
-    IsBounded (A₀ ^⋏ A₁) :=
-  h.isBounded_of_tag ⟨4, ⟪A₀, A₁⟫, rfl, by norm_num, by norm_num, by norm_num⟩
-
-lemma IsSigma1Formula.isBounded_all (h : IsSigma1Formula j (^∀ B)) : IsBounded (^∀ B) :=
-  h.isBounded_of_tag ⟨6, B, rfl, by norm_num, by norm_num, by norm_num⟩
-
 lemma IsSigma1Formula.parts_or (h : IsSigma1Formula j (A₀ ^⋎ A₁)) :
     (IsSequentFormula A₀ ∧ IsBounded A₀) ∧ (IsSequentFormula A₁ ∧ IsBounded A₁) ∧
       (BoundedTrue (A₀ ^⋎ A₁) ↔ BoundedTrue A₀ ∨ BoundedTrue A₁) := by
-  have hb := h.isBounded_or
+  have hb := h.isBounded_of_tag ⟨5, ⟪A₀, A₁⟫, rfl, by norm_num, by norm_num, by norm_num⟩
   obtain ⟨hs, hnf⟩ := h.1.isSentence_of_isBounded hb
   obtain ⟨hs₀, hs₁⟩ := Language.IsSemisentence.or_iff.mp hs
   rw [nf_or hs₀.isSemiformula.isUFormula hs₁.isSemiformula.isUFormula, qqOr_inj] at hnf
@@ -480,7 +470,7 @@ lemma IsSigma1Formula.parts_or (h : IsSigma1Formula j (A₀ ^⋎ A₁)) :
 lemma IsSigma1Formula.parts_and (h : IsSigma1Formula j (A₀ ^⋏ A₁)) :
     (IsSequentFormula A₀ ∧ IsBounded A₀) ∧ (IsSequentFormula A₁ ∧ IsBounded A₁) ∧
       (BoundedTrue (A₀ ^⋏ A₁) ↔ BoundedTrue A₀ ∧ BoundedTrue A₁) := by
-  have hb := h.isBounded_and
+  have hb := h.isBounded_of_tag ⟨4, ⟪A₀, A₁⟫, rfl, by norm_num, by norm_num, by norm_num⟩
   obtain ⟨hs, hnf⟩ := h.1.isSentence_of_isBounded hb
   obtain ⟨hs₀, hs₁⟩ := Language.IsSemisentence.and_iff.mp hs
   rw [nf_and hs₀.isSemiformula.isUFormula hs₁.isSemiformula.isUFormula, qqAnd_inj] at hnf
@@ -776,7 +766,7 @@ private lemma IsBadPair.false_of_universal (h : IsBadPair j p K)
   have he := (h.1.isProper_premise_and_isLocallyCorrectAt 0).2.2.2.2
   obtain ⟨⟨B, -, rfl⟩, hnb, hA, -⟩ :=
     he.2.2.2.2.2.2.1 _ (by rw [hr, RuleTag.universal]; exact lt_adjoin' _ _) hr
-  exact hnb (h.2.2.1 _ hA).isBounded_all
+  exact hnb ((h.2.2.1 _ hA).isBounded_of_tag ⟨6, _, rfl, by norm_num, by norm_num, by norm_num⟩)
 
 private lemma IsBadPair.exists_of_existential (h : IsBadPair j p K)
     (hr : lastRule p = RuleTag.existential m A) : ∃ q, ∃ K' < K, IsBadPair j q K' := by

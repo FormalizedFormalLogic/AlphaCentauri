@@ -432,6 +432,52 @@ lemma shift_iterate_allItr (φ : Semiformula V L (n + m)) :
 lemma shift_allItr (φ : Semiformula V L (n + m)) : (∀¹^[m] φ).shift = ∀¹^[m] φ.shift := by
   simpa using shift_iterate_allItr (k := 1) φ
 
+/-- A semiformula without free variables. -/
+def IsSemisentence (φ : Semiformula V L n) : Prop := φ.shift = φ
+
+lemma IsSemisentence.shift_eq {φ : Semiformula V L n} (h : φ.IsSemisentence) : φ.shift = φ := h
+
+lemma IsSemisentence.of_shift_eq {φ : Semiformula V L n} (h : φ.shift = φ) : φ.IsSemisentence := h
+
+namespace IsSemisentence
+
+variable {φ ψ : Semiformula V L n}
+
+@[simp] lemma verum : (⊤ : Semiformula V L n).IsSemisentence := shift_verum
+
+@[simp] lemma falsum : (⊥ : Semiformula V L n).IsSemisentence := shift_falsum
+
+lemma and (hφ : φ.IsSemisentence) (hψ : ψ.IsSemisentence) : (φ ⋏ ψ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq, hψ.shift_eq]
+
+lemma or (hφ : φ.IsSemisentence) (hψ : ψ.IsSemisentence) : (φ ⋎ ψ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq, hψ.shift_eq]
+
+lemma neg (hφ : φ.IsSemisentence) : (∼φ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq]
+
+lemma imp (hφ : φ.IsSemisentence) (hψ : ψ.IsSemisentence) : (φ 🡒 ψ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq, hψ.shift_eq]
+
+lemma iff (hφ : φ.IsSemisentence) (hψ : ψ.IsSemisentence) : (φ 🡘 ψ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq, hψ.shift_eq]
+
+lemma all {φ : Semiformula V L (n + 1)} (hφ : φ.IsSemisentence) : (∀¹ φ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq]
+
+lemma exs {φ : Semiformula V L (n + 1)} (hφ : φ.IsSemisentence) : (∃¹ φ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq]
+
+lemma allItr {m : ℕ} {φ : Semiformula V L (n + m)} (hφ : φ.IsSemisentence) :
+    (∀¹^[m] φ).IsSemisentence := by
+  simp [IsSemisentence, hφ.shift_eq]
+
+lemma conj {m : ℕ} {v : Fin m → Semiformula V L n} (hv : ∀ i, (v i).IsSemisentence) :
+    (Matrix.conj v).IsSemisentence := by
+  simp [IsSemisentence, fun i ↦ (hv i).shift_eq]
+
+end IsSemisentence
+
 attribute [local simp] shift_substs in
 @[simp]
 lemma shift_iterate_subst (w : SemitermVec V L n m) (φ : Semiformula V L n) :

@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing
 public import AlphaCentauri.FirstOrder.LK.Induction.Witnessing
-public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Basic
+public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import Foundation.FirstOrder.Arithmetic.ISigma1.Function
 public import Mathlib.Computability.Ackermann
@@ -29,21 +29,6 @@ variable {k : ℕ}
 namespace Arithmetic
 
 open ArithmeticTheory
-
-/-- Every primitive recursive function, in Mathlib's `List.Vector` form `Nat.Primrec'`, is
-`𝗜𝚺₁`-provably total.
-- [HP98, Theorem I.1.54, Lemma I.1.55] -/
-lemma provablyTotal_of_primrec' {f : List.Vector ℕ k → ℕ} (hf : Nat.Primrec' f) :
-    𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
-  provablyTotal_iff_isProvablyTotalFunction.mpr (isProvablyTotalFunction_of_primrec' hf)
-
-/-- Every primitive recursive function, in Mathlib's curried form `Primrec`, is `𝗜𝚺₁`-provably
-total.
-- [HP98, Theorem I.1.54, Lemma I.1.55] -/
-lemma provablyTotal_of_primrec {f : List.Vector ℕ k → ℕ} (hf : Primrec f) :
-    𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  provablyTotal_of_primrec' (Nat.Primrec'.prim_iff.mpr hf)
 
 /-! ## From a proof of totality to an anchored derivation -/
 
@@ -136,20 +121,21 @@ private lemma exists_primrec_bound (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.
   rw [Multiset.mem_singleton.mp hχ] at hbnd
   exact evalBound_instance.mp hbnd
 
-/-- Every function that is `𝗜𝚺₁`-provably total via a graph that is a block of existential
-quantifiers over a bounded formula is primitive recursive.
+/-- Every function defined by a graph that is a block of existential quantifiers over a bounded
+formula, whose totality `𝗜𝚺₁` proves, is primitive recursive.
 
 - [Bus98A, Theorem 3.1.1]
 - [HP98, Corollary IV.3.7] -/
-theorem primrec_of_provablyTotalVia (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
-    (h : 𝗜𝚺₁.ProvablyTotalVia f φ) : Primrec fun v : List.Vector ℕ k ↦ f v.get := by
+theorem primrec_of_isProvablyTotal (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
+    (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ) (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
+    Primrec fun v : List.Vector ℕ k ↦ f v.get := by
   classical
-  obtain ⟨g, hg, hgb⟩ := exists_primrec_bound hφ h.total
+  obtain ⟨g, hg, hgb⟩ := exists_primrec_bound hφ h
   set χ : ArithmeticProposition :=
     Rew.embSubsts (&0 :> fun i : Fin k ↦ (&i.succ : ArithmeticTerm ℕ)) ▹ φ.val
   have huniq : ∀ (v : Fin k → ℕ) (b y : ℕ),
       EvalBound ![] ((y :: List.ofFn v).getD · 0) b χ → y = f v := fun v b y hy ↦ by
-    simpa using h.graph_iff.mp (eval_of_evalBound (evalBound_graph.mp hy))
+    simpa using hf.iff.mp (eval_of_evalBound (evalBound_graph.mp hy))
   have hval : ∀ v : Fin k → ℕ,
       maxBelow (fun y ↦ if EvalBound ![] ((y :: List.ofFn v).getD · 0) (g (List.ofFn v) 0) χ
         then y else 0) (g (List.ofFn v) 0) = f v := fun v ↦ by
@@ -168,15 +154,14 @@ theorem primrec_of_provablyTotalVia (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ
   rw [← e]
   exact hval w.get
 
-/-- Every function that is `𝗜𝚺₁`-provably total via a graph that is a block of existential
-quantifiers over a bounded formula is primitive
-recursive, in `Nat.Primrec'` form.
+/-- `primrec_of_isProvablyTotal`, in `Nat.Primrec'` form.
 
 - [Bus98A, Theorem 3.1.1]
 - [HP98, Corollary IV.3.7] -/
-theorem primrec'_of_provablyTotalVia (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
-    (h : 𝗜𝚺₁.ProvablyTotalVia f φ) : Nat.Primrec' fun v : List.Vector ℕ k ↦ f v.get :=
-  Nat.Primrec'.prim_iff.mpr (primrec_of_provablyTotalVia hφ h)
+theorem primrec'_of_isProvablyTotal (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
+    (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ) (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
+    Nat.Primrec' fun v : List.Vector ℕ k ↦ f v.get :=
+  Nat.Primrec'.prim_iff.mpr (primrec_of_isProvablyTotal hφ hf h)
 
 end
 
@@ -195,22 +180,24 @@ private lemma models_allClosure_iff_evalb {k : ℕ} {φ ψ : ArithmeticSemisente
 
 /-- An `𝗜𝚺₁`-provably total function has a strict `𝚺ᴬ₁` graph whose totality `𝗜𝚺₁` proves.
 - [HP98, Theorem I.2.5(3), Lemma I.2.9] -/
-theorem exists_prenexHierarchy_provablyTotalVia {k : ℕ} {f : (Fin k → ℕ) → ℕ}
-    (h : 𝗜𝚺₁.ProvablyTotal f) :
+theorem exists_prenexHierarchy_isProvablyTotal {k : ℕ} {f : (Fin k → ℕ) → ℕ}
+    (h : 𝗜𝚺₁.IsProvablyTotalFunction f) :
     ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty (k + 1),
-      𝗜𝚺₁.ProvablyTotalVia f (.mkSigma φ.val φ.val_hierarchy) := by
-  obtain ⟨φ, hmono⟩ := h
+      Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f (.mkSigma φ.val φ.val_hierarchy) ∧
+        𝗜𝚺₁ ⊢ isProvablyTotal (.mkSigma φ.val φ.val_hierarchy) := by
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
+  obtain ⟨φ, hf, h⟩ := isProvablyTotalFunction_iff.mp h
   obtain ⟨ψ, hprov⟩ := exists_prenex_of_hierarchy 𝗜𝚺₁ φ.sigma_prop
   have heval : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁],
       ∀ v : Fin (k + 1) → V, φ.val.Evalb v ↔ ψ.val.Evalb v := fun V _ _ ↦
     models_allClosure_iff_evalb.mp (consequence_iff'.mp (Theory.Proof.sound hprov) V)
   use ψ
   constructor
-  · exact .mk fun v ↦ (heval ℕ v).symm.trans hmono.graph_iff
+  · exact .mk fun v ↦ (heval ℕ v).symm.trans hf.iff
   · exact Arithmetic.complete _ _ fun (V : Type) _ _ ↦
       (models_isProvablyTotal _).mpr fun v ↦
-        have ⟨y, hy⟩ := hmono.models V v
+        have ⟨y, hy⟩ :=
+          (models_isProvablyTotal φ).mp (consequence_iff'.mp (Theory.Proof.sound h) V) v
         ⟨y, (heval V (y :> v)).mp hy⟩
 
 end
@@ -219,21 +206,21 @@ end
 
 /-- Every `𝗜𝚺₁`-provably total function is primitive recursive.
 - [HP98, Corollary IV.3.7] -/
-theorem primrec'_of_provablyTotal {k : ℕ} {f : List.Vector ℕ k → ℕ}
-    (hf : 𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v))) : Nat.Primrec' f :=
-  have ⟨φ, h⟩ := exists_prenexHierarchy_provablyTotalVia hf
-  (primrec'_of_provablyTotalVia (φ := .mkSigma φ.val φ.val_hierarchy)
-    φ.val_prenexHierarchy.prenexBlock h).of_eq fun v ↦ by simp
+theorem primrec'_of_isProvablyTotalFunction {k : ℕ} {f : List.Vector ℕ k → ℕ}
+    (hf : 𝗜𝚺₁.IsProvablyTotalFunction (fun v ↦ f (.ofFn v))) : Nat.Primrec' f :=
+  have ⟨φ, hd, h⟩ := exists_prenexHierarchy_isProvablyTotal hf
+  (primrec'_of_isProvablyTotal (φ := .mkSigma φ.val φ.val_hierarchy)
+    φ.val_prenexHierarchy.prenexBlock hd h).of_eq fun v ↦ by simp
 
 /-- **Parsons' theorem**: the `𝗜𝚺₁`-provably total functions are exactly the primitive recursive
 functions.
 - [HP98, Corollary IV.3.7] -/
-theorem primrec'_iff_provablyTotal {k : ℕ} (f : List.Vector ℕ k → ℕ) :
-    Nat.Primrec' f ↔ 𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  ⟨provablyTotal_of_primrec', primrec'_of_provablyTotal⟩
+theorem primrec'_iff_isProvablyTotalFunction {k : ℕ} (f : List.Vector ℕ k → ℕ) :
+    Nat.Primrec' f ↔ 𝗜𝚺₁.IsProvablyTotalFunction (fun v ↦ f (.ofFn v)) :=
+  ⟨isProvablyTotalFunction_of_primrec', primrec'_of_isProvablyTotalFunction⟩
 
 /-- **Parsons' theorem**, under its usual name. -/
-alias parsons := primrec'_iff_provablyTotal
+alias parsons := primrec'_iff_isProvablyTotalFunction
 
 /-- **Parsons' theorem** in class form: the class of `𝗜𝚺₁`-provably total functions of arity `k`
 is the class of primitive recursive functions of arity `k`.
@@ -241,29 +228,28 @@ is the class of primitive recursive functions of arity `k`.
 theorem provablyTotalFunctions_ISigma1 :
     𝗜𝚺₁.provablyTotalFunctions k = {f | Nat.Primrec' fun v : List.Vector ℕ k ↦ f v.get} := by
   ext f
-  have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
   have e : (fun v : Fin k → ℕ ↦ f (List.Vector.ofFn v).get) = f :=
     funext fun v ↦ congrArg f (funext (List.Vector.get_ofFn v))
-  simpa [e, ← provablyTotal_iff_isProvablyTotalFunction] using
-    (primrec'_iff_provablyTotal fun v : List.Vector ℕ k ↦ f v.get).symm
+  simpa [e] using
+    (primrec'_iff_isProvablyTotalFunction fun v : List.Vector ℕ k ↦ f v.get).symm
 
 /-- In Mathlib's `Primrec` form, the `𝗜𝚺₁`-provably total functions are exactly the primitive
 recursive functions.
 - [HP98, Corollary IV.3.7] -/
-theorem primrec_iff_provablyTotal {k : ℕ} (f : List.Vector ℕ k → ℕ) :
-    Primrec f ↔ 𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  Nat.Primrec'.prim_iff.symm.trans (primrec'_iff_provablyTotal f)
+theorem primrec_iff_isProvablyTotalFunction {k : ℕ} (f : List.Vector ℕ k → ℕ) :
+    Primrec f ↔ 𝗜𝚺₁.IsProvablyTotalFunction (fun v ↦ f (.ofFn v)) :=
+  Nat.Primrec'.prim_iff.symm.trans (primrec'_iff_isProvablyTotalFunction f)
 
 /-- **Parsons' theorem** in Mathlib's `Primrec` form, under its usual name. -/
-alias parsons_primrec := primrec_iff_provablyTotal
+alias parsons_primrec := primrec_iff_isProvablyTotalFunction
 
 /-- The Ackermann function is not `𝗜𝚺₁`-provably total.
 - [HP98, Corollary IV.3.7] -/
-theorem not_provablyTotal_ackermann :
-    ¬𝗜𝚺₁.ProvablyTotal (fun v : Fin 2 → ℕ ↦ _root_.ack (v 0) (v 1)) := by
+theorem not_isProvablyTotalFunction_ackermann :
+    ¬𝗜𝚺₁.IsProvablyTotalFunction (fun v : Fin 2 → ℕ ↦ _root_.ack (v 0) (v 1)) := by
   intro h
   have hp : Primrec fun w : List.Vector ℕ 2 ↦ _root_.ack (w.get 0) (w.get 1) :=
-    Nat.Primrec'.prim_iff.mp ((primrec'_iff_provablyTotal _).mpr (by simpa using h))
+    Nat.Primrec'.prim_iff.mp ((primrec'_iff_isProvablyTotalFunction _).mpr (by simpa using h))
   have hc : Primrec fun p : ℕ × ℕ ↦ (p.1 ::ᵥ p.2 ::ᵥ List.Vector.nil : List.Vector ℕ 2) := by
     primrec
   exact not_primrec₂_ack ((hp.comp hc).of_eq (by intro p; rfl))

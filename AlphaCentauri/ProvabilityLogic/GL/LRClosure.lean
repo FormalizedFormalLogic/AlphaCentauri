@@ -237,7 +237,7 @@ private lemma exists_finset_powerset_of_finset [DecidableEq α] (h : BooleanComb
   have key {κ : Type u} [Nonempty κ] {M : Model κ α} (x : M.World) {𝒯 : Finset (Finset (Formula α))}
       (h𝒯 : 𝒯 ⊆ F.powerset) :
       x ⊩ (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj ↔
-        F.filter (fun B ↦ Forces M x B) ∈ 𝒯 := by
+        F.filter (Forces M x) ∈ 𝒯 := by
     rw [forces_disj]
     constructor
     · rintro ⟨C, hC, hx⟩
@@ -254,7 +254,7 @@ private lemma exists_finset_powerset_of_finset [DecidableEq α] (h : BooleanComb
       · intro hB
         exact ⟨Finset.mem_powerset.mp (h𝒯 hT) hB, forces_conj.mp h₁ B hB⟩
     · intro h
-      let T := F.filter fun B ↦ Forces M x B
+      let T := F.filter (Forces M x)
       use T.conj ⋏ ((F \ T).image (∼·)).conj, Finset.mem_image_of_mem _ h
       apply forces_and.mpr
       and_intros

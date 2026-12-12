@@ -93,7 +93,7 @@ lemma mono (h : T.ProvablyTotalVia f φ) (hT : T ⪯ U) : U.ProvablyTotalVia f �
 /-- Provable totality depends only on the `𝚷ᴬ₂` consequences of the theory.
 - [AB05, §10.2] -/
 lemma of_Pi2 (h : T.ProvablyTotalVia f φ)
-    (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) :
+    (H : T ⪯[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2] U) :
     U.ProvablyTotalVia f φ :=
   ⟨h.defined, H _ (by simp) h.total⟩
 
@@ -157,7 +157,7 @@ lemma mono (h : T.ProvablyTotal f) (hT : T ⪯ U) : U.ProvablyTotal f :=
 /-- Provable totality depends only on the `𝚷ᴬ₂` consequences of the theory.
 - [AB05, §10.2] -/
 lemma of_Pi2 (h : T.ProvablyTotal f)
-    (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) : U.ProvablyTotal f :=
+    (H : T ⪯[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2] U) : U.ProvablyTotal f :=
   have ⟨_, h⟩ := h; ⟨_, h.of_Pi2 H⟩
 
 section

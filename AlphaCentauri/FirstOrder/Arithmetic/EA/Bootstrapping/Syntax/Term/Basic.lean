@@ -1070,7 +1070,7 @@ section vec
 lemma graph_existsUnique_vec (hw : IsUTermVec L k w) :
     ∃! w' : V, k = len w' ∧ ∀ i < k, c.Graph L param w.[i] w'.[i] := by
   have hres := c.result_locallyDelta0 (L := L)
-  apply ExistsUnique.intro (listMap (fun p x ↦ c.result L p x) param w)
+  apply ExistsUnique.intro (listMap (c.result L) param w)
   · apply And.intro (by rw [len_listMap hres, hw.lh])
     intro i hi
     rw [nth_listMap hres _ _ (by simpa [← hw.lh] using hi)]
@@ -1124,7 +1124,7 @@ lemma resultVec_cons (hw : IsUTermVec L k w) (ht : IsUTerm L t) :
 
 open Classical in
 lemma resultVec_eq_ite (k w : V) : c.resultVec L param k w =
-    if IsUTermVec L k w then listMap (fun p x ↦ c.result L p x) param w else 0 := by
+    if IsUTermVec L k w then listMap (c.result L) param w else 0 := by
   have hres := c.result_locallyDelta0 (L := L)
   by_cases hw : IsUTermVec L k w
   · simp only [hw, ↓reduceIte]
@@ -1138,7 +1138,7 @@ open Classical in
 lemma resultVec_locallyDelta0 :
     LocallyDelta0Function fun w : Fin (arity + 2) → V ↦
       c.resultVec L (w ·.succ.succ) (w 0) (w 1) := by
-  have hmap := (listMap_locallyDelta0 (g := fun p x ↦ c.result L p x)
+  have hmap := (listMap_locallyDelta0 (g := c.result L)
     (c.result_locallyDelta0 (L := L))).retraction (1 :> fun i ↦ i.succ.succ)
   have := LocallyDelta0Function.ite
     ((isUTermVec_locallyDelta0 (L := L)).rel_comp₂ (LocallyDelta0Function.var 0)

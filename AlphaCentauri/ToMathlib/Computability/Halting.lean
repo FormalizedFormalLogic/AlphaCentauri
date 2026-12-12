@@ -38,9 +38,7 @@ namespace ComputablePred
 
 open Nat.Partrec Encodable Denumerable
 
-variable {α : Type*} [Primcodable α]
-
-variable {β : Type*} [Primcodable β]
+variable {α β : Type*} [Primcodable α] [Primcodable β]
 
 lemma rePred_exists {p : α → β → Prop} (hp : ComputablePred fun x : α × β ↦ p x.1 x.2) :
     REPred fun a ↦ ∃ b, p a b := by

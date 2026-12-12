@@ -48,6 +48,19 @@ lemma exists_cutRule_eq_cut (k A : V) : ∃ k', cutRule k A = RuleTag.cut k' A :
   · use k
   · use 0
 
+lemma cutRank_cutRule_le (k A : V) : RuleTag.cutRank (cutRule k A) ≤ k := by
+  unfold cutRule
+  split_ifs <;> simp
+
+lemma cutRule_eq_cut {k' A' : V} (h : cutRule k A = RuleTag.cut k' A') (hk : 1 ≤ k') :
+    k' = k ∧ A' = A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A := by
+  unfold cutRule at h
+  split_ifs at h with hc
+  · obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using h
+    exact ⟨rfl, rfl, hc⟩
+  · obtain ⟨rfl, -⟩ : 0 = k' ∧ A = A' := by simpa [RuleTag.cut] using h
+    simp at hk
+
 /-- `r` is the tag of the rule introducing the existential formula `A`. -/
 def IsExistentialRuleOf (A r : V) : Prop := fstIdx r = 5 ∧ π₂ (sndIdx r) = A
 
@@ -55,6 +68,18 @@ instance IsExistentialRuleOf.definable :
     𝚫ᴬ₁-Relation (IsExistentialRuleOf : V → V → Prop) := by
   unfold IsExistentialRuleOf
   definability
+
+lemma IsExistentialRuleOf.eq (h : IsExistentialRuleOf A r) :
+    r = RuleTag.existential (π₁ (sndIdx r)) A := by
+  rcases adjoin_cases r with (rfl | ⟨y, v, rfl⟩)
+  · simp [IsExistentialRuleOf, fstIdx_zero] at h
+  obtain ⟨h₅, hA⟩ := h
+  simp only [fstIdx_adjoin, sndIdx_adjoin] at h₅ hA ⊢
+  simp [RuleTag.existential, h₅, ← hA]
+
+@[simp]
+lemma isExistentialRuleOf_existential : IsExistentialRuleOf A (RuleTag.existential m A) := by
+  simp [IsExistentialRuleOf, RuleTag.existential]
 
 /-! ## Last rules -/
 
@@ -123,6 +148,50 @@ lemma lastRule_accumulation (m s p : V) :
 @[simp]
 lemma lastRule_cut (k A p q : V) : lastRule (cut k A p q) = cutRule k A := by
   simp [cut, lastRule_node, lastRuleStep]
+
+private lemma tag_facts :
+    ¬(7 : V) < 5 ∧ ¬(7 : V) < 6 ∧ (5 : V) ≤ 6 ∧ (5 : V) ≤ 8 ∧ ¬(8 : V) ≤ 7 ∧ (5 : V) ≤ 9 ∧
+      ¬(9 : V) ≤ 7 ∧ (5 : V) ≤ 10 ∧ ¬(10 : V) ≤ 7 := by
+  and_intros <;> norm_num
+
+lemma lastRule_inversionAll (A m p : V) :
+    lastRule (inversionAll A m p) =
+      if lastRule p = RuleTag.universal A then RuleTag.accumulation m else lastRule p := by
+  split_ifs with h <;> simp [inversionAll, lastRule_node, lastRuleStep, h, tag_facts]
+
+lemma lastRule_inversionAnd (A j p : V) :
+    lastRule (inversionAnd A j p) =
+      if lastRule p = RuleTag.conjunction A then RuleTag.accumulation j else lastRule p := by
+  split_ifs with h <;> simp [inversionAnd, lastRule_node, lastRuleStep, h, tag_facts]
+
+lemma lastRule_inversionOr (A p : V) :
+    lastRule (inversionOr A p) =
+      if lastRule p = RuleTag.disjunction A then RuleTag.accumulation 0 else lastRule p := by
+  split_ifs with h <;> simp [inversionOr, lastRule_node, lastRuleStep, h, tag_facts]
+
+open Classical in
+lemma lastRule_reduction (k A p q : V) :
+    lastRule (reduction k A p q) =
+      if IsExistentialRuleOf A (lastRule q) then
+        cutRule (k - 1) (complement (allInstance A (π₁ (sndIdx (lastRule q)))))
+      else lastRule q := by
+  split_ifs with h <;> simp [reduction, lastRule_node, lastRuleStep, h, tag_facts]
+
+private lemma lastRule_elimination (ht : t = 9 ∨ t = 10) (p : V) :
+    lastRule (node t 0 p 0) =
+      if 1 ≤ RuleTag.cutRank (lastRule p) then RuleTag.accumulation 0 else lastRule p := by
+  rcases ht with (rfl | rfl) <;> split_ifs with h <;>
+    simp [lastRule_node, lastRuleStep, h, tag_facts]
+
+lemma lastRule_cutEliminationZero (p : V) :
+    lastRule (cutEliminationZero p) =
+      if 1 ≤ RuleTag.cutRank (lastRule p) then RuleTag.accumulation 0 else lastRule p :=
+  lastRule_elimination (Or.inl rfl) p
+
+lemma lastRule_cutElimination (p : V) :
+    lastRule (cutElimination p) =
+      if 1 ≤ RuleTag.cutRank (lastRule p) then RuleTag.accumulation 0 else lastRule p :=
+  lastRule_elimination (Or.inr rfl) p
 
 /-! ## Step-down arguments -/
 
@@ -215,6 +284,35 @@ lemma lastStep_cut (k A p q : V) :
 lemma lastStep_embedding (d M e X c : V) :
     lastStep (embedding d M e X c) = embeddingStep ⟪d, M, e, X, c⟫ := by
   simp [embedding, lastStep_node, lastStepStep]
+
+@[simp]
+lemma lastStep_inversionAll (A m p : V) : lastStep (inversionAll A m p) = lastStep p := by
+  simp [inversionAll, lastStep_node, lastStepStep, tag_facts]
+
+@[simp]
+lemma lastStep_inversionAnd (A j p : V) : lastStep (inversionAnd A j p) = lastStep p := by
+  simp [inversionAnd, lastStep_node, lastStepStep, tag_facts]
+
+@[simp]
+lemma lastStep_inversionOr (A p : V) : lastStep (inversionOr A p) = lastStep p := by
+  simp [inversionOr, lastStep_node, lastStepStep, tag_facts]
+
+@[simp]
+lemma lastStep_reduction (k A p q : V) :
+    lastStep (reduction k A p q) = reductionStep (ordinalTag p) (lastStep q) := by
+  simp [reduction, lastStep_node, lastStepStep, tag_facts]
+
+@[simp]
+lemma lastStep_cutEliminationZero (p : V) :
+    lastStep (cutEliminationZero p) =
+      threePowLift (eliminationCoefficient p) (eliminationSummand p) (lastStep p) := by
+  simp [cutEliminationZero, lastStep_node, lastStepStep, tag_facts]
+
+@[simp]
+lemma lastStep_cutElimination (p : V) :
+    lastStep (cutElimination p) =
+      omegaPowLift (eliminationCoefficient p) (eliminationSummand p) (lastStep p) := by
+  simp [cutElimination, lastStep_node, lastStepStep, tag_facts]
 
 /-! ## Immediate subproofs -/
 
@@ -442,6 +540,130 @@ lemma premise_embedding (h : embeddingRule ⟪d, M, e, X, c⟫ ≠ RuleTag.axiom
   rw [premise_node, premiseStep]
   simp [h]
 
+private lemma premise_inversion (ht : 5 ≤ t ∧ t ≤ 7)
+    (hr : lastRule (node t D p 0) = RuleTag.axiomLeaf → lastRule p = RuleTag.axiomLeaf) (n : V) :
+    premise (node t D p 0) n = node t D (premise p n) 0 := by
+  by_cases h : lastRule (node t D p 0) = RuleTag.axiomLeaf
+  · rw [premise_eq_self h, premise_eq_self (hr h)]
+  have h₁ : t ≠ 1 := by
+    rintro rfl
+    norm_num at ht
+  have h₃ : t ≠ 3 := by
+    rintro rfl
+    norm_num at ht
+  have h₄ : t ≠ 4 := by
+    rintro rfl
+    norm_num at ht
+  rw [premise_node, premiseStep]
+  simp [h, h₁, h₃, h₄, ht]
+
+@[simp]
+lemma premise_inversionAll (A m p n : V) :
+    premise (inversionAll A m p) n = inversionAll A m (premise p n) := by
+  apply premise_inversion (by norm_num)
+  intro h
+  rw [← inversionAll, lastRule_inversionAll] at h
+  split_ifs at h
+  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
+  · exact h
+
+@[simp]
+lemma premise_inversionAnd (A j p n : V) :
+    premise (inversionAnd A j p) n = inversionAnd A j (premise p n) := by
+  apply premise_inversion (by norm_num)
+  intro h
+  rw [← inversionAnd, lastRule_inversionAnd] at h
+  split_ifs at h
+  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
+  · exact h
+
+@[simp]
+lemma premise_inversionOr (A p n : V) :
+    premise (inversionOr A p) n = inversionOr A (premise p n) := by
+  apply premise_inversion (by norm_num)
+  intro h
+  rw [← inversionOr, lastRule_inversionOr] at h
+  split_ifs at h
+  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
+  · exact h
+
+lemma premise_reduction (k A p q n : V) :
+    premise (reduction k A p q) n =
+      reductionPremise (reduction k A p q) n ⟪premise q 0, premise q 1, premise q n⟫ := by
+  by_cases h : lastRule (reduction k A p q) = RuleTag.axiomLeaf
+  · have hq : lastRule q = RuleTag.axiomLeaf := by
+      rw [lastRule_reduction] at h
+      split_ifs at h
+      · obtain ⟨k', hk'⟩ := exists_cutRule_eq_cut (k - 1)
+          (complement (allInstance A (π₁ (sndIdx (lastRule q)))))
+        simp [hk', RuleTag.cut, RuleTag.axiomLeaf] at h
+      · exact h
+    have hne : ¬IsExistentialRuleOf A (lastRule q) := by
+      simp [IsExistentialRuleOf, hq, RuleTag.axiomLeaf]
+    rw [premise_eq_self h]
+    simp [reductionPremise, reduction, hne, premise_eq_self hq]
+  rw [reduction] at h ⊢
+  rw [premise_node, premiseStep]
+  simp [h, tag_facts]
+
+lemma premise_reduction_of_not (h : ¬IsExistentialRuleOf A (lastRule q)) (n : V) :
+    premise (reduction k A p q) n = reduction k A p (premise q n) := by
+  rw [premise_reduction]
+  simp [reductionPremise, reduction, h]
+
+lemma premise_reduction_one (h : IsExistentialRuleOf A (lastRule q)) :
+    premise (reduction k A p q) 1 = crucialInversionPremise (reduction k A p q) (premise q 0) := by
+  rw [premise_reduction, reductionPremise]
+  simp [reduction, h]
+
+lemma premise_reduction_of_ne_one (h : IsExistentialRuleOf A (lastRule q)) (hn : n ≠ 1) :
+    premise (reduction k A p q) n = crucialInstancePremise (reduction k A p q) (premise q 1) := by
+  rw [premise_reduction, reductionPremise]
+  simp [reduction, h, hn]
+
+private lemma premise_elimination (ht : t = 9 ∨ t = 10) (n : V) :
+    premise (node t 0 p 0) n =
+      if 1 ≤ RuleTag.cutRank (lastRule p) then
+        reduction (π₁ (sndIdx (lastRule p))) (π₂ (sndIdx (lastRule p)))
+          (node t 0 (premise p 0) 0) (node t 0 (premise p 1) 0)
+      else node t 0 (premise p n) 0 := by
+  by_cases h : lastRule (node t 0 p 0) = RuleTag.axiomLeaf
+  · have hp : lastRule p = RuleTag.axiomLeaf ∧ ¬1 ≤ RuleTag.cutRank (lastRule p) := by
+      rw [lastRule_elimination ht] at h
+      split_ifs at h with hc
+      · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
+      · exact ⟨h, hc⟩
+    rw [premise_eq_self h, ite_eq_right hp.2, premise_eq_self hp.1]
+  rw [premise_node, premiseStep]
+  rcases ht with (rfl | rfl) <;> simp [h, tag_facts, eliminationPremise]
+
+lemma premise_cutEliminationZero_of_cut (h : lastRule p = RuleTag.cut k A) (hk : 1 ≤ k)
+    (n : V) :
+    premise (cutEliminationZero p) n =
+      reduction k A (cutEliminationZero (premise p 0)) (cutEliminationZero (premise p 1)) := by
+  simp only [cutEliminationZero]
+  rw [premise_elimination (Or.inl rfl), h, RuleTag.cutRank_cut, ite_eq_left hk]
+  simp [RuleTag.cut]
+
+lemma premise_cutEliminationZero (h : RuleTag.cutRank (lastRule p) = 0) (n : V) :
+    premise (cutEliminationZero p) n = cutEliminationZero (premise p n) := by
+  simp only [cutEliminationZero]
+  rw [premise_elimination (Or.inl rfl), h]
+  simp
+
+lemma premise_cutElimination_of_cut (h : lastRule p = RuleTag.cut k A) (hk : 1 ≤ k) (n : V) :
+    premise (cutElimination p) n =
+      reduction k A (cutElimination (premise p 0)) (cutElimination (premise p 1)) := by
+  simp only [cutElimination]
+  rw [premise_elimination (Or.inr rfl), h, RuleTag.cutRank_cut, ite_eq_left hk]
+  simp [RuleTag.cut]
+
+lemma premise_cutElimination (h : RuleTag.cutRank (lastRule p) = 0) (n : V) :
+    premise (cutElimination p) n = cutElimination (premise p n) := by
+  simp only [cutElimination]
+  rw [premise_elimination (Or.inr rfl), h]
+  simp
+
 /-! ## Local correctness -/
 
 open OrdinalNotation StepDownArgument
@@ -481,7 +703,8 @@ def IsStepCorrectAt (p n : V) : Prop :=
     (lastRule p ≠ RuleTag.axiomLeaf → fstIdx (lastRule p) ≠ 5 →
       Shows (lastStep p) (addTerm (ordinalTag (premise p n)) 0 1) (stepBase p) (ordinalTag p))
 
-/-- The end-sequents of `p` and of its immediate subproofs fit the last rule of `p`.
+/-- The end-sequents of `p` and of its immediate subproofs fit the last rule of `p`, and a last rule
+cutting at a positive rank cuts an unbounded existential cut formula of that rank.
 - [Fre15, Definition 2.13] -/
 def IsEndCorrectAt (p n : V) : Prop :=
   (lastRule p = RuleTag.axiomLeaf → IsAxiom (endSequent p)) ∧
@@ -494,6 +717,7 @@ def IsEndCorrectAt (p n : V) : Prop :=
       endSequent (premise p 0) ⊆ insert (π₁ (sndIdx A)) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert (π₂ (sndIdx A)) (endSequent p)) ∧
     (∀ k < lastRule p, ∀ A < lastRule p, lastRule p = RuleTag.cut k A →
+      (1 ≤ k → IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A) ∧
       endSequent (premise p 0) ⊆ insert (complement A) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert A (endSequent p)) ∧
     (∀ m < lastRule p, ∀ A < lastRule p, lastRule p = RuleTag.existential m A →
@@ -595,6 +819,7 @@ lemma isStepCorrectAt_of_shows_existential (h₅ : fstIdx (lastRule p) = 5)
     exact absurd h₅ h'
 
 lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
+    (hk : 1 ≤ k → IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A)
     (h₀ : endSequent (premise p 0) ⊆ insert (complement A) (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert A (endSequent p)) (n : V) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt
@@ -606,7 +831,7 @@ lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
         RuleTag.universal] at h')
     | (intro k' _ A' _ h'
        obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using h'
-       exact ⟨h₀, h₁⟩)
+       exact ⟨hk, h₀, h₁⟩)
     | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential] at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
@@ -656,15 +881,15 @@ lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
   · intro _ _ h'
     simp [RuleTag.disjunction, RuleTag.universal] at h'
 
-lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accumulation 0)
-    (h₀ : endSequent (premise p 0) ⊆ endSequent p) (n : V) : IsEndCorrectAt p n := by
+lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accumulation m)
+    (h₀ : endSequent (premise p m) ⊆ endSequent p) (n : V) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt
   rw [h]
   and_intros
   · intro h'
     simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h'
   · intro h'
-    obtain rfl : n = 0 := by simpa [RuleTag.accumulation, eq_comm] using h'
+    obtain rfl : n = m := by simpa [RuleTag.accumulation, eq_comm] using h'
     exact h₀
   · intro _ _ h'
     simp [RuleTag.accumulation, RuleTag.disjunction] at h'
@@ -726,13 +951,9 @@ lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existe
 
 lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     IsLocallyCorrectAt (cut k A p q) n := by
-  obtain ⟨-, hpq, hp, -⟩ := isProper_cut.mp h
+  obtain ⟨hA, hpq, hp, -⟩ := isProper_cut.mp h
   obtain ⟨k', hk'⟩ := exists_cutRule_eq_cut k A
-  have hrank : k' ≤ k := by
-    have : RuleTag.cutRank (cutRule k A) ≤ k := by
-      unfold cutRule
-      split_ifs <;> simp
-    simpa [hk'] using this
+  have hrank : k' ≤ k := by simpa [hk'] using cutRank_cutRule_le k A
   have hsub₀ : endSequent p ⊆ insert (complement A) (endSequent (cut k A p q)) := by
     intro x hx
     rcases eq_or_ne x (complement A) with (rfl | hne)
@@ -756,8 +977,175 @@ lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     rcases eq_or_ne n 1 with (rfl | hn) <;> simp [IsAccumulationCorrectAt, *]
   exact ⟨hcut, hacc,
     isStepCorrectAt_of_shows (by simp [hk', RuleTag.axiomLeaf, RuleTag.cut]) (by simp [hk']) hstep,
-    isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk']) (by simpa using hsub₀)
+    isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk'])
+      (fun h₁ ↦ by
+        obtain ⟨rfl, -, hs⟩ := cutRule_eq_cut hk' h₁
+        exact ⟨hA, hs⟩) (by simpa using hsub₀)
       (by simpa using hsub₁) n⟩
+
+/-! ## Transferring local correctness -/
+
+lemma stepBase_mono (ha : accumulationRank q ≤ accumulationRank p)
+    (h : natBound (endSequent q) ≤ natBound (endSequent p)) : stepBase q ≤ stepBase p := by
+  unfold stepBase
+  split_ifs with hq hp hp
+  · exact h
+  · exact h.trans (le_of_lt (lt_of_le_of_lt le_self_add (lt_threePow _)))
+  · exact absurd (le_antisymm (hp ▸ ha) zero_le) hq
+  · exact threePow_le_threePow (by gcongr)
+
+lemma IsStepCorrectAt.of_eq (h : IsStepCorrectAt q n)
+    (h₀ : lastRule p = RuleTag.axiomLeaf ↔ lastRule q = RuleTag.axiomLeaf)
+    (h₅ : fstIdx (lastRule p) = 5 ↔ fstIdx (lastRule q) = 5) (hs : lastStep p = lastStep q)
+    (hα : ordinalTag p = ordinalTag q) (hπ : ordinalTag (premise p n) = ordinalTag (premise q n))
+    (hb : stepBase q ≤ stepBase p) : IsStepCorrectAt p n := by
+  obtain ⟨h₁, h₂, h₃⟩ := h
+  rw [IsStepCorrectAt, h₀, h₅, hs, hα, hπ]
+  and_intros
+  · exact h₁
+  · intro h
+    exact (h₂ h).mono hb
+  · intro h h'
+    exact (h₃ (mt h₀.mpr h) (mt h₅.mpr h')).mono hb
+
+/-- The ordinal tags of the immediate subproofs of a pre-proof at which it is step-correct agree.
+- [Fre15, Lemma 2.14] -/
+lemma IsStepCorrectAt.ordinalTag_premise_eq (hn : IsStepCorrectAt p n) (hm : IsStepCorrectAt p m)
+    (hNn : NF (ordinalTag (premise p n))) (hNm : NF (ordinalTag (premise p m))) :
+    ordinalTag (premise p n) = ordinalTag (premise p m) := by
+  by_cases h₀ : lastRule p = RuleTag.axiomLeaf
+  · rw [premise_eq_self h₀, premise_eq_self h₀]
+  by_cases h₅ : fstIdx (lastRule p) = 5
+  · exact addTerm_zero_injective hNn hNm ((hn.2.1 h₅).2.1.symm.trans (hm.2.1 h₅).2.1)
+  · exact addTerm_zero_injective hNn hNm ((hn.2.2 h₀ h₅).2.1.symm.trans (hm.2.2 h₀ h₅).2.1)
+
+lemma IsStepCorrectAt.ordinalTag_premise_le (h : IsStepCorrectAt p n)
+    (hN : NF (ordinalTag (premise p n))) :
+    ordinalTag (premise p n) = ordinalTag p ∨ Lt (ordinalTag (premise p n)) (ordinalTag p) := by
+  by_cases h₀ : lastRule p = RuleTag.axiomLeaf
+  · rw [premise_eq_self h₀]
+    exact Or.inl rfl
+  right
+  obtain ⟨d, hd, hs⟩ : ∃ d ≠ 0,
+      Shows (lastStep p) (addTerm (ordinalTag (premise p n)) 0 d) (stepBase p) (ordinalTag p) := by
+    by_cases h₅ : fstIdx (lastRule p) = 5
+    · exact ⟨2, two_ne_zero, h.2.1 h₅⟩
+    · exact ⟨1, one_ne_zero, h.2.2 h₀ h₅⟩
+  rcases hs.eq_or_lt with (e | e)
+  · rw [← e]
+    exact lt_addTerm_zero hN hd
+  · exact (lt_addTerm_zero hN hd).trans e
+
+/-- End-correctness passes from `q` to `p` with the same last rule when the end-sequents of `p`
+and its immediate subproofs drop at most the formula `A`, which the last rule does not
+introduce. -/
+lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p = lastRule q)
+    (hE : endSequent q ⊆ insert A (endSequent p))
+    (hP : ∀ i, ∀ x ∈ endSequent (premise p i),
+      x ∈ endSequent p ∨ x ∈ endSequent (premise q i) ∧ x ≠ A)
+    (hA : lastRule q ≠ RuleTag.disjunction A ∧ lastRule q ≠ RuleTag.conjunction A ∧
+      (∀ m, lastRule q ≠ RuleTag.existential m A) ∧ lastRule q ≠ RuleTag.universal A)
+    (hax : IsAxiom (endSequent q) → IsAxiom (endSequent p)) : IsEndCorrectAt p n := by
+  have hmem {x : V} (hx : x ∈ endSequent q) (hxA : x ≠ A) : x ∈ endSequent p := by
+    simpa [hxA] using hE hx
+  have hlift (i : V) (P : V → Prop)
+      (hS : ∀ x ∈ endSequent (premise q i), P x ∨ x ∈ endSequent q) :
+      ∀ x ∈ endSequent (premise p i), P x ∨ x ∈ endSequent p := by
+    intro x hx
+    rcases hP i x hx with (hx | ⟨hx, hxA⟩)
+    · exact Or.inr hx
+    · rcases hS x hx with (hx | hx)
+      · exact Or.inl hx
+      · exact Or.inr (hmem hx hxA)
+  obtain ⟨hA₁, hA₂, hA₃, hA₄⟩ := hA
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := h
+  unfold IsEndCorrectAt
+  rw [hr]
+  and_intros
+  · intro h
+    exact hax (h₁ h)
+  · intro h x hx
+    have := hlift n (fun _ ↦ False) (by
+      intro y hy
+      simpa using h₂ h hy) x hx
+    simpa using this
+  · intro B hB h
+    obtain ⟨hs, hBm, hsub⟩ := h₃ B hB h
+    have hBA : B ≠ A := by
+      rintro rfl
+      exact hA₁ h
+    use hs, hmem hBm hBA
+    intro x hx
+    have := hlift 0 (fun x ↦ x = π₁ (sndIdx B) ∨ x = π₂ (sndIdx B)) (by
+      intro y hy
+      simpa [or_assoc] using hsub hy) x hx
+    simpa [or_assoc] using this
+  · intro B hB h
+    obtain ⟨hs, hBm, hsub₀, hsub₁⟩ := h₄ B hB h
+    have hBA : B ≠ A := by
+      rintro rfl
+      exact hA₂ h
+    use hs, hmem hBm hBA
+    constructor
+    · intro x hx
+      have := hlift 0 (fun x ↦ x = π₁ (sndIdx B)) (by
+        intro y hy
+        simpa using hsub₀ hy) x hx
+      simpa using this
+    · intro x hx
+      have := hlift 1 (fun x ↦ x = π₂ (sndIdx B)) (by
+        intro y hy
+        simpa using hsub₁ hy) x hx
+      simpa using this
+  · intro k hk B hB h
+    obtain ⟨hc, hsub₀, hsub₁⟩ := h₅ k hk B hB h
+    use hc
+    constructor
+    · intro x hx
+      have := hlift 0 (fun x ↦ x = complement B) (by
+        intro y hy
+        simpa using hsub₀ hy) x hx
+      simpa using this
+    · intro x hx
+      have := hlift 1 (fun x ↦ x = B) (by
+        intro y hy
+        simpa using hsub₁ hy) x hx
+      simpa using this
+  · intro m hm B hB h
+    obtain ⟨hs, hBm, hsub₀, hsub₁⟩ := h₆ m hm B hB h
+    have hBA : B ≠ A := by
+      rintro rfl
+      exact hA₃ m h
+    use hs, hmem hBm hBA
+    constructor
+    · intro x hx
+      have := hlift 0 (fun x ↦ x = natMem m) (by
+        intro y hy
+        simpa using hsub₀ hy) x hx
+      simpa using this
+    · intro x hx
+      have := hlift 1 (fun x ↦ x = allInstance B m) (by
+        intro y hy
+        simpa using hsub₁ hy) x hx
+      simpa using this
+  · intro B hB h
+    obtain ⟨hs, hBm, hsub⟩ := h₇ B hB h
+    have hBA : B ≠ A := by
+      rintro rfl
+      exact hA₄ h
+    use hs, hmem hBm hBA
+    intro x hx
+    have := hlift n (fun x ↦ x = natNotMem n ∨ x = allInstance B n) (by
+      intro y hy
+      simpa [or_assoc] using hsub hy) x hx
+    simpa [or_assoc] using this
+
+lemma IsEndCorrectAt.of_eq (h : IsEndCorrectAt q n) (hr : lastRule p = lastRule q)
+    (hE : endSequent p = endSequent q)
+    (hP : ∀ i, endSequent (premise p i) = endSequent (premise q i)) : IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt at h ⊢
+  simp only [hr, hE, hP]
+  exact h
 
 end PreProof
 

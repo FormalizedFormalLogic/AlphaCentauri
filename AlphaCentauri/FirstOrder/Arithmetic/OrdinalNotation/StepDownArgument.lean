@@ -1051,6 +1051,84 @@ lemma ordinalThreePow_omegaMulAdd (p q : V) :
     ordinalThreePow (omegaMulAdd p q) = addTerm 0 (addTerm 0 0 p) (threePow q) := by
   simp [ordinalThreePow]
 
+lemma eq_zero_of_lt_one (h : Lt α (oadd 0 1 0)) : α = 0 := by
+  by_contra hα
+  rcases (lt_iff hα (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
+  · simp [exponent_oadd] at h
+  · rw [coefficient_oadd _ _ one_ne_zero] at h
+    exact absurd (pos_iff_one_le.mp (coefficient_pos α)) (not_le.mpr h)
+  · simp [tail_oadd] at h
+
+lemma NF.eq_oadd_of_exponent_eq_zero (hα : NF α) (h₀ : α ≠ 0) (he : exponent α = 0) :
+    α = oadd 0 (coefficient α) 0 := by
+  have ht : tail α = 0 := by
+    simpa [he] using ((nf_iff h₀).mp hα).2.2
+  conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he, ht]
+
+/-- A normal form below `ω ^ 2` is a code of `ω * p + q`. -/
+lemma NF.eq_omegaMulAdd (hα : NF α) (h : Lt α (oadd (oadd 0 2 0) 1 0)) :
+    α = omegaMulAdd (omegaCoefficient α) (finitePart α) := by
+  rcases eq_or_ne α 0 with (rfl | h₀)
+  · simp [omegaCoefficient, finitePart, exponent_zero]
+  have hc : coefficient α ≠ 0 := (coefficient_pos α).ne'
+  rcases eq_or_ne (exponent α) 0 with (he | he)
+  · rw [omegaCoefficient, finitePart, ite_eq_left he, ite_eq_right h₀, ite_eq_left he,
+      omegaMulAdd_zero_left, addTerm_zero_left hc]
+    exact hα.eq_oadd_of_exponent_eq_zero h₀ he
+  have hlt : Lt (exponent α) (oadd 0 2 0) := by
+    rcases (lt_iff h₀ (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
+    · simpa [exponent_oadd] using h
+    · rw [coefficient_oadd _ _ one_ne_zero] at h
+      exact absurd (pos_iff_one_le.mp (coefficient_pos α)) (not_le.mpr h)
+    · simp [tail_oadd] at h
+  have he₁ : exponent α = oadd 0 1 0 := by
+    have hn := hα.fst
+    rcases (lt_iff he (oadd_ne_zero _ _ _)).mp hlt with (h | ⟨h', h | ⟨-, h⟩⟩)
+    · simp [exponent_oadd] at h
+    · rw [exponent_oadd] at h'
+      rw [coefficient_oadd _ _ two_ne_zero] at h
+      have h1 : coefficient (exponent α) = 1 :=
+        le_antisymm (le_iff_lt_succ.mpr (by simpa [one_add_one_eq_two] using h))
+          (pos_iff_one_le.mp (coefficient_pos _))
+      rw [hn.eq_oadd_of_exponent_eq_zero he h', h1]
+    · simp [tail_oadd] at h
+  rcases eq_or_ne (tail α) 0 with (ht | ht)
+  · rw [omegaCoefficient, finitePart, ite_eq_right he, ite_eq_right h₀, ite_eq_right he,
+      ite_eq_left ht, omegaMulAdd_of_ne_zero hc, addTerm_zero_right]
+    conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he₁, ht]
+  · have het : exponent (tail α) = 0 := by
+      have := ((nf_iff h₀).mp hα).2.2.resolve_left ht
+      rw [he₁] at this
+      exact eq_zero_of_lt_one this
+    rw [omegaCoefficient, finitePart, ite_eq_right he, ite_eq_right h₀, ite_eq_right he,
+      ite_eq_right ht, omegaMulAdd_of_ne_zero hc, addTerm_zero_left (coefficient_pos _).ne',
+      ← hα.snd.eq_oadd_of_exponent_eq_zero ht het]
+    conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he₁]
+
+lemma one_lt_ordinalThreePow_omegaMulAdd (h : p ≠ 0 ∨ q ≠ 0) :
+    Lt (oadd 0 1 0) (ordinalThreePow (omegaMulAdd p q)) := by
+  rw [ordinalThreePow_omegaMulAdd, addTerm_zero_left (pos_iff_one_le.mpr (one_le_threePow q)).ne']
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · obtain ⟨q, rfl⟩ : ∃ j, q = j + 1 := ⟨q - 1, (tsub_add_cancel_of_le
+      (pos_iff_one_le.mp (pos_iff_ne_zero.mpr (h.resolve_left (by simp))))).symm⟩
+    rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    right
+    have h3 : (0 : V) < threePow (q + 1) := pos_iff_one_le.mpr (one_le_threePow _)
+    simp only [exponent_oadd, addTerm_zero_right, coefficient_oadd _ _ one_ne_zero,
+      coefficient_oadd _ _ h3.ne', true_and]
+    left
+    rw [threePow_succ]
+    exact lt_of_lt_of_le (by norm_num : (1 : V) < 3)
+      (le_mul_of_one_le_right zero_le (one_le_threePow q))
+  · rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
+      addTerm_zero_left hp]
+    exact Or.inl (zero_lt (oadd_ne_zero _ _ _))
+
+lemma meshingSum_ordinalThreePow_self (p q : V) :
+    meshingSum (ordinalThreePow (omegaMulAdd p q)) (ordinalThreePow (omegaMulAdd p q)) =
+      addTerm 0 (addTerm 0 0 p) (threePow q * 2) := by
+  rw [ordinalThreePow_omegaMulAdd, meshingSum_addTerm_zero_left, mul_two]
+
 end omegaMulAdd
 
 namespace StepDownArgument

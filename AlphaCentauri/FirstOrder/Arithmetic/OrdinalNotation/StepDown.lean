@@ -762,6 +762,80 @@ lemma meshingSum_oadd_one_oaddPred (hk : k ≠ 0) (h : k ≠ 1 ∨ β ≠ 0)
       add_tsub_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk))]
     simp
 
+lemma meshingSum_assoc (α β γ : V) :
+    meshingSum (meshingSum α β) γ = meshingSum α (meshingSum β γ) := by
+  induction α using ISigma1.sigma1_order_induction
+  · definability
+  case ind α ih =>
+    rcases eq_or_ne α 0 with (rfl | hα)
+    · simp
+    have hcα : coefficient α ≠ 0 := (coefficient_pos α).ne'
+    rcases eq_or_ne (tail α) 0 with (ht | ht)
+    · rcases eq_or_ne β 0 with (rfl | hβ)
+      · simp
+      have hcβ : coefficient β ≠ 0 := (coefficient_pos β).ne'
+      have hc : coefficient α + coefficient β ≠ 0 := by simp [hcα]
+      by_cases he : exponent α = exponent β
+      · rw [meshingSum_of_exponent_eq hα ht hβ he]
+        rcases eq_or_ne (tail β) 0 with (htβ | htβ)
+        · rcases eq_or_ne γ 0 with (rfl | hγ)
+          · simp [meshingSum_of_exponent_eq hα ht hβ he]
+          by_cases he' : exponent β = exponent γ
+          · rw [meshingSum_of_exponent_eq hβ htβ hγ he', htβ,
+              meshingSum_of_exponent_eq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) hγ
+                (by rw [exponent_oadd, he, he']),
+              meshingSum_of_exponent_eq hα ht (oadd_ne_zero _ _ _) (by rw [exponent_oadd, he]),
+              coefficient_oadd _ _ hc, coefficient_oadd _ _ (by simp [hcβ]), add_assoc]
+            simp
+          · rw [meshingSum_of_exponent_ne hβ htβ he', htβ,
+              meshingSum_of_exponent_ne (oadd_ne_zero _ _ _) (tail_oadd _ _ _)
+                (by rwa [exponent_oadd, he]),
+              meshingSum_of_exponent_eq hα ht (oadd_ne_zero _ _ _) (by rw [exponent_oadd, he]),
+              coefficient_oadd _ _ hc, coefficient_oadd _ _ hcβ]
+            simp
+        · rw [meshingSum_of_tail_ne_zero (by rwa [tail_oadd]), meshingSum_of_tail_ne_zero htβ,
+            meshingSum_of_exponent_eq hα ht (oadd_ne_zero _ _ _) (by rw [exponent_oadd, he]),
+            coefficient_oadd _ _ hc, coefficient_oadd _ _ hcβ]
+          simp
+      · rw [meshingSum_of_exponent_ne hα ht he, meshingSum_of_tail_ne_zero (by rwa [tail_oadd]),
+          meshingSum_of_exponent_ne hα ht (by rwa [exponent_meshingSum hβ])]
+        simp [coefficient_oadd _ _ hcα]
+    · rw [meshingSum_of_tail_ne_zero ht,
+        meshingSum_of_tail_ne_zero (by rw [tail_oadd]; exact meshingSum_ne_zero ht β),
+        meshingSum_of_tail_ne_zero ht]
+      simp [coefficient_oadd _ _ hcα, ih _ (tail_lt hα)]
+
+lemma one_lt_meshingSum (h : Lt (oadd 0 1 0) β) (α : V) : Lt (oadd 0 1 0) (meshingSum α β) := by
+  rcases eq_or_ne α 0 with (rfl | hα)
+  · simpa using h
+  have hβ : β ≠ 0 := h.ne_zero
+  rw [lt_iff (oadd_ne_zero _ _ _) (meshingSum_ne_zero hα β), exponent_oadd,
+    exponent_meshingSum hα, coefficient_oadd _ _ one_ne_zero, tail_oadd]
+  rcases eq_or_ne (exponent α) 0 with (he | he)
+  · right
+    use he.symm
+    rcases eq_or_ne (tail α) 0 with (ht | ht)
+    · by_cases he' : exponent α = exponent β
+      · left
+        rw [meshingSum_of_exponent_eq hα ht hβ he', coefficient_oadd _ _
+          (by simp [(coefficient_pos α).ne'])]
+        exact lt_of_le_of_lt (pos_iff_one_le.mp (coefficient_pos α))
+          (lt_add_of_pos_right _ (coefficient_pos β))
+      · rcases lt_or_eq_of_le (pos_iff_one_le.mp (coefficient_pos α)) with (hc | hc)
+        · left
+          rwa [meshingSum_of_exponent_ne hα ht he', coefficient_oadd _ _ (coefficient_pos α).ne']
+        · right
+          rw [meshingSum_of_exponent_ne hα ht he', coefficient_oadd _ _ (coefficient_pos α).ne',
+            tail_oadd]
+          exact ⟨hc, zero_lt hβ⟩
+    · rcases lt_or_eq_of_le (pos_iff_one_le.mp (coefficient_pos α)) with (hc | hc)
+      · left
+        rwa [meshingSum_of_tail_ne_zero ht, coefficient_oadd _ _ (coefficient_pos α).ne']
+      · right
+        rw [meshingSum_of_tail_ne_zero ht, coefficient_oadd _ _ (coefficient_pos α).ne', tail_oadd]
+        exact ⟨hc, zero_lt (meshingSum_ne_zero ht β)⟩
+  · exact Or.inl (zero_lt he)
+
 end meshingSum
 
 section stepDown
@@ -950,6 +1024,34 @@ lemma meshes_addTerm_zero_left (P M N : V) : Meshes (addTerm 0 P M) (addTerm 0 P
   unfold Meshes
   rw [addTerm_zero_left hM, addTerm_zero_left hN, lastExponent_of_tail_eq_zero (tail_oadd _ _ _)]
   simp
+
+lemma meshingSum_addTerm_zero (α β k : V) :
+    meshingSum α (addTerm β 0 k) = addTerm (meshingSum α β) 0 k := by
+  rw [addTerm_eq_meshingSum β, addTerm_eq_meshingSum (meshingSum α β), meshingSum_assoc]
+
+lemma addTerm_zero_injective (hα : NF α) (hβ : NF β) (h : addTerm α 0 k = addTerm β 0 k) :
+    α = β := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simpa using h
+  case succ k ih =>
+    apply ih
+    rw [← stepDown_addTerm_succ hα k 0, h, stepDown_addTerm_succ hβ]
+
+lemma lt_addTerm_zero (hα : NF α) (hk : k ≠ 0) : Lt α (addTerm α 0 k) := by
+  obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 :=
+    ⟨k - 1, (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk))).symm⟩
+  clear hk
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    have h := (nf_addTerm_zero hα 1).stepDown (addTerm_ne_zero one_ne_zero α 0) 0
+    rw [← zero_add 1, stepDown_addTerm_succ hα, addTerm_zero_right] at h
+    exact h.2
+  case succ k ih =>
+    have h := (nf_addTerm_zero hα (k + 1 + 1)).stepDown (addTerm_ne_zero (by simp) α 0) 0
+    rw [stepDown_addTerm_succ hα] at h
+    exact ih.trans h.2
 
 end addTerm
 

@@ -72,10 +72,6 @@ lemma right_lt (hc : c ≠ 0) : right c < c := lt_of_le_of_lt (pi₂_le_self _) 
 @[simp]
 lemma node_ne_zero (t D p q : V) : node t D p q ≠ 0 := by simp [node]
 
-lemma eq_node (hc : c ≠ 0) : c = node (fstIdx c) (data c) (left c) (right c) := by
-  obtain ⟨t, x, rfl⟩ := (nil_or_adjoin c).resolve_left hc
-  simp [node, data, left, right]
-
 /-- The embedding `[d]_(M, e)` of a cut-free derivation `d`, whose free variables are evaluated
 by the numerals `e`, hiding the formulas listed in the first components of `X`, with cut rank
 `c`.
@@ -250,15 +246,14 @@ instance embeddingEndSequent_definable :
   · definability
   · intro v
     constructor
-    · rintro h
+    · intro h
       rw [h]
-      simp only [mem_embeddingEndSequent_iff]
       and_intros
-      · exact Or.inl rfl
+      · exact mem_embeddingEndSequent_iff.mpr (Or.inl rfl)
       · intro ψ hψ
-        exact hψ
+        exact mem_embeddingEndSequent_iff.mp hψ
       · intro p hp
-        exact Or.inr ⟨p, hp, rfl⟩
+        exact mem_embeddingEndSequent_iff.mpr (Or.inr ⟨p, hp, rfl⟩)
     · rintro ⟨h₁, h₂, h₃⟩
       apply mem_ext
       intro ψ
@@ -481,27 +476,19 @@ lemma endSequent_inversionAll (A m p : V) :
       insert (natNotMem m) (insert (allInstance A m) (bitRemove A (endSequent p))) := by
   simp [endSequent, inversionAll, recursion_eq, endSequentStep, inversionAllEndSequent]
 
-lemma endSequent_inversionAnd (A j p : V) :
-    endSequent (inversionAnd A j p) =
-      insert (if j = 0 then π₁ (sndIdx A) else π₂ (sndIdx A)) (bitRemove A (endSequent p)) := by
-  simp [endSequent, inversionAnd, recursion_eq, endSequentStep, inversionAndEndSequent]
-
 @[simp]
 lemma endSequent_inversionAnd_qqAnd (A₀ A₁ j p : V) :
     endSequent (inversionAnd (A₀ ^⋏ A₁) j p) =
       insert (if j = 0 then A₀ else A₁) (bitRemove (A₀ ^⋏ A₁) (endSequent p)) := by
-  simp [endSequent_inversionAnd, qqAnd, sndIdx]
-
-lemma endSequent_inversionOr (A p : V) :
-    endSequent (inversionOr A p) =
-      insert (π₁ (sndIdx A)) (insert (π₂ (sndIdx A)) (bitRemove A (endSequent p))) := by
-  simp [endSequent, inversionOr, recursion_eq, endSequentStep, inversionOrEndSequent]
+  simp [endSequent, inversionAnd, recursion_eq, endSequentStep, inversionAndEndSequent, qqAnd,
+    sndIdx]
 
 @[simp]
 lemma endSequent_inversionOr_qqOr (A₀ A₁ p : V) :
     endSequent (inversionOr (A₀ ^⋎ A₁) p) =
       insert A₀ (insert A₁ (bitRemove (A₀ ^⋎ A₁) (endSequent p))) := by
-  simp [endSequent_inversionOr, qqOr, sndIdx]
+  simp [endSequent, inversionOr, recursion_eq, endSequentStep, inversionOrEndSequent, qqOr,
+    sndIdx]
 
 @[simp]
 lemma endSequent_reduction (k A p q : V) :
@@ -537,10 +524,6 @@ instance embeddingOrdinal_definable : 𝚺ᴬ₁-Function₂ (embeddingOrdinal :
   unfold embeddingOrdinal
   apply definableFunction_ite (by definability) (by definability)
   definability
-
-lemma nf_embeddingOrdinal (d c : V) : NF (embeddingOrdinal d c) := by
-  unfold embeddingOrdinal
-  split_ifs <;> exact nf_omegaMulAdd _ _
 
 /-- The value of `ordinalTag c`, given its values `r` and `s` at the immediate subterms. -/
 noncomputable def ordinalTagStep (c r s : V) : V :=
@@ -1146,10 +1129,6 @@ lemma isProper_inductionRule {Q v : V} :
       Lt (oadd 0 1 0) (ordinalTag p)) ∧ IsProper p := by
   simp [inductionRule, isProper_node, IsLocallyProperAt]
 
-lemma not_isProper_zero : ¬IsProper (0 : V) := by
-  rw [IsProper, properIndicator, recursion, CourseOfValues.TreeRec.result_eq, properIndicatorStep]
-  simp [IsLocallyProperAt, fstIdx_zero]
-
 /-- A proper pre-proof is built by one of the constructors. -/
 lemma IsProper.cases (h : IsProper p) :
     (∃ d M e X c, p = embedding d M e X c) ∨ (∃ α Γ, p = axiomLeaf α Γ) ∨
@@ -1160,8 +1139,13 @@ lemma IsProper.cases (h : IsProper p) :
       ∃ Q v q, p = inductionRule Q v q := by
   have hp : p ≠ 0 := by
     rintro rfl
-    exact not_isProper_zero h
-  rw [eq_node hp] at h ⊢
+    rw [IsProper, properIndicator, recursion, CourseOfValues.TreeRec.result_eq,
+      properIndicatorStep] at h
+    simp [IsLocallyProperAt, fstIdx_zero] at h
+  have e : p = node (fstIdx p) (data p) (left p) (right p) := by
+    obtain ⟨t, x, rfl⟩ := (nil_or_adjoin p).resolve_left hp
+    simp [node, data, left, right]
+  rw [e] at h ⊢
   obtain ⟨hl, -, -⟩ := (isProper_node _ _ _ _).mp h
   generalize fstIdx p = t, data p = D, left p = l, right p = r at hl ⊢
   rcases hl with (⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ |
@@ -1208,7 +1192,10 @@ lemma IsProper.nf_ordinalTag (h : IsProper p) : NF (ordinalTag p) := by
     rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
       ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ |
       ⟨Q, v, q, rfl⟩)
-    · simpa using nf_embeddingOrdinal d c
+    · have : NF (embeddingOrdinal d c) := by
+        unfold embeddingOrdinal
+        split_ifs <;> exact nf_omegaMulAdd _ _
+      simpa using this
     · simpa using (isProper_axiomLeaf.mp h).2.2.1
     · simpa using (isProper_accumulation.mp h).1.nf_top
     · simpa using nf_addTerm_zero (ih q (lt_cut_left k A q r) (isProper_cut.mp h).2.2.1) 1

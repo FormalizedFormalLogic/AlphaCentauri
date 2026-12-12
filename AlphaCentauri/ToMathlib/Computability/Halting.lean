@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Computability.Halting
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Nat.Prime.Infinite
 
 /-!
@@ -20,8 +21,18 @@ lemma Primrec.nat_prime : PrimrecPred Nat.Prime := by
   intro p
   simp [Nat.prime_def_lt, Nat.dvd_iff_mod_eq_zero, imp_iff_not_or]
 
-lemma Computable₂.iterate {α : Type*} [Primcodable α] {f : ℕ → α → ℕ} (hf : Computable₂ f)
-    (z : ℕ) : Computable₂ fun m x ↦ (f · x)^[m] z := by
+lemma Primrec.vecCons {α : Type*} [Primcodable α] {n : ℕ} :
+    Primrec₂ fun (a : α) (v : Fin n → α) ↦ Matrix.vecCons a v := by
+  apply Primrec.fin_curry.mpr
+  apply Primrec₂.swap (f := fun i (w : α × (Fin n → α)) ↦ Matrix.vecCons w.1 w.2 i)
+  apply Primrec.fin_curry₁.mpr
+  intro i
+  cases i using Fin.cases with
+  | zero => exact Primrec.fst
+  | succ j => simpa using Primrec.fin_app.comp (Primrec.snd (α := α) (β := Fin n → α)) (.const j)
+
+lemma Computable₂.iterate {α β : Type*} [Primcodable α] [Primcodable β] {f : β → α → β}
+    (hf : Computable₂ f) (z : β) : Computable₂ fun m x ↦ (f · x)^[m] z := by
   apply (Computable.nat_rec Computable.fst (Computable.const z)
     (hf.comp (Computable.snd.comp Computable.snd) (Computable.snd.comp Computable.fst)).to₂).of_eq
   rintro ⟨m, x⟩
@@ -148,12 +159,13 @@ lemma exists_recursivelyInseparable_prime : ∃ A B : Set ℕ, REPred (· ∈ A)
   · exact hC.image hg
   · rintro _ (⟨n, -, rfl⟩ | ⟨n, -, rfl⟩) <;> exact hprime n
 
-lemma of_iterate {f : ℕ → α → ℕ} (hf : Computable₂ f) {z c c' : ℕ}
+lemma of_iterate {f : β → α → β} (hf : Computable₂ f) {z c c' : β}
     (h : ∀ p, p.Prime → ((¬∃ t, c = (f · t)^[p] z) ↔ ∃ t, c' = (f · t)^[p] z)) :
     ComputablePred fun p ↦ p.Prime → ∃ t, c = (f · t)^[p] z := by
   have hprime : Computable fun w : ℕ × α ↦ decide w.1.Prime :=
     (Primrec.nat_prime.decide.comp .fst).to_comp
-  have hiter (c : ℕ) : Computable fun w : ℕ × α ↦ decide (c = (f · w.2)^[w.1] z) :=
+  classical
+  have hiter (c : β) : Computable fun w : ℕ × α ↦ decide (c = (f · w.2)^[w.1] z) :=
     Primrec.eq.decide.to_comp.comp (.const c) (hf.iterate z)
   rcases isEmpty_or_nonempty α with _ | _
   · exact Primrec.nat_prime.not.computablePred.of_eq <| by simp

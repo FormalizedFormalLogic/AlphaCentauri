@@ -513,6 +513,15 @@ lemma _root_.FFL.FirstOrder.IsElementary.models_iff_of_hierarchy {ι : S ↪ₛ[
   have := hι ⟨s, le_rfl, Γ, (φ'.rew Rew.emb).val_prenexHierarchy⟩ v (fun _ ↦ 0)
   rwa [Bounding.Prenex.val_rew, eval_emb, eval_emb] at this
 
+/-- A `𝚫ᴬ₀`-elementary embedding between models of `𝗜𝚺₀` preserves and reflects
+`Exponential`. -/
+lemma _root_.FFL.FirstOrder.IsElementary.exponential_iff {ι : S ↪ₛ[ℒₒᵣ] M}
+    (hι : IsElementary ℬ[<, ℒₒᵣ].Closure ι) [S↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (x y : S) :
+    Exponential (ι x) (ι y) ↔ Exponential x y := by
+  have := hι (Bounding.Hierarchy.zero_iff_bounded.mp (exponentialDef.sigma_prop.rew Rew.emb))
+    ![x, y] (fun _ ↦ x)
+  simpa [Matrix.comp_vecCons'', eval_emb, Exponential.defined.df] using this
+
 end
 
 /-! ## The standard system -/

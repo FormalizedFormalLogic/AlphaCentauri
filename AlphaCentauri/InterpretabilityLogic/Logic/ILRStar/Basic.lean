@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILRW.Basic
-
 /-!
 # The logic `𝐈𝐋𝐑*`
 

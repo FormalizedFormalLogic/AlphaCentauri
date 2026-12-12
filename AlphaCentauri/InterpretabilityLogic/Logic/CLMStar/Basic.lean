@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
-
 /-!
 # The logic `𝐂𝐋` extended by `M*` and principles of `𝚺ᴬ₁`-conservativity
 -/

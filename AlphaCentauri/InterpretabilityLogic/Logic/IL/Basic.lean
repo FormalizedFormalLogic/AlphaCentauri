@@ -5,7 +5,6 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.IndexedSetModel
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
-
 /-!
 # Interpretability logic `𝐈𝐋`
 

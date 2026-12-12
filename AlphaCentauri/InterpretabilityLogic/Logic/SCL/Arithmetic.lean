@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Logic.SCL.Basic
-
 /-!
 # Arithmetical soundness of `𝐒𝐂𝐋`
 -/

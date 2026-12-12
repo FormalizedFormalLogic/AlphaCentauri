@@ -1,0 +1,138 @@
+module
+
+public import AlphaCentauri.FirstOrder.Syntax
+public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
+import AlphaCentauri.OpenProblem
+/-!
+# Quadratic residues in weak arithmetic
+
+Open questions on quadratic residues and on primes of the form `x ^ 2 + n * y ^ 2` over
+`𝗜𝗘₁` and `𝗜𝚺₀`.
+
+- [Smi93]
+- [BI91]
+- [Jer10]
+- [Jer21]
+-/
+
+@[expose] public section
+
+namespace FFL.FirstOrder.Arithmetic
+
+/-- `a` is a quadratic residue modulo `m`: `a` is coprime to `m` and `x² ≡ a (mod m)` has a
+solution.
+- [Smi93, §3] -/
+def quadraticResidue : ArithmeticSemisentence 2 :=
+  “a m. (∀ d, d ∣ a → d ∣ m → d = 1) ∧ ∃ x k, x * x = a + k * m ∨ a = x * x + k * m”
+
+/-- `-1` has a `k`-th root modulo `m`: `xᵏ ≡ -1 (mod m)` has a solution.
+- [Smi93, Lemma 3.2, Question 5.3] -/
+def negOneHasRoot (k : ℕ) : ArithmeticSemisentence 1 :=
+  “m. ∃ x, m ∣ x ^' k + 1”
+
+/-- `q` is of the form `x² + n y²`.
+- [Smi93, §4] -/
+def squareAddMulSquare (n : ℕ) : ArithmeticSemisentence 1 := “q. ∃ x y, q = x * x + ↑n * y * y”
+
+/-- `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`.
+- [Smi93, Question 5.1] -/
+def quadraticResidueNegOne : ArithmeticSentence :=
+  “∀ q, !isPrime q → (∃ k, q = 4 * k + 1) → !(negOneHasRoot 2) q”
+
+/-- Does `𝗜𝗘₁` prove that `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`?
+Jeřábek states that his proof of the supplementary laws of quadratic reciprocity can be formalized
+in `𝗜𝗘₁` with counting for `∇₁` formulas.
+- [Smi93, Question 5.1]
+- [Jer21, Chapter 0, §2.2] -/
+open_problem provable_quadraticResidueNegOne_IE1 := 𝗜𝗘₁ ⊢ quadraticResidueNegOne
+
+/-- Does `𝗜𝚺₀` prove that `(-1 / q) = 1` for every prime `q ≡ 1 [MOD 4]`?
+`𝗜𝚺₀` with equality of `𝚫ᴬ₀` definable sets and `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas
+prove it.
+- [Smi93, Question 5.1]
+- [BI91, Theorem 3.5]
+- [Jer10, Theorem 5.7] -/
+open_problem provable_quadraticResidueNegOne_ISigma0 := 𝗜𝚺₀ ⊢ quadraticResidueNegOne
+
+/-- The converse of [Smi93, Theorem 3.11] for the odd prime `p`: for every odd
+prime `q ≠ p`, `(q / p) = 1` implies `(p / q) = 1` unless `p ≡ 3 [MOD 4]` and
+`q ≡ 3 [MOD 4]`, in which case `(p / q) = -1` implies `(q / p) = 1`.
+- [Smi93, Theorem 3.11, Question 5.2] -/
+def quadraticReciprocityConverse (p : ℕ) : ArithmeticSentence :=
+  “∀ q, !isPrime q → q ≠ 2 → q ≠ ↑p →
+    ((∃ k, ↑p = 4 * k + 3) ∧ (∃ k, q = 4 * k + 3) →
+      ¬!quadraticResidue ↑p q → !quadraticResidue q ↑p) ∧
+    (¬((∃ k, ↑p = 4 * k + 3) ∧ (∃ k, q = 4 * k + 3)) →
+      !quadraticResidue q ↑p → !quadraticResidue ↑p q)”
+
+/-- Does `𝗜𝗘₁` prove the converse of [Smi93, Theorem 3.11] for each standard odd
+prime `p`? It follows from quadratic reciprocity, and Jeřábek states that his proof of quadratic
+reciprocity and its supplementary laws can be formalized in
+`𝗜𝗘₁` with counting for `∇₁` formulas.
+- [Smi93, Theorem 3.11, Question 5.2]
+- [Jer21, Chapter 0, §2.2] -/
+open_problem provable_quadraticReciprocityConverse_IE1 :=
+  ∀ p : ℕ, p.Prime → p ≠ 2 → 𝗜𝗘₁ ⊢ quadraticReciprocityConverse p
+
+/-- Does `𝗜𝚺₀` prove the converse of [Smi93, Theorem 3.11] for each standard odd
+prime `p`? `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas proves it.
+- [Smi93, Theorem 3.11, Question 5.2]
+- [Jer10, Theorem 5.7] -/
+open_problem provable_quadraticReciprocityConverse_ISigma0 :=
+  ∀ p : ℕ, p.Prime → p ≠ 2 → 𝗜𝚺₀ ⊢ quadraticReciprocityConverse p
+
+/-- Quadratic reciprocity: for distinct odd primes `p` and `q`, `(p / q) = (q / p)` unless
+`p ≡ 3 [MOD 4]` and `q ≡ 3 [MOD 4]`, in which case `(p / q) = -(q / p)`.
+- [Smi93, Question 5.2] -/
+def quadraticReciprocity : ArithmeticSentence :=
+  “∀ p q, !isPrime p → !isPrime q → p ≠ 2 → q ≠ 2 → p ≠ q →
+    ((∃ k, p = 4 * k + 3) ∧ (∃ k, q = 4 * k + 3) →
+      (!quadraticResidue p q ↔ ¬!quadraticResidue q p)) ∧
+    (¬((∃ k, p = 4 * k + 3) ∧ (∃ k, q = 4 * k + 3)) →
+      (!quadraticResidue p q ↔ !quadraticResidue q p))”
+
+/-- Does `𝗜𝗘₁` prove quadratic reciprocity for arbitrary, possibly nonstandard,
+primes? `𝗜𝚺₀` with counting for `𝚫ᴬ₀` formulas proves it, and Jeřábek states that his
+proof of quadratic reciprocity and its supplementary laws can be formalized in
+`𝗜𝗘₁` with counting for `∇₁` formulas.
+- [Smi93, Question 5.2]
+- [Jer10, Theorem 5.7]
+- [Jer21, Chapter 0, §2.2] -/
+open_problem provable_quadraticReciprocity_IE1 := 𝗜𝗘₁ ⊢ quadraticReciprocity
+
+/-- If `m - 1 = 2 ^ r * s` with `s` odd, then `-1` has no `2 ^ r`-th root modulo `m`.
+The case `r = 2` is `m ≡ 5 [MOD 8]`, and the case `r = 1` is [Smi93, Lemma 3.2].
+- [Smi93, Lemma 3.2, Question 5.3] -/
+def noRootNegOne (r : ℕ) : ArithmeticSentence :=
+  “∀ m, (∃ k, m = ↑(2 ^ (r + 1)) * k + ↑(2 ^ r + 1)) → ¬!(negOneHasRoot (2 ^ r)) m”
+
+/-- Does `𝗜𝗘₁` prove that `-1` has no `2 ^ r`-th root modulo any `m` with
+`m - 1 = 2 ^ r * s`, `s` odd, for each standard `2 ≤ r`?
+- [Smi93, Question 5.3] -/
+open_problem provable_noRootNegOne_IE1 := ∀ r : ℕ, 2 ≤ r → 𝗜𝗘₁ ⊢ noRootNegOne r
+
+/-- Does `𝗜𝚺₀` prove that `-1` has no `2 ^ r`-th root modulo any `m` with
+`m - 1 = 2 ^ r * s`, `s` odd, for each standard `2 ≤ r`?
+- [Smi93, Question 5.3] -/
+open_problem provable_noRootNegOne_ISigma0 := ∀ r : ℕ, 2 ≤ r → 𝗜𝚺₀ ⊢ noRootNegOne r
+
+/-- A prime `q` not dividing `4 * n` is of the form `x ^ 2 + n * y ^ 2` if and only if
+`q % (4 * n)` lies in `S`.
+- [Smi93, Question 5.4] -/
+noncomputable def squareAddMulSquareIff (n : ℕ) (S : Finset ℕ) : ArithmeticSentence :=
+  let residue : ArithmeticSemisentence 1 := ⩖ r ∈ S, “q. ∃ k, q = ↑(4 * n) * k + ↑r”
+  “∀ q, !isPrime q → ¬q ∣ ↑(4 * n) → (!(squareAddMulSquare n) q ↔ !residue q)”
+
+/-- For `4 < n`, `𝗜𝗘₁` proves each characterization of the primes of the form
+`x ^ 2 + n * y ^ 2` by a congruence modulo `4 * n` that holds in `ℕ`. Smith asks what can be said
+of these primes for `4 < n`, where `(-n / q) = 1` no longer suffices; under this reading the
+question is open.
+- [Smi93, Question 5.4] -/
+def ProvableSquareAddMulSquareIffIE1 : Prop :=
+  ∀ (n : ℕ) (S : Finset ℕ), 4 < n → (∀ r ∈ S, r < 4 * n) →
+    (∀ p : ℕ, p.Prime → ¬p ∣ 4 * n → ((∃ x y, p = x * x + n * y * y) ↔ p % (4 * n) ∈ S)) →
+    𝗜𝗘₁ ⊢ squareAddMulSquareIff n S
+
+end FFL.FirstOrder.Arithmetic

@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
-
 /-!
 # Discretely ordered ring of polynomials with integer constant terms
 

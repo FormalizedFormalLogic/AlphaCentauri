@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILRW.Basic
 import AlphaCentauri.OpenProblem
-
 /-!
 # Open problems on the completeness of interpretability logics
 

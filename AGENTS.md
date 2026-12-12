@@ -90,13 +90,23 @@ descriptive slug and open the pull request directly; the PR is the record.
 - **Use Foundation's vocabulary.** Search Foundation (and Mathlib) before defining anything; see
   [`docs/conventions.md`](docs/conventions.md) ("Reuse before restating") for the rule. Never
   patch Foundation's sources under `.lake/`.
+- **The directory structure mirrors Foundation's.** A module sits at the path Foundation would give
+  it: `AlphaCentauri/FirstOrder/Arithmetic/R0/…` beside Foundation's
+  `Foundation/FirstOrder/Arithmetic/R0/…`, `AlphaCentauri/ProvabilityLogic/…` beside
+  `Foundation/ProvabilityLogic/…`, and so on. Find the directory by the topic (the theory, the
+  calculus, the semantics), never by the kind of result (interpretability, reflection,
+  axiomatizability), and never invent a top-level directory for a theme. A file may add to a
+  directory Foundation has, or sit beside a Foundation file of the same name; a theme that Foundation
+  has no directory for gets a subdirectory of the closest one. `AlphaCentauri/InterpretabilityLogic/`
+  (Foundation's former `InterpretabilityLogic`), `AlphaCentauri/OpenProblem*` and the generators
+  are the only exceptions.
 - **Generic material goes to its own module, sorted by where it is headed.** A lemma that
   mentions none of the notions the module is about — a Mathlib or Foundation gap, a transfer
   principle, a coding identity — does not belong next to the theorem that first needed it.
-  `AlphaCentauri/ToFoundation/` takes what is destined for Foundation: anything stated in an
-  `FFL.*` namespace, or about Foundation's syntax, semantics, theories or hierarchy.
-  `AlphaCentauri/ToMathlib/` takes what mentions none of that and would be at home in Mathlib.
-  A module that straddles the two is split.
+  What is destined for Foundation goes to the mirrored path of the file it belongs with;
+  `AlphaCentauri/ToMathlib/`, which stands in for Foundation's `Vorspiel`, takes what mentions
+  none of Foundation's notions and would be at home in Mathlib. A module that straddles the two
+  is split.
 - **No compatibility layer.** When you rename, move, or delete a declaration, update every use
   in the same PR and remove the old name. No aliases, wrappers, forwarding modules, or
   deprecation shims.

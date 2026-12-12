@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
-
 /-!
 # Generalised Veltman semantics
 

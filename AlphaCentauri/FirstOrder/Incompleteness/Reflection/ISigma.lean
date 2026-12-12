@@ -63,6 +63,16 @@ theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (hs : s ≤ 
     Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v
     (Bootstrapping.provable_substNumerals_of_provable_imp himp hv)
 
+/-- For `n ≤ k`, `𝗜𝚺 (k + 1)` proves `𝗜𝚺 n` together with its local reflection principle for
+prenex `𝚷ᴬ_[k + 3]` sentences.
+- [HP98, Corollary I.4.34(3)] -/
+theorem ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (hn : n ≤ k) :
+    𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | hσ)
+    · exact (ISigma_weakerThan_of_le (by omega)).pbl (by_axm hσ)
+    · exact ISigma.provable_localReflectionOn_Pi hn hσ
+
 theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 k) := by
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 k := ISigma_weakerThan_of_le hk
@@ -74,6 +84,15 @@ theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
 theorem ISigma.provable_localReflectionOn_Sigma1_of_lt (hm : 1 ≤ m) (hmn : m < n) :
     𝗜𝚺 n ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 m) := fun hσ ↦
   (ISigma_weakerThan_of_le hmn).pbl (ISigma.provable_localReflectionOn_Sigma1 hm hσ)
+
+/-- For `1 ≤ m < n`, `𝗜𝚺 n` proves `𝗜𝚺 m` together with its local reflection principle for `𝚺ᴬ₁`
+sentences. -/
+theorem ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma (hm : 1 ≤ m) (hmn : m < n) :
+    𝗜𝚺 m ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 m) ⪯ 𝗜𝚺 n :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | hσ)
+    · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
+    · exact ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn hσ
 
 /-- For every `n`, `𝗣𝗔` proves the local reflection principle of `𝗜𝚺 n`.
 - [HP98, Corollary I.4.34(3)] -/
@@ -92,5 +111,14 @@ theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳
     WeakerThan.pbl <| Provability.ext (𝔅 := (𝗜𝚺 n).standardProvability) he
   have h₃ : 𝗣𝗔 ⊢ σ 🡘 σ' := WeakerThan.pbl he
   cl_prover [h₁, h₂, h₃]
+
+/-- For every `n`, `𝗣𝗔` proves `𝗜𝚺 n` together with its local reflection principle.
+- [HP98, Corollary I.4.34(3)] -/
+theorem ISigma_union_localReflection_weakerThan_Peano (n : ℕ) :
+    𝗜𝚺 n ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 n) ⪯ 𝗣𝗔 :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | hσ)
+    · exact WeakerThan.pbl (by_axm hσ)
+    · exact Peano.provable_localReflection_ISigma n hσ
 
 end FFL.FirstOrder.Arithmetic

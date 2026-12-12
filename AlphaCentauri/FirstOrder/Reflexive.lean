@@ -63,6 +63,14 @@ theorem ISigma.provable_con_ISigma1 : 𝗜𝚺₂ ⊢ 𝗜𝚺₁.consistent.val
   exact (Bootstrapping.consistent.defined _).mpr <|
     Bootstrapping.consistent_ISigma (k := 1) le_rfl
 
+/-- `𝗜𝚺₂` proves `𝗜𝚺₁` together with its consistency.
+- [HP98, Corollary I.4.34(1)] -/
+theorem ISigma1_union_con_weakerThan_ISigma2 : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₂ :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact (ISigma_weakerThan_of_le (by decide : 1 ≤ 2)).pbl (by_axm hσ)
+    · exact ISigma.provable_con_ISigma1
+
 open Bootstrapping in
 /-- In a model of `𝗣𝗔`, a finite set of true sentences is consistent.
 - [HP98, Corollary I.4.34] -/
@@ -122,6 +130,13 @@ theorem Peano.provable_con_RobinsonQ : 𝗣𝗔 ⊢ 𝗤.consistent.val := by
   have h : 𝗣𝗔 ∪ 𝗤 ⪯ 𝗣𝗔 := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
   exact h.wk <| Peano.essentiallyReflexive _ Set.subset_union_left _ Set.subset_union_right
     RobinsonQ.finite
+
+/-- `𝗣𝗔` proves `𝗜𝚺₁` together with the consistency of `𝗤`. -/
+theorem ISigma1_union_con_RobinsonQ_weakerThan_Peano : 𝗜𝚺₁ ∪ 𝗤.Con ⪯ 𝗣𝗔 :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact WeakerThan.pbl (by_axm hσ)
+    · exact Peano.provable_con_RobinsonQ
 
 /-- Every consistent extension of `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1] -/

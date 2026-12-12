@@ -60,17 +60,11 @@ theorem unprovable_translate_consistent (π : T ⊳ 𝗜𝚺₁) : T ⊬ π.trln
       · exact h }
 
 theorem ISigma1_not_interprets_ISigma2 : 𝗜𝚺₁ ⋫ 𝗜𝚺₂ := by
-  have : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₂ := Entailment.WeakerThan.ofAxm! <| by
-    rintro σ (hσ | rfl)
-    · exact (ISigma_weakerThan_of_le (by decide : 1 ≤ 2)).pbl (Entailment.by_axm hσ)
-    · exact ISigma.provable_con_ISigma1
+  have := ISigma1_union_con_weakerThan_ISigma2
   exact not_interprets_ISigma1_union_con.of_right (DirectInterpretation.ofWeakerThan _ _)
 
 theorem RobinsonQ_not_interprets_Peano : 𝗤 ⋫ 𝗣𝗔 := by
-  have : 𝗜𝚺₁ ∪ 𝗤.Con ⪯ 𝗣𝗔 := Entailment.WeakerThan.ofAxm! <| by
-    rintro σ (hσ | rfl)
-    · exact Entailment.WeakerThan.pbl (Entailment.by_axm hσ)
-    · exact Peano.provable_con_RobinsonQ
+  have := ISigma1_union_con_RobinsonQ_weakerThan_Peano
   exact not_interprets_ISigma1_union_con.of_right (DirectInterpretation.ofWeakerThan _ _)
 
 end FFL.FirstOrder.Arithmetic

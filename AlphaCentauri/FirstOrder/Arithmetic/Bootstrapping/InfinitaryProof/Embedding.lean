@@ -29,6 +29,18 @@ namespace PreProof
 
 variable {a b c c' d d' e i j m q t w x A B D M N P X β : V}
 
+open Classical in
+/-- The ordinal tag of the immediate subproofs of the embedding of the derivation `d` with cut rank
+`c`: the finite ordinal `8 * d` if `c ≤ 1`, and `ω * (2 * d)` otherwise. -/
+noncomputable def premiseOrdinal (d c : V) : V :=
+  if c ≤ 1 then omegaMulAdd 0 (8 * d) else omegaMulAdd (2 * d) 0
+
+open Classical in
+instance premiseOrdinal_definable : 𝚺ᴬ₁-Function₂ (premiseOrdinal : V → V → V) := by
+  unfold premiseOrdinal
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
 /-! ## The data of an embedding -/
 
 namespace EmbeddingData
@@ -87,8 +99,8 @@ instance closedFormula_definable : 𝚺ᴬ₁-Function₂ (closedFormula : V →
   unfold closedFormula
   definability
 
-/-- The ordinal tag `ω · (2 * d)` of the immediate subproofs of the embedding of `d`. -/
-noncomputable def premiseLevel (D : V) : V := omegaMulAdd (2 * embeddedDerivation D) 0
+/-- The ordinal tag of the immediate subproofs of the embedding with data `D`. -/
+noncomputable def premiseLevel (D : V) : V := premiseOrdinal (embeddedDerivation D) (rank D)
 
 instance premiseLevel_definable : 𝚺ᴬ₁-Function₁ (premiseLevel : V → V) := by
   unfold premiseLevel
@@ -139,30 +151,137 @@ lemma ordinalTag_inflate_omegaMulAdd (hα : ordinalTag q = omegaMulAdd a c')
   simpa using hs.2.2.2
 
 lemma isProper_inflate (hq : IsProper q) (hα : ordinalTag q = omegaMulAdd a c')
-    (h : a < b ∨ a = b ∧ c' < j) (hc : c' ≤ natBound (endSequent q)) :
+    (h : a < b ∨ a = b ∧ c' < j) (hc : a < b → c' ≤ natBound (endSequent q)) :
     IsProper (inflate (omegaMulAdd b j) q) ∧
       ordinalTag (inflate (omegaMulAdd b j) q) = omegaMulAdd b j := by
-  have hs := shows_descend (c := c') (j := j) h
-  rw [← hα, ← omegaMulAdd_add_one, ← hα] at hs
+  have hs : Shows (descend (ordinalTag q) (omegaMulAdd b j)) (addTerm (ordinalTag q) 0 1)
+      (natBound (endSequent q)) (omegaMulAdd b j) := by
+    rw [hα, omegaMulAdd_add_one]
+    rcases h with (hab | ⟨rfl, hcj⟩)
+    · exact (shows_descend (Or.inl hab)).mono (hc hab)
+    · exact (shows_descend_of_lt hcj).mono zero_le
   use by
     simp only [inflate, isProper_accumulation, hq, and_true, IsAccumulationCondition,
       endSequent_accumulation_zero]
     rw [hs.2.2.2]
-    exact hs.mono hc
+    exact hs
   exact ordinalTag_inflate_omegaMulAdd hα h
 
-/-- The proper embedding of a derivation `d'` below `d`, raised to `ω * (2 * d)`, is proper with
-ordinal tag `ω * (2 * d)`. -/
+lemma premiseOrdinal_of_le (hc : c ≤ 1) (d : V) : premiseOrdinal d c = omegaMulAdd 0 (8 * d) := by
+  simp [premiseOrdinal, hc]
+
+lemma premiseOrdinal_of_not_le (hc : ¬c ≤ 1) (d : V) :
+    premiseOrdinal d c = omegaMulAdd (2 * d) 0 := by
+  simp [premiseOrdinal, hc]
+
+lemma embeddingOrdinal_of_le (hc : c ≤ 1) (d : V) :
+    embeddingOrdinal d c = omegaMulAdd 0 (8 * d + 3) := by
+  simp [embeddingOrdinal, hc]
+
+lemma embeddingOrdinal_of_not_le (hc : ¬c ≤ 1) (d : V) :
+    embeddingOrdinal d c = omegaMulAdd (2 * d + 1) 0 := by
+  simp [embeddingOrdinal, hc]
+
+lemma premiseOrdinal_inflate_cases (hd : d' < d) (c : V) :
+    (c ≤ 1 ∧ embeddingOrdinal d' c = omegaMulAdd 0 (8 * d' + 3) ∧
+        premiseOrdinal d c = omegaMulAdd 0 (8 * d) ∧ 8 * d' + 3 < 8 * d) ∨
+      (embeddingOrdinal d' c = omegaMulAdd (2 * d' + 1) 0 ∧
+        premiseOrdinal d c = omegaMulAdd (2 * d) 0 ∧ 2 * d' + 1 < 2 * d) := by
+  have hd' : d' + 1 ≤ d := lt_iff_succ_le.mp hd
+  by_cases hc : c ≤ 1
+  · left
+    use hc, embeddingOrdinal_of_le hc d', premiseOrdinal_of_le hc d
+    calc 8 * d' + 3 < 8 * (d' + 1) := by
+          rw [mul_add, mul_one]
+          exact (add_lt_add_iff_left _).mpr (by norm_num)
+      _ ≤ 8 * d := by gcongr
+  · right
+    use embeddingOrdinal_of_not_le hc d', premiseOrdinal_of_not_le hc d
+    calc 2 * d' + 1 < 2 * (d' + 1) := by
+          rw [mul_add, mul_one]
+          exact (add_lt_add_iff_left _).mpr one_lt_two
+      _ ≤ 2 * d := by gcongr
+
+/-- The embedding of a derivation `d'` below `d`, raised to `premiseOrdinal d c`, has the ordinal
+tag `premiseOrdinal d c`. -/
+lemma ordinalTag_inflate_embedding (hd : d' < d) (M e X c : V) :
+    ordinalTag (inflate (premiseOrdinal d c) (embedding d' M e X c)) = premiseOrdinal d c := by
+  rcases premiseOrdinal_inflate_cases hd c with ⟨-, he, hp, hlt⟩ | ⟨he, hp, hlt⟩
+  · rw [hp]
+    exact ordinalTag_inflate_omegaMulAdd (by rw [ordinalTag_embedding, he]) (Or.inr ⟨rfl, hlt⟩)
+  · rw [hp]
+    exact ordinalTag_inflate_omegaMulAdd (by rw [ordinalTag_embedding, he]) (Or.inl hlt)
+
+lemma nf_premiseOrdinal (d c : V) : NF (premiseOrdinal d c) := by
+  unfold premiseOrdinal
+  split_ifs <;> exact nf_omegaMulAdd _ _
+
+lemma one_lt_premiseOrdinal (hd : 0 < d) (c : V) : Lt (oadd 0 1 0) (premiseOrdinal d c) := by
+  by_cases hc : c ≤ 1
+  · rw [premiseOrdinal_of_le hc]
+    apply one_lt_omegaMulAdd (Or.inr _)
+    calc (1 : V) < 8 := by norm_num
+      _ = 8 * 1 := (mul_one _).symm
+      _ ≤ 8 * d := by gcongr; exact pos_iff_one_le.mp hd
+  · rw [premiseOrdinal_of_not_le hc]
+    exact one_lt_omegaMulAdd (Or.inl (mul_pos two_pos hd).ne')
+
+lemma one_lt_embeddingOrdinal (d c : V) : Lt (oadd 0 1 0) (embeddingOrdinal d c) := by
+  by_cases hc : c ≤ 1
+  · rw [embeddingOrdinal_of_le hc]
+    exact one_lt_omegaMulAdd (Or.inr (lt_of_lt_of_le one_lt_two
+      (le_trans (by norm_num : (2 : V) ≤ 3) le_add_self)))
+  · rw [embeddingOrdinal_of_not_le hc]
+    exact one_lt_omegaMulAdd (Or.inl (by simp))
+
+/-- The proper embedding of a derivation `d'` below `d`, raised to `premiseOrdinal d c`, is proper
+with ordinal tag `premiseOrdinal d c`. -/
 lemma isProper_inflate_embedding (hd : d' < d) (h : IsProper (embedding d' M e X c)) :
-    IsProper (inflate (omegaMulAdd (2 * d) 0) (embedding d' M e X c)) ∧
-      ordinalTag (inflate (omegaMulAdd (2 * d) 0) (embedding d' M e X c)) =
-        omegaMulAdd (2 * d) 0 := by
-  apply isProper_inflate h (a := 2 * d' + 1) (c' := 0) (by simp [omegaMulAdd_of_ne_zero]) _
-    (by simp)
-  left
-  calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
-    _ = 2 * (d' + 1) := by grind
-    _ ≤ 2 * d := by gcongr; exact lt_iff_succ_le.mp hd
+    IsProper (inflate (premiseOrdinal d c) (embedding d' M e X c)) ∧
+      ordinalTag (inflate (premiseOrdinal d c) (embedding d' M e X c)) = premiseOrdinal d c := by
+  rcases premiseOrdinal_inflate_cases hd c with ⟨-, he, hp, hlt⟩ | ⟨he, hp, hlt⟩
+  · rw [hp]
+    exact isProper_inflate h (by rw [ordinalTag_embedding, he]) (Or.inr ⟨rfl, hlt⟩)
+      (fun h ↦ absurd h (lt_irrefl 0))
+  · rw [hp]
+    exact isProper_inflate h (by rw [ordinalTag_embedding, he]) (Or.inl hlt) (by simp)
+
+lemma premiseOrdinal_addTerm_cases (hd : 0 < d) (c j : V) :
+    addTerm (premiseOrdinal d c) 0 j = omegaMulAdd 0 (8 * d + j) ∨
+      addTerm (premiseOrdinal d c) 0 j = omegaMulAdd (2 * d) j ∧ 0 < 2 * d := by
+  by_cases hc : c ≤ 1
+  · left
+    rw [premiseOrdinal_of_le hc, omegaMulAdd_addTerm]
+  · right
+    rw [premiseOrdinal_of_not_le hc, omegaMulAdd_zero_addTerm]
+    exact ⟨rfl, mul_pos two_pos hd⟩
+
+lemma two_mul_add_three_lt_eight_mul (h : t < d) : 2 * t + 3 < 8 * d :=
+  calc 2 * t + 3 < 8 * t + 8 :=
+        add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_right (by norm_num) zero_le) (by norm_num)
+    _ = 8 * (t + 1) := by rw [mul_add, mul_one]
+    _ ≤ 8 * d := by gcongr; exact lt_iff_succ_le.mp h
+
+/-- A pre-proof with the finite ordinal tag `c'` below `8 * d`, raised to `premiseOrdinal d c` plus
+`j`, has that ordinal tag. -/
+lemma ordinalTag_inflate_premiseOrdinal (hα : ordinalTag q = omegaMulAdd 0 c') (hd : 0 < d)
+    (hcd : c' < 8 * d) (c j : V) :
+    ordinalTag (inflate (addTerm (premiseOrdinal d c) 0 j) q) =
+      addTerm (premiseOrdinal d c) 0 j := by
+  rcases premiseOrdinal_addTerm_cases hd c j with h | ⟨h, h₀⟩ <;> rw [h]
+  · exact ordinalTag_inflate_omegaMulAdd hα (Or.inr ⟨rfl, lt_of_lt_of_le hcd le_self_add⟩)
+  · exact ordinalTag_inflate_omegaMulAdd hα (Or.inl h₀)
+
+/-- A proper pre-proof with the finite ordinal tag `c'` below `8 * d` and at most the bound of its
+end-sequent, raised to `premiseOrdinal d c` plus `j`, is proper with that ordinal tag. -/
+lemma isProper_inflate_premiseOrdinal (hq : IsProper q) (hα : ordinalTag q = omegaMulAdd 0 c')
+    (hd : 0 < d) (hcd : c' < 8 * d) (hc : c' ≤ natBound (endSequent q)) (c j : V) :
+    IsProper (inflate (addTerm (premiseOrdinal d c) 0 j) q) ∧
+      ordinalTag (inflate (addTerm (premiseOrdinal d c) 0 j) q) =
+        addTerm (premiseOrdinal d c) 0 j := by
+  rcases premiseOrdinal_addTerm_cases hd c j with h | ⟨h, h₀⟩ <;> rw [h]
+  · exact isProper_inflate hq hα (Or.inr ⟨rfl, lt_of_lt_of_le hcd le_self_add⟩) (by simp)
+  · exact isProper_inflate hq hα (Or.inl h₀) (fun _ ↦ hc)
 
 /-! ## Membership of values of terms in `N` -/
 
@@ -631,6 +750,29 @@ instance inductionPremise_definable : 𝚺ᴬ₁-Function₁ (inductionPremise :
   unfold inductionPremise
   definability
 
+/-- The formula `K` of the principal formula `∃ x, ∀ y, K(0) ∧ ((¬K(y) ∨ K(y + 1)) ∧ ¬K(x))` of the
+embedded `d = exsIntro s p t d'`. -/
+noncomputable def inductionRuleMatrix (D : V) : V :=
+  neg ℒₒᵣ (π₁ (sndIdx (π₁ (sndIdx (π₂ (sndIdx (sndIdx (sndIdx (existentialFormula D)))))))))
+
+instance inductionRuleMatrix_definable : 𝚺ᴬ₁-Function₁ (inductionRuleMatrix : V → V) := by
+  unfold inductionRuleMatrix
+  definability
+
+/-- The immediate subproof of the embedded `d = exsIntro s p t d'` of cut rank at most `1` whose
+principal formula is hidden by an entry `⟪φ, m, Z, m, v⟫`: the induction rule up to the value `s` of
+`t` applied to the embedding of `d'`, cut against `s ∈ N`. -/
+noncomputable def inductionCut (D : V) : V :=
+  cut 0 (natMem (witnessValue D))
+    (inflate (premiseLevel D)
+      (inductionRule (inductionRuleMatrix D) (witnessValue D) (existentialPremise D)))
+    (inflate (premiseLevel D)
+      (natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D))))
+
+instance inductionCut_definable : 𝚺ᴬ₁-Function₁ (inductionCut : V → V) := by
+  unfold inductionCut
+  definability
+
 open EmbeddingData
 
 variable {n p q r : V}
@@ -644,12 +786,42 @@ instance lastInference_definable : 𝚺ᴬ₁-Function₁ (lastInference : V →
   unfold lastInference
   definability
 
-/-- The ordinal tag `ω · (2 * d + 1)` of the embedding of `d`. -/
-noncomputable def embeddingTag (D : V) : V := oadd (oadd 0 1 0) (2 * embeddedDerivation D + 1) 0
+/-- The ordinal tag of the embedding with data `D`. -/
+noncomputable def embeddingTag (D : V) : V := embeddingOrdinal (embeddedDerivation D) (rank D)
 
 instance embeddingTag_definable : 𝚺ᴬ₁-Function₁ (embeddingTag : V → V) := by
   unfold embeddingTag
   definability
+
+open Classical in
+/-- The step-down argument from the ordinal tag of the embedding with data `D` to
+`premiseLevel D + (i + 1)`. -/
+noncomputable def levelStep (i D : V) : V :=
+  if rank D ≤ 1 then fundIterate 0 (embeddingTag D) (2 - i) else fund i (embeddingTag D)
+
+open Classical in
+instance levelStep_definable : 𝚺ᴬ₁-Function₂ (levelStep : V → V → V) := by
+  unfold levelStep
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+lemma shows_levelStep {i : V} (hi : i ≤ 2) (D : V) :
+    Shows (levelStep i D) (addTerm (premiseLevel D) 0 (i + 1)) i (embeddingTag D) := by
+  unfold levelStep premiseLevel embeddingTag
+  by_cases hc : rank D ≤ 1
+  · rw [ite_eq_left_iff.mpr (fun h ↦ absurd hc h), premiseOrdinal_of_le hc,
+      embeddingOrdinal_of_le hc, omegaMulAdd_addTerm]
+    have e : 8 * embeddedDerivation D + 3 = 8 * embeddedDerivation D + (i + 1) + (2 - i) := by
+      rw [add_assoc, add_comm i 1, add_assoc 1, add_tsub_cancel_of_le hi]
+      norm_num
+    have h := shows_fundIterate (nf_omegaMulAdd 0 (8 * embeddedDerivation D + 3)) 0 (2 - i)
+    rw [e, stepDownIterate_omegaMulAdd_add] at h
+    rw [e]
+    exact h.mono zero_le
+  · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hc), premiseOrdinal_of_not_le hc,
+      embeddingOrdinal_of_not_le hc, omegaMulAdd_zero_addTerm]
+    have h := Shows.fund (nf_omegaMulAdd (2 * embeddedDerivation D + 1) 0) i
+    rwa [stepDown_omegaMulAdd_zero] at h
 
 /-- The principal formula of the embedded `d = exsIntro s p t d'` is hidden by an entry. -/
 def IsHiddenExistential (D : V) : Prop := ∃ x ∈ hidden D, π₁ x = existentialFormula D
@@ -702,10 +874,9 @@ open Classical in
 - [Fre15, Definition 2.10] -/
 noncomputable def embeddingStep (D : V) : V :=
   if IsAxiom (embeddingEndSequentOfData D) then identity 0
-  else if lastInference D = 4 ∧ IsBounded (^∀ pre₂ (embeddedDerivation D)) then
-    fund 2 (embeddingTag D)
-  else if lastInference D = 5 ∧ ¬IsParameterExistential D then fund 1 (embeddingTag D)
-  else fund 0 (embeddingTag D)
+  else if lastInference D = 4 ∧ IsBounded (^∀ pre₂ (embeddedDerivation D)) then levelStep 2 D
+  else if lastInference D = 5 ∧ ¬IsParameterExistential D then levelStep 1 D
+  else levelStep 0 D
 
 open Classical in
 instance embeddingStep_definable : 𝚺ᴬ₁-Function₁ (embeddingStep : V → V) := by
@@ -749,6 +920,7 @@ open Classical in
 /-- The `n`-th immediate subproof of the embedded `d = exsIntro s p t d'`. -/
 noncomputable def existentialPremiseAt (D n : V) : V :=
   if IsParameterExistential D then parameterPremise D
+  else if IsHiddenExistential D ∧ rank D ≤ 1 then inductionCut D
   else if IsHiddenExistential D then inductionPremise D
   else if n = 1 then inflate (premiseLevel D) (existentialPremise D)
   else inflate (premiseLevel D)
@@ -757,6 +929,7 @@ noncomputable def existentialPremiseAt (D n : V) : V :=
 open Classical in
 instance existentialPremiseAt_definable : 𝚺ᴬ₁-Function₂ (existentialPremiseAt : V → V → V) := by
   unfold existentialPremiseAt
+  apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)

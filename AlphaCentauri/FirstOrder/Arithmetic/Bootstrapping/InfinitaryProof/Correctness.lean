@@ -62,7 +62,7 @@ private lemma isLocallyCorrectAt_of_inversion {o : V} (hq : IsLocallyCorrectAt q
     · rw [ite_eq_left hown'] at hrule
       exact isEndCorrectAt_of_lastRule_eq_accumulation hrule (hown hown') n
     · rw [ite_eq_right hown'] at hrule
-      exact hend.of_subset_insert hrule hE hP (hA hown') hax
+      exact hend.of_subset_insert hrule hE hP (hA hown') hax hb
   exact ⟨⟨hcr, by rwa [hcπ, hc]⟩, by rwa [IsAccumulationCorrectAt, haπ, ha],
     hstep.of_eq h₀ h₅ hs hα hπ (stepBase_mono ha.ge hb), hE'⟩
 
@@ -103,7 +103,24 @@ lemma IsEndCorrectAt.shape_of_existential (h : IsEndCorrectAt q n)
 
 lemma IsEndCorrectAt.shape_of_universal (h : IsEndCorrectAt q n)
     (e : lastRule q = RuleTag.universal A) : ∃ B < A, A = ^∀ B :=
-  (h.2.2.2.2.2.2 A (by rw [e, RuleTag.universal]; exact lt_adjoin' _ _) e).1
+  (h.2.2.2.2.2.2.1 A (by rw [e, RuleTag.universal]; exact lt_adjoin' _ _) e).1
+
+lemma IsEndCorrectAt.of_induction {Q v : V} (h : IsEndCorrectAt q n)
+    (e : lastRule q = RuleTag.induction Q v) :
+    (ℒₒᵣ).IsSemisentence 1 Q ∧ (∃ i ≤ 1, IsSigmaPrenex i Q) ∧ v ≤ natBound (endSequent q) ∧
+      (n = 0 → endSequent (premise q n) ⊆ insert (inductionInstance Q 0) (endSequent q)) ∧
+      (0 < n → n ≤ v → endSequent (premise q n) ⊆
+        insert (complement (inductionInstance Q (n - 1)))
+          (insert (inductionInstance Q n) (endSequent q))) ∧
+      (v < n → endSequent (premise q n) ⊆
+        insert (complement (inductionInstance Q v)) (endSequent q)) := by
+  have hQ : Q < lastRule q := by
+    rw [e, RuleTag.induction]
+    exact lt_of_le_of_lt (le_pair_left _ _) (lt_adjoin' _ _)
+  have hv : v < lastRule q := by
+    rw [e, RuleTag.induction]
+    exact lt_of_le_of_lt (le_pair_right _ _) (lt_adjoin' _ _)
+  exact h.2.2.2.2.2.2.2 Q hQ v hv e
 
 lemma isProper_premise_and_isLocallyCorrectAt_inversionAll (h : IsProper (inversionAll A m q))
     (ih : ∀ n, IsProper (premise q n) ∧ IsLocallyCorrectAt q n) (n : V) :
@@ -121,7 +138,7 @@ lemma isProper_premise_and_isLocallyCorrectAt_inversionAll (h : IsProper (invers
     (o := RuleTag.universal (^∀ B)) (by simp [RuleTag.universal, RuleTag.axiomLeaf]) (by simp)
     (hE := hE)
   · intro hr x hx
-    obtain ⟨-, -, -, -, -, -, h₇⟩ := (ih m).2.2.2.2
+    obtain ⟨-, -, -, -, -, -, h₇, -⟩ := (ih m).2.2.2.2
     obtain ⟨-, -, -, hsub⟩ := h₇ _ (by rw [hr, RuleTag.universal]; exact lt_adjoin' _ _) hr
     simp only [premise_inversionAll, endSequent_inversionAll, mem_bitInsert_iff,
       mem_bitRemove_iff] at hx ⊢
@@ -306,6 +323,73 @@ lemma isProper_premise_and_isLocallyCorrectAt_inversionOr (h : IsProper (inversi
   · simp
   · exact (natBound_mono hE).trans (natBound_insert_of_ne (not_natNotMem_of_isUFormula hu) _).le
 
+lemma isProper_premise_and_isLocallyCorrectAt_inductionRule {Q v : V}
+    (h : IsProper (inductionRule Q v q)) (n : V) :
+    IsProper (premise (inductionRule Q v q) n) ∧ IsLocallyCorrectAt (inductionRule Q v q) n := by
+  obtain ⟨⟨hQ, hQk, hα⟩, hq⟩ := isProper_inductionRule.mp h
+  have hB (i : V) : allInstance (inductionAxiomInstance Q v) i = inductionInstance Q 0 ^⋏
+      ((neg ℒₒᵣ (inductionInstance Q i) ^⋎ inductionInstance Q (i + 1)) ^⋏
+        neg ℒₒᵣ (inductionInstance Q v)) :=
+    allInstance_allInstance_nf_neg_prenexInductionAxiom hQ.isSemiformula v i
+  have hBa : ∃ B' < inductionAxiomInstance Q v, inductionAxiomInstance Q v = ^∀ B' := by
+    rw [inductionAxiomInstance, allInstance_nf_neg_prenexInductionAxiom hQ.isSemiformula]
+    exact ⟨_, lt_forall _, rfl⟩
+  have hBs := isSentence_inductionAxiomInstance hQ v
+  have hK (i : V) : IsUFormula ℒₒᵣ (inductionInstance Q i) :=
+    (hQ.substs1_numeral i).nf.isSemiformula.isUFormula
+  have hP : IsProper (premise (inductionRule Q v q) n) ∧
+      ordinalTag (premise (inductionRule Q v q) n) = addTerm (ordinalTag q) 0 1 ∧
+      cutRank (premise (inductionRule Q v q) n) ≤ cutRank q ∧
+      accumulationRank (premise (inductionRule Q v q) n) ≤ accumulationRank q := by
+    rw [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair]
+    split_ifs with h₀ h₁
+    · obtain ⟨hP, hPα⟩ := isProper_inductionBase hB hBa hq hα hBs
+      exact ⟨hP, hPα, by simp [inductionBase, cutRank_cut], by simp [inductionBase]⟩
+    · obtain ⟨hP, hPα⟩ := isProper_inductionStep hB hBa hq hα hBs (tsub_le_self.trans h₁)
+      exact ⟨hP, hPα, by simp [inductionStep, cutRank_cut], by simp [inductionStep]⟩
+    · obtain ⟨hP, hPα⟩ := isProper_inductionNegation hB hBa hq hα hBs
+      exact ⟨hP, hPα, by simp [inductionNegation, cutRank_cut], by simp [inductionNegation]⟩
+  have hlast := lastRule_inductionRule Q v q
+  have hcut : IsCutCorrectAt (inductionRule Q v q) n := by
+    rw [IsCutCorrectAt, hlast, RuleTag.cutRank_of_ne (by simp), cutRank_inductionRule]
+    exact ⟨zero_le, hP.2.2.1⟩
+  have hacc : IsAccumulationCorrectAt (inductionRule Q v q) n := by
+    rw [IsAccumulationCorrectAt, accumulationRank_inductionRule]
+    exact hP.2.2.2
+  have hstep : IsStepCorrectAt (inductionRule Q v q) n := by
+    apply isStepCorrectAt_of_shows (by simp [hlast, RuleTag.induction, RuleTag.axiomLeaf])
+      (by simp [hlast])
+    have hnf : NF (addTerm (ordinalTag q) 0 2) := by
+      simpa [ordinalTag_inductionRule] using h.nf_ordinalTag
+    rw [lastStep_inductionRule, hP.2.1, ordinalTag_inductionRule, addTerm_addTerm,
+      one_add_one_eq_two]
+    exact (shows_identity hnf).mono zero_le
+  have hend : IsEndCorrectAt (inductionRule Q v q) n := by
+    apply isEndCorrectAt_of_lastRule_eq_induction hlast hQ hQk
+      (le_natBound (by simp [endSequent_inductionRule]))
+    · intro h₀ x hx
+      simp only [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair, h₀,
+        ↓reduceIte] at hx
+      have := endSequent_inductionBase_subset hB q hx
+      simp only [endSequent_inductionRule, mem_bitInsert_iff] at this ⊢
+      tauto
+    · intro h₀ h₁ x hx
+      simp only [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair,
+        h₀.ne', h₁, ↓reduceIte] at hx
+      have := endSequent_inductionStep_subset hB q v (n - 1) hx
+      rw [tsub_add_cancel_of_le (pos_iff_one_le.mp h₀)] at this
+      rw [complement_of_isUFormula (hK _)]
+      simp only [endSequent_inductionRule, mem_bitInsert_iff] at this ⊢
+      tauto
+    · intro h₂ x hx
+      simp only [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair,
+        (pos_of_gt h₂).ne', not_le.mpr h₂, ↓reduceIte] at hx
+      have := endSequent_inductionNegation_subset hB q hx
+      rw [complement_of_isUFormula (hK _)]
+      simp only [endSequent_inductionRule, mem_bitInsert_iff] at this ⊢
+      tauto
+  exact ⟨hP.1, hcut, hacc, hstep, hend⟩
+
 /-! ## Reductions -/
 
 lemma IsProper.accumulationRank_le_one (h : IsProper p) : accumulationRank p ≤ 1 := by
@@ -313,7 +397,8 @@ lemma IsProper.accumulationRank_le_one (h : IsProper p) : accumulationRank p ≤
   · definability
   case ind p ih =>
     rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
-      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩)
+      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ |
+      ⟨Q, v, q, rfl⟩)
     · simp
     · simp
     · simpa using ih q (lt_accumulation m s q) (isProper_accumulation.mp h).2
@@ -325,6 +410,7 @@ lemma IsProper.accumulationRank_le_one (h : IsProper p) : accumulationRank p ≤
     · simp
     · simp
     · simp
+    · simpa using ih q (lt_inductionRule Q v q) (isProper_inductionRule.mp h).2
 
 private lemma shows_reductionStep {s α k β γ : V} (h : Shows s α k β) (hγ : NF γ)
     (hm : Meshes γ β) : Shows (reductionStep γ s) (meshingSum γ α) k (meshingSum γ β) := by
@@ -409,6 +495,7 @@ private lemma isProper_premise_and_isLocallyCorrectAt_reduction_of_not
       apply IsAxiom.of_insert (hax.mono hE) hu
       intro hb'
       exact absurd hb' hub
+    · exact (natBound_mono hE).trans (natBound_insert_of_ne (not_natNotMem_of_isUFormula hu) _).le
   exact ⟨hcut', by simp [IsAccumulationCorrectAt, premise_reduction_of_not hc], hstep', hend'⟩
 
 private lemma isProper_premise_and_isLocallyCorrectAt_reduction_of_existential
@@ -854,7 +941,8 @@ theorem IsProper.isProper_premise_and_isLocallyCorrectAt (h : IsProper p) (n : V
   · definability
   case ind p ih =>
     rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
-      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩)
+      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ |
+      ⟨Q, v, q, rfl⟩)
     · exact (isProper_embedding.mp h).isProper_premise_and_isLocallyCorrectAt
     · intro n
       rw [premise_axiomLeaf]
@@ -878,6 +966,7 @@ theorem IsProper.isProper_premise_and_isLocallyCorrectAt (h : IsProper p) (n : V
         (ih q (lt_cutEliminationZero q) (isProper_cutEliminationZero.mp h).2)
     · exact isProper_premise_and_isLocallyCorrectAt_cutElimination h
         (ih q (lt_cutElimination q) (isProper_cutElimination.mp h))
+    · exact isProper_premise_and_isLocallyCorrectAt_inductionRule h
 
 
 /-- The last rule of a proper pre-proof is a rule of `Z∞`. -/
@@ -885,18 +974,19 @@ lemma IsProper.lastRule_cases (h : IsProper p) :
     lastRule p = RuleTag.axiomLeaf ∨ (∃ n, lastRule p = RuleTag.accumulation n) ∨
       (∃ A, lastRule p = RuleTag.disjunction A) ∨ (∃ A, lastRule p = RuleTag.conjunction A) ∨
       (∃ k A, lastRule p = RuleTag.cut k A) ∨ (∃ m A, lastRule p = RuleTag.existential m A) ∨
-      ∃ A, lastRule p = RuleTag.universal A := by
+      (∃ A, lastRule p = RuleTag.universal A) ∨ ∃ Q v, lastRule p = RuleTag.induction Q v := by
   induction p using ISigma1.sigma1_order_induction
   · definability
   case ind p ih =>
     rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
-      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩)
+      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ |
+      ⟨Q, v, q, rfl⟩)
     · rw [lastRule_embedding, embeddingRule]
       split_ifs
       · exact Or.inl rfl
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨_, rfl⟩)))
       · exact Or.inr (Or.inr (Or.inl ⟨_, rfl⟩))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, rfl⟩)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, rfl⟩))))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, rfl⟩)))))
       · exact Or.inr (Or.inl ⟨_, rfl⟩)
       · exact Or.inl rfl
@@ -930,6 +1020,9 @@ lemma IsProper.lastRule_cases (h : IsProper p) :
       split_ifs
       · exact Or.inr (Or.inl ⟨0, rfl⟩)
       · exact ih q (lt_cutElimination q) (isProper_cutElimination.mp h)
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Q, v,
+        lastRule_inductionRule Q v q⟩))))))
+
 end PreProof
 
 end InfinitaryProof

@@ -111,6 +111,9 @@ noncomputable def cutEliminationZero (p : V) : V := node 9 0 p 0
 - [Fre15, Definition 2.4] -/
 noncomputable def cutElimination (p : V) : V := node 10 0 p 0
 
+/-- The induction rule `Ind_(Q, v) p` on the instances of `Q` up to `v`. -/
+noncomputable def inductionRule (Q v p : V) : V := node 11 ⟪Q, v⟫ p 0
+
 instance node_definable : 𝚺ᴬ₁-Function₄ (node : V → V → V → V → V) := by
   unfold node
   definability
@@ -151,6 +154,10 @@ instance cutElimination_definable : 𝚺ᴬ₁-Function₁ (cutElimination : V �
   unfold cutElimination
   definability
 
+instance inductionRule_definable : 𝚺ᴬ₁-Function₃ (inductionRule : V → V → V → V) := by
+  unfold inductionRule
+  definability
+
 lemma lt_accumulation (m s p : V) : p < accumulation m s p := by
   simpa [accumulation] using left_lt (node_ne_zero 3 ⟪m, s⟫ p 0)
 
@@ -180,6 +187,9 @@ lemma lt_cutEliminationZero (p : V) : p < cutEliminationZero p := by
 
 lemma lt_cutElimination (p : V) : p < cutElimination p := by
   simpa [cutElimination] using left_lt (node_ne_zero 10 0 p 0)
+
+lemma lt_inductionRule (Q v p : V) : p < inductionRule Q v p := by
+  simpa [inductionRule] using left_lt (node_ne_zero 11 ⟪Q, v⟫ p 0)
 
 /-- The values of the recursion `step` on pre-proof codes along their immediate subterms. -/
 noncomputable abbrev recursion (step : V → V → V → V) [𝚺ᴬ₁-Function₃ step] : V → V :=
@@ -282,6 +292,11 @@ lemma isSentence_allInstance {B : V} (h : (ℒₒᵣ).IsSentence (^∀ B)) (m : 
   rw [allInstance, sndIdx_qqAll]
   exact (hB.substs1_numeral m).nf
 
+lemma isSentence_allInstance_exs {B : V} (hB : (ℒₒᵣ).IsSemisentence 1 B) (m : V) :
+    (ℒₒᵣ).IsSentence (allInstance (^∃ B) m) := by
+  rw [allInstance, sndIdx_qqExs]
+  exact (hB.substs1_numeral m).nf
+
 /-- The instances of a true bounded universal sentence are true bounded sentences. -/
 lemma boundedTrue_allInstance {B : V} (h : (ℒₒᵣ).IsSentence (^∀ B)) (hb : IsBounded (^∀ B))
     (ht : BoundedTrue (^∀ B)) (m : V) :
@@ -324,6 +339,23 @@ lemma complement_allInstance_exs {B : V} (hB : IsSemiformula ℒₒᵣ 1 B) (m :
   rw [allInstance, allInstance, sndIdx_qqExs, sndIdx_qqAll, substs1, substs1,
     complement_of_isUFormula (hB.subst hw).nf.isUFormula, ← nf_neg (hB.subst hw).isUFormula,
     substs_neg hB hw]
+
+/-- The instance `K(m)` of the induction matrix `Q`, in normal form. -/
+noncomputable def inductionInstance (Q m : V) : V := nf (substs1 ℒₒᵣ (numeral m) Q)
+
+/-- The instance at `v` of the closed normal form of the negated induction axiom of `Q` without
+parameters. -/
+noncomputable def inductionAxiomInstance (Q v : V) : V :=
+  allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q))) v
+
+instance inductionInstance_definable : 𝚺ᴬ₁-Function₂ (inductionInstance : V → V → V) := by
+  unfold inductionInstance
+  definability
+
+instance inductionAxiomInstance_definable :
+    𝚺ᴬ₁-Function₂ (inductionAxiomInstance : V → V → V) := by
+  unfold inductionAxiomInstance
+  definability
 
 /-- The end-sequent `Γ \ {¬A} ∪ Δ \ {A}` of a cut on `A`. -/
 noncomputable def cutEndSequent (A Γ Δ : V) : V := bitRemove (complement A) Γ ∪ bitRemove A Δ
@@ -377,6 +409,9 @@ noncomputable def endSequentStep (c r s : V) : V :=
   else if fstIdx c = 6 then inversionAndEndSequent (π₁ (data c)) (π₂ (data c)) r
   else if fstIdx c = 7 then inversionOrEndSequent (data c) r
   else if fstIdx c = 9 ∨ fstIdx c = 10 then r
+  else if fstIdx c = 11 then
+    insert (natNotMem (π₂ (data c)))
+      (bitRemove (inductionAxiomInstance (π₁ (data c)) (π₂ (data c))) r)
   else ∅
 
 open Classical in
@@ -391,6 +426,7 @@ instance endSequentStep_definable : 𝚺ᴬ₁-Function₃ (endSequentStep : V �
   apply definableFunction_ite (by definability)
     (Bounding.HierarchySymbol.DefinableFunction₃.comp (F := inversionAndEndSequent)
       (by definability) (by definability) (by definability))
+  apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   definability
@@ -477,11 +513,33 @@ lemma endSequent_cutEliminationZero (p : V) :
 lemma endSequent_cutElimination (p : V) : endSequent (cutElimination p) = endSequent p := by
   simp [endSequent, cutElimination, recursion_eq, endSequentStep]
 
+@[simp]
+lemma endSequent_inductionRule (Q v p : V) :
+    endSequent (inductionRule Q v p) =
+      insert (natNotMem v) (bitRemove (inductionAxiomInstance Q v) (endSequent p)) := by
+  simp [endSequent, inductionRule, recursion_eq, endSequentStep]
+
 /-! ## Ordinal tags -/
+
+open Classical in
+/-- The ordinal tag of the embedding of the derivation `d` with cut rank `c`: the finite ordinal
+`8 * d + 3` if `c ≤ 1`, and `ω * (2 * d + 1)` otherwise. -/
+noncomputable def embeddingOrdinal (d c : V) : V :=
+  if c ≤ 1 then omegaMulAdd 0 (8 * d + 3) else omegaMulAdd (2 * d + 1) 0
+
+open Classical in
+instance embeddingOrdinal_definable : 𝚺ᴬ₁-Function₂ (embeddingOrdinal : V → V → V) := by
+  unfold embeddingOrdinal
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+lemma nf_embeddingOrdinal (d c : V) : NF (embeddingOrdinal d c) := by
+  unfold embeddingOrdinal
+  split_ifs <;> exact nf_omegaMulAdd _ _
 
 /-- The value of `ordinalTag c`, given its values `r` and `s` at the immediate subterms. -/
 noncomputable def ordinalTagStep (c r s : V) : V :=
-  if fstIdx c = 1 then oadd (oadd 0 1 0) (2 * π₁ (data c) + 1) 0
+  if fstIdx c = 1 then embeddingOrdinal (π₁ (data c)) (π₂ (π₂ (π₂ (π₂ (data c)))))
   else if fstIdx c = 2 then π₁ (data c)
   else if fstIdx c = 3 then top (π₂ (data c))
   else if fstIdx c = 4 then addTerm r 0 1
@@ -489,6 +547,7 @@ noncomputable def ordinalTagStep (c r s : V) : V :=
   else if fstIdx c = 8 then meshingSum r s
   else if fstIdx c = 9 then ordinalThreePow r
   else if fstIdx c = 10 then oadd r 1 0
+  else if fstIdx c = 11 then addTerm r 0 2
   else 0
 
 open Classical in
@@ -502,10 +561,11 @@ instance ordinalTagStep_definable : 𝚺ᴬ₁-Function₃ (ordinalTagStep : V �
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
   definability
 
-/-- The ordinal tag of a pre-proof. The embedding of a derivation `d` gets `ω * (2 * d + 1)`,
-the code `d` bounding the height of the derivation.
+/-- The ordinal tag of a pre-proof. The embedding of a derivation `d` with cut rank `c` gets
+`embeddingOrdinal d c`, the code `d` bounding the height of the derivation.
 - [Fre15, Definition 2.5] -/
 noncomputable def ordinalTag : V → V := recursion ordinalTagStep
 
@@ -515,7 +575,7 @@ instance ordinalTag_definable : 𝚺ᴬ₁-Function₁ (ordinalTag : V → V) :=
 
 @[simp]
 lemma ordinalTag_embedding (d M e X c : V) :
-    ordinalTag (embedding d M e X c) = oadd (oadd 0 1 0) (2 * d + 1) 0 := by
+    ordinalTag (embedding d M e X c) = embeddingOrdinal d c := by
   simp [ordinalTag, embedding, recursion_eq, ordinalTagStep]
 
 @[simp]
@@ -557,12 +617,17 @@ lemma ordinalTag_cutElimination (p : V) :
     ordinalTag (cutElimination p) = oadd (ordinalTag p) 1 0 := by
   simp [ordinalTag, cutElimination, recursion_eq, ordinalTagStep]
 
+@[simp]
+lemma ordinalTag_inductionRule (Q v p : V) :
+    ordinalTag (inductionRule Q v p) = addTerm (ordinalTag p) 0 2 := by
+  simp [ordinalTag, inductionRule, recursion_eq, ordinalTagStep]
+
 /-! ## Cut ranks and accumulation ranks -/
 
 /-- The value of `cutRank c`, given its values `r` and `s` at the immediate subterms. -/
 noncomputable def cutRankStep (c r s : V) : V :=
   if fstIdx c = 1 then π₂ (π₂ (π₂ (π₂ (data c))))
-  else if fstIdx c = 3 ∨ fstIdx c = 5 ∨ fstIdx c = 6 ∨ fstIdx c = 7 then r
+  else if fstIdx c = 3 ∨ fstIdx c = 5 ∨ fstIdx c = 6 ∨ fstIdx c = 7 ∨ fstIdx c = 11 then r
   else if fstIdx c = 4 then max (π₁ (data c)) (max r s)
   else if fstIdx c = 8 then max (π₁ (data c) - 1) (max r s)
   else if fstIdx c = 9 ∨ fstIdx c = 10 then r - 1
@@ -629,9 +694,13 @@ lemma cutRank_cutEliminationZero (p : V) :
 lemma cutRank_cutElimination (p : V) : cutRank (cutElimination p) = cutRank p - 1 := by
   simp [cutRank, cutElimination, recursion_eq, cutRankStep]
 
+@[simp]
+lemma cutRank_inductionRule (Q v p : V) : cutRank (inductionRule Q v p) = cutRank p := by
+  simp [cutRank, inductionRule, recursion_eq, cutRankStep]
+
 /-- The value of `accumulationRank c`, given its values `r` and `s` at the immediate subterms. -/
 noncomputable def accumulationRankStep (c r s : V) : V :=
-  if fstIdx c = 3 ∨ fstIdx c = 5 ∨ fstIdx c = 6 ∨ fstIdx c = 7 then r
+  if fstIdx c = 3 ∨ fstIdx c = 5 ∨ fstIdx c = 6 ∨ fstIdx c = 7 ∨ fstIdx c = 11 then r
   else if fstIdx c = 4 then max r s
   else if fstIdx c = 8 ∨ fstIdx c = 9 ∨ fstIdx c = 10 then 1
   else 0
@@ -700,6 +769,11 @@ lemma accumulationRank_cutEliminationZero (p : V) :
 lemma accumulationRank_cutElimination (p : V) : accumulationRank (cutElimination p) = 1 := by
   simp [accumulationRank, cutElimination, recursion_eq, accumulationRankStep]
 
+@[simp]
+lemma accumulationRank_inductionRule (Q v p : V) :
+    accumulationRank (inductionRule Q v p) = accumulationRank p := by
+  simp [accumulationRank, inductionRule, recursion_eq, accumulationRankStep]
+
 end PreProof
 
 /-! ## Rules -/
@@ -736,6 +810,9 @@ noncomputable def existential (m A : V) : V := 5 ∷ ⟪m, A⟫
 - [Fre15, Definition 2.9] -/
 noncomputable def universal (A : V) : V := 6 ∷ A
 
+/-- The tag of the induction rule on the instances of `Q` up to `v`. -/
+noncomputable def induction (Q v : V) : V := 7 ∷ ⟪Q, v⟫
+
 instance accumulation_definable : 𝚺ᴬ₁-Function₁ (accumulation : V → V) := by
   unfold accumulation
   definability
@@ -760,6 +837,10 @@ instance universal_definable : 𝚺ᴬ₁-Function₁ (universal : V → V) := b
   unfold universal
   definability
 
+instance induction_definable : 𝚺ᴬ₁-Function₂ (induction : V → V → V) := by
+  unfold induction
+  definability
+
 @[simp] lemma fstIdx_axiomLeaf : fstIdx (axiomLeaf : V) = 0 := by simp [axiomLeaf]
 
 @[simp] lemma fstIdx_accumulation (n : V) : fstIdx (accumulation n) = 1 := by simp [accumulation]
@@ -774,6 +855,8 @@ instance universal_definable : 𝚺ᴬ₁-Function₁ (universal : V → V) := b
   simp [existential]
 
 @[simp] lemma fstIdx_universal (A : V) : fstIdx (universal A) = 6 := by simp [universal]
+
+@[simp] lemma fstIdx_induction (Q v : V) : fstIdx (induction Q v) = 7 := by simp [induction]
 
 @[simp] lemma accumulation_inj : accumulation m = accumulation n ↔ m = n := by
   simp [accumulation]
@@ -935,7 +1018,9 @@ def IsLocallyProperAt (t D p q : V) : Prop :=
     (t = 8 ∧ 1 ≤ π₁ D ∧ IsCutFormula (π₁ D) (π₂ D) ∧ (∃ B < π₂ D, π₂ D = ^∃ B) ∧
       ¬IsBounded (π₂ D) ∧ Meshes (ordinalTag p) (ordinalTag q)) ∨
     (t = 9 ∧ D = 0 ∧ q = 0 ∧ IsCutEliminationZeroCondition p) ∨
-    (t = 10 ∧ D = 0 ∧ q = 0)
+    (t = 10 ∧ D = 0 ∧ q = 0) ∨
+    (t = 11 ∧ q = 0 ∧ (ℒₒᵣ).IsSemisentence 1 (π₁ D) ∧ (∃ i ≤ 1, IsSigmaPrenex i (π₁ D)) ∧
+      Lt (oadd 0 1 0) (ordinalTag p))
 
 instance IsLocallyProperAt.definable :
     𝚫ᴬ₁-Relation₄ (IsLocallyProperAt : V → V → V → V → Prop) := by
@@ -1039,6 +1124,12 @@ lemma isProper_cutEliminationZero :
 lemma isProper_cutElimination : IsProper (cutElimination p) ↔ IsProper p := by
   simp [cutElimination, isProper_node, IsLocallyProperAt]
 
+@[simp]
+lemma isProper_inductionRule {Q v : V} :
+    IsProper (inductionRule Q v p) ↔ ((ℒₒᵣ).IsSemisentence 1 Q ∧ (∃ i ≤ 1, IsSigmaPrenex i Q) ∧
+      Lt (oadd 0 1 0) (ordinalTag p)) ∧ IsProper p := by
+  simp [inductionRule, isProper_node, IsLocallyProperAt]
+
 lemma not_isProper_zero : ¬IsProper (0 : V) := by
   rw [IsProper, properIndicator, recursion, CourseOfValues.TreeRec.result_eq, properIndicatorStep]
   simp [IsLocallyProperAt, fstIdx_zero]
@@ -1049,7 +1140,8 @@ lemma IsProper.cases (h : IsProper p) :
       (∃ m s q, p = accumulation m s q) ∨ (∃ k A q r, p = cut k A q r) ∨
       (∃ A m q, p = inversionAll A m q) ∨ (∃ A j q, p = inversionAnd A j q) ∨
       (∃ A q, p = inversionOr A q) ∨ (∃ k A q r, p = reduction k A q r) ∨
-      (∃ q, p = cutEliminationZero q) ∨ ∃ q, p = cutElimination q := by
+      (∃ q, p = cutEliminationZero q) ∨ (∃ q, p = cutElimination q) ∨
+      ∃ Q v q, p = inductionRule Q v q := by
   have hp : p ≠ 0 := by
     rintro rfl
     exact not_isProper_zero h
@@ -1057,7 +1149,8 @@ lemma IsProper.cases (h : IsProper p) :
   obtain ⟨hl, -, -⟩ := (isProper_node _ _ _ _).mp h
   generalize fstIdx p = t, data p = D, left p = l, right p = r at hl ⊢
   rcases hl with (⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ |
-    ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl⟩)
+    ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ |
+    ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, -⟩)
   · left
     use π₁ D, π₁ (π₂ D), π₁ (π₂ (π₂ D)), π₁ (π₂ (π₂ (π₂ D))), π₂ (π₂ (π₂ (π₂ D)))
     simp [embedding]
@@ -1085,17 +1178,21 @@ lemma IsProper.cases (h : IsProper p) :
   · right; right; right; right; right; right; right; right; left
     use l
     simp [cutEliminationZero]
-  · right; right; right; right; right; right; right; right; right
+  · right; right; right; right; right; right; right; right; right; left
     use l
     simp [cutElimination]
+  · right; right; right; right; right; right; right; right; right; right
+    use π₁ D, π₂ D, l
+    simp [inductionRule]
 
 lemma IsProper.nf_ordinalTag (h : IsProper p) : NF (ordinalTag p) := by
   induction p using ISigma1.sigma1_order_induction
   · definability
   case ind p ih =>
     rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
-      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩)
-    · simp [nf_oadd_iff, nf_zero]
+      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ |
+      ⟨Q, v, q, rfl⟩)
+    · simpa using nf_embeddingOrdinal d c
     · simpa using (isProper_axiomLeaf.mp h).2.2.1
     · simpa using (isProper_accumulation.mp h).1.nf_top
     · simpa using nf_addTerm_zero (ih q (lt_cut_left k A q r) (isProper_cut.mp h).2.2.1) 1
@@ -1108,6 +1205,7 @@ lemma IsProper.nf_ordinalTag (h : IsProper p) : NF (ordinalTag p) := by
     · simpa [ordinalThreePow] using nf_addTerm_zero_left (nf_addTerm_zero_zero _) _
     · simpa [nf_oadd_iff, nf_zero] using
         ih q (lt_cutElimination q) (isProper_cutElimination.mp h)
+    · simpa using nf_addTerm_zero (ih q (lt_inductionRule Q v q) (isProper_inductionRule.mp h).2) 2
 
 end PreProof
 

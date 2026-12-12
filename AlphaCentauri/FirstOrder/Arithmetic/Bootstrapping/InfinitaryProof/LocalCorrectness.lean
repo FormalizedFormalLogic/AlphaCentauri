@@ -117,11 +117,13 @@ noncomputable def lastRuleStep (c r s : V) : V :=
   else if fstIdx c = 8 then s
   else if (fstIdx c = 9 ∨ fstIdx c = 10) ∧ 1 ≤ RuleTag.cutRank r then RuleTag.accumulation 0
   else if fstIdx c = 9 ∨ fstIdx c = 10 then r
+  else if fstIdx c = 11 then RuleTag.induction (π₁ (data c)) (π₂ (data c))
   else RuleTag.axiomLeaf
 
 open Classical in
 instance lastRuleStep_definable : 𝚺ᴬ₁-Function₃ (lastRuleStep : V → V → V → V) := by
   unfold lastRuleStep RuleTag.axiomLeaf
+  apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
@@ -168,8 +170,13 @@ lemma lastRule_cut (k A p q : V) : lastRule (cut k A p q) = cutRule k A := by
 
 private lemma tag_facts :
     ¬(7 : V) < 5 ∧ ¬(7 : V) < 6 ∧ (5 : V) ≤ 6 ∧ (5 : V) ≤ 8 ∧ ¬(8 : V) ≤ 7 ∧ (5 : V) ≤ 9 ∧
-      ¬(9 : V) ≤ 7 ∧ (5 : V) ≤ 10 ∧ ¬(10 : V) ≤ 7 := by
+      ¬(9 : V) ≤ 7 ∧ (5 : V) ≤ 10 ∧ ¬(10 : V) ≤ 7 ∧ (5 : V) ≤ 11 ∧ ¬(11 : V) ≤ 7 := by
   and_intros <;> norm_num
+
+@[simp]
+lemma lastRule_inductionRule (Q v p : V) :
+    lastRule (inductionRule Q v p) = RuleTag.induction Q v := by
+  simp [inductionRule, lastRule_node, lastRuleStep, tag_facts]
 
 lemma lastRule_inversionAll (A m p : V) :
     lastRule (inversionAll A m p) =
@@ -261,11 +268,13 @@ noncomputable def lastStepStep (c r s : V) : V :=
     threePowLift (eliminationCoefficient (left c)) (eliminationSummand (left c)) r
   else if fstIdx c = 10 then
     omegaPowLift (eliminationCoefficient (left c)) (eliminationSummand (left c)) r
+  else if fstIdx c = 11 then identity (addTerm (ordinalTag (left c)) 0 2)
   else identity 0
 
 open Classical in
 instance lastStepStep_definable : 𝚺ᴬ₁-Function₃ (lastStepStep : V → V → V → V) := by
   unfold lastStepStep
+  apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
@@ -330,6 +339,11 @@ lemma lastStep_cutElimination (p : V) :
     lastStep (cutElimination p) =
       omegaPowLift (eliminationCoefficient p) (eliminationSummand p) (lastStep p) := by
   simp [cutElimination, lastStep_node, lastStepStep, tag_facts]
+
+@[simp]
+lemma lastStep_inductionRule (Q v p : V) :
+    lastStep (inductionRule Q v p) = identity (addTerm (ordinalTag p) 0 2) := by
+  simp [inductionRule, lastStep_node, lastStepStep, tag_facts]
 
 /-! ## Immediate subproofs -/
 
@@ -411,6 +425,23 @@ instance eliminationPremise_definable : 𝚺ᴬ₁-Function₂ (eliminationPremi
   definability
 
 open Classical in
+/-- The `i`-th immediate subproof of the induction rule with data `D = ⟪Q, v⟫` applied to `P`: the
+base for `i = 0`, the step from `i - 1` to `i` for `0 < i ≤ v`, and the negation of the instance at
+`v` for `v < i`. -/
+noncomputable def inductionRulePremise (D P i : V) : V :=
+  if i = 0 then inductionBase (inductionAxiomInstance (π₁ D) (π₂ D)) P
+  else if i ≤ π₂ D then inductionStep (inductionAxiomInstance (π₁ D) (π₂ D)) P (π₂ D) (i - 1)
+  else inductionNegation (inductionAxiomInstance (π₁ D) (π₂ D)) P
+
+open Classical in
+instance inductionRulePremise_definable :
+    𝚺ᴬ₁-Function₃ (inductionRulePremise : V → V → V → V) := by
+  unfold inductionRulePremise
+  apply definableFunction_ite (by definability) (by definability)
+  apply definableFunction_ite (by definability) (by definability)
+  definability
+
+open Classical in
 /-- The `i`-th immediate subproof of `c`, given the triples `a` and `b` of the `0`-th, the `1`-st
 and the `i`-th immediate subproofs of its immediate subterms. -/
 noncomputable def premiseStep (c i a b : V) : V :=
@@ -422,11 +453,13 @@ noncomputable def premiseStep (c i a b : V) : V :=
   else if 5 ≤ fstIdx c ∧ fstIdx c ≤ 7 then node (fstIdx c) (data c) (π₂ (π₂ a)) 0
   else if fstIdx c = 8 then reductionPremise c i b
   else if fstIdx c = 9 ∨ fstIdx c = 10 then eliminationPremise c a
+  else if fstIdx c = 11 then inductionRulePremise (data c) (left c) i
   else c
 
 open Classical in
 instance premiseStep_definable : 𝚺ᴬ₁-Function₄ (premiseStep : V → V → V → V → V) := by
   unfold premiseStep RuleTag.axiomLeaf
+  apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
   apply definableFunction_ite (by definability) (by definability)
@@ -681,6 +714,14 @@ lemma premise_cutElimination (h : RuleTag.cutRank (lastRule p) = 0) (n : V) :
   rw [premise_elimination (Or.inr rfl), h]
   simp
 
+lemma premise_inductionRule (Q v p n : V) :
+    premise (inductionRule Q v p) n = inductionRulePremise ⟪Q, v⟫ p n := by
+  have hne : lastRule (inductionRule Q v p) ≠ RuleTag.axiomLeaf := by
+    simp [RuleTag.axiomLeaf, RuleTag.induction]
+  rw [inductionRule] at hne ⊢
+  rw [premise_node, premiseStep]
+  simp [hne, tag_facts]
+
 /-! ## Local correctness -/
 
 open OrdinalNotation StepDownArgument
@@ -720,9 +761,20 @@ def IsStepCorrectAt (p n : V) : Prop :=
     (lastRule p ≠ RuleTag.axiomLeaf → fstIdx (lastRule p) ≠ 5 →
       Shows (lastStep p) (addTerm (ordinalTag (premise p n)) 0 1) (stepBase p) (ordinalTag p))
 
+/-- A last induction rule of `p` up to `v` inducts on a `𝚺ᴬ₁` prenex formula `Q`, has `v` bounded
+by the end-sequent of `p`, and the end-sequent of the `n`-th immediate subproof of `p` fits it. -/
+def IsInductionCorrectAt (p n : V) : Prop :=
+  ∀ Q < lastRule p, ∀ v < lastRule p, lastRule p = RuleTag.induction Q v →
+    (ℒₒᵣ).IsSemisentence 1 Q ∧ (∃ i ≤ 1, IsSigmaPrenex i Q) ∧ v ≤ natBound (endSequent p) ∧
+    (n = 0 → endSequent (premise p n) ⊆ insert (inductionInstance Q 0) (endSequent p)) ∧
+    (0 < n → n ≤ v → endSequent (premise p n) ⊆ insert (complement (inductionInstance Q (n - 1)))
+      (insert (inductionInstance Q n) (endSequent p))) ∧
+    (v < n → endSequent (premise p n) ⊆ insert (complement (inductionInstance Q v)) (endSequent p))
+
 /-- The end-sequents of `p` and of its immediate subproofs fit the last rule of `p`, a last rule
-cutting at rank `k` cuts a cut formula of rank `k`, unbounded and existential if `1 ≤ k`, and a last
-universal rule introduces an unbounded formula.
+cutting at rank `k` cuts a cut formula of rank `k`, unbounded and existential if `1 ≤ k`, a last
+universal rule introduces an unbounded formula, and a last induction rule up to `v` inducts on a
+`𝚺ᴬ₁` prenex formula and has `v` bounded by its end-sequent.
 - [Fre15, Definition 2.13] -/
 def IsEndCorrectAt (p n : V) : Prop :=
   (lastRule p = RuleTag.axiomLeaf → IsAxiom (endSequent p)) ∧
@@ -744,7 +796,8 @@ def IsEndCorrectAt (p n : V) : Prop :=
       endSequent (premise p 1) ⊆ insert (allInstance A m) (endSequent p)) ∧
     (∀ A < lastRule p, lastRule p = RuleTag.universal A →
       (∃ B < A, A = ^∀ B) ∧ ¬IsBounded A ∧ A ∈ endSequent p ∧
-      endSequent (premise p n) ⊆ insert (natNotMem n) (insert (allInstance A n) (endSequent p)))
+      endSequent (premise p n) ⊆ insert (natNotMem n) (insert (allInstance A n) (endSequent p))) ∧
+    IsInductionCorrectAt p n
 
 /-- The local correctness of `p` at its `n`-th immediate subproof.
 - [Fre15, Definition 2.13] -/
@@ -766,6 +819,11 @@ instance IsAccumulationCorrectAt.definable :
 
 instance IsStepCorrectAt.definable : 𝚫ᴬ₁-Relation (IsStepCorrectAt : V → V → Prop) := by
   unfold IsStepCorrectAt Shows WellTyped RuleTag.axiomLeaf
+  definability
+
+instance IsInductionCorrectAt.definable :
+    𝚫ᴬ₁-Relation (IsInductionCorrectAt : V → V → Prop) := by
+  unfold IsInductionCorrectAt
   definability
 
 instance IsEndCorrectAt.definable : 𝚫ᴬ₁-Relation (IsEndCorrectAt : V → V → Prop) := by
@@ -795,8 +853,9 @@ lemma isLocallyCorrectAt_of_lastRule_eq_axiomLeaf (h : lastRule p = RuleTag.axio
     IsLocallyCorrectAt p n := by
   have hp := premise_eq_self h n
   simp [IsLocallyCorrectAt, IsCutCorrectAt, IsAccumulationCorrectAt, IsStepCorrectAt,
-    IsEndCorrectAt, h, hp, hΓ, hα, RuleTag.cutRank_of_ne, RuleTag.axiomLeaf, RuleTag.accumulation,
-    RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut, RuleTag.existential, RuleTag.universal]
+    IsEndCorrectAt, IsInductionCorrectAt, h, hp, hΓ, hα, RuleTag.cutRank_of_ne,
+    RuleTag.axiomLeaf, RuleTag.accumulation, RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut,
+    RuleTag.existential, RuleTag.universal, RuleTag.induction]
 
 lemma isLocallyCorrectAt_axiomLeaf (h : IsProper (axiomLeaf α Γ)) (n : V) :
     IsLocallyCorrectAt (axiomLeaf α Γ) n := by
@@ -808,9 +867,10 @@ lemma isLocallyCorrectAt_accumulation (h : IsProper (accumulation m s p)) (n : V
     IsLocallyCorrectAt (accumulation m s p) n := by
   have hs := (isProper_accumulation.mp h).1
   simp [IsLocallyCorrectAt, IsCutCorrectAt, IsAccumulationCorrectAt, IsStepCorrectAt,
-    IsEndCorrectAt, RuleTag.cutRank_of_ne, RuleTag.axiomLeaf, RuleTag.accumulation,
-    RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut, RuleTag.existential, RuleTag.universal,
-    hs.mono (natBound_le_stepBase _), endSequent_subset_accumulation]
+    IsEndCorrectAt, IsInductionCorrectAt, RuleTag.cutRank_of_ne, RuleTag.axiomLeaf,
+    RuleTag.accumulation, RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut,
+    RuleTag.existential, RuleTag.universal, RuleTag.induction, hs.mono (natBound_le_stepBase _),
+    endSequent_subset_accumulation]
 
 lemma isStepCorrectAt_of_shows (h₀ : lastRule p ≠ RuleTag.axiomLeaf)
     (h₅ : fstIdx (lastRule p) ≠ 5)
@@ -841,7 +901,7 @@ lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
     (hA : IsCutFormula k A) (hk : 1 ≤ k → (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A)
     (h₀ : endSequent (premise p 0) ⊆ insert (complement A) (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert A (endSequent p)) (n : V) : IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
   all_goals first
@@ -851,13 +911,13 @@ lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
     | (intro k' _ A' _ h'
        obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using h'
        exact ⟨hA, hk, h₀, h₁⟩)
-    | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential] at h')
+    | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential, RuleTag.induction] at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
     (h : lastRule p = RuleTag.conjunction (B ^⋏ C)) (hA : B ^⋏ C ∈ endSequent p)
     (h₀ : endSequent (premise p 0) ⊆ insert B (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert C (endSequent p)) (n : V) : IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
   · intro h'
@@ -876,12 +936,14 @@ lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
     simp [RuleTag.conjunction, RuleTag.existential] at h'
   · intro _ _ h'
     simp [RuleTag.conjunction, RuleTag.universal] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.conjunction, RuleTag.induction] at h'
 
 lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
     (h : lastRule p = RuleTag.disjunction (B ^⋎ C)) (hA : B ^⋎ C ∈ endSequent p)
     (h₀ : endSequent (premise p 0) ⊆ insert B (insert C (endSequent p))) (n : V) :
     IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
   · intro h'
@@ -899,10 +961,12 @@ lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
     simp [RuleTag.disjunction, RuleTag.existential] at h'
   · intro _ _ h'
     simp [RuleTag.disjunction, RuleTag.universal] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.disjunction, RuleTag.induction] at h'
 
 lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accumulation m)
     (h₀ : endSequent (premise p m) ⊆ endSequent p) (n : V) : IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
   · intro h'
@@ -920,12 +984,14 @@ lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accum
     simp [RuleTag.accumulation, RuleTag.existential] at h'
   · intro _ _ h'
     simp [RuleTag.accumulation, RuleTag.universal] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.accumulation, RuleTag.induction] at h'
 
 lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universal A)
     (hB : ∃ B < A, A = ^∀ B) (hb : ¬IsBounded A) (hA : A ∈ endSequent p)
     (h₁ : endSequent (premise p n) ⊆
       insert (natNotMem n) (insert (allInstance A n) (endSequent p))) : IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
   · intro h'
@@ -943,13 +1009,15 @@ lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universa
   · intro A' _ h'
     obtain rfl : A = A' := by simpa [RuleTag.universal] using h'
     exact ⟨hB, hb, hA, h₁⟩
+  · intro _ _ _ _ h'
+    simp [RuleTag.universal, RuleTag.induction] at h'
 
 lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existential m A)
     (hB : ∃ B < A, A = ^∃ B) (hA : A ∈ endSequent p)
     (h₀ : endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert (allInstance A m) (endSequent p)) (n : V) :
     IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
   · intro h'
@@ -967,6 +1035,38 @@ lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existe
     exact ⟨hB, hA, h₀, h₁⟩
   · intro _ _ h'
     simp [RuleTag.existential, RuleTag.universal] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.existential, RuleTag.induction] at h'
+
+lemma isEndCorrectAt_of_lastRule_eq_induction {Q v : V} (h : lastRule p = RuleTag.induction Q v)
+    (hQ : (ℒₒᵣ).IsSemisentence 1 Q) (hQk : ∃ i ≤ 1, IsSigmaPrenex i Q)
+    (hv : v ≤ natBound (endSequent p))
+    (h₀ : n = 0 → endSequent (premise p n) ⊆ insert (inductionInstance Q 0) (endSequent p))
+    (h₁ : 0 < n → n ≤ v → endSequent (premise p n) ⊆
+      insert (complement (inductionInstance Q (n - 1)))
+        (insert (inductionInstance Q n) (endSequent p)))
+    (h₂ : v < n → endSequent (premise p n) ⊆
+      insert (complement (inductionInstance Q v)) (endSequent p)) : IsEndCorrectAt p n := by
+  unfold IsEndCorrectAt IsInductionCorrectAt
+  rw [h]
+  and_intros
+  · intro h'
+    simp [RuleTag.induction, RuleTag.axiomLeaf] at h'
+  · intro h'
+    simp [RuleTag.induction, RuleTag.accumulation] at h'
+  · intro _ _ h'
+    simp [RuleTag.induction, RuleTag.disjunction] at h'
+  · intro _ _ h'
+    simp [RuleTag.induction, RuleTag.conjunction] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.induction, RuleTag.cut] at h'
+  · intro _ _ _ _ h'
+    simp [RuleTag.induction, RuleTag.existential] at h'
+  · intro _ _ h'
+    simp [RuleTag.induction, RuleTag.universal] at h'
+  · intro Q' _ v' _ h'
+    obtain ⟨rfl, rfl⟩ : Q = Q' ∧ v = v' := by simpa [RuleTag.induction] using h'
+    exact ⟨hQ, hQk, hv, h₀, h₁, h₂⟩
 
 lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     IsLocallyCorrectAt (cut k A p q) n := by
@@ -1062,7 +1162,8 @@ lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p 
       x ∈ endSequent p ∨ x ∈ endSequent (premise q i) ∧ x ≠ A)
     (hA : lastRule q ≠ RuleTag.disjunction A ∧ lastRule q ≠ RuleTag.conjunction A ∧
       (∀ m, lastRule q ≠ RuleTag.existential m A) ∧ lastRule q ≠ RuleTag.universal A)
-    (hax : IsAxiom (endSequent q) → IsAxiom (endSequent p)) : IsEndCorrectAt p n := by
+    (hax : IsAxiom (endSequent q) → IsAxiom (endSequent p))
+    (hb : natBound (endSequent q) ≤ natBound (endSequent p)) : IsEndCorrectAt p n := by
   have hmem {x : V} (hx : x ∈ endSequent q) (hxA : x ≠ A) : x ∈ endSequent p := by
     simpa [hxA] using hE hx
   have hlift (i : V) (P : V → Prop)
@@ -1075,8 +1176,8 @@ lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p 
       · exact Or.inl hx
       · exact Or.inr (hmem hx hxA)
   obtain ⟨hA₁, hA₂, hA₃, hA₄⟩ := hA
-  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := h
-  unfold IsEndCorrectAt
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ := h
+  unfold IsEndCorrectAt IsInductionCorrectAt
   rw [hr]
   and_intros
   · intro h
@@ -1156,11 +1257,31 @@ lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p 
       intro y hy
       simpa [or_assoc] using hsub hy) x hx
     simpa [or_assoc] using this
+  · intro Q hQ v hv h
+    obtain ⟨hQs, hQk, hvb, hsub₀, hsub₁, hsub₂⟩ := h₈ Q hQ v hv h
+    use hQs, hQk, hvb.trans hb
+    and_intros
+    · intro hn x hx
+      have := hlift n (fun x ↦ x = inductionInstance Q 0) (by
+        intro y hy
+        simpa using hsub₀ hn hy) x hx
+      simpa using this
+    · intro hn hnv x hx
+      have := hlift n (fun x ↦ x = complement (inductionInstance Q (n - 1)) ∨
+          x = inductionInstance Q n) (by
+        intro y hy
+        simpa [or_assoc] using hsub₁ hn hnv hy) x hx
+      simpa [or_assoc] using this
+    · intro hn x hx
+      have := hlift n (fun x ↦ x = complement (inductionInstance Q v)) (by
+        intro y hy
+        simpa using hsub₂ hn hy) x hx
+      simpa using this
 
 lemma IsEndCorrectAt.of_eq (h : IsEndCorrectAt q n) (hr : lastRule p = lastRule q)
     (hE : endSequent p = endSequent q)
     (hP : ∀ i, endSequent (premise p i) = endSequent (premise q i)) : IsEndCorrectAt p n := by
-  unfold IsEndCorrectAt at h ⊢
+  unfold IsEndCorrectAt IsInductionCorrectAt at h ⊢
   simp only [hr, hE, hP]
   exact h
 

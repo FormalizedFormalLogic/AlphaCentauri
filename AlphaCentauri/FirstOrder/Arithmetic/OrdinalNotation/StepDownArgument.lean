@@ -1000,6 +1000,9 @@ lemma omegaMulAdd_add_one (p q : V) : addTerm (omegaMulAdd p q) 0 1 = omegaMulAd
 lemma omegaMulAdd_zero_addTerm (p k : V) : addTerm (omegaMulAdd p 0) 0 k = omegaMulAdd p k := by
   simp [omegaMulAdd, addTerm_zero_right]
 
+lemma omegaMulAdd_addTerm (p q k : V) : addTerm (omegaMulAdd p q) 0 k = omegaMulAdd p (q + k) := by
+  simp [omegaMulAdd, addTerm_addTerm]
+
 lemma one_lt_omegaMulAdd {p q : V} (h : p ≠ 0 ∨ 1 < q) : Lt (oadd 0 1 0) (omegaMulAdd p q) := by
   rcases eq_or_ne p 0 with (rfl | hp)
   · have h₁ : 1 < q := by simpa using h
@@ -1473,6 +1476,16 @@ instance descend_definable : 𝚺ᴬ₁-Function₂ (descend : V → V → V) :=
   apply definableFunction_ite (by definability) (by definability)
   definability
 
+lemma shows_descend_of_lt (h : c < j) :
+    Shows (descend (omegaMulAdd a c) (omegaMulAdd a j)) (omegaMulAdd a (c + 1)) 0
+      (omegaMulAdd a j) := by
+  obtain ⟨k, rfl⟩ := exists_add_of_le (lt_iff_succ_le.mp h)
+  have hsub : c + 1 + k - c - 1 = k := by
+    rw [add_assoc, add_tsub_cancel_left, add_tsub_cancel_left]
+  simp only [descend, omegaCoefficient_omegaMulAdd, finitePart_omegaMulAdd, ite_true, hsub]
+  have := shows_fundIterate (nf_omegaMulAdd a (c + 1 + k)) 0 k
+  rwa [stepDownIterate_omegaMulAdd_add] at this
+
 lemma shows_descend (h : a < b ∨ a = b ∧ c < j) :
     Shows (descend (omegaMulAdd a c) (omegaMulAdd b j)) (omegaMulAdd a (c + 1)) c
       (omegaMulAdd b j) := by
@@ -1491,12 +1504,7 @@ lemma shows_descend (h : a < b ∨ a = b ∧ c < j) :
     have := (Shows.fund (nf_omegaMulAdd (a + 1) 0) c).composition
       (hiter ▸ (shows_fundIterate (nf_omegaMulAdd (a + 1 + k) j) 0 (j + 2 * k)).mono (by simp))
     rwa [stepDown_omegaMulAdd_zero] at this
-  · obtain ⟨k, rfl⟩ := exists_add_of_le (lt_iff_succ_le.mp hcj)
-    have hsub : c + 1 + k - c - 1 = k := by
-      rw [add_assoc, add_tsub_cancel_left, add_tsub_cancel_left]
-    simp only [descend, omegaCoefficient_omegaMulAdd, finitePart_omegaMulAdd, ite_true, hsub]
-    have := (shows_fundIterate (nf_omegaMulAdd a (c + 1 + k)) 0 k).mono (zero_le (a := c))
-    rwa [stepDownIterate_omegaMulAdd_add] at this
+  · exact (shows_descend_of_lt hcj).mono zero_le
 
 end descend
 

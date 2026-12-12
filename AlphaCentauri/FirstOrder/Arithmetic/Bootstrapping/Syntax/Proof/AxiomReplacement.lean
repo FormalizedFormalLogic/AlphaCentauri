@@ -106,7 +106,7 @@ lemma IsAxiomReplacement.isSentence_neg {n : ℕ} {p q : V} (h : IsAxiomReplacem
   · obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff _).mp hp
     exact Language.IsSentence.quote σ
   · have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
-      simpa [add_assoc, one_add_one_eq_two] using hM.isSemisentence_prenexInductionMatrix
+      simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix hM.1
     apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simpa using hq.1))
     rw [shift_qqAlls hq.1.isUFormula, hq.shift_eq]
 

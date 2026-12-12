@@ -80,9 +80,10 @@ lemma isProper_natMemCuts (ha : IsProper a) (hb : IsProper b)
   have hbase {q n : V} (hq : natNotMem M ∈ endSequent q) (hn : n < 2 * π₁ x) :
       n ≤ natBound (endSequent q) :=
     le_trans (le_trans hn.le le_self_add) (le_trans hM (le_natBound hq))
-  obtain ⟨hpa, hta⟩ := isProper_inflate ha hαa (Or.inr ⟨rfl, h₀⟩) (hbase haM h₀)
+  obtain ⟨hpa, hta⟩ := isProper_inflate ha hαa (Or.inr ⟨rfl, h₀⟩)
+    (fun _ ↦ hbase haM h₀)
   obtain ⟨hpb, htb⟩ := isProper_inflate hb hαb (Or.inr ⟨rfl, lt_trans h₁ (lt_add_one _)⟩)
-    (hbase hbM h₁)
+    (fun _ ↦ hbase hbM h₁)
   have hax : IsProper (axiomLeaf (finiteOrdinal (2 * π₁ x))
       (insert (natNotMem (argumentValue x 0)) (insert (natNotMem (argumentValue x 1))
         {natMem w}))) := by
@@ -306,9 +307,9 @@ lemma isProper_boundedUniversalPremise
     exact (IsBounded.subst hw hY hYb).nf (hY.subst hw).isUFormula
   have hC : complement (allInstance (universalFormula D) m) =
       neg ℒₒᵣ (allInstance (universalFormula D) m) := complement_of_isUFormula hIu
-  have hL : premiseLevel D = omegaMulAdd (2 * allIntro s p d') 0 := by simp [D, premiseLevel]
+  have hL : premiseLevel D = premiseOrdinal (allIntro s p d') c := by simp [D, premiseLevel]
   have hlt : d' < allIntro s p d' := by simp
-  have hd0 : 2 * allIntro s p d' ≠ 0 := (mul_pos two_pos (pos_of_gt hlt)).ne'
+  have hd0 : 0 < allIntro s p d' := pos_of_gt hlt
   have hT : universalBoundTerm D = termBShift ℒₒᵣ t := by
     simp [D, universalBoundTerm, hpq, argument, Arithmetic.qqNLT, qqNRel, qqOr, sndIdx]
   have hTu : IsUTerm ℒₒᵣ (universalBoundTerm D) := by
@@ -346,25 +347,24 @@ lemma isProper_boundedUniversalPremise
   have hcM : natNotMem M ∈ endSequent (counterexampleNatMem D) := by
     rw [hcnm, endSequent_cut]
     exact mem_cup_iff.mpr (Or.inr (mem_bitRemove_iff.mpr ⟨by simp, hnM⟩))
-  obtain ⟨hRP, hRα⟩ := isProper_inflate (b := 2 * allIntro s p d') (j := 1) hcP hcα
-    (Or.inl (pos_iff_ne_zero.mpr hd0)) (le_trans (by rw [add_assoc]; norm_num) (le_trans hT3
-      (le_natBound hcM)))
+  obtain ⟨hRP, hRα⟩ := isProper_inflate_premiseOrdinal hcP hcα hd0
+    (by rw [add_assoc, show (2 : V) + 1 = 3 by norm_num]; exact two_mul_add_three_lt_eight_mul hTd)
+    (le_trans (by rw [add_assoc]; norm_num) (le_trans hT3 (le_natBound hcM))) c 1
   obtain ⟨hIP, hIα⟩ := isProper_inflate_embedding hlt (isProper_embedding.mpr
     (h.allIntro_instance hd' m))
   have hinst : inflate (premiseLevel D) (universalInstance D m) =
-      inflate (omegaMulAdd (2 * allIntro s p d') 0)
+      inflate (premiseOrdinal (allIntro s p d') c)
         (embedding d' (max M m) (numeral m ∷ e) X c) := by
     simp [D, premiseLevel, universalInstance]
-  have hax : IsProper (axiomLeaf (omegaMulAdd (2 * allIntro s p d') 0)
+  have hax : IsProper (axiomLeaf (premiseOrdinal (allIntro s p d') c)
       {complement (allInstance (universalFormula D) m)}) := by
     rw [isProper_axiomLeaf]
     use isSequent_singleton.mpr hIq.complement
     use Or.inl ⟨_, by simp, hC ▸ hIb.neg hIu, by
       rwa [hC, BoundedTrue, BoundedSatisfied.neg_iff hIb hIu]⟩
-    exact ⟨nf_omegaMulAdd _ _, one_lt_omegaMulAdd (Or.inl hd0)⟩
-  rw [boundedUniversalPremise, ← hm, hinst, hL, omegaMulAdd_add_one, zero_add, isProper_cut,
-    isProper_cut]
-  exact ⟨isCutFormula_natMem _ _, by rw [ordinalTag_cut, hIα, omegaMulAdd_add_one, zero_add, hRα],
+    exact ⟨nf_premiseOrdinal _ _, one_lt_premiseOrdinal hd0 c⟩
+  rw [boundedUniversalPremise, ← hm, hinst, hL, isProper_cut, isProper_cut]
+  exact ⟨isCutFormula_natMem _ _, by rw [ordinalTag_cut, hIα, hRα],
     ⟨⟨hIq.complement, Or.inl ⟨0, le_rfl, isSigmaPrenex_zero_iff.mpr (hC ▸ hIb.neg hIu)⟩⟩,
       by rw [hIα, ordinalTag_axiomLeaf], hIP, hax⟩, hRP⟩
 
@@ -445,14 +445,15 @@ lemma isProper_inductionChain (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) (hKc : �
     obtain ⟨hbP, hbα⟩ := isProper_inductionBase hB hBa hP hα hBs
     rw [hPα, omegaMulAdd_add_one, zero_add] at hbα
     rw [inductionChain_zero, hPα, omegaMulAdd_zero_addTerm, zero_add]
-    exact isProper_inflate hbP hbα (Or.inr ⟨rfl, one_lt_two⟩) (one_le_natBound _)
+    exact isProper_inflate hbP hbα (Or.inr ⟨rfl, one_lt_two⟩)
+      (fun _ ↦ one_le_natBound _)
   case succ i ih =>
     intro hi
     obtain ⟨hcP, hcα⟩ := ih (le_trans le_self_add hi)
     obtain ⟨hsP, hsα⟩ := isProper_inductionStep hB hBa hP hα hBs (le_trans le_self_add hi)
     rw [hPα, omegaMulAdd_add_one, zero_add] at hsα
     obtain ⟨hiP, hiα⟩ := isProper_inflate (b := a) (j := i + 2) hsP hsα
-      (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩) (one_le_natBound _)
+      (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩) (fun _ ↦ one_le_natBound _)
     rw [inductionChain_succ]
     simp only [inductionLink, pi₁_pair, pi₂_pair, add_tsub_cancel_right, hF, hPα,
       omegaMulAdd_zero_addTerm, isProper_cut, ordinalTag_cut, show i + 1 + 1 = i + 2 by
@@ -471,9 +472,10 @@ lemma isProper_inductionPremise
     (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
     (hH : IsHiddenExistential ⟪exsIntro s p t d', M, e, X, c⟫)
-    (hP : ¬IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) :
+    (hP : ¬IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) (hc₁ : 1 < c) :
     IsProper (inductionPremise ⟪exsIntro s p t d', M, e, X, c⟫) := by
-  obtain ⟨Q, hQ, ⟨k, hk, hQk⟩, hBQ⟩ := exists_inductionMatrix_eq h hp ht hH hP
+  have hc : ¬c ≤ 1 := not_le.mpr hc₁
+  obtain ⟨Q, hQ, ⟨k, hk, hQk⟩, -, hBQ⟩ := exists_inductionMatrix_eq h hp ht hH hP
   set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
   have hB (i : V) : allInstance (inductionMatrix D) i =
       nf (substs1 ℒₒᵣ (numeral 0) Q) ^⋏ ((neg ℒₒᵣ (nf (substs1 ℒₒᵣ (numeral i) Q)) ^⋎
@@ -509,8 +511,7 @@ lemma isProper_inductionPremise
     rw [hEP, isProper_embedding]
     exact h.of_lt hd'.2 (HasAtomicAxioms.exsIntro_iff.mp h.2.1) (by simp)
   have hEα : ordinalTag (existentialPremise D) = omegaMulAdd (2 * d' + 1) 0 := by
-    rw [hEP, ordinalTag_embedding]
-    simp [omegaMulAdd_of_ne_zero]
+    rw [hEP, ordinalTag_embedding, embeddingOrdinal_of_not_le hc]
   have hα1 : Lt (oadd 0 1 0) (ordinalTag (existentialPremise D)) := by
     rw [hEα]
     exact one_lt_omegaMulAdd (Or.inl (by simp))
@@ -520,7 +521,7 @@ lemma isProper_inductionPremise
     (K := fun i ↦ nf (substs1 ℒₒᵣ (numeral i) Q)) hB hBa hPP hα1 hBs
   rw [hEα, omegaMulAdd_add_one, zero_add] at hNα
   obtain ⟨hNIP, hNIα⟩ := isProper_inflate (b := 2 * d' + 1) (j := witnessValue D + 2) hNP hNα
-    (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩) (one_le_natBound _)
+    (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩) (fun _ ↦ one_le_natBound _)
   have hrank : rank D = c := by simp [D]
   have hICP : IsProper (inductionConclusion D) := by
     rw [inductionConclusion, isProper_cut, hrank, hEα, omegaMulAdd_zero_addTerm,
@@ -534,7 +535,8 @@ lemma isProper_inductionPremise
     calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
       _ = 2 * (d' + 1) := by grind
       _ ≤ 2 * exsIntro s p t d' := by gcongr; exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
-  have hL : premiseLevel D = omegaMulAdd (2 * exsIntro s p t d') 0 := by simp [D, premiseLevel]
+  have hL : premiseLevel D = omegaMulAdd (2 * exsIntro s p t d') 0 := by
+    simp [D, premiseLevel, premiseOrdinal_of_not_le hc]
   have hs := shows_descend (c := witnessValue D + 3) (j := 0) (Or.inl hlt)
   rw [← hICα, ← omegaMulAdd_add_one, ← hICα, ← hL] at hs
   have hAP : IsProper (accumulation (witnessValue D + 4)
@@ -565,9 +567,58 @@ lemma isProper_inductionPremise
       (natSucc (witnessValue D) (natMemDerivation e M t))) := by
     simp [witnessNatMem, D]
   obtain ⟨hWP, hWα⟩ := isProper_inflate (b := 2 * exsIntro s p t d') (j := 0) h₂.1 h₂.2.1
-    (Or.inl (pos_of_gt hlt)) (le_trans (le_of_eq (by grind)) (le_trans ht5 (le_natBound h₂.2.2)))
+    (Or.inl (pos_of_gt hlt))
+    (fun _ ↦ le_trans (le_of_eq (by grind)) (le_trans ht5 (le_natBound h₂.2.2)))
   rw [inductionPremise, isProper_cut, ordinalTag_accumulation, hs.2.2.2, hW, hL]
   exact ⟨isCutFormula_natMem _ _, hWα.symm, hL ▸ hAP, hWP⟩
+
+/-- The immediate subproof of the embedded `d = exsIntro s p t d'` of cut rank at most `1` whose
+principal formula is hidden by an induction entry without parameters left is proper. -/
+lemma isProper_inductionCut
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+    (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (substs1 ℒₒᵣ t p) s))
+    (hH : IsHiddenExistential ⟪exsIntro s p t d', M, e, X, c⟫)
+    (hP : ¬IsParameterExistential ⟪exsIntro s p t d', M, e, X, c⟫) (hc : c ≤ 1) :
+    IsProper (inductionCut ⟪exsIntro s p t d', M, e, X, c⟫) := by
+  obtain ⟨hQs, hQk, -⟩ := inductionRuleMatrix_spec h hp ht hH hP hc
+  set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
+  have hEP : existentialPremise D = embedding d' M e X c := by
+    simp [D, existentialPremise, embedWith]
+  have hPP : IsProper (existentialPremise D) := by
+    rw [hEP, isProper_embedding]
+    exact h.of_lt hd'.2 (HasAtomicAxioms.exsIntro_iff.mp h.2.1) (by simp)
+  have hEα : ordinalTag (existentialPremise D) = omegaMulAdd 0 (8 * d' + 3) := by
+    rw [hEP, ordinalTag_embedding, embeddingOrdinal_of_le hc]
+  have hIP : IsProper (inductionRule (inductionRuleMatrix D) (witnessValue D)
+      (existentialPremise D)) := by
+    rw [isProper_inductionRule, hEP, ordinalTag_embedding]
+    exact ⟨⟨hQs, hQk, one_lt_embeddingOrdinal _ _⟩, hEP ▸ hPP⟩
+  have hIα : ordinalTag (inductionRule (inductionRuleMatrix D) (witnessValue D)
+      (existentialPremise D)) = omegaMulAdd 0 (8 * d' + 3 + 2) := by
+    rw [ordinalTag_inductionRule, hEα, omegaMulAdd_addTerm]
+  have hlt : 8 * d' + 3 + 2 < 8 * exsIntro s p t d' :=
+    calc 8 * d' + 3 + 2 < 8 * (d' + 1) := by
+          rw [mul_add, mul_one, add_assoc]
+          exact (add_lt_add_iff_left _).mpr (by norm_num)
+      _ ≤ 8 * exsIntro s p t d' := by
+          gcongr
+          exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+  have hL : premiseLevel D = omegaMulAdd 0 (8 * exsIntro s p t d') := by
+    simp [D, premiseLevel, premiseOrdinal_of_le hc]
+  obtain ⟨hLP, hLα⟩ := isProper_inflate hIP hIα (Or.inr ⟨rfl, hlt⟩) (fun h ↦ absurd h (lt_irrefl 0))
+  have htd : t < exsIntro s p t d' := t_lt_exsIntro s p t d'
+  have ht2 : 2 * t + 2 ≤ M := le_trans (by gcongr; norm_num)
+    (le_trans (two_mul_add_five_le_exsIntro ht.isUTerm.pos s p d') h.2.2.1)
+  obtain ⟨hnP, hnM⟩ := isProper_natMemDerivation h.2.2.2.1 ht.isUTerm
+    (le_trans htd.le h.2.2.2.2.1) ht2
+  obtain ⟨hRP, hRα⟩ := isProper_inflate hnP (ordinalTag_natMemDerivation ht.isUTerm)
+    (Or.inr ⟨rfl, lt_trans ((add_lt_add_iff_left _).mpr (by norm_num))
+      (two_mul_add_three_lt_eight_mul htd)⟩) (fun h ↦ absurd h (lt_irrefl 0))
+  have hN : natMemDerivation (environment D) (bound D) (pre₃ (embeddedDerivation D)) =
+      natMemDerivation e M t := by
+    simp [D]
+  rw [inductionCut, isProper_cut, hL, hN]
+  exact ⟨isCutFormula_natMem _ _, hLα.trans hRα.symm, hLP, hRP⟩
 
 /-! ## Embeddings of axioms -/
 
@@ -644,7 +695,7 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
   · rw [premise_eq_self (by simp [lastRule_embedding, embeddingRule, hA])]
     exact ⟨isProper_embedding.mpr h, isLocallyCorrectAt_embedding_of_isAxiom hA n⟩
   have hinf {d' M' e' X' : V} (hd : d' < d) (hq : IsEmbeddingCondition d' M' e' X' c) :
-      IsProper (inflate (omegaMulAdd (2 * d) 0) (embedding d' M' e' X' c)) :=
+      IsProper (inflate (premiseOrdinal d c) (embedding d' M' e' X' c)) :=
     (isProper_inflate_embedding hd (isProper_embedding.mpr hq)).1
   have hpre (h₂ : 2 ≤ tag d) (h₇ : tag d ≤ 7) :
       premise (embedding d M e X c) n = embeddingPremise ⟪d, M, e, X, c⟫ n :=
@@ -689,11 +740,19 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
           premiseLevel] using hinf (by simp) (h.exsIntro_instanceEntry hd' hP)
       exact isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential h hp ht hd' hP n
     by_cases hH : IsHiddenExistential ⟪exsIntro s p t d', M, e, X, c⟫
-    · use by
-        rw [hpre']
-        simpa [embeddingPremise, lastInference, existentialPremiseAt, hP, hH] using
-          isProper_inductionPremise h hp ht hd' hH hP
-      exact isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential h hp ht hd' hH hP n
+    · rcases le_or_gt c 1 with hc | hc
+      · use by
+          rw [hpre']
+          simpa [embeddingPremise, lastInference, existentialPremiseAt, hP, hH, hc] using
+            isProper_inductionCut h hp ht hd' hH hP hc
+        exact isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_le_one h hp ht hd' hH
+          hP hc n
+      · use by
+          rw [hpre']
+          simpa [embeddingPremise, lastInference, existentialPremiseAt, hP, hH, not_le.mpr hc]
+            using isProper_inductionPremise h hp ht hd' hH hP hc
+        exact isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt h hp ht hd' hH
+          hP hc n
     use by
       rw [hpre']
       rcases eq_or_ne n 1 with rfl | hn
@@ -706,16 +765,16 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
         obtain ⟨hnP, hnM⟩ := isProper_natMemDerivation h.2.2.2.1 ht.isUTerm
           (le_trans htd.le h.2.2.2.2.1) ht2
         simpa [embeddingPremise, lastInference, existentialPremiseAt, hP, hH, premiseLevel, hn]
-          using (isProper_inflate (b := 2 * exsIntro s p t d') (j := 0) hnP
-            (ordinalTag_natMemDerivation ht.isUTerm)
-            (Or.inl (mul_pos two_pos (pos_of_gt (d_lt_exsIntro s p t d'))))
-            (le_trans ht2 (le_natBound hnM))).1
+          using (isProper_inflate_premiseOrdinal hnP (ordinalTag_natMemDerivation ht.isUTerm)
+            (pos_of_gt (d_lt_exsIntro s p t d')) (lt_trans ((add_lt_add_iff_left _).mpr
+              (by norm_num)) (two_mul_add_three_lt_eight_mul htd)) (le_trans ht2 (le_natBound hnM))
+            c 0).1
     exact isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential h hp ht hd' hH n
   · use by
       rw [hpre (by norm_num) (by norm_num)]
       simpa [embeddingPremise, lastInference, inflatedPremise, premiseLevel, embedWith] using
         hinf (by simp) (h.of_lt hd' (HasAtomicAxioms.wkRule_iff.mp h.2.1) (by simp))
-    exact isLocallyCorrectAt_embedding_wkRule h hs' hd' n
+    exact isLocallyCorrectAt_embedding_wkRule hs' n
   · use by
       rw [hpre (by norm_num) (by norm_num)]
       simpa [embeddingPremise, lastInference, shiftPremise, premiseLevel] using

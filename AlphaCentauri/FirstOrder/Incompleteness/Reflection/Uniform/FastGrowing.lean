@@ -140,18 +140,11 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
   exact Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ ψ h₀ hs x ![]
 
 
-/-- `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower 1 1)` proves
-`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁`.
-- [Som95, Proposition 6.8] -/
-axiom ISigma1.uniformReflection_of_fastGrowingTotal :
-    insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower 1 1))) 𝗜𝚺₁ ⊢*
-      𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁
-
 open OrdinalNotation OrdinalNotation.FastGrowing in
-/-- For `2 ≤ n`, `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower n 1)` proves
+/-- For `1 ≤ n`, `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower n 1)` proves
 `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)`.
 - [Fre15, Theorem 3.12] -/
-theorem ISigma.uniformReflection_of_fastGrowingTotal (hn : 2 ≤ n) :
+theorem ISigma.uniformReflection_of_fastGrowingTotal (hn : 1 ≤ n) :
     insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) := by
   rintro σ ⟨k, ψ, ⟨φ, rfl⟩, rfl⟩
@@ -185,9 +178,7 @@ theorem ISigma.uniformReflection_equiv_fastGrowingTotal (hn : 1 ≤ n) :
   · apply WeakerThan.ofAxm!
     rintro σ (hσ | hσ)
     · exact by_axm (Set.mem_insert_of_mem _ hσ)
-    · rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | hn
-      · exact ISigma1.uniformReflection_of_fastGrowingTotal hσ
-      · exact ISigma.uniformReflection_of_fastGrowingTotal hn hσ
+    · exact ISigma.uniformReflection_of_fastGrowingTotal hn hσ
   · apply WeakerThan.ofAxm!
     rintro σ (rfl | hσ)
     · exact ISigma.uniformReflection_provable_fastGrowingTotal hn

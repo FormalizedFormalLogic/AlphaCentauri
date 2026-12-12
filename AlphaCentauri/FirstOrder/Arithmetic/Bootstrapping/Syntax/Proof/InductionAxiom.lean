@@ -123,12 +123,12 @@ private lemma termShift_succ_bvar_zero :
     termShiftVec_cons₂ (by simp) (Arithmetic.numeral_uterm 1), termShift_bvar,
     Arithmetic.numeral_shift]
 
-lemma IsInductionMatrix.isSemisentence_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
+lemma isSemisentence_prenexInductionMatrix (hZ : (ℒₒᵣ).IsSemisentence (m + 1) Z) :
     (ℒₒᵣ).IsSemisentence (m + 2) (prenexInductionMatrix m Z) := by
   simp only [prenexInductionMatrix, Language.IsSemisentence.or_iff, Language.IsSemisentence.and_iff,
     Language.IsSemisentence.neg_iff]
   have hA {t : V} (ht : (ℒₒᵣ).IsClosedSemiterm (m + 2) t) :=
-    isSemisentence_prenexInductionAtom h.1 ht
+    isSemisentence_prenexInductionAtom hZ ht
   exact ⟨hA (.numeral _ 0),
     ⟨hA (.of_termShift_eq isSemiterm_bvar_zero (termShift_bvar 0)),
       hA (.of_termShift_eq isSemiterm_succ_bvar_zero termShift_succ_bvar_zero)⟩,
@@ -381,7 +381,7 @@ private lemma derivable_neg_prenexInductionAxiom {n : ℕ} {m b K Z : V}
     Derivable (∅ : Theory ℒₒᵣ)
       (insert (neg ℒₒᵣ (prenexInductionAxiom m Z)) ({qqAlls b m} : V)) := by
   have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
-    simpa [add_assoc, one_add_one_eq_two] using hM.isSemisentence_prenexInductionMatrix
+    simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix hM.1
   let Kt : Semiformula V ℒₒᵣ 1 := ⟨K, by simpa using hKs⟩
   have d := derivable_prenexIndFormula Kt
   rw [prenexIndFormula_val Kt hM hZK.symm, ← indBodyVal_val Kt, ← hsub] at d
@@ -612,7 +612,7 @@ theorem IsInductionMatrix.isFalseBlock_neg_prenexInductionAxiom [V↓[ℒₒᵣ]
     h.isReadable_all_neg_prenexInductionMatrix hn, fun w hw ↦ h.not_readableTruth_subst hn hw⟩
   · rw [prenexInductionAxiom, neg_qqAlls (IsUFormula.all.mpr (IsUFormula.ex.mpr hB.isUFormula)),
       neg_all (IsUFormula.ex.mpr hB.isUFormula), neg_ex hB.isUFormula, qqExss_succ']
-  · simpa [add_assoc, one_add_one_eq_two] using h.isSemisentence_prenexInductionMatrix
+  · simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix h.1
   · intro p
     simp [qqAll, qqExs]
 

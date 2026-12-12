@@ -812,6 +812,12 @@ lemma addTerm_add_one (γ β j : V) : addTerm (addTerm γ β j) β 1 = addTerm �
         addTerm_of_tail_ne_zero one_ne_zero (by simp [addTerm_ne_zero hj]), ← ih _ (tail_lt hγ)]
       simp [coefficient_oadd _ _ (coefficient_pos γ).ne']
 
+lemma addTerm_addTerm (γ β j k : V) : addTerm (addTerm γ β j) β k = addTerm γ β (j + k) := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp [addTerm_zero_right]
+  case succ k ih => rw [← addTerm_add_one, ih, addTerm_add_one, add_assoc]
+
 lemma fundamentalSequence_addTerm_zero (hγ : NF γ) (hadm : NF (addTerm γ 0 1)) (x : V) :
     fundamentalSequence x (addTerm γ 0 1) = ⟪1, γ⟫ := by
   induction γ using ISigma1.pi1_order_induction

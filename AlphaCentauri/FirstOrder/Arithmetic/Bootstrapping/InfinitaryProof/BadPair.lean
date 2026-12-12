@@ -79,11 +79,6 @@ lemma IsExistsBlock.nf_subst {k w : V} (h : IsExistsBlock j A) (hA : IsSemiformu
       rw [substs_ex hB.isUFormula, nf_exs (hB.subst hw.qVec).isUFormula]
       exact Or.inr ⟨_, by simp, rfl, ih h hB hw.qVec⟩
 
-lemma isSentence_allInstance_exs (hB : (ℒₒᵣ).IsSemisentence 1 B) (m : V) :
-    (ℒₒᵣ).IsSentence (allInstance (^∃ B) m) := by
-  rw [allInstance, sndIdx_qqExs]
-  exact (hB.substs1_numeral m).nf
-
 lemma isExistsBlock_allInstance (h : IsExistsBlock j B) (hB : (ℒₒᵣ).IsSemisentence 1 B) (m : V) :
     IsExistsBlock j (allInstance (^∃ B) m) := by
   rw [allInstance, sndIdx_qqExs, substs1]
@@ -566,6 +561,99 @@ private lemma exists_isBadPair_of_isBounded (h : IsBadPair j p K)
   · intro K' _
     exact not_isTrueFormulaAt_of_isBounded hXs hXb hXf (j + 1) K'
 
+private lemma exists_isBadPair_or_isTrueAt {β z z' : V} (hβ : NF β) (hq : IsProper q)
+    (hqc : cutRank q ≤ 1) (hqα : ordinalTag q = β) (hE : endSequent q ⊆ Δ)
+    (hΔ : IsSigma1Sequent j Δ) (hΔz : threePow (natBound Δ + 1) ≤ z) (hz : FastGrowing β z z')
+    (hzK : z' < K) : (∃ q, ∃ K' < K, IsBadPair j q K') ∨ IsTrueAt j z' Δ := by
+  obtain ⟨K', hK'z, hK'⟩ := FastGrowing.mono hβ
+    ((threePow_le_threePow (add_le_add_left (natBound_mono hE) 1)).trans hΔz) hz
+  by_cases ht : IsTrueAt j K' (endSequent q)
+  · exact Or.inr (ht.mono hK'z hE)
+  · left
+    use q, K', hK'z.trans_lt hzK, hq, hqc, hΔ.of_subset hE
+    rw [hqα]
+    exact ⟨hK', ht⟩
+
+private lemma exists_isBadPair_or_isTrueAt_of_complement {β z z' : V} (hβ : NF β)
+    (hq : IsProper q) (hqc : cutRank q ≤ 1) (hqα : ordinalTag q = β)
+    (hE : endSequent q ⊆ insert (complement A) Δ) (hΔ : IsSigma1Sequent j Δ)
+    (hΔz : threePow (natBound Δ + 1) ≤ z) (hz : FastGrowing β z z') (hzK : z' < K)
+    (hAs : IsSequentFormula A) (hA : IsExistsBlock 1 A) (hAt : IsTrueFormulaAt (j + 1) z A) :
+    (∃ q, ∃ K' < K, IsBadPair j q K') ∨ IsTrueAt j z' Δ := by
+  by_cases hb : IsBounded A
+  · have hcb := isBounded_complement hAs hb
+    have hcf : ¬BoundedTrue (complement A) := by
+      rw [boundedTrue_complement_iff hAs hb]
+      exact not_not_intro (hAt.boundedTrue (hAs.isSentence_of_isBounded hb).1 hb)
+    have hcn : ∀ n, complement A ≠ natNotMem n := by
+      intro n
+      exact (IsBounded.ne_natMem hcb n).2
+    rcases exists_isBadPair_or_isTrueAt hβ hq hqc hqα hE
+        (hΔ.insert (isSigma1Formula_complement hAs hb))
+        (by rwa [natBound_insert_of_ne hcn]) hz hzK with (h | h)
+    · exact Or.inl h
+    rcases h.of_subset_insert (by intro _ h; exact h) with (h | h)
+    · exact absurd h (not_isTrueFormulaAt_of_isBounded hAs.complement hcb hcf _ _)
+    · exact Or.inr h
+  obtain ⟨C, -, rfl, hCb⟩ : ∃ C < A, A = ^∃ C ∧ IsBounded C := by
+    simpa [IsExistsBlock, hb] using hA
+  have hs : (ℒₒᵣ).IsSentence (^∃ C) := by
+    rcases hAs with (hs | ⟨n, -, e | e⟩)
+    · exact hs.1
+    · exact absurd e (exs_ne_natMem C n).1
+    · exact absurd e (exs_ne_natMem C n).2
+  have hC : (ℒₒᵣ).IsSemisentence 1 C := by simpa using Language.IsSemisentence.exs_iff.mp hs
+  have hCu := hC.isSemiformula.isUFormula
+  have hn : ∀ n, ^∃ C ≠ natMem n := by
+    intro n
+    exact (exs_ne_natMem C n).1
+  obtain ⟨m, -, hm, ht⟩ := hAt.exists_allInstance hb hn
+  have hIs : IsSequentFormula (allInstance (^∃ C) m) := by
+    rw [allInstance, sndIdx_qqExs]
+    exact isSequentFormula_nf (hC.substs1_numeral m)
+  have hIb := isBounded_allInstance hC hCb m
+  have hcf : ¬BoundedTrue (complement (allInstance (^∃ C) m)) := by
+    rw [boundedTrue_complement_iff hIs hIb]
+    exact not_not_intro (ht.boundedTrue (isSentence_allInstance_exs hC m) hIb)
+  have hcn : ∀ n, complement (allInstance (^∃ C) m) ≠ natNotMem n := by
+    intro n
+    exact (IsBounded.ne_natMem (isBounded_complement hIs hIb) n).2
+  have hns : (ℒₒᵣ).IsSentence (^∀ neg ℒₒᵣ C) := by
+    rw [← neg_ex hCu]
+    exact Language.IsSemisentence.neg_iff.mpr hs
+  rw [complement_exs hCu] at hE
+  have hE' : endSequent (inversionAll (^∀ neg ℒₒᵣ C) m q) ⊆
+      insert (natNotMem m) (insert (complement (allInstance (^∃ C) m)) Δ) := by
+    rw [endSequent_inversionAll, complement_allInstance_exs hC.isSemiformula]
+    intro x hx
+    simp only [mem_bitInsert_iff, mem_bitRemove_iff] at hx ⊢
+    rcases hx with (h | h | ⟨hne, hx⟩)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · rcases mem_bitInsert_iff.mp (hE hx) with (e | h)
+      · exact absurd e hne
+      · exact Or.inr (Or.inr h)
+  have hbz : threePow (natBound (insert (natNotMem m)
+      (insert (complement (allInstance (^∃ C) m)) Δ)) + 1) ≤ z := by
+    rw [natBound_insert_natNotMem, natBound_insert_of_ne hcn]
+    rcases max_cases m (natBound Δ) with (⟨e, -⟩ | ⟨e, -⟩)
+    · rw [e]
+      exact hm.le
+    · rw [e]
+      exact hΔz
+  rcases exists_isBadPair_or_isTrueAt hβ
+      (isProper_inversionAll.mpr ⟨hns, ⟨neg ℒₒᵣ C, by simp, rfl⟩, hq⟩)
+      (by rwa [cutRank_inversionAll]) (by rwa [ordinalTag_inversionAll]) hE'
+      ((hΔ.insert (isSigma1Formula_complement hIs hIb)).insert (isSigma1Formula_natNotMem m))
+      hbz hz hzK with (h | h)
+  · exact Or.inl h
+  rcases h.of_subset_insert (by intro _ h; exact h) with (h | h)
+  · exact absurd h (not_isTrueFormulaAt_natNotMem _ _ m)
+  rcases h.of_subset_insert (by intro _ h; exact h) with (h | h)
+  · exact absurd h
+      (not_isTrueFormulaAt_of_isBounded hIs.complement (isBounded_complement hIs hIb) hcf _ _)
+  · exact Or.inr h
+
 lemma IsBadPair.not_boundedTrue (h : IsBadPair j p K) (hA : A ∈ endSequent p) (hb : IsBounded A) :
     ¬BoundedTrue A := by
   intro ht
@@ -661,7 +749,7 @@ private lemma IsBadPair.false_of_universal (h : IsBadPair j p K)
     (hr : lastRule p = RuleTag.universal A) : False := by
   have he := (h.1.isProper_premise_and_isLocallyCorrectAt 0).2.2.2.2
   obtain ⟨⟨B, -, rfl⟩, hnb, hA, -⟩ :=
-    he.2.2.2.2.2.2 _ (by rw [hr, RuleTag.universal]; exact lt_adjoin' _ _) hr
+    he.2.2.2.2.2.2.1 _ (by rw [hr, RuleTag.universal]; exact lt_adjoin' _ _) hr
   exact hnb (h.2.2.1 _ hA).isBounded_all
 
 private lemma IsBadPair.exists_of_existential (h : IsBadPair j p K)
@@ -831,11 +919,122 @@ private lemma IsBadPair.exists_of_cut (h : IsBadPair j p K) (hr : lastRule p = R
         · intro K' hK' ht
           exact hn ((isTrueFormulaAt_natMem_iff.mp ht).trans_le hK')
 
+private lemma isExistsBlock_one_inductionInstance {Q : V} (hQ : (ℒₒᵣ).IsSemisentence 1 Q)
+    (hQk : ∃ i ≤ 1, IsSigmaPrenex i Q) (m : V) : IsExistsBlock 1 (inductionInstance Q m) := by
+  obtain ⟨i, hi, hQi⟩ := hQk
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[Arithmetic.numeral m] : V) := by
+    simp [Arithmetic.numeral_semiterm]
+  have hP : IsSigmaPrenex i (inductionInstance Q m) :=
+    IsSigmaPrenex.nf (hQ.isSemiformula.subst hw).isUFormula
+      (IsSigmaPrenex.subst hw hQ.isSemiformula hQi)
+  rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
+  · exact IsExistsBlock.of_isBounded (isSigmaPrenex_zero_iff.mp hP) 1
+  obtain rfl : i = 0 := by simpa using hi
+  obtain ⟨C, e, hC⟩ := isSigmaPrenex_succ_iff.mp hP
+  have hs : (ℒₒᵣ).IsSentence (^∃ C) := e ▸ (hQ.substs1_numeral m).nf
+  have hCu : IsUFormula ℒₒᵣ C := by
+    simpa using (Language.IsSemisentence.exs_iff.mp hs).isSemiformula.isUFormula
+  have hCb := (isSigmaPrenex_zero_iff.mp hC).neg hCu.neg
+  rw [IsUFormula.neg_neg hCu] at hCb
+  rw [e]
+  exact Or.inr ⟨C, by simp, rfl, hCb⟩
+
+private lemma IsBadPair.exists_of_induction {Q v : V} (h : IsBadPair j p K)
+    (hr : lastRule p = RuleTag.induction Q v) : ∃ q, ∃ K' < K, IsBadPair j q K' := by
+  by_contra H
+  obtain ⟨hp, hpc, hΓ, hK, hF⟩ := h
+  have hr₀ : lastRule p ≠ RuleTag.axiomLeaf := by
+    simp [hr, RuleTag.induction, RuleTag.axiomLeaf]
+  have hr₅ : fstIdx (lastRule p) ≠ 5 := by simp [hr]
+  have hprem (n : V) := hp.isProper_premise_and_isLocallyCorrectAt n
+  obtain ⟨k, hk⟩ : ∃ k, threePow (natBound (endSequent p) + 1) = k := ⟨_, rfl⟩
+  obtain ⟨β, hβdef⟩ : ∃ β, ordinalTag (premise p 0) = β := ⟨_, rfl⟩
+  have hβ : NF β := hβdef ▸ (hprem 0).1.nf_ordinalTag
+  have hα (n : V) : ordinalTag (premise p n) = β :=
+    ((hprem n).2.2.2.1.ordinalTag_premise_eq (hprem 0).2.2.2.1 (hprem n).1.nf_ordinalTag
+      (hprem 0).1.nf_ordinalTag).trans hβdef
+  have hc (n : V) : cutRank (premise p n) ≤ 1 := (hprem n).2.1.2.trans hpc
+  obtain ⟨hQ, hQk, hv, -⟩ := (hprem 0).2.2.2.2.of_induction hr
+  have hKs (i : V) : IsSequentFormula (inductionInstance Q i) :=
+    isSequentFormula_nf (hQ.substs1_numeral i)
+  have hKe (i : V) := isExistsBlock_one_inductionInstance hQ hQk i
+  have hKσ (i : V) : IsSigma1Formula j (inductionInstance Q i) :=
+    ⟨hKs i, Or.inr ((hKe i).mono (by omega))⟩
+  have hKn (i : V) : ∀ n, inductionInstance Q i ≠ natNotMem n := by
+    intro n
+    exact ((hKe i).ne_natMem n).2
+  have hsd := ((hprem 0).2.2.2.1.2.2 hr₀ hr₅).mono (stepBase_le_threePow p)
+  rw [hβdef, hk] at hsd
+  have hk3 : 3 ≤ k := hk ▸ three_le_threePow_succ _
+  have hk₀ : k ≠ 0 := (zero_lt_three.trans_le hk3).ne'
+  rw [hk] at hK
+  obtain ⟨Z, hZK, hZ⟩ := FastGrowing.of_stepsDown (nf_addTerm_zero hβ 1) hk₀ hsd.stepsDown hK
+  rw [fastGrowing_addTerm_one_iff hβ] at hZ
+  have hvk : v + 2 < k := by
+    have h₁ : v + 1 ≤ threePow (natBound (endSequent p)) :=
+      lt_iff_succ_le.mp (lt_of_le_of_lt hv (lt_threePow _))
+    have h₂ : v + 2 < 3 * (v + 1) := by
+      have e : 3 * (v + 1) = v + 2 + (2 * v + 1) := by grind
+      rw [e]
+      exact lt_add_of_pos_right _ (zero_lt_one.trans_le le_add_self)
+    rw [← hk, threePow_succ]
+    exact h₂.trans_le (mul_le_mul_of_nonneg_left h₁ zero_le)
+  have hik (i : V) (hi : i ≤ v + 1) : i + 1 < k := by
+    have := add_le_add hi (le_refl (1 : V))
+    rw [add_assoc, one_add_one_eq_two] at this
+    exact this.trans_lt hvk
+  have hadv (z i : V) (hi : i + 1 < k) (hkz : k ≤ z) (hzI : FastGrowingIterate β (k - i) z Z) :
+      ∃ z', FastGrowing β z z' ∧ FastGrowingIterate β (k - (i + 1)) z' Z ∧ z' < K ∧
+        k ≤ z' := by
+    have e : k - i = k - (i + 1) + 1 := by
+      rw [← tsub_tsub, tsub_add_cancel_of_le (le_tsub_of_add_le_left hi.le)]
+    rw [e] at hzI
+    obtain ⟨z', hzz', hz'⟩ := fastGrowingIterate_succ_iff.mp hzI
+    have hkz' := hkz.trans hzz'.le
+    use z', hzz', hz'
+    exact ⟨(hz'.lt (tsub_pos_of_lt hi).ne'
+      ((pos_iff_ne_zero.mpr hk₀).trans_le hkz').ne').trans_le hZK, hkz'⟩
+  have hΓK (z : V) (hz : z ≤ K) : ¬IsTrueAt j z (endSequent p) := by
+    intro ht
+    exact hF (ht.mono hz (by intro _ h; exact h))
+  have hT : ∀ i ≤ v, ∃ z, k ≤ z ∧ IsTrueFormulaAt (j + 1) z (inductionInstance Q i) ∧
+      FastGrowingIterate β (k - (i + 1)) z Z := by
+    intro i
+    induction i using ISigma1.sigma1_succ_induction
+    · definability
+    case zero =>
+      intro _
+      obtain ⟨z, hz, hzI, hzK, hkz⟩ := hadv k 0 (hik 0 zero_le) le_rfl (by rwa [tsub_zero])
+      obtain ⟨-, -, -, h₀, -⟩ := (hprem 0).2.2.2.2.of_induction hr
+      rcases (exists_isBadPair_or_isTrueAt hβ (hprem 0).1 (hc 0) (hα 0) (h₀ rfl)
+          (hΓ.insert (hKσ 0)) (by rw [natBound_insert_of_ne (hKn 0), hk]) hz hzK).resolve_left H
+          |>.of_subset_insert (by intro _ h; exact h) with (ht | ht)
+      · exact ⟨z, hkz, ht, hzI⟩
+      · exact absurd ht (hΓK z hzK.le)
+    case succ i ih =>
+      intro hi
+      obtain ⟨z, hkz, hzt, hzI⟩ := ih (le_self_add.trans hi)
+      obtain ⟨z', hz, hzI', hzK, hkz'⟩ := hadv z (i + 1) (hik _ (hi.trans le_self_add)) hkz hzI
+      obtain ⟨-, -, -, -, h₁, -⟩ := (hprem (i + 1)).2.2.2.2.of_induction hr
+      have hE := h₁ (zero_lt_one.trans_le le_add_self) hi
+      rw [add_tsub_cancel_right] at hE
+      rcases (exists_isBadPair_or_isTrueAt_of_complement hβ (hprem _).1 (hc _) (hα _) hE
+          (hΓ.insert (hKσ _)) (by rw [natBound_insert_of_ne (hKn _), hk]; exact hkz) hz hzK
+          (hKs i) (hKe i) hzt).resolve_left H |>.of_subset_insert (by intro _ h; exact h)
+          with (ht | ht)
+      · exact ⟨z', hkz', ht, hzI'⟩
+      · exact absurd ht (hΓK z' hzK.le)
+  obtain ⟨z, hkz, hzt, hzI⟩ := hT v le_rfl
+  obtain ⟨z', hz, -, hzK, -⟩ := hadv z (v + 1) (hik _ le_rfl) hkz hzI
+  obtain ⟨-, -, -, -, -, h₂⟩ := (hprem (v + 1)).2.2.2.2.of_induction hr
+  exact hΓK z' hzK.le ((exists_isBadPair_or_isTrueAt_of_complement hβ (hprem _).1 (hc _) (hα _)
+    (h₂ (lt_add_one v)) hΓ (by rw [hk]; exact hkz) hz hzK (hKs v) (hKe v) hzt).resolve_left H)
+
 /-- Every bad pair `(p, K)` yields a bad pair `(q, K')` with `K' < K`.
 - [Fre15, Proposition 3.10] -/
 lemma IsBadPair.exists_lt (h : IsBadPair j p K) : ∃ q, ∃ K' < K, IsBadPair j q K' := by
   rcases h.1.lastRule_cases with
-    (hr | ⟨n, hr⟩ | ⟨A, hr⟩ | ⟨A, hr⟩ | ⟨k, A, hr⟩ | ⟨m, A, hr⟩ | ⟨A, hr⟩)
+    (hr | ⟨n, hr⟩ | ⟨A, hr⟩ | ⟨A, hr⟩ | ⟨k, A, hr⟩ | ⟨m, A, hr⟩ | ⟨A, hr⟩ | ⟨Q, v, hr⟩)
   · exact (h.false_of_axiomLeaf hr).elim
   · exact h.exists_of_accumulation hr
   · exact h.exists_of_disjunction hr
@@ -843,6 +1042,7 @@ lemma IsBadPair.exists_lt (h : IsBadPair j p K) : ∃ q, ∃ K' < K, IsBadPair j
   · exact h.exists_of_cut hr
   · exact h.exists_of_existential hr
   · exact (h.false_of_universal hr).elim
+  · exact h.exists_of_induction hr
 
 /-- There is no bad pair.
 - [Fre15, Corollary 3.11] -/

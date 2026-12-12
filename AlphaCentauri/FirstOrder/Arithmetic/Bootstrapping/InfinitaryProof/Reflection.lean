@@ -229,17 +229,15 @@ lemma ordinalTag_iterate_cutElimination :
     rw [Function.iterate_succ_apply', ordinalTag_cutElimination,
       ordinalTag_iterate_cutElimination i, Function.iterate_succ_apply']
 
-/-- The ordinal tag of `E^k(E₀[d])` is below `ω_(k + 2)(1)`. -/
-lemma lt_ordinalTag_iterate_cutElimination_embedding (k : ℕ) (d M e X c : V) :
+/-- The ordinal tag of `E^k(E₀[d])` is below `ω_(k + 2)(1)` for `1 < c`. -/
+lemma lt_ordinalTag_iterate_cutElimination_embedding (k : ℕ) {c : V} (hc : 1 < c) (d M e X : V) :
     Lt (ordinalTag (cutElimination^[k] (cutEliminationZero (embedding d M e X c))))
       (⌜ONote.omegaTower (k + 2) 1⌝ : V) := by
   have hd : (2 * d + 1 : V) ≠ 0 := by simp
-  have he : oadd (oadd 0 1 0) (2 * d + 1) 0 = omegaMulAdd (2 * d + 1) (0 : V) := by
-    rw [omegaMulAdd_of_ne_zero hd, addTerm_zero_right]
   rw [ordinalTag_iterate_cutElimination, quote_omegaTower_one, Function.iterate_add_apply,
-    ordinalTag_cutEliminationZero, ordinalTag_embedding]
+    ordinalTag_cutEliminationZero, ordinalTag_embedding, embeddingOrdinal_of_not_le hc.not_ge]
   apply lt_iterate_oadd
-  rw [he, ordinalThreePow_omegaMulAdd, threePow_zero, addTerm_zero_left one_ne_zero,
+  rw [ordinalThreePow_omegaMulAdd, threePow_zero, addTerm_zero_left one_ne_zero,
     addTerm_zero_left hd]
   change Lt (oadd (oadd 0 (2 * d + 1) 0) 1 0) (oadd (oadd (oadd 0 1 0) 1 0) 1 0)
   rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
@@ -313,41 +311,58 @@ lemma isSentence_substNumerals {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 E
       (by rw [shift_qqExss hχ.isSemiformula.isUFormula, hχ.shift_eq])
   exact hX.subst hw hws
 
-/-- In a model of `𝗜𝚺₁` in which `ONote.fastGrowing (ONote.omegaTower n 1)` is total for `2 ≤ n`,
+/-- In a model of `𝗜𝚺₁` in which `ONote.fastGrowing (ONote.omegaTower n 1)` is total for `1 ≤ n`,
 a prenex `𝚺ᴬ₁` formula holds of `v` if `𝗜𝚺 n` proves its instance by the numerals of `v`.
 - [Fre15, Theorem 3.12] -/
-theorem models_of_provable_substNumerals_of_fastGrowing {n k : ℕ} (hn : 2 ≤ n)
+theorem models_of_provable_substNumerals_of_fastGrowing {n k : ℕ} (hn : 1 ≤ n)
     (htot : ∀ x : V, ∃ y, FastGrowing (⌜ONote.omegaTower n 1⌝ : V) x y)
     (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V)
     (h : Provable 𝗜𝚺n (substNumerals (⌜φ.val⌝ : V) v)) : V ⊧/v φ.val := by
   by_contra hV
-  obtain ⟨i, rfl⟩ : ∃ i, n = i + 2 := ⟨n - 2, by omega⟩
   obtain ⟨N, hN⟩ := exists_bound_allClosure_closure_of_peanoMinus
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 1)
   obtain ⟨d₀, hd₀s, hd₀⟩ := h
   obtain ⟨a, ha, hcf⟩ := Derivation.exists_cutFreeDerivable_ISigma hd₀
   obtain ⟨d, ⟨hds, hd⟩, hat⟩ := hcf.atomicCutFreeDerivable
-  obtain ⟨X, hX, hXa⟩ := exists_inductionEntrySet (i + 2) a
+  obtain ⟨X, hX, hXa⟩ := exists_inductionEntrySet n a
   set e : V := repeatVec (numeral 0) d with he
-  set p : V := cutElimination^[i] (cutEliminationZero (embedding d d e X ((i + 2 : ℕ) : V)))
-    with hpdef
-  have hemb : IsEmbeddingCondition d d e X ((i + 2 : ℕ) : V) := by
+  have hemb : IsEmbeddingCondition d d e X (n : V) := by
     have hne : ∀ j < len e, ∃ b ≤ d, e.[j] = numeral b := by
       intro j hj
       exact ⟨0, zero_le, nth_repeatVec _ _ (by simpa [he] using hj)⟩
     exact ⟨hd, hat, le_rfl, hne, by simp [he], hX⟩
-  have hp : IsProper p := by
+  obtain ⟨p, hp, hpc, hseq, hlt⟩ : ∃ p, IsProper p ∧ cutRank p ≤ 1 ∧
+      endSequent p = embeddingEndSequent d d e X ∧
+      Lt (ordinalTag p) (⌜ONote.omegaTower n 1⌝ : V) := by
+    obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
+    rcases i with (_ | i)
+    · have hd : (8 * d + 3 : V) ≠ 0 := by simp
+      use embedding d d e X ((0 + 1 : ℕ) : V), isProper_embedding.mpr hemb
+      use by simp [cutRank_embedding], endSequent_embedding _ _ _ _ _
+      rw [ordinalTag_embedding, embeddingOrdinal_of_le (by simp), omegaMulAdd_zero_left,
+        addTerm_zero_left hd, quote_omegaTower_one, Function.iterate_one,
+        lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
+      exact Or.inl (zero_lt (oadd_ne_zero _ _ _))
     have hlt : Lt (oadd (oadd 0 1 0) (2 * d + 1) 0 : V) (oadd (oadd 0 2 0) 1 0) := by
       rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
         lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
         coefficient_oadd _ _ one_ne_zero, coefficient_oadd _ _ two_ne_zero]
       exact Or.inl (Or.inr ⟨rfl, Or.inl one_lt_two⟩)
-    rw [hpdef, isProper_iterate_cutElimination, isProper_cutEliminationZero]
-    exact ⟨⟨accumulationRank_embedding _ _ _ _ _, by rwa [ordinalTag_embedding]⟩,
-      isProper_embedding.mpr hemb⟩
-  have hseq : endSequent p = embeddingEndSequent d d e X := by
-    rw [hpdef, endSequent_iterate_cutElimination, endSequent_cutEliminationZero,
-      endSequent_embedding]
+    have hc : (1 : V) < ((i + 1 + 1 : ℕ) : V) := by
+      exact_mod_cast (by omega : 1 < i + 1 + 1)
+    have he₂ : embeddingOrdinal d ((i + 1 + 1 : ℕ) : V) = oadd (oadd 0 1 0) (2 * d + 1) 0 := by
+      rw [embeddingOrdinal_of_not_le hc.not_ge, omegaMulAdd_of_ne_zero (by simp),
+        addTerm_zero_right]
+    use cutElimination^[i] (cutEliminationZero (embedding d d e X ((i + 1 + 1 : ℕ) : V)))
+    and_intros
+    · rw [isProper_iterate_cutElimination, isProper_cutEliminationZero]
+      exact ⟨⟨accumulationRank_embedding _ _ _ _ _, by rwa [ordinalTag_embedding, he₂]⟩,
+        isProper_embedding.mpr hemb⟩
+    · rw [cutRank_iterate_cutElimination, cutRank_cutEliminationZero, cutRank_embedding,
+        tsub_tsub, tsub_le_iff_right]
+      exact_mod_cast (by omega : i + 1 + 1 ≤ 1 + (1 + i))
+    · rw [endSequent_iterate_cutElimination, endSequent_cutEliminationZero, endSequent_embedding]
+    · exact lt_ordinalTag_iterate_cutElimination_embedding i hc d d e X
   have hcl : ∀ A ∈ endSequent p, A = natNotMem d ∨ A = nf (substNumerals (⌜φ.val⌝ : V) v) ∨
       ∃ m ≤ N, ∃ θ : ArithmeticSemisentence m, ℬ[<, ℒₒᵣ].Closure θ ∧
         V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence) ∧ A = nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
@@ -373,15 +388,12 @@ theorem models_of_provable_substNumerals_of_fastGrowing {n k : ℕ} (hn : 2 ≤ 
       obtain ⟨m, hm, θ, rfl, hθ⟩ := hN σ hσ
       exact Or.inr (Or.inr ⟨m, hm, θ, hθ, Semantics.ModelsSet.models _ hσ, rfl⟩)
     · exact absurd (hXa m Z hM hψ) hh
-  obtain ⟨K, hK⟩ := FastGrowing.total_of_lt (nf_quote_omegaTower_one (i + 2))
-    hp.nf_ordinalTag (lt_ordinalTag_iterate_cutElimination_embedding i d d e X _) htot
+  obtain ⟨K, hK⟩ := FastGrowing.total_of_lt (nf_quote_omegaTower_one n) hp.nf_ordinalTag hlt htot
     (threePow (natBound (endSequent p) + 1))
   apply not_isBadPair (j := N) p K
   and_intros
   · exact hp
-  · rw [hpdef, cutRank_iterate_cutElimination, cutRank_cutEliminationZero, cutRank_embedding,
-      tsub_tsub, tsub_le_iff_right]
-    exact_mod_cast (by omega : i + 2 ≤ 1 + (1 + i))
+  · exact hpc
   · intro A hA
     rcases hcl A hA with (rfl | rfl | ⟨m, hm, θ, hθ, -, rfl⟩)
     · exact isSigma1Formula_natNotMem d

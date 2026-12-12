@@ -58,7 +58,7 @@ end DirectTranslation
 /--
 A definitional equivalence, or synonymy, of `T` and `U`: interpretations of each in the other whose
 two composites are, up to provable equivalence, the identity translations.
-- [Mur24a, §5]
+- [Bou65]
 -/
 structure DefinitionalEquivalence {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
     (U : Theory L₂) [𝗘𝗤 _ ⪯ U] extends T ⋈ U where

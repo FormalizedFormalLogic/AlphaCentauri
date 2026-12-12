@@ -75,7 +75,11 @@ descriptive slug and open the pull request directly; the PR is the record.
 - **Cite the source.** Every non-trivial definition and theorem carries, at the end of its
   docstring, the reference it formalizes, one line per key: `- [HP98, Theorem I.1.5]`,
   `- [Lin97, Theorem 2.3]`. A key appears once per docstring; several results from the same
-  reference share its line: `- [Bek99, §3, Lemma 4.3]`. If none exists, omit the docstring unless a concise
+  reference share its line: `- [Bek99, §3, Lemma 4.3]`. The reference is the paper that
+  introduced the result, or, at the least, the textbook or paper whose proof the formalization
+  follows. Never cite at second hand: a survey, thesis or later paper that restates a result, or
+  credits it to someone else, is a pointer to the source, not the source. Follow the pointer, and
+  cite what it points to only after reading it. If none exists, omit the docstring unless a concise
   statement-level explanation is useful; never add prose merely to say that a result is routine
   or has no source.
 - **Keep docstrings informative, not redundant.** A docstring may state only what its declaration

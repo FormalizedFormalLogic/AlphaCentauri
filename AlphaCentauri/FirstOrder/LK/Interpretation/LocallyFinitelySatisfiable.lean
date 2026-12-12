@@ -20,8 +20,7 @@ variable {L : Language} {T : Theory L}
 
 /--
 `T` is locally finitely satisfiable: every finite subset of `T` has a finite model.
-- [Hor11, §3]
-- [Hor12, §1]
+- [Vis14a, §3]
 -/
 def LocallyFinitelySatisfiable (T : Theory L) : Prop := ∀ F ⊆ T, F.Finite → F.HasFiniteModel
 
@@ -44,7 +43,7 @@ include π
 
 /--
 A finitely axiomatizable theory interpreted in `T` is interpreted in a finite subset of `T`.
-- [Hor11, §3, Proposition 3.2]
+- [Sve08, §2]
 -/
 lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
     ∃ F ⊆ T, F.Finite ∧ ∃ _ : 𝗘𝗤 L₁ ⪯ F, Nonempty (F ⊳ U) := by
@@ -90,7 +89,6 @@ lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
 /--
 A finitely axiomatizable theory interpreted in a locally finitely satisfiable theory has a finite
 model.
-- [Hor11, §3, Proposition 3.2]
 -/
 lemma hasFiniteModel (hT : T.LocallyFinitelySatisfiable) (hU : FiniteAxiomatizable U) :
     U.HasFiniteModel := by
@@ -102,7 +100,6 @@ lemma hasFiniteModel (hT : T.LocallyFinitelySatisfiable) (hU : FiniteAxiomatizab
 
 /--
 A theory interpreted in a locally finitely satisfiable theory is locally finitely satisfiable.
-- [Hor11, §3, Theorem 3.3]
 -/
 theorem locallyFinitelySatisfiable (hT : T.LocallyFinitelySatisfiable) :
     U.LocallyFinitelySatisfiable := by
@@ -114,7 +111,7 @@ omit π in
 /--
 A locally finitely satisfiable theory interprets no finitely axiomatizable theory without finite
 models.
-- [Hor11, §3, Proposition 3.2]
+- [Sve08, §2]
 -/
 theorem notInterprets_of_not_hasFiniteModel (hT : T.LocallyFinitelySatisfiable)
     (hU : FiniteAxiomatizable U) (h : ¬U.HasFiniteModel) : T ⋫ U :=

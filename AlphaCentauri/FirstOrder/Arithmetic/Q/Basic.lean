@@ -27,7 +27,6 @@ noncomputable instance delta1 : 𝗤.Δ₁ := Theory.Δ₁.ofFinite _ finite
 
 /--
 `𝗤` has no finite models.
-- [Hor11, §3, Proposition 3.2]
 -/
 lemma not_hasFiniteModel : ¬(𝗤 : ArithmeticTheory).HasFiniteModel := by
   intro h
@@ -42,7 +41,7 @@ end RobinsonQ
 
 /--
 `𝗤` is essentially undecidable.
-- [Sve08, §2]
+- [TMR53]
 -/
 instance : Entailment.EssentiallyUndecidable 𝗤 fun _ ↦ True := .of_weakerThan 𝗥₀ 𝗤
 

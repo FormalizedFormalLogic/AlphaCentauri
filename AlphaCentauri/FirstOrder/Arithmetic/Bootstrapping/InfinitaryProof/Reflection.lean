@@ -304,7 +304,6 @@ lemma lt_quote_omegaTower_iterate (k : ℕ) (d : V) :
     lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
   exact Or.inl (Or.inl (zero_lt (oadd_ne_zero _ _ _)))
 
-
 end CutElimination
 
 /-! ## Inversion of universal blocks -/
@@ -382,7 +381,9 @@ lemma PreProof.exists_isProper_inversion_qqAlls {M : V} :
     rw [endSequent_inversionAll, mem_bitInsert_iff, mem_bitInsert_iff, mem_bitRemove_iff,
       hinst] at hA₁
     rcases hA₁ with (rfl | rfl | ⟨hne', hA₁⟩)
-    · exact Or.inr (Or.inl ⟨a, haM, rfl⟩)
+    · right
+      left
+      use a, haM
     · exact absurd rfl hne
     · rw [e]
       exact Or.inr (Or.inr ⟨hA₁, hne'⟩)
@@ -457,7 +458,7 @@ private lemma exists_isProper_of_provable {n : ℕ} (hn : 1 ≤ n) {D : V}
     ∃ N : ℕ, ∃ d p : V, IsProper p ∧ cutRank p ≤ 1 ∧
       ((n = 1 ∧ ordinalTag p = oadd 0 (8 * d + 3) 0) ∨ ∃ i : ℕ, n = i + 2 ∧
         ordinalTag p = (fun x ↦ oadd x 1 0)^[i] (oadd (oadd 0 (2 * d + 1) 0) 1 0)) ∧
-      ∀ A ∈ endSequent p, A = natNotMem d ∨ A = nf D ∨
+      ∀ A ∈ endSequent p, (∃ a ≤ d, A = natNotMem a) ∨ A = nf D ∨
         ∃ m ≤ N, ∃ θ : ArithmeticSemisentence m, ℬ[<, ℒₒᵣ].Closure θ ∧
           V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence) ∧ A = nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
   obtain ⟨N, hN⟩ := exists_bound_allClosure_closure_of_peanoMinus
@@ -470,7 +471,7 @@ private lemma exists_isProper_of_provable {n : ℕ} (hn : 1 ≤ n) {D : V}
   have hemb : IsEmbeddingCondition d d e X (n : V) := by
     have hne : ∀ j < len e, ∃ b ≤ d, e.[j] = numeral b := by
       intro j hj
-      exact ⟨0, zero_le, nth_repeatVec _ _ (by simpa [he] using hj)⟩
+      use 0, zero_le, nth_repeatVec _ _ (by simpa [he] using hj)
     exact ⟨hd, hat, le_rfl, hne, by simp [he], hX⟩
   obtain ⟨p, hp, hpc, hseq, htag⟩ : ∃ p, IsProper p ∧ cutRank p ≤ 1 ∧
       endSequent p = embeddingEndSequent d d e X ∧
@@ -504,12 +505,14 @@ private lemma exists_isProper_of_provable {n : ℕ} (hn : 1 ≤ n) {D : V}
         tsub_tsub, tsub_le_iff_right]
       exact_mod_cast (by omega : i + 1 + 1 ≤ 1 + (1 + i))
     · rw [endSequent_iterate_cutElimination, endSequent_cutEliminationZero, endSequent_embedding]
-    · exact Or.inr ⟨i, rfl, ordinalTag_iterate_cutElimination_embedding i hc d d e X⟩
+    · right
+      use i, rfl, ordinalTag_iterate_cutElimination_embedding i hc d d e X
   use N, d, p, hp, hpc, htag
   intro A hA
   rw [hseq, mem_embeddingEndSequent_iff] at hA
   rcases hA with (rfl | ⟨ψ, hψ, rfl⟩)
-  · exact Or.inl rfl
+  · left
+    use d, le_rfl
   rw [hds, mem_cup_iff, hd₀s, mem_singleton_iff] at hψ
   have hψs : (ℒₒᵣ).IsSentence ψ := by
     rcases hψ with (rfl | hψ)
@@ -519,19 +522,22 @@ private lemma exists_isProper_of_provable {n : ℕ} (hn : 1 ≤ n) {D : V}
   rw [embeddedFormula, hψs.fvSubst_eq_self]
   unfold hide
   split_ifs with hh
-  · exact Or.inl rfl
+  · left
+    use d, le_rfl
   rcases hψ with (rfl | hψ)
   · exact Or.inr (Or.inl rfl)
   obtain ⟨q₀, q, hq, rfl⟩ := ha ψ hψ
   rcases hq.2 with (⟨hq₀, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩)
   · obtain ⟨σ, hσ, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff _).mp hq₀
     obtain ⟨m, hm, θ, rfl, hθ⟩ := hN σ hσ
-    exact Or.inr (Or.inr ⟨m, hm, θ, hθ, Semantics.ModelsSet.models _ hσ, rfl⟩)
+    right
+    right
+    use m, hm, θ, hθ, Semantics.ModelsSet.models _ hσ
   · exact absurd (hXa m Z hM hψ) hh
 
 /-- A `𝚺ᴬ₁` formula `B` is true at `K` if it is the only formula that can be true at `K` in the
-end-sequent of a proper proof of cut rank `≤ 1` whose ordinal tag `F` maps the bound of the
-end-sequent to `K`. -/
+end-sequent of a proper proof `p` of cut rank `≤ 1` with
+`FastGrowing (ordinalTag p) (threePow (natBound (endSequent p) + 1)) K`. -/
 private lemma isTrueFormulaAt_of_isProper {N : ℕ} {p K B M : V} (hp : IsProper p)
     (hpc : cutRank p ≤ 1)
     (hK : FastGrowing (ordinalTag p) (threePow (natBound (endSequent p) + 1)) K)
@@ -573,23 +579,17 @@ theorem models_of_provable_substNumerals_of_fastGrowing {n k : ℕ} (hn : 1 ≤ 
       exact Or.inl (zero_lt (oadd_ne_zero _ _ _))
     · rw [ht]
       exact lt_quote_omegaTower_iterate i d
-  obtain ⟨K, hK⟩ := FastGrowing.total_of_lt (nf_quote_omegaTower_one n) hp.nf_ordinalTag hlt htot
+  have hnf : NF (⌜ONote.omegaTower n 1⌝ : V) := by
+    rw [quote_omegaTower_one]
+    exact nf_iterate_oadd nf_one n
+  obtain ⟨K, hK⟩ := FastGrowing.total_of_lt hnf hp.nf_ordinalTag hlt htot
     (threePow (natBound (endSequent p) + 1))
-  have hcl' : ∀ A ∈ endSequent p, (∃ a ≤ d, A = natNotMem a) ∨
-      A = nf (substNumerals (⌜φ.val⌝ : V) v) ∨
-      ∃ m ≤ N, ∃ θ : ArithmeticSemisentence m, ℬ[<, ℒₒᵣ].Closure θ ∧
-        V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence) ∧ A = nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
-    intro A hA
-    rcases hcl A hA with (rfl | h | h)
-    · exact Or.inl ⟨d, le_rfl, rfl⟩
-    · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr h)
   exact models_of_isTrueFormulaAt_nf_substNumerals φ v
-    (isTrueFormulaAt_of_isProper hp hpc hK (isSigma1Formula_nf_substNumerals φ v) hcl')
+    (isTrueFormulaAt_of_isProper hp hpc hK (isSigma1Formula_nf_substNumerals φ v) hcl)
 
 /-- A proof in `𝗜𝚺 n` of the universal closure of a prenex `𝚺ᴬ₁` formula `∃ x, ∃ y, ρ` for
-`1 ≤ n` gives `d` and an ordinal `β` such that the witness `x` at `v` is below any value of `F_β`
-at `threePow (d + ∑ i, v i + 2)`. -/
+`1 ≤ n` gives `d` and an ordinal `β` such that the witness `x` at `v` is below every `K` with
+`FastGrowing β (threePow (d + ∑ i, v i + 1 + 1)) K`. -/
 private lemma exists_lt_of_provable_allClosure {n k : ℕ} (hn : 1 ≤ n)
     (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (hφ : ∃ ρ, φ.sigmaInv.val = ∃¹ ρ)
     (h : Provable 𝗜𝚺n (⌜∀¹* φ.val⌝ : V)) :
@@ -603,14 +603,14 @@ private lemma exists_lt_of_provable_allClosure {n k : ℕ} (hn : 1 ≤ n)
   intro v K hK
   set M := d + ∑ i, v i
   have hdM : d ≤ M := le_self_add
-  have hvM : ∀ i, v i ≤ M := fun i ↦
+  have hvM (i : Fin k) : v i ≤ M :=
     le_add_left (Finset.single_le_sum (fun _ _ ↦ zero_le) (Finset.mem_univ i))
   obtain ⟨hw, -, -, -, -⟩ := substNumerals_eq φ v
   have hM : ∀ i < (k : V), ∃ a ≤ M, (matrixToVec fun i ↦ numeral (v i)).[i] = numeral a := by
     intro i hi
     obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hi
     have hj : j < k := by exact_mod_cast hi
-    exact ⟨v ⟨j, hj⟩, hvM _, matrixToVec_nth (fun i : Fin k ↦ numeral (v i)) ⟨j, hj⟩⟩
+    use v ⟨j, hj⟩, hvM _, matrixToVec_nth (fun i : Fin k ↦ numeral (v i)) ⟨j, hj⟩
   have hχ : (ℒₒᵣ).IsSemisentence (0 + (k : V)) (⌜φ.val⌝ : V) := by
     simpa using Language.IsSemisentence.quote (V := V) φ.val
   obtain ⟨p', hp', hc, ho', hcl'⟩ := PreProof.exists_isProper_inversion_qqAlls k hχ
@@ -631,8 +631,9 @@ private lemma exists_lt_of_provable_allClosure {n k : ℕ} (hn : 1 ≤ n)
     · exact Or.inr (Or.inl h)
     · exact Or.inl h
     rw [htop] at hne
-    rcases hcl A hA with (rfl | rfl | h)
-    · exact Or.inl ⟨d, hdM, rfl⟩
+    rcases hcl A hA with (⟨a, ha, rfl⟩ | rfl | h)
+    · left
+      use a, ha.trans hdM
     · exact absurd rfl hne
     · exact Or.inr (Or.inr h)
   have hbound : natBound (endSequent p') ≤ M + 1 := by
@@ -652,7 +653,7 @@ private lemma exists_lt_of_provable_allClosure {n k : ℕ} (hn : 1 ≤ n)
     (threePow_le_threePow (add_le_add hbound le_rfl)) hK
   obtain ⟨a, haK, ha⟩ := exists_lt_models_of_isTrueFormulaAt_nf_substNumerals φ hφ v
     (isTrueFormulaAt_of_isProper hp' hpc hK' (isSigma1Formula_nf_substNumerals φ v) hcl'')
-  exact ⟨a, lt_of_lt_of_le haK hK'K, ha⟩
+  use a, lt_of_lt_of_le haK hK'K
 
 /-- If `𝗜𝚺 n` proves the universal closure of a prenex `𝚺ᴬ₁` formula `∃ x, ∃ y, ρ` for `1 ≤ n`,
 then its witness `x` at `v` is bounded by `ONote.fastGrowing o (3 ^ (c + ∑ i, v i))` for some
@@ -697,8 +698,7 @@ theorem exists_fastGrowing_bound_of_provable {n k : ℕ} (hn : 1 ≤ n)
       (ONote.fastGrowing o (3 ^ (d + 2 + ∑ i, v i))) := by
     rw [hthree, show d + ∑ i, v i + 1 + 1 = d + 2 + ∑ i, v i by omega]
     simpa using hK
-  obtain ⟨a, ha, hmod⟩ := H v _ hK'
-  exact ⟨a, ha, hmod⟩
+  exact H v _ hK'
 
 end Reflection
 

@@ -29,10 +29,6 @@ lemma quote_omegaTower_one (c : ℕ) :
   rw [quote_omegaTower, show (1 : ONote) = ONote.oadd 0 1 0 from rfl, quote_oadd]
   simp
 
-lemma nf_quote_omegaTower_one (c : ℕ) : NF (⌜ONote.omegaTower c 1⌝ : V) := by
-  rw [quote_omegaTower_one]
-  exact nf_iterate_oadd nf_one c
-
 /-- `P` is progressive: it holds at `γ` whenever `γ = 0` or `P` holds at every member of the
 fundamental sequence of `γ`. -/
 def Progressive (P : V → Prop) : Prop :=

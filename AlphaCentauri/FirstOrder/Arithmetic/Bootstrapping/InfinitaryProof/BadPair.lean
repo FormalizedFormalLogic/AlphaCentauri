@@ -53,7 +53,8 @@ lemma IsExistsBlock.succ (h : IsExistsBlock j A) : IsExistsBlock (j + 1) A := by
   | succ j ih =>
     rcases h with (h | ⟨B, hB, rfl, h⟩)
     · exact Or.inl h
-    · exact Or.inr ⟨B, hB, rfl, ih h⟩
+    · right
+      use B, hB, rfl, ih h
 
 lemma IsExistsBlock.mono {j' : ℕ} (h : IsExistsBlock j A) (hj : j ≤ j') : IsExistsBlock j' A := by
   induction j' generalizing j A with
@@ -66,7 +67,8 @@ lemma IsExistsBlock.mono {j' : ℕ} (h : IsExistsBlock j A) (hj : j ≤ j') : Is
     | succ j =>
       rcases h with (h | ⟨B, hB, rfl, h⟩)
       · exact Or.inl h
-      · exact Or.inr ⟨B, hB, rfl, ih h (Nat.le_of_succ_le_succ hj)⟩
+      · right
+        use B, hB, rfl, ih h (Nat.le_of_succ_le_succ hj)
 
 lemma IsExistsBlock.nf_subst {k w : V} (h : IsExistsBlock j A) (hA : IsSemiformula ℒₒᵣ n A)
     (hw : IsSemitermVec ℒₒᵣ n k w) : IsExistsBlock j (nf (subst ℒₒᵣ w A)) := by
@@ -225,12 +227,14 @@ lemma IsTrueFormulaAt.mono (h : IsTrueFormulaAt j K A) (hK : K ≤ K') :
   induction j generalizing A with
   | zero =>
     rcases h with (⟨n, hn, rfl, h⟩ | h)
-    · exact Or.inl ⟨n, hn, rfl, lt_of_lt_of_le h hK⟩
+    · left
+      use n, hn, rfl, lt_of_lt_of_le h hK
     · exact Or.inr h
   | succ j ih =>
     rcases h with (h | ⟨B, hB, rfl, m, hm, h, ht⟩)
     · exact Or.inl (ih h)
-    · exact Or.inr ⟨B, hB, rfl, m, lt_of_lt_of_le hm hK, lt_of_lt_of_le h hK, ih ht⟩
+    · right
+      use B, hB, rfl, m, lt_of_lt_of_le hm hK, lt_of_lt_of_le h hK, ih ht
 
 lemma not_isTrueFormulaAt_natNotMem (j : ℕ) (K n : V) : ¬IsTrueFormulaAt j K (natNotMem n) := by
   induction j with
@@ -290,8 +294,9 @@ lemma IsTrueFormulaAt.of_isExistsBlock {j' : ℕ} (h : IsTrueFormulaAt j' K A)
     | succ j' ih' =>
       rcases h with (h | ⟨-, -, -, m, hm, h3, ht⟩)
       · exact ih' h
-      · exact Or.inr ⟨B, by simp, rfl, m, hm, h3,
-          ih ht (isSentence_allInstance_exs hBs m) (isExistsBlock_allInstance hB hBs m)⟩
+      · right
+        use B, by simp, rfl, m, hm, h3,
+          ih ht (isSentence_allInstance_exs hBs m) (isExistsBlock_allInstance hB hBs m)
 
 lemma IsTrueFormulaAt.exists_allInstance (h : IsTrueFormulaAt j K A) (hb : ¬IsBounded A)
     (hn : ∀ n, A ≠ natMem n) :
@@ -304,8 +309,8 @@ lemma IsTrueFormulaAt.exists_allInstance (h : IsTrueFormulaAt j K A) (hb : ¬IsB
   | succ j ih =>
     rcases h with (h | ⟨-, -, -, m, hm, h3, ht⟩)
     · obtain ⟨m, hm, h3, ht⟩ := ih h
-      exact ⟨m, hm, h3, Or.inl ht⟩
-    · exact ⟨m, hm, h3, Or.inl ht⟩
+      use m, hm, h3, Or.inl ht
+    · use m, hm, h3, Or.inl ht
 
 lemma IsTrueFormulaAt.exists_allInstance_exs (h : IsTrueFormulaAt j K (^∃ B))
     (hs : (ℒₒᵣ).IsSentence (^∃ B)) : ∃ m, IsTrueFormulaAt j K (allInstance (^∃ B) m) := by
@@ -313,13 +318,14 @@ lemma IsTrueFormulaAt.exists_allInstance_exs (h : IsTrueFormulaAt j K (^∃ B))
   · have hB : (ℒₒᵣ).IsSemisentence 1 B := by
       simpa using Language.IsSemisentence.exs_iff.mp hs
     obtain ⟨m, ht⟩ := exists_boundedTrue_allInstance_exs hs hb (h.boundedTrue hs hb)
-    exact ⟨m, IsTrueFormulaAt.of_zero
-      (Or.inr ⟨isBounded_allInstance hB (IsBounded.matrix_of_exs hb) m, ht⟩) j⟩
+    use m
+    exact IsTrueFormulaAt.of_zero
+      (Or.inr ⟨isBounded_allInstance hB (IsBounded.matrix_of_exs hb) m, ht⟩) j
   · have hn : ∀ n, ^∃ B ≠ natMem n := by
       intro n
       exact (exs_ne_natMem B n).1
     obtain ⟨m, -, -, ht⟩ := h.exists_allInstance hb hn
-    exact ⟨m, ht⟩
+    use m, ht
 
 lemma not_isTrueFormulaAt_of_isBounded (hs : IsSequentFormula A) (hb : IsBounded A)
     (hf : ¬BoundedTrue A) (j : ℕ) (K : V) : ¬IsTrueFormulaAt j K A := by
@@ -358,14 +364,15 @@ instance IsTrueAt.definable (j : ℕ) : 𝚫ᴬ₁-Relation (IsTrueAt j : V → 
 - [Fre15, Lemma 3.3] -/
 lemma IsTrueAt.mono (h : IsTrueAt j K Γ) (hK : K ≤ K') (hΓ : Γ ⊆ Δ) : IsTrueAt j K' Δ := by
   obtain ⟨A, hA, h⟩ := h
-  exact ⟨A, hΓ hA, h.mono hK⟩
+  use A, hΓ hA, h.mono hK
 
 lemma IsTrueAt.of_subset_insert (h : IsTrueAt j K Γ) (hΓ : Γ ⊆ insert A Δ) :
     IsTrueFormulaAt (j + 1) K A ∨ IsTrueAt j K Δ := by
   obtain ⟨C, hC, h⟩ := h
   rcases mem_bitInsert_iff.mp (hΓ hC) with (rfl | hC)
   · exact Or.inl h
-  · exact Or.inr ⟨C, hC, h⟩
+  · right
+    use C, hC, h
 
 lemma IsSigma1Formula.of_isBounded (h : IsSequentFormula A) (hb : IsBounded A) :
     IsSigma1Formula j A :=
@@ -483,9 +490,9 @@ namespace PreProof
 
 variable {p q z X k : V}
 
-/-- `(p, K)` is a bad pair: `p` is a proper pre-proof of cut rank at most `1` whose end-sequent is a
-`𝚺ᴬ₁` sequent not true with bound
-`K = F_(ordinalTag p) (threePow (natBound (endSequent p) + 1))`.
+/-- `(p, K)` is a bad pair: `p` is a proper pre-proof of cut rank at most `1` with
+`FastGrowing (ordinalTag p) (threePow (natBound (endSequent p) + 1)) K` whose end-sequent is a
+`𝚺ᴬ₁` sequent not true with bound `K`.
 - [Fre15, Definition 3.4] -/
 def IsBadPair (j : ℕ) (p K : V) : Prop :=
   IsProper p ∧ cutRank p ≤ 1 ∧ IsSigma1Sequent j (endSequent p) ∧
@@ -687,7 +694,7 @@ private lemma IsBadPair.false_of_axiomLeaf (h : IsBadPair j p K)
   have hkk : k ≤ k * k := le_mul_of_one_le_left zero_le hk
   apply hF
   rcases he.1 hr with (⟨A, hA, hb, ht⟩ | ⟨m, hm, hA⟩ | ⟨m, -, n, -, hm, hn, hA⟩)
-  · exact ⟨A, hA, IsTrueFormulaAt.of_zero (Or.inr ⟨hb, ht⟩) _⟩
+  · use A, hA, IsTrueFormulaAt.of_zero (Or.inr ⟨hb, ht⟩) _
   · exact ⟨_, hA, isTrueFormulaAt_natMem_iff.mpr
       (hK' m (hm.trans (le_add_self.trans le_self_add)))⟩
   · have hm' := le_natBound hm
@@ -803,7 +810,8 @@ private lemma IsBadPair.exists_of_existential (h : IsBadPair j p K)
           exact not_boundedTrue_allInstance_exs hs hb hf m hIt
         exact IsTrueFormulaAt.of_zero (Or.inr ⟨hb, hAt⟩) _
       · have hIt := ht.of_isExistsBlock hIs (isExistsBlock_allInstance hb hB m)
-        exact Or.inr ⟨B, by simp, rfl, m, hmz.trans hzK, hm.trans hzK, hIt.mono (hK'.trans hzK.le)⟩
+        right
+        use B, by simp, rfl, m, hmz.trans hzK, hm.trans hzK, hIt.mono (hK'.trans hzK.le)
   · apply exists_isBadPair_of_subset_insert h hzk hbz hq₀ (hc₀.2.trans h.2.1) hE₀
       (isSigma1Formula_natMem m)
     · intro n e

@@ -146,7 +146,7 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
     have haB : a < B v := lt_of_lt_of_le ha (ONote.fastGrowing_monotone o (by
       rw [pow_mul]
       exact Nat.pow_le_pow_left (by norm_num) _))
-    exact ⟨y, hy.trans haB, w, hw.trans haB, hθw⟩
+    use y, hy.trans haB, w, hw.trans haB, hθw
   apply Nat.ElementaryClosure.of_graph hB
     (.ite_exists_lt (.comp hB fun i ↦ .proj i.succ) (elementaryClosure_ite_evalb hθ))
   · intro v y
@@ -158,7 +158,7 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
     · rintro rfl
       obtain ⟨y, -, w, hw, hθw⟩ := hex v
       obtain rfl := hgraph v y w hθw
-      exact ⟨w, hw, hθw⟩
+      use w, hw, hθw
   · intro v
     obtain ⟨y, hy, w, -, hθw⟩ := hex v
     rwa [← hgraph v y w hθw]

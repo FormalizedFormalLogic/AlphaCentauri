@@ -1067,6 +1067,232 @@ lemma lt_addTerm_zero (hα : NF α) (hk : k ≠ 0) : Lt α (addTerm α 0 k) := b
     rw [stepDown_addTerm_succ hα] at h
     exact ih.trans h.2
 
+/-! ## The ordinals `ω * p + q` -/
+
+/-- The code of `ω * p + q`. -/
+noncomputable def omegaMulAdd (p q : V) : V := addTerm (addTerm 0 (oadd 0 1 0) p) 0 q
+
+instance omegaMulAdd_definable : 𝚺ᴬ₁-Function₂ (omegaMulAdd : V → V → V) := by
+  unfold omegaMulAdd
+  definability
+
+@[simp]
+lemma omegaMulAdd_zero_left (q : V) : omegaMulAdd 0 q = addTerm 0 0 q := by simp [omegaMulAdd]
+
+lemma omegaMulAdd_of_ne_zero (hp : p ≠ 0) (q : V) :
+    omegaMulAdd p q = oadd (oadd 0 1 0) p (addTerm 0 0 q) := by
+  unfold omegaMulAdd
+  rw [addTerm_zero_left hp]
+  rcases eq_or_ne q 0 with (rfl | hq)
+  · simp
+  · rw [addTerm_of_exponent_ne hq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) (by simp),
+      addTerm_zero_left hq, coefficient_oadd _ _ hp, exponent_oadd]
+
+/-- The coefficient `p` of `ω` in a code of `ω * p + q`. -/
+noncomputable def omegaCoefficient (α : V) : V := if exponent α = 0 then 0 else coefficient α
+
+def _root_.FFL.FirstOrder.Arithmetic.omegaCoefficientDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “y α. ∃ e, !exponentDef e α ∧ ((e = 0 ∧ y = 0) ∨ (e ≠ 0 ∧ !coefficientDef y α))”
+
+instance omegaCoefficient_defined :
+    𝚺ᴬ₁-Function₁ (omegaCoefficient : V → V) via omegaCoefficientDef := .mk fun v ↦ by
+  unfold omegaCoefficientDef omegaCoefficient
+  by_cases h : exponent (v 1) = 0 <;> simp [h]
+
+instance omegaCoefficient_definable : 𝚺ᴬ₁-Function₁ (omegaCoefficient : V → V) :=
+  omegaCoefficient_defined.to_definable
+
+/-- The finite part `q` of a code of `ω * p + q`. -/
+noncomputable def finitePart (α : V) : V :=
+  if α = 0 then 0
+  else if exponent α = 0 then coefficient α
+  else if tail α = 0 then 0
+  else coefficient (tail α)
+
+def _root_.FFL.FirstOrder.Arithmetic.finitePartDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “y α. (α = 0 ∧ y = 0) ∨ (α ≠ 0 ∧ ∃ e, !exponentDef e α ∧ ∃ t, !tailDef t α ∧
+    ((e = 0 ∧ !coefficientDef y α) ∨ (e ≠ 0 ∧ t = 0 ∧ y = 0) ∨
+      (e ≠ 0 ∧ t ≠ 0 ∧ !coefficientDef y t)))”
+
+instance finitePart_defined : 𝚺ᴬ₁-Function₁ (finitePart : V → V) via finitePartDef := .mk fun v ↦ by
+  unfold finitePartDef finitePart
+  by_cases h : v 1 = 0
+  · simp [h]
+  by_cases he : exponent (v 1) = 0
+  · simp [h, he]
+  by_cases ht : tail (v 1) = 0 <;> simp [h, he, ht]
+
+instance finitePart_definable : 𝚺ᴬ₁-Function₁ (finitePart : V → V) :=
+  finitePart_defined.to_definable
+
+@[simp]
+lemma omegaCoefficient_omegaMulAdd (p q : V) : omegaCoefficient (omegaMulAdd p q) = p := by
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · rcases eq_or_ne q 0 with (rfl | hq)
+    · simp [omegaCoefficient, exponent_zero]
+    · simp [omegaCoefficient, addTerm_zero_left hq]
+  · simp [omegaCoefficient, omegaMulAdd_of_ne_zero hp, coefficient_oadd _ _ hp]
+
+@[simp]
+lemma finitePart_omegaMulAdd (p q : V) : finitePart (omegaMulAdd p q) = q := by
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · rcases eq_or_ne q 0 with (rfl | hq)
+    · simp [finitePart]
+    · simp [finitePart, addTerm_zero_left hq, coefficient_oadd _ _ hq]
+  · rcases eq_or_ne q 0 with (rfl | hq)
+    · simp [finitePart, omegaMulAdd_of_ne_zero hp]
+    · simp [finitePart, omegaMulAdd_of_ne_zero hp, addTerm_zero_left hq, coefficient_oadd _ _ hq]
+
+lemma stepDown_omegaMulAdd_zero (p n : V) :
+    stepDown n (omegaMulAdd (p + 1) 0) = omegaMulAdd p (n + 1) := by
+  have h := stepDown_oadd_addTerm_succ (nf_zero (V := V)) (k := p + 1) (by simp) 0 n
+  rw [zero_add, addTerm_zero_left one_ne_zero, addTerm_zero_right] at h
+  rw [omegaMulAdd, addTerm_zero_right, addTerm_zero_left (by simp), h]
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · simp [oaddPred_one, addTerm_zero_left]
+  · rw [oaddPred_of_ne_one (by simpa using hp), add_tsub_cancel_right, omegaMulAdd_of_ne_zero hp,
+      addTerm_zero_left (by simp)]
+
+lemma nf_omegaMulAdd (p q : V) : NF (omegaMulAdd p q) :=
+  nf_addTerm_zero (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q
+
+lemma omegaMulAdd_add_one (p q : V) : addTerm (omegaMulAdd p q) 0 1 = omegaMulAdd p (q + 1) := by
+  simp [omegaMulAdd, addTerm_add_one]
+
+lemma omegaMulAdd_zero_addTerm (p k : V) : addTerm (omegaMulAdd p 0) 0 k = omegaMulAdd p k := by
+  simp [omegaMulAdd, addTerm_zero_right]
+
+lemma omegaMulAdd_addTerm (p q k : V) : addTerm (omegaMulAdd p q) 0 k = omegaMulAdd p (q + k) := by
+  simp [omegaMulAdd, addTerm_addTerm]
+
+lemma one_lt_omegaMulAdd {p q : V} (h : p ≠ 0 ∨ 1 < q) : Lt (oadd 0 1 0) (omegaMulAdd p q) := by
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · have h₁ : 1 < q := by simpa using h
+    have hq : q ≠ 0 := by
+      rintro rfl
+      simp at h₁
+    rw [omegaMulAdd_zero_left, addTerm_zero_left hq,
+      lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    simpa [coefficient_oadd _ _ hq] using h₁
+  · rw [omegaMulAdd_of_ne_zero hp, lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    simp [zero_lt (oadd_ne_zero (0 : V) 1 0)]
+
+lemma stepDown_omegaMulAdd_succ (p q n : V) :
+    stepDown n (omegaMulAdd p (q + 1)) = omegaMulAdd p q :=
+  stepDown_addTerm_succ (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q n
+
+lemma stepDownIterate_omegaMulAdd_add (p q i : V) :
+    stepDownIterate 0 (omegaMulAdd p (q + i)) i = omegaMulAdd p q := by
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ i ih =>
+    rw [add_comm i 1, stepDownIterate_add, stepDownIterate_one,
+      show q + (1 + i) = q + i + 1 by grind, stepDown_omegaMulAdd_succ, ih]
+
+lemma stepDownIterate_omegaMulAdd_zero (p k : V) :
+    stepDownIterate 0 (omegaMulAdd (p + k) 0) (2 * k) = omegaMulAdd p 0 := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih =>
+    have h2 : stepDownIterate 0 (omegaMulAdd (p + k + 1) 0) 2 = omegaMulAdd (p + k) 0 := by
+      rw [show (2 : V) = 1 + 1 by grind, stepDownIterate_add, stepDownIterate_one,
+        stepDownIterate_one, stepDown_omegaMulAdd_zero, show (0 : V) + 1 = 0 + 1 from rfl,
+        stepDown_omegaMulAdd_succ]
+    rw [show 2 * (k + 1) = 2 + 2 * k by grind, stepDownIterate_add, ← add_assoc, h2, ih]
+
+/-- The code of `3 ^ α` for a code `α` of `ω * p + q`, namely `ω ^ p * 3 ^ q`.
+- [Fre15, Lemma 2.3] -/
+noncomputable def ordinalThreePow (α : V) : V :=
+  addTerm 0 (addTerm 0 0 (omegaCoefficient α)) (threePow (finitePart α))
+
+instance ordinalThreePow_definable : 𝚺ᴬ₁-Function₁ (ordinalThreePow : V → V) := by
+  unfold ordinalThreePow
+  definability
+
+@[simp]
+lemma ordinalThreePow_omegaMulAdd (p q : V) :
+    ordinalThreePow (omegaMulAdd p q) = addTerm 0 (addTerm 0 0 p) (threePow q) := by
+  simp [ordinalThreePow]
+
+lemma eq_zero_of_lt_one (h : Lt α (oadd 0 1 0)) : α = 0 := by
+  by_contra hα
+  rcases (lt_iff hα (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
+  · simp [exponent_oadd] at h
+  · rw [coefficient_oadd _ _ one_ne_zero] at h
+    exact absurd (pos_iff_one_le.mp (coefficient_pos α)) (not_le.mpr h)
+  · simp [tail_oadd] at h
+
+lemma NF.eq_oadd_of_exponent_eq_zero (hα : NF α) (h₀ : α ≠ 0) (he : exponent α = 0) :
+    α = oadd 0 (coefficient α) 0 := by
+  have ht : tail α = 0 := by
+    simpa [he] using ((nf_iff h₀).mp hα).2.2
+  conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he, ht]
+
+/-- A normal form below `ω ^ 2` is a code of `ω * p + q`. -/
+lemma NF.eq_omegaMulAdd (hα : NF α) (h : Lt α (oadd (oadd 0 2 0) 1 0)) :
+    α = omegaMulAdd (omegaCoefficient α) (finitePart α) := by
+  rcases eq_or_ne α 0 with (rfl | h₀)
+  · simp [omegaCoefficient, finitePart, exponent_zero]
+  have hc : coefficient α ≠ 0 := (coefficient_pos α).ne'
+  rcases eq_or_ne (exponent α) 0 with (he | he)
+  · rw [omegaCoefficient, finitePart, ite_eq_left he, ite_eq_right h₀, ite_eq_left he,
+      omegaMulAdd_zero_left, addTerm_zero_left hc]
+    exact hα.eq_oadd_of_exponent_eq_zero h₀ he
+  have hlt : Lt (exponent α) (oadd 0 2 0) := by
+    rcases (lt_iff h₀ (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
+    · simpa [exponent_oadd] using h
+    · rw [coefficient_oadd _ _ one_ne_zero] at h
+      exact absurd (pos_iff_one_le.mp (coefficient_pos α)) (not_le.mpr h)
+    · simp [tail_oadd] at h
+  have he₁ : exponent α = oadd 0 1 0 := by
+    have hn := hα.fst
+    rcases (lt_iff he (oadd_ne_zero _ _ _)).mp hlt with (h | ⟨h', h | ⟨-, h⟩⟩)
+    · simp [exponent_oadd] at h
+    · rw [exponent_oadd] at h'
+      rw [coefficient_oadd _ _ two_ne_zero] at h
+      have h1 : coefficient (exponent α) = 1 :=
+        le_antisymm (le_iff_lt_succ.mpr (by simpa [one_add_one_eq_two] using h))
+          (pos_iff_one_le.mp (coefficient_pos _))
+      rw [hn.eq_oadd_of_exponent_eq_zero he h', h1]
+    · simp [tail_oadd] at h
+  rcases eq_or_ne (tail α) 0 with (ht | ht)
+  · rw [omegaCoefficient, finitePart, ite_eq_right he, ite_eq_right h₀, ite_eq_right he,
+      ite_eq_left ht, omegaMulAdd_of_ne_zero hc, addTerm_zero_right]
+    conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he₁, ht]
+  · have het : exponent (tail α) = 0 := by
+      have := ((nf_iff h₀).mp hα).2.2.resolve_left ht
+      rw [he₁] at this
+      exact eq_zero_of_lt_one this
+    rw [omegaCoefficient, finitePart, ite_eq_right he, ite_eq_right h₀, ite_eq_right he,
+      ite_eq_right ht, omegaMulAdd_of_ne_zero hc, addTerm_zero_left (coefficient_pos _).ne',
+      ← hα.snd.eq_oadd_of_exponent_eq_zero ht het]
+    conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he₁]
+
+lemma one_lt_ordinalThreePow_omegaMulAdd (h : p ≠ 0 ∨ q ≠ 0) :
+    Lt (oadd 0 1 0) (ordinalThreePow (omegaMulAdd p q)) := by
+  rw [ordinalThreePow_omegaMulAdd, addTerm_zero_left (pos_iff_one_le.mpr (one_le_threePow q)).ne']
+  rcases eq_or_ne p 0 with (rfl | hp)
+  · obtain ⟨q, rfl⟩ := exists_succ_of_ne_zero (h.resolve_left (by simp))
+    rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
+    right
+    have h3 : (0 : V) < threePow (q + 1) := pos_iff_one_le.mpr (one_le_threePow _)
+    simp only [exponent_oadd, addTerm_zero_right, coefficient_oadd _ _ one_ne_zero,
+      coefficient_oadd _ _ h3.ne', true_and]
+    left
+    rw [threePow_succ]
+    exact lt_of_lt_of_le (by norm_num : (1 : V) < 3)
+      (le_mul_of_one_le_right zero_le (one_le_threePow q))
+  · rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
+      addTerm_zero_left hp]
+    exact Or.inl (zero_lt (oadd_ne_zero _ _ _))
+
+lemma meshingSum_ordinalThreePow_self (p q : V) :
+    meshingSum (ordinalThreePow (omegaMulAdd p q)) (ordinalThreePow (omegaMulAdd p q)) =
+      addTerm 0 (addTerm 0 0 p) (threePow q * 2) := by
+  rw [ordinalThreePow_omegaMulAdd, meshingSum_addTerm_zero_left, mul_two]
+
 /-! ## Step-down arguments -/
 
 namespace StepDownArgument
@@ -1835,235 +2061,7 @@ lemma shows_toTwo (hα : NF α) (h : Lt (oadd 0 1 0) α) : Shows (toTwo α) (oad
       (((shows_toOne hα'.1 he).omegaPow.mono zero_le_one).composition (hz.mono zero_le_one))
     rwa [stepDown_omega, one_add_one_eq_two] at this
 
-end StepDownArgument
-
 /-! ## Step-down arguments under exponentiation -/
-
-/-- The code of `ω * p + q`. -/
-noncomputable def omegaMulAdd (p q : V) : V := addTerm (addTerm 0 (oadd 0 1 0) p) 0 q
-
-instance omegaMulAdd_definable : 𝚺ᴬ₁-Function₂ (omegaMulAdd : V → V → V) := by
-  unfold omegaMulAdd
-  definability
-
-@[simp]
-lemma omegaMulAdd_zero_left (q : V) : omegaMulAdd 0 q = addTerm 0 0 q := by simp [omegaMulAdd]
-
-lemma omegaMulAdd_of_ne_zero (hp : p ≠ 0) (q : V) :
-    omegaMulAdd p q = oadd (oadd 0 1 0) p (addTerm 0 0 q) := by
-  unfold omegaMulAdd
-  rw [addTerm_zero_left hp]
-  rcases eq_or_ne q 0 with (rfl | hq)
-  · simp
-  · rw [addTerm_of_exponent_ne hq (oadd_ne_zero _ _ _) (tail_oadd _ _ _) (by simp),
-      addTerm_zero_left hq, coefficient_oadd _ _ hp, exponent_oadd]
-
-/-- The coefficient `p` of `ω` in a code of `ω * p + q`. -/
-noncomputable def omegaCoefficient (α : V) : V := if exponent α = 0 then 0 else coefficient α
-
-def _root_.FFL.FirstOrder.Arithmetic.omegaCoefficientDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “y α. ∃ e, !exponentDef e α ∧ ((e = 0 ∧ y = 0) ∨ (e ≠ 0 ∧ !coefficientDef y α))”
-
-instance omegaCoefficient_defined :
-    𝚺ᴬ₁-Function₁ (omegaCoefficient : V → V) via omegaCoefficientDef := .mk fun v ↦ by
-  unfold omegaCoefficientDef omegaCoefficient
-  by_cases h : exponent (v 1) = 0 <;> simp [h]
-
-instance omegaCoefficient_definable : 𝚺ᴬ₁-Function₁ (omegaCoefficient : V → V) :=
-  omegaCoefficient_defined.to_definable
-
-/-- The finite part `q` of a code of `ω * p + q`. -/
-noncomputable def finitePart (α : V) : V :=
-  if α = 0 then 0
-  else if exponent α = 0 then coefficient α
-  else if tail α = 0 then 0
-  else coefficient (tail α)
-
-def _root_.FFL.FirstOrder.Arithmetic.finitePartDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “y α. (α = 0 ∧ y = 0) ∨ (α ≠ 0 ∧ ∃ e, !exponentDef e α ∧ ∃ t, !tailDef t α ∧
-    ((e = 0 ∧ !coefficientDef y α) ∨ (e ≠ 0 ∧ t = 0 ∧ y = 0) ∨
-      (e ≠ 0 ∧ t ≠ 0 ∧ !coefficientDef y t)))”
-
-instance finitePart_defined : 𝚺ᴬ₁-Function₁ (finitePart : V → V) via finitePartDef := .mk fun v ↦ by
-  unfold finitePartDef finitePart
-  by_cases h : v 1 = 0
-  · simp [h]
-  by_cases he : exponent (v 1) = 0
-  · simp [h, he]
-  by_cases ht : tail (v 1) = 0 <;> simp [h, he, ht]
-
-instance finitePart_definable : 𝚺ᴬ₁-Function₁ (finitePart : V → V) :=
-  finitePart_defined.to_definable
-
-@[simp]
-lemma omegaCoefficient_omegaMulAdd (p q : V) : omegaCoefficient (omegaMulAdd p q) = p := by
-  rcases eq_or_ne p 0 with (rfl | hp)
-  · rcases eq_or_ne q 0 with (rfl | hq)
-    · simp [omegaCoefficient, exponent_zero]
-    · simp [omegaCoefficient, addTerm_zero_left hq]
-  · simp [omegaCoefficient, omegaMulAdd_of_ne_zero hp, coefficient_oadd _ _ hp]
-
-@[simp]
-lemma finitePart_omegaMulAdd (p q : V) : finitePart (omegaMulAdd p q) = q := by
-  rcases eq_or_ne p 0 with (rfl | hp)
-  · rcases eq_or_ne q 0 with (rfl | hq)
-    · simp [finitePart]
-    · simp [finitePart, addTerm_zero_left hq, coefficient_oadd _ _ hq]
-  · rcases eq_or_ne q 0 with (rfl | hq)
-    · simp [finitePart, omegaMulAdd_of_ne_zero hp]
-    · simp [finitePart, omegaMulAdd_of_ne_zero hp, addTerm_zero_left hq, coefficient_oadd _ _ hq]
-
-lemma stepDown_omegaMulAdd_zero (p n : V) :
-    stepDown n (omegaMulAdd (p + 1) 0) = omegaMulAdd p (n + 1) := by
-  have h := stepDown_oadd_addTerm_succ (nf_zero (V := V)) (k := p + 1) (by simp) 0 n
-  rw [zero_add, addTerm_zero_left one_ne_zero, addTerm_zero_right] at h
-  rw [omegaMulAdd, addTerm_zero_right, addTerm_zero_left (by simp), h]
-  rcases eq_or_ne p 0 with (rfl | hp)
-  · simp [oaddPred_one, addTerm_zero_left]
-  · rw [oaddPred_of_ne_one (by simpa using hp), add_tsub_cancel_right, omegaMulAdd_of_ne_zero hp,
-      addTerm_zero_left (by simp)]
-
-lemma nf_omegaMulAdd (p q : V) : NF (omegaMulAdd p q) :=
-  nf_addTerm_zero (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q
-
-lemma omegaMulAdd_add_one (p q : V) : addTerm (omegaMulAdd p q) 0 1 = omegaMulAdd p (q + 1) := by
-  simp [omegaMulAdd, addTerm_add_one]
-
-lemma omegaMulAdd_zero_addTerm (p k : V) : addTerm (omegaMulAdd p 0) 0 k = omegaMulAdd p k := by
-  simp [omegaMulAdd, addTerm_zero_right]
-
-lemma omegaMulAdd_addTerm (p q k : V) : addTerm (omegaMulAdd p q) 0 k = omegaMulAdd p (q + k) := by
-  simp [omegaMulAdd, addTerm_addTerm]
-
-lemma one_lt_omegaMulAdd {p q : V} (h : p ≠ 0 ∨ 1 < q) : Lt (oadd 0 1 0) (omegaMulAdd p q) := by
-  rcases eq_or_ne p 0 with (rfl | hp)
-  · have h₁ : 1 < q := by simpa using h
-    have hq : q ≠ 0 := by
-      rintro rfl
-      simp at h₁
-    rw [omegaMulAdd_zero_left, addTerm_zero_left hq,
-      lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
-    simpa [coefficient_oadd _ _ hq] using h₁
-  · rw [omegaMulAdd_of_ne_zero hp, lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
-    simp [zero_lt (oadd_ne_zero (0 : V) 1 0)]
-
-lemma stepDown_omegaMulAdd_succ (p q n : V) :
-    stepDown n (omegaMulAdd p (q + 1)) = omegaMulAdd p q :=
-  stepDown_addTerm_succ (nf_addTerm_zero_left (by simp [nf_oadd_iff, nf_zero]) p) q n
-
-lemma stepDownIterate_omegaMulAdd_add (p q i : V) :
-    stepDownIterate 0 (omegaMulAdd p (q + i)) i = omegaMulAdd p q := by
-  induction i using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ i ih =>
-    rw [add_comm i 1, stepDownIterate_add, stepDownIterate_one,
-      show q + (1 + i) = q + i + 1 by grind, stepDown_omegaMulAdd_succ, ih]
-
-lemma stepDownIterate_omegaMulAdd_zero (p k : V) :
-    stepDownIterate 0 (omegaMulAdd (p + k) 0) (2 * k) = omegaMulAdd p 0 := by
-  induction k using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ k ih =>
-    have h2 : stepDownIterate 0 (omegaMulAdd (p + k + 1) 0) 2 = omegaMulAdd (p + k) 0 := by
-      rw [show (2 : V) = 1 + 1 by grind, stepDownIterate_add, stepDownIterate_one,
-        stepDownIterate_one, stepDown_omegaMulAdd_zero, show (0 : V) + 1 = 0 + 1 from rfl,
-        stepDown_omegaMulAdd_succ]
-    rw [show 2 * (k + 1) = 2 + 2 * k by grind, stepDownIterate_add, ← add_assoc, h2, ih]
-
-/-- The code of `3 ^ α` for a code `α` of `ω * p + q`, namely `ω ^ p * 3 ^ q`.
-- [Fre15, Lemma 2.3] -/
-noncomputable def ordinalThreePow (α : V) : V :=
-  addTerm 0 (addTerm 0 0 (omegaCoefficient α)) (threePow (finitePart α))
-
-instance ordinalThreePow_definable : 𝚺ᴬ₁-Function₁ (ordinalThreePow : V → V) := by
-  unfold ordinalThreePow
-  definability
-
-@[simp]
-lemma ordinalThreePow_omegaMulAdd (p q : V) :
-    ordinalThreePow (omegaMulAdd p q) = addTerm 0 (addTerm 0 0 p) (threePow q) := by
-  simp [ordinalThreePow]
-
-lemma eq_zero_of_lt_one (h : Lt α (oadd 0 1 0)) : α = 0 := by
-  by_contra hα
-  rcases (lt_iff hα (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
-  · simp [exponent_oadd] at h
-  · rw [coefficient_oadd _ _ one_ne_zero] at h
-    exact absurd (pos_iff_one_le.mp (coefficient_pos α)) (not_le.mpr h)
-  · simp [tail_oadd] at h
-
-lemma NF.eq_oadd_of_exponent_eq_zero (hα : NF α) (h₀ : α ≠ 0) (he : exponent α = 0) :
-    α = oadd 0 (coefficient α) 0 := by
-  have ht : tail α = 0 := by
-    simpa [he] using ((nf_iff h₀).mp hα).2.2
-  conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he, ht]
-
-/-- A normal form below `ω ^ 2` is a code of `ω * p + q`. -/
-lemma NF.eq_omegaMulAdd (hα : NF α) (h : Lt α (oadd (oadd 0 2 0) 1 0)) :
-    α = omegaMulAdd (omegaCoefficient α) (finitePart α) := by
-  rcases eq_or_ne α 0 with (rfl | h₀)
-  · simp [omegaCoefficient, finitePart, exponent_zero]
-  have hc : coefficient α ≠ 0 := (coefficient_pos α).ne'
-  rcases eq_or_ne (exponent α) 0 with (he | he)
-  · rw [omegaCoefficient, finitePart, ite_eq_left he, ite_eq_right h₀, ite_eq_left he,
-      omegaMulAdd_zero_left, addTerm_zero_left hc]
-    exact hα.eq_oadd_of_exponent_eq_zero h₀ he
-  have hlt : Lt (exponent α) (oadd 0 2 0) := by
-    rcases (lt_iff h₀ (oadd_ne_zero _ _ _)).mp h with (h | ⟨-, h | ⟨-, h⟩⟩)
-    · simpa [exponent_oadd] using h
-    · rw [coefficient_oadd _ _ one_ne_zero] at h
-      exact absurd (pos_iff_one_le.mp (coefficient_pos α)) (not_le.mpr h)
-    · simp [tail_oadd] at h
-  have he₁ : exponent α = oadd 0 1 0 := by
-    have hn := hα.fst
-    rcases (lt_iff he (oadd_ne_zero _ _ _)).mp hlt with (h | ⟨h', h | ⟨-, h⟩⟩)
-    · simp [exponent_oadd] at h
-    · rw [exponent_oadd] at h'
-      rw [coefficient_oadd _ _ two_ne_zero] at h
-      have h1 : coefficient (exponent α) = 1 :=
-        le_antisymm (le_iff_lt_succ.mpr (by simpa [one_add_one_eq_two] using h))
-          (pos_iff_one_le.mp (coefficient_pos _))
-      rw [hn.eq_oadd_of_exponent_eq_zero he h', h1]
-    · simp [tail_oadd] at h
-  rcases eq_or_ne (tail α) 0 with (ht | ht)
-  · rw [omegaCoefficient, finitePart, ite_eq_right he, ite_eq_right h₀, ite_eq_right he,
-      ite_eq_left ht, omegaMulAdd_of_ne_zero hc, addTerm_zero_right]
-    conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he₁, ht]
-  · have het : exponent (tail α) = 0 := by
-      have := ((nf_iff h₀).mp hα).2.2.resolve_left ht
-      rw [he₁] at this
-      exact eq_zero_of_lt_one this
-    rw [omegaCoefficient, finitePart, ite_eq_right he, ite_eq_right h₀, ite_eq_right he,
-      ite_eq_right ht, omegaMulAdd_of_ne_zero hc, addTerm_zero_left (coefficient_pos _).ne',
-      ← hα.snd.eq_oadd_of_exponent_eq_zero ht het]
-    conv_lhs => rw [← oadd_exponent_coefficient_tail h₀, he₁]
-
-lemma one_lt_ordinalThreePow_omegaMulAdd (h : p ≠ 0 ∨ q ≠ 0) :
-    Lt (oadd 0 1 0) (ordinalThreePow (omegaMulAdd p q)) := by
-  rw [ordinalThreePow_omegaMulAdd, addTerm_zero_left (pos_iff_one_le.mpr (one_le_threePow q)).ne']
-  rcases eq_or_ne p 0 with (rfl | hp)
-  · obtain ⟨q, rfl⟩ := exists_succ_of_ne_zero (h.resolve_left (by simp))
-    rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _)]
-    right
-    have h3 : (0 : V) < threePow (q + 1) := pos_iff_one_le.mpr (one_le_threePow _)
-    simp only [exponent_oadd, addTerm_zero_right, coefficient_oadd _ _ one_ne_zero,
-      coefficient_oadd _ _ h3.ne', true_and]
-    left
-    rw [threePow_succ]
-    exact lt_of_lt_of_le (by norm_num : (1 : V) < 3)
-      (le_mul_of_one_le_right zero_le (one_le_threePow q))
-  · rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
-      addTerm_zero_left hp]
-    exact Or.inl (zero_lt (oadd_ne_zero _ _ _))
-
-lemma meshingSum_ordinalThreePow_self (p q : V) :
-    meshingSum (ordinalThreePow (omegaMulAdd p q)) (ordinalThreePow (omegaMulAdd p q)) =
-      addTerm 0 (addTerm 0 0 p) (threePow q * 2) := by
-  rw [ordinalThreePow_omegaMulAdd, meshingSum_addTerm_zero_left, mul_two]
-
-namespace StepDownArgument
 
 /-- If `s` leads from `ω * p + q` to `γ` with base at most `k`, then `γ` is some `ω * p' + q'`
 with either `p' = p` and `q' ≤ q`, or `p' < p` and `q' ≤ k + 1`.

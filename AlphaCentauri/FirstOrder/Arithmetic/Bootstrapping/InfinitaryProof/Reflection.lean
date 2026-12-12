@@ -18,10 +18,11 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
 
 open OrdinalNotation StepDownArgument PreProof
+open Arithmetic (numeral substNumerals)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-variable {j : ℕ} {A A₀ A₁ B Γ Δ K K' m n χ : V}
+variable {j k : ℕ} {A A₀ A₁ B Γ Δ K K' m n χ : V}
 
 private lemma pair_add_one_ne_adjoin {a b x y : V} (h : a ≠ b) : ⟪a, x⟫ + 1 ≠ b ∷ y := by
   rw [← adjoin_def]
@@ -187,7 +188,7 @@ lemma exists_boundedTrue_allInstance_exs (hs : (ℒₒᵣ).IsSentence (^∃ B)) 
   rw [BoundedTrue, BoundedSatisfied.bex_iff ht0.isUTerm] at hex
   obtain ⟨x, hx, hq⟩ := hex
   use x
-  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[Arithmetic.numeral x] : V) := by
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral x] : V) := by
     simp [Arithmetic.numeral_semiterm]
   have hsb := IsBounded.subst hw hB hZb
   rw [allInstance, sndIdx_qqExs, substs1, BoundedTrue,
@@ -889,7 +890,7 @@ private lemma IsBadPair.exists_of_induction {Q v : V} (h : IsBadPair j p K)
   have hKe (i : V) : IsExistsBlock 1 (inductionInstance Q i) := by
     apply (hKs i).isExistsBlock_one
     obtain ⟨l, hl, hQl⟩ := hQk
-    have hw : IsSemitermVec ℒₒᵣ 1 0 (?[Arithmetic.numeral i] : V) := by
+    have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral i] : V) := by
       simp [Arithmetic.numeral_semiterm]
     use l, hl
     exact IsSigmaPrenex.nf (hQ.isSemiformula.subst hw).isUFormula
@@ -991,7 +992,53 @@ lemma not_isBadPair (p K : V) : ¬IsBadPair j p K := by
     obtain ⟨q, K', hK', hq⟩ := h.exists_lt
     exact ih K' hK' q hq
 
+/-! ## Iterated cut elimination -/
+
+lemma isProper_iterate_cutElimination : ∀ i : ℕ, IsProper (cutElimination^[i] p) ↔ IsProper p
+  | 0 => Iff.rfl
+  | i + 1 => by
+    rw [Function.iterate_succ_apply', isProper_cutElimination, isProper_iterate_cutElimination i]
+
+lemma endSequent_iterate_cutElimination :
+    ∀ i : ℕ, endSequent (cutElimination^[i] p) = endSequent p
+  | 0 => rfl
+  | i + 1 => by
+    rw [Function.iterate_succ_apply', endSequent_cutElimination,
+      endSequent_iterate_cutElimination i]
+
+lemma cutRank_iterate_cutElimination :
+    ∀ i : ℕ, cutRank (cutElimination^[i] p) = cutRank p - i
+  | 0 => by simp
+  | i + 1 => by
+    rw [Function.iterate_succ_apply', cutRank_cutElimination, cutRank_iterate_cutElimination i,
+      tsub_tsub, Nat.cast_succ]
+
+lemma ordinalTag_iterate_cutElimination :
+    ∀ i : ℕ, ordinalTag (cutElimination^[i] p) = (fun x ↦ oadd x 1 0)^[i] (ordinalTag p)
+  | 0 => rfl
+  | i + 1 => by
+    rw [Function.iterate_succ_apply', ordinalTag_cutElimination,
+      ordinalTag_iterate_cutElimination i, Function.iterate_succ_apply']
+
+lemma ordinalTag_iterate_cutElimination_embedding (k : ℕ) {c : V} (hc : 1 < c) (d M e X : V) :
+    ordinalTag (cutElimination^[k] (cutEliminationZero (embedding d M e X c))) =
+      (fun x ↦ oadd x 1 0)^[k] (oadd (oadd 0 (2 * d + 1) 0) 1 0) := by
+  have hd : (2 * d + 1 : V) ≠ 0 := by simp
+  rw [ordinalTag_iterate_cutElimination, ordinalTag_cutEliminationZero, ordinalTag_embedding,
+    embeddingOrdinal_of_not_le hc.not_ge, ordinalThreePow_omegaMulAdd, threePow_zero,
+    addTerm_zero_left one_ne_zero, addTerm_zero_left hd]
+
 end PreProof
+
+lemma lt_quote_omegaTower_iterate (k : ℕ) (d : V) :
+    Lt ((fun x ↦ oadd x 1 0)^[k] (oadd (oadd 0 (2 * d + 1) 0) 1 0))
+      (⌜ONote.omegaTower (k + 2) 1⌝ : V) := by
+  rw [quote_omegaTower_one, Function.iterate_add_apply]
+  apply lt_iterate_oadd
+  change Lt (oadd (oadd 0 (2 * d + 1) 0) 1 0) (oadd (oadd (oadd 0 1 0) 1 0) 1 0)
+  rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
+    lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
+  exact Or.inl (Or.inl (zero_lt (oadd_ne_zero _ _ _)))
 
 /-! ## Existential blocks -/
 
@@ -1035,17 +1082,17 @@ lemma IsTrueFormulaAt.exists_boundedTrue_subst (hb : IsBounded χ) :
     rw [Nat.cast_succ, qqExss_succ, substs_ex hX.isUFormula,
       nf_exs (hX.subst hq).isUFormula] at h hs
     obtain ⟨a, ha⟩ := h.exists_allInstance_exs hs
-    have ht : IsSemiterm ℒₒᵣ 0 (Arithmetic.numeral a) := Arithmetic.numeral_semiterm 0 a
-    have hv : IsSemitermVec ℒₒᵣ 1 0 (?[Arithmetic.numeral a] : V) := by simp [ht]
-    have hvv : ∀ i < (1 : V), termNf (?[Arithmetic.numeral a] : V).[i] =
-        termNf (?[Arithmetic.numeral a] : V).[i] := by
+    have ht : IsSemiterm ℒₒᵣ 0 (numeral a) := Arithmetic.numeral_semiterm 0 a
+    have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral a] : V) := by simp [ht]
+    have hvv : ∀ i < (1 : V), termNf (?[numeral a] : V).[i] =
+        termNf (?[numeral a] : V).[i] := by
       intro i _
       rfl
     rw [allInstance, sndIdx_qqExs, substs1, ← nf_subst hv hv hvv (hX.subst hq),
       ← substs1, substs1_subst_qVec hw hX ht] at ha
-    have hw' : IsSemitermVec ℒₒᵣ (n + 1) 0 (Arithmetic.numeral a ∷ w) :=
+    have hw' : IsSemitermVec ℒₒᵣ (n + 1) 0 (numeral a ∷ w) :=
       IsSemitermVec.cons_iff.mpr ⟨ht, hw⟩
-    have hws' : termShiftVec ℒₒᵣ (n + 1) (Arithmetic.numeral a ∷ w) = Arithmetic.numeral a ∷ w := by
+    have hws' : termShiftVec ℒₒᵣ (n + 1) (numeral a ∷ w) = numeral a ∷ w := by
       rw [termShiftVec_cons ht.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws]
     obtain ⟨w', hw'', hi, hT⟩ := exists_boundedTrue_subst hb m hχ' hw' hws' ha
     use w'
@@ -1094,12 +1141,6 @@ lemma not_isTrueFormulaAt_nf_neg_quote_allClosure (hθ : ℬ[<, ℒₒᵣ].Closu
 end PeanoMinus
 
 /-! ## Instances of `𝚺ᴬ₁` formulas -/
-
-section Sigma1
-
-open Arithmetic (numeral substNumerals)
-
-variable {k : ℕ}
 
 private lemma substNumerals_eq (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
     IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) ∧
@@ -1219,67 +1260,8 @@ lemma exists_lt_models_of_isTrueFormulaAt_nf_substNumerals (φ : ℬ[<, ℒₒ�
   | zero => simp [termVal_numeral]
   | succ i => simp [matrixToVec_nth, termVal_numeral]
 
-end Sigma1
-
-/-! ## Iterated cut elimination -/
-
-section CutElimination
-
-variable {p α β : V}
-
-namespace PreProof
-
-lemma isProper_iterate_cutElimination : ∀ i : ℕ, IsProper (cutElimination^[i] p) ↔ IsProper p
-  | 0 => Iff.rfl
-  | i + 1 => by
-    rw [Function.iterate_succ_apply', isProper_cutElimination, isProper_iterate_cutElimination i]
-
-lemma endSequent_iterate_cutElimination :
-    ∀ i : ℕ, endSequent (cutElimination^[i] p) = endSequent p
-  | 0 => rfl
-  | i + 1 => by
-    rw [Function.iterate_succ_apply', endSequent_cutElimination,
-      endSequent_iterate_cutElimination i]
-
-lemma cutRank_iterate_cutElimination :
-    ∀ i : ℕ, cutRank (cutElimination^[i] p) = cutRank p - i
-  | 0 => by simp
-  | i + 1 => by
-    rw [Function.iterate_succ_apply', cutRank_cutElimination, cutRank_iterate_cutElimination i,
-      tsub_tsub, Nat.cast_succ]
-
-lemma ordinalTag_iterate_cutElimination :
-    ∀ i : ℕ, ordinalTag (cutElimination^[i] p) = (fun x ↦ oadd x 1 0)^[i] (ordinalTag p)
-  | 0 => rfl
-  | i + 1 => by
-    rw [Function.iterate_succ_apply', ordinalTag_cutElimination,
-      ordinalTag_iterate_cutElimination i, Function.iterate_succ_apply']
-
-lemma ordinalTag_iterate_cutElimination_embedding (k : ℕ) {c : V} (hc : 1 < c) (d M e X : V) :
-    ordinalTag (cutElimination^[k] (cutEliminationZero (embedding d M e X c))) =
-      (fun x ↦ oadd x 1 0)^[k] (oadd (oadd 0 (2 * d + 1) 0) 1 0) := by
-  have hd : (2 * d + 1 : V) ≠ 0 := by simp
-  rw [ordinalTag_iterate_cutElimination, ordinalTag_cutEliminationZero, ordinalTag_embedding,
-    embeddingOrdinal_of_not_le hc.not_ge, ordinalThreePow_omegaMulAdd, threePow_zero,
-    addTerm_zero_left one_ne_zero, addTerm_zero_left hd]
-
-end PreProof
-
-lemma lt_quote_omegaTower_iterate (k : ℕ) (d : V) :
-    Lt ((fun x ↦ oadd x 1 0)^[k] (oadd (oadd 0 (2 * d + 1) 0) 1 0))
-      (⌜ONote.omegaTower (k + 2) 1⌝ : V) := by
-  rw [quote_omegaTower_one, Function.iterate_add_apply]
-  apply lt_iterate_oadd
-  change Lt (oadd (oadd 0 (2 * d + 1) 0) 1 0) (oadd (oadd (oadd 0 1 0) 1 0) 1 0)
-  rw [lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd,
-    lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
-  exact Or.inl (Or.inl (zero_lt (oadd_ne_zero _ _ _)))
-
-end CutElimination
-
 /-! ## Inversion of universal blocks -/
 
-open Arithmetic (numeral) in
 /-- Inverting the `m` universal quantifiers of the instance by closed terms `w` of `^∀ ⋯ ^∀ χ` at
 numerals `≤ M` gives a proper proof of the instance of `χ` by an extension `t` of `w`. -/
 lemma PreProof.exists_isProper_inversion_qqAlls {M : V} :
@@ -1408,10 +1390,6 @@ lemma exists_inductionEntrySet (n : ℕ) (a : V) :
     exact ⟨_, mem_range_iff.mpr ⟨_, hx⟩, by simp⟩
 
 /-! ## Reflection -/
-
-section Reflection
-
-open Arithmetic (numeral substNumerals)
 
 lemma isSentence_substNumerals {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
     (ℒₒᵣ).IsSentence (substNumerals (⌜φ.val⌝ : V) v) := by
@@ -1670,7 +1648,5 @@ theorem exists_fastGrowing_bound_of_provable {n k : ℕ} (hn : 1 ≤ n)
     rw [hthree, show d + ∑ i, v i + 1 + 1 = d + 2 + ∑ i, v i by omega]
     simpa using hK
   exact H v _ hK'
-
-end Reflection
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof

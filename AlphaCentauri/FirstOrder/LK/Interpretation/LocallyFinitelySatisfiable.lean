@@ -33,10 +33,6 @@ lemma LocallyFinitelySatisfiable.of_eventually (V : ℕ → Type) [∀ n, Nonemp
   use V n, inferInstance, inferInstance, inferInstance
   exact models_theory_iff.mpr hn
 
-/--
-A locally finitely satisfiable theory without finite models is not finitely axiomatizable.
-- [Hor11, §3, Proposition 3.2]
--/
 theorem LocallyFinitelySatisfiable.not_finiteAxiomatizable (hT : T.LocallyFinitelySatisfiable)
     (h : ¬T.HasFiniteModel) : ¬FiniteAxiomatizable T := by
   intro hfa

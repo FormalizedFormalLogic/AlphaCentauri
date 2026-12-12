@@ -361,23 +361,20 @@ lemma isProper_premise_and_isLocallyCorrectAt_inductionRule {Q v : V}
       simp only [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair, h₀,
         ↓reduceIte] at hx
       have := endSequent_inductionBase_subset hB q hx
-      simp only [endSequent_inductionRule, mem_bitInsert_iff] at this ⊢
-      tauto
+      grind [endSequent_inductionRule, mem_bitInsert_iff]
     · intro h₀ h₁ x hx
       simp only [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair,
         h₀.ne', h₁, ↓reduceIte] at hx
       have := endSequent_inductionStep_subset hB q v (n - 1) hx
       rw [tsub_add_cancel_of_le (pos_iff_one_le.mp h₀)] at this
       rw [complement_of_isUFormula (hK _)]
-      simp only [endSequent_inductionRule, mem_bitInsert_iff] at this ⊢
-      tauto
+      grind [endSequent_inductionRule, mem_bitInsert_iff]
     · intro h₂ x hx
       simp only [premise_inductionRule, inductionRulePremise, pi₁_pair, pi₂_pair,
         (pos_of_gt h₂).ne', not_le.mpr h₂, ↓reduceIte] at hx
       have := endSequent_inductionNegation_subset hB q hx
       rw [complement_of_isUFormula (hK _)]
-      simp only [endSequent_inductionRule, mem_bitInsert_iff] at this ⊢
-      tauto
+      grind [endSequent_inductionRule, mem_bitInsert_iff]
   exact ⟨hP.1, hcut, hacc, hstep, hend⟩
 
 /-! ## Reductions -/

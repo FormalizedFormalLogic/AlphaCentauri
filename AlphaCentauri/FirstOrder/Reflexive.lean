@@ -63,14 +63,6 @@ theorem ISigma.provable_con_ISigma1 : 𝗜𝚺₂ ⊢ 𝗜𝚺₁.consistent.val
   exact (Bootstrapping.consistent.defined _).mpr <|
     Bootstrapping.consistent_ISigma (k := 1) le_rfl
 
-/-- `𝗜𝚺₂` proves `𝗜𝚺₁` together with its consistency.
-- [HP98, Corollary I.4.34(1)] -/
-theorem ISigma1_union_con_weakerThan_ISigma2 : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₂ :=
-  WeakerThan.ofAxm! <| by
-    rintro σ (hσ | rfl)
-    · exact (ISigma_weakerThan_of_le (by decide : 1 ≤ 2)).pbl (by_axm hσ)
-    · exact ISigma.provable_con_ISigma1
-
 open Bootstrapping in
 /-- In a model of `𝗣𝗔`, a finite set of true sentences is consistent.
 - [HP98, Corollary I.4.34] -/

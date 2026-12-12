@@ -94,6 +94,13 @@ theorem ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma (hm : 1 ≤ m) (
     · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
     · exact ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn hσ
 
+/-- For `1 ≤ m < n`, `𝗜𝚺 n` proves `𝗜𝚺 m` together with its consistency.
+- [HP98, Corollary I.4.34(1)] -/
+theorem ISigma_union_con_weakerThan_ISigma (hm : 1 ≤ m) (hmn : m < n) :
+    𝗜𝚺 m ∪ (𝗜𝚺 m).Con ⪯ 𝗜𝚺 n :=
+  (union_con_weakerThan_union_localReflectionOn (by simp)).trans
+    (ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma hm hmn)
+
 /-- For every `n`, `𝗣𝗔` proves the local reflection principle of `𝗜𝚺 n`.
 - [HP98, Corollary I.4.34(3)] -/
 theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 n) := by

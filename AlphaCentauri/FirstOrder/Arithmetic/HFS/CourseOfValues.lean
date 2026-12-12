@@ -154,7 +154,9 @@ variable (l r step) in
 lemma exists_isTable (n : V) : ∃ T, IsTable l r step n T := by
   induction n using ISigma1.sigma1_succ_induction
   · definability
-  case zero => exact ⟨∅, by simp [IsTable]⟩
+  case zero =>
+    use ∅
+    simp [IsTable]
   case succ n ih =>
     obtain ⟨T, hT, hlh, hval⟩ := ih
     use T ⁀' step n (below T n (l n)) (below T n (r n))

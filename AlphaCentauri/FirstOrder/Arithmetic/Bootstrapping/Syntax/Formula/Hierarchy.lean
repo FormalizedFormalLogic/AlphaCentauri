@@ -365,7 +365,7 @@ lemma isSigmaPrenex_succ_iff :
   constructor
   · rintro ⟨h, hb⟩
     obtain ⟨q, -, hq⟩ := h 0 (by simp)
-    simp only [sigmaPrenexUnwind_zero] at hq
+    rw [sigmaPrenexUnwind_zero] at hq
     subst hq
     use q
     simp only [true_and, IsSigmaPrenex]

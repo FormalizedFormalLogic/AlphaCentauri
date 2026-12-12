@@ -53,19 +53,24 @@ instance left_definable : 𝚺ᴬ₁-Function₁ (left : V → V) := by unfold l
 
 instance right_definable : 𝚺ᴬ₁-Function₁ (right : V → V) := by unfold right; definability
 
-@[simp] lemma fstIdx_node (t D p q : V) : fstIdx (node t D p q) = t := by simp [node]
+@[simp]
+lemma fstIdx_node (t D p q : V) : fstIdx (node t D p q) = t := by simp [node]
 
-@[simp] lemma data_node (t D p q : V) : data (node t D p q) = D := by simp [node, data]
+@[simp]
+lemma data_node (t D p q : V) : data (node t D p q) = D := by simp [node, data]
 
-@[simp] lemma left_node (t D p q : V) : left (node t D p q) = p := by simp [node, left]
+@[simp]
+lemma left_node (t D p q : V) : left (node t D p q) = p := by simp [node, left]
 
-@[simp] lemma right_node (t D p q : V) : right (node t D p q) = q := by simp [node, right]
+@[simp]
+lemma right_node (t D p q : V) : right (node t D p q) = q := by simp [node, right]
 
 lemma left_lt (hc : c ≠ 0) : left c < c := lt_of_le_of_lt (pi₁_le_self _) (pi₂_sndIdx_lt hc)
 
 lemma right_lt (hc : c ≠ 0) : right c < c := lt_of_le_of_lt (pi₂_le_self _) (pi₂_sndIdx_lt hc)
 
-@[simp] lemma node_ne_zero (t D p q : V) : node t D p q ≠ 0 := by simp [node]
+@[simp]
+lemma node_ne_zero (t D p q : V) : node t D p q ≠ 0 := by simp [node]
 
 lemma eq_node (hc : c ≠ 0) : c = node (fstIdx c) (data c) (left c) (right c) := by
   obtain ⟨t, x, rfl⟩ := (nil_or_adjoin c).resolve_left hc
@@ -841,31 +846,41 @@ instance induction_definable : 𝚺ᴬ₁-Function₂ (induction : V → V → V
   unfold induction
   definability
 
-@[simp] lemma fstIdx_axiomLeaf : fstIdx (axiomLeaf : V) = 0 := by simp [axiomLeaf]
+@[simp]
+lemma fstIdx_axiomLeaf : fstIdx (axiomLeaf : V) = 0 := by simp [axiomLeaf]
 
-@[simp] lemma fstIdx_accumulation (n : V) : fstIdx (accumulation n) = 1 := by simp [accumulation]
+@[simp]
+lemma fstIdx_accumulation (n : V) : fstIdx (accumulation n) = 1 := by simp [accumulation]
 
-@[simp] lemma fstIdx_disjunction (A : V) : fstIdx (disjunction A) = 2 := by simp [disjunction]
+@[simp]
+lemma fstIdx_disjunction (A : V) : fstIdx (disjunction A) = 2 := by simp [disjunction]
 
-@[simp] lemma fstIdx_conjunction (A : V) : fstIdx (conjunction A) = 3 := by simp [conjunction]
+@[simp]
+lemma fstIdx_conjunction (A : V) : fstIdx (conjunction A) = 3 := by simp [conjunction]
 
-@[simp] lemma fstIdx_cut (k A : V) : fstIdx (cut k A) = 4 := by simp [cut]
+@[simp]
+lemma fstIdx_cut (k A : V) : fstIdx (cut k A) = 4 := by simp [cut]
 
-@[simp] lemma fstIdx_existential (m A : V) : fstIdx (existential m A) = 5 := by
-  simp [existential]
+@[simp]
+lemma fstIdx_existential (m A : V) : fstIdx (existential m A) = 5 := by simp [existential]
 
-@[simp] lemma fstIdx_universal (A : V) : fstIdx (universal A) = 6 := by simp [universal]
+@[simp]
+lemma fstIdx_universal (A : V) : fstIdx (universal A) = 6 := by simp [universal]
 
-@[simp] lemma fstIdx_induction (Q v : V) : fstIdx (induction Q v) = 7 := by simp [induction]
+@[simp]
+lemma fstIdx_induction (Q v : V) : fstIdx (induction Q v) = 7 := by simp [induction]
 
-@[simp] lemma accumulation_inj : accumulation m = accumulation n ↔ m = n := by
-  simp [accumulation]
+@[simp]
+lemma accumulation_inj : accumulation m = accumulation n ↔ m = n := by simp [accumulation]
 
-@[simp] lemma disjunction_inj : disjunction A = disjunction n ↔ A = n := by simp [disjunction]
+@[simp]
+lemma disjunction_inj : disjunction A = disjunction n ↔ A = n := by simp [disjunction]
 
-@[simp] lemma conjunction_inj : conjunction A = conjunction n ↔ A = n := by simp [conjunction]
+@[simp]
+lemma conjunction_inj : conjunction A = conjunction n ↔ A = n := by simp [conjunction]
 
-@[simp] lemma universal_inj : universal A = universal n ↔ A = n := by simp [universal]
+@[simp]
+lemma universal_inj : universal A = universal n ↔ A = n := by simp [universal]
 
 /-- The cut rank of a rule: `k` for the cut of rank `k`, and `0` for the other rules.
 - [Fre15, Definition 2.12] -/
@@ -877,7 +892,8 @@ instance cutRank_definable : 𝚺ᴬ₁-Function₁ (cutRank : V → V) := by
   apply definableFunction_ite (by definability) (by definability)
   definability
 
-@[simp] lemma cutRank_cut (k A : V) : cutRank (cut k A) = k := by simp [cutRank, cut]
+@[simp]
+lemma cutRank_cut (k A : V) : cutRank (cut k A) = k := by simp [cutRank, cut]
 
 lemma cutRank_of_ne (h : fstIdx r ≠ 4) : cutRank r = 0 := by simp [cutRank, h]
 

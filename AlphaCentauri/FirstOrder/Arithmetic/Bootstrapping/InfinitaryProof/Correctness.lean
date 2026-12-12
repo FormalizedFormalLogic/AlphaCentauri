@@ -70,12 +70,6 @@ private lemma not_natNotMem_of_isUFormula (hA : IsUFormula ℒₒᵣ A) (x : V) 
   rintro rfl
   exact natNotMem_not_isUFormula x hA
 
-private lemma subset_insert_bitRemove (Γ : V) : Γ ⊆ insert A (bitRemove A Γ) := by
-  intro x hx
-  rcases eq_or_ne x A with (rfl | hne)
-  · simp
-  · simp [hx, hne, mem_bitRemove_iff]
-
 lemma IsEndCorrectAt.shape_of_disjunction (h : IsEndCorrectAt q n)
     (e : lastRule q = RuleTag.disjunction A) : ∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋎ A₁ :=
   (h.2.2.1 A (by rw [e, RuleTag.disjunction]; exact lt_adjoin' _ _) e).1

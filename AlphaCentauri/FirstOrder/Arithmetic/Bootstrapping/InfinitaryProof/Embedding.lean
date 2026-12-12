@@ -80,17 +80,21 @@ instance rank_definable : 𝚺ᴬ₁-Function₁ (rank : V → V) := by
   unfold rank
   definability
 
-@[simp] lemma embeddedDerivation_pair (d M e X c : V) : embeddedDerivation ⟪d, M, e, X, c⟫ = d := by
+@[simp]
+lemma embeddedDerivation_pair (d M e X c : V) : embeddedDerivation ⟪d, M, e, X, c⟫ = d := by
   simp [embeddedDerivation]
 
-@[simp] lemma bound_pair (d M e X c : V) : bound ⟪d, M, e, X, c⟫ = M := by simp [bound]
+@[simp]
+lemma bound_pair (d M e X c : V) : bound ⟪d, M, e, X, c⟫ = M := by simp [bound]
 
-@[simp] lemma environment_pair (d M e X c : V) : environment ⟪d, M, e, X, c⟫ = e := by
-  simp [environment]
+@[simp]
+lemma environment_pair (d M e X c : V) : environment ⟪d, M, e, X, c⟫ = e := by simp [environment]
 
-@[simp] lemma hidden_pair (d M e X c : V) : hidden ⟪d, M, e, X, c⟫ = X := by simp [hidden]
+@[simp]
+lemma hidden_pair (d M e X c : V) : hidden ⟪d, M, e, X, c⟫ = X := by simp [hidden]
 
-@[simp] lemma rank_pair (d M e X c : V) : rank ⟪d, M, e, X, c⟫ = c := by simp [rank]
+@[simp]
+lemma rank_pair (d M e X c : V) : rank ⟪d, M, e, X, c⟫ = c := by simp [rank]
 
 /-- The closed normal form of the formula `p` of the derivation, before hiding. -/
 noncomputable def closedFormula (D p : V) : V := nf (fvSubst ℒₒᵣ (environment D) p)

@@ -26,7 +26,7 @@ private lemma pair_add_one_ne_adjoin {a b x y : V} (h : a ≠ b) : ⟪a, x⟫ + 
   intro e
   exact h ((adjoin_inj _ _ _ _).mp e).1
 
-private lemma exs_ne_natMem (B n : V) : ^∃ B ≠ natMem n ∧ ^∃ B ≠ natNotMem n :=
+lemma exs_ne_natMem (B n : V) : ^∃ B ≠ natMem n ∧ ^∃ B ≠ natNotMem n :=
   ⟨pair_add_one_ne_adjoin (by norm_num), pair_add_one_ne_adjoin (by norm_num)⟩
 
 /-! ## Existential blocks -/

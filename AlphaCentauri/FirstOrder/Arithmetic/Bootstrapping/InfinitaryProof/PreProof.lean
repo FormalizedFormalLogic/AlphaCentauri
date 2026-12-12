@@ -841,10 +841,10 @@ def IsLocallyProperAt (t D p q : V) : Prop :=
     (t = 3 ∧ q = 0 ∧ IsAccumulationCondition (π₁ D) (π₂ D) p) ∨
     (t = 4 ∧ IsCutFormula (π₁ D) (π₂ D) ∧ ordinalTag p = ordinalTag q) ∨
     (t = 5 ∧ q = 0 ∧ ∃ B < π₁ D, π₁ D = ^∀ B) ∨
-    (t = 6 ∧ q = 0 ∧ ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
+    (t = 6 ∧ q = 0 ∧ π₂ D ≤ 1 ∧ ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
     (t = 7 ∧ q = 0 ∧ ∃ A₀ < D, ∃ A₁ < D, D = A₀ ^⋎ A₁) ∨
     (t = 8 ∧ 1 ≤ π₁ D ∧ IsCutFormula (π₁ D) (π₂ D) ∧ (∃ B < π₂ D, π₂ D = ^∃ B) ∧
-      Meshes (ordinalTag p) (ordinalTag q)) ∨
+      ¬IsBounded (π₂ D) ∧ Meshes (ordinalTag p) (ordinalTag q)) ∨
     (t = 9 ∧ D = 0 ∧ q = 0 ∧ IsCutEliminationZeroCondition p) ∨
     (t = 10 ∧ D = 0 ∧ q = 0)
 
@@ -923,8 +923,8 @@ lemma isProper_inversionAll :
 
 @[simp]
 lemma isProper_inversionAnd :
-    IsProper (inversionAnd A j p) ↔ (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋏ A₁) ∧ IsProper p := by
-  simp [inversionAnd, isProper_node, IsLocallyProperAt]
+    IsProper (inversionAnd A j p) ↔ j ≤ 1 ∧ (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋏ A₁) ∧ IsProper p := by
+  simp [inversionAnd, isProper_node, IsLocallyProperAt, and_assoc]
 
 @[simp]
 lemma isProper_inversionOr :
@@ -934,8 +934,8 @@ lemma isProper_inversionOr :
 @[simp]
 lemma isProper_reduction :
     IsProper (reduction k A p q) ↔
-      1 ≤ k ∧ IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ Meshes (ordinalTag p) (ordinalTag q) ∧
-        IsProper p ∧ IsProper q := by
+      1 ≤ k ∧ IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A ∧
+        Meshes (ordinalTag p) (ordinalTag q) ∧ IsProper p ∧ IsProper q := by
   simp [reduction, isProper_node, IsLocallyProperAt, and_assoc]
 
 @[simp]
@@ -1008,9 +1008,9 @@ lemma IsProper.nf_ordinalTag (h : IsProper p) : NF (ordinalTag p) := by
     · simpa using (isProper_accumulation.mp h).1.nf_top
     · simpa using nf_addTerm_zero (ih q (lt_cut_left k A q r) (isProper_cut.mp h).2.2.1) 1
     · simpa using ih q (lt_inversionAll A m q) (isProper_inversionAll.mp h).2
-    · simpa using ih q (lt_inversionAnd A j q) (isProper_inversionAnd.mp h).2
+    · simpa using ih q (lt_inversionAnd A j q) (isProper_inversionAnd.mp h).2.2
     · simpa using ih q (lt_inversionOr A q) (isProper_inversionOr.mp h).2
-    · obtain ⟨-, -, -, hm, hq, hr⟩ := isProper_reduction.mp h
+    · obtain ⟨-, -, -, -, hm, hq, hr⟩ := isProper_reduction.mp h
       simpa using nf_meshingSum (ih q (lt_reduction_left k A q r) hq)
         (ih r (lt_reduction_right k A q r) hr) hm
     · simpa [ordinalThreePow] using nf_addTerm_zero_left (nf_addTerm_zero_zero _) _

@@ -381,7 +381,8 @@ lemma isProper_inductionBase :
     IsProper (inductionBase B P) ∧ ordinalTag (inductionBase B P) = addTerm (ordinalTag P) 0 1 := by
   rw [inductionBase, isProper_cut, isProper_inversionAnd, isProper_inversionAll, isProper_axiomLeaf,
     ordinalTag_cut, ordinalTag_inversionAnd, ordinalTag_inversionAll, ordinalTag_axiomLeaf, hB]
-  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩,
+  exact ⟨⟨isCutFormula_natMem _ _, rfl,
+    ⟨by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩,
     by simp, Or.inr (Or.inl ⟨0, zero_le, by simp⟩), hP.nf_ordinalTag, hα⟩, rfl⟩
 
 lemma isProper_inductionStep (hi : i ≤ N) :
@@ -396,8 +397,9 @@ lemma isProper_inductionStep (hi : i ≤ N) :
     ordinalTag_inversionOr, ordinalTag_inversionAnd, ordinalTag_inversionAnd,
     ordinalTag_inversionAll, ordinalTag_axiomLeaf, h₂, h₁, hB]
   exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨⟨_, lt_or_left _ _, _, lt_or_right _ _, rfl⟩,
-    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩,
-    hBa, hP⟩, by simp, Or.inr (Or.inl ⟨i, le_trans hi (le_natBound (by simp)), by simp⟩),
+    by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, by simp,
+    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩, by simp,
+    Or.inr (Or.inl ⟨i, le_trans hi (le_natBound (by simp)), by simp⟩),
     hP.nf_ordinalTag, hα⟩, rfl⟩
 
 lemma isProper_inductionNegation :
@@ -408,8 +410,8 @@ lemma isProper_inductionNegation :
   rw [inductionNegation, isProper_cut, isProper_inversionAnd, isProper_inversionAnd,
     isProper_inversionAll, isProper_axiomLeaf, ordinalTag_cut, ordinalTag_inversionAnd,
     ordinalTag_inversionAnd, ordinalTag_inversionAll, ordinalTag_axiomLeaf, h₁, hB]
-  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩,
-    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩,
+  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩,
+    by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩,
     by simp, Or.inr (Or.inl ⟨0, zero_le, by simp⟩), hP.nf_ordinalTag, hα⟩, rfl⟩
 
 /-- The induction chain from a proper `P` with ordinal tag `ω * a` is proper with ordinal tag

@@ -743,6 +743,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
       hide_of_ne_exs h.2.2.2.2.2 (by simp [qqAll, qqExs]), ← universalFormula_allIntro h hp] at this
   have hE : IsEndCorrectAt (embedding (allIntro s p d') M e X c) n :=
     isEndCorrectAt_of_lastRule_eq_universal (by rw [lastRule_embedding, hrule])
+      (by rw [universalFormula_allIntro h hp]; exact ⟨_, lt_forall _, rfl⟩)
       (by simpa using hmem) (by
         simpa [premise_embedding hr, hpre] using
           embeddingEndSequent_allIntro_instance_subset h hp hd' n)
@@ -970,7 +971,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
   exact ⟨hcut, hacc, isStepCorrectAt_of_shows_existential
     (by rw [lastRule_embedding, hrule]; simp [RuleTag.existential]) hstep,
     isEndCorrectAt_of_lastRule_eq_existential (by rw [lastRule_embedding, hrule])
-      (by simpa using hmem) hE₀ hE₁ n⟩
+      (by rw [hE]; exact ⟨_, lt_exists _, rfl⟩) (by simpa using hmem) hE₀ hE₁ n⟩
 
 /-- The embedding condition of the immediate subproof of the embedded `d = exsIntro s p t d'` whose
 principal formula is hidden by an entry `⟪φ, m, Z, j, v⟫` with `j < m`. -/

@@ -31,9 +31,10 @@ variable {c d e i k m n s t A D M X p q r α Γ : V}
 /-! ## Rule tags of cuts -/
 
 open Classical in
-/-- The tag of the cut on `A`, of rank `k` if `A` is existential and of rank `0` otherwise. -/
+/-- The tag of the cut on `A`, of rank `k` if `A` is an unbounded existential formula and of rank
+`0` otherwise. -/
 noncomputable def cutRule (k A : V) : V :=
-  if ∃ B < A, A = ^∃ B then RuleTag.cut k A else RuleTag.cut 0 A
+  if (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A then RuleTag.cut k A else RuleTag.cut 0 A
 
 open Classical in
 instance cutRule_definable : 𝚺ᴬ₁-Function₂ (cutRule : V → V → V) := by
@@ -485,18 +486,21 @@ def IsStepCorrectAt (p n : V) : Prop :=
 def IsEndCorrectAt (p n : V) : Prop :=
   (lastRule p = RuleTag.axiomLeaf → IsAxiom (endSequent p)) ∧
     (lastRule p = RuleTag.accumulation n → endSequent (premise p n) ⊆ endSequent p) ∧
-    (∀ A < lastRule p, lastRule p = RuleTag.disjunction A → A ∈ endSequent p ∧
+    (∀ A < lastRule p, lastRule p = RuleTag.disjunction A →
+      (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋎ A₁) ∧ A ∈ endSequent p ∧
       endSequent (premise p 0) ⊆ insert (π₁ (sndIdx A)) (insert (π₂ (sndIdx A)) (endSequent p))) ∧
-    (∀ A < lastRule p, lastRule p = RuleTag.conjunction A → A ∈ endSequent p ∧
+    (∀ A < lastRule p, lastRule p = RuleTag.conjunction A →
+      (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋏ A₁) ∧ A ∈ endSequent p ∧
       endSequent (premise p 0) ⊆ insert (π₁ (sndIdx A)) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert (π₂ (sndIdx A)) (endSequent p)) ∧
     (∀ k < lastRule p, ∀ A < lastRule p, lastRule p = RuleTag.cut k A →
       endSequent (premise p 0) ⊆ insert (complement A) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert A (endSequent p)) ∧
     (∀ m < lastRule p, ∀ A < lastRule p, lastRule p = RuleTag.existential m A →
-      A ∈ endSequent p ∧ endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p) ∧
+      (∃ B < A, A = ^∃ B) ∧ A ∈ endSequent p ∧
+      endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert (allInstance A m) (endSequent p)) ∧
-    (∀ A < lastRule p, lastRule p = RuleTag.universal A → A ∈ endSequent p ∧
+    (∀ A < lastRule p, lastRule p = RuleTag.universal A → (∃ B < A, A = ^∀ B) ∧ A ∈ endSequent p ∧
       endSequent (premise p n) ⊆ insert (natNotMem n) (insert (allInstance A n) (endSequent p)))
 
 /-- The local correctness of `p` at its `n`-th immediate subproof.
@@ -620,7 +624,8 @@ lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
     simp [RuleTag.conjunction, RuleTag.disjunction] at h'
   · intro A' _ h'
     obtain rfl : B ^⋏ C = A' := by simpa [RuleTag.conjunction] using h'
-    simpa [qqAnd, sndIdx] using ⟨hA, h₀, h₁⟩
+    exact ⟨⟨B, lt_K!_left _ _, C, lt_K!_right _ _, rfl⟩, by
+      simpa [qqAnd, sndIdx] using ⟨hA, h₀, h₁⟩⟩
   · intro _ _ _ _ h'
     simp [RuleTag.conjunction, RuleTag.cut] at h'
   · intro _ _ _ _ h'
@@ -641,7 +646,7 @@ lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
     simp [RuleTag.disjunction, RuleTag.accumulation] at h'
   · intro A' _ h'
     obtain rfl : B ^⋎ C = A' := by simpa [RuleTag.disjunction] using h'
-    simpa [qqOr, sndIdx] using ⟨hA, h₀⟩
+    exact ⟨⟨B, lt_or_left _ _, C, lt_or_right _ _, rfl⟩, by simpa [qqOr, sndIdx] using ⟨hA, h₀⟩⟩
   · intro _ _ h'
     simp [RuleTag.disjunction, RuleTag.conjunction] at h'
   · intro _ _ _ _ h'
@@ -673,7 +678,7 @@ lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accum
     simp [RuleTag.accumulation, RuleTag.universal] at h'
 
 lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universal A)
-    (hA : A ∈ endSequent p)
+    (hB : ∃ B < A, A = ^∀ B) (hA : A ∈ endSequent p)
     (h₁ : endSequent (premise p n) ⊆
       insert (natNotMem n) (insert (allInstance A n) (endSequent p))) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt
@@ -693,10 +698,11 @@ lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universa
     simp [RuleTag.universal, RuleTag.existential] at h'
   · intro A' _ h'
     obtain rfl : A = A' := by simpa [RuleTag.universal] using h'
-    exact ⟨hA, h₁⟩
+    exact ⟨hB, hA, h₁⟩
 
 lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existential m A)
-    (hA : A ∈ endSequent p) (h₀ : endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p))
+    (hB : ∃ B < A, A = ^∃ B) (hA : A ∈ endSequent p)
+    (h₀ : endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert (allInstance A m) (endSequent p)) (n : V) :
     IsEndCorrectAt p n := by
   unfold IsEndCorrectAt
@@ -714,7 +720,7 @@ lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existe
     simp [RuleTag.existential, RuleTag.cut] at h'
   · intro m' _ A' _ h'
     obtain ⟨rfl, rfl⟩ : m = m' ∧ A = A' := by simpa [RuleTag.existential] using h'
-    exact ⟨hA, h₀, h₁⟩
+    exact ⟨hB, hA, h₀, h₁⟩
   · intro _ _ h'
     simp [RuleTag.existential, RuleTag.universal] at h'
 

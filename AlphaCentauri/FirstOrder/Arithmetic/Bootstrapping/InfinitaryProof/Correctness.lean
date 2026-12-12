@@ -544,9 +544,10 @@ private lemma isProper_premise_and_isLocallyCorrectAt_reduction_of_existential
         (inversionAll (complement (^∃ B)) m p), rfl
       and_intros
       · apply isProper_accumulation.mpr
-        use ?_, hinv
-        rw [IsAccumulationCondition, ordinalTag_inversionAll, hs.2.2.2]
-        exact hs
+        constructor
+        · rw [IsAccumulationCondition, ordinalTag_inversionAll, hs.2.2.2]
+          exact hs
+        · exact hinv
       · rw [ordinalTag_accumulation, hs.2.2.2]
       · simpa using hp.accumulationRank_le_one
       · simp
@@ -629,20 +630,22 @@ private lemma isProper_premise_and_isLocallyCorrectAt_reduction_of_existential
       exact max_le hLa le_rfl
     exact ⟨hcut, hacc, hstep 1, hend 1⟩
   · rw [hP n hn]
-    use isProper_accumulation.mpr ⟨?_, hred 1 rfl hq1⟩
-    · have hcut : IsCutCorrectAt c n := by
-        use hrule
-        rw [hP n hn, hc_def, cutRank_accumulation, cutRank_reduction, cutRank_reduction]
-        exact max_le_max le_rfl (max_le_max le_rfl hcut1.2)
-      have hacc : IsAccumulationCorrectAt c n := by
-        rw [IsAccumulationCorrectAt, hP n hn, hc_def, accumulationRank_accumulation,
-          accumulationRank_reduction, accumulationRank_reduction]
-      exact ⟨hcut, hacc, hstep n, hend n⟩
-    · have hid := (shows_identity hγ).mono (zero_le (a := natBound (endSequent
-        (accumulation 0 (identity (addTerm (meshingSum α β) 0 1))
-          (reduction k (^∃ B) p (premise q 1))))))
+    have hid := (shows_identity hγ).mono (zero_le (a := natBound (endSequent
+      (accumulation 0 (identity (addTerm (meshingSum α β) 0 1))
+        (reduction k (^∃ B) p (premise q 1))))))
+    have hcond : IsAccumulationCondition 0 (identity (addTerm (meshingSum α β) 0 1))
+        (reduction k (^∃ B) p (premise q 1)) := by
       rw [IsAccumulationCondition, ordinalTag_reduction, hid.2.2.2]
       exact hid
+    use isProper_accumulation.mpr ⟨hcond, hred 1 rfl hq1⟩
+    have hcut : IsCutCorrectAt c n := by
+      use hrule
+      rw [hP n hn, hc_def, cutRank_accumulation, cutRank_reduction, cutRank_reduction]
+      exact max_le_max le_rfl (max_le_max le_rfl hcut1.2)
+    have hacc : IsAccumulationCorrectAt c n := by
+      rw [IsAccumulationCorrectAt, hP n hn, hc_def, accumulationRank_accumulation,
+        accumulationRank_reduction, accumulationRank_reduction]
+    exact ⟨hcut, hacc, hstep n, hend n⟩
 
 /-- A reduction of a proper pre-proof `q` whose immediate subproofs are proper and at which `q` is
 locally correct is locally correct, with proper immediate subproofs.

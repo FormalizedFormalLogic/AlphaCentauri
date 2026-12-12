@@ -195,8 +195,10 @@ lemma termNf_func_congr {a b : V} (hf : (ℒₒᵣ).IsFunc k f) (ha : IsUTermVec
     (hb : IsUTermVec ℒₒᵣ k b) (h : ∀ i < k, termNf a.[i] = termNf b.[i]) :
     termNf (^func k f a) = termNf (^func k f b) := by
   have hc : (ℒₒᵣ).IsClosedTerm (^func k f a) ↔ (ℒₒᵣ).IsClosedTerm (^func k f b) := by
-    refine (Language.IsClosedSemiterm.func_iff hf ha).trans
-      ((forall₂_congr fun i hi ↦ ?_).trans (Language.IsClosedSemiterm.func_iff hf hb).symm)
+    apply (Language.IsClosedSemiterm.func_iff hf ha).trans
+    apply Iff.trans _ (Language.IsClosedSemiterm.func_iff hf hb).symm
+    apply forall₂_congr
+    intro i hi
     have e₁ := isClosedTerm_termNf_iff (ha.nth hi)
     have e₂ := isClosedTerm_termNf_iff (hb.nth hi)
     rw [h i hi] at e₁
@@ -646,7 +648,8 @@ private lemma eq_bvar_zero_and_exists_termBShift_of_termNfVec_eq {a c : V}
     a = ^#0 ∧ ∃ t, IsUTerm ℒₒᵣ t ∧ c = termBShift ℒₒᵣ t := by
   rw [termNfVec_two ha.isUTerm hc.isUTerm] at h
   obtain ⟨h₁, h₂⟩ := (adjoin_inj _ _ _ _).mp h
-  refine ⟨?_, exists_eq_termBShift_of_termNf_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+  suffices a = ^#0 from
+    ⟨this, exists_eq_termBShift_of_termNf_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
   by_cases hq : (ℒₒᵣ).IsClosedTerm a
   · have := (isClosedTerm_termNf_iff ha.isUTerm).mpr hq
     rw [h₁] at this

@@ -227,7 +227,7 @@ lemma IsNatBound.exists_unique (Γ : V) : ∃! k, IsNatBound Γ k := by
     simp at this
   apply ExistsUnique.intro b ⟨hb₁, hb', hb₃⟩
   rintro k ⟨hk₁, hkΓ, hk'⟩
-  apply le_antisymm ?_ (hleast k hk₁ hkΓ)
+  apply le_antisymm _ (hleast k hk₁ hkΓ)
   rcases hk' with rfl | h
   · exact hb₁
   · exact hb' k h

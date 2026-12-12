@@ -60,7 +60,8 @@ lemma exists_eq_nf_of_isInductionEntry (hX : ∀ x ∈ X, IsInductionEntry c X x
     have ht : IsSemiterm ℒₒᵣ 0 (numeral v : V) := numeral_semiterm _ _
     obtain ⟨w, hwl, hwb, hwr⟩ := exists_vec_bvar_term r (numeral v : V)
     have hws : IsSemitermVec ℒₒᵣ (r + 1) r w := by
-      apply IsSemitermVec.iff.mpr ⟨hwl, ?_⟩
+      apply IsSemitermVec.iff.mpr
+      use hwl
       intro i hi
       rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
       · simp [hwb i hir, hir]

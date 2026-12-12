@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.Meta.ClProver
@@ -2088,36 +2089,38 @@ private lemma rewrite_axm {p : V} (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSen
 private lemma rewrite_aux (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) :
     ∀ d w : V, Derivation T d → IsSemitermVec L (len w) 0 w →
       RankedDerivable T (cutRank L d) (fvSubstImage (L := L) w (fstIdx d)) := by
-  apply bounded_all_sigma1_order_induction (f := rewriteBound (L := L)) inferInstance
-    (P := fun d w ↦ Derivation T d → IsSemitermVec L (len w) 0 w →
-      RankedDerivable T (cutRank L d) (fvSubstImage (L := L) w (fstIdx d))) (by definability)
-  intro d w ih hd hw
-  have hsF := hd.isFormulaSet
-  rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
-    ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
-    ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
-    ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, d₁, d₂, rfl, h₁, h₂⟩ |
-    ⟨s, p, rfl, hp, hpT⟩)
-  · rw [fstIdx_axL] at hsF ⊢
-    exact RankedDerivable.sequentRules.image_axL hw hsF hp hnp
-  · rw [fstIdx_verumIntro] at hsF ⊢
-    exact RankedDerivable.sequentRules.image_verum hw hsF hv
-  · rw [fstIdx_andIntro] at hsF ⊢
-    exact rewrite_and ih hw hsF hpq hdp hdq
-  · rw [fstIdx_orIntro] at hsF ⊢
-    exact rewrite_or ih hw hsF hpq hd₀
-  · rw [fstIdx_allIntro] at hsF ⊢
-    exact rewrite_all ih hw hsF hp hd₀
-  · rw [fstIdx_exsIntro] at hsF ⊢
-    exact rewrite_exs ih hw hsF hp ht hd₀
-  · rw [fstIdx_wkRule] at hsF ⊢
-    exact rewrite_wk ih hw hsF hsub hd₀
-  · rw [fstIdx_shiftRule]
-    exact rewrite_shift ih hw hd₀
-  · rw [fstIdx_cutRule] at hsF ⊢
-    exact rewrite_cut ih hw h₁ h₂
-  · rw [fstIdx_axm] at hsF ⊢
-    exact rewrite_axm hT hw hsF hp hpT
+  intro d w
+  induction d, w using bounded_all_sigma1_order_induction'' (V := V)
+      (f := rewriteBound (L := L)) inferInstance with
+  | definable => definability
+  | ind d w ih =>
+    intro hd hw
+    have hsF := hd.isFormulaSet
+    rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
+      ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
+      ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
+      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, d₁, d₂, rfl, h₁, h₂⟩ |
+      ⟨s, p, rfl, hp, hpT⟩)
+    · rw [fstIdx_axL] at hsF ⊢
+      exact RankedDerivable.sequentRules.image_axL hw hsF hp hnp
+    · rw [fstIdx_verumIntro] at hsF ⊢
+      exact RankedDerivable.sequentRules.image_verum hw hsF hv
+    · rw [fstIdx_andIntro] at hsF ⊢
+      exact rewrite_and ih hw hsF hpq hdp hdq
+    · rw [fstIdx_orIntro] at hsF ⊢
+      exact rewrite_or ih hw hsF hpq hd₀
+    · rw [fstIdx_allIntro] at hsF ⊢
+      exact rewrite_all ih hw hsF hp hd₀
+    · rw [fstIdx_exsIntro] at hsF ⊢
+      exact rewrite_exs ih hw hsF hp ht hd₀
+    · rw [fstIdx_wkRule] at hsF ⊢
+      exact rewrite_wk ih hw hsF hsub hd₀
+    · rw [fstIdx_shiftRule]
+      exact rewrite_shift ih hw hd₀
+    · rw [fstIdx_cutRule] at hsF ⊢
+      exact rewrite_cut ih hw h₁ h₂
+    · rw [fstIdx_axm] at hsF ⊢
+      exact rewrite_axm hT hw hsF hp hpT
 
 end Rewriting
 

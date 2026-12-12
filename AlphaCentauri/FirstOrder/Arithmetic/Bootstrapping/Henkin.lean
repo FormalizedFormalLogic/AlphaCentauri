@@ -4,6 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
@@ -496,11 +497,13 @@ instance IsHenkinSeq.definable : 𝚫ᴬ₂-Relation (IsHenkinSeq (V := V) S) :=
   (IsHenkinSeq.defined S).to_definable
 
 lemma exists_isHenkinSeq (n : V) : ∃ y, IsHenkinSeq S n y := by
-  apply InductionOnHierarchy.succ_induction_sigma 𝚺 2 (P := fun n : V ↦ ∃ y, IsHenkinSeq S n y)
-    (by definability)
-  · exact ⟨∅ ⁀' ∅, seq_empty.seqCons ∅, by simp,
+  induction n using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 2 with
+  | definable => definability
+  | zero =>
+    exact ⟨∅ ⁀' ∅, seq_empty.seqCons ∅, by simp,
       (seq_empty.seqCons ∅).znth_eq_of_mem (by simp), by simp⟩
-  · rintro n ⟨y, hy, hlh, h0, hstep⟩
+  | succ n ih =>
+    obtain ⟨y, hy, hlh, h0, hstep⟩ := ih
     have hcons := hy.seqCons (henkinStep S n (znth y n))
     have hlt : ∀ {i}, i ≤ n → znth (y ⁀' henkinStep S n (znth y n)) i = znth y i := by
       intro i hi
@@ -643,10 +646,10 @@ private lemma mem_henkinContext_of_not_henkinSet {n : V} (hn : IsFormula L n) (h
 private lemma isFormulaSet_henkinContext (n : V) : IsFormulaSet L (henkinContext S n) := by
   have : 𝚫ᴬ₂-Predicate[V] IsFormulaSet L :=
     Bounding.HierarchySymbol.Definable.of_lt IsFormulaSet.definable (by simp)
-  apply InductionOnHierarchy.succ_induction_sigma 𝚫 2
-    (P := fun n ↦ IsFormulaSet L (henkinContext S n)) (by definability)
-  · simp
-  · intro n ih
+  induction n using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚫 2 with
+  | definable => definability
+  | zero => simp
+  | succ n ih =>
     rw [henkinContext_succ, henkinStep]
     split_ifs <;> simp [ih]
 
@@ -654,11 +657,10 @@ private lemma mem_henkinContext_of_le {n m x : V} (hnm : n ≤ m) (h : x ∈ hen
     x ∈ henkinContext S m := by
   obtain ⟨k, rfl⟩ := exists_add_of_le hnm
   clear hnm
-  revert k
-  apply InductionOnHierarchy.succ_induction_sigma 𝚫 2 (P := fun k ↦ x ∈ henkinContext S (n + k))
-    (by definability)
-  · simpa using h
-  · intro k ih
+  induction k using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚫 2 with
+  | definable => definability
+  | zero => simpa using h
+  | succ k ih =>
     rw [← add_assoc]
     simp [henkinContext_succ, henkinStep, ih]
 
@@ -666,12 +668,15 @@ private lemma exists_forall_mem_henkinContext {s : V}
     (h : ∀ p ∈ s, ∃ m : V, p ∈ henkinContext S m) :
     ∃ m : V, ∀ p ∈ s, p ∈ henkinContext S m := by
   have key : ∀ y : V, ∃ m : V, ∀ p ∈ s, p < y → p ∈ henkinContext S m := by
-    apply InductionOnHierarchy.succ_induction_sigma 𝚺 2
-      (P := fun y : V ↦ ∃ m : V, ∀ p ∈ s, p < y → p ∈ henkinContext S m) (by definability)
-    · use 0
+    intro y
+    induction y using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 2 with
+    | definable => definability
+    | zero =>
+      use 0
       intro p _ hp
       simp at hp
-    · rintro y ⟨m, hm⟩
+    | succ y ih =>
+      obtain ⟨m, hm⟩ := ih
       by_cases hy : y ∈ s
       · obtain ⟨m', hm'⟩ := h y hy
         use max m m'
@@ -707,15 +712,17 @@ include hS hcons
 theorem not_derivable_henkinContext (n : V) : ¬Derivable S (henkinContext S n) := by
   have : 𝚫ᴬ₂-Predicate[V] Derivable S :=
     Bounding.HierarchySymbol.Definable.of_lt (Derivable.definable (T := S)) (by simp)
-  apply InductionOnHierarchy.succ_induction_sigma 𝚫 2
-    (P := fun n ↦ ¬Derivable S (henkinContext S n)) (by definability)
-  · rw [henkinContext_zero]
+  induction n using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚫 2 with
+  | definable => definability
+  | zero =>
+    rw [henkinContext_zero]
     intro h
     apply hcons
     have : (⌜(⊥ : Sentence L)⌝ : V) = ^⊥ := by simp [Sentence.quote_def, Semiformula.quote_def]
     rw [this]
     exact (h.wk (by simp) (by simp)).toProvable
-  · intro n ih h
+  | succ n ih =>
+    intro h
     rw [henkinContext_succ, henkinStep] at h
     by_cases hD : Derivable S (insert (neg L (henkinFormula L n (n + henkinContext S n)))
         (insert (formulaOfCode L n) (henkinContext S n)))

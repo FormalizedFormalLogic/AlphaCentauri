@@ -103,16 +103,16 @@ private lemma table_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta0
   simpa using c.table_locallyDelta0.comp_cons hf fun j ↦ LocallyDelta0Function.const (v j)
 
 lemma table_seq (n : V) : Seq (c.table v n) ∧ lh (c.table v n) = n := by
-  have hP : LocallyDelta0Pred fun n ↦ Seq (c.table v n) ∧ lh (c.table v n) = n := by
+  induction n using LocallyDelta0Pred.succ_induction with
+  | definable =>
     have := (LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ Seq (y 0) ∧ lh (y 0) = y 1)
       (by definability)).comp₂
         (c.table_comp (v := v) (LocallyDelta0Function.var (V := V) (0 : Fin 1)))
         (LocallyDelta0Function.var (V := V) (0 : Fin 1))
     simpa using this
-  revert n
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · rintro n ⟨hs, hl⟩
+  | zero => simp
+  | succ n ih =>
+    obtain ⟨hs, hl⟩ := ih
     have : c.table v (n + 1) = c.table v n ⁀' c.clippedVal v n (c.table v n) := by
       simp [table_succ, seqCons, hl]
     rw [this]
@@ -135,23 +135,25 @@ lemma result_eq_val {n : V} (h : c.val v n (c.table v n) ≤ c.bound v n) :
   simpa [c.result_eq, clippedVal] using h
 
 lemma znth_table {m n : V} (hm : m < n) : znth (c.table v n) m = c.result v m := by
-  have hP : LocallyDelta0Pred fun n ↦ ∀ m < n, znth (c.table v n) m = c.result v m := by
-    have hR : LocallyDelta0 fun y : Fin 2 → V ↦ znth (c.table v (y 1)) (y 0) =
-        znth (c.table v (y 0 + 1)) (y 0) := by
-      simpa using LocallyDelta0.eq
-        (LocallyDelta0Function.znth.comp₂
-          (c.table_comp (v := v) (LocallyDelta0Function.var (V := V) (1 : Fin 2)))
-          (LocallyDelta0Function.var (V := V) (0 : Fin 2)))
-        (LocallyDelta0Function.znth.comp₂
-          (c.table_comp (v := v) <| LocallyDelta0Function.add_one <|
-            LocallyDelta0Function.var (V := V) (0 : Fin 2))
-          (LocallyDelta0Function.var (V := V) (0 : Fin 2)))
-    exact (LocallyDelta0.ball_lt_function (LocallyDelta0Function.var (V := V) (0 : Fin 1))
-      hR).of_iff fun w ↦ by simp [result]
   have : ∀ n, ∀ m < n, znth (c.table v n) m = c.result v m := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · simp
-    · intro n ih m hm
+    intro n
+    induction n using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 2 → V ↦ znth (c.table v (y 1)) (y 0) =
+          znth (c.table v (y 0 + 1)) (y 0) := by
+        simpa using LocallyDelta0.eq
+          (LocallyDelta0Function.znth.comp₂
+            (c.table_comp (v := v) (LocallyDelta0Function.var (V := V) (1 : Fin 2)))
+            (LocallyDelta0Function.var (V := V) (0 : Fin 2)))
+          (LocallyDelta0Function.znth.comp₂
+            (c.table_comp (v := v) <| LocallyDelta0Function.add_one <|
+              LocallyDelta0Function.var (V := V) (0 : Fin 2))
+            (LocallyDelta0Function.var (V := V) (0 : Fin 2)))
+      exact (LocallyDelta0.ball_lt_function (LocallyDelta0Function.var (V := V) (0 : Fin 1))
+        hR).of_iff fun w ↦ by simp [result]
+    | zero => simp
+    | succ n ih =>
+      intro m hm
       rcases le_iff_lt_or_eq.mp (lt_succ_iff_le.mp hm) with (hm | rfl)
       · rw [c.table_succ_eq_seqCons,
           (c.table_seq (v := v) n).1.znth_seqCons_of_lt

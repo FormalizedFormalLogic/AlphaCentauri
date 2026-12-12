@@ -188,8 +188,7 @@ lemma comp {g : (Fin l → V) → V} {f : Fin l → (Fin k → V) → V} (hg : L
       (f := (fun v ↦ v 0) :> fun i v ↦ f i (v ·.succ)) fun i ↦ by
         cases i using Fin.cases with
         | zero => simpa using var 0
-        | succ i =>
-          simpa using (hf i).retraction Fin.succ
+        | succ i => simpa using (hf i).retraction Fin.succ
     exact this.of_iff fun v ↦ by simp
   bounded X := by
     choose Y hY using fun i ↦ (hf i).bounded X
@@ -398,10 +397,10 @@ private lemma exists_definable_of_le (hP : LocallyDelta0Pred P) (X : V) :
   · intro x hx
     simpa [Matrix.constant_eq_singleton] using hPQ ![x] (by simpa using hx)
 
-lemma LocallyDelta0Pred.succ_induction (hP : LocallyDelta0Pred P) (zero : P 0)
-    (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
-  intro X
-  obtain ⟨Q, hQ, hPQ⟩ := exists_definable_of_le hP X
+@[elab_as_elim]
+lemma LocallyDelta0Pred.succ_induction {motive : V → Prop} (definable : LocallyDelta0Pred motive)
+    (zero : motive 0) (succ : ∀ x, motive x → motive (x + 1)) (X : V) : motive X := by
+  obtain ⟨Q, hQ, hPQ⟩ := exists_definable_of_le definable X
   have : ∀ x, x ≤ X → Q x := by
     intro x
     induction x using ISigma0.succ_induction
@@ -413,10 +412,10 @@ lemma LocallyDelta0Pred.succ_induction (hP : LocallyDelta0Pred P) (zero : P 0)
       exact (hPQ _ hx).mp <| succ x <| (hPQ x hx').mpr <| ih hx'
   exact (hPQ X le_rfl).mpr (this X le_rfl)
 
-lemma LocallyDelta0Pred.order_induction (hP : LocallyDelta0Pred P)
-    (ind : ∀ x, (∀ y < x, P y) → P x) : ∀ x, P x := by
-  intro X
-  obtain ⟨Q, hQ, hPQ⟩ := exists_definable_of_le hP X
+@[elab_as_elim]
+lemma LocallyDelta0Pred.order_induction {motive : V → Prop} (definable : LocallyDelta0Pred motive)
+    (ind : ∀ x, (∀ y < x, motive y) → motive x) (X : V) : motive X := by
+  obtain ⟨Q, hQ, hPQ⟩ := exists_definable_of_le definable X
   have : ∀ x, x ≤ X → Q x := by
     intro x
     induction x using ISigma0.order_induction
@@ -433,9 +432,10 @@ lemma LocallyDelta0Pred.least_number (hP : LocallyDelta0Pred P) {x : V} (h : P x
     ∃ y, P y ∧ ∀ z < y, ¬P z := by
   by_contra A
   have : ∀ y, ¬P y := by
-    apply LocallyDelta0Pred.order_induction (P := fun y ↦ ¬P y) hP.not
-    intro y ih hy
-    exact A ⟨y, hy, ih⟩
+    intro y
+    induction y using LocallyDelta0Pred.order_induction with
+    | definable => exact hP.not
+    | ind y ih => exact fun hy ↦ A ⟨y, hy, ih⟩
   exact this x h
 
 end induction

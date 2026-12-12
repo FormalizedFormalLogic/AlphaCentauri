@@ -316,9 +316,16 @@ lemma exists_formula {φ : Semiformula ℒₒᵣ ξ n} (hφ : ℬ[<, ℒₒᵣ].
 
 end
 
-private lemma induction_of_closure (hI : ∀ x ∈ I.carrier, Small x) {φ : ArithmeticSemiformula ℕ 1}
-    (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : ℕ → I.carrier) (h0 : φ.Eval ![0] v)
-    (hs : ∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) (a : I.carrier) : φ.Eval ![a] v := by
+@[elab_as_elim]
+private lemma induction_of_closure (hI : ∀ x ∈ I.carrier, Small x) {motive : I.carrier → Prop}
+    (definable : ∃ (φ : ArithmeticSemiformula ℕ 1) (v : ℕ → I.carrier),
+      ℬ[<, ℒₒᵣ].Closure φ ∧ ∀ x, motive x ↔ φ.Eval ![x] v)
+    (zero : motive 0) (succ : ∀ x, motive x → motive (x + 1)) (a : I.carrier) : motive a := by
+  obtain ⟨φ, v, hφ, hmot⟩ := definable
+  have h0 : φ.Eval ![0] v := (hmot 0).mp zero
+  have hs (x : I.carrier) (h : φ.Eval ![x] v) : φ.Eval ![x + 1] v :=
+    (hmot (x + 1)).mp (succ x ((hmot x).mpr h))
+  apply (hmot a).mpr
   have h₁ (x : I.carrier) : φ.Eval ![x] v ↔ φ.Eval ![(x : N)] (I.endExtension.emb ∘ v) := by
     simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
       Bounding.bounded_absolute I.endExtension.emb hφ ![x] v
@@ -349,8 +356,15 @@ theorem models_ISigma0_of_small (hI : ∀ x ∈ I.carrier, Small x) : I.carrier�
   · exact this
   · apply Semantics.ModelsSet.setOf_iff.mpr
     rintro _ ⟨φ, hφ, rfl⟩
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs]
-      using induction_of_closure hI (Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ)
+    suffices ∀ v : ℕ → I.carrier, φ.Eval ![0] v → (∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) →
+        ∀ a, φ.Eval ![a] v by
+      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs] using this
+    intro v h0 hs a
+    induction a using induction_of_closure hI with
+    | definable =>
+      exact ⟨φ, v, Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ, fun x ↦ Iff.rfl⟩
+    | zero => exact h0
+    | succ x ih => exact hs x ih
 
 end CodedComprehension
 

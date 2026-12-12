@@ -508,27 +508,32 @@ lemma not_zero : ¬IsUFormula L (0 : V) := by
   intro h
   simpa using h.pos
 
-lemma induction {P : V → Prop} (hP : LocallyDelta0Pred P)
-    (hrel : ∀ k r v, L.IsRel k r → IsUTermVec L k v → P (^rel k r v))
-    (hnrel : ∀ k r v, L.IsRel k r → IsUTermVec L k v → P (^nrel k r v))
-    (hverum : P ^⊤)
-    (hfalsum : P ^⊥)
-    (hand : ∀ p q, IsUFormula L p → IsUFormula L q → P p → P q → P (p ^⋏ q))
-    (hor : ∀ p q, IsUFormula L p → IsUFormula L q → P p → P q → P (p ^⋎ q))
-    (hall : ∀ p, IsUFormula L p → P p → P (^∀ p))
-    (hexs : ∀ p, IsUFormula L p → P p → P (^∃ p)) :
-    ∀ p, IsUFormula L p → P p :=
-  (construction L).induction (v := ![]) hP (by
-    rintro C hC x (⟨k, r, v, hkr, hv, rfl⟩ | ⟨k, r, v, hkr, hv, rfl⟩ | rfl | rfl |
-      ⟨p, q, hp, hq, rfl⟩ | ⟨p, q, hp, hq, rfl⟩ | ⟨p, hp, rfl⟩ | ⟨p, hp, rfl⟩)
-    · exact hrel k r v hkr hv
-    · exact hnrel k r v hkr hv
-    · exact hverum
-    · exact hfalsum
-    · exact hand p q (hC p hp).1 (hC q hq).1 (hC p hp).2 (hC q hq).2
-    · exact hor p q (hC p hp).1 (hC q hq).1 (hC p hp).2 (hC q hq).2
-    · exact hall p (hC p hp).1 (hC p hp).2
-    · exact hexs p (hC p hp).1 (hC p hp).2)
+@[elab_as_elim]
+lemma induction {motive : (p : V) → IsUFormula L p → Prop}
+    (definable : LocallyDelta0Pred fun p ↦ ∀ h : IsUFormula L p, motive p h)
+    (rel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
+      motive (^rel k r v) (IsUFormula.rel.mpr ⟨hr, hv⟩))
+    (nrel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
+      motive (^nrel k r v) (IsUFormula.nrel.mpr ⟨hr, hv⟩))
+    (verum : motive ^⊤ IsUFormula.verum) (falsum : motive ^⊥ IsUFormula.falsum)
+    (and : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q), motive p hp → motive q hq →
+      motive (p ^⋏ q) (IsUFormula.and.mpr ⟨hp, hq⟩))
+    (or : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q), motive p hp → motive q hq →
+      motive (p ^⋎ q) (IsUFormula.or.mpr ⟨hp, hq⟩))
+    (all : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∀ p) (IsUFormula.all.mpr hp))
+    (exs : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∃ p) (IsUFormula.ex.mpr hp))
+    {p : V} (hp : IsUFormula L p) : motive p hp :=
+  (construction L).induction (v := ![]) definable (by
+    rintro C hC ih x (⟨k, r, v, hkr, hv, rfl⟩ | ⟨k, r, v, hkr, hv, rfl⟩ | rfl | rfl |
+      ⟨p, q, hp, hq, rfl⟩ | ⟨p, q, hp, hq, rfl⟩ | ⟨p, hp, rfl⟩ | ⟨p, hp, rfl⟩) _
+    · exact rel k r v hkr hv
+    · exact nrel k r v hkr hv
+    · exact verum
+    · exact falsum
+    · exact and p q (hC p hp) (hC q hq) (ih p hp) (ih q hq)
+    · exact or p q (hC p hp) (hC q hq) (ih p hp) (ih q hq)
+    · exact all p (hC p hp) (ih p hp)
+    · exact exs p (hC p hp) (ih p hp)) hp
 
 end IsUFormula
 
@@ -1356,13 +1361,11 @@ lemma depthList_spec (P J q : V) :
     c.depthList P J q = listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d)
         ![P, q, c.courseOfValues.table ![P, J] q] (rangeList (J + 1)) ∧
       ∀ e < len (c.depthList P J q), (c.depthList P J q).[e] ≤ c.bound (c.iter P e) q := by
-  have hdl : LocallyDelta0Function fun w : Fin 1 → V ↦ c.depthList P J (w 0) :=
-    c.depthList_locallyDelta0.comp₃ (LocallyDelta0Function.const P)
-      (LocallyDelta0Function.const J) (LocallyDelta0Function.var 0)
-  have hP : LocallyDelta0Pred fun q ↦ c.depthList P J q =
-        listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d)
-          ![P, q, c.courseOfValues.table ![P, J] q] (rangeList (J + 1)) ∧
-      ∀ e < len (c.depthList P J q), (c.depthList P J q).[e] ≤ c.bound (c.iter P e) q := by
+  induction q using LocallyDelta0Pred.order_induction with
+  | definable =>
+    have hdl : LocallyDelta0Function fun w : Fin 1 → V ↦ c.depthList P J (w 0) :=
+      c.depthList_locallyDelta0.comp₃ (LocallyDelta0Function.const P)
+        (LocallyDelta0Function.const J) (LocallyDelta0Function.var 0)
     have hentry : LocallyDelta0 fun u : Fin 2 → V ↦
         (c.depthList P J (u 1)).[u 0] ≤ c.bound (c.iter P (u 0)) (u 1) :=
       LocallyDelta0.le (nth_locallyDelta0.comp₂ (hdl.comp₁ (LocallyDelta0Function.var 1))
@@ -1371,53 +1374,49 @@ lemma depthList_spec (P J q : V) :
           (LocallyDelta0Function.var 0)) (LocallyDelta0Function.var 1))
     exact (LocallyDelta0.eq hdl (c.depthValueList_locallyDelta0 P J)).and
       (LocallyDelta0.ball_lt_function (len_locallyDelta0.comp₁ hdl) hentry)
-  revert q
-  apply LocallyDelta0Pred.order_induction hP
-  intro q ih
-  set T := c.courseOfValues.table ![P, J] q
-  have hg : LocallyDelta0Function fun w : Fin 4 → V ↦
-      (fun (r : Fin 3 → V) d ↦ c.depthValue (r 0) (r 1) (r 2) d) (w ·.succ) (w 0) :=
-    c.depthValueAt_locallyDelta0
-  have hT : ∀ q' < q, ∀ e, (znth T q').[e] ≤ c.bound (c.iter P e) q' := by
-    intro q' hq' e
-    have hz : znth T q' = c.depthList P J q' := c.courseOfValues.znth_table hq'
-    rw [hz]
-    by_cases he : e < len (c.depthList P J q')
-    · exact (ih q' hq').2 e he
-    · rw [nth_lt_len (not_lt.mp he)]; exact zero_le
-  have hentries : ∀ i < len (listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d) ![P, q, T]
-      (rangeList (J + 1))), (listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d) ![P, q, T]
-      (rangeList (J + 1))).[i] ≤ c.boundMax P J q := by
-    intro i hi
-    rw [len_listMap hg] at hi
-    rw [nth_listMap_rangeList hg _ (by simpa using hi)]
-    exact le_trans (c.depthValue_le hT) (c.le_boundMax (lt_succ_iff_le.mp (by simpa using hi)))
-  have hval_le : c.courseOfValues.val ![P, J] q T ≤ c.courseOfValues.bound ![P, J] q := by
-    have := le_exp_exp_of_nth_le _ hentries
-    rw [len_listMap hg, len_rangeList] at this
-    exact this
-  have heq : c.depthList P J q = listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d) ![P, q, T]
-      (rangeList (J + 1)) :=
-    c.courseOfValues.result_eq_val hval_le
-  apply And.intro heq
-  intro e he
-  rw [heq] at he ⊢
-  rw [len_listMap hg] at he
-  rw [nth_listMap_rangeList hg _ (by simpa using he)]
-  exact c.depthValue_le hT
+  | ind q ih =>
+    set T := c.courseOfValues.table ![P, J] q
+    have hg : LocallyDelta0Function fun w : Fin 4 → V ↦
+        (fun (r : Fin 3 → V) d ↦ c.depthValue (r 0) (r 1) (r 2) d) (w ·.succ) (w 0) :=
+      c.depthValueAt_locallyDelta0
+    have hT : ∀ q' < q, ∀ e, (znth T q').[e] ≤ c.bound (c.iter P e) q' := by
+      intro q' hq' e
+      have hz : znth T q' = c.depthList P J q' := c.courseOfValues.znth_table hq'
+      rw [hz]
+      by_cases he : e < len (c.depthList P J q')
+      · exact (ih q' hq').2 e he
+      · rw [nth_lt_len (not_lt.mp he)]; exact zero_le
+    have hentries : ∀ i < len (listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d) ![P, q, T]
+        (rangeList (J + 1))), (listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d) ![P, q, T]
+        (rangeList (J + 1))).[i] ≤ c.boundMax P J q := by
+      intro i hi
+      rw [len_listMap hg] at hi
+      rw [nth_listMap_rangeList hg _ (by simpa using hi)]
+      exact le_trans (c.depthValue_le hT) (c.le_boundMax (lt_succ_iff_le.mp (by simpa using hi)))
+    have hval_le : c.courseOfValues.val ![P, J] q T ≤ c.courseOfValues.bound ![P, J] q := by
+      have := le_exp_exp_of_nth_le _ hentries
+      rw [len_listMap hg, len_rangeList] at this
+      exact this
+    have heq : c.depthList P J q = listMap (fun r d ↦ c.depthValue (r 0) (r 1) (r 2) d) ![P, q, T]
+        (rangeList (J + 1)) :=
+      c.courseOfValues.result_eq_val hval_le
+    apply And.intro heq
+    intro e he
+    rw [heq] at he ⊢
+    rw [len_listMap hg] at he
+    rw [nth_listMap_rangeList hg _ (by simpa using he)]
+    exact c.depthValue_le hT
 
 lemma iter_add (P a d : V) : c.iter (c.iter P a) d = c.iter P (a + d) := by
-  have hP : LocallyDelta0Pred fun d ↦ c.iter (c.iter P a) d = c.iter P (a + d) :=
-    LocallyDelta0.eq (c.iter_locallyDelta0.comp₂ (LocallyDelta0Function.const _)
+  induction d using LocallyDelta0Pred.succ_induction with
+  | definable =>
+    exact LocallyDelta0.eq (c.iter_locallyDelta0.comp₂ (LocallyDelta0Function.const _)
         (LocallyDelta0Function.var 0))
       (c.iter_locallyDelta0.comp₂ (LocallyDelta0Function.const P)
         (LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const a)
           (LocallyDelta0Function.var 0)))
-  revert d
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp [c.iter_zero]
-  · intro d ih
-    rw [c.iter_succ, ih, ← add_assoc, c.iter_succ]
+  | zero => simp [c.iter_zero]
+  | succ d ih => rw [c.iter_succ, ih, ← add_assoc, c.iter_succ]
 
 lemma nth_depthList (hd : d ≤ J) :
     (c.depthList P J q).[d] = c.depthValue P q (c.courseOfValues.table ![P, J] q) d := by
@@ -1448,9 +1447,9 @@ depth depends only on the parameter at that depth. -/
 lemma nth_depthList_eq (P M J J' : V) (hJ : J ≤ M) (hJ' : J' ≤ M) :
     ∀ q, ∀ a ≤ M, ∀ d ≤ M, ∀ b ≤ M, ∀ e ≤ M, a + d = b + e → d + q ≤ J → e + q ≤ J' →
       (c.depthList (c.iter P a) J q).[d] = (c.depthList (c.iter P b) J' q).[e] := by
-  have hP : LocallyDelta0Pred fun q ↦ ∀ a ≤ M, ∀ d ≤ M, ∀ b ≤ M, ∀ e ≤ M,
-      a + d = b + e → d + q ≤ J → e + q ≤ J' →
-        (c.depthList (c.iter P a) J q).[d] = (c.depthList (c.iter P b) J' q).[e] := by
+  intro q
+  induction q using LocallyDelta0Pred.order_induction with
+  | definable =>
     have v5 : ∀ i : Fin 5, LocallyDelta0Function fun w : Fin 5 → V ↦ w i :=
       LocallyDelta0Function.var
     have hX : ∀ (i j : Fin 5) (K : V), LocallyDelta0Function fun w : Fin 5 → V ↦
@@ -1473,19 +1472,19 @@ lemma nth_depthList_eq (P M J J' : V) (hJ : J ≤ M) (hJ' : J' ≤ M) :
       LocallyDelta0.ball_le_function (LocallyDelta0Function.const M) <|
       LocallyDelta0.ball_le_function (LocallyDelta0Function.const M) hR
     exact this.of_iff fun v ↦ by simp
-  apply LocallyDelta0Pred.order_induction hP
-  intro q ih a ha d hd b hb e he hsum hdJ heJ
-  rw [c.nth_depthList (le_trans le_self_add hdJ), c.nth_depthList (le_trans le_self_add heJ)]
-  apply c.depthValue_congr (by rw [c.iter_add, c.iter_add, hsum])
-  intro q' hq'
-  have hq1 : q' + 1 ≤ q := lt_iff_succ_le.mp hq'
-  have hd1 : d + 1 + q' ≤ J := le_trans (by rw [add_assoc, add_comm 1 q']; gcongr) hdJ
-  have he1 : e + 1 + q' ≤ J' := le_trans (by rw [add_assoc, add_comm 1 q']; gcongr) heJ
-  rw [c.courseOfValues.znth_table hq', c.courseOfValues.znth_table hq']
-  exact ⟨ih q' hq' a ha d hd b hb e he hsum (le_trans (by gcongr; exact le_self_add) hd1)
-      (le_trans (by gcongr; exact le_self_add) he1),
-    ih q' hq' a ha (d + 1) (le_trans (le_trans le_self_add hd1) hJ) b hb (e + 1)
-      (le_trans (le_trans le_self_add he1) hJ') (by rw [← add_assoc, ← add_assoc, hsum]) hd1 he1⟩
+  | ind q ih =>
+    intro a ha d hd b hb e he hsum hdJ heJ
+    rw [c.nth_depthList (le_trans le_self_add hdJ), c.nth_depthList (le_trans le_self_add heJ)]
+    apply c.depthValue_congr (by rw [c.iter_add, c.iter_add, hsum])
+    intro q' hq'
+    have hq1 : q' + 1 ≤ q := lt_iff_succ_le.mp hq'
+    have hd1 : d + 1 + q' ≤ J := le_trans (by rw [add_assoc, add_comm 1 q']; gcongr) hdJ
+    have he1 : e + 1 + q' ≤ J' := le_trans (by rw [add_assoc, add_comm 1 q']; gcongr) heJ
+    rw [c.courseOfValues.znth_table hq', c.courseOfValues.znth_table hq']
+    exact ⟨ih q' hq' a ha d hd b hb e he hsum (le_trans (by gcongr; exact le_self_add) hd1)
+        (le_trans (by gcongr; exact le_self_add) he1),
+      ih q' hq' a ha (d + 1) (le_trans (le_trans le_self_add hd1) hJ) b hb (e + 1)
+        (le_trans (le_trans le_self_add he1) hJ') (by rw [← add_assoc, ← add_assoc, hsum]) hd1 he1⟩
 
 lemma len_depthList (P J q : V) : len (c.depthList P J q) = J + 1 := by
   have hg : LocallyDelta0Function fun w : Fin 4 → V ↦
@@ -1606,27 +1605,28 @@ private lemma limSeq_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta
 lemma isUFormula_and_eq_of_mem_limSeq {s z : V} (h : z ∈ (c.construction L).limSeq ![] s) :
     IsUFormula L (π₁ (π₂ z)) ∧ π₂ (π₂ z) = c.courseOfValuesResult (π₁ z) (π₁ (π₂ z)) := by
   have hz : LocallyDelta0Function fun y : Fin 2 → V ↦ y 0 := LocallyDelta0Function.var 0
-  have hR : LocallyDelta0 fun y : Fin 2 → V ↦ y 0 ∈ (c.construction L).limSeq ![] (y 1) →
-      IsUFormula L (π₁ (π₂ (y 0))) ∧
-        π₂ (π₂ (y 0)) = c.courseOfValuesResult (π₁ (y 0)) (π₁ (π₂ (y 0))) :=
-    (LocallyDelta0.mem hz (c.limSeq_comp L (LocallyDelta0Function.var 1))).imp
-      ((isUFormula_locallyDelta0.pred_comp
-          (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.pi₂.comp₁ hz))).and
-        (LocallyDelta0.eq (LocallyDelta0Function.pi₂.comp₁ (LocallyDelta0Function.pi₂.comp₁ hz))
-          (c.courseOfValuesResult_locallyDelta0.comp₂ (LocallyDelta0Function.pi₁.comp₁ hz)
-            (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.pi₂.comp₁ hz)))))
-  have hP : LocallyDelta0Pred fun s ↦ ∀ z < (c.construction L).limSeq ![] s,
-      z ∈ (c.construction L).limSeq ![] s →
-        IsUFormula L (π₁ (π₂ z)) ∧ π₂ (π₂ z) = c.courseOfValuesResult (π₁ z) (π₁ (π₂ z)) :=
-    (LocallyDelta0.ball_lt_function
-      (c.limSeq_comp L (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hR).of_iff
-        fun w ↦ by simp
   have : ∀ s, ∀ z < (c.construction L).limSeq ![] s, z ∈ (c.construction L).limSeq ![] s →
       IsUFormula L (π₁ (π₂ z)) ∧ π₂ (π₂ z) = c.courseOfValuesResult (π₁ z) (π₁ (π₂ z)) := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro z _ hz
+    intro s
+    induction s using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 2 → V ↦ y 0 ∈ (c.construction L).limSeq ![] (y 1) →
+          IsUFormula L (π₁ (π₂ (y 0))) ∧
+            π₂ (π₂ (y 0)) = c.courseOfValuesResult (π₁ (y 0)) (π₁ (π₂ (y 0))) :=
+        (LocallyDelta0.mem hz (c.limSeq_comp L (LocallyDelta0Function.var 1))).imp
+          ((isUFormula_locallyDelta0.pred_comp
+              (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.pi₂.comp₁ hz))).and
+            (LocallyDelta0.eq (LocallyDelta0Function.pi₂.comp₁ (LocallyDelta0Function.pi₂.comp₁ hz))
+              (c.courseOfValuesResult_locallyDelta0.comp₂ (LocallyDelta0Function.pi₁.comp₁ hz)
+                (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.pi₂.comp₁ hz)))))
+      exact (LocallyDelta0.ball_lt_function
+        (c.limSeq_comp L (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hR).of_iff
+          fun w ↦ by simp
+    | zero =>
+      intro z _ hz
       simp at hz
-    · intro s ih z _ hz
+    | succ s ih =>
+      intro z _ hz
       have ih' {param p y : V} (h : ⟪param, p, y⟫ ∈ (c.construction L).limSeq ![] s) :
           y = c.courseOfValuesResult param p := by
         simpa using (ih _ (lt_of_mem h) h).2
@@ -1654,76 +1654,76 @@ lemma mem_limSeq_of_isUFormula (hp : IsUFormula L p) :
     ⟪P, p, c.courseOfValuesResult P p⟫ ∈
       (c.construction L).limSeq ![] (⟪c.iterMax P p, p, c.boundMax P p p⟫ + p + 1) := by
   set K := ⟪c.iterMax P p, p, c.boundMax P p p⟫
-  have hP : LocallyDelta0Pred fun p' ↦ ∀ d ≤ p, d + p' ≤ p → IsUFormula L p' →
-      ⟪c.iter P d, p', c.courseOfValuesResult (c.iter P d) p'⟫ ∈
-        (c.construction L).limSeq ![] (K + p' + 1) := by
-    have v2 : ∀ i : Fin 2, LocallyDelta0Function fun w : Fin 2 → V ↦ w i :=
-      LocallyDelta0Function.var
-    have hi : LocallyDelta0Function fun w : Fin 2 → V ↦ c.iter P (w 0) :=
-      c.iter_locallyDelta0.comp₂ (LocallyDelta0Function.const P) (v2 0)
-    have hmem := LocallyDelta0.mem
-      (LocallyDelta0Function.pairing.comp₂ hi (LocallyDelta0Function.pairing.comp₂ (v2 1)
-        (c.courseOfValuesResult_locallyDelta0.comp₂ hi (v2 1))))
-      (c.limSeq_comp L <| LocallyDelta0Function.add_one <|
-        LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const K) (v2 1))
-    have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const p) <|
-      (LocallyDelta0.le (LocallyDelta0Function.add.comp₂ (v2 0) (v2 1))
-        (LocallyDelta0Function.const p)).imp <|
-      ((isUFormula_locallyDelta0 (L := L)).pred_comp (v2 1)).imp hmem
-    exact this.of_iff fun w ↦ by simp
   have : ∀ p', ∀ d ≤ p, d + p' ≤ p → IsUFormula L p' →
       ⟪c.iter P d, p', c.courseOfValuesResult (c.iter P d) p'⟫ ∈
         (c.construction L).limSeq ![] (K + p' + 1) := by
-    apply LocallyDelta0Pred.order_induction hP
-    intro p' ih d hd hdp hu
-    have hp' : p' ≤ p := le_trans le_add_self hdp
-    have hle : ⟪c.iter P d, p', c.courseOfValuesResult (c.iter P d) p'⟫ ≤ K :=
-      pair_le_pair (c.le_iterMax hd) <| pair_le_pair hp' <|
-        le_trans (c.courseOfValuesResult_le_bound _ _)
-          (le_trans (c.bound_monotone _ hp') (c.le_boundMax hd))
-    have hsub {p₁ e : V} (hp₁ : p₁ < p') (he : e ≤ 1) (hu₁ : IsUFormula L p₁) :
-        ⟪c.iter P (d + e), p₁, c.courseOfValuesResult (c.iter P (d + e)) p₁⟫ ∈
-          (c.construction L).limSeq ![] (K + p') := by
-      have h₁ : d + e + p₁ ≤ p := add_add_le_of_lt he hp₁ hdp
-      exact (c.construction L).limSeq_cumulative
-        (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hp₁) K)
-        (ih p₁ hp₁ (d + e) (le_trans le_self_add h₁) h₁ hu₁)
-    apply (c.construction L).mem_limSeq_succ_iff.mpr
-    use le_trans hle le_self_add
-    change c.Phi L _ _
-    refine ⟨c.iter P d, p', _, rfl, hu, ?_⟩
-    rcases IsUFormula.case hu with (⟨k, R, v, _, _, rfl⟩ | ⟨k, R, v, _, _, rfl⟩ | rfl | rfl |
-      ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
-    · disj 1; exact ⟨k, R, v, rfl, c.courseOfValuesResult_rel _ _ _ _⟩
-    · disj 2; exact ⟨k, R, v, rfl, c.courseOfValuesResult_nrel _ _ _ _⟩
-    · disj 3; exact ⟨rfl, c.courseOfValuesResult_verum _⟩
-    · disj 4; exact ⟨rfl, c.courseOfValuesResult_falsum _⟩
-    · disj 5
-      exact ⟨p₁, p₂, c.courseOfValuesResult (c.iter P d) p₁,
-        c.courseOfValuesResult (c.iter P d) p₂, by simpa using hsub (by simp) zero_le hp₁,
-        by simpa using hsub (by simp) zero_le hp₂, rfl, c.courseOfValuesResult_and _ _ _⟩
-    · disj 6
-      exact ⟨p₁, p₂, c.courseOfValuesResult (c.iter P d) p₁,
-        c.courseOfValuesResult (c.iter P d) p₂, by simpa using hsub (by simp) zero_le hp₁,
-        by simpa using hsub (by simp) zero_le hp₂, rfl, c.courseOfValuesResult_or _ _ _⟩
-    · disj 7
-      refine ⟨p₁, ?[c.courseOfValuesResult (c.change (c.iter P d)) p₁],
-        ⟨by simp [c.allSize_eq_one], ?_⟩, rfl, c.courseOfValuesResult_all _ _⟩
-      intro i hi
-      rw [c.allSize_eq_one] at hi
-      rcases lt_one_iff_eq_zero.mp hi
-      have := hsub (by simp) le_rfl hp₁
-      rw [c.iter_succ] at this
-      simpa [c.allChanges_eq_change] using this
-    · disj 8
-      refine ⟨p₁, ?[c.courseOfValuesResult (c.change (c.iter P d)) p₁],
-        ⟨by simp [c.exsSize_eq_one], ?_⟩, rfl, c.courseOfValuesResult_exs _ _⟩
-      intro i hi
-      rw [c.exsSize_eq_one] at hi
-      rcases lt_one_iff_eq_zero.mp hi
-      have := hsub (by simp) le_rfl hp₁
-      rw [c.iter_succ] at this
-      simpa [c.exsChanges_eq_change] using this
+    intro p'
+    induction p' using LocallyDelta0Pred.order_induction with
+    | definable =>
+      have v2 : ∀ i : Fin 2, LocallyDelta0Function fun w : Fin 2 → V ↦ w i :=
+        LocallyDelta0Function.var
+      have hi : LocallyDelta0Function fun w : Fin 2 → V ↦ c.iter P (w 0) :=
+        c.iter_locallyDelta0.comp₂ (LocallyDelta0Function.const P) (v2 0)
+      have hmem := LocallyDelta0.mem
+        (LocallyDelta0Function.pairing.comp₂ hi (LocallyDelta0Function.pairing.comp₂ (v2 1)
+          (c.courseOfValuesResult_locallyDelta0.comp₂ hi (v2 1))))
+        (c.limSeq_comp L <| LocallyDelta0Function.add_one <|
+          LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const K) (v2 1))
+      have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const p) <|
+        (LocallyDelta0.le (LocallyDelta0Function.add.comp₂ (v2 0) (v2 1))
+          (LocallyDelta0Function.const p)).imp <|
+        ((isUFormula_locallyDelta0 (L := L)).pred_comp (v2 1)).imp hmem
+      exact this.of_iff fun w ↦ by simp
+    | ind p' ih =>
+      intro d hd hdp hu
+      have hp' : p' ≤ p := le_trans le_add_self hdp
+      have hle : ⟪c.iter P d, p', c.courseOfValuesResult (c.iter P d) p'⟫ ≤ K :=
+        pair_le_pair (c.le_iterMax hd) <| pair_le_pair hp' <|
+          le_trans (c.courseOfValuesResult_le_bound _ _)
+            (le_trans (c.bound_monotone _ hp') (c.le_boundMax hd))
+      have hsub {p₁ e : V} (hp₁ : p₁ < p') (he : e ≤ 1) (hu₁ : IsUFormula L p₁) :
+          ⟪c.iter P (d + e), p₁, c.courseOfValuesResult (c.iter P (d + e)) p₁⟫ ∈
+            (c.construction L).limSeq ![] (K + p') := by
+        have h₁ : d + e + p₁ ≤ p := add_add_le_of_lt he hp₁ hdp
+        exact (c.construction L).limSeq_cumulative
+          (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hp₁) K)
+          (ih p₁ hp₁ (d + e) (le_trans le_self_add h₁) h₁ hu₁)
+      apply (c.construction L).mem_limSeq_succ_iff.mpr
+      use le_trans hle le_self_add
+      change c.Phi L _ _
+      refine ⟨c.iter P d, p', _, rfl, hu, ?_⟩
+      rcases IsUFormula.case hu with (⟨k, R, v, _, _, rfl⟩ | ⟨k, R, v, _, _, rfl⟩ | rfl | rfl |
+        ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+      · disj 1; exact ⟨k, R, v, rfl, c.courseOfValuesResult_rel _ _ _ _⟩
+      · disj 2; exact ⟨k, R, v, rfl, c.courseOfValuesResult_nrel _ _ _ _⟩
+      · disj 3; exact ⟨rfl, c.courseOfValuesResult_verum _⟩
+      · disj 4; exact ⟨rfl, c.courseOfValuesResult_falsum _⟩
+      · disj 5
+        exact ⟨p₁, p₂, c.courseOfValuesResult (c.iter P d) p₁,
+          c.courseOfValuesResult (c.iter P d) p₂, by simpa using hsub (by simp) zero_le hp₁,
+          by simpa using hsub (by simp) zero_le hp₂, rfl, c.courseOfValuesResult_and _ _ _⟩
+      · disj 6
+        exact ⟨p₁, p₂, c.courseOfValuesResult (c.iter P d) p₁,
+          c.courseOfValuesResult (c.iter P d) p₂, by simpa using hsub (by simp) zero_le hp₁,
+          by simpa using hsub (by simp) zero_le hp₂, rfl, c.courseOfValuesResult_or _ _ _⟩
+      · disj 7
+        refine ⟨p₁, ?[c.courseOfValuesResult (c.change (c.iter P d)) p₁],
+          ⟨by simp [c.allSize_eq_one], ?_⟩, rfl, c.courseOfValuesResult_all _ _⟩
+        intro i hi
+        rw [c.allSize_eq_one] at hi
+        rcases lt_one_iff_eq_zero.mp hi
+        have := hsub (by simp) le_rfl hp₁
+        rw [c.iter_succ] at this
+        simpa [c.allChanges_eq_change] using this
+      · disj 8
+        refine ⟨p₁, ?[c.courseOfValuesResult (c.change (c.iter P d)) p₁],
+          ⟨by simp [c.exsSize_eq_one], ?_⟩, rfl, c.courseOfValuesResult_exs _ _⟩
+        intro i hi
+        rw [c.exsSize_eq_one] at hi
+        rcases lt_one_iff_eq_zero.mp hi
+        have := hsub (by simp) le_rfl hp₁
+        rw [c.iter_succ] at this
+        simpa [c.exsChanges_eq_change] using this
   have := this p 0 zero_le (by simp) hp
   rwa [c.iter_zero] at this
 
@@ -2263,52 +2263,58 @@ lemma IsSemiformula.case {P : V → V → Prop} {n p} (hp : IsSemiformula L n p)
   · exact hexs _ _ h₁
 
 /-- Structural induction on semiformulas for locally `𝚺ᴬ₀` predicates. -/
-lemma IsSemiformula.induction {P : V → V → Prop} (hP : LocallyDelta0Rel P)
-    (hrel : ∀ n k r v, L.IsRel k r → IsSemitermVec L k n v → P n (^rel k r v))
-    (hnrel : ∀ n k r v, L.IsRel k r → IsSemitermVec L k n v → P n (^nrel k r v))
-    (hverum : ∀ n, P n ^⊤)
-    (hfalsum : ∀ n, P n ^⊥)
-    (hand : ∀ n p q, IsSemiformula L n p → IsSemiformula L n q → P n p → P n q → P n (p ^⋏ q))
-    (hor : ∀ n p q, IsSemiformula L n p → IsSemiformula L n q → P n p → P n q → P n (p ^⋎ q))
-    (hall : ∀ n p, IsSemiformula L (n + 1) p → P (n + 1) p → P n (^∀ p))
-    (hexs : ∀ n p, IsSemiformula L (n + 1) p → P (n + 1) p → P n (^∃ p)) {n p} :
-    IsSemiformula L n p → P n p := by
-  intro hnp
-  have hQ : LocallyDelta0Pred fun p' ↦
-      ∀ m ≤ n + p, m + p' ≤ n + p → IsSemiformula L m p' → P m p' := by
+@[elab_as_elim]
+lemma IsSemiformula.induction {motive : (n p : V) → IsSemiformula L n p → Prop}
+    (definable : LocallyDelta0Rel fun n p ↦ ∀ h : IsSemiformula L n p, motive n p h)
+    (rel : ∀ n k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k n v),
+      motive n (^rel k r v) (by simp [hr, hv]))
+    (nrel : ∀ n k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k n v),
+      motive n (^nrel k r v) (by simp [hr, hv]))
+    (verum : ∀ n, motive n ^⊤ (by simp)) (falsum : ∀ n, motive n ^⊥ (by simp))
+    (and : ∀ n p q (hp : IsSemiformula L n p) (hq : IsSemiformula L n q),
+      motive n p hp → motive n q hq → motive n (p ^⋏ q) (by simp [hp, hq]))
+    (or : ∀ n p q (hp : IsSemiformula L n p) (hq : IsSemiformula L n q),
+      motive n p hp → motive n q hq → motive n (p ^⋎ q) (by simp [hp, hq]))
+    (all : ∀ n p (hp : IsSemiformula L (n + 1) p),
+      motive (n + 1) p hp → motive n (^∀ p) (by simp [hp]))
+    (exs : ∀ n p (hp : IsSemiformula L (n + 1) p),
+      motive (n + 1) p hp → motive n (^∃ p) (by simp [hp]))
+    {n p : V} (hp : IsSemiformula L n p) : motive n p hp := by
+  suffices ∀ p', ∀ m ≤ n + p, m + p' ≤ n + p → ∀ h : IsSemiformula L m p', motive m p' h from
+    this p n le_self_add le_rfl hp
+  intro p'
+  induction p' using LocallyDelta0Pred.order_induction with
+  | definable =>
     have v2 : ∀ i : Fin 2, LocallyDelta0Function fun w : Fin 2 → V ↦ w i :=
       LocallyDelta0Function.var
     have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const (n + p)) <|
       (LocallyDelta0.le (LocallyDelta0Function.add.comp₂ (v2 0) (v2 1))
-        (LocallyDelta0Function.const (n + p))).imp <|
-      (((isSemiformula_locallyDelta0 (L := L)).rel_comp₂ (v2 0) (v2 1)).imp
-        (hP.comp₂ (v2 0) (v2 1)))
+        (LocallyDelta0Function.const (n + p))).imp <| definable.comp₂ (v2 0) (v2 1)
     exact this.of_iff fun w ↦ by simp
-  have : ∀ p', ∀ m ≤ n + p, m + p' ≤ n + p → IsSemiformula L m p' → P m p' := by
-    apply LocallyDelta0Pred.order_induction hQ
-    intro p' ih m hm hmp h
-    have hsub {p₁ e : V} (hp₁ : p₁ < p') (he : e ≤ 1) (h₁ : IsSemiformula L (m + e) p₁) :
-        P (m + e) p₁ := by
-      have h₂ : m + e + p₁ ≤ n + p := by
-        apply le_trans _ hmp
-        calc m + e + p₁ ≤ m + (1 + p₁) := by rw [add_assoc]; gcongr
-          _ = m + (p₁ + 1) := by rw [add_comm 1 p₁]
-          _ ≤ m + p' := by gcongr; exact lt_iff_succ_le.mp hp₁
-      exact ih p₁ hp₁ (m + e) (le_trans le_self_add h₂) h₂ h₁
+  | ind p' ih =>
+    intro m hm hmp h
+    have hle {p₁ e : V} (hp₁ : p₁ < p') (he : e ≤ 1) : m + e + p₁ ≤ n + p := by
+      apply le_trans _ hmp
+      calc m + e + p₁ ≤ m + (1 + p₁) := by rw [add_assoc]; gcongr
+        _ = m + (p₁ + 1) := by rw [add_comm 1 p₁]
+        _ ≤ m + p' := by gcongr; exact lt_iff_succ_le.mp hp₁
+    have hle₀ {p₁ : V} (hp₁ : p₁ < p') : m + p₁ ≤ n + p := by simpa using hle hp₁ zero_le
+    have hle₁ {p₁ : V} (hp₁ : p₁ < p') : m + 1 + p₁ ≤ n + p := hle hp₁ le_rfl
     rcases IsSemiformula.case_iff.mp h with
       (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩ | rfl | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
         ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-    · exact hrel _ _ _ _ hR hv
-    · exact hnrel _ _ _ _ hR hv
-    · exact hverum m
-    · exact hfalsum m
-    · exact hand _ _ _ h₁ h₂ (by simpa using hsub (by simp) zero_le (by simpa using h₁))
-        (by simpa using hsub (by simp) zero_le (by simpa using h₂))
-    · exact hor _ _ _ h₁ h₂ (by simpa using hsub (by simp) zero_le (by simpa using h₁))
-        (by simpa using hsub (by simp) zero_le (by simpa using h₂))
-    · exact hall _ _ h₁ (hsub (by simp) le_rfl h₁)
-    · exact hexs _ _ h₁ (hsub (by simp) le_rfl h₁)
-  exact this p n le_self_add le_rfl hnp
+    · exact rel _ _ _ _ hR hv
+    · exact nrel _ _ _ _ hR hv
+    · exact verum m
+    · exact falsum m
+    · exact and _ _ _ h₁ h₂ (ih p₁ (by simp) m hm (hle₀ (by simp)) h₁)
+        (ih p₂ (by simp) m hm (hle₀ (by simp)) h₂)
+    · exact or _ _ _ h₁ h₂ (ih p₁ (by simp) m hm (hle₀ (by simp)) h₁)
+        (ih p₂ (by simp) m hm (hle₀ (by simp)) h₂)
+    · have h₂ := hle₁ (p₁ := p₁) (by simp)
+      exact all _ _ h₁ (ih _ (by simp) (m + 1) (le_trans le_self_add h₂) h₂ h₁)
+    · have h₂ := hle₁ (p₁ := p₁) (by simp)
+      exact exs _ _ h₁ (ih _ (by simp) (m + 1) (le_trans le_self_add h₂) h₂ h₁)
 
 lemma IsSemiformula.pos (h : IsSemiformula L n p) : 0 < p := h.isUFormula.pos
 

@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Syntax
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
@@ -1348,67 +1349,76 @@ end connective
 
 /-- Structural induction on one-variable formulas whose quantifier case instantiates the inner
 bound variable with the free variable `^&(g (^∀ p))`. -/
-lemma IsSemiformula.sigma1_induction_fvar {P : V → Prop} (hP : 𝚺ᴬ₁-Predicate P)
-    {g : V → V} (hg : 𝚺ᴬ₁-Function₁ g)
-    (hrel : ∀ k r v, L.IsRel k r → IsSemitermVec L k 1 v → P (^rel k r v))
-    (hnrel : ∀ k r v, L.IsRel k r → IsSemitermVec L k 1 v → P (^nrel k r v))
-    (hverum : P ^⊤) (hfalsum : P ^⊥)
-    (hand : ∀ p q, IsSemiformula L 1 p → IsSemiformula L 1 q → P p → P q → P (p ^⋏ q))
-    (hor : ∀ p q, IsSemiformula L 1 p → IsSemiformula L 1 q → P p → P q → P (p ^⋎ q))
-    (hall : ∀ p, IsSemiformula L 2 p →
-      P (Bootstrapping.subst L ?[^&(g (^∀ p)), ^#(0 : V)] p) → P (^∀ p))
-    (hexs : ∀ p, IsSemiformula L 2 p →
-      P (Bootstrapping.subst L ?[^&(g (^∃ p)), ^#(0 : V)] p) → P (^∃ p))
-    {p : V} : IsSemiformula L 1 p → P p := by
+@[elab_as_elim]
+lemma IsSemiformula.sigma1_induction_fvar {g : V → V} (hg : 𝚺ᴬ₁-Function₁ g)
+    {motive : (p : V) → IsSemiformula L 1 p → Prop}
+    (definable : 𝚺ᴬ₁-Predicate fun p : V ↦ ∀ h : IsSemiformula L 1 p, motive p h)
+    (rel : ∀ k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k 1 v),
+      motive (^rel k r v) (by simp [hr, hv]))
+    (nrel : ∀ k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k 1 v),
+      motive (^nrel k r v) (by simp [hr, hv]))
+    (verum : motive ^⊤ (by simp)) (falsum : motive ^⊥ (by simp))
+    (and : ∀ p q (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q),
+      motive p hp → motive q hq → motive (p ^⋏ q) (by simp [hp, hq]))
+    (or : ∀ p q (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q),
+      motive p hp → motive q hq → motive (p ^⋎ q) (by simp [hp, hq]))
+    (all : ∀ p (hp : IsSemiformula L 2 p),
+      motive (Bootstrapping.subst L ?[^&(g (^∀ p)), ^#(0 : V)] p)
+        (hp.subst (isSemitermVec_fvar_bvar _)) →
+        motive (^∀ p) (by simpa [one_add_one_eq_two] using hp))
+    (exs : ∀ p (hp : IsSemiformula L 2 p),
+      motive (Bootstrapping.subst L ?[^&(g (^∃ p)), ^#(0 : V)] p)
+        (hp.subst (isSemitermVec_fvar_bvar _)) →
+        motive (^∃ p) (by simpa [one_add_one_eq_two] using hp))
+    {p : V} (hp : IsSemiformula L 1 p) : motive p hp := by
   have hm : 𝚺ᴬ₁-Function₁[V] formulaComplexity L := inferInstance
   let f : V → V := fun p ↦ max p (Bootstrapping.subst L ?[^&(g p), ^#(0 : V)] (π₂ (p - 1)))
   have hf : 𝚺ᴬ₁-Function₁ f := by unfold f; definability
-  apply measured_bounded_sigma1_order_induction hm hf ?_ ?_ p
-  · definability
-  intro p ih hp
-  rcases IsSemiformula.case_iff.mp hp with
-    (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩
-      | rfl | rfl
-      | ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, p₂, h₁, h₂, rfl⟩
-      | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-  · exact hrel _ _ _ hR hv
-  · exact hnrel _ _ _ hR hv
-  · exact hverum
-  · exact hfalsum
-  · have ih₁ : P p₁ :=
-      ih p₁ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
-          (by simp [h₁.isUFormula, h₂.isUFormula]) h₁
-    have ih₂ : P p₂ :=
-      ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
-          (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
-    exact hand _ _ h₁ h₂ ih₁ ih₂
-  · have ih₁ : P p₁ :=
-      ih p₁ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
-          (by simp [h₁.isUFormula, h₂.isUFormula]) h₁
-    have ih₂ : P p₂ :=
-      ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
-          (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
-    exact hor _ _ h₁ h₂ ih₁ ih₂
-  · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
-    have hw : IsSemitermVec L 2 1 (?[^&(g (^∀ p₁)), ^#(0 : V)] : V) :=
-      isSemitermVec_fvar_bvar _
-    have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁) :=
-      h₁.subst hw
-    have : P (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁) :=
-      ih (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁)
-        (by simp only [le_sup_iff, f]; right; simp [qqAll])
-        (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
-    exact hall _ h₁ this
-  · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
-    have hw : IsSemitermVec L 2 1 (?[^&(g (^∃ p₁)), ^#(0 : V)] : V) :=
-      isSemitermVec_fvar_bvar _
-    have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁) :=
-      h₁.subst hw
-    have : P (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁) :=
-      ih (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁)
-        (by simp only [le_sup_iff, f]; right; simp [qqExs])
-        (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
-    exact hexs _ h₁ this
+  have key (p : V) : ∀ hp : IsSemiformula L 1 p, motive p hp := by
+    induction p using measured_bounded_sigma1_order_induction' (V := V) hm hf with
+    | definable => exact definable
+    | ind p ih =>
+      intro hp
+      rcases IsSemiformula.case_iff.mp hp with
+        (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩
+          | rfl | rfl
+          | ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, p₂, h₁, h₂, rfl⟩
+          | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
+      · exact rel _ _ _ hR hv
+      · exact nrel _ _ _ hR hv
+      · exact verum
+      · exact falsum
+      · have ih₁ : motive p₁ h₁ :=
+          ih p₁ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
+              (by simp [h₁.isUFormula, h₂.isUFormula]) h₁
+        have ih₂ : motive p₂ h₂ :=
+          ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
+              (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
+        exact and _ _ h₁ h₂ ih₁ ih₂
+      · have ih₁ : motive p₁ h₁ :=
+          ih p₁ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
+              (by simp [h₁.isUFormula, h₂.isUFormula]) h₁
+        have ih₂ : motive p₂ h₂ :=
+          ih p₂ (by simp only [le_sup_iff, f]; left; exact le_of_lt <| by simp)
+              (by simp [h₁.isUFormula, h₂.isUFormula]) h₂
+        exact or _ _ h₁ h₂ ih₁ ih₂
+      · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
+        have hw : IsSemitermVec L 2 1 (?[^&(g (^∀ p₁)), ^#(0 : V)] : V) :=
+          isSemitermVec_fvar_bvar _
+        have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁) :=
+          h₁.subst hw
+        exact all _ h₁ <| ih (Bootstrapping.subst L ?[^&(g (^∀ p₁)), ^#(0 : V)] p₁)
+          (by simp only [le_sup_iff, f]; right; simp [qqAll])
+          (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
+      · replace h₁ : IsSemiformula L 2 p₁ := by simpa [one_add_one_eq_two] using h₁
+        have hw : IsSemitermVec L 2 1 (?[^&(g (^∃ p₁)), ^#(0 : V)] : V) :=
+          isSemitermVec_fvar_bvar _
+        have h₂ : IsSemiformula L 1 (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁) :=
+          h₁.subst hw
+        exact exs _ h₁ <| ih (Bootstrapping.subst L ?[^&(g (^∃ p₁)), ^#(0 : V)] p₁)
+          (by simp only [le_sup_iff, f]; right; simp [qqExs])
+          (by simp [fomulaComplexity_substs h₁ hw, h₁.isUFormula]) h₂
+  exact key p hp
 
 lemma exists_map_qqConj {f : V → V} [𝚺ᴬ₁-Function₁ f]
     (hand : ∀ p q, IsUFormula L p → IsUFormula L q → f (p ^⋏ q) = f p ^⋏ f q) (hverum : f ^⊤ = ^⊤)

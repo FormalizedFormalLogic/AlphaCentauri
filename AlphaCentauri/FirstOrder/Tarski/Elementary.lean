@@ -297,20 +297,26 @@ lemma IsElementary.bounded_of_tarskiVaught [L.LT]
         (∃ x : M, φ.Eval (x :> ι ∘ e) (ι ∘ f)) → ∃ x : S, φ.Eval (ι x :> ι ∘ e) (ι ∘ f)) :
     IsElementary ℬ[<, L].Closure ι := by
   intro n φ hφ
-  exact Bounding.Closure.induction_open
-    (P := fun n φ ↦ ∀ (e : Fin n → S) (f : ℕ → S), φ.Eval (ι ∘ e) (ι ∘ f) ↔ φ.Eval e f)
-    (fun _ _ hφ _ _ ↦ (eval_hom_iff_of_open ι hφ).symm)
-    (fun _ _ _ _ _ ihφ ihψ e f ↦ by simp [ihφ e f, ihψ e f])
-    (fun _ _ _ _ _ ihφ ihψ e f ↦ by simp [ihφ e f, ihψ e f])
-    (fun _ t θ hθ ih e f ↦ by
-      have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ ∼θ) := .and (.of_open (by simp)) hθ.neg
-      simpa [ball] using (eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
-        simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]).not)
-    (fun _ t θ hθ ih e f ↦ by
-      have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ θ) := .and (.of_open (by simp)) hθ
-      exact eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
-        simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)])
-    hφ
+  induction hφ using Bounding.Closure.induction_open with
+  | isOpen n φ hφ =>
+    intro _ _
+    exact (eval_hom_iff_of_open ι hφ).symm
+  | and n φ ψ _ _ ihφ ihψ =>
+    intro e f
+    simp [ihφ e f, ihψ e f]
+  | or n φ ψ _ _ ihφ ihψ =>
+    intro e f
+    simp [ihφ e f, ihψ e f]
+  | ball n t θ hθ ih =>
+    intro e f
+    have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ ∼θ) := .and (.of_open (by simp)) hθ.neg
+    simpa [ball] using (eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
+      simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]).not
+  | bex n t θ hθ ih =>
+    intro e f
+    have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ θ) := .and (.of_open (by simp)) hθ
+    exact eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
+      simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]
 
 end
 

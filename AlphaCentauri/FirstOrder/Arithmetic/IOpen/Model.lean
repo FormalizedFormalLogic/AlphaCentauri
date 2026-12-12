@@ -19,6 +19,18 @@ Models of open induction and of `ℤ`-rings, and Wilkie's extension theorem.
 
 @[expose] public section
 
+namespace FFL.FirstOrder.Arithmetic
+
+/-- Stopgap form of `Arithmetic.succ_induction` usable with `induction`, until it is restated in
+Foundation. -/
+@[elab_as_elim]
+lemma succ_induction' {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] {motive : V → Prop}
+    (definable : ∃ φ : ArithmeticSemiformula V 1, φ.Open ∧ ∀ x, motive x ↔ φ.Eval ![x] id)
+    (zero : motive 0) (succ : ∀ x, motive x → motive (x + 1)) (x : V) : motive x :=
+  succ_induction definable zero succ x
+
+end FFL.FirstOrder.Arithmetic
+
 /-! ## The non-negative part of a discretely ordered ring -/
 
 section
@@ -91,8 +103,12 @@ theorem models_IOpen_iff [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* �
     have hθP (y : Nonneg R) : P ![(y : R)] ↔ θ.Eval ![y] id := by
       simpa [← h, Matrix.constant_eq_singleton] using
         (Semiformula.eval_hom_iff_of_open oRingEmbedding hθ (e₁ := ![y]) (ε₁ := id)).symm
-    exact Arithmetic.succ_induction (P := fun y : Nonneg R ↦ P ![(y : R)]) ⟨θ, hθ, hθP⟩ h0
-      (by intro y; exact hs y y.2) ⟨x, hx⟩
+    suffices ∀ y : Nonneg R, P ![(y : R)] from this ⟨x, hx⟩
+    intro y
+    induction y using Arithmetic.succ_induction' (V := Nonneg R) with
+    | definable => exact ⟨θ, hθ, hθP⟩
+    | zero => exact h0
+    | succ y ih => exact hs y y.2 ih
   · intro h
     apply Semantics.ModelsSet.union_iff.mpr
     and_intros

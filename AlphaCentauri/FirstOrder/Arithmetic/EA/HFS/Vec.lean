@@ -220,44 +220,49 @@ lemma graph_succ : Graph ⟪v, i + 1, x⟫ ↔ Graph ⟪sndIdx v, i, x⟫ := by
   · intro h; exact graph_case.mpr <| Or.inr ⟨v, i, x, rfl, h⟩
 
 lemma exists_le_graph (v i : V) : ∃ x ≤ v, Graph ⟪v, i, x⟫ := by
-  have hP : LocallyDelta0Pred fun i' ↦ ∀ v' ≤ v, ∃ x ≤ v', Graph ⟪v', i', x⟫ := by
-    have hR : LocallyDelta0 fun y : Fin 3 → V ↦ Graph ⟪y 1, y 2, y 0⟫ := by
-      simpa using graph_locallyDelta0.comp₃ (LocallyDelta0Function.var 1)
-        (LocallyDelta0Function.var 2) (LocallyDelta0Function.var 0)
-    have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const v) <|
-      LocallyDelta0.bexs_le_function (LocallyDelta0Function.var 0) hR
-    exact this.of_iff fun w ↦ by simp
   have : ∀ i', ∀ v' ≤ v, ∃ x ≤ v', Graph ⟪v', i', x⟫ := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro v' _
+    intro i'
+    induction i' using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 3 → V ↦ Graph ⟪y 1, y 2, y 0⟫ := by
+        simpa using graph_locallyDelta0.comp₃ (LocallyDelta0Function.var 1)
+          (LocallyDelta0Function.var 2) (LocallyDelta0Function.var 0)
+      have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const v) <|
+        LocallyDelta0.bexs_le_function (LocallyDelta0Function.var 0) hR
+      exact this.of_iff fun w ↦ by simp
+    | zero =>
+      intro v' _
       exact ⟨fstIdx v', by simp, graph_case.mpr <| Or.inl ⟨v', rfl⟩⟩
-    · intro i' ih v' hv'
+    | succ i' ih =>
+      intro v' hv'
       obtain ⟨x, hx, hg⟩ := ih (sndIdx v') (le_trans (by simp) hv')
       exact ⟨x, le_trans hx (by simp), graph_succ.mpr hg⟩
   exact this i v le_rfl
 
 lemma graph_unique {x₁ x₂ : V} : Graph ⟪v, i, x₁⟫ → Graph ⟪v, i, x₂⟫ → x₁ = x₂ := by
   set A := v + x₁ + x₂
-  have hP : LocallyDelta0Pred fun i ↦
-      ∀ v ≤ A, ∀ x₁ ≤ A, ∀ x₂ ≤ A, Graph ⟪v, i, x₁⟫ → Graph ⟪v, i, x₂⟫ → x₁ = x₂ := by
-    have hR : LocallyDelta0 fun y : Fin 4 → V ↦
-        Graph ⟪y 2, y 3, y 1⟫ → Graph ⟪y 2, y 3, y 0⟫ → y 1 = y 0 := by
-      apply LocallyDelta0.imp
-      · simpa using graph_locallyDelta0.comp₃ (LocallyDelta0Function.var 2)
-          (LocallyDelta0Function.var 3) (LocallyDelta0Function.var 1)
-      apply LocallyDelta0.imp
-      · simpa using graph_locallyDelta0.comp₃ (LocallyDelta0Function.var 2)
-          (LocallyDelta0Function.var 3) (LocallyDelta0Function.var 0)
-      exact LocallyDelta0.of_definable (by definability)
-    have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const A) <|
-      LocallyDelta0.ball_le_function (LocallyDelta0Function.const A) <|
-        LocallyDelta0.ball_le_function (LocallyDelta0Function.const A) hR
-    exact this.of_iff fun w ↦ by simp
   have : ∀ i, ∀ v ≤ A, ∀ x₁ ≤ A, ∀ x₂ ≤ A, Graph ⟪v, i, x₁⟫ → Graph ⟪v, i, x₂⟫ → x₁ = x₂ := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro v _ x₁ _ x₂ _ h₁ h₂
+    intro i
+    induction i using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 4 → V ↦
+          Graph ⟪y 2, y 3, y 1⟫ → Graph ⟪y 2, y 3, y 0⟫ → y 1 = y 0 := by
+        apply LocallyDelta0.imp
+        · simpa using graph_locallyDelta0.comp₃ (LocallyDelta0Function.var 2)
+            (LocallyDelta0Function.var 3) (LocallyDelta0Function.var 1)
+        apply LocallyDelta0.imp
+        · simpa using graph_locallyDelta0.comp₃ (LocallyDelta0Function.var 2)
+            (LocallyDelta0Function.var 3) (LocallyDelta0Function.var 0)
+        exact LocallyDelta0.of_definable (by definability)
+      have := LocallyDelta0.ball_le_function (LocallyDelta0Function.const A) <|
+        LocallyDelta0.ball_le_function (LocallyDelta0Function.const A) <|
+          LocallyDelta0.ball_le_function (LocallyDelta0Function.const A) hR
+      exact this.of_iff fun w ↦ by simp
+    | zero =>
+      intro v _ x₁ _ x₂ _ h₁ h₂
       exact (graph_zero.mp h₁).trans (graph_zero.mp h₂).symm
-    · intro i ih v hv x₁ hx₁ x₂ hx₂ h₁ h₂
+    | succ i ih =>
+      intro v hv x₁ hx₁ x₂ hx₂ h₁ h₂
       exact ih (sndIdx v) (le_trans (by simp) hv) x₁ hx₁ x₂ hx₂ (graph_succ.mp h₁)
         (graph_succ.mp h₂)
   exact this i v (by simp [A, add_assoc]) x₁ (by simp [A]) x₂ (by simp [A])
@@ -317,10 +322,12 @@ lemma nth_locallyDelta0 : LocallyDelta0Function₂ (nth : V → V → V) where
     intro w hw
     exact le_trans (nth_le _ _) (hw 0)
 
-lemma adjoin_induction {P : V → Prop} (hP : LocallyDelta0Pred P)
-    (nil : P 0) (adjoin : ∀ x v, P v → P (x ∷ v)) : ∀ v, P v :=
-  hP.order_induction <| by
-    intro v ih
+@[elab_as_elim]
+lemma adjoin_induction {motive : V → Prop} (definable : LocallyDelta0Pred motive)
+    (nil : motive 0) (adjoin : ∀ x v, motive v → motive (x ∷ v)) (v : V) : motive v := by
+  induction v using LocallyDelta0Pred.order_induction with
+  | definable => exact definable
+  | ind v ih =>
     rcases nil_or_adjoin v with (rfl | ⟨x, v, rfl⟩)
     · exact nil
     · exact adjoin _ _ (ih v (by simp))
@@ -505,25 +512,27 @@ private lemma result_comp {n : ℕ} {f : (Fin n → V) → V} (hf : LocallyDelta
 
 lemma eq_of_mem_limSeq {s : V} (h : z ∈ c.construction.limSeq param s) :
     z = ⟪π₁ z, c.result param (π₁ z)⟫ := by
-  have hR : LocallyDelta0 fun y : Fin 2 → V ↦
-      y 0 ∈ c.construction.limSeq param (y 1) →
-        y 0 = ⟪π₁ (y 0), c.result param (π₁ (y 0))⟫ :=
-    (LocallyDelta0.mem (LocallyDelta0Function.var (0 : Fin 2))
-      (c.limSeq_comp param (LocallyDelta0Function.var 1))).imp <|
-      LocallyDelta0.eq (LocallyDelta0Function.var 0) <| LocallyDelta0Function.pairing.comp₂
-        (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.var 0))
-        (c.result_comp param <| LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.var 0))
-  have hP : LocallyDelta0Pred fun s ↦ ∀ z < c.construction.limSeq param s,
-      z ∈ c.construction.limSeq param s → z = ⟪π₁ z, c.result param (π₁ z)⟫ :=
-    (LocallyDelta0.ball_lt_function
-      (c.limSeq_comp param (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hR).of_iff
-        fun w ↦ by simp
   have : ∀ s, ∀ z < c.construction.limSeq param s,
       z ∈ c.construction.limSeq param s → z = ⟪π₁ z, c.result param (π₁ z)⟫ := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro z _ hz
+    intro s
+    induction s using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 2 → V ↦
+          y 0 ∈ c.construction.limSeq param (y 1) →
+            y 0 = ⟪π₁ (y 0), c.result param (π₁ (y 0))⟫ :=
+        (LocallyDelta0.mem (LocallyDelta0Function.var (0 : Fin 2))
+          (c.limSeq_comp param (LocallyDelta0Function.var 1))).imp <|
+          LocallyDelta0.eq (LocallyDelta0Function.var 0) <| LocallyDelta0Function.pairing.comp₂
+            (LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.var 0))
+            (c.result_comp param <| LocallyDelta0Function.pi₁.comp₁ (LocallyDelta0Function.var 0))
+      exact (LocallyDelta0.ball_lt_function
+        (c.limSeq_comp param (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hR).of_iff
+          fun w ↦ by simp
+    | zero =>
+      intro z _ hz
       simp at hz
-    · intro s ih z _ hz
+    | succ s ih =>
+      intro z _ hz
       have hΦ : c.Phi param {z | z ∈ c.construction.limSeq param s} z :=
         (c.construction.mem_limSeq_succ_iff.mp hz).2
       rcases hΦ with (rfl | ⟨x, xs, y, rfl, hC⟩)
@@ -538,34 +547,35 @@ lemma mem_limSeq_result (xs : V) :
     ⟪xs, c.result param xs⟫ ∈
       c.construction.limSeq param (⟪xs, c.bound param xs⟫ + xs + 1) := by
   set K := ⟪xs, c.bound param xs⟫
-  have hP : LocallyDelta0Pred fun ys ↦
-      ys ≤ xs → ⟪ys, c.result param ys⟫ ∈ c.construction.limSeq param (K + ys + 1) :=
-    (LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
-      (LocallyDelta0Function.const xs)).imp <|
-      LocallyDelta0.mem (LocallyDelta0Function.pairing.comp₂ (LocallyDelta0Function.var 0)
-        (c.result_comp param (LocallyDelta0Function.var 0)))
-        (c.limSeq_comp param <| LocallyDelta0Function.add_one <|
-          LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const K)
-            (LocallyDelta0Function.var 0))
   have : ∀ ys, ys ≤ xs →
       ⟪ys, c.result param ys⟫ ∈ c.construction.limSeq param (K + ys + 1) := by
-    apply LocallyDelta0Pred.order_induction hP
-    intro ys ih hys
-    have hle : ⟪ys, c.result param ys⟫ ≤ K :=
-      pair_le_pair hys (le_trans (c.result_le_bound param ys) (c.bound_monotone param hys))
-    apply c.construction.mem_limSeq_succ_iff.mpr
-    apply And.intro (le_trans hle le_self_add)
-    change c.Phi param _ _
-    rcases nil_or_adjoin ys with (rfl | ⟨x, ys', rfl⟩)
-    · left; simp
-    · right
-      use x, ys', c.result param ys'
-      constructor
-      · simp
-      · have hys' : ys' < x ∷ ys' := by simp
-        exact c.construction.limSeq_cumulative
-          (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hys') K)
-          (ih ys' hys' (le_trans hys'.le hys))
+    intro ys
+    induction ys using LocallyDelta0Pred.order_induction with
+    | definable =>
+      exact (LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
+        (LocallyDelta0Function.const xs)).imp <|
+        LocallyDelta0.mem (LocallyDelta0Function.pairing.comp₂ (LocallyDelta0Function.var 0)
+          (c.result_comp param (LocallyDelta0Function.var 0)))
+          (c.limSeq_comp param <| LocallyDelta0Function.add_one <|
+            LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const K)
+              (LocallyDelta0Function.var 0))
+    | ind ys ih =>
+      intro hys
+      have hle : ⟪ys, c.result param ys⟫ ≤ K :=
+        pair_le_pair hys (le_trans (c.result_le_bound param ys) (c.bound_monotone param hys))
+      apply c.construction.mem_limSeq_succ_iff.mpr
+      apply And.intro (le_trans hle le_self_add)
+      change c.Phi param _ _
+      rcases nil_or_adjoin ys with (rfl | ⟨x, ys', rfl⟩)
+      · left; simp
+      · right
+        use x, ys', c.result param ys'
+        constructor
+        · simp
+        · have hys' : ys' < x ∷ ys' := by simp
+          exact c.construction.limSeq_cumulative
+            (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hys') K)
+            (ih ys' hys' (le_trans hys'.le hys))
   exact this xs le_rfl
 
 variable {param}
@@ -658,56 +668,64 @@ lemma len_zero_iff_eq_nil : len v = 0 ↔ v = 0 := by
 
 @[simp]
 lemma len_le (v : V) : len v ≤ v := by
-  have hP : LocallyDelta0Pred fun v : V ↦ len v ≤ v :=
-    LocallyDelta0.le (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
+  induction v using adjoin_induction with
+  | definable =>
+    exact LocallyDelta0.le (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
       (LocallyDelta0Function.var (0 : Fin 1))
-  apply adjoin_induction hP
-  · simp
-  · intro x v ih
+  | nil => simp
+  | adjoin x v ih =>
     rw [len_adjoin]
     exact succ_le_iff_lt.mpr (lt_of_le_of_lt ih (lt_adjoin' x v))
 
 lemma nth_lt_len (hl : len v ≤ i) : v.[i] = 0 := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦ len (w 1) ≤ w 0 → (w 1).[w 0] = 0 :=
-    (LocallyDelta0.le (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
-      (LocallyDelta0Function.var 0)).imp
-      (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-        (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const 0))
-  have hP : LocallyDelta0Pred fun u ↦ ∀ j ≤ i, len u ≤ j → u.[j] = 0 :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff fun w ↦ by simp
-  have : ∀ j ≤ i, len v ≤ j → v.[j] = 0 := by
-    apply adjoin_induction hP
-    · intro j _ _
+  have : ∀ u, ∀ j ≤ i, len u ≤ j → u.[j] = 0 := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦ len (w 1) ≤ w 0 → (w 1).[w 0] = 0 :=
+        (LocallyDelta0.le (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
+          (LocallyDelta0Function.var 0)).imp
+          (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+            (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const 0))
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff
+        fun w ↦ by simp
+    | nil =>
+      intro j _ _
       simp
-    · intro x v ih j hj hl'
+    | adjoin x v ih =>
+      intro j hj hl'
       rcases zero_or_succ j with (rfl | ⟨j, rfl⟩)
       · simp at hl'
       · simpa using ih j (le_trans le_self_add hj) (by simpa using hl')
-  exact this i le_rfl hl
+  exact this v i le_rfl hl
 
 lemma nth_ext (hl : len v₁ = len v₂) (H : ∀ i < len v₁, v₁.[i] = v₂.[i]) : v₁ = v₂ := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦
-      len (w 1) = len (w 0) → (∀ i < len (w 1), (w 1).[i] = (w 0).[i]) → w 1 = w 0 := by
-    apply LocallyDelta0.imp
-    · exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
-        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 2)))
-    apply LocallyDelta0.imp
-    · have hnth : LocallyDelta0 fun t : Fin 3 → V ↦ (t 2).[t 0] = (t 1).[t 0] :=
-        LocallyDelta0.eq (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 2)
-          (LocallyDelta0Function.var 0)) (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-            (LocallyDelta0Function.var 0))
-      exact (LocallyDelta0.ball_lt_function
-        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2))) hnth).of_iff
-          fun w ↦ by simp
-    · exact LocallyDelta0.eq (LocallyDelta0Function.var (1 : Fin 2)) (LocallyDelta0Function.var 0)
-  have hP : LocallyDelta0Pred fun u ↦ ∀ u' ≤ v₂, len u = len u' →
-      (∀ i < len u, u.[i] = u'.[i]) → u = u' :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const v₂) hR).of_iff fun w ↦ by simp
-  have : ∀ u' ≤ v₂, len v₁ = len u' → (∀ i < len v₁, v₁.[i] = u'.[i]) → v₁ = u' := by
-    apply adjoin_induction hP
-    · intro u' _ h _
+  have : ∀ u, ∀ u' ≤ v₂, len u = len u' → (∀ i < len u, u.[i] = u'.[i]) → u = u' := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦
+          len (w 1) = len (w 0) → (∀ i < len (w 1), (w 1).[i] = (w 0).[i]) → w 1 = w 0 := by
+        apply LocallyDelta0.imp
+        · exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
+            (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 2)))
+        apply LocallyDelta0.imp
+        · have hnth : LocallyDelta0 fun t : Fin 3 → V ↦ (t 2).[t 0] = (t 1).[t 0] :=
+            LocallyDelta0.eq (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 2)
+              (LocallyDelta0Function.var 0)) (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+                (LocallyDelta0Function.var 0))
+          exact (LocallyDelta0.ball_lt_function
+            (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2))) hnth).of_iff
+              fun w ↦ by simp
+        · exact LocallyDelta0.eq (LocallyDelta0Function.var (1 : Fin 2))
+            (LocallyDelta0Function.var 0)
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const v₂) hR).of_iff
+        fun w ↦ by simp
+    | nil =>
+      intro u' _ h _
       exact Eq.symm <| len_zero_iff_eq_nil.mp (by simp [← h])
-    · intro x v ih u' hu' hl H
+    | adjoin x v ih =>
+      intro u' hu' hl H
       rcases nil_or_adjoin u' with (rfl | ⟨y, w, rfl⟩)
       · simp at hl
       have hx : x = y := by simpa using H 0 (by simp)
@@ -715,35 +733,39 @@ lemma nth_ext (hl : len v₁ = len v₂) (H : ∀ i < len v₁, v₁.[i] = v₂.
         ih w (le_trans (lt_adjoin' y w).le hu') (by simpa using hl)
           (by intro i hi; simpa using H (i + 1) (by simpa using hi))
       simp [hx, hv]
-  exact this v₂ le_rfl hl H
+  exact this v₁ v₂ le_rfl hl H
 
 lemma nth_ext' (l : V) (hl₁ : len v₁ = l) (hl₂ : len v₂ = l) (H : ∀ i < l, v₁.[i] = v₂.[i])
     : v₁ = v₂ := by
   rcases hl₂; exact nth_ext hl₁ (by simpa [hl₁] using H)
 
 lemma le_of_nth_le_nth (hl : len v₁ = len v₂) (H : ∀ i < len v₁, v₁.[i] ≤ v₂.[i]) : v₁ ≤ v₂ := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦
-      len (w 1) = len (w 0) → (∀ i < len (w 1), (w 1).[i] ≤ (w 0).[i]) → w 1 ≤ w 0 := by
-    apply LocallyDelta0.imp
-    · exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
-        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 2)))
-    apply LocallyDelta0.imp
-    · have hnth : LocallyDelta0 fun t : Fin 3 → V ↦ (t 2).[t 0] ≤ (t 1).[t 0] :=
-        LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 2)
-          (LocallyDelta0Function.var 0)) (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-            (LocallyDelta0Function.var 0))
-      exact (LocallyDelta0.ball_lt_function
-        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2))) hnth).of_iff
-          fun w ↦ by simp
-    · exact LocallyDelta0.le (LocallyDelta0Function.var (1 : Fin 2)) (LocallyDelta0Function.var 0)
-  have hP : LocallyDelta0Pred fun u ↦ ∀ u' ≤ v₂, len u = len u' →
-      (∀ i < len u, u.[i] ≤ u'.[i]) → u ≤ u' :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const v₂) hR).of_iff fun w ↦ by simp
-  have : ∀ u' ≤ v₂, len v₁ = len u' → (∀ i < len v₁, v₁.[i] ≤ u'.[i]) → v₁ ≤ u' := by
-    apply adjoin_induction hP
-    · intro u' _ _ _
+  have : ∀ u, ∀ u' ≤ v₂, len u = len u' → (∀ i < len u, u.[i] ≤ u'.[i]) → u ≤ u' := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦
+          len (w 1) = len (w 0) → (∀ i < len (w 1), (w 1).[i] ≤ (w 0).[i]) → w 1 ≤ w 0 := by
+        apply LocallyDelta0.imp
+        · exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))
+            (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 2)))
+        apply LocallyDelta0.imp
+        · have hnth : LocallyDelta0 fun t : Fin 3 → V ↦ (t 2).[t 0] ≤ (t 1).[t 0] :=
+            LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 2)
+              (LocallyDelta0Function.var 0)) (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+                (LocallyDelta0Function.var 0))
+          exact (LocallyDelta0.ball_lt_function
+            (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2))) hnth).of_iff
+              fun w ↦ by simp
+        · exact LocallyDelta0.le (LocallyDelta0Function.var (1 : Fin 2))
+            (LocallyDelta0Function.var 0)
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const v₂) hR).of_iff
+        fun w ↦ by simp
+    | nil =>
+      intro u' _ _ _
       simp
-    · intro x v ih u' hu' hl H
+    | adjoin x v ih =>
+      intro u' hu' hl H
       rcases nil_or_adjoin u' with (rfl | ⟨y, w, rfl⟩)
       · simp at hl
       have hx : x ≤ y := by simpa using H 0 (by simp)
@@ -751,57 +773,64 @@ lemma le_of_nth_le_nth (hl : len v₁ = len v₂) (H : ∀ i < len v₁, v₁.[i
         ih w (le_trans (lt_adjoin' y w).le hu') (by simpa using hl)
           (by intro i hi; simpa using H (i + 1) (by simpa using hi))
       exact adjoin_le_adjoin hx hv
-  exact this v₂ le_rfl hl H
+  exact this v₁ v₂ le_rfl hl H
 
 lemma nth_lt_self (hi : i < len v) : v.[i] < v := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < len (w 1) → (w 1).[w 0] < w 1 :=
-    (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2))
-      (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))).imp
-      (LocallyDelta0.lt (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-        (LocallyDelta0Function.var 0)) (LocallyDelta0Function.var 1))
-  have hP : LocallyDelta0Pred fun u ↦ ∀ j ≤ i, j < len u → u.[j] < u :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff fun w ↦ by simp
-  have : ∀ j ≤ i, j < len v → v.[j] < v := by
-    apply adjoin_induction hP
-    · intro j _ h
+  have : ∀ u, ∀ j ≤ i, j < len u → u.[j] < u := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < len (w 1) → (w 1).[w 0] < w 1 :=
+        (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2))
+          (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))).imp
+          (LocallyDelta0.lt (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+            (LocallyDelta0Function.var 0)) (LocallyDelta0Function.var 1))
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff
+        fun w ↦ by simp
+    | nil =>
+      intro j _ h
       simp at h
-    · intro x v ih j hj hl
+    | adjoin x v ih =>
+      intro j hj hl
       rcases zero_or_succ j with (rfl | ⟨j, rfl⟩)
       · simp
       · simpa using lt_trans (ih j (le_trans le_self_add hj) (by simpa using hl)) (by simp)
-  exact this i le_rfl hi
+  exact this v i le_rfl hi
 
 lemma sigmaZero_skolem_vec {R : V → V → Prop} (hR : LocallyDelta0Rel R) {l B : V}
     (H : ∀ x < l, ∃ y < B, R x y) : ∃ v, len v = l ∧ ∀ i < l, R i v.[i] := by
-  have hE : LocallyDelta0Function fun w : Fin 1 → V ↦ Exp.exp (Exp.exp (w 0 + w 0 + B + 3)) :=
-    LocallyDelta0Function.exp.comp₁ <| LocallyDelta0Function.exp.comp₁ <|
-      LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.add.comp₂
-        (LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.var 0)
-          (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const B))
-        (LocallyDelta0Function.const 3)
-  have hRi : LocallyDelta0 fun t : Fin 3 → V ↦ R (l - t 2 + t 0) (t 1).[t 0] :=
-    (hR.comp₂ (LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.sub.comp₂
-      (LocallyDelta0Function.const l) (LocallyDelta0Function.var 2)) (LocallyDelta0Function.var 0))
-      (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1) (LocallyDelta0Function.var 0))).of_iff
-        fun t ↦ by simp
-  have hbody : LocallyDelta0 fun u : Fin 2 → V ↦
-      len (u 0) = u 1 ∧ ∀ i < u 1, R (l - u 1 + i) (u 0).[i] :=
-    (LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 2)))
-      (LocallyDelta0Function.var 1)).and
-      ((LocallyDelta0.ball_lt_function (LocallyDelta0Function.var (1 : Fin 2)) hRi).of_iff
-        fun w ↦ by simp)
-  have hP : LocallyDelta0Pred fun k ↦ k ≤ l →
-      ∃ v ≤ Exp.exp (Exp.exp (k + k + B + 3)), len v = k ∧ ∀ i < k, R (l - k + i) v.[i] :=
-    ((LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
-      (LocallyDelta0Function.const l)).imp (LocallyDelta0.bexs_le_function hE hbody)).of_iff
-        fun w ↦ by simp
   have key : ∀ k ≤ l, ∃ v ≤ Exp.exp (Exp.exp (k + k + B + 3)),
       len v = k ∧ ∀ i < k, R (l - k + i) v.[i] := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro _
+    intro k
+    induction k using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hE : LocallyDelta0Function fun w : Fin 1 → V ↦ Exp.exp (Exp.exp (w 0 + w 0 + B + 3)) :=
+        LocallyDelta0Function.exp.comp₁ <| LocallyDelta0Function.exp.comp₁ <|
+          LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.add.comp₂
+            (LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.var 0)
+              (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const B))
+            (LocallyDelta0Function.const 3)
+      have hRi : LocallyDelta0 fun t : Fin 3 → V ↦ R (l - t 2 + t 0) (t 1).[t 0] :=
+        (hR.comp₂ (LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.sub.comp₂
+          (LocallyDelta0Function.const l) (LocallyDelta0Function.var 2))
+            (LocallyDelta0Function.var 0))
+          (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+            (LocallyDelta0Function.var 0))).of_iff fun t ↦ by simp
+      have hbody : LocallyDelta0 fun u : Fin 2 → V ↦
+          len (u 0) = u 1 ∧ ∀ i < u 1, R (l - u 1 + i) (u 0).[i] :=
+        (LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 2)))
+          (LocallyDelta0Function.var 1)).and
+          ((LocallyDelta0.ball_lt_function (LocallyDelta0Function.var (1 : Fin 2)) hRi).of_iff
+            fun w ↦ by simp)
+      exact ((LocallyDelta0.le (LocallyDelta0Function.var (0 : Fin 1))
+        (LocallyDelta0Function.const l)).imp (LocallyDelta0.bexs_le_function hE hbody)).of_iff
+          fun w ↦ by simp
+    | zero =>
+      intro _
       use 0
       and_intros <;> simp
-    · intro k ih hk
+    | succ k ih =>
+      intro hk
       obtain ⟨v, hv, hvk, hvR⟩ := ih (le_trans le_self_add hk)
       obtain ⟨y, hyB, hy⟩ := H (l - (k + 1)) (by simp [tsub_lt_iff_left hk])
       use y ∷ v
@@ -878,43 +907,51 @@ lemma listMax_locallyDelta0 : LocallyDelta0Function₁ (listMax : V → V) := by
   simp [listMax, Matrix.empty_eq]
 
 lemma nth_le_listMax (h : i < len v) : v.[i] ≤ listMax v := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < len (w 1) → (w 1).[w 0] ≤ listMax (w 1) :=
-    (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2))
-      (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))).imp
-      (LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-        (LocallyDelta0Function.var 0)) (listMax_locallyDelta0.comp₁ (LocallyDelta0Function.var 1)))
-  have hP : LocallyDelta0Pred fun u ↦ ∀ j ≤ i, j < len u → u.[j] ≤ listMax u :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff fun w ↦ by simp
-  have : ∀ j ≤ i, j < len v → v.[j] ≤ listMax v := by
-    apply adjoin_induction hP
-    · intro j _ h
+  have : ∀ u, ∀ j ≤ i, j < len u → u.[j] ≤ listMax u := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < len (w 1) → (w 1).[w 0] ≤ listMax (w 1) :=
+        (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2))
+          (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))).imp
+          (LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+            (LocallyDelta0Function.var 0))
+              (listMax_locallyDelta0.comp₁ (LocallyDelta0Function.var 1)))
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff
+        fun w ↦ by simp
+    | nil =>
+      intro j _ h
       simp at h
-    · intro x v ih j hj hl
+    | adjoin x v ih =>
+      intro j hj hl
       rcases zero_or_succ j with (rfl | ⟨j, rfl⟩)
       · simp
       · simp [ih j (le_trans le_self_add hj) (by simpa using hl)]
-  exact this i le_rfl h
+  exact this v i le_rfl h
 
 lemma listMaxss_le (h : ∀ i < len v, v.[i] ≤ z) : listMax v ≤ z := by
-  have hnth : LocallyDelta0 fun t : Fin 2 → V ↦ (t 1).[t 0] ≤ z :=
-    LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-      (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const z)
-  have hP : LocallyDelta0Pred fun u : V ↦ (∀ i < len u, u.[i] ≤ z) → listMax u ≤ z :=
-    ((LocallyDelta0.ball_lt_function
-      (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))) hnth).imp
-        (LocallyDelta0.le (listMax_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
-          (LocallyDelta0Function.const z))).of_iff fun w ↦ by simp
-  have : (∀ i < len v, v.[i] ≤ z) → listMax v ≤ z := by
-    apply adjoin_induction hP
-    · intro _
+  have : ∀ u : V, (∀ i < len u, u.[i] ≤ z) → listMax u ≤ z := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hnth : LocallyDelta0 fun t : Fin 2 → V ↦ (t 1).[t 0] ≤ z :=
+        LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+          (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const z)
+      exact ((LocallyDelta0.ball_lt_function
+        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))) hnth).imp
+          (LocallyDelta0.le (listMax_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
+            (LocallyDelta0Function.const z))).of_iff fun w ↦ by simp
+    | nil =>
+      intro _
       simp
-    · intro x v ih h
+    | adjoin x v ih =>
+      intro h
       rw [listMax_adjoin]
       apply max_le_iff.mpr
       constructor
       · simpa using h 0 (by simp)
       · exact ih (fun i hi ↦ by simpa using h (i + 1) (by simp [hi]))
-  exact this h
+  exact this v h
 
 lemma listMaxss_le_iff : listMax v ≤ z ↔ ∀ i < len v, v.[i] ≤ z := by
   constructor
@@ -986,13 +1023,12 @@ lemma takeLast_len_self (v : V) : takeLast v (len v) = v := by
 
 @[simp]
 lemma takeLast_zero (v : V) : takeLast v 0 = 0 := by
-  have hP : LocallyDelta0Pred fun u : V ↦ takeLast u 0 = 0 :=
-    LocallyDelta0.eq (takeLast_locallyDelta0.comp₂ (LocallyDelta0Function.var (0 : Fin 1))
+  induction v using adjoin_induction with
+  | definable =>
+    exact LocallyDelta0.eq (takeLast_locallyDelta0.comp₂ (LocallyDelta0Function.var (0 : Fin 1))
       (LocallyDelta0Function.const 0)) (LocallyDelta0Function.const 0)
-  apply adjoin_induction hP
-  · simp
-  · intro x v ih
-    simp [takeLast_adjoin, ih]
+  | nil => simp
+  | adjoin x v ih => simp [takeLast_adjoin, ih]
 
 /-! ## Concatenation -/
 
@@ -1063,48 +1099,50 @@ lemma concat_locallyDelta0 : LocallyDelta0Function₂ (concat : V → V → V) :
 
 @[simp]
 lemma len_concat (v z : V) : len (concat v z) = len v + 1 := by
-  have hP : LocallyDelta0Pred fun u : V ↦ len (concat u z) = len u + 1 :=
-    LocallyDelta0.eq (len_locallyDelta0.comp₁ (concat_locallyDelta0.comp₂
+  induction v using adjoin_induction with
+  | definable =>
+    exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (concat_locallyDelta0.comp₂
       (LocallyDelta0Function.var (0 : Fin 1)) (LocallyDelta0Function.const z)))
       (LocallyDelta0Function.add_one (len_locallyDelta0.comp₁
         (LocallyDelta0Function.var (0 : Fin 1))))
-  apply adjoin_induction hP
-  · simp
-  · intro x v ih
-    simp [ih]
+  | nil => simp
+  | adjoin x v ih => simp [ih]
 
 lemma concat_nth_lt (v z : V) {i} (hi : i < len v) : (concat v z).[i] = v.[i] := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦
-      w 0 < len (w 1) → (concat (w 1) z).[w 0] = (w 1).[w 0] :=
-    (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2))
-      (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))).imp
-      (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (concat_locallyDelta0.comp₂
-        (LocallyDelta0Function.var 1) (LocallyDelta0Function.const z))
-          (LocallyDelta0Function.var 0))
-        (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1) (LocallyDelta0Function.var 0)))
-  have hP : LocallyDelta0Pred fun u ↦ ∀ j ≤ i, j < len u → (concat u z).[j] = u.[j] :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff fun w ↦ by simp
-  have : ∀ j ≤ i, j < len v → (concat v z).[j] = v.[j] := by
-    apply adjoin_induction hP
-    · intro j _ h
+  have : ∀ u, ∀ j ≤ i, j < len u → (concat u z).[j] = u.[j] := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦
+          w 0 < len (w 1) → (concat (w 1) z).[w 0] = (w 1).[w 0] :=
+        (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2))
+          (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (1 : Fin 2)))).imp
+          (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (concat_locallyDelta0.comp₂
+            (LocallyDelta0Function.var 1) (LocallyDelta0Function.const z))
+              (LocallyDelta0Function.var 0))
+            (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1) (LocallyDelta0Function.var 0)))
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff
+        fun w ↦ by simp
+    | nil =>
+      intro j _ h
       simp at h
-    · intro x v ih j hj hl
+    | adjoin x v ih =>
+      intro j hj hl
       rcases zero_or_succ j with (rfl | ⟨j, rfl⟩)
       · simp
       · simp [ih j (le_trans le_self_add hj) (by simpa using hl)]
-  exact this i le_rfl hi
+  exact this v i le_rfl hi
 
 @[simp]
 lemma concat_nth_len (v z : V) : (concat v z).[len v] = z := by
-  have hP : LocallyDelta0Pred fun u : V ↦ (concat u z).[len u] = z :=
-    LocallyDelta0.eq (nth_locallyDelta0.comp₂ (concat_locallyDelta0.comp₂
+  induction v using adjoin_induction with
+  | definable =>
+    exact LocallyDelta0.eq (nth_locallyDelta0.comp₂ (concat_locallyDelta0.comp₂
       (LocallyDelta0Function.var (0 : Fin 1)) (LocallyDelta0Function.const z))
       (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))))
       (LocallyDelta0Function.const z)
-  apply adjoin_induction hP
-  · simp
-  · intro x v ih
-    simp [ih]
+  | nil => simp
+  | adjoin x v ih => simp [ih]
 
 lemma concat_nth_len' (v z : V) {i} (hi : len v = i) : (concat v z).[i] = z := by
   rcases hi; simp
@@ -1242,36 +1280,39 @@ lemma repeatVec_locallyDelta0 : LocallyDelta0Function₂ (repeatVec : V → V �
 
 @[simp]
 lemma len_repeatVec (x k : V) : len (repeatVec x k) = k := by
-  have hP : LocallyDelta0Pred fun k : V ↦ len (repeatVec x k) = k :=
-    LocallyDelta0.eq (len_locallyDelta0.comp₁ (repeatVec_locallyDelta0.comp₂
+  induction k using LocallyDelta0Pred.succ_induction with
+  | definable =>
+    exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (repeatVec_locallyDelta0.comp₂
       (LocallyDelta0Function.const x) (LocallyDelta0Function.var (0 : Fin 1))))
       (LocallyDelta0Function.var 0)
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    simp [ih]
+  | zero => simp
+  | succ k ih => simp [ih]
 
 @[simp]
 lemma le_repeatVec (x k : V) : k ≤ repeatVec x k := by
   simpa using len_le (repeatVec x k)
 
 lemma nth_repeatVec (x k : V) {i} (h : i < k) : (repeatVec x k).[i] = x := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < w 1 → (repeatVec x (w 1)).[w 0] = x :=
-    (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2)) (LocallyDelta0Function.var 1)).imp
-      (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (repeatVec_locallyDelta0.comp₂
-        (LocallyDelta0Function.const x) (LocallyDelta0Function.var 1))
-          (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const x))
-  have hP : LocallyDelta0Pred fun k ↦ ∀ j ≤ i, j < k → (repeatVec x k).[j] = x :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff fun w ↦ by simp
-  have : ∀ j ≤ i, j < k → (repeatVec x k).[j] = x := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro j _ h
+  have : ∀ u, ∀ j ≤ i, j < u → (repeatVec x u).[j] = x := by
+    intro u
+    induction u using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < w 1 → (repeatVec x (w 1)).[w 0] = x :=
+        (LocallyDelta0.lt (LocallyDelta0Function.var (0 : Fin 2)) (LocallyDelta0Function.var 1)).imp
+          (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (repeatVec_locallyDelta0.comp₂
+            (LocallyDelta0Function.const x) (LocallyDelta0Function.var 1))
+              (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const x))
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const i) hR).of_iff
+        fun w ↦ by simp
+    | zero =>
+      intro j _ h
       simp at h
-    · intro k ih j hj hl
+    | succ k ih =>
+      intro j hj hl
       rcases zero_or_succ j with (rfl | ⟨j, rfl⟩)
       · simp
       · simpa using ih j (le_trans le_self_add hj) (by simpa using hl)
-  exact this i le_rfl h
+  exact this k i le_rfl h
 
 lemma len_repeatVec_of_nth_le {m : V} (H : ∀ i < len v, v.[i] ≤ m) : v ≤ repeatVec m (len v) :=
   le_of_nth_le_nth (by simp) (fun i hi ↦ by simp [nth_repeatVec m (len v) hi, H i hi])
@@ -1326,18 +1367,18 @@ lemma vecToSet_locallyDelta0 : LocallyDelta0Function₁ (vecToSet : V → V) := 
   simp [vecToSet, Matrix.empty_eq]
 
 lemma mem_vecToSet_iff : x ∈ vecToSet v ↔ ∃ i < len v, x = v.[i] := by
-  have hex : LocallyDelta0 fun w : Fin 1 → V ↦ ∃ i < len (w 0), x = (w 0).[i] :=
-    (LocallyDelta0.bexs_lt_function (len_locallyDelta0.comp₁
-      (LocallyDelta0Function.var (0 : Fin 1)))
-      (LocallyDelta0.eq (LocallyDelta0Function.const x) (nth_locallyDelta0.comp₂
-        (LocallyDelta0Function.var (1 : Fin 2)) (LocallyDelta0Function.var 0)))).of_iff
-          fun w ↦ by simp
-  have hP : LocallyDelta0Pred fun u : V ↦ x ∈ vecToSet u ↔ ∃ i < len u, x = u.[i] :=
-    ((LocallyDelta0.mem (LocallyDelta0Function.const x) (vecToSet_locallyDelta0.comp₁
+  induction v using adjoin_induction with
+  | definable =>
+    have hex : LocallyDelta0 fun w : Fin 1 → V ↦ ∃ i < len (w 0), x = (w 0).[i] :=
+      (LocallyDelta0.bexs_lt_function (len_locallyDelta0.comp₁
+        (LocallyDelta0Function.var (0 : Fin 1)))
+        (LocallyDelta0.eq (LocallyDelta0Function.const x) (nth_locallyDelta0.comp₂
+          (LocallyDelta0Function.var (1 : Fin 2)) (LocallyDelta0Function.var 0)))).of_iff
+            fun w ↦ by simp
+    exact ((LocallyDelta0.mem (LocallyDelta0Function.const x) (vecToSet_locallyDelta0.comp₁
       (LocallyDelta0Function.var (0 : Fin 1)))).iff hex).of_iff fun w ↦ by simp
-  apply adjoin_induction hP
-  · simp
-  · intro y v ih
+  | nil => simp
+  | adjoin y v ih =>
     simp only [vecToSet_adjoin, mem_bitInsert_iff, ih, len_adjoin]
     constructor
     · rintro (rfl | ⟨i, hi, rfl⟩)
@@ -1358,29 +1399,30 @@ lemma nth_mem_vecToSet (h : i < len v) : v.[i] ∈ vecToSet v :=
 `Exp.exp (Exp.exp (l + l + B + 3))`. -/
 lemma le_exp_exp_of_nth_le {B : V} :
     ∀ w : V, (∀ i < len w, w.[i] ≤ B) → w ≤ Exp.exp (Exp.exp (len w + len w + B + 3)) := by
-  have hF : LocallyDelta0Function fun u : Fin 1 → V ↦
-      Exp.exp (Exp.exp (len (u 0) + len (u 0) + B + 3)) :=
-    LocallyDelta0Function.exp.comp₁ <| LocallyDelta0Function.exp.comp₁ <|
-      LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.add.comp₂
-        (LocallyDelta0Function.add.comp₂ (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
-          (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0)))
-        (LocallyDelta0Function.const B)) (LocallyDelta0Function.const 3)
-  have hentry : LocallyDelta0 fun u : Fin 2 → V ↦ u 0 < len (u 1) → (u 1).[u 0] ≤ B :=
-    (LocallyDelta0.lt (LocallyDelta0Function.var 0)
-      (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 1))).imp
-      (LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-        (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const B))
-  have hP : LocallyDelta0Pred fun w : V ↦
-      (∀ i < len w, w.[i] ≤ B) → w ≤ Exp.exp (Exp.exp (len w + len w + B + 3)) := by
+  intro w
+  induction w using adjoin_induction with
+  | definable =>
+    have hF : LocallyDelta0Function fun u : Fin 1 → V ↦
+        Exp.exp (Exp.exp (len (u 0) + len (u 0) + B + 3)) :=
+      LocallyDelta0Function.exp.comp₁ <| LocallyDelta0Function.exp.comp₁ <|
+        LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.add.comp₂
+          (LocallyDelta0Function.add.comp₂ (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
+            (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0)))
+          (LocallyDelta0Function.const B)) (LocallyDelta0Function.const 3)
+    have hentry : LocallyDelta0 fun u : Fin 2 → V ↦ u 0 < len (u 1) → (u 1).[u 0] ≤ B :=
+      (LocallyDelta0.lt (LocallyDelta0Function.var 0)
+        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 1))).imp
+        (LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+          (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const B))
     have hall := LocallyDelta0.ball_le_function (len_locallyDelta0.comp₁
       (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hentry
     exact (hall.imp (LocallyDelta0.le (LocallyDelta0Function.var 0) hF)).of_iff fun u ↦ by
       constructor
       · intro h hlt; exact h fun i hi ↦ hlt i hi.le hi
       · intro h hlt; exact h fun i _ hi ↦ hlt i hi
-  apply adjoin_induction hP
-  · intro _; simp
-  · intro x w ih h
+  | nil => intro _; simp
+  | adjoin x w ih =>
+    intro h
     have hx : x ≤ B := by simpa using h 0 (by simp)
     have hw := ih fun i hi ↦ by simpa using h (i + 1) (by simpa using hi)
     have e : len (x ∷ w) + len (x ∷ w) + B + 3 = (len w + len w + B + 3) + 2 := by

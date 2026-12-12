@@ -1675,21 +1675,14 @@ theorem derivable_translateSubstEquiv
   have hH := isFormulaSet_substHyp hT ht b
   have hb : IsSemiterm L₂ 0 (^&b) := by simp
   have hδ : IsSemiformula L₁ 1 (domainAt L₁ tbl 0) := hT.isSemiformula_domainAt (by simp)
-  have hP : 𝚺ᴬ₁-Predicate fun p : V ↦
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b p) (substHyp L₁ L₂ tbl t b)) := by
-    definability
   have hg : 𝚺ᴬ₁-Function₁ (quantFresh L₁ L₂ tbl t b) := by
     definability
-  have hrel : ∀ k r v, L₂.IsRel k r → IsSemitermVec L₂ k 1 v →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (^rel k r v))
-        (substHyp L₁ L₂ tbl t b)) := by
-    intro k r v hR hv
+  induction hp using IsSemiformula.sigma1_induction_fvar hg with
+  | definable => definability
+  | rel k r v hR hv =>
     obtain ⟨k', R', rfl, rfl⟩ := hL₂.1 _ _ hR
     exact derivable_iff_translate_rel hS h hL₂ ht R' hv
-  have hnrel : ∀ k r v, L₂.IsRel k r → IsSemitermVec L₂ k 1 v →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (^nrel k r v))
-        (substHyp L₁ L₂ tbl t b)) := by
-    intro k r v hR hv
+  | nrel k r v hR hv =>
     obtain ⟨k', R', rfl, rfl⟩ := hL₂.1 _ _ hR
     have hX := derivable_iff_translate_rel (b := b) hS h hL₂ ht R' hv
     have hX₁ : IsSemiformula L₁ 0 (translate L₁ L₂ tbl (substs1 L₂ t (^rel (k' : V) ⌜R'⌝ v))) :=
@@ -1699,22 +1692,15 @@ theorem derivable_translateSubstEquiv
     unfold translateSubstEquiv at hX ⊢
     rw [translate_substs1_nrel ht hR hv, translate_substs1_nrel hb hR hv]
     exact derivable_iff_neg_V hX₁ hX₂ hX
-  have hverum : Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b ^⊤)
-      (substHyp L₁ L₂ tbl t b)) := by
+  | verum =>
     have h₁ := Derivable.of_tprovable (T := S) (φ := (⊤ : Formula V L₁) 🡘 ⊤) hH (by cl_prover)
     simp only [translateSubstEquiv, substs1, substs_verum, translate_verum]
     simpa only [Semiformula.val_iff, Semiformula.val_verum] using h₁
-  have hfalsum : Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b ^⊥)
-      (substHyp L₁ L₂ tbl t b)) := by
+  | falsum =>
     have h₁ := Derivable.of_tprovable (T := S) (φ := (⊥ : Formula V L₁) 🡘 ⊥) hH (by cl_prover)
     simp only [translateSubstEquiv, substs1, substs_falsum, translate_falsum]
     simpa only [Semiformula.val_iff, Semiformula.val_falsum] using h₁
-  have hand : ∀ p q, IsSemiformula L₂ 1 p → IsSemiformula L₂ 1 q →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b p) (substHyp L₁ L₂ tbl t b)) →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b q) (substHyp L₁ L₂ tbl t b)) →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (p ^⋏ q))
-        (substHyp L₁ L₂ tbl t b)) := by
-    intro p q hp₁ hq₁ ih₁ ih₂
+  | and p q hp₁ hq₁ ih₁ ih₂ =>
     unfold translateSubstEquiv at ih₁ ih₂ ⊢
     rw [substs1_and hp₁ hq₁, substs1_and hp₁ hq₁ (t := ^&b),
       translate_and (IsSemiformula.substs1 ht hp₁).isUFormula
@@ -1725,12 +1711,7 @@ theorem derivable_translateSubstEquiv
       (IsSemiformula.translate hT (IsSemiformula.substs1 hb hp₁))
       (IsSemiformula.translate hT (IsSemiformula.substs1 ht hq₁))
       (IsSemiformula.translate hT (IsSemiformula.substs1 hb hq₁)) ih₁ ih₂
-  have hor : ∀ p q, IsSemiformula L₂ 1 p → IsSemiformula L₂ 1 q →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b p) (substHyp L₁ L₂ tbl t b)) →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b q) (substHyp L₁ L₂ tbl t b)) →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (p ^⋎ q))
-        (substHyp L₁ L₂ tbl t b)) := by
-    intro p q hp₁ hq₁ ih₁ ih₂
+  | or p q hp₁ hq₁ ih₁ ih₂ =>
     unfold translateSubstEquiv at ih₁ ih₂ ⊢
     rw [substs1_or hp₁ hq₁, substs1_or hp₁ hq₁ (t := ^&b),
       translate_or (IsSemiformula.substs1 ht hp₁).isUFormula
@@ -1741,29 +1722,19 @@ theorem derivable_translateSubstEquiv
       (IsSemiformula.translate hT (IsSemiformula.substs1 hb hp₁))
       (IsSemiformula.translate hT (IsSemiformula.substs1 ht hq₁))
       (IsSemiformula.translate hT (IsSemiformula.substs1 hb hq₁)) ih₁ ih₂
-  have hall : ∀ q, IsSemiformula L₂ 2 q →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b
-        (subst L₂ ?[^&(quantFresh L₁ L₂ tbl t b (^∀ q)), ^#(0 : V)] q)) (substHyp L₁ L₂ tbl t b)) →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (^∀ q))
-        (substHyp L₁ L₂ tbl t b)) := by
-    intro q hq ih
+  | all q hq ih =>
     have hA := derivable_all_of_quantFresh hS hT ht hq (pi2_qqAll_sub_one q) ih
     unfold translateSubstEquiv
     rw [translate_substs1_all ht hq, translate_substs1_all hb hq]
     exact derivable_all_iff_V hδ (isSemiformula_translate_subst hT ht hq)
       (isSemiformula_translate_subst hT hb hq) hA
-  have hexs : ∀ q, IsSemiformula L₂ 2 q →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b
-        (subst L₂ ?[^&(quantFresh L₁ L₂ tbl t b (^∃ q)), ^#(0 : V)] q)) (substHyp L₁ L₂ tbl t b)) →
-      Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (^∃ q))
-        (substHyp L₁ L₂ tbl t b)) := by
-    intro q hq ih
+  | exs q hq ih =>
     have hA := derivable_all_of_quantFresh hS hT ht hq (pi2_qqExs_sub_one q) ih
     unfold translateSubstEquiv
     rw [translate_substs1_exs ht hq, translate_substs1_exs hb hq]
     exact derivable_exs_iff_V hδ (isSemiformula_translate_subst hT ht hq)
       (isSemiformula_translate_subst hT hb hq) hA
-  exact IsSemiformula.sigma1_induction_fvar hP hg hrel hnrel hverum hfalsum hand hor hall hexs hp
+
 end value
 
 /-! ## The existential rule -/

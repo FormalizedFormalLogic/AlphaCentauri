@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.F
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import Foundation.FirstOrder.Arithmetic.EA.Basic
 public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
@@ -319,14 +320,13 @@ variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1)]
 private lemma IsPartialInstance.readableTruth_neg (hE : ∀ e ∈ E, IsFalseBlock k D e) {r φ : V}
     (h : IsPartialInstance E r φ) (hn : IsReadable k D (neg ℒₒᵣ φ)) :
     ReadableTruth k D (neg ℒₒᵣ φ) := by
-  have hP : 𝚷ᴬ_[k + 1].DefinablePred fun r : V ↦ ∀ φ, IsPartialInstance E r φ →
-      IsReadable k D (neg ℒₒᵣ φ) → ReadableTruth k D (neg ℒₒᵣ φ) := by
-    definability
-  refine InductionOnHierarchy.succ_induction_sigma 𝚷 (k + 1) hP ?_ ?_ r φ h hn
-  · intro φ h hn
+  induction r using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚷 (k + 1)
+    generalizing φ with
+  | definable => definability
+  | zero =>
     obtain ⟨hr, hf⟩ := h.zero hE
     exact (ReadableTruth.neg_iff hr hn h.isFormula.isUFormula).mpr hf
-  · intro r ih φ h hn
+  | succ r ih =>
     obtain ⟨p, rfl, hp, hinst⟩ := h.succ
     rw [neg_ex hp.isUFormula] at hn ⊢
     apply (ReadableTruth.all_iff hn hp.neg).mpr
@@ -335,7 +335,7 @@ private lemma IsPartialInstance.readableTruth_neg (hE : ∀ e ∈ E, IsFalseBloc
       substs_neg hp (by simp : IsSemitermVec ℒₒᵣ 1 0 (?[numeral x] : V))
     have hx := hn.substs1_of_all (m := 0) (numeral_semiterm 0 x) hp.neg
     rw [e] at hx ⊢
-    exact ih _ (hinst _ (numeral_semiterm 0 x)) hx
+    exact ih (hinst _ (numeral_semiterm 0 x)) hx
 
 private lemma hasWitness_of_axL (hE : ∀ e ∈ E, IsFalseBlock k D e) {s p f : V}
     (hs : IsFormulaSet ℒₒᵣ s) (hp : p ∈ s) (hnp : neg ℒₒᵣ p ∈ s)
@@ -372,37 +372,39 @@ private lemma hasWitness_aux (hE : ∀ e ∈ E, IsFalseBlock k D e) :
     ∀ d f : V, CutFreeDerivation (∅ : Theory ℒₒᵣ) d →
       (∀ ψ ∈ fstIdx d, Admissible k D E (fvAssign f ψ)) → HasWitness k D E (fstIdx d) f := by
   intro d
-  apply InductionOnHierarchy.order_induction_sigma 𝚷 (k + 1) hasWitness_definable
-  intro d ih f hd hadm
-  have ih' : ∀ d₀ < d, ∀ s, CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d₀ s → ∀ g,
-      (∀ ψ ∈ s, Admissible k D E (fvAssign g ψ)) → HasWitness k D E s g := by
-    rintro d₀ hd₀ s ⟨rfl, hd₀'⟩ g hg
-    exact ih d₀ hd₀ g hd₀' hg
-  have hs := hd.isFormulaSet
-  rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
-    ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
-    ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
-    ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, rfl, -, hT⟩)
-  · rw [fstIdx_axL] at hs hadm ⊢
-    exact hasWitness_of_axL hE hs hp hnp hadm
-  · rw [fstIdx_verumIntro] at hadm ⊢
-    exact ⟨_, hv, not_isPartialInstance_succ (by rw [fvAssign_verum]; simp [qqVerum, qqExs]),
-      by simp⟩
-  · rw [fstIdx_andIntro] at hs hadm ⊢
-    exact hasWitness_of_and hE hs hpq hadm (ih' dp (dp_lt_andIntro _ _ _ _ _) _ hdp f)
-      (ih' dq (dq_lt_andIntro _ _ _ _ _) _ hdq f)
-  · rw [fstIdx_orIntro] at hs hadm ⊢
-    exact hasWitness_of_or hE hs hpq hadm (ih' d₀ (d_lt_orIntro _ _ _ _) _ hd₀ f)
-  · rw [fstIdx_allIntro] at hs hadm ⊢
-    exact hasWitness_of_all hE hs hp hadm (ih' d₀ (s_lt_allIntro _ _ _) _ hd₀)
-  · rw [fstIdx_exsIntro] at hs hadm ⊢
-    exact hasWitness_of_exs hE hs hp ht hadm (ih' d₀ (d_lt_exsIntro _ _ _ _) _ hd₀ f)
-  · rw [fstIdx_wkRule] at hadm ⊢
-    obtain ⟨ψ, hψ, hψN, hψT⟩ := ih d₀ (d_lt_wkRule _ _) f hd₀ (fun ψ hψ ↦ hadm ψ (hsub hψ))
-    exact ⟨ψ, hsub hψ, hψN, hψT⟩
-  · rw [fstIdx_shiftRule] at hadm ⊢
-    exact hasWitness_of_shift hd₀.isFormulaSet hadm (ih d₀ (d_lt_shiftRule _ _) · hd₀)
-  · exact absurd hT (not_mem_empty_Δ₁Class p)
+  induction d using InductionOnHierarchy.order_induction_sigma' (V := V) 𝚷 (k + 1) with
+  | definable => exact hasWitness_definable
+  | ind d ih =>
+    intro f hd hadm
+    have ih' : ∀ d₀ < d, ∀ s, CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d₀ s → ∀ g,
+        (∀ ψ ∈ s, Admissible k D E (fvAssign g ψ)) → HasWitness k D E s g := by
+      rintro d₀ hd₀ s ⟨rfl, hd₀'⟩ g hg
+      exact ih d₀ hd₀ g hd₀' hg
+    have hs := hd.isFormulaSet
+    rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
+      ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
+      ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
+      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, rfl, -, hT⟩)
+    · rw [fstIdx_axL] at hs hadm ⊢
+      exact hasWitness_of_axL hE hs hp hnp hadm
+    · rw [fstIdx_verumIntro] at hadm ⊢
+      exact ⟨_, hv, not_isPartialInstance_succ (by rw [fvAssign_verum]; simp [qqVerum, qqExs]),
+        by simp⟩
+    · rw [fstIdx_andIntro] at hs hadm ⊢
+      exact hasWitness_of_and hE hs hpq hadm (ih' dp (dp_lt_andIntro _ _ _ _ _) _ hdp f)
+        (ih' dq (dq_lt_andIntro _ _ _ _ _) _ hdq f)
+    · rw [fstIdx_orIntro] at hs hadm ⊢
+      exact hasWitness_of_or hE hs hpq hadm (ih' d₀ (d_lt_orIntro _ _ _ _) _ hd₀ f)
+    · rw [fstIdx_allIntro] at hs hadm ⊢
+      exact hasWitness_of_all hE hs hp hadm (ih' d₀ (s_lt_allIntro _ _ _) _ hd₀)
+    · rw [fstIdx_exsIntro] at hs hadm ⊢
+      exact hasWitness_of_exs hE hs hp ht hadm (ih' d₀ (d_lt_exsIntro _ _ _ _) _ hd₀ f)
+    · rw [fstIdx_wkRule] at hadm ⊢
+      obtain ⟨ψ, hψ, hψN, hψT⟩ := ih d₀ (d_lt_wkRule _ _) f hd₀ (fun ψ hψ ↦ hadm ψ (hsub hψ))
+      exact ⟨ψ, hsub hψ, hψN, hψT⟩
+    · rw [fstIdx_shiftRule] at hadm ⊢
+      exact hasWitness_of_shift hd₀.isFormulaSet hadm (ih d₀ (d_lt_shiftRule _ _) · hd₀)
+    · exact absurd hT (not_mem_empty_Δ₁Class p)
 
 /-- A sequent of blocks of existential quantifiers whose readable matrices have only false
 instances has no cut-free derivation in pure logic.
@@ -597,36 +599,38 @@ private lemma hasSatisfied_aux :
     ∀ d f : V, CutFreeDerivation (∅ : Theory ℒₒᵣ) d →
       (∀ r ∈ fstIdx d, formulaComplexity ℒₒᵣ r ≤ N) → HasSatisfied N (fstIdx d) f := by
   intro d
-  apply InductionOnHierarchy.order_induction_sigma 𝚷 (N + 1) hasSatisfied_definable
-  intro d ih f hd hb
-  have ih' : ∀ d₀ < d, ∀ s, CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d₀ s → ∀ g,
-      (∀ r ∈ s, formulaComplexity ℒₒᵣ r ≤ N) → HasSatisfied N s g := by
-    rintro d₀ hd₀ s ⟨rfl, hd₀'⟩ g hg
-    exact ih d₀ hd₀ g hd₀' hg
-  have hs := hd.isFormulaSet
-  rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
-    ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
-    ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
-    ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, rfl, -, hT⟩)
-  · rw [fstIdx_axL] at hs hb ⊢
-    exact hasSatisfied_of_axL hs hp hnp hb
-  · rw [fstIdx_verumIntro] at hb ⊢
-    exact ⟨_, hv, by simp⟩
-  · rw [fstIdx_andIntro] at hs hb ⊢
-    exact hasSatisfied_of_and hs hpq hb (ih' dp (dp_lt_andIntro _ _ _ _ _) _ hdp f)
-      (ih' dq (dq_lt_andIntro _ _ _ _ _) _ hdq f)
-  · rw [fstIdx_orIntro] at hs hb ⊢
-    exact hasSatisfied_of_or hs hpq hb (ih' d₀ (d_lt_orIntro _ _ _ _) _ hd₀ f)
-  · rw [fstIdx_allIntro] at hs hb ⊢
-    exact hasSatisfied_of_all hs hp hb (ih' d₀ (s_lt_allIntro _ _ _) _ hd₀)
-  · rw [fstIdx_exsIntro] at hs hb ⊢
-    exact hasSatisfied_of_exs hs hp ht hb (ih' d₀ (d_lt_exsIntro _ _ _ _) _ hd₀ f)
-  · rw [fstIdx_wkRule] at hb ⊢
-    obtain ⟨r, hr, hrT⟩ := ih d₀ (d_lt_wkRule _ _) f hd₀ fun r hr ↦ hb r (hsub hr)
-    exact ⟨r, hsub hr, hrT⟩
-  · rw [fstIdx_shiftRule] at hb ⊢
-    exact hasSatisfied_of_shift hd₀.isFormulaSet hb (ih d₀ (d_lt_shiftRule _ _) · hd₀)
-  · exact absurd hT (not_mem_empty_Δ₁Class p)
+  induction d using InductionOnHierarchy.order_induction_sigma' (V := V) 𝚷 (N + 1) with
+  | definable => exact hasSatisfied_definable
+  | ind d ih =>
+    intro f hd hb
+    have ih' : ∀ d₀ < d, ∀ s, CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d₀ s → ∀ g,
+        (∀ r ∈ s, formulaComplexity ℒₒᵣ r ≤ N) → HasSatisfied N s g := by
+      rintro d₀ hd₀ s ⟨rfl, hd₀'⟩ g hg
+      exact ih d₀ hd₀ g hd₀' hg
+    have hs := hd.isFormulaSet
+    rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
+      ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
+      ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
+      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, rfl, -, hT⟩)
+    · rw [fstIdx_axL] at hs hb ⊢
+      exact hasSatisfied_of_axL hs hp hnp hb
+    · rw [fstIdx_verumIntro] at hb ⊢
+      exact ⟨_, hv, by simp⟩
+    · rw [fstIdx_andIntro] at hs hb ⊢
+      exact hasSatisfied_of_and hs hpq hb (ih' dp (dp_lt_andIntro _ _ _ _ _) _ hdp f)
+        (ih' dq (dq_lt_andIntro _ _ _ _ _) _ hdq f)
+    · rw [fstIdx_orIntro] at hs hb ⊢
+      exact hasSatisfied_of_or hs hpq hb (ih' d₀ (d_lt_orIntro _ _ _ _) _ hd₀ f)
+    · rw [fstIdx_allIntro] at hs hb ⊢
+      exact hasSatisfied_of_all hs hp hb (ih' d₀ (s_lt_allIntro _ _ _) _ hd₀)
+    · rw [fstIdx_exsIntro] at hs hb ⊢
+      exact hasSatisfied_of_exs hs hp ht hb (ih' d₀ (d_lt_exsIntro _ _ _ _) _ hd₀ f)
+    · rw [fstIdx_wkRule] at hb ⊢
+      obtain ⟨r, hr, hrT⟩ := ih d₀ (d_lt_wkRule _ _) f hd₀ fun r hr ↦ hb r (hsub hr)
+      exact ⟨r, hsub hr, hrT⟩
+    · rw [fstIdx_shiftRule] at hb ⊢
+      exact hasSatisfied_of_shift hd₀.isFormulaSet hb (ih d₀ (d_lt_shiftRule _ _) · hd₀)
+    · exact absurd hT (not_mem_empty_Δ₁Class p)
 
 /-- A sequent of codes of sentences of complexity at most `N` derivable in pure logic contains the
 code of a true sentence.
@@ -1105,12 +1109,13 @@ theorem IsInductionMatrix.not_readableTruth_subst [V↓[ℒₒᵣ] ⊧* 𝗜𝚺
   obtain ⟨θ, hθ, hθb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp h.2
   intro hT
   have hP := (readableTruth_subst_all_neg_prenexInductionMatrix_iff h hn hθ hθb hw₀ hw').mp hT
-  have hd : 𝚷ᴬ_[k + 1].DefinablePred fun a : V ↦
-      PrenexSatisfied 𝚺 n (a ∷ termValVec 0 m w') θ := by
-    have := PrenexSatisfied.definable_of_isAtomLevel (V := V) (Γ := 𝚺) (.of_le hn)
-    definability
-  have hall := InductionOnHierarchy.succ_induction_sigma 𝚷 (k + 1) hd (hP 0).1
-    fun x ih ↦ ((hP x).2.1).resolve_left (not_not.mpr ih)
+  have hall (a : V) : PrenexSatisfied 𝚺 n (a ∷ termValVec 0 m w') θ := by
+    induction a using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚷 (k + 1) with
+    | definable =>
+      have := PrenexSatisfied.definable_of_isAtomLevel (V := V) (Γ := 𝚺) (.of_le hn)
+      definability
+    | zero => exact (hP 0).1
+    | succ x ih => exact ((hP x).2.1).resolve_left (not_not.mpr ih)
   exact (hP 0).2.2 (hall _)
 
 /-- The negation of the prenex form of an induction axiom of `𝗜𝚺 n`, with `n ≤ k`, is a block of

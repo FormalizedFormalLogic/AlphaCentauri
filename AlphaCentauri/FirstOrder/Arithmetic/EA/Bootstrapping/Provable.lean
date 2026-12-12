@@ -614,21 +614,24 @@ lemma provable_succ_of_derivationOf_all {A : V → V} (hA : LocallyDelta0Functio
   have hB : LocallyDelta0Function₁ B := LocallyDelta0Function.exp_exp_mul_add 42
     (LocallyDelta0Function.var 0)
     (LocallyDelta0Function.add.comp₂ (prefixMax_locallyDelta0 hc) (LocallyDelta0Function.const M))
-  have hP : LocallyDelta0Pred fun y ↦ ∃ d ≤ B (y + 1), DerivationOf T d {A (y + 1)} := by
-    have := LocallyDelta0.bexs_le_function
-      (hB.comp₁ (LocallyDelta0Function.add_one (LocallyDelta0Function.var (V := V) (0 : Fin 1))))
-      (P := fun u : Fin 2 → V ↦ fstIdx (u 0) = Exp.exp (A (u 1 + 1)) ∧ Derivation T (u 0))
-      ((LocallyDelta0.eq (fstIdx_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
-        (LocallyDelta0Function.exp.comp₁
-          (hA.comp₁ (LocallyDelta0Function.add_one (LocallyDelta0Function.var 1))))).and
-        (derivation_locallyDelta0.pred_comp (LocallyDelta0Function.var 0)))
-    exact this.of_iff fun v ↦ by simp [DerivationOf, singleton_def]
   have hM : ∀ x, M ≤ 42 * x + (prefixMax c x + M) := fun x ↦ le_trans le_add_self le_add_self
   have key : ∀ y, ∃ d ≤ B (y + 1), DerivationOf T d {A (y + 1)} := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · use d
+    intro y
+    induction y using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have := LocallyDelta0.bexs_le_function
+        (hB.comp₁ (LocallyDelta0Function.add_one (LocallyDelta0Function.var (V := V) (0 : Fin 1))))
+        (P := fun u : Fin 2 → V ↦ fstIdx (u 0) = Exp.exp (A (u 1 + 1)) ∧ Derivation T (u 0))
+        ((LocallyDelta0.eq (fstIdx_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
+          (LocallyDelta0Function.exp.comp₁
+            (hA.comp₁ (LocallyDelta0Function.add_one (LocallyDelta0Function.var 1))))).and
+          (derivation_locallyDelta0.pred_comp (LocallyDelta0Function.var 0)))
+      exact this.of_iff fun v ↦ by simp [DerivationOf, singleton_def]
+    | zero =>
+      use d
       exact ⟨le_exp_exp (le_trans (le_trans le_self_add le_self_add) (hM _)), by simpa using hd⟩
-    · rintro y ⟨d', hd'B, hd'⟩
+    | succ y ih =>
+      obtain ⟨d', hd'B, hd'⟩ := ih
       have hspec := derivationOf_specializeCode hS (numeral_semiterm 0 (y + 1)) he
       rw [hstep (y + 1) (by simp)] at hspec
       have h₁ : 42 * (y + 1) + (prefixMax c (y + 1) + M) + 42 ≤

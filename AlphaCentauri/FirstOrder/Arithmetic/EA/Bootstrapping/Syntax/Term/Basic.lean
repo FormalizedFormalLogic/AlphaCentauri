@@ -343,15 +343,18 @@ lemma func_iff : IsUTerm L (^func k f v) ↔ L.IsFunc k f ∧ IsUTermVec L k v :
 lemma func (hkf : L.IsFunc k f) (hv : IsUTermVec L k v) :
     IsUTerm L (^func k f v) := func_iff.mpr ⟨hkf, hv⟩
 
-lemma induction {P : V → Prop} (hP : LocallyDelta0Pred P)
-    (hbvar : ∀ z, P (^#z)) (hfvar : ∀ x, P (^&x))
-    (hfunc : ∀ k f v, L.IsFunc k f → IsUTermVec L k v → (∀ i < k, P v.[i]) → P (^func k f v)) :
-    ∀ t, IsUTerm L t → P t :=
-  (construction L).induction (v := ![]) hP (by
-    rintro C hC x (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hkf, hk, h, rfl⟩)
-    · exact hbvar z
-    · exact hfvar x
-    · exact hfunc k f v hkf ⟨hk, fun i hi ↦ hC _ (h i hi) |>.1⟩ (fun i hi ↦ hC _ (h i hi) |>.2))
+@[elab_as_elim]
+lemma induction {motive : (t : V) → IsUTerm L t → Prop}
+    (definable : LocallyDelta0Pred fun t ↦ ∀ h : IsUTerm L t, motive t h)
+    (bvar : ∀ z, motive (^#z) .bvar) (fvar : ∀ x, motive (^&x) (.fvar x))
+    (func : ∀ k f v (hf : L.IsFunc k f) (hv : IsUTermVec L k v),
+      (∀ i (hi : i < k), motive v.[i] (hv.nth hi)) → motive (^func k f v) (.func hf hv))
+    {t : V} (ht : IsUTerm L t) : motive t ht :=
+  (construction L).induction (v := ![]) definable (by
+    rintro C hC ih x (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hkf, hk, h, rfl⟩) _
+    · exact bvar z
+    · exact fvar x
+    · exact func k f v hkf ⟨hk, fun i hi ↦ hC _ (h i hi)⟩ fun i hi ↦ ih _ (h i hi)) ht
 
 end IsUTerm
 
@@ -369,39 +372,40 @@ lemma le_exp_exp_of_nth_le_exp_exp (hc : 1 ≤ c) (hl : len w = len v)
       LocallyDelta0Function fun u ↦ Exp.exp (Exp.exp (8 * g u + c)) :=
     LocallyDelta0Function.exp_exp_mul_add 8 hg (LocallyDelta0Function.const c)
   set W := w
-  have hP : LocallyDelta0Pred fun v ↦ ∀ w ≤ W, len w = len v →
-      (∀ i < len v, w.[i] ≤ Exp.exp (Exp.exp (8 * v.[i] + c))) →
-        w ≤ Exp.exp (Exp.exp (8 * v + c)) := by
-    have hentry : LocallyDelta0 fun x : Fin 3 → V ↦
-        x 0 < len (x 2) → (x 1).[x 0] ≤ Exp.exp (Exp.exp (8 * (x 2).[x 0] + c)) :=
-      (LocallyDelta0.lt (LocallyDelta0Function.var 0)
-        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 2))).imp
-        (LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
-          (LocallyDelta0Function.var 0))
-          (hG' (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 2)
-            (LocallyDelta0Function.var 0))))
-    have hall := LocallyDelta0.ball_le_function
-      (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (V := V) (1 : Fin 2))) hentry
-    have hbody : LocallyDelta0 fun y : Fin 2 → V ↦ len (y 0) = len (y 1) →
-        (∀ i ≤ len (y 1), i < len (y 1) →
-          (y 0).[i] ≤ Exp.exp (Exp.exp (8 * (y 1).[i] + c))) →
-        y 0 ≤ Exp.exp (Exp.exp (8 * y 1 + c)) :=
-      (LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
-        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 1))).imp
-        (hall.imp (LocallyDelta0.le (LocallyDelta0Function.var 0)
-          (hG' (LocallyDelta0Function.var 1))))
-    exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const W) hbody).of_iff
-      fun u ↦ by
-        constructor
-        · intro H w hw hl h; exact H w hw hl fun i hi ↦ h i hi.le hi
-        · intro H w hw hl h; exact H w hw hl fun i _ hi ↦ h i hi
   have : ∀ v, ∀ w ≤ W, len w = len v →
       (∀ i < len v, w.[i] ≤ Exp.exp (Exp.exp (8 * v.[i] + c))) →
         w ≤ Exp.exp (Exp.exp (8 * v + c)) := by
-    apply adjoin_induction hP
-    · intro w _ hl _
+    intro v
+    induction v using adjoin_induction with
+    | definable =>
+      have hentry : LocallyDelta0 fun x : Fin 3 → V ↦
+          x 0 < len (x 2) → (x 1).[x 0] ≤ Exp.exp (Exp.exp (8 * (x 2).[x 0] + c)) :=
+        (LocallyDelta0.lt (LocallyDelta0Function.var 0)
+          (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 2))).imp
+          (LocallyDelta0.le (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+            (LocallyDelta0Function.var 0))
+            (hG' (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 2)
+              (LocallyDelta0Function.var 0))))
+      have hall := LocallyDelta0.ball_le_function
+        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (V := V) (1 : Fin 2))) hentry
+      have hbody : LocallyDelta0 fun y : Fin 2 → V ↦ len (y 0) = len (y 1) →
+          (∀ i ≤ len (y 1), i < len (y 1) →
+            (y 0).[i] ≤ Exp.exp (Exp.exp (8 * (y 1).[i] + c))) →
+          y 0 ≤ Exp.exp (Exp.exp (8 * y 1 + c)) :=
+        (LocallyDelta0.eq (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))
+          (len_locallyDelta0.comp₁ (LocallyDelta0Function.var 1))).imp
+          (hall.imp (LocallyDelta0.le (LocallyDelta0Function.var 0)
+            (hG' (LocallyDelta0Function.var 1))))
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const W) hbody).of_iff
+        fun u ↦ by
+          constructor
+          · intro H w hw hl h; exact H w hw hl fun i hi ↦ h i hi.le hi
+          · intro H w hw hl h; exact H w hw hl fun i _ hi ↦ h i hi
+    | nil =>
+      intro w _ hl _
       simp [show w = 0 by simpa using hl]
-    · intro x v ih w hw hl h
+    | adjoin x v ih =>
+      intro w hw hl h
       rcases nil_or_adjoin w with (rfl | ⟨a, w', rfl⟩)
       · exact zero_le
       have hl' : len w' = len v := by simpa using hl
@@ -830,26 +834,27 @@ private lemma courseOfValuesResult_comp {n : ℕ} {f : (Fin n → V) → V}
 
 lemma isUTerm_and_eq_of_mem_limSeq {s : V} (h : z ∈ (c.construction L).limSeq param s) :
     IsUTerm L (π₁ z) ∧ π₂ z = c.courseOfValuesResult param (π₁ z) := by
-  have hR : LocallyDelta0 fun y : Fin 2 → V ↦ y 0 ∈ (c.construction L).limSeq param (y 1) →
-      IsUTerm L (π₁ (y 0)) ∧ π₂ (y 0) = c.courseOfValuesResult param (π₁ (y 0)) :=
-    (LocallyDelta0.mem (LocallyDelta0Function.var 0)
-      (c.limSeq_comp L param (LocallyDelta0Function.var 1))).imp
-      ((isUTerm_locallyDelta0.pred_comp (pi₁_comp (LocallyDelta0Function.var 0))).and
-        (LocallyDelta0.eq (pi₂_comp (LocallyDelta0Function.var 0))
-          (c.courseOfValuesResult_comp param (pi₁_comp (LocallyDelta0Function.var 0)))))
-  have hP : LocallyDelta0Pred fun s ↦ ∀ z < (c.construction L).limSeq param s,
-      z ∈ (c.construction L).limSeq param s →
-        IsUTerm L (π₁ z) ∧ π₂ z = c.courseOfValuesResult param (π₁ z) :=
-    (LocallyDelta0.ball_lt_function
-      (c.limSeq_comp L param (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hR).of_iff
-        fun w ↦ by simp
   have : ∀ s, ∀ z < (c.construction L).limSeq param s,
       z ∈ (c.construction L).limSeq param s →
         IsUTerm L (π₁ z) ∧ π₂ z = c.courseOfValuesResult param (π₁ z) := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro z _ hz
+    intro s
+    induction s using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 2 → V ↦ y 0 ∈ (c.construction L).limSeq param (y 1) →
+          IsUTerm L (π₁ (y 0)) ∧ π₂ (y 0) = c.courseOfValuesResult param (π₁ (y 0)) :=
+        (LocallyDelta0.mem (LocallyDelta0Function.var 0)
+          (c.limSeq_comp L param (LocallyDelta0Function.var 1))).imp
+          ((isUTerm_locallyDelta0.pred_comp (pi₁_comp (LocallyDelta0Function.var 0))).and
+            (LocallyDelta0.eq (pi₂_comp (LocallyDelta0Function.var 0))
+              (c.courseOfValuesResult_comp param (pi₁_comp (LocallyDelta0Function.var 0)))))
+      exact (LocallyDelta0.ball_lt_function
+        (c.limSeq_comp L param (LocallyDelta0Function.var (V := V) (0 : Fin 1))) hR).of_iff
+          fun w ↦ by simp
+    | zero =>
+      intro z _ hz
       simp at hz
-    · intro s ih z _ hz
+    | succ s ih =>
+      intro z _ hz
       have hΦ : c.Phi L param {z | z ∈ (c.construction L).limSeq param s} z :=
         ((c.construction L).mem_limSeq_succ_iff.mp hz).2
       obtain ⟨ht, H⟩ := hΦ
@@ -874,42 +879,43 @@ lemma mem_limSeq_of_isUTerm (ht : IsUTerm L t) :
     ⟪t, c.courseOfValuesResult param t⟫ ∈
       (c.construction L).limSeq param (⟪t, c.bound param t⟫ + t + 1) := by
   set K := ⟪t, c.bound param t⟫
-  have hP : LocallyDelta0Pred fun t' ↦ t' ≤ t → IsUTerm L t' →
-      ⟪t', c.courseOfValuesResult param t'⟫ ∈ (c.construction L).limSeq param (K + t' + 1) := by
-    have hmem := LocallyDelta0.mem
-      (LocallyDelta0Function.pairing.comp₂ (LocallyDelta0Function.var (V := V) (0 : Fin 1))
-        (c.courseOfValuesResult_comp param (LocallyDelta0Function.var (V := V) (0 : Fin 1))))
-      (c.limSeq_comp L param <| LocallyDelta0Function.add_one <|
-        LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const K)
-          (LocallyDelta0Function.var (V := V) (0 : Fin 1)))
-    exact (LocallyDelta0.le (LocallyDelta0Function.var 0) (LocallyDelta0Function.const t)).imp
-      ((isUTerm_locallyDelta0.pred_comp (LocallyDelta0Function.var 0)).imp hmem)
   have : ∀ t', t' ≤ t → IsUTerm L t' →
       ⟪t', c.courseOfValuesResult param t'⟫ ∈ (c.construction L).limSeq param (K + t' + 1) := by
-    apply LocallyDelta0Pred.order_induction hP
-    intro t' ih ht' hu
-    have hle : ⟪t', c.courseOfValuesResult param t'⟫ ≤ K :=
-      pair_le_pair ht' (le_trans (c.courseOfValuesResult_le_bound param t')
-        (c.bound_monotone param ht'))
-    apply (c.construction L).mem_limSeq_succ_iff.mpr
-    apply And.intro (le_trans hle le_self_add)
-    change c.Phi L param _ _
-    apply And.intro (by simpa using hu)
-    rcases IsUTerm.case hu with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, _, hv, rfl⟩)
-    · disj 1; use z; simp [courseOfValuesResult_bvar]
-    · disj 2; use x; simp [courseOfValuesResult_fvar]
-    · disj 3
-      obtain ⟨w, hw, hwv, he⟩ := c.courseOfValuesResult_func param (f := f) hv.lh
-      use k, f, v, w
-      and_intros
-      · exact hw.symm
-      · intro i hi
-        have hvi : v.[i] < ^func k f v := nth_lt_qqFunc_of_lt (by simpa [← hv.lh] using hi)
-        rw [hwv i hi]
-        exact (c.construction L).limSeq_cumulative
-          (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hvi) K)
-          (ih _ hvi (le_trans hvi.le ht') (hv.nth hi))
-      · rw [he]
+    intro t'
+    induction t' using LocallyDelta0Pred.order_induction with
+    | definable =>
+      have hmem := LocallyDelta0.mem
+        (LocallyDelta0Function.pairing.comp₂ (LocallyDelta0Function.var (V := V) (0 : Fin 1))
+          (c.courseOfValuesResult_comp param (LocallyDelta0Function.var (V := V) (0 : Fin 1))))
+        (c.limSeq_comp L param <| LocallyDelta0Function.add_one <|
+          LocallyDelta0Function.add.comp₂ (LocallyDelta0Function.const K)
+            (LocallyDelta0Function.var (V := V) (0 : Fin 1)))
+      exact (LocallyDelta0.le (LocallyDelta0Function.var 0) (LocallyDelta0Function.const t)).imp
+        ((isUTerm_locallyDelta0.pred_comp (LocallyDelta0Function.var 0)).imp hmem)
+    | ind t' ih =>
+      intro ht' hu
+      have hle : ⟪t', c.courseOfValuesResult param t'⟫ ≤ K :=
+        pair_le_pair ht' (le_trans (c.courseOfValuesResult_le_bound param t')
+          (c.bound_monotone param ht'))
+      apply (c.construction L).mem_limSeq_succ_iff.mpr
+      apply And.intro (le_trans hle le_self_add)
+      change c.Phi L param _ _
+      apply And.intro (by simpa using hu)
+      rcases IsUTerm.case hu with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, _, hv, rfl⟩)
+      · disj 1; use z; simp [courseOfValuesResult_bvar]
+      · disj 2; use x; simp [courseOfValuesResult_fvar]
+      · disj 3
+        obtain ⟨w, hw, hwv, he⟩ := c.courseOfValuesResult_func param (f := f) hv.lh
+        use k, f, v, w
+        and_intros
+        · exact hw.symm
+        · intro i hi
+          have hvi : v.[i] < ^func k f v := nth_lt_qqFunc_of_lt (by simpa [← hv.lh] using hi)
+          rw [hwv i hi]
+          exact (c.construction L).limSeq_cumulative
+            (by rw [add_assoc]; exact add_le_add_right (succ_le_iff_lt.mpr hvi) K)
+            (ih _ hvi (le_trans hvi.le ht') (hv.nth hi))
+        · rw [he]
   exact this t le_rfl ht
 
 variable {param}
@@ -1322,6 +1328,11 @@ lemma isSemiterm_locallyDelta0 : LocallyDelta0Rel (IsSemiterm (V := V) L) := by
         (LocallyDelta0Function.var 0))
   exact h.of_iff fun w ↦ IsSemiterm.def
 
+lemma isSemiterm_locallyDelta0_imp (n : V) {P : V → Prop} (hP : LocallyDelta0Pred P) :
+    LocallyDelta0Pred fun t ↦ IsSemiterm L n t → P t :=
+  (isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const n)
+    (LocallyDelta0Function.var (0 : Fin 1))).imp hP
+
 lemma isSemitermVec_locallyDelta0 :
     LocallyDelta0 fun w : Fin 3 → V ↦ IsSemitermVec L (w 0) (w 1) (w 2) := by
   have hbv : LocallyDelta0 fun w : Fin 4 → V ↦ termBV L (nth (w 3) (w 0)) ≤ w 2 :=
@@ -1458,22 +1469,25 @@ lemma IsSemiterm.case_iff :
 
 alias ⟨IsSemiterm.case, IsSemiterm.mk'⟩ := IsSemiterm.case_iff
 
-lemma IsSemiterm.induction {P : V → Prop} (hP : LocallyDelta0Pred P)
-    (hbvar : ∀ z < n, P (^#z)) (hfvar : ∀ x, P (^&x))
-    (hfunc : ∀ k f v, L.IsFunc k f → IsSemitermVec L k n v → (∀ i < k, P v.[i]) → P (^func k f v)) :
-    ∀ t, IsSemiterm L n t → P t := by
-  intro t ht
-  suffices IsSemiterm L n t → P t from this ht
-  apply IsUTerm.induction ?_ ?_ ?_ ?_ t ht.isUTerm
-  · exact (isSemiterm_locallyDelta0.rel_comp₂ (LocallyDelta0Function.const n)
-      (LocallyDelta0Function.var (0 : Fin 1))).imp hP
-  · intro z hz
-    exact hbvar z (bvar.mp hz)
-  · intro x _
-    exact hfvar x
-  · intro k f v hf _ ih h
+@[elab_as_elim]
+lemma IsSemiterm.induction {motive : (t : V) → IsSemiterm L n t → Prop}
+    (definable : LocallyDelta0Pred fun t ↦ ∀ h : IsSemiterm L n t, motive t h)
+    (bvar : ∀ z (hz : z < n), motive (^#z) (IsSemiterm.bvar.mpr hz))
+    (fvar : ∀ x, motive (^&x) (IsSemiterm.fvar n x))
+    (func : ∀ k f v (hf : L.IsFunc k f) (hv : IsSemitermVec L k n v),
+      (∀ i (hi : i < k), motive v.[i] (hv.nth hi)) →
+        motive (^func k f v) (IsSemiterm.func.mpr ⟨hf, hv⟩))
+    {t : V} (ht : IsSemiterm L n t) : motive t ht := by
+  suffices ∀ {t} (hu : IsUTerm L t) (h : IsSemiterm L n t), motive t h from this ht.isUTerm ht
+  intro t hu
+  induction hu using IsUTerm.induction with
+  | definable => exact definable.of_iff fun w ↦ ⟨fun H h ↦ H h.isUTerm h, fun H _ h ↦ H h⟩
+  | bvar z => exact fun h ↦ bvar z (IsSemiterm.bvar.mp h)
+  | fvar x => exact fun _ ↦ fvar x
+  | func k f v hf hv ih =>
+    intro h
     have hv : IsSemitermVec L k n v := by simp_all
-    exact hfunc k f v hf hv (fun i hi ↦ ih i hi (hv.nth hi))
+    exact func k f v hf hv fun i hi ↦ ih i hi (hv.nth hi)
 
 @[simp]
 lemma IsSemitermVec.nil (k : V) : IsSemitermVec L 0 k 0 := ⟨by simp, by simp⟩

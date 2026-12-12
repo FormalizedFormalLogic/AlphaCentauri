@@ -4,6 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.F
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import Foundation.Vorspiel.Tactic.Disj
 
 /-!
@@ -291,37 +292,34 @@ end DeleteFalsum
 private lemma of_insert_falsum_aux (r : V) :
     ∀ d : V, ∀ s ≤ d, RankedDerivationOf (∅ : Theory L) r d (insert ^⊥ s) →
       RankedDerivable (∅ : Theory L) r s := by
-  have hP : 𝚺ᴬ₁-Predicate fun d : V ↦ ∀ s ≤ d,
-      RankedDerivationOf (∅ : Theory L) r d (insert ^⊥ s) →
-      RankedDerivable (∅ : Theory L) r s := by
-    definability
   intro d
-  refine ISigma1.order_induction 𝚺 hP ?_ d
-  intro d ih
-  have ih' : DeletesFalsumBelow L r d := by
-    intro d₀ hd₀ s₀ h
-    exact ih d₀ hd₀ s₀ (le_of_fstIdx_eq_insert h.1) h
-  rintro s - ⟨hd1, hd2⟩
-  have hfs : IsFormulaSet L (insert ^⊥ s) := hd1 ▸ hd2.isFormulaSet
-  have hsF : IsFormulaSet L s := fun x hx ↦ hfs x (by simp [hx])
-  rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
-    ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
-    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
-    ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-    ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
-  <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
-    fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
-    fstIdx_axm] at hd1 <;> subst hd1
-  · exact falsum_axL hfs hx hnx
-  · exact .verum hsF (mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqFalsum]))
-  · exact falsum_and ih' hab hdp hdq
-  · exact falsum_or ih' hab hd₀
-  · exact falsum_all ih' ha hd₀
-  · exact falsum_exs ih' ha ht hd₀
-  · exact falsum_wk ih' hsF hsub hd₀
-  · exact falsum_shift ih' hsF hsh hd₀
-  · exact falsum_cut ih' he hd₁ hd₂
-  · exact absurd hT (not_mem_empty_Δ₁Class x)
+  induction d using ISigma1.order_induction' (V := V) 𝚺 with
+  | definable => definability
+  | ind d ih =>
+    have ih' : DeletesFalsumBelow L r d := by
+      intro d₀ hd₀ s₀ h
+      exact ih d₀ hd₀ s₀ (le_of_fstIdx_eq_insert h.1) h
+    rintro s - ⟨hd1, hd2⟩
+    have hfs : IsFormulaSet L (insert ^⊥ s) := hd1 ▸ hd2.isFormulaSet
+    have hsF : IsFormulaSet L s := fun x hx ↦ hfs x (by simp [hx])
+    rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
+      ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
+      ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
+      ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
+      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+    <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
+      fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
+      fstIdx_axm] at hd1 <;> subst hd1
+    · exact falsum_axL hfs hx hnx
+    · exact .verum hsF (mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqFalsum]))
+    · exact falsum_and ih' hab hdp hdq
+    · exact falsum_or ih' hab hd₀
+    · exact falsum_all ih' ha hd₀
+    · exact falsum_exs ih' ha ht hd₀
+    · exact falsum_wk ih' hsF hsub hd₀
+    · exact falsum_shift ih' hsF hsh hd₀
+    · exact falsum_cut ih' he hd₁ hd₂
+    · exact absurd hT (not_mem_empty_Δ₁Class x)
 
 /-- Deleting `⊥` from a sequent derivable with cut rank at most `r` over the empty theory leaves
 it derivable with cut rank at most `r`. -/
@@ -512,40 +510,37 @@ private lemma inversion_and_aux (r : V) :
     ∀ d : V, ∀ p ≤ d, ∀ q ≤ d, ∀ c ≤ d, ∀ s ≤ d, (c = p ∨ c = q) →
       RankedDerivationOf (∅ : Theory L) r d (insert (p ^⋏ q) s) →
       RankedDerivable (∅ : Theory L) r (insert c s) := by
-  have hP : 𝚺ᴬ₁-Predicate fun d : V ↦ ∀ p ≤ d, ∀ q ≤ d, ∀ c ≤ d, ∀ s ≤ d, (c = p ∨ c = q) →
-      RankedDerivationOf (∅ : Theory L) r d (insert (p ^⋏ q) s) →
-      RankedDerivable (∅ : Theory L) r (insert c s) := by
-    definability
   intro d
-  refine ISigma1.order_induction 𝚺 hP ?_ d
-  intro d ih
-  have ih' : InvertsAndBelow L r d := by
-    intro d₀ hd₀ p q c s hc h
-    obtain ⟨b₁, b₂, b₃, b₄⟩ := and_bounds hc h.1
-    exact ih d₀ hd₀ p b₁ q b₂ c b₃ s b₄ hc h
-  rintro p - q - c - s - hc ⟨hd1, hd2⟩
-  have hfs : IsFormulaSet L (insert (p ^⋏ q) s) := hd1 ▸ hd2.isFormulaSet
-  have hF : (IsFormula L p ∧ IsFormula L q) ∧ IsFormulaSet L s := by simpa using hfs
-  have hcsF : IsFormulaSet L (insert c s) :=
-    IsFormulaSet.insert_iff.mpr ⟨by rcases hc with rfl | rfl <;> simp [hF], hF.2⟩
-  rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
-    ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
-    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
-    ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-    ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
-  <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
-    fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
-    fstIdx_axm] at hd1 <;> subst hd1
-  · exact inversion_and_axL hc hF.1.1 hF.1.2 hfs hcsF hx hnx
-  · exact .verum hcsF (by simp [mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqAnd])])
-  · exact inversion_and_and hc ih' hab hdp hdq
-  · exact inversion_and_or hc ih' hab hd₀
-  · exact inversion_and_all hc hF.1.1 hF.1.2 ih' ha hd₀
-  · exact inversion_and_exs hc ih' ha ht hd₀
-  · exact inversion_and_wk hc ih' hcsF hsub hd₀
-  · exact inversion_and_shift hc ih' hcsF hsh hd₀
-  · exact inversion_and_cut hc ih' he hd₁ hd₂
-  · exact absurd hT (not_mem_empty_Δ₁Class x)
+  induction d using ISigma1.order_induction' (V := V) 𝚺 with
+  | definable => definability
+  | ind d ih =>
+    have ih' : InvertsAndBelow L r d := by
+      intro d₀ hd₀ p q c s hc h
+      obtain ⟨b₁, b₂, b₃, b₄⟩ := and_bounds hc h.1
+      exact ih d₀ hd₀ p b₁ q b₂ c b₃ s b₄ hc h
+    rintro p - q - c - s - hc ⟨hd1, hd2⟩
+    have hfs : IsFormulaSet L (insert (p ^⋏ q) s) := hd1 ▸ hd2.isFormulaSet
+    have hF : (IsFormula L p ∧ IsFormula L q) ∧ IsFormulaSet L s := by simpa using hfs
+    have hcsF : IsFormulaSet L (insert c s) :=
+      IsFormulaSet.insert_iff.mpr ⟨by rcases hc with rfl | rfl <;> simp [hF], hF.2⟩
+    rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
+      ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
+      ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
+      ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
+      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+    <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
+      fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
+      fstIdx_axm] at hd1 <;> subst hd1
+    · exact inversion_and_axL hc hF.1.1 hF.1.2 hfs hcsF hx hnx
+    · exact .verum hcsF (by simp [mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqAnd])])
+    · exact inversion_and_and hc ih' hab hdp hdq
+    · exact inversion_and_or hc ih' hab hd₀
+    · exact inversion_and_all hc hF.1.1 hF.1.2 ih' ha hd₀
+    · exact inversion_and_exs hc ih' ha ht hd₀
+    · exact inversion_and_wk hc ih' hcsF hsub hd₀
+    · exact inversion_and_shift hc ih' hcsF hsh hd₀
+    · exact inversion_and_cut hc ih' he hd₁ hd₂
+    · exact absurd hT (not_mem_empty_Δ₁Class x)
 
 /-- Inversion for the conjunction rule: a derivation of cut rank at most `r` of a sequent
 containing `p ^⋏ q` yields, for either conjunct `c`, a derivation of cut rank at most `r` of the
@@ -674,39 +669,36 @@ private lemma inversion_or_aux (r : V) :
     ∀ d : V, ∀ p ≤ d, ∀ q ≤ d, ∀ s ≤ d,
       RankedDerivationOf (∅ : Theory L) r d (insert (p ^⋎ q) s) →
       RankedDerivable (∅ : Theory L) r (insert p (insert q s)) := by
-  have hP : 𝚺ᴬ₁-Predicate fun d : V ↦ ∀ p ≤ d, ∀ q ≤ d, ∀ s ≤ d,
-      RankedDerivationOf (∅ : Theory L) r d (insert (p ^⋎ q) s) →
-      RankedDerivable (∅ : Theory L) r (insert p (insert q s)) := by
-    definability
   intro d
-  refine ISigma1.order_induction 𝚺 hP ?_ d
-  intro d ih
-  have ih' : InvertsOrBelow L r d := by
-    intro d₀ hd₀ p q s h
-    obtain ⟨b₁, b₂, b₃⟩ := or_bounds h.1
-    exact ih d₀ hd₀ p b₁ q b₂ s b₃ h
-  rintro p - q - s - ⟨hd1, hd2⟩
-  have hfs : IsFormulaSet L (insert (p ^⋎ q) s) := hd1 ▸ hd2.isFormulaSet
-  have hF : (IsFormula L p ∧ IsFormula L q) ∧ IsFormulaSet L s := by simpa using hfs
-  have htF : IsFormulaSet L (insert p (insert q s)) := by simp [hF]
-  rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
-    ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
-    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
-    ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-    ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
-  <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
-    fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
-    fstIdx_axm] at hd1 <;> subst hd1
-  · exact inversion_or_axL hF.1.1 hF.1.2 hfs htF hx hnx
-  · exact .verum htF (by simp [mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqOr])])
-  · exact inversion_or_and ih' hab hdp hdq
-  · exact inversion_or_or ih' hab hd₀
-  · exact inversion_or_all hF.1.1 hF.1.2 ih' ha hd₀
-  · exact inversion_or_exs ih' ha ht hd₀
-  · exact inversion_or_wk ih' htF hsub hd₀
-  · exact inversion_or_shift ih' htF hsh hd₀
-  · exact inversion_or_cut ih' he hd₁ hd₂
-  · exact absurd hT (not_mem_empty_Δ₁Class x)
+  induction d using ISigma1.order_induction' (V := V) 𝚺 with
+  | definable => definability
+  | ind d ih =>
+    have ih' : InvertsOrBelow L r d := by
+      intro d₀ hd₀ p q s h
+      obtain ⟨b₁, b₂, b₃⟩ := or_bounds h.1
+      exact ih d₀ hd₀ p b₁ q b₂ s b₃ h
+    rintro p - q - s - ⟨hd1, hd2⟩
+    have hfs : IsFormulaSet L (insert (p ^⋎ q) s) := hd1 ▸ hd2.isFormulaSet
+    have hF : (IsFormula L p ∧ IsFormula L q) ∧ IsFormulaSet L s := by simpa using hfs
+    have htF : IsFormulaSet L (insert p (insert q s)) := by simp [hF]
+    rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
+      ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
+      ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
+      ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
+      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+    <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
+      fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
+      fstIdx_axm] at hd1 <;> subst hd1
+    · exact inversion_or_axL hF.1.1 hF.1.2 hfs htF hx hnx
+    · exact .verum htF (by simp [mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqOr])])
+    · exact inversion_or_and ih' hab hdp hdq
+    · exact inversion_or_or ih' hab hd₀
+    · exact inversion_or_all hF.1.1 hF.1.2 ih' ha hd₀
+    · exact inversion_or_exs ih' ha ht hd₀
+    · exact inversion_or_wk ih' htF hsub hd₀
+    · exact inversion_or_shift ih' htF hsh hd₀
+    · exact inversion_or_cut ih' he hd₁ hd₂
+    · exact absurd hT (not_mem_empty_Δ₁Class x)
 
 /-- Inversion for the disjunction rule: a derivation of cut rank at most `r` of a sequent
 containing `p ^⋎ q` yields a derivation of cut rank at most `r` of the sequent with both
@@ -881,38 +873,38 @@ private lemma inversion_all_aux :
     ∀ d t : V, ∀ p ≤ d, ∀ s ≤ d, IsTerm L t →
       RankedDerivationOf (∅ : Theory L) r d (insert (^∀ p) s) →
       RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
-  apply bounded_all_sigma1_order_induction (f := allInversionBound (L := L)) inferInstance
-    (P := fun d t ↦ ∀ p ≤ d, ∀ s ≤ d, IsTerm L t →
-      RankedDerivationOf (∅ : Theory L) r d (insert (^∀ p) s) →
-      RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s)) (by definability)
-  intro d t ih
-  rintro p - s - ht ⟨hd1, hd2⟩
-  have ih' : InvertsAllBelow L r d (allInversionBound (L := L) d t) :=
-    fun d₀ hd₀ t₀ ht₀ p₀ s₀ ht₀' h ↦
-      ih d₀ hd₀ t₀ ht₀ p₀ (all_bounds h.1).1 s₀ (all_bounds h.1).2 ht₀' h
-  have htB : t ≤ allInversionBound (L := L) d t :=
-    le_trans le_self_add (le_trans le_self_add le_self_add)
-  have hfs : IsFormulaSet L (insert (^∀ p) s) := hd1 ▸ hd2.isFormulaSet
-  have hpF : IsSemiformula L 1 p := by simpa using hfs (^∀ p) (by simp)
-  have hsF : IsFormulaSet L s := fun x hx ↦ hfs x (by simp [hx])
-  rcases hd2.case.2 with (⟨Γ, e, rfl, hes, hnes⟩ | ⟨Γ, rfl, hv⟩ |
-    ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
-    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, u, d₀, rfl, ha, hu, hd₀⟩ |
-    ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ | ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ |
-    ⟨Γ, e, rfl, -, he⟩)
-  <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
-    fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
-    fstIdx_axm] at hd1 <;> subst hd1
-  · exact inversion_all_axL ht hpF hfs hes hnes
-  · exact inversion_all_verum ht hpF hsF hv
-  · exact inversion_all_and ih' htB ht hab hdp hdq
-  · exact inversion_all_or ih' htB ht hab hd₀
-  · exact inversion_all_all ih' ht hpF hsF ha hd₀
-  · exact inversion_all_exs ih' htB ht ha hu hd₀
-  · exact inversion_all_wk ih' htB ht hpF hsF hsub hd₀
-  · exact inversion_all_shift ih' ht hpF hsF hsh hd₀
-  · exact inversion_all_cut ih' htB ht he hd₁ hd₂
-  · exact absurd he (not_mem_empty_Δ₁Class e)
+  intro d t
+  induction d, t using bounded_all_sigma1_order_induction'' (V := V)
+      (f := allInversionBound (L := L)) inferInstance with
+  | definable => definability
+  | ind d t ih =>
+    rintro p - s - ht ⟨hd1, hd2⟩
+    have ih' : InvertsAllBelow L r d (allInversionBound (L := L) d t) :=
+      fun d₀ hd₀ t₀ ht₀ p₀ s₀ ht₀' h ↦
+        ih d₀ hd₀ t₀ ht₀ p₀ (all_bounds h.1).1 s₀ (all_bounds h.1).2 ht₀' h
+    have htB : t ≤ allInversionBound (L := L) d t :=
+      le_trans le_self_add (le_trans le_self_add le_self_add)
+    have hfs : IsFormulaSet L (insert (^∀ p) s) := hd1 ▸ hd2.isFormulaSet
+    have hpF : IsSemiformula L 1 p := by simpa using hfs (^∀ p) (by simp)
+    have hsF : IsFormulaSet L s := fun x hx ↦ hfs x (by simp [hx])
+    rcases hd2.case.2 with (⟨Γ, e, rfl, hes, hnes⟩ | ⟨Γ, rfl, hv⟩ |
+      ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
+      ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, u, d₀, rfl, ha, hu, hd₀⟩ |
+      ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ | ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ |
+      ⟨Γ, e, rfl, -, he⟩)
+    <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
+      fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
+      fstIdx_axm] at hd1 <;> subst hd1
+    · exact inversion_all_axL ht hpF hfs hes hnes
+    · exact inversion_all_verum ht hpF hsF hv
+    · exact inversion_all_and ih' htB ht hab hdp hdq
+    · exact inversion_all_or ih' htB ht hab hd₀
+    · exact inversion_all_all ih' ht hpF hsF ha hd₀
+    · exact inversion_all_exs ih' htB ht ha hu hd₀
+    · exact inversion_all_wk ih' htB ht hpF hsF hsub hd₀
+    · exact inversion_all_shift ih' ht hpF hsF hsh hd₀
+    · exact inversion_all_cut ih' htB ht he hd₁ hd₂
+    · exact absurd he (not_mem_empty_Δ₁Class e)
 
 /-- Inversion for the universal rule: a derivation of cut rank at most `r` of a sequent containing
 `^∀ p` yields, for every term `t`, one of the sequent with the instance of `p` at `t` in place of
@@ -1310,44 +1302,44 @@ private lemma cut_aux (r : V) :
   have hfz : 𝚺ᴬ₁-Function₄ fun d (_ : V) s (_ : V) ↦ contextBound L d s := by
     unfold contextBound
     definability
-  apply bounded_all_sigma1_order_induction₃ hfy hfz (partnerBound_definable (L := L) hρ)
-    (P := fun d p s e ↦ formulaComplexity L p ≤ r → IsZeroOrExs L p →
-      RankedDerivation (∅ : Theory L) r d → fstIdx d ⊆ insert p s →
-      RankedDerivationOf (∅ : Theory L) r e (insert (neg L p) s) →
-      RankedDerivable (∅ : Theory L) r s) (by unfold IsZeroOrExs; definability)
-  intro d p s e ih hpc hpg hd hsub he
-  have ih' : CutBelow L r d (formulaBound L d p) (contextBound L d s)
-      (partnerBound L ρ d p s e) := ih
-  have hsF : IsFormulaSet L s := (IsFormulaSet.insert_iff.mp he.isFormulaSet).2
-  have hpF : IsFormula L p := (IsFormulaSet.insert_iff.mp he.isFormulaSet).1.elim_neg
-  have hΓF := hd.isFormulaSet
-  rcases hd.case.2 with (⟨Γ, q, rfl, hq, hnq⟩ | ⟨Γ, rfl, hv⟩ |
-    ⟨Γ, a, b, da, db, rfl, hab, hda, hdb⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
-    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
-    ⟨Γ, d₀, rfl, hΓ, hd₀⟩ | ⟨Γ, d₀, rfl, rfl, hd₀⟩ | ⟨Γ, q, d₁, d₂, rfl, hq, hd₁, hd₂⟩ |
-    ⟨Γ, q, rfl, -, hT⟩)
-  · rw [fstIdx_axL] at hsub hΓF
-    exact cut_aux_axL hΓF hsF hpF hq hnq hsub he
-  · rw [fstIdx_verumIntro] at hsub
-    exact cut_aux_verum hsF hv hsub he
-  · rw [fstIdx_andIntro] at hsub hΓF
-    exact cut_aux_and ih' hpc hpg hΓF hab hda hdb hsub he
-  · rw [fstIdx_orIntro] at hsub hΓF
-    exact cut_aux_or ih' hpc hpg hΓF hab hd₀ hsub he
-  · rw [fstIdx_allIntro] at hsub hΓF
-    exact cut_aux_all ih' hpc hpg hpF hΓF ha hd₀ hsub he
-  · rw [fstIdx_exsIntro] at hsub hΓF
-    exact cut_aux_exs ih' hpc hpg hΓF ha ht hd₀ hsub he
-  · rw [fstIdx_wkRule] at hsub
-    exact ih' d₀ (d_lt_wkRule _ _) p (le_formulaBound _ p) s
-      (le_trans (le_of_subset (subset_widen _ s)) (le_trans le_self_add le_self_add)) e
-      (le_trans (le_of_lt (d_lt_wkRule _ _)) (le_trans le_self_add le_self_add)) hpc hpg hd₀
-      (fun x hx ↦ hsub (hΓ hx)) he
-  · rw [fstIdx_shiftRule] at hsub
-    exact cut_aux_shift hρR ih' hpc hpg hsF hd₀ hsub he
-  · rw [fstIdx_cutRule] at hsub
-    exact cut_aux_cut ih' hpc hpg hq hd₁ hd₂ hsub he
-  · exact absurd hT (not_mem_empty_Δ₁Class q)
+  intro d p s e
+  induction d, p, s, e using bounded_all_sigma1_order_induction₃' (V := V) hfy hfz
+      (partnerBound_definable (L := L) hρ) with
+  | definable => unfold IsZeroOrExs; definability
+  | ind d p s e ih =>
+    intro hpc hpg hd hsub he
+    have ih' : CutBelow L r d (formulaBound L d p) (contextBound L d s)
+        (partnerBound L ρ d p s e) := ih
+    have hsF : IsFormulaSet L s := (IsFormulaSet.insert_iff.mp he.isFormulaSet).2
+    have hpF : IsFormula L p := (IsFormulaSet.insert_iff.mp he.isFormulaSet).1.elim_neg
+    have hΓF := hd.isFormulaSet
+    rcases hd.case.2 with (⟨Γ, q, rfl, hq, hnq⟩ | ⟨Γ, rfl, hv⟩ |
+      ⟨Γ, a, b, da, db, rfl, hab, hda, hdb⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
+      ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
+      ⟨Γ, d₀, rfl, hΓ, hd₀⟩ | ⟨Γ, d₀, rfl, rfl, hd₀⟩ | ⟨Γ, q, d₁, d₂, rfl, hq, hd₁, hd₂⟩ |
+      ⟨Γ, q, rfl, -, hT⟩)
+    · rw [fstIdx_axL] at hsub hΓF
+      exact cut_aux_axL hΓF hsF hpF hq hnq hsub he
+    · rw [fstIdx_verumIntro] at hsub
+      exact cut_aux_verum hsF hv hsub he
+    · rw [fstIdx_andIntro] at hsub hΓF
+      exact cut_aux_and ih' hpc hpg hΓF hab hda hdb hsub he
+    · rw [fstIdx_orIntro] at hsub hΓF
+      exact cut_aux_or ih' hpc hpg hΓF hab hd₀ hsub he
+    · rw [fstIdx_allIntro] at hsub hΓF
+      exact cut_aux_all ih' hpc hpg hpF hΓF ha hd₀ hsub he
+    · rw [fstIdx_exsIntro] at hsub hΓF
+      exact cut_aux_exs ih' hpc hpg hΓF ha ht hd₀ hsub he
+    · rw [fstIdx_wkRule] at hsub
+      exact ih' d₀ (d_lt_wkRule _ _) p (le_formulaBound _ p) s
+        (le_trans (le_of_subset (subset_widen _ s)) (le_trans le_self_add le_self_add)) e
+        (le_trans (le_of_lt (d_lt_wkRule _ _)) (le_trans le_self_add le_self_add)) hpc hpg hd₀
+        (fun x hx ↦ hsub (hΓ hx)) he
+    · rw [fstIdx_shiftRule] at hsub
+      exact cut_aux_shift hρR ih' hpc hpg hsF hd₀ hsub he
+    · rw [fstIdx_cutRule] at hsub
+      exact cut_aux_cut ih' hpc hpg hq hd₁ hd₂ hsub he
+    · exact absurd hT (not_mem_empty_Δ₁Class q)
 
 /-! ### Lowering the cut rank -/
 
@@ -1647,79 +1639,95 @@ end IsImmediateSub
 
 /-- Induction on the subformula relation: a property of pairs `(p, q)` with `q` a subformula of
 `p` holds if it holds reflexively and is passed from an immediate subformula to the formula. -/
-lemma subformulas_induction {P : V → V → Prop}
-    (hP : 𝚷ᴬ₁-Predicate fun p : V ↦ ∀ q ∈ subformulas L p, P p q)
-    (hself : ∀ p, IsUFormula L p → P p p)
-    (hstep : ∀ r p q, IsImmediateSub L r p → P r q → P p q) {p q : V} (hp : IsUFormula L p)
-    (hq : q ∈ subformulas L p) : P p q := by
-  have H : ∀ p : V, IsUFormula L p → ∀ q ∈ subformulas L p, P p q := by
-    intro p hp
+@[elab_as_elim]
+lemma subformulas_induction {motive : (p q : V) → IsUFormula L p → q ∈ subformulas L p → Prop}
+    (definable : 𝚷ᴬ₁-Predicate fun p : V ↦ ∀ hp : IsUFormula L p, ∀ q,
+      ∀ hq : q ∈ subformulas L p, motive p q hp hq)
+    (self : ∀ p hp, motive p p hp (mem_subformulas_self hp))
+    (step : ∀ r p q (h : IsImmediateSub L r p) (hq : q ∈ subformulas L r), motive r q h.1 hq →
+      motive p q h.isUFormula (h.subformulas_subset hq))
+    {p q : V} (hp : IsUFormula L p) (hq : q ∈ subformulas L p) : motive p q hp hq := by
+  have H (p : V) (hp : IsUFormula L p) : ∀ q, ∀ hq : q ∈ subformulas L p, motive p q hp hq := by
     induction hp using IsUFormula.ISigma1.pi1_succ_induction' with
-    | definable => definability
+    | definable => exact definable
     | rel k R v hR hv =>
       intro q hq
-      rw [subformulas_rel hR hv, mem_bitInsert_iff] at hq
-      obtain rfl := hq.resolve_right (not_mem_empty _)
-      exact hself _ (by simp [hR, hv])
+      have hq' := hq
+      rw [subformulas_rel hR hv, mem_bitInsert_iff] at hq'
+      obtain rfl := hq'.resolve_right (not_mem_empty _)
+      exact self _ (by simp [hR, hv])
     | nrel k R v hR hv =>
       intro q hq
-      rw [subformulas_nrel hR hv, mem_bitInsert_iff] at hq
-      obtain rfl := hq.resolve_right (not_mem_empty _)
-      exact hself _ (by simp [hR, hv])
+      have hq' := hq
+      rw [subformulas_nrel hR hv, mem_bitInsert_iff] at hq'
+      obtain rfl := hq'.resolve_right (not_mem_empty _)
+      exact self _ (by simp [hR, hv])
     | verum =>
       intro q hq
-      rw [subformulas_verum, mem_bitInsert_iff] at hq
-      obtain rfl := hq.resolve_right (not_mem_empty _)
-      exact hself _ (by simp)
+      have hq' := hq
+      rw [subformulas_verum, mem_bitInsert_iff] at hq'
+      obtain rfl := hq'.resolve_right (not_mem_empty _)
+      exact self _ (by simp)
     | falsum =>
       intro q hq
-      rw [subformulas_falsum, mem_bitInsert_iff] at hq
-      obtain rfl := hq.resolve_right (not_mem_empty _)
-      exact hself _ (by simp)
+      have hq' := hq
+      rw [subformulas_falsum, mem_bitInsert_iff] at hq'
+      obtain rfl := hq'.resolve_right (not_mem_empty _)
+      exact self _ (by simp)
     | and p₁ p₂ hp₁ hp₂ ih₁ ih₂ =>
       intro q hq
-      rw [subformulas_and hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
-      rcases hq with rfl | hq | hq
-      · exact hself _ (by simp [hp₁, hp₂])
-      · exact hstep _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inl rfl⟩⟩ (ih₁ q hq)
-      · exact hstep _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inl rfl⟩⟩ (ih₂ q hq)
+      have hq' := hq
+      rw [subformulas_and hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq'
+      rcases hq' with rfl | hq' | hq'
+      · exact self _ (by simp [hp₁, hp₂])
+      · exact step _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inl rfl⟩⟩ hq' (ih₁ q hq')
+      · exact step _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inl rfl⟩⟩ hq' (ih₂ q hq')
     | or p₁ p₂ hp₁ hp₂ ih₁ ih₂ =>
       intro q hq
-      rw [subformulas_or hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
-      rcases hq with rfl | hq | hq
-      · exact hself _ (by simp [hp₁, hp₂])
-      · exact hstep _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inr <| Or.inr <| Or.inl rfl⟩⟩ (ih₁ q hq)
-      · exact hstep _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inr <| Or.inr rfl⟩⟩ (ih₂ q hq)
+      have hq' := hq
+      rw [subformulas_or hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq'
+      rcases hq' with rfl | hq' | hq'
+      · exact self _ (by simp [hp₁, hp₂])
+      · exact step _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inr <| Or.inr <| Or.inl rfl⟩⟩ hq'
+          (ih₁ q hq')
+      · exact step _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inr <| Or.inr rfl⟩⟩ hq'
+          (ih₂ q hq')
     | all p₁ hp₁ ih₁ =>
       intro q hq
-      rw [subformulas_all hp₁, mem_bitInsert_iff] at hq
-      rcases hq with rfl | hq
-      · exact hself _ (by simp [hp₁])
-      · exact hstep _ _ _ ⟨hp₁, Or.inr <| Or.inl rfl⟩ (ih₁ q hq)
+      have hq' := hq
+      rw [subformulas_all hp₁, mem_bitInsert_iff] at hq'
+      rcases hq' with rfl | hq'
+      · exact self _ (by simp [hp₁])
+      · exact step _ _ _ ⟨hp₁, Or.inr <| Or.inl rfl⟩ hq' (ih₁ q hq')
     | exs p₁ hp₁ ih₁ =>
       intro q hq
-      rw [subformulas_exs hp₁, mem_bitInsert_iff] at hq
-      rcases hq with rfl | hq
-      · exact hself _ (by simp [hp₁])
-      · exact hstep _ _ _ ⟨hp₁, Or.inr <| Or.inr rfl⟩ (ih₁ q hq)
+      have hq' := hq
+      rw [subformulas_exs hp₁, mem_bitInsert_iff] at hq'
+      rcases hq' with rfl | hq'
+      · exact self _ (by simp [hp₁])
+      · exact step _ _ _ ⟨hp₁, Or.inr <| Or.inr rfl⟩ hq' (ih₁ q hq')
   exact H p hp q hq
 
 /-- Every subformula code of a formula code is bounded by it.
 
 - [HP98, §V.3(g)]
 -/
-lemma le_of_mem_subformulas {p q : V} (hp : IsUFormula L p) (hq : q ∈ subformulas L p) : q ≤ p :=
-  subformulas_induction (P := fun p q ↦ q ≤ p) (by definability) (fun _ _ ↦ le_rfl)
-    (fun _ _ _ h ih ↦ ih.trans h.lt.le) hp hq
+lemma le_of_mem_subformulas {p q : V} (hp : IsUFormula L p) (hq : q ∈ subformulas L p) : q ≤ p := by
+  induction hp, hq using subformulas_induction with
+  | definable => definability
+  | self p hp => exact le_rfl
+  | step r p q h hq ih => exact ih.trans h.lt.le
 
 /-- Every subformula code of a formula code is itself a formula code.
 
 - [HP98, §V.3(g)]
 -/
 lemma IsUFormula.of_mem_subformulas {p q : V} (hp : IsUFormula L p) (hq : q ∈ subformulas L p) :
-    IsUFormula L q :=
-  subformulas_induction (P := fun _ q ↦ IsUFormula L q) (by definability) (fun _ hp ↦ hp)
-    (fun _ _ _ _ ih ↦ ih) hp hq
+    IsUFormula L q := by
+  induction hp, hq using subformulas_induction with
+  | definable => definability
+  | self p hp => exact hp
+  | step r p q h hq ih => exact ih
 
 /-- The subformula relation is transitive: the subformulas of a subformula of `p` and the
 subformulas of `p`.
@@ -1727,9 +1735,11 @@ subformulas of `p`.
 - [HP98, §V.3(g)]
 -/
 lemma subformulas_subset_of_mem {p q : V} (hp : IsUFormula L p) (hq : q ∈ subformulas L p) :
-    subformulas L q ⊆ subformulas L p :=
-  subformulas_induction (P := fun p q ↦ subformulas L q ⊆ subformulas L p) (by definability)
-    (fun _ _ ↦ subset_refl _) (fun _ _ _ h ih ↦ subset_trans ih h.subformulas_subset) hp hq
+    subformulas L q ⊆ subformulas L p := by
+  induction hp, hq using subformulas_induction with
+  | definable => definability
+  | self p hp => exact subset_refl _
+  | step r p q h hq ih => exact subset_trans ih h.subformulas_subset
 
 end Subformulas
 

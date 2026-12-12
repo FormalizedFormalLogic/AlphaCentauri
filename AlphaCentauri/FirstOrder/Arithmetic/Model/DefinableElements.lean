@@ -467,7 +467,7 @@ variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 variable (A) in
 /-- The elements definable over `A` form an elementary substructure of a model of `𝗣𝗔`.
 - [Kay91, Theorem 8.1] -/
-theorem isElementary : IsElementary (fun {_} _ ↦ True) (emb A) := by
+theorem isElementary : IsElementary (fun _ ↦ True) (emb A) := by
   apply IsElementary.of_tarskiVaught
   intro n φ e f h
   obtain ⟨x, hx, hφ⟩ := exists_mem_of_exists φ (fun i ↦ (e i).2) (fun i ↦ (f i).2) h

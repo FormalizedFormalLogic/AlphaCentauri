@@ -72,7 +72,7 @@ from `M` and a witness in `N` has a witness in `M`.
 theorem IsElementary.of_tarskiVaught (ι : M ↪ₛ[L] N)
     (witness : ∀ {n : ℕ} (φ : Semiformula L ℕ (n + 1)) (e : Fin n → M) (f : ℕ → M),
       (∃ x : N, φ.Eval (x :> ι ∘ e) (ι ∘ f)) → ∃ x : M, φ.Eval (ι x :> ι ∘ e) (ι ∘ f)) :
-    IsElementary (fun {_} _ ↦ True) ι := by
+    IsElementary (fun _ ↦ True) ι := by
   intro n φ _ e f
   induction φ using Semiformula.rec' with
   | hverum => simp
@@ -120,12 +120,12 @@ lemma IsElementary.of_rew {Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop} {ι
   rwa [eval_iff_of_funEqOn φ h₁, eval_iff_of_funEqOn φ fun x hx ↦ congrArg ι (h₁ x hx)] at h₂
 
 lemma IsElementary.models_iff [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
-    (h : IsElementary (fun {_} _ ↦ True) ι) (σ : Sentence L) : N↓[L] ⊧ σ ↔ M↓[L] ⊧ σ := by
+    (h : IsElementary (fun _ ↦ True) ι) (σ : Sentence L) : N↓[L] ⊧ σ ↔ M↓[L] ⊧ σ := by
   rw [FFL.FirstOrder.models_iff, FFL.FirstOrder.models_iff]
   simpa [Matrix.empty_eq] using h (φ := Rewriting.emb σ) trivial ![] fun _ ↦ Classical.ofNonempty
 
 lemma IsElementary.modelsTheory [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
-    (h : IsElementary (fun {_} _ ↦ True) ι) [N↓[L] ⊧* T] : M↓[L] ⊧* T :=
+    (h : IsElementary (fun _ ↦ True) ι) [N↓[L] ⊧* T] : M↓[L] ⊧* T :=
   ⟨fun σ hσ ↦ (h.models_iff σ).mp <| Semantics.ModelsSet.models _ hσ⟩
 
 /-- A `Γ`-elementary substructure: an embedding of `M` into `N` which is `Γ`-elementary.
@@ -140,7 +140,7 @@ variable (L) in
 - [Kay91, §0.1] -/
 abbrev ElementarySubstructure (M : Type u) (N : Type v) [Tarski.Structure L M]
     [Tarski.Structure L N] :=
-  ElementarySubstructureOn (L := L) (fun {_} _ ↦ True) M N
+  ElementarySubstructureOn (L := L) (fun _ ↦ True) M N
 
 /-- A proper `Γ`-elementary substructure: a `Γ`-elementary substructure which is not
 surjective. -/
@@ -153,7 +153,7 @@ variable (L) in
 /-- A proper elementary substructure. -/
 abbrev ProperElementarySubstructure (M : Type u) (N : Type v) [Tarski.Structure L M]
     [Tarski.Structure L N] :=
-  ProperElementarySubstructureOn (L := L) (fun {_} _ ↦ True) M N
+  ProperElementarySubstructureOn (L := L) (fun _ ↦ True) M N
 
 @[inherit_doc ElementarySubstructureOn]
 notation:50 M " ≼ₑ[" L "; " Γ "] " N => @ElementarySubstructureOn L Γ M N _ _
@@ -267,7 +267,7 @@ lemma eval_ex_iff_of_witness {n : ℕ} {χ : Semiformula L ℕ (n + 1)} {e : Fin
 formula, `m < s`, with parameters from `S` and a witness in `M` has a witness in `S`.
 - [HP98, Lemma IV.1.19] -/
 lemma IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
-    (bounded : IsElementary (fun {_} φ ↦ ℬ.Closure φ) ι)
+    (bounded : IsElementary ℬ.Closure ι)
     (witness : ∀ m < s, ∀ {n : ℕ} (φ : ℬ.Prenex 𝚷 m ℕ (n + 1)) (e : Fin n → S) (f : ℕ → S),
       (∃ x : M, φ.val.Eval (x :> ι ∘ e) (ι ∘ f)) → ∃ x : S, φ.val.Eval (ι x :> ι ∘ e) (ι ∘ f)) :
     IsElementary (ℬ.PrenexHierarchyLE s) ι := by
@@ -295,7 +295,7 @@ lemma IsElementary.bounded_of_tarskiVaught [L.LT]
     (witness : ∀ {n : ℕ} {φ : Semiformula L ℕ (n + 1)}, ℬ[<, L].Closure φ →
       ∀ (e : Fin n → S) (f : ℕ → S),
         (∃ x : M, φ.Eval (x :> ι ∘ e) (ι ∘ f)) → ∃ x : S, φ.Eval (ι x :> ι ∘ e) (ι ∘ f)) :
-    IsElementary (fun {_} φ ↦ ℬ[<, L].Closure φ) ι := by
+    IsElementary ℬ[<, L].Closure ι := by
   intro n φ hφ
   exact Bounding.Closure.induction_open
     (P := fun n φ ↦ ∀ (e : Fin n → S) (f : ℕ → S), φ.Eval (ι ∘ e) (ι ∘ f) ↔ φ.Eval e f)
@@ -433,7 +433,7 @@ lemma exists_eq_of_le (n : ℕ) (y : c.Union) : ∃ m, ∃ _ : n ≤ m, ∃ x, y
 /-- The elementary chain theorem: the union of an elementary chain is an elementary extension of
 each structure in the chain.
 - [Kay91, Lemma 0.6] -/
-theorem isElementary_of (n : ℕ) : IsElementary (fun {_} _ ↦ True) (c.of n) := by
+theorem isElementary_of (n : ℕ) : IsElementary (fun _ ↦ True) (c.of n) := by
   suffices ∀ {k} (φ : Semiformula L ℕ k) (n : ℕ) (e : Fin k → c n) (f : ℕ → c n),
       φ.Eval (c.of n ∘ e) (c.of n ∘ f) ↔ φ.Eval e f from fun {_ φ} _ ↦ this φ n
   intro k φ

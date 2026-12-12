@@ -98,7 +98,7 @@ lemma trans_apply (e₁ : M ⊆ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) (x : M) : e�
 /-- An end extension is a `𝚺ᴬ₀`-elementary substructure.
 - [Kay91, Theorem 2.7]
 - [HP98, Fact IV.1.3(4)] -/
-def toElementarySubstructureOn : M ≼ₑ[L; fun {_} φ ↦ ℬ.Closure φ] N where
+def toElementarySubstructureOn : M ≼ₑ[L; ℬ.Closure] N where
   emb := e.emb
   isElementary hφ v f := (Bounding.bounded_absolute e.emb hφ v f).symm
 

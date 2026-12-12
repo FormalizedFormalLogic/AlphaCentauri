@@ -1,9 +1,8 @@
 module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.UniformReflectionCode
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Deduction
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.UniversalClosure
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormula
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import Foundation.FirstOrder.Incompleteness.Consistency
 
 /-!

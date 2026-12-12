@@ -2,10 +2,9 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutFree
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Deduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import Foundation.FirstOrder.Incompleteness.Second
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 /-!

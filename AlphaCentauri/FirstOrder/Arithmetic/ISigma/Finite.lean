@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Axiomatizability
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Disquotation
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy

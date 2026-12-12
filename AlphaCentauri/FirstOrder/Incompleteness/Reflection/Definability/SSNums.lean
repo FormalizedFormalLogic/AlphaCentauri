@@ -2,9 +2,8 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
 public import Foundation.FirstOrder.Incompleteness.Definability
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Coding
-public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
+public import AlphaCentauri.FirstOrder.Syntax
 /-!
 # `𝚫ᴬ₁` definability of `ssnums`
 

@@ -1,19 +1,28 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.Logic.Entailment
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D1
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D3
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Coding
+public import Foundation.FirstOrder.Incompleteness.StandardProvability
+public import Foundation.Vorspiel.Tactic.Disj
 
 /-!
-# Equality and typed derivability in the internal calculus
+# Internal derivations and provability
 -/
 
 @[expose] public section
 
-namespace FFL.FirstOrder.Arithmetic
-namespace Bootstrapping
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open FFL.FirstOrder.Bounding (HierarchySymbol)
+
+section ProofBasic
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 variable {L : Language} [L.Encodable] [L.LORDefinable]
@@ -290,5 +299,1874 @@ lemma Semiformula.val_subst_fvar {φ : Semiformula V L 1} {u : V} :
     (φ.subst ![(Semiterm.fvar u : Semiterm V L 0)]).val = substs1 L ^&u φ.val := by
   simp [substs1]
 
-end Bootstrapping
+end ProofBasic
+
+section QuantifierBlock
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+variable {n m k : ℕ} {T : Theory L} [T.Δ₁] {φ ψ : Semiformula V L 1}
+
+/-! ## Term vectors -/
+
+@[simp high]
+lemma Semiterm.shift_vecMap_bvar (f : Fin k → Fin n) :
+    (Semiterm.shift ⨟ fun i ↦ (Semiterm.bvar (f i) : Semiterm V L n)) =
+      fun i ↦ Semiterm.bvar (f i) := by
+  funext i; simp
+
+@[simp high]
+lemma Semiterm.substs_vecMap_bvar (w : SemitermVec V L n m) (f : Fin k → Fin n) :
+    ((Semiterm.subst w)⨟ fun i ↦ (Semiterm.bvar (f i) : Semiterm V L n)) = fun i ↦ w (f i) := by
+  funext i; simp
+
+@[simp high]
+lemma Semiterm.shift_vecMap_fvar (f : Fin k → V) :
+    (Semiterm.shift ⨟ fun i ↦ (Semiterm.fvar (f i) : Semiterm V L n)) =
+      fun i ↦ Semiterm.fvar (f i + 1) := by
+  funext i; simp
+
+@[simp high]
+lemma Semiterm.substs_vecMap_bvar_id (w : SemitermVec V L n m) :
+    ((Semiterm.subst w)⨟ (Semiterm.bvar : Fin n → Semiterm V L n)) = w := by
+  funext i; simp
+
+@[simp high]
+lemma Semiterm.substs_vecMap_fvar (w : SemitermVec V L n m) (f : Fin k → V) :
+    ((Semiterm.subst w)⨟ fun i ↦ (Semiterm.fvar (f i) : Semiterm V L n)) =
+      fun i ↦ Semiterm.fvar (f i) := by
+  funext i; simp
+
+lemma SemitermVec.q_eq_cons (w : Fin k → Term V L) :
+    SemitermVec.q w = (Semiterm.bvar 0 :> fun i ↦ (w i).bShift) := by
+  funext j
+  cases j using Fin.cases <;> simp [SemitermVec.q]
+
+@[simp]
+lemma SemitermVec.q_one (w : SemitermVec V L 1 m) : w.q 1 = (w 0).bShift :=
+  SemitermVec.q_succ w 0
+
+lemma Semiterm.subst_nil_subst (t : Term V L) (w : SemitermVec V L n m) :
+    (t.subst ![] : Semiterm V L n).subst w = t.subst ![] := by
+  rw [Semiterm.substs_substs]
+  congr 1
+  funext i
+  exact i.elim0
+
+lemma Semiterm.shift_iterate_subst_nil (t : Term V L) (j : ℕ) :
+    Semiterm.shift^[j] (t.subst ![] : Semiterm V L n) = (Semiterm.shift^[j] t).subst ![] := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, Semiterm.shift_substs]
+    congr 1
+    funext i
+    exact i.elim0
+
+/-! ## Blocks of universal quantifiers -/
+
+@[simp]
+lemma Semiterm.shift_iterate_bvar (z : Fin n) :
+    Semiterm.shift^[k] (Semiterm.bvar z : Semiterm V L n) = Semiterm.bvar z :=
+  Function.iterate_fixed (by simp) k
+
+@[simp]
+lemma Semiterm.shift_iterate_fvar (x : V) :
+    Semiterm.shift^[k] (Semiterm.fvar x : Semiterm V L n) = Semiterm.fvar (x + k) := by
+  induction k with
+  | zero => simp
+  | succ k ih => simp [Function.iterate_succ_apply', ih, add_assoc]
+
+@[simp high]
+lemma Semiterm.shift_iterate_vecMap_bvar (f : Fin k → Fin n) (a : ℕ) :
+    (Semiterm.shift^[a] ⨟ fun i ↦ (Semiterm.bvar (f i) : Semiterm V L n)) =
+      fun i ↦ Semiterm.bvar (f i) := by
+  funext i; simp
+
+@[simp high]
+lemma Semiterm.shift_iterate_vecMap_fvar (f : Fin k → V) (a : ℕ) :
+    (Semiterm.shift^[a] ⨟ fun i ↦ (Semiterm.fvar (f i) : Semiterm V L n)) =
+      fun i ↦ Semiterm.fvar (f i + a) := by
+  funext i; simp
+
+namespace Semiformula
+
+@[simp]
+lemma shift_iterate_verum : shift^[k] (⊤ : Semiformula V L n) = ⊤ :=
+  Function.iterate_fixed shift_verum k
+
+@[simp]
+lemma shift_iterate_and (φ ψ : Semiformula V L n) : shift^[k] (φ ⋏ ψ) = shift^[k] φ ⋏ shift^[k] ψ :=
+  Function.Semiconj₂.iterate (op := (· ⋏ ·)) shift_and k φ ψ
+
+@[simp]
+lemma shift_iterate_imp (φ ψ : Semiformula V L n) : shift^[k] (φ 🡒 ψ) = shift^[k] φ 🡒 shift^[k] ψ :=
+  Function.Semiconj₂.iterate (op := (· 🡒 ·)) shift_imp k φ ψ
+
+@[simp]
+lemma shift_iterate_iff (φ ψ : Semiformula V L n) : shift^[k] (φ 🡘 ψ) = shift^[k] φ 🡘 shift^[k] ψ :=
+  Function.Semiconj₂.iterate (op := (· 🡘 ·)) shift_iff k φ ψ
+
+@[simp]
+lemma shift_iterate_all (φ : Semiformula V L (n + 1)) : shift^[k] (∀¹ φ) = ∀¹ shift^[k] φ :=
+  ((Function.Semiconj.iterate_right (f := (∀¹ ·)) (fun φ ↦ (shift_all φ).symm) k) φ).symm
+
+@[simp]
+lemma shift_conj (v : Fin m → Semiformula V L n) :
+    (Matrix.conj v).shift = Matrix.conj fun i ↦ (v i).shift :=
+  Matrix.conj_map shift shift_verum shift_and v
+
+@[simp]
+lemma shift_iterate_conj (v : Fin m → Semiformula V L n) :
+    shift^[k] (Matrix.conj v) = Matrix.conj fun i ↦ shift^[k] (v i) :=
+  Matrix.conj_map shift^[k] shift_iterate_verum shift_iterate_and v
+
+@[simp]
+lemma shift_iterate_allItr (φ : Semiformula V L (n + m)) :
+    shift^[k] (∀¹^[m] φ) = ∀¹^[m] shift^[k] φ := by
+  induction m with
+  | zero => rfl
+  | succ m ih => simp [allItr_succ, ih (∀¹ φ)]
+
+@[simp]
+lemma shift_allItr (φ : Semiformula V L (n + m)) : (∀¹^[m] φ).shift = ∀¹^[m] φ.shift := by
+  simpa using shift_iterate_allItr (k := 1) φ
+
+attribute [local simp] shift_substs in
+@[simp]
+lemma shift_iterate_subst (w : SemitermVec V L n m) (φ : Semiformula V L n) :
+    shift^[k] (φ.subst w) = (shift^[k] φ).subst (Semiterm.shift^[k] ⨟ w) := by
+  induction k generalizing φ w with
+  | zero => rfl
+  | succ k ih => simp [ih, Matrix.vecMap_vecMap_comp', Function.comp_def]
+
+@[simp]
+lemma free_and (φ ψ : Semiformula V L 1) : (φ ⋏ ψ).free = φ.free ⋏ ψ.free := by
+  simp [free]
+
+@[simp]
+lemma free_neg (φ : Semiformula V L 1) : (∼φ).free = ∼φ.free := by simp [free]
+
+@[simp]
+lemma free_imp (φ ψ : Semiformula V L 1) : (φ 🡒 ψ).free = φ.free 🡒 ψ.free := by
+  simp [free]
+
+@[simp]
+lemma free_iff (φ ψ : Semiformula V L 1) : (φ 🡘 ψ).free = φ.free 🡘 ψ.free := by
+  simp [free]
+
+end Semiformula
+
+open _root_.FFL.Entailment
+
+lemma TProof.all_imp_subst (φ : Semiformula V L 1) (t : Term V L) :
+    T.internalize V ⊢ ∀¹ φ 🡒 φ.subst ![t] := ⟨by
+  rw [Semiformula.imp_def, Semiformula.neg_all]
+  apply TDerivation.or
+  apply TDerivation.exs t
+  simpa using TDerivation.em (φ.subst ![t])⟩
+
+lemma TProof.subst_imp_exs (φ : Semiformula V L 1) (t : Term V L) :
+    T.internalize V ⊢ φ.subst ![t] 🡒 ∃¹ φ := ⟨by
+  rw [Semiformula.imp_def]
+  apply TDerivation.or
+  apply TDerivation.rotate₁
+  apply TDerivation.exs t
+  exact TDerivation.em (φ.subst ![t])⟩
+
+/-- Specialisation of `k` universal quantifiers. -/
+lemma TProof.allItr_specialize (φ : Semiformula V L (0 + k))
+    (w : SemitermVec V L (0 + k) 0) : T.internalize V ⊢ (∀¹^[k] φ) 🡒 φ.subst w := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have h₁ := ih (∀¹ φ) (Matrix.vecTail w)
+    have h₂ := all_imp_subst (T := T) (φ.subst (SemitermVec.q (Matrix.vecTail w))) (w 0)
+    rw [Semiformula.substs_q_substs_single,
+      show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
+    rw [Semiformula.substs_all] at h₁
+    exact C_trans h₁ h₂
+
+private lemma free_subst_q_fvar (ψ : Semiformula V L (k + 1)) :
+    (ψ.subst (SemitermVec.q fun i : Fin k ↦ Semiterm.fvar (i : V))).free =
+      ψ.shift.subst fun i ↦ Semiterm.fvar (i : V) := by
+  rw [Semiformula.free, Semiformula.shift_substs, Semiformula.substs_substs]
+  congr 1
+  funext i
+  cases i using Fin.cases with
+  | zero => simp
+  | succ i => simp
+
+/-- Generalisation over `k` fresh free variables under a hypothesis. -/
+lemma TProof.allItr_generalize_imp {C : Formula V L} {φ : Semiformula V L (0 + k)}
+    (h : T.internalize V ⊢ Semiformula.shift^[k] C 🡒
+      (Semiformula.shift^[k] φ).subst fun i ↦ Semiterm.fvar (i : V)) :
+    T.internalize V ⊢ C 🡒 ∀¹^[k] φ := by
+  induction k with
+  | zero => simpa using h
+  | succ k ih =>
+    apply ih (φ := ∀¹ φ)
+    rw [Semiformula.shift_iterate_all, Semiformula.substs_all]
+    apply Nonempty.map TProof.generalizeAux
+    rw [free_subst_q_fvar (k := 0 + k), ← Function.iterate_succ_apply' Semiformula.shift,
+      ← Function.iterate_succ_apply' Semiformula.shift]
+    exact h
+
+lemma TProof.generalize_imp {C : Formula V L} (h : T.internalize V ⊢ C.shift 🡒 φ.free) :
+    T.internalize V ⊢ C 🡒 ∀¹ φ :=
+  Nonempty.map TProof.generalizeAux h
+
+lemma TProof.shift_iterate! {φ : Formula V L} (h : T.internalize V ⊢ φ) (k : ℕ) :
+    T.internalize V ⊢ Semiformula.shift^[k] φ := by
+  induction k with
+  | zero => exact h
+  | succ k ih => simpa [Function.iterate_succ_apply'] using TProof.shift! ih
+
+lemma Semiformula.subst_shift_iterate_subst_bvar (χ : Semiformula V L 1) (j : Fin n)
+    (w : SemitermVec V L n 0) :
+    (Semiformula.shift^[k] (χ.subst ![Semiterm.bvar j])).subst w =
+      (Semiformula.shift^[k] χ).subst ![w j] := by
+  rw [Semiformula.shift_iterate_subst, Semiformula.substs_substs]
+  congr 1
+  funext i
+  cases i using Fin.cases with
+  | zero => simp
+  | succ i => exact i.elim0
+
+lemma TProof.all_imp_all_of_free (h : T.internalize V ⊢ φ.free 🡒 ψ.free) :
+    T.internalize V ⊢ ∀¹ φ 🡒 ∀¹ ψ :=
+  FiniteContext.emptyPrf <| TProof.all_imp_all! (Γ := []) <| FiniteContext.of h
+
+lemma TProof.exs_imp_of_free {R : Formula V L} (h : T.internalize V ⊢ φ.free 🡒 R.shift) :
+    T.internalize V ⊢ ∃¹ φ 🡒 R := by
+  have h₁ : [∼R] ⊢[T.internalize V] ∀¹ (∼φ) := by
+    apply TProof.generalize!
+    apply FiniteContext.provable_iff.mpr
+    have h₄ : T.internalize V ⊢ ∼R.shift 🡒 ∼(φ.free) := by cl_prover [h]
+    simpa [Semiformula.free] using h₄
+  have h₂ : T.internalize V ⊢ ∀¹ (∼φ) 🡒 ∼(∃¹ φ) := by
+    simp
+  have h₃ : T.internalize V ⊢ ∼R 🡒 ∀¹ (∼φ) := by
+    simpa using FiniteContext.provable_iff.mp h₁
+  cl_prover [h₂, h₃]
+
+lemma tprovable_all_imp_all (D φ : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ φ 🡒 ∀¹ (D 🡒 φ) :=
+  TProof.all_imp_all_of_free <| by simp only [Semiformula.free_imp]; cl_prover
+
+lemma tprovable_all_imp_imp_all (E F : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (E 🡒 F) 🡒 ∀¹ E 🡒 ∀¹ F := by
+  have h₂ := TProof.all_imp_subst (T := T) (E.shift 🡒 F.shift) (Semiterm.fvar 0)
+  have h₃ := TProof.all_imp_subst (T := T) E.shift (Semiterm.fvar 0)
+  rw [Semiformula.substs_imp] at h₂
+  have h₁ : T.internalize V ⊢ ((∀¹ (E 🡒 F)) ⋏ (∀¹ E)) 🡒 ∀¹ F := by
+    apply TProof.generalize_imp
+    simp only [Semiformula.shift_and, Semiformula.shift_all, Semiformula.shift_imp,
+      Semiformula.free]
+    cl_prover [h₂, h₃]
+  cl_prover [h₁]
+
+lemma all_iff_imp_all_imp_imp_left (D A B : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (D 🡒 (A 🡘 B)) 🡒 ∀¹ (D 🡒 B 🡒 A) :=
+  TProof.all_imp_all_of_free <| by simp only [Semiformula.free_imp, Semiformula.free_iff]; cl_prover
+
+lemma all_iff_imp_all_imp_imp_right (D A B : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (D 🡒 (A 🡘 B)) 🡒 ∀¹ (D 🡒 A 🡒 B) :=
+  TProof.all_imp_all_of_free <| by simp only [Semiformula.free_imp, Semiformula.free_iff]; cl_prover
+
+lemma tprovable_all_iff_all (E F : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (E 🡘 F) 🡒 (∀¹ E 🡘 ∀¹ F) := by
+  have h₁ : T.internalize V ⊢ ∀¹ (E 🡘 F : Semiformula V L 1) 🡒 ∀¹ (E 🡒 F) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_imp, Semiformula.free_iff]; cl_prover
+  have h₂ : T.internalize V ⊢ ∀¹ (E 🡘 F : Semiformula V L 1) 🡒 ∀¹ (F 🡒 E) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_imp, Semiformula.free_iff]; cl_prover
+  cl_prover [h₁, h₂, tprovable_all_imp_imp_all (T := T) E F,
+    tprovable_all_imp_imp_all (T := T) F E]
+
+lemma tprovable_all_iff_all_domain (D A B : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 (∀¹ (D 🡒 A) 🡘 ∀¹ (D 🡒 B)) := by
+  have h₁ : T.internalize V ⊢ ∀¹ (A 🡘 B : Semiformula V L 1) 🡒
+      ∀¹ ((D 🡒 A) 🡘 (D 🡒 B) : Semiformula V L 1) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_imp, Semiformula.free_iff]; cl_prover
+  cl_prover [h₁, tprovable_all_iff_all (T := T) (D 🡒 A) (D 🡒 B)]
+
+lemma tprovable_all_iff_exs_domain (D A B : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 (∃¹ (D ⋏ A) 🡘 ∃¹ (D ⋏ B)) := by
+  have h₁ : T.internalize V ⊢ ∀¹ (A 🡘 B : Semiformula V L 1) 🡒
+      ∀¹ (∼(D ⋏ A) 🡘 ∼(D ⋏ B) : Semiformula V L 1) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_iff, Semiformula.free_neg, Semiformula.free_and]; cl_prover
+  have h₂ : T.internalize V ⊢ ∀¹ (∼(D ⋏ A) 🡘 ∼(D ⋏ B)) 🡒 (∼(∃¹ (D ⋏ A)) 🡘 ∼(∃¹ (D ⋏ B))) := by
+    simpa using tprovable_all_iff_all (T := T) (∼(D ⋏ A)) (∼(D ⋏ B))
+  cl_prover [h₁, h₂]
+
+/-- Equivalence on the domain `D` of the matrices of universal quantifiers relativized to `D`. -/
+lemma tprovable_all_imp_iff_all_domain (D A B : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (D 🡒 (A 🡘 B)) 🡒 (∀¹ (D 🡒 A) 🡘 ∀¹ (D 🡒 B)) := by
+  have h₁ : T.internalize V ⊢ ∀¹ (D 🡒 (A 🡘 B)) 🡒
+      ∀¹ ((D 🡒 A) 🡘 (D 🡒 B) : Semiformula V L 1) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_imp, Semiformula.free_iff]; cl_prover
+  cl_prover [h₁, tprovable_all_iff_all (T := T) (D 🡒 A) (D 🡒 B)]
+
+lemma tprovable_all_iff_exs (E F : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (E 🡘 F) 🡒 (∃¹ E 🡘 ∃¹ F) := by
+  have h₁ : T.internalize V ⊢ ∀¹ (E 🡘 F : Semiformula V L 1) 🡒 ∀¹ (∼E 🡘 ∼F : Semiformula V L 1) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_iff, Semiformula.free_neg]; cl_prover
+  have h₂ : T.internalize V ⊢ ∀¹ (∼E 🡘 ∼F) 🡒 (∼(∃¹ E) 🡘 ∼(∃¹ F)) := by
+    simpa using tprovable_all_iff_all (T := T) (∼E) (∼F)
+  cl_prover [h₁, h₂]
+
+/-- Equivalence on the domain `D` of the matrices of existential quantifiers relativized to `D`. -/
+lemma tprovable_all_imp_iff_exs_domain (D A B : Semiformula V L 1) :
+    T.internalize V ⊢ ∀¹ (D 🡒 (A 🡘 B)) 🡒 (∃¹ (D ⋏ A) 🡘 ∃¹ (D ⋏ B)) := by
+  have h₁ : T.internalize V ⊢ ∀¹ (D 🡒 (A 🡘 B)) 🡒
+      ∀¹ ((D ⋏ A) 🡘 (D ⋏ B) : Semiformula V L 1) :=
+    TProof.all_imp_all_of_free <| by
+      simp only [Semiformula.free_imp, Semiformula.free_iff, Semiformula.free_and]; cl_prover
+  cl_prover [h₁, tprovable_all_iff_exs (T := T) (D ⋏ A) (D ⋏ B)]
+
+/-- Transitivity of equivalence under a universal quantifier, the second equivalence holding on the
+domain `D`. -/
+lemma tprovable_all_iff_imp_all_imp_iff {D A B C : Semiformula V L 1}
+    (h : T.internalize V ⊢ ∀¹ (D 🡒 (B 🡘 C))) :
+    T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 ∀¹ (D 🡒 (A 🡘 C)) := by
+  apply TProof.generalize_imp
+  have h₁ := TProof.all_imp_subst (T := T) (A 🡘 B).shift (Semiterm.fvar 0)
+  have h₂ := TProof.all_imp_subst (T := T) (D 🡒 (B 🡘 C)).shift (Semiterm.fvar 0)
+  have h₃ : T.internalize V ⊢ ∀¹ (D 🡒 (B 🡘 C)).shift := by simpa using TProof.shift! h
+  simp only [Semiformula.free, Semiformula.shift_all, Semiformula.shift_imp,
+    Semiformula.shift_and, LogicalConnective.iff, Semiformula.substs_imp, Semiformula.substs_and]
+    at h₁ h₂ h₃ ⊢
+  cl_prover 256 [h₁, h₂, h₃]
+
+lemma tprovable_all_iff_trans {A B C : Semiformula V L 1} (h₁ : T.internalize V ⊢ ∀¹ (A 🡘 B))
+    (h₂ : T.internalize V ⊢ ∀¹ (B 🡘 C)) : T.internalize V ⊢ ∀¹ (A 🡘 C) := by
+  have h₃ : T.internalize V ⊢ ∀¹ ((A 🡘 B) 🡒 (B 🡘 C) 🡒 (A 🡘 C)) := by
+    apply TProof.all!
+    simp only [Semiformula.free_imp, Semiformula.free_iff]
+    cl_prover
+  exact tprovable_all_imp_imp_all _ _ ⨀ (tprovable_all_imp_imp_all _ _ ⨀ h₃ ⨀ h₁) ⨀ h₂
+
+lemma tprovable_all_of_all_imp_imp {E F G : Semiformula V L 1}
+    (h : T.internalize V ⊢ ∀¹ (E 🡒 F 🡒 G)) (h₁ : T.internalize V ⊢ ∀¹ E)
+    (h₂ : T.internalize V ⊢ ∀¹ F) : T.internalize V ⊢ ∀¹ G :=
+  tprovable_all_imp_imp_all F G ⨀ (tprovable_all_imp_imp_all E (F 🡒 G) ⨀ h ⨀ h₁) ⨀ h₂
+
+lemma tprovable_all_iff_symm {A B : Semiformula V L 1} (h : T.internalize V ⊢ ∀¹ (A 🡘 B)) :
+    T.internalize V ⊢ ∀¹ (B 🡘 A) := by
+  have h₁ : T.internalize V ⊢ ∀¹ ((A 🡘 B) 🡒 (B 🡘 A)) := by
+    apply TProof.all!
+    simp only [Semiformula.free_imp, Semiformula.free_iff]
+    cl_prover
+  exact tprovable_all_imp_imp_all _ _ ⨀ h₁ ⨀ h
+
+lemma tprovable_all_iff_all_of_domain {D : Semiformula V L 1} (hd : T.internalize V ⊢ ∀¹ D)
+    (A B : Semiformula V L 1) : T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 (∀¹ A 🡘 ∀¹ (D 🡒 B)) := by
+  have h₁ := TProof.all_imp_subst (T := T) (A.shift 🡘 B.shift) (Semiterm.fvar 0)
+  have h₂ := TProof.all_imp_subst (T := T) D.shift (Semiterm.fvar 0)
+  rw [Semiformula.substs_imply] at h₁
+  have h₃ : T.internalize V ⊢ ((∀¹ (A 🡘 B)) ⋏ (∀¹ D)) 🡒 ∀¹ (A 🡘 (D 🡒 B)) := by
+    apply TProof.generalize_imp
+    simp only [Semiformula.shift_and, Semiformula.shift_all, Semiformula.shift_iff,
+      Semiformula.shift_imp, Semiformula.free, Semiformula.substs_imply, Semiformula.substs_imp]
+    cl_prover [h₁, h₂]
+  cl_prover [hd, h₃, tprovable_all_iff_all (T := T) A (D 🡒 B)]
+
+lemma tprovable_exs_iff_exs_of_domain {D : Semiformula V L 1} (hd : T.internalize V ⊢ ∀¹ D)
+    (A B : Semiformula V L 1) : T.internalize V ⊢ ∀¹ (A 🡘 B) 🡒 (∃¹ A 🡘 ∃¹ (D ⋏ B)) := by
+  have h₁ := TProof.all_imp_subst (T := T) (A.shift 🡘 B.shift) (Semiterm.fvar 0)
+  have h₂ := TProof.all_imp_subst (T := T) D.shift (Semiterm.fvar 0)
+  rw [Semiformula.substs_imply] at h₁
+  have h₃ : T.internalize V ⊢ ((∀¹ (A 🡘 B)) ⋏ (∀¹ D)) 🡒 ∀¹ (A 🡘 (D ⋏ B)) := by
+    apply TProof.generalize_imp
+    simp only [Semiformula.shift_and, Semiformula.shift_all, Semiformula.shift_iff,
+      Semiformula.free, Semiformula.substs_imply, Semiformula.substs_and]
+    cl_prover [h₁, h₂]
+  cl_prover [hd, h₃, tprovable_all_iff_exs (T := T) A (D ⋏ B)]
+
+/-! ## Provable equivalences of formula codes -/
+
+variable {d d' p q X X' Y Y' : V}
+
+lemma provable_iff_iff_tprovable (hp : IsFormula L p) (hq : IsFormula L q) :
+    Provable T (iff L p q) ↔ T.internalize V ⊢ (⟨p, hp⟩ : Formula V L) 🡘 ⟨q, hq⟩ := by
+  rw [tprovable_iff_provable, Semiformula.val_iff]
+
+lemma provable_iff_and (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormula L Y)
+    (hY' : IsFormula L Y') (h₁ : Provable T (iff L X X')) (h₂ : Provable T (iff L Y Y')) :
+    Provable T (iff L (X ^⋏ Y) (X' ^⋏ Y')) := by
+  replace h₁ := (provable_iff_iff_tprovable hX hX').mp h₁
+  replace h₂ := (provable_iff_iff_tprovable hY hY').mp h₂
+  have h₃ : T.internalize V ⊢ ((⟨X, hX⟩ : Formula V L) ⋏ ⟨Y, hY⟩) 🡘
+      ((⟨X', hX'⟩ : Formula V L) ⋏ ⟨Y', hY'⟩) := by cl_prover [h₁, h₂]
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_and] using h₃
+
+lemma provable_iff_or (hX : IsFormula L X) (hX' : IsFormula L X') (hY : IsFormula L Y)
+    (hY' : IsFormula L Y') (h₁ : Provable T (iff L X X')) (h₂ : Provable T (iff L Y Y')) :
+    Provable T (iff L (X ^⋎ Y) (X' ^⋎ Y')) := by
+  replace h₁ := (provable_iff_iff_tprovable hX hX').mp h₁
+  replace h₂ := (provable_iff_iff_tprovable hY hY').mp h₂
+  have h₃ : T.internalize V ⊢ ((⟨X, hX⟩ : Formula V L) ⋎ ⟨Y, hY⟩) 🡘
+      ((⟨X', hX'⟩ : Formula V L) ⋎ ⟨Y', hY'⟩) := by cl_prover [h₁, h₂]
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_or] using h₃
+
+lemma provable_iff_neg (hX : IsFormula L X) (hX' : IsFormula L X') (h : Provable T (iff L X X')) :
+    Provable T (iff L (neg L X) (neg L X')) := by
+  replace h := (provable_iff_iff_tprovable hX hX').mp h
+  have h₁ : T.internalize V ⊢ (∼(⟨X, hX⟩ : Formula V L)) 🡘 ∼⟨X', hX'⟩ := by cl_prover [h]
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_neg] using h₁
+
+lemma provable_all_iff_of_free (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Provable T (iff L (free L p) (free L q))) : Provable T (^∀ iff L p q) := by
+  have h₁ : T.internalize V ⊢
+      ((⟨p, by simpa using hp⟩ : Semiformula V L 1) 🡘 ⟨q, by simpa using hq⟩).free := by
+    simpa only [tprovable_iff_provable, Semiformula.free_iff, Semiformula.val_iff,
+      Semiformula.free_val] using h
+  simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using
+    TProof.all! h₁
+
+lemma provable_all_iff_all_of_domain (hd : IsSemiformula L 1 d) (hdp : Provable T (^∀ d))
+    (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Provable T (iff L (free L p) (free L q))) : Provable T (iff L (^∀ p) (^∀ imp L d q)) := by
+  have h₁ : T.internalize V ⊢ ∀¹ ((⟨p, by simpa using hp⟩ : Semiformula V L 1) 🡘
+      ⟨q, by simpa using hq⟩) := by
+    simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using
+      provable_all_iff_of_free hp hq h
+  have h₂ : T.internalize V ⊢ ∀¹ (⟨d, by simpa using hd⟩ : Semiformula V L 1) :=
+    tprovable_iff_provable.mpr hdp
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_all,
+    Semiformula.val_imp] using tprovable_all_iff_all_of_domain h₂ _ _ ⨀ h₁
+
+lemma provable_exs_iff_exs_of_domain (hd : IsSemiformula L 1 d) (hdp : Provable T (^∀ d))
+    (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Provable T (iff L (free L p) (free L q))) : Provable T (iff L (^∃ p) (^∃ (d ^⋏ q))) := by
+  have h₁ : T.internalize V ⊢ ∀¹ ((⟨p, by simpa using hp⟩ : Semiformula V L 1) 🡘
+      ⟨q, by simpa using hq⟩) := by
+    simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using
+      provable_all_iff_of_free hp hq h
+  have h₂ : T.internalize V ⊢ ∀¹ (⟨d, by simpa using hd⟩ : Semiformula V L 1) :=
+    tprovable_iff_provable.mpr hdp
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_exs,
+    Semiformula.val_and] using tprovable_exs_iff_exs_of_domain h₂ _ _ ⨀ h₁
+
+lemma provable_all_imp_iff_all_imp (hd : IsSemiformula L 1 d) (hd' : IsSemiformula L 1 d')
+    (hdd : Provable T (^∀ iff L d d')) (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Provable T (iff L (free L p) (free L q))) :
+    Provable T (iff L (^∀ imp L d p) (^∀ imp L d' q)) := by
+  set P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
+  set Q : Semiformula V L 1 := ⟨q, by simpa using hq⟩
+  set D : Semiformula V L 1 := ⟨d, by simpa using hd⟩
+  set D' : Semiformula V L 1 := ⟨d', by simpa using hd'⟩
+  have h₁ : T.internalize V ⊢ ∀¹ (P 🡘 Q) := by
+    simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using
+      provable_all_iff_of_free hp hq h
+  have h₂ : T.internalize V ⊢ ∀¹ (D 🡘 D') := by
+    simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using hdd
+  have h₃ : T.internalize V ⊢ ∀¹ ((D 🡘 D') 🡒 (P 🡘 Q) 🡒 ((D 🡒 P) 🡘 (D' 🡒 Q))) := by
+    apply TProof.all!
+    simp only [Semiformula.free_imp, Semiformula.free_iff]
+    cl_prover
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_all,
+    Semiformula.val_imp] using
+      tprovable_all_iff_all _ _ ⨀ tprovable_all_of_all_imp_imp h₃ h₂ h₁
+
+lemma provable_exs_and_iff_exs_and (hd : IsSemiformula L 1 d) (hd' : IsSemiformula L 1 d')
+    (hdd : Provable T (^∀ iff L d d')) (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Provable T (iff L (free L p) (free L q))) :
+    Provable T (iff L (^∃ (d ^⋏ p)) (^∃ (d' ^⋏ q))) := by
+  set P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
+  set Q : Semiformula V L 1 := ⟨q, by simpa using hq⟩
+  set D : Semiformula V L 1 := ⟨d, by simpa using hd⟩
+  set D' : Semiformula V L 1 := ⟨d', by simpa using hd'⟩
+  have h₁ : T.internalize V ⊢ ∀¹ (P 🡘 Q) := by
+    simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using
+      provable_all_iff_of_free hp hq h
+  have h₂ : T.internalize V ⊢ ∀¹ (D 🡘 D') := by
+    simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff] using hdd
+  have h₃ : T.internalize V ⊢ ∀¹ ((D 🡘 D') 🡒 (P 🡘 Q) 🡒 ((D ⋏ P) 🡘 (D' ⋏ Q))) := by
+    apply TProof.all!
+    simp only [Semiformula.free_imp, Semiformula.free_iff, Semiformula.free_and]
+    cl_prover
+  simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_exs,
+    Semiformula.val_and] using tprovable_all_iff_exs _ _ ⨀ tprovable_all_of_all_imp_imp h₃ h₂ h₁
+
+end QuantifierBlock
+
+section CutFree
+open PeanoMinus ISigma0 ISigma1
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+variable {T : Theory L} [T.Δ₁]
+
+namespace CutFreeDerivation
+
+variable (T)
+
+/-- The one-step unfolding of cut-free derivability: `d` is a coded axiom leaf, a
+`⊤`-introduction, an and/or/all/exists-introduction whose immediate subderivation(s) lie in
+`C`, a weakening or shift of a derivation in `C`, or a `T`-axiom leaf — the clauses of Foundation's
+`Derivation.Phi` with the cut clause omitted. -/
+def Phi (C : Set V) (d : V) : Prop :=
+  IsFormulaSet L (fstIdx d) ∧
+  ( (∃ s p, d = axL s p ∧ p ∈ s ∧ neg L p ∈ s) ∨
+    (∃ s, d = verumIntro s ∧ ^⊤ ∈ s) ∨
+    (∃ s p q dp dq, d = andIntro s p q dp dq ∧ p ^⋏ q ∈ s ∧
+      (fstIdx dp = insert p s ∧ dp ∈ C) ∧ (fstIdx dq = insert q s ∧ dq ∈ C)) ∨
+    (∃ s p q dpq, d = orIntro s p q dpq ∧ p ^⋎ q ∈ s ∧
+      fstIdx dpq = insert p (insert q s) ∧ dpq ∈ C) ∨
+    (∃ s p dp, d = allIntro s p dp ∧ ^∀ p ∈ s ∧
+      fstIdx dp = insert (free L p) (setShift L s) ∧ dp ∈ C) ∨
+    (∃ s p t dp, d = exsIntro s p t dp ∧ ^∃ p ∈ s ∧ IsTerm L t ∧
+      fstIdx dp = insert (substs1 L t p) s ∧ dp ∈ C) ∨
+    (∃ s d', d = wkRule s d' ∧ fstIdx d' ⊆ s ∧ d' ∈ C) ∨
+    (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ d' ∈ C) ∨
+    (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) )
+
+/-- A restatement of `Phi` in which each existential over `C` is bounded by `d`. -/
+private lemma phi_iff (C d : V) :
+    Phi T {x | x ∈ C} d ↔
+    IsFormulaSet L (fstIdx d) ∧
+    ( (∃ s < d, ∃ p < d, d = axL s p ∧ p ∈ s ∧ neg L p ∈ s) ∨
+      (∃ s < d, d = verumIntro s ∧ ^⊤ ∈ s) ∨
+      (∃ s < d, ∃ p < d, ∃ q < d, ∃ dp < d, ∃ dq < d,
+        d = andIntro s p q dp dq ∧ p ^⋏ q ∈ s ∧
+        (fstIdx dp = insert p s ∧ dp ∈ C) ∧ (fstIdx dq = insert q s ∧ dq ∈ C)) ∨
+      (∃ s < d, ∃ p < d, ∃ q < d, ∃ dpq < d,
+        d = orIntro s p q dpq ∧ p ^⋎ q ∈ s ∧ fstIdx dpq = insert p (insert q s) ∧ dpq ∈ C) ∨
+      (∃ s < d, ∃ p < d, ∃ dp < d,
+        d = allIntro s p dp ∧ ^∀ p ∈ s ∧
+        fstIdx dp = insert (free L p) (setShift L s) ∧ dp ∈ C) ∨
+      (∃ s < d, ∃ p < d, ∃ t < d, ∃ dp < d,
+        d = exsIntro s p t dp ∧ ^∃ p ∈ s ∧ IsTerm L t ∧
+        fstIdx dp = insert (substs1 L t p) s ∧ dp ∈ C) ∨
+      (∃ s < d, ∃ d' < d, d = wkRule s d' ∧ fstIdx d' ⊆ s ∧ d' ∈ C) ∨
+      (∃ s < d, ∃ d' < d, d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ d' ∈ C) ∨
+      (∃ s < d, ∃ p < d, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
+  constructor
+  · rintro ⟨hs, H⟩
+    use hs
+    rcases H with (⟨s, p, rfl, h⟩ | ⟨s, rfl, h⟩ | ⟨s, p, q, dp, dq, rfl, h⟩ |
+      ⟨s, p, q, dpq, rfl, h⟩ | ⟨s, p, dp, rfl, h⟩ | ⟨s, p, t, dp, rfl, h⟩ |
+      ⟨s, d', rfl, h⟩ | ⟨s, d', rfl, h⟩ | ⟨s, p, rfl, h⟩)
+    · disj 1; exact ⟨s, by simp, p, by simp, rfl, h⟩
+    · disj 2; exact ⟨s, by simp, rfl, h⟩
+    · disj 3
+      exact ⟨s, by simp, p, by simp, q, by simp, dp, by simp, dq, by simp, rfl, h⟩
+    · disj 4
+      exact ⟨s, by simp, p, by simp, q, by simp, dpq, by simp, rfl, h⟩
+    · disj 5
+      exact ⟨s, by simp, p, by simp, dp, by simp, rfl, h⟩
+    · disj 6
+      exact ⟨s, by simp, p, by simp, t, by simp, dp, by simp, rfl, h⟩
+    · disj 7
+      exact ⟨s, by simp, d', by simp, rfl, h⟩
+    · disj 8
+      exact ⟨s, by simp, d', by simp, rfl, h⟩
+    · disj 9
+      exact ⟨s, by simp, p, by simp, rfl, h⟩
+  · rintro ⟨hs, H⟩
+    use hs
+    rcases H with (⟨s, _, p, _, rfl, h⟩ | ⟨s, _, rfl, h⟩ |
+      ⟨s, _, p, _, q, _, dp, _, dq, _, rfl, h⟩ | ⟨s, _, p, _, q, _, dpq, _, rfl, h⟩ |
+      ⟨s, _, p, _, dp, _, rfl, h⟩ | ⟨s, _, p, _, t, _, dp, _, rfl, h⟩ |
+      ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, p, _, h⟩)
+    · disj 1; exact ⟨s, p, rfl, h⟩
+    · disj 2; exact ⟨s, rfl, h⟩
+    · disj 3; exact ⟨s, p, q, dp, dq, rfl, h⟩
+    · disj 4; exact ⟨s, p, q, dpq, rfl, h⟩
+    · disj 5; exact ⟨s, p, dp, rfl, h⟩
+    · disj 6; exact ⟨s, p, t, dp, rfl, h⟩
+    · disj 7; exact ⟨s, d', rfl, h⟩
+    · disj 8; exact ⟨s, d', rfl, h⟩
+    · disj 9; exact ⟨s, p, h⟩
+
+/-- The `𝚫ᴬ₁` fixpoint blueprint of `Phi`. -/
+noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
+  (.mkSigma “d C.
+    (∃ fst, !fstIdxDef fst d ∧ !(isFormulaSet L).sigma fst) ∧
+    ( (∃ s < d, ∃ p < d, !axLGraph d s p ∧ p ∈ s ∧ ∃ np, !(negGraph L) np p ∧ np ∈ s) ∨
+      (∃ s < d, !verumIntroGraph d s ∧ ∃ vrm, !qqVerumDef vrm ∧ vrm ∈ s) ∨
+      (∃ s < d, ∃ p < d, ∃ q < d, ∃ dp < d, ∃ dq < d,
+        !andIntroGraph d s p q dp dq ∧ (∃ and, !qqAndDef and p q ∧ and ∈ s) ∧
+          (∃ c, !fstIdxDef c dp ∧ !insertDef c p s ∧ dp ∈ C) ∧
+          (∃ c, !fstIdxDef c dq ∧ !insertDef c q s ∧ dq ∈ C)) ∨
+      (∃ s < d, ∃ p < d, ∃ q < d, ∃ dpq < d,
+        !orIntroGraph d s p q dpq ∧ (∃ or, !qqOrDef or p q ∧ or ∈ s) ∧
+        ∃ c, !fstIdxDef c dpq ∧ ∃ c', !insertDef c' q s ∧ !insertDef c p c' ∧ dpq ∈ C) ∨
+      (∃ s < d, ∃ p < d, ∃ dp < d,
+        !allIntroGraph d s p dp ∧ (∃ all, !qqAllDef all p ∧ all ∈ s) ∧
+        ∃ c, !fstIdxDef c dp ∧ ∃ fp, !(freeGraph L) fp p ∧ ∃ ss, !(setShiftGraph L) ss s ∧
+        !insertDef c fp ss ∧ dp ∈ C) ∨
+      (∃ s < d, ∃ p < d, ∃ t < d, ∃ dp < d,
+        !exsIntroGraph d s p t dp ∧ (∃ ex, !qqExsDef ex p ∧ ex ∈ s) ∧
+        !(isSemiterm L).sigma 0 t ∧ ∃ c, !fstIdxDef c dp ∧ ∃ pt, !(substs1Graph L) pt t p ∧
+        !insertDef c pt s ∧ dp ∈ C) ∨
+      (∃ s < d, ∃ d' < d,
+        !wkRuleGraph d s d' ∧ ∃ c, !fstIdxDef c d' ∧ !bitSubsetDef c s ∧ d' ∈ C) ∨
+      (∃ s < d, ∃ d' < d,
+        !shiftRuleGraph d s d' ∧ ∃ c, !fstIdxDef c d' ∧ !(setShiftGraph L) s c ∧ d' ∈ C) ∨
+      (∃ s < d, ∃ p < d, !axmGraph d s p ∧ p ∈ s ∧ !T.Δ₁ch.sigma p) )”)
+  (.mkPi “d C.
+    (∀ fst, !fstIdxDef fst d → !(isFormulaSet L).pi fst) ∧
+    ( (∃ s < d, ∃ p < d, !axLGraph d s p ∧ p ∈ s ∧ ∀ np, !(negGraph L) np p → np ∈ s) ∨
+      (∃ s < d, !verumIntroGraph d s ∧ ∀ vrm, !qqVerumDef vrm → vrm ∈ s) ∨
+      (∃ s < d, ∃ p < d, ∃ q < d, ∃ dp < d, ∃ dq < d,
+        !andIntroGraph d s p q dp dq ∧ (∀ and, !qqAndDef and p q → and ∈ s) ∧
+          (∀ c, !fstIdxDef c dp → !insertDef c p s ∧ dp ∈ C) ∧
+          (∀ c, !fstIdxDef c dq → !insertDef c q s ∧ dq ∈ C)) ∨
+      (∃ s < d, ∃ p < d, ∃ q < d, ∃ dpq < d,
+        !orIntroGraph d s p q dpq ∧ (∀ or, !qqOrDef or p q → or ∈ s) ∧
+        ∀ c, !fstIdxDef c dpq → ∀ c', !insertDef c' q s → !insertDef c p c' ∧ dpq ∈ C) ∨
+      (∃ s < d, ∃ p < d, ∃ dp < d,
+        !allIntroGraph d s p dp ∧ (∀ all, !qqAllDef all p → all ∈ s) ∧
+        ∀ c, !fstIdxDef c dp → ∀ fp, !(freeGraph L) fp p → ∀ ss, !(setShiftGraph L) ss s →
+          !insertDef c fp ss ∧ dp ∈ C) ∨
+      (∃ s < d, ∃ p < d, ∃ t < d, ∃ dp < d,
+        !exsIntroGraph d s p t dp ∧ (∀ ex, !qqExsDef ex p → ex ∈ s) ∧
+        !(isSemiterm L).pi 0 t ∧
+        ∀ c, !fstIdxDef c dp → ∀ pt, !(substs1Graph L) pt t p → !insertDef c pt s ∧ dp ∈ C) ∨
+      (∃ s < d, ∃ d' < d,
+        !wkRuleGraph d s d' ∧ ∀ c, !fstIdxDef c d' → !bitSubsetDef c s ∧ d' ∈ C) ∨
+      (∃ s < d, ∃ d' < d,
+        !shiftRuleGraph d s d' ∧ ∀ c, !fstIdxDef c d' → ∀ ss, !(setShiftGraph L) ss c →
+          s = ss ∧ d' ∈ C) ∨
+      (∃ s < d, ∃ p < d, !axmGraph d s p ∧ p ∈ s ∧ !T.Δ₁ch.pi p) )”)⟩
+
+/-- `Phi` is `𝚫ᴬ₁`-defined by `blueprint`. -/
+lemma Phi_definable :
+    𝚫ᴬ₁.Defined (fun v : Fin 2 → V ↦ Phi T {x | x ∈ v 1} (v 0)) (blueprint T).core := .mk <| by
+  constructor
+  · intro v; simp [blueprint]
+  · intro v; simp [phi_iff, blueprint]
+
+/-- The fixpoint construction realizing `blueprint`, whose least fixpoint is `CutFreeDerivation`. -/
+def construction : Fixpoint.Construction V (blueprint T) where
+  Φ := fun _ ↦ Phi T
+  defined := Phi_definable _
+  monotone := by
+    rintro C C' hC _ d ⟨hs, H⟩
+    use hs
+    rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
+      ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
+      ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
+      ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, h⟩)
+    · disj 1; exact h
+    · disj 2; exact h
+    · disj 3
+      exact ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hC hpC⟩, ⟨hq, hC hqC⟩⟩
+    · disj 4; exact ⟨s, p, q, dpq, rfl, hpq, h, hC hdC⟩
+    · disj 5; exact ⟨s, p, dp, rfl, hp, h, hC hdC⟩
+    · disj 6; exact ⟨s, p, t, dp, rfl, hp, ht, h, hC hdC⟩
+    · disj 7; exact ⟨s, d', rfl, ss, hC hdC⟩
+    · disj 8; exact ⟨s, d', rfl, ss, hC hdC⟩
+    · disj 9; exact ⟨s, p, h⟩
+
+instance : (construction T).StrongFinite V where
+  strong_finite := by
+    rintro C _ d ⟨hs, H⟩
+    use hs
+    rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
+      ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
+      ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
+      ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, h⟩)
+    · disj 1; exact h
+    · disj 2; exact h
+    · disj 3
+      exact ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC, by simp⟩, ⟨hq, hqC, by simp⟩⟩
+    · disj 4; exact ⟨s, p, q, dpq, rfl, hpq, h, hdC, by simp⟩
+    · disj 5; exact ⟨s, p, dp, rfl, hp, h, hdC, by simp⟩
+    · disj 6
+      exact ⟨s, p, t, dp, rfl, hp, ht, h, hdC, by simp⟩
+    · disj 7; exact ⟨s, d', rfl, ss, hdC, by simp⟩
+    · disj 8
+      exact ⟨s, d', rfl, ss, hdC, by simp⟩
+    · disj 9; exact ⟨s, p, h⟩
+
+end CutFreeDerivation
+
+/-- `CutFreeDerivation T d`: `d` codes a derivation of the cut-free fragment of the internal
+one-sided (Tait-style) sequent calculus over the theory `T`, i.e. a derivation using none of the
+cut rule.
+- [Bus98, Ch. I §2.4] -/
+def CutFreeDerivation (T : Theory L) [T.Δ₁] (d : V) : Prop :=
+  (CutFreeDerivation.construction T).Fixpoint ![] d
+
+/-- `CutFreeDerivationOf T d s`: `d` codes a cut-free derivation of `T` whose end-sequent is `s`. -/
+def CutFreeDerivationOf (T : Theory L) [T.Δ₁] (d s : V) : Prop :=
+  fstIdx d = s ∧ CutFreeDerivation T d
+
+/-- `CutFreeDerivable T s`: the sequent `s` has some cut-free derivation over `T`. -/
+def CutFreeDerivable (T : Theory L) [T.Δ₁] (s : V) : Prop := ∃ d, CutFreeDerivationOf T d s
+
+/-- The `𝚫ᴬ₁` semisentence defining `CutFreeDerivation`. -/
+noncomputable def cutFreeDerivation (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 1 :=
+  (CutFreeDerivation.blueprint T).fixpointDefΔ₁
+
+/-- The `𝚫ᴬ₁` semisentence defining `CutFreeDerivationOf`. -/
+noncomputable def cutFreeDerivationOf (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
+  (.mkSigma “d s. !fstIdxDef s d ∧ !(cutFreeDerivation T).sigma d”)
+  (.mkPi “d s. !fstIdxDef s d ∧ !(cutFreeDerivation T).pi d”)
+
+/-- The `𝚺ᴬ₁` semisentence defining `CutFreeDerivable`. -/
+noncomputable def cutFreeDerivable (T : Theory L) [T.Δ₁] : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
+  “Γ. ∃ d, !(cutFreeDerivationOf T).sigma d Γ”
+
+section
+
+variable {Γ : SigmaPiDelta} {m : ℕ}
+
+instance CutFreeDerivation.defined :
+    𝚫ᴬ₁-Predicate[V] CutFreeDerivation T via cutFreeDerivation T :=
+  (CutFreeDerivation.construction T).fixpoint_definedΔ₁
+
+instance CutFreeDerivation.definable : 𝚫ᴬ₁-Predicate[V] CutFreeDerivation T :=
+  CutFreeDerivation.defined.to_definable
+
+instance CutFreeDerivation.definable' : Γᴬ_[m + 1]-Predicate[V] CutFreeDerivation T :=
+  CutFreeDerivation.definable.of_deltaOne
+
+instance CutFreeDerivationOf.defined :
+    𝚫ᴬ₁-Relation[V] CutFreeDerivationOf T via cutFreeDerivationOf T := .mk
+  ⟨by intro v; simp [cutFreeDerivationOf],
+   by intro v; simp [cutFreeDerivationOf, eq_comm (b := fstIdx (v 0))]; rfl⟩
+
+instance CutFreeDerivationOf.definable : 𝚫ᴬ₁-Relation[V] CutFreeDerivationOf T :=
+  CutFreeDerivationOf.defined.to_definable
+
+instance CutFreeDerivationOf.definable' : Γᴬ_[m + 1]-Relation[V] CutFreeDerivationOf T :=
+  CutFreeDerivationOf.definable.of_deltaOne
+
+instance CutFreeDerivable.defined :
+    𝚺ᴬ₁-Predicate[V] CutFreeDerivable T via cutFreeDerivable T := .mk fun v ↦ by
+  simp [cutFreeDerivable, CutFreeDerivable]
+
+instance CutFreeDerivable.definable : 𝚺ᴬ₁-Predicate[V] CutFreeDerivable T :=
+  CutFreeDerivable.defined.to_definable
+
+instance CutFreeDerivable.definable' : 𝚺ᴬ_[0 + 1]-Predicate[V] CutFreeDerivable T :=
+  CutFreeDerivable.definable
+
+end
+
+namespace CutFreeDerivation
+
+/-- `CutFreeDerivation T d` unfolds one step: `d` is one of the cut-free rule applications (axiom
+leaf, `⊤`-introduction, and/or/all/exists-introduction, weakening, shift, or a `T`-axiom leaf),
+with its immediate subderivation(s) again cut-free. -/
+lemma case_iff {d : V} :
+    CutFreeDerivation T d ↔
+    IsFormulaSet L (fstIdx d) ∧
+    ( (∃ s p, d = axL s p ∧ p ∈ s ∧ neg L p ∈ s) ∨
+      (∃ s, d = verumIntro s ∧ ^⊤ ∈ s) ∨
+      (∃ s p q dp dq, d = andIntro s p q dp dq ∧ p ^⋏ q ∈ s ∧
+        CutFreeDerivationOf T dp (insert p s) ∧ CutFreeDerivationOf T dq (insert q s)) ∨
+      (∃ s p q dpq, d = orIntro s p q dpq ∧ p ^⋎ q ∈ s ∧
+        CutFreeDerivationOf T dpq (insert p (insert q s))) ∨
+      (∃ s p dp, d = allIntro s p dp ∧ ^∀ p ∈ s ∧
+        CutFreeDerivationOf T dp (insert (free L p) (setShift L s))) ∨
+      (∃ s p t dp, d = exsIntro s p t dp ∧ ^∃ p ∈ s ∧ IsTerm L t ∧
+        CutFreeDerivationOf T dp (insert (substs1 L t p) s)) ∨
+      (∃ s d', d = wkRule s d' ∧ fstIdx d' ⊆ s ∧ CutFreeDerivation T d') ∨
+      (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ CutFreeDerivation T d') ∨
+      (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) :=
+  (construction T).case
+
+alias ⟨case, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.CutFreeDerivation.mk⟩ := case_iff
+
+/-- Structural induction on cut-free derivations: to prove `P` for every `CutFreeDerivation T d`,
+it suffices to prove it for each rule of the cut-free calculus (axiom leaf, `⊤`-introduction,
+and/or/all/exists-introduction, weakening, shift, `T`-axiom leaf), assuming `P` for the
+immediate subderivation(s).
+- [Bus98, Ch. I §2.4] -/
+lemma induction1 (Γ : Polarity) {P : V → Prop} (hP : Γᴬ_[1]-Predicate P)
+    {d} (hd : CutFreeDerivation T d)
+    (hAxL : ∀ s, IsFormulaSet L s → ∀ p ∈ s, neg L p ∈ s → P (axL s p))
+    (hVerumIntro : ∀ s, IsFormulaSet L s → ^⊤ ∈ s → P (verumIntro s))
+    (hAnd : ∀ s, IsFormulaSet L s → ∀ p q dp dq, p ^⋏ q ∈ s →
+      CutFreeDerivationOf T dp (insert p s) → CutFreeDerivationOf T dq (insert q s) →
+      P dp → P dq → P (andIntro s p q dp dq))
+    (hOr : ∀ s, IsFormulaSet L s → ∀ p q d, p ^⋎ q ∈ s →
+      CutFreeDerivationOf T d (insert p (insert q s)) → P d → P (orIntro s p q d))
+    (hAll : ∀ s, IsFormulaSet L s → ∀ p d, ^∀ p ∈ s →
+      CutFreeDerivationOf T d (insert (free L p) (setShift L s)) → P d → P (allIntro s p d))
+    (hExs : ∀ s, IsFormulaSet L s → ∀ p t d, ^∃ p ∈ s → IsTerm L t →
+      CutFreeDerivationOf T d (insert (substs1 L t p) s) → P d → P (exsIntro s p t d))
+    (hWk : ∀ s, IsFormulaSet L s → ∀ d, fstIdx d ⊆ s → CutFreeDerivation T d →
+      P d → P (wkRule s d))
+    (hShift : ∀ s, IsFormulaSet L s → ∀ d, s = setShift L (fstIdx d) → CutFreeDerivation T d →
+      P d → P (shiftRule s d))
+    (hRoot : ∀ s, IsFormulaSet L s → ∀ p, p ∈ s → p ∈ T.Δ₁Class → P (axm s p)) : P d :=
+  (construction T).induction (v := ![]) hP (by
+    intro C ih d hd
+    rcases hd with ⟨hds,
+      (⟨s, p, rfl, hps, hnps⟩ | ⟨s, rfl, hs⟩ |
+        ⟨s, p, q, dp, dq, rfl, hpq, h₁, h₂⟩ | ⟨s, p, q, d, rfl, hpq, h⟩ |
+        ⟨s, p, d, rfl, hp, h, hC⟩ | ⟨s, p, t, d, rfl, hp, ht, h, hC⟩ |
+        ⟨s, d, rfl, h, hC⟩ | ⟨s, d, rfl, h, hC⟩ | ⟨s, p, rfl, hs, hT⟩)⟩
+    · exact hAxL s (by simpa using hds) p hps hnps
+    · exact hVerumIntro s (by simpa using hds) hs
+    · exact hAnd s (by simpa using hds) p q dp dq hpq
+        ⟨h₁.1, (ih dp h₁.2).1⟩ ⟨h₂.1, (ih dq h₂.2).1⟩ (ih dp h₁.2).2 (ih dq h₂.2).2
+    · exact hOr s (by simpa using hds) p q d hpq ⟨h.1, (ih d h.2).1⟩ (ih d h.2).2
+    · exact hAll s (by simpa using hds) p d hp ⟨h, (ih d hC).1⟩ (ih d hC).2
+    · exact hExs s (by simpa using hds) p t d hp ht ⟨h, (ih d hC).1⟩ (ih d hC).2
+    · exact hWk s (by simpa using hds) d h (ih d hC).1 (ih d hC).2
+    · exact hShift s (by simpa using hds) d h (ih d hC).1 (ih d hC).2
+    · exact hRoot s (by simpa using hds) p hs hT) d hd
+
+/-- The end-sequent of a cut-free derivation is a coded formula set. -/
+lemma isFormulaSet {d : V} (h : CutFreeDerivation T d) : IsFormulaSet L (fstIdx d) := h.case.1
+
+/-- The sequent of a `CutFreeDerivationOf` witness is a coded formula set. -/
+lemma _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.CutFreeDerivationOf.isFormulaSet {d s : V}
+    (h : CutFreeDerivationOf T d s) : IsFormulaSet L s := by
+  simpa [h.1] using h.2.case.1
+
+/-- An axiom leaf `axL s p` is a cut-free derivation of `s` whenever `s` contains both `p` and its
+negation. -/
+lemma axL {s p : V} (hs : IsFormulaSet L s) (h : p ∈ s) (hn : neg L p ∈ s) :
+    CutFreeDerivation T (axL s p) :=
+  CutFreeDerivation.mk ⟨by simpa using hs, Or.inl ⟨s, p, rfl, h, hn⟩⟩
+
+/-- A `⊤`-introduction leaf `verumIntro s` is a cut-free derivation of `s` whenever `s` contains
+`⊤`. -/
+lemma verumIntro {s : V} (hs : IsFormulaSet L s) (h : ^⊤ ∈ s) :
+    CutFreeDerivation T (verumIntro s) :=
+  CutFreeDerivation.mk ⟨by simpa using hs, by disj 2; exact ⟨s, rfl, h⟩⟩
+
+/-- An and-introduction `andIntro s p q dp dq` is a cut-free derivation of `s` whenever `s`
+contains `p ^⋏ q` and `dp`, `dq` cut-free derive `s` extended by `p`, respectively `q`. -/
+lemma andIntro {s p q dp dq : V} (h : p ^⋏ q ∈ s)
+    (hdp : CutFreeDerivationOf T dp (insert p s)) (hdq : CutFreeDerivationOf T dq (insert q s)) :
+    CutFreeDerivation T (andIntro s p q dp dq) :=
+  CutFreeDerivation.mk
+    ⟨by rw [fstIdx_andIntro]; intro r hr; exact hdp.isFormulaSet r (by simp [hr]),
+      by disj 3; exact ⟨s, p, q, dp, dq, rfl, h, hdp, hdq⟩⟩
+
+/-- An or-introduction `orIntro s p q dpq` is a cut-free derivation of `s` whenever `s` contains
+`p ^⋎ q` and `dpq` cut-free derives `s` extended by both `p` and `q`. -/
+lemma orIntro {s p q dpq : V} (h : p ^⋎ q ∈ s)
+    (hdpq : CutFreeDerivationOf T dpq (insert p (insert q s))) :
+    CutFreeDerivation T (orIntro s p q dpq) :=
+  CutFreeDerivation.mk
+    ⟨by rw [fstIdx_orIntro]; intro r hr; exact hdpq.isFormulaSet r (by simp [hr]),
+      by disj 4; exact ⟨s, p, q, dpq, rfl, h, hdpq⟩⟩
+
+/-- An all-introduction `allIntro s p dp` is a cut-free derivation of `s` whenever `s` contains
+`^∀ p` and `dp` cut-free derives the shifted sequent extended by the free instance of `p`. -/
+lemma allIntro {s p dp : V} (h : ^∀ p ∈ s)
+    (hdp : CutFreeDerivationOf T dp (insert (free L p) (setShift L s))) :
+    CutFreeDerivation T (allIntro s p dp) :=
+  CutFreeDerivation.mk
+    ⟨by rw [fstIdx_allIntro]; intro q hq
+        simpa using hdp.isFormulaSet (shift L q) (by simp [shift_mem_setShift hq]),
+      by disj 5; exact ⟨s, p, dp, rfl, h, hdp⟩⟩
+
+/-- An exists-introduction `exsIntro s p t dp` is a cut-free derivation of `s` whenever `s`
+contains `^∃ p`, `t` is a term, and `dp` cut-free derives `s` extended by the instance of `p` at
+`t`. -/
+lemma exsIntro {s p t dp : V} (h : ^∃ p ∈ s) (ht : IsTerm L t)
+    (hdp : CutFreeDerivationOf T dp (insert (substs1 L t p) s)) :
+    CutFreeDerivation T (exsIntro s p t dp) :=
+  CutFreeDerivation.mk
+    ⟨by rw [fstIdx_exsIntro]; intro q hq; exact hdp.isFormulaSet q (by simp [hq]),
+      by disj 6; exact ⟨s, p, t, dp, rfl, h, ht, hdp⟩⟩
+
+/-- A weakening `wkRule s d` is a cut-free derivation of `s` whenever `d` cut-free derives some
+subset `s'` of `s`. -/
+lemma wkRule {s s' d : V} (hs : IsFormulaSet L s) (h : s' ⊆ s)
+    (hd : CutFreeDerivationOf T d s') : CutFreeDerivation T (wkRule s d) :=
+  CutFreeDerivation.mk
+    ⟨by simpa using hs,
+      by disj 7; exact ⟨s, d, rfl, by simp [hd.1, h], hd.2⟩⟩
+
+/-- A shift `shiftRule (setShift L s) d` is a cut-free derivation of the shifted sequent whenever
+`d` cut-free derives `s`. -/
+lemma shiftRule {s d : V} (hd : CutFreeDerivationOf T d s) :
+    CutFreeDerivation T (shiftRule (setShift L s) d) :=
+  CutFreeDerivation.mk
+    ⟨by simp [hd.isFormulaSet],
+      by disj 8; exact ⟨setShift L s, d, rfl, by simp [hd.1], hd.2⟩⟩
+
+/-- An axiom-set leaf `axm s p` is a cut-free derivation of `s` whenever `s` contains `p` and `p`
+is (the code of) an axiom of `T`. -/
+lemma axm {s p : V} (hs : IsFormulaSet L s) (hp : p ∈ s) (hT : p ∈ T.Δ₁Class) :
+    CutFreeDerivation T (axm s p) :=
+  CutFreeDerivation.mk
+    ⟨by simpa using hs,
+      by disj 9; exact ⟨s, p, rfl, hp, hT⟩⟩
+
+variable {U : Theory L} [U.Δ₁]
+
+/-- Cut-free derivability is monotone in the theory: enlarging the set of `𝚫ᴬ₁`-axioms
+preserves cut-free derivations. -/
+lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) {d : V} :
+    CutFreeDerivation T d → CutFreeDerivation U d := by
+  intro hd
+  apply CutFreeDerivation.induction1 𝚺 ?_ hd
+  · intro s hs p hp hn
+    exact CutFreeDerivation.axL hs hp hn
+  · intro s hs hv
+    exact CutFreeDerivation.verumIntro hs hv
+  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+    exact CutFreeDerivation.andIntro hpq ⟨hdp.1, ihp⟩ ⟨hdq.1, ihq⟩
+  · intro s _ p q d hpq hd ih
+    exact CutFreeDerivation.orIntro hpq ⟨hd.1, ih⟩
+  · intro s _ p d hp hd ih
+    exact CutFreeDerivation.allIntro hp ⟨hd.1, ih⟩
+  · intro s _ p t d hp ht hd ih
+    exact CutFreeDerivation.exsIntro hp ht ⟨hd.1, ih⟩
+  · intro s hs d hsd _ ih
+    exact CutFreeDerivation.wkRule hs hsd ⟨rfl, ih⟩
+  · rintro _ _ d rfl _ ih
+    exact CutFreeDerivation.shiftRule ⟨rfl, ih⟩
+  · intro s hs p hp hT
+    exact CutFreeDerivation.axm hs hp (h hT)
+  · definability
+
+/-- Every cut-free derivation is in particular a derivation of Foundation's full calculus, which
+additionally allows the cut rule. -/
+lemma toDerivation {d : V} : CutFreeDerivation T d → Derivation T d := by
+  intro hd
+  apply CutFreeDerivation.induction1 𝚺 ?_ hd
+  · intro s hs p hp hn; exact Derivation.axL hs hp hn
+  · intro s hs hv; exact Derivation.verumIntro hs hv
+  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+    exact Derivation.andIntro hpq ⟨hdp.1, ihp⟩ ⟨hdq.1, ihq⟩
+  · intro s _ p q d hpq hd ih; exact Derivation.orIntro hpq ⟨hd.1, ih⟩
+  · intro s _ p d hp hd ih; exact Derivation.allIntro hp ⟨hd.1, ih⟩
+  · intro s _ p t d hp ht hd ih; exact Derivation.exsIntro hp ht ⟨hd.1, ih⟩
+  · intro s hs d h _ ih; exact Derivation.wkRule hs h ⟨rfl, ih⟩
+  · rintro s _ d rfl _ ih; exact Derivation.shiftRule ⟨rfl, ih⟩
+  · intro s hs p hps hpT; exact Derivation.axm hs hps hpT
+  · definability
+
+end CutFreeDerivation
+
+namespace CutFreeDerivable
+
+/-- A cut-free-derivable sequent is a coded formula set. -/
+lemma isFormulaSet {s : V} (h : CutFreeDerivable T s) : IsFormulaSet L s := by
+  rcases h with ⟨d, hd⟩
+  exact hd.isFormulaSet
+
+/-- Cut-free derivability is closed under weakening. -/
+lemma wk {s s' : V} (hs : IsFormulaSet L s) (h : s' ⊆ s) (hd : CutFreeDerivable T s') :
+    CutFreeDerivable T s := by
+  obtain ⟨d, hd⟩ := hd
+  exact ⟨_, by simp, CutFreeDerivation.wkRule hs h hd⟩
+
+lemma em {s : V} (hs : IsFormulaSet L s) (p : V) (h : p ∈ s) (hn : neg L p ∈ s) :
+    CutFreeDerivable T s :=
+  ⟨_, by simp, CutFreeDerivation.axL hs h hn⟩
+
+lemma verum {s : V} (hs : IsFormulaSet L s) (h : ^⊤ ∈ s) : CutFreeDerivable T s :=
+  ⟨_, by simp, CutFreeDerivation.verumIntro hs h⟩
+
+lemma and_m {s p q : V} (h : p ^⋏ q ∈ s) (hp : CutFreeDerivable T (insert p s))
+    (hq : CutFreeDerivable T (insert q s)) : CutFreeDerivable T s := by
+  obtain ⟨dp, hdp⟩ := hp
+  obtain ⟨dq, hdq⟩ := hq
+  exact ⟨_, by simp, CutFreeDerivation.andIntro h hdp hdq⟩
+
+lemma or_m {s p q : V} (h : p ^⋎ q ∈ s) (hpq : CutFreeDerivable T (insert p (insert q s))) :
+    CutFreeDerivable T s := by
+  obtain ⟨d, hd⟩ := hpq
+  exact ⟨_, by simp, CutFreeDerivation.orIntro h hd⟩
+
+lemma all_m {s p : V} (h : ^∀ p ∈ s)
+    (hp : CutFreeDerivable T (insert (free L p) (setShift L s))) : CutFreeDerivable T s := by
+  obtain ⟨d, hd⟩ := hp
+  exact ⟨_, by simp, CutFreeDerivation.allIntro h hd⟩
+
+lemma ex_m {s p t : V} (h : ^∃ p ∈ s) (ht : IsTerm L t)
+    (hp : CutFreeDerivable T (insert (substs1 L t p) s)) : CutFreeDerivable T s := by
+  obtain ⟨d, hd⟩ := hp
+  exact ⟨_, by simp, CutFreeDerivation.exsIntro h ht hd⟩
+
+lemma shift_m {s : V} (hd : CutFreeDerivable T s) : CutFreeDerivable T (setShift L s) := by
+  obtain ⟨d, hd⟩ := hd
+  exact ⟨_, by simp, CutFreeDerivation.shiftRule hd⟩
+
+/-- A cut-free-derivable sequent is derivable in Foundation's full calculus. -/
+lemma toDerivable {s : V} : CutFreeDerivable T s → Derivable T s := by
+  rintro ⟨d, hd⟩
+  exact ⟨d, hd.1, hd.2.toDerivation⟩
+
+end CutFreeDerivable
+
+end CutFree
+
+section DeductionTheorem
+
+open PeanoMinus ISigma0 ISigma1
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+variable {T : Theory L} [T.Δ₁]
+
+namespace Derivation
+
+/-- A formula code belongs to the `𝚫ᴬ₁`-class of a finite list of sentences, presented as a
+theory, iff it is the quote of one of the listed sentences. -/
+lemma mem_deltaClass_ofList_iff (l : List (Sentence L)) (p : V) :
+    p ∈ @Theory.Δ₁Class V _ L _ _ {p | p ∈ l} (Theory.Δ₁.ofList l) ↔
+      ∃ σ ∈ l, p = (⌜σ⌝ : V) := by
+  induction l with
+  | nil =>
+    change False ↔ ∃ σ ∈ ([] : List (Sentence L)), p = (⌜σ⌝ : V)
+    simp
+  | cons σ l ih =>
+    change V ⊧/![p] (((Theory.Δ₁.singleton σ).add
+      (Theory.Δ₁.ofList l)).ch).val ↔
+      ∃ τ ∈ σ :: l, p = (⌜τ⌝ : V)
+    change V ⊧/![p] (((Theory.Δ₁.singleton σ).ch ⋎
+      (Theory.Δ₁.ofList l).ch).val) ↔
+      ∃ τ ∈ σ :: l, p = (⌜τ⌝ : V)
+    rw [HierarchySymbol.Semiformula.val_or, LogicalConnective.HomClass.map_or,
+      LogicalConnective.Prop.or_eq, Theory.Δ₁.singleton_toTDef_ch_val]
+    have ih' : V ⊧/![p] (Theory.Δ₁.ofList l).ch.val ↔
+        ∃ τ ∈ l, p = (⌜τ⌝ : V) := ih
+    rw [ih']
+    simp [Sentence.quote_eq_encode, numeral_eq_natCast]
+
+variable {U : Theory L} [U.Δ₁]
+
+/-- Given a coded formula set `a` closed under the external-variable shift such that every axiom
+of `T` is an axiom of `U` or has its negation in `a`, every derivation from `T` yields a derivation
+from `U` of the same end-sequent with `a` adjoined. -/
+theorem deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
+    (hax : ∀ p, p ∈ T.Δ₁Class → p ∈ U.Δ₁Class ∨ neg L p ∈ a) (hd : Derivation T d) :
+    ∃ d', Derivation U d' ∧ fstIdx d' = fstIdx d ∪ a := by
+  have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) := by
+    apply mem_ext
+    intro z
+    grind [mem_cup_iff, mem_bitInsert_iff]
+  apply Derivation.induction1 𝚺 (P := fun d ↦
+      ∃ d', Derivation U d' ∧ fstIdx d' = fstIdx d ∪ a) (by definability) hd
+  · intro s hs p hp hnp
+    exact ⟨Bootstrapping.axL (s ∪ a) p,
+      Derivation.axL (by simp [hs, ha]) (by simp [hp]) (by simp [hnp]), by simp⟩
+  · intro s hs hv
+    exact ⟨Bootstrapping.verumIntro (s ∪ a),
+      Derivation.verumIntro (by simp [hs, ha]) (by simp [hv]), by simp⟩
+  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+    obtain ⟨dp', hdp', edp⟩ := ihp
+    obtain ⟨dq', hdq', edq⟩ := ihq
+    exact ⟨Bootstrapping.andIntro (s ∪ a) p q dp' dq',
+      Derivation.andIntro (by simp [hpq]) ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
+        ⟨by rw [edq, hdq.1, insert_union], hdq'⟩, by simp⟩
+  · intro s _ p q dp hpq hdp ih
+    obtain ⟨dp', hdp', edp⟩ := ih
+    exact ⟨Bootstrapping.orIntro (s ∪ a) p q dp',
+      Derivation.orIntro (by simp [hpq])
+        ⟨by rw [edp, hdp.1, insert_union, insert_union], hdp'⟩, by simp⟩
+  · intro s _ p dp hp hdp ih
+    obtain ⟨dp', hdp', edp⟩ := ih
+    exact ⟨Bootstrapping.allIntro (s ∪ a) p dp',
+      Derivation.allIntro (by simp [hp])
+        ⟨by rw [edp, hdp.1, insert_union, mem_setShift_union, hsa], hdp'⟩, by simp⟩
+  · intro s _ p t dp hp ht hdp ih
+    obtain ⟨dp', hdp', edp⟩ := ih
+    exact ⟨Bootstrapping.exsIntro (s ∪ a) p t dp',
+      Derivation.exsIntro (by simp [hp]) ht ⟨by rw [edp, hdp.1, insert_union], hdp'⟩, by simp⟩
+  · intro s hs d hsd _ ih
+    obtain ⟨d', hd', ed⟩ := ih
+    have hsub : fstIdx d' ⊆ s ∪ a := by
+      rw [ed]
+      intro p hp
+      rcases mem_cup_iff.mp hp with hp | hp
+      · exact mem_cup_iff.mpr (Or.inl (hsd hp))
+      · exact mem_cup_iff.mpr (Or.inr hp)
+    exact ⟨Bootstrapping.wkRule (s ∪ a) d',
+      Derivation.wkRule (by simp [hs, ha]) hsub ⟨rfl, hd'⟩,
+      by simp⟩
+  · rintro _ _ d rfl _ ih
+    obtain ⟨d', hd', ed⟩ := ih
+    exact ⟨Bootstrapping.shiftRule (setShift L (fstIdx d ∪ a)) d', Derivation.shiftRule ⟨ed, hd'⟩,
+      by simp [mem_setShift_union, hsa]⟩
+  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂
+    obtain ⟨d₁', hd₁', ed₁⟩ := ih₁
+    obtain ⟨d₂', hd₂', ed₂⟩ := ih₂
+    exact ⟨Bootstrapping.cutRule (s ∪ a) p d₁' d₂',
+      Derivation.cutRule ⟨by rw [ed₁, hd₁.1, insert_union], hd₁'⟩
+        ⟨by rw [ed₂, hd₂.1, insert_union], hd₂'⟩, by simp⟩
+  · intro s hs p hp hT
+    rcases hax p hT with hU | hn
+    · exact ⟨Bootstrapping.axm (s ∪ a) p,
+        Derivation.axm (by simp [hs, ha]) (by simp [hp]) hU, by simp⟩
+    · exact ⟨Bootstrapping.axL (s ∪ a) p,
+        Derivation.axL (by simp [hs, ha]) (by simp [hp]) (by simp [hn]), by simp⟩
+
+/-- Given a coded formula set `a` closed under the external-variable shift such that every axiom
+`p ≤ d` of `T` follows in pure logic from the negation of some member of `a`, a derivation `d`
+from `T` yields a pure derivation of its end-sequent with `a` adjoined.
+- [HP98, Section I.4(a)] -/
+theorem derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
+    (hsa : setShift L a = a)
+    (hax : ∀ p ≤ d, p ∈ T.Δ₁Class →
+      ∃ q, neg L q ∈ a ∧ Derivable (∅ : Theory L) (insert (neg L q) ({p} : V)))
+    (hd : Derivation T d) : Derivable (∅ : Theory L) (fstIdx d ∪ a) := by
+  have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) :=
+    mem_ext fun z ↦ by grind [mem_cup_iff, mem_bitInsert_iff]
+  suffices d ≤ d → Derivable (∅ : Theory L) (fstIdx d ∪ a) from this le_rfl
+  apply Derivation.induction1 𝚺 (P := fun e ↦ e ≤ d → Derivable (∅ : Theory L) (fstIdx e ∪ a))
+    (by definability) hd
+  · intro s hs p hp hnp _
+    rw [fstIdx_axL]
+    exact Derivable.em (by simp [hs, ha]) p (by simp [hp]) (by simp [hnp])
+  · intro s hs hv _
+    rw [fstIdx_verumIntro]
+    exact Derivable.verum (by simp [hs, ha]) (by simp [hv])
+  · intro s _ p q dp dq hpq hdp hdq ihp ihq hle
+    have h₁ := ihp ((dp_lt_andIntro _ _ _ _ _).le.trans hle)
+    have h₂ := ihq ((dq_lt_andIntro _ _ _ _ _).le.trans hle)
+    rw [hdp.1, insert_union] at h₁
+    rw [hdq.1, insert_union] at h₂
+    rw [fstIdx_andIntro]
+    exact Derivable.and_m (mem_cup_iff.mpr <| Or.inl hpq) h₁ h₂
+  · intro s _ p q dp hpq hdp ih hle
+    have h := ih ((d_lt_orIntro _ _ _ _).le.trans hle)
+    rw [hdp.1, insert_union, insert_union] at h
+    rw [fstIdx_orIntro]
+    exact Derivable.or_m (mem_cup_iff.mpr <| Or.inl hpq) h
+  · intro s _ p dp hp hdp ih hle
+    have h := ih ((s_lt_allIntro _ _ _).le.trans hle)
+    rw [hdp.1, insert_union, ← hsa, ← mem_setShift_union] at h
+    rw [fstIdx_allIntro]
+    exact Derivable.all_m (mem_cup_iff.mpr <| Or.inl hp) h
+  · intro s _ p t dp hp ht hdp ih hle
+    have h := ih ((d_lt_exsIntro _ _ _ _).le.trans hle)
+    rw [hdp.1, insert_union] at h
+    rw [fstIdx_exsIntro]
+    exact Derivable.ex_m (mem_cup_iff.mpr <| Or.inl hp) ht h
+  · intro s hs e hse _ ih hle
+    rw [fstIdx_wkRule]
+    refine Derivable.wk (by simp [hs, ha]) ?_ (ih ((d_lt_wkRule _ _).le.trans hle))
+    intro x hx
+    rcases mem_cup_iff.mp hx with hx | hx
+    · exact mem_cup_iff.mpr <| Or.inl <| hse hx
+    · exact mem_cup_iff.mpr <| Or.inr hx
+  · rintro _ _ e rfl _ ih hle
+    have h := (ih ((d_lt_shiftRule _ _).le.trans hle)).shift
+    rwa [mem_setShift_union, hsa, ← fstIdx_shiftRule (setShift L (fstIdx e)) e] at h
+  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ hle
+    have h₁ := ih₁ ((d₁_lt_cutRule _ _ _ _).le.trans hle)
+    have h₂ := ih₂ ((d₂_lt_cutRule _ _ _ _).le.trans hle)
+    rw [hd₁.1, insert_union] at h₁
+    rw [hd₂.1, insert_union] at h₂
+    rw [fstIdx_cutRule]
+    exact Derivable.cut p h₁ h₂
+  · intro s hs p hp hT hle
+    obtain ⟨q, hq, hqp⟩ := hax p ((p_lt_axm _ _).le.trans hle) hT
+    rw [fstIdx_axm]
+    refine Derivable.wk (by simp [hs, ha]) ?_ hqp
+    intro x hx
+    rcases mem_bitInsert_iff.mp hx with rfl | hx
+    · exact mem_cup_iff.mpr <| Or.inr hq
+    · exact mem_cup_iff.mpr <| Or.inl <| (mem_singleton_iff.mp hx) ▸ hp
+
+/-- The `𝚫ᴬ₁`-class of the singleton theory `{σ}` consists of the code of `σ` alone. -/
+lemma mem_deltaClass_singleton_iff (σ : Sentence L) (p : V) :
+    p ∈ ({σ} : Theory L).Δ₁Class ↔ p = ⌜σ⌝ := by
+  change V ⊧/![p] ({σ} : Theory L).Δ₁ch.val ↔ p = ⌜σ⌝
+  rw [Theory.Δ₁.singleton_toTDef_ch_val]
+  simp [Sentence.quote_eq_encode, numeral_eq_natCast]
+
+/-- If every axiom of `U` is an axiom of `T` or the sentence `σ`, every derivation from `U` yields
+a derivation from `T` of the same end-sequent with `¬σ` adjoined.
+- [HP98, Section I.4(a)] -/
+theorem deduction_insert {σ : Sentence L} {d : V}
+    (hU : ∀ p : V, p ∈ U.Δ₁Class → p ∈ T.Δ₁Class ∨ p = ⌜σ⌝) (hd : Derivation U d) :
+    ∃ d', Derivation T d' ∧ fstIdx d' = insert (neg L ⌜σ⌝) (fstIdx d) := by
+  have hax (p : V) (hp : p ∈ U.Δ₁Class) : p ∈ T.Δ₁Class ∨ neg L p ∈ insert (neg L ⌜σ⌝) (∅ : V) := by
+    rcases hU p hp with hp | rfl
+    · exact Or.inl hp
+    · exact Or.inr <| by simp
+  have hs : shift L (neg L (⌜σ⌝ : V)) = neg L ⌜σ⌝ := by
+    rw [shift_neg (n := 0) (by simp), Semisentence.shift_quote]
+  obtain ⟨d', hd', e⟩ :=
+    deductionAux (by simp) (by rw [mem_setShift_insert, setShift_empty, hs]) hax hd
+  use d', hd'
+  rw [e]
+  apply mem_ext
+  intro x
+  simp [or_comm]
+
+/-- If `U` contains the axioms of `T` and the sentence `σ`, a sequent derivable from `T` with
+`¬σ` adjoined is derivable from `U`. -/
+theorem derivable_of_derivable_insert_neg {σ : Sentence L} {s : V}
+    (hU : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hσ : (⌜σ⌝ : V) ∈ U.Δ₁Class)
+    (hd : Derivable T (insert (neg L ⌜σ⌝) s)) : Derivable U s := by
+  have hs : IsFormulaSet L s := (IsFormulaSet.insert_iff.mp hd.isFormulaSet).2
+  have h : Derivable U (insert (⌜σ⌝ : V) s) := Derivable.by_axm (by simp [hs]) _ (by simp) hσ
+  exact Derivable.cut _ h <| Derivable.of_ss hU hd
+
+/-- A formula is provable from a theory whose axioms are those of `T` together with `σ` iff the
+sequent consisting of it and `¬σ` is derivable from `T`.
+- [HP98, Section I.4(a)] -/
+theorem provable_iff_derivable_insert_neg {σ : Sentence L} {p : V}
+    (hU : ∀ p : V, p ∈ U.Δ₁Class → p ∈ T.Δ₁Class ∨ p = ⌜σ⌝)
+    (hU' : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hσ : (⌜σ⌝ : V) ∈ U.Δ₁Class) :
+    Provable U p ↔ Derivable T (insert (neg L ⌜σ⌝) ({p} : V)) := by
+  constructor
+  · rintro ⟨d, e, hd⟩
+    obtain ⟨d', hd', e'⟩ := deduction_insert hU hd
+    exact ⟨d', by rw [e', e], hd'⟩
+  · exact derivable_of_derivable_insert_neg hU' hσ
+
+/-- A formula is provable from a theory whose axioms are those of `T` together with `σ` iff
+`σ → p` is provable from `T`.
+- [HP98, Section I.4(a)] -/
+theorem provable_iff_provable_imp {σ : Sentence L} {p : V}
+    (hU : ∀ p : V, p ∈ U.Δ₁Class → p ∈ T.Δ₁Class ∨ p = ⌜σ⌝)
+    (hU' : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hσ : (⌜σ⌝ : V) ∈ U.Δ₁Class) :
+    Provable U p ↔ Provable T (imp L ⌜σ⌝ p) := by
+  rw [provable_iff_derivable_insert_neg hU hU' hσ]
+  constructor
+  · intro h
+    exact Derivable.toProvable <| Derivable.or <| h.ofSetEq <| by intro x; simp
+  · intro h
+    have hd := h.toDerivable
+    have hp : IsFormula L p := by simpa [Bootstrapping.imp] using hd.isFormulaSet
+    have h₁ : Derivable T (insert (imp L ⌜σ⌝ p) (insert (neg L ⌜σ⌝) ({p} : V))) :=
+      hd.wk (by simp [hp]) (by intro x; simp +contextual)
+    have h₂ : Derivable T (insert (⌜σ⌝ ^⋏ neg L p) (insert (neg L ⌜σ⌝) ({p} : V))) :=
+      Derivable.and (Derivable.em (by simp [hp]) ⌜σ⌝ (by simp) (by simp))
+        (Derivable.em (by simp [hp]) p (by simp) (by simp))
+    apply Derivable.cut _ h₁
+    simpa [Bootstrapping.imp, hp.isUFormula] using h₂
+
+/-- The internal deduction theorem: `p` is provable from `T ∪ {σ}` iff `σ → p` is provable
+from `T`.
+- [HP98, Section I.4(a)] -/
+theorem provable_union_singleton_iff (σ : Sentence L) {p : V} :
+    Provable (T ∪ {σ}) p ↔ Provable T (imp L ⌜σ⌝ p) := by
+  apply provable_iff_provable_imp
+  · intro q hq
+    simpa [mem_deltaClass_singleton_iff] using hq
+  · intro q hq
+    simp [hq]
+  · simp
+
+section Deduction
+
+variable [L.DecidableEq]
+
+/-- The finite sequent consisting of the negations of the listed axioms.
+- [HP98, Section I.4(a)] -/
+noncomputable def negatedAxioms (l : List (Sentence L)) : Finset (Proposition L) :=
+  l.toFinset.image fun σ : Sentence L ↦ ∼(↑σ : Proposition L)
+
+/-- The internal deduction transform replaces every axiom leaf by an excluded-middle leaf and
+adjoins the negations of the finite list of axioms to every sequent.
+- [HP98, Section I.4(a)] -/
+theorem deduction (l : List (Sentence L)) {d : V} :
+    let _ : Theory.Δ₁ {p | p ∈ l} := Theory.Δ₁.ofList l
+    Derivation {p | p ∈ l} d →
+      ∃ d', Derivation (∅ : Theory L) d' ∧
+        fstIdx d' = fstIdx d ∪ (⌜negatedAxioms l⌝ : V) := by
+  let _ : Theory.Δ₁ {p | p ∈ l} := Theory.Δ₁.ofList l
+  dsimp only
+  intro hd
+  apply deductionAux (T := {p | p ∈ l}) (a := (⌜negatedAxioms l⌝ : V))
+  · exact LK2.Derivation.formulaSet_quote_finset _
+  · rw [LK2.Derivation.setShift_quote]
+    congr 1
+    ext p
+    have hshift (σ : Sentence L) :
+        Rewriting.shift (↑σ : Proposition L) = (↑σ : Proposition L) := by simp
+    simp [negatedAxioms, hshift]
+  · intro p hp
+    right
+    rw [mem_deltaClass_ofList_iff l p] at hp
+    obtain ⟨σ, hσ, rfl⟩ := hp
+    have hneg : neg L (⌜σ⌝ : V) = (⌜∼(↑σ : Proposition L)⌝ : V) := by
+      exact congrArg (fun q : Bootstrapping.Formula V L ↦ q.val)
+        (Semiformula.typedQuote_neg (V := V) (↑σ : Proposition L)).symm
+    rw [hneg]
+    exact (LK2.Derivation.Sequent.mem_quote_iff (V := V)).mpr
+      (show ∼(↑σ : Proposition L) ∈ negatedAxioms l by simp [negatedAxioms, hσ])
+  · exact hd
+
+/-- Provability from a finite list of axioms yields a pure derivation after adjoining their
+negations to the end sequent.
+- [HP98, Section I.4(a)] -/
+theorem provable_deduction (l : List (Sentence L)) {p : V} :
+    let _ : Theory.Δ₁ {q | q ∈ l} := Theory.Δ₁.ofList l
+    Provable {q | q ∈ l} p →
+      Derivable (∅ : Theory L) (insert p (⌜negatedAxioms l⌝ : V)) := by
+  let _ : Theory.Δ₁ {q | q ∈ l} := Theory.Δ₁.ofList l
+  dsimp only
+  rintro ⟨d, hd⟩
+  obtain ⟨d', hd', heq⟩ := deduction l hd.2
+  have heq' : fstIdx d' = insert p (⌜negatedAxioms l⌝ : V) := by
+    rw [heq, hd.1]
+    apply mem_ext
+    intro x
+    simp only [mem_cup_iff, mem_singleton_iff, mem_bitInsert_iff]
+  exact ⟨d', heq', hd'⟩
+
+end Deduction
+
+end Derivation
+
+variable {U : Theory L} [U.Δ₁]
+
+/-- If every axiom of `T` is provable from `U`, every sequent derivable from `T` is derivable from
+`U`. -/
+lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
+    {s : V} (hs : Derivable T s) : Derivable U s := by
+  obtain ⟨d, rfl, hd⟩ := hs
+  apply Derivation.induction1 𝚺 (P := fun d ↦ Derivable U (fstIdx d)) (by definability) hd
+  · intro s hs p hp hn
+    simpa using Derivable.em hs p hp hn
+  · intro s hs hv
+    simpa using Derivable.verum hs hv
+  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+    simpa using Derivable.and_m hpq (hdp.1 ▸ ihp) (hdq.1 ▸ ihq)
+  · intro s _ p q d hpq hd ih
+    simpa using Derivable.or_m hpq (hd.1 ▸ ih)
+  · intro s _ p d hp hd ih
+    simpa using Derivable.all_m hp (hd.1 ▸ ih)
+  · intro s _ p t d hp ht hd ih
+    simpa using Derivable.ex_m hp ht (hd.1 ▸ ih)
+  · intro s hs d hds _ ih
+    simpa using Derivable.wk hs hds ih
+  · rintro s _ d rfl _ ih
+    simpa using Derivable.shift ih
+  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂
+    simpa using Derivable.cut p (hd₁.1 ▸ ih₁) (hd₂.1 ▸ ih₂)
+  · intro s hs p hps hpT
+    simpa using Derivable.wk hs (by intro x hx; rwa [mem_singleton_iff.mp hx]) (h p hpT (hs p hps))
+
+end DeductionTheorem
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping
+
+namespace FFL.FirstOrder.Arithmetic
+
+/-- The formalized deduction theorem: `𝗜𝚺₁` proves that `ψ` is provable from `T ∪ {σ}` iff
+`σ → ψ` is provable from `T`. -/
+lemma provable_standardProvability_union_singleton_iff {T : ArithmeticTheory} [T.Δ₁]
+    (σ ψ : ArithmeticSentence) :
+    𝗜𝚺₁ ⊢ (T ∪ {σ}).standardProvability ψ 🡘 T.standardProvability (σ 🡒 ψ) :=
+  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
+    simp [models_iff, standardProvability_def, Sentence.quote_eq,
+      Bootstrapping.Derivation.provable_union_singleton_iff]
+
 end FFL.FirstOrder.Arithmetic
+
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open FFL.FirstOrder.Bounding (HierarchySymbol)
+
+section ProofByCases
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+open _root_.FFL.Entailment
+
+section union
+
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
+
+lemma tprovable_union_singleton (σ : Sentence L) : (T ∪ {σ}).internalize V ⊢ ⌜σ⌝ := by
+  have h₁ : T.internalize V ⊢ (⌜σ⌝ : Formula V L) 🡒 ⌜σ⌝ := by cl_prover
+  rw [tprovable_iff_provable, Semiformula.val_imp, ← Sentence.quote_eq] at h₁
+  exact tprovable_iff_provable.mpr <| (Derivation.provable_union_singleton_iff σ).mpr h₁
+
+end union
+
+section union_or
+
+variable {T : ArithmeticTheory} [T.Δ₁] {φ ψ : ArithmeticSentence}
+
+lemma provable_union_or {X : V} (h₁ : Provable (T ∪ {φ}) X) (h₂ : Provable (T ∪ {ψ} ∪ {∼φ}) X) :
+    Provable (T ∪ {φ ⋎ ψ}) X := by
+  rw [Derivation.provable_union_singleton_iff] at h₁ h₂ ⊢
+  rw [Derivation.provable_union_singleton_iff] at h₂
+  have hX : IsFormula ℒₒᵣ X := by
+    simpa [Bootstrapping.imp] using h₁.toDerivable.isFormulaSet
+  have h₁' : T.internalize V ⊢ (⌜φ⌝ : Formula V ℒₒᵣ) 🡒 ⟨X, hX⟩ := by
+    rwa [tprovable_iff_provable, Semiformula.val_imp, ← Sentence.quote_eq]
+  have h₂' : T.internalize V ⊢ (⌜ψ⌝ : Formula V ℒₒᵣ) 🡒 ∼⌜φ⌝ 🡒 ⟨X, hX⟩ := by
+    rwa [tprovable_iff_provable, Semiformula.val_imp, Semiformula.val_imp, Semiformula.val_neg,
+      ← Sentence.quote_eq, ← Sentence.quote_eq, ← quote_neg_sentence]
+  have h₃ : T.internalize V ⊢ (⌜φ⌝ : Formula V ℒₒᵣ) ⋎ ⌜ψ⌝ 🡒 ⟨X, hX⟩ := by
+    cl_prover [h₁', h₂']
+  rwa [tprovable_iff_provable, Semiformula.val_imp, Semiformula.val_or, ← Sentence.quote_eq,
+    ← Sentence.quote_eq, ← Sentence.quote_or] at h₃
+
+end union_or
+
+
+end ProofByCases
+
+section UniversalClosure
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+variable {T : Theory L} [T.Δ₁]
+
+/-- If the free instance of `p` follows from that of `q`, then `^∀ p` follows from `^∀ q`. -/
+private lemma Derivable.neg_all_all {p q : V} (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Derivable T (insert (neg L (free L q)) ({free L p} : V))) :
+    Derivable T (insert (neg L (^∀ q)) ({^∀ p} : V)) := by
+  have he : substs1 L ^&0 (neg L (Bootstrapping.shift L q)) = neg L (free L q) :=
+    substs_neg hq.shift (m := 0) (by simp)
+  rw [neg_all hq.isUFormula]
+  apply Derivable.all_m (p := p) (by simp)
+  apply Derivable.ex_m (p := neg L (Bootstrapping.shift L q)) (t := ^&0) ?_ (by simp)
+  · rw [he]
+    apply Derivable.wk ?_ ?_ h
+    · simp [hp, hq]
+    · intro x hx
+      grind [mem_bitInsert_iff, mem_singleton_iff]
+  · simp [shift_neg hq, shift_exs hq.neg.isUFormula]
+
+private lemma isSemitermVec_of_bvar_fvar {m i v : V} (hvl : len v = m)
+    (hv : ∀ x < m, (x < i → v.[x] = ^#x) ∧ (i ≤ x → v.[x] = ^&(x - i))) :
+    IsSemitermVec L m i v :=
+  IsSemitermVec.iff.mpr ⟨hvl, fun x hx ↦ by
+    rcases lt_or_ge x i with h | h
+    · simp [(hv x hx).1 h, h]
+    · simp [(hv x hx).2 h]⟩
+
+private lemma exists_vec_bvar_fvar (m i : V) :
+    ∃ v : V, len v = m ∧ ∀ x < m, (x < i → v.[x] = ^#x) ∧ (i ≤ x → v.[x] = ^&(x - i)) := by
+  obtain ⟨v, hvl, hv⟩ := sigmaOne_skolem_vec
+    (R := fun x y : V ↦ (x < i → y = ^#x) ∧ (i ≤ x → y = ^&(x - i))) (by definability) (l := m)
+    (fun x _ ↦ by
+      by_cases hx : x < i
+      · exact ⟨^#x, fun _ ↦ rfl, fun h ↦ absurd hx (not_lt.mpr h)⟩
+      · exact ⟨^&(x - i), fun h ↦ absurd h hx, fun _ ↦ rfl⟩)
+  exact ⟨v, hvl, hv⟩
+
+/-- Opening the outermost quantifier of `qqAlls (subst L v' r) i`, where `v'` keeps the innermost
+`i + 1` bound variables of `r` and replaces the others by free variables, with the eigenvariable
+`^&0`. -/
+private lemma free_qqAlls_subst {m i v v' r : V} (hr : L.IsSemisentence m r) (hvl : len v = m)
+    (hv : ∀ x < m, (x < i → v.[x] = ^#x) ∧ (i ≤ x → v.[x] = ^&(x - i))) (hv'l : len v' = m)
+    (hv' : ∀ x < m, (x < i + 1 → v'.[x] = ^#x) ∧ (i + 1 ≤ x → v'.[x] = ^&(x - (i + 1)))) :
+    free L (qqAlls (subst L v' r) i) = qqAlls (subst L v r) i := by
+  have hv's : IsSemitermVec L m (i + 1) v' := isSemitermVec_of_bvar_fvar hv'l hv'
+  obtain ⟨u, hul, hu₁, hu₂⟩ := exists_vec_bvar_term i (^&0 : V)
+  have hus : IsSemitermVec L (i + 1) i u := IsSemitermVec.iff.mpr ⟨hul, fun x hx ↦ by
+    rcases lt_or_eq_of_le (lt_succ_iff_le.mp hx) with h | rfl
+    · simp [hu₁ x h, h]
+    · simp [hu₂]⟩
+  rw [free_qqAlls (hr.isSemiformula.subst hv's).isUFormula hul hu₁ hu₂,
+    shift_substs hr.isSemiformula hv's, hr.shift_eq,
+    substs_substs hr.isSemiformula hus hv's.termShiftVec]
+  congr 2
+  apply nth_ext' m (by simp [hv's.termShiftVec.isUTerm]) hvl
+  intro x hx
+  rw [nth_termSubstVec hv's.termShiftVec.isUTerm hx, nth_termShiftVec hv's.isUTerm hx]
+  rcases lt_trichotomy x i with hxi | rfl | hxi
+  · rw [(hv' x hx).1 (lt_trans hxi (by simp)), termShift_bvar, termSubst_bvar, hu₁ x hxi,
+      (hv x hx).1 hxi]
+  · rw [(hv' x hx).1 (by simp), termShift_bvar, termSubst_bvar, hu₂, (hv x hx).2 le_rfl,
+      tsub_self]
+  · obtain ⟨j, rfl⟩ := exists_add_of_le (succ_le_iff_lt.mpr hxi)
+    rw [(hv' _ hx).2 (by simp), termShift_fvar, termSubst_fvar, (hv _ hx).2 (by simp)]
+    congr 1
+    rw [add_tsub_cancel_left, add_assoc, add_tsub_cancel_left, add_comm]
+
+/-- If `p` follows from `q` once their `m` bound variables are replaced by the free variables
+`^&0, …, ^&(m - 1)`, then `qqAlls p m` follows from `qqAlls q m`. -/
+theorem Derivable.neg_qqAlls_qqAlls {m p q : V} (hp : L.IsSemisentence m p)
+    (hq : L.IsSemisentence m q)
+    (h : Derivable T (insert (neg L (subst L (fvarVec m) q)) ({subst L (fvarVec m) p} : V))) :
+    Derivable T (insert (neg L (qqAlls q m)) ({qqAlls p m} : V)) := by
+  suffices ∀ i ≤ m, ∃ v, (len v = m ∧ ∀ x < m, (x < i → v.[x] = ^#x) ∧ (i ≤ x → v.[x] = ^&(x - i)))
+      ∧ Derivable T (insert (neg L (qqAlls (subst L v q) i)) ({qqAlls (subst L v p) i} : V)) by
+    obtain ⟨v, ⟨hvl, hv⟩, hd⟩ := this m le_rfl
+    have hvm : IsSemitermVec L m m v := isSemitermVec_of_bvar_fvar hvl hv
+    rwa [subst_eq_self hp.isSemiformula hvm fun x hx ↦ (hv x hx).1 hx,
+      subst_eq_self hq.isSemiformula hvm fun x hx ↦ (hv x hx).1 hx] at hd
+  intro i
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    intro _
+    exact ⟨fvarVec m, ⟨len_fvarVec m, fun x hx ↦ ⟨by simp, fun _ ↦ by simp [nth_fvarVec m x hx]⟩⟩,
+      by simpa using h⟩
+  case succ i ih =>
+    intro hi
+    obtain ⟨v, ⟨hvl, hv⟩, hd⟩ := ih (le_trans (by simp) hi)
+    obtain ⟨v', hv'l, hv'⟩ := exists_vec_bvar_fvar m (i + 1)
+    have hv's : IsSemitermVec L m (i + 1) v' := isSemitermVec_of_bvar_fvar hv'l hv'
+    have hs (r : V) (hr : IsSemiformula L m r) : IsSemiformula L 1 (qqAlls (subst L v' r) i) :=
+      IsSemiformula.qqAlls (by simpa [add_comm] using hr.subst hv's)
+    refine ⟨v', ⟨hv'l, hv'⟩, ?_⟩
+    rw [qqAlls_succ, qqAlls_succ]
+    apply Derivable.neg_all_all (hs p hp.isSemiformula) (hs q hq.isSemiformula)
+    rwa [free_qqAlls_subst hp hvl hv hv'l hv', free_qqAlls_subst hq hvl hv hv'l hv']
+
+/-- If `p` is provable once its `m` bound variables are replaced by the free variables
+`^&0, …, ^&(m - 1)`, then `qqAlls p m` is provable. -/
+theorem Provable.qqAlls_of_subst_fvarVec {m p : V} (hp : L.IsSemisentence m p)
+    (h : Provable T (subst L (fvarVec m) p)) : Provable T (qqAlls p m) := by
+  suffices ∀ i ≤ m, ∃ v, (len v = m ∧ ∀ x < m, (x < i → v.[x] = ^#x) ∧ (i ≤ x → v.[x] = ^&(x - i)))
+      ∧ Provable T (qqAlls (subst L v p) i) by
+    obtain ⟨v, ⟨hvl, hv⟩, hd⟩ := this m le_rfl
+    have hvm : IsSemitermVec L m m v := isSemitermVec_of_bvar_fvar hvl hv
+    rwa [subst_eq_self hp.isSemiformula hvm fun x hx ↦ (hv x hx).1 hx] at hd
+  intro i
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    intro _
+    exact ⟨fvarVec m, ⟨len_fvarVec m, fun x hx ↦ ⟨by simp, fun _ ↦ by simp [nth_fvarVec m x hx]⟩⟩,
+      by simpa using h⟩
+  case succ i ih =>
+    intro hi
+    obtain ⟨v, ⟨hvl, hv⟩, hd⟩ := ih (le_trans (by simp) hi)
+    obtain ⟨v', hv'l, hv'⟩ := exists_vec_bvar_fvar m (i + 1)
+    have hv's : IsSemitermVec L m (i + 1) v' := isSemitermVec_of_bvar_fvar hv'l hv'
+    use v'
+    and_intros
+    · exact hv'l
+    · exact hv'
+    rw [qqAlls_succ]
+    apply Derivable.toProvable
+    apply Derivable.all <| IsSemiformula.qqAlls <| by
+      simpa [add_comm] using hp.isSemiformula.subst hv's
+    rw [free_qqAlls_subst hp hvl hv hv'l hv']
+    simpa using hd.toDerivable
+
+end UniversalClosure
+
+section Provable
+open FirstOrder
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : ArithmeticTheory} [T.Δ₁]
+  {k m n : ℕ} {φ : ArithmeticSemisentence k}
+
+section modus_ponens
+
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
+
+/-- Modus ponens for internal provability of arbitrary codes, not necessarily quotes of standard
+propositions. -/
+lemma provable_of_provable_imp_of_provable {a b : V}
+    (hab : Provable T (imp L a b)) (ha : Provable T a) : Provable T b := by
+  have hab' : IsFormula L (imp L a b) := by simpa using hab.toDerivable.isFormulaSet
+  have ha' : IsFormula L a := by simpa using ha.toDerivable.isFormulaSet
+  have hb' : IsFormula L b := (IsSemiformula.imp.mp hab').2
+  set φ : Formula V L := ⟨a, ha'⟩
+  set ψ : Formula V L := ⟨b, hb'⟩
+  have hφψ : T.internalize V ⊢ φ 🡒 ψ := tprovable_iff_provable.mpr (by simpa [φ, ψ] using hab)
+  have hφ : T.internalize V ⊢ φ := tprovable_iff_provable.mpr (by simpa [φ] using ha)
+  simpa [φ, ψ] using tprovable_iff_provable.mp (hφψ ⨀ hφ)
+
+lemma provable_qqVerums (k : V) : Provable T (qqVerums k) := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable]
+    simp
+  case succ k ih =>
+    rw [← Semiformula.val_verums (L := L) (n := 0), ← tprovable_iff_provable] at ih ⊢
+    simpa using Entailment.K_intro Entailment.verum ih
+
+/-- An instance of a conjunction internally implies the same instance of each conjunct. -/
+lemma provable_imp_subst_qqConj_nth {n w : V} (hw : IsSemitermVec L n 0 w) (ps : V)
+    (hps : ∀ i < len ps, IsSemiformula L n ps.[i]) :
+    ∀ i < len ps, Provable T (imp L (subst L w (^⋀ ps)) (subst L w ps.[i])) := by
+  revert hps
+  induction ps using adjoin_ISigma1.sigma1_succ_induction
+  · definability
+  case nil => simp
+  case adjoin p ps ih =>
+    intro hps i hi
+    have h₁ : IsSemiformula L n p := by simpa using hps 0 (by simp)
+    have h₂ : ∀ i < len ps, IsSemiformula L n ps.[i] := by
+      intro i hi
+      simpa using hps (i + 1) (by simpa using hi)
+    have h₃ := qqConj_semiformula.mpr h₂
+    let P : Formula V L := ⟨subst L w p, h₁.subst hw⟩
+    let Q : Formula V L := ⟨subst L w (^⋀ ps), h₃.subst hw⟩
+    have e : subst L w (^⋀ (p ∷ ps)) = (P ⋏ Q).val := by
+      rw [qqConj_cons, substs_and h₁.isUFormula h₃.isUFormula]; rfl
+    rw [e]
+    rcases zero_or_succ i with rfl | ⟨i, rfl⟩
+    · have h : T.internalize V ⊢ P ⋏ Q 🡒 P := by cl_prover
+      simpa using tprovable_iff_provable.mp h
+    · have hi' : i < len ps := by simpa using hi
+      let R : Formula V L := ⟨subst L w ps.[i], (h₂ i hi').subst hw⟩
+      have hQR : T.internalize V ⊢ Q 🡒 R := tprovable_iff_provable.mpr (by simpa using ih h₂ i hi')
+      have h : T.internalize V ⊢ P ⋏ Q 🡒 R := by cl_prover [hQR]
+      simpa using tprovable_iff_provable.mp h
+
+/-- If a closed instance of `θ` is refutable, so is the instance of `^∀ θ`. -/
+lemma provable_neg_subst_qqAll {k w t θ : V} (hθ : L.IsSemisentence (k + 1) θ)
+    (hw : IsSemitermVec L k 0 w) (ht : IsSemiterm L 0 t)
+    (h : Provable T (neg L (subst L (t ∷ w) θ))) : Provable T (neg L (subst L w (^∀ θ))) := by
+  have hq : IsSemiformula L 1 (subst L (qVec L w) θ) := by
+    simpa using hθ.isSemiformula.subst hw.qVec
+  rw [substs_all hθ.isSemiformula.isUFormula, neg_all hq.isUFormula]
+  apply Derivable.toProvable
+  apply Derivable.exs hq.neg ht
+  rw [substs1, substs_neg hq (m := 0) (by simpa using ht), ← substs1,
+    substs1_subst_qVec hw hθ.isSemiformula ht]
+  exact h.toDerivable
+
+end modus_ponens
+
+section specialize
+
+open Bootstrapping.Arithmetic
+
+@[simp]
+lemma substNumerals_quote_of_isEmpty (σ : ArithmeticSentence) (v : Fin 0 → V) :
+    substNumerals (⌜σ⌝ : V) v = ⌜σ⌝ := by
+  simpa [Matrix.empty_eq] using substNumerals_app_quote (V := V) σ ![]
+
+/-- Instantiating an internally-provable instance by numerals of `∀¹ φ` at one more numeral. -/
+lemma provable_substNumerals_of_provable_substNumerals_all {m : ℕ}
+    (φ : ArithmeticSemisentence (m + 1)) {v : Fin m → V}
+    (h : Provable T (substNumerals (⌜∀¹ φ⌝ : V) v)) (x : V) :
+    Provable T (substNumerals (⌜φ⌝ : V) (x :> v)) := by
+  let w : V := matrixToVec fun i ↦ numeral (v i)
+  have hw : IsSemitermVec ℒₒᵣ (m : V) 0 w :=
+    SemitermVec.isSemitermVec (V := V) (L := ℒₒᵣ) (k := m) (n := 0) fun i ↦ 𝕹 (v i)
+  have hφ : IsSemiformula ℒₒᵣ (m + 1 : V) (⌜φ⌝ : V) := by
+    simpa using Sentence.quote_isSemiformula (V := V) φ
+  let ψ : Semiformula V ℒₒᵣ 1 :=
+    ⟨subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝, by simpa using hφ.subst hw.qVec⟩
+  have h₁ : T.internalize V ⊢ ∀¹ ψ :=
+    tprovable_iff_provable.mpr (by simpa [ψ, w, substNumerals] using h)
+  have h₂ : Provable T (subst ℒₒᵣ (numeral x ∷ 0) (subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝)) :=
+    tprovable_iff_provable.mp (TProof.specialize! h₁ (𝕹 x))
+  have e : subst ℒₒᵣ (numeral x ∷ 0) (subst ℒₒᵣ (qVec ℒₒᵣ w) ⌜φ⌝) =
+      subst ℒₒᵣ (numeral x ∷ w) ⌜φ⌝ := substs1_subst_qVec hw hφ (t := numeral x) (by simp)
+  simpa [e, w, substNumerals, Matrix.vecHead, Matrix.vecTail, Function.comp_def] using h₂
+
+/-- Instantiating an internally-provable universal closure at numerals. -/
+lemma provable_substNumerals_of_provable_allClosure (φ : ArithmeticSemisentence k)
+    (h : Provable T (⌜∀¹* φ⌝ : V)) (v : Fin k → V) : Provable T (substNumerals (⌜φ⌝ : V) v) := by
+  induction k with
+  | zero => simpa using h
+  | succ k ih =>
+    rw [← Matrix.cons_head_tail v]
+    exact provable_substNumerals_of_provable_substNumerals_all φ (ih (∀¹ φ) h _) _
+
+variable [𝗜𝚺₁ ⪯ T]
+
+/-- A theorem of `𝗜𝚺₁`, given by its truth in every model, is internally provable at every
+vector of terms. -/
+lemma tprovable_subst_of_models
+    (h : ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin k → W), W ⊧/e φ)
+    (w : SemitermVec V ℒₒᵣ k 0) :
+    T.internalize V ⊢ (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst w :=
+  tprovable_subst_of_allClosure T w <| internal_provable_of_outer_provable <|
+    Entailment.WeakerThan.pbl <| complete 𝗜𝚺₁ _ fun W _ _ ↦ by simpa [models_iff] using h W
+
+/-- A theorem of `𝗜𝚺₁`, given by its truth in every model, is internally provable at numerals. -/
+lemma tprovable_subst_numeral_of_models
+    (h : ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin k → W), W ⊧/e φ)
+    (w : Fin k → V) :
+    T.internalize V ⊢ (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst (fun i ↦ 𝕹 (w i)) :=
+  tprovable_subst_of_allClosure T _ <| internal_provable_of_outer_provable <|
+    Entailment.WeakerThan.pbl <| complete 𝗜𝚺₁ _ fun W _ _ ↦ by simpa [models_iff] using h W
+
+/-- A `𝚺ᴬ₁` formula true at `w` is internally provable at the numerals of `w`. -/
+lemma tprovable_subst_numeral_of_sigma1 (φ : 𝚺ᴬ₁.Semisentence k) {w : Fin k → V}
+    (h : V ⊧/w φ.val) :
+    T.internalize V ⊢ (⌜φ.val⌝ : Semiformula V ℒₒᵣ k).subst (fun i ↦ 𝕹 (w i)) :=
+  bold_sigma_one_complete T φ.sigma_prop h
+
+end specialize
+
+section induction
+
+open Bootstrapping.Arithmetic
+
+variable [𝗣𝗔⁻ ⪯ T]
+
+lemma substNumerals_eq_subst (φ : ArithmeticSemisentence k) (v : Fin k → V) :
+    substNumerals (⌜φ⌝ : V) v =
+      ((⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ (𝕹 (v i) : Term V ℒₒᵣ)).val := by
+  simp [substNumerals, Sentence.quote_eq]
+  rfl
+
+lemma typed_quote_shift (σ : ArithmeticSemisentence n) :
+    (⌜σ⌝ : Semiformula V ℒₒᵣ n).shift = ⌜σ⌝ := by
+  ext;
+  change shift ℒₒᵣ (⌜σ⌝ : V) = ⌜σ⌝;
+  rw [Sentence.quote_def, ← Semiformula.quote_shift];
+  simp [Rewriting.shift, Rewriting.emb, ← TransitiveRewriting.comp_app]
+
+lemma typed_quote_rew_subst {j : ℕ} (φ : ArithmeticSemisentence k)
+    (w : Fin k → ArithmeticSemiterm Empty j) :
+    (⌜Rew.subst w ▹ φ⌝ : Semiformula V ℒₒᵣ j) =
+      (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ ⌜(Rew.emb (w i) : SyntacticSemiterm ℒₒᵣ j)⌝ := by
+  simp [Sentence.typed_quote_def, Rewriting.emb_subst_eq_subst_emb]
+
+/-- If `T` proves the base case `∀ p⃗, φ(0, p⃗)` and the induction step
+`∀ x p⃗, φ(x, p⃗) 🡒 φ(x + 1, p⃗)`, then every instance of `φ` by numerals is internally provable. -/
+lemma provable_substNumerals_of_provable_zero_of_provable_succ {m : ℕ}
+    (φ : ArithmeticSemisentence (m + 1)) (h₀ : T ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ φ))
+    (hs : T ⊢ ∀¹* (φ 🡒 Rew.subst (‘#0 + 1’ :> fun i ↦ #i.succ) ▹ φ)) (x : V) (p : Fin m → V) :
+    Provable T (substNumerals (⌜φ⌝ : V) (x :> p)) := by
+  let Φ : Semiformula V ℒₒᵣ 1 :=
+    (⌜φ⌝ : Semiformula V ℒₒᵣ (m + 1)).subst (Semiterm.bvar 0 :> fun i ↦ 𝕹 (p i))
+  have hΦ (t : Term V ℒₒᵣ) :
+      Φ.subst ![t] = (⌜φ⌝ : Semiformula V ℒₒᵣ (m + 1)).subst (t :> fun i ↦ 𝕹 (p i)) := by
+    unfold Φ
+    rw [Semiformula.substs_substs]
+    congr 1
+    funext i
+    cases i using Fin.cases <;> simp
+  have hnum (y : V) : substNumeral Φ.val y = (Φ.subst ![(𝕹 y : Term V ℒₒᵣ)]).val := by
+    simp [substNumeral]
+  have key (y : V) : substNumerals (⌜φ⌝ : V) (y :> p) = substNumeral Φ.val y := by
+    rw [substNumerals_eq_subst, hnum, hΦ]
+    congr 2
+    funext i
+    cases i using Fin.cases <;> simp
+  rw [key]
+  induction x using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    have h :=
+      provable_substNumerals_of_provable_allClosure _ (internalize_provability (V := V) h₀) p
+    rw [substNumerals_eq_subst, typed_quote_rew_subst, Semiformula.substs_substs] at h
+    rw [hnum, hΦ]
+    convert h using 3
+    funext i
+    cases i using Fin.cases <;> simp
+  case succ y ih =>
+    have h := provable_substNumerals_of_provable_allClosure _ (internalize_provability (V := V) hs)
+      (y :> p)
+    rw [substNumerals_eq_subst] at h
+    have h₁ : T.internalize V ⊢ Φ.subst ![(𝕹 y : Term V ℒₒᵣ)] 🡒 Φ.subst ![𝕹 y + 𝕹 1] := by
+      apply tprovable_iff_provable.mpr
+      convert h using 2
+      rw [hΦ, hΦ, LCWQIsoGödelQuote.imply, Semiformula.substs_imp, typed_quote_rew_subst,
+        Semiformula.substs_substs]
+      congr 2 <;> funext i <;> cases i using Fin.cases <;> simp
+    have h₂ : T.internalize V ⊢ Φ.subst ![(𝕹 y : Term V ℒₒᵣ)] :=
+      tprovable_iff_provable.mpr (by simpa [hnum] using ih)
+    have h₃ := Arithmetic.replace T Φ (𝕹 y + 𝕹 1) (𝕹 (y + 1)) ⨀ Arithmetic.numeral_add T y 1 ⨀
+      (h₁ ⨀ h₂)
+    simpa [hnum] using tprovable_iff_provable.mp h₃
+
+end induction
+
+open FFL.Entailment Bootstrapping.Arithmetic
+
+/-- If `T` proves `∀ x⃗, φ(x⃗) 🡒 ψ(x⃗)`, then the instance of `ψ` by the numerals of `v` is
+internally provable whenever that of `φ` is. -/
+lemma provable_substNumerals_of_provable_imp {φ ψ : ArithmeticSemisentence k}
+    (h : T ⊢ ∀¹* (φ 🡒 ψ)) {v : Fin k → V} (hφ : Provable T (substNumerals (⌜φ⌝ : V) v)) :
+    Provable T (substNumerals (⌜ψ⌝ : V) v) := by
+  have h₁ := tprovable_subst_of_allClosure T (fun i ↦ 𝕹 (v i))
+    (internal_provable_of_outer_provable h)
+  rw [LCWQIsoGödelQuote.imply, Semiformula.substs_imp] at h₁
+  rw [substNumerals_eq_subst] at hφ ⊢
+  exact tprovable_iff_provable.mp (h₁ ⨀ tprovable_iff_provable.mpr hφ)
+
+/-- `∀¹ (∀u < #0 + 1, A u ⋎ ∀x < #0 + 1, B x)`. -/
+noncomputable abbrev allBallOrBall (A B : Semiformula V ℒₒᵣ 1) : Formula V ℒₒᵣ :=
+  ∀¹ ((A.subst ![Semiterm.bvar 0]).ball (Semiterm.bvar 0 + 𝕹 1) ⋎
+    (B.subst ![Semiterm.bvar 0]).ball (Semiterm.bvar 0 + 𝕹 1))
+
+lemma shift_allBallOrBall {A B : Semiformula V ℒₒᵣ 1} (hA : A.shift = A) (hB : B.shift = B) :
+    (allBallOrBall A B).shift = allBallOrBall A B := by
+  simp [Semiformula.shift_substs, hA, hB]
+
+lemma tprovable_ball_imp (φ : Semiformula V ℒₒᵣ 1) (t u : Term V ℒₒᵣ) :
+    T.internalize V ⊢ φ.ball t 🡒 Semiterm.notLessThan u t ⋎ φ.subst ![u] := by
+  have := TProof.all_imp_subst (T := T)
+    (Semiterm.notLessThan (Semiterm.bvar 0) t.bShift ⋎ φ) u;
+  simpa [Semiformula.ball] using this
+
+lemma tprovable_allBallOrBall_imp_subst (A B : Semiformula V ℒₒᵣ 1) (w : Term V ℒₒᵣ) :
+    T.internalize V ⊢ allBallOrBall A B 🡒 A.ball (w + 𝕹 1) ⋎ B.ball (w + 𝕹 1) := by
+  have := TProof.all_imp_subst (T := T)
+    ((A.subst ![Semiterm.bvar 0]).ball (Semiterm.bvar 0 + 𝕹 1) ⋎
+      (B.subst ![Semiterm.bvar 0]).ball (Semiterm.bvar 0 + 𝕹 1)) w;
+  simpa [Semiformula.substs_substs, SemitermVec.q] using this
+
+lemma tprovable_all_or_all_imp_allBallOrBall (A B : Semiformula V ℒₒᵣ 1) :
+    T.internalize V ⊢ (∀¹ A) ⋎ (∀¹ B) 🡒 allBallOrBall A B := by
+  have e (φ : Semiformula V ℒₒᵣ 1) :
+      (((Semiterm.bvar 0 : Semiterm V ℒₒᵣ 1) <' Semiterm.fvar 0 + 𝕹 1) 🡒 φ) =
+        (Semiterm.notLessThan (Semiterm.bvar 0 : Semiterm V ℒₒᵣ 1) (Semiterm.fvar 0 + 𝕹 1) ⋎
+          φ) := by
+    simp [Semiformula.imp_def];
+  have hA := tprovable_all_imp_all (T := T)
+    ((Semiterm.bvar 0 : Semiterm V ℒₒᵣ 1) <' Semiterm.fvar 0 + 𝕹 1) A.shift;
+  have hB := tprovable_all_imp_all (T := T)
+    ((Semiterm.bvar 0 : Semiterm V ℒₒᵣ 1) <' Semiterm.fvar 0 + 𝕹 1) B.shift;
+  rw [e] at hA hB;
+  apply TProof.generalize_imp;
+  suffices T.internalize V ⊢ (∀¹ A.shift) ⋎ (∀¹ B.shift) 🡒
+      (∀¹ (Semiterm.notLessThan (Semiterm.bvar 0) (Semiterm.fvar 0 + 𝕹 1) ⋎ A.shift)) ⋎
+        (∀¹ (Semiterm.notLessThan (Semiterm.bvar 0) (Semiterm.fvar 0 + 𝕹 1) ⋎ B.shift)) by
+    simpa [Semiformula.free, Semiformula.ball, Semiformula.shift_substs,
+      Semiformula.substs_substs, SemitermVec.q] using this;
+  cl_prover [hA, hB]
+
+variable [𝗜𝚺₁ ⪯ T]
+
+lemma tprovable_lt_add_add_one (t u : Term V ℒₒᵣ) : T.internalize V ⊢ t <' t + u + 𝕹 1 := by
+  have h : T ⊢ (“∀ x y, x < x + y + 1” : ArithmeticSentence) :=
+    complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
+      have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hM;
+      simpa [models_iff] using fun x y : M ↦ lt_succ_iff_le.mpr (le_self_add (a := x) (b := y));
+  have h' : T.internalize V ⊢ ∀¹ ∀¹ ((Semiterm.bvar 1 : Semiterm V ℒₒᵣ 2) <'
+      Semiterm.bvar 1 + Semiterm.bvar 0 + 𝕹 1) := by
+    simpa using internal_provable_of_outer_provable (V := V) h;
+  simpa using TProof.specialize₂! h' u t
+
+lemma tprovable_lt_add_add_one' (t u : Term V ℒₒᵣ) : T.internalize V ⊢ u <' t + u + 𝕹 1 := by
+  have h : T ⊢ (“∀ x y, y < x + y + 1” : ArithmeticSentence) :=
+    complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
+      have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hM;
+      simpa [models_iff] using fun x y : M ↦ lt_add_self_add_one y x;
+  have h' : T.internalize V ⊢ ∀¹ ∀¹ ((Semiterm.bvar 0 : Semiterm V ℒₒᵣ 2) <'
+      Semiterm.bvar 1 + Semiterm.bvar 0 + 𝕹 1) := by
+    simpa using internal_provable_of_outer_provable (V := V) h;
+  simpa using TProof.specialize₂! h' u t
+
+lemma tprovable_allBallOrBall_imp {A B : Semiformula V ℒₒᵣ 1} (hA : A.shift = A)
+    (hB : B.shift = B) : T.internalize V ⊢ allBallOrBall A B 🡒 (∀¹ A) ⋎ (∀¹ B) := by
+  have hHs := shift_allBallOrBall hA hB;
+  have key : T.internalize V ⊢ ∃¹ (∼A) 🡒 allBallOrBall A B 🡒 ∀¹ B := by
+    apply TProof.exs_imp_of_free;
+    rw [Semiformula.shift_imp, hHs, Semiformula.shift_all, hB];
+    suffices T.internalize V ⊢ (∼A).free ⋏ allBallOrBall A B 🡒 ∀¹ B by cl_prover [this];
+    apply TProof.generalize_imp;
+    suffices T.internalize V ⊢ ∼(A.subst ![Semiterm.fvar 1]) ⋏ allBallOrBall A B 🡒
+        B.subst ![Semiterm.fvar 0] by
+      simpa [Semiformula.free, Semiformula.shift_substs, hA, hB, hHs] using this;
+    have h₁ := tprovable_allBallOrBall_imp_subst (T := T) A B
+      (Semiterm.fvar 1 + Semiterm.fvar 0);
+    have h₂ := tprovable_ball_imp (T := T) A
+      (Semiterm.fvar 1 + Semiterm.fvar 0 + 𝕹 1) (Semiterm.fvar 1);
+    have h₃ := tprovable_ball_imp (T := T) B
+      (Semiterm.fvar 1 + Semiterm.fvar 0 + 𝕹 1) (Semiterm.fvar 0);
+    have h₄ : T.internalize V ⊢ ∼(Semiterm.notLessThan (Semiterm.fvar 1)
+        (Semiterm.fvar 1 + Semiterm.fvar 0 + 𝕹 1)) := by
+      simpa using tprovable_lt_add_add_one (T := T) (Semiterm.fvar 1) (Semiterm.fvar 0);
+    have h₅ : T.internalize V ⊢ ∼(Semiterm.notLessThan (Semiterm.fvar 0)
+        (Semiterm.fvar 1 + Semiterm.fvar 0 + 𝕹 1)) := by
+      simpa using tprovable_lt_add_add_one' (T := T) (Semiterm.fvar 1) (Semiterm.fvar 0);
+    cl_prover [h₁, h₂, h₃, h₄, h₅];
+  have key' : T.internalize V ⊢ ∼(∀¹ A) 🡒 allBallOrBall A B 🡒 ∀¹ B := by simpa using key;
+  cl_prover [key']
+
+end Provable
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping

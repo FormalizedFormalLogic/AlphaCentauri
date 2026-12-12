@@ -1,19 +1,21 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PairingAssignment
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
+
 /-!
-# The internal T-schema
+# The internal T-schema and the provability formula
 -/
 
 @[expose] public section
 
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
+
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-namespace FFL.FirstOrder.Arithmetic
-namespace Bootstrapping
-
+section InternalTSchema
 open FirstOrder FFL.Entailment Bootstrapping.Arithmetic
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n m : ℕ}
@@ -1151,5 +1153,362 @@ theorem tprovable_iff_partialTrue (φ : Formula V ℒₒᵣ) (hφ : IsPrenexHier
   rw [hφΘ, e₃];
   cl_prover [h₁, h₂, h₃]
 
+end InternalTSchema
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping
+
+namespace FFL.FirstOrder.Arithmetic
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+noncomputable def prenexSatDef : Polarity → ℕ → ArithmeticSemisentence 2
+  | _, 0 => psatDef.val
+  | 𝚺, n + 1 => “a p. ∃ x, !(prenexSatDef 𝚷 n) ((x + a) * (x + a) + a + 1) p”
+  | 𝚷, n + 1 => “a p. ∀ x, !(prenexSatDef 𝚺 n) ((x + a) * (x + a) + a + 1) p”
+
+open Bootstrapping in
+noncomputable def prenexSatPiOneDef : ArithmeticSemisentence 2 :=
+  “a p. ∀ x, ∀ s, !decGraph s ((x + a) * (x + a) + a + 1) → !boundedSatisfied.pi s p”
+
+section
+
+open Bootstrapping
+
+variable {W : Type} [ORingStructure W]
+
+@[simp]
+lemma eval_prenexSatDef_zero [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (Γ : Polarity) (e : Fin 2 → W) :
+    W ⊧/e (prenexSatDef Γ 0) ↔ BoundedSatisfied (dec (e 0)) (e 1) := by
+  simp [prenexSatDef]
+
+@[simp]
+lemma eval_prenexSatDef_sigma (n : ℕ) (e : Fin 2 → W) :
+    W ⊧/e (prenexSatDef .sigma (n + 1)) ↔
+      ∃ x, W ⊧/![(x + e 0) * (x + e 0) + e 0 + 1, e 1] (prenexSatDef .pi n) := by
+  simp [prenexSatDef]
+
+@[simp]
+lemma eval_prenexSatDef_pi (n : ℕ) (e : Fin 2 → W) :
+    W ⊧/e (prenexSatDef .pi (n + 1)) ↔
+      ∀ x, W ⊧/![(x + e 0) * (x + e 0) + e 0 + 1, e 1] (prenexSatDef .sigma n) := by
+  simp [prenexSatDef]
+
+lemma eval_prenexSatPiOneDef [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin 2 → W) :
+    W ⊧/e prenexSatPiOneDef ↔ W ⊧/e (prenexSatDef .pi 1) := by
+  rw [show (1 : ℕ) = 0 + 1 from rfl, eval_prenexSatDef_pi]
+  simp [prenexSatPiOneDef]
+
+end
+
+lemma exists_prenex_eval_iff_prenexSatDef :
+    ∀ (Γ : Polarity) (n : ℕ), ∃ G : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 2,
+      ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin 2 → W),
+        W ⊧/e G.val ↔ W ⊧/e (prenexSatDef Γ (n + 1))
+  | .sigma, 0 => by
+    obtain ⟨G, hG⟩ := exists_prenex_of_hierarchy 𝗜𝚺₁ (Γ := 𝚺) (s := 1) (φ := prenexSatDef .sigma 1)
+      (by simp [prenexSatDef]);
+    use (discharger := skip) G;
+    intro W _ _ e;
+    have := models_of_provable (M := W) inferInstance hG;
+    have h := (Semiformula.eval_allClosure (b := ![]) (f := Empty.elim)).mp this e;
+    rw [LogicalConnective.HomClass.map_iff] at h;
+    exact Iff.intro h.2 h.1
+  | .pi, 0 => by
+    obtain ⟨G, hG⟩ := exists_prenex_of_hierarchy 𝗜𝚺₁ (Γ := 𝚷) (s := 1) (φ := prenexSatPiOneDef)
+      (by simp [prenexSatPiOneDef]);
+    use (discharger := skip) G;
+    intro W _ _ e;
+    have := models_of_provable (M := W) inferInstance hG;
+    have h := (Semiformula.eval_allClosure (b := ![]) (f := Empty.elim)).mp this e;
+    rw [LogicalConnective.HomClass.map_iff] at h;
+    exact (Iff.intro h.2 h.1).trans (eval_prenexSatPiOneDef e)
+  | .sigma, n + 1 => by
+    obtain ⟨G, hG⟩ := exists_prenex_eval_iff_prenexSatDef .pi n;
+    use (discharger := skip) (G.rew (Rew.subst ![‘(#0 + #1) * (#0 + #1) + #1 + 1’, #2])).sigma;
+    intro W _ _ e;
+    rw [eval_prenexSatDef_sigma, Bounding.Prenex.val_sigma, Bounding.Prenex.val_rew,
+      Semiformula.eval_ex]
+    apply exists_congr
+    intro x
+    rw [Semiformula.eval_rew, ← hG]
+    apply iff_of_eq
+    congr 2
+    funext i
+    cases i using Fin.cases <;> simp
+  | .pi, n + 1 => by
+    obtain ⟨G, hG⟩ := exists_prenex_eval_iff_prenexSatDef .sigma n;
+    use (discharger := skip) (G.rew (Rew.subst ![‘(#0 + #1) * (#0 + #1) + #1 + 1’, #2])).pi;
+    intro W _ _ e;
+    rw [eval_prenexSatDef_pi, Bounding.Prenex.val_pi, Bounding.Prenex.val_rew,
+      Semiformula.eval_all]
+    apply forall_congr'
+    intro x
+    rw [Semiformula.eval_rew, ← hG]
+    apply iff_of_eq
+    congr 2
+    funext i
+    cases i using Fin.cases <;> simp
+
+lemma exists_prenex_eval_iff_or_prenexSatDef (Γ : Polarity) (n : ℕ) :
+    ∃ F : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 3,
+      ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin 3 → W),
+        W ⊧/e (((Rew.subst ![#2, #0] ▹ prenexSatDef Γ (n + 1)) ⋎
+          (Rew.subst ![#2, #1] ▹ prenexSatDef Γ (n + 1))) 🡘 F.val) := by
+  obtain ⟨G, hG⟩ := exists_prenex_eval_iff_prenexSatDef Γ n;
+  use (discharger := skip)
+    Bounding.Prenex.pairOr (G.rew (Rew.subst ![#2, #0])) (G.rew (Rew.subst ![#2, #1]));
+  intro W _ _ e;
+  have hG' (b : Fin 2 → W) (f : Empty → W) :
+      Semiformula.Eval b f G.val ↔ Semiformula.Eval b f (prenexSatDef Γ (n + 1)) := by
+    obtain rfl : f = Empty.elim := funext fun x ↦ x.elim;
+    exact hG W b;
+  simp only [LogicalConnective.HomClass.map_iff, LogicalConnective.HomClass.map_or,
+    Semiformula.eval_rew, Bounding.Prenex.eval_pairOr, Bounding.Prenex.val_rew, hG',
+    LogicalConnective.Prop.iff_eq, LogicalConnective.Prop.or_eq]
+
+namespace Bootstrapping
+
+open FirstOrder FFL.Entailment Bootstrapping.Arithmetic
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+lemma quote_prenexSatDef_sigma_subst (n : ℕ) (a : Term V ℒₒᵣ) (p : V) :
+    (⌜prenexSatDef .sigma (n + 1)⌝ : Semiformula V ℒₒᵣ 2).subst ![a, 𝕹 p] =
+      ∃¹ (⌜prenexSatDef .pi n⌝ : Semiformula V ℒₒᵣ 2).subst
+        ![pTerm (Semiterm.bvar 0) a.bShift, 𝕹 p] := by
+  simp [prenexSatDef, pTerm, typed_quote_rew_subst, Semiformula.substs_substs, SemitermVec.q,
+    Matrix.vecHead, Matrix.vecTail]
+
+lemma quote_prenexSatDef_pi_subst (n : ℕ) (a : Term V ℒₒᵣ) (p : V) :
+    (⌜prenexSatDef .pi (n + 1)⌝ : Semiformula V ℒₒᵣ 2).subst ![a, 𝕹 p] =
+      ∀¹ (⌜prenexSatDef .sigma n⌝ : Semiformula V ℒₒᵣ 2).subst
+        ![pTerm (Semiterm.bvar 0) a.bShift, 𝕹 p] := by
+  simp [prenexSatDef, pTerm, typed_quote_rew_subst, Semiformula.substs_substs, SemitermVec.q,
+    Matrix.vecHead, Matrix.vecTail]
+
+lemma free_quote_prenexSatDef_subst (Γ : Polarity) (n : ℕ) (k p : V) :
+    ((⌜prenexSatDef Γ n⌝ : Semiformula V ℒₒᵣ 2).subst
+        ![pTerm (Semiterm.bvar 0) (assignment k).bShift, 𝕹 p]).free =
+      (⌜prenexSatDef Γ n⌝ : Semiformula V ℒₒᵣ 2).subst ![assignment (k + 1), 𝕹 p] := by
+  simp [Semiformula.free, Semiformula.shift_substs, Semiformula.substs_substs, assignment_succ,
+    typed_quote_shift, ← Semiterm.bShift_shift_comm]
+
+variable {T : ArithmeticTheory} [T.Δ₁]
+
+lemma TProof.exs_imp_exs_of_free {φ ψ : Semiformula V ℒₒᵣ 1}
+    (h : T.internalize V ⊢ φ.free 🡒 ψ.free) : T.internalize V ⊢ ∃¹ φ 🡒 ∃¹ ψ := by
+  apply TProof.exs_imp_of_free;
+  have h' := TProof.subst_imp_exs (T := T) ψ.shift (Semiterm.fvar 0);
+  rw [Semiformula.shift_exs];
+  have e : ψ.free = ψ.shift.subst ![Semiterm.fvar 0] := rfl;
+  rw [← e] at h';
+  cl_prover [h, h']
+
+variable [𝗜𝚺₁ ⪯ T]
+
+lemma tprovable_instFormula_qqToPrenex_iff (Γ : Polarity) (n : ℕ) {θ : V} (hθ : IsBounded θ)
+    (k : V) (hk : (ℒₒᵣ).IsSemisentence (k + n) θ) :
+    T.internalize V ⊢ instFormula k (qqToPrenex Γ n θ)
+        (isSemiformula_qqToPrenex.mpr hk.isSemiformula) 🡘
+      (⌜prenexSatDef Γ n⌝ : Semiformula V ℒₒᵣ 2).subst ![assignment k, 𝕹 θ] := by
+  induction n generalizing Γ k with
+  | zero =>
+    have h := (tprovable_instFormula_iff (T := T) (by simpa using hk.isSemiformula)).mpr <|
+      provable_iff_psat_of_isBounded (T := T) (k + θ) θ hθ k le_self_add le_rfl
+        (by simpa using hk);
+    simpa [prenexSatDef, psatF] using h
+  | succ n ih =>
+    have hk' : (ℒₒᵣ).IsSemisentence ((k + 1 : V) + (n : V)) θ := by
+      simpa [add_assoc, add_comm (1 : V)] using hk;
+    have hq : IsSemiformula ℒₒᵣ (k + 1) (qqToPrenex Γ.alt n θ) :=
+      isSemiformula_qqToPrenex.mpr hk'.isSemiformula;
+    have hqs : (ℒₒᵣ).IsSemisentence (k + 1) (qqToPrenex Γ.alt n θ) :=
+      .of_shift_eq hq (by rw [shift_qqToPrenex hk'.isSemiformula.isUFormula, hk'.shift_eq]);
+    let L : Semiformula V ℒₒᵣ 1 :=
+      ⟨subst ℒₒᵣ (qVec ℒₒᵣ (fvarVec k)) (qqToPrenex Γ.alt n θ),
+        hq.subst (isSemitermVec_fvarVec k 0).qVec⟩;
+    have hL : L.free = instFormula (k + 1) (qqToPrenex Γ.alt n θ) hq := by
+      ext; simp [L, instFormula, free_subst_qVec_fvarVec hqs];
+    have ih' := ih Γ.alt (k + 1) hk';
+    rw [← hL, ← free_quote_prenexSatDef_subst] at ih';
+    cases Γ
+    · have e : ∀ h, instFormula k (qqToPrenex .sigma (n + 1) θ) h = ∃¹ L := by
+        intro h; ext; simp [L, instFormula, hk'.isSemiformula.isUFormula];
+      rw [e, quote_prenexSatDef_sigma_subst];
+      have h₁ := TProof.exs_imp_exs_of_free (T := T) (K_left ih');
+      have h₂ := TProof.exs_imp_exs_of_free (T := T) (K_right ih');
+      cl_prover [h₁, h₂]
+    · have e : ∀ h, instFormula k (qqToPrenex .pi (n + 1) θ) h = ∀¹ L := by
+        intro h; ext; simp [L, instFormula, hk'.isSemiformula.isUFormula];
+      rw [e, quote_prenexSatDef_pi_subst];
+      have h₁ := TProof.all_imp_all_of_free (T := T) (K_left ih');
+      have h₂ := TProof.all_imp_all_of_free (T := T) (K_right ih');
+      cl_prover [h₁, h₂]
+
+lemma tprovable_iff_prenexSatDef {Γ : Polarity} {n : ℕ} {φ : Formula V ℒₒᵣ} {θ : V}
+    (hφs : φ.shift = φ) (hθ : φ.val = qqToPrenex Γ n θ) (hθb : IsBounded θ) :
+    T.internalize V ⊢ φ 🡘 (⌜prenexSatDef Γ n⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 0, 𝕹 θ] := by
+  have hk : IsSemiformula ℒₒᵣ ((0 : V) + n) θ := by
+    simpa [hθ] using φ.isSemiformula;
+  have hsh : shift ℒₒᵣ θ = θ := by
+    have := congrArg (·.val) hφs;
+    simpa [hθ, shift_qqToPrenex hk.isUFormula] using this;
+  have h := tprovable_instFormula_qqToPrenex_iff (T := T) Γ n hθb 0
+    (.of_shift_eq hk hsh);
+  have e : instFormula 0 (qqToPrenex Γ n θ) (isSemiformula_qqToPrenex.mpr hk) = φ := by
+    have e₁ : instFormula 0 (qqToPrenex Γ n θ) (isSemiformula_qqToPrenex.mpr hk) =
+        φ.subst (![] : SemitermVec V ℒₒᵣ 0 0) := by
+      ext; simp [instFormula, hθ, -Semiformula.subst_nil_eq_self];
+    rw [e₁, Semiformula.subst_nil_eq_self];
+  rwa [e, assignment_zero] at h
+
+/-- The disjunction of two internal prenex `Γ n` sentences is internally equivalent to an
+internal prenex `Γ n` sentence. -/
+theorem exists_isPrenexHierarchy_tprovable_or_iff {Γ : Polarity} {n : ℕ}
+    {φ ψ : Formula V ℒₒᵣ} (hφs : φ.shift = φ) (hψs : ψ.shift = ψ)
+    (hφ : IsPrenexHierarchy Γ n φ.val) (hψ : IsPrenexHierarchy Γ n ψ.val) :
+    ∃ χ : Formula V ℒₒᵣ, χ.shift = χ ∧ IsPrenexHierarchy Γ n χ.val ∧
+      T.internalize V ⊢ φ ⋎ ψ 🡘 χ := by
+  cases n with
+  | zero =>
+    use (discharger := skip) φ ⋎ ψ;
+    and_intros;
+    · simp [hφs, hψs];
+    · simpa [IsPrenexHierarchy] using IsBounded.or_iff.mpr ⟨hφ, hψ⟩;
+    · cl_prover;
+  | succ n =>
+    obtain ⟨θ, hθ, hθb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp hφ;
+    obtain ⟨η, hη, hηb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp hψ;
+    obtain ⟨F, hF⟩ := exists_prenex_eval_iff_or_prenexSatDef Γ n;
+    use (discharger := skip) (⌜F.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 θ, 𝕹 η, 𝕹 0];
+    and_intros;
+    · simp [Semiformula.shift_substs, typed_quote_shift];
+    · have hF := (isPrenexHierarchy_quote_iff (V := V) F.val).mpr
+        Bounding.Prenex.val_prenexHierarchy;
+      simpa [Sentence.quote_eq] using IsPrenexHierarchy.subst
+        (SemitermVec.isSemitermVec (![𝕹 θ, 𝕹 η, 𝕹 0] : SemitermVec V ℒₒᵣ 3 0))
+        (Sentence.quote_isSemiformula F.val) hF;
+    · have h₁ := tprovable_iff_prenexSatDef (T := T) hφs hθ hθb;
+      have h₂ := tprovable_iff_prenexSatDef (T := T) hψs hη hηb;
+      have h₃ : T.internalize V ⊢
+          (⌜prenexSatDef Γ (n + 1)⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 0, 𝕹 θ] ⋎
+            (⌜prenexSatDef Γ (n + 1)⌝ : Semiformula V ℒₒᵣ 2).subst ![𝕹 0, 𝕹 η] 🡘
+          (⌜F.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 θ, 𝕹 η, 𝕹 0] := by
+        simpa [typed_quote_rew_subst, Semiformula.substs_substs, Matrix.vecHead,
+          Matrix.vecTail] using
+          tprovable_subst_of_models (T := T) (fun W _ _ e ↦ hF W e) ![𝕹 θ, 𝕹 η, 𝕹 0];
+      cl_prover [h₁, h₂, h₃]
+
 end Bootstrapping
+
 end FFL.FirstOrder.Arithmetic
+
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section ProvabilityFormula
+open FirstOrder Bootstrapping.Arithmetic
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : ArithmeticTheory} [T.Δ₁]
+
+lemma isPrenexHierarchy_allBallOrBall {A B : Semiformula V ℒₒᵣ 1} (hA : IsBounded A.val)
+    (hB : IsBounded B.val) : IsPrenexHierarchy 𝚷 1 (allBallOrBall A B).val := by
+  have hw := SemitermVec.isSemitermVec (V := V) (L := ℒₒᵣ) (k := 1) (n := 2) ![Semiterm.bvar 0]
+  have hsubst (C : Semiformula V ℒₒᵣ 1) (hC : IsBounded C.val) :
+      IsBounded (C.subst ![Semiterm.bvar 0] : Semiformula V ℒₒᵣ 2).val := by
+    rw [Semiformula.val_substs]; exact IsBounded.subst hw C.isSemiformula hC
+  have ht := (Semiterm.bvar 0 + 𝕹 1 : Semiterm V ℒₒᵣ 1).isSemiterm.isUTerm
+  change IsPrenexHierarchy 𝚷 (0 + 1) (qqQuant 𝚷 _)
+  rw [IsPrenexHierarchy.quant_iff]
+  simpa [IsPrenexHierarchy, qqBall] using
+    And.intro (IsBounded.ball ht (hsubst A hA)) (IsBounded.ball ht (hsubst B hB))
+
+@[simp]
+lemma models_provabilityPred_iff (σ : ArithmeticSentence) :
+    V↓[ℒₒᵣ] ⊧ provabilityPred T σ ↔ Provable T (⌜σ⌝ : V) := by
+  simp [models_iff]
+
+variable (T) in
+noncomputable def provabilityFormula (x : V) : Formula V ℒₒᵣ :=
+  (⌜(provable T).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 x]
+
+@[simp]
+lemma typed_quote_provabilityPred (σ : ArithmeticSentence) :
+    (⌜provabilityPred T σ⌝ : Formula V ℒₒᵣ) = provabilityFormula T ⌜σ⌝ := by
+  simp [provabilityPred, typed_quote_rew_subst, provabilityFormula, Matrix.constant_eq_singleton]
+
+lemma tprovable_provabilityFormula [𝗣𝗔⁻ ⪯ T] {x : V} (h : Provable T x) :
+    T.internalize V ⊢ provabilityFormula T x := by
+  simpa [provabilityFormula, Matrix.constant_eq_singleton] using
+    bold_sigma_one_complete (V := V) T (φ := (provable T).val) (by simp) (w := ![x])
+      (by simpa using h)
+
+variable (T) in
+private noncomputable def provableImpFormula : ArithmeticSemisentence 3 :=
+  (impGraph ℒₒᵣ).val 🡒 (Rew.subst ![#0] ▹ (provable T).val) 🡒
+    (Rew.subst ![#1] ▹ (provable T).val) 🡒 (Rew.subst ![#2] ▹ (provable T).val)
+
+lemma tprovable_provabilityFormula_imp [𝗜𝚺₁ ⪯ T] (φ ψ : Formula V ℒₒᵣ) :
+    T.internalize V ⊢
+      provabilityFormula T (φ 🡒 ψ).val 🡒 provabilityFormula T φ.val 🡒
+        provabilityFormula T ψ.val := by
+  have h₁ := tprovable_subst_numeral_of_models (T := T) (φ := provableImpFormula T)
+    (fun W _ _ e ↦ by
+      unfold provableImpFormula;
+      simpa using fun h ↦ h ▸ provable_of_provable_imp_of_provable)
+    ![(φ 🡒 ψ).val, φ.val, ψ.val];
+  have h₂ := tprovable_subst_numeral_of_sigma1 (T := T) (impGraph ℒₒᵣ)
+    (w := ![(φ 🡒 ψ).val, φ.val, ψ.val]) (by simp);
+  simp [provableImpFormula, typed_quote_rew_subst, Semiformula.substs_substs] at h₁;
+  simpa [provabilityFormula, Matrix.constant_eq_singleton] using h₁ ⨀ h₂
+
+private noncomputable def provableSubstNumeralFormula (ψ : ArithmeticSemisentence 1) :
+    ArithmeticSemisentence 2 :=
+  (Rew.subst ![#0] ▹ ψ) 🡒 ssnum.val/[#1, ⌜ψ⌝, #0] 🡒 (Rew.subst ![#1] ▹ (provable T).val)
+
+lemma val_subst_numeral (φ : Semiformula V ℒₒᵣ 1) (z : V) :
+    (φ.subst ![𝕹 z] : Formula V ℒₒᵣ).val = substNumeral φ.val z := by
+  simp [substNumeral]
+
+/-- A standard `𝚺ᴬ₁` formula with one parameter internally implies its own provability at
+every numeral. -/
+lemma tprovable_imp_provabilityFormula_subst [𝗜𝚺₁ ⪯ T] (ψ : 𝚺ᴬ₁.Semisentence 1) (z : V) :
+    T.internalize V ⊢ (⌜ψ.val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 z] 🡒
+      provabilityFormula T ((⌜ψ.val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 z] : Formula V ℒₒᵣ).val := by
+  have h₁ := tprovable_subst_numeral_of_models (T := T)
+    (φ := provableSubstNumeralFormula (T := T) ψ.val)
+    (fun W _ _ e ↦ by
+      have key : W ⊧/![e 0] ψ.val → Provable T (substNumeral (⌜ψ.val⌝ : W) (e 0)) := by
+        intro hz
+        simpa [substNumeral, Matrix.constant_eq_singleton, Sentence.quote_eq] using
+          tprovable_iff_provable.mp <|
+            bold_sigma_one_complete (V := W) T ψ.sigma_prop (w := ![e 0]) hz;
+      simpa [provableSubstNumeralFormula] using fun hz (he : e 1 = _) ↦ he ▸ key hz)
+    ![z, substNumeral ⌜ψ.val⌝ z];
+  have h₂ := tprovable_subst_numeral_of_sigma1 (T := T) ssnum
+    (w := ![substNumeral ⌜ψ.val⌝ z, ⌜ψ.val⌝, z]) (by simp);
+  have h₃ : T.internalize V ⊢ (⌜ψ.val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 z] 🡒
+      (⌜ssnum.val⌝ : Semiformula V ℒₒᵣ 3).subst ![𝕹 (substNumeral ⌜ψ.val⌝ z), 𝕹 ⌜ψ.val⌝, 𝕹 z] 🡒
+      (⌜(provable T).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 (substNumeral ⌜ψ.val⌝ z)] := by
+    simpa [provableSubstNumeralFormula, typed_quote_rew_subst, Semiformula.substs_substs,
+      Matrix.vecHead, Matrix.vecTail, Matrix.constant_eq_singleton] using h₁;
+  have h₄ : T.internalize V ⊢ (⌜ψ.val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 z] 🡒
+      (⌜(provable T).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 (substNumeral ⌜ψ.val⌝ z)] := by
+    cl_prover [h₂, h₃];
+  simpa [provabilityFormula, val_subst_numeral, substNumeral, Sentence.quote_eq] using h₄
+
+/-- Every internal prenex `𝚺ᴬ₁` sentence internally implies its own provability. -/
+theorem tprovable_imp_provabilityFormula_of_sigma1 [𝗜𝚺₁ ⪯ T] (φ : Formula V ℒₒᵣ)
+    (hφ : IsPrenexHierarchy 𝚺 1 φ.val) (hs : φ.shift = φ) :
+    T.internalize V ⊢ φ 🡒 provabilityFormula T φ.val := by
+  have h₁ := tprovable_iff_partialTrue (T := T) φ hφ hs;
+  have h₂ := tprovable_imp_provabilityFormula_subst (T := T) (partialTrue 𝚺 1) φ.val;
+  have h₃ := tprovable_provabilityFormula <| tprovable_iff_provable.mp <| Entailment.K_right h₁;
+  have h₄ := tprovable_provabilityFormula_imp (T := T)
+    ((⌜(partialTrue 𝚺 1).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val]) φ;
+  cl_prover [h₁, h₂, h₃, h₄]
+
+end ProvabilityFormula
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping

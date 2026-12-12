@@ -1,8 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Deduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Height
 

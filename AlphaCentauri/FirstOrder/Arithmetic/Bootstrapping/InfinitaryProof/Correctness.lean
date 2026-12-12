@@ -1,7 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.EmbeddingProperness
-
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.EmbeddingCorrectness
 /-!
 # Local correctness of proper pre-proofs
 -/
@@ -10,9 +9,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-namespace FFL.FirstOrder.Arithmetic
-namespace Bootstrapping
-namespace InfinitaryProof
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
 
 open OrdinalNotation StepDownArgument
 
@@ -1011,6 +1008,4 @@ lemma IsProper.lastRule_cases (h : IsProper p) :
 
 end PreProof
 
-end InfinitaryProof
-end Bootstrapping
-end FFL.FirstOrder.Arithmetic
+end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof

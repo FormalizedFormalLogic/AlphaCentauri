@@ -347,6 +347,33 @@ lemma IsAxiom.mono (h : IsAxiom Γ) (hΓ : Γ ⊆ Δ) : IsAxiom Δ := by
     · exact Or.inr (Or.inl (hΓ h))
     · exact Or.inr (Or.inr (hΓ h))
 
+/-- Removing a formula `p` of the language from an axiom keeps an axiom unless `p` is the true
+`𝚫ᴬ₀` sentence it contains. -/
+lemma IsAxiom.of_insert (h : IsAxiom (insert p Δ)) (hp : IsUFormula ℒₒᵣ p)
+    (ht : IsBounded p → BoundedTrue p → IsAxiom Δ) : IsAxiom Δ := by
+  have hmem {q : V} (hq : q ∈ insert p Δ) (hqp : q ≠ p) : q ∈ Δ := by
+    simpa [hqp] using hq
+  have hm (n : V) : natMem n ≠ p := by
+    rintro rfl
+    exact natMem_not_isUFormula n hp
+  have hn (n : V) : natNotMem n ≠ p := by
+    rintro rfl
+    exact natNotMem_not_isUFormula n hp
+  rcases h with ⟨q, hq, hb, ht'⟩ | ⟨m, hm', hmΓ⟩ | ⟨m, -, n, -, hmΓ, hnΓ, h⟩
+  · rcases eq_or_ne q p with (rfl | hqp)
+    · exact ht hb ht'
+    · exact Or.inl ⟨q, hmem hq hqp, hb, ht'⟩
+  · rw [natBound_insert_of_ne (fun n e ↦ hn n e.symm) Δ] at hm'
+    exact Or.inr (Or.inl ⟨m, hm', hmem hmΓ (hm m)⟩)
+  · right
+    right
+    use m, (lt_natNotMem m).trans (lt_of_mem (hmem hmΓ (hn m))), n,
+      (lt_natNotMem n).trans (lt_of_mem (hmem hnΓ (hn n))), hmem hmΓ (hn m), hmem hnΓ (hn n)
+    rcases h with h | h | h
+    · exact Or.inl (hmem h (hm _))
+    · exact Or.inr (Or.inl (hmem h (hm _)))
+    · exact Or.inr (Or.inr (hmem h (hm _)))
+
 end InfinitaryProof
 
 end Bootstrapping

@@ -282,6 +282,49 @@ lemma isSentence_allInstance {B : V} (h : (ℒₒᵣ).IsSentence (^∀ B)) (m : 
   rw [allInstance, sndIdx_qqAll]
   exact (hB.substs1_numeral m).nf
 
+/-- The instances of a true bounded universal sentence are true bounded sentences. -/
+lemma boundedTrue_allInstance {B : V} (h : (ℒₒᵣ).IsSentence (^∀ B)) (hb : IsBounded (^∀ B))
+    (ht : BoundedTrue (^∀ B)) (m : V) :
+    IsBounded (allInstance (^∀ B) m) ∧ BoundedTrue (allInstance (^∀ B) m) := by
+  have hB : IsSemiformula ℒₒᵣ 1 B := by
+    simpa using (Language.IsSemisentence.all_iff.mp h).isSemiformula
+  obtain ⟨u, q, ⟨t, htu, rfl⟩, hqb, rfl⟩ := IsBounded.of_all hb
+  obtain ⟨hlt, hqf⟩ := IsSemiformula.or.mp hB
+  have ht0 : IsSemiterm ℒₒᵣ 0 t :=
+    IsSemiterm.of_termBShift htu (by simpa [Arithmetic.qqNLT] using hlt)
+  have hτu : IsUTerm ℒₒᵣ (termBShift ℒₒᵣ t) := ht0.isUTerm.termBShift
+  have hNb : IsBounded (Arithmetic.qqNLT (^#0 : V) (termBShift ℒₒᵣ t)) := by
+    simp [Arithmetic.qqNLT]
+  have hNu : IsUFormula ℒₒᵣ (Arithmetic.qqNLT (^#0 : V) (termBShift ℒₒᵣ t)) := by
+    simp [Arithmetic.qqNLT, hτu]
+  have hZb : IsBounded (Arithmetic.qqNLT (^#0 : V) (termBShift ℒₒᵣ t) ^⋎ q) := by
+    simp [hNb, hqb]
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral m] : V) := by simp [Arithmetic.numeral_semiterm]
+  have hsb := IsBounded.subst hw hB hZb
+  rw [allInstance, sndIdx_qqAll, substs1]
+  use hsb.nf (hB.subst hw).isUFormula
+  have hall : BoundedTrue (qqBall (termBShift ℒₒᵣ t) q) := ht
+  rw [BoundedTrue, BoundedSatisfied.ball_iff ht0.isUTerm hqb hqf.isUFormula] at hall
+  rw [BoundedTrue, BoundedSatisfied.nf_iff (hB.subst hw).isUFormula hsb,
+    BoundedSatisfied.subst hw hB hZb, termValVec_cons₁ (Arithmetic.numeral_semiterm 0 m).isUTerm,
+    termVal_numeral, BoundedSatisfied.or_iff hNb hNu hqb hqf.isUFormula,
+    BoundedSatisfied.nlt_iff (by simp) hτu, termVal_termBShift ht0.isUTerm]
+  by_cases hm : m < termVal 0 t
+  · exact Or.inr (hall m hm)
+  · left
+    simpa using hm
+
+lemma complement_exs {B : V} (hB : IsUFormula ℒₒᵣ B) : complement (^∃ B) = ^∀ neg ℒₒᵣ B := by
+  rw [complement_of_isUFormula (by simpa using hB), neg_ex hB]
+
+lemma complement_allInstance_exs {B : V} (hB : IsSemiformula ℒₒᵣ 1 B) (m : V) :
+    complement (allInstance (^∃ B) m) = allInstance (^∀ neg ℒₒᵣ B) m := by
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral m] : V) := by
+    simp [Arithmetic.numeral_semiterm]
+  rw [allInstance, allInstance, sndIdx_qqExs, sndIdx_qqAll, substs1, substs1,
+    complement_of_isUFormula (hB.subst hw).nf.isUFormula, ← nf_neg (hB.subst hw).isUFormula,
+    substs_neg hB hw]
+
 /-- The end-sequent `Γ \ {¬A} ∪ Δ \ {A}` of a cut on `A`. -/
 noncomputable def cutEndSequent (A Γ Δ : V) : V := bitRemove (complement A) Γ ∪ bitRemove A Δ
 
@@ -776,6 +819,44 @@ instance IsCutFormula.definable : 𝚫ᴬ₁-Relation (IsCutFormula : V → V �
 @[simp]
 lemma isCutFormula_natMem (k n : V) : IsCutFormula k (natMem n) :=
   ⟨by simp, Or.inr ⟨n, by simp, rfl⟩⟩
+
+lemma isSentence_of_isCutFormula_exs {B : V} (h : IsCutFormula k (^∃ B)) :
+    (ℒₒᵣ).IsSentence (^∃ B) := by
+  rcases h.1 with ⟨hs, -⟩ | ⟨n, -, e | e⟩
+  · exact hs
+  · rw [qqExs, natMem, ← adjoin_def, adjoin_inj] at e
+    exact absurd e.1 (by norm_num)
+  · rw [qqExs, natNotMem, ← adjoin_def, adjoin_inj] at e
+    exact absurd e.1 (by norm_num)
+
+/-- The complements of the instances of an unbounded cut formula `^∃ B` of rank `k` are cut
+formulas of rank `k - 1`. -/
+lemma isCutFormula_complement_allInstance {B : V} (h : IsCutFormula k (^∃ B))
+    (hub : ¬IsBounded (^∃ B)) (m : V) :
+    IsCutFormula (k - 1) (complement (allInstance (^∃ B) m)) := by
+  have hBs : (ℒₒᵣ).IsSemisentence 1 B := by
+    simpa using Language.IsSemisentence.exs_iff.mp (isSentence_of_isCutFormula_exs h)
+  have hB := hBs.isSemiformula
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral m] : V) := by
+    simp [Arithmetic.numeral_semiterm]
+  obtain ⟨i, hik, hi⟩ : ∃ i ≤ k, IsSigmaPrenex i (^∃ B) := by
+    rcases h.2 with h | ⟨n, -, e⟩
+    · exact h
+    · rw [qqExs, natMem, ← adjoin_def, adjoin_inj] at e
+      exact absurd e.1 (by norm_num)
+  obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := by
+    rcases zero_or_succ i with (rfl | h)
+    · exact absurd (by simpa using hi) hub
+    · exact h
+  obtain ⟨q, e, hq⟩ := isSigmaPrenex_succ_iff.mp hi
+  obtain rfl : B = q := by simpa [qqExs] using e
+  have hs : (ℒₒᵣ).IsSentence (substs1 ℒₒᵣ (numeral m) (neg ℒₒᵣ B)) :=
+    (Language.IsSemisentence.neg_iff.mpr hBs).substs1_numeral m
+  rw [complement_allInstance_exs hB, allInstance, sndIdx_qqAll]
+  use isSequentFormula_nf hs
+  left
+  use i, le_tsub_of_add_le_right hik
+  exact IsSigmaPrenex.nf hs.isSemiformula.isUFormula (IsSigmaPrenex.subst hw hB.neg hq)
 
 /-- `x = ⟪φ, m, Z, j, v⟫` is an entry of `X` recording that `φ` is obtained from the closed normal
 form of the negated induction axiom of an induction matrix `Z` of rank at most `c` with `m`

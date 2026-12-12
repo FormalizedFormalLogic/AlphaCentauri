@@ -20,12 +20,9 @@ private lemma val_numeral {N : ℕ} :
   | n + 2 => by
     rw [ORingStructure.numeral, Fin.val_add, val_numeral (n + 1), Fin.val_one', ← Nat.add_mod]
 
-/--
-`𝗥₀` is locally finitely satisfiable.
--/
-theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitelySatisfiable := by
-  apply Theory.LocallyFinitelySatisfiable.of_eventually fun N ↦ Fin (N + 1)
-  rintro σ ⟨⟩
+lemma eventually_models {σ : ArithmeticSentence} (hσ : σ ∈ 𝗥₀) :
+    ∀ᶠ N in Filter.atTop, (Fin (N + 1))↓[ℒₒᵣ] ⊧ σ := by
+  cases hσ
   case equal h =>
     exact .of_forall fun N ↦ Theory.models (Fin (N + 1)) (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) h
   case Ω₁ n m =>
@@ -49,6 +46,13 @@ theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitel
     · rintro ⟨i, hi, hx⟩
       rw [hx, Nat.mod_eq_of_lt (by omega)]
       exact hi
+
+/--
+`𝗥₀` is locally finitely satisfiable.
+-/
+theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitelySatisfiable :=
+  Theory.LocallyFinitelySatisfiable.of_eventually (fun N ↦ Fin (N + 1)) fun _ hσ ↦
+    eventually_models hσ
 
 /--
 `𝗥₀` does not interpret `𝗤`.

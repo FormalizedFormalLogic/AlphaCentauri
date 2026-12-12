@@ -27,12 +27,12 @@ def cst {ξ n} (i : ι) : Semiterm (L.add (Language.constant ι)) ξ n :=
 /-- `φ` as a sentence of `L` extended by `k` constants, with its bound variables filled by the
 constants. -/
 def lift (φ : Semisentence L k) : Sentence (L.add (Language.constant (Fin k))) :=
-  Rew.subst (fun i ↦ cst i) ▹ Semiformula.lMap (Language.Hom.add₁ L (Language.constant (Fin k))) φ
+  Rew.subst cst ▹ Semiformula.lMap (Language.Hom.add₁ L (Language.constant (Fin k))) φ
 
 /-- `φ` as a formula of `L` extended by constants indexed by `ι`, with its free variables replaced
 by the constants. -/
 def liftParameters (φ : Semiformula L ι k) : Semisentence (L.add (Language.constant ι)) k :=
-  Rew.rewrite (fun i ↦ cst i) ▹ Semiformula.lMap (Language.Hom.add₁ L (Language.constant ι)) φ
+  Rew.rewrite cst ▹ Semiformula.lMap (Language.Hom.add₁ L (Language.constant ι)) φ
 
 section
 

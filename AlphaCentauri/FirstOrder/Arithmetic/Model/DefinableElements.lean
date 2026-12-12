@@ -33,7 +33,7 @@ variable {j : ℕ} {M : Type} [ORingStructure M]
 
 lemma mem_sigmaDefinableElements_iff {k : ℕ} {a : M} : a ∈ sigmaDefinableElements k M ↔
     ∃ φ : 𝚺ᴬ_[k].Semisentence 1, ∀ x, M ⊧/![x] φ.val ↔ x = a :=
-  (mem_definableElementsOver_empty_iff (C := fun φ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k φ)
+  (mem_definableElementsOver_empty_iff (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
     fun _ _ h ↦ h.rew _).trans
     ⟨fun ⟨φ, hφ, h⟩ ↦ ⟨.mkSigma φ hφ, h⟩, fun ⟨φ, h⟩ ↦ ⟨φ.val, φ.sigma_prop, h⟩⟩
 

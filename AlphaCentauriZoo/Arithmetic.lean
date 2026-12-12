@@ -41,20 +41,28 @@ def vertexType : Name := `FFL.FirstOrder.ArithmeticTheory
 def maxIndex : Nat := 2
 
 /--
-Whether the proposition `p` holds: decided if it is decidable, and otherwise closed by `simp`, as
-that a class of sentences contains `⊥`.
+`x` run with a fresh budget of heartbeats, or `fallback` if it fails, even by running out of
+heartbeats, which `try` alone does not catch.
+-/
+def attempt {α : Type} (x : MetaM α) (fallback : α) : MetaM α :=
+  withCurrHeartbeats <| tryCatchRuntimeEx x fun _ => pure fallback
+
+/--
+Whether the proposition `p` holds: decided if it is decidable, found by type class resolution if it
+is a class, as the consistency of a theory, and otherwise closed by `simp`, as that a class of
+sentences contains `⊥`.
 -/
 def holds (p : Expr) : MetaM Bool := do
   if let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) then
     let b ← withDefault <| whnf (mkApp2 (mkConst ``Decidable.decide) p inst)
     if b.isConstOf ``Bool.true then return true
   if p.hasExprMVar then return false
-  try
+  if (← isClass? p).isSome then return (← synthInstance? p).isSome
+  attempt (fallback := false) do
     let ctx ← Simp.mkContext (simpTheorems := #[← getSimpTheorems])
       (congrTheorems := ← getSimpCongrTheorems)
     let (r, _) ← simpGoal (← mkFreshExprMVar p).mvarId! ctx
     return r.isNone
-  catch _ => return false
 
 /--
 The instances of `type` obtained by instantiating each of its binders: a natural number by the
@@ -138,36 +146,57 @@ def relations : MetaM (Array Relation) := do
     let .const c _ := ci.type.getForallBody.getAppFn | continue
     unless relationClasses.any (·.1 == c) do continue
     let quantified := ci.type.isForall
-    let types ← try instantiations ci.type catch _ => pure #[]
+    let types ← attempt (instantiations ci.type) #[]
     for type in types do
-      let some (a, b, t) ← try relationOf? vertex (← normalizeIndices type) catch _ => pure none
+      let some (a, b, t) ← attempt (do relationOf? vertex (← normalizeIndices type)) none
         | continue
       if quantified && (exceedsMaxIndex a || exceedsMaxIndex b) then continue
       found := found.push ⟨a, b, t, name⟩
   return found
 
 /--
-The relation between two theories of `vs` that instantiates the quantified statement `ci` with its
-source, if `isSrc`, or else its target unified with `v`. The binders left are instantiated as by
-`instantiations`, except that a natural number must be fixed by the unification too.
+Whether the binders `xs` left unassigned are instantiated as by `instantiations`: an instance by the
+one found by type class resolution, and a hypothesis by nothing if it holds.
 -/
-def relationAt? (vertex : Expr) (vs : Array Expr) (ci : ConstantInfo) (v : Expr) (isSrc : Bool) :
-    MetaM (Option (Expr × Expr × EdgeType)) := withNewMCtxDepth do
-  let us ← ci.levelParams.mapM fun _ => mkFreshLevelMVar
-  let (xs, bis, body) ← forallMetaTelescopeReducing (ci.instantiateTypeLevelParams us)
-  let some (a, b, t) ← relationOf? vertex body | return none
-  unless ← withReducible <| isDefEq (if isSrc then a else b) v do return none
+def bindersHold (xs : Array Expr) (bis : Array BinderInfo) : MetaM Bool := do
   for (x, bi) in xs.zip bis do
     if ← x.mvarId!.isAssigned then continue
     let d ← instantiateMVars (← inferType x)
     if bi.isInstImplicit then
-      let some inst ← synthInstance? d | return none
-      unless ← isDefEq x inst do return none
+      let some inst ← synthInstance? d | return false
+      unless ← isDefEq x inst do return false
     else if ← isProp d then
-      unless ← holds d do return none
-  let some a ← vs.findM? (withReducible <| isDefEq a ·) | return none
-  let some b ← vs.findM? (withReducible <| isDefEq b ·) | return none
-  return some (a, b, t)
+      unless ← holds d do return false
+  return true
+
+/--
+The relations between `v` and a theory `w` of `vs` that instantiate the quantified statement `ci`,
+with `v` as its source, if `isSrc`, or else as its target. The binders left are instantiated as by
+`instantiations`, after the other side is unified with a theory `w` of `vs`. If what `v` leaves open
+on the other side is only natural numbers, it is unified with every `w`, so that
+`T ∪ 𝗥𝗳𝗻[𝚷 s] T ⪯ T ∪ 𝗥𝗳𝗻[𝚷 s'] T` for `s ≤ s'` relates every two levels that are vertices;
+otherwise only with the first `w` it unifies with, once the binders are instantiated.
+-/
+def relationsAt (vertex : Expr) (vs : Array Expr) (ci : ConstantInfo) (v : Expr) (isSrc : Bool) :
+    MetaM (Array (Expr × Expr × EdgeType)) := withNewMCtxDepth do
+  let us ← ci.levelParams.mapM fun _ => mkFreshLevelMVar
+  let (xs, bis, body) ← forallMetaTelescopeReducing (ci.instantiateTypeLevelParams us)
+  let some (a, b, t) ← relationOf? vertex body | return #[]
+  unless ← withReducible <| isDefEq (if isSrc then a else b) v do return #[]
+  let other ← instantiateMVars (if isSrc then b else a)
+  let pair (w : Expr) := if isSrc then (v, w, t) else (w, v, t)
+  let holes ← getMVars other
+  unless ← (pure !holes.isEmpty) <&&> holes.allM fun m => return (← m.getType').isConstOf ``Nat do
+    unless ← bindersHold xs bis do return #[]
+    let some w ← vs.findM? (withReducible <| isDefEq other ·) | return #[]
+    return #[pair w]
+  let mut found := #[]
+  for w in vs do
+    let matched ← withoutModifyingState do
+      unless ← withReducible <| isDefEq other w do return false
+      bindersHold xs bis
+    if matched then found := found.push (pair w)
+  return found
 
 /--
 The relations between two theories of `vs` stated by a constant quantified over a family, such as
@@ -182,9 +211,8 @@ def familyRelations (vs : Array Expr) : MetaM (Array Relation) := do
     unless relationClasses.any (·.1 == c) do continue
     for v in vs do
       for isSrc in [true, false] do
-        let some (a, b, t) ← try relationAt? vertex vs ci v isSrc catch _ => pure none
-          | continue
-        found := found.push ⟨a, b, t, name⟩
+        for (a, b, t) in ← attempt (relationsAt vertex vs ci v isSrc) #[] do
+          found := found.push ⟨a, b, t, name⟩
   return found
 
 /--
@@ -292,27 +320,59 @@ partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
     let name ← render (e.replace fun f => if f == Γ then some x else none) (depth + 1)
     return name.replace placeholder label
 
+/-- The reflection principles `𝗥𝗳𝗻[Γ] T` and `𝗥𝗙𝗡[Γ] T` on a class `Γ` of formulas. -/
+def reflectionPrinciples : Array Name :=
+  #[`FFL.FirstOrder.Theory.localReflectionOn, `FFL.FirstOrder.Theory.uniformReflectionOn]
+
+/--
+The theories obtained from `e` by lowering the level `s` of the class of formulas a reflection
+principle in it is on to every level from `1` to `s - 1`, such as `𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 1] 𝗘𝗔` and `𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 2] 𝗘𝗔` from
+`𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 3] 𝗘𝗔`.
+-/
+def lowerLevels (e : Expr) : Array Expr := Id.run do
+  -- Only the class a reflection principle is on: the theory `𝗜𝚺 n` is built on one too.
+  let isOnClass (r : Expr) : Bool :=
+    reflectionPrinciples.any r.isAppOf && (hierarchyClass? r.appArg!).isSome
+  let some r := e.find? isOnClass | return #[]
+  let Γ := r.appArg!
+  let some (_, s) := hierarchyClass? Γ | return #[]
+  let some n := s.nat? | return #[]
+  return (Array.range' 1 (n - 1)).map fun j =>
+    let Γ' := Γ.replace fun f => if f == s then some (mkNatLit j) else none
+    e.replace fun f => if f == Γ then some Γ' else none
+
+/-- `vs` with the theories of `es` that are not among them, up to unfolding of reducible ones. -/
+def addVertices (vs es : Array Expr) : MetaM (Array Expr) :=
+  es.foldlM (init := vs) fun vs e => do
+    if ← vs.anyM (withReducible <| isDefEq e ·) then return vs else return vs.push e
+
 /-- The zoo of the environment, given the axioms that are open problems. -/
 def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
-  for c in omittedHeads ++ hierarchyClasses |>.push boundingLt do discard <| getConstInfo c
+  for c in omittedHeads ++ hierarchyClasses ++ reflectionPrinciples |>.push boundingLt do
+    discard <| getConstInfo c
   let rels ← relations
-  let vs ← vertices rels
   -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to
   -- interpret `T`, gets no relation from a family or from the parts of a union, and so is drawn as
   -- no vertex either.
   let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
   let stated ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
+  -- A theory built on a class of formulas comes with the same theory on every lower level.
+  let lowered := stated.flatMap lowerLevels
+  let stated ← addVertices stated lowered
+  let vs ← addVertices (← vertices rels) lowered
   let rels := rels ++ (← familyRelations stated) ++ (← unionRelations stated vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
   let nameOf (e : Expr) : MetaM String := do
+    if let some i := vs.idxOf? e then return names[i]!
     for (v, n) in vs.zip names do
       if ← withReducible <| isDefEq e v then return n
     throwError "{e} is not a vertex"
   let mut proved : Edges := ∅
   let mut conjectured : Edges := ∅
   for r in rels do
-    let (a, b) := (← nameOf r.src, ← nameOf r.dst)
+    -- The heartbeats are counted from the start of the program unless the count is restarted.
+    let (a, b) ← withCurrHeartbeats do return (← nameOf r.src, ← nameOf r.dst)
     -- A theory strictly weaker than itself is kept, for `Edges.diagram` to report.
     if a == b && r.type != .ssub then continue
     if (← collectAxioms r.source).any openProblems.contains then

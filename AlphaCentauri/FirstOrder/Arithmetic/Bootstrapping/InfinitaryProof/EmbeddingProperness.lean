@@ -27,16 +27,13 @@ variable {a b c d d' e i k m n p q r s t w x y A D M X : V}
 
 /-! ## Derivations of membership in `N` -/
 
-lemma argument_add_one_lt_qqFunc {k f v : V} (hi : i < len v) :
-    argument i (^func k f v) + 1 < ^func k f v := by
-  have : argument i (^func k f v) = v.[i] := by simp [argument, qqFunc]
-  rw [this]
-  exact lt_of_le_of_lt (lt_iff_succ_le.mp (nth_lt_self hi)) (terms_lt_qqFunc k f v)
-
 lemma argument_add_one_lt (hs : t = sumOfArguments t ∨ t = productOfArguments t) (hi : i < 2) :
     argument i t + 1 < t := by
-  rcases hs with h | h <;> rw [h] <;>
-    exact argument_add_one_lt_qqFunc (by simpa [one_add_one_eq_two] using hi)
+  have hf {k f v : V} (hv : i < len v) : argument i (^func k f v) + 1 < ^func k f v := by
+    have : argument i (^func k f v) = v.[i] := by simp [argument, qqFunc]
+    rw [this]
+    exact lt_of_le_of_lt (lt_iff_succ_le.mp (nth_lt_self hv)) (terms_lt_qqFunc k f v)
+  rcases hs with h | h <;> rw [h] <;> exact hf (by simpa [one_add_one_eq_two] using hi)
 
 lemma termValue_le_of_ne (he : ∀ i < len e, ∃ a ≤ M, e.[i] = numeral a) (ht : IsUTerm ℒₒᵣ t)
     (htl : t ≤ len e) (hM : 1 ≤ M) (hs : t ≠ sumOfArguments t) (hp : t ≠ productOfArguments t) :
@@ -145,7 +142,7 @@ lemma isProper_natMemDerivation (he : ∀ i < len e, ∃ a ≤ M, e.[i] = numera
       (by simpa using ordinalTag_natMemDerivation (e := e) (M := M) hargs.2) (by simpa using hs)
       h₀M h₁M (by simpa using htM) hw
   rw [natMemDerivation_eq (argument_lt ht0 0) (argument_lt ht0 1), natMemDerivationStep]
-  simp only [pi₁_pair]
+  rw [pi₁_pair]
   split_ifs with hs hp
   · exact hcuts (Or.inl hs) (Or.inl rfl)
   · exact hcuts (Or.inr hp) (Or.inr rfl)
@@ -189,8 +186,7 @@ lemma exists_lt_not_boundedTrue_allInstance
     ∃ x < termValue e (universalBoundTerm ⟪allIntro s p d', M, e, X, c⟫),
       ¬BoundedTrue (allInstance (universalFormula ⟪allIntro s p d', M, e, X, c⟫) x) := by
   have hev := h.isSemitermVec
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_allIntro hp
   have hU := universalFormula_allIntro h hp
   have hmem : universalFormula ⟪allIntro s p d', M, e, X, c⟫ ∈
       embeddingEndSequent (allIntro s p d') M e X := by
@@ -268,7 +264,6 @@ lemma exists_lt_not_boundedTrue_allInstance
     termVal_termBShift hτ0.isUTerm, not_or, not_not]
   exact ⟨by simpa using hx, hxQ⟩
 
-
 lemma isProper_boundedUniversalPremise
     (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (free ℒₒᵣ p) (setShift ℒₒᵣ s)))
@@ -277,8 +272,7 @@ lemma isProper_boundedUniversalPremise
   have hex := exists_lt_not_boundedTrue_allInstance h hp hb hA
   set D := ⟪allIntro s p d', M, e, X, c⟫ with hD
   have hev := h.isSemitermVec
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_allIntro hp
   have hps : (ℒₒᵣ).IsSemisentence 1 (fvSubst ℒₒᵣ e p) :=
     h.isSemisentence_fvSubst hpf (le_of_lt (by simp))
   obtain ⟨u, q, ⟨t, htu, rfl⟩, hqb, hpq⟩ := IsBounded.of_all hb
@@ -487,8 +481,7 @@ lemma isProper_inductionPremise
     rw [hBQ, allInstance_nf_neg_prenexInductionAxiom hQ]
     exact ⟨_, lt_forall _, rfl⟩
   have hBs : (ℒₒᵣ).IsSentence (inductionMatrix D) := by
-    have hpf : IsSemiformula ℒₒᵣ 1 p := by
-      simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+    have hpf := h.isSemiformula_exsIntro hp
     have hps := h.isSemisentence_fvSubst hpf (le_of_lt (by simp))
     rw [show inductionMatrix D = nf (fvSubst ℒₒᵣ e (substs1 ℒₒᵣ t p)) by
         simp [D, inductionMatrix, closedFormula],
@@ -655,14 +648,6 @@ lemma isAxiom_embeddingEndSequent_axL (h : IsEmbeddingCondition (axL s p) M e X 
   · exact key hR hv (by simpa [neg_nrel hR hv] using hnp) hp
   all_goals simp [IsLiteral, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs, fstIdx] at hl
 
-lemma isAxiom_embeddingEndSequent_verumIntro (h : IsEmbeddingCondition (verumIntro s) M e X c)
-    (hs : ^⊤ ∈ s) : IsAxiom (embeddingEndSequent (verumIntro s) M e X) := by
-  have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
-    (d := verumIntro s) (p := ^⊤) (by simpa using hs)
-  rw [embeddedFormula, fvSubst_verum, nf_verum,
-    hide_of_ne_exs h.2.2.2.2.2 (by simp [qqVerum, qqExs])] at this
-  exact Or.inl ⟨_, this, by simp, by simp [BoundedTrue]⟩
-
 /-! ## Properness of the immediate subproofs -/
 
 lemma embeddingRule_ne_axiomLeaf (hA : ¬IsAxiom (embeddingEndSequent d M e X))
@@ -706,7 +691,12 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
     ⟨s, p, t, d', rfl, hp, ht, hd'⟩ | ⟨s, d', rfl, hs', hd'⟩ | ⟨s, d', rfl, hs', hd'⟩ |
     ⟨s, p, rfl, -, hT⟩
   · exact absurd (isAxiom_embeddingEndSequent_axL h hp hnp) hA
-  · exact absurd (isAxiom_embeddingEndSequent_verumIntro h hs) hA
+  · apply absurd _ hA
+    have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
+      (d := verumIntro s) (p := ^⊤) (by simpa using hs)
+    rw [embeddedFormula, fvSubst_verum, nf_verum,
+      hide_of_ne_exs h.2.2.2.2.2 (by simp [qqVerum, qqExs])] at this
+    exact Or.inl ⟨_, this, by simp, by simp [BoundedTrue]⟩
   · obtain ⟨hap, haq⟩ := HasAtomicAxioms.andIntro_iff.mp h.2.1
     use by
       rw [hpre (by norm_num) (by norm_num)]

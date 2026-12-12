@@ -198,16 +198,6 @@ lemma nf_neg_prenexInductionAxiom_zero {Q : V} (hQ : IsSemiformula ℒₒᵣ 1 Q
     (hA h₀).isUFormula, (hA h₂).isUFormula, (hA h₃).isUFormula, IsUFormula.neg, IsUFormula.and,
     IsUFormula.or, and_self]
 
-lemma nf_neg_prenexInductionAxiom_nf {Q : V} (hQ : IsSemiformula ℒₒᵣ 1 Q) :
-    nf (neg ℒₒᵣ (prenexInductionAxiom 0 (nf Q))) = nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q)) := by
-  have hA {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) :
-      nf (prenexInductionAtom 0 (nf Q) t) = nf (prenexInductionAtom 0 Q t) := by
-    have hw : IsSemitermVec ℒₒᵣ 1 2 (t ∷ bvarVec 2 0 : V) := by simp [bvarVec_zero, ht]
-    rw [prenexInductionAtom, prenexInductionAtom, nf_subst hw hw (fun _ _ ↦ rfl) hQ]
-  rw [nf_neg_prenexInductionAxiom_zero hQ.nf, nf_neg_prenexInductionAxiom_zero hQ,
-    nf_nf hQ.isUFormula, hA (numeral_semiterm _ _), hA (by simp [Arithmetic.qqAdd]),
-    hA (IsSemiterm.bvar.mpr one_lt_two)]
-
 lemma isSentence_inductionAxiomInstance {Q : V} (hQ : (ℒₒᵣ).IsSemisentence 1 Q) (v : V) :
     (ℒₒᵣ).IsSentence (inductionAxiomInstance Q v) := by
   have hM := isSemisentence_prenexInductionMatrix (m := 0) (Z := Q) (by simpa using hQ)
@@ -315,6 +305,16 @@ lemma IsEmbeddingCondition.isSemisentence_fvSubst (h : IsEmbeddingCondition d M 
   isSemisentence_fvSubst_of_le h.isSemitermVec (fun _ hi ↦ h.termShift_nth hi) hp
     (le_trans hpd h.2.2.2.2.1)
 
+lemma IsEmbeddingCondition.isSemiformula_allIntro
+    (h : IsEmbeddingCondition (allIntro s p d') M e X c) (hp : ^∀ p ∈ s) :
+    IsSemiformula ℒₒᵣ 1 p := by
+  simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+
+lemma IsEmbeddingCondition.isSemiformula_exsIntro
+    (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) :
+    IsSemiformula ℒₒᵣ 1 p := by
+  simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+
 lemma IsEmbeddingCondition.isSentence (h : IsEmbeddingCondition d M e X c) (hp : p ∈ fstIdx d) :
     (ℒₒᵣ).IsSentence (fvSubst ℒₒᵣ e p) :=
   h.isSemisentence_fvSubst ((CutFreeDerivation.case h.1).1 p hp)
@@ -342,34 +342,6 @@ lemma IsEmbeddingCondition.nf_fvSubst_substs1 (h : IsEmbeddingCondition d M e X 
   have hv : termNf (numeral (termValue e t) : V) = numeral (termValue e t) := by
     rw [termNf_of_isClosedTerm hnum, termVal_numeral]
   simp [termNf_of_isClosedTerm hcl, hv]
-  rfl
-
-/-! ## Closed formulas -/
-
-lemma closedFormula_and (he : IsSemitermVec ℒₒᵣ (len (environment D)) 0 (environment D))
-    (hp : IsFormula ℒₒᵣ p) (hq : IsFormula ℒₒᵣ q) :
-    closedFormula D (p ^⋏ q) = closedFormula D p ^⋏ closedFormula D q := by
-  rw [closedFormula, fvSubst_and hp.isUFormula hq.isUFormula,
-    nf_and (hp.fvSubst he).isUFormula (hq.fvSubst he).isUFormula]
-  rfl
-
-lemma closedFormula_or (he : IsSemitermVec ℒₒᵣ (len (environment D)) 0 (environment D))
-    (hp : IsFormula ℒₒᵣ p) (hq : IsFormula ℒₒᵣ q) :
-    closedFormula D (p ^⋎ q) = closedFormula D p ^⋎ closedFormula D q := by
-  rw [closedFormula, fvSubst_or hp.isUFormula hq.isUFormula,
-    nf_or (hp.fvSubst he).isUFormula (hq.fvSubst he).isUFormula]
-  rfl
-
-lemma closedFormula_all (he : IsSemitermVec ℒₒᵣ (len (environment D)) 0 (environment D))
-    (hp : IsSemiformula ℒₒᵣ 1 p) : closedFormula D (^∀ p) = ^∀ closedFormula D p := by
-  rw [closedFormula, fvSubst_all hp.isUFormula,
-    nf_all (hp.fvSubst (he.weaken (zero_le (a := 1)))).isUFormula]
-  rfl
-
-lemma closedFormula_exs (he : IsSemitermVec ℒₒᵣ (len (environment D)) 0 (environment D))
-    (hp : IsSemiformula ℒₒᵣ 1 p) : closedFormula D (^∃ p) = ^∃ closedFormula D p := by
-  rw [closedFormula, fvSubst_exs hp.isUFormula,
-    nf_exs (hp.fvSubst (he.weaken (zero_le (a := 1)))).isUFormula]
   rfl
 
 /-! ## Embeddings whose end-sequent is an axiom -/
@@ -442,9 +414,12 @@ lemma isLocallyCorrectAt_embedding_andIntro
   obtain ⟨hap, haq⟩ := HasAtomicAxioms.andIntro_iff.mp h.2.1
   have hcD (x : V) : closedFormula ⟪andIntro s p q dp dq, M, e, X, c⟫ x = nf (fvSubst ℒₒᵣ e x) := by
     simp [closedFormula]
+  have hcl : nf (fvSubst ℒₒᵣ e (p ^⋏ q)) = nf (fvSubst ℒₒᵣ e p) ^⋏ nf (fvSubst ℒₒᵣ e q) := by
+    rw [fvSubst_and hpf.isUFormula hqf.isUFormula,
+      nf_and (hpf.fvSubst hev).isUFormula (hqf.fvSubst hev).isUFormula]
   have hrule : embeddingRule ⟪andIntro s p q dp dq, M, e, X, c⟫ =
       RuleTag.conjunction (nf (fvSubst ℒₒᵣ e p) ^⋏ nf (fvSubst ℒₒᵣ e q)) := by
-    rw [← hcD, ← hcD, ← closedFormula_and (by simpa using hev) hpf hqf]
+    rw [← hcl, ← hcD]
     simp [embeddingRule, hA, lastInference]
   have hstep : embeddingStep ⟪andIntro s p q dp dq, M, e, X, c⟫ =
       levelStep 0 ⟪andIntro s p q dp dq, M, e, X, c⟫ := by
@@ -453,9 +428,7 @@ lemma isLocallyCorrectAt_embedding_andIntro
       embeddingEndSequent (andIntro s p q dp dq) M e X := by
     have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
       (d := andIntro s p q dp dq) (p := p ^⋏ q) (by simpa using hpq)
-    rwa [embeddedFormula, fvSubst_and hpf.isUFormula hqf.isUFormula,
-      nf_and (hpf.fvSubst hev).isUFormula (hqf.fvSubst hev).isUFormula,
-      hide_of_ne_exs hX (by simp [qqAnd, qqExs])] at this
+    rwa [embeddedFormula, hcl, hide_of_ne_exs hX (by simp [qqAnd, qqExs])] at this
   have hsub {d' r : V} (hd' : fstIdx d' = insert r s) :
       embeddingEndSequent d' M e X ⊆
         insert (nf (fvSubst ℒₒᵣ e r)) (embeddingEndSequent (andIntro s p q dp dq) M e X) := by
@@ -501,9 +474,12 @@ lemma isLocallyCorrectAt_embedding_orIntro
   have hev := h.isSemitermVec
   have hcD (x : V) : closedFormula ⟪orIntro s p q d', M, e, X, c⟫ x = nf (fvSubst ℒₒᵣ e x) := by
     simp [closedFormula]
+  have hcl : nf (fvSubst ℒₒᵣ e (p ^⋎ q)) = nf (fvSubst ℒₒᵣ e p) ^⋎ nf (fvSubst ℒₒᵣ e q) := by
+    rw [fvSubst_or hpf.isUFormula hqf.isUFormula,
+      nf_or (hpf.fvSubst hev).isUFormula (hqf.fvSubst hev).isUFormula]
   have hrule : embeddingRule ⟪orIntro s p q d', M, e, X, c⟫ =
       RuleTag.disjunction (nf (fvSubst ℒₒᵣ e p) ^⋎ nf (fvSubst ℒₒᵣ e q)) := by
-    rw [← hcD, ← hcD, ← closedFormula_or (by simpa using hev) hpf hqf]
+    rw [← hcl, ← hcD]
     simp [embeddingRule, hA, lastInference]
   have hstep : embeddingStep ⟪orIntro s p q d', M, e, X, c⟫ =
       levelStep 0 ⟪orIntro s p q d', M, e, X, c⟫ := by
@@ -512,9 +488,7 @@ lemma isLocallyCorrectAt_embedding_orIntro
       embeddingEndSequent (orIntro s p q d') M e X := by
     have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
       (d := orIntro s p q d') (p := p ^⋎ q) (by simpa using hpq)
-    rwa [embeddedFormula, fvSubst_or hpf.isUFormula hqf.isUFormula,
-      nf_or (hpf.fvSubst hev).isUFormula (hqf.fvSubst hev).isUFormula,
-      hide_of_ne_exs hX (by simp [qqOr, qqExs])] at this
+    rwa [embeddedFormula, hcl, hide_of_ne_exs hX (by simp [qqOr, qqExs])] at this
   have hsub : embeddingEndSequent d' M e X ⊆ insert (nf (fvSubst ℒₒᵣ e p))
       (insert (nf (fvSubst ℒₒᵣ e q)) (embeddingEndSequent (orIntro s p q d') M e X)) := by
     apply embeddingEndSequent_subset (d := orIntro s p q d') (M := M) (e := e) (X := X)
@@ -698,23 +672,13 @@ lemma ordinalTag_natMemDerivation (ht : IsUTerm ℒₒᵣ t) :
 
 /-! ## The `ω`-rule -/
 
-lemma fvSubst_numeral_cons_free (he : IsSemitermVec ℒₒᵣ (len e) 0 e)
-    (hp : IsSemiformula ℒₒᵣ 1 p) (hs : (ℒₒᵣ).IsSemisentence 1 (fvSubst ℒₒᵣ e p)) (n : V) :
-    fvSubst ℒₒᵣ (numeral n ∷ e) (free ℒₒᵣ p) = substs1 ℒₒᵣ (numeral n) (fvSubst ℒₒᵣ e p) := by
-  have hw : IsSemitermVec ℒₒᵣ (len (numeral n ∷ e)) 0 (numeral n ∷ e) := by
-    simpa using IsSemitermVec.cons_iff.mpr ⟨numeral_semiterm 0 n, he⟩
-  rw [free, fvSubst_substs1 hw (by simp : IsSemiterm ℒₒᵣ 0 (^&0 : V)) hp.shift,
-    fvSubst_adjoin_shift he hp hs]
-  simp [termFvSubst_fvar]
-
 lemma universalFormula_allIntro (h : IsEmbeddingCondition (allIntro s p d') M e X c)
     (hp : ^∀ p ∈ s) :
     universalFormula ⟪allIntro s p d', M, e, X, c⟫ = ^∀ nf (fvSubst ℒₒᵣ e p) := by
   have hev := h.isSemitermVec
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
-  rw [universalFormula, closedFormula_all (by simpa using hev) (by simpa using hpf)]
-  simp [closedFormula]
+  have hpf := h.isSemiformula_allIntro hp
+  simp [universalFormula, closedFormula, fvSubst_all hpf.isUFormula,
+    nf_all (hpf.fvSubst (hev.weaken (zero_le (a := 1)))).isUFormula]
 
 lemma IsEmbeddingCondition.allIntro_instance (h : IsEmbeddingCondition (allIntro s p d') M e X c)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (free ℒₒᵣ p) (setShift ℒₒᵣ s)))
@@ -740,9 +704,15 @@ lemma embeddingEndSequent_allIntro_instance_subset
   rw [universalFormula_allIntro h hp]
   have hev := h.isSemitermVec
   have hfs := (CutFreeDerivation.case h.1).1
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.all.mp (hfs _ (by simpa using hp))
+  have hpf := h.isSemiformula_allIntro hp
   have hps := h.isSemisentence_fvSubst hpf (le_of_lt (by simp))
+  have hcons : fvSubst ℒₒᵣ (numeral n ∷ e) (free ℒₒᵣ p) =
+      substs1 ℒₒᵣ (numeral n) (fvSubst ℒₒᵣ e p) := by
+    have hw : IsSemitermVec ℒₒᵣ (len (numeral n ∷ e)) 0 (numeral n ∷ e) := by
+      simpa using IsSemitermVec.cons_iff.mpr ⟨numeral_semiterm 0 n, hev⟩
+    rw [free, fvSubst_substs1 hw (by simp : IsSemiterm ℒₒᵣ 0 (^&0 : V)) hpf.shift,
+      fvSubst_adjoin_shift hev hpf hps]
+    simp [termFvSubst_fvar]
   have hM' : natNotMem (max M n) ∈ insert (natNotMem n) (insert (allInstance (^∀ nf
       (fvSubst ℒₒᵣ e p)) n) (embeddingEndSequent (allIntro s p d') M e X)) := by
     rcases le_total M n with h | h
@@ -757,7 +727,7 @@ lemma embeddingEndSequent_allIntro_instance_subset
     have : nf (substs1 ℒₒᵣ (numeral n) (fvSubst ℒₒᵣ e p)) =
         nf (substs1 ℒₒᵣ (numeral n) (nf (fvSubst ℒₒᵣ e p))) :=
       nf_subst (m := 0) (by simp) (by simp) (fun _ _ ↦ rfl) hps.isSemiformula
-    simp [fvSubst_numeral_cons_free hev hpf hps, allInstance, this, qqAll, sndIdx]
+    simp [hcons, allInstance, this, qqAll, sndIdx]
   · obtain ⟨r', hr', rfl⟩ := mem_setShift_iff.mp hr
     left
     exact ⟨r', by simpa using hr', by
@@ -772,8 +742,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
   by_cases hA : IsAxiom (embeddingEndSequent (allIntro s p d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
   have hev := h.isSemitermVec
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_allIntro hp
   have hrule : embeddingRule ⟪allIntro s p d', M, e, X, c⟫ =
       RuleTag.universal (universalFormula ⟪allIntro s p d', M, e, X, c⟫) := by
     simp [embeddingRule, hA, lastInference, hb]
@@ -819,9 +788,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
   set D := ⟪allIntro s p d', M, e, X, c⟫ with hD
   have hU := universalFormula_allIntro h hp
   have hev := h.isSemitermVec
-  have hps : (ℒₒᵣ).IsSemisentence 1 (fvSubst ℒₒᵣ e p) := by
-    apply h.isSemisentence_fvSubst _ (le_of_lt (by simp))
-    simpa using IsSemiformula.all.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hps := h.isSemisentence_fvSubst (h.isSemiformula_allIntro hp) (le_of_lt (by simp))
   have h₄ : (4 : V) ≤ 7 := by norm_num
   have hrule : embeddingRule D = RuleTag.accumulation 0 := by
     simp [D, embeddingRule, hA, lastInference, hb, h₄]
@@ -918,10 +885,9 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
 lemma existentialFormula_exsIntro (h : IsEmbeddingCondition (exsIntro s p t d') M e X c)
     (hp : ^∃ p ∈ s) :
     existentialFormula ⟪exsIntro s p t d', M, e, X, c⟫ = ^∃ nf (fvSubst ℒₒᵣ e p) := by
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
-  rw [existentialFormula, closedFormula_exs (by simpa using h.isSemitermVec) (by simpa using hpf)]
-  simp [closedFormula]
+  have hpf := h.isSemiformula_exsIntro hp
+  simp [existentialFormula, closedFormula, fvSubst_exs hpf.isUFormula,
+    nf_exs (hpf.fvSubst (h.isSemitermVec.weaken (zero_le (a := 1)))).isUFormula]
 
 lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
     (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
@@ -932,8 +898,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
   set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
   have hev := h.isSemitermVec
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_exsIntro hp
   have hE := existentialFormula_exsIntro h hp
   rw [← hD] at hE
   have hw : witnessValue D = termValue e t := by simp [D, witnessValue]
@@ -1031,7 +996,7 @@ lemma IsEmbeddingCondition.exsIntro_instanceEntry
       have hj : j < m := by simpa [hidingEntry, hXD, hyeq] using hP.2
       have := (h.2.2.2.2.2 _ hy).succ (X' := insert (instanceEntry D) X)
         (mem_bitInsert_iff.mpr (Or.inr hy)) hj (witnessValue D)
-      simp only [pi₁_pair] at hyφ
+      rw [pi₁_pair] at hyφ
       simpa [instanceEntry, hidingEntry, hXD, hyeq, hyφ] using this
     · exact (h.2.2.2.2.2 x hx).mono fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)
   exact ⟨hd'.2, HasAtomicAxioms.exsIntro_iff.mp h.2.1, le_trans (le_of_lt (by simp)) h.2.2.1,
@@ -1045,8 +1010,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
   by_cases hA : IsAxiom (embeddingEndSequent (exsIntro s p t d') M e X)
   · exact isLocallyCorrectAt_embedding_of_isAxiom hA n
   set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_exsIntro hp
   have hE := existentialFormula_exsIntro h hp
   rw [← hD] at hE
   have h₄ : (4 : V) ≤ 5 := by norm_num
@@ -1133,8 +1097,7 @@ lemma endSequent_inductionChain_subset (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) 
     rw [inductionChain_zero, endSequent_inflate, hF]
     intro x hx
     have := endSequent_inductionBase_subset hB P hx
-    simp only [mem_bitInsert_iff] at this ⊢
-    tauto
+    grind [mem_bitInsert_iff]
   case succ i ih =>
     rw [inductionChain_succ, hF]
     rw [hF] at ih
@@ -1144,11 +1107,9 @@ lemma endSequent_inductionChain_subset (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) 
       complement_of_isUFormula (hK i)] at hx
     rcases hx with ⟨hne, hx⟩ | ⟨hne, hx⟩
     · have := endSequent_inductionStep_subset hB P N i hx
-      simp only [mem_bitInsert_iff] at this ⊢
-      tauto
+      grind [mem_bitInsert_iff]
     · have := ih hx
-      simp only [mem_bitInsert_iff] at this ⊢
-      tauto
+      grind [mem_bitInsert_iff]
 
 end inductionChain
 
@@ -1223,11 +1184,9 @@ lemma endSequent_inductionConclusion_subset {K : V → V} (hK : ∀ i, IsUFormul
     complement_of_isUFormula (hK _)] at hx
   rcases hx with ⟨hne, hx⟩ | ⟨hne, hx⟩
   · have := endSequent_inductionNegation_subset hB _ hx
-    simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this ⊢
-    tauto
+    grind [mem_bitInsert_iff, mem_bitRemove_iff]
   · have := endSequent_inductionChain_subset hB hK _ _ _ _ hx
-    simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this ⊢
-    tauto
+    grind [mem_bitInsert_iff, mem_bitRemove_iff]
 
 /-! ## The existential rule hiding an induction axiom -/
 
@@ -1245,8 +1204,7 @@ lemma exists_inductionMatrix_eq
         allInstance (nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q)))
           (witnessValue ⟪exsIntro s p t d', M, e, X, c⟫) := by
   set D := ⟪exsIntro s p t d', M, e, X, c⟫ with hD
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_exsIntro hp
   have hE := existentialFormula_exsIntro h hp
   rw [← hD] at hE
   have hXD : hidden D = X := by simp [D]
@@ -1277,8 +1235,7 @@ lemma inductionRuleMatrix_spec
         (witnessValue ⟪exsIntro s p t d', M, e, X, c⟫) =
           inductionMatrix ⟪exsIntro s p t d', M, e, X, c⟫ := by
   obtain ⟨Q, hQ, ⟨k, hk, hQk⟩, hφ, hBQ⟩ := exists_inductionMatrix_eq h hp ht hH hP
-  have hpf : IsSemiformula ℒₒᵣ 1 p := by
-    simpa using IsSemiformula.exs.mp ((CutFreeDerivation.case h.1).1 _ (by simpa using hp))
+  have hpf := h.isSemiformula_exsIntro hp
   have hφs : (ℒₒᵣ).IsSentence (existentialFormula ⟪exsIntro s p t d', M, e, X, c⟫) := by
     rw [existentialFormula_exsIntro h hp]
     simpa using (h.isSemisentence_fvSubst hpf (le_of_lt (by simp))).nf
@@ -1289,7 +1246,16 @@ lemma inductionRuleMatrix_spec
   have hR : inductionRuleMatrix ⟪exsIntro s p t d', M, e, X, c⟫ = nf Q := by
     rw [inductionRuleMatrix, hφ, nf_neg_prenexInductionAxiom_zero hQ]
     simp [hQ.isUFormula.nf.neg_neg]
-  rw [hR, inductionAxiomInstance, nf_neg_prenexInductionAxiom_nf hQ, hBQ]
+  have hN : nf (neg ℒₒᵣ (prenexInductionAxiom 0 (nf Q))) =
+      nf (neg ℒₒᵣ (prenexInductionAxiom 0 Q)) := by
+    have hA {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) :
+        nf (prenexInductionAtom 0 (nf Q) t) = nf (prenexInductionAtom 0 Q t) := by
+      have hw : IsSemitermVec ℒₒᵣ 1 2 (t ∷ bvarVec 2 0 : V) := by simp [bvarVec_zero, ht]
+      rw [prenexInductionAtom, prenexInductionAtom, nf_subst hw hw (fun _ _ ↦ rfl) hQ]
+    rw [nf_neg_prenexInductionAxiom_zero hQ.nf, nf_neg_prenexInductionAxiom_zero hQ,
+      nf_nf hQ.isUFormula, hA (numeral_semiterm _ _), hA (by simp [Arithmetic.qqAdd]),
+      hA (IsSemiterm.bvar.mpr one_lt_two)]
+  rw [hR, inductionAxiomInstance, hN, hBQ]
   exact ⟨⟨hQ.nf, hφs.2.1.1.freeVariables_eq⟩, ⟨k, le_trans hk hc, hQk.nf hQ.isUFormula⟩, rfl⟩
 
 /-- The end-sequent of the embedding of `d'` for `d = exsIntro s p t d'` lies in that of `d` up to

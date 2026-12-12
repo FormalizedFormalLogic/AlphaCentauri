@@ -91,10 +91,6 @@ lemma IsEndCorrectAt.of_existential (h : IsEndCorrectAt q n)
     exact lt_of_le_of_lt (le_pair_right _ _) (lt_adjoin' _ _)
   exact h.2.2.2.2.2.1 m hm A hA e
 
-lemma IsEndCorrectAt.shape_of_existential (h : IsEndCorrectAt q n)
-    (e : lastRule q = RuleTag.existential m A) : ∃ B < A, A = ^∃ B :=
-  (h.of_existential e).1
-
 lemma IsEndCorrectAt.shape_of_universal (h : IsEndCorrectAt q n)
     (e : lastRule q = RuleTag.universal A) : ∃ B < A, A = ^∀ B :=
   (h.2.2.2.2.2.2.1 A (by rw [e, RuleTag.universal]; exact lt_adjoin' _ _) e).1
@@ -163,7 +159,7 @@ lemma isProper_premise_and_isLocallyCorrectAt_inversionAll (h : IsProper (invers
       obtain ⟨A₀, -, A₁, -, e⟩ := hq.shape_of_conjunction e
       simp [qqAll, qqAnd] at e
     · intro m' e
-      obtain ⟨B', -, e⟩ := hq.shape_of_existential e
+      obtain ⟨B', -, e⟩ := (hq.of_existential e).1
       simp [qqAll, qqExs] at e
     · exact hr
   · intro hax
@@ -227,7 +223,7 @@ lemma isProper_premise_and_isLocallyCorrectAt_inversionAnd (h : IsProper (invers
       simp [qqAnd, qqOr] at e
     · exact hr
     · intro m' e
-      obtain ⟨B', -, e⟩ := hq.shape_of_existential e
+      obtain ⟨B', -, e⟩ := (hq.of_existential e).1
       simp [qqAnd, qqExs] at e
     · intro e
       obtain ⟨B', -, e⟩ := hq.shape_of_universal e
@@ -295,7 +291,7 @@ lemma isProper_premise_and_isLocallyCorrectAt_inversionOr (h : IsProper (inversi
       obtain ⟨B₀, -, B₁, -, e⟩ := hq.shape_of_conjunction e
       simp [qqAnd, qqOr] at e
     · intro m' e
-      obtain ⟨B', -, e⟩ := hq.shape_of_existential e
+      obtain ⟨B', -, e⟩ := (hq.of_existential e).1
       simp [qqOr, qqExs] at e
     · intro e
       obtain ⟨B', -, e⟩ := hq.shape_of_universal e
@@ -962,7 +958,6 @@ theorem IsProper.isProper_premise_and_isLocallyCorrectAt (h : IsProper p) (n : V
         (ih q (lt_cutElimination q) (isProper_cutElimination.mp h))
     · exact isProper_premise_and_isLocallyCorrectAt_inductionRule h
 
-
 /-- The last rule of a proper pre-proof is a rule of `Z∞`. -/
 lemma IsProper.lastRule_cases (h : IsProper p) :
     lastRule p = RuleTag.axiomLeaf ∨ (∃ n, lastRule p = RuleTag.accumulation n) ∨
@@ -1020,7 +1015,5 @@ lemma IsProper.lastRule_cases (h : IsProper p) :
 end PreProof
 
 end InfinitaryProof
-
 end Bootstrapping
-
 end FFL.FirstOrder.Arithmetic

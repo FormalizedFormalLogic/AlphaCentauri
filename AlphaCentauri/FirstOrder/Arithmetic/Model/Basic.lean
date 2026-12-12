@@ -253,8 +253,7 @@ section
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 variable (M) in
-/-- `M` satisfies overspill for `𝚫ᴬ₀` formulas and the standard cut: a `𝚫ᴬ₀`-definable
-predicate holding at every natural number holds below some nonstandard element.
+/-- `M` satisfies overspill for `𝚺ᴬ₀` formulas and the standard cut.
 - [Kay91, Theorem 11.8] -/
 def Delta0Overspill : Prop :=
   ∀ P : M → Prop, 𝚺ᴬ₀.DefinablePred P → (∀ n : ℕ, P n) →
@@ -262,8 +261,7 @@ def Delta0Overspill : Prop :=
 
 end
 
-/-- Every nonstandard model of `𝗜𝚺₀` satisfies overspill for `𝚫ᴬ₀` formulas
-and the standard cut.
+/-- Every nonstandard model of `𝗜𝚺₀` satisfies overspill for `𝚺ᴬ₀` formulas and the standard cut.
 - [Kay91, Theorem 11.8] -/
 lemma delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
     Delta0Overspill M := by

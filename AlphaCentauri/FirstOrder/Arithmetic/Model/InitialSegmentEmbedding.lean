@@ -296,7 +296,7 @@ theorem exists_initialSegmentEmbedding (n : ℕ) (a b : N) (c : M)
     (hSSy : standardSystem M = standardSystem N) (h : ∀ θ : 𝚷ᴬ_[n].Semisentence 2,
       (∃ x : M, M ⊧/![x, c] θ.val) → ∃ x < b, N ⊧/![x, a] θ.val) :
     ∃ ι : M ↪ₛ[ℒₒᵣ] N, (∀ x y, y < ι x → y ∈ Set.range ι) ∧
-      IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n φ) ι ∧ ι c = a ∧ b ∉ Set.range ι := by
+      IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι ∧ ι c = a ∧ b ∉ Set.range ι := by
   obtain ⟨f, hfc, hfi, hf⟩ := exists_piWitnessBelow_comp hSSy h
   have hΓ {l : ℕ} (θ : 𝚺ᴬ_[n].Semisentence l) (u : Fin l → M) :
       N ⊧/(f ∘ u) θ.val ↔ M ⊧/u θ.val := by
@@ -362,7 +362,7 @@ theorem exists_initialSegmentEmbedding (n : ℕ) (a b : N) (c : M)
 - [Kay91, Theorem 12.4] -/
 theorem exists_selfEmbedding_onto_properInitialSegment (n : ℕ) (a : M) :
     ∃ ι : M ↪ₛ[ℒₒᵣ] M, (∀ x y, y < ι x → y ∈ Set.range ι) ∧ ¬Function.Surjective ι ∧
-      IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n φ) ι ∧ a ∈ Set.range ι := by
+      IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι ∧ a ∈ Set.range ι := by
   have hQ := setOf_prenexHierarchy_mem_standardSystem 𝚷 n 2 (m := n + 1)
     (P := fun e : M ↦ ∃ z, PrenexFormulaSatisfied 𝚷 n (z ∷ a ∷ matrixToVec ![]) e) (by definability)
   obtain ⟨b, hb⟩ := exists_forall_of_setOf_mem_standardSystem (m := n + 1) hQ
@@ -400,7 +400,7 @@ theorem exists_selfEmbedding_onto_properInitialSegment (n : ℕ) (a : M) :
 closed cut of itself which contains a given element and is a `𝚺ᴬ_[n]`-elementary substructure.
 - [Kay91, Theorem 12.4] -/
 theorem exists_proper_closedCut_iso (n : ℕ) (a : M) : ∃ I : ClosedCut M, I.Proper ∧ a ∈ I.carrier ∧
-    IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n φ) I.endExtension.emb ∧
+    IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) I.endExtension.emb ∧
     Nonempty (M ≃ₛ[ℒₒᵣ] I.carrier) := by
   obtain ⟨ι, hι, hsurj, hel, ha⟩ := exists_selfEmbedding_onto_properInitialSegment n a
   use .ofEmbedding ι hι

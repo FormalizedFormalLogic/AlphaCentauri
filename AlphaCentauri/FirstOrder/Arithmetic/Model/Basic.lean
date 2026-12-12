@@ -465,7 +465,7 @@ variable {S : Type u} {M : Type v} [ORingStructure S] [ORingStructure M]
 /-- A `𝚫ᴬ₀`-elementary substructure of a model of `𝗣𝗔⁻` is a model of `𝗣𝗔⁻`.
 - [HP98, Remark IV.1.21(2)] -/
 theorem _root_.FFL.FirstOrder.IsElementary.models_peanoMinus {ι : S ↪ₛ[ℒₒᵣ] M}
-    (hι : IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Closure φ) ι) [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
+    (hι : IsElementary ℬ[<, ℒₒᵣ].Closure ι) [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
   have h {Γ : Polarity} {n : ℕ} {φ : ArithmeticSemiformula ℕ n}
       (hφ : ℬ[<, ℒₒᵣ].PrenexBlock Γ φ) (hΓ : Γ = 𝚷) (e : Fin n → S) (f : ℕ → S) :
       φ.Eval (ι ∘ e) (ι ∘ f) → φ.Eval e f := by
@@ -489,7 +489,7 @@ theorem _root_.FFL.FirstOrder.IsElementary.models_peanoMinus {ι : S ↪ₛ[ℒ�
 - [Kay91, Theorem 12.3] -/
 theorem exists_lt_of_initialSegmentEmbedding [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {n : ℕ} {ι : S ↪ₛ[ℒₒᵣ] M}
     (hι : ∀ x y, y < ι x → y ∈ Set.range ι)
-    (hel : IsElementary (fun {_} φ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n φ) ι) {b : M}
+    (hel : IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι) {b : M}
     (hb : b ∉ Set.range ι) {c : S} {θ : 𝚷ᴬ_[n].Semisentence 2}
     (h : ∃ x : S, S ⊧/![x, c] θ.val) : ∃ x < b, M ⊧/![x, ι c] θ.val := by
   obtain ⟨x, hx⟩ := h

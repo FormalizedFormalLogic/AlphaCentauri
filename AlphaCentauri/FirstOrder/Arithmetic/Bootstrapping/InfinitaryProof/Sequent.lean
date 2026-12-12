@@ -232,28 +232,26 @@ noncomputable def natBound (Γ : V) : V := Classical.choose! (IsNatBound.exists_
 lemma isNatBound_natBound (Γ : V) : IsNatBound Γ (natBound Γ) :=
   Classical.choose!_spec (IsNatBound.exists_unique Γ)
 
-lemma natBound_eq_iff : k = natBound Γ ↔ IsNatBound Γ k :=
-  Classical.choose!_eq_iff_right (IsNatBound.exists_unique Γ)
-
 def _root_.FFL.FirstOrder.Arithmetic.natBoundDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “k Γ. 1 ≤ k ∧ (∀ c ∈' Γ, ∀ n < c, !natNotMemDef c n → n ≤ k) ∧
     (k = 1 ∨ ∃ c ∈' Γ, !natNotMemDef c k)”
 
-lemma isNatBound_iff_bounded : IsNatBound Γ k ↔
-    1 ≤ k ∧ (∀ c ∈ Γ, ∀ n < c, c = natNotMem n → n ≤ k) ∧ (k = 1 ∨ natNotMem k ∈ Γ) := by
-  unfold IsNatBound
-  apply and_congr_right
-  intro _
-  apply and_congr_left
-  intro _
-  constructor
-  · rintro h c hc n - rfl
-    exact h n hc
-  · intro h n hn
-    exact h _ hn n (lt_natNotMem n) rfl
-
 instance natBound.defined : 𝚺ᴬ₀-Function₁ (natBound : V → V) via natBoundDef := .mk fun v ↦ by
-  simp [natBoundDef, natBound_eq_iff, isNatBound_iff_bounded, natNotMem]
+  have hiff : IsNatBound (v 1) (v 0) ↔ 1 ≤ v 0 ∧
+      (∀ c ∈ v 1, ∀ n < c, c = natNotMem n → n ≤ v 0) ∧ (v 0 = 1 ∨ natNotMem (v 0) ∈ v 1) := by
+    unfold IsNatBound
+    apply and_congr_right
+    intro _
+    apply and_congr_left
+    intro _
+    constructor
+    · rintro h c hc n - rfl
+      exact h n hc
+    · intro h n hn
+      exact h _ hn n (lt_natNotMem n) rfl
+  have h : v 0 = natBound (v 1) ↔ IsNatBound (v 1) (v 0) :=
+    Classical.choose!_eq_iff_right (IsNatBound.exists_unique (v 1))
+  simp [natBoundDef, h, hiff, natNotMem]
 
 instance natBound.definable : 𝚺ᴬ₀-Function₁ (natBound : V → V) := natBound.defined.to_definable
 

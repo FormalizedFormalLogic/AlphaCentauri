@@ -109,23 +109,24 @@ lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Pr
     · intro p hp
       exact h p (hc p).le (isPrime_natCast_iff.mpr hp)
 
-lemma not_computable_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) (f : M → M → M)
-    (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
+lemma not_computable_of_delta0Overspill {P α : Type*} [Primcodable α] (hM : Delta0Overspill M)
+    (e : M ≃ ℕ) (f : M → P → M) {d : α → P} (hd : d.Surjective) (z : M) {R : M → M → Prop}
+    (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
     (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (f · t)^[p] z))
     (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) :
-    ¬Computable₂ fun a b : ℕ ↦ e (f (e.symm a) (e.symm b)) := by
+    ¬Computable₂ fun (a : ℕ) (t : α) ↦ e (f (e.symm a) (d t)) := by
   intro hg
   obtain ⟨A, B, hA, hB, hAB, hC, hp⟩ := ComputablePred.exists_recursivelyInseparable_prime
   have : IsNonstandard M := ⟨r⟩
   obtain ⟨D, hD, hDA, hDB⟩ := exists_Delta0_separating (M := M) hA hB hAB
   obtain ⟨s, hs, s', hs', h⟩ := exists_iff_of_delta0Overspill hM hR hD r hcode
   have hiter (s : M) (hs : s ≤ r) (p : ℕ) (hp : p.Prime) :
-      R p s ↔ ∃ t, e s = (fun x ↦ e (f (e.symm x) (e.symm t)))^[p] (e z) := by
-    rw [hf s hs p hp, e.exists_congr_left]
+      R p s ↔ ∃ t, e s = (fun x ↦ e (f (e.symm x) (d t)))^[p] (e z) := by
+    rw [hf s hs p hp, hd.exists]
     apply exists_congr
     intro t
-    rw [← (Function.Semiconj.iterate_right (f := e) (ga := (f · (e.symm t)))
-      (gb := fun x ↦ e (f (e.symm x) (e.symm t))) (fun x ↦ by simp) p z), e.apply_eq_iff_eq]
+    rw [← (Function.Semiconj.iterate_right (f := e) (ga := (f · (d t)))
+      (gb := fun x ↦ e (f (e.symm x) (d t))) (fun x ↦ by simp) p z), e.apply_eq_iff_eq]
   apply hC {p | p.Prime → R p s}
   · intro p hpA hpp
     exact (h p hpp).1.mpr (hDA p hpA)
@@ -147,7 +148,8 @@ transported to `ℕ` along a bijection, is not computable.
 theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) :
     ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a + e.symm b)) := by
   obtain ⟨r, -⟩ := hM (fun _ ↦ True) (by definability) fun _ ↦ trivial
-  apply not_computable_of_delta0Overspill hM e (· + ·) 0 (R := fun u s ↦ u ∣ s) (by definability) r
+  apply not_computable_of_delta0Overspill hM e (· + ·) e.symm.surjective 0 (R := fun u s ↦ u ∣ s)
+    (by definability) r
   · rintro s - p -
     simp [add_right_iterate, Dvd.dvd]
   · intro N
@@ -284,8 +286,8 @@ theorem not_computable_mul_of_delta0Overspill (hM : Delta0Overspill M) (e : M �
       and_intros
       · exact hle t hp
       · exact (hPr p t ((hle t hp).trans hs) _ hs).mpr rfl
-  apply not_computable_of_delta0Overspill hM e (· * ·) 1 (R := fun u s ↦ ∃ x ≤ s, P x u s)
-    (by definability) r
+  apply not_computable_of_delta0Overspill hM e (· * ·) e.symm.surjective 1
+    (R := fun u s ↦ ∃ x ≤ s, P x u s) (by definability) r
   · intro s hs p hp
     rw [hpow s hs hp.ne_zero]
     simp [mul_right_iterate]

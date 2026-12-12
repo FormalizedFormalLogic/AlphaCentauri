@@ -20,8 +20,8 @@ lemma Primrec.nat_prime : PrimrecPred Nat.Prime := by
   intro p
   simp [Nat.prime_def_lt, Nat.dvd_iff_mod_eq_zero, imp_iff_not_or]
 
-lemma Computable₂.iterate {f : ℕ → ℕ → ℕ} (hf : Computable₂ f) (z : ℕ) :
-    Computable₂ fun m x ↦ (f · x)^[m] z := by
+lemma Computable₂.iterate {α : Type*} [Primcodable α] {f : ℕ → α → ℕ} (hf : Computable₂ f)
+    (z : ℕ) : Computable₂ fun m x ↦ (f · x)^[m] z := by
   apply (Computable.nat_rec Computable.fst (Computable.const z)
     (hf.comp (Computable.snd.comp Computable.snd) (Computable.snd.comp Computable.fst)).to₂).of_eq
   rintro ⟨m, x⟩
@@ -40,12 +40,30 @@ open Nat.Partrec Encodable Denumerable
 
 variable {α : Type*} [Primcodable α]
 
-lemma rePred_exists {p : α → ℕ → Prop} (hp : ComputablePred fun x : α × ℕ ↦ p x.1 x.2) :
-    REPred fun a ↦ ∃ n, p a n := by
+variable {β : Type*} [Primcodable β]
+
+lemma rePred_exists {p : α → β → Prop} (hp : ComputablePred fun x : α × β ↦ p x.1 x.2) :
+    REPred fun a ↦ ∃ b, p a b := by
   classical
-  apply (Partrec.rfind (p := fun a n ↦ Part.some (decide (p a n))) hp.decide.partrec).dom_re.of_eq
+  have h : Computable₂ fun (a : α) (n : ℕ) ↦
+      (decode (α := β) n).elim false fun b ↦ decide (p a b) :=
+    (Computable.option_casesOn (Computable.decode.comp .snd) (.const false)
+      (hp.decide.comp (.pair (Computable.fst.comp .fst) .snd)).to₂).of_eq <| by
+        rintro ⟨a, n⟩
+        rcases hb : decode (α := β) n with - | b <;> simp [hb]
+  apply (Partrec.rfind (p := fun a n ↦
+    Part.some ((decode (α := β) n).elim false fun b ↦ decide (p a b))) h.partrec).dom_re.of_eq
   intro a
-  exact Nat.rfind_dom.trans <| by simp
+  apply Nat.rfind_dom.trans
+  constructor
+  · rintro ⟨n, hn, -⟩
+    rcases hb : decode (α := β) n with - | b
+    · simp [hb] at hn
+    · use b
+      simpa [hb] using hn
+  · rintro ⟨b, hb⟩
+    use encode b
+    simpa using hb
 
 /-- There are disjoint recursively enumerable sets of natural numbers such that no computable set
 contains the first and is disjoint from the second.
@@ -81,7 +99,7 @@ lemma _root_.REPred.image {A : Set ℕ} (hA : REPred (· ∈ A)) {g : ℕ → �
     rw [h₁, Part.dom_iff_mem]
     simpa [Code.evaln_complete, Option.isSome_iff_exists] using exists_comm
   apply (rePred_exists
-    (p := fun u w ↦ g w.unpair.1 = u ∧ (Code.evaln w.unpair.2 c w.unpair.1).isSome) _).of_eq
+    (p := fun u w : ℕ ↦ g w.unpair.1 = u ∧ (Code.evaln w.unpair.2 c w.unpair.1).isSome) _).of_eq
   · intro u
     constructor
     · rintro ⟨w, rfl, hw⟩
@@ -132,13 +150,15 @@ lemma exists_recursivelyInseparable_prime : ∃ A B : Set ℕ, REPred (· ∈ A)
   · exact hC.image hg
   · rintro _ (⟨n, -, rfl⟩ | ⟨n, -, rfl⟩) <;> exact hprime n
 
-lemma of_iterate {f : ℕ → ℕ → ℕ} (hf : Computable₂ f) {z c c' : ℕ}
+lemma of_iterate {f : ℕ → α → ℕ} (hf : Computable₂ f) {z c c' : ℕ}
     (h : ∀ p, p.Prime → ((¬∃ t, c = (f · t)^[p] z) ↔ ∃ t, c' = (f · t)^[p] z)) :
     ComputablePred fun p ↦ p.Prime → ∃ t, c = (f · t)^[p] z := by
-  have hprime : Computable fun w : ℕ × ℕ ↦ decide w.1.Prime :=
+  have hprime : Computable fun w : ℕ × α ↦ decide w.1.Prime :=
     (Primrec.nat_prime.decide.comp .fst).to_comp
-  have hiter (c : ℕ) : Computable fun w : ℕ × ℕ ↦ decide (c = (f · w.2)^[w.1] z) :=
+  have hiter (c : ℕ) : Computable fun w : ℕ × α ↦ decide (c = (f · w.2)^[w.1] z) :=
     Primrec.eq.decide.to_comp.comp (.const c) (hf.iterate z)
+  rcases isEmpty_or_nonempty α with _ | _
+  · exact Primrec.nat_prime.not.computablePred.of_eq <| by simp
   apply computable_iff_re_compl_re'.mpr
   and_intros
   · apply (rePred_exists (p := fun p t ↦ ¬p.Prime ∨ c = (f · t)^[p] z) <|

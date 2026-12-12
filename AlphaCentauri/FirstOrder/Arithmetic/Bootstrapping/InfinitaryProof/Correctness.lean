@@ -879,6 +879,57 @@ theorem IsProper.isProper_premise_and_isLocallyCorrectAt (h : IsProper p) (n : V
     · exact isProper_premise_and_isLocallyCorrectAt_cutElimination h
         (ih q (lt_cutElimination q) (isProper_cutElimination.mp h))
 
+
+/-- The last rule of a proper pre-proof is a rule of `Z∞`. -/
+lemma IsProper.lastRule_cases (h : IsProper p) :
+    lastRule p = RuleTag.axiomLeaf ∨ (∃ n, lastRule p = RuleTag.accumulation n) ∨
+      (∃ A, lastRule p = RuleTag.disjunction A) ∨ (∃ A, lastRule p = RuleTag.conjunction A) ∨
+      (∃ k A, lastRule p = RuleTag.cut k A) ∨ (∃ m A, lastRule p = RuleTag.existential m A) ∨
+      ∃ A, lastRule p = RuleTag.universal A := by
+  induction p using ISigma1.sigma1_order_induction
+  · definability
+  case ind p ih =>
+    rcases h.cases with (⟨d, M, e, X, c, rfl⟩ | ⟨α, Γ, rfl⟩ | ⟨m, s, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ |
+      ⟨A, m, q, rfl⟩ | ⟨A, j, q, rfl⟩ | ⟨A, q, rfl⟩ | ⟨k, A, q, r, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩)
+    · rw [lastRule_embedding, embeddingRule]
+      split_ifs
+      · exact Or.inl rfl
+      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨_, rfl⟩)))
+      · exact Or.inr (Or.inr (Or.inl ⟨_, rfl⟩))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, rfl⟩)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, rfl⟩)))))
+      · exact Or.inr (Or.inl ⟨_, rfl⟩)
+      · exact Or.inl rfl
+    · exact Or.inl (lastRule_axiomLeaf α Γ)
+    · exact Or.inr (Or.inl ⟨0, lastRule_accumulation m s q⟩)
+    · obtain ⟨k', hk'⟩ := exists_cutRule_eq_cut k A
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨k', A, by rw [lastRule_cut, hk']⟩))))
+    · rw [lastRule_inversionAll]
+      split_ifs
+      · exact Or.inr (Or.inl ⟨m, rfl⟩)
+      · exact ih q (lt_inversionAll A m q) (isProper_inversionAll.mp h).2.2
+    · rw [lastRule_inversionAnd]
+      split_ifs
+      · exact Or.inr (Or.inl ⟨j, rfl⟩)
+      · exact ih q (lt_inversionAnd A j q) (isProper_inversionAnd.mp h).2.2.2
+    · rw [lastRule_inversionOr]
+      split_ifs
+      · exact Or.inr (Or.inl ⟨0, rfl⟩)
+      · exact ih q (lt_inversionOr A q) (isProper_inversionOr.mp h).2.2
+    · rw [lastRule_reduction]
+      split_ifs
+      · obtain ⟨k', hk'⟩ := exists_cutRule_eq_cut (k - 1)
+          (complement (allInstance A (π₁ (sndIdx (lastRule r)))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨k', _, hk'⟩))))
+      · exact ih r (lt_reduction_right k A q r) (isProper_reduction.mp h).2.2.2.2.2.2
+    · rw [lastRule_cutEliminationZero]
+      split_ifs
+      · exact Or.inr (Or.inl ⟨0, rfl⟩)
+      · exact ih q (lt_cutEliminationZero q) (isProper_cutEliminationZero.mp h).2
+    · rw [lastRule_cutElimination]
+      split_ifs
+      · exact Or.inr (Or.inl ⟨0, rfl⟩)
+      · exact ih q (lt_cutElimination q) (isProper_cutElimination.mp h)
 end PreProof
 
 end InfinitaryProof

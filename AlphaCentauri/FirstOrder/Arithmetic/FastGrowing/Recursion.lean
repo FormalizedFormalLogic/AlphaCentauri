@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
+public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
 
 /-!
 # Recursion equations and monotonicity of the fast-growing hierarchy in models of `𝗜𝚺₁`
@@ -597,6 +597,103 @@ lemma FastGrowing.lt_of_stepsDown_succ (hα : NF α) (hβ : NF β) (hk : 3 ≤ k
     · exact lt_of_le_of_lt hy hz₂K
     · exact h'
 
+
+/-! ## Lower bounds -/
+
+variable {a i j : V}
+
+/-- `F_(α + 1) x = F_α^[x] x`.
+- [Som95, Theorem 5.3] -/
+lemma fastGrowing_addTerm_one_iff (hα : NF α) :
+    FastGrowing (addTerm α 0 1) x y ↔ FastGrowingIterate α x x y := by
+  have hfs := fundamentalSequence_addTerm_zero hα (nf_addTerm_zero hα 1) x
+  have hsd : stepDown x (addTerm α 0 1) = α := by
+    simpa using stepDown_addTerm_succ hα 0 x
+  rw [fastGrowing_iff_of_succ (by simp [hfs]), hsd]
+
+lemma FastGrowingIterate.eq_add_of_zero (h : FastGrowingIterate (0 : V) k x y) : y = x + k := by
+  induction k using ISigma1.pi1_succ_induction generalizing x y
+  · definability
+  case zero => simpa using h
+  case succ k ih =>
+    obtain ⟨z, hz, h⟩ := fastGrowingIterate_succ_iff.mp h
+    rw [ih h, fastGrowing_zero_iff.mp hz, add_assoc, add_comm 1 k]
+
+lemma FastGrowingIterate.threePow_add_le_of_one
+    (h : FastGrowingIterate (addTerm 0 0 1) (2 * i) (threePow a) y) : threePow (a + i) ≤ y := by
+  have hone : NF (addTerm (0 : V) 0 1) := nf_addTerm_zero_zero 1
+  induction i using ISigma1.pi1_succ_induction generalizing a y
+  · definability
+  case zero =>
+    obtain rfl : y = threePow a := by simpa using h
+    simp
+  case succ i ih =>
+    rw [show 2 * (i + 1) = 2 * i + 1 + 1 by grind] at h
+    obtain ⟨z₁, h₁, h⟩ := fastGrowingIterate_succ_iff.mp h
+    obtain ⟨z₂, h₂, h⟩ := fastGrowingIterate_succ_iff.mp h
+    rw [fastGrowing_addTerm_one_iff nf_zero] at h₁ h₂
+    obtain rfl := h₁.eq_add_of_zero
+    obtain rfl := h₂.eq_add_of_zero
+    have hz : threePow (a + 1) ≤ threePow a + threePow a + (threePow a + threePow a) := by
+      rw [threePow_succ]
+      exact le_of_le_of_eq (le_add_right (c := threePow a) le_rfl) (by grind)
+    obtain ⟨X, hX, h'⟩ := FastGrowingIterate.mono hone hz le_rfl h
+    calc threePow (a + (i + 1)) = threePow (a + 1 + i) := by rw [add_comm i 1, add_assoc]
+      _ ≤ X := ih h'
+      _ ≤ y := hX
+
+private lemma two_mul_add_three_le_threePow (d : V) : 2 * d + 3 ≤ threePow (d + 1) := by
+  induction d using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simpa using (threePow_succ (0 : V)).ge
+  case succ d ih =>
+    calc 2 * (d + 1) + 3 = (2 * d + 3) + 2 := by grind
+      _ ≤ threePow (d + 1) * 1 + 2 := by simpa using ih
+      _ ≤ threePow (d + 1 + 1) := threePow_mul_add_le (by norm_num) _
+
+private lemma two_mul_sq_add_le_threePow (d : V) :
+    2 * ((d + 1) * (d + 1) + 2) ≤ threePow (d + 1 + 1) := by
+  induction d using ISigma1.sigma1_succ_induction
+  · definability
+  case zero =>
+    rw [threePow_succ, zero_add, show threePow (1 : V) = 3 by simpa using threePow_succ (0 : V)]
+    norm_num
+    exact_mod_cast (by norm_num : (6 : ℕ) ≤ 9)
+  case succ d ih =>
+    calc 2 * ((d + 1 + 1) * (d + 1 + 1) + 2) = 2 * ((d + 1) * (d + 1) + 2) + 2 * (2 * d + 3) := by
+          grind
+      _ ≤ threePow (d + 1 + 1) + 2 * threePow (d + 1) :=
+          add_le_add ih (mul_le_mul_of_nonneg_left (two_mul_add_three_le_threePow d) zero_le)
+      _ ≤ threePow (d + 1 + 1) + 2 * threePow (d + 1 + 1) :=
+          add_le_add le_rfl (mul_le_mul_of_nonneg_left (threePow_le_threePow le_self_add) zero_le)
+      _ = threePow (d + 1 + 1 + 1) := by rw [threePow_succ (d + 1 + 1)]; grind
+
+/-- `3 ^ (j + 1) < F_α (3 ^ (k + 1))` for `1 < α`, `1 ≤ k` and `j ≤ k * k + k + 1`. -/
+lemma FastGrowing.threePow_lt (hα : NF α) (h : Lt (oadd 0 1 0) α) (hk : 1 ≤ k)
+    (hK : FastGrowing α (threePow (k + 1)) K) (hj : j ≤ k * k + k + 1) :
+    threePow (j + 1) < K := by
+  have hone : NF (addTerm (0 : V) 0 1) := nf_addTerm_zero_zero 1
+  have hx : (1 : V) ≤ threePow (k + 1) := one_le_threePow _
+  have htwo : oadd (0 : V) 2 0 = addTerm (addTerm 0 0 1) 0 1 := by
+    rw [addTerm_add_one, one_add_one_eq_two, addTerm_zero_left two_ne_zero]
+  have hsd : StepsDown (threePow (k + 1)) α (oadd 0 2 0) :=
+    ((StepDownArgument.shows_toTwo hα h).mono hx).stepsDown
+  obtain ⟨Z, hZK, hZ⟩ := FastGrowing.of_stepsDown (htwo ▸ nf_addTerm_zero hone 1)
+    (lt_of_lt_of_le zero_lt_one hx).ne' hsd hK
+  rw [htwo, fastGrowing_addTerm_one_iff hone] at hZ
+  obtain ⟨d, rfl⟩ := exists_add_of_le hk
+  rw [add_comm 1 d] at hZ hj
+  obtain ⟨X, hXZ, hX⟩ := FastGrowingIterate.mono hone le_rfl (two_mul_sq_add_le_threePow d) hZ
+  calc threePow (j + 1) < threePow (j + 1 + 1) := by
+        rw [threePow_succ (j + 1)]
+        exact lt_mul_of_one_lt_left (lt_of_lt_of_le zero_lt_one (one_le_threePow _)) (by simp)
+    _ ≤ threePow (d + 1 + 1 + ((d + 1) * (d + 1) + 2)) := threePow_le_threePow (by
+        calc j + 1 + 1 ≤ (d + 1) * (d + 1) + (d + 1) + 1 + 1 + 1 := by
+              simpa using add_le_add_right (add_le_add_right hj 1) 1
+          _ = d + 1 + 1 + ((d + 1) * (d + 1) + 2) := by grind)
+    _ ≤ X := hX.threePow_add_le_of_one
+    _ ≤ Z := hXZ
+    _ ≤ K := hZK
 end OrdinalNotation
 
 end FFL.FirstOrder.Arithmetic

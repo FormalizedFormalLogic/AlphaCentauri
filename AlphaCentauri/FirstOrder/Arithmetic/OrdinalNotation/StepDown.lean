@@ -22,8 +22,6 @@ namespace OrdinalNotation
 
 variable {n m e k l b c d α β γ : V}
 
-section stepDown
-
 /-- `stepDown n α` is `{α}(n)`: zero at zero, the predecessor at a successor, and the
 `n`-th term of the fundamental sequence at a limit.
 - [Fre15, p. 11] -/
@@ -82,10 +80,6 @@ lemma stepDown_omega (n : V) : stepDown n (oadd (oadd 0 1 0) 1 0 : V) = oadd 0 (
     simp [fundamentalSequence_zero]
   rw [stepDown_oadd_of_succ one_ne_zero he, oaddPred_one, stepDown_one]
 
-end stepDown
-
-section stepDownIterate
-
 def stepDownIterateBlueprint : PR.Blueprint 2 where
   zero := .mkSigma “β n α. β = α”
   succ := .mkSigma “β γ i n α. !stepDownDef β n γ”
@@ -141,10 +135,6 @@ lemma stepDownIterate_zero_left (n i : V) : stepDownIterate n 0 i = 0 := by
   · definability
   case zero => simp
   case succ i ih => simp [ih]
-
-end stepDownIterate
-
-section stepsDown
 
 /-- `StepsDown n α β` is `α ↘ₙ β`: finitely many step-downs `stepDown n` lead
 from `α` to `β`.
@@ -229,10 +219,6 @@ lemma StepsDown.oaddPred (h : StepsDown n b c) (hk : k ≠ 0) (e : V) :
     intro h'
     have : k ≤ 1 := by simpa using h'
     exact hk₁ (le_antisymm this (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hk)))
-
-end stepsDown
-
-section measure
 
 /-- The value of `stepDownMeasure n` at `c`, given its values `r` at the exponent and `s` at the
 tail of `c`. -/
@@ -360,10 +346,6 @@ lemma stepsDown_zero (n α : V) : StepsDown n α 0 := by
   · use stepDownMeasure n α + 1
   · exact absurd h (not_le.mpr (lt_of_lt_of_le (lt_add_one _) le_add_self))
 
-end measure
-
-section bachmann
-
 /-- `ω ^ e * k ↘ₙ ω ^ e * l` for `0 < l ≤ k`.
 - [Fre15, Lemma 4.5] -/
 lemma stepsDown_oadd_coefficient (hl : l ≠ 0) (hlk : l ≤ k) :
@@ -450,10 +432,6 @@ lemma stepsDown_stepDown_of_le (hα : NF α) (hmn : m ≤ n) : StepsDown n α (s
     · rw [stepDown_oadd_of_ne_zero hk ha]
       exact (ih _ (tail_lt hα₀) hα.snd).oadd hk _
 
-end bachmann
-
-section lt
-
 lemma NF.stepDownIterate (hα : NF α) (n i : V) :
     NF (OrdinalNotation.stepDownIterate n α i) ∧ (OrdinalNotation.stepDownIterate n α i = α ∨
       Lt (OrdinalNotation.stepDownIterate n α i) α) := by
@@ -512,11 +490,7 @@ lemma stepsDown_of_lt (hα : NF α) (hβ : NF β) (h : Lt β α) (hn : β ≤ n)
   · exact absurd (e ▸ hlt) hi
   · exact absurd (Lt.trans hlt e) hi
 
-end lt
-
 /-! ## Sums of meshing ordinal notations -/
-
-section lastExponent
 
 /-- The value of `lastExponent c`, given its value `r` at the tail of `c`. -/
 noncomputable def lastExponentAux (c r : V) : V := if tail c = 0 then exponent c else r
@@ -564,10 +538,6 @@ attribute [irreducible] lastExponent
 lemma lastExponent_of_tail_eq_zero (h : tail c = 0) : lastExponent c = exponent c := by
   simp [lastExponent_eq c, lastExponentAux, h]
 
-end lastExponent
-
-section meshes
-
 /-- `α` meshes with `β`: one of them is zero, or the leading exponent of `β` is at most the last
 exponent of `α`.
 - [FRW13, Definition 2.6] -/
@@ -607,10 +577,6 @@ lemma Meshes.of_eq_or_lt (h : Meshes α β) (hγ : γ = β ∨ Lt γ β) : Meshe
     · exact Or.inl (h'.trans h)
     · exact Or.inl (h ▸ h')
   · exact h' ▸ h
-
-end meshes
-
-section meshingSum
 
 /-- The value of `meshingSum α β`, given its value `r` at the tail of `α` and `β`. -/
 noncomputable def meshingSumAux (α β r : V) : V :=
@@ -843,10 +809,6 @@ lemma one_lt_meshingSum (h : Lt (oadd 0 1 0) β) (α : V) : Lt (oadd 0 1 0) (mes
         exact ⟨hc, zero_lt (meshingSum_ne_zero ht β)⟩
   · exact Or.inl (zero_lt he)
 
-end meshingSum
-
-section stepDown
-
 lemma stepDown_meshingSum (hα : NF α) (hβ : NF β) (h : Meshes α β) (hβ₀ : β ≠ 0) (n : V) :
     stepDown n (meshingSum α β) = meshingSum α (stepDown n β) := by
   induction α using ISigma1.pi1_order_induction
@@ -940,10 +902,6 @@ lemma StepsDown.meshingSum (h : StepsDown n β γ) (hα : NF α) (hβ : NF β) (
   rintro x ⟨i, rfl⟩ hx
   obtain ⟨hnf, hle⟩ := hβ.stepDownIterate n i
   exact stepDown_meshingSum hα hnf (hm.of_eq_or_lt hle) hx n
-
-end stepDown
-
-section addTerm
 
 lemma addTerm_eq_meshingSum (γ k : V) : addTerm γ 0 k = meshingSum γ (addTerm 0 0 k) := by
   rcases eq_or_ne k 0 with (rfl | hk)
@@ -1042,8 +1000,6 @@ lemma lt_addTerm_zero (hα : NF α) (hk : k ≠ 0) : Lt α (addTerm α 0 k) := b
     have h := (nf_addTerm_zero hα (k + 1 + 1)).stepDown (addTerm_ne_zero (by simp) α 0) 0
     rw [stepDown_addTerm_succ hα] at h
     exact ih.trans h.2
-
-end addTerm
 
 end OrdinalNotation
 

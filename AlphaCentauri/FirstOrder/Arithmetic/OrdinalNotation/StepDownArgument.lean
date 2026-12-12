@@ -18,11 +18,9 @@ namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {x y : V}
 
 /-! ## Powers of three -/
-
-section
 
 def threePowBlueprint : PR.Blueprint 0 where
   zero := .mkSigma “y. y = 1”
@@ -36,8 +34,6 @@ noncomputable def threePowConstruction : PR.Construction V threePowBlueprint whe
 
 /-- `threePow x` is `3 ^ x`. -/
 noncomputable def threePow (x : V) : V := threePowConstruction.result ![] x
-
-variable {x y : V}
 
 @[simp]
 lemma threePow_zero : threePow (0 : V) = 1 := by simp [threePow, threePowConstruction]
@@ -86,8 +82,6 @@ lemma threePow_mul_add_le (h : x + y ≤ 3) (q : V) :
   _ ≤ threePow q * 3 := mul_le_mul_of_nonneg_left h zero_le
   _ = threePow (q + 1) := by rw [threePow_succ, mul_comm]
 
-end
-
 /-! ## Step-down arguments -/
 
 namespace OrdinalNotation
@@ -95,8 +89,6 @@ namespace OrdinalNotation
 namespace StepDownArgument
 
 variable {c e r s t m n k k' α β γ : V}
-
-section code
 
 /-- The step-down argument `Fund(m)` from `α` to `{α}(m)`.
 - [Fre15, Definition 2.1] -/
@@ -161,10 +153,6 @@ instance omegaPow_defined : 𝚺ᴬ₁-Function₁ (omegaPow : V → V) via step
   .mk fun v ↦ by simp [stepDownArgumentOmegaPowDef, omegaPow]
 
 instance omegaPow_definable : 𝚺ᴬ₁-Function₁ (omegaPow : V → V) := omegaPow_defined.to_definable
-
-end code
-
-section top
 
 /-- The value of `top c`, given its values `r` at `π₂ (sndIdx c)` and `s` at `sndIdx c`. -/
 noncomputable def topAux (c r s : V) : V :=
@@ -235,10 +223,6 @@ lemma top_add (α s : V) : top (add α s) = OrdinalNotation.meshingSum α (top s
 lemma top_omegaPow (s : V) : top (omegaPow s) = oadd (top s) 1 0 := by
   rw [top_eq]
   simp [topAux, omegaPow]
-
-end top
-
-section bottom
 
 /-- The value of `bottom c`, given its values `r` at `π₁ (sndIdx c)`, `t` at `π₂ (sndIdx c)` and
 `s` at `sndIdx c`. -/
@@ -320,10 +304,6 @@ lemma bottom_omegaPow (s : V) : bottom (omegaPow s) = oadd (bottom s) 1 0 := by
   rw [bottom_eq]
   simp [bottomAux, omegaPow]
 
-end bottom
-
-section base
-
 /-- The value of `base c`, given its values `r` at `π₁ (sndIdx c)`, `t` at `π₂ (sndIdx c)` and
 `s` at `sndIdx c`. -/
 noncomputable def baseAux (c r t s : V) : V :=
@@ -402,10 +382,6 @@ lemma base_add (α s : V) : base (add α s) = base s := by
 lemma base_omegaPow (s : V) : base (omegaPow s) = base s := by
   rw [base_eq]
   simp [baseAux, omegaPow]
-
-end base
-
-section wellTyped
 
 /-- The value of `wellTypedIndicator c`, given its values `r` at `π₁ (sndIdx c)`, `t` at
 `π₂ (sndIdx c)` and `s` at `sndIdx c`. -/
@@ -561,10 +537,6 @@ lemma WellTyped.cases (h : WellTyped c) :
     use sndIdx c
     rwa [omegaPow, ← hi]
 
-end wellTyped
-
-section interpretation
-
 /-- `Shows s α k β` is `s ⊢ α ≤ₖ β`: the well-typed step-down argument `s` leads
 from `β` to `α` and has base at most `k`.
 - [Fre15, Definition 2.1] -/
@@ -623,10 +595,6 @@ lemma Shows.nf_top (h : Shows s α k β) : NF β := h.2.2.2 ▸ h.1.nf_top
 - [Fre15, Lemma 2.2] -/
 lemma Shows.eq_or_lt (h : Shows s α k β) : α = β ∨ Lt α β := h.stepsDown.eq_or_lt h.nf_top
 
-end interpretation
-
-section shows
-
 lemma Shows.fund (hα : NF α) (m : V) : Shows (fund m α) (stepDown m α) m α := by
   simp [Shows, hα]
 
@@ -644,10 +612,6 @@ lemma Shows.add (h : Shows s α k β) (hγ : NF γ) (hm : Meshes γ β) :
 lemma Shows.omegaPow (h : Shows s α k β) : Shows (omegaPow s) (oadd α 1 0) k (oadd β 1 0) := by
   obtain ⟨hs, rfl, hk, rfl⟩ := h
   simp [Shows, hs, hk]
-
-end shows
-
-section construction
 
 /-- The step-down argument `Id^α` from `α` to itself.
 - [Fre15, Lemma 2.3] -/
@@ -888,15 +852,11 @@ lemma shows_toTwo (hα : NF α) (h : Lt (oadd 0 1 0) α) : Shows (toTwo α) (oad
       (((shows_toOne hα'.1 he).omegaPow.mono zero_le_one).composition (hz.mono zero_le_one))
     rwa [stepDown_omega, one_add_one_eq_two] at this
 
-end construction
-
 end StepDownArgument
 
 /-! ## Step-down arguments under exponentiation -/
 
 variable {α β γ P s : V} {c d j k m n p q p' q' M N : V}
-
-section omegaMulAdd
 
 /-- The code of `ω * p + q`. -/
 noncomputable def omegaMulAdd (p q : V) : V := addTerm (addTerm 0 (oadd 0 1 0) p) 0 q
@@ -1121,8 +1081,6 @@ lemma meshingSum_ordinalThreePow_self (p q : V) :
     meshingSum (ordinalThreePow (omegaMulAdd p q)) (ordinalThreePow (omegaMulAdd p q)) =
       addTerm 0 (addTerm 0 0 p) (threePow q * 2) := by
   rw [ordinalThreePow_omegaMulAdd, meshingSum_addTerm_zero_left, mul_two]
-
-end omegaMulAdd
 
 namespace StepDownArgument
 
@@ -1378,15 +1336,9 @@ lemma Shows.omegaPowLift (h : Shows s (addTerm α 0 d) k β) (hα : NF α) (hk :
   exact (hlast.mono (le_trans one_le_two hk)).composition ((hfund.mono hk).composition
     ((hmid.omegaPow.mono zero_le).composition h.omegaPow))
 
-end StepDownArgument
-
 /-! ## Iterated step-down arguments -/
 
-namespace StepDownArgument
-
 variable {i : V}
-
-section fundIterate
 
 def fundIterateBlueprint : PR.Blueprint 2 where
   zero := .mkSigma “s m α. ∃ f, !stepDownArgumentFundDef f 0 0 ∧ !stepDownArgumentAddDef s α f”
@@ -1439,8 +1391,6 @@ lemma shows_fundIterate (hα : NF α) (m i : V) :
   case succ i ih =>
     rw [fundIterate_succ, stepDownIterate_succ]
     exact (Shows.fund (hα.stepDownIterate m i).1 m).composition ih
-
-end fundIterate
 
 section descend
 

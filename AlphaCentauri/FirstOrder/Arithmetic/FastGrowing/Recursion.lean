@@ -258,8 +258,6 @@ variable {t f c d n X Y K β β' k' : V}
 
 namespace FastGrowing
 
-section embeds
-
 /-- The stack entry `e` is matched by `f`: the same normal form with a count at least as large. -/
 def EntryLE (e f : V) : Prop := π₁ e = π₁ f ∧ π₂ e ≤ π₂ f ∧ NF (π₁ e)
 
@@ -380,10 +378,6 @@ lemma Embeds.step_right (h : Embeds s t) (f y : V) : Embeds s (π₁ (step ⟪f 
   · exact h.adjoin_right _
   · exact (h.adjoin_right _).adjoin_right _
   · exact (h.adjoin_right _).adjoin_right _
-
-end embeds
-
-section dominates
 
 /-- The configuration `c` of the machine is dominated by `d`: the argument of `c` is at most that
 of `d`, and either the stack of `c` embeds into that of `d`, or the top entries `⟪β, 1⟫` of `c`
@@ -522,11 +516,7 @@ lemma Dominates.reaches (h : Dominates c d) (hd : Reaches d ⟪0, Y⟫) :
       exact e.symm
   · simp at h₀
 
-end dominates
-
 end FastGrowing
-
-open FastGrowing
 
 lemma FastGrowingIterate.mono (hα : NF α) (hxy : x ≤ y) (hk : k ≤ k')
     (h : FastGrowingIterate α k' y Y) : ∃ X ≤ Y, FastGrowingIterate α k x X := by

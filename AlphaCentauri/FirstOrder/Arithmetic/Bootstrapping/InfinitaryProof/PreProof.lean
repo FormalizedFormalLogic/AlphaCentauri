@@ -275,6 +275,13 @@ instance allInstance_definable : 𝚺ᴬ₁-Function₂ (allInstance : V → V �
   unfold allInstance
   definability
 
+lemma isSentence_allInstance {B : V} (h : (ℒₒᵣ).IsSentence (^∀ B)) (m : V) :
+    (ℒₒᵣ).IsSentence (allInstance (^∀ B) m) := by
+  have hB : (ℒₒᵣ).IsSemisentence 1 B := by
+    simpa using Language.IsSemisentence.all_iff.mp h
+  rw [allInstance, sndIdx_qqAll]
+  exact (hB.substs1_numeral m).nf
+
 /-- The end-sequent `Γ \ {¬A} ∪ Δ \ {A}` of a cut on `A`. -/
 noncomputable def cutEndSequent (A Γ Δ : V) : V := bitRemove (complement A) Γ ∪ bitRemove A Δ
 
@@ -840,9 +847,10 @@ def IsLocallyProperAt (t D p q : V) : Prop :=
     (t = 2 ∧ p = 0 ∧ q = 0 ∧ IsAxiomCondition (π₁ D) (π₂ D)) ∨
     (t = 3 ∧ q = 0 ∧ IsAccumulationCondition (π₁ D) (π₂ D) p) ∨
     (t = 4 ∧ IsCutFormula (π₁ D) (π₂ D) ∧ ordinalTag p = ordinalTag q) ∨
-    (t = 5 ∧ q = 0 ∧ ∃ B < π₁ D, π₁ D = ^∀ B) ∨
-    (t = 6 ∧ q = 0 ∧ π₂ D ≤ 1 ∧ ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
-    (t = 7 ∧ q = 0 ∧ ∃ A₀ < D, ∃ A₁ < D, D = A₀ ^⋎ A₁) ∨
+    (t = 5 ∧ q = 0 ∧ (ℒₒᵣ).IsSentence (π₁ D) ∧ ∃ B < π₁ D, π₁ D = ^∀ B) ∨
+    (t = 6 ∧ q = 0 ∧ π₂ D ≤ 1 ∧ (ℒₒᵣ).IsSentence (π₁ D) ∧
+      ∃ A₀ < π₁ D, ∃ A₁ < π₁ D, π₁ D = A₀ ^⋏ A₁) ∨
+    (t = 7 ∧ q = 0 ∧ (ℒₒᵣ).IsSentence D ∧ ∃ A₀ < D, ∃ A₁ < D, D = A₀ ^⋎ A₁) ∨
     (t = 8 ∧ 1 ≤ π₁ D ∧ IsCutFormula (π₁ D) (π₂ D) ∧ (∃ B < π₂ D, π₂ D = ^∃ B) ∧
       ¬IsBounded (π₂ D) ∧ Meshes (ordinalTag p) (ordinalTag q)) ∨
     (t = 9 ∧ D = 0 ∧ q = 0 ∧ IsCutEliminationZeroCondition p) ∨
@@ -918,18 +926,21 @@ lemma isProper_cut :
 
 @[simp]
 lemma isProper_inversionAll :
-    IsProper (inversionAll A m p) ↔ (∃ B < A, A = ^∀ B) ∧ IsProper p := by
-  simp [inversionAll, isProper_node, IsLocallyProperAt]
+    IsProper (inversionAll A m p) ↔
+      (ℒₒᵣ).IsSentence A ∧ (∃ B < A, A = ^∀ B) ∧ IsProper p := by
+  simp [inversionAll, isProper_node, IsLocallyProperAt, and_assoc]
 
 @[simp]
 lemma isProper_inversionAnd :
-    IsProper (inversionAnd A j p) ↔ j ≤ 1 ∧ (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋏ A₁) ∧ IsProper p := by
+    IsProper (inversionAnd A j p) ↔
+      j ≤ 1 ∧ (ℒₒᵣ).IsSentence A ∧ (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋏ A₁) ∧ IsProper p := by
   simp [inversionAnd, isProper_node, IsLocallyProperAt, and_assoc]
 
 @[simp]
 lemma isProper_inversionOr :
-    IsProper (inversionOr A p) ↔ (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋎ A₁) ∧ IsProper p := by
-  simp [inversionOr, isProper_node, IsLocallyProperAt]
+    IsProper (inversionOr A p) ↔
+      (ℒₒᵣ).IsSentence A ∧ (∃ A₀ < A, ∃ A₁ < A, A = A₀ ^⋎ A₁) ∧ IsProper p := by
+  simp [inversionOr, isProper_node, IsLocallyProperAt, and_assoc]
 
 @[simp]
 lemma isProper_reduction :
@@ -1007,9 +1018,9 @@ lemma IsProper.nf_ordinalTag (h : IsProper p) : NF (ordinalTag p) := by
     · simpa using (isProper_axiomLeaf.mp h).2.2.1
     · simpa using (isProper_accumulation.mp h).1.nf_top
     · simpa using nf_addTerm_zero (ih q (lt_cut_left k A q r) (isProper_cut.mp h).2.2.1) 1
-    · simpa using ih q (lt_inversionAll A m q) (isProper_inversionAll.mp h).2
-    · simpa using ih q (lt_inversionAnd A j q) (isProper_inversionAnd.mp h).2.2
-    · simpa using ih q (lt_inversionOr A q) (isProper_inversionOr.mp h).2
+    · simpa using ih q (lt_inversionAll A m q) (isProper_inversionAll.mp h).2.2
+    · simpa using ih q (lt_inversionAnd A j q) (isProper_inversionAnd.mp h).2.2.2
+    · simpa using ih q (lt_inversionOr A q) (isProper_inversionOr.mp h).2.2
     · obtain ⟨-, -, -, -, hm, hq, hr⟩ := isProper_reduction.mp h
       simpa using nf_meshingSum (ih q (lt_reduction_left k A q r) hq)
         (ih r (lt_reduction_right k A q r) hr) hm

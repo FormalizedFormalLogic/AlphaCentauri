@@ -375,14 +375,23 @@ section inductionChain
 variable {B N P : V} {K : V → V}
   (hB : ∀ i, allInstance B i = K 0 ^⋏ ((neg ℒₒᵣ (K i) ^⋎ K (i + 1)) ^⋏ neg ℒₒᵣ (K s)))
   (hBa : ∃ B' < B, B = ^∀ B') (hP : IsProper P) (hα : Lt (oadd 0 1 0) (ordinalTag P))
-include hB hBa hP hα
+  (hBs : (ℒₒᵣ).IsSentence B)
+include hB hBa hP hα hBs
+
+omit hP hα in
+lemma isSentence_allInstance_inductionFormula (i : V) :
+    (ℒₒᵣ).IsSentence (K 0 ^⋏ ((neg ℒₒᵣ (K i) ^⋎ K (i + 1)) ^⋏ neg ℒₒᵣ (K s))) := by
+  obtain ⟨B', -, rfl⟩ := hBa
+  rw [← hB]
+  exact isSentence_allInstance hBs i
 
 lemma isProper_inductionBase :
     IsProper (inductionBase B P) ∧ ordinalTag (inductionBase B P) = addTerm (ordinalTag P) 0 1 := by
   rw [inductionBase, isProper_cut, isProper_inversionAnd, isProper_inversionAll, isProper_axiomLeaf,
     ordinalTag_cut, ordinalTag_inversionAnd, ordinalTag_inversionAll, ordinalTag_axiomLeaf, hB]
-  exact ⟨⟨isCutFormula_natMem _ _, rfl,
-    ⟨by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩,
+  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨by simp,
+    isSentence_allInstance_inductionFormula hB hBa hBs 0,
+    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBs, hBa, hP⟩,
     by simp, Or.inr (Or.inl ⟨0, zero_le, by simp⟩), hP.nf_ordinalTag, hα⟩, rfl⟩
 
 lemma isProper_inductionStep (hi : i ≤ N) :
@@ -392,13 +401,16 @@ lemma isProper_inductionStep (hi : i ≤ N) :
     simp [hB]
   have h₂ : π₁ (sndIdx (π₂ (sndIdx (allInstance B i)))) = neg ℒₒᵣ (K i) ^⋎ K (i + 1) := by
     simp [hB]
+  have hI := isSentence_allInstance_inductionFormula hB hBa hBs i
+  have hY := (Language.IsSemisentence.and_iff.mp hI).2
   rw [inductionStep, isProper_cut, isProper_inversionOr, isProper_inversionAnd,
     isProper_inversionAnd, isProper_inversionAll, isProper_axiomLeaf, ordinalTag_cut,
     ordinalTag_inversionOr, ordinalTag_inversionAnd, ordinalTag_inversionAnd,
     ordinalTag_inversionAll, ordinalTag_axiomLeaf, h₂, h₁, hB]
-  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨⟨_, lt_or_left _ _, _, lt_or_right _ _, rfl⟩,
-    by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, by simp,
-    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩, by simp,
+  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨(Language.IsSemisentence.and_iff.mp hY).1,
+    ⟨_, lt_or_left _ _, _, lt_or_right _ _, rfl⟩, by simp, hY,
+    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, by simp, hI,
+    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBs, hBa, hP⟩, by simp,
     Or.inr (Or.inl ⟨i, le_trans hi (le_natBound (by simp)), by simp⟩),
     hP.nf_ordinalTag, hα⟩, rfl⟩
 
@@ -407,11 +419,13 @@ lemma isProper_inductionNegation :
       ordinalTag (inductionNegation B P) = addTerm (ordinalTag P) 0 1 := by
   have h₁ : π₂ (sndIdx (allInstance B 0)) = (neg ℒₒᵣ (K 0) ^⋎ K (0 + 1)) ^⋏ neg ℒₒᵣ (K s) := by
     simp [hB]
+  have hI := isSentence_allInstance_inductionFormula hB hBa hBs 0
   rw [inductionNegation, isProper_cut, isProper_inversionAnd, isProper_inversionAnd,
     isProper_inversionAll, isProper_axiomLeaf, ordinalTag_cut, ordinalTag_inversionAnd,
     ordinalTag_inversionAnd, ordinalTag_inversionAll, ordinalTag_axiomLeaf, h₁, hB]
-  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩,
-    by simp, ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBa, hP⟩,
+  exact ⟨⟨isCutFormula_natMem _ _, rfl, ⟨by simp, (Language.IsSemisentence.and_iff.mp hI).2,
+    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, by simp, hI,
+    ⟨_, lt_K!_left _ _, _, lt_K!_right _ _, rfl⟩, hBs, hBa, hP⟩,
     by simp, Or.inr (Or.inl ⟨0, zero_le, by simp⟩), hP.nf_ordinalTag, hα⟩, rfl⟩
 
 /-- The induction chain from a proper `P` with ordinal tag `ω * a` is proper with ordinal tag
@@ -424,18 +438,18 @@ lemma isProper_inductionChain (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) (hKc : �
   have hF := inductionFormula_eq_of_allInstance hB hK
   revert hi
   induction i using ISigma1.sigma1_succ_induction
-  · clear hF hB hBa hP hα hK hKc hPα
+  · clear hF hB hBa hP hα hBs hK hKc hPα
     definability
   case zero =>
     intro _
-    obtain ⟨hbP, hbα⟩ := isProper_inductionBase hB hBa hP hα
+    obtain ⟨hbP, hbα⟩ := isProper_inductionBase hB hBa hP hα hBs
     rw [hPα, omegaMulAdd_add_one, zero_add] at hbα
     rw [inductionChain_zero, hPα, omegaMulAdd_zero_addTerm, zero_add]
     exact isProper_inflate hbP hbα (Or.inr ⟨rfl, one_lt_two⟩) (one_le_natBound _)
   case succ i ih =>
     intro hi
     obtain ⟨hcP, hcα⟩ := ih (le_trans le_self_add hi)
-    obtain ⟨hsP, hsα⟩ := isProper_inductionStep hB hBa hP hα (le_trans le_self_add hi)
+    obtain ⟨hsP, hsα⟩ := isProper_inductionStep hB hBa hP hα hBs (le_trans le_self_add hi)
     rw [hPα, omegaMulAdd_add_one, zero_add] at hsα
     obtain ⟨hiP, hiα⟩ := isProper_inflate (b := a) (j := i + 2) hsP hsα
       (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩) (one_le_natBound _)
@@ -479,13 +493,8 @@ lemma isProper_inductionPremise
       h.nf_fvSubst_substs1 hpf ht (le_of_lt (by simp)) (le_of_lt (by simp))]
     exact (hps.nf.substs1_numeral _).nf
   have hKs (i : V) : (ℒₒᵣ).IsSentence (nf (substs1 ℒₒᵣ (numeral i) Q)) := by
-    have hB's : (ℒₒᵣ).IsSemisentence 1 B' := by
-      have := Language.IsSemisentence.all_iff.mp (hB' ▸ hBs)
-      rwa [zero_add] at this
-    have hAs : (ℒₒᵣ).IsSentence (allInstance (inductionMatrix D) i) := by
-      rw [allInstance, hB', sndIdx_qqAll]
-      exact (hB's.substs1_numeral i).nf
-    rw [hB] at hAs
+    have hAs := isSentence_allInstance (hB' ▸ hBs) i
+    rw [← hB', hB] at hAs
     exact Language.IsSemisentence.neg_iff.mp (Language.IsSemisentence.or_iff.mp
       (Language.IsSemisentence.and_iff.mp (Language.IsSemisentence.and_iff.mp hAs).2).1).1
   have hK (i : V) := (hKs i).isSemiformula.isUFormula
@@ -505,10 +514,10 @@ lemma isProper_inductionPremise
   have hα1 : Lt (oadd 0 1 0) (ordinalTag (existentialPremise D)) := by
     rw [hEα]
     exact one_lt_omegaMulAdd (Or.inl (by simp))
-  obtain ⟨hCP, hCα⟩ := isProper_inductionChain hB hBa hPP hα1 hK hKc hEα (witnessValue D)
+  obtain ⟨hCP, hCα⟩ := isProper_inductionChain hB hBa hPP hα1 hBs hK hKc hEα (witnessValue D)
     le_self_add
   obtain ⟨hNP, hNα⟩ := isProper_inductionNegation
-    (K := fun i ↦ nf (substs1 ℒₒᵣ (numeral i) Q)) hB hBa hPP hα1
+    (K := fun i ↦ nf (substs1 ℒₒᵣ (numeral i) Q)) hB hBa hPP hα1 hBs
   rw [hEα, omegaMulAdd_add_one, zero_add] at hNα
   obtain ⟨hNIP, hNIα⟩ := isProper_inflate (b := 2 * d' + 1) (j := witnessValue D + 2) hNP hNα
     (Or.inr ⟨rfl, lt_of_lt_of_le one_lt_two le_add_self⟩) (one_le_natBound _)

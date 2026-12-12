@@ -636,7 +636,8 @@ private lemma exists_lt_of_provable_allClosure {n k : ℕ} (hn : 1 ≤ n)
     · exact absurd rfl hne
     · exact Or.inr (Or.inr h)
   have hbound : natBound (endSequent p') ≤ M + 1 := by
-    apply natBound_le_iff.mpr ⟨le_add_self, ?_⟩
+    apply natBound_le_iff.mpr
+    use le_add_self
     intro a ha
     rcases hcl'' _ ha with (⟨b, hb, h⟩ | h | ⟨m, -, θ, -, -, h⟩)
     · rw [natNotMem_inj.mp h]

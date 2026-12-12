@@ -12,6 +12,8 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.Logic.Compact
 public import Foundation.FirstOrder.Tarski.Ultraproduct
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Grzegorczyk
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 /-!
 # Growth of provably total functions
 
@@ -86,8 +88,80 @@ lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n : ℕ) (hn : 1
 /-- For `1 ≤ n`, every `𝗜𝚺 n`-provably total function is in the extended Grzegorczyk class of
 `ONote.omegaTower n 1`.
 - [Som95, Corollary 6.6] -/
-axiom provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn : 1 ≤ n) :
-    (𝗜𝚺 n).provablyTotalFunctions k ⊆ ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k
+theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn : 1 ≤ n) :
+    (𝗜𝚺 n).provablyTotalFunctions k ⊆ ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k := by
+  intro f hf
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le hn)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺 n := eq_weakerThan_of_BSigma (s := 1)
+  obtain ⟨φ₀, hf, h⟩ := isProvablyTotalFunction_iff.mp hf
+  obtain ⟨φ, hprov⟩ := exists_prenex_of_hierarchy (𝗜𝚺 n) φ₀.sigma_prop
+  set θ : ArithmeticSemisentence (k + 1 + 1) := φ.sigmaInv.val
+  have hθ : ℬ[<, ℒₒᵣ].Closure θ :=
+    Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero
+  have heval : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺 n] (v : Fin (k + 1) → V),
+      φ₀.val.Evalb v ↔ ∃ w, θ.Evalb (w :> v) := by
+    intro V _ _ v
+    have := consequence_iff'.mp (Theory.Proof.sound hprov) V
+    simp only [models_iff, Semiformula.eval_allClosure] at this
+    simpa [θ, Bounding.Prenex.val_sigmaInv] using this v
+  let ρ : ArithmeticSemisentence (k + 1 + 1 + 1) :=
+    Rew.subst (#0 :> #1 :> fun i ↦ #i.succ.succ.succ) ▹ θ
+  let χ : ArithmeticSemisentence (k + 1) := (ρ.bexsLT #1).bexsLT #0
+  have hχ : ℬ[<, ℒₒᵣ].Closure χ := by simpa [χ, ρ] using hθ
+  let ψ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k := ⟨⟨χ, hχ⟩⟩
+  have hψ : ∃ ρ', ψ.sigmaInv.val = ∃¹ ρ' := ⟨_, rfl⟩
+  have hsem : ∀ (V : Type) [ORingStructure V] (v : Fin k → V) (a : V),
+      V ⊧/(a :> v) ψ.sigmaInv.val ↔ ∃ y < a, ∃ w < a, θ.Evalb (w :> y :> v) := by
+    intro V _ v a
+    simp [ψ, χ, ρ, Bounding.Prenex.sigmaInv, Bounding.Prenex.val, Function.comp_def,
+      Matrix.comp_vecCons']
+  have hT : 𝗜𝚺 n ⊢ ∀¹* ψ.val := by
+    apply Arithmetic.complete
+    intro V _ _
+    simp only [models_iff, Semiformula.eval_allClosure]
+    intro v
+    rw [Bounding.Prenex.models_sigmaInv]
+    obtain ⟨y, hy⟩ :=
+      (models_isProvablyTotal φ₀).mp (consequence_iff'.mp (Theory.Proof.sound h) V) v
+    obtain ⟨w, hw⟩ := (heval V _).mp hy
+    use y + w + 1
+    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := n)
+    have hyw : y ≤ y + w := le_add_of_nonneg_right zero_le
+    have hy' : y < y + w + 1 := lt_of_le_of_lt hyw (lt_add_one _)
+    have hw' : w < y + w + 1 := lt_of_le_of_lt (le_add_self (a := w) (b := y)) (lt_add_one _)
+    exact (hsem V v _).mpr ⟨y, hy', w, hw', hw⟩
+  obtain ⟨o, ho, hlt, c, hb⟩ :=
+    Bootstrapping.InfinitaryProof.exists_fastGrowing_bound_of_provable hn ψ hψ hT
+  let B : (Fin k → ℕ) → ℕ := fun v ↦ ONote.fastGrowing o (2 ^ (2 * (c + ∑ i, v i)))
+  have hB : Nat.ElementaryClosure (ONote.fastGrowingFamily (ONote.omegaTower n 1)) B :=
+    Nat.ElementaryClosure.comp₁ (op := ONote.fastGrowing o) (.base ⟨o, ho, hlt, rfl⟩)
+      (.fun_two_pow (.fun_mul (.const 2) (.fun_add (.const c) .sum_univ)))
+  have hgraph : ∀ v y w, θ.Evalb (w :> y :> v) → y = f v := by
+    intro v y w hw
+    exact hf.iff.mp ((heval ℕ (y :> v)).mpr ⟨w, hw⟩)
+  have hex : ∀ v, ∃ y < B v, ∃ w < B v, θ.Evalb (w :> y :> v) := by
+    intro v
+    obtain ⟨a, ha, hav⟩ := hb v
+    obtain ⟨y, hy, w, hw, hθw⟩ := (hsem ℕ v a).mp hav
+    have haB : a < B v := lt_of_lt_of_le ha (ONote.fastGrowing_monotone o (by
+      rw [pow_mul]
+      exact Nat.pow_le_pow_left (by norm_num) _))
+    exact ⟨y, hy.trans haB, w, hw.trans haB, hθw⟩
+  apply Nat.ElementaryClosure.of_graph hB
+    (.ite_exists_lt (.comp hB fun i ↦ .proj i.succ) (elementaryClosure_ite_evalb hθ))
+  · intro v y
+    simp only [Matrix.cons_val_succ, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false,
+      not_not]
+    constructor
+    · rintro ⟨w, -, hw⟩
+      exact hgraph v y w hw
+    · rintro rfl
+      obtain ⟨y, -, w, hw, hθw⟩ := hex v
+      obtain rfl := hgraph v y w hθw
+      exact ⟨w, hw, hθw⟩
+  · intro v
+    obtain ⟨y, hy, w, -, hθw⟩ := hex v
+    rwa [← hgraph v y w hθw]
 
 /-- The provably total functions of `𝗜𝚺 n`, for `1 ≤ n`, are the extended
 Grzegorczyk class of `ONote.omegaTower n 1`.

@@ -101,28 +101,29 @@ lemma tprovable_varEqualT_iff (hL : L₂.SymbolsStandard V) (t : Term V L₂) :
   have hE (t : Term V L₂) : (∀¹ (varEqualT hT t 🡘 varEqualT hT' t)).val =
       ^∀ iff L₁ (varEqual L₁ L₂ tbl t.val) (varEqual L₁ L₂ tbl' t.val) := by
     simp only [Semiformula.val_all, Semiformula.val_iff, varEqualT_val]
-  have hP : 𝚺ᴬ₁-Predicate fun t : V ↦
-      Provable S (^∀ iff L₁ (varEqual L₁ L₂ tbl t) (varEqual L₁ L₂ tbl' t)) := by
-    definability
-  have key := IsSemiterm.sigma1_induction hP (n := 0) (fun z hz ↦ by simp at hz) ?_ ?_ t.val
-    t.isSemiterm
-  · rw [tprovable_iff_provable, hE]
-    exact key
-  · intro x
-    have h₁ : S.internalize V ⊢ ∀¹ (varEqualT hT (Semiterm.fvar x) 🡘
-        varEqualT hT' (Semiterm.fvar x)) := by
-      rw [varEqualT_fvar, varEqualT_fvar]
-      apply TProof.all!
-      rw [Semiformula.free_iff]
-      cl_prover
-    rwa [tprovable_iff_provable, hE] at h₁
-  · intro k f v hf' hv ih
-    obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf', hv⟩)
-    have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT hT (u i) 🡘 varEqualT hT' (u i)) := by
-      rw [tprovable_iff_provable, hE]
-      simpa using ih ((i : ℕ) : V) (by simp)
-    have h₁ := tprovable_funcGraph_iff hd hf F _ _ ih'
-    rwa [← varEqualT_func, ← varEqualT_func, tprovable_iff_provable, hE, Semiterm.func_val] at h₁
+  have key : ∀ t : V, IsSemiterm L₂ 0 t →
+        Provable S (^∀ iff L₁ (varEqual L₁ L₂ tbl t) (varEqual L₁ L₂ tbl' t)) := by
+    intro t ht
+    induction ht using IsSemiterm.induction' 𝚺 with
+    | definable => definability
+    | bvar z hz => simp at hz
+    | fvar x =>
+      have h₁ : S.internalize V ⊢ ∀¹ (varEqualT hT (Semiterm.fvar x) 🡘
+          varEqualT hT' (Semiterm.fvar x)) := by
+        rw [varEqualT_fvar, varEqualT_fvar]
+        apply TProof.all!
+        rw [Semiformula.free_iff]
+        cl_prover
+      rwa [tprovable_iff_provable, hE] at h₁
+    | func k f v hf' hv ih =>
+      obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf', hv⟩)
+      have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT hT (u i) 🡘 varEqualT hT' (u i)) := by
+        rw [tprovable_iff_provable, hE]
+        simpa using ih ((i : ℕ) : V) (by simp)
+      have h₁ := tprovable_funcGraph_iff hd hf F _ _ ih'
+      rwa [← varEqualT_func, ← varEqualT_func, tprovable_iff_provable, hE, Semiterm.func_val] at h₁
+  rw [tprovable_iff_provable, hE]
+  exact key t.val t.isSemiterm
 
 include hd hr hf in
 lemma tprovable_translate_rel_iff (hL : L₂.SymbolsStandard V) {k : ℕ} (R : L₂.Rel k)
@@ -171,36 +172,39 @@ theorem provable_iff_translate_of_equiv (hL : L₂.SymbolsStandard V) {p : V}
   have hdd : Provable S (^∀ iff L₁ tbl.[0] tbl'.[0]) := by
     simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff,
       IsTable.domT_val, tableDomain] using tprovable_all_domT_iff hd
-  apply IsFormula.sigma1_structural_induction (by definability) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · intro k r v hR hv
+  induction hp using IsFormula.sigma1_structural_induction' with
+  | definable => definability
+  | rel k r v hR hv =>
     exact provable_iff_translate_rel_of_equiv hd hr hf hL hR hv
-  · intro k r v hR hv
+  | nrel k r v hR hv =>
     have h₁ := provable_iff_translate_rel_of_equiv hd hr hf hL hR hv
     have h₂ : IsFormula L₂ (^rel k r v) := IsSemiformula.rel.mpr ⟨hR, hv⟩
     rw [translate_nrel hR hv.isUTerm, translate_nrel hR hv.isUTerm, ← translate_rel hR hv.isUTerm,
       ← translate_rel hR hv.isUTerm (tbl := tbl')]
     exact provable_iff_neg (IsSemiformula.translate hT h₂) (IsSemiformula.translate hT' h₂) h₁
-  · have h₁ : S.internalize V ⊢ (⊤ : Formula V L₁) 🡘 ⊤ := by cl_prover
+  | verum =>
+    have h₁ : S.internalize V ⊢ (⊤ : Formula V L₁) 🡘 ⊤ := by cl_prover
     simpa only [translate_verum, tprovable_iff_provable, Semiformula.val_iff,
       Semiformula.val_verum] using h₁
-  · have h₁ : S.internalize V ⊢ (⊥ : Formula V L₁) 🡘 ⊥ := by cl_prover
+  | falsum =>
+    have h₁ : S.internalize V ⊢ (⊥ : Formula V L₁) 🡘 ⊥ := by cl_prover
     simpa only [translate_falsum, tprovable_iff_provable, Semiformula.val_iff,
       Semiformula.val_falsum] using h₁
-  · intro p q hp hq ihp ihq
+  | and p q hp hq ihp ihq =>
     rw [translate_and hp.isUFormula hq.isUFormula, translate_and hp.isUFormula hq.isUFormula]
     exact provable_iff_and (IsSemiformula.translate hT hp) (IsSemiformula.translate hT' hp)
       (IsSemiformula.translate hT hq) (IsSemiformula.translate hT' hq) ihp ihq
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     rw [translate_or hp.isUFormula hq.isUFormula, translate_or hp.isUFormula hq.isUFormula]
     exact provable_iff_or (IsSemiformula.translate hT hp) (IsSemiformula.translate hT' hp)
       (IsSemiformula.translate hT hq) (IsSemiformula.translate hT' hq) ihp ihq
-  · intro p hp ih
+  | all p hp ih =>
     rw [translate_free hT hp, translate_free hT' hp] at ih
     rw [translate_all hp.isUFormula, translate_all hp.isUFormula, domainAt_zero hT,
       domainAt_zero hT']
     exact provable_all_imp_iff_all_imp hT.domain.isSemiformula hT'.domain.isSemiformula hdd
       (IsSemiformula.translate hT hp) (IsSemiformula.translate hT' hp) ih
-  · intro p hp ih
+  | exs p hp ih =>
     rw [translate_free hT hp, translate_free hT' hp] at ih
     rw [translate_exs hp.isUFormula, translate_exs hp.isUFormula, domainAt_zero hT,
       domainAt_zero hT']
@@ -428,29 +432,30 @@ lemma id_tprovable_varEqualT (t : Term V L) :
         (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#0, t.val]) := by
     simp [Semiformula.equal, termBShift_zero t.isSemiterm]
     rfl
-  have hP : 𝚺ᴬ₁-Predicate fun t : V ↦ Provable S (^∀ iff L (varEqual L L tbl t)
-      (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#0, t])) := by
-    definability
-  have key := IsSemiterm.sigma1_induction hP (n := 0) (fun z hz ↦ by simp at hz) ?_ ?_ t.val
-    t.isSemiterm
-  · rw [tprovable_iff_provable, hE]
-    exact key
-  · intro x
-    have h₁ : S.internalize V ⊢ ∀¹ (varEqualT (h.isTable hL) (Semiterm.fvar x) 🡘
-        Semiformula.equal (Semiterm.bvar 0) (Semiterm.fvar x : Term V L).bShift) := by
-      rw [varEqualT_fvar, Semiterm.bShift_fvar]
-      apply TProof.all!
-      rw [Semiformula.free_iff]
-      cl_prover
-    rwa [tprovable_iff_provable, hE] at h₁
-  · intro k f v hf hv ih
-    obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf, hv⟩)
-    have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT (h.isTable hL) (u i) 🡘
-        Semiformula.equal (Semiterm.bvar 0) (u i).bShift) := by
-      rw [tprovable_iff_provable, hE]
-      simpa using ih ((i : ℕ) : V) (by simp)
-    have h₁ := h.id_tprovable_varEqualT_func hL F u ih'
-    rwa [tprovable_iff_provable, hE, Semiterm.func_val] at h₁
+  have key : ∀ t : V, IsSemiterm L 0 t → Provable S (^∀ iff L (varEqual L L tbl t)
+        (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#0, t])) := by
+    intro t ht
+    induction ht using IsSemiterm.induction' 𝚺 with
+    | definable => definability
+    | bvar z hz => simp at hz
+    | fvar x =>
+      have h₁ : S.internalize V ⊢ ∀¹ (varEqualT (h.isTable hL) (Semiterm.fvar x) 🡘
+          Semiformula.equal (Semiterm.bvar 0) (Semiterm.fvar x : Term V L).bShift) := by
+        rw [varEqualT_fvar, Semiterm.bShift_fvar]
+        apply TProof.all!
+        rw [Semiformula.free_iff]
+        cl_prover
+      rwa [tprovable_iff_provable, hE] at h₁
+    | func k f v hf hv ih =>
+      obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf, hv⟩)
+      have ih' (i : Fin k) : S.internalize V ⊢ ∀¹ (varEqualT (h.isTable hL) (u i) 🡘
+          Semiformula.equal (Semiterm.bvar 0) (u i).bShift) := by
+        rw [tprovable_iff_provable, hE]
+        simpa using ih ((i : ℕ) : V) (by simp)
+      have h₁ := h.id_tprovable_varEqualT_func hL F u ih'
+      rwa [tprovable_iff_provable, hE, Semiterm.func_val] at h₁
+  rw [tprovable_iff_provable, hE]
+  exact key t.val t.isSemiterm
 
 lemma id_tprovable_rel_iff {k : ℕ} (R : L.Rel k) (u : Fin k → Term V L) :
     S.internalize V ⊢ Semiformula.rel R u 🡘 relativizedImp (h.isTable hL).domT
@@ -507,34 +512,37 @@ theorem id_provable_iff_translate {p : V} (hp : IsFormula L p) :
       rw [h.id_domT hL]
       exact TProof.all! (by simp [Semiformula.free])
     exact tprovable_iff_provable.mp h₁
-  apply IsFormula.sigma1_structural_induction (by definability) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · intro k r v hR hv
+  induction hp using IsFormula.sigma1_structural_induction' with
+  | definable => definability
+  | rel k r v hR hv =>
     exact h.id_provable_iff_translate_rel hL hR hv
-  · intro k r v hR hv
+  | nrel k r v hR hv =>
     have h₁ := h.id_provable_iff_translate_rel hL hR hv
     have h₂ : IsFormula L (^rel k r v) := IsSemiformula.rel.mpr ⟨hR, hv⟩
     rw [translate_nrel hR hv.isUTerm, ← translate_rel hR hv.isUTerm, ← neg_rel hR hv.isUTerm]
     exact provable_iff_neg h₂ (IsSemiformula.translate hT h₂) h₁
-  · have h₁ : S.internalize V ⊢ (⊤ : Formula V L) 🡘 ⊤ := by cl_prover
+  | verum =>
+    have h₁ : S.internalize V ⊢ (⊤ : Formula V L) 🡘 ⊤ := by cl_prover
     simpa only [translate_verum, tprovable_iff_provable, Semiformula.val_iff,
       Semiformula.val_verum] using h₁
-  · have h₁ : S.internalize V ⊢ (⊥ : Formula V L) 🡘 ⊥ := by cl_prover
+  | falsum =>
+    have h₁ : S.internalize V ⊢ (⊥ : Formula V L) 🡘 ⊥ := by cl_prover
     simpa only [translate_falsum, tprovable_iff_provable, Semiformula.val_iff,
       Semiformula.val_falsum] using h₁
-  · intro p q hp hq ihp ihq
+  | and p q hp hq ihp ihq =>
     rw [translate_and hp.isUFormula hq.isUFormula]
     exact provable_iff_and hp (IsSemiformula.translate hT hp) hq (IsSemiformula.translate hT hq)
       ihp ihq
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     rw [translate_or hp.isUFormula hq.isUFormula]
     exact provable_iff_or hp (IsSemiformula.translate hT hp) hq (IsSemiformula.translate hT hq)
       ihp ihq
-  · intro p hp ih
+  | all p hp ih =>
     rw [translate_free hT hp] at ih
     rw [translate_all hp.isUFormula, domainAt_zero hT]
     exact provable_all_iff_all_of_domain hT.domain.isSemiformula hd hp
       (IsSemiformula.translate hT hp) ih
-  · intro p hp ih
+  | exs p hp ih =>
     rw [translate_free hT hp] at ih
     rw [translate_exs hp.isUFormula, domainAt_zero hT]
     exact provable_exs_iff_exs_of_domain hT.domain.isSemiformula hd hp

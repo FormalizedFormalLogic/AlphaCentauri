@@ -825,15 +825,13 @@ lemma IsTable.isSemiformula_funcBody {tbl n k f v : V} (hT : IsTable L₁ L₂ t
 
 lemma IsSemiformula.varEqual {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
     IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t) := by
-  apply IsSemiterm.sigma1_induction
-    (P := fun t ↦ IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t))
-    ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z hz
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
     simp [hz]
-  · intro x
+  | fvar x =>
     simp
-  · intro k f v hf hv ih
+  | func k f v hf hv ih =>
     rw [varEqual_func hf hv.isUTerm]
     exact IsSemiformula.qqAlls (hT.isSemiformula_funcBody hf hv ih)
 
@@ -859,23 +857,23 @@ lemma IsSemiformula.translateRel {tbl n k R v : V} (hT : IsTable L₁ L₂ tbl) 
 lemma IsSemiformula.translate {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemiformula L₂ n p) :
     IsSemiformula L₁ n (Bootstrapping.translate L₁ L₂ tbl p) := by
   have hd := hT.isSemiformula_domainAt_zero
-  apply IsSemiformula.sigma1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R v hR hv
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
     simpa [hR, hv.isUTerm] using IsSemiformula.translateRel hT hR hv
-  · intro n k R v hR hv
+  | nrel n k R v hR hv =>
     simpa [hR, hv.isUTerm] using (IsSemiformula.translateRel hT hR hv).neg
-  · intro n
+  | verum n =>
     simp
-  · intro n
+  | falsum n =>
     simp
-  · intro n p q hp hq ihp ihq
+  | and n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula]
-  · intro n p q hp hq ihp ihq
+  | or n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula]
-  · intro n p hp ih
+  | all n p hp ih =>
     simp [*, hp.isUFormula]
-  · intro n p hp ih
+  | exs n p hp ih =>
     simp [*, hp.isUFormula]
 
 lemma IsUFormula.translate {tbl p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsUFormula L₂ p) :
@@ -885,23 +883,23 @@ lemma IsUFormula.translate {tbl p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsUFor
 lemma translate_neg {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemiformula L₂ n p) :
     translate L₁ L₂ tbl (neg L₂ p) = neg L₁ (translate L₁ L₂ tbl p) := by
   have hd := (hT.isSemiformula_domainAt_zero 0).isUFormula
-  apply IsSemiformula.sigma1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R v hR hv
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
     simp [hR, hv.isUTerm]
-  · intro n k R v hR hv
+  | nrel n k R v hR hv =>
     simp [hR, hv.isUTerm, (IsSemiformula.translateRel hT hR hv).isUFormula]
-  · intro n
+  | verum n =>
     simp
-  · intro n
+  | falsum n =>
     simp
-  · intro n p q hp hq ihp ihq
+  | and n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
-  · intro n p q hp hq ihp ihq
+  | or n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
-  · intro n p hp ih
+  | all n p hp ih =>
     simp [*, imp, hp.isUFormula, IsUFormula.translate hT]
-  · intro n p hp ih
+  | exs n p hp ih =>
     simp [*, imp, hp.isUFormula, IsUFormula.translate hT]
 
 lemma nth_varEqualVec_map {tbl k v v' : V} {F : V → V} (hv : IsUTermVec L₂ k v)
@@ -913,15 +911,13 @@ lemma nth_varEqualVec_map {tbl k v v' : V} {F : V → V} (hv : IsUTermVec L₂ k
 
 lemma varEqual_termShift {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t) := by
-  apply IsSemiterm.sigma1_induction
-    (P := fun t ↦ varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t))
-    ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z hz
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
     simp
-  · intro x
+  | fvar x =>
     simp
-  · intro k f v hf hv ih
+  | func k f v hf hv ih =>
     have h₂ :=
       hT.isSemiformula_funcBody hf hv (fun i hi ↦ IsSemiformula.varEqual hT (hv.nth hi))
     obtain ⟨h₃, h₄⟩ := IsSemiformula.imp.mp h₂
@@ -949,26 +945,26 @@ lemma translate_shift {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemifor
     translate L₁ L₂ tbl (shift L₂ p) = shift L₁ (translate L₁ L₂ tbl p) := by
   have hd := hT.isSemiformula_domainAt_zero
   have hdu := (hd 0).isUFormula
-  apply IsSemiformula.sigma1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R v hR hv
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
     simp [hR, hv.isUTerm, hv.termShiftVec.isUTerm, shift_translateRel hT hR hv]
-  · intro n k R v hR hv
+  | nrel n k R v hR hv =>
     simp [hR, hv.isUTerm, hv.termShiftVec.isUTerm, shift_neg (IsSemiformula.translateRel hT hR hv),
       shift_translateRel hT hR hv]
-  · intro n
+  | verum n =>
     simp
-  · intro n
+  | falsum n =>
     simp
-  · intro n p q hp hq ihp ihq
+  | and n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
-  · intro n p q hp hq ihp ihq
+  | or n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
-  · intro n p hp ih
+  | all n p hp ih =>
     simp [*, hp.isUFormula, IsUFormula.translate hT,
       (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).shift_eq,
       shift_imp (hd n) (IsSemiformula.translate hT hp)]
-  · intro n p hp ih
+  | exs n p hp ih =>
     simp [*, hp.isUFormula, IsUFormula.translate hT,
       (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).shift_eq]
 
@@ -1048,18 +1044,15 @@ lemma varEqual_termSubst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w t : V}
     (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t) := by
   have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
-  apply IsSemiterm.sigma1_induction
-    (P := fun t ↦
-      varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t))
-    ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z hz
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
     rcases hvar z hz with ⟨y, hy⟩ | ⟨x, hx⟩
     · simp [hy, nth_qVec_succ hw₁.isUTerm hz]
     · simp [hx, nth_qVec_succ hw₁.isUTerm hz]
-  · intro x
+  | fvar x =>
     simp
-  · intro k f v hf hv ih
+  | func k f v hf hv ih =>
     have h₂ := hT.isSemiformula_funcBody hf hv (fun i hi ↦ IsSemiformula.varEqual hT (hv.nth hi))
     obtain ⟨h₃, h₄⟩ := IsSemiformula.imp.mp h₂
     have hvw : IsUTermVec L₂ k (termSubstVec L₂ k w v) :=
@@ -1119,33 +1112,41 @@ lemma translate_subst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w p : V} (hw :
   clear hw hvar m w
   have hd := hT.isSemiformula_domainAt_zero
   have hdu := (hd 0).isUFormula
-  apply IsSemiformula.pi1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R v hR hv m w hw hvar
+  induction hp using IsSemiformula.pi1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    intro m w hw hvar
     simp [hR, hv.isUTerm, (IsSemitermVec.termSubstVec hw hv).isUTerm,
       subst_translateRel hT hw hvar hR hv]
-  · intro n k R v hR hv m w hw hvar
+  | nrel n k R v hR hv =>
+    intro m w hw hvar
     simp [hR, hv.isUTerm, (IsSemitermVec.termSubstVec hw hv).isUTerm,
       substs_neg (IsSemiformula.translateRel hT hR hv) (hw.of_var hvar),
       subst_translateRel hT hw hvar hR hv]
-  · intro n m w hw hvar
+  | verum n =>
+    intro m w hw hvar
     simp
-  · intro n m w hw hvar
+  | falsum n =>
+    intro m w hw hvar
     simp
-  · intro n p q hp hq ihp ihq m w hw hvar
+  | and n p q hp hq ihp ihq =>
+    intro m w hw hvar
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT, (hp.subst hw).isUFormula,
       (hq.subst hw).isUFormula, ihp m w hw hvar, ihq m w hw hvar]
-  · intro n p q hp hq ihp ihq m w hw hvar
+  | or n p q hp hq ihp ihq =>
+    intro m w hw hvar
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT, (hp.subst hw).isUFormula,
       (hq.subst hw).isUFormula, ihp m w hw hvar, ihq m w hw hvar]
-  · intro n p hp ih m w hw hvar
+  | all n p hp ih =>
+    intro m w hw hvar
     have hq := qVec_eq_of_var (L' := L₁) hw hvar
     have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
     have hw' : IsSemitermVec L₂ (n + 1) (m + 1) (qVec L₁ w) := by rw [← hq]; exact hw.qVec
     have ih' := ih (m + 1) (qVec L₁ w) hw' (by rw [← hq]; exact hvar_qVec hw hvar)
     simp [*, hp.isUFormula, IsUFormula.translate hT, (hp.subst hw').isUFormula,
       subst_imp hw₁.qVec (hd n) (IsSemiformula.translate hT hp), hT.subst_qVec_domainAt hw₁]
-  · intro n p hp ih m w hw hvar
+  | exs n p hp ih =>
+    intro m w hw hvar
     have hq := qVec_eq_of_var (L' := L₁) hw hvar
     have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
     have hw' : IsSemitermVec L₂ (n + 1) (m + 1) (qVec L₁ w) := by rw [← hq]; exact hw.qVec
@@ -1189,18 +1190,16 @@ lemma IsTable.fvSubst_qqConj_guardVec {tbl n m k s w u u' : V} (hT : IsTable L�
 lemma varEqual_termFvSubst {tbl w n t : V} (hT : IsTable L₁ L₂ tbl)
     (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (ht : IsSemiterm L₂ n t) :
     varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t) := by
-  apply IsSemiterm.sigma1_induction
-    (P := fun t ↦ varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t))
-    ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z _
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z _ =>
     simp [termFvSubstVec_pair]
-  · intro x
+  | fvar x =>
     by_cases hx : x < len w
     · obtain ⟨y, hy⟩ := hw x hx
       simp [termFvSubstVec_pair, hx, hy]
     · simp [termFvSubstVec_pair, hx]
-  · intro k f v hf hv ih
+  | func k f v hf hv ih =>
     have h₂ := hT.isSemiformula_funcBody hf hv (fun i hi ↦ IsSemiformula.varEqual hT (hv.nth hi))
     obtain ⟨h₃, h₄⟩ := IsSemiformula.imp.mp h₂
     have hvw : IsUTermVec L₂ k (termFvSubstVec L₂ k w v) :=
@@ -1234,34 +1233,34 @@ lemma translate_fvSubst {tbl w n p : V} (hT : IsTable L₁ L₂ tbl)
     translate L₁ L₂ tbl (fvSubst L₂ w p) = fvSubst L₁ w (translate L₁ L₂ tbl p) := by
   have hd := hT.isSemiformula_domainAt_zero
   have hdu := (hd 0).isUFormula
-  apply IsSemiformula.sigma1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R v hR hv
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
     simp [hR, hv.isUTerm, (IsSemitermVec.termFvSubstVec (isSemitermVec_of_fvar n hw) hv).isUTerm,
       fvSubst_translateRel hT hw hR hv]
-  · intro n k R v hR hv
+  | nrel n k R v hR hv =>
     simp [hR, hv.isUTerm, (IsSemitermVec.termFvSubstVec (isSemitermVec_of_fvar n hw) hv).isUTerm,
       fvSubst_neg (isSemitermVec_of_fvar (L := L₁) n hw) (IsSemiformula.translateRel hT hR hv),
       fvSubst_translateRel hT hw hR hv]
-  · intro n
+  | verum n =>
     simp
-  · intro n
+  | falsum n =>
     simp
-  · intro n p q hp hq ihp ihq
+  | and n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT,
       (hp.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula,
       (hq.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula]
-  · intro n p q hp hq ihp ihq
+  | or n p q hp hq ihp ihq =>
     simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT,
       (hp.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula,
       (hq.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula]
-  · intro n p hp ih
+  | all n p hp ih =>
     simp [*, hp.isUFormula, IsUFormula.translate hT,
       (hp.fvSubst (isSemitermVec_of_fvar (n + 1) hw)).isUFormula,
       fvSubst_imp (isSemitermVec_of_fvar (L := L₁) (n + 1) hw) (hd n)
         (IsSemiformula.translate hT hp),
       (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).fvSubst_eq_self]
-  · intro n p hp ih
+  | exs n p hp ih =>
     simp [*, hp.isUFormula, IsUFormula.translate hT,
       (hp.fvSubst (isSemitermVec_of_fvar (n + 1) hw)).isUFormula,
       (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).fvSubst_eq_self]

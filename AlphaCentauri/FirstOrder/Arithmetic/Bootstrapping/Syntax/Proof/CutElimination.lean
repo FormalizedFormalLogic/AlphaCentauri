@@ -27,16 +27,19 @@ section Inversion
 lemma termShift_inj {t u : V} (ht : IsUTerm L t) (hu : IsUTerm L u)
     (h : termShift L t = termShift L u) : t = u := by
   have H : ∀ t : V, IsUTerm L t → ∀ u, IsUTerm L u → termShift L t = termShift L u → t = u := by
-    apply IsUTerm.induction 𝚷
-      (P := fun t ↦ ∀ u, IsUTerm L u → termShift L t = termShift L u → t = u)
-    · definability
-    · intro z u hu h
+    intro t ht
+    induction ht using IsUTerm.induction' 𝚷 with
+    | definable => definability
+    | bvar z =>
+      intro u hu h
       rcases hu.case with (⟨z', rfl⟩ | ⟨x', rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩) <;> simp_all
       all_goals simp_all [qqBvar, qqFvar, qqFunc]
-    · intro x u hu h
+    | fvar x =>
+      intro u hu h
       rcases hu.case with (⟨z', rfl⟩ | ⟨x', rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩) <;> simp_all
       all_goals simp_all [qqBvar, qqFvar, qqFunc]
-    · intro k f v hf hv ih u hu h
+    | func k f v hf hv ih =>
+      intro u hu h
       rcases hu.case with (⟨z', rfl⟩ | ⟨x', rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩)
       case inr.inr =>
         rw [termShift_func hf hv, termShift_func hf' hv', qqFunc_inj] at h
@@ -59,10 +62,11 @@ lemma termShiftVec_inj {k v v' : V} (hv : IsUTermVec L k v) (hv' : IsUTermVec L 
 lemma shift_inj {p q : V} (hp : IsUFormula L p) (hq : IsUFormula L q)
     (h : shift L p = shift L q) : p = q := by
   have H : ∀ p : V, IsUFormula L p → ∀ q, IsUFormula L q → shift L p = shift L q → p = q := by
-    apply IsUFormula.ISigma1.pi1_succ_induction
-      (P := fun p ↦ ∀ q, IsUFormula L q → shift L p = shift L q → p = q) (by definability)
-    case hrel =>
-      intro k R v hR hv q hq h
+    intro p hp
+    induction hp using IsUFormula.ISigma1.pi1_succ_induction' with
+    | definable => definability
+    | rel k R v hR hv =>
+      intro q hq h
       rcases hq.case with (⟨k', R', v', hR', hv', rfl⟩ | ⟨k', R', v', hR', hv', rfl⟩ | rfl | rfl |
         ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, hq₁, rfl⟩ | ⟨q₁, hq₁, rfl⟩)
       case inl =>
@@ -71,8 +75,8 @@ lemma shift_inj {p q : V} (hp : IsUFormula L p) (hq : IsUFormula L q)
         rw [termShiftVec_inj hv hv' h]
       all_goals simp_all
       all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
-    case hnrel =>
-      intro k R v hR hv q hq h
+    | nrel k R v hR hv =>
+      intro q hq h
       rcases hq.case with (⟨k', R', v', hR', hv', rfl⟩ | ⟨k', R', v', hR', hv', rfl⟩ | rfl | rfl |
         ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, hq₁, rfl⟩ | ⟨q₁, hq₁, rfl⟩)
       case inr.inl =>
@@ -81,34 +85,34 @@ lemma shift_inj {p q : V} (hp : IsUFormula L p) (hq : IsUFormula L q)
         rw [termShiftVec_inj hv hv' h]
       all_goals simp_all
       all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
-    case hverum =>
+    | verum =>
       intro q hq h
       rcases hq.case with (⟨k', R', v', hR', hv', rfl⟩ | ⟨k', R', v', hR', hv', rfl⟩ | rfl | rfl |
         ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, hq₁, rfl⟩ | ⟨q₁, hq₁, rfl⟩)
       all_goals simp_all
       all_goals simp_all [qqRel, qqNRel, qqVerum, qqAnd, qqOr, qqAll, qqExs]
-    case hfalsum =>
+    | falsum =>
       intro q hq h
       rcases hq.case with (⟨k', R', v', hR', hv', rfl⟩ | ⟨k', R', v', hR', hv', rfl⟩ | rfl | rfl |
         ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, q₂, hq₁, hq₂, rfl⟩ | ⟨q₁, hq₁, rfl⟩ | ⟨q₁, hq₁, rfl⟩)
       all_goals simp_all
       all_goals simp_all [qqRel, qqNRel, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
-    case hand =>
-      intro p₁ p₂ hp₁ hp₂ ih₁ ih₂ q hq h
+    | and p₁ p₂ hp₁ hp₂ ih₁ ih₂ =>
+      intro q hq h
       obtain ⟨q₁, q₂, rfl, h₁, h₂⟩ := exists_eq_and_of_shift_eq hq (by rw [← h, shift_and hp₁ hp₂])
       obtain ⟨hq₁, hq₂⟩ := IsUFormula.and.mp hq
       rw [ih₁ q₁ hq₁ h₁.symm, ih₂ q₂ hq₂ h₂.symm]
-    case hor =>
-      intro p₁ p₂ hp₁ hp₂ ih₁ ih₂ q hq h
+    | or p₁ p₂ hp₁ hp₂ ih₁ ih₂ =>
+      intro q hq h
       obtain ⟨q₁, q₂, rfl, h₁, h₂⟩ := exists_eq_or_of_shift_eq hq (by rw [← h, shift_or hp₁ hp₂])
       obtain ⟨hq₁, hq₂⟩ := IsUFormula.or.mp hq
       rw [ih₁ q₁ hq₁ h₁.symm, ih₂ q₂ hq₂ h₂.symm]
-    case hall =>
-      intro p₁ hp₁ ih₁ q hq h
+    | all p₁ hp₁ ih₁ =>
+      intro q hq h
       obtain ⟨q₁, rfl, h₁⟩ := exists_eq_all_of_shift_eq hq (by rw [← h, shift_all hp₁])
       rw [ih₁ q₁ (IsUFormula.all.mp hq) h₁.symm]
-    case hexs =>
-      intro p₁ hp₁ ih₁ q hq h
+    | exs p₁ hp₁ ih₁ =>
+      intro q hq h
       obtain ⟨q₁, rfl, h₁⟩ := exists_eq_exs_of_shift_eq hq (by rw [← h, shift_exs hp₁])
       rw [ih₁ q₁ (IsUFormula.ex.mp hq) h₁.symm]
   exact H p hp q hq h
@@ -1407,32 +1411,41 @@ lemma RankedDerivable.of_succ {s : V} (h : RankedDerivable (∅ : Theory L) (r +
     RankedDerivable (∅ : Theory L) r s := by
   obtain ⟨d, rfl, hd, hr⟩ := h
   revert hr
-  apply Derivation.induction1 𝚺
-    (P := fun d ↦ cutRank L d ≤ r + 1 → RankedDerivable (∅ : Theory L) r (fstIdx d)) ?_ hd
-  · intro s hs p hp hn _
+  induction hd using Derivation.induction1' 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hn =>
+    intro _
     simpa using RankedDerivable.em hs p hp hn
-  · intro s hs hv _
+  | hVerumIntro s hs hv =>
+    intro _
     simpa using RankedDerivable.verum hs hv
-  · intro s _ p q dp dq hpq hdp hdq ihp ihq hr
+  | hAnd s _ p q dp dq hpq hdp hdq ihp ihq =>
+    intro hr
     rw [cutRank_andIntro, max_le_iff] at hr
     simpa using RankedDerivable.and_m hpq (hdp.1 ▸ ihp hr.1) (hdq.1 ▸ ihq hr.2)
-  · intro s _ p q d hpq hd ih hr
+  | hOr s _ p q d hpq hd ih =>
+    intro hr
     simpa using RankedDerivable.or_m hpq (hd.1 ▸ ih (by simpa using hr))
-  · intro s _ p d hp hd ih hr
+  | hAll s _ p d hp hd ih =>
+    intro hr
     simpa using RankedDerivable.all_m hp (hd.1 ▸ ih (by simpa using hr))
-  · intro s _ p t d hp ht hd ih hr
+  | hExs s _ p t d hp ht hd ih =>
+    intro hr
     simpa using RankedDerivable.ex_m hp ht (hd.1 ▸ ih (by simpa using hr))
-  · intro s hs d hsd _ ih hr
+  | hWk s hs d hsd _ ih =>
+    intro hr
     simpa using RankedDerivable.wk hs hsd (ih (by simpa using hr))
-  · rintro s _ d rfl _ ih hr
+  | hShift _ _ d h _ ih =>
+    subst h
+    intro hr
     simpa using (ih (by simpa using hr)).shift_m
-  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ hr
+  | hCut s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ =>
+    intro hr
     simp only [cutRank_cutRule, max_le_iff] at hr
     simpa using RankedDerivable.cut_of_le (le_of_add_le_add_right hr.2) (hd₁.1 ▸ ih₁ hr.1.1)
       (hd₂.1 ▸ ih₂ hr.1.2)
-  · intro s _ p _ hT
+  | hRoot s _ p _ hT =>
     exact absurd hT (not_mem_empty_Δ₁Class p)
-  · definability
 
 /-- Cut elimination: every sequent derivable over the empty theory is cut-free derivable.
 - [Bus98, Theorem 2.4.2]
@@ -1588,18 +1601,16 @@ lemma subformulas_exs {p : V} (hp : IsUFormula L p) :
 - [HP98, §V.3(g)]
 -/
 lemma mem_subformulas_self {p : V} (hp : IsUFormula L p) : p ∈ subformulas L p := by
-  have H : ∀ p : V, IsUFormula L p → p ∈ subformulas L p := by
-    apply IsUFormula.ISigma1.sigma1_succ_induction (P := fun p ↦ p ∈ subformulas L p)
-      (by definability)
-    case hrel => intro k R v hR hv; simp [hR, hv]
-    case hnrel => intro k R v hR hv; simp [hR, hv]
-    case hverum => simp
-    case hfalsum => simp
-    case hand => intro p q hp hq _ _; simp [hp, hq]
-    case hor => intro p q hp hq _ _; simp [hp, hq]
-    case hall => intro p hp _; simp [hp]
-    case hexs => intro p hp _; simp [hp]
-  exact H p hp
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  | definable => definability
+  | rel k R v hR hv => simp [hR, hv]
+  | nrel k R v hR hv => simp [hR, hv]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq _ _ => simp [hp, hq]
+  | or p q hp hq _ _ => simp [hp, hq]
+  | all p hp _ => simp [hp]
+  | exs p hp _ => simp [hp]
 
 variable (L) in
 /-- `r` is an immediate subformula of `p`. -/
@@ -1642,49 +1653,51 @@ lemma subformulas_induction {P : V → V → Prop}
     (hstep : ∀ r p q, IsImmediateSub L r p → P r q → P p q) {p q : V} (hp : IsUFormula L p)
     (hq : q ∈ subformulas L p) : P p q := by
   have H : ∀ p : V, IsUFormula L p → ∀ q ∈ subformulas L p, P p q := by
-    apply IsUFormula.ISigma1.pi1_succ_induction (P := fun p ↦ ∀ q ∈ subformulas L p, P p q) hP
-    case hrel =>
-      intro k R v hR hv q hq
+    intro p hp
+    induction hp using IsUFormula.ISigma1.pi1_succ_induction' with
+    | definable => definability
+    | rel k R v hR hv =>
+      intro q hq
       rw [subformulas_rel hR hv, mem_bitInsert_iff] at hq
       obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp [hR, hv])
-    case hnrel =>
-      intro k R v hR hv q hq
+    | nrel k R v hR hv =>
+      intro q hq
       rw [subformulas_nrel hR hv, mem_bitInsert_iff] at hq
       obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp [hR, hv])
-    case hverum =>
+    | verum =>
       intro q hq
       rw [subformulas_verum, mem_bitInsert_iff] at hq
       obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp)
-    case hfalsum =>
+    | falsum =>
       intro q hq
       rw [subformulas_falsum, mem_bitInsert_iff] at hq
       obtain rfl := hq.resolve_right (not_mem_empty _)
       exact hself _ (by simp)
-    case hand =>
-      intro p₁ p₂ hp₁ hp₂ ih₁ ih₂ q hq
+    | and p₁ p₂ hp₁ hp₂ ih₁ ih₂ =>
+      intro q hq
       rw [subformulas_and hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
       rcases hq with rfl | hq | hq
       · exact hself _ (by simp [hp₁, hp₂])
       · exact hstep _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inl rfl⟩⟩ (ih₁ q hq)
       · exact hstep _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inl rfl⟩⟩ (ih₂ q hq)
-    case hor =>
-      intro p₁ p₂ hp₁ hp₂ ih₁ ih₂ q hq
+    | or p₁ p₂ hp₁ hp₂ ih₁ ih₂ =>
+      intro q hq
       rw [subformulas_or hp₁ hp₂, mem_bitInsert_iff, mem_cup_iff] at hq
       rcases hq with rfl | hq | hq
       · exact hself _ (by simp [hp₁, hp₂])
       · exact hstep _ _ _ ⟨hp₁, Or.inl ⟨p₂, hp₂, Or.inr <| Or.inr <| Or.inl rfl⟩⟩ (ih₁ q hq)
       · exact hstep _ _ _ ⟨hp₂, Or.inl ⟨p₁, hp₁, Or.inr <| Or.inr <| Or.inr rfl⟩⟩ (ih₂ q hq)
-    case hall =>
-      intro p₁ hp₁ ih₁ q hq
+    | all p₁ hp₁ ih₁ =>
+      intro q hq
       rw [subformulas_all hp₁, mem_bitInsert_iff] at hq
       rcases hq with rfl | hq
       · exact hself _ (by simp [hp₁])
       · exact hstep _ _ _ ⟨hp₁, Or.inr <| Or.inl rfl⟩ (ih₁ q hq)
-    case hexs =>
-      intro p₁ hp₁ ih₁ q hq
+    | exs p₁ hp₁ ih₁ =>
+      intro q hq
       rw [subformulas_exs hp₁, mem_bitInsert_iff] at hq
       rcases hq with rfl | hq
       · exact hself _ (by simp [hp₁])

@@ -571,16 +571,21 @@ lemma provable_tvF_termSubst (n : V) :
       Provable T (subst ℒₒᵣ ?[termSubst ℒₒᵣ (fvarVec n) t, assignmentCode n, numeral t]
         (⌜tvDef.val⌝ : V)) := by
   intro t ht
-  apply IsSemiterm.induction 𝚺 (P := fun t ↦ termShift ℒₒᵣ t = t →
-    Provable T (subst ℒₒᵣ ?[termSubst ℒₒᵣ (fvarVec n) t, assignmentCode n, numeral t]
-      (⌜tvDef.val⌝ : V))) ?_ ?_ ?_ ?_ t ht.isSemiterm ht.termShift_eq
-  · definability
-  · intro z hz _
+  have hs := ht.isSemiterm
+  have h := ht.termShift_eq
+  clear ht
+  revert h
+  induction hs using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
+    intro _
     rw [termSubst_bvar, nth_fvarVec n z hz]
     simpa using (tprovable_tvF_iff _ _ _).mp (tprovable_tvF_fvar_assignment (T := T) n z hz)
-  · intro x h
+  | fvar x =>
+    intro h
     simp at h
-  · intro k f v hf hv ih hs
+  | func k f v hf hv ih =>
+    intro hs
     have hvn := isSemitermVec_fvarVec (L := ℒₒᵣ) n 0
     rcases LOR_func_cases hf hv.isUTerm with
       ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨a, b, ha, hb, rfl, rfl, h⟩ | ⟨a, b, ha, hb, rfl, rfl, h⟩
@@ -771,11 +776,11 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     ∀ p, IsBounded p → ∀ n ≤ N, n + p ≤ N → (ℒₒᵣ).IsSemisentence n p →
       Provable T (iff ℒₒᵣ (subst ℒₒᵣ (fvarVec n) p)
         (subst ℒₒᵣ ?[assignmentCode n, numeral p] (⌜psatDef.val⌝ : V))) := by
-  apply IsBounded.induction 𝚺 (P := fun p ↦ ∀ n ≤ N, n + p ≤ N →
-    (ℒₒᵣ).IsSemisentence n p → Provable T (iff ℒₒᵣ (subst ℒₒᵣ (fvarVec n) p)
-      (subst ℒₒᵣ ?[assignmentCode n, numeral p] (⌜psatDef.val⌝ : V))))
-  · definability
-  · intro n _ _ hp
+  intro p hp
+  induction hp using IsBounded.induction' 𝚺 with
+  | definable => definability
+  | verum =>
+    intro n _ _ hp
     replace hp := hp.isSemiformula
     apply (tprovable_instFormula_iff hp).mp
     have e : instFormula n ^⊤ hp = ⊤ := by ext; simp [instFormula]
@@ -783,7 +788,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     rw [e]
     generalize psatF (assignment n) ^⊤ = X at h ⊢
     cl_prover [h]
-  · intro n _ _ hp
+  | falsum =>
+    intro n _ _ hp
     replace hp := hp.isSemiformula
     apply (tprovable_instFormula_iff hp).mp
     have e : instFormula n ^⊥ hp = ⊥ := by ext; simp [instFormula]
@@ -791,7 +797,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     rw [e]
     generalize psatF (assignment n) ^⊥ = X at h ⊢
     cl_prover [h]
-  · intro k r v n _ _ hp
+  | rel k r v =>
+    intro n _ _ hp
     have hs := hp.shift_eq
     replace hp := hp.isSemiformula
     rcases IsUFormula.rel_cases hp.isUFormula with ⟨t, u, ht, hu, e⟩ | ⟨t, u, ht, hu, e⟩
@@ -821,7 +828,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
       rw [e']
       exact E_symm (tprovable_psatF_lt (T := T) _ _ (assignment n) ht hu ⨀
         tprovable_tvF_instTerm ht' ⨀ tprovable_tvF_instTerm hu')
-  · intro k r v n _ _ hp
+  | nrel k r v =>
+    intro n _ _ hp
     have hs := hp.shift_eq
     replace hp := hp.isSemiformula
     rcases IsUFormula.nrel_cases hp.isUFormula with ⟨t, u, ht, hu, e⟩ | ⟨t, u, ht, hu, e⟩
@@ -851,7 +859,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
       rw [e']
       exact E_symm (tprovable_psatF_nlt (T := T) _ _ (assignment n) ht hu ⨀
         tprovable_tvF_instTerm ht' ⨀ tprovable_tvF_instTerm hu')
-  · intro p q hpb hqb ihp ihq n hn hnpq hpq
+  | and p q hpb hqb ihp ihq =>
+    intro n hn hnpq hpq
     have hpq' := Language.IsSemisentence.and_iff.mp hpq
     have h₁ := (tprovable_instFormula_iff hpq'.1.isSemiformula).mpr <| ihp n hn
       (le_trans (by simpa using (lt_K!_left p q).le) hnpq) hpq'.1
@@ -864,7 +873,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     apply (tprovable_instFormula_iff hpq.isSemiformula).mp
     rw [e]
     cl_prover [h₁, h₂, h₃]
-  · intro p q hpb hqb ihp ihq n hn hnpq hpq
+  | or p q hpb hqb ihp ihq =>
+    intro n hn hnpq hpq
     have hpq' := Language.IsSemisentence.or_iff.mp hpq
     have h₁ := (tprovable_instFormula_iff hpq'.1.isSemiformula).mpr <| ihp n hn
       (le_trans (by simpa using (lt_or_left p q).le) hnpq) hpq'.1
@@ -878,7 +888,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     apply (tprovable_instFormula_iff hpq.isSemiformula).mp
     rw [e]
     cl_prover [h₁, h₂, h₃]
-  · intro t q ht hqb ihq n hn hnp hp
+  | ball t q ht hqb ihq =>
+    intro n hn hnp hp
     have hs := hp.shift_eq
     replace hp := hp.isSemiformula
     have hp' : IsSemiterm ℒₒᵣ (n + 1) (termBShift ℒₒᵣ t) ∧ IsSemiformula ℒₒᵣ (n + 1) q := by
@@ -898,7 +909,8 @@ lemma provable_iff_psat_of_isBounded (N : V) :
       (by rw [add_assoc, add_comm 1 q]; exact hb) hqs
     exact (tprovable_instFormula_iff hp).mp <|
       tprovable_instFormula_ball hts hqs hqb ih hp
-  · intro t q ht hqb ihq n hn hnp hp
+  | bex t q ht hqb ihq =>
+    intro n hn hnp hp
     have hs := hp.shift_eq
     replace hp := hp.isSemiformula
     have hp' : IsSemiterm ℒₒᵣ (n + 1) (termBShift ℒₒᵣ t) ∧ IsSemiformula ℒₒᵣ (n + 1) q := by

@@ -1345,6 +1345,50 @@ open PeanoMinus ISigma0 ISigma1
 
 namespace Derivation
 
+/-- Stopgap form of `Derivation.induction1` usable with `induction`, until Foundation's PR #1065
+is taken in. -/
+@[elab_as_elim]
+lemma induction1' (Γ : Polarity) {motive : (d : V) → Derivation T d → Prop}
+    (definable : Γᴬ_[1]-Predicate fun d ↦ ∀ h : Derivation T d, motive d h)
+    (hAxL : ∀ s (hs : IsFormulaSet L s) p (hp : p ∈ s) (hn : neg L p ∈ s),
+      motive (Bootstrapping.axL s p) (.axL hs hp hn))
+    (hVerumIntro : ∀ s (hs : IsFormulaSet L s) (h : ^⊤ ∈ s),
+      motive (Bootstrapping.verumIntro s) (.verumIntro hs h))
+    (hAnd : ∀ s, IsFormulaSet L s → ∀ p q dp dq (h : p ^⋏ q ∈ s)
+      (hdp : DerivationOf T dp (insert p s)) (hdq : DerivationOf T dq (insert q s)),
+      motive dp hdp.2 → motive dq hdq.2 →
+        motive (Bootstrapping.andIntro s p q dp dq) (.andIntro h hdp hdq))
+    (hOr : ∀ s, IsFormulaSet L s → ∀ p q d (h : p ^⋎ q ∈ s)
+      (hd : DerivationOf T d (insert p (insert q s))),
+      motive d hd.2 → motive (Bootstrapping.orIntro s p q d) (.orIntro h hd))
+    (hAll : ∀ s, IsFormulaSet L s → ∀ p d (h : ^∀ p ∈ s)
+      (hd : DerivationOf T d (insert (free L p) (setShift L s))),
+      motive d hd.2 → motive (Bootstrapping.allIntro s p d) (.allIntro h hd))
+    (hExs : ∀ s, IsFormulaSet L s → ∀ p t d (h : ^∃ p ∈ s) (ht : IsTerm L t)
+      (hd : DerivationOf T d (insert (substs1 L t p) s)),
+      motive d hd.2 → motive (Bootstrapping.exsIntro s p t d) (.exsIntro h ht hd))
+    (hWk : ∀ s (hs : IsFormulaSet L s) d (h : fstIdx d ⊆ s) (hd : Derivation T d),
+      motive d hd → motive (Bootstrapping.wkRule s d) (.wkRule hs h ⟨rfl, hd⟩))
+    (hShift : ∀ s, IsFormulaSet L s → ∀ d (h : s = setShift L (fstIdx d)) (hd : Derivation T d),
+      motive d hd → motive (Bootstrapping.shiftRule s d) (by subst h; exact .shiftRule ⟨rfl, hd⟩))
+    (hCut : ∀ s, IsFormulaSet L s → ∀ p d₁ d₂ (hd₁ : DerivationOf T d₁ (insert p s))
+      (hd₂ : DerivationOf T d₂ (insert (neg L p) s)),
+      motive d₁ hd₁.2 → motive d₂ hd₂.2 →
+        motive (Bootstrapping.cutRule s p d₁ d₂) (.cutRule hd₁ hd₂))
+    (hRoot : ∀ s (hs : IsFormulaSet L s) p (hp : p ∈ s) (hT : p ∈ T.Δ₁Class),
+      motive (Bootstrapping.axm s p) (.axm hs hp hT))
+    {d : V} (hd : Derivation T d) : motive d hd :=
+  Derivation.induction1 Γ (P := fun d ↦ ∀ h, motive d h) definable hd
+    (fun s hs p hp hn _ ↦ hAxL s hs p hp hn) (fun s hs h _ ↦ hVerumIntro s hs h)
+    (fun s hs p q dp dq h hdp hdq ihp ihq _ ↦ hAnd s hs p q dp dq h hdp hdq (ihp hdp.2) (ihq hdq.2))
+    (fun s hs p q d h hd ih _ ↦ hOr s hs p q d h hd (ih hd.2))
+    (fun s hs p d h hd ih _ ↦ hAll s hs p d h hd (ih hd.2))
+    (fun s hs p t d h ht hd ih _ ↦ hExs s hs p t d h ht hd (ih hd.2))
+    (fun s hs d h hd ih _ ↦ hWk s hs d h hd (ih hd))
+    (fun s hs d h hd ih _ ↦ hShift s hs d h hd (ih hd))
+    (fun s hs p d₁ d₂ hd₁ hd₂ ih₁ ih₂ _ ↦ hCut s hs p d₁ d₂ hd₁ hd₂ (ih₁ hd₁.2) (ih₂ hd₂.2))
+    (fun s hs p hp hT _ ↦ hRoot s hs p hp hT) hd
+
 /-- A formula code belongs to the `𝚫ᴬ₁`-class of a finite list of sentences, presented as a
 theory, iff it is the quote of one of the listed sentences. -/
 lemma mem_deltaClass_ofList_iff (l : List (Sentence L)) (p : V) :
@@ -1380,35 +1424,35 @@ lemma deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
     apply mem_ext
     intro z
     grind [mem_cup_iff, mem_bitInsert_iff]
-  apply Derivation.induction1 𝚺 (P := fun d ↦
-      ∃ d', Derivation U d' ∧ fstIdx d' = fstIdx d ∪ a) (by definability) hd
-  · intro s hs p hp hnp
+  induction hd using Derivation.induction1' 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hnp =>
     exact ⟨Bootstrapping.axL (s ∪ a) p,
       Derivation.axL (by simp [hs, ha]) (by simp [hp]) (by simp [hnp]), by simp⟩
-  · intro s hs hv
+  | hVerumIntro s hs hv =>
     exact ⟨Bootstrapping.verumIntro (s ∪ a),
       Derivation.verumIntro (by simp [hs, ha]) (by simp [hv]), by simp⟩
-  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+  | hAnd s _ p q dp dq hpq hdp hdq ihp ihq =>
     obtain ⟨dp', hdp', edp⟩ := ihp
     obtain ⟨dq', hdq', edq⟩ := ihq
     exact ⟨Bootstrapping.andIntro (s ∪ a) p q dp' dq',
       Derivation.andIntro (by simp [hpq]) ⟨by rw [edp, hdp.1, insert_union], hdp'⟩
         ⟨by rw [edq, hdq.1, insert_union], hdq'⟩, by simp⟩
-  · intro s _ p q dp hpq hdp ih
+  | hOr s _ p q dp hpq hdp ih =>
     obtain ⟨dp', hdp', edp⟩ := ih
     exact ⟨Bootstrapping.orIntro (s ∪ a) p q dp',
       Derivation.orIntro (by simp [hpq])
         ⟨by rw [edp, hdp.1, insert_union, insert_union], hdp'⟩, by simp⟩
-  · intro s _ p dp hp hdp ih
+  | hAll s _ p dp hp hdp ih =>
     obtain ⟨dp', hdp', edp⟩ := ih
     exact ⟨Bootstrapping.allIntro (s ∪ a) p dp',
       Derivation.allIntro (by simp [hp])
         ⟨by rw [edp, hdp.1, insert_union, mem_setShift_union, hsa], hdp'⟩, by simp⟩
-  · intro s _ p t dp hp ht hdp ih
+  | hExs s _ p t dp hp ht hdp ih =>
     obtain ⟨dp', hdp', edp⟩ := ih
     exact ⟨Bootstrapping.exsIntro (s ∪ a) p t dp',
       Derivation.exsIntro (by simp [hp]) ht ⟨by rw [edp, hdp.1, insert_union], hdp'⟩, by simp⟩
-  · intro s hs d hsd _ ih
+  | hWk s hs d hsd _ ih =>
     obtain ⟨d', hd', ed⟩ := ih
     have hsub : fstIdx d' ⊆ s ∪ a := by
       rw [ed]
@@ -1419,17 +1463,18 @@ lemma deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
     exact ⟨Bootstrapping.wkRule (s ∪ a) d',
       Derivation.wkRule (by simp [hs, ha]) hsub ⟨rfl, hd'⟩,
       by simp⟩
-  · rintro _ _ d rfl _ ih
+  | hShift _ _ d h _ ih =>
+    subst h
     obtain ⟨d', hd', ed⟩ := ih
     exact ⟨Bootstrapping.shiftRule (setShift L (fstIdx d ∪ a)) d', Derivation.shiftRule ⟨ed, hd'⟩,
       by simp [mem_setShift_union, hsa]⟩
-  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂
+  | hCut s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ =>
     obtain ⟨d₁', hd₁', ed₁⟩ := ih₁
     obtain ⟨d₂', hd₂', ed₂⟩ := ih₂
     exact ⟨Bootstrapping.cutRule (s ∪ a) p d₁' d₂',
       Derivation.cutRule ⟨by rw [ed₁, hd₁.1, insert_union], hd₁'⟩
         ⟨by rw [ed₂, hd₂.1, insert_union], hd₂'⟩, by simp⟩
-  · intro s hs p hp hT
+  | hRoot s hs p hp hT =>
     rcases hax p hT with hU | hn
     · exact ⟨Bootstrapping.axm (s ∪ a) p,
         Derivation.axm (by simp [hs, ha]) (by simp [hp]) hU, by simp⟩
@@ -1447,55 +1492,68 @@ lemma derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
     (hd : Derivation T d) : Derivable (∅ : Theory L) (fstIdx d ∪ a) := by
   have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) :=
     mem_ext fun z ↦ by grind [mem_cup_iff, mem_bitInsert_iff]
-  suffices d ≤ d → Derivable (∅ : Theory L) (fstIdx d ∪ a) from this le_rfl
-  apply Derivation.induction1 𝚺 (P := fun e ↦ e ≤ d → Derivable (∅ : Theory L) (fstIdx e ∪ a))
-    (by definability) hd
-  · intro s hs p hp hnp _
+  suffices ∀ e, Derivation T e → e ≤ d → Derivable (∅ : Theory L) (fstIdx e ∪ a) from
+    this d hd le_rfl
+  intro e hd
+  induction hd using Derivation.induction1' 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hnp =>
+    intro _
     rw [fstIdx_axL]
     exact Derivable.em (by simp [hs, ha]) p (by simp [hp]) (by simp [hnp])
-  · intro s hs hv _
+  | hVerumIntro s hs hv =>
+    intro _
     rw [fstIdx_verumIntro]
     exact Derivable.verum (by simp [hs, ha]) (by simp [hv])
-  · intro s _ p q dp dq hpq hdp hdq ihp ihq hle
+  | hAnd s _ p q dp dq hpq hdp hdq ihp ihq =>
+    intro hle
     have h₁ := ihp ((dp_lt_andIntro _ _ _ _ _).le.trans hle)
     have h₂ := ihq ((dq_lt_andIntro _ _ _ _ _).le.trans hle)
     rw [hdp.1, insert_union] at h₁
     rw [hdq.1, insert_union] at h₂
     rw [fstIdx_andIntro]
     exact Derivable.and_m (mem_cup_iff.mpr <| Or.inl hpq) h₁ h₂
-  · intro s _ p q dp hpq hdp ih hle
+  | hOr s _ p q dp hpq hdp ih =>
+    intro hle
     have h := ih ((d_lt_orIntro _ _ _ _).le.trans hle)
     rw [hdp.1, insert_union, insert_union] at h
     rw [fstIdx_orIntro]
     exact Derivable.or_m (mem_cup_iff.mpr <| Or.inl hpq) h
-  · intro s _ p dp hp hdp ih hle
+  | hAll s _ p dp hp hdp ih =>
+    intro hle
     have h := ih ((s_lt_allIntro _ _ _).le.trans hle)
     rw [hdp.1, insert_union, ← hsa, ← mem_setShift_union] at h
     rw [fstIdx_allIntro]
     exact Derivable.all_m (mem_cup_iff.mpr <| Or.inl hp) h
-  · intro s _ p t dp hp ht hdp ih hle
+  | hExs s _ p t dp hp ht hdp ih =>
+    intro hle
     have h := ih ((d_lt_exsIntro _ _ _ _).le.trans hle)
     rw [hdp.1, insert_union] at h
     rw [fstIdx_exsIntro]
     exact Derivable.ex_m (mem_cup_iff.mpr <| Or.inl hp) ht h
-  · intro s hs e hse _ ih hle
+  | hWk s hs e hse _ ih =>
+    intro hle
     rw [fstIdx_wkRule]
     apply Derivable.wk (by simp [hs, ha]) _ (ih ((d_lt_wkRule _ _).le.trans hle))
     intro x hx
     rcases mem_cup_iff.mp hx with hx | hx
     · exact mem_cup_iff.mpr <| Or.inl <| hse hx
     · exact mem_cup_iff.mpr <| Or.inr hx
-  · rintro _ _ e rfl _ ih hle
+  | hShift _ _ e h _ ih =>
+    subst h
+    intro hle
     have h := (ih ((d_lt_shiftRule _ _).le.trans hle)).shift
     rwa [mem_setShift_union, hsa, ← fstIdx_shiftRule (setShift L (fstIdx e)) e] at h
-  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ hle
+  | hCut s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ =>
+    intro hle
     have h₁ := ih₁ ((d₁_lt_cutRule _ _ _ _).le.trans hle)
     have h₂ := ih₂ ((d₂_lt_cutRule _ _ _ _).le.trans hle)
     rw [hd₁.1, insert_union] at h₁
     rw [hd₂.1, insert_union] at h₂
     rw [fstIdx_cutRule]
     exact Derivable.cut p h₁ h₂
-  · intro s hs p hp hT hle
+  | hRoot s hs p hp hT =>
+    intro hle
     obtain ⟨q, hq, hqp⟩ := hax p ((p_lt_axm _ _).le.trans hle) hT
     rw [fstIdx_axm]
     apply Derivable.wk (by simp [hs, ha]) _ hqp
@@ -1656,26 +1714,28 @@ variable {U : Theory L} [U.Δ₁]
 lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
     {s : V} (hs : Derivable T s) : Derivable U s := by
   obtain ⟨d, rfl, hd⟩ := hs
-  apply Derivation.induction1 𝚺 (P := fun d ↦ Derivable U (fstIdx d)) (by definability) hd
-  · intro s hs p hp hn
+  induction hd using Derivation.induction1' 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hn =>
     simpa using Derivable.em hs p hp hn
-  · intro s hs hv
+  | hVerumIntro s hs hv =>
     simpa using Derivable.verum hs hv
-  · intro s _ p q dp dq hpq hdp hdq ihp ihq
+  | hAnd s _ p q dp dq hpq hdp hdq ihp ihq =>
     simpa using Derivable.and_m hpq (hdp.1 ▸ ihp) (hdq.1 ▸ ihq)
-  · intro s _ p q d hpq hd ih
+  | hOr s _ p q d hpq hd ih =>
     simpa using Derivable.or_m hpq (hd.1 ▸ ih)
-  · intro s _ p d hp hd ih
+  | hAll s _ p d hp hd ih =>
     simpa using Derivable.all_m hp (hd.1 ▸ ih)
-  · intro s _ p t d hp ht hd ih
+  | hExs s _ p t d hp ht hd ih =>
     simpa using Derivable.ex_m hp ht (hd.1 ▸ ih)
-  · intro s hs d hds _ ih
+  | hWk s hs d hds _ ih =>
     simpa using Derivable.wk hs hds ih
-  · rintro s _ d rfl _ ih
+  | hShift _ _ d h _ ih =>
+    subst h
     simpa using Derivable.shift ih
-  · intro s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂
+  | hCut s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ =>
     simpa using Derivable.cut p (hd₁.1 ▸ ih₁) (hd₂.1 ▸ ih₂)
-  · intro s hs p hps hpT
+  | hRoot s hs p hps hpT =>
     simpa using Derivable.wk hs (by intro x hx; rwa [mem_singleton_iff.mp hx]) (h p hpT (hs p hps))
 
 end DeductionTheorem

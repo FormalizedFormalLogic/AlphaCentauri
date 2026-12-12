@@ -854,22 +854,19 @@ theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsS
     (ht : IsSemiterm L₂ 0 t) :
     Derivable S
       (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl t)) (negDomSet L₁ tbl.[0] t)) := by
-  have hP : 𝚺ᴬ₁-Predicate fun t : V ↦
-      Derivable S
-        (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl t)) (negDomSet L₁ tbl.[0] t)) := by
-    definability
-  exact IsSemiterm.sigma1_induction hP (fun z hz ↦ absurd hz (by simp))
-    (fun x ↦ derivable_definesElement_fvar h x)
-    (fun k f v hf hv ih ↦ by
-      obtain ⟨k', F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL₂ (IsSemiterm.func.mpr ⟨hf, hv⟩)
-      have ih' (i : Fin k') : Derivable S
-          (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl (u i).val))
-            (negDomSet L₁ tbl.[0] (u i).val)) := by
-        simpa using ih ((i : ℕ) : V) (by simp)
-      have h₂ := derivable_definesElement_func hS h F u ih'
-      rw [Semiterm.func_val] at h₂
-      exact h₂)
-    t ht
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz => exact absurd hz (by simp)
+  | fvar x => exact derivable_definesElement_fvar h x
+  | func k f v hf hv ih =>
+    obtain ⟨k', F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL₂ (IsSemiterm.func.mpr ⟨hf, hv⟩)
+    have ih' (i : Fin k') : Derivable S
+        (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl (u i).val))
+          (negDomSet L₁ tbl.[0] (u i).val)) := by
+      simpa using ih ((i : ℕ) : V) (by simp)
+    have h₂ := derivable_definesElement_func hS h F u ih'
+    rw [Semiterm.func_val] at h₂
+    exact h₂
 
 end value
 
@@ -1054,18 +1051,15 @@ theorem derivable_termSubstEquiv (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsS
     (ht : IsSemiterm L₂ 0 t)
     (hs : IsSemiterm L₂ 1 s) :
     Derivable S (insert (termSubstEquiv L₁ L₂ tbl t b s) (substHyp L₁ L₂ tbl t b)) := by
-  have hP : 𝚺ᴬ₁-Predicate fun s : V ↦
-      Derivable S (insert (termSubstEquiv L₁ L₂ tbl t b s) (substHyp L₁ L₂ tbl t b)) := by
-    definability
-  exact IsSemiterm.sigma1_induction hP
-    (fun z hz ↦ by
-      obtain rfl : z = 0 := by simpa using hz
-      exact derivable_termSubstEquiv_bvar hS h hL₂ ht)
-    (fun x ↦ derivable_termSubstEquiv_fvar h ht x)
-    (fun k f v hf hv ih ↦ by
-      obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hf
-      exact derivable_termSubstEquiv_func h ht F hv ih)
-    s hs
+  induction hs using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
+    obtain rfl : z = 0 := by simpa using hz
+    exact derivable_termSubstEquiv_bvar hS h hL₂ ht
+  | fvar x => exact derivable_termSubstEquiv_fvar h ht x
+  | func k f v hf hv ih =>
+    obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hf
+    exact derivable_termSubstEquiv_func h ht F hv ih
 
 end value
 
@@ -1960,47 +1954,47 @@ theorem TranslatedDerivable.of_derivable
   have hdom := h.exs_domain
   obtain ⟨d, hds, hd⟩ := hs
   subst hds
-  apply Derivation.induction1 𝚺 (P := fun d ↦ TranslatedDerivable S L₂ tbl (fstIdx d)) ?_ hd
-  · intro s hs p hp hn
+  induction hd using Derivation.induction1' 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hn =>
     rw [fstIdx_axL]
     exact translated_em hT hs hp hn
-  · intro s hs hv
+  | hVerumIntro s hs hv =>
     rw [fstIdx_verumIntro]
     exact translated_verum hT hs hv
-  · intro s hs p q dp dq hpq hdp hdq ihp ihq
+  | hAnd s hs p q dp dq hpq hdp hdq ihp ihq =>
     rw [hdp.1] at ihp
     rw [hdq.1] at ihq
     rw [fstIdx_andIntro]
     exact translated_and hS hT hdom hs hpq ihp ihq
-  · intro s hs p q d hpq hd ih
+  | hOr s hs p q d hpq hd ih =>
     rw [hd.1] at ih
     rw [fstIdx_orIntro]
     exact translated_or hS hT hdom hs hpq ih
-  · intro s hs p d hp hd ih
+  | hAll s hs p d hp hd ih =>
     rw [hd.1] at ih
     rw [fstIdx_allIntro]
     exact translated_all hS hT hdom hs hp ih
-  · intro s hs p t d hp ht hd ih
+  | hExs s hs p t d hp ht hd ih =>
     rw [hd.1] at ih
     rw [fstIdx_exsIntro]
     exact translated_exs hS h hL₂ hs hp ht ih
-  · intro s hs d hsub _ ih
+  | hWk s hs d hsub _ ih =>
     rw [fstIdx_wkRule]
     exact translated_wk hT hs hsub ih
-  · intro s hs d hds hd' ih
+  | hShift s hs d hds hd' ih =>
     rw [fstIdx_shiftRule]
     subst hds
     exact translated_shift hS hT hdom (Derivation.isFormulaSet hd') ih
-  · intro s hs p d₁ d₂ h₁ h₂ ih₁ ih₂
+  | hCut s hs p d₁ d₂ h₁ h₂ ih₁ ih₂ =>
     rw [h₁.1] at ih₁
     rw [h₂.1] at ih₂
     rw [fstIdx_cutRule]
     have hp : IsFormula L₂ p := (IsFormulaSet.insert_iff.mp h₁.isFormulaSet).1
     exact translated_cut hS hT hdom hs hp ih₁ ih₂
-  · intro s hs p hps hpT
+  | hRoot s hs p hps hpT =>
     rw [fstIdx_axm]
     exact translated_axm hT hs hps (hax p hpT (hs p hps))
-  · definability
 
 /-! ## Corollaries -/
 

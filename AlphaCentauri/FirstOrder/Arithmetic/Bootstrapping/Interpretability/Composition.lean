@@ -817,42 +817,43 @@ of `tbl₁` at the free variables. -/
 lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
     Derivable S (insert (∀¹ (h₁.domT 🡒 (varEqualT hc t 🡘 h₁.transT (varEqualT hT₂ t)))).val
       (negDomSet L tbl₁.[0] t.val)) := by
-  have hP : 𝚺ᴬ₁-Predicate fun t : V ↦ Derivable S (insert (^∀ imp L tbl₁.[0]
-      (iff L (varEqual L L (Bootstrapping.compTable L L tbl₁ tbl₂) t)
-        (translate L L tbl₁ (varEqual L L tbl₂ t)))) (negDomSet L tbl₁.[0] t)) := by
-    definability
   have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain.isSemiformula
-  have key := IsSemiterm.sigma1_induction hP (n := 0) (fun z hz ↦ by simp at hz) ?_ ?_ t.val
-    t.isSemiterm
-  · rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc]
-    exact key
-  · intro x
-    have h₀ := Derivable.insert_neg_of_imp <| Derivable.of_tprovable (T := S)
-      (IsFormulaSet.negDomSet (L := L) hdom (^&x)) (tprovable_comp_varEqualT_fvar h₁ hT₂ hc x)
-    have hmem : (∼(h₁.domT.subst ![Semiterm.fvar x]) : Formula V L).val ∈
-        negDomSet L tbl₁.[0] (^&x) := by
-      rw [Semiformula.val_neg, Semiformula.val_subst_fvar]
-      exact mem_negDomSet_iff.mpr ⟨x, var_lt_qqFvar x, rfl⟩
-    have h₂ : Derivable S (insert (∀¹ (h₁.domT 🡒 (varEqualT hc (Semiterm.fvar x) 🡘
-        h₁.transT (varEqualT hT₂ (Semiterm.fvar x))))).val (negDomSet L tbl₁.[0] (^&x))) :=
-      Derivable.ofSetEq (fun y ↦ by grind [mem_bitInsert_iff]) h₀
-    rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc] at h₂
-    simpa using h₂
-  · intro k f v hf' hv ih
-    obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf', hv⟩)
-    have hs := IsFormulaSet.negDomSet (L := L) hdom (Semiterm.func F u).val
-    have ih' (i : Fin k) : Derivable S
-        (insert (∀¹ (h₁.domT 🡒 (varEqualT hc (u i) 🡘 h₁.transT (varEqualT hT₂ (u i))))).val
-          (negDomSet L tbl₁.[0] (Semiterm.func F u).val)) := by
-      apply derivable_insert_negDomSet_mono hdom _ (le_of_lt ?_)
-      · rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc]
-        simpa using ih ((i : ℕ) : V) (by simp)
-      · rw [Semiterm.func_val]
-        simpa using nth_lt_qqFunc_of_lt (i := ((i : ℕ) : V)) (k := (k : V)) (f := (⌜F⌝ : V))
-          (v := SemitermVec.val u) (by simp)
-    have h₂ := Derivable.of_tprovable_imp (tprovable_comp_varEqualT_func h₁ hT₂ hc F u)
-      (Derivable.conj_typed hs ih')
-    rwa [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
+  have key : ∀ t : V, IsSemiterm L 0 t → Derivable S (insert (^∀ imp L tbl₁.[0]
+        (iff L (varEqual L L (Bootstrapping.compTable L L tbl₁ tbl₂) t)
+          (translate L L tbl₁ (varEqual L L tbl₂ t)))) (negDomSet L tbl₁.[0] t)) := by
+    intro t ht
+    induction ht using IsSemiterm.induction' 𝚺 with
+    | definable => definability
+    | bvar z hz => simp at hz
+    | fvar x =>
+      have h₀ := Derivable.insert_neg_of_imp <| Derivable.of_tprovable (T := S)
+        (IsFormulaSet.negDomSet (L := L) hdom (^&x)) (tprovable_comp_varEqualT_fvar h₁ hT₂ hc x)
+      have hmem : (∼(h₁.domT.subst ![Semiterm.fvar x]) : Formula V L).val ∈
+          negDomSet L tbl₁.[0] (^&x) := by
+        rw [Semiformula.val_neg, Semiformula.val_subst_fvar]
+        exact mem_negDomSet_iff.mpr ⟨x, var_lt_qqFvar x, rfl⟩
+      have h₂ : Derivable S (insert (∀¹ (h₁.domT 🡒 (varEqualT hc (Semiterm.fvar x) 🡘
+          h₁.transT (varEqualT hT₂ (Semiterm.fvar x))))).val (negDomSet L tbl₁.[0] (^&x))) :=
+        Derivable.ofSetEq (fun y ↦ by grind [mem_bitInsert_iff]) h₀
+      rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc] at h₂
+      simpa using h₂
+    | func k f v hf' hv ih =>
+      obtain ⟨k, F, u, rfl, rfl, rfl⟩ := exists_func_termVec hL (IsSemiterm.func.mpr ⟨hf', hv⟩)
+      have hs := IsFormulaSet.negDomSet (L := L) hdom (Semiterm.func F u).val
+      have ih' (i : Fin k) : Derivable S
+          (insert (∀¹ (h₁.domT 🡒 (varEqualT hc (u i) 🡘 h₁.transT (varEqualT hT₂ (u i))))).val
+            (negDomSet L tbl₁.[0] (Semiterm.func F u).val)) := by
+        apply derivable_insert_negDomSet_mono hdom _ (le_of_lt ?_)
+        · rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc]
+          simpa using ih ((i : ℕ) : V) (by simp)
+        · rw [Semiterm.func_val]
+          simpa using nth_lt_qqFunc_of_lt (i := ((i : ℕ) : V)) (k := (k : V)) (f := (⌜F⌝ : V))
+            (v := SemitermVec.val u) (by simp)
+      have h₂ := Derivable.of_tprovable_imp (tprovable_comp_varEqualT_func h₁ hT₂ hc F u)
+        (Derivable.conj_typed hs ih')
+      rwa [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
+  rw [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc]
+  exact key t.val t.isSemiterm
 
 end CompositeValues
 
@@ -1051,8 +1052,9 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
   have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain.isSemiformula
   have hs (M : V) := IsFormulaSet.negDomSet (L := L) hdom M
   have hv := IsTable.comp_iff_val h₁ hT₂ hc
-  apply IsFormula.sigma1_structural_induction (by definability) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · intro k r v hR hv'
+  induction hp using IsFormula.sigma1_structural_induction' with
+  | definable => definability
+  | rel k r v hR hv' =>
     obtain ⟨k, R, rfl, rfl⟩ := hL.1 _ _ hR
     obtain ⟨u, rfl⟩ := exists_termVec hv'
     have h := derivable_comp_rel h₁ hT₂ hc hL R u (M := (Semiformula.rel R u : Formula V L).val)
@@ -1060,7 +1062,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
         rw [Semiformula.rel_val, ← SemitermVec.val_nth_eq]
         exact lt_trans (nth_lt_self (by simp)) (v_lt_rel _ _ _))
     rwa [hv, Semiformula.rel_val] at h
-  · intro k r v hR hv'
+  | nrel k r v hR hv' =>
     obtain ⟨k, R, rfl, rfl⟩ := hL.1 _ _ hR
     obtain ⟨u, rfl⟩ := exists_termVec hv'
     have h := derivable_comp_rel h₁ hT₂ hc hL R u (M := (Semiformula.nrel R u : Formula V L).val)
@@ -1072,17 +1074,19 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
     rw [← IsTable.transT_neg, ← IsTable.transT_neg, ← IsTable.transT_neg, hv,
       Semiformula.neg_rel, Semiformula.nrel_val] at h'
     exact h'
-  · have h := Derivable.of_tprovable (hs ^⊤) (show S.internalize V ⊢
+  | verum =>
+    have h := Derivable.of_tprovable (hs ^⊤) (show S.internalize V ⊢
       hc.transT (⊤ : Formula V L) 🡘 h₁.transT (hT₂.transT ⊤) by
         simp only [IsTable.transT_verum]; cl_prover)
     rw [hv] at h
     simpa using h
-  · have h := Derivable.of_tprovable (hs ^⊥) (show S.internalize V ⊢
+  | falsum =>
+    have h := Derivable.of_tprovable (hs ^⊥) (show S.internalize V ⊢
       hc.transT (⊥ : Formula V L) 🡘 h₁.transT (hT₂.transT ⊥) by
         simp only [IsTable.transT_falsum]; cl_prover)
     rw [hv] at h
     simpa using h
-  · intro p q hp hq ihp ihq
+  | and p q hp hq ihp ihq =>
     let P : Formula V L := ⟨p, by simpa using hp⟩
     let Q : Formula V L := ⟨q, by simpa using hq⟩
     have hP := derivable_insert_negDomSet_mono hdom _ (le_of_lt (lt_K!_left p q))
@@ -1096,7 +1100,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
         (hc.transT (P ⋏ Q) 🡘 h₁.transT (hT₂.transT (P ⋏ Q))) by
           simp only [IsTable.transT_and]; cl_prover) hP hQ
     rwa [hv] at h
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     let P : Formula V L := ⟨p, by simpa using hp⟩
     let Q : Formula V L := ⟨q, by simpa using hq⟩
     have hP := derivable_insert_negDomSet_mono hdom _ (le_of_lt (lt_or_left p q))
@@ -1110,11 +1114,11 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
         (hc.transT (P ⋎ Q) 🡘 h₁.transT (hT₂.transT (P ⋎ Q))) by
           simp only [IsTable.transT_or]; cl_prover) hP hQ
     rwa [hv] at h
-  · intro p hp ih
+  | all p hp ih =>
     let P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
     have h := derivable_comp_all h₁ hT₂ hc hS P (by rw [hv, Semiformula.free_val]; exact ih)
     rwa [hv] at h
-  · intro p hp ih
+  | exs p hp ih =>
     let P : Semiformula V L 1 := ⟨p, by simpa using hp⟩
     have h := derivable_comp_exs h₁ hT₂ hc hS P (by rw [hv, Semiformula.free_val]; exact ih)
     rwa [hv] at h

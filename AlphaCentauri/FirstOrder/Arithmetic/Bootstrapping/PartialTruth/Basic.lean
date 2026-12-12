@@ -33,13 +33,13 @@ open Arithmetic (numeral numeral_add_two qqNLT)
 
 lemma termVal_termSubst (hw : IsSemitermVec ℒₒᵣ n m w) (ht : IsSemiterm ℒₒᵣ n t) :
     termVal e (termSubst ℒₒᵣ w t) = termVal (termValVec e n w) t := by
-  apply IsSemiterm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z hz
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
     rw [termSubst_bvar, termVal_bvar, nth_termValVec hw.isUTerm hz]
-  · intro x
+  | fvar x =>
     simp
-  · intro k f v hf hv ih
+  | func k f v hf hv ih =>
     rw [termSubst_func hf hv.isUTerm]
     apply termVal_func_congr hf (hw.termSubstVec hv).isUTerm hv.isUTerm
     intro i hi
@@ -88,34 +88,43 @@ lemma neg_iff (hp : IsBounded p) (hp' : IsUFormula ℒₒᵣ p) :
     BoundedSatisfied e (neg ℒₒᵣ p) ↔ ¬BoundedSatisfied e p := by
   suffices ∀ p : V, IsBounded p → IsUFormula ℒₒᵣ p →
       ∀ e, (BoundedSatisfied e (neg ℒₒᵣ p) ↔ ¬BoundedSatisfied e p) from this p hp hp' e
-  apply IsBounded.induction 𝚷 (P := fun p ↦ IsUFormula ℒₒᵣ p →
-    ∀ e, (BoundedSatisfied e (neg ℒₒᵣ p) ↔ ¬BoundedSatisfied e p)) (by definability)
-  · intro _ e
+  intro p hp
+  induction hp using IsBounded.induction' 𝚷 with
+  | definable => definability
+  | verum =>
+    intro _ e
     simp
-  · intro _ e
+  | falsum =>
+    intro _ e
     simp
-  · intro k r v h e
+  | rel k r v =>
+    intro h e
     rcases h.rel_cases with ⟨t, u, ht, hu, heq⟩ | ⟨t, u, ht, hu, heq⟩
     · rw [heq, Arithmetic.neg_eq ht hu, neq_iff ht hu, eq_iff ht hu]
     · rw [heq, Arithmetic.neg_lt ht hu, nlt_iff ht hu, lt_iff ht hu]
-  · intro k r v h e
+  | nrel k r v =>
+    intro h e
     rcases h.nrel_cases with ⟨t, u, ht, hu, heq⟩ | ⟨t, u, ht, hu, heq⟩
     · rw [heq, Arithmetic.neg_neq ht hu, eq_iff ht hu, neq_iff ht hu, not_not]
     · rw [heq, Arithmetic.neg_nlt ht hu, lt_iff ht hu, nlt_iff ht hu, not_not]
-  · intro p q hdp hdq ihp ihq h e
+  | and p q hdp hdq ihp ihq =>
+    intro h e
     obtain ⟨hfp, hfq⟩ := IsUFormula.and.mp h
     rw [neg_and hfp hfq, or_iff (hdp.neg hfp) hfp.neg (hdq.neg hfq) hfq.neg, ihp hfp e, ihq hfq e,
       and_iff]
     tauto
-  · intro p q hdp hdq ihp ihq h e
+  | or p q hdp hdq ihp ihq =>
+    intro h e
     obtain ⟨hfp, hfq⟩ := IsUFormula.or.mp h
     rw [neg_or hfp hfq, and_iff, ihp hfp e, ihq hfq e, or_iff hdp hfp hdq hfq]
     tauto
-  · intro t q ht hdq ih h e
+  | ball t q ht hdq ih =>
+    intro h e
     have hfq : IsUFormula ℒₒᵣ q := by simp_all [qqBall]
     rw [neg_qqBall ht.termBShift hfq, bex_iff ht, ball_iff ht hdq hfq]
     simp only [ih hfq, not_forall, exists_prop]
-  · intro t q ht hdq ih h e
+  | bex t q ht hdq ih =>
+    intro h e
     have hfq : IsUFormula ℒₒᵣ q := by simp_all [qqBex]
     rw [neg_qqBex ht.termBShift hfq, ball_iff ht (hdq.neg hfq) hfq.neg, bex_iff ht]
     simp only [ih hfq, not_exists, not_and]
@@ -195,23 +204,28 @@ private lemma substReads_bex (ht : IsUTerm ℒₒᵣ t) (ih : SubstReads q) :
 lemma subst (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula ℒₒᵣ n p) (hp' : IsBounded p) :
     BoundedSatisfied e (Bootstrapping.subst ℒₒᵣ w p) ↔ BoundedSatisfied (termValVec e n w) p := by
   suffices SubstReads p from this n m w e hw hp
-  unfold SubstReads
-  apply IsBounded.induction 𝚷 (by definability) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p hp'
-  · intro n m w e _ _
+  clear hw hp
+  induction hp' using IsBounded.induction' 𝚷 with
+  | definable => definability
+  | verum =>
+    intro n m w e _ _
     simp
-  · intro n m w e _ _
+  | falsum =>
+    intro n m w e _ _
     simp
-  · intro k r v n m w e hw hp
+  | rel k r v =>
+    intro n m w e hw hp
     exact subst_rel hw hp
-  · intro k r v n m w e hw hp
+  | nrel k r v =>
+    intro n m w e hw hp
     exact subst_nrel hw hp
-  · intro p q _ _ ihp ihq
+  | and p q _ _ ihp ihq =>
     exact substReads_and ihp ihq
-  · intro p q hdp hdq ihp ihq
+  | or p q hdp hdq ihp ihq =>
     exact substReads_or hdp hdq ihp ihq
-  · intro t q ht hdq ih
+  | ball t q ht hdq ih =>
     exact substReads_ball ht hdq ih
-  · intro t q ht hdq ih
+  | bex t q ht hdq ih =>
     exact substReads_bex ht ih
 
 lemma congr (hp : IsSemiformula ℒₒᵣ n p) (hp' : IsBounded p) (h : ∀ i < n, e.[i] = e'.[i]) :

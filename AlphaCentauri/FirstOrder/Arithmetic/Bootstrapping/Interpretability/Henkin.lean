@@ -867,18 +867,24 @@ lemma tprovable_henkinTermEquiv_func (F : (ℒₒᵣ).Func 2) (ht : (ℒₒᵣ).
 include hd hF in
 lemma provable_henkinTermEquivCode (ht : (ℒₒᵣ).IsClosedSemiterm n t) :
     Provable (T ∪ S.Con) (henkinTermEquivCode S tbl n t) := by
-  apply IsSemiterm.induction 𝚺 (P := fun t ↦ termShift ℒₒᵣ t = t →
-    Provable (T ∪ S.Con) (henkinTermEquivCode S tbl n t)) ?_ ?_ ?_ ?_ t
-    ht.isSemiterm ht.termShift_eq
-  · unfold henkinTermEquivCode
+  have hs := ht.isSemiterm
+  have h := ht.termShift_eq
+  clear ht
+  revert h
+  induction hs using IsSemiterm.induction' 𝚺 with
+  | definable =>
+    unfold henkinTermEquivCode
     definability
-  · intro z hz hs
+  | bvar z hz =>
+    intro hs
     have h : (ℒₒᵣ).IsClosedSemiterm n (^#z : V) := .of_termShift_eq (by simp [hz]) hs
     simpa [val_henkinTermEquiv] using
       tprovable_iff_provable.mp (tprovable_henkinTermEquiv_bvar S T hT hz h)
-  · intro x h
+  | fvar x =>
+    intro h
     simp at h
-  · intro k f v hf hv ih hs
+  | func k f v hf hv ih =>
+    intro hs
     have hc : (ℒₒᵣ).IsClosedSemiterm n (^func k f v : V) :=
       .of_termShift_eq (by simp [hf, hv]) hs
     have hconst (F : (ℒₒᵣ).Func 0) (hf' : f = ⌜F⌝) (hk : k = 0) :
@@ -1005,43 +1011,52 @@ lemma provable_henkinEquivCode (hp : (ℒₒᵣ).IsSemisentence n p) :
       (h : (T ∪ S.Con).internalize V ⊢ henkinEquiv S hT hp) :
       Provable (T ∪ S.Con) (henkinEquivCode S tbl n p) := by
     simpa [val_henkinEquiv] using tprovable_iff_provable.mp h
-  apply IsSemiformula.sigma1_structural_induction (L := ℒₒᵣ) (P := fun n p ↦
-    (ℒₒᵣ).IsSemisentence n p → Provable (T ∪ S.Con) (henkinEquivCode S tbl n p))
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp.isSemiformula hp
-  · unfold henkinEquivCode
+  have hs := hp.isSemiformula
+  revert hp
+  induction hs using IsSemiformula.sigma1_structural_induction' with
+  | definable =>
+    unfold henkinEquivCode
     definability
-  · intro n k r v hr hv hs
+  | rel n k r v hr hv =>
+    intro hs
     exact to_code (hrel hr hv hs (by simp [hr, hv]))
-  · intro n k r v hr hv hs
+  | nrel n k r v hr hv =>
+    intro hs
     have h : IsSemiformula ℒₒᵣ n (^rel k r v) := by simp [hr, hv]
     have e : neg ℒₒᵣ (^rel k r v) = ^nrel k r v := by simp [hr, hv.isUTerm]
     rw [← e] at hs ⊢
     exact to_code (tprovable_henkinEquiv_neg S T hT h h.neg
       (hrel hr hv (Language.IsSemisentence.neg_iff.mp hs) h))
-  · intro n _
+  | verum n =>
+    intro _
     have e : instFormula n ^⊤ (by simp) = ⊤ := by ext; simp [instFormula]
     apply to_code (hp := by simp)
     have h₁ := tprovable_henkinSatisfiesF_verum S T (assignment n) n
     rw [henkinEquiv, e, IsTable.transT_verum]
     cl_prover [h₁]
-  · intro n _
+  | falsum n =>
+    intro _
     have e : instFormula n ^⊥ (by simp) = ⊥ := by ext; simp [instFormula]
     apply to_code (hp := by simp)
     have h₁ := tprovable_henkinSatisfiesF_falsum S T (assignment n) n
     rw [henkinEquiv, e, IsTable.transT_falsum]
     cl_prover [h₁]
-  · intro n p q hp hq ihp ihq hs
+  | and n p q hp hq ihp ihq =>
+    intro hs
     have hpq := Language.IsSemisentence.and_iff.mp hs
     exact to_code <| tprovable_henkinEquiv_and S T hT hp hq (by simp [hp, hq])
       (of_code (ihp hpq.1)) (of_code (ihq hpq.2))
-  · intro n p q hp hq ihp ihq hs
+  | or n p q hp hq ihp ihq =>
+    intro hs
     have hpq := Language.IsSemisentence.or_iff.mp hs
     exact to_code <| tprovable_henkinEquiv_or S T hT hp hq (by simp [hp, hq])
       (of_code (ihp hpq.1)) (of_code (ihq hpq.2))
-  · intro n p hp ih hs
+  | all n p hp ih =>
+    intro hs
     have hs' := Language.IsSemisentence.all_iff.mp hs
     exact to_code <| tprovable_henkinEquiv_all S T hT hd hs' (by simp [hp]) (of_code (ih hs'))
-  · intro n p hp ih hs
+  | exs n p hp ih =>
+    intro hs
     have hs' := Language.IsSemisentence.exs_iff.mp hs
     exact to_code <| tprovable_henkinEquiv_exs S T hT hd hs' (by simp [hp]) (of_code (ih hs'))
 

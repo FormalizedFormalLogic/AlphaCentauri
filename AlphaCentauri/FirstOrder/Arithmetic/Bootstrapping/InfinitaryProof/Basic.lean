@@ -6,7 +6,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.FvS
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.InductionAxiom
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
-public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
+public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AtomicIdentity
 /-!
 # Pre-proofs of the infinitary proof system `Z∞`

@@ -160,7 +160,6 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OpenProblems.Omega1Conservativ
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
-public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square

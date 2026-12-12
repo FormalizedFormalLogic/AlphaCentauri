@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDownArgument
+public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 
 /-!
 # Recursion equations and monotonicity of the fast-growing hierarchy in models of `𝗜𝚺₁`

@@ -174,8 +174,6 @@ variable (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 theorem models_ZRing : (Nonneg (IntegerConstantPolynomial K))↓[ℒₒᵣ] ⊧* Arithmetic.ZRing :=
   Nonneg.models_ZRing exists_eq_mul_add_of_pos
 
-/-- In the non-negative part of `IntegerConstantPolynomial K`, `X` has no integer square root.
-- [She64] -/
 lemma not_models_exists_sqrt : (Nonneg (IntegerConstantPolynomial K))↓[ℒₒᵣ] ⊭
     “∀ x, ∃ y, y * y ≤ x ∧ x < (y + 1) * (y + 1)” := by
   have hX : 0 ≤ X K := by simpa using (natCast_lt_X (K := K) 0).le
@@ -224,9 +222,6 @@ theorem PeanoMinus_strictlyWeakerThan_ZRing : 𝗣𝗔⁻ ⪱ ZRing :=
 theorem PeanoMinus_strictlyWeakerThan_IOpen : 𝗣𝗔⁻ ⪱ 𝗜𝗢𝗽𝗲𝗻 :=
   Entailment.swt_of_swt_of_wt PeanoMinus_strictlyWeakerThan_ZRing inferInstance
 
-/-- `ZRing` is strictly weaker than `𝗜𝗢𝗽𝗲𝗻`.
-- [She64]
-- [Wil78, Lemma 2.2] -/
 theorem ZRing_strictlyWeakerThan_IOpen : ZRing ⪱ 𝗜𝗢𝗽𝗲𝗻 := by
   have := IntegerConstantPolynomial.models_ZRing ℚ
   apply Entailment.StrictlyWeakerThan.of_unprovable_provable

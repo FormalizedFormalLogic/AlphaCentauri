@@ -33,6 +33,14 @@ lemma LocallyFinitelySatisfiable.of_eventually (V : ℕ → Type) [∀ n, Nonemp
   use V n, inferInstance, inferInstance, inferInstance
   exact models_theory_iff.mpr hn
 
+theorem LocallyFinitelySatisfiable.not_finiteAxiomatizable (hT : T.LocallyFinitelySatisfiable)
+    (h : ¬T.HasFiniteModel) : ¬FiniteAxiomatizable T := by
+  intro hfa
+  obtain ⟨F, hFT, hfin, hequiv⟩ := finiteAxiomatizable_iff_exists_finite_subset.mp hfa
+  obtain ⟨V, hV, hf, s, hVF⟩ := hT F hFT hfin
+  exact h ⟨V, hV, hf, s, models_theory_iff.mpr fun σ hσ ↦
+    models_of_provable hVF (hequiv.le.pbl <| by_axm hσ)⟩
+
 end Theory
 
 namespace DirectInterpretation

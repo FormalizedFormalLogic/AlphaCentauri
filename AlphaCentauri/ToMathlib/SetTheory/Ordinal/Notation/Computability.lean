@@ -5,7 +5,6 @@ public import Mathlib.Tactic.Cases
 public import Mathlib.Tactic.Linarith
 public import Foundation.Vorspiel.Computability.Primrec
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Coding
-
 /-!
 # Computability of `ONote` comparison
 

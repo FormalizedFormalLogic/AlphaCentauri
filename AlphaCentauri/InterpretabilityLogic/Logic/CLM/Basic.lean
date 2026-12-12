@@ -2,8 +2,7 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILM.Basic
-public import AlphaCentauri.ToFoundation.ProvabilityLogic.GL.LRClosure
-
+public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
 /-!
 # The logic `𝐂𝐋𝐌`
 

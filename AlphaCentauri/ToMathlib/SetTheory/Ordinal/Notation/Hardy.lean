@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
-
 /-!
 # The Hardy hierarchy `H_α`
 

@@ -3,7 +3,6 @@ module
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
-
 /-!
 # The logic `𝐈𝐋𝐌₀`
 

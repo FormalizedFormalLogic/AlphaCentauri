@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
-
 /-!
 # The logic `𝐈𝐋𝐅`
 

@@ -3,7 +3,6 @@ module
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Conservativity
 public import AlphaCentauri.InterpretabilityLogic.Logic.CL.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.IL.Basic
-
 /-!
 # Arithmetical soundness of `𝐂𝐋`
 -/

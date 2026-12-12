@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
-
 /-!
 # Maximal consistent subsets of adequate sets
 

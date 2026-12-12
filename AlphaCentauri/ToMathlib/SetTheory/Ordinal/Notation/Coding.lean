@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Epsilon0
-
 /-!
 # A concrete coding of Cantor normal forms by natural numbers
 

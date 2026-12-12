@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Basic
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.Logic.Compact
 public import Foundation.FirstOrder.Tarski.Ultraproduct

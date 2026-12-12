@@ -397,6 +397,22 @@ lemma isLocallyCorrectAt_embedding_of_inflate {e' X' : V}
   exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
     (by rwa [lastRule_embedding]) hstep, hE⟩
 
+/-- An embedding whose last rule is `RuleTag.accumulation 0` with the step-down argument
+`levelStep 0`, and whose immediate subproofs are an embedding of a smaller derivation with a smaller
+end-sequent raised to `premiseOrdinal d c`, is locally correct. -/
+lemma isLocallyCorrectAt_embedding_of_accumulation {e' X' : V}
+    (hrule : embeddingRule ⟪d, M, e, X, c⟫ = RuleTag.accumulation 0)
+    (hs : embeddingStep ⟪d, M, e, X, c⟫ = levelStep 0 ⟪d, M, e, X, c⟫)
+    (hp : ∀ n, embeddingPremise ⟪d, M, e, X, c⟫ n =
+      inflate (premiseOrdinal d c) (embedding d' M' e' X' c))
+    (hd : d' < d) (hsub : embeddingEndSequent d' M' e' X' ⊆ embeddingEndSequent d M e X) (n : V) :
+    IsLocallyCorrectAt (embedding d M e X c) n := by
+  have hr : embeddingRule ⟪d, M, e, X, c⟫ ≠ RuleTag.axiomLeaf := by
+    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
+  apply isLocallyCorrectAt_embedding_of_inflate hr (by simp [hrule]) hs (hp n) hd
+  exact isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
+    (by simpa [premise_embedding hr, hp] using hsub) n
+
 /-! ## The conjunction rule -/
 
 lemma isLocallyCorrectAt_embedding_andIntro
@@ -523,22 +539,14 @@ lemma isLocallyCorrectAt_embedding_wkRule (hs' : fstIdx d' ⊆ s) (n : V) :
     have h₄ : (4 : V) ≤ 6 := by norm_num
     have h₇ : (6 : V) ≤ 7 := by norm_num
     simp [embeddingRule, hA, lastInference, h₄, h₇]
-  have hr : embeddingRule ⟪wkRule s d', M, e, X, c⟫ ≠ RuleTag.axiomLeaf := by
-    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
-  have hpre (n : V) : embeddingPremise ⟪wkRule s d', M, e, X, c⟫ n =
-      inflate (premiseOrdinal (wkRule s d') c) (embedding d' M e X c) := by
-    simp [embeddingPremise, lastInference, inflatedPremise, premiseLevel, embedWith]
-  have hsub : embeddingEndSequent d' M e X ⊆ embeddingEndSequent (wkRule s d') M e X := by
-    apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
-      (fun _ h ↦ h)
-    intro x hx _
-    left
-    exact ⟨x, by simpa using hs' hx, rfl⟩
-  have hE : IsEndCorrectAt (embedding (wkRule s d') M e X c) n :=
-    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
-      (by simpa [premise_embedding hr, hpre] using hsub) n
-  exact isLocallyCorrectAt_embedding_of_inflate hr (by simp [hrule])
-    (by simp [embeddingStep, hA, lastInference]) (hpre n) (by simp) hE
+  apply isLocallyCorrectAt_embedding_of_accumulation (d' := d') (M' := M) (e' := e) (X' := X) hrule
+    (by simp [embeddingStep, hA, lastInference])
+    (by simp [embeddingPremise, lastInference, inflatedPremise, premiseLevel, embedWith]) (by simp)
+  apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+    (fun _ h ↦ h)
+  intro x hx _
+  left
+  exact ⟨x, by simpa using hs' hx, rfl⟩
 
 /-! ## The shift rule -/
 
@@ -575,23 +583,15 @@ lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRul
   have hrule : embeddingRule ⟪shiftRule s d', M, e, X, c⟫ = RuleTag.accumulation 0 := by
     have h₄ : (4 : V) ≤ 7 := by norm_num
     simp [embeddingRule, hA, lastInference, h₄]
-  have hr : embeddingRule ⟪shiftRule s d', M, e, X, c⟫ ≠ RuleTag.axiomLeaf := by
-    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
-  have hpre (n : V) : embeddingPremise ⟪shiftRule s d', M, e, X, c⟫ n =
-      inflate (premiseOrdinal (shiftRule s d') c) (embedding d' M (sndIdx e) X c) := by
-    simp [embeddingPremise, lastInference, shiftPremise, premiseLevel]
-  have hsub :
-      embeddingEndSequent d' M (sndIdx e) X ⊆ embeddingEndSequent (shiftRule s d') M e X := by
-    apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
-      (fun _ h ↦ h)
-    intro r hr _
-    left
-    exact ⟨shift ℒₒᵣ r, hsh hr, by rw [heq hr]⟩
-  have hE : IsEndCorrectAt (embedding (shiftRule s d') M e X c) n :=
-    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
-      (by simpa [premise_embedding hr, hpre] using hsub) n
-  exact isLocallyCorrectAt_embedding_of_inflate hr (by simp [hrule])
-    (by simp [embeddingStep, hA, lastInference]) (hpre n) (by simp) hE
+  apply isLocallyCorrectAt_embedding_of_accumulation (d' := d') (M' := M) (e' := sndIdx e) (X' := X)
+    hrule
+    (by simp [embeddingStep, hA, lastInference])
+    (by simp [embeddingPremise, lastInference, shiftPremise, premiseLevel]) (by simp)
+  apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+    (fun _ h ↦ h)
+  intro r hr _
+  left
+  exact ⟨shift ℒₒᵣ r, hsh hr, by rw [heq hr]⟩
 
 /-! ## Derivations of membership in `N` -/
 
@@ -1016,34 +1016,23 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
   have h₇ : (5 : V) ≤ 7 := by norm_num
   have hrule : embeddingRule D = RuleTag.accumulation 0 := by
     simp [D, embeddingRule, hA, lastInference, hP.1, h₄, h₇]
-  have hr : embeddingRule D ≠ RuleTag.axiomLeaf := by
-    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
-  have hpre (n : V) : embeddingPremise D n = inflate (premiseOrdinal (exsIntro s p t d') c)
-      (embedding d' M e (insert (instanceEntry D) X) c) := by
-    simp [D, embeddingPremise, lastInference, existentialPremiseAt, hP, parameterPremise,
-      premiseLevel]
   have hinst : nf (fvSubst ℒₒᵣ e (substs1 ℒₒᵣ t p)) = π₁ (instanceEntry D) := by
     rw [h.nf_fvSubst_substs1 hpf ht (le_of_lt (by simp)) (le_of_lt (by simp))]
     simp [instanceEntry, hE, allInstance, qqExs, sndIdx, D, witnessValue]
-  have hsub : embeddingEndSequent d' M e (insert (instanceEntry D) X) ⊆
-      embeddingEndSequent (exsIntro s p t d') M e X := by
-    apply embeddingEndSequent_subset (d := exsIntro s p t d') (M := M) (e := e) (X := X)
-      (fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)) (natNotMem_mem_embeddingEndSequent _ _ _ _)
-      (fun _ h ↦ h)
-    intro r hr hh
-    rw [hd'.1] at hr
-    rcases mem_bitInsert_iff.mp hr with rfl | hr
-    · exact absurd ⟨instanceEntry D, by simp, hinst.symm⟩ hh
-    · left
-      exact ⟨r, by simpa using hr, rfl⟩
-  have hE' : IsEndCorrectAt (embedding (exsIntro s p t d') M e X c) n :=
-    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
-      (by
-        rw [premise_embedding hr, hpre, endSequent_inflate, endSequent_embedding,
-          endSequent_embedding]
-        exact hsub) n
-  exact isLocallyCorrectAt_embedding_of_inflate hr (by rw [hrule]; simp [RuleTag.accumulation])
-    (by simp [D, embeddingStep, hA, lastInference, hP]) (hpre n) (by simp) hE'
+  apply isLocallyCorrectAt_embedding_of_accumulation (d' := d') (M' := M) (e' := e)
+    (X' := insert (instanceEntry D) X) hrule
+    (by simp [D, embeddingStep, hA, lastInference, hP])
+    (by simp [D, embeddingPremise, lastInference, existentialPremiseAt, hP, parameterPremise,
+      premiseLevel]) (by simp)
+  apply embeddingEndSequent_subset (d := exsIntro s p t d') (M := M) (e := e) (X := X)
+    (fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+    (fun _ h ↦ h)
+  intro r hr hh
+  rw [hd'.1] at hr
+  rcases mem_bitInsert_iff.mp hr with rfl | hr
+  · exact absurd ⟨instanceEntry D, by simp, hinst.symm⟩ hh
+  · left
+    exact ⟨r, by simpa using hr, rfl⟩
 
 
 /-! ## The induction chain -/

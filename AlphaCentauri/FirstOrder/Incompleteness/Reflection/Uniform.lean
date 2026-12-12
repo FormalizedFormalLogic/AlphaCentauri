@@ -57,18 +57,6 @@ theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence →
     · exact by_axm (Set.mem_union_left _ hφ)
     · exact T.standardProvability.con_of_localReflection hC
 
-/-- Local reflection for prenex `Γ`-sentences of any level proves the consistency of `T`. -/
-theorem union_con_weakerThan_union_localReflectionOn_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    T ∪ T.Con ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T := by
-  have h : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0] T :=
-    provable_localReflectionOn_prenexHierarchy_of_le (WeakerThan.ofSubset Set.subset_union_left)
-      (Nat.zero_le s) fun hσ ↦ by_axm (Set.mem_union_right _ hσ)
-  refine (union_con_weakerThan_union_localReflectionOn (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0)
-    (Bounding.PrenexHierarchy.zero_iff.mpr (by simp))).trans (WeakerThan.ofAxm! ?_)
-  rintro φ (hφ | hφ)
-  · exact by_axm (Set.mem_union_left _ hφ)
-  · exact h hφ
-
 omit [𝗜𝚺₁ ⪯ T] in
 lemma provable_uniformReflectionSchema_of_models {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {k : ℕ}
     (φ : ArithmeticSemisentence k)

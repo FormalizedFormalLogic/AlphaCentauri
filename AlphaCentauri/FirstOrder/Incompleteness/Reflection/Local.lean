@@ -27,6 +27,13 @@ theorem union_localReflectionOn_weakerThan_of_le (h : s ≤ s') :
       (WeakerThan.ofSubset Set.subset_union_left) h
       (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
 
+/-- Local reflection for prenex `Γ`-sentences of any level proves the consistency of `T`. -/
+theorem union_con_weakerThan_union_localReflectionOn_prenexHierarchy (Γ : Polarity) (s : ℕ) :
+    T ∪ T.Con ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T :=
+  (union_con_weakerThan_union_localReflectionOn (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0)
+    (Bounding.PrenexHierarchy.zero_iff.mpr (by simp))).trans
+    (union_localReflectionOn_weakerThan_of_le (Nat.zero_le s))
+
 private lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma {k : ℕ}
     [𝗕𝚺k ⪯ T] {S : ArithmeticTheory} (hTS : T ⪯ S)
     (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ k] T) :

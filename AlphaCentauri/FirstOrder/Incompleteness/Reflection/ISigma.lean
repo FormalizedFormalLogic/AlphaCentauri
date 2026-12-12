@@ -70,23 +70,29 @@ theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (hs : s ≤ 
     Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v
     (Bootstrapping.provable_substNumerals_of_provable_imp himp hv)
 
-/-- For `n ≤ k` and `s ≤ k + 3`, `𝗜𝚺 (k + 1)` proves `𝗜𝚺 n` together with its local reflection
-principle for prenex `𝚷ᴬ_[s]` sentences.
-- [HP98, Corollary I.4.34(3)] -/
-theorem ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (hn : n ≤ k) (hs : s ≤ k + 3) :
+-- Private, so that the theory zoo, which instantiates indices only up to a bound, draws the levels
+-- `k + 3` of `ISigma_union_localReflectionOn_Pi_weakerThan_ISigma` rather than the levels `s`.
+private lemma union_localReflectionOn_Pi_weakerThan_ISigma_of_le (hn : n ≤ k) (hs : s ≤ k + 3) :
     𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
   WeakerThan.ofAxm! <| by
     rintro σ (hσ | hσ)
     · exact (ISigma_weakerThan_of_le (by omega)).pbl (by_axm hσ)
     · exact ISigma.provable_localReflectionOn_Pi hn hs hσ
 
+/-- For `n ≤ k`, `𝗜𝚺 (k + 1)` proves `𝗜𝚺 n` together with its local reflection principle for
+prenex `𝚷ᴬ_[k + 3]` sentences.
+- [HP98, Corollary I.4.34(3)] -/
+theorem ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (hn : n ≤ k) :
+    𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
+  union_localReflectionOn_Pi_weakerThan_ISigma_of_le hn le_rfl
+
 instance ISigma0_union_localReflectionOn_Pi1_weakerThan_ISigma1 :
     𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ :=
-  ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (n := 0) (k := 0) (by omega) (by omega)
+  union_localReflectionOn_Pi_weakerThan_ISigma_of_le (n := 0) (k := 0) le_rfl (by omega)
 
 instance ISigma0_union_localReflectionOn_Pi2_weakerThan_ISigma1 :
     𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ :=
-  ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (n := 0) (k := 0) (by omega) (by omega)
+  union_localReflectionOn_Pi_weakerThan_ISigma_of_le (n := 0) (k := 0) le_rfl (by omega)
 
 theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 k) := by

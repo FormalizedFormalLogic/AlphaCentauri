@@ -40,11 +40,21 @@ def vertexType : Name := `FFL.FirstOrder.ArithmeticTheory
 /-- The largest index at which a statement quantified over `ℕ` is instantiated. -/
 def maxIndex : Nat := 2
 
-/-- Whether the decidable proposition `p` holds. -/
+/--
+Whether the proposition `p` holds: decided if it is decidable, and otherwise closed by `simp`, as
+that a class of sentences contains `⊥`.
+-/
 def holds (p : Expr) : MetaM Bool := do
-  let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) | return false
-  let b ← withDefault <| whnf (mkApp2 (mkConst ``Decidable.decide) p inst)
-  return b.isConstOf ``Bool.true
+  if let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) then
+    let b ← withDefault <| whnf (mkApp2 (mkConst ``Decidable.decide) p inst)
+    if b.isConstOf ``Bool.true then return true
+  if p.hasExprMVar then return false
+  try
+    let ctx ← Simp.mkContext (simpTheorems := #[← getSimpTheorems])
+      (congrTheorems := ← getSimpCongrTheorems)
+    let (r, _) ← simpGoal (← mkFreshExprMVar p).mvarId! ctx
+    return r.isNone
+  catch _ => return false
 
 /--
 The instances of `type` obtained by instantiating each of its binders: a natural number by the
@@ -73,9 +83,28 @@ def normalizeIndices (e : Expr) : MetaM Expr :=
     | some n => return .done (mkNatLit n)
     | none => return .continue)
 
-/-- Whether `e` mentions a natural number exceeding `maxIndex`. -/
-def exceedsMaxIndex (e : Expr) : Bool :=
-  (e.find? fun e => e.rawNatLit?.any (· > maxIndex)).isSome
+/-- The classes of prenex formulas. -/
+def prenexHierarchy : Name := `FFL.FirstOrder.Bounding.PrenexHierarchy
+
+/-- The classes of the hierarchy of formulas. -/
+def hierarchy : Name := `FFL.FirstOrder.Bounding.Hierarchy
+
+/-- The classes of formulas given by a polarity and a level. -/
+def hierarchyClasses : Array Name := #[prenexHierarchy, hierarchy]
+
+/--
+Whether `e` mentions a natural number exceeding `maxIndex`, apart from the level of a class of
+formulas: the level `n + 2` in `𝗜𝚺 n ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 (n + 2)] 𝗘𝗔` is not an index of a theory.
+-/
+partial def exceedsMaxIndex (e : Expr) : Bool :=
+  if hierarchyClasses.any e.isAppOf then false else
+  match e with
+  | .lit (.natVal n) => n > maxIndex
+  | .app f a => exceedsMaxIndex f || exceedsMaxIndex a
+  | .lam _ d b _ | .forallE _ d b _ => exceedsMaxIndex d || exceedsMaxIndex b
+  | .letE _ t v b _ => exceedsMaxIndex t || exceedsMaxIndex v || exceedsMaxIndex b
+  | .mdata _ e | .proj _ _ e => exceedsMaxIndex e
+  | _ => false
 
 /-- The theories related by `type`, and how, if `type` relates two theories. -/
 def relationOf? (vertex : Expr) (type : Expr) : MetaM (Option (Expr × Expr × EdgeType)) :=
@@ -220,43 +249,52 @@ def openProblems (ledger : String) : Std.HashSet Name := Id.run do
       if let some n := entry then found := found.insert n
   return found
 
-/-- The classes of prenex formulas. -/
-def prenexHierarchy : Name := `FFL.FirstOrder.Bounding.PrenexHierarchy
-
 /-- The bounding `ℬ[<, L]` of the prenex hierarchy of arithmetic. -/
 def boundingLt : Name := `FFL.FirstOrder.Bounding.lt
 
 /--
 The polarity and the level of `Γ`, if `Γ` is a class `ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2` of prenex
-formulas of every arity: an implicit binder over the arity, as in the uniform reflection schema
-`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔`.
+formulas, or `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2` of formulas, of every arity or of sentences: an implicit
+binder over the arity, as in the uniform reflection schema `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔`,
+or none, as in the local reflection principle `𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁`.
 -/
-def prenexClass? (Γ : Expr) : Option (Expr × Expr) := do
-  let .lam _ _ body .implicit := Γ | none
-  let body := body.eta
-  guard <| body.isAppOf prenexHierarchy
+def hierarchyClass? (Γ : Expr) : Option (Expr × Expr) := do
+  let body := match Γ with
+    | .lam _ _ body .implicit => body.eta
+    | _ => Γ.eta
+  guard <| hierarchyClasses.any body.isAppOf
   let args := body.getAppArgs
   let #[ℬ, p, s] := args.extract (args.size - 3) | none
   guard <| ℬ.isAppOf boundingLt && !p.hasLooseBVars && !s.hasLooseBVars
   return (p, s)
 
+/-- Whether `Γ` is the class of all sentences, `fun _ ↦ True`. -/
+def isAllClass (Γ : Expr) : Bool :=
+  match Γ with
+  | .lam _ _ (.const ``True _) _ => true
+  | _ => false
+
 /--
-The theory as pretty-printed, on one line since it names a vertex. A class of prenex formulas of
-every arity, which Lean prints as `fun {k} => ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2`, is named by its
-polarity and level, so that `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔` is named `𝗥𝗙𝗡[𝚷 2] 𝗘𝗔`.
+The theory as pretty-printed, on one line since it names a vertex. A class of formulas, which Lean
+prints as `fun {k} => ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2`, is named by its polarity and level, so that
+`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔` is named `𝗥𝗙𝗡[𝚷 2] 𝗘𝗔`, and the class of all sentences
+is named `ω`.
 -/
 partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
-  let some Γ := e.find? (prenexClass? · |>.isSome) | return (← ppExpr e).pretty (width := 1000)
-  let some (p, s) := prenexClass? Γ | unreachable!
+  let some Γ := e.find? fun Γ => (hierarchyClass? Γ).isSome || isAllClass Γ
+    | return (← ppExpr e).pretty (width := 1000)
+  let label ← match hierarchyClass? Γ with
+    | some (p, s) => pure s!"{(← ppExpr p).pretty} {(← ppExpr s).pretty}"
+    | none => pure "ω"
   -- The class is printed as a local variable standing for it, whose name is then replaced.
   let placeholder := s!"zooClass{depth}_"
   withLocalDeclD (.mkSimple placeholder) (← inferType Γ) fun x => do
     let name ← render (e.replace fun f => if f == Γ then some x else none) (depth + 1)
-    return name.replace placeholder s!"{(← ppExpr p).pretty} {(← ppExpr s).pretty}"
+    return name.replace placeholder label
 
 /-- The zoo of the environment, given the axioms that are open problems. -/
 def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
-  for c in omittedHeads.push prenexHierarchy |>.push boundingLt do discard <| getConstInfo c
+  for c in omittedHeads ++ hierarchyClasses |>.push boundingLt do discard <| getConstInfo c
   let rels ← relations
   let vs ← vertices rels
   -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to

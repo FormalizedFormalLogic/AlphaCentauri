@@ -102,6 +102,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ

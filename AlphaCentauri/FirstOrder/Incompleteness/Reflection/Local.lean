@@ -137,4 +137,19 @@ theorem union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt [𝗕𝚺(s + 1) 
       provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
         (WeakerThan.ofSubset Set.subset_union_left) hR
 
+instance ISigma1_union_localReflectionOn_Pi1_strictlyWeakerThan_Pi2 :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ ⪱
+      𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₁ :=
+  union_localReflectionOn_Pi_strictlyWeakerThan_of_lt one_lt_two le_rfl inferInstance
+
+instance ISigma1_union_localReflectionOn_Pi2_weakerThan_Pi3 :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₁ ⪯
+      𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗜𝚺₁ :=
+  union_localReflectionOn_weakerThan_of_le (by omega)
+
+instance ISigma1_union_localReflectionOn_Pi3_weakerThan_Pi4 :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗜𝚺₁ ⪯
+      𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ :=
+  union_localReflectionOn_weakerThan_of_le (by omega)
+
 end FFL.FirstOrder.Arithmetic

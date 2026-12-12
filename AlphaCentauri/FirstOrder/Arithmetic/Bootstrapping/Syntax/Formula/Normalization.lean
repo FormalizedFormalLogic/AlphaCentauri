@@ -571,6 +571,144 @@ lemma IsBounded.nf (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) : IsBounded (
     rw [nf_qqBex ht.termBShift hq, termNf_termBShift ht]
     exact IsBounded.bex ht.termNf (ih hq)
 
+lemma eq_bvar_zero_of_termNf_eq (ht : IsUTerm ℒₒᵣ t) (h : termNf t = ^#0) : t = ^#0 := by
+  by_cases hc : (ℒₒᵣ).IsClosedTerm t
+  · have := (isClosedTerm_termNf_iff ht).mpr hc
+    rw [h] at this
+    simpa using this.isSemiterm
+  rcases ht.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
+  · simpa using h
+  · rw [termNf_fvar] at h
+    simp [qqFvar, qqBvar] at h
+  · rw [termNf_func_of_not_isClosedTerm hf hv hc] at h
+    simp [qqFunc, qqBvar] at h
+
+lemma exists_eq_termBShift_of_termNf_eq (ht : IsSemiterm ℒₒᵣ (n + 1) t) (hu : IsUTerm ℒₒᵣ u)
+    (h : termNf t = termBShift ℒₒᵣ u) : ∃ t', IsUTerm ℒₒᵣ t' ∧ t = termBShift ℒₒᵣ t' := by
+  have hρ : IsSemitermVec ℒₒᵣ (n + 1) n (^&0 ∷ bvarVec 0 n) :=
+    IsSemitermVec.cons_iff.mpr ⟨by simp, IsSemitermVec.bvarVec (by simp)⟩
+  suffices ∀ t, IsSemiterm ℒₒᵣ (n + 1) t → ∀ u, IsUTerm ℒₒᵣ u → termNf t = termBShift ℒₒᵣ u →
+      t = termBShift ℒₒᵣ (termSubst ℒₒᵣ (^&0 ∷ bvarVec 0 n) t) from
+    ⟨_, (hρ.termSubst ht).isUTerm, this t ht u hu h⟩
+  apply IsSemiterm.induction 𝚷 (P := fun t ↦ ∀ u, IsUTerm ℒₒᵣ u →
+    termNf t = termBShift ℒₒᵣ u → t = termBShift ℒₒᵣ (termSubst ℒₒᵣ (^&0 ∷ bvarVec 0 n) t))
+    (by definability)
+  · intro z hz u hu h
+    rcases zero_or_succ z with rfl | ⟨z, rfl⟩
+    · rw [termNf_bvar] at h
+      exact absurd h.symm (termBShift_ne_bvar_zero hu)
+    · replace hz : z < n := by simpa using hz
+      simp [nth_bvarVec 0 n z hz]
+  · intro x u _ _
+    simp
+  · intro k f v hf hv ih u hu h
+    by_cases hc : (ℒₒᵣ).IsClosedTerm (^func k f v)
+    · rw [termSubst_zero hc.isSemiterm, termBShift_zero hc.isSemiterm]
+    rw [termNf_func_of_not_isClosedTerm hf hv.isUTerm hc] at h
+    have hρv := hρ.termSubstVec hv
+    rcases hu.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩)
+    · rw [termBShift_bvar] at h
+      simp [qqFunc, qqBvar] at h
+    · rw [termBShift_fvar] at h
+      simp [qqFunc, qqFvar] at h
+    rw [termBShift_func hf' hv', qqFunc_inj] at h
+    obtain ⟨rfl, rfl, hvv⟩ := h
+    rw [termSubst_func hf hv.isUTerm, termBShift_func hf hρv.isUTerm, qqFunc_inj]
+    and_intros
+    · rfl
+    · rfl
+    apply nth_ext' k hv.lh (by simp [hρv.isUTerm])
+    intro i hi
+    rw [nth_termBShiftVec hρv.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
+    apply ih i hi v'.[i] (hv'.nth hi)
+    simpa [nth_termNfVec hv.isUTerm hi, nth_termBShiftVec hv' hi] using congrArg (·.[i]) hvv
+
+local macro "cases_nf " hp:term : tactic =>
+  `(tactic|
+    (rcases ($hp).case with
+        (⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, _, _, rfl⟩ | rfl | rfl | ⟨_, _, _, _, rfl⟩ |
+          ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) <;> simp_all;
+      all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]))
+
+lemma exists_eq_or_of_nf_eq {q₁ q₂ : V} (hp : IsUFormula ℒₒᵣ p) (h : nf p = q₁ ^⋎ q₂) :
+    ∃ p₁ p₂, p = p₁ ^⋎ p₂ ∧ nf p₁ = q₁ ∧ nf p₂ = q₂ := by
+  cases_nf hp
+
+lemma exists_eq_and_of_nf_eq {q₁ q₂ : V} (hp : IsUFormula ℒₒᵣ p) (h : nf p = q₁ ^⋏ q₂) :
+    ∃ p₁ p₂, p = p₁ ^⋏ p₂ ∧ nf p₁ = q₁ ∧ nf p₂ = q₂ := by
+  cases_nf hp
+
+lemma exists_eq_rel_of_nf_eq {R : V} (hp : IsUFormula ℒₒᵣ p) (h : nf p = ^rel k R v) :
+    ∃ v', IsUTermVec ℒₒᵣ k v' ∧ p = ^rel k R v' ∧ termNfVec k v' = v := by
+  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
+    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+  case inl =>
+    rw [nf_rel hR hv, qqRel_inj] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    use v'
+  all_goals simp_all
+  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+
+lemma exists_eq_nrel_of_nf_eq {R : V} (hp : IsUFormula ℒₒᵣ p) (h : nf p = ^nrel k R v) :
+    ∃ v', IsUTermVec ℒₒᵣ k v' ∧ p = ^nrel k R v' ∧ termNfVec k v' = v := by
+  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
+    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+  case inr.inl =>
+    rw [nf_nrel hR hv, qqNRel_inj] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    use v'
+  all_goals simp_all
+  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+
+private lemma eq_bvar_zero_and_exists_termBShift_of_termNfVec_eq {a c : V}
+    (ha : IsSemiterm ℒₒᵣ (n + 1) a) (hc : IsSemiterm ℒₒᵣ (n + 1) c) (hu : IsUTerm ℒₒᵣ u)
+    (h : termNfVec 2 (?[a, c] : V) = ?[^#0, termBShift ℒₒᵣ u]) :
+    a = ^#0 ∧ ∃ t, IsUTerm ℒₒᵣ t ∧ c = termBShift ℒₒᵣ t := by
+  rw [termNfVec_two ha.isUTerm hc.isUTerm] at h
+  obtain ⟨h₁, h₂⟩ := (adjoin_inj _ _ _ _).mp h
+  exact ⟨eq_bvar_zero_of_termNf_eq ha.isUTerm h₁,
+    exists_eq_termBShift_of_termNf_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+
+lemma IsBounded.of_nf (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.nf p)) :
+    IsBounded p := by
+  apply IsSemiformula.pi1_structural_induction
+    (P := fun n p ↦ IsBounded (Bootstrapping.nf p) → IsBounded p) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp h
+  · definability
+  · simp
+  · simp
+  · simp
+  · simp
+  · intro n p q hp hq ihp ihq h
+    rw [nf_and hp.isUFormula hq.isUFormula, IsBounded.and_iff] at h
+    exact IsBounded.and_iff.mpr ⟨ihp h.1, ihq h.2⟩
+  · intro n p q hp hq ihp ihq h
+    rw [nf_or hp.isUFormula hq.isUFormula, IsBounded.or_iff] at h
+    exact IsBounded.or_iff.mpr ⟨ihp h.1, ihq h.2⟩
+  · intro n p hp ih h
+    rw [nf_all hp.isUFormula] at h
+    obtain ⟨_, q, ⟨u, hu, rfl⟩, hq, he⟩ := IsBounded.of_all h
+    have hb := ih (by simp [he, hq, Arithmetic.qqNLT])
+    obtain ⟨p₁, p₂, rfl, h₁, -⟩ := exists_eq_or_of_nf_eq hp.isUFormula he
+    obtain ⟨hp₁, -⟩ := IsSemiformula.or.mp hp
+    obtain ⟨v, hv, rfl, hvv⟩ := exists_eq_nrel_of_nf_eq hp₁.isUFormula h₁
+    obtain ⟨a, c, rfl⟩ := eq_doubleton_of_len_eq_two.mp hv.lh.symm
+    obtain ⟨ha, hc⟩ : IsSemiterm ℒₒᵣ (n + 1) a ∧ IsSemiterm ℒₒᵣ (n + 1) c := by
+      simpa using hp₁
+    obtain ⟨rfl, t, ht, rfl⟩ := eq_bvar_zero_and_exists_termBShift_of_termNfVec_eq ha hc hu hvv
+    exact IsBounded.ball ht (IsBounded.or_iff.mp hb).2
+  · intro n p hp ih h
+    rw [nf_exs hp.isUFormula] at h
+    obtain ⟨_, q, ⟨u, hu, rfl⟩, hq, he⟩ := IsBounded.of_ex h
+    have hb := ih (by simp [he, hq, Arithmetic.qqLT])
+    obtain ⟨p₁, p₂, rfl, h₁, -⟩ := exists_eq_and_of_nf_eq hp.isUFormula he
+    obtain ⟨hp₁, -⟩ := IsSemiformula.and.mp hp
+    obtain ⟨v, hv, rfl, hvv⟩ := exists_eq_rel_of_nf_eq hp₁.isUFormula h₁
+    obtain ⟨a, c, rfl⟩ := eq_doubleton_of_len_eq_two.mp hv.lh.symm
+    obtain ⟨ha, hc⟩ : IsSemiterm ℒₒᵣ (n + 1) a ∧ IsSemiterm ℒₒᵣ (n + 1) c := by
+      simpa using hp₁
+    obtain ⟨rfl, t, ht, rfl⟩ := eq_bvar_zero_and_exists_termBShift_of_termNfVec_eq ha hc hu hvv
+    exact IsBounded.bex ht (IsBounded.and_iff.mp hb).2
+
 lemma IsPrenexHierarchy.nf {Γ : Polarity} {s : ℕ} (hp : IsUFormula ℒₒᵣ p)
     (h : IsPrenexHierarchy Γ s p) : IsPrenexHierarchy Γ s (nf p) := by
   induction s generalizing Γ p with

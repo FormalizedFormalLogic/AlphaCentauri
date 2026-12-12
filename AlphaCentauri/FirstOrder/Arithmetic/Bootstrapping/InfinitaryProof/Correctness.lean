@@ -122,7 +122,7 @@ lemma isProper_premise_and_isLocallyCorrectAt_inversionAll (h : IsProper (invers
     (hE := hE)
   · intro hr x hx
     obtain ⟨-, -, -, -, -, -, h₇⟩ := (ih m).2.2.2.2
-    obtain ⟨-, -, hsub⟩ := h₇ _ (by rw [hr, RuleTag.universal]; exact lt_adjoin' _ _) hr
+    obtain ⟨-, -, -, hsub⟩ := h₇ _ (by rw [hr, RuleTag.universal]; exact lt_adjoin' _ _) hr
     simp only [premise_inversionAll, endSequent_inversionAll, mem_bitInsert_iff,
       mem_bitRemove_iff] at hx ⊢
     rcases hx with (rfl | rfl | ⟨hxA, hx⟩)
@@ -517,9 +517,9 @@ private lemma isProper_premise_and_isLocallyCorrectAt_reduction_of_existential
     simp [hc_def, mem_bitRemove_iff, hx, hxA]
   have hend (i : V) : IsEndCorrectAt c i := by
     apply isEndCorrectAt_of_lastRule_eq_cut hrc
+    · exact (isCutFormula_complement_allInstance hKA hub m).of_cutRule_eq hk'
     · intro hk₁
-      obtain ⟨rfl, -, hs⟩ := cutRule_eq_cut hk' hk₁
-      exact ⟨isCutFormula_complement_allInstance hKA hub m, hs⟩
+      exact (cutRule_eq_cut hk' hk₁).2.2
     · rw [hP 0 zero_ne_one, endSequent_accumulation_zero, endSequent_reduction, hCC]
       intro x hx
       simp only [mem_cup_iff, mem_bitRemove_iff] at hx
@@ -598,7 +598,7 @@ private lemma eq_cut_of_one_le_cutRank {r : V} (h : 1 ≤ RuleTag.cutRank r) :
   simp [RuleTag.cut, RuleTag.cutRank]
 
 lemma IsEndCorrectAt.of_cut (h : IsEndCorrectAt q n) (e : lastRule q = RuleTag.cut k A) :
-    (1 ≤ k → IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A) ∧
+    IsCutFormula k A ∧ (1 ≤ k → (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A) ∧
       endSequent (premise q 0) ⊆ insert (complement A) (endSequent q) ∧
       endSequent (premise q 1) ⊆ insert A (endSequent q) := by
   have hk : k < lastRule q := by
@@ -676,12 +676,12 @@ lemma isProper_premise_and_isLocallyCorrectAt_cutEliminationZero
       rw [lastRule_cutEliminationZero, ite_eq_left hk]
     obtain ⟨hq0, hcut0, -, hs0, he0⟩ := ih 0
     obtain ⟨hq1, hcut1, -, hs1, -⟩ := ih 1
-    obtain ⟨hKA, hE0, hE1⟩ := he0.of_cut hrq
+    obtain ⟨hKA, hKB, hE0, hE1⟩ := he0.of_cut hrq
     have hβ : ordinalTag (premise q 1) = ordinalTag (premise q 0) :=
       hs1.ordinalTag_premise_eq hs0 hq1.nf_ordinalTag hq0.nf_ordinalTag
     obtain ⟨a, b, hab⟩ := (hω 0).2
     rw [hP n]
-    use isProper_reduction.mpr ⟨hk, (hKA hk).1, (hKA hk).2.1, (hKA hk).2.2,
+    use isProper_reduction.mpr ⟨hk, hKA, (hKB hk).1, (hKB hk).2,
       by simp [hβ, hab, ordinalThreePow_omegaMulAdd, meshes_addTerm_zero_left], (hω 0).1, (hω 1).1⟩
     have h₅ : fstIdx (lastRule q) ≠ 5 := by simp [hrq, RuleTag.cut]
     have h₀ : lastRule q ≠ RuleTag.axiomLeaf := by simp [hrq, RuleTag.cut, RuleTag.axiomLeaf]
@@ -776,11 +776,11 @@ lemma isProper_premise_and_isLocallyCorrectAt_cutElimination (h : IsProper (cutE
       rw [lastRule_cutElimination, ite_eq_left hk]
     obtain ⟨hq0, hcut0, -, hs0, he0⟩ := ih 0
     obtain ⟨hq1, hcut1, -, hs1, -⟩ := ih 1
-    obtain ⟨hKA, hE0, hE1⟩ := he0.of_cut hrq
+    obtain ⟨hKA, hKB, hE0, hE1⟩ := he0.of_cut hrq
     have hβ : ordinalTag (premise q 1) = ordinalTag (premise q 0) :=
       hs1.ordinalTag_premise_eq hs0 hq1.nf_ordinalTag hq0.nf_ordinalTag
     rw [hP n]
-    use isProper_reduction.mpr ⟨hk, (hKA hk).1, (hKA hk).2.1, (hKA hk).2.2,
+    use isProper_reduction.mpr ⟨hk, hKA, (hKB hk).1, (hKB hk).2,
       by rw [ordinalTag_cutElimination, ordinalTag_cutElimination, hβ,
         ← addTerm_zero_left one_ne_zero]; exact meshes_addTerm_zero_left _ _ _,
       isProper_cutElimination.mpr hq0, isProper_cutElimination.mpr hq1⟩

@@ -52,6 +52,23 @@ lemma cutRank_cutRule_le (k A : V) : RuleTag.cutRank (cutRule k A) ≤ k := by
   unfold cutRule
   split_ifs <;> simp
 
+lemma IsCutFormula.of_cutRule_eq {k' A' : V} (h : IsCutFormula k A)
+    (e : cutRule k A = RuleTag.cut k' A') : IsCutFormula k' A' := by
+  unfold cutRule at e
+  split_ifs at e with hc
+  · obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using e
+    exact h
+  obtain ⟨rfl, rfl⟩ : 0 = k' ∧ A = A' := by simpa [RuleTag.cut] using e
+  obtain ⟨hs, ⟨i, -, hi⟩ | hn⟩ := h
+  · rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
+    · exact ⟨hs, Or.inl ⟨0, le_rfl, hi⟩⟩
+    obtain ⟨q, rfl, -⟩ := isSigmaPrenex_succ_iff.mp hi
+    have hb : IsBounded (^∃ q) := by
+      by_contra hb
+      exact hc ⟨⟨q, by simp, rfl⟩, hb⟩
+    exact ⟨hs, Or.inl ⟨0, le_rfl, by simpa using hb⟩⟩
+  · exact ⟨hs, Or.inr hn⟩
+
 lemma cutRule_eq_cut {k' A' : V} (h : cutRule k A = RuleTag.cut k' A') (hk : 1 ≤ k') :
     k' = k ∧ A' = A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A := by
   unfold cutRule at h
@@ -703,8 +720,9 @@ def IsStepCorrectAt (p n : V) : Prop :=
     (lastRule p ≠ RuleTag.axiomLeaf → fstIdx (lastRule p) ≠ 5 →
       Shows (lastStep p) (addTerm (ordinalTag (premise p n)) 0 1) (stepBase p) (ordinalTag p))
 
-/-- The end-sequents of `p` and of its immediate subproofs fit the last rule of `p`, and a last rule
-cutting at a positive rank cuts an unbounded existential cut formula of that rank.
+/-- The end-sequents of `p` and of its immediate subproofs fit the last rule of `p`, a last rule
+cutting at rank `k` cuts a cut formula of rank `k`, unbounded and existential if `1 ≤ k`, and a last
+universal rule introduces an unbounded formula.
 - [Fre15, Definition 2.13] -/
 def IsEndCorrectAt (p n : V) : Prop :=
   (lastRule p = RuleTag.axiomLeaf → IsAxiom (endSequent p)) ∧
@@ -717,14 +735,15 @@ def IsEndCorrectAt (p n : V) : Prop :=
       endSequent (premise p 0) ⊆ insert (π₁ (sndIdx A)) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert (π₂ (sndIdx A)) (endSequent p)) ∧
     (∀ k < lastRule p, ∀ A < lastRule p, lastRule p = RuleTag.cut k A →
-      (1 ≤ k → IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A) ∧
+      IsCutFormula k A ∧ (1 ≤ k → (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A) ∧
       endSequent (premise p 0) ⊆ insert (complement A) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert A (endSequent p)) ∧
     (∀ m < lastRule p, ∀ A < lastRule p, lastRule p = RuleTag.existential m A →
       (∃ B < A, A = ^∃ B) ∧ A ∈ endSequent p ∧
       endSequent (premise p 0) ⊆ insert (natMem m) (endSequent p) ∧
       endSequent (premise p 1) ⊆ insert (allInstance A m) (endSequent p)) ∧
-    (∀ A < lastRule p, lastRule p = RuleTag.universal A → (∃ B < A, A = ^∀ B) ∧ A ∈ endSequent p ∧
+    (∀ A < lastRule p, lastRule p = RuleTag.universal A →
+      (∃ B < A, A = ^∀ B) ∧ ¬IsBounded A ∧ A ∈ endSequent p ∧
       endSequent (premise p n) ⊆ insert (natNotMem n) (insert (allInstance A n) (endSequent p)))
 
 /-- The local correctness of `p` at its `n`-th immediate subproof.
@@ -819,7 +838,7 @@ lemma isStepCorrectAt_of_shows_existential (h₅ : fstIdx (lastRule p) = 5)
     exact absurd h₅ h'
 
 lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
-    (hk : 1 ≤ k → IsCutFormula k A ∧ (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A)
+    (hA : IsCutFormula k A) (hk : 1 ≤ k → (∃ B < A, A = ^∃ B) ∧ ¬IsBounded A)
     (h₀ : endSequent (premise p 0) ⊆ insert (complement A) (endSequent p))
     (h₁ : endSequent (premise p 1) ⊆ insert A (endSequent p)) (n : V) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt
@@ -831,7 +850,7 @@ lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
         RuleTag.universal] at h')
     | (intro k' _ A' _ h'
        obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using h'
-       exact ⟨hk, h₀, h₁⟩)
+       exact ⟨hA, hk, h₀, h₁⟩)
     | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential] at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
@@ -903,7 +922,7 @@ lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accum
     simp [RuleTag.accumulation, RuleTag.universal] at h'
 
 lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universal A)
-    (hB : ∃ B < A, A = ^∀ B) (hA : A ∈ endSequent p)
+    (hB : ∃ B < A, A = ^∀ B) (hb : ¬IsBounded A) (hA : A ∈ endSequent p)
     (h₁ : endSequent (premise p n) ⊆
       insert (natNotMem n) (insert (allInstance A n) (endSequent p))) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt
@@ -923,7 +942,7 @@ lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universa
     simp [RuleTag.universal, RuleTag.existential] at h'
   · intro A' _ h'
     obtain rfl : A = A' := by simpa [RuleTag.universal] using h'
-    exact ⟨hB, hA, h₁⟩
+    exact ⟨hB, hb, hA, h₁⟩
 
 lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existential m A)
     (hB : ∃ B < A, A = ^∃ B) (hA : A ∈ endSequent p)
@@ -977,10 +996,8 @@ lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     rcases eq_or_ne n 1 with (rfl | hn) <;> simp [IsAccumulationCorrectAt, *]
   exact ⟨hcut, hacc,
     isStepCorrectAt_of_shows (by simp [hk', RuleTag.axiomLeaf, RuleTag.cut]) (by simp [hk']) hstep,
-    isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk'])
-      (fun h₁ ↦ by
-        obtain ⟨rfl, -, hs⟩ := cutRule_eq_cut hk' h₁
-        exact ⟨hA, hs⟩) (by simpa using hsub₀)
+    isEndCorrectAt_of_lastRule_eq_cut (k := k') (A := A) (by simp [hk']) (hA.of_cutRule_eq hk')
+      (fun h₁ ↦ (cutRule_eq_cut hk' h₁).2.2) (by simpa using hsub₀)
       (by simpa using hsub₁) n⟩
 
 /-! ## Transferring local correctness -/
@@ -1098,8 +1115,8 @@ lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p 
         simpa using hsub₁ hy) x hx
       simpa using this
   · intro k hk B hB h
-    obtain ⟨hc, hsub₀, hsub₁⟩ := h₅ k hk B hB h
-    use hc
+    obtain ⟨hc, hk, hsub₀, hsub₁⟩ := h₅ k hk B hB h
+    use hc, hk
     constructor
     · intro x hx
       have := hlift 0 (fun x ↦ x = complement B) (by
@@ -1129,11 +1146,11 @@ lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p 
         simpa using hsub₁ hy) x hx
       simpa using this
   · intro B hB h
-    obtain ⟨hs, hBm, hsub⟩ := h₇ B hB h
+    obtain ⟨hs, hb, hBm, hsub⟩ := h₇ B hB h
     have hBA : B ≠ A := by
       rintro rfl
       exact hA₄ h
-    use hs, hmem hBm hBA
+    use hs, hb, hmem hBm hBA
     intro x hx
     have := hlift n (fun x ↦ x = natNotMem n ∨ x = allInstance B n) (by
       intro y hy

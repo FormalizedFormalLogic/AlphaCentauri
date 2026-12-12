@@ -741,9 +741,19 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
     rwa [embeddedFormula, fvSubst_all hpf.isUFormula,
       nf_all (hpf.fvSubst (hev.weaken (zero_le (a := 1)))).isUFormula,
       hide_of_ne_exs h.2.2.2.2.2 (by simp [qqAll, qqExs]), ← universalFormula_allIntro h hp] at this
+  have hnb : ¬IsBounded (universalFormula ⟪allIntro s p d', M, e, X, c⟫) := by
+    have hpe := hpf.fvSubst (hev.weaken (zero_le (a := 1)))
+    rw [universalFormula_allIntro h hp, ← nf_all hpe.isUFormula, ← fvSubst_all hpf.isUFormula]
+    intro hb'
+    apply hb
+    have hpa : IsSemiformula ℒₒᵣ 0 (^∀ p) := IsSemiformula.all.mpr (by simpa using hpf)
+    have hpea : IsSemiformula ℒₒᵣ 0 (fvSubst ℒₒᵣ e (^∀ p)) := by
+      rw [fvSubst_all hpf.isUFormula]
+      exact IsSemiformula.all.mpr (by simpa using hpe)
+    exact IsBounded.of_fvSubst hev hpa (IsBounded.of_nf hpea hb')
   have hE : IsEndCorrectAt (embedding (allIntro s p d') M e X c) n :=
     isEndCorrectAt_of_lastRule_eq_universal (by rw [lastRule_embedding, hrule])
-      (by rw [universalFormula_allIntro h hp]; exact ⟨_, lt_forall _, rfl⟩)
+      (by rw [universalFormula_allIntro h hp]; exact ⟨_, lt_forall _, rfl⟩) hnb
       (by simpa using hmem) (by
         simpa [premise_embedding hr, hpre] using
           embeddingEndSequent_allIntro_instance_subset h hp hd' n)

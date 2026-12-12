@@ -174,7 +174,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parikh
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parsons
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.InterpretationOfPeanoMinus
+public import AlphaCentauri.FirstOrder.Arithmetic.R.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Approximation
+public import AlphaCentauri.FirstOrder.Arithmetic.R0.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Certificate
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cut

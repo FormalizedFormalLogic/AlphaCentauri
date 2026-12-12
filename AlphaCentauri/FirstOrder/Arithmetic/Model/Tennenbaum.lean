@@ -109,23 +109,16 @@ lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Pr
     · intro p hp
       exact h p (hc p).le (isPrime_natCast_iff.mpr hp)
 
-lemma not_computable_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) (f : M → M → M)
-    (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
-    (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (f · t)^[p] z))
-    (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) :
-    ¬Computable₂ fun a b : ℕ ↦ e (f (e.symm a) (e.symm b)) := by
+lemma not_computable_fin_of_delta0Overspill [Primcodable M] {k : ℕ} (hM : Delta0Overspill M)
+    (f : (Fin (k + 1) → M) → M) (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R)
+    (r : NonstandardElement M)
+    (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (fun x ↦ f (x :> t))^[p] z))
+    (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) : ¬Computable f := by
   intro hg
   obtain ⟨A, B, hA, hB, hAB, hC, hp⟩ := ComputablePred.exists_recursivelyInseparable_prime
   have : IsNonstandard M := ⟨r⟩
   obtain ⟨D, hD, hDA, hDB⟩ := exists_Delta0_separating (M := M) hA hB hAB
   obtain ⟨s, hs, s', hs', h⟩ := exists_iff_of_delta0Overspill hM hR hD r hcode
-  have hiter (s : M) (hs : s ≤ r) (p : ℕ) (hp : p.Prime) :
-      R p s ↔ ∃ t, e s = (fun x ↦ e (f (e.symm x) (e.symm t)))^[p] (e z) := by
-    rw [hf s hs p hp, e.exists_congr_left]
-    apply exists_congr
-    intro t
-    rw [← (Function.Semiconj.iterate_right (f := e) (ga := (f · (e.symm t)))
-      (gb := fun x ↦ e (f (e.symm x) (e.symm t))) (fun x ↦ by simp) p z), e.apply_eq_iff_eq]
   apply hC {p | p.Prime → R p s}
   · intro p hpA hpp
     exact (h p hpp).1.mpr (hDA p hpA)
@@ -133,21 +126,44 @@ lemma not_computable_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ)
     intro p hps hpB
     have hpp := hp p (.inr hpB)
     exact hDB p hpB ((h p hpp).1.mp (hps hpp))
-  · apply (ComputablePred.of_iterate hg (c' := e s') _).of_eq
+  · apply (ComputablePred.of_iterate (hg.comp₂ Primrec.vecCons.to_comp) (c' := s') _).of_eq
     · intro p
       apply forall_congr'
       intro hp
-      exact (hiter s hs p hp).symm
+      exact (hf s hs p hp).symm
     · intro p hp
-      rw [← hiter s hs p hp, ← hiter s' hs' p hp, (h p hp).1, (h p hp).2]
+      rw [← hf s hs p hp, ← hf s' hs' p hp, (h p hp).1, (h p hp).2]
 
-/-- The addition of a model of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the standard cut,
-transported to `ℕ` along a bijection, is not computable.
+lemma not_computable_of_delta0Overspill [Primcodable M] (hM : Delta0Overspill M) (f : M → M)
+    (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
+    (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ s = f^[p] z))
+    (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) : ¬Computable f := by
+  intro hg
+  apply not_computable_fin_of_delta0Overspill hM (fun v : Fin 1 → M ↦ f (v 0)) z hR r _ hcode <|
+    hg.comp (Computable.fin_app.comp .id (.const 0))
+  intro s hs p hp
+  simpa using hf s hs p hp
+
+lemma not_computable₂_of_delta0Overspill [Primcodable M] (hM : Delta0Overspill M) (f : M → M → M)
+    (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
+    (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (f · t)^[p] z))
+    (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) : ¬Computable₂ f := by
+  intro hg
+  apply not_computable_fin_of_delta0Overspill hM (fun v : Fin 2 → M ↦ f (v 0) (v 1)) z hR r _
+    hcode <| hg.comp (Computable.fin_app.comp .id (.const 0))
+      (Computable.fin_app.comp .id (.const 1))
+  intro s hs p hp
+  simpa [Fin.exists_fin_succ_pi] using hf s hs p hp
+
+/-- The addition of a model `M` of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the standard
+cut is not computable, for any `Primcodable M`.
 - [Kay91, Theorem 11.8] -/
-theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) :
-    ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a + e.symm b)) := by
+theorem not_computable_add_of_delta0Overspill [Primcodable M] (hM : Delta0Overspill M) :
+    ¬Computable₂ (· + · : M → M → M) := by
+  intro hg
   obtain ⟨r, -⟩ := hM (fun _ ↦ True) (by definability) fun _ ↦ trivial
-  apply not_computable_of_delta0Overspill hM e (· + ·) 0 (R := fun u s ↦ u ∣ s) (by definability) r
+  apply not_computable₂_of_delta0Overspill hM (· + ·) 0 (R := fun u s ↦ u ∣ s)
+    (by definability) r _ _ hg
   · rintro s - p -
     simp [add_right_iterate, Dvd.dvd]
   · intro N
@@ -264,11 +280,12 @@ lemma exists_Delta0_pow_of_delta0Overspill (hM : Delta0Overspill M) :
       rw [Nat.cast_succ, (hs p (hr p) x hx y hy).2,
         hstep s r p (by exact_mod_cast (hr 1).le) ih x hx y hy]
 
-/-- The multiplication of a model of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the standard
-cut, transported to `ℕ` along a bijection, is not computable.
+/-- The multiplication of a model `M` of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the
+standard cut is not computable, for any `Primcodable M`.
 - [Kay91, §11.3] -/
-theorem not_computable_mul_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) :
-    ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a * e.symm b)) := by
+theorem not_computable_mul_of_delta0Overspill [Primcodable M] (hM : Delta0Overspill M) :
+    ¬Computable₂ (· * · : M → M → M) := by
+  intro hg
   obtain ⟨r, P, hP, hPr⟩ := exists_Delta0_pow_of_delta0Overspill hM
   have hle (t : M) {p : ℕ} (hp : p ≠ 0) : t ≤ t ^ p := by
     rcases eq_zero_or_pos t with rfl | ht
@@ -284,8 +301,8 @@ theorem not_computable_mul_of_delta0Overspill (hM : Delta0Overspill M) (e : M �
       and_intros
       · exact hle t hp
       · exact (hPr p t ((hle t hp).trans hs) _ hs).mpr rfl
-  apply not_computable_of_delta0Overspill hM e (· * ·) 1 (R := fun u s ↦ ∃ x ≤ s, P x u s)
-    (by definability) r
+  apply not_computable₂_of_delta0Overspill hM (· * ·) 1 (R := fun u s ↦ ∃ x ≤ s, P x u s)
+    (by definability) r _ _ hg
   · intro s hs p hp
     rw [hpow s hs hp.ne_zero]
     simp [mul_right_iterate]
@@ -312,21 +329,18 @@ section ISigma1
 
 variable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- The addition of a nonstandard model of `𝗜𝚺₁`, transported to `ℕ` along a bijection, is not
-computable.
+/-- The addition of a nonstandard model `M` of `𝗜𝚺₁` is not computable, for any `Primcodable M`.
 - [Ten59]
 - [Kay91, Theorem 11.7] -/
-theorem not_computable_add [IsNonstandard M] (e : M ≃ ℕ) :
-    ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a + e.symm b)) :=
-  not_computable_add_of_delta0Overspill delta0Overspill e
+theorem not_computable_add [Primcodable M] [IsNonstandard M] : ¬Computable₂ (· + · : M → M → M) :=
+  not_computable_add_of_delta0Overspill delta0Overspill
 
-/-- The multiplication of a nonstandard model of `𝗜𝚺₁`, transported to `ℕ` along a bijection, is
-not computable.
+/-- The multiplication of a nonstandard model `M` of `𝗜𝚺₁` is not computable, for any
+`Primcodable M`.
 - [Ten59]
 - [Kay91, Theorem 11.7] -/
-theorem not_computable_mul [IsNonstandard M] (e : M ≃ ℕ) :
-    ¬Computable₂ (fun a b : ℕ ↦ e (e.symm a * e.symm b)) :=
-  not_computable_mul_of_delta0Overspill delta0Overspill e
+theorem not_computable_mul [Primcodable M] [IsNonstandard M] : ¬Computable₂ (· * · : M → M → M) :=
+  not_computable_mul_of_delta0Overspill delta0Overspill
 
 end ISigma1
 

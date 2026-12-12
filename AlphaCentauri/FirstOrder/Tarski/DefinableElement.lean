@@ -71,7 +71,7 @@ lemma mem_definableElementsOver_empty_iff {C : ∀ {ξ : Type}, Semiformula L ξ
       ∃ φ : Semisentence L 1, C φ ∧ ∀ x, M ⊧/![x] φ ↔ x = a := by
   constructor
   · rintro ⟨θ, hθ, h⟩
-    use Rew.rewriteMap (fun i ↦ isEmptyElim i) ▹ θ
+    use Rew.rewriteMap isEmptyElim ▹ θ
     and_intros
     · exact hC _ hθ
     · intro x

@@ -24,7 +24,7 @@ namespace FFL.FirstOrder
 /-- Is `𝗜𝚺₀ ∪ 𝝮₁` `𝚷ᴬ₁`-conservative over `𝗜𝚺₀`?
 - [HP98, §V.1(a), p. 274, §V.5(g), p. 395] -/
 open_problem Arithmetic.ISigma0_union_Omega1_weakerThanOn_Pi1_ISigma0 :=
-  𝗜𝚺₀ ∪ 𝝮₁ ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ] 𝗜𝚺₀
+  𝗜𝚺₀ ∪ 𝝮₁ ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₀
 
 
 end FFL.FirstOrder

@@ -103,9 +103,9 @@ lemma comp {R : (Fin l → V) → Prop} {f : Fin l → (Fin k → V) → V} (h :
     apply HierarchySymbol.Definable.and
     · apply HierarchySymbol.Definable.fintype_all
       intro i
-      exact ((hG i).retraction (Fin.natAdd k i :> fun j ↦ Fin.castAdd l j)).of_iff fun w ↦
+      exact ((hG i).retraction (Fin.natAdd k i :> Fin.castAdd l)).of_iff fun w ↦
         iff_of_eq <| congrArg (G i) <| funext fun j ↦ by cases j using Fin.cases <;> simp
-    · simpa using hQ.retraction fun j ↦ Fin.natAdd k j
+    · simpa using hQ.retraction (Fin.natAdd k)
   · intro v hv
     have hgraph (i : Fin l) (y : V) (hy : y ≤ Z) : y = f i v ↔ G i (y :> v) := by
       have h (j : Fin (k + 1)) : (y :> v) j ≤ X + Z := by

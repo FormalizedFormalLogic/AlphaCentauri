@@ -320,46 +320,16 @@ partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
     let name ← render (e.replace fun f => if f == Γ then some x else none) (depth + 1)
     return name.replace placeholder label
 
-/-- The reflection principles `𝗥𝗳𝗻[Γ] T` and `𝗥𝗙𝗡[Γ] T` on a class `Γ` of formulas. -/
-def reflectionPrinciples : Array Name :=
-  #[`FFL.FirstOrder.Theory.localReflectionOn, `FFL.FirstOrder.Theory.uniformReflectionOn]
-
-/--
-The theories obtained from `e` by lowering the level `s` of the class of formulas a reflection
-principle in it is on to every level from `1` to `s - 1`, such as `𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 1] 𝗘𝗔` and `𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 2] 𝗘𝗔` from
-`𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 3] 𝗘𝗔`.
--/
-def lowerLevels (e : Expr) : Array Expr := Id.run do
-  -- Only the class a reflection principle is on: the theory `𝗜𝚺 n` is built on one too.
-  let isOnClass (r : Expr) : Bool :=
-    reflectionPrinciples.any r.isAppOf && (hierarchyClass? r.appArg!).isSome
-  let some r := e.find? isOnClass | return #[]
-  let Γ := r.appArg!
-  let some (_, s) := hierarchyClass? Γ | return #[]
-  let some n := s.nat? | return #[]
-  return (Array.range' 1 (n - 1)).map fun j =>
-    let Γ' := Γ.replace fun f => if f == s then some (mkNatLit j) else none
-    e.replace fun f => if f == Γ then some Γ' else none
-
-/-- `vs` with the theories of `es` that are not among them, up to unfolding of reducible ones. -/
-def addVertices (vs es : Array Expr) : MetaM (Array Expr) :=
-  es.foldlM (init := vs) fun vs e => do
-    if ← vs.anyM (withReducible <| isDefEq e ·) then return vs else return vs.push e
-
 /-- The zoo of the environment, given the axioms that are open problems. -/
 def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
-  for c in omittedHeads ++ hierarchyClasses ++ reflectionPrinciples |>.push boundingLt do
-    discard <| getConstInfo c
+  for c in omittedHeads ++ hierarchyClasses |>.push boundingLt do discard <| getConstInfo c
   let rels ← relations
   -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to
   -- interpret `T`, gets no relation from a family or from the parts of a union, and so is drawn as
   -- no vertex either.
   let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
+  let vs ← vertices rels
   let stated ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
-  -- A theory built on a class of formulas comes with the same theory on every lower level.
-  let lowered := stated.flatMap lowerLevels
-  let stated ← addVertices stated lowered
-  let vs ← addVertices (← vertices rels) lowered
   let rels := rels ++ (← familyRelations stated) ++ (← unionRelations stated vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)

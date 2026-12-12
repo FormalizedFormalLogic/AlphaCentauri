@@ -1282,8 +1282,7 @@ lemma IsEndCorrectAt.of_eq (h : IsEndCorrectAt q n) (hr : lastRule p = lastRule 
     (hE : endSequent p = endSequent q)
     (hP : ∀ i, endSequent (premise p i) = endSequent (premise q i)) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt IsInductionCorrectAt at h ⊢
-  simp only [hr, hE, hP]
-  exact h
+  simpa only [hr, hE, hP] using h
 
 end PreProof
 

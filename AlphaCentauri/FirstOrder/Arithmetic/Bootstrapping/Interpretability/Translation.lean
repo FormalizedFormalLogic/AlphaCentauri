@@ -30,7 +30,7 @@ noncomputable def tableRel (tbl k r : V) : V := (tbl.[1]).[⟪k, r⟫]
 /-- The code of the formula of the graph of the `k`-ary function symbol `f`, listed in `tbl`. -/
 noncomputable def tableFunc (tbl k f : V) : V := (tbl.[2]).[⟪k, f⟫]
 
-def tableDomainGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “y tbl. !nthDef y tbl 0”
+def tableDomainGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “y tbl. ∃ i, i = 0 ∧ !nthDef y tbl i”
 
 def tableRelGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y tbl k r. ∃ rs, !nthDef rs tbl 1 ∧ ∃ i, !pairDef i k r ∧ !nthDef y rs i”

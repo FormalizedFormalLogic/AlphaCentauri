@@ -1,6 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
+public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
@@ -102,8 +103,11 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
 
 /-- For `1 ≤ n` and `o < ONote.omegaTower n 1`, `ONote.fastGrowing o` is `𝗜𝚺 n`-provably total.
 - [Som95, Proposition 5.1] -/
-theorem provablyTotal_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF) (h : o < ONote.omegaTower n 1) :
-    (𝗜𝚺 n).ProvablyTotal fun v : Fin 1 → ℕ ↦ ONote.fastGrowing o (v 0) := by
+theorem isProvablyTotalFunction_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF)
+    (h : o < ONote.omegaTower n 1) :
+    (𝗜𝚺 n).IsProvablyTotalFunction fun v : Fin 1 → ℕ ↦ ONote.fastGrowing o (v 0) := by
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le hn)
+  apply ArithmeticTheory.isProvablyTotalFunction_iff.mpr
   use fastGrowingGraph o
   constructor
   · constructor

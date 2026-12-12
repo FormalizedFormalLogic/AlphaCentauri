@@ -31,6 +31,10 @@ lemma mem_peanoMinus_Δ₁Class_iff (p : V) :
   rw [satisfies_ofList_ch]
   simp
 
+lemma neg_quote_allClosure {m : ℕ} (θ : ArithmeticSemisentence m) :
+    neg ℒₒᵣ (⌜∀¹* θ⌝ : V) = qqExss (⌜∼θ⌝ : V) (m : V) := by
+  rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
+
 /-- The negation of the code of a universal closure of a `𝚫ᴬ₀` formula that is true in `V`
 is a block of existential quantifiers whose instances are all false. -/
 private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSemisentence m}
@@ -39,7 +43,7 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     IsFalseBlock k D (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
   have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
   refine ⟨m, ⌜∼θ⌝, ?_, ?_, quote_neg_ne_exs hn, ?_, ?_⟩
-  · rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
+  · exact neg_quote_allClosure θ
   · exact .quote _
   · exact .of_isPrenexAtom (IsPrenexAtMost.of_isBounded hb).isPrenexAtom
   · intro w hw
@@ -77,6 +81,21 @@ private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} 
        simp [Semiformula.Operator.operator, Semiformula.Operator.Eq.eq,
          Semiformula.Operator.LT.lt, Semiformula.Operator.LE.sentence_eq])
     | (intro ψ h; cases h)
+
+/-- The axioms of `𝗣𝗔⁻` are universal closures of `𝚫ᴬ₀` formulas with boundedly many variables. -/
+lemma exists_bound_allClosure_closure_of_peanoMinus :
+    ∃ N : ℕ, ∀ σ ∈ 𝗣𝗔⁻, ∃ m ≤ N, ∃ θ : ArithmeticSemisentence m,
+      σ = ∀¹* θ ∧ ℬ[<, ℒₒᵣ].Closure θ := by
+  classical
+  let f : ArithmeticSentence → ℕ := fun σ ↦
+    if h : σ ∈ 𝗣𝗔⁻ then (exists_allClosure_closure_of_peanoMinus h).choose else 0
+  obtain ⟨N, hN⟩ := (PeanoMinus.finite.image f).bddAbove
+  use N
+  intro σ hσ
+  have hf : f σ = (exists_allClosure_closure_of_peanoMinus hσ).choose :=
+    dite_eq_left hσ
+  obtain ⟨θ, e, hθ, -⟩ := (exists_allClosure_closure_of_peanoMinus hσ).choose_spec
+  exact ⟨_, hf ▸ hN (Set.mem_image_of_mem f hσ), θ, e, hθ⟩
 
 private lemma isFalseBlock_neg_quote_of_mem_peanoMinus {σ : ArithmeticSentence}
     (h : σ ∈ 𝗣𝗔⁻) (k D : ℕ) : IsFalseBlock k D (neg ℒₒᵣ (⌜σ⌝ : V)) := by

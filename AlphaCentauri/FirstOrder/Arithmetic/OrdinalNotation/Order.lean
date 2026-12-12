@@ -108,9 +108,6 @@ instance cmp_defined : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) via cmpDef :
 
 instance cmp_definable : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) := cmp_defined.to_definable
 
-@[simp]
-lemma cmp_zero_zero : cmp (0 : V) 0 = 1 := by simp [cmp_eq (0 : V), cmpAux]
-
 lemma cmp_zero_left (h : b ≠ 0) : cmp 0 b = 0 := by simp [cmp_eq 0 b, cmpAux, h]
 
 lemma cmp_zero_right (h : a ≠ 0) : cmp a 0 = 2 := by simp [cmp_eq a 0, cmpAux, h]
@@ -128,7 +125,7 @@ lemma cmp_self (a : V) : cmp a a = 1 := by
   · definability
   case ind a ih =>
     rcases eq_or_ne a 0 with (rfl | ha)
-    · simp
+    · simp [cmp_eq (0 : V), cmpAux]
     · simp [cmp_of_ne_zero ha ha, ih _ (exponent_lt ha), ih _ (tail_lt ha)]
 
 lemma eq_of_cmp_eq_one : cmp a b = 1 → a = b := by
@@ -246,6 +243,14 @@ lemma Lt.exponent_le (ha : a ≠ 0) (h : Lt a b) :
   · exact Or.inl h
   · exact Or.inr h
 
+lemma lt_iterate_oadd (h : Lt a b) :
+    ∀ i : ℕ, Lt ((fun x ↦ oadd x 1 0)^[i] a) ((fun x ↦ oadd x 1 0)^[i] b)
+  | 0 => h
+  | i + 1 => by
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
+      lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
+    exact Or.inl (lt_iterate_oadd h i)
+
 end lt
 
 section normalForm
@@ -341,6 +346,16 @@ lemma NF.snd (h : NF c) : NF (tail c) := by
   · simp
   · exact ((nf_iff hc).mp h).2.1
 
+lemma nf_one : NF (oadd 0 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
+lemma nf_omega : NF (oadd (oadd 0 1 0) 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
+lemma nf_iterate_oadd (h : NF a) : ∀ i : ℕ, NF ((fun x ↦ oadd x 1 0)^[i] a)
+  | 0 => h
+  | i + 1 => by
+    rw [Function.iterate_succ_apply']
+    exact nf_oadd_iff.mpr ⟨nf_iterate_oadd h i, nf_zero, Or.inl rfl⟩
+
 end normalForm
 
 section fundamentalSequence
@@ -350,6 +365,28 @@ lemma sub_one_ne_zero_of_coefficient (h : coefficient c ≠ 1) : coefficient c -
   have := coefficient_pos c
   have : coefficient c ≤ 1 := by simpa using h'
   exact h (le_antisymm this (pos_iff_one_le.mp (coefficient_pos c)))
+
+lemma oadd_one_zero_lt (hn : n ≠ 0) (h : n ≠ 1 ∨ a ≠ 0) (e : V) : oadd e 1 0 < oadd e n a := by
+  simp only [oadd, adjoin_def, tsub_self, add_lt_add_iff_right]
+  apply pair_lt_pair_right
+  rcases h with (h | h)
+  · have hn₁ : 1 < n := lt_of_le_of_ne (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hn)) (Ne.symm h)
+    exact lt_of_lt_of_le (pair_lt_pair_left (tsub_pos_of_lt hn₁) 0)
+      (pair_le_pair_right _ (by simp))
+  · exact lt_of_lt_of_le (pair_lt_pair_right 0 (pos_iff_ne_zero.mpr h))
+      (pair_le_pair_left (by simp) a)
+
+lemma oaddPred_lt (hn : n ≠ 0) (e a : V) : oaddPred e n a < oadd e n a := by
+  rcases eq_or_ne n 1 with (rfl | h)
+  · simpa [oaddPred_one] using tail_lt (oadd_ne_zero e 1 a)
+  · rw [oaddPred_of_ne_one h]
+    simp only [oadd, adjoin_def, add_lt_add_iff_right]
+    apply pair_lt_pair_right
+    apply pair_lt_pair_left
+    apply tsub_lt_self
+    · exact tsub_pos_of_lt (lt_of_le_of_ne (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hn))
+        (Ne.symm h))
+    · exact one_pos
 
 lemma pi₁_fundamentalSequence_of_ne_zero (hc : c ≠ 0) :
     π₁ (fundamentalSequence x c) = 1 ∨ π₁ (fundamentalSequence x c) = 2 := by
@@ -771,6 +808,12 @@ lemma addTerm_add_one (γ β j : V) : addTerm (addTerm γ β j) β 1 = addTerm �
     · rw [addTerm_of_tail_ne_zero hj ht, addTerm_of_tail_ne_zero hk₀ ht,
         addTerm_of_tail_ne_zero one_ne_zero (by simp [addTerm_ne_zero hj]), ← ih _ (tail_lt hγ)]
       simp [coefficient_oadd _ _ (coefficient_pos γ).ne']
+
+lemma addTerm_addTerm (γ β j k : V) : addTerm (addTerm γ β j) β k = addTerm γ β (j + k) := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp [addTerm_zero_right]
+  case succ k ih => rw [← addTerm_add_one, ih, addTerm_add_one, add_assoc]
 
 lemma fundamentalSequence_addTerm_zero (hγ : NF γ) (hadm : NF (addTerm γ 0 1)) (x : V) :
     fundamentalSequence x (addTerm γ 0 1) = ⟪1, γ⟫ := by

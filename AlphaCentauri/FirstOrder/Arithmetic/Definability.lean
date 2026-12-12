@@ -210,5 +210,93 @@ lemma PrenexDefinable.exists_exists_exists_of_sigmaZero
 
 end
 
+/-! ## Case distinctions -/
+
+/-- A case distinction on a `𝚫ᴬ₁` condition between two `𝚺ᴬ₁` functions is a `𝚺ᴬ₁` function. -/
+lemma definableFunction_ite {P : (Fin k → V) → Prop} [DecidablePred P]
+    {f g : (Fin k → V) → V} (hP : 𝚫ᴬ₁.Definable P) (hf : 𝚺ᴬ₁.DefinableFunction f)
+    (hg : 𝚺ᴬ₁.DefinableFunction g) :
+    𝚺ᴬ₁.DefinableFunction (fun v ↦ if P v then f v else g v) := by
+  apply HierarchySymbol.Definable.of_iff
+    (Q := fun v ↦ (P (v ·.succ) ∧ v 0 = f (v ·.succ)) ∨ (¬P (v ·.succ) ∧ v 0 = g (v ·.succ)))
+  · exact .or (.and (hP.of_delta.retraction Fin.succ) hf)
+      (.and ((HierarchySymbol.Definable.notDelta hP).of_delta.retraction Fin.succ) hg)
+  · intro v
+    by_cases h : P (v ·.succ) <;> simp [h]
+
+/-! ## Least elements below a bound -/
+
+section LeastBelow
+
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {P : V → Prop} {b y y' : V}
+
+/-- `y` is the least `x < b` with `P x`, or `0` when there is none. -/
+def IsLeastBelow (P : V → Prop) (b y : V) : Prop :=
+  (y < b ∧ P y ∧ ∀ x < y, ¬P x) ∨ (y = 0 ∧ ∀ x < b, ¬P x)
+
+lemma IsLeastBelow.unique (h : IsLeastBelow P b y) (h' : IsLeastBelow P b y') : y = y' := by
+  rcases h with ⟨hy, hPy, hmin⟩ | ⟨rfl, hnone⟩ <;>
+    rcases h' with ⟨hy', hPy', hmin'⟩ | ⟨rfl, hnone'⟩
+  · rcases lt_trichotomy y y' with hlt | heq | hlt
+    · exact absurd hPy (hmin' y hlt)
+    · exact heq
+    · exact absurd hPy' (hmin y' hlt)
+  · exact absurd hPy (hnone' y hy)
+  · exact absurd hPy' (hnone y' hy')
+  · rfl
+
+open Classical in
+/-- The least `x < b` with `P x`, or `0` when there is none. -/
+noncomputable def leastBelow (P : V → Prop) (b : V) : V :=
+  if h : ∃ y, IsLeastBelow P b y then h.choose else 0
+
+lemma isLeastBelow_leastBelow (hP : 𝚺ᴬ₁-Predicate P) (b : V) :
+    IsLeastBelow P b (leastBelow P b) := by
+  have hex : ∃ y, IsLeastBelow P b y := by
+    by_cases h : ∃ x < b, P x
+    · obtain ⟨x, hxb, hx⟩ := h
+      have hQ : 𝚺ᴬ₁-Predicate fun x : V ↦ x < b ∧ P x := by definability
+      obtain ⟨y, ⟨hyb, hy⟩, hmin⟩ := LeastNumberOnHierarchy.least_number 𝚺 1 hQ ⟨hxb, hx⟩
+      use y
+      left
+      use hyb, hy
+      intro z hz hPz
+      exact hmin z hz ⟨lt_trans hz hyb, hPz⟩
+    · use 0
+      right
+      use rfl
+      intro x hx hPx
+      exact h ⟨x, hx, hPx⟩
+  simpa [leastBelow, hex] using hex.choose_spec
+
+lemma leastBelow_lt_of_exists (hP : 𝚺ᴬ₁-Predicate P) (h : ∃ x < b, P x) : leastBelow P b < b := by
+  rcases isLeastBelow_leastBelow hP b with ⟨hy, -⟩ | ⟨-, hnone⟩
+  · exact hy
+  · obtain ⟨x, hx, hPx⟩ := h
+    exact absurd hPx (hnone x hx)
+
+lemma leastBelow_spec (hP : 𝚺ᴬ₁-Predicate P) (h : ∃ x < b, P x) : P (leastBelow P b) := by
+  rcases isLeastBelow_leastBelow hP b with ⟨-, hy, -⟩ | ⟨-, hnone⟩
+  · exact hy
+  · obtain ⟨x, hx, hPx⟩ := h
+    exact absurd hPx (hnone x hx)
+
+instance leastBelow_definable {P : V → V → Prop} [hP : 𝚫ᴬ₁-Relation P] :
+    𝚺ᴬ₁-Function₂ (fun a b ↦ leastBelow (P a) b) := by
+  apply Bounding.HierarchySymbol.Definable.of_iff
+    (Q := fun v ↦ IsLeastBelow (P (v 1)) (v 2) (v 0))
+  · unfold IsLeastBelow
+    definability
+  · intro v
+    have hPa : 𝚺ᴬ₁-Predicate (P (v 1)) := by definability
+    constructor
+    · intro h
+      rw [h]
+      exact isLeastBelow_leastBelow hPa (v 2)
+    · intro h
+      exact h.unique (isLeastBelow_leastBelow hPa (v 2))
+
+end LeastBelow
+
 end Arithmetic
 end FFL.FirstOrder

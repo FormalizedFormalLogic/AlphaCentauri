@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutFree
+public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 
 /-!
@@ -111,9 +112,45 @@ instance pre₃_def : 𝚺ᴬ₁-Function₁[V] pre₃ via pre₃Graph := .mk fu
 instance pre₄_def : 𝚺ᴬ₁-Function₁[V] pre₄ via pre₄Graph := .mk fun v ↦ by
   simp [pre₄Graph, pre₄]
 
+instance tag_definable : 𝚺ᴬ₁-Function₁[V] tag := tag_def.to_definable
+
+instance last₁_definable : 𝚺ᴬ₁-Function₁[V] last₁ := last₁_def.to_definable
+
+instance last₂_definable : 𝚺ᴬ₁-Function₁[V] last₂ := last₂_def.to_definable
+
+instance last₃_definable : 𝚺ᴬ₁-Function₁[V] last₃ := last₃_def.to_definable
+
+instance last₄_definable : 𝚺ᴬ₁-Function₁[V] last₄ := last₄_def.to_definable
+
+instance pre₂_definable : 𝚺ᴬ₁-Function₁[V] pre₂ := pre₂_def.to_definable
+
+instance pre₃_definable : 𝚺ᴬ₁-Function₁[V] pre₃ := pre₃_def.to_definable
+
+instance pre₄_definable : 𝚺ᴬ₁-Function₁[V] pre₄ := pre₄_def.to_definable
+
+@[simp]
+lemma tag_axL (s p : V) : tag (axL s p) = 0 := by
+  simp [axL, tag, sndIdx]
+
+@[simp]
+lemma last₁_axL (s p : V) : last₁ (axL s p) = p := by
+  simp [axL, last₁, sndIdx]
+
+@[simp]
+lemma tag_verumIntro (s : V) : tag (verumIntro s) = 1 := by
+  simp [verumIntro, tag, sndIdx]
+
 @[simp]
 lemma tag_andIntro (s p q dp dq : V) : tag (andIntro s p q dp dq) = 2 := by
   simp [andIntro, tag, sndIdx]
+
+@[simp]
+lemma pre₂_andIntro (s p q dp dq : V) : pre₂ (andIntro s p q dp dq) = p := by
+  simp [andIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_andIntro (s p q dp dq : V) : pre₃ (andIntro s p q dp dq) = q := by
+  simp [andIntro, pre₃, sndIdx]
 
 @[simp]
 lemma pre₄_andIntro (s p q dp dq : V) : pre₄ (andIntro s p q dp dq) = dp := by
@@ -128,6 +165,14 @@ lemma tag_orIntro (s p q d : V) : tag (orIntro s p q d) = 3 := by
   simp [orIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_orIntro (s p q d : V) : pre₂ (orIntro s p q d) = p := by
+  simp [orIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_orIntro (s p q d : V) : pre₃ (orIntro s p q d) = q := by
+  simp [orIntro, pre₃, sndIdx]
+
+@[simp]
 lemma last₃_orIntro (s p q d : V) : last₃ (orIntro s p q d) = d := by
   simp [orIntro, last₃, sndIdx]
 
@@ -136,12 +181,24 @@ lemma tag_allIntro (s p d : V) : tag (allIntro s p d) = 4 := by
   simp [allIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_allIntro (s p d : V) : pre₂ (allIntro s p d) = p := by
+  simp [allIntro, pre₂, sndIdx]
+
+@[simp]
 lemma last₂_allIntro (s p d : V) : last₂ (allIntro s p d) = d := by
   simp [allIntro, last₂, sndIdx]
 
 @[simp]
 lemma tag_exsIntro (s p t d : V) : tag (exsIntro s p t d) = 5 := by
   simp [exsIntro, tag, sndIdx]
+
+@[simp]
+lemma pre₂_exsIntro (s p t d : V) : pre₂ (exsIntro s p t d) = p := by
+  simp [exsIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_exsIntro (s p t d : V) : pre₃ (exsIntro s p t d) = t := by
+  simp [exsIntro, pre₃, sndIdx]
 
 @[simp]
 lemma last₃_exsIntro (s p t d : V) : last₃ (exsIntro s p t d) = d := by
@@ -178,6 +235,20 @@ lemma pre₃_cutRule (s p d₁ d₂ : V) : pre₃ (cutRule s p d₁ d₂) = d₁
 @[simp]
 lemma last₃_cutRule (s p d₁ d₂ : V) : last₃ (cutRule s p d₁ d₂) = d₂ := by
   simp [cutRule, last₃, sndIdx]
+
+lemma two_mul_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * π₂ (sndIdx d) + 3 ≤ d := by
+  have hd : d ≠ 0 := by
+    rintro rfl
+    have : tag (0 : V) = 0 := by simpa [tag, sndIdx_zero] using pi₁_le_self (0 : V)
+    simp [this] at h
+  calc 2 * π₂ (sndIdx d) + 3 = 2 * π₂ (sndIdx d) + 2 + 1 := by grind
+    _ ≤ sndIdx d + 1 := by
+      gcongr
+      simpa [tag] using two_mul_add_two_le_pair h (π₂ (sndIdx d))
+    _ ≤ d := lt_iff_succ_le.mp (sndIdx_lt hd)
+
+lemma two_mul_pre₂_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * pre₂ d + 3 ≤ d :=
+  le_trans (by gcongr; exact pi₁_le_self _) (two_mul_add_three_le h)
 
 variable (L : Language) [L.Encodable] [L.LORDefinable]
 

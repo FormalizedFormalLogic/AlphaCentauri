@@ -1062,15 +1062,8 @@ theorem ReadableTruth.subst_quote_iff (hs : IsAtomLevel k Γ s)
   have ha : IsPrenexAtom k (subst ℒₒᵣ w ⌜φ.val⌝) := by
     rw [he]
     exact IsPrenexAtom.of_qqToPrenex hs hb'
-  have hv : termValVec 0 (n : V) w = matrixToVec fun i : Fin n ↦ termVal 0 w.[((i : ℕ) : V)] := by
-    apply nth_ext' (n : V) (by simp [hw.isUTerm]) (by simp)
-    intro i hi
-    rw [nth_termValVec hw.isUTerm hi]
-    obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hi
-    have hj : j < n := by exact_mod_cast hi
-    simpa using (matrixToVec_nth (fun i : Fin n ↦ termVal 0 w.[((i : ℕ) : V)]) ⟨j, hj⟩).symm
   rw [iff_atomReading ha, AtomReading.iff ha he hb' (hφ.subst hw).isUFormula,
-    PrenexSatisfied.subst hw hf hb, hv, prenexSatisfied_quote_iff]
+    PrenexSatisfied.subst hw hf hb, termValVec_eq_matrixToVec hw, prenexSatisfied_quote_iff]
 
 /-- An instance of a standard prenex formula by terms is true under an assignment exactly when the
 formula holds of the values of the terms.

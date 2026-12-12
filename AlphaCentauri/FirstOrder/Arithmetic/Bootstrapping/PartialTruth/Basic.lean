@@ -70,6 +70,15 @@ lemma termVal_numeral (e x : V) : termVal e (numeral x) = x := by
     · rw [numeral_add_two, termVal_add (Arithmetic.numeral_uterm _)
         (Arithmetic.one_semiterm (n := 0)).isUTerm, ih, termVal_one]
 
+lemma termValVec_eq_matrixToVec {k : ℕ} (hw : IsSemitermVec ℒₒᵣ (k : V) n w) :
+    termValVec e (k : V) w = matrixToVec fun i : Fin k ↦ termVal e w.[((i : ℕ) : V)] := by
+  apply nth_ext' (k : V) (by simp [hw.isUTerm]) (by simp)
+  intro i hi
+  rw [nth_termValVec hw.isUTerm hi]
+  obtain ⟨i, rfl⟩ := eq_nat_of_lt_nat hi
+  have hi' : i < k := by exact_mod_cast hi
+  simpa using (matrixToVec_nth (fun i : Fin k ↦ termVal e w.[((i : ℕ) : V)]) ⟨i, hi'⟩).symm
+
 /-! ## `𝚺ᴬ₀` satisfaction -/
 
 namespace BoundedSatisfied
@@ -238,6 +247,16 @@ lemma qqQuant_iff {Γ : Polarity} (h : IsBounded (qqQuant Γ θ)) (hθ : IsUForm
     simp [or_iff_not_imp_left]
 
 end BoundedSatisfied
+
+/-- An instance of a bounded formula by closed terms is true exactly when the formula holds of the
+values of the terms. -/
+lemma boundedTrue_subst_quote_iff {k : ℕ} {φ : ArithmeticSemisentence k}
+    (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hw : IsSemitermVec ℒₒᵣ (k : V) 0 w) :
+    BoundedTrue (subst ℒₒᵣ w ⌜φ⌝) ↔ V ⊧/(fun i ↦ termVal 0 w.[i]) φ := by
+  have hb : IsBounded (⌜φ⌝ : V) := (isBounded_quote_iff _).mpr hφ
+  have hf : IsSemiformula ℒₒᵣ (k : V) ⌜φ⌝ := by simp
+  rw [BoundedTrue, BoundedSatisfied.subst hw hf hb, termValVec_eq_matrixToVec hw,
+    boundedSatisfied_quote_iff hφ]
 
 /-! ## Prenex satisfaction -/
 

@@ -744,6 +744,71 @@ lemma IsBounded.fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) {p : V} (hp :
     rw [fvSubst_qqBex hw ht hq]
     exact IsBounded.bex (hts.termFvSubst (hw.weaken (by simp))).isUTerm (ih hq)
 
+private lemma eq_bvar_zero_and_exists_termBShift_of_termFvSubstVec_eq {n a c u : V}
+    (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) (ha : IsSemiterm ℒₒᵣ (n + 1) a)
+    (hc : IsSemiterm ℒₒᵣ (n + 1) c) (hu : IsUTerm ℒₒᵣ u)
+    (h : termFvSubstVec ℒₒᵣ 2 w (?[a, c] : V) = ?[^#0, termBShift ℒₒᵣ u]) :
+    a = ^#0 ∧ ∃ t, IsUTerm ℒₒᵣ t ∧ c = termBShift ℒₒᵣ t := by
+  rw [show (2 : V) = 0 + 1 + 1 by simp [one_add_one_eq_two],
+    termFvSubstVec_cons ha.isUTerm (by simpa using hc.isUTerm),
+    termFvSubstVec_cons hc.isUTerm (by simp), termFvSubstVec_nil] at h
+  obtain ⟨h₁, h₂⟩ := (adjoin_inj _ _ _ _).mp h
+  refine ⟨?_, exists_eq_termBShift_of_termFvSubst_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+  rcases ha.isUTerm.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
+  · simpa using h₁
+  · rw [termFvSubst_fvar] at h₁
+    split_ifs at h₁ with hx
+    · have := hw.nth hx
+      rw [h₁] at this
+      simp at this
+    · simp [qqFvar, qqBvar] at h₁
+  · rw [termFvSubst_func hf hv] at h₁
+    simp [qqFunc, qqBvar] at h₁
+
+lemma IsBounded.of_fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) {n p : V}
+    (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.fvSubst ℒₒᵣ w p)) :
+    IsBounded p := by
+  apply IsSemiformula.pi1_structural_induction
+    (P := fun n p ↦ IsBounded (Bootstrapping.fvSubst ℒₒᵣ w p) → IsBounded p)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp h
+  · definability
+  · simp
+  · simp
+  · simp
+  · simp
+  · intro n p q hp hq ihp ihq h
+    rw [fvSubst_and hp.isUFormula hq.isUFormula, IsBounded.and_iff] at h
+    exact IsBounded.and_iff.mpr ⟨ihp h.1, ihq h.2⟩
+  · intro n p q hp hq ihp ihq h
+    rw [fvSubst_or hp.isUFormula hq.isUFormula, IsBounded.or_iff] at h
+    exact IsBounded.or_iff.mpr ⟨ihp h.1, ihq h.2⟩
+  · intro n p hp ih h
+    rw [fvSubst_all hp.isUFormula] at h
+    obtain ⟨_, q, ⟨u, hu, rfl⟩, hq, he⟩ := IsBounded.of_all h
+    have hb := ih (by simp [he, hq, Arithmetic.qqNLT])
+    obtain ⟨p₁, p₂, rfl, h₁, -⟩ := exists_eq_or_of_fvSubst_eq hp.isUFormula he
+    obtain ⟨hp₁, -⟩ := IsSemiformula.or.mp hp
+    obtain ⟨v, hv, rfl, hvv⟩ := exists_eq_nrel_of_fvSubst_eq hp₁.isUFormula h₁
+    obtain ⟨a, c, rfl⟩ := eq_doubleton_of_len_eq_two.mp hv.lh.symm
+    obtain ⟨ha, hc⟩ : IsSemiterm ℒₒᵣ (n + 1) a ∧ IsSemiterm ℒₒᵣ (n + 1) c := by
+      simpa using hp₁
+    obtain ⟨rfl, t, ht, rfl⟩ :=
+      eq_bvar_zero_and_exists_termBShift_of_termFvSubstVec_eq hw ha hc hu hvv
+    exact IsBounded.ball ht (IsBounded.or_iff.mp hb).2
+  · intro n p hp ih h
+    rw [fvSubst_exs hp.isUFormula] at h
+    obtain ⟨_, q, ⟨u, hu, rfl⟩, hq, he⟩ := IsBounded.of_ex h
+    have hb := ih (by simp [he, hq, Arithmetic.qqLT])
+    obtain ⟨p₁, p₂, rfl, h₁, -⟩ := exists_eq_and_of_fvSubst_eq hp.isUFormula he
+    obtain ⟨hp₁, -⟩ := IsSemiformula.and.mp hp
+    obtain ⟨v, hv, rfl, hvv⟩ := exists_eq_rel_of_fvSubst_eq hp₁.isUFormula h₁
+    obtain ⟨a, c, rfl⟩ := eq_doubleton_of_len_eq_two.mp hv.lh.symm
+    obtain ⟨ha, hc⟩ : IsSemiterm ℒₒᵣ (n + 1) a ∧ IsSemiterm ℒₒᵣ (n + 1) c := by
+      simpa using hp₁
+    obtain ⟨rfl, t, ht, rfl⟩ :=
+      eq_bvar_zero_and_exists_termBShift_of_termFvSubstVec_eq hw ha hc hu hvv
+    exact IsBounded.bex ht (IsBounded.and_iff.mp hb).2
+
 lemma IsPrenexHierarchy.fvSubst {Γ : Polarity} {s : ℕ} (hw : IsSemitermVec ℒₒᵣ (len w) 0 w)
     {p : V} (hp : IsUFormula ℒₒᵣ p) (h : IsPrenexHierarchy Γ s p) :
     IsPrenexHierarchy Γ s (fvSubst ℒₒᵣ w p) := by

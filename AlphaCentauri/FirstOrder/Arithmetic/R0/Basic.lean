@@ -53,15 +53,16 @@ theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitel
   Theory.LocallyFinitelySatisfiable.of_eventually (fun N ↦ Fin (N + 1)) fun _ hσ ↦
     eventually_models hσ
 
+lemma provable_numeral_ne {n m : ℕ} (h : n ≠ m) : 𝗥₀ ⊢ “↑n ≠ ↑m” :=
+  complete.{0} _ _ fun W _ _ ↦ by simpa [models_iff] using numeral_ne_numeral_of_ne (M := W) h
+
 lemma not_hasFiniteModel : ¬(𝗥₀ : ArithmeticTheory).HasFiniteModel := by
   intro h
   obtain ⟨V, _, _, _, _, hV⟩ := h.exists_eq
   apply not_injective_infinite_finite fun n : ℕ ↦ (Semiterm.Operator.numeral ℒₒᵣ n).val (M := V) ![]
   intro n m hnm
   by_contra h
-  have : 𝗥₀ ⊢ “↑n ≠ ↑m” := complete.{0} _ _ fun W _ _ ↦ by
-    simpa [models_iff] using numeral_ne_numeral_of_ne (M := W) h
-  simpa [models_iff, hnm] using models_of_provable hV this
+  simpa [models_iff, hnm] using models_of_provable hV (provable_numeral_ne h)
 
 theorem not_finiteAxiomatizable : ¬FiniteAxiomatizable (𝗥₀ : ArithmeticTheory) :=
   locallyFinitelySatisfiable.not_finiteAxiomatizable not_hasFiniteModel

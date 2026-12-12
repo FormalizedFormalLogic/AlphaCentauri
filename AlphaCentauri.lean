@@ -12,6 +12,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.EmbeddingProperness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.LocalCorrectness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Sequent
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.CaseSplit

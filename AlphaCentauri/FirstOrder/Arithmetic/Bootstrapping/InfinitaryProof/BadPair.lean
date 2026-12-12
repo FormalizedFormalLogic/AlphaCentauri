@@ -55,6 +55,19 @@ lemma IsExistsBlock.succ (h : IsExistsBlock j A) : IsExistsBlock (j + 1) A := by
     · exact Or.inl h
     · exact Or.inr ⟨B, hB, rfl, ih h⟩
 
+lemma IsExistsBlock.mono {j' : ℕ} (h : IsExistsBlock j A) (hj : j ≤ j') : IsExistsBlock j' A := by
+  induction j' generalizing j A with
+  | zero =>
+    obtain rfl := Nat.le_zero.mp hj
+    exact h
+  | succ j' ih =>
+    cases j with
+    | zero => exact Or.inl h
+    | succ j =>
+      rcases h with (h | ⟨B, hB, rfl, h⟩)
+      · exact Or.inl h
+      · exact Or.inr ⟨B, hB, rfl, ih h (Nat.le_of_succ_le_succ hj)⟩
+
 lemma IsExistsBlock.nf_subst {k w : V} (h : IsExistsBlock j A) (hA : IsSemiformula ℒₒᵣ n A)
     (hw : IsSemitermVec ℒₒᵣ n k w) : IsExistsBlock j (nf (subst ℒₒᵣ w A)) := by
   induction j generalizing A n k w with

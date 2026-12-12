@@ -246,6 +246,14 @@ lemma Lt.exponent_le (ha : a ≠ 0) (h : Lt a b) :
   · exact Or.inl h
   · exact Or.inr h
 
+lemma lt_iterate_oadd (h : Lt a b) :
+    ∀ i : ℕ, Lt ((fun x ↦ oadd x 1 0)^[i] a) ((fun x ↦ oadd x 1 0)^[i] b)
+  | 0 => h
+  | i + 1 => by
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
+      lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
+    exact Or.inl (lt_iterate_oadd h i)
+
 end lt
 
 section normalForm
@@ -344,6 +352,12 @@ lemma NF.snd (h : NF c) : NF (tail c) := by
 lemma nf_one : NF (oadd 0 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
 
 lemma nf_omega : NF (oadd (oadd 0 1 0) 1 0 : V) := by simp [nf_oadd_iff, nf_zero]
+
+lemma nf_iterate_oadd (h : NF a) : ∀ i : ℕ, NF ((fun x ↦ oadd x 1 0)^[i] a)
+  | 0 => h
+  | i + 1 => by
+    rw [Function.iterate_succ_apply']
+    exact nf_oadd_iff.mpr ⟨nf_iterate_oadd h i, nf_zero, Or.inl rfl⟩
 
 end normalForm
 

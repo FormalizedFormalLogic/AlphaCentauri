@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 /-!
 # Transfinite induction along ordinal notations in models of `𝗜𝚺 n`
@@ -17,6 +17,21 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 namespace OrdinalNotation
 
 variable {P : V → Prop} {γ k : V} {m n : ℕ}
+
+lemma quote_omegaTower (c : ℕ) (a : ONote) :
+    (⌜ONote.omegaTower c a⌝ : V) = (fun x ↦ oadd x 1 0)^[c] ⌜a⌝ := by
+  induction c with
+  | zero => rfl
+  | succ c ih => simp [ONote.omegaTower_succ, Function.iterate_succ_apply', ih]
+
+lemma quote_omegaTower_one (c : ℕ) :
+    (⌜ONote.omegaTower c 1⌝ : V) = (fun x ↦ oadd x 1 0)^[c] (oadd 0 1 0) := by
+  rw [quote_omegaTower, show (1 : ONote) = ONote.oadd 0 1 0 from rfl, quote_oadd]
+  simp
+
+lemma nf_quote_omegaTower_one (c : ℕ) : NF (⌜ONote.omegaTower c 1⌝ : V) := by
+  rw [quote_omegaTower_one]
+  exact nf_iterate_oadd nf_one c
 
 /-- `P` is progressive: it holds at `γ` whenever `γ = 0` or `P` holds at every member of the
 fundamental sequence of `γ`. -/

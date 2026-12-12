@@ -83,9 +83,6 @@ declaration:
   OpenPredicate.openInduction_iff_integerPart:
     forgive:
       - OpenPredicate.openInduction_iff_integerPart
-  FFL.FirstOrder.Arithmetic.ISigma.uniformReflection_of_fastGrowingTotal:
-    forgive:
-      - FFL.FirstOrder.Arithmetic.ISigma.uniformReflection_of_fastGrowingTotal
   FFL.FirstOrder.Arithmetic.ISigma1.uniformReflection_of_fastGrowingTotal:
     forgive:
       - FFL.FirstOrder.Arithmetic.ISigma1.uniformReflection_of_fastGrowingTotal
@@ -93,7 +90,6 @@ declaration:
   # Declarations that inherit the debt of an unproved statement.
   FFL.FirstOrder.Arithmetic.ISigma.uniformReflection_equiv_fastGrowingTotal:
     forgive:
-      - FFL.FirstOrder.Arithmetic.ISigma.uniformReflection_of_fastGrowingTotal
       - FFL.FirstOrder.Arithmetic.ISigma1.uniformReflection_of_fastGrowingTotal
   FFL.FirstOrder.not_provable_fermatLastTheorem_IOpen:
     forgive:

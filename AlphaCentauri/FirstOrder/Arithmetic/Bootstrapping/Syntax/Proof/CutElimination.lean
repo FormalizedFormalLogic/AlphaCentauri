@@ -16,12 +16,12 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL.FirstOrder.Bounding (HierarchySymbol)
-
-section Inversion
 open PeanoMinus ISigma0 ISigma1 InternalMeasures
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 variable {L : Language} [L.Encodable] [L.LORDefinable]
+
+section Inversion
 
 /-- The external-variable shift is injective on term codes. -/
 lemma termShift_inj {t u : V} (ht : IsUTerm L t) (hu : IsUTerm L u)
@@ -144,14 +144,17 @@ lemma le_of_fstIdx_eq_insert {d x s : V} (h : fstIdx d = insert x s) : s ≤ d :
 private lemma le_of_mem_fstIdx {x d : V} (h : x ∈ fstIdx d) : x ≤ d :=
   le_trans (le_of_lt (lt_of_mem h)) (fstIdx_le_self d)
 
+/-- A code in the end-sequent of a proper subderivation is bounded by the derivation. -/
+private lemma le_of_mem_fstIdx_of_lt {x d₀ d : V} (hx : x ∈ fstIdx d₀) (hd₀ : d₀ < d) : x ≤ d :=
+  (le_of_mem_fstIdx hx).trans hd₀.le
+
 /-- The formulas and the context of a conjunction inversion are bounded by the derivation. -/
 private lemma and_bounds {p q c s d : V} (hc : c = p ∨ c = q)
     (h : fstIdx d = insert (p ^⋏ q) s) : p ≤ d ∧ q ≤ d ∧ c ≤ d ∧ s ≤ d := by
   have hb : p ^⋏ q ≤ d := le_of_mem_fstIdx (by rw [h]; simp)
   have hp : p ≤ d := le_trans (le_of_lt (by simp)) hb
   have hq : q ≤ d := le_trans (le_of_lt (by simp)) hb
-  refine ⟨hp, hq, ?_, le_of_fstIdx_eq_insert h⟩
-  rcases hc with rfl | rfl <;> assumption
+  exact ⟨hp, hq, by rcases hc with rfl | rfl <;> assumption, le_of_fstIdx_eq_insert h⟩
 
 /-- The formulas and the context of a disjunction inversion are bounded by the derivation. -/
 private lemma or_bounds {p q s d : V} (h : fstIdx d = insert (p ^⋎ q) s) :
@@ -191,8 +194,194 @@ private lemma wk_invert {x s d₀ : V} {Φ : V → V} (hΦ : ∀ a b : V, a ⊆ 
     RankedDerivable (∅ : Theory L) r (Φ s) := by
   by_cases hmem : x ∈ fstIdx d₀
   · exact .wk hF (hΦ _ _ (bitRemove_subset_of_subset_insert hsub)) (ih hmem)
-  · refine .wk hF (subset_trans (fun y hy ↦ ?_) hs) ⟨d₀, rfl, hd₀⟩
-    exact mem_of_mem_insert_of_ne (hsub hy) (by rintro rfl; exact hmem hy)
+  · exact .wk hF (subset_trans (fun y hy ↦
+      mem_of_mem_insert_of_ne (hsub hy) (by rintro rfl; exact hmem hy)) hs) ⟨d₀, rfl, hd₀⟩
+
+namespace RankedDerivable
+
+variable (L) in
+/-- `⊥` can be deleted from the end-sequent of every derivation of cut rank at most `r` coded
+below `d`. -/
+private def DeletesFalsumBelow (r d : V) : Prop :=
+  ∀ d₀ < d, ∀ s₀ : V, RankedDerivationOf (∅ : Theory L) r d₀ (insert ^⊥ s₀) →
+    RankedDerivable (∅ : Theory L) r s₀
+
+section DeleteFalsum
+
+variable {s : V}
+
+private lemma falsum_axL {x : V} (hfs : IsFormulaSet L (insert ^⊥ s)) (hx : x ∈ insert ^⊥ s)
+    (hnx : neg L x ∈ insert ^⊥ s) : RankedDerivable (∅ : Theory L) r s := by
+  have hsF : IsFormulaSet L s := fun y hy ↦ hfs y (by simp [hy])
+  rcases axL_cases (hfs x hx).isUFormula (by rw [neg_falsum]; simp [qqVerum, qqFalsum]) hx
+    hnx with h | ⟨h₁, h₂⟩
+  · rw [neg_falsum] at h
+    exact .verum hsF h
+  · exact .em hsF x h₁ h₂
+
+private lemma falsum_and {a b dp dq : V}
+    (ih : DeletesFalsumBelow L r (andIntro (insert ^⊥ s) a b dp dq)) (hab : a ^⋏ b ∈ insert ^⊥ s)
+    (hdp : RankedDerivationOf (∅ : Theory L) r dp (insert a (insert ^⊥ s)))
+    (hdq : RankedDerivationOf (∅ : Theory L) r dq (insert b (insert ^⊥ s))) :
+    RankedDerivable (∅ : Theory L) r s := by
+  rw [insert_comm] at hdp hdq
+  exact .and_m (mem_of_mem_insert_of_ne hab (by simp [qqAnd, qqFalsum]))
+    (ih dp (dp_lt_andIntro _ _ _ _ _) _ hdp) (ih dq (dq_lt_andIntro _ _ _ _ _) _ hdq)
+
+private lemma falsum_or {a b d₀ : V}
+    (ih : DeletesFalsumBelow L r (orIntro (insert ^⊥ s) a b d₀)) (hab : a ^⋎ b ∈ insert ^⊥ s)
+    (hd₀ : RankedDerivationOf (∅ : Theory L) r d₀ (insert a (insert b (insert ^⊥ s)))) :
+    RankedDerivable (∅ : Theory L) r s := by
+  rw [insert_comm b, insert_comm a] at hd₀
+  exact .or_m (mem_of_mem_insert_of_ne hab (by simp [qqOr, qqFalsum]))
+    (ih d₀ (d_lt_orIntro _ _ _ _) _ hd₀)
+
+private lemma falsum_all {a d₀ : V} (ih : DeletesFalsumBelow L r (allIntro (insert ^⊥ s) a d₀))
+    (ha : ^∀ a ∈ insert ^⊥ s)
+    (hd₀ : RankedDerivationOf (∅ : Theory L) r d₀ (insert (free L a) (setShift L (insert ^⊥ s)))) :
+    RankedDerivable (∅ : Theory L) r s := by
+  rw [mem_setShift_insert, shift_falsum, insert_comm] at hd₀
+  exact .all_m (mem_of_mem_insert_of_ne ha (by simp [qqAll, qqFalsum]))
+    (ih d₀ (s_lt_allIntro _ _ _) _ hd₀)
+
+private lemma falsum_exs {a t d₀ : V}
+    (ih : DeletesFalsumBelow L r (exsIntro (insert ^⊥ s) a t d₀)) (ha : ^∃ a ∈ insert ^⊥ s)
+    (ht : IsTerm L t)
+    (hd₀ : RankedDerivationOf (∅ : Theory L) r d₀ (insert (substs1 L t a) (insert ^⊥ s))) :
+    RankedDerivable (∅ : Theory L) r s := by
+  rw [insert_comm] at hd₀
+  exact .ex_m (mem_of_mem_insert_of_ne ha (by simp [qqExs, qqFalsum])) ht
+    (ih d₀ (d_lt_exsIntro _ _ _ _) _ hd₀)
+
+private lemma falsum_wk {d₀ : V} (ih : DeletesFalsumBelow L r (wkRule (insert ^⊥ s) d₀))
+    (hsF : IsFormulaSet L s) (hsub : fstIdx d₀ ⊆ insert ^⊥ s)
+    (hd₀ : RankedDerivation (∅ : Theory L) r d₀) : RankedDerivable (∅ : Theory L) r s := by
+  apply wk_invert (Φ := id) (fun _ _ h ↦ h) (subset_refl s) hsF hsub hd₀
+  intro hf
+  exact ih d₀ (d_lt_wkRule _ _) _ ⟨(insert_remove hf).symm, hd₀⟩
+
+private lemma falsum_shift {d₀ : V} (ih : DeletesFalsumBelow L r (shiftRule (insert ^⊥ s) d₀))
+    (hsF : IsFormulaSet L s) (hsh : insert ^⊥ s = setShift L (fstIdx d₀))
+    (hd₀ : RankedDerivation (∅ : Theory L) r d₀) : RankedDerivable (∅ : Theory L) r s := by
+  have hΔ := hd₀.isFormulaSet
+  obtain ⟨x, hx, hxe⟩ :=
+    mem_setShift_iff.mp (show (^⊥ : V) ∈ setShift L (fstIdx d₀) by rw [← hsh]; simp)
+  obtain rfl : x = ^⊥ := shift_inj (hΔ x hx).isUFormula (by simp) (by rw [← hxe, shift_falsum])
+  have h :=
+    (ih d₀ (d_lt_shiftRule _ _) (bitRemove ^⊥ (fstIdx d₀)) ⟨(insert_remove hx).symm, hd₀⟩).shift_m
+  apply RankedDerivable.wk hsF _ h
+  rw [setShift_bitRemove hΔ (by simp), shift_falsum, ← hsh]
+  exact bitRemove_subset_of_subset_insert (subset_refl _)
+
+private lemma falsum_cut {e d₁ d₂ : V} (ih : DeletesFalsumBelow L r (cutRule (insert ^⊥ s) e d₁ d₂))
+    (he : formulaComplexity L e < r)
+    (hd₁ : RankedDerivationOf (∅ : Theory L) r d₁ (insert e (insert ^⊥ s)))
+    (hd₂ : RankedDerivationOf (∅ : Theory L) r d₂ (insert (neg L e) (insert ^⊥ s))) :
+    RankedDerivable (∅ : Theory L) r s := by
+  rw [insert_comm] at hd₁ hd₂
+  exact .cut he (ih d₁ (d₁_lt_cutRule _ _ _ _) _ hd₁) (ih d₂ (d₂_lt_cutRule _ _ _ _) _ hd₂)
+
+end DeleteFalsum
+
+/-- Deleting `⊥` from the end-sequent of a derivation code bounding the rest of it. -/
+private lemma of_insert_falsum_aux (r : V) :
+    ∀ d : V, ∀ s ≤ d, RankedDerivationOf (∅ : Theory L) r d (insert ^⊥ s) →
+      RankedDerivable (∅ : Theory L) r s := by
+  have hP : 𝚺ᴬ₁-Predicate fun d : V ↦ ∀ s ≤ d,
+      RankedDerivationOf (∅ : Theory L) r d (insert ^⊥ s) →
+      RankedDerivable (∅ : Theory L) r s := by
+    definability
+  intro d
+  refine ISigma1.order_induction 𝚺 hP ?_ d
+  intro d ih
+  have ih' : DeletesFalsumBelow L r d := by
+    intro d₀ hd₀ s₀ h
+    exact ih d₀ hd₀ s₀ (le_of_fstIdx_eq_insert h.1) h
+  rintro s - ⟨hd1, hd2⟩
+  have hfs : IsFormulaSet L (insert ^⊥ s) := hd1 ▸ hd2.isFormulaSet
+  have hsF : IsFormulaSet L s := fun x hx ↦ hfs x (by simp [hx])
+  rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
+    ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
+    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
+    ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
+    ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+  <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
+    fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
+    fstIdx_axm] at hd1 <;> subst hd1
+  · exact falsum_axL hfs hx hnx
+  · exact .verum hsF (mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqFalsum]))
+  · exact falsum_and ih' hab hdp hdq
+  · exact falsum_or ih' hab hd₀
+  · exact falsum_all ih' ha hd₀
+  · exact falsum_exs ih' ha ht hd₀
+  · exact falsum_wk ih' hsF hsub hd₀
+  · exact falsum_shift ih' hsF hsh hd₀
+  · exact falsum_cut ih' he hd₁ hd₂
+  · exact absurd hT (not_mem_empty_Δ₁Class x)
+
+/-- Deleting `⊥` from a sequent derivable with cut rank at most `r` over the empty theory leaves
+it derivable with cut rank at most `r`. -/
+lemma of_insert_falsum {s : V} (h : RankedDerivable (∅ : Theory L) r (insert ^⊥ s)) :
+    RankedDerivable (∅ : Theory L) r s := by
+  obtain ⟨d, hd⟩ := h
+  exact of_insert_falsum_aux r d s (le_of_fstIdx_eq_insert hd.1) hd
+
+
+/-- The empty theory has no axioms, so in particular none that is not a sentence. -/
+private lemma isSentence_of_mem_empty (p : V) (hp : p ∈ (∅ : Theory L).Δ₁Class) :
+    L.IsSentence p :=
+  absurd hp (not_mem_empty_Δ₁Class p)
+
+/-- From the free instance of `p` beside the shifted sequent, the instance of `p` at a term beside
+the sequent itself. -/
+lemma substs1_of_free {t p s : V} (ht : IsTerm L t) (hp : IsSemiformula L 1 p)
+    (hs : IsFormulaSet L s)
+    (h : RankedDerivable (∅ : Theory L) r (insert (free L p) (setShift L s))) :
+    RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
+  obtain ⟨ι, hιl, hι⟩ := sigmaOne_skolem_vec (R := fun x y : V ↦ y = ^&x) (by definability)
+    (l := p + s) (fun x _ ↦ ⟨_, rfl⟩)
+  have hιc : IsSemitermVec L (len ι) 0 ι := IsSemitermVec.iff.mpr ⟨rfl, fun i hi ↦ by
+    rw [hι i (by rwa [hιl] at hi)]
+    simp⟩
+  have hu : IsSemitermVec L (len (t ∷ ι)) 0 (t ∷ ι) := by simp [hιc, ht]
+  have h₀ : termFvSubst L (t ∷ ι) ^&0 = t := by simp
+  have h₁ : ∀ x < p + s, x < len ι ∧ ι.[x] = termFvSubst L (t ∷ ι) ^&(x + 1) := by
+    intro x hx
+    have hx' : x < len ι := by rwa [hιl]
+    exact ⟨hx', by simp [hx']⟩
+  have h₂ : ∀ x < p + s, x < len ι ∧ ι.[x] = ^&x := fun x hx ↦ ⟨by rwa [hιl], hι x hx⟩
+  have := rewrite isSentence_of_mem_empty hu h
+  rwa [fvSubstImage_insert, free,
+    fvSubst_substs1 hu (by simp : IsSemiterm L 0 (^&0 : V)) hp.shift, h₀,
+    fvSubst_shift h₁ hp (by simp), fvSubst_eq_self h₂ hp (by simp),
+    fvSubstImage_setShift h₁ hs (by simp), fvSubstImage_eq_self h₂ hs (by simp)] at this
+
+/-- From the instance of `p` at a free variable `^&M` above the codes of `p` and of the sequent,
+the instance of the shift of `p` at a term beside the shifted sequent. -/
+lemma shift_substs1_of_fvar {M t p s : V} (ht : IsTerm L t) (hp : IsSemiformula L 1 p)
+    (hpM : p ≤ M) (hs : IsFormulaSet L s) (hsM : s ≤ M)
+    (h : RankedDerivable (∅ : Theory L) r (insert (substs1 L ^&M p) s)) :
+    RankedDerivable (∅ : Theory L) r (insert (substs1 L t (shift L p)) (setShift L s)) := by
+  obtain ⟨w, hwl, hw⟩ := sigmaOne_skolem_vec
+    (R := fun x y : V ↦ (x < M → y = ^&(x + 1)) ∧ (M ≤ x → y = t)) (by definability)
+    (l := M + 1) (fun x _ ↦ by
+      by_cases hx : x < M
+      · exact ⟨^&(x + 1), fun _ ↦ rfl, fun h ↦ absurd hx (not_lt.mpr h)⟩
+      · exact ⟨t, fun h ↦ absurd h hx, fun _ ↦ rfl⟩)
+  have hM : M < len w := by simp [hwl]
+  have hw₁ : ∀ x < M, w.[x] = ^&(x + 1) := fun x hx ↦ (hw x (lt_trans hx (by simp))).1 hx
+  have hwc : IsSemitermVec L (len w) 0 w := IsSemitermVec.iff.mpr ⟨rfl, fun i hi ↦ by
+    rcases lt_or_ge i M with hiM | hiM
+    · rw [hw₁ i hiM]
+      simp
+    · rw [(hw i (by rwa [hwl] at hi)).2 hiM]
+      exact ht⟩
+  have := rewrite isSentence_of_mem_empty hwc h
+  rwa [fvSubstImage_insert, fvSubst_substs1 hwc (by simp : IsSemiterm L 0 (^&M : V)) hp,
+    termFvSubst_fvar, ite_eq_left hM, (hw M (by simp)).2 le_rfl, fvSubst_eq_shift hM hw₁ hp hpM,
+    fvSubstImage_eq_setShift hM hw₁ hs hsM] at this
+
+end RankedDerivable
 
 namespace RankedDerivation
 
@@ -203,7 +392,7 @@ private def InvertsAndBelow (r d : V) : Prop :=
     RankedDerivationOf (∅ : Theory L) r d₀ (insert (p ^⋏ q) s) →
     RankedDerivable (∅ : Theory L) r (insert c s)
 
-section invertAnd
+section InvertAnd
 
 variable {p q c s : V}
 
@@ -311,7 +500,7 @@ private lemma inversion_and_cut {e d₁ d₂ : V} (hc : c = p ∨ c = q)
   rw [insert_comm] at h₁ h₂
   exact .cut he h₁ h₂
 
-end invertAnd
+end InvertAnd
 
 /-- The `𝚺ᴬ₁` form of the conjunction inversion: every piece of data is bounded by the
 derivation it is read off. -/
@@ -358,7 +547,7 @@ private lemma inversion_and_aux (r : V) :
 containing `p ^⋏ q` yields, for either conjunct `c`, a derivation of cut rank at most `r` of the
 sequent with `c` in place of `p ^⋏ q`.
 - [Bus98, Ch. I §2.4] -/
-theorem inversion_and {p q c s d : V} (hc : c = p ∨ c = q)
+lemma inversion_and {p q c s d : V} (hc : c = p ∨ c = q)
     (hd : RankedDerivationOf (∅ : Theory L) r d (insert (p ^⋏ q) s)) :
     RankedDerivable (∅ : Theory L) r (insert c s) := by
   obtain ⟨b₁, b₂, b₃, b₄⟩ := and_bounds hc hd.1
@@ -370,7 +559,7 @@ private def InvertsOrBelow (r d : V) : Prop :=
   ∀ d₀ < d, ∀ p q s : V, RankedDerivationOf (∅ : Theory L) r d₀ (insert (p ^⋎ q) s) →
     RankedDerivable (∅ : Theory L) r (insert p (insert q s))
 
-section invertOr
+section InvertOr
 
 variable {p q s : V}
 
@@ -473,7 +662,7 @@ private lemma inversion_or_cut {e d₁ d₂ : V}
   rw [insert_pair_comm] at h₁ h₂
   exact .cut he h₁ h₂
 
-end invertOr
+end InvertOr
 
 /-- The `𝚺ᴬ₁` form of the disjunction inversion: every piece of data is bounded by the
 derivation it is read off. -/
@@ -519,143 +708,11 @@ private lemma inversion_or_aux (r : V) :
 containing `p ^⋎ q` yields a derivation of cut rank at most `r` of the sequent with both
 disjuncts in place of `p ^⋎ q`.
 - [Bus98, Ch. I §2.4] -/
-theorem inversion_or {p q s d : V}
+lemma inversion_or {p q s d : V}
     (hd : RankedDerivationOf (∅ : Theory L) r d (insert (p ^⋎ q) s)) :
     RankedDerivable (∅ : Theory L) r (insert p (insert q s)) := by
   obtain ⟨b₁, b₂, b₃⟩ := or_bounds hd.1
   exact inversion_or_aux r d _ b₁ _ b₂ _ b₃ hd
-
-end RankedDerivation
-
-namespace RankedDerivable
-
-variable (L) in
-/-- `⊥` can be deleted from the end-sequent of every derivation of cut rank at most `r` coded
-below `d`. -/
-private def DeletesFalsumBelow (r d : V) : Prop :=
-  ∀ d₀ < d, ∀ s₀ : V, RankedDerivationOf (∅ : Theory L) r d₀ (insert ^⊥ s₀) →
-    RankedDerivable (∅ : Theory L) r s₀
-
-section deleteFalsum
-
-variable {s : V}
-
-private lemma falsum_axL {x : V} (hfs : IsFormulaSet L (insert ^⊥ s)) (hx : x ∈ insert ^⊥ s)
-    (hnx : neg L x ∈ insert ^⊥ s) : RankedDerivable (∅ : Theory L) r s := by
-  have hsF : IsFormulaSet L s := fun y hy ↦ hfs y (by simp [hy])
-  rcases axL_cases (hfs x hx).isUFormula (by rw [neg_falsum]; simp [qqVerum, qqFalsum]) hx
-    hnx with h | ⟨h₁, h₂⟩
-  · rw [neg_falsum] at h
-    exact .verum hsF h
-  · exact .em hsF x h₁ h₂
-
-private lemma falsum_and {a b dp dq : V}
-    (ih : DeletesFalsumBelow L r (andIntro (insert ^⊥ s) a b dp dq)) (hab : a ^⋏ b ∈ insert ^⊥ s)
-    (hdp : RankedDerivationOf (∅ : Theory L) r dp (insert a (insert ^⊥ s)))
-    (hdq : RankedDerivationOf (∅ : Theory L) r dq (insert b (insert ^⊥ s))) :
-    RankedDerivable (∅ : Theory L) r s := by
-  rw [insert_comm] at hdp hdq
-  exact .and_m (mem_of_mem_insert_of_ne hab (by simp [qqAnd, qqFalsum]))
-    (ih dp (dp_lt_andIntro _ _ _ _ _) _ hdp) (ih dq (dq_lt_andIntro _ _ _ _ _) _ hdq)
-
-private lemma falsum_or {a b d₀ : V}
-    (ih : DeletesFalsumBelow L r (orIntro (insert ^⊥ s) a b d₀)) (hab : a ^⋎ b ∈ insert ^⊥ s)
-    (hd₀ : RankedDerivationOf (∅ : Theory L) r d₀ (insert a (insert b (insert ^⊥ s)))) :
-    RankedDerivable (∅ : Theory L) r s := by
-  rw [insert_comm b, insert_comm a] at hd₀
-  exact .or_m (mem_of_mem_insert_of_ne hab (by simp [qqOr, qqFalsum]))
-    (ih d₀ (d_lt_orIntro _ _ _ _) _ hd₀)
-
-private lemma falsum_all {a d₀ : V} (ih : DeletesFalsumBelow L r (allIntro (insert ^⊥ s) a d₀))
-    (ha : ^∀ a ∈ insert ^⊥ s)
-    (hd₀ : RankedDerivationOf (∅ : Theory L) r d₀ (insert (free L a) (setShift L (insert ^⊥ s)))) :
-    RankedDerivable (∅ : Theory L) r s := by
-  rw [mem_setShift_insert, shift_falsum, insert_comm] at hd₀
-  exact .all_m (mem_of_mem_insert_of_ne ha (by simp [qqAll, qqFalsum]))
-    (ih d₀ (s_lt_allIntro _ _ _) _ hd₀)
-
-private lemma falsum_exs {a t d₀ : V}
-    (ih : DeletesFalsumBelow L r (exsIntro (insert ^⊥ s) a t d₀)) (ha : ^∃ a ∈ insert ^⊥ s)
-    (ht : IsTerm L t)
-    (hd₀ : RankedDerivationOf (∅ : Theory L) r d₀ (insert (substs1 L t a) (insert ^⊥ s))) :
-    RankedDerivable (∅ : Theory L) r s := by
-  rw [insert_comm] at hd₀
-  exact .ex_m (mem_of_mem_insert_of_ne ha (by simp [qqExs, qqFalsum])) ht
-    (ih d₀ (d_lt_exsIntro _ _ _ _) _ hd₀)
-
-private lemma falsum_wk {d₀ : V} (ih : DeletesFalsumBelow L r (wkRule (insert ^⊥ s) d₀))
-    (hsF : IsFormulaSet L s) (hsub : fstIdx d₀ ⊆ insert ^⊥ s)
-    (hd₀ : RankedDerivation (∅ : Theory L) r d₀) : RankedDerivable (∅ : Theory L) r s := by
-  apply wk_invert (Φ := id) (fun _ _ h ↦ h) (subset_refl s) hsF hsub hd₀
-  intro hf
-  exact ih d₀ (d_lt_wkRule _ _) _ ⟨(insert_remove hf).symm, hd₀⟩
-
-private lemma falsum_shift {d₀ : V} (ih : DeletesFalsumBelow L r (shiftRule (insert ^⊥ s) d₀))
-    (hsF : IsFormulaSet L s) (hsh : insert ^⊥ s = setShift L (fstIdx d₀))
-    (hd₀ : RankedDerivation (∅ : Theory L) r d₀) : RankedDerivable (∅ : Theory L) r s := by
-  have hΔ := hd₀.isFormulaSet
-  obtain ⟨x, hx, hxe⟩ :=
-    mem_setShift_iff.mp (show (^⊥ : V) ∈ setShift L (fstIdx d₀) by rw [← hsh]; simp)
-  obtain rfl : x = ^⊥ := shift_inj (hΔ x hx).isUFormula (by simp) (by rw [← hxe, shift_falsum])
-  refine .wk hsF ?_
-    (ih d₀ (d_lt_shiftRule _ _) (bitRemove ^⊥ (fstIdx d₀)) ⟨(insert_remove hx).symm, hd₀⟩).shift_m
-  rw [setShift_bitRemove hΔ (by simp), shift_falsum, ← hsh]
-  exact bitRemove_subset_of_subset_insert (subset_refl _)
-
-private lemma falsum_cut {e d₁ d₂ : V} (ih : DeletesFalsumBelow L r (cutRule (insert ^⊥ s) e d₁ d₂))
-    (he : formulaComplexity L e < r)
-    (hd₁ : RankedDerivationOf (∅ : Theory L) r d₁ (insert e (insert ^⊥ s)))
-    (hd₂ : RankedDerivationOf (∅ : Theory L) r d₂ (insert (neg L e) (insert ^⊥ s))) :
-    RankedDerivable (∅ : Theory L) r s := by
-  rw [insert_comm] at hd₁ hd₂
-  exact .cut he (ih d₁ (d₁_lt_cutRule _ _ _ _) _ hd₁) (ih d₂ (d₂_lt_cutRule _ _ _ _) _ hd₂)
-
-end deleteFalsum
-
-/-- Deleting `⊥` from the end-sequent of a derivation code bounding the rest of it. -/
-private lemma of_insert_falsum_aux (r : V) :
-    ∀ d : V, ∀ s ≤ d, RankedDerivationOf (∅ : Theory L) r d (insert ^⊥ s) →
-      RankedDerivable (∅ : Theory L) r s := by
-  have hP : 𝚺ᴬ₁-Predicate fun d : V ↦ ∀ s ≤ d,
-      RankedDerivationOf (∅ : Theory L) r d (insert ^⊥ s) →
-      RankedDerivable (∅ : Theory L) r s := by
-    definability
-  intro d
-  refine ISigma1.order_induction 𝚺 hP ?_ d
-  intro d ih
-  have ih' : DeletesFalsumBelow L r d := by
-    intro d₀ hd₀ s₀ h
-    exact ih d₀ hd₀ s₀ (le_of_fstIdx_eq_insert h.1) h
-  rintro s - ⟨hd1, hd2⟩
-  have hfs : IsFormulaSet L (insert ^⊥ s) := hd1 ▸ hd2.isFormulaSet
-  have hsF : IsFormulaSet L s := fun x hx ↦ hfs x (by simp [hx])
-  rcases hd2.case.2 with (⟨Γ, x, rfl, hx, hnx⟩ | ⟨Γ, rfl, hv⟩ |
-    ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
-    ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
-    ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-    ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
-  <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
-    fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
-    fstIdx_axm] at hd1 <;> subst hd1
-  · exact falsum_axL hfs hx hnx
-  · exact .verum hsF (mem_of_mem_insert_of_ne hv (by simp [qqVerum, qqFalsum]))
-  · exact falsum_and ih' hab hdp hdq
-  · exact falsum_or ih' hab hd₀
-  · exact falsum_all ih' ha hd₀
-  · exact falsum_exs ih' ha ht hd₀
-  · exact falsum_wk ih' hsF hsub hd₀
-  · exact falsum_shift ih' hsF hsh hd₀
-  · exact falsum_cut ih' he hd₁ hd₂
-  · exact absurd hT (not_mem_empty_Δ₁Class x)
-
-/-- Deleting `⊥` from a sequent derivable with cut rank at most `r` over the empty theory leaves
-it derivable with cut rank at most `r`. -/
-theorem of_insert_falsum {s : V} (h : RankedDerivable (∅ : Theory L) r (insert ^⊥ s)) :
-    RankedDerivable (∅ : Theory L) r s := by
-  obtain ⟨d, hd⟩ := h
-  exact of_insert_falsum_aux r d s (le_of_fstIdx_eq_insert hd.1) hd
-
-end RankedDerivable
 
 /-- The body and the rest of an end-sequent containing a universal formula are bounded by the
 proof code. -/
@@ -665,66 +722,6 @@ private lemma all_bounds {d p s : V} (h : fstIdx d = insert (^∀ p) s) : p ≤ 
     le_of_fstIdx_eq_insert h⟩
 
 /-! ### Universal inversion -/
-
-/-- The empty theory has no axioms, so in particular none that is not a sentence. -/
-private lemma isSentence_of_mem_empty (p : V) (hp : p ∈ (∅ : Theory L).Δ₁Class) :
-    L.IsSentence p :=
-  absurd hp (not_mem_empty_Δ₁Class p)
-
-namespace RankedDerivable
-
-/-- From the free instance of `p` beside the shifted sequent, the instance of `p` at a term beside
-the sequent itself. -/
-lemma substs1_of_free {t p s : V} (ht : IsTerm L t) (hp : IsSemiformula L 1 p)
-    (hs : IsFormulaSet L s)
-    (h : RankedDerivable (∅ : Theory L) r (insert (free L p) (setShift L s))) :
-    RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) := by
-  obtain ⟨ι, hιl, hι⟩ := sigmaOne_skolem_vec (R := fun x y : V ↦ y = ^&x) (by definability)
-    (l := p + s) (fun x _ ↦ ⟨_, rfl⟩)
-  have hιc : IsSemitermVec L (len ι) 0 ι := IsSemitermVec.iff.mpr ⟨rfl, fun i hi ↦ by
-    rw [hι i (by rwa [hιl] at hi)]
-    simp⟩
-  have hu : IsSemitermVec L (len (t ∷ ι)) 0 (t ∷ ι) := by simp [hιc, ht]
-  have h₀ : termFvSubst L (t ∷ ι) ^&0 = t := by simp
-  have h₁ : ∀ x < p + s, x < len ι ∧ ι.[x] = termFvSubst L (t ∷ ι) ^&(x + 1) := by
-    intro x hx
-    have hx' : x < len ι := by rwa [hιl]
-    exact ⟨hx', by simp [hx']⟩
-  have h₂ : ∀ x < p + s, x < len ι ∧ ι.[x] = ^&x := fun x hx ↦ ⟨by rwa [hιl], hι x hx⟩
-  have := rewrite isSentence_of_mem_empty hu h
-  rwa [fvSubstImage_insert, free,
-    fvSubst_substs1 hu (by simp : IsSemiterm L 0 (^&0 : V)) hp.shift, h₀,
-    fvSubst_shift h₁ hp (by simp), fvSubst_eq_self h₂ hp (by simp),
-    fvSubstImage_setShift h₁ hs (by simp), fvSubstImage_eq_self h₂ hs (by simp)] at this
-
-/-- From the instance of `p` at a free variable `^&M` above the codes of `p` and of the sequent,
-the instance of the shift of `p` at a term beside the shifted sequent. -/
-lemma shift_substs1_of_fvar {M t p s : V} (ht : IsTerm L t) (hp : IsSemiformula L 1 p)
-    (hpM : p ≤ M) (hs : IsFormulaSet L s) (hsM : s ≤ M)
-    (h : RankedDerivable (∅ : Theory L) r (insert (substs1 L ^&M p) s)) :
-    RankedDerivable (∅ : Theory L) r (insert (substs1 L t (shift L p)) (setShift L s)) := by
-  obtain ⟨w, hwl, hw⟩ := sigmaOne_skolem_vec
-    (R := fun x y : V ↦ (x < M → y = ^&(x + 1)) ∧ (M ≤ x → y = t)) (by definability)
-    (l := M + 1) (fun x _ ↦ by
-      by_cases hx : x < M
-      · exact ⟨^&(x + 1), fun _ ↦ rfl, fun h ↦ absurd hx (not_lt.mpr h)⟩
-      · exact ⟨t, fun h ↦ absurd h hx, fun _ ↦ rfl⟩)
-  have hM : M < len w := by simp [hwl]
-  have hw₁ : ∀ x < M, w.[x] = ^&(x + 1) := fun x hx ↦ (hw x (lt_trans hx (by simp))).1 hx
-  have hwc : IsSemitermVec L (len w) 0 w := IsSemitermVec.iff.mpr ⟨rfl, fun i hi ↦ by
-    rcases lt_or_ge i M with hiM | hiM
-    · rw [hw₁ i hiM]
-      simp
-    · rw [(hw i (by rwa [hwl] at hi)).2 hiM]
-      exact ht⟩
-  have := rewrite isSentence_of_mem_empty hwc h
-  rwa [fvSubstImage_insert, fvSubst_substs1 hwc (by simp : IsSemiterm L 0 (^&M : V)) hp,
-    termFvSubst_fvar, ite_eq_left hM, (hw M (by simp)).2 le_rfl, fvSubst_eq_shift hM hw₁ hp hpM,
-    fvSubstImage_eq_setShift hM hw₁ hs hsM] at this
-
-end RankedDerivable
-
-namespace RankedDerivation
 
 /-- The terms at which the premises of a node coded by `d` are inverted, when its end-sequent is
 inverted at `t`. -/
@@ -742,7 +739,7 @@ private def InvertsAllBelow (r d B : V) : Prop :=
     RankedDerivationOf (∅ : Theory L) r d₀ (insert (^∀ p₀) s₀) →
     RankedDerivable (∅ : Theory L) r (insert (substs1 L t₀ p₀) s₀)
 
-section invertAll
+section InvertAll
 
 variable {d t p s : V}
 
@@ -872,7 +869,7 @@ private lemma inversion_all_cut {e d₁ d₂ B : V}
   rw [insert_comm] at h₁ h₂
   exact .cut he h₁ h₂
 
-end invertAll
+end InvertAll
 
 /-- Universal inversion for an end-sequent whose universal body and rest are bounded by the
 derivation code. -/
@@ -917,7 +914,7 @@ private lemma inversion_all_aux :
 `^∀ p` yields, for every term `t`, one of the sequent with the instance of `p` at `t` in place of
 `^∀ p`.
 - [Bus98, Ch. I §2.4] -/
-theorem inversion_all {p s t d : V} (ht : IsTerm L t)
+lemma inversion_all {p s t d : V} (ht : IsTerm L t)
     (hd : RankedDerivationOf (∅ : Theory L) r d (insert (^∀ p) s)) :
     RankedDerivable (∅ : Theory L) r (insert (substs1 L t p) s) :=
   inversion_all_aux d t p (all_bounds hd.1).1 s (all_bounds hd.1).2 ht hd
@@ -927,10 +924,6 @@ end RankedDerivation
 end Inversion
 
 section CutEliminationTheorem
-open PeanoMinus ISigma0 ISigma1 InternalMeasures
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 variable (L) in
 /-- `p` has complexity zero or is existential. -/
@@ -1028,7 +1021,7 @@ private lemma exists_rewriting (r : V) :
 
 /-! ### The cut reduction -/
 
-section cutAux
+section CutReduction
 
 variable {r : V}
 
@@ -1096,10 +1089,6 @@ private lemma le_partnerBound_insert_insert {a b d : V} (ha : a ≤ d) (hb : b �
   le_trans (wkRule_le_wkRule
     (insert_subset_insert_of_subset _ (insert_insert_subset_widen ha hb)))
     (le_trans le_self_add le_self_add)
-
-private lemma le_of_mem_fstIdx_of_lt {x d₀ d : V} (hx : x ∈ fstIdx d₀) (hd₀ : d₀ < d) :
-    x ≤ d :=
-  le_trans (le_of_mem_fstIdx hx) (le_of_lt hd₀)
 
 private lemma mem_of_mem_insert_of_isZeroOrExs {x : V} (hpg : IsZeroOrExs L p)
     (hx : x ∈ insert p s) (h₀ : formulaComplexity L x ≠ 0) (h₁ : ∀ a, x ≠ ^∃ a) : x ∈ s := by
@@ -1300,7 +1289,7 @@ private lemma cut_aux_cut {Γ q d₁ d₂ : V}
       (by rw [hd₂.1]; exact insert_subset_insert_insert hsub)
       (RankedDerivationOf.wk_insert hqF.neg he))
 
-end cutAux
+end CutReduction
 
 /-- A cut on a formula `p` of complexity at most `r` that has complexity zero or is existential,
 where the end-sequent of a derivation of cut rank at most `r` is covered by `p` beside the context,
@@ -1390,7 +1379,7 @@ private lemma cut_of_isZeroOrExs {p s : V} (hp : formulaComplexity L p ≤ r) (h
 /-- A cut on a formula of complexity at most `r` between derivations of cut rank at most `r` over
 the empty theory is replaced by a derivation of cut rank at most `r`.
 - [Bus98, Lemma 2.4.2.1] -/
-theorem RankedDerivable.cut_of_le {p s : V} (hp : formulaComplexity L p ≤ r)
+lemma RankedDerivable.cut_of_le {p s : V} (hp : formulaComplexity L p ≤ r)
     (h₁ : RankedDerivable (∅ : Theory L) r (insert p s))
     (h₂ : RankedDerivable (∅ : Theory L) r (insert (neg L p) s)) :
     RankedDerivable (∅ : Theory L) r s := by
@@ -1414,7 +1403,7 @@ theorem RankedDerivable.cut_of_le {p s : V} (hp : formulaComplexity L p ≤ r)
 /-- A derivation of cut rank at most `r + 1` over the empty theory has a counterpart of cut rank
 at most `r` with the same end-sequent.
 - [Bus98, Lemma 2.4.2.2] -/
-theorem RankedDerivable.of_succ {s : V} (h : RankedDerivable (∅ : Theory L) (r + 1) s) :
+lemma RankedDerivable.of_succ {s : V} (h : RankedDerivable (∅ : Theory L) (r + 1) s) :
     RankedDerivable (∅ : Theory L) r s := by
   obtain ⟨d, rfl, hd, hr⟩ := h
   revert hr
@@ -1465,7 +1454,7 @@ theorem Derivable.cutFree {s : V} (h : Derivable (∅ : Theory L) s) :
 
 /-- The cut rule is admissible in the cut-free calculus over the empty theory.
 - [Bus98, Lemma 2.4.2.1] -/
-theorem CutFreeDerivable.cut {p s : V} (h₁ : CutFreeDerivable (∅ : Theory L) (insert p s))
+lemma CutFreeDerivable.cut {p s : V} (h₁ : CutFreeDerivable (∅ : Theory L) (insert p s))
     (h₂ : CutFreeDerivable (∅ : Theory L) (insert (neg L p) s)) :
     CutFreeDerivable (∅ : Theory L) s :=
   Derivable.cutFree (.cut p h₁.toDerivable h₂.toDerivable)
@@ -1473,9 +1462,6 @@ theorem CutFreeDerivable.cut {p s : V} (h₁ : CutFreeDerivable (∅ : Theory L)
 end CutEliminationTheorem
 
 section Subformulas
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 namespace Subformula
 
@@ -1650,7 +1636,7 @@ end IsImmediateSub
 
 /-- Induction on the subformula relation: a property of pairs `(p, q)` with `q` a subformula of
 `p` holds if it holds reflexively and is passed from an immediate subformula to the formula. -/
-theorem subformulas_induction {P : V → V → Prop}
+lemma subformulas_induction {P : V → V → Prop}
     (hP : 𝚷ᴬ₁-Predicate fun p : V ↦ ∀ q ∈ subformulas L p, P p q)
     (hself : ∀ p, IsUFormula L p → P p p)
     (hstep : ∀ r p q, IsImmediateSub L r p → P r q → P p q) {p q : V} (hp : IsUFormula L p)
@@ -1735,11 +1721,6 @@ lemma subformulas_subset_of_mem {p q : V} (hp : IsUFormula L p) (hq : q ∈ subf
 end Subformulas
 
 section Instance
-
-open PeanoMinus ISigma0 ISigma1
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 variable (L) in
 /-- `Instance L X p`: `p` is obtained from a member of the coded set `X` of formula codes by
@@ -1885,7 +1866,7 @@ end Instance
 `X` closed under subformulas and without free variables unfolds one step as in `case_iff`, with
 the end-sequent of each immediate subderivation again consisting of instances of `X`; an axiom of
 the empty theory never occurs. -/
-theorem CutFreeDerivation.case_instance {X d : V} (hsub : ∀ r ∈ X, ∀ q ∈ subformulas L r, q ∈ X)
+lemma CutFreeDerivation.case_instance {X d : V} (hsub : ∀ r ∈ X, ∀ q ∈ subformulas L r, q ∈ X)
     (hsent : ∀ r ∈ X, ∃ n, L.IsSemisentence n r) (hd : CutFreeDerivation (∅ : Theory L) d)
     (hX : ∀ p ∈ fstIdx d, Instance L X p) :
     IsFormulaSet L (fstIdx d) ∧

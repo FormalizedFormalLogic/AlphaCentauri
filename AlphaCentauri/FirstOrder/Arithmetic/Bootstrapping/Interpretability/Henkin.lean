@@ -264,7 +264,8 @@ lemma weakerThan_con_sentential :
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := models_of_subtheory (T := 𝗣𝗔) (U := T ∪ S.Con) inferInstance
     have h₀ := Theory.Δ₁.sentential_consistent S (consistent_of_models_con S T (V := V))
     have hT : V↓[ℒₒᵣ] ⊧* T := models_of_ss (U := T ∪ S.Con) inferInstance Set.subset_union_left
-    refine ⟨fun σ hσ ↦ ?_⟩
+    constructor
+    intro σ hσ
     rcases hσ with hσ | rfl
     · exact Semantics.ModelsSet.models_set hσ
     · simpa [models_iff] using h₀
@@ -394,6 +395,9 @@ lemma tprovable_subst_of_models_henkin {k m : ℕ} (c : 𝚺ᴬ₁.Semisentence 
   exact h₁ ⨀ bold_sigma_one_complete _ c.sigma_prop hw
 
 
+attribute [local simp] typed_quote_rew_subst Semiformula.substs_substs SemitermVec.q Matrix.vecHead
+  Matrix.vecTail
+
 variable {n p q t u : V}
 
 /-! ### Lists of representatives -/
@@ -433,9 +437,7 @@ lemma tprovable_henkinListF_succ (x s : Term V ℒₒᵣ) (n : V) :
         · simpa using h₀
         · simpa using h₁ i (by simpa using hi))
     (w := ![n, n + 1]) (by simp) ![𝕹 n, 𝕹 (n + 1), x, s] (by simp [Fin.forall_fin_succ])
-  simpa [listSucc, henkinListF, henkinDomainF, pTerm, typed_quote_rew_subst,
-    Semiformula.substs_substs, Matrix.vecHead, Matrix.vecTail,
-    Matrix.constant_eq_singleton] using h
+  simpa [listSucc, henkinListF, henkinDomainF, pTerm, Matrix.constant_eq_singleton] using h
 
 /-! ### Formulas -/
 
@@ -475,8 +477,7 @@ lemma tprovable_henkinSatisfiesF_and (s : Term V ℒₒᵣ) (hp : IsSemiformula 
       simpa [satAnd, h.2.2] using henkinSatisfies_and_iff hS hcons h.1 h.2.1 (e 4))
     (w := ![p, q, p ^⋏ q, n]) (by simp [hp, hq]) ![𝕹 p, 𝕹 q, 𝕹 (p ^⋏ q), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
-  simpa [satAnd, henkinSatisfiesF, typed_quote_rew_subst, Semiformula.substs_substs,
-    Matrix.vecHead, Matrix.vecTail] using h
+  simpa [satAnd, henkinSatisfiesF] using h
 
 private noncomputable def satOr : ArithmeticSemisentence 5 :=
   (henkinSatisfiesDef S).val/[#2, #3, #4] 🡘
@@ -495,8 +496,7 @@ lemma tprovable_henkinSatisfiesF_or (s : Term V ℒₒᵣ) (hp : IsSemiformula �
       simpa [satOr, h.2.2] using henkinSatisfies_or_iff hS hcons h.1 h.2.1 (e 4))
     (w := ![p, q, p ^⋎ q, n]) (by simp [hp, hq]) ![𝕹 p, 𝕹 q, 𝕹 (p ^⋎ q), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
-  simpa [satOr, henkinSatisfiesF, typed_quote_rew_subst, Semiformula.substs_substs,
-    Matrix.vecHead, Matrix.vecTail] using h
+  simpa [satOr, henkinSatisfiesF] using h
 
 private noncomputable def satNeg : ArithmeticSemisentence 4 :=
   (henkinSatisfiesDef S).val/[#1, #2, #3] 🡘 ∼(henkinSatisfiesDef S).val/[#0, #2, #3]
@@ -511,8 +511,7 @@ lemma tprovable_henkinSatisfiesF_neg (s : Term V ℒₒᵣ) (hp : IsSemiformula 
       simpa [satNeg, h.2] using henkinSatisfies_neg_iff hS hcons h.1 (e 3))
     (w := ![p, neg ℒₒᵣ p, n]) (by simp [hp]) ![𝕹 p, 𝕹 (neg ℒₒᵣ p), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
-  simpa [satNeg, henkinSatisfiesF, typed_quote_rew_subst, Semiformula.substs_substs,
-    Matrix.vecHead, Matrix.vecTail] using h
+  simpa [satNeg, henkinSatisfiesF] using h
 
 lemma tprovable_henkinSatisfiesF_axiom (s : Term V ℒₒᵣ) (hp : p ∈ S.Δ₁Class)
     (hf : IsFormula ℒₒᵣ p) : (T ∪ S.Con).internalize V ⊢ henkinSatisfiesF S s p 0 :=
@@ -543,9 +542,7 @@ lemma tprovable_henkinSatisfiesF_all (s : Term V ℒₒᵣ) (hp : IsSemiformula 
         henkinSatisfies_all_iff_isRepresentative hS hcons (h.2.1 ▸ h.1) (e 4))
     (w := ![p, ^∀ p, n, n + 1]) (by simp [hp]) ![𝕹 p, 𝕹 (^∀ p), 𝕹 n, 𝕹 (n + 1), s]
     (by simp [Fin.forall_fin_succ])
-  simpa [satAll, henkinSatisfiesF, henkinDomainF, pTerm, typed_quote_rew_subst,
-    Semiformula.substs_substs, SemitermVec.q, Matrix.vecHead, Matrix.vecTail,
-    Matrix.constant_eq_singleton] using h
+  simpa [satAll, henkinSatisfiesF, henkinDomainF, pTerm, Matrix.constant_eq_singleton] using h
 
 private noncomputable def satExs : ArithmeticSemisentence 5 :=
   (henkinSatisfiesDef S).val/[#1, #2, #4] 🡘 ∃¹ ((henkinDomainDef S).val/[#0] ⋏
@@ -562,9 +559,7 @@ lemma tprovable_henkinSatisfiesF_exs (s : Term V ℒₒᵣ) (hp : IsSemiformula 
         henkinSatisfies_exs_iff_isRepresentative hS hcons (h.2.1 ▸ h.1) (e 4))
     (w := ![p, ^∃ p, n, n + 1]) (by simp [hp]) ![𝕹 p, 𝕹 (^∃ p), 𝕹 n, 𝕹 (n + 1), s]
     (by simp [Fin.forall_fin_succ])
-  simpa [satExs, henkinSatisfiesF, henkinDomainF, pTerm, typed_quote_rew_subst,
-    Semiformula.substs_substs, SemitermVec.q, Matrix.vecHead, Matrix.vecTail,
-    Matrix.constant_eq_singleton] using h
+  simpa [satExs, henkinSatisfiesF, henkinDomainF, pTerm, Matrix.constant_eq_singleton] using h
 
 private noncomputable def satRel (R : (ℒₒᵣ).Rel 2) : ArithmeticSemisentence 5 :=
   (∀¹ ∀¹ (((henkinDomainDef S).val/[#0] ⋏ (henkinEquatesDef S).val/[#2, #5, #6, #0]) ⋏
@@ -604,10 +599,8 @@ lemma tprovable_henkinSatisfiesF_rel (R : (ℒₒᵣ).Rel 2) (s : Term V ℒₒ�
     ![𝕹 t, 𝕹 u, 𝕹 (^rel 2 ⌜R⌝ ?[t, u]), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
   rw [relativizedImp_two]
-  simpa [satRel, henkinSatisfiesF, henkinEquatesF, henkinDomainF, typed_quote_rew_subst,
-    Semiformula.substs_substs, SemitermVec.q, Matrix.vecHead, Matrix.vecTail,
-    Matrix.constant_eq_singleton, Semiterm.bShift_eq_subst_nil, Semiterm.bShift_subst_nil,
-    Semiterm.subst_nil_subst] using h
+  simpa [satRel, henkinSatisfiesF, henkinEquatesF, henkinDomainF, Semiterm.bShift_eq_subst_nil,
+    Semiterm.bShift_subst_nil, Semiterm.subst_nil_subst, Matrix.constant_eq_singleton] using h
 
 /-! ### Terms -/
 
@@ -630,8 +623,7 @@ lemma tprovable_henkinEquatesF_bvar (x s : Term V ℒₒᵣ) {i : V} (hi : i < n
       rw [henkinEquates_bvar_iff h.2, hx, eq_comm]
       exact (henkinSet_equal_fvar_iff S hS hcons (hl _ h.2) hz).symm)
     (w := ![^#i, i, n]) (by simp [hi]) ![𝕹 (^#i), 𝕹 i, 𝕹 n, x, s] (by simp [Fin.forall_fin_succ])
-  simpa [equatesBvar, tvF, henkinListF, henkinEquatesF, henkinDomainF, typed_quote_rew_subst,
-    Semiformula.substs_substs, SemitermVec.q, Matrix.vecHead, Matrix.vecTail,
+  simpa [equatesBvar, tvF, henkinListF, henkinEquatesF, henkinDomainF,
     Matrix.constant_eq_singleton] using h
 
 lemma funcGraph_zero (D : Semiformula V ℒₒᵣ 1) (A : Fin 0 → Semiformula V ℒₒᵣ 1)
@@ -671,9 +663,7 @@ lemma tprovable_henkinEquatesF_const (F : (ℒₒᵣ).Func 0) (s : Term V ℒₒ
     (w := ![^func 0 ⌜F⌝ 0, n]) (by simp [numeral_eq_natCast]; rfl)
     ![𝕹 (^func 0 ⌜F⌝ 0), 𝕹 n, s] (by simp [Fin.forall_fin_succ])
   rw [funcGraph_zero]
-  simpa [equatesConst, henkinEquatesF, henkinDomainF, typed_quote_rew_subst,
-    Semiformula.substs_substs, SemitermVec.q, Matrix.vecHead, Matrix.vecTail,
-    Matrix.constant_eq_singleton] using h
+  simpa [equatesConst, henkinEquatesF, henkinDomainF, Matrix.constant_eq_singleton] using h
 
 private noncomputable def equatesFunc (F : (ℒₒᵣ).Func 2) : ArithmeticSemisentence 5 :=
   ∀¹ ((henkinDomainDef S).val/[#0] 🡒
@@ -705,10 +695,8 @@ lemma tprovable_henkinEquatesF_func (F : (ℒₒᵣ).Func 2) (s : Term V ℒₒ�
     ![𝕹 t, 𝕹 u, 𝕹 (^func 2 ⌜F⌝ ?[t, u]), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
   rw [funcGraph_two]
-  simpa [equatesFunc, henkinEquatesF, henkinDomainF, typed_quote_rew_subst,
-    Semiformula.substs_substs, SemitermVec.q, Matrix.vecHead, Matrix.vecTail,
-    Matrix.constant_eq_singleton, Semiterm.bShift_eq_subst_nil, Semiterm.bShift_subst_nil,
-    Semiterm.subst_nil_subst] using h
+  simpa [equatesFunc, henkinEquatesF, henkinDomainF, Semiterm.bShift_eq_subst_nil,
+    Semiterm.bShift_subst_nil, Semiterm.subst_nil_subst, Matrix.constant_eq_singleton] using h
 
 end clauses
 
@@ -995,13 +983,14 @@ include hd hF hR in
 lemma provable_henkinEquivCode (hp : (ℒₒᵣ).IsSemisentence n p) :
     Provable (T ∪ S.Con) (henkinEquivCode S tbl n p) := by
   have hrel {n k r v : V} (hr : (ℒₒᵣ).IsRel k r) (hv : IsSemitermVec ℒₒᵣ k n v)
-      (hs : shift ℒₒᵣ (^rel k r v) = ^rel k r v) (h : IsSemiformula ℒₒᵣ n (^rel k r v)) :
+      (hs : (ℒₒᵣ).IsSemisentence n (^rel k r v)) (h : IsSemiformula ℒₒᵣ n (^rel k r v)) :
       (T ∪ S.Con).internalize V ⊢ henkinEquiv S hT h := by
     have hbin (R : (ℒₒᵣ).Rel 2) (hr' : r = ⌜R⌝) (hk : k = 2) :
         (T ∪ S.Con).internalize V ⊢ henkinEquiv S hT h := by
       subst hr' hk
       obtain ⟨a, b, ha, hb, rfl⟩ := IsUTermVec.two_iff.mp hv.isUTerm
-      have hab : termShift ℒₒᵣ a = a ∧ termShift ℒₒᵣ b = b := by simpa [hr, ha, hb] using hs
+      have hab : termShift ℒₒᵣ a = a ∧ termShift ℒₒᵣ b = b := by
+        simpa [hr, ha, hb] using hs.shift_eq
       exact tprovable_henkinEquiv_rel S T hT hd hR hF R
         (.of_termShift_eq (by simpa using hv.nth (i := 0) (by simp)) hab.1)
         (.of_termShift_eq (by simpa using hv.nth (i := 1) (by simp)) hab.2) h
@@ -1016,20 +1005,19 @@ lemma provable_henkinEquivCode (hp : (ℒₒᵣ).IsSemisentence n p) :
       (h : (T ∪ S.Con).internalize V ⊢ henkinEquiv S hT hp) :
       Provable (T ∪ S.Con) (henkinEquivCode S tbl n p) := by
     simpa [val_henkinEquiv] using tprovable_iff_provable.mp h
-  apply IsSemiformula.sigma1_structural_induction (L := ℒₒᵣ) (P := fun n p ↦ shift ℒₒᵣ p = p →
-    Provable (T ∪ S.Con) (henkinEquivCode S tbl n p)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    hp.isSemiformula hp.shift_eq
+  apply IsSemiformula.sigma1_structural_induction (L := ℒₒᵣ) (P := fun n p ↦
+    (ℒₒᵣ).IsSemisentence n p → Provable (T ∪ S.Con) (henkinEquivCode S tbl n p))
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp.isSemiformula hp
   · unfold henkinEquivCode
     definability
   · intro n k r v hr hv hs
     exact to_code (hrel hr hv hs (by simp [hr, hv]))
   · intro n k r v hr hv hs
-    have hs' : shift ℒₒᵣ (^rel k r v) = ^rel k r v := by
-      simpa [hr, hv.isUTerm] using hs
     have h : IsSemiformula ℒₒᵣ n (^rel k r v) := by simp [hr, hv]
     have e : neg ℒₒᵣ (^rel k r v) = ^nrel k r v := by simp [hr, hv.isUTerm]
-    rw [← e]
-    exact to_code (tprovable_henkinEquiv_neg S T hT h h.neg (hrel hr hv hs' h))
+    rw [← e] at hs ⊢
+    exact to_code (tprovable_henkinEquiv_neg S T hT h h.neg
+      (hrel hr hv (Language.IsSemisentence.neg_iff.mp hs) h))
   · intro n _
     have e : instFormula n ^⊤ (by simp) = ⊤ := by ext; simp [instFormula]
     apply to_code (hp := by simp)
@@ -1043,40 +1031,34 @@ lemma provable_henkinEquivCode (hp : (ℒₒᵣ).IsSemisentence n p) :
     rw [henkinEquiv, e, IsTable.transT_falsum]
     cl_prover [h₁]
   · intro n p q hp hq ihp ihq hs
-    have hpq := Language.IsSemisentence.and_iff.mp (.of_shift_eq (n := n) (by simp [hp, hq]) hs)
+    have hpq := Language.IsSemisentence.and_iff.mp hs
     exact to_code <| tprovable_henkinEquiv_and S T hT hp hq (by simp [hp, hq])
-      (of_code (ihp hpq.1.shift_eq)) (of_code (ihq hpq.2.shift_eq))
+      (of_code (ihp hpq.1)) (of_code (ihq hpq.2))
   · intro n p q hp hq ihp ihq hs
-    have hpq := Language.IsSemisentence.or_iff.mp (.of_shift_eq (n := n) (by simp [hp, hq]) hs)
+    have hpq := Language.IsSemisentence.or_iff.mp hs
     exact to_code <| tprovable_henkinEquiv_or S T hT hp hq (by simp [hp, hq])
-      (of_code (ihp hpq.1.shift_eq)) (of_code (ihq hpq.2.shift_eq))
+      (of_code (ihp hpq.1)) (of_code (ihq hpq.2))
   · intro n p hp ih hs
-    have hs' : shift ℒₒᵣ p = p := by simpa [hp.isUFormula] using hs
-    exact to_code <| tprovable_henkinEquiv_all S T hT hd (.of_shift_eq hp hs') (by simp [hp])
-      (of_code (ih hs'))
+    have hs' := Language.IsSemisentence.all_iff.mp hs
+    exact to_code <| tprovable_henkinEquiv_all S T hT hd hs' (by simp [hp]) (of_code (ih hs'))
   · intro n p hp ih hs
-    have hs' : shift ℒₒᵣ p = p := by simpa [hp.isUFormula] using hs
-    exact to_code <| tprovable_henkinEquiv_exs S T hT hd (.of_shift_eq hp hs') (by simp [hp])
-      (of_code (ih hs'))
+    have hs' := Language.IsSemisentence.exs_iff.mp hs
+    exact to_code <| tprovable_henkinEquiv_exs S T hT hd hs' (by simp [hp]) (of_code (ih hs'))
 
 end truth
 
 end HenkinTruth
 
-end FFL.FirstOrder.Arithmetic.Bootstrapping
+section HenkinTranslationTruth
 
-namespace FFL.FirstOrder.Arithmetic
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-section HenkinTruth
-open Bootstrapping FFL.Entailment
+open _root_.FFL.Entailment
 
 /-- In every model of `𝗜𝚺₁`, along a table of the Henkin translation of `S`, every
 axiom of `S` translates to a formula provable from `T` and the consistency of `S`.
 - [Vis90, §6.2.2.1] -/
-theorem provable_translate_henkinTranslation (S : ArithmeticTheory) [S.Δ₁]
-    [Theory.Δ₁.Sentential S] [𝗘𝗤 ℒₒᵣ ⪯ S] (T : ArithmeticTheory) [T.Δ₁] [𝗣𝗔 ⪯ T]
+theorem _root_.FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation
+    (S : ArithmeticTheory) [S.Δ₁] [Theory.Δ₁.Sentential S] [𝗘𝗤 ℒₒᵣ ⪯ S]
+    (T : ArithmeticTheory) [T.Δ₁] [𝗣𝗔 ⪯ T]
     {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     {tbl : V} (h : IsTableOf (henkinTranslation S T) tbl) {p : V} (hp : p ∈ S.Δ₁Class)
     (hf : IsFormula ℒₒᵣ p) : Provable (T ∪ S.Con) (translate ℒₒᵣ ℒₒᵣ tbl p) := by
@@ -1097,12 +1079,9 @@ theorem provable_translate_henkinTranslation (S : ArithmeticTheory) [S.Δ₁]
   have h₄ : (T ∪ S.Con).internalize V ⊢ hT.transT ⟨p, hf⟩ := by cl_prover [h₁, h₂, h₃]
   simpa using tprovable_iff_provable.mp h₄
 
-end HenkinTruth
+end HenkinTranslationTruth
 
 section Formalized
-open Bootstrapping
-
-section formalized
 
 variable (T : ArithmeticTheory) [T.Δ₁]
 
@@ -1121,16 +1100,17 @@ section model
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-lemma models_interpretability_iff {φ ψ : ArithmeticSentence} :
+lemma _root_.FFL.FirstOrder.Arithmetic.models_interpretability_iff {φ ψ : ArithmeticSentence} :
     V↓[ℒₒᵣ] ⊧ T.interpretability φ ψ ↔ Interpretable V (T ∪ {φ}) (T ∪ {ψ}) := by
   have : Nonempty V := ⟨0⟩
   exact models_interpretableDef_iff
 
-lemma models_standardProvability_iff_provable {σ : ArithmeticSentence} :
+lemma _root_.FFL.FirstOrder.Arithmetic.models_standardProvability_iff_provable
+    {σ : ArithmeticSentence} :
     V↓[ℒₒᵣ] ⊧ T.standardProvability σ ↔ Provable T (⌜σ⌝ : V) := by
   simp [Arithmetic.standardProvability_def, models_iff]
 
-lemma consistent_union_singleton_iff {φ : ArithmeticSentence} :
+lemma _root_.FFL.FirstOrder.Arithmetic.consistent_union_singleton_iff {φ : ArithmeticSentence} :
     (T ∪ {φ}).Consistent V ↔ ¬Provable T (⌜∼φ⌝ : V) := by
   have h : Provable T (imp ℒₒᵣ (⌜φ⌝ : V) ⌜(⊥ : ArithmeticSentence)⌝) ↔ Provable T (⌜∼φ⌝ : V) := by
     have e₁ : imp ℒₒᵣ (⌜φ⌝ : V) ⌜(⊥ : ArithmeticSentence)⌝ =
@@ -1144,27 +1124,30 @@ lemma consistent_union_singleton_iff {φ : ArithmeticSentence} :
     constructor <;> intro h <;> cl_prover [h]
   rw [Theory.Consistent, Derivation.provable_union_singleton_iff, h]
 
-lemma union_singleton_isSentence [Theory.Δ₁.Sentential T] {V : Type} [ORingStructure V]
-    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (φ : ArithmeticSentence) :
+lemma _root_.FFL.FirstOrder.Arithmetic.union_singleton_isSentence [Theory.Δ₁.Sentential T]
+    {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (φ : ArithmeticSentence) :
     ∀ p ∈ (T ∪ {φ}).Δ₁Class (V := V), (ℒₒᵣ).IsSentence p :=
   Theory.Δ₁.Sentential.forall_isSentence (T ∪ {φ})
 
-lemma quote_imp_sentence (φ ψ : ArithmeticSentence) :
+lemma _root_.FFL.FirstOrder.Arithmetic.quote_imp_sentence (φ ψ : ArithmeticSentence) :
     (⌜φ 🡒 ψ⌝ : V) = imp ℒₒᵣ (⌜φ⌝ : V) ⌜ψ⌝ := by
   rw [Semiformula.imp_eq, Sentence.quote_or, quote_neg_sentence]
   rfl
 
-lemma interpretable_of_provable_imp [𝗘𝗤 ℒₒᵣ ⪯ T] {φ ψ : ArithmeticSentence}
-    (h : Provable T (⌜φ 🡒 ψ⌝ : V)) : Interpretable V (T ∪ {φ}) (T ∪ {ψ}) := by
+lemma _root_.FFL.FirstOrder.Arithmetic.interpretable_of_provable_imp [𝗘𝗤 ℒₒᵣ ⪯ T]
+    {φ ψ : ArithmeticSentence} (h : Provable T (⌜φ 🡒 ψ⌝ : V)) :
+    Interpretable V (T ∪ {φ}) (T ∪ {ψ}) := by
   obtain ⟨tbl, hT, htr⟩ := exists_isTranslationTable_provable_translate V (T ∪ {φ})
+  have key {p : V} (hp : p ∈ (T ∪ {ψ}).Δ₁Class) (hf : IsFormula ℒₒᵣ p) :
+      Provable (T ∪ {φ}) p := by
+    rcases Theory.Δ₁Class.mem_union.mp hp with hp | hp
+    · exact Derivable.toProvable <| Derivable.by_axm (by simp [hf]) p (by simp)
+        (Theory.Δ₁Class.mem_union.mpr (Or.inl hp))
+    · rw [(Derivation.mem_deltaClass_singleton_iff ψ p).mp hp,
+        Derivation.provable_union_singleton_iff, ← quote_imp_sentence]
+      exact h
   use tbl
-  refine { toIsTranslationTable := hT, translate_axiom := fun {p} hp hf ↦ htr p ?_ }
-  rcases Theory.Δ₁Class.mem_union.mp hp with hp | hp
-  · exact Derivable.toProvable <| Derivable.by_axm (by simp [hf]) p (by simp)
-      (Theory.Δ₁Class.mem_union.mpr (Or.inl hp))
-  · rw [(Derivation.mem_deltaClass_singleton_iff ψ p).mp hp,
-      Derivation.provable_union_singleton_iff, ← quote_imp_sentence]
-    exact h
+  exact { toIsTranslationTable := hT, translate_axiom := fun hp hf ↦ htr _ (key hp hf) }
 
 end model
 
@@ -1191,56 +1174,42 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_of_provable [𝗘𝗤 ℒₒᵣ ⪯ T]
     {φ ψ : ArithmeticSentence} :
-    𝗜𝚺₁ ⊢ T.standardProvability (φ 🡒 ψ) 🡒 T.interpretability φ ψ := by
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  apply Semantics.Imp.models_imply.mpr
-  intro h
-  exact models_interpretability_iff.mpr <| interpretable_of_provable_imp <|
-    models_standardProvability_iff_provable.mp h
+    𝗜𝚺₁ ⊢ T.standardProvability (φ 🡒 ψ) 🡒 T.interpretability φ ψ :=
+  Arithmetic.complete.{0} _ _ fun _ _ _ ↦ Semantics.Imp.models_imply.mpr fun h ↦
+    models_interpretability_iff.mpr <| interpretable_of_provable_imp <|
+      models_standardProvability_iff_provable.mp h
 
 /-- The arithmetical form of `J2`: interpretability is transitive.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_trans [𝗘𝗤 ℒₒᵣ ⪯ T]
     [Theory.Δ₁.Sentential T] {φ ψ χ : ArithmeticSentence} :
-    𝗜𝚺₁ ⊢ T.interpretability φ ψ ⋏ T.interpretability ψ χ 🡒 T.interpretability φ χ := by
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  apply Semantics.Imp.models_imply.mpr
-  intro h
-  obtain ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
-  exact models_interpretability_iff.mpr <|
-    (models_interpretability_iff.mp h₁).trans (union_singleton_isSentence φ)
-      (union_singleton_isSentence χ) (models_interpretability_iff.mp h₂)
+    𝗜𝚺₁ ⊢ T.interpretability φ ψ ⋏ T.interpretability ψ χ 🡒 T.interpretability φ χ :=
+  Arithmetic.complete.{0} _ _ fun _ _ _ ↦ Semantics.Imp.models_imply.mpr fun h ↦
+    let ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
+    models_interpretability_iff.mpr <|
+      (models_interpretability_iff.mp h₁).trans (union_singleton_isSentence φ)
+        (union_singleton_isSentence χ) (models_interpretability_iff.mp h₂)
 
 /-- The arithmetical form of `J3`: interpretability in each disjunct yields
 interpretability in the disjunction.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_or [𝗘𝗤 ℒₒᵣ ⪯ T]
     [Theory.Δ₁.Sentential T] {φ ψ χ : ArithmeticSentence} :
-    𝗜𝚺₁ ⊢ T.interpretability φ χ ⋏ T.interpretability ψ χ 🡒 T.interpretability (φ ⋎ ψ) χ := by
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  apply Semantics.Imp.models_imply.mpr
-  intro h
-  obtain ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
-  exact models_interpretability_iff.mpr <|
-    (models_interpretability_iff.mp h₁).union_or (models_interpretability_iff.mp h₂)
-
-end formalized
+    𝗜𝚺₁ ⊢ T.interpretability φ χ ⋏ T.interpretability ψ χ 🡒 T.interpretability (φ ⋎ ψ) χ :=
+  Arithmetic.complete.{0} _ _ fun _ _ _ ↦ Semantics.Imp.models_imply.mpr fun h ↦
+    let ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
+    models_interpretability_iff.mpr <|
+      (models_interpretability_iff.mp h₁).union_or (models_interpretability_iff.mp h₂)
 
 end Formalized
 
 section InterpretationExistence
-open Bootstrapping
-
-section existence
 
 variable {T : ArithmeticTheory} [T.Δ₁] [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T] (φ : ArithmeticSentence)
 
 omit [Theory.Δ₁.Sentential T] in
 /-- The consistency of `T ∪ {φ}` follows from `T ∪ {∼T.standardProvability (∼φ)}`. -/
-lemma weakerThan_union_con_union_singleton :
+lemma _root_.FFL.FirstOrder.Arithmetic.weakerThan_union_con_union_singleton :
     T ∪ (T ∪ {φ}).Con ⪯ T ∪ {∼T.standardProvability (∼φ)} :=
   Arithmetic.weakerThan_of_models.{0} _ _ fun (V : Type) _ _ ↦ by
     have : 𝗜𝚺₁ ⪯ T ∪ {∼T.standardProvability (∼φ)} :=
@@ -1252,7 +1221,8 @@ lemma weakerThan_union_con_union_singleton :
       Semantics.ModelsSet.models_set (T := T ∪ {∼T.standardProvability (∼φ)}) (Or.inr rfl)
     have hcon : (T ∪ {φ}).Consistent V := consistent_union_singleton_iff.mpr <|
       models_standardProvability_iff_provable.not.mp (by simpa [models_iff] using hσ)
-    refine ⟨fun χ hχ ↦ ?_⟩
+    constructor
+    intro χ hχ
     rcases hχ with hχ | rfl
     · exact Semantics.ModelsSet.models_set (T := T ∪ {∼T.standardProvability (∼φ)}) (Or.inl hχ)
     · simpa [models_iff] using hcon
@@ -1260,8 +1230,9 @@ lemma weakerThan_union_con_union_singleton :
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 omit [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T] in
-lemma provable_union_singleton_of_provable_union_singleton {σ χ : ArithmeticSentence}
-    (hχ : T ∪ {σ} ⊢ χ) {x : V} (h : Provable (T ∪ {χ}) x) : Provable (T ∪ {σ}) x := by
+lemma _root_.FFL.FirstOrder.Arithmetic.provable_union_singleton_of_provable_union_singleton
+    {σ χ : ArithmeticSentence} (hχ : T ∪ {σ} ⊢ χ) {x : V} (h : Provable (T ∪ {χ}) x) :
+    Provable (T ∪ {σ}) x := by
   rw [Derivation.provable_union_singleton_iff] at h
   have h₁ : Provable (T ∪ {σ}) (imp ℒₒᵣ ⌜χ⌝ x) :=
     (h.toDerivable.of_ss fun _ hp ↦ Theory.Δ₁Class.mem_union.mpr (Or.inl hp)).toProvable
@@ -1270,19 +1241,19 @@ lemma provable_union_singleton_of_provable_union_singleton {σ χ : ArithmeticSe
 /-- In every model of `𝗜𝚺₁`, `T ∪ {φ}` is interpretable in
 `T ∪ {∼T.standardProvability (∼φ)}`.
 - [Vis90, §6.2.2.1] -/
-theorem interpretable_union_singleton_neg_standardProvability_neg :
+theorem _root_.FFL.FirstOrder.Arithmetic.interpretable_union_singleton_neg_standardProvability_neg :
     Interpretable V (T ∪ {∼T.standardProvability (∼φ)}) (T ∪ {φ}) := by
   have := weakerThan_union_con_union_singleton (T := T) φ
   let π : DirectTranslation (T ∪ {∼T.standardProvability (∼φ)}) ℒₒᵣ :=
     (henkinTranslation (L := ℒₒᵣ) (T ∪ ({φ} : ArithmeticTheory)) T).ofWeakerThan
   have hπ : IsTableOf π (arithmeticTable (V := V) π) := isTableOf_arithmeticTable π
-  use arithmeticTable π
-  refine { toIsTranslationTable := hπ.isTranslationTable Language.SymbolsStandard.oRing,
-           translate_axiom := fun {p} hp hf ↦ ?_ }
   have hχ : T ∪ {∼T.standardProvability (∼φ)} ⊢ (T ∪ {φ}).consistent.val :=
     Entailment.WeakerThan.pbl (𝓢 := T ∪ (T ∪ {φ}).Con) (Entailment.by_axm (Or.inr rfl))
-  exact provable_union_singleton_of_provable_union_singleton hχ <|
-    provable_translate_henkinTranslation (T ∪ {φ}) T hπ.of_ofWeakerThan hp hf
+  use arithmeticTable π
+  exact { toIsTranslationTable := hπ.isTranslationTable Language.SymbolsStandard.oRing
+          translate_axiom := fun {p} hp hf ↦
+            provable_union_singleton_of_provable_union_singleton hχ <|
+              provable_translate_henkinTranslation (T ∪ {φ}) T hπ.of_ofWeakerThan hp hf }
 
 /-- The arithmetical form of `J5`, the formalized interpretation existence lemma:
 `T ∪ {∼T.standardProvability (∼φ)}` interprets `T ∪ {φ}`.
@@ -1292,8 +1263,6 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_consistency :
   Arithmetic.complete.{0} _ _ fun _ _ _ ↦
     models_interpretability_iff.mpr (interpretable_union_singleton_neg_standardProvability_neg φ)
 
-end existence
-
 end InterpretationExistence
 
-end FFL.FirstOrder.Arithmetic
+end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -10,18 +10,13 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
-section CompositeTable
-
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open _root_.FFL.Entailment
 
-
-/-! ## The composite table -/
-
-section compTable
+section CompositeTable
 
 variable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable]
@@ -126,22 +121,19 @@ lemma IsTable.compTable (hT₁ : IsTable L₁ L₂ tbl₁) (hT₂ : IsTable L₂
     rw [tableFunc_compTable (hT₂.lt_len_func h)]
     exact hT₁.isSemisentence_translate (hT₂.func h)
 
-end compTable
-
 end CompositeTable
 
 section RelativizedBlocks
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-open _root_.FFL.Entailment
-
-
-section relAllItr
-
 variable {L : Language} [L.Encodable] [L.LORDefinable]
+
+lemma Semiformula.IsSemisentence.val_isSemisentence {n : ℕ} {φ : Semiformula V L n}
+    (hφ : φ.IsSemisentence) : L.IsSemisentence (n : V) φ.val :=
+  .of_shift_eq (by simp) (by rw [← Semiformula.val_shift, hφ.shift_eq])
+
+lemma Semiformula.IsSemisentence.iterate_shift_eq {n : ℕ} {φ : Semiformula V L n}
+    (hφ : φ.IsSemisentence) (j : ℕ) : Semiformula.shift^[j] φ = φ :=
+  Function.iterate_fixed hφ.shift_eq j
 
 /-- `∀ x₁ (d(x₁) → ∀ x₂ (d(x₂) → … φ))`, the block of `k` universal quantifiers relativized to
 `d`. -/
@@ -163,62 +155,6 @@ noncomputable def relAlls (d : Semiformula V L 1) : {n : ℕ} → Semiformula V 
   | 0, φ => φ
   | _ + 1, φ => relAlls d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ))
 
-end relAllItr
-
-/-! ## Relativized blocks of quantifiers -/
-
-section relAllItrProof
-
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
-
-lemma shift_iterate_relAllItr {n : ℕ} {d : Semiformula V L 1} (hd : d.shift = d) (j : ℕ) :
-    ∀ (k : ℕ) (φ : Semiformula V L (n + k)),
-      Semiformula.shift^[j] (relAllItr d k φ) = relAllItr d k (Semiformula.shift^[j] φ)
-  | 0, φ => rfl
-  | k + 1, φ => by
-    have hd' : Semiformula.shift^[j] d = d := Function.iterate_fixed hd j
-    rw [relAllItr_succ, relAllItr_succ, shift_iterate_relAllItr hd j k]
-    simp [Semiformula.shift_iterate_subst, hd']
-
-/-- Specialisation of a relativized block of `k` universal quantifiers. -/
-lemma relAllItr_specialize (d : Semiformula V L 1) :
-    ∀ {k : ℕ} (φ : Semiformula V L (0 + k)) (w : SemitermVec V L (0 + k) 0),
-      T.internalize V ⊢ relAllItr d k φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
-  | 0, φ, w => by
-    rw [Semiformula.subst_nil_eq_self, relAllItr_zero]
-    cl_prover
-  | k + 1, φ, w => by
-    have h₁ := relAllItr_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)
-    rw [Semiformula.substs_all] at h₁
-    have h₂ := TProof.all_imp_subst (T := T)
-      ((d.subst ![Semiterm.bvar 0] 🡒 φ).subst (SemitermVec.q (Matrix.vecTail w))) (w 0)
-    rw [Semiformula.substs_q_substs_single,
-      show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
-    simp only [Semiformula.substs_imp, Semiformula.substs_substs, Matrix.vecMap_cons',
-      Matrix.head_cons, Matrix.vecMap_nil, Semiterm.substs_bvar] at h₁ h₂
-    rw [relAllItr_succ, Matrix.conj]
-    cl_prover [h₁, h₂]
-
-/-- Specialisation of a relativized block of universal quantifiers. -/
-lemma relAlls_specialize (d : Semiformula V L 1) :
-    ∀ {n : ℕ} (φ : Semiformula V L n) (w : SemitermVec V L n 0),
-      T.internalize V ⊢ relAlls d φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
-  | 0, φ, w => by
-    rw [Semiformula.subst_nil_eq_self, relAlls]
-    cl_prover
-  | n + 1, φ, w => by
-    have h₁ := relAlls_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)
-    rw [Semiformula.substs_all] at h₁
-    have h₂ := TProof.all_imp_subst (T := T)
-      ((d.subst ![Semiterm.bvar 0] 🡒 φ).subst (SemitermVec.q (Matrix.vecTail w))) (w 0)
-    rw [Semiformula.substs_q_substs_single,
-      show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
-    simp only [Semiformula.substs_imp, Semiformula.substs_substs, Matrix.vecMap_cons',
-      Matrix.head_cons, Matrix.vecMap_nil, Semiterm.substs_bvar] at h₁ h₂
-    simp only [relAlls, Matrix.conj]
-    cl_prover [h₁, h₂]
-
-omit [T.Δ₁] in
 lemma free_subst_q_fvar' {k : ℕ} (ψ : Semiformula V L (k + 1)) :
     (ψ.subst (SemitermVec.q fun i : Fin k ↦ Semiterm.fvar (i : V))).free =
       ψ.shift.subst fun i ↦ Semiterm.fvar (i : V) := by
@@ -229,14 +165,61 @@ lemma free_subst_q_fvar' {k : ℕ} (ψ : Semiformula V L (k + 1)) :
   | zero => simp
   | succ i => simp
 
+lemma conj_fin_zero_add {α : Type*} [Top α] [Wedge α] (k : ℕ) (f : ℕ → α) :
+    Matrix.conj (fun i : Fin (0 + k) ↦ f i) = Matrix.conj (fun i : Fin k ↦ f i) := by
+  have : ∀ m (_ : m = k),
+      Matrix.conj (fun i : Fin m ↦ f i) = Matrix.conj (fun i : Fin k ↦ f i) := by
+    rintro m rfl; rfl
+  exact this _ (zero_add k)
+
+variable {S : Theory L} [S.Δ₁]
+
+lemma shift_iterate_relAllItr {n : ℕ} {d : Semiformula V L 1} (hd : d.IsSemisentence) (j : ℕ) :
+    ∀ (k : ℕ) (φ : Semiformula V L (n + k)),
+      Semiformula.shift^[j] (relAllItr d k φ) = relAllItr d k (Semiformula.shift^[j] φ)
+  | 0, φ => rfl
+  | k + 1, φ => by
+    rw [relAllItr_succ, relAllItr_succ, shift_iterate_relAllItr hd j k]
+    simp [Semiformula.shift_iterate_subst, hd.iterate_shift_eq j]
+
+/-- Specialisation of a relativized block of universal quantifiers. -/
+lemma relAlls_specialize (d : Semiformula V L 1) :
+    ∀ {n : ℕ} (φ : Semiformula V L n) (w : SemitermVec V L n 0),
+      S.internalize V ⊢ relAlls d φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w
+  | 0, φ, w => by
+    rw [Semiformula.subst_nil_eq_self, relAlls]
+    cl_prover
+  | n + 1, φ, w => by
+    have h₁ := relAlls_specialize d (∀¹ (d.subst ![Semiterm.bvar 0] 🡒 φ)) (Matrix.vecTail w)
+    rw [Semiformula.substs_all] at h₁
+    have h₂ := TProof.all_imp_subst (T := S)
+      ((d.subst ![Semiterm.bvar 0] 🡒 φ).subst (SemitermVec.q (Matrix.vecTail w))) (w 0)
+    rw [Semiformula.substs_q_substs_single,
+      show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
+    simp only [Semiformula.substs_imp, Semiformula.substs_substs, Matrix.vecMap_cons',
+      Matrix.head_cons, Matrix.vecMap_nil, Semiterm.substs_bvar] at h₁ h₂
+    simp only [relAlls, Matrix.conj]
+    cl_prover [h₁, h₂]
+
+lemma relAllItr_eq_relAlls (d : Semiformula V L 1) :
+    ∀ (k : ℕ) (φ : Semiformula V L (0 + k)), relAllItr d k φ = relAlls d φ
+  | 0, _ => rfl
+  | k + 1, _ => relAllItr_eq_relAlls d k _
+
+lemma relAllItr_specialize (d : Semiformula V L 1) {k : ℕ} (φ : Semiformula V L (0 + k))
+    (w : SemitermVec V L (0 + k) 0) :
+    S.internalize V ⊢ relAllItr d k φ 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒 φ.subst w := by
+  rw [relAllItr_eq_relAlls]
+  exact relAlls_specialize d φ w
+
 /-- Generalisation of a relativized block of `k` universal quantifiers over `k` fresh free
 variables under a hypothesis. -/
-lemma relAllItr_generalize_imp {d : Semiformula V L 1} (hd : d.shift = d) :
+lemma relAllItr_generalize_imp {d : Semiformula V L 1} (hd : d.IsSemisentence) :
     ∀ {k : ℕ} {C : Formula V L} {φ : Semiformula V L (0 + k)},
-      T.internalize V ⊢ Semiformula.shift^[k] C 🡒
+      S.internalize V ⊢ Semiformula.shift^[k] C 🡒
         Matrix.conj (fun i : Fin (0 + k) ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) 🡒
           (Semiformula.shift^[k] φ).subst (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) →
-      T.internalize V ⊢ C 🡒 relAllItr d k φ
+      S.internalize V ⊢ C 🡒 relAllItr d k φ
   | 0, C, φ, h => by
     rw [Semiformula.subst_nil_eq_self] at h
     simp only [Function.iterate_zero, id_eq, relAllItr_zero, Matrix.conj] at h ⊢
@@ -248,53 +231,45 @@ lemma relAllItr_generalize_imp {d : Semiformula V L 1} (hd : d.shift = d) :
     apply CC_of_CK
     apply TProof.generalize_imp
     rw [free_subst_q_fvar' (k := 0 + k), ← Function.iterate_succ_apply' Semiformula.shift]
-    simp only [Semiformula.shift_and, Semiformula.shift_conj, Semiformula.shift_substs, hd,
+    simp only [Semiformula.shift_and, Semiformula.shift_conj, Semiformula.shift_substs, hd.shift_eq,
       Semiformula.shift_iterate_imp, Semiformula.substs_imp, Semiformula.shift_iterate_subst,
-      Function.iterate_fixed hd, Semiformula.substs_substs, Matrix.vecMap_cons', Matrix.vecMap_nil,
-      Semiterm.shift_fvar, Semiterm.shift_iterate_bvar, Matrix.head_cons, Semiterm.substs_bvar,
-      ← Function.iterate_succ_apply' Semiformula.shift] at h ⊢
+      hd.iterate_shift_eq, Semiformula.substs_substs, Matrix.vecMap_cons',
+      Matrix.vecMap_nil, Semiterm.shift_fvar, Semiterm.shift_iterate_bvar, Matrix.head_cons,
+      Semiterm.substs_bvar, ← Function.iterate_succ_apply' Semiformula.shift] at h ⊢
     simp only [Matrix.conj] at h
     simp only [Nat.succ_eq_add_one, Function.iterate_succ, Function.comp_apply, Nat.reduceAdd,
       Fin.coe_ofNat_eq_mod, zero_add, Nat.zero_mod, Nat.cast_zero] at h ⊢
     cl_prover [h]
 
-omit [T.Δ₁] in
-lemma conj_fin_zero_add {α : Type*} [Top α] [Wedge α] (k : ℕ) (f : ℕ → α) :
-    Matrix.conj (fun i : Fin (0 + k) ↦ f i) = Matrix.conj (fun i : Fin k ↦ f i) := by
-  have : ∀ m (_ : m = k),
-      Matrix.conj (fun i : Fin m ↦ f i) = Matrix.conj (fun i : Fin k ↦ f i) := by
-    rintro m rfl; rfl
-  exact this _ (zero_add k)
-
 /-- Under hypotheses that `B i` and `C i` agree on `d`, the block `relativizedImp (d ⋏ e) B G` is
 equivalent to the block of quantifiers relativized to `d` over `⋀ᵢ (e(wᵢ) ∧ Cᵢ(wᵢ)) → G`. -/
-lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.shift = d)
+lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.IsSemisentence)
     (e : Semiformula V L 1) (B C : Fin k → Semiformula V L 1) (G : Semiformula V L (0 + k)) :
-    T.internalize V ⊢ Matrix.conj (fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) 🡒
+    S.internalize V ⊢ Matrix.conj (fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) 🡒
       (relativizedImp (d ⋏ e) B G 🡘 relAllItr d k (Matrix.conj (fun i : Fin k ↦
         e.subst ![Semiterm.bvar (i.addCast 0)] ⋏ (C i).subst ![Semiterm.bvar (i.addCast 0)]) 🡒
           G)) := by
-  have hdk : Semiformula.shift^[k] d = d := Function.iterate_fixed hd k
-  have hH (i : Fin k) : T.internalize V ⊢
+  have hdk := hd.iterate_shift_eq k
+  have hH (i : Fin k) : S.internalize V ⊢
       Semiformula.shift^[k] (Matrix.conj fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) 🡒
         d.subst ![Semiterm.fvar ((i : ℕ) : V)] 🡒
           ((Semiformula.shift^[k] (B i)).subst ![Semiterm.fvar ((i : ℕ) : V)] 🡘
             (Semiformula.shift^[k] (C i)).subst ![Semiterm.fvar ((i : ℕ) : V)]) := by
     rw [Semiformula.shift_iterate_conj]
-    have h₁ := matrixConj_elim (𝓢 := T.internalize V)
+    have h₁ := matrixConj_elim (𝓢 := S.internalize V)
       (fun i ↦ Semiformula.shift^[k] (∀¹ (d 🡒 (B i 🡘 C i)))) i
-    have h₂ := TProof.all_imp_subst (T := T) (Semiformula.shift^[k] (d 🡒 (B i 🡘 C i)))
+    have h₂ := TProof.all_imp_subst (T := S) (Semiformula.shift^[k] (d 🡒 (B i 🡘 C i)))
       (Semiterm.fvar ((i : ℕ) : V))
     simp only [Semiformula.shift_iterate_all, Semiformula.shift_iterate_imp,
       Semiformula.shift_iterate_iff, hdk] at h₁ h₂ ⊢
     simp only [LogicalConnective.iff, Semiformula.substs_imp, Semiformula.substs_and] at h₁ h₂ ⊢
     exact C_trans h₁ h₂
-  have h₁ : T.internalize V ⊢ Matrix.conj (fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) ⋏
+  have h₁ : S.internalize V ⊢ Matrix.conj (fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) ⋏
       relativizedImp (d ⋏ e) B G 🡒 relAllItr d k (Matrix.conj (fun i : Fin k ↦
         e.subst ![Semiterm.bvar (i.addCast 0)] ⋏ (C i).subst ![Semiterm.bvar (i.addCast 0)]) 🡒
           G) := by
     apply relAllItr_generalize_imp (k := k) hd
-    have hs := TProof.allItr_specialize (T := T) (Semiformula.shift^[k]
+    have hs := TProof.allItr_specialize (T := S) (Semiformula.shift^[k]
       (Matrix.conj (fun i : Fin k ↦ (d ⋏ e).subst ![Semiterm.bvar (i.addCast 0)] ⋏
         (B i).subst ![Semiterm.bvar (i.addCast 0)]) 🡒 G))
       (fun i ↦ Semiterm.fvar ((i : ℕ) : V))
@@ -303,7 +278,7 @@ lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.shi
       Semiformula.substs_conj, Semiformula.substs_and, Semiformula.subst_shift_iterate_subst_bvar,
       Fin.addCast_val, hdk] at hs ⊢
     simp only [conj_fin_zero_add k (fun j ↦ d.subst ![Semiterm.fvar (j : V)])] at hs ⊢
-    have hZ : T.internalize V ⊢ (Matrix.conj fun i ↦ Semiformula.shift^[k] (∀¹ (d 🡒 (B i 🡘 C i)))) ⋏
+    have hZ : S.internalize V ⊢ (Matrix.conj fun i ↦ Semiformula.shift^[k] (∀¹ (d 🡒 (B i 🡘 C i)))) ⋏
         (Matrix.conj fun i : Fin k ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
         (Matrix.conj fun i : Fin k ↦
           (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
@@ -312,22 +287,22 @@ lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.shi
           (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
           (Semiformula.shift^[k] (B i)).subst ![Semiterm.fvar ((i : ℕ) : V)] :=
       matrixConj_intro fun i ↦ by
-        have a := matrixConj_elim (𝓢 := T.internalize V)
+        have a := matrixConj_elim (𝓢 := S.internalize V)
           (fun i : Fin k ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) i
-        have b := matrixConj_elim (𝓢 := T.internalize V)
+        have b := matrixConj_elim (𝓢 := S.internalize V)
           (fun i : Fin k ↦ (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
             (Semiformula.shift^[k] (C i)).subst ![Semiterm.fvar ((i : ℕ) : V)]) i
         have c := hH i
         rw [Semiformula.shift_iterate_conj] at c
         cl_prover [a, b, c]
     cl_prover [hs, hZ]
-  have h₂ : T.internalize V ⊢ Matrix.conj (fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) ⋏
+  have h₂ : S.internalize V ⊢ Matrix.conj (fun i ↦ ∀¹ (d 🡒 (B i 🡘 C i))) ⋏
       relAllItr d k (Matrix.conj (fun i : Fin k ↦
         e.subst ![Semiterm.bvar (i.addCast 0)] ⋏ (C i).subst ![Semiterm.bvar (i.addCast 0)]) 🡒
           G) 🡒 relativizedImp (d ⋏ e) B G := by
     unfold relativizedImp
     apply TProof.allItr_generalize_imp
-    have hs := relAllItr_specialize (T := T) d (Semiformula.shift^[k]
+    have hs := relAllItr_specialize (S := S) d (Semiformula.shift^[k]
       (Matrix.conj (fun i : Fin k ↦ e.subst ![Semiterm.bvar (i.addCast 0)] ⋏
         (C i).subst ![Semiterm.bvar (i.addCast 0)]) 🡒 G))
       (fun i ↦ Semiterm.fvar ((i : ℕ) : V))
@@ -336,7 +311,7 @@ lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.shi
       Semiformula.substs_conj, Semiformula.substs_and, Semiformula.subst_shift_iterate_subst_bvar,
       Fin.addCast_val, hdk] at hs ⊢
     simp only [conj_fin_zero_add k (fun j ↦ d.subst ![Semiterm.fvar (j : V)])] at hs ⊢
-    have hXY : T.internalize V ⊢
+    have hXY : S.internalize V ⊢
         (Matrix.conj fun i ↦ Semiformula.shift^[k] (∀¹ (d 🡒 (B i 🡘 C i)))) ⋏
         (Matrix.conj fun i : Fin k ↦ (d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
           (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
@@ -345,25 +320,25 @@ lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.shi
         (Matrix.conj fun i : Fin k ↦
           (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
           (Semiformula.shift^[k] (C i)).subst ![Semiterm.fvar ((i : ℕ) : V)]) := by
-      have a := matrixConj_intro (𝓢 := T.internalize V)
+      have a := matrixConj_intro (𝓢 := S.internalize V)
         (φ := (Matrix.conj fun i ↦ Semiformula.shift^[k] (∀¹ (d 🡒 (B i 🡘 C i)))) ⋏
           (Matrix.conj fun i : Fin k ↦ (d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
             (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
             (Semiformula.shift^[k] (B i)).subst ![Semiterm.fvar ((i : ℕ) : V)]))
         (v := fun i : Fin k ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) fun i ↦ by
-          have b := matrixConj_elim (𝓢 := T.internalize V)
+          have b := matrixConj_elim (𝓢 := S.internalize V)
             (fun i : Fin k ↦ (d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
               (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
               (Semiformula.shift^[k] (B i)).subst ![Semiterm.fvar ((i : ℕ) : V)]) i
           cl_prover [b]
-      have b := matrixConj_intro (𝓢 := T.internalize V)
+      have b := matrixConj_intro (𝓢 := S.internalize V)
         (φ := (Matrix.conj fun i ↦ Semiformula.shift^[k] (∀¹ (d 🡒 (B i 🡘 C i)))) ⋏
           (Matrix.conj fun i : Fin k ↦ (d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
             (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
             (Semiformula.shift^[k] (B i)).subst ![Semiterm.fvar ((i : ℕ) : V)]))
         (v := fun i : Fin k ↦ (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
           (Semiformula.shift^[k] (C i)).subst ![Semiterm.fvar ((i : ℕ) : V)]) fun i ↦ by
-          have b := matrixConj_elim (𝓢 := T.internalize V)
+          have b := matrixConj_elim (𝓢 := S.internalize V)
             (fun i : Fin k ↦ (d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
               (Semiformula.shift^[k] e).subst ![Semiterm.fvar ((i : ℕ) : V)]) ⋏
               (Semiformula.shift^[k] (B i)).subst ![Semiterm.fvar ((i : ℕ) : V)]) i
@@ -374,22 +349,61 @@ lemma relativizedImp_iff_relAllItr {k : ℕ} {d : Semiformula V L 1} (hd : d.shi
     cl_prover [hs, hXY]
   cl_prover [h₁, h₂]
 
-end relAllItrProof
+lemma provable_qqAlls_of_tprovable_fvar : ∀ {n : ℕ} (φ : Semiformula V L n), φ.IsSemisentence →
+    S.internalize V ⊢ φ.subst (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) → Provable S (qqAlls φ.val n)
+  | 0, φ, _, h => by
+    rw [Semiformula.subst_nil_eq_self] at h
+    simpa using tprovable_iff_provable.mp h
+  | n + 1, φ, hφ, h => by
+    have h₁ := provable_qqAlls_of_tprovable_fvar (∀¹ φ) hφ.all (by
+      rw [Semiformula.substs_all]
+      apply TProof.all!
+      rw [free_subst_q_fvar', hφ.shift_eq]
+      exact h)
+    simpa [qqAlls_all] using h₁
+
+lemma tprovable_conj_and_split {k : ℕ} (a b : Fin k → Formula V L) :
+    S.internalize V ⊢ Matrix.conj (fun i ↦ a i ⋏ b i) 🡒 Matrix.conj a ⋏ Matrix.conj b := by
+  have h₁ := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
+    (v := fun i ↦ a i ⋏ b i) (u := a) fun i ↦ by cl_prover
+  have h₂ := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
+    (v := fun i ↦ a i ⋏ b i) (u := b) fun i ↦ by cl_prover
+  cl_prover [h₁, h₂]
+
+lemma tprovable_exs_and_assoc (A B G : Semiformula V L 1) :
+    S.internalize V ⊢ ∃¹ (A ⋏ (B ⋏ G)) 🡒 ∃¹ ((A ⋏ B) ⋏ G) := by
+  have h : S.internalize V ⊢ ∀¹ ((A ⋏ (B ⋏ G)) 🡘 ((A ⋏ B) ⋏ G)) := by
+    apply TProof.all!
+    rw [Semiformula.free_iff, Semiformula.free_and, Semiformula.free_and, Semiformula.free_and,
+      Semiformula.free_and]
+    cl_prover
+  exact K_left (tprovable_all_iff_exs _ _ ⨀ h)
+
+lemma tprovable_conj_succ_succ {k : ℕ} (f : Fin (k + 2) → Formula V L) :
+    S.internalize V ⊢ Matrix.conj (fun i : Fin k ↦ f i.succ.succ) ⋏ f 0 ⋏ f 1 🡒 Matrix.conj f := by
+  apply matrixConj_intro
+  intro i
+  cases i using Fin.cases with
+  | zero => cl_prover
+  | succ i =>
+    cases i using Fin.cases with
+    | zero => cl_prover
+    | succ i =>
+      have := matrixConj_elim (𝓢 := S.internalize V) (fun i : Fin k ↦ f i.succ.succ) i
+      cl_prover [this]
+
+lemma conj_two_fvar (d : Semiformula V L 1) :
+    S.internalize V ⊢ d.subst ![Semiterm.fvar 0] ⋏ d.subst ![Semiterm.fvar 1] 🡒
+      Matrix.conj (fun i : Fin (0 + 2) ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) := by
+  apply matrixConj_intro
+  intro i
+  match i with
+  | 0 => simp
+  | 1 => simp
 
 end RelativizedBlocks
 
 section TypedTranslation
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-open _root_.FFL.Entailment
-
-
-/-! ## Typed translations -/
-
-section typed
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] {tbl : V} (hT : IsTable L₁ L₂ tbl)
@@ -484,6 +498,10 @@ lemma transT_shift {n : ℕ} (φ : Semiformula V L₂ n) :
     hT.transT φ.shift = (hT.transT φ).shift := by
   ext; simp [translate_shift hT φ.isSemiformula]
 
+lemma transT_isSemisentence {n : ℕ} {φ : Semiformula V L₂ n} (hφ : φ.IsSemisentence) :
+    (hT.transT φ).IsSemisentence := by
+  rw [Semiformula.IsSemisentence, ← transT_shift, hφ.shift_eq]
+
 lemma transT_free (φ : Semiformula V L₂ 1) : hT.transT φ.free = (hT.transT φ).free := by
   ext
   simpa using translate_free hT (by simp)
@@ -508,30 +526,47 @@ lemma IsTable.transT_subst {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] 
   · exact Or.inl ⟨z, by simp [hz]⟩
   · exact Or.inr ⟨x, by simp [hx]⟩
 
-end typed
+section IsVarVec
+
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+
+lemma IsVarVec.nil {m : ℕ} : IsVarVec (![] : SemitermVec V L 0 m) := fun i ↦ i.elim0
+
+lemma IsVarVec.cons {n m : ℕ} {t : Semiterm V L m} {w : SemitermVec V L n m}
+    (ht : (∃ z, t = Semiterm.bvar z) ∨ ∃ x, t = Semiterm.fvar x) (hw : IsVarVec w) :
+    IsVarVec (t :> w) := fun i ↦ by
+  cases i using Fin.cases with
+  | zero => exact ht
+  | succ i => exact hw i
+
+lemma IsVarVec.bvar {n m : ℕ} (f : Fin n → Fin m) :
+    IsVarVec (fun i ↦ (Semiterm.bvar (f i) : Semiterm V L m)) := fun _ ↦ Or.inl ⟨_, rfl⟩
+
+lemma IsVarVec.fvar {n m : ℕ} (f : Fin n → V) :
+    IsVarVec (fun i ↦ (Semiterm.fvar (f i) : Semiterm V L m)) := fun _ ↦ Or.inr ⟨_, rfl⟩
+
+lemma IsVarVec.single_bvar {m : ℕ} (a : Fin m) :
+    IsVarVec (![Semiterm.bvar a] : SemitermVec V L 1 m) := .cons (Or.inl ⟨a, rfl⟩) .nil
+
+lemma IsVarVec.two_bvar {m : ℕ} (a b : Fin m) :
+    IsVarVec (![Semiterm.bvar a, Semiterm.bvar b] : SemitermVec V L 2 m) :=
+  .cons (Or.inl ⟨a, rfl⟩) (.single_bvar b)
+
+end IsVarVec
 
 end TypedTranslation
 
-section TranslationComposition
+section TranslationOfEquations
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-open _root_.FFL.Entailment
-
-/-! ## Translations of equations -/
-
-section equalBlock
-
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {T : Theory L} [T.Δ₁] [𝗘𝗤 L ⪯ T]
+variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Δ₁] [𝗘𝗤 L ⪯ S]
+  {tbl : V} (h : IsTranslationTable L S tbl)
 
 lemma relativizedImp_equal_specialize {k : ℕ} (d : Semiformula V L 1) (u : Fin k → Term V L)
     (X : Semiformula V L k) :
-    T.internalize V ⊢ relativizedImp d (fun i ↦ Semiformula.equal (Semiterm.bvar 0) (u i).bShift)
+    S.internalize V ⊢ relativizedImp d (fun i ↦ Semiformula.equal (Semiterm.bvar 0) (u i).bShift)
       (X.subst fun i ↦ Semiterm.bvar (i.addCast 0)) 🡒
         Matrix.conj (fun i ↦ d.subst ![u i]) 🡒 X.subst u := by
-  have h₁ := TProof.allItr_specialize (T := T) (Matrix.conj (fun i : Fin k ↦
+  have h₁ := TProof.allItr_specialize (T := S) (Matrix.conj (fun i : Fin k ↦
       d.subst ![Semiterm.bvar (i.addCast 0)] ⋏
         (Semiformula.equal (Semiterm.bvar 0) (u i).bShift).subst ![Semiterm.bvar (i.addCast 0)]) 🡒
       X.subst fun i ↦ Semiterm.bvar (i.addCast 0)) (fun j ↦ u (Fin.cast (zero_add k) j))
@@ -540,27 +575,27 @@ lemma relativizedImp_equal_specialize {k : ℕ} (d : Semiformula V L 1) (u : Fin
     Semiformula.substs_and, Semiformula.substs_substs, Matrix.vecMap_cons', Matrix.head_cons,
     Matrix.vecMap_nil, Semiterm.substs_substs, Semiterm.bShift_substs_zero,
     Semiterm.substs_vecMap_bvar] at h₁
-  have hc := matrixConj_imp_matrixConj (𝓢 := T.internalize V) (φ := ⊤)
+  have hc := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
     (v := fun i : Fin k ↦ d.subst ![u i])
     (u := fun i : Fin k ↦ d.subst ![u i] ⋏ Semiformula.equal (u i) (u i)) fun i ↦ by
-      have := tprovable_equal_refl T (u i)
+      have := tprovable_equal_refl S (u i)
       cl_prover [this]
   unfold relativizedImp
   simp only [Semiformula.substs_equal, Semiterm.substs_bvar, Matrix.cons_val_fin_one,
     Semiterm.bShift_substs_succ, Matrix.tail_cons]
   cl_prover [h₁, hc]
 
-omit [𝗘𝗤 L ⪯ T] in
-lemma relativizedImp_equal_generalize {k : ℕ} {d : Semiformula V L 1} (hd : d.shift = d)
+omit [𝗘𝗤 L ⪯ S] in
+lemma relativizedImp_equal_generalize {k : ℕ} {d : Semiformula V L 1} (hd : d.IsSemisentence)
     (u : Fin k → Term V L) (X : Semiformula V L k)
-    (hX : ∀ (j : ℕ) (s w : Fin k → Term V L), T.internalize V ⊢
+    (hX : ∀ (j : ℕ) (s w : Fin k → Term V L), S.internalize V ⊢
       Matrix.conj (fun i ↦ d.subst ![s i]) 🡒 Matrix.conj (fun i ↦ d.subst ![w i]) 🡒
         Matrix.conj (fun i ↦ Semiformula.equal (s i) (w i)) 🡒
           (Semiformula.shift^[j] X).subst w 🡒 (Semiformula.shift^[j] X).subst s) :
-    T.internalize V ⊢ Matrix.conj (fun i ↦ d.subst ![u i]) ⋏ X.subst u 🡒
+    S.internalize V ⊢ Matrix.conj (fun i ↦ d.subst ![u i]) ⋏ X.subst u 🡒
       relativizedImp d (fun i ↦ Semiformula.equal (Semiterm.bvar 0) (u i).bShift)
         (X.subst fun i ↦ Semiterm.bvar (i.addCast 0)) := by
-  have hdk : Semiformula.shift^[k] d = d := Function.iterate_fixed hd k
+  have hdk := hd.iterate_shift_eq k
   unfold relativizedImp
   apply TProof.allItr_generalize_imp
   simp only [Semiformula.shift_iterate_subst, Semiformula.substs_equal, Semiterm.substs_bvar,
@@ -573,24 +608,17 @@ lemma relativizedImp_equal_generalize {k : ℕ} {d : Semiformula V L 1} (hd : d.
     Semiterm.bShift_substs_zero, Semiterm.substs_vecMap_bvar, hdk]
   have h₃ := hX k (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) (fun i ↦ Semiterm.shift^[k] (u i))
   rw [show (Semiterm.shift^[k] ⨟ u) = fun i ↦ Semiterm.shift^[k] (u i) from rfl]
-  have h₄ := matrixConj_imp_matrixConj (𝓢 := T.internalize V) (φ := ⊤)
+  have h₄ := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
     (v := fun i : Fin k ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
       Semiformula.equal (Semiterm.fvar ((i : ℕ) : V)) (Semiterm.shift^[k] (u i)))
     (u := fun i : Fin k ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) fun i ↦ by cl_prover
-  have h₅ := matrixConj_imp_matrixConj (𝓢 := T.internalize V) (φ := ⊤)
+  have h₅ := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
     (v := fun i : Fin k ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)] ⋏
       Semiformula.equal (Semiterm.fvar ((i : ℕ) : V)) (Semiterm.shift^[k] (u i)))
     (u := fun i : Fin k ↦
       Semiformula.equal (Semiterm.fvar ((i : ℕ) : V)) (Semiterm.shift^[k] (u i))) fun i ↦ by
       cl_prover
   cl_prover 60 [h₃, h₄, h₅]
-
-end equalBlock
-
-section equation
-
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Δ₁] [𝗘𝗤 L ⪯ S]
-  {tbl : V} (h : IsTranslationTable L S tbl)
 
 omit [L.Eq] in
 lemma eq_vec_two {α : Type*} (s : Fin 2 → α) : s = ![s 0, s 1] := by
@@ -620,7 +648,7 @@ lemma IsTranslationTable.tprovable_relT_equal_transport (j : ℕ) (s w : Fin 2 �
         Matrix.conj (fun i ↦ Semiformula.equal (s i) (w i)) 🡒
           (Semiformula.shift^[j] (h.relT (Language.Eq.eq : L.Rel 2))).subst w 🡒
             (Semiformula.shift^[j] (h.relT (Language.Eq.eq : L.Rel 2))).subst s := by
-  rw [Function.iterate_fixed (h.relT_shift _) j]
+  rw [(h.relT_shift _).iterate_shift_eq j]
   have hs := h.tprovable_preserve_eq (s 0) (s 1)
   have hw := h.tprovable_preserve_eq (w 0) (w 1)
   rw [← eq_vec_two s] at hs
@@ -658,9 +686,9 @@ lemma IsTranslationTable.tprovable_transT_equal_iff (x y : V) :
         Semiformula.equal (Semiterm.fvar x) (Semiterm.fvar y)) := by
   rw [h.transT_equal_fvar rfl]
   have hp := h.tprovable_preserve_eq (Semiterm.fvar x) (Semiterm.fvar y)
-  have h₁ := relativizedImp_equal_specialize (T := S) (k := 2) h.domT
+  have h₁ := relativizedImp_equal_specialize (S := S) (k := 2) h.domT
     ![(Semiterm.fvar x : Term V L), Semiterm.fvar y] (h.relT (Language.Eq.eq : L.Rel 2))
-  have h₂ := relativizedImp_equal_generalize (T := S) (k := 2) h.domT_shift
+  have h₂ := relativizedImp_equal_generalize (S := S) (k := 2) h.domT_shift
     ![(Semiterm.fvar x : Term V L), Semiterm.fvar y] (h.relT (Language.Eq.eq : L.Rel 2))
     (h.tprovable_relT_equal_transport)
   have h₃ : S.internalize V ⊢ h.domT.subst ![Semiterm.fvar x] 🡒 h.domT.subst ![Semiterm.fvar y] 🡒
@@ -678,12 +706,9 @@ lemma IsTranslationTable.tprovable_transT_equal_iff (x y : V) :
     cl_prover 100 [hp, h₁, h₂, h₃]
   exact key hp h₁ h₂ h₃
 
-end equation
+end TranslationOfEquations
 
-
-/-! ## Translations along the composite table -/
-
-section compShapes
+section CompositeShapes
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {tbl₁ tbl₂ : V}
   (hT₁ : IsTable L L tbl₁) (hT₂ : IsTable L L tbl₂)
@@ -700,23 +725,6 @@ lemma IsTable.compTable_relT {k : ℕ} (R : L.Rel k) : hc.relT R = hT₁.transT 
 include hT₁ in
 lemma IsTable.compTable_funcT {k : ℕ} (F : L.Func k) : hc.funcT F = hT₁.transT (hT₂.funcT F) := by
   ext; simp [tableFunc_compTable (hT₂.lt_len_func (codeIn_func_quote F))]
-
-omit [L.Eq] in
-lemma IsVarVec.two_bvar {m : ℕ} (a b : Fin m) :
-    IsVarVec (![Semiterm.bvar a, Semiterm.bvar b] : SemitermVec V L 2 m) := fun j ↦ by
-  match j with
-  | 0 => exact Or.inl ⟨a, rfl⟩
-  | 1 => exact Or.inl ⟨b, rfl⟩
-
-omit [L.Eq] in
-lemma IsVarVec.fvar {n : ℕ} (f : Fin n → V) :
-    IsVarVec (fun i ↦ (Semiterm.fvar (f i) : Term V L)) := fun _ ↦ Or.inr ⟨_, rfl⟩
-
-omit [L.Eq] in
-lemma IsVarVec.single_bvar {m : ℕ} (a : Fin m) :
-    IsVarVec (![Semiterm.bvar a] : SemitermVec V L 1 m) := fun j ↦ Or.inl ⟨a, by
-  match j with
-  | 0 => rfl⟩
 
 lemma IsTable.transT_relativizedImp {k : ℕ} (d : Semiformula V L 1) (A : Fin k → Semiformula V L 1)
     (G : Semiformula V L (0 + k)) :
@@ -737,11 +745,9 @@ lemma IsTable.comp_varEqual_val (t : Term V L) :
   simp only [Semiformula.val_all, Semiformula.val_imp, Semiformula.val_iff, varEqualT_val,
     IsTable.transT_val, IsTable.domT_val, tableDomain]
 
-end compShapes
+end CompositeShapes
 
-/-! ## Values of terms along the composite table -/
-
-section compValue
+section CompositeValues
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Δ₁] [𝗘𝗤 L ⪯ S]
   {tbl₁ tbl₂ : V} (h₁ : IsTranslationTable L S tbl₁) (hT₂ : IsTable L L tbl₂)
@@ -757,7 +763,7 @@ lemma tprovable_comp_varEqualT_fvar (x : V) :
       h₁.transT (Semiformula.equal (Semiterm.bvar 0) (Semiterm.fvar x))))
   apply TProof.generalize_imp
   rw [Semiformula.free_imp, Semiformula.free_iff, ← IsTable.transT_free]
-  simp only [Semiformula.free, Semiformula.shift_substs, IsTable.domT_shift,
+  simp only [Semiformula.free, Semiformula.shift_substs, h₁.domT_shift.shift_eq,
     Semiformula.shift_equal, Semiformula.substs_equal, Matrix.vecMap_cons', Matrix.vecMap_nil,
     Matrix.head_cons, Semiterm.shift_fvar, Semiterm.shift_bvar, Semiterm.substs_bvar,
     Semiterm.substs_fvar, Matrix.cons_val_fin_one]
@@ -766,15 +772,6 @@ lemma tprovable_comp_varEqualT_fvar (x : V) :
       S.internalize V ⊢ B 🡒 A 🡒 (Q 🡘 E) := by
     cl_prover [hp]
   exact key hp
-
-omit [L.Eq] [S.Δ₁] [𝗘𝗤 L ⪯ S] in
-lemma IsVarVec.fvar_cons_bvar {k : ℕ} (x : V) :
-    IsVarVec (Semiterm.fvar x :>
-      fun i : Fin k ↦ (Semiterm.bvar (i.addCast 0) : Semiterm V L (0 + k))) := by
-  intro j
-  cases j using Fin.cases with
-  | zero => exact Or.inr ⟨x, rfl⟩
-  | succ j => exact Or.inl ⟨_, rfl⟩
 
 omit [𝗘𝗤 L ⪯ S] in
 lemma tprovable_comp_varEqualT_func {k : ℕ} (F : L.Func k) (u : Fin k → Term V L) :
@@ -786,17 +783,16 @@ lemma tprovable_comp_varEqualT_func {k : ℕ} (F : L.Func k) (u : Fin k → Term
     IsTable.compTable_funcT h₁.toIsTable hT₂ hc]
   apply TProof.generalize_imp
   rw [Semiformula.free_imp, Semiformula.free_iff, ← IsTable.transT_free]
-  have hd₂ : (h₁.transT hT₂.domT).shift = h₁.transT hT₂.domT := by
-    rw [← IsTable.transT_shift, hT₂.domT_shift]
-  have hg : (h₁.transT (hT₂.funcT F)).shift = h₁.transT (hT₂.funcT F) := by
-    rw [← IsTable.transT_shift, hT₂.funcT_shift]
-  simp only [Semiformula.free, shift_funcGraph, Semiformula.shift_and, h₁.domT_shift, hd₂, hg,
-    hT₂.domT_shift, hT₂.funcT_shift, funcGraph_subst_fvar, Semiformula.shift_conj,
+  have hd₂ := h₁.transT_isSemisentence hT₂.domT_shift
+  have hg := h₁.transT_isSemisentence (hT₂.funcT_shift F)
+  simp only [Semiformula.free, shift_funcGraph, Semiformula.shift_and, h₁.domT_shift.shift_eq,
+    hd₂.shift_eq, hg.shift_eq, hT₂.domT_shift.shift_eq, (hT₂.funcT_shift F).shift_eq,
+    funcGraph_subst_fvar, Semiformula.shift_conj,
     Semiformula.shift_all, Semiformula.shift_imp, Semiformula.shift_iff]
   rw [IsTable.transT_relativizedImp h₁.toIsTable,
-    h₁.toIsTable.transT_subst _ (IsVarVec.fvar_cons_bvar 0)]
+    h₁.toIsTable.transT_subst _ (.cons (Or.inr ⟨0, rfl⟩) (.bvar _))]
   simp only [← IsTable.transT_shift]
-  have hr := relativizedImp_iff_relAllItr (T := S) h₁.domT_shift (h₁.transT hT₂.domT)
+  have hr := relativizedImp_iff_relAllItr (S := S) h₁.domT_shift (h₁.transT hT₂.domT)
     (fun i ↦ (varEqualT hc (u i)).shift) (fun i ↦ h₁.transT (varEqualT hT₂ (u i)).shift)
     ((h₁.transT (hT₂.funcT F)).subst (Semiterm.fvar 0 :> fun i ↦ Semiterm.bvar (i.addCast 0)))
   have key {H D X Y : Formula V L} (hr : S.internalize V ⊢ H 🡒 (X 🡘 Y)) :
@@ -858,20 +854,13 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
       (Derivable.conj_typed hs ih')
     rwa [IsTable.comp_varEqual_val h₁.toIsTable hT₂ hc, Semiterm.func_val] at h₂
 
-end compValue
+end CompositeValues
 
-/-! ## Translations of formulas along the composite table -/
-
-section compFormula
+section CompositeFormulas
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Δ₁] [𝗘𝗤 L ⪯ S]
   {tbl₁ tbl₂ : V} (h₁ : IsTranslationTable L S tbl₁) (hT₂ : IsTable L L tbl₂)
   (hc : IsTable L L (Bootstrapping.compTable L L tbl₁ tbl₂))
-
-omit [L.Eq] [S.Δ₁] [𝗘𝗤 L ⪯ S] in
-lemma IsVarVec.addCast_bvar {k : ℕ} :
-    IsVarVec (fun i : Fin k ↦ (Semiterm.bvar (i.addCast 0) : Semiterm V L (0 + k))) :=
-  fun _ ↦ Or.inl ⟨_, rfl⟩
 
 omit [𝗘𝗤 L ⪯ S] in
 lemma tprovable_comp_rel {k : ℕ} (R : L.Rel k) (u : Fin k → Term V L) :
@@ -885,7 +874,7 @@ lemma tprovable_comp_rel {k : ℕ} (R : L.Rel k) (u : Fin k → Term V L) :
       (fun i ↦ varEqualT hT₂ (u i)) ((hT₂.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0)) := by
     ext; exact translate_rel_typed hT₂ R u
   rw [e₁, e₂, IsTable.transT_relativizedImp h₁.toIsTable,
-    h₁.toIsTable.transT_subst _ IsVarVec.addCast_bvar, IsTable.compTable_domT h₁.toIsTable hT₂ hc,
+    h₁.toIsTable.transT_subst _ (.bvar _), IsTable.compTable_domT h₁.toIsTable hT₂ hc,
     IsTable.compTable_relT h₁.toIsTable hT₂ hc]
   exact relativizedImp_iff_relAllItr h₁.domT_shift (h₁.transT hT₂.domT) _ _ _
 
@@ -938,9 +927,9 @@ lemma shift_iff_code {p q : V} (hp : IsFormula L p) (hq : IsFormula L q) :
   rfl
 
 omit [L.Eq] [S.Δ₁] [𝗘𝗤 L ⪯ S] in
-lemma free_subst_bvar_zero {d : Semiformula V L 1} (hd : d.shift = d) :
+lemma free_subst_bvar_zero {d : Semiformula V L 1} (hd : d.IsSemisentence) :
     (d.subst ![Semiterm.bvar 0]).free = d.subst ![Semiterm.fvar 0] := by
-  simp [Semiformula.free, hd]
+  simp [Semiformula.free, hd.shift_eq]
 
 omit [𝗘𝗤 L ⪯ S] in
 lemma derivable_comp_quant (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p)
@@ -998,8 +987,7 @@ lemma derivable_comp_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) 
       (negDomSet L tbl₁.[0] (∀¹ P).val)) := by
   have h₀ := derivable_comp_quant h₁ hT₂ hc hS P (M := (∀¹ P).val)
     (by simpa using (lt_forall P.val).le) ih
-  have hd₂ : (h₁.transT hT₂.domT).shift = h₁.transT hT₂.domT := by
-    rw [← IsTable.transT_shift, hT₂.domT_shift]
+  have hd₂ := h₁.transT_isSemisentence hT₂.domT_shift
   have key : S.internalize V ⊢ ∼(h₁.domT.subst ![Semiterm.fvar 0]) ⋎
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)).free 🡒
         ((hc.domT.subst ![Semiterm.bvar 0] 🡒 hc.transT P) 🡘
@@ -1030,8 +1018,7 @@ lemma derivable_comp_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) 
       (negDomSet L tbl₁.[0] (∃¹ P).val)) := by
   have h₀ := derivable_comp_quant h₁ hT₂ hc hS P (M := (∃¹ P).val)
     (by simpa using (lt_exists P.val).le) ih
-  have hd₂ : (h₁.transT hT₂.domT).shift = h₁.transT hT₂.domT := by
-    rw [← IsTable.transT_shift, hT₂.domT_shift]
+  have hd₂ := h₁.transT_isSemisentence hT₂.domT_shift
   have key : S.internalize V ⊢ ∼(h₁.domT.subst ![Semiterm.fvar 0]) ⋎
       (hc.transT P 🡘 h₁.transT (hT₂.transT P)).free 🡒
         ((hc.domT.subst ![Semiterm.bvar 0] ⋏ hc.transT P) 🡘
@@ -1161,66 +1148,16 @@ theorem provable_comp_translate_iff (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsS
   rw [negDomSet_zero] at h₃
   exact internal_provable_iff_internal_derivable.mpr (Derivable.ofSetEq (fun x ↦ by simp) h₃)
 
-end compFormula
+end CompositeFormulas
 
-/-! ## The conditions on the composite table -/
+section CompositeConditions
 
-section generalizeFvar
+variable {S U : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] {tbl₁ tbl₂ : V}
+  (h₁ : IsTranslationTable ℒₒᵣ S tbl₁) (h₂ : IsTranslationTable ℒₒᵣ U tbl₂)
+  (hc : IsTable ℒₒᵣ ℒₒᵣ (Bootstrapping.compTable ℒₒᵣ ℒₒᵣ tbl₁ tbl₂))
+  (hsound : ∀ φ : V, (ℒₒᵣ).IsSentence φ → Provable U φ →
+    Provable S (translate ℒₒᵣ ℒₒᵣ tbl₁ φ))
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] {S : Theory L} [S.Δ₁]
-
-lemma provable_qqAlls_of_tprovable_fvar : ∀ {n : ℕ} (φ : Semiformula V L n), φ.shift = φ →
-    S.internalize V ⊢ φ.subst (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) → Provable S (qqAlls φ.val n)
-  | 0, φ, _, h => by
-    rw [Semiformula.subst_nil_eq_self] at h
-    simpa using tprovable_iff_provable.mp h
-  | n + 1, φ, hφ, h => by
-    have h₁ := provable_qqAlls_of_tprovable_fvar (∀¹ φ) (by rw [Semiformula.shift_all, hφ]) (by
-      rw [Semiformula.substs_all]
-      apply TProof.all!
-      rw [free_subst_q_fvar', hφ]
-      exact h)
-    simpa [qqAlls_all] using h₁
-
-lemma tprovable_conj_and_split {k : ℕ} (a b : Fin k → Formula V L) :
-    S.internalize V ⊢ Matrix.conj (fun i ↦ a i ⋏ b i) 🡒 Matrix.conj a ⋏ Matrix.conj b := by
-  have h₁ := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
-    (v := fun i ↦ a i ⋏ b i) (u := a) fun i ↦ by cl_prover
-  have h₂ := matrixConj_imp_matrixConj (𝓢 := S.internalize V) (φ := ⊤)
-    (v := fun i ↦ a i ⋏ b i) (u := b) fun i ↦ by cl_prover
-  cl_prover [h₁, h₂]
-
-lemma tprovable_exs_and_assoc (A B G : Semiformula V L 1) :
-    S.internalize V ⊢ ∃¹ (A ⋏ (B ⋏ G)) 🡒 ∃¹ ((A ⋏ B) ⋏ G) := by
-  have h : S.internalize V ⊢ ∀¹ ((A ⋏ (B ⋏ G)) 🡘 ((A ⋏ B) ⋏ G)) := by
-    apply TProof.all!
-    rw [Semiformula.free_iff, Semiformula.free_and, Semiformula.free_and, Semiformula.free_and,
-      Semiformula.free_and]
-    cl_prover
-  exact K_left (tprovable_all_iff_exs _ _ ⨀ h)
-
-lemma tprovable_conj_succ_succ {k : ℕ} (f : Fin (k + 2) → Formula V L) :
-    S.internalize V ⊢ Matrix.conj (fun i : Fin k ↦ f i.succ.succ) ⋏ f 0 ⋏ f 1 🡒 Matrix.conj f := by
-  apply matrixConj_intro
-  intro i
-  cases i using Fin.cases with
-  | zero => cl_prover
-  | succ i =>
-    cases i using Fin.cases with
-    | zero => cl_prover
-    | succ i =>
-      have := matrixConj_elim (𝓢 := S.internalize V) (fun i : Fin k ↦ f i.succ.succ) i
-      cl_prover [this]
-
-end generalizeFvar
-
-section leibniz
-
-open Arithmetic
-
-variable {S : ArithmeticTheory} [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
-
-omit [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] in
 lemma Semiterm.subst_closed (t : Term V ℒₒᵣ) (w : SemitermVec V ℒₒᵣ 0 0) : t.subst w = t := by
   ext
   rw [Semiterm.val_substs]
@@ -1262,16 +1199,6 @@ lemma tprovable_subst_congr : ∀ {m : ℕ} (γ : Semiformula V ℒₒᵣ m) (s 
       cl_prover [h₁, h₂]
     exact key h₁ h₂
 
-end leibniz
-
-section compConditions
-
-variable {S U : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] {tbl₁ tbl₂ : V}
-  (h₁ : IsTranslationTable ℒₒᵣ S tbl₁) (h₂ : IsTranslationTable ℒₒᵣ U tbl₂)
-  (hc : IsTable ℒₒᵣ ℒₒᵣ (Bootstrapping.compTable ℒₒᵣ ℒₒᵣ tbl₁ tbl₂))
-  (hsound : ∀ φ : V, (ℒₒᵣ).IsSentence φ → Provable U φ →
-    Provable S (translate ℒₒᵣ ℒₒᵣ tbl₁ φ))
-
 omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
 include h₁ h₂ hsound in
 lemma comp_exs_domain :
@@ -1282,35 +1209,22 @@ lemma comp_exs_domain :
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
 include h₁ hsound in
-/-- `τ₁` applied to a block of universal quantifiers provable in `U` yields the block relativized
-to the domain of `tbl₁`, provable in `S`. -/
-lemma tprovable_relAllItr_of_provable {k : ℕ} (φ : Semiformula V ℒₒᵣ (0 + k)) (hφ : φ.shift = φ)
-    (h : Provable U (∀¹^[k] φ).val) :
-    S.internalize V ⊢ relAllItr h₁.domT k (h₁.transT φ) := by
-  have hs : (ℒₒᵣ).IsSentence (∀¹^[k] φ).val := by
-    apply Language.IsSemisentence.of_shift_eq (by simp)
-    rw [← Semiformula.val_shift, Semiformula.shift_allItr, hφ]
+lemma tprovable_relAlls_of_provable {n : ℕ} (φ : Semiformula V ℒₒᵣ n) (hφ : φ.IsSemisentence)
+    (h : Provable U (qqAlls φ.val n)) : S.internalize V ⊢ relAlls h₁.domT (h₁.transT φ) := by
+  have hs : (ℒₒᵣ).IsSentence (qqAlls φ.val n) := by
+    apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simp))
+    rw [shift_qqAlls φ.isSemiformula.isUFormula, ← Semiformula.val_shift, hφ.shift_eq]
   have h' := hsound _ hs h
-  rw [← IsTable.transT_val h₁.toIsTable, IsTable.transT_allItr] at h'
+  rw [IsTable.translate_qqAlls h₁.toIsTable] at h'
   exact tprovable_iff_provable.mpr h'
-
-omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
-lemma conj_two_fvar (d : Semiformula V ℒₒᵣ 1) :
-    S.internalize V ⊢ d.subst ![Semiterm.fvar 0] ⋏ d.subst ![Semiterm.fvar 1] 🡒
-      Matrix.conj (fun i : Fin (0 + 2) ↦ d.subst ![Semiterm.fvar ((i : ℕ) : V)]) := by
-  apply matrixConj_intro
-  intro i
-  match i with
-  | 0 => simp
-  | 1 => simp
 
 omit [U.Δ₁] in
 include h₁ in
 lemma tprovable_comp_preserveEqBody (d : Semiformula V ℒₒᵣ 1) (E : Semiformula V ℒₒᵣ 2)
-    (hb : S.internalize V ⊢ relAllItr h₁.domT 2 (h₁.transT (preserveEqBody d E))) :
+    (hb : S.internalize V ⊢ relAlls h₁.domT (h₁.transT (preserveEqBody d E))) :
     S.internalize V ⊢ (preserveEqBody (h₁.domT ⋏ h₁.transT d) (h₁.transT E)).subst
       (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) := by
-  have hs := relAllItr_specialize (T := S) (k := 2) h₁.domT (h₁.transT (preserveEqBody d E))
+  have hs := relAlls_specialize (S := S) h₁.domT (h₁.transT (preserveEqBody d E))
     (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) ⨀ hb
   simp only [preserveEqBody, IsTable.transT_imp, IsTable.transT_iff,
     h₁.toIsTable.transT_subst _ (IsVarVec.single_bvar _),
@@ -1336,35 +1250,15 @@ lemma tprovable_comp_preserveEqBody (d : Semiformula V ℒₒᵣ 1) (E : Semifor
 include h₁ h₂ hc hsound in
 lemma comp_preserve_eq :
     Provable S (qqAlls (preserveEqCode ℒₒᵣ ℒₒᵣ (Bootstrapping.compTable ℒₒᵣ ℒₒᵣ tbl₁ tbl₂)) 2) := by
-  have hb := tprovable_relAllItr_of_provable h₁ hsound (k := 2)
+  have hb := tprovable_relAlls_of_provable h₁ hsound
     (preserveEqBody h₂.domT (h₂.relT (Language.Eq.eq : (ℒₒᵣ).Rel 2)))
     (preserveEqBody_shift h₂.domT_shift (h₂.relT_shift _))
-    (by rw [val_allItr, preserveEqBody_val _ rfl _ rfl]; simpa using h₂.preserve_eq)
+    (by rw [preserveEqBody_val _ rfl _ rfl]; exact h₂.preserve_eq)
   rw [← preserveEqBody_val hc.domT rfl (hc.relT (Language.Eq.eq : (ℒₒᵣ).Rel 2)) rfl]
   apply provable_qqAlls_of_tprovable_fvar _ (preserveEqBody_shift hc.domT_shift (hc.relT_shift _))
   rw [IsTable.compTable_domT h₁.toIsTable h₂.toIsTable hc,
     IsTable.compTable_relT h₁.toIsTable h₂.toIsTable hc]
   exact tprovable_comp_preserveEqBody h₁ _ _ hb
-
-omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
-include h₁ hsound in
-lemma tprovable_relAlls_of_provable {n : ℕ} (φ : Semiformula V ℒₒᵣ n) (hφ : φ.shift = φ)
-    (h : Provable U (qqAlls φ.val n)) : S.internalize V ⊢ relAlls h₁.domT (h₁.transT φ) := by
-  have hs : (ℒₒᵣ).IsSentence (qqAlls φ.val n) := by
-    apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simp))
-    rw [shift_qqAlls φ.isSemiformula.isUFormula, ← Semiformula.val_shift, hφ]
-  have h' := hsound _ hs h
-  rw [IsTable.translate_qqAlls h₁.toIsTable] at h'
-  exact tprovable_iff_provable.mpr h'
-
-omit [S.Δ₁] [U.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] in
-lemma IsVarVec.bvar_cons_succ {k : ℕ} :
-    IsVarVec (Semiterm.bvar 0 :>
-      fun i : Fin k ↦ (Semiterm.bvar i.succ : Semiterm V ℒₒᵣ (k + 1))) := by
-  intro j
-  cases j using Fin.cases with
-  | zero => exact Or.inl ⟨0, rfl⟩
-  | succ j => exact Or.inl ⟨_, rfl⟩
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ S] in
 include h₁ h₂ hc hsound in
@@ -1378,12 +1272,12 @@ lemma comp_func_exists {k : ℕ} (F : (ℒₒᵣ).Func k) :
   apply provable_qqAlls_of_forall_tprovable _
     (funcExistsBody_shift hc.domT_shift (hc.funcT_shift F))
   intro w
-  have hs := relAlls_specialize (T := S) h₁.domT _ w ⨀ hb
+  have hs := relAlls_specialize (S := S) h₁.domT _ w ⨀ hb
   rw [IsTable.compTable_domT h₁.toIsTable h₂.toIsTable hc,
     IsTable.compTable_funcT h₁.toIsTable h₂.toIsTable hc]
   simp only [funcExistsBody, IsTable.transT_imp, IsTable.transT_conj, IsTable.transT_exs,
     IsTable.transT_and, h₁.toIsTable.transT_subst _ (IsVarVec.single_bvar _),
-    h₁.toIsTable.transT_subst _ IsVarVec.bvar_cons_succ] at hs ⊢
+    h₁.toIsTable.transT_subst _ (.cons (Or.inl ⟨0, rfl⟩) (.bvar _))] at hs ⊢
   simp only [Semiformula.substs_imp, Semiformula.substs_conj, Semiformula.substs_and,
     Semiformula.substs_ex, Semiformula.substs_substs, Matrix.vecMap_cons', Matrix.head_cons,
     Matrix.vecMap_nil, Semiterm.substs_bvar] at hs ⊢
@@ -1408,15 +1302,6 @@ lemma comp_func_congr {k : ℕ} (F : (ℒₒᵣ).Func k) :
   rw [funcCongrBody_val _ rfl] at h
   simpa using h
 
-omit [S.Δ₁] [U.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] in
-lemma IsVarVec.bvar_cons_succ_succ {k : ℕ} (a : Fin (k + 2)) :
-    IsVarVec (Semiterm.bvar a :>
-      fun i : Fin k ↦ (Semiterm.bvar i.succ.succ : Semiterm V ℒₒᵣ (k + 2))) := by
-  intro j
-  cases j using Fin.cases with
-  | zero => exact Or.inl ⟨a, rfl⟩
-  | succ j => exact Or.inl ⟨_, rfl⟩
-
 omit [U.Δ₁] in
 include h₁ in
 lemma tprovable_comp_funcUniqueBody {k : ℕ} (d : Semiformula V ℒₒᵣ 1)
@@ -1424,12 +1309,12 @@ lemma tprovable_comp_funcUniqueBody {k : ℕ} (d : Semiformula V ℒₒᵣ 1)
     (hb : S.internalize V ⊢ relAlls h₁.domT (h₁.transT (funcUniqueBody d γ))) :
     S.internalize V ⊢ (funcUniqueBody (h₁.domT ⋏ h₁.transT d) (h₁.transT γ)).subst
       (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) := by
-  have hs := relAlls_specialize (T := S) h₁.domT _ (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) ⨀ hb
+  have hs := relAlls_specialize (S := S) h₁.domT _ (fun i ↦ Semiterm.fvar ((i : ℕ) : V)) ⨀ hb
   have hcj := tprovable_conj_succ_succ (S := S)
     (fun i : Fin (k + 2) ↦ h₁.domT.subst ![Semiterm.fvar ((i : ℕ) : V)])
   simp only [funcUniqueBody, IsTable.transT_imp, IsTable.transT_and, IsTable.transT_conj,
     h₁.toIsTable.transT_subst _ (IsVarVec.single_bvar _),
-    h₁.toIsTable.transT_subst _ (IsVarVec.bvar_cons_succ_succ _)] at hs ⊢
+    h₁.toIsTable.transT_subst _ (.cons (Or.inl ⟨_, rfl⟩) (.bvar _))] at hs ⊢
   simp only [Semiformula.substs_imp, Semiformula.substs_and, Semiformula.substs_conj,
     Semiformula.substs_substs, Semiformula.substs_equal, Matrix.vecMap_cons', Matrix.vecMap_nil,
     Matrix.head_cons, Semiterm.substs_bvar] at hs ⊢
@@ -1445,7 +1330,6 @@ lemma tprovable_comp_funcUniqueBody {k : ℕ} (d : Semiformula V ℒₒᵣ 1)
     have h₄ := C_trans hcj hs
     cl_prover 100 [h₄, hsp, hp]
   exact key hs hcj (tprovable_conj_and_split _ _) hp
-
 
 include h₁ h₂ hc hsound in
 lemma comp_func_unique {k : ℕ} (F : (ℒₒᵣ).Func k) :
@@ -1482,8 +1366,7 @@ theorem IsTranslationTable.compTable :
     exact comp_func_congr (h₁.toIsTable.compTable h₂.toIsTable) F
   preserve_eq := comp_preserve_eq h₁ h₂ (h₁.toIsTable.compTable h₂.toIsTable) hsound
 
-end compConditions
-
-end TranslationComposition
+end CompositeConditions
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
+

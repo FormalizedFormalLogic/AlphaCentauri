@@ -21,10 +21,11 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL.FirstOrder.Bounding (HierarchySymbol)
 
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
 section PartialTruthBasic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-  {e e' k m n p q r t v w x θ θ' : V} {Γ Γ' : Polarity} {s s' : ℕ}
+variable {e e' k m n p q r t v w x θ θ' : V} {Γ Γ' : Polarity} {s s' : ℕ}
 
 open Arithmetic (numeral numeral_add_two qqNLT)
 
@@ -380,8 +381,6 @@ lemma eval_prenexSatisfiedPrenex {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] 
 
 end prenex
 
-end PartialTruthBasic
-
 /-! ## The Tarski conditions -/
 
 namespace Tarski
@@ -470,63 +469,8 @@ noncomputable def lenAdjoin : ArithmeticSentence :=
 noncomputable def boundedSatisfiedProper : ArithmeticSentence :=
   “∀ z e, !boundedSatisfied.sigma.val e z ↔ !boundedSatisfied.pi.val e z”
 
-end Tarski
 
-open Bootstrapping.Tarski in
-noncomputable def tarski : ArithmeticTheory := {
-  boundedSatisfiedVerum,
-  boundedSatisfiedFalsum,
-  boundedSatisfiedEq,
-  boundedSatisfiedNeq,
-  boundedSatisfiedLt,
-  boundedSatisfiedNlt,
-  boundedSatisfiedAnd,
-  boundedSatisfiedOr,
-  boundedSatisfiedBall,
-  boundedSatisfiedBex,
-  boundedSatisfiedProper,
-  termValBvar,
-  termValZero,
-  termValOne,
-  termValAdd,
-  termValMul,
-  adjoinTotal,
-  nthAdjoinZero,
-  nthAdjoinSucc,
-  lenNil,
-  lenAdjoin
-}
-
-lemma tarski_finite : tarski.Finite := by simp [tarski]
-
-private lemma hierarchy_sigma_all {ξ : Type} {k m : ℕ} {φ : ArithmeticSemiformula ξ (k + 1)}
-    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) φ) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1 + 1) (∀¹ φ) :=
-  h.all.accum 𝚺
-
-/-- Every Tarski condition is a `𝚷ᴬ_[s + 3]` sentence.
-- [HP98, Remark I.1.77] -/
-lemma hierarchy_of_tarski {s : ℕ} {σ : ArithmeticSentence} (hσ : σ ∈ tarski) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (s + 3) σ := by
-  unfold tarski at hσ
-  rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  simp [hierarchy_sigma_all, Bounding.Hierarchy.iff_iff, Bounding.Hierarchy.dummy_pi,
-    Tarski.boundedSatisfiedVerum, Tarski.boundedSatisfiedFalsum,
-    Tarski.boundedSatisfiedEq, Tarski.boundedSatisfiedNeq, Tarski.boundedSatisfiedLt,
-    Tarski.boundedSatisfiedNlt, Tarski.boundedSatisfiedAnd, Tarski.boundedSatisfiedOr,
-    Tarski.boundedSatisfiedBall, Tarski.boundedSatisfiedBex,
-    Tarski.boundedSatisfiedProper, Tarski.termValBvar, Tarski.termValZero, Tarski.termValOne,
-    Tarski.termValAdd, Tarski.termValMul, Tarski.adjoinTotal, Tarski.nthAdjoinZero,
-    Tarski.nthAdjoinSucc, Tarski.lenNil, Tarski.lenAdjoin]
-
-/-! ## `𝗜𝚺₁` proves the Tarski conditions -/
-
-section models
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-namespace Tarski
+/-! ### `𝗜𝚺₁` proves the Tarski conditions -/
 
 lemma models_boundedSatisfiedVerum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedVerum := by
   suffices ∀ z e : V, z = ^⊤ → BoundedSatisfied e z by
@@ -653,6 +597,54 @@ lemma models_boundedSatisfiedProper : V↓[ℒₒᵣ] ⊧ boundedSatisfiedProper
 end Tarski
 
 open Bootstrapping.Tarski in
+noncomputable def tarski : ArithmeticTheory := {
+  boundedSatisfiedVerum,
+  boundedSatisfiedFalsum,
+  boundedSatisfiedEq,
+  boundedSatisfiedNeq,
+  boundedSatisfiedLt,
+  boundedSatisfiedNlt,
+  boundedSatisfiedAnd,
+  boundedSatisfiedOr,
+  boundedSatisfiedBall,
+  boundedSatisfiedBex,
+  boundedSatisfiedProper,
+  termValBvar,
+  termValZero,
+  termValOne,
+  termValAdd,
+  termValMul,
+  adjoinTotal,
+  nthAdjoinZero,
+  nthAdjoinSucc,
+  lenNil,
+  lenAdjoin
+}
+
+lemma tarski_finite : tarski.Finite := by simp [tarski]
+
+private lemma hierarchy_sigma_all {ξ : Type} {k m : ℕ} {φ : ArithmeticSemiformula ξ (k + 1)}
+    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) φ) :
+    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1 + 1) (∀¹ φ) :=
+  h.all.accum 𝚺
+
+/-- Every Tarski condition is a `𝚷ᴬ_[s + 3]` sentence.
+- [HP98, Remark I.1.77] -/
+lemma hierarchy_of_tarski {s : ℕ} {σ : ArithmeticSentence} (hσ : σ ∈ tarski) :
+    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (s + 3) σ := by
+  unfold tarski at hσ
+  rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  simp [hierarchy_sigma_all, Bounding.Hierarchy.iff_iff, Bounding.Hierarchy.dummy_pi,
+    Tarski.boundedSatisfiedVerum, Tarski.boundedSatisfiedFalsum,
+    Tarski.boundedSatisfiedEq, Tarski.boundedSatisfiedNeq, Tarski.boundedSatisfiedLt,
+    Tarski.boundedSatisfiedNlt, Tarski.boundedSatisfiedAnd, Tarski.boundedSatisfiedOr,
+    Tarski.boundedSatisfiedBall, Tarski.boundedSatisfiedBex,
+    Tarski.boundedSatisfiedProper, Tarski.termValBvar, Tarski.termValZero, Tarski.termValOne,
+    Tarski.termValAdd, Tarski.termValMul, Tarski.adjoinTotal, Tarski.nthAdjoinZero,
+    Tarski.nthAdjoinSucc, Tarski.lenNil, Tarski.lenAdjoin]
+
+open Bootstrapping.Tarski in
 lemma models_tarski {σ : ArithmeticSentence} (h : σ ∈ tarski) : V↓[ℒₒᵣ] ⊧ σ := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl;
@@ -664,10 +656,10 @@ lemma models_tarski {σ : ArithmeticSentence} (h : σ ∈ tarski) : V↓[ℒₒ�
     models_termValAdd, models_termValMul, models_adjoinTotal, models_nthAdjoinZero,
     models_nthAdjoinSucc, models_lenNil, models_lenAdjoin];
 
-end models
-
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_tarski : 𝗜𝚺₁ ⊢* tarski :=
   fun {_} hσ ↦ Arithmetic.complete.{0} _ _ fun _ _ _ ↦ models_tarski hσ
+
+end PartialTruthBasic
 
 /-! ## Readings in models of `𝗣𝗔⁻` -/
 
@@ -703,14 +695,19 @@ lemma read_prenexSatisfied_sigma_succ {V : Type*} [ORingStructure V] (s : ℕ) (
   cases s <;> simp [Reading.PrenexSatisfied, Reading.BoundedSatisfied, Reading.Adjoin,
     prenexSatisfied', HierarchySymbol.Semiformula.val_sigma];
 
-section readings
+section Readings
 
 open Reading
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
   (hM : ∀ σ ∈ tarski, M↓[ℒₒᵣ] ⊧ σ)
 
+def Reading.Codes {m : ℕ} (v : Fin m → M) (ev : M) : Prop :=
+  Len (m : M) ev ∧ ∀ i : Fin m, Nth (v i) ev (i.val : M)
+
 include hM
+
+section TarskiReadings
 
 -- The readings are unfolded only here, to match them against the sentences of `tarski`.
 attribute [local simp] models_iff Reading.BoundedSatisfied Reading.PrenexSatisfied
@@ -815,25 +812,13 @@ lemma read_prenexSatisfied_pi_succ (s : ℕ) (p e : M) :
   cases s <;> simp_all [Tarski.boundedSatisfiedProper, prenexSatisfied',
     HierarchySymbol.Semiformula.val_sigma];
 
-end readings
+end TarskiReadings
 
 /-! ## Disquotation in models of `𝗣𝗔⁻ ∪ tarski` -/
 
-section disquotation
-
-open Reading
-
-variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
-  (hM : ∀ σ ∈ tarski, M↓[ℒₒᵣ] ⊧ σ)
-
-def Reading.Codes {m : ℕ} (v : Fin m → M) (ev : M) : Prop :=
-  Len (m : M) ev ∧ ∀ i : Fin m, Nth (v i) ev (i.val : M)
-
-include hM in
 lemma codes_nil (v : Fin 0 → M) : Codes v 0 :=
   ⟨by simpa using (read_lenNil hM 0).mpr rfl, fun i ↦ i.elim0⟩
 
-include hM in
 lemma codes_cons {m : ℕ} {v : Fin m → M} {ev ev' x : M} (h : Codes v ev)
     (hadj : Adjoin ev' x ev) : Codes (x :> v) ev' :=
   ⟨by simpa using (read_lenAdjoin hM x ev ev' (m : M) hadj).mpr h.1,
@@ -841,7 +826,6 @@ lemma codes_cons {m : ℕ} {v : Fin m → M} {ev ev' x : M} (h : Codes v ev)
       (fun j ↦ by
         simpa using (read_nthAdjoinSucc hM x ev ev' (j.val : M) (v j) hadj).mpr (h.2 j)) i⟩
 
-include hM in
 lemma exists_codes : ∀ {m : ℕ} (v : Fin m → M), ∃ ev, Codes v ev := by
   intro m;
   induction m with
@@ -852,19 +836,21 @@ lemma exists_codes : ∀ {m : ℕ} (v : Fin m → M), ∃ ev, Codes v ev := by
     obtain ⟨ev', hadj⟩ := read_adjoinTotal hM (v 0) ev;
     exact ⟨ev', Matrix.cons_head_tail v ▸ codes_cons hM hev hadj⟩;
 
+omit hM in
 private lemma uTerm_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
     UTerm ((⌜t⌝ : ℕ) : M) :=
   Delta1_cast₁ (isUTerm ℒₒᵣ) (by simp)
 
+omit hM in
 private lemma uFormula_quote_cast {k : ℕ} (φ : ArithmeticSemisentence k) :
     UFormula ((⌜φ⌝ : ℕ) : M) :=
   Delta1_cast₁ (isUFormula ℒₒᵣ) (by simp)
 
+omit hM in
 private lemma bounded_quote_cast {k : ℕ} {φ : ArithmeticSemisentence k}
     (h : ℬ[<, ℒₒᵣ].Closure φ) : Reading.Bounded ((⌜φ⌝ : ℕ) : M) :=
   Delta1_cast₁ isBounded (by simpa using (isBounded_quote_iff (V := ℕ) φ).mpr h)
 
-include hM in
 private lemma termVal_quote_cast {k : ℕ} {v : Fin k → M} {ev : M} (hev : Codes v ev)
     (t : ClosedSemiterm ℒₒᵣ k) : TermVal (t.valb v) ev ((⌜t⌝ : ℕ) : M) := by
   induction t with
@@ -896,7 +882,6 @@ private lemma termVal_quote_cast {k : ℕ} {v : Fin k → M} {ev : M} (hev : Cod
       exact (read_termValMul hM ev _ _ _ _ _ _ (uTerm_quote_cast (w 0)) (uTerm_quote_cast (w 1)) hq
         (ih 0) (ih 1)).mpr rfl;
 
-include hM in
 private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisentence k}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
     ∀ (v : Fin k → M) (ev : M), Codes v ev →
@@ -969,7 +954,6 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
       exact ⟨x, by simpa [Function.comp_def] using hx, e', hadj,
         (ihφ (x :> v) e' (codes_cons hM hev hadj)).mpr (by simpa [Function.comp_def] using hsat)⟩;
 
-include hM in
 lemma prenexSatisfied_quote_reading : ∀ {Γ : Polarity} {s k : ℕ}
     {θ : ArithmeticSemisentence (k + s)}, ℬ[<, ℒₒᵣ].Closure θ →
     ∀ (v : Fin k → M) (ev : M), Codes v ev →
@@ -998,6 +982,6 @@ lemma prenexSatisfied_quote_reading : ∀ {Γ : Polarity} {s k : ℕ}
     · intro hsat x e' hadj;
       exact (ih (x :> v) e' (codes_cons hM hev hadj)).mpr (hsat x);
 
-end disquotation
+end Readings
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -19,13 +19,13 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
 section FvAssignment
 
 variable {Γ : SigmaPiDelta} {m : ℕ}
 
 open Arithmetic (numeral numeralGraph numeral_uterm numeral_semiterm numeral_substs qqNLT qqLT)
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-! ## Terms -/
 
@@ -1090,9 +1090,8 @@ lemma IsPrenexHierarchy.fvUnshift {Γ : Polarity} {s : ℕ} {p : V} (hp : IsUFor
 end FvAssignment
 
 section Combination
-open Arithmetic (numeral)
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+open Arithmetic (numeral)
 
 /-! ## The class -/
 
@@ -1124,7 +1123,7 @@ def IsReadable (D : ℕ) (p : V) : Prop :=
 
 end isReadable
 
-section structure_
+section Structure
 
 variable {k D : ℕ} {Γ : Polarity} {s : ℕ} {p q θ : V}
 
@@ -1360,7 +1359,7 @@ lemma IsReadable.isPrenexAtom_of_exs (h : IsReadable k D (^∃ p)) : IsPrenexAto
     change ^∃ p = ^∀ (qqToPrenex 𝚺 k θ) at he
     simp [qqAll, qqExs] at he
 
-end structure_
+end Structure
 
 /-! ### Closure under syntactic operations -/
 
@@ -2165,8 +2164,6 @@ end quote
 end Combination
 
 section Complexity
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `ComplexitySatisfied N e p`: the formula code `p`, of complexity at most `N`, is satisfied when
 its bound variables take the values listed in `e` and its free variables the value `0`. -/

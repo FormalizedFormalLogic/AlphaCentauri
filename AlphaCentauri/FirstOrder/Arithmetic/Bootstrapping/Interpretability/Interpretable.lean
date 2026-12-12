@@ -15,20 +15,22 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.CraigTrick
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
-section Congruence
-
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
-section
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-
-
 open _root_.FFL.Entailment
 
-section congruence
+section Congruence
+
+lemma shift_iterate_subst_substs {L : Language} [L.Encodable] [L.LORDefinable] {k m j : ℕ}
+    {γ : Semiformula V L k} (hγ : γ.IsSemisentence) (w : SemitermVec V L k m)
+    (f : SemitermVec V L m 0) :
+    (Semiformula.shift^[j] (γ.subst w)).subst f =
+      γ.subst fun i ↦ (Semiterm.shift^[j] (w i)).subst f := by
+  rw [Semiformula.shift_iterate_subst, hγ.iterate_shift_eq,
+    Semiformula.substs_substs]
+  rfl
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] {S : Theory L₁} [S.Δ₁] {tbl tbl' : V}
@@ -42,7 +44,8 @@ variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
 include hd in
 lemma tprovable_all_domT_iff : S.internalize V ⊢ ∀¹ (hT.domT 🡘 hT'.domT) := by
   apply TProof.all!
-  rw [Semiformula.free_iff, Semiformula.free, Semiformula.free, hT.domT_shift, hT'.domT_shift]
+  rw [Semiformula.free_iff, Semiformula.free, Semiformula.free, hT.domT_shift.shift_eq,
+    hT'.domT_shift.shift_eq]
   exact hd _
 
 include hd in
@@ -61,15 +64,6 @@ lemma tprovable_funcGraph_iff {k : ℕ} (F : L₂.Func k) (A B : Fin k → Semif
     (h : ∀ i, S.internalize V ⊢ ∀¹ (A i 🡘 B i)) :
     S.internalize V ⊢ ∀¹ (funcGraph hT.domT A (hT.funcT F) 🡘
       funcGraph hT'.domT B (hT'.funcT F)) := by
-  have e (γ : Semiformula V L₁ (k + 1)) (hγ : γ.shift = γ) :
-      (Semiformula.shift^[k] (γ.subst ((Semiterm.fvar 0 : Semiterm V L₁ (0 + k)) :>
-        fun i : Fin k ↦ Semiterm.bvar (i.addCast 0)))).subst
-          (fun i : Fin (0 + k) ↦ (Semiterm.fvar (i : V) : Term V L₁)) =
-      γ.subst fun j ↦ (Semiterm.shift^[k] (((Semiterm.fvar 0 : Semiterm V L₁ (0 + k)) :>
-        fun i : Fin k ↦ Semiterm.bvar (i.addCast 0)) j)).subst
-          fun i : Fin (0 + k) ↦ (Semiterm.fvar (i : V) : Term V L₁) := by
-    rw [Semiformula.shift_iterate_subst, Function.iterate_fixed hγ, Semiformula.substs_substs]
-    rfl
   have hs (i : Fin k) : S.internalize V ⊢ ∀¹ ((A i).shift 🡘 (B i).shift) := by
     simpa only [Semiformula.shift_all, Semiformula.shift_iff] using TProof.shift! (h i)
   have hd' (u : Term V L₁) : S.internalize V ⊢ hT'.domT.subst ![u] 🡘 hT.domT.subst ![u] := by
@@ -80,7 +74,8 @@ lemma tprovable_funcGraph_iff {k : ℕ} (F : L₂.Func k) (A B : Fin k → Semif
   have h₁ := relativizedImp_imp_relativizedImp_of_imp hT.domT hT'.domT
     (fun i ↦ (A i).shift) (fun i ↦ (B i).shift) ((hT.funcT F).subst w) ((hT'.funcT F).subst w)
     (fun i ↦ tprovable_all_and_imp_and hd (hs i)) (by
-      rw [e _ (hT.funcT_shift F), e _ (hT'.funcT_shift F)]
+      rw [shift_iterate_subst_substs (hT.funcT_shift F),
+        shift_iterate_subst_substs (hT'.funcT_shift F)]
       exact K_left (hf F _))
   have h₂ := relativizedImp_imp_relativizedImp_of_imp hT'.domT hT.domT
     (fun i ↦ (B i).shift) (fun i ↦ (A i).shift) ((hT'.funcT F).subst w) ((hT.funcT F).subst w)
@@ -91,12 +86,13 @@ lemma tprovable_funcGraph_iff {k : ℕ} (F : L₂.Func k) (A B : Fin k → Semif
         simp only [Semiformula.free_imp, Semiformula.free_iff]
         cl_prover
       exact tprovable_all_imp_imp_all _ _ ⨀ h₃ ⨀ hs i)) (by
-      rw [e _ (hT.funcT_shift F), e _ (hT'.funcT_shift F)]
+      rw [shift_iterate_subst_substs (hT.funcT_shift F),
+        shift_iterate_subst_substs (hT'.funcT_shift F)]
       exact K_right (hf F _))
   apply TProof.all!
   rw [Semiformula.free_iff, Semiformula.free, Semiformula.free, shift_funcGraph, shift_funcGraph,
-    funcGraph_subst_fvar, funcGraph_subst_fvar, hT.domT_shift, hT'.domT_shift, hT.funcT_shift,
-    hT'.funcT_shift]
+    funcGraph_subst_fvar, funcGraph_subst_fvar, hT.domT_shift.shift_eq, hT'.domT_shift.shift_eq,
+    (hT.funcT_shift F).shift_eq, (hT'.funcT_shift F).shift_eq]
   cl_prover [h₁, h₂]
 
 include hd hf in
@@ -135,15 +131,6 @@ lemma tprovable_translate_rel_iff (hL : L₂.SymbolsStandard V) {k : ℕ} (R : L
         ((hT.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0)) 🡘
       relativizedImp hT'.domT (fun i ↦ varEqualT hT' (u i))
         ((hT'.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0)) := by
-  have e (γ : Semiformula V L₁ k) (hγ : γ.shift = γ) :
-      (Semiformula.shift^[k] (γ.subst fun i : Fin k ↦
-        (Semiterm.bvar (i.addCast 0) : Semiterm V L₁ (0 + k)))).subst
-          (fun i : Fin (0 + k) ↦ (Semiterm.fvar (i : V) : Term V L₁)) =
-      γ.subst fun j ↦ (Semiterm.shift^[k] (Semiterm.bvar (j.addCast 0) :
-        Semiterm V L₁ (0 + k))).subst
-          fun i : Fin (0 + k) ↦ (Semiterm.fvar (i : V) : Term V L₁) := by
-    rw [Semiformula.shift_iterate_subst, Function.iterate_fixed hγ, Semiformula.substs_substs]
-    rfl
   have hu (i : Fin k) := tprovable_varEqualT_iff hd hf hL (u i)
   have hd' (u : Term V L₁) : S.internalize V ⊢ hT'.domT.subst ![u] 🡘 hT.domT.subst ![u] := by
     have := hd u
@@ -152,13 +139,15 @@ lemma tprovable_translate_rel_iff (hL : L₂.SymbolsStandard V) {k : ℕ} (R : L
     ((hT.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0))
     ((hT'.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0))
     (fun i ↦ tprovable_all_and_imp_and hd (hu i)) (by
-      rw [e _ (hT.relT_shift R), e _ (hT'.relT_shift R)]
+      rw [shift_iterate_subst_substs (hT.relT_shift R),
+        shift_iterate_subst_substs (hT'.relT_shift R)]
       exact K_left (hr R _))
   have h₂ := relativizedImp_imp_relativizedImp_of_imp hT'.domT hT.domT _ _
     ((hT'.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0))
     ((hT.relT R).subst fun i ↦ Semiterm.bvar (i.addCast 0))
     (fun i ↦ tprovable_all_and_imp_and hd' (tprovable_all_iff_symm (hu i))) (by
-      rw [e _ (hT.relT_shift R), e _ (hT'.relT_shift R)]
+      rw [shift_iterate_subst_substs (hT.relT_shift R),
+        shift_iterate_subst_substs (hT'.relT_shift R)]
       exact K_right (hr R _))
   cl_prover [h₁, h₂]
 
@@ -276,8 +265,9 @@ lemma tprovable_funcExistsBody_imp {k : ℕ} (F : L₂.Func k) (w : Fin k → Te
   apply TProof.all!
   simp only [Semiformula.free, Semiformula.shift_iff, Semiformula.shift_and,
     Semiformula.shift_substs, Semiformula.substs_imply, Semiformula.substs_and,
-    Semiformula.substs_substs, hT.domT_shift, hT'.domT_shift, hT.funcT_shift, hT'.funcT_shift,
-    Matrix.vecMap_cons', Matrix.head_cons, Matrix.vecMap_nil]
+    Semiformula.substs_substs, hT.domT_shift.shift_eq, hT'.domT_shift.shift_eq,
+    (hT.funcT_shift F).shift_eq, (hT'.funcT_shift F).shift_eq, Matrix.vecMap_cons',
+    Matrix.head_cons, Matrix.vecMap_nil]
   exact key₂ (hd _) (hf F _)
 
 include hd hr in
@@ -339,24 +329,9 @@ theorem IsTranslationTable.of_provable_iff [L₂.Eq] (h : IsTranslationTable L�
     rw [preserveEqBody_val _ rfl (hT'.relT (Language.Eq.eq : L₂.Rel 2)) rfl] at h₁
     simpa using h₁
 
-end congruence
-
-end
-
 end Congruence
 
 section Identity
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
-section
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-
-
-open _root_.FFL.Entailment
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Δ₁] [𝗘𝗤 L ⪯ S]
   {tbl : V} (h : IsTableOf (DirectTranslation.id S) tbl) (hL : L.SymbolsStandard V)
@@ -426,7 +401,8 @@ lemma id_tprovable_varEqualT_func {k : ℕ} (F : L.Func k) (u : Fin k → Term V
         Semiformula.equal (Semiterm.bvar 0) (Semiterm.func F u).bShift) := by
     apply TProof.all!
     rw [Semiformula.free_iff, Semiformula.free, Semiformula.free, shift_funcGraph,
-      funcGraph_subst_fvar, (h.isTable hL).domT_shift, (h.isTable hL).funcT_shift, h.id_funcT hL]
+      funcGraph_subst_fvar, (h.isTable hL).domT_shift.shift_eq,
+      ((h.isTable hL).funcT_shift F).shift_eq, h.id_funcT hL]
     simp only [Semiformula.substs_equal, Semiterm.substs_fvar, Semiterm.substs_func,
       Semiterm.substs_vecMap_bvar_id, Semiformula.shift_equal, Semiterm.shift_bvar,
       Semiterm.substs_bvar, Matrix.cons_val_zero, Semiterm.substs_vecMap_bvar, Matrix.cons_val_succ,
@@ -575,24 +551,11 @@ theorem id_provable_translate {p : V} (hpr : Provable S p) : Provable S (transla
 
 end IsTableOf
 
-end
-
 end Identity
 
 section CaseSplit
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
-section
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-
-
-open _root_.FFL.Entailment
-
-section caseCode
+section CaseCode
 
 variable (L : Language) [L.Encodable] [L.LORDefinable]
 
@@ -688,9 +651,9 @@ lemma tableFunc_caseTable {s tbl₁ tbl₂ k f : V} (h : ⟪k, f⟫ < len tbl₁
       caseCode L s (tableFunc tbl₁ k f) (tableFunc tbl₂ k f) := by
   simp [caseTable, tableFunc, nth_caseVec _ _ _ _ _ h]
 
-end caseCode
+end CaseCode
 
-section sentence
+section CaseSplitSentence
 
 variable (φ : ArithmeticSentence) {L₂ : Language} [L₂.Encodable] [L₂.LORDefinable] {tbl₁ tbl₂ : V}
 
@@ -750,26 +713,11 @@ lemma subst_eq_of_val_eq_caseCode {n : ℕ} {e e₁ e₂ : Semiformula V ℒₒ�
     e₂.isSemiformula.isUFormula, ← Sentence.quote_eq, h₁,
     substs_neg (hφ.weaken (by simp : (0 : V) ≤ n)) w.isSemitermVec]
 
-end sentence
-
-end
+end CaseSplitSentence
 
 end CaseSplit
 
-section InterpretableIn
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
-section
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-
-
-/-! ## Graphs of the codes of the conditions on a table -/
-
-section graphs
+section CodeGraphs
 
 variable (L : Language) [L.Encodable] [L.LORDefinable] [L.Eq]
 
@@ -830,11 +778,9 @@ instance preserveEqCode.defined :
     𝚺ᴬ₁-Function₁[V] preserveEqCode L₁ L₂ via preserveEqCodeGraph L₁ L₂ :=
   .mk fun v ↦ by simp [preserveEqCodeGraph, preserveEqCode, numeral_eq_natCast]
 
-end graphs
+end CodeGraphs
 
-/-! ## Interpretability in a model -/
-
-section interpretable
+section InterpretationTable
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq]
@@ -861,11 +807,9 @@ theorem Interpretable.consistent {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] 
   exact consistent_of_translate hS h.toIsTranslationTable hL₂
     (fun _ hp hf ↦ h.translate_axiom hp hf) hcon
 
-end interpretable
+end InterpretationTable
 
-section provableIff
-
-open _root_.FFL.Entailment
+section ProvablyEquivalentTables
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] {U : Theory L₂} [U.Δ₁]
@@ -901,9 +845,9 @@ lemma IsInterpretationTable.of_subset {S' : Theory L₁} [S'.Δ₁] (h : IsInter
   preserve_eq := Derivable.of_ss hS h.preserve_eq
   translate_axiom hp hp' := Derivable.of_ss hS (h.translate_axiom hp hp')
 
-end provableIff
+end ProvablyEquivalentTables
 
-section caseSplit
+section CaseSplitInterpretation
 
 variable (φ : ArithmeticSentence) {L₂ : Language} [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq]
   {tbl₁ tbl₂ : V}
@@ -915,18 +859,15 @@ lemma IsInterpretationTable.caseTable_left (h₁ : IsInterpretationTable S U tbl
     (hT₂ : IsTable ℒₒᵣ L₂ tbl₂) (hφ : S.internalize V ⊢ ⌜φ⌝) (hL : L₂.SymbolsStandard V) :
     IsInterpretationTable S U (caseTable ℒₒᵣ ⌜φ⌝ tbl₁ tbl₂) := by
   have hT := h₁.toIsTable.caseTable φ hT₂
-  have hd (u : Term V ℒₒᵣ) : S.internalize V ⊢ h₁.domT.subst ![u] 🡘 hT.domT.subst ![u] := by
-    rw [subst_eq_of_val_eq_caseCode φ (h₁.toIsTable.caseTable_domT_val φ hT₂)]
+  have key {n : ℕ} {e e₁ e₂ : Semiformula V ℒₒᵣ n}
+      (h : e.val = caseCode ℒₒᵣ ⌜φ⌝ e₁.val e₂.val) (w : SemitermVec V ℒₒᵣ n 0) :
+      S.internalize V ⊢ e₁.subst w 🡘 e.subst w := by
+    rw [subst_eq_of_val_eq_caseCode φ h]
     cl_prover [hφ]
-  have hr {k : ℕ} (R : L₂.Rel k) (w : Fin k → Term V ℒₒᵣ) :
-      S.internalize V ⊢ (h₁.relT R).subst w 🡘 (hT.relT R).subst w := by
-    rw [subst_eq_of_val_eq_caseCode φ (h₁.toIsTable.caseTable_relT_val φ hT₂ R)]
-    cl_prover [hφ]
-  have hf {k : ℕ} (F : L₂.Func k) (w : Fin (k + 1) → Term V ℒₒᵣ) :
-      S.internalize V ⊢ (h₁.funcT F).subst w 🡘 (hT.funcT F).subst w := by
-    rw [subst_eq_of_val_eq_caseCode φ (h₁.toIsTable.caseTable_funcT_val φ hT₂ F)]
-    cl_prover [hφ]
-  exact h₁.of_provable_iff hd hr hf hL
+  exact h₁.of_provable_iff (hT := h₁.toIsTable) (hT' := hT)
+    (fun u ↦ key (h₁.toIsTable.caseTable_domT_val φ hT₂) ![u])
+    (fun R w ↦ key (h₁.toIsTable.caseTable_relT_val φ hT₂ R) w)
+    (fun F w ↦ key (h₁.toIsTable.caseTable_funcT_val φ hT₂ F) w) hL
 
 /-- Along a table `tbl₂` interpreting `U` in `S`, the case-split table of `tbl₁` and `tbl₂` by a
 sentence `φ` refutable in `S` interprets `U` in `S`. -/
@@ -934,20 +875,17 @@ lemma IsInterpretationTable.caseTable_right (h₂ : IsInterpretationTable S U tb
     (hT₁ : IsTable ℒₒᵣ L₂ tbl₁) (hφ : S.internalize V ⊢ ∼⌜φ⌝) (hL : L₂.SymbolsStandard V) :
     IsInterpretationTable S U (caseTable ℒₒᵣ ⌜φ⌝ tbl₁ tbl₂) := by
   have hT := hT₁.caseTable φ h₂.toIsTable
-  have hd (u : Term V ℒₒᵣ) : S.internalize V ⊢ h₂.domT.subst ![u] 🡘 hT.domT.subst ![u] := by
-    rw [subst_eq_of_val_eq_caseCode φ (hT₁.caseTable_domT_val φ h₂.toIsTable)]
+  have key {n : ℕ} {e e₁ e₂ : Semiformula V ℒₒᵣ n}
+      (h : e.val = caseCode ℒₒᵣ ⌜φ⌝ e₁.val e₂.val) (w : SemitermVec V ℒₒᵣ n 0) :
+      S.internalize V ⊢ e₂.subst w 🡘 e.subst w := by
+    rw [subst_eq_of_val_eq_caseCode φ h]
     cl_prover [hφ]
-  have hr {k : ℕ} (R : L₂.Rel k) (w : Fin k → Term V ℒₒᵣ) :
-      S.internalize V ⊢ (h₂.relT R).subst w 🡘 (hT.relT R).subst w := by
-    rw [subst_eq_of_val_eq_caseCode φ (hT₁.caseTable_relT_val φ h₂.toIsTable R)]
-    cl_prover [hφ]
-  have hf {k : ℕ} (F : L₂.Func k) (w : Fin (k + 1) → Term V ℒₒᵣ) :
-      S.internalize V ⊢ (h₂.funcT F).subst w 🡘 (hT.funcT F).subst w := by
-    rw [subst_eq_of_val_eq_caseCode φ (hT₁.caseTable_funcT_val φ h₂.toIsTable F)]
-    cl_prover [hφ]
-  exact h₂.of_provable_iff hd hr hf hL
+  exact h₂.of_provable_iff (hT := h₂.toIsTable) (hT' := hT)
+    (fun u ↦ key (hT₁.caseTable_domT_val φ h₂.toIsTable) ![u])
+    (fun R w ↦ key (hT₁.caseTable_relT_val φ h₂.toIsTable R) w)
+    (fun F w ↦ key (hT₁.caseTable_funcT_val φ h₂.toIsTable F) w) hL
 
-end caseSplit
+end CaseSplitInterpretation
 
 /-- Every theory of arithmetic has, in every model of `𝗜𝚺₁`, a table of a
 translation of arithmetic along which every provable formula translates to a provable formula.
@@ -963,7 +901,6 @@ theorem exists_isTranslationTable_provable_translate (V : Type*) [ORingStructure
   · intro p hp
     exact h.id_provable_translate Language.SymbolsStandard.oRing hp
 
-open _root_.FFL.Entailment in
 /-- Interpretability is transitive.
 - [Vis90, §6.1] -/
 theorem Interpretable.trans {S U W : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [W.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
@@ -1018,9 +955,7 @@ theorem Interpretable.union_or {T W : ArithmeticTheory} [T.Δ₁] [W.Δ₁] {φ 
             provable_union_or (c₁.translate_axiom hp hp') (c₂.translate_axiom hp hp') }
 
 
-/-! ## The sentence of interpretability -/
-
-section sentence
+section InterpretabilitySentence
 
 variable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq]
@@ -1035,19 +970,12 @@ noncomputable def isTableDef : ArithmeticSemisentence 1 :=
 omit [L₂.Eq] in
 variable {L₁ L₂} in
 lemma eval_isTableDef (tbl : V) : V ⊧/![tbl] (isTableDef L₁ L₂) ↔ IsTable L₁ L₂ tbl := by
-  simp only [isTableDef, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Semiformula.eval_ex,
-    LogicalConnective.HomClass.map_and, Semiformula.eval_substs, Matrix.comp₂, Semiterm.val_bvar,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Fin.Fin1.eq_one, Matrix.cons_val_fin_one,
-    Bounding.HierarchySymbol.Defined.iff, Fin.succ_zero_eq_one, Semiterm.val_operator, Matrix.comp₀,
-    Tarski.Structure.numeral_eq_numeral, ORingStructure.one_eq_one, Semiformula.eval_all,
-    LogicalConnective.HomClass.map_imply, Matrix.comp₄, Matrix.cons_app_four, Matrix.cons_app_three,
-    Matrix.cons_app_two, Fin.succ_one_eq_two, Fin.succ_two_eq_three, LogicalConnective.Prop.and_eq,
-    exists_eq_left, LogicalConnective.Prop.arrow_eq, Tarski.Structure.Add.add]
-  constructor
-  · rintro ⟨hd, hr, hf⟩
-    exact ⟨hd, fun h ↦ hr _ _ h, fun h ↦ hf _ _ h⟩
-  · intro h
-    exact ⟨h.domain, fun _ _ hr ↦ h.rel hr, fun _ _ hf ↦ h.func hf⟩
+  have h : IsTable L₁ L₂ tbl ↔ L₁.IsSemisentence 1 (tableDomain tbl) ∧
+      (∀ k r : V, L₂.IsRel k r → L₁.IsSemisentence k (tableRel tbl k r)) ∧
+      ∀ k f : V, L₂.IsFunc k f → L₁.IsSemisentence (k + 1) (tableFunc tbl k f) :=
+    ⟨fun h ↦ ⟨h.domain, fun _ _ ↦ h.rel, fun _ _ ↦ h.func⟩,
+      fun ⟨hd, hr, hf⟩ ↦ ⟨hd, hr _ _, hf _ _⟩⟩
+  simp [isTableDef, h]
 
 variable (S : Theory L₁) [S.Δ₁] (U : Theory L₂) [U.Δ₁]
 
@@ -1091,11 +1019,7 @@ lemma models_interpretableDef_iff [Nonempty V] :
     V↓[ℒₒᵣ] ⊧ interpretableDef L₁ L₂ S U ↔ Interpretable V S U := by
   simp [interpretableDef, models_iff, eval_isTableDef, Interpretable, isInterpretationTable_iff]
 
-end sentence
-
-end
-
-end InterpretableIn
+end InterpretabilitySentence
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -1104,6 +1028,7 @@ namespace FFL.FirstOrder
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 section TaggedTheory
+
 open Arithmetic Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

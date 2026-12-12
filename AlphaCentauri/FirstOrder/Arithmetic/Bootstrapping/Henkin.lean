@@ -21,10 +21,13 @@ public import Foundation.FirstOrder.Incompleteness.Consistency
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open Bounding
+
+variable {V : Type*} [ORingStructure V]
 
 section PairingAssignment
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {a b b' s s₁ s₂ x x' pr : V}
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {a b b' s s₁ s₂ x x' pr : V}
 
 def ppair (x b : V) : V := (x + b) * (x + b) + b + 1
 
@@ -42,22 +45,17 @@ lemma ppair_lt_ppair (h : x + b < x' + b') : ppair x b < ppair x' b' := by
     rw [add_assoc]; exact lt_add_of_pos_right _ (by simp)
   exact lt_of_le_of_lt (h3.trans h2) this
 
-private lemma ppair_eq_imp (h : ppair x b = ppair x' b') : x = x' ∧ b = b' := by
-  rcases lt_trichotomy (x + b) (x' + b') with (hl | he | hg)
-  · exact absurd h (ppair_lt_ppair hl).ne
-  · have : b = b' := by
-      unfold ppair at h
-      rw [he] at h
-      simpa using h
-    subst this
-    exact ⟨by simpa using he, rfl⟩
-  · exact absurd h (ppair_lt_ppair hg).ne'
-
 @[simp]
 lemma ppair_inj : ppair x b = ppair x' b' ↔ x = x' ∧ b = b' := by
   constructor
-  · exact ppair_eq_imp
-  · rintro ⟨rfl, rfl⟩; rfl
+  · intro h
+    rcases lt_trichotomy (x + b) (x' + b') with hl | he | hg
+    · exact absurd h (ppair_lt_ppair hl).ne
+    · obtain rfl : b = b' := by simpa [ppair, he] using h
+      exact ⟨by simpa using he, rfl⟩
+    · exact absurd h (ppair_lt_ppair hg).ne'
+  · rintro ⟨rfl, rfl⟩
+    rfl
 
 @[simp]
 lemma lt_ppair_right (x b : V) : b < ppair x b := by
@@ -255,12 +253,78 @@ instance dec_definable : 𝚺ᴬ₁-Function₁ (dec : V → V) := dec_defined.t
 instance dec_definable' {Γ : Polarity} {m : ℕ} : Γᴬ_[m + 1]-Function₁ (dec : V → V) :=
   dec_definable.of_sigmaOne
 
+namespace HenkinFvarVec
+
+def blueprint : PR.Blueprint 1 where
+  zero := .mkSigma “y s. y = 0”
+  succ := .mkSigma
+    “y ih k s. ∃ d, !decGraph d s ∧ ∃ a, !nthDef a d k ∧ ∃ f, !qqFvarDef f a ∧ !concatDef y ih f”
+
+noncomputable def construction : PR.Construction V blueprint where
+  zero := fun _ ↦ 0
+  succ := fun x k ih ↦ concat ih (^&((dec (x 0)).[k]))
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [blueprint]
+
+end HenkinFvarVec
+
+/-- The vector `^&s₀, …, ^&s_{n-1}` of the free variables listed by the first `n` entries of the
+list decoded from `s`. -/
+noncomputable def henkinFvarVec (n s : V) : V := HenkinFvarVec.construction.result ![s] n
+
+def henkinFvarVecGraph : 𝚺ᴬ₁.Semisentence 3 := HenkinFvarVec.blueprint.resultDef
+
+instance henkinFvarVec.defined :
+    𝚺ᴬ₁-Function₂ (henkinFvarVec : V → V → V) via henkinFvarVecGraph := .mk fun v ↦ by
+  simp [HenkinFvarVec.construction.result_defined_iff, henkinFvarVecGraph]; rfl
+
+instance henkinFvarVec.definable : 𝚺ᴬ₁-Function₂ (henkinFvarVec : V → V → V) :=
+  henkinFvarVec.defined.to_definable
+
+@[simp]
+lemma henkinFvarVec_zero (s : V) : henkinFvarVec 0 s = 0 := by
+  simp [henkinFvarVec, HenkinFvarVec.construction]
+
+lemma henkinFvarVec_succ (n s : V) :
+    henkinFvarVec (n + 1) s = concat (henkinFvarVec n s) (^&((dec s).[n])) := by
+  simp [henkinFvarVec, HenkinFvarVec.construction]
+
+@[simp]
+lemma len_henkinFvarVec (n s : V) : len (henkinFvarVec n s) = n := by
+  induction n using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ n ih => simp [henkinFvarVec_succ, ih]
+
+lemma nth_henkinFvarVec (n s : V) : ∀ i < n, (henkinFvarVec n s).[i] = ^&((dec s).[i]) := by
+  induction n using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ n ih =>
+    intro i hi
+    rcases (lt_succ_iff_le.mp hi).lt_or_eq with hlt | rfl
+    · rw [henkinFvarVec_succ, concat_nth_lt _ _ (by simpa using hlt)]
+      exact ih i hlt
+    · rw [henkinFvarVec_succ, concat_nth_len' _ _ (by simp)]
+
+lemma henkinFvarVec_ppair (n a s : V) :
+    henkinFvarVec (n + 1) (ppair a s) = ^&a ∷ henkinFvarVec n s := by
+  apply nth_ext' (n + 1) (by simp) (by simp)
+  intro i hi
+  rcases zero_or_succ i with rfl | ⟨i, rfl⟩
+  · simp [nth_henkinFvarVec _ _ 0 hi]
+  · rw [nth_henkinFvarVec _ _ _ hi, nth_adjoin_succ,
+      nth_henkinFvarVec _ _ _ (by simpa using hi), dec_ppair, nth_adjoin_succ]
+
+lemma isSemitermVec_henkinFvarVec (L : Language) [L.Encodable] [L.LORDefinable] (n s : V) :
+    IsSemitermVec L n 0 (henkinFvarVec n s) :=
+  IsSemitermVec.iff.mpr ⟨by simp, fun i hi ↦ by simp [nth_henkinFvarVec _ _ _ hi]⟩
+
 end PairingAssignment
 
 section HenkinCompletion
-open Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 section formula
 
@@ -375,7 +439,7 @@ private lemma not_derivable_insert_neg_henkinFormula
 
 end derivable
 
-section
+section HenkinSet
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Δ₁]
 
@@ -983,89 +1047,9 @@ theorem henkinFunc_val {k : ℕ} (f : L.Func k) (z : V) (v : Fin k → V) :
 
 end operators
 
-end
-
-end HenkinCompletion
-
-section HenkinSatisfaction
-open Bounding
-
-section fvarVec
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-namespace HenkinFvarVec
-
-def blueprint : PR.Blueprint 1 where
-  zero := .mkSigma “y s. y = 0”
-  succ := .mkSigma
-    “y ih k s. ∃ d, !decGraph d s ∧ ∃ a, !nthDef a d k ∧ ∃ f, !qqFvarDef f a ∧ !concatDef y ih f”
-
-noncomputable def construction : PR.Construction V blueprint where
-  zero := fun _ ↦ 0
-  succ := fun x k ih ↦ concat ih (^&((dec (x 0)).[k]))
-  zero_defined := .mk fun v ↦ by simp [blueprint]
-  succ_defined := .mk fun v ↦ by simp [blueprint]
-
-end HenkinFvarVec
-
-/-- The vector `^&s₀, …, ^&s_{n-1}` of the free variables listed by the first `n` entries of the
-list decoded from `s`. -/
-noncomputable def henkinFvarVec (n s : V) : V := HenkinFvarVec.construction.result ![s] n
-
-def henkinFvarVecGraph : 𝚺ᴬ₁.Semisentence 3 := HenkinFvarVec.blueprint.resultDef
-
-instance henkinFvarVec.defined :
-    𝚺ᴬ₁-Function₂ (henkinFvarVec : V → V → V) via henkinFvarVecGraph := .mk fun v ↦ by
-  simp [HenkinFvarVec.construction.result_defined_iff, henkinFvarVecGraph]; rfl
-
-instance henkinFvarVec.definable : 𝚺ᴬ₁-Function₂ (henkinFvarVec : V → V → V) :=
-  henkinFvarVec.defined.to_definable
-
-@[simp]
-lemma henkinFvarVec_zero (s : V) : henkinFvarVec 0 s = 0 := by
-  simp [henkinFvarVec, HenkinFvarVec.construction]
-
-lemma henkinFvarVec_succ (n s : V) :
-    henkinFvarVec (n + 1) s = concat (henkinFvarVec n s) (^&((dec s).[n])) := by
-  simp [henkinFvarVec, HenkinFvarVec.construction]
-
-@[simp]
-lemma len_henkinFvarVec (n s : V) : len (henkinFvarVec n s) = n := by
-  induction n using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ n ih => simp [henkinFvarVec_succ, ih]
-
-lemma nth_henkinFvarVec (n s : V) : ∀ i < n, (henkinFvarVec n s).[i] = ^&((dec s).[i]) := by
-  induction n using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ n ih =>
-    intro i hi
-    rcases (lt_succ_iff_le.mp hi).lt_or_eq with hlt | rfl
-    · rw [henkinFvarVec_succ, concat_nth_lt _ _ (by simpa using hlt)]
-      exact ih i hlt
-    · rw [henkinFvarVec_succ, concat_nth_len' _ _ (by simp)]
-
-lemma henkinFvarVec_ppair (n a s : V) :
-    henkinFvarVec (n + 1) (ppair a s) = ^&a ∷ henkinFvarVec n s := by
-  apply nth_ext' (n + 1) (by simp) (by simp)
-  intro i hi
-  rcases zero_or_succ i with rfl | ⟨i, rfl⟩
-  · simp [nth_henkinFvarVec _ _ 0 hi]
-  · rw [nth_henkinFvarVec _ _ _ hi, nth_adjoin_succ,
-      nth_henkinFvarVec _ _ _ (by simpa using hi), dec_ppair, nth_adjoin_succ]
-
-lemma isSemitermVec_henkinFvarVec (L : Language) [L.Encodable] [L.LORDefinable] (n s : V) :
-    IsSemitermVec L n 0 (henkinFvarVec n s) :=
-  IsSemitermVec.iff.mpr ⟨by simp, fun i hi ↦ by simp [nth_henkinFvarVec _ _ _ hi]⟩
-
-end fvarVec
+end HenkinSet
 
 section satisfaction
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Δ₁]
 
@@ -1321,7 +1305,7 @@ end satisfaction
 
 section arithmetic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {S : ArithmeticTheory} [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
+variable {S : ArithmeticTheory} [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
   (hS : ∀ p ∈ S.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (hcons : S.Consistent V)
 
 include hS hcons
@@ -1367,6 +1351,6 @@ lemma henkinSatisfies_exs_iff_isRepresentative {n p : V} (hp : IsSemiformula ℒ
 
 end arithmetic
 
-end HenkinSatisfaction
+end HenkinCompletion
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

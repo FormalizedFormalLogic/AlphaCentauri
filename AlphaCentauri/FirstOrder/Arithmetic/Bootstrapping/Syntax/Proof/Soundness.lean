@@ -24,16 +24,12 @@ public import Foundation.FirstOrder.Incompleteness.Definability
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open FFL.FirstOrder.Bounding (HierarchySymbol)
-
-section ReadableSoundness
-
 open PeanoMinus ISigma0 ISigma1
-open Arithmetic (numeral numeral_semiterm)
+open Arithmetic (numeral numeral_semiterm substNumerals)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-! ### Partial instances of blocks -/
+section FalseBlock
 
 /-- `IsPartialInstance E r φ`: `φ` is obtained from a member `qqExss χ m` of `E`, whose matrix `χ`
 is not existential, by instantiating the outermost `m - r` existential quantifiers with closed
@@ -43,9 +39,7 @@ def IsPartialInstance (E r φ : V) : Prop :=
     ∃ w, IsSemitermVec ℒₒᵣ m r w ∧ (∀ i < r, w.[i] = ^#i) ∧
       (∀ i < m, r ≤ i → IsSemiterm ℒₒᵣ 0 w.[i]) ∧ φ = qqExss (subst ℒₒᵣ w χ) r
 
-section partialInstance
-
-variable {E : V}
+variable {k D : ℕ} {E : V}
 
 instance IsPartialInstance.definable :
     𝚺ᴬ₁-Relation₃ (IsPartialInstance : V → V → V → Prop) := by
@@ -77,11 +71,16 @@ lemma IsPartialInstance.succ {r φ : V} (h : IsPartialInstance E (r + 1) φ) :
       ∀ t, IsSemiterm ℒₒᵣ 0 t → IsPartialInstance E r (substs1 ℒₒᵣ t p) := by
   obtain ⟨m, χ, hmem, hχ, hmax, hrm, w, hw, hwb, hwc, rfl⟩ := h
   have hχw : IsSemiformula ℒₒᵣ (r + 1) (subst ℒₒᵣ w χ) := hχ.subst hw
-  refine ⟨qqExss (subst ℒₒᵣ w χ) r, qqExss_succ _ _, IsSemiformula.qqExss (by rwa [add_comm]), ?_⟩
+  use qqExss (subst ℒₒᵣ w χ) r
+  and_intros
+  · exact qqExss_succ _ _
+  · exact IsSemiformula.qqExss (by rwa [add_comm])
   intro t ht
   obtain ⟨v, hvl, hvb, hvr⟩ := exists_vec_bvar_term r t
   have hvs : IsSemitermVec ℒₒᵣ (r + 1) r v := by
-    refine IsSemitermVec.iff.mpr ⟨hvl, ?_⟩
+    apply IsSemitermVec.iff.mpr
+    constructor
+    · exact hvl
     intro i hi
     rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
     · simp [hvb i hir, hir]
@@ -89,20 +88,19 @@ lemma IsPartialInstance.succ {r φ : V} (h : IsPartialInstance E (r + 1) φ) :
       exact IsSemiterm.def.mpr ⟨ht.isUTerm, le_trans (IsSemiterm.def.mp ht).2 (by simp)⟩
   have hrm' : r < m := lt_of_lt_of_le (by simp) hrm
   rw [substs1_qqExss ht hχw hvl hvb hvr, substs_substs hχ hvs hw]
-  refine ⟨m, χ, hmem, hχ, hmax, hrm'.le, termSubstVec ℒₒᵣ m v w, hvs.termSubstVec hw, ?_, ?_, rfl⟩
-  · intro i hi
+  have h₁ : ∀ i < r, (termSubstVec ℒₒᵣ m v w).[i] = ^#i := by
+    intro i hi
     rw [nth_termSubstVec hw.isUTerm (lt_trans hi hrm'), hwb i (lt_trans hi (by simp)),
       termSubst_bvar, hvb i hi]
-  · intro i hi hri
+  have h₂ : ∀ i < m, r ≤ i → IsSemiterm ℒₒᵣ 0 (termSubstVec ℒₒᵣ m v w).[i] := by
+    intro i hi hri
     rw [nth_termSubstVec hw.isUTerm hi]
     rcases eq_or_lt_of_le hri with rfl | hri
     · rwa [hwb r (by simp), termSubst_bvar, hvr]
     · rw [termSubst_eq_self (hwc i hi (succ_le_iff_lt.mpr hri)) (by simp)]
       exact hwc i hi (succ_le_iff_lt.mpr hri)
+  exact ⟨m, χ, hmem, hχ, hmax, hrm'.le, _, hvs.termSubstVec hw, h₁, h₂, rfl⟩
 
-end partialInstance
-
-/-! ### Blocks with false instances -/
 
 /-- `IsFalseBlock k D e`: `e` is a block `qqExss χ m` of existential quantifiers over a matrix `χ`
 that has no free variables, is not existential, and belongs to `IsReadable k D`, such that every
@@ -121,6 +119,13 @@ lemma IsFalseBlock.isSentence {k D : ℕ} {e : V} (h : IsFalseBlock k D e) :
   obtain ⟨m, χ, rfl, hχ, -⟩ := h
   rw [shift_qqExss hχ.isSemiformula.isUFormula, hχ.shift_eq]
 
+private lemma exists_forall_nth_eq_adjoin (f : V) : ∃ b g : V, ∀ i, f.[i] = (b ∷ g).[i] := by
+  rcases adjoin_cases f with rfl | ⟨b, g, rfl⟩
+  · use 0, 0
+    intro i
+    rcases zero_or_succ i with rfl | ⟨i, rfl⟩ <;> simp
+  · exact ⟨b, g, fun _ ↦ rfl⟩
+
 /-- `φ` is readable or a partial instance of a block of `E`. -/
 private def Admissible (k D : ℕ) (E φ : V) : Prop :=
   IsReadable k D φ ∨ ∃ r, IsPartialInstance E r φ
@@ -129,10 +134,6 @@ private def Admissible (k D : ℕ) (E φ : V) : Prop :=
 block of `E` with a quantifier left. -/
 private def HasWitness (k D : ℕ) (E s f : V) : Prop :=
   ∃ ψ ∈ s, (∀ r, ¬IsPartialInstance E (r + 1) (fvAssign f ψ)) ∧ ReadableSatisfaction k D ψ f
-
-section falseBlock
-
-variable {k D : ℕ} {E : V}
 
 lemma IsPartialInstance.zero (hE : ∀ e ∈ E, IsFalseBlock k D e) {φ : V}
     (h : IsPartialInstance E 0 φ) : IsReadable k D φ ∧ ¬ReadableTruth k D φ := by
@@ -286,21 +287,16 @@ private lemma hasWitness_of_exs (hE : ∀ e ∈ E, IsFalseBlock k D e) {s p t f 
   obtain ⟨ψ, hψ, hψN, hψT⟩ := ih (admissible_insert (.inl hnew) hadm)
   rcases mem_bitInsert_iff.mp hψ with rfl | hψ
   · rw [ReadableSatisfaction, et] at hψT
-    refine ⟨_, hp, hφ, ?_⟩
-    rw [ReadableSatisfaction, e]
-    exact ReadableTruth.exs_of_substs1 hR hpF.fvAssign ht.termFvAssign hψT
+    exact ⟨_, hp, hφ, by
+      rw [ReadableSatisfaction, e]
+      exact ReadableTruth.exs_of_substs1 hR hpF.fvAssign ht.termFvAssign hψT⟩
   · exact ⟨ψ, hψ, hψN, hψT⟩
 
 private lemma hasWitness_of_shift {Γ f : V} (hΓ : IsFormulaSet ℒₒᵣ Γ)
     (hadm : ∀ ψ ∈ setShift ℒₒᵣ Γ, Admissible k D E (fvAssign f ψ))
     (ih : ∀ g, (∀ ψ ∈ Γ, Admissible k D E (fvAssign g ψ)) → HasWitness k D E Γ g) :
     HasWitness k D E (setShift ℒₒᵣ Γ) f := by
-  obtain ⟨b, g, hfg⟩ : ∃ b g : V, ∀ i, f.[i] = (b ∷ g).[i] := by
-    rcases adjoin_cases f with rfl | ⟨b, g, rfl⟩
-    · refine ⟨0, 0, ?_⟩
-      intro i
-      rcases zero_or_succ i with rfl | ⟨i, rfl⟩ <;> simp
-    · exact ⟨b, g, fun _ ↦ rfl⟩
+  obtain ⟨b, g, hfg⟩ := exists_forall_nth_eq_adjoin f
   have hsh : ∀ q ∈ Γ, fvAssign f (shift ℒₒᵣ q) = fvAssign g q := by
     intro q hq
     rw [fvAssign_congr hfg, fvAssign_shift (hΓ q hq).isUFormula]
@@ -354,9 +350,9 @@ private lemma hasWitness_of_axL (hE : ∀ e ∈ E, IsFalseBlock k D e) {s p f : 
     obtain ⟨q, hq, hqF, -⟩ := hr.succ
     have hN : ∀ r, ¬IsPartialInstance E (r + 1) (neg ℒₒᵣ (fvAssign f p)) :=
       not_isPartialInstance_succ (by rw [hq, neg_ex hqF.isUFormula]; simp [qqAll, qqExs])
-    refine ⟨_, hnp, by rwa [e], ?_⟩
-    rw [ReadableSatisfaction, e]
-    exact hr.readableTruth_neg hE (isReadable_of_admissible hE h₂ hN)
+    exact ⟨_, hnp, by rwa [e], by
+      rw [ReadableSatisfaction, e]
+      exact hr.readableTruth_neg hE (isReadable_of_admissible hE h₂ hN)⟩
   rw [not_exists] at h₁
   have hR₁ := isReadable_of_admissible hE (hadm p hp) h₁
   by_cases h₂' : ∃ r, IsPartialInstance E (r + 1) (neg ℒₒᵣ (fvAssign f p))
@@ -368,15 +364,15 @@ private lemma hasWitness_of_axL (hE : ∀ e ∈ E, IsFalseBlock k D e) {s p f : 
   have hR₂ := isReadable_of_admissible hE h₂ h₂'
   by_cases ht : ReadableSatisfaction k D p f
   · exact ⟨p, hp, h₁, ht⟩
-  refine ⟨_, hnp, by rwa [e], ?_⟩
-  rw [ReadableSatisfaction, e]
-  exact (ReadableTruth.neg_iff hR₁ hR₂ hpU).mpr ht
+  exact ⟨_, hnp, by rwa [e], by
+    rw [ReadableSatisfaction, e]
+    exact (ReadableTruth.neg_iff hR₁ hR₂ hpU).mpr ht⟩
 
 private lemma hasWitness_aux (hE : ∀ e ∈ E, IsFalseBlock k D e) :
     ∀ d f : V, CutFreeDerivation (∅ : Theory ℒₒᵣ) d →
       (∀ ψ ∈ fstIdx d, Admissible k D E (fvAssign f ψ)) → HasWitness k D E (fstIdx d) f := by
   intro d
-  refine InductionOnHierarchy.order_induction_sigma 𝚷 (k + 1) hasWitness_definable ?_ d
+  apply InductionOnHierarchy.order_induction_sigma 𝚷 (k + 1) hasWitness_definable
   intro d ih f hd hadm
   have ih' : ∀ d₀ < d, ∀ s, CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d₀ s → ∀ g,
       (∀ ψ ∈ s, Admissible k D E (fvAssign g ψ)) → HasWitness k D E s g := by
@@ -408,35 +404,22 @@ private lemma hasWitness_aux (hE : ∀ e ∈ E, IsFalseBlock k D e) :
     exact hasWitness_of_shift hd₀.isFormulaSet hadm (ih d₀ (d_lt_shiftRule _ _) · hd₀)
   · exact absurd hT (not_mem_empty_Δ₁Class p)
 
-/-- If, under the assignment `f`, every formula of a sequent derivable in pure logic without cuts
-is readable or a partial instance of a block of `E`, then some formula of the sequent is true under
-`f`, and its value under `f` is not a partial instance of a block of `E` with a quantifier left. -/
-private theorem CutFreeDerivable.exists_readableSatisfaction (hE : ∀ e ∈ E, IsFalseBlock k D e)
-    {s f : V} (h : CutFreeDerivable (∅ : Theory ℒₒᵣ) s)
-    (hs : ∀ ψ ∈ s, IsReadable k D (fvAssign f ψ) ∨ ∃ r, IsPartialInstance E r (fvAssign f ψ)) :
-    ∃ ψ ∈ s, (∀ r, ¬IsPartialInstance E (r + 1) (fvAssign f ψ)) ∧
-      ReadableSatisfaction k D ψ f := by
-  obtain ⟨d, rfl, hd⟩ := h
-  exact hasWitness_aux hE d f hd hs
-
 /-- A sequent of blocks of existential quantifiers whose readable matrices have only false
 instances has no cut-free derivation in pure logic.
 - [HP98, Theorem I.4.33]
 - [Kay91, Exercise 10.8] -/
 theorem not_cutFreeDerivable_of_isFalseBlock (hE : ∀ e ∈ E, IsFalseBlock k D e) :
     ¬CutFreeDerivable (∅ : Theory ℒₒᵣ) E := by
-  intro h
-  have key : ∀ e ∈ E, fvAssign 0 e = e ∧ ∃ m, IsPartialInstance E m e := by
+  rintro ⟨d, rfl, hd⟩
+  have key : ∀ e ∈ fstIdx d, fvAssign 0 e = e ∧ ∃ m, IsPartialInstance (fstIdx d) m e := by
     intro e he
     obtain ⟨m, χ, rfl, hχ, hmax, -, -⟩ := hE e he
-    exact ⟨by
-      rw [fvAssign_qqExss hχ.isSemiformula.isUFormula,
-        fvAssign_eq_self hχ],
+    exact ⟨by rw [fvAssign_qqExss hχ.isSemiformula.isUFormula, fvAssign_eq_self hχ],
       m, .of_mem hχ.isSemiformula hmax he⟩
-  obtain ⟨e, he, hN, hT⟩ := h.exists_readableSatisfaction hE (f := 0) (by
+  obtain ⟨e, he, hN, hT⟩ := hasWitness_aux hE d 0 hd (by
     intro e he
     rw [(key e he).1]
-    exact .inr (key e he).2)
+    exact Or.inr (key e he).2)
   obtain ⟨hfix, m, hm⟩ := key e he
   rw [hfix] at hN
   rw [ReadableSatisfaction, hfix] at hT
@@ -452,23 +435,14 @@ theorem not_derivable_of_isFalseBlock (hE : ∀ e ∈ E, IsFalseBlock k D e) :
     ¬Derivable (∅ : Theory ℒₒᵣ) E :=
   fun h ↦ not_cutFreeDerivable_of_isFalseBlock hE h.cutFree
 
-end falseBlock
-
-end ReadableSoundness
+end FalseBlock
 
 section ComplexitySoundness
-
-open PeanoMinus ISigma0 ISigma1
-open Arithmetic (numeral numeral_semiterm)
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- Some formula of `s` is satisfied under `ComplexitySatisfied N` once its free variables are
 assigned by `f`. -/
 private def HasSatisfied (N : ℕ) (s f : V) : Prop :=
   ∃ p ∈ s, ComplexitySatisfied N 0 (fvAssign f p)
-
-section complexitySoundness
 
 variable {N : ℕ} {s p q f : V}
 
@@ -593,12 +567,7 @@ private lemma hasSatisfied_of_shift {Γ : V} (hΓ : IsFormulaSet ℒₒᵣ Γ)
     (hb : ∀ r ∈ setShift ℒₒᵣ Γ, formulaComplexity ℒₒᵣ r ≤ N)
     (ih : ∀ g, (∀ r ∈ Γ, formulaComplexity ℒₒᵣ r ≤ N) → HasSatisfied N Γ g) :
     HasSatisfied N (setShift ℒₒᵣ Γ) f := by
-  obtain ⟨b, g, hfg⟩ : ∃ b g : V, ∀ i, f.[i] = (b ∷ g).[i] := by
-    rcases adjoin_cases f with rfl | ⟨b, g, rfl⟩
-    · use 0, 0
-      intro i
-      rcases zero_or_succ i with rfl | ⟨i, rfl⟩ <;> simp
-    · exact ⟨b, g, fun _ ↦ rfl⟩
+  obtain ⟨b, g, hfg⟩ := exists_forall_nth_eq_adjoin f
   have hsh : ∀ q ∈ Γ, fvAssign f (shift ℒₒᵣ q) = fvAssign g q := by
     intro q hq
     rw [fvAssign_congr hfg, fvAssign_shift (hΓ q hq).isUFormula]
@@ -674,19 +643,9 @@ theorem Derivable.exists_models (h : Derivable (∅ : Theory ℒₒᵣ) s)
   rw [fvAssign_quote] at hrT
   exact (ComplexitySatisfied.quote_sentence_iff hσ).mp hrT
 
-end complexitySoundness
-
 end ComplexitySoundness
 
 section InductionAxiom
-open PeanoMinus ISigma0 ISigma1
-open Arithmetic (numeral numeral_semiterm)
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-/-! ## The prenex form -/
-
-section prenexInductionAxiom
 
 /-- `K(t)` inside the two quantifiers `∀x ∃y`: the instance of `Z` by `t` for the induction
 variable, with the parameters of `Z` moved past `x` and `y`. -/
@@ -728,7 +687,7 @@ instance IsInductionMatrix.definable (n : ℕ) :
   unfold IsInductionMatrix
   definability
 
-variable {n : ℕ} {m Z : V}
+variable {n k : ℕ} {m Z : V}
 
 lemma IsInductionMatrix.isSemiformula (h : IsInductionMatrix n m Z) :
     IsSemiformula ℒₒᵣ (m + 1) Z := h.1.isSemiformula
@@ -790,14 +749,6 @@ lemma IsInductionMatrix.isSemisentence_prenexInductionMatrix (h : IsInductionMat
     ⟨hA (.of_termShift_eq isSemiterm_bvar_zero (termShift_bvar 0)),
       hA (.of_termShift_eq isSemiterm_succ_bvar_zero termShift_succ_bvar_zero)⟩,
     hA (.of_termShift_eq isSemiterm_bvar_one (termShift_bvar 1))⟩
-
-end prenexInductionAxiom
-
-/-! ## Deriving the induction axiom from its prenex form -/
-
-section derivation
-
-variable {m Z : V}
 
 private lemma coe_substCode_zero :
     ((substCode (‘0’ : ArithmeticSemiterm ℕ 0) : ℕ) : V) =
@@ -981,14 +932,6 @@ theorem exists_derivable_prenexInductionAxiom {n : ℕ} {p : V}
   exact ⟨m, hm, Z, hZle, hM,
     derivable_neg_prenexInductionAxiom hM hbs hKs hZK hsub₀⟩
 
-end derivation
-
-/-! ## The negated prenex form -/
-
-section counterexample
-
-variable {k : ℕ} {n : ℕ} {m Z : V}
-
 lemma IsInductionMatrix.isPrenexHierarchy_prenexInductionAtom (h : IsInductionMatrix n m Z)
     {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :
     IsPrenexHierarchy 𝚺 n (prenexInductionAtom m Z t) :=
@@ -1087,7 +1030,8 @@ private lemma termVal_prenexInductionTerms {a b w' : V}
   have e₀ : termVal (termValVec 0 (m + 2) (a ∷ b ∷ w')) (^#0 : V) = termVal 0 a := by
     rw [termVal_bvar, nth_termValVec hu.isUTerm (by simp)]
     simp
-  refine ⟨e₀, ?_, ?_⟩
+  and_intros
+  · exact e₀
   · rw [termVal_bvar, nth_termValVec hu.isUTerm (lt_of_lt_of_le one_lt_two le_add_self)]
     simp
   · rw [termVal_add (by simp) (Arithmetic.numeral_uterm 1), e₀, termVal_numeral]
@@ -1176,21 +1120,19 @@ theorem IsInductionMatrix.isFalseBlock_neg_prenexInductionAxiom [V↓[ℒₒᵣ]
     (h : IsInductionMatrix n m Z) (hn : n ≤ k) :
     IsFalseBlock k 3 (neg ℒₒᵣ (prenexInductionAxiom m Z)) := by
   have hB := h.isSemiformula_prenexInductionMatrix
-  refine ⟨m + 1, ^∀ neg ℒₒᵣ (prenexInductionMatrix m Z), ?_, ?_, ?_,
-    h.isReadable_all_neg_prenexInductionMatrix hn, fun w hw ↦ h.not_readableTruth_subst hn hw⟩
-  · rw [prenexInductionAxiom, neg_qqAlls (IsUFormula.all.mpr (IsUFormula.ex.mpr hB.isUFormula)),
+  have e : neg ℒₒᵣ (prenexInductionAxiom m Z) =
+      qqExss (^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)) (m + 1) := by
+    rw [prenexInductionAxiom, neg_qqAlls (IsUFormula.all.mpr (IsUFormula.ex.mpr hB.isUFormula)),
       neg_all (IsUFormula.ex.mpr hB.isUFormula), neg_ex hB.isUFormula, qqExss_succ']
-  · simpa [add_assoc, one_add_one_eq_two] using h.isSemisentence_prenexInductionMatrix
-  · intro p
-    simp [qqAll, qqExs]
-
-end counterexample
+  have hs : (ℒₒᵣ).IsSemisentence (m + 1) (^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)) := by
+    simpa [add_assoc, one_add_one_eq_two] using h.isSemisentence_prenexInductionMatrix
+  use m + 1, ^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)
+  exact ⟨e, hs, fun p ↦ by simp [qqAll, qqExs], h.isReadable_all_neg_prenexInductionMatrix hn,
+    fun _ hw ↦ h.not_readableTruth_subst hn hw⟩
 
 end InductionAxiom
 
 section PeanoMinusAxiom
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 lemma mem_peanoMinus_Δ₁Class_iff (p : V) :
     p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class ↔ ∃ σ ∈ 𝗣𝗔⁻, p = (⌜σ⌝ : V) := by
@@ -1205,11 +1147,10 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     (hσ : V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence)) :
     IsFalseBlock k D (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
   have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
-  refine ⟨m, ⌜∼θ⌝, ?_, ?_, quote_neg_ne_exs hn, ?_, ?_⟩
-  · rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
-  · exact .quote _
-  · exact .of_isPrenexAtom (IsPrenexAtMost.of_isBounded hb).isPrenexAtom
-  · intro w hw
+  have e : neg ℒₒᵣ (⌜∀¹* θ⌝ : V) = qqExss ⌜∼θ⌝ (m : V) := by
+    rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
+  have hT : ∀ w : V, IsSemitermVec ℒₒᵣ (m : V) 0 w → ¬ReadableTruth k D (subst ℒₒᵣ w ⌜∼θ⌝) := by
+    intro w hw
     have := ReadableTruth.subst_quote_iff (V := V) (k := k) (D := D) (Γ := 𝚺) (s := 0)
       (.of_le (Nat.zero_le k)) ⟨⟨∼θ, hθ.neg⟩⟩ hw
     have e : ((⟨⟨∼θ, hθ.neg⟩⟩ : ℬ[<, ℒₒᵣ].Prenex 𝚺 0 Empty m) : ArithmeticSemisentence m) = ∼θ :=
@@ -1218,6 +1159,9 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     rw [this]
     rw [models_iff, Semiformula.eval_allClosure] at hσ
     simpa using hσ _
+  use m, ⌜∼θ⌝
+  exact ⟨e, .quote _, quote_neg_ne_exs hn,
+    .of_isPrenexAtom (IsPrenexAtMost.of_isBounded hb).isPrenexAtom, hT⟩
 
 private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) :
     ∃ m, ∃ θ : ArithmeticSemisentence m, σ = ∀¹* θ ∧ ℬ[<, ℒₒᵣ].Closure θ ∧ ∀ ψ, θ ≠ ∀¹ ψ := by
@@ -1245,16 +1189,12 @@ private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} 
          Semiformula.Operator.LT.lt, Semiformula.Operator.LE.sentence_eq])
     | (intro ψ h; cases h)
 
-private lemma isFalseBlock_neg_quote_of_mem_peanoMinus {σ : ArithmeticSentence}
-    (h : σ ∈ 𝗣𝗔⁻) (k D : ℕ) : IsFalseBlock k D (neg ℒₒᵣ (⌜σ⌝ : V)) := by
-  obtain ⟨m, θ, rfl, hθ, hn⟩ := exists_allClosure_closure_of_peanoMinus h
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 1)
-  exact isFalseBlock_neg_quote_allClosure hθ hn (Semantics.ModelsSet.models _ h)
-
 lemma isFalseBlock_neg_of_mem_peanoMinus_Δ₁Class {p : V}
     (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class) (k D : ℕ) : IsFalseBlock k D (neg ℒₒᵣ p) := by
   obtain ⟨σ, hσ, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff p).mp hp
-  exact isFalseBlock_neg_quote_of_mem_peanoMinus hσ k D
+  obtain ⟨m, θ, rfl, hθ, hn⟩ := exists_allClosure_closure_of_peanoMinus hσ
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 1)
+  exact isFalseBlock_neg_quote_allClosure hθ hn (Semantics.ModelsSet.models _ hσ)
 
 lemma derivable_of_mem_peanoMinus_Δ₁Class {p : V} (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class) :
     Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ p) ({p} : V)) := by
@@ -1266,9 +1206,7 @@ end PeanoMinusAxiom
 
 section AxiomReplacement
 
-open Arithmetic (numeral substNumerals)
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k D : ℕ}
+variable {k D : ℕ}
 
 /-- The instance by the numerals of `v` of the code of `∃y ρ(y, x⃗)`, with `ρ` a prenex
 `𝚷ᴬ_[s + 1]` formula and `s ≤ k`, is a false block when `ρ(b, v)` fails for every `b`. -/
@@ -1405,9 +1343,7 @@ end AxiomReplacement
 
 section LocalReflection
 
-open Arithmetic (substNumerals)
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k n : ℕ} {T : ArithmeticTheory} [T.Δ₁]
+variable {k n : ℕ} {T : ArithmeticTheory} [T.Δ₁]
 
 /-- Below any code `d` there is a set of false blocks, closed under the shift, that contains the
 negation of a replacement of each axiom of `T` below `d`. -/
@@ -1465,7 +1401,7 @@ theorem models_of_provable_substNumerals [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1
   rw [Semiformula.eval_ex, not_exists] at ha
   obtain ⟨d, hd⟩ := provable_substNumerals_of_provable_substNumerals_all (∃¹ ρ.val) h a
   obtain ⟨A, hA, hAs, hAfb, hAax⟩ := exists_falseBlock_set hT d
-  refine not_derivable_of_isFalseBlock (E := fstIdx d ∪ A) (k := k) (D := 3) ?_
+  apply not_derivable_of_isFalseBlock (E := fstIdx d ∪ A) (k := k) (D := 3) _
     (Derivation.derivable_union_of_replacement hA hAs hAax hd.2)
   intro e he
   rcases mem_cup_iff.mp he with he | he

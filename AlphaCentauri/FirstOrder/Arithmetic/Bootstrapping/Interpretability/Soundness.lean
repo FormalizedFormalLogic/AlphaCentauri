@@ -16,17 +16,13 @@ public import Foundation.Meta.ClProver
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
-section DefinesElement
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-
-section
+section DefinesElement
 
 attribute [local simp] Semiformula.shift_substs Semiformula.substs_substs
-
-
-open scoped FFL.FirstOrder.Arithmetic
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
@@ -439,7 +435,7 @@ lemma shift_iterate_witnessConj (d : Semiformula V L 1) {k : ℕ} (A : Fin k →
 section funcGraphWitness
 
 variable [𝗘𝗤 L ⪯ T] {k : ℕ} (d : Semiformula V L 1) (γ : Semiformula V L (k + 1))
-  (hd : d.shift = d) (hγ : γ.shift = γ) (A : Fin k → Semiformula V L 1)
+  (hd : d.IsSemisentence) (hγ : γ.IsSemisentence) (A : Fin k → Semiformula V L 1)
   (huniq : ∀ (y z : Term V L) (w : Fin k → Term V L), T.internalize V ⊢
     Matrix.conj (fun i ↦ d.subst ![w i]) ⋏ d.subst ![y] ⋏ d.subst ![z] ⋏
       γ.subst (y :> w) ⋏ γ.subst (z :> w) 🡒 Semiformula.equal y z)
@@ -484,8 +480,8 @@ lemma back_funcGraph (c : Fin k → V) (e z : V) :
     apply TProof.allItr_generalize_imp (k := k)
     have hb := back_core (T := T) d γ (fun i ↦ Semiformula.shift^[k] (A i)) hcongr
       (fun i ↦ c i + (k : V)) (fun i : Fin k ↦ (i : V)) (e + k) (z + k)
-    have hd' := Function.iterate_fixed hd k
-    have hγ' := Function.iterate_fixed hγ k
+    have hd' := Function.iterate_fixed hd.shift_eq k
+    have hγ' := Function.iterate_fixed hγ.shift_eq k
     simpa [shift_iterate_witnessConj, hd', hγ'] using conj_of_curry hb
   cl_prover [key]
 
@@ -530,8 +526,8 @@ lemma witness_body_imp (c : Fin k → V) (e : V) :
   have hz := funcGraph_iff_equal (T := T) d γ hd hγ (fun i ↦ (A i).shift) huniq hcongr
     (fun i ↦ c i + 1) (e + 1) 0
   have hΦ : (funcGraph d A γ).shift = funcGraph d (fun i ↦ (A i).shift) γ := by
-    rw [shift_funcGraph, hd, hγ]
-  simpa [Semiformula.free, hd, hγ, hΦ] using conj_of_curry hz
+    rw [shift_funcGraph, hd.shift_eq, hγ.shift_eq]
+  simpa [Semiformula.free, hd.shift_eq, hγ.shift_eq, hΦ] using conj_of_curry hz
 
 include hd hγ huniq hcongr in
 lemma exists_body (c : Fin k → V) (e : V) :
@@ -551,7 +547,7 @@ lemma free_premise (c : Fin k → V) :
         (witnessConj d A c 🡒 ∃¹ definesElementBody d (funcGraph d A γ)).shift := by
   have ex := exists_body (T := T) d γ hd hγ (fun i ↦ (A i).shift) huniq hcongr
     (fun i ↦ c i + 1) 0
-  simpa [Semiformula.free, hd, hγ, shift_funcGraph] using conj_of_curry_swap ex
+  simpa [Semiformula.free, hd.shift_eq, hγ.shift_eq, shift_funcGraph] using conj_of_curry_swap ex
 
 include hd hγ huniq hcongr in
 theorem definesElement_funcGraph
@@ -583,26 +579,15 @@ end definesElement
 
 end defines
 
-end
-
 end DefinesElement
 
 section ValueLemma
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
-section
-
 attribute [local simp] Semiformula.substs_substs
-
-
 
 /-! ## Translation of typed formulas -/
 
 section typedShapes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] {tbl : V}
@@ -715,10 +700,6 @@ end typedShapes
 
 /-! ## Derivability of the defining formulas -/
 
-section
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
 section definesCode
 
 variable (L : Language) [L.Encodable] [L.LORDefinable] [L.Eq]
@@ -800,7 +781,8 @@ lemma derivable_definesElement_fvar (h : IsTranslationTable L₂ S tbl) (x : V) 
   have hm : neg L₁ (h.domT.subst ![Semiterm.fvar x] : Formula V L₁).val ∈
       negDomSet L₁ tbl.[0] ^&x := by
     rw [mem_negDomSet_iff]
-    exact ⟨x, var_lt_qqFvar x, by rw [hφv]⟩
+    use x, var_lt_qqFvar x
+    rw [hφv]
   have hF : IsFormulaSet L₁ (insert (h.domT.subst ![Semiterm.fvar x] : Formula V L₁).val
       (negDomSet L₁ tbl.[0] ^&x)) :=
     IsFormulaSet.insert_iff.mpr ⟨Semiformula.isSemiformula_zero _, hs⟩
@@ -821,7 +803,7 @@ lemma exists_func_termVec (hL₂ : L₂.SymbolsStandard V) {k f v : V}
   obtain ⟨hfun, hv⟩ := IsSemiterm.func.mp ht
   obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hfun
   obtain ⟨u, hu⟩ := exists_termVec hv
-  exact ⟨k', F, u, rfl, rfl, hu⟩
+  use k', F, u, rfl, rfl, hu
 
 lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     (h : IsTranslationTable L₂ S tbl) {k : ℕ} (F : L₂.Func k) (u : Fin k → Term V L₂)
@@ -1087,22 +1069,9 @@ theorem derivable_termSubstEquiv (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsS
 
 end value
 
-end
-
-end
-
 end ValueLemma
 
-section SoundnessRules
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
 /-! ## Translated sets -/
-
-section translateSets
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 section translateSet
 
@@ -1190,16 +1159,17 @@ lemma translateSet_setShift {tbl s : V} (hT : IsTable L₁ L₂ tbl) (hs : IsFor
   simp only [mem_translateSet_iff, mem_setShift_iff]
   constructor
   · rintro ⟨p, ⟨q, hq, rfl⟩, rfl⟩
-    exact ⟨translate L₁ L₂ tbl q, ⟨q, hq, rfl⟩, translate_shift hT (hs q hq)⟩
+    use translate L₁ L₂ tbl q, ⟨q, hq, rfl⟩, translate_shift hT (hs q hq)
   · rintro ⟨y, ⟨q, hq, rfl⟩, rfl⟩
-    exact ⟨shift L₂ q, ⟨q, hq, rfl⟩, (translate_shift hT (hs q hq)).symm⟩
+    use shift L₂ q, ⟨q, hq, rfl⟩, (translate_shift hT (hs q hq)).symm
 
 lemma freshVec_fvar (j : V) : ∀ i < len (freshVec j : V), ∃ x, (freshVec j : V).[i] = ^&x := by
   intro i hi
   rw [len_freshVec] at hi
   rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with h' | rfl
-  · exact ⟨i + 1, nth_freshVec_of_lt h'⟩
-  · exact ⟨0, by simp⟩
+  · use i + 1, nth_freshVec_of_lt h'
+  · use 0
+    simp
 
 lemma fvSubstImage_freshVec_translateSet_of {tbl Γ j : V} (hT : IsTable L₁ L₂ tbl)
     (hΓ : IsFormulaSet L₂ Γ) (h : ∀ q ∈ Γ, fvSubst L₂ (freshVec j) q = shift L₂ q) :
@@ -1220,13 +1190,9 @@ lemma fvSubstImage_freshVec_translateSet_of {tbl Γ j : V} (hT : IsTable L₁ L�
 
 end translateSet
 
-end translateSets
-
 /-! ## The rules of derivations -/
 
 section rules
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open PeanoMinus ISigma0 ISigma1
 
@@ -1501,18 +1467,7 @@ lemma translated_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
 
 end rules
 
-end SoundnessRules
-
-section TranslationSoundness
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-
 /-! ## Substitution of a closed term into translated formulas -/
-
-section formSubst
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 section defs
 
@@ -1817,17 +1772,11 @@ theorem derivable_translateSubstEquiv
   exact IsSemiformula.sigma1_induction_fvar hP hg hrel hnrel hverum hfalsum hand hor hall hexs hp
 end value
 
-end formSubst
-
 /-! ## The existential rule -/
 
-section
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Soundness
 
 open PeanoMinus ISigma0 ISigma1
-
-section rules
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
@@ -1999,14 +1948,7 @@ lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
   have hS4 := derivable_exs_definesElement hS h hL₂ ht hΘf hD
   exact translated_of_le hS hT h.exs_domain hΓ hΓM (Derivable.cut _ hS4 hS3)
 
-end rules
-
 /-! ## Translated derivability of derivable sets -/
-
-section rules
-
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 theorem TranslatedDerivable.of_derivable
     (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
@@ -2060,14 +2002,7 @@ theorem TranslatedDerivable.of_derivable
     exact translated_axm hT hs hps (hax p hpT (hs p hps))
   · definability
 
-end rules
-
 /-! ## Corollaries -/
-
-section translation
-
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 /-- A sentence code provable in `S'` has its translation provable in `S`.
 - [Lin97, Corollary 6.1]
@@ -2109,8 +2044,6 @@ theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSe
     translate_falsum tbl
   rwa [h₂] at h₁
 
-end translation
-
 section finite
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
@@ -2138,8 +2071,6 @@ theorem provable_translate_of_finite (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁
 
 end finite
 
-end
-
-end TranslationSoundness
+end Soundness
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -17,11 +17,11 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL.FirstOrder.Bounding (HierarchySymbol)
 
-section Measures
-
 open PeanoMinus ISigma0 ISigma1
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+section Measures
 
 namespace InternalMeasures
 
@@ -389,29 +389,27 @@ end InternalMeasures
 
 end Measures
 
+open InternalMeasures
+
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
+
 section RankedDerivation
-
-open PeanoMinus ISigma0 ISigma1 InternalMeasures
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable]
-variable {T : Theory L} [T.Δ₁]
 
 /-- A cut-free derivation cuts on nothing, so its cut rank is `0`.
 - [Bus98, Ch. I §2.4] -/
 lemma CutFreeDerivation.cutRank_eq_zero {d : V} (h : CutFreeDerivation T d) :
     cutRank L d = 0 := by
-  apply CutFreeDerivation.induction1 𝚺 ?_ h
-  · intro s _ p _ _; simp
-  · intro s _ _; simp
-  · intro s _ p q dp dq _ _ _ ihp ihq; simp [ihp, ihq]
-  · intro s _ p q d _ _ ih; simp [ih]
-  · intro s _ p d _ _ ih; simp [ih]
-  · intro s _ p t d _ _ _ ih; simp [ih]
-  · intro s _ d _ _ ih; simp [ih]
-  · rintro _ _ d rfl _ ih; simp [ih]
-  · intro s _ p _ _; simp
-  · definability
+  induction h using CutFreeDerivation.induction1 𝚺 with
+  | definable => definability
+  | hAxL => simp
+  | hVerumIntro => simp
+  | hAnd s _ p q dp dq _ _ _ ihp ihq => simp [ihp, ihq]
+  | hOr s _ p q d _ _ ih => simp [ih]
+  | hAll s _ p d _ _ ih => simp [ih]
+  | hExs s _ p t d _ _ _ ih => simp [ih]
+  | hWk s _ d _ _ ih => simp [ih]
+  | hShift s _ d h _ ih => subst h; simp [ih]
+  | hRoot => simp
 
 variable (T) in
 /-- `RankedDerivation T r d`: `d` codes a derivation of `T` whose cut formulas all have complexity
@@ -487,7 +485,7 @@ lemma case (h : RankedDerivation T r d) :
         RankedDerivationOf T r d₁ (insert p s) ∧ RankedDerivationOf T r d₂ (insert (neg L p) s)) ∨
       (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
   obtain ⟨hd, hr⟩ := h
-  refine ⟨hd.isFormulaSet, ?_⟩
+  apply And.intro hd.isFormulaSet
   rcases hd.case.2 with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ |
     ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ | ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
     ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, hsh, hd₀⟩ | ⟨s, p, d₁, d₂, rfl, hd₁, hd₂⟩ | h)
@@ -625,9 +623,6 @@ end RankedDerivation
 section FvSubst
 
 variable {Γ : SigmaPiDelta} {m : ℕ}
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 namespace TermFvSubst
 
@@ -1368,7 +1363,8 @@ lemma setShift_fvSubstImage {w s : V} (hw : IsSemitermVec L (len w) 0 w)
     (hs : IsFormulaSet L s) :
     setShift L (fvSubstImage (L := L) w s) =
       fvSubstImage (L := L) (^&0 ∷ termShiftVec L (len w) w) (setShift L s) := by
-  refine mem_ext fun x ↦ ?_
+  apply mem_ext
+  intro x
   simp only [mem_fvSubstImage_iff, mem_setShift_iff]
   constructor
   · rintro ⟨_, ⟨q, hq, rfl⟩, rfl⟩
@@ -1413,14 +1409,9 @@ lemma fvSubst_qqAlls {w p : V} (hp : IsUFormula L p) (k : V) :
 
 end FvSubst
 
-section ProofSubstitution
-open PeanoMinus ISigma0 ISigma1 InternalMeasures
+/-! ## Substitution in derivations -/
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable]
-variable {T : Theory L} [T.Δ₁]
-
-section eqShift
+section ShiftSubstitution
 
 variable {u w : V}
 
@@ -1438,7 +1429,9 @@ lemma termFvSubst_eq_termShift (hu : u < len w) (hw : ∀ x < u, w.[x] = ^&(x + 
     rw [termFvSubst_fvar, ite_eq_left (lt_trans hxu hu), hw x hxu, termShift_fvar]
   · intro k f v hf hv ih hle
     rw [termFvSubst_func hf hv.isUTerm, termShift_func hf hv.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.isUTerm]) fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.isUTerm])
+    intro i hi
     rw [nth_termFvSubstVec hv.isUTerm hi, nth_termShiftVec hv.isUTerm hi]
     exact ih i hi
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqFunc_of_lt (by rw [hv.lh]; exact hi)) hle)
@@ -1453,13 +1446,17 @@ lemma fvSubst_eq_shift (hu : u < len w) (hw : ∀ x < u, w.[x] = ^&(x + 1))
   · definability
   · intro n k R v hR hv hle
     rw [fvSubst_rel hR hv.isUTerm, shift_rel hR hv.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.isUTerm]) fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.isUTerm])
+    intro i hi
     rw [nth_termFvSubstVec hv.isUTerm hi, nth_termShiftVec hv.isUTerm hi]
     exact termFvSubst_eq_termShift hu hw (hv.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hv.lh]; exact hi)) hle)
   · intro n k R v hR hv hle
     rw [fvSubst_nrel hR hv.isUTerm, shift_nrel hR hv.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.isUTerm]) fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.isUTerm])
+    intro i hi
     rw [nth_termFvSubstVec hv.isUTerm hi, nth_termShiftVec hv.isUTerm hi]
     exact termFvSubst_eq_termShift hu hw (hv.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hv.lh]; exact hi)) hle)
@@ -1495,9 +1492,9 @@ lemma fvSubstImage_eq_setShift (hu : u < len w) (hw : ∀ x < u, w.[x] = ^&(x + 
     exact ⟨q, hq,
       (fvSubst_eq_shift hu hw (hs q hq) (le_of_lt <| lt_of_lt_of_le (lt_of_mem hq) h)).symm⟩
 
-end eqShift
+end ShiftSubstitution
 
-section shiftComp
+section ShiftComposition
 
 variable {u w v : V}
 
@@ -1518,7 +1515,9 @@ lemma termFvSubst_termShift (hv : ∀ x < u, x < len v ∧ v.[x] = termFvSubst L
   · intro k f ts hf hts ih hle
     rw [termShift_func hf hts.isUTerm, termFvSubst_func hf hts.termShiftVec.isUTerm,
       termFvSubst_func hf hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm]) fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm])
+    intro i hi
     rw [nth_termFvSubstVec hts.termShiftVec.isUTerm hi, nth_termShiftVec hts.isUTerm hi,
       nth_termFvSubstVec hts.isUTerm hi]
     exact ih i hi
@@ -1538,7 +1537,9 @@ lemma fvSubst_shift (hv : ∀ x < u, x < len v ∧ v.[x] = termFvSubst L w ^&(x 
   · intro n k R ts hR hts hle
     rw [shift_rel hR hts.isUTerm, fvSubst_rel hR hts.termShiftVec.isUTerm,
       fvSubst_rel hR hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm]) fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm])
+    intro i hi
     rw [nth_termFvSubstVec hts.termShiftVec.isUTerm hi, nth_termShiftVec hts.isUTerm hi,
       nth_termFvSubstVec hts.isUTerm hi]
     exact termFvSubst_termShift hv (hts.nth hi)
@@ -1546,7 +1547,9 @@ lemma fvSubst_shift (hv : ∀ x < u, x < len v ∧ v.[x] = termFvSubst L w ^&(x 
   · intro n k R ts hR hts hle
     rw [shift_nrel hR hts.isUTerm, fvSubst_nrel hR hts.termShiftVec.isUTerm,
       fvSubst_nrel hR hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm]) fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm])
+    intro i hi
     rw [nth_termFvSubstVec hts.termShiftVec.isUTerm hi, nth_termShiftVec hts.isUTerm hi,
       nth_termFvSubstVec hts.isUTerm hi]
     exact termFvSubst_termShift hv (hts.nth hi)
@@ -1598,7 +1601,9 @@ lemma termFvSubst_eq_self (hv : ∀ x < u, x < len v ∧ v.[x] = ^&x)
     rw [termFvSubst_fvar, ite_eq_left (hv x hxu).1, (hv x hxu).2]
   · intro k f ts hf hts ih hle
     rw [termFvSubst_func hf hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts.isUTerm hi]
     exact ih i hi
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqFunc_of_lt (by rw [hts.lh]; exact hi)) hle)
@@ -1613,13 +1618,17 @@ lemma fvSubst_eq_self (hv : ∀ x < u, x < len v ∧ v.[x] = ^&x)
   · definability
   · intro n k R ts hR hts hle
     rw [fvSubst_rel hR hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts.isUTerm hi]
     exact termFvSubst_eq_self hv (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
   · intro n k R ts hR hts hle
     rw [fvSubst_nrel hR hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts.isUTerm hi]
     exact termFvSubst_eq_self hv (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
@@ -1666,7 +1675,9 @@ lemma termFvSubst_termFvSubst_eq_self (hw : IsSemitermVec L (len w) 0 w)
     have hts' : IsUTermVec L k (termFvSubstVec L k w ts) :=
       hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [termFvSubst_func hf hts.isUTerm, termFvSubst_func hf hts']
-    refine congrArg _ (nth_ext' k (by simp [hts']) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts']) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
     exact ih i hi
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqFunc_of_lt (by rw [hts.lh]; exact hi)) hle)
@@ -1685,7 +1696,9 @@ lemma fvSubst_fvSubst_eq_self (hw : IsSemitermVec L (len w) 0 w)
     have hts' : IsUTermVec L k (termFvSubstVec L k w ts) :=
       hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [fvSubst_rel hR hts.isUTerm, fvSubst_rel hR hts']
-    refine congrArg _ (nth_ext' k (by simp [hts']) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts']) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
     exact termFvSubst_termFvSubst_eq_self hw h (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
@@ -1693,7 +1706,9 @@ lemma fvSubst_fvSubst_eq_self (hw : IsSemitermVec L (len w) 0 w)
     have hts' : IsUTermVec L k (termFvSubstVec L k w ts) :=
       hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [fvSubst_nrel hR hts.isUTerm, fvSubst_nrel hR hts']
-    refine congrArg _ (nth_ext' k (by simp [hts']) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts']) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
     exact termFvSubst_termFvSubst_eq_self hw h (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
@@ -1730,7 +1745,7 @@ lemma fvSubstImage_fvSubstImage_eq_self (hw : IsSemitermVec L (len w) 0 w)
     fvSubst_fvSubst_eq_self hw h (hs q hq) (le_of_lt <| lt_of_lt_of_le (lt_of_mem hq) hsu)
   grind [mem_fvSubstImage_iff]
 
-end shiftComp
+end ShiftComposition
 
 /-- A coded closed term is fixed by every free-variable substitution. -/
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termFvSubst_eq_self {w n t : V}
@@ -1747,7 +1762,9 @@ lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termFvSubst_eq_self {w n t
     rw [termShift_func hf hts.isUTerm] at h
     have h' := (qqFunc_inj.mp h).2.2
     rw [termFvSubst_func hf hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts.isUTerm hi]
     apply ih i hi
     simpa [nth_termShiftVec hts.isUTerm hi] using congrArg (·.[i]) h'
@@ -1764,7 +1781,9 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.fvSubst_eq_self {w n p : V}
     rw [shift_rel hR hts.isUTerm] at h
     have h' := (qqRel_inj _ _ _ _ _ _).mp h |>.2.2
     rw [fvSubst_rel hR hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts.isUTerm hi]
     apply Language.IsClosedSemiterm.termFvSubst_eq_self
     apply Language.IsClosedSemiterm.of_termShift_eq (hts.nth hi)
@@ -1773,7 +1792,9 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.fvSubst_eq_self {w n p : V}
     rw [shift_nrel hR hts.isUTerm] at h
     have h' := (qqNRel_inj _ _ _ _ _ _).mp h |>.2.2
     rw [fvSubst_nrel hR hts.isUTerm]
-    refine congrArg _ (nth_ext' k (by simp [hts.isUTerm]) hts.lh fun i hi ↦ ?_)
+    congr 1
+    apply nth_ext' k (by simp [hts.isUTerm]) hts.lh
+    intro i hi
     rw [nth_termFvSubstVec hts.isUTerm hi]
     apply Language.IsClosedSemiterm.termFvSubst_eq_self
     apply Language.IsClosedSemiterm.of_termShift_eq (hts.nth hi)
@@ -1875,7 +1896,7 @@ lemma image_wk {s' : V} (hw : IsSemitermVec L (len w) 0 w) (hsF : IsFormulaSet L
 
 end SequentRules
 
-section rewrite
+section Rewriting
 
 variable {w s : V}
 
@@ -1965,7 +1986,7 @@ private lemma rewrite_shift {d₀ : V}
   rwa [← fvSubstImage_setShift ?_ hd₀.isFormulaSet (fstIdx_le_self d₀)] at he
   intro x hx
   have hxd : x < d := lt_trans hx (d_lt_shiftRule _ _)
-  refine ⟨by rwa [hvl], ?_⟩
+  apply And.intro (by rwa [hvl])
   rw [nth_termFvSubstVec hfv.isUTerm hxd, nth_termShiftVec (isSemitermVec_fvarVec d 0).isUTerm hxd,
     nth_fvarVec d x hxd, termShift_fvar, termFvSubst_fvar]
 
@@ -1986,7 +2007,7 @@ private lemma rewrite_axm {p : V} (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSen
     RankedDerivable T (cutRank L (axm s p)) (fvSubstImage (L := L) w s) := by
   have h : fvSubst L w p = p :=
     (hT p hpT).fvSubst_eq_self
-  refine ⟨axm _ p, by simp, Derivation.axm (formulaSet_fvSubstImage hw hsF)
+  exact ⟨axm _ p, by simp, Derivation.axm (formulaSet_fvSubstImage hw hsF)
     (h ▸ fvSubst_mem_fvSubstImage hp) hpT, by simp⟩
 
 private lemma rewrite_aux (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) :
@@ -2023,12 +2044,12 @@ private lemma rewrite_aux (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
   · rw [fstIdx_axm] at hsF ⊢
     exact rewrite_axm hT hw hsF hp hpT
 
-end rewrite
+end Rewriting
 
 /-- Derivability of cut rank at most `r` is closed under free-variable substitution by a vector of
 terms without bound variables, provided the axioms of the theory are free of free variables.
 - [HP98, Theorem I.4.9] -/
-theorem RankedDerivable.rewrite (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
+lemma RankedDerivable.rewrite (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
     {r w s : V} (hw : IsSemitermVec L (len w) 0 w) (h : RankedDerivable T r s) :
     RankedDerivable T r (fvSubstImage (L := L) w s) := by
   obtain ⟨d, rfl, hd⟩ := h
@@ -2056,18 +2077,25 @@ lemma freshVec_exists_aux (u : V) : ∀ j, ∀ m ≤ u, j + m = u →
       rw [← hjm, add_assoc, add_comm (1 : V) m]
     have hm : m + 1 ≤ u := by rw [← hjm']; simp
     obtain ⟨w, hlen, hlt, hlast⟩ := ih (m + 1) hm hjm'
-    refine ⟨^&(m + 1) ∷ w, by simp [hlen], ?_, by simp [hlast]⟩
-    intro x hx
-    rcases zero_or_succ x with (rfl | ⟨x, rfl⟩)
-    · simp
-    · rw [nth_adjoin_succ, hlt x (by simpa using hx)]
-      congr 2
-      rw [add_assoc, add_comm (1 : V) x]
+    use ^&(m + 1) ∷ w
+    and_intros
+    · simp [hlen]
+    · intro x hx
+      rcases zero_or_succ x with (rfl | ⟨x, rfl⟩)
+      · simp
+      · rw [nth_adjoin_succ, hlt x (by simpa using hx)]
+        congr 2
+        rw [add_assoc, add_comm (1 : V) x]
+    · simp [hlast]
 
 lemma freshVec_existsUnique (u : V) :
     ∃! w : V, len w = u + 1 ∧ (∀ x < u, w.[x] = ^&(x + 1)) ∧ w.[u] = ^&0 := by
   obtain ⟨w, hlen, hlt, hlast⟩ := freshVec_exists_aux u u 0 (by simp) (by simp)
-  refine ⟨w, ⟨hlen, by simpa using hlt, hlast⟩, ?_⟩
+  use w
+  and_intros
+  · exact hlen
+  · simpa using hlt
+  · exact hlast
   rintro v ⟨hlen', hlt', hlast'⟩
   apply nth_ext' (u + 1) hlen' hlen
   intro i hi
@@ -2110,7 +2138,8 @@ lemma freshVecInverse_spec (u : V) :
     (∀ x < u, x < len (freshVecInverse u) ∧
       termFvSubst L (freshVec u) (freshVecInverse u).[x] = ^&x) := by
   unfold freshVecInverse
-  refine ⟨by simp [isSemitermVec_fvarVec], ?_, ?_⟩
+  and_intros
+  · simp [isSemitermVec_fvarVec]
   · intro x hx
     exact ⟨lt_trans hx (by simp), by simp [nth_freshVec_of_lt hx, hx, nth_fvarVec u x hx]⟩
   · intro x hx
@@ -2153,9 +2182,9 @@ lemma Derivable.neg_exs_of_free (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSente
   have e : substs1 L ^&u (neg L p) = neg L (substs1 L ^&u p) :=
     substs_neg hp (show IsSemitermVec L 1 0 ?[^&u] from by simp)
   rw [neg_ex hp.isUFormula]
-  refine Derivable.all_of_free hT hw hu hwu hws ?_ hp.neg ?_
-  · rw [fvSubst_neg (hw.weaken (by simp)) hp, hwp, shift_neg hp]
+  apply Derivable.all_of_free hT hw hu hwu hws _ hp.neg
   · rwa [e]
+  · rw [fvSubst_neg (hw.weaken (by simp)) hp, hwp, shift_neg hp]
 
 /-- The internal `∀`-introduction rule with the free variable `^&u` as eigenvariable, where `u`
 bounds the codes of the sequent and of the quantified formula. -/
@@ -2179,26 +2208,12 @@ lemma Derivable.neg_exs_of_fresh (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSent
       (IsFormulaSet.insert_iff.mp h.isFormulaSet).2 hsu)
     (fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hp hpu) hp h
 
-end ProofSubstitution
-
-section ExistsElimination
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
 /-! ## Conjunctions of existential hypotheses -/
-
-section existsElim
-
-open scoped FFL.FirstOrder.Arithmetic
-
-section
-
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
 
 /-- If `T` proves `⋀ᵢ ψᵢ(uᵢ) 🡒 Y` for every assignment `u` of free variables, and each `∃¹ ψᵢ` is
 derivable under `s`, then `Y` is derivable under `s`.
 - [HP98, Theorem I.4.9] -/
-theorem Derivable.conj_exs_elim
+lemma Derivable.conj_exs_elim
     (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) {k : ℕ}
     (ψ : Fin k → Semiformula V L 1) (Y : Formula V L) {s : V} (hs : IsFormulaSet L s)
     (hY : ∀ u : Fin k → V, T.internalize V ⊢
@@ -2235,19 +2250,7 @@ theorem Derivable.conj_exs_elim
       Derivable.wk hF (by intro x; grind [mem_bitInsert_iff]) (h 0)
     exact Derivable.cut (∃¹ ψ 0).val h₄ h₃
 
-end
-
-end existsElim
-
 /-! ## Negated instances over a bounded index set -/
-
-section negDomSet
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-open PeanoMinus ISigma0 ISigma1
-
-variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 lemma fvSubst_freshVec_neg_substs1_qqFvar {d i j : V} (hd : L.IsSemisentence 1 d) (hij : i < j) :
     fvSubst L (freshVec j) (neg L (substs1 L (^&i) d)) = neg L (substs1 L (^&(i + 1)) d) := by
@@ -2361,19 +2364,22 @@ lemma fvSubst_freshVec_shift {n q u j : V} (hq : IsSemiformula L n q) (hqu : q �
     intro x hx
     simp [v, nth_termShiftVec hfu'.isUTerm (lt_trans hx (by simp)), nth_freshVec_of_lt hx]
   have h1 : fvSubst L (freshVec j) (shift L q) = fvSubst L v q := by
-    refine fvSubst_shift (u := u)
-      (fun x hx ↦ ⟨by rw [hvlen]; exact lt_trans hx (by simp), ?_⟩) hq hqu
+    apply fvSubst_shift (u := u) _ hq hqu
+    intro x hx
     have hx1 : x + 1 < j := lt_of_le_of_lt (succ_le_iff_lt.mpr hx) huj
     have hxl1 : x + 1 < len (freshVec j : V) := by rw [len_freshVec]; exact lt_trans hx1 (by simp)
+    apply And.intro (by rw [hvlen]; exact lt_trans hx (by simp))
     rw [hvx x hx, termFvSubst_fvar, ite_eq_left hxl1, nth_freshVec_of_lt hx1]
   have h2 : shift L q = fvSubst L (freshVec u) q :=
     (fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hq hqu).symm
   rw [h1, h2, shift_fvSubst (hfu.weaken (by simp)) hq]
-  refine (fvSubst_shift (u := u)
-    (fun x hx ↦ ⟨by rw [hvlen]; exact lt_trans hx (by simp), ?_⟩) hq hqu).symm
+  symm
+  apply fvSubst_shift (u := u) _ hq hqu
+  intro x hx
   have hxl : x < len (freshVec u : V) := by rw [len_freshVec]; exact lt_trans hx (by simp)
   have hxl' : x + 1 < len (^&0 ∷ termShiftVec L (len (freshVec u : V)) (freshVec u) : V) := by
     rw [len_adjoin, len_termShiftVec hfu.isUTerm]; simpa using hxl
+  apply And.intro (by rw [hvlen]; exact lt_trans hx (by simp))
   rw [hvx x hx, termFvSubst_fvar, ite_eq_left hxl',
     nth_adjoin_succ, nth_termShiftVec hfu.isUTerm hxl, nth_freshVec_of_lt hx, termShift_fvar]
 
@@ -2388,14 +2394,10 @@ lemma fvSubst_freshVec_free {p u j : V} (hp : IsSemiformula L 1 p) (hpu : p ≤ 
   rcases (show i = 0 by simpa using hi)
   simpa [termFvSubst_fvar, hj] using nth_freshVec_of_lt hj
 
-section elim
-
-variable {T : Theory L} [T.Δ₁]
-
 /-- If `Δ` has a fresh eigenvariable at every `j` in `[m, m')`, then the derivability of `Δ`
 together with the negated instances `negDomSet L d m'` yields that together with
 `negDomSet L d m`, provided `d` is provable as an existential formula. -/
-theorem Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
+lemma Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
     {d : V} (hd : L.IsSemisentence 1 d) (hne : Provable T (^∃ d)) {Δ m m' : V}
     (hΔ : IsFormulaSet L Δ) (hm : m ≤ m')
     (hfresh : ∀ j, m ≤ j → j < m' →
@@ -2437,11 +2439,5 @@ theorem Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSent
         Derivable.wk h₉ (by intro x hx; simp_all) hne.toDerivable
       exact Derivable.cut (^∃ d) h₁₀ h₈
   exact key (m' - m) m hm (le_refl m) (add_tsub_cancel_of_le hm)
-
-end elim
-
-end negDomSet
-
-end ExistsElimination
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

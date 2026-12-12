@@ -671,7 +671,7 @@ lemma models_tarski {σ : ArithmeticSentence} (h : σ ∈ tarski) : V↓[ℒₒ�
     models_nthAdjoinSucc, models_lenNil, models_lenAdjoin];
 
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_tarski : 𝗜𝚺₁ ⊢* tarski :=
-  fun {_} hσ ↦ Arithmetic.complete.{0} _ _ fun _ _ _ ↦ models_tarski hσ
+  fun hσ ↦ Arithmetic.complete.{0} _ _ fun _ _ _ ↦ models_tarski hσ
 
 end PartialTruthBasic
 

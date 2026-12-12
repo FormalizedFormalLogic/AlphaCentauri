@@ -110,6 +110,10 @@ rewrite, so it is written as if it were already there.
   [`style.md`](style.md)'s preference for direct term construction is the same rule seen from the
   other side. `use` takes data only — a witness of a `Type`, never a proof of a hypothesis: split
   what remains with `and_intros` rather than passing the proof to `use`.
+- **No eta-expanded lambdas.** Pass a function, not a lambda that merely applies it to its
+  argument: `⪯[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2]`, not `⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ]`, and
+  `Rew.subst cst`, not `Rew.subst (fun i ↦ cst i)`. A lambda stays only when it changes the type
+  of its argument, as when `fun i ↦ f i` turns `f : ℕ → V` into a `Fin n → V`.
 - **A declaration header takes as few lines as fit.** A header that fits within the
   100-character line limit is written on one line,
   `noncomputable def primeModelEmbedding : definableElements M ≼ₑ[ℒₒᵣ] N where`, not with its type

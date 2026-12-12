@@ -1034,7 +1034,6 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
   · left
     exact ⟨r, by simpa using hr, rfl⟩
 
-
 /-! ## The induction chain -/
 
 section inductionChain

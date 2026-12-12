@@ -282,7 +282,6 @@ lemma termNf_termBShift (ht : IsUTerm ℒₒᵣ t) :
       rw [nth_termNfVec hv.termBShiftVec hi, nth_termBShiftVec hv hi,
         nth_termBShiftVec hv.termNfVec hi, nth_termNfVec hv hi, ih i hi]
 
-
 /-! ## Formulas -/
 
 namespace Nf
@@ -432,7 +431,6 @@ lemma nf_nf (hp : IsUFormula ℒₒᵣ p) : nf (nf p) = nf p := by
     simp [hp, hp.nf, ih]
   · intro p hp ih
     simp [hp, hp.nf, ih]
-
 
 lemma termNf_nth_qVec (hw : IsSemitermVec ℒₒᵣ n m w) (hw' : IsSemitermVec ℒₒᵣ n m w')
     (H : ∀ i < n, termNf w.[i] = termNf w'.[i]) :

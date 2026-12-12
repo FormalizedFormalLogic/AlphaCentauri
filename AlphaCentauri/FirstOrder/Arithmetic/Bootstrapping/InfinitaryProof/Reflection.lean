@@ -993,7 +993,6 @@ lemma not_isBadPair (p K : V) : ¬IsBadPair j p K := by
 
 end PreProof
 
-
 /-! ## Existential blocks -/
 
 lemma isExistsBlock_qqExss (hχ : IsBounded χ) : ∀ m : ℕ, IsExistsBlock m (qqExss χ (m : V))

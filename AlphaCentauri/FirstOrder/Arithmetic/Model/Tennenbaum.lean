@@ -23,9 +23,6 @@ section PeanoMinus
 
 variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
-/-- In a nonstandard model of `𝗣𝗔⁻`, every pair of disjoint recursively enumerable sets is separated
-by a `𝚺ᴬ₀`-definable predicate.
-- [Kay91, proof of Theorem 11.8] -/
 lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (· ∈ A))
     (hB : REPred (· ∈ B)) (hAB : Disjoint A B) :
     ∃ D : M → Prop, 𝚺ᴬ₀.DefinablePred D ∧ (∀ n ∈ A, D n) ∧ ∀ n ∈ B, ¬D n := by
@@ -67,11 +64,6 @@ lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (�
     · obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat h
       exact Set.disjoint_left.mp hAB ((hθA n).mpr ⟨y, (habs θA y n).mp hy⟩) hnB
 
-/-- In a model of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, if a `𝚺ᴬ₀`-definable relation `R` codes, through
-standard elements, the standard primes dividing each standard number, then it codes every
-`𝚺ᴬ₀`-definable predicate and its complement on the standard primes through elements below any given
-nonstandard element.
-- [Kay91, proof of Theorem 11.8] -/
 lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Prop}
     (hR : 𝚺ᴬ₀.DefinableRel R) {D : M → Prop} (hD : 𝚺ᴬ₀.DefinablePred D) (a : NonstandardElement M)
     (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) :
@@ -117,11 +109,6 @@ lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Pr
     · intro p hp
       exact h p (hc p).le (isPrime_natCast_iff.mpr hp)
 
-/-- In a model of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, a binary operation `f` transported to `ℕ` along a
-bijection is not computable if some `𝚺ᴬ₀`-definable relation `R` agrees, below a nonstandard
-element and at the standard primes `p`, with being of the form `(f · t)^[p] z`, and codes the
-standard primes dividing each standard number as in `exists_iff_of_delta0Overspill`.
-- [Kay91, proof of Theorem 11.8] -/
 lemma not_computable_of_delta0Overspill (hM : Delta0Overspill M) (e : M ≃ ℕ) (f : M → M → M)
     (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
     (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (f · t)^[p] z))
@@ -168,8 +155,6 @@ theorem not_computable_add_of_delta0Overspill (hM : Delta0Overspill M) (e : M �
     rintro p -
     exact natCast_dvd_natCast
 
-/-- Some `𝚺ᴬ₀`-definable relation `Ψ s x u y` on a model of `𝗣𝗔⁻` agrees with `y = x ^ u` for all
-standard `y` and all standard `x, u ≤ n` when `s` is a suitable standard number depending on `n`. -/
 lemma exists_Delta0_approximating_pow : ∃ Ψ : M → M → M → M → Prop, 𝚺ᴬ₀.DefinableRel₄ Ψ ∧
     ∀ n : ℕ, ∃ S : ℕ, ∀ x ≤ n, ∀ u ≤ n, ∀ y : ℕ, Ψ S x u y ↔ y = x ^ u := by
   obtain ⟨T, hT, hTn⟩ : ∃ T : M → M → M → M → Prop, 𝚺ᴬ₀.DefinableRel₄ T ∧
@@ -224,8 +209,6 @@ lemma exists_Delta0_approximating_pow : ∃ Ψ : M → M → M → M → Prop, �
       · exact_mod_cast hw
       · exact h
 
-/-- In a model of `𝗣𝗔⁻` with `𝚺ᴬ₀`-overspill, some `𝚺ᴬ₀`-definable relation agrees with `y = x ^ p`
-for every standard `p` and all `x` and `y` below some nonstandard element. -/
 lemma exists_Delta0_pow_of_delta0Overspill (hM : Delta0Overspill M) :
     ∃ r : NonstandardElement M, ∃ P : M → M → M → Prop, 𝚺ᴬ₀.DefinableRel₃ P ∧
       ∀ p : ℕ, ∀ x ≤ (r : M), ∀ y ≤ (r : M), P x p y ↔ y = x ^ p := by

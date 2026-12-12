@@ -170,203 +170,41 @@
   vertex.replace("𝚺", "\u{1}").replace("𝚷", "\u{2}").replace("𝚫", "\u{3}"),
 )
 
-// A theory with the negation of a consistency statement added is a deviant one, drawn to the left
-// of the theories it is related to.
-#let is-deviant(members) = members.any(m => m.contains("Incon"))
-
 // Draws the JSON emitted by a `zoo_*` executable.
 //
 // Each vertex is a class of equivalent theories, drawn as the row of their names. An edge from `a`
 // to `b` says that `a` is weaker than `b`, so the arrows are drawn from `b` down to `a`: solid for
-// `⪱`, dashed for `⪯`. An edge that is an open problem is drawn in red, and leaves the layout to
-// the known relations wherever both of its ends have one.
+// `⪱`, dashed for `⪯`. An edge that is an open problem is drawn in red.
 //
-// The layout is layered: a vertex is as high as the longest chain of theories below it, an edge
-// across several layers passes through a point in each, and the order in a layer is found by
-// averaging the places of the neighbors in the layers next to it. A deviant theory is put just
-// above, and to the left of, the theories it extends.
-#let zoo(path, labels: (:), names: (:), layer-gap: 52pt, gap: 14pt) = context {
+// The drawing is divided between Typst and `layout.py`. With `--input zoo=measure` this function
+// only emits the sizes of the labels, as the metadata labelled `<zoo-sizes>`; `layout.py` turns
+// them and the diagram into the centres of the labels and the routes of the edges in `layout`; and
+// without the input this function draws the labels and the routes found there.
+#let zoo(path, layout, labels: (:), names: (:)) = context {
   let data = json(path)
-  let n = data.classes.len()
-  let deviant = data.classes.map(is-deviant)
   let texts = data.classes.map(members => members.sorted(key: member-key).map(
     m => label-of(m, labels, names),
   ).join($space equiv space$))
-  let widths = texts.map(t => measure(t).width)
-  let heights = texts.map(t => measure(t).height)
-
-  let known = data.edges.filter(e => not e.conjectural).map(e => (e.from, e.to)).flatten()
-  let stray(e) = e.conjectural and e.from in known and e.to in known
-  // The relation of a theory `T` to `T ∪ U` is said by the name of the latter, so that only a
-  // strict one, a consistency statement for instance, is drawn.
-  let said(e) = {
-    let stronger = data.classes.at(e.to)
-    e.type == "sub" and not deviant.at(e.to) and stronger.len() == 1 and data.classes.at(e.from).any(
-      w => stronger.first().starts-with(w + " ∪ ") or stronger.first().ends-with(" ∪ " + w),
-    )
+  if sys.inputs.at("zoo", default: "draw") == "measure" {
+    return [#metadata(texts.map(t => {
+      let size = measure(t)
+      (width: size.width.pt(), height: size.height.pt())
+    })) <zoo-sizes>]
   }
-  let layered = data.edges.filter(e => not stray(e) and not said(e))
-
-  // A vertex is one layer above every vertex it is stronger than.
-  let rank = range(n).map(_ => 0)
-  let changed = true
-  let rounds = 0
-  while changed and rounds <= n {
-    changed = false
-    rounds += 1
-    for e in layered {
-      if rank.at(e.to) <= rank.at(e.from) {
-        rank.at(e.to) = rank.at(e.from) + 1
-        changed = true
-      }
-    }
-  }
-  // A vertex with relations on both sides moves towards the side with more of them, within the
-  // layers its neighbors allow, which shortens the edges.
-  for _ in range(n) {
-    for v in range(n) {
-      let stronger = layered.filter(e => e.from == v).map(e => rank.at(e.to))
-      let weaker = layered.filter(e => e.to == v).map(e => rank.at(e.from))
-      if stronger.len() == 0 { continue }
-      if weaker.len() == 0 {
-        rank.at(v) = calc.max(0, calc.min(..stronger) - 1)
-        continue
-      }
-      if stronger.len() > weaker.len() { rank.at(v) = calc.min(..stronger) - 1 }
-      if stronger.len() < weaker.len() { rank.at(v) = calc.max(..weaker) + 1 }
-    }
-  }
-  // A deviant theory stronger than no other is just above the theories it extends.
-  for v in range(n).filter(v => deviant.at(v)) {
-    let stronger = layered.filter(e => e.from == v)
-    let weaker = layered.filter(e => e.to == v).map(e => rank.at(e.from))
-    if stronger.len() == 0 and weaker.len() > 0 { rank.at(v) = calc.max(..weaker) + 1 }
-  }
-  let top = calc.max(..rank)
-
-  // The vertices, and the points through which the edges across several layers pass.
-  let layer = rank
-  let width = widths
-  let height = heights
-  let paths = ()
-  let segments = ()
-  for e in layered {
-    let chain = (e.to,)
-    for r in range(rank.at(e.to) - 1, rank.at(e.from), step: -1) {
-      chain.push(layer.len())
-      layer.push(r)
-      width.push(0pt)
-      height.push(0pt)
-    }
-    chain.push(e.from)
-    paths.push((chain: chain, edge: e))
-    for k in range(chain.len() - 1) { segments.push((chain.at(k), chain.at(k + 1))) }
-  }
-  let count = layer.len()
-  let above = range(count).map(_ => ())
-  let below = range(count).map(_ => ())
-  for (u, l) in segments {
-    below.at(u).push(l)
-    above.at(l).push(u)
-  }
-
-  // The order in a layer, by averaging the places of the neighbors in the adjacent layers.
-  let layers = range(top + 1).map(r => range(count).filter(v => layer.at(v) == r))
-  let is-deviant(v) = v < n and deviant.at(v)
-  let place = range(count).map(_ => 0)
-  for r in range(top + 1) {
-    for (k, v) in layers.at(r).enumerate() { place.at(v) = k }
-  }
-  // A deviant theory comes before the vertices with the same neighbors.
-  let average(v, neighbors) = if neighbors.len() == 0 {
-    place.at(v)
-  } else {
-    neighbors.map(u => place.at(u)).sum() / neighbors.len()
-  } - if is-deviant(v) { 0.5 } else { 0 }
-  for _ in range(16) {
-    for r in range(top - 1, -1, step: -1) {
-      layers.at(r) = layers.at(r).sorted(key: v => average(v, above.at(v)))
-      for (k, v) in layers.at(r).enumerate() { place.at(v) = k }
-    }
-    for r in range(1, top + 1) {
-      layers.at(r) = layers.at(r).sorted(key: v => average(v, below.at(v)))
-      for (k, v) in layers.at(r).enumerate() { place.at(v) = k }
-    }
-  }
-
-  // The horizontal position: the vertices of a layer side by side, then drawn towards the middle
-  // of their neighbors in turn, as close as the widths allow. A deviant theory is drawn towards the
-  // left of its neighbors, and does not draw them.
-  let apart-by(u, v) = (width.at(u) + width.at(v)) / 2 + if width.at(u) == 0pt or width.at(v) == 0pt { gap / 2 } else { gap }
-  let x = range(count).map(_ => 0pt)
-  for r in range(top + 1) {
-    let cursor = 0pt
-    for v in layers.at(r) {
-      x.at(v) = cursor + width.at(v) / 2
-      cursor += width.at(v) + gap
-    }
-    for v in layers.at(r) { x.at(v) -= (cursor - gap) / 2 }
-  }
-  for it in range(120) {
-    let order = if calc.even(it) { range(top, -1, step: -1) } else { range(top + 1) }
-    for r in order {
-      let row = layers.at(r)
-      if row.len() == 0 { continue }
-      let wanted = row.map(v => {
-        let neighbors = (above.at(v) + below.at(v)).filter(u => is-deviant(v) or not is-deviant(u))
-        if neighbors.len() == 0 {
-          x.at(v)
-        } else if is-deviant(v) {
-          calc.min(..neighbors.map(u => x.at(u) - width.at(u) / 2)) - gap - width.at(v) / 2
-        } else {
-          neighbors.map(u => x.at(u)).sum() / neighbors.len()
-        }
-      })
-      let forward = ()
-      for (k, v) in row.enumerate() {
-        let least = if k == 0 { -1000pt * 1000 } else { forward.at(k - 1) + apart-by(row.at(k - 1), v) }
-        forward.push(calc.max(wanted.at(k), least))
-      }
-      let backward = range(row.len()).map(_ => 0pt)
-      for k in range(row.len() - 1, -1, step: -1) {
-        let most = if k == row.len() - 1 { 1000pt * 1000 } else { backward.at(k + 1) - apart-by(row.at(k), row.at(k + 1)) }
-        backward.at(k) = calc.min(wanted.at(k), most)
-      }
-      for (k, v) in row.enumerate() { x.at(v) = (forward.at(k) + backward.at(k)) / 2 }
-    }
-  }
-
-  let y(v) = layer.at(v) * layer-gap
-
+  let placed = json(layout)
   let edge-stroke(e) = (
     paint: if e.conjectural { rgb("#c0392b") } else { black },
     thickness: 0.6pt,
     dash: if e.type == "sub" { "dashed" } else { none },
   )
-  let arrow = (end: "stealth", fill: black, scale: 0.5)
-  let pad = 3pt
-
   cetz.canvas(length: 1pt, {
-    for (chain, edge) in paths.map(p => (p.chain, p.edge)) {
-      let points = chain.map(v => (x.at(v), y(v)))
-      // An edge leaves a vertex at the point of its row nearest to the next point of the edge.
-      let side(v, next) = calc.min(calc.max(next, x.at(v) - width.at(v) / 2 + 6pt), x.at(v) + width.at(v) / 2 - 6pt)
-      let (first, last) = (chain.first(), chain.last())
-      points.at(0) = (side(first, points.at(1).at(0)), y(first) - height.at(first) / 2 - pad)
-      points.at(-1) = (side(last, points.at(-2).at(0)), y(last) + height.at(last) / 2 + pad)
-      cetz.draw.line(..points, stroke: edge-stroke(edge), mark: arrow)
-    }
-    // An open problem not above the other relations is drawn straight, between the nearest sides.
-    for e in data.edges.filter(stray) {
-      let (a, b) = (e.to, e.from)
-      let dy = if y(a) >= y(b) { -1 } else { 1 }
+    for e in placed.edges {
       cetz.draw.line(
-        (x.at(a), y(a) + dy * (height.at(a) / 2 + pad)),
-        (x.at(b), y(b) - dy * (height.at(b) / 2 + pad)),
+        ..e.points.map(p => (p.at(0), p.at(1))),
         stroke: edge-stroke(e),
-        mark: arrow,
+        mark: (end: "stealth", fill: if e.conjectural { rgb("#c0392b") } else { black }, scale: 0.5),
       )
     }
-    for v in range(n) { cetz.draw.content((x.at(v), y(v)), texts.at(v)) }
+    for (v, at) in placed.vertices.enumerate() { cetz.draw.content((at.x, at.y), texts.at(v)) }
   })
 }

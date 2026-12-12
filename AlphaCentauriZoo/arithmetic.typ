@@ -14,6 +14,7 @@
 )[
   #zoo(
     "./arithmetic.json",
+    "./arithmetic.layout.json",
     // The functions and sentences occurring in the theories, by the last component of their Lean
     // names, and the theories whose notation abbreviates a base theory with a scheme, by their
     // symbol. Other theories in Lean's notation, such as `𝗜𝚺₁` or `𝗕𝚺 2`, need no entry.

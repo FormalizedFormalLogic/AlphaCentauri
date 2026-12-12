@@ -39,6 +39,8 @@ check-pr-title title:
 
 zoo:
     lake exe zoo_arithmetic AlphaCentauriZoo/arithmetic.json
+    typst eval 'query(<zoo-sizes>).first().value' --in AlphaCentauriZoo/arithmetic.typ --input zoo=measure > AlphaCentauriZoo/arithmetic.sizes.json
+    python3 -I AlphaCentauriZoo/layout.py AlphaCentauriZoo/arithmetic.json AlphaCentauriZoo/arithmetic.sizes.json AlphaCentauriZoo/arithmetic.layout.json
     mkdir -p pages/zoo
     typst compile AlphaCentauriZoo/arithmetic.typ pages/zoo/arithmetic.png
     typst compile AlphaCentauriZoo/arithmetic.typ pages/zoo/arithmetic.pdf

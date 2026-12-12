@@ -1,0 +1,133 @@
+module
+
+public import Foundation.FirstOrder.Incompleteness.Reflection.SigmaReflection
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.PiReflection
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
+
+/-!
+# Hierarchies of local reflection
+-/
+
+@[expose] public section
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+namespace FFL.FirstOrder.Arithmetic
+
+open FFL.Entailment
+
+variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ : Polarity} {s s' : ℕ}
+
+theorem union_localReflectionOn_weakerThan_of_le (h : s ≤ s') :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] T := by
+  apply WeakerThan.ofAxm!
+  rintro φ (hφ | hφ)
+  · exact by_axm <| Set.mem_union_left _ hφ
+  · exact provable_localReflectionOn_prenexHierarchy_of_le
+      (WeakerThan.ofSubset Set.subset_union_left) h
+      (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
+
+private lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma {k : ℕ}
+    [𝗕𝚺k ⪯ T] {S : ArithmeticTheory} (hTS : T ⪯ S)
+    (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ k] T) :
+    S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ k] T := by
+  apply provable_localReflectionOn_of_provable_iff hTS h
+  intro σ hσ
+  obtain ⟨σ', hσ', e⟩ := exists_prenexHierarchy_of_hierarchy T hσ
+  use σ', hσ'
+  simpa using e
+
+private lemma union_localReflectionOn_Pi1_weakerThan_zero :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0] T := by
+  have h₁ : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ⪯
+      T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1] T :=
+    WeakerThan.ofSubset <| Set.union_subset_union_right T <|
+      T.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy
+  have h₂ : T ∪ T.Con ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0] T := by
+    apply WeakerThan.ofAxm!
+    rintro φ (hφ | rfl)
+    · exact by_axm <| Set.mem_union_left _ hφ
+    · exact T.standardProvability.con_of_localReflection <|
+        Bounding.PrenexHierarchy.zero_iff.mpr (by simp)
+  exact (h₁.trans localReflection_Pi1_equiv_con.le).trans h₂
+
+theorem union_localReflectionOn_Pi0_equiv_Pi1 :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 0] T ≊ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T := by
+  apply Equiv.antisymm
+  constructor
+  · exact union_localReflectionOn_weakerThan_of_le zero_le_one
+  · exact union_localReflectionOn_Pi1_weakerThan_zero
+
+private lemma not_provable_localReflectionOn_Sigma_of_Pi {n : ℕ} [𝗕𝚺(n + 1) ⪯ T]
+    (hC : Consistent (T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T)) :
+    ¬T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T ⊢*
+      𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1)] T := by
+  intro hR
+  obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_localReflectionOn_Pi (T := T) (n := n)
+  exact not_provable_localReflectionOn_union hU e hC <|
+    provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
+      (WeakerThan.ofSubset Set.subset_union_left) hR
+
+/-- - [Bek05, Proposition 2.25] -/
+theorem union_localReflectionOn_Pi_strictlyWeakerThan_of_lt [𝗕𝚺s ⪯ T] (h : s < s')
+    (hs' : 2 ≤ s') (hC : Consistent (T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] T)) :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] T ⪱ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s'] T := by
+  constructor
+  · exact union_localReflectionOn_weakerThan_of_le h.le
+  intro h'
+  have hR {k : ℕ} (hk : k < s') :
+      T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s'] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 k] T :=
+    provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset Set.subset_union_left) hk
+      fun hσ ↦ by_axm <| Set.mem_union_right _ hσ
+  rcases s with _ | n
+  · have : 𝗕𝚺(0 + 1) ⪯ T := BSigma_weakerThan_ISigma.trans inferInstance
+    apply not_provable_localReflectionOn_Sigma_of_Pi (n := 0)
+      (hC.of_le union_localReflectionOn_Pi0_equiv_Pi1.symm.le)
+    exact fun hσ ↦ (h'.trans union_localReflectionOn_Pi0_equiv_Pi1.le).pbl (hR hs' hσ)
+  · exact not_provable_localReflectionOn_Sigma_of_Pi hC fun hσ ↦ h'.pbl (hR h hσ)
+
+/-- - [Bek05, Proposition 2.25] -/
+theorem union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt [𝗕𝚺(s + 1) ⪯ T] (h : s < s')
+    (hC : Consistent (T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s] T)) :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s] T ⪱ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s'] T := by
+  constructor
+  · exact union_localReflectionOn_weakerThan_of_le h.le
+  intro h'
+  have hR : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s] T ⊢*
+      𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (s + 1)] T := fun hσ ↦
+    h'.pbl <| provable_localReflectionOn_prenexHierarchy_of_le
+      (WeakerThan.ofSubset Set.subset_union_left) h
+      (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hσ
+  rcases s with _ | n
+  · have h₀ : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0] T ⪯
+        T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T := by
+      apply WeakerThan.ofAxm!
+      rintro φ (hφ | hφ)
+      · exact by_axm <| Set.mem_union_left _ hφ
+      · exact provable_localReflectionOn_prenexHierarchy_of_lt
+          (WeakerThan.ofSubset Set.subset_union_left) zero_lt_one
+          (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
+    apply not_provable_localReflectionOn_Sigma_of_Pi (n := 0)
+      (hC.of_le union_localReflectionOn_Pi1_weakerThan_zero)
+    exact fun hσ ↦ h₀.pbl (hR hσ)
+  · have : 𝗕𝚺(n + 1) ⪯ T :=
+      (CollectionOnPrenexHierarchy_weakerThan_of_le (Nat.le_succ _)).trans inferInstance
+    have e : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1)] T ≊
+        T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T := by
+      apply Equiv.antisymm
+      constructor
+      · exact WeakerThan.ofSubset <| Set.union_subset_union_right T <|
+          T.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy
+      · apply WeakerThan.ofAxm!
+        rintro φ (hφ | hφ)
+        · exact by_axm <| Set.mem_union_left _ hφ
+        · exact provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
+            (WeakerThan.ofSubset Set.subset_union_left)
+            (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
+    obtain ⟨U, _, hU, e'⟩ :=
+      exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n + 1)
+    exact not_provable_localReflectionOn_union hU (e.trans e') hC <|
+      provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
+        (WeakerThan.ofSubset Set.subset_union_left) hR
+
+end FFL.FirstOrder.Arithmetic

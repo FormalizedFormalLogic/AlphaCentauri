@@ -180,6 +180,8 @@ public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Bas
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.PiReflection
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity

@@ -109,7 +109,7 @@ lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Pr
     · intro p hp
       exact h p (hc p).le (isPrime_natCast_iff.mpr hp)
 
-lemma not_computable_of_delta0Overspill [Primcodable M] {k : ℕ} (hM : Delta0Overspill M)
+lemma not_computable_fin_of_delta0Overspill [Primcodable M] {k : ℕ} (hM : Delta0Overspill M)
     (f : (Fin (k + 1) → M) → M) (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R)
     (r : NonstandardElement M)
     (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (fun x ↦ f (x :> t))^[p] z))
@@ -134,6 +134,27 @@ lemma not_computable_of_delta0Overspill [Primcodable M] {k : ℕ} (hM : Delta0Ov
     · intro p hp
       rw [← hf s hs p hp, ← hf s' hs' p hp, (h p hp).1, (h p hp).2]
 
+lemma not_computable_of_delta0Overspill [Primcodable M] (hM : Delta0Overspill M) (f : M → M)
+    (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
+    (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ s = f^[p] z))
+    (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) : ¬Computable f := by
+  intro hg
+  apply not_computable_fin_of_delta0Overspill hM (fun v : Fin 1 → M ↦ f (v 0)) z hR r _ hcode <|
+    hg.comp (Computable.fin_app.comp .id (.const 0))
+  intro s hs p hp
+  simpa using hf s hs p hp
+
+lemma not_computable₂_of_delta0Overspill [Primcodable M] (hM : Delta0Overspill M) (f : M → M → M)
+    (z : M) {R : M → M → Prop} (hR : 𝚺ᴬ₀.DefinableRel R) (r : NonstandardElement M)
+    (hf : ∀ s ≤ (r : M), ∀ p : ℕ, p.Prime → (R p s ↔ ∃ t, s = (f · t)^[p] z))
+    (hcode : ∀ N : ℕ, ∃ n : ℕ, ∀ p : ℕ, p.Prime → (R p n ↔ p ∣ N)) : ¬Computable₂ f := by
+  intro hg
+  apply not_computable_fin_of_delta0Overspill hM (fun v : Fin 2 → M ↦ f (v 0) (v 1)) z hR r _
+    hcode <| hg.comp (Computable.fin_app.comp .id (.const 0))
+      (Computable.fin_app.comp .id (.const 1))
+  intro s hs p hp
+  simpa [Fin.exists_fin_succ_pi] using hf s hs p hp
+
 /-- The addition of a model `M` of `𝗣𝗔⁻` satisfying overspill for `𝚺ᴬ₀` formulas and the standard
 cut is not computable, for any `Primcodable M`.
 - [Kay91, Theorem 11.8] -/
@@ -141,11 +162,10 @@ theorem not_computable_add_of_delta0Overspill [Primcodable M] (hM : Delta0Oversp
     ¬Computable₂ (· + · : M → M → M) := by
   intro hg
   obtain ⟨r, -⟩ := hM (fun _ ↦ True) (by definability) fun _ ↦ trivial
-  apply not_computable_of_delta0Overspill hM (fun v : Fin 2 → M ↦ v 0 + v 1) 0
-    (R := fun u s ↦ u ∣ s) (by definability) r _ _ <|
-    hg.comp (Computable.fin_app.comp .id (.const 0)) (Computable.fin_app.comp .id (.const 1))
+  apply not_computable₂_of_delta0Overspill hM (· + ·) 0 (R := fun u s ↦ u ∣ s)
+    (by definability) r _ _ hg
   · rintro s - p -
-    simp [add_right_iterate, Dvd.dvd, Fin.exists_fin_succ_pi]
+    simp [add_right_iterate, Dvd.dvd]
   · intro N
     use N
     rintro p -
@@ -281,12 +301,11 @@ theorem not_computable_mul_of_delta0Overspill [Primcodable M] (hM : Delta0Oversp
       and_intros
       · exact hle t hp
       · exact (hPr p t ((hle t hp).trans hs) _ hs).mpr rfl
-  apply not_computable_of_delta0Overspill hM (fun v : Fin 2 → M ↦ v 0 * v 1) 1
-    (R := fun u s ↦ ∃ x ≤ s, P x u s) (by definability) r _ _ <|
-    hg.comp (Computable.fin_app.comp .id (.const 0)) (Computable.fin_app.comp .id (.const 1))
+  apply not_computable₂_of_delta0Overspill hM (· * ·) 1 (R := fun u s ↦ ∃ x ≤ s, P x u s)
+    (by definability) r _ _ hg
   · intro s hs p hp
     rw [hpow s hs hp.ne_zero]
-    simp [mul_right_iterate, Fin.exists_fin_succ_pi]
+    simp [mul_right_iterate]
   · intro N
     use 2 ^ N
     intro p hp

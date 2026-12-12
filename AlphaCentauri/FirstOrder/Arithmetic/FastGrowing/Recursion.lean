@@ -597,7 +597,6 @@ lemma FastGrowing.lt_of_stepsDown_succ (hα : NF α) (hβ : NF β) (hk : 3 ≤ k
     · exact lt_of_le_of_lt hy hz₂K
     · exact h'
 
-
 /-! ## Lower bounds -/
 
 variable {a i j : V}
@@ -694,6 +693,7 @@ lemma FastGrowing.threePow_lt (hα : NF α) (h : Lt (oadd 0 1 0) α) (hk : 1 ≤
     _ ≤ X := hX.threePow_add_le_of_one
     _ ≤ Z := hXZ
     _ ≤ K := hZK
+
 end OrdinalNotation
 
 end FFL.FirstOrder.Arithmetic

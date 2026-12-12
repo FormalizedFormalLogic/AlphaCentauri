@@ -45,7 +45,6 @@ functions reachable from `K` by `Nat.ElementaryClosure`.
 def elementaryClosure (K : ∀ k, Set ((Fin k → ℕ) → ℕ)) (k : ℕ) : Set ((Fin k → ℕ) → ℕ) :=
   {f | ElementaryClosure K f}
 
-
 lemma ElementaryClosure.mono {K K' : ∀ k, Set ((Fin k → ℕ) → ℕ)} (h : ∀ k, K k ⊆ K' k) {k : ℕ}
     {f : (Fin k → ℕ) → ℕ} (hf : ElementaryClosure K f) : ElementaryClosure K' f := by
   induction hf with

@@ -6,6 +6,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.LocalReflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 /-!
 # Reflection principles proved by the fragments of arithmetic
 
@@ -94,12 +95,50 @@ theorem ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma (hm : 1 ≤ m) (
     · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
     · exact ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn hσ
 
-/-- For `1 ≤ m < n`, `𝗜𝚺 n` proves `𝗜𝚺 m` together with its consistency.
+/-- For `m < n`, `𝗜𝚺 n` proves the consistency of `𝗜𝚺 m`.
 - [HP98, Corollary I.4.34(1)] -/
-theorem ISigma_union_con_weakerThan_ISigma (hm : 1 ≤ m) (hmn : m < n) :
-    𝗜𝚺 m ∪ (𝗜𝚺 m).Con ⪯ 𝗜𝚺 n :=
-  (union_con_weakerThan_union_localReflectionOn (by simp)).trans
-    (ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma hm hmn)
+theorem ISigma.provable_con_ISigma (hmn : m < n) : 𝗜𝚺 n ⊢ (𝗜𝚺 m).consistent.val := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hmn
+  apply Arithmetic.complete.{0}
+  intro V _ _
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := m + k + 1) (by omega)
+  exact (Bootstrapping.consistent.defined _).mpr <|
+    Bootstrapping.consistent_ISigma (k := m + k) (by omega)
+
+/-- For `m < n`, `𝗜𝚺 n` proves `𝗜𝚺 m` together with its consistency.
+- [HP98, Corollary I.4.34(1)] -/
+theorem ISigma_union_con_weakerThan_ISigma (hmn : m < n) : 𝗜𝚺 m ∪ (𝗜𝚺 m).Con ⪯ 𝗜𝚺 n :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
+    · exact ISigma.provable_con_ISigma hmn
+
+/-- `𝗜𝚺₁` proves the consistency of `𝗤`.
+- [HP98, Corollary I.4.34(1)] -/
+theorem ISigma1.provable_con_RobinsonQ : 𝗜𝚺₁ ⊢ 𝗤.consistent.val := by
+  apply Arithmetic.complete.{0}
+  intro V _ _
+  apply (Bootstrapping.consistent.defined _).mpr
+  intro h
+  apply Bootstrapping.consistent_ISigma (V := V) (k := 0) (n := 0) le_rfl
+  apply Bootstrapping.Derivable.toProvable
+  apply h.toDerivable.of_forall_provable
+  intro p hp _
+  replace hp : V ⊧/![p] (Theory.Δ₁.ofList RobinsonQ.finite.toFinset.toList).ch.val := hp
+  obtain ⟨σ, hσ, rfl⟩ := (Bootstrapping.satisfies_ofList_ch _ p).mp hp
+  exact Bootstrapping.internalize_provability <|
+    ((inferInstance : 𝗤 ⪯ 𝗣𝗔⁻).trans inferInstance : 𝗤 ⪯ 𝗜𝚺₀).pbl (by_axm (by simpa using hσ))
+
+/-- `𝗜𝚺₁` together with the consistency of `𝗤` is equivalent to `𝗜𝚺₁`.
+- [HP98, Corollary I.4.34(1)] -/
+theorem ISigma1_union_con_RobinsonQ_equiv_ISigma1 : 𝗜𝚺₁ ∪ 𝗤.Con ≊ 𝗜𝚺₁ := by
+  apply Equiv.antisymm_iff.mpr
+  constructor
+  · apply WeakerThan.ofAxm!
+    rintro σ (hσ | rfl)
+    · exact by_axm hσ
+    · exact ISigma1.provable_con_RobinsonQ
+  · exact WeakerThan.ofSubset Set.subset_union_left
 
 /-- For every `n`, `𝗣𝗔` proves the local reflection principle of `𝗜𝚺 n`.
 - [HP98, Corollary I.4.34(3)] -/

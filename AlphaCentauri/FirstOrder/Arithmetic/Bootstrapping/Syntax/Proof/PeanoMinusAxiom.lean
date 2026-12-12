@@ -56,8 +56,7 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     rw [models_iff, Semiformula.eval_allClosure] at hσ
     simpa using hσ _
 
-/-- Every axiom of `𝗣𝗔⁻` is the universal closure of a `𝚫ᴬ₀` formula that is not universal. -/
-lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) :
+private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) :
     ∃ m, ∃ θ : ArithmeticSemisentence m, σ = ∀¹* θ ∧ ℬ[<, ℒₒᵣ].Closure θ ∧ ∀ ψ, θ ≠ ∀¹ ψ := by
   rcases h with ⟨φ, hφ⟩ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _
   · rcases hφ with _ | _ | _ | @⟨k, f⟩ | @⟨k, r⟩

@@ -753,8 +753,17 @@ private lemma eq_bvar_zero_and_exists_termBShift_of_termFvSubstVec_eq {n a c u :
     termFvSubstVec_cons ha.isUTerm (by simpa using hc.isUTerm),
     termFvSubstVec_cons hc.isUTerm (by simp), termFvSubstVec_nil] at h
   obtain ⟨h₁, h₂⟩ := (adjoin_inj _ _ _ _).mp h
-  exact ⟨eq_bvar_zero_of_termFvSubst_eq hw ha.isUTerm h₁,
-    exists_eq_termBShift_of_termFvSubst_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+  refine ⟨?_, exists_eq_termBShift_of_termFvSubst_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+  rcases ha.isUTerm.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
+  · simpa using h₁
+  · rw [termFvSubst_fvar] at h₁
+    split_ifs at h₁ with hx
+    · have := hw.nth hx
+      rw [h₁] at this
+      simp at this
+    · simp [qqFvar, qqBvar] at h₁
+  · rw [termFvSubst_func hf hv] at h₁
+    simp [qqFunc, qqBvar] at h₁
 
 lemma IsBounded.of_fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) {n p : V}
     (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.fvSubst ℒₒᵣ w p)) :

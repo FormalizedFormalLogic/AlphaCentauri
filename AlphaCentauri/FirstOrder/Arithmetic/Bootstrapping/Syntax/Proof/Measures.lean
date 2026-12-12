@@ -250,9 +250,6 @@ lemma two_mul_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * π₂ (sndIdx d) + 3 
 lemma two_mul_pre₂_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * pre₂ d + 3 ≤ d :=
   le_trans (by gcongr; exact pi₁_le_self _) (two_mul_add_three_le h)
 
-lemma two_mul_pre₃_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * pre₃ d + 3 ≤ d :=
-  le_trans (by gcongr; exact le_trans (pi₁_le_self _) (pi₂_le_self _)) (two_mul_add_three_le h)
-
 variable (L : Language) [L.Encodable] [L.LORDefinable]
 
 /-- The next cut rank in the primitive-recursive history of an internal proof code, computed from

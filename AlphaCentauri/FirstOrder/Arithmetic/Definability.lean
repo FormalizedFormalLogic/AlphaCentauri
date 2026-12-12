@@ -224,18 +224,11 @@ lemma definableFunction_ite {P : (Fin k → V) → Prop} [DecidablePred P]
   · intro v
     by_cases h : P (v ·.succ) <;> simp [h]
 
-end Arithmetic
-end FFL.FirstOrder
-
 /-! ## Least elements below a bound -/
 
-namespace FFL.FirstOrder.Arithmetic
+section LeastBelow
 
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-variable {P : V → Prop} {b y y' : V}
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {P : V → Prop} {b y y' : V}
 
 /-- `y` is the least `x < b` with `P x`, or `0` when there is none. -/
 def IsLeastBelow (P : V → Prop) (b y : V) : Prop :=
@@ -252,22 +245,6 @@ lemma IsLeastBelow.unique (h : IsLeastBelow P b y) (h' : IsLeastBelow P b y') : 
   · exact absurd hPy' (hnone y' hy')
   · rfl
 
-lemma exists_isLeastBelow (hP : 𝚺ᴬ₁-Predicate P) (b : V) : ∃ y, IsLeastBelow P b y := by
-  by_cases h : ∃ x < b, P x
-  · obtain ⟨x, hxb, hx⟩ := h
-    have hQ : 𝚺ᴬ₁-Predicate fun x : V ↦ x < b ∧ P x := by definability
-    obtain ⟨y, ⟨hyb, hy⟩, hmin⟩ := LeastNumberOnHierarchy.least_number 𝚺 1 hQ ⟨hxb, hx⟩
-    use y
-    left
-    use hyb, hy
-    intro z hz hPz
-    exact hmin z hz ⟨lt_trans hz hyb, hPz⟩
-  · use 0
-    right
-    use rfl
-    intro x hx hPx
-    exact h ⟨x, hx, hPx⟩
-
 open Classical in
 /-- The least `x < b` with `P x`, or `0` when there is none. -/
 noncomputable def leastBelow (P : V → Prop) (b : V) : V :=
@@ -275,17 +252,22 @@ noncomputable def leastBelow (P : V → Prop) (b : V) : V :=
 
 lemma isLeastBelow_leastBelow (hP : 𝚺ᴬ₁-Predicate P) (b : V) :
     IsLeastBelow P b (leastBelow P b) := by
-  unfold leastBelow
-  split
-  · next h => exact h.choose_spec
-  · next h => exact absurd (exists_isLeastBelow hP b) h
-
-lemma leastBelow_eq_iff (hP : 𝚺ᴬ₁-Predicate P) : y = leastBelow P b ↔ IsLeastBelow P b y := by
-  constructor
-  · rintro rfl
-    exact isLeastBelow_leastBelow hP b
-  · intro h
-    exact h.unique (isLeastBelow_leastBelow hP b)
+  have hex : ∃ y, IsLeastBelow P b y := by
+    by_cases h : ∃ x < b, P x
+    · obtain ⟨x, hxb, hx⟩ := h
+      have hQ : 𝚺ᴬ₁-Predicate fun x : V ↦ x < b ∧ P x := by definability
+      obtain ⟨y, ⟨hyb, hy⟩, hmin⟩ := LeastNumberOnHierarchy.least_number 𝚺 1 hQ ⟨hxb, hx⟩
+      use y
+      left
+      use hyb, hy
+      intro z hz hPz
+      exact hmin z hz ⟨lt_trans hz hyb, hPz⟩
+    · use 0
+      right
+      use rfl
+      intro x hx hPx
+      exact h ⟨x, hx, hPx⟩
+  simpa [leastBelow, hex] using hex.choose_spec
 
 lemma leastBelow_lt_of_exists (hP : 𝚺ᴬ₁-Predicate P) (h : ∃ x < b, P x) : leastBelow P b < b := by
   rcases isLeastBelow_leastBelow hP b with ⟨hy, -⟩ | ⟨-, hnone⟩
@@ -307,6 +289,14 @@ instance leastBelow_definable {P : V → V → Prop} [hP : 𝚫ᴬ₁-Relation P
     definability
   · intro v
     have hPa : 𝚺ᴬ₁-Predicate (P (v 1)) := by definability
-    exact leastBelow_eq_iff hPa
+    constructor
+    · intro h
+      rw [h]
+      exact isLeastBelow_leastBelow hPa (v 2)
+    · intro h
+      exact h.unique (isLeastBelow_leastBelow hPa (v 2))
 
-end FFL.FirstOrder.Arithmetic
+end LeastBelow
+
+end Arithmetic
+end FFL.FirstOrder

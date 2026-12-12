@@ -234,16 +234,7 @@ instance bitRemove_defined : 𝚺ᴬ₀-Function₂ (bitRemove : V → V → V) 
 instance bitRemove_definable : 𝚺ᴬ₀-Function₂ (bitRemove : V → V → V) :=
   bitRemove_defined.to_definable
 
-end Arithmetic
-end FFL.FirstOrder
-
 /-! ## Concatenation of coded lists -/
-
-namespace FFL.FirstOrder.Arithmetic
-
-open scoped FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace VecAppend
 
@@ -325,4 +316,5 @@ lemma sndIdx_zero : sndIdx (0 : V) = 0 := nonpos_iff_eq_zero.mp (sndIdx_le_self 
 
 end adjoin
 
-end FFL.FirstOrder.Arithmetic
+end Arithmetic
+end FFL.FirstOrder

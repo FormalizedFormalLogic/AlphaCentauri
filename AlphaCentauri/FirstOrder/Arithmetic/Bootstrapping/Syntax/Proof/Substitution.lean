@@ -432,7 +432,6 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     rw [fvSubst_exs hp.isUFormula, fvSubst_exs hp.isUFormula,
       ih (le_of_lt <| lt_of_lt_of_le (by simp) hle) (by simpa using hc)]
 
-
 lemma exists_vec_termFvSubst_fvar_succ (w u : V) :
     ∃ v, len v = u ∧ ∀ x < u, v.[x] = termFvSubst L w ^&(x + 1) := by
   obtain ⟨v, hvl, hv⟩ := sigmaOne_skolem_vec

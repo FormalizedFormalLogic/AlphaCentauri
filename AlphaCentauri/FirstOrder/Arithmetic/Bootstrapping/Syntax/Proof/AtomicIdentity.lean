@@ -31,10 +31,12 @@ instance IsLiteral.definable : 𝚫ᴬ₁-Predicate (IsLiteral : V → Prop) := 
   unfold IsLiteral
   definability
 
-@[simp] lemma isLiteral_rel (k R v : V) : IsLiteral (^rel k R v) := by
+@[simp]
+lemma isLiteral_rel (k R v : V) : IsLiteral (^rel k R v) := by
   simp [IsLiteral, qqRel, fstIdx]
 
-@[simp] lemma isLiteral_nrel (k R v : V) : IsLiteral (^nrel k R v) := by
+@[simp]
+lemma isLiteral_nrel (k R v : V) : IsLiteral (^nrel k R v) := by
   simp [IsLiteral, qqNRel, fstIdx]
 
 namespace HasAtomicAxioms
@@ -101,59 +103,66 @@ instance HasAtomicAxioms.definable : 𝚫ᴬ₁-Predicate (HasAtomicAxioms : V �
 
 namespace HasAtomicAxioms
 
-private lemma indicator_eq {d : V} (h₁ : firstPremise d < d) (h₂ : secondPremise d < d) :
-    indicator d = indicatorStep d (indicator (firstPremise d)) (indicator (secondPremise d)) :=
-  CourseOfValues.TreeRec.result_eq_of_lt h₁ h₂
-
 private lemma iff_step {d : V} (h₁ : firstPremise d < d) (h₂ : secondPremise d < d) :
     HasAtomicAxioms d ↔ (tag d = 0 ∧ IsLiteral (last₁ d)) ∨ tag d = 1 ∨
       (tag d = 2 ∧ HasAtomicAxioms (firstPremise d) ∧ HasAtomicAxioms (secondPremise d)) ∨
       ((tag d = 3 ∨ tag d = 4 ∨ tag d = 5 ∨ tag d = 6 ∨ tag d = 7) ∧
         HasAtomicAxioms (firstPremise d)) := by
-  rw [HasAtomicAxioms, indicator_eq h₁ h₂, indicatorStep]
+  have e : indicator d =
+      indicatorStep d (indicator (firstPremise d)) (indicator (secondPremise d)) :=
+    CourseOfValues.TreeRec.result_eq_of_lt h₁ h₂
+  rw [HasAtomicAxioms, e, indicatorStep]
   split_ifs with h
   · simpa [HasAtomicAxioms] using h
   · simpa [HasAtomicAxioms] using h
 
-@[simp] lemma axL_iff {s p : V} : HasAtomicAxioms (axL s p : V) ↔ IsLiteral p := by
+@[simp]
+lemma axL_iff {s p : V} : HasAtomicAxioms (axL s p : V) ↔ IsLiteral p := by
   rw [iff_step (by simp [firstPremise]; simp [axL]) (by simp [secondPremise]; simp [axL])]
   simp
 
-@[simp] lemma verumIntro (s : V) : HasAtomicAxioms (verumIntro s : V) := by
+@[simp]
+lemma verumIntro (s : V) : HasAtomicAxioms (verumIntro s : V) := by
   rw [iff_step (by simp [firstPremise]; simp [Bootstrapping.verumIntro])
     (by simp [secondPremise]; simp [Bootstrapping.verumIntro])]
   simp
 
-@[simp] lemma andIntro_iff {s p q dp dq : V} :
+@[simp]
+lemma andIntro_iff {s p q dp dq : V} :
     HasAtomicAxioms (andIntro s p q dp dq : V) ↔ HasAtomicAxioms dp ∧ HasAtomicAxioms dq := by
   rw [iff_step (by simp [firstPremise, tag_andIntro, pre₄_andIntro])
     (by simp [secondPremise, tag_andIntro, last₄_andIntro])]
   simp [tag_andIntro, firstPremise, secondPremise, pre₄_andIntro, last₄_andIntro]
 
-@[simp] lemma orIntro_iff {s p q d : V} :
+@[simp]
+lemma orIntro_iff {s p q d : V} :
     HasAtomicAxioms (orIntro s p q d : V) ↔ HasAtomicAxioms d := by
   rw [iff_step (by simp [firstPremise, tag_orIntro, last₃_orIntro])
     (by simp [secondPremise]; simp [orIntro])]
   simp [tag_orIntro, firstPremise, last₃_orIntro]
 
-@[simp] lemma allIntro_iff {s p d : V} :
+@[simp]
+lemma allIntro_iff {s p d : V} :
     HasAtomicAxioms (allIntro s p d : V) ↔ HasAtomicAxioms d := by
   rw [iff_step (by simp [firstPremise, tag_allIntro, last₂_allIntro])
     (by simp [secondPremise]; simp [allIntro])]
   simp [tag_allIntro, firstPremise, last₂_allIntro]
 
-@[simp] lemma exsIntro_iff {s p t d : V} :
+@[simp]
+lemma exsIntro_iff {s p t d : V} :
     HasAtomicAxioms (exsIntro s p t d : V) ↔ HasAtomicAxioms d := by
   rw [iff_step (by simp [firstPremise, tag_exsIntro, last₃_exsIntro])
     (by simp [secondPremise]; simp [exsIntro])]
   simp [tag_exsIntro, firstPremise, last₃_exsIntro]
 
-@[simp] lemma wkRule_iff {s d : V} : HasAtomicAxioms (wkRule s d : V) ↔ HasAtomicAxioms d := by
+@[simp]
+lemma wkRule_iff {s d : V} : HasAtomicAxioms (wkRule s d : V) ↔ HasAtomicAxioms d := by
   rw [iff_step (by simp [firstPremise, tag_wkRule, last₁_wkRule])
     (by simp [secondPremise]; simp [wkRule])]
   simp [tag_wkRule, firstPremise, last₁_wkRule]
 
-@[simp] lemma shiftRule_iff {s d : V} :
+@[simp]
+lemma shiftRule_iff {s d : V} :
     HasAtomicAxioms (shiftRule s d : V) ↔ HasAtomicAxioms d := by
   rw [iff_step (by simp [firstPremise, tag_shiftRule, last₁_shiftRule])
     (by simp [secondPremise]; simp [shiftRule])]
@@ -223,15 +232,6 @@ private def IdentityStatement (c p : V) : Prop :=
   IsFormula L p → formulaComplexity L p = c →
     AtomicCutFreeDerivable L (insert p ({neg L p} : V))
 
-private lemma identityStatement_definable :
-    𝚺ᴬ₁-Relation (IdentityStatement L : V → V → Prop) := by
-  unfold IdentityStatement
-  definability
-
-private lemma identity_bound_definable :
-    𝚺ᴬ₁-Function₁ (fun p : V ↦ p + free L (sndIdx p)) := by
-  definability
-
 private lemma pair_isFormulaSet {p : V} (hp : IsFormula L p) :
     IsFormulaSet L (insert p ({neg L p} : V)) := by
   simp [hp]
@@ -243,8 +243,9 @@ private lemma of_pair {s p : V} (hs : IsFormulaSet L s) (h : p ∈ s) (hn : neg 
 private lemma identity_pair (p : V) (hp : IsFormula L p) :
     AtomicCutFreeDerivable L (insert p ({neg L p} : V)) := by
   have key : ∀ c q : V, IdentityStatement L c q := by
-    apply bounded_all_sigma1_order_induction' (identity_bound_definable (L := L))
-      identityStatement_definable
+    apply bounded_all_sigma1_order_induction' (P := IdentityStatement L)
+      (f := fun p : V ↦ p + free L (sndIdx p)) (by definability)
+      (by unfold IdentityStatement; definability)
     intro c q ih hq hc
     have ih' : ∀ r, IsFormula L r → formulaComplexity L r < c → r ≤ q + free L (sndIdx q) →
         AtomicCutFreeDerivable L (insert r ({neg L r} : V)) := by

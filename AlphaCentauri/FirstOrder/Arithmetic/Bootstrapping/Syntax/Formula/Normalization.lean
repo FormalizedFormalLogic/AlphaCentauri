@@ -117,14 +117,6 @@ lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.func_iff {L : Language} [L
   · intro h
     exact ⟨⟨hf, hv.lh.symm, fun i hi ↦ (h i hi).1⟩, fun i hi ↦ (h i hi).2⟩
 
-lemma termVal_eq_of_isSemiterm_zero (ht : IsSemiterm ℒₒᵣ 0 t) : termVal e t = termVal 0 t := by
-  have h := termVal_termSubst (e := e) (m := 0) (w := 0) (by simp) ht
-  have h' := termVal_termSubst (e := 0) (m := 0) (w := 0) (by simp) ht
-  rw [termSubst_zero ht] at h h'
-  rw [h, h']
-  congr 1
-  simp [termValVec]
-
 lemma termNf_of_isClosedTerm (h : (ℒₒᵣ).IsClosedTerm t) : termNf t = numeral (termVal 0 t) := by
   rcases h.isSemiterm.isUTerm.case with ⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩
   · simp at h
@@ -188,7 +180,12 @@ lemma termVal_termNf (ht : IsUTerm ℒₒᵣ t) : termVal e (termNf t) = termVal
   · intro k f v hf hv ih
     by_cases h : (ℒₒᵣ).IsClosedTerm (^func k f v)
     · rw [termNf_of_isClosedTerm h, termVal_numeral]
-      exact (termVal_eq_of_isSemiterm_zero h.isSemiterm).symm
+      have h₁ := termVal_termSubst (e := e) (m := 0) (w := 0) (by simp) h.isSemiterm
+      have h₂ := termVal_termSubst (e := 0) (m := 0) (w := 0) (by simp) h.isSemiterm
+      rw [termSubst_zero h.isSemiterm] at h₁ h₂
+      rw [h₂, h₁]
+      congr 1
+      simp [termValVec]
     · rw [termNf_func_of_not_isClosedTerm hf hv h]
       apply termVal_func_congr hf hv.termNfVec hv
       intro i hi
@@ -366,9 +363,6 @@ lemma nf_all (hp : IsUFormula ℒₒᵣ p) : nf (^∀ p) = ^∀ nf p := by
 @[simp]
 lemma nf_exs (hp : IsUFormula ℒₒᵣ p) : nf (^∃ p) = ^∃ nf p := by
   simp [nf, hp, Nf.construction]
-
-lemma nf_qqQuant {Γ : Polarity} (hp : IsUFormula ℒₒᵣ p) : nf (qqQuant Γ p) = qqQuant Γ (nf p) := by
-  cases Γ <;> simp [hp]
 
 lemma nf_qqExss (hp : IsUFormula ℒₒᵣ p) (k : V) : nf (qqExss p k) = qqExss (nf p) k := by
   induction k using ISigma1.sigma1_succ_induction
@@ -571,18 +565,6 @@ lemma IsBounded.nf (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) : IsBounded (
     rw [nf_qqBex ht.termBShift hq, termNf_termBShift ht]
     exact IsBounded.bex ht.termNf (ih hq)
 
-lemma eq_bvar_zero_of_termNf_eq (ht : IsUTerm ℒₒᵣ t) (h : termNf t = ^#0) : t = ^#0 := by
-  by_cases hc : (ℒₒᵣ).IsClosedTerm t
-  · have := (isClosedTerm_termNf_iff ht).mpr hc
-    rw [h] at this
-    simpa using this.isSemiterm
-  rcases ht.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
-  · simpa using h
-  · rw [termNf_fvar] at h
-    simp [qqFvar, qqBvar] at h
-  · rw [termNf_func_of_not_isClosedTerm hf hv hc] at h
-    simp [qqFunc, qqBvar] at h
-
 lemma exists_eq_termBShift_of_termNf_eq (ht : IsSemiterm ℒₒᵣ (n + 1) t) (hu : IsUTerm ℒₒᵣ u)
     (h : termNf t = termBShift ℒₒᵣ u) : ∃ t', IsUTerm ℒₒᵣ t' ∧ t = termBShift ℒₒᵣ t' := by
   have hρ : IsSemitermVec ℒₒᵣ (n + 1) n (^&0 ∷ bvarVec 0 n) :=
@@ -666,8 +648,17 @@ private lemma eq_bvar_zero_and_exists_termBShift_of_termNfVec_eq {a c : V}
     a = ^#0 ∧ ∃ t, IsUTerm ℒₒᵣ t ∧ c = termBShift ℒₒᵣ t := by
   rw [termNfVec_two ha.isUTerm hc.isUTerm] at h
   obtain ⟨h₁, h₂⟩ := (adjoin_inj _ _ _ _).mp h
-  exact ⟨eq_bvar_zero_of_termNf_eq ha.isUTerm h₁,
-    exists_eq_termBShift_of_termNf_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+  refine ⟨?_, exists_eq_termBShift_of_termNf_eq hc hu ((adjoin_inj _ _ _ _).mp h₂).1⟩
+  by_cases hq : (ℒₒᵣ).IsClosedTerm a
+  · have := (isClosedTerm_termNf_iff ha.isUTerm).mpr hq
+    rw [h₁] at this
+    simpa using this.isSemiterm
+  rcases ha.isUTerm.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
+  · simpa using h₁
+  · rw [termNf_fvar] at h₁
+    simp [qqFvar, qqBvar] at h₁
+  · rw [termNf_func_of_not_isClosedTerm hf hv hq] at h₁
+    simp [qqFunc, qqBvar] at h₁
 
 lemma IsBounded.of_nf (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.nf p)) :
     IsBounded p := by
@@ -716,7 +707,7 @@ lemma IsPrenexHierarchy.nf {Γ : Polarity} {s : ℕ} (hp : IsUFormula ℒₒᵣ 
   | succ s ih =>
     obtain ⟨q, rfl, hq⟩ := h
     have hq' : IsUFormula ℒₒᵣ q := by cases Γ <;> simpa using hp
-    exact ⟨Bootstrapping.nf q, nf_qqQuant hq', ih hq' hq⟩
+    exact ⟨Bootstrapping.nf q, by cases Γ <;> simp [hq'], ih hq' hq⟩
 
 lemma IsSigmaPrenex.nf {k : V} (hp : IsUFormula ℒₒᵣ p) (h : IsSigmaPrenex k p) :
     IsSigmaPrenex k (nf p) := by

@@ -802,21 +802,7 @@ lemma fvSubst_qqAlls {w p : V} (hp : IsUFormula L p) (k : V) :
   case succ k ih =>
     rw [qqAlls_succ, fvSubst_all (isUFormula_qqAlls.mpr hp), ih, qqAlls_succ]
 
-
 /-! ## Inverting substitution of free variables -/
-
-lemma eq_bvar_zero_of_termFvSubst_eq {w t : V} (hw : IsSemitermVec L (len w) 0 w)
-    (ht : IsUTerm L t) (h : termFvSubst L w t = ^#0) : t = ^#0 := by
-  rcases ht.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
-  · simpa using h
-  · rw [termFvSubst_fvar] at h
-    split_ifs at h with hx
-    · have := hw.nth hx
-      rw [h] at this
-      simp at this
-    · simp [qqFvar, qqBvar] at h
-  · rw [termFvSubst_func hf hv] at h
-    simp [qqFunc, qqBvar] at h
 
 lemma exists_eq_termBShift_of_termFvSubst_eq {w n t u : V} (ht : IsSemiterm L (n + 1) t)
     (hu : IsUTerm L u) (h : termFvSubst L w t = termBShift L u) :

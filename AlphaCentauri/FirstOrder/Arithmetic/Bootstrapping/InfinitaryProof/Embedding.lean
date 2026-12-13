@@ -1516,20 +1516,20 @@ lemma premise_embedding (h : embeddingRule ⟪d, M, e, X, c⟫ ≠ RuleTag.axiom
   rw [premise_node, premiseStep]
   simp [h]
 
+private lemma eq_axiomLeaf_of_ite {m r : V} {c : Prop} [Decidable c]
+    (h : (if c then RuleTag.accumulation m else r) = RuleTag.axiomLeaf) :
+    r = RuleTag.axiomLeaf := by
+  split_ifs at h
+  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
+  · exact h
+
 private lemma premise_inversion (ht : 5 ≤ t ∧ t ≤ 7)
     (hr : lastRule (node t D p 0) = RuleTag.axiomLeaf → lastRule p = RuleTag.axiomLeaf) (n : V) :
     premise (node t D p 0) n = node t D (premise p n) 0 := by
   by_cases h : lastRule (node t D p 0) = RuleTag.axiomLeaf
   · rw [premise_eq_self h, premise_eq_self (hr h)]
-  have h₁ : t ≠ 1 := by
-    rintro rfl
-    norm_num at ht
-  have h₃ : t ≠ 3 := by
-    rintro rfl
-    norm_num at ht
-  have h₄ : t ≠ 4 := by
-    rintro rfl
-    norm_num at ht
+  obtain ⟨h₁, h₃, h₄⟩ : t ≠ 1 ∧ t ≠ 3 ∧ t ≠ 4 := by
+    and_intros <;> (rintro rfl; norm_num at ht)
   rw [premise_node, premiseStep]
   simp [h, h₁, h₃, h₄, ht]
 
@@ -1539,9 +1539,7 @@ lemma premise_inversionAll (A m p n : V) :
   apply premise_inversion (by norm_num)
   intro h
   rw [← inversionAll, lastRule_inversionAll] at h
-  split_ifs at h
-  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
-  · exact h
+  exact eq_axiomLeaf_of_ite h
 
 @[simp]
 lemma premise_inversionAnd (A j p n : V) :
@@ -1549,9 +1547,7 @@ lemma premise_inversionAnd (A j p n : V) :
   apply premise_inversion (by norm_num)
   intro h
   rw [← inversionAnd, lastRule_inversionAnd] at h
-  split_ifs at h
-  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
-  · exact h
+  exact eq_axiomLeaf_of_ite h
 
 @[simp]
 lemma premise_inversionOr (A p n : V) :
@@ -1559,9 +1555,7 @@ lemma premise_inversionOr (A p n : V) :
   apply premise_inversion (by norm_num)
   intro h
   rw [← inversionOr, lastRule_inversionOr] at h
-  split_ifs at h
-  · simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h
-  · exact h
+  exact eq_axiomLeaf_of_ite h
 
 lemma premise_reduction (k A p q n : V) :
     premise (reduction k A p q) n =
@@ -2049,100 +2043,59 @@ lemma IsEndCorrectAt.of_subset_insert (h : IsEndCorrectAt q n) (hr : lastRule p 
   · intro h
     exact hax (h₁ h)
   · intro h x hx
-    have := hlift n (fun _ ↦ False) (by
-      intro y hy
-      simpa using h₂ h hy) x hx
-    simpa using this
+    simpa using hlift n (fun _ ↦ False) (by intro y hy; simpa using h₂ h hy) x hx
   · intro B hB h
     obtain ⟨hs, hBm, hsub⟩ := h₃ B hB h
-    have hBA : B ≠ A := by
-      rintro rfl
-      exact hA₁ h
-    use hs, hmem hBm hBA
+    use hs, hmem hBm (by rintro rfl; exact hA₁ h)
     intro x hx
-    have := hlift 0 (fun x ↦ x = π₁ (sndIdx B) ∨ x = π₂ (sndIdx B)) (by
-      intro y hy
-      simpa [or_assoc] using hsub hy) x hx
-    simpa [or_assoc] using this
+    simpa [or_assoc] using
+      hlift 0 (fun x ↦ x = π₁ (sndIdx B) ∨ x = π₂ (sndIdx B))
+        (by intro y hy; simpa [or_assoc] using hsub hy) x hx
   · intro B hB h
     obtain ⟨hs, hBm, hsub₀, hsub₁⟩ := h₄ B hB h
-    have hBA : B ≠ A := by
-      rintro rfl
-      exact hA₂ h
-    use hs, hmem hBm hBA
+    use hs, hmem hBm (by rintro rfl; exact hA₂ h)
     constructor
     · intro x hx
-      have := hlift 0 (fun x ↦ x = π₁ (sndIdx B)) (by
-        intro y hy
-        simpa using hsub₀ hy) x hx
-      simpa using this
+      simpa using hlift 0 (fun x ↦ x = π₁ (sndIdx B)) (by intro y hy; simpa using hsub₀ hy) x hx
     · intro x hx
-      have := hlift 1 (fun x ↦ x = π₂ (sndIdx B)) (by
-        intro y hy
-        simpa using hsub₁ hy) x hx
-      simpa using this
+      simpa using hlift 1 (fun x ↦ x = π₂ (sndIdx B)) (by intro y hy; simpa using hsub₁ hy) x hx
   · intro k hk B hB h
     obtain ⟨hc, hk, hsub₀, hsub₁⟩ := h₅ k hk B hB h
     use hc, hk
     constructor
     · intro x hx
-      have := hlift 0 (fun x ↦ x = complement B) (by
-        intro y hy
-        simpa using hsub₀ hy) x hx
-      simpa using this
+      simpa using hlift 0 (fun x ↦ x = complement B) (by intro y hy; simpa using hsub₀ hy) x hx
     · intro x hx
-      have := hlift 1 (fun x ↦ x = B) (by
-        intro y hy
-        simpa using hsub₁ hy) x hx
-      simpa using this
+      simpa using hlift 1 (fun x ↦ x = B) (by intro y hy; simpa using hsub₁ hy) x hx
   · intro m hm B hB h
     obtain ⟨hs, hBm, hsub₀, hsub₁⟩ := h₆ m hm B hB h
-    have hBA : B ≠ A := by
-      rintro rfl
-      exact hA₃ m h
-    use hs, hmem hBm hBA
+    use hs, hmem hBm (by rintro rfl; exact hA₃ m h)
     constructor
     · intro x hx
-      have := hlift 0 (fun x ↦ x = natMem m) (by
-        intro y hy
-        simpa using hsub₀ hy) x hx
-      simpa using this
+      simpa using hlift 0 (fun x ↦ x = natMem m) (by intro y hy; simpa using hsub₀ hy) x hx
     · intro x hx
-      have := hlift 1 (fun x ↦ x = allInstance B m) (by
-        intro y hy
-        simpa using hsub₁ hy) x hx
-      simpa using this
+      simpa using hlift 1 (fun x ↦ x = allInstance B m) (by intro y hy; simpa using hsub₁ hy) x hx
   · intro B hB h
     obtain ⟨hs, hb, hBm, hsub⟩ := h₇ B hB h
-    have hBA : B ≠ A := by
-      rintro rfl
-      exact hA₄ h
-    use hs, hb, hmem hBm hBA
+    use hs, hb, hmem hBm (by rintro rfl; exact hA₄ h)
     intro x hx
-    have := hlift n (fun x ↦ x = natNotMem n ∨ x = allInstance B n) (by
-      intro y hy
-      simpa [or_assoc] using hsub hy) x hx
-    simpa [or_assoc] using this
+    simpa [or_assoc] using
+      hlift n (fun x ↦ x = natNotMem n ∨ x = allInstance B n)
+        (by intro y hy; simpa [or_assoc] using hsub hy) x hx
   · intro Q hQ v hv h
     obtain ⟨hQs, hQk, hvb, hsub₀, hsub₁, hsub₂⟩ := h₈ Q hQ v hv h
     use hQs, hQk, hvb.trans hb
     and_intros
     · intro hn x hx
-      have := hlift n (fun x ↦ x = inductionInstance Q 0) (by
-        intro y hy
-        simpa using hsub₀ hn hy) x hx
-      simpa using this
+      simpa using hlift n (fun x ↦ x = inductionInstance Q 0)
+        (by intro y hy; simpa using hsub₀ hn hy) x hx
     · intro hn hnv x hx
-      have := hlift n (fun x ↦ x = complement (inductionInstance Q (n - 1)) ∨
-          x = inductionInstance Q n) (by
-        intro y hy
-        simpa [or_assoc] using hsub₁ hn hnv hy) x hx
-      simpa [or_assoc] using this
+      simpa [or_assoc] using
+        hlift n (fun x ↦ x = complement (inductionInstance Q (n - 1)) ∨ x = inductionInstance Q n)
+          (by intro y hy; simpa [or_assoc] using hsub₁ hn hnv hy) x hx
     · intro hn x hx
-      have := hlift n (fun x ↦ x = complement (inductionInstance Q v)) (by
-        intro y hy
-        simpa using hsub₂ hn hy) x hx
-      simpa using this
+      simpa using hlift n (fun x ↦ x = complement (inductionInstance Q v))
+        (by intro y hy; simpa using hsub₂ hn hy) x hx
 
 lemma IsEndCorrectAt.of_eq (h : IsEndCorrectAt q n) (hr : lastRule p = lastRule q)
     (hE : endSequent p = endSequent q)

@@ -572,6 +572,20 @@ lemma provable_substNumerals_of_provable_allClosure (φ : ArithmeticSemisentence
     rw [← Matrix.cons_head_tail v]
     exact provable_substNumerals_of_provable_substNumerals_all φ (ih (∀¹ φ) h _) _
 
+/-- If `T` proves `∀ x⃗, φ(x⃗) 🡒 ψ(x⃗)`, then the instance of `ψ` by the numerals of `v` is
+internally provable whenever that of `φ` is. -/
+lemma provable_substNumerals_of_provable_imp {φ ψ : ArithmeticSemisentence k}
+    (h : T ⊢ ∀¹* (φ 🡒 ψ)) {v : Fin k → V} (hφ : Provable T (substNumerals ((⌜φ⌝ : ℕ) : V) v)) :
+    Provable T (substNumerals ((⌜ψ⌝ : ℕ) : V) v) := by
+  have hW := isSemitermVec_numerals v 0
+  obtain ⟨d₁, hd₁⟩ :=
+    provable_substNumerals_of_provable_allClosure _ (provable_natCast_quote_of_provable h) v
+  obtain ⟨d₂, hd₂⟩ := hφ
+  rw [substNumerals, natCast_quote_imply,
+    subst_imp (isSemiformula_natCast_quote φ) (isSemiformula_natCast_quote ψ) hW] at hd₁
+  exact ⟨_, derivationOf_modusPonensCode ((isSemiformula_natCast_quote φ).subst hW)
+    ((isSemiformula_natCast_quote ψ).subst hW) hd₁ hd₂⟩
+
 private lemma max_specializeSize_modusPonensSize_locallyDelta0 {A : V → V}
     (hA : LocallyDelta0Function₁ A) :
     LocallyDelta0Function₁ fun y ↦

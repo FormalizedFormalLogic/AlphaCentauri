@@ -48,6 +48,15 @@ lemma provable_localReflectionOn_prenexHierarchy_of_lt (hTS : T ⪯ S) (hs : s <
       simpa using provable_iff_of_models_iff.{0} (T := T) (n := 0) fun V _ _ e ↦ by
         simpa [models_iff] using H.2 V e Empty.elim⟩
 
+lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma {k : ℕ} [𝗕𝚺k ⪯ T]
+    (hTS : T ⪯ S) (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ k] T) :
+    S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ k] T := by
+  apply provable_localReflectionOn_of_provable_iff hTS h
+  intro σ hσ
+  obtain ⟨σ', e⟩ := exists_prenex_of_hierarchy T hσ
+  use σ'.val, ⟨σ', rfl⟩
+  simpa using e
+
 omit [𝗜𝚺₁ ⪯ T] in
 /-- Local reflection for a class of sentences containing `⊥` proves the consistency of `T`. -/
 theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence → Prop} (hC : C ⊥) :
@@ -56,6 +65,12 @@ theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence →
     rintro φ (hφ | rfl)
     · exact by_axm (Set.mem_union_left _ hφ)
     · exact T.standardProvability.con_of_localReflection hC
+
+omit [𝗜𝚺₁ ⪯ T] in
+lemma union_localReflectionOn_weakerThan_union_localReflection (C : ArithmeticSentence → Prop) :
+    T ∪ 𝗥𝗳𝗻[C] T ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
+  WeakerThan.ofSubset <| Set.union_subset_union_right T <|
+    T.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
 
 omit [𝗜𝚺₁ ⪯ T] in
 lemma provable_uniformReflectionSchema_of_models {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {k : ℕ}

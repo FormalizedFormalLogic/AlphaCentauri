@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
 
 /-!
 # Reflection
@@ -56,18 +57,6 @@ theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence →
     · exact by_axm (Set.mem_union_left _ hφ)
     · exact T.standardProvability.con_of_localReflection hC
 
-/-- Local reflection for prenex `Γ`-sentences of any level proves the consistency of `T`. -/
-theorem union_con_weakerThan_union_localReflectionOn_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    T ∪ T.Con ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T := by
-  have h : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0] T :=
-    provable_localReflectionOn_prenexHierarchy_of_le (WeakerThan.ofSubset Set.subset_union_left)
-      (Nat.zero_le s) fun hσ ↦ by_axm (Set.mem_union_right _ hσ)
-  refine (union_con_weakerThan_union_localReflectionOn (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0)
-    (Bounding.PrenexHierarchy.zero_iff.mpr (by simp))).trans (WeakerThan.ofAxm! ?_)
-  rintro φ (hφ | hφ)
-  · exact by_axm (Set.mem_union_left _ hφ)
-  · exact h hφ
-
 omit [𝗜𝚺₁ ⪯ T] in
 lemma provable_uniformReflectionSchema_of_models {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {k : ℕ}
     (φ : ArithmeticSemisentence k)
@@ -93,6 +82,37 @@ lemma weakerThan_union_uniformReflectionOn {U : ArithmeticTheory} (hTU : T ⪯ U
   rintro _ (hσ | ⟨k, φ, hφ, rfl⟩)
   · exact hTU.pbl (by_axm hσ)
   · exact provable_uniformReflectionSchema_of_models φ (h φ hφ)
+
+private lemma union_uniformReflectionOn_weakerThan_of_exists_eval_iff
+    {C C' : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop}
+    (h : ∀ {k : ℕ} (φ : ArithmeticSemisentence k), C φ → ∃ ψ, C' ψ ∧
+      ∀ (M : Type) [Tarski.Structure ℒₒᵣ M] [Nonempty M] (e : Fin k → M) (f : Empty → M),
+        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) :
+    T ∪ 𝗥𝗙𝗡[C] T ⪯ T ∪ 𝗥𝗙𝗡[C'] T := by
+  apply weakerThan_union_uniformReflectionOn (WeakerThan.ofSubset Set.subset_union_left)
+  intro k φ hφ V _ _ hV v hv
+  obtain ⟨ψ, hψ, H⟩ := h φ hφ
+  have himp : T ⊢ ∀¹* (φ 🡒 ψ) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
+    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
+      LogicalConnective.Prop.arrow_eq]
+    intro e
+    exact (H V e _).mp
+  apply (H V v Empty.elim).mpr
+  apply (models_uniformReflectionSchema_iff T ψ).mp
+    (hV.models_set (Set.mem_union_right _ ⟨k, ψ, hψ, rfl⟩)) v
+  exact Bootstrapping.provable_substNumerals_of_provable_imp himp hv
+
+/-- Uniform reflection for prenex `Γ`-formulas of level `s'` proves it for every level `s ≤ s'`. -/
+theorem union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le (hs : s ≤ s') :
+    T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T ⪯ T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] T :=
+  union_uniformReflectionOn_weakerThan_of_exists_eval_iff fun _ hφ ↦ hφ.exists_eval_iff_of_le hs
+
+/-- Uniform reflection for prenex `Γ'`-formulas of level `s'` proves it for prenex `Γ`-formulas
+of every level `s < s'`. -/
+theorem union_uniformReflectionOn_prenexHierarchy_weakerThan_of_lt (hs : s < s') :
+    T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T ⪯ T ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ' s'] T :=
+  union_uniformReflectionOn_weakerThan_of_exists_eval_iff fun _ hφ ↦
+    hφ.exists_eval_iff_of_lt Γ' hs
 
 end Arithmetic
 end FFL.FirstOrder

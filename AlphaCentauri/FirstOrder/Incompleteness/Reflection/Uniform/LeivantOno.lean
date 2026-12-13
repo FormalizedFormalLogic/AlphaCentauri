@@ -102,4 +102,9 @@ theorem ISigma_equiv_uniformReflection_ElementaryArithmetic (hn : 1 ≤ n) :
   · exact ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n
   · exact WeakerThan.ofAxm! (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic hn le_rfl)
 
+instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_ISigma1 :
+    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗜𝚺₁ :=
+  WeakerThan.ofAxm!
+    (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic (n := 1) (s := 1) le_rfl (by omega))
+
 end FFL.FirstOrder.Arithmetic

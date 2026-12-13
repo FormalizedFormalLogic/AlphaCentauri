@@ -25,22 +25,29 @@ open _root_.FFL.Entailment ProvabilityAbstraction
 
 variable {k m n s : ℕ}
 
-/-- For `n ≤ k`, `𝗜𝚺 (k + 1)` proves the local reflection principle of
-`𝗜𝚺 n` for prenex `𝚷ᴬ_[k + 3]` sentences.
+/-- For `n ≤ k` and `s ≤ k + 3`, `𝗜𝚺 (k + 1)` proves the local reflection principle of
+`𝗜𝚺 n` for prenex `𝚷ᴬ_[s]` sentences.
 - [HP98, Corollary I.4.34(3)] -/
-theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) :
-    𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) := by
+theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) (hs : s ≤ k + 3) :
+    𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] (𝗜𝚺 n) := by
   intro φ hφ
   obtain ⟨_, ⟨π, rfl⟩, rfl⟩ := (Provability.mem_localReflectionOn_iff _).mp hφ
+  obtain ⟨_, ⟨ψ, rfl⟩, hψ⟩ := π.val_prenexHierarchy.exists_eval_iff_of_le hs
+  have himp : 𝗜𝚺 n ⊢ ∀¹* (π.val 🡒 ψ.val) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
+    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
+      LogicalConnective.Prop.arrow_eq]
+    intro e
+    exact (hψ V e _).mp
   apply Arithmetic.complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
   apply Semantics.Imp.models_imply.mpr
   intro hp
   have := Bootstrapping.models_of_provable_substNumerals
-    (Bootstrapping.admitsFalseBlockReplacement_ISigma hn) π (![] : Fin 0 → V)
-    (by simpa [models_iff, standardProvability_def, -Bounding.Prenex.val_piInv] using hp)
-  simpa [models_iff] using this
+    (Bootstrapping.admitsFalseBlockReplacement_ISigma hn) ψ (![] : Fin 0 → V)
+    (Bootstrapping.provable_substNumerals_of_provable_imp himp
+      (by simpa [models_iff, standardProvability_def, -Bounding.Prenex.val_piInv] using hp))
+  simpa [models_iff] using (hψ V ![] Empty.elim).mpr (by simpa [models_iff] using this)
 
 /-- For `s ≤ k + 3`, `𝗜𝚺 (k + 1)` proves the uniform reflection principle of
 `𝗘𝗔` for prenex `𝚷ᴬ_[s]` formulas.
@@ -66,15 +73,29 @@ theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (hs : s ≤ 
     Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v
     (Bootstrapping.provable_substNumerals_of_provable_imp himp hv)
 
+-- Private, so that the theory zoo, which instantiates indices only up to a bound, draws the levels
+-- `k + 3` of `ISigma_union_localReflectionOn_Pi_weakerThan_ISigma` rather than the levels `s`.
+private lemma union_localReflectionOn_Pi_weakerThan_ISigma_of_le (hn : n ≤ k) (hs : s ≤ k + 3) :
+    𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | hσ)
+    · exact (ISigma_weakerThan_of_le (by omega)).pbl (by_axm hσ)
+    · exact ISigma.provable_localReflectionOn_Pi hn hs hσ
+
 /-- For `n ≤ k`, `𝗜𝚺 (k + 1)` proves `𝗜𝚺 n` together with its local reflection principle for
 prenex `𝚷ᴬ_[k + 3]` sentences.
 - [HP98, Corollary I.4.34(3)] -/
 theorem ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (hn : n ≤ k) :
     𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
-  WeakerThan.ofAxm! <| by
-    rintro σ (hσ | hσ)
-    · exact (ISigma_weakerThan_of_le (by omega)).pbl (by_axm hσ)
-    · exact ISigma.provable_localReflectionOn_Pi hn hσ
+  union_localReflectionOn_Pi_weakerThan_ISigma_of_le hn le_rfl
+
+instance ISigma0_union_localReflectionOn_Pi1_weakerThan_ISigma1 :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ :=
+  union_localReflectionOn_Pi_weakerThan_ISigma_of_le (n := 0) (k := 0) le_rfl (by omega)
+
+instance ISigma0_union_localReflectionOn_Pi2_weakerThan_ISigma1 :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ :=
+  union_localReflectionOn_Pi_weakerThan_ISigma_of_le (n := 0) (k := 0) le_rfl (by omega)
 
 theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 k) := by
@@ -82,7 +103,7 @@ theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
   apply provable_localReflectionOn_hierarchy_of_prenexHierarchy
   · exact ISigma_weakerThan_of_le (by omega)
   · exact provable_localReflectionOn_prenexHierarchy_of_lt (ISigma_weakerThan_of_le (by omega))
-      (by omega) (ISigma.provable_localReflectionOn_Pi le_rfl)
+      (by omega) (ISigma.provable_localReflectionOn_Pi le_rfl le_rfl)
 
 theorem ISigma.provable_localReflectionOn_Sigma1_of_lt (hm : 1 ≤ m) (hmn : m < n) :
     𝗜𝚺 n ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 m) := fun hσ ↦
@@ -154,7 +175,7 @@ theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳
     simpa using provable_iff_of_models_iff.{0} (n := 0) fun V _ _ e ↦ by
       simpa [models_iff] using H V e Empty.elim
   have h₁ : 𝗣𝗔 ⊢ (𝗜𝚺 n).standardProvability.refl σ' := WeakerThan.pbl <|
-    ISigma.provable_localReflectionOn_Pi (k := s + n + 1) (by omega) ⟨σ', hψ, rfl⟩
+    ISigma.provable_localReflectionOn_Pi (k := s + n + 1) (by omega) (by omega) ⟨σ', hψ, rfl⟩
   have h₂ : 𝗣𝗔 ⊢ (𝗜𝚺 n).standardProvability σ 🡘 (𝗜𝚺 n).standardProvability σ' :=
     WeakerThan.pbl <| Provability.ext (𝔅 := (𝗜𝚺 n).standardProvability) he
   have h₃ : 𝗣𝗔 ⊢ σ 🡘 σ' := WeakerThan.pbl he

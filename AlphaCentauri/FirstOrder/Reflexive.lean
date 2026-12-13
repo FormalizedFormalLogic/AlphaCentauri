@@ -3,11 +3,10 @@ module
 public import Foundation.FirstOrder.Incompleteness.Second
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Axiomatizability
-public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ReadableSoundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ComplexitySoundness
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.LocalReflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Deduction
 /-!
 # Reflexive theories
 
@@ -53,15 +52,6 @@ theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] 
   have : 𝗜𝚺₁ ⪯ F := WeakerThan.trans inferInstance hequiv.le
   have : Consistent F := Consistent.of_le inferInstance hequiv.symm.le
   exact consistent_unprovable F (hequiv.le.wk <| h F hFT hfin)
-
-/-- `𝗜𝚺₂` proves the consistency of `𝗜𝚺₁`.
-- [HP98, Corollary I.4.34(1)] -/
-theorem ISigma.provable_con_ISigma1 : 𝗜𝚺₂ ⊢ 𝗜𝚺₁.consistent.val := by
-  apply Arithmetic.complete.{0} (𝗜𝚺₂) _
-  intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₁ := mod_IBroadSigma_of_le (s₂ := 2) (by simp)
-  exact (Bootstrapping.consistent.defined _).mpr <|
-    Bootstrapping.consistent_ISigma (k := 1) le_rfl
 
 open Bootstrapping in
 /-- In a model of `𝗣𝗔`, a finite set of true sentences is consistent.
@@ -117,18 +107,6 @@ theorem Peano.reflexive : 𝗣𝗔.Reflexive := Peano.essentiallyReflexive.refle
 - [HP98, Corollary III.2.24] -/
 theorem Peano.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗣𝗔 :=
   not_finiteAxiomatizable_of_reflexive Peano.reflexive
-
-theorem Peano.provable_con_RobinsonQ : 𝗣𝗔 ⊢ 𝗤.consistent.val := by
-  have h : 𝗣𝗔 ∪ 𝗤 ⪯ 𝗣𝗔 := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
-  exact h.wk <| Peano.essentiallyReflexive _ Set.subset_union_left _ Set.subset_union_right
-    RobinsonQ.finite
-
-/-- `𝗣𝗔` proves `𝗜𝚺₁` together with the consistency of `𝗤`. -/
-theorem ISigma1_union_con_RobinsonQ_weakerThan_Peano : 𝗜𝚺₁ ∪ 𝗤.Con ⪯ 𝗣𝗔 :=
-  WeakerThan.ofAxm! <| by
-    rintro σ (hσ | rfl)
-    · exact WeakerThan.pbl (by_axm hσ)
-    · exact Peano.provable_con_RobinsonQ
 
 /-- Every consistent extension of `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1] -/

@@ -4,7 +4,6 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
 public import AlphaCentauri.FirstOrder.Syntax
 /-!
 # `𝚫ᴬ₁` presentation of the uniform reflection schema

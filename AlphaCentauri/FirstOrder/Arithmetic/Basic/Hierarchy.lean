@@ -221,25 +221,32 @@ lemma of_open (h : φ.Open) : ℬ[<, L].Closure φ :=
 
 /-- Recursion on `ℬ[<, L]`-bounded formulas, with the literals collected into a single case for open
 formulas. -/
-lemma induction_open {P : (n : ℕ) → Semiformula L ξ n → Prop}
-    (hOpen : ∀ n φ, Semiformula.Open φ → P n φ)
-    (hAnd : ∀ n φ ψ, ℬ[<, L].Closure φ → ℬ[<, L].Closure ψ → P n φ → P n ψ → P n (φ ⋏ ψ))
-    (hOr : ∀ n φ ψ, ℬ[<, L].Closure φ → ℬ[<, L].Closure ψ → P n φ → P n ψ → P n (φ ⋎ ψ))
-    (hBall : ∀ n t φ, ℬ[<, L].Closure φ → P (n + 1) φ → P n (∀¹[“#0 < !!(Rew.bShift t)”] φ))
-    (hBex : ∀ n t φ, ℬ[<, L].Closure φ → P (n + 1) φ → P n (∃¹[“#0 < !!(Rew.bShift t)”] φ))
-    (h : ℬ[<, L].Closure φ) : P n φ := by
+@[elab_as_elim]
+lemma induction_open {motive : (n : ℕ) → (φ : Semiformula L ξ n) → ℬ[<, L].Closure φ → Prop}
+    (isOpen : ∀ n φ (hφ : φ.Open), motive n φ (of_open hφ))
+    (and : ∀ n φ ψ (hφ : ℬ[<, L].Closure φ) (hψ : ℬ[<, L].Closure ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋏ ψ) (hφ.and hψ))
+    (or : ∀ n φ ψ (hφ : ℬ[<, L].Closure φ) (hψ : ℬ[<, L].Closure ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋎ ψ) (hφ.or hψ))
+    (ball : ∀ n t φ (hφ : ℬ[<, L].Closure φ), motive (n + 1) φ hφ →
+      motive n (∀¹[“#0 < !!(Rew.bShift t)”] φ)
+        (.ball (by rfl) (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    (bex : ∀ n t φ (hφ : ℬ[<, L].Closure φ), motive (n + 1) φ hφ →
+      motive n (∃¹[“#0 < !!(Rew.bShift t)”] φ)
+        (.bexs (by rfl) (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    {n : ℕ} {φ : Semiformula L ξ n} (h : ℬ[<, L].Closure φ) : motive n φ h := by
   induction h with
-  | verum | falsum | rel | nrel => exact hOpen _ _ (by simp)
-  | and hp hq ihp ihq => exact hAnd _ _ _ hp hq ihp ihq
-  | or hp hq ihp ihq => exact hOr _ _ _ hp hq ihp ihq
+  | verum | falsum | rel | nrel => exact isOpen _ _ (by simp)
+  | and hp hq ihp ihq => exact and _ _ _ hp hq ihp ihq
+  | or hp hq ihp ihq => exact or _ _ _ hp hq ihp ihq
   | ball hR pt hp ih =>
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
     obtain rfl := Set.mem_singleton_iff.mp hR
-    simpa [Semiformula.Operator.lt_def] using hBall _ t _ hp ih
+    exact ball _ t _ hp ih
   | bexs hR pt hp ih =>
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
     obtain rfl := Set.mem_singleton_iff.mp hR
-    simpa [Semiformula.Operator.lt_def] using hBex _ t _ hp ih
+    exact bex _ t _ hp ih
 
 variable {φ : Semiformula L ξ (n + 1)}
 
@@ -283,6 +290,36 @@ lemma exists_of_all (h : ℬ[<, L].Closure (∀¹ φ)) :
     obtain rfl := Set.mem_singleton_iff.mp hR
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
     use t, ψ, rfl, hψ
+
+/-- Stopgap form of `Bounding.Closure.arithmetic_induction` usable with `induction`, until it is
+restated in Foundation. -/
+@[elab_as_elim]
+lemma arithmetic_induction'
+    {motive : (n : ℕ) → (φ : ArithmeticSemiformula ξ n) → ℬ[<, ℒₒᵣ].Closure φ → Prop}
+    (verum : ∀ n, motive n ⊤ (.verum n))
+    (falsum : ∀ n, motive n ⊥ (.falsum n))
+    (eq : ∀ n t₁ t₂, motive n (.rel Language.Eq.eq ![t₁, t₂]) (.rel _ _))
+    (neq : ∀ n t₁ t₂, motive n (.nrel Language.Eq.eq ![t₁, t₂]) (.nrel _ _))
+    (lt : ∀ n t₁ t₂, motive n (.rel Language.LT.lt ![t₁, t₂]) (.rel _ _))
+    (nlt : ∀ n t₁ t₂, motive n (.nrel Language.LT.lt ![t₁, t₂]) (.nrel _ _))
+    (and : ∀ n φ ψ (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hψ : ℬ[<, ℒₒᵣ].Closure ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋏ ψ) (hφ.and hψ))
+    (or : ∀ n φ ψ (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hψ : ℬ[<, ℒₒᵣ].Closure ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋎ ψ) (hφ.or hψ))
+    (ball : ∀ n t φ (hφ : ℬ[<, ℒₒᵣ].Closure φ), motive (n + 1) φ hφ →
+      motive n (∀¹[“#0 < !!(Rew.bShift t)”] φ)
+        (.ball (by rfl) (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    (bex : ∀ n t φ (hφ : ℬ[<, ℒₒᵣ].Closure φ), motive (n + 1) φ hφ →
+      motive n (∃¹[“#0 < !!(Rew.bShift t)”] φ)
+        (.bexs (by rfl) (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    {n : ℕ} {φ : ArithmeticSemiformula ξ n} (h : ℬ[<, ℒₒᵣ].Closure φ) : motive n φ h :=
+  arithmetic_induction (P := fun n φ ↦ ∀ h, motive n φ h)
+    (fun n _ ↦ verum n) (fun n _ ↦ falsum n) (fun n t₁ t₂ _ ↦ eq n t₁ t₂)
+    (fun n t₁ t₂ _ ↦ neq n t₁ t₂) (fun n t₁ t₂ _ ↦ lt n t₁ t₂) (fun n t₁ t₂ _ ↦ nlt n t₁ t₂)
+    (fun n φ ψ hφ hψ ihφ ihψ _ ↦ and n φ ψ hφ hψ (ihφ hφ) (ihψ hψ))
+    (fun n φ ψ hφ hψ ihφ ihψ _ ↦ or n φ ψ hφ hψ (ihφ hφ) (ihψ hψ))
+    (fun n t φ hφ ih _ ↦ ball n t φ hφ (ih hφ)) (fun n t φ hφ ih _ ↦ bex n t φ hφ (ih hφ))
+    n φ h h
 
 end Bounding.Closure
 

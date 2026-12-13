@@ -1,7 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 
 /-!
 # Reflection

@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension
 public import AlphaCentauri.FirstOrder.Tarski.Type
@@ -139,15 +140,18 @@ theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧*
       simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
         Bounding.bounded_absolute e.emb hφ ![x] v
     have h₂ : ∀ y : N, y < e a + 1 → φ.Eval ![y] (e.emb ∘ v) := by
-      refine InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0)
-        ⟨(e a + 1) :>ₙ fun j ↦ e (v j),
+      intro y
+      induction y using InductionScheme.succ_induction' (V := N) (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0) with
+      | definable =>
+        exact ⟨(e a + 1) :>ₙ fun j ↦ e (v j),
           “#0 < &0” 🡒 (Rew.rewriteMap Nat.succ ▹ φ), by simp [hφ.hierarchy],
           by intro x; simp [Semiformula.eval_rewriteMap, Function.comp_def]⟩
-        (by intro _; simpa using (h₁ 0).mp h0) ?_
-      intro y ih hy
-      have h₃ : y < e a := lt_of_lt_of_le (lt_add_one y) (lt_succ_iff_le.mp hy)
-      obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
-      simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _)))))
+      | zero => intro _; simpa using (h₁ 0).mp h0
+      | succ y ih =>
+        intro hy
+        have h₃ : y < e a := lt_of_lt_of_le (lt_add_one y) (lt_succ_iff_le.mp hy)
+        obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
+        simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _)))))
     exact (h₁ a).mpr (h₂ (e a) (by simp))
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
@@ -220,15 +224,17 @@ lemma overspill_definablePred (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* �
     (hP : Γᴬ_[m].DefinablePred P) (h : ∀ a : M, P (e a)) : ∃ c : N, c ∉ Set.range e.emb ∧ P c := by
   have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m)
   by_contra! hc
+  have hall (x : N) : P x := by
+    induction x using InductionOnHierarchy.succ_induction' (V := N) Γ m with
+    | definable => exact hP
+    | zero => simpa using h 0
+    | succ y hy =>
+      obtain ⟨a, rfl⟩ : y ∈ Set.range e.emb := by grind
+      simpa using h (a + 1)
   apply e.not_surjective
   intro x
   by_contra hx
-  apply hc x hx
-  apply InductionOnHierarchy.succ_induction Γ m hP
-  · simpa using h 0
-  · intro y hy
-    obtain ⟨a, rfl⟩ : y ∈ Set.range e.emb := by grind
-    simpa using h (a + 1)
+  exact hc x hx (hall x)
 
 /-- Overspill: a formula of the induction class holding at every element of the base model holds
 below some element outside it.
@@ -420,7 +426,12 @@ structure Cut.Proper (I : Cut M) : Prop where
 lemma Cut.not_proper_of_definable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : Cut M)
     (hI : 𝚺ᴬ₀.DefinablePred (· ∈ I.carrier)) : ¬I.Proper := by
   rintro ⟨h0, c, hc⟩
-  exact hc <| ISigma0.succ_induction (P := (· ∈ I.carrier)) hI h0 (fun _ hx ↦ I.succ_mem hx) c
+  apply hc
+  clear hc
+  induction c using ISigma0.succ_induction with
+  | hP => exact hI
+  | zero => exact h0
+  | succ x hx => exact I.succ_mem hx
 
 /-- A proper cut whose membership relation and complement are both definable by prenex `𝚺ᴬ_[n]`
 formulas with parameters refutes `𝚫ᴬ_[s]` induction.

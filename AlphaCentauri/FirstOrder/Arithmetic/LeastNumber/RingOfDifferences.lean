@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.ToMathlib.OpenPredicate
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 /-!
 # The least number principle in the ring of differences of a model of `𝗜𝗘₁`
 
@@ -216,9 +217,11 @@ predicates.
 lemma leastNumberPrinciple_of_models_induction
     [V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (IsBoundedExistential 1)] :
     LeastNumberPrinciple (RingOfDifferences V) :=
-  leastNumberPrinciple_of_boundedExists_induction fun hΦ B h0 hs t ↦
-    InductionScheme.succ_induction (C := IsBoundedExistential 1)
-      (P := fun t ↦ BoundedExists B _ (of t)) (exists_e1 hΦ B) h0 hs t
+  leastNumberPrinciple_of_boundedExists_induction fun hΦ B h0 hs t ↦ by
+    induction t using InductionScheme.succ_induction' (V := V) (C := IsBoundedExistential 1) with
+    | definable => exact exists_e1 hΦ B
+    | zero => exact h0
+    | succ t ih => exact hs t ih
 
 end Arithmetic
 end FFL.FirstOrder

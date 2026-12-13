@@ -1,9 +1,9 @@
 module
 
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Coding
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 /-!
 # Finite axiomatizability of uniform reflection
 -/

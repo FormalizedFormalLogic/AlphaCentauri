@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.FastGrowing
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
 /-!
 # Uniform `𝚺ᴬ₁` reflection and the fast-growing hierarchy
@@ -17,7 +17,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-open FFL.Entailment
+open FFL.Entailment OrdinalNotation OrdinalNotation.FastGrowing
 
 variable {n : ℕ}
 
@@ -30,19 +30,8 @@ variable {k : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(k + 1)]
 lemma progressive_iterateJump_returns : Progressive (jump^[k] Returns : V → Prop) :=
   progressive_returns.iterate_jump (n := k + 1) k (by omega) returns_definable
 
-lemma exists_fastGrowing_of_iterateJump_returns {x : V}
-    (h : (jump^[k] Returns) (appendTerm 0 0 x)) :
-    ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : V) x y := by
-  have hr := progressive_returns.fundamentalSequence_omegaTower (n := k + 1) k (by omega)
-    returns_definable (progressive_iterateJump_returns.appendTerm_zero_succ h)
-  obtain ⟨y, hy⟩ := exists_reaches_of_returns 0 0 (fun _ ↦ hr)
-  use y
-  rw [zero_add] at hy
-  exact hy.trans (Reaches.of_step (by simpa using Reaches.refl _))
-
 end OrdinalNotation.FastGrowing
 
-open OrdinalNotation OrdinalNotation.FastGrowing in
 /-- For `1 ≤ n`, `𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)` proves the totality of
 `ONote.fastGrowing (ONote.omegaTower n 1)`.
 - [Som95, Proposition 6.8] -/
@@ -110,7 +99,13 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     intro W _ _ _ x
     have h : W ⊧/![x] ψ → W ⊧/![x] φ.val := by
       rw [hψ, hφW]
-      exact exists_fastGrowing_of_iterateJump_returns
+      intro h
+      have hr := progressive_returns.fundamentalSequence_omegaTower (n := k + 1) k (by omega)
+        returns_definable (progressive_iterateJump_returns.appendTerm_zero_succ h)
+      obtain ⟨y, hy⟩ := exists_reaches_of_returns 0 0 (fun _ ↦ hr)
+      use y
+      rw [zero_add] at hy
+      exact hy.trans (Reaches.of_step (by simpa using Reaches.refl _))
     simpa using h
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) :=
     WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁) inferInstance
@@ -139,7 +134,6 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
   apply Bootstrapping.provable_substNumerals_of_provable_imp himp
   exact Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ ψ h₀ hs x ![]
 
-open OrdinalNotation OrdinalNotation.FastGrowing in
 /-- For `1 ≤ n`, `𝗜𝚺₁` plus the totality of `ONote.fastGrowing (ONote.omegaTower n 1)` proves
 `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)`.
 - [Som95, Proposition 6.8] -/

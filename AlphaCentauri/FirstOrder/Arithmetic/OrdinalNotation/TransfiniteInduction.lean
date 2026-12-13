@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 /-!
 # Transfinite induction along ordinal notations in models of `𝗜𝚺 n`
@@ -56,11 +57,10 @@ lemma jump_definable (hP : 𝚷ᴬ_[m + 1].DefinablePred P) : 𝚷ᴬ_[m + 2].De
 lemma progressive_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] (hP : 𝚷ᴬ_[m + 1].DefinablePred P)
     (h : Progressive P) : Progressive (jump P) := by
   intro β hβ γ k hγ
-  have := hP
-  apply InductionOnHierarchy.succ_induction 𝚷 (m + 1) (P := fun k ↦ P (appendTerm γ β k))
-  · definability
-  · simpa using hγ
-  · intro k ih
+  induction k using InductionOnHierarchy.succ_induction' (V := V) 𝚷 (m + 1) with
+  | definable => definability
+  | zero => simpa using hγ
+  | succ k ih =>
     rcases eq_or_ne β 0 with (rfl | hβ₀)
     · exact h.appendTerm_zero_succ ih
     apply h

@@ -5,7 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.LocalReflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 /-!
 # Reflection principles proved by the fragments of arithmetic

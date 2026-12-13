@@ -46,8 +46,11 @@ theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺₀ ≊ 𝗜𝚺�
     · apply Semantics.ModelsSet.setOf_iff.mpr
       rintro _ ⟨φ, ψ, hφ, -, rfl⟩
       apply (models_deltaInd_iff φ ψ).mpr
-      intro f _ zero succ
-      exact ISigma0.succ_induction (Bounding.definablePred_of_hierarchy hφ f) zero succ
+      intro f _ zero succ x
+      induction x using ISigma0.succ_induction with
+      | hP => exact Bounding.definablePred_of_hierarchy hφ f
+      | zero => exact zero
+      | succ x ih => exact succ x ih
   · exact WeakerThan.ofSubset Set.subset_union_left
 
 instance models_IDeltaOnBroadHierarchy (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜𝚫⁺ s := by
@@ -69,6 +72,17 @@ defined by formulas of the broad hierarchy; whether `𝗜𝚫(n + 1)` proves `�
 - [Sla04, §2.1]
 -/
 
+/-- Stopgap form of `succ_induction_of_complementary_exists_pi` usable with `induction`, until it
+is restated in Foundation. -/
+@[elab_as_elim]
+lemma succ_induction_of_complementary_exists_pi' {V : Type*} [ORingStructure V] {s : ℕ}
+    [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(s + 1)] {motive : V → Prop}
+    (definable : ∃ Q R : V → V → Prop, 𝚷ᴬ_[s].DefinableRel Q ∧ 𝚷ᴬ_[s].DefinableRel R ∧
+      (∀ x, motive x ↔ ∃ w, Q x w) ∧ ∀ x, ¬motive x ↔ ∃ w, R x w)
+    (zero : motive 0) (succ : ∀ x, motive x → motive (x + 1)) (x : V) : motive x := by
+  obtain ⟨Q, R, hQ, hR, hPQ, hPR⟩ := definable
+  exact succ_induction_of_complementary_exists_pi hQ hR hPQ hPR zero succ x
+
 /-- Every model of `𝗕𝚺(n + 1)` satisfies `𝗜𝚫⁺(n + 1)`.
 - [Sla04, §2.1] -/
 lemma models_IDeltaOnBroadHierarchy_of_models_BSigma_succ (n : ℕ) (V : Type*) [ORingStructure V]
@@ -81,11 +95,14 @@ lemma models_IDeltaOnBroadHierarchy_of_models_BSigma_succ (n : ℕ) (V : Type*) 
   apply Semantics.ModelsSet.union_iff.mpr ⟨h₀, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
   rintro _ ⟨φ, ψ, hφ, hψ, rfl⟩
   apply (models_deltaInd_iff φ ψ).mpr
-  intro f heq zero succ
-  obtain ⟨Q, hQ, hQiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hφ f)
-  obtain ⟨R, hR, hRiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hψ f)
-  exact succ_induction_of_complementary_exists_pi hQ hR hQiff
-    (fun x ↦ by rw [heq x, not_not]; exact hRiff x) zero succ
+  intro f heq zero succ x
+  induction x using succ_induction_of_complementary_exists_pi' (V := V) (s := n) with
+  | definable =>
+    obtain ⟨Q, hQ, hQiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hφ f)
+    obtain ⟨R, hR, hRiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hψ f)
+    exact ⟨Q, R, hQ, hR, hQiff, fun x ↦ by rw [heq x, not_not]; exact hRiff x⟩
+  | zero => exact zero
+  | succ x ih => exact succ x ih
 
 /-- `𝗜𝚫⁺(n + 1)` is at most as strong as `𝗕𝚺(n + 1)`.
 - [Sla04, §2.1] -/

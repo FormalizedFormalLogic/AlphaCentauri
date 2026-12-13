@@ -165,17 +165,20 @@ lemma mem_limSeq_succ_iff : x ∈ c.limSeq v (s + 1) ↔ x ≤ s ∧ c.Φ v {z |
   simp [limSeq_succ, mem_succ_iff]
 
 lemma limSeq_cumulative {s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s' := by
-  have hR : LocallyDelta0 fun y : Fin 2 → V ↦ c.limSeq v (y 0) ⊆ c.limSeq v (y 1) :=
-    ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ y 0 ⊆ y 1)
-      (by definability)).comp₂ (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
-        (c.limSeq_comp (v := v) (LocallyDelta0Function.var 1))).of_iff fun y ↦ by simp
-  have hP : LocallyDelta0Pred fun s' ↦ ∀ s ≤ s', c.limSeq v s ⊆ c.limSeq v s' :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.var 0) hR).of_iff fun _ ↦ by simp
   have : ∀ s', ∀ s ≤ s', c.limSeq v s ⊆ c.limSeq v s' := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro s hs
+    intro s'
+    induction s' using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 2 → V ↦ c.limSeq v (y 0) ⊆ c.limSeq v (y 1) :=
+        ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ y 0 ⊆ y 1)
+          (by definability)).comp₂ (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
+            (c.limSeq_comp (v := v) (LocallyDelta0Function.var 1))).of_iff fun y ↦ by simp
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.var 0) hR).of_iff fun _ ↦ by simp
+    | zero =>
+      intro s hs
       simp [nonpos_iff_eq_zero.mp hs]
-    · intro s' ih s hs u hu
+    | succ s' ih =>
+      intro s hs u hu
       rcases zero_or_succ s with (rfl | ⟨s, rfl⟩)
       · simp at hu
       have hs : s ≤ s' := by simpa using hs
@@ -184,31 +187,33 @@ lemma limSeq_cumulative {s' : V} : s ≤ s' → c.limSeq v s ⊆ c.limSeq v s' :
   exact this s' s
 
 lemma mem_limSeq_self [c.StrongFinite] : u ∈ c.limSeq v s → u ∈ c.limSeq v (u + 1) := by
-  have hR : LocallyDelta0 fun y : Fin 2 → V ↦
-      y 1 ∈ c.limSeq v (y 0) → y 1 ∈ c.limSeq v (y 1 + 1) :=
-    ((LocallyDelta0.of_definable (R := fun y : Fin 3 → V ↦ y 0 ∈ y 1 → y 0 ∈ y 2)
-      (by definability)).comp₃ (LocallyDelta0Function.var 1)
-        (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
-        (c.limSeq_comp (v := v) (LocallyDelta0Function.var (1 : Fin 2)).add_one)).of_iff
-      fun y ↦ by simp
-  have hP : LocallyDelta0Pred fun u ↦
-      ∀ t ≤ s, u ∈ c.limSeq v t → u ∈ c.limSeq v (u + 1) :=
-    (LocallyDelta0.ball_le_function (LocallyDelta0Function.const s) hR).of_iff fun _ ↦ by simp
   have : ∀ u, ∀ t ≤ s, u ∈ c.limSeq v t → u ∈ c.limSeq v (u + 1) := by
-    apply LocallyDelta0Pred.order_induction hP
-    intro u ih t ht hu
-    rcases zero_or_succ t with (rfl | ⟨t, rfl⟩)
-    · simp at hu
-    obtain ⟨_, Hu⟩ := c.mem_limSeq_succ_iff.mp hu
-    have : c.Φ v {z | z ∈ c.limSeq v t ∧ z < u} u := StrongFinite.strong_finite Hu
-    have : c.Φ v {z | z ∈ c.limSeq v u} u :=
-      c.monotone (by
-        apply Set.ofPred_subset_ofPred.mpr
-        intro z hz
-        exact c.limSeq_cumulative (succ_le_iff_lt.mpr hz.2)
-          (ih z hz.2 t (le_trans (by simp) ht) hz.1))
-        this
-    exact c.mem_limSeq_succ_iff.mpr ⟨by rfl, this⟩
+    intro u
+    induction u using LocallyDelta0Pred.order_induction with
+    | definable =>
+      have hR : LocallyDelta0 fun y : Fin 2 → V ↦
+          y 1 ∈ c.limSeq v (y 0) → y 1 ∈ c.limSeq v (y 1 + 1) :=
+        ((LocallyDelta0.of_definable (R := fun y : Fin 3 → V ↦ y 0 ∈ y 1 → y 0 ∈ y 2)
+          (by definability)).comp₃ (LocallyDelta0Function.var 1)
+            (c.limSeq_comp (v := v) (LocallyDelta0Function.var 0))
+            (c.limSeq_comp (v := v) (LocallyDelta0Function.var (1 : Fin 2)).add_one)).of_iff
+          fun y ↦ by simp
+      exact (LocallyDelta0.ball_le_function (LocallyDelta0Function.const s) hR).of_iff
+        fun _ ↦ by simp
+    | ind u ih =>
+      intro t ht hu
+      rcases zero_or_succ t with (rfl | ⟨t, rfl⟩)
+      · simp at hu
+      obtain ⟨_, Hu⟩ := c.mem_limSeq_succ_iff.mp hu
+      have : c.Φ v {z | z ∈ c.limSeq v t ∧ z < u} u := StrongFinite.strong_finite Hu
+      have : c.Φ v {z | z ∈ c.limSeq v u} u :=
+        c.monotone (by
+          apply Set.ofPred_subset_ofPred.mpr
+          intro z hz
+          exact c.limSeq_cumulative (succ_le_iff_lt.mpr hz.2)
+            (ih z hz.2 t (le_trans (by simp) ht) hz.1))
+          this
+      exact c.mem_limSeq_succ_iff.mpr ⟨by rfl, this⟩
   exact this u s le_rfl
 
 variable (v)
@@ -274,16 +279,20 @@ lemma fixpoint_locallyDelta0 [c.StrongFinite] :
     (by definability)).comp₂ (LocallyDelta0Function.var 0) hlim).of_iff
       fun w ↦ by simpa using c.fixpoint_iff
 
-theorem induction [c.StrongFinite] {P : V → Prop} (hP : LocallyDelta0Pred P)
-    (H : ∀ C : Set V, (∀ x ∈ C, c.Fixpoint v x ∧ P x) → ∀ x, c.Φ v C x → P x) :
-    ∀ x, c.Fixpoint v x → P x := by
-  have hfix : LocallyDelta0Pred fun x ↦ c.Fixpoint v x := by
-    simpa using c.fixpoint_locallyDelta0.comp_cons (LocallyDelta0Function.var (0 : Fin 1))
-      fun j ↦ LocallyDelta0Function.const (v j)
-  apply LocallyDelta0Pred.order_induction (P := fun x ↦ c.Fixpoint v x → P x) (hfix.imp hP)
-  intro x ih hx
-  have : c.Φ v {y | c.Fixpoint v y ∧ y < x} x := StrongFinite.strong_finite (c.case.mp hx)
-  exact H {y | c.Fixpoint v y ∧ y < x} (by intro y ⟨hy, hyx⟩; exact ⟨hy, ih y hyx hy⟩) x this
+@[elab_as_elim]
+theorem induction [c.StrongFinite] {motive : (x : V) → c.Fixpoint v x → Prop}
+    (definable : LocallyDelta0Pred fun x ↦ ∀ h, motive x h)
+    (H : ∀ C : Set V, ∀ hC : (∀ x ∈ C, c.Fixpoint v x), (∀ x (hx : x ∈ C), motive x (hC x hx)) →
+      ∀ x, c.Φ v C x → ∀ h, motive x h)
+    {x : V} (hx : c.Fixpoint v x) : motive x hx := by
+  suffices ∀ x, ∀ h, motive x h from this x hx
+  intro x
+  induction x using LocallyDelta0Pred.order_induction with
+  | definable => exact definable
+  | ind x ih =>
+    intro hx
+    have : c.Φ v {y | c.Fixpoint v y ∧ y < x} x := StrongFinite.strong_finite (c.case.mp hx)
+    exact H {y | c.Fixpoint v y ∧ y < x} (fun y hy ↦ hy.1) (fun y hy ↦ ih y hy.2 hy.1) x this hx
 
 end Construction
 

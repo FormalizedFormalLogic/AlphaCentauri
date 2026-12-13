@@ -9,19 +9,13 @@ The immediate subproofs of an embedding are proper and locally correct.
 
 @[expose] public section
 
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof
+
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
-
-open OrdinalNotation StepDownArgument InternalMeasures
+open OrdinalNotation StepDownArgument InternalMeasures EmbeddingData
 open Arithmetic (numeral numeral_semiterm)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-namespace PreProof
-
-open EmbeddingData
-
 variable {a b c d d' e i k m n p q r s t w x y A D M M' X X' Δ ψ dp dq : V}
 
 /-! ## Hidden formulas -/
@@ -1461,7 +1455,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
       (by rw [premise_embedding hr]; simpa [D, embeddingPremise, lastInference,
         existentialPremiseAt, hP, hH, hc] using hEnd) n⟩
 
-/-! ## Derivations of membership in `N` -/
+/-! ## Properness of derivations of membership in `N` -/
 
 lemma argument_add_one_lt (hs : t = sumOfArguments t ∨ t = productOfArguments t) (hi : i < 2) :
     argument i t + 1 < t := by
@@ -1798,7 +1792,7 @@ lemma isProper_boundedUniversalPremise
     ⟨⟨hIq.complement, Or.inl ⟨0, le_rfl, isSigmaPrenex_zero_iff.mpr (hC ▸ hIb.neg hIu)⟩⟩,
       by rw [hIα, ordinalTag_axiomLeaf], hIP, hax⟩, hRP⟩
 
-/-! ## The induction chain -/
+/-! ## Properness of the induction chain -/
 
 section inductionChain
 
@@ -1893,7 +1887,7 @@ lemma isProper_inductionChain (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) (hKc : �
 
 end inductionChain
 
-/-! ## The existential rule hiding an induction axiom -/
+/-! ## Properness of the existential rule hiding an induction axiom -/
 
 /-- The immediate subproof of the embedded `d = exsIntro s p t d'` whose principal formula is
 hidden by an induction entry without parameters left is proper.
@@ -2208,6 +2202,4 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
     exact isLocallyCorrectAt_embedding_shiftRule h hs' hd' n
   · exact absurd hT (not_mem_empty_Δ₁Class p)
 
-end PreProof
-
-end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
+end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof

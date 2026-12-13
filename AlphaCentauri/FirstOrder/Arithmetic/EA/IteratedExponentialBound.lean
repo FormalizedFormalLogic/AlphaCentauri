@@ -1,0 +1,198 @@
+module
+
+public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
+public import AlphaCentauri.FirstOrder.ConstantExtension
+public import AlphaCentauri.Logic.Compact
+public import Foundation.FirstOrder.Arithmetic.EA.Basic
+/-! # `𝚷ᴬ₂` theorems of `𝗘𝗔` below iterated exponentials in models of `𝗜𝚺₀` -/
+
+@[expose] public section
+
+namespace FFL.FirstOrder.Arithmetic
+
+open _root_.FFL.Entailment Semiformula
+open Semantics (modelsSet_iff)
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section iteratedExponentialCut
+
+variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {d : M}
+  (hd : ∀ k, ∃ y, IteratedExponential k d y)
+
+include hd in
+private lemma exists_iteratedExponential_exponential (k : ℕ) :
+    ∃ y y', IteratedExponential k d y ∧ IteratedExponential (k + 1) d y' ∧ Exponential y y' := by
+  obtain ⟨y', hy'⟩ := hd (k + 1)
+  obtain ⟨y, hy, hyy'⟩ := IteratedExponential.succ_iff.mp hy'
+  use y, y'
+
+include hd in
+private lemma exists_exponential_above {x x' : M} (hx : ∃ k y, IteratedExponential k d y ∧ x < y)
+    (hx' : ∃ k y, IteratedExponential k d y ∧ x' < y) :
+    ∃ k b c, IteratedExponential (k + 1) d c ∧ Exponential b c ∧ x < b ∧ x' < b := by
+  obtain ⟨k, y, hy, hxy⟩ := hx
+  obtain ⟨k', y', hy', hx'y'⟩ := hx'
+  obtain ⟨b, c, hb, hc, he⟩ := exists_iteratedExponential_exponential hd (max k k')
+  obtain ⟨y₁, hy₁b, hy₁⟩ := hb.of_height_le (le_max_left k k')
+  obtain ⟨y₂, hy₂b, hy₂⟩ := hb.of_height_le (le_max_right k k')
+  obtain rfl := hy.uniq hy₁
+  obtain rfl := hy'.uniq hy₂
+  use max k k', b, c, hc, he, lt_of_lt_of_le hxy hy₁b, lt_of_lt_of_le hx'y' hy₂b
+
+variable (d) in
+/-- The elements of `M` below an iterate of `x ↦ 2 ^ x` at `d`, all of which exist. -/
+def iteratedExponentialCut : ClosedCut M where
+  carrier := {x | ∃ k y, IteratedExponential k d y ∧ x < y}
+  succ_mem := by
+    rintro x ⟨k, y, hy, hxy⟩
+    obtain ⟨y₁, y₂, hy₁, hy₂, he⟩ := exists_iteratedExponential_exponential hd k
+    obtain rfl := hy.uniq hy₁
+    use k + 1, y₂, hy₂
+    exact lt_of_le_of_lt (succ_le_iff_lt.mpr hxy) he.lt
+  mem_of_lt := by
+    rintro x x' hxx' ⟨k, y, hy, hx'y⟩
+    use k, y, hy
+    exact hxx'.trans hx'y
+  zero_mem := by
+    obtain ⟨y₁, y₂, -, hy₂, he⟩ := exists_iteratedExponential_exponential hd 0
+    use 1, y₂, hy₂
+    exact he.range_pos
+  one_mem := by
+    obtain ⟨y₁, y₂, hy₁, -, he₁⟩ := exists_iteratedExponential_exponential hd 0
+    obtain ⟨y₃, y₄, hy₃, hy₄, he₂⟩ := exists_iteratedExponential_exponential hd 1
+    obtain rfl : y₂ = y₃ := (IteratedExponential.succ_iff.mpr ⟨y₁, hy₁, he₁⟩).uniq hy₃
+    use 2, y₄, hy₄
+    exact lt_of_le_of_lt (pos_iff_one_le.mp he₁.range_pos) he₂.lt
+  add_mem := by
+    rintro x x' hx hx'
+    obtain ⟨k, b, c, hc, he, hxb, hx'b⟩ := exists_exponential_above hd hx hx'
+    use k + 1, c, hc
+    calc x + x' < b + b := _root_.add_lt_add hxb hx'b
+      _ = 2 * b := (two_mul b).symm
+      _ ≤ c := he.two_mul_le
+  mul_mem := by
+    rintro x x' hx hx'
+    obtain ⟨k, b, c, hc, he, hxb, hx'b⟩ := exists_exponential_above hd hx hx'
+    obtain ⟨c₁, e, hc₁, he', hce⟩ := exists_iteratedExponential_exponential hd (k + 1)
+    obtain rfl := hc.uniq hc₁
+    use k + 1 + 1, e, he'
+    calc x * x' < b * b := mul_lt_mul'' hxb hx'b zero_le zero_le
+      _ ≤ c * c := mul_le_mul' he.lt.le he.lt.le
+      _ ≤ e := (he.add_mul he).monotone_le hce (by simpa [two_mul] using he.two_mul_le)
+
+lemma iteratedExponentialCut.models_ElementaryArithmetic :
+    (iteratedExponentialCut d hd).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
+  set K := iteratedExponentialCut d hd
+  have : K.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · exact this
+  · apply Semantics.ModelsSet.singleton_iff.mpr
+    apply models_expAxiom_iff.mpr
+    rintro ⟨x, k, y, hy, hxy⟩
+    obtain ⟨y₁, c, hy₁, hc, he⟩ := exists_iteratedExponential_exponential hd k
+    obtain rfl := hy.uniq hy₁
+    obtain ⟨c₁, e, hc₁, he', hce⟩ := exists_iteratedExponential_exponential hd (k + 1)
+    obtain rfl := hc.uniq hc₁
+    obtain ⟨z, hz⟩ := (brange_exists_unique c x (by
+      simpa [he.length_eq] using lt_trans hxy (lt_add_one y))).exists
+    have hzc : z ≤ c := hz.monotone_le he hxy.le
+    use ⟨z, k + 1 + 1, e, he', lt_of_le_of_lt hzc hce.lt⟩
+    apply (IsElementary.exponential_iff (ι := K.endExtension.emb)
+      (fun hφ e f ↦ (Bounding.bounded_absolute _ hφ e f).symm) _ _).mp
+    exact hz
+
+end iteratedExponentialCut
+
+variable {k : ℕ}
+
+/-- The counterexample to the bound below the `j`-th iterate of `x ↦ 2 ^ x` at `d`: every
+`x i ≤ d`, the iterate exists, and `φ(y, x⃗)` fails below it. -/
+private def boundCounterexample (φ : ArithmeticSemisentence (k + 1)) (j : ℕ) :
+    ArithmeticSemisentence (k + 1) :=
+  “d. (⋀ i, #((i : Fin k).succ) ≤ d) ∧
+    ∃ z, !(iteratedExponentialDef j) d z ∧ ∀ y < z, ¬!φ y ⋯”
+
+private lemma evalb_boundCounterexample {φ : ArithmeticSemisentence (k + 1)} {j : ℕ}
+    {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (v : Fin (k + 1) → M) :
+    (boundCounterexample φ j).Evalb v ↔ (∀ i : Fin k, v i.succ ≤ v 0) ∧
+      ∃ z, IteratedExponential j (v 0) z ∧ ∀ y < z, ¬φ.Evalb (y :> fun i ↦ v i.succ) := by
+  simp [boundCounterexample, (IteratedExponential.defined j).iff, Matrix.comp_vecCons'']
+  simp [Function.comp_def]
+
+/-- If `𝗘𝗔` proves `∀ x⃗, ∃ y, φ(y, x⃗)` with `φ` bounded, then for some `m`, in every model of
+`𝗜𝚺₀`, a witness `y` exists below the `m`-th iterate of `x ↦ 2 ^ x` at any bound `u` of `x⃗` at
+which that iterate exists.
+- [HP98, Lemma V.5.25] -/
+theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
+    (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Closure φ) (h : 𝗘𝗔 ⊢ ∀¹* ∃¹ φ) :
+    ∃ m : ℕ, ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (x : Fin k → M) (u z : M),
+      (∀ i, x i ≤ u) → IteratedExponential m u z → ∃ y < z, φ.Evalb (y :> x) := by
+  by_contra! hcon
+  -- In the language with `k + 1` new constants `d, c₀, …`, the `n`-th theory is `𝗜𝚺₀` plus the
+  -- counterexamples below the first `n` iterates at `d`.
+  set Tn : ℕ → Theory (Language.oringConst (k + 1)) := fun n ↦
+    𝗘𝗤 _
+    ∪ Semiformula.lMap (Language.Hom.add₁ ℒₒᵣ _) '' 𝗜𝚺₀
+    ∪ (fun j ↦ lift (boundCounterexample φ j)) '' {j | j < n}
+  have : Cumulative Tn := by
+    intro n
+    apply Set.union_subset_union_right
+    apply Set.image_mono
+    intro _ hj
+    exact Nat.lt_succ_of_lt hj
+  -- A counterexample for `n` is one for every smaller height, so each `Tn n` is satisfiable.
+  have sat : Satisfiable (⋃ n, Tn n) := Compact.satisfiable_iUnion ‹_› <| by
+    intro n
+    obtain ⟨M, _, _, x, u, z, hxu, hz, hφz⟩ := hcon n
+    use strucOfTuple M (u :> x)
+    apply modelsSet_iff.mpr
+    rintro σ ((hσ | hσ) | ⟨j, hj, rfl⟩)
+    · exact modelsSet_iff.mp (strucOfTuple_models_eq M _) hσ
+    · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image M _ inferInstance) hσ
+    · obtain ⟨z', hz'z, hz'⟩ := hz.of_height_le (le_of_lt hj)
+      apply (strucOfTuple_models_lift_iff M _ _).mpr
+      apply evalb_boundCounterexample _ |>.mpr
+      and_intros
+      · simpa using hxu
+      · use z', hz'
+        intro y hy
+        simpa using hφz y (lt_of_lt_of_le hy hz'z)
+  have : 𝗘𝗤 (Language.oringConst (k + 1)) ⪯ ⋃ n, Tn n := WeakerThan.ofSubset
+    <| Set.subset_iUnion_of_subset 0
+    <| Set.subset_union_of_subset_left Set.subset_union_left _
+  have : (ModelOfSatEq sat)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_of_lMap_image_subset sat
+    <| Set.subset_iUnion_of_subset 0
+    <| Set.subset_union_of_subset_left Set.subset_union_right _
+  set d := cstVal sat 0
+  set c : Fin k → ModelOfSatEq sat := fun i ↦ cstVal sat i.succ
+  have hcounter (j : ℕ) : (∀ i, c i ≤ d) ∧
+      ∃ z, IteratedExponential j d z ∧ ∀ y < z, ¬φ.Evalb (y :> c) := by
+    have := (models_lift_iff sat _).mp <| modelsSet_iff.mp (ModelOfSatEq.models sat)
+      <| Set.mem_iUnion_of_mem (j + 1) <| Set.mem_union_right _ ⟨j, Nat.lt_succ_self j, rfl⟩
+    exact evalb_boundCounterexample _ |>.mp this
+  have hd (j : ℕ) : ∃ y, IteratedExponential j d y := by
+    obtain ⟨z, hz, -⟩ := (hcounter j).2
+    use z
+  -- The elements below the iterates at `d` form a model of `𝗘𝗔` containing `c⃗`, where a
+  -- witness exists; `φ` being bounded, it is also a witness in the whole model.
+  set K := iteratedExponentialCut d hd
+  have : K.carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := iteratedExponentialCut.models_ElementaryArithmetic hd
+  obtain ⟨y₁, hy₁, hdy₁⟩ : ∃ y, IteratedExponential 1 d y ∧ d < y := by
+    obtain ⟨y, hy⟩ := hd 1
+    obtain ⟨z, -, hz, he⟩ := id hy
+    use y, hy
+    exact IteratedExponential.zero_iff.mp hz ▸ he.lt
+  have hwit : ∀ w : Fin k → K.carrier, ∃ b, φ.Evalb (b :> w) := by
+    simpa [models_iff, eval_allClosure] using models_of_provable this h
+  obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, 1, y₁, hy₁, lt_of_le_of_lt ((hcounter 0).1 i) hdy₁⟩
+  have hbM : φ.Evalb ((b : ModelOfSatEq sat) :> c) := by
+    have := (Bounding.bounded_absolute K.endExtension.emb hφ _ Empty.elim).mp hb
+    simp only [Matrix.comp_vecCons'', Empty.eq_elim] at this
+    exact this
+  obtain ⟨j, y, hy, hby⟩ := b.2
+  obtain ⟨z, hz, hφz⟩ := (hcounter j).2
+  obtain rfl := hy.uniq hz
+  exact hφz b hby hbM
+
+end FFL.FirstOrder.Arithmetic

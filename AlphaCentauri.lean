@@ -47,9 +47,11 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Fixpoint
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.PRF
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Vec
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.IteratedExponentialBound
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Superexp
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
+public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic

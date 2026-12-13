@@ -222,10 +222,11 @@ theorem not_isProvablyTotalFunction₁_fastGrowingε₀_Peano :
 /-- Every `𝗣𝗔`-provably total unary function is eventually bounded by `ONote.fastGrowing o` for
 some `o`.
 - [BW87, Theorem 5] -/
-theorem Peano.exists_eventually_le_fastGrowing_of_isProvablyTotalFunction {f : (Fin 1 → ℕ) → ℕ}
-    (h : 𝗣𝗔.IsProvablyTotalFunction f) :
-    ∃ o : ONote, o.NF ∧ ∃ N, ∀ n ≥ N, f ![n] ≤ o.fastGrowing n := by
-  rw [← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_Peano] at h
+theorem Peano.exists_eventually_le_fastGrowing_of_isProvablyTotalFunction₁ {f : ℕ → ℕ}
+    (h : 𝗣𝗔.IsProvablyTotalFunction₁ f) :
+    ∃ o : ONote, o.NF ∧ ∃ N, ∀ n ≥ N, f n ≤ o.fastGrowing n := by
+  replace h := provablyTotalFunctions_Peano.subset
+    (ArithmeticTheory.mem_provablyTotalFunctions.mpr h)
   obtain ⟨m, hm⟩ := Set.mem_iUnion.mp h
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
   obtain ⟨o, ho, -, N, hN⟩ := ONote.exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk

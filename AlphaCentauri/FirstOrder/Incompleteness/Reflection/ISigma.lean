@@ -199,8 +199,8 @@ lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hn : 1 ≤
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le hn
   have hR : insert π.val (𝗜𝚺 n) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) :=
     provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset (Set.subset_insert _ _))
-      (by omega : 1 < n + 3) fun hσ ↦
-        ((ISigma_weakerThan_of_le hnm).trans h).pbl (ISigma.provable_localReflectionOn_Pi le_rfl hσ)
+      (by omega : 1 < n + 3) fun hσ ↦ ((ISigma_weakerThan_of_le hnm).trans h).pbl <|
+        ISigma.provable_localReflectionOn_Pi le_rfl le_rfl hσ
   apply (inconsistent_of_provable_localReflectionOn_insert π.pi_prop hR).not_con
   apply Theory.consistent_of_satisfiable
   use ℕ↓[ℒₒᵣ]

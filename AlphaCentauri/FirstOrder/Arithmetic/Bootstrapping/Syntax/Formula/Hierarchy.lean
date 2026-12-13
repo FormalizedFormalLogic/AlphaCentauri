@@ -39,10 +39,6 @@ lemma IsUFormula.nrel_cases (h : IsUFormula ℒₒᵣ (^nrel k r v)) :
   · left; use a, b; exact ⟨ha, hb, rfl⟩
   · right; use a, b; exact ⟨ha, hb, rfl⟩
 
-lemma IsSemiterm.of_termBShift (ht : IsUTerm ℒₒᵣ t)
-    (h : IsSemiterm ℒₒᵣ (n + 1) (Bootstrapping.termBShift ℒₒᵣ t)) : IsSemiterm ℒₒᵣ n t :=
-  IsSemiterm.def.mpr ⟨ht, (termBV_termBShift_le ht n).mp (IsSemiterm.def.mp h).2⟩
-
 lemma IsSemiformula.of_qqBall (ht : IsUTerm ℒₒᵣ t)
     (h : IsSemiformula ℒₒᵣ n (qqBall (termBShift ℒₒᵣ t) p)) :
     IsSemiterm ℒₒᵣ n t ∧ IsSemiformula ℒₒᵣ (n + 1) p := by
@@ -294,6 +290,126 @@ lemma IsPrenexHierarchy.of_subst
     · obtain ⟨p₁, rfl, hp₁⟩ := exists_eq_all_of_subst_eq hp.isUFormula hq
       use p₁
       exact ⟨rfl, ih hw.qVec (IsSemiformula.all.mp hp) (hp₁ ▸ hqs)⟩
+
+/-! ## Prenex `𝚺` classes with an internal index -/
+
+namespace SigmaPrenexUnwind
+
+noncomputable def blueprint : PR.Blueprint 1 where
+  zero := .mkSigma “y p. y = p”
+  succ := .mkSigma “y ih i p. ∃ b, !sndIdxDef b ih ∧ !(negGraph ℒₒᵣ) y b”
+
+noncomputable def construction : PR.Construction V blueprint where
+  zero := fun x ↦ x 0
+  succ := fun _ _ ih ↦ neg ℒₒᵣ (sndIdx ih)
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [blueprint, neg.defined.iff]
+
+end SigmaPrenexUnwind
+
+@[simp]
+lemma sndIdx_qqExs (p : V) : sndIdx (^∃ p) = p := by simp [qqExs, sndIdx]
+
+@[simp]
+lemma sndIdx_qqAll (p : V) : sndIdx (^∀ p) = p := by simp [qqAll, sndIdx]
+
+@[simp]
+lemma sndIdx_qqAnd (p q : V) : sndIdx (p ^⋏ q) = ⟪p, q⟫ := by simp [qqAnd, sndIdx]
+
+@[simp]
+lemma sndIdx_qqOr (p q : V) : sndIdx (p ^⋎ q) = ⟪p, q⟫ := by simp [qqOr, sndIdx]
+
+/-- `p` with `i` leading quantifiers removed, the body being negated after each removal. -/
+noncomputable def sigmaPrenexUnwind (p i : V) : V := SigmaPrenexUnwind.construction.result ![p] i
+
+@[simp]
+lemma sigmaPrenexUnwind_zero (p : V) : sigmaPrenexUnwind p 0 = p := by
+  simp [sigmaPrenexUnwind, SigmaPrenexUnwind.construction]
+
+lemma sigmaPrenexUnwind_succ (p i : V) :
+    sigmaPrenexUnwind p (i + 1) = neg ℒₒᵣ (sndIdx (sigmaPrenexUnwind p i)) := by
+  simp [sigmaPrenexUnwind, SigmaPrenexUnwind.construction]
+
+noncomputable def _root_.FFL.FirstOrder.Arithmetic.sigmaPrenexUnwindDef : 𝚺ᴬ₁.Semisentence 3 :=
+  SigmaPrenexUnwind.blueprint.resultDef |>.rew (Rew.subst ![#0, #2, #1])
+
+instance sigmaPrenexUnwind.defined :
+    𝚺ᴬ₁-Function₂ (sigmaPrenexUnwind : V → V → V) via sigmaPrenexUnwindDef := .mk fun v ↦ by
+  simp [SigmaPrenexUnwind.construction.result_defined_iff, sigmaPrenexUnwindDef]; rfl
+
+instance sigmaPrenexUnwind.definable : 𝚺ᴬ₁-Function₂ (sigmaPrenexUnwind : V → V → V) :=
+  sigmaPrenexUnwind.defined.to_definable
+
+lemma sigmaPrenexUnwind_succ' (p i : V) :
+    sigmaPrenexUnwind p (i + 1) = sigmaPrenexUnwind (neg ℒₒᵣ (sndIdx p)) i := by
+  induction i using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simpa using sigmaPrenexUnwind_succ p 0
+  case succ i ih => rw [sigmaPrenexUnwind_succ, ih, ← sigmaPrenexUnwind_succ]
+
+/-- `p` is a prenex `𝚺ᴬ_[k]` formula with strictly alternating unbounded quantifiers, for an
+index `k` of the model. -/
+def IsSigmaPrenex (k p : V) : Prop :=
+  (∀ i < k, ∃ q < sigmaPrenexUnwind p i, sigmaPrenexUnwind p i = ^∃ q) ∧
+    IsBounded (sigmaPrenexUnwind p k)
+
+instance IsSigmaPrenex.definable : 𝚫ᴬ₁-Relation (IsSigmaPrenex : V → V → Prop) := by
+  unfold IsSigmaPrenex
+  definability
+
+@[simp]
+lemma isSigmaPrenex_zero_iff : IsSigmaPrenex 0 p ↔ IsBounded p := by simp [IsSigmaPrenex]
+
+lemma isSigmaPrenex_succ_iff :
+    IsSigmaPrenex (k + 1) p ↔ ∃ q, p = ^∃ q ∧ IsSigmaPrenex k (neg ℒₒᵣ q) := by
+  constructor
+  · rintro ⟨h, hb⟩
+    obtain ⟨q, -, hq⟩ := h 0 (by simp)
+    rw [sigmaPrenexUnwind_zero] at hq
+    subst hq
+    use q
+    simp only [true_and, IsSigmaPrenex]
+    constructor
+    · intro i hi
+      simpa [sigmaPrenexUnwind_succ'] using h (i + 1) (by simpa using hi)
+    · simpa [sigmaPrenexUnwind_succ'] using hb
+  · rintro ⟨q, rfl, h, hb⟩
+    constructor
+    · intro i hi
+      rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
+      · simp
+      · simpa [sigmaPrenexUnwind_succ'] using h i (by simpa using hi)
+    · simpa [sigmaPrenexUnwind_succ'] using hb
+
+lemma isSigmaPrenex_natCast_iff {k : ℕ} (hp : IsUFormula ℒₒᵣ p) :
+    IsSigmaPrenex (k : V) p ↔ IsPrenexHierarchy 𝚺 k p := by
+  induction k generalizing p with
+  | zero => simp [IsPrenexHierarchy]
+  | succ k ih =>
+    rw [Nat.cast_succ, isSigmaPrenex_succ_iff]
+    constructor
+    · rintro ⟨q, rfl, h⟩
+      have hq : IsUFormula ℒₒᵣ q := by simpa using hp
+      use q
+      simpa [hq] using ((ih hq.neg).mp h).neg hq.neg
+    · rintro ⟨q, rfl, h⟩
+      have hq : IsUFormula ℒₒᵣ q := by simpa using hp
+      use q
+      simpa using (ih hq.neg).mpr (h.neg hq)
+
+lemma IsSigmaPrenex.subst {k p n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w)
+    (hp : IsSemiformula ℒₒᵣ n p) (h : IsSigmaPrenex k p) : IsSigmaPrenex k (subst ℒₒᵣ w p) := by
+  induction k using ISigma1.pi1_succ_induction generalizing p n m w
+  · definability
+  case zero => simpa using IsBounded.subst hw hp (by simpa using h)
+  case succ k ih =>
+    obtain ⟨q, rfl, hq⟩ := isSigmaPrenex_succ_iff.mp h
+    have hq' : IsSemiformula ℒₒᵣ (n + 1) q := by simpa using hp
+    rw [substs_ex hq'.isUFormula]
+    apply isSigmaPrenex_succ_iff.mpr
+    use Bootstrapping.subst ℒₒᵣ (qVec ℒₒᵣ w) q, rfl
+    rw [← substs_neg hq' hw.qVec]
+    exact ih hw.qVec hq'.neg hq
 
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

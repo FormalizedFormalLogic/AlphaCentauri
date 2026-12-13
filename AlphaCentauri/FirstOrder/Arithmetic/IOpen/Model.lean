@@ -174,6 +174,16 @@ variable (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 theorem models_ZRing : (Nonneg (IntegerConstantPolynomial K))↓[ℒₒᵣ] ⊧* Arithmetic.ZRing :=
   Nonneg.models_ZRing exists_eq_mul_add_of_pos
 
+lemma not_models_exists_sqrt : (Nonneg (IntegerConstantPolynomial K))↓[ℒₒᵣ] ⊭
+    “∀ x, ∃ y, y * y ≤ x ∧ x < (y + 1) * (y + 1)” := by
+  have hX : 0 ≤ X K := by simpa using (natCast_lt_X (K := K) 0).le
+  suffices ¬∀ x : Nonneg (IntegerConstantPolynomial K), ∃ y : Nonneg (IntegerConstantPolynomial K),
+      y * y ≤ x ∧ x < (y + 1) * (y + 1) by
+    simpa [Semantics.NotModels, models_iff]
+  intro h
+  obtain ⟨y, h₁, h₂⟩ := h ⟨_, hX⟩
+  exact not_mul_self_le_X_and_X_lt (y : IntegerConstantPolynomial K) ⟨h₁, h₂⟩
+
 end IntegerConstantPolynomial
 
 /-! ## Polynomials with integer coefficients -/
@@ -211,6 +221,19 @@ theorem PeanoMinus_strictlyWeakerThan_ZRing : 𝗣𝗔⁻ ⪱ ZRing :=
 - [Kay91, §2.1] -/
 theorem PeanoMinus_strictlyWeakerThan_IOpen : 𝗣𝗔⁻ ⪱ 𝗜𝗢𝗽𝗲𝗻 :=
   Entailment.swt_of_swt_of_wt PeanoMinus_strictlyWeakerThan_ZRing inferInstance
+
+theorem ZRing_strictlyWeakerThan_IOpen : ZRing ⪱ 𝗜𝗢𝗽𝗲𝗻 := by
+  have := IntegerConstantPolynomial.models_ZRing ℚ
+  apply Entailment.StrictlyWeakerThan.of_unprovable_provable
+    (unprovable_of_countermodel _ (IntegerConstantPolynomial.not_models_exists_sqrt ℚ))
+  apply complete.{0}
+  intro V _ _
+  suffices ∀ x : V, ∃ y, y * y ≤ x ∧ x < (y + 1) * (y + 1) by simpa [models_iff]
+  intro x
+  use √x
+  and_intros
+  · exact sqrt_spec_le x
+  · exact sqrt_spec_lt x
 
 end FFL.FirstOrder.Arithmetic
 

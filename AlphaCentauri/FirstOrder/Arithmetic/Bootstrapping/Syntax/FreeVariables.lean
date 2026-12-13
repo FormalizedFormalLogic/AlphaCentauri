@@ -146,6 +146,29 @@ variable (L) in
 def _root_.FFL.FirstOrder.Language.IsClosedSemiterm (n t : V) : Prop :=
   IsSemiterm L n t ∧ termFreeVariables L t = ∅
 
+variable (L) in
+/-- `t` codes a closed term: a term with neither bound nor free variables. -/
+abbrev _root_.FFL.FirstOrder.Language.IsClosedTerm (t : V) : Prop := L.IsClosedSemiterm 0 t
+
+variable (L) in
+noncomputable def isClosedSemiterm : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
+  (.mkSigma “n t. !(isSemiterm L).sigma n t ∧ !(termFreeVariablesGraph L) 0 t”)
+  (.mkPi “n t. !(isSemiterm L).pi n t ∧ ∀ y, !(termFreeVariablesGraph L) y t → y = 0”)
+
+instance _root_.FFL.FirstOrder.Language.IsClosedSemiterm.defined :
+    𝚫ᴬ₁-Relation (L.IsClosedSemiterm (V := V)) via isClosedSemiterm L := .mk <| by
+  constructor
+  · intro v
+    simp [isClosedSemiterm, Bounding.HierarchySymbol.Semiformula.val_sigma,
+      termFreeVariables.defined.iff, eq_comm]
+  · intro v
+    simp [isClosedSemiterm, Bounding.HierarchySymbol.Semiformula.val_sigma,
+      termFreeVariables.defined.iff, Language.IsClosedSemiterm, emptyset_def, eq_comm]
+
+instance _root_.FFL.FirstOrder.Language.IsClosedSemiterm.definable :
+    𝚫ᴬ₁-Relation (L.IsClosedSemiterm (V := V)) :=
+  (Language.IsClosedSemiterm.defined (L := L) (V := V)).to_definable
+
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.isSemiterm (h : L.IsClosedSemiterm n t) :
     IsSemiterm L n t := h.1
 

@@ -1517,7 +1517,7 @@ lemma isProper_natMemCuts (ha : IsProper a) (hb : IsProper b)
     rw [isProper_axiomLeaf]
     use by simp
     use by
-      right; right
+      disj 2; disj 2
       use argumentValue x 0, lt_trans (lt_natNotMem _) (lt_of_mem (by simp)),
         argumentValue x 1, lt_trans (lt_natNotMem _) (lt_of_mem (by simp)), by simp, by simp
       rcases hw with rfl | rfl <;> simp
@@ -1593,7 +1593,7 @@ lemma isProper_natSucc (hp : IsProper p) (hα : Lt (oadd 0 1 0) (ordinalTag p))
     rw [isProper_axiomLeaf]
     use by simp
     use by
-      right; right
+      disj 2; disj 2
       use w, lt_trans (lt_natNotMem _) (lt_of_mem (by simp)), w,
         lt_trans (lt_natNotMem _) (lt_of_mem (by simp)), by simp, by simp
       simp

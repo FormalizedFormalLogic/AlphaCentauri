@@ -37,7 +37,7 @@ end OrdinalNotation.FastGrowing
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ⊢
-      isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1)) := by
+      totality (fastGrowingGraph (ONote.omegaTower n 1)) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   obtain ⟨φ, hφ⟩ := ISigma1.hasPrenex (fastGrowingGraph (ONote.omegaTower (k + 1) 1)).sigma_prop.exs
   set ψ : ArithmeticSemisentence 1 := “c. ∃ a, !appendTermDef a 0 0 c ∧
@@ -115,7 +115,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
     ModelsTheory.of_add_left V 𝗜𝚺₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)))
   have : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)) :=
     ModelsTheory.of_add_right V 𝗜𝚺₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (k + 1)))
-  apply (models_isProvablyTotal _).mpr
+  apply (models_totality _).mpr
   intro v
   suffices ∃ y, FastGrowing (⌜ONote.omegaTower (k + 1) 1⌝ : V) (v 0) y by
     obtain ⟨y, hy⟩ := this
@@ -138,17 +138,17 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
 `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n)`.
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_of_fastGrowingTotal (hn : 1 ≤ n) :
-    insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ ⊢*
+    insert (totality (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ ⊢*
       𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) := by
   rintro σ ⟨k, ψ, ⟨φ, rfl⟩, rfl⟩
-  have : 𝗘𝗤 ℒₒᵣ ⪯ insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ :=
+  have : 𝗘𝗤 ℒₒᵣ ⪯ insert (totality (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ :=
     (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans (WeakerThan.ofSubset (Set.subset_insert _ _))
   apply complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := Semantics.ModelsSet.of_subset'
-    (Set.subset_insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) _)
+    (Set.subset_insert (totality (fastGrowingGraph (ONote.omegaTower n 1))) _)
   have htot (x : V) : ∃ y, FastGrowing (⌜ONote.omegaTower n 1⌝ : V) x y := by
-    obtain ⟨y, hy⟩ := (models_isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))).mp
+    obtain ⟨y, hy⟩ := (models_totality (fastGrowingGraph (ONote.omegaTower n 1))).mp
       (Semantics.ModelsSet.models _ (Set.mem_insert _ 𝗜𝚺₁)) ![x]
     use y
     rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
@@ -165,7 +165,7 @@ theorem ISigma.uniformReflection_of_fastGrowingTotal (hn : 1 ≤ n) :
 - [Som95, Proposition 6.8] -/
 theorem ISigma.uniformReflection_equiv_fastGrowingTotal (hn : 1 ≤ n) :
     𝗜𝚺₁ ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) ≊
-      insert (isProvablyTotal (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ := by
+      insert (totality (fastGrowingGraph (ONote.omegaTower n 1))) 𝗜𝚺₁ := by
   apply Equiv.antisymm
   constructor
   · apply WeakerThan.ofAxm!

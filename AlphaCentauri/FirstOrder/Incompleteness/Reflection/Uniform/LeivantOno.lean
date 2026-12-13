@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Induction
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 /-!
 # Leivant–Ono theorem
 
@@ -106,5 +107,54 @@ instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_ISigma1 :
     𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗜𝚺₁ :=
   WeakerThan.ofAxm!
     (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic (n := 1) (s := 1) le_rfl (by omega))
+
+/-- The cut below the `𝚺ᴬ_[j + 1]`-definable elements of a nonstandard model of `𝗣𝗔` satisfies the
+uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas. -/
+lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStructure M]
+    [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (a : NonstandardElement M) :
+    (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
+    haveI : 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 ⪯ 𝗣𝗔 :=
+      WeakerThan.trans (ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma le_rfl)
+        inferInstance
+    models_of_subtheory (U := 𝗣𝗔) inferInstance
+  apply Semantics.ModelsSet.setOf_iff.mpr
+  rintro _ ⟨k, _, ⟨φ, rfl⟩, rfl⟩
+  have hM : M ⊧/![] (𝗘𝗔.uniformReflectionSchema φ.val) :=
+    models_iff.mp <| Semantics.ModelsSet.models _
+      (show _ ∈ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 from
+        Or.inr ⟨_, _, φ.val_prenexHierarchy, rfl⟩)
+  let α : ArithmeticSemisentence (k + 1) :=
+    (Rew.subst (#0 :> (↑(Encodable.encode φ.val) : Semiterm ℒₒᵣ Empty (k + 1)) :>
+      fun i : Fin k ↦ #i.succ) ▹ (Bootstrapping.Arithmetic.ssnums (k := k)).val) ⋏
+    (Rew.subst ![#0] ▹ 𝗘𝗔.standardProvability.prov)
+  have hschema (V : Type) [ORingStructure V] :
+      V ⊧/![] (𝗘𝗔.uniformReflectionSchema φ.val) ↔
+        ∀ v : Fin (k + 1) → V, V ⊧/v α → V ⊧/v (φ.rew Rew.bShift).val := by
+    simp only [Theory.uniformReflectionSchema, Semiformula.eval_allClosure, Semiformula.eval_all,
+      LogicalConnective.HomClass.map_imply, LogicalConnective.Prop.arrow_eq, α,
+      LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq, Bounding.Prenex.val_rew,
+      Fin.forall_fin_succ_pi, and_imp]
+    exact forall_comm
+  apply models_iff.mpr
+  apply (hschema _).mpr
+  intro v hv
+  apply definableCut.models_imply_of_models a (by simp [α]) (φ.rew Rew.bShift) _ v hv
+  exact (hschema M).mp hM
+
+/-- `𝗘𝗔` together with the uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas is
+strictly weaker than `𝗜𝚺₁`.
+- [HP98, Theorem IV.1.33] -/
+theorem ElementaryArithmetic_union_uniformReflectionOn_Pi2_strictlyWeakerThan_ISigma1 :
+    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 ⪱ 𝗜𝚺₁ := by
+  obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
+  constructor
+  · exact ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma le_rfl
+  · intro h
+    have : (definableCut 0 M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
+      Semantics.ModelsSet.union_iff.mpr
+        ⟨definableCut.models_ElementaryArithmetic, definableCut.models_uniformReflectionOn_Pi2 a⟩
+    exact definableCut.not_models_ISigma a ha <|
+      models_of_subtheory (T := 𝗜𝚺₁) (U := 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔) this
 
 end FFL.FirstOrder.Arithmetic

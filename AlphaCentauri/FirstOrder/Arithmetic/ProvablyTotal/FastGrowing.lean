@@ -84,7 +84,7 @@ end OrdinalNotation.FastGrowing
 /-- For `1 ≤ n` and `o < ONote.omegaTower n 1`, `𝗜𝚺 n` proves the totality of `ONote.fastGrowing o`.
 - [Som95, Proposition 5.1] -/
 theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONote.omegaTower n 1) :
-    𝗜𝚺 n ⊢ isProvablyTotal (fastGrowingGraph o) := by
+    𝗜𝚺 n ⊢ totality (fastGrowingGraph o) := by
   apply complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
@@ -93,7 +93,7 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
   have hT := hR.appendNotation (n := k + 1) k (m := 1) (by omega)
     OrdinalNotation.FastGrowing.returns_definable ho h hR.zero
   rw [OrdinalNotation.appendNotation_zero] at hT
-  apply (models_isProvablyTotal _).mpr
+  apply (models_totality _).mpr
   intro v
   obtain ⟨y, hy⟩ : ∃ y, OrdinalNotation.FastGrowing (⌜o⌝ : V) (v 0) y := hT 1 0 (v 0)
   use y
@@ -103,25 +103,23 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
 
 /-- For `1 ≤ n` and `o < ONote.omegaTower n 1`, `ONote.fastGrowing o` is `𝗜𝚺 n`-provably total.
 - [Som95, Proposition 5.1] -/
-theorem isProvablyTotalFunction_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF)
-    (h : o < ONote.omegaTower n 1) :
-    (𝗜𝚺 n).IsProvablyTotalFunction fun v : Fin 1 → ℕ ↦ ONote.fastGrowing o (v 0) := by
+theorem isProvablyTotalFunction₁_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF)
+    (h : o < ONote.omegaTower n 1) : (𝗜𝚺 n).IsProvablyTotalFunction₁ (ONote.fastGrowing o) := by
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le hn)
-  apply ArithmeticTheory.isProvablyTotalFunction_iff.mpr
-  use fastGrowingGraph o
+  use minimalGraph (fastGrowingGraph o)
+  apply ArithmeticTheory.IsProvablyTotalFunctionVia.of_provable_totality _
+    (ISigma.provable_fastGrowingTotal hn ho h)
   constructor
-  · constructor
-    intro v
-    rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
-      Semiformula.eval_substs, fastGrowing_defined.iff]
-    simpa [OrdinalNotation.quote_def] using
-      OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0)
-  · exact ISigma.provable_fastGrowingTotal hn ho h
+  intro v
+  rw [fastGrowingGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma,
+    Semiformula.eval_substs, fastGrowing_defined.iff]
+  simpa [OrdinalNotation.quote_def] using
+    OrdinalNotation.fastGrowing_quote_iff (V := ℕ) o (v 1) (y := v 0)
 
 /-- `𝗣𝗔` proves the totality of `ONote.fastGrowing o` for every `o` in normal form.
 - [BW87, Theorem 3] -/
 theorem Peano.provable_fastGrowingTotal (ho : o.NF) :
-    𝗣𝗔 ⊢ isProvablyTotal (fastGrowingGraph o) := by
+    𝗣𝗔 ⊢ totality (fastGrowingGraph o) := by
   obtain ⟨k, hk⟩ := ONote.tower_cofinal o ho
   have h : o < ONote.omegaTower (k + 1) 1 :=
     lt_trans hk (ONote.tower_strictMono (show k < k + 2 by omega))

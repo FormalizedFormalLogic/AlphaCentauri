@@ -39,7 +39,7 @@ hence grows at most polynomially.
 - [Bus98A, Theorem 1.2.7.1] -/
 theorem exists_term_bound_of_isProvablyTotal {f φ}
   (hφ : ℬ[<, ℒₒᵣ].Closure φ.val) (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ)
-  (h : 𝗜𝚺₀ ⊢ isProvablyTotal φ) :
+  (h : 𝗜𝚺₀ ⊢ totality φ) :
   ∃ t : ClosedSemiterm ℒₒᵣ k, ∀ v, f v ≤ Semiterm.valb v t := by
   obtain ⟨t, ht⟩ := parikh φ.val hφ h;
   have h₁ : ∀ v : Fin k → ℕ, ∃ y < Semiterm.valb v t, φ.val.Evalb (y :> v) := by
@@ -76,7 +76,7 @@ lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n : ℕ) (hn : 1
     rcases k with _ | _ | k
     · exact hf.elim
     · obtain ⟨β, hβ, hβo, rfl⟩ := hf
-      exact isProvablyTotalFunction_fastGrowing_ISigma hn hβ hβo
+      exact isProvablyTotalFunction₁_fastGrowing_ISigma hn hβ hβo
     · exact hf.elim
   | zero | succ | proj _ | add | sub | mul | «exp» =>
     apply provablyTotalFunctions_subset hle
@@ -93,7 +93,7 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
   intro f hf
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le hn)
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺 n := eq_weakerThan_of_BSigma (s := 1)
-  obtain ⟨φ₀, hf, h⟩ := isProvablyTotalFunction_iff.mp hf
+  obtain ⟨φ₀, hφ₀⟩ := hf
   obtain ⟨φ, hprov⟩ := exists_prenex_of_hierarchy (𝗜𝚺 n) φ₀.sigma_prop
   set θ : ArithmeticSemisentence (k + 1 + 1) := φ.sigmaInv.val
   have hθ : ℬ[<, ℒₒᵣ].Closure θ :=
@@ -123,7 +123,8 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
     intro v
     rw [Bounding.Prenex.models_sigmaInv]
     obtain ⟨y, hy⟩ :=
-      (models_isProvablyTotal φ₀).mp (consequence_iff'.mp (Theory.Proof.sound h) V) v
+      (models_totality φ₀).mp
+        (consequence_iff'.mp (Theory.Proof.sound hφ₀.provable_totality) V) v
     obtain ⟨w, hw⟩ := (heval V _).mp hy
     use y + w + 1
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := n)
@@ -139,7 +140,7 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
       (.fun_two_pow (.fun_mul (.const 2) (.fun_add (.const c) .sum_univ)))
   have hgraph : ∀ v y w, θ.Evalb (w :> y :> v) → y = f v := by
     intro v y w hw
-    exact hf.iff.mp ((heval ℕ (y :> v)).mpr ⟨w, hw⟩)
+    exact hφ₀.defined.iff.mp ((heval ℕ (y :> v)).mpr ⟨w, hw⟩)
   have hex : ∀ v, ∃ y < B v, ∃ w < B v, θ.Evalb (w :> y :> v) := by
     intro v
     obtain ⟨a, ha, hav⟩ := hb v
@@ -174,9 +175,8 @@ theorem provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
 
 /-- For `1 ≤ n`, `ONote.fastGrowing (ONote.omegaTower n 1)` is not provably total in `𝗜𝚺 n`.
 - [Som95, Proposition 5.1] -/
-theorem not_isProvablyTotalFunction_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
-    ¬(𝗜𝚺 n).IsProvablyTotalFunction
-      fun v : Fin 1 → ℕ ↦ ONote.fastGrowing (ONote.omegaTower n 1) (v 0) := by
+theorem not_isProvablyTotalFunction₁_fastGrowing_ISigma {n : ℕ} (hn : 1 ≤ n) :
+    ¬(𝗜𝚺 n).IsProvablyTotalFunction₁ (ONote.fastGrowing (ONote.omegaTower n 1)) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   intro h
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
@@ -192,16 +192,15 @@ theorem provablyTotalFunctions_Peano :
   constructor
   · intro hf
     have : 𝗕𝚺₁ ⪯ 𝗣𝗔 := BSigma_weakerThan_ISigma.trans inferInstance
-    obtain ⟨φ, hφ, h⟩ := isProvablyTotalFunction_iff.mp hf
-    obtain ⟨s, hs⟩ := Peano.exists_provable_ISigma h
+    obtain ⟨φ, hφ⟩ := hf
+    obtain ⟨s, hs⟩ := Peano.exists_provable_ISigma hφ.provable_totality
     apply Set.mem_iUnion.mpr
     use s + 1
     rw [← provablyTotalFunctions_ISigma _ (by omega)]
     have : 𝗕𝚺₁ ⪯ 𝗜𝚺 (s + 1) :=
       BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le (by omega))
-    apply isProvablyTotalFunction_iff.mpr
-    use φ
-    exact ⟨hφ, (ISigma_weakerThan_of_le (by omega)).pbl hs⟩
+    exact ⟨_, .of_provable_totality hφ.defined
+      ((ISigma_weakerThan_of_le (by omega)).pbl hs)⟩
   · intro hf
     obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hf
     apply ArithmeticTheory.IsProvablyTotalFunction.mono (T := 𝗜𝚺 (n + 1)) inferInstance
@@ -210,10 +209,11 @@ theorem provablyTotalFunctions_Peano :
 
 /-- `ONote.fastGrowingε₀` is not provably total in `𝗣𝗔`.
 - [BW87, p. 180] -/
-theorem not_isProvablyTotalFunction_fastGrowingε₀_Peano :
-    ¬𝗣𝗔.IsProvablyTotalFunction fun v : Fin 1 → ℕ ↦ ONote.fastGrowingε₀ (v 0) := by
-  rw [← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_Peano]
+theorem not_isProvablyTotalFunction₁_fastGrowingε₀_Peano :
+    ¬𝗣𝗔.IsProvablyTotalFunction₁ ONote.fastGrowingε₀ := by
   intro hf
+  replace hf := provablyTotalFunctions_Peano.subset
+    (ArithmeticTheory.mem_provablyTotalFunctions.mpr hf)
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hf
   obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr n
   apply ONote.fastGrowingε₀_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs

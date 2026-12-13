@@ -734,7 +734,7 @@ lemma isSemiformula_prenexInductionMatrix (hZ : IsSemiformula ℒₒᵣ (m + 1) 
   exact ⟨hA (numeral_semiterm _ _), ⟨hA isSemiterm_bvar_zero, hA isSemiterm_succ_bvar_zero⟩,
     hA isSemiterm_bvar_one⟩
 
-private lemma termShift_succ_bvar_zero :
+lemma termShift_succ_bvar_zero :
     termShift ℒₒᵣ (^#0 ^+ numeral 1 : V) = ^#0 ^+ numeral 1 := by
   have hv : IsSemitermVec ℒₒᵣ 2 1 (?[^#0, numeral 1] : V) :=
     IsSemitermVec.doubleton.mpr ⟨by simp, numeral_semiterm 1 1⟩
@@ -842,7 +842,7 @@ lemma subst_prenexInductionAtom_zero {k t w : V} (hZ : IsSemiformula ℒₒᵣ 1
   rw [prenexInductionAtom, bvarVec_zero, substs_substs hZ hw (by simp [ht]),
     termSubstVec_cons₁ ht.isUTerm, substs1]
 
-private lemma coe_substCode_zero :
+lemma coe_substCode_zero :
     ((substCode (‘0’ : ArithmeticSemiterm ℕ 0) : ℕ) : V) =
       SemitermVec.val (![Arithmetic.typedNumeral 0] : SemitermVec V ℒₒᵣ 1 0) := by
   have := Semiterm.quote_eq_encode' (V := V) ![(‘0’ : ArithmeticSemiterm ℕ 0)]
@@ -853,7 +853,7 @@ private lemma coe_substCode_zero :
   obtain rfl := Fin.fin_one_eq_zero i
   simp
 
-private lemma coe_substCode_succ :
+lemma coe_substCode_succ :
     ((substCode (‘#0 + 1’ : ArithmeticSemiterm ℕ 1) : ℕ) : V) =
       SemitermVec.val (![Semiterm.bvar 0 + Arithmetic.typedNumeral 1] : SemitermVec V ℒₒᵣ 1 1) := by
   have := Semiterm.quote_eq_encode' (V := V) ![(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)]
@@ -897,7 +897,7 @@ section typed
 variable (K : Semiformula V ℒₒᵣ 1)
 
 /-- `K(0) → ∀x (K(x) → K(x + 1)) → ∀x K(x)`. -/
-private noncomputable def indFormula : Formula V ℒₒᵣ :=
+noncomputable def indFormula : Formula V ℒₒᵣ :=
   K.subst ![Arithmetic.typedNumeral 0] 🡒
     ((∀¹ (K 🡒 K.subst ![Semiterm.bvar 0 + Arithmetic.typedNumeral 1])) 🡒 ∀¹ K)
 
@@ -950,7 +950,7 @@ private lemma derivable_prenexIndFormula :
       (TDerivation.em (K.subst ![Semiterm.fvar 0 + Arithmetic.typedNumeral 1]))
   exact d.toDerivable.ofSetEq fun x ↦ by simp; tauto
 
-private lemma indBodyVal_val : indBodyVal K.val = (indFormula K).val := by
+lemma indBodyVal_val : indBodyVal K.val = (indFormula K).val := by
   rw [indBodyVal, coe_substCode_zero, coe_substCode_succ]
   simp [indFormula]
 

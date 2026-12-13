@@ -155,11 +155,6 @@ lemma evalb_cutProvability {V : Type*} [ORingStructure V] (J : ArithmeticSemisen
       ∃ v, J.Evalb ![v] ∧ (provabilityMatrix U).val.Evalb ![v, x] := by
   simp [cutProvability, Semiformula.eval_substs, Matrix.fun_eq_vec_two]
 
-omit [U.Δ₁] in
-private lemma provable_of_models_ISigma0 [𝗜𝚺₀ ⪯ U] {σ : ArithmeticSentence}
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀], M↓[ℒₒᵣ] ⊧ σ) : U ⊢ σ :=
-  WeakerThan.pbl (Arithmetic.complete.{0} 𝗜𝚺₀ σ h)
-
 section quote
 
 open scoped EA
@@ -306,17 +301,20 @@ private lemma evalb_cutPremise {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] �
         ((⌜(provabilityMatrix U).val⌝ : ℕ) : V)) b)) := by
   simp [cutPremise, numeral_eq_natCast, Sentence.quote_eq_encode_nat, -Sentence.coe_quote]
 
-/-- Provability along a cut is provable along a larger cut: for some `m`, in every model of
+/-- Formalized provability along cuts: for some `m`, if `U` proves that `J` defines a cut
+containing `0` and `1` and that `φ₀(y, ⌜σ⌝)` implies `β` for `y` in it, then in every model of
 `𝗜𝚺₀`, a witness in the `m`-th logarithm of a closed cut `I` for `φ₀(·, ⌜σ⌝)` gives a witness in
-`I` for `φ₀(·, ⌜B(⌜σ⌝)⌝)`, where `B` is provability along the cut defined by `J`. -/
-lemma exists_provabilityMatrix_cutProvability [𝗜𝚺₀ ⪯ U] :
-    ∃ m : ℕ, ∀ J : ArithmeticSemisentence 1, IsClosedCutFormula J → ∀ (σ : ArithmeticSentence)
-      (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : ClosedCut M) (v : M),
+`I` for `φ₀(·, ⌜β⌝)`. -/
+lemma exists_provabilityMatrix_of_provable_cut [𝗣𝗔⁻ ⪯ U] :
+    ∃ m : ℕ, ∀ (J : ArithmeticSemisentence 1) (σ β : ArithmeticSentence),
+      U ⊢ Rew.subst ![(↑(0 : ℕ) : ArithmeticSemiterm Empty 0)] ▹ J →
+      U ⊢ Rew.subst ![(↑(1 : ℕ) : ArithmeticSemiterm Empty 0)] ▹ J →
+      U ⊢ ∀¹ (J 🡒 Rew.subst ![‘#0 + 1’] ▹ J) →
+      U ⊢ ∀¹ (J 🡒 Rew.subst ![#0, ↑(⌜σ⌝ : ℕ)] ▹ (provabilityMatrix U).val 🡒 Rew.subst ![] ▹ β) →
+      ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : ClosedCut M) (v : M),
       v ∈ (ClosedCut.log^[m] I).carrier →
       (provabilityMatrix U).val.Evalb ![v, ((⌜σ⌝ : ℕ) : M)] →
-      ∃ y ∈ I.carrier,
-        (provabilityMatrix U).val.Evalb
-          ![y, ((⌜((cutProvability U J)/[⌜σ⌝] : ArithmeticSentence)⌝ : ℕ) : M)] := by
+      ∃ y ∈ I.carrier, (provabilityMatrix U).val.Evalb ![y, ((⌜β⌝ : ℕ) : M)] := by
   set G := sigmaOneMatrix (cutPremise U)
   set φ₀ := provabilityMatrix U
   -- The variables are `j, s, b, w, v`.
@@ -327,7 +325,6 @@ lemma exists_provabilityMatrix_cutProvability [𝗜𝚺₀ ⪯ U] :
   obtain ⟨m, hm⟩ := exists_mem_closedCut_of_models_ElementaryArithmetic_union_BSigma1 H C <| by
     intro V _ hV x hx
     have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := (Semantics.ModelsSet.union_iff.mp hV).1
-    have : 𝗣𝗔⁻ ⪯ U := WeakerThan.trans (𝓣 := 𝗜𝚺₀) inferInstance inferInstance
     simp only [H, LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq,
       evalb_subst_bvars] at hx
     obtain ⟨hG, hv⟩ := hx
@@ -350,36 +347,7 @@ lemma exists_provabilityMatrix_cutProvability [𝗜𝚺₀ ⪯ U] :
     use y
     simpa [C, evalb_subst_bvars, Matrix.fun_eq_vec_two] using hy
   use m
-  intro J hJ σ M _ _ I v hv hσ
-  set β : ArithmeticSentence := (cutProvability U J)/[⌜σ⌝]
-  -- The premises are theorems of `U`.
-  have hJn (n : ℕ) : U ⊢ Rew.subst ![(↑n : ArithmeticSemiterm Empty 0)] ▹ J :=
-    provable_of_models_ISigma0 fun M _ _ ↦ by
-      obtain ⟨I, hI⟩ := hJ M
-      have := (Set.ext_iff.mp hI n).mpr (ClosedCut.natCast_mem I n)
-      simpa [models_iff, Semiformula.eval_substs, Matrix.constant_eq_singleton,
-        numeral_eq_natCast] using this
-  have hJs : U ⊢ ∀¹ (J 🡒 Rew.subst ![‘#0 + 1’] ▹ J) :=
-    provable_of_models_ISigma0 fun M _ _ ↦ by
-      obtain ⟨I, hI⟩ := hJ M
-      simp only [models_iff, Semiformula.eval_all, LogicalConnective.HomClass.map_imply,
-        LogicalConnective.Prop.arrow_eq, Semiformula.eval_substs]
-      intro x hx
-      have := I.succ_mem <|
-        (Set.ext_iff.mp hI x).mp (by simpa [Matrix.constant_eq_singleton] using hx)
-      simpa [Matrix.constant_eq_singleton] using (Set.ext_iff.mp hI (x + 1)).mpr this
-  have he : U ⊢ ∀¹ (J 🡒 Rew.subst ![#0, ↑(⌜σ⌝ : ℕ)] ▹ φ₀.val 🡒 Rew.subst ![] ▹ β) :=
-    provable_of_models_ISigma0 fun M _ _ ↦ by
-      simp only [models_iff, Semiformula.eval_all, LogicalConnective.HomClass.map_imply,
-        LogicalConnective.Prop.arrow_eq, Semiformula.eval_substs]
-      intro x h₁ h₂
-      simp only [β, cutProvability, Semiformula.eval_substs, Semiformula.eval_ex,
-        LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq]
-      use x
-      constructor
-      · simpa [Matrix.constant_eq_singleton] using h₁
-      · simpa [Matrix.fun_eq_vec_two, Arithmetic.gödelNumber'_eq_coe_encode,
-          Sentence.quote_eq_encode_nat, numeral_eq_natCast, -Sentence.coe_quote] using h₂
+  intro J σ β hJ₀ hJ₁ hJs he M _ _ I v hv hσ
   -- The premise holds in `ℕ` at the codes, so its matrix has a standard witness `w`.
   have : ℕ↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁ := Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, inferInstance⟩
   have es := natCast_quote_all_imp_succ (V := ℕ) J
@@ -389,9 +357,9 @@ lemma exists_provabilityMatrix_cutProvability [𝗜𝚺₀ ⪯ U] :
       ⟨by simpa using EA.Bootstrapping.isSemiformula_natCast_quote (V := ℕ) J,
         by simpa using EA.Bootstrapping.isSemiformula_natCast_quote (V := ℕ) β,
         by simpa [natCast_quote_subst_numeral] using
-          EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) (hJn 0),
+          EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJ₀,
         by simpa [natCast_quote_subst_numeral] using
-          EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) (hJn 1),
+          EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJ₁,
         by
           have := EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJs
           rw [es] at this

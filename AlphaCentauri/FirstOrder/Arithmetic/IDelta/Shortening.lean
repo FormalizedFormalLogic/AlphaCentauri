@@ -238,38 +238,91 @@ lemma exists_finset_of_subset_ISigma0 {F : ArithmeticTheory} (hF : F ⊆ 𝗜�
 
 end
 
+section
+
+open DirectTranslation
+
+variable {T U W : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T]
+
+/-- If in every model of `T` the formula `D₁` defines the image of an end extension of a model of
+`U`, and in every model of `U` the formula `D₂` defines the image of an end extension of a model of
+`W`, then in every model of `T` some formula defines the image of an end extension of a model of
+`W`. -/
+lemma exists_endExtension_definition_trans {D₁ D₂ : ArithmeticSemisentence 1}
+    (h₁ : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T], ∃ (S : Type) (_ : ORingStructure S)
+      (e : S ⊆ₑ V), (∀ x, V ⊧/![x] D₁ ↔ x ∈ Set.range e) ∧ S↓[ℒₒᵣ] ⊧* U)
+    (h₂ : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* U], ∃ (S : Type) (_ : ORingStructure S)
+      (e : S ⊆ₑ V), (∀ x, V ⊧/![x] D₂ ↔ x ∈ Set.range e) ∧ S↓[ℒₒᵣ] ⊧* W) :
+    ∃ D : ArithmeticSemisentence 1, ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T],
+      ∃ (S : Type) (_ : ORingStructure S) (e : S ⊆ₑ V),
+        (∀ x, V ⊧/![x] D ↔ x ∈ Set.range e) ∧ S↓[ℒₒᵣ] ⊧* W := by
+  have h₁' (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T] : ∃ (S : Type) (_ : ORingStructure S)
+      (ι : S ↪ₛ[ℒₒᵣ] V), (∀ x, V ⊧/![x] D₁ ↔ x ∈ Set.range ι) ∧ S↓[ℒₒᵣ] ⊧* U := by
+    obtain ⟨S, _, e, he, hU⟩ := h₁ V
+    exact ⟨S, inferInstance, e.emb, he, hU⟩
+  use D₁ ⋏ (restrict ⟨D₁⟩ (provable_restrict_nonempty D₁ h₁')
+    (provable_restrict_closed D₁ h₁')).translate D₂
+  intro V _ _
+  obtain ⟨S₁, _, e₁, he₁, hU⟩ := h₁ V
+  obtain ⟨S₂, _, e₂, he₂, hW⟩ := h₂ S₁
+  use S₂, inferInstance, e₂.trans e₁
+  constructor
+  · intro x
+    apply (evalb_and_restrict_translate_iff ⟨D₁⟩ _ _ e₁.emb he₁ D₂ x).trans
+    constructor
+    · rintro ⟨s, hs, rfl⟩
+      obtain ⟨t, rfl⟩ := (he₂ s).mp hs
+      exact ⟨t, rfl⟩
+    · rintro ⟨t, rfl⟩
+      exact ⟨e₂ t, (he₂ _).mpr ⟨t, rfl⟩, rfl⟩
+  · exact hW
+
+end
+
 namespace ISigma0
+
+/-- In every model of `𝗣𝗔⁻`, some formula defines the image of an end extension of a model of
+`𝗣𝗔⁻ ∪ F`, for every finite set `F` of axioms of `𝗜𝚫₀`.
+- [HP98, Lemma V.5.11] -/
+lemma exists_endExtension_definition_of_finite {F : ArithmeticTheory} (hF : F ⊆ 𝗜𝚺₀)
+    (hfin : F.Finite) :
+    ∃ D : ArithmeticSemisentence 1, ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻],
+      ∃ (S : Type) (_ : ORingStructure S) (e : S ⊆ₑ V),
+        (∀ x, V ⊧/![x] D ↔ x ∈ Set.range e) ∧ S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ ∪ F := by
+  obtain ⟨Φ, hΦ, hFΦ⟩ := exists_finset_of_subset_ISigma0 hF hfin
+  use cutClosureFormula (Φ.conj' inductionCoreFormula)
+  intro V _ _
+  have h₁ : {y : V | V ⊧/![y] (Φ.conj' inductionCoreFormula)} = ⋂ φ ∈ Φ, inductionCore φ := by
+    ext y
+    simp
+  let I := closedCutOfInductive _ (h₁ ▸ isInductive_biInter_inductionCore Φ)
+  use I.carrier, inferInstance, I.endExtension
+  and_intros
+  · intro x
+    rw [ClosedCut.range_endExtension_emb]
+    exact Set.ext_iff.mp (setOf_cutClosureFormula (Φ.conj' inductionCoreFormula)) x
+  · have : I.carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := I.endExtension.models_peanoMinus
+    apply Semantics.ModelsSet.union_iff.mpr
+    and_intros
+    · exact this
+    · apply models_theory_iff.mpr
+      intro σ hσ
+      rcases hFΦ σ hσ with hσ | ⟨φ, hφ, rfl⟩
+      · exact models_theory_iff.mp this σ hσ
+      · apply models_succInd_of_subset_inductionCore (hΦ φ hφ)
+        exact (closedCutOfInductive_subset _).trans <| h₁.subset.trans <|
+          Set.biInter_subset_of_mem hφ
 
 /-- `𝗣𝗔⁻` interprets `𝗣𝗔⁻ ∪ F` for every finite set `F` of axioms of
 `𝗜𝚫₀`.
 - [HP98, Lemma V.5.11] -/
 noncomputable abbrev interpretationOfFinite {F : ArithmeticTheory} (hF : F ⊆ 𝗜𝚺₀)
     (hfin : F.Finite) : 𝗣𝗔⁻ ⊳ 𝗣𝗔⁻ ∪ F :=
-  have h := exists_finset_of_subset_ISigma0 hF hfin
-  restrictInterpretation (cutClosureFormula (h.choose.conj' inductionCoreFormula)) <| by
-    obtain ⟨hΦ, hFΦ⟩ := h.choose_spec
+  have h := exists_endExtension_definition_of_finite hF hfin
+  restrictInterpretation h.choose <| by
     intro V _ _
-    have h₁ : {y : V | V ⊧/![y] (h.choose.conj' inductionCoreFormula)} =
-        ⋂ φ ∈ h.choose, inductionCore φ := by
-      ext y
-      simp
-    let I := closedCutOfInductive _ (h₁ ▸ isInductive_biInter_inductionCore h.choose)
-    use I.carrier, inferInstance, I.endExtension.emb
-    and_intros
-    · intro x
-      rw [ClosedCut.range_endExtension_emb]
-      exact Set.ext_iff.mp (setOf_cutClosureFormula (h.choose.conj' inductionCoreFormula)) x
-    · have : I.carrier↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := I.endExtension.models_peanoMinus
-      apply Semantics.ModelsSet.union_iff.mpr
-      and_intros
-      · exact this
-      · apply models_theory_iff.mpr
-        intro σ hσ
-        rcases hFΦ σ hσ with hσ | ⟨φ, hφ, rfl⟩
-        · exact models_theory_iff.mp this σ hσ
-        · apply models_succInd_of_subset_inductionCore (hΦ φ hφ)
-          exact (closedCutOfInductive_subset _).trans <| h₁.subset.trans <|
-            Set.biInter_subset_of_mem hφ
+    obtain ⟨S, _, e, he, hS⟩ := h.choose_spec V
+    exact ⟨S, inferInstance, e.emb, he, hS⟩
 
 end ISigma0
 

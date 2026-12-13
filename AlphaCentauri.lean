@@ -5,6 +5,11 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Coding
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.HenkinSatisfaction
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Correctness
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Embedding
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.EmbeddingCorrectness
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.CaseSplit
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Commutation
@@ -37,7 +42,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormu
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Normalization
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.FreeVariables
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AtomicIdentity
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AxiomReplacement
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ComplexitySoundness
@@ -89,7 +96,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
+public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
@@ -150,6 +159,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OpenProblems.FiniteAxiomatizab
 public import AlphaCentauri.FirstOrder.Arithmetic.OpenProblems.Omega1Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
+public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square

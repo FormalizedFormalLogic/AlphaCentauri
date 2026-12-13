@@ -610,6 +610,14 @@ lemma omegaTower_monotone (a : ONote) : Monotone (omegaTower · a) := by
   rw [omegaTower_succ, le_def]
   simpa using right_le_opow (omegaTower c a).repr one_lt_omega0
 
+lemma omegaTower_lt_omegaTower {a b : ONote} (ha : a.NF) (h : a < b) (c : ℕ) :
+    omegaTower c a < omegaTower c b := by
+  induction c with
+  | zero => exact h
+  | succ c ih =>
+    rw [omegaTower_succ, omegaTower_succ]
+    exact oadd_lt_oadd_1 (@NF.oadd_zero _ _ (omegaTower_NF ha c)) ih
+
 lemma exists_fundamentalSequence_omegaTower_eq_inr (n : ℕ) :
     ∃ s, fundamentalSequence (omegaTower (n + 1) 1) = Sum.inr s := by
   induction n with

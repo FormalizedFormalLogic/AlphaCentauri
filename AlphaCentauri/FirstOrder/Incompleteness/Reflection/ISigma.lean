@@ -198,11 +198,13 @@ lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hnm : n < 
     (hπ : ℕ↓[ℒₒᵣ] ⊧ π.val) : ¬𝗜𝚺 m ⪯ insert π.val (𝗜𝚺 n) := by
   intro h
   rcases n with _ | n
-  · have : ℕ↓[ℒₒᵣ] ⊧* {π.val} := Semantics.ModelsSet.singleton_iff.mpr hπ
-    apply not_provable_omega1_ISigma0_union_of_Pi1 (U := {π.val}) (by rintro _ rfl; exact π.pi_prop)
-    rw [Set.union_comm, ← Set.insert_eq]
-    have : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺 m := (inferInstance : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺₁).trans (ISigma_weakerThan_of_le hnm)
-    exact h.pbl <| this.pbl <| by_axm <| Set.mem_union_right _ .omega
+  · apply not_provable_omega1_BSigma1_union {π} (by simpa using hπ)
+    apply (WeakerThan.ofSubset _).pbl <| h.pbl <|
+      ((inferInstance : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺₁).trans (ISigma_weakerThan_of_le hnm)).pbl <|
+        by_axm <| Set.mem_union_right _ .omega
+    rintro σ (rfl | hσ)
+    · exact Set.mem_union_right _ ⟨π, rfl, rfl⟩
+    · exact Set.mem_union_left _ (Set.mem_union_left _ hσ)
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (n + 1) := ISigma_weakerThan_of_le (by omega)
   have hR : insert π.val (𝗜𝚺 (n + 1)) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (n + 1)) :=
     provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset (Set.subset_insert _ _))

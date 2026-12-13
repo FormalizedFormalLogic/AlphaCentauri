@@ -9,6 +9,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sou
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Strictness
 /-!
 # Reflection principles proved by the fragments of arithmetic
 
@@ -190,51 +191,48 @@ theorem ISigma_union_localReflection_weakerThan_Peano (n : ℕ) :
     · exact WeakerThan.pbl (by_axm hσ)
     · exact Peano.provable_localReflection_ISigma n hσ
 
-/-- For `1 ≤ n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with any `𝚷ᴬ₁` sentence true in
-`ℕ`.
-- [Bek05, Proposition 2.16] -/
-lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hn : 1 ≤ n) (hnm : n < m)
+/-- For `n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with any `𝚷ᴬ₁` sentence true in `ℕ`.
+- [Bek05, Proposition 2.16]
+- [HP98, Theorem V.1.4] -/
+lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hnm : n < m)
     (hπ : ℕ↓[ℒₒᵣ] ⊧ π.val) : ¬𝗜𝚺 m ⪯ insert π.val (𝗜𝚺 n) := by
   intro h
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le hn
-  have hR : insert π.val (𝗜𝚺 n) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) :=
+  rcases n with _ | n
+  · have : ℕ↓[ℒₒᵣ] ⊧* {π.val} := Semantics.ModelsSet.singleton_iff.mpr hπ
+    apply not_provable_omega1_ISigma0_union_of_Pi1 (U := {π.val}) (by rintro _ rfl; exact π.pi_prop)
+    rw [Set.union_comm, ← Set.insert_eq]
+    have : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺 m := (inferInstance : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺₁).trans (ISigma_weakerThan_of_le hnm)
+    exact h.pbl <| this.pbl <| by_axm <| Set.mem_union_right _ .omega
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (n + 1) := ISigma_weakerThan_of_le (by omega)
+  have hR : insert π.val (𝗜𝚺 (n + 1)) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (n + 1)) :=
     provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset (Set.subset_insert _ _))
-      (by omega : 1 < n + 3) fun hσ ↦ ((ISigma_weakerThan_of_le hnm).trans h).pbl <|
+      (by omega : 1 < n + 1 + 3) fun hσ ↦ ((ISigma_weakerThan_of_le hnm).trans h).pbl <|
         ISigma.provable_localReflectionOn_Pi le_rfl le_rfl hσ
   apply (inconsistent_of_provable_localReflectionOn_insert π.pi_prop hR).not_con
   apply Theory.consistent_of_satisfiable
   use ℕ↓[ℒₒᵣ]
   exact Semantics.ModelsSet.insert_iff.mpr ⟨hπ, inferInstance⟩
 
-/-- For `n < m` and `2 ≤ m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with its local reflection
-principle.
+/-- For `n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with its local reflection principle.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
-lemma not_ISigma_weakerThan_ISigma_union_localReflection (hm : 2 ≤ m) (hnm : n < m) :
+lemma not_ISigma_weakerThan_ISigma_union_localReflection (hnm : n < m) :
     ¬𝗜𝚺 m ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 n) := by
   intro h
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   have e := (ISigma.finiteAxiomatizableBy k).equiv_singleton
   obtain ⟨π, hπ, hA⟩ := exists_true_Pi1_of_provable_union_localReflection <|
     h.pbl <| e.symm.le.pbl <| by_axm <| Set.mem_singleton _
-  have hle : 𝗜𝚺 (k + 1) ⪯ insert π.val (𝗜𝚺 n) := e.le.trans <| WeakerThan.ofAxm! <| by
-    rintro _ rfl
-    exact hA
-  rcases n with _ | n
-  · apply not_ISigma_weakerThan_insert_ISigma le_rfl (by omega : 1 < k + 1) hπ
-    apply hle.trans
-    apply WeakerThan.ofAxm!
-    rintro σ (rfl | hσ)
-    · exact by_axm <| Set.mem_insert _ _
-    · exact (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl <|
-        (ISigma_weakerThan_of_le zero_le_one).pbl (by_axm hσ)
-  · exact not_ISigma_weakerThan_insert_ISigma (by omega) hnm hπ hle
+  apply not_ISigma_weakerThan_insert_ISigma hnm hπ
+  apply e.le.trans
+  apply WeakerThan.ofAxm!
+  rintro _ rfl
+  exact hA
 
-/-- For `1 ≤ n`, `𝗜𝚺 (n + 1)` is not contained in `𝗜𝚺 n` together with its local reflection
-principle.
+/-- `𝗜𝚺 (n + 1)` is not contained in `𝗜𝚺 n` together with its local reflection principle.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
-theorem not_ISigma_succ_weakerThan_ISigma_union_localReflection (hn : 1 ≤ n) :
+theorem not_ISigma_succ_weakerThan_ISigma_union_localReflection (n : ℕ) :
     ¬𝗜𝚺 (n + 1) ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 n) :=
-  not_ISigma_weakerThan_ISigma_union_localReflection (by omega) (by omega)
+  not_ISigma_weakerThan_ISigma_union_localReflection (Nat.lt_succ_self n)
 
 /-- For every `n`, `𝗜𝚺 n` together with its local reflection principle is strictly weaker than
 `𝗣𝗔`.
@@ -244,19 +242,18 @@ theorem ISigma_union_localReflection_strictlyWeakerThan_Peano (n : ℕ) :
   constructor
   · exact ISigma_union_localReflection_weakerThan_Peano n
   · intro h
-    exact not_ISigma_weakerThan_ISigma_union_localReflection (m := n + 2) (by omega) (by omega) <|
-      (inferInstance : 𝗜𝚺 (n + 2) ⪯ 𝗣𝗔).trans h
+    exact not_ISigma_weakerThan_ISigma_union_localReflection (m := n + 1) (by omega) <|
+      (inferInstance : 𝗜𝚺 (n + 1) ⪯ 𝗣𝗔).trans h
 
-/-- For `n ≤ k` and `1 ≤ k`, `𝗜𝚺 n` together with its local reflection principle for prenex
-`𝚷ᴬ_[k + 3]` sentences is strictly weaker than `𝗜𝚺 (k + 1)`.
+/-- For `n ≤ k`, `𝗜𝚺 n` together with its local reflection principle for prenex `𝚷ᴬ_[k + 3]`
+sentences is strictly weaker than `𝗜𝚺 (k + 1)`.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
-theorem ISigma_union_localReflectionOn_Pi_strictlyWeakerThan_ISigma (hn : n ≤ k) (hk : 1 ≤ k) :
+theorem ISigma_union_localReflectionOn_Pi_strictlyWeakerThan_ISigma (hn : n ≤ k) :
     𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) ⪱ 𝗜𝚺 (k + 1) := by
   constructor
   · exact ISigma_union_localReflectionOn_Pi_weakerThan_ISigma hn
   · intro h
-    apply not_ISigma_weakerThan_ISigma_union_localReflection (by omega : 2 ≤ k + 1)
-      (by omega : n < k + 1)
+    apply not_ISigma_weakerThan_ISigma_union_localReflection (by omega : n < k + 1)
     exact h.trans <| WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
       (𝗜𝚺 n).standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
 
@@ -268,7 +265,7 @@ theorem ISigma_union_localReflectionOn_Sigma1_strictlyWeakerThan_ISigma (hm : 1 
   constructor
   · exact ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma hm hmn
   · intro h
-    apply not_ISigma_weakerThan_ISigma_union_localReflection (by omega) hmn
+    apply not_ISigma_weakerThan_ISigma_union_localReflection hmn
     exact h.trans <| WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
       (𝗜𝚺 m).standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
 

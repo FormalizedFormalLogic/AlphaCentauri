@@ -53,8 +53,8 @@ lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma {k : ℕ
     S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ k] T := by
   apply provable_localReflectionOn_of_provable_iff hTS h
   intro σ hσ
-  obtain ⟨σ', hσ', e⟩ := exists_prenexHierarchy_of_hierarchy T hσ
-  use σ', hσ'
+  obtain ⟨σ', e⟩ := exists_prenex_of_hierarchy T hσ
+  use σ'.val, ⟨σ', rfl⟩
   simpa using e
 
 omit [𝗜𝚺₁ ⪯ T] in

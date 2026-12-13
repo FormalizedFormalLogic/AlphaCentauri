@@ -100,7 +100,7 @@ variable [𝗜𝚺₁ ⪯ T] [𝗕𝚺(m + 1) ⪯ T]
 
 private lemma provable_localReflectionOn_of_unprovable (h : T ⊬ ∼boundedReflectionFixedpoint T m) :
     insert (boundedReflectionSentence T m).val T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (m + 1)] T := by
-  rintro _ ⟨_, ⟨φ, rfl⟩, rfl⟩
+  rintro _ ⟨_, ⟨σ, rfl⟩, rfl⟩
   have hI : 𝗜𝚺₁ ⪯ insert (boundedReflectionSentence T m).val T :=
     (inferInstance : 𝗜𝚺₁ ⪯ T).trans (WeakerThan.ofSubset (Set.subset_insert _ _))
   have : 𝗘𝗤 ℒₒᵣ ⪯ insert (boundedReflectionSentence T m).val T :=
@@ -113,7 +113,7 @@ private lemma provable_localReflectionOn_of_unprovable (h : T ⊬ ∼boundedRefl
     hM
   obtain ⟨y, x, -, hx, H⟩ :=
     models_boundedReflectionSentence_iff.mp (hM.models_set (Set.mem_insert _ _))
-  have hlt : (⌜φ.val⌝ : M) < x := by
+  have hlt : (⌜σ.val⌝ : M) < x := by
     by_contra! hle
     rw [← Sentence.coe_quote_eq_quote] at hle
     obtain ⟨j, rfl⟩ := eq_nat_of_le_nat hle
@@ -123,9 +123,9 @@ private lemma provable_localReflectionOn_of_unprovable (h : T ⊬ ∼boundedRefl
   apply Semantics.Imp.models_imply.mpr
   intro hpr
   obtain ⟨w, -, hw⟩ := H _ hlt (Language.IsSentence.quote (L := ℒₒᵣ) _)
-    ((isPrenexHierarchy_quote_iff _).mpr ⟨φ, rfl⟩)
+    ((isPrenexHierarchy_quote_iff _).mpr ⟨σ, rfl⟩)
     (by simpa [models_iff, Arithmetic.standardProvability_def] using hpr)
-  exact (partialTrue_quote_iff φ).mp ((exists_sigmaTrueWitness_iff _).mp ⟨w, hw⟩)
+  exact (partialTrue_quote_iff σ).mp ((exists_sigmaTrueWitness_iff _).mp ⟨w, hw⟩)
 
 private lemma provable_boundedReflectionSentence_of_provable
     (h : T ⊢ ∼boundedReflectionFixedpoint T m) :
@@ -152,10 +152,10 @@ private lemma provable_boundedReflectionSentence_of_provable
       · obtain ⟨hsen, hpre, hpr⟩ := hi
         obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (by simpa using hsen)
         rw [Sentence.coe_quote_eq_quote] at hpre hpr
-        obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre
-        have hrefl : M↓[ℒₒᵣ] ⊧ T.standardProvability.refl φ.val :=
-          hR.models_set ⟨φ.val, Bounding.Prenex.val_hierarchy, rfl⟩
-        obtain ⟨w, hw⟩ := (exists_sigmaTrueWitness_iff _).mpr <| (partialTrue_quote_iff φ).mpr <|
+        obtain ⟨σ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre
+        have hrefl : M↓[ℒₒᵣ] ⊧ T.standardProvability.refl σ.val :=
+          hR.models_set ⟨σ.val, Bounding.Prenex.val_hierarchy, rfl⟩
+        obtain ⟨w, hw⟩ := (exists_sigmaTrueWitness_iff _).mpr <| (partialTrue_quote_iff σ).mpr <|
           Semantics.Imp.models_imply.mp hrefl
             (by simpa [models_iff, Arithmetic.standardProvability_def] using hpr)
         use w
@@ -198,9 +198,9 @@ private lemma not_provable_localReflectionOn_Pi_succ_succ_of_Sigma_succ
         (provable_localReflectionOn_of_unprovable fun h ↦ hθ (by cl_prover [h, e]))
     have hle : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1)] T ⪯ insert θ.val T := by
       apply WeakerThan.ofAxm!
-      rintro φ (hφ | hφ)
-      · exact by_axm (Set.mem_insert_of_mem _ hφ)
-      · exact hA hφ
+      rintro σ (hσ | hσ)
+      · exact by_axm (Set.mem_insert_of_mem _ hσ)
+      · exact hA hσ
     have h₁ : T ⊢ θ.val 🡒 T.standardProvability.refl (∼θ.val) :=
       deduction_iff.mp <| hle.pbl <| hR <|
         T.standardProvability.mem_localReflectionOn_iff.mpr

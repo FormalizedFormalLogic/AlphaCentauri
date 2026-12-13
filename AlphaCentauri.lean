@@ -59,6 +59,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Shortening
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable

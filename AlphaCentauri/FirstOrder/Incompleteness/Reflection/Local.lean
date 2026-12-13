@@ -74,6 +74,18 @@ private lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma 
   use σ', hσ'
   simpa using e
 
+/-- Local reflection for prenex `𝚷ᴬ_[k + 1]` sentences proves it for `𝚺ᴬ_[k]` sentences.
+- [Bek05, Proposition 2.25] -/
+theorem union_localReflectionOn_Sigma_weakerThan_Pi_succ {k : ℕ} [𝗕𝚺k ⪯ T] :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k] T ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 1)] T := by
+  apply WeakerThan.ofAxm!
+  rintro φ (hφ | hφ)
+  · exact by_axm <| Set.mem_union_left _ hφ
+  · exact provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
+      (WeakerThan.ofSubset Set.subset_union_left)
+      (provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset Set.subset_union_left)
+        (Nat.lt_succ_self k) fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
+
 private lemma union_localReflectionOn_Pi1_weakerThan_zero :
     T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 0] T := by
   have h₁ : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T ⪯
@@ -201,13 +213,35 @@ instance ISigma1_union_con_weakerThan_union_localReflection :
 
 instance ISigma1_union_localReflectionOn_Sigma1_weakerThan_union_localReflection :
     𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
-  WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
-    𝗜𝚺₁.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+  union_localReflectionOn_weakerThan_union_localReflection _
 
 instance ISigma1_union_localReflectionOn_Pi4_weakerThan_union_localReflection :
     𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
-  WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
-    𝗜𝚺₁.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+  union_localReflectionOn_weakerThan_union_localReflection _
+
+instance ISigma1_union_localReflectionOn_Sigma1_weakerThan_Pi2 :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₁ :=
+  union_localReflectionOn_Sigma_weakerThan_Pi_succ
+
+instance ISigma0_union_con_weakerThan_union_localReflection :
+    𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪯ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ :=
+  union_con_weakerThan_union_localReflectionOn trivial
+
+instance ISigma0_union_localReflectionOn_Pi1_weakerThan_union_localReflection :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₀ ⪯ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ :=
+  union_localReflectionOn_weakerThan_union_localReflection _
+
+instance ISigma0_union_localReflectionOn_Pi2_weakerThan_union_localReflection :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₀ ⪯ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ :=
+  union_localReflectionOn_weakerThan_union_localReflection _
+
+instance ISigma0_union_localReflectionOn_Pi3_weakerThan_union_localReflection :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗜𝚺₀ ⪯ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ :=
+  union_localReflectionOn_weakerThan_union_localReflection _
+
+instance ISigma0_union_localReflectionOn_Pi4_weakerThan_union_localReflection :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₀ ⪯ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ :=
+  union_localReflectionOn_weakerThan_union_localReflection _
 
 instance ISigma2_strictlyWeakerThan_union_localReflection :
     𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=

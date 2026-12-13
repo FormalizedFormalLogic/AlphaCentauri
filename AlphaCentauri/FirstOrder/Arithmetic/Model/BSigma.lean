@@ -243,6 +243,22 @@ theorem sigmaElementary : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j)
     use ⟨x, hx⟩
     exact hφx
 
+/-- [HP98, Theorem IV.1.33(1)(ii)] -/
+theorem models_ElementaryArithmetic : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
+  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := (definableCut j M).endExtension.models_ISigma0
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · exact this
+  · apply Semantics.ModelsSet.singleton_iff.mpr
+    apply models_expAxiom_iff.mpr
+    rintro ⟨x, c, hc, hxc⟩
+    use ⟨Exp.exp x, Exp.exp c, sigmaDefinableElements.exp_mem hc,
+      Exponential.monotone (exponential_exp x) (exponential_exp c) hxc⟩
+    apply (IsElementary.exponential_iff (ι := (definableCut j M).endExtension.emb)
+      (fun hφ ↦ sigmaElementary ⟨0, Nat.zero_le _, 𝚷,
+        Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩) _ _).mp
+    exact exponential_exp x
+
 variable (a : NonstandardElement M) (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M)
 include a
 

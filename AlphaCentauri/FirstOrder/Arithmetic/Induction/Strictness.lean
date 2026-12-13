@@ -1,12 +1,14 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
+public import AlphaCentauri.FirstOrder.Arithmetic.Collection.FromDeltaInduction
 /-! # Strictness of the fragment hierarchy -/
 
 @[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 
+open FFL.Entailment
 
 /-- `𝗜𝚺 n` is strictly weaker than `𝗕𝚺 (n + 1)`.
 
@@ -37,6 +39,58 @@ theorem BSigma_strictlyWeakerThan_ISigma (n : ℕ) : 𝗕𝚺 (n + 1) ⪱ 𝗜�
     exact definableCut.not_models_ISigma a ha'
       (models_of_subtheory (T := 𝗜𝚺 (n + 1)) (U := 𝗕𝚺 (n + 1)) <|
         definableCut.models_BSigma (j := n) a)
+
+/-- `𝗘𝗔` is strictly weaker than `𝗘𝗔 ∪ 𝗕𝚺₁`.
+
+- [HP98, Theorem IV.1.33]
+-/
+theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_BSigma1 :
+    𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗕𝚺₁ := by
+  obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
+  have : (sigmaDefinableElements 1 M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
+    sigmaDefinableElements.models_ElementaryArithmetic 0
+  constructor
+  · exact WeakerThan.ofSubset Set.subset_union_left
+  · intro h
+    exact sigmaDefinableElements.not_models_BSigma a ha <|
+      models_of_ss (models_of_subtheory (T := 𝗘𝗔 ∪ 𝗕𝚺₁) (U := 𝗘𝗔) this) Set.subset_union_right
+
+/-- `𝗘𝗔 ∪ 𝗕𝚺₁` is strictly weaker than `𝗜𝚺₁`.
+
+- [HP98, Theorem IV.1.33]
+-/
+theorem ElementaryArithmetic_union_BSigma1_strictlyWeakerThan_ISigma1 : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪱ 𝗜𝚺₁ := by
+  obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
+  constructor
+  · apply WeakerThan.ofAxm!
+    rintro φ (hφ | hφ)
+    · exact (inferInstance : 𝗘𝗔 ⪯ 𝗜𝚺₁).pbl (by_axm hφ)
+    · exact (BSigma_weakerThan_ISigma (s := 0)).pbl (by_axm hφ)
+  · intro h
+    have : (definableCut 0 M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁ :=
+      Semantics.ModelsSet.union_iff.mpr
+        ⟨definableCut.models_ElementaryArithmetic, definableCut.models_BSigma a⟩
+    exact definableCut.not_models_ISigma a ha <|
+      models_of_subtheory (T := 𝗜𝚺₁) (U := 𝗘𝗔 ∪ 𝗕𝚺₁) this
+
+/-- `𝗜𝚺₀` is strictly weaker than `𝗜𝚫₁`.
+
+- [HP98, Theorem IV.1.33]
+-/
+theorem ISigma0_strictlyWeakerThan_IDelta1 : 𝗜𝚺₀ ⪱ 𝗜𝚫₁ := by
+  obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
+  have hEA : (sigmaDefinableElements 1 M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
+    sigmaDefinableElements.models_ElementaryArithmetic 0
+  constructor
+  · infer_instance
+  · intro h
+    have : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ := BSigma_one_weakerThan_EA_IDelta_one
+    have : (sigmaDefinableElements 1 M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗜𝚫₁ :=
+      Semantics.ModelsSet.union_iff.mpr
+        ⟨hEA, models_of_subtheory (T := 𝗜𝚫₁) (U := 𝗜𝚺₀) inferInstance⟩
+    exact sigmaDefinableElements.not_models_BSigma a ha <|
+      models_of_ss (models_of_subtheory (T := 𝗘𝗔 ∪ 𝗕𝚺₁) (U := 𝗘𝗔 ∪ 𝗜𝚫₁) this)
+        Set.subset_union_right
 
 
 end FFL.FirstOrder.Arithmetic

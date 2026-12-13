@@ -218,4 +218,20 @@ theorem not_isProvablyTotalFunction_fastGrowingε₀_Peano :
   apply ONote.fastGrowingε₀_not_mem_extendedGrzegorczyk (ONote.omegaTower_NF ONote.nf_one _) hs
   exact ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ n)) 1 hn
 
+/-- Every `𝗣𝗔`-provably total unary function is eventually bounded by `ONote.fastGrowing o` for
+some `o`.
+- [BW87, Theorem 5] -/
+theorem Peano.exists_eventually_le_fastGrowing_of_isProvablyTotalFunction {f : (Fin 1 → ℕ) → ℕ}
+    (h : 𝗣𝗔.IsProvablyTotalFunction f) :
+    ∃ o : ONote, o.NF ∧ ∃ N, ∀ n ≥ N, f ![n] ≤ o.fastGrowing n := by
+  rw [← ArithmeticTheory.mem_provablyTotalFunctions, provablyTotalFunctions_Peano] at h
+  obtain ⟨m, hm⟩ := Set.mem_iUnion.mp h
+  obtain ⟨s, hs⟩ := ONote.exists_fundamentalSequence_omegaTower_eq_inr m
+  obtain ⟨o, ho, -, N, hN⟩ := ONote.exists_eventually_le_fastGrowing_of_mem_extendedGrzegorczyk
+    (ONote.omegaTower_NF ONote.nf_one _) hs
+    (ONote.extendedGrzegorczyk_mono (ONote.omegaTower_monotone 1 (Nat.le_succ m)) 1 hm)
+  use o, ho, N
+  intro n hn
+  exact hN ![n] hn
+
 end FFL.FirstOrder.Arithmetic

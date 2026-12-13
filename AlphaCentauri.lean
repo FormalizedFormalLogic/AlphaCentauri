@@ -94,6 +94,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.PRF
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Vec
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.Superexp
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing.Recursion
@@ -203,6 +204,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Inducti
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Internal
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Iterated
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.LeivantOno
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Superexp
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
 public import AlphaCentauri.FirstOrder.LK.Induction.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing

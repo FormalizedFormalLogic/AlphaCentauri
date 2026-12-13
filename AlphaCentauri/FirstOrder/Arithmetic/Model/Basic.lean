@@ -533,6 +533,12 @@ lemma _root_.FFL.FirstOrder.IsElementary.exponential_iff {ι : S ↪ₛ[ℒₒ�
     ![x, y] (fun _ ↦ x)
   simpa [Matrix.comp_vecCons'', eval_emb, Exponential.defined.df] using this
 
+/-- `Exponential` agrees between a closed cut of a model of `𝗜𝚺₀` and the model. -/
+lemma ClosedCut.exponential_val_iff [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : ClosedCut M)
+    [I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (x y : I.carrier) : Exponential x.val y.val ↔ Exponential x y :=
+  IsElementary.exponential_iff (ι := I.endExtension.emb)
+    (fun hφ e f ↦ (Bounding.bounded_absolute _ hφ e f).symm) x y
+
 end
 
 /-! ## The standard system -/

@@ -351,6 +351,17 @@ lemma endExtension_apply (x : I.carrier) : I.endExtension x = x.val := rfl
 @[simp]
 lemma range_endExtension_emb : Set.range I.endExtension.emb = I.carrier := Subtype.range_coe
 
+variable (M) in
+/-- `M` as a closed cut of itself. -/
+def univ : ClosedCut M where
+  carrier := Set.univ
+  succ_mem _ := Set.mem_univ _
+  mem_of_lt _ _ := Set.mem_univ _
+  zero_mem := Set.mem_univ _
+  one_mem := Set.mem_univ _
+  add_mem _ _ := Set.mem_univ _
+  mul_mem _ _ := Set.mem_univ _
+
 section
 
 variable {N : Type v} [ORingStructure N] (ι : M ↪ₛ[ℒₒᵣ] N)

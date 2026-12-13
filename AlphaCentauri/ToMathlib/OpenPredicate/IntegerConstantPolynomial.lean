@@ -45,6 +45,28 @@ lemma natCast_lt_X (n : ℕ) : (n : IntegerConstantPolynomial K) < X K := by
   rw [← sub_pos, LeadingCoeffOrder.pos_iff]
   simp [IntegerConstantPolynomial.X, ← C_eq_natCast, -map_natCast]
 
+lemma not_mul_self_le_X_and_X_lt (y : IntegerConstantPolynomial K) :
+    ¬(y * y ≤ X K ∧ X K < (y + 1) * (y + 1)) := by
+  rintro ⟨h₁, h₂⟩
+  by_cases hd : (y : K[X]).natDegree = 0
+  · apply h₂.not_ge
+    apply le_of_lt
+    rw [← sub_pos, LeadingCoeffOrder.pos_iff]
+    have hy : ((y + 1) * (y + 1) : IntegerConstantPolynomial K) =
+        (C (((y : K[X]).coeff 0 + 1) * ((y : K[X]).coeff 0 + 1)) : K[X]) := by
+      rw [MulMemClass.coe_mul, AddMemClass.coe_add, OneMemClass.coe_one,
+        eq_C_of_natDegree_eq_zero hd]
+      simp
+    rw [AddSubgroupClass.coe_sub, hy, IntegerConstantPolynomial.X, leadingCoeff_X_sub_C]
+    exact one_pos
+  · apply h₁.not_gt
+    rw [← sub_pos, LeadingCoeffOrder.pos_iff, AddSubgroupClass.coe_sub, MulMemClass.coe_mul,
+      IntegerConstantPolynomial.X, leadingCoeff_sub_of_degree_lt, leadingCoeff_mul]
+    · exact mul_self_pos.mpr (leadingCoeff_ne_zero.mpr (by rintro h; simp [h] at hd))
+    · rw [degree_X, degree_mul, degree_eq_natDegree (by rintro h; simp [h] at hd)]
+      norm_cast
+      omega
+
 lemma exists_eq_mul_add_of_pos (a : IntegerConstantPolynomial K) {n : ℕ} (hn : 0 < n) :
     ∃ q r : IntegerConstantPolynomial K, 0 ≤ r ∧ r < n ∧ a = n * q + r := by
   obtain ⟨m, hm⟩ := mem_iff.mp a.2

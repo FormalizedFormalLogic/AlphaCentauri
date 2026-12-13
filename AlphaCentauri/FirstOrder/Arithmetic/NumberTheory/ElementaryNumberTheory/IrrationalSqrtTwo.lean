@@ -6,9 +6,9 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.LinearCombination
 
 /-!
-# Irrationality of `√2` over `𝗜𝗢𝗽𝗲𝗻`
+# Irrationality of `√2` over `𝗜𝗢𝗽𝗲𝗻` and `𝗜𝚺₀`
 
-The irrationality of `√2` over `𝗜𝗢𝗽𝗲𝗻`.
+The irrationality of `√2` over `𝗜𝗢𝗽𝗲𝗻`, its extension by Bézout's theorem, and `𝗜𝚺₀`.
 
 - [She64]
 - [DAq05]
@@ -88,6 +88,12 @@ lemma false_of_mul_self_eq_two_mul_of_bezout {x y : V} (hbez : V↓[ℒₒᵣ] �
   have h₄ : (1 + t * (2 * a)) % 2 = 0 := mod_eq_zero_iff_dvd.mpr ⟨s * b, by grind⟩
   simp [mod_add_remove_right_of_dvd (b := t * (2 * a)) (m := 2) ⟨t * a, by grind⟩ (by simp)] at h₄
 
+lemma le_two_mul_of_mul_self_eq {x y : V} (h : x * x = 2 * (y * y)) : x ≤ 2 * y := by
+  apply (mul_self_le_mul_self_iff (Arithmetic.zero_le x) (Arithmetic.zero_le (2 * y))).mpr
+  calc x * x = 2 * (y * y) := h
+    _ ≤ 2 * (y * y) + 2 * (y * y) := le_self_add
+    _ = 2 * y * (2 * y) := by ring
+
 /-- `insert bezout 𝗜𝗢𝗽𝗲𝗻` proves the irrationality of `√2`.
 - [DAq05, §2]
 - [Smi92b, Theorem 1.14] -/
@@ -114,6 +120,33 @@ theorem IOpen_strictlyWeakerThan_IOpen_bezout : 𝗜𝗢𝗽𝗲𝗻 ⪱ insert 
   · exact Entailment.WeakerThan.ofSubset (Set.subset_insert _ _)
   · intro h
     exact not_provable_irrationalSqrtTwo_IOpen (h.pbl provable_irrationalSqrtTwo_IOpen_bezout)
+
+theorem provable_irrationalSqrtTwo_ISigma0 : 𝗜𝚺₀ ⊢ irrationalSqrtTwo := by
+  apply complete
+  intro (V : Type) _ _
+  suffices ∀ x y : V, x * x = 2 * (y * y) → y = 0 by
+    simpa [models_iff, irrationalSqrtTwo]
+  intro x y h
+  by_contra hy
+  obtain ⟨b, ⟨hb, a, -, e⟩, hmin⟩ := ISigma0.least_number
+    (P := fun b ↦ 0 < b ∧ ∃ a ≤ 2 * b, a * a = 2 * (b * b)) (by definability) (x := y)
+    ⟨pos_iff_ne_zero.mpr hy, x, le_two_mul_of_mul_self_eq h, h⟩
+  obtain ⟨c, rfl⟩ : 2 ∣ a := (two_prime (V := V)).dvd_of_dvd_pow (n := 2) ⟨b * b, by grind⟩
+  have h₁ : b * b = 2 * (c * c) := by
+    apply mul_left_cancel₀ (two_ne_zero (α := V))
+    grind
+  obtain ⟨d, rfl⟩ : 2 ∣ b := (two_prime (V := V)).dvd_of_dvd_pow (n := 2) ⟨c * c, by grind⟩
+  have h₂ : c * c = 2 * (d * d) := by
+    apply mul_left_cancel₀ (two_ne_zero (α := V))
+    grind
+  have hd : 0 < d := by simpa using hb
+  exact hmin d (lt_two_mul_self hd) ⟨hd, c, le_two_mul_of_mul_self_eq h₂, h₂⟩
+
+/-- `𝗜𝗢𝗽𝗲𝗻` is strictly weaker than `𝗜𝚺₀`.
+- [She64] -/
+theorem IOpen_strictlyWeakerThan_ISigma0 : 𝗜𝗢𝗽𝗲𝗻 ⪱ 𝗜𝚺₀ :=
+  Entailment.StrictlyWeakerThan.of_unprovable_provable not_provable_irrationalSqrtTwo_IOpen
+    provable_irrationalSqrtTwo_ISigma0
 
 end Arithmetic
 

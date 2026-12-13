@@ -58,6 +58,12 @@ theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence →
     · exact T.standardProvability.con_of_localReflection hC
 
 omit [𝗜𝚺₁ ⪯ T] in
+lemma union_localReflectionOn_weakerThan_union_localReflection (C : ArithmeticSentence → Prop) :
+    T ∪ 𝗥𝗳𝗻[C] T ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
+  WeakerThan.ofSubset <| Set.union_subset_union_right T <|
+    T.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+
+omit [𝗜𝚺₁ ⪯ T] in
 lemma provable_uniformReflectionSchema_of_models {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {k : ℕ}
     (φ : ArithmeticSemisentence k)
     (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V↓[ℒₒᵣ] ⊧* U →

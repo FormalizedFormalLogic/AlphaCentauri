@@ -36,12 +36,13 @@ Otherwise the bump is red and it is yours to repair:
    local copy, use Foundation's, and adapt every call site, leaving no wrapper behind.
 4. A bump that compiles is not yet repaired. Foundation's diff over the linked range also changes
    what a result here should be stated with, so read it for more than the compiler's complaints:
-   new or refactored definitions, abbreviations (for example `IsProvablyTotalFunction₁`/`₂`),
-   lemmas, notations, and instances that make a statement or a proof here shorter or more direct.
+   new or refactored definitions and their renamings, abbreviations and arity-specialised variants
+   (for example `IsProvablyTotalFunction₁`/`₂` and `isProvablyTotalFunction₁_of_primrec`), lemmas,
+   notations, simplified hypotheses, and instances that make a statement or a proof here shorter or more direct.
    Rewrite the declarations and proofs in this repository to use them in the same pull request —
    restate a theorem with Foundation's new definition, replace a hand-rolled argument by Foundation's
    lemma, drop what Foundation now covers — as for "No compatibility layer": no wrapper, no alias,
-   rename every use. Search the files you touched, and the files that mention the names Foundation
+   rename every use. Go through every Foundation file the diff touches; search the files you touched, and the files that mention the names Foundation
    changed, for such opportunities before pushing.
 5. Verify as for any pull request: `lake build`, `just mk-all`, `just no-sorry`, `just axiom-audit`.
 6. Commit and push to the same branch. **Never force-push** — the workflow adds commits on top of

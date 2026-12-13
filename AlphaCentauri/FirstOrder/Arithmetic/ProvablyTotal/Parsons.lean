@@ -49,18 +49,18 @@ lemma prenexBlock_embSubsts_exs (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val
 free variables `&0 … &(k-1)`.
 
 - [Bus98A, Section 3.1.3] -/
-theorem nonempty_anchored_instance_of_provable_totality (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
+theorem nonempty_anchored_instance_of_provable_totality (h : 𝗜𝚺₁ ⊢ totality φ) :
     ⊢ᴸᴷᴵ[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1,
       fun ψ ↦ ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 ψ ∨ ℬ[<, ℒₒᵣ].PrenexBlock 𝚷 ψ]
       ⦃Rew.embSubsts (fun i : Fin k ↦ (&i : ArithmeticTerm ℕ)) ▹ (∃¹ φ.val)⦄ := by
   obtain ⟨Δ, hΔ, ⟨d⟩⟩ := Theory.Proof.provable_iff.mp h
   have dcut : ⊢ᴸᴷ¹ ⦃Rew.embSubsts (fun i : Fin k ↦ (&i : ArithmeticTerm ℕ)) ▹ (∃¹ φ.val)⦄
       + ∼LK.Sequent.embed Δ :=
-    (cut (φ := (isProvablyTotal φ : ArithmeticProposition)) (Γ := ∼LK.Sequent.embed Δ)
+    (cut (φ := (totality φ : ArithmeticProposition)) (Γ := ∼LK.Sequent.embed Δ)
       (Δ := ⦃Rew.embSubsts (fun i : Fin k ↦ (&i : ArithmeticTerm ℕ)) ▹ (∃¹ φ.val)⦄)
       (d.cast (by simp [add_comm]))
       ((specializeMany (∃¹ φ.val) fun i ↦ &i).cast
-        (by simp [isProvablyTotal, add_comm]))).cast (by simp [add_comm])
+        (by simp [totality, add_comm]))).cast (by simp [add_comm])
   exact nonempty_anchored_of_derivation
     (fun _ hη _ ↦ .inl (Bounding.PrenexBlock.rew _ hη.prenexBlock))
     (fun τ hτ ↦ .inr (Bounding.PrenexBlock.rew _ (PeanoMinus.prenexBlock τ hτ))) hΔ dcut
@@ -108,7 +108,7 @@ private lemma evalBound_graph {v : Fin k → ℕ} {y b : ℕ} :
 
 - [Bus98A, Section 3.1.3] -/
 private lemma exists_primrec_bound (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
-    (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
+    (h : 𝗜𝚺₁ ⊢ totality φ) :
     ∃ g : List ℕ → ℕ → ℕ, Primrec₂ g ∧ ∀ v : Fin k → ℕ,
       ∃ y < g (List.ofFn v) 0, EvalBound (y :> v) Empty.elim (g (List.ofFn v) 0) φ.val := by
   obtain ⟨d, hd⟩ := Classical.choice (nonempty_anchored_instance_of_provable_totality h)
@@ -127,7 +127,7 @@ formula, whose totality `𝗜𝚺₁` proves, is primitive recursive.
 - [Bus98A, Theorem 3.1.1]
 - [HP98, Corollary IV.3.7] -/
 theorem primrec_of_isProvablyTotal (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
-    (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ) (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
+    (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ) (h : 𝗜𝚺₁ ⊢ totality φ) :
     Primrec fun v : List.Vector ℕ k ↦ f v.get := by
   classical
   obtain ⟨g, hg, hgb⟩ := exists_primrec_bound hφ h
@@ -159,7 +159,7 @@ theorem primrec_of_isProvablyTotal (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.
 - [Bus98A, Theorem 3.1.1]
 - [HP98, Corollary IV.3.7] -/
 theorem primrec'_of_isProvablyTotal (hφ : ℬ[<, ℒₒᵣ].PrenexBlock 𝚺 φ.val)
-    (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ) (h : 𝗜𝚺₁ ⊢ isProvablyTotal φ) :
+    (hf : Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f φ) (h : 𝗜𝚺₁ ⊢ totality φ) :
     Nat.Primrec' fun v : List.Vector ℕ k ↦ f v.get :=
   Nat.Primrec'.prim_iff.mpr (primrec_of_isProvablyTotal hφ hf h)
 
@@ -184,20 +184,21 @@ theorem exists_prenexHierarchy_isProvablyTotal {k : ℕ} {f : (Fin k → ℕ) �
     (h : 𝗜𝚺₁.IsProvablyTotalFunction f) :
     ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty (k + 1),
       Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f (.mkSigma φ.val φ.val_hierarchy) ∧
-        𝗜𝚺₁ ⊢ isProvablyTotal (.mkSigma φ.val φ.val_hierarchy) := by
+        𝗜𝚺₁ ⊢ totality (.mkSigma φ.val φ.val_hierarchy) := by
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
-  obtain ⟨φ, hf, h⟩ := isProvablyTotalFunction_iff.mp h
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁ := eq_weakerThan_of_ISigma (s := 1)
+  obtain ⟨φ, hφ⟩ := h
   obtain ⟨ψ, hprov⟩ := exists_prenex_of_hierarchy 𝗜𝚺₁ φ.sigma_prop
   have heval : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁],
       ∀ v : Fin (k + 1) → V, φ.val.Evalb v ↔ ψ.val.Evalb v := fun V _ _ ↦
     models_allClosure_iff_evalb.mp (consequence_iff'.mp (Theory.Proof.sound hprov) V)
   use ψ
   constructor
-  · exact .mk fun v ↦ (heval ℕ v).symm.trans hf.iff
+  · exact .mk fun v ↦ (heval ℕ v).symm.trans hφ.defined.iff
   · exact Arithmetic.complete _ _ fun (V : Type) _ _ ↦
-      (models_isProvablyTotal _).mpr fun v ↦
+      (models_totality _).mpr fun v ↦
         have ⟨y, hy⟩ :=
-          (models_isProvablyTotal φ).mp (consequence_iff'.mp (Theory.Proof.sound h) V) v
+          (models_totality φ).mp (consequence_iff'.mp (Theory.Proof.sound hφ.provable_totality) V) v
         ⟨y, (heval V (y :> v)).mp hy⟩
 
 end
@@ -246,7 +247,7 @@ alias parsons_primrec := primrec_iff_isProvablyTotalFunction
 /-- The Ackermann function is not `𝗜𝚺₁`-provably total.
 - [HP98, Corollary IV.3.7] -/
 theorem not_isProvablyTotalFunction_ackermann :
-    ¬𝗜𝚺₁.IsProvablyTotalFunction (fun v : Fin 2 → ℕ ↦ _root_.ack (v 0) (v 1)) := by
+    ¬𝗜𝚺₁.IsProvablyTotalFunction₂ _root_.ack := by
   intro h
   have hp : Primrec fun w : List.Vector ℕ 2 ↦ _root_.ack (w.get 0) (w.get 1) :=
     Nat.Primrec'.prim_iff.mp ((primrec'_iff_isProvablyTotalFunction _).mpr (by simpa using h))

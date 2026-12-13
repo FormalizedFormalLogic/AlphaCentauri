@@ -48,6 +48,15 @@ lemma provable_localReflectionOn_prenexHierarchy_of_lt (hTS : T ⪯ S) (hs : s <
       simpa using provable_iff_of_models_iff.{0} (T := T) (n := 0) fun V _ _ e ↦ by
         simpa [models_iff] using H.2 V e Empty.elim⟩
 
+lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma {k : ℕ} [𝗕𝚺k ⪯ T]
+    (hTS : T ⪯ S) (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ k] T) :
+    S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ k] T := by
+  apply provable_localReflectionOn_of_provable_iff hTS h
+  intro σ hσ
+  obtain ⟨σ', hσ', e⟩ := exists_prenexHierarchy_of_hierarchy T hσ
+  use σ', hσ'
+  simpa using e
+
 omit [𝗜𝚺₁ ⪯ T] in
 /-- Local reflection for a class of sentences containing `⊥` proves the consistency of `T`. -/
 theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence → Prop} (hC : C ⊥) :

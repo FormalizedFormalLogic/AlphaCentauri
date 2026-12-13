@@ -107,34 +107,34 @@ end iteratedExponentialCut
 variable {k : ℕ}
 
 /-- The counterexample to the bound below the `j`-th iterate of `x ↦ 2 ^ x` at `d`: every
-`x i ≤ d`, the iterate exists, and `φ(y, x⃗)` fails below it. -/
-private def boundCounterexample (φ : ArithmeticSemisentence (k + 1)) (j : ℕ) :
+`x i ≤ d`, the iterate exists, and `θ(y, x⃗)` fails below it. -/
+private def boundCounterexample (θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (j : ℕ) :
     ArithmeticSemisentence (k + 1) :=
   “d. (⋀ i, #((i : Fin k).succ) ≤ d) ∧
-    ∃ z, !(iteratedExponentialDef j) d z ∧ ∀ y < z, ¬!φ y ⋯”
+    ∃ z, !(iteratedExponentialDef j) d z ∧ ∀ y < z, ¬!θ.val y ⋯”
 
-private lemma evalb_boundCounterexample {φ : ArithmeticSemisentence (k + 1)} {j : ℕ}
+private lemma evalb_boundCounterexample {θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)} {j : ℕ}
     {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (v : Fin (k + 1) → M) :
-    (boundCounterexample φ j).Evalb v ↔ (∀ i : Fin k, v i.succ ≤ v 0) ∧
-      ∃ z, IteratedExponential j (v 0) z ∧ ∀ y < z, ¬φ.Evalb (y :> fun i ↦ v i.succ) := by
+    (boundCounterexample θ j).Evalb v ↔ (∀ i : Fin k, v i.succ ≤ v 0) ∧
+      ∃ z, IteratedExponential j (v 0) z ∧ ∀ y < z, ¬θ.val.Evalb (y :> fun i ↦ v i.succ) := by
   simp [boundCounterexample, (IteratedExponential.defined j).iff, Matrix.comp_vecCons'']
   simp [Function.comp_def]
 
-/-- If `𝗘𝗔` proves `∀ x⃗, ∃ y, φ(y, x⃗)` with `φ` bounded, then for some `m`, in every model of
-`𝗜𝚺₀`, a witness `y` exists below the `m`-th iterate of `x ↦ 2 ^ x` at any bound `u` of `x⃗` at
-which that iterate exists.
+/-- If `𝗘𝗔` proves `∀ x⃗, ∃ y, θ(y, x⃗)`, then for some `m`, in every model of `𝗜𝚺₀`, a witness
+`y` exists below the `m`-th iterate of `x ↦ 2 ^ x` at any bound `u` of `x⃗` at which that iterate
+exists.
 - [HP98, Lemma V.5.25] -/
 theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
-    (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Closure φ) (h : 𝗘𝗔 ⊢ ∀¹* ∃¹ φ) :
+    (θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (h : 𝗘𝗔 ⊢ ∀¹* ∃¹ θ.val) :
     ∃ m : ℕ, ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (x : Fin k → M) (u z : M),
-      (∀ i, x i ≤ u) → IteratedExponential m u z → ∃ y < z, φ.Evalb (y :> x) := by
+      (∀ i, x i ≤ u) → IteratedExponential m u z → ∃ y < z, θ.val.Evalb (y :> x) := by
   by_contra! hcon
   -- In the language with `k + 1` new constants `d, c₀, …`, the `n`-th theory is `𝗜𝚺₀` plus the
   -- counterexamples below the first `n` iterates at `d`.
   set Tn : ℕ → Theory (Language.oringConst (k + 1)) := fun n ↦
     𝗘𝗤 _
     ∪ Semiformula.lMap (Language.Hom.add₁ ℒₒᵣ _) '' 𝗜𝚺₀
-    ∪ (fun j ↦ lift (boundCounterexample φ j)) '' {j | j < n}
+    ∪ (fun j ↦ lift (boundCounterexample θ j)) '' {j | j < n}
   have : Cumulative Tn := by
     intro n
     apply Set.union_subset_union_right
@@ -144,7 +144,7 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
   -- A counterexample for `n` is one for every smaller height, so each `Tn n` is satisfiable.
   have sat : Satisfiable (⋃ n, Tn n) := Compact.satisfiable_iUnion ‹_› <| by
     intro n
-    obtain ⟨M, _, _, x, u, z, hxu, hz, hφz⟩ := hcon n
+    obtain ⟨M, _, _, x, u, z, hxu, hz, hθz⟩ := hcon n
     use strucOfTuple M (u :> x)
     apply modelsSet_iff.mpr
     rintro σ ((hσ | hσ) | ⟨j, hj, rfl⟩)
@@ -157,7 +157,7 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
       · simpa using hxu
       · use z', hz'
         intro y hy
-        simpa using hφz y (lt_of_lt_of_le hy hz'z)
+        simpa using hθz y (lt_of_lt_of_le hy hz'z)
   have : 𝗘𝗤 (Language.oringConst (k + 1)) ⪯ ⋃ n, Tn n := WeakerThan.ofSubset
     <| Set.subset_iUnion_of_subset 0
     <| Set.subset_union_of_subset_left Set.subset_union_left _
@@ -167,7 +167,7 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
   set d := cstVal sat 0
   set c : Fin k → ModelOfSatEq sat := fun i ↦ cstVal sat i.succ
   have hcounter (j : ℕ) : (∀ i, c i ≤ d) ∧
-      ∃ z, IteratedExponential j d z ∧ ∀ y < z, ¬φ.Evalb (y :> c) := by
+      ∃ z, IteratedExponential j d z ∧ ∀ y < z, ¬θ.val.Evalb (y :> c) := by
     have := (models_lift_iff sat _).mp <| modelsSet_iff.mp (ModelOfSatEq.models sat)
       <| Set.mem_iUnion_of_mem (j + 1) <| Set.mem_union_right _ ⟨j, Nat.lt_succ_self j, rfl⟩
     exact evalb_boundCounterexample _ |>.mp this
@@ -175,7 +175,7 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
     obtain ⟨z, hz, -⟩ := (hcounter j).2
     use z
   -- The elements below the iterates at `d` form a model of `𝗘𝗔` containing `c⃗`, where a
-  -- witness exists; `φ` being bounded, it is also a witness in the whole model.
+  -- witness exists; `θ` being bounded, it is also a witness in the whole model.
   set K := iteratedExponentialCut d hd
   have : K.carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := iteratedExponentialCut.models_ElementaryArithmetic hd
   obtain ⟨y₁, hy₁, hdy₁⟩ : ∃ y, IteratedExponential 1 d y ∧ d < y := by
@@ -183,16 +183,16 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic
     obtain ⟨z, -, hz, he⟩ := id hy
     use y, hy
     exact IteratedExponential.zero_iff.mp hz ▸ he.lt
-  have hwit : ∀ w : Fin k → K.carrier, ∃ b, φ.Evalb (b :> w) := by
+  have hwit : ∀ w : Fin k → K.carrier, ∃ b, θ.val.Evalb (b :> w) := by
     simpa [models_iff, eval_allClosure] using models_of_provable this h
   obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, 1, y₁, hy₁, lt_of_le_of_lt ((hcounter 0).1 i) hdy₁⟩
-  have hbM : φ.Evalb ((b : ModelOfSatEq sat) :> c) := by
-    have := (Bounding.bounded_absolute K.endExtension.emb hφ _ Empty.elim).mp hb
+  have hbM : θ.val.Evalb ((b : ModelOfSatEq sat) :> c) := by
+    have := (Bounding.bounded_absolute K.endExtension.emb θ.bounded _ Empty.elim).mp hb
     simp only [Matrix.comp_vecCons'', Empty.eq_elim] at this
     exact this
   obtain ⟨j, y, hy, hby⟩ := b.2
-  obtain ⟨z, hz, hφz⟩ := (hcounter j).2
+  obtain ⟨z, hz, hθz⟩ := (hcounter j).2
   obtain rfl := hy.uniq hz
-  exact hφz b hby hbM
+  exact hθz b hby hbM
 
 end FFL.FirstOrder.Arithmetic

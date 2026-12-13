@@ -1496,37 +1496,37 @@ lemma IsProper.cases (h : IsProper p) :
   rcases hl with (⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ |
     ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, -⟩)
-  · left
+  · disj 1
     use π₁ D, π₁ (π₂ D), π₁ (π₂ (π₂ D)), π₁ (π₂ (π₂ (π₂ D))), π₂ (π₂ (π₂ (π₂ D)))
     simp [embedding]
-  · right; left
+  · disj 2
     use π₁ D, π₂ D
     simp [axiomLeaf]
-  · right; right; left
+  · disj 3
     use π₁ D, π₂ D, l
     simp [accumulation]
-  · right; right; right; left
+  · disj 4
     use π₁ D, π₂ D, l, r
     simp [cut]
-  · right; right; right; right; left
+  · disj 5
     use π₁ D, π₂ D, l
     simp [inversionAll]
-  · right; right; right; right; right; left
+  · disj 6
     use π₁ D, π₂ D, l
     simp [inversionAnd]
-  · right; right; right; right; right; right; left
+  · disj 7
     use D, l
     simp [inversionOr]
-  · right; right; right; right; right; right; right; left
+  · disj 8
     use π₁ D, π₂ D, l, r
     simp [reduction]
-  · right; right; right; right; right; right; right; right; left
+  · disj 9
     use l
     simp [cutEliminationZero]
-  · right; right; right; right; right; right; right; right; right; left
+  · disj 10
     use l
     simp [cutElimination]
-  · right; right; right; right; right; right; right; right; right; right
+  · disj 11
     use π₁ D, π₂ D, l
     simp [inductionRule]
 

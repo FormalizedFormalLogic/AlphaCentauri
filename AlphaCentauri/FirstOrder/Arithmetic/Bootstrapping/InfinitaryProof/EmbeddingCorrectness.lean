@@ -244,8 +244,8 @@ lemma IsInductionEntry.succ {φ m Z j w : V} (hy : IsInductionEntry c X ⟪φ, m
 
 /-! ## End-sequents of embeddings -/
 
-lemma natNotMem_mem_embeddingEndSequent (d M e X : V) :
-    natNotMem M ∈ embeddingEndSequent d M e X :=
+@[simp]
+lemma natNotMem_mem_embeddingEndSequent : natNotMem M ∈ embeddingEndSequent d M e X :=
   mem_embeddingEndSequent_iff.mpr (Or.inl rfl)
 
 lemma embeddedFormula_mem_embeddingEndSequent (hp : p ∈ fstIdx d) :
@@ -287,6 +287,10 @@ lemma IsEmbeddingCondition.of_lt (h : IsEmbeddingCondition d M e X c)
 lemma IsEmbeddingCondition.isSemitermVec (h : IsEmbeddingCondition d M e X c) :
     IsSemitermVec ℒₒᵣ (len e) 0 e :=
   isSemitermVec_of_eq_numeral fun i hi ↦ (h.2.2.2.1 i hi).imp fun _ h ↦ h.2
+
+lemma IsEmbeddingCondition.isSemiformula_fvSubst (h : IsEmbeddingCondition d M e X c)
+    (hp : IsSemiformula ℒₒᵣ 1 p) : IsSemiformula ℒₒᵣ 1 (fvSubst ℒₒᵣ e p) :=
+  hp.fvSubst (h.isSemitermVec.weaken (zero_le (a := 1)))
 
 lemma IsEmbeddingCondition.termShift_nth (h : IsEmbeddingCondition d M e X c) (hi : i < len e) :
     termShift ℒₒᵣ e.[i] = e.[i] := by
@@ -392,6 +396,25 @@ lemma isLocallyCorrectAt_embedding_of_inflate {e' X' : V}
   exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
     (by rwa [lastRule_embedding]) hstep, hE⟩
 
+/-- An embedding whose last rule is `RuleTag.accumulation 0` is locally correct at `n` when it is
+cut correct and accumulation correct at `n`, its step-down argument shows the ordinal tag below
+`addTerm (ordinalTag (premise _ n)) 0 1`, and the `0`-th immediate subproof has an end-sequent
+included in its own. -/
+lemma isLocallyCorrectAt_embedding_of_lastRule_accumulation
+    (hrule : embeddingRule ⟪d, M, e, X, c⟫ = RuleTag.accumulation 0)
+    (hcut : IsCutCorrectAt (embedding d M e X c) n)
+    (hacc : IsAccumulationCorrectAt (embedding d M e X c) n)
+    (hstep : Shows (lastStep (embedding d M e X c))
+      (addTerm (ordinalTag (premise (embedding d M e X c) n)) 0 1) (stepBase (embedding d M e X c))
+      (ordinalTag (embedding d M e X c)))
+    (hE : endSequent (premise (embedding d M e X c) 0) ⊆ endSequent (embedding d M e X c)) :
+    IsLocallyCorrectAt (embedding d M e X c) n := by
+  have hr : embeddingRule ⟪d, M, e, X, c⟫ ≠ RuleTag.axiomLeaf := by
+    simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
+  exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
+    (by rw [lastRule_embedding, hrule]; simp [RuleTag.accumulation]) hstep,
+    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule]) hE n⟩
+
 /-- An embedding whose last rule is `RuleTag.accumulation 0` with the step-down argument
 `levelStep 0`, and whose immediate subproofs are an embedding of a smaller derivation with a smaller
 end-sequent raised to `premiseOrdinal d c`, is locally correct. -/
@@ -443,7 +466,7 @@ lemma isLocallyCorrectAt_embedding_andIntro
       embeddingEndSequent d' M e X ⊆
         insert (nf (fvSubst ℒₒᵣ e r)) (embeddingEndSequent (andIntro s p q dp dq) M e X) := by
     apply embeddingEndSequent_subset (d := andIntro s p q dp dq) (M := M) (e := e) (X := X)
-      (fun _ h ↦ h) (by simp [natNotMem_mem_embeddingEndSequent]) (fun _ h ↦ by simp [h])
+      (fun _ h ↦ h) (by simp) (fun _ h ↦ by simp [h])
     intro x hx _
     rw [hd'] at hx
     rcases mem_bitInsert_iff.mp hx with rfl | hx
@@ -502,7 +525,7 @@ lemma isLocallyCorrectAt_embedding_orIntro
   have hsub : embeddingEndSequent d' M e X ⊆ insert (nf (fvSubst ℒₒᵣ e p))
       (insert (nf (fvSubst ℒₒᵣ e q)) (embeddingEndSequent (orIntro s p q d') M e X)) := by
     apply embeddingEndSequent_subset (d := orIntro s p q d') (M := M) (e := e) (X := X)
-      (fun _ h ↦ h) (by simp [natNotMem_mem_embeddingEndSequent]) (fun _ h ↦ by simp [h])
+      (fun _ h ↦ h) (by simp) (fun _ h ↦ by simp [h])
     intro x hx _
     rw [hd'.1] at hx
     rcases mem_bitInsert_iff.mp hx with rfl | hx
@@ -537,7 +560,7 @@ lemma isLocallyCorrectAt_embedding_wkRule (hs' : fstIdx d' ⊆ s) (n : V) :
   apply isLocallyCorrectAt_embedding_of_accumulation (d' := d') (M' := M) (e' := e) (X' := X) hrule
     (by simp [embeddingStep, hA, lastInference])
     (by simp [embeddingPremise, lastInference, inflatedPremise, premiseLevel, embedWith]) (by simp)
-  apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+  apply embeddingEndSequent_subset (fun _ h ↦ h) natNotMem_mem_embeddingEndSequent
     (fun _ h ↦ h)
   intro x hx _
   left
@@ -582,13 +605,25 @@ lemma isLocallyCorrectAt_embedding_shiftRule (h : IsEmbeddingCondition (shiftRul
     hrule
     (by simp [embeddingStep, hA, lastInference])
     (by simp [embeddingPremise, lastInference, shiftPremise, premiseLevel]) (by simp)
-  apply embeddingEndSequent_subset (fun _ h ↦ h) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+  apply embeddingEndSequent_subset (fun _ h ↦ h) natNotMem_mem_embeddingEndSequent
     (fun _ h ↦ h)
   intro r hr _
   left
   exact ⟨shift ℒₒᵣ r, hsh hr, by rw [heq hr]⟩
 
 /-! ## Derivations of membership in `N` -/
+
+private lemma ne_zero_of_isUTerm (ht : IsUTerm ℒₒᵣ t) : t ≠ 0 := by
+  rcases ht.case with ⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, -, -, rfl⟩ <;> simp [qqBvar, qqFvar, qqFunc]
+
+private lemma isUTerm_arguments (ht : IsUTerm ℒₒᵣ t)
+    (hs : t = sumOfArguments t ∨ t = productOfArguments t) :
+    IsUTerm ℒₒᵣ (argument 0 t) ∧ IsUTerm ℒₒᵣ (argument 1 t) := by
+  rcases hs with h | h
+  · rw [h, sumOfArguments] at ht
+    simpa [Arithmetic.qqAdd] using ht
+  · rw [h, productOfArguments] at ht
+    simpa [Arithmetic.qqMul] using ht
 
 lemma endSequent_natMemCuts_subset
     (ha : endSequent a ⊆ insert (natMem (argumentValue x 0)) {natNotMem M})
@@ -597,15 +632,9 @@ lemma endSequent_natMemCuts_subset
   intro φ hφ
   simp only [natMemCuts, endSequent_cut, endSequent_axiomLeaf, endSequent_inflate, mem_cup_iff,
     mem_bitRemove_iff, complement_natMem] at hφ
-  rcases hφ with ⟨h₁, ⟨h₀, hφ⟩ | ⟨h₀, hφ⟩⟩ | ⟨h₁, hφ⟩
-  · simp [h₀, h₁] at hφ
-    simp [hφ]
-  · rcases mem_bitInsert_iff.mp (ha hφ) with rfl | hφ'
-    · exact absurd rfl h₀
-    · simp [mem_singleton_iff.mp hφ']
-  · rcases mem_bitInsert_iff.mp (hb hφ) with rfl | hφ'
-    · exact absurd rfl h₁
-    · simp [mem_singleton_iff.mp hφ']
+  have h₁ := @ha φ
+  have h₂ := @hb φ
+  grind [mem_bitInsert_iff, mem_singleton_iff]
 
 /-- The derivation `natMemDerivation e M t` of `termValue e t ∈ N` for a term `t` has an end-sequent
 included in `{termValue e t ∈ N, M ∉ N}`, and cut rank and accumulation rank `0`. -/
@@ -615,8 +644,7 @@ lemma natMemDerivation_spec (he : IsUTermVec ℒₒᵣ (len e) e) (ht : IsUTerm 
   induction t using ISigma1.sigma1_order_induction
   · definability
   case ind t ih =>
-  have ht0 : t ≠ 0 := by
-    rcases ht.case with ⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, -, -, rfl⟩ <;> simp [qqBvar, qqFvar, qqFunc]
+  have ht0 := ne_zero_of_isUTerm ht
   have hx (i : V) : argumentValue ⟪t, e, M⟫ i = termValue e (argument i t) := by
     simp [argumentValue]
   have hcuts {w : V} (hargs : IsUTerm ℒₒᵣ (argument 0 t) ∧ IsUTerm ℒₒᵣ (argument 1 t))
@@ -637,15 +665,11 @@ lemma natMemDerivation_spec (he : IsUTermVec ℒₒᵣ (len e) e) (ht : IsUTerm 
   rw [natMemDerivation_eq (argument_lt ht0 0) (argument_lt ht0 1), natMemDerivationStep]
   simp only [pi₁_pair]
   split_ifs with hs hp
-  · have hargs : IsUTerm ℒₒᵣ (argument 0 t) ∧ IsUTerm ℒₒᵣ (argument 1 t) := by
-      rw [hs, sumOfArguments] at ht
-      simpa [Arithmetic.qqAdd] using ht
+  · have hargs := isUTerm_arguments ht (Or.inl hs)
     apply hcuts hargs
     rw [hx, hx, ← termValue_qqAdd he hargs.1 hargs.2]
     exact congrArg _ hs.symm
-  · have hargs : IsUTerm ℒₒᵣ (argument 0 t) ∧ IsUTerm ℒₒᵣ (argument 1 t) := by
-      rw [hp, productOfArguments] at ht
-      simpa [Arithmetic.qqMul] using ht
+  · have hargs := isUTerm_arguments ht (Or.inr hp)
     apply hcuts hargs
     rw [hx, hx, ← termValue_qqMul he hargs.1 hargs.2]
     exact congrArg _ hp.symm
@@ -656,8 +680,7 @@ lemma ordinalTag_natMemDerivation (ht : IsUTerm ℒₒᵣ t) :
   induction t using ISigma1.sigma1_order_induction
   · definability
   case ind t ih =>
-  have ht0 : t ≠ 0 := by
-    rcases ht.case with ⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, -, -, rfl⟩ <;> simp [qqBvar, qqFvar, qqFunc]
+  have ht0 := ne_zero_of_isUTerm ht
   have h₂ : 2 * t + 1 + 1 = 2 * t + 2 := by rw [add_assoc, one_add_one_eq_two]
   rw [natMemDerivation_eq (argument_lt ht0 0) (argument_lt ht0 1), natMemDerivationStep]
   split_ifs <;>
@@ -672,7 +695,19 @@ lemma universalFormula_allIntro (h : IsEmbeddingCondition (allIntro s p d') M e 
   have hev := h.isSemitermVec
   have hpf := h.isSemiformula_allIntro hp
   simp [universalFormula, closedFormula, fvSubst_all hpf.isUFormula,
-    nf_all (hpf.fvSubst (hev.weaken (zero_le (a := 1)))).isUFormula]
+    nf_all (h.isSemiformula_fvSubst hpf).isUFormula]
+
+lemma IsEmbeddingCondition.universalFormula_mem (h : IsEmbeddingCondition (allIntro s p d') M e X c)
+    (hp : ^∀ p ∈ s) :
+    universalFormula ⟪allIntro s p d', M, e, X, c⟫ ∈
+      embeddingEndSequent (allIntro s p d') M e X := by
+  have hev := h.isSemitermVec
+  have hpf := h.isSemiformula_allIntro hp
+  have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
+    (d := allIntro s p d') (p := ^∀ p) (by simpa using hp)
+  rwa [embeddedFormula, fvSubst_all hpf.isUFormula,
+    nf_all (h.isSemiformula_fvSubst hpf).isUFormula,
+    hide_of_ne_exs h.2.2.2.2.2 (by simp [qqAll, qqExs]), ← universalFormula_allIntro h hp] at this
 
 lemma IsEmbeddingCondition.allIntro_instance (h : IsEmbeddingCondition (allIntro s p d') M e X c)
     (hd' : CutFreeDerivationOf (∅ : Theory ℒₒᵣ) d' (insert (free ℒₒᵣ p) (setShift ℒₒᵣ s)))
@@ -711,7 +746,7 @@ lemma embeddingEndSequent_allIntro_instance_subset
       (fvSubst ℒₒᵣ e p)) n) (embeddingEndSequent (allIntro s p d') M e X)) := by
     rcases le_total M n with h | h
     · simp [max_eq_right h]
-    · simp [max_eq_left h, natNotMem_mem_embeddingEndSequent]
+    · simp [max_eq_left h]
   apply embeddingEndSequent_subset (d := allIntro s p d') (M := M) (e := e) (X := X)
     (fun _ h ↦ h) hM' (fun _ h ↦ by simp [h])
   intro r hr _
@@ -746,15 +781,8 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
       inflate (premiseOrdinal (allIntro s p d') c)
         (embedding d' (max M n) (numeral n ∷ e) X c) := by
     simp [embeddingPremise, lastInference, universalPremise, hb, universalInstance, premiseLevel]
-  have hmem : universalFormula ⟪allIntro s p d', M, e, X, c⟫ ∈
-      embeddingEndSequent (allIntro s p d') M e X := by
-    have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
-      (d := allIntro s p d') (p := ^∀ p) (by simpa using hp)
-    rwa [embeddedFormula, fvSubst_all hpf.isUFormula,
-      nf_all (hpf.fvSubst (hev.weaken (zero_le (a := 1)))).isUFormula,
-      hide_of_ne_exs h.2.2.2.2.2 (by simp [qqAll, qqExs]), ← universalFormula_allIntro h hp] at this
   have hnb : ¬IsBounded (universalFormula ⟪allIntro s p d', M, e, X, c⟫) := by
-    have hpe := hpf.fvSubst (hev.weaken (zero_le (a := 1)))
+    have hpe := h.isSemiformula_fvSubst hpf
     rw [universalFormula_allIntro h hp, ← nf_all hpe.isUFormula, ← fvSubst_all hpf.isUFormula]
     intro hb'
     apply hb
@@ -766,7 +794,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_not_isBounded
   have hE : IsEndCorrectAt (embedding (allIntro s p d') M e X c) n :=
     isEndCorrectAt_of_lastRule_eq_universal (by rw [lastRule_embedding, hrule])
       (by rw [universalFormula_allIntro h hp]; exact ⟨_, lt_forall _, rfl⟩) hnb
-      (by simpa using hmem) (by
+      (by simpa using h.universalFormula_mem hp) (by
         simpa [premise_embedding hr, hpre] using
           embeddingEndSequent_allIntro_instance_subset h hp hd' n)
   exact isLocallyCorrectAt_embedding_of_inflate hr (by simp [hrule])
@@ -840,7 +868,7 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
       _ ≤ M := h.2.2.1
       _ ≤ natBound (endSequent (embedding (allIntro s p d') M e X c)) := by
           rw [endSequent_embedding]
-          exact le_natBound (natNotMem_mem_embeddingEndSequent _ _ _ _)
+          exact le_natBound natNotMem_mem_embeddingEndSequent
       _ ≤ stepBase (embedding (allIntro s p d') M e X c) := natBound_le_stepBase _
   have hstepD : embeddingStep D = levelStep 2 D := by
     simp [D, embeddingStep, hA, lastInference, hb]
@@ -851,28 +879,16 @@ lemma isLocallyCorrectAt_embedding_allIntro_of_isBounded
     rw [hpre, hbup, ordinalTag_cut, ordinalTag_cut, hα, addTerm_addTerm, addTerm_addTerm,
       show (1 : V) + (1 + 1) = 2 + 1 by norm_num]
     exact shows_lastStep_embedding hstepD le_rfl h₂
-  have hE : IsEndCorrectAt (embedding (allIntro s p d') M e X c) n := by
-    apply isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
+  have hE : endSequent (premise (embedding (allIntro s p d') M e X c) 0) ⊆
+      endSequent (embedding (allIntro s p d') M e X c) := by
     rw [hpre, hbup, hcnm, endSequent_embedding]
     intro φ hφ
     simp only [endSequent_cut, endSequent_inflate, endSequent_axiomLeaf, endSequent_embedding,
       mem_cup_iff, mem_bitRemove_iff, complement_natMem, hcc] at hφ
-    rcases hφ with ⟨hφm, ⟨hφA, hφ⟩ | ⟨hφC, hφ⟩⟩ | ⟨hφm, ⟨hφv, hφ⟩ | ⟨hφv, hφ⟩⟩
-    · rcases mem_bitInsert_iff.mp (hsub hφ) with rfl | hφ
-      · exact absurd rfl hφm
-      rcases mem_bitInsert_iff.mp hφ with rfl | hφ
-      · exact absurd rfl hφA
-      · exact hφ
-    · exact absurd (mem_singleton_iff.mp hφ) hφC
-    · rcases mem_bitInsert_iff.mp hφ with rfl | hφ
-      · exact absurd rfl hφv
-      · exact absurd (mem_singleton_iff.mp hφ) hφm
-    · rcases mem_bitInsert_iff.mp (hnE hφ) with rfl | hφ
-      · exact absurd rfl hφv
-      · rw [mem_singleton_iff.mp hφ]
-        exact natNotMem_mem_embeddingEndSequent _ _ _ _
-  exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
-    (by rw [lastRule_embedding, hrule]; simp [RuleTag.accumulation]) hstep, hE⟩
+    have h₁ := @hsub φ
+    have h₂ := @hnE φ
+    grind [mem_bitInsert_iff, mem_singleton_iff, natNotMem_mem_embeddingEndSequent]
+  exact isLocallyCorrectAt_embedding_of_lastRule_accumulation hrule hcut hacc hstep hE
 
 /-! ## The existential rule -/
 
@@ -881,7 +897,7 @@ lemma existentialFormula_exsIntro (h : IsEmbeddingCondition (exsIntro s p t d') 
     existentialFormula ⟪exsIntro s p t d', M, e, X, c⟫ = ^∃ nf (fvSubst ℒₒᵣ e p) := by
   have hpf := h.isSemiformula_exsIntro hp
   simp [existentialFormula, closedFormula, fvSubst_exs hpf.isUFormula,
-    nf_exs (hpf.fvSubst (h.isSemitermVec.weaken (zero_le (a := 1)))).isUFormula]
+    nf_exs (h.isSemiformula_fvSubst hpf).isUFormula]
 
 lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
     (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
@@ -951,13 +967,13 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_not_isHiddenExistential
     rcases mem_bitInsert_iff.mp (hnE hφ) with rfl | hφ
     · simp
     · rw [mem_singleton_iff.mp hφ]
-      simp [natNotMem_mem_embeddingEndSequent]
+      simp
   have hE₁ : endSequent (premise (embedding (exsIntro s p t d') M e X c) 1) ⊆
       insert (allInstance (existentialFormula D) (witnessValue D))
         (endSequent (embedding (exsIntro s p t d') M e X c)) := by
     rw [hpre₁ 1 rfl, endSequent_inflate, endSequent_embedding, endSequent_embedding, hE, hw]
     apply embeddingEndSequent_subset (d := exsIntro s p t d') (M := M) (e := e) (X := X)
-      (fun _ h ↦ h) (by simp [natNotMem_mem_embeddingEndSequent]) (fun _ h ↦ by simp [h])
+      (fun _ h ↦ h) (by simp) (fun _ h ↦ by simp [h])
     intro r hr _
     rw [hd'.1] at hr
     rcases mem_bitInsert_iff.mp hr with rfl | hr
@@ -1020,7 +1036,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isParameterExistential
     (by simp [D, embeddingPremise, lastInference, existentialPremiseAt, hP, parameterPremise,
       premiseLevel]) (by simp)
   apply embeddingEndSequent_subset (d := exsIntro s p t d') (M := M) (e := e) (X := X)
-    (fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)) (natNotMem_mem_embeddingEndSequent _ _ _ _)
+    (fun _ h ↦ mem_bitInsert_iff.mpr (Or.inr h)) natNotMem_mem_embeddingEndSequent
     (fun _ h ↦ h)
   intro r hr hh
   rw [hd'.1] at hr
@@ -1137,23 +1153,11 @@ lemma endSequent_witnessNatMem_subset (he : IsUTermVec ℒₒᵣ (len (environme
   rw [add_assoc, one_add_one_eq_two] at h₂
   rw [add_assoc, show (2 + 1 : V) = 3 by norm_num] at h₃
   intro x hx
-  have := h₃ hx
-  simp only [mem_bitInsert_iff, mem_bitRemove_iff, mem_singleton_iff] at this ⊢
-  rcases this with h | ⟨hne₂, hx⟩
-  · exact Or.inl h
-  have := h₂ hx
-  simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this
-  rcases this with h | ⟨hne₁, hx⟩
-  · exact absurd h hne₂
-  have := h₁ hx
-  simp only [mem_bitInsert_iff, mem_bitRemove_iff] at this
-  rcases this with h | ⟨hne₀, hx⟩
-  · exact absurd h hne₁
-  have := h₀ hx
-  simp only [mem_bitInsert_iff, mem_singleton_iff] at this
-  rcases this with h | h
-  · exact absurd h hne₀
-  · exact Or.inr h
+  have h₀' := @h₀ x
+  have h₁' := @h₁ x
+  have h₂' := @h₂ x
+  have h₃' := h₃ hx
+  grind [mem_bitInsert_iff, mem_bitRemove_iff, mem_singleton_iff]
 
 lemma endSequent_inductionConclusion_subset {K : V → V} (hK : ∀ i, IsUFormula ℒₒᵣ (K i))
     (hB : ∀ i, allInstance (inductionMatrix D) i =
@@ -1171,6 +1175,18 @@ lemma endSequent_inductionConclusion_subset {K : V → V} (hK : ∀ i, IsUFormul
     grind [mem_bitInsert_iff, mem_bitRemove_iff]
 
 /-! ## The existential rule hiding an induction axiom -/
+
+lemma two_mul_add_one_lt_two_mul_exsIntro (s p t d' : V) : 2 * d' + 1 < 2 * exsIntro s p t d' :=
+  calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
+    _ = 2 * (d' + 1) := by grind
+    _ ≤ 2 * exsIntro s p t d' := by gcongr; exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+
+lemma eight_mul_add_five_lt_eight_mul_exsIntro (s p t d' : V) :
+    8 * d' + 3 + 2 < 8 * exsIntro s p t d' :=
+  calc 8 * d' + 3 + 2 < 8 * (d' + 1) := by
+        rw [mul_add, mul_one, add_assoc]
+        exact (add_lt_add_iff_left _).mpr (by norm_num)
+    _ ≤ 8 * exsIntro s p t d' := by gcongr; exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
 
 /-- The closed normal form of the instance of the hidden principal formula of the embedded
 `d = exsIntro s p t d'` at `t` is the instance at the value of `t` of the negated prenex induction
@@ -1248,12 +1264,12 @@ lemma embeddingEndSequent_subset_insert_inductionMatrix
       (embeddingEndSequent (exsIntro s p t d') M e X) := by
   intro x hx
   rcases mem_embeddingEndSequent_iff.mp hx with rfl | ⟨r, hr, rfl⟩
-  · exact mem_bitInsert_iff.mpr (Or.inr (natNotMem_mem_embeddingEndSequent _ _ _ _))
+  · exact mem_bitInsert_iff.mpr (Or.inr natNotMem_mem_embeddingEndSequent)
   rw [hd'.1] at hr
   rcases mem_bitInsert_iff.mp hr with rfl | hr
   · unfold embeddedFormula hide
     split_ifs
-    · exact mem_bitInsert_iff.mpr (Or.inr (natNotMem_mem_embeddingEndSequent _ _ _ _))
+    · exact mem_bitInsert_iff.mpr (Or.inr natNotMem_mem_embeddingEndSequent)
     · exact mem_bitInsert_iff.mpr (Or.inl (by simp [inductionMatrix, closedFormula]))
   · exact mem_bitInsert_iff.mpr
       (Or.inr (embeddedFormula_mem_embeddingEndSequent (by simpa using hr)))
@@ -1296,13 +1312,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_le_one
   have hacc : IsAccumulationCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
     simp [IsAccumulationCorrectAt, hpre, inductionCut, accumulationRank_cut,
       accumulationRank_inflate, hEP, hN, hna]
-  have hlt : 8 * d' + 3 + 2 < 8 * exsIntro s p t d' :=
-    calc 8 * d' + 3 + 2 < 8 * (d' + 1) := by
-          rw [mul_add, mul_one, add_assoc]
-          exact (add_lt_add_iff_left _).mpr (by norm_num)
-      _ ≤ 8 * exsIntro s p t d' := by
-          gcongr
-          exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+  have hlt := eight_mul_add_five_lt_eight_mul_exsIntro s p t d'
   have hItag : ordinalTag (inflate (premiseLevel D)
       (inductionRule (inductionRuleMatrix D) (witnessValue D) (existentialPremise D))) =
         premiseLevel D := by
@@ -1324,19 +1334,11 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_le_one
     simp only [inductionCut, endSequent_cut, endSequent_inflate, endSequent_inductionRule,
       complement_natMem, hB, hEP, hN, endSequent_embedding, mem_cup_iff, mem_bitRemove_iff,
       mem_bitInsert_iff] at hx
-    rcases hx with ⟨hne, rfl | ⟨hxB, hx⟩⟩ | ⟨hne, hx⟩
-    · exact absurd rfl hne
-    · rcases mem_bitInsert_iff.mp (hsub hx) with rfl | hx
-      · exact absurd rfl hxB
-      · exact hx
-    · rcases mem_bitInsert_iff.mp (hnE hx) with rfl | hx
-      · exact absurd (by rw [hw]) hne
-      · rw [mem_singleton_iff.mp hx]
-        exact natNotMem_mem_embeddingEndSequent _ _ _ _
-  exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
-    (by rw [lastRule_embedding, hrule]; simp [RuleTag.accumulation]) hstep,
-    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
-      (by rw [hpre]; exact hEnd) n⟩
+    have h₁ := @hsub x
+    have h₂ := @hnE x
+    grind [mem_bitInsert_iff, mem_singleton_iff, natNotMem_mem_embeddingEndSequent]
+  exact isLocallyCorrectAt_embedding_of_lastRule_accumulation hrule hcut hacc hstep
+    (by rw [hpre]; exact hEnd)
 
 lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
     (h : IsEmbeddingCondition (exsIntro s p t d') M e X c) (hp : ^∃ p ∈ s) (ht : IsTerm ℒₒᵣ t)
@@ -1372,7 +1374,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
     simp [hrule, RuleTag.accumulation, RuleTag.axiomLeaf]
   have hstepD : embeddingStep D = levelStep 1 D := by
     simp [D, embeddingStep, hA, lastInference, hP]
-  have hpre : premise (embedding (exsIntro s p t d') M e X c) n = inductionPremise D := by
+  have hpre (n : V) : premise (embedding (exsIntro s p t d') M e X c) n = inductionPremise D := by
     rw [premise_embedding hr]
     simp [D, embeddingPremise, lastInference, existentialPremiseAt, hP, hH, hc]
   obtain ⟨-, hnc, hna⟩ := natMemDerivation_spec (M := M) hev.isUTerm ht.isUTerm
@@ -1380,14 +1382,14 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
   have hcut : IsCutCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
     have := cutRank_inductionChain_le (rank D) (inductionMatrix D) (existentialPremise D)
       (witnessValue D + 3) (witnessValue D)
-    simp only [IsCutCorrectAt, lastRule_embedding, cutRank_embeddingRule, hpre, cutRank_embedding]
+    simp only [IsCutCorrectAt, lastRule_embedding, cutRank_embeddingRule, hpre n, cutRank_embedding]
     simpa [inductionPremise, inductionConclusion, inductionNegation, witnessNatMem, natSucc, hEP,
       hrank, D, hnc] using this
   have hacc : IsAccumulationCorrectAt (embedding (exsIntro s p t d') M e X c) n := by
     have := accumulationRank_inductionChain (rank D) (inductionMatrix D) (existentialPremise D)
       (witnessValue D + 3) (witnessValue D)
-    simpa [IsAccumulationCorrectAt, hpre, inductionPremise, inductionConclusion, inductionNegation,
-      witnessNatMem, natSucc, hEP, D, hna] using this
+    simpa [IsAccumulationCorrectAt, hpre n, inductionPremise, inductionConclusion,
+      inductionNegation, witnessNatMem, natSucc, hEP, D, hna] using this
   have hEPtag : ordinalTag (existentialPremise D) = omegaMulAdd (2 * d' + 1) 0 := by
     rw [hEP, ordinalTag_embedding, embeddingOrdinal_of_not_le hc]
   have hNtag : ordinalTag (inflate (addTerm (ordinalTag (existentialPremise D)) 0
@@ -1401,10 +1403,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
       ordinalTag (inductionConclusion D) = omegaMulAdd (2 * d' + 1) (witnessValue D + 3) := by
     rw [inductionConclusion, ordinalTag_cut, hNtag, omegaMulAdd_add_one, add_assoc,
       show (2 + 1 : V) = 3 by norm_num]
-  have hlt : 2 * d' + 1 < 2 * exsIntro s p t d' :=
-    calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
-      _ = 2 * (d' + 1) := by grind
-      _ ≤ 2 * exsIntro s p t d' := by gcongr; exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+  have hlt := two_mul_add_one_lt_two_mul_exsIntro s p t d'
   have hPtag : ordinalTag (inductionPremise D) = omegaMulAdd (2 * exsIntro s p t d') 1 := by
     rw [inductionPremise, ordinalTag_cut, ordinalTag_accumulation, ← ordinalTag_inflate,
       show premiseLevel D = omegaMulAdd (2 * exsIntro s p t d') 0 by
@@ -1417,7 +1416,7 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
     have hs := shows_lastStep_embedding hstepD one_le_two
       (le_trans (one_le_natBound _) (natBound_le_stepBase _))
     rwa [premiseOrdinal_of_not_le hc, omegaMulAdd_zero_addTerm, ← omegaMulAdd_add_one, ← hPtag,
-      ← hpre] at hs
+      ← hpre n] at hs
   have hMat : nf (fvSubst ℒₒᵣ e (substs1 ℒₒᵣ t p)) = inductionMatrix D := by
     simp [D, inductionMatrix, closedFormula]
   have hEnd : endSequent (inductionPremise D) ⊆
@@ -1436,24 +1435,21 @@ lemma isLocallyCorrectAt_embedding_exsIntro_of_isHiddenExistential_of_one_lt
       rcases this with rfl | ⟨hB', hx⟩
       · exact absurd rfl hne
       rcases mem_embeddingEndSequent_iff.mp hx with rfl | ⟨r, hr, rfl⟩
-      · exact natNotMem_mem_embeddingEndSequent _ _ _ _
+      · exact natNotMem_mem_embeddingEndSequent
       rw [hd'.1] at hr
       rcases mem_bitInsert_iff.mp hr with rfl | hr
       · unfold embeddedFormula hide at hB' ⊢
         split_ifs at hB' ⊢ with hh
-        · exact natNotMem_mem_embeddingEndSequent _ _ _ _
+        · exact natNotMem_mem_embeddingEndSequent
         · exact absurd hMat hB'
       · exact embeddedFormula_mem_embeddingEndSequent (by simpa using hr)
     · have := hWN hx
       simp only [mem_bitInsert_iff, mem_singleton_iff] at this
       rcases this with rfl | rfl
       · exact absurd rfl hne
-      · simpa [D] using natNotMem_mem_embeddingEndSequent (exsIntro s p t d') M e X
-  exact ⟨hcut, hacc, isStepCorrectAt_of_shows (by rwa [lastRule_embedding])
-    (by rw [lastRule_embedding, hrule]; simp [RuleTag.accumulation]) hstep,
-    isEndCorrectAt_of_lastRule_eq_accumulation (by rw [lastRule_embedding, hrule])
-      (by rw [premise_embedding hr]; simpa [D, embeddingPremise, lastInference,
-        existentialPremiseAt, hP, hH, hc] using hEnd) n⟩
+      · simp [D]
+  exact isLocallyCorrectAt_embedding_of_lastRule_accumulation hrule hcut hacc hstep
+    (by rw [hpre]; exact hEnd)
 
 /-! ## Properness of derivations of membership in `N` -/
 
@@ -1517,7 +1513,7 @@ lemma isProper_natMemCuts (ha : IsProper a) (hb : IsProper b)
     rw [isProper_axiomLeaf]
     use by simp
     use by
-      right; right
+      disj 2; disj 2
       use argumentValue x 0, lt_trans (lt_natNotMem _) (lt_of_mem (by simp)),
         argumentValue x 1, lt_trans (lt_natNotMem _) (lt_of_mem (by simp)), by simp, by simp
       rcases hw with rfl | rfl <;> simp
@@ -1547,8 +1543,7 @@ lemma isProper_natMemDerivation (he : ∀ i < len e, ∃ a ≤ M, e.[i] = numera
   induction t using ISigma1.sigma1_order_induction
   · definability
   case ind t ih =>
-  have ht0 : t ≠ 0 := by
-    rcases ht.case with ⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, -, -, rfl⟩ <;> simp [qqBvar, qqFvar, qqFunc]
+  have ht0 := ne_zero_of_isUTerm ht
   have hcuts {w : V} (hs : t = sumOfArguments t ∨ t = productOfArguments t)
       (hw : w = argumentValue ⟪t, e, M⟫ 0 + argumentValue ⟪t, e, M⟫ 1 ∨
         w = argumentValue ⟪t, e, M⟫ 0 * argumentValue ⟪t, e, M⟫ 1) :
@@ -1556,12 +1551,7 @@ lemma isProper_natMemDerivation (he : ∀ i < len e, ∃ a ≤ M, e.[i] = numera
           (natMemDerivation e M (argument 1 t)) w) ∧
         natNotMem M ∈ endSequent (natMemCuts ⟪t, e, M⟫ (natMemDerivation e M (argument 0 t))
           (natMemDerivation e M (argument 1 t)) w) := by
-    have hargs : IsUTerm ℒₒᵣ (argument 0 t) ∧ IsUTerm ℒₒᵣ (argument 1 t) := by
-      rcases hs with h | h
-      · rw [h, sumOfArguments] at ht
-        simpa [Arithmetic.qqAdd] using ht
-      · rw [h, productOfArguments] at ht
-        simpa [Arithmetic.qqMul] using ht
+    have hargs := isUTerm_arguments ht hs
     have IH (i : V) (hu : IsUTerm ℒₒᵣ (argument i t)) :=
       ih (argument i t) (argument_lt ht0 i) hu (le_trans (argument_lt ht0 i).le htl)
         (le_trans (by gcongr; exact (argument_lt ht0 i).le) htM)
@@ -1593,7 +1583,7 @@ lemma isProper_natSucc (hp : IsProper p) (hα : Lt (oadd 0 1 0) (ordinalTag p))
     rw [isProper_axiomLeaf]
     use by simp
     use by
-      right; right
+      disj 2; disj 2
       use w, lt_trans (lt_natNotMem _) (lt_of_mem (by simp)), w,
         lt_trans (lt_natNotMem _) (lt_of_mem (by simp)), by simp, by simp
       simp
@@ -1618,26 +1608,19 @@ lemma exists_lt_not_boundedTrue_allInstance
   have hev := h.isSemitermVec
   have hpf := h.isSemiformula_allIntro hp
   have hU := universalFormula_allIntro h hp
-  have hmem : universalFormula ⟪allIntro s p d', M, e, X, c⟫ ∈
-      embeddingEndSequent (allIntro s p d') M e X := by
-    have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
-      (d := allIntro s p d') (p := ^∀ p) (by simpa using hp)
-    rwa [embeddedFormula, fvSubst_all hpf.isUFormula,
-      nf_all (hpf.fvSubst (hev.weaken (zero_le (a := 1)))).isUFormula,
-      hide_of_ne_exs h.2.2.2.2.2 (by simp [qqAll, qqExs]), ← hU] at this
   have hps : IsSemiformula ℒₒᵣ 0 (^∀ p) := by simpa using hpf
   have hUb : IsBounded (universalFormula ⟪allIntro s p d', M, e, X, c⟫) := by
     simpa [universalFormula, closedFormula] using
       (IsBounded.fvSubst hev hps.isUFormula hb).nf (hps.fvSubst hev).isUFormula
   have hF : ¬BoundedTrue (universalFormula ⟪allIntro s p d', M, e, X, c⟫) := by
     intro hT
-    exact hA (Or.inl ⟨_, hmem, hUb, hT⟩)
+    exact hA (Or.inl ⟨_, h.universalFormula_mem hp, hUb, hT⟩)
   obtain ⟨u, q, ⟨t, htu, rfl⟩, hqb, rfl⟩ := IsBounded.of_all hb
   obtain ⟨hlt, hqf⟩ := IsSemiformula.or.mp hpf
   have ht0 : IsSemiterm ℒₒᵣ 0 t :=
     IsSemiterm.of_termBShift htu (by simpa [Arithmetic.qqNLT] using hlt)
   have hτ0 : IsSemiterm ℒₒᵣ 0 (termFvSubst ℒₒᵣ e t) := ht0.termFvSubst hev
-  have hQf : IsSemiformula ℒₒᵣ 1 (fvSubst ℒₒᵣ e q) := hqf.fvSubst (hev.weaken (zero_le (a := 1)))
+  have hQf : IsSemiformula ℒₒᵣ 1 (fvSubst ℒₒᵣ e q) := h.isSemiformula_fvSubst hqf
   have hQb : IsBounded (fvSubst ℒₒᵣ e q) := IsBounded.fvSubst hev hqf.isUFormula hqb
   have hY : fvSubst ℒₒᵣ e (Arithmetic.qqNLT ^#0 (termBShift ℒₒᵣ t) ^⋎ q) =
       Arithmetic.qqNLT ^#0 (termBShift ℒₒᵣ (termFvSubst ℒₒᵣ e t)) ^⋎ fvSubst ℒₒᵣ e q := by
@@ -1653,7 +1636,7 @@ lemma exists_lt_not_boundedTrue_allInstance
   have hNb : IsBounded (Arithmetic.qqNLT (^#0 : V) (termBShift ℒₒᵣ τ)) := by simp [Arithmetic.qqNLT]
   have hNu : IsUFormula ℒₒᵣ (Arithmetic.qqNLT (^#0 : V) (termBShift ℒₒᵣ τ)) := by
     simp [Arithmetic.qqNLT, hτu]
-  have hZf : IsSemiformula ℒₒᵣ 1 Z := hY ▸ hpf.fvSubst (hev.weaken (zero_le (a := 1)))
+  have hZf : IsSemiformula ℒₒᵣ 1 Z := hY ▸ h.isSemiformula_fvSubst hpf
   have hZb : IsBounded Z := by simp [Z, hNb, hQb]
   have hball : fvSubst ℒₒᵣ e (^∀ (Arithmetic.qqNLT ^#0 (termBShift ℒₒᵣ t) ^⋎ q)) =
       qqBall (termBShift ℒₒᵣ τ) Q := by
@@ -1954,10 +1937,7 @@ lemma isProper_inductionPremise
       ordinalTag (inductionConclusion D) = omegaMulAdd (2 * d' + 1) (witnessValue D + 3) := by
     rw [inductionConclusion, ordinalTag_cut, hEα, omegaMulAdd_zero_addTerm, hNIα,
       omegaMulAdd_add_one, add_assoc, show (2 + 1 : V) = 3 by norm_num]
-  have hlt : 2 * d' + 1 < 2 * exsIntro s p t d' :=
-    calc 2 * d' + 1 < 2 * d' + 1 + 1 := lt_add_one _
-      _ = 2 * (d' + 1) := by grind
-      _ ≤ 2 * exsIntro s p t d' := by gcongr; exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+  have hlt := two_mul_add_one_lt_two_mul_exsIntro s p t d'
   have hL : premiseLevel D = omegaMulAdd (2 * exsIntro s p t d') 0 := by
     simp [D, premiseLevel, premiseOrdinal_of_not_le hc]
   have hs := shows_descend (c := witnessValue D + 3) (j := 0) (Or.inl hlt)
@@ -2019,13 +1999,7 @@ lemma isProper_inductionCut
   have hIα : ordinalTag (inductionRule (inductionRuleMatrix D) (witnessValue D)
       (existentialPremise D)) = omegaMulAdd 0 (8 * d' + 3 + 2) := by
     rw [ordinalTag_inductionRule, hEα, omegaMulAdd_addTerm]
-  have hlt : 8 * d' + 3 + 2 < 8 * exsIntro s p t d' :=
-    calc 8 * d' + 3 + 2 < 8 * (d' + 1) := by
-          rw [mul_add, mul_one, add_assoc]
-          exact (add_lt_add_iff_left _).mpr (by norm_num)
-      _ ≤ 8 * exsIntro s p t d' := by
-          gcongr
-          exact lt_iff_succ_le.mp (d_lt_exsIntro s p t d')
+  have hlt := eight_mul_add_five_lt_eight_mul_exsIntro s p t d'
   have hL : premiseLevel D = omegaMulAdd 0 (8 * exsIntro s p t d') := by
     simp [D, premiseLevel, premiseOrdinal_of_le hc]
   obtain ⟨hLP, hLα⟩ := isProper_inflate hIP hIα (Or.inr ⟨rfl, hlt⟩) (fun h ↦ absurd h (lt_irrefl 0))

@@ -831,6 +831,36 @@ lemma provable_exs_and_iff_exs_and (hd : IsSemiformula L 1 d) (hd' : IsSemiformu
   simpa only [tprovable_iff_provable, Semiformula.val_iff, Semiformula.val_exs,
     Semiformula.val_and] using tprovable_all_iff_exs _ _ ⨀ tprovable_all_of_all_imp_imp h₃ h₂ h₁
 
+/-- A quantifier binding no variable can be dropped. -/
+lemma provable_iff_qqQuant (hX : IsFormula L X) (Γ : Polarity) :
+    Provable T (iff L X (qqQuant Γ X)) := by
+  let φ : Formula V L := ⟨X, hX⟩
+  let ψ : Semiformula V L 1 := φ.subst ![]
+  have hψ : ψ.val = X := subst_eq_self (n := 0) hX (by simp) (by simp)
+  have hsubst (t : Term V L) : ψ.subst ![t] = φ := by
+    simp [ψ, Semiformula.substs_substs]
+  have hfree : ψ.free = φ.shift := by
+    simp [ψ, Semiformula.free, Semiformula.shift_substs, Semiformula.substs_substs]
+  cases Γ
+  · have h₁ := TProof.subst_imp_exs (T := T) ψ (Semiterm.fvar 0)
+    have h₂ : T.internalize V ⊢ ∃¹ ψ 🡒 φ := TProof.exs_imp_of_free (by rw [hfree]; cl_prover)
+    rw [hsubst] at h₁
+    have h : T.internalize V ⊢ φ 🡘 ∃¹ ψ := by cl_prover [h₁, h₂]
+    simpa [tprovable_iff_provable, hψ, φ] using h
+  · have h₁ := TProof.all_imp_subst (T := T) ψ (Semiterm.fvar 0)
+    have h₂ : T.internalize V ⊢ φ 🡒 ∀¹ ψ := TProof.generalize_imp (by rw [hfree]; cl_prover)
+    rw [hsubst] at h₁
+    have h : T.internalize V ⊢ φ 🡘 ∀¹ ψ := by cl_prover [h₁, h₂]
+    simpa [tprovable_iff_provable, hψ, φ] using h
+
+lemma provable_iff_qqQuant_qqQuant (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
+    (h : Provable T (iff L (free L p) (free L q))) (Γ : Polarity) :
+    Provable T (iff L (qqQuant Γ p) (qqQuant Γ q)) := by
+  have h₁ := tprovable_all_iff_of_free (V := V) hp hq h
+  cases Γ
+  · simpa [tprovable_iff_provable] using tprovable_all_iff_exs _ _ ⨀ h₁
+  · simpa [tprovable_iff_provable] using tprovable_all_iff_all _ _ ⨀ h₁
+
 end Quantifiers
 
 section CutFree
@@ -1913,6 +1943,16 @@ lemma Provable.qqAlls_of_subst_fvarVec {m p : V} (hp : L.IsSemisentence m p)
       simpa [add_comm] using hp.isSemiformula.subst hv's
     rw [free_qqAlls_subst hp hvl hv hv'l hv']
     simpa using hd.toDerivable
+
+/-- A provable sentence remains provable under a block of `k` vacuous universal quantifiers. -/
+lemma Provable.qqAlls_of_isSentence {p : V} (hp : L.IsSentence p) (h : Provable T p) (k : V) :
+    Provable T (qqAlls p k) := by
+  apply Provable.qqAlls_of_subst_fvarVec
+    (.of_shift_eq (isSemiformula_iff.mpr ⟨hp.isSemiformula.isUFormula,
+      hp.isSemiformula.bv_le.trans zero_le⟩) hp.shift_eq)
+  rwa [subst_congr hp.isSemiformula (isSemitermVec_fvarVec k 0).isUTerm (w' := 0) (k' := 0)
+    (by simp) zero_le le_rfl (by simp), subst_eq_self (n := 0) hp.isSemiformula (by simp)
+    (by simp)]
 
 /-! ## Modus ponens and instantiation -/
 

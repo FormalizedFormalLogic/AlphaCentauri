@@ -151,6 +151,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.Fin
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.Relativized
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Unboundedness
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.FastGrowing
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.FiniteAxiomatization

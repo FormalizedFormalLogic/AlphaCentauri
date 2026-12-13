@@ -119,27 +119,27 @@ lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStr
         inferInstance
     models_of_subtheory (U := 𝗣𝗔) inferInstance
   apply Semantics.ModelsSet.setOf_iff.mpr
-  rintro _ ⟨k, _, ⟨φ, rfl⟩, rfl⟩
-  have hM : M ⊧/![] (𝗘𝗔.uniformReflectionSchema φ.val) :=
+  rintro _ ⟨k, _, ⟨π, rfl⟩, rfl⟩
+  have hM : M ⊧/![] (𝗘𝗔.uniformReflectionSchema π.val) :=
     models_iff.mp <| Semantics.ModelsSet.models _
       (show _ ∈ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 from
-        Or.inr ⟨_, _, φ.val_prenexHierarchy, rfl⟩)
-  let α : ArithmeticSemisentence (k + 1) :=
-    (Rew.subst (#0 :> (↑(Encodable.encode φ.val) : Semiterm ℒₒᵣ Empty (k + 1)) :>
+        Or.inr ⟨_, _, π.val_prenexHierarchy, rfl⟩)
+  let σ : 𝚺ᴬ₁.Semisentence (k + 1) := .mkSigma
+    ((Rew.subst (#0 :> (↑(Encodable.encode π.val) : Semiterm ℒₒᵣ Empty (k + 1)) :>
       fun i : Fin k ↦ #i.succ) ▹ (Bootstrapping.Arithmetic.ssnums (k := k)).val) ⋏
-    (Rew.subst ![#0] ▹ 𝗘𝗔.standardProvability.prov)
+    (Rew.subst ![#0] ▹ 𝗘𝗔.standardProvability.prov)) (by simp)
   have hschema (V : Type) [ORingStructure V] :
-      V ⊧/![] (𝗘𝗔.uniformReflectionSchema φ.val) ↔
-        ∀ v : Fin (k + 1) → V, V ⊧/v α → V ⊧/v (φ.rew Rew.bShift).val := by
+      V ⊧/![] (𝗘𝗔.uniformReflectionSchema π.val) ↔
+        ∀ v : Fin (k + 1) → V, V ⊧/v σ.val → V ⊧/v (π.rew Rew.bShift).val := by
     simp only [Theory.uniformReflectionSchema, Semiformula.eval_allClosure, Semiformula.eval_all,
-      LogicalConnective.HomClass.map_imply, LogicalConnective.Prop.arrow_eq, α,
-      LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq, Bounding.Prenex.val_rew,
-      Fin.forall_fin_succ_pi, and_imp]
+      LogicalConnective.HomClass.map_imply, LogicalConnective.Prop.arrow_eq, σ,
+      Bounding.HierarchySymbol.Semiformula.val_mkSigma, LogicalConnective.HomClass.map_and,
+      LogicalConnective.Prop.and_eq, Bounding.Prenex.val_rew, Fin.forall_fin_succ_pi, and_imp]
     exact forall_comm
   apply models_iff.mpr
   apply (hschema _).mpr
   intro v hv
-  apply definableCut.models_imply_of_models a (by simp [α]) (φ.rew Rew.bShift) _ v hv
+  apply definableCut.models_imply_of_models a σ (π.rew Rew.bShift) _ v hv
   exact (hschema M).mp hM
 
 /-- `𝗘𝗔` together with the uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas is

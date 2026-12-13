@@ -32,6 +32,14 @@ lemma substNumerals_locallyDelta0 (c : V) {f : Fin m → (Fin k → V) → V}
     (matrixToVec_locallyDelta0 fun i ↦ numeral_locallyDelta0.comp₁ (hf i))
     (LocallyDelta0Function.const c)
 
+lemma modusPonensSize_locallyDelta0 {A B : (Fin k → V) → V} (hA : LocallyDelta0Function A)
+    (hB : LocallyDelta0Function B) :
+    LocallyDelta0Function fun v ↦ modusPonensSize ℒₒᵣ (A v) (B v) := by
+  have hmax := LocallyDelta0Function.max (V := V)
+  have hnb := (neg_locallyDelta0 (L := ℒₒᵣ)).comp₁ hB
+  exact hmax.comp₂ ((imp_locallyDelta0 (L := ℒₒᵣ)).comp₂ hA hB) <| hmax.comp₂ hA <|
+    hmax.comp₂ hB <| hmax.comp₂ (qqAnd_locallyDelta0.comp₂ hA hnb) hnb
+
 variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V]
 
 lemma proof_locallyDelta0 : LocallyDelta0Rel (Proof (V := V) T) :=
@@ -83,6 +91,40 @@ lemma mono (h : UniformlyProvable T P A) (hP : ∀ v, P' v → P v) : UniformlyP
   use N
   intro v hv hPv
   exact hN v hv (hP v hPv)
+
+lemma congr (h : UniformlyProvable T P A) (e : ∀ v, P v → A v = B v) :
+    UniformlyProvable T P B := by
+  intro X
+  obtain ⟨N, hN⟩ := h X
+  use N
+  intro v hv hPv
+  rw [← e v hPv]
+  exact hN v hv hPv
+
+lemma cases (Q : (Fin k → V) → Prop) (h₁ : UniformlyProvable T (fun v ↦ P v ∧ Q v) A)
+    (h₂ : UniformlyProvable T (fun v ↦ P v ∧ ¬Q v) A) : UniformlyProvable T P A := by
+  intro X
+  obtain ⟨N₁, hN₁⟩ := h₁ X
+  obtain ⟨N₂, hN₂⟩ := h₂ X
+  use max N₁ N₂
+  intro v hv hPv
+  by_cases hQ : Q v
+  · obtain ⟨d, hdN, hd⟩ := hN₁ v hv ⟨hPv, hQ⟩
+    exact ⟨d, le_max_of_le_left hdN, hd⟩
+  · obtain ⟨d, hdN, hd⟩ := hN₂ v hv ⟨hPv, hQ⟩
+    exact ⟨d, le_max_of_le_right hdN, hd⟩
+
+lemma comp {l : ℕ} {P : (Fin l → V) → Prop} {A : (Fin l → V) → V}
+    (h : UniformlyProvable T P A) {f : Fin l → (Fin k → V) → V}
+    (hf : ∀ i, LocallyDelta0Function (f i)) :
+    UniformlyProvable T (fun v ↦ P fun i ↦ f i v) fun v ↦ A fun i ↦ f i v := by
+  intro X
+  choose Y hY using fun i ↦ (hf i).bounded X
+  obtain ⟨Z, hZ⟩ := exists_le_all Y
+  obtain ⟨N, hN⟩ := h Z
+  use N
+  intro v hv hPv
+  exact hN _ (fun i ↦ le_trans (hY i v hv) (hZ i)) hPv
 
 lemma modusPonens (hS : ∀ X, ∃ Y, ∀ v, (∀ i, v i ≤ X) → modusPonensSize ℒₒᵣ (A v) (B v) ≤ Y)
     (hA : ∀ v, P v → IsFormula ℒₒᵣ (A v)) (hB : ∀ v, P v → IsFormula ℒₒᵣ (B v))
@@ -174,6 +216,30 @@ lemma substNumerals_of_provable (φ : ArithmeticSemisentence m) (h : T ⊢ ∀¹
     exact max_le_max (e v ▸ hY₁ v hv) <| max_le_max (hall' ▸ hY₂ v hv) <| max_le_max hb₃ <|
       max_le_max hb₃' <| max_le_max hb₄ (hY₅ v hv)
 
+lemma modusPonens_substNumerals {φ ψ : ArithmeticSemisentence m}
+    {f : Fin m → (Fin k → V) → V} (hf : ∀ i, LocallyDelta0Function (f i))
+    (h₁ : UniformlyProvable T P fun v ↦ substNumerals ((⌜φ 🡒 ψ⌝ : ℕ) : V) fun i ↦ f i v)
+    (h₂ : UniformlyProvable T P fun v ↦ substNumerals ((⌜φ⌝ : ℕ) : V) fun i ↦ f i v) :
+    UniformlyProvable T P fun v ↦ substNumerals ((⌜ψ⌝ : ℕ) : V) fun i ↦ f i v := by
+  simp only [substNumerals_natCast_quote_imply] at h₁
+  exact modusPonens (modusPonensSize_locallyDelta0 (substNumerals_locallyDelta0 _ hf)
+    (substNumerals_locallyDelta0 _ hf)).bounded
+    (fun _ _ ↦ isFormula_substNumerals_natCast_quote φ _)
+    (fun _ _ ↦ isFormula_substNumerals_natCast_quote ψ _) h₁ h₂
+
+lemma of_provable_imp {φ ψ : ArithmeticSemisentence m} (h : T ⊢ ∀¹* (φ 🡒 ψ))
+    {f : Fin m → (Fin k → V) → V} (hf : ∀ i, LocallyDelta0Function (f i))
+    (hφ : UniformlyProvable T P fun v ↦ substNumerals ((⌜φ⌝ : ℕ) : V) fun i ↦ f i v) :
+    UniformlyProvable T P fun v ↦ substNumerals ((⌜ψ⌝ : ℕ) : V) fun i ↦ f i v :=
+  modusPonens_substNumerals hf (substNumerals_of_provable _ h hf) hφ
+
+lemma of_provable_imp₂ {φ ψ χ : ArithmeticSemisentence m} (h : T ⊢ ∀¹* (φ 🡒 ψ 🡒 χ))
+    {f : Fin m → (Fin k → V) → V} (hf : ∀ i, LocallyDelta0Function (f i))
+    (hφ : UniformlyProvable T P fun v ↦ substNumerals ((⌜φ⌝ : ℕ) : V) fun i ↦ f i v)
+    (hψ : UniformlyProvable T P fun v ↦ substNumerals ((⌜ψ⌝ : ℕ) : V) fun i ↦ f i v) :
+    UniformlyProvable T P fun v ↦ substNumerals ((⌜χ⌝ : ℕ) : V) fun i ↦ f i v :=
+  modusPonens_substNumerals hf (of_provable_imp h hf hφ) hψ
+
 /-- If `A (0, p⃗)` is uniformly provable, and so is `A (y, p⃗) → A (y + 1, p⃗)` when `P (y, p⃗)`,
 then so is `A (y, p⃗)` when `P (z, p⃗)` for all `z < y`. -/
 lemma chain {P : (Fin (k + 1) → V) → Prop} {A : (Fin (k + 1) → V) → V}
@@ -184,16 +250,10 @@ lemma chain {P : (Fin (k + 1) → V) → Prop} {A : (Fin (k + 1) → V) → V}
   have hA' : LocallyDelta0Function fun v : Fin (k + 1) → V ↦ A ((v 0 + 1) :> (v ·.succ)) :=
     hA.comp_cons (LocallyDelta0Function.add_one (LocallyDelta0Function.var 0))
       fun j ↦ LocallyDelta0Function.var j.succ
-  have hsize : LocallyDelta0Function fun v ↦
-      modusPonensSize ℒₒᵣ (A v) (A ((v 0 + 1) :> (v ·.succ))) := by
-    have hmax := LocallyDelta0Function.max (V := V)
-    have hnb := (neg_locallyDelta0 (L := ℒₒᵣ)).comp₁ hA'
-    exact hmax.comp₂ ((imp_locallyDelta0 (L := ℒₒᵣ)).comp₂ hA hA') <| hmax.comp₂ hA <|
-      hmax.comp₂ hA' <| hmax.comp₂ (qqAnd_locallyDelta0.comp₂ hA hnb) hnb
   intro X
   obtain ⟨N₀, hN₀⟩ := h₀ X
   obtain ⟨Nₛ, hNₛ⟩ := hs X
-  obtain ⟨S, hS⟩ := hsize.bounded X
+  obtain ⟨S, hS⟩ := (modusPonensSize_locallyDelta0 hA hA').bounded X
   set n₀ := max (max N₀ Nₛ) (max S 2)
   use Exp.exp (Exp.exp (22 * X + n₀))
   intro v hv hP
@@ -250,6 +310,41 @@ lemma chain {P : (Fin (k + 1) → V) → Prop} {A : (Fin (k + 1) → V) → V}
   rw [hvp] at hd
   have h22 : 22 * v 0 ≤ 22 * X := mul_le_mul_of_nonneg_left (hv 0) (by simp)
   exact ⟨d, le_trans hdB (exp_exp_le_of_le (add_le_add h22 le_rfl)), hd⟩
+
+/-- If `A (0, p⃗)` and `A (1, p⃗)` are uniformly provable, and so is `A (y, p⃗) → A (y + 1, p⃗)`
+for `0 < y`, then so is every `A (y, p⃗)`. -/
+lemma chain_of_pos {A : (Fin (k + 1) → V) → V} (hA : LocallyDelta0Function A)
+    (hAf : ∀ v, IsFormula ℒₒᵣ (A v))
+    (h₀ : UniformlyProvable T (fun _ ↦ True) fun p ↦ A (0 :> p))
+    (h₁ : UniformlyProvable T (fun _ ↦ True) fun p ↦ A (1 :> p))
+    (hs : UniformlyProvable T (fun v ↦ 0 < v 0) fun v ↦
+      imp ℒₒᵣ (A v) (A ((v 0 + 1) :> (v ·.succ)))) :
+    UniformlyProvable T (fun _ ↦ True) A := by
+  have htail : ∀ j : Fin k, LocallyDelta0Function fun v : Fin (k + 1) → V ↦ v j.succ :=
+    fun j ↦ LocallyDelta0Function.var j.succ
+  have hA' : LocallyDelta0Function fun v : Fin (k + 1) → V ↦ A ((v 0 + 1) :> (v ·.succ)) :=
+    hA.comp_cons (LocallyDelta0Function.add_one (LocallyDelta0Function.var 0)) htail
+  have hchain := chain hA' (fun _ ↦ hAf _) (h₁.congr fun p _ ↦ by simp)
+    ((hs.comp (f := Fin.cons (fun v ↦ v 0 + 1) fun j v ↦ v j.succ) (Fin.cases
+      (LocallyDelta0Function.add_one (LocallyDelta0Function.var 0)) htail)).mono
+      (P' := fun _ ↦ True) (fun _ _ ↦ by simp) |>.congr fun v _ ↦ by
+        congr 2
+        funext i
+        cases i using Fin.cases <;> simp)
+  apply cases fun v ↦ v 0 = 0
+  · apply (h₀.comp (f := fun j v ↦ v j.succ) htail).mono (fun _ _ ↦ trivial) |>.congr
+    intro v hv
+    congr 1
+    funext i
+    cases i using Fin.cases <;> simp [hv.2]
+  · apply (hchain.comp (f := Fin.cons (fun v ↦ v 0 - 1) fun j v ↦ v j.succ) (Fin.cases
+      (LocallyDelta0Function.sub.comp₂ (LocallyDelta0Function.var 0)
+        (LocallyDelta0Function.const 1)) htail)).mono (fun _ _ _ _ ↦ trivial) |>.congr
+    intro v hv
+    have : v 0 - 1 + 1 = v 0 := sub_add_self_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hv.2))
+    congr 1
+    funext i
+    cases i using Fin.cases <;> simp [this]
 
 end UniformlyProvable
 

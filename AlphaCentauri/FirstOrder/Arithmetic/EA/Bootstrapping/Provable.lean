@@ -267,21 +267,20 @@ lemma natCast_quote_numeral (k : ℕ) :
   rw [this]
   exact natCast_numeral k
 
-lemma natCast_quote_bvar_add_one :
-    ((⌜(Rew.emb (‘#0 + 1’ : ArithmeticSemiterm Empty (n + 1)) :
-      SyntacticSemiterm ℒₒᵣ (n + 1))⌝ : ℕ) : V) = (Arithmetic.qqAdd (^#0) 𝟏 : V) := by
-  have : (⌜(Rew.emb (‘#0 + 1’ : ArithmeticSemiterm Empty (n + 1)) :
-      SyntacticSemiterm ℒₒᵣ (n + 1))⌝ : ℕ) =
-      (Arithmetic.Bootstrapping.Semiterm.bvar 0 +
+lemma natCast_quote_bvar_add_one (i : Fin n) :
+    ((⌜(Rew.emb (‘#i + 1’ : ArithmeticSemiterm Empty n) : SyntacticSemiterm ℒₒᵣ n)⌝ : ℕ) : V) =
+      (Arithmetic.qqAdd (^#(i : V)) 𝟏 : V) := by
+  have : (⌜(Rew.emb (‘#i + 1’ : ArithmeticSemiterm Empty n) : SyntacticSemiterm ℒₒᵣ n)⌝ : ℕ) =
+      (Arithmetic.Bootstrapping.Semiterm.bvar i +
         Arithmetic.Bootstrapping.Arithmetic.typedNumeral 1 :
-          Arithmetic.Bootstrapping.Semiterm ℕ ℒₒᵣ (n + 1)).val :=
+          Arithmetic.Bootstrapping.Semiterm ℕ ℒₒᵣ n).val :=
     congrArg Arithmetic.Bootstrapping.Semiterm.val (by simp)
   rw [this]
-  change ((Arithmetic.Bootstrapping.Arithmetic.qqAdd
-    (Arithmetic.Bootstrapping.qqBvar ((0 : ℕ) : ℕ))
-    (Arithmetic.Bootstrapping.Arithmetic.numeral ((1 : ℕ) : ℕ)) : ℕ) : V) = _
-  rw [natCast_qqAdd, natCast_qqBvar, natCast_numeral]
-  simp
+  simp only [Arithmetic.Bootstrapping.Arithmetic.val_add,
+    Arithmetic.Bootstrapping.Semiterm.bvar_val, natCast_nat,
+    Arithmetic.Bootstrapping.Arithmetic.val_numeral,
+    Arithmetic.Bootstrapping.Arithmetic.numeral_one]
+  rw [natCast_qqAdd, natCast_qqBvar]
 
 end quote
 
@@ -538,6 +537,17 @@ lemma substNumerals_natCast_quote_all (φ : ArithmeticSemisentence (m + 1)) (v :
       ^∀ subst ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i))) ((⌜φ⌝ : ℕ) : V) := by
   rw [substNumerals, natCast_quote_all, substs_all (isSemiformula_natCast_quote φ).isUFormula]
 
+lemma substNumerals_natCast_quote_imply (φ ψ : ArithmeticSemisentence k) (v : Fin k → V) :
+    substNumerals ((⌜φ 🡒 ψ⌝ : ℕ) : V) v =
+      imp ℒₒᵣ (substNumerals ((⌜φ⌝ : ℕ) : V) v) (substNumerals ((⌜ψ⌝ : ℕ) : V) v) := by
+  rw [substNumerals, natCast_quote_imply, subst_imp (isSemiformula_natCast_quote φ)
+    (isSemiformula_natCast_quote ψ) (isSemitermVec_numerals v 0)]
+  rfl
+
+lemma isFormula_substNumerals_natCast_quote (φ : ArithmeticSemisentence k) (v : Fin k → V) :
+    IsFormula ℒₒᵣ (substNumerals ((⌜φ⌝ : ℕ) : V) v) :=
+  (isSemiformula_natCast_quote φ).subst (isSemitermVec_numerals v 0)
+
 lemma isSemiformula_subst_qVec_numerals (φ : ArithmeticSemisentence (m + 1)) (v : Fin m → V) :
     IsSemiformula ℒₒᵣ 1
       (subst ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i))) ((⌜φ⌝ : ℕ) : V)) := by
@@ -577,14 +587,12 @@ internally provable whenever that of `φ` is. -/
 lemma provable_substNumerals_of_provable_imp {φ ψ : ArithmeticSemisentence k}
     (h : T ⊢ ∀¹* (φ 🡒 ψ)) {v : Fin k → V} (hφ : Provable T (substNumerals ((⌜φ⌝ : ℕ) : V) v)) :
     Provable T (substNumerals ((⌜ψ⌝ : ℕ) : V) v) := by
-  have hW := isSemitermVec_numerals v 0
   obtain ⟨d₁, hd₁⟩ :=
     provable_substNumerals_of_provable_allClosure _ (provable_natCast_quote_of_provable h) v
   obtain ⟨d₂, hd₂⟩ := hφ
-  rw [substNumerals, natCast_quote_imply,
-    subst_imp (isSemiformula_natCast_quote φ) (isSemiformula_natCast_quote ψ) hW] at hd₁
-  exact ⟨_, derivationOf_modusPonensCode ((isSemiformula_natCast_quote φ).subst hW)
-    ((isSemiformula_natCast_quote ψ).subst hW) hd₁ hd₂⟩
+  rw [substNumerals_natCast_quote_imply] at hd₁
+  exact ⟨_, derivationOf_modusPonensCode (isFormula_substNumerals_natCast_quote φ v)
+    (isFormula_substNumerals_natCast_quote ψ v) hd₁ hd₂⟩
 
 private lemma max_specializeSize_modusPonensSize_locallyDelta0 {A : V → V}
     (hA : LocallyDelta0Function₁ A) :
@@ -734,7 +742,7 @@ private lemma substs1_subst_qVec_numerals_imp (φ : ArithmeticSemisentence (m + 
     simp [Matrix.vecHead, Matrix.vecTail, Function.comp_def, termSubst_qqAdd, h₁, h₂]
   · intro i
     cases i using Fin.cases with
-    | zero => simpa using natCast_quote_bvar_add_one (V := V) (n := m)
+    | zero => simpa using natCast_quote_bvar_add_one (V := V) (0 : Fin (m + 1))
     | succ i => simpa using natCast_quote_bvar (V := V) i.succ
   · intro i
     cases i using Fin.cases

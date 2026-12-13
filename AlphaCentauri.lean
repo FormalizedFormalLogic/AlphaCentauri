@@ -167,6 +167,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Interna
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Iterated
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.LeivantOno
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Superexp
+public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
 public import AlphaCentauri.FirstOrder.LK.Induction.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing

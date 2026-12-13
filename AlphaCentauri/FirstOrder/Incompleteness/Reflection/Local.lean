@@ -169,6 +169,16 @@ instance ISigma1_union_con_weakerThan_union_localReflection :
     𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
   union_con_weakerThan_union_localReflectionOn trivial
 
+instance ISigma1_union_localReflectionOn_Sigma1_weakerThan_union_localReflection :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+  WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
+    𝗜𝚺₁.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+
+instance ISigma1_union_localReflectionOn_Pi4_weakerThan_union_localReflection :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+  WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
+    𝗜𝚺₁.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+
 instance ISigma2_strictlyWeakerThan_union_localReflection :
     𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two

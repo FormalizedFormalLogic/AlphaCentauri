@@ -218,7 +218,7 @@ end exponentialCut
 end EA
 
 /-- `𝗘𝗔` does not prove that every iterate of `x ↦ 2 ^ x` is defined everywhere.
-- [Bek05, Corollary 3.3] -/
+- [HP98, Corollary V.1.6] -/
 theorem not_provable_superexpTotal_ElementaryArithmetic : 𝗘𝗔 ⊬ superexpTotal := by
   obtain ⟨M, _, _, a, -⟩ := exists_model_nonstandard_sigmaDefinableElement
   intro h

@@ -35,7 +35,6 @@ theorem provable_superexpTotal_ElementaryArithmetic_union_uniformReflectionOn_Pi
     EA.provable_iteratedExponentialTotal_succ n ![]
   simpa using (EA.models_uniformReflectionSchema_iff 𝗘𝗔 iteratedExponentialTotal).mp hrfn _ hprov
 
-/-- - [Bek05, Corollary 3.8] -/
 theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi2 :
     𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 := by
   constructor

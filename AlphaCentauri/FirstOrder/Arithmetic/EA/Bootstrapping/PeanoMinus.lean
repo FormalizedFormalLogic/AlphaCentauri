@@ -95,7 +95,7 @@ open UniformlyProvable
 variable [𝗣𝗔⁻ ⪯ T]
 
 omit [T.Δ₁] [LocallyDelta0Axioms T V] in
-private lemma provable_of_models {σ : ArithmeticSentence}
+lemma provable_of_models_PeanoMinus {σ : ArithmeticSentence}
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻], M↓[ℒₒᵣ] ⊧ σ) : T ⊢ σ :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗣𝗔⁻) inferInstance inferInstance
   Arithmetic.complete.{0} T _ fun M _ hM ↦ by
@@ -108,7 +108,7 @@ theorem numeral_eq :
       substNumerals ((⌜(“x y. x = y” : ArithmeticSemisentence 2)⌝ : ℕ) : V) ![v 0, v 0] := by
   have : T ⊢ ∀¹* (Rew.subst (![#0, #0] : Fin 2 → ArithmeticSemiterm Empty 1) ▹
       (“x y. x = y” : ArithmeticSemisentence 2)) :=
-    provable_of_models fun M _ _ ↦ by simp [models_iff]
+    provable_of_models_PeanoMinus fun M _ _ ↦ by simp [models_iff]
   apply rew_subst (substNumerals_of_provable (f := fun i v ↦ v i) _ this LocallyDelta0Function.var)
   intro v _ i
   match i with
@@ -130,12 +130,14 @@ theorem numeral_add :
     | 2 => exact add.comp₂ (var 1) (var 0)
   have hchain : UniformlyProvable T (fun _ ↦ True) fun v : Fin 2 → V ↦
       substNumerals ((⌜φ⌝ : ℕ) : V) ![v 1, v 0, v 1 + v 0] := by
-    apply chain_of_pos (substNumerals_locallyDelta0 _ hf)
+    apply UniformlyProvable.mono (P := fun v : Fin 2 → V ↦ ∀ y < v 0, True) _
+      fun _ _ _ _ ↦ trivial
+    apply chain_of_pos (P := fun _ ↦ True) (substNumerals_locallyDelta0 _ hf)
       (fun _ ↦ isFormula_substNumerals_natCast_quote φ _)
     -- `n + 0 = n`
     · have : T ⊢ ∀¹* (Rew.subst
           (![#0, ↑(0 : ℕ), #0] : Fin 3 → ArithmeticSemiterm Empty 1) ▹ φ) :=
-        provable_of_models fun M _ _ ↦ by simp [φ, models_iff]
+        provable_of_models_PeanoMinus fun M _ _ ↦ by simp [φ, models_iff]
       apply of_provable_rew_subst this (f := fun i p ↦ p i) var
       intro p _ i
       match i with
@@ -146,7 +148,7 @@ theorem numeral_add :
     · apply cases fun p ↦ p 0 = 0
       · have : T ⊢ ∀¹* (Rew.subst
             (![↑(0 : ℕ), ↑(1 : ℕ), ↑(1 : ℕ)] : Fin 3 → ArithmeticSemiterm Empty 0) ▹ φ) :=
-          provable_of_models fun M _ _ ↦ by simp [φ, models_iff]
+          provable_of_models_PeanoMinus fun M _ _ ↦ by simp [φ, models_iff]
         apply of_provable_rew_subst this (f := ![]) nofun
         intro p hp i
         match i with
@@ -155,7 +157,7 @@ theorem numeral_add :
         | 2 => exact IsNumeralInstance.numeral _ 1 (by simp [hp.2])
       · have : T ⊢ ∀¹* (Rew.subst
             (![#0, ↑(1 : ℕ), ‘#0 + 1’] : Fin 3 → ArithmeticSemiterm Empty 1) ▹ φ) :=
-          provable_of_models fun M _ _ ↦ by simp [φ, models_iff]
+          provable_of_models_PeanoMinus fun M _ _ ↦ by simp [φ, models_iff]
         apply of_provable_rew_subst this (f := fun i p ↦ p i) var
         intro p hp i
         have hp : 0 < p 0 := pos_iff_ne_zero.mpr hp.2
@@ -166,7 +168,7 @@ theorem numeral_add :
     -- `x + y = z → x + (y + 1) = z + 1`
     · have : T ⊢ ∀¹* (φ 🡒 Rew.subst
           (![#0, ‘#1 + 1’, ‘#2 + 1’] : Fin 3 → ArithmeticSemiterm Empty 3) ▹ φ) :=
-        provable_of_models fun M _ _ ↦ by
+        provable_of_models_PeanoMinus fun M _ _ ↦ by
           simpa [φ, models_iff] using fun (e : Fin 3 → M) (h : e 0 + e 1 = e 2) ↦ by
             rw [← add_assoc, h]
       apply (substNumerals_of_provable _ this hf).congr
@@ -178,8 +180,8 @@ theorem numeral_add :
       · intro i
         match i with
         | 0 => exact IsNumeralInstance.bvar_of_eq _ 0 (by simp [w])
-        | 1 => simpa [w] using IsNumeralInstance.bvar_add_one w 1 (by simpa [w] using hv)
-        | 2 => simpa [w] using IsNumeralInstance.bvar_add_one w 2 (by simp [w, hv])
+        | 1 => simpa [w] using IsNumeralInstance.bvar_add_one w 1 (by simpa [w] using hv.1)
+        | 2 => simpa [w] using IsNumeralInstance.bvar_add_one w 2 (by simp [w, hv.1])
   apply (hchain.comp (f := ![fun v ↦ v 1, fun v ↦ v 0]) fun i ↦ by
     match i with
     | 0 => exact var 1
@@ -203,12 +205,14 @@ theorem numeral_mul :
     | 2 => exact mul.comp₂ (var 1) (var 0)
   have hchain : UniformlyProvable T (fun _ ↦ True) fun v : Fin 2 → V ↦
       substNumerals ((⌜φ⌝ : ℕ) : V) ![v 1, v 0, v 1 * v 0] := by
-    apply chain_of_pos (substNumerals_locallyDelta0 _ hf)
+    apply UniformlyProvable.mono (P := fun v : Fin 2 → V ↦ ∀ y < v 0, True) _
+      fun _ _ _ _ ↦ trivial
+    apply chain_of_pos (P := fun _ ↦ True) (substNumerals_locallyDelta0 _ hf)
       (fun _ ↦ isFormula_substNumerals_natCast_quote φ _)
     -- `n * 0 = 0`
     · have : T ⊢ ∀¹* (Rew.subst
           (![#0, ↑(0 : ℕ), ↑(0 : ℕ)] : Fin 3 → ArithmeticSemiterm Empty 1) ▹ φ) :=
-        provable_of_models fun M _ _ ↦ by simp [φ, models_iff]
+        provable_of_models_PeanoMinus fun M _ _ ↦ by simp [φ, models_iff]
       apply of_provable_rew_subst this (f := fun i p ↦ p i) var
       intro p _ i
       match i with
@@ -218,7 +222,7 @@ theorem numeral_mul :
     -- `n * 1 = n`
     · have : T ⊢ ∀¹* (Rew.subst
           (![#0, ↑(1 : ℕ), #0] : Fin 3 → ArithmeticSemiterm Empty 1) ▹ φ) :=
-        provable_of_models fun M _ _ ↦ by simp [φ, models_iff]
+        provable_of_models_PeanoMinus fun M _ _ ↦ by simp [φ, models_iff]
       apply of_provable_rew_subst this (f := fun i p ↦ p i) var
       intro p _ i
       match i with
@@ -229,7 +233,7 @@ theorem numeral_mul :
     · have : T ⊢ ∀¹* (Rew.subst (![#2, #0, #3] : Fin 3 → ArithmeticSemiterm Empty 4) ▹ ψ 🡒
           Rew.subst (![#0, #1, #2] : Fin 3 → ArithmeticSemiterm Empty 4) ▹ φ 🡒
           Rew.subst (![#0, ‘#1 + 1’, #3] : Fin 3 → ArithmeticSemiterm Empty 4) ▹ φ) :=
-        provable_of_models fun M _ _ ↦ by
+        provable_of_models_PeanoMinus fun M _ _ ↦ by
           simpa [φ, ψ, models_iff] using
             fun (e : Fin 4 → M) (h₁ : e 2 + e 0 = e 3) (h₂ : e 0 * e 1 = e 2) ↦ by
               rw [mul_add_one, h₂, h₁]
@@ -257,7 +261,7 @@ theorem numeral_mul :
         · intro i
           match i with
           | 0 => exact IsNumeralInstance.bvar_of_eq _ 0 (by simp [w])
-          | 1 => simpa [w] using IsNumeralInstance.bvar_add_one w 1 (by simpa [w] using hv)
+          | 1 => simpa [w] using IsNumeralInstance.bvar_add_one w 1 (by simpa [w] using hv.1)
           | 2 => exact IsNumeralInstance.bvar_of_eq _ 3 (by simp [w])
         · intro i
           match i with
@@ -290,7 +294,7 @@ theorem numeral_lt :
       Rew.subst (![#2, ↑(1 : ℕ), #3] : Fin 3 → ArithmeticSemiterm Empty 4) ▹ ψ 🡒
       Rew.subst (![#0, #3] : Fin 2 → ArithmeticSemiterm Empty 4) ▹
         (“x y. x < y” : ArithmeticSemisentence 2)) :=
-    provable_of_models fun M _ _ ↦ by
+    provable_of_models_PeanoMinus fun M _ _ ↦ by
       simpa [ψ, models_iff] using
         fun (e : Fin 4 → M) (h₁ : e 1 + e 0 = e 2) (h₂ : e 2 + 1 = e 3) ↦ by
           rw [← h₂, ← h₁]
@@ -342,7 +346,7 @@ theorem numeral_nlt :
   set χ : ArithmeticSemisentence 2 := “x y. ¬x < y”
   apply cases fun v ↦ v 1 = v 0
   · have : T ⊢ ∀¹* (Rew.subst (![#0, #0] : Fin 2 → ArithmeticSemiterm Empty 1) ▹ χ) :=
-      provable_of_models fun M _ _ ↦ by simp [χ, models_iff]
+      provable_of_models_PeanoMinus fun M _ _ ↦ by simp [χ, models_iff]
     apply of_provable_rew_subst this (f := ![fun v ↦ v 0]) fun i ↦ by
       match i with
       | 0 => exact var 0
@@ -352,7 +356,7 @@ theorem numeral_nlt :
     | 1 => exact IsNumeralInstance.bvar_of_eq _ 0 (by simp [hv.2])
   · have : T ⊢ ∀¹* (Rew.subst (![#1, #0] : Fin 2 → ArithmeticSemiterm Empty 2) ▹
         (“x y. x < y” : ArithmeticSemisentence 2) 🡒 χ) :=
-      provable_of_models fun M _ _ ↦ by
+      provable_of_models_PeanoMinus fun M _ _ ↦ by
         simpa [χ, models_iff] using fun (e : Fin 2 → M) (h : e 1 < e 0) ↦ le_of_lt h
     apply of_provable_imp this (f := fun i v ↦ v i) var
     apply ((numeral_lt (T := T)).comp (f := (![fun v ↦ v 1, fun v ↦ v 0] :
@@ -375,7 +379,7 @@ theorem numeral_ne :
   have hlt := numeral_lt (T := T) (V := V)
   apply cases fun v ↦ v 0 < v 1
   · have : T ⊢ ∀¹* ((“x y. x < y” : ArithmeticSemisentence 2) 🡒 χ) :=
-      provable_of_models fun M _ _ ↦ by
+      provable_of_models_PeanoMinus fun M _ _ ↦ by
         simpa [χ, models_iff] using fun (e : Fin 2 → M) (h : e 0 < e 1) ↦ ne_of_lt h
     apply of_provable_imp this (f := fun i v ↦ v i) var
     exact (hlt.mono fun _ hv ↦ hv.2).congr fun v _ ↦ by
@@ -386,7 +390,7 @@ theorem numeral_ne :
       | 1 => rfl
   · have : T ⊢ ∀¹* (Rew.subst (![#1, #0] : Fin 2 → ArithmeticSemiterm Empty 2) ▹
         (“x y. x < y” : ArithmeticSemisentence 2) 🡒 χ) :=
-      provable_of_models fun M _ _ ↦ by
+      provable_of_models_PeanoMinus fun M _ _ ↦ by
         simpa [χ, models_iff] using fun (e : Fin 2 → M) (h : e 1 < e 0) ↦ ne_of_gt h
     apply of_provable_imp this (f := fun i v ↦ v i) var
     apply (hlt.comp (f := (![fun v ↦ v 1, fun v ↦ v 0] : Fin 2 → (Fin 2 → V) → V)) fun i ↦ by
@@ -485,7 +489,7 @@ theorem term_complete (t : ArithmeticSemiterm Empty k) :
     have : T ⊢ ∀¹* (Rew.subst (![#0, #z.succ] : Fin 2 → ArithmeticSemiterm Empty (k + 1)) ▹
         (“x y. x = y” : ArithmeticSemisentence 2) 🡒
         (“#0 = !!(Rew.bShift #z)” : ArithmeticSemisentence (k + 1))) :=
-      provable_of_models fun M _ _ ↦ by simp [models_iff]
+      provable_of_models_PeanoMinus fun M _ _ ↦ by simp [models_iff]
     apply of_provable_imp this hf
     apply ((numeral_eq (T := T)).comp (f := ![fun v ↦ v z]) fun i ↦ by
       match i with
@@ -499,7 +503,7 @@ theorem term_complete (t : ArithmeticSemiterm Empty k) :
     have : T ⊢ ∀¹* (Rew.subst (![#0, ↑(0 : ℕ)] : Fin 2 → ArithmeticSemiterm Empty (k + 1)) ▹
         (“x y. x = y” : ArithmeticSemisentence 2) 🡒
         (“#0 = !!(Rew.bShift (.func Language.Zero.zero w))” : ArithmeticSemisentence (k + 1))) :=
-      provable_of_models fun M _ _ ↦ by simp [models_iff]
+      provable_of_models_PeanoMinus fun M _ _ ↦ by simp [models_iff]
     apply of_provable_imp this hf
     apply ((numeral_eq (T := T)).comp (f := ![fun _ ↦ 0]) fun i ↦ by
       match i with
@@ -512,7 +516,7 @@ theorem term_complete (t : ArithmeticSemiterm Empty k) :
     have : T ⊢ ∀¹* (Rew.subst (![#0, ↑(1 : ℕ)] : Fin 2 → ArithmeticSemiterm Empty (k + 1)) ▹
         (“x y. x = y” : ArithmeticSemisentence 2) 🡒
         (“#0 = !!(Rew.bShift (.func Language.One.one w))” : ArithmeticSemisentence (k + 1))) :=
-      provable_of_models fun M _ _ ↦ by simp [models_iff]
+      provable_of_models_PeanoMinus fun M _ _ ↦ by simp [models_iff]
     apply of_provable_imp this hf
     apply ((numeral_eq (T := T)).comp (f := ![fun _ ↦ 1]) fun i ↦ by
       match i with
@@ -524,7 +528,7 @@ theorem term_complete (t : ArithmeticSemiterm Empty k) :
   | .func Language.Add.add w =>
     apply term_complete_func (o := (· + ·)) (fun v ↦ by simp [Semiterm.val_func]) add _
       numeral_add _ (term_complete (w 0)) (term_complete (w 1))
-    apply provable_of_models
+    apply provable_of_models_PeanoMinus
     intro M _ _
     simp only [Nat.succ_eq_add_one, Fin.isValue, Rew.hom_finitary2, Rew.subst_bvar,
         Matrix.cons_val_zero, Nat.reduceAdd, Rew.finitary2, Matrix.cons_val_one,
@@ -540,7 +544,7 @@ theorem term_complete (t : ArithmeticSemiterm Empty k) :
   | .func Language.Mul.mul w =>
     apply term_complete_func (o := (· * ·)) (fun v ↦ by simp [Semiterm.val_func]) mul _
       numeral_mul _ (term_complete (w 0)) (term_complete (w 1))
-    apply provable_of_models
+    apply provable_of_models_PeanoMinus
     intro M _ _
     simp only [Nat.succ_eq_add_one, Fin.isValue, Rew.hom_finitary2, Rew.subst_bvar,
         Matrix.cons_val_zero, Nat.reduceAdd, Rew.finitary2, Matrix.cons_val_one,

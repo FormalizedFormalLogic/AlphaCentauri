@@ -93,29 +93,85 @@ def restrictEmbedding : (restrict D nonempty closed).Model M ↪ₛ[L] M where
   rel_inv' R v := by simp [Function.comp_def]
   toFun_inj _ _ := Model.val_inj_iff.mp
 
+/-- The bijection from the source of an embedding onto the model of the restriction to its
+image. -/
+noncomputable def restrictEquiv {S : Type*} [Tarski.Structure L S] (ι : S ↪ₛ[L] M)
+    (hι : ∀ x, D.val ![x] ↔ x ∈ Set.range ι) : S ≃ (restrict D nonempty closed).Model M :=
+  Equiv.ofBijective (fun s ↦ ⟨ι s, (hι _).mpr ⟨s, rfl⟩⟩) ⟨by
+    intro s t h
+    exact EmbeddingClass.map_inj ι (congrArg Model.val h), by
+    intro x
+    obtain ⟨s, hs⟩ := (hι x.val).mp x.dom
+    use s
+    ext
+    exact hs⟩
+
+section
+
+variable {S : Type*} [Tarski.Structure L S] (ι : S ↪ₛ[L] M)
+  (hι : ∀ x, D.val ![x] ↔ x ∈ Set.range ι)
+
+private lemma restrictEquiv_rel {k} (R : L.Rel k) {v : Fin k → S}
+    {w : Fin k → (restrict D nonempty closed).Model M}
+    (hw : ∀ i, restrictEquiv D _ _ ι hι (v i) = w i) :
+    Tarski.Structure.rel R v ↔ Tarski.Structure.rel R w := by
+  obtain rfl : w = restrictEquiv D _ _ ι hι ∘ v := funext fun i ↦ (hw i).symm
+  rw [restrict_rel_iff, ← EmbeddingClass.rel ι]
+  rfl
+
+private lemma restrictEquiv_func {k} (f : L.Func k) {v : Fin k → S}
+    {w : Fin k → (restrict D nonempty closed).Model M}
+    (hw : ∀ i, restrictEquiv D _ _ ι hι (v i) = w i) :
+    restrictEquiv D _ _ ι hι (Tarski.Structure.func f v) = Tarski.Structure.func f w := by
+  obtain rfl : w = restrictEquiv D _ _ ι hι ∘ v := funext fun i ↦ (hw i).symm
+  ext
+  rw [restrict_val_func]
+  exact EmbeddingClass.func ι f v
+
+include hι in
 /-- The model of a restriction to the image of an embedding is elementarily equivalent to the
 source of the embedding. -/
-lemma restrict_elementaryEquiv {S : Type*} [Nonempty S] [Tarski.Structure L S] (ι : S ↪ₛ[L] M)
-    (hι : ∀ x, D.val ![x] ↔ x ∈ Set.range ι) : S ≡ₑ[L] (restrict D nonempty closed).Model M := by
-  let I : S ≃ (restrict D nonempty closed).Model M := Equiv.ofBijective
-    (fun s ↦ ⟨ι s, (hι _).mpr ⟨s, rfl⟩⟩) ⟨by
-      intro s t h
-      exact EmbeddingClass.map_inj ι (congrArg Model.val h), by
-      intro x
-      obtain ⟨s, hs⟩ := (hι x.val).mp x.dom
-      use s
-      ext
-      exact hs⟩
-  apply ElementaryEquiv.of_equiv I
-  · intro k R v w hw
-    obtain rfl : w = I ∘ v := funext fun i ↦ (hw i).symm
-    rw [restrict_rel_iff, ← EmbeddingClass.rel ι]
-    rfl
-  · intro k f v w hw
-    obtain rfl : w = I ∘ v := funext fun i ↦ (hw i).symm
-    ext
-    rw [restrict_val_func]
-    exact EmbeddingClass.func ι f v
+lemma restrict_elementaryEquiv [Nonempty S] :
+    S ≡ₑ[L] (restrict D nonempty closed).Model M :=
+  Tarski.Structure.ElementaryEquiv.of_equiv (restrictEquiv D _ _ ι hι)
+    (restrictEquiv_rel D _ _ ι hι) (restrictEquiv_func D _ _ ι hι)
+
+include hι in
+/-- A formula translated by the restriction to the image of an embedding holds at the image of
+`v` if and only if the formula holds at `v` in the source of the embedding. -/
+lemma evalb_restrict_translate_iff {n : ℕ} (φ : Semisentence L n) (v : Fin n → S) :
+    M ⊧/(ι ∘ v) ((restrict D nonempty closed).translate φ) ↔ S ⊧/v φ := by
+  have := Model.evalb_translate_iff (π := restrict D nonempty closed) (M := M) (φ := φ)
+    (e := restrictEquiv D _ _ ι hι ∘ v)
+  refine this.trans ?_
+  exact (Tarski.Structure.ElementaryEquiv.eval_iff_of_equiv (restrictEquiv D _ _ ι hι)
+    (f₁ := Empty.elim) (f₂ := Empty.elim) (by simp) (by simp)
+    (restrictEquiv_rel D _ _ ι hι) (restrictEquiv_func D _ _ ι hι) φ).symm
+
+include hι in
+/-- The conjunction of `D` and a formula `φ` translated by the restriction to the image of an
+embedding defines the image of the set that `φ` defines in the source of the embedding. -/
+lemma evalb_and_restrict_translate_iff (φ : Semisentence L 1) (x : M) :
+    M ⊧/![x] (D.sentence ⋏ (restrict D nonempty closed).translate φ) ↔
+      ∃ s, S ⊧/![s] φ ∧ ι s = x := by
+  have hv (s : S) : ι ∘ ![s] = ![ι s] := by
+    funext i
+    cases i using Fin.cases with
+    | zero => rfl
+    | succ i => exact i.elim0
+  simp only [LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq]
+  constructor
+  · rintro ⟨hx, hφ⟩
+    obtain ⟨s, rfl⟩ := (hι x).mp hx
+    use s
+    rw [← evalb_restrict_translate_iff D nonempty closed ι hι, hv]
+    exact ⟨hφ, rfl⟩
+  · rintro ⟨s, hs, rfl⟩
+    use (hι _).mpr ⟨s, rfl⟩
+    rw [← hv]
+    exact (evalb_restrict_translate_iff D nonempty closed ι hι φ ![s]).mpr hs
+
+end
 
 end FFL.FirstOrder.DirectTranslation
 

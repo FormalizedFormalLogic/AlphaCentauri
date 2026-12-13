@@ -212,6 +212,30 @@ theorem models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : (sigmaDefinableElements 
         (v := ![y + 1]) (Fin.forall_fin_one.mpr hx₀) fun x ↦ by simp
     exact h₃ <| hs ⟨y, hy⟩ <| (hM ⟨y, hy⟩).mp <| by simpa using h₂ y (lt_add_one y)
 
+lemma exp_mem [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {x : M} (hx : x ∈ sigmaDefinableElements (j + 1) M) :
+    Exp.exp x ∈ sigmaDefinableElements (j + 1) M :=
+  mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j) (.mkSigma “y x. !exponentialDef x y”)
+    (v := ![x]) (Fin.forall_fin_one.mpr hx) fun y ↦ by
+      simp [Exponential.defined.df, exponential_graph]
+
+variable (j) in
+/-- [HP98, Theorem IV.1.33(1)(i)] -/
+theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
+    (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
+  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺j := models_ISigma j
+  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := mod_ISigma_of_le (Nat.zero_le j)
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · exact this
+  · apply Semantics.ModelsSet.singleton_iff.mpr
+    apply models_expAxiom_iff.mpr
+    intro x
+    use ⟨Exp.exp x.1, exp_mem x.2⟩
+    apply (IsElementary.exponential_iff (ι := emb j M)
+      (fun hφ ↦ sigmaElementary j ⟨0, Nat.zero_le _, 𝚷,
+        Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩) _ _).mp
+    exact exponential_exp x.1
+
 end sigmaDefinableElements
 
 section code

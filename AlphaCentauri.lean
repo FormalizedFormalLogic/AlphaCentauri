@@ -18,7 +18,6 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Ass
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Normalization
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AtomicIdentity
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness

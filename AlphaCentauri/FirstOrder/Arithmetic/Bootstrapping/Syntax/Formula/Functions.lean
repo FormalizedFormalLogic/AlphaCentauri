@@ -1732,6 +1732,12 @@ lemma shift_neg_substs1_qqFvar (hd : L.IsSemisentence 1 d) :
 
 /-! ## Blocks of universal quantifiers -/
 
+lemma qqAlls_add (p a b : V) : qqAlls p (a + b) = qqAlls (qqAlls p a) b := by
+  induction b using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ b ih => rw [← add_assoc, qqAlls_succ, qqAlls_succ, ih]
+
 lemma shift_qqAlls (hp : IsUFormula L p) (k : V) : shift L (qqAlls p k) = qqAlls (shift L p) k := by
   induction k using ISigma1.sigma1_succ_induction
   · definability
@@ -2061,6 +2067,16 @@ lemma IsBounded.subst (hw : IsSemitermVec ℒₒᵣ n m w)
     rw [subst_qqBex hw ht' hq.isUFormula]
     exact IsBounded.bex (hw.termSubst ht').isUTerm (ih hw.qVec hq)
 
+lemma subst_qVec_subst_bvarVec_one (hθ : IsSemiformula ℒₒᵣ n θ) (hw : IsSemitermVec ℒₒᵣ n 0 w) :
+    subst ℒₒᵣ (qVec ℒₒᵣ w) (subst ℒₒᵣ (bvarVec 1 n) θ) = subst ℒₒᵣ w θ := by
+  have hb : IsSemitermVec ℒₒᵣ n (n + 1) (bvarVec 1 n) := IsSemitermVec.bvarVec (by rw [add_comm])
+  rw [substs_substs hθ hw.qVec hb]
+  congr 1
+  apply nth_ext' n (by simp [hb.isUTerm]) hw.lh
+  intro i hi
+  rw [nth_termSubstVec hb.isUTerm hi, nth_bvarVec 1 n i hi, termSubst_bvar, add_comm,
+    nth_qVec_succ hw.isUTerm hi, termBShift_zero (hw.nth hi)]
+
 /-! ## Formulas of complexity zero -/
 
 lemma IsUFormula.isBounded_of_formulaComplexity_eq_zero (hp : IsUFormula ℒₒᵣ p)
@@ -2124,6 +2140,14 @@ lemma shift_qqToPrenex (hθ : IsUFormula ℒₒᵣ θ) :
   induction s generalizing Γ with
   | zero => simp
   | succ s ih => cases Γ <;> simp [isUFormula_qqToPrenex.mpr hθ, ih]
+
+lemma exists_qqToPrenex_succ_eq (Γ : Polarity) (s : ℕ) (θ : V) :
+    ∃ Γ', qqToPrenex Γ (s + 1) θ = qqToPrenex Γ s (qqQuant Γ' θ) := by
+  induction s generalizing Γ with
+  | zero => exact ⟨Γ, rfl⟩
+  | succ s ih =>
+    obtain ⟨Γ', h⟩ := ih Γ.alt
+    exact ⟨Γ', by rw [qqToPrenex_succ, h, qqToPrenex_succ]⟩
 
 lemma IsPrenexHierarchy.shift (hp : IsUFormula ℒₒᵣ p) (h : IsPrenexHierarchy Γ s p) :
     IsPrenexHierarchy Γ s (shift ℒₒᵣ p) := by

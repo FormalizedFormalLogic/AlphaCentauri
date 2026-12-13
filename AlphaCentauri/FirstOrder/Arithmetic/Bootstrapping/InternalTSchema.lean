@@ -551,12 +551,12 @@ lemma LOR_func_cases {k f v : V} (hf : (ℒₒᵣ).IsFunc k f) (hv : IsUTermVec 
     (∃ t u, IsUTerm ℒₒᵣ t ∧ IsUTerm ℒₒᵣ u ∧ k = 2 ∧ v = ?[t, u] ∧ ^func k f v = t ^+ u) ∨
     (∃ t u, IsUTerm ℒₒᵣ t ∧ IsUTerm ℒₒᵣ u ∧ k = 2 ∧ v = ?[t, u] ∧ ^func k f v = t ^* u) := by
   rcases Arithmetic.isFunc_iff_LOR.mp hf with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · left; simp at hv; simp [hv, qqZero_eq_qqFunc]; rfl
-  · right; left; simp at hv; simp [hv, qqOne_eq_qqFunc]; rfl
+  · disj 1; simp at hv; simp [hv, qqZero_eq_qqFunc]; rfl
+  · disj 2; simp at hv; simp [hv, qqOne_eq_qqFunc]; rfl
   · obtain ⟨a, b, ha, hb, rfl⟩ := IsUTermVec.two_iff.mp hv
-    right; right; left; use a, b; simp [ha, hb, qqAdd]; rfl
+    disj 3; use a, b; simp [ha, hb, qqAdd]; rfl
   · obtain ⟨a, b, ha, hb, rfl⟩ := IsUTermVec.two_iff.mp hv
-    right; right; right; use a, b; simp [ha, hb, qqMul]; rfl
+    disj 4; use a, b; simp [ha, hb, qqMul]; rfl
 
 omit [𝗜𝚺₁ ⪯ T] in
 lemma tprovable_tvF_iff (y a : Term V ℒₒᵣ) (t : V) :

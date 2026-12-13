@@ -152,4 +152,26 @@ instance ISigma1_union_localReflectionOn_Pi3_weakerThan_Pi4 :
       𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ :=
   union_localReflectionOn_weakerThan_of_le (by omega)
 
+instance ISigma1_union_con_equiv_union_localReflectionOn_Pi1 :
+    𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ := by
+  apply Equiv.antisymm
+  constructor
+  · exact union_con_weakerThan_union_localReflectionOn_prenexHierarchy 𝚷 1
+  · exact (WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
+      𝗜𝚺₁.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy).trans
+      localReflection_Pi1_equiv_con.le
+
+instance ISigma1_union_con_weakerThan_union_localReflectionOn_Sigma1 :
+    𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ :=
+  union_con_weakerThan_union_localReflectionOn (by simp)
+
+instance ISigma1_union_con_weakerThan_union_localReflection :
+    𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+  union_con_weakerThan_union_localReflectionOn trivial
+
+instance ISigma2_strictlyWeakerThan_union_localReflection :
+    𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  strictlyWeakerThan_localReflection
+
 end FFL.FirstOrder.Arithmetic

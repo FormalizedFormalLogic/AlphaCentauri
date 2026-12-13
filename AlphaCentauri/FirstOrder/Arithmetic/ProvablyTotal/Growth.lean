@@ -101,9 +101,9 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
   have heval : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺 n] (v : Fin (k + 1) → V),
       φ₀.val.Evalb v ↔ ∃ w, θ.Evalb (w :> v) := by
     intro V _ _ v
-    have := consequence_iff'.mp (Theory.Proof.sound hprov) V
-    simp only [models_iff, Semiformula.eval_allClosure] at this
-    simpa [θ, Bounding.Prenex.val_sigmaInv] using this v
+    have := Semiformula.eval_allClosure.mp
+      (models_iff.mp (consequence_iff'.mp (Theory.Proof.sound hprov) V)) v
+    simpa [θ, Bounding.Prenex.val_sigmaInv] using this
   let ρ : ArithmeticSemisentence (k + 1 + 1 + 1) :=
     Rew.subst (#0 :> #1 :> fun i ↦ #i.succ.succ.succ) ▹ θ
   let χ : ArithmeticSemisentence (k + 1) := (ρ.bexsLT #1).bexsLT #0
@@ -118,7 +118,8 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
   have hT : 𝗜𝚺 n ⊢ ∀¹* ψ.val := by
     apply Arithmetic.complete
     intro V _ _
-    simp only [models_iff, Semiformula.eval_allClosure]
+    apply models_iff.mpr
+    apply Semiformula.eval_allClosure.mpr
     intro v
     rw [Bounding.Prenex.models_sigmaInv]
     obtain ⟨y, hy⟩ :=

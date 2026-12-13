@@ -7,15 +7,12 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.
 
 @[expose] public section
 
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof
+
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
-
 open OrdinalNotation StepDownArgument
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-namespace PreProof
 
 variable {j k m n p q A : V}
 
@@ -1010,6 +1007,4 @@ lemma IsProper.lastRule_cases (h : IsProper p) :
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Q, v,
         lastRule_inductionRule Q v q⟩))))))
 
-end PreProof
-
-end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
+end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof

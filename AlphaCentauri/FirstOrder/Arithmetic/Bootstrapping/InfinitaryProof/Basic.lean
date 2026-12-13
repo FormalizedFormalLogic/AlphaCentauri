@@ -2,12 +2,13 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Normalization
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AtomicIdentity
+
 /-!
 # Pre-proofs of the infinitary proof system `Z∞`
 
@@ -17,10 +18,9 @@ proper pre-proofs.
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
 
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open OrdinalNotation StepDownArgument
 open Arithmetic (numeral)
 

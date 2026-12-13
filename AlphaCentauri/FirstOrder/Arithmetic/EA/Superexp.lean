@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.IteratedExponentialBound
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 
 /-! # Totality of iterated exponentiation over `𝗘𝗔` -/
@@ -107,78 +108,21 @@ lemma provable_iteratedExponentialTotal_succ :
 
 section exponentialCut
 
-variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗘𝗔] {a : M}
+variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗘𝗔]
 
-lemma iterate_exp_monotone (a : M) {k l : ℕ} (h : k ≤ l) : Exp.exp^[k] a ≤ Exp.exp^[l] a := by
-  induction h with
-  | refl => rfl
-  | step _ ih =>
+lemma iteratedExponential_iterate (a : M) (k : ℕ) : IteratedExponential k a (Exp.exp^[k] a) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
     rw [Function.iterate_succ_apply']
-    exact ih.trans (lt_exp _).le
+    exact IteratedExponential.succ_iff.mpr ⟨_, ih, exponential_exp _⟩
 
-variable (a) in
-/-- The elements of `M` below an iterate of `x ↦ 2 ^ x` at `a`. -/
-def exponentialCut (ha : 1 < a) : ClosedCut M where
-  carrier := {x | ∃ k : ℕ, x < Exp.exp^[k] a}
-  succ_mem := by
-    rintro x ⟨k, hk⟩
-    use k + 1
-    rw [Function.iterate_succ_apply']
-    exact lt_of_le_of_lt (succ_le_iff_lt.mpr hk) (lt_exp _)
-  mem_of_lt := by
-    rintro x y hxy ⟨k, hk⟩
-    exact ⟨k, hxy.trans hk⟩
-  zero_mem := ⟨0, lt_trans zero_lt_one ha⟩
-  one_mem := ⟨0, ha⟩
-  add_mem := by
-    rintro x y ⟨k, hk⟩ ⟨l, hl⟩
-    use max k l + 1
-    have hx := lt_of_lt_of_le hk (iterate_exp_monotone a (le_max_left k l))
-    have hy := lt_of_lt_of_le hl (iterate_exp_monotone a (le_max_right k l))
-    rw [Function.iterate_succ_apply']
-    calc x + y < Exp.exp^[max k l] a + Exp.exp^[max k l] a := _root_.add_lt_add hx hy
-      _ ≤ _ := by simpa [two_mul] using two_mul_le_exp (Exp.exp^[max k l] a)
-  mul_mem := by
-    rintro x y ⟨k, hk⟩ ⟨l, hl⟩
-    use max k l + 2
-    set b := Exp.exp^[max k l] a
-    have hx : x < b := lt_of_lt_of_le hk (iterate_exp_monotone a (le_max_left k l))
-    have hy : y < b := lt_of_lt_of_le hl (iterate_exp_monotone a (le_max_right k l))
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    calc x * y < b * b := mul_lt_mul'' hx hy zero_le zero_le
-      _ ≤ Exp.exp b * Exp.exp b := mul_le_mul' (lt_exp b).le (lt_exp b).le
-      _ = Exp.exp (2 * b) := by rw [two_mul, exp_add]
-      _ ≤ Exp.exp (Exp.exp b) := exp_monotone_le.mpr (two_mul_le_exp b)
-
-variable {ha : 1 < a}
-
-lemma exp_mem_exponentialCut {x : M} (hx : x ∈ (exponentialCut a ha).carrier) :
-    Exp.exp x ∈ (exponentialCut a ha).carrier := by
-  obtain ⟨k, hk⟩ := hx
-  use k + 1
-  rw [Function.iterate_succ_apply']
-  exact exp_monotone.mpr hk
-
-theorem exponentialCut.models_ElementaryArithmetic :
-    (exponentialCut a ha).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
-  have : (exponentialCut a ha).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
-    (exponentialCut a ha).endExtension.models_ISigma0
-  apply Semantics.ModelsSet.union_iff.mpr
-  and_intros
-  · exact this
-  · apply Semantics.ModelsSet.singleton_iff.mpr
-    apply models_expAxiom_iff.mpr
-    rintro ⟨x, hx⟩
-    use ⟨Exp.exp x, exp_mem_exponentialCut hx⟩
-    apply (IsElementary.exponential_iff (ι := (exponentialCut a ha).endExtension.emb)
-      (fun hφ e f ↦ (Bounding.bounded_absolute _ hφ e f).symm) _ _).mp
-    exact exponential_exp x
-
-lemma exponentialCut.not_models_superexpTotal (ha : IsNonstandardElement a) :
-    ¬(exponentialCut a (by simpa using ha 1)).carrier↓[ℒₒᵣ] ⊧ superexpTotal := by
+lemma iteratedExponentialCut.not_models_superexpTotal {a : M} (ha : IsNonstandardElement a) :
+    ¬(iteratedExponentialCut a fun k ↦ ⟨_, iteratedExponential_iterate a k⟩).carrier↓[ℒₒᵣ] ⊧
+      superexpTotal := by
   intro h
-  set I := exponentialCut a (by simpa using ha 1)
-  have haI : a ∈ I.carrier := ⟨1, by simp⟩
+  set I := iteratedExponentialCut a fun k ↦ ⟨_, iteratedExponential_iterate a k⟩
+  have haI : a ∈ I.carrier := ⟨1, _, iteratedExponential_iterate a 1, by simp⟩
   have h₁ : ∀ x y : I.carrier, ∃ w : I.carrier,
       Semiformula.Evalb ![x, y, w] iteratedExponentialClosureDef.val := by
     simpa [superexpTotal, iteratedExponentialTotal, models_iff] using h
@@ -209,9 +153,10 @@ lemma exponentialCut.not_models_superexpTotal (ha : IsNonstandardElement a) :
       · rw [Function.iterate_succ_apply']
         exact (hwM.2 j (lt_of_le_of_lt le_self_add (lt_of_mem_dom hmem)) _
           (lt_of_mem_rng hmem) hmem).2
-  obtain ⟨k, hk⟩ := hwI
+  obtain ⟨k, y, hy, hwy⟩ := hwI
+  obtain rfl := hy.uniq (iteratedExponential_iterate a k)
   obtain ⟨i, -, hmem⟩ := key k
-  exact lt_asymm hk (lt_of_mem_rng hmem)
+  exact lt_asymm hwy (lt_of_mem_rng hmem)
 
 end exponentialCut
 
@@ -222,7 +167,7 @@ end EA
 theorem not_provable_superexpTotal_ElementaryArithmetic : 𝗘𝗔 ⊬ superexpTotal := by
   obtain ⟨M, _, _, a, -⟩ := exists_model_nonstandard_sigmaDefinableElement
   intro h
-  exact EA.exponentialCut.not_models_superexpTotal a.2 <|
-    models_of_provable EA.exponentialCut.models_ElementaryArithmetic h
+  exact EA.iteratedExponentialCut.not_models_superexpTotal a.2 <|
+    models_of_provable (iteratedExponentialCut.models_ElementaryArithmetic _) h
 
 end FFL.FirstOrder.Arithmetic

@@ -1770,6 +1770,11 @@ lemma natBound_le_stepBase (p : V) : natBound (endSequent p) ≤ stepBase p := b
   · rfl
   · exact le_of_lt (lt_of_le_of_lt le_self_add (lt_threePow _))
 
+section
+
+attribute [local simp] RuleTag.axiomLeaf RuleTag.accumulation RuleTag.disjunction
+  RuleTag.conjunction RuleTag.cut RuleTag.existential RuleTag.universal RuleTag.induction
+
 /-- A pre-proof whose last rule is the axiom rule is locally correct when its end-sequent is an
 axiom and its ordinal tag is at least `2`. -/
 lemma isLocallyCorrectAt_of_lastRule_eq_axiomLeaf (h : lastRule p = RuleTag.axiomLeaf)
@@ -1777,9 +1782,7 @@ lemma isLocallyCorrectAt_of_lastRule_eq_axiomLeaf (h : lastRule p = RuleTag.axio
     IsLocallyCorrectAt p n := by
   have hp := premise_eq_self h n
   simp [IsLocallyCorrectAt, IsCutCorrectAt, IsAccumulationCorrectAt, IsStepCorrectAt,
-    IsEndCorrectAt, IsInductionCorrectAt, h, hp, hΓ, hα, RuleTag.cutRank_of_ne,
-    RuleTag.axiomLeaf, RuleTag.accumulation, RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut,
-    RuleTag.existential, RuleTag.universal, RuleTag.induction]
+    IsEndCorrectAt, IsInductionCorrectAt, h, hp, hΓ, hα, RuleTag.cutRank_of_ne]
 
 lemma isLocallyCorrectAt_axiomLeaf (h : IsProper (axiomLeaf α Γ)) (n : V) :
     IsLocallyCorrectAt (axiomLeaf α Γ) n := by
@@ -1791,9 +1794,7 @@ lemma isLocallyCorrectAt_accumulation (h : IsProper (accumulation m s p)) (n : V
     IsLocallyCorrectAt (accumulation m s p) n := by
   have hs := (isProper_accumulation.mp h).1
   simp [IsLocallyCorrectAt, IsCutCorrectAt, IsAccumulationCorrectAt, IsStepCorrectAt,
-    IsEndCorrectAt, IsInductionCorrectAt, RuleTag.cutRank_of_ne, RuleTag.axiomLeaf,
-    RuleTag.accumulation, RuleTag.disjunction, RuleTag.conjunction, RuleTag.cut,
-    RuleTag.existential, RuleTag.universal, RuleTag.induction, hs.mono (natBound_le_stepBase _),
+    IsEndCorrectAt, IsInductionCorrectAt, RuleTag.cutRank_of_ne, hs.mono (natBound_le_stepBase _),
     endSequent_subset_accumulation]
 
 lemma isStepCorrectAt_of_shows (h₀ : lastRule p ≠ RuleTag.axiomLeaf)
@@ -1829,13 +1830,12 @@ lemma isEndCorrectAt_of_lastRule_eq_cut (h : lastRule p = RuleTag.cut k A)
   rw [h]
   and_intros
   all_goals first
-    | (intro h'; simp [RuleTag.cut, RuleTag.axiomLeaf, RuleTag.accumulation] at h')
-    | (intro _ _ h'; simp [RuleTag.cut, RuleTag.disjunction, RuleTag.conjunction,
-        RuleTag.universal] at h')
     | (intro k' _ A' _ h'
-       obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa [RuleTag.cut] using h'
+       obtain ⟨rfl, rfl⟩ : k = k' ∧ A = A' := by simpa using h'
        exact ⟨hA, hk, h₀, h₁⟩)
-    | (intro _ _ _ _ h'; simp [RuleTag.cut, RuleTag.existential, RuleTag.induction] at h')
+    | (intro h'; simp at h')
+    | (intro _ _ h'; simp at h')
+    | (intro _ _ _ _ h'; simp at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
     (h : lastRule p = RuleTag.conjunction (B ^⋏ C)) (hA : B ^⋏ C ∈ endSequent p)
@@ -1844,24 +1844,14 @@ lemma isEndCorrectAt_of_lastRule_eq_conjunction {B C : V}
   unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
-  · intro h'
-    simp [RuleTag.conjunction, RuleTag.axiomLeaf] at h'
-  · intro h'
-    simp [RuleTag.conjunction, RuleTag.accumulation] at h'
-  · intro _ _ h'
-    simp [RuleTag.conjunction, RuleTag.disjunction] at h'
-  · intro A' _ h'
-    obtain rfl : B ^⋏ C = A' := by simpa [RuleTag.conjunction] using h'
-    exact ⟨⟨B, lt_K!_left _ _, C, lt_K!_right _ _, rfl⟩, by
-      simpa [qqAnd, sndIdx] using ⟨hA, h₀, h₁⟩⟩
-  · intro _ _ _ _ h'
-    simp [RuleTag.conjunction, RuleTag.cut] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.conjunction, RuleTag.existential] at h'
-  · intro _ _ h'
-    simp [RuleTag.conjunction, RuleTag.universal] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.conjunction, RuleTag.induction] at h'
+  all_goals first
+    | (intro A' _ h'
+       obtain rfl : B ^⋏ C = A' := by simpa using h'
+       exact ⟨⟨B, lt_K!_left _ _, C, lt_K!_right _ _, rfl⟩, by
+         simpa [qqAnd, sndIdx] using ⟨hA, h₀, h₁⟩⟩)
+    | (intro h'; simp at h')
+    | (intro _ _ _ _ h'; simp at h')
+    | (intro _ _ h'; simp at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
     (h : lastRule p = RuleTag.disjunction (B ^⋎ C)) (hA : B ^⋎ C ∈ endSequent p)
@@ -1870,46 +1860,26 @@ lemma isEndCorrectAt_of_lastRule_eq_disjunction {B C : V}
   unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
-  · intro h'
-    simp [RuleTag.disjunction, RuleTag.axiomLeaf] at h'
-  · intro h'
-    simp [RuleTag.disjunction, RuleTag.accumulation] at h'
-  · intro A' _ h'
-    obtain rfl : B ^⋎ C = A' := by simpa [RuleTag.disjunction] using h'
-    exact ⟨⟨B, lt_or_left _ _, C, lt_or_right _ _, rfl⟩, by simpa [qqOr, sndIdx] using ⟨hA, h₀⟩⟩
-  · intro _ _ h'
-    simp [RuleTag.disjunction, RuleTag.conjunction] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.disjunction, RuleTag.cut] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.disjunction, RuleTag.existential] at h'
-  · intro _ _ h'
-    simp [RuleTag.disjunction, RuleTag.universal] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.disjunction, RuleTag.induction] at h'
+  all_goals first
+    | (intro A' _ h'
+       obtain rfl : B ^⋎ C = A' := by simpa using h'
+       exact ⟨⟨B, lt_or_left _ _, C, lt_or_right _ _, rfl⟩, by simpa [qqOr, sndIdx] using ⟨hA, h₀⟩⟩)
+    | (intro h'; simp at h')
+    | (intro _ _ _ _ h'; simp at h')
+    | (intro _ _ h'; simp at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_accumulation (h : lastRule p = RuleTag.accumulation m)
     (h₀ : endSequent (premise p m) ⊆ endSequent p) (n : V) : IsEndCorrectAt p n := by
   unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
-  · intro h'
-    simp [RuleTag.accumulation, RuleTag.axiomLeaf] at h'
-  · intro h'
-    obtain rfl : n = m := by simpa [RuleTag.accumulation, eq_comm] using h'
-    exact h₀
-  · intro _ _ h'
-    simp [RuleTag.accumulation, RuleTag.disjunction] at h'
-  · intro _ _ h'
-    simp [RuleTag.accumulation, RuleTag.conjunction] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.accumulation, RuleTag.cut] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.accumulation, RuleTag.existential] at h'
-  · intro _ _ h'
-    simp [RuleTag.accumulation, RuleTag.universal] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.accumulation, RuleTag.induction] at h'
+  all_goals first
+    | (intro h'
+       obtain rfl : n = m := by simpa [eq_comm] using h'
+       exact h₀)
+    | (intro _ _ _ _ h'; simp at h')
+    | (intro _ _ h'; simp at h')
+    | (intro h'; simp at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universal A)
     (hB : ∃ B < A, A = ^∀ B) (hb : ¬IsBounded A) (hA : A ∈ endSequent p)
@@ -1918,23 +1888,13 @@ lemma isEndCorrectAt_of_lastRule_eq_universal (h : lastRule p = RuleTag.universa
   unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
-  · intro h'
-    simp [RuleTag.universal, RuleTag.axiomLeaf] at h'
-  · intro h'
-    simp [RuleTag.universal, RuleTag.accumulation] at h'
-  · intro _ _ h'
-    simp [RuleTag.universal, RuleTag.disjunction] at h'
-  · intro _ _ h'
-    simp [RuleTag.universal, RuleTag.conjunction] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.universal, RuleTag.cut] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.universal, RuleTag.existential] at h'
-  · intro A' _ h'
-    obtain rfl : A = A' := by simpa [RuleTag.universal] using h'
-    exact ⟨hB, hb, hA, h₁⟩
-  · intro _ _ _ _ h'
-    simp [RuleTag.universal, RuleTag.induction] at h'
+  all_goals first
+    | (intro A' _ h'
+       obtain rfl : A = A' := by simpa using h'
+       exact ⟨hB, hb, hA, h₁⟩)
+    | (intro h'; simp at h')
+    | (intro _ _ _ _ h'; simp at h')
+    | (intro _ _ h'; simp at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existential m A)
     (hB : ∃ B < A, A = ^∃ B) (hA : A ∈ endSequent p)
@@ -1944,23 +1904,13 @@ lemma isEndCorrectAt_of_lastRule_eq_existential (h : lastRule p = RuleTag.existe
   unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
-  · intro h'
-    simp [RuleTag.existential, RuleTag.axiomLeaf] at h'
-  · intro h'
-    simp [RuleTag.existential, RuleTag.accumulation] at h'
-  · intro _ _ h'
-    simp [RuleTag.existential, RuleTag.disjunction] at h'
-  · intro _ _ h'
-    simp [RuleTag.existential, RuleTag.conjunction] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.existential, RuleTag.cut] at h'
-  · intro m' _ A' _ h'
-    obtain ⟨rfl, rfl⟩ : m = m' ∧ A = A' := by simpa [RuleTag.existential] using h'
-    exact ⟨hB, hA, h₀, h₁⟩
-  · intro _ _ h'
-    simp [RuleTag.existential, RuleTag.universal] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.existential, RuleTag.induction] at h'
+  all_goals first
+    | (intro m' _ A' _ h'
+       obtain ⟨rfl, rfl⟩ : m = m' ∧ A = A' := by simpa using h'
+       exact ⟨hB, hA, h₀, h₁⟩)
+    | (intro h'; simp at h')
+    | (intro _ _ h'; simp at h')
+    | (intro _ _ _ _ h'; simp at h')
 
 lemma isEndCorrectAt_of_lastRule_eq_induction {Q v : V} (h : lastRule p = RuleTag.induction Q v)
     (hQ : (ℒₒᵣ).IsSemisentence 1 Q) (hQk : ∃ i ≤ 1, IsSigmaPrenex i Q)
@@ -1974,23 +1924,15 @@ lemma isEndCorrectAt_of_lastRule_eq_induction {Q v : V} (h : lastRule p = RuleTa
   unfold IsEndCorrectAt IsInductionCorrectAt
   rw [h]
   and_intros
-  · intro h'
-    simp [RuleTag.induction, RuleTag.axiomLeaf] at h'
-  · intro h'
-    simp [RuleTag.induction, RuleTag.accumulation] at h'
-  · intro _ _ h'
-    simp [RuleTag.induction, RuleTag.disjunction] at h'
-  · intro _ _ h'
-    simp [RuleTag.induction, RuleTag.conjunction] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.induction, RuleTag.cut] at h'
-  · intro _ _ _ _ h'
-    simp [RuleTag.induction, RuleTag.existential] at h'
-  · intro _ _ h'
-    simp [RuleTag.induction, RuleTag.universal] at h'
-  · intro Q' _ v' _ h'
-    obtain ⟨rfl, rfl⟩ : Q = Q' ∧ v = v' := by simpa [RuleTag.induction] using h'
-    exact ⟨hQ, hQk, hv, h₀, h₁, h₂⟩
+  all_goals first
+    | (intro Q' _ v' _ h'
+       obtain ⟨rfl, rfl⟩ : Q = Q' ∧ v = v' := by simpa using h'
+       exact ⟨hQ, hQk, hv, h₀, h₁, h₂⟩)
+    | (intro h'; simp at h')
+    | (intro _ _ h'; simp at h')
+    | (intro _ _ _ _ h'; simp at h')
+
+end
 
 lemma isLocallyCorrectAt_cut (h : IsProper (cut k A p q)) (n : V) :
     IsLocallyCorrectAt (cut k A p q) n := by

@@ -123,6 +123,13 @@ theorem Peano.provable_con_RobinsonQ : 𝗣𝗔 ⊢ 𝗤.consistent.val := by
   exact h.wk <| Peano.essentiallyReflexive _ Set.subset_union_left _ Set.subset_union_right
     RobinsonQ.finite
 
+/-- `𝗣𝗔` proves `𝗜𝚺₁` together with the consistency of `𝗤`. -/
+theorem ISigma1_union_con_RobinsonQ_weakerThan_Peano : 𝗜𝚺₁ ∪ 𝗤.Con ⪯ 𝗣𝗔 :=
+  WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact WeakerThan.pbl (by_axm hσ)
+    · exact Peano.provable_con_RobinsonQ
+
 /-- Every consistent extension of `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1] -/
 theorem not_finiteAxiomatizable_of_Peano_le [𝗣𝗔 ⪯ T] [Consistent T] : ¬FiniteAxiomatizable T := by

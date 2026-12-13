@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.Logic.Compact
 public import Foundation.FirstOrder.Arithmetic.Collection.Equiv
@@ -245,5 +246,56 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_
   obtain ⟨z, -, hz, hθz⟩ := (hcounter j).2
   obtain rfl := hy.uniq hz
   exact hθz b hby hbM
+
+private lemma ClosedCut.exists_ge_of_mem {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+    {I : ClosedCut M} {x : Fin k → M} (hx : ∀ i, x i ∈ I.carrier) :
+    ∃ u ∈ I.carrier, ∀ i, x i ≤ u := by
+  induction k with
+  | zero =>
+    use 0, I.zero_mem
+    exact finZeroElim
+  | succ k ih =>
+    obtain ⟨u, hu, hxu⟩ := ih (x := fun i ↦ x i.succ) fun i ↦ hx i.succ
+    use x 0 + u, I.add_mem (hx 0) hu
+    intro i
+    cases i using Fin.cases with
+    | zero => exact le_self_add
+    | succ i => exact le_trans (hxu i) le_add_self
+
+/-- If in every model of `𝗘𝗔 ∪ 𝗕𝚺₁` the bounded `H` at `x⃗` gives some `y` with the bounded
+`C(y, x⃗)`, then for some `m`, in every model of `𝗜𝚺₀`, `H` at `x⃗` in the `m`-th logarithm of a
+closed cut `I` gives such a `y` in `I`. -/
+theorem exists_mem_closedCut_of_models_ElementaryArithmetic_union_BSigma1
+    (H : ℬ[<, ℒₒᵣ].Semisentence k) (C : ℬ[<, ℒₒᵣ].Semisentence (k + 1))
+    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁] (x : Fin k → V),
+      H.val.Evalb x → ∃ y, C.val.Evalb (y :> x)) :
+    ∃ m : ℕ, ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : ClosedCut M)
+      (x : Fin k → M), (∀ i, x i ∈ (ClosedCut.log^[m] I).carrier) → H.val.Evalb x →
+        ∃ y ∈ I.carrier, C.val.Evalb (y :> x) := by
+  set θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1) :=
+    ⟨(Rew.bShift ▹ H.val) 🡒 C.val, by simp [H.bounded.rew, C.bounded]⟩
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ :=
+    WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance (WeakerThan.ofSubset Set.subset_union_left)
+  have hθ : 𝗘𝗔 ∪ 𝗕𝚺₁ ⊢ ∀¹* ∃¹ θ.val := by
+    apply Arithmetic.complete.{0}
+    intro V _ _
+    have key (x : Fin k → V) : ∃ y, θ.val.Evalb (y :> x) := by
+      by_cases hH : H.val.Evalb x
+      · obtain ⟨y, hy⟩ := h V x hH
+        use y
+        simp [θ, hy]
+      · use 0
+        simp [θ, hH]
+    simpa [models_iff] using key
+  obtain ⟨m, hm⟩ :=
+    exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_BSigma1 θ hθ
+  use m
+  intro M _ _ I x hx hH
+  obtain ⟨u, hu, hxu⟩ := ClosedCut.exists_ge_of_mem hx
+  obtain ⟨z, hz, huz⟩ := ClosedCut.exists_iteratedExponential_of_mem_log_iterate m hu
+  obtain ⟨y, hyz, hy⟩ := hm M x u z hxu huz
+  use y, I.mem_of_lt hyz hz
+  simp only [θ, LogicalConnective.HomClass.map_imply, LogicalConnective.Prop.arrow_eq] at hy
+  exact hy (by simpa using hH)
 
 end FFL.FirstOrder.Arithmetic

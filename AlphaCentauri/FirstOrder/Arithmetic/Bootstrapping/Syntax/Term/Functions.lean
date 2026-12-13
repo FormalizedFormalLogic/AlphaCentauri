@@ -69,6 +69,14 @@ lemma termBShift_zero (ht : IsSemiterm L 0 t) : termBShift L t = t := by
     rw [nth_termBShiftVec hts.isUTerm hi]
     exact ih i hi
 
+lemma IsUTerm.pos (ht : IsUTerm L t) : 0 < t := by
+  rcases IsUTerm.case ht with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, -, -, rfl⟩) <;>
+    simp [qqBvar, qqFvar, qqFunc]
+
+lemma IsSemiterm.of_termBShift {n t : V} (ht : IsUTerm L t)
+    (h : IsSemiterm L (n + 1) (Bootstrapping.termBShift L t)) : IsSemiterm L n t :=
+  IsSemiterm.def.mpr ⟨ht, (termBV_termBShift_le ht n).mp (IsSemiterm.def.mp h).2⟩
+
 lemma Semiterm.bShift_eq_subst_nil (t : Term V L) : t.bShift = t.subst ![] := by
   ext
   simp [termBShift_zero t.isSemiterm, termSubst_zero t.isSemiterm]
@@ -469,6 +477,14 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
     rw [nth_termBShiftVec hρv.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
     apply ih i hi v'.[i] (hv'.nth hi)
     simpa [nth_termSubstVec hv.isUTerm hi, nth_termBShiftVec hv' hi] using congrArg (·.[i]) hvv
+
+lemma isSemitermVec_of_eq_numeral {e : V} (h : ∀ i < len e, ∃ a, e.[i] = Arithmetic.numeral a) :
+    IsSemitermVec ℒₒᵣ (len e) 0 e := by
+  apply IsSemitermVec.iff.mpr ⟨rfl, ?_⟩
+  intro i hi
+  obtain ⟨a, ha⟩ := h i hi
+  rw [ha]
+  exact Arithmetic.numeral_semiterm _ _
 
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

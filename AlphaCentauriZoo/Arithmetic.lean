@@ -40,27 +40,17 @@ def vertexType : Name := `FFL.FirstOrder.ArithmeticTheory
 /-- The largest index at which a statement quantified over `ℕ` is instantiated. -/
 def maxIndex : Nat := 2
 
-/--
-Whether the proposition `p` holds: decided if it is decidable, and otherwise closed by `simp`, as
-that a class of sentences contains `⊥`.
--/
+/-- Whether the decidable proposition `p` holds. -/
 def holds (p : Expr) : MetaM Bool := do
-  if let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) then
-    let b ← withDefault <| whnf (mkApp2 (mkConst ``Decidable.decide) p inst)
-    if b.isConstOf ``Bool.true then return true
-  if p.hasExprMVar then return false
-  try
-    let ctx ← Simp.mkContext (simpTheorems := #[← getSimpTheorems])
-      (congrTheorems := ← getSimpCongrTheorems)
-    let (r, _) ← simpGoal (← mkFreshExprMVar p).mvarId! ctx
-    return r.isNone
-  catch _ => return false
+  let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) | return false
+  let b ← withDefault <| whnf (mkApp2 (mkConst ``Decidable.decide) p inst)
+  return b.isConstOf ``Bool.true
 
 /--
 The instances of `type` obtained by instantiating each of its binders: a natural number by the
 indices up to `maxIndex`, an instance by the one found by type class resolution, and a decidable
-hypothesis by nothing if it holds. A binder of any other kind leaves no instance: a family over
-anything but indices is drawn by `familyRelations`, between theories that are vertices already.
+hypothesis by nothing if it holds. A binder of any other kind leaves no instance: a relation
+quantified over theories or classes of formulas is drawn only through the instances stated of it.
 -/
 partial def instantiations (type : Expr) : MetaM (Array Expr) := do
   let .forallE _ d b bi := type | return #[type]
@@ -144,47 +134,6 @@ def relations : MetaM (Array Relation) := do
         | continue
       if quantified && (exceedsMaxIndex a || exceedsMaxIndex b) then continue
       found := found.push ⟨a, b, t, name⟩
-  return found
-
-/--
-The relation between two theories of `vs` that instantiates the quantified statement `ci` with its
-source, if `isSrc`, or else its target unified with `v`. The binders left are instantiated as by
-`instantiations`, except that a natural number must be fixed by the unification too.
--/
-def relationAt? (vertex : Expr) (vs : Array Expr) (ci : ConstantInfo) (v : Expr) (isSrc : Bool) :
-    MetaM (Option (Expr × Expr × EdgeType)) := withNewMCtxDepth do
-  let us ← ci.levelParams.mapM fun _ => mkFreshLevelMVar
-  let (xs, bis, body) ← forallMetaTelescopeReducing (ci.instantiateTypeLevelParams us)
-  let some (a, b, t) ← relationOf? vertex body | return none
-  unless ← withReducible <| isDefEq (if isSrc then a else b) v do return none
-  for (x, bi) in xs.zip bis do
-    if ← x.mvarId!.isAssigned then continue
-    let d ← instantiateMVars (← inferType x)
-    if bi.isInstImplicit then
-      let some inst ← synthInstance? d | return none
-      unless ← isDefEq x inst do return none
-    else if ← isProp d then
-      unless ← holds d do return none
-  let some a ← vs.findM? (withReducible <| isDefEq a ·) | return none
-  let some b ← vs.findM? (withReducible <| isDefEq b ·) | return none
-  return some (a, b, t)
-
-/--
-The relations between two theories of `vs` stated by a constant quantified over a family, such as
-`𝗜𝚺₀ ⪯ 𝗪𝗣𝗛𝗣 Γ s` over the polarities `Γ`, found by unifying either side with a theory of `vs`.
--/
-def familyRelations (vs : Array Expr) : MetaM (Array Relation) := do
-  let vertex ← mkConstWithLevelParams vertexType
-  let mut found := #[]
-  for (name, ci) in (← getEnv).constants do
-    if ci.isUnsafe || name.isInternal || !ci.type.isForall then continue
-    let .const c _ := ci.type.getForallBody.getAppFn | continue
-    unless relationClasses.any (·.1 == c) do continue
-    for v in vs do
-      for isSrc in [true, false] do
-        let some (a, b, t) ← try relationAt? vertex vs ci v isSrc catch _ => pure none
-          | continue
-        found := found.push ⟨a, b, t, name⟩
   return found
 
 /--
@@ -298,11 +247,10 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
   let rels ← relations
   let vs ← vertices rels
   -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to
-  -- interpret `T`, gets no relation from a family or from the parts of a union, and so is drawn as
-  -- no vertex either.
+  -- interpret `T`, gets no relation from the parts of a union, and so is drawn as no vertex either.
   let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
   let stated ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
-  let rels := rels ++ (← familyRelations stated) ++ (← unionRelations stated vs)
+  let rels := rels ++ (← unionRelations stated vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
   let nameOf (e : Expr) : MetaM String := do

@@ -802,5 +802,88 @@ lemma fvSubst_qqAlls {w p : V} (hp : IsUFormula L p) (k : V) :
   case succ k ih =>
     rw [qqAlls_succ, fvSubst_all (isUFormula_qqAlls.mpr hp), ih, qqAlls_succ]
 
+/-! ## Inverting substitution of free variables -/
+
+lemma exists_eq_termBShift_of_termFvSubst_eq {w n t u : V} (ht : IsSemiterm L (n + 1) t)
+    (hu : IsUTerm L u) (h : termFvSubst L w t = termBShift L u) :
+    ∃ t', IsUTerm L t' ∧ t = termBShift L t' := by
+  have hρ : IsSemitermVec L (n + 1) n (^&0 ∷ bvarVec 0 n) :=
+    IsSemitermVec.cons_iff.mpr ⟨by simp, IsSemitermVec.bvarVec (by simp)⟩
+  suffices ∀ t, IsSemiterm L (n + 1) t → ∀ u, IsUTerm L u → termFvSubst L w t = termBShift L u →
+      t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t) from
+    ⟨_, (hρ.termSubst ht).isUTerm, this t ht u hu h⟩
+  apply IsSemiterm.induction 𝚷 (P := fun t ↦ ∀ u, IsUTerm L u →
+    termFvSubst L w t = termBShift L u → t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t))
+    (by definability)
+  · intro z hz u hu h
+    rcases zero_or_succ z with rfl | ⟨z, rfl⟩
+    · rw [termFvSubst_bvar] at h
+      exact absurd h.symm (termBShift_ne_bvar_zero hu)
+    · replace hz : z < n := by simpa using hz
+      simp [nth_bvarVec 0 n z hz]
+  · intro x u _ _
+    simp
+  · intro k f v hf hv ih u hu h
+    rw [termFvSubst_func hf hv.isUTerm] at h
+    have hρv := hρ.termSubstVec hv
+    rcases hu.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩)
+    · rw [termBShift_bvar] at h
+      simp [qqFunc, qqBvar] at h
+    · rw [termBShift_fvar] at h
+      simp [qqFunc, qqFvar] at h
+    rw [termBShift_func hf' hv', qqFunc_inj] at h
+    obtain ⟨rfl, rfl, hvv⟩ := h
+    rw [termSubst_func hf hv.isUTerm, termBShift_func hf hρv.isUTerm, qqFunc_inj]
+    and_intros
+    · rfl
+    · rfl
+    apply nth_ext' k hv.lh (by simp [hρv.isUTerm])
+    intro i hi
+    rw [nth_termBShiftVec hρv.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
+    apply ih i hi v'.[i] (hv'.nth hi)
+    simpa [nth_termFvSubstVec hv.isUTerm hi, nth_termBShiftVec hv' hi] using
+      congrArg (·.[i]) hvv
+
+local macro "cases_fvSubst " hp:term : tactic =>
+  `(tactic|
+    (rcases ($hp).case with
+        (⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, _, _, rfl⟩ | rfl | rfl | ⟨_, _, _, _, rfl⟩ |
+          ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) <;> simp_all;
+      all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]))
+
+lemma exists_eq_or_of_fvSubst_eq {w p q₁ q₂ : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = q₁ ^⋎ q₂) :
+    ∃ p₁ p₂, p = p₁ ^⋎ p₂ ∧ fvSubst L w p₁ = q₁ ∧ fvSubst L w p₂ = q₂ := by
+  cases_fvSubst hp
+
+lemma exists_eq_and_of_fvSubst_eq {w p q₁ q₂ : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = q₁ ^⋏ q₂) :
+    ∃ p₁ p₂, p = p₁ ^⋏ p₂ ∧ fvSubst L w p₁ = q₁ ∧ fvSubst L w p₂ = q₂ := by
+  cases_fvSubst hp
+
+lemma exists_eq_rel_of_fvSubst_eq {w p k R v : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = ^rel k R v) :
+    ∃ v', IsUTermVec L k v' ∧ p = ^rel k R v' ∧ termFvSubstVec L k w v' = v := by
+  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
+    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+  case inl =>
+    rw [fvSubst_rel hR hv, qqRel_inj] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    use v'
+  all_goals simp_all
+  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+
+lemma exists_eq_nrel_of_fvSubst_eq {w p k R v : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = ^nrel k R v) :
+    ∃ v', IsUTermVec L k v' ∧ p = ^nrel k R v' ∧ termFvSubstVec L k w v' = v := by
+  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
+    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+  case inr.inl =>
+    rw [fvSubst_nrel hR hv, qqNRel_inj] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    use v'
+  all_goals simp_all
+  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

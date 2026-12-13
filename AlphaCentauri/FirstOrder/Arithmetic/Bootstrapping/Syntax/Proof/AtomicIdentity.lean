@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Inversion
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Measures
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 
@@ -329,31 +329,26 @@ end AtomicCutFreeDerivable
 theorem CutFreeDerivable.atomicCutFreeDerivable {s : V}
     (h : CutFreeDerivable (∅ : Theory L) s) : AtomicCutFreeDerivable L s := by
   obtain ⟨d, rfl, hd⟩ := h
-  apply CutFreeDerivation.induction1 𝚺 (P := fun d ↦ AtomicCutFreeDerivable L (fstIdx d))
-    (by definability) hd
-  · intro s hs p hp hn
-    simpa using AtomicCutFreeDerivable.em hs p hp hn
-  · intro s hs h
-    simpa using AtomicCutFreeDerivable.verum hs h
-  · intro s hs p q dp dq h hdp hdq ihp ihq
+  induction hd using CutFreeDerivation.induction1 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hn => simpa using AtomicCutFreeDerivable.em hs p hp hn
+  | hVerumIntro s hs h => simpa using AtomicCutFreeDerivable.verum hs h
+  | hAnd s hs p q dp dq h hdp hdq ihp ihq =>
     rw [hdp.1] at ihp
     rw [hdq.1] at ihq
     simpa using AtomicCutFreeDerivable.and_m h ihp ihq
-  · intro s hs p q d h hd ih
+  | hOr s hs p q d h hd ih =>
     rw [hd.1] at ih
     simpa using AtomicCutFreeDerivable.or_m h ih
-  · intro s hs p d h hd ih
+  | hAll s hs p d h hd ih =>
     rw [hd.1] at ih
     simpa using AtomicCutFreeDerivable.all_m h ih
-  · intro s hs p t d h ht hd ih
+  | hExs s hs p t d h ht hd ih =>
     rw [hd.1] at ih
     simpa using AtomicCutFreeDerivable.ex_m h ht ih
-  · intro s hs d h hd ih
-    simpa using AtomicCutFreeDerivable.wk hs h ih
-  · intro s hs d h hd ih
-    simpa [h] using AtomicCutFreeDerivable.shift_m ih
-  · intro s hs p hp hT
-    exact absurd hT (not_mem_empty_Δ₁Class p)
+  | hWk s hs d h hd ih => simpa using AtomicCutFreeDerivable.wk hs h ih
+  | hShift s hs d h hd ih => simpa [h] using AtomicCutFreeDerivable.shift_m ih
+  | hRoot s hs p hp hT => exact absurd hT (not_mem_empty_Δ₁Class p)
 
 end Bootstrapping
 end FFL.FirstOrder.Arithmetic

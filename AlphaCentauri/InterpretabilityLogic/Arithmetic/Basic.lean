@@ -1,8 +1,8 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.InterpretationExistence
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormula
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import Foundation.ProvabilityLogic.Arithmetic.Interpret
 public import Foundation.FirstOrder.Incompleteness.StandardProvability

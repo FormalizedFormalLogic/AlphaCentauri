@@ -125,26 +125,26 @@ lemma fvarVec_locallyDelta0 : LocallyDelta0Function₁ (fvarVec : V → V) := by
 
 @[simp]
 lemma len_fvarVec (k : V) : len (fvarVec k) = k := by
-  have hP : LocallyDelta0Pred fun k : V ↦ len (fvarVec k) = k :=
-    LocallyDelta0.eq (len_locallyDelta0.comp₁ (fvarVec_locallyDelta0.comp₁
+  induction k using LocallyDelta0Pred.succ_induction with
+  | definable =>
+    exact LocallyDelta0.eq (len_locallyDelta0.comp₁ (fvarVec_locallyDelta0.comp₁
       (LocallyDelta0Function.var (0 : Fin 1)))) (LocallyDelta0Function.var 0)
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    simp [ih]
+  | zero => simp
+  | succ k ih => simp [ih]
 
 lemma nth_fvarVec (k : V) : ∀ i < k, (fvarVec k).[i] = ^&i := by
-  have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < w 1 → (fvarVec (w 1)).[w 0] = ^&(w 0) :=
-    (LocallyDelta0.lt (LocallyDelta0Function.var 0) (LocallyDelta0Function.var 1)).imp
-      (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (fvarVec_locallyDelta0.comp₁
-        (LocallyDelta0Function.var 1)) (LocallyDelta0Function.var 0))
-        (qqFvar_locallyDelta0.comp₁ (LocallyDelta0Function.var 0)))
-  have hP : LocallyDelta0Pred fun k : V ↦ ∀ i < k, (fvarVec k).[i] = ^&i :=
-    (LocallyDelta0.ball_lt_function (LocallyDelta0Function.var (0 : Fin 1))
+  induction k using LocallyDelta0Pred.succ_induction with
+  | definable =>
+    have hR : LocallyDelta0 fun w : Fin 2 → V ↦ w 0 < w 1 → (fvarVec (w 1)).[w 0] = ^&(w 0) :=
+      (LocallyDelta0.lt (LocallyDelta0Function.var 0) (LocallyDelta0Function.var 1)).imp
+        (LocallyDelta0.eq (nth_locallyDelta0.comp₂ (fvarVec_locallyDelta0.comp₁
+          (LocallyDelta0Function.var 1)) (LocallyDelta0Function.var 0))
+          (qqFvar_locallyDelta0.comp₁ (LocallyDelta0Function.var 0)))
+    exact (LocallyDelta0.ball_lt_function (LocallyDelta0Function.var (0 : Fin 1))
       hR).of_iff fun w ↦ by simp
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih i hi
+  | zero => simp
+  | succ k ih =>
+    intro i hi
     rcases (lt_succ_iff_le.mp hi).lt_or_eq with hlt | rfl
     · rw [fvarVec_succ, concat_nth_lt _ _ (by simpa using hlt)]; exact ih i hlt
     · rw [fvarVec_succ, concat_nth_len' _ _ (by simp)]

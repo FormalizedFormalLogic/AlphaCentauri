@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Measures
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 /-!

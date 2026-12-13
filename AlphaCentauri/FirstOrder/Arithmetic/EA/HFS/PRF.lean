@@ -169,22 +169,26 @@ lemma successor {l : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z⟫ �
 
 /-- Every value of a computation sequence satisfies the invariant. -/
 lemma inv_of_mem (H : c.CSeq v s) (h : ⟪i, z⟫ ∈ s) : c.inv v i z := by
-  have hinv : LocallyDelta0 fun x : Fin 2 → V ↦ c.inv v (x 1) (x 0) := by
-    have := c.inv_locallyDelta0.comp (f := (fun x : Fin 2 → V ↦ x 0) :> (fun x ↦ x 1) :>
-      fun j _ ↦ v j) <| Fin.cases (LocallyDelta0Function.var 0) <|
-        Fin.cases (LocallyDelta0Function.var 1) fun j ↦ LocallyDelta0Function.const (v j)
-    exact this.of_iff fun x ↦ iff_of_eq <| by congr
-  have hQ : LocallyDelta0 fun x : Fin 2 → V ↦ ⟪x 1, x 0⟫ ∈ s → c.inv v (x 1) (x 0) :=
-    ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ ⟪y 1, y 0⟫ ∈ s)
-      (by definability)).imp hinv)
-  have hP : LocallyDelta0Pred fun i ↦ ∀ z < s, ⟪i, z⟫ ∈ s → c.inv v i z :=
-    (LocallyDelta0.ball_lt_function (LocallyDelta0Function.const s) hQ).of_iff fun x ↦ by simp
   have : ∀ i, ∀ z < s, ⟪i, z⟫ ∈ s → c.inv v i z := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro z _ hz
+    intro i
+    induction i using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have hinv : LocallyDelta0 fun x : Fin 2 → V ↦ c.inv v (x 1) (x 0) := by
+        have := c.inv_locallyDelta0.comp (f := (fun x : Fin 2 → V ↦ x 0) :> (fun x ↦ x 1) :>
+          fun j _ ↦ v j) <| Fin.cases (LocallyDelta0Function.var 0) <|
+            Fin.cases (LocallyDelta0Function.var 1) fun j ↦ LocallyDelta0Function.const (v j)
+        exact this.of_iff fun x ↦ iff_of_eq <| by congr
+      have hQ : LocallyDelta0 fun x : Fin 2 → V ↦ ⟪x 1, x 0⟫ ∈ s → c.inv v (x 1) (x 0) :=
+        ((LocallyDelta0.of_definable (R := fun y : Fin 2 → V ↦ ⟪y 1, y 0⟫ ∈ s)
+          (by definability)).imp hinv)
+      exact (LocallyDelta0.ball_lt_function (LocallyDelta0Function.const s) hQ).of_iff
+        fun x ↦ by simp
+    | zero =>
+      intro z _ hz
       rw [H.seq.isMapping.uniq hz H.zero]
       exact c.zero_lt_bound v
-    · intro i ih z _ hz
+    | succ i ih =>
+      intro z _ hz
       have hi : i + 1 < lh s := H.seq.lt_lh_of_mem hz
       have hi' : i < lh s := lt_trans (by simp) hi
       have hmem := H.seq.nth_mem hi'
@@ -223,16 +227,19 @@ private lemma cseq_lh_locallyDelta0 :
 
 lemma CSeq.exists (l : V) : ∃ s, c.CSeq v s ∧ l + 1 = lh s := by
   set E := Exp.exp ⟪l + 1, c.bound v l⟫
-  have hP : LocallyDelta0Pred fun m ↦ m ≤ l → ∃ s < E, c.CSeq v s ∧ m + 1 = lh s := by
-    have := LocallyDelta0.bexs_lt_function (LocallyDelta0Function.const (k := 1) E)
-      (c.cseq_lh_locallyDelta0 v)
-    exact (LocallyDelta0.of_definable (R := fun x : Fin 1 → V ↦ x 0 ≤ l) (by definability)).imp
-      this |>.of_iff fun x ↦ by simp
   have : ∀ m, m ≤ l → ∃ s < E, c.CSeq v s ∧ m + 1 = lh s := by
-    apply LocallyDelta0Pred.succ_induction hP
-    · intro _
+    intro m
+    induction m using LocallyDelta0Pred.succ_induction with
+    | definable =>
+      have := LocallyDelta0.bexs_lt_function (LocallyDelta0Function.const (k := 1) E)
+        (c.cseq_lh_locallyDelta0 v)
+      exact (LocallyDelta0.of_definable (R := fun x : Fin 1 → V ↦ x 0 ≤ l) (by definability)).imp
+        this |>.of_iff fun x ↦ by simp
+    | zero =>
+      intro _
       use !⟦c.zero v⟧, CSeq.initial.lt_exp_of_lh_le (by simp), CSeq.initial, by simp
-    · intro m ih hm
+    | succ m ih =>
+      intro hm
       obtain ⟨s, _, Hs, hls⟩ := ih (le_trans le_self_add hm)
       obtain ⟨z, hz⟩ := Hs.seq.exists (show m < lh s by simp [← hls])
       have H' := Hs.successor hls hz

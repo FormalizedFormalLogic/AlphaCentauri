@@ -4,9 +4,7 @@ public import Foundation.FirstOrder.Incompleteness.Second
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ReadableSoundness
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.ComplexitySoundness
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Deduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 /-!
 # Reflexive theories
 

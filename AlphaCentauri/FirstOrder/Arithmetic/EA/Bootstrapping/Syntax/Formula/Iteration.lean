@@ -90,29 +90,25 @@ lemma qqAlls_locallyDelta0 : LocallyDelta0Function₂ (qqAlls : V → V → V) :
 
 @[simp]
 lemma isUFormula_qqAlls : IsUFormula L (qqAlls p k) ↔ IsUFormula L p := by
-  have hP : LocallyDelta0Pred fun k : V ↦ IsUFormula L (qqAlls p k) ↔ IsUFormula L p :=
-    ((isUFormula_locallyDelta0 (L := L)).pred_comp (qqAlls_locallyDelta0.comp₂
+  induction k using LocallyDelta0Pred.succ_induction with
+  | definable =>
+    exact ((isUFormula_locallyDelta0 (L := L)).pred_comp (qqAlls_locallyDelta0.comp₂
       (LocallyDelta0Function.const p) (LocallyDelta0Function.var 0))).iff
       ((isUFormula_locallyDelta0 (L := L)).pred_comp (LocallyDelta0Function.const p))
-  revert k
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    rw [qqAlls_succ, IsUFormula.all, ih]
+  | zero => simp
+  | succ k ih => rw [qqAlls_succ, IsUFormula.all, ih]
 
 lemma bv_qqAlls (hp : IsUFormula L p) : bv L (qqAlls p k) = bv L p - k := by
-  have hsub : LocallyDelta0 fun y : Fin 3 → V ↦ y 0 = y 1 - y 2 :=
-    LocallyDelta0.of_definable (by definability)
-  have hP : LocallyDelta0Pred fun k : V ↦ bv L (qqAlls p k) = bv L p - k :=
-    (hsub.comp₃ ((bv_locallyDelta0 (L := L)).comp₁ (qqAlls_locallyDelta0.comp₂
+  induction k using LocallyDelta0Pred.succ_induction with
+  | definable =>
+    have hsub : LocallyDelta0 fun y : Fin 3 → V ↦ y 0 = y 1 - y 2 :=
+      LocallyDelta0.of_definable (by definability)
+    exact (hsub.comp₃ ((bv_locallyDelta0 (L := L)).comp₁ (qqAlls_locallyDelta0.comp₂
       (LocallyDelta0Function.const p) (LocallyDelta0Function.var 0)))
       ((bv_locallyDelta0 (L := L)).comp₁ (LocallyDelta0Function.const p))
       (LocallyDelta0Function.var 0)).of_iff fun w ↦ by simp
-  revert k
-  apply LocallyDelta0Pred.succ_induction hP
-  · simp
-  · intro k ih
-    rw [qqAlls_succ, bv_all (isUFormula_qqAlls.mpr hp), ih, Arithmetic.sub_sub]
+  | zero => simp
+  | succ k ih => rw [qqAlls_succ, bv_all (isUFormula_qqAlls.mpr hp), ih, Arithmetic.sub_sub]
 
 lemma IsSemiformula.qqAlls (h : IsSemiformula L (n + k) p) : IsSemiformula L n (qqAlls p k) := by
   rw [isSemiformula_iff] at h ⊢

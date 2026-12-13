@@ -1059,6 +1059,13 @@ lemma inductionFormula_eq_of_allInstance (hK : ∀ i, IsUFormula ℒₒᵣ (K i)
     simp [hB]
   rw [inductionFormula, h, complement_of_isUFormula (hK i).neg, (hK i).neg_neg]
 
+lemma endSequent_inductionBase_subset (P : V) :
+    endSequent (inductionBase B P) ⊆ insert (K 0) (bitRemove B (endSequent P)) := by
+  intro x hx
+  simp [inductionBase, hB, complement_natMem, mem_cup_iff, mem_bitRemove_iff,
+    mem_bitInsert_iff] at hx ⊢
+  tauto
+
 lemma endSequent_inductionStep_subset (P N i : V) :
     endSequent (inductionStep B P N i) ⊆ insert (neg ℒₒᵣ (K i))
       (insert (K (i + 1)) (insert (natNotMem N) (bitRemove B (endSequent P)))) := by
@@ -1087,9 +1094,8 @@ lemma endSequent_inductionChain_subset (hK : ∀ i, IsUFormula ℒₒᵣ (K i)) 
   case zero =>
     rw [inductionChain_zero, endSequent_inflate, hF]
     intro x hx
-    simp [inductionBase, hB, complement_natMem, mem_cup_iff, mem_bitRemove_iff,
-      mem_bitInsert_iff] at hx ⊢
-    tauto
+    have := endSequent_inductionBase_subset hB P hx
+    grind [mem_bitInsert_iff]
   case succ i ih =>
     rw [inductionChain_succ, hF]
     rw [hF] at ih

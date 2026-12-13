@@ -108,8 +108,7 @@ lemma exists_forall_not_provabilityMatrix_falsum (h : 𝗘𝗔 ∪ 𝗕𝚺₁ �
         ¬(provabilityMatrix U).val.Evalb ![v, ((⌜(⊥ : ArithmeticSentence)⌝ : ℕ) : M)] := by
   set H : ℬ[<, ℒₒᵣ].Semisentence 1 :=
     (provabilityMatrix U).rew (Rew.subst ![#0, ↑(⌜(⊥ : ArithmeticSentence)⌝ : ℕ)])
-  set C : ℬ[<, ℒₒᵣ].Semisentence 2 := ⟨⊥, by simp⟩
-  obtain ⟨m, hm⟩ := exists_mem_closedCut_of_models_ElementaryArithmetic_union_BSigma1 H C <| by
+  obtain ⟨m, hm⟩ := exists_not_evalb_of_models_ElementaryArithmetic_union_BSigma1 H <| by
     intro V _ hV x hx
     have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := (Semantics.ModelsSet.union_iff.mp hV).1
     have hcon : ¬(Bootstrapping.provable U).val.Evalb
@@ -125,7 +124,6 @@ lemma exists_forall_not_provabilityMatrix_falsum (h : 𝗘𝗔 ∪ 𝗕𝚺₁ �
         simp [Arithmetic.gödelNumber'_eq_coe_encode, Sentence.quote_eq_encode_nat,
           numeral_eq_natCast, -Sentence.coe_quote]
       rwa [e] at this
-    exfalso
     apply hcon
     apply (provable_iff_exists_provabilityMatrix _).mpr
     use x 0
@@ -133,10 +131,9 @@ lemma exists_forall_not_provabilityMatrix_falsum (h : 𝗘𝗔 ∪ 𝗕𝚺₁ �
     exact (evalb_subst_bvar_natCast _ _ _).mp hx
   use m
   intro M _ _ I v hv hφ
-  obtain ⟨y, -, hy⟩ := hm M I ![v] (by simpa using hv) <| by
-    simp only [H, Bounding.Semiformula.val_rew]
-    exact (evalb_subst_bvar_natCast _ _ _).mpr hφ
-  simp [C] at hy
+  apply hm M I ![v] (by simpa using hv)
+  simp only [H, Bounding.Semiformula.val_rew]
+  exact (evalb_subst_bvar_natCast _ _ _).mpr hφ
 
 /-- `c` is the code of `a → b` for codes `a` and `b` of formulas. -/
 private noncomputable def impFormulaGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
@@ -153,6 +150,11 @@ variable (U) in
 noncomputable def cutProvability (J : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
   ∃¹ ((Rew.subst ![#0] ▹ J) ⋏ (provabilityMatrix U).val)
 
+lemma evalb_cutProvability {V : Type*} [ORingStructure V] (J : ArithmeticSemisentence 1)
+    (x : V) : (cutProvability U J).Evalb ![x] ↔
+      ∃ v, J.Evalb ![v] ∧ (provabilityMatrix U).val.Evalb ![v, x] := by
+  simp [cutProvability, Semiformula.eval_substs, Matrix.fun_eq_vec_two]
+
 omit [U.Δ₁] in
 private lemma provable_of_models_ISigma0 [𝗜𝚺₀ ⪯ U] {σ : ArithmeticSentence}
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀], M↓[ℒₒᵣ] ⊧ σ) : U ⊢ σ :=
@@ -165,7 +167,7 @@ open EA EA.Bootstrapping EA.Bootstrapping.Arithmetic
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
 
-private lemma natCast_quote_subst_numeral (J : ArithmeticSemisentence 1) (n : ℕ) :
+lemma natCast_quote_subst_numeral (J : ArithmeticSemisentence 1) (n : ℕ) :
     ((⌜(Rew.subst ![(↑n : ArithmeticSemiterm Empty 0)] ▹ J : ArithmeticSentence)⌝ : ℕ) : V) =
       substs1 ℒₒᵣ (numeral (n : V)) ((⌜J⌝ : ℕ) : V) := by
   rw [natCast_quote_rew_subst, substs1, EA.matrixToVec_succ, EA.matrixToVec_nil]

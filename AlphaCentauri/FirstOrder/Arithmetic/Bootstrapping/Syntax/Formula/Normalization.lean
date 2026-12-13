@@ -1,8 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.FreeVariables
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 
 /-!
 # Normalization of coded arithmetic formulas

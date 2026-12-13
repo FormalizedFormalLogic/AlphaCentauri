@@ -235,29 +235,6 @@ lemma IsHierarchy.succ_iff :
 
 alias ⟨IsHierarchy.succ_case, IsHierarchy.succ_mk⟩ := IsHierarchy.succ_iff
 
-lemma IsHierarchy.succ_induction {P : V → Prop} (hP : LocallyDelta0Pred P)
-    (hbase : ∀ p, IsHierarchy Γ.alt n p → P p)
-    (hand : ∀ p q, IsHierarchy Γ (n + 1) p → IsHierarchy Γ (n + 1) q → P p → P q →
-      P (p ^⋏ q))
-    (hor : ∀ p q, IsHierarchy Γ (n + 1) p → IsHierarchy Γ (n + 1) q → P p → P q →
-      P (p ^⋎ q))
-    (hball : ∀ t q, IsUTerm ℒₒᵣ t → IsHierarchy Γ (n + 1) q → P q →
-      P (qqBall (termBShift ℒₒᵣ t) q))
-    (hbex : ∀ t q, IsUTerm ℒₒᵣ t → IsHierarchy Γ (n + 1) q → P q →
-      P (qqBex (termBShift ℒₒᵣ t) q))
-    (hquant : ∀ q, IsHierarchy Γ (n + 1) q → P q → P (qqQuant Γ q)) :
-    ∀ p, IsHierarchy Γ (n + 1) p → P p :=
-  (IsHierarchyF.construction Γ (IsHierarchyF.pred Γ.alt n).2.1
-    (IsHierarchyF.pred Γ.alt n).2.2).induction (v := ![]) hP (by
-    rintro C hC x (hx | ⟨p, q, hp, hq, rfl⟩ | ⟨p, q, hp, hq, rfl⟩ | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩
-      | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩ | ⟨q, hq, rfl⟩)
-    · exact hbase x hx
-    · exact hand p q (hC p hp).1 (hC q hq).1 (hC p hp).2 (hC q hq).2
-    · exact hor p q (hC p hp).1 (hC q hq).1 (hC p hp).2 (hC q hq).2
-    · exact hball t q ht (hC q hq).1 (hC q hq).2
-    · exact hbex t q ht (hC q hq).1 (hC q hq).2
-    · exact hquant q (hC q hq).1 (hC q hq).2)
-
 /-! ### Closure properties -/
 
 lemma IsHierarchy.of_alt (h : IsHierarchy Γ.alt n p) : IsHierarchy Γ (n + 1) p :=
@@ -325,6 +302,31 @@ lemma IsHierarchy.bex (ht : IsUTerm ℒₒᵣ t) (hq : IsHierarchy Γ n q) :
 lemma IsHierarchy.quant (h : IsHierarchy Γ (n + 1) p) : IsHierarchy Γ (n + 1) (qqQuant Γ p) :=
   IsHierarchy.succ_mk <| by disj 6; use p
 
+@[elab_as_elim]
+lemma IsHierarchy.succ_induction {motive : (p : V) → IsHierarchy Γ (n + 1) p → Prop}
+    (definable : LocallyDelta0Pred fun p ↦ ∀ h : IsHierarchy Γ (n + 1) p, motive p h)
+    (base : ∀ p (hp : IsHierarchy Γ.alt n p), motive p (.of_alt hp))
+    (and : ∀ p q (hp : IsHierarchy Γ (n + 1) p) (hq : IsHierarchy Γ (n + 1) q),
+      motive p hp → motive q hq → motive (p ^⋏ q) (IsHierarchy.and_iff.mpr ⟨hp, hq⟩))
+    (or : ∀ p q (hp : IsHierarchy Γ (n + 1) p) (hq : IsHierarchy Γ (n + 1) q),
+      motive p hp → motive q hq → motive (p ^⋎ q) (IsHierarchy.or_iff.mpr ⟨hp, hq⟩))
+    (ball : ∀ t q (ht : IsUTerm ℒₒᵣ t) (hq : IsHierarchy Γ (n + 1) q),
+      motive q hq → motive (qqBall (termBShift ℒₒᵣ t) q) (.ball ht hq))
+    (bex : ∀ t q (ht : IsUTerm ℒₒᵣ t) (hq : IsHierarchy Γ (n + 1) q),
+      motive q hq → motive (qqBex (termBShift ℒₒᵣ t) q) (.bex ht hq))
+    (quant : ∀ q (hq : IsHierarchy Γ (n + 1) q), motive q hq → motive (qqQuant Γ q) (.quant hq))
+    {p : V} (hp : IsHierarchy Γ (n + 1) p) : motive p hp :=
+  (IsHierarchyF.construction Γ (IsHierarchyF.pred Γ.alt n).2.1
+    (IsHierarchyF.pred Γ.alt n).2.2).induction (v := ![]) definable (by
+    rintro C hC ih x (hx | ⟨p, q, hp, hq, rfl⟩ | ⟨p, q, hp, hq, rfl⟩ | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩
+      | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩ | ⟨q, hq, rfl⟩) _
+    · exact base x hx
+    · exact and p q (hC p hp) (hC q hq) (ih p hp) (ih q hq)
+    · exact or p q (hC p hp) (hC q hq) (ih p hp) (ih q hq)
+    · exact ball t q ht (hC q hq) (ih q hq)
+    · exact bex t q ht (hC q hq) (ih q hq)
+    · exact quant q (hC q hq) (ih q hq)) hp
+
 lemma IsSigma.ex (h : IsSigma (n + 1) p) : IsSigma (n + 1) (^∃ p) := IsHierarchy.quant h
 
 lemma IsPi.all (h : IsPi (n + 1) p) : IsPi (n + 1) (^∀ p) := IsHierarchy.quant h
@@ -336,12 +338,15 @@ lemma IsHierarchy.succ (h : IsHierarchy Γ n p) : IsHierarchy Γ (n + 1) p := by
   induction n generalizing Γ p with
   | zero => exact IsHierarchy.of_bounded h
   | succ n ih =>
-    apply IsHierarchy.succ_induction (P := IsHierarchy Γ (n + 1 + 1))
-      (isHierarchy_locallyDelta0 Γ (n + 1 + 1))
-      (fun p hp ↦ (ih hp).of_alt) (fun p q _ _ hp hq ↦ IsHierarchy.and_iff.mpr ⟨hp, hq⟩)
-      (fun p q _ _ hp hq ↦ IsHierarchy.or_iff.mpr ⟨hp, hq⟩)
-      (fun t q ht _ hq ↦ IsHierarchy.ball ht hq) (fun t q ht _ hq ↦ IsHierarchy.bex ht hq)
-      (fun q _ hq ↦ IsHierarchy.quant hq) p h
+    induction h using IsHierarchy.succ_induction with
+    | definable =>
+      exact (isHierarchy_locallyDelta0 Γ (n + 1)).imp (isHierarchy_locallyDelta0 Γ (n + 1 + 1))
+    | base p hp => exact (ih hp).of_alt
+    | and p q _ _ hp hq => exact IsHierarchy.and_iff.mpr ⟨hp, hq⟩
+    | or p q _ _ hp hq => exact IsHierarchy.or_iff.mpr ⟨hp, hq⟩
+    | ball t q ht _ hq => exact IsHierarchy.ball ht hq
+    | bex t q ht _ hq => exact IsHierarchy.bex ht hq
+    | quant q _ hq => exact IsHierarchy.quant hq
 
 lemma IsHierarchy.mono (hmn : m ≤ n) (h : IsHierarchy Γ m p) : IsHierarchy Γ n p := by
   induction hmn with
@@ -397,25 +402,22 @@ lemma IsHierarchy.neg (hp : IsUFormula ℒₒᵣ p) (h : IsHierarchy Γ n p) :
   induction n generalizing Γ p with
   | zero => exact IsBounded.neg hp h
   | succ n ih =>
-    suffices ∀ p : V, IsHierarchy Γ (n + 1) p →
-        IsUFormula ℒₒᵣ p → IsHierarchy Γ.alt (n + 1) (Bootstrapping.neg ℒₒᵣ p) from this p h hp
-    apply IsHierarchy.succ_induction
-      (P := fun p ↦ IsUFormula ℒₒᵣ p → IsHierarchy Γ.alt (n + 1) (Bootstrapping.neg ℒₒᵣ p))
-      ((isUFormula_locallyDelta0 (L := ℒₒᵣ)).imp <|
-        (isHierarchy_locallyDelta0 Γ.alt (n + 1)).pred_comp <|
-          neg_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
-    · intro p h hp
-      exact IsHierarchy.of_alt (Γ := Γ.alt) (by simpa using ih hp h)
-    · simp +contextual
-    · simp +contextual
-    · intro t q ht _ ih h
+    induction h using IsHierarchy.succ_induction with
+    | definable =>
+      exact (isHierarchy_locallyDelta0 Γ (n + 1)).imp <|
+        (isUFormula_locallyDelta0 (L := ℒₒᵣ)).imp <|
+          (isHierarchy_locallyDelta0 Γ.alt (n + 1)).pred_comp <|
+            neg_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))
+    | base p h => exact IsHierarchy.of_alt (Γ := Γ.alt) (by simpa using ih hp h)
+    | and | or => simp_all
+    | ball t q ht _ ih =>
       have hq : IsUFormula ℒₒᵣ q := by simp_all [qqBall]
       simpa [neg_qqBall ht.termBShift hq] using IsHierarchy.bex ht (ih hq)
-    · intro t q ht _ ih h
+    | bex t q ht _ ih =>
       have hq : IsUFormula ℒₒᵣ q := by simp_all [qqBex]
       simpa [neg_qqBex ht.termBShift hq] using IsHierarchy.ball ht (ih hq)
-    · intro q _ ih h
-      have hq : IsUFormula ℒₒᵣ q := isUFormula_qqQuant.mp h
+    | quant q _ ih =>
+      have hq : IsUFormula ℒₒᵣ q := isUFormula_qqQuant.mp hp
       simpa [neg_qqQuant hq] using IsHierarchy.quant (ih hq)
 
 end isHierarchy

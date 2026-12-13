@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Axiomatizability
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Disquotation
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
@@ -192,15 +192,17 @@ private lemma exists_assignment_eval_collFormula (φ : ℬ[<, ℒₒᵣ].Prenex 
 
 /-- A model of the finite theory satisfies induction for `𝚺ᴬ_[n + 1]` prenex formulas.
 - [HP98, Theorem I.2.52] -/
-lemma succ_induction_prenex (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1) (f : ℕ → M)
-    (zero : φ.val.Eval ![0] f)
-    (succ : ∀ x, φ.val.Eval ![x] f → φ.val.Eval ![x + 1] f) : ∀ x, φ.val.Eval ![x] f := by
+@[elab_as_elim]
+lemma succ_induction_prenex {motive : M → Prop}
+    (definable : ∃ (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1) (f : ℕ → M),
+      ∀ x, motive x ↔ φ.val.Eval ![x] f)
+    (zero : motive 0) (succ : ∀ x, motive x → motive (x + 1)) (x : M) : motive x := by
+  obtain ⟨φ, f, hφ⟩ := definable
   have hInd : M↓[ℒₒᵣ] ⊧ indSentence n :=
-    Semantics.ModelsSet.models _ indSentence_mem_finiteAxiomatization;
-  obtain ⟨g, hg⟩ := exists_assignment_eval_indFormula φ f;
-  intro x;
-  exact (hg x).mp <| (models_succInd_iff _).mp hInd g ((hg 0).mpr zero)
-    (fun y hy ↦ (hg (y + 1)).mpr (succ y ((hg y).mp hy))) x;
+    Semantics.ModelsSet.models _ indSentence_mem_finiteAxiomatization
+  obtain ⟨g, hg⟩ := exists_assignment_eval_indFormula φ f
+  exact (hφ x).mpr <| (hg x).mp <| (models_succInd_iff _).mp hInd g ((hg 0).mpr ((hφ 0).mp zero))
+    (fun y hy ↦ (hg (y + 1)).mpr ((hφ (y + 1)).mp (succ y ((hφ y).mpr ((hg y).mp hy))))) x
 
 /-- A model of the finite theory satisfies collection for `𝚺ᴬ_[n + 1]` prenex formulas.
 - [HP98, Theorem I.2.52] -/
@@ -226,10 +228,13 @@ private lemma models_IBroadSigma_of {s : ℕ}
   · apply Semantics.ModelsSet.setOf_iff.mpr;
     rintro _ ⟨φ, hφ, rfl⟩;
     apply (models_succInd_iff φ).mpr;
-    intro f;
-    obtain ⟨φ', hφ'⟩ := H (.mkSigma φ hφ);
-    simpa only [hφ', Bounding.HierarchySymbol.Semiformula.val_mkSigma] using
-      succ_induction_prenex φ' f;
+    intro f h0 hs x;
+    induction x using succ_induction_prenex (M := M) (n := n) with
+    | definable =>
+      obtain ⟨φ', hφ'⟩ := H (.mkSigma φ hφ);
+      exact ⟨φ', f, fun x ↦ (hφ' ![x] f).symm⟩;
+    | zero => exact h0;
+    | succ x ih => exact hs x ih;
 
 private lemma models_CollectionOnHierarchy_of [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {Γ : Polarity} {s : ℕ}
     (H : ∀ φ : Γᴬ_[s].Semiformula ℕ 2, ∃ φ' : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2,

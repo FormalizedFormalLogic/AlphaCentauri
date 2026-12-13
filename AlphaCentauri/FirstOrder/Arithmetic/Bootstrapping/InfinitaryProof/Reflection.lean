@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Correctness
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing.Recursion
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AxiomReplacement
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 /-!
 # Reflection for `𝚺ᴬ₁` sentences by infinitary proofs

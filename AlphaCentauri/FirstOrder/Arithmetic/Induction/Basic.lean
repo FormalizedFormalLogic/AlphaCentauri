@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
+public import Foundation.FirstOrder.Arithmetic.Induction.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-!
@@ -94,6 +95,34 @@ lemma ISigma1.exists_sigma1Function_of_forall_exists {R : V → V → Prop} (hR 
       · exact absurd (hf (v 1)).1 (hmin _ hgt)
   · intro x
     exact (hf x).1
+
+/-- Stopgap form of `bounded_all_sigma1_order_induction` usable with `induction`, until it is
+restated in Foundation. -/
+@[elab_as_elim]
+lemma bounded_all_sigma1_order_induction'' {f : V → V → V} (hf : 𝚺ᴬ₁-Function₂ f)
+    {motive : V → V → Prop} (definable : 𝚺ᴬ₁-Relation motive)
+    (ind : ∀ x y, (∀ x' < x, ∀ y' ≤ f x y, motive x' y') → motive x y) (x y : V) : motive x y :=
+  bounded_all_sigma1_order_induction hf definable ind x y
+
+/-- Stopgap form of `bounded_all_sigma1_order_induction₃` usable with `induction`, until it is
+restated in Foundation. -/
+@[elab_as_elim]
+lemma bounded_all_sigma1_order_induction₃' {fy fz fw : V → V → V → V → V}
+    (hfy : 𝚺ᴬ₁-Function₄ fy) (hfz : 𝚺ᴬ₁-Function₄ fz) (hfw : 𝚺ᴬ₁-Function₄ fw)
+    {motive : V → V → V → V → Prop} (definable : 𝚺ᴬ₁-Relation₄ motive)
+    (ind : ∀ x y z w,
+      (∀ x' < x, ∀ y' ≤ fy x y z w, ∀ z' ≤ fz x y z w, ∀ w' ≤ fw x y z w, motive x' y' z' w') →
+        motive x y z w)
+    (x y z w : V) : motive x y z w :=
+  bounded_all_sigma1_order_induction₃ hfy hfz hfw definable ind x y z w
+
+/-- Stopgap form of `measured_bounded_sigma1_order_induction` usable with `induction`, until it is
+restated in Foundation. -/
+@[elab_as_elim]
+lemma measured_bounded_sigma1_order_induction' {m f : V → V} (hm : 𝚺ᴬ₁-Function₁ m)
+    (hf : 𝚺ᴬ₁-Function₁ f) {motive : V → Prop} (definable : 𝚺ᴬ₁-Predicate motive)
+    (ind : ∀ a, (∀ b ≤ f a, m b < m a → motive b) → motive a) (a : V) : motive a :=
+  measured_bounded_sigma1_order_induction hm hf definable ind a
 
 end Arithmetic
 end FFL.FirstOrder

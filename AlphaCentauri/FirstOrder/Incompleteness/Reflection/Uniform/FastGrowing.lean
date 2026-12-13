@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.FastGrowing
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
 /-!
 # Uniform `𝚺ᴬ₁` reflection and the fast-growing hierarchy

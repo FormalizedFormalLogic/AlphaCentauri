@@ -1,15 +1,14 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Formalized
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ProvabilityFormula
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import Foundation.ProvabilityLogic.Arithmetic.Interpret
 public import Foundation.FirstOrder.Incompleteness.StandardProvability
 public import AlphaCentauri.InterpretabilityLogic.Arithmetic.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PrenexDisjunction
 /-!
 # `Γ`-conservativity as an interpretability abstraction
 
@@ -47,7 +46,7 @@ variable {Γ : Polarity} {n : ℕ} {σ τ χ : ArithmeticSentence}
 
 lemma conservative_quote_iff :
     Conservative T Γ n (⌜σ⌝ : V) ⌜τ⌝ ↔
-      ∀ π : Formula V ℒₒᵣ, π.shift = π → IsPrenexHierarchy Γ n π.val →
+      ∀ π : Formula V ℒₒᵣ, π.IsSemisentence → IsPrenexHierarchy Γ n π.val →
       T.internalize V ⊢ ⌜τ⌝ 🡒 π → T.internalize V ⊢ ⌜σ⌝ 🡒 π := by
   constructor;
   · intro h π hs hπ hτ;
@@ -98,7 +97,7 @@ lemma conservative_dia_pi1 [𝗜𝚺₁ ⪯ T] :
     tprovable_provabilityFormula <| tprovable_iff_provable.mp h₁;
   have h₃ := tprovable_provabilityFormula_imp (T := T) (∼π) (∼⌜σ⌝);
   have h₄ := tprovable_imp_provabilityFormula_of_sigma1 (T := T) (∼π)
-    (by simpa using hπ.neg π.isSemiformula.isUFormula) (by simp [hs]);
+    (by simpa using hπ.neg π.isSemiformula.isUFormula) hs.neg;
   have h₅ : T.internalize V ⊢ ∼provabilityFormula T (∼⌜σ⌝ : Formula V ℒₒᵣ).val 🡒 π := by
     cl_prover [h₂, h₃, h₄];
   simpa [Sentence.quote_eq] using h₅
@@ -112,6 +111,7 @@ lemma Conservative.and_provabilityPred_pi1 [𝗜𝚺₁ ⪯ T] (h : Conservative
   let B : Semiformula V ℒₒᵣ 1 := ⟨θ, hθs⟩;
   have hπB : π = ∀¹ B := by ext; simp [B, hθ];
   have hB : B.shift = B := by
+    replace hs := hs.shift_eq;
     rw [hπB, Semiformula.shift_all] at hs;
     ext; simpa using congrArg (·.val) hs;
   obtain ⟨δ, hδ⟩ := ISigma1.exists_matrix_provable_of_sentence (σ := provabilityPred T χ) (by simp);
@@ -142,7 +142,7 @@ lemma Conservative.and [𝗜𝚺₁ ⪯ T] {ψ : ℬ[<, ℒₒᵣ].Prenex Γ n E
   rw [conservative_quote_iff] at h ⊢;
   intro π hs hπ hτ;
   obtain ⟨θ, hθs, hθ, hθe⟩ := exists_isPrenexHierarchy_tprovable_or_iff (T := T)
-    (φ := ⌜ψ.val⌝) (ψ := π) (by simp [typed_quote_shift]) hs
+    (φ := ⌜ψ.val⌝) (ψ := π) (.quote ψ.val) hs
     (by simpa [Sentence.quote_eq] using
       (isPrenexHierarchy_quote_iff (V := V) ψ.val).mpr ψ.val_prenexHierarchy) hπ;
   have hc : T.internalize V ⊢ ∼⌜χ⌝ 🡘 ⌜ψ.val⌝ := by

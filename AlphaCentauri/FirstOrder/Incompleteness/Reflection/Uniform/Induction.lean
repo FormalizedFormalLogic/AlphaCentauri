@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Provable
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Provable
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree

@@ -1,22 +1,20 @@
 module
 
-public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Coding
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Functions
-/-!
-# Internal translation of formulas along a table of operators
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
+public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 
-The internal translation of formulas along a table of operators.
+/-!
+# Internal translation along tables of operators
 -/
 
 @[expose] public section
 
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
+
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-namespace FFL.FirstOrder.Arithmetic
-namespace Bootstrapping
 variable {Γ : SigmaPiDelta} {m : ℕ}
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
@@ -32,7 +30,7 @@ noncomputable def tableRel (tbl k r : V) : V := (tbl.[1]).[⟪k, r⟫]
 /-- The code of the formula of the graph of the `k`-ary function symbol `f`, listed in `tbl`. -/
 noncomputable def tableFunc (tbl k f : V) : V := (tbl.[2]).[⟪k, f⟫]
 
-def tableDomainGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “y tbl. !nthDef y tbl 0”
+def tableDomainGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “y tbl. ∃ i, i = 0 ∧ !nthDef y tbl i”
 
 def tableRelGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “y tbl k r. ∃ rs, !nthDef rs tbl 1 ∧ ∃ i, !pairDef i k r ∧ !nthDef y rs i”
@@ -474,10 +472,12 @@ lemma relocate_quote {m l : ℕ} (ψ : Semiproposition L (m + 1)) (x : Fin l) (s
   rw [relocate_eq_subst hψ, Semiformula.quote_substs]
   congr 1
   rw [eq_matrixToVec_iff]
-  refine ⟨by simp, fun i ↦ ?_⟩
-  cases i using Fin.cases with
-  | zero => simp
-  | succ j => simp [nth_bvarVec _ _ _ (show (j : V) < m by simp), hy]
+  constructor
+  · simp
+  · intro i
+    cases i using Fin.cases with
+    | zero => simp
+    | succ j => simp [nth_bvarVec _ _ _ (show (j : V) < m by simp), hy]
 
 lemma isUTermVec_matrixToVec_quote {n k : ℕ} (v : Fin k → SyntacticSemiterm L n) :
     IsUTermVec L (k : V) (matrixToVec fun i ↦ (⌜v i⌝ : V)) :=
@@ -489,6 +489,8 @@ lemma bvarVec_zero_eq_matrixToVec (l k : ℕ) :
   simp [bvarVec_eq_matrixToVec]
 
 end relocateQuote
+
+section DirectTranslationTables
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
@@ -689,5 +691,1356 @@ theorem isTableOf_arithmeticTable (π : DirectTranslation T ℒₒᵣ) :
     · exact nth_matrixToVec_pair (V := V) (arithmeticFunctionTable π) 2 0 (by decide)
     · exact nth_matrixToVec_pair (V := V) (arithmeticFunctionTable π) 2 1 (by decide)
 
-end Bootstrapping
-end FFL.FirstOrder.Arithmetic
+end DirectTranslationTables
+
+section Commutation
+
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+
+/-! ## Well-formed tables -/
+
+/-- `tbl` lists, for the languages `L₁` and `L₂`, sentences with the right numbers of
+bound variables. -/
+structure IsTable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+    [L₂.LORDefinable] (tbl : V) : Prop where
+  domain : L₁.IsSemisentence 1 (tableDomain tbl)
+  rel {k r : V} : L₂.IsRel k r → L₁.IsSemisentence k (tableRel tbl k r)
+  func {k f : V} : L₂.IsFunc k f → L₁.IsSemisentence (k + 1) (tableFunc tbl k f)
+
+lemma IsSemiformula.relocate {n m i s p : V} (hp : IsSemiformula L (n + 1) p) (hi : i < m)
+    (hs : s + n ≤ m) : IsSemiformula L m (relocate L i s p) := by
+  rw [relocate_eq_subst hp]
+  exact hp.subst (IsSemitermVec.adjoin (IsSemitermVec.bvarVec hs) (IsSemiterm.bvar.mpr hi))
+
+lemma shift_relocate {n m i s p : V} (hp : IsSemiformula L (n + 1) p) (hi : i < m)
+    (hs : s + n ≤ m) : shift L (relocate L i s p) = relocate L i s (shift L p) := by
+  have h₁ : IsSemitermVec L (n + 1) m (^#i ∷ bvarVec s n) :=
+    IsSemitermVec.adjoin (IsSemitermVec.bvarVec hs) (IsSemiterm.bvar.mpr hi)
+  rw [relocate_eq_subst hp, relocate_eq_subst hp.shift, shift_substs hp h₁,
+    termShiftVec_bvarVec_cons]
+
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
+  [L₂.Encodable] [L₂.LORDefinable]
+
+lemma IsTable.lt_len_rel {tbl : V} (hT : IsTable L₁ L₂ tbl) {k r : V} (h : L₂.IsRel k r) :
+    ⟪k, r⟫ < len tbl.[1] := by
+  by_contra hlt
+  have := (hT.rel h).isSemiformula.isUFormula.pos
+  rw [tableRel, nth_lt_len (not_lt.mp hlt)] at this
+  simp at this
+
+lemma IsTable.lt_len_func {tbl : V} (hT : IsTable L₁ L₂ tbl) {k f : V} (h : L₂.IsFunc k f) :
+    ⟪k, f⟫ < len tbl.[2] := by
+  by_contra hlt
+  have := (hT.func h).isSemiformula.isUFormula.pos
+  rw [tableFunc, nth_lt_len (not_lt.mp hlt)] at this
+  simp at this
+
+lemma IsTable.isSemiformula_domainAt {tbl : V} (hT : IsTable L₁ L₂ tbl) {m i : V} (hi : i < m) :
+    IsSemiformula L₁ m (domainAt L₁ tbl i) :=
+  hT.domain.isSemiformula.subst (IsSemitermVec.singleton.mpr (IsSemiterm.bvar.mpr hi))
+
+lemma IsTable.isSemiformula_domainAt_zero {tbl : V} (hT : IsTable L₁ L₂ tbl) (n : V) :
+    IsSemiformula L₁ (n + 1) (domainAt L₁ tbl 0) := hT.isSemiformula_domainAt (by simp)
+
+lemma IsTable.isSemisentence_domainAt {tbl m i : V} (hT : IsTable L₁ L₂ tbl) (hi : i < m) :
+    L₁.IsSemisentence m (domainAt L₁ tbl i) := by
+  apply Language.IsSemisentence.of_shift_eq (hT.isSemiformula_domainAt hi)
+  have h₁ : IsSemitermVec L₁ 1 (i + 1) ?[^#i] :=
+    IsSemitermVec.singleton.mpr (IsSemiterm.bvar.mpr (by simp))
+  rw [domainAt, shift_substs hT.domain.isSemiformula h₁, hT.domain.shift_eq,
+    termShiftVec_cons₁ (show IsUTerm L₁ ^#i by simp), termShift_bvar]
+
+lemma IsTable.isSemiformula_funcTail {tbl k f m : V} (hT : IsTable L₁ L₂ tbl) (hf : L₂.IsFunc k f)
+    (hk : k < m) : IsSemiformula L₁ m (funcTail L₁ tbl k f) := by
+  have h₁ : IsSemitermVec L₁ (k + 1) m (^#k ∷ bvarVec 0 k) :=
+    IsSemitermVec.adjoin (IsSemitermVec.bvarVec (by simpa using hk.le)) (IsSemiterm.bvar.mpr hk)
+  rw [funcTail]
+  exact (hT.func hf).isSemiformula.subst h₁
+
+lemma IsTable.isSemisentence_funcTail {tbl k f m : V} (hT : IsTable L₁ L₂ tbl)
+    (hf : L₂.IsFunc k f) (hk : k < m) : L₁.IsSemisentence m (funcTail L₁ tbl k f) := by
+  apply Language.IsSemisentence.of_shift_eq (hT.isSemiformula_funcTail hf hk)
+  have h₁ : IsSemitermVec L₁ (k + 1) (k + 1) (^#k ∷ bvarVec 0 k) :=
+    IsSemitermVec.adjoin (IsSemitermVec.bvarVec (by simp)) (IsSemiterm.bvar.mpr (by simp))
+  rw [funcTail, shift_substs (hT.func hf).isSemiformula h₁, termShiftVec_bvarVec_cons,
+    (hT.func hf).shift_eq]
+
+lemma IsTable.isSemiformula_guardVec {tbl n m k s w j : V} (hT : IsTable L₁ L₂ tbl) (hk : k ≤ m)
+    (hs : s + n ≤ m) (hw : ∀ i < k, IsSemiformula L₁ (n + 1) w.[i]) (hj : j < k) :
+    IsSemiformula L₁ m (guardVec L₁ tbl s w k).[j] := by
+  rw [nth_guardVec tbl s w k j hj]
+  exact IsSemiformula.and.mpr
+    ⟨hT.isSemiformula_domainAt (lt_of_lt_of_le hj hk), (hw j hj).relocate (lt_of_lt_of_le hj hk) hs⟩
+
+lemma IsSemiformula.qqConj_guardVec {tbl n m k s w : V} (hT : IsTable L₁ L₂ tbl) (hk : k ≤ m)
+    (hs : s + n ≤ m) (hw : ∀ i < k, IsSemiformula L₁ (n + 1) w.[i]) :
+    IsSemiformula L₁ m (^⋀ guardVec L₁ tbl s w k) :=
+  qqConj_semiformula.mpr fun j hj ↦ hT.isSemiformula_guardVec hk hs hw (by simpa using hj)
+
+lemma IsTable.map_qqConj_guardVec {f : V → V} [𝚺ᴬ₁-Function₁ f] {tbl n m k s u u' : V}
+    (hT : IsTable L₁ L₂ tbl)
+    (hand : ∀ p q, IsUFormula L₁ p → IsUFormula L₁ q → f (p ^⋏ q) = f p ^⋏ f q)
+    (hverum : f ^⊤ = ^⊤) (hk : k ≤ m) (hs : s + n ≤ m)
+    (hu : ∀ i < k, IsSemiformula L₁ (n + 1) u.[i])
+    (hdomain : ∀ i < k, f (domainAt L₁ tbl i) = domainAt L₁ tbl i)
+    (hrelocate : ∀ i < k, f (relocate L₁ i s u.[i]) = relocate L₁ i s u'.[i]) :
+    f (^⋀ guardVec L₁ tbl s u k) = ^⋀ guardVec L₁ tbl s u' k := by
+  obtain ⟨qs, hlen, hq, hsh⟩ := exists_map_qqConj hand hverum (guardVec L₁ tbl s u k)
+    (n := m) fun j hj ↦ hT.isSemiformula_guardVec hk hs hu (by simpa using hj)
+  rw [hsh]
+  congr 1
+  apply nth_ext' k (by simp [hlen]) (by simp)
+  intro i hi
+  rw [hq i (by simpa using hi), nth_guardVec tbl s u k i hi, nth_guardVec tbl s u' k i hi,
+    hand _ _ (hT.isSemiformula_domainAt (lt_of_lt_of_le hi hk)).isUFormula
+      ((hu i hi).relocate (lt_of_lt_of_le hi hk) hs).isUFormula, hdomain i hi, hrelocate i hi]
+
+lemma IsTable.shift_qqConj_guardVec {tbl n m k s w w' : V} (hT : IsTable L₁ L₂ tbl) (hk : k ≤ m)
+    (hs : s + n ≤ m) (hw : ∀ i < k, IsSemiformula L₁ (n + 1) w.[i])
+    (hw' : ∀ i < k, w'.[i] = shift L₁ w.[i]) :
+    shift L₁ (^⋀ guardVec L₁ tbl s w k) = ^⋀ guardVec L₁ tbl s w' k :=
+  hT.map_qqConj_guardVec (fun _ _ ↦ shift_and) (by simp) hk hs hw
+    (fun i hi ↦ (hT.isSemisentence_domainAt (lt_of_lt_of_le hi hk)).shift_eq)
+    fun i hi ↦ by rw [shift_relocate (hw i hi) (lt_of_lt_of_le hi hk) hs, hw' i hi]
+
+@[simp]
+lemma isRel_eq_quote : L₁.IsRel 2 (Encodable.encode (Language.Eq.eq : L₁.Rel 2) : V) :=
+  codeIn_rel_quote (V := V) Language.Eq.eq
+
+lemma IsTable.isSemiformula_funcBody {tbl n k f v : V} (hT : IsTable L₁ L₂ tbl) (hf : L₂.IsFunc k f)
+    (hv : IsSemitermVec L₂ k n v)
+    (H : ∀ i < k, IsSemiformula L₁ (n + 1) (varEqual L₁ L₂ tbl v.[i])) :
+    IsSemiformula L₁ (n + 1 + k)
+      (imp L₁ (^⋀ guardVec L₁ tbl (k + 1) (varEqualVec L₁ L₂ tbl k v) k)
+        (funcTail L₁ tbl k f)) := by
+  have h₁ : ∀ i < k, IsSemiformula L₁ (n + 1) (varEqualVec L₁ L₂ tbl k v).[i] := by
+    intro i hi
+    rw [nth_varEqualVec hv.isUTerm hi]
+    exact H i hi
+  have h₂ : k ≤ n + 1 + k := by simp
+  have h₃ : k + 1 + n ≤ n + 1 + k := (add_arity_comm k n).le
+  exact IsSemiformula.imp.mpr
+    ⟨IsSemiformula.qqConj_guardVec hT h₂ h₃ h₁, hT.isSemiformula_funcTail hf (by simp)⟩
+
+lemma IsSemiformula.varEqual {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
+    IsSemiformula L₁ (n + 1) (Bootstrapping.varEqual L₁ L₂ tbl t) := by
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
+    simp [hz]
+  | fvar x =>
+    simp
+  | func k f v hf hv ih =>
+    rw [varEqual_func hf hv.isUTerm]
+    exact IsSemiformula.qqAlls (hT.isSemiformula_funcBody hf hv ih)
+
+lemma IsTable.isSemiformula_varEqualVec_nth {tbl n k v i : V} (hT : IsTable L₁ L₂ tbl)
+    (hv : IsSemitermVec L₂ k n v) (hi : i < k) :
+    IsSemiformula L₁ (n + 1) (varEqualVec L₁ L₂ tbl k v).[i] := by
+  rw [nth_varEqualVec hv.isUTerm hi]
+  exact IsSemiformula.varEqual hT (hv.nth hi)
+
+lemma IsTable.isSemiformula_relBody {tbl n k R v : V} (hT : IsTable L₁ L₂ tbl) (hR : L₂.IsRel k R)
+    (hv : IsSemitermVec L₂ k n v) :
+    IsSemiformula L₁ (n + k)
+      (imp L₁ (^⋀ guardVec L₁ tbl k (varEqualVec L₁ L₂ tbl k v) k) (tableRel tbl k R)) :=
+  IsSemiformula.imp.mpr
+    ⟨IsSemiformula.qqConj_guardVec hT (by simp) (add_comm k n).le
+      fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi, (hT.rel hR).isSemiformula.weaken (by simp)⟩
+
+lemma IsSemiformula.translateRel {tbl n k R v : V} (hT : IsTable L₁ L₂ tbl) (hR : L₂.IsRel k R)
+    (hv : IsSemitermVec L₂ k n v) :
+    IsSemiformula L₁ n (Bootstrapping.translateRel L₁ L₂ tbl k R v) :=
+  IsSemiformula.qqAlls (hT.isSemiformula_relBody hR hv)
+
+lemma IsSemiformula.translate {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemiformula L₂ n p) :
+    IsSemiformula L₁ n (Bootstrapping.translate L₁ L₂ tbl p) := by
+  have hd := hT.isSemiformula_domainAt_zero
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    simpa [hR, hv.isUTerm] using IsSemiformula.translateRel hT hR hv
+  | nrel n k R v hR hv =>
+    simpa [hR, hv.isUTerm] using (IsSemiformula.translateRel hT hR hv).neg
+  | verum n =>
+    simp
+  | falsum n =>
+    simp
+  | and n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula]
+  | or n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula]
+  | all n p hp ih =>
+    simp [*, hp.isUFormula]
+  | exs n p hp ih =>
+    simp [*, hp.isUFormula]
+
+lemma IsUFormula.translate {tbl p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsUFormula L₂ p) :
+    IsUFormula L₁ (Bootstrapping.translate L₁ L₂ tbl p) :=
+  (IsSemiformula.translate hT hp.isSemiformula).isUFormula
+
+lemma translate_neg {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemiformula L₂ n p) :
+    translate L₁ L₂ tbl (neg L₂ p) = neg L₁ (translate L₁ L₂ tbl p) := by
+  have hd := (hT.isSemiformula_domainAt_zero 0).isUFormula
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    simp [hR, hv.isUTerm]
+  | nrel n k R v hR hv =>
+    simp [hR, hv.isUTerm, (IsSemiformula.translateRel hT hR hv).isUFormula]
+  | verum n =>
+    simp
+  | falsum n =>
+    simp
+  | and n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
+  | or n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
+  | all n p hp ih =>
+    simp [*, imp, hp.isUFormula, IsUFormula.translate hT]
+  | exs n p hp ih =>
+    simp [*, imp, hp.isUFormula, IsUFormula.translate hT]
+
+lemma nth_varEqualVec_map {tbl k v v' : V} {F : V → V} (hv : IsUTermVec L₂ k v)
+    (hv' : IsUTermVec L₂ k v')
+    (H : ∀ i < k, varEqual L₁ L₂ tbl v'.[i] = F (varEqual L₁ L₂ tbl v.[i])) :
+    ∀ i < k, (varEqualVec L₁ L₂ tbl k v').[i] = F (varEqualVec L₁ L₂ tbl k v).[i] := by
+  intro i hi
+  rw [nth_varEqualVec hv' hi, nth_varEqualVec hv hi, H i hi]
+
+lemma varEqual_termShift {tbl n t : V} (hT : IsTable L₁ L₂ tbl) (ht : IsSemiterm L₂ n t) :
+    varEqual L₁ L₂ tbl (termShift L₂ t) = shift L₁ (varEqual L₁ L₂ tbl t) := by
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
+    simp
+  | fvar x =>
+    simp
+  | func k f v hf hv ih =>
+    have h₂ :=
+      hT.isSemiformula_funcBody hf hv (fun i hi ↦ IsSemiformula.varEqual hT (hv.nth hi))
+    obtain ⟨h₃, h₄⟩ := IsSemiformula.imp.mp h₂
+    have h₅ := nth_varEqualVec_map (tbl := tbl) (F := shift L₁) hv.isUTerm
+      hv.termShiftVec.isUTerm fun i hi ↦ by rw [nth_termShiftVec hv.isUTerm hi]; exact ih i hi
+    rw [termShift_func hf hv.isUTerm, varEqual_func hf hv.termShiftVec.isUTerm,
+      varEqual_func hf hv.isUTerm, shift_qqAlls h₂.isUFormula k, shift_imp h₃ h₄,
+      hT.shift_qqConj_guardVec (by simp) (add_arity_comm k n).le
+        (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₅,
+      (hT.isSemisentence_funcTail hf (lt_add_one k)).shift_eq]
+
+lemma shift_translateRel {tbl n k R v : V} (hT : IsTable L₁ L₂ tbl) (hR : L₂.IsRel k R)
+    (hv : IsSemitermVec L₂ k n v) :
+    shift L₁ (Bootstrapping.translateRel L₁ L₂ tbl k R v) =
+      Bootstrapping.translateRel L₁ L₂ tbl k R (termShiftVec L₂ k v) := by
+  obtain ⟨h₁, h₂⟩ := IsSemiformula.imp.mp (hT.isSemiformula_relBody hR hv)
+  have h₃ := nth_varEqualVec_map (tbl := tbl) (F := shift L₁) hv.isUTerm hv.termShiftVec.isUTerm
+    fun i hi ↦ by rw [nth_termShiftVec hv.isUTerm hi]; exact varEqual_termShift hT (hv.nth hi)
+  unfold Bootstrapping.translateRel
+  rw [shift_qqAlls (hT.isSemiformula_relBody hR hv).isUFormula k, shift_imp h₁ h₂,
+    hT.shift_qqConj_guardVec (by simp) (add_comm k n).le
+      (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃, (hT.rel hR).shift_eq]
+
+lemma translate_shift {tbl n p : V} (hT : IsTable L₁ L₂ tbl) (hp : IsSemiformula L₂ n p) :
+    translate L₁ L₂ tbl (shift L₂ p) = shift L₁ (translate L₁ L₂ tbl p) := by
+  have hd := hT.isSemiformula_domainAt_zero
+  have hdu := (hd 0).isUFormula
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    simp [hR, hv.isUTerm, hv.termShiftVec.isUTerm, shift_translateRel hT hR hv]
+  | nrel n k R v hR hv =>
+    simp [hR, hv.isUTerm, hv.termShiftVec.isUTerm, shift_neg (IsSemiformula.translateRel hT hR hv),
+      shift_translateRel hT hR hv]
+  | verum n =>
+    simp
+  | falsum n =>
+    simp
+  | and n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
+  | or n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT]
+  | all n p hp ih =>
+    simp [*, hp.isUFormula, IsUFormula.translate hT,
+      (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).shift_eq,
+      shift_imp (hd n) (IsSemiformula.translate hT hp)]
+  | exs n p hp ih =>
+    simp [*, hp.isUFormula, IsUFormula.translate hT,
+      (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).shift_eq]
+
+variable [L₂.Eq] in
+lemma IsTableOf.isTable {T : Theory L₁} [𝗘𝗤 _ ⪯ T] {π : DirectTranslation T L₂} {tbl : V}
+    (h : IsTableOf π tbl) (hL₂ : L₂.SymbolsStandard V) : IsTable L₁ L₂ tbl where
+  domain := by
+    rw [h.domain]
+    simpa using Language.IsSemisentence.quote (V := V) π.domain.sentence
+  rel hr := by
+    obtain ⟨k', R, rfl, rfl⟩ := hL₂.1 _ _ hr
+    rw [h.rel R]
+    exact .quote _
+  func hf := by
+    obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hf
+    rw [h.func F]
+    simpa using Language.IsSemisentence.quote (V := V) (π.func F).sentence
+
+/-! ## Substitution of variables -/
+
+lemma subst_relocate_qVec {a b c j s v w E : V} (hw : IsSemitermVec L a c w)
+    (hE : IsSemiformula L (a + 1) E) (hv : IsSemitermVec L (s + a) b v) (hj : j < s)
+    (hvj : v.[j] = ^#j) (hvs : ∀ z < a, v.[s + z] = termSubst L (bvarVec s c) w.[z]) :
+    subst L v (relocate L j s E) = relocate L j s (subst L (qVec L w) E) := by
+  have hqw : IsSemitermVec L (a + 1) (c + 1) (qVec L w) := hw.qVec
+  have hσ : IsSemitermVec L (a + 1) (s + a) (^#j ∷ bvarVec s a) :=
+    IsSemitermVec.adjoin (IsSemitermVec.bvarVec le_rfl)
+      (IsSemiterm.bvar.mpr (lt_of_lt_of_le hj le_self_add))
+  have hτ : IsSemitermVec L (c + 1) (s + c) (^#j ∷ bvarVec s c) :=
+    IsSemitermVec.adjoin (IsSemitermVec.bvarVec le_rfl)
+      (IsSemiterm.bvar.mpr (lt_of_lt_of_le hj le_self_add))
+  rw [relocate_eq_subst hE, relocate_eq_subst (hE.subst hqw), substs_substs hE hv hσ,
+    substs_substs hE hτ hqw]
+  apply subst_congr hE (hv.termSubstVec hσ).isUTerm (hτ.termSubstVec hqw).isUTerm le_rfl le_rfl
+  intro i hi
+  rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
+  · simp [nth_termSubstVec hσ.isUTerm hi, nth_termSubstVec hqw.isUTerm hi, nth_qVec_zero, hvj]
+  · have hi' : i < a := by simpa using hi
+    rw [nth_termSubstVec hσ.isUTerm hi, nth_adjoin_succ, nth_bvarVec _ _ _ hi', termSubst_bvar,
+      hvs i hi', nth_termSubstVec hqw.isUTerm hi, nth_qVec_succ hw.isUTerm hi',
+      substs_cons_bShift (hw.nth hi')]
+
+lemma IsTable.subst_domainAt {tbl i l v : V} (hT : IsTable L₁ L₂ tbl) (hv : IsUTermVec L₁ l v)
+    (hk : i + 1 ≤ l) (H : ∀ x < i + 1, v.[x] = ^#x) :
+    subst L₁ v (domainAt L₁ tbl i) = domainAt L₁ tbl i :=
+  subst_eq_self_of_le (hT.isSemiformula_domainAt (lt_add_one i)) hv hk H
+
+lemma IsTable.subst_qVec_domainAt {tbl n m w : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : IsSemitermVec L₁ n m w) :
+    subst L₁ (qVec L₁ w) (domainAt L₁ tbl 0) = domainAt L₁ tbl 0 :=
+  hT.subst_domainAt hw.qVec.isUTerm (by simp) fun x hx ↦ by
+    obtain rfl : x = 0 := by simpa using hx
+    exact nth_qVec_zero w
+
+lemma IsTable.subst_funcTail {tbl k f l v : V} (hT : IsTable L₁ L₂ tbl) (hf : L₂.IsFunc k f)
+    (hv : IsUTermVec L₁ l v) (hk : k + 1 ≤ l) (H : ∀ x < k + 1, v.[x] = ^#x) :
+    subst L₁ v (funcTail L₁ tbl k f) = funcTail L₁ tbl k f :=
+  subst_eq_self_of_le (hT.isSemiformula_funcTail hf (lt_add_one k)) hv hk H
+
+lemma IsTable.subst_qqConj_guardVec {tbl n m k s N b w v u u' : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : IsSemitermVec L₁ n m w) (hv : IsSemitermVec L₁ (s + n) b v) (hks : k ≤ s) (hkt : k ≤ N)
+    (hst : s + n ≤ N) (hvj : ∀ j < k, v.[j] = ^#j)
+    (hvs : ∀ z < n, v.[s + z] = termSubst L₁ (bvarVec s m) w.[z])
+    (hu : ∀ i < k, IsSemiformula L₁ (n + 1) u.[i])
+    (hu' : ∀ i < k, u'.[i] = subst L₁ (qVec L₁ w) u.[i]) :
+    subst L₁ v (^⋀ guardVec L₁ tbl s u k) = ^⋀ guardVec L₁ tbl s u' k :=
+  haveI : 𝚺ᴬ₁-Function₁ (subst L₁ v) := by definability
+  hT.map_qqConj_guardVec (fun _ _ ↦ substs_and) (by simp) hkt hst hu
+    (fun i hi ↦ hT.subst_domainAt hv.isUTerm
+      (succ_le_iff_lt.mpr (lt_of_lt_of_le (lt_of_lt_of_le hi hks) le_self_add))
+      fun x hx ↦ hvj x (lt_of_le_of_lt (lt_succ_iff_le.mp hx) hi))
+    fun i hi ↦ by
+      rw [subst_relocate_qVec hw (hu i hi) hv (lt_of_lt_of_le hi hks) (hvj i hi) hvs, hu' i hi]
+
+lemma varEqual_termSubst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w t : V}
+    (hw : IsSemitermVec L₂ n m w)
+    (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) (ht : IsSemiterm L₂ n t) :
+    varEqual L₁ L₂ tbl (termSubst L₂ w t) = subst L₁ (qVec L₁ w) (varEqual L₁ L₂ tbl t) := by
+  have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z hz =>
+    rcases hvar z hz with ⟨y, hy⟩ | ⟨x, hx⟩
+    · simp [hy, nth_qVec_succ hw₁.isUTerm hz]
+    · simp [hx, nth_qVec_succ hw₁.isUTerm hz]
+  | fvar x =>
+    simp
+  | func k f v hf hv ih =>
+    have h₂ := hT.isSemiformula_funcBody hf hv (fun i hi ↦ IsSemiformula.varEqual hT (hv.nth hi))
+    obtain ⟨h₃, h₄⟩ := IsSemiformula.imp.mp h₂
+    have hvw : IsUTermVec L₂ k (termSubstVec L₂ k w v) :=
+      (IsSemitermVec.termSubstVec hw hv).isUTerm
+    have h₅ := nth_varEqualVec_map (tbl := tbl) (F := subst L₁ (qVec L₁ w)) hv.isUTerm hvw
+      fun i hi ↦ by rw [nth_termSubstVec hv.isUTerm hi]; exact ih i hi
+    obtain ⟨v', hv', h₆, h₇⟩ := exists_vec_shift hw₁.qVec k
+    have hk0 : v'.[k] = ^#k := by
+      have h₈ := h₇ 0 (by simp)
+      rw [nth_qVec_zero, termSubst_bvar, nth_bvarVec _ _ _ (by simp)] at h₈
+      simpa using h₈
+    have hvs : ∀ z < n, v'.[k + 1 + z] = termSubst L₁ (bvarVec (k + 1) m) w.[z] := by
+      intro z hz
+      have e : k + 1 + z = k + (z + 1) := by simp only [add_comm, add_left_comm]
+      rw [e, h₇ (z + 1) (by simpa using hz), nth_qVec_succ hw₁.isUTerm hz,
+        termSubst_bvarVec_termBShift k (hw₁.nth hz)]
+    have hv₁ : IsSemitermVec L₁ (k + 1 + n) (m + 1 + k) v' := by
+      rwa [add_arity_comm k n]
+    rw [termSubst_func hf hv.isUTerm, varEqual_func hf hvw, varEqual_func hf hv.isUTerm,
+      subst_qqAlls_vec hw₁.qVec h₂.isUFormula hv' h₆ h₇, subst_imp hv' h₃ h₄,
+      hT.subst_qqConj_guardVec hw₁ hv₁ le_self_add le_add_self (add_arity_comm k n).le h₆ hvs
+        (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₅,
+      hT.subst_funcTail hf hv'.isUTerm (le_self_add.trans (add_arity_comm k n).le)
+        (fun x hx ↦ by
+        rcases lt_or_ge x k with hxk | hxk
+        · exact h₆ x hxk
+        · obtain rfl : x = k := le_antisymm (lt_succ_iff_le.mp hx) hxk
+          exact hk0)]
+
+lemma subst_translateRel {tbl n m k R v w : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : IsSemitermVec L₂ n m w) (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x))
+    (hR : L₂.IsRel k R) (hv : IsSemitermVec L₂ k n v) :
+    subst L₁ w (Bootstrapping.translateRel L₁ L₂ tbl k R v) =
+      Bootstrapping.translateRel L₁ L₂ tbl k R (termSubstVec L₂ k w v) := by
+  have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
+  obtain ⟨h₁, h₂⟩ := IsSemiformula.imp.mp (hT.isSemiformula_relBody hR hv)
+  have h₃ := nth_varEqualVec_map (tbl := tbl) (F := subst L₁ (qVec L₁ w)) hv.isUTerm
+    (IsSemitermVec.termSubstVec hw hv).isUTerm fun i hi ↦ by
+      rw [nth_termSubstVec hv.isUTerm hi]; exact varEqual_termSubst hT hw hvar (hv.nth hi)
+  obtain ⟨v', hv', h₆, h₇⟩ := exists_vec_shift hw₁ k
+  have hv'' : IsSemitermVec L₁ (k + n) (m + k) v' := by
+    rwa [add_comm k n]
+  unfold Bootstrapping.translateRel
+  rw [subst_qqAlls_vec hw₁ (hT.isSemiformula_relBody hR hv).isUFormula hv' h₆ h₇,
+    subst_imp hv' h₁ h₂,
+    hT.subst_qqConj_guardVec hw₁ hv'' le_rfl (by simp) (add_comm k n).le h₆ h₇
+      (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃,
+    subst_eq_self_of_le (hT.rel hR).isSemiformula hv'.isUTerm (by simp) h₆]
+
+lemma translate_subst {tbl : V} (hT : IsTable L₁ L₂ tbl) {n m w p : V} (hw : IsSemitermVec L₂ n m w)
+    (hvar : ∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) (hp : IsSemiformula L₂ n p) :
+    translate L₁ L₂ tbl (subst L₂ w p) = subst L₁ w (translate L₁ L₂ tbl p) := by
+  suffices H : ∀ m w : V, IsSemitermVec L₂ n m w →
+      (∀ i < n, (∃ z, w.[i] = ^#z) ∨ (∃ x, w.[i] = ^&x)) →
+        translate L₁ L₂ tbl (subst L₂ w p) = subst L₁ w (translate L₁ L₂ tbl p) from
+    H m w hw hvar
+  clear hw hvar m w
+  have hd := hT.isSemiformula_domainAt_zero
+  have hdu := (hd 0).isUFormula
+  induction hp using IsSemiformula.pi1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    intro m w hw hvar
+    simp [hR, hv.isUTerm, (IsSemitermVec.termSubstVec hw hv).isUTerm,
+      subst_translateRel hT hw hvar hR hv]
+  | nrel n k R v hR hv =>
+    intro m w hw hvar
+    simp [hR, hv.isUTerm, (IsSemitermVec.termSubstVec hw hv).isUTerm,
+      substs_neg (IsSemiformula.translateRel hT hR hv) (hw.of_var hvar),
+      subst_translateRel hT hw hvar hR hv]
+  | verum n =>
+    intro m w hw hvar
+    simp
+  | falsum n =>
+    intro m w hw hvar
+    simp
+  | and n p q hp hq ihp ihq =>
+    intro m w hw hvar
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT, (hp.subst hw).isUFormula,
+      (hq.subst hw).isUFormula, ihp m w hw hvar, ihq m w hw hvar]
+  | or n p q hp hq ihp ihq =>
+    intro m w hw hvar
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT, (hp.subst hw).isUFormula,
+      (hq.subst hw).isUFormula, ihp m w hw hvar, ihq m w hw hvar]
+  | all n p hp ih =>
+    intro m w hw hvar
+    have hq := qVec_eq_of_var (L' := L₁) hw hvar
+    have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
+    have hw' : IsSemitermVec L₂ (n + 1) (m + 1) (qVec L₁ w) := by rw [← hq]; exact hw.qVec
+    have ih' := ih (m + 1) (qVec L₁ w) hw' (by rw [← hq]; exact hvar_qVec hw hvar)
+    simp [*, hp.isUFormula, IsUFormula.translate hT, (hp.subst hw').isUFormula,
+      subst_imp hw₁.qVec (hd n) (IsSemiformula.translate hT hp), hT.subst_qVec_domainAt hw₁]
+  | exs n p hp ih =>
+    intro m w hw hvar
+    have hq := qVec_eq_of_var (L' := L₁) hw hvar
+    have hw₁ : IsSemitermVec L₁ n m w := hw.of_var hvar
+    have hw' : IsSemitermVec L₂ (n + 1) (m + 1) (qVec L₁ w) := by rw [← hq]; exact hw.qVec
+    have ih' := ih (m + 1) (qVec L₁ w) hw' (by rw [← hq]; exact hvar_qVec hw hvar)
+    simp [*, hp.isUFormula, IsUFormula.translate hT, (hp.subst hw').isUFormula,
+      hT.subst_qVec_domainAt hw₁]
+
+lemma translate_substs1_fvar {tbl : V} (hT : IsTable L₁ L₂ tbl) {p : V} (x : V)
+    (hp : IsSemiformula L₂ 1 p) :
+    translate L₁ L₂ tbl (substs1 L₂ (^&x) p) = substs1 L₁ (^&x) (translate L₁ L₂ tbl p) := by
+  have hw : IsSemitermVec L₂ 1 0 (?[^&x] : V) := IsSemitermVec.singleton.mpr (IsSemiterm.fvar _ _)
+  have hvar : ∀ i < 1, (∃ z, (?[^&x] : V).[i] = ^#z) ∨ (∃ y, (?[^&x] : V).[i] = ^&y) := by
+    intro i hi
+    obtain rfl : i = 0 := by simpa using hi
+    exact Or.inr ⟨x, by simp⟩
+  unfold substs1
+  exact translate_subst hT hw hvar hp
+
+/-! ## Substitution of free variables -/
+
+lemma fvSubst_relocate {w n i s p : V} (hw : IsSemitermVec L (len w) 0 w)
+    (hp : IsSemiformula L (n + 1) p) :
+    fvSubst L w (relocate L i s p) = relocate L i s (fvSubst L w p) := by
+  have hw₁ : IsSemitermVec L (len w) (n + 1) w := hw.weaken (by simp)
+  have hv : IsSemitermVec L (n + 1) (i + (s + n) + 1) (^#i ∷ bvarVec s n) :=
+    IsSemitermVec.adjoin (IsSemitermVec.bvarVec (le_trans le_add_self le_self_add))
+      (IsSemiterm.bvar.mpr (lt_of_le_of_lt le_self_add (lt_add_one _)))
+  rw [relocate_eq_subst hp, relocate_eq_subst (hp.fvSubst hw₁), fvSubst_subst hw hv hp,
+    termFvSubstVec_bvar_cons]
+
+lemma IsTable.fvSubst_qqConj_guardVec {tbl n m k s w u u' : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (hk : k ≤ m) (hs : s + n ≤ m)
+    (hu : ∀ i < k, IsSemiformula L₁ (n + 1) u.[i]) (hu' : ∀ i < k, u'.[i] = fvSubst L₁ w u.[i]) :
+    fvSubst L₁ w (^⋀ guardVec L₁ tbl s u k) = ^⋀ guardVec L₁ tbl s u' k :=
+  haveI : 𝚺ᴬ₁-Function₁ (fvSubst L₁ w) := by definability
+  hT.map_qqConj_guardVec (fun _ _ ↦ fvSubst_and) (by simp) hk hs hu
+    (fun i hi ↦ (hT.isSemisentence_domainAt (lt_of_lt_of_le hi hk)).fvSubst_eq_self)
+    fun i hi ↦ by
+      rw [fvSubst_relocate (isSemitermVec_of_fvar (L := L₁) 0 hw) (hu i hi), hu' i hi]
+
+lemma varEqual_termFvSubst {tbl w n t : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (ht : IsSemiterm L₂ n t) :
+    varEqual L₁ L₂ tbl (termFvSubst L₂ w t) = fvSubst L₁ w (varEqual L₁ L₂ tbl t) := by
+  induction ht using IsSemiterm.induction' 𝚺 with
+  | definable => definability
+  | bvar z _ =>
+    simp [termFvSubstVec_pair]
+  | fvar x =>
+    by_cases hx : x < len w
+    · obtain ⟨y, hy⟩ := hw x hx
+      simp [termFvSubstVec_pair, hx, hy]
+    · simp [termFvSubstVec_pair, hx]
+  | func k f v hf hv ih =>
+    have h₂ := hT.isSemiformula_funcBody hf hv (fun i hi ↦ IsSemiformula.varEqual hT (hv.nth hi))
+    obtain ⟨h₃, h₄⟩ := IsSemiformula.imp.mp h₂
+    have hvw : IsUTermVec L₂ k (termFvSubstVec L₂ k w v) :=
+      (IsSemitermVec.termFvSubstVec (isSemitermVec_of_fvar n hw) hv).isUTerm
+    have h₅ := nth_varEqualVec_map (tbl := tbl) (F := fvSubst L₁ w) hv.isUTerm hvw
+      fun i hi ↦ by rw [nth_termFvSubstVec hv.isUTerm hi]; exact ih i hi
+    rw [termFvSubst_func hf hv.isUTerm, varEqual_func hf hvw, varEqual_func hf hv.isUTerm,
+      fvSubst_qqAlls h₂.isUFormula k,
+      fvSubst_imp (isSemitermVec_of_fvar (L := L₁) (n + 1 + k) hw) h₃ h₄,
+      (hT.isSemisentence_funcTail hf (show k < n + 1 + k by simp)).fvSubst_eq_self,
+      hT.fvSubst_qqConj_guardVec hw (by simp) (add_arity_comm k n).le
+        (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₅]
+
+lemma fvSubst_translateRel {tbl n k R v w : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (hR : L₂.IsRel k R) (hv : IsSemitermVec L₂ k n v) :
+    fvSubst L₁ w (Bootstrapping.translateRel L₁ L₂ tbl k R v) =
+      Bootstrapping.translateRel L₁ L₂ tbl k R (termFvSubstVec L₂ k w v) := by
+  obtain ⟨h₁, h₂⟩ := IsSemiformula.imp.mp (hT.isSemiformula_relBody hR hv)
+  have h₃ := nth_varEqualVec_map (tbl := tbl) (F := fvSubst L₁ w) hv.isUTerm
+    (IsSemitermVec.termFvSubstVec (isSemitermVec_of_fvar n hw) hv).isUTerm fun i hi ↦ by
+      rw [nth_termFvSubstVec hv.isUTerm hi]; exact varEqual_termFvSubst hT hw (hv.nth hi)
+  unfold Bootstrapping.translateRel
+  rw [fvSubst_qqAlls (hT.isSemiformula_relBody hR hv).isUFormula k,
+    fvSubst_imp (isSemitermVec_of_fvar (L := L₁) (n + k) hw) h₁ h₂,
+    hT.fvSubst_qqConj_guardVec hw (by simp) (add_comm k n).le
+      (fun i hi ↦ hT.isSemiformula_varEqualVec_nth hv hi) h₃,
+    (hT.rel hR).fvSubst_eq_self]
+
+lemma translate_fvSubst {tbl w n p : V} (hT : IsTable L₁ L₂ tbl)
+    (hw : ∀ i < len w, ∃ x, w.[i] = ^&x) (hp : IsSemiformula L₂ n p) :
+    translate L₁ L₂ tbl (fvSubst L₂ w p) = fvSubst L₁ w (translate L₁ L₂ tbl p) := by
+  have hd := hT.isSemiformula_domainAt_zero
+  have hdu := (hd 0).isUFormula
+  induction hp using IsSemiformula.sigma1_structural_induction' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    simp [hR, hv.isUTerm, (IsSemitermVec.termFvSubstVec (isSemitermVec_of_fvar n hw) hv).isUTerm,
+      fvSubst_translateRel hT hw hR hv]
+  | nrel n k R v hR hv =>
+    simp [hR, hv.isUTerm, (IsSemitermVec.termFvSubstVec (isSemitermVec_of_fvar n hw) hv).isUTerm,
+      fvSubst_neg (isSemitermVec_of_fvar (L := L₁) n hw) (IsSemiformula.translateRel hT hR hv),
+      fvSubst_translateRel hT hw hR hv]
+  | verum n =>
+    simp
+  | falsum n =>
+    simp
+  | and n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT,
+      (hp.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula,
+      (hq.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula]
+  | or n p q hp hq ihp ihq =>
+    simp [*, hp.isUFormula, hq.isUFormula, IsUFormula.translate hT,
+      (hp.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula,
+      (hq.fvSubst (isSemitermVec_of_fvar n hw)).isUFormula]
+  | all n p hp ih =>
+    simp [*, hp.isUFormula, IsUFormula.translate hT,
+      (hp.fvSubst (isSemitermVec_of_fvar (n + 1) hw)).isUFormula,
+      fvSubst_imp (isSemitermVec_of_fvar (L := L₁) (n + 1) hw) (hd n)
+        (IsSemiformula.translate hT hp),
+      (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).fvSubst_eq_self]
+  | exs n p hp ih =>
+    simp [*, hp.isUFormula, IsUFormula.translate hT,
+      (hp.fvSubst (isSemitermVec_of_fvar (n + 1) hw)).isUFormula,
+      (hT.isSemisentence_domainAt (i := 0) (m := n + 1) (by simp)).fvSubst_eq_self]
+
+end Commutation
+
+section TranslationTable
+
+attribute [local simp] Semiformula.substs_substs
+
+/-! ## Vectors of domain formulas and of equations -/
+
+section vectors
+
+variable (L : Language) [L.Encodable] [L.LORDefinable]
+
+noncomputable def domainVec.blueprint : PR.Blueprint 2 where
+  zero := .mkSigma “y tbl s. y = 0”
+  succ := .mkSigma
+    “y ih k tbl s. ∃ d, !(domainAtGraph L) d tbl (s + k) ∧ !concatDef y ih d”
+
+noncomputable def domainVec.construction : PR.Construction V (domainVec.blueprint L) where
+  zero := fun _ ↦ 0
+  succ := fun x k ih ↦ concat ih (domainAt L (x 0) (x 1 + k))
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [blueprint]
+
+/-- `domainVec L tbl s k` is the vector whose `j`-th entry, for `j < k`, is the domain formula of
+`tbl` at `^#(s + j)`. -/
+noncomputable def domainVec (tbl s k : V) : V := (domainVec.construction L).result ![tbl, s] k
+
+/-- The `𝚺ᴬ₁` graph of `domainVec`, with argument order `(y, tbl, s, k)`. -/
+noncomputable def domainVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
+  (domainVec.blueprint L).resultDef |>.rew (Rew.subst ![#0, #3, #1, #2])
+
+variable [L.Eq]
+
+noncomputable def equationVec.blueprint : PR.Blueprint 2 where
+  zero := .mkSigma “y a b. y = 0”
+  succ := .mkSigma
+    “y ih k a b. ∃ x, !qqBvarDef x (a + k) ∧ ∃ z, !qqBvarDef z (b + k) ∧ ∃ e, !mkVec₂Def e x z ∧
+      ∃ r, !qqRelDef r 2 ↑(Encodable.encode (Language.Eq.eq : L.Rel 2)) e ∧ !concatDef y ih r”
+
+noncomputable def equationVec.construction : PR.Construction V (equationVec.blueprint L) where
+  zero := fun _ ↦ 0
+  succ := fun x k ih ↦
+    concat ih (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#(x 0 + k), ^#(x 1 + k)])
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [blueprint, numeral_eq_natCast]
+
+/-- `equationVec L a b k` is the vector whose `j`-th entry, for `j < k`, is the equation
+`^#(a + j) = ^#(b + j)`. -/
+noncomputable def equationVec (a b k : V) : V := (equationVec.construction L).result ![a, b] k
+
+/-- The `𝚺ᴬ₁` graph of `equationVec`, with argument order `(y, a, b, k)`. -/
+noncomputable def equationVecGraph : 𝚺ᴬ₁.Semisentence 4 :=
+  (equationVec.blueprint L).resultDef |>.rew (Rew.subst ![#0, #3, #1, #2])
+
+variable {L}
+
+omit [L.Eq] in
+instance domainVec.defined : 𝚺ᴬ₁-Function₃[V] domainVec L via domainVecGraph L := .mk fun v ↦ by
+  simp [(domainVec.construction L).result_defined_iff, domainVecGraph]; rfl
+
+omit [L.Eq] in
+instance domainVec.definable : 𝚺ᴬ₁-Function₃[V] domainVec L := domainVec.defined.to_definable
+
+omit [L.Eq] in
+instance domainVec.definable' : Γᴬ_[m + 1]-Function₃[V] domainVec L :=
+  domainVec.definable.of_sigmaOne
+
+instance equationVec.defined : 𝚺ᴬ₁-Function₃[V] equationVec L via equationVecGraph L :=
+  .mk fun v ↦ by simp [(equationVec.construction L).result_defined_iff, equationVecGraph]; rfl
+
+instance equationVec.definable : 𝚺ᴬ₁-Function₃[V] equationVec L :=
+  equationVec.defined.to_definable
+
+instance equationVec.definable' : Γᴬ_[m + 1]-Function₃[V] equationVec L :=
+  equationVec.definable.of_sigmaOne
+
+omit [L.Eq] in
+@[simp]
+lemma domainVec_zero (tbl s : V) : domainVec L tbl s 0 = 0 := by
+  simp [domainVec, domainVec.construction]
+
+omit [L.Eq] in
+@[simp]
+lemma domainVec_succ (tbl s k : V) :
+    domainVec L tbl s (k + 1) = concat (domainVec L tbl s k) (domainAt L tbl (s + k)) := by
+  simp [domainVec, domainVec.construction]
+
+omit [L.LORDefinable] in
+@[simp]
+lemma equationVec_zero (a b : V) : equationVec L a b 0 = 0 := by
+  simp [equationVec, equationVec.construction]
+
+omit [L.LORDefinable] in
+@[simp]
+lemma equationVec_succ (a b k : V) :
+    equationVec L a b (k + 1) = concat (equationVec L a b k)
+      (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#(a + k), ^#(b + k)]) := by
+  simp [equationVec, equationVec.construction]
+
+omit [L.Eq] in
+@[simp]
+lemma len_domainVec (tbl s k : V) : len (domainVec L tbl s k) = k := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih => simp [ih]
+
+omit [L.Eq] in
+lemma nth_domainVec (tbl s k : V) :
+    ∀ j < k, (domainVec L tbl s k).[j] = domainAt L tbl (s + j) := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih =>
+    intro j hj
+    rcases (lt_succ_iff_le.mp hj).lt_or_eq with hlt | rfl
+    · rw [domainVec_succ, concat_nth_lt _ _ (by simpa using hlt)]
+      exact ih j hlt
+    · rw [domainVec_succ, concat_nth_len' _ _ (by simp)]
+
+omit [L.LORDefinable] in
+@[simp]
+lemma len_equationVec (a b k : V) : len (equationVec L a b k) = k := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih => simp [ih]
+
+omit [L.LORDefinable] in
+lemma nth_equationVec (a b k : V) : ∀ j < k, (equationVec L a b k).[j] =
+    ^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#(a + j), ^#(b + j)] := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih =>
+    intro j hj
+    rcases (lt_succ_iff_le.mp hj).lt_or_eq with hlt | rfl
+    · rw [equationVec_succ, concat_nth_lt _ _ (by simpa using hlt)]
+      exact ih j hlt
+    · rw [equationVec_succ, concat_nth_len' _ _ (by simp)]
+
+end vectors
+
+/-! ## Codes of the conditions on a table -/
+
+section codes
+
+variable (L : Language) [L.Encodable] [L.LORDefinable] [L.Eq]
+
+/-- The code of `⋀ i, δ(^#i) → ∃ y, δ(y) ∧ γ(y, ^#0, …, ^#(k - 1))` (with `k` free bound
+variables), where `δ` is the domain formula of `tbl` and `γ` the graph of the `k`-ary function
+symbol `f`. -/
+noncomputable def funcExistsCode (tbl k f : V) : V :=
+  imp L (^⋀ domainVec L tbl 0 k)
+    (^∃ (domainAt L tbl 0 ^⋏ subst L (^#0 ∷ bvarVec 1 k) (tableFunc tbl k f)))
+
+/-- The code of the uniqueness of the value of the graph `γ` of `f` on the domain `δ`, with `k + 2`
+free bound variables: `⋀ i, δ(^#(i + 2)) ∧ δ(^#0) ∧ δ(^#1) ∧ γ(^#0, …) ∧ γ(^#1, …) → ^#0 = ^#1`. -/
+noncomputable def funcUniqueCode (tbl k f : V) : V :=
+  imp L ((^⋀ domainVec L tbl 2 k) ^⋏ domainAt L tbl 0 ^⋏ domainAt L tbl 1 ^⋏
+      subst L (^#0 ∷ bvarVec 2 k) (tableFunc tbl k f) ^⋏
+        subst L (^#1 ∷ bvarVec 2 k) (tableFunc tbl k f))
+    (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#0, ^#1])
+
+/-- The code of the invariance of the graph `γ` of `f` under equality, with `2(k + 1)` free bound
+variables: `⋀ j ≤ k, ^#j = ^#(k + 1 + j) → (γ(^#0, …, ^#k) → γ(^#(k + 1), …, ^#(2k + 1)))`. -/
+noncomputable def funcCongrCode (tbl k f : V) : V :=
+  imp L (^⋀ equationVec L 0 (k + 1) (k + 1))
+    (imp L (subst L (bvarVec 0 (k + 1)) (tableFunc tbl k f))
+      (subst L (bvarVec (k + 1) (k + 1)) (tableFunc tbl k f)))
+
+instance funcExistsCode.definable : 𝚺ᴬ₁-Function₃[V] funcExistsCode L := by
+  unfold funcExistsCode
+  definability
+
+instance funcUniqueCode.definable : 𝚺ᴬ₁-Function₃[V] funcUniqueCode L := by
+  unfold funcUniqueCode
+  definability
+
+instance funcCongrCode.definable : 𝚺ᴬ₁-Function₃[V] funcCongrCode L := by
+  unfold funcCongrCode
+  definability
+
+end codes
+
+section preserveEqCode
+
+variable (L₁ L₂ : Language) [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
+  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq]
+
+/-- The code of `δ(^#1) → δ(^#0) → (ε(^#1, ^#0) ↔ ^#1 = ^#0)` (with two free bound variables),
+where `δ` is the domain formula of `tbl` and `ε` the formula interpreting equality. -/
+noncomputable def preserveEqCode (tbl : V) : V :=
+  imp L₁ (domainAt L₁ tbl 1) (imp L₁ (domainAt L₁ tbl 0)
+    (iff L₁ (subst L₁ ?[^#1, ^#0]
+        (tableRel tbl 2 (Encodable.encode (Language.Eq.eq : L₂.Rel 2) : V)))
+      (^rel 2 (Encodable.encode (Language.Eq.eq : L₁.Rel 2) : V) ?[^#1, ^#0])))
+
+instance preserveEqCode.definable : 𝚺ᴬ₁-Function₁[V] preserveEqCode L₁ L₂ := by
+  unfold preserveEqCode
+  definability
+
+end preserveEqCode
+
+/-! ## Typed formulas of a table -/
+
+section typed
+
+section typedVal
+
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+
+lemma val_allItr {n k : ℕ} (φ : Semiformula V L (n + k)) :
+    (∀¹^[k] φ).val = qqAlls φ.val k := by
+  induction k with
+  | zero => simp
+  | succ k ih => simpa [allItr_succ, qqAlls_all] using ih (∀¹ φ)
+
+lemma val_conj_typed {n m : ℕ} (v : Fin m → Semiformula V L n) :
+    (Matrix.conj v).val = ^⋀ matrixToVec fun i ↦ (v i).val := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    simp only [Matrix.conj, ih, matrixToVec_succ, qqConj_cons, Semiformula.val_and]
+    rfl
+
+lemma val_allItr_imp_conj {n k : ℕ} (d : Semiformula V L 1) (A : Fin k → Semiformula V L 1)
+    (C : Semiformula V L (n + k)) :
+    (∀¹^[k] (Matrix.conj (fun i : Fin k ↦
+        d.subst ![Semiterm.bvar (i.addCast n)] ⋏ (A i).subst ![Semiterm.bvar (i.addCast n)])
+          🡒 C)).val =
+      qqAlls (imp L (^⋀ matrixToVec fun i ↦
+        (d.subst ![Semiterm.bvar (i.addCast n)] ⋏ (A i).subst ![Semiterm.bvar (i.addCast n)]).val)
+          C.val) k := by
+  rw [val_allItr, Semiformula.val_imp, val_conj_typed]
+
+end typedVal
+
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
+  [L₂.Encodable] [L₂.LORDefinable] {tbl : V}
+
+namespace IsTable
+
+variable (hT : IsTable L₁ L₂ tbl)
+
+/-- The domain formula of the table, as a typed formula. -/
+noncomputable def domT : Semiformula V L₁ 1 :=
+  ⟨tableDomain tbl, by simpa using hT.domain.isSemiformula⟩
+
+/-- The formula of the graph of the function symbol `F`, as a typed formula. -/
+noncomputable def funcT {k : ℕ} (F : L₂.Func k) : Semiformula V L₁ (k + 1) :=
+  ⟨tableFunc tbl k ⌜F⌝, by simpa using (hT.func (codeIn_func_quote F)).isSemiformula⟩
+
+/-- The formula interpreting the relation symbol `R`, as a typed formula. -/
+noncomputable def relT {k : ℕ} (R : L₂.Rel k) : Semiformula V L₁ k :=
+  ⟨tableRel tbl k ⌜R⌝, (hT.rel (codeIn_rel_quote R)).isSemiformula⟩
+
+@[simp]
+lemma domT_val : hT.domT.val = tableDomain tbl := rfl
+
+@[simp]
+lemma funcT_val {k : ℕ} (F : L₂.Func k) : (hT.funcT F).val = tableFunc tbl k ⌜F⌝ := rfl
+
+@[simp]
+lemma relT_val {k : ℕ} (R : L₂.Rel k) : (hT.relT R).val = tableRel tbl k ⌜R⌝ := rfl
+
+lemma domT_shift : hT.domT.IsSemisentence := by
+  ext
+  simp [hT.domain.shift_eq]
+
+lemma funcT_shift {k : ℕ} (F : L₂.Func k) : (hT.funcT F).IsSemisentence := by
+  ext
+  simp [(hT.func (codeIn_func_quote F)).shift_eq]
+
+lemma relT_shift {k : ℕ} (R : L₂.Rel k) : (hT.relT R).IsSemisentence := by
+  ext
+  simp [(hT.rel (codeIn_rel_quote R)).shift_eq]
+
+end IsTable
+
+section bodies
+
+variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {k : ℕ} {f : V}
+
+/-- `⋀ i, d(#i) → ∃ y, d(y) ∧ g(y, #0, …, #(k - 1))`. -/
+noncomputable def funcExistsBody (d : Semiformula V L 1) (g : Semiformula V L (k + 1)) :
+    Semiformula V L k :=
+  Matrix.conj (fun i ↦ d.subst ![Semiterm.bvar i]) 🡒
+    ∃¹ (d.subst ![Semiterm.bvar 0] ⋏ g.subst (Semiterm.bvar 0 :> fun i ↦ Semiterm.bvar i.succ))
+
+/-- `⋀ i, d(#(i + 2)) ∧ d(#0) ∧ d(#1) ∧ g(#0, …) ∧ g(#1, …) → #0 = #1`. -/
+noncomputable def funcUniqueBody (d : Semiformula V L 1) (g : Semiformula V L (k + 1)) :
+    Semiformula V L (k + 2) :=
+  (Matrix.conj (fun i ↦ d.subst ![Semiterm.bvar i.succ.succ]) ⋏
+    d.subst ![Semiterm.bvar 0] ⋏ d.subst ![Semiterm.bvar 1] ⋏
+    g.subst (Semiterm.bvar 0 :> fun i ↦ Semiterm.bvar i.succ.succ) ⋏
+    g.subst (Semiterm.bvar 1 :> fun i ↦ Semiterm.bvar i.succ.succ)) 🡒
+      Semiformula.equal (Semiterm.bvar 0) (Semiterm.bvar 1)
+
+/-- `⋀ j, #j = #(k + 1 + j) → (g(#0, …, #k) → g(#(k + 1), …, #(2k + 1)))`. -/
+noncomputable def funcCongrBody (g : Semiformula V L (k + 1)) :
+    Semiformula V L ((k + 1) + (k + 1)) :=
+  Matrix.conj (fun j : Fin (k + 1) ↦
+      Semiformula.equal (Semiterm.bvar (Fin.castAdd (k + 1) j))
+        (Semiterm.bvar (Fin.natAdd (k + 1) j))) 🡒
+    (g.subst (fun j ↦ Semiterm.bvar (Fin.castAdd (k + 1) j)) 🡒
+      g.subst (fun j ↦ Semiterm.bvar (Fin.natAdd (k + 1) j)))
+
+omit [L.Eq] in
+lemma val_conj_domainAt (d : Semiformula V L 1) (hd : d.val = tableDomain tbl) {n : ℕ} (s : ℕ)
+    (f : Fin k → Fin n) (hf : ∀ i, (f i : ℕ) = s + i) :
+    (Matrix.conj fun i ↦ d.subst ![Semiterm.bvar (f i)]).val = ^⋀ domainVec L tbl s k := by
+  rw [val_conj_typed]
+  congr 1
+  symm
+  rw [eq_matrixToVec_iff]
+  constructor
+  · simp
+  · intro i
+    rw [nth_domainVec _ _ _ _ (by simp), Semiformula.val_substs, hd, domainAt]
+    simp [hf]
+
+lemma val_conj_equation {n : ℕ} (a b : ℕ) (f g : Fin k → Fin n) (hf : ∀ i, (f i : ℕ) = a + i)
+    (hg : ∀ i, (g i : ℕ) = b + i) :
+    (Matrix.conj fun i ↦ Semiformula.equal (L := L) (Semiterm.bvar (f i))
+      (Semiterm.bvar (g i)) : Semiformula V L n).val =
+        ^⋀ equationVec L (a : V) (b : V) (k : V) := by
+  rw [val_conj_typed]
+  congr 1
+  symm
+  rw [eq_matrixToVec_iff]
+  constructor
+  · simp
+  · intro i
+    rw [nth_equationVec _ _ _ _ (by simp)]
+    simp [Semiformula.equal, hf, hg, quote_rel_def]
+
+omit [L.Eq] in
+lemma val_subst_funcArgs (g : Semiformula V L (k + 1)) (hg : g.val = tableFunc tbl k f) {n : ℕ}
+    (a : Fin n) (s : ℕ) (b : Fin k → Fin n) (hb : ∀ i, (b i : ℕ) = s + i) :
+    (g.subst (Semiterm.bvar a :> fun i ↦ Semiterm.bvar (b i))).val =
+      subst L (^#(a : V) ∷ bvarVec (s : V) k) (tableFunc tbl k f) := by
+  rw [Semiformula.val_substs, hg, SemitermVec.val_cons, bvarVec_eq_matrixToVec]
+  change subst L (^#(a : V) ∷ matrixToVec fun i ↦ (Semiterm.bvar (b i) : Semiterm V L n).val) _ = _
+  congr 3
+  funext i
+  simp [hb, add_comm]
+
+omit [L.Eq] in
+private lemma isSemisentence_subst {k n : ℕ} {φ : Semiformula V L k} (hφ : φ.IsSemisentence)
+    {w : SemitermVec V L k n} (hw : ∀ i, (w i).shift = w i) : (φ.subst w).IsSemisentence := by
+  have : Semiterm.shift ⨟ w = w := funext hw
+  rw [Semiformula.IsSemisentence, Semiformula.shift_substs, hφ.shift_eq, this]
+
+omit [L.Eq] in
+lemma funcExistsBody_val (d : Semiformula V L 1) (hd : d.val = tableDomain tbl)
+    (g : Semiformula V L (k + 1)) (hg : g.val = tableFunc tbl k f) :
+    (funcExistsBody d g).val = funcExistsCode L tbl k f := by
+  have hc := val_conj_domainAt d hd (n := k) 0 (fun i ↦ i) (by simp)
+  rw [funcExistsBody, Semiformula.val_imp, hc,
+    Semiformula.val_exs, Semiformula.val_and,
+    val_subst_funcArgs g hg 0 1 Fin.succ (by simp [add_comm]), Semiformula.val_substs, hd]
+  simp [funcExistsCode, domainAt]
+
+lemma funcUniqueBody_val (d : Semiformula V L 1) (hd : d.val = tableDomain tbl)
+    (g : Semiformula V L (k + 1)) (hg : g.val = tableFunc tbl k f) :
+    (funcUniqueBody d g).val = funcUniqueCode L tbl k f := by
+  rw [funcUniqueBody, Semiformula.val_imp, Semiformula.val_and,
+    val_conj_domainAt d hd 2 (fun i ↦ i.succ.succ) (fun i ↦ by simp; omega), Semiformula.val_and,
+    Semiformula.val_and, Semiformula.val_and,
+    val_subst_funcArgs g hg 0 2 (fun i ↦ i.succ.succ) (fun i ↦ by simp; omega),
+    val_subst_funcArgs g hg 1 2 (fun i ↦ i.succ.succ) (fun i ↦ by simp; omega),
+    Semiformula.val_substs, Semiformula.val_substs, hd]
+  simp [funcUniqueCode, domainAt, Semiformula.equal, quote_rel_def]
+
+lemma funcCongrBody_val (g : Semiformula V L (k + 1)) (hg : g.val = tableFunc tbl k f) :
+    (funcCongrBody g).val = funcCongrCode L tbl k f := by
+  have hc := val_conj_equation (V := V) (L := L) (k := k + 1) (n := k + 1 + (k + 1)) 0 (k + 1)
+    (fun j ↦ Fin.castAdd (k + 1) j) (fun j ↦ Fin.natAdd (k + 1) j) (by simp) (by simp [add_comm])
+  have h₀ := bvarVec_eq_matrixToVec (V := V) 0 (k + 1)
+  have h₁ := bvarVec_eq_matrixToVec (V := V) ((k + 1 : ℕ) : V) (k + 1)
+  push_cast at hc h₀ h₁
+  rw [funcCongrBody, Semiformula.val_imp, Semiformula.val_imp, funcCongrCode, hc,
+    Semiformula.val_substs, Semiformula.val_substs, hg, h₀, h₁]
+  congr 3 <;>
+  · change matrixToVec (fun j ↦ (Semiterm.bvar _ : Semiterm V L (k + 1 + (k + 1))).val) = _
+    congr 1
+    funext j
+    simp
+
+omit [L.Eq] in
+lemma funcExistsBody_shift {d : Semiformula V L 1} {g : Semiformula V L (k + 1)}
+    (hd : d.IsSemisentence) (hg : g.IsSemisentence) : (funcExistsBody d g).IsSemisentence := by
+  apply Semiformula.IsSemisentence.imp
+  · exact .conj fun i ↦ isSemisentence_subst hd (by simp)
+  · exact .exs (.and (isSemisentence_subst hd (by simp))
+      (isSemisentence_subst hg (by simp)))
+
+lemma funcUniqueBody_shift {d : Semiformula V L 1} {g : Semiformula V L (k + 1)}
+    (hd : d.IsSemisentence) (hg : g.IsSemisentence) : (funcUniqueBody d g).IsSemisentence := by
+  simp [Semiformula.IsSemisentence, funcUniqueBody, Semiformula.shift_substs, hd.shift_eq,
+    hg.shift_eq]
+
+lemma funcCongrBody_shift {g : Semiformula V L (k + 1)} (hg : g.IsSemisentence) :
+    (funcCongrBody g).IsSemisentence := by
+  simp [Semiformula.IsSemisentence, funcCongrBody, Semiformula.shift_substs, hg.shift_eq]
+
+end bodies
+
+/-- `d(#1) → d(#0) → (e(#1, #0) ↔ #1 = #0)`. -/
+noncomputable def preserveEqBody (d : Semiformula V L₁ 1) (e : Semiformula V L₁ 2) :
+    Semiformula V L₁ 2 :=
+  d.subst ![Semiterm.bvar 1] 🡒 d.subst ![Semiterm.bvar 0] 🡒
+    (e.subst ![Semiterm.bvar 1, Semiterm.bvar 0] 🡘
+      Semiformula.equal (Semiterm.bvar 1) (Semiterm.bvar 0))
+
+omit [L₂.LORDefinable] in
+lemma preserveEqBody_val [L₂.Eq] (d : Semiformula V L₁ 1) (hd : d.val = tableDomain tbl)
+    (e : Semiformula V L₁ 2)
+    (he : e.val = tableRel tbl 2 (Encodable.encode (Language.Eq.eq : L₂.Rel 2) : V)) :
+    (preserveEqBody d e).val = preserveEqCode L₁ L₂ tbl := by
+  simp [preserveEqBody, preserveEqCode, Semiformula.val_substs, hd, he, domainAt,
+    Semiformula.equal, quote_rel_def]
+
+lemma preserveEqBody_shift {d : Semiformula V L₁ 1} {e : Semiformula V L₁ 2}
+    (hd : d.IsSemisentence) (he : e.IsSemisentence) : (preserveEqBody d e).IsSemisentence := by
+  simp [Semiformula.IsSemisentence, preserveEqBody, Semiformula.shift_substs, hd.shift_eq,
+    he.shift_eq]
+
+end typed
+
+/-! ## Tables of translations -/
+
+section translationTable
+
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
+  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {tbl : V}
+
+variable (L₂) in
+/-- `tbl` is a table of a translation of `L₂` in `S`: its entries are formulas of the right
+arities without free variables, and `S` proves that the domain formula is nonempty, that the
+graph of each function symbol defines a unique value on the domain and respects equality, and
+that the formula interpreting equality agrees with equality on the domain. -/
+structure IsTranslationTable (S : Theory L₁) [S.Δ₁] (tbl : V) : Prop extends IsTable L₁ L₂ tbl where
+  exs_domain : Provable S (^∃ tableDomain tbl)
+  func_exists {k f : V} : L₂.IsFunc k f → Provable S (qqAlls (funcExistsCode L₁ tbl k f) k)
+  func_unique {k f : V} : L₂.IsFunc k f → Provable S (qqAlls (funcUniqueCode L₁ tbl k f) (k + 2))
+  func_congr {k f : V} : L₂.IsFunc k f →
+    Provable S (qqAlls (funcCongrCode L₁ tbl k f) (k + 1 + (k + 1)))
+  preserve_eq : Provable S (qqAlls (preserveEqCode L₁ L₂ tbl) 2)
+
+section
+
+variable {L : Language} [L.Encodable] [L.LORDefinable] {S : Theory L} [S.Δ₁]
+
+lemma tprovable_subst_of_provable_qqAlls :
+    ∀ {n : ℕ} (φ : Semiformula V L n) (w : SemitermVec V L n 0),
+      Provable S (qqAlls φ.val n) → S.internalize V ⊢ φ.subst w
+  | 0, φ, w, h => by
+    rw [Semiformula.subst_nil_eq_self]
+    exact tprovable_iff_provable.mpr (by simpa using h)
+  | n + 1, φ, w, h => by
+    have h₁ := tprovable_subst_of_provable_qqAlls (∀¹ φ) (Matrix.vecTail w)
+      (by simpa [qqAlls_all] using h)
+    rw [Semiformula.substs_all] at h₁
+    have h₂ := TProof.specialize! h₁ (w 0)
+    rwa [Semiformula.substs_q_substs_single,
+      show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
+
+lemma provable_qqAlls_of_forall_tprovable :
+    ∀ {n : ℕ} (φ : Semiformula V L n), φ.IsSemisentence →
+      (∀ w : SemitermVec V L n 0, S.internalize V ⊢ φ.subst w) → Provable S (qqAlls φ.val n)
+  | 0, φ, _, h => by
+    have h₁ := h ![]
+    rw [Semiformula.subst_nil_eq_self] at h₁
+    simpa using tprovable_iff_provable.mp h₁
+  | n + 1, φ, hφ, h => by
+    have h₁ := provable_qqAlls_of_forall_tprovable (∀¹ φ) hφ.all
+      fun w ↦ by
+        rw [Semiformula.substs_all]
+        apply TProof.all!
+        simp only [Semiformula.free, Semiformula.shift_substs, hφ.shift_eq,
+          Semiformula.substs_substs]
+        exact h _
+    simpa [qqAlls_all] using h₁
+
+end
+
+namespace IsTranslationTable
+
+variable {S : Theory L₁} [S.Δ₁] (h : IsTranslationTable L₂ S tbl) {k : ℕ}
+
+include h
+
+lemma tprovable_func_exists (F : L₂.Func k) (w : Fin k → Term V L₁) :
+    S.internalize V ⊢ Matrix.conj (fun i ↦ h.domT.subst ![w i]) 🡒
+      ∃¹ (h.domT ⋏ (h.funcT F).subst (Semiterm.bvar 0 :> fun i ↦ (w i).bShift)) := by
+  have h₁ := tprovable_subst_of_provable_qqAlls (S := S) (funcExistsBody h.domT (h.funcT F)) w
+    (by rw [funcExistsBody_val _ rfl _ rfl]; exact h.func_exists (codeIn_func_quote F))
+  simpa [funcExistsBody, SemitermVec.q_eq_cons] using h₁
+
+lemma tprovable_func_unique (F : L₂.Func k) (y z : Term V L₁) (w : Fin k → Term V L₁) :
+    S.internalize V ⊢ Matrix.conj (fun i ↦ h.domT.subst ![w i]) ⋏ h.domT.subst ![y] ⋏
+      h.domT.subst ![z] ⋏ (h.funcT F).subst (y :> w) ⋏ (h.funcT F).subst (z :> w) 🡒
+        Semiformula.equal y z := by
+  have h₁ := tprovable_subst_of_provable_qqAlls (S := S) (funcUniqueBody h.domT (h.funcT F))
+    (y :> z :> w)
+    (by
+      rw [funcUniqueBody_val _ rfl _ rfl]
+      simpa [add_assoc, one_add_one_eq_two] using h.func_unique (codeIn_func_quote F))
+  simpa [funcUniqueBody] using h₁
+
+lemma tprovable_func_congr (F : L₂.Func k) (y z : Term V L₁) (w w' : Fin k → Term V L₁) :
+    S.internalize V ⊢ Semiformula.equal y z ⋏
+      Matrix.conj (fun i ↦ Semiformula.equal (w i) (w' i)) 🡒
+        (h.funcT F).subst (y :> w) 🡒 (h.funcT F).subst (z :> w') := by
+  have h₁ := tprovable_subst_of_provable_qqAlls (S := S) (funcCongrBody (h.funcT F))
+    (Fin.append (y :> w) (z :> w'))
+    (by
+      rw [funcCongrBody_val _ rfl]
+      simpa using h.func_congr (codeIn_func_quote F))
+  simpa [funcCongrBody, Matrix.conj, Matrix.vecTail, Function.comp_def, Fin.append_addNat] using h₁
+
+lemma tprovable_preserve_eq (y z : Term V L₁) :
+    S.internalize V ⊢ h.domT.subst ![y] 🡒 h.domT.subst ![z] 🡒
+      ((h.relT (Language.Eq.eq : L₂.Rel 2)).subst ![y, z] 🡘 Semiformula.equal y z) := by
+  have h₁ := tprovable_subst_of_provable_qqAlls (S := S)
+    (preserveEqBody h.domT (h.relT (Language.Eq.eq : L₂.Rel 2))) ![z, y]
+    (by rw [preserveEqBody_val _ rfl _ rfl]; simpa using h.preserve_eq)
+  simp only [preserveEqBody, LogicalConnective.iff, Semiformula.substs_imp,
+    Semiformula.substs_and, Semiformula.substs_substs, Semiformula.substs_equal] at h₁
+  convert h₁ using 3 <;> simp [LogicalConnective.iff, Matrix.vecMap_cons']
+
+end IsTranslationTable
+
+/-! ## Tables of direct translations -/
+
+section directTranslation
+
+variable {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] (π : DirectTranslation S L₂) {k : ℕ}
+
+omit [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] in
+lemma operator_bvar_eq_sentence (o : Semiformula.Operator L₁ 1) :
+    (o.operator ![#0] : Semisentence L₁ 1) = o.sentence := by
+  simp [Semiformula.Operator.operator, Rewriting.emb]
+
+omit [L₁.Eq] in
+lemma quote_operator_bvar {m n : ℕ} (o : Semiformula.Operator L₁ m) (f : Fin m → Fin n) :
+    (⌜(o.operator (fun i ↦ #(f i)) : Semisentence L₁ n)⌝ : Semiformula V L₁ n) =
+      (⌜o.sentence⌝ : Semiformula V L₁ m).subst (fun i ↦ Semiterm.bvar (f i)) := by
+  rw [Sentence.typed_quote_def, Sentence.typed_quote_def]
+  simp [Semiformula.Operator.operator, Rewriting.emb]
+
+omit [L₁.Eq] in
+lemma quote_operator_cons {m n : ℕ} (o : Semiformula.Operator L₁ (m + 1)) (a : Fin n)
+    (f : Fin m → Fin n) :
+    (⌜(o.operator (#a :> fun i ↦ #(f i)) : Semisentence L₁ n)⌝ : Semiformula V L₁ n) =
+      (⌜o.sentence⌝ : Semiformula V L₁ (m + 1)).subst
+        (Semiterm.bvar a :> fun i ↦ Semiterm.bvar (f i)) := by
+  have h : (#a :> fun i : Fin m ↦ (#(f i) : FirstOrder.Semiterm L₁ Empty n)) =
+      fun j ↦ #((a :> f : Fin (m + 1) → Fin n) j) := by
+    funext j
+    cases j using Fin.cases <;> rfl
+  rw [h, quote_operator_bvar]
+  congr 1
+  funext j
+  cases j using Fin.cases <;> rfl
+
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma quote_domain_bvar {n : ℕ} (i : Fin n) :
+    (⌜(π.domain.operator ![#i] : Semisentence L₁ n)⌝ : Semiformula V L₁ n) =
+      (⌜π.domain.sentence⌝ : Semiformula V L₁ 1).subst ![Semiterm.bvar i] := by
+  have h : (![#i] : Fin 1 → FirstOrder.Semiterm L₁ Empty n) = fun j ↦ #((fun _ ↦ i) j) := by
+    funext j
+    obtain rfl : j = 0 := Subsingleton.elim _ _
+    rfl
+  rw [h, quote_operator_bvar]
+  congr 1
+  funext j
+  obtain rfl : j = 0 := Subsingleton.elim _ _
+  rfl
+
+lemma quote_eq_bvar {n : ℕ} (i j : Fin n) :
+    (⌜(op(=).operator ![#i, #j] : Semisentence L₁ n)⌝ : Semiformula V L₁ n) =
+      Semiformula.equal (Semiterm.bvar i) (Semiterm.bvar j) := by
+  rw [Sentence.typed_quote_def]
+  simp only [Semiformula.Operator.operator, Semiformula.Operator.Eq.sentence_eq,
+    Semiformula.rew_rel_eq_comp, Rew.emb_eq_id, Semiformula.typed_quote_rel, Function.comp_apply,
+    Rew.id_app, Rew.subst_bvar, Semiformula.equal]
+  congr 1
+  funext t
+  match t with
+  | 0 => rfl
+  | 1 => rfl
+
+noncomputable abbrev funcExistsSent (F : L₂.Func k) : Semisentence L₁ k :=
+  (Matrix.conj fun i : Fin k ↦ π.domain.operator ![#i]) 🡒
+    ∃¹ (π.domain.operator ![#0] ⋏ (π.func F).operator (#0 :> fun i ↦ #i.succ))
+
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma funcExists_external (F : L₂.Func k) : S ⊢ ∀¹* (funcExistsSent π F) := by
+  apply Theory.Proof.complete_on_eq_models.{_, 0}
+  intro M _ _ _ hT
+  have h := (DirectTranslation.models_funcDefined_iff _ _).mp
+    (models_of_provable hT (π.func_defined F))
+  simpa [models_iff, funcExistsSent, Function.comp_def, Matrix.constant_eq_singleton] using
+    fun e' hD ↦ (h e' hD).exists
+
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma quote_funcExistsSent (F : L₂.Func k) :
+    (⌜funcExistsSent π F⌝ : Semiformula V L₁ k) =
+      funcExistsBody ⌜π.domain.sentence⌝ (⌜(π.func F).sentence⌝ : Semiformula V L₁ (k + 1)) := by
+  unfold funcExistsBody
+  simp only [funcExistsSent, LCWQIsoGödelQuote.imply, LCWQIsoGödelQuote.exs,
+    LCWQIsoGödelQuote.and, quote_conj, quote_domain_bvar, quote_operator_cons]
+
+noncomputable abbrev uniqSent (F : L₂.Func k) : Semisentence L₁ (k + 2) :=
+  (Matrix.conj (fun i : Fin k ↦ π.domain.operator ![#i.succ.succ]) ⋏ π.domain.operator ![#0] ⋏
+    π.domain.operator ![#1] ⋏ (π.func F).operator (#0 :> fun i ↦ #i.succ.succ) ⋏
+    (π.func F).operator (#1 :> fun i ↦ #i.succ.succ)) 🡒 op(=).operator ![#0, #1]
+
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma quote_uniqSent (F : L₂.Func k) :
+    (⌜uniqSent π F⌝ : Semiformula V L₁ (k + 2)) =
+      funcUniqueBody ⌜π.domain.sentence⌝ (⌜(π.func F).sentence⌝ : Semiformula V L₁ (k + 1)) := by
+  unfold funcUniqueBody
+  simp only [uniqSent, LCWQIsoGödelQuote.imply, LCWQIsoGödelQuote.and, quote_conj,
+    quote_domain_bvar, quote_operator_cons, quote_eq_bvar]
+
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma uniqSent_external (F : L₂.Func k) : S ⊢ ∀¹* (uniqSent π F) := by
+  apply Theory.Proof.complete_on_eq_models.{_, 0}
+  intro M _ _ _ hT
+  have h := (DirectTranslation.models_funcDefined_iff _ _).mp
+    (models_of_provable hT (π.func_defined F))
+  have key (e' : Fin (k + 2) → M) (a : Fin (k + 2)) :
+      (FirstOrder.Semiterm.val (L := L₁) (M := M) e' Empty.elim ∘
+        (#a :> fun i : Fin k ↦ #i.succ.succ) : Fin (k + 1) → M) =
+          (e' a :> fun i ↦ e' i.succ.succ) := by
+    funext j
+    cases j using Fin.cases <;> simp
+  suffices H : ∀ e' : Fin (k + 2) → M, (∀ i : Fin k, π.domain.val ![e' i.succ.succ]) →
+      π.domain.val ![e' 0] → π.domain.val ![e' 1] →
+      (π.func F).val (e' 0 :> fun i ↦ e' i.succ.succ) →
+      (π.func F).val (e' 1 :> fun i ↦ e' i.succ.succ) → e' 0 = e' 1 by
+    simpa [models_iff, uniqSent, key] using H
+  intro e' hW hD0 hD1 hG0 hG1
+  obtain ⟨x, -, hu⟩ := h (fun i ↦ e' i.succ.succ) hW
+  exact (hu _ ⟨hD0, hG0⟩).trans (hu _ ⟨hD1, hG1⟩).symm
+
+noncomputable abbrev congrSent (F : L₂.Func k) : Semisentence L₁ ((k + 1) + (k + 1)) :=
+  (op(=).operator ![#(Fin.castAdd (k + 1) 0), #(Fin.natAdd (k + 1) 0)] ⋏
+    Matrix.conj (fun i : Fin k ↦
+      op(=).operator ![#(Fin.castAdd (k + 1) i.succ), #(Fin.natAdd (k + 1) i.succ)])) 🡒
+    ((π.func F).operator (fun j ↦ #(Fin.castAdd (k + 1) j)) 🡒
+      (π.func F).operator (fun j ↦ #(Fin.natAdd (k + 1) j)))
+
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma congrSent_external (F : L₂.Func k) : S ⊢ ∀¹* (congrSent π F) := by
+  apply Theory.Proof.complete_on_eq_models.{_, 0}
+  intro M _ _ _ hT
+  simp only [congrSent, Fin.natAdd_eq_addNat, models_iff, Semiformula.eval_allClosure,
+    LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_and,
+    Semiformula.eval_operator, Matrix.comp₂, Nat.succ_eq_add_one, Nat.reduceAdd,
+    Semiterm.val_bvar, Tarski.Structure.eq_iff_eq, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Fin.Fin1.eq_one, Matrix.cons_val_fin_one, Matrix.conj_hom_prop,
+    LogicalConnective.Prop.and_eq, LogicalConnective.Prop.arrow_eq, and_imp]
+  intro e' h0 hconj hG
+  have hv : (fun j : Fin (k + 1) ↦ e' (j.addNat (k + 1))) =
+      (fun j ↦ e' (Fin.castAdd (k + 1) j)) := by
+    funext j
+    cases j using Fin.cases with
+    | zero => exact h0.symm
+    | succ i => exact (hconj i).symm
+  simpa [Function.comp_def, hv] using hG
+
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma quote_congrSent (F : L₂.Func k) :
+    (⌜congrSent π F⌝ : Semiformula V L₁ ((k + 1) + (k + 1))) =
+      funcCongrBody (⌜(π.func F).sentence⌝ : Semiformula V L₁ (k + 1)) := by
+  unfold funcCongrBody
+  simp only [congrSent, LCWQIsoGödelQuote.imply, LCWQIsoGödelQuote.and, quote_conj,
+    quote_eq_bvar, quote_operator_bvar]
+  rfl
+
+noncomputable abbrev preserveEqSent : Semisentence L₁ 2 :=
+  π.domain.operator ![#1] 🡒 π.domain.operator ![#0] 🡒
+    ((π.rel Language.Eq.eq).operator ![#1, #0] 🡘 op(=).operator ![#1, #0])
+
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma preserveEq_external : S ⊢ ∀¹* (preserveEqSent π) := by
+  apply Theory.Proof.complete_on_eq_models.{_, 0}
+  intro M _ _ _ hT
+  have h : ∀ x y : M, π.domain.val ![x] → π.domain.val ![y] →
+      ((π.rel Language.Eq.eq).val ![x, y] ↔ x = y) := by
+    simpa [models_iff, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using
+      models_of_provable hT π.preserve_eq
+  simpa [models_iff, preserveEqSent, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using
+    fun e' : Fin 2 → M ↦ h (e' 1) (e' 0)
+
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+lemma quote_preserveEqSent :
+    (⌜preserveEqSent π⌝ : Semiformula V L₁ 2) =
+      preserveEqBody ⌜π.domain.sentence⌝
+        (⌜(π.rel Language.Eq.eq).sentence⌝ : Semiformula V L₁ 2) := by
+  have h : (![#1, #0] : Fin 2 → FirstOrder.Semiterm L₁ Empty 2) =
+      fun i ↦ #((![1, 0] : Fin 2 → Fin 2) i) := by
+    funext i
+    match i with
+    | 0 => rfl
+    | 1 => rfl
+  have h' : (![Semiterm.bvar 1, Semiterm.bvar 0] : Fin 2 → Semiterm V L₁ 2) =
+      fun i ↦ Semiterm.bvar ((![1, 0] : Fin 2 → Fin 2) i) := by
+    funext i
+    match i with
+    | 0 => rfl
+    | 1 => rfl
+  unfold preserveEqBody
+  simp only [preserveEqSent, LCWQIsoGödelQuote.imply, LCWQIsoGödelQuote.iff, quote_domain_bvar,
+    quote_eq_bvar]
+  rw [h, quote_operator_bvar, h']
+
+omit [L₁.LORDefinable] [L₁.Eq] in
+lemma quote_allClosure_semisentence {L : Language} [L.Encodable] [L.LORDefinable] {m : ℕ}
+    (θ : Semisentence L m) : (⌜∀¹* θ⌝ : V) = qqAlls (⌜θ⌝ : V) (m : V) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [show (∀¹* θ : Sentence L) = ∀¹* (∀¹ θ) from rfl]
+    simpa [Sentence.quote_all, qqAlls_all] using ih (∀¹ θ)
+
+variable {π} in
+/-- A table of a direct translation `π` is a table of a translation. -/
+theorem IsTableOf.isTranslationTable (h : IsTableOf π tbl) (hL₂ : L₂.SymbolsStandard V) :
+    IsTranslationTable L₂ S tbl where
+  toIsTable := h.isTable hL₂
+  exs_domain := by
+    have h₁ := internalize_provability (V := V) π.domain_nonempty
+    rw [Sentence.quote_ex, operator_bvar_eq_sentence] at h₁
+    rw [h.domain]
+    exact h₁
+  func_exists hf := by
+    obtain ⟨k, F, rfl, rfl⟩ := hL₂.2 _ _ hf
+    have hd : (h.isTable hL₂).domT = ⌜π.domain.sentence⌝ := Semiformula.ext h.domain
+    have hg : (h.isTable hL₂).funcT F = ⌜(π.func F).sentence⌝ := Semiformula.ext (h.func F)
+    rw [← funcExistsBody_val (h.isTable hL₂).domT rfl ((h.isTable hL₂).funcT F) rfl, hd, hg,
+      ← quote_funcExistsSent]
+    have h₁ := internalize_provability (V := V) (funcExists_external π F)
+    rwa [quote_allClosure_semisentence] at h₁
+  func_unique hf := by
+    obtain ⟨k, F, rfl, rfl⟩ := hL₂.2 _ _ hf
+    have hd : (h.isTable hL₂).domT = ⌜π.domain.sentence⌝ := Semiformula.ext h.domain
+    have hg : (h.isTable hL₂).funcT F = ⌜(π.func F).sentence⌝ := Semiformula.ext (h.func F)
+    rw [← funcUniqueBody_val (h.isTable hL₂).domT rfl ((h.isTable hL₂).funcT F) rfl, hd, hg,
+      ← quote_uniqSent]
+    have h₁ := internalize_provability (V := V) (uniqSent_external π F)
+    rwa [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_ofNat] at h₁
+  func_congr hf := by
+    obtain ⟨k, F, rfl, rfl⟩ := hL₂.2 _ _ hf
+    have hg : (h.isTable hL₂).funcT F = ⌜(π.func F).sentence⌝ := Semiformula.ext (h.func F)
+    rw [← funcCongrBody_val ((h.isTable hL₂).funcT F) rfl, hg, ← quote_congrSent]
+    have h₁ := internalize_provability (V := V) (congrSent_external π F)
+    rwa [quote_allClosure_semisentence, Nat.cast_add, Nat.cast_succ] at h₁
+  preserve_eq := by
+    have hd : (h.isTable hL₂).domT = ⌜π.domain.sentence⌝ := Semiformula.ext h.domain
+    have he : (h.isTable hL₂).relT (Language.Eq.eq : L₂.Rel 2) =
+        ⌜(π.rel Language.Eq.eq).sentence⌝ := Semiformula.ext (h.rel _)
+    rw [← preserveEqBody_val (h.isTable hL₂).domT rfl
+      ((h.isTable hL₂).relT (Language.Eq.eq : L₂.Rel 2)) rfl, hd, he, ← quote_preserveEqSent]
+    have h₁ := internalize_provability (V := V) (preserveEq_external π)
+    rwa [quote_allClosure_semisentence] at h₁
+
+end directTranslation
+
+end translationTable
+
+end TranslationTable
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping

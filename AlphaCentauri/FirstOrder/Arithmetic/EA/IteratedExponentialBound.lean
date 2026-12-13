@@ -298,4 +298,20 @@ theorem exists_mem_closedCut_of_models_ElementaryArithmetic_union_BSigma1
   simp only [θ, LogicalConnective.HomClass.map_imply, LogicalConnective.Prop.arrow_eq] at hy
   exact hy (by simpa using hH)
 
+/-- If the bounded `H` is false at every `x⃗` in every model of `𝗘𝗔 ∪ 𝗕𝚺₁`, then for some `m`, in
+every model of `𝗜𝚺₀`, `H` is false at every `x⃗` in the `m`-th logarithm of a closed cut. -/
+theorem exists_not_evalb_of_models_ElementaryArithmetic_union_BSigma1
+    (H : ℬ[<, ℒₒᵣ].Semisentence k)
+    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁] (x : Fin k → V), ¬H.val.Evalb x) :
+    ∃ m : ℕ, ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : ClosedCut M)
+      (x : Fin k → M), (∀ i, x i ∈ (ClosedCut.log^[m] I).carrier) → ¬H.val.Evalb x := by
+  obtain ⟨m, hm⟩ := exists_mem_closedCut_of_models_ElementaryArithmetic_union_BSigma1 H
+    ⟨⊥, by simp⟩ <| by
+    intro V _ _ x hx
+    exact (h V x hx).elim
+  use m
+  intro M _ _ I x hx hH
+  obtain ⟨y, -, hy⟩ := hm M I x hx hH
+  simp at hy
+
 end FFL.FirstOrder.Arithmetic

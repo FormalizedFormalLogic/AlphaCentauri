@@ -13,10 +13,9 @@ absence.
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
 
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open OrdinalNotation StepDownArgument PreProof
 open Arithmetic (numeral substNumerals)
 
@@ -107,6 +106,14 @@ lemma IsBounded.matrix_of_exs (hb : IsBounded (^∃ B)) : IsBounded B := by
   obtain ⟨_, q, ⟨t, -, rfl⟩, hq, he⟩ := IsBounded.of_ex hb
   rw [he, IsBounded.and_iff]
   exact ⟨by simp [Arithmetic.qqLT], hq⟩
+
+lemma isExistsBlock_qqExss (hχ : IsBounded χ) : ∀ m : ℕ, IsExistsBlock m (qqExss χ (m : V))
+  | 0 => by
+    rw [Nat.cast_zero, qqExss_zero]
+    exact hχ
+  | m + 1 => by
+    rw [Nat.cast_succ, qqExss_succ]
+    exact Or.inr ⟨_, by simp, rfl, isExistsBlock_qqExss hχ m⟩
 
 /-! ## Bounded sentences -/
 
@@ -335,6 +342,57 @@ lemma not_isTrueFormulaAt_of_isBounded (hs : IsSequentFormula A) (hb : IsBounded
   intro h
   exact hf (h.boundedTrue (hs.isSentence_of_isBounded hb).1 hb)
 
+/-- If the instance by closed terms `w` of `m` existential quantifiers over a bounded `χ` is true
+with a bound, then so is an instance of `χ` by closed terms that extends `w`. -/
+lemma IsTrueFormulaAt.exists_boundedTrue_subst (hb : IsBounded χ) :
+    ∀ (m : ℕ) {n w : V}, (ℒₒᵣ).IsSemisentence (n + m) χ → IsSemitermVec ℒₒᵣ n 0 w →
+      termShiftVec ℒₒᵣ n w = w → IsTrueFormulaAt j K (nf (subst ℒₒᵣ w (qqExss χ m))) →
+      ∃ w', IsSemitermVec ℒₒᵣ (n + m) 0 w' ∧ (∀ i < n, w'.[i + m] = w.[i]) ∧
+        BoundedTrue (subst ℒₒᵣ w' χ)
+  | 0, n, w, hχ, hw, hws, h => by
+    rw [Nat.cast_zero, add_zero] at hχ ⊢
+    rw [Nat.cast_zero, qqExss_zero] at h
+    have hbs := IsBounded.subst hw hχ.isSemiformula hb
+    have ht := h.boundedTrue (hχ.subst hw hws).nf
+      (IsBounded.nf (hχ.isSemiformula.subst hw).isUFormula hbs)
+    rw [BoundedTrue, BoundedSatisfied.nf_iff (hχ.isSemiformula.subst hw).isUFormula hbs] at ht
+    use w
+    and_intros
+    · exact hw
+    · intro i _
+      rw [add_zero]
+    · exact ht
+  | m + 1, n, w, hχ, hw, hws, h => by
+    have hχ' : (ℒₒᵣ).IsSemisentence (n + 1 + m) χ := by
+      rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc] at hχ
+    have hX : IsSemiformula ℒₒᵣ (n + 1) (qqExss χ m) := IsSemiformula.qqExss hχ'.isSemiformula
+    have hXs : (ℒₒᵣ).IsSemisentence n (qqExss χ ((m + 1 : ℕ) : V)) := hχ.qqExss
+    have hq : IsSemitermVec ℒₒᵣ (n + 1) 1 (qVec ℒₒᵣ w) := by simpa using hw.qVec
+    have hs := (hXs.subst hw hws).nf
+    rw [Nat.cast_succ, qqExss_succ, substs_ex hX.isUFormula,
+      nf_exs (hX.subst hq).isUFormula] at h hs
+    obtain ⟨a, ha⟩ := h.exists_allInstance_exs hs
+    have ht : IsSemiterm ℒₒᵣ 0 (numeral a) := Arithmetic.numeral_semiterm 0 a
+    have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral a] : V) := by simp [ht]
+    have hvv : ∀ i < (1 : V), termNf (?[numeral a] : V).[i] =
+        termNf (?[numeral a] : V).[i] := by
+      intro i _
+      rfl
+    rw [allInstance, sndIdx_qqExs, substs1, ← nf_subst hv hv hvv (hX.subst hq),
+      ← substs1, substs1_subst_qVec hw hX ht] at ha
+    have hw' : IsSemitermVec ℒₒᵣ (n + 1) 0 (numeral a ∷ w) :=
+      IsSemitermVec.cons_iff.mpr ⟨ht, hw⟩
+    have hws' : termShiftVec ℒₒᵣ (n + 1) (numeral a ∷ w) = numeral a ∷ w := by
+      rw [termShiftVec_cons ht.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws]
+    obtain ⟨w', hw'', hi, hT⟩ := exists_boundedTrue_subst hb m hχ' hw' hws' ha
+    use w'
+    and_intros
+    · rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc]
+    · intro i hin
+      have := hi (i + 1) (by simpa using hin)
+      rwa [nth_adjoin_succ, add_assoc, add_comm 1 (m : V), ← Nat.cast_succ] at this
+    · exact hT
+
 /-! ## Truth of `𝚺ᴬ₁` sequents -/
 
 /-- `A` is a formula of a `𝚺ᴬ₁` sequent of `Z∞`: `natMem n`, `natNotMem n`, or a sentence
@@ -476,6 +534,289 @@ lemma IsSigma1Formula.parts_and (h : IsSigma1Formula j (A₀ ^⋏ A₁)) :
   rw [nf_and hs₀.isSemiformula.isUFormula hs₁.isSemiformula.isUFormula, qqAnd_inj] at hnf
   obtain ⟨hb₀, hb₁⟩ := IsBounded.and_iff.mp hb
   exact ⟨⟨Or.inl ⟨hs₀, hnf.1⟩, hb₀⟩, ⟨Or.inl ⟨hs₁, hnf.2⟩, hb₁⟩, BoundedSatisfied.and_iff⟩
+
+/-! ## Negated axioms of `𝗣𝗔⁻` -/
+
+section PeanoMinus
+
+variable {m : ℕ} {θ : ArithmeticSemisentence m}
+
+lemma isSigma1Formula_nf_neg_quote_allClosure (hθ : ℬ[<, ℒₒᵣ].Closure θ) (hm : m ≤ j + 1) :
+    IsSigma1Formula j (nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V))) := by
+  have hs : (ℒₒᵣ).IsSentence (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) :=
+    Language.IsSemisentence.neg_iff.mpr (Language.IsSentence.quote _)
+  have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
+  have hu : IsUFormula ℒₒᵣ (⌜∼θ⌝ : V) := Sentence.quote_isUFormula _
+  constructor
+  · exact isSequentFormula_nf hs
+  · right
+    rw [neg_quote_allClosure, nf_qqExss hu]
+    exact (isExistsBlock_qqExss (IsBounded.nf hu hb) m).mono hm
+
+lemma not_isTrueFormulaAt_nf_neg_quote_allClosure (hθ : ℬ[<, ℒₒᵣ].Closure θ)
+    (hσ : V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence)) (j : ℕ) (K : V) :
+    ¬IsTrueFormulaAt j K (nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V))) := by
+  intro h
+  have hχ : (ℒₒᵣ).IsSemisentence ((0 : V) + m) (⌜∼θ⌝ : V) := by simp
+  have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
+  have hX : IsSemiformula ℒₒᵣ 0 (qqExss (⌜∼θ⌝ : V) (m : V)) :=
+    IsSemiformula.qqExss hχ.isSemiformula
+  have H : ∀ i < (0 : V), (0 : V).[i] = ^#i := by simp
+  rw [neg_quote_allClosure, ← subst_eq_self hX (IsSemitermVec.empty 0) H] at h
+  obtain ⟨w, hw, -, hT⟩ := h.exists_boundedTrue_subst hb m hχ (IsSemitermVec.empty 0) (by simp)
+  rw [zero_add] at hw
+  have hf := (boundedTrue_subst_quote_iff hθ.neg hw).mp hT
+  rw [models_iff, Semiformula.eval_allClosure] at hσ
+  simp only [LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq] at hf
+  exact hf (hσ _)
+
+end PeanoMinus
+
+/-! ## Instances of `𝚺ᴬ₁` formulas -/
+
+private lemma substNumerals_eq (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
+    IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) ∧
+      termShiftVec ℒₒᵣ (k : V) (matrixToVec fun i ↦ numeral (v i)) =
+        (matrixToVec fun i ↦ numeral (v i)) ∧
+      (ℒₒᵣ).IsSemisentence ((k : V) + (1 : ℕ)) (⌜φ.sigmaInv.val⌝ : V) ∧
+      IsBounded (⌜φ.sigmaInv.val⌝ : V) ∧
+      substNumerals (⌜φ.val⌝ : V) v =
+        subst ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)) (qqExss ⌜φ.sigmaInv.val⌝ ((1 : ℕ) : V)) := by
+  have hw : IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) :=
+    SemitermVec.isSemitermVec (V := V) (L := ℒₒᵣ) (k := k) (n := 0)
+      fun i ↦ Arithmetic.typedNumeral (v i)
+  have hws : termShiftVec ℒₒᵣ (k : V) (matrixToVec fun i ↦ numeral (v i)) =
+      matrixToVec fun i ↦ numeral (v i) := by
+    apply nth_ext' (k : V) (len_termShiftVec hw.isUTerm) hw.lh
+    intro i hi
+    obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hi
+    have hj : j < k := by exact_mod_cast hi
+    have e := matrixToVec_nth (fun i : Fin k ↦ numeral (v i)) ⟨j, hj⟩
+    rw [nth_termShiftVec hw.isUTerm hi, e, Arithmetic.numeral_shift]
+  have hχ : (ℒₒᵣ).IsSemisentence ((k : V) + (1 : ℕ)) (⌜φ.sigmaInv.val⌝ : V) := by
+    simpa using Language.IsSemisentence.quote (V := V) φ.sigmaInv.val
+  have hb : IsBounded (⌜φ.sigmaInv.val⌝ : V) := (isBounded_quote_iff _).mpr
+    (Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero)
+  have he : substNumerals (⌜φ.val⌝ : V) v =
+      subst ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)) (qqExss ⌜φ.sigmaInv.val⌝ ((1 : ℕ) : V)) := by
+    rw [substNumerals, φ.val_sigmaInv, Sentence.quote_ex, Nat.cast_one, ← zero_add (1 : V),
+      qqExss_succ, qqExss_zero]
+  exact ⟨hw, hws, hχ, hb, he⟩
+
+lemma isSigma1Formula_nf_substNumerals (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
+    IsSigma1Formula j (nf (substNumerals (⌜φ.val⌝ : V) v)) := by
+  obtain ⟨hw, hws, hχ, hb, e⟩ := substNumerals_eq φ v
+  rw [e]
+  have hX : (ℒₒᵣ).IsSemisentence (k : V) (qqExss (⌜φ.sigmaInv.val⌝ : V) ((1 : ℕ) : V)) :=
+    hχ.qqExss
+  constructor
+  · exact isSequentFormula_nf (hX.subst hw hws)
+  · right
+    exact ((isExistsBlock_qqExss hb 1).nf_subst hX.isSemiformula hw).mono (by omega)
+
+/-- If the instance by the numerals of `v` of a prenex `𝚺ᴬ₁` formula is true with a bound, then
+the formula holds of `v`. -/
+lemma models_of_isTrueFormulaAt_nf_substNumerals (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k)
+    (v : Fin k → V) (h : IsTrueFormulaAt j K (nf (substNumerals (⌜φ.val⌝ : V) v))) :
+    V ⊧/v φ.val := by
+  obtain ⟨hw, hws, hχ, hb, e⟩ := substNumerals_eq φ v
+  rw [e] at h
+  obtain ⟨w', hw', hi, hT⟩ := h.exists_boundedTrue_subst hb 1 hχ hw hws
+  rw [← Nat.cast_add] at hw'
+  have hf := (boundedTrue_subst_quote_iff
+    (Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero) hw').mp hT
+  rw [φ.val_sigmaInv, Semiformula.eval_ex]
+  use termVal 0 w'.[0]
+  convert hf using 3
+  rename_i i
+  cases i using Fin.cases with
+  | zero => simp
+  | succ i =>
+    have := hi (i : V) (by exact_mod_cast i.isLt)
+    rw [Nat.cast_one] at this
+    simp [this, matrixToVec_nth, termVal_numeral]
+
+private lemma not_isBounded_exs_exs (B : V) : ¬IsBounded (^∃ ^∃ B) := by
+  intro h
+  rcases h.case with (h | h | ⟨_, _, _, h⟩ | ⟨_, _, _, h⟩ | ⟨_, _, -, -, h⟩ | ⟨_, _, -, -, h⟩ |
+    ⟨_, _, -, -, h⟩ | ⟨_, _, -, -, h⟩) <;>
+    simp [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex] at h
+
+/-- If the instance by the numerals of `v` of a prenex `𝚺ᴬ₁` formula `∃ x, ∃ y, ρ` is true with a
+bound `K`, then the formula holds of `v` with a witness `x < K`. -/
+lemma exists_lt_models_of_isTrueFormulaAt_nf_substNumerals (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k)
+    (hφ : ∃ ρ, φ.sigmaInv.val = ∃¹ ρ) (v : Fin k → V)
+    (h : IsTrueFormulaAt j K (nf (substNumerals (⌜φ.val⌝ : V) v))) :
+    ∃ a < K, V ⊧/(a :> v) φ.sigmaInv.val := by
+  obtain ⟨ρ, hρ⟩ := hφ
+  obtain ⟨hw, hws, hχ, hb, e⟩ := substNumerals_eq φ v
+  have hX : IsSemiformula ℒₒᵣ ((k : V) + 1) (⌜φ.sigmaInv.val⌝ : V) := by
+    simpa using hχ.isSemiformula
+  have hq : IsSemitermVec ℒₒᵣ ((k : V) + 1) 1 (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i))) := by
+    simpa using hw.qVec
+  rw [e, Nat.cast_one, ← zero_add (1 : V), qqExss_succ, qqExss_zero, substs_ex hX.isUFormula,
+    nf_exs (hX.subst hq).isUFormula] at h
+  have hnb : ¬IsBounded (^∃ nf (subst ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)))
+      (⌜φ.sigmaInv.val⌝ : V))) := by
+    have hρ' : IsSemiformula ℒₒᵣ ((k : V) + 1 + 1) (⌜ρ⌝ : V) := by
+      simpa using (Language.IsSemisentence.quote (V := V) ρ).isSemiformula
+    have hρu : IsUFormula ℒₒᵣ (⌜ρ⌝ : V) := hρ'.isUFormula
+    have hqq : IsSemitermVec ℒₒᵣ ((k : V) + 1 + 1) 2
+        (qVec ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)))) := by
+      simpa [one_add_one_eq_two] using hq.qVec
+    rw [hρ, Sentence.quote_ex, substs_ex hρu, nf_exs (hρ'.subst hqq).isUFormula]
+    exact not_isBounded_exs_exs _
+  obtain ⟨m, hm, -, ht⟩ := h.exists_allInstance hnb fun n ↦ (exs_ne_natMem _ n).1
+  have ha : IsSemiterm ℒₒᵣ 0 (numeral m) := Arithmetic.numeral_semiterm 0 m
+  have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral m] : V) := by simp [ha]
+  have hvv : ∀ i < (1 : V), termNf (?[numeral m] : V).[i] = termNf (?[numeral m] : V).[i] := by
+    intro i _
+    rfl
+  rw [allInstance, sndIdx_qqExs, substs1, ← nf_subst hv hv hvv (hX.subst hq), ← substs1,
+    substs1_subst_qVec hw hX ha] at ht
+  have hw' : IsSemitermVec ℒₒᵣ ((k : V) + 1) 0 (numeral m ∷ matrixToVec fun i ↦ numeral (v i)) :=
+    IsSemitermVec.cons_iff.mpr ⟨ha, hw⟩
+  have hbs := IsBounded.subst hw' hX hb
+  have hχ' : (ℒₒᵣ).IsSemisentence ((k : V) + 1) (⌜φ.sigmaInv.val⌝ : V) := by simpa using hχ
+  have hT := ht.boundedTrue (hχ'.subst hw' (by
+      rw [termShiftVec_cons ha.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws])).nf
+    (IsBounded.nf (hX.subst hw').isUFormula hbs)
+  rw [BoundedTrue, BoundedSatisfied.nf_iff (hX.subst hw').isUFormula hbs] at hT
+  have hf := (boundedTrue_subst_quote_iff
+    (Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero) hw').mp hT
+  use m, hm
+  convert hf using 3
+  rename_i i
+  cases i using Fin.cases with
+  | zero => simp [termVal_numeral]
+  | succ i => simp [matrixToVec_nth, termVal_numeral]
+
+/-! ## Inversion of universal blocks -/
+
+/-- Inverting the `m` universal quantifiers of the instance by closed terms `w` of `^∀ ⋯ ^∀ χ` at
+numerals `≤ M` gives a proper proof of the instance of `χ` by an extension `t` of `w`. -/
+lemma PreProof.exists_isProper_inversion_qqAlls {M : V} :
+    ∀ (m : ℕ) {n w t χ p : V}, (ℒₒᵣ).IsSemisentence (n + m) χ → IsSemitermVec ℒₒᵣ n 0 w →
+      termShiftVec ℒₒᵣ n w = w → IsSemitermVec ℒₒᵣ (n + m) 0 t → (∀ i < n, t.[i + m] = w.[i]) →
+      (∀ i < (m : V), ∃ a ≤ M, t.[i] = numeral a) → IsProper p →
+      ∃ p', IsProper p' ∧ cutRank p' = cutRank p ∧ ordinalTag p' = ordinalTag p ∧
+        ∀ A ∈ endSequent p', A = nf (subst ℒₒᵣ t χ) ∨ (∃ a ≤ M, A = natNotMem a) ∨
+          (A ∈ endSequent p ∧ A ≠ nf (subst ℒₒᵣ w (qqAlls χ m)))
+  | 0, n, w, t, χ, p, hχ, hw, hws, ht, htw, _, hp => by
+    rw [Nat.cast_zero, add_zero] at ht
+    have e : t = w := by
+      apply nth_ext' n ht.lh hw.lh
+      intro i hi
+      simpa using htw i hi
+    use p, hp, rfl, rfl
+    intro A hA
+    by_cases h : A = nf (subst ℒₒᵣ w (qqAlls χ ((0 : ℕ) : V)))
+    · left
+      rw [h, e, Nat.cast_zero, qqAlls_zero]
+    · exact Or.inr (Or.inr ⟨hA, h⟩)
+  | m + 1, n, w, t, χ, p, hχ, hw, hws, ht, htw, hM, hp => by
+    have hχ' : (ℒₒᵣ).IsSemisentence (n + 1 + m) χ := by
+      rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc] at hχ
+    have hX : IsSemiformula ℒₒᵣ (n + 1) (qqAlls χ m) := IsSemiformula.qqAlls hχ'.isSemiformula
+    have hXs : (ℒₒᵣ).IsSemisentence n (qqAlls χ ((m + 1 : ℕ) : V)) := hχ.qqAlls
+    have hq : IsSemitermVec ℒₒᵣ (n + 1) 1 (qVec ℒₒᵣ w) := by simpa using hw.qVec
+    have e : nf (subst ℒₒᵣ w (qqAlls χ ((m + 1 : ℕ) : V))) =
+        ^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ w) (qqAlls χ m)) := by
+      rw [Nat.cast_succ, qqAlls_succ, substs_all hX.isUFormula, nf_all (hX.subst hq).isUFormula]
+    have hs := (hXs.subst hw hws).nf
+    rw [e] at hs
+    obtain ⟨a, haM, hta⟩ := hM m (by simp)
+    have ha : IsSemiterm ℒₒᵣ 0 (numeral a) := Arithmetic.numeral_semiterm 0 a
+    have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral a] : V) := by simp [ha]
+    have hvv : ∀ i < (1 : V), termNf (?[numeral a] : V).[i] = termNf (?[numeral a] : V).[i] := by
+      intro i _
+      rfl
+    have hinst : allInstance (^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ w) (qqAlls χ m))) a =
+        nf (subst ℒₒᵣ (numeral a ∷ w) (qqAlls χ m)) := by
+      rw [allInstance, sndIdx_qqAll, substs1, ← nf_subst hv hv hvv (hX.subst hq), ← substs1,
+        substs1_subst_qVec hw hX ha]
+    have hw' : IsSemitermVec ℒₒᵣ (n + 1) 0 (numeral a ∷ w) :=
+      IsSemitermVec.cons_iff.mpr ⟨ha, hw⟩
+    have hws' : termShiftVec ℒₒᵣ (n + 1) (numeral a ∷ w) = numeral a ∷ w := by
+      rw [termShiftVec_cons ha.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws]
+    have ht' : IsSemitermVec ℒₒᵣ (n + 1 + m) 0 t := by
+      rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc] at ht
+    have htw' : ∀ i < n + 1, t.[i + m] = (numeral a ∷ w).[i] := by
+      intro i hi
+      rcases zero_or_succ i with rfl | ⟨i, rfl⟩
+      · simpa using hta
+      · have := htw i (by simpa using hi)
+        rwa [nth_adjoin_succ, add_assoc, add_comm 1 (m : V), ← Nat.cast_succ]
+    have hM' : ∀ i < (m : V), ∃ a ≤ M, t.[i] = numeral a := by
+      intro i hi
+      exact hM i (lt_trans hi (by simp))
+    have hp₁ : IsProper (inversionAll (^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ w) (qqAlls χ m))) a p) :=
+      isProper_inversionAll.mpr ⟨hs, ⟨_, by simp, rfl⟩, hp⟩
+    obtain ⟨p', hp', hc, ho, hcl⟩ :=
+      exists_isProper_inversion_qqAlls m hχ' hw' hws' ht' htw' hM' hp₁
+    use p', hp'
+    use by rw [hc, cutRank_inversionAll], by rw [ho, ordinalTag_inversionAll]
+    intro A hA
+    rcases hcl A hA with (h | h | ⟨hA₁, hne⟩)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    rw [endSequent_inversionAll, mem_bitInsert_iff, mem_bitInsert_iff, mem_bitRemove_iff,
+      hinst] at hA₁
+    rcases hA₁ with (rfl | rfl | ⟨hne', hA₁⟩)
+    · right
+      left
+      use a, haM
+    · exact absurd rfl hne
+    · rw [e]
+      exact Or.inr (Or.inr ⟨hA₁, hne'⟩)
+
+/-! ## Hiding induction axioms -/
+
+/-- For any set `a` there is a set `X` of induction entries of rank `n` that lists the negation of
+every prenex induction axiom of a prenex `𝚺ᴬ_[n]` matrix in `a`. -/
+lemma exists_inductionEntrySet (n : ℕ) (a : V) :
+    ∃ X, (∀ x ∈ X, PreProof.IsInductionEntry (n : V) X x) ∧
+      ∀ m Z, IsInductionMatrix n m Z → neg ℒₒᵣ (prenexInductionAxiom m Z) ∈ a →
+        ∃ x ∈ X, π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom m Z)) := by
+  obtain ⟨s, hsa, hs⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun q : V ↦
+    q ∈ a ∧ ∃ m Z, IsInductionMatrix n m Z ∧ q = neg ℒₒᵣ (prenexInductionAxiom m Z))
+    (by definability) a
+  have H : ∀ q ∈ s, ∃ x, ∃ m Z, IsInductionMatrix n m Z ∧
+      q = neg ℒₒᵣ (prenexInductionAxiom m Z) ∧ x = ⟪nf q, m, Z, 0, 0⟫ := by
+    intro q hq
+    have hqa : q < a := exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hq) hsa)
+    obtain ⟨-, m, Z, hM, rfl⟩ := (hs q hqa).mp hq
+    exact ⟨_, m, Z, hM, rfl, rfl⟩
+  obtain ⟨f, -, hdom, hf⟩ := sigmaOne_skolem (by definability) H
+  use range f
+  constructor
+  · intro x hx
+    obtain ⟨q, hq⟩ := mem_range_iff.mp hx
+    obtain ⟨m, Z, hM, rfl, rfl⟩ := hf q x hq
+    have hZ : IsUFormula ℒₒᵣ Z := hM.1.isSemiformula.isUFormula
+    have hm : m ≤ ⟪nf (neg ℒₒᵣ (prenexInductionAxiom m Z)), m, Z, (0 : V), (0 : V)⟫ :=
+      le_trans (le_pair_left _ _) (le_pair_right _ _)
+    have hZ' : Z ≤ ⟪nf (neg ℒₒᵣ (prenexInductionAxiom m Z)), m, Z, (0 : V), (0 : V)⟫ :=
+      le_trans (le_pair_left _ _) (le_trans (le_pair_right _ _) (le_pair_right _ _))
+    use nf (neg ℒₒᵣ (prenexInductionAxiom m Z)), le_pair_left _ _, m, hm, Z, hZ', 0, zero_le, 0,
+      zero_le
+    and_intros
+    · rfl
+    · exact hM.1.isSemiformula
+    · exact hM.1.freeVariables_eq
+    · exact ⟨n, le_rfl, (isSigmaPrenex_natCast_iff hZ).mpr hM.2⟩
+    · exact zero_le
+    · intro _
+      rfl
+    · intro h
+      exact absurd rfl h
+  · intro m Z hM hq
+    have hqs : neg ℒₒᵣ (prenexInductionAxiom m Z) ∈ s :=
+      (hs _ (lt_of_mem hq)).mpr ⟨hq, m, Z, hM, rfl⟩
+    rw [← hdom] at hqs
+    obtain ⟨x, hx⟩ := mem_domain_iff.mp hqs
+    obtain ⟨m', Z', -, -, rfl⟩ := hf _ x hx
+    exact ⟨_, mem_range_iff.mpr ⟨_, hx⟩, by simp⟩
 
 /-! ## Bad pairs -/
 
@@ -1020,6 +1361,8 @@ lemma ordinalTag_iterate_cutElimination_embedding (k : ℕ) {c : V} (hc : 1 < c)
 
 end PreProof
 
+/-! ## Reflection -/
+
 lemma lt_quote_omegaTower_iterate (k : ℕ) (d : V) :
     Lt ((fun x ↦ oadd x 1 0)^[k] (oadd (oadd 0 (2 * d + 1) 0) 1 0))
       (⌜ONote.omegaTower (k + 2) 1⌝ : V) := by
@@ -1030,364 +1373,12 @@ lemma lt_quote_omegaTower_iterate (k : ℕ) (d : V) :
     lt_iff (oadd_ne_zero _ _ _) (oadd_ne_zero _ _ _), exponent_oadd, exponent_oadd]
   exact Or.inl (Or.inl (zero_lt (oadd_ne_zero _ _ _)))
 
-/-! ## Existential blocks -/
-
-lemma isExistsBlock_qqExss (hχ : IsBounded χ) : ∀ m : ℕ, IsExistsBlock m (qqExss χ (m : V))
-  | 0 => by
-    rw [Nat.cast_zero, qqExss_zero]
-    exact hχ
-  | m + 1 => by
-    rw [Nat.cast_succ, qqExss_succ]
-    exact Or.inr ⟨_, by simp, rfl, isExistsBlock_qqExss hχ m⟩
-
-/-- If the instance by closed terms `w` of `m` existential quantifiers over a bounded `χ` is true
-with a bound, then so is an instance of `χ` by closed terms that extends `w`. -/
-lemma IsTrueFormulaAt.exists_boundedTrue_subst (hb : IsBounded χ) :
-    ∀ (m : ℕ) {n w : V}, (ℒₒᵣ).IsSemisentence (n + m) χ → IsSemitermVec ℒₒᵣ n 0 w →
-      termShiftVec ℒₒᵣ n w = w → IsTrueFormulaAt j K (nf (subst ℒₒᵣ w (qqExss χ m))) →
-      ∃ w', IsSemitermVec ℒₒᵣ (n + m) 0 w' ∧ (∀ i < n, w'.[i + m] = w.[i]) ∧
-        BoundedTrue (subst ℒₒᵣ w' χ)
-  | 0, n, w, hχ, hw, hws, h => by
-    rw [Nat.cast_zero, add_zero] at hχ ⊢
-    rw [Nat.cast_zero, qqExss_zero] at h
-    have hbs := IsBounded.subst hw hχ.isSemiformula hb
-    have ht := h.boundedTrue (hχ.subst hw hws).nf
-      (IsBounded.nf (hχ.isSemiformula.subst hw).isUFormula hbs)
-    rw [BoundedTrue, BoundedSatisfied.nf_iff (hχ.isSemiformula.subst hw).isUFormula hbs] at ht
-    use w
-    and_intros
-    · exact hw
-    · intro i _
-      rw [add_zero]
-    · exact ht
-  | m + 1, n, w, hχ, hw, hws, h => by
-    have hχ' : (ℒₒᵣ).IsSemisentence (n + 1 + m) χ := by
-      rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc] at hχ
-    have hX : IsSemiformula ℒₒᵣ (n + 1) (qqExss χ m) := IsSemiformula.qqExss hχ'.isSemiformula
-    have hXs : (ℒₒᵣ).IsSemisentence n (qqExss χ ((m + 1 : ℕ) : V)) :=
-      .of_shift_eq (IsSemiformula.qqExss hχ.isSemiformula)
-        (by rw [shift_qqExss hχ.isSemiformula.isUFormula, hχ.shift_eq])
-    have hq : IsSemitermVec ℒₒᵣ (n + 1) 1 (qVec ℒₒᵣ w) := by simpa using hw.qVec
-    have hs := (hXs.subst hw hws).nf
-    rw [Nat.cast_succ, qqExss_succ, substs_ex hX.isUFormula,
-      nf_exs (hX.subst hq).isUFormula] at h hs
-    obtain ⟨a, ha⟩ := h.exists_allInstance_exs hs
-    have ht : IsSemiterm ℒₒᵣ 0 (numeral a) := Arithmetic.numeral_semiterm 0 a
-    have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral a] : V) := by simp [ht]
-    have hvv : ∀ i < (1 : V), termNf (?[numeral a] : V).[i] =
-        termNf (?[numeral a] : V).[i] := by
-      intro i _
-      rfl
-    rw [allInstance, sndIdx_qqExs, substs1, ← nf_subst hv hv hvv (hX.subst hq),
-      ← substs1, substs1_subst_qVec hw hX ht] at ha
-    have hw' : IsSemitermVec ℒₒᵣ (n + 1) 0 (numeral a ∷ w) :=
-      IsSemitermVec.cons_iff.mpr ⟨ht, hw⟩
-    have hws' : termShiftVec ℒₒᵣ (n + 1) (numeral a ∷ w) = numeral a ∷ w := by
-      rw [termShiftVec_cons ht.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws]
-    obtain ⟨w', hw'', hi, hT⟩ := exists_boundedTrue_subst hb m hχ' hw' hws' ha
-    use w'
-    and_intros
-    · rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc]
-    · intro i hin
-      have := hi (i + 1) (by simpa using hin)
-      rwa [nth_adjoin_succ, add_assoc, add_comm 1 (m : V), ← Nat.cast_succ] at this
-    · exact hT
-
-/-! ## Negated axioms of `𝗣𝗔⁻` -/
-
-section PeanoMinus
-
-variable {m : ℕ} {θ : ArithmeticSemisentence m}
-
-lemma isSigma1Formula_nf_neg_quote_allClosure (hθ : ℬ[<, ℒₒᵣ].Closure θ) (hm : m ≤ j + 1) :
-    IsSigma1Formula j (nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V))) := by
-  have hs : (ℒₒᵣ).IsSentence (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) :=
-    Language.IsSemisentence.neg_iff.mpr (Language.IsSentence.quote _)
-  have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
-  have hu : IsUFormula ℒₒᵣ (⌜∼θ⌝ : V) := Sentence.quote_isUFormula _
-  constructor
-  · exact isSequentFormula_nf hs
-  · right
-    rw [neg_quote_allClosure, nf_qqExss hu]
-    exact (isExistsBlock_qqExss (IsBounded.nf hu hb) m).mono hm
-
-lemma not_isTrueFormulaAt_nf_neg_quote_allClosure (hθ : ℬ[<, ℒₒᵣ].Closure θ)
-    (hσ : V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence)) (j : ℕ) (K : V) :
-    ¬IsTrueFormulaAt j K (nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V))) := by
-  intro h
-  have hχ : (ℒₒᵣ).IsSemisentence ((0 : V) + m) (⌜∼θ⌝ : V) := by simp
-  have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
-  have hX : IsSemiformula ℒₒᵣ 0 (qqExss (⌜∼θ⌝ : V) (m : V)) :=
-    IsSemiformula.qqExss hχ.isSemiformula
-  have H : ∀ i < (0 : V), (0 : V).[i] = ^#i := by simp
-  rw [neg_quote_allClosure, ← subst_eq_self hX (IsSemitermVec.empty 0) H] at h
-  obtain ⟨w, hw, -, hT⟩ := h.exists_boundedTrue_subst hb m hχ (IsSemitermVec.empty 0) (by simp)
-  rw [zero_add] at hw
-  have hf := (boundedTrue_subst_quote_iff hθ.neg hw).mp hT
-  rw [models_iff, Semiformula.eval_allClosure] at hσ
-  simp only [LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq] at hf
-  exact hf (hσ _)
-
-end PeanoMinus
-
-/-! ## Instances of `𝚺ᴬ₁` formulas -/
-
-private lemma substNumerals_eq (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
-    IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) ∧
-      termShiftVec ℒₒᵣ (k : V) (matrixToVec fun i ↦ numeral (v i)) =
-        (matrixToVec fun i ↦ numeral (v i)) ∧
-      (ℒₒᵣ).IsSemisentence ((k : V) + (1 : ℕ)) (⌜φ.sigmaInv.val⌝ : V) ∧
-      IsBounded (⌜φ.sigmaInv.val⌝ : V) ∧
-      substNumerals (⌜φ.val⌝ : V) v =
-        subst ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)) (qqExss ⌜φ.sigmaInv.val⌝ ((1 : ℕ) : V)) := by
-  have hw : IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) :=
-    SemitermVec.isSemitermVec (V := V) (L := ℒₒᵣ) (k := k) (n := 0)
-      fun i ↦ Arithmetic.typedNumeral (v i)
-  have hws : termShiftVec ℒₒᵣ (k : V) (matrixToVec fun i ↦ numeral (v i)) =
-      matrixToVec fun i ↦ numeral (v i) := by
-    apply nth_ext' (k : V) (len_termShiftVec hw.isUTerm) hw.lh
-    intro i hi
-    obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hi
-    have hj : j < k := by exact_mod_cast hi
-    have e := matrixToVec_nth (fun i : Fin k ↦ numeral (v i)) ⟨j, hj⟩
-    rw [nth_termShiftVec hw.isUTerm hi, e, Arithmetic.numeral_shift]
-  have hχ : (ℒₒᵣ).IsSemisentence ((k : V) + (1 : ℕ)) (⌜φ.sigmaInv.val⌝ : V) := by
-    simpa using Language.IsSemisentence.quote (V := V) φ.sigmaInv.val
-  have hb : IsBounded (⌜φ.sigmaInv.val⌝ : V) := (isBounded_quote_iff _).mpr
-    (Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero)
-  have he : substNumerals (⌜φ.val⌝ : V) v =
-      subst ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)) (qqExss ⌜φ.sigmaInv.val⌝ ((1 : ℕ) : V)) := by
-    rw [substNumerals, φ.val_sigmaInv, Sentence.quote_ex, Nat.cast_one, ← zero_add (1 : V),
-      qqExss_succ, qqExss_zero]
-  exact ⟨hw, hws, hχ, hb, he⟩
-
-lemma isSigma1Formula_nf_substNumerals (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
-    IsSigma1Formula j (nf (substNumerals (⌜φ.val⌝ : V) v)) := by
-  obtain ⟨hw, hws, hχ, hb, e⟩ := substNumerals_eq φ v
-  rw [e]
-  have hX : (ℒₒᵣ).IsSemisentence (k : V) (qqExss (⌜φ.sigmaInv.val⌝ : V) ((1 : ℕ) : V)) :=
-    .of_shift_eq (IsSemiformula.qqExss hχ.isSemiformula)
-      (by rw [shift_qqExss hχ.isSemiformula.isUFormula, hχ.shift_eq])
-  constructor
-  · exact isSequentFormula_nf (hX.subst hw hws)
-  · right
-    exact ((isExistsBlock_qqExss hb 1).nf_subst hX.isSemiformula hw).mono (by omega)
-
-/-- If the instance by the numerals of `v` of a prenex `𝚺ᴬ₁` formula is true with a bound, then
-the formula holds of `v`. -/
-lemma models_of_isTrueFormulaAt_nf_substNumerals (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k)
-    (v : Fin k → V) (h : IsTrueFormulaAt j K (nf (substNumerals (⌜φ.val⌝ : V) v))) :
-    V ⊧/v φ.val := by
-  obtain ⟨hw, hws, hχ, hb, e⟩ := substNumerals_eq φ v
-  rw [e] at h
-  obtain ⟨w', hw', hi, hT⟩ := h.exists_boundedTrue_subst hb 1 hχ hw hws
-  rw [← Nat.cast_add] at hw'
-  have hf := (boundedTrue_subst_quote_iff
-    (Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero) hw').mp hT
-  rw [φ.val_sigmaInv, Semiformula.eval_ex]
-  use termVal 0 w'.[0]
-  convert hf using 3
-  rename_i i
-  cases i using Fin.cases with
-  | zero => simp
-  | succ i =>
-    have := hi (i : V) (by exact_mod_cast i.isLt)
-    rw [Nat.cast_one] at this
-    simp [this, matrixToVec_nth, termVal_numeral]
-
-private lemma not_isBounded_exs_exs (B : V) : ¬IsBounded (^∃ ^∃ B) := by
-  intro h
-  rcases h.case with (h | h | ⟨_, _, _, h⟩ | ⟨_, _, _, h⟩ | ⟨_, _, -, -, h⟩ | ⟨_, _, -, -, h⟩ |
-    ⟨_, _, -, -, h⟩ | ⟨_, _, -, -, h⟩) <;>
-    simp [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs, qqBall, qqBex] at h
-
-/-- If the instance by the numerals of `v` of a prenex `𝚺ᴬ₁` formula `∃ x, ∃ y, ρ` is true with a
-bound `K`, then the formula holds of `v` with a witness `x < K`. -/
-lemma exists_lt_models_of_isTrueFormulaAt_nf_substNumerals (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k)
-    (hφ : ∃ ρ, φ.sigmaInv.val = ∃¹ ρ) (v : Fin k → V)
-    (h : IsTrueFormulaAt j K (nf (substNumerals (⌜φ.val⌝ : V) v))) :
-    ∃ a < K, V ⊧/(a :> v) φ.sigmaInv.val := by
-  obtain ⟨ρ, hρ⟩ := hφ
-  obtain ⟨hw, hws, hχ, hb, e⟩ := substNumerals_eq φ v
-  have hX : IsSemiformula ℒₒᵣ ((k : V) + 1) (⌜φ.sigmaInv.val⌝ : V) := by
-    simpa using hχ.isSemiformula
-  have hq : IsSemitermVec ℒₒᵣ ((k : V) + 1) 1 (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i))) := by
-    simpa using hw.qVec
-  rw [e, Nat.cast_one, ← zero_add (1 : V), qqExss_succ, qqExss_zero, substs_ex hX.isUFormula,
-    nf_exs (hX.subst hq).isUFormula] at h
-  have hnb : ¬IsBounded (^∃ nf (subst ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)))
-      (⌜φ.sigmaInv.val⌝ : V))) := by
-    have hρ' : IsSemiformula ℒₒᵣ ((k : V) + 1 + 1) (⌜ρ⌝ : V) := by
-      simpa using (Language.IsSemisentence.quote (V := V) ρ).isSemiformula
-    have hρu : IsUFormula ℒₒᵣ (⌜ρ⌝ : V) := hρ'.isUFormula
-    have hqq : IsSemitermVec ℒₒᵣ ((k : V) + 1 + 1) 2
-        (qVec ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)))) := by
-      simpa [one_add_one_eq_two] using hq.qVec
-    rw [hρ, Sentence.quote_ex, substs_ex hρu, nf_exs (hρ'.subst hqq).isUFormula]
-    exact not_isBounded_exs_exs _
-  obtain ⟨m, hm, -, ht⟩ := h.exists_allInstance hnb fun n ↦ (exs_ne_natMem _ n).1
-  have ha : IsSemiterm ℒₒᵣ 0 (numeral m) := Arithmetic.numeral_semiterm 0 m
-  have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral m] : V) := by simp [ha]
-  have hvv : ∀ i < (1 : V), termNf (?[numeral m] : V).[i] = termNf (?[numeral m] : V).[i] := by
-    intro i _
-    rfl
-  rw [allInstance, sndIdx_qqExs, substs1, ← nf_subst hv hv hvv (hX.subst hq), ← substs1,
-    substs1_subst_qVec hw hX ha] at ht
-  have hw' : IsSemitermVec ℒₒᵣ ((k : V) + 1) 0 (numeral m ∷ matrixToVec fun i ↦ numeral (v i)) :=
-    IsSemitermVec.cons_iff.mpr ⟨ha, hw⟩
-  have hbs := IsBounded.subst hw' hX hb
-  have hχ' : (ℒₒᵣ).IsSemisentence ((k : V) + 1) (⌜φ.sigmaInv.val⌝ : V) := by simpa using hχ
-  have hT := ht.boundedTrue (hχ'.subst hw' (by
-      rw [termShiftVec_cons ha.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws])).nf
-    (IsBounded.nf (hX.subst hw').isUFormula hbs)
-  rw [BoundedTrue, BoundedSatisfied.nf_iff (hX.subst hw').isUFormula hbs] at hT
-  have hf := (boundedTrue_subst_quote_iff
-    (Bounding.Hierarchy.zero_iff_bounded.mp Bounding.Prenex.val_deltaZero) hw').mp hT
-  use m, hm
-  convert hf using 3
-  rename_i i
-  cases i using Fin.cases with
-  | zero => simp [termVal_numeral]
-  | succ i => simp [matrixToVec_nth, termVal_numeral]
-
-/-! ## Inversion of universal blocks -/
-
-/-- Inverting the `m` universal quantifiers of the instance by closed terms `w` of `^∀ ⋯ ^∀ χ` at
-numerals `≤ M` gives a proper proof of the instance of `χ` by an extension `t` of `w`. -/
-lemma PreProof.exists_isProper_inversion_qqAlls {M : V} :
-    ∀ (m : ℕ) {n w t χ p : V}, (ℒₒᵣ).IsSemisentence (n + m) χ → IsSemitermVec ℒₒᵣ n 0 w →
-      termShiftVec ℒₒᵣ n w = w → IsSemitermVec ℒₒᵣ (n + m) 0 t → (∀ i < n, t.[i + m] = w.[i]) →
-      (∀ i < (m : V), ∃ a ≤ M, t.[i] = numeral a) → IsProper p →
-      ∃ p', IsProper p' ∧ cutRank p' = cutRank p ∧ ordinalTag p' = ordinalTag p ∧
-        ∀ A ∈ endSequent p', A = nf (subst ℒₒᵣ t χ) ∨ (∃ a ≤ M, A = natNotMem a) ∨
-          (A ∈ endSequent p ∧ A ≠ nf (subst ℒₒᵣ w (qqAlls χ m)))
-  | 0, n, w, t, χ, p, hχ, hw, hws, ht, htw, _, hp => by
-    rw [Nat.cast_zero, add_zero] at ht
-    have e : t = w := by
-      apply nth_ext' n ht.lh hw.lh
-      intro i hi
-      simpa using htw i hi
-    use p, hp, rfl, rfl
-    intro A hA
-    by_cases h : A = nf (subst ℒₒᵣ w (qqAlls χ ((0 : ℕ) : V)))
-    · left
-      rw [h, e, Nat.cast_zero, qqAlls_zero]
-    · exact Or.inr (Or.inr ⟨hA, h⟩)
-  | m + 1, n, w, t, χ, p, hχ, hw, hws, ht, htw, hM, hp => by
-    have hχ' : (ℒₒᵣ).IsSemisentence (n + 1 + m) χ := by
-      rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc] at hχ
-    have hX : IsSemiformula ℒₒᵣ (n + 1) (qqAlls χ m) := IsSemiformula.qqAlls hχ'.isSemiformula
-    have hXs : (ℒₒᵣ).IsSemisentence n (qqAlls χ ((m + 1 : ℕ) : V)) :=
-      .of_shift_eq (IsSemiformula.qqAlls hχ.isSemiformula)
-        (by rw [shift_qqAlls hχ.isSemiformula.isUFormula, hχ.shift_eq])
-    have hq : IsSemitermVec ℒₒᵣ (n + 1) 1 (qVec ℒₒᵣ w) := by simpa using hw.qVec
-    have e : nf (subst ℒₒᵣ w (qqAlls χ ((m + 1 : ℕ) : V))) =
-        ^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ w) (qqAlls χ m)) := by
-      rw [Nat.cast_succ, qqAlls_succ, substs_all hX.isUFormula, nf_all (hX.subst hq).isUFormula]
-    have hs := (hXs.subst hw hws).nf
-    rw [e] at hs
-    obtain ⟨a, haM, hta⟩ := hM m (by simp)
-    have ha : IsSemiterm ℒₒᵣ 0 (numeral a) := Arithmetic.numeral_semiterm 0 a
-    have hv : IsSemitermVec ℒₒᵣ 1 0 (?[numeral a] : V) := by simp [ha]
-    have hvv : ∀ i < (1 : V), termNf (?[numeral a] : V).[i] = termNf (?[numeral a] : V).[i] := by
-      intro i _
-      rfl
-    have hinst : allInstance (^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ w) (qqAlls χ m))) a =
-        nf (subst ℒₒᵣ (numeral a ∷ w) (qqAlls χ m)) := by
-      rw [allInstance, sndIdx_qqAll, substs1, ← nf_subst hv hv hvv (hX.subst hq), ← substs1,
-        substs1_subst_qVec hw hX ha]
-    have hw' : IsSemitermVec ℒₒᵣ (n + 1) 0 (numeral a ∷ w) :=
-      IsSemitermVec.cons_iff.mpr ⟨ha, hw⟩
-    have hws' : termShiftVec ℒₒᵣ (n + 1) (numeral a ∷ w) = numeral a ∷ w := by
-      rw [termShiftVec_cons ha.isUTerm hw.isUTerm, Arithmetic.numeral_shift, hws]
-    have ht' : IsSemitermVec ℒₒᵣ (n + 1 + m) 0 t := by
-      rwa [Nat.cast_succ, add_comm (m : V) 1, ← add_assoc] at ht
-    have htw' : ∀ i < n + 1, t.[i + m] = (numeral a ∷ w).[i] := by
-      intro i hi
-      rcases zero_or_succ i with rfl | ⟨i, rfl⟩
-      · simpa using hta
-      · have := htw i (by simpa using hi)
-        rwa [nth_adjoin_succ, add_assoc, add_comm 1 (m : V), ← Nat.cast_succ]
-    have hM' : ∀ i < (m : V), ∃ a ≤ M, t.[i] = numeral a := by
-      intro i hi
-      exact hM i (lt_trans hi (by simp))
-    have hp₁ : IsProper (inversionAll (^∀ nf (subst ℒₒᵣ (qVec ℒₒᵣ w) (qqAlls χ m))) a p) :=
-      isProper_inversionAll.mpr ⟨hs, ⟨_, by simp, rfl⟩, hp⟩
-    obtain ⟨p', hp', hc, ho, hcl⟩ :=
-      exists_isProper_inversion_qqAlls m hχ' hw' hws' ht' htw' hM' hp₁
-    use p', hp'
-    use by rw [hc, cutRank_inversionAll], by rw [ho, ordinalTag_inversionAll]
-    intro A hA
-    rcases hcl A hA with (h | h | ⟨hA₁, hne⟩)
-    · exact Or.inl h
-    · exact Or.inr (Or.inl h)
-    rw [endSequent_inversionAll, mem_bitInsert_iff, mem_bitInsert_iff, mem_bitRemove_iff,
-      hinst] at hA₁
-    rcases hA₁ with (rfl | rfl | ⟨hne', hA₁⟩)
-    · right
-      left
-      use a, haM
-    · exact absurd rfl hne
-    · rw [e]
-      exact Or.inr (Or.inr ⟨hA₁, hne'⟩)
-
-/-! ## Hiding induction axioms -/
-
-/-- For any set `a` there is a set `X` of induction entries of rank `n` that lists the negation of
-every prenex induction axiom of a prenex `𝚺ᴬ_[n]` matrix in `a`. -/
-lemma exists_inductionEntrySet (n : ℕ) (a : V) :
-    ∃ X, (∀ x ∈ X, PreProof.IsInductionEntry (n : V) X x) ∧
-      ∀ m Z, IsInductionMatrix n m Z → neg ℒₒᵣ (prenexInductionAxiom m Z) ∈ a →
-        ∃ x ∈ X, π₁ x = nf (neg ℒₒᵣ (prenexInductionAxiom m Z)) := by
-  obtain ⟨s, hsa, hs⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun q : V ↦
-    q ∈ a ∧ ∃ m Z, IsInductionMatrix n m Z ∧ q = neg ℒₒᵣ (prenexInductionAxiom m Z))
-    (by definability) a
-  have H : ∀ q ∈ s, ∃ x, ∃ m Z, IsInductionMatrix n m Z ∧
-      q = neg ℒₒᵣ (prenexInductionAxiom m Z) ∧ x = ⟪nf q, m, Z, 0, 0⟫ := by
-    intro q hq
-    have hqa : q < a := exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hq) hsa)
-    obtain ⟨-, m, Z, hM, rfl⟩ := (hs q hqa).mp hq
-    exact ⟨_, m, Z, hM, rfl, rfl⟩
-  obtain ⟨f, -, hdom, hf⟩ := sigmaOne_skolem (by definability) H
-  use range f
-  constructor
-  · intro x hx
-    obtain ⟨q, hq⟩ := mem_range_iff.mp hx
-    obtain ⟨m, Z, hM, rfl, rfl⟩ := hf q x hq
-    have hZ : IsUFormula ℒₒᵣ Z := hM.1.isSemiformula.isUFormula
-    have hm : m ≤ ⟪nf (neg ℒₒᵣ (prenexInductionAxiom m Z)), m, Z, (0 : V), (0 : V)⟫ :=
-      le_trans (le_pair_left _ _) (le_pair_right _ _)
-    have hZ' : Z ≤ ⟪nf (neg ℒₒᵣ (prenexInductionAxiom m Z)), m, Z, (0 : V), (0 : V)⟫ :=
-      le_trans (le_pair_left _ _) (le_trans (le_pair_right _ _) (le_pair_right _ _))
-    use nf (neg ℒₒᵣ (prenexInductionAxiom m Z)), le_pair_left _ _, m, hm, Z, hZ', 0, zero_le, 0,
-      zero_le
-    and_intros
-    · rfl
-    · exact hM.1.isSemiformula
-    · exact hM.1.freeVariables_eq
-    · exact ⟨n, le_rfl, (isSigmaPrenex_natCast_iff hZ).mpr hM.2⟩
-    · exact zero_le
-    · intro _
-      rfl
-    · intro h
-      exact absurd rfl h
-  · intro m Z hM hq
-    have hqs : neg ℒₒᵣ (prenexInductionAxiom m Z) ∈ s :=
-      (hs _ (lt_of_mem hq)).mpr ⟨hq, m, Z, hM, rfl⟩
-    rw [← hdom] at hqs
-    obtain ⟨x, hx⟩ := mem_domain_iff.mp hqs
-    obtain ⟨m', Z', -, -, rfl⟩ := hf _ x hx
-    exact ⟨_, mem_range_iff.mpr ⟨_, hx⟩, by simp⟩
-
-/-! ## Reflection -/
-
 lemma isSentence_substNumerals {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 1 Empty k) (v : Fin k → V) :
     (ℒₒᵣ).IsSentence (substNumerals (⌜φ.val⌝ : V) v) := by
   obtain ⟨hw, hws, hχ, -, e⟩ := substNumerals_eq φ v
   rw [e]
   have hX : (ℒₒᵣ).IsSemisentence (k : V) (qqExss (⌜φ.sigmaInv.val⌝ : V) ((1 : ℕ) : V)) :=
-    .of_shift_eq (IsSemiformula.qqExss hχ.isSemiformula)
-      (by rw [shift_qqExss hχ.isSemiformula.isUFormula, hχ.shift_eq])
+    hχ.qqExss
   exact hX.subst hw hws
 
 /-- A proof in `𝗜𝚺 n` of a sentence `D` yields a proper proof of cut rank `≤ 1` whose end-sequent

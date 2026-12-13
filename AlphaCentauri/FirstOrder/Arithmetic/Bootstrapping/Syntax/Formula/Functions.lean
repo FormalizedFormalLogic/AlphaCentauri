@@ -1851,6 +1851,16 @@ lemma IsSemiformula.qqExss (h : IsSemiformula L (n + k) p) : IsSemiformula L n (
     rw [qqExss_succ, IsSemiformula.exs]
     exact ih (by rwa [add_right_comm, add_assoc])
 
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.qqExss (h : L.IsSemisentence (n + k) p) :
+    L.IsSemisentence n (qqExss p k) :=
+  .of_shift_eq (IsSemiformula.qqExss h.isSemiformula) <| by
+    rw [shift_qqExss h.isSemiformula.isUFormula, h.shift_eq]
+
+lemma _root_.FFL.FirstOrder.Language.IsSemisentence.qqAlls (h : L.IsSemisentence (n + k) p) :
+    L.IsSemisentence n (qqAlls p k) :=
+  .of_shift_eq (IsSemiformula.qqAlls h.isSemiformula) <| by
+    rw [shift_qqAlls h.isSemiformula.isUFormula, h.shift_eq]
+
 lemma qqExss_inj (hp : ∀ a, p ≠ ^∃ a) (hq : ∀ a, q ≠ ^∃ a)
     (h : qqExss p m = qqExss q n) : m = n ∧ p = q := by
   induction m using ISigma1.pi1_succ_induction generalizing n

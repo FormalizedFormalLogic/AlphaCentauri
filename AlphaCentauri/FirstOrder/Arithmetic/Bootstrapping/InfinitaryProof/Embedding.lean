@@ -13,16 +13,13 @@ pre-proofs.
 
 @[expose] public section
 
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof
+
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-namespace FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
-
 open OrdinalNotation StepDownArgument InternalMeasures
 open Arithmetic (numeral)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-namespace PreProof
 
 variable {a b c c' d d' e i j m q t w x A B D M N P X β n p r k s α Γ : V}
 
@@ -2211,6 +2208,4 @@ lemma IsEndCorrectAt.of_eq (h : IsEndCorrectAt q n) (hr : lastRule p = lastRule 
   unfold IsEndCorrectAt IsInductionCorrectAt at h ⊢
   simpa only [hr, hE, hP] using h
 
-end PreProof
-
-end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof
+end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof

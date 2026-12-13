@@ -170,6 +170,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Superex
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
+public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
 public import AlphaCentauri.FirstOrder.LK.Induction.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing
 public import AlphaCentauri.FirstOrder.LK.Induction.Theory

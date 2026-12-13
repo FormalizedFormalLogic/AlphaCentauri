@@ -8,6 +8,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
+public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Strictness
 /-!
@@ -270,5 +271,40 @@ theorem ISigma_union_localReflectionOn_Sigma1_strictlyWeakerThan_ISigma (hm : 1 
     apply not_ISigma_weakerThan_ISigma_union_localReflection hmn
     exact h.trans <| WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
       (𝗜𝚺 m).standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+
+theorem ISigma_union_localReflectionOn_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n)
+    (C : ArithmeticSentence → Prop) : 𝗜𝚺 m ∪ 𝗥𝗳𝗻[C] (𝗜𝚺 m) ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻[C] (𝗜𝚺 n) := by
+  have hU : 𝗜𝚺 n ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻[C] (𝗜𝚺 n) := WeakerThan.ofSubset Set.subset_union_left
+  apply WeakerThan.ofAxm!
+  rintro φ (hφ | ⟨σ, hσ, rfl⟩)
+  · exact (ISigma_weakerThan_of_le hmn).trans hU |>.pbl (by_axm hφ)
+  · have h : 𝗜𝚺 n ∪ 𝗥𝗳𝗻[C] (𝗜𝚺 n) ⊢ (𝗜𝚺 n).standardProvability σ 🡒 σ :=
+      by_axm (Set.mem_union_right _ ⟨σ, hσ, rfl⟩)
+    exact C_trans (((ISigma_weakerThan_of_le hn).trans hU).pbl
+      (ISigma.provable_standardProvability_imp_of_le hmn σ)) h
+
+theorem ISigma_union_con_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n) :
+    𝗜𝚺 m ∪ (𝗜𝚺 m).Con ⪯ 𝗜𝚺 n ∪ (𝗜𝚺 n).Con := by
+  have hU : 𝗜𝚺 n ⪯ 𝗜𝚺 n ∪ (𝗜𝚺 n).Con := WeakerThan.ofSubset Set.subset_union_left
+  apply WeakerThan.ofAxm!
+  rintro φ (hφ | rfl)
+  · exact (ISigma_weakerThan_of_le hmn).trans hU |>.pbl (by_axm hφ)
+  · have h : 𝗜𝚺 n ∪ (𝗜𝚺 n).Con ⊢ (𝗜𝚺 n).consistent.val := by_axm (Set.mem_union_right _ rfl)
+    rw [Bootstrapping.consistent_eq] at h ⊢
+    exact contra (((ISigma_weakerThan_of_le hn).trans hU).pbl
+      (ISigma.provable_standardProvability_imp_of_le hmn ⊥)) ⨀ h
+
+instance ISigma0_union_localReflection_weakerThan_ISigma1_union_localReflection :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+  ISigma_union_localReflectionOn_weakerThan_of_le zero_le_one le_rfl _
+
+instance ISigma1_union_localReflection_weakerThan_ISigma2_union_localReflection :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+  ISigma_union_localReflectionOn_weakerThan_of_le one_le_two one_le_two _
+
+instance ISigma0_union_localReflectionOn_Pi4_weakerThan_ISigma1_union_localReflectionOn_Pi4 :
+    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₀ ⪯
+      𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ :=
+  ISigma_union_localReflectionOn_weakerThan_of_le zero_le_one le_rfl _
 
 end FFL.FirstOrder.Arithmetic

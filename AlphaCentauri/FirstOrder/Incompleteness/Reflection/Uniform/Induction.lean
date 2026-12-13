@@ -97,6 +97,39 @@ theorem uniformReflectionOn_Sigma_equiv_Pi_succ {n : ℕ} :
 
 end
 
+/-- Uniform reflection of `𝗘𝗔` for prenex `Γ`-formulas of level `s'` proves it for every level
+`s ≤ s'`. -/
+theorem ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le
+    {Γ : Polarity} {s s' : ℕ} (hs : s ≤ s') :
+    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] 𝗘𝗔 :=
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] 𝗘𝗔 :=
+    (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔).trans inferInstance
+  weakerThan_of_models.{0} _ _ fun V _ hV ↦ by
+    have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
+      ModelsTheory.of_add_left V 𝗘𝗔 (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] 𝗘𝗔)
+    apply Semantics.ModelsSet.union_iff.mpr
+    and_intros
+    · infer_instance
+    constructor
+    rintro _ ⟨k, φ, hφ, rfl⟩
+    obtain ⟨ψ, hψ, H⟩ := hφ.exists_eval_iff_of_le hs
+    have himp : 𝗘𝗔 ⊢ ∀¹* (φ 🡒 ψ) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
+      simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
+        LogicalConnective.Prop.arrow_eq]
+      intro e
+      exact (H V e _).mp
+    apply models_iff.mpr
+    apply (EA.models_uniformReflectionSchema_iff 𝗘𝗔 φ).mpr
+    intro v hv
+    apply (H V v Empty.elim).mpr
+    apply (EA.models_uniformReflectionSchema_iff 𝗘𝗔 ψ).mp
+      (models_iff.mp <| hV.models_set (Set.mem_union_right _ ⟨k, ψ, hψ, rfl⟩)) v
+    exact EA.Bootstrapping.provable_substNumerals_of_provable_imp himp hv
+
+instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_Pi2 :
+    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
+  ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le one_le_two
+
 /-- The induction hypothesis of `φ`: `φ(0) ⋏ ∀ x, φ(x) 🡒 φ(x + 1)`. -/
 def inductionHypothesis (φ : ArithmeticSemisentence 1) : ArithmeticSentence :=
   “!φ 0 ∧ ∀ x, !φ x → !φ(x + 1)”

@@ -259,6 +259,66 @@ theorem models_ElementaryArithmetic : (definableCut j M).carrier↓[ℒₒᵣ] �
         Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩) _ _).mp
     exact exponential_exp x
 
+/-- If a bounded formula has a witness in `M` for every tuple, then the tuples below a
+`𝚺ᴬ_[j + 1]`-definable element have witnesses below a `𝚺ᴬ_[j + 1]`-definable element. -/
+private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : ℬ[<, ℒₒᵣ].Semiformula ℕ (k + 1))
+    {f : ℕ → M} (hf : ∀ i, f i ∈ sigmaDefinableElements (j + 1) M)
+    (h : ∀ w : Fin k → M, ∃ z, ψ.val.Eval (z :> w) f) {c : M}
+    (hc : c ∈ sigmaDefinableElements (j + 1) M) :
+    ∃ t ∈ sigmaDefinableElements (j + 1) M,
+      ∀ w : Fin k → M, (∀ i, w i < c) → ∃ z < t, ψ.val.Eval (z :> w) f := by
+  induction k generalizing f with
+  | zero =>
+    obtain ⟨z, hz, hψz, -⟩ := exists_least_mem_sigmaDefinableElements
+      (.mkPi ψ.val (.bounded 𝚷 j _ ψ.bounded)) (e := ![]) (fun i ↦ i.elim0) hf (h ![])
+    use z + 1
+    and_intros
+    · exact ((⟨z, hz⟩ : sigmaDefinableElements (j + 1) M) + 1).2
+    · intro w _
+      use z
+      and_intros
+      · exact lt_add_one z
+      · simpa [Matrix.empty_eq] using hψz
+  | succ k ih =>
+    let ψ' : ℬ[<, ℒₒᵣ].Semiformula ℕ (k + 1) :=
+      ⟨(((Rew.rewriteMap Nat.succ ▹ ψ.val) ⇜ (#0 :> #1 :> fun i ↦ #i.succ.succ.succ)).bexsLT
+        #1).ballLT &0, by simp [ψ.bounded]⟩
+    have hψ' (u : M) (w : Fin k → M) :
+        ψ'.val.Eval (u :> w) (c :>ₙ f) ↔ ∀ x < c, ∃ z < u, ψ.val.Eval (z :> x :> w) f := by
+      have hv (z x : M) : Semiterm.val (z :> x :> u :> w) (c :>ₙ f) ∘
+          (#0 :> #1 :> fun i ↦ #i.succ.succ.succ : Fin (k + 2) → ArithmeticSemiterm ℕ (k + 3)) =
+            z :> x :> w := by
+        funext i
+        cases i using Fin.cases with
+        | zero => simp
+        | succ i => cases i using Fin.cases <;> simp
+      simp [ψ', Semiformula.eval_rewriteMap, Semiformula.eval_substs, hv]
+    obtain ⟨t, ht, htw⟩ := ih ψ' (f := c :>ₙ f)
+      (by intro i; cases i <;> simp [hc, hf]) <| by
+        intro w
+        obtain ⟨u, hu⟩ := IBroadSigma.collection (s := 0)
+          (R := fun x z ↦ ψ.val.Eval (z :> x :> w) f)
+          (((Bounding.definable_of_hierarchy (.bounded 𝚺 1 _ ψ.bounded) f).retractiont
+            (#1 :> #0 :> fun i ↦ &(w i))).of_iff fun v ↦ by
+              congr! 2
+              ext i
+              cases i using Fin.cases with
+              | zero => simp
+              | succ i => cases i using Fin.cases <;> simp) c (fun x _ ↦ h (x :> w))
+        use u
+        exact (hψ' u w).mpr hu
+    use t
+    and_intros
+    · exact ht
+    · intro w hw
+      obtain ⟨u, hut, hu⟩ := htw (Matrix.vecTail w) (fun i ↦ hw i.succ)
+      obtain ⟨z, hzu, hz⟩ := (hψ' u _).mp hu (w 0) (hw 0)
+      use z
+      and_intros
+      · exact hzu.trans hut
+      · rw [← Matrix.cons_head_tail w]
+        exact hz
+
 variable (a : NonstandardElement M) (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M)
 include a
 
@@ -272,6 +332,80 @@ theorem models_BSigma : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (
     rintro ⟨c, hc, hbc⟩
     exact lt_asymm hbc (hb c hc)
   exact (definableCut j M).models_BSigma_succ hI sigmaElementary
+
+/-- An implication from a `𝚺ᴬ₁` formula to a prenex `𝚷ᴬ₂` formula that holds in `M` for all
+parameters holds in the cut below the definable elements once `M` is nonstandard.
+- [HP98, Lemma IV.1.43] -/
+lemma models_imply_of_models {n : ℕ} (σ : 𝚺ᴬ₁.Semisentence n) (π : ℬ[<, ℒₒᵣ].Prenex 𝚷 2 Empty n)
+    (h : ∀ v : Fin n → M, M ⊧/v σ.val → M ⊧/v π.val) (v : Fin n → (definableCut j M).carrier)
+    (hv : (definableCut j M).carrier ⊧/v σ.val) : (definableCut j M).carrier ⊧/v π.val := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ :=
+    haveI : 𝗕𝚺₁ ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
+    models_of_subtheory (U := 𝗣𝗔) inferInstance
+  have := models_BSigma (j := j) a
+  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := mod_BSigma_of_le (Nat.le_add_left 1 j)
+  obtain ⟨σ', hσ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) σ.sigma_prop
+  let φ := σ'.sigmaInv.val
+  let ψ := π.piInv.sigmaInv.val
+  let χ : ℬ[<, ℒₒᵣ].Semisentence (n + 3) :=
+    ⟨(Rew.subst (fun i ↦ #i.succ.succ) ▹ φ) 🡒
+      (Rew.subst (#0 :> #1 :> fun i ↦ #i.succ.succ.succ) ▹ ψ), by
+        simp [φ, ψ,
+          Bounding.PrenexHierarchy.zero_iff_bounded.mp σ'.sigmaInv.val_prenexHierarchy,
+          Bounding.PrenexHierarchy.zero_iff_bounded.mp π.piInv.sigmaInv.val_prenexHierarchy]⟩
+  have hχ (V : Type) [ORingStructure V] (z x d : V) (u : Fin n → V) :
+      V ⊧/(z :> x :> d :> u) χ.val ↔ (V ⊧/(d :> u) φ → V ⊧/(z :> x :> u) ψ) := by
+    have hu : Semiterm.val (z :> x :> d :> u) Empty.elim ∘
+        (#0 :> #1 :> fun i ↦ #i.succ.succ.succ : Fin (n + 2) → ArithmeticSemiterm Empty (n + 3)) =
+          z :> x :> u := by
+      funext i
+      cases i using Fin.cases with
+      | zero => simp
+      | succ i => cases i using Fin.cases <;> simp
+    simp [χ, Semiformula.eval_rew, hu, Function.comp_def]
+  have hM (w : Fin (n + 2) → M) : ∃ z, M ⊧/(z :> w) χ.val := by
+    rw [← Matrix.cons_head_tail w, ← Matrix.cons_head_tail (Matrix.vecTail w)]
+    by_cases hφ : M ⊧/(Matrix.vecHead (Matrix.vecTail w) :> Matrix.vecTail (Matrix.vecTail w)) φ
+    · obtain ⟨z, hz⟩ := (π.piInv.models_sigmaInv _).mp <| (π.models_piInv _).mp
+        (h _ ((hσ' M _ Empty.elim).mpr ((σ'.models_sigmaInv _).mpr ⟨_, hφ⟩))) (Matrix.vecHead w)
+      use z
+      exact (hχ M _ _ _ _).mpr fun _ ↦ hz
+    · use 0
+      exact (hχ M _ _ _ _).mpr fun h ↦ absurd h hφ
+  have hbound {m : ℕ} (w : Fin m → (definableCut j M).carrier) :
+      ∃ c ∈ sigmaDefinableElements (j + 1) M, ∀ i, (w i).1 < c := by
+    induction m with
+    | zero =>
+      use 0
+      and_intros
+      · exact (0 : sigmaDefinableElements (j + 1) M).2
+      · intro i
+        exact i.elim0
+    | succ m ih =>
+      obtain ⟨c, hc, hwc⟩ := ih (Matrix.vecTail w)
+      obtain ⟨d, hd, hwd⟩ := (w 0).2
+      use c + d
+      and_intros
+      · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).2
+      · intro i
+        cases i using Fin.cases with
+        | zero => exact lt_of_lt_of_le hwd (by simp)
+        | succ i => exact lt_of_lt_of_le (hwc i) (by simp)
+  obtain ⟨d, hd⟩ := (σ'.models_sigmaInv v).mp ((hσ' _ v Empty.elim).mp hv)
+  apply (π.models_piInv v).mpr
+  intro x
+  apply (π.piInv.models_sigmaInv _).mpr
+  obtain ⟨c, hc, hwc⟩ := hbound (x :> d :> v)
+  obtain ⟨t, ht, htw⟩ := exists_bound_of_forall_exists (χ.rew Rew.emb) (f := fun _ ↦ 0)
+    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).2)
+    (by intro w; simpa [Semiformula.eval_emb] using hM w) hc
+  obtain ⟨z, hzt, hz⟩ := htw (Subtype.val ∘ (x :> d :> v)) hwc
+  use ⟨z, t, ht, hzt⟩
+  apply (hχ _ _ _ _ _).mp _ hd
+  apply (Bounding.bounded_absolute (definableCut j M).endExtension.emb χ.bounded _ Empty.elim).mpr
+  rw [Subsingleton.elim (_ ∘ Empty.elim) Empty.elim, Matrix.comp_vecCons'']
+  simp only [Bounding.Semiformula.val_rew, Semiformula.eval_emb] at hz
+  exact hz
 
 include ha in
 /-- The cut below the definable elements refutes `𝗜𝚺 (j + 1)` once one of them is

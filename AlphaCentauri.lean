@@ -98,6 +98,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Nuon
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Power
+public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Strictness
 public import AlphaCentauri.FirstOrder.Arithmetic.OmegaLogic.Consistency
 public import AlphaCentauri.FirstOrder.Arithmetic.OmegaLogic.CutElimination.Elimination
 public import AlphaCentauri.FirstOrder.Arithmetic.OmegaLogic.CutElimination.Inversion
@@ -153,6 +154,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.Fin
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.Relativized
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Unboundedness
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.FastGrowing
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.FiniteAxiomatization

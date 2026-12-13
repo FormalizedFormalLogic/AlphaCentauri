@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.FromDeltaInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Strictness
 /-! # Strictness of the fragment hierarchy -/
 
 @[expose] public section
@@ -54,6 +55,20 @@ theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_BSigm
   · intro h
     exact sigmaDefinableElements.not_models_BSigma a ha <|
       models_of_ss (models_of_subtheory (T := 𝗘𝗔 ∪ 𝗕𝚺₁) (U := 𝗘𝗔) this) Set.subset_union_right
+
+/-- `𝗕𝚺₁` is strictly weaker than `𝗘𝗔 ∪ 𝗕𝚺₁`.
+
+- [HP98, Theorem IV.1.59, Theorem V.1.4]
+-/
+theorem BSigma1_strictlyWeakerThan_ElementaryArithmetic_union_BSigma1 : 𝗕𝚺₁ ⪱ 𝗘𝗔 ∪ 𝗕𝚺₁ := by
+  constructor
+  · exact WeakerThan.ofSubset Set.subset_union_right
+  · intro h
+    have : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ :=
+      WeakerThan.trans inferInstance (WeakerThan.ofSubset Set.subset_union_left)
+    apply not_provable_omega1_BSigma1_union ∅ (by simp)
+    apply (WeakerThan.ofSubset Set.subset_union_left).pbl
+    exact h.pbl <| this.pbl <| by_axm <| Set.mem_union_right _ .omega
 
 /-- `𝗘𝗔 ∪ 𝗕𝚺₁` is strictly weaker than `𝗜𝚺₁`.
 

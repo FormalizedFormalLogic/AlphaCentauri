@@ -149,6 +149,11 @@ lemma powerCut.not_models_omega1 (hg : IsNonstandardElement g) :
   apply exp_monotone.mpr
   exact mul_self_lt_mul_self (le_of_lt hg₀) (lt_add_one g)
 
+lemma doubleExponentialCut.lt_of_mem (hg : IsNonstandardElement g) {x : M}
+    (hx : x ∈ (doubleExponentialCut g hg₀).carrier) : x < Exp.exp (Exp.exp (g * g)) := by
+  obtain ⟨n, hn⟩ := hx
+  exact hn.trans (exp_monotone.mpr (exp_monotone.mpr (mul_two_pow_lt_mul_self hg n)))
+
 lemma doubleExponentialCut.models_omega1 :
     (doubleExponentialCut g hg₀).carrier↓[ℒₒᵣ] ⊧ Omega1.omega1 := by
   set I := doubleExponentialCut g hg₀
@@ -196,10 +201,9 @@ lemma doubleExponentialCut.not_models_expAxiom (hg : IsNonstandardElement g) :
   intro h
   obtain ⟨y, hy⟩ := models_expAxiom_iff.mp h ⟨_, hx⟩
   replace hy := exp_of_exponential <| (hexp _ y).mpr hy
-  obtain ⟨n, hn⟩ := y.2
-  apply lt_asymm hn
-  rw [← hy]
-  exact exp_monotone.mpr (exp_monotone.mpr (mul_two_pow_lt_mul_self hg n))
+  apply lt_irrefl y.val
+  nth_rw 2 [← hy]
+  exact doubleExponentialCut.lt_of_mem hg y.2
 
 end
 
@@ -214,40 +218,54 @@ private instance : ℕ⋆↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
 
 private lemma star_pos : 0 < star := by simpa using star_unbounded 0
 
-/-- `𝗜𝚺₀` together with `𝚷ᴬ₁` sentences true in `ℕ` does not prove `Omega1.omega1`.
-- [HP98, Theorem V.1.4] -/
-theorem not_provable_omega1_ISigma0_union_of_Pi1 {U : ArithmeticTheory}
-    (hU : ∀ σ ∈ U, ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 σ) [ℕ↓[ℒₒᵣ] ⊧* U] : 𝗜𝚺₀ ∪ U ⊬ Omega1.omega1 := by
-  have : ℕ⋆↓[ℒₒᵣ] ⊧* U :=
+/-- A proper closed cut of `ℕ⋆` satisfies `𝗕𝚺₁` and every `𝚷ᴬ₁` sentence true in `ℕ`. -/
+private lemma models_BSigma1_union (I : ClosedCut ℕ⋆) (hI : ∃ c, c ∉ I.carrier)
+    {U : Set 𝚷ᴬ₁.Sentence} (hU : ∀ π ∈ U, ℕ↓[ℒₒᵣ] ⊧ π.val) :
+    I.carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ ∪ Bounding.HierarchySymbol.Semiformula.val '' U := by
+  have : ℕ↓[ℒₒᵣ] ⊧* Bounding.HierarchySymbol.Semiformula.val '' U := by
+    constructor
+    rintro _ ⟨π, hπ, rfl⟩
+    exact hU π hπ
+  have : ℕ⋆↓[ℒₒᵣ] ⊧* Bounding.HierarchySymbol.Semiformula.val '' U :=
     models_of_ss (U := 𝗧𝗔) inferInstance (Tarski.Structure.subset_of_models.mpr inferInstance)
-  set I := EA.powerCut star star_pos
-  have : I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ ∪ U :=
-    Semantics.ModelsSet.union_iff.mpr
-      ⟨I.endExtension.models_ISigma0, I.endExtension.models_of_Pi1 hU⟩
-  intro h
-  exact EA.powerCut.not_models_omega1 star_unbounded (models_of_provable this h)
-
-/-- `𝗜𝚺₀ ∪ 𝝮₁` does not prove `expAxiom`.
-- [HP98, Corollary V.1.6] -/
-theorem not_provable_expAxiom_ISigma0_union_Omega1 : 𝗜𝚺₀ ∪ 𝝮₁ ⊬ expAxiom := by
-  set I := EA.doubleExponentialCut star star_pos
-  have : I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ ∪ 𝝮₁ :=
-    Semantics.ModelsSet.union_iff.mpr
-      ⟨I.endExtension.models_ISigma0, ⟨by rintro _ ⟨⟩; exact EA.doubleExponentialCut.models_omega1⟩⟩
-  intro h
-  exact EA.doubleExponentialCut.not_models_expAxiom star_unbounded
-    (models_of_provable this h)
-
-/-- `𝗕𝚺₁` does not prove `Omega1.omega1`.
-- [HP98, Theorem IV.1.59, Theorem V.1.4] -/
-theorem not_provable_omega1_BSigma1 : 𝗕𝚺₁ ⊬ Omega1.omega1 := by
-  set I := EA.powerCut star star_pos
-  have hI : ∃ c, c ∉ I.carrier := ⟨_, fun h ↦ lt_irrefl _ (EA.powerCut.lt_of_mem star_unbounded h)⟩
-  have : I.carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := I.models_BSigma_succ (j := 0) hI <|
-    IsElementary.prenexHierarchyLE_of_tarskiVaught I.endExtension.emb 0
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · apply I.models_BSigma_succ (j := 0) hI
+    exact IsElementary.prenexHierarchyLE_of_tarskiVaught I.endExtension.emb 0
       (fun hφ e f ↦ (Bounding.bounded_absolute I.endExtension.emb hφ e f).symm) (by simp)
+  · apply I.endExtension.models_of_Pi1
+    rintro _ ⟨π, -, rfl⟩
+    exact π.pi_prop
+
+/-- `𝗕𝚺₁` together with `𝚷ᴬ₁` sentences true in `ℕ` does not prove `Omega1.omega1`.
+- [HP98, Theorem IV.1.59, Theorem V.1.4] -/
+theorem not_provable_omega1_BSigma1_union (U : Set 𝚷ᴬ₁.Sentence)
+    (hU : ∀ π ∈ U, ℕ↓[ℒₒᵣ] ⊧ π.val) :
+    𝗕𝚺₁ ∪ Bounding.HierarchySymbol.Semiformula.val '' U ⊬ Omega1.omega1 := by
+  set I := EA.powerCut Nonstandard.star star_pos
+  have hI : ∃ c, c ∉ I.carrier := ⟨_, fun h ↦ lt_irrefl _ (EA.powerCut.lt_of_mem star_unbounded h)⟩
   intro h
-  exact EA.powerCut.not_models_omega1 star_unbounded (models_of_provable this h)
+  exact EA.powerCut.not_models_omega1 star_unbounded
+    (models_of_provable (models_BSigma1_union I hI hU) h)
+
+/-- `𝗕𝚺₁ ∪ 𝝮₁` together with `𝚷ᴬ₁` sentences true in `ℕ` does not prove `expAxiom`.
+- [HP98, Theorem IV.1.59, Corollary V.1.6] -/
+theorem not_provable_expAxiom_BSigma1_union_Omega1_union (U : Set 𝚷ᴬ₁.Sentence)
+    (hU : ∀ π ∈ U, ℕ↓[ℒₒᵣ] ⊧ π.val) :
+    𝗕𝚺₁ ∪ 𝝮₁ ∪ Bounding.HierarchySymbol.Semiformula.val '' U ⊬ expAxiom := by
+  set I := EA.doubleExponentialCut Nonstandard.star star_pos
+  have hI : ∃ c, c ∉ I.carrier :=
+    ⟨_, fun h ↦ lt_irrefl _ (EA.doubleExponentialCut.lt_of_mem star_unbounded h)⟩
+  have hM := models_BSigma1_union I hI hU
+  have : I.carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ ∪ 𝝮₁ ∪ Bounding.HierarchySymbol.Semiformula.val '' U :=
+    Semantics.ModelsSet.union_iff.mpr ⟨Semantics.ModelsSet.union_iff.mpr
+      ⟨models_of_ss hM Set.subset_union_left,
+        ⟨by rintro _ ⟨⟩; exact EA.doubleExponentialCut.models_omega1⟩⟩,
+      models_of_ss hM Set.subset_union_right⟩
+  intro h
+  exact EA.doubleExponentialCut.not_models_expAxiom star_unbounded (models_of_provable this h)
+
+end
 
 /-- `𝗪𝗣𝗛𝗣 𝚺 0` is strictly weaker than `𝗜𝚺₀ ∪ 𝝮₁`.
 - [HP98, Theorem V.1.4] -/
@@ -256,12 +274,20 @@ theorem WeakPigeonholeOnPrenexHierarchy_strictlyWeakerThan_ISigma0_union_Omega1 
   constructor
   · exact WeakPigeonholeOnPrenexHierarchy_weakerThan_ISigma0_union_Omega1
   · intro h
+    set U : Set 𝚷ᴬ₁.Sentence :=
+      {π | π.val ∈ WeakPigeonholeScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0)}
     have : ℕ↓[ℒₒᵣ] ⊧* WeakPigeonholeScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0) :=
       models_of_ss (models_WeakPigeonholeOnPrenexHierarchy 𝚺 0) Set.subset_union_right
-    apply not_provable_omega1_ISigma0_union_of_Pi1 _ (h.pbl (by_axm (Set.mem_union_right _ .omega)))
-    rintro _ ⟨φ, hφ, rfl⟩
-    have hφ' := Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ
-    simpa [weakPigeonholeAxiom, definesInjection] using ⟨.bounded _ _ _ hφ', .bounded _ _ _ hφ'⟩
+    apply not_provable_omega1_BSigma1_union U fun π hπ ↦ this.models _ hπ
+    apply (WeakerThan.ofSubset _).pbl <| h.pbl <| by_axm <| Set.mem_union_right _ .omega
+    rintro σ (hσ | hσ)
+    · exact Set.mem_union_left _ (Set.mem_union_left _ hσ)
+    · obtain ⟨φ, hφ, rfl⟩ := hσ
+      have hφ' := Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ
+      apply Set.mem_union_right
+      use .mkPi (.univCl (weakPigeonholeAxiom φ)) <| by
+        simpa [weakPigeonholeAxiom, definesInjection] using ⟨.bounded _ _ _ hφ', .bounded _ _ _ hφ'⟩
+      exact ⟨⟨φ, hφ, rfl⟩, rfl⟩
 
 /-- `𝗜𝚺₀ ∪ 𝝮₁` is strictly weaker than `𝗘𝗔`.
 - [HP98, Corollary V.1.6] -/
@@ -269,9 +295,10 @@ theorem ISigma0_union_Omega1_strictlyWeakerThan_ElementaryArithmetic : 𝗜𝚺�
   constructor
   · infer_instance
   · intro h
-    exact not_provable_expAxiom_ISigma0_union_Omega1
-      (h.pbl (by_axm expAxiom_mem_ElementaryArithmetic))
-
-end
+    apply not_provable_expAxiom_BSigma1_union_Omega1_union ∅ (by simp)
+    apply (WeakerThan.ofSubset _).pbl <| h.pbl <| by_axm expAxiom_mem_ElementaryArithmetic
+    rintro σ (hσ | hσ)
+    · exact Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _ hσ))
+    · exact Set.mem_union_left _ (Set.mem_union_right _ hσ)
 
 end FFL.FirstOrder.Arithmetic

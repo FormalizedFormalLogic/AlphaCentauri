@@ -66,7 +66,9 @@ theorem BSigma1_strictlyWeakerThan_ElementaryArithmetic_union_BSigma1 : 𝗕𝚺
   · intro h
     have : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ :=
       WeakerThan.trans inferInstance (WeakerThan.ofSubset Set.subset_union_left)
-    exact not_provable_omega1_BSigma1 <| h.pbl <| this.pbl (by_axm (Set.mem_union_right _ .omega))
+    apply not_provable_omega1_BSigma1_union ∅ (by simp)
+    apply (WeakerThan.ofSubset Set.subset_union_left).pbl
+    exact h.pbl <| this.pbl <| by_axm <| Set.mem_union_right _ .omega
 
 /-- `𝗘𝗔 ∪ 𝗕𝚺₁` is strictly weaker than `𝗜𝚺₁`.
 

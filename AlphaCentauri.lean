@@ -96,6 +96,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Nuon
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Power
+public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Strictness
 public import AlphaCentauri.FirstOrder.Arithmetic.OmegaLogic.Consistency
 public import AlphaCentauri.FirstOrder.Arithmetic.OmegaLogic.CutElimination.Elimination
 public import AlphaCentauri.FirstOrder.Arithmetic.OmegaLogic.CutElimination.Inversion

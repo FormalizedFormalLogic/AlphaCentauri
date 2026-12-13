@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
+public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax
@@ -112,9 +113,45 @@ instance pre₃_def : 𝚺ᴬ₁-Function₁[V] pre₃ via pre₃Graph := .mk fu
 instance pre₄_def : 𝚺ᴬ₁-Function₁[V] pre₄ via pre₄Graph := .mk fun v ↦ by
   simp [pre₄Graph, pre₄]
 
+instance tag_definable : 𝚺ᴬ₁-Function₁[V] tag := tag_def.to_definable
+
+instance last₁_definable : 𝚺ᴬ₁-Function₁[V] last₁ := last₁_def.to_definable
+
+instance last₂_definable : 𝚺ᴬ₁-Function₁[V] last₂ := last₂_def.to_definable
+
+instance last₃_definable : 𝚺ᴬ₁-Function₁[V] last₃ := last₃_def.to_definable
+
+instance last₄_definable : 𝚺ᴬ₁-Function₁[V] last₄ := last₄_def.to_definable
+
+instance pre₂_definable : 𝚺ᴬ₁-Function₁[V] pre₂ := pre₂_def.to_definable
+
+instance pre₃_definable : 𝚺ᴬ₁-Function₁[V] pre₃ := pre₃_def.to_definable
+
+instance pre₄_definable : 𝚺ᴬ₁-Function₁[V] pre₄ := pre₄_def.to_definable
+
+@[simp]
+lemma tag_axL (s p : V) : tag (axL s p) = 0 := by
+  simp [axL, tag, sndIdx]
+
+@[simp]
+lemma last₁_axL (s p : V) : last₁ (axL s p) = p := by
+  simp [axL, last₁, sndIdx]
+
+@[simp]
+lemma tag_verumIntro (s : V) : tag (verumIntro s) = 1 := by
+  simp [verumIntro, tag, sndIdx]
+
 @[simp]
 lemma tag_andIntro (s p q dp dq : V) : tag (andIntro s p q dp dq) = 2 := by
   simp [andIntro, tag, sndIdx]
+
+@[simp]
+lemma pre₂_andIntro (s p q dp dq : V) : pre₂ (andIntro s p q dp dq) = p := by
+  simp [andIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_andIntro (s p q dp dq : V) : pre₃ (andIntro s p q dp dq) = q := by
+  simp [andIntro, pre₃, sndIdx]
 
 @[simp]
 lemma pre₄_andIntro (s p q dp dq : V) : pre₄ (andIntro s p q dp dq) = dp := by
@@ -129,6 +166,14 @@ lemma tag_orIntro (s p q d : V) : tag (orIntro s p q d) = 3 := by
   simp [orIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_orIntro (s p q d : V) : pre₂ (orIntro s p q d) = p := by
+  simp [orIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_orIntro (s p q d : V) : pre₃ (orIntro s p q d) = q := by
+  simp [orIntro, pre₃, sndIdx]
+
+@[simp]
 lemma last₃_orIntro (s p q d : V) : last₃ (orIntro s p q d) = d := by
   simp [orIntro, last₃, sndIdx]
 
@@ -137,12 +182,24 @@ lemma tag_allIntro (s p d : V) : tag (allIntro s p d) = 4 := by
   simp [allIntro, tag, sndIdx]
 
 @[simp]
+lemma pre₂_allIntro (s p d : V) : pre₂ (allIntro s p d) = p := by
+  simp [allIntro, pre₂, sndIdx]
+
+@[simp]
 lemma last₂_allIntro (s p d : V) : last₂ (allIntro s p d) = d := by
   simp [allIntro, last₂, sndIdx]
 
 @[simp]
 lemma tag_exsIntro (s p t d : V) : tag (exsIntro s p t d) = 5 := by
   simp [exsIntro, tag, sndIdx]
+
+@[simp]
+lemma pre₂_exsIntro (s p t d : V) : pre₂ (exsIntro s p t d) = p := by
+  simp [exsIntro, pre₂, sndIdx]
+
+@[simp]
+lemma pre₃_exsIntro (s p t d : V) : pre₃ (exsIntro s p t d) = t := by
+  simp [exsIntro, pre₃, sndIdx]
 
 @[simp]
 lemma last₃_exsIntro (s p t d : V) : last₃ (exsIntro s p t d) = d := by
@@ -179,6 +236,20 @@ lemma pre₃_cutRule (s p d₁ d₂ : V) : pre₃ (cutRule s p d₁ d₂) = d₁
 @[simp]
 lemma last₃_cutRule (s p d₁ d₂ : V) : last₃ (cutRule s p d₁ d₂) = d₂ := by
   simp [cutRule, last₃, sndIdx]
+
+lemma two_mul_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * π₂ (sndIdx d) + 3 ≤ d := by
+  have hd : d ≠ 0 := by
+    rintro rfl
+    have : tag (0 : V) = 0 := by simpa [tag, sndIdx_zero] using pi₁_le_self (0 : V)
+    simp [this] at h
+  calc 2 * π₂ (sndIdx d) + 3 = 2 * π₂ (sndIdx d) + 2 + 1 := by grind
+    _ ≤ sndIdx d + 1 := by
+      gcongr
+      simpa [tag] using two_mul_add_two_le_pair h (π₂ (sndIdx d))
+    _ ≤ d := lt_iff_succ_le.mp (sndIdx_lt hd)
+
+lemma two_mul_pre₂_add_three_le {d : V} (h : 2 ≤ tag d) : 2 * pre₂ d + 3 ≤ d :=
+  le_trans (by gcongr; exact pi₁_le_self _) (two_mul_add_three_le h)
 
 variable (L : Language) [L.Encodable] [L.LORDefinable]
 
@@ -1449,6 +1520,89 @@ lemma fvSubst_qqAlls {w p : V} (hp : IsUFormula L p) (k : V) :
   case succ k ih =>
     rw [qqAlls_succ, fvSubst_all (isUFormula_qqAlls.mpr hp), ih, qqAlls_succ]
 
+/-! ## Inverting substitution of free variables -/
+
+lemma exists_eq_termBShift_of_termFvSubst_eq {w n t u : V} (ht : IsSemiterm L (n + 1) t)
+    (hu : IsUTerm L u) (h : termFvSubst L w t = termBShift L u) :
+    ∃ t', IsUTerm L t' ∧ t = termBShift L t' := by
+  have hρ : IsSemitermVec L (n + 1) n (^&0 ∷ bvarVec 0 n) :=
+    IsSemitermVec.cons_iff.mpr ⟨by simp, IsSemitermVec.bvarVec (by simp)⟩
+  suffices ∀ t, IsSemiterm L (n + 1) t → ∀ u, IsUTerm L u → termFvSubst L w t = termBShift L u →
+      t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t) from
+    ⟨_, (hρ.termSubst ht).isUTerm, this t ht u hu h⟩
+  apply IsSemiterm.induction 𝚷 (P := fun t ↦ ∀ u, IsUTerm L u →
+    termFvSubst L w t = termBShift L u → t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t))
+    (by definability)
+  · intro z hz u hu h
+    rcases zero_or_succ z with rfl | ⟨z, rfl⟩
+    · rw [termFvSubst_bvar] at h
+      exact absurd h.symm (termBShift_ne_bvar_zero hu)
+    · replace hz : z < n := by simpa using hz
+      simp [nth_bvarVec 0 n z hz]
+  · intro x u _ _
+    simp
+  · intro k f v hf hv ih u hu h
+    rw [termFvSubst_func hf hv.isUTerm] at h
+    have hρv := hρ.termSubstVec hv
+    rcases hu.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩)
+    · rw [termBShift_bvar] at h
+      simp [qqFunc, qqBvar] at h
+    · rw [termBShift_fvar] at h
+      simp [qqFunc, qqFvar] at h
+    rw [termBShift_func hf' hv', qqFunc_inj] at h
+    obtain ⟨rfl, rfl, hvv⟩ := h
+    rw [termSubst_func hf hv.isUTerm, termBShift_func hf hρv.isUTerm, qqFunc_inj]
+    and_intros
+    · rfl
+    · rfl
+    apply nth_ext' k hv.lh (by simp [hρv.isUTerm])
+    intro i hi
+    rw [nth_termBShiftVec hρv.isUTerm hi, nth_termSubstVec hv.isUTerm hi]
+    apply ih i hi v'.[i] (hv'.nth hi)
+    simpa [nth_termFvSubstVec hv.isUTerm hi, nth_termBShiftVec hv' hi] using
+      congrArg (·.[i]) hvv
+
+local macro "cases_fvSubst " hp:term : tactic =>
+  `(tactic|
+    (rcases ($hp).case with
+        (⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, _, _, rfl⟩ | rfl | rfl | ⟨_, _, _, _, rfl⟩ |
+          ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) <;> simp_all;
+      all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]))
+
+lemma exists_eq_or_of_fvSubst_eq {w p q₁ q₂ : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = q₁ ^⋎ q₂) :
+    ∃ p₁ p₂, p = p₁ ^⋎ p₂ ∧ fvSubst L w p₁ = q₁ ∧ fvSubst L w p₂ = q₂ := by
+  cases_fvSubst hp
+
+lemma exists_eq_and_of_fvSubst_eq {w p q₁ q₂ : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = q₁ ^⋏ q₂) :
+    ∃ p₁ p₂, p = p₁ ^⋏ p₂ ∧ fvSubst L w p₁ = q₁ ∧ fvSubst L w p₂ = q₂ := by
+  cases_fvSubst hp
+
+lemma exists_eq_rel_of_fvSubst_eq {w p k R v : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = ^rel k R v) :
+    ∃ v', IsUTermVec L k v' ∧ p = ^rel k R v' ∧ termFvSubstVec L k w v' = v := by
+  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
+    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+  case inl =>
+    rw [fvSubst_rel hR hv, qqRel_inj] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    use v'
+  all_goals simp_all
+  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+
+lemma exists_eq_nrel_of_fvSubst_eq {w p k R v : V} (hp : IsUFormula L p)
+    (h : fvSubst L w p = ^nrel k R v) :
+    ∃ v', IsUTermVec L k v' ∧ p = ^nrel k R v' ∧ termFvSubstVec L k w v' = v := by
+  rcases hp.case with (⟨k', R', v', hR, hv, rfl⟩ | ⟨k', R', v', hR, hv, rfl⟩ | rfl | rfl |
+    ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, p₂, hp₁, hp₂, rfl⟩ | ⟨p₁, hp₁, rfl⟩ | ⟨p₁, hp₁, rfl⟩)
+  case inr.inl =>
+    rw [fvSubst_nrel hR hv, qqNRel_inj] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    use v'
+  all_goals simp_all
+  all_goals simp_all [qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
+
 end FvSubst
 
 /-! ## Substitution in derivations -/
@@ -1812,6 +1966,240 @@ lemma fvSubstImage_fvSubstImage_eq_self (hw : IsSemitermVec L (len w) 0 w)
   grind [mem_fvSubstImage_iff]
 
 end ShiftComposition
+
+section congr
+
+variable {n r t u w w' : V}
+
+/-- Substituting by `w'` agrees with substituting by `w` on a term coded by a number at most `u`
+whose substitution by `w` is closed, if it does so at each `^&x` with `x < u` sent by `w` to a
+closed term. -/
+lemma termFvSubst_eq_of_termShift_eq (hw : IsUTermVec L (len w) w)
+    (h : ∀ x < u, termShift L (termFvSubst L w ^&x) = termFvSubst L w ^&x →
+      termFvSubst L w' ^&x = termFvSubst L w ^&x)
+    {n t : V} (ht : IsSemiterm L n t) (htu : t ≤ u)
+    (hc : termShift L (termFvSubst L w t) = termFvSubst L w t) :
+    termFvSubst L w' t = termFvSubst L w t := by
+  revert htu hc
+  apply IsSemiterm.induction 𝚷 (P := fun t ↦ t ≤ u →
+      termShift L (termFvSubst L w t) = termFvSubst L w t → termFvSubst L w' t = termFvSubst L w t)
+    ?_ ?_ ?_ ?_ t ht
+  · definability
+  · intro z _ _
+    simp
+  · intro x hx hc
+    exact h x (lt_of_lt_of_le (by simp) hx) hc
+  · intro k f ts hf hts ih hle hc
+    have hts' := hw.termFvSubstVec hts.isUTerm
+    rw [termFvSubst_func hf hts.isUTerm, termShift_func hf hts'] at hc
+    have h' := (qqFunc_inj.mp hc).2.2
+    rw [termFvSubst_func hf hts.isUTerm, termFvSubst_func hf hts.isUTerm]
+    apply congrArg _ (nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termFvSubstVec hts.isUTerm hi, nth_termFvSubstVec hts.isUTerm hi]
+    apply ih i hi (le_of_lt <| lt_of_lt_of_le (nth_lt_qqFunc_of_lt (by rw [hts.lh]; exact hi)) hle)
+    simpa [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi] using congrArg (·.[i]) h'
+
+/-- Substituting by `w'` agrees with substituting by `w` on a formula coded by a number at most `u`
+whose substitution by `w` has no free variables, if it does so at each `^&x` with `x < u` sent by
+`w` to a closed term. -/
+lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
+    (h : ∀ x < u, termShift L (termFvSubst L w ^&x) = termFvSubst L w ^&x →
+      termFvSubst L w' ^&x = termFvSubst L w ^&x)
+    {n p : V} (hp : IsSemiformula L n p) (hpu : p ≤ u)
+    (hc : shift L (fvSubst L w p) = fvSubst L w p) : fvSubst L w' p = fvSubst L w p := by
+  revert hpu hc
+  apply IsSemiformula.pi1_structural_induction (P := fun _ p ↦ p ≤ u →
+      shift L (fvSubst L w p) = fvSubst L w p → fvSubst L w' p = fvSubst L w p)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
+  · definability
+  · intro n k R ts hR hts hle hc
+    have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
+    rw [fvSubst_rel hR hts.isUTerm, shift_rel hR hts'] at hc
+    have h' := (qqRel_inj _ _ _ _ _ _).mp hc |>.2.2
+    rw [fvSubst_rel hR hts.isUTerm, fvSubst_rel hR hts.isUTerm]
+    apply congrArg _ (nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termFvSubstVec hts.isUTerm hi, nth_termFvSubstVec hts.isUTerm hi]
+    apply termFvSubst_eq_of_termShift_eq hw.isUTerm h (hts.nth hi)
+      (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
+    simpa [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi] using congrArg (·.[i]) h'
+  · intro n k R ts hR hts hle hc
+    have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
+    rw [fvSubst_nrel hR hts.isUTerm, shift_nrel hR hts'] at hc
+    have h' := (qqNRel_inj _ _ _ _ _ _).mp hc |>.2.2
+    rw [fvSubst_nrel hR hts.isUTerm, fvSubst_nrel hR hts.isUTerm]
+    apply congrArg _ (nth_ext' k (by simp [hts.isUTerm]) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termFvSubstVec hts.isUTerm hi, nth_termFvSubstVec hts.isUTerm hi]
+    apply termFvSubst_eq_of_termShift_eq hw.isUTerm h (hts.nth hi)
+      (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
+    simpa [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi] using congrArg (·.[i]) h'
+  · intro n _ _
+    simp
+  · intro n _ _
+    simp
+  · intro n p q hp hq ihp ihq hle hc
+    have hw' := hw.weaken (zero_le (a := n))
+    rw [fvSubst_and hp.isUFormula hq.isUFormula,
+      shift_and (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula] at hc
+    obtain ⟨h₁, h₂⟩ : shift L (fvSubst L w p) = fvSubst L w p ∧
+        shift L (fvSubst L w q) = fvSubst L w q := by simpa using hc
+    rw [fvSubst_and hp.isUFormula hq.isUFormula, fvSubst_and hp.isUFormula hq.isUFormula,
+      ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₁,
+      ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₂]
+  · intro n p q hp hq ihp ihq hle hc
+    have hw' := hw.weaken (zero_le (a := n))
+    rw [fvSubst_or hp.isUFormula hq.isUFormula,
+      shift_or (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula] at hc
+    obtain ⟨h₁, h₂⟩ : shift L (fvSubst L w p) = fvSubst L w p ∧
+        shift L (fvSubst L w q) = fvSubst L w q := by simpa using hc
+    rw [fvSubst_or hp.isUFormula hq.isUFormula, fvSubst_or hp.isUFormula hq.isUFormula,
+      ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₁,
+      ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₂]
+  · intro n p hp ih hle hc
+    have hw' := hw.weaken (zero_le (a := n + 1))
+    rw [fvSubst_all hp.isUFormula, shift_all (hp.fvSubst hw').isUFormula] at hc
+    rw [fvSubst_all hp.isUFormula, fvSubst_all hp.isUFormula,
+      ih (le_of_lt <| lt_of_lt_of_le (by simp) hle) (by simpa using hc)]
+  · intro n p hp ih hle hc
+    have hw' := hw.weaken (zero_le (a := n + 1))
+    rw [fvSubst_exs hp.isUFormula, shift_exs (hp.fvSubst hw').isUFormula] at hc
+    rw [fvSubst_exs hp.isUFormula, fvSubst_exs hp.isUFormula,
+      ih (le_of_lt <| lt_of_lt_of_le (by simp) hle) (by simpa using hc)]
+
+lemma exists_vec_termFvSubst_fvar_succ (w u : V) :
+    ∃ v, len v = u ∧ ∀ x < u, v.[x] = termFvSubst L w ^&(x + 1) := by
+  obtain ⟨v, hvl, hv⟩ := sigmaOne_skolem_vec
+    (R := fun x y : V ↦ (x + 1 < len w ∧ y = w.[x + 1]) ∨ (len w ≤ x + 1 ∧ y = ^&(x + 1)))
+    (by definability) (l := u) (by
+      intro x _
+      rcases lt_or_ge (x + 1) (len w) with h | h
+      · exact ⟨_, Or.inl ⟨h, rfl⟩⟩
+      · exact ⟨_, Or.inr ⟨h, rfl⟩⟩)
+  use v, hvl
+  intro x hx
+  rcases hv x hx with ⟨h, e⟩ | ⟨h, e⟩
+  · simp [termFvSubst_fvar, h, e]
+  · simp [termFvSubst_fvar, not_lt.mpr h, e]
+
+lemma IsSemitermVec.termFvSubst_fvar_succ (hw : IsSemitermVec L (len w) 0 w) {v u : V}
+    (hvl : len v = u) (hv : ∀ x < u, v.[x] = termFvSubst L w ^&(x + 1)) :
+    IsSemitermVec L (len v) 0 v := by
+  apply IsSemitermVec.iff.mpr ⟨rfl, ?_⟩
+  intro x hx
+  rw [hv x (by rwa [← hvl]), termFvSubst_fvar]
+  split_ifs with h
+  · exact hw.nth h
+  · simp
+
+/-- Substituting `t ∷ w` after the shift of free variables is substituting `w`, on a formula whose
+substitution by `w` has no free variables. -/
+lemma fvSubst_adjoin_shift (hw : IsSemitermVec L (len w) 0 w) (hr : IsSemiformula L n r)
+    (hs : L.IsSemisentence n (fvSubst L w r)) : fvSubst L (t ∷ w) (shift L r) = fvSubst L w r := by
+  obtain ⟨v, hvl, hv⟩ := exists_vec_termFvSubst_fvar_succ (L := L) (t ∷ w) r
+  rw [fvSubst_shift (u := r) (v := v) (fun x hx ↦ ⟨by rwa [hvl], hv x hx⟩) hr le_rfl]
+  apply fvSubst_eq_of_shift_eq hw ?_ hr le_rfl hs.shift_eq
+  intro x hx hc
+  rw [termFvSubst_fvar w] at hc ⊢
+  split_ifs at hc ⊢ with h
+  · have hxv : x < len v := by rwa [hvl]
+    simp [termFvSubst_fvar, hxv, hv x hx, h]
+  · simp at hc
+
+/-- Substituting the tail of `w` is substituting `w` after the shift of free variables, on a
+formula whose substitution in this way has no free variables. -/
+lemma fvSubst_sndIdx (hw : IsSemitermVec L (len w) 0 w) (hr : IsSemiformula L n r)
+    (hs : L.IsSemisentence n (fvSubst L w (shift L r))) :
+    fvSubst L (sndIdx w) r = fvSubst L w (shift L r) := by
+  obtain ⟨v, hvl, hv⟩ := exists_vec_termFvSubst_fvar_succ (L := L) w r
+  rw [fvSubst_shift (u := r) (v := v) (fun x hx ↦ ⟨by rwa [hvl], hv x hx⟩) hr le_rfl] at hs ⊢
+  apply fvSubst_eq_of_shift_eq (hw.termFvSubst_fvar_succ hvl hv) ?_ hr le_rfl hs.shift_eq
+  intro x hx hc
+  have hxv : x < len v := by rwa [hvl]
+  simp only [termFvSubst_fvar v, hxv, ite_true, hv x hx, termFvSubst_fvar w] at hc ⊢
+  split_ifs at hc ⊢ with h
+  · rcases nil_or_adjoin w with rfl | ⟨y, w', rfl⟩
+    · simp at h
+    · have h' : x < len w' := by simpa using h
+      simp [termFvSubst_fvar, h']
+  · simp at hc
+
+/-- Substituting closed terms `w` in a term coded by a number at most `len w` gives a closed
+term. -/
+lemma termShift_termFvSubst_of_le (hw : IsUTermVec L (len w) w)
+    (hc : ∀ i < len w, termShift L w.[i] = w.[i]) (ht : IsSemiterm L n t) (htw : t ≤ len w) :
+    termShift L (termFvSubst L w t) = termFvSubst L w t := by
+  revert htw
+  apply IsSemiterm.induction 𝚷
+    (P := fun t ↦ t ≤ len w → termShift L (termFvSubst L w t) = termFvSubst L w t) ?_ ?_ ?_ ?_ t ht
+  · definability
+  · intro z _ _
+    simp
+  · intro x hx
+    have hxw : x < len w := lt_of_lt_of_le (by simp) hx
+    simp [termFvSubst_fvar, hxw, hc x hxw]
+  · intro k f ts hf hts ih hle
+    have hts' := hw.termFvSubstVec hts.isUTerm
+    rw [termFvSubst_func hf hts.isUTerm, termShift_func hf hts']
+    apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
+    exact ih i hi (le_of_lt <| lt_of_lt_of_le (nth_lt_qqFunc_of_lt (by rw [hts.lh]; exact hi)) hle)
+
+/-- Substituting closed terms `w` in a semiformula coded by a number at most `len w` gives a
+semisentence. -/
+lemma isSemisentence_fvSubst_of_le (hw : IsSemitermVec L (len w) 0 w)
+    (hc : ∀ i < len w, termShift L w.[i] = w.[i]) {p : V} (hp : IsSemiformula L n p)
+    (hpw : p ≤ len w) : L.IsSemisentence n (fvSubst L w p) := by
+  apply Language.IsSemisentence.of_shift_eq (hp.fvSubst (hw.weaken (zero_le (a := n))))
+  revert hpw
+  apply IsSemiformula.pi1_structural_induction
+    (P := fun _ p ↦ p ≤ len w → shift L (fvSubst L w p) = fvSubst L w p)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
+  · definability
+  · intro n k R ts hR hts hle
+    have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
+    rw [fvSubst_rel hR hts.isUTerm, shift_rel hR hts']
+    apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
+    exact termShift_termFvSubst_of_le hw.isUTerm hc (hts.nth hi)
+      (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
+  · intro n k R ts hR hts hle
+    have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
+    rw [fvSubst_nrel hR hts.isUTerm, shift_nrel hR hts']
+    apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
+    intro i hi
+    rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
+    exact termShift_termFvSubst_of_le hw.isUTerm hc (hts.nth hi)
+      (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
+  · intro n _
+    simp
+  · intro n _
+    simp
+  · intro n p q hp hq ihp ihq hle
+    have hw' := hw.weaken (zero_le (a := n))
+    rw [fvSubst_and hp.isUFormula hq.isUFormula,
+      shift_and (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula,
+      ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle),
+      ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+  · intro n p q hp hq ihp ihq hle
+    have hw' := hw.weaken (zero_le (a := n))
+    rw [fvSubst_or hp.isUFormula hq.isUFormula,
+      shift_or (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula,
+      ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle),
+      ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+  · intro n p hp ih hle
+    have hw' := hw.weaken (zero_le (a := n + 1))
+    rw [fvSubst_all hp.isUFormula, shift_all (hp.fvSubst hw').isUFormula,
+      ih (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+  · intro n p hp ih hle
+    have hw' := hw.weaken (zero_le (a := n + 1))
+    rw [fvSubst_exs hp.isUFormula, shift_exs (hp.fvSubst hw').isUFormula,
+      ih (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
+
+end congr
 
 /-- A coded closed term is fixed by every free-variable substitution. -/
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termFvSubst_eq_self {w n t : V}

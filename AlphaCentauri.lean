@@ -3,6 +3,11 @@ module  -- shake: keep-all --deprecated_module: ignore
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Correctness
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Embedding
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.EmbeddingCorrectness
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Composition
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
@@ -12,6 +17,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Assignment
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Normalization
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.AtomicIdentity
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
@@ -44,7 +51,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing
+public import AlphaCentauri.FirstOrder.Arithmetic.FastGrowing.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
@@ -105,6 +114,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OpenProblems.FiniteAxiomatizab
 public import AlphaCentauri.FirstOrder.Arithmetic.OpenProblems.Omega1Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
+public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square

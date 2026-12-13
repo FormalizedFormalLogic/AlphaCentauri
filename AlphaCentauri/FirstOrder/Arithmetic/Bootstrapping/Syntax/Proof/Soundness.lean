@@ -727,10 +727,9 @@ private lemma isSemiterm_bvar_one : IsSemiterm ℒₒᵣ (m + 2) (^#1 : V) :=
 private lemma isSemiterm_succ_bvar_zero : IsSemiterm ℒₒᵣ (m + 2) (^#0 ^+ numeral 1 : V) := by
   simp [Arithmetic.qqAdd]
 
-lemma IsInductionMatrix.isSemiformula_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
+lemma isSemiformula_prenexInductionMatrix (hZ : IsSemiformula ℒₒᵣ (m + 1) Z) :
     IsSemiformula ℒₒᵣ (m + 2) (prenexInductionMatrix m Z) := by
-  have hA {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) :=
-    isSemiformula_prenexInductionAtom h.isSemiformula ht
+  have hA {t : V} (ht : IsSemiterm ℒₒᵣ (m + 2) t) := isSemiformula_prenexInductionAtom hZ ht
   simp only [prenexInductionMatrix, IsSemiformula.or, IsSemiformula.and, IsSemiformula.neg_iff]
   exact ⟨hA (numeral_semiterm _ _), ⟨hA isSemiterm_bvar_zero, hA isSemiterm_succ_bvar_zero⟩,
     hA isSemiterm_bvar_one⟩
@@ -743,16 +742,105 @@ private lemma termShift_succ_bvar_zero :
     termShiftVec_cons₂ (by simp) (Arithmetic.numeral_uterm 1), termShift_bvar,
     Arithmetic.numeral_shift]
 
-lemma IsInductionMatrix.isSemisentence_prenexInductionMatrix (h : IsInductionMatrix n m Z) :
+lemma isSemisentence_prenexInductionMatrix (hZ : (ℒₒᵣ).IsSemisentence (m + 1) Z) :
     (ℒₒᵣ).IsSemisentence (m + 2) (prenexInductionMatrix m Z) := by
   simp only [prenexInductionMatrix, Language.IsSemisentence.or_iff, Language.IsSemisentence.and_iff,
     Language.IsSemisentence.neg_iff]
   have hA {t : V} (ht : (ℒₒᵣ).IsClosedSemiterm (m + 2) t) :=
-    isSemisentence_prenexInductionAtom h.1 ht
+    isSemisentence_prenexInductionAtom hZ ht
   exact ⟨hA (.numeral _ 0),
     ⟨hA (.of_termShift_eq isSemiterm_bvar_zero (termShift_bvar 0)),
       hA (.of_termShift_eq isSemiterm_succ_bvar_zero termShift_succ_bvar_zero)⟩,
     hA (.of_termShift_eq isSemiterm_bvar_one (termShift_bvar 1))⟩
+
+lemma neg_prenexInductionAxiom (hZ : IsSemiformula ℒₒᵣ (m + 1) Z) :
+    neg ℒₒᵣ (prenexInductionAxiom m Z) =
+      qqExss (^∃ ^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)) m := by
+  have hM := isSemiformula_prenexInductionMatrix hZ
+  rw [prenexInductionAxiom, neg_qqAlls (by simp [hM.isUFormula]),
+    neg_all (by simp [hM.isUFormula]), neg_ex hM.isUFormula]
+
+private lemma isSemitermVec_of_bvar_numeral {r v w : V} (hwl : len w = r + 1)
+    (hwb : ∀ i < r, w.[i] = ^#i) (hwr : w.[r] = numeral v) : IsSemitermVec ℒₒᵣ (r + 1) r w := by
+  apply IsSemitermVec.iff.mpr ⟨hwl, ?_⟩
+  intro i hi
+  rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hir | rfl
+  · simp [hwb i hir, hir]
+  · rw [hwr]
+    exact numeral_semiterm _ _
+
+private lemma isSemitermVec_qVec_qVec {r w : V} (hw : IsSemitermVec ℒₒᵣ (r + 1) r w) :
+    IsSemitermVec ℒₒᵣ (r + 1 + 2) (r + 2) (qVec ℒₒᵣ (qVec ℒₒᵣ w)) := by
+  have := hw.qVec.qVec
+  rwa [show r + 1 + 1 + 1 = r + 1 + 2 by rw [add_assoc (r + 1), one_add_one_eq_two],
+    show r + 1 + 1 = r + 2 by rw [add_assoc, one_add_one_eq_two]] at this
+
+private lemma subst_qVec_qVec_prenexInductionAtom_succ {r v w t : V}
+    (hZ : IsSemiformula ℒₒᵣ (r + 1 + 1) Z) (hwl : len w = r + 1) (hwb : ∀ i < r, w.[i] = ^#i)
+    (hwr : w.[r] = numeral v) (ht : IsSemiterm ℒₒᵣ 2 t) :
+    subst ℒₒᵣ (qVec ℒₒᵣ (qVec ℒₒᵣ w)) (prenexInductionAtom (r + 1) Z t) =
+      prenexInductionAtom r (subst ℒₒᵣ (qVec ℒₒᵣ w) Z) t := by
+  have hws := isSemitermVec_of_bvar_numeral hwl hwb hwr
+  have ht₁ : IsSemiterm ℒₒᵣ (r + 1 + 2) t :=
+    IsSemiterm.def.mpr ⟨ht.isUTerm, (IsSemiterm.def.mp ht).2.trans le_add_self⟩
+  have ht₂ : IsSemiterm ℒₒᵣ (r + 2) t :=
+    IsSemiterm.def.mpr ⟨ht.isUTerm, (IsSemiterm.def.mp ht).2.trans le_add_self⟩
+  have hv₁ := isSemitermVec_cons_bvarVec ht₁
+  have hv₂ := isSemitermVec_cons_bvarVec ht₂
+  have hq : IsSemitermVec ℒₒᵣ (r + 1 + 1) (r + 1) (qVec ℒₒᵣ w) := hws.qVec
+  have hqq := isSemitermVec_qVec_qVec hws
+  rw [prenexInductionAtom, prenexInductionAtom, substs_substs hZ hqq hv₁, substs_substs hZ hv₂ hq]
+  congr 1
+  apply nth_ext' (r + 1 + 1) (hqq.termSubstVec hv₁).lh (hv₂.termSubstVec hq).lh
+  intro i hi
+  rw [nth_termSubstVec hv₁.isUTerm hi, nth_termSubstVec hq.isUTerm hi]
+  rcases zero_or_succ i with rfl | ⟨k, rfl⟩
+  · rw [nth_qVec_zero, termSubst_bvar, nth_adjoin_zero, nth_adjoin_zero]
+    apply termSubst_eq_self ht
+    intro i hi
+    rcases zero_or_succ i with rfl | ⟨j, rfl⟩
+    · exact nth_qVec_zero _
+    · obtain rfl : j = 0 := by simpa [← one_add_one_eq_two] using hi
+      rw [zero_add, ← zero_add 1, nth_qVec_succ hq.isUTerm (by simp), nth_qVec_zero,
+        termBShift_bvar]
+  · have hk : k < r + 1 := by simpa using hi
+    have e₂ : (2 + k : V) = k + 1 + 1 := by rw [add_comm, add_assoc, one_add_one_eq_two]
+    rw [nth_adjoin_succ, nth_bvarVec 2 (r + 1) k hk, termSubst_bvar, e₂,
+      nth_qVec_succ hq.isUTerm (by simpa using hk), nth_qVec_succ hws.isUTerm hk]
+    rcases lt_or_eq_of_le (lt_succ_iff_le.mp hk) with hkr | rfl
+    · rw [hwb k hkr, termBShift_bvar, termBShift_bvar, termSubst_bvar, nth_adjoin_succ,
+        nth_bvarVec 2 r k hkr, e₂]
+    · rw [hwr, Arithmetic.numeral_bShift, Arithmetic.numeral_bShift,
+        Arithmetic.numeral_substs hv₂]
+
+/-- Instantiating the outermost parameter of `Z` by the numeral `v`, for the vector
+`w = (#0, …, #(r - 1), v)`. -/
+lemma subst_qVec_qVec_prenexInductionMatrix {r v w : V} (hZ : IsSemiformula ℒₒᵣ (r + 1 + 1) Z)
+    (hwl : len w = r + 1) (hwb : ∀ i < r, w.[i] = ^#i) (hwr : w.[r] = numeral v) :
+    subst ℒₒᵣ (qVec ℒₒᵣ (qVec ℒₒᵣ w)) (prenexInductionMatrix (r + 1) Z) =
+      prenexInductionMatrix r (subst ℒₒᵣ (qVec ℒₒᵣ w) Z) := by
+  have hqq := isSemitermVec_qVec_qVec (isSemitermVec_of_bvar_numeral hwl hwb hwr)
+  have hA {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) :=
+    isSemiformula_prenexInductionAtom hZ (IsSemiterm.def.mpr
+      ⟨ht.isUTerm, (IsSemiterm.def.mp ht).2.trans (le_add_self : (2 : V) ≤ r + 1 + 2)⟩)
+  have h₀ : IsSemiterm ℒₒᵣ 2 (numeral 0 : V) := numeral_semiterm _ _
+  have h₁ : IsSemiterm ℒₒᵣ 2 (^#0 : V) := by simp
+  have h₂ : IsSemiterm ℒₒᵣ 2 (^#0 ^+ numeral 1 : V) := by simp [Arithmetic.qqAdd]
+  have h₃ : IsSemiterm ℒₒᵣ 2 (^#1 : V) := IsSemiterm.bvar.mpr one_lt_two
+  have h₁₂ := IsSemiformula.and.mpr ⟨hA h₁, (hA h₂).neg⟩
+  have e {t : V} (ht : IsSemiterm ℒₒᵣ 2 t) :=
+    subst_qVec_qVec_prenexInductionAtom_succ hZ hwl hwb hwr ht
+  rw [prenexInductionMatrix, prenexInductionMatrix,
+    substs_or (hA h₀).neg.isUFormula (IsSemiformula.or.mpr ⟨h₁₂, hA h₃⟩).isUFormula,
+    substs_or h₁₂.isUFormula (hA h₃).isUFormula,
+    substs_and (hA h₁).isUFormula (hA h₂).neg.isUFormula, substs_neg (hA h₀) hqq,
+    substs_neg (hA h₂) hqq, e h₀, e h₁, e h₂, e h₃]
+
+lemma subst_prenexInductionAtom_zero {k t w : V} (hZ : IsSemiformula ℒₒᵣ 1 Z)
+    (hw : IsSemitermVec ℒₒᵣ 2 k w) (ht : IsSemiterm ℒₒᵣ 2 t) :
+    subst ℒₒᵣ w (prenexInductionAtom 0 Z t) = substs1 ℒₒᵣ (termSubst ℒₒᵣ w t) Z := by
+  rw [prenexInductionAtom, bvarVec_zero, substs_substs hZ hw (by simp [ht]),
+    termSubstVec_cons₁ ht.isUTerm, substs1]
 
 private lemma coe_substCode_zero :
     ((substCode (‘0’ : ArithmeticSemiterm ℕ 0) : ℕ) : V) =
@@ -877,7 +965,7 @@ private lemma prenexIndFormula_val {n : ℕ} (h : IsInductionMatrix n m Z)
     Nat.cast_one]
   have hv : IsSemitermVec ℒₒᵣ (m + 2) 2 (qVec ℒₒᵣ (qVec ℒₒᵣ (fvarVec m))) := by
     simpa [add_assoc, one_add_one_eq_two] using (isSemitermVec_fvarVec (L := ℒₒᵣ) m 0).qVec.qVec
-  have hB := h.isSemiformula_prenexInductionMatrix
+  have hB := isSemiformula_prenexInductionMatrix h.isSemiformula
   have h₀ := isSemiformula_prenexInductionAtom h.isSemiformula (numeral_semiterm _ 0)
   have h₁ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_bvar_zero
   have h₂ := isSemiformula_prenexInductionAtom h.isSemiformula isSemiterm_succ_bvar_zero
@@ -904,7 +992,7 @@ private lemma derivable_neg_prenexInductionAxiom {n : ℕ} {m b K Z : V}
     Derivable (∅ : Theory ℒₒᵣ)
       (insert (neg ℒₒᵣ (prenexInductionAxiom m Z)) ({qqAlls b m} : V)) := by
   have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
-    simpa [add_assoc, one_add_one_eq_two] using hM.isSemisentence_prenexInductionMatrix
+    simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix hM.1
   let Kt : Semiformula V ℒₒᵣ 1 := ⟨K, by simpa using hKs⟩
   have d := derivable_prenexIndFormula Kt
   rw [prenexIndFormula_val Kt hM hZK.symm, ← indBodyVal_val Kt, ← hsub] at d
@@ -1064,7 +1152,7 @@ private lemma readableTruth_subst_neg_prenexInductionMatrix_iff {θ a b w' : V}
     termVal_termSubst hu ht
   have hr : IsReadable k 3 (subst ℒₒᵣ (a ∷ b ∷ w') (neg ℒₒᵣ (prenexInductionMatrix m Z))) :=
     .of_isCombination <| (h.isCombination_neg_prenexInductionMatrix hn).subst hu
-      h.isSemiformula_prenexInductionMatrix.neg
+      (isSemiformula_prenexInductionMatrix h.isSemiformula).neg
   rw [subst_neg_prenexInductionMatrix h hu] at hr ⊢
   obtain ⟨e₀, e₁, e₂⟩ := termVal_prenexInductionTerms hu
   rw [ReadableTruth.and_or_neg_iff (hA (numeral_semiterm _ 0)).isUFormula
@@ -1085,7 +1173,7 @@ private lemma readableTruth_subst_all_neg_prenexInductionMatrix_iff {θ w₀ w' 
   have hw : IsSemitermVec ℒₒᵣ (m + 1) 0 (w₀ ∷ w') := IsSemitermVec.cons_iff.mpr ⟨hw₀, hw'⟩
   have hB : IsSemiformula ℒₒᵣ (m + 1 + 1) (neg ℒₒᵣ (prenexInductionMatrix m Z)) := by
     rw [add_assoc, one_add_one_eq_two]
-    exact h.isSemiformula_prenexInductionMatrix.neg
+    exact (isSemiformula_prenexInductionMatrix h.isSemiformula).neg
   have hR : IsReadable k 3
       (^∀ subst ℒₒᵣ (qVec ℒₒᵣ (w₀ ∷ w')) (neg ℒₒᵣ (prenexInductionMatrix m Z))) := by
     rw [← substs_all hB.isUFormula]
@@ -1124,13 +1212,13 @@ existential quantifiers over a closed matrix in `IsReadable k 3` all of whose in
 theorem IsInductionMatrix.isFalseBlock_neg_prenexInductionAxiom [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1)]
     (h : IsInductionMatrix n m Z) (hn : n ≤ k) :
     IsFalseBlock k 3 (neg ℒₒᵣ (prenexInductionAxiom m Z)) := by
-  have hB := h.isSemiformula_prenexInductionMatrix
+  have hB := isSemiformula_prenexInductionMatrix h.isSemiformula
   have e : neg ℒₒᵣ (prenexInductionAxiom m Z) =
       qqExss (^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)) (m + 1) := by
     rw [prenexInductionAxiom, neg_qqAlls (IsUFormula.all.mpr (IsUFormula.ex.mpr hB.isUFormula)),
       neg_all (IsUFormula.ex.mpr hB.isUFormula), neg_ex hB.isUFormula, qqExss_succ']
   have hs : (ℒₒᵣ).IsSemisentence (m + 1) (^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)) := by
-    simpa [add_assoc, one_add_one_eq_two] using h.isSemisentence_prenexInductionMatrix
+    simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix h.1
   use m + 1, ^∀ neg ℒₒᵣ (prenexInductionMatrix m Z)
   exact ⟨e, hs, fun p ↦ by simp [qqAll, qqExs], h.isReadable_all_neg_prenexInductionMatrix hn,
     fun _ hw ↦ h.not_readableTruth_subst hn hw⟩
@@ -1145,6 +1233,10 @@ lemma mem_peanoMinus_Δ₁Class_iff (p : V) :
   rw [satisfies_ofList_ch]
   simp
 
+lemma neg_quote_allClosure {m : ℕ} (θ : ArithmeticSemisentence m) :
+    neg ℒₒᵣ (⌜∀¹* θ⌝ : V) = qqExss (⌜∼θ⌝ : V) (m : V) := by
+  rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
+
 /-- The negation of the code of a universal closure of a `𝚫ᴬ₀` formula that is true in `V`
 is a block of existential quantifiers whose instances are all false. -/
 private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSemisentence m}
@@ -1152,8 +1244,6 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     (hσ : V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence)) :
     IsFalseBlock k D (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
   have hb : IsBounded (⌜∼θ⌝ : V) := (isBounded_quote_iff _).mpr hθ.neg
-  have e : neg ℒₒᵣ (⌜∀¹* θ⌝ : V) = qqExss ⌜∼θ⌝ (m : V) := by
-    rw [quote_allClosure_sentence, neg_qqAlls (Sentence.quote_isUFormula θ), quote_neg_sentence]
   have hT : ∀ w : V, IsSemitermVec ℒₒᵣ (m : V) 0 w → ¬ReadableTruth k D (subst ℒₒᵣ w ⌜∼θ⌝) := by
     intro w hw
     have := ReadableTruth.subst_quote_iff (V := V) (k := k) (D := D) (Γ := 𝚺) (s := 0)
@@ -1165,7 +1255,7 @@ private lemma isFalseBlock_neg_quote_allClosure {k D m : ℕ} {θ : ArithmeticSe
     rw [models_iff, Semiformula.eval_allClosure] at hσ
     simpa using hσ _
   use m, ⌜∼θ⌝
-  exact ⟨e, .quote _, quote_neg_ne_exs hn,
+  exact ⟨neg_quote_allClosure θ, .quote _, quote_neg_ne_exs hn,
     .of_isPrenexAtom (IsPrenexAtMost.of_isBounded hb).isPrenexAtom, hT⟩
 
 private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} (h : σ ∈ 𝗣𝗔⁻) :
@@ -1193,6 +1283,21 @@ private lemma exists_allClosure_closure_of_peanoMinus {σ : ArithmeticSentence} 
        simp [Semiformula.Operator.operator, Semiformula.Operator.Eq.eq,
          Semiformula.Operator.LT.lt, Semiformula.Operator.LE.sentence_eq])
     | (intro ψ h; cases h)
+
+/-- The axioms of `𝗣𝗔⁻` are universal closures of `𝚫ᴬ₀` formulas with boundedly many variables. -/
+lemma exists_bound_allClosure_closure_of_peanoMinus :
+    ∃ N : ℕ, ∀ σ ∈ 𝗣𝗔⁻, ∃ m ≤ N, ∃ θ : ArithmeticSemisentence m,
+      σ = ∀¹* θ ∧ ℬ[<, ℒₒᵣ].Closure θ := by
+  classical
+  let f : ArithmeticSentence → ℕ := fun σ ↦
+    if h : σ ∈ 𝗣𝗔⁻ then (exists_allClosure_closure_of_peanoMinus h).choose else 0
+  obtain ⟨N, hN⟩ := (PeanoMinus.finite.image f).bddAbove
+  use N
+  intro σ hσ
+  have hf : f σ = (exists_allClosure_closure_of_peanoMinus hσ).choose :=
+    dite_eq_left hσ
+  obtain ⟨θ, e, hθ, -⟩ := (exists_allClosure_closure_of_peanoMinus hσ).choose_spec
+  exact ⟨_, hf ▸ hN (Set.mem_image_of_mem f hσ), θ, e, hθ⟩
 
 lemma isFalseBlock_neg_of_mem_peanoMinus_Δ₁Class {p : V}
     (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class) (k D : ℕ) : IsFalseBlock k D (neg ℒₒᵣ p) := by
@@ -1283,6 +1388,17 @@ theorem exists_isAxiomReplacement {n : ℕ} {p : V} (hp : p ∈ (𝗜𝚺n).Δ�
   · obtain ⟨m, hm, Z, hZ, hM, hd⟩ := exists_derivable_prenexInductionAxiom h
     exact ⟨_, hd, Or.inr ⟨m, hm, Z, hZ, hM, rfl⟩⟩
 
+lemma IsAxiomReplacement.isSentence_neg {n : ℕ} {p q : V} (h : IsAxiomReplacement n p q) :
+    (ℒₒᵣ).IsSentence (neg ℒₒᵣ q) := by
+  apply Language.IsSemisentence.neg_iff.mpr
+  rcases h.2 with ⟨hp, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩
+  · obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff _).mp hp
+    exact Language.IsSentence.quote σ
+  · have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
+      simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix hM.1
+    apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simpa using hq.1))
+    rw [shift_qqAlls hq.1.isUFormula, hq.shift_eq]
+
 theorem IsAxiomReplacement.isFalseBlock {n k : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1)] (hn : n ≤ k)
     {p q : V} (h : IsAxiomReplacement n p q) : IsFalseBlock k 3 (neg ℒₒᵣ q) := by
   rcases h.2 with ⟨hp, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩
@@ -1346,6 +1462,68 @@ lemma admitsFalseBlockReplacement_ElementaryArithmetic [V↓[ℒₒᵣ] ⊧* �
 
 end AxiomReplacement
 
+section ReplacementSet
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {T : ArithmeticTheory} [T.Δ₁] {R : V → V → Prop}
+
+/-- Given a `𝚺ᴬ₁` relation `R` assigning to every axiom of the internal `T` a replacement whose
+negation is a sentence, below any code `d` there is a set of such negations, closed under the shift,
+that contains the negation of a replacement of each axiom of `T` below `d`. -/
+lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R) (hex : ∀ p ∈ T.Δ₁Class, ∃ q, R p q)
+    (hsen : ∀ p q, R p q → (ℒₒᵣ).IsSentence (neg ℒₒᵣ q)) (d : V) :
+    ∃ a : V, IsFormulaSet ℒₒᵣ a ∧ setShift ℒₒᵣ a = a ∧ (∀ e ∈ a, ∃ p q, R p q ∧ e = neg ℒₒᵣ q) ∧
+      ∀ p ≤ d, p ∈ T.Δ₁Class → ∃ q, R p q ∧ neg ℒₒᵣ q ∈ a := by
+  obtain ⟨s, hs, hsP⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun p : V ↦ p ∈ T.Δ₁Class)
+    (by definability) (d + 1)
+  obtain ⟨F, hF, rfl, hFR⟩ := sigmaOne_skolem
+    (R := fun x y : V ↦ ∃ q, y = neg ℒₒᵣ q ∧ R x q) (by definability) (s := s) fun x hx ↦ by
+      obtain ⟨q, hq⟩ := hex x <|
+        (hsP x (exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hx) hs))).mp hx
+      exact ⟨_, q, rfl, hq⟩
+  have hmem : ∀ e ∈ range F, ∃ p q, R p q ∧ e = neg ℒₒᵣ q := by
+    intro e he
+    obtain ⟨x, hx⟩ := mem_range_iff.mp he
+    obtain ⟨q, rfl, hq⟩ := hFR x e hx
+    exact ⟨x, q, hq, rfl⟩
+  have hs' : ∀ e ∈ range F, (ℒₒᵣ).IsSentence e := by
+    intro e he
+    obtain ⟨p, q, hq, rfl⟩ := hmem e he
+    exact hsen p q hq
+  use range F
+  and_intros
+  · intro e he
+    exact (hs' e he).isSemiformula
+  · apply mem_ext
+    intro y
+    rw [mem_setShift_iff]
+    exact ⟨fun ⟨x, hx, hy⟩ ↦ by rwa [hy, (hs' x hx).shift_eq], fun hy ↦
+      ⟨y, hy, ((hs' y hy).shift_eq).symm⟩⟩
+  · exact hmem
+  · intro p hp hpT
+    obtain ⟨y, hy⟩ := mem_domain_iff.mp ((hsP p (lt_succ_iff_le.mpr hp)).mpr hpT)
+    obtain ⟨q, rfl, hq⟩ := hFR p y hy
+    exact ⟨q, hq, mem_range_iff.mpr ⟨p, hy⟩⟩
+
+/-- A derivation `d` from the internal `𝗜𝚺 n` yields a cut-free derivation in pure
+logic of its end-sequent together with the negations of finitely many replacements of axioms.
+- [HP98, Section I.4(a)] -/
+theorem Derivation.exists_cutFreeDerivable_ISigma {n : ℕ} {d : V} (hd : Derivation 𝗜𝚺n d) :
+    ∃ a : V, (∀ e ∈ a, ∃ p q, IsAxiomReplacement n p q ∧ e = neg ℒₒᵣ q) ∧
+      CutFreeDerivable (∅ : Theory ℒₒᵣ) (fstIdx d ∪ a) := by
+  obtain ⟨a, ha, hsa, hmem, hax⟩ := exists_replacementSet (T := 𝗜𝚺n) inferInstance
+    (fun _ hp ↦ exists_isAxiomReplacement hp) (fun _ _ h ↦ h.isSentence_neg) d
+  use a
+  and_intros
+  · exact hmem
+  · apply Derivable.cutFree
+    apply Derivation.derivable_union_of_replacement ha hsa _ hd
+    intro p hp hpT
+    obtain ⟨q, hq, hqa⟩ := hax p hp hpT
+    exact ⟨q, hqa, hq.1⟩
+
+end ReplacementSet
+
 section LocalReflection
 
 variable {k n : ℕ} {T : ArithmeticTheory} [T.Δ₁]
@@ -1357,37 +1535,18 @@ private lemma exists_falseBlock_set (hT : AdmitsFalseBlockReplacement T V k) (d 
       ∀ p ≤ d, p ∈ T.Δ₁Class →
         ∃ q, neg ℒₒᵣ q ∈ a ∧ Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ q) ({p} : V)) := by
   obtain ⟨R, hRdef, hRex, hR⟩ := hT
-  obtain ⟨s, hs, hsP⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun p : V ↦ p ∈ T.Δ₁Class)
-    (by definability) (d + 1)
-  have hsd : ∀ x ∈ s, x ≤ d ∧ x ∈ T.Δ₁Class := by
-    intro x hx
-    have hx' : x < d + 1 := exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hx) hs)
-    exact ⟨lt_succ_iff_le.mp hx', (hsP x hx').mp hx⟩
-  obtain ⟨F, hF, rfl, hFR⟩ := sigmaOne_skolem
-    (R := fun x y : V ↦ ∃ q, y = neg ℒₒᵣ q ∧ R x q) (by definability)
-    (s := s) fun x hx ↦ by
-      obtain ⟨q, hq⟩ := hRex x (hsd x hx).2
-      exact ⟨_, q, rfl, hq⟩
-  have hmem : ∀ e ∈ range F, IsFalseBlock k 3 e := by
-    intro e he
-    obtain ⟨x, hx⟩ := mem_range_iff.mp he
-    obtain ⟨q, rfl, hq⟩ := hFR x e hx
-    exact (hR x q hq).2
-  use range F
+  obtain ⟨a, ha, hsa, hmem, hax⟩ :=
+    exists_replacementSet hRdef hRex (fun p q h ↦ (hR p q h).2.isSentence) d
+  use a
   and_intros
+  · exact ha
+  · exact hsa
   · intro e he
-    exact (hmem e he).isFormula
-  · apply mem_ext
-    intro y
-    rw [mem_setShift_iff]
-    exact ⟨fun ⟨x, hx, hy⟩ ↦ by rwa [hy, (hmem x hx).isSentence.shift_eq], fun hy ↦
-      ⟨y, hy, ((hmem y hy).isSentence.shift_eq).symm⟩⟩
-  · exact hmem
+    obtain ⟨p, q, hq, rfl⟩ := hmem e he
+    exact (hR p q hq).2
   · intro p hp hpT
-    obtain ⟨y, hy⟩ := mem_domain_iff.mp ((hsP p (lt_succ_iff_le.mpr hp)).mpr hpT)
-    obtain ⟨q, rfl, hq⟩ := hFR p y hy
-    use q
-    exact ⟨mem_range_iff.mpr ⟨p, hy⟩, (hR p q hq).1⟩
+    obtain ⟨q, hq, hqa⟩ := hax p hp hpT
+    exact ⟨q, hqa, (hR p q hq).1⟩
 
 /-- In a model of `𝗜𝚺⁺(k + 1)`, a prenex `𝚷ᴬ_[k + 3]` formula holds of
 `v` if the internal `T`, each of whose axioms has a replacement by a false block, proves its

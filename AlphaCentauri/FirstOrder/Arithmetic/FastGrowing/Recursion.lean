@@ -13,17 +13,15 @@ along step-downs.
 
 @[expose] public section
 
-namespace FFL.FirstOrder.Arithmetic
+namespace FFL.FirstOrder.Arithmetic.OrdinalNotation
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-! ## Recursion equations -/
-
-namespace OrdinalNotation
-
 variable {s r e x y α k : V}
+
+/-! ## Recursion equations -/
 
 namespace FastGrowing
 
@@ -684,6 +682,4 @@ lemma FastGrowing.threePow_lt (hα : NF α) (h : Lt (oadd 0 1 0) α) (hk : 1 ≤
     _ ≤ Z := hXZ
     _ ≤ K := hZK
 
-end OrdinalNotation
-
-end FFL.FirstOrder.Arithmetic
+end FFL.FirstOrder.Arithmetic.OrdinalNotation

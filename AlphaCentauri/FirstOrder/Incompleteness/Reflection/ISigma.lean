@@ -133,18 +133,18 @@ theorem ISigma_union_localReflection_weakerThan_Peano (n : ℕ) :
 /-- For `1 ≤ n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with any `𝚷ᴬ₁` sentence true in
 `ℕ`.
 - [Bek05, Proposition 2.16] -/
-lemma not_ISigma_weakerThan_insert_ISigma {π : ArithmeticSentence} (hn : 1 ≤ n) (hnm : n < m)
-    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) (hπℕ : ℕ↓[ℒₒᵣ] ⊧ π) : ¬𝗜𝚺 m ⪯ insert π (𝗜𝚺 n) := by
+lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hn : 1 ≤ n) (hnm : n < m)
+    (hπ : ℕ↓[ℒₒᵣ] ⊧ π.val) : ¬𝗜𝚺 m ⪯ insert π.val (𝗜𝚺 n) := by
   intro h
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le hn
-  have hR : insert π (𝗜𝚺 n) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) :=
+  have hR : insert π.val (𝗜𝚺 n) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 n) :=
     provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset (Set.subset_insert _ _))
       (by omega : 1 < n + 3) fun hσ ↦
         ((ISigma_weakerThan_of_le hnm).trans h).pbl (ISigma.provable_localReflectionOn_Pi le_rfl hσ)
-  apply (inconsistent_of_provable_localReflectionOn_insert hπ hR).not_con
+  apply (inconsistent_of_provable_localReflectionOn_insert π.pi_prop hR).not_con
   apply Theory.consistent_of_satisfiable
   use ℕ↓[ℒₒᵣ]
-  exact Semantics.ModelsSet.insert_iff.mpr ⟨hπℕ, inferInstance⟩
+  exact Semantics.ModelsSet.insert_iff.mpr ⟨hπ, inferInstance⟩
 
 /-- For `n < m` and `2 ≤ m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with its local reflection
 principle.
@@ -154,20 +154,20 @@ lemma not_ISigma_weakerThan_ISigma_union_localReflection (hm : 2 ≤ m) (hnm : n
   intro h
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   have e := (ISigma.finiteAxiomatizableBy k).equiv_singleton
-  obtain ⟨π, hπ, hπℕ, hA⟩ := exists_true_Pi1_of_provable_union_localReflection <|
+  obtain ⟨π, hπ, hA⟩ := exists_true_Pi1_of_provable_union_localReflection <|
     h.pbl <| e.symm.le.pbl <| by_axm <| Set.mem_singleton _
-  have hle : 𝗜𝚺 (k + 1) ⪯ insert π (𝗜𝚺 n) := e.le.trans <| WeakerThan.ofAxm! <| by
+  have hle : 𝗜𝚺 (k + 1) ⪯ insert π.val (𝗜𝚺 n) := e.le.trans <| WeakerThan.ofAxm! <| by
     rintro _ rfl
     exact hA
   rcases n with _ | n
-  · apply not_ISigma_weakerThan_insert_ISigma le_rfl (by omega : 1 < k + 1) hπ hπℕ
+  · apply not_ISigma_weakerThan_insert_ISigma le_rfl (by omega : 1 < k + 1) hπ
     apply hle.trans
     apply WeakerThan.ofAxm!
     rintro σ (rfl | hσ)
     · exact by_axm <| Set.mem_insert _ _
     · exact (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl <|
         (ISigma_weakerThan_of_le zero_le_one).pbl (by_axm hσ)
-  · exact not_ISigma_weakerThan_insert_ISigma (by omega) hnm hπ hπℕ hle
+  · exact not_ISigma_weakerThan_insert_ISigma (by omega) hnm hπ hle
 
 /-- For `1 ≤ n`, `𝗜𝚺 (n + 1)` is not contained in `𝗜𝚺 n` together with its local reflection
 principle.

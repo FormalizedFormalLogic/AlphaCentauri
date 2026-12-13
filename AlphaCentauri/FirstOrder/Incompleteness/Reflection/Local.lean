@@ -24,16 +24,17 @@ variable {T : ArithmeticTheory} [T.Δ₁]
 - [Lin97, §4, p. 53] -/
 theorem exists_true_Pi1_of_provable_union_localReflection {φ : ArithmeticSentence}
     (h : T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢ φ) :
-    ∃ π, ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π ∧ ℕ↓[ℒₒᵣ] ⊧ π ∧ insert π T ⊢ φ := by
+    ∃ π : 𝚷ᴬ₁.Sentence, ℕ↓[ℒₒᵣ] ⊧ π.val ∧ insert π.val T ⊢ φ := by
   classical
   obtain ⟨⟨s, hs⟩, hsφ⟩ := Theory.compact_add_right h
   obtain ⟨t, -, rfl⟩ := Finset.subset_set_image_iff.mp hs
   let D := ⩖ σ ∈ t.filter (T ⊬ ·), T.standardProvability σ
-  use ∼D
+  use .mkPi (∼D) (by simp [D, standardProvability_def])
   and_intros
-  · simp [D, standardProvability_def]
-  · simp [D, models_standardProvability_iff]
-  · apply (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl hsφ ⨀ _
+  · change ℕ↓[ℒₒᵣ] ⊧ ∼D
+    simp [D, models_standardProvability_iff]
+  · change insert (∼D) T ⊢ φ
+    apply (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl hsφ ⨀ _
     apply FConj_iff_forall_provable.mpr
     intro ψ hψ
     obtain ⟨σ, hσ, rfl⟩ := Finset.mem_image.mp hψ

@@ -2103,6 +2103,10 @@ variable {L}
 lemma isSemiformula_iff : IsSemiformula L n p ↔ IsUFormula L p ∧ bv L p ≤ n :=
   ⟨fun h ↦ ⟨h.isUFormula, h.bv_le⟩, by rintro ⟨hp, h⟩; exact ⟨hp, h⟩⟩
 
+lemma IsSemiformula.weaken {m : V} (hp : IsSemiformula L n p) (hnm : n ≤ m) :
+    IsSemiformula L m p :=
+  ⟨hp.isUFormula, le_trans hp.bv_le hnm⟩
+
 lemma isSemiformula_locallyDelta0 : LocallyDelta0Rel (IsSemiformula (V := V) L) := by
   have h : LocallyDelta0 fun w : Fin 2 → V ↦ IsUFormula L (w 1) ∧ bv L (w 1) ≤ w 0 :=
     (isUFormula_locallyDelta0.pred_comp (LocallyDelta0Function.var 1)).and

@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.PeanoMinus
-/-! # Formalized completeness for bounded formulas in models of `𝗘𝗔` -/
+/-! # Formalized completeness for bounded formulas and provability along cuts in models of `𝗘𝗔` -/
 
 @[expose] public section
 
@@ -306,6 +306,67 @@ theorem bounded_complete (θ : ℬ[<, ℒₒᵣ].Semisentence k) :
     exact ball_complete t φ ih
   · intro n t φ _ ih
     exact bex_complete t φ ih
+
+private lemma substs1_eq_self {t β : V} (ht : IsSemiterm ℒₒᵣ 0 t) (hβ : IsFormula ℒₒᵣ β) :
+    substs1 ℒₒᵣ t β = β := by
+  have e : subst ℒₒᵣ 0 β = β := subst_eq_self (by simpa using hβ) (by simp) (by simp)
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[t] : V) := by simp [ht]
+  have hv : IsSemitermVec ℒₒᵣ 0 1 (0 : V) := by simp
+  calc substs1 ℒₒᵣ t β = subst ℒₒᵣ ?[t] (subst ℒₒᵣ 0 β) := by rw [e]; rfl
+    _ = β := by rw [substs_substs (by simpa using hβ) hw hv, termSubstVec_nil, e]
+
+private lemma substs1_numeral_imp_substs1_succ {j y : V} (hj : IsSemiformula ℒₒᵣ 1 j)
+    (hy : 0 < y) :
+    substs1 ℒₒᵣ (numeral y) (imp ℒₒᵣ j (substs1 ℒₒᵣ (^#0 ^+ 𝟏 : V) j)) =
+      imp ℒₒᵣ (substs1 ℒₒᵣ (numeral y) j) (substs1 ℒₒᵣ (numeral (y + 1)) j) := by
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral y] : V) := by simp [numeral_semiterm]
+  have ht : IsSemiterm ℒₒᵣ 1 (^#0 ^+ 𝟏 : V) := by simp [qqAdd, qqOne_eq_qqFunc]
+  have hv : IsSemitermVec ℒₒᵣ 1 1 (?[(^#0 ^+ 𝟏 : V)] : V) := by simp [ht]
+  have h₁ : termSubst ℒₒᵣ (?[numeral y] : V) 𝟏 = 𝟏 := by simpa using numeral_substs hw 1
+  rw [substs1, subst_imp hj (hj.substs1 ht) hw, substs1, substs1, substs_substs hj hw hv,
+    termSubstVec_cons₁ ht.isUTerm, termSubst_qqAdd (by simp) (by simpa using numeral_uterm (1 : V)),
+    h₁, numeral_succ_pos hy]
+  simp [substs1]
+
+/-- If `T` proves that the formula `j` with one free variable holds at `0` and `1` and is closed
+under successor, and that `j` and the instance of `θ` by `p⃗` together imply the sentence `β`, then
+`β` is internally provable in `T` whenever `θ` holds at `(x, p⃗)`. -/
+theorem provable_of_cut (θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (p : Fin k → V) {j β x : V}
+    (hj : IsSemiformula ℒₒᵣ 1 j) (hβ : IsFormula ℒₒᵣ β)
+    (h₀ : Provable T (substs1 ℒₒᵣ (𝟎 : V) j)) (h₁ : Provable T (substs1 ℒₒᵣ (𝟏 : V) j))
+    (hs : Provable T (^∀ imp ℒₒᵣ j (substs1 ℒₒᵣ (^#0 ^+ 𝟏 : V) j)))
+    (hθβ : Provable T (^∀ imp ℒₒᵣ j (imp ℒₒᵣ
+      (subst ℒₒᵣ (qVec ℒₒᵣ (matrixToVec fun i ↦ numeral (p i))) ((⌜θ.val⌝ : ℕ) : V)) β)))
+    (hθ : θ.val.Evalb (x :> p)) : Provable T β := by
+  set A : V → V := fun y ↦ substs1 ℒₒᵣ (numeral y) j
+  have hAf (y : V) : IsFormula ℒₒᵣ (A y) := hj.substs1 (numeral_semiterm 0 y)
+  -- `j` holds provably at the numeral of `x`.
+  have hjx : Provable T (A x) := by
+    rcases zero_or_succ x with (rfl | ⟨y, rfl⟩)
+    · simpa [A, numeral_zero] using h₀
+    obtain ⟨e, he⟩ := hs
+    obtain ⟨d, hd⟩ := h₁
+    have ht : IsSemiterm ℒₒᵣ 1 (^#0 ^+ 𝟏 : V) := by simp [qqAdd, qqOne_eq_qqFunc]
+    apply provable_succ_of_derivationOf_all (A := A)
+      ((substs1_locallyDelta0 (L := ℒₒᵣ)).comp₂ (numeral_locallyDelta0.comp₁ (.var 0)) (.const j))
+      (by simp [hj, hj.substs1 ht]) hAf he (by simpa [A, numeral_one, Proof] using hd)
+    intro y hy
+    exact substs1_numeral_imp_substs1_succ hj hy
+  -- The instance of `θ` at `(x, p⃗)` is provable.
+  have hθx := (bounded_complete (T := T) θ).provable hθ
+  have hθ' := isFormula_substNumerals_natCast_quote (V := V) θ.val (x :> p)
+  -- Specialize `∀ y, j(y) → θ(y, p⃗) → β` at the numeral of `x`.
+  obtain ⟨d, hd⟩ := hθβ
+  obtain ⟨d₁, hd₁⟩ := hjx
+  obtain ⟨d₂, hd₂⟩ := hθx
+  have hq := isSemiformula_subst_qVec_numerals (V := V) θ.val p
+  have hβ₁ : IsSemiformula ℒₒᵣ 1 β := hβ.weaken (by simp)
+  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral x] : V) := by simp [numeral_semiterm]
+  have hspec := derivationOf_specializeCode (by simp [hj, hq, hβ₁]) (numeral_semiterm 0 x) hd
+  rw [substs1, subst_imp hj (by simp [hq, hβ₁]) hw, subst_imp hq hβ₁ hw, ← substs1, ← substs1,
+    ← substs1, substs1_subst_qVec_numerals, substs1_eq_self (numeral_semiterm 0 x) hβ] at hspec
+  exact ⟨_, derivationOf_modusPonensCode hθ' hβ
+    (derivationOf_modusPonensCode (hAf x) (by simp [hθ', hβ]) hspec hd₁) hd₂⟩
 
 end Bootstrapping
 end EA

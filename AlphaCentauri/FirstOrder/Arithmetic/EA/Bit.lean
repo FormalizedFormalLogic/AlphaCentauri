@@ -74,6 +74,12 @@ lemma exp_monotone_le : Exp.exp a ≤ Exp.exp b ↔ a ≤ b :=
 lemma exp_add (a b : V) : Exp.exp (a + b) = Exp.exp a * Exp.exp b :=
   exp_of_exponential (Exponential.add_mul (exponential_exp a) (exponential_exp b))
 
+lemma two_mul_le_exp (a : V) : 2 * a ≤ Exp.exp a := by
+  rcases zero_or_succ a with rfl | ⟨b, rfl⟩
+  · simp
+  · rw [exp_succ]
+    exact mul_le_mul_of_nonneg_left (succ_le_iff_lt.mpr (lt_exp b)) zero_le
+
 @[simp]
 lemma log_exponential (a : V) : log (Exp.exp a) = a :=
   (exponential_exp a).log_eq_of_exp

@@ -16,7 +16,37 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ : Polarity} {s s' : ℕ}
+variable {T : ArithmeticTheory} [T.Δ₁]
+
+/-- A sentence provable in `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` is provable in `T` together with a single
+`𝚷ᴬ₁` sentence true in `ℕ`.
+- [Bek05, proof of Corollary 2.19]
+- [Lin97, §4, p. 53] -/
+theorem exists_true_Pi1_of_provable_union_localReflection {φ : ArithmeticSentence}
+    (h : T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢ φ) :
+    ∃ π : 𝚷ᴬ₁.Sentence, ℕ↓[ℒₒᵣ] ⊧ π.val ∧ insert π.val T ⊢ φ := by
+  classical
+  obtain ⟨⟨s, hs⟩, hsφ⟩ := Theory.compact_add_right h
+  obtain ⟨t, -, rfl⟩ := Finset.subset_set_image_iff.mp hs
+  let D := ⩖ σ ∈ t.filter (T ⊬ ·), T.standardProvability σ
+  use .mkPi (∼D) (by simp [D, standardProvability_def])
+  and_intros
+  · change ℕ↓[ℒₒᵣ] ⊧ ∼D
+    simp [D, models_standardProvability_iff]
+  · change insert (∼D) T ⊢ φ
+    apply (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl hsφ ⨀ _
+    apply FConj_iff_forall_provable.mpr
+    intro ψ hψ
+    obtain ⟨σ, hσ, rfl⟩ := Finset.mem_image.mp hψ
+    by_cases hσT : T ⊢ σ
+    · have h₁ : insert (∼D) T ⊢ σ := Axiomatized.to_adjoin hσT
+      cl_prover [h₁]
+    · have h₁ : insert (∼D) T ⊢ T.standardProvability σ 🡒 D :=
+        right_Fdisj'_intro _ _ (Finset.mem_filter.mpr ⟨hσ, hσT⟩)
+      have h₂ : insert (∼D) T ⊢ ∼D := Axiomatized.adjoin _ _
+      cl_prover [h₁, h₂]
+
+variable [𝗜𝚺₁ ⪯ T] {Γ : Polarity} {s s' : ℕ}
 
 theorem union_localReflectionOn_weakerThan_of_le (h : s ≤ s') :
     T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] T := by

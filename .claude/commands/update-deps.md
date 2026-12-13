@@ -34,8 +34,17 @@ Otherwise the bump is red and it is yours to repair:
    table links, and repair this repository: renames, changed signatures, lemmas that moved.
    Where Foundation has absorbed material ported from here, Foundation's version wins — delete the
    local copy, use Foundation's, and adapt every call site, leaving no wrapper behind.
-4. Verify as for any pull request: `lake build`, `just mk-all`, `just no-sorry`, `just axiom-audit`.
-5. Commit and push to the same branch. **Never force-push** — the workflow adds commits on top of
+4. A bump that compiles is not yet repaired. Foundation's diff over the linked range also changes
+   what a result here should be stated with, so read it for more than the compiler's complaints:
+   new or refactored definitions, abbreviations (for example `IsProvablyTotalFunction₁`/`₂`),
+   lemmas, notations, and instances that make a statement or a proof here shorter or more direct.
+   Rewrite the declarations and proofs in this repository to use them in the same pull request —
+   restate a theorem with Foundation's new definition, replace a hand-rolled argument by Foundation's
+   lemma, drop what Foundation now covers — as for "No compatibility layer": no wrapper, no alias,
+   rename every use. Search the files you touched, and the files that mention the names Foundation
+   changed, for such opportunities before pushing.
+5. Verify as for any pull request: `lake build`, `just mk-all`, `just no-sorry`, `just axiom-audit`.
+6. Commit and push to the same branch. **Never force-push** — the workflow adds commits on top of
    yours, and a force-push would discard them. Do not merge from here: a bump that needed repair
    is merged on a later run, once its checks are green.
 

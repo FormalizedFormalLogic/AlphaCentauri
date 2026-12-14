@@ -29,15 +29,6 @@ def relationClasses : Array (Name × EdgeType) :=
 /-- Type of the theories the zoo is about. -/
 def vertexType : Name := `FFL.FirstOrder.ArithmeticTheory
 
-/-- The classes of prenex formulas. -/
-def prenexHierarchy : Name := `FFL.FirstOrder.Bounding.PrenexHierarchy
-
-/-- The classes of the hierarchy of formulas. -/
-def hierarchy : Name := `FFL.FirstOrder.Bounding.Hierarchy
-
-/-- The classes of formulas given by a polarity and a level. -/
-def hierarchyClasses : Array Name := #[prenexHierarchy, hierarchy]
-
 /-- The theories related by `type`, and how, if `type` relates two theories. -/
 def relationOf? (vertex : Expr) (type : Expr) : MetaM (Option (Expr × Expr × EdgeType)) :=
   withNewMCtxDepth do
@@ -83,31 +74,6 @@ def vertices (relations : Array Relation) : MetaM (Array Expr) := do
       unless ← vs.anyM (withReducible <| isDefEq e ·) do vs := vs.push e
   return vs
 
-/-- The theories `T` and `U` of the union `T ∪ U`, which elaborates to `max T U`. -/
-def unionParts? (e : Expr) : Option (Expr × Expr) := do
-  let_expr Max.max _ _ a b := e | none
-  return (a, b)
-
-/-- `T` is weaker than `T ∪ U` and `U ∪ T`, for the unions `us` and the theories `T` among `vs`. -/
-def unionRelations (us vs : Array Expr) : MetaM (Array Relation) := do
-  let mut found := #[]
-  for v in us do
-    let some (a, b) := unionParts? v | continue
-    for e in [a, b] do
-      if let some w ← vs.findM? (withReducible <| isDefEq e ·) then
-        found := found.push ⟨w, v, .sub, `Set.subset_union_left⟩
-  return found
-
-/-- The unions `T ∪ U` among `us` of two theories of `vs`, as the indices in `vs` of the three. -/
-def unions (us vs : Array Expr) : MetaM (Array (Nat × Nat × Nat)) := do
-  let index (e : Expr) := (List.range vs.size).findM? (withReducible <| isDefEq e vs[·]!)
-  let mut found := #[]
-  for u in us do
-    let some (a, b) := unionParts? u | continue
-    let (some i, some j, some k) := (← index u, ← index a, ← index b) | continue
-    found := found.push (i, j, k)
-  return found
-
 /--
 The axioms recorded as open problems in the ledger `forgive.yml`: those whose entry carries a
 comment `# An open problem`.
@@ -123,58 +89,14 @@ def openProblems (ledger : String) : Std.HashSet Name := Id.run do
       if let some n := entry then found := found.insert n
   return found
 
-/-- The bounding `ℬ[<, L]` of the prenex hierarchy of arithmetic. -/
-def boundingLt : Name := `FFL.FirstOrder.Bounding.lt
-
-/--
-The head, the polarity and the level of `Γ`, if `Γ` is a class `ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2` of prenex
-formulas, or `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2` of formulas, of every arity or of sentences: an implicit
-binder over the arity, as in the uniform reflection schema `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔`,
-or none, as in the local reflection principle `𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁`.
--/
-def hierarchyClass? (Γ : Expr) : Option (Name × Expr × Expr) := do
-  let body := match Γ with
-    | .lam _ _ body .implicit => body.eta
-    | _ => Γ.eta
-  let c ← hierarchyClasses.find? body.isAppOf
-  let args := body.getAppArgs
-  let #[ℬ, p, s] := args.extract (args.size - 3) | none
-  guard <| ℬ.isAppOf boundingLt && !p.hasLooseBVars && !s.hasLooseBVars
-  return (c, p, s)
-
-/-- Whether `Γ` is the class of all sentences, `fun _ ↦ True`. -/
-def isAllClass (Γ : Expr) : Bool :=
-  match Γ with
-  | .lam _ _ (.const ``True _) _ => true
-  | _ => false
-
-/--
-The theory as pretty-printed, on one line since it names a vertex. A class of formulas, which Lean
-prints as `fun {k} => ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2`, is named by its polarity and level, so that
-`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔` is named `𝗥𝗙𝗡[𝚷 2] 𝗘𝗔`. A class of formulas not required to
-be prenex is marked as in `𝗜𝚺⁺ n`, so that `𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁` is named
-`𝗥𝗳𝗻[𝚺⁺ 1] 𝗜𝚺₁`. The class of all sentences is named `ω`.
--/
-partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
-  let some Γ := e.find? fun Γ => (hierarchyClass? Γ).isSome || isAllClass Γ
-    | return (← ppExpr e).pretty (width := 1000)
-  let label ← match hierarchyClass? Γ with
-    | some (c, p, s) =>
-      let broad := if c == hierarchy then "⁺" else ""
-      pure s!"{(← ppExpr p).pretty}{broad} {(← ppExpr s).pretty}"
-    | none => pure "ω"
-  -- The class is printed as a local variable standing for it, whose name is then replaced.
-  let placeholder := s!"zooClass{depth}_"
-  withLocalDeclD (.mkSimple placeholder) (← inferType Γ) fun x => do
-    let name ← render (e.replace fun f => if f == Γ then some x else none) (depth + 1)
-    return name.replace placeholder label
+/-- The theory as pretty-printed, on one line since it names a vertex. -/
+def render (e : Expr) : MetaM String :=
+  return (← ppExpr e).pretty (width := 1000)
 
 /-- The zoo of the environment, given the axioms that are open problems. -/
 def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
-  for c in hierarchyClasses.push boundingLt do discard <| getConstInfo c
   let rels ← relations
   let vs ← vertices rels
-  let rels := rels ++ (← unionRelations vs vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
   let nameOf (e : Expr) : MetaM String := do
@@ -191,8 +113,6 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
       conjectured := conjectured.insert ⟨a, b, r.type⟩
     else
       proved := proved.insert ⟨a, b, r.type⟩
-  proved := proved.withUnions <|
-    (← unions vs vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
   match proved.diagram conjectured with
   | .ok d => return d
   | .error msg => throwError msg

@@ -1,0 +1,381 @@
+module
+
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.CodedKripkeModel
+public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
+
+/-!
+# Solovay sentences on the coded Kripke model
+
+A Solovay function walking on the coded Kripke model, and the sentences saying where it ends.
+-/
+
+@[expose] public section
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+open FFL.Entailment
+
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping.UniformSolovaySentences
+
+open Arithmetic CodedKripkeModel
+
+variable (T : ArithmeticTheory) [T.Δ₁]
+
+section model
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+/-- At time `n = ⟪⟪q, v⟫, t⟫`, the walker at `w` moves to `v` when `v` is a successor of `w` and `q`
+is a proof of the negation of the formula coded by `c` at `v`. -/
+def Moves (c n w : V) : Prop :=
+  Proof T (π₁ π₁ n) (neg ℒₒᵣ (substNumeral c (π₂ π₁ n))) ∧ Rel w (π₂ π₁ n)
+
+open Classical in
+/-- The position after time `n` of the walker at `w`. -/
+noncomputable def next (c n w : V) : V := if Moves T c n w then π₂ π₁ n else w
+
+noncomputable def movesDef : 𝚫ᴬ₁.Semisentence 3 := .mkDelta
+  (.mkSigma “c n w. ∃ p <⁺ n, !pi₁Def p n ∧ ∃ q <⁺ p, !pi₁Def q p ∧ ∃ v <⁺ p, !pi₂Def v p ∧
+    !relDef w v ∧ ∃ s, !ssnum s c v ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(proof T).sigma q φ”)
+  (.mkPi “c n w. ∃ p <⁺ n, !pi₁Def p n ∧ ∃ q <⁺ p, !pi₁Def q p ∧ ∃ v <⁺ p, !pi₂Def v p ∧
+    !relDef w v ∧ ∀ s, !ssnum s c v → ∀ φ, !(negGraph ℒₒᵣ) φ s → !(proof T).pi q φ”)
+
+instance moves_defined : 𝚫ᴬ₁-Relation₃[V] Moves T via movesDef T := .mk
+  ⟨by intro v; simp [movesDef], by intro v; simp [movesDef, Moves, and_comm]⟩
+
+noncomputable def nextGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
+  “y c n w. (!(movesDef T).sigma c n w ∧ ∃ p <⁺ n, !pi₁Def p n ∧ !pi₂Def y p) ∨
+    (¬!(movesDef T).pi c n w ∧ y = w)”
+
+instance next_defined : 𝚺ᴬ₁-Function₃[V] next T via nextGraph T := .mk fun v ↦ by
+  by_cases h : Moves T (v 1) (v 2) (v 3) <;> simp [nextGraph, next, h]
+
+attribute [irreducible] movesDef nextGraph
+
+namespace Walk
+
+noncomputable def blueprint : PR.Blueprint 1 where
+  zero := .mkSigma “y c. y = 0”
+  succ := .mkSigma “y z n c. !(nextGraph T) y c n z”
+
+noncomputable def construction : PR.Construction V (blueprint T) where
+  zero _ := 0
+  succ v n z := next T (v 0) n z
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+    rw [Semiformula.eval_substs]
+    exact Bounding.HierarchySymbol.Defined.iff (h := next_defined (V := V) T)
+
+end Walk
+
+/-- The position of the walker at time `n`. -/
+noncomputable def walk (c n : V) : V := (Walk.construction T).result ![c] n
+
+@[simp]
+lemma walk_zero (c : V) : walk T c 0 = 0 := by simp [walk, Walk.construction]
+
+@[simp]
+lemma walk_succ (c n : V) : walk T c (n + 1) = next T c n (walk T c n) := by
+  simp [walk, Walk.construction]
+
+noncomputable def walkDef : 𝚺ᴬ₁.Semisentence 3 :=
+  (Walk.blueprint T).resultDef |>.rew (Rew.subst ![#0, #2, #1])
+
+instance walk_defined : 𝚺ᴬ₁-Function₂[V] walk T via walkDef T := .mk fun v ↦ by
+  simp [(Walk.construction T).result_defined_iff, walkDef, walk, Matrix.constant_eq_singleton]
+
+instance walk_definable : 𝚺ᴬ₁-Function₂[V] walk T := (walk_defined T).to_definable
+
+/-- The walker stays at `x` from some time on. -/
+def Lim (c x : V) : Prop := ∃ n, ∀ m, n ≤ m → walk T c m = x
+
+end model
+
+noncomputable def limDef : ArithmeticSemisentence 2 := “c x. ∃ n, ∀ m, n ≤ m → !(walkDef T) x c m”
+
+/-- The sentence `T.uniformSolovay/[↑x]` says that the walker for its own code stays at `x`. -/
+noncomputable def _root_.FFL.FirstOrder.Theory.uniformSolovay : ArithmeticSemisentence 1 :=
+  parameterizedFixedpoint (limDef T)
+
+section model
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+section walk
+
+variable {c n m x y v w : V}
+
+lemma walk_eq_or_rel_of_le (h : n ≤ m) :
+    walk T c m = walk T c n ∨ Rel (walk T c n) (walk T c m) := by
+  revert h
+  apply ISigma1.succ_induction 𝚺 (P := fun m ↦ n ≤ m →
+    walk T c m = walk T c n ∨ Rel (walk T c n) (walk T c m)) (by definability) _ _ m
+  · intro h
+    simp [nonpos_iff_eq_zero.mp h]
+  · intro m IH h
+    rcases eq_or_lt_of_le h with rfl | hlt
+    · simp
+    · by_cases hm : Moves T c m (walk T c m)
+      · have e : walk T c (m + 1) = π₂ π₁ m := by simp [next, hm]
+        rcases IH (lt_succ_iff_le.mp hlt) with h₁ | h₁
+        · right
+          rw [e, ← h₁]
+          exact hm.2
+        · right
+          rw [e]
+          exact h₁.trans hm.2
+      · simpa [next, hm] using IH (lt_succ_iff_le.mp hlt)
+
+lemma Lim.unique (hx : Lim T c x) (hy : Lim T c y) : x = y := by
+  obtain ⟨n, hn⟩ := hx
+  obtain ⟨k, hk⟩ := hy
+  rw [← hn (max n k) (le_max_left _ _), ← hk (max n k) (le_max_right _ _)]
+
+lemma provable_of_walk_ne_zero (h : walk T c n ≠ 0) :
+    Provable T (neg ℒₒᵣ (substNumeral c (walk T c n))) := by
+  revert h
+  apply ISigma1.succ_induction 𝚺 (P := fun n ↦ walk T c n ≠ 0 →
+    Provable T (neg ℒₒᵣ (substNumeral c (walk T c n)))) (by definability) _ _ n
+  · simp
+  · intro m IH h
+    by_cases hm : Moves T c m (walk T c m)
+    · have e : walk T c (m + 1) = π₂ π₁ m := by simp [next, hm]
+      rw [e]
+      use π₁ π₁ m
+      exact hm.1
+    · replace h : walk T c m ≠ 0 := by simpa [next, hm] using h
+      simpa [next, hm] using IH h
+
+lemma Lim.provable (hx : Lim T c x) (h : x ≠ 0) : Provable T (neg ℒₒᵣ (substNumeral c x)) := by
+  obtain ⟨n, hn⟩ := hx
+  rw [← hn n le_rfl] at h ⊢
+  exact provable_of_walk_ne_zero T h
+
+lemma Lim.not_provable (hx : Lim T c x) (hv : Rel x v) :
+    ¬Provable T (neg ℒₒᵣ (substNumeral c v)) := by
+  rintro ⟨q, hq⟩
+  obtain ⟨N, hN⟩ := hx
+  have hM : Moves T c ⟪⟪q, v⟫, N⟫ x := by simpa [Moves] using ⟨hq, hv⟩
+  have h₁ : walk T c (⟪⟪q, v⟫, N⟫ + 1) = v := by simp [next, hN _ (le_pair_right _ _), hM]
+  rw [hN _ (le_trans (le_pair_right _ _) le_self_add)] at h₁
+  subst h₁
+  exact hv.irrefl
+
+lemma exists_lim (c : V) : ∃ x, Lim T c x := by
+  by_cases h : ∀ m, walk T c m = 0
+  · use 0, 0
+    simp [h]
+  push Not at h
+  obtain ⟨m, hm⟩ := h
+  obtain ⟨y, ⟨hy, k, hk⟩, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1
+    (P := fun y ↦ y ≠ 0 ∧ ∃ m, walk T c m = y) (by definability) (x := walk T c m) ⟨hm, m, rfl⟩
+  use y, k
+  intro j hj
+  rcases walk_eq_or_rel_of_le T (c := c) hj with h | h
+  · rw [h, hk]
+  · exfalso
+    rw [hk] at h
+    exact hmin _ (h.lt hy) ⟨h.ne_zero, j, rfl⟩
+
+lemma lim_or_exists_rel_lim (h : walk T c n = w) : Lim T c w ∨ ∃ v, Rel w v ∧ Lim T c v := by
+  obtain ⟨u, N, hN⟩ := exists_lim T c
+  have hM := hN (max n N) (le_max_right _ _)
+  rcases walk_eq_or_rel_of_le T (c := c) (le_max_left n N) with e | e
+  · left
+    use N
+    intro j hj
+    rw [hN j hj, ← hM, e, h]
+  · right
+    rw [hM, h] at e
+    use u
+    exact ⟨e, N, hN⟩
+
+end walk
+
+@[simp]
+lemma val_limDef {c x : V} : V ⊧/![c, x] (limDef T) ↔ Lim T c x := by
+  simp [limDef, Lim, eq_comm]
+
+@[simp]
+lemma val_uniformSolovay {x : V} :
+    V ⊧/![x] T.uniformSolovay ↔ Lim T (⌜T.uniformSolovay⌝ : V) x := by
+  have := consequence_iff.mp
+    (Theory.Proof.sound (parameterized_diagonal₁ (T := 𝗜𝚺₁) (limDef T))) V inferInstance
+  simp only [models_iff, Semiformula.eval_all, LogicalConnective.HomClass.map_iff,
+    LogicalConnective.Prop.iff_eq] at this
+  have h := this x
+  rw [Semiformula.eval_substs] at h
+  simpa [Theory.uniformSolovay, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
+    Function.comp_def] using h
+
+lemma quote_neg_uniformSolovay (v : ℕ) :
+    (⌜∼(T.uniformSolovay/[↑v] : ArithmeticSentence)⌝ : V) =
+      neg ℒₒᵣ (substNumeral ⌜T.uniformSolovay⌝ (v : V)) := by
+  have : substNumeral (⌜T.uniformSolovay⌝ : V) v =
+      ⌜(T.uniformSolovay/[↑v] : ArithmeticSentence)⌝ := by
+    simpa [substNumeral, substNumerals, Matrix.fun_eq_vec_one]
+      using substNumerals_app_quote (V := V) T.uniformSolovay ![v]
+  rw [this]
+  simp [Sentence.quote_def, Semiformula.quote_def]
+
+end model
+
+/-- `(atomDef T)/[↑a]` says that the walker stays at a world forcing the atom `a`. -/
+noncomputable def atomDef : ArithmeticSemisentence 1 :=
+  “a. ∃ w, !forcesAtomDef w a ∧ !(T.uniformSolovay) w”
+
+/-- `(succDef T)/[↑w]` says that the walker stays at a successor of `w`. -/
+noncomputable def succDef : ArithmeticSemisentence 1 :=
+  “x. ∃ v, !relDef x v ∧ !(T.uniformSolovay) v”
+
+section
+
+variable {w v a : ℕ}
+
+lemma provable_uniformSolovay_imp_atomDef [𝗜𝚺₁ ⪯ T] (h : ForcesAtom w a) :
+    T ⊢ T.uniformSolovay/[↑w] 🡒 (atomDef T)/[↑a] := by
+  apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
+  apply complete
+  intro (V : Type) _ _
+  suffices Lim T (⌜T.uniformSolovay⌝ : V) w → V ⊧/![a] (atomDef T) by
+    simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
+  intro hw
+  suffices ∃ x, ForcesAtom x (a : V) ∧ Lim T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
+  use w
+  exact ⟨forcesAtom_absolute.mp h, hw⟩
+
+lemma provable_uniformSolovay_imp_not_atomDef [𝗜𝚺₁ ⪯ T] (h : ¬ForcesAtom w a) :
+    T ⊢ T.uniformSolovay/[↑w] 🡒 ∼(atomDef T)/[↑a] := by
+  apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
+  apply complete
+  intro (V : Type) _ _
+  suffices Lim T (⌜T.uniformSolovay⌝ : V) w → ¬V ⊧/![a] (atomDef T) by
+    simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
+  intro hw
+  suffices ∀ x, ForcesAtom x (a : V) → ¬Lim T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
+  intro x hx hl
+  exact h <| forcesAtom_absolute.mpr <| Lim.unique T hl hw ▸ hx
+
+/-- Solovay condition `SC2`. -/
+lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : Rel w v) :
+    T ⊢ T.uniformSolovay/[↑w] 🡒 ∼T.standardProvability (∼T.uniformSolovay/[↑v]) := by
+  apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
+  apply complete
+  intro (V : Type) _ _
+  suffices Lim T (⌜T.uniformSolovay⌝ : V) w →
+      ¬Provable T (⌜∼(T.uniformSolovay/[↑v] : ArithmeticSentence)⌝ : V) by
+    simpa [models_iff, standardProvability_def, numeral_eq_natCast]
+  intro hw
+  rw [quote_neg_uniformSolovay]
+  exact Lim.not_provable T hw (rel_absolute.mp h)
+
+lemma provable_walk_imp_uniformSolovay_or_succDef :
+    𝗜𝚺₁ ⊢ (“∃ n, !(walkDef T) ↑w ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) 🡒
+      T.uniformSolovay/[↑w] ⋎ (succDef T)/[↑w] := by
+  apply complete
+  intro (V : Type) _ _
+  suffices (∃ n, walk T (⌜T.uniformSolovay⌝ : V) n = w) →
+      Lim T (⌜T.uniformSolovay⌝ : V) w ∨ V ⊧/![w] (succDef T) by
+    simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast, eq_comm]
+  rintro ⟨n, hn⟩
+  simpa [succDef] using lim_or_exists_rel_lim T hn
+
+/-- Solovay condition `SC3`. -/
+lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) :
+    T ⊢ T.uniformSolovay/[↑w] 🡒 T.standardProvability ((succDef T)/[↑w]) := by
+  apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
+  apply complete
+  intro (V : Type) _ _
+  suffices Lim T (⌜T.uniformSolovay⌝ : V) w →
+      Provable T (⌜((succDef T)/[↑w] : ArithmeticSentence)⌝ : V) by
+    simpa [models_iff, standardProvability_def, numeral_eq_natCast]
+  intro hw
+  have h₁ : T.internalize V ⊢
+      ⌜(“∃ n, !(walkDef T) ↑w ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) 🡒
+        T.uniformSolovay/[↑w] ⋎ (succDef T)/[↑w]⌝ :=
+    internal_provable_of_outer_provable <| WeakerThan.pbl <|
+      provable_walk_imp_uniformSolovay_or_succDef T
+  have h₂ : T.internalize V ⊢
+      ⌜(“∃ n, !(walkDef T) ↑w ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence)⌝ := by
+    apply Arithmetic.sigma_one_provable_of_models T (by simp)
+    obtain ⟨n, hn⟩ := hw
+    suffices ∃ m, walk T (⌜T.uniformSolovay⌝ : V) m = w by
+      simpa [models_iff, numeral_eq_natCast, eq_comm]
+    use n
+    exact hn n le_rfl
+  have h₃ : T.internalize V ⊢ ∼⌜(T.uniformSolovay/[↑w] : ArithmeticSentence)⌝ := by
+    have := Lim.provable T hw (by simpa using h)
+    rw [← quote_neg_uniformSolovay] at this
+    simpa using! tprovable_tquote_iff_provable_quote.mpr this
+  exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N ((by simpa using! h₁) ⨀ h₂) h₃)
+
+lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) {φ : ArithmeticSentence}
+    (H : ∀ v, Rel w v → T ⊢ T.uniformSolovay/[↑v] 🡒 φ) : T ⊢ (succDef T)/[↑w] 🡒 φ := by
+  classical
+  let F := (Finset.range w).filter (Rel w ·)
+  have h₁ : 𝗜𝚺₁ ⊢ (succDef T)/[↑w] 🡒 ⩖ v ∈ F, T.uniformSolovay/[↑v] := by
+    apply complete
+    intro (V : Type) _ _
+    suffices V ⊧/![w] (succDef T) → ∃ v ∈ F, Lim T (⌜T.uniformSolovay⌝ : V) v by
+      simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
+    suffices (∃ x, Rel (w : V) x ∧ Lim T (⌜T.uniformSolovay⌝ : V) x) →
+        ∃ v ∈ F, Lim T (⌜T.uniformSolovay⌝ : V) v by
+      simpa [succDef]
+    rintro ⟨x, hx, hl⟩
+    obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat (hx.lt (by simpa using h))
+    have : Rel w k := rel_absolute.mpr hx
+    use k
+    simp [F, this, this.lt h, hl]
+  apply C_trans (WeakerThan.pbl h₁)
+  apply left_Fdisj'_intro
+  intro v hv
+  exact H v (Finset.mem_filter.mp hv).2
+
+lemma lim_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : Lim T (⌜T.uniformSolovay⌝ : ℕ) 0 := by
+  obtain ⟨x, hx⟩ := exists_lim T (⌜T.uniformSolovay⌝ : ℕ)
+  rcases eq_or_ne x 0 with rfl | h
+  · exact hx
+  have h₁ : T ⊢ ∼T.uniformSolovay/[↑x] := by
+    apply provable_iff_provable.mp
+    simpa [quote_neg_uniformSolovay] using Lim.provable T hx h
+  have h₂ : T ⊢ (“∃ n, !(walkDef T) ↑x ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) := by
+    apply sigma_one_completeness (by simp)
+    obtain ⟨n, hn⟩ := hx
+    suffices ∃ m, walk T (⌜T.uniformSolovay⌝ : ℕ) m = x by
+      simpa [models_iff, eq_comm]
+    use n
+    exact hn n (Or.inl rfl)
+  have h₃ : 𝗜𝚺₁ ⊢ (succDef T)/[↑x] 🡒 (“∃ v, !relDef ↑x v ∧
+      ∃ s, !ssnum s ↑(⌜T.uniformSolovay⌝ : ℕ) v ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(provable T) φ” :
+        ArithmeticSentence) := by
+    apply complete
+    intro (V : Type) _ _
+    suffices V ⊧/![x] (succDef T) → ∃ v, Rel (x : V) v ∧
+        Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) v)) by
+      simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
+    suffices (∃ v, Rel (x : V) v ∧ Lim T (⌜T.uniformSolovay⌝ : V) v) → ∃ v, Rel (x : V) v ∧
+        Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) v)) by
+      simpa [succDef]
+    rintro ⟨v, hv, hl⟩
+    use v
+    exact ⟨hv, Lim.provable T hl hv.ne_zero⟩
+  have h₄ := WeakerThan.pbl h₃ ⨀
+    of_A_of_N (WeakerThan.pbl (provable_walk_imp_uniformSolovay_or_succDef T) ⨀ h₂) h₁
+  obtain ⟨v, hv, hp⟩ :
+      ∃ v, Rel x v ∧ Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : ℕ) v)) := by
+    simpa [models_iff] using T.soundOnHierarchy 𝚺 1 h₄ (by simp)
+  exact absurd hp (Lim.not_provable T hx hv)
+
+lemma unprovable_neg_uniformSolovay [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] (h : IsWorld w) :
+    T ⊬ ∼T.uniformSolovay/[↑w] := by
+  intro hw
+  have := provable_iff_provable.mpr hw
+  rw [quote_neg_uniformSolovay] at this
+  exact Lim.not_provable T (lim_root T) (rel_zero_iff.mpr h) (by simpa using this)
+
+end
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping.UniformSolovaySentences
+
+end

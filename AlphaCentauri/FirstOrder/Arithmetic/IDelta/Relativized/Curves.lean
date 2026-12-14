@@ -35,6 +35,7 @@ lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
   exact ⟨s, gt, le_of_not_gt (fun e => least H e test), hs,
     lt_of_not_ge (least _ (succ_le_iff_lt.mp sub.le))⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H) (size : b = H * f) :
     (b + 1) * b < s ^ 32 := by
   obtain ⟨hs, _, low, _⟩ := grid
@@ -50,6 +51,7 @@ lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H) (size : b = H 
     _ ≤ (s ^ 10) ^ 3 := pow_le_pow_left₀ (Arithmetic.zero_le _) low 3
     _ ≤ s ^ 32 := by rw [← pow_mul]; exact pow_le_pow_right₀ hs.le (by decide)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124 ≤ 2 * H)
     (pw : Pow2 w) (width : w ≤ L ^ 2) :
     1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ H := by
@@ -162,16 +164,19 @@ lemma grid_small : s < p := by
     simpa using pow_lt_pow_right₀ S.high (show 1 < fieldExponent d by unfold fieldExponent; omega)
   exact lt_of_le_of_lt S.grid.2.1 (lt.trans_le S.lower)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma degree_small : curveDegree s < log X := by
   have le := (cube_lengths S.bits S.cube).1
   exact succ_le_iff_lt.mp (le_trans
     (le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp S.width.pos)) le)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma degree_short : curveDegree s ≤ (log X) ^ (decoderCount d) :=
   S.degree_small.le.trans (by
     simpa only [pow_one] using pow_le_pow_right₀ S.high.le
       (show 1 ≤ decoderCount d by unfold decoderCount; omega))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma key_small : p ^ 65 < X := short_lt S.room.pos S.room.cutoff_le S.short
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in

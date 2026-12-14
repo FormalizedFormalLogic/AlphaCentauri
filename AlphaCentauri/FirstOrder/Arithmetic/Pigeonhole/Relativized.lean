@@ -333,6 +333,7 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
     high.trans (le_self_add.trans step),top.trans (l.trans (le_self_add.trans step)),
     (add_le_add_left lr _).trans step⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (len : log m + 1 ≤ q) :
     ∃ J R, J ≤ q ∧ Exponential (2*u*J) R ∧ m ≤ R ∧ R ≤ m*q := by
@@ -355,6 +356,7 @@ lemma fee_plus {a : ℕ} (two : 2 ≤ q) (hx : x ≤ q ^ a) (hy : y ≤ q ^ a) :
   rw [pow_succ,mul_comm]
   exact (add_le_add hx hy).trans (by rw [← two_mul]; exact Arithmetic.mul_le_mul_right two)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma fee_times {a b : ℕ} (hx : x ≤ q ^ a) (hy : y ≤ q ^ b) : x * y ≤ q ^ (a + b) := by
   rw [pow_add]
   exact times_le hx hy
@@ -371,6 +373,7 @@ lemma radix_height (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
     _ = 32790*q := by grind only
     _ ≤ q^2 := by rw [sq]; exact Arithmetic.mul_le_mul_right c
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma radix_loss (big : 65536 ≤ q) (height : h ≤ q ^ 2) : densityLoss q h ≤ q ^ 8 := by
   have two : 2 ≤ q := by simpa using radix_small big 2 (by decide)
   have one := one_lt_two.le.trans two
@@ -395,6 +398,7 @@ lemma radix_depth (big : 65536 ≤ q) (len : J ≤ q) : 2*J+2 ≤ q^2 := by
     _ = 4*q := by grind only
     _ ≤ q^2 := by rw [sq]; exact Arithmetic.mul_le_mul_right four
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma radix_budget (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
     DensityBudget (q^64) (12+2*(256*(64*(2*u)))+10) q (q^12) (q^20) := by
   have two : 2 ≤ q^1 := by simpa using radix_small big 2 (by decide)
@@ -412,6 +416,7 @@ lemma radix_budget (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
       (radix_loss big (radix_height big hq))).trans
       (pow_le_pow_right₀ one (by decide : 1+20+8 ≤ 64))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (short : Brief q) (big : 65536 ≤ q) (len : J ≤ q) (hr : Exponential (2 * u * J) R) :
     PigeonScale (q^12*R) (u*12+u*J) u J (64*(2*u)) (R^65536) q (q^64) (q^12) (q^20) := by
@@ -462,6 +467,7 @@ lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
     exact (fee_times (fee_plus two (one.trans e) e) (le_refl (q^20))).trans
       (pow_le_pow_right₀ one (by decide : 1+1+20 ≤ 64))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma compression_precision (less : p ≤ m) (rate : r + 1 ≤ k) (cost : k * m ≤ k * p + m) :
     r*m ≤ (r+1)*p := by
   let z := k-(r+1)
@@ -470,6 +476,7 @@ lemma compression_precision (less : p ≤ m) (rate : r + 1 ≤ k) (cost : k * m 
   have h : z*p ≤ z*m := Arithmetic.mul_le_mul_left less
   exact le_of_balance (add_le_add cost h) (by grind only)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma compression_error (big : 65536 ≤ q) (len : J ≤ q) (cap : y ≤ m * q) :
     q^12*y*(2*J+2) ≤ q^15*m := calc
   _ ≤ q^12*(m*q)*q^2 := times_le (Arithmetic.mul_le_mul_left cap) (radix_depth big len)

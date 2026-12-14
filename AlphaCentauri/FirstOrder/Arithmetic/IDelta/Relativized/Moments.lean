@@ -40,6 +40,7 @@ lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   obtain ⟨X, d, room, bound⟩ := h
   exact ⟨X, d, room, le.trans bound⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   let L : V := ((2 ^ cutoff d 1 : ℕ) : V)
   let Y := 2 + X + L
@@ -51,6 +52,7 @@ lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   exact ⟨Y, d, ⟨one_lt_two.trans_le two, lim⟩,
     h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xl) d)⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m * n) := by
   obtain ⟨X, d, _, hm⟩ := l
   obtain ⟨Y, e, _, hn⟩ := r
@@ -452,6 +454,7 @@ section ShortMass
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma bit_matrix (P : V → V → Prop) [Relativized.level.DefinableRel P] :
     Graph₂ (fun i j => (truthBit (P i j) : V)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -580,6 +583,7 @@ lemma error_coefficient (high : 1 < H) (small : h < H) : 128 + 32 * h < H ^ 8 :=
     _ ≤ H ^ 7 * H := Arithmetic.mul_le_mul_right g
     _ = H ^ 8 := (pow_succ _ 7).symm
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma DecoderScale.rate_room (S : DecoderScale X C d s w p K) :
     (log X) ^ 12 * (8 * (4 * (log X) ^ d) ^ 2 + 2 * curveDegree s * (4 * (log X) ^ d) ^
         2) ≤ p - 1 := by
@@ -627,12 +631,15 @@ omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma point_power : Exponential (w * 32) (p ^ 32) := by
   simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma sample_brief : Brief (p ^ 32 * p ^ 32) := by
   rw [← pow_add]
   exact brief_of_bound S.sample_short.2
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma tail_brief : Brief (p - 1) := (brief_of_bound S.field_short).mono (sub_le_self p 1)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma degree_lt_field : curveDegree s < p := by
   exact S.degree_small.trans_le (le_trans (by
     simpa using pow_le_pow_right₀ S.high.le
@@ -911,6 +918,7 @@ section TailSquare
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma gap_square (le : a + c ≤ b) : c * c + 2 * b * a ≤ a * a + b * b := by
   have eq := sub_add_self_of_le (le_self_add.trans le : a ≤ b)
   have hc : c ≤ b - a := (add_le_add_iff_right a).mp (by rwa [eq, add_comm c])
@@ -922,6 +930,7 @@ lemma gap_square (le : a + c ≤ b) : c * c + 2 * b * a ≤ a * a + b * b := by
 
 variable {D : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma flag_square (P : Prop) (h : P → D * a + c ≤ D * b) :
     c * c * truthBit P + (D * D * (2 * b)) * a ≤ D * D * (a * a) + D * D * (b * b) := by
   by_cases e : P
@@ -1324,6 +1333,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma point_brief : Brief (p ^ 32) :=
   brief_of_bound ((pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos)
     (by decide : 32 ≤ 65)).trans S.short)
@@ -1554,6 +1564,7 @@ variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Pr
 noncomputable def activeBit (L : V → Prop) (T : V → V → Prop) (i j : V) : V :=
   truthBit (L j ∧ T i j)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma active_def (dL : Relativized.level.DefinablePred L) {T : V → V → Prop}
     (dT : Relativized.level.DefinableRel T) : Graph₂ (activeBit L T) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1722,6 +1733,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma test_brief : Brief (testSize p) := brief_of_bound S.test_short
 
 lemma packed_correlation (ha : a < K) (hb : b < K) (ne : a ≠ b) :
@@ -1891,6 +1903,7 @@ lemma column_cap {Q : V → V} (dq : Graph₁ Q) (ha : a < K)
   rw [eq]
   exact (pick k hk).2.2
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma list_room : 2 * curveDegree s * (4 * (log X) ^ d) ^ 2 ≤ p - 1 := by
   have a := le_add_self.trans (show
     8 * (4 * (log X) ^ d) ^ 2 + 2 * curveDegree s * (4 * (log X) ^ d) ^ 2 ≤ p - 1 from

@@ -918,6 +918,7 @@ section FieldSizes
 
 variable {X w L H : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma certificate_size (base : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (pw : Pow2 w) (width : w ≤ L ^ 2) :
     certBits w ≤ H := by
   have two : (2 : V) ≤ L := by
@@ -1228,6 +1229,7 @@ section PolynomialAgreement
 
 variable {p w K n a b t X : V} {d : ℕ}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma count_singleton (ht : t < p) : CountOf p (fun x => x = t) 1 := by
   have h := sum_single (f := fun x => (truthBit (x = t) : V)) ht
     (fun i _ ne => by simp [truthBit, ne])

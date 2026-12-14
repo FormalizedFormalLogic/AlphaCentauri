@@ -169,6 +169,7 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
     (df : Graph₁ f) (hf : ∀ y < N, f y ≤ B) (hc : c ≤ B) :
     PreservesSquare n N w (4*(a+a)) c f T := by
@@ -337,6 +338,7 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma center_cost_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     a*centerFee n w (2*E) (2*b) ≤ 32*n^4*b^2*w := by
   have t : n ≤ n^4 := by
@@ -349,12 +351,14 @@ lemma center_cost_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     _ ≤ 32*b*w*(n^4*b) := Arithmetic.mul_le_mul_left (times_le t le)
     _ = _ := by grind only
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma motion_cost_bound (hl : 2 ≤ l) (prec : a ≤ W) :
     a*motionCost (2*l) (2*l*b) D ≤ 512*(2*l)^4*b^2*(W*D) := by
   have t : motionCost (2*l) (2*l*b) D ≤ gapFee l b (2*l*b) D :=
     le_self_add.trans (le_self_add.trans le_self_add)
   exact (times_le prec (t.trans (gap_polynomial_bound hl))).trans_eq (by grind only)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma step_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*stepFee l b D W E ≤ 33328*(2*l)^4*b^2*(W*D) := by
   have g := spectral_error_bound (D := D) hl le prec
@@ -573,6 +577,7 @@ lemma variance_graphs (dp : Graph₂ P) (dh : Graph₃ H)
   simp only [sq]
   constructor <;> definability
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma variance_cap (hx : x ≤ b) (hc : c ≤ b) :
     posNorm (2*x) (2*c) ≤ 8*b^2 := by
   have e : 2*x ≤ 2*b := Arithmetic.mul_le_mul_left hx
@@ -676,12 +681,14 @@ variable {U : V → V → V} {x m : V}
 
 variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma standard_brief (m : ℕ) : Brief (m : V) := by
   apply brief_of_bound (d := 1) (X := ((2^m : ℕ) : V))
   rw [pow_one,(standard_power (V := V) m).log_eq_of_exp]
 
 noncomputable def walkPrecision (n K : V) := 49680*n^4*K
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma walk_precision_short (hn : Exponential n N) (hk : Brief K) : Brief (walkPrecision n K) := by
   have t := (tree_height_short hn).mono (le_self_add : n ≤ n+1)
   have c : Brief (49680 : V) := by simpa only [Nat.cast_ofNat] using standard_brief (V := V) 49680
@@ -696,6 +703,7 @@ lemma n_le_fourth (one : 1 ≤ n) : n ≤ n^4 := by
   rw [pow_four_eq_sq_sq,sq (n^2)]
   exact g.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) (one.trans g))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma walk_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*walkLoss l b D W E ≤ 49680*(2*l)^4*b^2*(W*D) := by
   have t := step_error_bound (D := D) hl le prec
@@ -706,6 +714,7 @@ lemma walk_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
   unfold walkLoss varianceLoss
   grind only
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma walk_error_at_precision (hl : 2 ≤ l)
     (le : walkPrecision (2 * l) K * E ≤ b) (prec : walkPrecision (2 * l) K ≤ W) :
     K*walkLoss l b D W E ≤ W*D*b^2 := by
@@ -852,6 +861,7 @@ variable {U : V → V → V} {x m : V}
 
 variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma var_short (h : Brief b) : Brief (8*b^2) := by
   have t : Brief (8 : V) := by simpa only [Nat.cast_ofNat] using standard_brief (V := V) 8
   rw [sq]
@@ -976,6 +986,7 @@ variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
 variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma mean_product_shift (hx : x ≤ u + δ) (hy : y ≤ v + δ) (hu : u ≤ B) (hb : y ≤ B) :
     8*x*y ≤ 8*u*v + 16*B*δ := by
   have t := times_le (le_refl δ) hb
@@ -991,6 +1002,7 @@ lemma mean_product_shift (hx : x ≤ u + δ) (hy : y ≤ v + δ) (hu : u ≤ B) 
       Arithmetic.mul_le_mul_left (add_le_add_left (add_le_add_right s _) _)
     _ = _ := by grind only
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma precision_room (one : 1 ≤ n) (K : V) :
     n*K ≤ n*(n+3)*K ∧ n*(n+3)*K ≤ walkPrecision n K := by
   have e : n+3 ≤ 4*n := by
@@ -1015,6 +1027,7 @@ lemma precision_room (one : 1 ≤ n) (K : V) :
 noncomputable def productLoss (n j B E D W u v : V) :=
   pairFee n (W*D) E (8*B^2*D) B u v + W*D*(16*B*(j*(n*(n+3)*E)))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma product_rate (one : 1 ≤ n)
     (hu : K * u ≤ 9 * B ^ 2 * (W * D)) (hv : K * v ≤ 9 * B ^ 2 * (W * D))
     (p : walkPrecision n K * E ≤ B) (q : walkPrecision n K ≤ W) (j : V) :
@@ -1049,6 +1062,7 @@ variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
 variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
     (q : WalkRows L n N b d e D W Q G B₁ B₂) (hn : Exponential n N)
     (j : V) (hj : j ≤ L)
@@ -1451,6 +1465,7 @@ lemma short_field (pw : Pow2 w) (hp : Exponential w p) (short : Brief p) :
   obtain ⟨A,⟨_,hA⟩,_⟩ := power_initial_segment hb (certificate_size four poly pw width)
   exact binary_field pw hp hA
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Brief.pow_nat (h : Brief p) (m : ℕ) : Brief (p^m) := by
   induction m with
   | zero => simpa using (standard_brief (V := V) 1)

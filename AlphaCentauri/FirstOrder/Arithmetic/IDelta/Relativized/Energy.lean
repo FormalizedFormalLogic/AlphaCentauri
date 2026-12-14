@@ -304,6 +304,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma gram_bound (hp : ∀ i < k, ∀ y < N, P i y ≤ b)
     (hq : ∀ i < k, ∀ y < N, Q i y ≤ b) {z : V} (hz : z < k * k) (hy : y < N) :
     plusGram k P Q z y ≤ b*b+b*b ∧ minusGram k P Q z y ≤ b*b+b*b := by
@@ -417,6 +418,7 @@ section ShiftTotal
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma tree_height_short (hn : Exponential n N) : Brief (n+1) := by
   apply brief_of_bound (X := 2*N) (d := 1)
   rw [pow_one,hn.succ.log_eq_of_exp]
@@ -812,9 +814,12 @@ lemma two_total (l : Brief (2 : V)) (df : Graph₁ f) :
 noncomputable def shearCode (b j : V) := b+2*j
 noncomputable def shiftCode (b j i : V) := b+2*(j+2*i)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma low_lane (hb : b < 2) (j i : V) : lane (shiftCode b j i) = b := low_pack hb _
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma low_source (hb : b < 2) (hj : j < 2) (i : V) : sourceIndex (shiftCode b j i) = i := by
   rw [sourceIndex,shiftCode,high_pack hb,high_pack hj]
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma low_distance (hb : b < 2) (hj : j < 2) (i : V) :
     distance (shiftCode b j i) = 1+j := by
   rw [distance,shiftCode,high_pack hb,low_pack hj]
@@ -871,11 +876,13 @@ lemma lane_bound (h : Brief (l - 2)) (dr : Graph₂ r) (hb : b < 2)
   have d : Graph₁ (fun i => r (axis (2*l) b i) y) := by unfold axis; definability
   exact (h.tot d).bound (fun i hi => cap _ (axis_lt hb (hi.trans_le (sub_le_self _ _))) y hy)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma ShiftFamily.at_code (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) (i : V) :
     BlockShear (2*l) N (ShiftControl l b (1-b) (1+j)) (T (shiftCode b j i)) := by
   have e := h.shear (shiftCode b j i)
   rwa [across,low_lane hb,low_distance hb hj] at e
 
+omit [V↓[lang] ⊧* scheme] in
 lemma ShiftFamily.at_move (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) :
     BlockShear (2*l) N (ShiftControl l b (1-b) (1+j)) (T (shearCode b j)) := by
   simpa only [shiftCode,mul_zero,add_zero,shearCode] using h.at_code hb hj 0
@@ -904,6 +911,7 @@ variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma interior_size (hn : Exponential (2 * l) N) (hl : 2 ≤ l) :
     Brief (2 : V) ∧ Brief (l-2) := by
   have x := (tree_height_short hn).mono (le_self_add : 2*l ≤ 2*l+1)
@@ -1475,6 +1483,7 @@ structure PayData (N b c : V) (f p q : V → V) : Prop where
   hp : ∀ y < N, p y ≤ b
   hq : ∀ y < N, q y ≤ b
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pay_bounds (ht : t ≤ b) (hc : c ≤ b) (hu : u ≤ b) (hv : v ≤ b) :
     payP t c u v ≤ payBound b ∧ payN t c u v ≤ payBound b := by
   unfold payP payN posDot negDot posNorm negNorm payBound
@@ -1489,6 +1498,7 @@ lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a + y = b + x) : a ≤ b :=
   apply (add_le_add_iff_right x).mp
   exact (add_le_add_right h _).trans_eq e
 
+omit [V↓[lang] ⊧* scheme] in
 lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
     MeanLE n N w (a+a)
       (fun y => payP (f y) c (p y) (q y) + payN (f (T y)) c (p (T y)) (q (T y)))
@@ -1513,6 +1523,7 @@ lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound
   intro y _
   exact le_of_eq (by ac_rfl)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
     MeanLE n N w (a+a)
       (fun y => payP (f y) c (p y) (q y) + (8*negDot (f y) c (p (T y)) (q (T y)) +
@@ -1524,6 +1535,7 @@ lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b)
   apply le_of_balance (shear_square (f y) c (f (T y)) (p (T y)) (q (T y)))
   ac_rfl
 
+omit [V↓[lang] ⊧* scheme] in
 lemma PayData.flip (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T)
     (odd : ∀ y < N, p (T y) = q y ∧ q (T y) = p y) :
     MeanLE n N w (a+a)
@@ -1595,6 +1607,7 @@ noncomputable def lanesN (l : V) (P Q : V → V → V) (y : V) :=
 noncomputable def pull (l : V) (T P : V → V → V) (y : V) :=
   fourSum (fun i => laneSum l P (lane i) (T i y))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma lane_quad (g : V → V) : fourSum (fun i => g (lane i)) = 2*(g 0+g 1) := by
   unfold fourSum shearCode lane
   dsimp only
@@ -1646,6 +1659,7 @@ lemma four_neg (x c : V) (p q : V → V) :
   unfold negDot
   rw [four_add,four_scale,four_scale]
 
+omit [V↓[lang] ⊧* scheme] in
 lemma lane_payP (l x c : V) (P Q : V → V → V) (y : V) :
     fourSum (fun i => payP x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
     16*posDot x c (interior l P y) (interior l Q y) + 2*lanesN l P Q y := by
@@ -1653,6 +1667,7 @@ lemma lane_payP (l x c : V) (P Q : V → V → V) (y : V) :
   unfold payP posDot interior lanesN
   grind
 
+omit [V↓[lang] ⊧* scheme] in
 lemma lane_payN (l x c : V) (P Q : V → V → V) (y : V) :
     fourSum (fun i => payN x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
     16*negDot x c (interior l P y) (interior l Q y) + 2*lanesP l P Q y := by
@@ -1684,6 +1699,7 @@ variable {w t u v : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma four_shears
     (data : ∀ i < 4, PayData N B c f (laneSum l P (lane i)) (laneSum l Q (lane i)))
     (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i)) :
@@ -2005,6 +2021,7 @@ variable {l B : V} {P Q T : V → V → V}
 
 noncomputable def residual (B E : V) := E*(4*B+10*E)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma positive_residual (x c z d B E : V) (hx : x ≤ B) (hd : d ≤ E) :
     4*posDot x c (z+d) z + 10*posNorm (z+d) z ≤
     4*negDot x c (z+d) z + 10*negNorm (z+d) z + residual B E := by
@@ -2015,6 +2032,7 @@ lemma positive_residual (x c z d B E : V) (hx : x ≤ B) (hd : d ≤ E) :
   unfold posDot negDot posNorm negNorm residual
   grind only
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma signed_residual {x : V} (hx : x ≤ B) (hc : c ≤ B) (near : ¬ Apart E u v) :
     4*posDot x c u v + 10*posNorm u v ≤
     4*negDot x c u v + 10*negNorm u v + residual B E := by
@@ -2032,6 +2050,7 @@ lemma signed_residual {x : V} (hx : x ≤ B) (hc : c ≤ B) (near : ¬ Apart E u
     unfold posDot negDot posNorm negNorm
     grind only
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
     (near : ¬ Apart E (u+c) (v+x)) :
     2*posNorm x c + (16*negDot x c u v + 4*posNorm x c + 10*posNorm u v) ≤
@@ -2078,6 +2097,7 @@ lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l 
   apply le_of_balance (telescope_residual (h.hf y hy) h.hc (near y hy))
   ac_rfl
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma payBound_short (t : Brief (2 : V)) (s : Brief B) : Brief (payBound B) := by
   have two : Brief (B*B+B*B) := by rw [← two_mul]; exact t.mul (s.mul s)
   have m : (8 : V)+1 ≤ 2*2*(2*2) := by
@@ -2088,6 +2108,7 @@ lemma payBound_short (t : Brief (2 : V)) (s : Brief B) : Brief (payBound B) := b
   rw [show 8*(B*B+B*B)+(B*B+B*B) = (8+1)*(B*B+B*B) by grind]
   exact (((t.mul t).mul (t.mul t)).mono m).mul two
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma test_room {m : V} (hm : m ≤ 2 * n) :
     (b*b+b*b)*(m*m) ≤ payBound (n*b) := by
   have lt : (b*b+b*b)*(m*m) ≤ (b*b+b*b)*(2*n*(2*n)) :=
@@ -2117,6 +2138,7 @@ lemma motion_size (hl : 2 ≤ l) :
   exact ⟨hl.trans t,(sub_le_self l 2).trans t,
     Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_left (sub_le_self l 2))⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pay_space (hl : 2 ≤ l) (space : payBound (2 * l * b) * (2 * l + 1) ≤ R) :
     payBound (2*l*b) ≤ R ∧ (l-2)*(b*b+b*b)*(2*l+1) ≤ R := by
   have t := (motion_size hl).2.1
@@ -2131,6 +2153,7 @@ lemma pay_space (hl : 2 ≤ l) (space : payBound (2 * l * b) * (2 * l + 1) ≤ R
   rw [mul_add,mul_one] at space
   exact le_add_self.trans space
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanTree.motion_frame (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly (2 * l) N P)
     (hn : Exponential (2 * l) N) (hl : 2 ≤ l) (fam : TestSupply (2 * l) N R D W)
     (small : Brief b) (cap : ∀ i ≤ 2 * l, ∀ y < N, P i y ≤ b)
@@ -2227,6 +2250,7 @@ lemma gap_polynomial_bound (hl : 2 ≤ l) :
   have t := gap_polynomial (l-2) b D
   rwa [sub_add_self_of_le hl] at t
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     a*residual (n*b) (n*(2*E)) ≤ 48*n^4*b^2 := by
   have he : E ≤ b ∨ a = 0 := by
@@ -2251,6 +2275,7 @@ lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
   · rw [e,zero_mul]
     exact Arithmetic.zero_le _
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma spectral_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*spectralError l b D W E ≤ 560*(2*l)^4*b^2*(W*D) := by
   have p := times_le prec (gap_polynomial_bound (b := b) (D := D) hl)

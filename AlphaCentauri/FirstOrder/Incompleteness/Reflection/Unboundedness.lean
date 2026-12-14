@@ -392,4 +392,9 @@ theorem not_provable_localReflectionOn_Sigma_of_Pi
 
 end PrenexPi
 
+theorem Peano_not_provable_localReflectionOn_Sigma_insert {n : ℕ} {π : ArithmeticSentence}
+    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 n π) [Consistent (insert π 𝗣𝗔)] :
+    ¬insert π 𝗣𝗔 ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 :=
+  not_provable_localReflectionOn_insert hπ
+
 end FFL.FirstOrder.Arithmetic

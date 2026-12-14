@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 /-!
@@ -41,6 +42,9 @@ theorem not_provable_con_iterCon_of_localReflection_instances {n : ℕ} [Consist
           (WeakerThan.pbl (T.standardProvability.mono h₂))
   exact (inconsistent_iterCon_of_provable_iterate_standardProvability_bot h₄).not_con inferInstance
 
+instance [T.SoundOnHierarchy 𝚺 1] (n : ℕ) : Consistent (T.iterCon n) :=
+  Consistent.of_le inferInstance (iterCon_weakerThan_localReflection n)
+
 variable [∀ n, Consistent (T.iterCon n)]
 
 lemma not_finiteAxiomatizable_over_localReflectionOn {Γ : ArithmeticSentence → Prop}
@@ -80,5 +84,11 @@ theorem not_finiteAxiomatizable_over_localReflection :
 theorem not_finiteAxiomatizable_over_localReflectionOn_Sigma {m : ℕ} (hm : 1 ≤ m) :
     ¬∃ F : Finset ArithmeticSentence, T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 m] T ≊ T ∪ ↑F :=
   not_finiteAxiomatizable_over_localReflectionOn fun _ hσ ↦ hσ.mono hm
+
+/-- `𝗥𝗳𝗻 𝗣𝗔` is not finitely axiomatizable over `𝗣𝗔`.
+- [AB05, Theorem 28] -/
+theorem Peano_not_finiteAxiomatizable_over_localReflection :
+    ¬∃ F : Finset ArithmeticSentence, 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 ≊ 𝗣𝗔 ∪ ↑F :=
+  not_finiteAxiomatizable_over_localReflection
 
 end FFL.FirstOrder.Arithmetic

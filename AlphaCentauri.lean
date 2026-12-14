@@ -249,6 +249,9 @@ public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic
+public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.FilterProduct
+public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.IntegerPart
+public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.RealClosure
 public import AlphaCentauri.ToMathlib.Goodstein
 public import AlphaCentauri.ToMathlib.NumberTheory.EisensteinInteger.Basic
 public import AlphaCentauri.ToMathlib.NumberTheory.EisensteinInteger.CubicResidue

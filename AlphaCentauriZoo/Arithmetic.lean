@@ -1,18 +1,16 @@
 module
 
 public import AlphaCentauriZoo.Basic
+public import AlphaCentauri.Zoo.Attribute
 public import Lean
 
 /-!
 # Arithmetic theory zoo
 
-Executable collecting every `⪯`, `⪱` and `≊` between two `ArithmeticTheory`s stated by a constant
-of `Foundation` or `AlphaCentauri`, and writing the resulting diagram to a JSON file.
+Executable collecting the `⪯`, `⪱` and `≊` between two `ArithmeticTheory`s stated by the
+declarations tagged `@[zoo]`, and writing the resulting diagram to a JSON file.
 
-A statement quantified over indices, such as `∀ n, 𝗜𝚺 n ⪱ 𝗕𝚺 (n + 1)`, is drawn through its
-instances at the indices up to `maxIndex`.
-
-`Foundation` is imported at run time rather than by this module: linking an executable against it
+`AlphaCentauri` is imported at run time rather than by this module: linking an executable against it
 would force the whole of `Foundation` and `Mathlib` to be compiled to native code.
 -/
 
@@ -28,50 +26,8 @@ def relationClasses : Array (Name × EdgeType) :=
     (`FFL.Entailment.StrictlyWeakerThan, .ssub),
     (`FFL.Entailment.Equiv, .eq)]
 
-/--
-The modules whose constants are scanned, and the type whose inhabitants are the vertices.
-`AlphaCentauri` imports only the part of `Foundation` it needs, so `Foundation` is scanned too.
--/
-def rootModules : Array Name := #[`Foundation, `AlphaCentauri]
-
 /-- Type of the theories the zoo is about. -/
 def vertexType : Name := `FFL.FirstOrder.ArithmeticTheory
-
-/-- The largest index at which a statement quantified over `ℕ` is instantiated. -/
-def maxIndex : Nat := 2
-
-/-- Whether the decidable proposition `p` holds. -/
-def holds (p : Expr) : MetaM Bool := do
-  let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) | return false
-  let b ← withDefault <| whnf (mkApp2 (mkConst ``Decidable.decide) p inst)
-  return b.isConstOf ``Bool.true
-
-/--
-The instances of `type` obtained by instantiating each of its binders: a natural number by the
-indices up to `maxIndex`, an instance by the one found by type class resolution, and a decidable
-hypothesis by nothing if it holds. A binder of any other kind leaves no instance: a relation
-quantified over theories or classes of formulas is drawn only through the instances stated of it.
--/
-partial def instantiations (type : Expr) : MetaM (Array Expr) := do
-  let .forallE _ d b bi := type | return #[type]
-  if d.isConstOf ``Nat then
-    return ← (Array.range (maxIndex + 1)).flatMapM fun i =>
-      instantiations (b.instantiate1 (mkNatLit i))
-  if bi.isInstImplicit then
-    let some inst ← synthInstance? d | return #[]
-    return ← instantiations (b.instantiate1 inst)
-  if ← isProp d then
-    if b.hasLooseBVar 0 || !(← holds d) then return #[]
-    return ← instantiations (b.lowerLooseBVars 1 1)
-  return #[]
-
-/-- `e` with every closed arithmetic expression of type `ℕ`, such as `2 + 1`, evaluated. -/
-def normalizeIndices (e : Expr) : MetaM Expr :=
-  transform e (post := fun e => do
-    unless e.isApp && e.getAppArgs[0]?.any (·.isConstOf ``Nat) do return .continue
-    match ← (evalNat e).run with
-    | some n => return .done (mkNatLit n)
-    | none => return .continue)
 
 /-- The classes of prenex formulas. -/
 def prenexHierarchy : Name := `FFL.FirstOrder.Bounding.PrenexHierarchy
@@ -81,20 +37,6 @@ def hierarchy : Name := `FFL.FirstOrder.Bounding.Hierarchy
 
 /-- The classes of formulas given by a polarity and a level. -/
 def hierarchyClasses : Array Name := #[prenexHierarchy, hierarchy]
-
-/--
-Whether `e` mentions a natural number exceeding `maxIndex`, apart from the level of a class of
-formulas: the level `n + 2` in `𝗜𝚺 n ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[𝚷 (n + 2)] 𝗘𝗔` is not an index of a theory.
--/
-partial def exceedsMaxIndex (e : Expr) : Bool :=
-  if hierarchyClasses.any e.isAppOf then false else
-  match e with
-  | .lit (.natVal n) => n > maxIndex
-  | .app f a => exceedsMaxIndex f || exceedsMaxIndex a
-  | .lam _ d b _ | .forallE _ d b _ => exceedsMaxIndex d || exceedsMaxIndex b
-  | .letE _ t v b _ => exceedsMaxIndex t || exceedsMaxIndex v || exceedsMaxIndex b
-  | .mdata _ e | .proj _ _ e => exceedsMaxIndex e
-  | _ => false
 
 /-- The theories related by `type`, and how, if `type` relates two theories. -/
 def relationOf? (vertex : Expr) (type : Expr) : MetaM (Option (Expr × Expr × EdgeType)) :=
@@ -116,23 +58,17 @@ structure Relation where
   type : EdgeType
   source : Name
 
-/-- Every relation between two theories stated by a constant of the environment. -/
+/-- The relations stated by the declarations tagged `@[zoo]`. -/
 def relations : MetaM (Array Relation) := do
   let vertex ← mkConstWithLevelParams vertexType
-  -- Report a renamed class instead of quietly producing a zoo with no edge of that kind.
+  -- Report a renamed class instead of an untagged declaration.
   for (c, _) in relationClasses do discard <| getConstInfo c
+  let env ← getEnv
   let mut found := #[]
-  for (name, ci) in (← getEnv).constants do
-    if ci.isUnsafe || name.isInternal then continue
-    -- Most constants are discarded here, before anything is instantiated.
-    let .const c _ := ci.type.getForallBody.getAppFn | continue
-    unless relationClasses.any (·.1 == c) do continue
-    let quantified := ci.type.isForall
-    let types ← try instantiations ci.type catch _ => pure #[]
-    for type in types do
-      let some (a, b, t) ← try relationOf? vertex (← normalizeIndices type) catch _ => pure none
-        | continue
-      if quantified && (exceedsMaxIndex a || exceedsMaxIndex b) then continue
+  for i in [:env.header.moduleNames.size] do
+    for name in AlphaCentauri.zooExt.getModuleEntries env i do
+      let some (a, b, t) ← relationOf? vertex (← getConstInfo name).type
+        | throwError "`{name}` does not relate two arithmetic theories"
       found := found.push ⟨a, b, t, name⟩
   return found
 
@@ -171,17 +107,6 @@ def unions (us vs : Array Expr) : MetaM (Array (Nat × Nat × Nat)) := do
     let (some i, some j, some k) := (← index u, ← index a, ← index b) | continue
     found := found.push (i, j, k)
   return found
-
-/--
-Theories drawn as no vertex, by their head symbol: the equality axioms below every theory, and the
-ways of writing a theory that stand for another one, such as a finite axiomatization or the single
-axiom of `𝗣𝗔⁻`. Relations through them still count.
--/
-def omittedHeads : Array Name :=
-  #[`FFL.FirstOrder.Theory.Eq,
-    `FFL.FirstOrder.Arithmetic.ISigma.finiteAxiomatization,
-    ``Singleton.singleton,
-    ``Insert.insert]
 
 /--
 The axioms recorded as open problems in the ledger `forgive.yml`: those whose entry carries a
@@ -243,14 +168,10 @@ partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
 
 /-- The zoo of the environment, given the axioms that are open problems. -/
 def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
-  for c in omittedHeads ++ hierarchyClasses |>.push boundingLt do discard <| getConstInfo c
+  for c in hierarchyClasses.push boundingLt do discard <| getConstInfo c
   let rels ← relations
   let vs ← vertices rels
-  -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to
-  -- interpret `T`, gets no relation from the parts of a union, and so is drawn as no vertex either.
-  let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
-  let stated ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
-  let rels := rels ++ (← unionRelations stated vs)
+  let rels := rels ++ (← unionRelations vs vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
   let nameOf (e : Expr) : MetaM String := do
@@ -267,11 +188,9 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
       conjectured := conjectured.insert ⟨a, b, r.type⟩
     else
       proved := proved.insert ⟨a, b, r.type⟩
-  let omitted := (vs.zip names).filterMap fun (v, n) =>
-    if omittedHeads.any v.isAppOf then some n else none
   proved := proved.withUnions <|
-    (← unions stated vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
-  match proved.diagram conjectured (!omitted.contains ·) with
+    (← unions vs vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
+  match proved.diagram conjectured with
   | .ok d => return d
   | .error msg => throwError msg
 
@@ -287,7 +206,7 @@ public def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   -- Required by `importModules (loadExts := true)`, and by the delaborators naming the vertices.
   unsafe enableInitializersExecution
-  let env ← importModules (loadExts := true) (Zoo.rootModules.map fun m => { module := m }) {}
+  let env ← importModules (loadExts := true) (#[{ module := `AlphaCentauri }]) {}
   let (diagram, _, _) ← (Zoo.diagram (Zoo.openProblems ledger)).toIO
     { fileName := "<zoo>", fileMap := default } { env }
   IO.FS.writeFile output diagram.toJson.pretty

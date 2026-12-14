@@ -140,18 +140,16 @@ partial def withUnions (es : Edges) (unions : Array (String × String × String)
 def nameLt (a b : String) : Bool := a.length < b.length || (a.length == b.length && a < b)
 
 /--
-The diagram of the theories satisfying `keep`, given the relations that are known, `proved`, and
-those that are open problems, `conjectured`.
+The diagram of the theories, given the relations that are known, `proved`, and those that are open
+problems, `conjectured`.
 
 Theories are merged into one class when `proved` makes them equivalent, and an edge is drawn when
-it does not follow from the others. Relations through theories failing `keep` still count: the
-classes and edges are computed from the transitive closure of all of `proved`. A conjectured edge
-is drawn unless `proved` already settles it or it follows from another conjectured edge. A class
+it does not follow from the others. A conjectured edge is drawn unless `proved` already settles it or it follows from another conjectured edge. A class
 left with no edge is not drawn.
 
 Fails if `proved` makes a theory strictly weaker than itself.
 -/
-def diagram (proved conjectured : Edges) (keep : String → Bool) : Except String Diagram := do
+def diagram (proved conjectured : Edges) : Except String Diagram := do
   let adj := adjacency proved
   let vertices := (proved.toArray ++ conjectured.toArray).foldl (init := (∅ : Std.HashSet String))
     fun vs e => (vs.insert e.src).insert e.dst
@@ -162,7 +160,7 @@ def diagram (proved conjectured : Edges) (keep : String → Bool) : Except Strin
     if (rel v v).contains .ssub then
       throw s!"the edges prove `{v}` strictly weaker than itself"
   -- Two theories are equivalent when each is reachable from the other.
-  let kept := vertices.toArray.filter keep |>.qsort nameLt
+  let kept := vertices.toArray.qsort nameLt
   let mut classes : Array (Array String) := #[]
   for v in kept do
     match classes.findIdx? fun c => !(rel v c[0]!).isEmpty && !(rel c[0]! v).isEmpty with

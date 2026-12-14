@@ -127,20 +127,20 @@ def openProblems (ledger : String) : Std.HashSet Name := Id.run do
 def boundingLt : Name := `FFL.FirstOrder.Bounding.lt
 
 /--
-The polarity and the level of `Γ`, if `Γ` is a class `ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2` of prenex
+The head, the polarity and the level of `Γ`, if `Γ` is a class `ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2` of prenex
 formulas, or `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2` of formulas, of every arity or of sentences: an implicit
 binder over the arity, as in the uniform reflection schema `𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔`,
 or none, as in the local reflection principle `𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁`.
 -/
-def hierarchyClass? (Γ : Expr) : Option (Expr × Expr) := do
+def hierarchyClass? (Γ : Expr) : Option (Name × Expr × Expr) := do
   let body := match Γ with
     | .lam _ _ body .implicit => body.eta
     | _ => Γ.eta
-  guard <| hierarchyClasses.any body.isAppOf
+  let c ← hierarchyClasses.find? body.isAppOf
   let args := body.getAppArgs
   let #[ℬ, p, s] := args.extract (args.size - 3) | none
   guard <| ℬ.isAppOf boundingLt && !p.hasLooseBVars && !s.hasLooseBVars
-  return (p, s)
+  return (c, p, s)
 
 /-- Whether `Γ` is the class of all sentences, `fun _ ↦ True`. -/
 def isAllClass (Γ : Expr) : Bool :=
@@ -151,14 +151,17 @@ def isAllClass (Γ : Expr) : Bool :=
 /--
 The theory as pretty-printed, on one line since it names a vertex. A class of formulas, which Lean
 prints as `fun {k} => ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2`, is named by its polarity and level, so that
-`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔` is named `𝗥𝗙𝗡[𝚷 2] 𝗘𝗔`, and the class of all sentences
-is named `ω`.
+`𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔` is named `𝗥𝗙𝗡[𝚷 2] 𝗘𝗔`. A class of formulas not required to
+be prenex is marked as in `𝗜𝚺⁺ n`, so that `𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁` is named
+`𝗥𝗳𝗻[𝚺⁺ 1] 𝗜𝚺₁`. The class of all sentences is named `ω`.
 -/
 partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
   let some Γ := e.find? fun Γ => (hierarchyClass? Γ).isSome || isAllClass Γ
     | return (← ppExpr e).pretty (width := 1000)
   let label ← match hierarchyClass? Γ with
-    | some (p, s) => pure s!"{(← ppExpr p).pretty} {(← ppExpr s).pretty}"
+    | some (c, p, s) =>
+      let broad := if c == hierarchy then "⁺" else ""
+      pure s!"{(← ppExpr p).pretty}{broad} {(← ppExpr s).pretty}"
     | none => pure "ω"
   -- The class is printed as a local variable standing for it, whose name is then replaced.
   let placeholder := s!"zooClass{depth}_"

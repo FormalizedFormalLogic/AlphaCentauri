@@ -5,39 +5,37 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
 
 Totals, failure analysis and moment estimates for the relativized argument. -/
 
-/-! ## Totals -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-set_option linter.unusedSectionVars false
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
-section
-variable {V : Type*} [ORingStructure V] [Oracle V] {k : ℕ}
+variable {k : ℕ}
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
 theorem _root_.FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.FunctionGraph.of_iff
     {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v = g v) :
     FunctionGraph g := by
   rw [← funext eq]
   exact h
 
-lemma graph_term [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (T : ArithmeticSemiterm V k) :
+omit [V↓[lang] ⊧* scheme] in
+lemma graph_term (T : ArithmeticSemiterm V k) :
     FunctionGraph (fun v => T.val v id) :=
   ⟨(DefinableBoundedFunction.term T).1, of_arithmetic (h := (DefinableBoundedFunction.term T).2)⟩
-end
 
 section ShortIntervals
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 def Brief (n : V) : Prop := ∃ X d, CountRoom X d ∧ n ≤ (log X) ^ d
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma CountRoom.enlarge (room : CountRoom X d) (le : X ≤ Y) : CountRoom Y d :=
   ⟨room.large.trans_le le, room.cutoff_le.trans (log_monotone le)⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   obtain ⟨X, d, room, bound⟩ := h
   exact ⟨X, d, room, le.trans bound⟩
@@ -61,6 +59,7 @@ lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m * n) := by
   exact times_le (hm.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone le_self_add) d))
     (hn.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone le_add_self) e))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Brief.both (l : Brief m) (r : Brief n) (B : V) :
     ∃ X d, CountRoom X d ∧ B < X ∧ m ≤ (log X) ^ d ∧ n ≤ (log X) ^ d := by
   rcases le_total m n with le | le
@@ -73,6 +72,7 @@ lemma Brief.both (l : Brief m) (r : Brief n) (B : V) :
     have top := h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone e) d)
     exact ⟨_, d, room.enlarge e, lt_succ_iff_le.mpr le_add_self, top, le.trans top⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem finite_majorant {q : V → V → V} (bd : Bounded₂ q) (m n : V) :
     ∃ B, ∀ i < m, ∀ j < n, q i j ≤ B := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -98,8 +98,6 @@ lemma Brief.sum (l : Brief n) (df : Graph₁ f) : ∃! y, Sums n f y := by
 end ShortIntervals
 
 section ShortTotal
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
@@ -153,13 +151,12 @@ end ShortTotal
 
 section SumParameter
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 private def fixArg (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 2 :=
   “i v. !(Rew.shift ▹ φ) &0 i v”
 
+omit [V↓[lang] ⊧* scheme] in
 theorem parameter_formula {F : V → V → V → Prop} [hF : Relativized.level.DefinableRel₃ F]
     (d : ℕ) :
     Relativized.level.DefinableRel₄ (fun t Z i y => PolySum (F t) d 0 Z i y) := by
@@ -177,6 +174,7 @@ theorem parameter_formula {F : V → V → V → Prop} [hF : Relativized.level.D
   intro v
   simp [ψ, eval_expose, eval_polyFormula, fixArg, Matrix.comp_vecCons'']
 
+omit [V↓[lang] ⊧* scheme] in
 theorem parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
     ∃ B : V → V, Graph₁ B ∧
       ∀ t, X ≤ B t ∧ ∀ i < n, q t i < B t := by
@@ -207,10 +205,9 @@ end SumParameter
 
 section TotalFamily
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma specialize_sum (G : V → V → V → V → Prop) [Relativized.level.DefinableRel₄ G]
     (B : V → V) [Bounded₁ B] [Relativized.level.DefinableFunction₁ B] (n t : V) :
     Relativized.level.DefinableRel (fun y i => G i (B i) n y) ∧
@@ -273,10 +270,9 @@ end TotalFamily
 
 section TotalRules
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma definable_pair_lift {z : V → V} (dz : Graph₁ z) :
     Graph₂ (fun i j => z ⟪i, j⟫) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -328,15 +324,11 @@ lemma Brief.spatial_sum (l : Brief m) (r : Brief n) {q : V → V → V}
 
 end TotalRules
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+section MatrixRows
 
-/-! ## Matrix rows -/
+omit [V↓[lang] ⊧* scheme]
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] {U : V → V → V}
+variable {U : V → V → V}
 
 noncomputable def tally (n : V) (P : V → Prop) := total n (fun i => (truthBit (P i) : V))
 
@@ -361,19 +353,9 @@ lemma square_function {f : V → V} (df : Graph₁ f) :
   have := df.2
   definability
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Failure -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-set_option linter.unusedSectionVars false
+end MatrixRows
 
 section FailureParts
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -396,6 +378,7 @@ lemma error_formulas (R S : V → V → Prop) [Relativized.level.DefinableRel R]
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   constructor <;> definability
 
+omit [V↓[lang] ⊧* scheme] in
 lemma fix_test (T : V → V → V → V → Prop) [Relativized.level.DefinableRel₄ T] (j y : V) :
     Relativized.level.DefinableRel (fun q e => T j y q e) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -421,8 +404,6 @@ end WordField
 end FailureParts
 
 section RivalChange
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -469,8 +450,6 @@ end RivalChange
 
 section ShortMass
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 lemma bit_matrix (P : V → V → Prop) [Relativized.level.DefinableRel P] :
@@ -510,8 +489,6 @@ end ShortMass
 
 section RivalAverage
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
 namespace WordField
@@ -546,8 +523,6 @@ end WordField
 end RivalAverage
 
 section FailureUnion
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -586,10 +561,9 @@ end FailureUnion
 
 section RateArithmetic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K X s h H D R U W T A B : V} {d C : ℕ}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma error_coefficient (high : 1 < H) (small : h < H) : 128 + 32 * h < H ^ 8 := by
   have two := one_lt_iff_two_le.mp high
   have e : (128 : V) ≤ 64 * H :=
@@ -626,6 +600,7 @@ lemma DecoderScale.rate_room (S : DecoderScale X C d s w p K) :
   rw [sub_add_self_of_le (pos_iff_one_le.mp S.alphabet.range_pos)]
   exact succ_le_iff_lt.mpr less
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma combine_errors (nz : 0 < T) (room : H * (A + B) ≤ T) (union : W ≤ U + D)
     (miss : T * U ≤ R * A) (rival : T * D ≤ R * B) : H * W ≤ R := by
   apply (mul_le_mul_iff_right₀ nz).mp
@@ -641,8 +616,6 @@ end RateArithmetic
 
 section UniqueRestriction
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K X s a b y q j : V} {d C : ℕ}
 
 namespace DecoderScale
@@ -650,6 +623,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma point_power : Exponential (w * 32) (p ^ 32) := by
   simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
 
@@ -687,8 +661,6 @@ end DecoderScale
 end UniqueRestriction
 
 section LocalBounds
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -742,10 +714,9 @@ end LocalBounds
 
 section SectionSixBounds
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K X s n : V} {d C : ℕ}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma tail_positive (hp : 1 < p) : 0 < p - 1 := by
   apply (add_lt_add_iff_right (1 : V)).mp
   rwa [zero_add, sub_add_self_of_le hp.le]
@@ -792,17 +763,7 @@ theorem section_six_from_bounds (C d : ℕ) (hc : 1 ≤ C)
 
 end SectionSixBounds
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Pack sums -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-set_option linter.unusedSectionVars false
-
 section PackSum
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
@@ -826,9 +787,11 @@ theorem Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
   exact sum_append (h.restrict top).sums (h.restrict (le_self_add.trans top)).sums
     ((l.tot line).congr fun i _ => congrArg f (add_comm _ _))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma low_pack (hi : a < m) (j : V) : (a + m * j) % m = a := by
   rw [add_comm, mul_comm m, mod_mul_add_of_lt _ _ hi]
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma high_pack (hi : a < m) (j : V) : (a + m * j) / m = j := by
   rw [div_add_mul_self' _ _ ((Arithmetic.zero_le a).trans_lt hi), div_eq_zero_of_lt _ hi, zero_add]
 
@@ -848,22 +811,11 @@ theorem Brief.unpack (l : Brief m) (r : Brief n) (df : Graph₁ f)
 
 end PackSum
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Moments -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-set_option linter.unusedSectionVars false
-
 section Gram
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma matrix_weight {Q : V → V → V} (dq : Graph₂ Q)
     (df : Graph₁ f) :
     Graph₂ (fun i j => Q i j * f i) := by
@@ -906,8 +858,6 @@ theorem Brief.gram_def (l : Brief m) {U W : V → V → V}
 end Gram
 
 section SecondMoment
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
@@ -959,8 +909,6 @@ end SecondMoment
 
 section TailSquare
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 lemma gap_square (le : a + c ≤ b) : c * c + 2 * b * a ≤ a * a + b * b := by
@@ -998,8 +946,6 @@ end TailSquare
 
 section Variance
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 theorem Brief.variance (l : Brief m) (r : Brief n) (hn : 0 < n) (hc : 0 < c)
@@ -1035,8 +981,6 @@ theorem Brief.variance (l : Brief m) (r : Brief n) (hn : 0 < n) (hc : 0 < c)
 end Variance
 
 section CurveMatrix
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -1076,8 +1020,6 @@ end CurveMatrix
 
 section PackProduct
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 theorem Brief.coord (l : Brief m) (df : Graph₁ f) :
@@ -1106,8 +1048,6 @@ theorem Brief.product (l : Brief m) (r : Brief n)
 end PackProduct
 
 section CurveVariance
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -1166,8 +1106,6 @@ end CurveVariance
 
 section ShiftedScore
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p P m a b c : V} {A B : V → Prop} {w : V → V}
 
 noncomputable def votes (p P : V) (A : V → Prop) (x : V) : V :=
@@ -1188,6 +1126,7 @@ lemma votes_bound (l : Brief p) (P : V) (dA : Relativized.level.DefinablePred A)
 def Shifted (p P : V) (A B : V → Prop) (w : V → V) : Prop :=
   ∀ x, w x + votes p P B x = p + votes p P A x
 
+omit [V↓[lang] ⊧* scheme] in
 lemma shift_difference {f g : V → V} (df : Graph₁ f)
     (dg : Graph₁ g) (p : V) :
     Graph₁ (fun x => p + f x - g x) := by
@@ -1220,8 +1159,6 @@ end ShiftedScore
 
 section ScoreGap
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p P m a b c D W u v z : V} {A B : V → Prop} {w : V → V}
 
 lemma sum_shift {f g : V → V} (l : Brief m) (df : Graph₁ f)
@@ -1230,6 +1167,7 @@ lemma sum_shift {f g : V → V} (l : Brief m) (df : Graph₁ f)
     total m w + total m g = m * p + total m f :=
   Sums.unique (((l.tot dw).add (l.tot dg)).congr e) ((sum_constant m p).add (l.tot df))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma raise_margin (adv : W * v + m < W * u) (e : z + v = m + u) :
     4 * W * m + 2 * m ≤ 4 * W * z := by
   have two : (2 : V) ≤ 4 := by exact_mod_cast (by decide : 2 ≤ 4)
@@ -1253,6 +1191,7 @@ theorem global_score (l : Brief p) (r : Brief P)
   rw [flatten_votes l r dA ha, flatten_votes l r dB hb] at e
   exact raise_margin adv e
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma score_deficit (e : z + v = m * p + u) (low : D * u ≤ D * v + p * m)
     (high : D * (P * p) + 2 * (P * p) ≤ D * a) : D * (P * z) + m * (P * p) ≤ D * (m * a) := by
   have bound : D * z ≤ D * (m * p) + p * m := by
@@ -1273,8 +1212,6 @@ lemma score_deficit (e : z + v = m * p + u) (low : D * u ≤ D * v + p * m)
 end ScoreGap
 
 section TrueEvent
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -1335,8 +1272,7 @@ end TrueEvent
 
 section Deficient
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
+omit [V↓[lang] ⊧* scheme] in
 lemma compose_row {x : V → V → V} {f : V → V} (dx : Graph₂ x)
     (df : Graph₁ f) (q : V) :
     Graph₁ (fun t => f (x q t)) := by
@@ -1380,8 +1316,6 @@ end WordField
 end Deficient
 
 section MissBound
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K X s a b y q j : V} {d C : ℕ}
 
@@ -1433,22 +1367,11 @@ end DecoderScale
 
 end MissBound
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Lists -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-set_option linter.unusedSectionVars false
-
 section ListScalar
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n h p D N a b u v x y S A B : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma correlation_square (D N u v : V) :
     2 * D * N * u + D ^ 2 * (u + v) ^ 2 ≤ 2 * D * N * v + (2 * D ^ 2 * (u * u + v * v) + N ^ 2) :=
         by
@@ -1459,6 +1382,7 @@ lemma correlation_square (D N u v : V) :
       add_le_add_left (two_mul_le_add_sq (D * u) (D * v + N)) _
     _ = _ := by grind
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma row_square (D : V) (size : u + v = N)
     (mode : a = b ∨ (a = u ∧ b = v) ∨ (a = v ∧ b = u)) :
     2 * D * N * a + D ^ 2 * N ^ 2 ≤ 2 * D * N * b + (2 * D ^ 2 * (u * u + v * v) + N ^ 2) := by
@@ -1477,6 +1401,7 @@ lemma row_square (D : V) (size : u + v = N)
     have z := correlation_square D N v u
     rwa [add_comm v u, size, add_comm (v * v)] at z
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma list_energy (pass : D * B + m * N ≤ D * A)
     (sqsum : 2 * D * N * A + m * (D ^ 2 * N ^ 2) ≤ 2 * D * N * B + (2 * D ^ 2 * S + m * N ^ 2))
     (gram : 2 * S ≤ N * (N * (m + p * h) + m * h)) :
@@ -1493,6 +1418,7 @@ lemma list_energy (pass : D * B + m * N ≤ D * A)
       add_le_add_right (add_le_add_left (Arithmetic.mul_le_mul_left gram) _) _
     _ = _ := by grind
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * h * D ^ 2 ≤ n)
     (e : p * n * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + p * n * h)) : N ≤ 2 * h * D ^ 2 := by
   rcases (Arithmetic.zero_le N).eq_or_lt with z | pos
@@ -1510,8 +1436,6 @@ lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * h * D ^ 2 ≤ n)
 end ListScalar
 
 section ListGram
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
 
@@ -1540,8 +1464,6 @@ theorem Brief.inner_bound (l : Brief m) (r : Brief n)
 end ListGram
 
 section ListInequality
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
 
@@ -1581,8 +1503,6 @@ theorem Brief.list_inequality (l : Brief m) (r : Brief n)
 end ListInequality
 
 section LeastCompetitor
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {K : V} {R : V → V → Prop}
 
@@ -1628,8 +1548,6 @@ theorem choose_first_hit (dR : Relativized.level.DefinableRel R) (K : V) :
 end LeastCompetitor
 
 section ActiveColumns
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
 
@@ -1680,8 +1598,6 @@ lemma active_aligned {T G H : V → V → Prop}
 end ActiveColumns
 
 section ActiveInner
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
 
@@ -1745,8 +1661,6 @@ end ActiveInner
 
 section TestSign
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
 namespace WordField
@@ -1801,8 +1715,6 @@ end TestSign
 
 section TestCorrelation
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K X s a b y q j : V} {d C : ℕ}
 
 namespace DecoderScale
@@ -1854,8 +1766,6 @@ end TestCorrelation
 
 section ScoreAlignment
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
 namespace WordField
@@ -1899,8 +1809,6 @@ end WordField
 end ScoreAlignment
 
 section ActiveScore
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
 
@@ -1949,8 +1857,6 @@ end ActiveScore
 
 section Repetitions
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K X s a b y q j : V} {d C : ℕ}
 
 namespace DecoderScale
@@ -1996,8 +1902,6 @@ end DecoderScale
 end Repetitions
 
 section ListBound
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K X s a b y q j : V} {d C : ℕ}
 

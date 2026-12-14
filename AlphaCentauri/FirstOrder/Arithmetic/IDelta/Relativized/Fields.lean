@@ -10,11 +10,9 @@ namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-set_option linter.unusedSectionVars false
-
-section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
+section
 @[elab_as_elim]
 theorem order_induction {P : V → Prop} (d : Relativized.level.DefinablePred P)
     (ind : ∀ a, (∀ b < a, P b) → P a) : ∀ a, P a := by
@@ -24,6 +22,7 @@ theorem order_induction {P : V → Prop} (d : Relativized.level.DefinablePred P)
     (P := fun i => ¬P i) (FunctionGraph.neg d) h
   exact hb (ind b (fun j hj => Classical.byContradiction (least j hj)))
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 private lemma equal_digit {i j x y : V} (h : digit i x = 1 ↔ digit j y = 1) :
     digit i x = digit j y := by
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i x) with l | l <;>
@@ -34,8 +33,6 @@ end
 
 section Pools
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {k Q L A m n c d x : V}
 
 def InPool (k Q n c x : V) : Prop := ∃ i < n, slot k Q c i = x
@@ -45,6 +42,7 @@ instance pool_defined (k Q : V) : Relativized.level.DefinableRel₃ (InPool k Q)
   unfold InPool
   definability
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem pool_single (k : V) (hx : x < Q) (v : V) :
     InPool k Q 1 x v ↔ x = v := by
   have zero : slot k Q x 0 = x := by
@@ -88,8 +86,6 @@ end Pools
 
 section Certificates
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 abbrev Inference (V : Type*) := (V → Prop) → V → Prop
 
 def PositiveRule (R : Inference V) : Prop :=
@@ -108,6 +104,7 @@ def Certified (R : Inference V) (k Q A n v : V) : Prop :=
 
 variable {k Q A L m n v : V} {P F : V → Prop} {R : Inference V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem certified_iff :
     Certified R k Q A n v ↔ Supports R k Q A n (fun x => v = x) := by
   constructor
@@ -129,6 +126,7 @@ lemma Stored.union (hp : Stored k Q A m P) (hf : Stored k Q A n F)
   obtain ⟨z, hz, eq⟩ := pool_union hq ha (len.trans le) c d
   exact ⟨_, len, z, hz, funext (fun x => propext (eq x).symm)⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Stored.single (hq : Exponential k Q) (ha : Exponential (k * L) A)
     (le : 1 ≤ L) (hv : v < Q) : Stored k Q A 1 (fun x => v = x) := by
   have l : Q ≤ A := hq.monotone_le ha (le_mul_self_of_pos_right (pos_iff_one_le.mpr le))
@@ -156,11 +154,13 @@ lemma Supports.append (hp : Supports R k Q A m P)
   · exact mono (fun _ => Or.inl) _ (lf _ h)
   · exact mono (fun i a => Or.inl (cf i a)) _ step
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem Certified.reason (hv : Certified R k Q A n v) (mono : PositiveRule R) :
     R (Certified R k Q A n) v := by
   obtain ⟨l, hl, c, hc, h, i, hi, rfl⟩ := hv
   exact mono (fun _ a => ⟨l, hl, c, hc, h, a⟩) _ (h i hi)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Certified.weaken (h : Certified R k Q A m v) (le : m ≤ n) : Certified R k Q A n v := by
   obtain ⟨l, hl, rest⟩ := h
   exact ⟨l, hl.trans le, rest⟩
@@ -168,8 +168,6 @@ lemma Certified.weaken (h : Certified R k Q A m v) (le : m ≤ n) : Certified R 
 end Certificates
 
 section FieldXor
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p k i x y : V}
 
@@ -196,6 +194,7 @@ theorem field_add_spec (hp : Exponential k p) (hx : x < p) (y : V) :
   rw [fieldAdd, hp.log_eq_of_exp]
   exact xor_bits hp hx y
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma digit_mod_field (hp : Exponential k p) (hi : i < k) (x : V) :
     digit i (x % p) = digit i x := by
   obtain ⟨u, ⟨_, hu⟩, _⟩ := power_initial_segment hp hi.le
@@ -204,6 +203,7 @@ lemma digit_mod_field (hp : Exponential k p) (hi : i < k) (x : V) :
   apply equal_digit
   rw [digit_eq hu, digit_eq hu, ← LenBit.iff_rem, ← LenBit.iff_rem, LenBit.mod dvd]
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma digit_div_field (hp : Exponential k p) (hi : i < k) (x : V) :
     digit i (x / p) = digit (k + i) x := by
   obtain ⟨u, ⟨_, hu⟩, _⟩ := power_initial_segment hp hi.le
@@ -228,8 +228,6 @@ theorem field_add_coords (hp : Exponential k p) (hx : x < p * p) (y : V) :
 end FieldXor
 
 section ProductRule
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 noncomputable def claimWord (p x y z : V) := ⟪⟪p, x⟫, ⟪y, z⟫⟫
 
@@ -260,6 +258,7 @@ theorem product_positive : PositiveRule (productRule (V := V)) := by
   · exact Or.inr ⟨q, l, pos, sq, a, ha, b, hb, c, hc, d, hd, e, he,
       le _ u, le _ v, le _ w, le _ s, le _ t, z⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
   rw [sq]
   rcases lt_or_ge x y with h | h
@@ -273,6 +272,7 @@ lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
         (show (x + 1) * x ≤ B * x from Arithmetic.mul_le_mul_right (succ_le_iff_lt.mpr hx))
     exact lt_of_le_of_lt (add_le_add_left bound y) (by rw [add_comm]; exact pack_lt hy hx)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma claim_fits {p x y z B : V} (hp : p < B) (hx : x < B) (hy : y < B) (hz : z < B) :
     claimWord p x y z < B ^ 4 := by
   rw [pow_four_eq_sq_sq]
@@ -281,8 +281,6 @@ lemma claim_fits {p x y z B : V} (hp : p < B) (hx : x < B) (hy : y < B) (hz : z 
 end ProductRule
 
 section ProductFormula
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 def Gate (k Q l c q r : V) : Prop :=
   Subproducts (InPool k Q l c) q (π₂ (π₁ r)) (π₁ (π₂ r)) (π₂ (π₂ r))
@@ -323,13 +321,13 @@ end ProductFormula
 
 section ProductUnique
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p q x y z u k Q A n : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma half_below (h : 0 < q) : q / 2 < q :=
   div_lt_of_lt_mul (by rw [mul_comm]; exact lt_mul_of_one_lt_left h one_lt_two)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma above_two (h : 1 < q) : 2 < q * q :=
   lt_of_le_of_lt (one_lt_iff_two_le.mp h)
     (lt_mul_of_one_lt_left (zero_lt_one.trans h) h)
@@ -380,10 +378,9 @@ end ProductUnique
 
 section FiveCalls
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {k Q A L m a b c d e v : V} {R : Inference V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma certificate_unit (hq : Exponential k Q) (ha : Exponential (k * L) A)
     (le : 1 ≤ L) (hv : v < Q) (step : R (fun x => v = x) v) :
     Certified R k Q A 1 v := by
@@ -407,6 +404,7 @@ lemma certificate_five (mono : PositiveRule R) (hq : Exponential k Q)
   have s := (f.union g mono hq ha h₄).union (certified_iff.mp ue) mono hq ha h₅
   exact (s.append mono hq ha lim hv step).weaken fit
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma five_calls_fit (pos : 0 < m) :
     m ^ 3 + m ^ 3 + (m ^ 3 + m ^ 3) + m ^ 3 + 1 ≤ (m + m) ^ 3 := by
   let z := m ^ 3
@@ -437,8 +435,6 @@ end FiveCalls
 
 section ProductTotal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {k Q A L H p x y q w : V}
 
 theorem extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
@@ -464,6 +460,7 @@ theorem extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
     Or.inl (Or.inl (Or.inl rfl)), Or.inl (Or.inl (Or.inr rfl)), Or.inl (Or.inr (Or.inl rfl)),
     Or.inl (Or.inr (Or.inr rfl)), Or.inr rfl, rfl⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma one_bit_product (hx : x < 2) (hy : y < 2) : x * y < 2 := by
   have l : y ≤ 1 := lt_succ_iff_le.mp (by rwa [one_add_one_eq_two])
   exact lt_of_le_of_lt (by simpa using (Arithmetic.mul_le_mul_left (a := x) l) :
@@ -500,8 +497,6 @@ theorem product_total (hq : Exponential k Q) (ha : Exponential (k * L) A)
 end ProductTotal
 
 section ProductFunction
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {k Q A L H p x y z : V}
 
@@ -585,8 +580,6 @@ end ProductFunction
 
 section WordLaws
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 def WordEquations (p : V) (A M : V → V → V) : Prop :=
   (∀ a < p, A a 0 = a) ∧
   (∀ a < p, A a a = 0) ∧
@@ -619,6 +612,7 @@ noncomputable def mark : FieldWord p := ⟨p / 2, half_below (zero_lt_one.trans 
 def plus (x y : FieldWord p) : FieldWord p := ⟨A x y, h.add_lt _ x.2 _ y.2⟩
 def times (x y : FieldWord p) : FieldWord p := ⟨M x y, h.mul_lt _ x.2 _ y.2⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem equations_iff :
     WordEquations p A M ↔ BinaryLaws h.plus h.times h.origin h.unit h.mark := by
   constructor
@@ -656,13 +650,12 @@ end WordLaws
 
 section FieldCoordinates
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p k Q A L : V} {M M' : V → V → V}
 
 noncomputable def coordinates (hp : 0 < p) (x : FieldWord (p * p)) : FieldWord p × FieldWord p :=
   (⟨x.val % p, mod_lt _ hp⟩, ⟨x.val / p, div_lt_of_lt_mul x.2⟩)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp) := by
   intro x y eq
   have e : x.val % p = y.val % p := congrArg (fun z => z.1.val) eq
@@ -672,6 +665,7 @@ theorem coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp)
       x.val = p * (x.val / p) + x.val % p := (div_add_mod _ _).symm
       _ = y.val := by rw [e, f, div_add_mod])
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates hp) := by
   rintro ⟨x, y⟩
   refine ⟨⟨_, pack_lt x.2 y.2⟩, ?_⟩
@@ -681,6 +675,7 @@ theorem coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates h
   · change (x.val + p * y.val) / p = y.val
     rw [add_comm, div_mul_add' _ _ x.2]
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem coordinates_mark (pow : Pow2 p) (gt : 1 < p) :
     (p * p) / 2 % p = 0 ∧ (p * p) / 2 / p = p / 2 := by
   have eq : p * p / 2 = p * (p / 2) := by
@@ -727,8 +722,6 @@ end FieldCoordinates
 
 section FieldPredicate
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 def FieldInvariant (k Q A L p : V) : Prop :=
   WordEquations p (fieldAdd p) (fieldMul k Q A L p)
 
@@ -743,10 +736,9 @@ end FieldPredicate
 
 section FieldBase
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {k Q A L a b : V}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma is_bit (h : a < 2) : a = 0 ∨ a = 1 :=
   le_one_iff_eq_zero_or_one.mp (lt_succ_iff_le.mp (by rwa [one_add_one_eq_two]))
 
@@ -797,8 +789,6 @@ end FieldBase
 
 section Tower
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {k Q A L H w p : V}
 
 theorem products_within (hq : Exponential k Q) (ha : Exponential (k * L) A)
@@ -840,6 +830,7 @@ theorem tower_laws (hq : Exponential k Q) (ha : Exponential (k * L) A)
 def recordBits (w : V) := (w + 1) * (4 : V)
 def certBits (w : V) := recordBits w * w ^ 3
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma records_fit (hp : Exponential w p) :
     Exponential (recordBits w) ((2 * p) ^ 4) ∧
     ∀ q ≤ p, ∀ x < q, ∀ y < q, ∀ z < q, claimWord q x y z < (2 * p) ^ 4 := by
@@ -860,8 +851,6 @@ theorem tower_at (pw : Pow2 w) (hp : Exponential w p) (ha : Exponential (certBit
 end Tower
 
 section WordField
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 structure WordField (p : V) where
   pow : Pow2 p
@@ -937,8 +926,6 @@ end WordField
 
 section FieldSizes
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {X w L H : V}
 
 lemma certificate_size (base : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (pw : Pow2 w) (width : w ≤ L ^ 2) :
@@ -1000,8 +987,6 @@ theorem decoder_field (a : ℕ) (ha : 1 ≤ a) (large : (fieldThreshold a : V) �
 end FieldSizes
 
 section Horner
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K N n x z a b : V}
 
@@ -1075,8 +1060,6 @@ end Horner
 
 section Synthetic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K N n x t u v r a q : V}
 
 def QuotientSlots (w p n v q : V) : Prop :=
@@ -1125,8 +1108,6 @@ end WordField
 end Synthetic
 
 section CommonReduction
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K N n x t v v' a b q q' : V}
 
@@ -1198,8 +1179,6 @@ end CommonReduction
 
 section RootCover
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K N n x i : V}
 
 theorem slot_replace (hp : Exponential w p) (hK : Exponential (w * N) K)
@@ -1256,8 +1235,6 @@ end WordField
 end RootCover
 
 section PolynomialAgreement
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K n a b t X : V} {d : ℕ}
 

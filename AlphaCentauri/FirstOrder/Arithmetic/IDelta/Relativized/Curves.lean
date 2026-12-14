@@ -5,17 +5,13 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
 
 Grids, character sums and curves for the relativized argument. -/
 
-/-! ## Grid -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-set_option linter.unusedSectionVars false
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 section GridSizes
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {H L b f s w : V}
 
@@ -77,8 +73,6 @@ theorem grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124
 end GridSizes
 
 section DecoderScale
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {X w p K s : V} {d C : ℕ}
 
@@ -150,8 +144,6 @@ end DecoderScale
 
 section DecoderBounds
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {X w p K s a b : V} {d C : ℕ}
 
 namespace DecoderScale
@@ -159,10 +151,12 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K)
 include S
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma field_short : p ≤ (log X) ^ (decoderCount d) := by
   have one := pos_iff_one_le.mp S.alphabet.range_pos
   exact le_trans (by simpa using pow_le_pow_right₀ one (by decide : 1 ≤ 65)) S.short
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma grid_small : s < p := by
   have lt : log X < (log X) ^ (fieldExponent d) := by
     simpa using pow_lt_pow_right₀ S.high (show 1 < fieldExponent d by unfold fieldExponent; omega)
@@ -180,11 +174,13 @@ lemma degree_short : curveDegree s ≤ (log X) ^ (decoderCount d) :=
 
 lemma key_small : p ^ 65 < X := short_lt S.room.pos S.room.cutoff_le S.short
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma sample_short : 0 < p ^ 64 ∧ p ^ 64 ≤ (log X) ^ (decoderCount d) :=
   ⟨pow_pos S.alphabet.range_pos 64,
     (pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos) (by decide : 64 ≤
         65)).trans S.short⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem input_width :
     ceilingLog (log X) ≤ w * 33 ∧ w * 33 ≤ (decoderWidth d : V) * ceilingLog (log X) ∧
     Exponential (w * 33) (p ^ 33) := by
@@ -213,19 +209,7 @@ theorem decoder_polynomials (C d : ℕ) (large : (decoderThreshold C d : V) ≤ 
 
 end DecoderBounds
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Character sums -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-set_option linter.unusedSectionVars false
-
 section Character
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p u u' v x y : V}
 
@@ -284,8 +268,6 @@ end Character
 
 section CharacterBalance
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p u u' X : V} {d : ℕ}
 
 namespace WordField
@@ -328,8 +310,6 @@ end WordField
 end CharacterBalance
 
 section PolynomialCharacter
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K n a b t X r : V} {d : ℕ}
 
@@ -389,19 +369,7 @@ end WordField
 
 end PolynomialCharacter
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Curves -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-set_option linter.unusedSectionVars false
-
 section CurveEquations
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p t a b y x z : V}
 
@@ -465,8 +433,6 @@ end CurveEquations
 
 section TwoPoints
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p t t' a b y x x' z z' : V}
 
 namespace WordField
@@ -515,8 +481,6 @@ end TwoPoints
 
 section PackPair
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w m P : V}
 
 theorem slot_pair {R : V → V → V → Prop} [Relativized.level.DefinableRel₃ R]
@@ -532,6 +496,7 @@ theorem slot_pair {R : V → V → V → Prop} [Relativized.level.DefinableRel�
   obtain ⟨b, hb, both⟩ := slot_pack (F := J) hp hP hit
   exact ⟨a, ha, b, hb, both⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 theorem pair_unique {R : V → V → Prop}
     (h : ∃ a < P, ∃ b < P, R a b ∧ ∀ u < P, ∀ v < P, R u v → u = a ∧ v = b) :
     ∃! q, q < P * P ∧ R (q % P) (q / P) := by
@@ -547,8 +512,6 @@ theorem pair_unique {R : V → V → Prop}
 end PackPair
 
 section VectorCurve
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P y t t' a b x x' : V}
 
@@ -617,8 +580,6 @@ end VectorCurve
 
 section CurvePermutation
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w m P y t t' X D r : V} {d : ℕ}
 
 structure PermutationGraph (D : V) (G : V → V → Prop) : Prop where
@@ -637,6 +598,7 @@ theorem PermutationGraph.transfer {G : V → V → Prop} {U T : V → Prop}
     (fun i _ => room.bit (U i)) h.forward h.backward (fun i hi j hj e => by
       rw [matchval i hi j hj e])
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pair_outputs {R T : V → Prop} (r : ∃! a, a < P ∧ R a) (s : ∃! b, b < P ∧ T b) :
     ∃! z, z < P * P ∧ R (z % P) ∧ T (z / P) := by
   obtain ⟨a, ⟨ha, ea⟩, ua⟩ := r
@@ -686,8 +648,6 @@ end WordField
 end CurvePermutation
 
 section CurveScale
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P y t c q z : V}
 
@@ -772,8 +732,6 @@ end WordField
 end CurveScale
 
 section FieldWeights
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w K n c r i : V}
 
@@ -860,8 +818,6 @@ end FieldWeights
 
 section PolynomialScale
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p w K n c r a b t u v : V}
 
 namespace WordField
@@ -925,19 +881,20 @@ end PolynomialScale
 
 section ParameterChange
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {p t v i c : V}
 
 noncomputable def testSize (p : V) := p * (p - 1)
 noncomputable def testPoint (p i : V) := i / p + 1
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma test_point_lt (hp : 1 < p) (hi : i < testSize p) : testPoint p i < p := by
   have lt : i / p < p - 1 := div_lt_of_lt_mul (by rwa [mul_comm])
   exact (add_lt_add_left lt 1).trans_eq (sub_add_self_of_le hp.le)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma test_point_pos (p i : V) : 0 < testPoint p i := pos_iff_one_le.mpr le_add_self
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma test_pair (hp : 1 < p) (ht : t < p) (nt : t ≠ 0) (hv : v < p) :
     ∃! j, j < testSize p ∧ testPoint p j = t ∧ j % p = v := by
   have pos := zero_lt_one.trans hp
@@ -987,8 +944,6 @@ end WordField
 end ParameterChange
 
 section CurveScore
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n a b y q z r c X D i j : V} {d : ℕ}
 variable {G H : V → Prop}
@@ -1057,8 +1012,6 @@ end WordField
 end CurveScore
 
 section CompetitorChange
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {p w m P K n a b y q z r c X D : V} {d : ℕ}
 variable {G H : V → Prop}

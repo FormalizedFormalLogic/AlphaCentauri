@@ -322,7 +322,7 @@ lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
       ∀ A : V → Prop, Relativized.level.DefinablePred A →
         ∃ r, Estimates A n N D ((log X)^d) r ∧ SuffixOnly n N r := by
   obtain ⟨N,D,hn,le,pos,cap,mk⟩ := additive_counting C d hc large length
-  refine ⟨N,D,hn,le,pos,cap,?_⟩
+  use N,D,hn,le,pos,cap
   intro A dA
   obtain ⟨_,tree⟩ := mk A dA
   exact tree.canonical hn
@@ -346,7 +346,7 @@ lemma uniform_counting (C d : ℕ) (hc : 1 ≤ C)
   obtain ⟨K,⟨_,hk⟩,_⟩ := power_initial_segment hm le_add_self
   have eq := hm.uniq (hn.add_mul hk)
   subst M
-  refine ⟨N,K,D,hn,hk,le,pos,cap,?_⟩
+  use N,K,D,hn,hk,le,pos,cap
   intro A dA
   obtain ⟨r,h,e⟩ := mk (fun z => A (z/N) (z%N)) (packed_predicate dA N)
   exact ⟨_,slice_tree (A := A) hn hk h e⟩
@@ -1010,7 +1010,7 @@ lemma odd_even_pair (hn : Exponential n N) (hj : j < n)
     ∃ a, PairEqual n N a (fun y => F₀ y*G₀ y+F₁ y*G₁ y)
       (fun y => F₀ y*G₁ y+F₁ y*G₀ y) := by
   obtain ⟨a,_,flip⟩ := axis_mask hn hj
-  refine ⟨a,?_⟩
+  use a
   intro y hy
   obtain ⟨e,h⟩ := odd y hy _ (xor_bits hn hy a).1 (flip y hy)
   obtain ⟨p,q⟩ := even y hy _ (xor_bits hn hy a).1 (flip y hy)
@@ -1104,11 +1104,13 @@ lemma axis_rank (hb : b < 2) (hi : i < l) :
     axis (2*l) b i+(b+2*i+1) = 2*l :=
   sub_add_self_of_le (succ_le_iff_lt.mpr (pack_lt hb hi))
 
+omit [Oracle V] in
 lemma axis_lt (hb : b < 2) (hi : i < l) : axis (2*l) b i < 2*l := by
   apply succ_le_iff_lt.mp
   apply le_trans _ (axis_rank hb hi).le
   exact add_le_add_right le_add_self _
 
+omit [Oracle V] in
 lemma axis_order (hb : b < 2) (hc : c < 2) (hi : i < j) (hj : j < l) :
     axis (2*l) c j < axis (2*l) b i := by
   have rank : b+2*i < c+2*j := (pack_lt hb hi).trans_le le_add_self
@@ -1129,6 +1131,7 @@ lemma axis_ne (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
     (ne : b ≠ c) : axis (2*l) b i ≠ axis (2*l) c j :=
   fun eq => ne (axis_inj hb hc hi hj eq).1
 
+omit [Oracle V] in
 lemma axis_before (hb : b < 2) (hj : j < l)
     (e : axis (2 * l) b i ≤ axis (2 * l) b j) : j ≤ i :=
   le_of_not_gt (fun h => e.not_gt (axis_order hb hb h hj))
@@ -1188,6 +1191,7 @@ lemma same_digit_by_one {x : V} (h : digit x y = 1 ↔ digit x z = 1) :
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one x y) with a | a <;>
     rcases le_one_iff_eq_zero_or_one.mp (digit_le_one x z) with b | b <;> simp [a,b] at h ⊢
 
+omit [Oracle V] in
 lemma shift_preserves_bit (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hc : c < 2) (hy : y < N) (hz : z < N) (flip : AxisFlip (2 * l) j y z)
     (hi : i < 2 * l) (other : i ≠ j)
@@ -1202,6 +1206,7 @@ lemma shift_preserves_bit (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
   apply same_digit_by_one
   rw [(act y hy).2 i hi,(act z hz).2 i hi,ctrl,flip.1 i hi other]
 
+omit [Oracle V] in
 lemma shift_prefix (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2)
     (hy : y < N) (hz : z < N) (flip : AxisFlip (2 * l) j y z)
@@ -1272,6 +1277,7 @@ section ShiftEven
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
+omit [Oracle V] in
 lemma shift_even (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
@@ -1287,6 +1293,7 @@ lemma shift_even (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
   intro k hk eq lt
   exact miss k (axis_before hb hk eq.le) lt
 
+omit [Oracle V] in
 lemma shift_even_later (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)

@@ -33,6 +33,7 @@ noncomputable def fourMoved (T : V → V → V) (f : V → V) (y : V) := fourSum
 def LazyStep (N : V) (T U : V → V → V) (f g : V → V) : Prop :=
   ∀ y < N, 16*g y = 8*f y + (fourMoved T f y + fourMoved U f y)
 
+omit [Oracle V] in
 lemma LazyStep.scale (d : LazyStep N T U f g) (a : V) :
     LazyStep N T U (fun y => a*f y) (fun y => a*g y) := by
   intro y hy
@@ -43,22 +44,26 @@ lemma LazyStep.scale (d : LazyStep N T U f g) (a : V) :
   rw [t,t,mul_left_comm 16 a,d y hy]
   grind only
 
+omit [Oracle V] in
 lemma pair_l2 (x y : V) : (x+y)^2 ≤ 2*(x^2+y^2) := by
   apply le_of_balance (two_mul_le_add_sq x y)
   grind only
 
+omit [Oracle V] in
 lemma pair_l2_join (hx : x ^ 2 ≤ a * u) (hy : y ^ 2 ≤ a * v) :
     (x+y)^2 ≤ (2*a)*(u+v) := by
   apply le_trans (pair_l2 x y)
   rw [mul_assoc,mul_add a]
   exact Arithmetic.mul_le_mul_left (add_le_add hx hy)
 
+omit [Oracle V] in
 lemma four_l2 (p : V → V) :
     (fourSum p)^2 ≤ 4 * fourSum (fun i => (p i)^2) := by
   rw [show (4 : V) = 2*2 by grind]
   unfold fourSum
   exact pair_l2_join (pair_l2 _ _) (pair_l2 _ _)
 
+omit [Oracle V] in
 lemma eight_l2 (p q : V → V) :
     (fourSum p+fourSum q)^2 ≤ 8*(fourSum (fun i => (p i)^2)+fourSum (fun i => (q i)^2)) := by
   rw [show (8 : V) = 2*4 by grind]
@@ -74,6 +79,7 @@ lemma four_const (x : V) : fourSum (fun _ => x) = 4*x := by
   unfold fourSum
   grind only
 
+omit [Oracle V] in
 lemma center_expand (c : V) (p : V → V) :
     centerP c p = fourSum (fun i => (p i)^2)+4*c^2 ∧ centerN c p = 2*fourSum p*c ∧
     moveP c p = 4*c^2+fourSum (fun i => (p i)^2) ∧ moveN c p = 2*c*fourSum p := by
@@ -105,6 +111,7 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
+omit [Oracle V] in
 lemma lazy_drop (x y c : V) (p q : V → V) (step : 16 * y = 8 * x + (fourSum p + fourSum q)) :
     (512*posNorm y c + 510*negNorm x c) +
       (2*negNorm x c + (16*moveP x p + 2*moveP x q) +
@@ -242,6 +249,7 @@ lemma MeanLE.inflate (d : MeanLE n N w a f g) (le : a ≤ b) : MeanLE n N w b f 
 
 noncomputable def centerFee (n w E b : V) := (2*b+2*b)*fee n (w*E) 0
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanTree.center (tree : MeanTree n N E f P) (w : V) (hc : c ≤ b) (hp : P n 0 ≤ b) :
     MeanLE n N w (centerFee n w E b)
       (fun y => posNorm (f y) (P n 0) + negNorm (f y) c)
@@ -729,15 +737,18 @@ variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 def BothMeans (n N w E : V) (f g : V → V) : Prop :=
   MeanLE n N w E f g ∧ MeanLE n N w E g f
 
+omit [V↓[lang] ⊧* scheme] in
 lemma BothMeans.add (x : BothMeans n N w E f g) (y : BothMeans n N w F p q) :
     BothMeans n N w (E+F) (fun i => f i+p i) (fun i => g i+q i) :=
   ⟨x.1.add y.1,x.2.add y.2⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma BothMeans.change (x : BothMeans n N w E f g)
     (e : ∀ i < N, p i + g i = q i + f i) :
     BothMeans n N w E p q :=
   ⟨x.1.weaken (fun i hi => (e i hi).le),x.2.weaken (fun i hi => (e i hi).ge)⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) :
     BothMeans n N w (4*E) (fun y => 4*f y) (fourMoved T f) := by
@@ -748,6 +759,7 @@ lemma motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
   simp only [four_const] at x z
   exact ⟨x,z⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma step_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (flips : ∀ i < 4, MoveCost n N w F b (U i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) (step : LazyStep N T U f g) :
@@ -795,6 +807,7 @@ lemma motion_cancel
   have q := aux (a := y) (b := x) (le_of_not_gt (fun e => close (.inr e)))
   exact fun bad => bad.elim p.not_gt q.not_gt
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanTree.left_scale (tree : MeanTree n N E (fun y => w * f y) P) (a : V) :
     MeanTree n N (a*E) (fun y => w*(a*f y)) (fun j y => a*P j y) := by
   have t := tree.scale a
@@ -866,7 +879,7 @@ lemma walk_counting (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
       walkPrecision (2*l) K * (b*d) ≤ e*(b*d)).trans_eq (by unfold B; ac_rfl)
   let R := payBound (2*l*B)*(2*l+1)+8*B^2*(L+1)
   obtain ⟨D,W,hD,hW,lD,lW,aw,fam⟩ := arbitrary_supply hn prec R
-  refine ⟨T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw,?_⟩
+  use T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw
   intro P dp cap step
   obtain ⟨H,tree⟩ := base.grid small le_self_add dp cap
   obtain ⟨A₁,A₂,a₁,a₂⟩ := variance_rows hn fam dp cap tree (var_short sb) le_add_self
@@ -903,16 +916,19 @@ lemma root_pospart (x y : V) : x ≤ y+(x-y) := by
   · exact h.trans le_self_add
   · rw [add_comm,sub_add_self_of_le h]
 
+omit [V↓[lang] ⊧* scheme] in
 lemma square_mean_le (p₁ : MeanTree n N F (fun y => w * f y) P)
     (p₂ : MeanTree n N F (fun y => w * g y) Q) :
     MeanLE n N w (fee n F (P n 0-Q n 0)) f g :=
   ⟨_,_,_,_,_,_,p₁,p₂,fun _ _ => (add_comm _ _).le,root_pospart _ _,rfl⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma linear_mean_le (tree : MeanTree n N E f P) (w : V) :
     MeanLE n N w (fee n (w*E) 0) f (fun _ => P n 0) :=
   ⟨_,0,_,_,_,_,tree.scale w,(constant_tree n N (w*P n 0)).increase (Arithmetic.zero_le (w*E)),
     fun _ _ => (add_comm _ _).le,by simp,rfl⟩
 
+omit [Oracle V] in
 lemma product_square (x y u v : V) :
     8*x*y + (negNorm (2*x) (2*u) + negNorm (2*y) (2*v) + 8*v*u + 8*u*v) ≤
     8*u*v + (posNorm (2*x) (2*u) + posNorm (2*y) (2*v) + 8*v*x + 8*u*y) := by
@@ -923,6 +939,7 @@ lemma product_square (x y u v : V) :
 noncomputable def pairFee (n w E F B u v : V) :=
   fee n F u + fee n F v + 8*B*fee n (w*E) 0 + 8*B*fee n (w*E) 0
 
+omit [V↓[lang] ⊧* scheme] in
 lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
     (hp : P n 0 ≤ B) (hq : Q n 0 ≤ B)
     (p₁ : MeanLE n N w (fee n F u)
@@ -1072,7 +1089,7 @@ lemma mixed_product (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
           (fun y => 8*(e*d*P L y)*(e*d*Q L y)) (fun _ => 8*r (2*l) 0*s (2*l) 0) := by
   obtain ⟨T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw,go⟩ :=
     walk_counting hn hl power hk small le_rfl
-  refine ⟨T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw,?_⟩
+  use T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw
   intro P Q p q
   obtain ⟨H,A₁,A₂,r,_,a,x⟩ := go P p.1 p.2.1 p.2.2
   obtain ⟨G,B₁,B₂,s,_,c,y⟩ := go Q q.1 q.2.1 q.2.2
@@ -1207,6 +1224,7 @@ lemma FamilyTree.aggregate (l : Brief R) (dZ : Relativized.level.DefinableRel Z)
     exact l.times (matrix_row (matrix_flip (bit_matrix Z)) y) _
   exact h ▸ f ▸ e
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.rescale (p : MeanLE n N w E f g) (c : V) :
     MeanLE n N (c*w) (c*E) f g := by
   obtain ⟨_,u,_,_,_,_,t,s,l,h,rfl⟩ := p
@@ -1253,6 +1271,7 @@ variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
 variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
+omit [Oracle V] in
 lemma label_budget (pw : 0 < w) (pr : 0 < ρ) (hr : n * K ≤ ρ)
     (rate : K * E ≤ (82 + 16 * L) * (M * b) ^ 2 * w)
     (raw : 8 * w * M ^ 2 * (ρ * z) ≤ ρ * σ * m * w * (8 * x * y) +
@@ -1332,7 +1351,7 @@ lemma intersection_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     mixed_product hn hl power hk lb
   have t := (tree_height_short hn).mono (le_self_add : 2*l ≤ 2*l+1)
   obtain ⟨σ,ρ,hσ,hρ,lσ,lρ,hr,mk⟩ := arbitrary_supply hn (t.mul hk) (b*b*m)
-  refine ⟨T,d,e,σ,ρ,sh,hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr,?_⟩
+  use T,d,e,σ,ρ,sh,hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr
   intro α β P Q A C C₁ C₂ pair p q a c d₁ d₂ pf pg
   obtain ⟨r,s,E,u,v,rate,mix⟩ := go P Q p q
   obtain ⟨G,trees⟩ := mk _ (pair.event d₁ d₂)
@@ -1387,7 +1406,7 @@ lemma word_permutation (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
 lemma uniform_walk_words (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
     UniformPair p 1 (F.walkWord i) (F.walkWord j) := by
   have g := F.word_permutation hc hi hj ne
-  refine ⟨matrix_row F.walk_word_defined i,matrix_row F.walk_word_defined j,?_⟩
+  use matrix_row F.walk_word_defined i,matrix_row F.walk_word_defined j
   rw [_root_.mul_one]
   refine ⟨_,g.formula,g.forward,g.backward,?_⟩
   intro z _ k hk e
@@ -1497,7 +1516,7 @@ lemma curve_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   have one : Brief (1 : V) := by simpa using (standard_brief (V := V) 1)
   obtain ⟨T,d,e,σ,ρ,sh,hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr,go⟩ :=
     intersection_mixing hn hl power hk lb one
-  refine ⟨b,F,T,d,e,σ,ρ,hb,lb,sh,hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr,?_⟩
+  use b,F,T,d,e,σ,ρ,hb,lb,sh,hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr
   intro c hc i hi j hj ne P Q A C C₁ C₂ p q a g u v x y
   simpa only [mul_one] using
     go _ _ P Q A C C₁ C₂ (F.uniform_walk_words hc hi hj ne) p q a g u v x y

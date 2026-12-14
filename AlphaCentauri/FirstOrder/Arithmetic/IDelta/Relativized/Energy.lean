@@ -71,7 +71,7 @@ lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
   refine ⟨_,l.threshold_rows h.1 W,?_⟩
   intro t ht
   have row : FamilyTree (fun i y => i < v t y) n N b D W (fun i j y => u (i+b*t) j y) := by
-    refine ⟨reindex_rows h.1 b t,?_⟩
+    use reindex_rows h.1 b t
     intro i hi
     have e := h.2 _ ((pack_lt hi ht).trans_le room)
     dsimp only at e
@@ -222,7 +222,7 @@ omit [Oracle V] in
 lemma CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
     CancelAxis n N (fun y => a*f y) (fun y => a*g y) u v := by
   obtain ⟨i,hi,e⟩ := h
-  refine ⟨i,hi,?_⟩
+  use i,hi
   rcases e with ⟨o,w⟩ | ⟨o,w⟩
   · exact .inl ⟨fun y hy z hz x => ⟨congrArg (a*·) (o y hy z hz x).1,
       congrArg (a*·) (o y hy z hz x).2⟩,w⟩
@@ -390,7 +390,7 @@ lemma flipAt_axis (hn : Exponential n N) (hj : j < n) (y : V) : AxisFlip n j y (
 lemma flipAt_mask (hn : Exponential n N) (hj : j < n) :
     ∃ a < N, ∀ y < N, flipAt hn j y = xorWord n N y a := by
   obtain ⟨a,ha,flip⟩ := axis_mask hn hj
-  refine ⟨a,ha,?_⟩
+  use a,ha
   intro y hy
   apply word_ext hn (flipAt_spec hn _ _).1 (xor_bits hn hy a).1
   intro i hi
@@ -574,6 +574,7 @@ omit [Oracle V] in
 lemma lane_range (z : V) : lane z < 2 := mod_lt _ zero_lt_two
 omit [Oracle V] in
 lemma across_range (z : V) : across z < 2 := (sub_le_self _ _).trans_lt one_lt_two
+omit [Oracle V] in
 lemma lane_diff (z : V) : lane z ≠ across z := by
   have h := lane_range z
   rw [← one_add_one_eq_two,lt_succ_iff_le] at h
@@ -585,12 +586,14 @@ lemma distance_range (z : V) : 0 < distance z ∧ distance z ≤ 2 := by
     lt_succ_iff_le.mp ((mod_lt (z/2) zero_lt_two).trans_eq one_add_one_eq_two.symm)
   exact ⟨pos_iff_one_le.mpr le_self_add,(add_le_add_right h _).trans_eq one_add_one_eq_two⟩
 
+omit [Oracle V] in
 lemma source_top (hl : 2 ≤ l) (hz : z < shiftLength l) :
     sourceIndex z + distance z < l := by
   have x : z/2 < 2*(l-2) := div_lt_of_lt_mul (by rw [mul_comm]; exact hz)
   have y : sourceIndex z < l-2 := div_lt_of_lt_mul (by rw [mul_comm]; exact x)
   exact (add_lt_add_of_lt_of_le y (distance_range z).2).trans_eq (sub_add_self_of_le hl)
 
+omit [Oracle V] in
 lemma source_inside (hl : 2 ≤ l) (hz : z < shiftLength l) : sourceIndex z < l :=
   le_self_add.trans_lt (source_top hl hz)
 
@@ -770,6 +773,7 @@ lemma SuffixOnly.add (h : SuffixOnly n N r) (k : SuffixOnly n N s) :
     SuffixOnly n N (fun j y => r j y+s j y) :=
   fun i hi y hy z hz e => congrArg₂ (·+·) (h i hi y hy z hz e) (k i hi y hy z hz e)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma Compared.add {p q : V → V} (h : Compared n N E a f g) (k : Compared n N F b p q) :
     Compared n N (E+F) (a+b) (fun y => f y+p y) (fun y => g y+q y) := by
   obtain ⟨_,_,u,v,i,j,e⟩ := h
@@ -1035,6 +1039,7 @@ omit [Oracle V] in
 lemma apart_reverse {a x y : V} (h : ¬ Apart a x y) : ¬ Apart a y x :=
   fun e => h (Or.symm e)
 
+omit [Oracle V] in
 lemma apart_pad {a x y : V} (z : V) (h : ¬ Apart a x y) : ¬ Apart a (z+x) (z+y) := by
   have t : ¬ Apart (0 : V) z z := by simp [Apart]
   simpa only [zero_add] using apart_add t h
@@ -1288,6 +1293,7 @@ lemma Compared.reverse (d : Compared n N E a f g) : Compared n N E a g f := by
   obtain ⟨_,_,u,v,l,r,e⟩ := d
   exact ⟨_,_,v,u,r,l,apart_reverse e⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.add (d : MeanLE n N w a p q) (e : MeanLE n N w b h k) :
     MeanLE n N w (a+b) (fun y => p y+h y) (fun y => q y+k y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
@@ -1299,6 +1305,7 @@ lemma MeanLE.add (d : MeanLE n N w a p q) (e : MeanLE n N w b h k) :
   · exact (add_le_add r r').trans_eq (by ac_rfl)
   · grind
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.scale (d : MeanLE n N w a p q) (t : V) :
     MeanLE n N w (t*a) (fun y => t*p y) (fun y => t*q y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
@@ -1357,6 +1364,7 @@ lemma square_transfer {l h : V} (u v : V) (eq : l + posNorm u v = h + negNorm u 
   apply (add_le_add_iff_right (negNorm u v)).mp
   exact (add_le_add_right (two_mul_le_add_sq u v) _).trans_eq eq
 
+omit [Oracle V] in
 lemma shear_square (x c t u v : V) :
     payP t c u v + (8*negDot x c u v + 16*negNorm x t) ≤
     payN t c u v + (8*posDot x c u v + 16*posNorm x t) := by
@@ -1551,6 +1559,7 @@ omit [Oracle V] in
 lemma four_code {i : V} (hi : i < 2) (hj : j < 2) : shearCode i j < 4 :=
   (pack_lt hi hj).trans_eq (by grind)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma quad_mean (d : ∀ i < 4, MeanLE n N w a (P i) (Q i)) :
     MeanLE n N w (4*a) (fun y => fourSum fun i => P i y) (fun y => fourSum fun i => Q i y) := by
   rw [show 4*a = (a+a)+(a+a) by grind]
@@ -1625,11 +1634,13 @@ omit [Oracle V] in
 lemma four_scale (t : V) (p : V → V) :
     fourSum (fun i => t*p i) = t*fourSum p := by simp only [fourSum,mul_add]
 
+omit [Oracle V] in
 lemma four_pos (x c : V) (p q : V → V) :
     fourSum (fun i => posDot x c (p i) (q i)) = posDot x c (fourSum p) (fourSum q) := by
   unfold posDot
   rw [four_add,four_scale,four_scale]
 
+omit [Oracle V] in
 lemma four_neg (x c : V) (p q : V → V) :
     fourSum (fun i => negDot x c (p i) (q i)) = negDot x c (fourSum p) (fourSum q) := by
   unfold negDot
@@ -1882,10 +1893,12 @@ lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamil
       (sibling_graph h.power h.graph) hy, mul_add (W*D) (negNorm _ _)]
     rfl
 
+omit [V↓[lang] ⊧* scheme] in
 lemma NormIdentity.upper (d : NormIdentity n N E a w f g p q) :
     MeanLE n N w (fee n E a) (fun y => posNorm (f y) (g y)+q y)
       (fun y => negNorm (f y) (g y)+p y) := Compared.mean_le d
 
+omit [V↓[lang] ⊧* scheme] in
 lemma NormIdentity.lower (d : NormIdentity n N E a w f g p q) :
     MeanLE n N w (fee n E a) (fun y => negNorm (f y) (g y)+p y)
       (fun y => posNorm (f y) (g y)+q y) := Compared.mean_le (Compared.reverse d)
@@ -2027,6 +2040,7 @@ lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
   unfold posDot negDot posNorm negNorm
   grind only
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.allowance {p' q' : V → V} (d : MeanLE n N w a p q) (e : V)
     (close : ∀ y < N, p' y + q y ≤ q' y + p y + e) :
     MeanLE n N w (a+w*e) p' q' := by
@@ -2207,6 +2221,7 @@ lemma gap_polynomial (t b D : V) :
   simp only [ht]
   grind only
 
+omit [Oracle V] in
 lemma gap_polynomial_bound (hl : 2 ≤ l) :
     gapFee l b (2*l*b) D ≤ 512*(2*l)^4*b^2*D := by
   have t := gap_polynomial (l-2) b D

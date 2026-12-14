@@ -288,6 +288,91 @@ lemma Model.rel_iff {k : ℕ} (R : (ℒₒᵣ).Rel k) (z : Fin k → C.Model) :
     exact Model.ext_iff.trans (Equal.iff_eq (z 0).isRepresentative (z 1).isRepresentative).symm
   · exact Iff.rfl
 
+private lemma subst_fvar_cons {k : ℕ} (x : V) (u : Fin k → V) (φ : Semiformula V ℒₒᵣ (k + 1)) :
+    (φ.subst (SemitermVec.q fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ (k + 1) 1)).subst
+      ![Semiterm.fvar x] =
+      φ.subst (fun i ↦ Semiterm.fvar ((x :> u) i) : SemitermVec V ℒₒᵣ (k + 1) 0) := by
+  rw [Semiformula.substs_q_substs_single]
+  congr 1
+  funext i
+  cases i using Fin.cases <;> rfl
+
+variable (C) in
+lemma Model.exists_equal (x : V) : ∃ a : C.Model, C.Equal a.val x :=
+  let ⟨r, hr, hrx⟩ := C.exists_isRepresentative x
+  ⟨⟨r, hr⟩, hrx⟩
+
+private lemma equal_cons {k : ℕ} {e : Fin k → C.Model} {u : Fin k → V} {a : C.Model} {x : V}
+    (ha : C.Equal a.val x) (h : ∀ i, C.Equal (e i).val (u i)) :
+    ∀ i, C.Equal ((a :> e) i).val ((x :> u) i) :=
+  Fin.cases ha h
+
+lemma Model.truth {k : ℕ} (β : Semisentence ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
+    (h : ∀ i, C.Equal (e i).val (u i)) :
+    C.Model ⊧/e β ↔
+      C.Mem ((⌜β⌝ : Semiformula V ℒₒᵣ k).subst
+        (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0)).val := by
+  induction β using FirstOrder.Semiformula.rec' with
+  | hrel R v =>
+    rw [quote_rel_sentence, Semiformula.substs_rel, FirstOrder.Semiformula.eval_rel]
+    exact (Model.rel_iff R _).trans (C.mem_rel_iff R fun i ↦ Model.truth_term (v i) h).symm
+  | hnrel R v =>
+    rw [quote_nrel_sentence, Semiformula.substs_nrel, FirstOrder.Semiformula.eval_nrel,
+      ← Semiformula.neg_rel, C.mem_not_iff]
+    exact not_congr <| (Model.rel_iff R _).trans
+      (C.mem_rel_iff R fun i ↦ Model.truth_term (v i) h).symm
+  | hverum =>
+    simp only [LogicalConnective.HomClass.map_top, «Prop».top_eq_true, LCWQIsoGödelQuote.top,
+      Semiformula.substs_verum, true_iff]
+    exact C.mem_of_tprovable (φ := (⊤ : Formula V ℒₒᵣ)) (by simp)
+  | hfalsum =>
+    simp only [LogicalConnective.HomClass.map_bot, «Prop».bot_eq_false, LCWQIsoGödelQuote.bot,
+      Semiformula.substs_falsum, false_iff]
+    exact C.not_mem_falsum
+  | hand φ ψ ihφ ihψ =>
+    rw [LCWQIsoGödelQuote.and, Semiformula.substs_and, C.mem_and_iff,
+      LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq]
+    exact and_congr (ihφ h) (ihψ h)
+  | hor φ ψ ihφ ihψ =>
+    rw [LCWQIsoGödelQuote.or, Semiformula.substs_or, C.mem_or_iff,
+      LogicalConnective.HomClass.map_or, LogicalConnective.Prop.or_eq]
+    exact or_congr (ihφ h) (ihψ h)
+  | hall φ ih =>
+    rw [LCWQIsoGödelQuote.all, Semiformula.substs_all, C.mem_all_iff,
+      FirstOrder.Semiformula.eval_all]
+    simp only [subst_fvar_cons]
+    constructor
+    · intro hφ x
+      obtain ⟨a, ha⟩ := Model.exists_equal C x
+      exact (ih (equal_cons ha h)).mp (hφ a)
+    · intro hφ a
+      exact (ih (e := a :> e) (u := a.val :> u) (equal_cons (Equal.refl C a.val) h)).mpr (hφ a.val)
+  | hexs φ ih =>
+    rw [LCWQIsoGödelQuote.exs, Semiformula.substs_ex, C.mem_exs_iff,
+      FirstOrder.Semiformula.eval_ex]
+    simp only [subst_fvar_cons]
+    constructor
+    · rintro ⟨a, hφ⟩
+      exact ⟨a.val, (ih (e := a :> e) (u := a.val :> u) (equal_cons (Equal.refl C a.val) h)).mp hφ⟩
+    · rintro ⟨x, hφ⟩
+      obtain ⟨a, ha⟩ := Model.exists_equal C x
+      exact ⟨a, (ih (equal_cons ha h)).mpr hφ⟩
+
+variable (C) in
+/-- A sentence holds in the model built from the completion if and only if it is in the
+completion.
+
+- [Kay91, Theorem 13.13], [KK00, §2] -/
+theorem models_iff (σ : ArithmeticSentence) :
+    C.Model↓[ℒₒᵣ] ⊧ σ ↔ C.Mem (⌜σ⌝ : Formula V ℒₒᵣ).val := by
+  have h := Model.truth (C := C) σ (e := ![]) (u := ![]) fun i ↦ i.elim0
+  rw [Semiformula.subst_nil_eq_self] at h
+  exact (FirstOrder.models_iff).trans h
+
+instance : C.Model↓[ℒₒᵣ] ⊧* T :=
+  ⟨fun {σ} hσ ↦ (C.models_iff σ).mpr <|
+    C.mem_of_tprovable (tprovable_iff_provable.mpr (internalize_provability (Entailment.by_axm hσ)))⟩
+
 end model
 
 end Completion

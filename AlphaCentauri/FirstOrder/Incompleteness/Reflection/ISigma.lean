@@ -306,8 +306,16 @@ instance ISigma2_strictlyWeakerThan_ISigma2_union_con : 𝗜𝚺 2 ⪱ 𝗜𝚺 
   StrictlyWeakerThan.of_unprovable_provable (φ := (𝗜𝚺 2).consistent) (consistent_unprovable _)
     (by_axm (Set.mem_union_right _ rfl))
 
+theorem ISigma_union_localReflection_strictlyWeakerThan_succ (n : ℕ) :
+    𝗜𝚺 n ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 n) ⪱ 𝗜𝚺 (n + 1) ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 (n + 1)) := by
+  constructor
+  · exact ISigma_union_localReflectionOn_weakerThan_of_le (Nat.le_succ n) (Nat.succ_pos n) _
+  · intro h
+    exact not_ISigma_succ_weakerThan_ISigma_union_localReflection n <|
+      (WeakerThan.ofSubset Set.subset_union_left).trans h
+
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
-  ISigma_union_localReflectionOn_weakerThan_of_le one_le_two one_le_two _
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+  ISigma_union_localReflection_strictlyWeakerThan_succ 1
 
 end FFL.FirstOrder.Arithmetic

@@ -219,6 +219,77 @@ lemma IsRepresentative.eq_of_mem_equal {t : Semiterm V ℒₒᵣ 0} {y y' : V}
 
 end equality
 
+section model
+
+variable [𝗘𝗤 ℒₒᵣ ⪯ T]
+
+/-- The elements of the model of `T` built from the completion: the representatives of the free
+variables up to provable equality. -/
+@[ext]
+structure Model where
+  val : V
+  isRepresentative : C.IsRepresentative val
+
+variable {C}
+
+/-- The value of the function symbol `f` at `z`: the representative of the free variable
+provably equal to `f(^&z₀, …)`. -/
+noncomputable def Model.func {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) : C.Model :=
+  let h := C.exists_isRepresentative_equal (Semiterm.func f fun i ↦ Semiterm.fvar (z i).val)
+  ⟨h.choose, h.choose_spec.1⟩
+
+lemma Model.mem_equal_func {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
+    C.Mem (Semiformula.equal (Semiterm.func f fun i ↦ Semiterm.fvar (z i).val : Semiterm V ℒₒᵣ 0)
+      (Semiterm.fvar (Model.func f z).val)).val :=
+  (C.exists_isRepresentative_equal (Semiterm.func f fun i ↦ Semiterm.fvar (z i).val)).choose_spec.2
+
+noncomputable instance : Zero C.Model := ⟨Model.func Language.Zero.zero ![]⟩
+
+noncomputable instance : One C.Model := ⟨Model.func Language.One.one ![]⟩
+
+noncomputable instance : Add C.Model := ⟨fun a b ↦ Model.func Language.Add.add ![a, b]⟩
+
+noncomputable instance : Mul C.Model := ⟨fun a b ↦ Model.func Language.Mul.mul ![a, b]⟩
+
+instance : LT C.Model :=
+  ⟨fun a b ↦ C.Mem (Semiformula.rel Language.LT.lt
+    (fun i ↦ Semiterm.fvar (![a, b] i).val : SemitermVec V ℒₒᵣ 2 0)).val⟩
+
+lemma Model.func_eq {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
+    (Tarski.Structure.func f z : C.Model) = Model.func f z := by
+  cases f
+  · exact congrArg (Model.func _) (Subsingleton.elim _ _)
+  · exact congrArg (Model.func _) (Subsingleton.elim _ _)
+  · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
+  · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
+
+lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
+    (h : ∀ i, C.Equal (e i).val (u i)) :
+    C.Mem (Semiformula.equal
+      ((⌜t⌝ : Semiterm V ℒₒᵣ k).subst (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0))
+      (Semiterm.fvar (t.val e Empty.elim : C.Model).val)).val := by
+  induction t with
+  | bvar i =>
+    rw [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, FirstOrder.Semiterm.val_bvar]
+    exact (h i).symm
+  | fvar x => exact x.elim
+  | func f v ih =>
+    rw [Semiterm.empty_typed_quote_func, Semiterm.substs_func, FirstOrder.Semiterm.val_func,
+      Model.func_eq]
+    exact C.mem_equal_trans (C.mem_equal_func f ih) (Model.mem_equal_func f _)
+
+lemma Model.rel_iff {k : ℕ} (R : (ℒₒᵣ).Rel k) (z : Fin k → C.Model) :
+    Tarski.Structure.rel R z ↔
+      C.Mem (Semiformula.rel R (fun i ↦ Semiterm.fvar (z i).val : SemitermVec V ℒₒᵣ k 0)).val := by
+  cases R
+  · have e : (fun i ↦ Semiterm.fvar (z i).val : SemitermVec V ℒₒᵣ 2 0) =
+        ![Semiterm.fvar (z 0).val, Semiterm.fvar (z 1).val] := funext fun | 0 => rfl | 1 => rfl
+    rw [e]
+    exact Model.ext_iff.trans (Equal.iff_eq (z 0).isRepresentative (z 1).isRepresentative).symm
+  · exact Iff.rfl
+
+end model
+
 end Completion
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

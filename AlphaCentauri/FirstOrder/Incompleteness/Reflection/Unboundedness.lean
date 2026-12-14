@@ -392,4 +392,37 @@ theorem not_provable_localReflectionOn_Sigma_of_Pi
 
 end PrenexPi
 
+section Insert
+
+variable {n : ℕ} {π : ArithmeticSentence}
+
+/-- A consistent extension of `T` by a `𝚷ᴬ_[n]` sentence does not prove local reflection for
+prenex `𝚺ᴬ_[n]` sentences. -/
+theorem not_provable_localReflectionOn_Sigma_insert [𝗜𝚺₁ ⪯ T] [𝗕𝚺n ⪯ T]
+    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 n π) [Consistent (insert π T)] :
+    ¬insert π T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T := by
+  intro h
+  have e : T ⊢ π 🡘 hπ.prenex.val := by simpa using hπ.provable_prenex T
+  have hle : insert π T ⪯ insert hπ.prenex.val T := by
+    apply WeakerThan.ofAxm!
+    rintro σ (rfl | hσ)
+    · exact (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl (K_right e) ⨀
+        by_axm (Set.mem_insert _ _)
+    · exact by_axm (Set.mem_insert_of_mem _ hσ)
+  have hI : Inconsistent (insert hπ.prenex.val T) :=
+    T.standardProvability.inconsistent_of_provable_localReflectionOn_insert
+      (Γ' := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n) (fun _ hσ ↦ hσ.neg) hπ.prenex.val_prenexHierarchy
+      fun hσ ↦ hle.pbl (h hσ)
+  have h₁ : T ⊢ hπ.prenex.val 🡒 ⊥ := deduction_iff.mp (inconsistent_iff_provable_bot.mp hI)
+  have h₂ : T ⊢ π 🡒 ⊥ := C_trans (K_left e) h₁
+  exact (inconsistent_iff_provable_bot.mpr (deduction_iff.mpr h₂)).not_con inferInstance
+
+theorem Peano_not_provable_localReflectionOn_Sigma_insert (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 n π)
+    [Consistent (insert π 𝗣𝗔)] :
+    ¬insert π 𝗣𝗔 ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 :=
+  have : 𝗕𝚺n ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
+  not_provable_localReflectionOn_Sigma_insert hπ
+
+end Insert
+
 end FFL.FirstOrder.Arithmetic

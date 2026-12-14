@@ -214,6 +214,20 @@ lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hnm : n < 
   use ℕ↓[ℒₒᵣ]
   exact Semantics.ModelsSet.insert_iff.mpr ⟨hπ, inferInstance⟩
 
+/-- `𝗜𝚺₀ ∪ 𝗜𝚺₀.Con` is strictly weaker than `𝗜𝚺₁`.
+- [HP98, Theorem V.1.4] -/
+@[zoo]
+theorem ISigma0_union_con_strictlyWeakerThan_ISigma1 : 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪱ 𝗜𝚺₁ := by
+  constructor
+  · infer_instance
+  · intro h
+    have : Entailment.Consistent 𝗜𝚺₀ := Theory.consistent_of_satisfiable ⟨ℕ↓[ℒₒᵣ], inferInstance⟩
+    apply not_ISigma_weakerThan_insert_ISigma (n := 0) zero_lt_one (π := 𝗜𝚺₀.consistent)
+    · simp [models_iff]
+    · apply h.trans
+      apply WeakerThan.ofSubset
+      rw [Set.insert_eq, Set.union_comm]
+
 /-- For `n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with its local reflection principle.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
 lemma not_ISigma_weakerThan_ISigma_union_localReflection (hnm : n < m) :

@@ -183,6 +183,26 @@ def omittedHeads : Array Name :=
     ``Singleton.singleton,
     ``Insert.insert]
 
+/-- The local reflection principle of a theory. -/
+def localReflectionOn : Name := `FFL.FirstOrder.Theory.localReflectionOn
+
+/-- The fragments `𝗜𝚺 n` of arithmetic. -/
+def iSigma : Name := `FFL.FirstOrder.Arithmetic.ISigma
+
+/--
+Whether `e` is `𝗜𝚺₀` extended by local reflection for its standard provability predicate, which is
+drawn as no vertex.
+-/
+def isISigmaZeroReflection (e : Expr) : MetaM Bool := do
+  let some (_, b) := unionParts? e | return false
+  unless b.isAppOf localReflectionOn do return false
+  let some T := b.getAppArgs[0]? | return false
+  withReducible <| isDefEq T (mkApp (mkConst iSigma) (mkNatLit 0))
+
+/-- Whether the theory `e` is drawn as no vertex. Relations through it still count. -/
+def isOmitted (e : Expr) : MetaM Bool :=
+  return omittedHeads.any e.isAppOf || (← isISigmaZeroReflection e)
+
 /--
 The axioms recorded as open problems in the ledger `forgive.yml`: those whose entry carries a
 comment `# An open problem`.
@@ -243,13 +263,14 @@ partial def render (e : Expr) (depth : Nat := 0) : MetaM String := do
 
 /-- The zoo of the environment, given the axioms that are open problems. -/
 def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
-  for c in omittedHeads ++ hierarchyClasses |>.push boundingLt do discard <| getConstInfo c
+  for c in omittedHeads ++ hierarchyClasses ++ #[boundingLt, localReflectionOn, iSigma] do
+    discard <| getConstInfo c
   let rels ← relations
   let vs ← vertices rels
   -- A theory stated only to relate it to a theory drawn as no vertex, such as `𝗘𝗤 ℒₒᵣ ⪯ T` to
   -- interpret `T`, gets no relation from the parts of a union, and so is drawn as no vertex either.
-  let drawn (e : Expr) : Bool := !omittedHeads.any e.isAppOf
-  let stated ← vertices <| rels.filter fun r => drawn r.src && drawn r.dst
+  let stated ← vertices <| ← rels.filterM fun r =>
+    return !(← isOmitted r.src) && !(← isOmitted r.dst)
   let rels := rels ++ (← unionRelations stated vs)
   let mut names : Array String := #[]
   for v in vs do names := names.push (← render v)
@@ -267,8 +288,8 @@ def diagram (openProblems : Std.HashSet Name) : MetaM Diagram := do
       conjectured := conjectured.insert ⟨a, b, r.type⟩
     else
       proved := proved.insert ⟨a, b, r.type⟩
-  let omitted := (vs.zip names).filterMap fun (v, n) =>
-    if omittedHeads.any v.isAppOf then some n else none
+  let omitted ← (vs.zip names).filterMapM fun (v, n) =>
+    return if ← isOmitted v then some n else none
   proved := proved.withUnions <|
     (← unions stated vs).map fun (i, j, k) => (names[i]!, names[j]!, names[k]!)
   match proved.diagram conjectured (!omitted.contains ·) with

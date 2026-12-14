@@ -156,9 +156,19 @@
   operands.map(draw-items).join($+$)
 }
 
+// A class of formulas, which Lean prints as `ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2` or, for formulas of every
+// arity, `fun {k} => ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2`, is drawn by its polarity and level, `𝚷 2`. The
+// class `ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2`, whose formulas need not be prenex, is drawn as `𝚺⁺ 2`, and the
+// class `fun x => True` of all sentences as `ω`.
+#let classes(vertex) = (vertex
+  .replace(regex("fun \\{\\w+\\} => "), "")
+  .replace(regex("ℬ\\[<, ℒₒᵣ\\]\\.PrenexHierarchy (\\S+) "), m => m.captures.first() + " ")
+  .replace(regex("ℬ\\[<, ℒₒᵣ\\]\\.Hierarchy (\\S+) "), m => m.captures.first() + "⁺ ")
+  .replace(regex("fun \\w+ => True"), "ω"))
+
 #let label-of(vertex, labels, names) = {
   if vertex in labels { return labels.at(vertex) }
-  let tokens = vertex.matches(regex("[(){}\[\],]|∪|∼|[^\s(){}\[\],∪∼]+")).map(m => m.text)
+  let tokens = classes(vertex).matches(regex("[(){}\[\],]|∪|∼|[^\s(){}\[\],∪∼]+")).map(m => m.text)
   let (operands, pos) = parse(tokens, 0)
   if pos != tokens.len() { panic("the zoo cannot parse `" + vertex + "`") }
   $#draw(operands, names, vertex)$

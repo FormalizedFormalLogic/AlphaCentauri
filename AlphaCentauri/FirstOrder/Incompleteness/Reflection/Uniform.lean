@@ -37,6 +37,22 @@ notation "𝗥𝗙𝗡 " T:max => Theory.fullUniformReflection T
 
 variable {T S : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ Γ' : Polarity} {s s' : ℕ}
 
+omit [𝗜𝚺₁ ⪯ T] in
+instance [ℕ↓[ℒₒᵣ] ⊧* T] (C : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop) :
+    ℕ↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[C] T := by
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨k, φ, _, rfl⟩
+  apply (models_uniformReflectionSchema_iff T φ).mpr
+  intro v hv
+  have h : Bootstrapping.Provable T
+      (⌜(Rew.subst (fun i ↦ ↑(v i)) ▹ φ : ArithmeticSentence)⌝ : ℕ) := by
+    rw [← substNumerals_app_quote]
+    simpa [natCast_nat] using hv
+  have := models_of_provable (M := ℕ) inferInstance (Bootstrapping.Provable.sound h)
+  have e (w : Fin 0 → ℕ) (n : ℕ) : (Semiterm.Operator.numeral ℒₒᵣ n).val w = n := by
+    simp [Matrix.empty_eq]
+  simpa [models_iff, Semiformula.eval_substs, Function.comp_def, e] using this
+
 lemma provable_localReflectionOn_of_provable_iff {C C' : ArithmeticSentence → Prop} (hTS : T ⪯ S)
     (h : S ⊢* 𝗥𝗳𝗻[C'] T) (hC : ∀ σ, C σ → ∃ σ', C' σ' ∧ T ⊢ σ 🡘 σ') :
     S ⊢* 𝗥𝗳𝗻[C] T := by

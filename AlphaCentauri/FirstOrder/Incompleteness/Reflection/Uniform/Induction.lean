@@ -327,4 +327,7 @@ instance :
       𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 :=
   union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le (by decide)
 
+@[zoo]
+instance : 𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] 𝗣𝗔 ⪯ 𝗧𝗔 := inferInstance
+
 end FFL.FirstOrder.Arithmetic

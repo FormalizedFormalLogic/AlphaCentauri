@@ -357,4 +357,7 @@ instance :
 instance : 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
   union_localReflectionOn_Pi_strictlyWeakerThan_union_localReflection inferInstance
 
+@[zoo]
+instance : 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 ⪯ 𝗧𝗔 := inferInstance
+
 end FFL.FirstOrder.Arithmetic

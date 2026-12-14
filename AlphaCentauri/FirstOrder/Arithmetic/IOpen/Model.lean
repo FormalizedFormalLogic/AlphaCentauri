@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Arithmetic.OpenFormula
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
+public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.IntegerPart
 public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerConstantPolynomial
 public import AlphaCentauri.ToMathlib.OpenPredicate.IntegerPolynomial
 public import AlphaCentauri.ToMathlib.OpenPredicate.PadicIntegralPolynomial
@@ -175,6 +176,45 @@ theorem models_ZRing [DiscretelyOrdered R]
 
 end Nonneg
 
+/-- A canonically and discretely ordered semiring with Euclidean division by the positive integers
+embeds into the non-negative part of a ring satisfying open induction. -/
+private lemma Nonneg.exists_models_IOpen_embedding (M : Type) [CommSemiring M] [LinearOrder M]
+    [IsStrictOrderedRing M] [CanonicallyOrderedAdd M] (hone : ∀ c : M, 0 < c → 1 ≤ c)
+    (hdiv : ∀ a : M, ∀ n : ℕ, 0 < n → ∃ q r : M, r < n ∧ a = n * q + r) :
+    ∃ (N : Type) (_ : ORingStructure N), N↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ∧ Nonempty (M ↪ₛ[ℒₒᵣ] N) := by
+  obtain ⟨Φ, _, _, _, _, S, e, he, hdisc, hint⟩ := RealClosure.exists_integerPart M hone hdiv
+  have : DiscretelyOrdered S := ⟨fun x hx ↦ hdisc x x.2 hx⟩
+  have hopen : OpenInduction S := by
+    apply openInduction_of_integerPart S.subtype (fun _ _ h ↦ h)
+    · intro f a b hab ha hb
+      obtain ⟨c, ⟨hc₁, hc₂⟩, hc⟩ := IsRealClosed.exists_mem_Ioo_isRoot hab ha hb
+      exact ⟨c, hc₁, hc₂, hc⟩
+    · intro f hf α hα
+      obtain ⟨r, hr, h⟩ := hint (f.map S.subtype)
+        ((Polynomial.map_ne_zero_iff S.subtype_injective).mpr hf) (fun i ↦ by simp) α hα
+      exact ⟨⟨r, hr⟩, h⟩
+  have h0 (a : M) : 0 ≤ e a := by
+    rw [← map_zero e]
+    exact he.monotone zero_le
+  let Θ : M → Nonneg S := fun a ↦ ⟨e a, h0 a⟩
+  have hΘ : StrictMono Θ := fun _ _ h ↦ he h
+  use Nonneg S, inferInstance
+  constructor
+  · exact Nonneg.models_IOpen_iff.mpr hopen
+  constructor
+  exact
+    { toFun := Θ
+      func' := fun f v ↦ by
+        cases f <;> apply Subtype.ext
+        exacts [map_zero e, map_one e, map_add e _ _, map_mul e _ _]
+      rel' := fun r _ ↦ by
+        cases r
+        exacts [congrArg Θ, fun h ↦ hΘ h]
+      toFun_inj := hΘ.injective
+      rel_inv' := fun r _ ↦ by
+        cases r
+        exacts [fun h ↦ hΘ.injective h, fun h ↦ hΘ.lt_iff_lt.mp h] }
+
 end
 
 /-! ## Polynomials with integer constant term -/
@@ -265,9 +305,13 @@ namespace FFL.FirstOrder.Arithmetic
 - [Wil78, Lemma 3.2]
 - [BO96, Theorem 1.2]
 - [Raf10, Wilkie's Extension Theorem] -/
-axiom exists_models_IOpen_embedding_of_models_ZRing
+theorem exists_models_IOpen_embedding_of_models_ZRing
     (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* ZRing] :
-    ∃ (N : Type) (_ : ORingStructure N), N↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ∧ Nonempty (M ↪ₛ[ℒₒᵣ] N)
+    ∃ (N : Type) (_ : ORingStructure N), N↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ∧ Nonempty (M ↪ₛ[ℒₒᵣ] N) :=
+  Nonneg.exists_models_IOpen_embedding M (fun _ hc ↦ pos_iff_one_le.mp hc) fun a n hn ↦ by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one.mpr hn
+    exact (models_standardEuclideanDivisionBy_iff (m + 1)).mp
+      (models_of_mem (T := ZRing) (Set.mem_union_right _ ⟨m, rfl⟩)) a
 
 open _root_.FFL.FirstOrder.Semiformula in
 /-- `𝗜𝗢𝗽𝗲𝗻` and `ZRing` prove the same universal closures of open formulas.

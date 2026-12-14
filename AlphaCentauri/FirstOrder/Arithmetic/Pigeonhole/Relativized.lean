@@ -20,6 +20,7 @@ section Compression
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
+/-- `f` is a `𝚺ᴬ₀`-definable bounded injection of `m` into `p`. -/
 structure Compression (m p : V) (f : V → V) : Prop where
   graph : DefinableBoundedFunction₁ f
   range : ∀ x < m, f x < p
@@ -29,8 +30,8 @@ end Compression
 
 namespace Relativized
 
-/-- The exponent is fixed outside the language. The logarithm graph and
-the power term are lifted from the original language using the inclusion. -/
+/-- The weak pigeonhole inequality `(log X) ^ a * m ≤ ((log X) ^ a + 1) * b` for a relation symbol
+`atom` that is total on `m` and injective, as a sentence of the expanded language. -/
 def quantitative (a : ℕ) : Sentence lang := .univCl
   “∀ m, ∀ b, ∀ X, ∀ H, 1 < X → !(Semiformula.lMap embed logDef.val) H X →
     (∀ x < m, ∃ y < b, !atom x y) →
@@ -141,8 +142,6 @@ lemma census_endpoints (tot : Total m b) :
       exact (not_lt_of_ge (Arithmetic.zero_le y)) hy
     · exact count_hit large p hi (tot i hi) r
 
-/-- If the new hole has already raised the count, the induction
-invariant supplies a witness who would collide with any new user. -/
 lemma census_step (bad : ¬Collision m b) {k : V} (hk : k < b) :
     ∃ y ≤ m, Census X a k m y ∧ ∃ z ≤ m, Census X a (k+1) m z ∧
       (z = y ∨ (z = y+1 ∧ ∃ x < m, rel x k)) := by
@@ -228,8 +227,7 @@ lemma census_bound (bad : ¬Collision m b) (tot : Total m b) : m ≤ b := by
 
 end Counting
 
-/-- No cutoff on X is needed. A larger ambient witness for the short
-sum can be chosen in the model. Restrict a long domain to b+1 inputs. -/
+/-- Pigeonhole for a total relation from `m` to `b` when `b < m` and `b ≤ (log X) ^ a`. -/
 lemma short_collision (small : b ≤ (log X) ^ a) (more : b < m) (tot : Total m b) :
     Collision m b := by
   obtain ⟨y,hy,_⟩ := tot 0 ((Arithmetic.zero_le b).trans_lt more)
@@ -644,14 +642,15 @@ lemma relational_compression (dR : 𝚺ᴬ₀.DefinableRel R)
   · intro x hx z hz eq
     exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
 
-/-- The weak pigeonhole principle for `𝚺ᴬ₀`-definable relations. -/
+/-- A total injective `𝚺ᴬ₀`-definable relation from `m` to `p` satisfies
+`(log X) ^ a * m ≤ ((log X) ^ a + 1) * p`. -/
 theorem relational_weak_pigeonhole (dR : 𝚺ᴬ₀.DefinableRel R) (total : ∀ x < m, ∃ y < p, R x y)
     (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) (X : V) (a : ℕ) :
     (log X)^a*m ≤ ((log X)^a+1)*p :=
   Relativized.relational_of_quantitative (Relativized.quantitative_provable a)
     dR total disjoint X
 
-/-- The weak pigeonhole principle for `𝚺ᴬ₀`-definable bounded functions. -/
+/-- A `Compression` of `m` into `p` satisfies `r * m ≤ (r + 1) * p` for every short `r`. -/
 theorem weak_pigeonhole (cf : Compression m p f) (short : Brief r) : r*m ≤ (r+1)*p := by
   rcases le_or_gt m p with le | lt
   · exact times_le le_self_add le

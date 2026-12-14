@@ -206,15 +206,30 @@ instance :
       𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ :=
   union_localReflectionOn_weakerThan_of_le (by omega)
 
-@[zoo]
-instance :
-    𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ := by
+/-- Over `𝗜𝚺₁ ⪯ T`, the consistency of `T` is equivalent to the local reflection principle of `T`
+for prenex `𝚷ᴬ₁` sentences. -/
+theorem union_con_equiv_union_localReflectionOn_Pi1 :
+    T ∪ T.Con ≊ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] T := by
   apply Equiv.antisymm
   constructor
   · exact union_con_weakerThan_union_localReflectionOn_prenexHierarchy 𝚷 1
   · exact (WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
-      𝗜𝚺₁.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy).trans
+      T.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy).trans
       localReflection_Pi1_equiv_con.le
+
+@[zoo]
+instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ :=
+  union_con_equiv_union_localReflectionOn_Pi1
+
+@[zoo]
+instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ≊ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] (𝗜𝚺 2) :=
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  union_con_equiv_union_localReflectionOn_Pi1
+
+@[zoo]
+instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2] (𝗜𝚺 2) :=
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  union_con_weakerThan_union_localReflectionOn (by simp)
 
 @[zoo]
 instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ :=

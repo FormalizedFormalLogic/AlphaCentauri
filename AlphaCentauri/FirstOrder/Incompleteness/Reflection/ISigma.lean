@@ -301,8 +301,10 @@ theorem ISigma_union_con_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n) :
       (ISigma.provable_standardProvability_imp_of_le hmn ⊥)) ⨀ h
 
 @[zoo]
-instance : 𝗜𝚺 2 ⪯ 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con :=
-  WeakerThan.ofSubset Set.subset_union_left
+instance ISigma2_strictlyWeakerThan_ISigma2_union_con : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con :=
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  StrictlyWeakerThan.of_unprovable_provable (φ := (𝗜𝚺 2).consistent) (consistent_unprovable _)
+    (by_axm (Set.mem_union_right _ rfl))
 
 @[zoo]
 instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=

@@ -117,6 +117,25 @@ instance : 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] �
   WeakerThan.ofAxm!
     (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic (n := 1) (s := 1) le_rfl (by omega))
 
+/-- **Kreisel–Lévy theorem**: `𝗣𝗔` is equivalent to `𝗘𝗔` together with the full uniform
+reflection principle of `𝗘𝗔`.
+- [AB05, Theorem 152] -/
+@[zoo]
+theorem Peano_equiv_uniformReflection_ElementaryArithmetic : 𝗣𝗔 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡 𝗘𝗔 := by
+  apply Equiv.antisymm
+  constructor
+  · apply WeakerThan.ofAxm!
+    intro σ hσ
+    obtain ⟨n, h⟩ := Peano.exists_provable_ISigma (by_axm hσ)
+    exact (WeakerThan.trans
+      (ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n)
+      (WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
+        uniformReflectionOn_mono fun _ _ ↦ trivial)).pbl h
+  · apply WeakerThan.ofAxm!
+    rintro σ (hσ | hσ)
+    · exact WeakerThan.pbl (𝓢 := 𝗜𝚺₁) (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hσ))
+    · exact Peano.provable_uniformReflection_ElementaryArithmetic hσ
+
 /-- The cut below the `𝚺ᴬ_[j + 1]`-definable elements of a nonstandard model of `𝗣𝗔` satisfies the
 uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas. -/
 lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStructure M]

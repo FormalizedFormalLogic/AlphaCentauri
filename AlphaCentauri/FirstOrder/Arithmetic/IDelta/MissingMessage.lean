@@ -73,7 +73,8 @@ end Divisor
 
 section Transcript
 
-/-- Any entry up to `b` of a code below `B` can be changed to any value below `B` while the other entries up to `b` are preserved. -/
+/-- Any entry up to `b` of a code below `B` can be changed to any value below `B`, keeping the
+other entries up to `b`. -/
 def Updates (D : V → V → V) (B b : V) : Prop :=
   ∀ c < B, ∀ i ≤ b, ∀ w < B, ∃ d < B,
     D d i = w ∧ ∀ j ≤ b, j ≠ i → D d j = D c j

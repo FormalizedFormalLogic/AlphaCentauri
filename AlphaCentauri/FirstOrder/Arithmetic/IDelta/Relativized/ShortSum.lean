@@ -376,7 +376,8 @@ lemma models_comprehensionSentence_iff (φ : Semiformula lang ℕ 1) :
     V↓[lang] ⊧ comprehensionSentence φ ↔ ∀ (e : ℕ → V) (n K : V),
       Exponential n K → WordExists (fun i => φ.Eval ![i] e) n K := by
   simp [models_iff, eval_embed, Semiformula.eval_univCl, comprehensionSentence,
-    comprehensionFormula, WordExists, codesBits, Semiformula.eval_substs, bounded_unique_iff, eq_comm (a := (1 : V))]
+    comprehensionFormula, WordExists, codesBits, Semiformula.eval_substs, bounded_unique_iff,
+    eq_comm (a := (1 : V))]
 
 lemma comprehension_provable {φ : Semiformula lang ℕ 1}
     (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :

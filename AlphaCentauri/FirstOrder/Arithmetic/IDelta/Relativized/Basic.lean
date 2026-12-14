@@ -173,7 +173,7 @@ lemma models_theory_iff (V : Type*) [ORingStructure V] [Oracle V] :
   · rintro h _ ⟨φ,hφ,rfl⟩
     exact (Semiformula.models_lMap (Φ := embed) (s₂ := expansion)).mpr (h _ hφ)
 
-/-- Every `lang`-structure with equality is the expansion of an arithmetic structure by an oracle. -/
+/-- Every `lang`-structure with equality is an arithmetic structure with an oracle. -/
 private lemma unpack (M : Type*) (s : Tarski.Structure lang M)
     [Tarski.Structure.Eq lang M] :
     ∃ (_ : ORingStructure M) (_ : Oracle M), s = expansion := by
@@ -227,7 +227,7 @@ open Bounding.HierarchySymbol
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 variable {k l : ℕ}
 
-/-- A function bounded by an arithmetic term whose graph is definable by a bounded `lang`-formula. -/
+/-- A function bounded by an arithmetic term with a bounded `lang`-definable graph. -/
 structure FunctionGraph (f : (Fin k → V) → V) : Prop where
   bound : Bounded f
   graph : level.DefinableFunction f
@@ -474,7 +474,7 @@ private lemma atomic_defined (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Pr
     change rel ((t 0).val v e) ((t 1).val v e) ↔ rel ((s 0).val v id) ((s 1).val v id)
     rw [hs, hs]
 
-/-- A bounded `lang`-formula defines a `𝚺ᴬ₀` predicate when the oracle relation is `𝚺ᴬ₀`-definable. -/
+/-- A bounded `lang`-formula defines a `𝚺ᴬ₀` predicate if the oracle is `𝚺ᴬ₀`-definable. -/
 lemma eliminate_oracle (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
     {φ : Semiformula lang ξ n} (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (e : ξ → V) :
     𝚺ᴬ₀.Definable (fun v => φ.Eval v e) := by

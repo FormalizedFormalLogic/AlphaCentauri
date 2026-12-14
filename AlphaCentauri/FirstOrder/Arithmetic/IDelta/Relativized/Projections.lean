@@ -12,17 +12,19 @@ namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+
 set_option linter.unusedSectionVars false
 
 /-! ## ColumnsLong -/
 
-section CoefficientColumns
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {p w K N n i j a b t x y z u v c : V}
 
 variable {S h m q r d : V} {F : WordField p}
+
+section CoefficientColumns
 
 def CoeffColumn (p w h x i a : V) : Prop :=
   ∀ j < h+1, slot w p a j = digit (i+w*(h-j)) x
@@ -71,12 +73,6 @@ theorem PolySpace.eval_ext (R : PolySpace p w K h) (F : WordField p)
 end CoefficientColumns
 
 section ColumnState
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-
-variable {S h m q r d : V} {F : WordField p}
 
 structure ColumnSpace (p w K h S : V) : Prop extends PolySpace p w K h where
   width : 0 < w
@@ -138,12 +134,6 @@ end ColumnSpace
 end ColumnState
 
 section ColumnSizes
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-
-variable {S h m q r d : V} {F : WordField p}
 
 variable {H L k Y : V}
 
@@ -209,12 +199,6 @@ end ColumnSizes
 
 section ColumnSetup
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-
-variable {S h m q r d : V} {F : WordField p}
-
 structure ColumnRoom (n p w K h S r m : V) : Prop extends ColumnSpace p w K h S where
   length : n < w*(h+1)
   positive : 0 < r
@@ -250,11 +234,6 @@ theorem ColumnRoom.iterate (R : ColumnRoom n p w K h S r m)
 end ColumnSetup
 
 section ColumnPair
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
@@ -330,10 +309,6 @@ end ColumnPair
 
 section ColumnSimulation
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 namespace ColumnRoom
@@ -406,10 +381,6 @@ end ColumnSimulation
 
 section ColumnSum
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -456,10 +427,6 @@ end ColumnSum
 
 section ColumnShift
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -513,10 +480,6 @@ end ColumnShift
 
 section ColumnEquivalence
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -583,10 +546,6 @@ end ColumnEquivalence
 
 section ColumnTransport
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -655,10 +614,6 @@ end ColumnTransport
 
 section ColumnIteration
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -702,10 +657,6 @@ end ColumnIteration
 
 section MoveCapacity
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -785,10 +736,6 @@ end MoveCapacity
 
 section MovePlan
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -885,10 +832,6 @@ end MovePlan
 
 section IndexedRun
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -948,10 +891,6 @@ end IndexedRun
 
 section PathOperand
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1011,10 +950,6 @@ end PathOperand
 
 section ReadLanes
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1081,10 +1016,6 @@ end ReadLanes
 
 section PathTrace
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1162,10 +1093,6 @@ end PathTrace
 
 section OperandBits
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1242,10 +1169,6 @@ end OperandBits
 
 section ReverseAxes
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1306,10 +1229,6 @@ end ReverseAxes
 
 section LetterMask
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1385,10 +1304,6 @@ end LetterMask
 
 section ReadMove
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1445,10 +1360,6 @@ end ReadMove
 
 section WordPaths
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {p w K N n i j a b t x y z u v c : V}
-variable {S h m q r d : V} {F : WordField p}
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 variable {a' b' x' y' z' : V}
@@ -1513,13 +1424,17 @@ theorem prescribed_walks (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T')
 
 end WordPaths
 
-section PathFirst
+end
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {N l L b i j z y x u v a d k m n S K J r : V}
+
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
+
 variable {f g : V → V} {A C : V → Prop}
+
+section PathFirst
 
 lemma word_radix : Exponential (4 : V) 16 := by
   simpa using (four_bits (V := V))
@@ -1590,12 +1505,6 @@ end PathFirst
 
 section LetterSum
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
 lemma brief_sixteen : Brief (16 : V) := by simpa using (standard_brief (V := V) 16)
 
 lemma four_congr (h : ∀ i < 4, f i = g i) : fourSum f = fourSum g := by
@@ -1650,12 +1559,6 @@ theorem letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V)
 end LetterSum
 
 section PathCount
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
 
 noncomputable def pathCount (W : V → V → V → V) (b : V) (f : V → V) (i y : V) :=
   total b (fun z => f (W z i y))
@@ -1728,12 +1631,6 @@ end PathCount
 
 section PathPermutation
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
 lemma letter_involution (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T) (a : V) (hy : y < N) :
     letter hn T a (letter hn T a y) = y := by
   unfold letter
@@ -1804,29 +1701,25 @@ lemma WordPaths.image (paths : WordPaths hn L T W) (z i : V) (x : V) (A : V → 
 
 end PathPermutation
 
+end
+
 /-! ## Projections -/
 
-section WalkMixing
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {N l L b i j z y x u v a d k m n S K J r : V}
+
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
 
-end WalkMixing
-
-section ReduceLetter
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
 variable {f g : V → V} {A C : V → Prop}
 
 variable {H M p q e c t s u' r' y' z' a' B D w h : V}
+
 variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
+
 variable {F : WordField b} {C₀ : V → V}
+
+section ReduceLetter
 
 lemma reduce_control (hm : Exponential (2 * r) M) (le : r ≤ l)
     (ha : a < 2) (hi : i < r) (hc : c < 2) (hd : d < 2) (s y : V) :
@@ -1874,16 +1767,6 @@ lemma reduce_twice (hm : Exponential (2 * r) M) (hn : Exponential (2 * l) N) (le
 end ReduceLetter
 
 section ReverseSegment
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {H M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
 
 def ReverseSlots (s t z a : V) : Prop :=
   ∀ j < s, slot 4 16 z (s*t+j) = slot 4 16 a (s-(j+1))
@@ -1942,16 +1825,6 @@ end ReverseSegment
 
 section AppendSegment
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {H M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
 def Earlier (s t z z' : V) : Prop :=
   ∀ i < s*t, slot 4 16 z i = slot 4 16 z' i
 
@@ -2003,17 +1876,23 @@ theorem WordPaths.earlier (paths : WordPaths hn (s * J) T W)
 
 end AppendSegment
 
-section CubeStages
+end
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {N l L b i j z y x u v a d k m n S K J r : V}
+
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
+
 variable {f g : V → V} {A C : V → Prop}
 
 variable {M p q e c t s u' r' y' z' a' B D w h : V}
+
 variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
+
 variable {F : WordField b} {C₀ : V → V}
+
+section CubeStages
 
 noncomputable def stageSize (N u t : V) := dropBits N (2*(u*t))
 
@@ -2076,16 +1955,6 @@ end CubeStages
 
 section Projection
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
 variable {α β : V}
 
 noncomputable def stageVertex (W : V → V → V → V) (N u s t z x : V) :=
@@ -2139,16 +2008,6 @@ theorem build_projector (F : WordField b) (st : CubeStages N l u J)
 end Projection
 
 section ProjectionAppend
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
 
 variable {α β : V}
 
@@ -2230,16 +2089,6 @@ end ProjectionAppend
 
 section ProjectionStep
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
 variable {α β : V}
 
 def OneBlock (F : WordField b) (Y : V → V → V → V) (M s a x y : V) : Prop :=
@@ -2302,16 +2151,6 @@ end ProjectionStep
 
 section ProjectionTotal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
 variable {α β : V}
 
 namespace Projector
@@ -2351,5 +2190,7 @@ theorem total (α : V) (hx : x < N) (ht : t ≤ J) :
 end Projector
 
 end ProjectionTotal
+
+end
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof

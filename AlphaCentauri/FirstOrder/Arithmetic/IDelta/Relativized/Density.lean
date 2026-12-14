@@ -10,17 +10,29 @@ namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+
 set_option linter.unusedSectionVars false
 
 /-! ## Density -/
 
-section ScaleTransfer
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
+
 variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
+
 variable {A C : V → Prop} {X Y : V → V → Prop}
+
+variable {F : WordField b} {Z₀ : V → V → V → V}
+
+variable {Z₀ : V → V → V → V}
+
+variable {R : V → V → V → Prop}
+
+variable {G₀ : V → V → V → V}
+
+section ScaleTransfer
 
 lemma scaled_loss (lo : n * K * E ≤ c * B) (hi : n * K * e ≤ c * D) :
     K*(n*(D*E+B*e)) ≤ 2*c*B*D := by
@@ -91,12 +103,6 @@ end ScaleTransfer
 
 section CommonScale
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
 lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
     (hr : K * D * x ≤ B * (K * r + 2 * D)) (hs : K * D * y ≤ B * (K * s + 2 * D)) :
     K*D^2*x*y ≤ B^2*(K*r*s+8*D^2) := by
@@ -146,14 +152,6 @@ theorem common_intersection (hn : Exponential n N) (lc : Brief c)
 end CommonScale
 
 section SharedMixing
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {F : WordField b} {Z₀ : V → V → V → V}
 
 def PairMix (n N K H q R : V) (Z : V → V → V → V) : Prop :=
   ∀ i < q, ∀ j < q, i ≠ j → ∀ D W, 0 < W → n*K ≤ W →
@@ -227,12 +225,6 @@ end SharedMixing
 
 section ComplementTree
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
 lemma apart_complement (eq : x + u = y + v) (h : ¬ Apart d x y) : ¬ Apart d u v := by
   have g : x ≤ y+d := le_of_not_gt fun bad => h (.inl bad)
   have f : y ≤ x+d := le_of_not_gt fun bad => h (.inr bad)
@@ -290,14 +282,6 @@ end ComplementTree
 
 section Marginal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
 lemma complement_sum (lc : Brief c) (df : Graph₁ f)
     (bound : ∀ i < c, f i ≤ D) :
     total c f + total c (fun i => D-f i) = c*D := by
@@ -346,14 +330,6 @@ theorem PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
 end Marginal
 
 section UnionCorrection
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
 
 def DoubleHit (q : V) (A : V → Prop) (p : V) : Prop :=
   p%q ≠ p/q ∧ A (p%q) ∧ A (p/q)
@@ -429,16 +405,6 @@ end UnionCorrection
 
 section RectangleTrees
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {R : V → V → V → Prop}
-
 structure RectangleTrees (R : V → V → V → Prop) (n N q c D W : V)
     (G : V → V → V → V) : Prop where
   graph : Graph₃ G
@@ -509,14 +475,6 @@ end RectangleTrees
 
 section MovedBounds
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
 lemma Brief.linear_bound (lc : Brief c) (df : Graph₁ f)
     (dg : Graph₁ g) (h : ∀ a < c, x * f a ≤ y * g a + t) :
     x*total c f ≤ y*total c g+c*t :=
@@ -570,14 +528,6 @@ end MovedBounds
 
 section CollisionBound
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
 lemma empty_tree (n N D W : V) :
     Estimates (fun _ => False) n N D W (fun _ _ => 0) := by
   have e := (full_tree n N D W).complement
@@ -630,16 +580,6 @@ theorem PairMix.collision (mix : PairMix n N K H q c Z₀)
 end CollisionBound
 
 section LabelUnion
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {G₀ : V → V → V → V}
 
 theorem PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lq : Brief q) (lc : Brief c) (many : 2 ≤ q)
@@ -715,14 +655,6 @@ theorem ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
 end LabelUnion
 
 section HighTree
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
 
 lemma high_force (hn : Exponential n N) (hk : Exponential k q)
     {b : Prop} (g : Force k j x y b) :
@@ -800,16 +732,6 @@ end HighTree
 
 section ProjectionDensity
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {G₀ : V → V → V → V}
-
 noncomputable def densityLoss (q H : V) := unionLoss q H + q
 
 lemma section_price (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
@@ -868,16 +790,6 @@ end ProjectionDensity
 
 section DensityBudget
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {G₀ : V → V → V → V}
-
 structure DensityBudget (K H q M Z : V) : Prop where
   pk : 0 < K
   pm : 0 < M
@@ -929,12 +841,6 @@ theorem density_inequality (hn : Exponential n N) (hk : Exponential k q)
 end DensityBudget
 
 section CommonTrees
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
 
 theorem Estimates.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
     (tree : Estimates A n N D W P) : Estimates A k K D W P := by
@@ -1003,21 +909,31 @@ theorem TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c
 
 end CommonTrees
 
-section ProjectedImage
+end
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {N l L b i j z y x u v a d k m n S K J r : V}
+
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
+
 variable {f g : V → V} {A C : V → Prop}
 
 variable {M p q e c t s u' r' y' z' a' B D w h : V}
+
 variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
+
 variable {F : WordField b} {C₀ : V → V}
 
 variable {α β : V}
 
 variable {Z E ω Θ : V} {P Q : V → V → V}
+
+variable {h₀ : V}
+
+variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
+
+section ProjectedImage
 
 noncomputable def cubeBits (l u t : V) := 2*(l-u*t)
 
@@ -1068,22 +984,6 @@ end Projector
 end ProjectedImage
 
 section DensityStep
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
 
 structure DensityData (F : WordField b) (N l u J h D : V) (T : V → V → V)
     (W : V → V → V → V) (q K M Z B E ω : V) : Prop where
@@ -1144,24 +1044,6 @@ end DensityStep
 
 section IntervalSplit
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 noncomputable def partStart (w k i : V) := min (k*i) w
 noncomputable def partWidth (w k i : V) := partStart w k (i+1) - partStart w k i
 
@@ -1216,24 +1098,6 @@ theorem parts_cover (pk : 0 < k) (hw : w ≤ k * q) (low : a ≤ y) (high : y < 
 end IntervalSplit
 
 section IntervalBook
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
 
 structure Compression (m p : V) (f : V → V) : Prop where
   graph : Graph₁ f
@@ -1299,24 +1163,6 @@ noncomputable def bookRoot (G : V → V → V → V) (l u t α a w : V) :=
 end IntervalBook
 
 section IntervalUnion
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
 
 theorem short_union_root (hn : Exponential n N) (lq : Brief q)
     (pw : 0 < ω) (prec : n * K ≤ ω) (pk : 0 < K)
@@ -1385,24 +1231,6 @@ theorem IntervalBook.parts (book : IntervalBook F W N l u s D J m p B ω f G)
 end IntervalUnion
 
 section IntervalPrices
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
 
 noncomputable def intervalError (J t E : V) := (2*(J-t)+1)*E
 
@@ -1473,24 +1301,6 @@ theorem interval_statement_defined (dg : Graph₃ G) (N l u J D p M B E : V) :
 end IntervalPrices
 
 section IntervalFrame
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
 
 structure IntervalFrame (F : WordField b) (N l u J h D : V) (T : V → V → V)
     (W : V → V → V → V) (q K M Z B E ω m p : V) (f : V → V)
@@ -1574,24 +1384,6 @@ end IntervalFrame
 
 section IntervalChild
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 namespace IntervalFrame
 
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
@@ -1651,24 +1443,6 @@ end IntervalChild
 
 section IntervalInduction
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 namespace IntervalFrame
 
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
@@ -1722,24 +1496,6 @@ end IntervalInduction
 
 section IntervalConclusion
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 namespace IntervalFrame
 
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
@@ -1790,5 +1546,7 @@ theorem conclusion (hm : m ≤ N) (hp : M * p ≤ N) :
 end IntervalFrame
 
 end IntervalConclusion
+
+end
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof

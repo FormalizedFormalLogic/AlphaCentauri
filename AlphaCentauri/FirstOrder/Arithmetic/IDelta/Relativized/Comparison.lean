@@ -13,13 +13,11 @@ namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-set_option linter.unusedSectionVars false
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 /-! ## Averaging -/
 
 section SuffixTree
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N D W j y z : V} {A : V → Prop} {r : V → V → V}
 
@@ -32,7 +30,7 @@ def SuffixOnly (n N : V) (r : V → V → V) : Prop :=
 def ClearLow (n N j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ j ≤ i ∧ digit i y = 1
 
-theorem clear_exists (hn : Exponential n N) (j y : V) : ∃! z, ClearLow n N j y z := by
+lemma clear_exists (hn : Exponential n N) (j y : V) : ∃! z, ClearLow n N j y z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinablePred (fun i => j ≤ i ∧ digit i y = 1) := by definability
   exact bit_comprehension (P := fun i => j ≤ i ∧ digit i y = 1) hn
@@ -43,9 +41,11 @@ noncomputable def clearLow (hn : Exponential n N) (j y : V) :=
 lemma clear_spec (hn : Exponential n N) (j y : V) : ClearLow n N j y (clearLow hn j y) :=
   (Classical.choose!_eq_iff_right (clear_exists hn j y)).mp rfl
 
-theorem clear_defined (hn : Exponential n N) : Graph₂ (clearLow hn) := by
+lemma clear_defined (hn : Exponential n N) : Graph₂ (clearLow hn) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel₃ (fun z j y => ClearLow n N j y z) := by unfold ClearLow; definability
+  have d : Relativized.level.DefinableRel₃ (fun z j y => ClearLow n N j y z) := by
+    unfold ClearLow
+    definability
   exact ⟨⟨&N,fun v => (clear_spec hn (v 0) (v 1)).1.le⟩,
     d.of_iff (fun _ => Classical.choose!_eq_iff_right _)⟩
 
@@ -58,7 +58,7 @@ lemma clear_force (hn : Exponential n N) {b : Prop} (h : Force n j y z b) :
   · simp
   · simp [l.le,l.ne',succ_le_iff_lt.mpr l]
 
-theorem Estimates.canonical (h : Estimates A n N D W r) (hn : Exponential n N) :
+lemma Estimates.canonical (h : Estimates A n N D W r) (hn : Exponential n N) :
     ∃ t, Estimates A n N D W t ∧ SuffixOnly n N t := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -66,7 +66,8 @@ theorem Estimates.canonical (h : Estimates A n N D W r) (hn : Exponential n N) :
   have := (clear_defined hn).1
   have := (clear_defined hn).2
   have d : Graph₂ (fun j y => r j (clearLow hn j y)) := by definability
-  refine ⟨fun j y => r j (clearLow hn j y),⟨d.1,d.2,fun j hj _ _ => h.range j hj _ (clear_spec hn _ _).1,?_,?_⟩,?_⟩
+  refine ⟨fun j y => r j (clearLow hn j y),
+    ⟨d.1,d.2,fun j hj _ _ => h.range j hj _ (clear_spec hn _ _).1,?_,?_⟩,?_⟩
   · intro y hy
     have e : clearLow hn 0 y = y := (clear_exists hn 0 y).unique (clear_spec hn _ _)
       ⟨hy,fun i _ => by simp⟩
@@ -85,8 +86,6 @@ end SuffixTree
 
 section ParameterTree
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N k K j i t y z D W X : V} {A : V → V → Prop} {r : V → V → V}
 
 lemma low_digit (hn : Exponential n N) (hy : y < N) (hi : i < n) (t : V) :
@@ -94,7 +93,7 @@ lemma low_digit (hn : Exponential n N) (hy : y < N) (hi : i < n) (t : V) :
   rw [← digit_mod_field hn hi,low_pack hy]
 
 lemma high_digit (hn : Exponential n N) (hk : Exponential k K) (hy : y < N)
-    (lo : n ≤ i) (hi : i < n+k) (t : V) : digit i (y+N*t) = digit (i-n) t := by
+    (lo : n ≤ i) (hi : i < n + k) (t : V) : digit i (y+N*t) = digit (i-n) t := by
   have eq : n+(i-n) = i := by rw [add_comm,sub_add_self_of_le lo]
   have lt : i-n < k := (add_lt_add_iff_left n).mp (by rwa [eq])
   obtain ⟨u,⟨_,hu⟩,_⟩ := power_initial_segment hk lt.le
@@ -125,9 +124,9 @@ lemma pack_suffix (hn : Exponential n N) (hk : Exponential k K)
 def FamilyTree (A : V → V → Prop) (n N K D W : V) (u : V → V → V → V) : Prop :=
   Graph₃ u ∧ ∀ t < K, Estimates (A t) n N D W (u t) ∧ SuffixOnly n N (u t)
 
-theorem slice_tree (hn : Exponential n N) (hk : Exponential k K)
-    (h : Estimates (fun z => A (z/N) (z%N)) (n+k) (N*K) D W r)
-    (suffix : SuffixOnly (n+k) (N*K) r) :
+lemma slice_tree (hn : Exponential n N) (hk : Exponential k K)
+    (h : Estimates (fun z => A (z / N) (z % N)) (n + k) (N * K) D W r)
+    (suffix : SuffixOnly (n + k) (N * K) r) :
     FamilyTree A n N K D W (fun t j y => r j (y+N*t)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -151,8 +150,6 @@ end ParameterTree
 
 section MeanTree
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -164,7 +161,8 @@ structure MeanTree (n N E : V) (f : V → V) (r : V → V → V) : Prop where
   lower : ∀ j < n, ∀ y < N, ∀ l < N, ∀ h < N, Force n j y l False → Force n j y h True →
     r j l + r j h ≤ 2*r (j+1) y + 2*E
 
-theorem Estimates.mean_tree (h : Estimates A n N D W r) :
+omit [V↓[lang] ⊧* scheme] in
+lemma Estimates.mean_tree (h : Estimates A n N D W r) :
     MeanTree n N D (fun y => W*D*truthBit (A y)) (fun j y => W*r j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -177,11 +175,13 @@ theorem Estimates.mean_tree (h : Estimates A n N D W r) :
   · intro j hj y hy l hl u hu lo hi
     exact le_of_not_gt fun e => h.step j hj y hy l hl u hu lo hi (.inr e)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma constant_tree (n N a : V) : MeanTree n N 0 (fun _ => a) (fun _ _ => a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   exact ⟨by definability,fun _ _ => rfl,by simp [two_mul],by simp [two_mul]⟩
 
-theorem MeanTree.scale (h : MeanTree n N E f r) (a : V) :
+omit [V↓[lang] ⊧* scheme] in
+lemma MeanTree.scale (h : MeanTree n N E f r) (a : V) :
     MeanTree n N (a*E) (fun y => a*f y) (fun j y => a*r j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.1
@@ -200,13 +200,13 @@ end MeanTree
 
 section MeanComparison
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
-lemma propagate_pair {l u v w : V} (left : 2*y ≤ l+u+2*E)
-    (right : v+w ≤ 2*z+2*F) (lo : l ≤ v+(a+j*(E+F))) (hi : u ≤ w+(a+j*(E+F))) :
+omit [Oracle V] in
+lemma propagate_pair {l u v w : V} (left : 2 * y ≤ l + u + 2 * E)
+    (right : v + w ≤ 2 * z + 2 * F) (lo : l ≤ v + (a + j * (E + F)))
+    (hi : u ≤ w + (a + j * (E + F))) :
     y ≤ z+(a+(j+1)*(E+F)) := by
   apply (mul_le_mul_iff_right₀ zero_lt_two).mp
   calc
@@ -216,8 +216,8 @@ lemma propagate_pair {l u v w : V} (left : 2*y ≤ l+u+2*E)
     _ ≤ (2*z+2*F)+(2*(a+j*(E+F))+2*E) := add_le_add_left right _
     _ = _ := by grind
 
-theorem MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
-    (hn : Exponential n N) (base : ∀ y < N, f y ≤ g y+a) (hj : j ≤ n) :
+lemma MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
+    (hn : Exponential n N) (base : ∀ y < N, f y ≤ g y + a) (hj : j ≤ n) :
     ∀ y < N, r j y ≤ s j y + (a+j*(E+F)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.1
@@ -237,7 +237,7 @@ theorem MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     exact propagate_pair (h.upper i lt y hy l hl u hu lo hi)
       (k.lower i lt y hy l hl u hu lo hi) (ih lt.le l hl) (ih lt.le u hu)
 
-theorem Estimates.monotone {B : V → Prop} (h : Estimates A n N D W r)
+lemma Estimates.monotone {B : V → Prop} (h : Estimates A n N D W r)
     (k : Estimates B n N D W s) (hn : Exponential n N)
     (incl : ∀ y < N, A y → B y) (hj : j ≤ n) (hy : y < N) :
     W*r j y ≤ W*s j y + j*(D+D) := by
@@ -251,13 +251,12 @@ end MeanComparison
 
 section MeanSum
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {u : V → V → V → V} {v : V → V → V} {e : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma permute_family (du : Graph₃ u) :
     Graph₃ (fun j y t => u t j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -265,6 +264,7 @@ lemma permute_family (du : Graph₃ u) :
   have := du.2
   definability
 
+omit [V↓[lang] ⊧* scheme] in
 lemma family_column (du : Graph₃ u) (j y : V) :
     Graph₁ (fun t => u t j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -272,7 +272,7 @@ lemma family_column (du : Graph₃ u) (j y : V) :
   have := du.2
   definability
 
-theorem Brief.mean_sum (l : Brief k) (du : Graph₃ u)
+lemma Brief.mean_sum (l : Brief k) (du : Graph₃ u)
     (de : Graph₁ e) (h : ∀ t < k, MeanTree n N (e t) (v t) (u t)) :
     MeanTree n N (total k e) (fun y => total k (fun t => v t y))
       (fun j y => total k (fun t => u t j y)) := by
@@ -295,16 +295,14 @@ end MeanSum
 
 section AdditiveCounting
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {X n : V} {d C : ℕ}
 
-theorem local_bounds (X : V) (C d : ℕ) : LocalBounds X C d :=
+lemma local_bounds (X : V) (C d : ℕ) : LocalBounds X C d :=
   fun _ _ _ _ S F => ⟨S.miss_bound F,S.list_bound F⟩
 
-theorem additive_counting (C d : ℕ) (hc : 1 ≤ C)
+lemma additive_counting (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
-    (length : n ≤ (C : V)*log X) :
+    (length : n ≤ (C : V) * log X) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
       ∀ A : V → Prop, Relativized.level.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
@@ -314,13 +312,11 @@ end AdditiveCounting
 
 section UniformCounting
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N k K j i t y z D W X : V} {A : V → V → Prop} {r : V → V → V}
 
-theorem suffix_counting (C d : ℕ) (hc : 1 ≤ C)
+lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
-    (length : n ≤ (C : V)*log X) :
+    (length : n ≤ (C : V) * log X) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
       ∀ A : V → Prop, Relativized.level.DefinablePred A →
@@ -331,14 +327,15 @@ theorem suffix_counting (C d : ℕ) (hc : 1 ≤ C)
   obtain ⟨_,tree⟩ := mk A dA
   exact tree.canonical hn
 
+omit [V↓[lang] ⊧* scheme] in
 lemma packed_predicate (dA : Relativized.level.DefinableRel A) (N : V) :
     Relativized.level.DefinablePred (fun z => A (z/N) (z%N)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
-theorem uniform_counting (C d : ℕ) (hc : 1 ≤ C)
+lemma uniform_counting (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
-    (length : n+k ≤ (C : V)*log X) :
+    (length : n + k ≤ (C : V) * log X) :
     ∃ N K D, Exponential n N ∧ Exponential k K ∧ N*K ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
       ∀ A : V → V → Prop, Relativized.level.DefinableRel A →
@@ -359,8 +356,6 @@ end UniformCounting
 /-! ## Comparison -/
 
 section GridAverage
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -387,8 +382,6 @@ variable {u : V → V → V → V}
 end GridAverage
 
 section XorForce
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -439,12 +432,10 @@ end XorForce
 
 section XorTree
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
-theorem MeanTree.translate (h : MeanTree n N E f r) (hn : Exponential n N) (a : V) :
+lemma MeanTree.translate (h : MeanTree n N E f r) (hn : Exponential n N) (a : V) :
     MeanTree n N E (fun y => f (xorWord n N y a)) (fun j y => r j (xorWord n N y a)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.1
@@ -465,7 +456,8 @@ theorem MeanTree.translate (h : MeanTree n N E f r) (hn : Exponential n N) (a : 
     · rw [add_comm (r j _) (r j _)]
       exact e _ (xor_bits hn hu a).1 _ (xor_bits hn hl a).1 e₁ e₀
 
-theorem MeanTree.add (h : MeanTree n N E f r) (k : MeanTree n N F g s) :
+omit [V↓[lang] ⊧* scheme] in
+lemma MeanTree.add (h : MeanTree n N E f r) (k : MeanTree n N F g s) :
     MeanTree n N (E+F) (fun y => f y+g y) (fun j y => r j y+s j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.1
@@ -487,18 +479,17 @@ end XorTree
 
 section PairComparison
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
+omit [Oracle V] in
 lemma SuffixOnly.root (hr : SuffixOnly n N r) (hy : y < N) (hz : z < N) : r n y = r n z :=
   hr n le_rfl _ hy _ hz (fun _ hi he => (hi.not_ge he).elim)
 
 def PairEqual (n N a : V) (f g : V → V) : Prop :=
   ∀ y < N, f y+f (xorWord n N y a) = g y+g (xorWord n N y a)
 
-theorem MeanTree.pair_le (h : MeanTree n N E f r) (k : MeanTree n N F g s)
+lemma MeanTree.pair_le (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s)
     (hn : Exponential n N) (eq : PairEqual n N a f g) : r n 0 ≤ s n 0+n*(E+F) := by
   have cmp := (h.add (h.translate hn a)).compare (k.add (k.translate hn a)) hn
@@ -510,7 +501,7 @@ theorem MeanTree.pair_le (h : MeanTree n N E f r) (k : MeanTree n N F g s)
   rw [two_mul]
   exact cmp.trans_eq (by grind)
 
-theorem MeanTree.pair_compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
+lemma MeanTree.pair_compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s)
     (hn : Exponential n N) (eq : PairEqual n N a f g) : ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
   have x := h.pair_le k hr hs hn eq
@@ -522,7 +513,7 @@ def PairAction (n N a : V) (T : V → V) : Prop :=
   ∀ y < N, (T y = y ∧ T (xorWord n N y a) = xorWord n N y a) ∨
     (T y = xorWord n N y a ∧ T (xorWord n N y a) = y)
 
-theorem PairAction.equal {T : V → V} (act : PairAction n N a T)
+lemma PairAction.equal {T : V → V} (act : PairAction n N a T)
     (relation : ∀ y < N, g y = f (T y)) (hn : Exponential n N) : PairEqual n N a f g := by
   intro y hy
   rw [relation y hy,relation _ (xor_bits hn hy a).1]
@@ -534,8 +525,6 @@ end PairComparison
 
 section ControlledXor
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -543,7 +532,7 @@ open Classical in
 noncomputable def toggleBy (n N a : V) (P : V → Prop) (y : V) :=
   if P y then xorWord n N y a else y
 
-theorem toggle_action (hn : Exponential n N)
+lemma toggle_action (hn : Exponential n N)
     (control : ∀ y < N, A (xorWord n N y a) ↔ A y) :
     PairAction n N a (toggleBy n N a A) := by
   intro y hy
@@ -554,8 +543,6 @@ theorem toggle_action (hn : Exponential n N)
 end ControlledXor
 
 section Reorder
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -569,8 +556,6 @@ end Reorder
 
 section SwapMean
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -579,8 +564,6 @@ variable {i u v : V} {T : V → V}
 end SwapMean
 
 section MeanChain
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -607,10 +590,10 @@ lemma apart_chain {u : V → V} (du : Graph₁ u)
     exact ⟨le.trans ((add_le_add_left left _).trans_eq (by ac_rfl)),
       right.trans ((add_le_add_left ge _).trans_eq (by ac_rfl))⟩
 
-theorem pair_chain (hn : Exponential n N) {u : V → V → V → V} {v : V → V → V}
+lemma pair_chain (hn : Exponential n N) {u : V → V → V → V} {v : V → V → V}
     (du : Graph₃ u)
     (trees : ∀ t ≤ k, MeanTree n N E (v t) (u t) ∧ SuffixOnly n N (u t))
-    (step : ∀ i < k, ∃ a, PairEqual n N a (v i) (v (i+1))) :
+    (step : ∀ i < k, ∃ a, PairEqual n N a (v i) (v (i + 1))) :
     ¬ Apart (k*(n*(E+E))) (u 0 n 0) (u k n 0) := by
   apply apart_chain (k := k) (family_column du n 0)
   intro i hi
@@ -619,10 +602,10 @@ theorem pair_chain (hn : Exponential n N) {u : V → V → V → V} {v : V → V
   obtain ⟨g,hs⟩ := trees _ (succ_le_iff_lt.mpr hi)
   exact h.pair_compare g hr hs hn e
 
-theorem FamilyTree.chain {P : V → V → Prop} {u : V → V → V → V}
+lemma FamilyTree.chain {P : V → V → Prop} {u : V → V → V → V}
     (h : FamilyTree P n N K D W u) (hn : Exponential n N) (hk : k < K)
     (step : ∀ i < k, ∃ a, PairEqual n N a (fun y => (truthBit (P i y) : V))
-      (fun y => truthBit (P (i+1) y))) :
+      (fun y => truthBit (P (i + 1) y))) :
     ¬ Apart (k*(n*(D+D))) (W*u 0 n 0) (W*u k n 0) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.1.1
@@ -641,8 +624,6 @@ end MeanChain
 
 section ControlledBits
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -658,11 +639,12 @@ def StableControls (n N : V) (M : V → V → Prop) : Prop :=
 def ChangePrefix (n N : V) (M : V → V → Prop) (j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ ((digit i y = 1) ↔ ¬ (i < j ∧ M i y))
 
-theorem prefix_map (hn : Exponential n N) (dM : Relativized.level.DefinableRel M) :
+lemma prefix_map (hn : Exponential n N) (dM : Relativized.level.DefinableRel M) :
     ∃ T : V → V → V, Graph₂ T ∧ ∀ j y, ChangePrefix n N M j y (T j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ex (j y : V) : ∃! z, ChangePrefix n N M j y z := by
-    have d : Relativized.level.DefinablePred (fun i => (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) := by definability
+    have d : Relativized.level.DefinablePred (fun i => (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) := by
+      definability
     exact bit_comprehension (P := fun i => (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) hn
   let T := fun j y => Classical.choose! (ex j y)
   have spec (j y z : V) : z = T j y ↔ ChangePrefix n N M j y z := Classical.choose!_eq_iff_right _
@@ -692,14 +674,12 @@ end ControlledBits
 
 section ControlledStep
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
-theorem change_step (hn : Exponential n N) (stable : StableControls n N M)
+lemma change_step (hn : Exponential n N) (stable : StableControls n N M)
     (run : ∀ j y, ChangePrefix n N M j y (T j y)) (hj : j < n) :
     ∃ a < N, ∃ U : V → V, PairAction n N a U ∧ ∀ y < N, T (j+1) y = T j (U y) := by
   obtain ⟨a,ha,flip⟩ := one_flip hn hj
@@ -725,7 +705,7 @@ theorem change_step (hn : Exponential n N) (stable : StableControls n N M)
     · simp [e]
     · simp [(succ_le_iff_lt.mpr l).not_gt,l.not_gt]
 
-theorem controlled_mean (hn : Exponential n N) (stable : StableControls n N M)
+lemma controlled_mean (hn : Exponential n N) (stable : StableControls n N M)
     (run : ∀ j y, ChangePrefix n N M j y (T j y))
     {u : V → V → V → V} (du : Graph₃ u)
     (trees : ∀ t ≤ n, MeanTree n N E (fun y => f (T t y)) (u t) ∧ SuffixOnly n N (u t)) :
@@ -739,8 +719,6 @@ end ControlledStep
 
 section ShearMap
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -753,7 +731,8 @@ def BlockControl (n N : V) (B : V → Prop) (M : V → V → Prop) : Prop :=
 
 variable {B : V → Prop}
 
-theorem BlockControl.stable (h : BlockControl n N B M) : StableControls n N M := by
+omit [Oracle V] in
+lemma BlockControl.stable (h : BlockControl n N B M) : StableControls n N M := by
   intro j hj y hy z hz e
   by_cases b : B j
   · have c := h.2 y hy z hz (fun i hi nb => e i hi (by rintro rfl; exact nb b))
@@ -761,13 +740,14 @@ theorem BlockControl.stable (h : BlockControl n N B M) : StableControls n N M :=
   · exact ⟨iff_of_false (mt (h.1 j hj y hy) b) (mt (h.1 j hj z hz) b),
       fun u => (b (h.1 j hj y hy u)).elim⟩
 
+omit [Oracle V] in
 lemma ChangePrefix.unchanged (h : ChangePrefix n N M j y z) (hi : i < n) (e : ¬ M i y) :
     digit i y = digit i z := by
   have b := h.2 i hi
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i z) with f | f <;>
     rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i y) with g | g <;> simp [e,f,g] at b ⊢
 
-theorem BlockControl.involution (h : BlockControl n N B M) (hn : Exponential n N)
+lemma BlockControl.involution (h : BlockControl n N B M) (hn : Exponential n N)
     (hy : y < N) (e : ChangePrefix n N M j y z) (t : ChangePrefix n N M j z a) : a = y := by
   have same := h.2 y hy z e.1 (fun i hi nb => e.unchanged hi (mt (h.1 i hi y hy) nb))
   apply word_ext hn t.1 hy
@@ -782,13 +762,12 @@ end ShearMap
 
 section ShearComparison
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
+omit [Oracle V] in
 lemma apart_join {x : V} (h : ¬ Apart a x y) (k : ¬ Apart b y z) :
     ¬ Apart (a+b) x z := by
   have l := le_of_not_gt fun e => h (.inl e)
@@ -812,13 +791,12 @@ end ShearComparison
 
 section ShearCounting
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma HasFamilies.indicator (fam : HasFamilies n N D W) (hn : Exponential n N)
     (dA : Relativized.level.DefinablePred A) : ∃ r, Estimates A n N D W r ∧ SuffixOnly n N r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -831,14 +809,12 @@ end ShearCounting
 
 section MaskAverage
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {m : V → V} {u : V → V → V → V} {v : V → V → V}
 
-theorem MeanTree.compare_exact (h : MeanTree n N E f r) (k : MeanTree n N F g s)
+lemma MeanTree.compare_exact (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hn : Exponential n N) (e : ∀ y < N, f y = g y) :
     ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
   have l := h.compare k hn (a := 0) (fun i hi => by rw [e i hi,add_zero]) le_rfl _ hn.range_pos
@@ -851,8 +827,6 @@ end MaskAverage
 
 section FillBlock
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -861,8 +835,6 @@ variable {p : V → V} {T : V → V → V} {t i : V}
 end FillBlock
 
 section BlockPermutation
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -873,8 +845,6 @@ end BlockPermutation
 
 section SectionAverage
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -884,11 +854,10 @@ end SectionAverage
 
 section TreeScale
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
+omit [Oracle V] in
 lemma AverageTree.times (h : AverageTree N E f) (a : V) :
     AverageTree N (a*E) (fun z => a*f z) := by
   constructor
@@ -907,7 +876,7 @@ lemma AverageTree.gap (h : AverageTree N E f) (k : AverageTree N F g) :
 lemma AverageTree.bound (hn : Exponential n N)
     (df : Graph₁ f) (dg : Graph₁ g)
     (h : AverageTree N E f) (k : AverageTree N F g)
-    (eq : ∀ i < N, f (N+i) = g (N+i)) : ¬ Apart (n*(E+F)) (f 1) (g 1) := by
+    (eq : ∀ i < N, f (N + i) = g (N + i)) : ¬ Apart (n*(E+F)) (f 1) (g 1) := by
   have := df.1
   have := df.2
   have := dg.1
@@ -926,11 +895,10 @@ end TreeScale
 
 section ExactComparison
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma tree_scale_def (df : Graph₁ f) (a : V) :
     Graph₁ (fun i => a*f i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -938,7 +906,7 @@ lemma tree_scale_def (df : Graph₁ f) (a : V) :
   have := df.2
   definability
 
-theorem Estimates.exact_count (h : Estimates A n N D W r) (hr : SuffixOnly n N r)
+lemma Estimates.exact_count (h : Estimates A n N D W r) (hr : SuffixOnly n N r)
     (hn : Exponential n N) (cnt : CountOf N A b) :
     ¬ Apart (n*(N*D)) (N*(W*r n 0)) ((W*D)*b) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -963,14 +931,14 @@ end ExactComparison
 
 section InitialDensity
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma full_initial_count (ha : a ≤ N) : CountOf N (fun i => i < a) a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dg : Relativized.level.DefinableRel (fun z i => (i ≤ a ∧ z=i) ∨ (a<i ∧ z=a)) := by definability
+  have dg : Relativized.level.DefinableRel (fun z i => (i ≤ a ∧ z = i) ∨ (a < i ∧ z = a)) := by
+    definability
   have d : Relativized.level.DefinableFunction₁ (fun i => min i a) := by
     apply dg.of_iff
     intro w
@@ -986,13 +954,13 @@ lemma full_initial_count (ha : a ≤ N) : CountOf N (fun i => i < a) a := by
   · rw [min_eq_right (l.trans le_self_add),min_eq_right l]
     simp [truthBit,l.not_gt]
 
-theorem initial_density (hn : Exponential n N) (ha : a ≤ N)
+lemma initial_density (hn : Exponential n N) (ha : a ≤ N)
     (h : Estimates (fun i => i < a) n N D W r) (hr : SuffixOnly n N r) :
     ¬ Apart (n*(N*D)) (N*(W*r n 0)) ((W*D)*a) :=
   h.exact_count hr hn (full_initial_count ha)
 
-theorem subsingleton_density (hn : Exponential n N) (h : Estimates A n N D W r)
-    (hr : SuffixOnly n N r) (thin : ∀ i < N, ∀ j < N, A i → A j → i=j) :
+lemma subsingleton_density (hn : Exponential n N) (h : Estimates A n N D W r)
+    (hr : SuffixOnly n N r) (thin : ∀ i < N, ∀ j < N, A i → A j → i = j) :
     N*(W*r n 0) ≤ W*D+n*(N*D) := by
   by_cases hit : ∃ i < N, A i
   · obtain ⟨a,ha,e⟩ := hit
@@ -1014,8 +982,6 @@ theorem subsingleton_density (hn : Exponential n N) (h : Estimates A n N D W r)
 end InitialDensity
 
 section OddProduct
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1052,11 +1018,11 @@ lemma odd_even_pair (hn : Exponential n N) (hj : j < n)
   rw [p,q,e,h]
   ac_rfl
 
-theorem flip_orthogonal (hn : Exponential n N) (hj : j < n)
+lemma flip_orthogonal (hn : Exponential n N) (hj : j < n)
     (cancel : (OddAt n N j F₀ F₁ ∧ EvenAt n N j G₀ G₁) ∨
       (OddAt n N j G₀ G₁ ∧ EvenAt n N j F₀ F₁))
-    (h : MeanTree n N E (fun y => F₀ y*G₀ y+F₁ y*G₁ y) r)
-    (k : MeanTree n N F (fun y => F₀ y*G₁ y+F₁ y*G₀ y) s)
+    (h : MeanTree n N E (fun y => F₀ y * G₀ y + F₁ y * G₁ y) r)
+    (k : MeanTree n N F (fun y => F₀ y * G₁ y + F₁ y * G₀ y) s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s) :
     ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
   rcases cancel with ⟨o,e⟩ | ⟨o,e⟩
@@ -1071,8 +1037,6 @@ end OddProduct
 
 section RevealDifference
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -1083,6 +1047,7 @@ def RevealAt (n N j : V) (f g : V → V) : Prop :=
     (digit j y = digit j z → f y = f z ∧ g y = g z) ∧
     (digit j y ≠ digit j z → f y = g z ∧ g y = f z)
 
+omit [Oracle V] in
 lemma flip_distinct {x : V} (h : digit i x ≠ digit i y) (k : digit i x ≠ digit i z) :
     digit i y = digit i z := by
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i x) with a | a <;>
@@ -1090,7 +1055,7 @@ lemma flip_distinct {x : V} (h : digit i x ≠ digit i y) (k : digit i x ≠ dig
     rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i z) with c | c <;>
       simp [a,b,c] at h k ⊢
 
-theorem suffix_difference (hn : Exponential n N) (hj : j < n) (hr : SuffixOnly n N r)
+lemma suffix_difference (hn : Exponential n N) (hj : j < n) (hr : SuffixOnly n N r)
     (flip : ∀ y < N, AxisFlip n j y (xorWord n N y a)) :
     RevealAt n N j (r j) (fun y => r j (xorWord n N y a)) := by
   intro y hy z hz prior
@@ -1117,9 +1082,11 @@ theorem suffix_difference (hn : Exponential n N) (hj : j < n) (hr : SuffixOnly n
     exact ⟨cmp hy lz (fun _ _ _ => rfl) ez (flip_distinct e.symm fz.2),
       cmp ly hz ey (fun _ _ _ => rfl) (flip_distinct fy.2 e)⟩
 
+omit [Oracle V] in
 lemma RevealAt.odd (h : RevealAt n N j f g) : OddAt n N j f g :=
   fun y hy z hz e => (h y hy z hz (fun _ hi lt => e.1 _ hi lt.ne')).2 e.2
 
+omit [Oracle V] in
 lemma RevealAt.even (h : RevealAt n N j f g) (hj : j < n) (lt : i < j) : EvenAt n N i f g :=
   fun y hy z hz e => (h y hy z hz (fun _ hi l => e.1 _ hi (lt.trans l).ne')).1 (e.1 j hj lt.ne')
 
@@ -1127,13 +1094,12 @@ end RevealDifference
 
 section RevealOrder
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
 noncomputable def axis (n b i : V) := n-(b+2*i+1)
 
+omit [Oracle V] in
 lemma axis_rank (hb : b < 2) (hi : i < l) :
     axis (2*l) b i+(b+2*i+1) = 2*l :=
   sub_add_self_of_le (succ_le_iff_lt.mpr (pack_lt hb hi))
@@ -1152,7 +1118,7 @@ lemma axis_order (hb : b < 2) (hc : c < 2) (hi : i < j) (hj : j < l) :
   exact lt_irrefl _ bad
 
 lemma axis_inj (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
-    (eq : axis (2*l) b i = axis (2*l) c j) : b = c ∧ i = j := by
+    (eq : axis (2 * l) b i = axis (2 * l) c j) : b = c ∧ i = j := by
   have left := axis_rank hb hi
   rw [eq] at left
   have h : b+2*i = c+2*j := add_right_cancel (add_left_cancel (left.trans (axis_rank hc hj).symm))
@@ -1164,14 +1130,12 @@ lemma axis_ne (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
   fun eq => ne (axis_inj hb hc hi hj eq).1
 
 lemma axis_before (hb : b < 2) (hj : j < l)
-    (e : axis (2*l) b i ≤ axis (2*l) b j) : j ≤ i :=
+    (e : axis (2 * l) b i ≤ axis (2 * l) b j) : j ≤ i :=
   le_of_not_gt (fun h => e.not_gt (axis_order hb hb h hj))
 
 end RevealOrder
 
 section ShiftShear
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
@@ -1186,7 +1150,7 @@ instance shift_defined (l b c d : V) : Relativized.level.DefinableRel (ShiftCont
   unfold ShiftControl axis
   definability
 
-theorem shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
+lemma shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
     BlockControl (2*l) N (InWord l b) (ShiftControl l b c d) := by
   constructor
   · rintro _ _ _ _ ⟨i,hi,e,_⟩
@@ -1203,7 +1167,7 @@ theorem shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
   · rintro ⟨i,hi,e,lt,on⟩
     exact ⟨i,hi,e,lt,(unchanged lt).trans on⟩
 
-theorem shift_control_iff (hb : b < 2) (hi : i < l) (c d y : V) :
+lemma shift_control_iff (hb : b < 2) (hi : i < l) (c d y : V) :
     ShiftControl l b c d (axis (2*l) b i) y ↔
       i+d < l ∧ digit (axis (2*l) c (i+d)) y = 1 := by
   constructor
@@ -1215,20 +1179,19 @@ end ShiftShear
 
 section ShiftSupport
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
+omit [Oracle V] in
 lemma same_digit_by_one {x : V} (h : digit x y = 1 ↔ digit x z = 1) :
     digit x y = digit x z := by
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one x y) with a | a <;>
     rcases le_one_iff_eq_zero_or_one.mp (digit_le_one x z) with b | b <;> simp [a,b] at h ⊢
 
-lemma shift_preserves_bit (act : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (hc : c < 2) (hy : y < N) (hz : z < N) (flip : AxisFlip (2*l) j y z)
-    (hi : i < 2*l) (other : i ≠ j)
-    (clear : ∀ k < l, i = axis (2*l) b k → k+d < l → axis (2*l) c (k+d) ≠ j) :
+lemma shift_preserves_bit (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (hc : c < 2) (hy : y < N) (hz : z < N) (flip : AxisFlip (2 * l) j y z)
+    (hi : i < 2 * l) (other : i ≠ j)
+    (clear : ∀ k < l, i = axis (2 * l) b k → k + d < l → axis (2 * l) c (k + d) ≠ j) :
     digit i (T y) = digit i (T z) := by
   have ctrl : ShiftControl l b c d i y ↔ ShiftControl l b c d i z := by
     constructor
@@ -1239,11 +1202,11 @@ lemma shift_preserves_bit (act : BlockShear (2*l) N (ShiftControl l b c d) T)
   apply same_digit_by_one
   rw [(act y hy).2 i hi,(act z hz).2 i hi,ctrl,flip.1 i hi other]
 
-theorem shift_prefix (act : BlockShear (2*l) N (ShiftControl l b c d) T)
+lemma shift_prefix (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2)
-    (hy : y < N) (hz : z < N) (flip : AxisFlip (2*l) j y z)
-    (src : j ≤ axis (2*l) b i)
-    (miss : ∀ k < i, k+d < l → axis (2*l) c (k+d) ≠ j) :
+    (hy : y < N) (hz : z < N) (flip : AxisFlip (2 * l) j y z)
+    (src : j ≤ axis (2 * l) b i)
+    (miss : ∀ k < i, k + d < l → axis (2 * l) c (k + d) ≠ j) :
     ∀ x < 2*l, axis (2*l) b i < x → digit x (T y) = digit x (T z) := by
   intro x hx gt
   apply shift_preserves_bit act hc hy hz flip hx (src.trans_lt gt).ne'
@@ -1251,8 +1214,8 @@ theorem shift_prefix (act : BlockShear (2*l) N (ShiftControl l b c d) T)
   have le := axis_before hb hk gt.le
   exact miss k (lt_of_le_of_ne le (by rintro rfl; exact lt_irrefl _ gt)) lt
 
-theorem shift_toggle (act : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (hb : b < 2) (hi : i < l) (top : i+d < l) (hy : y < N) :
+lemma shift_toggle (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (hb : b < 2) (hi : i < l) (top : i + d < l) (hy : y < N) :
     digit (axis (2*l) b i) (T y) = 1 ↔
       digit (axis (2*l) b i) y ≠ digit (axis (2*l) c (i+d)) y := by
   rw [(act y hy).2 _ (axis_lt hb hi),shift_control_iff hb hi]
@@ -1264,21 +1227,20 @@ end ShiftSupport
 
 section ShiftOdd
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
+omit [Oracle V] in
 lemma xor_change_left {x y z : V} (hx : x ≤ 1) (hy : y ≤ 1) (hz : z ≤ 1)
     (ne : x ≠ y) : ¬ (x ≠ z ↔ y ≠ z) := by
   rcases le_one_iff_eq_zero_or_one.mp hx with a | a <;>
     rcases le_one_iff_eq_zero_or_one.mp hy with t | t <;>
     rcases le_one_iff_eq_zero_or_one.mp hz with w | w <;> simp [a,t,w] at ne ⊢
 
-theorem shift_odd (act : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i+d < l)
-    (h : RevealAt (2*l) N (axis (2*l) b i) f g)
-    (which : j = axis (2*l) b i ∨ j = axis (2*l) c (i+d)) :
+lemma shift_odd (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i + d < l)
+    (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
+    (which : j = axis (2 * l) b i ∨ j = axis (2 * l) c (i + d)) :
     OddAt (2*l) N j (fun y => f (T y)) (fun y => g (T y)) := by
   have early : i < i+d := by simpa using add_lt_add_right hd i
   have hi := early.trans top
@@ -1307,16 +1269,14 @@ end ShiftOdd
 
 section ShiftEven
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
-theorem shift_even (act : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i+d < l)
-    (h : RevealAt (2*l) N (axis (2*l) b i) f g)
-    (late : j < axis (2*l) b i)
-    (miss : ∀ k ≤ i, k+d < l → axis (2*l) c (k+d) ≠ j) :
+lemma shift_even (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i + d < l)
+    (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
+    (late : j < axis (2 * l) b i)
+    (miss : ∀ k ≤ i, k + d < l → axis (2 * l) c (k + d) ≠ j) :
     EvenAt (2*l) N j (fun y => f (T y)) (fun y => g (T y)) := by
   have early : i < i+d := by simpa using add_lt_add_right hd i
   have hi := early.trans top
@@ -1327,10 +1287,10 @@ theorem shift_even (act : BlockShear (2*l) N (ShiftControl l b c d) T)
   intro k hk eq lt
   exact miss k (axis_before hb hk eq.le) lt
 
-theorem shift_even_later (act : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i+d < l)
-    (h : RevealAt (2*l) N (axis (2*l) b i) f g)
-    (late : j < axis (2*l) c (i+d)) :
+lemma shift_even_later (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i + d < l)
+    (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
+    (late : j < axis (2 * l) c (i + d)) :
     EvenAt (2*l) N j (fun y => f (T y)) (fun y => g (T y)) := by
   have early : i < i+d := by simpa using add_lt_add_right hd i
   apply shift_even act hb hc hd top h (late.trans (axis_order hb hc early top))
@@ -1339,9 +1299,9 @@ theorem shift_even_later (act : BlockShear (2*l) N (ShiftControl l b c d) T)
   · exact late.ne'
   · exact (late.trans (axis_order hc hc (add_lt_add_left lt d) top)).ne'
 
-theorem shift_even_source (act : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i+d < l)
-    (h : RevealAt (2*l) N (axis (2*l) b i) f g)
+lemma shift_even_source (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i + d < l)
+    (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
     (later : i < j) (hj : j < l) :
     EvenAt (2*l) N (axis (2*l) b j) (fun y => f (T y)) (fun y => g (T y)) :=
   shift_even act hb hc hd top h (axis_order hb hb later hj)
@@ -1351,11 +1311,10 @@ end ShiftEven
 
 section ShiftCancellation
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
+omit [Oracle V] in
 lemma other_lane_unique (hb : b < 2) (hc : c < 2) (hu : u < 2) (ne : b ≠ c) (nu : u ≠ c) :
     b = u := by
   rw [← one_add_one_eq_two,lt_succ_iff_le] at hb hc hu
@@ -1367,13 +1326,13 @@ def CancelAxis (n N : V) (f g f' g' : V → V) : Prop :=
   ∃ k < n, (OddAt n N k f g ∧ EvenAt n N k f' g') ∨
     (OddAt n N k f' g' ∧ EvenAt n N k f g)
 
-theorem shift_cancel
-    (t : BlockShear (2*l) N (ShiftControl l b c d) T)
-    (w : BlockShear (2*l) N (ShiftControl l u v e) U)
-    (hb : b < 2) (hc : c < 2) (bc : b ≠ c) (hd : 0 < d) (ti : i+d < l)
-    (hu : u < 2) (hv : v < 2) (uv : u ≠ v) (he : 0 < e) (tj : j+e < l)
-    (h : RevealAt (2*l) N (axis (2*l) b i) f g)
-    (q : RevealAt (2*l) N (axis (2*l) u j) f' g')
+lemma shift_cancel
+    (t : BlockShear (2 * l) N (ShiftControl l b c d) T)
+    (w : BlockShear (2 * l) N (ShiftControl l u v e) U)
+    (hb : b < 2) (hc : c < 2) (bc : b ≠ c) (hd : 0 < d) (ti : i + d < l)
+    (hu : u < 2) (hv : v < 2) (uv : u ≠ v) (he : 0 < e) (tj : j + e < l)
+    (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
+    (q : RevealAt (2 * l) N (axis (2 * l) u j) f' g')
     (diff : ¬ (b=u ∧ i=j ∧ d=e)) :
     CancelAxis (2*l) N (fun y => f (T y)) (fun y => g (T y))
       (fun y => f' (U y)) (fun y => g' (U y)) := by
@@ -1394,9 +1353,9 @@ theorem shift_cancel
   · exact ⟨_,axis_lt hv tj,.inr ⟨shift_odd w hu hv uv he tj q (.inr rfl),
       shift_even_later t hb hc hd ti h gt⟩⟩
 
-theorem CancelAxis.orthogonal (h : CancelAxis n N f g f' g') (hn : Exponential n N)
-    (a : MeanTree n N E (fun y => f y*f' y+g y*g' y) r)
-    (w : MeanTree n N F (fun y => f y*g' y+g y*f' y) s)
+lemma CancelAxis.orthogonal (h : CancelAxis n N f g f' g') (hn : Exponential n N)
+    (a : MeanTree n N E (fun y => f y * f' y + g y * g' y) r)
+    (w : MeanTree n N F (fun y => f y * g' y + g y * f' y) s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s) :
     ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
   obtain ⟨_,hk,cancel⟩ := h

@@ -16,7 +16,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ_[n]`-definable with parameters.
 
-- [KK00, §2] -/
+- [Kay91, Theorem 13.13] -/
 structure Completion (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) (V : Type) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
@@ -69,8 +69,8 @@ lemma mem_modus_ponens {φ ψ : Formula V ℒₒᵣ} (hφ : C.Mem φ.val) (h : C
     · simpa [IsUFormula.neg_neg hφ'.isUFormula] using hφ
     · simpa [IsUFormula.neg_neg hχ.isUFormula] using h
   · apply Derivable.modusPonens_typed (φ := φ)
-    · exact .em (by simp [hφ', hχ]) (φ 🡒 ψ).val (by simp) (by simp)
-    · exact .em (by simp [hφ', hχ]) φ.val (by simp) (by simp)
+    · exact .em (by simp [hφ']) (φ 🡒 ψ).val (by simp) (by simp)
+    · exact .em (by simp [hφ']) φ.val (by simp) (by simp)
 
 lemma mem_of_tprovable_imp {φ ψ : Formula V ℒₒᵣ} (h : T.internalize V ⊢ φ 🡒 ψ)
     (hφ : C.Mem φ.val) : C.Mem ψ.val :=
@@ -91,7 +91,7 @@ lemma mem_and_iff {φ ψ : Formula V ℒₒᵣ} : C.Mem (φ ⋏ ψ).val ↔ C.Me
 
 lemma mem_or_iff {φ ψ : Formula V ℒₒᵣ} : C.Mem (φ ⋎ ψ).val ↔ C.Mem φ.val ∨ C.Mem ψ.val := by
   have e : φ ⋎ ψ = ∼(∼φ ⋏ ∼ψ) := by simp
-  simp only [e, C.mem_not_iff, C.mem_and_iff]
+  rw [e, C.mem_not_iff, C.mem_and_iff, C.mem_not_iff, C.mem_not_iff]
   tauto
 
 lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
@@ -174,6 +174,7 @@ lemma Equal.symm {u v : V} (h : C.Equal u v) : C.Equal v u := C.mem_equal_symm h
 lemma Equal.trans {u v w : V} (h₁ : C.Equal u v) (h₂ : C.Equal v w) : C.Equal u w :=
   C.mem_equal_trans h₁ h₂
 
+omit [𝗘𝗤 ℒₒᵣ ⪯ T] in
 variable (C) in
 private lemma equal_definable (u : V) : 𝚺ᴬ_[n + 2]-Predicate[V] fun a ↦ C.Equal a u := by
   have hf : 𝚺ᴬ₁-Function₁[V] fun a ↦
@@ -204,7 +205,7 @@ variable (C) in
 lemma exists_isRepresentative_equal (t : Semiterm V ℒₒᵣ 0) :
     ∃ y, C.IsRepresentative y ∧ C.Mem (Semiformula.equal t (Semiterm.fvar y)).val := by
   have h₁ : T.internalize V ⊢ ∃¹ (Semiformula.equal t.bShift (Semiterm.bvar 0)) :=
-    TProof.ex_intro! _ t <| by simpa [Semiformula.equal] using tprovable_equal_refl T t
+    TProof.ex_intro! _ t <| by simp [Semiformula.equal]
   obtain ⟨u, hu⟩ := C.mem_exs_iff.mp (C.mem_of_tprovable h₁)
   obtain ⟨a, ha, hau⟩ := C.exists_isRepresentative u
   have h₂ : C.Mem (Semiformula.equal t (Semiterm.fvar u)).val := by
@@ -263,6 +264,8 @@ lemma Model.func_eq {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
   · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
   · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
 
+/-- A closed term with `k` bound variables evaluated at `e` in the model equals, in the completion,
+its instance by the free variables `u`. -/
 lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
     (h : ∀ i, C.Equal (e i).val (u i)) :
     C.Mem (Semiformula.equal
@@ -302,11 +305,16 @@ lemma Model.exists_equal (x : V) : ∃ a : C.Model, C.Equal a.val x :=
   let ⟨r, hr, hrx⟩ := C.exists_isRepresentative x
   ⟨⟨r, hr⟩, hrx⟩
 
+omit [𝗘𝗤 ℒₒᵣ ⪯ T] in
 private lemma equal_cons {k : ℕ} {e : Fin k → C.Model} {u : Fin k → V} {a : C.Model} {x : V}
     (ha : C.Equal a.val x) (h : ∀ i, C.Equal (e i).val (u i)) :
     ∀ i, C.Equal ((a :> e) i).val ((x :> u) i) :=
   Fin.cases ha h
 
+/-- A formula with `k` bound variables holds at `e` in the model if and only if its instance by
+the free variables `u` is in the completion.
+
+- [Kay91, Theorem 13.13] -/
 lemma Model.truth {k : ℕ} (β : Semisentence ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
     (h : ∀ i, C.Equal (e i).val (u i)) :
     C.Model ⊧/e β ↔
@@ -346,14 +354,14 @@ lemma Model.truth {k : ℕ} (β : Semisentence ℒₒᵣ k) {e : Fin k → C.Mod
       obtain ⟨a, ha⟩ := Model.exists_equal C x
       exact (ih (equal_cons ha h)).mp (hφ a)
     · intro hφ a
-      exact (ih (e := a :> e) (u := a.val :> u) (equal_cons (Equal.refl C a.val) h)).mpr (hφ a.val)
+      exact (ih (equal_cons (e := e) (Equal.refl C a.val) h)).mpr (hφ a.val)
   | hexs φ ih =>
     rw [LCWQIsoGödelQuote.exs, Semiformula.substs_ex, C.mem_exs_iff,
       FirstOrder.Semiformula.eval_ex]
     simp only [subst_fvar_cons]
     constructor
     · rintro ⟨a, hφ⟩
-      exact ⟨a.val, (ih (e := a :> e) (u := a.val :> u) (equal_cons (Equal.refl C a.val) h)).mp hφ⟩
+      exact ⟨a.val, (ih (equal_cons (e := e) (Equal.refl C a.val) h)).mp hφ⟩
     · rintro ⟨x, hφ⟩
       obtain ⟨a, ha⟩ := Model.exists_equal C x
       exact ⟨a, (ih (equal_cons ha h)).mpr hφ⟩
@@ -362,7 +370,7 @@ variable (C) in
 /-- A sentence holds in the model built from the completion if and only if it is in the
 completion.
 
-- [Kay91, Theorem 13.13], [KK00, §2] -/
+- [Kay91, Theorem 13.13] -/
 theorem models_iff (σ : ArithmeticSentence) :
     C.Model↓[ℒₒᵣ] ⊧ σ ↔ C.Mem (⌜σ⌝ : Formula V ℒₒᵣ).val := by
   have h := Model.truth (C := C) σ (e := ![]) (u := ![]) fun i ↦ i.elim0
@@ -370,11 +378,47 @@ theorem models_iff (σ : ArithmeticSentence) :
   exact (FirstOrder.models_iff).trans h
 
 instance : C.Model↓[ℒₒᵣ] ⊧* T :=
-  ⟨fun {σ} hσ ↦ (C.models_iff σ).mpr <|
-    C.mem_of_tprovable (tprovable_iff_provable.mpr (internalize_provability (Entailment.by_axm hσ)))⟩
+  ⟨fun {σ} hσ ↦ (C.models_iff σ).mpr <| C.mem_of_tprovable <| tprovable_iff_provable.mpr <|
+    internalize_provability <| Entailment.by_axm hσ⟩
 
 end model
 
 end Completion
+
+section existence
+
+variable {T : ArithmeticTheory} [T.Δ₁] [Theory.Δ₁.Sentential T] {V : Type} [ORingStructure V]
+  [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+
+/-- A sequent not derivable from `T` extends to a `𝚺ᴬ₂`-definable completion of `T` in which
+the negations of its formulas hold.
+
+- [Kay91, Theorem 13.13] -/
+theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Derivable T c) :
+    ∃ C : Completion T 2 V, ∀ x ∈ c, C.Mem (neg ℒₒᵣ x) := by
+  have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) T
+  use {
+    Mem := HenkinSet T c
+    definable := by
+      have := henkinSet_definable (V := V) T
+      definability
+    isFormula := fun _ h ↦ h.isFormula
+    complete := fun x hx ↦ by
+      by_cases h : HenkinSet T c x
+      · exact Or.inl h
+      · exact Or.inr ((HenkinSet.neg_iff hS hc hcons hx).mpr h)
+    consistent := fun s hs hd ↦ by
+      have h₁ : HenkinSet T c ^⊥ :=
+        HenkinSet.of_derivable hS hc hcons (s := s) (by simp) hs
+          (hd.wk (by simp [hd.isFormulaSet]) (by intro x hx; simp [hx]))
+      have h₂ : HenkinSet T c (neg ℒₒᵣ ^⊥) :=
+        HenkinSet.of_provable T hc (by simp)
+          (by simpa using (Derivable.verum (by simp) (by simp)).toProvable)
+      exact (HenkinSet.neg_iff hS hc hcons (by simp)).mp h₂ h₁
+    exists_witness := fun α hα h ↦ HenkinSet.exists_substs1 hS hc hcons hα h }
+  intro x hx
+  exact HenkinSet.neg_of_mem hS hc hcons hx
+
+end existence
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

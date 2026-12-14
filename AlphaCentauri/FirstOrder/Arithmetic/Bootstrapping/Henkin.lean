@@ -761,6 +761,15 @@ theorem HenkinSet.of_derivable {s ψ : V} (hψ : IsFormula L ψ)
     simpa [IsUFormula.neg_neg hp'.isUFormula] using neg_mem_henkinContext_of_henkinSet hM
   exact henkinSet_of_forall_mem hS hc₀ hcons hψ (exists_forall_mem_henkinContext h₁) h
 
+/-- The negation of every formula of the initial context is in the Henkin set. -/
+theorem HenkinSet.neg_of_mem {x : V} (hx : x ∈ c₀) : HenkinSet S c₀ (neg L x) := by
+  apply henkinSet_of_forall_mem hS hc₀ hcons (s := {x}) (hc₀ x hx).neg
+  · use 0
+    intro p hp
+    obtain rfl : p = x := by simpa using hp
+    simpa using hx
+  · exact .em (by simp [hc₀ x hx]) x (by simp) (by simp)
+
 /-- The negation of a formula is in the Henkin set if and only if the formula is not.
 
 - [Lin97, Theorem 6.4]

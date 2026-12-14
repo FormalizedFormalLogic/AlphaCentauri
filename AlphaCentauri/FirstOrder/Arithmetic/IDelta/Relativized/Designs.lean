@@ -19,7 +19,7 @@ section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {k Q n K : V}
 
-theorem slot_pack {F : V → V → Prop} [Relativized.level.DefinableRel F]
+lemma slot_pack {F : V → V → Prop} [Relativized.level.DefinableRel F]
     (hQ : Exponential k Q) (hK : Exponential (k*n) K)
     (total : ∀ i < n, ∃ y < Q, F i y) :
     ∃ z < K, ∀ i < n, F i (slot k Q z i) := by
@@ -40,7 +40,7 @@ variable {a : ℕ} {X w M m i j u : V} {r : V → V}
 
 def MaskRank (w m : V) (r : V → V) : Prop := Running w (fun i => digit i m) r
 
-theorem mask_ranks (h : CountRoom X a) (hw : w ≤ (log X)^a) (M : V) :
+lemma mask_ranks (h : CountRoom X a) (hw : w ≤ (log X)^a) (M : V) :
     ∃ R : V → V → V, Bounded₂ R ∧ Relativized.level.DefinableFunction₂ R ∧ ∀ m < M, MaskRank w m (R m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun m i : V => digit i m) := by definability
@@ -69,7 +69,7 @@ lemma MaskRank.injective (h : MaskRank w m r) (hi : i < w) (hj : j < w)
   · exact e
   · exact ((h.strict l hi.le ej).ne eq.symm).elim
 
-theorem MaskRank.surjective (h : MaskRank w m r) (hu : u < r w) :
+lemma MaskRank.surjective (h : MaskRank w m r) (hu : u < r w) :
     ∃ i < w, digit i m = 1 ∧ r i = u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have run : Running w (fun i => digit i m) r := h
@@ -119,7 +119,7 @@ instance fills_defined [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
   unfold Fills
   definability
 
-theorem fill_word [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
+lemma fill_word [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
     (hq : Exponential k Q) (hb : Exponential (k*w) B) (x m : V) (u : V) :
     ∃! y, y < B ∧ Fills k Q w x m r u y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -139,7 +139,7 @@ theorem fill_word [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
   · exact (on i hi e).trans ((hit i hi).2 e).symm
   · exact (off i hi e).trans ((hit i hi).1 e).symm
 
-theorem unfill_word (hq : Exponential k Q) (hr : MaskRank w m r)
+lemma unfill_word (hq : Exponential k Q) (hr : MaskRank w m r)
     (hc : Exponential (k*r w) C) (hy : Fits k Q w x m y) :
     ∃! u, u < C ∧ Fills k Q w x m r u y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -163,7 +163,7 @@ theorem unfill_word (hq : Exponential k Q) (hr : MaskRank w m r)
   obtain ⟨i, hi, bit, rfl⟩ := hr.surjective hj
   exact (on' i hi bit).symm.trans (on i hi bit)
 
-theorem completion_count (h : CountRoom X a) (hq : Exponential k Q)
+lemma completion_count (h : CountRoom X a) (hq : Exponential k Q)
     (hb : Exponential (k*w) B) (short : B ≤ (log X)^a) (hr : MaskRank w m r)
     (hc : Exponential (k*r w) C) (x : V) :
     CountOf B (Fits k Q w x m) C := by
@@ -201,7 +201,7 @@ instance forbidden_defined [Bounded₂ R] [Relativized.level.DefinableFunction�
 
 /-- One previous word excludes at most M·D candidates, where M = 2^w
 and D = Q^(w-e). The union ranges over all masks, including empty ones. -/
-theorem forbidden_count [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
+lemma forbidden_count [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
     (h : CountRoom X a) (hq : Exponential k Q) (hb : Exponential (k*w) B)
     (hd : Exponential (k*(w-e)) D) (he : e ≤ w)
     (short : B ≤ (log X)^a) (hm : M ≤ (log X)^a)
@@ -222,7 +222,7 @@ theorem forbidden_count [Bounded₂ R] [Relativized.level.DefinableFunction₂ R
   · exact ⟨0, Arithmetic.zero_le _, count_none (fun _ _ hit => b hit.1)⟩
 
 /-- The mask of all disagreements certifies the exact complement count. -/
-theorem disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m (R m))
+lemma disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m (R m))
     (k Q x y : V) :
     ∃ m < M, Fits k Q w x m y ∧
       ∀ u, CountOf w (Agrees k Q x y) u → R m w + u = w := by
@@ -243,7 +243,7 @@ theorem disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w 
     simp [bit, truthBit, hit]
   · simp [truthBit, hit, (spec i hi).mpr hit]
 
-theorem few_agreements (h : CountRoom X a) (hm : Exponential w M)
+lemma few_agreements (h : CountRoom X a) (hm : Exponential w M)
     (small : M ≤ (log X)^a) (rank : ∀ m < M, MaskRank w m (R m))
     (ok : ¬Forbidden R k Q w M e x y) :
     ∃ u < e, CountOf w (Agrees k Q x y) u := by
@@ -281,7 +281,7 @@ lemma Separated.push (prev : Separated F b B i z) (hb : Exponential b B)
   · rw [last, keep l hl]
     exact ok l hl
 
-theorem greedy_list [Relativized.level.DefinableRel F] (h : CountRoom X a)
+lemma greedy_list [Relativized.level.DefinableRel F] (h : CountRoom X a)
     (hb : Exponential b B) (ht : Exponential (b*n) T)
     (hn : n ≤ (log X)^a) (short : B ≤ (log X)^a)
     (bad : ∀ x < B, ∃ u ≤ d, CountOf B (F x) u) (space : n*d < B) :
@@ -318,7 +318,7 @@ instance firstSeparated_defined [Relativized.level.DefinableRel F] (b B n T : V)
   unfold FirstSeparated
   definability
 
-theorem first_separated [Relativized.level.DefinableRel F] (hit : ∃ z < T, Separated F b B n z) :
+lemma first_separated [Relativized.level.DefinableRel F] (hit : ∃ z < T, Separated F b B n z) :
     ∃! z, FirstSeparated F b B n T z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinablePred (fun z => Separated F b B n z) := by definability
@@ -359,7 +359,7 @@ lemma graph_eq {i v x y : V} (hx : x < Q) (hy : y < Q) :
   · rintro ⟨rfl, rfl⟩
     rfl
 
-theorem graph_design {f : V → V → V} [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
+lemma graph_design {f : V → V → V} [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
     (range : ∀ j < n, ∀ i < w, f j i < Q)
     (few : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (fun i => f j i = f l i) u) :
     Design n w (w*Q) e (graphSet Q f) := by
@@ -391,7 +391,7 @@ noncomputable def wordSets (k Q w B z : V) :=
 
 /-- The first design with explicit witnesses. B = Q^w, M = 2^w,
 D = Q^(w-e), T = B^n. No count is taken over possible lists. -/
-theorem first_design_explicit (h : CountRoom X a)
+lemma first_design_explicit (h : CountRoom X a)
     (hq : Exponential k Q) (hb : Exponential (k*w) B)
     (hm : Exponential w M) (hd : Exponential (k*(w-e)) D)
     (ht : Exponential (k*w*n) T) (he : e ≤ w)
@@ -450,7 +450,7 @@ lemma quarter_bounds (big : 4 ≤ L) (he : e = L/4) :
   exact Arithmetic.mul_le_mul_left (add_le_add_right h _)
 
 /-- The table bound from (3) in integral form. -/
-theorem first_table (hu : Exponential L U) (cap : U ≤ 2*H)
+lemma first_table (hu : Exponential L U) (cap : U ≤ 2*H)
     (big : 4 ≤ L) (size : n^3 ≤ H) (he : e = L/4) (pe : Exponential e E) :
     (n*E)^3 ≤ H^2 := by
   obtain ⟨pos, le, _⟩ := quarter_bounds big he
@@ -476,7 +476,7 @@ lemma agreement_cost (big : 4 ≤ L) (wide : w ≤ K*L) (he : e = L/4)
     _ = k*e := by rw [bits, ← mul_assoc]
 
 /-- More candidates than the union bound for all previous words. -/
-theorem first_room (hu : Exponential L U) (hn : n ≤ U)
+lemma first_room (hu : Exponential L U) (hn : n ≤ U)
     (hm : Exponential w M) (hb : Exponential (k*w) B)
     (hd : Exponential (k*(w-e)) D) (ew : e ≤ w) (cost : L+w < k*e) :
     n*(M*D) < B := by
@@ -489,7 +489,7 @@ theorem first_room (hu : Exponential L U) (hn : n ≤ U)
 
 /-- The full list fits in H bits. The hypothesis on the fourth power
 will follow from the numerical cutoff for the ceiling logarithm. -/
-theorem first_list_bound (cap : U ≤ 2*H) (fourth : L^4 ≤ U)
+lemma first_list_bound (cap : U ≤ 2*H) (fourth : L^4 ≤ U)
     (wide : w ≤ K*L) (small : 2*(k*K) ≤ L) (size : n^2 ≤ H) :
     k*w*n ≤ H := by
   let g := k*K
@@ -513,7 +513,7 @@ theorem first_list_bound (cap : U ≤ 2*H) (fourth : L^4 ≤ U)
 
 /-- An available power at the ceiling logarithm yields powers at all
 smaller multiples of that logarithm by a standard integer. -/
-theorem scaled_length (hu : Exponential L U) (cap : U ≤ 2*H)
+lemma scaled_length (hu : Exponential L U) (cap : U ≤ 2*H)
     (hH : 2 ≤ H) (p : ℕ) {j : V} (l : j ≤ L*(p : V)) :
     ∃ B, Exponential j B ∧ B ≤ H^(2*p) := by
   obtain ⟨b, ⟨lb, hp⟩, _⟩ := power_initial_segment (power_scale hu p) l
@@ -542,7 +542,7 @@ structure FirstSizes (X L n w k Q e : V) (p : ℕ) : Prop where
 /-- The hypotheses here involve only the working lengths and their
 standard coefficients. In particular no power witness for the whole
 list or for the seed has to be provided. -/
-theorem first_at_ceiling (room : CountRoom X (2*p)) (hH : 2 ≤ log X)
+lemma first_at_ceiling (room : CountRoom X (2*p)) (hH : 2 ≤ log X)
     (hu : Exponential L U) (low : log X ≤ U) (cap : U ≤ 2*log X)
     (big : 4 ≤ L) (fourth : L^4 ≤ U) (small : 2*(k*K) ≤ L)
     (bits : k = (K+2)*(4*2)) (hq : Exponential k Q) (scale : (p : V) = K*Q)
@@ -616,7 +616,7 @@ lemma first_threshold (K : ℕ) (big : (firstThreshold K : V) ≤ log X) :
 /-- The first design exists for n³ ≤ H and L ≤ w ≤ K L, with H = log X,
 L = ceilingLog H and e = L/4. The list code is below X, the seed space
 is short and the cube of the table size is at most H². -/
-theorem first_design (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
+lemma first_design (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V)*ceilingLog (log X))
     (hn : 1 ≤ n) (size : n^3 ≤ log X) :
     CountRoom X (2*firstScale K) ∧
@@ -669,10 +669,10 @@ def agreeBit : Semiformula lang ℕ 2 :=
   “i v. (v = 1 ∧ !equalSymbol &0 &1 &2 &3 i) ∨
     (v = 0 ∧ ¬!equalSymbol &0 &1 &2 &3 i)”
 
-theorem symbol_bounded : ℬ[<, lang].Hierarchy 𝚺 0 symbolFormula := by
+lemma symbol_bounded : ℬ[<, lang].Hierarchy 𝚺 0 symbolFormula := by
   simp [symbolFormula, dropFormula, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
-theorem agreeBit_bounded : ℬ[<, lang].Hierarchy 𝚺 0 agreeBit := by
+lemma agreeBit_bounded : ℬ[<, lang].Hierarchy 𝚺 0 agreeBit := by
   simp [agreeBit, equalSymbol, symbol_bounded, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
 lemma drop_le (z i : V) : dropBits z i ≤ z := by
@@ -685,7 +685,7 @@ lemma eval_dropFormula (v : Fin 3 → V) (env : ℕ → V) :
     dropFormula.Eval v env ↔ v 0 = dropBits (v 1) (v 2) := by
   simp [dropFormula, Semiformula.eval_substs, drop_graph, ShiftValue, lt_succ_iff_le]
 
-theorem eval_symbolFormula (v : Fin 5 → V) (env : ℕ → V) :
+lemma eval_symbolFormula (v : Fin 5 → V) (env : ℕ → V) :
     symbolFormula.Eval v env ↔ v 0 = slot (v 1) (v 2) (v 3) (v 4) := by
   simp [symbolFormula, Semiformula.eval_substs, eval_dropFormula, slot, drop_le, lt_succ_iff_le]
 
@@ -696,7 +696,7 @@ lemma eval_equalSymbol (v : Fin 5 → V) (env : ℕ → V) :
   rw [h]
   exact slot_le _ _ _ _
 
-theorem eval_agreeBit (k Q x y i v : V) (env : ℕ → V) :
+lemma eval_agreeBit (k Q x y i v : V) (env : ℕ → V) :
     agreeBit.Eval ![i,v] (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) ↔
       v = truthBit (Agrees k Q x y i) := by
   by_cases h : Agrees k Q x y i <;>
@@ -713,7 +713,7 @@ variable {a : ℕ} {X w : V} {P : V → Prop}
 section
 variable {F A : V → V → Prop} {B N m y : V}
 
-theorem prefix_agree {A' : V → V → Prop}
+lemma prefix_agree {A' : V → V → Prop}
     [Relativized.level.DefinableRel A] [Relativized.level.DefinableRel A']
     (p : PrefixSum F N B A) (q : PrefixSum F N B A') (rows : Entries F N B)
     (hm : m ≤ N) {y' : V} (hy : A m y) (hy' : A' m y') : y = y' := by
@@ -737,7 +737,7 @@ theorem prefix_agree {A' : V → V → Prop}
 end
 
 /-- The algorithmic sum graph for an indicator agrees with CountOf. -/
-theorem counted_iff [Relativized.level.DefinablePred P]
+lemma counted_iff [Relativized.level.DefinablePred P]
     {φ : Semiformula lang ℕ 2} (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ)
     (env : ℕ → V) (eq : ∀ i v, φ.Eval ![i,v] env ↔ v = truthBit (P i))
     (h : CountRoom X a) (short : w ≤ (log X)^a) (u : V) :
@@ -770,10 +770,10 @@ def agreementFormula (a : ℕ) : Semiformula lang ℕ 7 :=
   “k Q x y X w u. !(expose (expose (expose (expose (polyFormula agreeBit a 0)))))
     y x Q k X w u”
 
-theorem agreement_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (agreementFormula a) := by
+lemma agreement_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (agreementFormula a) := by
   simp [agreementFormula, poly_bounded agreeBit_bounded]
 
-theorem eval_agreementFormula (h : CountRoom X a) (short : w ≤ (log X)^a)
+lemma eval_agreementFormula (h : CountRoom X a) (short : w ≤ (log X)^a)
     (k Q x y u : V) (env : ℕ → V) :
     (agreementFormula a).Eval ![k,Q,x,y,X,w,u] env ↔ CountOf w (Agrees k Q x y) u := by
   simp only [agreementFormula, Semiformula.eval_substs]
@@ -801,16 +801,16 @@ def listFormula (a : ℕ) : Semiformula lang ℕ 8 :=
     ∃ y <⁺ z, !symbolFormula y (k*w) B z j ∧
     !(agreementFormula a) k Q x y X w u”
 
-theorem list_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (listFormula a) := by
+lemma list_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (listFormula a) := by
   simp [listFormula, symbol_bounded, agreement_bounded]
 
-theorem eval_listFormula (h : CountRoom X a) (short : w ≤ (log X)^a)
+lemma eval_listFormula (h : CountRoom X a) (short : w ≤ (log X)^a)
     (k Q n B e z : V) (env : ℕ → V) :
     (listFormula a).Eval ![X,k,Q,w,n,B,e,z] env ↔ ListOK k Q w n B e z := by
   simp [listFormula, Semiformula.eval_substs, Matrix.comp_vecCons'', eval_symbolFormula, slot_le, lt_succ_iff_le,
     eval_agreementFormula h short, ListOK]
 
-theorem list_definable (h : CountRoom X a) (short : w ≤ (log X)^a) (k Q n B e : V) :
+lemma list_definable (h : CountRoom X a) (short : w ≤ (log X)^a) (k Q n B e : V) :
     Relativized.level.DefinablePred (ListOK k Q w n B e) := by
   let ψ : Semiformula lang ℕ 1 := “z. !(listFormula a) &0 &1 &2 &3 &4 &5 &6 z”
   have hd : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ, list_bounded]
@@ -838,7 +838,7 @@ lemma common_iff_agree (hq : Exponential k Q) (j l : V) {i : V} (hi : i < w) :
     refine ⟨i, hi, ?_⟩
     exact congrArg (fun y => i*Q+y) h
 
-theorem list_iff_design (hq : Exponential k Q) :
+lemma list_iff_design (hq : Exponential k Q) :
     ListOK k Q w n B e z ↔ Design n w (w*Q) e (wordSets k Q w B z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   constructor
@@ -874,27 +874,27 @@ def chosenFormula (a : ℕ) : Semiformula lang ℕ 8 :=
     !(listFormula a) X k Q w n B e z ∧
     ∀ y < z, ¬!(listFormula a) X k Q w n B e y”
 
-theorem chosen_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (chosenFormula a) := by
+lemma chosen_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (chosenFormula a) := by
   simp [chosenFormula, list_bounded, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
-theorem eval_chosenFormula (h : CountRoom X a) (short : w ≤ (log X)^a)
+lemma eval_chosenFormula (h : CountRoom X a) (short : w ≤ (log X)^a)
     (k Q n e B z : V) (env : ℕ → V) :
     (chosenFormula a).Eval ![X,k,Q,w,n,e,B,z] env ↔ Chosen X k Q w n e B z := by
   simp [chosenFormula, Semiformula.eval_substs, Matrix.comp_vecCons'',
     eval_listFormula h short, Chosen, le_iff_lt_succ]
 
-theorem Chosen.unique {C y : V} (h : Chosen X k Q w n e B z)
+lemma Chosen.unique {C y : V} (h : Chosen X k Q w n e B z)
     (g : Chosen X k Q w n e C y) : C = B ∧ y = z := by
   have eq := g.2.1.uniq h.2.1
   subst C
   exact ⟨rfl, le_antisymm (le_of_not_gt (fun l => g.2.2.2.2 _ l h.2.2.2.1))
     (le_of_not_gt (fun l => h.2.2.2.2 _ l g.2.2.2.1))⟩
 
-theorem Chosen.design (h : Chosen X k Q w n e B z) (hq : Exponential k Q) :
+lemma Chosen.design (h : Chosen X k Q w n e B z) (hq : Exponential k Q) :
     Design n w (w*Q) e (wordSets k Q w B z) :=
   (list_iff_design hq).mp h.2.2.2.1
 
-theorem choose_design {p : ℕ} {L : V} (room : CountRoom X (2*p)) (kp : 0 < k)
+lemma choose_design {p : ℕ} {L : V} (room : CountRoom X (2*p)) (kp : 0 < k)
     (hq : Exponential k Q) (sz : FirstSizes X L n w k Q e p) :
     w ≤ (log X)^(2*p) ∧
     ∃ B ≤ X, ∃ z < X, Chosen X k Q w n e B z ∧
@@ -931,7 +931,7 @@ structure InitialPass (X k Q n w e B z S N : V) (a : ℕ) : Prop where
   masks : ∃ M ≤ S, Exponential w M
 
 /-- The mask space and output space are supplied by available powers. -/
-theorem initial_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
+lemma initial_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V)*ceilingLog (log X))
     (hn : 1 ≤ n) (size : n^3 ≤ log X) :
     ∃ B z S N, InitialPass X (firstBits K : V) (firstAlphabet K : V) n w
@@ -1011,7 +1011,7 @@ lemma quad_unique (l : r < s) (m : s < t) (h : quad a b c r = quad a' b' c' r)
   rw [lin, lin, ec] at eq
   exact ⟨add_right_cancel h, add_right_cancel eq, ec⟩
 
-theorem cubic_unique (l : r < s) (m : s < t) (n : t < u)
+lemma cubic_unique (l : r < s) (m : s < t) (n : t < u)
     (h : cubic a b c d r = cubic a' b' c' d' r)
     (k : cubic a b c d s = cubic a' b' c' d' s)
     (p : cubic a b c d t = cubic a' b' c' d' t)
@@ -1042,7 +1042,7 @@ lemma MaskRank.reflect (rank : MaskRank w m R) (hi : i < w) (lt : R i < R j) :
   have run : Running w (fun k => digit k m) R := rank
   exact lt.not_ge (run.mono h hi.le)
 
-theorem four_hits [Relativized.level.DefinablePred P] (room : CountRoom X a)
+lemma four_hits [Relativized.level.DefinablePred P] (room : CountRoom X a)
     (hm : Exponential w M) (short : w ≤ (log X)^a)
     (cnt : CountOf w P u) (big : 4 ≤ u) :
     ∃ r s t v, r < s ∧ s < t ∧ t < v ∧ v < w ∧ P r ∧ P s ∧ P t ∧ P v := by
@@ -1089,7 +1089,7 @@ lemma from_digits {u v : V} (lo : u%B = v%B) (hi : u/B = v/B) : u = v := by
     u = B*(u/B)+u%B := (div_add_mod _ _).symm
     _ = v := by rw [hi, lo, div_add_mod]
 
-theorem cubic_row_unique {r s t v : V} (l₀ : r < s) (l₁ : s < t) (l₂ : t < v)
+lemma cubic_row_unique {r s t v : V} (l₀ : r < s) (l₁ : s < t) (l₂ : t < v)
     (er : cubicRow B j r = cubicRow B l r)
     (es : cubicRow B j s = cubicRow B l s)
     (et : cubicRow B j t = cubicRow B l t)
@@ -1106,7 +1106,7 @@ lemma horner_bound {b y : V} (hx : x < w) (hb : b < B) (k : ℕ)
   rw [mul_comm x]
   exact pack_lt (lt_of_lt_of_le hb lim) hx
 
-theorem cubic_range (pos : 0 < B) (hj : j < B^4) (hx : x < w) :
+lemma cubic_range (pos : 0 < B) (hj : j < B^4) (hx : x < w) :
     cubicRow B j x < B*w^3 := by
   have drop (u : V) (k : ℕ) (h : u < B^(k+1)) : u/B < B^k :=
     div_lt_of_lt_mul (by rwa [← pow_succ])
@@ -1115,7 +1115,7 @@ theorem cubic_range (pos : 0 < B) (hj : j < B^4) (hx : x < w) :
   exact horner_bound hx (mod_lt j pos) 2
     (horner_bound hx (mod_lt _ pos) 1 (horner_bound hx (mod_lt _ pos) 0 top))
 
-theorem integer_design (room : CountRoom X a) (hm : Exponential w M)
+lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
     (short : w ≤ (log X)^a) (pos : 0 < B) (cap : n ≤ B^4) :
     Design n w (w*(B*w^3)) 4 (graphSet (B*w^3) (cubicRow B)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1188,7 +1188,7 @@ lemma cubic_seed (base : 2 ≤ L) (poly : L^124 ≤ 2*H)
   rw [← pow_four_eq_sq_sq, ← pow_four_eq_sq_sq, ← pow_mul]
   exact (pow_le_pow_left₀ (Arithmetic.zero_le _) (cubic_length base cl width) 12).trans bound
 
-theorem second_design (room : CountRoom X a) (hm : Exponential w M)
+lemma second_design (room : CountRoom X a) (hm : Exponential w M)
     (short : M ≤ (log X)^a) (high : 1 < log X)
     (large : (124 : V)*(2*124+4) ≤ ceilingLog (log X))
     (base : 2 ≤ ceilingLog (log X))
@@ -1245,10 +1245,10 @@ def agreeBit : ArithmeticSemiformula ℕ 2 :=
   “i v. (v = 1 ∧ !equalSymbol &0 &1 &2 &3 i) ∨
     (v = 0 ∧ ¬!equalSymbol &0 &1 &2 &3 i)”
 
-theorem symbol_bounded : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 symbolFormula := by
+lemma symbol_bounded : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 symbolFormula := by
   simp [symbolFormula, dropFormula, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
-theorem agreeBit_bounded : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 agreeBit := by
+lemma agreeBit_bounded : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 agreeBit := by
   simp [agreeBit, equalSymbol, symbol_bounded, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
 lemma drop_le (z i : V) : dropBits z i ≤ z := by
@@ -1261,7 +1261,7 @@ lemma eval_dropFormula (v : Fin 3 → V) (env : ℕ → V) :
     dropFormula.Eval v env ↔ v 0 = dropBits (v 1) (v 2) := by
   simp [dropFormula, Semiformula.eval_substs, drop_graph, ShiftValue]
 
-theorem eval_symbolFormula (v : Fin 5 → V) (env : ℕ → V) :
+lemma eval_symbolFormula (v : Fin 5 → V) (env : ℕ → V) :
     symbolFormula.Eval v env ↔ v 0 = slot (v 1) (v 2) (v 3) (v 4) := by
   simp [symbolFormula, Semiformula.eval_substs, eval_dropFormula, slot, drop_le]
 
@@ -1272,7 +1272,7 @@ lemma eval_equalSymbol (v : Fin 5 → V) (env : ℕ → V) :
   rw [h]
   exact slot_le _ _ _ _
 
-theorem eval_agreeBit (k Q x y i v : V) (env : ℕ → V) :
+lemma eval_agreeBit (k Q x y i v : V) (env : ℕ → V) :
     agreeBit.Eval ![i,v] (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) ↔
       v = truthBit (Agrees k Q x y i) := by
   by_cases h : Agrees k Q x y i <;>
@@ -1280,7 +1280,7 @@ theorem eval_agreeBit (k Q x y i v : V) (env : ℕ → V) :
 
 variable {a : ℕ} {X w : V} {P : V → Prop}
 
-theorem counted_iff [𝚺ᴬ₀.DefinablePred P]
+lemma counted_iff [𝚺ᴬ₀.DefinablePred P]
     {φ : ArithmeticSemiformula ℕ 2} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ)
     (env : ℕ → V) (eq : ∀ i v, φ.Eval ![i,v] env ↔ v = truthBit (P i))
     (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a) (u : V) :
@@ -1293,10 +1293,10 @@ def agreementFormula (a : ℕ) : ArithmeticSemiformula ℕ 7 :=
   “k Q x y X w u. !(expose (expose (expose (expose (polyFormula agreeBit a 0)))))
     y x Q k X w u”
 
-theorem agreement_bounded (a : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (agreementFormula a) := by
+lemma agreement_bounded (a : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (agreementFormula a) := by
   simp [agreementFormula, poly_bounded agreeBit_bounded]
 
-theorem eval_agreementFormula (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a)
+lemma eval_agreementFormula (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a)
     (k Q x y u : V) (env : ℕ → V) :
     (agreementFormula a).Eval ![k,Q,x,y,X,w,u] env ↔ CountOf w (Agrees k Q x y) u := by
   have : 𝚺ᴬ₀.DefinablePred (Agrees k Q x y) := by
@@ -1313,10 +1313,10 @@ def listFormula (a : ℕ) : ArithmeticSemiformula ℕ 8 :=
     ∃ y <⁺ z, !symbolFormula y (k*w) B z j ∧
     !(agreementFormula a) k Q x y X w u”
 
-theorem list_bounded (a : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (listFormula a) := by
+lemma list_bounded (a : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (listFormula a) := by
   simp [listFormula, symbol_bounded, agreement_bounded]
 
-theorem eval_listFormula (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a)
+lemma eval_listFormula (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a)
     (k Q n B e z : V) (env : ℕ → V) :
     (listFormula a).Eval ![X,k,Q,w,n,B,e,z] env ↔ ListOK k Q w n B e z := by
   simp [listFormula, Semiformula.eval_substs, Matrix.comp_vecCons'', eval_symbolFormula, slot_le,
@@ -1328,10 +1328,10 @@ def chosenFormula (a : ℕ) : ArithmeticSemiformula ℕ 8 :=
     !(listFormula a) X k Q w n B e z ∧
     ∀ y < z, ¬!(listFormula a) X k Q w n B e y”
 
-theorem chosen_bounded (a : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (chosenFormula a) := by
+lemma chosen_bounded (a : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (chosenFormula a) := by
   simp [chosenFormula, list_bounded, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
-theorem eval_chosenFormula (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a)
+lemma eval_chosenFormula (h : Relativized.Proof.CountRoom X a) (short : w ≤ (log X)^a)
     (k Q n e B z : V) (env : ℕ → V) :
     (chosenFormula a).Eval ![X,k,Q,w,n,e,B,z] env ↔ Chosen X k Q w n e B z := by
   simp [chosenFormula, Semiformula.eval_substs, Matrix.comp_vecCons'',
@@ -1346,7 +1346,7 @@ def FirstResult (X L k Q w n e : V) (p : ℕ) : Prop :=
   ∃ B ≤ X, ∃ z < X, Chosen X k Q w n e B z ∧
     ∀ C ≤ X, ∀ y < X, Chosen X k Q w n e C y → C = B ∧ y = z
 
-theorem first_result (room : Relativized.Proof.CountRoom X (2*p)) (kp : 0 < k) (hq : Exponential k Q)
+lemma first_result (room : Relativized.Proof.CountRoom X (2*p)) (kp : 0 < k) (hq : Exponential k Q)
     (ew : e ≤ w) (sz : FirstSizes X L n w k Q e p) : FirstResult X L k Q w n e p := by
   obtain ⟨short, B, l, z, hz, ok, unique⟩ := choose_design room kp hq sz
   obtain ⟨E, pe, b⟩ := sz.table
@@ -1362,10 +1362,10 @@ def resultFormula (p : ℕ) : ArithmeticSemiformula ℕ 8 :=
     ∃ B <⁺ X, ∃ z < X, !(chosenFormula (2*p)) X k Q w n e B z ∧
       ∀ C <⁺ X, ∀ y < X, !(chosenFormula (2*p)) X k Q w n e C y → C = B ∧ y = z”
 
-theorem result_bounded (p : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (resultFormula p) := by
+lemma result_bounded (p : ℕ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (resultFormula p) := by
   simp [resultFormula, chosen_bounded, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
-theorem eval_resultFormula (room : Relativized.Proof.CountRoom X (2*p))
+lemma eval_resultFormula (room : Relativized.Proof.CountRoom X (2*p))
     (L k Q w n e : V) (env : ℕ → V) :
     (resultFormula p).Eval ![X,log X,L,k,Q,w,n,e] env ↔ FirstResult X L k Q w n e p := by
   have cube (y : V) : y^3 = y*y*y := by rw [pow_succ, sq]
@@ -1409,7 +1409,7 @@ def PassStatement (K : ℕ) (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧*
     FirstResult X (ceilingLog (log X)) (firstBits K : M) (firstAlphabet K : M) w n
       (ceilingLog (log X)/4) (firstScale K)
 
-theorem pass_statement (K : ℕ) : PassStatement K V := by
+lemma pass_statement (K : ℕ) : PassStatement K V := by
   intro X w n big base wide hn size
   obtain ⟨room, sz⟩ := first_design K big base wide hn size
   have pos : 0 < (firstBits K : V) := by
@@ -1428,7 +1428,7 @@ lemma eval_passSpec (K : ℕ) (env : ℕ → V) :
   have room := (first_threshold K big).2.1
   simp only [eval_resultFormula room, pos_iff_one_le]
 
-theorem models_passSentence_iff (K : ℕ) :
+lemma models_passSentence_iff (K : ℕ) :
     V↓[ℒₒᵣ] ⊧ passSentence K ↔ PassStatement K V := by
   simp [models_iff, passSentence, Semiformula.eval_univCl, eval_passSpec]
 
@@ -1442,7 +1442,7 @@ private theorem derive (σ : ArithmeticSentence)
   intro M _ _
   exact (ev M).mpr (pr M)
 
-theorem first_design_idelta0 (K : ℕ) : 𝗜𝚫₀ ⊢ passSentence K :=
+lemma first_design_idelta0 (K : ℕ) : 𝗜𝚫₀ ⊢ passSentence K :=
   derive (passSentence K) (PassStatement K) (fun M _ _ => models_passSentence_iff (V := M) K)
     (fun M _ _ => pass_statement (V := M) K)
 

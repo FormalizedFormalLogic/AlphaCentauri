@@ -32,26 +32,26 @@ def Hybrid (s : V → V → V) (P : V → Prop) (n w N M j y r v : V) : Prop :=
 def SeedTest (s : V → V → V) (P A : V → Prop) (n w N M j y r : V) : Prop :=
   ∃ v < N, Hybrid s P n w N M j y r v ∧ A v
 
-theorem hybrid_zero (hy : y < N) (s : V → V → V) (P : V → Prop) (n w M r : V) :
+lemma hybrid_zero (hy : y < N) (s : V → V → V) (P : V → Prop) (n w M r : V) :
     Hybrid s P n w N M 0 y r y := by
   refine ⟨hy, ?_⟩
   intro i _
   simp
 
-theorem hybrid_full {v : V} (h : Hybrid s P n w N M n y r v) :
+lemma hybrid_full {v : V} (h : Hybrid s P n w N M n y r v) :
     ∀ i < n, (digit i v = 1 ↔ OutputBit s P w M r i) := by
   intro i hi
   simpa [hi] using h.2 i hi
 
 variable [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
 
-theorem restricted_unique (s : V → V → V) [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma restricted_unique (s : V → V → V) [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     (hm : Exponential w M) (r j : V) : ∃! u, Restricted s w M r j u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have : Relativized.level.DefinablePred (fun i => digit (s j i) r = 1) := by definability
   exact bit_comprehension (P := fun i => digit (s j i) r = 1) hm
 
-theorem output_bit (hm : Exponential w M) (h : Restricted s w M r j u) :
+lemma output_bit (hm : Exponential w M) (h : Restricted s w M r j u) :
     OutputBit s P w M r j ↔ P u := by
   constructor
   · rintro ⟨v, _, h', hit⟩
@@ -65,14 +65,14 @@ instance output_defined (w M : V) : Relativized.level.DefinableRel (OutputBit s 
   unfold OutputBit Restricted
   definability
 
-theorem hybrid_unique (hn : Exponential n N) (w M j y r : V) :
+lemma hybrid_unique (hn : Exponential n N) (w M j y r : V) :
     ∃! v, Hybrid s P n w N M j y r v := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let F := fun i => (i < j ∧ OutputBit s P w M r i) ∨ (¬i < j ∧ digit i y = 1)
   have d : Relativized.level.DefinablePred F := by unfold F; definability
   exact bit_comprehension (P := F) hn
 
-theorem seed_test_zero (hn : Exponential n N) (hy : y < N) (w M r : V) :
+lemma seed_test_zero (hn : Exponential n N) (hy : y < N) (w M r : V) :
     SeedTest s P A n w N M 0 y r ↔ A y := by
   have h := hybrid_zero hy s P n w M r
   constructor
@@ -110,7 +110,7 @@ structure HybridTrees (s : V → V → V) (P A : V → Prop)
     AverageTree S 0 (T (j*N+y)) ∧
     CountOf S (SeedTest s P A n w N M j y) (T (j*N+y) 1)
 
-theorem hybrid_trees [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma hybrid_trees [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (room : CountRoom X a) (hs : Exponential (w*Q) S)
     (short : S ≤ (log X)^a) (M : V) :
@@ -134,7 +134,7 @@ theorem hybrid_trees [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
   · intro r _
     exact congrArg truthBit (propext (eq r))
 
-theorem HybridTrees.start [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma HybridTrees.start [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     [Relativized.level.DefinablePred P] (trees : HybridTrees s P A n w N M S T)
     (hn : Exponential n N) (hy : y < N) : T y 1 = S * truthBit (A y) := by
   have count := (trees.nodes 0 (Arithmetic.zero_le n) y hy).2.2.2
@@ -143,7 +143,7 @@ theorem HybridTrees.start [Bounded₂ s] [Relativized.level.DefinableFunction₂
     (fun r _ => congrArg truthBit (propext (seed_test_zero hn hy w M r)))).unique
       (sum_constant S _)
 
-theorem InitialPass.hybrids (h : InitialPass X k Q n w e B z S N a)
+lemma InitialPass.hybrids (h : InitialPass X k Q n w e B z S N a)
     (P A : V → Prop) [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A] :
     ∃ M ≤ S, Exponential w M ∧ ∃ T : V → V → V,
       HybridTrees (wordSets k Q w B z) P A n w N M S T := by
@@ -176,7 +176,7 @@ def LocalGap (t S M : V) (m p q : V → V) (W : V) : Prop :=
     Sums M (fun j => q (xorWord t S y (m j))) v ∧ W*v + 2*M < W*u
 
 /-- Cancel the leaf scale S from the discrepancy obtained by (2). -/
-theorem cancel_leaves {f g m : V → V}
+lemma cancel_leaves {f g m : V → V}
     (ht : Exponential t S)
     (pf : ∀ i < S, p (S+i) = S * (W * f i))
     (qg : ∀ i < S, q (S+i) = S * (W * g i))
@@ -197,7 +197,7 @@ theorem cancel_leaves {f g m : V → V}
 
 /-- Both sample spaces can be short even though a uniform prefix of
 every test cannot be stored. -/
-theorem scaled_discrepancy [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+lemma scaled_discrepancy [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
     [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
     (m : V → V) [Bounded₁ m] [Relativized.level.DefinableFunction₁ m]
     (ht : Exponential t S) (hm : Exponential w M) (le : M ≤ S)
@@ -257,7 +257,7 @@ lemma masked_count (m : V → V) [Bounded₁ m] [Relativized.level.DefinableFunc
   have d : Relativized.level.DefinablePred P := by unfold P xorWord; definability
   exact (count_exists (P := P) room short).exists
 
-theorem exact_local_gap [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+lemma exact_local_gap [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
     [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
     [Relativized.level.DefinablePred F] [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
     (m : V → V) [Bounded₁ m] [Relativized.level.DefinableFunction₁ m]
@@ -315,7 +315,7 @@ def WitnessFixing (s : V → V → V) (P A : V → Prop) (n w t N M S W j y y₀
     LocalDiscrepancy t S M m (SeedTest s P A n w N M (j+1) y)
       (SeedTest s P A n w N M j y₀) (SeedTest s P A n w N M j y₁) W
 
-theorem HybridTrees.failure [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
+lemma HybridTrees.failure [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (trees : HybridTrees s P A n w N M S T) (design : Design n w t e s)
     (room : CountRoom X a) (big : (cutoff a 2 : V) ≤ log X)
     (ht : Exponential t S) (hm : Exponential w M) (le : M ≤ S)
@@ -367,7 +367,7 @@ variable {t w M N n e j l x y r : V} {s : V → V → V} {P A : V → Prop}
 
 /-- At most u positions of the current input are read by an earlier bit.
 The conclusion compares arbitrary seeds with the same outside fixing. -/
-theorem Design.earlier (h : Design n w t e s) (hj : j < n) (hl : l < j)
+lemma Design.earlier (h : Design n w t e s) (hj : j < n) (hl : l < j)
     (P : V → Prop) (M : V) :
     ∃ u < e, CountOf w (Common s w j l) u ∧
       ∀ x y, Outside (s j) w t x y →
@@ -393,7 +393,7 @@ theorem Design.earlier (h : Design n w t e s) (hj : j < n) (hl : l < j)
 def Force (n j y z : V) (b : Prop) : Prop :=
   ∀ i < n, digit i z = 1 ↔ (i = j ∧ b) ∨ (i ≠ j ∧ digit i y = 1)
 
-theorem force_exists (hn : Exponential n N) (j y : V) (b : Prop) :
+lemma force_exists (hn : Exponential n N) (j y : V) (b : Prop) :
     ∃! z, z < N ∧ Force n j y z b := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let F := fun i => (i = j ∧ b) ∨ (i ≠ j ∧ digit i y = 1)
@@ -401,7 +401,7 @@ theorem force_exists (hn : Exponential n N) (j y : V) (b : Prop) :
     by_cases hb : b <;> simp only [F, hb, and_true, and_false, false_or] <;> definability
   exact bit_comprehension (P := F) hn
 
-theorem hybrid_force {z v : V} {b : Prop} (h : Force n j y z b)
+lemma hybrid_force {z v : V} {b : Prop} (h : Force n j y z b)
     (hit : OutputBit s P w M r j ↔ b) :
     Hybrid s P n w N M (j+1) y r v ↔ Hybrid s P n w N M j z r v := by
   unfold Hybrid
@@ -417,7 +417,7 @@ theorem hybrid_force {z v : V} {b : Prop} (h : Force n j y z b)
   · have ne := (succ_le_iff_lt.mpr l).not_gt
     simp [ne, l.not_gt, h i hi, l.ne']
 
-theorem seed_test_split {y₀ y₁ : V} (h₀ : Force n j y y₀ False) (h₁ : Force n j y y₁ True) :
+lemma seed_test_split {y₀ y₁ : V} (h₀ : Force n j y y₀ False) (h₁ : Force n j y y₁ True) :
     (¬OutputBit s P w M r j →
       (SeedTest s P A n w N M (j+1) y r ↔ SeedTest s P A n w N M j y₀ r)) ∧
     (OutputBit s P w M r j →
@@ -448,7 +448,7 @@ def FirstHybrid (X w n k Q e : V) (a : ℕ) (P A : V → Prop) : Prop :=
 
 /-- Everything up to the outside fixing in §6.1 for the first pass.
 The signed inequality is strict on both sides at the same scale. -/
-theorem first_hybrid_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
+lemma first_hybrid_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V)*ceilingLog (log X))
     (hn : 1 ≤ n) (size : n^3 ≤ log X)
     (P A : V → Prop) [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A] :
@@ -489,13 +489,13 @@ lemma digit_same {i j x y : V} (h : digit i x = 1 ↔ digit j y = 1) :
     rcases le_one_iff_eq_zero_or_one.mp (digit_le_one j y) with r | r <;>
     simp_all
 
-theorem overlap_unique [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma overlap_unique [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     (hm : Exponential w M) (j l : V) : ∃! m, OverlapMask s w M j l m := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have : Relativized.level.DefinablePred (Common s w j l) := by unfold Common; definability
   exact bit_comprehension (P := Common s w j l) hm
 
-theorem OverlapMask.small (h : OverlapMask s w M j l m) (d : Design n w t e s)
+lemma OverlapMask.small (h : OverlapMask s w M j l m) (d : Design n w t e s)
     (hj : j < n) (hl : l < j) (rank : MaskRank w m (R m)) : R m w < e := by
   obtain ⟨c, hc, count⟩ := d.small j hj l hl
   have run : Running w (fun i => digit i m) (R m) := rank
@@ -509,7 +509,7 @@ theorem OverlapMask.small (h : OverlapMask s w M j l m) (d : Design n w t e s)
       (mt (h.2 i hi).mp hit)
     simp [truthBit, hit, z]
 
-theorem address_unique [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma address_unique [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     [Bounded₂ R] [Relativized.level.DefinableFunction₂ R] (hm : Exponential w M)
     (he : Exponential e E) (j l u : V) : ∃! a, Address s R w M e E j l u a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -522,7 +522,7 @@ theorem address_unique [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
   rw [un m' h'] at bits'
   exact uniq b ⟨hb, bits'⟩
 
-theorem Address.read (h : Address s R w M e E j l u a) (hm : Exponential w M)
+lemma Address.read (h : Address s R w M e E j l u a) (hm : Exponential w M)
     (d : Design n w t e s) (hj : j < n) (hl : l < j)
     (mask : OverlapMask s w M j l m) (rank : MaskRank w m (R m))
     {i : V} (hi : i < w) (hit : Common s w j l i) :
@@ -538,7 +538,7 @@ theorem Address.read (h : Address s R w M e E j l u a) (hm : Exponential w M)
     rwa [rank.injective hk hi hbit bit eq] at hk'
   · exact fun h => ⟨i, hi, bit, rfl, h⟩
 
-theorem Address.earlier (h : Address s R w M e E j l u a)
+lemma Address.earlier (h : Address s R w M e E j l u a)
     (h' : Address s R w M e E j l v a)
     (hm : Exponential w M) (d : Design n w t e s) (hj : j < n) (hl : l < j)
     (rank : ∀ m < M, MaskRank w m (R m))
@@ -581,7 +581,7 @@ instance lookup_defined [Bounded₂ s] [Relativized.level.DefinableFunction₂ s
   unfold Lookup Address OverlapMask Common
   definability
 
-theorem pack_entries [Bounded₂ s] [Relativized.level.DefinableFunction₂ s] [Relativized.level.DefinablePred P]
+lemma pack_entries [Bounded₂ s] [Relativized.level.DefinableFunction₂ s] [Relativized.level.DefinablePred P]
     (hd : Exponential (n*E) D) (w t M S e j x : V) :
     ∃ c < D, ∀ l < n, ∀ a < E,
       digit (l*E+a) c = 1 ↔ RowEntry s R P w t M S e E j x l a := by
@@ -597,7 +597,7 @@ theorem pack_entries [Bounded₂ s] [Relativized.level.DefinableFunction₂ s] [
   have h : l*E+a < n*E := by simpa only [add_comm, mul_comm] using pack_lt ha hl
   simpa only [F, div_mul_add _ _ ha, mod_mul_add_of_lt _ _ ha] using bits _ h
 
-theorem pack_overlap_tables [Relativized.level.DefinablePred P] (d : Design n w t e s)
+lemma pack_overlap_tables [Relativized.level.DefinablePred P] (d : Design n w t e s)
     (hj : j < n) (hm : Exponential w M) (he : Exponential e E) (hd : Exponential (n*E) D)
     (rank : ∀ m < M, MaskRank w m (R m)) (x S : V) :
     ∃ c < D, Reproduces s R P w t M S e E j x c := by
@@ -624,7 +624,7 @@ def Supplied (s R : V → V → V) (A : V → Prop) (n w N M e E j c y u : V) : 
     (l < j ∧ Lookup s R w M e E j c u l) ∨ (¬l < j ∧ digit l y = 1))
 
 omit [Bounded₂ R] [Relativized.level.DefinableFunction₂ R] in
-theorem Reproduces.test (h : Reproduces s R P w t M S e E j x c)
+lemma Reproduces.test (h : Reproduces s R P w t M S e E j x c)
     (hr : r < S) (off : Outside (s j) w t x r) (ru : Restricted s w M r j u)
     (A : V → Prop) (n N y : V) :
     Supplied s R A n w N M e E j c y u ↔ SeedTest s P A n w N M j y r := by
@@ -648,7 +648,7 @@ structure Slice (s : V → V → V) (w t S M j x : V) (f : V → V) : Prop where
   into : ∀ i < M, f i < S ∧ Outside (s j) w t x (f i)
   onto : ∀ r < S, Outside (s j) w t x r → ∃! i, i < M ∧ f i = r
 
-theorem insert_input [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma insert_input [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     (hs : Positions (s j) w t) (ht : Exponential t S) (x : V)
     {u : V} (hu : u < M) :
     ∃! r, r < S ∧ Outside (s j) w t x r ∧ Restricted s w M r j u := by
@@ -682,7 +682,7 @@ theorem insert_input [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     exact (inside'.2 _ hk).symm.trans (inside.2 _ hk)
   · rw [← off' _ hi h, ← off _ hi h]
 
-theorem Slice.inputs [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma Slice.inputs [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     (slice : Slice s w t S M j x f) (hs : Positions (s j) w t)
     (ht : Exponential t S) {u : V} (hu : u < M) :
     ∃! i, i < M ∧ Restricted s w M (f i) j u := by
@@ -693,7 +693,7 @@ theorem Slice.inputs [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
   exact uniq k ⟨hk, un _ ⟨(slice.into _ hk).1, (slice.into _ hk).2, h⟩⟩
 
 /-- Count a predicate on the current words and transfer to the seed enumeration. -/
-theorem Slice.count [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma Slice.count [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     {a : ℕ} {X : V} (slice : Slice s w t S M j x f)
     (hs : Positions (s j) w t) (ht : Exponential t S) (hm : Exponential w M)
     (room : CountRoom X a) (short : M ≤ (log X)^a)
@@ -755,7 +755,7 @@ variable {s : V → V → V} {w t S j x : V} {f : V → V}
 
 /-- Transfer the discrepancy in either direction. The test with the true bit
 has twice its count in the first sum and occurs once in the second sum. -/
-theorem Slice.advantage [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma Slice.advantage [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
     {a : ℕ} {X : V} {L R : V → Prop}
     (slice : Slice s w t S M j x f) (hs : Positions (s j) w t)
@@ -802,7 +802,7 @@ def BadSlice (s : V → V → V) (P A : V → Prop) (n w t N M S W k j y y₀ y�
       (fun i => SeedTest s P A n w N M j y₀ (f i))
       (fun i => SeedTest s P A n w N M j y₁ (f i)) M W k
 
-theorem WitnessFixing.sample (h : WitnessFixing s P A n w t N M S W j y y₀ y₁) :
+lemma WitnessFixing.sample (h : WitnessFixing s P A n w t N M S W j y y₀ y₁) :
     BadSlice s P A n w t N M S W 2 j y y₀ y₁ := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨m, _, _, _, un, gap⟩ := h
@@ -824,7 +824,7 @@ instance supplied_defined [Bounded₂ s] [Relativized.level.DefinableFunction₂
   unfold Supplied
   definability
 
-theorem BadSlice.tables [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
+lemma BadSlice.tables [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (bad : BadSlice s P A n w t N M S W k j y y₀ y₁)
     (room : CountRoom X a) (short : M ≤ (log X)^a)
@@ -882,7 +882,7 @@ lemma join_lt {l r B C : V} (hl : l < B) (hr : r < C) : r*B+l < B*C := by
   rw [mul_comm r B, add_comm]
   exact pack_lt hl hr
 
-theorem predictor_code {c : V} (hj : j < n) (hc : c < D)
+lemma predictor_code {c : V} (hj : j < n) (hc : c < D)
     (hl : y₀ < N) (hr : y₁ < N) (s R : V → V → V) (A : V → Prop) (w M e E : V) :
     let b := predictorCode n N j c y₀ y₁
     b < predictorSize n N D ∧
@@ -928,7 +928,7 @@ instance predictR_defined (n w N M e E : V) :
 
 end Uniform
 
-theorem BadSlice.predict [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
+lemma BadSlice.predict [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (bad : BadSlice s P A n w t N M S W k j y y₀ y₁)
     (room : CountRoom X a) (short : M ≤ (log X)^a)
@@ -976,13 +976,13 @@ structure Estimates (A : V → Prop) (n N D W : V) (r : V → V → V) : Prop wh
 
 def Roots (T : V → V → V) (N j y : V) := T (j*N+y) 1
 
-theorem roots_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T] (N : V) :
+lemma roots_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T] (N : V) :
     Graph₂ (Roots T N) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Roots
   definability
 
-theorem HybridTrees.estimates [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
+lemma HybridTrees.estimates [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (trees : HybridTrees s P A n w N M S T)
     (room : CountRoom X a) (big : (cutoff a 2 : V) ≤ log X)
@@ -1028,7 +1028,7 @@ lemma predictor_size (hn : Exponential n N) (ln : N ≤ X) (ld : D ≤ X) :
 
 /-- All descriptions are below X^4. The design, ranks, test pair and budget
 are chosen independently of P and the precision. -/
-theorem first_predictor_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
+lemma first_predictor_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V)*ceilingLog (log X))
     (hn : 1 ≤ n) (size : n^3 ≤ log X)
     (A : V → Prop) [Relativized.level.DefinablePred A] :
@@ -1073,7 +1073,7 @@ lemma times_average (h : AverageTree S η p) (L : V) :
     have le := Arithmetic.mul_le_mul_left (a := L) (h.2 z hz lz)
     simpa only [mul_add, mul_zero, add_zero, zero_add, mul_left_comm] using le
 
-theorem doubled_gap {x y : V} (budget : t*(2*((2*W)*η)) ≤ D)
+lemma doubled_gap {x y : V} (budget : t*(2*((2*W)*η)) ≤ D)
     (gap : y + 2*D < x) :
     2*y + 2*(D + t*(2*((2*W)*η))) < 2*x := by
   rw [← mul_add]
@@ -1082,7 +1082,7 @@ theorem doubled_gap {x y : V} (budget : t*(2*((2*W)*η)) ≤ D)
   rw [two_mul D]
   exact add_le_add_right (add_le_add_right budget _) _
 
-theorem approximate_root (budget : t*(2*((2*W)*η)) ≤ D)
+lemma approximate_root (budget : t*(2*((2*W)*η)) ≤ D)
     (gap : Apart (2*D) (2*(W*p 1)) (W*q 1 + W*r 1)) :
     Apart (2*(D + t*(2*((2*W)*η)))) (2*((2*W)*p 1)) ((2*W)*q 1 + (2*W)*r 1) := by
   rcases gap with h | h
@@ -1094,7 +1094,7 @@ def HalfGap (t S M : V) (m f g : V → V) (W : V) : Prop :=
     Sums M (fun i => f (xorWord t S x (m i))) u ∧
     Sums M (fun i => g (xorWord t S x (m i))) v ∧ W*v + M < W*u
 
-theorem cancel_approximate (ht : Exponential t S) (pd : 0 < D)
+lemma cancel_approximate (ht : Exponential t S) (pd : 0 < D)
     (pf : ∀ i < S, p (S+i) = (2*D) * (W * f i))
     (qg : ∀ i < S, q (S+i) = (2*D) * (W * g i))
     (count : ∀ y < S, (∃ u, Sums M (fun j => f (xorWord t S y (m j))) u) ∧
@@ -1125,7 +1125,7 @@ structure SeedRow (S D η : V) (F : V → Prop) (p : V → V) : Prop where
   leaf : ∀ i < S, p (S+i) = D * truthBit (F i)
   tree : AverageTree S η p
 
-theorem approximate_local [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+lemma approximate_local [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
     [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
     [Relativized.level.DefinablePred F] [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
     (m : V → V) [Bounded₁ m] [Relativized.level.DefinableFunction₁ m]
@@ -1172,7 +1172,7 @@ theorem approximate_local [Bounded₁ p] [Relativized.level.DefinableFunction₁
 
 variable {s : V → V → V} {P A : V → Prop} {n N j y l h e : V}
 
-theorem approximate_sample [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+lemma approximate_sample [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
     [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (d : Design n w t e s) (hj : j < n)
@@ -1228,7 +1228,7 @@ structure ApproxRows (s : V → V → V) (P A : V → Prop) (n w N M S D η : V)
 noncomputable def repaired (T : V → V → V) (A : V → Prop) (N D i z : V) : V :=
   if i < N then D * truthBit (A i) else T i z
 
-theorem repaired_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T]
+lemma repaired_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T]
     [Relativized.level.DefinablePred A] (N D : V) : Graph₂ (repaired T A N D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun i z => D + T i z) := by definability
@@ -1247,7 +1247,7 @@ theorem repaired_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ 
   · intro v
     by_cases h : v 1 < N <;> by_cases hit : A (v 1) <;> simp [repaired, truthBit, h, hit]
 
-theorem SeedOracle.hybrids [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma SeedOracle.hybrids [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (oracle : SeedOracle S D η ((n+1)*N)) (hn : Exponential n N) (w M : V) :
     ∃ T, ApproxRows s P A n w N M S D η T := by
@@ -1288,7 +1288,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 variable {a c : ℕ} {X n N w M t S e E B D W η : V}
 variable {s T R : V → V → V} {P A : V → Prop}
 
-theorem ApproxRows.estimates [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
+lemma ApproxRows.estimates [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinablePred A]
     (rows : ApproxRows s P A n w N M S D η T)
     (room : CountRoom X a) (big : (cutoff a c : V) ≤ log X)
@@ -1324,7 +1324,7 @@ theorem ApproxRows.estimates [Bounded₂ R] [Relativized.level.DefinableFunction
   exact hard (bad.predict room short d hj ht hm he hb rank hl hh f₀ f₁)
 
 /-- The predictor pair does not depend on the seed estimator. -/
-theorem second_predictor_pass (room : CountRoom X a) (big : (cutoff a c : V) ≤ log X)
+lemma second_predictor_pass (room : CountRoom X a) (big : (cutoff a c : V) ≤ log X)
     (d : Design n w t e s) (ht : Exponential t S) (hn : Exponential n N)
     (hm : Exponential w M) (he : Exponential e E) (hb : Exponential (n*E) B)
     (short : M ≤ (log X)^a) (A : V → Prop) [Relativized.level.DefinablePred A] :
@@ -1393,14 +1393,14 @@ instance single_decoder_defined (B b C K U : V) :
   unfold SingleDecoder
   definability
 
-theorem single_decoder_total (hb : Exponential b B) (C K U d i : V) :
+lemma single_decoder_total (hb : Exponential b B) (C K U d i : V) :
     ∃! y, SingleDecoder Test One B b C K U y d i := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let F := fun l => ReadCode Test One C K U d (i*b+l)
   have f : Relativized.level.DefinablePred F := by unfold F; definability
   exact bit_comprehension (P := F) hb
 
-theorem single_decoder_graph (hb : Exponential b B) (C K U : V) :
+lemma single_decoder_graph (hb : Exponential b B) (C K U : V) :
     DecoderGraph (SingleDecoder Test One B b C K U) B b := by
   intro d _ i _
   obtain ⟨y, hy, un⟩ := single_decoder_total (Test := Test) (One := One) hb C K U d i
@@ -1452,7 +1452,7 @@ def LocalRecovery (Test : V → V → V → V → Prop) (One : V → Prop)
 
 /-- The correct key is used only to exhibit a code. The decoder never
 has to determine whether the supplied key is correct. -/
-theorem LocalRecovery.shared (loc : LocalRecovery Test One Y X b K U p a)
+lemma LocalRecovery.shared (loc : LocalRecovery Test One Y X b K U p a)
     (room : CountRoom X a) (short : (b+1)*b ≤ (log X)^a) :
     ∃ h < K, ∀ i ≤ b, ∀ y, Y y i → ∀ l < b,
       (digit l y = 1 ↔ ReadOne Test One U p h (i*b+l)) := by
@@ -1466,7 +1466,7 @@ theorem LocalRecovery.shared (loc : LocalRecovery Test One Y X b K U p a)
   obtain ⟨q, hq, hit, un, same⟩ := ok j hj i hi l hl (good _ lt)
   exact ((read_one_iff hq hit un One).trans (same y hy)).symm
 
-theorem LocalRecovery.reconstruct (loc : LocalRecovery Test One Y X b K U p a)
+lemma LocalRecovery.reconstruct (loc : LocalRecovery Test One Y X b K U p a)
     (room : CountRoom X a) (short : (b+1)*b ≤ (log X)^a)
     (space : C*K ≤ B) (hp : p < C) :
     ∃ d < B, ∀ i ≤ b, ∀ y < B, Y y i → SingleDecoder Test One B b C K U y d i := by
@@ -1491,7 +1491,7 @@ def Coding (G H : V → V → Prop) (X C M W k : V) (a : ℕ) : Prop :=
 
 /-- The order of choices in §6.3. Apply the local coding theorem only to
 the first missed edit of the already constructed decoder. -/
-theorem Coding.hard (code : Coding G H X C M W k a) (room : CountRoom X a) :
+lemma Coding.hard (code : Coding G H X C M W k a) (room : CountRoom X a) :
     ∃ P : V → Prop, Relativized.level.DefinablePred P ∧ ¬Predictable G H P C M W k := by
   obtain ⟨b, B, K, U, pos, hb, short, space, Test, One, _, _, encode⟩ := code
   let F := SingleDecoder Test One B b C K U
@@ -1513,7 +1513,7 @@ variable {n N z v b : V}
 def Padded (n N z y : V) : Prop :=
   y < N ∧ ∀ i < n, digit i y = 1 ↔ n-log z ≤ i ∧ digit (i-(n-log z)) (z-level z) = 1
 
-theorem padded_unique (hn : Exponential n N) (z : V) : ∃! y, Padded n N z y := by
+lemma padded_unique (hn : Exponential n N) (z : V) : ∃! y, Padded n N z y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let F := fun i => n-log z ≤ i ∧ digit (i-(n-log z)) (z-level z) = 1
   have d : Relativized.level.DefinablePred F := by unfold F; definability
@@ -1522,7 +1522,7 @@ theorem padded_unique (hn : Exponential n N) (z : V) : ∃! y, Padded n N z y :=
 noncomputable def nodeWord (hn : Exponential n N) (z : V) :=
   Classical.choose! (padded_unique hn z)
 
-theorem padded_spec (hn : Exponential n N) (z : V) :
+lemma padded_spec (hn : Exponential n N) (z : V) :
     Padded n N z (nodeWord hn z) := (Classical.choose!_eq_iff_right (padded_unique hn z)).mp rfl
 
 instance node_word_bounded (hn : Exponential n N) : Bounded₁ (nodeWord hn) :=
@@ -1533,7 +1533,7 @@ instance node_word_defined (hn : Exponential n N) : Relativized.level.DefinableF
   have d : Relativized.level.DefinableRel (fun y z => Padded n N z y) := by unfold Padded; definability
   exact d.of_iff (fun _ => Classical.choose!_eq_iff_right _)
 
-theorem node_leaf_word (hn : Exponential n N) {y : V} (hy : y < N) :
+lemma node_leaf_word (hn : Exponential n N) {y : V} (hy : y < N) :
     n-log (N+y) = 0 ∧ nodeWord hn (N+y) = y := by
   have l : N+y < 2*N := by rw [two_mul]; exact add_lt_add_right hy _
   have level' := level_eq hn.range_pow2 (show N ≤ N+y from le_self_add) l
@@ -1547,7 +1547,7 @@ lemma shift_index {j i : V} (h : j < i) : i-j = i-(j+1)+1 := by
   apply (add_right_cancel (b := j))
   rw [sub_add_self_of_le h.le, add_assoc, add_comm 1 j, sub_add_self_of_le (succ_le_iff_lt.mpr h)]
 
-theorem node_force (hn : Exponential n N) (lt : log z < n)
+lemma node_force (hn : Exponential n N) (lt : log z < n)
     (dep : log v = log z + 1) (step : v - level v = 2*(z-level z) + b) (hb : b < 2) :
     Force n (n-log v) (nodeWord hn z) (nodeWord hn v) (b = 1) := by
   let j := n-log v
@@ -1569,7 +1569,7 @@ theorem node_force (hn : Exponential n N) (lt : log z < n)
       rw [shift_index l, digit_succ l', step, div_mul_add' _ _ hb]
     simp [l.le, l.ne', succ_le_iff_lt.mpr l, same]
 
-theorem node_children (hn : Exponential n N) (hz : 0 < z) (lt : z < N) :
+lemma node_children (hn : Exponential n N) (hz : 0 < z) (lt : z < N) :
     ∃ j < n, n-log z = j+1 ∧ n-log (2*z) = j ∧ n-log (2*z+1) = j ∧
       Force n j (nodeWord hn z) (nodeWord hn (2*z)) False ∧
       Force n j (nodeWord hn z) (nodeWord hn (2*z+1)) True := by
@@ -1606,7 +1606,7 @@ def BatchL (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) 
 def BatchR (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
   PredictR s R (A (b/C)) n w N M e E (b%C) u
 
-theorem row_hard (hi : i < L)
+lemma row_hard (hi : i < L)
     (hard : ¬ Predictable (BatchL s R A n w N M e E C) (BatchR s R A n w N M e E C)
       P (C*L) M W k) :
     ¬ Predictable (PredictL s R (A i) n w N M e E) (PredictR s R (A i) n w N M e E)
@@ -1660,7 +1660,7 @@ variable {n N D W : V} {A : V → Prop} {r : V → V → V}
 noncomputable def asTree (hn : Exponential n N) (W : V) (r : V → V → V) (z : V) : V :=
   W * r (n-log z) (nodeWord hn z)
 
-theorem Estimates.tree (h : Estimates A n N D W r) (hn : Exponential n N) :
+lemma Estimates.tree (h : Estimates A n N D W r) (hn : Exponential n N) :
     SeedRow N (W*D) D A (asTree hn W r) := by
   constructor
   · intro z _ _
@@ -1698,13 +1698,13 @@ def JointTest (s : V → V → V) (P : V → Prop) (A : V → V → Prop) (n w N
 
 def RowTree (T : V → V → V) (n N i j z : V) := T (i*((n+1)*N)+j) z
 
-theorem row_tree_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T] (n N i : V) :
+lemma row_tree_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T] (n N i : V) :
     Graph₂ (RowTree T n N i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold RowTree
   definability
 
-theorem batch_trees [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
+lemma batch_trees [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
     [Relativized.level.DefinablePred P] [Relativized.level.DefinableRel A]
     (room : CountRoom X a) (hs : Exponential (w*Q) S)
     (short : S ≤ (log X)^a) (n N M L : V) :
@@ -1739,7 +1739,7 @@ theorem batch_trees [Bounded₂ s] [Relativized.level.DefinableFunction₂ s]
 noncomputable def BatchOutput (hn : Exponential n N) (T : V → V → V) (W i z : V) :=
   asTree hn W (Roots (RowTree T n N i) N) z
 
-theorem batch_output_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T]
+lemma batch_output_defined [Bounded₂ T] [Relativized.level.DefinableFunction₂ T]
     (hn : Exponential n N) (W : V) :
     Graph₂ (BatchOutput hn T W) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1760,13 +1760,13 @@ def CodingFor (X limit M W k : V) : Prop :=
   ∀ C ≤ limit, ∀ G H : V → V → Prop, Relativized.level.DefinableRel G → Relativized.level.DefinableRel H →
     ∃ a : ℕ, CountRoom X a ∧ Coding G H X C M W k a
 
-theorem CodingFor.source {limit : V} (code : CodingFor X limit M W k) (le : C ≤ limit)
+lemma CodingFor.source {limit : V} (code : CodingFor X limit M W k) (le : C ≤ limit)
     [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] :
     ∃ P : V → Prop, Relativized.level.DefinablePred P ∧ ¬Predictable G H P C M W k := by
   obtain ⟨_, room, loc⟩ := code C le G H inferInstance inferInstance
   exact loc.hard room
 
-theorem first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
+lemma first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V)*ceilingLog (log X))
     (hn : 1 ≤ n) (size : n^3 ≤ log X)
     (power : Exponential n N) (hm : Exponential w M) (scale : W ≤ X)
@@ -1833,7 +1833,7 @@ lemma precision_space {H R : V} {d p : ℕ} (base : 2 ≤ H) (small : R ≤ H^p)
 
 /-- One denominator works for all predicates. The seed oracle is a uniform
 existence result. Each actual row family is selected inside the reduction. -/
-theorem two_pass_counting (K d : ℕ) (big : (firstThreshold K : V) ≤ log X)
+lemma two_pass_counting (K d : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (room : CountRoom X a) (degrees : 2+d+(d+10+2*firstScale K) ≤ a)
     (base : ceilingLog (log X) ≤ w₁) (wide : w₁ ≤ (K : V)*ceilingLog (log X))
     (hm₁ : Exponential w₁ M₁)
@@ -1886,7 +1886,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 variable {X n N U V' M W k : V} {C : ℕ}
 
-theorem CodingFor.shrink (h : CodingFor X U M W k) (le : V' ≤ U) :
+lemma CodingFor.shrink (h : CodingFor X U M W k) (le : V' ≤ U) :
     CodingFor X V' M W k := fun c hc => h c (hc.trans le)
 
 lemma output_power (pos : 0 < X) (size : n ≤ (C : V)*log X) :
@@ -1937,7 +1937,7 @@ def sixDegree (K d : ℕ) := 2+d+(d+10+2*firstScale K) + 2*K
 def sixThreshold (C K d : ℕ) :=
   firstThreshold K + 2^sixFloor C K + cutoff (sixDegree K d) 1
 
-theorem six_sizes (C K d : ℕ) (large : (sixThreshold C K d : V) ≤ log X) :
+lemma six_sizes (C K d : ℕ) (large : (sixThreshold C K d : V) ≤ log X) :
     (firstThreshold K : V) ≤ log X ∧ CountRoom X (sixDegree K d) ∧
     2 ≤ ceilingLog (log X) ∧ (124 : V)*(2*124+4) ≤ ceilingLog (log X) ∧
     (C : V) ≤ ceilingLog (log X) ∧ (K : V) ≤ ceilingLog (log X) := by
@@ -1958,7 +1958,7 @@ theorem six_sizes (C K d : ℕ) (large : (sixThreshold C K d : V) ≤ log X) :
 
 /-- Equation (9), in arbitrary models, assuming the per-bit input from §5.
 D is chosen before A. The same r supplies all suffix values and all tree nodes. -/
-theorem section_six (C K d : ℕ) (hc : 1 ≤ C)
+lemma section_six (C K d : ℕ) (hc : 1 ≤ C)
     (large : (sixThreshold C K d : V) ≤ log X) (length : n ≤ (C : V)*log X)
     (codes : LocalCodes X C K d) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧ D ≤ (log X)^(d+10+2*firstScale K) ∧
@@ -1996,7 +1996,7 @@ variable {X H b B R v : V} {q : ℕ}
 def messageFactor (C : ℕ) := 2^20*(C+1)
 noncomputable def messageLength (X : V) (C : ℕ) := log X * (messageFactor C : V)
 
-theorem message_power (C : ℕ) (pos : 0 < X) : ∃ B, Exponential (messageLength X C) B := by
+lemma message_power (C : ℕ) (pos : 0 < X) : ∃ B, Exponential (messageLength X C) B := by
   obtain ⟨U, _, hu, _⟩ := log_pos pos
   exact ⟨_, power_scale hu _⟩
 
@@ -2013,7 +2013,7 @@ lemma locations_bound (base : 2 ≤ H) (size : b ≤ H^2) :
   rw [← pow_add]
   exact pow_lt_pow_right₀ hh (by decide)
 
-theorem message_space (C : ℕ) (base : 2 ≤ log X)
+lemma message_space (C : ℕ) (base : 2 ≤ log X)
     (fit : 2*(q+1) ≤ messageFactor C) (hb : Exponential (messageLength X C) B) :
     X^q * X ≤ B := by
   have one := one_lt_two.le.trans base
@@ -2029,7 +2029,7 @@ theorem message_space (C : ℕ) (base : 2 ≤ log X)
   exact (pow_le_pow_left₀ (Arithmetic.zero_le _) lt.le _).trans
     ((power_scale hu.succ (q+1)).monotone_le hb le)
 
-theorem message_locations (C : ℕ) (base : 2 ≤ log X)
+lemma message_locations (C : ℕ) (base : 2 ≤ log X)
     (big : (messageFactor C : V) ≤ log X) :
     0 < messageLength X C ∧ (messageLength X C+1)*messageLength X C < (log X)^12 := by
   have m : (0 : V) < (messageFactor C : V) := by
@@ -2085,7 +2085,7 @@ lemma Advantage.lower {P G H : V → Prop} (h : Advantage P G H M W k) (hk : 1 �
   obtain ⟨u, v, cu, cv, lt⟩ := h
   exact ⟨u, v, cu, cv, lt_of_le_of_lt (add_le_add_right (Arithmetic.mul_le_mul_right hk) _) lt⟩
 
-theorem PointCode.coding (localCode : PointCode X M W C q)
+lemma PointCode.coding (localCode : PointCode X M W C q)
     (base : 2 ≤ log X) (big : (messageFactor C : V) ≤ log X)
     (fit : 2*(q+1) ≤ messageFactor C) (hk : 1 ≤ k) :
     CodingFor X (X^q) M W k := by
@@ -2113,7 +2113,7 @@ def HasPointCode (X : V) (C K d q : ℕ) : Prop :=
 
 /-- Both passes of §6 under the stated local input at precisions d+10 and d.
 No design, seed oracle, compression, global decoder, or tree is a hypothesis. -/
-theorem section_six_from_pointwise {n : V} (C K d : ℕ) (hc : 1 ≤ C)
+lemma section_six_from_pointwise {n : V} (C K d : ℕ) (hc : 1 ≤ C)
     (large : (sixThreshold C K d : V) ≤ log X)
     (big : (messageFactor C : V) ≤ log X) (length : n ≤ (C : V)*log X)
     (first : HasPointCode X C K (d+10) (4+C*2))
@@ -2137,7 +2137,7 @@ variable {L N i z : V}
 
 noncomputable def branch (L i z : V) := (L+i)*level z + (z-level z)
 
-theorem branch_children (L i : V) (hz : 0 < z) :
+lemma branch_children (L i : V) (hz : 0 < z) :
     branch L i (2*z) = 2*branch L i z ∧ branch L i (2*z+1) = 2*branch L i z + 1 := by
   have ge := (level_spec hz).1
   have r : 2*z+1 - level (2*z+1) = 2*(z-level z) + 1 := by
@@ -2177,7 +2177,7 @@ lemma branch_leaf (L i : V) (hn : Pow2 N) {y : V} (hy : y < N) :
   have l : N+y < 2*N := by rw [two_mul]; exact add_lt_add_right hy _
   rw [branch, level_eq hn le_self_add l, add_tsub_cancel_left, add_mul, add_assoc]
 
-theorem SeedRow.subtree {p : V → V} {A : V → Prop} {D η : V}
+lemma SeedRow.subtree {p : V → V} {A : V → Prop} {D η : V}
     (row : SeedRow (L*N) D η A p) (hi : i < L) (hn : Pow2 N) :
     SeedRow N D η (fun y => A (i*N+y)) (fun z => p (branch L i z)) := by
   constructor
@@ -2206,7 +2206,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 variable {X m n L N D W : V}
 
-theorem estimates_oracle (hl : Exponential m L) (hn : Exponential n N)
+lemma estimates_oracle (hl : Exponential m L) (hn : Exponential n N)
     (all : ∀ A : V → Prop, Relativized.level.DefinablePred A → ∃ r, Estimates A (m+n) (L*N) D W r) :
     SeedOracle N (W*D) D L := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -2231,7 +2231,7 @@ theorem estimates_oracle (hl : Exponential m L) (hn : Exponential n N)
 
 /-- Uniform version for §7 and later. Both parameter and leaf lengths
 can be nonstandard. The total bit length is charged against C·log X. -/
-theorem section_six_uniform (C K d : ℕ) (hc : 1 ≤ C)
+lemma section_six_uniform (C K d : ℕ) (hc : 1 ≤ C)
     (large : (sixThreshold C K d : V) ≤ log X)
     (big : (messageFactor C : V) ≤ log X) (length : m+n ≤ (C : V)*log X)
     (first : HasPointCode X C K (d+10) (4+C*2))

@@ -32,7 +32,7 @@ lemma lift_pair_rows (du : Graph₂ v) :
   have := du.2
   definability
 
-theorem Brief.threshold_rows (l : Brief b) (du : Graph₃ u) (W : V) :
+lemma Brief.threshold_rows (l : Brief b) (du : Graph₃ u) (W : V) :
     Graph₃ (fun t j y => total b (fun i => W*u (i+b*t) j y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := du.1
@@ -58,7 +58,7 @@ lemma reindex_rows (du : Graph₃ u) (b t : V) :
 def TestSupply (n N R D W : V) : Prop :=
   ∀ P : V → V → Prop, Relativized.level.DefinableRel P → ∃ u, FamilyTree P n N R D W u
 
-theorem TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
+lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
     (room : b*m ≤ R) (dv : Graph₂ v)
     (small : ∀ t < m, ∀ y < N, v t y ≤ b) :
     ∃ u, GridFamily v m n N b D W u := by
@@ -94,7 +94,7 @@ theorem TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
     exact (l.tot (family_column d j y)).bound
       (fun i hi => Arithmetic.mul_le_mul_left ((row.2 i hi).1.range j hj y hy))
 
-theorem HasFamilies.grid (fam : HasFamilies n N D W) (l : Brief b)
+lemma HasFamilies.grid (fam : HasFamilies n N D W) (l : Brief b)
     (room : b*m ≤ N) (dv : Graph₂ v)
     (small : ∀ t < m, ∀ y < N, v t y ≤ b) :
     ∃ u, GridFamily v m n N b D W u :=
@@ -143,7 +143,7 @@ lemma Brief.cross_bound (l : Brief k) (df : Graph₁ f)
   intro j hj
   exact l.cross_row (matrix_row f₁ j) (matrix_row g₁ j) hj (fun i hi => off i hi j hj)
 
-theorem Brief.diagonal_error (l : Brief k) (df : Graph₁ f)
+lemma Brief.diagonal_error (l : Brief k) (df : Graph₁ f)
     (dg : Graph₁ g)
     (off : ∀ i < k, ∀ j < k, i ≠ j → ¬ Apart E (f (i+k*j)) (g (i+k*j))) :
     ¬ Apart (k*(k*E)) (total (k*k) f + total k (fun j => g (j+k*j)))
@@ -173,7 +173,7 @@ noncomputable def minusGram (k : V) (P Q : V → V → V) (z y : V) :=
 
 noncomputable def vectorSum (k : V) (P : V → V → V) (y : V) := total k (fun i => P i y)
 
-theorem gram_graphs (dp : Graph₂ P) (dq : Graph₂ Q) (k : V) :
+lemma gram_graphs (dp : Graph₂ P) (dq : Graph₂ Q) (k : V) :
     Graph₂ (plusGram k P Q) ∧ Graph₂ (minusGram k P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dp.1
@@ -193,7 +193,7 @@ lemma packed_product_column (df : Graph₁ f)
   have := dg.2
   definability
 
-theorem gram_totals (l : Brief k) (dp : Graph₂ P)
+lemma gram_totals (l : Brief k) (dp : Graph₂ P)
     (dq : Graph₂ Q) (y : V) :
     total (k*k) (fun z => plusGram k P Q z y) = (vectorSum k P y)^2 + (vectorSum k Q y)^2 ∧
     total (k*k) (fun z => minusGram k P Q z y) = 2*vectorSum k P y*vectorSum k Q y := by
@@ -220,7 +220,7 @@ variable {P Q : V → V → V} {U T : V → V → V → V}
 def FlipSeparated (n N k : V) (P Q : V → V → V) : Prop :=
   ∀ i < k, ∀ j < k, i ≠ j → CancelAxis n N (P i) (Q i) (P j) (Q j)
 
-theorem CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
+lemma CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
     CancelAxis n N (fun y => a*f y) (fun y => a*g y) u v := by
   obtain ⟨i,hi,e⟩ := h
   refine ⟨i,hi,?_⟩
@@ -230,7 +230,7 @@ theorem CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
   · exact .inr ⟨o,fun y hy z hz x => ⟨congrArg (a*·) (w y hy z hz x).1,
       congrArg (a*·) (w y hy z hz x).2⟩⟩
 
-theorem orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated n N k P Q)
+lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated n N k P Q)
     (pos : GridFamily (plusGram k P Q) (k*k) n N b D W U)
     (neg : GridFamily (minusGram k P Q) (k*k) n N b D W T) :
     ¬ Apart (k*(k*(n*(b*D+b*D))))
@@ -265,7 +265,7 @@ lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
   have := df.2
   exact ⟨by definability,fun i hi => h.2 _ (sel i hi)⟩
 
-theorem grid_sum (l : Brief k) (dp : Graph₂ P)
+lemma grid_sum (l : Brief k) (dp : Graph₂ P)
     (h : GridFamily P k n N b D W U) :
     let r := fun j y => total k (fun i => U i j y)
     MeanTree n N (k*(b*D)) (fun y => W*D*vectorSum k P y) r ∧ SuffixOnly n N r := by
@@ -283,7 +283,7 @@ theorem grid_sum (l : Brief k) (dp : Graph₂ P)
 noncomputable def diagonalSum (k : V) (P : V → V → V) (y : V) :=
   total k (fun j => P (j+k*j) y)
 
-theorem grid_diag (l : Brief k) (dp : Graph₂ P)
+lemma grid_diag (l : Brief k) (dp : Graph₂ P)
     (h : GridFamily P (k*k) n N b D W U) :
     let r := fun j y => total k (fun i => U (i+k*i) j y)
     MeanTree n N (k*(b*D)) (fun y => W*D*diagonalSum k P y) r ∧ SuffixOnly n N r := by
@@ -319,7 +319,7 @@ lemma gram_bound (hp : ∀ i < k, ∀ y < N, P i y ≤ b)
     add_le_add (times_le (hp _ lo _ hy) (hq _ hi _ hy))
     (times_le (hq _ lo _ hy) (hp _ hi _ hy))⟩
 
-theorem orthogonal_sum (hn : Exponential n N) (fam : TestSupply n N R D W)
+lemma orthogonal_sum (hn : Exponential n N) (fam : TestSupply n N R D W)
     (l : Brief k) (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(k*k) ≤ R)
     (dp : Graph₂ P) (dq : Graph₂ Q)
     (hp : ∀ i < k, ∀ y < N, P i y ≤ b) (hq : ∀ i < k, ∀ y < N, Q i y ≤ b)
@@ -360,7 +360,7 @@ variable {i l u v : V} {F₀ F₁ G₀ G₁ : V → V}
 def BitComplement (n N j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ ((digit i y = 1) ↔ i ≠ j)
 
-theorem complement_exists (hn : Exponential n N) (j y : V) : ∃! z, BitComplement n N j y z := by
+lemma complement_exists (hn : Exponential n N) (j y : V) : ∃! z, BitComplement n N j y z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinablePred (fun i => (digit i y = 1) ↔ i ≠ j) := by definability
   exact bit_comprehension (P := fun i => (digit i y = 1) ↔ i ≠ j) hn
@@ -370,7 +370,7 @@ noncomputable def flipAt (hn : Exponential n N) (j y : V) := Classical.choose! (
 lemma flipAt_spec (hn : Exponential n N) (j y : V) : BitComplement n N j y (flipAt hn j y) :=
   (Classical.choose!_eq_iff_right (complement_exists hn j y)).mp rfl
 
-theorem flipAt_defined (hn : Exponential n N) : Graph₂ (flipAt hn) := by
+lemma flipAt_defined (hn : Exponential n N) : Graph₂ (flipAt hn) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinableRel₃ (fun z j y => BitComplement n N j y z) := by
     unfold BitComplement
@@ -402,7 +402,7 @@ lemma flipAt_mask (hn : Exponential n N) (hj : j < n) :
   · subst i; rw [flip_distinct f.2 (flip y hy).2]
   · rw [← f.1 i hi e,← (flip y hy).1 i hi e]
 
-theorem SuffixOnly.reveal (h : SuffixOnly n N r) (hn : Exponential n N) (hj : j < n) :
+lemma SuffixOnly.reveal (h : SuffixOnly n N r) (hn : Exponential n N) (hj : j < n) :
     RevealAt n N j (r j) (fun y => r j (flipAt hn j y)) := by
   obtain ⟨a,_,eq⟩ := flipAt_mask hn hj
   have flip (y : V) (hy : y < N) : AxisFlip n j y (xorWord n N y a) := by
@@ -484,7 +484,7 @@ lemma telescope_cancel {p q t : V} (eq : t+a = p+b)
       _ = _ := by rw [eq]; grind
   exact fun bad => bad.elim left.not_gt right.not_gt
 
-theorem telescope_rows (hn : Exponential n N)
+lemma telescope_rows (hn : Exponential n N)
     (df : Graph₁ f) (dg : Graph₁ g)
     (step : ∀ i < n, ¬ Apart E (2*f (i+1)) (f i+g i)) :
     ¬ Apart (n*E) (total n f+2*f n) (total n g+2*f 0) := by
@@ -523,7 +523,7 @@ lemma MeanTree.sibling (h : MeanTree n N E f r) (hn : Exponential n N)
   · simp only [on,ne_eq,not_false_eq_true] at same opp
     exact pair hy e.1 same opp
 
-theorem MeanTree.telescope (h : MeanTree n N E f r) (hr : SuffixOnly n N r)
+lemma MeanTree.telescope (h : MeanTree n N E f r) (hr : SuffixOnly n N r)
     (hn : Exponential n N) (hy : y < N) :
     ¬ Apart (n*(2*E)) (total n (fun i => r i y)+2*r n 0)
       (total n (fun i => r i (flipAt hn i y))+2*f y) := by
@@ -558,14 +558,14 @@ lemma sibling_graph (hn : Exponential n N) (dr : Graph₂ r) :
   unfold siblingValues
   definability
 
-theorem reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
+lemma reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
     FlipSeparated n N n r (siblingValues hn r) := by
   intro i hi j hj ne
   rcases lt_or_gt_of_ne ne with lt | gt
   · exact ⟨i,hi,.inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩⟩
   · exact ⟨j,hj,.inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩⟩
 
-theorem reveal_energy (hn : Exponential n N) (fam : HasFamilies n N D W)
+lemma reveal_energy (hn : Exponential n N) (fam : HasFamilies n N D W)
     (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(n*n) ≤ N)
     (h : MeanTree n N E f r) (hr : SuffixOnly n N r) (cap : ∀ i < n, ∀ y < N, r i y ≤ b) :
     let Q := siblingValues hn r
@@ -653,7 +653,7 @@ lemma family_image (hn : Exponential (2*l) N) (z y : V) : ∃! x, FamilyImage l 
   apply word_ext hn hx.1 (run _ _).1
   exact fun i hi => (hx.2 i hi).trans ((run _ _).2 i hi).symm
 
-theorem shift_family (hn : Exponential (2*l) N) : ∃ T, ShiftFamily l N T := by
+lemma shift_family (hn : Exponential (2*l) N) : ∃ T, ShiftFamily l N T := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let T := fun z y => Classical.choose! (family_image hn z y)
   have spec (z y x : V) : x = T z y ↔ FamilyImage l N z y x := Classical.choose!_eq_iff_right _
@@ -665,7 +665,7 @@ theorem shift_family (hn : Exponential (2*l) N) : ∃ T, ShiftFamily l N T := by
 
 noncomputable def moved (l : V) (T r : V → V → V) (z y : V) := r (sourceAxis l z) (T z y)
 
-theorem ShiftFamily.moved_def (h : ShiftFamily l N T) (dr : Graph₂ r) :
+lemma ShiftFamily.moved_def (h : ShiftFamily l N T) (dr : Graph₂ r) :
     Graph₂ (moved l T r) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.1
@@ -697,7 +697,7 @@ lemma ShiftFamily.separated (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hr.reveal hn (axis_lt (lane_range j) (source_inside hl hj)))
     (fun e => ne (shift_index_inj e.1 e.2.1 e.2.2))
 
-theorem ShiftFamily.energy (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.energy (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hl : 2 ≤ l) (hr : SuffixOnly (2*l) N r) (dr : Graph₂ r)
     (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ b)
     (fam : TestSupply (2*l) N R D W) (lb : Brief (b*b+b*b))
@@ -740,7 +740,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 
 variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
-theorem grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
+lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b*(n+1) ≤ R)
     (stable : StableControls n N M) (dM : Relativized.level.DefinableRel M)
     (df : Graph₁ f) (small : ∀ y < N, f y ≤ b)
@@ -805,7 +805,7 @@ lemma Compared.congr {p q : V → V} (h : Compared n N E a f g)
   exact ⟨r,s,⟨u.graph,fun y hy => (u.leaf y hy).trans (left y hy),u.upper,u.lower⟩,
     ⟨v.graph,fun y hy => (v.leaf y hy).trans (right y hy),v.upper,v.lower⟩,i,j,e⟩
 
-theorem Compared.bound (h : Compared n N E a f g) (hn : Exponential n N)
+lemma Compared.bound (h : Compared n N E a f g) (hn : Exponential n N)
     (u : MeanTree n N F f r) (v : MeanTree n N F g s) :
     ¬ Apart (n*(F+E)+a+n*(E+F)) (r n 0) (s n 0) := by
   obtain ⟨_,_,x,y,_,_,e⟩ := h
@@ -846,7 +846,7 @@ lemma two_columns (s : Brief (2 : V)) (dp : Graph₂ r) (k : V)
   rw [l.swap s dp]
   exact two_total s (l.family (matrix_flip dp))
 
-theorem four_groups (s : Brief (2 : V)) (h : Brief (l-2)) (df : Graph₁ f) :
+lemma four_groups (s : Brief (2 : V)) (h : Brief (l-2)) (df : Graph₁ f) :
     total (shiftLength l) f =
       (total (l-2) (fun i => f (shiftCode 0 0 i)) + total (l-2) (fun i => f (shiftCode 0 1 i))) +
       (total (l-2) (fun i => f (shiftCode 1 0 i)) + total (l-2) (fun i => f (shiftCode 1 1 i))) := by
@@ -877,14 +877,14 @@ noncomputable def laneSum (l : V) (r : V → V → V) (b y : V) :=
 noncomputable def interior (l : V) (r : V → V → V) (y : V) :=
   laneSum l r 0 y+laneSum l r 1 y
 
-theorem lane_defined (h : Brief (l-2)) (dr : Graph₂ r) (b : V) :
+lemma lane_defined (h : Brief (l-2)) (dr : Graph₂ r) (b : V) :
     Graph₁ (laneSum l r b) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dr.1
   have := dr.2
   exact h.family (q := fun y i => r (axis (2*l) b i) y) (by unfold axis; definability)
 
-theorem lane_bound (h : Brief (l-2)) (dr : Graph₂ r) (hb : b < 2)
+lemma lane_bound (h : Brief (l-2)) (dr : Graph₂ r) (hb : b < 2)
     (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ a) (hy : y < N) : laneSum l r b y ≤ (l-2)*a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dr.1
@@ -908,7 +908,7 @@ lemma ShiftFamily.same_move (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
   have m := h.at_move hb hj _ hy
   exact word_ext hn e.1 m.1 (fun t ht => (e.2 t ht).trans (m.2 t ht).symm)
 
-theorem ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hb : b < 2) (hj : j < 2) (hy : y < N) (r : V → V → V) :
     total (l-2) (fun i => moved l T r (shiftCode b j i) y) =
       laneSum l r b (T (shearCode b j) y) := by
@@ -931,7 +931,7 @@ lemma interior_size (hn : Exponential (2*l) N) (hl : 2 ≤ l) :
   have s : Brief l := x.mono (by rw [two_mul]; exact le_self_add)
   exact ⟨s.mono hl,s.mono (sub_le_self _ _)⟩
 
-theorem ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hl : 2 ≤ l) (hy : y < N) (dr : Graph₂ r) :
     vectorSum (shiftLength l) (moved l T r) y =
       (laneSum l r 0 (T (shearCode 0 0) y)+laneSum l r 0 (T (shearCode 0 1) y)) +
@@ -944,7 +944,7 @@ theorem ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2*l) 
     (congrArg₂ (·+·) (h.group_sum hn one_lt_two zero_lt_two hy r)
       (h.group_sum hn one_lt_two one_lt_two hy r)))
 
-theorem ShiftFamily.total_compare (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.total_compare (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
     (dr : Graph₂ r) (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ a)
     (short : Brief ((l-2)*a)) (room : (l-2)*a*(2*l+1) ≤ R) :
@@ -1019,7 +1019,7 @@ lemma shifted_diagonal (h : ShiftFamily l N T) (hn : Exponential (2*l) N) (hl : 
     rw [minusGram,low_pack hi,high_pack hi]
     rfl
 
-theorem ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
     (dp : Graph₂ P) (dq : Graph₂ Q)
     (hp : ∀ i < 2*l, ∀ y < N, P i y ≤ b) (hq : ∀ i < 2*l, ∀ y < N, Q i y ≤ b)
@@ -1060,7 +1060,7 @@ lemma apart_pad {a x y : V} (z : V) (h : ¬ Apart a x y) : ¬ Apart a (z+x) (z+y
   have t : ¬ Apart (0 : V) z z := by simp [Apart]
   simpa only [zero_add] using apart_add t h
 
-theorem ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hl : 2 ≤ l) (hr : SuffixOnly (2*l) N r) (dr : Graph₂ r)
     (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ b)
     (fam : TestSupply (2*l) N R D W) (lb : Brief (b*b+b*b))
@@ -1110,7 +1110,7 @@ def NormIdentity (n N E c w : V) (p q d e : V → V) : Prop :=
   Compared n N E c (fun y => w*(posNorm (p y) (q y)+e y))
     (fun y => w*(negNorm (p y) (q y)+d y))
 
-theorem vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
+lemma vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (l : Brief k) (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(k*k) ≤ R)
     (dp : Graph₂ P) (dq : Graph₂ Q)
     (hp : ∀ i < k, ∀ y < N, P i y ≤ b) (hq : ∀ i < k, ∀ y < N, Q i y ≤ b)
@@ -1136,7 +1136,7 @@ theorem vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (fun y _ => by rw [u,mul_add (W*D) (posNorm _ _)]; rfl)
     (fun y _ => by rw [t,mul_add (W*D) (negNorm _ _)]; rfl)
 
-theorem subfamily_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
+lemma subfamily_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (l : Brief k) (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(k*k) ≤ R)
     (dr : Graph₂ r) (hr : SuffixOnly n N r)
     (cap : ∀ i < n, ∀ y < N, r i y ≤ b)
@@ -1223,7 +1223,7 @@ lemma interior_order (hn : Exponential (2*l) N) (hl : 2 ≤ l)
   have g : Graph₂ (fun i j => r (2*l-(j+2*i+1)) y) := by definability
   exact (s.pack t d).trans (two_columns s g _ t)
 
-theorem split_reveals (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma split_reveals (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (dr : Graph₂ r) (y : V) :
     vectorSum (2*l) r y = vectorSum 4 r y + interior l r y := by
   rw [← interior_order hn hl dr y]
@@ -1265,7 +1265,7 @@ lemma RevealFrame.subset (h : RevealFrame n N R D W b r) (hk : k ≤ n)
     ((tree_height_short h.power).mono (hk.trans le_self_add)) h.small
     ((Arithmetic.mul_le_mul_left (times_le hk hk)).trans h.room) h.graph h.suffix h.bound df into inj
 
-theorem RevealFrame.initial (h : RevealFrame n N R D W b r) (hk : k ≤ n) :
+lemma RevealFrame.initial (h : RevealFrame n N R D W b r) (hk : k ≤ n) :
     let E := (b*b+b*b)*D
     let q := siblingValues h.power r
     NormIdentity n N (squareLoss k E) (crossLoss n k E) (W*D) (vectorSum k r) (vectorSum k q)
@@ -1274,7 +1274,7 @@ theorem RevealFrame.initial (h : RevealFrame n N R D W b r) (hk : k ≤ n) :
   exact h.subset hk (f := fun i => i) (by definability) (fun _ hi => hi.trans_le hk)
     (fun _ _ _ _ e => e)
 
-theorem RevealFrame.lane_norm (h : RevealFrame (2*l) N R D W b r) (ha : a < 2) :
+lemma RevealFrame.lane_norm (h : RevealFrame (2*l) N R D W b r) (ha : a < 2) :
     let E := (b*b+b*b)*D
     let q := siblingValues h.power r
     let sum := fun (R : V → V → V) => laneSum l R a
@@ -1287,7 +1287,7 @@ theorem RevealFrame.lane_norm (h : RevealFrame (2*l) N R D W b r) (ha : a < 2) :
     (fun _ hi => axis_lt ha (hi.trans_le lt))
     (fun _ hi _ hj e => (axis_inj ha ha (hi.trans_le lt) (hj.trans_le lt) e).2)
 
-theorem RevealFrame.interior_norm (h : RevealFrame (2*l) N R D W b r) (hl : 2 ≤ l) :
+lemma RevealFrame.interior_norm (h : RevealFrame (2*l) N R D W b r) (hl : 2 ≤ l) :
     let E := (b*b+b*b)*D
     let k := 2*(l-2)
     let q := siblingValues h.power r
@@ -1325,7 +1325,7 @@ def MeanLE (n N w c : V) (p q : V → V) : Prop :=
 
 noncomputable def fee (n E a : V) := a+n*(E+E)
 
-theorem Compared.mean_le (d : Compared n N E a (fun y => w*p y) (fun y => w*q y)) :
+lemma Compared.mean_le (d : Compared n N E a (fun y => w*p y) (fun y => w*q y)) :
     MeanLE n N w (fee n E a) p q := by
   obtain ⟨_,_,u,v,_,_,e⟩ := d
   exact ⟨_,_,_,_,_,_,u,v,fun y _ => (add_comm _ _).le,le_of_not_gt fun h => e (.inl h),rfl⟩
@@ -1356,7 +1356,7 @@ lemma MeanLE.scale (d : MeanLE n N w a p q) (t : V) :
     exact Arithmetic.mul_le_mul_left r
   · grind
 
-theorem MeanLE.weaken (d : MeanLE n N w a p q)
+lemma MeanLE.weaken (d : MeanLE n N w a p q)
     (e : ∀ y < N, h y + q y ≤ k y + p y) : MeanLE n N w a h k := by
   obtain ⟨_,_,f,g,_,_,u,v,l,r,t⟩ := d
   refine ⟨_,_,_,_,_,_,u,v,?_,r,t⟩
@@ -1369,7 +1369,7 @@ theorem MeanLE.weaken (d : MeanLE n N w a p q)
     _ ≤ w*k y+(w*q y+f y) := add_le_add_right (l y hy) _
     _ = _ := by ac_rfl
 
-theorem MeanLE.bound (d : MeanLE n N w a p q) (hn : Exponential n N)
+lemma MeanLE.bound (d : MeanLE n N w a p q) (hn : Exponential n N)
     (u : MeanTree n N E (fun y => w*p y) r) (v : MeanTree n N F (fun y => w*q y) s) :
     r n 0 ≤ s n 0 + (a+n*(E+F)) := by
   obtain ⟨G,c,_,_,t,z,ut,vz,l,o,rfl⟩ := d
@@ -1450,7 +1450,7 @@ def MoveCost (n N w a b : V) (T : V → V) : Prop :=
   ∀ p : V → V, Graph₁ p → (∀ y < N, p y ≤ b) →
     MeanLE n N w a p (fun y => p (T y)) ∧ MeanLE n N w a (fun y => p (T y)) p
 
-theorem shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
+lemma shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b*(n+1) ≤ R)
     (stable : StableControls n N M) (dM : Relativized.level.DefinableRel M)
     (act : BlockShear n N M T) :
@@ -1460,7 +1460,7 @@ theorem shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     grid_chain fam hn l room stable dM dp hp act
   exact ⟨e.mean_le,e.reverse.mean_le⟩
 
-theorem grid_test (fam : TestSupply n N R D W) (l : Brief b) (room : b ≤ R)
+lemma grid_test (fam : TestSupply n N R D W) (l : Brief b) (room : b ≤ R)
     (df : Graph₁ f) (small : ∀ y < N, f y ≤ b) :
     ∃ r, MeanTree n N (b*D) (fun y => W*D*f y) r ∧ SuffixOnly n N r ∧
       ∀ i ≤ n, ∀ y < N, r i y ≤ W*D*b := by
@@ -1471,7 +1471,7 @@ theorem grid_test (fam : TestSupply n N R D W) (l : Brief b) (room : b ≤ R)
     (by definability) (fun _ _ => small)
   exact ⟨_,h.2 _ zero_lt_one⟩
 
-theorem flip_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
+lemma flip_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b ≤ R) (hj : j < n) :
     MoveCost n N (W*D) (fee n (b*D) 0) b (flipAt hn j) := by
   obtain ⟨a,_,flip⟩ := flipAt_mask hn hj
@@ -1526,7 +1526,7 @@ lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a+y = b+x) : a ≤ b := by
   apply (add_le_add_iff_right x).mp
   exact (add_le_add_right h _).trans_eq e
 
-theorem PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
+lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
     MeanLE n N w (a+a)
       (fun y => payP (f y) c (p y) (q y) + payN (f (T y)) c (p (T y)) (q (T y)))
       (fun y => payN (f y) c (p y) (q y) + payP (f (T y)) c (p (T y)) (q (T y))) := by
@@ -1550,7 +1550,7 @@ theorem PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBou
   intro y _
   exact le_of_eq (by ac_rfl)
 
-theorem PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
+lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
     MeanLE n N w (a+a)
       (fun y => payP (f y) c (p y) (q y) + (8*negDot (f y) c (p (T y)) (q (T y)) +
         16*negNorm (f y) (f (T y))))
@@ -1561,7 +1561,7 @@ theorem PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound 
   apply le_of_balance (shear_square (f y) c (f (T y)) (p (T y)) (q (T y)))
   ac_rfl
 
-theorem PayData.flip (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T)
+lemma PayData.flip (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T)
     (odd : ∀ y < N, p (T y) = q y ∧ q (T y) = p y) :
     MeanLE n N w (a+a)
       (fun y => 16*posDot (f y) c (p y) (q y) + 8*negNorm (p y) (q y) +
@@ -1597,13 +1597,13 @@ noncomputable def fourSum (g : V → V) :=
 lemma four_code {i : V} (hi : i < 2) (hj : j < 2) : shearCode i j < 4 :=
   (pack_lt hi hj).trans_eq (by grind)
 
-theorem quad_mean (d : ∀ i < 4, MeanLE n N w a (P i) (Q i)) :
+lemma quad_mean (d : ∀ i < 4, MeanLE n N w a (P i) (Q i)) :
     MeanLE n N w (4*a) (fun y => fourSum fun i => P i y) (fun y => fourSum fun i => Q i y) := by
   rw [show 4*a = (a+a)+(a+a) by grind]
   exact ((d _ (four_code zero_lt_two zero_lt_two)).add (d _ (four_code zero_lt_two one_lt_two))).add
     ((d _ (four_code one_lt_two zero_lt_two)).add (d _ (four_code one_lt_two one_lt_two)))
 
-theorem quad_total (l : Brief (2 : V)) (dg : Graph₁ g) : total 4 g = fourSum g := by
+lemma quad_total (l : Brief (2 : V)) (dg : Graph₁ g) : total 4 g = fourSum g := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.1
   have := dg.2
@@ -1721,7 +1721,7 @@ variable {w t u v : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
-theorem four_shears
+lemma four_shears
     (data : ∀ i < 4, PayData N B c f (laneSum l P (lane i)) (laneSum l Q (lane i)))
     (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i)) :
     MeanLE n N w (4*(a+a))
@@ -1740,7 +1740,7 @@ theorem four_shears
   simp only [four_add,lane_payP,lane_payN,four_scale,four_neg,four_pos] at e
   exact e
 
-theorem four_boundary (hl : Brief (2 : V))
+lemma four_boundary (hl : Brief (2 : V))
     (dp : Graph₂ P) (dq : Graph₂ Q)
     (data : ∀ i < 4, PayData N B c f (P i) (Q i))
     (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
@@ -1798,7 +1798,7 @@ lemma RevealFrame.sibling_bound (h : RevealFrame n N R D W b P) :
     ∀ i < n, ∀ y < N, siblingValues h.power P i y ≤ b :=
   fun i hi y _ => h.bound i hi _ (flipAt_spec h.power i y).1
 
-theorem MotionFrame.shear_group (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T) :
+lemma MotionFrame.shear_group (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T) :
     let Q := siblingValues h.power P
     let a := shearFee (2*l) B D
     MeanLE (2*l) N (W*D) (4*(a+a))
@@ -1818,7 +1818,7 @@ theorem MotionFrame.shear_group (h : MotionFrame l N R D W b B c f P) (sh : Shif
       (shift_block (lane_range i) (across_range i) (lane_diff i) l (distance i) N).stable
       inferInstance (sh.shear i)
 
-theorem MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
+lemma MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
     let Q := siblingValues h.power P
     let a := flipFee (2*l) B D
     MeanLE (2*l) N (W*D) (4*(a+a))
@@ -1868,7 +1868,7 @@ noncomputable def dirN (hn : Exponential n N) (T : V → V → V) (f : V → V) 
 noncomputable def motionCost (n B D : V) :=
   4*(shearFee n B D+shearFee n B D)+4*(flipFee n B D+flipFee n B D)
 
-theorem MotionFrame.combined (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T) :
+lemma MotionFrame.combined (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T) :
     let Q := siblingValues h.power P
     MeanLE (2*l) N (W*D) (motionCost (2*l) B D)
       (fun y => 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
@@ -1910,7 +1910,7 @@ noncomputable def pullFee (l b D : V) :=
   let cost := 4*(2*l*(2*l*(J+J))) + 2*l*(4*J+k*E)
   fee (2*l) (k*k*E+4*J) (cost+crossLoss (2*l) k E+cost)
 
-theorem MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
+lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
     (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
     let Q := siblingValues h.power P
@@ -1930,15 +1930,15 @@ theorem MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFam
       (sibling_graph h.power h.graph) hy, mul_add (W*D) (negNorm _ _)]
     rfl
 
-theorem NormIdentity.upper (d : NormIdentity n N E a w f g p q) :
+lemma NormIdentity.upper (d : NormIdentity n N E a w f g p q) :
     MeanLE n N w (fee n E a) (fun y => posNorm (f y) (g y)+q y)
       (fun y => negNorm (f y) (g y)+p y) := Compared.mean_le d
 
-theorem NormIdentity.lower (d : NormIdentity n N E a w f g p q) :
+lemma NormIdentity.lower (d : NormIdentity n N E a w f g p q) :
     MeanLE n N w (fee n E a) (fun y => negNorm (f y) (g y)+p y)
       (fun y => posNorm (f y) (g y)+q y) := Compared.mean_le (Compared.reverse d)
 
-theorem MotionFrame.lanes_le (h : MotionFrame l N R D W b B c f P) :
+lemma MotionFrame.lanes_le (h : MotionFrame l N R D W b B c f P) :
     let Q := siblingValues h.power P
     let a := normFee (2*l) (l-2) b D
     MeanLE (2*l) N (W*D) (a+a)
@@ -1980,7 +1980,7 @@ lemma diag_positive {m : V} (hk : Brief m) (dp : Graph₂ P)
   unfold plusSq minusSq
   exact le_of_balance (two_mul_le_add_sq (P i y) (Q i y)) (by grind)
 
-theorem MotionFrame.diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
+lemma MotionFrame.diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
     (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
     let Q := siblingValues h.power P
@@ -1994,7 +1994,7 @@ theorem MotionFrame.diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFa
   intro y _
   exact le_of_eq (by grind only)
 
-theorem MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
+lemma MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
     (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
     let Q := siblingValues h.power P
@@ -2014,7 +2014,7 @@ theorem MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : Sh
   apply le_of_balance (add_le_add pos pos)
   grind only
 
-theorem MotionFrame.full_energy (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
+lemma MotionFrame.full_energy (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
     (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
     let Q := siblingValues h.power P
@@ -2077,7 +2077,7 @@ lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
   unfold posDot negDot posNorm negNorm
   grind only
 
-theorem MeanLE.allowance {p' q' : V → V} (d : MeanLE n N w a p q) (e : V)
+lemma MeanLE.allowance {p' q' : V → V} (d : MeanLE n N w a p q) (e : V)
     (close : ∀ y < N, p' y + q y ≤ q' y + p y + e) :
     MeanLE n N w (a+w*e) p' q' := by
   have t : MeanLE n N w (w*e) (fun _ => e) (fun _ => 0) := by
@@ -2101,7 +2101,7 @@ variable {w t u v : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
-theorem MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
+lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
     (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R)
     (near : ∀ y < N, ¬ Apart E (vectorSum (2*l) P y+c)
@@ -2166,7 +2166,7 @@ lemma pay_space (hl : 2 ≤ l) (space : payBound (2*l*b)*(2*l+1) ≤ R) :
   rw [mul_add,mul_one] at space
   exact le_add_self.trans space
 
-theorem MeanTree.motion_frame (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
+lemma MeanTree.motion_frame (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
     (hn : Exponential (2*l) N) (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
     (small : Brief b) (cap : ∀ i ≤ 2*l, ∀ y < N, P i y ≤ b)
     (space : payBound (2*l*b)*(2*l+1) ≤ R) :
@@ -2189,7 +2189,7 @@ theorem MeanTree.motion_frame (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly 
 noncomputable def spectralError (l b D W E : V) :=
   gapFee l b (2*l*b) D + W*D*residual (2*l*b) (2*l*(2*E))
 
-theorem spectral_gap (hn : Exponential (2*l) N) (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
+lemma spectral_gap (hn : Exponential (2*l) N) (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
     (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
     (small : Brief b) (cap : ∀ i ≤ 2*l, ∀ y < N, P i y ≤ b)
     (space : payBound (2*l*b)*(2*l+1) ≤ R) (sh : ShiftFamily l N T) :
@@ -2218,13 +2218,13 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 variable {n N R D W X K a b : V}
 
-theorem TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
+lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
   obtain ⟨u,h⟩ := h P dp
   exact ⟨u,h.1,fun t ht => h.2 t (ht.trans_le le)⟩
 
-theorem arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
+lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
     ∃ D W, 0 < D ∧ 0 < W ∧ Brief D ∧ Brief W ∧ a ≤ W ∧ TestSupply n N R D W := by
   obtain ⟨X,d,_,le⟩ := short
   let L : V := ((2^curveThreshold 2 d : ℕ) : V)
@@ -2279,7 +2279,7 @@ lemma gap_polynomial (t b D : V) :
   simp only [ht]
   grind only
 
-theorem gap_polynomial_bound (hl : 2 ≤ l) :
+lemma gap_polynomial_bound (hl : 2 ≤ l) :
     gapFee l b (2*l*b) D ≤ 512*(2*l)^4*b^2*D := by
   have t := gap_polynomial (l-2) b D
   rwa [sub_add_self_of_le hl] at t
@@ -2306,7 +2306,7 @@ lemma residual_bound (one : 1 ≤ n) (le : a*E ≤ b) :
   · rw [e,zero_mul]
     exact Arithmetic.zero_le _
 
-theorem spectral_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
+lemma spectral_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
     a*spectralError l b D W E ≤ 560*(2*l)^4*b^2*(W*D) := by
   have p := times_le prec (gap_polynomial_bound (b := b) (D := D) hl)
   have q := residual_bound (one_lt_two.le.trans (motion_size hl).1) le

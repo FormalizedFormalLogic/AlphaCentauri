@@ -13,8 +13,8 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
 section Paths
 
-/-- A known power bounds every earlier power, also for nonstandard heights. -/
-theorem power_initial_segment {b B j : V} (hB : Exponential b B) (hj : j ≤ b) :
+/-- Below a power `B` of height `b`, the power of height `j ≤ b` exists and is unique. -/
+lemma power_initial_segment {b B j : V} (hB : Exponential b B) (hj : j ≤ b) :
     ∃! w, w ≤ B ∧ Exponential j w := by
   suffices ∃ w ≤ B, Exponential j w by
     obtain ⟨w, hw, h⟩ := this
@@ -29,7 +29,7 @@ theorem power_initial_segment {b B j : V} (hB : Exponential b B) (hj : j ≤ b) 
     obtain ⟨w, _, hw⟩ := ih (succ_le_iff_lt.mp h).le
     exact ⟨2 * w, hw.succ.monotone_le hB h, hw.succ⟩
 
-/-- Zero-based digit with the least significant digit at position zero. -/
+/-- The `i`-th binary digit of `x`, counting from the least significant digit. -/
 noncomputable def digit (i x : V) : V := by
   classical
   exact if ∃ w ≤ x, Exponential i w ∧ LenBit w x then 1 else 0
@@ -45,14 +45,14 @@ instance digit_defined : 𝚺ᴬ₀-Function₂ (digit : V → V → V) via digi
 instance digit_definable : 𝚺ᴬ₀-Function₂ (digit : V → V → V) :=
   digit_defined.to_definable
 
-theorem digit_le_one (i x : V) : digit i x ≤ 1 := by
+lemma digit_le_one (i x : V) : digit i x ≤ 1 := by
   unfold digit
   split <;> simp
 
 instance digit_bounded : Bounded₂ (digit : V → V → V) :=
   ⟨&(1 : V), fun v => by simpa using digit_le_one (v 0) (v 1)⟩
 
-theorem digit_eq {i w : V} (hw : Exponential i w) (x : V) :
+lemma digit_eq {i w : V} (hw : Exponential i w) (x : V) :
     digit i x = (x / w) % 2 := by
   unfold digit
   split
@@ -63,7 +63,7 @@ theorem digit_eq {i w : V} (hw : Exponential i w) (x : V) :
   next h =>
     exact (not_lenbit_iff_rem.mp (fun h' : LenBit w x => h ⟨w, h'.le, hw, h'⟩)).symm
 
-/-- Read the bottom j digits of x, most significant first. -/
+/-- The bottom `j` binary digits of `x`, most significant first. -/
 noncomputable def path (j x t : V) : V := digit (j - (t + 1)) x
 
 instance path_definable (j x : V) : 𝚺ᴬ₀.DefinableFunction₁ (path j x) := by
@@ -73,11 +73,11 @@ instance path_definable (j x : V) : 𝚺ᴬ₀.DefinableFunction₁ (path j x) :
 instance path_bounded (j x : V) : Bounded₁ (path j x) :=
   ⟨&(1 : V), fun v => by simpa [path] using digit_le_one (j - (v 0 + 1)) x⟩
 
-theorem path_head {j w : V} (hw : Exponential j w) (x : V) :
+lemma path_head {j w : V} (hw : Exponential j w) (x : V) :
     path (j + 1) x 0 = (x / w) % 2 := by
   simpa [path] using digit_eq hw x
 
-theorem path_shift (j x t : V) :
+lemma path_shift (j x t : V) :
     path (j + 1) x (t + 1) = path j x t := by
   unfold path
   rw [add_comm (t + 1) 1, ← Arithmetic.sub_sub, add_sub_self]
@@ -88,8 +88,8 @@ section Growth
 
 variable {m w h S X H : V}
 
-/-- Multiplication of exponents by a standard natural number. -/
-theorem power_scale (hw : Exponential m w) (a : ℕ) :
+/-- Multiplying the exponent by a standard natural number. -/
+lemma power_scale (hw : Exponential m w) (a : ℕ) :
     Exponential (m * (a : V)) (w ^ a) := by
   induction a with
   | zero => simp
@@ -97,8 +97,8 @@ theorem power_scale (hw : Exponential m w) (a : ℕ) :
     rw [Nat.cast_succ, mul_add, mul_one, pow_succ]
     exact ih.add_mul hw
 
-/-- Above four the square fits within the corresponding binary power. -/
-theorem square_le_power (hw : Exponential m w) (hm : 4 ≤ m) : m ^ 2 ≤ w := by
+/-- For `4 < a`, a square fits within the corresponding binary power. -/
+lemma square_le_power (hw : Exponential m w) (hm : 4 ≤ m) : m ^ 2 ≤ w := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   suffices ∀ i ≤ m, 4 ≤ i → ∀ u ≤ w, Exponential i u → i ^ 2 ≤ u from
     this m le_rfl hm w le_rfl hw
@@ -127,9 +127,8 @@ theorem square_le_power (hw : Exponential m w) (hm : 4 ≤ m) : m ^ 2 ≤ w := b
           (Exponential.bit_zero (V := V) Exponential.exponential_two_four)
       exact (h16.uniq he).le
 
-/-- The conservative threshold guarantees h^a < S without appealing to a
-limit or to total exponentiation in the model. -/
-theorem polynomial_lt_power (hs : Exponential h S) (a : ℕ) (ha : a ≠ 0)
+/-- `h ^ a < S` when `Exponential h S` and `a * (2 * a + 4) ≤ h`. -/
+lemma polynomial_lt_power (hs : Exponential h S) (a : ℕ) (ha : a ≠ 0)
     (big : (a : V) * (2 * (a : V) + 4) ≤ h) : h ^ a < S := by
   have pos : 0 < (a : V) := by
     cases a with
@@ -154,8 +153,8 @@ theorem polynomial_lt_power (hs : Exponential h S) (a : ℕ) (ha : a ≠ 0)
   exact lt_of_lt_of_le (pow_lt_pow_left₀ lt (Arithmetic.zero_le _) ha)
     ((power_scale hw a).monotone_le hs (div_mul_le h (a : V)))
 
-/-- A square-root block width is enough for any fixed power of H. -/
-theorem log_length_bound (hh : 1 < h) (small : H < (h + 1) ^ 2) (a : ℕ) :
+/-- A block width of the square root of `H` is enough for any fixed power of `H`. -/
+lemma log_length_bound (hh : 1 < h) (small : H < (h + 1) ^ 2) (a : ℕ) :
     H ^ a ≤ h ^ (4 * a) := by
   have e : h + 1 ≤ h ^ 2 := lt_iff_succ_le.mp (lt_square_of_lt hh)
   have e' : H ≤ h ^ 4 := by
@@ -168,13 +167,11 @@ end Growth
 
 section Block
 
-/-- A transition is total and deterministic within the state space.
-Arguments of R are time, old state, new state. -/
+/-- `R t x y` is total and functional on states below `S`, for each time `t`. -/
 def Transition (R : V → V → V → Prop) (S : V) : Prop :=
   ∀ t, ∀ x < S, ∃! y, y < S ∧ R t x y
 
-/-- A graph for iteration from arbitrary starting times. The fourth argument
-is the output after j steps starting in x at time a. -/
+/-- `I a j x y`: `y` is the output after `j` steps of `R` starting in `x` at time `a`. -/
 structure Iteration (R : V → V → V → Prop) (S n : V) (I : V → V → V → V → Prop) : Prop where
   total : ∀ a, ∀ j ≤ n, ∀ x < S, ∃! y, y < S ∧ I a j x y
   zero : ∀ a, ∀ x < S, I a 0 x x
@@ -183,7 +180,7 @@ structure Iteration (R : V → V → V → Prop) (S n : V) (I : V → V → V �
 variable {R : V → V → V → Prop}
 variable {k S K n a x y c d i j t u w : V}
 
-/-- The place value of a state in a packed record. -/
+/-- The place value of the slot after the first `j` slots of a packed record. -/
 lemma next_place (hw : Exponential (k * j) w) (hs : Exponential k S) :
     Exponential (k * (j + 1)) (w * S) := by
   simpa [mul_add] using hw.add_mul hs
@@ -192,7 +189,7 @@ lemma place_exists (hK : Exponential (k * n) K) (hj : j ≤ n) :
     ∃ w ≤ K, Exponential (k * j) w :=
   (power_initial_segment hK (Arithmetic.mul_le_mul_left hj)).exists
 
-/-- Adding a multiple of the next place value preserves this slot. -/
+/-- Adding a multiple of the next place value preserves a slot. -/
 lemma slot_stable (hw : 0 < w) (hs : 0 < S) (h : w * S ∣ d) (c : V) :
     (c + d) / w % S = c / w % S := by
   obtain ⟨q, rfl⟩ := h
@@ -209,7 +206,7 @@ lemma pack_lt (hc : c < w) (hy : y < S) : c + w * y < w * S := by
     _ = w * (y + 1) := by rw [mul_add, mul_one, add_comm]
     _ ≤ w * S := Arithmetic.mul_le_mul_left (lt_iff_succ_le.mp hy)
 
-/-- No variable-length record type occurs in this formula. -/
+/-- `c` packs the `j` steps of `R` from `x` at time `a`, one state per slot of width `S`. -/
 def BlockRun (R : V → V → V → Prop) (k S K a x j c : V) : Prop :=
   c % S = x ∧ ∀ t < j, ∀ u ≤ K, Exponential (k * t) u →
     R (a + t) (c / u % S) (c / (u * S) % S)
@@ -222,7 +219,7 @@ lemma BlockRun.cut (h : BlockRun R k S K a x j c) (hi : i ≤ j) :
     BlockRun R k S K a x i c :=
   ⟨h.1, fun t ht => h.2 t (lt_of_lt_of_le ht hi)⟩
 
-/-- Append a state and verify every earlier transition is undisturbed. -/
+/-- Appending a state to a packed record extends `BlockRun`. -/
 lemma BlockRun.append (h : BlockRun R k S K a x j c)
     (hs : Exponential k S) (hw : Exponential (k * j) w) (hc : c < w * S)
     (hy : y < S) (hr : R (a + j) (c / w % S) y) :
@@ -252,8 +249,8 @@ instance block_definable (k S K : V) : 𝚺ᴬ₀.DefinableRel₄ (Block R k S K
   unfold Block BlockRun
   definability
 
-/-- Record construction by bounded induction on the internal time j. -/
-theorem block_run_exists (r : Transition R S) (hs : Exponential k S)
+/-- A packed record of the first `j` steps exists. -/
+lemma block_run_exists (r : Transition R S) (hs : Exponential k S)
     (hK : Exponential (k * n) K) (a : V) (hx : x < S) (hj : j ≤ n) :
     ∀ w ≤ K, Exponential (k * j) w → ∃ c < w * S, BlockRun R k S K a x j c := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -302,9 +299,8 @@ lemma block_run_agrees (r : Transition R S) (hs : Exponential k S)
     exact (r (a + i) _ (mod_lt (d / u) hs.range_pos)).unique
       ⟨mod_lt _ hs.range_pos, h₁⟩ ⟨mod_lt _ hs.range_pos, h₂⟩
 
-/-- A single packed block evaluates a time-dependent transition for every
-length up to n. The graph itself is bounded by the explicit power witnesses. -/
-theorem one_block (r : Transition R S) (hs : Exponential k S)
+/-- A single packed block iterates a time-dependent transition for every length up to `n`. -/
+lemma one_block (r : Transition R S) (hs : Exponential k S)
     (hK : Exponential (k * n) K) : Iteration R S n (Block R k S K) := by
   constructor
   · intro a j hj x hx
@@ -336,8 +332,8 @@ section Packing
 
 variable {k n K S j c d : V}
 
-/-- One word may be chosen at each location by any bounded relation. -/
-theorem pack_words {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
+/-- A bounded relation selects one word at each location. -/
+lemma pack_words {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
     (hs : Exponential k S) (hK : Exponential (k * n) K)
     (total : ∀ i < n, ∃ y < S, F i y) :
     ∃ c < K, ∀ i < n, ∀ u ≤ K, Exponential (k * i) u → F i (c / u % S) := by
@@ -368,8 +364,7 @@ theorem pack_words {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
         div_eq_zero_of_lt _ hc, zero_add, mod_eq_self_of_lt hy]
       exact hf
 
-/-- The arithmetic recurrence for a low part of a word plus the next digit. -/
-theorem mod_next_place (c : V) {u : V} (hu : 0 < u) (hs : 0 < S) :
+lemma mod_next_place (c : V) {u : V} (hu : 0 < u) (hs : 0 < S) :
     c % (u * S) = c % u + u * (c / u % S) := by
   have split : c = u * S * (c / u / S) + (c % u + u * (c / u % S)) := by
     calc
@@ -379,8 +374,8 @@ theorem mod_next_place (c : V) {u : V} (hu : 0 < u) (hs : 0 < S) :
   exact (congrArg (fun x => x % (u * S)) split).trans
     ((mod_mul_add' _ _ (mul_pos hu hs)).trans (mod_eq_self_of_lt low))
 
-/-- Slot equality implies code equality even at nonstandard length. -/
-theorem packed_ext (hs : Exponential k S) (hK : Exponential (k * n) K)
+/-- Equal slots up to `n` give equal codes. -/
+lemma packed_ext (hs : Exponential k S) (hK : Exponential (k * n) K)
     (hc : c < K) (hd : d < K)
     (same : ∀ i < n, ∀ u ≤ K, Exponential (k * i) u → c / u % S = d / u % S) :
     c = d := by
@@ -401,9 +396,8 @@ theorem packed_ext (hs : Exponential k S) (hK : Exponential (k * n) K)
     rw [hw.uniq (next_place he hs), mod_next_place c he.range_pos hs.range_pos,
       mod_next_place d he.range_pos hs.range_pos, ih hj'.le v hv he, same j hj' v hv he]
 
-/-- Every bounded predicate on the positions of an available word gives one
-and only one word. The exponent n is an element of the model. -/
-theorem bit_comprehension {P : V → Prop} [𝚺ᴬ₀.DefinablePred P]
+/-- Every bounded predicate on positions determines a unique word. -/
+lemma bit_comprehension {P : V → Prop} [𝚺ᴬ₀.DefinablePred P]
     (hK : Exponential n K) :
     ∃! c, c < K ∧ ∀ i < n, (digit i c = 1 ↔ P i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -471,7 +465,7 @@ instance drop_bounded : Bounded₂ (dropBits : V → V → V) := by
   have h := (drop_graph (v 0) (v 1) _).mp rfl
   rcases h with ⟨_, _, _, eq⟩ | ⟨_, eq⟩ <;> simp [eq]
 
-theorem drop_eq (he : Exponential i u) (z : V) : dropBits z i = z/u := by
+lemma drop_eq (he : Exponential i u) (z : V) : dropBits z i = z/u := by
   symm
   apply (drop_graph _ _ _).mpr
   rcases le_or_gt u z with l | lt
@@ -480,7 +474,7 @@ theorem drop_eq (he : Exponential i u) (z : V) : dropBits z i = z/u := by
 
 noncomputable def slot (k Q z i : V) : V := dropBits z (k*i) % Q
 
-theorem slot_defined (k Q : V) : DefinableBoundedFunction₂ (slot k Q) := by
+lemma slot_defined (k Q : V) : DefinableBoundedFunction₂ (slot k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold slot
   definability
@@ -491,17 +485,17 @@ instance slot_bounded (k Q : V) : Bounded₂ (slot k Q) := (slot_defined k Q).1
 lemma slot_lt (hQ : Exponential k Q) (z i : V) : slot k Q z i < Q :=
   mod_lt _ hQ.range_pos
 
-lemma slot_eq (hu : Exponential (k*i) u) (Q z : V) : slot k Q z i = z/u % Q := by
+lemma slot_eq (hu : Exponential (k * i) u) (Q z : V) : slot k Q z i = z/u % Q := by
   rw [slot, drop_eq hu]
 
-theorem slot_ext (hQ : Exponential k Q) (hK : Exponential (k*n) K)
+lemma slot_ext (hQ : Exponential k Q) (hK : Exponential (k * n) K)
     (hz : z < K) (hy : y < K) (same : ∀ i < n, slot k Q z i = slot k Q y i) : z = y := by
   apply packed_ext hQ hK hz hy
   intro i hi u _ hu
   rw [← slot_eq hu, ← slot_eq hu, same i hi]
 
-theorem slot_pack {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
-    (hQ : Exponential k Q) (hK : Exponential (k*n) K)
+lemma slot_pack {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
+    (hQ : Exponential k Q) (hK : Exponential (k * n) K)
     (total : ∀ i < n, ∃ y < Q, F i y) :
     ∃ z < K, ∀ i < n, F i (slot k Q z i) := by
   obtain ⟨z, hz, h⟩ := pack_words hQ hK total
@@ -511,7 +505,7 @@ theorem slot_pack {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
   rw [slot_eq he]
   exact h i hi u hu he
 
-theorem slot_append (hQ : Exponential k Q) (hK : Exponential (k*n) K)
+lemma slot_append (hQ : Exponential k Q) (hK : Exponential (k * n) K)
     (hz : z < K) (hy : y < Q) :
     z + K*y < K*Q ∧ slot k Q (z+K*y) n = y ∧
       ∀ i < n, slot k Q (z+K*y) i = slot k Q z i := by
@@ -530,7 +524,7 @@ section Iteration
 variable {R : V → V → V → Prop} {I : V → V → V → V → Prop}
 variable {k S K n h : V}
 
-/-- One step at the next level runs a complete inner block of n steps. -/
+/-- One step at the next level runs a complete inner block of `n` steps. -/
 def Jump (I : V → V → V → V → Prop) (n a t x y : V) : Prop :=
   I (a + n * t) n x y
 
@@ -540,7 +534,7 @@ instance jump_definable [𝚺ᴬ₀.DefinableRel₄ I] (n a : V) :
   unfold Jump
   definability
 
-/-- Whole-block boundary states, uniformly in the initial time. -/
+/-- The states at the boundaries of whole blocks. -/
 def Boundary (I : V → V → V → V → Prop) (k S K n a q x v : V) : Prop :=
   Block (Jump I n a) k S K 0 q x v
 
@@ -550,7 +544,7 @@ instance boundary_definable [𝚺ᴬ₀.DefinableRel₄ I] (k S K n : V) :
   unfold Boundary Block BlockRun Jump
   definability
 
-/-- Run j / n complete blocks and j % n further steps. -/
+/-- Running `j / n` complete blocks and `j % n` further steps. -/
 def ComposeBlocks (I : V → V → V → V → Prop) (k S K n a j x y : V) : Prop :=
   ∃ v < S, Boundary I k S K n a (j / n) x v ∧
     I (a + n * (j / n)) (j % n) v y
@@ -566,9 +560,8 @@ lemma Iteration.jumps [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
     Iteration (Jump I n a) S h (Block (Jump I n a) k S K) :=
   one_block (fun t => it.total (a + n * t) n le_rfl) hs hK
 
-/-- Composition multiplies the number of available steps by h.
-The power witness for storing a single block of h transitions suffices. -/
-theorem compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
+/-- Composition multiplies the number of available steps by `h`. -/
+lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
     (hn : 0 < n) (hs : Exponential k S) (hK : Exponential (k * h) K) :
     Iteration R S (n * h) (ComposeBlocks I k S K n) := by
   constructor
@@ -603,13 +596,12 @@ theorem compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I
       rw [hnext, div_mul_right _ hn, mod_mul_self_right]
       exact ⟨z, hz, out, it.zero _ z hz⟩
 
-/-- A fixed standard number of compositions. The length h and the time
-parameter are elements of the model, while depth belongs to Lean's ℕ. -/
+/-- Iteration of `R` to a standard depth `d` by composing blocks. -/
 def iterGraph (R : V → V → V → Prop) (k S K h : V) : ℕ → V → V → V → V → Prop
   | 0 => Block R k S K
   | d + 1 => ComposeBlocks (iterGraph R k S K h d) k S K (h ^ (d + 1))
 
-theorem iterGraph_definable [𝚺ᴬ₀.DefinableRel₃ R] (k S K h : V) (d : ℕ) :
+lemma iterGraph_definable [𝚺ᴬ₀.DefinableRel₃ R] (k S K h : V) (d : ℕ) :
     𝚺ᴬ₀.DefinableRel₄ (iterGraph R k S K h d) := by
   induction d with
   | zero => rw [iterGraph]; infer_instance
@@ -617,8 +609,8 @@ theorem iterGraph_definable [𝚺ᴬ₀.DefinableRel₃ R] (k S K h : V) (d : �
     rw [iterGraph]
     exact compose_definable _ _ _ _
 
-/-- The same short power K works at every fixed standard depth d. -/
-theorem short_iteration [𝚺ᴬ₀.DefinableRel₃ R] (r : Transition R S)
+/-- The same short power `K` works at every fixed standard depth `d`. -/
+lemma short_iteration [𝚺ᴬ₀.DefinableRel₃ R] (r : Transition R S)
     (hh : 0 < h) (hs : Exponential k S) (hK : Exponential (k * h) K) (d : ℕ) :
     Iteration R S (h ^ (d + 1)) (iterGraph R k S K h d) := by
   induction d with
@@ -634,7 +626,7 @@ end Iteration
 
 section IterationFormula
 
-/-- This is a fixed product term. Its exponent is external. -/
+/-- The term `#0 ^ d` for a standard `d`. -/
 def powerTerm (d : ℕ) : ArithmeticSemiterm ℕ 1 :=
   (Semiterm.Operator.npow ℒₒᵣ d).operator ![#0]
 
@@ -656,7 +648,7 @@ def blockFormula (δ : ArithmeticSemiformula ℕ 8) : ArithmeticSemiformula ℕ 
         ∃ r <⁺ c, ∃ s <⁺ c, !slotFormula r c u S ∧ !slotFormula s c (u * S) S ∧
           !δ k S K h a t r s) ∧ !slotFormula y c w S”
 
-theorem block_bounded {δ : ArithmeticSemiformula ℕ 8}
+lemma block_bounded {δ : ArithmeticSemiformula ℕ 8}
     (hd : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 δ) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (blockFormula δ) := by
   simp [blockFormula, slotFormula, hd]
@@ -682,7 +674,7 @@ def joinFormula (I : ArithmeticSemiformula ℕ 8) (d : ℕ) : ArithmeticSemiform
       !(blockFormula (jumpFormula I d)) k S K h a q x v ∧
       !I k S K h (a + !(powerTerm d) h * q) r v y”
 
-theorem join_bounded {I : ArithmeticSemiformula ℕ 8}
+lemma join_bounded {I : ArithmeticSemiformula ℕ 8}
     (hi : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 I) (d : ℕ) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (joinFormula I d) := by
   have hj : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (jumpFormula I d) := by simp [jumpFormula, hi]
@@ -692,7 +684,7 @@ def iterationFormula (φ : ArithmeticSemiformula ℕ 3) : ℕ → ArithmeticSemi
   | 0 => blockFormula (basicStep φ)
   | d + 1 => joinFormula (iterationFormula φ d) (d + 1)
 
-theorem iteration_bounded {φ : ArithmeticSemiformula ℕ 3}
+lemma iteration_bounded {φ : ArithmeticSemiformula ℕ 3}
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) (d : ℕ) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (iterationFormula φ d) := by
   induction d with
@@ -704,8 +696,8 @@ theorem iteration_bounded {φ : ArithmeticSemiformula ℕ 3}
     rw [iterationFormula]
     exact join_bounded ih _
 
-/-- Evaluation is uniform in the widths, sizes, initial time and state. -/
-theorem eval_iterationFormula (φ : ArithmeticSemiformula ℕ 3) (d : ℕ)
+/-- The iteration formula evaluates to `iterGraph`. -/
+lemma eval_iterationFormula (φ : ArithmeticSemiformula ℕ 3) (d : ℕ)
     (v : Fin 8 → V) (e : ℕ → V) :
     (iterationFormula φ d).Eval v e ↔
       iterGraph (fun t x y => φ.Eval ![t, x, y] e)

@@ -18,8 +18,8 @@ section
 variable {path : V → V}
 variable {B b u j : V}
 
-/-- The update hypothesis itself supplies the code. No long sequence type is used. -/
-theorem trace_exists [Bounded₁ path] [level.DefinableFunction₁ path]
+/-- A trace exists. -/
+lemma trace_exists [Bounded₁ path] [level.DefinableFunction₁ path]
     (upd : Updates D B b)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B)
     (pathBound : ∀ t < b, path t ≤ b) (hu : u < B) (hj : j ≤ b) :
@@ -47,8 +47,8 @@ theorem trace_exists [Bounded₁ path] [level.DefinableFunction₁ path]
     · rw [same (t + 1) (lt_iff_succ_le.mp hlt), same t hlt.le, hstep t hlt]
     · rw [same t le_rfl, hnew]
 
-/-- Although row codes can differ, the two runs agree at every time through j. -/
-theorem trace_agrees {c d : V} (hc : Trace D path u j c) (hd : Trace D path u j d)
+/-- Two traces of the same run agree up to `j`. -/
+lemma trace_agrees {c d : V} (hc : Trace D path u j c) (hd : Trace D path u j d)
     (i : V) (hi : i ≤ j) : D c i = D d i := by
   revert hi
   induction i using succ_induction
@@ -59,8 +59,8 @@ theorem trace_agrees {c d : V} (hc : Trace D path u j c) (hd : Trace D path u j 
     have hij := succ_le_iff_lt.mp h
     rw [hc.2 i hij, hd.2 i hij, ih hij.le]
 
-/-- Splitting off one move compares two traces. A shifted row need not be a row. -/
-theorem trace_shift {c d : V} {tail : V → V}
+/-- Dropping the first move of a trace gives a trace of the shifted path. -/
+lemma trace_shift {c d : V} {tail : V → V}
     (shift : ∀ t < j, path (t + 1) = tail t)
     (hc : Trace D path u (j + 1) c) (hd : Trace D tail (D u (path 0)) j d)
     (i : V) (hi : i ≤ j) : D c (i + 1) = D d i := by
@@ -80,8 +80,8 @@ end
 
 variable {B b j w : V}
 
-/-- Every path has a row recording its entire evaluation. -/
-theorem path_trace (upd : Updates D B b)
+/-- Every path has a trace. -/
+lemma path_trace (upd : Updates D B b)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) (hb : 1 ≤ b)
     {u : V} (hu : u < B) (hj : j ≤ b) (x : V) :
     ∃ c < B, Trace D (path j x) u j c :=
@@ -90,7 +90,7 @@ theorem path_trace (upd : Updates D B b)
 
 variable {R : V → V → Prop}
 
-/-- The nonstandard induction step combines two roots by two updates. -/
+/-- A prefix is represented at height `j + 1` if all prefixes are represented at height `j`. -/
 lemma prefix_step (upd : Updates D B b)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) (hb : 1 ≤ b)
     (hB : 0 < B) (hj : j ≤ b) (hw : Exponential j w)
@@ -115,8 +115,8 @@ lemma prefix_step (upd : Updates D B b)
     rw [h, h1] at rest
     exact right x hx hq d hd rest
 
-/-- Bounded prefix induction. Both height and prefix can be nonstandard. -/
-theorem represent_prefix [level.DefinableRel R] (upd : Updates D B b)
+/-- Every prefix is represented at every height `j ≤ b`. -/
+lemma represent_prefix [level.DefinableRel R] (upd : Updates D B b)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) (hb : 1 ≤ b)
     (hB : Exponential b B) (total : ∀ x < B, ∃ y < B, R x y)
     (hj : j ≤ b) :
@@ -143,8 +143,8 @@ instance avoids_definable (B b : V) : level.DefinableRel (Avoids D B b) := by
   unfold Avoids Trace path
   definability
 
-/-- Only two output values are needed for diagonalization. -/
-theorem avoids_total (hB : 1 < B) (b x : V) : ∃ y < B, Avoids D B b x y := by
+/-- Some `y < B` avoids all traces. -/
+lemma avoids_total (hB : 1 < B) (b x : V) : ∃ y < B, Avoids D B b x y := by
   by_cases h : Avoids D B b x 0
   · exact ⟨0, zero_lt_one.trans hB, h⟩
   unfold Avoids at h
@@ -155,8 +155,8 @@ theorem avoids_total (hB : 1 < B) (b x : V) : ∃ y < B, Avoids D B b x y := by
   rw [← trace_agrees hc hd b le_rfl, ← hzero]
   exact one_ne_zero
 
-/-- No bounded-definable decoder on b-bit words admits all single updates. -/
-theorem not_updates (hb : 1 ≤ b) (hB : Exponential b B)
+/-- No decoder on `b`-bit words admits all single updates. -/
+lemma not_updates (hb : 1 ≤ b) (hB : Exponential b B)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) : ¬Updates D B b := by
   intro upd
   have h := represent_prefix (R := Avoids D B b) upd rangeD hb hB
@@ -165,8 +165,8 @@ theorem not_updates (hb : 1 ≤ b) (hB : Exponential b B)
   obtain ⟨c, hc, tr⟩ := path_trace upd rangeD hb hu le_rfl u
   exact rep u hu (div_eq_zero_of_lt B hu) c hc tr c hc tr rfl
 
-/-- Equation (3) with explicit witnesses. -/
-theorem missed_update (hb : 1 ≤ b) (hB : Exponential b B)
+/-- Some single update of some code is not realized by the decoder. -/
+lemma missed_update (hb : 1 ≤ b) (hB : Exponential b B)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) :
     ∃ c < B, ∃ i ≤ b, ∃ w < B, ¬∃ d < B,
       D d i = w ∧ ∀ k ≤ b, k ≠ i → D d k = D c k := by
@@ -184,8 +184,8 @@ instance decoder_definable [level.DefinableRel₃ F] (hF : DecoderGraph F B b) :
   exact hd.of_iff (fun v => decoder_graph hF (v 0) (v 1) (v 2))
 
 
-/-- No polynomial bound on the decoder outside the rectangle is assumed. -/
-theorem graph_misses [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b B)
+/-- A total single-valued decoder graph within the bounds misses an update. -/
+lemma graph_misses [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b B)
     (hF : DecoderGraph F B b) : Misses F B b := by
   have rangeD : ∀ c < B, ∀ i ≤ b, decoder hF c i < B :=
     fun _ hc _ hi => (decoder_spec hF hc hi).1
@@ -207,8 +207,8 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 
 variable {F : V → V → V → Prop} {B b : V}
 
-/-- This search uses only bounded least-number principles in the model. -/
-theorem first_gap_exists [level.DefinableRel₃ F] (h : Misses F B b) :
+/-- A first gap exists. -/
+lemma first_gap_exists [level.DefinableRel₃ F] (h : Misses F B b) :
     ∃ c < B, ∃ i ≤ b, ∃ w < B, FirstGap F B b c i w := by
   have hd : level.DefinablePred (fun a => ∃ k ≤ b, ∃ z < B, Gap F B b a k z) := by
     unfold Gap
@@ -231,8 +231,8 @@ theorem first_gap_exists [level.DefinableRel₃ F] (h : Misses F B b) :
   exact ⟨c, hcb, i, hib, w, hwb, hw, hminc, hmini, hminw⟩
 
 
-/-- The chosen message exists word by word, is unique, and cannot be decoded. -/
-theorem message_missing [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b B)
+/-- The message is total, single-valued and missed by every code. -/
+lemma message_missing [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b B)
     (hF : DecoderGraph F B b) : IsMissingTable F (Message F B b) B b := by
   obtain ⟨c, hc, i, hi, w, hw, h⟩ := first_gap_exists (graph_misses hb hB hF)
   have spec := message_iff hc hi hw h
@@ -261,7 +261,7 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 
 attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
 
-/-- A graph with three argument places and any number of free parameters. -/
+/-- Every decoder graph `φ` that is total and single-valued within the bounds has `Misses`. -/
 def updateFormula (φ : Semiformula lang ℕ 3) : Formula lang ℕ :=
   “∀ b, ∀ B, 0 < b → !(Semiformula.lMap embed exponentialDef.val) b B →
     (∀ c < B, ∀ i <⁺ b, ∃ y < B, !φ y c i ∧ ∀ z < B, !φ z c i → z = y) →
@@ -271,13 +271,13 @@ def updateFormula (φ : Semiformula lang ℕ 3) : Formula lang ℕ :=
 def updateSentence (φ : Semiformula lang ℕ 3) : Sentence lang :=
   .univCl (updateFormula φ)
 
-theorem models_updateSentence_iff (φ : Semiformula lang ℕ 3) :
+lemma models_updateSentence_iff (φ : Semiformula lang ℕ 3) :
     V↓[lang] ⊧ updateSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
       0 < b → Exponential b B →
       DecoderGraph (fun y c i => φ.Eval ![y, c, i] e) B b →
       Misses (fun y c i => φ.Eval ![y, c, i] e) B b := by
-  simp [models_iff, eval_embed, Semiformula.eval_univCl, updateSentence, updateFormula, DecoderGraph,
-    Misses, Semiformula.eval_substs, le_iff_lt_succ]
+  simp [models_iff, eval_embed, Semiformula.eval_univCl, updateSentence, updateFormula,
+    DecoderGraph, Misses, Semiformula.eval_substs, le_iff_lt_succ]
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma graph_definable {φ : Semiformula lang ℕ 3}
@@ -287,9 +287,8 @@ lemma graph_definable {φ : Semiformula lang ℕ 3}
   intro v
   simp [← Matrix.fun_eq_vec_three]
 
-/-- Every fixed bounded graph formula yields a derivation of (3).
-Parameters are universally closed. The quantifier over formulas is external. -/
-theorem update_provable {φ : Semiformula lang ℕ 3}
+/-- `theory` proves `updateSentence φ` for every bounded `φ`. -/
+lemma update_provable {φ : Semiformula lang ℕ 3}
     (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
     theory ⊢ updateSentence φ := by
   apply (provable_iff _).mpr
@@ -315,8 +314,7 @@ def messageFormula : Semiformula lang ℕ 4 :=
   “B b y j. ∃ c < B, ∃ i <⁺ b, ∃ w < B, !(firstGapFormula φ) B b c i w ∧
     ((j = i ∧ y = w) ∨ (j ≠ i ∧ y < B ∧ !φ y c j))”
 
-/-- The transformation preserves boundedness of formulas. -/
-theorem message_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
+lemma message_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
     ℬ[<, lang].Hierarchy 𝚺 0 (messageFormula φ) := by
   simp [messageFormula, firstGapFormula, gapFormula, Bounding.Hierarchy.pi_zero_iff_sigma_zero, hφ]
 
@@ -330,7 +328,7 @@ lemma eval_firstGapFormula (v : Fin 5 → V) (e : ℕ → V) :
       FirstGap (fun y c i => φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) (v 4) := by
   simp [firstGapFormula, FirstGap, eval_gapFormula, Semiformula.eval_substs, le_iff_lt_succ]
 
-theorem eval_messageFormula (v : Fin 4 → V) (e : ℕ → V) :
+lemma eval_messageFormula (v : Fin 4 → V) (e : ℕ → V) :
     (messageFormula φ).Eval v e ↔
       Message (fun y c i => φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) := by
   simp [messageFormula, Message, eval_firstGapFormula, Semiformula.eval_substs, le_iff_lt_succ]
@@ -344,7 +342,7 @@ def missingTableFormula (M : Semiformula lang ℕ 4) : Formula lang ℕ :=
 def messageSentence : Sentence lang :=
   .univCl (missingTableFormula φ (messageFormula φ))
 
-theorem models_messageSentence_iff :
+lemma models_messageSentence_iff :
     V↓[lang] ⊧ messageSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
       0 < b → Exponential b B →
       DecoderGraph (fun y c i => φ.Eval ![y, c, i] e) B b →
@@ -353,9 +351,8 @@ theorem models_messageSentence_iff :
   simp [models_iff, eval_embed, Semiformula.eval_univCl, messageSentence, missingTableFormula,
     DecoderGraph, IsMissingTable, Semiformula.eval_substs, eval_messageFormula, le_iff_lt_succ]
 
-/-- Every fixed bounded decoder gives a bounded message graph that the theory
-proves to be total and single-valued on the indices, and missed by every code. -/
-theorem message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
+/-- `𝗜𝚺₀` proves `messageSentence φ` for every bounded `φ`. -/
+lemma message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
     theory ⊢ messageSentence φ := by
   apply (provable_iff _).mpr
   intro V _ _ _ _

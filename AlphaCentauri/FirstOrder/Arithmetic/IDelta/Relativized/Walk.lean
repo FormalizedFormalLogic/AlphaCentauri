@@ -136,7 +136,7 @@ def PreservesSquare (n N w a c : V) (f : V → V) (T : V → V → V) : Prop :=
     (fun y => centerP c (movedRow T f y) + 4*negNorm (f y) c)
     (fun y => centerN c (movedRow T f y) + 4*posNorm (f y) c)
 
-theorem lazy_contract (hn : Exponential n N) (step : LazyStep N T (flipAt hn) f g)
+lemma lazy_contract (hn : Exponential n N) (step : LazyStep N T (flipAt hn) f g)
     (gap : MeanLE n N w E
       (fun y => 2*posNorm (f y) c + dirN hn T f y)
       (fun y => 2*negNorm (f y) c + dirP hn T f y))
@@ -166,7 +166,7 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
-theorem preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
+lemma preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
     (df : Graph₁ f) (hf : ∀ y < N, f y ≤ B) (hc : c ≤ B) :
     PreservesSquare n N w (4*(a+a)) c f T := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -193,7 +193,7 @@ theorem preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
   unfold centerP centerN movedRow
   exact le_of_eq (by grind only)
 
-theorem shift_square (hn : Exponential (2*l) N) (sh : ShiftFamily l N T)
+lemma shift_square (hn : Exponential (2*l) N) (sh : ShiftFamily l N T)
     (fam : TestSupply (2*l) N R D W) (short : Brief (payBound B))
     (space : payBound B*(2*l+1) ≤ R)
     (df : Graph₁ f) (hf : ∀ y < N, f y ≤ B) (hc : c ≤ B) :
@@ -205,7 +205,7 @@ theorem shift_square (hn : Exponential (2*l) N) (sh : ShiftFamily l N T)
     (shift_block (lane_range i) (across_range i) (lane_diff i) l (distance i) N).stable
     inferInstance (sh.shear i)
 
-theorem flip_square_mean (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma flip_square_mean (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2*l) N R D W) (short : Brief (payBound B))
     (space : payBound B ≤ R)
     (df : Graph₁ f) (hf : ∀ y < N, f y ≤ B) (hc : c ≤ B) :
@@ -231,14 +231,14 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
-theorem MeanTree.increase (d : MeanTree n N E f r) (le : E ≤ F) : MeanTree n N F f r :=
+lemma MeanTree.increase (d : MeanTree n N E f r) (le : E ≤ F) : MeanTree n N F f r :=
   ⟨d.graph,d.leaf,
     fun j hj y hy l hl u hu lo hi => (d.upper j hj y hy l hl u hu lo hi).trans
       (add_le_add_right (Arithmetic.mul_le_mul_left le) _),
     fun j hj y hy l hl u hu lo hi => (d.lower j hj y hy l hl u hu lo hi).trans
       (add_le_add_right (Arithmetic.mul_le_mul_left le) _)⟩
 
-theorem MeanLE.inflate (d : MeanLE n N w a f g) (le : a ≤ b) : MeanLE n N w b f g := by
+lemma MeanLE.inflate (d : MeanLE n N w a f g) (le : a ≤ b) : MeanLE n N w b f g := by
   obtain ⟨e,z,_,_,_,_,u,v,left,right,rfl⟩ := d
   refine ⟨_,z+(b-(z+n*(e+e))),_,_,_,_,u,v,left,
     right.trans (add_le_add_right le_self_add _),?_⟩
@@ -246,7 +246,7 @@ theorem MeanLE.inflate (d : MeanLE n N w a f g) (le : a ≤ b) : MeanLE n N w b 
 
 noncomputable def centerFee (n w E b : V) := (2*b+2*b)*fee n (w*E) 0
 
-theorem MeanTree.center (tree : MeanTree n N E f P) (w : V) (hc : c ≤ b) (hp : P n 0 ≤ b) :
+lemma MeanTree.center (tree : MeanTree n N E f P) (w : V) (hc : c ≤ b) (hp : P n 0 ≤ b) :
     MeanLE n N w (centerFee n w E b)
       (fun y => posNorm (f y) (P n 0) + negNorm (f y) c)
       (fun y => negNorm (f y) (P n 0) + posNorm (f y) c) := by
@@ -287,7 +287,7 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
-theorem lazy_contraction (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma lazy_contraction (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2*l) N R D W)
     (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
     (small : Brief b) (cap : ∀ i ≤ 2*l, ∀ y < N, P i y ≤ b)
@@ -355,7 +355,7 @@ lemma motion_cost_bound (hl : 2 ≤ l) (prec : a ≤ W) :
     le_self_add.trans (le_self_add.trans le_self_add)
   exact (times_le prec (t.trans (gap_polynomial_bound hl))).trans_eq (by grind only)
 
-theorem step_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
+lemma step_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
     a*stepFee l b D W E ≤ 33328*(2*l)^4*b^2*(W*D) := by
   have g := spectral_error_bound (D := D) hl le prec
   have t : 32*(a*motionCost (2*l) (2*l*b) D) ≤ 32*(512*(2*l)^4*b^2*(W*D)) :=
@@ -406,7 +406,7 @@ lemma positive_step {p q r s : V} (h : 512*p+510*s ≤ 512*q+510*r+E) :
 noncomputable def varianceLoss (n F err : V) :=
   err+n*((512*F+510*F)+(512*F+510*F))
 
-theorem variance_step (hn : Exponential n N)
+lemma variance_step (hn : Exponential n N)
     (d : MeanLE n N w E
       (fun y => 512*p y+510*k y) (fun y => 512*q y+510*h y))
     (p₁ : MeanTree n N F (fun y => w*p y) P) (q₁ : MeanTree n N F (fun y => w*q y) Q)
@@ -457,7 +457,7 @@ lemma block_succ {s t : V} (small : i+1 ≤ 256)
     _ ≤ 512*(512*x+2*i*E)+1024*E := add_le_add_left (Arithmetic.mul_le_mul_left ih) _
     _ = _ := by grind only
 
-theorem decay_block (df : Graph₁ f)
+lemma decay_block (df : Graph₁ f)
     (step : ∀ j < L, 512*f (j+1) ≤ 510*f j+E) (fit : i+256 ≤ L) :
     2*f (i+256) ≤ f i+E := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -495,7 +495,7 @@ variable {U : V → V → V} {x m : V}
 
 variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
-theorem dyadic_decay (df : Graph₁ f)
+lemma dyadic_decay (df : Graph₁ f)
     (step : ∀ j < L, 512*f (j+1) ≤ 510*f j+E) (fit : 256*J ≤ L)
     (hK : Exponential J K) :
     K*f (256*J) ≤ f 0 + K*E := by
@@ -585,7 +585,7 @@ lemma variance_cap (hx : x ≤ b) (hc : c ≤ b) :
   rw [sq,sq]
   exact (add_le_add (times_le e e) (times_le g g)).trans_eq (by grind only)
 
-theorem variance_rows (hn : Exponential n N) (fam : TestSupply n N R D W)
+lemma variance_rows (hn : Exponential n N) (fam : TestSupply n N R D W)
     (dp : Graph₂ P) (cap : ∀ i < L, ∀ y < N, P i y ≤ b)
     (tree : GridFamily P L n N b d e H)
     (short : Brief (8*(e*d*b)^2)) (space : 8*(e*d*b)^2*L ≤ R) :
@@ -633,7 +633,7 @@ lemma WalkRows.root_bound (h : WalkRows L n N b d e D W P H A₁ A₂)
     varRoot n A₁ A₂ i ≤ W*D*(8*(e*d*b)^2) :=
   (sub_le_self _ _).trans ((h.plus.2 i (lt_succ_iff_le.mpr hi)).2.2 _ le_rfl _ hn.range_pos)
 
-theorem WalkRows.contract (h : WalkRows L (2*l) N b d e D W P H A₁ A₂)
+lemma WalkRows.contract (h : WalkRows L (2*l) N b d e D W P H A₁ A₂)
     (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2*l) N R D W) (short : Brief (e*d*b))
     (space : payBound (2*l*(e*d*b))*(2*l+1) ≤ R)
@@ -653,7 +653,7 @@ theorem WalkRows.contract (h : WalkRows L (2*l) N b d e D W P H A₁ A₂)
     (k := varianceN (2*l) (e*d) P H i) law
     (h.plus.2 _ u).1 (h.minus.2 _ u).1 (h.plus.2 _ t).1 (h.minus.2 _ t).1
 
-theorem WalkRows.decay (h : WalkRows L (2*l) N b d e D W P H A₁ A₂)
+lemma WalkRows.decay (h : WalkRows L (2*l) N b d e D W P H A₁ A₂)
     (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2*l) N R D W) (short : Brief (e*d*b))
     (space : payBound (2*l*(e*d*b))*(2*l+1) ≤ R)
@@ -702,7 +702,7 @@ lemma n_le_fourth (one : 1 ≤ n) : n ≤ n^4 := by
   rw [pow_four_eq_sq_sq,sq (n^2)]
   exact g.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) (one.trans g))
 
-theorem walk_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
+lemma walk_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
     a*walkLoss l b D W E ≤ 49680*(2*l)^4*b^2*(W*D) := by
   have t := step_error_bound (D := D) hl le prec
   have n4 := n_le_fourth (one_lt_two.le.trans (motion_size hl).1)
@@ -712,7 +712,7 @@ theorem walk_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
   unfold walkLoss varianceLoss
   grind only
 
-theorem walk_error_at_precision (hl : 2 ≤ l)
+lemma walk_error_at_precision (hl : 2 ≤ l)
     (le : walkPrecision (2*l) K * E ≤ b) (prec : walkPrecision (2*l) K ≤ W) :
     K*walkLoss l b D W E ≤ W*D*b^2 := by
   have pos : 0 < (49680 : V) :=
@@ -754,7 +754,7 @@ lemma BothMeans.change (x : BothMeans n N w E f g)
     BothMeans n N w E p q :=
   ⟨x.1.weaken (fun i hi => (e i hi).le),x.2.weaken (fun i hi => (e i hi).ge)⟩
 
-theorem motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
+lemma motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) :
     BothMeans n N w (4*E) (fun y => 4*f y) (fourMoved T f) := by
   have x := quad_mean (P := fun _ y => f y) (Q := fun i y => f (T i y))
@@ -764,7 +764,7 @@ theorem motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
   simp only [four_const] at x z
   exact ⟨x,z⟩
 
-theorem step_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
+lemma step_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (flips : ∀ i < 4, MoveCost n N w F b (U i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) (step : LazyStep N T U f g) :
     BothMeans n N w (4*E+4*F) (fun y => 16*f y) (fun y => 16*g y) := by
@@ -817,7 +817,7 @@ lemma MeanTree.left_scale (tree : MeanTree n N E (fun y => w*f y) P) (a : V) :
   have t := tree.scale a
   exact ⟨t.graph,fun y hy => (t.leaf y hy).trans (mul_left_comm _ _ _),t.upper,t.lower⟩
 
-theorem mean_drift (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma mean_drift (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2*l) N R d e) (short : Brief b) (space : b*(2*l+1) ≤ R)
     (sh : ShiftFamily l N T)
     (dp : Graph₂ P) (cap : ∀ i < L+1, ∀ y < N, P i y ≤ b)
@@ -862,7 +862,7 @@ lemma var_short (h : Brief b) : Brief (8*b^2) := by
   rw [sq]
   exact t.mul (h.mul h)
 
-theorem walk_counting (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma walk_counting (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (power : Exponential J K) (hk : Brief K) (small : Brief b) (fit : 256*J ≤ L) :
     ∃ (T : V → V → V) (d e D W : V), ShiftFamily l N T ∧
       0 < d ∧ 0 < e ∧ 0 < D ∧ 0 < W ∧ Brief d ∧ Brief e ∧ Brief D ∧ Brief W ∧
@@ -922,12 +922,12 @@ lemma root_pospart (x y : V) : x ≤ y+(x-y) := by
   · exact h.trans le_self_add
   · rw [add_comm,sub_add_self_of_le h]
 
-theorem square_mean_le (p₁ : MeanTree n N F (fun y => w*f y) P)
+lemma square_mean_le (p₁ : MeanTree n N F (fun y => w*f y) P)
     (p₂ : MeanTree n N F (fun y => w*g y) Q) :
     MeanLE n N w (fee n F (P n 0-Q n 0)) f g :=
   ⟨_,_,_,_,_,_,p₁,p₂,fun _ _ => (add_comm _ _).le,root_pospart _ _,rfl⟩
 
-theorem linear_mean_le (tree : MeanTree n N E f P) (w : V) :
+lemma linear_mean_le (tree : MeanTree n N E f P) (w : V) :
     MeanLE n N w (fee n (w*E) 0) f (fun _ => P n 0) :=
   ⟨_,0,_,_,_,_,tree.scale w,(constant_tree n N (w*P n 0)).increase (Arithmetic.zero_le (w*E)),
     fun _ _ => (add_comm _ _).le,by simp,rfl⟩
@@ -942,7 +942,7 @@ lemma product_square (x y u v : V) :
 noncomputable def pairFee (n w E F B u v : V) :=
   fee n F u + fee n F v + 8*B*fee n (w*E) 0 + 8*B*fee n (w*E) 0
 
-theorem product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
+lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
     (hp : P n 0 ≤ B) (hq : Q n 0 ≤ B)
     (p₁ : MeanLE n N w (fee n F u)
       (fun y => posNorm (2*f y) (2*P n 0)) (fun y => negNorm (2*f y) (2*P n 0)))
@@ -1017,7 +1017,7 @@ lemma precision_room (one : 1 ≤ n) (K : V) :
 noncomputable def productLoss (n j B E D W u v : V) :=
   pairFee n (W*D) E (8*B^2*D) B u v + W*D*(16*B*(j*(n*(n+3)*E)))
 
-theorem product_rate (one : 1 ≤ n)
+lemma product_rate (one : 1 ≤ n)
     (hu : K*u ≤ 9*B^2*(W*D)) (hv : K*v ≤ 9*B^2*(W*D))
     (p : walkPrecision n K * E ≤ B) (q : walkPrecision n K ≤ W) (j : V) :
     K*productLoss n j B E D W u v ≤ (82+16*j)*B^2*(W*D) := by
@@ -1053,7 +1053,7 @@ variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
 variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
-theorem WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
+lemma WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
     (q : WalkRows L n N b d e D W Q G B₁ B₂) (hn : Exponential n N)
     (j : V) (hj : j ≤ L)
     (hp : ¬ Apart (j*(n*(n+3)*(b*d))) (H 0 n 0) (H j n 0))
@@ -1078,7 +1078,7 @@ def WalkTest (N L b : V) (T U P : V → V → V) : Prop :=
   Graph₂ P ∧ (∀ i < L+1, ∀ y < N, P i y ≤ b) ∧
   ∀ i < L, LazyStep N T U (P i) (P (i+1))
 
-theorem mixed_product (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma mixed_product (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (power : Exponential J K) (hk : Brief K) (small : Brief b) :
     let L := 256*J
     ∃ (T : V → V → V) (d e D W : V), ShiftFamily l N T ∧
@@ -1146,7 +1146,7 @@ lemma Brief.repeat_low (l : Brief b) (t : Brief m) (df : Graph₁ f) :
     (by definability) (by definability) (fun i hi j _ => congrArg f (low_pack hi j))]
   exact (sum_constant _ _).total_eq
 
-theorem UniformPair.product (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
+lemma UniformPair.product (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
     (df : Graph₁ f) (dg : Graph₁ g) :
     total (b*b*m) (fun i => f (α i)*g (β i)) = m*(total b f*total b g) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1166,7 +1166,7 @@ theorem UniformPair.product (u : UniformPair b m α β) (lb : Brief b) (lm : Bri
   intro i hi j hj e
   rw [(eq i hi j hj e).1,(eq i hi j hj e).2]
 
-theorem UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
+lemma UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
     (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂) (y : V) :
     tally (b*b*m) (fun i => C₁ (α i) y ∧ C₂ (β i) y) =
       m*(tally b (fun i => C₁ i y)*tally b (fun i => C₂ i y)) := by
@@ -1177,7 +1177,7 @@ theorem UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief 
   funext i
   by_cases a : C₁ (α i) y <;> by_cases c : C₂ (β i) y <;> simp [truthBit,a,c]
 
-theorem UniformPair.event (u : UniformPair b m α β)
+lemma UniformPair.event (u : UniformPair b m α β)
     (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂) :
     Relativized.level.DefinableRel (fun i y => C₁ (α i) y ∧ C₂ (β i) y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1210,7 +1210,7 @@ variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
 variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
-theorem FamilyTree.aggregate (l : Brief R) (dZ : Relativized.level.DefinableRel Z)
+lemma FamilyTree.aggregate (l : Brief R) (dZ : Relativized.level.DefinableRel Z)
     (trees : FamilyTree Z n N R σ ρ G) :
     MeanTree n N (R*σ) (fun y => ρ*σ*tally R (fun i => Z i y))
       (fun j y => ρ*total R (fun i => G i j y)) := by
@@ -1242,7 +1242,7 @@ lemma MeanLE.rescale (p : MeanLE n N w E f g) (c : V) :
     exact Arithmetic.mul_le_mul_left h
   · grind only
 
-theorem label_tree (lb : Brief b) (lm : Brief m) (pair : UniformPair b m α β)
+lemma label_tree (lb : Brief b) (lm : Brief m) (pair : UniformPair b m α β)
     (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂)
     (trees : FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) n N (b*b*m) σ ρ G)
     (pf : ∀ y < N, f y = tally b (fun i => C₁ i y))
@@ -1298,7 +1298,7 @@ lemma label_budget (pw : 0 < w) (pr : 0 < ρ) (hr : n*K ≤ ρ)
   apply le_of_balance (add_le_add (add_le_add (add_le_add a d) t) e)
   grind only
 
-theorem label_mixing (hn : Exponential n N) (lb : Brief b) (lm : Brief m)
+lemma label_mixing (hn : Exponential n N) (lb : Brief b) (lm : Brief m)
     (pair : UniformPair b m α β) (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂)
     (trees : FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) n N (b*b*m) σ ρ G)
     (pf : ∀ y < N, f y = tally b (fun i => C₁ i y))
@@ -1337,7 +1337,7 @@ variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
 variable {C : V → Prop}
 
-theorem intersection_mixing (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma intersection_mixing (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (power : Exponential J K) (hk : Brief K) (lb : Brief b) (lm : Brief m) :
     let L := 256*J
     ∃ (T : V → V → V) (d e σ ρ : V), ShiftFamily l N T ∧
@@ -1384,16 +1384,16 @@ variable (F : WordField p)
 
 noncomputable def walkWord (c z : V) := F.curve 0 (c+1) (z%p) (z/p)
 
-theorem walk_word_defined : Graph₂ F.walkWord := by
+lemma walk_word_defined : Graph₂ F.walkWord := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold walkWord curve
   definability
 
-theorem walk_word_range (hc : c < p) (hi : i < c) (hz : z < p*p) : F.walkWord i z < p :=
+lemma walk_word_range (hc : c < p) (hi : i < c) (hz : z < p*p) : F.walkWord i z < p :=
   F.curve_lt F.pow.pos ((succ_le_iff_lt.mpr hi).trans_lt hc) (mod_lt _ F.pow.pos)
     (div_lt_of_lt_mul hz)
 
-theorem word_permutation (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
+lemma word_permutation (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
     PermutationGraph (p*p) (fun z k => F.walkWord i z = k%p ∧ F.walkWord j z = k/p) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := F.walk_word_defined.1
@@ -1413,7 +1413,7 @@ theorem word_permutation (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
     exact pair_unique (R := fun a b => F.curve 0 (i+1) a b = k%p ∧ F.curve 0 (j+1) a b = k/p)
       ⟨a,ha,b,hb,⟨h,g⟩,fun u hu v hv e => r u hu v hv e.1 e.2⟩
 
-theorem uniform_walk_words (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
+lemma uniform_walk_words (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
     UniformPair p 1 (F.walkWord i) (F.walkWord j) := by
   have g := F.word_permutation hc hi hj ne
   refine ⟨matrix_row F.walk_word_defined i,matrix_row F.walk_word_defined j,?_⟩
@@ -1433,7 +1433,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 variable {p w K N n i j a b t x y z u v c : V}
 
-theorem short_field (pw : Pow2 w) (hp : Exponential w p) (short : Brief p) :
+lemma short_field (pw : Pow2 w) (hp : Exponential w p) (short : Brief p) :
     Nonempty (WordField p) := by
   obtain ⟨X,d,_,top⟩ := short
   let Y := X+((2^fieldThreshold d : ℕ) : V)
@@ -1468,7 +1468,7 @@ lemma Brief.pow_nat (h : Brief p) (m : ℕ) : Brief (p^m) := by
   | zero => simpa using (standard_brief (V := V) 1)
   | succ m ih => rw [pow_succ]; exact ih.mul h
 
-theorem walk_word_space (pw : Pow2 j) (hp : Exponential j p) (short : Brief p) :
+lemma walk_word_space (pw : Pow2 j) (hp : Exponential j p) (short : Brief p) :
     ∃ b, Exponential (4*(256*j)) b ∧ Brief b ∧ Nonempty (WordField b) := by
   have ex : Exponential (4*(256*j)) (p^1024) := by
     have e : 4*(256*j) = j*((1024 : ℕ) : V) := by rw [Nat.cast_ofNat]; grind only
@@ -1505,7 +1505,7 @@ variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
 variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
-theorem curve_mixing (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma curve_mixing (hn : Exponential (2*l) N) (hl : 2 ≤ l)
     (pw : Pow2 J) (power : Exponential J K) (hk : Brief K) :
     let L := 256*J
     ∃ (b : V) (F : WordField b) (T : V → V → V) (d e σ ρ : V),

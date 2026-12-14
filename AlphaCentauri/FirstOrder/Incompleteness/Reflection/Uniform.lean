@@ -18,7 +18,6 @@ open scoped FFL.FirstOrder.Bounding
 open FFL.Entailment ProvabilityAbstraction Bootstrapping.Arithmetic
 
 /-- The full local reflection schema `𝗥𝗳𝗻 T`: local reflection for every sentence.
-
 - [Bek05, §2.1] -/
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullLocalReflection
     (T : ArithmeticTheory) [T.Δ₁] : Set ArithmeticSentence :=
@@ -28,7 +27,6 @@ noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullLocalReflection
 notation "𝗥𝗳𝗻 " T:max => Theory.fullLocalReflection T
 
 /-- The full uniform reflection schema `𝗥𝗙𝗡 T`: uniform reflection for every formula.
-
 - [Bek05, §2.1] -/
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullUniformReflection
     (T : ArithmeticTheory) [T.Δ₁] : Set ArithmeticSentence :=

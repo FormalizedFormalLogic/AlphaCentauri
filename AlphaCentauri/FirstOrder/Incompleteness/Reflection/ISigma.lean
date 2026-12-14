@@ -159,7 +159,7 @@ theorem ISigma1_union_con_RobinsonQ_equiv_ISigma1 : 𝗜𝚺₁ ∪ 𝗤.Con ≊
     · exact ISigma1.provable_con_RobinsonQ
   · exact WeakerThan.ofSubset Set.subset_union_left
 
-/-- For every `n`, `𝗣𝗔` proves the local reflection principle of `𝗜𝚺 n`.
+/-- For every `n`, `𝗣𝗔` proves the full local reflection of `𝗜𝚺 n`.
 - [HP98, Corollary I.4.34(3)] -/
 theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳𝗻 (𝗜𝚺 n) := by
   rintro _ ⟨σ, -, rfl⟩
@@ -177,7 +177,7 @@ theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳
   have h₃ : 𝗣𝗔 ⊢ σ 🡘 σ' := WeakerThan.pbl he
   cl_prover [h₁, h₂, h₃]
 
-/-- For every `n`, `𝗣𝗔` proves `𝗜𝚺 n` together with its local reflection principle.
+/-- For every `n`, `𝗣𝗔` proves `𝗜𝚺 n` together with its full local reflection.
 - [HP98, Corollary I.4.34(3)] -/
 theorem ISigma_union_localReflection_weakerThan_Peano (n : ℕ) :
     𝗜𝚺 n ∪ 𝗥𝗳𝗻 (𝗜𝚺 n) ⪯ 𝗣𝗔 :=
@@ -222,7 +222,7 @@ theorem ISigma0_union_con_strictlyWeakerThan_ISigma1 : 𝗜𝚺₀ ∪ 𝗜𝚺�
       apply WeakerThan.ofSubset
       rw [Set.insert_eq, Set.union_comm]
 
-/-- For `n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with its local reflection principle.
+/-- For `n < m`, `𝗜𝚺 m` is not contained in `𝗜𝚺 n` together with its full local reflection.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
 lemma not_ISigma_weakerThan_ISigma_union_localReflection (hnm : n < m) :
     ¬𝗜𝚺 m ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻 (𝗜𝚺 n) := by
@@ -237,14 +237,13 @@ lemma not_ISigma_weakerThan_ISigma_union_localReflection (hnm : n < m) :
   rintro _ rfl
   exact hA
 
-/-- `𝗜𝚺 (n + 1)` is not contained in `𝗜𝚺 n` together with its local reflection principle.
+/-- `𝗜𝚺 (n + 1)` is not contained in `𝗜𝚺 n` together with its full local reflection.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
 theorem not_ISigma_succ_weakerThan_ISigma_union_localReflection (n : ℕ) :
     ¬𝗜𝚺 (n + 1) ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻 (𝗜𝚺 n) :=
   not_ISigma_weakerThan_ISigma_union_localReflection (Nat.lt_succ_self n)
 
-/-- For every `n`, `𝗜𝚺 n` together with its local reflection principle is strictly weaker than
-`𝗣𝗔`.
+/-- For every `n`, `𝗜𝚺 n` together with its full local reflection is strictly weaker than `𝗣𝗔`.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
 theorem ISigma_union_localReflection_strictlyWeakerThan_Peano (n : ℕ) :
     𝗜𝚺 n ∪ 𝗥𝗳𝗻 (𝗜𝚺 n) ⪱ 𝗣𝗔 := by

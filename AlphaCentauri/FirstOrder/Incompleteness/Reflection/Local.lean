@@ -20,8 +20,8 @@ open FFL.Entailment
 
 variable {T : ArithmeticTheory} [T.Δ₁]
 
-/-- A sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `T` together with a single
-`𝚷ᴬ₁` sentence true in `ℕ`.
+/-- A sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `T` together with a single `𝚷ᴬ₁` sentence
+true in `ℕ`.
 - [Bek05, proof of Corollary 2.19]
 - [Lin97, §4, p. 53] -/
 theorem exists_true_Pi1_of_provable_union_localReflection {φ : ArithmeticSentence}

@@ -565,24 +565,6 @@ theorem reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
   · exact ⟨i,hi,.inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩⟩
   · exact ⟨j,hj,.inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩⟩
 
-theorem reveal_energy (hn : Exponential n N) (fam : HasFamilies n N D W)
-    (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(n*n) ≤ N)
-    (h : MeanTree n N E f r) (hr : SuffixOnly n N r) (cap : ∀ i < n, ∀ y < N, r i y ≤ b) :
-    let Q := siblingValues hn r
-    let J := (b*b+b*b)*D
-    (∀ y < N, ¬ Apart (n*(2*E)) (vectorSum n r y+2*r n 0) (vectorSum n Q y+2*f y)) ∧
-    ∃ a s t u,
-      MeanTree n N (n*n*J) (fun y => W*D*((vectorSum n r y)^2+(vectorSum n Q y)^2)) a ∧
-      MeanTree n N (n*n*J) (fun y => W*D*(2*vectorSum n r y*vectorSum n Q y)) s ∧
-      MeanTree n N (n*J) (fun y => W*D*diagonalSum n (plusGram n r Q) y) t ∧
-      MeanTree n N (n*J) (fun y => W*D*diagonalSum n (minusGram n r Q) y) u ∧
-      SuffixOnly n N a ∧ SuffixOnly n N s ∧ SuffixOnly n N t ∧ SuffixOnly n N u ∧
-      ¬ Apart (n*(n*(n*(J+J)))) (a n 0 + u n 0) (s n 0 + t n 0) := by
-  have l := (tree_height_short hn).mono (le_self_add : n ≤ n+1)
-  exact ⟨fun _ hy => h.telescope hr hn hy,
-    orthogonal_sum hn fam l lb room h.graph (sibling_graph hn h.graph) cap
-      (fun i hi y _ => cap i hi _ (flipAt_spec hn i y).1) (reveal_separated hn hr)⟩
-
 end Reveals
 
 section ShiftIndex
@@ -1175,11 +1157,6 @@ lemma reversed_in (hi : i < k) : k-(i+1) < k := by
   apply succ_le_iff_lt.mp
   exact le_trans (add_le_add_right le_add_self _) (sub_add_self_of_le (succ_le_iff_lt.mpr hi)).le
 
-lemma reversed_inj (hi : i < k) (hj : j < k) (e : k-(i+1) = k-(j+1)) : i = j := by
-  have t := sub_add_self_of_le (succ_le_iff_lt.mpr hi)
-  rw [e] at t
-  exact add_right_cancel (add_left_cancel (t.trans (sub_add_self_of_le (succ_le_iff_lt.mpr hj)).symm))
-
 lemma Brief.reverse_append (h : Brief n) (eq : m+k = n) (df : Graph₁ f) :
     total n f = total m f + total k (fun i => f (n-(i+1))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1286,27 +1263,6 @@ theorem RevealFrame.lane_norm (h : RevealFrame (2*l) N R D W b r) (ha : a < 2) :
   exact h.subset small (f := axis (2*l) a) (by unfold axis; definability)
     (fun _ hi => axis_lt ha (hi.trans_le lt))
     (fun _ hi _ hj e => (axis_inj ha ha (hi.trans_le lt) (hj.trans_le lt) e).2)
-
-theorem RevealFrame.interior_norm (h : RevealFrame (2*l) N R D W b r) (hl : 2 ≤ l) :
-    let E := (b*b+b*b)*D
-    let k := 2*(l-2)
-    let q := siblingValues h.power r
-    NormIdentity (2*l) N (squareLoss k E) (crossLoss (2*l) k E) (W*D)
-      (interior l r) (interior l q) (interior l (plusSq r q)) (interior l (minusSq r q)) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have hk : 2*(l-2) ≤ 2*l := Arithmetic.mul_le_mul_left (sub_le_self _ _)
-  have e := h.subset hk (f := fun i => 2*l-(i+1)) (by definability)
-    (fun _ hi => reversed_in (hi.trans_le hk))
-    (fun _ hi _ hj => reversed_inj (hi.trans_le hk) (hj.trans_le hk))
-  have g := sibling_graph h.power h.graph
-  obtain ⟨p,q⟩ := square_graphs h.graph g
-  apply Compared.congr e
-  · intro y _
-    dsimp only
-    rw [interior_order h.power hl h.graph,interior_order h.power hl g,interior_order h.power hl q]
-  · intro y _
-    dsimp only
-    rw [interior_order h.power hl h.graph,interior_order h.power hl g,interior_order h.power hl p]
 
 end RevealFrame
 
@@ -2188,27 +2144,6 @@ theorem MeanTree.motion_frame (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly 
 
 noncomputable def spectralError (l b D W E : V) :=
   gapFee l b (2*l*b) D + W*D*residual (2*l*b) (2*l*(2*E))
-
-theorem spectral_gap (hn : Exponential (2*l) N) (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
-    (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
-    (small : Brief b) (cap : ∀ i ≤ 2*l, ∀ y < N, P i y ≤ b)
-    (space : payBound (2*l*b)*(2*l+1) ≤ R) (sh : ShiftFamily l N T) :
-    let c := 2*P (2*l) 0
-    let x := fun y => 2*f y
-    MeanLE (2*l) N (W*D) (spectralError l b D W E)
-      (fun y => 2*posNorm (x y) c + dirN hn T x y)
-      (fun y => 2*negNorm (x y) c + dirP hn T x y) := by
-  have h := tree.motion_frame suf hn hl fam small cap space
-  have g := h.gap sh ((test_room (motion_size hl).2.2).trans (pay_space hl space).1)
-    (pay_space hl space).2 (E := 2*l*(2*E)) (fun y hy => by
-      rw [tree.leaf y hy]
-      exact tree.telescope suf hn hy)
-  apply g.weaken
-  intro y hy
-  have z (i : V) := tree.leaf _ (sh.shear i y hy).1
-  have s (i : V) := tree.leaf _ (flipAt_spec hn i y).1
-  simp only [dirP,dirN,motionP,motionN,fourSum,tree.leaf y hy,z,s]
-  exact (add_comm _ _).le
 
 end SpectralGap
 

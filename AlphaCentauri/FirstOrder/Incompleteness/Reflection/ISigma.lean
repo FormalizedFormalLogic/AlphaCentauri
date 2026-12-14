@@ -91,14 +91,6 @@ theorem ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (hn : n ≤ k) :
     𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (k + 3)] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
   union_localReflectionOn_Pi_weakerThan_ISigma_of_le hn le_rfl
 
-instance ISigma0_union_localReflectionOn_Pi1_weakerThan_ISigma1 :
-    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ :=
-  union_localReflectionOn_Pi_weakerThan_ISigma_of_le (n := 0) (k := 0) le_rfl (by omega)
-
-instance ISigma0_union_localReflectionOn_Pi2_weakerThan_ISigma1 :
-    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ :=
-  union_localReflectionOn_Pi_weakerThan_ISigma_of_le (n := 0) (k := 0) le_rfl (by omega)
-
 theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 k) := by
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 k := ISigma_weakerThan_of_le hk
@@ -294,17 +286,8 @@ theorem ISigma_union_con_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n) :
     exact contra (((ISigma_weakerThan_of_le hn).trans hU).pbl
       (ISigma.provable_standardProvability_imp_of_le hmn ⊥)) ⨀ h
 
-instance ISigma0_union_localReflection_weakerThan_ISigma1_union_localReflection :
-    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₀ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
-  ISigma_union_localReflectionOn_weakerThan_of_le zero_le_one le_rfl _
-
 instance ISigma1_union_localReflection_weakerThan_ISigma2_union_localReflection :
     𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
   ISigma_union_localReflectionOn_weakerThan_of_le one_le_two one_le_two _
-
-instance ISigma0_union_localReflectionOn_Pi4_weakerThan_ISigma1_union_localReflectionOn_Pi4 :
-    𝗜𝚺₀ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₀ ⪯
-      𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ :=
-  ISigma_union_localReflectionOn_weakerThan_of_le zero_le_one le_rfl _
 
 end FFL.FirstOrder.Arithmetic

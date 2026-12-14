@@ -285,4 +285,52 @@ instance : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻 (𝗜𝚺 2) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
   strictlyWeakerThan_localReflection
 
+@[zoo]
+theorem Peano_union_con_equiv_union_localReflectionOn_Pi1 :
+    𝗣𝗔 ∪ 𝗣𝗔.Con ≊ 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗣𝗔 :=
+  union_con_equiv_union_localReflectionOn_Pi1
+
+@[zoo]
+theorem Peano_strictlyWeakerThan_union_localReflection : 𝗣𝗔 ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
+  strictlyWeakerThan_localReflection
+
+theorem Peano_union_con_strictlyWeakerThan_union_localReflectionOn_Sigma (n : ℕ) [NeZero n] :
+    𝗣𝗔 ∪ 𝗣𝗔.Con ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n] 𝗣𝗔 :=
+  union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance
+
+/-- - [Bek05, Proposition 2.25] -/
+theorem Peano_union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ (n : ℕ) [NeZero n] :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] 𝗣𝗔 :=
+  union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ inferInstance
+
+/-- - [Bek05, Proposition 2.25] -/
+theorem Peano_union_localReflectionOn_Pi_strictlyWeakerThan_of_lt {n m : ℕ} (h : n < m)
+    (hm : 2 ≤ m) :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 m] 𝗣𝗔 :=
+  union_localReflectionOn_Pi_strictlyWeakerThan_of_lt h hm inferInstance
+
+/-- - [Bek05, Proposition 2.25] -/
+theorem Peano_union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt {n m : ℕ} (h : n < m) :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 m] 𝗣𝗔 :=
+  union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt h inferInstance
+
+@[zoo]
+instance : 𝗣𝗔 ∪ 𝗣𝗔.Con ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗣𝗔 :=
+  swt_of_swt_of_wt (Peano_union_con_strictlyWeakerThan_union_localReflectionOn_Sigma 1)
+    union_localReflectionOn_prenexHierarchy_equiv_hierarchy.symm.le
+
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 :=
+  swt_of_wt_of_swt union_localReflectionOn_prenexHierarchy_equiv_hierarchy.le
+    (Peano_union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ 1)
+
+@[zoo]
+instance : 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
+  union_localReflectionOn_Pi_strictlyWeakerThan_union_localReflection inferInstance
+
 end FFL.FirstOrder.Arithmetic

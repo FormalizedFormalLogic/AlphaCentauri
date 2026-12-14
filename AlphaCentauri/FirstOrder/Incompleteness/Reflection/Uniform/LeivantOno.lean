@@ -124,24 +124,13 @@ reflection principle of `𝗘𝗔`.
 theorem Peano_equiv_uniformReflection_ElementaryArithmetic : 𝗣𝗔 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡 𝗘𝗔 := by
   apply Equiv.antisymm
   constructor
-  · have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡 𝗘𝗔 := WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔) inferInstance
-    apply weakerThan_of_models.{0}
-    intro V _ hV
-    have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := ModelsTheory.of_add_left V 𝗘𝗔 (𝗥𝗙𝗡 𝗘𝗔)
-    have hR : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡 𝗘𝗔 := ModelsTheory.of_add_right V 𝗘𝗔 (𝗥𝗙𝗡 𝗘𝗔)
-    apply Semantics.ModelsSet.union_iff.mpr
-    and_intros
-    · infer_instance
-    · apply Semantics.ModelsSet.setOf_iff.mpr
-      rintro _ ⟨φ, -, rfl⟩
-      obtain ⟨s, hs⟩ := ℬ[<, ℒₒᵣ].exists_prenexHierarchy_eval_iff φ
-      obtain ⟨ψ, hψ⟩ := hs 𝚺 s le_rfl
-      have : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (s + 2)] 𝗘𝗔 :=
-        Semantics.ModelsSet.of_subset hR (uniformReflectionOn_mono fun _ _ ↦ trivial)
-      have h := models_succInd_of_uniformReflection_ElementaryArithmetic (V := V) ψ
-      simp only [models_iff, Semiformula.eval_univCl, succInd] at h ⊢
-      have hφψ (x : V) (f : ℕ → V) : φ.Eval ![x] f ↔ ψ.val.Eval ![x] f := hψ V ![x] f
-      simpa [Semiformula.eval_substs, hφψ] using h
+  · apply WeakerThan.ofAxm!
+    intro σ hσ
+    obtain ⟨n, h⟩ := Peano.exists_provable_ISigma (by_axm hσ)
+    exact (WeakerThan.trans
+      (ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n)
+      (WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
+        uniformReflectionOn_mono fun _ _ ↦ trivial)).pbl h
   · apply WeakerThan.ofAxm!
     rintro σ (hσ | hσ)
     · exact WeakerThan.pbl (𝓢 := 𝗜𝚺₁) (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hσ))

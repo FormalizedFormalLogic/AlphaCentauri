@@ -57,15 +57,10 @@ private lemma ISigma.provable_uniformReflectionSchema_ElementaryArithmetic_of_ev
     (hψ : ∀ (V : Type) [ORingStructure V] (e : Fin m → V), V ⊧/e φ ↔ V ⊧/e ψ.val) :
     𝗜𝚺 (k + 1) ⊢ 𝗘𝗔.uniformReflectionSchema φ := by
   have himp : 𝗘𝗔 ⊢ ∀¹* (φ 🡒 ψ.val) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
-    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
-      LogicalConnective.Prop.arrow_eq]
-    intro e
-    exact (hψ V e).mp
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
-  rw [models_iff, models_uniformReflectionSchema_iff]
-  intro v hv
+    simpa [models_iff] using fun e ↦ (hψ V e).mp
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (k + 1) := ISigma_weakerThan_of_le (by omega)
+  apply provable_uniformReflectionSchema_of_models
+  intro V _ _ _ v hv
   apply (hψ V v).mpr
   exact Bootstrapping.models_of_provable_substNumerals
     Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v

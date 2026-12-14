@@ -1,11 +1,14 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.PeanoMinus
 
 /-!
 # Arithmetized completeness theorem
 
-Models of `𝗣𝗔` built inside a model of `𝗣𝗔` from a completion of a `Δ₁` theory.
+Models of a `Δ₁` theory `T` built inside a model of `𝗣𝗔` from a completion of `T`.
 -/
 
 @[expose] public section
@@ -13,10 +16,12 @@ Models of `𝗣𝗔` built inside a model of `𝗣𝗔` from a completion of a `
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open scoped FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 
 /-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ_[n]`-definable with parameters.
 
-- [Kay91, Theorem 13.13] -/
+- [Kay91, Theorem 13.13]
+- [KK00, §2] -/
 structure Completion (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) (V : Type) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
@@ -370,7 +375,8 @@ variable (C) in
 /-- A sentence holds in the model built from the completion if and only if it is in the
 completion.
 
-- [Kay91, Theorem 13.13] -/
+- [Kay91, Theorem 13.13]
+- [KK00, §2] -/
 theorem models_iff (σ : ArithmeticSentence) :
     C.Model↓[ℒₒᵣ] ⊧ σ ↔ C.Mem (⌜σ⌝ : Formula V ℒₒᵣ).val := by
   have h := Model.truth (C := C) σ (e := ![]) (u := ![]) fun i ↦ i.elim0
@@ -381,8 +387,147 @@ instance : C.Model↓[ℒₒᵣ] ⊧* T :=
   ⟨fun {σ} hσ ↦ (C.models_iff σ).mpr <| C.mem_of_tprovable <| tprovable_iff_provable.mpr <|
     internalize_provability <| Entailment.by_axm hσ⟩
 
-end model
+section endExtension
 
+variable [𝗣𝗔⁻ ⪯ T]
+
+/-- The element of the model built from the completion that is the representative of the
+numeral of `a`. -/
+noncomputable def numeral (a : V) : C.Model :=
+  let h := C.exists_isRepresentative_equal (𝕹 a : Semiterm V ℒₒᵣ 0)
+  ⟨h.choose, h.choose_spec.1⟩
+
+lemma mem_equal_numeral (a : V) :
+    C.Mem (Semiformula.equal (𝕹 a : Semiterm V ℒₒᵣ 0) (Semiterm.fvar (C.numeral a).val)).val :=
+  (C.exists_isRepresentative_equal (𝕹 a : Semiterm V ℒₒᵣ 0)).choose_spec.2
+
+lemma numeral_eq_of_mem_equal {a : V} {z : C.Model}
+    (h : C.Mem (Semiformula.equal (𝕹 a : Semiterm V ℒₒᵣ 0) (Semiterm.fvar z.val)).val) :
+    C.numeral a = z :=
+  Model.ext <| (C.numeral a).isRepresentative.eq_of_mem_equal z.isRepresentative
+    (C.mem_equal_numeral a) h
+
+lemma numeral_func {k : ℕ} (f : (ℒₒᵣ).Func k) (v : Fin k → V) (c : V)
+    (h : C.Mem (Semiformula.equal (Semiterm.func f fun i ↦ 𝕹 (v i) : Semiterm V ℒₒᵣ 0) (𝕹 c)).val) :
+    C.numeral c = Model.func f fun i ↦ C.numeral (v i) := by
+  apply C.numeral_eq_of_mem_equal
+  refine C.mem_equal_trans (C.mem_equal_symm h) <| C.mem_equal_trans
+    (C.mem_equal_func f fun i ↦ C.mem_equal_numeral (v i)) (Model.mem_equal_func f _)
+
+lemma numeral_zero : C.numeral 0 = 0 := by
+  rw [C.numeral_func Language.Zero.zero ![] 0 (by rw [Bootstrapping.Arithmetic.zero_eq]; exact C.mem_equal_refl _)]
+  exact congrArg _ (Subsingleton.elim _ _)
+
+lemma numeral_one : C.numeral 1 = 1 := by
+  rw [C.numeral_func Language.One.one ![] 1 (by rw [Bootstrapping.Arithmetic.one_eq]; exact C.mem_equal_refl _)]
+  exact congrArg _ (Subsingleton.elim _ _)
+
+lemma numeral_add (a b : V) : C.numeral (a + b) = C.numeral a + C.numeral b := by
+  rw [C.numeral_func Language.Add.add ![a, b] (a + b) (by
+    simpa [equal_eq_equals] using C.mem_of_tprovable (Arithmetic.numeral_add T a b))]
+  exact congrArg _ (funext fun | 0 => rfl | 1 => rfl)
+
+lemma numeral_mul (a b : V) : C.numeral (a * b) = C.numeral a * C.numeral b := by
+  rw [C.numeral_func Language.Mul.mul ![a, b] (a * b) (by
+    simpa [equal_eq_equals] using C.mem_of_tprovable (Arithmetic.numeral_mul T a b))]
+  exact congrArg _ (funext fun | 0 => rfl | 1 => rfl)
+
+lemma numeral_lt_iff {a b : V} : C.numeral a < C.numeral b ↔ a < b := by
+  have e : C.numeral a < C.numeral b ↔ C.Mem (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0).val := by
+    have e : (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0) =
+        Semiformula.rel Language.LT.lt ![(𝕹 a : Semiterm V ℒₒᵣ 0), 𝕹 b] :=
+      by simp
+    rw [e]
+    exact C.mem_rel_iff Language.LT.lt
+      (s := fun i ↦ Semiterm.fvar (![C.numeral a, C.numeral b] i).val)
+      (u := ![(𝕹 a : Semiterm V ℒₒᵣ 0), 𝕹 b])
+      (Fin.forall_fin_two.mpr ⟨C.mem_equal_symm (C.mem_equal_numeral a),
+        C.mem_equal_symm (C.mem_equal_numeral b)⟩)
+  rw [e]
+  constructor
+  · intro h
+    by_contra hab
+    have h₁ := C.mem_of_tprovable (Arithmetic.numeral_nlt T (not_lt.mp hab))
+    rw [← Bootstrapping.Arithmetic.neg_lessThan, C.mem_not_iff] at h₁
+    exact h₁ h
+  · exact fun h ↦ C.mem_of_tprovable (Arithmetic.numeral_lt T h)
+
+lemma numeral_injective : Function.Injective C.numeral := by
+  intro a b h
+  by_contra hab
+  have h₁ := C.mem_of_tprovable (Arithmetic.numeral_ne T hab)
+  rw [← Bootstrapping.Arithmetic.neg_equals, C.mem_not_iff, ← equal_eq_equals] at h₁
+  apply h₁
+  exact C.mem_equal_trans (h ▸ C.mem_equal_numeral a) (C.mem_equal_symm (C.mem_equal_numeral b))
+
+/-- The embedding of `V` into the model built from the completion sending `a` to the
+representative of the numeral of `a`. -/
+noncomputable def numeralEmbedding : V ↪ₛ[ℒₒᵣ] C.Model where
+  toFun := C.numeral
+  func' f v := by
+    cases f
+    · exact C.numeral_zero
+    · exact C.numeral_one
+    · exact C.numeral_add _ _
+    · exact C.numeral_mul _ _
+  rel' r _ := by cases r; exacts [congrArg _, C.numeral_lt_iff.mpr]
+  toFun_inj := C.numeral_injective
+  rel_inv' r _ := by cases r; exacts [fun h ↦ C.numeral_injective h, C.numeral_lt_iff.mp]
+
+lemma exists_lt_of_mem_substItrDisj (y m : V)
+    (h : C.Mem ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
+      ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val) :
+    ∃ i < m, C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val := by
+  have hMem : 𝚺ᴬ_[n + 3]-Predicate[V] C.Mem := C.definable.of_lt (by simp)
+  have hf : 𝚺ᴬ₁-Function₁[V] fun m ↦
+      ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
+        ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val := by
+    simp only [Semiformula.substItrDisj_val]
+    definability
+  have hg : 𝚺ᴬ₁-Function₁[V] fun i ↦
+      (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val := by
+    simp only [Semiformula.equal, Semiformula.rel_val, Nat.cast_ofNat, SemitermVec.val_succ,
+      Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil,
+      Bootstrapping.Arithmetic.val_numeral]
+    definability
+  have hP : 𝚷ᴬ_[n + 3]-Predicate[V] fun m ↦ C.Mem
+      ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
+        ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val :=
+    (C.definable.of_lt (by simp) : 𝚷ᴬ_[n + 3]-Predicate[V] C.Mem).comp₁ (hf.of_lt (by simp))
+  have hQ : 𝚺ᴬ_[n + 3]-Predicate[V] fun i ↦
+      C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val :=
+    hMem.comp₁ (hg.of_lt (by simp))
+  revert h
+  induction m using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 (n + 3) with
+  | definable =>
+    have h₁ : 𝚺ᴬ_[n + 3]-Predicate[V] fun m ↦
+        ∃ i < m, C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val :=
+      Bounding.HierarchySymbol.Definable.arithmetic_bexs_blt
+        (P := fun _ i ↦ C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val)
+        (f := fun v ↦ v 0) (.var 0) (hQ.retraction fun _ ↦ 0)
+    exact Bounding.HierarchySymbol.Definable.imp (Γ := 𝚺) hP h₁
+  | zero =>
+    intro h
+    rw [Semiformula.substItrDisj_zero] at h
+    exact (C.not_mem_falsum h).elim
+  | succ m ih =>
+    intro h
+    rw [Semiformula.substItrDisj_succ, C.mem_or_iff] at h
+    rcases h with h | h
+    · use m
+      and_intros
+      · exact lt_add_one m
+      · have e : (Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).subst
+            (𝕹 m :> ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)]) =
+            Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 m) := by
+          simp [equal_eq_equals]
+        rwa [e] at h
+    · obtain ⟨i, hi, hQ⟩ := ih h
+      exact ⟨i, hi.trans (lt_add_one m), hQ⟩
+
+end endExtension
+
+end model
 end Completion
 
 section existence
@@ -393,7 +538,8 @@ variable {T : ArithmeticTheory} [T.Δ₁] [Theory.Δ₁.Sentential T] {V : Type}
 /-- A sequent not derivable from `T` extends to a `𝚺ᴬ₂`-definable completion of `T` in which
 the negations of its formulas hold.
 
-- [Kay91, Theorem 13.13] -/
+- [Kay91, Theorem 13.13]
+- [KK00, §2] -/
 theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Derivable T c) :
     ∃ C : Completion T 2 V, ∀ x ∈ c, C.Mem (neg ℒₒᵣ x) := by
   have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) T

@@ -560,6 +560,20 @@ Kat26b:
   serial-number:
     arxiv: "2610.24976"
 
+KK00:
+  type: Article
+  title: On Models Constructed by Means of the Arithmetized Completeness Theorem
+  author:
+  - Kaye, Richard
+  - Kotlarski, Henryk
+  date: 2000
+  page-range: 505-516
+  parent:
+    type: Periodical
+    title: Mathematical Logic Quarterly
+    volume: 46
+    issue: 4
+
 KKS97:
   type: Article
   title: Exponentiation in power series fields

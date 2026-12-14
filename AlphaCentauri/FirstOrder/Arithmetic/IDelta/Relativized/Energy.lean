@@ -11,7 +11,7 @@ namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-set_option linter.unusedSectionVars false
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 /-! ## Energy -/
 
@@ -25,6 +25,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 
 variable {m : V} {u : V → V → V → V} {v : V → V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma lift_pair_rows (du : Graph₂ v) :
     Graph₃ (fun t j y => v ⟪t,j⟫ y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -47,6 +48,7 @@ def GridFamily (v : V → V → V) (m n N b D W : V) (u : V → V → V → V) :
     MeanTree n N (b*D) (fun y => W*D*v t y) (u t) ∧ SuffixOnly n N (u t) ∧
     ∀ j ≤ n, ∀ y < N, u t j y ≤ W*D*b
 
+omit [V↓[lang] ⊧* scheme] in
 lemma reindex_rows (du : Graph₃ u) (b t : V) :
     Graph₃ (fun i j y => u (i+b*t) j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -59,7 +61,7 @@ def TestSupply (n N R D W : V) : Prop :=
   ∀ P : V → V → Prop, Relativized.level.DefinableRel P → ∃ u, FamilyTree P n N R D W u
 
 lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
-    (room : b*m ≤ R) (dv : Graph₂ v)
+    (room : b * m ≤ R) (dv : Graph₂ v)
     (small : ∀ t < m, ∀ y < N, v t y ≤ b) :
     ∃ u, GridFamily v m n N b D W u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -69,7 +71,7 @@ lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
   refine ⟨_,l.threshold_rows h.1 W,?_⟩
   intro t ht
   have row : FamilyTree (fun i y => i < v t y) n N b D W (fun i j y => u (i+b*t) j y) := by
-    refine ⟨reindex_rows h.1 b t,?_⟩
+    use reindex_rows h.1 b t
     intro i hi
     have e := h.2 _ ((pack_lt hi ht).trans_le room)
     dsimp only at e
@@ -95,7 +97,7 @@ lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
       (fun i hi => Arithmetic.mul_le_mul_left ((row.2 i hi).1.range j hj y hy))
 
 lemma HasFamilies.grid (fam : HasFamilies n N D W) (l : Brief b)
-    (room : b*m ≤ N) (dv : Graph₂ v)
+    (room : b * m ≤ N) (dv : Graph₂ v)
     (small : ∀ t < m, ∀ y < N, v t y ≤ b) :
     ∃ u, GridFamily v m n N b D W u :=
   TestSupply.grid (R := N) fam l room dv small
@@ -104,14 +106,12 @@ end GridFamily
 
 section DiagonalError
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 lemma Brief.cross_row (l : Brief k) (df : Graph₁ f)
     (dg : Graph₁ g) (hj : j < k)
-    (off : ∀ i < k, i ≠ j → f i ≤ g i+E) :
+    (off : ∀ i < k, i ≠ j → f i ≤ g i + E) :
     total k f + g j ≤ total k g + f j + k*E := by
   have one (u : V → V) : Sums k (fun i => u j*truthBit (i = j)) (u j) := by
     simpa only [mul_one] using Sums.scale (count_singleton hj) (u j)
@@ -125,7 +125,7 @@ lemma Brief.cross_row (l : Brief k) (df : Graph₁ f)
 
 lemma Brief.cross_bound (l : Brief k) (df : Graph₁ f)
     (dg : Graph₁ g)
-    (off : ∀ i < k, ∀ j < k, i ≠ j → f (i+k*j) ≤ g (i+k*j)+E) :
+    (off : ∀ i < k, ∀ j < k, i ≠ j → f (i + k * j) ≤ g (i + k * j) + E) :
     total (k*k) f + total k (fun j => g (j+k*j)) ≤
       total (k*k) g + total k (fun j => f (j+k*j)) + k*(k*E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -158,8 +158,6 @@ end DiagonalError
 
 section SignedProduct
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -173,6 +171,7 @@ noncomputable def minusGram (k : V) (P Q : V → V → V) (z y : V) :=
 
 noncomputable def vectorSum (k : V) (P : V → V → V) (y : V) := total k (fun i => P i y)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma gram_graphs (dp : Graph₂ P) (dq : Graph₂ Q) (k : V) :
     Graph₂ (plusGram k P Q) ∧ Graph₂ (minusGram k P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -183,6 +182,7 @@ lemma gram_graphs (dp : Graph₂ P) (dq : Graph₂ Q) (k : V) :
   unfold plusGram minusGram
   constructor <;> definability
 
+omit [V↓[lang] ⊧* scheme] in
 lemma packed_product_column (df : Graph₁ f)
     (dg : Graph₁ g) (k : V) :
     Graph₁ (fun z => f (z%k)*g (z/k)) := by
@@ -210,8 +210,6 @@ end SignedProduct
 
 section OrthogonalError
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -220,10 +218,11 @@ variable {P Q : V → V → V} {U T : V → V → V → V}
 def FlipSeparated (n N k : V) (P Q : V → V → V) : Prop :=
   ∀ i < k, ∀ j < k, i ≠ j → CancelAxis n N (P i) (Q i) (P j) (Q j)
 
+omit [Oracle V] in
 lemma CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
     CancelAxis n N (fun y => a*f y) (fun y => a*g y) u v := by
   obtain ⟨i,hi,e⟩ := h
-  refine ⟨i,hi,?_⟩
+  use i,hi
   rcases e with ⟨o,w⟩ | ⟨o,w⟩
   · exact .inl ⟨fun y hy z hz x => ⟨congrArg (a*·) (o y hy z hz x).1,
       congrArg (a*·) (o y hy z hz x).2⟩,w⟩
@@ -231,8 +230,8 @@ lemma CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
       congrArg (a*·) (w y hy z hz x).2⟩⟩
 
 lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated n N k P Q)
-    (pos : GridFamily (plusGram k P Q) (k*k) n N b D W U)
-    (neg : GridFamily (minusGram k P Q) (k*k) n N b D W T) :
+    (pos : GridFamily (plusGram k P Q) (k * k) n N b D W U)
+    (neg : GridFamily (minusGram k P Q) (k * k) n N b D W T) :
     ¬ Apart (k*(k*(n*(b*D+b*D))))
       (total (k*k) (fun z => U z n 0) + total k (fun j => T (j+k*j) n 0))
       (total (k*k) (fun z => T z n 0) + total k (fun j => U (j+k*j) n 0)) := by
@@ -248,13 +247,12 @@ end OrthogonalError
 
 section GridSumTree
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
     (df : Graph₁ f) (sel : ∀ i < k, f i < m) :
     GridFamily (fun i y => P (f i) y) k n N b D W (fun i j y => U (f i) j y) := by
@@ -284,7 +282,7 @@ noncomputable def diagonalSum (k : V) (P : V → V → V) (y : V) :=
   total k (fun j => P (j+k*j) y)
 
 lemma grid_diag (l : Brief k) (dp : Graph₂ P)
-    (h : GridFamily P (k*k) n N b D W U) :
+    (h : GridFamily P (k * k) n N b D W U) :
     let r := fun j y => total k (fun i => U (i+k*i) j y)
     MeanTree n N (k*(b*D)) (fun y => W*D*diagonalSum k P y) r ∧ SuffixOnly n N r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -307,7 +305,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 variable {P Q : V → V → V} {U T : V → V → V → V}
 
 lemma gram_bound (hp : ∀ i < k, ∀ y < N, P i y ≤ b)
-    (hq : ∀ i < k, ∀ y < N, Q i y ≤ b) {z : V} (hz : z < k*k) (hy : y < N) :
+    (hq : ∀ i < k, ∀ y < N, Q i y ≤ b) {z : V} (hz : z < k * k) (hy : y < N) :
     plusGram k P Q z y ≤ b*b+b*b ∧ minusGram k P Q z y ≤ b*b+b*b := by
   have pos : 0 < k := lt_of_not_ge (fun h => by
     rw [le_antisymm h (Arithmetic.zero_le k),zero_mul] at hz
@@ -320,7 +318,7 @@ lemma gram_bound (hp : ∀ i < k, ∀ y < N, P i y ≤ b)
     (times_le (hq _ lo _ hy) (hp _ hi _ hy))⟩
 
 lemma orthogonal_sum (hn : Exponential n N) (fam : TestSupply n N R D W)
-    (l : Brief k) (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(k*k) ≤ R)
+    (l : Brief k) (lb : Brief (b * b + b * b)) (room : (b * b + b * b) * (k * k) ≤ R)
     (dp : Graph₂ P) (dq : Graph₂ Q)
     (hp : ∀ i < k, ∀ y < N, P i y ≤ b) (hq : ∀ i < k, ∀ y < N, Q i y ≤ b)
     (sep : FlipSeparated n N k P Q) :
@@ -350,8 +348,6 @@ end OrthogonalSum
 
 section AxisFunction
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -365,7 +361,8 @@ lemma complement_exists (hn : Exponential n N) (j y : V) : ∃! z, BitComplement
   have d : Relativized.level.DefinablePred (fun i => (digit i y = 1) ↔ i ≠ j) := by definability
   exact bit_comprehension (P := fun i => (digit i y = 1) ↔ i ≠ j) hn
 
-noncomputable def flipAt (hn : Exponential n N) (j y : V) := Classical.choose! (complement_exists hn j y)
+noncomputable def flipAt (hn : Exponential n N) (j y : V) :=
+  Classical.choose! (complement_exists hn j y)
 
 lemma flipAt_spec (hn : Exponential n N) (j y : V) : BitComplement n N j y (flipAt hn j y) :=
   (Classical.choose!_eq_iff_right (complement_exists hn j y)).mp rfl
@@ -393,7 +390,7 @@ lemma flipAt_axis (hn : Exponential n N) (hj : j < n) (y : V) : AxisFlip n j y (
 lemma flipAt_mask (hn : Exponential n N) (hj : j < n) :
     ∃ a < N, ∀ y < N, flipAt hn j y = xorWord n N y a := by
   obtain ⟨a,ha,flip⟩ := axis_mask hn hj
-  refine ⟨a,ha,?_⟩
+  use a,ha
   intro y hy
   apply word_ext hn (flipAt_spec hn _ _).1 (xor_bits hn hy a).1
   intro i hi
@@ -416,8 +413,6 @@ lemma SuffixOnly.reveal (h : SuffixOnly n N r) (hn : Exponential n N) (hj : j < 
 end AxisFunction
 
 section ShiftTotal
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -459,12 +454,11 @@ end ShiftTotal
 
 section Telescope
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
-lemma telescope_cancel {p q t : V} (eq : t+a = p+b)
+omit [Oracle V] in
+lemma telescope_cancel {p q t : V} (eq : t + a = p + b)
     (close : ¬ Apart E (2*t) (p+q)) : ¬ Apart E (p+2*b) (q+2*a) := by
   have l := le_of_not_gt fun h => close (.inl h)
   have w := le_of_not_gt fun h => close (.inr h)
@@ -540,8 +534,6 @@ end Telescope
 
 section Reveals
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -565,29 +557,9 @@ lemma reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
   · exact ⟨i,hi,.inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩⟩
   · exact ⟨j,hj,.inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩⟩
 
-lemma reveal_energy (hn : Exponential n N) (fam : HasFamilies n N D W)
-    (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(n*n) ≤ N)
-    (h : MeanTree n N E f r) (hr : SuffixOnly n N r) (cap : ∀ i < n, ∀ y < N, r i y ≤ b) :
-    let Q := siblingValues hn r
-    let J := (b*b+b*b)*D
-    (∀ y < N, ¬ Apart (n*(2*E)) (vectorSum n r y+2*r n 0) (vectorSum n Q y+2*f y)) ∧
-    ∃ a s t u,
-      MeanTree n N (n*n*J) (fun y => W*D*((vectorSum n r y)^2+(vectorSum n Q y)^2)) a ∧
-      MeanTree n N (n*n*J) (fun y => W*D*(2*vectorSum n r y*vectorSum n Q y)) s ∧
-      MeanTree n N (n*J) (fun y => W*D*diagonalSum n (plusGram n r Q) y) t ∧
-      MeanTree n N (n*J) (fun y => W*D*diagonalSum n (minusGram n r Q) y) u ∧
-      SuffixOnly n N a ∧ SuffixOnly n N s ∧ SuffixOnly n N t ∧ SuffixOnly n N u ∧
-      ¬ Apart (n*(n*(n*(J+J)))) (a n 0 + u n 0) (s n 0 + t n 0) := by
-  have l := (tree_height_short hn).mono (le_self_add : n ≤ n+1)
-  exact ⟨fun _ hy => h.telescope hr hn hy,
-    orthogonal_sum hn fam l lb room h.graph (sibling_graph hn h.graph) cap
-      (fun i hi y _ => cap i hi _ (flipAt_spec hn i y).1) (reveal_separated hn hr)⟩
-
 end Reveals
 
 section ShiftIndex
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {l N D W b z i j : V} {r T : V → V → V}
 
@@ -598,26 +570,34 @@ noncomputable def sourceIndex (z : V) := z/2/2
 noncomputable def shiftLength (l : V) := 2*(2*(l-2))
 noncomputable def sourceAxis (l z : V) := axis (2*l) (lane z) (sourceIndex z)
 
+omit [Oracle V] in
 lemma lane_range (z : V) : lane z < 2 := mod_lt _ zero_lt_two
+omit [Oracle V] in
 lemma across_range (z : V) : across z < 2 := (sub_le_self _ _).trans_lt one_lt_two
+omit [Oracle V] in
 lemma lane_diff (z : V) : lane z ≠ across z := by
   have h := lane_range z
   rw [← one_add_one_eq_two,lt_succ_iff_le] at h
   rcases le_one_iff_eq_zero_or_one.mp h with e | e <;> simp [across,e]
 
+omit [Oracle V] in
 lemma distance_range (z : V) : 0 < distance z ∧ distance z ≤ 2 := by
-  have h : z/2%2 ≤ 1 := lt_succ_iff_le.mp ((mod_lt (z/2) zero_lt_two).trans_eq one_add_one_eq_two.symm)
+  have h : z/2%2 ≤ 1 :=
+    lt_succ_iff_le.mp ((mod_lt (z/2) zero_lt_two).trans_eq one_add_one_eq_two.symm)
   exact ⟨pos_iff_one_le.mpr le_self_add,(add_le_add_right h _).trans_eq one_add_one_eq_two⟩
 
+omit [Oracle V] in
 lemma source_top (hl : 2 ≤ l) (hz : z < shiftLength l) :
     sourceIndex z + distance z < l := by
   have x : z/2 < 2*(l-2) := div_lt_of_lt_mul (by rw [mul_comm]; exact hz)
   have y : sourceIndex z < l-2 := div_lt_of_lt_mul (by rw [mul_comm]; exact x)
   exact (add_lt_add_of_lt_of_le y (distance_range z).2).trans_eq (sub_add_self_of_le hl)
 
+omit [Oracle V] in
 lemma source_inside (hl : 2 ≤ l) (hz : z < shiftLength l) : sourceIndex z < l :=
   le_self_add.trans_lt (source_top hl hz)
 
+omit [Oracle V] in
 lemma shift_index_inj (a : lane i = lane j) (b : sourceIndex i = sourceIndex j)
     (c : distance i = distance j) : i = j := by
   have e : i/2%2 = j/2%2 := add_left_cancel c
@@ -635,8 +615,6 @@ end ShiftIndex
 
 section ShiftFamily
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {l N D W b z i j : V} {r T : V → V → V}
 
 structure ShiftFamily (l N : V) (T : V → V → V) : Prop where
@@ -646,14 +624,15 @@ structure ShiftFamily (l N : V) (T : V → V → V) : Prop where
 def FamilyImage (l N z y x : V) : Prop :=
   ChangePrefix (2*l) N (ShiftControl l (lane z) (across z) (distance z)) (2*l) y x
 
-lemma family_image (hn : Exponential (2*l) N) (z y : V) : ∃! x, FamilyImage l N z y x := by
-  obtain ⟨T,_,run⟩ := prefix_map hn (M := ShiftControl l (lane z) (across z) (distance z)) inferInstance
+lemma family_image (hn : Exponential (2 * l) N) (z y : V) : ∃! x, FamilyImage l N z y x := by
+  obtain ⟨T,_,run⟩ :=
+    prefix_map hn (M := ShiftControl l (lane z) (across z) (distance z)) inferInstance
   refine ⟨_,run (2*l) y,?_⟩
   intro x hx
   apply word_ext hn hx.1 (run _ _).1
   exact fun i hi => (hx.2 i hi).trans ((run _ _).2 i hi).symm
 
-lemma shift_family (hn : Exponential (2*l) N) : ∃ T, ShiftFamily l N T := by
+lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let T := fun z y => Classical.choose! (family_image hn z y)
   have spec (z y x : V) : x = T z y ↔ FamilyImage l N z y x := Classical.choose!_eq_iff_right _
@@ -665,6 +644,7 @@ lemma shift_family (hn : Exponential (2*l) N) : ∃ T, ShiftFamily l N T := by
 
 noncomputable def moved (l : V) (T r : V → V → V) (z y : V) := r (sourceAxis l z) (T z y)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma ShiftFamily.moved_def (h : ShiftFamily l N T) (dr : Graph₂ r) :
     Graph₂ (moved l T r) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -684,8 +664,8 @@ variable {R : V}
 
 variable {l N D W b z i j : V} {r T : V → V → V}
 
-lemma ShiftFamily.separated (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
-    (hl : 2 ≤ l) (hr : SuffixOnly (2*l) N r) :
+lemma ShiftFamily.separated (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
+    (hl : 2 ≤ l) (hr : SuffixOnly (2 * l) N r) :
     FlipSeparated (2*l) N (shiftLength l) (moved l T r) (moved l T (siblingValues hn r)) := by
   intro i hi j hj ne
   exact shift_cancel (T := T i) (U := T j) (f := r (sourceAxis l i)) (f' := r (sourceAxis l j))
@@ -697,11 +677,11 @@ lemma ShiftFamily.separated (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (hr.reveal hn (axis_lt (lane_range j) (source_inside hl hj)))
     (fun e => ne (shift_index_inj e.1 e.2.1 e.2.2))
 
-lemma ShiftFamily.energy (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
-    (hl : 2 ≤ l) (hr : SuffixOnly (2*l) N r) (dr : Graph₂ r)
-    (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ b)
-    (fam : TestSupply (2*l) N R D W) (lb : Brief (b*b+b*b))
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R) :
+lemma ShiftFamily.energy (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
+    (hl : 2 ≤ l) (hr : SuffixOnly (2 * l) N r) (dr : Graph₂ r)
+    (cap : ∀ i < 2 * l, ∀ y < N, r i y ≤ b)
+    (fam : TestSupply (2 * l) N R D W) (lb : Brief (b * b + b * b))
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R) :
     let k := shiftLength l
     let P := moved l T r
     let Q := moved l T (siblingValues hn r)
@@ -741,7 +721,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
 lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
-    (l : Brief b) (room : b*(n+1) ≤ R)
+    (l : Brief b) (room : b * (n + 1) ≤ R)
     (stable : StableControls n N M) (dM : Relativized.level.DefinableRel M)
     (df : Graph₁ f) (small : ∀ y < N, f y ≤ b)
     {U : V → V} (act : BlockShear n N M U) :
@@ -772,8 +752,6 @@ end ControlledGrid
 
 section Compared
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -781,6 +759,7 @@ def Compared (n N E a : V) (f g : V → V) : Prop :=
   ∃ r s, MeanTree n N E f r ∧ MeanTree n N E g s ∧ SuffixOnly n N r ∧ SuffixOnly n N s ∧
     ¬ Apart a (r n 0) (s n 0)
 
+omit [Oracle V] in
 lemma apart_add {x y u v : V} (h : ¬ Apart a x y) (k : ¬ Apart b u v) :
     ¬ Apart (a+b) (x+u) (y+v) := by
   have t := add_le_add (le_of_not_gt fun e => h (.inl e)) (le_of_not_gt fun e => k (.inl e))
@@ -789,16 +768,19 @@ lemma apart_add {x y u v : V} (h : ¬ Apart a x y) (k : ¬ Apart b u v) :
   have right : y+v ≤ x+u+(a+b) := w.trans_eq (by ac_rfl)
   exact fun bad => bad.elim left.not_gt right.not_gt
 
+omit [Oracle V] in
 lemma SuffixOnly.add (h : SuffixOnly n N r) (k : SuffixOnly n N s) :
     SuffixOnly n N (fun j y => r j y+s j y) :=
   fun i hi y hy z hz e => congrArg₂ (·+·) (h i hi y hy z hz e) (k i hi y hy z hz e)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma Compared.add {p q : V → V} (h : Compared n N E a f g) (k : Compared n N F b p q) :
     Compared n N (E+F) (a+b) (fun y => f y+p y) (fun y => g y+q y) := by
   obtain ⟨_,_,u,v,i,j,e⟩ := h
   obtain ⟨_,_,w,t,l,r,d⟩ := k
   exact ⟨_,_,u.add w,v.add t,i.add l,j.add r,apart_add e d⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma Compared.congr {p q : V → V} (h : Compared n N E a f g)
     (left : ∀ y < N, f y = p y) (right : ∀ y < N, g y = q y) : Compared n N E a p q := by
   obtain ⟨r,s,u,v,i,j,e⟩ := h
@@ -815,8 +797,6 @@ lemma Compared.bound (h : Compared n N E a f g) (hn : Exponential n N)
 end Compared
 
 section PackFour
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
@@ -846,10 +826,11 @@ lemma two_columns (s : Brief (2 : V)) (dp : Graph₂ r) (k : V)
   rw [l.swap s dp]
   exact two_total s (l.family (matrix_flip dp))
 
-lemma four_groups (s : Brief (2 : V)) (h : Brief (l-2)) (df : Graph₁ f) :
+lemma four_groups (s : Brief (2 : V)) (h : Brief (l - 2)) (df : Graph₁ f) :
     total (shiftLength l) f =
       (total (l-2) (fun i => f (shiftCode 0 0 i)) + total (l-2) (fun i => f (shiftCode 0 1 i))) +
-      (total (l-2) (fun i => f (shiftCode 1 0 i)) + total (l-2) (fun i => f (shiftCode 1 1 i))) := by
+      (total (l-2) (fun i => f (shiftCode 1 0 i)) +
+        total (l-2) (fun i => f (shiftCode 1 1 i))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.1
   have := df.2
@@ -867,8 +848,6 @@ end PackFour
 
 section LaneSums
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
 noncomputable def laneSum (l : V) (r : V → V → V) (b y : V) :=
@@ -877,15 +856,15 @@ noncomputable def laneSum (l : V) (r : V → V → V) (b y : V) :=
 noncomputable def interior (l : V) (r : V → V → V) (y : V) :=
   laneSum l r 0 y+laneSum l r 1 y
 
-lemma lane_defined (h : Brief (l-2)) (dr : Graph₂ r) (b : V) :
+lemma lane_defined (h : Brief (l - 2)) (dr : Graph₂ r) (b : V) :
     Graph₁ (laneSum l r b) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dr.1
   have := dr.2
   exact h.family (q := fun y i => r (axis (2*l) b i) y) (by unfold axis; definability)
 
-lemma lane_bound (h : Brief (l-2)) (dr : Graph₂ r) (hb : b < 2)
-    (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ a) (hy : y < N) : laneSum l r b y ≤ (l-2)*a := by
+lemma lane_bound (h : Brief (l - 2)) (dr : Graph₂ r) (hb : b < 2)
+    (cap : ∀ i < 2 * l, ∀ y < N, r i y ≤ a) (hy : y < N) : laneSum l r b y ≤ (l-2)*a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dr.1
   have := dr.2
@@ -901,14 +880,14 @@ lemma ShiftFamily.at_move (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) :
     BlockShear (2*l) N (ShiftControl l b (1-b) (1+j)) (T (shearCode b j)) := by
   simpa only [shiftCode,mul_zero,add_zero,shearCode] using h.at_code hb hj 0
 
-lemma ShiftFamily.same_move (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.same_move (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hb : b < 2) (hj : j < 2) (i : V) (hy : y < N) :
     T (shiftCode b j i) y = T (shearCode b j) y := by
   have e := h.at_code hb hj i _ hy
   have m := h.at_move hb hj _ hy
   exact word_ext hn e.1 m.1 (fun t ht => (e.2 t ht).trans (m.2 t ht).symm)
 
-lemma ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hb : b < 2) (hj : j < 2) (hy : y < N) (r : V → V → V) :
     total (l-2) (fun i => moved l T r (shiftCode b j i) y) =
       laneSum l r b (T (shearCode b j) y) := by
@@ -925,13 +904,13 @@ variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
-lemma interior_size (hn : Exponential (2*l) N) (hl : 2 ≤ l) :
+lemma interior_size (hn : Exponential (2 * l) N) (hl : 2 ≤ l) :
     Brief (2 : V) ∧ Brief (l-2) := by
   have x := (tree_height_short hn).mono (le_self_add : 2*l ≤ 2*l+1)
   have s : Brief l := x.mono (by rw [two_mul]; exact le_self_add)
   exact ⟨s.mono hl,s.mono (sub_le_self _ _)⟩
 
-lemma ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
+lemma ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hl : 2 ≤ l) (hy : y < N) (dr : Graph₂ r) :
     vectorSum (shiftLength l) (moved l T r) y =
       (laneSum l r 0 (T (shearCode 0 0) y)+laneSum l r 0 (T (shearCode 0 1) y)) +
@@ -944,13 +923,14 @@ lemma ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
     (congrArg₂ (·+·) (h.group_sum hn one_lt_two zero_lt_two hy r)
       (h.group_sum hn one_lt_two one_lt_two hy r)))
 
-lemma ShiftFamily.total_compare (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
-    (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
-    (dr : Graph₂ r) (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ a)
-    (short : Brief ((l-2)*a)) (room : (l-2)*a*(2*l+1) ≤ R) :
+lemma ShiftFamily.total_compare (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
+    (hl : 2 ≤ l) (fam : TestSupply (2 * l) N R D W)
+    (dr : Graph₂ r) (cap : ∀ i < 2 * l, ∀ y < N, r i y ≤ a)
+    (short : Brief ((l - 2) * a)) (room : (l - 2) * a * (2 * l + 1) ≤ R) :
     let E := (l-2)*a*D
     Compared (2*l) N (4*E) (4*(2*l*(2*l*(E+E))))
-      (fun y => W*D*(2*interior l r y)) (fun y => W*D*vectorSum (shiftLength l) (moved l T r) y) := by
+      (fun y => W*D*(2*interior l r y))
+      (fun y => W*D*vectorSum (shiftLength l) (moved l T r) y) := by
   have t := (interior_size hn hl).2
   let E := (l-2)*a*D
   have one (b j : V) (hb : b < 2) (hj : j < 2) :
@@ -989,6 +969,7 @@ variable {P Q : V → V → V}
 noncomputable def plusSq (P Q : V → V → V) (i y : V) := P i y*P i y + Q i y*Q i y
 noncomputable def minusSq (P Q : V → V → V) (i y : V) := P i y*Q i y + Q i y*P i y
 
+omit [V↓[lang] ⊧* scheme] in
 lemma square_graphs (dp : Graph₂ P) (dq : Graph₂ Q) :
     Graph₂ (plusSq P Q) ∧ Graph₂ (minusSq P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -999,7 +980,7 @@ lemma square_graphs (dp : Graph₂ P) (dq : Graph₂ Q) :
   unfold plusSq minusSq
   constructor <;> definability
 
-lemma shifted_diagonal (h : ShiftFamily l N T) (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma shifted_diagonal (h : ShiftFamily l N T) (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (dp : Graph₂ P) (dq : Graph₂ Q) (y : V) :
     let k := shiftLength l
     diagonalSum k (plusGram k (moved l T P) (moved l T Q)) y =
@@ -1019,11 +1000,12 @@ lemma shifted_diagonal (h : ShiftFamily l N T) (hn : Exponential (2*l) N) (hl : 
     rw [minusGram,low_pack hi,high_pack hi]
     rfl
 
-lemma ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
-    (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
+lemma ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
+    (hl : 2 ≤ l) (fam : TestSupply (2 * l) N R D W)
     (dp : Graph₂ P) (dq : Graph₂ Q)
-    (hp : ∀ i < 2*l, ∀ y < N, P i y ≤ b) (hq : ∀ i < 2*l, ∀ y < N, Q i y ≤ b)
-    (short : Brief ((l-2)*(b*b+b*b))) (room : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
+    (hp : ∀ i < 2 * l, ∀ y < N, P i y ≤ b) (hq : ∀ i < 2 * l, ∀ y < N, Q i y ≤ b)
+    (short : Brief ((l - 2) * (b * b + b * b)))
+    (room : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let E := (l-2)*(b*b+b*b)*D
     let k := shiftLength l
     let cost := 4*(2*l*(2*l*(E+E)))
@@ -1053,19 +1035,21 @@ variable {R : V}
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] in
 lemma apart_reverse {a x y : V} (h : ¬ Apart a x y) : ¬ Apart a y x :=
   fun e => h (Or.symm e)
 
+omit [Oracle V] in
 lemma apart_pad {a x y : V} (z : V) (h : ¬ Apart a x y) : ¬ Apart a (z+x) (z+y) := by
   have t : ¬ Apart (0 : V) z z := by simp [Apart]
   simpa only [zero_add] using apart_add t h
 
-lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2*l) N)
-    (hl : 2 ≤ l) (hr : SuffixOnly (2*l) N r) (dr : Graph₂ r)
-    (cap : ∀ i < 2*l, ∀ y < N, r i y ≤ b)
-    (fam : TestSupply (2*l) N R D W) (lb : Brief (b*b+b*b))
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
-    (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
+lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
+    (hl : 2 ≤ l) (hr : SuffixOnly (2 * l) N r) (dr : Graph₂ r)
+    (cap : ∀ i < 2 * l, ∀ y < N, r i y ≤ b)
+    (fam : TestSupply (2 * l) N R D W) (lb : Brief (b * b + b * b))
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
+    (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let k := shiftLength l
     let q := siblingValues hn r
     let P := moved l T r
@@ -1111,7 +1095,7 @@ def NormIdentity (n N E c w : V) (p q d e : V → V) : Prop :=
     (fun y => w*(negNorm (p y) (q y)+d y))
 
 lemma vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
-    (l : Brief k) (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(k*k) ≤ R)
+    (l : Brief k) (lb : Brief (b * b + b * b)) (room : (b * b + b * b) * (k * k) ≤ R)
     (dp : Graph₂ P) (dq : Graph₂ Q)
     (hp : ∀ i < k, ∀ y < N, P i y ≤ b) (hq : ∀ i < k, ∀ y < N, Q i y ≤ b)
     (sep : FlipSeparated n N k P Q) :
@@ -1137,7 +1121,7 @@ lemma vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (fun y _ => by rw [t,mul_add (W*D) (negNorm _ _)]; rfl)
 
 lemma subfamily_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
-    (l : Brief k) (lb : Brief (b*b+b*b)) (room : (b*b+b*b)*(k*k) ≤ R)
+    (l : Brief k) (lb : Brief (b * b + b * b)) (room : (b * b + b * b) * (k * k) ≤ R)
     (dr : Graph₂ r) (hr : SuffixOnly n N r)
     (cap : ∀ i < n, ∀ y < N, r i y ≤ b)
     (df : Graph₁ f) (into : ∀ i < k, f i < n)
@@ -1165,22 +1149,16 @@ end VectorEnergy
 
 section ReverseInterior
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
 variable {m n k : V}
 
+omit [Oracle V] in
 lemma reversed_in (hi : i < k) : k-(i+1) < k := by
   apply succ_le_iff_lt.mp
   exact le_trans (add_le_add_right le_add_self _) (sub_add_self_of_le (succ_le_iff_lt.mpr hi)).le
 
-lemma reversed_inj (hi : i < k) (hj : j < k) (e : k-(i+1) = k-(j+1)) : i = j := by
-  have t := sub_add_self_of_le (succ_le_iff_lt.mpr hi)
-  rw [e] at t
-  exact add_right_cancel (add_left_cancel (t.trans (sub_add_self_of_le (succ_le_iff_lt.mpr hj)).symm))
-
-lemma Brief.reverse_append (h : Brief n) (eq : m+k = n) (df : Graph₁ f) :
+lemma Brief.reverse_append (h : Brief n) (eq : m + k = n) (df : Graph₁ f) :
     total n f = total m f + total k (fun i => f (n-(i+1))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.1
@@ -1209,10 +1187,11 @@ lemma Brief.reverse_append (h : Brief n) (eq : m+k = n) (df : Graph₁ f) :
     apply add_right_cancel (b := j+1)
     rw [add_assoc,e,eq,sub_add_self_of_le (succ_le_iff_lt.mpr (hj.trans_le lk))]
 
+omit [Oracle V] in
 lemma interior_partition (hl : 2 ≤ l) : 4+2*(l-2) = 2*l := by
   rw [show (4 : V) = 2*2 by grind,← mul_add,add_comm 2 (l-2),sub_add_self_of_le hl]
 
-lemma interior_order (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma interior_order (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (dr : Graph₂ r) (y : V) :
     vectorSum (2*(l-2)) (fun i => r (2*l-(i+1))) y = interior l r y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1223,7 +1202,7 @@ lemma interior_order (hn : Exponential (2*l) N) (hl : 2 ≤ l)
   have g : Graph₂ (fun i j => r (2*l-(j+2*i+1)) y) := by definability
   exact (s.pack t d).trans (two_columns s g _ t)
 
-lemma split_reveals (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma split_reveals (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (dr : Graph₂ r) (y : V) :
     vectorSum (2*l) r y = vectorSum 4 r y + interior l r y := by
   rw [← interior_order hn hl dr y]
@@ -1263,7 +1242,8 @@ lemma RevealFrame.subset (h : RevealFrame n N R D W b r) (hk : k ≤ n)
       (sum (plusSq r q)) (sum (minusSq r q)) :=
   subfamily_energy h.power h.family
     ((tree_height_short h.power).mono (hk.trans le_self_add)) h.small
-    ((Arithmetic.mul_le_mul_left (times_le hk hk)).trans h.room) h.graph h.suffix h.bound df into inj
+    ((Arithmetic.mul_le_mul_left (times_le hk hk)).trans h.room) h.graph h.suffix h.bound df into
+    inj
 
 lemma RevealFrame.initial (h : RevealFrame n N R D W b r) (hk : k ≤ n) :
     let E := (b*b+b*b)*D
@@ -1274,7 +1254,7 @@ lemma RevealFrame.initial (h : RevealFrame n N R D W b r) (hk : k ≤ n) :
   exact h.subset hk (f := fun i => i) (by definability) (fun _ hi => hi.trans_le hk)
     (fun _ _ _ _ e => e)
 
-lemma RevealFrame.lane_norm (h : RevealFrame (2*l) N R D W b r) (ha : a < 2) :
+lemma RevealFrame.lane_norm (h : RevealFrame (2 * l) N R D W b r) (ha : a < 2) :
     let E := (b*b+b*b)*D
     let q := siblingValues h.power r
     let sum := fun (R : V → V → V) => laneSum l R a
@@ -1287,32 +1267,9 @@ lemma RevealFrame.lane_norm (h : RevealFrame (2*l) N R D W b r) (ha : a < 2) :
     (fun _ hi => axis_lt ha (hi.trans_le lt))
     (fun _ hi _ hj e => (axis_inj ha ha (hi.trans_le lt) (hj.trans_le lt) e).2)
 
-lemma RevealFrame.interior_norm (h : RevealFrame (2*l) N R D W b r) (hl : 2 ≤ l) :
-    let E := (b*b+b*b)*D
-    let k := 2*(l-2)
-    let q := siblingValues h.power r
-    NormIdentity (2*l) N (squareLoss k E) (crossLoss (2*l) k E) (W*D)
-      (interior l r) (interior l q) (interior l (plusSq r q)) (interior l (minusSq r q)) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have hk : 2*(l-2) ≤ 2*l := Arithmetic.mul_le_mul_left (sub_le_self _ _)
-  have e := h.subset hk (f := fun i => 2*l-(i+1)) (by definability)
-    (fun _ hi => reversed_in (hi.trans_le hk))
-    (fun _ hi _ hj => reversed_inj (hi.trans_le hk) (hj.trans_le hk))
-  have g := sibling_graph h.power h.graph
-  obtain ⟨p,q⟩ := square_graphs h.graph g
-  apply Compared.congr e
-  · intro y _
-    dsimp only
-    rw [interior_order h.power hl h.graph,interior_order h.power hl g,interior_order h.power hl q]
-  · intro y _
-    dsimp only
-    rw [interior_order h.power hl h.graph,interior_order h.power hl g,interior_order h.power hl p]
-
 end RevealFrame
 
 section MeanLE
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1325,15 +1282,18 @@ def MeanLE (n N w c : V) (p q : V → V) : Prop :=
 
 noncomputable def fee (n E a : V) := a+n*(E+E)
 
-lemma Compared.mean_le (d : Compared n N E a (fun y => w*p y) (fun y => w*q y)) :
+omit [V↓[lang] ⊧* scheme] in
+lemma Compared.mean_le (d : Compared n N E a (fun y => w * p y) (fun y => w * q y)) :
     MeanLE n N w (fee n E a) p q := by
   obtain ⟨_,_,u,v,_,_,e⟩ := d
   exact ⟨_,_,_,_,_,_,u,v,fun y _ => (add_comm _ _).le,le_of_not_gt fun h => e (.inl h),rfl⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma Compared.reverse (d : Compared n N E a f g) : Compared n N E a g f := by
   obtain ⟨_,_,u,v,l,r,e⟩ := d
   exact ⟨_,_,v,u,r,l,apart_reverse e⟩
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.add (d : MeanLE n N w a p q) (e : MeanLE n N w b h k) :
     MeanLE n N w (a+b) (fun y => p y+h y) (fun y => q y+k y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
@@ -1345,6 +1305,7 @@ lemma MeanLE.add (d : MeanLE n N w a p q) (e : MeanLE n N w b h k) :
   · exact (add_le_add r r').trans_eq (by ac_rfl)
   · grind
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.scale (d : MeanLE n N w a p q) (t : V) :
     MeanLE n N w (t*a) (fun y => t*p y) (fun y => t*q y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
@@ -1356,6 +1317,7 @@ lemma MeanLE.scale (d : MeanLE n N w a p q) (t : V) :
     exact Arithmetic.mul_le_mul_left r
   · grind
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.weaken (d : MeanLE n N w a p q)
     (e : ∀ y < N, h y + q y ≤ k y + p y) : MeanLE n N w a h k := by
   obtain ⟨_,_,f,g,_,_,u,v,l,r,t⟩ := d
@@ -1370,7 +1332,7 @@ lemma MeanLE.weaken (d : MeanLE n N w a p q)
     _ = _ := by ac_rfl
 
 lemma MeanLE.bound (d : MeanLE n N w a p q) (hn : Exponential n N)
-    (u : MeanTree n N E (fun y => w*p y) r) (v : MeanTree n N F (fun y => w*q y) s) :
+    (u : MeanTree n N E (fun y => w * p y) r) (v : MeanTree n N F (fun y => w * q y) s) :
     r n 0 ≤ s n 0 + (a+n*(E+F)) := by
   obtain ⟨G,c,_,_,t,z,ut,vz,l,o,rfl⟩ := d
   have comp := (u.add vz).compare (v.add ut) hn
@@ -1387,8 +1349,6 @@ end MeanLE
 
 section GapSquares
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -1399,10 +1359,12 @@ noncomputable def negDot (x c u v : V) := x*v+c*u
 noncomputable def payP (x c u v : V) := 8*posDot x c u v + negNorm u v
 noncomputable def payN (x c u v : V) := 8*negDot x c u v + posNorm u v
 
-lemma square_transfer {l h : V} (u v : V) (eq : l+posNorm u v = h+negNorm u v) : l ≤ h := by
+omit [Oracle V] in
+lemma square_transfer {l h : V} (u v : V) (eq : l + posNorm u v = h + negNorm u v) : l ≤ h := by
   apply (add_le_add_iff_right (negNorm u v)).mp
   exact (add_le_add_right (two_mul_le_add_sq u v) _).trans_eq eq
 
+omit [Oracle V] in
 lemma shear_square (x c t u v : V) :
     payP t c u v + (8*negDot x c u v + 16*negNorm x t) ≤
     payN t c u v + (8*posDot x c u v + 16*posNorm x t) := by
@@ -1410,6 +1372,7 @@ lemma shear_square (x c t u v : V) :
   unfold payP payN posDot negDot posNorm negNorm
   grind
 
+omit [Oracle V] in
 lemma flip_square (x c t u v : V) :
     16*posDot x c u v + 8*negNorm u v + 2*negNorm x t +
       (8*negDot x c u v + 8*posDot t c v u) ≤
@@ -1422,6 +1385,7 @@ lemma flip_square (x c t u v : V) :
   unfold posDot negDot posNorm negNorm
   grind
 
+omit [Oracle V] in
 lemma full_square (x c u v : V) :
     8*posDot x c u v + 4*negNorm x c + 4*negNorm u v ≤
     8*negDot x c u v + 4*posNorm x c + 4*posNorm u v := by
@@ -1451,7 +1415,7 @@ def MoveCost (n N w a b : V) (T : V → V) : Prop :=
     MeanLE n N w a p (fun y => p (T y)) ∧ MeanLE n N w a (fun y => p (T y)) p
 
 lemma shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
-    (l : Brief b) (room : b*(n+1) ≤ R)
+    (l : Brief b) (room : b * (n + 1) ≤ R)
     (stable : StableControls n N M) (dM : Relativized.level.DefinableRel M)
     (act : BlockShear n N M T) :
     MoveCost n N (W*D) (fee n (b*D) (n*(n*(b*D+b*D)))) b T := by
@@ -1493,8 +1457,6 @@ end MoveCost
 
 section PayForms
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -1522,7 +1484,8 @@ lemma pay_bounds (ht : t ≤ b) (hc : c ≤ b) (hu : u ≤ b) (hv : v ≤ b) :
     add_le_add (Arithmetic.mul_le_mul_left (add_le_add (times_le ht hv) (times_le hc hu)))
     (add_le_add (times_le hu hu) (times_le hv hv))⟩
 
-lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a+y = b+x) : a ≤ b := by
+omit [Oracle V] in
+lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a + y = b + x) : a ≤ b := by
   apply (add_le_add_iff_right x).mp
   exact (add_le_add_right h _).trans_eq e
 
@@ -1580,8 +1543,6 @@ end PayForms
 
 section FourMoves
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -1594,9 +1555,11 @@ variable {P Q : V → V → V}
 noncomputable def fourSum (g : V → V) :=
   (g (shearCode 0 0)+g (shearCode 0 1)) + (g (shearCode 1 0)+g (shearCode 1 1))
 
+omit [Oracle V] in
 lemma four_code {i : V} (hi : i < 2) (hj : j < 2) : shearCode i j < 4 :=
   (pack_lt hi hj).trans_eq (by grind)
 
+omit [V↓[lang] ⊧* scheme] in
 lemma quad_mean (d : ∀ i < 4, MeanLE n N w a (P i) (Q i)) :
     MeanLE n N w (4*a) (fun y => fourSum fun i => P i y) (fun y => fourSum fun i => Q i y) := by
   rw [show 4*a = (a+a)+(a+a) by grind]
@@ -1640,7 +1603,7 @@ lemma lane_quad (g : V → V) : fourSum (fun i => g (lane i)) = 2*(g 0+g 1) := b
   grind
 
 lemma ShiftFamily.pull_eq {T : V → V → V} (h : ShiftFamily l N T)
-    (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+    (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (d : Graph₂ P) (hy : y < N) :
     vectorSum (shiftLength l) (moved l T P) y = pull l T P y := by
   rw [h.moved_total hn hl hy d]
@@ -1653,8 +1616,6 @@ end FourMoves
 
 section FourAlgebra
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -1662,20 +1623,24 @@ variable {w t u v : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
+omit [Oracle V] in
 lemma four_add (p q : V → V) :
     fourSum (fun i => p i+q i) = fourSum p+fourSum q := by
   unfold fourSum
   dsimp only
   ac_rfl
 
+omit [Oracle V] in
 lemma four_scale (t : V) (p : V → V) :
     fourSum (fun i => t*p i) = t*fourSum p := by simp only [fourSum,mul_add]
 
+omit [Oracle V] in
 lemma four_pos (x c : V) (p q : V → V) :
     fourSum (fun i => posDot x c (p i) (q i)) = posDot x c (fourSum p) (fourSum q) := by
   unfold posDot
   rw [four_add,four_scale,four_scale]
 
+omit [Oracle V] in
 lemma four_neg (x c : V) (p q : V → V) :
     fourSum (fun i => negDot x c (p i) (q i)) = negDot x c (fourSum p) (fourSum q) := by
   unfold negDot
@@ -1711,8 +1676,6 @@ lemma plus_quad (hl : Brief (2 : V)) (dp : Graph₂ P)
 end FourAlgebra
 
 section MoveGroups
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1911,8 +1874,8 @@ noncomputable def pullFee (l b D : V) :=
   fee (2*l) (k*k*E+4*J) (cost+crossLoss (2*l) k E+cost)
 
 lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
-    (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
+    (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
     MeanLE (2*l) N (W*D) (pullFee l b D)
       (fun y => posNorm (pull l T P y) (pull l T Q y) + 2*interior l (minusSq P Q) y)
@@ -1930,10 +1893,12 @@ lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamil
       (sibling_graph h.power h.graph) hy, mul_add (W*D) (negNorm _ _)]
     rfl
 
+omit [V↓[lang] ⊧* scheme] in
 lemma NormIdentity.upper (d : NormIdentity n N E a w f g p q) :
     MeanLE n N w (fee n E a) (fun y => posNorm (f y) (g y)+q y)
       (fun y => negNorm (f y) (g y)+p y) := Compared.mean_le d
 
+omit [V↓[lang] ⊧* scheme] in
 lemma NormIdentity.lower (d : NormIdentity n N E a w f g p q) :
     MeanLE n N w (fee n E a) (fun y => negNorm (f y) (g y)+p y)
       (fun y => posNorm (f y) (g y)+q y) := Compared.mean_le (Compared.reverse d)
@@ -1981,8 +1946,8 @@ lemma diag_positive {m : V} (hk : Brief m) (dp : Graph₂ P)
   exact le_of_balance (two_mul_le_add_sq (P i y) (Q i y)) (by grind)
 
 lemma MotionFrame.diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
-    (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
+    (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
     MeanLE (2*l) N (W*D) (assemblyFee l b B D)
       (fun y => 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
@@ -1995,8 +1960,8 @@ lemma MotionFrame.diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFami
   exact le_of_eq (by grind only)
 
 lemma MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
-    (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
+    (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
     MeanLE (2*l) N (W*D) (assemblyFee l b B D)
       (fun y => 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
@@ -2015,8 +1980,8 @@ lemma MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : Shif
   grind only
 
 lemma MotionFrame.full_energy (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
-    (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R) :
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
+    (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
     MeanLE (2*l) N (W*D) (gapFee l b B D)
       (fun y => 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
@@ -2030,8 +1995,6 @@ lemma MotionFrame.full_energy (h : MotionFrame l N R D W b B c f P) (sh : ShiftF
 end GapAssembly
 
 section GapResidual
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -2077,6 +2040,7 @@ lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
   unfold posDot negDot posNorm negNorm
   grind only
 
+omit [V↓[lang] ⊧* scheme] in
 lemma MeanLE.allowance {p' q' : V → V} (d : MeanLE n N w a p q) (e : V)
     (close : ∀ y < N, p' y + q y ≤ q' y + p y + e) :
     MeanLE n N w (a+w*e) p' q' := by
@@ -2102,8 +2066,8 @@ variable {w t u v : V} {p q h k : V → V}
 variable {l B : V} {P Q T : V → V → V}
 
 lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
-    (room : (b*b+b*b)*(shiftLength l*shiftLength l) ≤ R)
-    (space : (l-2)*(b*b+b*b)*(2*l+1) ≤ R)
+    (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
+    (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R)
     (near : ∀ y < N, ¬ Apart E (vectorSum (2*l) P y+c)
       (vectorSum (2*l) (siblingValues h.power P) y+f y)) :
     MeanLE (2*l) N (W*D) (gapFee l b B D+W*D*residual B E)
@@ -2124,7 +2088,7 @@ lemma payBound_short (t : Brief (2 : V)) (s : Brief B) : Brief (payBound B) := b
   rw [show 8*(B*B+B*B)+(B*B+B*B) = (8+1)*(B*B+B*B) by grind]
   exact (((t.mul t).mul (t.mul t)).mono m).mul two
 
-lemma test_room {m : V} (hm : m ≤ 2*n) :
+lemma test_room {m : V} (hm : m ≤ 2 * n) :
     (b*b+b*b)*(m*m) ≤ payBound (n*b) := by
   have lt : (b*b+b*b)*(m*m) ≤ (b*b+b*b)*(2*n*(2*n)) :=
     Arithmetic.mul_le_mul_left (times_le hm hm)
@@ -2146,13 +2110,14 @@ variable {w t u v : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
+omit [Oracle V] in
 lemma motion_size (hl : 2 ≤ l) :
     2 ≤ 2*l ∧ l-2 ≤ 2*l ∧ shiftLength l ≤ 2*(2*l) := by
   have t : l ≤ 2*l := by rw [two_mul]; exact le_self_add
   exact ⟨hl.trans t,(sub_le_self l 2).trans t,
     Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_left (sub_le_self l 2))⟩
 
-lemma pay_space (hl : 2 ≤ l) (space : payBound (2*l*b)*(2*l+1) ≤ R) :
+lemma pay_space (hl : 2 ≤ l) (space : payBound (2 * l * b) * (2 * l + 1) ≤ R) :
     payBound (2*l*b) ≤ R ∧ (l-2)*(b*b+b*b)*(2*l+1) ≤ R := by
   have t := (motion_size hl).2.1
   have h : 2*l ≤ 2*(2*l) := by rw [two_mul (2*l)]; exact le_self_add
@@ -2166,10 +2131,10 @@ lemma pay_space (hl : 2 ≤ l) (space : payBound (2*l*b)*(2*l+1) ≤ R) :
   rw [mul_add,mul_one] at space
   exact le_add_self.trans space
 
-lemma MeanTree.motion_frame (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
-    (hn : Exponential (2*l) N) (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
-    (small : Brief b) (cap : ∀ i ≤ 2*l, ∀ y < N, P i y ≤ b)
-    (space : payBound (2*l*b)*(2*l+1) ≤ R) :
+lemma MeanTree.motion_frame (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly (2 * l) N P)
+    (hn : Exponential (2 * l) N) (hl : 2 ≤ l) (fam : TestSupply (2 * l) N R D W)
+    (small : Brief b) (cap : ∀ i ≤ 2 * l, ∀ y < N, P i y ≤ b)
+    (space : payBound (2 * l * b) * (2 * l + 1) ≤ R) :
     MotionFrame l N R D W b (2*l*b) (2*P (2*l) 0) (fun y => 2*P 0 y) P := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have t := (motion_size hl).1
@@ -2189,35 +2154,13 @@ lemma MeanTree.motion_frame (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2
 noncomputable def spectralError (l b D W E : V) :=
   gapFee l b (2*l*b) D + W*D*residual (2*l*b) (2*l*(2*E))
 
-lemma spectral_gap (hn : Exponential (2*l) N) (hl : 2 ≤ l) (fam : TestSupply (2*l) N R D W)
-    (tree : MeanTree (2*l) N E f P) (suf : SuffixOnly (2*l) N P)
-    (small : Brief b) (cap : ∀ i ≤ 2*l, ∀ y < N, P i y ≤ b)
-    (space : payBound (2*l*b)*(2*l+1) ≤ R) (sh : ShiftFamily l N T) :
-    let c := 2*P (2*l) 0
-    let x := fun y => 2*f y
-    MeanLE (2*l) N (W*D) (spectralError l b D W E)
-      (fun y => 2*posNorm (x y) c + dirN hn T x y)
-      (fun y => 2*negNorm (x y) c + dirP hn T x y) := by
-  have h := tree.motion_frame suf hn hl fam small cap space
-  have g := h.gap sh ((test_room (motion_size hl).2.2).trans (pay_space hl space).1)
-    (pay_space hl space).2 (E := 2*l*(2*E)) (fun y hy => by
-      rw [tree.leaf y hy]
-      exact tree.telescope suf hn hy)
-  apply g.weaken
-  intro y hy
-  have z (i : V) := tree.leaf _ (sh.shear i y hy).1
-  have s (i : V) := tree.leaf _ (flipAt_spec hn i y).1
-  simp only [dirP,dirN,motionP,motionN,fourSum,tree.leaf y hy,z,s]
-  exact (add_comm _ _).le
-
 end SpectralGap
 
 section WideSupply
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N R D W X K a b : V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
@@ -2257,8 +2200,6 @@ end WideSupply
 
 section SpectralRate
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
@@ -2268,6 +2209,7 @@ variable {l B : V} {P Q T : V → V → V}
 
 variable {R : V}
 
+omit [Oracle V] in
 lemma gap_polynomial (t b D : V) :
     gapFee (t+2) b (2*(t+2)*b) D ≤ 512*(2*(t+2))^4*b^2*D := by
   let slack := 3584*t^4+21824*t^3+49728*t^2+48192*t+14720
@@ -2279,12 +2221,13 @@ lemma gap_polynomial (t b D : V) :
   simp only [ht]
   grind only
 
+omit [Oracle V] in
 lemma gap_polynomial_bound (hl : 2 ≤ l) :
     gapFee l b (2*l*b) D ≤ 512*(2*l)^4*b^2*D := by
   have t := gap_polynomial (l-2) b D
   rwa [sub_add_self_of_le hl] at t
 
-lemma residual_bound (one : 1 ≤ n) (le : a*E ≤ b) :
+lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     a*residual (n*b) (n*(2*E)) ≤ 48*n^4*b^2 := by
   have he : E ≤ b ∨ a = 0 := by
     rcases (Arithmetic.zero_le a).eq_or_lt with h | h
@@ -2292,7 +2235,9 @@ lemma residual_bound (one : 1 ≤ n) (le : a*E ≤ b) :
     · exact .inl ((le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp h)).trans le)
   rcases he with e | e
   · have t : n^2 ≤ n^4 := by
-      have n2 : 1 ≤ n^2 := by rw [sq]; exact one.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) one)
+      have n2 : 1 ≤ n^2 := by
+        rw [sq]
+        exact one.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) one)
       rw [pow_four_eq_sq_sq,sq (n^2)]
       exact le_mul_of_one_le_right (Arithmetic.zero_le _) n2
     calc
@@ -2306,7 +2251,7 @@ lemma residual_bound (one : 1 ≤ n) (le : a*E ≤ b) :
   · rw [e,zero_mul]
     exact Arithmetic.zero_le _
 
-lemma spectral_error_bound (hl : 2 ≤ l) (le : a*E ≤ b) (prec : a ≤ W) :
+lemma spectral_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*spectralError l b D W E ≤ 560*(2*l)^4*b^2*(W*D) := by
   have p := times_le prec (gap_polynomial_bound (b := b) (D := D) hl)
   have q := residual_bound (one_lt_two.le.trans (motion_size hl).1) le

@@ -389,8 +389,6 @@ instance : C.Model↓[ℒₒᵣ] ⊧* T :=
 
 section endExtension
 
-variable [𝗣𝗔⁻ ⪯ T]
-
 /-- The element of the model built from the completion that is the representative of the
 numeral of `a`. -/
 noncomputable def numeral (a : V) : C.Model :=
@@ -408,19 +406,24 @@ lemma numeral_eq_of_mem_equal {a : V} {z : C.Model}
     (C.mem_equal_numeral a) h
 
 lemma numeral_func {k : ℕ} (f : (ℒₒᵣ).Func k) (v : Fin k → V) (c : V)
-    (h : C.Mem (Semiformula.equal (Semiterm.func f fun i ↦ 𝕹 (v i) : Semiterm V ℒₒᵣ 0) (𝕹 c)).val) :
+    (h : C.Mem
+      (Semiformula.equal (Semiterm.func f fun i ↦ 𝕹(v i) : Semiterm V ℒₒᵣ 0) (𝕹 c)).val) :
     C.numeral c = Model.func f fun i ↦ C.numeral (v i) := by
   apply C.numeral_eq_of_mem_equal
   refine C.mem_equal_trans (C.mem_equal_symm h) <| C.mem_equal_trans
     (C.mem_equal_func f fun i ↦ C.mem_equal_numeral (v i)) (Model.mem_equal_func f _)
 
 lemma numeral_zero : C.numeral 0 = 0 := by
-  rw [C.numeral_func Language.Zero.zero ![] 0 (by rw [Bootstrapping.Arithmetic.zero_eq]; exact C.mem_equal_refl _)]
+  rw [C.numeral_func Language.Zero.zero ![] 0
+    (by rw [Bootstrapping.Arithmetic.zero_eq]; exact C.mem_equal_refl _)]
   exact congrArg _ (Subsingleton.elim _ _)
 
 lemma numeral_one : C.numeral 1 = 1 := by
-  rw [C.numeral_func Language.One.one ![] 1 (by rw [Bootstrapping.Arithmetic.one_eq]; exact C.mem_equal_refl _)]
+  rw [C.numeral_func Language.One.one ![] 1
+    (by rw [Bootstrapping.Arithmetic.one_eq]; exact C.mem_equal_refl _)]
   exact congrArg _ (Subsingleton.elim _ _)
+
+variable [𝗣𝗔⁻ ⪯ T]
 
 lemma numeral_add (a b : V) : C.numeral (a + b) = C.numeral a + C.numeral b := by
   rw [C.numeral_func Language.Add.add ![a, b] (a + b) (by
@@ -474,6 +477,7 @@ noncomputable def numeralEmbedding : V ↪ₛ[ℒₒᵣ] C.Model where
   toFun_inj := C.numeral_injective
   rel_inv' r _ := by cases r; exacts [fun h ↦ C.numeral_injective h, C.numeral_lt_iff.mp]
 
+omit [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗣𝗔⁻ ⪯ T] in
 lemma exists_lt_of_mem_substItrDisj (y m : V)
     (h : C.Mem ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
       ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val) :
@@ -524,6 +528,36 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
         rwa [e] at h
     · obtain ⟨i, hi, hQ⟩ := ih h
       exact ⟨i, hi.trans (lt_add_one m), hQ⟩
+
+/-- The map sending `a` to the representative of the numeral of `a` embeds `V` onto an initial
+segment of the model built from the completion.
+
+- [Kay91, Exercise 13.12]
+- [KK00, §2] -/
+noncomputable def endExtension : V ⊆ₑ C.Model :=
+  EndExtension.ofInitial C.numeralEmbedding fun a y hy ↦ by
+    have h₁ : C.Mem (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0).val := by
+      have e : (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0) =
+          Semiformula.rel Language.LT.lt ![(Semiterm.fvar y.val : Semiterm V ℒₒᵣ 0), 𝕹 a] := by
+        simp
+      rw [e]
+      exact (C.mem_rel_iff Language.LT.lt
+        (s := fun i ↦ Semiterm.fvar (![y, C.numeral a] i).val)
+        (u := ![(Semiterm.fvar y.val : Semiterm V ℒₒᵣ 0), 𝕹 a])
+        (Fin.forall_fin_two.mpr
+          ⟨C.mem_equal_refl _, C.mem_equal_symm (C.mem_equal_numeral a)⟩)).mp hy
+    have h₂ : T.internalize V ⊢ (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0) 🡒
+        Semiformula.substItrDisj ![(Semiterm.fvar y.val : Semiterm V ℒₒᵣ 0)]
+          (Semiterm.bvar 1 ≐ Semiterm.bvar 0) a := by
+      have := Arithmetic.lt_iff_substItrDisj T (Semiterm.fvar y.val : Semiterm V ℒₒᵣ 0) a
+      cl_prover [this]
+    obtain ⟨i, -, hi⟩ := C.exists_lt_of_mem_substItrDisj y.val a (C.mem_of_tprovable_imp h₂ h₁)
+    use i
+    exact (Model.ext <| (Equal.iff_eq y.isRepresentative (C.numeral i).isRepresentative).mp <|
+      C.mem_equal_trans hi (C.mem_equal_numeral i)).symm
+
+@[simp]
+lemma endExtension_apply (a : V) : C.endExtension a = C.numeral a := rfl
 
 end endExtension
 

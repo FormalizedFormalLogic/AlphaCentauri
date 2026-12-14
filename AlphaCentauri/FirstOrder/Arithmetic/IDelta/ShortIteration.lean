@@ -408,32 +408,28 @@ lemma bit_comprehension {P : V → Prop} [𝚺ᴬ₀.DefinablePred P]
     (hK : Exponential n K) :
     ∃! c, c < K ∧ ∀ i < n, (digit i c = 1 ↔ P i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have hK' : Exponential (1 * n) K := by simpa using hK
-  let F : V → V → Prop := fun i y => y = 1 ↔ P i
-  have hd : 𝚺ᴬ₀.DefinableRel F := by
-    unfold F
-    definability
-  have total : ∀ i < n, ∃ y < 2, F i y := by
-    intro i _
-    by_cases h : P i
-    · exact ⟨1, one_lt_two, by simp [F, h]⟩
-    · exact ⟨0, by simp, by simp [F, h]⟩
-  obtain ⟨c, hc, h⟩ := pack_words Exponential.exponential_one_two hK' total
+  obtain ⟨c, hc, h⟩ := exists_code_of_exponential (P := P) inferInstance hK
+  have hbit (i x : V) : digit i x = 1 ↔ BitRelation i x := by
+    unfold digit
+    split <;> simp_all
   use c
   and_intros
   · exact hc
   · intro i hi
-    obtain ⟨u, hu, he⟩ := place_exists hK' hi.le
-    rw [digit_eq (show Exponential i u by simpa using he)]
-    exact h i hi u hu he
+    rw [hbit, h i hi]
   rintro d ⟨hdk, hbits⟩
+  have hK' : Exponential (1 * n) K := by simpa using hK
   apply packed_ext Exponential.exponential_one_two hK' hdk hc
   intro i hi u hu he
-  have e := (hbits i hi).trans (show c / u % 2 = 1 ↔ P i from h i hi u hu he).symm
-  rw [digit_eq (show Exponential i u by simpa using he)] at e
-  rcases mod_two (d / u) with h₀ | h₁
-  · exact h₀.trans (mod_two_not_one_iff.mp (fun h' => zero_ne_one (h₀.symm.trans (e.mpr h')))).symm
-  · exact h₁.trans (e.mp h₁).symm
+  have he' : Exponential i u := by simpa using he
+  rw [← digit_eq he', ← digit_eq he']
+  have e : digit i d = 1 ↔ digit i c = 1 := (hbits i hi).trans (hbit i c |>.trans (h i hi)).symm
+  rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i d) with h₀ | h₁ <;>
+    rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i c) with g₀ | g₁
+  · rw [h₀, g₀]
+  · exact absurd (e.mpr g₁) (by simp [h₀])
+  · exact absurd (e.mp h₁) (by simp [g₀])
+  · rw [h₁, g₁]
 
 end Packing
 

@@ -3,7 +3,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
 
 /-! # Moments
 
-Totals, failure analysis and moment estimates for the relativized argument. -/
+Moment estimates for the relativized argument. -/
 
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
@@ -14,7 +14,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 variable {k : ℕ}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
-theorem _root_.FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.FunctionGraph.of_iff
+lemma _root_.FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.FunctionGraph.of_iff
     {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v = g v) :
     FunctionGraph g := by
   rw [← funext eq]
@@ -73,7 +73,7 @@ lemma Brief.both (l : Brief m) (r : Brief n) (B : V) :
     exact ⟨_, d, room.enlarge e, lt_succ_iff_le.mpr le_add_self, top, le.trans top⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-theorem finite_majorant {q : V → V → V} (bd : Bounded₂ q) (m n : V) :
+lemma finite_majorant {q : V → V → V} (bd : Bounded₂ q) (m n : V) :
     ∃ B, ∀ i < m, ∀ j < n, q i j ≤ B := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨t, ht⟩ := bd
@@ -105,7 +105,7 @@ open Classical in
 noncomputable def total (n : V) (f : V → V) : V :=
   if h : ∃ y, Sums n f y then Classical.choose h else 0
 
-theorem Sums.total_eq (s : Sums n f u) : total n f = u := by
+lemma Sums.total_eq (s : Sums n f u) : total n f = u := by
   have ex : ∃ y, Sums n f y := ⟨_, s⟩
   rw [total, dite_eq_left ex]
   exact (Classical.choose_spec ex : Sums n f _).unique s
@@ -116,7 +116,7 @@ lemma Brief.tot (l : Brief n) (df : Graph₁ f) :
   rw [s.total_eq]
   exact s
 
-theorem Brief.swap (l : Brief m) (r : Brief n) {q : V → V → V}
+lemma Brief.swap (l : Brief m) (r : Brief n) {q : V → V → V}
     (dq : Graph₂ q) :
     total m (fun i => total n (q i)) = total n (fun j => total m (fun i => q i j)) := by
   have := dq.1
@@ -131,7 +131,7 @@ theorem Brief.swap (l : Brief m) (r : Brief n) {q : V → V → V}
   exact (et.congr (fun i hi => (ht i hi).total_eq.symm)).total_eq.trans
     (es.congr (fun j hj => (hs j hj).total_eq.symm)).total_eq.symm
 
-theorem Brief.reindex (l : Brief m) (r : Brief n) {G : V → V → Prop}
+lemma Brief.reindex (l : Brief m) (r : Brief n) {G : V → V → Prop}
     (dG : Relativized.level.DefinableRel G) (df : Graph₁ f)
     (rows : ∀ i < m, ∃! j, j < n ∧ G i j)
     (cols : ∀ j < n, ∃! i, i < m ∧ G i j)
@@ -143,7 +143,7 @@ theorem Brief.reindex (l : Brief m) (r : Brief n) {G : V → V → Prop}
   exact (sum_reindex (P := G) (c := 0) s room.pos room.cutoff_le hm hn
     (fun _ hi => by simpa using (s.entry_le hi).trans_lt top) rows cols eq).total_eq.symm
 
-theorem Brief.choose_count (l : Brief n) (P : V → Prop) [Relativized.level.DefinablePred P] :
+lemma Brief.choose_count (l : Brief n) (P : V → Prop) [Relativized.level.DefinablePred P] :
     CountOf n P (total n (fun i => truthBit (P i))) :=
   l.tot (bit_defined P)
 
@@ -157,7 +157,7 @@ private def fixArg (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 2 :=
   “i v. !(Rew.shift ▹ φ) &0 i v”
 
 omit [V↓[lang] ⊧* scheme] in
-theorem parameter_formula {F : V → V → V → Prop} [hF : Relativized.level.DefinableRel₃ F]
+lemma parameter_formula {F : V → V → V → Prop} [hF : Relativized.level.DefinableRel₃ F]
     (d : ℕ) :
     Relativized.level.DefinableRel₄ (fun t Z i y => PolySum (F t) d 0 Z i y) := by
   obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 3),
@@ -175,7 +175,7 @@ theorem parameter_formula {F : V → V → V → Prop} [hF : Relativized.level.D
   simp [ψ, eval_expose, eval_polyFormula, fixArg, Matrix.comp_vecCons'']
 
 omit [V↓[lang] ⊧* scheme] in
-theorem parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
+lemma parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
     ∃ B : V → V, Graph₁ B ∧
       ∀ t, X ≤ B t ∧ ∀ i < n, q t i < B t := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -237,7 +237,7 @@ lemma total_correct {F : V → V → Prop} [Relativized.level.DefinableRel F]
   obtain ⟨y, hy⟩ := (core.total n le_rfl).exists
   exact ⟨(same _ hy) ▸ hy, same⟩
 
-theorem Brief.family (l : Brief n) {q : V → V → V} (dq : Graph₂ q) :
+lemma Brief.family (l : Brief n) {q : V → V → V} (dq : Graph₂ q) :
     Graph₁ (fun t => total n (q t)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dq.1
@@ -280,7 +280,7 @@ lemma definable_pair_lift {z : V → V} (dz : Graph₁ z) :
   have := dz.2
   definability
 
-theorem Brief.family₂ (l : Brief n) {q : V → V → V → V} (dq : Graph₃ q) :
+lemma Brief.family₂ (l : Brief n) {q : V → V → V → V} (dq : Graph₃ q) :
     Graph₂ (fun i j => total n (q i j)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dq.1
@@ -384,7 +384,7 @@ lemma fix_test (T : V → V → V → V → Prop) [Relativized.level.DefinableRe
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
-theorem parts_defined (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
+lemma parts_defined (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (f : V → V) [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
     (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
         (w m P K n D y j : V) :
@@ -411,7 +411,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem restriction_change (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma restriction_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r)
     (sub : F.Substitute w n r a b) (scale : F.Rescale w m P c q z) (f : V → V) (y : V) :
     F.Restriction f w m P K n y z b ↔ F.Restriction f w m P K n y q a := by
@@ -426,7 +426,7 @@ theorem restriction_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     exact ⟨x, hx, (F.rescale_on_curve hp ht hc scale y x).mpr e,
       (F.substitute_evaluation hp hK hc ht h sub _).mpr v⟩
 
-theorem rival_change (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma rival_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (scale : F.Rescale w m P c q z) (f : V → V)
     (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D :
@@ -466,7 +466,7 @@ lemma Brief.transport (l : Brief m) {G : V → V → Prop} (perm : PermutationGr
   l.reindex l perm.formula (bit_defined P) perm.forward perm.backward
     (fun i hi j hj h => congrArg _ (propext (e i hi j hj h)))
 
-theorem Brief.symmetry (l : Brief m) (r : Brief n)
+lemma Brief.symmetry (l : Brief m) (r : Brief n)
     (P : V → V → Prop) [Relativized.level.DefinableRel P] (b : V)
     (eq : ∀ j < n, tally m (fun i => P i j) = b)
     (cap : ∀ i < m, tally n (P i) ≤ a) : n * b ≤ m * a := by
@@ -502,7 +502,7 @@ lemma nonzero_point {t : V} (ht : t < p - 1) : 1 + t < p ∧ 1 + t ≠ 0 := by
     exact (add_lt_add_left ht 1).trans_eq (sub_add_self_of_le F.closed.size.le)
   · exact (pos_iff_one_le.mpr le_self_add).ne'
 
-theorem rival_average (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma rival_average (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hK : Exponential (w * n) K) (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (l : Brief (P * P)) (r : Brief (p - 1)) (f : V → V) (G H : V → Prop)
     [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
@@ -530,7 +530,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem failure_union (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma failure_union (hp : Exponential w p) (hP : Exponential (w * m) P)
     (l : Brief (P * P)) (f : V → V) (G H : V → V → Prop)
     (dm : Relativized.level.DefinablePred (F.Miss f (G j) (H j) w m P K n D y))
     (dr : Relativized.level.DefinableRel (F.Rival f (G j) (H j) w m P K n D y)) :
@@ -638,7 +638,7 @@ lemma degree_lt_field : curveDegree s < p := by
     simpa using pow_le_pow_right₀ S.high.le
       (show 1 ≤ fieldExponent d by unfold fieldExponent; omega)) S.lower)
 
-theorem restriction_unique {f : V → V} (small : ∀ x < p ^ 32, f x < p)
+lemma restriction_unique {f : V → V} (small : ∀ x < p ^ 32, f x < p)
     (ha : a < K) (hb : b < K)
     (ra : F.Restriction f w 32 (p ^ 32) K (curveDegree s + 1) y q a)
     (rb : F.Restriction f w 32 (p ^ 32) K (curveDegree s + 1) y q b) : a = b := by
@@ -684,7 +684,7 @@ def MissBound (X : V) (d : ℕ) (s w K : V) : Prop :=
 
 end WordField
 
-theorem DecoderScale.rivals (S : DecoderScale X C d s w p K) (F : WordField p)
+lemma DecoderScale.rivals (S : DecoderScale X C d s w p K) (F : WordField p)
     (lists : F.ListBound X d s w K) (f : V → V) (small : ∀ x < p ^ 32, f x < p)
     (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
     (dr : Relativized.level.DefinableRel (F.Rival f G H w 32 (p ^ 32) K (curveDegree s + 1)
@@ -721,7 +721,7 @@ lemma tail_positive (hp : 1 < p) : 0 < p - 1 := by
   apply (add_lt_add_iff_right (1 : V)).mp
   rwa [zero_add, sub_add_self_of_le hp.le]
 
-theorem DecoderScale.rate (S : DecoderScale X C d s w p K) (F : WordField p)
+lemma DecoderScale.rate (S : DecoderScale X C d s w p K) (F : WordField p)
     (miss : F.MissBound X d s w K) (lists : F.ListBound X d s w K) (loc : V → V) :
     F.RateBound X C d s w K loc := by
   intro f Y bf df table G H dG dH j adv i hi
@@ -747,13 +747,13 @@ def LocalBounds (X : V) (C d : ℕ) : Prop :=
   ∀ s w p K, DecoderScale X C d s w p K → ∀ F : WordField p,
     F.MissBound X d s w K ∧ F.ListBound X d s w K
 
-theorem LocalBounds.curves (h : LocalBounds X C d) : CurveInputs X C d := by
+lemma LocalBounds.curves (h : LocalBounds X C d) : CurveInputs X C d := by
   intro s w p K S F
   obtain ⟨miss, lists⟩ := h s w p K S F
   exact ⟨gridLocation s p 32, inferInstance, inferInstance, S.interpolation F,
       S.rate F miss lists _⟩
 
-theorem section_six_from_bounds (C d : ℕ) (hc : 1 ≤ C)
+lemma section_six_from_bounds (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n ≤ (C : V) * log X) (first : LocalBounds X C (d + 10)) (second : LocalBounds X C d) :
     ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
@@ -767,7 +767,7 @@ section PackSum
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-theorem Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
+lemma Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
     total (m * n) f = total n (fun j => total m (fun i => f (i + m * j))) := by
   obtain ⟨u, h, e⟩ := (l.mul r).tot df
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -795,7 +795,7 @@ omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma high_pack (hi : a < m) (j : V) : (a + m * j) / m = j := by
   rw [div_add_mul_self' _ _ ((Arithmetic.zero_le a).trans_lt hi), div_eq_zero_of_lt _ hi, zero_add]
 
-theorem Brief.unpack (l : Brief m) (r : Brief n) (df : Graph₁ f)
+lemma Brief.unpack (l : Brief m) (r : Brief n) (df : Graph₁ f)
     {q : V → V → V} (dq : Graph₂ q)
     (e : ∀ i < m, ∀ j < n, f (i + m * j) = q j i) :
     total (m * n) f = total n (fun j => total m (q j)) := by
@@ -826,7 +826,7 @@ lemma matrix_weight {Q : V → V → V} (dq : Graph₂ Q)
   have := df.2
   definability
 
-theorem Brief.gram (l : Brief m) (r : Brief n) {U W : V → V → V}
+lemma Brief.gram (l : Brief m) (r : Brief n) {U W : V → V → V}
     (du : Graph₂ U) (dw : Graph₂ W) :
     total m (fun i => total n (U i) * total n (W i)) =
       total n (fun j => total n (fun k => total m (fun i => U i j * W i k))) := by
@@ -845,7 +845,7 @@ theorem Brief.gram (l : Brief m) (r : Brief n) {U W : V → V → V}
   exact Eq.trans (congrArg (total m) (funext fun i => (r.times (rowW i) (U i j)).symm))
     (l.swap r key)
 
-theorem Brief.gram_def (l : Brief m) {U W : V → V → V}
+lemma Brief.gram_def (l : Brief m) {U W : V → V → V}
     (du : Graph₂ U) (dw : Graph₂ W) :
     Graph₂ (fun j k => total m (fun i => U i j * W i k)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -861,13 +861,13 @@ section SecondMoment
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-theorem Brief.column_mean (l : Brief m) (r : Brief n) {U : V → V → V}
+lemma Brief.column_mean (l : Brief m) (r : Brief n) {U : V → V → V}
     (du : Graph₂ U) (eq : ∀ j < n, total m (fun i => U i j) = m * a) :
     total m (fun i => total n (U i)) = m * (n * a) := by
   rw [l.swap r du, ((sum_constant n (m * a)).congr (fun j hj => (eq j hj).symm)).total_eq]
   ac_rfl
 
-theorem Brief.diagonal (r : Brief n) {U : V → V → V} (du : Graph₂ U)
+lemma Brief.diagonal (r : Brief n) {U : V → V → V} (du : Graph₂ U)
     (diag : ∀ j < n, U j j ≤ b)
     (off : ∀ j < n, ∀ k < n, j ≠ k → U j k ≤ a) :
     total n (fun j => total n (U j)) ≤ n * (n * a + b) := by
@@ -889,7 +889,7 @@ theorem Brief.diagonal (r : Brief n) {U : V → V → V} (du : Graph₂ U)
     exact (diag j hj).trans le_add_self
   · exact (off j hj k hk ne).trans le_self_add
 
-theorem Brief.second_moment (l : Brief m) (r : Brief n) {U : V → V → V}
+lemma Brief.second_moment (l : Brief m) (r : Brief n) {U : V → V → V}
     (du : Graph₂ U) (cap : ∀ i < m, ∀ j < n, U i j ≤ b)
     (off : ∀ j < n, ∀ k < n, j ≠ k → total m (fun i => U i j * U i k) = m * (a * a)) :
     total m (fun i => total n (U i) * total n (U i)) ≤
@@ -932,7 +932,7 @@ lemma flag_square (P : Prop) (h : P → D * a + c ≤ D * b) :
     exact le_trans (le_of_eq (show _ = 2 * (D * a) * (D * b) by grind))
       ((two_mul_le_add_sq (D * a) (D * b)).trans_eq (by grind))
 
-theorem brief_chebyshev {P : V → Prop} (count : CountOf m P v) (s : Sums m f (m * b))
+lemma brief_chebyshev {P : V → Prop} (count : CountOf m P v) (s : Sums m f (m * b))
     (sqsum : Sums m (fun i => f i * f i) u) (moment : u ≤ m * (b * b) + k)
     (low : ∀ i < m, P i → D * f i + c ≤ D * b) : c * c * v ≤ D * D * k := by
   have h := Sums.mono ((Sums.scale count (c * c)).add (s.scale (D * D * (2 * b))))
@@ -948,7 +948,7 @@ section Variance
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-theorem Brief.variance (l : Brief m) (r : Brief n) (hn : 0 < n) (hc : 0 < c)
+lemma Brief.variance (l : Brief m) (r : Brief n) (hn : 0 < n) (hc : 0 < c)
     {U : V → V → V} (du : Graph₂ U) {D : V} {P : V → Prop}
     (dp : Relativized.level.DefinablePred P)
     (cap : ∀ i < m, ∀ j < n, U i j ≤ 2 * c)
@@ -991,7 +991,7 @@ variable (F : WordField p)
 def Samples (w m P y : V) (x : V → V → V) : Prop :=
   ∀ q t, t < p - 1 → x q t < P ∧ F.OnCurve w m y (1 + t) (q % P) (q / P) (x q t)
 
-theorem sample_matrix (hp : Exponential w p) (hP : Exponential (w * m) P) (y : V) :
+lemma sample_matrix (hp : Exponential w p) (hP : Exponential (w * m) P) (y : V) :
     ∃ x, Graph₂ x ∧ F.Samples w m P y x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ex (q t : V) := F.curve_value hp hP (mod_lt (1 + t) F.pow.pos) y (q % P) (q / P)
@@ -1022,7 +1022,7 @@ section PackProduct
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-theorem Brief.coord (l : Brief m) (df : Graph₁ f) :
+lemma Brief.coord (l : Brief m) (df : Graph₁ f) :
     total (m * m) (fun z => f (z % m)) = m * total m f := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.1
@@ -1031,7 +1031,7 @@ theorem Brief.coord (l : Brief m) (df : Graph₁ f) :
     (by definability) (by definability) (fun i hi j _ => congrArg f (low_pack hi j))]
   exact (sum_constant _ _).total_eq
 
-theorem Brief.product (l : Brief m) (r : Brief n)
+lemma Brief.product (l : Brief m) (r : Brief n)
     (df : Graph₁ f) (dg : Graph₁ g) :
     total (m * n) (fun z => f (z % m) * g (z / m)) = total m f * total n g := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1055,7 +1055,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem sample_variance (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma sample_variance (hp : Exponential w p) (hP : Exponential (w * m) P)
     (l : Brief P) (r : Brief (p - 1)) {x : V → V → V} (dx : Graph₂ x)
     (hx : F.Samples w m P y x) {f : V → V} (df : Graph₁ f)
     (cap : ∀ i < P, f i ≤ 2 * p) {E : V → Prop} (dE : Relativized.level.DefinablePred E)
@@ -1137,7 +1137,7 @@ lemma shift_difference {f g : V → V} (df : Graph₁ f)
   have := dg.2
   definability
 
-theorem shifted_exists (l : Brief p) (P : V)
+lemma shifted_exists (l : Brief p) (P : V)
     (dA : Relativized.level.DefinablePred A) (dB : Relativized.level.DefinablePred B) :
     ∃ w, Graph₁ w ∧ Shifted p P A B w ∧ ∀ x < P, w x ≤ 2 * p := by
   refine ⟨_, shift_difference (votes_defined l P dA) (votes_defined l P dB) p, ?_, ?_⟩
@@ -1181,7 +1181,7 @@ lemma raise_margin (adv : W * v + m < W * u) (e : z + v = m + u) :
     _ = 4 * W * (m + u) := by grind
     _ = _ := by rw [← e, mul_add]
 
-theorem global_score (l : Brief p) (r : Brief P)
+lemma global_score (l : Brief p) (r : Brief P)
     (dA : Relativized.level.DefinablePred A) (dB : Relativized.level.DefinablePred B)
     (dw : Graph₁ w) (s : Shifted p P A B w)
     (ha : CountOf (P * p) A a) (hb : CountOf (P * p) B b)
@@ -1221,7 +1221,7 @@ variable (F : WordField p)
 
 variable {f : V → V} {x : V → V → V}
 
-theorem true_event (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma true_event (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hK : Exponential (w * n) K) (small : ∀ i < P, f i < p)
     (hx : F.Samples w m P y x) (ra : F.Restriction f w m P K n y q a)
     (G H : V → Prop) {t v : V} (ht : t < p - 1) (hv : v < p) :
@@ -1245,7 +1245,7 @@ theorem true_event (hp : Exponential w p) (hP : Exponential (w * m) P)
     exact h
   · exact fun h => ⟨_, sx.1, _, small _ sx.1, sx.2, ev, h⟩
 
-theorem event_tally (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma event_tally (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hK : Exponential (w * n) K) (small : ∀ i < P, f i < p)
     (hx : F.Samples w m P y x) (dx : Graph₂ x)
     (ra : F.Restriction f w m P K n y q a) (l : Brief p)
@@ -1289,7 +1289,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem deficient (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma deficient (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hK : Exponential (w * n) K) (l : Brief p)
     {f : V → V} [Bounded₁ f] [Relativized.level.DefinableFunction₁ f] (small : ∀ i < P, f i < p)
     {x : V → V → V} (hx : F.Samples w m P y x) (dx : Graph₂ x)
@@ -1340,7 +1340,7 @@ lemma score_defined (G H : V → Prop) [Relativized.level.DefinablePred G]
   exact WordField.fix_test (fun (_ : V) y q a =>
     F.Score G H w 32 (p ^ 32) K (curveDegree s + 1) (4 * (log X) ^ d) y q a) 0 y
 
-theorem miss_bound : F.MissBound X d s w K := by
+lemma miss_bound : F.MissBound X d s w K := by
   intro f bf df small G H dg dh adv y
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have dA : Relativized.level.DefinablePred (Select (F.Encoded f (p ^ 32)) G H) := inferInstance
@@ -1445,13 +1445,13 @@ noncomputable def innerSum (m : V) (U : V → V → V) (j k : V) :=
 noncomputable def squareMass (m n : V) (U : V → V → V) :=
   total m (fun i => total n (U i) * total n (U i))
 
-theorem Brief.inner_rows (l : Brief m) (r : Brief n) (du : Graph₂ U) :
+lemma Brief.inner_rows (l : Brief m) (r : Brief n) (du : Graph₂ U) :
     Sums n (fun j => total n (innerSum m U j)) (squareMass m n U) := by
   unfold squareMass
   rw [l.gram r du du]
   exact r.tot (r.family (l.gram_def du du))
 
-theorem Brief.inner_bound (l : Brief m) (r : Brief n)
+lemma Brief.inner_bound (l : Brief m) (r : Brief n)
     (du : Graph₂ U) (dw : Graph₂ W)
     (active : CountOf n L N)
     (cap : ∀ j < n, 2 * (total n (innerSum m U j) + total n (innerSum m W j)) ≤
@@ -1473,7 +1473,7 @@ def Aligned (m n N : V) (U W A B : V → V → V) : Prop :=
     (total n (A i) = total n (U i) ∧ total n (B i) = total n (W i)) ∨
     (total n (A i) = total n (W i) ∧ total n (B i) = total n (U i)))
 
-theorem Brief.column_pass (l : Brief m) (r : Brief n)
+lemma Brief.column_pass (l : Brief m) (r : Brief n)
     (da : Graph₂ A) (db : Graph₂ B)
     (active : CountOf n L N)
     (pass : ∀ j < n, D * total m (fun i => B i j) + m * truthBit (L j) ≤
@@ -1483,7 +1483,7 @@ theorem Brief.column_pass (l : Brief m) (r : Brief n)
   exact (((r.tot (l.family (matrix_flip db))).scale D).add (Sums.scale active m)).mono
     ((r.tot (l.family (matrix_flip da))).scale D) pass
 
-theorem Brief.list_inequality (l : Brief m) (r : Brief n)
+lemma Brief.list_inequality (l : Brief m) (r : Brief n)
     (du : Graph₂ U) (dw : Graph₂ W)
     (da : Graph₂ A) (db : Graph₂ B)
     (active : CountOf n L N) (align : Aligned m n N U W A B)
@@ -1509,7 +1509,7 @@ variable {K : V} {R : V → V → Prop}
 def FirstHit (R : V → V → Prop) (K j a : V) : Prop :=
   (a < K ∧ R j a ∧ ∀ b < a, ¬ R j b) ∨ (a = 0 ∧ ∀ b < K, ¬ R j b)
 
-theorem first_hit_exists (dR : Relativized.level.DefinableRel R) (K j : V) : ∃! a,
+lemma first_hit_exists (dR : Relativized.level.DefinableRel R) (K j : V) : ∃! a,
     FirstHit R K j a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinablePred (fun a => R j a) := by definability
@@ -1526,7 +1526,7 @@ theorem first_hit_exists (dR : Relativized.level.DefinableRel R) (K j : V) : ∃
     · exact (hit ⟨z, hz, ez⟩).elim
     · exact eq
 
-theorem choose_first_hit (dR : Relativized.level.DefinableRel R) (K : V) :
+lemma choose_first_hit (dR : Relativized.level.DefinableRel R) (K : V) :
     ∃ Q : V → V, Graph₁ Q ∧
       ∀ j, (∃ a < K, R j a) → Q j < K ∧ R j (Q j) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1609,7 +1609,7 @@ lemma zero_inner (off : ¬ L j ∨ ¬ L k) : innerSum m (activeBit L T) j k = 0 
   intro i _
   rcases off with e | e <;> simp [activeBit, truthBit, e]
 
-theorem active_inner (l : Brief m) (dL : Relativized.level.DefinablePred L)
+lemma active_inner (l : Brief m) (dL : Relativized.level.DefinablePred L)
     (dt : Relativized.level.DefinableRel T)
     (hj : L j) (hk : L k) :
     innerSum m (activeBit L T) j k + innerSum m (activeBit L (fun i j => ¬ T i j)) j k =
@@ -1627,7 +1627,7 @@ theorem active_inner (l : Brief m) (dL : Relativized.level.DefinablePred L)
   intro i _
   by_cases a : T i j <;> by_cases b : T i k <;> simp [truthBit, activeBit, hj, hk, a, b]
 
-theorem active_cap (l : Brief m) (r : Brief n) (active : CountOf n L N)
+lemma active_cap (l : Brief m) (r : Brief n) (active : CountOf n L N)
     (dL : Relativized.level.DefinablePred L) (dt : Relativized.level.DefinableRel T)
     (estimate : L j → ∃ E : V → Prop, ∃ z ≤ h, CountOf n E z ∧
       ∀ k < n, L k → 2 * tally m (fun i => T i j ↔ T i k) ≤ (m + p * h) + m * truthBit (E k)) :
@@ -1692,7 +1692,7 @@ lemma char_binary (u v : V) : F.charBit u v = 0 ∨ F.charBit u v = 1 := by
   rw [one_add_one_eq_two]
   exact mod_lt _ zero_lt_two
 
-theorem same_sign (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma same_sign (hp : Exponential w p) (hK : Exponential (w * n) K)
     {i : V} (hi : i < testSize p) (a b : V) :
     (F.Minus w K n a i ↔ F.Minus w K n b i) ↔
       F.SameChar w K n a b (testPoint p i) (i % p) := by
@@ -1724,7 +1724,7 @@ include S
 
 lemma test_brief : Brief (testSize p) := brief_of_bound S.test_short
 
-theorem packed_correlation (ha : a < K) (hb : b < K) (ne : a ≠ b) :
+lemma packed_correlation (ha : a < K) (hb : b < K) (ne : a ≠ b) :
     2 * tally (testSize p) (fun i =>
       F.Minus w K (curveDegree s + 1) a i ↔ F.Minus w K (curveDegree s + 1) b i) ≤
         testSize p + p * curveDegree s := by
@@ -1746,7 +1746,7 @@ theorem packed_correlation (ha : a < K) (hb : b < K) (ne : a ≠ b) :
   · have hi : v + p * t < testSize p := pack_lt hv ht
     rw [F.same_sign S.alphabet S.power hi, testPoint, high_pack hv, low_pack hv, add_comm t]
 
-theorem repeated_correlation (ha : a < K) (hb : b < K) (E : Prop) (rep : a = b → E) :
+lemma repeated_correlation (ha : a < K) (hb : b < K) (E : Prop) (rep : a = b → E) :
     2 * tally (testSize p) (fun i =>
       F.Minus w K (curveDegree s + 1) a i ↔ F.Minus w K (curveDegree s + 1) b i) ≤
         testSize p + p * curveDegree s + testSize p * truthBit E := by
@@ -1786,7 +1786,7 @@ lemma event_iff (hp : Exponential w p) (hP : Exponential (w * m) P) (hK : Expone
     rwa [(F.curve_value hp hP ht y (q % P) (q / P)).unique ⟨hz, cz⟩ ⟨hx, cx⟩, uu _ ⟨hv, ev⟩] at e
   · exact fun h => ⟨x, hx, u, hu, cx, eu, h⟩
 
-theorem score_alignment (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma score_alignment (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hK : Exponential (w * n) K) (r : Brief (p - 1)) {L : V → Prop} {N : V}
     (dL : Relativized.level.DefinablePred L) (active : CountOf (p - 1) L N)
     (Q : V → V) (dq : Graph₁ Q) (G H : V → Prop) (y q : V) :
@@ -1816,7 +1816,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem active_pass (G H : V → Prop) (Q : V → V) (L : V → Prop)
+lemma active_pass (G H : V → Prop) (Q : V → V) (L : V → Prop)
     (pass : L j → F.Score G H w m P K n D y q (Q j)) :
     D * total (testSize p) (fun i =>
       activeBit L (fun i k => F.Event H G w m P K n y q (Q k) i) i j) +
@@ -1834,7 +1834,7 @@ theorem active_pass (G H : V → Prop) (Q : V → V) (L : V → Prop)
 
 end WordField
 
-theorem DecoderScale.competitors (S : DecoderScale X C d s w p K) (F : WordField p)
+lemma DecoderScale.competitors (S : DecoderScale X C d s w p K) (F : WordField p)
     (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y q
         a : V) :
     let L := fun t => F.Competitor G H w 32 (p ^ 32) K (curveDegree s + 1)
@@ -1864,7 +1864,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
-theorem column_cap {Q : V → V} (dq : Graph₁ Q) (ha : a < K)
+lemma column_cap {Q : V → V} (dq : Graph₁ Q) (ha : a < K)
     {L : V → Prop} {N : V} (dL : Relativized.level.DefinablePred L) (active : CountOf (p - 1) L N)
     (pick : ∀ j, L j → Q j < K ∧ Q j ≠ a ∧ F.Common w K (curveDegree s + 1) a (Q j) (1 + j))
     (j : V) :
@@ -1910,7 +1910,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
-theorem list_bound : F.ListBound X d s w K := by
+lemma list_bound : F.ListBound X d s w K := by
   intro G H dg dh y q a ha
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let L := fun j => F.Competitor G H w 32 (p ^ 32) K (curveDegree s + 1)

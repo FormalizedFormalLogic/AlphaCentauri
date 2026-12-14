@@ -3,7 +3,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
 
 /-! # Curves
 
-Grids, character sums and curves for the relativized argument. -/
+Curves over word fields for the relativized argument. -/
 
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
@@ -19,7 +19,7 @@ def GridSide (H s : V) : Prop := 1 < s ∧ s ≤ H ∧ H ≤ s ^ 10 ∧ (s - 1) 
 
 noncomputable def curveDegree (s : V) := 64 * (s - 1)
 
-theorem grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
+lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinablePred (fun x : V => H ≤ x ^ 10) := by
     have e (x : V) : x ^ 10 = ((x * x) * (x * x) * x) * ((x * x) * (x * x) * x) := by
@@ -50,7 +50,7 @@ lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H) (size : b = H 
     _ ≤ (s ^ 10) ^ 3 := pow_le_pow_left₀ (Arithmetic.zero_le _) low 3
     _ ≤ s ^ 32 := by rw [← pow_mul]; exact pow_le_pow_right₀ hs.le (by decide)
 
-theorem grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124 ≤ 2 * H)
+lemma grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124 ≤ 2 * H)
     (pw : Pow2 w) (width : w ≤ L ^ 2) :
     1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ H := by
   have pos := pos_iff_one_le.mp pw.pos
@@ -100,7 +100,7 @@ structure DecoderScale (X : V) (C d : ℕ) (s w p K : V) : Prop where
   power : Exponential (w * (curveDegree s + 1)) K
   small : K ≤ X
 
-theorem decoder_scale (C d : ℕ) (large : (decoderThreshold C d : V) ≤ log X) :
+lemma decoder_scale (C d : ℕ) (large : (decoderThreshold C d : V) ≤ log X) :
     ∃ s w p K, DecoderScale X C d s w p K ∧ Nonempty (WordField p) := by
   have large' : (fieldThreshold (fieldExponent d) : V) + ((2 ^ decoderFloor d : ℕ) : V)+
       (((messageFactor C : V) + 1) ^ 2 + 1) + (cutoff (decoderCount d) 1 : V) ≤ log X := by
@@ -181,7 +181,7 @@ lemma sample_short : 0 < p ^ 64 ∧ p ^ 64 ≤ (log X) ^ (decoderCount d) :=
         65)).trans S.short⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-theorem input_width :
+lemma input_width :
     ceilingLog (log X) ≤ w * 33 ∧ w * 33 ≤ (decoderWidth d : V) * ceilingLog (log X) ∧
     Exponential (w * 33) (p ^ 33) := by
   have a : (1 : V) ≤ (fieldExponent d : V) := by
@@ -193,19 +193,11 @@ theorem input_width :
     exact Arithmetic.mul_le_mul_left S.upper
   · simpa only [Nat.cast_ofNat] using power_scale S.alphabet 33
 
-theorem agreement (F : WordField p) (ha : a < K) (hb : b < K) (ne : a ≠ b) :
+lemma agreement (F : WordField p) (ha : a < K) (hb : b < K) (ne : a ≠ b) :
     ∃ r ≤ curveDegree s, CountOf p (F.Common w K (curveDegree s + 1) a b) r :=
   F.polynomial_agreement S.alphabet S.power S.room S.field_short S.degree_short ha hb ne
 
 end DecoderScale
-
-/-- Only the standard lower bound on log X is assumed. -/
-theorem decoder_polynomials (C d : ℕ) (large : (decoderThreshold C d : V) ≤ log X) :
-    ∃ s w p K, DecoderScale X C d s w p K ∧
-      ∃ F : WordField p, ∀ a < K, ∀ b < K, a ≠ b →
-        ∃ r ≤ curveDegree s, CountOf p (F.Common w K (curveDegree s + 1) a b) r := by
-  obtain ⟨s, w, p, K, scale, ⟨F⟩⟩ := decoder_scale C d large
-  exact ⟨s, w, p, K, scale, F, fun _ ha _ hb => scale.agreement F ha hb⟩
 
 end DecoderBounds
 
@@ -217,7 +209,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem solve_mul (hx : x < p) (ne : x ≠ 0) (hy : y < p) :
+lemma solve_mul (hx : x < p) (ne : x ≠ 0) (hy : y < p) :
     ∃! v, v < p ∧ F.mul x v = y := by
   let X : FieldWord p := ⟨x, hx⟩
   let Y : FieldWord p := ⟨y, hy⟩
@@ -231,7 +223,7 @@ theorem solve_mul (hx : x < p) (ne : x ≠ 0) (hy : y < p) :
 
 noncomputable def charBit (u v : V) := digit 0 (F.mul u v)
 
-theorem char_defined : Graph₂ F.charBit := by
+lemma char_defined : Graph₂ F.charBit := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold charBit
   definability
@@ -260,7 +252,11 @@ lemma char_equal (hu : u < p) (hu' : u' < p) (hv : v < p) :
     apply lt_succ_iff_le.mp
     rw [one_add_one_eq_two]
     exact mod_lt _ zero_lt_two
-  rcases le_one_iff_eq_zero_or_one.mp small with z | z <;> simp [z] at e ⊢ <;> exact e
+  rcases le_one_iff_eq_zero_or_one.mp small with z | z
+  · simp only [z, zero_ne_one, ne_eq, false_iff, Decidable.not_not, iff_true] at e ⊢
+    exact e
+  · simp only [z, ne_eq, true_iff, _root_.one_ne_zero, iff_false] at e ⊢
+    exact e
 
 end WordField
 
@@ -274,7 +270,7 @@ namespace WordField
 
 variable (F : WordField p)
 
-theorem character_balance (room : CountRoom X d) (short : p ≤ (log X) ^ d)
+lemma character_balance (room : CountRoom X d) (short : p ≤ (log X) ^ d)
     (hu : u < p) (hu' : u' < p) (ne : u ≠ u') :
     CountOf p (fun v => F.charBit u v = F.charBit u' v) (p / 2) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -337,7 +333,7 @@ instance same_char_defined (w K n : V) : Relativized.level.DefinableRel₄ (F.Sa
   unfold SameChar
   definability
 
-theorem character_row (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma character_row (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : p ≤ (log X) ^ d) (ht : t < p) (a b : V) :
     CountOf p (F.SameChar w K n a b t) (p / 2 + p / 2 * truthBit (F.Common w K n a b t)) := by
   obtain ⟨x, ⟨hx, ex⟩, ux⟩ := F.evaluate_unique hp hK le_rfl ht a
@@ -380,12 +376,6 @@ variable (F : WordField p)
 noncomputable def curve (y t a b : V) :=
   fieldAdd p y (F.mul t (fieldAdd p a (F.mul t b)))
 
-instance curve_defined (y t : V) :
-    Relativized.level.DefinableFunction₂ (fun a b => F.curve y t a b) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold curve
-  definability
-
 lemma curve_lt (hy : y < p) (ht : t < p) (ha : a < p) (hb : b < p) :
     F.curve y t a b < p :=
   F.closed.add_lt _ hy _ (F.closed.mul_lt _ ht _
@@ -406,7 +396,7 @@ lemma add_right_iff (hx : x < p) (hy : y < p) (hz : z < p) :
   exact ⟨fun h => congrArg Subtype.val (e.mp (Subtype.ext h)),
     fun h => congrArg Subtype.val (e.mpr (Subtype.ext h))⟩
 
-theorem curve_line (hy : y < p) (ht : t < p) (nt : t ≠ 0) (hx : x < p) :
+lemma curve_line (hy : y < p) (ht : t < p) (nt : t ≠ 0) (hx : x < p) :
     ∃ z < p, ∀ a < p, ∀ b < p, F.curve y t a b = x ↔ fieldAdd p a (F.mul t b) = z := by
   obtain ⟨z, ⟨hz, eq⟩, un⟩ := F.solve_mul ht nt (F.closed.add_lt _ hx _ hy)
   refine ⟨z, hz, ?_⟩
@@ -419,7 +409,7 @@ theorem curve_line (hy : y < p) (ht : t < p) (nt : t ≠ 0) (hx : x < p) :
   rw [curve, e, F.add_right_iff r hy hx]
   exact ⟨fun h => un _ ⟨l, h⟩, fun h => by rw [h, eq]⟩
 
-theorem curve_one_point (hy : y < p) (ht : t < p) (nt : t ≠ 0) (hb : b < p) (hx : x < p) :
+lemma curve_one_point (hy : y < p) (ht : t < p) (nt : t ≠ 0) (hb : b < p) (hx : x < p) :
     ∃! a, a < p ∧ F.curve y t a b = x := by
   obtain ⟨z, hz, hit⟩ := F.curve_line hy ht nt hx
   have l := F.closed.mul_lt _ ht _ hb
@@ -454,7 +444,7 @@ lemma eliminate_first (ht : t < p) (ht' : t' < p) (ha : a < p) (hb : b < p)
   rw [(F.add_right_iff ha (F.closed.mul_lt _ ht _ hb) hz).mp first, e]
   exact F.add_right_iff (F.closed.mul_lt _ (F.closed.add_lt _ ht _ ht') _ hb) hz hz'
 
-theorem curve_two_points (hy : y < p) (ht : t < p) (ht' : t' < p) (nt : t ≠ 0)
+lemma curve_two_points (hy : y < p) (ht : t < p) (ht' : t' < p) (nt : t ≠ 0)
     (nt' : t' ≠ 0) (ne : t ≠ t') (hx : x < p) (hx' : x' < p) :
     ∃ a < p, ∃ b < p, F.curve y t a b = x ∧ F.curve y t' a b = x' ∧
       ∀ u < p, ∀ v < p, F.curve y t u v = x → F.curve y t' u v = x' → u = a ∧ v = b := by
@@ -483,7 +473,7 @@ section PackPair
 
 variable {p w m P : V}
 
-theorem slot_pair {R : V → V → V → Prop} [Relativized.level.DefinableRel₃ R]
+lemma slot_pair {R : V → V → V → Prop} [Relativized.level.DefinableRel₃ R]
     (hp : Exponential w p) (hP : Exponential (w * m) P)
     (total : ∀ i < m, ∃ a < p, ∃ b < p, R i a b) :
     ∃ a < P, ∃ b < P, ∀ i < m, R i (slot w p a i) (slot w p b i) := by
@@ -497,7 +487,7 @@ theorem slot_pair {R : V → V → V → Prop} [Relativized.level.DefinableRel�
   exact ⟨a, ha, b, hb, both⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-theorem pair_unique {R : V → V → Prop}
+lemma pair_unique {R : V → V → Prop}
     (h : ∃ a < P, ∃ b < P, R a b ∧ ∀ u < P, ∀ v < P, R u v → u = a ∧ v = b) :
     ∃! q, q < P * P ∧ R (q % P) (q / P) := by
   obtain ⟨a, ha, b, hb, e, un⟩ := h
@@ -527,7 +517,7 @@ instance on_curve_defined (w m y : V) : Relativized.level.DefinableRel₄ (F.OnC
   unfold OnCurve curve
   definability
 
-theorem curve_value (hp : Exponential w p) (hP : Exponential (w * m) P) (ht : t < p)
+lemma curve_value (hp : Exponential w p) (hP : Exponential (w * m) P) (ht : t < p)
     (y a b : V) : ∃! x, x < P ∧ F.OnCurve w m y t a b x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i z => F.curve (slot w p y i) t (slot w p a i) (slot w p b i) = z
@@ -537,7 +527,7 @@ theorem curve_value (hp : Exponential w p) (hP : Exponential (w * m) P) (ht : t 
   exact ⟨x, ⟨hx, e⟩, fun _ h => slot_ext hp hP h.1 hx
     (fun i hi => (h.2 i hi).symm.trans (e i hi))⟩
 
-theorem vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (nt : t ≠ 0) (y b x : V) : ∃! a, a < P ∧ F.OnCurve w m y t a b x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i z => F.curve (slot w p y i) t z (slot w p b i) = slot w p x i
@@ -548,7 +538,7 @@ theorem vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
   exact ⟨a, ⟨ha, e⟩, fun u h => slot_ext hp hP h.1 ha (fun i hi =>
     (unique i).unique ⟨slot_lt hp u i, h.2 i hi⟩ ⟨slot_lt hp a i, e i hi⟩)⟩
 
-theorem vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (ht' : t' < p) (nt : t ≠ 0) (nt' : t' ≠ 0) (ne : t ≠ t') (y x x' : V) :
     ∃! q, q < P * P ∧ F.OnCurve w m y t (q % P) (q / P) x ∧ F.OnCurve w m y t' (q % P)
         (q / P) x' := by
@@ -587,7 +577,7 @@ structure PermutationGraph (D : V) (G : V → V → Prop) : Prop where
   forward : ∀ i < D, ∃! j, j < D ∧ G i j
   backward : ∀ j < D, ∃! i, i < D ∧ G i j
 
-theorem PermutationGraph.transfer {G : V → V → Prop} {U T : V → Prop}
+lemma PermutationGraph.transfer {G : V → V → Prop} {U T : V → Prop}
     (h : PermutationGraph D G) (room : CountRoom X d) (short : D ≤ (log X) ^ d)
     (du : Relativized.level.DefinablePred U) (s : CountOf D U r)
     (matchval : ∀ i < D, ∀ j < D, G i j → (U i ↔ T j)) : CountOf D T r := by
@@ -616,7 +606,7 @@ def CurvePair (w m P y t t' q z : V) : Prop :=
 def Anchor (w m P y t q z : V) : Prop :=
   F.OnCurve w m y t (q % P) (q / P) (z % P) ∧ q / P = z / P
 
-theorem curve_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma curve_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (ht' : t' < p) (nt : t ≠ 0) (nt' : t' ≠ 0) (ne : t ≠ t') (y : V) :
     PermutationGraph (P * P) (F.CurvePair w m P y t t') := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -626,7 +616,7 @@ theorem curve_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
   unfold CurvePair
   definability
 
-theorem anchor_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma anchor_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (nt : t ≠ 0) (y : V) :
     PermutationGraph (P * P) (F.Anchor w m P y t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -687,7 +677,7 @@ lemma mul_ne_zero {a b : V} (ha : a < p) (hb : b < p) (na : a ≠ 0) (nb : b ≠
   have mz : F.mul a 0 = 0 := congrArg Subtype.val (F.algebra.mul_zero ⟨a, ha⟩)
   exact fun h => nb (F.cancel ha hb F.pow.pos na (h.trans mz.symm))
 
-theorem rescale_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma rescale_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hc : c < p) (nc : c ≠ 0) : PermutationGraph (P * P) (F.Rescale w m P c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have h := F.closed.mul_lt _ hc _ hc
@@ -716,7 +706,7 @@ lemma curve_rescale {a b : V} (hy : y < p) (ht : t < p) (hc : c < p) (ha : a < p
       (show M T (M T (M (M C C) B)) = M (M C T) (M (M C T) B) by ac_rfl)
   exact congrArg Subtype.val (congrArg (S ⟨y, hy⟩) e)
 
-theorem rescale_on_curve (hp : Exponential w p) (ht : t < p) (hc : c < p)
+lemma rescale_on_curve (hp : Exponential w p) (ht : t < p) (hc : c < p)
     (e : F.Rescale w m P c q z) (y x : V) :
     F.OnCurve w m y t (z % P) (z / P) x ↔ F.OnCurve w m y (F.mul c t) (q % P) (q / P) x := by
   unfold OnCurve
@@ -742,7 +732,7 @@ variable (F : WordField p)
 def Weights (w n c r : V) : Prop :=
   slot w p r 0 = 1 ∧ ∀ i < n, slot w p r (i + 1) = F.mul c (slot w p r i)
 
-theorem weights_exist (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma weights_exist (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) : ∃ r < K * p, F.Weights w n c r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun (_ : V) a b => b = F.mul c a
@@ -788,7 +778,7 @@ instance substitute_defined (w n r : V) : Relativized.level.DefinableRel (F.Subs
   unfold Substitute
   definability
 
-theorem substitution_permutation (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma substitution_permutation (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) :
     PermutationGraph K (F.Substitute w n r) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -841,7 +831,7 @@ lemma weighted_step {d x y : V} (hd : d < p) (hc : c < p) (ht : t < p)
   exact congrArg Subtype.val ((congrArg (S (M D X)) e).trans
     (F.algebra.mul_add D X (M (M C T) Y)).symm)
 
-theorem weighted_trace (hp : Exponential w p) (hc : c < p) (ht : t < p)
+lemma weighted_trace (hp : Exponential w p) (hc : c < p) (ht : t < p)
     (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (hu : F.Horner w n a (F.mul c t) u) (hv : F.Horner w n b t v) :
     ∀ i ≤ n, slot w p v i = F.mul (slot w p r (n - i)) (slot w p u i) := by
@@ -859,7 +849,7 @@ theorem weighted_trace (hp : Exponential w p) (hc : c < p) (ht : t < p)
     rw [hu.2 i lt, hv.2 i lt, sub i lt, ih lt.le, F.reverse_step h lt]
     exact F.weighted_step (slot_lt hp r _) hc ht (slot_lt hp a i) (slot_lt hp u i)
 
-theorem substitute_evaluation (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma substitute_evaluation (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (ht : t < p) (h : F.Weights w n c r) (sub : F.Substitute w n r a b) (y : V) :
     F.Evaluates w K n b t y ↔ F.Evaluates w K n a (F.mul c t) y := by
   obtain ⟨u, lu, hu⟩ := F.horner_exists hp hK le_rfl (F.closed.mul_lt _ hc _ ht) a
@@ -916,7 +906,7 @@ variable (F : WordField p)
 def Change (c i j : V) : Prop :=
   testPoint p j = F.mul c (testPoint p i) ∧ j % p = i % p
 
-theorem change_permutation (hc : c < p) (nc : c ≠ 0) :
+lemma change_permutation (hc : c < p) (nc : c ≠ 0) :
     PermutationGraph (testSize p) (F.Change c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have hp := F.closed.size
@@ -980,7 +970,7 @@ lemma event_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   simp only [map.1, map.2, F.rescale_on_curve hp ht hc scale, F.substitute_evaluation
       hp hK hc ht h sub]
 
-theorem event_count_change (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma event_count_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
@@ -996,7 +986,7 @@ theorem event_count_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     room short de hv (fun _ hi _ _ e => F.event_change hp hK hc h sub scale hi e G H y)
   exact ⟨fun hu => (CountOf.unique hv hu) ▸ eq, fun hu => (CountOf.unique eq hu) ▸ hv⟩
 
-theorem score_change (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma score_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
@@ -1023,7 +1013,7 @@ variable (F : WordField p)
 def Competitor (G H : V → Prop) (w m P K n D y q a t : V) : Prop :=
   ∃ e < K, e ≠ a ∧ F.Score G H w m P K n D y q e ∧ F.Common w K n a e t
 
-theorem competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r)
     (ha : a < K) (hb : b < K) (sub : F.Substitute w n r a b)

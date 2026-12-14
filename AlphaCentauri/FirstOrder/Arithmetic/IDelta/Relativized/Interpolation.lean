@@ -3,7 +3,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 
 /-! # Interpolation
 
-Candidates, analysis, restrictions and interpolation for the relativized argument. -/
+Interpolation over word fields for the relativized argument. -/
 
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
@@ -26,7 +26,7 @@ lemma fix_middle (A : V → V → V → Prop) [Relativized.level.DefinableRel₃
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
-theorem count_family (room : CountRoom X d) (short : n ≤ (log X) ^ d)
+lemma count_family (room : CountRoom X d) (short : n ≤ (log X) ^ d)
     (P : V → V → Prop) [Relativized.level.DefinableRel P] :
     Relativized.level.DefinableRel (fun t u => CountOf n (P t) u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -107,7 +107,7 @@ instance packed_event_defined (G H : V → V → Prop)
   unfold PackedEvent Event testPoint
   definability
 
-theorem score_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
+lemma score_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
         (w m P K n D : V) :
     Relativized.level.DefinableRel₄ (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) := by
@@ -139,7 +139,7 @@ def CheckAnchor (w m P K n : V) (S : V → V → V → V → Prop)
   a < K ∧ h < P * P * p ∧ F.Evaluates w K n a 1 (h / (P * P)) ∧
     ∃ q < P * P, F.Anchor w m P y 1 q (h % (P * P)) ∧ S j y q a
 
-theorem check_anchor_formula (w m P K n : V) (S : V → V → V → V → Prop)
+lemma check_anchor_formula (w m P K n : V) (S : V → V → V → V → Prop)
     [Relativized.level.DefinableRel₄ S] :
     Relativized.level.DefinableRel₄ (F.CheckAnchor w m P K n S) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -156,7 +156,7 @@ instance output_one_defined (w K n : V) : Relativized.level.DefinablePred (F.Out
   unfold OutputOne
   definability
 
-theorem candidate_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
+lemma candidate_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
         (w m P K n D : V) :
     Relativized.level.DefinableRel₄ (F.Candidate G H w m P K n D) := by
@@ -165,7 +165,7 @@ theorem candidate_formula (room : CountRoom X d) (short : testSize p ≤ (log X)
 
 variable {j y q z u a : V} {G H : V → V → Prop}
 
-theorem candidate_correct (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma candidate_correct (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hq : q < P * P) (hz : z < P * P) (anchor : F.Anchor w m P y 1 q z)
     (hu : u < p) (ha : a < K) (value : F.Evaluates w K n a 1 u)
     (pass : F.Score (G j) (H j) w m P K n D y q a)
@@ -225,7 +225,7 @@ lemma failed_test_defined (R : V → V → V → Prop) (S : V → V → V → V 
   unfold FailedTest Anchor OnCurve curve
   definability
 
-theorem failure_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
+lemma failure_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (f : V → V) [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
     (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
         (w m P K n D : V) :
@@ -243,7 +243,7 @@ lemma curve_zero (hp : Exponential w p) (m y a b : V) : F.OnCurve w m y 0 a b y 
   rw [curve, z _ small]
   exact congrArg Subtype.val (F.algebra.add_zero ⟨_, slot_lt hp y i⟩)
 
-theorem restriction_at_zero {f : V → V} {y q a : V} (hp : Exponential w p)
+lemma restriction_at_zero {f : V → V} {y q a : V} (hp : Exponential w p)
     (hP : Exponential (w * m) P) (hK : Exponential (w * n) K)
     (hy : y < P) (hf : f y < p) (e : F.Restriction f w m P K n y q a) :
     F.OutputOne w K n a ↔ f y = 1 := by
@@ -262,7 +262,7 @@ section CharacterCorrelation
 
 variable {p w K n a b X s : V} {d C : ℕ}
 
-theorem WordField.character_correlation (F : WordField p)
+lemma WordField.character_correlation (F : WordField p)
     (hp : Exponential w p) (hK : Exponential (w * (n + 1)) K)
     (room : CountRoom X d) (short : p ≤ (log X) ^ d) (hn : n ≤ (log X) ^ d)
     (ha : a < K) (hb : b < K) (ne : a ≠ b) :
@@ -284,7 +284,7 @@ theorem WordField.character_correlation (F : WordField p)
     exact F.character_row hp hK room short lim a b
   · rw [mul_add, mul_left_comm, ← mul_assoc 2 (p / 2) r, F.pow.two_mul_div_two F.closed.size.ne']
 
-theorem DecoderScale.correlation (S : DecoderScale X C d s w p K) (F : WordField p)
+lemma DecoderScale.correlation (S : DecoderScale X C d s w p K) (F : WordField p)
     (ha : a < K) (hb : b < K) (ne : a ≠ b) :
     ∃ u, DoubleSum (p - 1) p
         (fun t v => truthBit (F.SameChar w K (curveDegree s + 1) a b (1 + t) v)) u ∧
@@ -326,7 +326,7 @@ lemma locate_failure (T : V → V → V → Prop) (loc : V → V) (j : V)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
-theorem curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
+lemma curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
     [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc] [Bounded₁ f]
         [Relativized.level.DefinableFunction₁ f]
     [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (hp : Exponential w p)
@@ -410,7 +410,7 @@ lemma DecoderScale.test_short (S : DecoderScale X C d s w p K) :
     exact pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos) (by decide)
   exact (Arithmetic.mul_le_mul_left (sub_le_self p 1)).trans (e.trans S.short)
 
-theorem DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
+lemma DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
     (loc : V → V) [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc]
     (grid : F.Interpolation X C s w K loc) (error : F.RateBound X C d s w K loc)
     (L q : ℕ) (width : decoderWidth d ≤ L) : HasPointCode X C L d q := by
@@ -449,7 +449,7 @@ def CurveInputs (X : V) (C d : ℕ) : Prop :=
     ∃ loc : V → V, Bounded₁ loc ∧ Relativized.level.DefinableFunction₁ loc ∧
       F.Interpolation X C s w K loc ∧ F.RateBound X C d s w K loc
 
-theorem CurveInputs.coding (h : CurveInputs X C d)
+lemma CurveInputs.coding (h : CurveInputs X C d)
     (large : (decoderThreshold C d : V) ≤ log X)
     (L q : ℕ) (width : decoderWidth d ≤ L) : HasPointCode X C L d q := by
   obtain ⟨s, w, p, K, scale, ⟨F⟩⟩ := decoder_scale C d large
@@ -459,7 +459,7 @@ theorem CurveInputs.coding (h : CurveInputs X C d)
 def curveThreshold (C d : ℕ) := sixThreshold C (decoderWidth (d + 10)) d +
   messageFactor C + decoderThreshold C (d + 10) + decoderThreshold C d
 
-theorem section_six_from_curves (C d : ℕ) (hc : 1 ≤ C)
+lemma section_six_from_curves (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n ≤ (C : V) * log X) (first : CurveInputs X C (d + 10)) (second : CurveInputs X C d) :
     ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
@@ -495,8 +495,6 @@ lemma mul_zero (ha : a < p) : F.mul a 0 = 0 :=
   congrArg Subtype.val (F.algebra.mul_zero ⟨_, ha⟩)
 lemma zero_mul (ha : a < p) : F.mul 0 a = 0 :=
   congrArg Subtype.val ((F.algebra.mul_comm F.closed.origin ⟨_, ha⟩).trans (F.algebra.mul_zero _))
-lemma mul_one (ha : a < p) : F.mul a 1 = a :=
-  congrArg Subtype.val (F.algebra.mul_one ⟨_, ha⟩)
 lemma one_mul (ha : a < p) : F.mul 1 a = a :=
   congrArg Subtype.val ((F.algebra.mul_comm F.closed.unit ⟨_, ha⟩).trans (F.algebra.mul_one _))
 lemma times_comm (ha : a < p) (hb : b < p) : F.mul a b = F.mul b a :=
@@ -661,7 +659,7 @@ lemma constant (R : PolySpace p w K h) (F : WordField p) (d : V) (hc : c < p) :
     (keep i hi).trans (le_antisymm (slot_le _ _ _ _) (Arithmetic.zero_le _))
   exact ⟨a, la, fun i hi _ => init i hi, fun _ ht => R.eval_constant F ht init last⟩
 
-theorem add (r : PolyRep F w K h d f) (s : PolyRep F w K h d g)
+lemma add (r : PolyRep F w K h d f) (s : PolyRep F w K h d g)
     (R : PolySpace p w K h) : PolyRep F w K h d (fun t => fieldAdd p (f t) (g t)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨a, _, da, va⟩ := r
@@ -675,7 +673,7 @@ theorem add (r : PolyRep F w K h d f) (s : PolyRep F w K h d g)
   exact (e i (lt_succ_iff_le.mpr hi.le)).trans
     (by rw [da i hi l, db i hi l, F.add_zero F.pow.pos])
 
-theorem scale (r : PolyRep F w K h d f) (R : PolySpace p w K h) (hc : c < p) :
+lemma scale (r : PolyRep F w K h d f) (R : PolySpace p w K h) (hc : c < p) :
     PolyRep F w K h d (fun t => F.mul c (f t)) := by
   obtain ⟨a, _, da, va⟩ := r
   obtain ⟨z, ⟨lz, e⟩, _⟩ := F.scale_forward R.hp R.hk hc a
@@ -683,7 +681,7 @@ theorem scale (r : PolyRep F w K h d f) (R : PolySpace p w K h) (hc : c < p) :
   intro i hi l
   rw [← e i (lt_succ_iff_le.mpr hi.le), da i hi l, F.mul_zero hc]
 
-theorem shift (r : PolyRep F w K h d f) (R : PolySpace p w K h) (lt : d < h) :
+lemma shift (r : PolyRep F w K h d f) (R : PolySpace p w K h) (lt : d < h) :
     PolyRep F w K h (d + 1) (fun t => F.mul t (f t)) := by
   obtain ⟨a, _, da, va⟩ := r
   obtain ⟨u, _, eq⟩ := quotient_pack R.hp R.hk (show h ≤ h + 1 from le_self_add) a
@@ -719,7 +717,7 @@ lemma WordField.factor_step (F : WordField p) (ha : a < p) (ht : t < p)
   rw [← F.associate ht hb hx]
   exact e.symm
 
-theorem PolyRep.curve (r : PolyRep F w K h d f) (R : PolySpace p w K h)
+lemma PolyRep.curve (r : PolyRep F w K h d f) (R : PolySpace p w K h)
     (hd : d + 2 ≤ h) (hy : y < p) (ha : a < p) (hb : b < p) :
     PolyRep F w K h (d + 2) (fun t => F.mul (F.curve y t a b) (f t)) := by
   have lim : d + 1 + 1 ≤ h := by rwa [add_assoc, one_add_one_eq_two]
@@ -737,7 +735,7 @@ theorem PolyRep.curve (r : PolyRep F w K h d f) (R : PolySpace p w K h)
     (F.closed.add_lt _ ha _ (F.closed.mul_lt _ ht _ hb)) hx]
   rfl
 
-theorem PolyRep.factor (r : PolyRep F w K h d f) (R : PolySpace p w K h)
+lemma PolyRep.factor (r : PolyRep F w K h d f) (R : PolySpace p w K h)
     (hd : d + 2 ≤ h) (hy : y < p) (ha : a < p) (hb : b < p) (hc : c < p) :
     PolyRep F w K h (d + 2) (fun t => F.mul (fieldAdd p (F.curve y t a b) c) (f t)) := by
   apply ((r.curve R hd hy ha hb).add ((r.scale R hc).weaken le_self_add) R).congr
@@ -752,7 +750,7 @@ section UniformBlock
 variable {p w K h n a b c x y z u v t i d : V}
 
 omit [V↓[lang] ⊧* scheme] in
-theorem choose_table {D : V → V → V → Prop} [Relativized.level.DefinableRel₃ D]
+lemma choose_table {D : V → V → V → Prop} [Relativized.level.DefinableRel₃ D]
     (ex : ∀ t i, ∃! y, y < p ∧ D t i y) :
     ∃ U : V → V → V, Bounded₂ U ∧ Relativized.level.DefinableFunction₂ U ∧
       ∀ t i, U t i < p ∧ D t i (U t i) := by
@@ -771,7 +769,7 @@ structure BlockValues (p n : V) (init : V → V) (step : V → V → V → V)
   start : ∀ t, U t 0 = init t
   next : ∀ t, ∀ i < n, U t (i + 1) = step t i (U t i)
 
-theorem uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
+lemma uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
     (init : V → V) (step : V → V → V → V)
     [Bounded₁ init] [Relativized.level.DefinableFunction₁ init]
     [Bounded₃ step] [Relativized.level.DefinableFunction₃ step]
@@ -818,7 +816,7 @@ open Classical in
 noncomputable def omitDigit (s j i : V) := if i = j then s - 1 else i
 
 omit [V↓[lang] ⊧* scheme] in
-theorem omit_defined (s : V) : Graph₂ (omitDigit s) := by
+lemma omit_defined (s : V) : Graph₂ (omitDigit s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have g : Relativized.level.DefinableRel₃ (fun y j i => (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
       definability
@@ -924,7 +922,7 @@ structure LagrangeRun (F : WordField p) (w s k : V) (g U : V → V → V) : Prop
   next : ∀ r x, ∀ i < s - 1, U ⟪r, x⟫ (i + 1) =
     lagStep F (r % s) (omitDigit s (r % s) i) (slot w p x k) (U ⟪r, x⟫ i)
 
-theorem lagrange_run (R : GridRoom p w K h s) (F : WordField p)
+lemma lagrange_run (R : GridRoom p w K h s) (F : WordField p)
     (k : V) [Bounded₂ g] [Relativized.level.DefinableFunction₂ g] (hg : ∀ r x, g r x < p) :
     ∃ U, LagrangeRun F w s k g U := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -949,7 +947,7 @@ namespace LagrangeRun
 variable (run : LagrangeRun F w s k g U) (R : GridRoom p w K h s)
 include run R
 
-theorem at_digit (hit : slot w p x k = r % s) :
+lemma at_digit (hit : slot w p x k = r % s) :
     U ⟪r, x⟫ (s - 1) = g r x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := run.bound
@@ -966,7 +964,7 @@ theorem at_digit (hit : slot w p x k = r % s) :
     rw [run.next _ _ _ lt, hit, lag_keep F ((mod_lt r R.positive).trans R.below)
       (ls.trans R.below) ne (run.small _ _), ih lt.le]
 
-theorem off_digit (hx : slot w p x k < s) (miss : slot w p x k ≠ r % s) :
+lemma off_digit (hx : slot w p x k < s) (miss : slot w p x k ≠ r % s) :
     U ⟪r, x⟫ (s - 1) = 0 := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := run.bound
@@ -999,7 +997,7 @@ variable {k r : V} {g U S : V → V → V}
 
 variable {path : V → V} [Bounded₁ path] [Relativized.level.DefinableFunction₁ path]
 
-theorem LagrangeRun.degree (run : LagrangeRun F w s k g U)
+lemma LagrangeRun.degree (run : LagrangeRun F w s k g U)
     (R : GridRoom p w K h s) (cap : d + 2 * (s - 1) ≤ h)
     (hy : y < p) (ha : a < p) (hb : b < p)
     (curve : ∀ t < p, slot w p (path t) k = F.curve y t a b)
@@ -1043,7 +1041,7 @@ structure LagrangeSum (F : WordField p) (s : V) (U S : V → V → V) : Prop whe
   next : ∀ j x, ∀ i < s, S ⟪j, x⟫ (i + 1) =
     fieldAdd p (S ⟪j, x⟫ i) (U ⟪j * s + i, x⟫ (s - 1))
 
-theorem lagrange_sum (R : GridRoom p w K h s) (run : LagrangeRun F w s k g U) :
+lemma lagrange_sum (R : GridRoom p w K h s) (run : LagrangeRun F w s k g U) :
     ∃ S, LagrangeSum F s U S := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := run.bound
@@ -1068,7 +1066,7 @@ namespace LagrangeSum
 variable (sum : LagrangeSum F s U S) (R : GridRoom p w K h s)
 include sum R
 
-theorem degree {path : V → V} [Bounded₁ path] [Relativized.level.DefinableFunction₁ path]
+lemma degree {path : V → V} [Bounded₁ path] [Relativized.level.DefinableFunction₁ path]
     (terms : ∀ i < s, PolyRep F w K h d (fun t => U ⟪j * s + i, path t⟫ (s - 1))) :
     PolyRep F w K h d (fun t => S ⟪j, path t⟫ s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1088,7 +1086,7 @@ theorem degree {path : V → V} [Bounded₁ path] [Relativized.level.DefinableFu
     have lt := succ_le_iff_lt.mp hi
     exact ((ih lt.le).add (terms i lt) R.toPolySpace).congr (fun t _ => (sum.next _ _ _ lt).symm)
 
-theorem at_grid (run : LagrangeRun F w s k g U) (hx : slot w p x k < s) (j : V) :
+lemma at_grid (run : LagrangeRun F w s k g U) (hx : slot w p x k < s) (j : V) :
     S ⟪j, x⟫ s = g (j * s + slot w p x k) x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := sum.bound
@@ -1133,7 +1131,7 @@ def MatchesGrid (w p s : V) : ℕ → V → V → Prop
   | k + 1, i, x => MatchesGrid w p s k (i % s ^ k) x ∧ slot w p x (k : V) = i / s ^ k
 
 omit [V↓[lang] ⊧* scheme] in
-theorem grid_location_defined (s p : V) (k : ℕ) :
+lemma grid_location_defined (s p : V) (k : ℕ) :
     Graph₁ (gridLocation s p k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   induction k with
@@ -1170,7 +1168,7 @@ lemma grid_digit_lt {k : ℕ} (hi : i < s ^ (k + 1)) : i / s ^ k < s :=
   div_lt_of_lt_mul (by rwa [mul_comm, ← pow_succ])
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-theorem grid_location (hp : Exponential w p) (pos : 0 < s) (below : s < p)
+lemma grid_location (hp : Exponential w p) (pos : 0 < s) (below : s < p)
     (k : ℕ) (hi : i < s ^ k) : gridLocation s p k i < p ^ k ∧
       MatchesGrid w p s k i (gridLocation s p k i) := by
   induction k generalizing i with
@@ -1213,7 +1211,7 @@ lemma tensor_index (s i j : V) (k : ℕ) :
   rw [add_mul, mul_assoc, mul_comm (i / s ^ k), add_assoc, div_add_mod, pow_succ,
       mul_comm s (s ^ k)]
 
-theorem tensor_step {msg : V → V} {k : ℕ} (R : GridRoom p w K h s)
+lemma tensor_step {msg : V → V} {k : ℕ} (R : GridRoom p w K h s)
     (T : Tensor F w K h s m msg k g) (km : (k : V) < m)
     (cap : tensorDegree s (k + 1) ≤ h) :
     ∃ G, Tensor F w K h s m msg (k + 1) G := by
@@ -1251,7 +1249,7 @@ variable {k r : V} {g U S : V → V → V}
 
 variable {msg : V → V}
 
-theorem tensor_exists (R : GridRoom p w K h s) (F : WordField p)
+lemma tensor_exists (R : GridRoom p w K h s) (F : WordField p)
     [Bounded₁ msg] [Relativized.level.DefinableFunction₁ msg] (small : ∀ i, msg i < p)
     (k : ℕ) (km : (k : V) ≤ m) (cap : tensorDegree s k ≤ h) :
     ∃ G, Tensor F w K h s m msg k G := by
@@ -1275,7 +1273,7 @@ theorem tensor_exists (R : GridRoom p w K h s) (F : WordField p)
     obtain ⟨_, T⟩ := ih lt.le le
     exact tensor_step R T lt cap
 
-theorem curve_path (F : WordField p) (hp : Exponential w p) (hP : Exponential (w * m) P)
+lemma curve_path (F : WordField p) (hp : Exponential w p) (hP : Exponential (w * m) P)
     (y a b : V) : ∃ path : V → V, Bounded₁ path ∧ Relativized.level.DefinableFunction₁ path ∧
       (∀ t, path t < P) ∧ ∀ t < p, F.OnCurve w m y t a b (path t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1292,7 +1290,7 @@ theorem curve_path (F : WordField p) (hp : Exponential w p) (hP : Exponential (w
   exact ⟨_, d.1, d.2, fun t => (spec t 0).1, fun t ht =>
     ((spec t 0).2.resolve_right (fun k => k.1 ht)).2⟩
 
-theorem Tensor.restriction {k : ℕ} (T : Tensor F w K h s m msg k g)
+lemma Tensor.restriction {k : ℕ} (T : Tensor F w K h s m msg k g)
     (hp : Exponential w p) (hP : Exponential (w * m) P) (y q : V) :
     ∃ a < K, F.Restriction (g 0) w m P K (h + 1) y q a := by
   obtain ⟨path, bp, dp, range, curve⟩ := curve_path F hp hP y (q % P) (q / P)
@@ -1314,7 +1312,7 @@ instance msg_at_defined (b B : V) [Relativized.level.DefinableRel Y] :
   unfold MsgAt
   definability
 
-theorem grid_message (F : WordField p) [Relativized.level.DefinableRel Y]
+lemma grid_message (F : WordField p) [Relativized.level.DefinableRel Y]
     (table : WordTable Y B b) :
     ∃ msg : V → V, Bounded₁ msg ∧ Relativized.level.DefinableFunction₁ msg ∧ (∀ i, msg i < p) ∧
       ∀ i ≤ b, ∀ l < b, ∀ y, Y y i → (msg (i * b + l) = 1 ↔ digit l y = 1) := by
@@ -1354,7 +1352,7 @@ lemma tensor_degree_full (s : V) : tensorDegree s 32 = curveDegree s := by
       congrArg (fun x : ℕ => (x : V)) (by decide : 32 * 2 = 64)
   rw [tensorDegree, Nat.cast_ofNat, ← mul_assoc, e, curveDegree]
 
-theorem DecoderScale.interpolation (S : DecoderScale X C d s w p K) (F : WordField p) :
+lemma DecoderScale.interpolation (S : DecoderScale X C d s w p K) (F : WordField p) :
     F.Interpolation X C s w K (gridLocation s p 32) := by
   intro B _ Y dY table
   obtain ⟨msg, bmsg, dmsg, lt, bits⟩ := grid_message F table

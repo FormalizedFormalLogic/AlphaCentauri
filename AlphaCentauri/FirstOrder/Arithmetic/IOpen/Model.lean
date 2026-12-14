@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Arithmetic.OpenFormula
@@ -228,6 +229,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 /-- `𝗣𝗔⁻` is strictly weaker than `ZRing`.
 - [Kay91, §2.1] -/
+@[zoo]
 theorem PeanoMinus_strictlyWeakerThan_ZRing : 𝗣𝗔⁻ ⪱ ZRing :=
   Entailment.StrictlyWeakerThan.of_unprovable_provable
     (unprovable_of_countermodel _ (IntegerPolynomial.not_models_standardEuclideanDivisionBy_two ℚ))
@@ -235,9 +237,11 @@ theorem PeanoMinus_strictlyWeakerThan_ZRing : 𝗣𝗔⁻ ⪱ ZRing :=
 
 /-- `𝗣𝗔⁻` is strictly weaker than `𝗜𝗢𝗽𝗲𝗻`.
 - [Kay91, §2.1] -/
+@[zoo]
 theorem PeanoMinus_strictlyWeakerThan_IOpen : 𝗣𝗔⁻ ⪱ 𝗜𝗢𝗽𝗲𝗻 :=
   Entailment.swt_of_swt_of_wt PeanoMinus_strictlyWeakerThan_ZRing inferInstance
 
+@[zoo]
 theorem ZRing_strictlyWeakerThan_IOpen : ZRing ⪱ 𝗜𝗢𝗽𝗲𝗻 := by
   have := IntegerConstantPolynomial.models_ZRing ℚ
   apply Entailment.StrictlyWeakerThan.of_unprovable_provable

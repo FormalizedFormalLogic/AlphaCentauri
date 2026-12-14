@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
@@ -130,6 +131,10 @@ theorem ISigma_union_con_weakerThan_ISigma (hmn : m < n) : 𝗜𝚺 m ∪ (𝗜�
     · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
     · exact ISigma.provable_con_ISigma hmn
 
+@[zoo]
+instance : 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪯ 𝗜𝚺₁ :=
+  ISigma_union_con_weakerThan_ISigma zero_lt_one
+
 /-- `𝗜𝚺₁` proves the consistency of `𝗤`.
 - [HP98, Corollary I.4.34(1)] -/
 theorem ISigma1.provable_con_RobinsonQ : 𝗜𝚺₁ ⊢ 𝗤.consistent.val := by
@@ -148,6 +153,7 @@ theorem ISigma1.provable_con_RobinsonQ : 𝗜𝚺₁ ⊢ 𝗤.consistent.val := 
 
 /-- `𝗜𝚺₁` together with the consistency of `𝗤` is equivalent to `𝗜𝚺₁`.
 - [HP98, Corollary I.4.34(1)] -/
+@[zoo]
 theorem ISigma1_union_con_RobinsonQ_equiv_ISigma1 : 𝗜𝚺₁ ∪ 𝗤.Con ≊ 𝗜𝚺₁ := by
   apply Equiv.antisymm_iff.mpr
   constructor
@@ -240,6 +246,10 @@ theorem ISigma_union_localReflection_strictlyWeakerThan_Peano (n : ℕ) :
     exact not_ISigma_weakerThan_ISigma_union_localReflection (m := n + 1) (by omega) <|
       (inferInstance : 𝗜𝚺 (n + 1) ⪯ 𝗣𝗔).trans h
 
+@[zoo]
+instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) ⪱ 𝗣𝗔 :=
+  ISigma_union_localReflection_strictlyWeakerThan_Peano 2
+
 /-- For `n ≤ k`, `𝗜𝚺 n` together with its local reflection principle for prenex `𝚷ᴬ_[k + 3]`
 sentences is strictly weaker than `𝗜𝚺 (k + 1)`.
 - [Bek05, Proposition 2.16, Corollary 2.19] -/
@@ -251,6 +261,10 @@ theorem ISigma_union_localReflectionOn_Pi_strictlyWeakerThan_ISigma (hn : n ≤ 
     apply not_ISigma_weakerThan_ISigma_union_localReflection (by omega : n < k + 1)
     exact h.trans <| WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
       (𝗜𝚺 n).standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
+
+@[zoo]
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪱ 𝗜𝚺 2 :=
+  ISigma_union_localReflectionOn_Pi_strictlyWeakerThan_ISigma (n := 1) (k := 1) le_rfl
 
 /-- For `1 ≤ m < n`, `𝗜𝚺 m` together with its local reflection principle for `𝚺ᴬ₁` sentences is
 strictly weaker than `𝗜𝚺 n`.
@@ -286,8 +300,12 @@ theorem ISigma_union_con_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n) :
     exact contra (((ISigma_weakerThan_of_le hn).trans hU).pbl
       (ISigma.provable_standardProvability_imp_of_le hmn ⊥)) ⨀ h
 
-instance ISigma1_union_localReflection_weakerThan_ISigma2_union_localReflection :
-    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+@[zoo]
+instance : 𝗜𝚺 2 ⪯ 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con :=
+  WeakerThan.ofSubset Set.subset_union_left
+
+@[zoo]
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
   ISigma_union_localReflectionOn_weakerThan_of_le one_le_two one_le_two _
 
 end FFL.FirstOrder.Arithmetic

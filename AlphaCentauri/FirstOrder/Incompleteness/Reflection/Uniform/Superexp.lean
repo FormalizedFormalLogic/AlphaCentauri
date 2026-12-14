@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Superexp
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
 /-! # Uniform `𝚷ᴬ₂` reflection over `𝗘𝗔` and iterated exponentiation -/
@@ -35,6 +36,7 @@ theorem provable_superexpTotal_ElementaryArithmetic_union_uniformReflectionOn_Pi
     EA.provable_iteratedExponentialTotal_succ n ![]
   simpa using (EA.models_uniformReflectionSchema_iff 𝗘𝗔 iteratedExponentialTotal).mp hrfn _ hprov
 
+@[zoo]
 theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi2 :
     𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 := by
   constructor

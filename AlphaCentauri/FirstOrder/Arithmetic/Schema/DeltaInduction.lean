@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
 import AlphaCentauri.OpenProblem
@@ -35,6 +36,15 @@ lemma IDelta_subset_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⊆ 𝗜𝚫�
 instance IDelta_weakerThan_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⪯ 𝗜𝚫⁺ s :=
   WeakerThan.ofSubset (IDelta_subset_IDeltaOnBroadHierarchy s)
 
+@[zoo]
+instance : 𝗜𝚫₁ ⪯ 𝗜𝚫⁺ 1 :=
+  IDelta_weakerThan_IDeltaOnBroadHierarchy 1
+
+@[zoo]
+instance : 𝗜𝚫 2 ⪯ 𝗜𝚫⁺ 2 :=
+  IDelta_weakerThan_IDeltaOnBroadHierarchy 2
+
+@[zoo]
 theorem IDeltaOnBroadHierarchy_zero_equiv_ISigma0 : 𝗜𝚫⁺₀ ≊ 𝗜𝚺₀ := by
   apply Equiv.antisymm
   constructor
@@ -109,6 +119,14 @@ lemma models_IDeltaOnBroadHierarchy_of_models_BSigma_succ (n : ℕ) (V : Type*) 
 theorem IDeltaOnBroadHierarchy_weakerThan_BSigma (n : ℕ) : 𝗜𝚫⁺(n + 1) ⪯ 𝗕𝚺(n + 1) :=
   weakerThan_of_models.{0} _ _ fun V _ _ ↦
     models_IDeltaOnBroadHierarchy_of_models_BSigma_succ n V
+
+@[zoo]
+instance : 𝗜𝚫⁺ 1 ⪯ 𝗕𝚺₁ :=
+  IDeltaOnBroadHierarchy_weakerThan_BSigma 0
+
+@[zoo]
+instance : 𝗜𝚫⁺ 2 ⪯ 𝗕𝚺 2 :=
+  IDeltaOnBroadHierarchy_weakerThan_BSigma 1
 
 /-- Does `𝗜𝚫(n + 1)` prove `𝗕𝚺 (n + 1)` for every `n`? It holds once
 exponentiation is adjoined to `𝗜𝚺₀`.

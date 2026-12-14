@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import Foundation.FirstOrder.Arithmetic.Definability.Definable
@@ -234,6 +235,7 @@ lemma models_BSigma_one [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] : V↓[ℒₒᵣ] ⊧
 /-- Over `𝗘𝗔`, `𝗜𝚫₁` proves the collection scheme `𝗕𝚺₁`.
 - [Sla04, Theorem 2.1]
 - [Tha05, Theorem 2] -/
+@[zoo]
 theorem BSigma_one_weakerThan_EA_IDelta_one : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ :=
     WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔)

@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.FermatLastTheorem.Basic
 public import Mathlib.Analysis.Real.Sqrt
@@ -144,6 +145,7 @@ theorem provable_irrationalSqrtTwo_ISigma0 : 𝗜𝚺₀ ⊢ irrationalSqrtTwo :
 
 /-- `𝗜𝗢𝗽𝗲𝗻` is strictly weaker than `𝗜𝚺₀`.
 - [She64] -/
+@[zoo]
 theorem IOpen_strictlyWeakerThan_ISigma0 : 𝗜𝗢𝗽𝗲𝗻 ⪱ 𝗜𝚺₀ :=
   Entailment.StrictlyWeakerThan.of_unprovable_provable not_provable_irrationalSqrtTwo_IOpen
     provable_irrationalSqrtTwo_ISigma0

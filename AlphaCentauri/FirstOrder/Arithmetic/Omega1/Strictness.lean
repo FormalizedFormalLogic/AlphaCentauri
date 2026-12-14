@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
@@ -269,6 +270,7 @@ end
 
 /-- `𝗪𝗣𝗛𝗣 𝚺 0` is strictly weaker than `𝗜𝚺₀ ∪ 𝝮₁`.
 - [HP98, Theorem V.1.4] -/
+@[zoo]
 theorem WeakPigeonholeOnPrenexHierarchy_strictlyWeakerThan_ISigma0_union_Omega1 :
     𝗪𝗣𝗛𝗣 𝚺 0 ⪱ 𝗜𝚺₀ ∪ 𝝮₁ := by
   constructor
@@ -291,6 +293,7 @@ theorem WeakPigeonholeOnPrenexHierarchy_strictlyWeakerThan_ISigma0_union_Omega1 
 
 /-- `𝗜𝚺₀ ∪ 𝝮₁` is strictly weaker than `𝗘𝗔`.
 - [HP98, Corollary V.1.6] -/
+@[zoo]
 theorem ISigma0_union_Omega1_strictlyWeakerThan_ElementaryArithmetic : 𝗜𝚺₀ ∪ 𝝮₁ ⪱ 𝗘𝗔 := by
   constructor
   · infer_instance

@@ -270,3 +270,5 @@ public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Grzegorczyk
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Hardy
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Rank
+public import AlphaCentauri.Zoo.Arithmetic
+public import AlphaCentauri.Zoo.Attribute

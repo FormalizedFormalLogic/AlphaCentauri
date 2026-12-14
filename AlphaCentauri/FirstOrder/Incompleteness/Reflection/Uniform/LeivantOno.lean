@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Induction
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
@@ -103,8 +104,16 @@ theorem ISigma_equiv_uniformReflection_ElementaryArithmetic (hn : 1 ≤ n) :
   · exact ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n
   · exact WeakerThan.ofAxm! (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic hn le_rfl)
 
-instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_ISigma1 :
-    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗜𝚺₁ :=
+@[zoo]
+instance : 𝗜𝚺 1 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗘𝗔 :=
+  ISigma_equiv_uniformReflection_ElementaryArithmetic (n := 1) (by decide)
+
+@[zoo]
+instance : 𝗜𝚺 2 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗘𝗔 :=
+  ISigma_equiv_uniformReflection_ElementaryArithmetic (n := 2) (by decide)
+
+@[zoo]
+instance : 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗜𝚺₁ :=
   WeakerThan.ofAxm!
     (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic (n := 1) (s := 1) le_rfl (by omega))
 
@@ -145,6 +154,7 @@ lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStr
 /-- `𝗘𝗔` together with the uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas is
 strictly weaker than `𝗜𝚺₁`.
 - [HP98, Theorem IV.1.33] -/
+@[zoo]
 theorem ElementaryArithmetic_union_uniformReflectionOn_Pi2_strictlyWeakerThan_ISigma1 :
     𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 ⪱ 𝗜𝚺₁ := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement

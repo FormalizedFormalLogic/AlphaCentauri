@@ -59,6 +59,21 @@ theorem union_localReflectionOn_weakerThan_of_le (h : s ≤ s') :
       (WeakerThan.ofSubset Set.subset_union_left) h
       (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
 
+/-- Over `𝗕𝚺 k`, local reflection for prenex `Γ`-sentences of level `k` is equivalent to local
+reflection for `Γ`-sentences of level `k`. -/
+theorem union_localReflectionOn_prenexHierarchy_equiv_hierarchy {k : ℕ} [𝗕𝚺k ⪯ T] :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ k] T ≊ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ k] T := by
+  apply Equiv.antisymm
+  constructor
+  · exact WeakerThan.ofSubset <| Set.union_subset_union_right T <|
+      T.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy
+  · apply WeakerThan.ofAxm!
+    rintro φ (hφ | hφ)
+    · exact by_axm <| Set.mem_union_left _ hφ
+    · exact provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
+        (WeakerThan.ofSubset Set.subset_union_left)
+        (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
+
 /-- Local reflection for prenex `Γ`-sentences of any level proves the consistency of `T`. -/
 theorem union_con_weakerThan_union_localReflectionOn_prenexHierarchy (Γ : Polarity) (s : ℕ) :
     T ∪ T.Con ⪯ T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s] T :=
@@ -170,23 +185,29 @@ theorem union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt [𝗕𝚺(s + 1) 
     exact fun hσ ↦ h₀.pbl (hR hσ)
   · have : 𝗕𝚺(n + 1) ⪯ T :=
       (CollectionOnPrenexHierarchy_weakerThan_of_le (Nat.le_succ _)).trans inferInstance
-    have e : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1)] T ≊
-        T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T := by
-      apply Equiv.antisymm
-      constructor
-      · exact WeakerThan.ofSubset <| Set.union_subset_union_right T <|
-          T.standardProvability.localReflectionOn_mono fun _ hσ ↦ hσ.hierarchy
-      · apply WeakerThan.ofAxm!
-        rintro φ (hφ | hφ)
-        · exact by_axm <| Set.mem_union_left _ hφ
-        · exact provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
-            (WeakerThan.ofSubset Set.subset_union_left)
-            (fun hσ ↦ by_axm <| Set.mem_union_right _ hσ) hφ
     obtain ⟨U, _, hU, e'⟩ :=
       exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n + 1)
-    exact not_provable_localReflectionOn_union hU (e.trans e') hC <|
+    exact not_provable_localReflectionOn_union hU
+      (union_localReflectionOn_prenexHierarchy_equiv_hierarchy.trans e') hC <|
       provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
         (WeakerThan.ofSubset Set.subset_union_left) hR
+
+@[zoo]
+instance :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁ ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ :=
+  union_localReflectionOn_prenexHierarchy_equiv_hierarchy
+
+@[zoo]
+instance :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1] 𝗜𝚺₁ :=
+  union_localReflectionOn_prenexHierarchy_equiv_hierarchy
+
+@[zoo]
+instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] (𝗜𝚺 2) ≊
+    𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2] (𝗜𝚺 2) :=
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma
+  union_localReflectionOn_prenexHierarchy_equiv_hierarchy
 
 @[zoo]
 instance :

@@ -346,7 +346,8 @@ lemma half_lt (hx : x < S) (hz : z < S) : (x + z) / 2 < S := by
 lemma carry_transition (ha : SmallColumns A S) : Transition (CarryStep A S) S := by
   intro j x hx
   obtain ⟨z, ⟨hz, h⟩, uniq⟩ := ha j
-  refine ⟨_, ⟨half_lt hx hz, z, hz, h, rfl⟩, ?_⟩
+  use (x + z) / 2
+  apply And.intro ⟨half_lt hx hz, z, hz, h, rfl⟩
   rintro y ⟨_, w, hw, hw', rfl⟩
   rw [uniq w ⟨hw, hw'⟩]
 
@@ -394,7 +395,8 @@ lemma low_word_exists (r : Width k S K h d b B) (ha : SmallColumns A S) :
     unfold P
     definability
   obtain ⟨l, ⟨hl, bits⟩, _⟩ := bit_comprehension (P := P) r.word
-  refine ⟨l, hl, ?_⟩
+  use l
+  apply And.intro hl
   intro j hj x hx hc z hz hcol
   have he : digit j l = 1 ↔ (x + z) % 2 = 1 := by
     rw [bits j hj]
@@ -468,7 +470,12 @@ lemma readout_add (r : Width k S K h d b B)
     obtain ⟨hz', hcol'⟩ := inc j hj' z hz hcol
     have step := carry_next r ha hj' hcx hz hcol
     have step' := carry_next r hd hj' hcx' hz' hcol'
-    refine ⟨_, step.1, step, _, step'.1, step', ?_⟩
+    use (x + z) / 2
+    apply And.intro step.1
+    apply And.intro step
+    use (x' + (z + digit j v)) / 2
+    apply And.intro step'.1
+    apply And.intro step'
     rw [hw.uniq he.succ,
       column_value_next he (low' j hj' x' hx' hcx' _ hz' hcol'),
       column_value_next he (low j hj' x hx hcx _ hz hcol),
@@ -1024,7 +1031,7 @@ instance level_bounded : Bounded₁ (level : V → V) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : DefinableBoundedFunction₁ (fun x : V => x+1) := by definability
   obtain ⟨t, ht⟩ := d.1
-  refine ⟨t, ?_⟩
+  use t
   intro v
   apply le_trans _ (ht v)
   change level (v 0) ≤ v 0 + 1

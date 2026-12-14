@@ -41,7 +41,9 @@ lemma trace_exists [Bounded₁ path] [level.DefinableFunction₁ path]
     have same : ∀ i ≤ j, D d i = D c i := by
       intro i hi
       exact keep i (hi.trans hjb.le) (le_iff_lt_succ.mp hi).ne
-    refine ⟨d, hd, (same 0 (Arithmetic.zero_le _)).trans hstart, ?_⟩
+    use d
+    apply And.intro hd
+    apply And.intro ((same 0 (Arithmetic.zero_le _)).trans hstart)
     intro t ht
     rcases lt_or_eq_of_le (lt_succ_iff_le.mp ht) with hlt | rfl
     · rw [same (t + 1) (lt_iff_succ_le.mp hlt), same t hlt.le, hstep t hlt]
@@ -99,7 +101,8 @@ lemma prefix_step (upd : Updates D B b)
   obtain ⟨l, hl, left⟩ := extend_prefix hB ih (2 * p)
   obtain ⟨r, hr, right⟩ := extend_prefix hB ih (2 * p + 1)
   obtain ⟨u, hu, h0, h1⟩ := pair_of_updates upd hb hl hr
-  refine ⟨u, hu, ?_⟩
+  use u
+  apply And.intro hu
   intro x hx hp c hc tr
   have headBound : path (j + 1) x 0 ≤ 1 := digit_le_one _ _
   have hv := rangeD u hu _ (headBound.trans hb)
@@ -128,7 +131,8 @@ lemma represent_prefix [level.DefinableRel R] (upd : Updates D B b)
   case zero =>
     intro _ w _ hw p hp
     obtain ⟨u, hu, hR⟩ := total p hp
-    refine ⟨u, hu, ?_⟩
+    use u
+    apply And.intro hu
     intro x _ he c _ tr
     rw [hw.zero_uniq, div_one] at he
     rw [tr.1, he]
@@ -150,7 +154,8 @@ lemma avoids_total (hB : 1 < B) (b x : V) : ∃ y < B, Avoids D B b x y := by
   unfold Avoids at h
   push Not at h
   obtain ⟨c, _, hc, hzero⟩ := h
-  refine ⟨1, hB, ?_⟩
+  use 1
+  apply And.intro hB
   intro d _ hd
   rw [← trace_agrees hc hd b le_rfl, ← hzero]
   exact one_ne_zero
@@ -191,10 +196,17 @@ lemma graph_misses [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b B)
     fun _ hc _ hi => (decoder_spec hF hc hi).1
   obtain ⟨c, hc, i, hi, w, hw, hmiss⟩ :=
     missed_update (pos_iff_one_le.mp hb) hB rangeD
-  refine ⟨c, hc, i, hi, w, hw, ?_⟩
+  use c
+  apply And.intro hc
+  use i
+  apply And.intro hi
+  use w
+  apply And.intro hw
   rintro ⟨d, hd, he, keep⟩
   apply hmiss
-  refine ⟨d, hd, ((decoder_graph hF w d i).mpr (Or.inl ⟨hd, hi, hw, he⟩)).symm, ?_⟩
+  use d
+  apply And.intro hd
+  apply And.intro (((decoder_graph hF w d i).mpr (Or.inl ⟨hd, hi, hw, he⟩)).symm)
   intro k hk hki
   obtain ⟨hy, hfy⟩ := decoder_spec hF hc hk
   exact ((decoder_graph hF _ d k).mpr (Or.inl ⟨hd, hk, hy, keep k hk hki _ hy hfy⟩)).symm
@@ -239,17 +251,23 @@ lemma message_missing [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b
   constructor
   · intro j hj
     by_cases hji : j = i
-    · refine ⟨w, hw, (spec w j).mpr (Or.inl ⟨hji, rfl⟩), ?_⟩
+    · use w
+      apply And.intro hw
+      apply And.intro ((spec w j).mpr (Or.inl ⟨hji, rfl⟩))
       intro z hz
       exact ((spec z j).mp hz).elim (fun p => p.2) (fun p => (p.1 hji).elim)
     · obtain ⟨y, hy, hv, uniq⟩ := hF c hc j hj
-      refine ⟨y, hy, (spec y j).mpr (Or.inr ⟨hji, hy, hv⟩), ?_⟩
+      use y
+      apply And.intro hy
+      apply And.intro ((spec y j).mpr (Or.inr ⟨hji, hy, hv⟩))
       intro z hz
       exact ((spec z j).mp hz).elim (fun p => (hji p.1).elim)
         (fun p => uniq z p.2.1 p.2.2)
   · rintro ⟨d, hd, decode⟩
     apply h.1
-    refine ⟨d, hd, decode i hi w hw ((spec w i).mpr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
+    use d
+    apply And.intro hd
+    apply And.intro (decode i hi w hw ((spec w i).mpr (Or.inl ⟨rfl, rfl⟩)))
     intro k hk hki y hy hf
     exact decode k hk y hy ((spec y k).mpr (Or.inr ⟨hki, hy, hf⟩))
 

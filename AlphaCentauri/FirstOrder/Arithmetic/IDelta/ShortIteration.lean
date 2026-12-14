@@ -261,7 +261,9 @@ lemma block_run_exists (r : Transition R S) (hs : Exponential k S)
   case zero =>
     intro _ w _ hw
     rw [mul_zero] at hw
-    refine ⟨x, by simpa [hw.zero_uniq] using hx, mod_eq_self_of_lt hx, ?_⟩
+    use x
+    apply And.intro (by simpa [hw.zero_uniq] using hx)
+    apply And.intro (mod_eq_self_of_lt hx)
     exact fun t ht => False.elim (not_lt_of_ge (Arithmetic.zero_le t) ht)
   case succ j ih =>
     intro hj w _ hw
@@ -306,7 +308,8 @@ lemma one_block (r : Transition R S) (hs : Exponential k S)
   · intro a j hj x hx
     obtain ⟨w, hw, he⟩ := place_exists hK hj
     obtain ⟨c, hc, hr⟩ := block_run_exists r hs hK a hx hj w hw he
-    refine ⟨c / w % S, ⟨mod_lt _ hs.range_pos, w, hw, he, c, hc, hr, rfl⟩, ?_⟩
+    use c / w % S
+    apply And.intro ⟨mod_lt _ hs.range_pos, w, hw, he, c, hc, hr, rfl⟩
     rintro y ⟨_, v, _, hv, d, _, hd, rfl⟩
     rw [hv.uniq he]
     exact block_run_agrees r hs hK hj hd hr le_rfl w hw he
@@ -322,7 +325,12 @@ lemma one_block (r : Transition R S) (hs : Exponential k S)
     have e := block_run_agrees r hs hK hj.le hr
       (hd'.cut (le_of_lt (lt_add_one j))) le_rfl w hw he
     rw [e] at hstep
-    refine ⟨_, hw', hn, d, hd, hd', ?_⟩
+    use w * S
+    apply And.intro hw'
+    apply And.intro hn
+    use d
+    apply And.intro hd
+    apply And.intro hd'
     exact (r (a + j) _ (mod_lt (d / w) hs.range_pos)).unique
       ⟨mod_lt _ hs.range_pos, hd'.2 j (lt_add_one j) w hw he⟩ ⟨hz, hstep⟩
 
@@ -354,7 +362,8 @@ lemma pack_words {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
     obtain ⟨c, hc, h⟩ := ih hj'.le v hv he
     obtain ⟨y, hy, hf⟩ := total j hj'
     rw [hw.uniq (next_place he hs)]
-    refine ⟨_, pack_lt hc hy, ?_⟩
+    use c + v * y
+    apply And.intro (pack_lt hc hy)
     intro i hi u hu hu'
     rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with lt | rfl
     · rw [slot_stable hu'.range_pos hs.range_pos
@@ -438,11 +447,13 @@ def ShiftValue (z i y : V) : Prop :=
 lemma shift_total (z i : V) : ∃! y, ShiftValue z i y := by
   by_cases h : ∃ u ≤ z, Exponential i u
   · obtain ⟨v, l, hv⟩ := h
-    refine ⟨z/v, .inl ⟨v, l, hv, rfl⟩, ?_⟩
+    use z/v
+    apply And.intro (.inl ⟨v, l, hv, rfl⟩)
     rintro y (⟨u, _, hu, rfl⟩ | ⟨ne, _⟩)
     · rw [hu.uniq hv]
     · exact (ne ⟨v, l, hv⟩).elim
-  · refine ⟨0, .inr ⟨h, rfl⟩, ?_⟩
+  · use 0
+    apply And.intro (.inr ⟨h, rfl⟩)
     rintro y (⟨u, l, he, _⟩ | ⟨_, eq⟩)
     · exact (h ⟨u, l, he⟩).elim
     · exact eq
@@ -460,7 +471,7 @@ instance drop_definable : 𝚺ᴬ₀.DefinableFunction₂ (dropBits : V → V �
   exact d.of_iff (fun _ => drop_graph _ _ _)
 
 instance drop_bounded : Bounded₂ (dropBits : V → V → V) := by
-  refine ⟨#0, ?_⟩
+  use #0
   intro v
   have h := (drop_graph (v 0) (v 1) _).mp rfl
   rcases h with ⟨_, _, _, eq⟩ | ⟨_, eq⟩ <;> simp [eq]
@@ -499,7 +510,8 @@ lemma slot_pack {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
     (total : ∀ i < n, ∃ y < Q, F i y) :
     ∃ z < K, ∀ i < n, F i (slot k Q z i) := by
   obtain ⟨z, hz, h⟩ := pack_words hQ hK total
-  refine ⟨z, hz, ?_⟩
+  use z
+  apply And.intro hz
   intro i hi
   obtain ⟨u, hu, he⟩ := place_exists hK hi.le
   rw [slot_eq he]
@@ -570,7 +582,8 @@ lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
     have hr := (mod_lt j hn).le
     obtain ⟨v, ⟨hv, hv'⟩, uv⟩ := (it.jumps hs hK a).total 0 _ hq x hx
     obtain ⟨y, ⟨hy, hy'⟩, uy⟩ := it.total (a + n * (j / n)) _ hr v hv
-    refine ⟨y, ⟨hy, v, hv, hv', hy'⟩, ?_⟩
+    use y
+    apply And.intro ⟨hy, v, hv, hv', hy'⟩
     rintro z ⟨hz, w, hw, hw', hz'⟩
     rw [uv w ⟨hw, hw'⟩] at hz'
     exact uy z ⟨hz, hz'⟩

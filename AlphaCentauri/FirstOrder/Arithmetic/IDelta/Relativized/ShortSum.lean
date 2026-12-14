@@ -37,7 +37,9 @@ lemma block_run_exists (r : Transition R S) (hs : Exponential k S)
   case zero =>
     intro _ w _ hw
     rw [mul_zero] at hw
-    refine ⟨x, by simpa [hw.zero_uniq] using hx, mod_eq_self_of_lt hx, ?_⟩
+    use x
+    apply And.intro (by simpa [hw.zero_uniq] using hx)
+    apply And.intro (mod_eq_self_of_lt hx)
     exact fun t ht => False.elim (not_lt_of_ge (Arithmetic.zero_le t) ht)
   case succ j ih =>
     intro hj w _ hw
@@ -55,7 +57,8 @@ lemma one_block (r : Transition R S) (hs : Exponential k S)
   · intro a j hj x hx
     obtain ⟨w, hw, he⟩ := place_exists hK hj
     obtain ⟨c, hc, hr⟩ := block_run_exists r hs hK a hx hj w hw he
-    refine ⟨c / w % S, ⟨mod_lt _ hs.range_pos, w, hw, he, c, hc, hr, rfl⟩, ?_⟩
+    use c / w % S
+    apply And.intro ⟨mod_lt _ hs.range_pos, w, hw, he, c, hc, hr, rfl⟩
     rintro y ⟨_, v, _, hv, d, _, hd, rfl⟩
     rw [hv.uniq he]
     exact block_run_agrees r hs hK hj hd hr le_rfl w hw he
@@ -71,7 +74,12 @@ lemma one_block (r : Transition R S) (hs : Exponential k S)
     have e := block_run_agrees r hs hK hj.le hr
       (hd'.cut (le_of_lt (lt_add_one j))) le_rfl w hw he
     rw [e] at hstep
-    refine ⟨_, hw', hn, d, hd, hd', ?_⟩
+    use w * S
+    apply And.intro hw'
+    apply And.intro hn
+    use d
+    apply And.intro hd
+    apply And.intro hd'
     exact (r (a + j) _ (mod_lt (d / w) hs.range_pos)).unique
       ⟨mod_lt _ hs.range_pos, hd'.2 j (lt_add_one j) w hw he⟩ ⟨hz, hstep⟩
 
@@ -107,7 +115,8 @@ lemma compose_iteration [level.DefinableRel₄ I] (it : Iteration R S n I)
     have hr := (mod_lt j hn).le
     obtain ⟨v, ⟨hv, hv'⟩, uv⟩ := (jumps it hs hK a).total 0 _ hq x hx
     obtain ⟨y, ⟨hy, hy'⟩, uy⟩ := it.total (a + n * (j / n)) _ hr v hv
-    refine ⟨y, ⟨hy, v, hv, hv', hy'⟩, ?_⟩
+    use y
+    apply And.intro ⟨hy, v, hv, hv', hy'⟩
     rintro z ⟨hz, w, hw, hw', hz'⟩
     rw [uv w ⟨hw, hw'⟩] at hz'
     exact uy z ⟨hz, hz'⟩
@@ -315,7 +324,8 @@ lemma pack_words {F : V → V → Prop} [level.DefinableRel F]
     obtain ⟨c, hc, h⟩ := ih hj'.le v hv he
     obtain ⟨y, hy, hf⟩ := total j hj'
     rw [hw.uniq (next_place he hs)]
-    refine ⟨_, pack_lt hc hy, ?_⟩
+    use c + v * y
+    apply And.intro (pack_lt hc hy)
     intro i hi u hu hu'
     rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with lt | rfl
     · rw [slot_stable hu'.range_pos hs.range_pos
@@ -534,7 +544,8 @@ lemma low_word_exists (r : Width k S K h d b B) (ha : SmallColumns A S) :
     unfold P
     definability
   obtain ⟨l, ⟨hl, bits⟩, _⟩ := bit_comprehension (P := P) r.word
-  refine ⟨l, hl, ?_⟩
+  use l
+  apply And.intro hl
   intro j hj x hx hc z hz hcol
   have he : digit j l = 1 ↔ (x + z) % 2 = 1 := by
     rw [bits j hj]
@@ -590,7 +601,12 @@ lemma readout_add (r : Width k S K h d b B)
     obtain ⟨hz', hcol'⟩ := inc j hj' z hz hcol
     have step := carry_next r ha hj' hcx hz hcol
     have step' := carry_next r hd hj' hcx' hz' hcol'
-    refine ⟨_, step.1, step, _, step'.1, step', ?_⟩
+    use (x + z) / 2
+    apply And.intro step.1
+    apply And.intro step
+    use (x' + (z + digit j v)) / 2
+    apply And.intro step'.1
+    apply And.intro step'
     rw [hw.uniq he.succ,
       column_value_next he (low' j hj' x' hx' hcx' _ hz' hcol'),
       column_value_next he (low j hj' x hx hcx _ hz hcol),

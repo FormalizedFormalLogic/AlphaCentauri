@@ -184,7 +184,7 @@ private lemma unpack (M : Type*) (s : Tarski.Structure lang M)
     mul := fun x y => s.func .mul ![x,y]
     lt := fun x y => s.rel (.old .lt) ![x,y] }
   let o : Oracle M := ⟨fun x y => s.rel .query ![x,y]⟩
-  refine ⟨ops,o,?_⟩
+  use ops, o
   apply Tarski.Structure.ext
   · apply funext₃
     intro k f v
@@ -310,7 +310,7 @@ lemma subst {R : (Fin k → V) → Prop} (dR : level.Definable R)
 lemma comp {F : (Fin k → V) → V} (hF : FunctionGraph F)
     {g : Fin k → (Fin l → V) → V} (hg : ∀ i, FunctionGraph (g i)) :
     FunctionGraph (fun v => F (g · v)) := by
-  refine ⟨hF.bound.comp (fun i => (hg i).bound), ?_⟩
+  apply FunctionGraph.mk (hF.bound.comp (fun i => (hg i).bound))
   have d := subst hF.graph (g := (· 0) :> fun i w => g i (w ·.succ)) (by
     intro i
     cases i using Fin.cases with
@@ -452,7 +452,7 @@ private lemma arithmetic_term (t : Semiterm lang ξ n) (e : ξ → V) :
   | fvar i => exact ⟨&(e i), fun _ => rfl⟩
   | func f t ih =>
     choose s hs using ih
-    refine ⟨.func f s, ?_⟩
+    use .func f s
     intro v
     simp only [Semiterm.val_func', hs]
     rfl

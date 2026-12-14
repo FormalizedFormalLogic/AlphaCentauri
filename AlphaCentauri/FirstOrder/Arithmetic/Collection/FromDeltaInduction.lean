@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import Foundation.FirstOrder.Arithmetic.Definability.Definable
 public import Foundation.FirstOrder.Arithmetic.EA.Basic
+public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
@@ -235,7 +236,6 @@ lemma models_BSigma_one [V↓[ℒₒᵣ] ⊧* 𝗜𝚫₁] : V↓[ℒₒᵣ] ⊧
 /-- Over `𝗘𝗔`, `𝗜𝚫₁` proves the collection scheme `𝗕𝚺₁`.
 - [Sla04, Theorem 2.1]
 - [Tha05, Theorem 2] -/
-@[zoo]
 theorem BSigma_one_weakerThan_EA_IDelta_one : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗜𝚫₁ :=
     WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔)
@@ -246,6 +246,19 @@ theorem BSigma_one_weakerThan_EA_IDelta_one : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪯ 𝗘�
   have hID : M↓[ℒₒᵣ] ⊧* 𝗜𝚫₁ := models_of_ss (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗜𝚫₁)
     Set.subset_union_right
   exact Semantics.ModelsSet.union_iff.mpr ⟨hEA, models_BSigma_one⟩
+
+/-- Over `𝗘𝗔`, `𝗜𝚫₁` is equivalent to the collection scheme `𝗕𝚺₁`.
+- [Sla04, Theorem 2.1] -/
+@[zoo]
+theorem ElementaryArithmetic_union_BSigma1_equiv_IDelta1 : 𝗘𝗔 ∪ 𝗕𝚺₁ ≊ 𝗘𝗔 ∪ 𝗜𝚫₁ := by
+  apply Equiv.antisymm
+  constructor
+  · exact BSigma_one_weakerThan_EA_IDelta_one
+  · apply WeakerThan.ofAxm!
+    rintro φ (hφ | hφ)
+    · exact by_axm <| Set.mem_union_left _ hφ
+    · exact ((IDelta_weakerThan_BSigma 0).trans (WeakerThan.ofSubset Set.subset_union_right)).pbl
+        (by_axm hφ)
 
 end CollectionFromDeltaInduction
 

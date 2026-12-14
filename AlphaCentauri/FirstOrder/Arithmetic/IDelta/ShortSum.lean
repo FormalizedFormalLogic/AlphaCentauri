@@ -5,13 +5,13 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 
 Iteration schemata, bit counts and short sums over a model of `𝗜𝚺₀`. -/
 
-/-! ## IterationSchema -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+
+section IterationSchema
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma bounded_unique_iff (S : V) (P : V → Prop) :
@@ -71,15 +71,9 @@ theorem iteration_idelta0 {φ : ArithmeticSemiformula ℕ 3}
     𝗜𝚫₀ ⊢ iterationSentence φ d :=
   (idelta0_iff_isigma0 _).mpr (iteration_provable hφ d)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end IterationSchema
 
-/-! ## PackingSchema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section PackingSchema
 
 def codesBits (φ : ArithmeticSemiformula ℕ 1) : ArithmeticSemiformula ℕ 2 :=
   “c n. ∀ i < n, !digitDef 1 i c ↔ !φ i”
@@ -127,15 +121,9 @@ theorem comprehension_idelta0 {φ : ArithmeticSemiformula ℕ 1}
     𝗜𝚫₀ ⊢ comprehensionSentence φ :=
   (idelta0_iff_isigma0 _).mpr (comprehension_provable hφ)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end PackingSchema
 
-/-! ## BitCount -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section BitCount
 
 def CountStep (P : V → Prop) (S t x y : V) : Prop :=
   (P t ∧ x + 1 < S ∧ y = x + 1) ∨ (¬(P t ∧ x + 1 < S) ∧ y = x)
@@ -225,15 +213,9 @@ theorem count_recurrence (s : Short k S K h d N) (hn : n < N)
     (¬P n → BitCount P k S K h d (n + 1) x) :=
   count_next s hn hx (count_bound s hn.le hx)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end BitCount
 
-/-! ## Column -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Column
 
 /-- Turn the first free variable into the first argument of a formula. -/
 def expose {n : ℕ} (φ : ArithmeticSemiformula ℕ n) : ArithmeticSemiformula ℕ (n + 1) :=
@@ -337,15 +319,9 @@ theorem column_uniform {φ : ArithmeticSemiformula ℕ 2}
   simpa [← Matrix.fun_eq_vec_three] using
     (eval_columnFormula φ d k S K h B (v 0) (v 1) (v 2) e).symm
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Column
 
-/-! ## Carry -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Carry
 
 def SmallColumns (A : V → V → Prop) (S : V) : Prop :=
   ∀ j, ∃! z, z < S ∧ A j z
@@ -448,15 +424,9 @@ theorem readout_exists (r : Width k S K h d b B) (ha : SmallColumns A S) :
   obtain ⟨x, hx⟩ := (carry_total r ha le_rfl).exists
   exact ⟨_, pack_lt hl hx.1, l, hl, low, x, hx.1, hx, rfl⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Carry
 
-/-! ## CarryLaw -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section CarryLaw
 
 variable {A D : V → V → Prop} {S k K h b B j w z x l : V} {d : ℕ}
 
@@ -547,15 +517,9 @@ theorem readout_zero (r : Width k S K h d b B) (ha : SmallColumns A S)
     (ha j).unique ⟨hz, hcol⟩ ⟨r.states.range_pos, zero j⟩]
   simp [digit_zero]
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end CarryLaw
 
-/-! ## Sum -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Sum
 
 def SumGraph (F : V → V → Prop) (k S K h : V) (d : ℕ) (b B m y : V) : Prop :=
   Readout (fun j => Column F k S K h B d j m) k S K h d b B y
@@ -649,15 +613,9 @@ theorem short_sum [𝚺ᴬ₀.DefinableRel₃ (Column F k S K h B d)]
     rw [← eq]
     exact hy'
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Sum
 
-/-! ## SumFormula -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section SumFormula
 
 def carryStepFormula (φ : ArithmeticSemiformula ℕ 2) (d : ℕ) :
     ArithmeticSemiformula ℕ 3 :=
@@ -751,15 +709,9 @@ theorem sum_uniform {ψ : ArithmeticSemiformula ℕ 2}
   intro v
   simp [f, eval_sumCore]
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end SumFormula
 
-/-! ## SumSchema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section SumSchema
 
 def CorrectSum (F A : V → V → Prop) (N B : V) : Prop :=
   PrefixSum F N B A ∧ ∀ m ≤ N, ∀ y, A m y → y ≤ m * B
@@ -828,15 +780,9 @@ theorem sum_idelta0 {φ : ArithmeticSemiformula ℕ 2}
     𝗜𝚫₀ ⊢ sumSentence φ d :=
   (idelta0_iff_isigma0 _).mpr (sum_provable hφ d)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end SumSchema
 
-/-! ## Sizes -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Sizes
 
 def rounds (a : ℕ) : ℕ := 4 * a + 7
 
@@ -915,15 +861,9 @@ theorem sum_sizes (big : (cutoff a c : V) ≤ log X) (hn : N ≤ (log X) ^ a)
     ⟨pos, s.2.1, s.2.2, h₂, power_scale s.1.succ (c + 1)⟩,
     pow_le_pow_left₀ (Arithmetic.zero_le X) (lt_exponential_log_self s.1).le _⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Sizes
 
-/-! ## PolySum -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section PolySum
 
 def Restrict (F : V → V → Prop) (L t v : V) : Prop := v < L ∧ F t v
 
@@ -1027,15 +967,9 @@ theorem poly_correct (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) (e : ℕ → 
   have := poly_uniform hφ a c X e
   exact ⟨q, fun _ hm _ hy => q.bound rows hm hy⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end PolySum
 
-/-! ## PolySchema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section PolySchema
 
 def polySpec (φ : ArithmeticSemiformula ℕ 2) (ψ : ArithmeticSemiformula ℕ 3)
     (a c : ℕ) : ArithmeticFormula ℕ :=
@@ -1081,15 +1015,9 @@ theorem poly_sum_idelta0 {φ : ArithmeticSemiformula ℕ 2}
     𝗜𝚫₀ ⊢ polySentence φ a c :=
   (idelta0_iff_isigma0 _).mpr (poly_provable hφ a c)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end PolySchema
 
-/-! ## Level -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Level
 
 variable {z w B : V}
 
@@ -1155,15 +1083,9 @@ lemma level_div (hB : Pow2 B) (hz : 0 < z) (l : z < 2*B) :
   exact mul_div_self_of_dvd.mpr
     (hw.dvd_of_le hB ((hw.le_iff_lt_two hB).mpr (lt_of_le_of_lt ge l)))
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Level
 
-/-! ## ShortIntervals -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section ShortIntervals
 
 variable {m n X Y : V} {d : ℕ}
 
@@ -1216,5 +1138,7 @@ lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m*n) := by
 lemma standard_brief (m : ℕ) : Brief (m : V) := by
   apply brief_of_bound (d := 1) (X := ((2^m : ℕ) : V))
   rw [pow_one,(standard_power (V := V) m).log_eq_of_exp]
+
+end ShortIntervals
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes

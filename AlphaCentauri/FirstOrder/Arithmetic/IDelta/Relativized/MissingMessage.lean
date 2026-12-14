@@ -5,11 +5,11 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 
 The update lemma and the canonical missing message over the language with one extra predicate. -/
 
-/-! ## Update -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section Update
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -199,14 +199,9 @@ theorem graph_misses [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b 
   obtain ⟨hy, hfy⟩ := decoder_spec hF hc hk
   exact ((decoder_graph hF _ d k).mpr (Or.inl ⟨hd, hk, hy, keep k hk hki _ hy hfy⟩)).symm
 
+end Update
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-/-! ## Message -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Message
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -258,14 +253,9 @@ theorem message_missing [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential
     intro k hk hki y hy hf
     exact decode k hk y hy ((spec y k).mpr (Or.inr ⟨hki, hy, hf⟩))
 
+end Message
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-/-! ## Schema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Schema
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
@@ -373,5 +363,7 @@ theorem message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
   intro e b B hb hB hF
   have := graph_definable hφ e
   exact message_missing hb hB hF
+
+end Schema
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized

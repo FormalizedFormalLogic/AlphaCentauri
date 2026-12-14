@@ -7,11 +7,11 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 
 Short iteration, packing, column counts, carries and bounded sums over the language with one extra predicate. -/
 
-/-! ## Iteration -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section Iteration
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -157,13 +157,9 @@ theorem short_iteration [level.DefinableRel₃ R] (r : Transition R S)
     rw [iterGraph, pow_succ h (d + 1)]
     exact compose_iteration ih (pow_pos hh _) hs hK
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Iteration
 
-/-! ## Iteration Schema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section IterationSchema
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
@@ -286,14 +282,9 @@ theorem iteration_provable {φ : Semiformula lang ℕ 3}
   have := graph_definable hφ e
   exact short_iteration ht hh hs hK d
 
+end IterationSchema
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-/-! ## Packing -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Packing
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -393,13 +384,9 @@ theorem comprehension_provable {φ : Semiformula lang ℕ 1}
     Bounding.definablePred_of_hierarchy hφ e
   exact bit_comprehension (P := fun i => φ.Eval ![i] e) hK
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Packing
 
-/-! ## Columns -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Columns
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -495,13 +482,9 @@ theorem column_next [level.DefinableRel F] (s : Short k S K h d N)
   · rw [e]
     exact next.1 ⟨x, hx, hf, e⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Columns
 
-/-! ## Carry -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Carry
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -635,13 +618,9 @@ theorem readout_zero (r : Width k S K h d b B) (ha : SmallColumns A S)
     (ha j).unique ⟨hz, hcol⟩ ⟨r.states.range_pos, zero j⟩]
   simp [digit_zero]
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Carry
 
-/-! ## Sum -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Sum
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
 
@@ -703,13 +682,9 @@ theorem short_sum [level.DefinableRel₃ (Column F k S K h B d)]
     rw [← eq]
     exact hy'
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Sum
 
-/-! ## Sum Formula -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section SumFormula
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
@@ -872,13 +847,9 @@ theorem sum_uniform {ψ : Semiformula lang ℕ 2}
   intro v
   simp [f, eval_sumCore]
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end SumFormula
 
-/-! ## Poly Sum -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section PolySum
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
@@ -1011,5 +982,7 @@ theorem poly_provable {φ : Semiformula lang ℕ 2}
   simp only [provable_iff, models_polySentence_iff]
   intro V _ _ _ _ e X N pos big hn rows
   exact poly_correct hφ e pos big hn rows
+
+end PolySum
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized

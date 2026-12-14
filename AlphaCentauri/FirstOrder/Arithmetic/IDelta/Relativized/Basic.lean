@@ -4,11 +4,11 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 
 The language with one extra predicate, its models, substitution and definability rules, and interpretations of the predicate. -/
 
-/-! ## Language -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section Language
 
 inductive Relation : ℕ → Type
   | old {n : ℕ} (r : Language.ORing.Rel n) : Relation n
@@ -152,13 +152,9 @@ theorem least_number [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
     · obtain ⟨w, hw, hp⟩ := no _ h
       exact ih w hw hp
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Language
 
-/-! ## Models -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Models
 
 instance : 𝗘𝗤 lang ⪯ theory :=
   Entailment.WeakerThan.ofSubset Set.subset_union_left
@@ -224,13 +220,9 @@ theorem provable_iff (σ : Sentence lang) :
     obtain ⟨_,_⟩ := (models_theory_iff M).mp hs
     exact h M
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Models
 
-/-! ## Substitution -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Substitution
 
 open Bounding.HierarchySymbol
 
@@ -331,13 +323,9 @@ lemma comp {F : (Fin k → V) → V} (hF : FunctionGraph F)
 
 end FunctionGraph
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Substitution
 
-/-! ## Rules -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Rules
 
 open Bounding.HierarchySymbol
 
@@ -450,13 +438,9 @@ attribute [aesop 9 (rule_sets := [Definability]) safe] neg implies
 
 end FunctionGraph
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end Rules
 
-/-! ## Interpretation -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+section Interpretation
 
 variable {V : Type*} [ORingStructure V] [Oracle V] {ξ : Type*} {n k : ℕ}
 
@@ -562,5 +546,7 @@ theorem conservative (σ : ArithmeticSentence) :
     apply (provable_iff _).mpr
     intro M _ _ hM _
     exact (Semiformula.models_lMap (Φ := embed) (s₂ := expansion)).mpr (Theory.Proof.sound h hM)
+
+end Interpretation
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized

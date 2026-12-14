@@ -5,13 +5,13 @@ import Foundation.FirstOrder.Arithmetic.Exponential.Log
 
 Binary paths, blocks, packing and iteration of relations over words in a model of `𝗜𝚺₀`. -/
 
-/-! ## Paths -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+
+section Paths
 
 /-- A known power bounds every earlier power, also for nonstandard heights. -/
 theorem power_initial_segment {b B j : V} (hB : Exponential b B) (hj : j ≤ b) :
@@ -82,15 +82,9 @@ theorem path_shift (j x t : V) :
   unfold path
   rw [add_comm (t + 1) 1, ← Arithmetic.sub_sub, add_sub_self]
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Paths
 
-/-! ## Growth -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Growth
 
 variable {m w h S X H : V}
 
@@ -170,15 +164,9 @@ theorem log_length_bound (hh : 1 < h) (small : H < (h + 1) ^ 2) (a : ℕ) :
   rw [pow_mul]
   exact pow_le_pow_left₀ (Arithmetic.zero_le H) e' a
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Growth
 
-/-! ## Block -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Block
 
 /-- A transition is total and deterministic within the state space.
 Arguments of R are time, old state, new state. -/
@@ -342,15 +330,9 @@ theorem one_block (r : Transition R S) (hs : Exponential k S)
     exact (r (a + j) _ (mod_lt (d / w) hs.range_pos)).unique
       ⟨mod_lt _ hs.range_pos, hd'.2 j (lt_add_one j) w hw he⟩ ⟨hz, hstep⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Block
 
-/-! ## Packing -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Packing
 
 variable {k n K S j c d : V}
 
@@ -450,15 +432,9 @@ theorem bit_comprehension {P : V → Prop} [𝚺ᴬ₀.DefinablePred P]
   · exact h₀.trans (mod_two_not_one_iff.mp (fun h' => zero_ne_one (h₀.symm.trans (e.mpr h')))).symm
   · exact h₁.trans (e.mp h₁).symm
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Packing
 
-/-! ## Word -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Word
 
 variable {k Q n K i j z y u : V}
 
@@ -547,15 +523,9 @@ theorem slot_append (hQ : Exponential k Q) (hK : Exponential (k*n) K)
     rw [slot_eq he, slot_eq he, slot_stable he.range_pos hQ.range_pos
       (dvd_mul_of_dvd_left (place_dvd hQ he hK hi) y) z]
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Word
 
-/-! ## Iteration -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Iteration
 
 variable {R : V → V → V → Prop} {I : V → V → V → V → Prop}
 variable {k S K n h : V}
@@ -660,15 +630,9 @@ theorem short_iteration [𝚺ᴬ₀.DefinableRel₃ R] (r : Transition R S)
     rw [iterGraph, pow_succ h (d + 1)]
     exact compose_iteration ih (pow_pos hh _) hs hK
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Iteration
 
-/-! ## IterationFormula -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section IterationFormula
 
 /-- This is a fixed product term. Its exponent is external. -/
 def powerTerm (d : ℕ) : ArithmeticSemiterm ℕ 1 :=
@@ -755,5 +719,7 @@ theorem eval_iterationFormula (φ : ArithmeticSemiformula ℕ 3) (d : ℕ)
     simp [joinFormula, ComposeBlocks, Boundary, eval_blockFormula, jumpFormula,
       Semiterm.val_substs, val_powerTerm, Matrix.comp_vecCons'', ih]
     rfl
+
+end IterationFormula
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes

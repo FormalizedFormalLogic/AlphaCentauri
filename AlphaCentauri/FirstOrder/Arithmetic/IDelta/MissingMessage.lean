@@ -6,11 +6,11 @@ import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
 
 Targets, divisors, transcripts and schemata for messages over a model of `𝗜𝚺₀`. -/
 
-/-! ## Target -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+section Target
 
 /-- Primality here is the bounded divisor predicate from Foundation. -/
 def unboundedPrimes : ArithmeticSentence :=
@@ -37,15 +37,11 @@ theorem target_iff_allModels : Target ↔ AllModels := by
     exact Arithmetic.complete.{0} 𝗜𝚺₀ unboundedPrimes fun V _ _ =>
       (models_unboundedPrimes_iff V).mpr (h V)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-/-! ## Divisor -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+end Target
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+
+section Divisor
 
 /-- Least nontrivial divisors are prime. Only the bounded least-number principle is used. -/
 theorem exists_prime_divisor {n : V} (hn : 1 < n) :
@@ -74,15 +70,9 @@ theorem primeDivisor_provable : 𝗜𝚺₀ ⊢ primeDivisorSentence := by
   simpa [models_iff, primeDivisorSentence, isPrime, IsPrime, Semiformula.eval_substs,
     le_iff_lt_succ] using (fun (n : V) (hn : 1 < n) => exists_prime_divisor hn)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Divisor
 
-/-! ## Transcript -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Transcript
 
 /-- Every single entry can be changed while preserving the other entries up to b. -/
 def Updates (D : V → V → V) (B b : V) : Prop :=
@@ -165,15 +155,9 @@ theorem pair_of_updates (upd : Updates D B b) (hb : 1 ≤ b) {v : V}
   obtain ⟨d, hd, hnext, keep⟩ := upd c hc 1 hb v hv
   exact ⟨d, hd, (keep 0 (Arithmetic.zero_le b) zero_ne_one).trans hstart, hnext⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Transcript
 
-/-! ## Update -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Update
 
 variable {D : V → V → V} [Bounded₂ D] [𝚺ᴬ₀.DefinableFunction₂ D]
 variable {B b j w : V}
@@ -299,15 +283,9 @@ theorem missed_update (hb : 1 ≤ b) (hB : Exponential b B)
   by_contra! h
   exact not_updates hb hB rangeD h
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Update
 
-/-! ## Schema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Schema
 
 open _root_.FFL.Entailment
 
@@ -441,15 +419,9 @@ theorem update_idelta0 {φ : ArithmeticSemiformula ℕ 3}
     𝗜𝚫₀ ⊢ updateSentence φ :=
   (idelta0_iff_isigma0 _).mpr (update_provable hφ)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Schema
 
-/-! ## Message -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section Message
 
 variable {F : V → V → V → Prop} {B b c i w : V}
 
@@ -545,15 +517,9 @@ theorem message_missing [𝚺ᴬ₀.DefinableRel₃ F] (hb : 0 < b) (hB : Expone
     intro k hk hki y hy hf
     exact decode k hk y hy ((spec y k).mpr (Or.inr ⟨hki, hy, hf⟩))
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end Message
 
-/-! ## MessageSchema -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+section MessageSchema
 
 variable (φ : ArithmeticSemiformula ℕ 3)
 
@@ -623,5 +589,7 @@ theorem message_provable (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
 theorem message_idelta0 (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
     𝗜𝚫₀ ⊢ messageSentence φ :=
   (idelta0_iff_isigma0 _).mpr (message_provable φ hφ)
+
+end MessageSchema
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes

@@ -2,6 +2,7 @@ module
 
 public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.Examples
+public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 public import Foundation.FirstOrder.Arithmetic.R.Basic
@@ -19,12 +20,10 @@ open FFL.Entailment
 
 attribute [zoo]
   IDeltaZero_equiv_ISigmaZero
-  ISigmaZero_equiv_IBroadSigmaZero
   R.instStrictlyWeakerThanSentenceORingArithmeticTheoryRobinsonQ
   instEquivSentenceORingArithmeticTheoryBSigmaOfNatNat
   instEquivSentenceORingArithmeticTheoryBSigmaOfNatNatBPi
   instEquivSentenceORingArithmeticTheoryBSigmaOfNatNatBPi_1
-  instEquivSentenceORingArithmeticTheoryISigmaOfNatNatIBroadSigma
   instEquivSentenceORingArithmeticTheoryISigmaOfNatNatIPi
   instEquivSentenceORingArithmeticTheoryISigmaOfNatNatIPi_1
   instEquivSentenceORingArithmeticTheoryLPiOfNatNatISigma
@@ -53,33 +52,9 @@ instance : 𝗟𝚷 2 ≊ 𝗜𝚺 2 := LPi_equiv_ISigma 2
 instance : 𝗜𝚺 0 ≊ 𝗜𝚷 0 := ISigma_equiv_IPi 0
 
 @[zoo]
-instance : 𝗜𝚺 2 ≊ 𝗜𝚺⁺ 2 := ISigma_equiv_IBroadSigma 2
+instance : 𝗜𝚫₁ ⪯ 𝗕𝚺₁ := IDelta_weakerThan_BSigma 0
 
 @[zoo]
-instance : 𝗜𝚷 0 ≊ 𝗜𝚷⁺ 0 := IPi_equiv_IBroadPi 0
-
-@[zoo]
-instance : 𝗜𝚷 1 ≊ 𝗜𝚷⁺ 1 := IPi_equiv_IBroadPi 1
-
-@[zoo]
-instance : 𝗜𝚷 2 ≊ 𝗜𝚷⁺ 2 := IPi_equiv_IBroadPi 2
-
-@[zoo]
-instance : 𝗟𝚺 0 ≊ 𝗟𝚺⁺ 0 := LSigma_equiv_LBroadSigma 0
-
-@[zoo]
-instance : 𝗟𝚺 1 ≊ 𝗟𝚺⁺ 1 := LSigma_equiv_LBroadSigma 1
-
-@[zoo]
-instance : 𝗟𝚺 2 ≊ 𝗟𝚺⁺ 2 := LSigma_equiv_LBroadSigma 2
-
-@[zoo]
-instance : 𝗟𝚷 0 ≊ 𝗟𝚷⁺ 0 := LPi_equiv_LBroadPi 0
-
-@[zoo]
-instance : 𝗟𝚷 1 ≊ 𝗟𝚷⁺ 1 := LPi_equiv_LBroadPi 1
-
-@[zoo]
-instance : 𝗟𝚷 2 ≊ 𝗟𝚷⁺ 2 := LPi_equiv_LBroadPi 2
+instance : 𝗜𝚫 2 ⪯ 𝗕𝚺 2 := IDelta_weakerThan_BSigma 1
 
 end FFL.FirstOrder.Arithmetic

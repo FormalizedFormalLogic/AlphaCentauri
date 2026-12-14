@@ -191,23 +191,6 @@ theorem union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt [𝗕𝚺(s + 1) 
 
 @[zoo]
 instance :
-    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁ ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ :=
-  union_localReflectionOn_prenexHierarchy_equiv_hierarchy
-
-@[zoo]
-instance :
-    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1] 𝗜𝚺₁ :=
-  union_localReflectionOn_prenexHierarchy_equiv_hierarchy
-
-@[zoo]
-instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] (𝗜𝚺 2) ≊
-    𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2] (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
-  have : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma
-  union_localReflectionOn_prenexHierarchy_equiv_hierarchy
-
-@[zoo]
-instance :
     𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ ⪱
       𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₁ :=
   union_localReflectionOn_Pi_strictlyWeakerThan_of_lt one_lt_two le_rfl inferInstance
@@ -257,43 +240,40 @@ instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ≊ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<
   union_con_equiv_union_localReflectionOn_Pi1
 
 @[zoo]
-instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2] (𝗜𝚺 2) :=
+instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] (𝗜𝚺 2) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
-  union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance
+  have : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma
+  swt_of_swt_of_wt (union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance)
+    union_localReflectionOn_prenexHierarchy_equiv_hierarchy.symm.le
 
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪱ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ :=
-  union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance
+instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪱ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁ :=
+  swt_of_swt_of_wt (union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance)
+    union_localReflectionOn_prenexHierarchy_equiv_hierarchy.symm.le
 
 @[zoo]
 instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻 𝗜𝚺₁ :=
   union_con_weakerThan_union_localReflectionOn trivial
 
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻 𝗜𝚺₁ :=
-  union_localReflectionOn_weakerThan_union_localReflection _
-
-@[zoo]
 instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪱ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻 𝗜𝚺₁ :=
   union_localReflectionOn_Pi_strictlyWeakerThan_union_localReflection inferInstance
 
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪱ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₁ :=
-  union_localReflectionOn_Sigma1_strictlyWeakerThan_Pi2 inferInstance
-
-@[zoo]
-instance : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2] (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
-  StrictlyWeakerThan.of_unprovable_provable (φ := (𝗜𝚺 2).consistent) (consistent_unprovable _)
-    ((𝗜𝚺 2).standardProvability.con_of_localReflection (by simp))
+instance :
+    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗜𝚺₁ ⪱
+      𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗜𝚺₁ :=
+  swt_of_wt_of_swt union_localReflectionOn_prenexHierarchy_equiv_hierarchy.le
+    (union_localReflectionOn_Sigma1_strictlyWeakerThan_Pi2 inferInstance)
 
 @[zoo]
 instance :
-    𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 2] (𝗜𝚺 2) ⪱
+    𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] (𝗜𝚺 2) ⪱
       𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] (𝗜𝚺 2) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
   have : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma
-  union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ inferInstance
+  swt_of_wt_of_swt union_localReflectionOn_prenexHierarchy_equiv_hierarchy.le
+    (union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ inferInstance)
 
 @[zoo]
 instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] (𝗜𝚺 2) ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻 (𝗜𝚺 2) :=

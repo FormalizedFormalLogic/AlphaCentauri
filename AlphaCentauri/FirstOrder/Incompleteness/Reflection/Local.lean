@@ -20,12 +20,12 @@ open FFL.Entailment
 
 variable {T : ArithmeticTheory} [T.Δ₁]
 
-/-- A sentence provable in `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` is provable in `T` together with a single
+/-- A sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `T` together with a single
 `𝚷ᴬ₁` sentence true in `ℕ`.
 - [Bek05, proof of Corollary 2.19]
 - [Lin97, §4, p. 53] -/
 theorem exists_true_Pi1_of_provable_union_localReflection {φ : ArithmeticSentence}
-    (h : T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢ φ) :
+    (h : T ∪ 𝗥𝗳𝗻 T ⊢ φ) :
     ∃ π : 𝚷ᴬ₁.Sentence, ℕ↓[ℒₒᵣ] ⊧ π.val ∧ insert π.val T ⊢ φ := by
   classical
   obtain ⟨⟨s, hs⟩, hsφ⟩ := Theory.compact_add_right h
@@ -271,15 +271,15 @@ instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪱ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[
   union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance
 
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻 𝗜𝚺₁ :=
   union_con_weakerThan_union_localReflectionOn trivial
 
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻 𝗜𝚺₁ :=
   union_localReflectionOn_weakerThan_union_localReflection _
 
 @[zoo]
-instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ :=
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻 𝗜𝚺₁ :=
   union_localReflectionOn_weakerThan_union_localReflection _
 
 @[zoo]
@@ -301,11 +301,11 @@ instance :
   union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ inferInstance
 
 @[zoo]
-instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] (𝗜𝚺 2) ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] (𝗜𝚺 2) ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻 (𝗜𝚺 2) :=
   union_localReflectionOn_weakerThan_union_localReflection _
 
 @[zoo]
-instance : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+instance : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻 (𝗜𝚺 2) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
   strictlyWeakerThan_localReflection
 

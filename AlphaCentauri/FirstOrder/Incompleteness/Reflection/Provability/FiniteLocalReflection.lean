@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 /-!
 # Finite local reflection
@@ -68,10 +69,10 @@ lemma not_finiteAxiomatizable_over_localReflectionOn {Γ : ArithmeticSentence �
   rw [(congrArg List.ofFn (funext hφ)).trans (List.ofFn_get _)]
   exact C_trans hsF <| C_trans (CFConjFConj_of_subset ht) htF
 
-/-- `𝗥𝗳𝗻[fun _ ↦ True] T` is not finitely axiomatizable over `T` if every `Tₙ` is consistent.
+/-- `𝗥𝗳𝗻 T` is not finitely axiomatizable over `T` if every `Tₙ` is consistent.
 - [AB05, Theorem 28] -/
 theorem not_finiteAxiomatizable_over_localReflection :
-    ¬∃ F : Finset ArithmeticSentence, T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ≊ T ∪ ↑F :=
+    ¬∃ F : Finset ArithmeticSentence, T ∪ 𝗥𝗳𝗻 T ≊ T ∪ ↑F :=
   not_finiteAxiomatizable_over_localReflectionOn fun _ _ ↦ trivial
 
 /-- `𝗥𝗳𝗻[𝚺 m] T` is not finitely axiomatizable over `T` for `1 ≤ m` if every `Tₙ` is consistent.

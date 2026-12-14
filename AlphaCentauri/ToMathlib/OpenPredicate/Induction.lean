@@ -46,6 +46,10 @@ lemma of_iff (hP : DeterminedBySigns N P) (h : ∀ x, P x ↔ Q x) : DeterminedB
   obtain ⟨s, hs, hd⟩ := hP
   exact ⟨s, hs, fun x y hxy ↦ (h x).symm.trans ((hd x y hxy).trans (h y))⟩
 
+lemma mono {M : ℕ} (hP : DeterminedBySigns N P) (h : N ≤ M) : DeterminedBySigns M P := by
+  obtain ⟨s, hs, hd⟩ := hP
+  exact ⟨s, fun p hp ↦ (hs p hp).trans h, hd⟩
+
 lemma eq_zero {p : R[X]} (hp : p.natDegree ≤ N) : DeterminedBySigns N fun x ↦ p.eval x = 0 :=
   ⟨{p}, by simpa using hp, fun x y h ↦ (h p (by simp)).1⟩
 
@@ -186,5 +190,71 @@ theorem induction (hP : DeterminedBySigns N P) (h0 : P 0)
     exact hmS.2.2 (by simpa using this)
 
 end DeterminedBySigns
+
+omit [LinearOrder R] in
+lemma IsPolynomial.exists_eval {f : (Fin 1 → R) → R} (hf : IsPolynomial f) :
+    ∃ p : R[X], ∀ x, f ![x] = p.eval x := by
+  induction hf with
+  | var i =>
+    use X
+    simp
+  | const c =>
+    use C c
+    simp
+  | add _ _ ihf ihg =>
+    obtain ⟨p, hp⟩ := ihf
+    obtain ⟨q, hq⟩ := ihg
+    use p + q
+    simp [hp, hq]
+  | mul _ _ ihf ihg =>
+    obtain ⟨p, hp⟩ := ihf
+    obtain ⟨q, hq⟩ := ihg
+    use p * q
+    simp [hp, hq]
+  | neg _ ih =>
+    obtain ⟨p, hp⟩ := ih
+    use -p
+    simp [hp]
+
+lemma IsOpen.exists_determinedBySigns [IsStrictOrderedRing R] {P : (Fin 1 → R) → Prop}
+    (hP : IsOpen P) : ∃ N, DeterminedBySigns N fun x ↦ P ![x] := by
+  induction hP with
+  | eq hf hg =>
+    obtain ⟨p, hp⟩ := hf.exists_eval
+    obtain ⟨q, hq⟩ := hg.exists_eval
+    use max p.natDegree q.natDegree
+    exact (DeterminedBySigns.eq (le_max_left _ _) (le_max_right _ _)).of_iff
+      fun x ↦ by simp [hp, hq]
+  | lt hf hg =>
+    obtain ⟨p, hp⟩ := hf.exists_eval
+    obtain ⟨q, hq⟩ := hg.exists_eval
+    use max p.natDegree q.natDegree
+    exact (DeterminedBySigns.lt (le_max_left _ _) (le_max_right _ _)).of_iff
+      fun x ↦ by simp [hp, hq]
+  | not _ ih =>
+    obtain ⟨N, h⟩ := ih
+    exact ⟨N, h.not⟩
+  | and _ _ ihP ihQ =>
+    obtain ⟨N, hN⟩ := ihP
+    obtain ⟨M, hM⟩ := ihQ
+    exact ⟨max N M, (hN.mono (le_max_left _ _)).and (hM.mono (le_max_right _ _))⟩
+  | or _ _ ihP ihQ =>
+    obtain ⟨N, hN⟩ := ihP
+    obtain ⟨M, hM⟩ := ihQ
+    exact ⟨max N M, (hN.mono (le_max_left _ _)).or (hM.mono (le_max_right _ _))⟩
+
+/-- An integer part of an ordered field with the intermediate value property for polynomials
+satisfies open induction.
+- [She64]
+- [BO96, Theorem 1.1] -/
+lemma openInduction_of_integerPart [IsStrictOrderedRing R] [DiscretelyOrdered R] {K : Type*}
+    [Field K] [LinearOrder K] [IsStrictOrderedRing K] (ι : R →+* K) (hι : StrictMono ι)
+    (hivt : ∀ f : K[X], ∀ a b : K, a < b → f.eval a < 0 → 0 < f.eval b →
+      ∃ c, a < c ∧ c < b ∧ f.IsRoot c)
+    (hint : ∀ f : R[X], f ≠ 0 → ∀ α : K, (f.map ι).IsRoot α → ∃ r : R, ι r ≤ α ∧ α < ι r + 1) :
+    OpenInduction R := by
+  intro P hP h0 hs
+  obtain ⟨N, hN⟩ := hP.exists_determinedBySigns
+  exact hN.induction ι hι hivt (fun f hf _ ↦ hint f hf) h0 hs
 
 end OpenPredicate

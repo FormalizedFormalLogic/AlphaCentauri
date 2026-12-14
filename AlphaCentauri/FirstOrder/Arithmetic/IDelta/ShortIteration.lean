@@ -421,7 +421,9 @@ lemma bit_comprehension {P : V → Prop} [𝚺ᴬ₀.DefinablePred P]
     · exact ⟨1, one_lt_two, by simp [F, h]⟩
     · exact ⟨0, by simp, by simp [F, h]⟩
   obtain ⟨c, hc, h⟩ := pack_words Exponential.exponential_one_two hK' total
-  refine ⟨c, ⟨hc, ?_⟩, ?_⟩
+  use c
+  and_intros
+  · exact hc
   · intro i hi
     obtain ⟨u, hu, he⟩ := place_exists hK' hi.le
     rw [digit_eq (show Exponential i u by simpa using he)]
@@ -521,7 +523,8 @@ lemma slot_append (hQ : Exponential k Q) (hK : Exponential (k * n) K)
     (hz : z < K) (hy : y < Q) :
     z + K*y < K*Q ∧ slot k Q (z+K*y) n = y ∧
       ∀ i < n, slot k Q (z+K*y) i = slot k Q z i := by
-  refine ⟨pack_lt hz hy, ?_, ?_⟩
+  and_intros
+  · exact pack_lt hz hy
   · rw [slot_eq hK, div_add_mul_self' _ _ hK.range_pos, div_eq_zero_of_lt _ hz,
       zero_add, mod_eq_self_of_lt hy]
   · intro i hi
@@ -588,7 +591,9 @@ lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
     rw [uv w ⟨hw, hw'⟩] at hz'
     exact uy z ⟨hz, hz'⟩
   · intro a x hx
-    refine ⟨x, hx, ?_, ?_⟩
+    use x
+    and_intros
+    · exact hx
     · simpa [Boundary] using (it.jumps hs hK a).zero 0 x hx
     · simpa using it.zero a x hx
   · rintro a j hj x hx y hy z hz ⟨v, hv, hv', hy'⟩ hz'

@@ -121,7 +121,9 @@ lemma compose_iteration [level.DefinableRel₄ I] (it : Iteration R S n I)
     rw [uv w ⟨hw, hw'⟩] at hz'
     exact uy z ⟨hz, hz'⟩
   · intro a x hx
-    refine ⟨x, hx, ?_, ?_⟩
+    use x
+    and_intros
+    · exact hx
     · simpa [Boundary] using (jumps it hs hK a).zero 0 x hx
     · simpa using it.zero a x hx
   · rintro a j hj x hx y hy z hz ⟨v, hv, hv', hy'⟩ hz'
@@ -351,7 +353,9 @@ lemma bit_comprehension {P : V → Prop} [level.DefinablePred P]
     · exact ⟨1, one_lt_two, by simp [F, h]⟩
     · exact ⟨0, by simp, by simp [F, h]⟩
   obtain ⟨c, hc, h⟩ := pack_words Exponential.exponential_one_two hK' total
-  refine ⟨c, ⟨hc, ?_⟩, ?_⟩
+  use c
+  and_intros
+  · exact hc
   · intro i hi
     obtain ⟨u, hu, he⟩ := place_exists hK' hi.le
     rw [digit_eq (show Exponential i u by simpa using he)]

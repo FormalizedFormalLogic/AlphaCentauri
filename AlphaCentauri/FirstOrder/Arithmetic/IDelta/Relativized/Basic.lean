@@ -515,7 +515,7 @@ lemma scheme_of_definable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this
   intro e
-  refine ISigma0.succ_induction (P := fun x => φ.Eval ![x] e) ?_
+  apply ISigma0.succ_induction (P := fun x => φ.Eval ![x] e)
   apply (eliminate_oracle hR hφ e).of_iff
   intro v
   have hv : ![v 0] = v := by funext i; have : i = 0 := Subsingleton.elim _ _; subst i; rfl

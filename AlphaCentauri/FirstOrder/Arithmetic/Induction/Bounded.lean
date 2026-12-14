@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.Schemata
 import AlphaCentauri.OpenProblem
 /-! # Induction for bounded existential formulas
@@ -107,10 +108,13 @@ lemma IE_subset_ISigma0 (k : ℕ) : IE k ⊆ 𝗜𝚺₀ := by
   rw [ISigmaZero_eq_IBroadSigmaZero]
   exact Set.union_subset_union_right _ (InductionScheme_subset IsBoundedExistential.hierarchy)
 
+@[zoo]
 instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝗘₁ := Entailment.WeakerThan.ofSubset (IOpen_subset_IE 1)
 
+@[zoo]
 instance : 𝗜𝗘₁ ⪯ 𝗜𝗘₂ := Entailment.WeakerThan.ofSubset (IE_subset_IE_succ 1)
 
+@[zoo]
 instance : 𝗜𝗘₂ ⪯ 𝗜𝚺₀ := Entailment.WeakerThan.ofSubset (IE_subset_ISigma0 2)
 
 section

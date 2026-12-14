@@ -358,7 +358,7 @@ theorem ISigma0_strictlyWeakerThan_ISigma0_union_localReflectionOn {C : Arithmet
   ElementaryArithmetic_union_BSigma1.strictlyWeakerThan_union_localReflectionOn hC
 
 @[zoo]
-instance ISigma0_strictlyWeakerThan_ISigma0_union_con : 𝗜𝚺₀ ⪱ 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con :=
+instance : 𝗜𝚺₀ ⪱ 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con :=
   StrictlyWeakerThan.of_unprovable_provable (φ := 𝗜𝚺₀.consistent)
     not_provable_con_ISigma0_ISigma0 (by_axm (Set.mem_union_right _ rfl))
 

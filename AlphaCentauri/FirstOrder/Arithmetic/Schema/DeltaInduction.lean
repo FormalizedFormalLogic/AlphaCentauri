@@ -37,11 +37,11 @@ instance IDelta_weakerThan_IDeltaOnBroadHierarchy (s : ℕ) : 𝗜𝚫 s ⪯ �
   WeakerThan.ofSubset (IDelta_subset_IDeltaOnBroadHierarchy s)
 
 @[zoo]
-instance IDelta1_weakerThan_IDeltaOnBroadHierarchy1 : 𝗜𝚫₁ ⪯ 𝗜𝚫⁺ 1 :=
+instance : 𝗜𝚫₁ ⪯ 𝗜𝚫⁺ 1 :=
   IDelta_weakerThan_IDeltaOnBroadHierarchy 1
 
 @[zoo]
-instance IDelta2_weakerThan_IDeltaOnBroadHierarchy2 : 𝗜𝚫 2 ⪯ 𝗜𝚫⁺ 2 :=
+instance : 𝗜𝚫 2 ⪯ 𝗜𝚫⁺ 2 :=
   IDelta_weakerThan_IDeltaOnBroadHierarchy 2
 
 @[zoo]
@@ -121,11 +121,11 @@ theorem IDeltaOnBroadHierarchy_weakerThan_BSigma (n : ℕ) : 𝗜𝚫⁺(n + 1) 
     models_IDeltaOnBroadHierarchy_of_models_BSigma_succ n V
 
 @[zoo]
-instance IDeltaOnBroadHierarchy1_weakerThan_BSigma1 : 𝗜𝚫⁺ 1 ⪯ 𝗕𝚺₁ :=
+instance : 𝗜𝚫⁺ 1 ⪯ 𝗕𝚺₁ :=
   IDeltaOnBroadHierarchy_weakerThan_BSigma 0
 
 @[zoo]
-instance IDeltaOnBroadHierarchy2_weakerThan_BSigma2 : 𝗜𝚫⁺ 2 ⪯ 𝗕𝚺 2 :=
+instance : 𝗜𝚫⁺ 2 ⪯ 𝗕𝚺 2 :=
   IDeltaOnBroadHierarchy_weakerThan_BSigma 1
 
 /-- Does `𝗜𝚫(n + 1)` prove `𝗕𝚺 (n + 1)` for every `n`? It holds once

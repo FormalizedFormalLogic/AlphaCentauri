@@ -105,16 +105,15 @@ theorem ISigma_equiv_uniformReflection_ElementaryArithmetic (hn : 1 ≤ n) :
   · exact WeakerThan.ofAxm! (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic hn le_rfl)
 
 @[zoo]
-instance ISigma1_equiv_uniformReflection_Pi3 : 𝗜𝚺 1 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗘𝗔 :=
+instance : 𝗜𝚺 1 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗘𝗔 :=
   ISigma_equiv_uniformReflection_ElementaryArithmetic (n := 1) (by decide)
 
 @[zoo]
-instance ISigma2_equiv_uniformReflection_Pi4 : 𝗜𝚺 2 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗘𝗔 :=
+instance : 𝗜𝚺 2 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗘𝗔 :=
   ISigma_equiv_uniformReflection_ElementaryArithmetic (n := 2) (by decide)
 
 @[zoo]
-instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_ISigma1 :
-    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗜𝚺₁ :=
+instance : 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗜𝚺₁ :=
   WeakerThan.ofAxm!
     (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic (n := 1) (s := 1) le_rfl (by omega))
 

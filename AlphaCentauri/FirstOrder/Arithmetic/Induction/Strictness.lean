@@ -27,7 +27,7 @@ theorem ISigma_strictlyWeakerThan_BSigma_succ (n : ℕ) : 𝗜𝚺 n ⪱ 𝗕�
       (models_of_subtheory (T := 𝗕𝚺 (n + 1)) (U := 𝗜𝚺 n) this)
 
 @[zoo]
-instance ISigma1_strictlyWeakerThan_BSigma2 : 𝗜𝚺₁ ⪱ 𝗕𝚺 2 := ISigma_strictlyWeakerThan_BSigma_succ 1
+instance : 𝗜𝚺₁ ⪱ 𝗕𝚺 2 := ISigma_strictlyWeakerThan_BSigma_succ 1
 
 /-- `𝗕𝚺 (n + 1)` is strictly weaker than `𝗜𝚺 (n + 1)`.
 
@@ -46,7 +46,7 @@ theorem BSigma_strictlyWeakerThan_ISigma (n : ℕ) : 𝗕𝚺 (n + 1) ⪱ 𝗜�
         definableCut.models_BSigma (j := n) a)
 
 @[zoo]
-instance BSigma2_strictlyWeakerThan_ISigma2 : 𝗕𝚺 2 ⪱ 𝗜𝚺 2 := BSigma_strictlyWeakerThan_ISigma 1
+instance : 𝗕𝚺 2 ⪱ 𝗜𝚺 2 := BSigma_strictlyWeakerThan_ISigma 1
 
 /-- `𝗘𝗔` is strictly weaker than `𝗘𝗔 ∪ 𝗕𝚺₁`.
 

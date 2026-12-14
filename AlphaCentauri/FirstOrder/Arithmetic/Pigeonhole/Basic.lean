@@ -71,7 +71,7 @@ instance (Γ : Polarity) (s : ℕ) : 𝗜𝚺₀ ⪯ 𝗣𝗛𝗣 Γ s := Weaker
 instance (Γ : Polarity) (s : ℕ) : 𝗜𝚺₀ ⪯ 𝗪𝗣𝗛𝗣 Γ s := WeakerThan.ofSubset Set.subset_union_left
 
 @[zoo]
-instance ISigma0_weakerThan_WeakPigeonholeOnPrenexHierarchy_Sigma_zero : 𝗜𝚺₀ ⪯ 𝗪𝗣𝗛𝗣 𝚺 0 :=
+instance : 𝗜𝚺₀ ⪯ 𝗪𝗣𝗛𝗣 𝚺 0 :=
   inferInstance
 
 instance (Γ : Polarity) (s : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗛𝗣 Γ s :=

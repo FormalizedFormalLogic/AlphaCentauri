@@ -10,19 +10,30 @@ namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+
+-- The oracle structure is a section-wide hypothesis that not every lemma in the file needs.
 set_option linter.unusedSectionVars false
 
 /-! ## Density -/
 
-section ScaleTransfer
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
+
 variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
+
 variable {A C : V → Prop} {X Y : V → V → Prop}
 
-lemma scaled_loss (lo : n*K*E ≤ c*B) (hi : n*K*e ≤ c*D) :
+variable {F : WordField b} {Z₀ : V → V → V → V}
+
+variable {R : V → V → V → Prop}
+
+variable {G₀ : V → V → V → V}
+
+section ScaleTransfer
+
+lemma scaled_loss (lo : n * K * E ≤ c * B) (hi : n * K * e ≤ c * D) :
     K*(n*(D*E+B*e)) ≤ 2*c*B*D := by
   apply le_of_balance (add_le_add
     (show D*(n*K*E) ≤ D*(c*B) from Arithmetic.mul_le_mul_left lo)
@@ -31,7 +42,7 @@ lemma scaled_loss (lo : n*K*E ≤ c*B) (hi : n*K*e ≤ c*D) :
 
 lemma MeanTree.transfer (hn : Exponential n N)
     (left : MeanTree n N E f P) (right : MeanTree n N e g Q)
-    (lo : n*K*E ≤ c*B) (hi : n*K*e ≤ c*D) (base : ∀ x < N, D*f x ≤ B*g x) :
+    (lo : n * K * E ≤ c * B) (hi : n * K * e ≤ c * D) (base : ∀ x < N, D * f x ≤ B * g x) :
     K*D*P n 0 ≤ K*B*Q n 0 + 2*c*B*D := by
   have t := (left.scale D).compare (right.scale B) hn
     (a := 0) (fun x hx => (base x hx).trans_eq (add_zero _).symm) le_rfl _ hn.range_pos
@@ -41,8 +52,8 @@ lemma MeanTree.transfer (hn : Exponential n N)
   exact u.trans (add_le_add_right (scaled_loss lo hi) _)
 
 lemma MeanTree.to_estimate (hn : Exponential n N)
-    (left : MeanTree n N E (fun x => B*truthBit (A x)) P)
-    (right : Estimates C n N D W Q) (lo : n*K*E ≤ B) (hi : n*K ≤ W)
+    (left : MeanTree n N E (fun x => B * truthBit (A x)) P)
+    (right : Estimates C n N D W Q) (lo : n * K * E ≤ B) (hi : n * K ≤ W)
     (pos : 0 < W) (inc : ∀ x < N, A x → C x) :
     K*D*P n 0 ≤ B*(K*Q n 0 + 2*D) := by
   have u := left.transfer hn right.mean_tree (c := 1) (B := B) (D := W*D)
@@ -61,7 +72,7 @@ lemma MeanTree.to_estimate (hn : Exponential n N)
 lemma FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
     (left : FamilyTree X n N c D W G) (right : FamilyTree Y n N c σ ρ G')
     (dx : Relativized.level.DefinableRel X) (dy : Relativized.level.DefinableRel Y)
-    (lo : n*K ≤ W) (hi : n*K ≤ ρ) (pw : 0 < W) (pr : 0 < ρ)
+    (lo : n * K ≤ W) (hi : n * K ≤ ρ) (pw : 0 < W) (pr : 0 < ρ)
     (inc : ∀ i < c, ∀ x < N, X i x → Y i x) :
     K*σ*total c (fun i => G i n 0) ≤
       K*D*total c (fun i => G' i n 0) + 2*c*D*σ := by
@@ -91,19 +102,14 @@ end ScaleTransfer
 
 section CommonScale
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
 lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
-    (hr : K*D*x ≤ B*(K*r+2*D)) (hs : K*D*y ≤ B*(K*s+2*D)) :
+    (hr : K * D * x ≤ B * (K * r + 2 * D)) (hs : K * D * y ≤ B * (K * s + 2 * D)) :
     K*D^2*x*y ≤ B^2*(K*r*s+8*D^2) := by
   have e : (K*r+2*D)*(K*s+2*D) ≤ K*(K*r*s+8*D^2) := by
     have u : K*r*(2*D) ≤ K*D*(2*D) := times_le (Arithmetic.mul_le_mul_left ar) le_rfl
     have v : K*s*(2*D) ≤ K*D*(2*D) := times_le (Arithmetic.mul_le_mul_left as') le_rfl
-    have z : 4*D^2 ≤ K*(4*D^2) := le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp pos)
+    have z : 4*D^2 ≤ K*(4*D^2) := le_mul_of_one_le_left (Arithmetic.zero_le _)
+      (pos_iff_one_le.mp pos)
     exact le_of_balance (add_le_add (add_le_add u v) z) (by grind only)
   have m := times_le hr hs
   rw [mul_mul_mul_comm B,← sq] at m
@@ -111,9 +117,9 @@ lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
   exact le_of_balance (m.trans (Arithmetic.mul_le_mul_left e)) (by grind only)
 
 lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
-    (prod : K*D^2*x*y ≤ B^2*(K*r*s+8*D^2))
-    (agg : K*σ*u ≤ K*D*v+2*c*D*σ)
-    (mix : K*B^2*v ≤ σ*c*(K*x*y+H*B^2)) :
+    (prod : K * D ^ 2 * x * y ≤ B ^ 2 * (K * r * s + 8 * D ^ 2))
+    (agg : K * σ * u ≤ K * D * v + 2 * c * D * σ)
+    (mix : K * B ^ 2 * v ≤ σ * c * (K * x * y + H * B ^ 2)) :
     K*D*u ≤ c*(K*r*s+(H+10)*D^2) := by
   have e : σ*c*(K*D^2*x*y) ≤ σ*c*(B^2*(K*r*s+8*D^2)) :=
     Arithmetic.mul_le_mul_left prod
@@ -124,17 +130,17 @@ lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
 
 lemma common_intersection (hn : Exponential n N) (lc : Brief c)
     (pB : 0 < B) (pσ : 0 < σ) (pw : 0 < W) (pr : 0 < ρ) (pk : 0 < K)
-    (base : n*K*E ≤ B) (lo : n*K ≤ W) (hi : n*K ≤ ρ)
+    (base : n * K * E ≤ B) (lo : n * K ≤ W) (hi : n * K ≤ ρ)
     (dx : Relativized.level.DefinableRel X) (dy : Relativized.level.DefinableRel Y)
     (inc : ∀ i < c, ∀ x < N, X i x → Y i x)
     (left : Estimates A n N D W P) (right : Estimates C n N D W Q)
     (images : FamilyTree X n N c D W G)
     {R S : V → V → V}
-    (l₀ : MeanTree n N E (fun y => B*truthBit (A y)) R)
-    (r₀ : MeanTree n N E (fun y => B*truthBit (C y)) S)
+    (l₀ : MeanTree n N E (fun y => B * truthBit (A y)) R)
+    (r₀ : MeanTree n N E (fun y => B * truthBit (C y)) S)
     (g₀ : FamilyTree Y n N c σ ρ G')
-    (mix : K*B^2*total c (fun i => G' i n 0) ≤
-      σ*c*(K*R n 0*S n 0+H*B^2)) :
+    (mix : K * B ^ 2 * total c (fun i => G' i n 0) ≤
+      σ * c * (K * R n 0 * S n 0 + H * B ^ 2)) :
     K*D*total c (fun i => G i n 0) ≤ c*(K*P n 0*Q n 0+(H+10)*D^2) := by
   have a := l₀.to_estimate hn left base lo pw (fun _ _ => id)
   have b := r₀.to_estimate hn right base lo pw (fun _ _ => id)
@@ -145,14 +151,6 @@ lemma common_intersection (hn : Exponential n N) (lc : Brief c)
 end CommonScale
 
 section SharedMixing
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {F : WordField b} {Z₀ : V → V → V → V}
 
 def PairMix (n N K H q R : V) (Z : V → V → V → V) : Prop :=
   ∀ i < q, ∀ j < q, i ≠ j → ∀ D W, 0 < W → n*K ≤ W →
@@ -194,10 +192,9 @@ lemma pair_predicate (dg : Graph₃ Z₀) (dA : Relativized.level.DefinablePred 
   have := dg.2
   definability
 
-set_option maxHeartbeats 600000 in
-lemma shared_mixing (hn : Exponential (2*l) N) (hl : 2 ≤ l)
+lemma shared_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (power : Exponential J K) (hk : Brief K) (F : WordField b) (lb : Brief b)
-    (hb : Exponential (4*(256*J)) b) (hq : q < b) :
+    (hb : Exponential (4 * (256 * J)) b) (hq : q < b) :
     let L := 256*J
     ∃ T Y, ShiftFamily l N T ∧ WordPaths hn L T Y ∧
       PairMix (2*l) N K (12+2*L+10) q (b*b) (sectionWalk F Y L) := by
@@ -227,13 +224,7 @@ end SharedMixing
 
 section ComplementTree
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-lemma apart_complement (eq : x+u = y+v) (h : ¬ Apart d x y) : ¬ Apart d u v := by
+lemma apart_complement (eq : x + u = y + v) (h : ¬ Apart d x y) : ¬ Apart d u v := by
   have g : x ≤ y+d := le_of_not_gt fun bad => h (.inl bad)
   have f : y ≤ x+d := le_of_not_gt fun bad => h (.inr bad)
   have l : u ≤ v+d := le_of_balance f (by
@@ -290,14 +281,6 @@ end ComplementTree
 
 section Marginal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
 lemma complement_sum (lc : Brief c) (df : Graph₁ f)
     (bound : ∀ i < c, f i ≤ D) :
     total c f + total c (fun i => D-f i) = c*D := by
@@ -310,8 +293,8 @@ lemma complement_sum (lc : Brief c) (df : Graph₁ f)
   intro i hi
   exact ((add_comm _ _).trans (sub_add_self_of_le (bound i hi))).symm
 
-lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u+v = c*D)
-    (mix : K*D*v ≤ c*(K*(D-r)*D+H*D^2)) :
+lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u + v = c * D)
+    (mix : K * D * v ≤ c * (K * (D - r) * D + H * D ^ 2)) :
     K*c*r ≤ K*u+c*H*D := by
   apply (mul_le_mul_iff_right₀ pD).mp
   apply le_of_balance mix
@@ -322,7 +305,7 @@ lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u+v = c*D)
 
 lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lc : Brief c) (many : 2 ≤ q) (hi : i < q)
-    (pD : 0 < D) (pw : 0 < W) (prec : n*K ≤ W)
+    (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
     (dA : Relativized.level.DefinablePred A) (left : Estimates A n N D W P)
     (images : FamilyTree (fun a y => A (Z₀ i a y)) n N c D W G) :
     K*c*P n 0 ≤ K*total c (fun a => G a n 0) + c*H*D := by
@@ -346,14 +329,6 @@ lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
 end Marginal
 
 section UnionCorrection
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
 
 def DoubleHit (q : V) (A : V → Prop) (p : V) : Prop :=
   p%q ≠ p/q ∧ A (p%q) ∧ A (p/q)
@@ -397,17 +372,17 @@ lemma Brief.bonferroni (lq : Brief q) (dA : Relativized.level.DefinablePred A)
     rw [e]
     exact Arithmetic.zero_le _
 
-lemma root_precision (pw : 0 < W) (prec : n*K ≤ W)
-    (h : W*x ≤ W*y+n*(c*D)) : K*x ≤ K*y+c*D := by
+lemma root_precision (pw : 0 < W) (prec : n * K ≤ W)
+    (h : W * x ≤ W * y + n * (c * D)) : K*x ≤ K*y+c*D := by
   have a : K*(W*x) ≤ K*(W*y+n*(c*D)) := Arithmetic.mul_le_mul_left h
   have g : n*K*(c*D) ≤ W*(c*D) := Arithmetic.mul_le_mul_right prec
   apply (mul_le_mul_iff_right₀ pw).mp
   exact le_of_balance (add_le_add a g) (by grind only)
 
-lemma root_union (hn : Exponential n N) (lq : Brief q) (pw : 0 < W) (prec : n*K ≤ W)
+lemma root_union (hn : Exponential n N) (lq : Brief q) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (into : ∀ i < q, ∀ y < N, X i y → A y)
     (cover : Estimates A n N D W P) (hits : FamilyTree X n N q D W G)
-    (pairs : FamilyTree (fun p y => DoubleHit q (fun i => X i y) p) n N (q*q) D W G') :
+    (pairs : FamilyTree (fun p y => DoubleHit q (fun i => X i y) p) n N (q * q) D W G') :
     K*total q (fun i => G i n 0) ≤
       K*(P n 0+total (q*q) (fun p => G' p n 0))+(q+(1+q*q))*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -429,22 +404,12 @@ end UnionCorrection
 
 section RectangleTrees
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {R : V → V → V → Prop}
-
 structure RectangleTrees (R : V → V → V → Prop) (n N q c D W : V)
     (G : V → V → V → V) : Prop where
   graph : Graph₃ G
   tree : ∀ i < q, ∀ a < c, Estimates (R i a) n N D W (G (a+c*i)) ∧ SuffixOnly n N (G (a+c*i))
 
-lemma TestSupply.rectangle (fam : TestSupply n N (c*q) D W)
+lemma TestSupply.rectangle (fam : TestSupply n N (c * q) D W)
     (dr : Relativized.level.DefinableRel₃ R) : ∃ G, RectangleTrees R n N q c D W G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinableRel (fun t y => R (t/c) (t%c) y) := by definability
@@ -509,21 +474,13 @@ end RectangleTrees
 
 section MovedBounds
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
 lemma Brief.linear_bound (lc : Brief c) (df : Graph₁ f)
-    (dg : Graph₁ g) (h : ∀ a < c, x*f a ≤ y*g a+t) :
+    (dg : Graph₁ g) (h : ∀ a < c, x * f a ≤ y * g a + t) :
     x*total c f ≤ y*total c g+c*t :=
   ((lc.tot df).scale x).mono (((lc.tot dg).scale y).add (sum_constant _ _)) h
 
 lemma Brief.scale_bound (lc : Brief c) (df : Graph₁ f)
-    (h : ∀ a < c, x*f a ≤ t) :
+    (h : ∀ a < c, x * f a ≤ t) :
     x*total c f ≤ c*t := ((lc.tot df).scale x).bound h
 
 def ImageBound (X : V → V → Prop) (Z : V → V → V → V) (n N D W q c t : V) : Prop :=
@@ -531,7 +488,7 @@ def ImageBound (X : V → V → Prop) (Z : V → V → V → V) (n N D W q c t :
     ∀ i < q, ∀ y < N, MovedEvent X Z i a y → A y
 
 lemma ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
-    (pw : 0 < W) (prec : n*K ≤ W) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G)
+    (pw : 0 < W) (prec : n * K ≤ W) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G)
     (hi : i < q) (ha : a < c) :
     K*tableRoot G n c i a ≤ K*t+2*D := by
   obtain ⟨_,_,tree,lt,inc⟩ := bound a ha
@@ -541,7 +498,7 @@ lemma ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponenti
 
 lemma ImageBound.section_bound (bound : ImageBound X Z₀ n N D W q c t)
     (mix : PairMix n N K H q c Z₀) (hn : Exponential n N) (lc : Brief c)
-    (pc : 0 < c) (many : 2 ≤ q) (pD : 0 < D) (pw : 0 < W) (prec : n*K ≤ W)
+    (pc : 0 < c) (many : 2 ≤ q) (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (rows : FamilyTree X n N q D W G')
     (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G) (hi : i < q) :
     K*G' i n 0 ≤ K*t+(H+2)*D := by
@@ -555,7 +512,7 @@ lemma ImageBound.section_bound (bound : ImageBound X Z₀ n N D W q c t)
   exact le_of_balance e (by grind only)
 
 lemma section_product (hx : x ≤ D) (hy : y ≤ D)
-    (u : K*x ≤ K*t+(H+2)*D) (v : K*y ≤ K*t+(H+2)*D) :
+    (u : K * x ≤ K * t + (H + 2) * D) (v : K * y ≤ K * t + (H + 2) * D) :
     K*x*y ≤ K*t^2+2*(H+2)*D^2 := by
   rcases le_total t D with e|e
   · have u' : K*x*y ≤ (K*t+(H+2)*D)*y := Arithmetic.mul_le_mul_right u
@@ -570,31 +527,23 @@ end MovedBounds
 
 section CollisionBound
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
 lemma empty_tree (n N D W : V) :
     Estimates (fun _ => False) n N D W (fun _ _ => 0) := by
   have e := (full_tree n N D W).complement
   simpa only [not_true,Arithmetic.sub_self] using e
 
 lemma Estimates.miss (tree : Estimates A n N D W P)
-    (hn : Exponential n N) (pw : 0 < W) (prec : n*K ≤ W) (miss : ∀ y < N, ¬A y) :
+    (hn : Exponential n N) (pw : 0 < W) (prec : n * K ≤ W) (miss : ∀ y < N, ¬A y) :
     K*P n 0 ≤ 2*D := by
   have e := tree.monotone (empty_tree n N D W) hn miss le_rfl hn.range_pos
   rw [← two_mul] at e
   simpa only [mul_zero,zero_add] using root_precision pw prec e
 
 lemma PairMix.collision (mix : PairMix n N K H q c Z₀)
-    (hn : Exponential n N) (lc : Brief c) (many : 2 ≤ q) (pw : 0 < W) (prec : n*K ≤ W)
+    (hn : Exponential n N) (lc : Brief c) (many : 2 ≤ q) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (rows : FamilyTree X n N q D W G)
-    (small : ∀ i < q, K*G i n 0 ≤ K*t+(H+2)*D)
-    (pairs : RectangleTrees (Collide X Z₀ q) n N (q*q) c D W G') (hi : i < q*q) :
+    (small : ∀ i < q, K * G i n 0 ≤ K * t + (H + 2) * D)
+    (pairs : RectangleTrees (Collide X Z₀ q) n N (q * q) c D W G') (hi : i < q * q) :
     K*D*total c (tableRoot G' n c i) ≤ c*(K*t^2+(3*H+6)*D^2) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have lo := mod_lt i (zero_lt_two.trans_le many)
@@ -631,19 +580,9 @@ end CollisionBound
 
 section LabelUnion
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {G₀ : V → V → V → V}
-
 lemma PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lq : Brief q) (lc : Brief c) (many : 2 ≤ q)
-    (pD : 0 < D) (pw : 0 < W) (prec : n*K ≤ W) (dx : Relativized.level.DefinableRel X)
+    (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W) (dx : Relativized.level.DefinableRel X)
     (rows : FamilyTree X n N q D W G) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀) :
     K*c*total q (fun i => G i n 0) ≤
       K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) + q*(c*H*D) := by
@@ -655,10 +594,10 @@ lemma PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
   exact mix.marginal hn lc many hi pD pw prec d (rows.2 i hi).1 (hits.row hi)
 
 lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
-    (lq : Brief q) (lc : Brief c) (pw : 0 < W) (prec : n*K ≤ W)
+    (lq : Brief q) (lc : Brief c) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀)
     (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀)
-    (pairs : RectangleTrees (Collide X Z₀ q) n N (q*q) c D W G') :
+    (pairs : RectangleTrees (Collide X Z₀ q) n N (q * q) c D W G') :
     K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) ≤
       K*total (q*q) (fun p => total c (tableRoot G' n c p)) + c*(K*t+(q+(1+q*q))*D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -682,9 +621,9 @@ noncomputable def unionLoss (q H : V) :=
   q*H+(q+(1+q*q))+q*q*(3*H+6)
 
 lemma cancel_labels (pc : 0 < c)
-    (single : K*c*r ≤ K*x+q*(c*H*D))
-    (cover : K*x ≤ K*y+c*(K*t+(q+(1+q*q))*D))
-    (pair : K*D*y ≤ q*q*(c*(K*t^2+(3*H+6)*D^2))) :
+    (single : K * c * r ≤ K * x + q * (c * H * D))
+    (cover : K * x ≤ K * y + c * (K * t + (q + (1 + q * q)) * D))
+    (pair : K * D * y ≤ q * q * (c * (K * t ^ 2 + (3 * H + 6) * D ^ 2))) :
     K*D*r ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
   have e := single.trans (add_le_add_left cover _)
   apply (mul_le_mul_iff_right₀ pc).mp
@@ -696,13 +635,14 @@ lemma cancel_labels (pc : 0 < c)
 lemma ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
     (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
-    (pD : 0 < D) (pw : 0 < W) (prec : n*K ≤ W)
+    (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀)
     (rows : FamilyTree X n N q D W G)
-    (fam : TestSupply n N (c*(q*q)) D W) :
+    (fam : TestSupply n N (c * (q * q)) D W) :
     K*D*total q (fun i => G i n 0) ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
   have le : q ≤ q*q := le_mul_of_one_le_left (Arithmetic.zero_le _) (one_lt_two.le.trans many)
-  obtain ⟨_,hits⟩ := (fam.restrict (Arithmetic.mul_le_mul_left le)).rectangle (moved_event_defined dx dz)
+  obtain ⟨_,hits⟩ := (fam.restrict (Arithmetic.mul_le_mul_left le)).rectangle
+    (moved_event_defined dx dz)
   obtain ⟨_,pairs⟩ := fam.rectangle (collide_defined dx dz q)
   have small (i : V) (hi : i < q) :=
     bound.section_bound mix hn lc pc many pD pw prec dx rows hits hi
@@ -714,14 +654,6 @@ lemma ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
 end LabelUnion
 
 section HighTree
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
 
 lemma high_force (hn : Exponential n N) (hk : Exponential k q)
     {b : Prop} (g : Force k j x y b) :
@@ -746,7 +678,7 @@ noncomputable def highPart (N n : V) (P : V → V → V) (j y : V) :=
   P (n+j) (0+N*y)
 
 lemma high_average (hn : Exponential n N) (hk : Exponential k q)
-    (tree : Estimates A (n+k) (N*q) D W P) :
+    (tree : Estimates A (n + k) (N * q) D W P) :
     AverageTree q D (asTree hk W (highPart N n P)) := by
   let f := asTree hk W (highPart N n P)
   have step (z : V) (hz : 0 < z) (lt : z < q) :
@@ -770,7 +702,7 @@ lemma high_average (hn : Exponential n N) (hk : Exponential k q)
         f (2*z)+f (2*z+1) ≤ 2*f z+2*D)
 
 lemma high_compare (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
-    (tree : Estimates A (n+k) (N*q) D W P) (hr : SuffixOnly (n+k) (N*q) P) :
+    (tree : Estimates A (n + k) (N * q) D W P) (hr : SuffixOnly (n + k) (N * q) P) :
     ¬ Apart (k*(q*D)) (q*(W*P (n+k) 0)) (W*total q (fun i => P n (0+N*i))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := tree.bounded
@@ -799,21 +731,11 @@ end HighTree
 
 section ProjectionDensity
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {G₀ : V → V → V → V}
-
 noncomputable def densityLoss (q H : V) := unionLoss q H + q
 
 lemma section_price (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
-    (tree : Estimates A (n+k) (N*q) D W P) (hr : SuffixOnly (n+k) (N*q) P)
-    (pw : 0 < W) (prec : k*K ≤ W) :
+    (tree : Estimates A (n + k) (N * q) D W P) (hr : SuffixOnly (n + k) (N * q) P)
+    (pw : 0 < W) (prec : k * K ≤ W) :
     K*(q*P (n+k) 0) ≤ K*total q (fun i => P n (0+N*i)) + q*D := by
   have a := high_compare hn hk lq tree hr
   apply root_precision pw prec
@@ -823,11 +745,11 @@ lemma section_price (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
 lemma one_block_density (hn : Exponential n N) (hk : Exponential k q)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
     (mix : PairMix n N K H q c Z₀) (dz : Graph₃ Z₀)
-    (pD : 0 < D) (pw : 0 < W) (prec : (n+k)*K ≤ W)
-    (fam : TestSupply n N (c*(q*q)) D W)
-    (dA : Relativized.level.DefinablePred A) (tree : Estimates A (n+k) (N*q) D W P)
-    (hr : SuffixOnly (n+k) (N*q) P)
-    (bound : ImageBound (fun i y => A (y+N*i)) Z₀ n N D W q c t) :
+    (pD : 0 < D) (pw : 0 < W) (prec : (n + k) * K ≤ W)
+    (fam : TestSupply n N (c * (q * q)) D W)
+    (dA : Relativized.level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
+    (hr : SuffixOnly (n + k) (N * q) P)
+    (bound : ImageBound (fun i y => A (y + N * i)) Z₀ n N D W q c t) :
     K*D*(q*P (n+k) 0) ≤ K*D*t + K*(q*q)*t^2 + densityLoss q H*D^2 := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have dX : Relativized.level.DefinableRel (fun i y => A (y+N*i)) := by definability
@@ -842,7 +764,7 @@ lemma one_block_density (hn : Exponential n N) (hk : Exponential k q)
   unfold densityLoss
   exact le_of_balance (add_le_add u low) (by grind only)
 
-variable {F : WordField b} {Y₀ : V → V → V → V} {hm : Exponential (2*l) N}
+variable {F : WordField b} {Y₀ : V → V → V → V} {hm : Exponential (2 * l) N}
 
 def ProjectBound (F : WordField b) (Y : V → V → V → V) (s l N q D W t : V)
     (A : V → Prop) : Prop :=
@@ -867,16 +789,6 @@ end ProjectionDensity
 
 section DensityBudget
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
-
-variable {Z₀ : V → V → V → V}
-
-variable {G₀ : V → V → V → V}
-
 structure DensityBudget (K H q M Z : V) : Prop where
   pk : 0 < K
   pm : 0 < M
@@ -884,7 +796,7 @@ structure DensityBudget (K H q M Z : V) : Prop where
   quadratic : 8*Z*(q*q) ≤ M^2
   linear : 2*Z*densityLoss q H ≤ K
 
-lemma DensityBudget.quadratic_fee (h : DensityBudget K H q M Z) (ht : M*t ≤ 2*D) :
+lemma DensityBudget.quadratic_fee (h : DensityBudget K H q M Z) (ht : M * t ≤ 2 * D) :
     2*Z*(K*(q*q)*t^2) ≤ K*D^2 := by
   have top := times_le ht ht
   have low : 8*Z*(q*q)*(t*t) ≤ M^2*(t*t) := Arithmetic.mul_le_mul_right h.quadratic
@@ -896,9 +808,9 @@ lemma DensityBudget.quadratic_fee (h : DensityBudget K H q M Z) (ht : M*t ≤ 2*
   apply (mul_le_mul_iff_right₀ pos).mp
   exact le_of_balance e (by grind only)
 
-lemma DensityBudget.simplify (h : DensityBudget K H q M Z) (pd : 0 < D) (de : D = Z*E)
-    (ht : M*t ≤ 2*D)
-    (raw : K*D*x ≤ K*D*t + K*(q*q)*t^2 + densityLoss q H*D^2) :
+lemma DensityBudget.simplify (h : DensityBudget K H q M Z) (pd : 0 < D) (de : D = Z * E)
+    (ht : M * t ≤ 2 * D)
+    (raw : K * D * x ≤ K * D * t + K * (q * q) * t ^ 2 + densityLoss q H * D ^ 2) :
     x ≤ t+E := by
   have a := h.quadratic_fee ht
   have b : 2*Z*densityLoss q H*D^2 ≤ K*D^2 := Arithmetic.mul_le_mul_right h.linear
@@ -915,12 +827,12 @@ lemma DensityBudget.simplify (h : DensityBudget K H q M Z) (pd : 0 < D) (de : D 
 lemma density_inequality (hn : Exponential n N) (hk : Exponential k q)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
     (mix : PairMix n N K H q c Z₀) (dz : Graph₃ Z₀)
-    (pD : 0 < D) (pw : 0 < W) (prec : (n+k)*K ≤ W)
-    (fam : TestSupply n N (c*(q*q)) D W)
-    (dA : Relativized.level.DefinablePred A) (tree : Estimates A (n+k) (N*q) D W P)
-    (hr : SuffixOnly (n+k) (N*q) P)
-    (bound : ImageBound (fun i y => A (y+N*i)) Z₀ n N D W q c t)
-    (budget : DensityBudget K H q M Z) (de : D = Z*E) (ht : M*t ≤ 2*D) :
+    (pD : 0 < D) (pw : 0 < W) (prec : (n + k) * K ≤ W)
+    (fam : TestSupply n N (c * (q * q)) D W)
+    (dA : Relativized.level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
+    (hr : SuffixOnly (n + k) (N * q) P)
+    (bound : ImageBound (fun i y => A (y + N * i)) Z₀ n N D W q c t)
+    (budget : DensityBudget K H q M Z) (de : D = Z * E) (ht : M * t ≤ 2 * D) :
     q*P (n+k) 0 ≤ t+E :=
   budget.simplify pD de ht
     (one_block_density hn hk lq lc pc many mix dz pD pw prec fam dA tree hr bound)
@@ -928,12 +840,6 @@ lemma density_inequality (hn : Exponential n N) (hk : Exponential k q)
 end DensityBudget
 
 section CommonTrees
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
-variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
-variable {A C : V → Prop} {X Y : V → V → Prop}
 
 lemma Estimates.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
     (tree : Estimates A n N D W P) : Estimates A k K D W P := by
@@ -973,7 +879,8 @@ lemma apart_scale (a : V) (h : ¬ Apart d x y) : ¬ Apart (a*d) (a*x) (a*y) := b
   have up : y ≤ x+d := le_of_not_gt (fun bad => h (.inr bad))
   unfold Apart
   rw [← mul_add,← mul_add]
-  exact fun bad => bad.elim (Arithmetic.mul_le_mul_left lo).not_gt (Arithmetic.mul_le_mul_left up).not_gt
+  exact fun bad => bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
+    (Arithmetic.mul_le_mul_left up).not_gt
 
 lemma Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
     Estimates A n N (a*D) W (fun j y => a*P j y) := by
@@ -1001,21 +908,31 @@ lemma TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c (
 
 end CommonTrees
 
-section ProjectedImage
+end
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+section
 
 variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
+
+variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
+
 variable {f g : V → V} {A C : V → Prop}
 
 variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
+
+variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
+
 variable {F : WordField b} {C₀ : V → V}
 
 variable {α β : V}
 
 variable {Z E ω Θ : V} {P Q : V → V → V}
+
+variable {h₀ : V}
+
+variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
+
+section ProjectedImage
 
 noncomputable def cubeBits (l u t : V) := 2*(l-u*t)
 
@@ -1047,10 +964,10 @@ lemma projected_defined (t α : V) (dA : Relativized.level.DefinablePred A) :
   unfold Projected
   definability
 
-lemma project_bound (ht : t < J) (hq : Exponential (2*u) q)
-    (sh : ShiftFamily (l-u*(t+1)) (stageSize N u (t+1)) U)
+lemma project_bound (ht : t < J) (hq : Exponential (2 * u) q)
+    (sh : ShiftFamily (l - u * (t + 1)) (stageSize N u (t + 1)) U)
     (paths : WordPaths (R.stages.size (succ_le_iff_lt.mpr ht)) s U Y)
-    (bound : ∀ β < D*D, UpperImage F W N l u s D E ω (t+1) β A a) (α : V) :
+    (bound : ∀ β < D * D, UpperImage F W N l u s D E ω (t + 1) β A a) (α : V) :
     ProjectBound F Y s (l-u*(t+1)) (stageSize N u (t+1)) q E ω a
       (Projected F W N u s D t α A) := by
   intro label hlabel
@@ -1066,22 +983,6 @@ end Projector
 end ProjectedImage
 
 section DensityStep
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
 
 structure DensityData (F : WordField b) (N l u J h D : V) (T : V → V → V)
     (W : V → V → V → V) (q K M Z B E ω : V) : Prop where
@@ -1113,11 +1014,11 @@ lemma local_precision (t : V) : cubeBits l u t*K ≤ ω :=
   (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_left (sub_le_self _ _))).trans R.prec
 
 lemma density_step (ht : t < J) (dA : Relativized.level.DefinablePred A)
-    (tree : Estimates (Projected F W N u (256*h) D t α A)
+    (tree : Estimates (Projected F W N u (256 * h) D t α A)
       (cubeBits l u t) (stageSize N u t) B ω P)
     (suf : SuffixOnly (cubeBits l u t) (stageSize N u t) P)
-    (bound : ∀ β < D*D, UpperImage F W N l u (256*h) D B ω (t+1) β A a)
-    (low : M*a ≤ 2*B) :
+    (bound : ∀ β < D * D, UpperImage F W N l u (256 * h) D B ω (t + 1) β A a)
+    (low : M * a ≤ 2 * B) :
     q*P (cubeBits l u t) 0 ≤ a+E := by
   have st := R.proj.stages
   have next := succ_le_iff_lt.mpr ht
@@ -1142,30 +1043,13 @@ end DensityStep
 
 section IntervalSplit
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 noncomputable def partStart (w k i : V) := min (k*i) w
 noncomputable def partWidth (w k i : V) := partStart w k (i+1) - partStart w k i
 
 lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by definability
+  have d : Relativized.level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
+    definability
   refine ⟨⟨&w,fun _ => min_le_right _ _⟩,d.of_iff ?_⟩
   intro v
   rcases le_or_gt (k*v 1) w with l|l
@@ -1182,7 +1066,7 @@ lemma part_end (w k i : V) :
     min_le_min (Arithmetic.mul_le_mul_left le_self_add) le_rfl
   exact (add_comm _ _).trans (sub_add_self_of_le e)
 
-lemma part_fit (hw : a+w ≤ p) (k i : V) :
+lemma part_fit (hw : a + w ≤ p) (k i : V) :
     a+partStart w k i + partWidth w k i ≤ p := by
   rw [add_assoc,part_end]
   exact (add_le_add_right (min_le_right _ _) a).trans hw
@@ -1196,12 +1080,12 @@ lemma part_small (w k i : V) : partWidth w k i ≤ k := by
   · rw [min_eq_right e]
     exact (min_le_right _ _).trans le_self_add
 
-lemma parts_sum (hw : w ≤ k*q) : Sums q (partWidth w k) w := by
+lemma parts_sum (hw : w ≤ k * q) : Sums q (partWidth w k) w := by
   refine ⟨partStart w k,⟨inferInstance,inferInstance,?_,fun i _ => (part_end w k i).symm⟩,
     min_eq_right hw⟩
   simp [partStart]
 
-lemma parts_cover (pk : 0 < k) (hw : w ≤ k*q) (low : a ≤ y) (high : y < a+w) :
+lemma parts_cover (pk : 0 < k) (hw : w ≤ k * q) (low : a ≤ y) (high : y < a + w) :
     ∃ i < q, a+partStart w k i ≤ y ∧ y < a+partStart w k i+partWidth w k i := by
   have e : a+(y-a) = y := (add_comm _ _).trans (sub_add_self_of_le low)
   have cut := (add_lt_add_iff_left a).mp (e.trans_lt high)
@@ -1213,24 +1097,6 @@ lemma parts_cover (pk : 0 < k) (hw : w ≤ k*q) (low : a ≤ y) (high : y < a+w)
 end IntervalSplit
 
 section IntervalBook
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
 
 structure Compression (m p : V) (f : V → V) : Prop where
   graph : Graph₁ f
@@ -1250,7 +1116,7 @@ lemma Compression.pre (cf : Compression m p f) (a w : V) :
 
 noncomputable def bookSize (J D p : V) := (J+D*D+p+1)^4
 
-lemma book_fit (ht : t ≤ J) (hα : α < D*D) (hp : a+w ≤ p) :
+lemma book_fit (ht : t ≤ J) (hα : α < D * D) (hp : a + w ≤ p) :
     claimWord t α a w < bookSize J D p := by
   apply claim_fits
   · exact lt_succ_iff_le.mpr (ht.trans (le_self_add.trans le_self_add))
@@ -1268,7 +1134,7 @@ def IntervalBook (F : WordField b) (W : V → V → V → V) (N l u s D J m p B 
   FamilyTree (BookEvent F W N u s D m f) (2*l) N (bookSize J D p) B ω G
 
 lemma Projector.book (R : Projector F N l u J s D T W) (cf : Compression m p f)
-    (fam : TestSupply (2*l) N (bookSize J D p) B ω) :
+    (fam : TestSupply (2 * l) N (bookSize J D p) B ω) :
     ∃ G, IntervalBook F W N l u s D J m p B ω f G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := projection_defined F N u s D R.trace.graph
@@ -1279,7 +1145,7 @@ lemma Projector.book (R : Projector F N l u J s D T W) (cf : Compression m p f)
   definability
 
 lemma IntervalBook.read (book : IntervalBook F W N l u s D J m p B ω f G)
-    (st : CubeStages N l u J) (ht : t ≤ J) (hα : α < D*D) (hp : a+w ≤ p) :
+    (st : CubeStages N l u J) (ht : t ≤ J) (hα : α < D * D) (hp : a + w ≤ p) :
     Estimates (Projected F W N u s D t α (PreInterval f m a w))
       (cubeBits l u t) (stageSize N u t) B ω (G (claimWord t α a w)) ∧
     SuffixOnly (cubeBits l u t) (stageSize N u t) (G (claimWord t α a w)) := by
@@ -1297,27 +1163,9 @@ end IntervalBook
 
 section IntervalUnion
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 lemma short_union_root (hn : Exponential n N) (lq : Brief q)
-    (pw : 0 < ω) (prec : n*K ≤ ω) (pk : 0 < K)
-    (de : B = Z*E) (price : (1+q)*Z ≤ K)
+    (pw : 0 < ω) (prec : n * K ≤ ω) (pk : 0 < K)
+    (de : B = Z * E) (price : (1 + q) * Z ≤ K)
     {X : V → V → Prop} (dx : Relativized.level.DefinableRel X)
     (tree : Estimates A n N B ω P) (trees : FamilyTree X n N q B ω G)
     (cover : ∀ y < N, A y → ∃ i < q, X i y) :
@@ -1352,7 +1200,7 @@ def PartEvent (F : WordField b) (W : V → V → V → V) (N u s D t α m : V)
 noncomputable def partColumn (G : V → V → V → V) (t α a w k i : V) :=
   G (claimWord t α (a+partStart w k i) (partWidth w k i))
 
-lemma interval_cover (pk : 0 < k) (hw : w ≤ k*q)
+lemma interval_cover (pk : 0 < k) (hw : w ≤ k * q)
     (g : Projected F W N u s D t α (PreInterval f m a w) y) :
     ∃ i < q, PartEvent F W N u s D t α m f a w k i y := by
   obtain ⟨x,hx,⟨xm,lo,hi⟩,px⟩ := g
@@ -1369,7 +1217,7 @@ lemma Projector.parts_defined (R : Projector F N l u J s D T W) (cf : Compressio
   definability
 
 lemma IntervalBook.parts (book : IntervalBook F W N l u s D J m p B ω f G)
-    (st : CubeStages N l u J) (ht : t ≤ J) (hα : α < D*D) (hp : a+w ≤ p) (k q : V) :
+    (st : CubeStages N l u J) (ht : t ≤ J) (hα : α < D * D) (hp : a + w ≤ p) (k q : V) :
     FamilyTree (PartEvent F W N u s D t α m f a w k) (cubeBits l u t) (stageSize N u t) q B ω
       (partColumn G t α a w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1383,24 +1231,6 @@ end IntervalUnion
 
 section IntervalPrices
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 noncomputable def intervalError (J t E : V) := (2*(J-t)+1)*E
 
 lemma error_next (ht : t < J) (E : V) :
@@ -1410,18 +1240,18 @@ lemma error_next (ht : t < J) (E : V) :
   rw [eq]
   grind only
 
-lemma error_fits (room : M*(2*J+1) ≤ Z) (de : B = Z*E) (t : V) :
+lemma error_fits (room : M * (2 * J + 1) ≤ Z) (de : B = Z * E) (t : V) :
     M*intervalError J t E ≤ B := by
   rw [intervalError,← mul_assoc,de]
   have e : 2*(J-t)+1 ≤ 2*J+1 :=
     add_le_add_left (Arithmetic.mul_le_mul_left (sub_le_self J t)) _
   exact Arithmetic.mul_le_mul_right ((Arithmetic.mul_le_mul_left e).trans room)
 
-lemma root_floor (pN : 0 < N) (h : N*x ≤ B*w+N*E) : x ≤ B*w/N+E := by
+lemma root_floor (pN : 0 < N) (h : N * x ≤ B * w + N * E) : x ≤ B*w/N+E := by
   have e := div_monotone h N
   rwa [div_mul_right _ pN,div_add_mul_self' _ _ pN] at e
 
-lemma threshold_fits (pN : 0 < N) (low : M*w ≤ N) (fee : M*E ≤ B) :
+lemma threshold_fits (pN : 0 < N) (low : M * w ≤ N) (fee : M * E ≤ B) :
     M*(B*w/N+E) ≤ 2*B := by
   rw [mul_add,two_mul]
   apply add_le_add _ fee
@@ -1433,10 +1263,10 @@ lemma threshold_fits (pN : 0 < N) (low : M*w ≤ N) (fee : M*E ≤ B) :
     _ ≤ B*N := Arithmetic.mul_le_mul_left low
     _ = _ := mul_comm _ _
 
-lemma add_child_prices (ht : t < J) (hw : w ≤ k*q)
+lemma add_child_prices (ht : t < J) (hw : w ≤ k * q)
     (run : Sums q g r)
-    (root : x ≤ r+E)
-    (child : ∀ i < q, q*g i ≤ B*partWidth w k i / N + intervalError J (t+1) E + E) :
+    (root : x ≤ r + E)
+    (child : ∀ i < q, q * g i ≤ B * partWidth w k i / N + intervalError J (t + 1) E + E) :
     N*q*x ≤ B*w+N*q*intervalError J t E := by
   have h := ((parts_sum hw).scale B).add
     (sum_constant q (N*(intervalError J (t+1) E + E)))
@@ -1471,24 +1301,6 @@ end IntervalPrices
 
 section IntervalFrame
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 structure IntervalFrame (F : WordField b) (N l u J h D : V) (T : V → V → V)
     (W : V → V → V → V) (q K M Z B E ω m p : V) (f : V → V)
     (G : V → V → V → V) : Prop where
@@ -1505,8 +1317,8 @@ lemma Compression.single (cf : Compression m p f) (hw : w ≤ 1)
     le_antisymm (lt_succ_iff_le.mp (hv.2.2.trans_le (add_le_add_right hw a))) hv.2.1
   exact cf.inj x hx.1 y hy.1 ((eq x hx).trans (eq y hy).symm)
 
-lemma root_allowance (pos : 0 < K) (pz : Z ≤ K) (eq : B = Z*E)
-    (h : K*x ≤ K*y+N*B) : x ≤ y+N*E := by
+lemma root_allowance (pos : 0 < K) (pz : Z ≤ K) (eq : B = Z * E)
+    (h : K * x ≤ K * y + N * B) : x ≤ y+N*E := by
   apply (mul_le_mul_iff_right₀ pos).mp
   rw [mul_add,mul_left_comm K N]
   apply h.trans
@@ -1571,24 +1383,6 @@ end IntervalFrame
 
 section IntervalChild
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 namespace IntervalFrame
 
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
@@ -1607,7 +1401,7 @@ lemma cube_multiple (ht : t ≤ J) : M*(stageSize N u t/M) = stageSize N u t := 
     (h.range_pow2.dvd_of_le (st.size ht).range_pow2
       (h.monotone_le (st.size ht) (Arithmetic.mul_le_mul_left e)))
 
-lemma partition (ht : t < J) (hw : M*w ≤ stageSize N u t) :
+lemma partition (ht : t < J) (hw : M * w ≤ stageSize N u t) :
     ∃ k, M*k = stageSize N u (t+1) ∧ 0 < k ∧ w ≤ k*q := by
   have le := succ_le_iff_lt.mpr ht
   have eq := R.cube_multiple le
@@ -1622,7 +1416,7 @@ lemma partition (ht : t < J) (hw : M*w ≤ stageSize N u t) :
     exact hw
 
 lemma lower_upper (ht : t ≤ J) (ih : IntervalStatement G N l u J D p M B E t)
-    (hp : a+w ≤ p) (hw : M*w ≤ stageSize N u t) (hα : α < D*D) :
+    (hp : a + w ≤ p) (hw : M * w ≤ stageSize N u t) (hα : α < D * D) :
     UpperImage F W N l u (256*h) D B ω t α (PreInterval f m a w)
       (B*w/stageSize N u t + intervalError J t E) := by
   have st := R.data.proj.stages
@@ -1630,8 +1424,8 @@ lemma lower_upper (ht : t ≤ J) (ih : IntervalStatement G N l u J D p M B E t)
   have e := ih α hα a (le_self_add.trans hp) w (le_add_self.trans hp) hp hw
   exact ⟨_,r,root_floor (st.size ht).range_pos e⟩
 
-lemma child (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t+1))
-    (hα : α < D*D) (hp : a+w ≤ p) (hw : M*w ≤ stageSize N u (t+1)) :
+lemma child (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1))
+    (hα : α < D * D) (hp : a + w ≤ p) (hw : M * w ≤ stageSize N u (t + 1)) :
     q*bookRoot G l u t α a w ≤
       B*w/stageSize N u (t+1) + intervalError J (t+1) E + E := by
   have st := R.data.proj.stages
@@ -1648,30 +1442,12 @@ end IntervalChild
 
 section IntervalInduction
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 namespace IntervalFrame
 
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
 include R
 
-lemma advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t+1)) :
+lemma advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)) :
     IntervalStatement G N l u J D p M B E t := by
   intro α hα a _ w _ hp hw
   have st := R.data.proj.stages
@@ -1686,7 +1462,8 @@ lemma advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t+1)) :
   rw [st.ratio ht R.data.blocks]
   apply add_child_prices ht fit run root
   intro i _
-  exact R.child ht ih hα (part_fit hp k i) ((Arithmetic.mul_le_mul_left (part_small w k i)).trans_eq ek)
+  exact R.child ht ih hα (part_fit hp k i) ((Arithmetic.mul_le_mul_left
+    (part_small w k i)).trans_eq ek)
 
 lemma interval_induction (ht : t ≤ J) :
     IntervalStatement G N l u J D p M B E t := by
@@ -1718,24 +1495,6 @@ end IntervalInduction
 
 section IntervalConclusion
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {N l L b i j z y x u v a d k m n S K J r : V}
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
-variable {f g : V → V} {A C : V → Prop}
-
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2*r) M} {U : V → V → V} {Y : V → V → V → V}
-variable {F : WordField b} {C₀ : V → V}
-
-variable {α β : V}
-
-variable {Z E ω Θ : V} {P Q : V → V → V}
-
-variable {h₀ : V}
-
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
-
 namespace IntervalFrame
 
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
@@ -1751,7 +1510,7 @@ lemma start_image (α y : V) :
     exact ⟨y,hy,⟨ym,Arithmetic.zero_le _,by rw [zero_add]; exact R.inject.range _ ym⟩,
       (R.data.proj.identity hy _ _).mpr rfl⟩
 
-lemma conclusion (hm : m ≤ N) (hp : M*p ≤ N) :
+lemma conclusion (hm : m ≤ N) (hp : M * p ≤ N) :
     Z*m ≤ Z*p+N*(2*J+2) := by
   have st := R.data.proj.stages
   have zero : (0 : V) ≤ J := Arithmetic.zero_le J
@@ -1786,5 +1545,7 @@ lemma conclusion (hm : m ≤ N) (hp : M*p ≤ N) :
 end IntervalFrame
 
 end IntervalConclusion
+
+end
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof

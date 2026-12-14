@@ -17,6 +17,24 @@ namespace Arithmetic
 open scoped FFL.FirstOrder.Bounding
 open FFL.Entailment ProvabilityAbstraction Bootstrapping.Arithmetic
 
+/-- The full local reflection schema `𝗥𝗳𝗻 T`: local reflection for every sentence.
+- [Bek05, §2.1] -/
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullLocalReflection
+    (T : ArithmeticTheory) [T.Δ₁] : Set ArithmeticSentence :=
+  𝗥𝗳𝗻[fun _ ↦ True] T
+
+@[inherit_doc]
+notation "𝗥𝗳𝗻 " T:max => Theory.fullLocalReflection T
+
+/-- The full uniform reflection schema `𝗥𝗙𝗡 T`: uniform reflection for every formula.
+- [Bek05, §2.1] -/
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullUniformReflection
+    (T : ArithmeticTheory) [T.Δ₁] : Set ArithmeticSentence :=
+  𝗥𝗙𝗡[fun _ ↦ True] T
+
+@[inherit_doc]
+notation "𝗥𝗙𝗡 " T:max => Theory.fullUniformReflection T
+
 variable {T S : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ Γ' : Polarity} {s s' : ℕ}
 
 lemma provable_localReflectionOn_of_provable_iff {C C' : ArithmeticSentence → Prop} (hTS : T ⪯ S)
@@ -68,7 +86,7 @@ theorem union_con_weakerThan_union_localReflectionOn {C : ArithmeticSentence →
 
 omit [𝗜𝚺₁ ⪯ T] in
 lemma union_localReflectionOn_weakerThan_union_localReflection (C : ArithmeticSentence → Prop) :
-    T ∪ 𝗥𝗳𝗻[C] T ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
+    T ∪ 𝗥𝗳𝗻[C] T ⪯ T ∪ 𝗥𝗳𝗻 T :=
   WeakerThan.ofSubset <| Set.union_subset_union_right T <|
     T.standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
 

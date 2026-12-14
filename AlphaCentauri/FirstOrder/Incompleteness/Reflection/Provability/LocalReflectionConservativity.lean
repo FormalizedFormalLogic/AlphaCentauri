@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.FiniteLocalReflection
 public import Foundation.FirstOrder.Incompleteness.Reflection.IteratedConsistency
 public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
@@ -71,10 +72,10 @@ theorem provable_iterCon_of_provable_localReflection_instances {n : ℕ}
       ⨀ by_axm (Set.mem_union_right _ rfl)
   exact (weakerThan_iterCon (m + 1)).pbl (by cl_prover [h₁, h₂] : T ⊢ ∼𝔅^[m + 1] ⊥ 🡒 π) ⨀ h₃
 
-lemma iterCon_weakerThan_localReflection (n : ℕ) : T.iterCon n ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
-  have : 𝗜𝚺₁ ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
+lemma iterCon_weakerThan_localReflection (n : ℕ) : T.iterCon n ⪯ T ∪ 𝗥𝗳𝗻 T := by
+  have : 𝗜𝚺₁ ⪯ T ∪ 𝗥𝗳𝗻 T :=
     (inferInstance : 𝗜𝚺₁ ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left)
-  have hU : T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
+  have hU : T ∪ 𝗥𝗳𝗻 T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
     rintro _ ⟨σ, -, rfl⟩
     exact by_axm (Set.mem_union_right _ ⟨σ, trivial, rfl⟩)
   induction n with
@@ -87,10 +88,10 @@ lemma iterCon_weakerThan_localReflection (n : ℕ) : T.iterCon n ⪯ T ∪ 𝗥�
         (WeakerThan.pbl (provable_iterCon_iff_not_iterate_standardProvability_bot n))
         ⨀ provable_neg_iterate_standardProvability_bot hU (n + 1)
 
-/-- `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T` and `⋃ₙ Tₙ` prove the same `𝚷ᴬ₁` sentences.
+/-- `T ∪ 𝗥𝗳𝗻 T` and `⋃ₙ Tₙ` prove the same `𝚷ᴬ₁` sentences.
 - [AB05, Theorem 30] -/
 theorem provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
-    T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T ⊢ π ↔ ∃ n, T.iterCon n ⊢ π := by
+    T ∪ 𝗥𝗳𝗻 T ⊢ π ↔ ∃ n, T.iterCon n ⊢ π := by
   constructor
   · intro h
     obtain ⟨⟨s, hs⟩, hsπ⟩ := Theory.compact_add_right h
@@ -129,11 +130,11 @@ lemma union_range_iterCon_consistent_equiv_Conω :
         ⨀ by_axm (Set.mem_union_right _ ⟨n, rfl⟩)
 
 /-- For a `𝚺ᴬ₁`-sound `T`, the extension of `T` by all iterated consistency statements
-`Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T`.
+`Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻 T`.
 - [Lin97, §4.1, Theorem 4(a)] -/
 theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
-    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
-  have h₁ : T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪯ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T := by
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻 T := by
+  have h₁ : T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪯ T ∪ 𝗥𝗳𝗻 T := by
     apply WeakerThan.ofAxm!
     rintro φ (hφ | ⟨n, rfl⟩)
     · exact by_axm (Set.mem_union_left _ hφ)

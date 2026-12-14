@@ -3,8 +3,11 @@
 #set page(width: auto, height: auto, margin: 24pt)
 
 #let Con(T) = $sans("Con")(#T)$
-#let RFN(Γ, T) = $sans("RFN")_#Γ (#T)$
-#let Rfn(Γ, T) = $sans("Rfn")_#Γ (#T)$
+// A reflection schema, with its class as a subscript unless it is the full schema `𝗥𝗳𝗻 T`.
+#let reflection(name) = (..args) => {
+  let (..Γ, T) = args.pos()
+  if Γ.len() == 0 { $sans(#name)(#T)$ } else { $sans(#name)_#Γ.first() (#T)$ }
+}
 // The theory `𝗜𝚺₀` with the scheme `name` for the class `Γ` with index `n`, `𝗣𝗛𝗣 𝚺 0`.
 #let ISigma0Scheme(name) = (Γ, n) => $Theory(I)Σ_0 + #math.attach(Γ, b: n)"-"Theory(#name)$
 
@@ -21,9 +24,8 @@
     names: (
       "Con": T => Con(T),
       "Incon": T => $not#Con(T)$,
-      "𝗥𝗙𝗡": RFN,
-      "𝗥𝗳𝗻": Rfn,
-      "ω": $omega$,
+      "𝗥𝗙𝗡": reflection("RFN"),
+      "𝗥𝗳𝗻": reflection("Rfn"),
       "expAxiom": $sans("Exp")$,
       "LeastNumberScheme": Γ => $Theory(L)#Γ$,
       "BoundedUniversal": n => $Theory(U)_#n$,

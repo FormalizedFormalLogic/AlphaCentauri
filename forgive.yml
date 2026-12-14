@@ -59,6 +59,9 @@ declaration:
   FFL.FirstOrder.Arithmetic.IOpen_strictlyWeakerThan_ISigma0:
     forgive:
       - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
+  FFL.FirstOrder.Arithmetic.IOpen_strictlyWeakerThan_IE1:
+    forgive:
+      - FFL.FirstOrder.Arithmetic.exists_models_IOpen_embedding_of_models_ZRing
   HahnSeries.isRealClosed_lex:
     forgive:
       - HahnSeries.isRealClosed_lex

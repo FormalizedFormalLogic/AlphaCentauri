@@ -1,6 +1,8 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.FermatLastTheorem.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.FermatLastTheorem.IOpenUnprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.LeastNumber.RingOfDifferences
 public import AlphaCentauri.ToMathlib.NumberTheory.FLT.Three
 /-!
@@ -30,5 +32,10 @@ theorem provable_fermatLastTheorem_three_IE1 : 𝗜𝗘₁ ⊢ fermatLastTheorem
   intro a b c h
   have e : of a ^ 3 + of b ^ 3 = of c ^ 3 := by simpa [map_add (of : V →+* _)] using congrArg of h
   simpa [map_eq_zero_iff _ of_injective] using FermatThree.flt3_of_leastNumberPrinciple hL _ _ _ e
+
+@[zoo]
+theorem IOpen_strictlyWeakerThan_IE1 : 𝗜𝗢𝗽𝗲𝗻 ⪱ 𝗜𝗘₁ :=
+  Entailment.StrictlyWeakerThan.of_unprovable_provable
+    (not_provable_fermatLastTheorem_IOpen le_rfl) provable_fermatLastTheorem_three_IE1
 
 end FFL.FirstOrder.Arithmetic

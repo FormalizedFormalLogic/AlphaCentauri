@@ -128,7 +128,7 @@ theorem ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerTha
     exact EA.Bootstrapping.provable_substNumerals_of_provable_imp himp hv
 
 @[zoo]
-instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_Pi2 :
+instance :
     𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
   ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le one_le_two
 

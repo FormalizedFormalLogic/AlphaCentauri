@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.Schemata
 import AlphaCentauri.OpenProblem
 /-! # Induction for bounded existential formulas
@@ -49,6 +50,38 @@ inductive IsBoundedUniversal : ℕ → {n : ℕ} → ArithmeticSemiformula ξ n 
 
 end
 
+mutual
+
+lemma IsBoundedExistential.succ {k n : ℕ} {φ : ArithmeticSemiformula ξ n} :
+    IsBoundedExistential k φ → IsBoundedExistential (k + 1) φ
+  | .of_open h => .of_open h
+  | .of_boundedUniversal h => .of_boundedUniversal h.succ
+  | .bexsLT t h => .bexsLT t h.succ
+
+lemma IsBoundedUniversal.succ {k n : ℕ} {φ : ArithmeticSemiformula ξ n} :
+    IsBoundedUniversal k φ → IsBoundedUniversal (k + 1) φ
+  | .of_open h => .of_open h
+  | .of_boundedExistential h => .of_boundedExistential h.succ
+  | .ballLT t h => .ballLT t h.succ
+
+end
+
+mutual
+
+lemma IsBoundedExistential.hierarchy {k n : ℕ} {φ : ArithmeticSemiformula ξ n} :
+    IsBoundedExistential k φ → ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ
+  | .of_open h => .of_open h
+  | .of_boundedUniversal h => h.hierarchy
+  | .bexsLT _ h => by simpa using h.hierarchy
+
+lemma IsBoundedUniversal.hierarchy {k n : ℕ} {φ : ArithmeticSemiformula ξ n} :
+    IsBoundedUniversal k φ → ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ
+  | .of_open h => .of_open h
+  | .of_boundedExistential h => h.hierarchy
+  | .ballLT _ h => by simpa using h.hierarchy
+
+end
+
 /-- Induction for `IsBoundedExistential k` formulas over `𝗣𝗔⁻`.
 - [Wil85]
 - [Smi93, Definition 2.2] -/
@@ -64,6 +97,25 @@ notation "𝗜𝗘₂" => IE 2
 instance (k : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ IE k :=
   Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻)
     (Entailment.WeakerThan.ofSubset Set.subset_union_left)
+
+lemma IOpen_subset_IE (k : ℕ) : 𝗜𝗢𝗽𝗲𝗻 ⊆ IE k :=
+  Set.union_subset_union_right _ (InductionScheme_subset .of_open)
+
+lemma IE_subset_IE_succ (k : ℕ) : IE k ⊆ IE (k + 1) :=
+  Set.union_subset_union_right _ (InductionScheme_subset IsBoundedExistential.succ)
+
+lemma IE_subset_ISigma0 (k : ℕ) : IE k ⊆ 𝗜𝚺₀ := by
+  rw [ISigmaZero_eq_IBroadSigmaZero]
+  exact Set.union_subset_union_right _ (InductionScheme_subset IsBoundedExistential.hierarchy)
+
+@[zoo]
+instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝗘₁ := Entailment.WeakerThan.ofSubset (IOpen_subset_IE 1)
+
+@[zoo]
+instance : 𝗜𝗘₁ ⪯ 𝗜𝗘₂ := Entailment.WeakerThan.ofSubset (IE_subset_IE_succ 1)
+
+@[zoo]
+instance : 𝗜𝗘₂ ⪯ 𝗜𝚺₀ := Entailment.WeakerThan.ofSubset (IE_subset_ISigma0 2)
 
 section
 

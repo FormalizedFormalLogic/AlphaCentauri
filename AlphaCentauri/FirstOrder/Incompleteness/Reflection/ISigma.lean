@@ -132,7 +132,7 @@ theorem ISigma_union_con_weakerThan_ISigma (hmn : m < n) : 𝗜𝚺 m ∪ (𝗜�
     · exact ISigma.provable_con_ISigma hmn
 
 @[zoo]
-instance ISigma0_union_con_weakerThan_ISigma1 : 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪯ 𝗜𝚺₁ :=
+instance : 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪯ 𝗜𝚺₁ :=
   ISigma_union_con_weakerThan_ISigma zero_lt_one
 
 /-- `𝗜𝚺₁` proves the consistency of `𝗤`.
@@ -247,8 +247,7 @@ theorem ISigma_union_localReflection_strictlyWeakerThan_Peano (n : ℕ) :
       (inferInstance : 𝗜𝚺 (n + 1) ⪯ 𝗣𝗔).trans h
 
 @[zoo]
-instance ISigma2_union_localReflection_strictlyWeakerThan_Peano :
-    𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) ⪱ 𝗣𝗔 :=
+instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) ⪱ 𝗣𝗔 :=
   ISigma_union_localReflection_strictlyWeakerThan_Peano 2
 
 /-- For `n ≤ k`, `𝗜𝚺 n` together with its local reflection principle for prenex `𝚷ᴬ_[k + 3]`
@@ -264,8 +263,7 @@ theorem ISigma_union_localReflectionOn_Pi_strictlyWeakerThan_ISigma (hn : n ≤ 
       (𝗜𝚺 n).standardProvability.localReflectionOn_mono fun _ _ ↦ trivial
 
 @[zoo]
-instance ISigma1_union_localReflectionOn_Pi4_strictlyWeakerThan_ISigma2 :
-    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪱ 𝗜𝚺 2 :=
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 4] 𝗜𝚺₁ ⪱ 𝗜𝚺 2 :=
   ISigma_union_localReflectionOn_Pi_strictlyWeakerThan_ISigma (n := 1) (k := 1) le_rfl
 
 /-- For `1 ≤ m < n`, `𝗜𝚺 m` together with its local reflection principle for `𝚺ᴬ₁` sentences is
@@ -309,8 +307,7 @@ instance ISigma2_strictlyWeakerThan_ISigma2_union_con : 𝗜𝚺 2 ⪱ 𝗜𝚺 
     (by_axm (Set.mem_union_right _ rfl))
 
 @[zoo]
-instance ISigma1_union_localReflection_weakerThan_ISigma2_union_localReflection :
-    𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
+instance : 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[fun _ ↦ True] 𝗜𝚺₁ ⪯ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[fun _ ↦ True] (𝗜𝚺 2) :=
   ISigma_union_localReflectionOn_weakerThan_of_le one_le_two one_le_two _
 
 end FFL.FirstOrder.Arithmetic

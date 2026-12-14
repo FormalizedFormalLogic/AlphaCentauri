@@ -27,11 +27,6 @@ variable {S h m q r d : V} {F : WordField p}
 def CoeffColumn (p w h x i a : V) : Prop :=
   ∀ j < h+1, slot w p a j = digit (i+w*(h-j)) x
 
-lemma column_formula (p w h : V) : Relativized.level.DefinableRel₃ (CoeffColumn p w h) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold CoeffColumn
-  definability
-
 theorem PolySpace.column (R : PolySpace p w K h) (gt : 1 < p) (x i : V) :
     ∃! a, a < K ∧ CoeffColumn p w h x i a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1278,9 +1273,6 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 
 variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
-lemma dual_bit (hb : b < 2) : 1-(1-b) = b := by
-  rcases binary_choice hb with e|e <;> simp [e]
-
 lemma reverse_axis (hb : b < 2) (hu : u < l) (e : u+1+i = l) :
     axis (2*l) b u = (1-b)+2*i := by
   have small := lt_succ_iff_le.mp (hb.trans_eq one_add_one_eq_two.symm)
@@ -1838,38 +1830,6 @@ variable {N l L b i j z y x u v a d k m n S K J r : V}
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2*l) N}
 variable {f g : V → V} {A C : V → Prop}
 
-theorem walk_mixing (hn : Exponential (2*l) N) (hl : 2 ≤ l)
-    (pw : Pow2 J) (power : Exponential J K) (hk : Brief K) :
-    let L := 256*J
-    ∃ (b : V) (F : WordField b) (T : V → V → V) (W : V → V → V → V) (d e σ ρ : V),
-      Exponential (4*L) b ∧ Brief b ∧ ShiftFamily l N T ∧ WordPaths hn L T W ∧
-      (∀ z, PermutationGraph N (fun y x => W z L x = y)) ∧
-      0 < d ∧ 0 < e ∧ 0 < σ ∧ 0 < ρ ∧ Brief d ∧ Brief e ∧ Brief σ ∧ Brief ρ ∧
-      walkPrecision (2*l) K ≤ e ∧ 2*l*K ≤ ρ ∧
-      ∀ c < b, ∀ i < c, ∀ j < c, i ≠ j →
-      ∀ A C : V → Prop, Relativized.level.DefinablePred A → Relativized.level.DefinablePred C →
-      ∃ r s G,
-        MeanTree (2*l) N (b*d) (fun y => e*d*b*truthBit (A y)) r ∧
-        MeanTree (2*l) N (b*d) (fun y => e*d*b*truthBit (C y)) s ∧
-        FamilyTree (fun z y => A (W (F.walkWord i z) L y) ∧ C (W (F.walkWord j z) L y))
-          (2*l) N (b*b) σ ρ G ∧
-        K*(e*d*b)^2*total (b*b) (fun z => G z (2*l) 0) ≤
-          σ*(b*b)*(K*r (2*l) 0*s (2*l) 0+(12+2*L)*(e*d*b)^2) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  obtain ⟨b,F,T,d,e,σ,ρ,hb,lb,sh,hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr,go⟩ :=
-    curve_mixing hn hl pw power hk
-  obtain ⟨W,paths⟩ := prescribed_walks hn sh hb
-  have := paths.graph.1
-  have := paths.graph.2
-  refine ⟨b,F,T,W,d,e,σ,ρ,hb,lb,sh,paths,fun z => paths.permutation sh z le_rfl,
-    hd,he,hσ,hρ,ld,le,lσ,lρ,ae,hr,?_⟩
-  intro c hc i hi j hj ne A C dA dC
-  exact go c hc i hi j hj ne _ _ A C (fun z y => A (W z (256*J) y))
-    (fun z y => C (W z (256*J) y))
-    (paths.test sh hb lb dA) (paths.test sh hb lb dC)
-    (fun _ hy => paths.count_zero _ _ hy) (fun _ hy => paths.count_zero _ _ hy)
-    (by definability) (by definability) (fun _ _ => rfl) (fun _ _ => rfl)
-
 end WalkMixing
 
 section ReduceLetter
@@ -2304,16 +2264,6 @@ variable {α β : V}
 def OneBlock (F : WordField b) (Y : V → V → V → V) (M s a x y : V) : Prop :=
   y < M ∧ Y (F.walkWord (x/M) a) s y = x%M
 
-lemma one_block_defined (F : WordField b) (d : Graph₃ Y) (M s : V) :
-    Relativized.level.DefinableRel₃ (OneBlock F Y M s) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := d.1
-  have := d.2
-  have := F.walk_word_defined.1
-  have := F.walk_word_defined.2
-  unfold OneBlock
-  definability
-
 theorem WordPaths.one_block (paths : WordPaths hm s U Y) (sh : ShiftFamily r M U)
     (F : WordField b) (a x : V) : ∃! y, OneBlock F Y M s a x y :=
   (paths.permutation sh (F.walkWord (x/M) a) le_rfl).forward _ (mod_lt x hm.range_pos)
@@ -2417,18 +2367,6 @@ theorem total (α : V) (hx : x < N) (ht : t ≤ J) :
   exact ⟨y,g,fun v h => e v (R.visible ht h) h⟩
 
 end Projector
-
-theorem shrinking_projections (F : WordField b) (hn : Exponential (2*l) N)
-    (fit : 2+u*J ≤ l) (hb : Exponential (4*s) b) (hD : Exponential (4*(s*J)) D) :
-    ∃ T W, Projector F N l u J s D T W ∧
-      Relativized.level.DefinableRel₄ (Projection F W N u s D) ∧
-      (∀ α, ∀ x < N, ∀ t ≤ J, ∃! y, Projection F W N u s D t α x y) ∧
-      (∀ α, ∀ x < N, ∀ y, Projection F W N u s D 0 α x y ↔ y = x) ∧
-      (∀ t < J, ∀ α, ∀ x < N, ∀ y, Projection F W N u s D (t+1) α x y →
-        y < stageSize N u (t+1)) := by
-  obtain ⟨T,W,R⟩ := build_projector F (show CubeStages N l u J from ⟨hn,fit⟩) hb hD
-  exact ⟨T,W,R,projection_defined F N u s D R.trace.graph,fun α _ hx _ ht => R.total α hx ht,
-    fun α _ hx y => R.identity hx α y,fun _ ht _ _ _ _ => R.visible (succ_le_iff_lt.mpr ht)⟩
 
 end ProjectionTotal
 

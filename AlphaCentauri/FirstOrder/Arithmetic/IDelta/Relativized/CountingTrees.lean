@@ -5,25 +5,30 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMessage
 
 Sums over families and counting trees over the language with one extra predicate. -/
 
-/-! ## Sums -/
-
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-set_option linter.unusedSectionVars false
-
 section
-variable {V : Type*} [ORingStructure V] [Oracle V]
+variable {V : Type*} [ORingStructure V] [Oracle V] {k : ℕ}
 
 abbrev Graph₁ (f : V → V) := FunctionGraph (k := 1) (fun v => f (v 0))
 abbrev Graph₂ (f : V → V → V) := FunctionGraph (k := 2) (fun v => f (v 0) (v 1))
 abbrev Graph₃ (f : V → V → V → V) := FunctionGraph (k := 3) (fun v => f (v 0) (v 1) (v 2))
+
+lemma iff_defined {A B : (Fin k → V) → Prop}
+    (da : Relativized.level.Definable A) (db : Relativized.level.Definable B) :
+    Relativized.level.Definable (fun v => A v ↔ B v) :=
+  ((FunctionGraph.implies da db).and (FunctionGraph.implies db da)).of_iff
+    (fun _ => iff_iff_implies_and_implies)
+
+attribute [aesop 1 (rule_sets := [Definability]) safe] iff_defined
+
 end
 
-section SumRules
-
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+
+section SumRules
 
 /-- A bounded-definable running sum up to the endpoint n. -/
 structure Running (n : V) (f u : V → V) : Prop where
@@ -36,6 +41,7 @@ def Sums (n : V) (f : V → V) (a : V) : Prop := ∃ u, Running n f u ∧ u n = 
 
 variable {n m a b : V} {f g u v : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 lemma Running.restrict (hu : Running n f u) (hm : m ≤ n) : Running m f u :=
   ⟨hu.bounded, hu.formula, hu.zero, fun i h => hu.next i (lt_of_lt_of_le h hm)⟩
 
@@ -48,7 +54,7 @@ lemma Sums.congr (ha : Sums n f a) (e : ∀ i < n, f i = g i) : Sums n g a := by
   exact ⟨u, ⟨hu.bounded, hu.formula, hu.zero,
     fun i hi => by rw [hu.next i hi, e i hi]⟩, endpt⟩
 
-theorem Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g i) :
+lemma Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g i) :
     a ≤ b := by
   obtain ⟨u, hu, rfl⟩ := ha
   obtain ⟨v, hv, rfl⟩ := hb
@@ -68,10 +74,11 @@ theorem Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g
     rw [hu.next i lt, hv.next i lt]
     exact (add_le_add_left (ih lt.le) (f i)).trans (add_le_add_right (le i lt) _)
 
-theorem Sums.unique (ha : Sums n f a) (hb : Sums n f b) : a = b :=
+lemma Sums.unique (ha : Sums n f a) (hb : Sums n f b) : a = b :=
   le_antisymm (ha.mono hb (fun _ _ => le_rfl)) (hb.mono ha (fun _ _ => le_rfl))
 
-theorem Sums.add (ha : Sums n f a) (hb : Sums n g b) :
+omit [V↓[lang] ⊧* scheme] in
+lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
     Sums n (fun i => f i + g i) (a + b) := by
   obtain ⟨u, hu, rfl⟩ := ha
   obtain ⟨v, hv, rfl⟩ := hb
@@ -86,7 +93,8 @@ theorem Sums.add (ha : Sums n f a) (hb : Sums n g b) :
   rw [hu.next i hi, hv.next i hi]
   ac_rfl
 
-theorem Sums.scale (ha : Sums n f a) (c : V) :
+omit [V↓[lang] ⊧* scheme] in
+lemma Sums.scale (ha : Sums n f a) (c : V) :
     Sums n (fun i => c * f i) (c * a) := by
   obtain ⟨u, hu, rfl⟩ := ha
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -96,19 +104,21 @@ theorem Sums.scale (ha : Sums n f a) (c : V) :
   exact ⟨fun i => c * u i, ⟨hd.1, hd.2, by simp [hu.zero],
     fun i hi => by rw [hu.next i hi, mul_add]⟩, rfl⟩
 
-theorem sum_constant (n c : V) : Sums n (fun _ => c) (n * c) := by
+omit [V↓[lang] ⊧* scheme] in
+lemma sum_constant (n c : V) : Sums n (fun _ => c) (n * c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have hd : Graph₁ (fun i => i * c) := by definability
   exact ⟨fun i => i * c, ⟨hd.1, hd.2, by simp, fun _ _ => by simp [add_mul]⟩, rfl⟩
 
-theorem sum_zero (n : V) : Sums n (fun _ => (0 : V)) 0 := by
+omit [V↓[lang] ⊧* scheme] in
+lemma sum_zero (n : V) : Sums n (fun _ => (0 : V)) 0 := by
   simpa using sum_constant n 0
 
-theorem Sums.bound (ha : Sums n f a) (h : ∀ i < n, f i ≤ b) : a ≤ n * b :=
+lemma Sums.bound (ha : Sums n f a) (h : ∀ i < n, f i ≤ b) : a ≤ n * b :=
   ha.mono (sum_constant n b) h
 
 /-- Split two consecutive intervals by the uniqueness of the shifted run. -/
-theorem sum_append (whole : Sums (n + m) f a) (left : Sums n f b)
+lemma sum_append (whole : Sums (n + m) f a) (left : Sums n f b)
     {c : V} (right : Sums m (fun i => f (n + i)) c) : a = b + c := by
   obtain ⟨u, hu, rfl⟩ := whole
   obtain ⟨v, hv, rfl⟩ := right
@@ -134,15 +144,14 @@ end SumRules
 
 section SumFamily
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a c : ℕ} {X m n : V}
 
 private def slice (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 2 :=
   “i v. !(Rew.shift ▹ φ) &0 i v”
 
+omit [V↓[lang] ⊧* scheme] in
 /-- One formula for the sums of all rows, with the row number as an input. -/
-theorem family_formula {F : V → V → V → Prop} [hF : Relativized.level.DefinableRel₃ F]
+lemma family_formula {F : V → V → V → Prop} [hF : Relativized.level.DefinableRel₃ F]
     (a c : ℕ) (X : V) :
     Relativized.level.DefinableRel₃ (fun t i y => PolySum (F t) a c X i y) := by
   obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 3),
@@ -159,7 +168,7 @@ theorem family_formula {F : V → V → V → Prop} [hF : Relativized.level.Defi
   intro v
   simp [ψ, eval_expose, eval_polyFormula, slice]
 
-theorem model_sum {F : V → V → Prop} [hF : Relativized.level.DefinableRel F]
+lemma model_sum {F : V → V → Prop} [hF : Relativized.level.DefinableRel F]
     (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a)
     (rows : Entries F n (X ^ (c + 1))) :
     CorrectSum F (PolySum F a c X) n (X ^ (c + 1)) := by
@@ -171,7 +180,8 @@ theorem model_sum {F : V → V → Prop} [hF : Relativized.level.DefinableRel F]
       by funext t v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
   exact poly_correct hφ e pos big hn rows
 
-private theorem realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
+omit [V↓[lang] ⊧* scheme] in
+private lemma realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
     [Relativized.level.DefinableRel₃ A] (small : ∀ t < m, ∀ i < n, f t i < L)
     (correct : ∀ t < m, CorrectSum (fun i y => f t i = y) (A t) n L) :
     ∃ U : V → V → V, Bounded₂ U ∧ Relativized.level.DefinableFunction₂ U ∧
@@ -202,7 +212,8 @@ private theorem realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
     · exact (h ht).elim
   have d : Graph₁ (fun i => decoder dec t i) := by definability
   have p := (correct t ht).1
-  refine ⟨⟨d.1, d.2, (p.total 0 (Arithmetic.zero_le _)).unique (good 0 (Arithmetic.zero_le _)) p.zero, ?_⟩,
+  refine ⟨⟨d.1, d.2, (p.total 0 (Arithmetic.zero_le _)).unique (good 0 (Arithmetic.zero_le _))
+    p.zero, ?_⟩,
     fun i hi => (correct t ht).2 _ hi _ (good i hi)⟩
   intro i hi
   have s := succ_le_iff_lt.mpr hi
@@ -210,7 +221,7 @@ private theorem realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
 
 /-- Totalize a whole table of sums. A model element indexes the rows.
 Only the number of columns is required to be short. -/
-theorem uniform_sums {f : V → V → V} [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
+lemma uniform_sums {f : V → V → V} [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
     (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a)
     (small : ∀ t < m, ∀ i < n, f t i < X ^ (c + 1)) :
     ∃ U : V → V → V, Bounded₂ U ∧ Relativized.level.DefinableFunction₂ U ∧
@@ -228,7 +239,7 @@ theorem uniform_sums {f : V → V → V} [Bounded₂ f] [Relativized.level.Defin
     exact ⟨f t i, ⟨small t ht i hi, rfl⟩, fun _ h => h.2.symm⟩
   exact realize (A := A) small correct
 
-theorem sum_exists {f : V → V} [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
+lemma sum_exists {f : V → V} [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
     (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a)
     (small : ∀ i < n, f i < X ^ (c + 1)) :
     ∃! y, Sums n f y := by
@@ -243,71 +254,31 @@ theorem sum_exists {f : V → V} [Bounded₁ f] [Relativized.level.DefinableFunc
 
 end SumFamily
 
-section Cauchy
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
-variable {a b c n : V} {f g : V → V}
-
-private theorem quadratic (hf : Sums n (fun i => (f i)^2) a)
-    (hg : Sums n (fun i => (g i)^2) b) (hfg : Sums n (fun i => f i * g i) c)
-    (s t : V) : 2 * s * t * c ≤ s^2 * a + t^2 * b := by
-  apply (hfg.scale (2 * s * t)).mono ((hf.scale (s^2)).add (hg.scale (t^2)))
-  intro i _
-  simpa only [mul_pow, mul_assoc, mul_comm, mul_left_comm] using
-    two_mul_le_add_sq (s * f i) (t * g i)
-
-private theorem cauchy_pos (h : 0 < a) (q : 2 * c * a * c ≤ c^2 * a + a^2 * b) :
-    c^2 ≤ a * b := by
-  have e : 2 * c * a * c = c^2 * a + c^2 * a := by
-    rw [← two_mul, sq]
-    ac_rfl
-  rw [e, add_le_add_iff_left, sq a, mul_assoc a a, mul_comm (c^2) a] at q
-  exact (mul_le_mul_iff_right₀ h).mp q
-
-/-- Finite Cauchy-Schwarz in any model of bounded induction. None of the
-indices or summands has been converted to a Lean natural number. -/
-theorem sum_cauchy (hf : Sums n (fun i => (f i)^2) a)
-    (hg : Sums n (fun i => (g i)^2) b) (hfg : Sums n (fun i => f i * g i) c) :
-    c^2 ≤ a * b := by
-  rcases (Arithmetic.zero_le a).eq_or_lt with ha | ha
-  · rcases (Arithmetic.zero_le b).eq_or_lt with hb | hb
-    · have h := quadratic hf hg hfg 1 1
-      simp only [← ha, ← hb, mul_zero, add_zero, mul_one, two_mul] at h
-      have hc : c = 0 := le_antisymm (le_self_add.trans h) (Arithmetic.zero_le _)
-      rw [hc, sq, zero_mul]
-      exact Arithmetic.zero_le _
-    · rw [mul_comm a b]
-      have hgf : Sums n (fun i => g i * f i) c := hfg.congr (fun _ _ => mul_comm _ _)
-      exact cauchy_pos hb (quadratic hg hf hgf c b)
-  · exact cauchy_pos ha (quadratic hf hg hfg c a)
-
-end Cauchy
-
 section Rectangle
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {a c : ℕ} {X m n u v : V} {f : V → V → V}
 
 def DoubleSum (m n : V) (f : V → V → V) (u : V) : Prop :=
   ∃ r : V → V, (∀ i < m, Sums n (f i) (r i)) ∧ Sums m r u
 
-theorem DoubleSum.unique (hu : DoubleSum m n f u) (hv : DoubleSum m n f v) : u = v := by
+lemma DoubleSum.unique (hu : DoubleSum m n f u) (hv : DoubleSum m n f v) : u = v := by
   obtain ⟨_, ru, su⟩ := hu
   obtain ⟨_, rv, sv⟩ := hv
   exact (su.congr (fun i hi => (ru i hi).unique (rv i hi))).unique sv
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma cutoff_step (h : (cutoff a (c + 1) : V) ≤ log X) : (cutoff a c : V) ≤ log X := by
   have hc : cutoff a c ≤ cutoff a (c + 1) := by simp only [cutoff]; omega
   exact le_trans (Nat.cast_le.mpr hc) h
 
-lemma short_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X)^a) :
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma short_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a) :
     n < X := by
   obtain ⟨_, _, _, hS, _, _, sz⟩ := sizes_exist pos
   exact lt_of_lt_of_le (sum_sizes big hn sz).1.room hS
 
-lemma subtotal_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X)^a)
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma subtotal_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a)
     {i y : V} (hi : i ≤ n) (hy : y ≤ i * X ^ (c + 1)) :
     y < X ^ (c + 1 + 1) := by
   rw [pow_succ, mul_comm]
@@ -316,8 +287,8 @@ lemma subtotal_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (
 
 variable [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
 
-theorem double_exists (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
-    (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
+lemma double_exists (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
+    (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (small : ∀ i < m, ∀ j < n, f i j < X ^ (c + 1)) :
     ∃! y, DoubleSum m n f y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -330,11 +301,10 @@ theorem double_exists (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
   have hd : DoubleSum m n f y := ⟨_, fun i hi => (h i hi).1.sums, hy⟩
   exact ⟨_, hd, fun _ e => e.unique hd⟩
 
-/-- The sums of column prefixes obey the outer row recurrence.
-Uniqueness of running sums then carries out bounded induction. -/
-theorem DoubleSum.swap (h : DoubleSum m n f u)
+/-- A double sum is unchanged by swapping rows and columns. -/
+lemma DoubleSum.swap (h : DoubleSum m n f u)
     (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
-    (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
+    (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (small : ∀ i < m, ∀ j < n, f i j < X ^ (c + 1)) :
     DoubleSum n m (fun j i => f i j) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -367,17 +337,16 @@ end Rectangle
 
 section Reindex
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a c : ℕ} {X m n u v k : V} {f g : V → V}
 
+omit [V↓[lang] ⊧* scheme] in
 /-- A single nonzero entry, possibly of weight zero. -/
-theorem sum_single (hk : k < n) (hz : ∀ i < n, i ≠ k → f i = 0) :
+lemma sum_single (hk : k < n) (hz : ∀ i < n, i ≠ k → f i = 0) :
     Sums n f (f k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i => if k < i then f k else 0
   have bd : Bounded₁ R := by
-    refine ⟨&(f k), ?_⟩
+    use &(f k)
     intro w
     by_cases h : k < w 0
     · simp [R, h]
@@ -406,7 +375,7 @@ instance masked_bounded : Bounded₂ (masked P f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun i (_ : V) => f i) := by definability
   obtain ⟨t, ht⟩ := d.1
-  refine ⟨t, ?_⟩
+  use t
   intro w
   apply le_trans _ (ht w)
   by_cases h : P (w 0) (w 1) <;> simp [masked, h]
@@ -420,8 +389,8 @@ instance masked_definable : Relativized.level.DefinableFunction₂ (masked P f) 
   by_cases h : P (w 1) (w 2) <;> simp [masked, h]
 
 /-- Sum over the columns of the graph of a short map, allowing nontrivial fibers. -/
-theorem sum_fibers (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
-    (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a) (small : ∀ i < m, f i < X ^ (c + 1))
+lemma sum_fibers (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
+    (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a) (small : ∀ i < m, f i < X ^ (c + 1))
     (rows : ∀ i < m, ∃! j, j < n ∧ P i j) :
     DoubleSum n m (fun j i => masked P f i j) u := by
   have h : DoubleSum m n (masked P f) u := by
@@ -438,8 +407,8 @@ theorem sum_fibers (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) 
   · simpa [masked, e] using small i hi
   · simpa [masked, e] using (pow_pos pos (c + 1))
 
-theorem sum_reindex (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
-    (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a) (small : ∀ i < m, f i < X ^ (c + 1))
+lemma sum_reindex (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
+    (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a) (small : ∀ i < m, f i < X ^ (c + 1))
     (rows : ∀ i < m, ∃! j, j < n ∧ P i j)
     (cols : ∀ j < n, ∃! i, i < m ∧ P i j)
     (matchval : ∀ i < m, ∀ j < n, P i j → f i = g j) :
@@ -457,11 +426,9 @@ end Reindex
 
 section Union
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a c : ℕ} {X m n u v : V} {g : V → V} {f : V → V → V}
 
-theorem Running.mono {r : V → V} (h : Running n g r) {i j : V} (hij : i ≤ j) (hj : j ≤ n) :
+lemma Running.mono {r : V → V} (h : Running n g r) {i j : V} (hij : i ≤ j) (hj : j ≤ n) :
     r i ≤ r j := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -481,70 +448,15 @@ theorem Running.mono {r : V → V} (h : Running n g r) {i j : V} (hij : i ≤ j)
       rw [h.next k hkn]
       exact (ih hkn.le (lt_succ_iff_le.mp lt)).trans le_self_add
 
-theorem Sums.entry_le (s : Sums n g v) {j : V} (hj : j < n) : g j ≤ v := by
+lemma Sums.entry_le (s : Sums n g v) {j : V} (hj : j < n) : g j ≤ v := by
   obtain ⟨r, hr, rfl⟩ := s
   apply le_trans _ (hr.mono (succ_le_iff_lt.mpr hj) le_rfl)
   rw [hr.next j hj]
   exact le_add_self
 
-/-- If every point of weight g(j) is covered by one row of at least that
-weight, the sum of all row weights bounds the total weight. -/
-theorem sum_union [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
-    (s : DoubleSum m n f u) (t : Sums n g v)
-    (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
-    (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
-    (small : ∀ i < m, ∀ j < n, f i j < X ^ (c + 1))
-    (cover : ∀ j < n, ∃ i < m, g j ≤ f i j) :
-    v ≤ u := by
-  obtain ⟨_, cols, total⟩ := s.swap pos big hm hn small
-  apply t.mono total
-  intro j hj
-  obtain ⟨i, hi, hit⟩ := cover j hj
-  exact hit.trans ((cols j hj).entry_le hi)
-
-/-- A family of short rows of total mass less than the number of columns
-has a common zero column. There is no assumption of independence. -/
-theorem avoid [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
-    (s : DoubleSum m n f u)
-    (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
-    (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
-    (small : ∀ i < m, ∀ j < n, f i j < X ^ (c + 1)) (low : u < n) :
-    ∃ j < n, ∀ i < m, f i j = 0 := by
-  by_contra! h
-  have cover (j : V) (hj : j < n) : ∃ i < m, 1 ≤ f i j := by
-    obtain ⟨i, hi, ne⟩ := h j hj
-    have lt := lt_of_le_of_ne (Arithmetic.zero_le _) (Ne.symm ne)
-    exact ⟨i, hi, by simpa using succ_le_iff_lt.mpr lt⟩
-  have b := sum_union s (sum_constant n 1) pos big hm hn small cover
-  exact low.not_ge (by simpa using b)
-
 end Union
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-/-! ## Trees -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-set_option linter.unusedSectionVars false
-
-section
-variable {V : Type*} [ORingStructure V] [Oracle V] {k : ℕ}
-
-theorem iff_defined {A B : (Fin k → V) → Prop}
-    (da : Relativized.level.Definable A) (db : Relativized.level.Definable B) :
-    Relativized.level.Definable (fun v => A v ↔ B v) :=
-  ((FunctionGraph.implies da db).and (FunctionGraph.implies db da)).of_iff (fun _ => iff_iff_implies_and_implies)
-
-attribute [aesop 1 (rule_sets := [Definability]) safe] iff_defined
-
-end
-
 section Tree
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {t B e d : V} {p q : V → V}
 
@@ -558,6 +470,7 @@ def GapTree (B e : V) (p q : V → V) : Prop :=
 def AverageTree (B e : V) (p : V → V) : Prop :=
   GapTree B e p (fun _ => 0) ∧ GapTree B e (fun _ => 0) p
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma children {z : V} (hz : 0 < z) (lt : z < B) :
     0 < 2*z ∧ 2*z < 2*B ∧ 0 < 2*z+1 ∧ 2*z+1 < 2*B := by
   have pos := mul_pos zero_lt_two hz
@@ -566,9 +479,10 @@ lemma children {z : V} (hz : 0 < z) (lt : z < B) :
       (Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr lt))
   exact ⟨pos, (lt_add_one _).trans l, pos.trans (lt_add_one _), l⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 private lemma combine_children {x y u v s r : V}
-    (h : 2*x + (u+v) ≤ 2*y + (s+r) + 2*e)
-    (l : s ≤ u+d) (rr : r ≤ v+d) : x ≤ y + (d+e) := by
+    (h : 2 * x + (u + v) ≤ 2 * y + (s + r) + 2 * e)
+    (l : s ≤ u + d) (rr : r ≤ v + d) : x ≤ y + (d+e) := by
   have sr : s+r ≤ (u+v)+2*d := by
     rw [two_mul, add_add_add_comm]
     exact (add_le_add_left l r).trans (add_le_add_right rr _)
@@ -577,12 +491,11 @@ private lemma combine_children {x y u v s r : V}
   apply (add_le_add_iff_right (u+v)).mp
   simpa only [mul_add, add_assoc, add_comm, add_left_comm] using he
 
-/-- The induction predicate only refers to bounded-definable functions.
-At height i we treat all z with B ≤ z * 2^i. -/
-theorem GapTree.root [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+/-- A leaf bound `d` on `p - q` gives the root bound `d + t * e`. -/
+lemma GapTree.root [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
     [Bounded₁ q] [Relativized.level.DefinableFunction₁ q]
     (h : GapTree B e p q) (pow : Exponential t B)
-    (leaf : ∀ z, B ≤ z → z < 2*B → p z ≤ q z + d) :
+    (leaf : ∀ z, B ≤ z → z < 2 * B → p z ≤ q z + d) :
     p 1 ≤ q 1 + (d + t*e) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have aux (i : V) : ∀ w ≤ B, Exponential i w → ∀ z < 2*B,
@@ -612,12 +525,10 @@ end Tree
 
 section Forest
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a c : ℕ} {t B e d X n u v : V} {P Q : V → V → V} {p q : V → V}
 
-theorem sum_gap (hp : ∀ z < 2*B, Sums n (P z) (p z))
-    (hq : ∀ z < 2*B, Sums n (Q z) (q z))
+lemma sum_gap (hp : ∀ z < 2 * B, Sums n (P z) (p z))
+    (hq : ∀ z < 2 * B, Sums n (Q z) (q z))
     (trees : ∀ j < n, GapTree B e (fun z => P z j) (fun z => Q z j)) :
     GapTree B (n*e) p q := by
   intro z hz lt
@@ -629,15 +540,15 @@ theorem sum_gap (hp : ∀ z < 2*B, Sums n (P z) (p z))
 
 /-- A large discrepancy at the common root forces a short sum
 discrepancy on a single leaf. All values are scaled by one denominator. -/
-theorem forest_leaf [Bounded₂ P] [Relativized.level.DefinableFunction₂ P]
+lemma forest_leaf [Bounded₂ P] [Relativized.level.DefinableFunction₂ P]
     [Bounded₂ Q] [Relativized.level.DefinableFunction₂ Q]
     (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a c : V) ≤ log X)
-    (len : n ≤ (log X)^a) (nz : 0 < n)
-    (sp : ∀ z < 2*B, ∀ j < n, P z j < X ^ (c + 1))
-    (sq : ∀ z < 2*B, ∀ j < n, Q z j < X ^ (c + 1))
+    (len : n ≤ (log X) ^ a) (nz : 0 < n)
+    (sp : ∀ z < 2 * B, ∀ j < n, P z j < X ^ (c + 1))
+    (sq : ∀ z < 2 * B, ∀ j < n, Q z j < X ^ (c + 1))
     (trees : ∀ j < n, GapTree B e (fun z => P z j) (fun z => Q z j))
     (roots : ∀ j < n, P 1 j = u ∧ Q 1 j = v)
-    (gap : v + (d + t*e) < u) :
+    (gap : v + (d + t * e) < u) :
     ∃ z, B ≤ z ∧ z < 2*B ∧ ∃ x y, Sums n (P z) x ∧ Sums n (Q z) y ∧ y + n*d < x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨R, _, _, hR⟩ := uniform_sums pos big len sp
@@ -670,8 +581,6 @@ end Forest
 
 section Mask
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a c : ℕ} {t B e d X n : V} {p q r s : V → V} {σ : V → V → V}
 
 /-- One transformation on node indices, extended to the dummy node zero. -/
@@ -683,7 +592,8 @@ structure TreeMask (B : V) (M : V → V) : Prop where
     (M (2*z) = 2*M z ∧ M (2*z+1) = 2*M z + 1) ∨
     (M (2*z) = 2*M z + 1 ∧ M (2*z+1) = 2*M z)
 
-theorem GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
     GapTree B e (fun z => p (M z)) (fun z => q (M z)) := by
   intro z hz lz
   obtain ⟨hl, hr⟩ := m.inner z hz lz
@@ -694,7 +604,8 @@ theorem GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
   · rw [l, r', add_comm (q (2*M z+1)), add_comm (p (2*M z+1))]
     exact step
 
-theorem GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
     GapTree B (e + e') (fun z => p z + r z) (fun z => q z + s z) := by
   intro z hz lz
   have g := h z hz lz
@@ -702,9 +613,9 @@ theorem GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
   have total := (add_le_add_left g _).trans (add_le_add_right f _)
   simpa only [mul_add, add_assoc, add_comm, add_left_comm] using total
 
-/-- Twice the signed combination in §2, so the numerator error is 4e.
-For the opposite sign interchange the two sides. -/
-theorem combination (hp : AverageTree B e p) (hq : AverageTree B e q)
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+/-- Twice the signed combination of average trees, with numerator error `4 * e`. -/
+lemma combination (hp : AverageTree B e p) (hq : AverageTree B e q)
     (hr : AverageTree B e r) :
     GapTree B ((e+e)+(e+e)) (fun z => 2*p z) (fun z => q z + r z) ∧
     GapTree B ((e+e)+(e+e)) (fun z => q z + r z) (fun z => 2*p z) := by
@@ -714,39 +625,14 @@ theorem combination (hp : AverageTree B e p) (hq : AverageTree B e q)
   · simpa only [two_mul, add_zero, zero_add] using
       (hq.1.add hr.1).add (hp.2.add hp.2)
 
-/-- Equation (2), stated for one sign on a common scale. The opposite sign
-uses the same theorem with p and q exchanged. Only the masks are summed. -/
-theorem masked_leaf [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
-    [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₂ σ] [Relativized.level.DefinableFunction₂ σ]
-    (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a c : V) ≤ log X)
-    (len : n ≤ (log X)^a) (nz : 0 < n)
-    (sp : ∀ z < 2*B, p z < X ^ (c + 1)) (sq : ∀ z < 2*B, q z < X ^ (c + 1))
-    (ms : ∀ j < n, TreeMask B (fun z => σ z j)) (tree : GapTree B e p q)
-    (gap : q 1 + (d + t*e) < p 1) :
-    ∃ z, B ≤ z ∧ z < 2*B ∧ ∃ x y,
-      Sums n (fun j => p (σ z j)) x ∧ Sums n (fun j => q (σ z j)) y ∧ y + n*d < x := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : Graph₂ (fun z j => p (σ z j)) := by definability
-  have dq : Graph₂ (fun z j => q (σ z j)) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
-  exact forest_leaf (P := fun z j => p (σ z j)) (Q := fun z j => q (σ z j))
-    pow pos big len nz (fun z hz j hj => sp _ ((ms j hj).within z hz))
-    (fun z hz j hj => sq _ ((ms j hj).within z hz))
-    (fun j hj => tree.mask (ms j hj))
-    (fun j hj => by rw [show σ 1 j = 1 from (ms j hj).root]; simp) gap
-
 end Mask
 
 section Level
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {z w B : V}
 
-theorem level_exists (z : V) : ∃! w, Exponential (log z) w := by
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma level_exists (z : V) : ∃! w, Exponential (log z) w := by
   rcases (Arithmetic.zero_le z).eq_or_lt with h | h
   · rw [← h, log_zero]
     exact ⟨1, by simp, fun _ hw => Exponential.zero_uniq hw⟩
@@ -755,11 +641,14 @@ theorem level_exists (z : V) : ∃! w, Exponential (log z) w := by
 
 noncomputable def level (z : V) : V := Classical.choose! (level_exists z)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma level_graph (w z : V) : w = level z ↔ Exponential (log z) w :=
   Classical.choose!_eq_iff_right _
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma level_pow (z : V) : Exponential (log z) (level z) := (level_graph _ z).mp rfl
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma level_spec (hz : 0 < z) : level z ≤ z ∧ z < 2*level z := by
   obtain ⟨w, l, hw, h⟩ := log_pos hz
   rw [← (level_graph w z).mpr hw]
@@ -769,7 +658,7 @@ instance level_bounded : Bounded₁ (level : V → V) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₁ (fun x : V => x+1) := by definability
   obtain ⟨t, ht⟩ := d.1
-  refine ⟨t, ?_⟩
+  use t
   intro v
   apply le_trans _ (ht v)
   change level (v 0) ≤ v 0 + 1
@@ -783,25 +672,29 @@ instance level_definable : Relativized.level.DefinableFunction₁ (level : V →
   have d : Relativized.level.DefinableRel (fun w z : V => Exponential (log z) w) := by definability
   exact d.of_iff (fun _ => level_graph _ _)
 
-lemma level_eq (hw : Pow2 w) (l : w ≤ z) (h : z < 2*w) : level z = w := by
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma level_eq (hw : Pow2 w) (l : w ≤ z) (h : z < 2 * w) : level z = w := by
   symm
   apply (level_graph _ _).mpr
   rw [log_eq_of_pos (lt_of_lt_of_le hw.pos l) (exponential_of_pow2 hw) l h]
   exact exponential_of_pow2 hw
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma level_left (hz : 0 < z) : level (2*z) = 2*level z := by
   symm
   apply (level_graph _ _).mpr
   rw [log_two_mul_of_pos hz]
   exact (level_pow z).succ
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma level_right (hz : 0 < z) : level (2*z+1) = 2*level z := by
   symm
   apply (level_graph _ _).mpr
   rw [log_two_mul_add_one_of_pos hz]
   exact (level_pow z).succ
 
-lemma level_div (hB : Pow2 B) (hz : 0 < z) (l : z < 2*B) :
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma level_div (hB : Pow2 B) (hz : 0 < z) (l : z < 2 * B) :
     level z * (B / level z) = B := by
   have hw := (level_pow z).range_pow2
   have ge := (level_spec hz).1
@@ -812,13 +705,11 @@ end Level
 
 section Exact
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {t B x y z k : V} {f R : V → V}
 
 noncomputable def mass (R : V → V) (x k : V) := R (x+k) - R x
 
-lemma Running.interval (h : Running B f R) (lim : x+k ≤ B) :
+lemma Running.interval (h : Running B f R) (lim : x + k ≤ B) :
     Sums k (fun i => f (x+i)) (mass R x k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -830,7 +721,7 @@ lemma Running.interval (h : Running B f R) (lim : x+k ≤ B) :
   rw [← add_assoc, h.next _ l, add_comm (R (x+i)), add_sub_of_le (h.mono le_self_add l.le),
     add_comm]
 
-lemma Running.mass_split (h : Running B f R) (lim : x+(y+k) ≤ B) :
+lemma Running.mass_split (h : Running B f R) (lim : x + (y + k) ≤ B) :
     mass R x (y+k) = mass R x y + mass R (x+y) k := by
   have e : x+y+k ≤ B := by rwa [add_assoc]
   apply sum_append (h.interval lim) (h.interval (le_self_add.trans e))
@@ -841,13 +732,15 @@ noncomputable def node (B : V) (R : V → V) (z : V) : V :=
   let k := B / w
   w * mass R ((z-w)*k) k
 
+omit [V↓[lang] ⊧* scheme] in
 lemma node_defined [Bounded₁ R] [Relativized.level.DefinableFunction₁ R] (B : V) :
     Graph₁ (node B R) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold node mass
   definability
 
-lemma node_limit (hB : Pow2 B) (hz : 0 < z) (lt : z < 2*B) :
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
+lemma node_limit (hB : Pow2 B) (hz : 0 < z) (lt : z < 2 * B) :
     (z-level z)*(B/level z) + B/level z ≤ B := by
   obtain ⟨l,r⟩ := level_spec hz
   rw [two_mul] at r
@@ -858,19 +751,21 @@ lemma node_limit (hB : Pow2 B) (hz : 0 < z) (lt : z < 2*B) :
     (Arithmetic.mul_le_mul_right d : (z - level z + 1) * (B / level z) ≤ _)
 
 lemma node_bound (hB : Pow2 B) (h : Running B f R) (bit : ∀ i < B, f i ≤ 1)
-    (hz : 0 < z) (lt : z < 2*B) : node B R z ≤ B := by
+    (hz : 0 < z) (lt : z < 2 * B) : node B R z ≤ B := by
   have lim := node_limit hB hz lt
   have b := (h.interval lim).bound (b := 1)
     (fun i hi => bit _ (lt_of_lt_of_le (add_lt_add_right hi _) lim))
   rw [mul_one] at b
   exact le_trans (Arithmetic.mul_le_mul_left b) (level_div hB hz lt).le
 
+omit [V↓[lang] ⊧* scheme] in
 lemma node_leaf (hB : Pow2 B) (h : Running B f R) (hi : x < B) :
     node B R (B+x) = B * f x := by
   have l : B+x < 2*B := by rw [two_mul]; exact add_lt_add_right hi _
   simp only [node, mass, level_eq hB le_self_add l, div_self hB.pos, add_sub_self',
     mul_one, h.next _ hi]
 
+omit [V↓[lang] ⊧* scheme] in
 lemma node_root (h : Running B f R) : node B R 1 = R B := by
   have one : (1 : V) = level 1 := (level_graph _ _).mpr (by simp)
   simp [node, ← one, mass, h.zero]
@@ -904,35 +799,9 @@ lemma node_step (hB : Pow2 B) (h : Running B f R) (hz : 0 < z) (lt : z < B) :
     2*w * mass R ((2*z-2*w)*k) k + 2*w * mass R ((2*z+1-2*w)*k) k
   rw [start, middle, split, ← mul_assoc, mul_add]
 
-/-- Short initial seed tree, with a single denominator B = 2^t.
-It also records the exact total count at the root. -/
-theorem exact_tree {a : ℕ} {X : V} [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
-    (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a 0 : V) ≤ log X)
-    (len : B ≤ (log X)^a) (bit : ∀ i < B, f i ≤ 1) :
-    ∃ p : V → V, Bounded₁ p ∧ Relativized.level.DefinableFunction₁ p ∧
-      (∀ z, 0 < z → z < 2*B → p z ≤ B) ∧
-      (∀ i < B, p (B+i) = B * f i) ∧
-      (∀ z, 0 < z → z < B → 2*p z = p (2*z) + p (2*z+1)) ∧
-      AverageTree B 0 p ∧ Sums B f (p 1) := by
-  have hx : 1 < X := lt_of_le_of_lt (pos_iff_one_le.mp pow.range_pos) (short_lt pos big len)
-  have small (i : V) (hi : i < B) : f i < X ^ (0 + 1 : ℕ) := by
-    simpa using lt_of_le_of_lt (bit i hi) hx
-  obtain ⟨_, ⟨R, hr, rfl⟩, _⟩ := sum_exists pos big len small
-  have := hr.bounded
-  have := hr.formula
-  have defn := node_defined (R := R) B
-  have step (z : V) (hz : 0 < z) (lt : z < B) := node_step pow.range_pow2 hr hz lt
-  refine ⟨node B R, defn.1, defn.2, fun _ => node_bound pow.range_pow2 hr bit,
-    fun _ => node_leaf pow.range_pow2 hr, step, ?_, ?_⟩
-  · constructor <;> intro z hz lt <;> simp [step z hz lt]
-  · rw [node_root hr]
-    exact hr.sums
-
 end Exact
 
 section Xor
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 variable {t B z v x y i b : V}
 
@@ -940,7 +809,7 @@ def XorSpec (t z x y : V) : Prop :=
   y < level z ∧ ∀ i < log z, digit i y = 1 ↔
     digit i (z - level z) ≠ digit (t - log z + i) x
 
-theorem xor_exists (t z x : V) : ∃! y, XorSpec t z x y := by
+lemma xor_exists (t z x : V) : ∃! y, XorSpec t z x y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let P := fun i => digit i (z - level z) ≠ digit (t - log z + i) x
   have hp : Relativized.level.DefinablePred P := by unfold P; definability
@@ -966,16 +835,18 @@ instance xor_bounded (t : V) : Bounded₂ (xorPath t) := by
   obtain ⟨u, h⟩ := d.1
   exact ⟨u, fun w => (xor_spec t _ _).1.le.trans (h w)⟩
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma digit_succ (hi : i < log z) (v : V) : digit (i+1) v = digit i (v/2) := by
   obtain ⟨a, ⟨_, ha⟩, _⟩ := power_initial_segment (level_pow z) hi.le
   rw [digit_eq ha.succ, digit_eq ha, Arithmetic.div_mul]
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma digit_low (y : V) : digit 0 y = y % 2 := by
   rw [digit_eq Exponential.exponential_zero_one, div_one]
 
 /-- Passing to the parent removes the lowest bit of the masked path. -/
-theorem xor_parent (lt : log z < t) (dep : log v = log z + 1)
-    (step : v - level v = 2*(z-level z) + b) (hb : b < 2) (x : V) :
+lemma xor_parent (lt : log z < t) (dep : log v = log z + 1)
+    (step : v - level v = 2 * (z - level z) + b) (hb : b < 2) (x : V) :
     xorPath t v x / 2 = xorPath t z x := by
   apply (xor_graph _ _ _ _).mpr
   have hw : level v = 2*level z := by
@@ -991,7 +862,7 @@ theorem xor_parent (lt : log z < t) (dep : log v = log z + 1)
   rw [← digit_succ hi, (xor_spec t v x).2 _ l, digit_succ hi, step,
     div_mul_add' _ _ hb, dep, sub_succ_add_succ lt i]
 
-lemma xor_low (dep : log v = log z + 1) (step : v - level v = 2*(z-level z) + b)
+lemma xor_low (dep : log v = log z + 1) (step : v - level v = 2 * (z - level z) + b)
     (hb : b < 2) (t x : V) :
     xorPath t v x % 2 = 1 ↔ b ≠ digit (t - (log z + 1)) x := by
   have pos : 0 < log v := by rw [dep]; exact (Arithmetic.zero_le _).trans_lt (lt_add_one _)
@@ -1035,7 +906,7 @@ lemma xor_children (hz : 0 < z) (lt : log z < t) (x : V) :
     rw [m, m', add_zero, add_assoc]
     exact ⟨rfl, rfl⟩
 
-theorem xor_tree_mask (pow : Exponential t B) (x : V) :
+lemma xor_tree_mask (pow : Exponential t B) (x : V) :
     TreeMask B (fun z => xorNode t z x) := by
   have lt (z : V) (hz : z < B) (l : 0 < z) : log z < t :=
     ((level_pow z).monotone_iff pow).mpr (lt_of_le_of_lt (level_spec l).1 hz)
@@ -1060,7 +931,7 @@ theorem xor_tree_mask (pow : Exponential t B) (x : V) :
 /-- XOR of two words, truncated to t bits, read at the corresponding leaf. -/
 noncomputable def xorWord (t B y x : V) := xorPath t (B+y) x
 
-theorem xor_bits (pow : Exponential t B) (hy : y < B) (x : V) :
+lemma xor_bits (pow : Exponential t B) (hy : y < B) (x : V) :
     xorWord t B y x < B ∧ ∀ i < t,
       (digit i (xorWord t B y x) = 1 ↔ digit i y ≠ digit i x) := by
   have l : B+y < 2*B := by rw [two_mul]; exact add_lt_add_right hy _
@@ -1074,8 +945,6 @@ end Xor
 
 section Discrepancy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a c : ℕ} {t B e d X n : V} {p q r M : V → V}
 
 def Apart (d x y : V) : Prop := y + d < x ∨ x + d < y
@@ -1087,13 +956,14 @@ def LeafGap (t B n d : V) (M p q : V → V) : Prop :=
     Sums n (fun j => p (B + xorWord t B y (M j))) u ∧
     Sums n (fun j => q (B + xorWord t B y (M j))) v ∧ v + n*d < u
 
-theorem xor_leaf [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
-    [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ M] [Relativized.level.DefinableFunction₁ M]
+lemma xor_leaf [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+    [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ M]
+    [Relativized.level.DefinableFunction₁ M]
     (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a c : V) ≤ log X)
-    (len : n ≤ (log X)^a) (nz : 0 < n)
-    (sp : ∀ z, 0 < z → z < 2*B → p z < X ^ (c + 1))
-    (sq : ∀ z, 0 < z → z < 2*B → q z < X ^ (c + 1))
-    (tree : GapTree B e p q) (gap : q 1 + (d + t*e) < p 1) :
+    (len : n ≤ (log X) ^ a) (nz : 0 < n)
+    (sp : ∀ z, 0 < z → z < 2 * B → p z < X ^ (c + 1))
+    (sq : ∀ z, 0 < z → z < 2 * B → q z < X ^ (c + 1))
+    (tree : GapTree B e p q) (gap : q 1 + (d + t * e) < p 1) :
     LeafGap t B n d M p q := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let σ := fun z j => xorNode t z (M j)
@@ -1121,17 +991,16 @@ theorem xor_leaf [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
   exact ⟨z-B, lt, u, v, hu.congr (fun j _ => congrArg p (eq j)),
     hv.congr (fun j _ => congrArg q (eq j)), bound⟩
 
-/-- The two signs of (2) for three trees on the same integral scale D.
-The root discrepancy is tested at d + 2te, and the conclusion at d.
-The factors of two clear the halves in the linear combination. -/
-theorem xor_discrepancy {D : V} [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
-    [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
+/-- The two signs of the discrepancy for three trees on the same integral scale `D`. -/
+lemma xor_discrepancy {D : V} [Bounded₁ p] [Relativized.level.DefinableFunction₁ p]
+    [Bounded₁ q] [Relativized.level.DefinableFunction₁ q] [Bounded₁ r]
+    [Relativized.level.DefinableFunction₁ r]
     (M : V → V) [Bounded₁ M] [Relativized.level.DefinableFunction₁ M]
     (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a c : V) ≤ log X)
-    (len : n ≤ (log X)^a) (nz : 0 < n) (room : 2*D < X^(c+1))
-    (bounds : ∀ z, 0 < z → z < 2*B → p z ≤ D ∧ q z ≤ D ∧ r z ≤ D)
+    (len : n ≤ (log X) ^ a) (nz : 0 < n) (room : 2 * D < X ^ (c + 1))
+    (bounds : ∀ z, 0 < z → z < 2 * B → p z ≤ D ∧ q z ≤ D ∧ r z ≤ D)
     (hp : AverageTree B e p) (hq : AverageTree B e q) (hr : AverageTree B e r)
-    (gap : Apart (2*(d + t*(2*e))) (2*p 1) (q 1 + r 1)) :
+    (gap : Apart (2 * (d + t * (2 * e))) (2 * p 1) (q 1 + r 1)) :
     LeafGap t B n (2*d) M (fun z => 2*p z) (fun z => q z + r z) ∨
     LeafGap t B n (2*d) M (fun z => q z + r z) (fun z => 2*p z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1160,17 +1029,17 @@ end Discrepancy
 
 section Seed
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a : ℕ} {t B X : V}
 
 noncomputable def flag (P : V → V → Prop) := masked P (fun _ => 1)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma flag_spec (P : V → V → Prop) (i j : V) :
     flag P i j ≤ 1 ∧ (flag P i j = 1 ↔ P i j) ∧ (flag P i j = 0 ↔ ¬ P i j) := by
   by_cases h : P i j <;> simp [flag, masked, h]
 
-theorem flag_defined (P : V → V → Prop) [Relativized.level.DefinableRel P] :
+omit [V↓[lang] ⊧* scheme] in
+lemma flag_defined (P : V → V → Prop) [Relativized.level.DefinableRel P] :
     Graph₂ (flag P) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₁ (fun _ : V => (1 : V)) := by definability
@@ -1179,11 +1048,11 @@ theorem flag_defined (P : V → V → Prop) [Relativized.level.DefinableRel P] :
   unfold flag
   exact ⟨inferInstance, inferInstance⟩
 
-/-- A single bounded-definable function returns every node for every row.
-Leaves are 0 or B according to P. The root is the unnormalized count. -/
-theorem seed_trees (P : V → V → Prop) [Relativized.level.DefinableRel P] (m : V)
+/-- A single bounded-definable function returns every node for every row, with leaves `0` or `B`
+according to `P`. -/
+lemma seed_trees (P : V → V → Prop) [Relativized.level.DefinableRel P] (m : V)
     (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a 0 : V) ≤ log X)
-    (len : B ≤ (log X)^a) :
+    (len : B ≤ (log X) ^ a) :
     ∃ T : V → V → V, Bounded₂ T ∧ Relativized.level.DefinableFunction₂ T ∧ ∀ i < m,
       (∀ z, 0 < z → z < 2*B → T i z ≤ B) ∧
       (∀ y < B, (P i y → T i (B+y) = B) ∧ (¬P i y → T i (B+y) = 0)) ∧
@@ -1215,8 +1084,6 @@ end Seed
 
 section Subcube
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {t B w N x y a : V} {s : V → V}
 
 structure Positions (s : V → V) (w t : V) : Prop where
@@ -1229,6 +1096,7 @@ def Outside (s : V → V) (w t x y : V) : Prop :=
 def MaskBits (s : V → V) (w t B a u : V) : Prop :=
   u < B ∧ ∀ i < t, (digit i u = 1 ↔ ∃ k < w, s k = i ∧ digit k a = 1)
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma bit_flip (i x y u : V) :
     (digit i y = 1 ↔ digit i x ≠ digit i u) ↔
     (digit i u = 1 ↔ digit i x ≠ digit i y) := by
@@ -1265,7 +1133,8 @@ lemma mask_exists (ht : Exponential t B) (w : V) (s : V → V)
   exact bit_comprehension (P := P) ht
 
 noncomputable def interleave (ht : Exponential t B) (w : V) (s : V → V)
-    [Bounded₁ s] [Relativized.level.DefinableFunction₁ s] (a : V) := Classical.choose! (mask_exists ht w s a)
+    [Bounded₁ s] [Relativized.level.DefinableFunction₁ s] (a : V) :=
+  Classical.choose! (mask_exists ht w s a)
 
 lemma mask_graph (ht : Exponential t B) (u : V) :
     u = interleave ht w s a ↔ MaskBits s w t B a u := Classical.choose!_eq_iff_right _
@@ -1285,7 +1154,7 @@ instance interleave_defined (ht : Exponential t B) (w : V) :
   exact d.of_iff (fun _ => mask_graph ht _)
 
 /-- The mask bit in position k is forced by the prescribed word y. -/
-theorem interleave_iff (ht : Exponential t B) (hs : Positions s w t)
+lemma interleave_iff (ht : Exponential t B) (hs : Positions s w t)
     (hx : x < B) (hy : y < B) :
     xorWord t B x (interleave ht w s a) = y ↔
       Outside s w t x y ∧
@@ -1314,10 +1183,9 @@ theorem interleave_iff (ht : Exponential t B) (hs : Positions s w t)
       obtain ⟨k, hk, rfl⟩ := Classical.byContradiction (fun h => ne (off i hi h))
       exact ⟨k, hk, rfl, (sel k hk).mpr ne⟩
 
-/-- All outside positions are preserved, and every compatible target
-has exactly one preimage in the mask interval. Only the two indicated
-powers have been assumed to exist. -/
-theorem subcube_bijection (ht : Exponential t B) (hw : Exponential w N)
+/-- Outside positions are preserved, and every compatible target has exactly one preimage in the
+mask interval. -/
+lemma subcube_bijection (ht : Exponential t B) (hw : Exponential w N)
     (hs : Positions s w t) (hx : x < B) :
     (∀ a < N, xorWord t B x (interleave ht w s a) < B ∧
       Outside s w t x (xorWord t B x (interleave ht w s a))) ∧
@@ -1336,29 +1204,9 @@ theorem subcube_bijection (ht : Exponential t B) (hw : Exponential w N)
   rintro b ⟨hb, eq⟩
   exact un b ⟨hb, ((interleave_iff ht hs hx hy).mp eq).2⟩
 
-/-- Equation (2) with the concrete masks for an arbitrary ordered set of
-positions. See subcube_bijection for the range and multiplicities of the sum. -/
-theorem subcube_discrepancy {a c : ℕ} {X D e d : V} {p q r : V → V}
-    [Bounded₁ p] [Relativized.level.DefinableFunction₁ p] [Bounded₁ q] [Relativized.level.DefinableFunction₁ q]
-    [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
-    (ht : Exponential t B) (hw : Exponential w N) (hs : Positions s w t)
-    (pos : 0 < X) (big : (cutoff a c : V) ≤ log X)
-    (len : N ≤ (log X)^a) (room : 2*D < X^(c+1))
-    (bounds : ∀ z, 0 < z → z < 2*B → p z ≤ D ∧ q z ≤ D ∧ r z ≤ D)
-    (hp : AverageTree B e p) (hq : AverageTree B e q) (hr : AverageTree B e r)
-    (gap : Apart (2*(d + t*(2*e))) (2*p 1) (q 1 + r 1)) :
-    ((∀ x < B, ∀ y < B, Outside s w t x y →
-        ∃! j, j < N ∧ xorWord t B x (interleave ht w s j) = y)) ∧
-    (LeafGap t B N (2*d) (interleave ht w s) (fun z => 2*p z) (fun z => q z + r z) ∨
-     LeafGap t B N (2*d) (interleave ht w s) (fun z => q z + r z) (fun z => 2*p z)) :=
-  ⟨fun _ hx => (subcube_bijection ht hw hs hx).2,
-    xor_discrepancy (interleave ht w s) ht pos big len hw.range_pos room bounds hp hq hr gap⟩
-
 end Subcube
 
 section Counting
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 structure CountRoom (X : V) (a : ℕ) : Prop where
   large : 1 < X
@@ -1372,18 +1220,21 @@ def CountOf (n : V) (P : V → Prop) (u : V) : Prop :=
 
 variable {X m n u v : V} {a : ℕ} {P : V → Prop} {G : V → V → Prop}
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma CountRoom.pos (h : CountRoom X a) : 0 < X := zero_lt_one.trans h.large
 
+omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma CountRoom.bit (h : CountRoom X a) (P : Prop) : (truthBit P : V) < X ^ (0 + 1 : ℕ) := by
   by_cases e : P
   · simpa [truthBit, e] using h.large
   · simpa [truthBit, e] using h.pos
 
+omit [V↓[lang] ⊧* scheme] in
 lemma bit_defined (P : V → Prop) [Relativized.level.DefinablePred P] :
     Graph₁ (fun i => (truthBit (P i) : V)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have b : Bounded₁ (fun i => (truthBit (P i) : V)) := by
-    refine ⟨&(1 : V), ?_⟩
+    use &(1 : V)
     intro w
     by_cases h : P (w 0) <;> simp [truthBit, h]
   have d : Relativized.level.DefinableRel (fun y i => (P i ∧ y = 1) ∨ (¬P i ∧ y = 0)) := by
@@ -1392,7 +1243,7 @@ lemma bit_defined (P : V → Prop) [Relativized.level.DefinablePred P] :
   intro w
   by_cases h : P (w 1) <;> simp [truthBit, h]
 
-lemma count_exists [Relativized.level.DefinablePred P] (h : CountRoom X a) (hn : n ≤ (log X)^a) :
+lemma count_exists [Relativized.level.DefinablePred P] (h : CountRoom X a) (hn : n ≤ (log X) ^ a) :
     ∃! y, CountOf n P y := by
   have := (bit_defined P).1
   have := (bit_defined P).2
@@ -1401,13 +1252,14 @@ lemma count_exists [Relativized.level.DefinablePred P] (h : CountRoom X a) (hn :
 lemma CountOf.unique (h : CountOf n P u) (k : CountOf n P v) : u = v :=
   Sums.unique h k
 
+omit [V↓[lang] ⊧* scheme] in
 lemma count_none (h : ∀ i < n, ¬P i) : CountOf n P 0 :=
   (sum_zero n).congr (fun i hi => by simp [truthBit, h i hi])
 
 /-- Count a definable bijection from an entire short interval
 onto a specified subset of another short interval. -/
-theorem count_image [Relativized.level.DefinableRel G]
-    (h : CountRoom X a) (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
+lemma count_image [Relativized.level.DefinableRel G]
+    (h : CountRoom X a) (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (rows : ∀ i < m, ∃! j, j < n ∧ G i j)
     (into : ∀ i < m, ∀ j < n, G i j → P j)
     (onto : ∀ j < n, P j → ∃! i, i < m ∧ G i j) :
@@ -1432,30 +1284,14 @@ theorem count_image [Relativized.level.DefinableRel G]
       (fun i hi => by simp [masked, z i hi])
     exact ((hr j hj).unique non).trans (by simp [truthBit, e])
 
-theorem subcube_count {t B w N x : V} {s : V → V} [Bounded₁ s] [Relativized.level.DefinableFunction₁ s]
-    (h : CountRoom X a) (ht : Exponential t B) (hw : Exponential w N)
-    (hs : Positions s w t) (hx : x < B) (short : B ≤ (log X)^a) (small : N ≤ (log X)^a) :
-    CountOf B (Outside s w t x) N := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun j y => xorWord t B x (interleave ht w s j) = y
-  have d : Relativized.level.DefinableRel G := by unfold G xorWord; definability
-  obtain ⟨go, back⟩ := subcube_bijection ht hw hs hx
-  apply count_image (G := G) h small short _ _ back
-  · intro j hj
-    exact ⟨_, ⟨(go j hj).1, rfl⟩, fun _ e => e.2.symm⟩
-  · rintro j hj _ _ rfl
-    exact (go j hj).2
-
 end Counting
 
 section Cover
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-
 variable {a : ℕ} {X m n d v : V} {P : V → Prop} {G : V → V → Prop}
 
-theorem count_cover [Relativized.level.DefinableRel G]
-    (h : CountRoom X a) (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
+lemma count_cover [Relativized.level.DefinableRel G]
+    (h : CountRoom X a) (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u)
     (target : CountOf n P v) (cover : ∀ j < n, P j → ∃ i < m, G i j) :
     v ≤ m*d := by
@@ -1480,9 +1316,9 @@ theorem count_cover [Relativized.level.DefinableRel G]
       (truthBit (P j) : V) ≤ flag G i j) ((cols j hj).entry_le hi)
   · simp [truthBit, hit]
 
-theorem avoid_cover [Relativized.level.DefinableRel G]
-    (h : CountRoom X a) (hm : m ≤ (log X)^a) (hn : n ≤ (log X)^a)
-    (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u) (low : m*d < n) :
+lemma avoid_cover [Relativized.level.DefinableRel G]
+    (h : CountRoom X a) (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
+    (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u) (low : m * d < n) :
     ∃ j < n, ∀ i < m, ¬ G i j := by
   have all : CountOf n (fun _ => True) n :=
     (show Sums n (fun _ => 1) n by simpa using sum_constant n 1).congr

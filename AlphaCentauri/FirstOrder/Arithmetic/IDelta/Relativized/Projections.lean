@@ -308,7 +308,8 @@ theorem small_run_defined (dt : Relativized.level.DefinableRel₄ T) (w S r m : 
   have := column_tail_defined dt w S r m
   unfold SmallRun
   simp only [iterGraph, Nat.zero_add, pow_one, ComposeBlocks]
-  change Relativized.level.DefinableRel₄ (fun t i a b => ∃ v < S*S, ColumnBoundary T w S r m t (i/r) a v ∧
+  change Relativized.level.DefinableRel₄ (fun t i a b => ∃ v < S*S, ColumnBoundary T w S r m t
+    (i/r) a v ∧
     ColumnTail T w S r m t i v b)
   definability
 
@@ -317,7 +318,8 @@ def ColumnRun (F : WordField p) (T : V → V → V → V → Prop)
   ∀ t < p, ∃ a < S*S, ∃ b < S*S,
     ColumnPair F w K h S t x a ∧ SmallRun T w S r m t i a b ∧ ColumnPair F w K h S t y b
 
-theorem column_run_defined (F : WordField p) (dt : Relativized.level.DefinableRel₄ T) (w K h S r m : V) :
+theorem column_run_defined (F : WordField p) (dt : Relativized.level.DefinableRel₄ T)
+    (w K h S r m : V) :
     Relativized.level.DefinableRel₃ (ColumnRun F T w K h S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := small_run_defined dt w S r m
@@ -494,9 +496,11 @@ theorem point_wrap (ht : t < p) (hx : 2 * x < K) (ax : AtColumn F w K h x (w - 1
   · intro j hj
     have eq : h-(j+1)+1 = h-j := by
       apply add_right_cancel (b := j)
-      rw [add_assoc,add_comm 1 j,sub_add_self_of_le (succ_le_iff_lt.mpr hj),sub_add_self_of_le hj.le]
+      rw [add_assoc,add_comm 1 j,sub_add_self_of_le
+        (succ_le_iff_lt.mpr hj),sub_add_self_of_le hj.le]
     have cut : (w-1)+w*(h-(j+1))+1 = w*(h-j) := by
-      rw [add_right_comm,sub_add_self_of_le (pos_iff_one_le.mp R.width),← eq,mul_add,mul_one,add_comm]
+      rw [add_right_comm,sub_add_self_of_le
+        (pos_iff_one_le.mp R.width),← eq,mul_add,mul_one,add_comm]
     have top : w-1 < w := by
       exact (lt_add_one _).trans_eq (sub_add_self_of_le (pos_iff_one_le.mp R.width))
     rw [cv j (lt_succ_iff_le.mpr hj.le),cu (j+1) (add_lt_add_left hj _),zero_add,← cut,
@@ -602,7 +606,8 @@ def PointImage (F : WordField p) (w K h S : V) (D : V → V → V → Prop) (t i
 def PointUpdate (F : WordField p) (w K h S : V) (D : V → V → V → Prop) (t i a b : V) : Prop :=
   PointImage F w K h S D t i a b ∨ (b = 0 ∧ ¬ ∃ v < S*S, PointImage F w K h S D t i a v)
 
-theorem point_update_defined (F : WordField p) (w K h S : V) (dD : Relativized.level.DefinableRel₃ D) :
+theorem point_update_defined (F : WordField p) (w K h S : V)
+    (dD : Relativized.level.DefinableRel₃ D) :
     Relativized.level.DefinableRel₄ (PointUpdate F w K h S D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have : Relativized.level.DefinableRel₄ (PointImage F w K h S D) := by
@@ -663,7 +668,8 @@ variable {D : V → V → V → Prop} {k M B o : V}
 def LongRun (F : WordField p) (w K h S r m : V) (D : V → V → V → Prop) :=
   ColumnRun F (PointUpdate F w K h S D) w K h S r m
 
-theorem long_run_defined (F : WordField p) (w K h S r m : V) (dD : Relativized.level.DefinableRel₃ D) :
+theorem long_run_defined (F : WordField p) (w K h S r m : V)
+    (dD : Relativized.level.DefinableRel₃ D) :
     Relativized.level.DefinableRel₃ (LongRun F w K h S r m D) :=
   column_run_defined F (point_update_defined F w K h S dD) w K h S r m
 
@@ -675,7 +681,8 @@ structure LongIteration (K L : V) (I : V → V → Prop) (D G : V → V → V �
   step : ∀ x i, i < L → ∀ y < K*K, ∀ z < K*K, G x i y → D i y z → G x (i+1) z
 
 theorem ColumnRoom.transfer (R : ColumnRoom n p w K h S r m) (hL : L ≤ n)
-    (dI : Relativized.level.DefinableRel I) (dD : Relativized.level.DefinableRel₃ D) (res : Respects F w K h S D)
+    (dI : Relativized.level.DefinableRel I) (dD : Relativized.level.DefinableRel₃ D)
+    (res : Respects F w K h S D)
     (advance : ∀ i < L, ∀ y < K * K, I i y → ∃ z < K * K, I (i + 1) z ∧ D i y z) :
     LongIteration K L I D (LongRun F w K h S r m D) := by
   have dt := point_update_defined F w K h S dD
@@ -840,7 +847,8 @@ lemma ColumnRoom.double_room (R : ColumnRoom n p w K h S r m)
     2*(2*(x%K)) < K ∧ 2*(2*(x/K)) < K := by
   obtain ⟨B,_,hb,hx,hy⟩ := deg
   have bound := R.capacity_step fit hi hb
-  exact ⟨(mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left hx zero_lt_two) zero_lt_two).trans_le bound,
+  exact ⟨(mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left hx zero_lt_two)
+      zero_lt_two).trans_le bound,
     (mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left hy zero_lt_two) zero_lt_two).trans_le bound⟩
 
 theorem MovePlan.respects (plan : MovePlan P Q) (R : ColumnRoom n p w K h S r m)
@@ -897,13 +905,15 @@ def JoinedImage (F : WordField p) (w K h S : V) (U : V → V → V → V → Pro
 def JoinedUpdate (F : WordField p) (w K h S : V) (U : V → V → V → V → Prop) (z : V) :=
   PointUpdate F w K h S (U (z/p)) (z%p)
 
-theorem joined_image_defined (F : WordField p) (w K h S : V) (d : Relativized.level.DefinableRel₄ U) :
+theorem joined_image_defined (F : WordField p) (w K h S : V)
+    (d : Relativized.level.DefinableRel₄ U) :
     Relativized.level.DefinableRel₄ (JoinedImage F w K h S U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold JoinedImage PointImage
   definability
 
-theorem joined_update_defined (F : WordField p) (w K h S : V) (d : Relativized.level.DefinableRel₄ U) :
+theorem joined_update_defined (F : WordField p) (w K h S : V)
+    (d : Relativized.level.DefinableRel₄ U) :
     Relativized.level.DefinableRel₄ (JoinedUpdate F w K h S U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := joined_image_defined F w K h S d
@@ -914,7 +924,8 @@ theorem joined_update_defined (F : WordField p) (w K h S : V) (d : Relativized.l
 def IndexedRun (F : WordField p) (w K h S r m : V) (U : V → V → V → V → Prop) (z : V) :=
   LongRun F w K h S r m (U z)
 
-theorem indexed_run_defined (F : WordField p) (w K h S r m : V) (d : Relativized.level.DefinableRel₄ U) :
+theorem indexed_run_defined (F : WordField p) (w K h S r m : V)
+    (d : Relativized.level.DefinableRel₄ U) :
     Relativized.level.DefinableRel₄ (IndexedRun F w K h S r m U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := small_run_defined (joined_update_defined F w K h S d) w S r m
@@ -1448,7 +1459,8 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 
 variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
-structure WordPaths (hn : Exponential (2 * l) N) (L : V) (T : V → V → V) (W : V → V → V → V) : Prop where
+structure WordPaths (hn : Exponential (2 * l) N) (L : V) (T : V → V → V) (W : V → V → V → V) :
+    Prop where
   graph : Graph₃ W
   range : ∀ z i y, W z i y < N
   zero : ∀ z, ∀ y < N, W z 0 y = y
@@ -1921,7 +1933,8 @@ theorem WordPaths.reverse_segment (paths : WordPaths hn (s * J) T W)
       have e := rev _ lt
       rw [eq] at e
       rw [part.step a i hi v hv,ih hi.le,cut,← add_assoc,
-        paths.step z _ (segment_bound ht lt) x hx,e,reduce_letter hn hm big small le _ (paths.range _ _ _),
+        paths.step z _ (segment_bound ht lt) x hx,e,reduce_letter hn hm big small le _
+          (paths.range _ _ _),
         letter_involution hm small _ (mod_lt _ hm.range_pos)]
   simpa only [Arithmetic.sub_self,add_zero] using walk s le_rfl
 
@@ -2055,7 +2068,8 @@ theorem ratio (ht : t < J) (hq : Exponential (2 * u) q) :
 end CubeStages
 
 lemma initial_size (N u : V) : stageSize N u 0 = N := by
-  have h : Exponential (2*(u*0)) 1 := by rw [mul_zero,mul_zero]; exact Exponential.exponential_zero_one
+  have h : Exponential (2*(u*0)) 1 := by
+    rw [mul_zero,mul_zero]; exact Exponential.exponential_zero_one
   rw [stageSize,drop_eq h,div_one]
 
 end CubeStages
@@ -2246,7 +2260,8 @@ lemma last_block (ht : t < J) (hx : x < N)
     (g : Accepted F W N u s (t + 1) α x z) :
     OneBlock F Y (stageSize N u (t+1)) s (stageLabel s b α t)
       (stageVertex W N u s t z x) (stageVertex W N u s (t+1) z x) := by
-  have step := R.trace.reverse_segment paths R.shifts sh (sub_le_self _ _) ht hx (g t (lt_add_one t))
+  have step := R.trace.reverse_segment paths R.shifts sh (sub_le_self _ _) ht hx (g t
+    (lt_add_one t))
   refine ⟨R.stage_range (succ_le_iff_lt.mpr ht) x z,?_⟩
   have eq := reduce_twice (R.stages.size (succ_le_iff_lt.mpr ht)) (R.stages.size ht.le)
     (R.stages.nested ht) (W z (s*t) x)

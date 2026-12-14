@@ -103,7 +103,8 @@ lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
   have e : (K*r+2*D)*(K*s+2*D) ≤ K*(K*r*s+8*D^2) := by
     have u : K*r*(2*D) ≤ K*D*(2*D) := times_le (Arithmetic.mul_le_mul_left ar) le_rfl
     have v : K*s*(2*D) ≤ K*D*(2*D) := times_le (Arithmetic.mul_le_mul_left as') le_rfl
-    have z : 4*D^2 ≤ K*(4*D^2) := le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp pos)
+    have z : 4*D^2 ≤ K*(4*D^2) := le_mul_of_one_le_left (Arithmetic.zero_le _)
+      (pos_iff_one_le.mp pos)
     exact le_of_balance (add_le_add (add_le_add u v) z) (by grind only)
   have m := times_le hr hs
   rw [mul_mul_mul_comm B,← sq] at m
@@ -701,7 +702,8 @@ theorem ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
     (fam : TestSupply n N (c * (q * q)) D W) :
     K*D*total q (fun i => G i n 0) ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
   have le : q ≤ q*q := le_mul_of_one_le_left (Arithmetic.zero_le _) (one_lt_two.le.trans many)
-  obtain ⟨_,hits⟩ := (fam.restrict (Arithmetic.mul_le_mul_left le)).rectangle (moved_event_defined dx dz)
+  obtain ⟨_,hits⟩ := (fam.restrict (Arithmetic.mul_le_mul_left le)).rectangle
+    (moved_event_defined dx dz)
   obtain ⟨_,pairs⟩ := fam.rectangle (collide_defined dx dz q)
   have small (i : V) (hi : i < q) :=
     bound.section_bound mix hn lc pc many pD pw prec dx rows hits hi
@@ -972,7 +974,8 @@ lemma apart_scale (a : V) (h : ¬ Apart d x y) : ¬ Apart (a*d) (a*x) (a*y) := b
   have up : y ≤ x+d := le_of_not_gt (fun bad => h (.inr bad))
   unfold Apart
   rw [← mul_add,← mul_add]
-  exact fun bad => bad.elim (Arithmetic.mul_le_mul_left lo).not_gt (Arithmetic.mul_le_mul_left up).not_gt
+  exact fun bad => bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
+    (Arithmetic.mul_le_mul_left up).not_gt
 
 theorem Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
     Estimates A n N (a*D) W (fun j y => a*P j y) := by
@@ -1164,7 +1167,8 @@ noncomputable def partWidth (w k i : V) := partStart w k (i+1) - partStart w k i
 
 theorem part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by definability
+  have d : Relativized.level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
+    definability
   refine ⟨⟨&w,fun _ => min_le_right _ _⟩,d.of_iff ?_⟩
   intro v
   rcases le_or_gt (k*v 1) w with l|l
@@ -1685,7 +1689,8 @@ theorem advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)
   rw [st.ratio ht R.data.blocks]
   apply add_child_prices ht fit run root
   intro i _
-  exact R.child ht ih hα (part_fit hp k i) ((Arithmetic.mul_le_mul_left (part_small w k i)).trans_eq ek)
+  exact R.child ht ih hα (part_fit hp k i) ((Arithmetic.mul_le_mul_left
+    (part_small w k i)).trans_eq ek)
 
 theorem interval_induction (ht : t ≤ J) :
     IntervalStatement G N l u J D p M B E t := by

@@ -1,4 +1,3 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.UnboundedPrimes
 import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
 
@@ -82,17 +81,7 @@ theorem Rep.mul (r : Rep m) (s : Rep n) : Rep (m*n) := by
   rw [mul_zero,zero_mul,add_zero,zero_mul,add_zero] at eq
   exact eq ▸ rep
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Residues -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
 
 /-- The hypothesis to be refuted by weak pigeonhole. -/
 def Missing (p : V) : Prop := ∀ x y, ¬p ∣ x*x + y*y + 1
@@ -166,17 +155,7 @@ lemma no_opposites (hp : IsPrime p) (bad : Missing p) (ly : y < p) (hy : 0 < y)
   rw [one_mul] at g
   exact (sum_mod_eq pos rfl g.symm).trans f
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Signs -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
 
 def Side (p x i : V) : Prop :=
   (x+x < p ∧ i=0) ∨ (p < x+x ∧ i=1)
@@ -274,7 +253,7 @@ lemma hyperbola_unique (hp : IsPrime p) (odd : 2 < p)
         mod_eq_self_of_lt hp.1] at g
     exact zero_ne_one g
   have ne : ¬p ∣ 2*(u+v) := fun dv =>
-    nz ((prime_product hp dv).resolve_left (not_dvd_of_lt zero_lt_two odd))
+    nz ((hp.dvd_mul dv).resolve_left (not_dvd_of_lt zero_lt_two odd))
   have a := cancel_product hp ne (cancel_add_mod pos (f.symm.trans g))
   rw [mod_eq_self_of_lt lx,mod_eq_self_of_lt lu] at a
   subst u
@@ -283,17 +262,7 @@ lemma hyperbola_unique (hp : IsPrime p) (odd : 2 < p)
   rw [mod_eq_self_of_lt ly,mod_eq_self_of_lt lv] at b
   exact ⟨rfl,b⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Slots -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
 
 def Signed (p x s : V) : Prop :=
   (x+x < p ∧ s=x*x%p) ∨ (p < x+x ∧ (s+x*x)%p=0)
@@ -385,17 +354,7 @@ lemma base_extra (hp : IsPrime p) (bad : Missing p)
     exact hole_free hp bad lx (eq ▸ f) hole
   · exact hi.ne (stripe_unique ls (mod_lt _ pos) e).1
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Modular contradiction -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
 
 def Routing (p a z : V) : Prop :=
   (∃ i < 4, ∃ x < p, ∃ s < p, a=i*p+x ∧ Signed p x s ∧ z=i*p+s) ∨
@@ -454,17 +413,7 @@ theorem minus_one (hp : IsPrime p) (odd : 2 < p) :
     _ = _ := by grind only
   exact impossible.not_ge h
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Rounding -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
 
 /-- A block of k coordinates with original squared norm n and squared error s. -/
 def Window (m k n s : V) : Prop :=
@@ -538,18 +487,7 @@ theorem nearest (pos : 0 < m) (a : V) :
     exact ⟨a/m+1,m-r,g.symm,sm.le,(reflected_square pos lt.le).trans cong,
       window_up (pos_sub_iff_lt.mpr lt) sm⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Descent -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
-variable {e f g h q : V}
 
 /-- Squared distance to a multiple of the vector (x,y,z,w). -/
 lemma norm_balance (a b c d x y z w m : V) :
@@ -614,7 +552,7 @@ theorem descend (hp : IsPrime p) (lo : 1 < m) (hi : m < p) (rep : Rep (m*p)) :
   have pp := zero_lt_one.trans hp.1
   obtain ⟨n,s,r,eq,win⟩ := rounded_product pm rep
   obtain ⟨ls,hs⟩ := window_strict hp lo hi win
-  have dn : p ∣ n := (prime_product hp (show p ∣ m*n from ⟨s,eq⟩)).resolve_left
+  have dn : p ∣ n := (hp.dvd_mul (show p ∣ m*n from ⟨s,eq⟩)).resolve_left
     (not_dvd_of_lt pm hi)
   obtain ⟨k,rfl⟩ := dn
   rw [mul_left_comm m p k] at eq
@@ -636,17 +574,7 @@ theorem remove_multiplier (hp : IsPrime p) (hm : 0 < m) (lt : m < p)
   obtain ⟨l,hl,pl,rl⟩ := descend hp lo (km.trans_lt lt) rk
   exact (minimal l hl ⟨pl,rl⟩).elim
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
 /-! ## Main theorem -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
 
 lemma first_bound (odd : 2 < p) (h : x+x ≤ p) (k : y+y ≤ p) :
     x*x+y*y+1 < p*p := by
@@ -712,27 +640,15 @@ end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
 
 namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
 
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FourSquares
 
-theorem four_squares_in_every_model {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (n : V) :
-    ∃ a b c d : V, n=a*a+b*b+c*c+d*d := by
-  obtain ⟨a,_,b,_,c,_,d,_,e⟩ := all_rep n
-  exact ⟨a,b,c,d,e⟩
-
-theorem four_squares_bounded_idelta0 :
-    𝗜𝚫₀ ⊢ “∀ n, ∃ a < n+1, ∃ b < n+1, ∃ c < n+1, ∃ d < n+1,
-      n = a*a + b*b + c*c + d*d” := by
-  apply (idelta0_iff_isigma0 _).mpr
+theorem four_squares_isigma0 :
+    𝗜𝚺₀ ⊢ “∀ n, ∃ a, ∃ b, ∃ c, ∃ d, n = a*a + b*b + c*c + d*d” := by
   apply Arithmetic.complete.{0}
   intro V _ _
-  simpa [models_iff, Rep, le_iff_lt_succ] using (fun n : V => all_rep n)
-
-theorem four_squares_idelta0 :
-    𝗜𝚫₀ ⊢ “∀ n, ∃ a, ∃ b, ∃ c, ∃ d, n = a*a + b*b + c*c + d*d” := by
-  apply (idelta0_iff_isigma0 _).mpr
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  simpa [models_iff] using (fun n : V => four_squares_in_every_model n)
+  have h (n : V) : ∃ a b c d : V, n = a*a + b*b + c*c + d*d := by
+    obtain ⟨a,_,b,_,c,_,d,_,e⟩ := all_rep n
+    exact ⟨a,b,c,d,e⟩
+  simpa [models_iff] using h
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes

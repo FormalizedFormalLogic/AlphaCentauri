@@ -1,11 +1,11 @@
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
+import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
 import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 
-/-! # Unbounded primes
-
-The existence of a prime above any given element in models of `𝗜𝚺₀`, by a compression argument. -/
+/-! # Infinitude of primes over `𝗜𝚺₀` -/
 
 /-! ## Least residue -/
 
@@ -35,7 +35,7 @@ lemma reverse_residue (pos : 0 < p) (hr : 0 < r) (lt : r < p) :
         rw [mul_add,mul_one,add_assoc,add_comm (p%r),div_add_mod]
   rw [e,mod_mul_add' _ _ pos,mod_eq_self_of_lt ((mod_lt _ hr).trans lt)]
 
-theorem prime_inverse (hp : IsPrime p) (hx : ¬p ∣ x) : ∃ t < p, t*x%p = 1 := by
+lemma prime_inverse (hp : IsPrime p) (hx : ¬p ∣ x) : ∃ t < p, t*x%p = 1 := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have pos := zero_lt_one.trans hp.1
   have hn : 0 < x%p := lt_of_le_of_ne (Arithmetic.zero_le _)
@@ -56,30 +56,7 @@ theorem prime_inverse (hp : IsPrime p) (hx : ¬p ∣ x) : ∃ t < p, t*x%p = 1 :
     exact reverse_residue pos hr rp
   exact ⟨i,hi,e.trans ((hp.2 r rp.le dvd).resolve_right rp.ne)⟩
 
-theorem prime_product (hp : IsPrime p) (h : p ∣ x*y) : p ∣ x ∨ p ∣ y := by
-  by_cases hx : p ∣ x
-  · exact Or.inl hx
-  obtain ⟨t,_,ht⟩ := prime_inverse hp hx
-  have pos := zero_lt_one.trans hp.1
-  right
-  apply mod_eq_zero_iff_dvd.mp
-  calc
-    y%p = (t*x%p)*y%p := by rw [ht,one_mul]
-    _ = (t*(x*y))%p := by rw [mul_reduce_left pos,mul_assoc]
-    _ = 0 := mod_eq_zero_iff_dvd.mpr (dvd_mul_of_dvd_right h t)
-
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Prime powers -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 lemma greatest_below {S : V → Prop} (dS : 𝚺ᴬ₀.DefinablePred S) (hi : i ≤ n) (h : S i) :
     ∃ v ≤ n, S v ∧ ∀ t ≤ n, S t → t ≤ v := by
@@ -93,97 +70,57 @@ lemma greatest_below {S : V → Prop} (dS : 𝚺ᴬ₀.DefinablePred S) (hi : i 
   have le : z ≤ n-t := le_of_not_gt fun lt => l _ lt ⟨t,ht,st,f⟩
   exact (add_le_add_iff_right z).mp ((add_le_add_right le t).trans_eq (f.trans e.symm))
 
+/-- `u` is a power of the prime `p`, possibly `1`. -/
 def PurePower (p u : V) : Prop := 0 < u ∧ ∀ r ≤ u, IsPrime r → r ∣ u → r = p
 
 lemma pure_one (p : V) : PurePower p 1 :=
   ⟨zero_lt_one,fun _ le hp => (hp.1.not_ge le).elim⟩
 
+lemma purePower_iff (hp : IsPrime p) : PurePower p u ↔ u = 1 ∨ IsPrimePower p u := by
+  constructor
+  · intro hu
+    rcases (pos_iff_one_le.mp hu.1).eq_or_lt with e|high
+    · exact .inl e.symm
+    · exact .inr ⟨hp,high,hu.2⟩
+  · rintro (rfl|h)
+    · exact pure_one p
+    · exact ⟨h.pos,h.2.2⟩
+
 lemma PurePower.dvd (hu : PurePower p u) (high : 1 < u) : p ∣ u := by
   obtain ⟨s,l,prime,dvd⟩ := exists_prime_divisor high
   rwa [hu.2 s l prime dvd] at dvd
 
-lemma PurePower.factor (hu : PurePower p u) (dv : v ∣ u) : PurePower p v := by
-  have lv := Arithmetic.le_of_dvd hu.1 dv
-  have pos := lt_of_le_of_ne (Arithmetic.zero_le v) (by
-    intro eq
-    rw [← eq,zero_dvd_iff] at dv
-    exact hu.1.ne' dv)
-  exact ⟨pos,fun r l hr d => hu.2 r (l.trans lv) hr (dvd_trans d dv)⟩
-
 lemma PurePower.peel (hp : IsPrime p) (hu : PurePower p u) (high : 1 < u) :
     ∃ v, u=p*v ∧ PurePower p v ∧ v < u := by
-  obtain ⟨v,e⟩ := hu.dvd high
-  have hv := hu.factor (show v ∣ u by rw [e]; exact dvd_mul_left _ _)
-  exact ⟨v,e,hv,(lt_mul_of_one_lt_left hv.1 hp.1).trans_eq e.symm⟩
-
-lemma prime_dvd_prime (hp : IsPrime p) (hq : IsPrime q) (d : p ∣ q) : p=q :=
-  (hq.2 _ (Arithmetic.le_of_dvd (zero_lt_one.trans hq.1) d) d).resolve_left hp.1.ne'
+  rcases (show IsPrimePower p u from ⟨hp,high,hu.2⟩).eq_or_exists_mul with e|⟨s,hs,e⟩
+  · exact ⟨1,by rw [e,mul_one],pure_one p,high⟩
+  · exact ⟨s,e,(purePower_iff hp).mpr (.inr hs),e ▸ lt_mul_of_one_lt_left hs.pos hp.1⟩
 
 lemma PurePower.step (hp : IsPrime p) (hu : PurePower p u) : PurePower p (p*u) := by
-  refine ⟨mul_pos (zero_lt_one.trans hp.1) hu.1,?_⟩
-  intro r _ hr d
-  rcases prime_product hr d with e|e
-  · exact prime_dvd_prime hr hp e
-  · exact hu.2 _ (Arithmetic.le_of_dvd hu.1 e) hr e
-
-lemma cancel_divisor (hp : 0 < p) (h : p*u ∣ p*v) : u ∣ v := by
-  obtain ⟨t,e⟩ := h
-  rw [mul_assoc] at e
-  exact ⟨t,mul_left_cancel₀ hp.ne' e⟩
-
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+  rw [purePower_iff hp] at hu ⊢
+  rcases hu with rfl|h
+  · exact .inr (by rw [mul_one]; exact hp.isPrimePower)
+  · exact .inr (by rw [mul_comm]; exact h.mul_prime)
 
 /-! ## Order of prime powers -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
-
 lemma PurePower.chain (hp : IsPrime p) (hu : PurePower p u) (hv : PurePower p v)
     (h : u ≤ v) : u ∣ v := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  suffices PurePower p u → ∀ w ≤ v, PurePower p w → u ≤ w → u ∣ w from
-    this hu v le_rfl hv h
-  clear h hu
-  induction u using ISigma0.order_induction
-  · unfold PurePower
-    definability
-  case ind u ih =>
-    intro pu w lw pw l
-    rcases (pos_iff_one_le.mp pu.1).eq_or_lt with e|high
-    · rw [← e]; exact one_dvd _
-    obtain ⟨s,es,ps,ls⟩ := pu.peel hp high
-    obtain ⟨t,et,pt,lt⟩ := pw.peel hp (high.trans_le l)
-    rw [es,et] at l ⊢
-    have st := (mul_le_mul_iff_right₀ (zero_lt_one.trans hp.1)).mp l
-    exact mul_dvd_mul_left p (ih _ ls ps _ (lt.le.trans lw) pt st)
+  rcases (purePower_iff hp).mp hu with rfl|hu'
+  · exact one_dvd _
+  rcases (purePower_iff hp).mp hv with rfl|hv'
+  · exact (not_le.mpr hu'.2.1 h).elim
+  rcases hu'.dvd_or_dvd hv' with d|d
+  · exact d
+  · obtain rfl := le_antisymm h (Arithmetic.le_of_dvd hu'.pos d)
+    exact dvd_rfl
 
 lemma PurePower.remove (hp : IsPrime p) (hu : PurePower p u)
     (nx : ¬p ∣ x) (d : u ∣ x*y) : u ∣ y := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  suffices PurePower p u → ∀ z ≤ y, u ∣ x*z → u ∣ z from this hu y le_rfl d
-  clear d hu
-  induction u using ISigma0.order_induction
-  · unfold PurePower
-    definability
-  case ind u ih =>
-    intro pu z lz h
-    rcases (pos_iff_one_le.mp pu.1).eq_or_lt with e|high
-    · rw [← e]; exact one_dvd _
-    obtain ⟨s,es,ps,ls⟩ := pu.peel hp high
-    have dz := (prime_product hp (dvd_trans (pu.dvd high) h)).resolve_left nx
-    obtain ⟨t,et⟩ := dz
-    have lt : t ≤ z := by
-      rw [et]; exact le_mul_of_one_le_left (Arithmetic.zero_le _) hp.1.le
-    rw [es,et,mul_left_comm x p] at h
-    rw [es,et]
-    exact mul_dvd_mul_left p (ih _ ls ps _ (lt.trans lz)
-      (cancel_divisor (zero_lt_one.trans hp.1) h))
+  rcases (purePower_iff hp).mp hu with rfl|h
+  · exact one_dvd _
+  · rw [mul_comm] at d
+    exact h.dvd_of_dvd_mul d nx
 
 lemma PurePower.combine (hp : IsPrime p) (hu : PurePower p u)
     (nx : ¬p ∣ x) (dx : x ∣ y) (du : u ∣ y) : x*u ∣ y := by
@@ -192,24 +129,15 @@ lemma PurePower.combine (hp : IsPrime p) (hu : PurePower p u)
 
 lemma PurePower.grow (hp : IsPrime p) (hu : PurePower p u) (hv : PurePower p v)
     (h : u < v) : p*u ≤ v := by
-  obtain ⟨w,e⟩ := hu.chain hp hv h.le
-  have l : 1 < w := (mul_lt_mul_iff_right₀ hu.1).mp (by rw [mul_one,← e]; exact h)
-  have ds : w ∣ v := by rw [e]; exact dvd_mul_left _ _
-  have pw := (hv.factor ds).dvd l
-  exact Arithmetic.le_of_dvd hv.1 (by rw [mul_comm,e]; exact mul_dvd_mul_left _ pw)
-
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+  rcases (purePower_iff hp).mp hu with rfl|hu'
+  · rw [mul_one]
+    exact Arithmetic.le_of_dvd hv.1 (hv.dvd h)
+  rcases (purePower_iff hp).mp hv with rfl|hv'
+  · exact (not_lt.mpr (pos_iff_one_le.mp hu.1) h).elim
+  · rw [mul_comm]
+    exact hu'.mul_le_of_lt hv' h
 
 /-! ## Smooth part -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 def BelowPrime (p x : V) : Prop := ∀ r ≤ x, IsPrime r → r ∣ x → r < p
 
@@ -243,7 +171,7 @@ lemma prior_before (pos : 0 < y) (hp : IsPrime p) (a : PriorPart y p M)
   have dv := prior_extend hp a hu du
   apply b.2.2.2 _ (Arithmetic.le_of_dvd pos dv) dv
   intro r _ hr dr
-  rcases prime_product hr dr with e|e
+  rcases hr.dvd_mul dr with e|e
   · exact (a.2.2.1 _ (Arithmetic.le_of_dvd a.1 e) hr e).trans lt
   · rwa [hu.2 _ (Arithmetic.le_of_dvd hu.1 e) hr e]
 
@@ -267,18 +195,7 @@ lemma strip_prime (pos : 0 < x) (hp : IsPrime p) (b : BelowPrime (p+1) x) :
   exact (lt_mul_of_one_lt_left hu.1 hp.1).not_ge
     (max _ (Arithmetic.le_of_dvd pos d') ⟨hu.step hp,d'⟩)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Prime cut -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 lemma positive_factor (pos : 0 < y) (d : x ∣ y) : 0 < x := by
   rcases (Arithmetic.zero_le x).eq_or_lt with e|e
@@ -344,18 +261,7 @@ lemma step_cover (pos : 0 < y) (low : j < log y) :
   exact ⟨p,lp,v,Arithmetic.le_of_dvd pos dv,M,lM,⟨hp,pre,hv,dz⟩,
     le_of_not_gt fun h => min v lt ⟨hv,dv,h⟩,jz⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Prime slots -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 lemma log_product_low (hx : 0 < x) (hy : 0 < y) : log x+log y ≤ log (x*y) := by
   have e := (level_pow x).add_mul (level_pow y)
@@ -405,7 +311,7 @@ lemma PrimeStep.ordered (a : PrimeStep y p v M) (b : PrimeStep y q w N)
   · rw [a.2.1.unique pos b.2.1]
     exact Arithmetic.mul_le_mul_left (a.2.2.1.grow a.1 b.2.2.1 lt)
 
-theorem prime_slot_injective (pos : 0 < y)
+lemma prime_slot_injective (pos : 0 < y)
     (a : PrimeStep y p v M) (b : PrimeStep y q w N) (lh : h ≤ log p) (lk : k ≤ log q)
     (e : 2*log (M*v)+h = 2*log (N*w)+k) : p=q ∧ v=w ∧ h=k := by
   have f (l : p < q ∨ p=q ∧ v < w) : False :=
@@ -423,18 +329,7 @@ theorem prime_slot_injective (pos : 0 < y)
   rw [a.2.1.unique pos b.2.1] at e
   exact ⟨rfl,rfl,add_left_cancel e⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Row distance -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 def Wrapped (a u i k d : V) : Prop :=
   0 < d ∧ d ≤ a ∧ u ∣ d ∧ (i=k+d ∨ u*(a/u+1)+i=k+d)
@@ -477,7 +372,7 @@ lemma wrap_exists (pos : 0 < u) (li : i < a) (lk : k < a) (ne : i ≠ k)
   · exact ⟨i-k,difference_pos lt,(sub_le_self _ _).trans li.le,divisor_offset pos lt.le dk di,
       .inl (add_tsub_self_of_le lt.le).symm⟩
 
-theorem Wrapped.unique (pos : 0 < u) (li : i < a) (lj : j < a)
+lemma Wrapped.unique (pos : 0 < u) (li : i < a) (lj : j < a)
     (hi : Wrapped a u i k d) (hj : Wrapped a u j k d) : i=j := by
   have large := lt_mul_div a pos
   rcases hi.2.2.2 with e|e <;> rcases hj.2.2.2 with f|f
@@ -486,18 +381,7 @@ theorem Wrapped.unique (pos : 0 < u) (li : i < a) (lj : j < a)
   · exact ((lj.trans_le (large.le.trans le_self_add)).ne (f.trans e.symm)).elim
   · exact add_left_cancel (e.trans f.symm)
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Prime rows -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 def TopRow (a x p k : V) : Prop :=
   k < a ∧ ∀ i < a, ∀ u ≤ x+a, PurePower p u → u ∣ x+i → u ∣ x+k
@@ -568,18 +452,7 @@ lemma PrimeCode.unique (u : PrimeCode p c) (v : PrimeCode q c) : p=q := by
   · exact (l.ne' r).elim
   · exact h.trans g.symm
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Slot transport -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 lemma prior_defined : 𝚺ᴬ₀.DefinableRel₃ (PriorPart : V → V → V → Prop) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -628,7 +501,7 @@ lemma carried_bound (s : PrimeStep d p v N) (pos : 0 < d) (le : d ≤ a) (lh : h
 lemma dist_index (pos : 0 < d) (le : d ≤ a) : d-1 < a :=
   lt_of_lt_of_le ((lt_add_one _).trans_eq (sub_add_self_of_le (pos_iff_one_le.mp pos))) le
 
-theorem transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x+i))
+lemma transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x+i))
     (size : ∀ p ≤ x+i, IsPrime p → p ≤ a) (free : ¬MarkedRow a x i) :
     ∃ z < a*(2*log a), Transport a x i j z := by
   have row := pos.trans_le (le_self_add : x ≤ x+i)
@@ -645,20 +518,9 @@ theorem transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x+i))
   exact ⟨_,stripe_lt (dist_index wrap.1 wrap.2.1) (carried_bound t wrap.1 wrap.2.1 lh),
     p,small,v,lv,M,lM,h,lh,k,lk,d,wrap.2.1,N,lN,s,e,first,wrap,t,rfl⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Prime routing -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
-
-theorem transport_unique (pos : 0 < x) (li : i < a) (lr : r < a)
+lemma transport_unique (pos : 0 < x) (li : i < a) (lr : r < a)
     (c : Transport a x i j z) (c' : Transport a x r s z) : i=r ∧ j=s := by
   obtain ⟨p,_,v,_,M,_,h,lh,k,_,d,ld,N,_,t,e,f,w,u,g⟩ := c
   obtain ⟨q,_,v',_,M',_,h',lh',k',_,d',ld',N',_,t',e',f',w',u',g'⟩ := c'
@@ -706,7 +568,7 @@ lemma MarkCode.unique (m : MarkCode a x i j y) (n : MarkCode a x r s y)
   subst q
   exact ⟨fp.unique fq,ej⟩
 
-theorem route_unique (pos : 0 < x) (li : i < a) (lr : r < a)
+lemma route_unique (pos : 0 < x) (li : i < a) (lr : r < a)
     (lj : j < 9*log a) (ls : s < 9*log a)
     (m : Route a x i j y) (n : Route a x r s y) : i=r ∧ j=s := by
   rcases m with m|⟨z,_,u,e⟩ <;> rcases n with n|⟨z',_,v,e'⟩
@@ -717,7 +579,7 @@ theorem route_unique (pos : 0 < x) (li : i < a) (lr : r < a)
     subst z'
     exact transport_unique pos li lr u v
 
-theorem route_exists (pos : 0 < x) (li : i < a) (lj : j < 9*log a)
+lemma route_exists (pos : 0 < x) (li : i < a) (lj : j < 9*log a)
     (room : 9*log a ≤ log (x+i)) (size : ∀ p ≤ x+i, IsPrime p → p ≤ a) :
     ∃ y < boundary a + a*(2*log a), Route a x i j y := by
   by_cases mark : MarkedRow a x i
@@ -728,18 +590,7 @@ theorem route_exists (pos : 0 < x) (li : i < a) (lj : j < 9*log a)
   obtain ⟨z,lz,t⟩ := transport_exists pos li (lj.trans_le room) size mark
   exact ⟨boundary a+z,add_lt_add_right lz _,.inr ⟨z,lz,t,rfl⟩⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Gap capacity -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 lemma six_two (ha : 6 ≤ a) : 2 ≤ a := by
   exact le_trans (by simpa only [Nat.cast_ofNat] using
@@ -753,7 +604,7 @@ lemma gap_positive (ha : 6 ≤ a) : 0 < a ∧ 0 < log a ∧ 0 < 9*log a := by
     simpa only [Nat.cast_ofNat,Nat.cast_one] using (Nat.cast_le (α := V)).mpr (by decide : 1 ≤ 9))
   exact ⟨pos,lp,mul_pos pp lp⟩
 
-theorem gap_capacity (ha : 6 ≤ a) : boundary a + a*(2*log a) ≤ 8*(a*log a) := by
+lemma gap_capacity (ha : 6 ≤ a) : boundary a + a*(2*log a) ≤ 8*(a*log a) := by
   apply (mul_le_mul_iff_right₀ (zero_lt_two : (0 : V) < 2)).mp
   calc
     _ = (9*(2*(a/2))+3*6+4*a)*log a := by unfold boundary; grind only
@@ -786,29 +637,18 @@ lemma split_input (ha : 6 ≤ a) (lz : z < 9*(a*log a)) :
   exact ⟨z/(9*log a),div_lt_of_lt_mul lz,z%(9*log a),mod_lt _ (gap_positive ha).2.2,
     by rw [mul_comm,div_add_mod]⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
 /-! ## Prime compression -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
-
 
 def GapRoute (a z y : V) : Prop :=
   ∃ i < a, ∃ j < 9*log a, z = i*(9*log a)+j ∧ Route a (a^10) i j y
 
-theorem gap_route_defined (a : V) : 𝚺ᴬ₀.DefinableRel (GapRoute a) := by
+lemma gap_route_defined (a : V) : 𝚺ᴬ₀.DefinableRel (GapRoute a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := route_defined a (a^10)
   unfold GapRoute
   definability
 
-theorem gap_route_total (ha : 6 ≤ a) (gap : ∀ p ≤ a^11, IsPrime p → p ≤ a)
+lemma gap_route_total (ha : 6 ≤ a) (gap : ∀ p ≤ a^11, IsPrime p → p ≤ a)
     (lz : z < 9*(a*log a)) : ∃ y < 8*(a*log a), GapRoute a z y := by
   obtain ⟨i,li,j,lj,eq⟩ := split_input ha lz
   have pos := pow_pos (gap_positive ha).1 10
@@ -816,87 +656,31 @@ theorem gap_route_total (ha : 6 ≤ a) (gap : ∀ p ≤ a^11, IsPrime p → p �
     (fun p lp => gap p (lp.trans (row_high ha li)))
   exact ⟨y,ly.trans_le (gap_capacity ha),i,li,j,lj,eq,hit⟩
 
-theorem gap_route_disjoint (ha : 6 ≤ a) (hz : GapRoute a z y) (hw : GapRoute a w y) : z=w := by
+lemma gap_route_disjoint (ha : 6 ≤ a) (hz : GapRoute a z y) (hw : GapRoute a w y) : z=w := by
   obtain ⟨i,li,j,lj,ez,u⟩ := hz
   obtain ⟨r,lr,s,ls,ew,v⟩ := hw
   obtain ⟨rfl,rfl⟩ := route_unique (pow_pos (gap_positive ha).1 10) li lr lj ls u v
   exact ez.trans ew.symm
 
-theorem prime_gap_compression (ha : 6 ≤ a) (gap : ∀ p ≤ a^11, IsPrime p → p ≤ a) :
+lemma prime_gap_compression (ha : 6 ≤ a) (gap : ∀ p ≤ a^11, IsPrime p → p ≤ a) :
     ∃ f : V → V, Compression (9*(a*log a)) (8*(a*log a)) f :=
   relational_compression (gap_route_defined a) (fun _ l => gap_route_total ha gap l)
     (fun _ _ _ _ _ _ => gap_route_disjoint ha)
 
-theorem prime_above_six (ha : 6 ≤ a) : ∃ p ≤ a^11, a < p ∧ IsPrime p := by
+lemma prime_above_six (ha : 6 ≤ a) : ∃ p ≤ a^11, a < p ∧ IsPrime p := by
   by_contra bad
   have gap : ∀ p ≤ a^11, IsPrime p → p ≤ a :=
     fun p lp hp => le_of_not_gt fun gt => bad ⟨p,lp,gt,hp⟩
   obtain ⟨f,cf⟩ := prime_gap_compression ha gap
   exact no_nine_into_eight (mul_pos (gap_positive ha).1 (gap_positive ha).2.1) cf
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-/-! ## Unbounded primes -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-
-theorem primes_in_every_model (x : V) : ∃ p : V, x < p ∧ IsPrime p := by
-  obtain ⟨p,_,l,hp⟩ := prime_above_six (show (6 : V) ≤ x+6 from le_add_self)
-  exact ⟨p,le_self_add.trans_lt l,hp⟩
-
-theorem all_models_primes : AllModels := by
-  intro V _ _ x
-  exact primes_in_every_model x
-
-theorem primes_target : Target :=
-  target_iff_allModels.mpr all_models_primes
-
-theorem unbounded_primes_idelta0 : 𝗜𝚫₀ ⊢ unboundedPrimes :=
-  idelta0_iff_target.mpr primes_target
-
-theorem primes_explicit : 𝗜𝚫₀ ⊢ “∀ x, ∃ p, x < p ∧ !isPrime.val p” :=
-  unbounded_primes_idelta0
-
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-/-! ## Prime statements -/
-
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-
-theorem primes_expanded :
-    𝗜𝚫₀ ⊢ “∀ x, ∃ p, x < p ∧ (1 < p ∧
-      ∀ d < p+1, (∃ t < p+1, p = d*t) → d = 1 ∨ d = p)” := by
-  apply (idelta0_iff_isigma0 _).mpr
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  simpa [models_iff, IsPrime, dvd_iff_bounded, le_iff_lt_succ] using
-    (fun x : V => primes_in_every_model x)
-
-def primeBoundFormula : ArithmeticFormula ℕ :=
-  “∀ x, ↑(6 : ℕ) < x+1 → ∃ p <⁺ (!(powerTerm 11) x), x < p ∧ !isPrime.val p”
-
-def primeBoundSentence : ArithmeticSentence := .univCl primeBoundFormula
-
-theorem models_primeBound_iff : V↓[ℒₒᵣ] ⊧ primeBoundSentence ↔
-    ∀ x : V, 6 ≤ x → ∃ p ≤ x^11, x < p ∧ IsPrime p := by
-  simp [models_iff, Semiformula.eval_univCl, primeBoundSentence, primeBoundFormula,
-    Semiformula.eval_substs, Semiterm.val_substs, val_powerTerm, Matrix.comp_vecCons'',
-    numeral_eq_natCast, isPrime, IsPrime, le_iff_lt_succ]
-
-theorem prime_bound_idelta0 : 𝗜𝚫₀ ⊢ primeBoundSentence := by
-  apply (idelta0_iff_isigma0 _).mpr
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  exact models_primeBound_iff.mpr (fun _ h => prime_above_six h)
+/-- `𝗜𝚺₀` proves the infinitude of primes.
+- [PWW88, Problem 1] -/
+theorem provable_infinitudeOfPrimes_ISigma0 : 𝗜𝚺₀ ⊢ infinitudeOfPrimes :=
+  complete 𝗜𝚺₀ infinitudeOfPrimes fun (M : Type) _ _ ↦ by
+    apply models_infinitudeOfPrimes_iff.mpr
+    intro x
+    obtain ⟨p,_,l,hp⟩ := prime_above_six (show (6 : M) ≤ x+6 from le_add_self)
+    exact ⟨p,le_self_add.trans_lt l,hp⟩
 
 end FFL.FirstOrder.Arithmetic.BoundedPrimes

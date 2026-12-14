@@ -1,4 +1,4 @@
-import BoundedPrimes.Relativized.Moments
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Comparison
 
 /-!

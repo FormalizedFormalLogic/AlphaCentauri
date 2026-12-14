@@ -1,5 +1,4 @@
-import BoundedPrimes.Relativized.Schedules
-import BoundedPrimes.Relativized.CubicDesign
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
 
 /-! # Moments

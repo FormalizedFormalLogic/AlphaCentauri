@@ -1,10 +1,7 @@
-import BoundedPrimes.Relativized.Fields
-import BoundedPrimes.Relativized.PackSum
-import BoundedPrimes.Relativized.Passes
-import BoundedPrimes.Relativized.Totals
-import BoundedPrimes.Relativized.Lists
-import BoundedPrimes.Relativized.MatrixRows
-import BoundedPrimes.Relativized.Curves
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Fields
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
 
 /-!
 # Comparison

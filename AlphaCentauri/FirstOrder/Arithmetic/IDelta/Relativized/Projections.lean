@@ -1,6 +1,5 @@
-import BoundedPrimes.Relativized.Restrictions
-import BoundedPrimes.Relativized.MatrixRows
-import BoundedPrimes.Relativized.PackSum
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Walk
 
 /-!

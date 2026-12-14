@@ -1,5 +1,5 @@
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
-import BoundedPrimes.Relativized.Schedules
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 
 /-! # Interpolation
 

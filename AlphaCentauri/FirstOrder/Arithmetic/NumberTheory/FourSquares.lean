@@ -1,7 +1,6 @@
-import BoundedPrimes.Divisor
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.UnboundedPrimes
 import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
-import BoundedPrimes.Schema
 
 /-! # Four squares
 

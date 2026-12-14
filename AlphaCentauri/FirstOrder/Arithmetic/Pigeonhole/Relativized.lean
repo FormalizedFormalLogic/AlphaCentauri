@@ -1,11 +1,10 @@
-import BoundedPrimes.ShortIntervals
-import BoundedPrimes.Schema
-import BoundedPrimes.IterationFormula
-import BoundedPrimes.Relativized.Models
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
 import Foundation.FirstOrder.Arithmetic.Exponential.Log
-import BoundedPrimes.Relativized.PolySum
-import BoundedPrimes.Relativized.Intervals
-import BoundedPrimes.Relativized.Interpretation
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
 
 /-! # Pigeonhole principle in the expanded language
 

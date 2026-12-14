@@ -1,5 +1,5 @@
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-import BoundedPrimes.Message
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 
 /-! # Relativized missing message
 

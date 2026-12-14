@@ -1,13 +1,7 @@
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-import BoundedPrimes.Iteration
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMessage
-import BoundedPrimes.IterationSchema
-import BoundedPrimes.PackingSchema
-import BoundedPrimes.Column
-import BoundedPrimes.CarryLaw
-import BoundedPrimes.Sum
-import BoundedPrimes.SumFormula
-import BoundedPrimes.PolySum
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 
 /-! # Relativized short sums
 

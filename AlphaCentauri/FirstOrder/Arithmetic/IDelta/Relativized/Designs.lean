@@ -1,7 +1,7 @@
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.CountingTrees
-import BoundedPrimes.Word
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-import BoundedPrimes.ShortIntervals
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 
 /-! # Relativized designs
 

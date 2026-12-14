@@ -1,8 +1,7 @@
-import BoundedPrimes.Divisor
-import BoundedPrimes.Level
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
-import BoundedPrimes.Schema
-import BoundedPrimes.IterationFormula
+import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 
 /-! # Unbounded primes
 

@@ -762,7 +762,7 @@ theorem HenkinSet.of_derivable {s ψ : V} (hψ : IsFormula L ψ)
   exact henkinSet_of_forall_mem hS hc₀ hcons hψ (exists_forall_mem_henkinContext h₁) h
 
 /-- The negation of every formula of the initial context is in the Henkin set. -/
-theorem HenkinSet.neg_of_mem {x : V} (hx : x ∈ c₀) : HenkinSet S c₀ (neg L x) := by
+lemma HenkinSet.neg_of_mem {x : V} (hx : x ∈ c₀) : HenkinSet S c₀ (neg L x) := by
   apply henkinSet_of_forall_mem hS hc₀ hcons (s := {x}) (hc₀ x hx).neg
   · use 0
     intro p hp

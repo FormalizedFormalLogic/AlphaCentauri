@@ -104,7 +104,8 @@ lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
   constructor
   · intro h
     obtain ⟨u, hu⟩ := C.exists_witness φ.val (Semiformula.isSemiformula_one φ) h
-    exact ⟨u, by simpa [substs1] using hu⟩
+    use u
+    simpa [substs1] using hu
   · rintro ⟨u, hu⟩
     exact C.mem_of_tprovable_imp (TProof.subst_imp_exs (T := T) φ _) hu
 
@@ -193,7 +194,8 @@ variable (C) in
 lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
   obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 (n + 2)
     (P := fun a ↦ C.Equal a u) (C.equal_definable u) (x := u) (Equal.refl C u)
-  exact ⟨a, fun y hy hya ↦ hmin y hy (hya.trans ha), ha⟩
+  use a
+  exact ⟨fun y hy hya ↦ hmin y hy (hya.trans ha), ha⟩
 
 lemma IsRepresentative.eq_of_equal {a b : V} (ha : C.IsRepresentative a)
     (hb : C.IsRepresentative b) (h : C.Equal a b) : a = b := by
@@ -215,13 +217,8 @@ lemma exists_isRepresentative_equal (t : Semiterm V ℒₒᵣ 0) :
   obtain ⟨a, ha, hau⟩ := C.exists_isRepresentative u
   have h₂ : C.Mem (Semiformula.equal t (Semiterm.fvar u)).val := by
     simpa [Semiformula.equal] using hu
-  exact ⟨a, ha, C.mem_equal_trans h₂ hau.symm⟩
-
-lemma IsRepresentative.eq_of_mem_equal {t : Semiterm V ℒₒᵣ 0} {y y' : V}
-    (hy : C.IsRepresentative y) (hy' : C.IsRepresentative y')
-    (h : C.Mem (Semiformula.equal t (Semiterm.fvar y)).val)
-    (h' : C.Mem (Semiformula.equal t (Semiterm.fvar y')).val) : y = y' :=
-  hy.eq_of_equal hy' (C.mem_equal_trans (C.mem_equal_symm h) h')
+  use a
+  exact ⟨ha, C.mem_equal_trans h₂ hau.symm⟩
 
 end equality
 
@@ -261,14 +258,6 @@ instance : LT C.Model :=
   ⟨fun a b ↦ C.Mem (Semiformula.rel Language.LT.lt
     (fun i ↦ Semiterm.fvar (![a, b] i).val : SemitermVec V ℒₒᵣ 2 0)).val⟩
 
-lemma Model.func_eq {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
-    (Tarski.Structure.func f z : C.Model) = Model.func f z := by
-  cases f
-  · exact congrArg (Model.func _) (Subsingleton.elim _ _)
-  · exact congrArg (Model.func _) (Subsingleton.elim _ _)
-  · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
-  · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
-
 /-- A closed term with `k` bound variables evaluated at `e` in the model equals, in the completion,
 its instance by the free variables `u`. -/
 lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
@@ -276,6 +265,13 @@ lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k →
     C.Mem (Semiformula.equal
       ((⌜t⌝ : Semiterm V ℒₒᵣ k).subst (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0))
       (Semiterm.fvar (t.val e Empty.elim : C.Model).val)).val := by
+  have func_eq {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
+      (Tarski.Structure.func f z : C.Model) = Model.func f z := by
+    cases f
+    · exact congrArg (Model.func _) (Subsingleton.elim _ _)
+    · exact congrArg (Model.func _) (Subsingleton.elim _ _)
+    · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
+    · exact congrArg (Model.func _) (funext fun | 0 => rfl | 1 => rfl)
   induction t with
   | bvar i =>
     rw [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, FirstOrder.Semiterm.val_bvar]
@@ -283,7 +279,7 @@ lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k →
   | fvar x => exact x.elim
   | func f v ih =>
     rw [Semiterm.empty_typed_quote_func, Semiterm.substs_func, FirstOrder.Semiterm.val_func,
-      Model.func_eq]
+      func_eq]
     exact C.mem_equal_trans (C.mem_equal_func f ih) (Model.mem_equal_func f _)
 
 lemma Model.rel_iff {k : ℕ} (R : (ℒₒᵣ).Rel k) (z : Fin k → C.Model) :
@@ -306,9 +302,9 @@ private lemma subst_fvar_cons {k : ℕ} (x : V) (u : Fin k → V) (φ : Semiform
   cases i using Fin.cases <;> rfl
 
 variable (C) in
-lemma Model.exists_equal (x : V) : ∃ a : C.Model, C.Equal a.val x :=
-  let ⟨r, hr, hrx⟩ := C.exists_isRepresentative x
-  ⟨⟨r, hr⟩, hrx⟩
+lemma Model.exists_equal (x : V) : ∃ a : C.Model, C.Equal a.val x := by
+  obtain ⟨r, hr, hrx⟩ := C.exists_isRepresentative x
+  use ⟨r, hr⟩
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ T] in
 private lemma equal_cons {k : ℕ} {e : Fin k → C.Model} {u : Fin k → V} {a : C.Model} {x : V}
@@ -366,10 +362,12 @@ lemma Model.truth {k : ℕ} (β : Semisentence ℒₒᵣ k) {e : Fin k → C.Mod
     simp only [subst_fvar_cons]
     constructor
     · rintro ⟨a, hφ⟩
-      exact ⟨a.val, (ih (equal_cons (e := e) (Equal.refl C a.val) h)).mp hφ⟩
+      use a.val
+      exact (ih (equal_cons (e := e) (Equal.refl C a.val) h)).mp hφ
     · rintro ⟨x, hφ⟩
       obtain ⟨a, ha⟩ := Model.exists_equal C x
-      exact ⟨a, (ih (equal_cons ha h)).mpr hφ⟩
+      use a
+      exact (ih (equal_cons ha h)).mpr hφ
 
 variable (C) in
 /-- A sentence holds in the model built from the completion if and only if it is in the
@@ -399,19 +397,15 @@ lemma mem_equal_numeral (a : V) :
     C.Mem (Semiformula.equal (𝕹 a : Semiterm V ℒₒᵣ 0) (Semiterm.fvar (C.numeral a).val)).val :=
   (C.exists_isRepresentative_equal (𝕹 a : Semiterm V ℒₒᵣ 0)).choose_spec.2
 
-lemma numeral_eq_of_mem_equal {a : V} {z : C.Model}
-    (h : C.Mem (Semiformula.equal (𝕹 a : Semiterm V ℒₒᵣ 0) (Semiterm.fvar z.val)).val) :
-    C.numeral a = z :=
-  Model.ext <| (C.numeral a).isRepresentative.eq_of_mem_equal z.isRepresentative
-    (C.mem_equal_numeral a) h
-
 lemma numeral_func {k : ℕ} (f : (ℒₒᵣ).Func k) (v : Fin k → V) (c : V)
     (h : C.Mem
       (Semiformula.equal (Semiterm.func f fun i ↦ 𝕹(v i) : Semiterm V ℒₒᵣ 0) (𝕹 c)).val) :
     C.numeral c = Model.func f fun i ↦ C.numeral (v i) := by
-  apply C.numeral_eq_of_mem_equal
-  refine C.mem_equal_trans (C.mem_equal_symm h) <| C.mem_equal_trans
-    (C.mem_equal_func f fun i ↦ C.mem_equal_numeral (v i)) (Model.mem_equal_func f _)
+  apply Model.ext
+  apply (C.numeral c).isRepresentative.eq_of_equal (Model.func f _).isRepresentative
+  exact C.mem_equal_trans (C.mem_equal_symm (C.mem_equal_numeral c)) <|
+    C.mem_equal_trans (C.mem_equal_symm h) <| C.mem_equal_trans
+      (C.mem_equal_func f fun i ↦ C.mem_equal_numeral (v i)) (Model.mem_equal_func f _)
 
 lemma numeral_zero : C.numeral 0 = 0 := by
   rw [C.numeral_func Language.Zero.zero ![] 0
@@ -527,7 +521,8 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
           simp [equal_eq_equals]
         rwa [e] at h
     · obtain ⟨i, hi, hQ⟩ := ih h
-      exact ⟨i, hi.trans (lt_add_one m), hQ⟩
+      use i
+      exact ⟨hi.trans (lt_add_one m), hQ⟩
 
 /-- The map sending `a` to the representative of the numeral of `a` embeds `V` onto an initial
 segment of the model built from the completion.
@@ -583,11 +578,13 @@ theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Der
       have := henkinSet_definable (V := V) T
       definability
     isFormula := fun _ h ↦ h.isFormula
-    complete := fun x hx ↦ by
+    complete := by
+      intro x hx
       by_cases h : HenkinSet T c x
       · exact Or.inl h
       · exact Or.inr ((HenkinSet.neg_iff hS hc hcons hx).mpr h)
-    consistent := fun s hs hd ↦ by
+    consistent := by
+      intro s hs hd
       have h₁ : HenkinSet T c ^⊥ :=
         HenkinSet.of_derivable hS hc hcons (s := s) (by simp) hs
           (hd.wk (by simp [hd.isFormulaSet]) (by intro x hx; simp [hx]))

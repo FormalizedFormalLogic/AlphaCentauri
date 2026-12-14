@@ -333,4 +333,28 @@ instance :
 instance : 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
   union_localReflectionOn_Pi_strictlyWeakerThan_union_localReflection inferInstance
 
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] 𝗣𝗔 :=
+  Peano_union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt one_lt_two
+
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 :=
+  Peano_union_localReflectionOn_Pi_strictlyWeakerThan_of_lt (by decide) (by decide)
+
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] 𝗣𝗔 ⪱
+      𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 :=
+  have : 𝗕𝚺 2 ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
+  swt_of_wt_of_swt union_localReflectionOn_prenexHierarchy_equiv_hierarchy.le
+    (Peano_union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ 2)
+
+@[zoo]
+instance : 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
+  union_localReflectionOn_Pi_strictlyWeakerThan_union_localReflection inferInstance
+
 end FFL.FirstOrder.Arithmetic

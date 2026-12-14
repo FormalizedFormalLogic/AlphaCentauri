@@ -303,4 +303,28 @@ theorem Peano_uniformReflectionOn_Sigma_equiv_Pi_succ (n : ℕ) :
       𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] 𝗣𝗔 :=
   uniformReflectionOn_Sigma_equiv_Pi_succ
 
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] 𝗣𝗔 ≊
+      𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 :=
+  Peano_uniformReflectionOn_Sigma_equiv_Pi_succ 1
+
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] 𝗣𝗔 ≊
+      𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 :=
+  Peano_uniformReflectionOn_Sigma_equiv_Pi_succ 2
+
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗣𝗔 ⪯
+      𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 :=
+  union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le one_le_two
+
+@[zoo]
+instance :
+    𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗣𝗔 ⪯
+      𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] 𝗣𝗔 :=
+  union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le (by decide)
+
 end FFL.FirstOrder.Arithmetic

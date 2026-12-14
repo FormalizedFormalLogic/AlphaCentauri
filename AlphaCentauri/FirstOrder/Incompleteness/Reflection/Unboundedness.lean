@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
@@ -95,6 +96,8 @@ private lemma models_boundedReflectionSentence_iff :
   simp [boundedReflectionBody]
 
 end
+
+section
 
 variable [𝗜𝚺₁ ⪯ T] [𝗕𝚺(m + 1) ⪯ T]
 
@@ -218,5 +221,175 @@ theorem not_provable_localReflectionOn_Pi_succ_of_Sigma [𝗕𝚺n ⪯ T]
     ¬T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] T := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
   exact not_provable_localReflectionOn_Pi_succ_succ_of_Sigma_succ hC
+
+end
+
+section PrenexPi
+
+variable (T m)
+
+private noncomputable def piReflectionGuard : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “p v. ∃ x, !(qqToPrenexDef 𝚷 (m + 1)) x p ∧ !(isSemiformula ℒₒᵣ).sigma 0 x ∧
+    !(shiftGraph ℒₒᵣ) x x ∧ !(isPrenexHierarchy 𝚷 (m + 1)).sigma x ∧ !(provable T) x ∧
+    ∃ w, !(negGraph ℒₒᵣ) w v ∧ ∀ u < x, ¬!(proof T).pi u w”
+
+private lemma hierarchy_neg_piReflectionGuard :
+    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 (∼(piReflectionGuard T m).val) :=
+  (piReflectionGuard T m).sigma_prop.neg
+
+private noncomputable def piReflectionFormula : ℬ[<, ℒₒᵣ].Prenex 𝚷 (m + 1) Empty 1 :=
+  Bounding.Prenex.pairAll <| Bounding.Prenex.pairOr
+    ((hierarchy_neg_piReflectionGuard T m).prenex.raise (Nat.le_add_left 1 m))
+    ((prenexSatisfiedPrenex 𝚷 m).rew (Rew.subst ![‘0’, #0]))
+
+private noncomputable def piReflectionFixedpoint : ArithmeticSentence :=
+  fixedpoint (piReflectionFormula T m).val
+
+private noncomputable def piReflectionSentence : ℬ[<, ℒₒᵣ].Prenex 𝚷 (m + 1) Empty 0 :=
+  (piReflectionFormula T m).rew (Rew.subst ![⌜piReflectionFixedpoint T m⌝])
+
+variable {T m}
+
+private lemma models_piReflectionSentence_iff {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
+    V↓[ℒₒᵣ] ⊧ (piReflectionSentence T m).val ↔
+      ∀ p : V, (∃ x, x = qqToPrenex 𝚷 (m + 1) p ∧ IsSemiformula ℒₒᵣ 0 x ∧ shift ℒₒᵣ x = x ∧
+        IsPrenexHierarchy 𝚷 (m + 1) x ∧ Provable T x ∧
+          ∀ u < x, ¬Proof T u (neg ℒₒᵣ ⌜piReflectionFixedpoint T m⌝)) →
+        PrenexSatisfied 𝚷 (m + 1) 0 p := by
+  have hG := models_of_provable (M := V) inferInstance
+    ((hierarchy_neg_piReflectionGuard T m).provable_prenex (𝗕𝚺 1))
+  simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
+    LogicalConnective.Prop.iff_eq] at hG
+  have e : V↓[ℒₒᵣ] ⊧ (piReflectionSentence T m).val ↔
+      V ⊧/![⌜piReflectionFixedpoint T m⌝] (piReflectionFormula T m).val := by
+    simp [piReflectionSentence, models_iff, -Bounding.Prenex.val_piInv,
+      -Bounding.Prenex.val_sigmaInv]
+  rw [e, piReflectionFormula, Semiformula.Evalb, Bounding.Prenex.eval_pairAll]
+  apply forall_congr'
+  intro p
+  rw [Bounding.Prenex.eval_pairOr, Bounding.Prenex.models_raise, ← hG, imp_iff_not_or]
+  apply or_congr
+  · rw [LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq]
+    apply not_congr
+    simp [piReflectionGuard, eq_comm]
+  · have h := eval_prenexSatisfiedPrenex (V := V) 𝚷 m 0 p
+    simp only [Semiformula.Evalb] at h
+    rw [← h, Bounding.Prenex.val_rew, Semiformula.eval_rew]
+    apply iff_of_eq
+    congr 2
+    funext i
+    match i with
+    | 0 => simp
+    | 1 => simp
+
+variable [𝗜𝚺₁ ⪯ T]
+
+private lemma provable_localReflectionOn_Pi_of_unprovable (h : T ⊬ ∼piReflectionFixedpoint T m) :
+    insert (piReflectionSentence T m).val T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T := by
+  rintro _ ⟨_, ⟨φ, rfl⟩, rfl⟩
+  have hI : 𝗜𝚺₁ ⪯ insert (piReflectionSentence T m).val T :=
+    (inferInstance : 𝗜𝚺₁ ⪯ T).trans (WeakerThan.ofSubset (Set.subset_insert _ _))
+  have : 𝗘𝗤 ℒₒᵣ ⪯ insert (piReflectionSentence T m).val T :=
+    (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans hI
+  apply Arithmetic.complete.{0}
+  intro M _ hM
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ _ (le := hI) hM
+  have hθ := models_piReflectionSentence_iff.mp (hM.models_set (Set.mem_insert _ _))
+  apply Semantics.Imp.models_imply.mpr
+  intro hpr
+  have hφ := (prenexSatisfied_quote_iff (V := M) φ ![]).mp <| by
+    rw [matrixToVec_nil]
+    apply hθ
+    use ⌜φ.val⌝
+    and_intros
+    · simp [Bounding.Prenex.val, quote_toPrenex]
+    · simp
+    · simp
+    · exact (isPrenexHierarchy_quote_iff _).mpr ⟨φ, rfl⟩
+    · simpa [models_iff, Arithmetic.standardProvability_def] using hpr
+    · intro u hu hp
+      rw [← Sentence.coe_quote_eq_quote] at hu
+      obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hu
+      apply h
+      apply provable_of_standard_proof (V := M) (n := j)
+      simpa [Sentence.quote_eq] using hp
+  simpa [models_iff] using hφ
+
+private lemma provable_piReflectionSentence_of_provable (h : T ⊢ ∼piReflectionFixedpoint T m) :
+    T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T ⊢ (piReflectionSentence T m).val := by
+  obtain ⟨d⟩ := h
+  apply Arithmetic.complete.{0}
+  intro M _ _
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁
+    (T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T)
+    (le := (inferInstance : 𝗜𝚺₁ ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left))
+    inferInstance
+  have hR : M↓[ℒₒᵣ] ⊧* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T :=
+    .of_subset' (Set.subset_union_right (s := T))
+  apply models_piReflectionSentence_iff.mpr
+  rintro p ⟨x, hxp, hsemi, hshift, hpre, hpr, hx⟩
+  have hd : Proof T ((⌜d⌝ : ℕ) : M) (neg ℒₒᵣ ⌜piReflectionFixedpoint T m⌝) := by
+    have hp : Proof T ((⌜d⌝ : ℕ) : M) ⌜∼piReflectionFixedpoint T m⌝ := by
+      simp [coe_quote_proof_eq]
+    simpa [Sentence.quote_eq] using hp
+  obtain ⟨k, rfl⟩ := eq_nat_of_le_nat <| not_lt.mp fun hlt ↦ hx _ hlt hd
+  obtain ⟨F, hF⟩ := IsSemiformula.sound <| isSemiformula_natCast_iff.mpr hsemi
+  have hshiftN : shift ℒₒᵣ k = k := by
+    have h := DefinedFunction.shigmaOne_absolute_func M
+      shift.defined (shift.defined (L := ℒₒᵣ) (V := M)) ![k]
+    simp only [Matrix.cons_val_zero, Function.comp_apply] at h
+    exact_mod_cast h.trans hshift
+  have hF' : Rewriting.shift F = F := by
+    apply (Semiformula.quote_inj_iff (V := ℕ)).mp
+    rw [Semiformula.quote_shift, hF, hshiftN]
+  obtain ⟨σ, rfl⟩ : ∃ σ : ArithmeticSentence, ⌜σ⌝ = k :=
+    ⟨F.toEmpty (Semiformula.freeVariables_eq_empty_of_shift_eq hF'),
+      by simp [Sentence.quote_def, hF]⟩
+  rw [Sentence.coe_quote_eq_quote] at hpre hpr hxp
+  obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre
+  obtain rfl : p = ⌜φ.matrix.val⌝ := by
+    rw [Bounding.Prenex.val, quote_toPrenex, qqToPrenex_inj] at hxp
+    exact hxp.symm
+  have hrefl : M↓[ℒₒᵣ] ⊧ T.standardProvability.refl φ.val :=
+    hR.models_set ⟨φ.val, ⟨φ, rfl⟩, rfl⟩
+  have hφ : M↓[ℒₒᵣ] ⊧ φ.val := Semantics.Imp.models_imply.mp hrefl
+    (by simpa [models_iff, Arithmetic.standardProvability_def] using hpr)
+  simpa [models_iff] using (prenexSatisfied_quote_iff (V := M) φ ![]).mpr hφ
+
+variable {n : ℕ} [NeZero n]
+
+/-- If `T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] T` is consistent, it does not prove local
+reflection for prenex `𝚺ᴬ_[n]` sentences.
+- [Bek05, proof of Proposition 2.25] -/
+theorem not_provable_localReflectionOn_Sigma_of_Pi
+    (hC : Consistent (T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] T)) :
+    ¬T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] T := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
+  intro hR
+  have e : T ⊢ piReflectionFixedpoint T m 🡘 (piReflectionSentence T m).val := by
+    rw [piReflectionSentence, Bounding.Prenex.val_rew]
+    exact (inferInstance : 𝗜𝚺₁ ⪯ T).pbl (diagonal _)
+  set θ := piReflectionSentence T m
+  by_cases hθ : T ⊢ ∼θ.val
+  · have h₁ := provable_piReflectionSentence_of_provable (T := T) (m := m) <| by
+      cl_prover [hθ, e]
+    have h₂ : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T ⊢ ∼θ.val :=
+      (WeakerThan.ofSubset Set.subset_union_left).pbl hθ
+    exact (inconsistent_iff_provable_bot.mpr (by cl_prover [h₁, h₂])).not_con hC
+  · have hA : insert θ.val T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T :=
+      provable_localReflectionOn_Pi_of_unprovable fun h ↦ hθ (by cl_prover [h, e])
+    have hle : T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (m + 1)] T ⪯ insert θ.val T := by
+      apply WeakerThan.ofAxm!
+      rintro σ (hσ | hσ)
+      · exact by_axm (Set.mem_insert_of_mem _ hσ)
+      · exact hA hσ
+    have hI : Inconsistent (insert θ.val T) :=
+      T.standardProvability.inconsistent_of_provable_localReflectionOn_insert
+        (Γ' := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (m + 1)) (fun _ hσ ↦ hσ.neg) θ.val_prenexHierarchy
+        fun hσ ↦ hle.pbl (hR hσ)
+    have h₁ : T ⊢ θ.val 🡒 ⊥ := deduction_iff.mp (inconsistent_iff_provable_bot.mp hI)
+    exact hθ (by cl_prover [h₁])
+
+end PrenexPi
 
 end FFL.FirstOrder.Arithmetic

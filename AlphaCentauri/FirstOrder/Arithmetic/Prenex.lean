@@ -28,6 +28,20 @@ open Arithmetic
 
 variable {ξ : Type*}
 
+/-- `φ` as a prenex formula of a level `t ≥ s`, with vacuous outermost quantifiers. -/
+def raise {L : Language} {ℬ : Bounding L} {Γ : Polarity} {s n : ℕ} (φ : ℬ.Prenex Γ s ξ n) {t : ℕ}
+    (h : s ≤ t) : ℬ.Prenex Γ t ξ n :=
+  Nat.leRec φ (fun _ _ ψ ↦ ψ.succ) h
+
+lemma models_raise {L : Language} {ℬ : Bounding L} {Γ : Polarity} {s n : ℕ} {M : Type*}
+    [Tarski.Structure L M] [Nonempty M] {f : ξ → M} (φ : ℬ.Prenex Γ s ξ n) {t : ℕ} (h : s ≤ t)
+    (e : Fin n → M) : Semiformula.Eval e f (φ.raise h).val ↔ Semiformula.Eval e f φ.val := by
+  induction t, h using Nat.le_induction with
+  | base => simp [raise]
+  | succ t h ih =>
+    rw [raise, Nat.leRec_succ _ _ h]
+    exact (models_succ _ e).trans ih
+
 /-- `φ` with its first two free variables replaced by the two components of a single one. -/
 def contract : {Γ : Polarity} → {s n : ℕ} →
     ℬ[<, ℒₒᵣ].Prenex Γ s ξ (n + 2) → ℬ[<, ℒₒᵣ].Prenex Γ s ξ (n + 1)
@@ -68,6 +82,11 @@ def pairOr : {Γ : Polarity} → {s n : ℕ} →
 existential quantifiers merged by pairing. -/
 def pairExs {s n : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) ξ (n + 1)) : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) ξ n :=
   (contract φ.sigmaInv).sigma
+
+/-- The universal quantification of a prenex `𝚷 (s + 1)` formula, with its two outermost
+universal quantifiers merged by pairing. -/
+def pairAll {s n : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (s + 1) ξ (n + 1)) : ℬ[<, ℒₒᵣ].Prenex 𝚷 (s + 1) ξ n :=
+  (contract φ.piInv).pi
 
 variable {Γ : Polarity} {s n : ℕ} {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻]
   {f : ξ → V}
@@ -155,6 +174,15 @@ lemma eval_pairExs (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) ξ (n + 1)) (e : 
   · rintro ⟨x, y, h⟩
     use ⟪y, x⟫
     simpa using h
+
+lemma eval_pairAll (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (s + 1) ξ (n + 1)) (e : Fin n → V) :
+    Semiformula.Eval e f (pairAll φ).val ↔ ∀ x, Semiformula.Eval (x :> e) f φ.val := by
+  simp only [pairAll, models_pi, eval_contract, models_piInv φ]
+  constructor
+  · intro h x y
+    simpa using h ⟪y, x⟫
+  · intro h z
+    exact h _ _
 
 end Bounding.Prenex
 

@@ -1,5 +1,6 @@
 import Foundation.FirstOrder.Arithmetic.Exponential.Exp
 import Foundation.FirstOrder.Arithmetic.Exponential.Log
+import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 
 /-! # Short iteration
 
@@ -32,14 +33,13 @@ lemma power_initial_segment {b B j : V} (hB : Exponential b B) (hj : j ≤ b) :
 /-- The `i`-th binary digit of `x`, counting from the least significant digit. -/
 noncomputable def digit (i x : V) : V := by
   classical
-  exact if ∃ w ≤ x, Exponential i w ∧ LenBit w x then 1 else 0
+  exact if BitRelation i x then 1 else 0
 
 def digitDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
-  “d i x. ((∃ w <⁺ x, !exponentialDef i w ∧ !lenbitDef w x) ∧ d = 1) ∨
-    ((¬∃ w <⁺ x, !exponentialDef i w ∧ !lenbitDef w x) ∧ d = 0)”
+  “d i x. (!bitDef i x ∧ d = 1) ∨ (¬!bitDef i x ∧ d = 0)”
 
 instance digit_defined : 𝚺ᴬ₀-Function₂ (digit : V → V → V) via digitDef := .mk fun v ↦ by
-  simp [digitDef, Semiformula.eval_substs, digit]
+  simp [digitDef, Semiformula.eval_substs, digit, bitRelation_defined.iff]
   split <;> simp_all
 
 instance digit_definable : 𝚺ᴬ₀-Function₂ (digit : V → V → V) :=
@@ -57,11 +57,9 @@ lemma digit_eq {i w : V} (hw : Exponential i w) (x : V) :
   unfold digit
   split
   next h =>
-    obtain ⟨w', _, hw', hx⟩ := h
-    rw [hw'.uniq hw] at hx
-    exact (LenBit.iff_rem.mp hx).symm
+    exact (LenBit.iff_rem.mp (hw.bitRelation_iff.mp h)).symm
   next h =>
-    exact (not_lenbit_iff_rem.mp (fun h' : LenBit w x => h ⟨w, h'.le, hw, h'⟩)).symm
+    exact (not_lenbit_iff_rem.mp (hw.bitRelation_iff.not.mp h)).symm
 
 /-- The bottom `j` binary digits of `x`, most significant first. -/
 noncomputable def path (j x t : V) : V := digit (j - (t + 1)) x

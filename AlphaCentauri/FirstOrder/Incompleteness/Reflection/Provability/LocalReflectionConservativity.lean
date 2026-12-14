@@ -149,4 +149,17 @@ theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
     exact h.pbl <| by_axm <| Set.mem_union_right _ <|
       T.standardProvability.localReflectionOn_mono (Γ' := fun _ ↦ True) (fun _ _ ↦ trivial) hσ
 
+/-- `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔` and `⋃ₙ 𝗣𝗔ₙ` prove the same `𝚷ᴬ₁` sentences.
+- [AB05, Theorem 30] -/
+theorem Peano_provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 ⊢ π ↔ ∃ n, 𝗣𝗔.iterCon n ⊢ π :=
+  provable_localReflection_iff_provable_iterCon hπ
+
+/-- The extension of `𝗣𝗔` by all iterated consistency statements `Con(𝗣𝗔ₙ)` is a proper subtheory
+of `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔`.
+- [Lin97, §4.1, Theorem 4(a)] -/
+theorem Peano_iterCon_strictlyWeakerThan_localReflection :
+    𝗣𝗔 ∪ Set.range (fun n ↦ (𝗣𝗔.iterCon n).consistent.val) ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
+  iterCon_strictlyWeakerThan_localReflection
+
 end FFL.FirstOrder.Arithmetic

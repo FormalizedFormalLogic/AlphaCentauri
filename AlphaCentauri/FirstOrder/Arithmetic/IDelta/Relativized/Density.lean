@@ -111,9 +111,9 @@ lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
   exact le_of_balance (m.trans (Arithmetic.mul_le_mul_left e)) (by grind only)
 
 lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
-    (prod : K * D ^ 2 * x*y ≤ B ^ 2 * (K * r * s + 8*D^2))
-    (agg : K * σ * u ≤ K * D * v + 2*c*D*σ)
-    (mix : K * B ^ 2 * v ≤ σ * c * (K * x * y + H*B^2)) :
+    (prod : K * D ^ 2 * x * y ≤ B ^ 2 * (K * r * s + 8 * D^2))
+    (agg : K * σ * u ≤ K * D * v + 2 * c*D*σ)
+    (mix : K * B ^ 2 * v ≤ σ * c * (K * x * y + H * B^2)) :
     K*D*u ≤ c*(K*r*s+(H+10)*D^2) := by
   have e : σ*c*(K*D^2*x*y) ≤ σ*c*(B^2*(K*r*s+8*D^2)) :=
     Arithmetic.mul_le_mul_left prod
@@ -310,7 +310,7 @@ lemma complement_sum (lc : Brief c) (df : Graph₁ f)
   exact ((add_comm _ _).trans (sub_add_self_of_le (bound i hi))).symm
 
 lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u + v = c * D)
-    (mix : K * D * v ≤ c * (K * (D - r) * D + H * D^2)) :
+    (mix : K * D * v ≤ c * (K * (D - r) * D + H * D ^ 2)) :
     K*c*r ≤ K*u+c*H*D := by
   apply (mul_le_mul_iff_right₀ pD).mp
   apply le_of_balance mix

@@ -129,14 +129,10 @@ lemma uniform_mainlemma {A : Formula α} {w : ℕ} (hw : w ≠ 0) :
       exact C_trans (provable_uniformSolovay_imp_consistent T hv) <|
         contra <| WeakerThan.pbl (T.standardProvability.mono H)
 
-omit [Encodable α] in
-/-- For a `𝚺₁`-sound theory `T`, a single realization interprets exactly the theorems of `𝐆𝐋`
+/-- For a `𝚺₁`-sound theory `T`, `uniformRealization T` interprets exactly the theorems of `𝐆𝐋`
 as theorems of `T`. -/
-theorem Logic.GL.uniform_arithmetical_completeness [Countable α] [T.SoundOnHierarchy 𝚺 1] :
-    ∃ f : Realization α ℒₒᵣ, ∀ A : Formula α, T ⊢ f T A ↔ 𝐆𝐋 ⊢ A := by
-  let _ : Encodable α := Encodable.ofCountable α
-  use uniformRealization T
-  intro A
+theorem Logic.GL.uniform_arithmetical_completeness [T.SoundOnHierarchy 𝚺 1] (A : Formula α) :
+    T ⊢ uniformRealization T T A ↔ 𝐆𝐋 ⊢ A := by
   constructor
   · intro hA
     by_contra hGL

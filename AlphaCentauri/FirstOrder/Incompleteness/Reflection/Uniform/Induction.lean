@@ -244,6 +244,7 @@ lemma exists_inductionImplication (ψ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n ξ (m + 
 
 end inductionImplication
 
+section
 
 variable {m : ℕ} {ψ θ : ArithmeticSemisentence (m + 1)}
 
@@ -288,6 +289,18 @@ lemma provable_inductionImplication_succ :
   intro hx h₀ hs
   exact hs _ (hx h₀ hs)
 
+end
 
+/-- - [AB05, Lemma 22(i)] -/
+@[zoo]
+theorem Peano_uniformReflectionOn_Pi1_equiv_con :
+    𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗣𝗔 ≊ 𝗣𝗔 ∪ 𝗣𝗔.Con :=
+  uniformReflectionOn_Pi_one_equiv_con
+
+/-- - [AB05, Lemma 22(ii)] -/
+theorem Peano_uniformReflectionOn_Sigma_equiv_Pi_succ (n : ℕ) :
+    𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 ≊
+      𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] 𝗣𝗔 :=
+  uniformReflectionOn_Sigma_equiv_Pi_succ
 
 end FFL.FirstOrder.Arithmetic

@@ -92,4 +92,9 @@ theorem exists_finiteAxiomatization_uniformReflectionOn_Sigma {n : ℕ} (hn : 1 
     · exact by_axm <| Set.mem_union_right _ ⟨2, _, Bounding.Prenex.val_prenexHierarchy, rfl⟩
     · exact by_axm <| Set.mem_union_left _ hσ
 
+/-- - [AB05, §4.2] -/
+theorem Peano_exists_finiteAxiomatization_uniformReflectionOn_Sigma {n : ℕ} (hn : 1 ≤ n) :
+    ∃ σ : ArithmeticSentence, 𝗣𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 ≊ insert σ 𝗣𝗔 :=
+  exists_finiteAxiomatization_uniformReflectionOn_Sigma hn
+
 end FFL.FirstOrder.Arithmetic

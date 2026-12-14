@@ -91,18 +91,6 @@ def AtColumn (F : WordField p) (w K h x i t y : V) : Prop :=
 def ColumnState (F : WordField p) (w K h x t z : V) : Prop :=
   ∀ i < w, AtColumn F w K h x i t (slot w p z i)
 
-instance atColumn_defined (F : WordField p) (w K h x : V) :
-    Relativized.level.DefinableRel₃ (AtColumn F w K h x) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold AtColumn CoeffColumn
-  definability
-
-instance columnState_defined (F : WordField p) (w K h : V) :
-    Relativized.level.DefinableRel₃ (ColumnState F w K h) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold ColumnState AtColumn CoeffColumn
-  definability
-
 namespace ColumnSpace
 
 variable (R : ColumnSpace p w K h S)
@@ -272,12 +260,6 @@ variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 def ColumnPair (F : WordField p) (w K h S t x z : V) : Prop :=
   ColumnState F w K h (x%K) t (z%S) ∧ ColumnState F w K h (x/K) t (z/S)
-
-instance columnPair_defined (F : WordField p) (w K h S : V) :
-    Relativized.level.DefinableRel₃ (ColumnPair F w K h S) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold ColumnPair
-  definability
 
 theorem ColumnSpace.pair (R : ColumnSpace p w K h S) (F : WordField p) (ht : t < p) (x : V) :
     ∃! z, z < S*S ∧ ColumnPair F w K h S t x z :=
@@ -1033,11 +1015,6 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 def ReadLanes (l N K x y : V) : Prop :=
   y < N ∧ ∀ i < l, digit (2*i) y = digit i (x%K) ∧ digit (1+2*i) y = digit i (x/K)
 
-instance read_lanes_defined (l N K : V) : Relativized.level.DefinableRel (ReadLanes l N K) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold ReadLanes
-  definability
-
 lemma parity_cases (hi : i < 2 * l) :
     ∃ j < l, i = 2*j ∨ i = 1+2*j := by
   have lj : i/2 < l := div_lt_of_lt_mul (by rw [mul_comm]; exact hi)
@@ -1109,11 +1086,6 @@ variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
 def InitialLanes (l N K B y x : V) : Prop :=
   x < K*K ∧ x%K < B ∧ x/K < B ∧ ReadLanes l N K x y
-
-instance initial_lanes_defined (l N K B : V) : Relativized.level.DefinableRel (InitialLanes l N K B) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold InitialLanes
-  definability
 
 theorem initial_lanes (hb : Exponential l B) (fit : B ≤ K) (hy : y < N) :
     ∃! x, InitialLanes l N K B y x := by
@@ -1903,11 +1875,6 @@ variable {F : WordField b} {C₀ : V → V}
 
 def ReverseSlots (s t z a : V) : Prop :=
   ∀ j < s, slot 4 16 z (s*t+j) = slot 4 16 a (s-(j+1))
-
-instance reverse_slots_defined (s : V) : Relativized.level.DefinableRel₃ (ReverseSlots s) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold ReverseSlots
-  definability
 
 lemma reverse_index (hi : i < s) : s-(i+1) < s ∧ s-((s-(i+1))+1) = i ∧
     s-i = (s-(i+1))+1 := by

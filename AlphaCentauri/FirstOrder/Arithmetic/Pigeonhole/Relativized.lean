@@ -94,10 +94,14 @@ lemma census_prefix (large : 1 < X) (big : (cutoff a 0 : V) ≤ log X)
   have rows : Entries (Entry k) m X := by
     intro i _
     by_cases h : Hit k i
-    · refine ⟨1, ⟨large, .inl ⟨h, rfl⟩⟩, ?_⟩
+    · use 1
+      constructor
+      · exact ⟨large, .inl ⟨h, rfl⟩⟩
       intro y hy
       simpa [Entry, h] using hy.2
-    · refine ⟨0, ⟨zero_lt_one.trans large, .inr ⟨h, rfl⟩⟩, ?_⟩
+    · use 0
+      constructor
+      · exact ⟨zero_lt_one.trans large, .inr ⟨h, rfl⟩⟩
       intro y hy
       simpa [Entry, h] using hy.2
   have r := poly_correct hitBit_bounded (k :>ₙ (fun _ => 0)) (zero_lt_one.trans large) big small
@@ -131,9 +135,11 @@ lemma census_endpoints (tot : Total m b) :
     intro h
     have hi := succ_le_iff_lt.mp h
     obtain ⟨l,r⟩ := ih hi.le
-    refine ⟨count_miss large p hi ?_ l, count_hit large p hi (tot i hi) r⟩
-    rintro ⟨y,hy,_⟩
-    exact (not_lt_of_ge (Arithmetic.zero_le y)) hy
+    constructor
+    · apply count_miss large p hi _ l
+      rintro ⟨y,hy,_⟩
+      exact (not_lt_of_ge (Arithmetic.zero_le y)) hy
+    · exact count_hit large p hi (tot i hi) r
 
 /-- If the new hole has already raised the count, the induction
 invariant supplies a witness who would collide with any new user. -/
@@ -159,23 +165,41 @@ lemma census_step (bad : ¬Collision m b) {k : V} (hk : k < b) :
     · have upper : Hit (k+1) i := by
         obtain ⟨u,hu,r⟩ := lower
         exact ⟨u,hu.trans (lt_add_one k),r⟩
-      refine ⟨y+1, add_le_add_left hy _, count_hit large p hi lower cy,
-        z+1, add_le_add_left hz _, count_hit large p hi upper cz, ?_⟩
+      use y+1
+      constructor
+      · exact add_le_add_left hy _
+      constructor
+      · exact count_hit large p hi lower cy
+      use z+1
+      constructor
+      · exact add_le_add_left hz _
+      constructor
+      · exact count_hit large p hi upper cz
       rcases keep with e | ⟨e,w⟩
       · exact .inl (by rw [e])
       · exact .inr ⟨by rw [e],w⟩
-    refine ⟨y, hy.trans (lt_add_one i).le, count_miss large p hi lower cy, ?_⟩
+    use y
+    constructor
+    · exact hy.trans (lt_add_one i).le
+    constructor
+    · exact count_miss large p hi lower cy
     by_cases upper : Hit (k+1) i
     · have r : rel i k := by
         obtain ⟨u,hu,r⟩ := upper
         rcases lt_or_eq_of_le (lt_succ_iff_le.mp hu) with hu | rfl
         · exact False.elim (lower ⟨u,hu,r⟩)
         · exact r
-      refine ⟨z+1, add_le_add_left hz _, count_hit large p hi upper cz,
-        .inr ⟨?_,i,lt_add_one i,r⟩⟩
-      rcases alt with e | ⟨_,x,hx,s⟩
-      · rw [e]
-      · exact False.elim (bad ⟨x,hx.trans hi,i,hi,k,hk,s,r,hx.ne⟩)
+      use z+1
+      constructor
+      · exact add_le_add_left hz _
+      constructor
+      · exact count_hit large p hi upper cz
+      apply Or.inr
+      constructor
+      · rcases alt with e | ⟨_,x,hx,s⟩
+        · rw [e]
+        · exact False.elim (bad ⟨x,hx.trans hi,i,hi,k,hk,s,r,hx.ne⟩)
+      · exact ⟨i,lt_add_one i,r⟩
     · exact ⟨z,hz.trans (lt_add_one i).le,count_miss large p hi upper cz,keep⟩
 
 lemma census_bound (bad : ¬Collision m b) (tot : Total m b) : m ≤ b := by
@@ -193,12 +217,14 @@ lemma census_bound (bad : ¬Collision m b) (tot : Total m b) : m ≤ b := by
     obtain ⟨y,hy,c⟩ := ih hk.le
     obtain ⟨u,_,cu,z,_,cz,alt⟩ := census_step large p bad hk
     have hu := ((p k).total m le_rfl).unique cu c
-    refine ⟨z,?_,cz⟩
-    rcases alt with e | ⟨e,_⟩
-    · rw [e,hu]
-      exact hy.trans (lt_add_one k).le
-    · rw [e,hu]
-      exact add_le_add_left hy _
+    use z
+    constructor
+    · rcases alt with e | ⟨e,_⟩
+      · rw [e,hu]
+        exact hy.trans (lt_add_one k).le
+      · rw [e,hu]
+        exact add_le_add_left hy _
+    · exact cz
 
 end Counting
 
@@ -377,7 +403,10 @@ lemma radix_budget (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
   have eight : 8 ≤ q^1 := by simpa using radix_small big 8 (by decide)
   have one : 1 ≤ q := by simpa using radix_small big 1 (by decide)
   have pos := hq.range_pos
-  refine ⟨pow_pos pos _,pow_pos pos _,pow_pos pos _,?_,?_⟩
+  constructor
+  · exact pow_pos pos _
+  · exact pow_pos pos _
+  · exact pow_pos pos _
   · rw [← pow_mul]
     exact (fee_times (fee_times eight (le_refl (q^20))) (sq q).symm.le).trans
       (pow_le_pow_right₀ one (by decide : 1+20+2 ≤ 12*2))
@@ -410,16 +439,24 @@ lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
     _ < 2*u+65535*(2*u) := lt_add_of_pos_right _
       (mul_pos (pos_iff_one_le.mpr k) (mul_pos zero_lt_two pw.pos))
     _ = _ := by grind only
-  refine ⟨⟨?_,add_le_add_left lo _⟩,bin,rate,short.pow_nat _,?_,hq,two,more,
-    radix_budget big hq,?_,?_,?_⟩
-  · have h := (power_scale hq 12).add_mul hr
-    rw [Nat.cast_ofNat,show 2*u*12+2*u*J = 2*(u*12+u*J) by grind only] at h
-    exact h
+  constructor
+  · constructor
+    · have h := (power_scale hq 12).add_mul hr
+      rw [Nat.cast_ofNat,show 2*u*12+2*u*J = 2*(u*12+u*J) by grind only] at h
+      exact h
+    · exact add_le_add_left lo _
+  · exact bin
+  · exact rate
+  · exact short.pow_nat _
   · have e : 4*(256*(64*(2*u))*J) = 2*u*J*((65536 : ℕ) : V) := by
       rw [Nat.cast_ofNat]
       grind only
     rw [e]
     exact power_scale hr 65536
+  · exact hq
+  · exact two
+  · exact more
+  · exact radix_budget big hq
   · rw [stageSize,← mul_assoc,drop_eq hr,mul_comm,div_mul_right _ hr.range_pos]
   · have h := (add_le_add_right (one_lt_two.le : (1 : V) ≤ 2) (2*J)).trans (radix_depth big len)
     exact (fee_times (le_refl (q^12)) h).trans (pow_le_pow_right₀ one (by decide : 12+2 ≤ 20))
@@ -487,7 +524,8 @@ lemma bounded_pick (dR : Relativized.level.DefinableRel R) (p : V) :
     · intro eq
       rw [eq]
       exact hf _
-  refine ⟨f,⟨bd,df⟩,?_⟩
+  use f
+  apply And.intro ⟨bd,df⟩
   rintro x ⟨y,hy,h⟩
   exact (hf x).1.resolve_right ((least x y (.inl ⟨hy,h⟩)).trans_lt hy).ne
 
@@ -497,9 +535,13 @@ lemma relational_compression (dR : Relativized.level.DefinableRel R)
     ∃ f, Compression m p f := by
   obtain ⟨f,df,hf⟩ := bounded_pick dR p
   have hit (x) (hx : x < m) := hf x (total x hx)
-  refine ⟨f,df,fun _ hx => (hit _ hx).1,?_⟩
-  intro x hx z hz eq
-  exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
+  use f
+  constructor
+  · exact df
+  · intro x hx
+    exact (hit x hx).1
+  · intro x hx z hz eq
+    exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
 
 lemma relational_weak_pigeonhole (dR : Relativized.level.DefinableRel R)
     (total : ∀ x < m, ∃ y < p, R x y)
@@ -583,7 +625,8 @@ lemma bounded_pick (dR : 𝚺ᴬ₀.DefinableRel R) (p : V) :
     · intro eq
       rw [eq]
       exact hf _
-  refine ⟨f,⟨bd,df⟩,?_⟩
+  use f
+  apply And.intro ⟨bd,df⟩
   rintro x ⟨y,hy,h⟩
   exact (hf x).1.resolve_right ((least x y (.inl ⟨hy,h⟩)).trans_lt hy).ne
 
@@ -593,9 +636,13 @@ lemma relational_compression (dR : 𝚺ᴬ₀.DefinableRel R)
     ∃ f, Compression m p f := by
   obtain ⟨f,df,hf⟩ := bounded_pick dR p
   have hit (x) (hx : x < m) := hf x (total x hx)
-  refine ⟨f,df,fun _ hx => (hit _ hx).1,?_⟩
-  intro x hx z hz eq
-  exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
+  use f
+  constructor
+  · exact df
+  · intro x hx
+    exact (hit x hx).1
+  · intro x hx z hz eq
+    exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
 
 /-- The weak pigeonhole principle for `𝚺ᴬ₀`-definable relations. -/
 theorem relational_weak_pigeonhole (dR : 𝚺ᴬ₀.DefinableRel R) (total : ∀ x < m, ∃ y < p, R x y)

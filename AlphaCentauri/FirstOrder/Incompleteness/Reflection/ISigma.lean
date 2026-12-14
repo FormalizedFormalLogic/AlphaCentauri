@@ -52,6 +52,25 @@ theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) (hs : s ≤ k + 3) :
       (by simpa [models_iff, standardProvability_def, -Bounding.Prenex.val_piInv] using hp))
   simpa [models_iff] using (hψ V ![] Empty.elim).mpr (by simpa [models_iff] using this)
 
+private lemma ISigma.provable_uniformReflectionSchema_ElementaryArithmetic_of_eval_iff {m : ℕ}
+    {φ : ArithmeticSemisentence m} (ψ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (k + 3) Empty m)
+    (hψ : ∀ (V : Type) [ORingStructure V] (e : Fin m → V), V ⊧/e φ ↔ V ⊧/e ψ.val) :
+    𝗜𝚺 (k + 1) ⊢ 𝗘𝗔.uniformReflectionSchema φ := by
+  have himp : 𝗘𝗔 ⊢ ∀¹* (φ 🡒 ψ.val) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
+    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
+      LogicalConnective.Prop.arrow_eq]
+    intro e
+    exact (hψ V e).mp
+  apply Arithmetic.complete.{0}
+  intro V _ _
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
+  rw [models_iff, models_uniformReflectionSchema_iff]
+  intro v hv
+  apply (hψ V v).mpr
+  exact Bootstrapping.models_of_provable_substNumerals
+    Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v
+    (Bootstrapping.provable_substNumerals_of_provable_imp himp hv)
+
 /-- For `s ≤ k + 3`, `𝗜𝚺 (k + 1)` proves the uniform reflection principle of
 `𝗘𝗔` for prenex `𝚷ᴬ_[s]` formulas.
 - [Bek05, Theorem 7]
@@ -61,20 +80,8 @@ theorem ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (hs : s ≤ 
   intro σ hσ
   obtain ⟨m, φ, hφ, rfl⟩ := mem_uniformReflectionOn_iff.mp hσ
   obtain ⟨_, ⟨ψ, rfl⟩, hψ⟩ := hφ.exists_eval_iff_of_le hs
-  have himp : 𝗘𝗔 ⊢ ∀¹* (φ 🡒 ψ.val) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
-    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
-      LogicalConnective.Prop.arrow_eq]
-    intro e
-    exact (hψ V e _).mp
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
-  rw [models_iff, models_uniformReflectionSchema_iff]
-  intro v hv
-  apply (hψ V v Empty.elim).mpr
-  exact Bootstrapping.models_of_provable_substNumerals
-    Bootstrapping.admitsFalseBlockReplacement_ElementaryArithmetic ψ v
-    (Bootstrapping.provable_substNumerals_of_provable_imp himp hv)
+  exact ISigma.provable_uniformReflectionSchema_ElementaryArithmetic_of_eval_iff ψ
+    fun V _ e ↦ hψ V e _
 
 -- Private, so that the theory zoo, which instantiates indices only up to a bound, draws the levels
 -- `k + 3` of `ISigma_union_localReflectionOn_Pi_weakerThan_ISigma` rather than the levels `s`.
@@ -176,6 +183,16 @@ theorem Peano.provable_localReflection_ISigma (n : ℕ) : 𝗣𝗔 ⊢* 𝗥𝗳
     WeakerThan.pbl <| Provability.ext (𝔅 := (𝗜𝚺 n).standardProvability) he
   have h₃ : 𝗣𝗔 ⊢ σ 🡘 σ' := WeakerThan.pbl he
   cl_prover [h₁, h₂, h₃]
+
+/-- `𝗣𝗔` proves the full uniform reflection of `𝗘𝗔`.
+- [AB05, Theorem 152] -/
+theorem Peano.provable_uniformReflection_ElementaryArithmetic : 𝗣𝗔 ⊢* 𝗥𝗙𝗡 𝗘𝗔 := by
+  rintro _ ⟨m, φ, -, rfl⟩
+  obtain ⟨s, hs⟩ := ℬ[<, ℒₒᵣ].exists_prenexHierarchy_eval_iff φ
+  obtain ⟨ψ, hψ⟩ := hs 𝚷 (s + 3) (by omega)
+  apply WeakerThan.pbl (𝓢 := 𝗜𝚺 (s + 1))
+  exact ISigma.provable_uniformReflectionSchema_ElementaryArithmetic_of_eval_iff ψ
+    fun V _ e ↦ hψ V e _
 
 /-- For every `n`, `𝗣𝗔` proves `𝗜𝚺 n` together with its full local reflection.
 - [HP98, Corollary I.4.34(3)] -/

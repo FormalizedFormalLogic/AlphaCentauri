@@ -117,6 +117,36 @@ instance : 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] �
   WeakerThan.ofAxm!
     (provable_union_uniformReflectionOn_Pi_ElementaryArithmetic (n := 1) (s := 1) le_rfl (by omega))
 
+/-- **Kreisel–Lévy theorem**: `𝗣𝗔` is equivalent to `𝗘𝗔` together with the full uniform
+reflection principle of `𝗘𝗔`.
+- [AB05, Theorem 152] -/
+@[zoo]
+theorem Peano_equiv_uniformReflection_ElementaryArithmetic : 𝗣𝗔 ≊ 𝗘𝗔 ∪ 𝗥𝗙𝗡 𝗘𝗔 := by
+  apply Equiv.antisymm
+  constructor
+  · have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡 𝗘𝗔 := WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔) inferInstance
+    apply weakerThan_of_models.{0}
+    intro V _ hV
+    have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := ModelsTheory.of_add_left V 𝗘𝗔 (𝗥𝗙𝗡 𝗘𝗔)
+    have hR : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡 𝗘𝗔 := ModelsTheory.of_add_right V 𝗘𝗔 (𝗥𝗙𝗡 𝗘𝗔)
+    apply Semantics.ModelsSet.union_iff.mpr
+    and_intros
+    · infer_instance
+    · apply Semantics.ModelsSet.setOf_iff.mpr
+      rintro _ ⟨φ, -, rfl⟩
+      obtain ⟨s, hs⟩ := ℬ[<, ℒₒᵣ].exists_prenexHierarchy_eval_iff φ
+      obtain ⟨ψ, hψ⟩ := hs 𝚺 s le_rfl
+      have : V↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (s + 2)] 𝗘𝗔 :=
+        Semantics.ModelsSet.of_subset hR (uniformReflectionOn_mono fun _ _ ↦ trivial)
+      have h := models_succInd_of_uniformReflection_ElementaryArithmetic (V := V) ψ
+      simp only [models_iff, Semiformula.eval_univCl, succInd] at h ⊢
+      have hφψ (x : V) (f : ℕ → V) : φ.Eval ![x] f ↔ ψ.val.Eval ![x] f := hψ V ![x] f
+      simpa [Semiformula.eval_substs, hφψ] using h
+  · apply WeakerThan.ofAxm!
+    rintro σ (hσ | hσ)
+    · exact WeakerThan.pbl (𝓢 := 𝗜𝚺₁) (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hσ))
+    · exact Peano.provable_uniformReflection_ElementaryArithmetic hσ
+
 /-- The cut below the `𝚺ᴬ_[j + 1]`-definable elements of a nonstandard model of `𝗣𝗔` satisfies the
 uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas. -/
 lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStructure M]

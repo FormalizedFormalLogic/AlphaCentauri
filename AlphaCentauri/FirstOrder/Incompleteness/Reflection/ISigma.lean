@@ -131,10 +131,6 @@ theorem ISigma_union_con_weakerThan_ISigma (hmn : m < n) : 𝗜𝚺 m ∪ (𝗜�
     · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
     · exact ISigma.provable_con_ISigma hmn
 
-@[zoo]
-instance : 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪯ 𝗜𝚺₁ :=
-  ISigma_union_con_weakerThan_ISigma zero_lt_one
-
 /-- `𝗜𝚺₁` proves the consistency of `𝗤`.
 - [HP98, Corollary I.4.34(1)] -/
 theorem ISigma1.provable_con_RobinsonQ : 𝗜𝚺₁ ⊢ 𝗤.consistent.val := by
@@ -214,12 +210,10 @@ lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hnm : n < 
   use ℕ↓[ℒₒᵣ]
   exact Semantics.ModelsSet.insert_iff.mpr ⟨hπ, inferInstance⟩
 
-/-- `𝗜𝚺₀ ∪ 𝗜𝚺₀.Con` is strictly weaker than `𝗜𝚺₁`.
-- [HP98, Theorem V.1.4] -/
 @[zoo]
 theorem ISigma0_union_con_strictlyWeakerThan_ISigma1 : 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con ⪱ 𝗜𝚺₁ := by
   constructor
-  · infer_instance
+  · exact ISigma_union_con_weakerThan_ISigma zero_lt_one
   · intro h
     have : Entailment.Consistent 𝗜𝚺₀ := Theory.consistent_of_satisfiable ⟨ℕ↓[ℒₒᵣ], inferInstance⟩
     apply not_ISigma_weakerThan_insert_ISigma (n := 0) zero_lt_one (π := 𝗜𝚺₀.consistent)

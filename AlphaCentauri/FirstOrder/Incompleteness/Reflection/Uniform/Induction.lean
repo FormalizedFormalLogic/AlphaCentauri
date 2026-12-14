@@ -155,11 +155,6 @@ theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_unifo
   simpa using h₁ (EA.Bootstrapping.provable_substNumerals_of_provable_imp h₂
     (EA.Bootstrapping.provable_substNumerals_of_provable_allClosure ⊥ h ![]))
 
-@[zoo]
-instance :
-    𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
-  ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le one_le_two
-
 /-- The induction hypothesis of `φ`: `φ(0) ⋏ ∀ x, φ(x) 🡒 φ(x + 1)`. -/
 def inductionHypothesis (φ : ArithmeticSemisentence 1) : ArithmeticSentence :=
   “!φ 0 ∧ ∀ x, !φ x → !φ(x + 1)”

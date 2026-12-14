@@ -111,9 +111,9 @@ lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
   exact le_of_balance (m.trans (Arithmetic.mul_le_mul_left e)) (by grind only)
 
 lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
-    (prod : K * D ^ 2 * x * y ≤ B ^ 2 * (K * r * s + 8 * D^2))
-    (agg : K * σ * u ≤ K * D * v + 2 * c*D*σ)
-    (mix : K * B ^ 2 * v ≤ σ * c * (K * x * y + H * B^2)) :
+    (prod : K * D ^ 2 * x * y ≤ B ^ 2 * (K * r * s + 8 * D ^ 2))
+    (agg : K * σ * u ≤ K * D * v + 2 * c * D * σ)
+    (mix : K * B ^ 2 * v ≤ σ * c * (K * x * y + H * B ^ 2)) :
     K*D*u ≤ c*(K*r*s+(H+10)*D^2) := by
   have e : σ*c*(K*D^2*x*y) ≤ σ*c*(B^2*(K*r*s+8*D^2)) :=
     Arithmetic.mul_le_mul_left prod

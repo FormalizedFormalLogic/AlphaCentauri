@@ -12,6 +12,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
+-- The oracle structure is a section-wide hypothesis that not every lemma in the file needs.
 set_option linter.unusedSectionVars false
 
 /-! ## Density -/
@@ -26,8 +27,6 @@ variable {A C : V → Prop} {X Y : V → V → Prop}
 
 variable {F : WordField b} {Z₀ : V → V → V → V}
 
-variable {Z₀ : V → V → V → V}
-
 variable {R : V → V → V → Prop}
 
 variable {G₀ : V → V → V → V}
@@ -41,7 +40,7 @@ lemma scaled_loss (lo : n * K * E ≤ c * B) (hi : n * K * e ≤ c * D) :
     (show B*(n*K*e) ≤ B*(c*D) from Arithmetic.mul_le_mul_left hi))
   grind only
 
-theorem MeanTree.transfer (hn : Exponential n N)
+lemma MeanTree.transfer (hn : Exponential n N)
     (left : MeanTree n N E f P) (right : MeanTree n N e g Q)
     (lo : n * K * E ≤ c * B) (hi : n * K * e ≤ c * D) (base : ∀ x < N, D * f x ≤ B * g x) :
     K*D*P n 0 ≤ K*B*Q n 0 + 2*c*B*D := by
@@ -52,7 +51,7 @@ theorem MeanTree.transfer (hn : Exponential n N)
   rw [← mul_assoc,mul_add,← mul_assoc] at u
   exact u.trans (add_le_add_right (scaled_loss lo hi) _)
 
-theorem MeanTree.to_estimate (hn : Exponential n N)
+lemma MeanTree.to_estimate (hn : Exponential n N)
     (left : MeanTree n N E (fun x => B * truthBit (A x)) P)
     (right : Estimates C n N D W Q) (lo : n * K * E ≤ B) (hi : n * K ≤ W)
     (pos : 0 < W) (inc : ∀ x < N, A x → C x) :
@@ -70,7 +69,7 @@ theorem MeanTree.to_estimate (hn : Exponential n N)
   apply (mul_le_mul_iff_right₀ pos).mp
   exact le_of_balance e (by grind only)
 
-theorem FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
+lemma FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
     (left : FamilyTree X n N c D W G) (right : FamilyTree Y n N c σ ρ G')
     (dx : Relativized.level.DefinableRel X) (dy : Relativized.level.DefinableRel Y)
     (lo : n * K ≤ W) (hi : n * K ≤ ρ) (pw : 0 < W) (pr : 0 < ρ)
@@ -129,7 +128,7 @@ lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
   apply (mul_le_mul_iff_right₀ (mul_pos pσ (pow_pos pB 2))).mp
   exact le_of_balance (add_le_add (add_le_add h g) e) (by grind only)
 
-theorem common_intersection (hn : Exponential n N) (lc : Brief c)
+lemma common_intersection (hn : Exponential n N) (lc : Brief c)
     (pB : 0 < B) (pσ : 0 < σ) (pw : 0 < W) (pr : 0 < ρ) (pk : 0 < K)
     (base : n * K * E ≤ B) (lo : n * K ≤ W) (hi : n * K ≤ ρ)
     (dx : Relativized.level.DefinableRel X) (dy : Relativized.level.DefinableRel Y)
@@ -163,7 +162,7 @@ def PairMix (n N K H q R : V) (Z : V → V → V → V) : Prop :=
 noncomputable def sectionWalk (F : WordField b) (Y : V → V → V → V) (L i a y : V) :=
   Y (F.walkWord i a) L y
 
-theorem section_walk_defined (F : WordField b) (dY : Graph₃ Z₀) (L : V) :
+lemma section_walk_defined (F : WordField b) (dY : Graph₃ Z₀) (L : V) :
     Graph₃ (sectionWalk F Z₀ L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dY.1
@@ -193,7 +192,7 @@ lemma pair_predicate (dg : Graph₃ Z₀) (dA : Relativized.level.DefinablePred 
   have := dg.2
   definability
 
-theorem shared_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
+lemma shared_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (power : Exponential J K) (hk : Brief K) (F : WordField b) (lb : Brief b)
     (hb : Exponential (4 * (256 * J)) b) (hq : q < b) :
     let L := 256*J
@@ -238,11 +237,11 @@ lemma apart_complement (eq : x + u = y + v) (h : ¬ Apart d x y) : ¬ Apart d u 
       _ = _ := by rw [← eq]; ac_rfl)
   exact fun bad => bad.elim l.not_gt r.not_gt
 
-theorem Estimates.relabel (h : Estimates A n N D W P)
+lemma Estimates.relabel (h : Estimates A n N D W P)
     (eq : ∀ y < N, A y ↔ C y) : Estimates C n N D W P :=
   ⟨h.bounded,h.formula,h.range,fun y hy => by rw [h.leaves _ hy,eq y hy],h.step⟩
 
-theorem Estimates.complement (h : Estimates A n N D W P) :
+lemma Estimates.complement (h : Estimates A n N D W P) :
     Estimates (fun y => ¬ A y) n N D W (fun j y => D-P j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -259,7 +258,7 @@ theorem Estimates.complement (h : Estimates A n N D W P) :
   rw [← mul_add,e _ (succ_le_iff_lt.mpr hj) _ hy,two_mul,add_add_add_comm (W*P j a),
     e j hj.le a ha,e j hj.le b hb]
 
-theorem full_tree (n N D W : V) : Estimates (fun _ => True) n N D W (fun _ _ => D) := by
+lemma full_tree (n N D W : V) : Estimates (fun _ => True) n N D W (fun _ _ => D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have g : Graph₂ (fun (_ _ : V) => D) := by definability
   refine ⟨g.1,g.2,fun _ _ _ _ => le_rfl,by simp [truthBit],?_⟩
@@ -267,7 +266,7 @@ theorem full_tree (n N D W : V) : Estimates (fun _ => True) n N D W (fun _ _ => 
   rw [two_mul (W*D)]
   exact fun bad => bad.elim le_self_add.not_gt le_self_add.not_gt
 
-theorem FamilyTree.complement (h : FamilyTree X n N c D W G)
+lemma FamilyTree.complement (h : FamilyTree X n N c D W G)
     (eq : ∀ i < c, ∀ y < N, (¬X i y) ↔ Y i y) :
     FamilyTree Y n N c D W (fun i j y => D-G i j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -304,7 +303,7 @@ lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u + v = c * D)
     _ = K*D*(u+v) + c*H*D^2 := by rw [sub_add_self_of_le pr,tot]; grind only
     _ = _ := by grind only
 
-theorem PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
+lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lc : Brief c) (many : 2 ≤ q) (hi : i < q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
     (dA : Relativized.level.DefinablePred A) (left : Estimates A n N D W P)
@@ -340,7 +339,7 @@ lemma double_hit_defined (q : V) (dA : Relativized.level.DefinablePred A) :
   unfold DoubleHit
   definability
 
-theorem Brief.bonferroni (lq : Brief q) (dA : Relativized.level.DefinablePred A)
+lemma Brief.bonferroni (lq : Brief q) (dA : Relativized.level.DefinablePred A)
     (B : Prop) (into : ∀ i < q, A i → B) :
     tally q A ≤ truthBit B + tally (q*q) (DoubleHit q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -380,7 +379,7 @@ lemma root_precision (pw : 0 < W) (prec : n * K ≤ W)
   apply (mul_le_mul_iff_right₀ pw).mp
   exact le_of_balance (add_le_add a g) (by grind only)
 
-theorem root_union (hn : Exponential n N) (lq : Brief q) (pw : 0 < W) (prec : n * K ≤ W)
+lemma root_union (hn : Exponential n N) (lq : Brief q) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (into : ∀ i < q, ∀ y < N, X i y → A y)
     (cover : Estimates A n N D W P) (hits : FamilyTree X n N q D W G)
     (pairs : FamilyTree (fun p y => DoubleHit q (fun i => X i y) p) n N (q * q) D W G') :
@@ -410,7 +409,7 @@ structure RectangleTrees (R : V → V → V → Prop) (n N q c D W : V)
   graph : Graph₃ G
   tree : ∀ i < q, ∀ a < c, Estimates (R i a) n N D W (G (a+c*i)) ∧ SuffixOnly n N (G (a+c*i))
 
-theorem TestSupply.rectangle (fam : TestSupply n N (c * q) D W)
+lemma TestSupply.rectangle (fam : TestSupply n N (c * q) D W)
     (dr : Relativized.level.DefinableRel₃ R) : ∃ G, RectangleTrees R n N q c D W G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinableRel (fun t y => R (t/c) (t%c) y) := by definability
@@ -455,7 +454,7 @@ def MovedEvent (X : V → V → Prop) (Z : V → V → V → V) (i a y : V) : Pr
 def Collide (X : V → V → Prop) (Z : V → V → V → V) (q p a y : V) : Prop :=
   DoubleHit q (fun i => MovedEvent X Z i a y) p
 
-theorem moved_event_defined (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀) :
+lemma moved_event_defined (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀) :
     Relativized.level.DefinableRel₃ (MovedEvent X Z₀) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dz.1
@@ -463,7 +462,7 @@ theorem moved_event_defined (dx : Relativized.level.DefinableRel X) (dz : Graph�
   unfold MovedEvent
   definability
 
-theorem collide_defined (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀) (q : V) :
+lemma collide_defined (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀) (q : V) :
     Relativized.level.DefinableRel₃ (Collide X Z₀ q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dz.1
@@ -488,7 +487,7 @@ def ImageBound (X : V → V → Prop) (Z : V → V → V → V) (n N D W q c t :
   ∀ a < c, ∃ (A : V → Prop) (P : V → V → V), Estimates A n N D W P ∧ P n 0 ≤ t ∧
     ∀ i < q, ∀ y < N, MovedEvent X Z i a y → A y
 
-theorem ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
+lemma ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
     (pw : 0 < W) (prec : n * K ≤ W) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G)
     (hi : i < q) (ha : a < c) :
     K*tableRoot G n c i a ≤ K*t+2*D := by
@@ -497,7 +496,7 @@ theorem ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponen
   rw [← two_mul] at e
   exact (root_precision pw prec e).trans (add_le_add_left (Arithmetic.mul_le_mul_left lt) _)
 
-theorem ImageBound.section_bound (bound : ImageBound X Z₀ n N D W q c t)
+lemma ImageBound.section_bound (bound : ImageBound X Z₀ n N D W q c t)
     (mix : PairMix n N K H q c Z₀) (hn : Exponential n N) (lc : Brief c)
     (pc : 0 < c) (many : 2 ≤ q) (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (rows : FamilyTree X n N q D W G')
@@ -540,7 +539,7 @@ lemma Estimates.miss (tree : Estimates A n N D W P)
   rw [← two_mul] at e
   simpa only [mul_zero,zero_add] using root_precision pw prec e
 
-theorem PairMix.collision (mix : PairMix n N K H q c Z₀)
+lemma PairMix.collision (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lc : Brief c) (many : 2 ≤ q) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (rows : FamilyTree X n N q D W G)
     (small : ∀ i < q, K * G i n 0 ≤ K * t + (H + 2) * D)
@@ -581,7 +580,7 @@ end CollisionBound
 
 section LabelUnion
 
-theorem PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
+lemma PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lq : Brief q) (lc : Brief c) (many : 2 ≤ q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W) (dx : Relativized.level.DefinableRel X)
     (rows : FamilyTree X n N q D W G) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀) :
@@ -594,7 +593,7 @@ theorem PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
   have d : Relativized.level.DefinablePred (X i) := by definability
   exact mix.marginal hn lc many hi pD pw prec d (rows.2 i hi).1 (hits.row hi)
 
-theorem ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
+lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
     (lq : Brief q) (lc : Brief c) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀)
     (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀)
@@ -633,7 +632,7 @@ lemma cancel_labels (pc : 0 < c)
   unfold unionLoss
   exact le_of_balance (add_le_add u pair) (by grind only)
 
-theorem ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
+lemma ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
     (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
@@ -678,7 +677,7 @@ lemma high_force (hn : Exponential n N) (hk : Exponential k q)
 noncomputable def highPart (N n : V) (P : V → V → V) (j y : V) :=
   P (n+j) (0+N*y)
 
-theorem high_average (hn : Exponential n N) (hk : Exponential k q)
+lemma high_average (hn : Exponential n N) (hk : Exponential k q)
     (tree : Estimates A (n + k) (N * q) D W P) :
     AverageTree q D (asTree hk W (highPart N n P)) := by
   let f := asTree hk W (highPart N n P)
@@ -702,7 +701,7 @@ theorem high_average (hn : Exponential n N) (hk : Exponential k q)
       (le_of_not_gt (fun b => step z hz lt (Or.inr b)) :
         f (2*z)+f (2*z+1) ≤ 2*f z+2*D)
 
-theorem high_compare (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
+lemma high_compare (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
     (tree : Estimates A (n + k) (N * q) D W P) (hr : SuffixOnly (n + k) (N * q) P) :
     ¬ Apart (k*(q*D)) (q*(W*P (n+k) 0)) (W*total q (fun i => P n (0+N*i))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -743,7 +742,7 @@ lemma section_price (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
   rw [mul_left_comm W q]
   exact le_of_not_gt (fun bad => a (.inl bad))
 
-theorem one_block_density (hn : Exponential n N) (hk : Exponential k q)
+lemma one_block_density (hn : Exponential n N) (hk : Exponential k q)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
     (mix : PairMix n N K H q c Z₀) (dz : Graph₃ Z₀)
     (pD : 0 < D) (pw : 0 < W) (prec : (n + k) * K ≤ W)
@@ -773,7 +772,7 @@ def ProjectBound (F : WordField b) (Y : V → V → V → V) (s l N q D W t : V)
     Estimates C (2*l) N D W P ∧ P (2*l) 0 ≤ t ∧
       ∀ x < N*q, ∀ y, A x → OneBlock F Y N s a x y → C y
 
-theorem ProjectBound.sections {T : V → V → V} (paths : WordPaths hm s T Y₀)
+lemma ProjectBound.sections {T : V → V → V} (paths : WordPaths hm s T Y₀)
     (bound : ProjectBound F Y₀ s l N q D W t A) :
     ImageBound (fun i y => A (y+N*i)) (sectionWalk F Y₀ s) (2*l) N D W q (b*b) t := by
   intro a ha
@@ -797,7 +796,7 @@ structure DensityBudget (K H q M Z : V) : Prop where
   quadratic : 8*Z*(q*q) ≤ M^2
   linear : 2*Z*densityLoss q H ≤ K
 
-theorem DensityBudget.quadratic_fee (h : DensityBudget K H q M Z) (ht : M * t ≤ 2 * D) :
+lemma DensityBudget.quadratic_fee (h : DensityBudget K H q M Z) (ht : M * t ≤ 2 * D) :
     2*Z*(K*(q*q)*t^2) ≤ K*D^2 := by
   have top := times_le ht ht
   have low : 8*Z*(q*q)*(t*t) ≤ M^2*(t*t) := Arithmetic.mul_le_mul_right h.quadratic
@@ -809,7 +808,7 @@ theorem DensityBudget.quadratic_fee (h : DensityBudget K H q M Z) (ht : M * t �
   apply (mul_le_mul_iff_right₀ pos).mp
   exact le_of_balance e (by grind only)
 
-theorem DensityBudget.simplify (h : DensityBudget K H q M Z) (pd : 0 < D) (de : D = Z * E)
+lemma DensityBudget.simplify (h : DensityBudget K H q M Z) (pd : 0 < D) (de : D = Z * E)
     (ht : M * t ≤ 2 * D)
     (raw : K * D * x ≤ K * D * t + K * (q * q) * t ^ 2 + densityLoss q H * D ^ 2) :
     x ≤ t+E := by
@@ -825,7 +824,7 @@ theorem DensityBudget.simplify (h : DensityBudget K H q M Z) (pd : 0 < D) (de : 
   rw [add_assoc] at raw
   exact raw.trans (add_le_add_right bound _)
 
-theorem density_inequality (hn : Exponential n N) (hk : Exponential k q)
+lemma density_inequality (hn : Exponential n N) (hk : Exponential k q)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
     (mix : PairMix n N K H q c Z₀) (dz : Graph₃ Z₀)
     (pD : 0 < D) (pw : 0 < W) (prec : (n + k) * K ≤ W)
@@ -842,7 +841,7 @@ end DensityBudget
 
 section CommonTrees
 
-theorem Estimates.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
+lemma Estimates.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
     (tree : Estimates A n N D W P) : Estimates A k K D W P := by
   have size := hk.monotone_le hn fit
   refine ⟨tree.bounded,tree.formula,fun _ hj _ hi =>
@@ -858,7 +857,7 @@ theorem Estimates.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : 
   exact tree.step j (hj.trans_le fit) _ (hy.trans_le size) _ (hx.trans_le size)
     _ (hz.trans_le size) (lift hx u) (lift hz v)
 
-theorem SuffixOnly.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
+lemma SuffixOnly.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
     (h : SuffixOnly n N P) : SuffixOnly k K P := by
   have size := hk.monotone_le hn fit
   intro j hj y hy z hz e
@@ -868,7 +867,7 @@ theorem SuffixOnly.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit :
   · exact e i hi lt
   · rw [digit_above hk hy hi,digit_above hk hz hi]
 
-theorem TestSupply.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
+lemma TestSupply.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
     (fam : TestSupply n N c D W) : TestSupply k K c D W := by
   intro X dx
   obtain ⟨G,d,u⟩ := fam X dx
@@ -883,7 +882,7 @@ lemma apart_scale (a : V) (h : ¬ Apart d x y) : ¬ Apart (a*d) (a*x) (a*y) := b
   exact fun bad => bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
     (Arithmetic.mul_le_mul_left up).not_gt
 
-theorem Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
+lemma Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
     Estimates A n N (a*D) W (fun j y => a*P j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
@@ -897,7 +896,7 @@ theorem Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
     mul_left_comm a W,mul_left_comm a W] at e
   exact e
 
-theorem TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c (a*D) W := by
+lemma TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c (a*D) W := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   intro X dx
   obtain ⟨G,d,u⟩ := h X dx
@@ -945,7 +944,7 @@ def UpperImage (F : WordField b) (W : V → V → V → V) (N l u s D E ω t α 
   ∃ P, Estimates (Projected F W N u s D t α A) (cubeBits l u t) (stageSize N u t) E ω P ∧
     P (cubeBits l u t) 0 ≤ a
 
-theorem CubeStages.bits (st : CubeStages N l u J) (ht : t < J) :
+lemma CubeStages.bits (st : CubeStages N l u J) (ht : t < J) :
     cubeBits l u t = cubeBits l u (t+1) + 2*u := by
   have e : l-u*(t+1)+u = l-u*t := by
     apply add_right_cancel (b := u*t)
@@ -958,14 +957,14 @@ namespace Projector
 variable (R : Projector F N l u J s D T W)
 include R
 
-theorem projected_defined (t α : V) (dA : Relativized.level.DefinablePred A) :
+lemma projected_defined (t α : V) (dA : Relativized.level.DefinablePred A) :
     Relativized.level.DefinablePred (Projected F W N u s D t α A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := projection_defined F N u s D R.trace.graph
   unfold Projected
   definability
 
-theorem project_bound (ht : t < J) (hq : Exponential (2 * u) q)
+lemma project_bound (ht : t < J) (hq : Exponential (2 * u) q)
     (sh : ShiftFamily (l - u * (t + 1)) (stageSize N u (t + 1)) U)
     (paths : WordPaths (R.stages.size (succ_le_iff_lt.mpr ht)) s U Y)
     (bound : ∀ β < D * D, UpperImage F W N l u s D E ω (t + 1) β A a) (α : V) :
@@ -1014,7 +1013,7 @@ lemma local_supply (ht : t ≤ J) :
 lemma local_precision (t : V) : cubeBits l u t*K ≤ ω :=
   (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_left (sub_le_self _ _))).trans R.prec
 
-theorem density_step (ht : t < J) (dA : Relativized.level.DefinablePred A)
+lemma density_step (ht : t < J) (dA : Relativized.level.DefinablePred A)
     (tree : Estimates (Projected F W N u (256 * h) D t α A)
       (cubeBits l u t) (stageSize N u t) B ω P)
     (suf : SuffixOnly (cubeBits l u t) (stageSize N u t) P)
@@ -1047,7 +1046,7 @@ section IntervalSplit
 noncomputable def partStart (w k i : V) := min (k*i) w
 noncomputable def partWidth (w k i : V) := partStart w k (i+1) - partStart w k i
 
-theorem part_start_defined (w k : V) : Graph₁ (partStart w k) := by
+lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
     definability
@@ -1081,12 +1080,12 @@ lemma part_small (w k i : V) : partWidth w k i ≤ k := by
   · rw [min_eq_right e]
     exact (min_le_right _ _).trans le_self_add
 
-theorem parts_sum (hw : w ≤ k * q) : Sums q (partWidth w k) w := by
+lemma parts_sum (hw : w ≤ k * q) : Sums q (partWidth w k) w := by
   refine ⟨partStart w k,⟨inferInstance,inferInstance,?_,fun i _ => (part_end w k i).symm⟩,
     min_eq_right hw⟩
   simp [partStart]
 
-theorem parts_cover (pk : 0 < k) (hw : w ≤ k * q) (low : a ≤ y) (high : y < a + w) :
+lemma parts_cover (pk : 0 < k) (hw : w ≤ k * q) (low : a ≤ y) (high : y < a + w) :
     ∃ i < q, a+partStart w k i ≤ y ∧ y < a+partStart w k i+partWidth w k i := by
   have e : a+(y-a) = y := (add_comm _ _).trans (sub_add_self_of_le low)
   have cut := (add_lt_add_iff_left a).mp (e.trans_lt high)
@@ -1134,7 +1133,7 @@ def IntervalBook (F : WordField b) (W : V → V → V → V) (N l u s D J m p B 
     (f : V → V) (G : V → V → V → V) : Prop :=
   FamilyTree (BookEvent F W N u s D m f) (2*l) N (bookSize J D p) B ω G
 
-theorem Projector.book (R : Projector F N l u J s D T W) (cf : Compression m p f)
+lemma Projector.book (R : Projector F N l u J s D T W) (cf : Compression m p f)
     (fam : TestSupply (2 * l) N (bookSize J D p) B ω) :
     ∃ G, IntervalBook F W N l u s D J m p B ω f G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1145,7 +1144,7 @@ theorem Projector.book (R : Projector F N l u J s D T W) (cf : Compression m p f
   unfold BookEvent Projected PreInterval
   definability
 
-theorem IntervalBook.read (book : IntervalBook F W N l u s D J m p B ω f G)
+lemma IntervalBook.read (book : IntervalBook F W N l u s D J m p B ω f G)
     (st : CubeStages N l u J) (ht : t ≤ J) (hα : α < D * D) (hp : a + w ≤ p) :
     Estimates (Projected F W N u s D t α (PreInterval f m a w))
       (cubeBits l u t) (stageSize N u t) B ω (G (claimWord t α a w)) ∧
@@ -1164,7 +1163,7 @@ end IntervalBook
 
 section IntervalUnion
 
-theorem short_union_root (hn : Exponential n N) (lq : Brief q)
+lemma short_union_root (hn : Exponential n N) (lq : Brief q)
     (pw : 0 < ω) (prec : n * K ≤ ω) (pk : 0 < K)
     (de : B = Z * E) (price : (1 + q) * Z ≤ K)
     {X : V → V → Prop} (dx : Relativized.level.DefinableRel X)
@@ -1217,7 +1216,7 @@ lemma Projector.parts_defined (R : Projector F N l u J s D T W) (cf : Compressio
   unfold PartEvent Projected PreInterval partWidth
   definability
 
-theorem IntervalBook.parts (book : IntervalBook F W N l u s D J m p B ω f G)
+lemma IntervalBook.parts (book : IntervalBook F W N l u s D J m p B ω f G)
     (st : CubeStages N l u J) (ht : t ≤ J) (hα : α < D * D) (hp : a + w ≤ p) (k q : V) :
     FamilyTree (PartEvent F W N u s D t α m f a w k) (cubeBits l u t) (stageSize N u t) q B ω
       (partColumn G t α a w k) := by
@@ -1264,7 +1263,7 @@ lemma threshold_fits (pN : 0 < N) (low : M * w ≤ N) (fee : M * E ≤ B) :
     _ ≤ B*N := Arithmetic.mul_le_mul_left low
     _ = _ := mul_comm _ _
 
-theorem add_child_prices (ht : t < J) (hw : w ≤ k * q)
+lemma add_child_prices (ht : t < J) (hw : w ≤ k * q)
     (run : Sums q g r)
     (root : x ≤ r + E)
     (child : ∀ i < q, q * g i ≤ B * partWidth w k i / N + intervalError J (t + 1) E + E) :
@@ -1290,7 +1289,7 @@ def IntervalStatement (G : V → V → V → V) (N l u J D p M B E t : V) : Prop
     stageSize N u t * bookRoot G l u t α a w ≤
       B*w + stageSize N u t * intervalError J t E
 
-theorem interval_statement_defined (dg : Graph₃ G) (N l u J D p M B E : V) :
+lemma interval_statement_defined (dg : Graph₃ G) (N l u J D p M B E : V) :
     Relativized.level.DefinablePred (IntervalStatement G N l u J D p M B E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.1
@@ -1350,7 +1349,7 @@ lemma thin (hw : w ≤ 1) (α : V) :
   subst j
   exact (R.data.proj.total α hi le_rfl).unique g d
 
-theorem base : IntervalStatement G N l u J D p M B E J := by
+lemma base : IntervalStatement G N l u J D p M B E J := by
   intro α hα a _ w _ hp hw
   have st := R.data.proj.stages
   obtain ⟨tree,suf⟩ := R.book.read st le_rfl hα hp
@@ -1416,7 +1415,7 @@ lemma partition (ht : t < J) (hw : M * w ≤ stageSize N u t) :
     rw [← mul_assoc,eq,← R.data.proj.stages.ratio ht R.data.blocks]
     exact hw
 
-theorem lower_upper (ht : t ≤ J) (ih : IntervalStatement G N l u J D p M B E t)
+lemma lower_upper (ht : t ≤ J) (ih : IntervalStatement G N l u J D p M B E t)
     (hp : a + w ≤ p) (hw : M * w ≤ stageSize N u t) (hα : α < D * D) :
     UpperImage F W N l u (256*h) D B ω t α (PreInterval f m a w)
       (B*w/stageSize N u t + intervalError J t E) := by
@@ -1425,7 +1424,7 @@ theorem lower_upper (ht : t ≤ J) (ih : IntervalStatement G N l u J D p M B E t
   have e := ih α hα a (le_self_add.trans hp) w (le_add_self.trans hp) hp hw
   exact ⟨_,r,root_floor (st.size ht).range_pos e⟩
 
-theorem child (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1))
+lemma child (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1))
     (hα : α < D * D) (hp : a + w ≤ p) (hw : M * w ≤ stageSize N u (t + 1)) :
     q*bookRoot G l u t α a w ≤
       B*w/stageSize N u (t+1) + intervalError J (t+1) E + E := by
@@ -1448,7 +1447,7 @@ namespace IntervalFrame
 variable (R : IntervalFrame F N l u J h D T W q K M Z B E ω m p f G)
 include R
 
-theorem advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)) :
+lemma advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)) :
     IntervalStatement G N l u J D p M B E t := by
   intro α hα a _ w _ hp hw
   have st := R.data.proj.stages
@@ -1466,7 +1465,7 @@ theorem advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)
   exact R.child ht ih hα (part_fit hp k i) ((Arithmetic.mul_le_mul_left
     (part_small w k i)).trans_eq ek)
 
-theorem interval_induction (ht : t ≤ J) :
+lemma interval_induction (ht : t ≤ J) :
     IntervalStatement G N l u J D p M B E t := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := interval_statement_defined R.book.1 N l u J D p M B E
@@ -1511,7 +1510,7 @@ lemma start_image (α y : V) :
     exact ⟨y,hy,⟨ym,Arithmetic.zero_le _,by rw [zero_add]; exact R.inject.range _ ym⟩,
       (R.data.proj.identity hy _ _).mpr rfl⟩
 
-theorem conclusion (hm : m ≤ N) (hp : M * p ≤ N) :
+lemma conclusion (hm : m ≤ N) (hp : M * p ≤ N) :
     Z*m ≤ Z*p+N*(2*J+2) := by
   have st := R.data.proj.stages
   have zero : (0 : V) ≤ J := Arithmetic.zero_le J

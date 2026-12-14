@@ -98,7 +98,7 @@ variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
 variable {A C : V → Prop} {X Y : V → V → Prop}
 
 lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
-    (hr : K * D * x ≤ B * (K * r + 2*D)) (hs : K * D * y ≤ B * (K * s + 2*D)) :
+    (hr : K * D * x ≤ B * (K * r + 2 * D)) (hs : K * D * y ≤ B * (K * s + 2 * D)) :
     K*D^2*x*y ≤ B^2*(K*r*s+8*D^2) := by
   have e : (K*r+2*D)*(K*s+2*D) ≤ K*(K*r*s+8*D^2) := by
     have u : K*r*(2*D) ≤ K*D*(2*D) := times_le (Arithmetic.mul_le_mul_left ar) le_rfl
@@ -111,9 +111,9 @@ lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D)
   exact le_of_balance (m.trans (Arithmetic.mul_le_mul_left e)) (by grind only)
 
 lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
-    (prod : K * D ^ 2*x*y ≤ B ^ 2 * (K * r * s+8*D^2))
-    (agg : K * σ * u ≤ K * D * v+2*c*D*σ)
-    (mix : K * B ^ 2*v ≤ σ * c * (K * x * y+H*B^2)) :
+    (prod : K * D ^ 2 * x*y ≤ B ^ 2 * (K * r * s + 8*D^2))
+    (agg : K * σ * u ≤ K * D * v + 2*c*D*σ)
+    (mix : K * B ^ 2 * v ≤ σ * c * (K * x * y + H*B^2)) :
     K*D*u ≤ c*(K*r*s+(H+10)*D^2) := by
   have e : σ*c*(K*D^2*x*y) ≤ σ*c*(B^2*(K*r*s+8*D^2)) :=
     Arithmetic.mul_le_mul_left prod
@@ -133,8 +133,8 @@ theorem common_intersection (hn : Exponential n N) (lc : Brief c)
     (l₀ : MeanTree n N E (fun y => B * truthBit (A y)) R)
     (r₀ : MeanTree n N E (fun y => B * truthBit (C y)) S)
     (g₀ : FamilyTree Y n N c σ ρ G')
-    (mix : K * B ^ 2*total c (fun i => G' i n 0) ≤
-      σ * c * (K * R n 0 * S n 0 + H * B^2)) :
+    (mix : K * B ^ 2 * total c (fun i => G' i n 0) ≤
+      σ * c * (K * R n 0 * S n 0 + H * B ^ 2)) :
     K*D*total c (fun i => G i n 0) ≤ c*(K*P n 0*Q n 0+(H+10)*D^2) := by
   have a := l₀.to_estimate hn left base lo pw (fun _ _ => id)
   have b := r₀.to_estimate hn right base lo pw (fun _ _ => id)
@@ -310,7 +310,7 @@ lemma complement_sum (lc : Brief c) (df : Graph₁ f)
   exact ((add_comm _ _).trans (sub_add_self_of_le (bound i hi))).symm
 
 lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u + v = c * D)
-    (mix : K * D * v ≤ c * (K * (D - r) * D + H*D^2)) :
+    (mix : K * D * v ≤ c * (K * (D - r) * D + H * D^2)) :
     K*c*r ≤ K*u+c*H*D := by
   apply (mul_le_mul_iff_right₀ pD).mp
   apply le_of_balance mix
@@ -397,7 +397,7 @@ theorem Brief.bonferroni (lq : Brief q) (dA : Relativized.level.DefinablePred A)
     exact Arithmetic.zero_le _
 
 lemma root_precision (pw : 0 < W) (prec : n * K ≤ W)
-    (h : W * x ≤ W * y + n*(c * D)) : K*x ≤ K*y+c*D := by
+    (h : W * x ≤ W * y + n * (c * D)) : K*x ≤ K*y+c*D := by
   have a : K*(W*x) ≤ K*(W*y+n*(c*D)) := Arithmetic.mul_le_mul_left h
   have g : n*K*(c*D) ≤ W*(c*D) := Arithmetic.mul_le_mul_right prec
   apply (mul_le_mul_iff_right₀ pw).mp
@@ -681,9 +681,9 @@ noncomputable def unionLoss (q H : V) :=
   q*H+(q+(1+q*q))+q*q*(3*H+6)
 
 lemma cancel_labels (pc : 0 < c)
-    (single : K * c * r ≤ K * x + q*(c * H * D))
-    (cover : K * x ≤ K * y + c*(K * t + (q + (1 + q * q)) * D))
-    (pair : K * D * y ≤ q * q * (c * (K * t ^ 2+(3 * H + 6) * D ^ 2))) :
+    (single : K * c * r ≤ K * x + q * (c * H * D))
+    (cover : K * x ≤ K * y + c * (K * t + (q + (1 + q * q)) * D))
+    (pair : K * D * y ≤ q * q * (c * (K * t ^ 2 + (3 * H + 6) * D ^ 2))) :
     K*D*r ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
   have e := single.trans (add_le_add_left cover _)
   apply (mul_le_mul_iff_right₀ pc).mp
@@ -1416,7 +1416,7 @@ lemma error_fits (room : M * (2 * J + 1) ≤ Z) (de : B = Z * E) (t : V) :
     add_le_add_left (Arithmetic.mul_le_mul_left (sub_le_self J t)) _
   exact Arithmetic.mul_le_mul_right ((Arithmetic.mul_le_mul_left e).trans room)
 
-lemma root_floor (pN : 0 < N) (h : N * x ≤ B * w + N*E) : x ≤ B*w/N+E := by
+lemma root_floor (pN : 0 < N) (h : N * x ≤ B * w + N * E) : x ≤ B*w/N+E := by
   have e := div_monotone h N
   rwa [div_mul_right _ pN,div_add_mul_self' _ _ pN] at e
 
@@ -1505,7 +1505,7 @@ lemma Compression.single (cf : Compression m p f) (hw : w ≤ 1)
   exact cf.inj x hx.1 y hy.1 ((eq x hx).trans (eq y hy).symm)
 
 lemma root_allowance (pos : 0 < K) (pz : Z ≤ K) (eq : B = Z * E)
-    (h : K * x ≤ K * y + N*B) : x ≤ y+N*E := by
+    (h : K * x ≤ K * y + N * B) : x ≤ y+N*E := by
   apply (mul_le_mul_iff_right₀ pos).mp
   rw [mul_add,mul_left_comm K N]
   apply h.trans

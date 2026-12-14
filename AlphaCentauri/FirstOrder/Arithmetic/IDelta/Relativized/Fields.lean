@@ -264,7 +264,8 @@ lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
   rw [sq]
   rcases lt_or_ge x y with h | h
   · rw [show ⟪x, y⟫ = y * y + x by simp [pair, h]]
-    exact lt_of_le_of_lt (add_le_add_left (show y * y ≤ B * y from Arithmetic.mul_le_mul_right hy.le) x)
+    exact lt_of_le_of_lt (add_le_add_left (show y * y ≤ B * y from Arithmetic.mul_le_mul_right
+        hy.le) x)
       (by rw [add_comm]; exact pack_lt hx hy)
   · rw [show ⟪x, y⟫ = x * x + x + y by simp [pair, h.not_gt]]
     have bound : x * x + x ≤ B * x := by
@@ -303,7 +304,8 @@ instance reason_defined (k Q : V) : Relativized.level.DefinableRel₃ (Reason k 
     ∃ q ≤ π₁ (π₁ r), 1 < q ∧ q * q = π₁ (π₁ r) ∧ Gate k Q l c q r))
   definability
 
-instance check_product_defined (k Q A : V) : Relativized.level.DefinableRel (CheckProduct k Q A) := by
+instance check_product_defined (k Q A : V) : Relativized.level.DefinableRel
+    (CheckProduct k Q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change Relativized.level.DefinableRel (fun n v => ∃ l ≤ n, ∃ c < A,
     (∀ i < l, Reason k Q l c (slot k Q c i)) ∧ InPool k Q l c v)
@@ -311,7 +313,8 @@ instance check_product_defined (k Q A : V) : Relativized.level.DefinableRel (Che
 
 def ProductAt (k Q A n p x y z : V) : Prop := CheckProduct k Q A n (claimWord p x y z)
 
-instance product_at_defined (k Q A n : V) : Relativized.level.DefinableRel₄ (ProductAt k Q A n) := by
+instance product_at_defined (k Q A n : V) : Relativized.level.DefinableRel₄
+    (ProductAt k Q A n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ProductAt claimWord
   definability
@@ -365,7 +368,8 @@ theorem product_unique (k Q A n p : V) : Functional (ProductAt k Q A n p) p := b
     · exact eq.trans eq'.symm
     · exact ((above_two hq').ne (a.symm.trans sq'.symm)).elim
     · exact ((above_two hq).ne (b.symm.trans sq.symm)).elim
-    · have eq : q = q' := le_antisymm (Arithmetic.sq_le_sq.mp (by rw [_root_.sq, _root_.sq, sq, sq']))
+    · have eq : q = q' := le_antisymm (Arithmetic.sq_le_sq.mp
+        (by rw [_root_.sq, _root_.sq, sq, sq']))
         (Arithmetic.sq_le_sq.mp (by rw [_root_.sq, _root_.sq, sq, sq']))
       subst q'
       subst p
@@ -531,7 +535,8 @@ instance field_mul_bounded (k Q A L : V) : Bounded₃ (fieldMul k Q A L) := by
   · exact lt.le
   · rw [eq]; exact Arithmetic.zero_le _
 
-instance field_mul_defined (k Q A L : V) : Relativized.level.DefinableFunction₃ (fieldMul k Q A L) := by
+instance field_mul_defined (k Q A L : V) : Relativized.level.DefinableFunction₃
+    (fieldMul k Q A L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Relativized.level.DefinableRel₄ (Answer k Q A L) := by unfold Answer; definability
   exact d.of_iff (fun _ => product_graph _ _ _ _ _ _ _ _)
@@ -707,7 +712,8 @@ theorem WordRange.quadratic (pow : Pow2 p)
     have left := lo.add_lt _ ha _ (lo.mul_lt _ (half_below pow.pos) _ hd)
     apply Prod.ext <;> apply Subtype.ext
     · change M' x.val y.val % p = fieldAdd p a (M (p / 2) d)
-      rw [step _ x.2 _ y.2, quadProduct, recombine, add_comm, mul_comm p, mod_mul_add_of_lt _ _ left]
+      rw [step _ x.2 _ y.2, quadProduct, recombine, add_comm, mul_comm p,
+          mod_mul_add_of_lt _ _ left]
     · change M' x.val y.val / p = _
       rw [step _ x.2 _ y.2, quadProduct, recombine, add_comm, div_mul_add' _ _ left]
       rfl
@@ -937,7 +943,9 @@ variable {X w L H : V}
 
 lemma certificate_size (base : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (pw : Pow2 w) (width : w ≤ L ^ 2) :
     certBits w ≤ H := by
-  have two : (2 : V) ≤ L := (show (2 : V) ≤ 4 from by simpa using (Nat.cast_le (α := V)).mpr (by decide : 2 ≤ 4)).trans base
+  have two : (2 : V) ≤ L := by
+    have : (2 : V) ≤ 4 := by exact_mod_cast (by decide : 2 ≤ 4)
+    exact this.trans base
   have le : w + 1 ≤ L ^ 2 * L := calc
     _ ≤ w + w := add_le_add_right (pos_iff_one_le.mp pw.pos) _
     _ = w * 2 := (mul_two _).symm
@@ -1270,7 +1278,8 @@ theorem WordField.polynomial_agreement (F : WordField p)
     by_contra nodiff
     exact ne (slot_ext hp hK ha hb (fun i hi => of_not_not fun e => nodiff ⟨i, hi, e⟩))
   obtain ⟨c, _, cover⟩ := F.root_cover hp hK le_rfl a ha b hb diff
-  have defn : Relativized.level.DefinablePred (fun x => F.Common w K (n + 1) a b x) := by definability
+  have defn : Relativized.level.DefinablePred (fun x => F.Common w K (n + 1) a b x) := by
+      definability
   obtain ⟨r, hr, _⟩ := count_exists (P := fun x => F.Common w K (n + 1) a b x) room short
   let G := fun i x => x = slot w p c i
   have dg : Relativized.level.DefinableRel G := by unfold G; definability

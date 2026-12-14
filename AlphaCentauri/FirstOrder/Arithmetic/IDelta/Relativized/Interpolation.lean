@@ -70,7 +70,8 @@ variable {p X N : V} {d : ℕ}
 def Wins (N D : V) (E J : V → V → Prop) (t : V) : Prop :=
   ∃ u v, CountOf N (E t) u ∧ CountOf N (J t) v ∧ D * v + N ≤ D * u
 
-lemma wins_graph (L R : V → V → Prop) [Relativized.level.DefinableRel L] [Relativized.level.DefinableRel R] (N D : V) :
+lemma wins_graph (L R : V → V → Prop) [Relativized.level.DefinableRel L]
+    [Relativized.level.DefinableRel R] (N D : V) :
     Relativized.level.DefinablePred (fun t => ∃ u ≤ N, ∃ v ≤ N,
       L t u ∧ R t v ∧ D * v + N ≤ D * u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -110,7 +111,8 @@ instance packed_event_defined (G H : V → V → Prop)
   definability
 
 theorem score_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
-    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (w m P K n D : V) :
+    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
+        (w m P K n D : V) :
     Relativized.level.DefinableRel₄ (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) := by
   let A := Wins (testSize p) D (F.PackedEvent G H w m P K n) (F.PackedEvent H G w m P K n)
   have da : Relativized.level.DefinablePred A := wins_formula room short D _ _
@@ -160,7 +162,8 @@ instance output_one_defined (w K n : V) : Relativized.level.DefinablePred (F.Out
   definability
 
 theorem candidate_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
-    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (w m P K n D : V) :
+    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
+        (w m P K n D : V) :
     Relativized.level.DefinableRel₄ (F.Candidate G H w m P K n D) := by
   have s := F.score_formula room short G H w m P K n D
   exact F.check_anchor_formula w m P K n (fun j y q a => F.Score (G j) (H j) w m P K n D y q a)
@@ -231,7 +234,8 @@ lemma failed_test_defined (R : V → V → V → Prop) (S : V → V → V → V 
 
 theorem failure_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (f : V → V) [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
-    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (w m P K n D : V) :
+    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
+        (w m P K n D : V) :
     Relativized.level.DefinableRel₃ (F.Failure f G H w m P K n D) := by
   have s := F.score_formula room short G H w m P K n D
   exact F.failed_test_defined (F.Restriction f w m P K n)
@@ -342,7 +346,8 @@ lemma locate_failure (T : V → V → V → Prop) (loc : V → V) (j : V)
   definability
 
 theorem curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
-    [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc] [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
+    [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc] [Bounded₁ f]
+        [Relativized.level.DefinableFunction₁ f]
     [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (hp : Exponential w p)
     (hP : Exponential (w * m) P) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
@@ -410,7 +415,8 @@ def Interpolation (X : V) (C : ℕ) (s w K : V) (loc : V → V) : Prop :=
 def RateBound (X : V) (C d : ℕ) (s w K : V) (loc : V → V) : Prop :=
   ∀ (f : V → V) (Y : V → V → Prop), Bounded₁ f → Relativized.level.DefinableFunction₁ f →
     F.Interpolates loc f Y w 32 (p ^ 32) K (curveDegree s + 1) (messageLength X C) →
-    ∀ (G H : V → V → Prop), Relativized.level.DefinableRel G → Relativized.level.DefinableRel H → ∀ j,
+    ∀ (G H : V → V → Prop), Relativized.level.DefinableRel G →
+        Relativized.level.DefinableRel H → ∀ j,
       Advantage (F.Encoded f (p ^ 32)) (G j) (H j) (p ^ 33) ((log X) ^ d) 1 →
       F.FailureRate loc f G H X w 32 (p ^ 32) K (curveDegree s + 1) (4 * (log X) ^ d)
         (messageLength X C) j
@@ -430,7 +436,8 @@ theorem DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField 
     (L q : ℕ) (width : decoderWidth d ≤ L) : HasPointCode X C L d q := by
   obtain ⟨low, high, power⟩ := S.input_width
   have upper := high.trans (Arithmetic.mul_le_mul_right (Nat.cast_le.mpr width))
-  have hP : Exponential (w * 32) (p ^ 32) := by simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
+  have hP : Exponential (w * 32) (p ^ 32) := by
+    simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
   have sample : p ^ 32 * p ^ 32 ≤ (log X) ^ (decoderCount d) := by
     rw [← pow_add]
     exact S.sample_short.2
@@ -440,7 +447,8 @@ theorem DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField 
   refine ⟨_, _, low, upper, power, ?_⟩
   intro G H dG dH
   let T := F.Candidate G H w 32 (p ^ 32) K (curveDegree s + 1) (4 * (log X) ^ d)
-  have dT : Relativized.level.DefinableRel₄ T := F.candidate_formula S.room S.test_short G H _ _ _ _ _ _
+  have dT : Relativized.level.DefinableRel₄ T := F.candidate_formula S.room
+      S.test_short G H _ _ _ _ _ _
   refine ⟨decoderCount d, fun j h i a => T j h (loc i) a, F.OutputOne w K (curveDegree s + 1),
     Nat.le_add_right _ _, S.room, WordField.locate_test T loc, inferInstance, ?_⟩
   intro B hB Y dY table
@@ -478,7 +486,8 @@ theorem section_six_from_curves (C d : ℕ) (hc : 1 ≤ C)
     (length : n ≤ (C : V) * log X) (first : CurveInputs X C (d + 10)) (second : CurveInputs X C d) :
     ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
       D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
-      ∀ A : V → Prop, Relativized.level.DefinablePred A → ∃ r, Estimates A n N D ((log X) ^ d) r := by
+      ∀ A : V → Prop, Relativized.level.DefinablePred A → ∃ r, Estimates A n N D
+          ((log X) ^ d) r := by
   have total : (sixThreshold C (decoderWidth (d + 10)) d : V) +
       (messageFactor C : V) + (decoderThreshold C (d + 10) : V) + (decoderThreshold C d : V)
         ≤ log X := by simpa only [curveThreshold, Nat.cast_add] using large
@@ -817,7 +826,8 @@ theorem uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
   have tr (t : V) : Transition (R t) p := by
     intro i x hx
     by_cases h : i < n
-    · exact ⟨_, ⟨closed t i h x hx, Or.inl ⟨h, rfl⟩⟩, fun _ e => (e.2.resolve_right (fun k => k.1 h)).2⟩
+    · exact ⟨_, ⟨closed t i h x hx, Or.inl ⟨h, rfl⟩⟩, fun _ e =>
+        (e.2.resolve_right (fun k => k.1 h)).2⟩
     · exact ⟨0, ⟨hp.range_pos, Or.inr ⟨h, rfl⟩⟩, fun _ e => (e.2.resolve_left (fun k => h k.1)).2⟩
   let I := fun t i y => Block (R t) w p K 0 i (init t) y
   have di : Relativized.level.DefinableRel₃ I := by unfold I Block BlockRun R; definability
@@ -840,7 +850,8 @@ theorem uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
     have hu := (spec t i).1
     have e : R t (0 + i) (U t i) (step t i (U t i)) := by rw [zero_add]; exact Or.inl ⟨hi, rfl⟩
     exact ((it t).total 0 _ le _ (start t)).unique ⟨(spec t _).1, ok _ _ le⟩
-      ⟨closed _ _ hi _ hu, (it t).step 0 _ hi _ (start t) _ hu _ (closed _ _ hi _ hu) (ok t i hi.le) e⟩
+      ⟨closed _ _ hi _ hu, (it t).step 0 _ hi _ (start t) _ hu _ (closed _ _ hi _ hu)
+          (ok t i hi.le) e⟩
 
 end UniformBlock
 
@@ -853,7 +864,8 @@ noncomputable def omitDigit (s j i : V) := if i = j then s - 1 else i
 
 theorem omit_defined (s : V) : Graph₂ (omitDigit s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have g : Relativized.level.DefinableRel₃ (fun y j i => (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by definability
+  have g : Relativized.level.DefinableRel₃ (fun y j i => (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
+      definability
   have b : Graph₂ (fun (_ i : V) => s + i) := by definability
   obtain ⟨B, hB⟩ := b.1
   refine ⟨⟨B, fun v => le_trans ?_ (hB v)⟩, g.of_iff ?_⟩
@@ -866,7 +878,8 @@ theorem omit_defined (s : V) : Graph₂ (omitDigit s) := by
     by_cases h : v 2 = v 1 <;> simp [h, omitDigit]
 
 instance omit_bounded (s : V) : Bounded₂ (omitDigit s) := (omit_defined s).1
-instance omit_formula (s : V) : Relativized.level.DefinableFunction₂ (omitDigit s) := (omit_defined s).2
+instance omit_formula (s : V) : Relativized.level.DefinableFunction₂ (omitDigit s) :=
+    (omit_defined s).2
 
 variable {s i j l : V}
 
@@ -1134,7 +1147,8 @@ theorem at_grid (run : LagrangeRun F w s k g U) (hx : slot w p x k < s) (j : V) 
       (i ≤ l → S ⟪j, x⟫ i = 0) ∧ (l < i → S ⟪j, x⟫ i = v) := by
     induction i using Relativized.succ_induction
     · definability
-    case zero => exact fun _ => ⟨fun _ => sum.start _ _, fun h => (h.not_ge (Arithmetic.zero_le _)).elim⟩
+    case zero => exact fun _ => ⟨fun _ => sum.start _ _, fun h =>
+        (h.not_ge (Arithmetic.zero_le _)).elim⟩
     case succ i ih =>
       intro hi
       have lt := succ_le_iff_lt.mp hi
@@ -1219,7 +1233,8 @@ theorem grid_location (hp : Exponential w p) (pos : 0 < s) (below : s < p)
   | zero => exact ⟨by simp [gridLocation], trivial⟩
   | succ k ih =>
     obtain ⟨lt, e⟩ := ih (mod_lt i (pow_pos pos k))
-    obtain ⟨bound, last, keep⟩ := slot_append hp (power_scale hp k) lt ((grid_digit_lt hi).trans below)
+    obtain ⟨bound, last, keep⟩ := slot_append hp (power_scale hp k) lt
+        ((grid_digit_lt hi).trans below)
     rw [gridLocation, MatchesGrid, pow_succ]
     exact ⟨bound, grid_stable e keep, last⟩
 
@@ -1251,7 +1266,8 @@ lemma tensor_degree_succ (s : V) (k : ℕ) :
 
 lemma tensor_index (s i j : V) (k : ℕ) :
     (j * s + i / s ^ k) * s ^ k + i % s ^ k = j * s ^ (k + 1) + i := by
-  rw [add_mul, mul_assoc, mul_comm (i / s ^ k), add_assoc, div_add_mod, pow_succ, mul_comm s (s ^ k)]
+  rw [add_mul, mul_assoc, mul_comm (i / s ^ k), add_assoc, div_add_mod, pow_succ,
+      mul_comm s (s ^ k)]
 
 theorem tensor_step {msg : V → V} {k : ℕ} (R : GridRoom p w K h s)
     (T : Tensor F w K h s m msg k g) (km : (k : V) < m)
@@ -1358,7 +1374,8 @@ instance msg_at_defined (b B : V) [Relativized.level.DefinableRel Y] :
   unfold MsgAt
   definability
 
-theorem grid_message (F : WordField p) [Relativized.level.DefinableRel Y] (table : WordTable Y B b) :
+theorem grid_message (F : WordField p) [Relativized.level.DefinableRel Y]
+    (table : WordTable Y B b) :
     ∃ msg : V → V, Bounded₁ msg ∧ Relativized.level.DefinableFunction₁ msg ∧ (∀ i, msg i < p) ∧
       ∀ i ≤ b, ∀ l < b, ∀ y, Y y i → (msg (i * b + l) = 1 ↔ digit l y = 1) := by
   have d := bit_defined (MsgAt Y b B)
@@ -1409,7 +1426,8 @@ theorem DecoderScale.interpolation (S : DecoderScale X C d s w p K) (F : WordFie
   have dg : Graph₁ (fun x => g 0 x) := by definability
   have hP : Exponential (w * 32) (p ^ 32) := by
     simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
-  have loc {i : V} (hi : i < s ^ 32) := grid_location S.alphabet S.grid_room.positive S.grid_small 32 hi
+  have loc {i : V} (hi : i < s ^ 32) := grid_location S.alphabet S.grid_room.positive
+      S.grid_small 32 hi
   refine ⟨g 0, dg.1, dg.2, fun x _ => T.small 0 x, fun _ hi => (loc (hi.trans S.capacity)).1,
     ?_, fun _ _ q _ => T.restriction S.alphabet hP _ q⟩
   intro i hi l hl y hy

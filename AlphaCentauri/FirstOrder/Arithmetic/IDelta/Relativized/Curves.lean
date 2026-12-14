@@ -122,7 +122,8 @@ theorem decoder_scale (C d : ℕ) (large : (decoderThreshold C d : V) ≤ log X)
   obtain ⟨U, hu, lo, cap⟩ := ceiling_spec high
   have fl := ((standard_power (decoderFloor d)).monotone_le_iff hu).mpr
     (le_trans le_add_self (first.trans lo))
-  have floor : (64 : V) + 124 * (2 * 124 + 4) + ((2 * fieldExponent d : ℕ) : V) ≤ ceilingLog (log X) := by
+  have floor : (64 : V) + 124 * (2 * 124 + 4) + ((2 * fieldExponent d : ℕ) : V) ≤
+      ceilingLog (log X) := by
     simpa only [decoderFloor, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using fl
   have left := le_trans le_self_add floor
   have poly := (polynomial_lt_power hu 124 (by decide) (by
@@ -181,7 +182,8 @@ lemma key_small : p ^ 65 < X := short_lt S.room.pos S.room.cutoff_le S.short
 
 lemma sample_short : 0 < p ^ 64 ∧ p ^ 64 ≤ (log X) ^ (decoderCount d) :=
   ⟨pow_pos S.alphabet.range_pos 64,
-    (pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos) (by decide : 64 ≤ 65)).trans S.short⟩
+    (pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos) (by decide : 64 ≤
+        65)).trans S.short⟩
 
 theorem input_width :
     ceilingLog (log X) ≤ w * 33 ∧ w * 33 ≤ (decoderWidth d : V) * ceilingLog (log X) ∧
@@ -378,7 +380,8 @@ theorem character_row (hp : Exponential w p) (hK : Exponential (w * n) K)
         mul_one, ← two_mul, F.pow.two_mul_div_two F.closed.size.ne']
     rw [size]
     exact all.congr (fun v _ => by simp [truthBit, eq, ne])
-  · have size : p / 2 + p / 2 * truthBit (F.Common w K n a b t) = p / 2 := by simp [truthBit, common, ne]
+  · have size : p / 2 + p / 2 * truthBit (F.Common w K n a b t) = p / 2 := by simp
+      [truthBit, common, ne]
     rw [size]
     exact Sums.congr (F.character_balance room short hx hy ne) (fun v _ => by rw [eq])
 
@@ -584,7 +587,8 @@ theorem vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
 
 theorem vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (ht' : t' < p) (nt : t ≠ 0) (nt' : t' ≠ 0) (ne : t ≠ t') (y x x' : V) :
-    ∃! q, q < P * P ∧ F.OnCurve w m y t (q % P) (q / P) x ∧ F.OnCurve w m y t' (q % P) (q / P) x' := by
+    ∃! q, q < P * P ∧ F.OnCurve w m y t (q % P) (q / P) x ∧ F.OnCurve w m y t' (q % P)
+        (q / P) x' := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i a b => F.curve (slot w p y i) t a b = slot w p x i ∧
     F.curve (slot w p y i) t' a b = slot w p x' i
@@ -712,7 +716,8 @@ lemma scale_backward (hp : Exponential w p) (hP : Exponential (w * m) P)
   obtain ⟨a, ha, eq⟩ := slot_pack (F := G) hp hP (fun i _ =>
     (F.solve_mul hc nc (slot_lt hp b i)).exists)
   exact ⟨a, ⟨ha, eq⟩, fun u e => slot_ext hp hP e.1 ha
-    (fun i hi => F.cancel hc (slot_lt hp u i) (slot_lt hp a i) nc ((e.2 i hi).trans (eq i hi).symm))⟩
+    (fun i hi => F.cancel hc (slot_lt hp u i) (slot_lt hp a i) nc
+        ((e.2 i hi).trans (eq i hi).symm))⟩
 
 def Rescale (w m P c q z : V) : Prop :=
   F.Scale w m c (q % P) (z % P) ∧ F.Scale w m (F.mul c c) (q / P) (z / P)
@@ -996,9 +1001,11 @@ def Event (G H : V → Prop) (w m P K n y q a i : V) : Prop :=
   ∃ x < P, ∃ u < p,
     F.OnCurve w m y (testPoint p i) (q % P) (q / P) x ∧
     F.Evaluates w K n a (testPoint p i) u ∧
-    ((F.charBit u (i % p) ≠ 1 ∧ G (x + P * (i % p))) ∨ (F.charBit u (i % p) = 1 ∧ H (x + P * (i % p))))
+    ((F.charBit u (i % p) ≠ 1 ∧ G (x + P * (i % p))) ∨ (F.charBit u (i % p) = 1 ∧ H
+        (x + P * (i % p))))
 
-instance event_defined [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (w m P K n y : V) :
+instance event_defined [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
+    (w m P K n y : V) :
     Relativized.level.DefinableRel₃ (F.Event G H w m P K n y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Event testPoint
@@ -1015,17 +1022,20 @@ lemma event_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     F.Event G H w m P K n y z b i ↔ F.Event G H w m P K n y q a j := by
   have ht := test_point_lt F.closed.size hi
   unfold Event
-  simp only [map.1, map.2, F.rescale_on_curve hp ht hc scale, F.substitute_evaluation hp hK hc ht h sub]
+  simp only [map.1, map.2, F.rescale_on_curve hp ht hc scale, F.substitute_evaluation
+      hp hK hc ht h sub]
 
 theorem event_count_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y u : V) :
+    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y u :
+        V) :
     CountOf (testSize p) (F.Event G H w m P K n y z b) u ↔
       CountOf (testSize p) (F.Event G H w m P K n y q a) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have de : Relativized.level.DefinablePred (fun i => F.Event G H w m P K n y z b i) := by definability
+  have de : Relativized.level.DefinablePred (fun i => F.Event G H w m P K n y z b i) := by
+      definability
   obtain ⟨v, hv, _⟩ := count_exists (P := fun i => F.Event G H w m P K n y z b i) room short
   have eq := (F.change_permutation hc nc).transfer (T := F.Event G H w m P K n y q a)
     room short de hv (fun _ hi _ _ e => F.event_change hp hK hc h sub scale hi e G H y)
@@ -1035,7 +1045,8 @@ theorem score_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D : V) :
+    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D :
+        V) :
     F.Score G H w m P K n D y z b ↔ F.Score G H w m P K n D y q a := by
   unfold Score
   simp only [F.event_count_change hp hK room short hc nc h sub scale G H y,
@@ -1064,7 +1075,8 @@ theorem competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r)
     (ha : a < K) (hb : b < K) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D : V) :
+    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D :
+        V) :
     F.Competitor G H w m P K n D y z b 1 ↔ F.Competitor G H w m P K n D y q a c := by
   have perm := F.substitution_permutation hp hK hc nc h
   have one : F.mul c 1 = c := congrArg Subtype.val (F.algebra.mul_one ⟨c, hc⟩)

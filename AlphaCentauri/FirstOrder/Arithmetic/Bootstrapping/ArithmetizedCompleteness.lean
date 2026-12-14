@@ -1,0 +1,224 @@
+module
+
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
+
+/-!
+# Arithmetized completeness theorem
+
+Models of `𝗣𝗔` built inside a model of `𝗣𝗔` from a completion of a `Δ₁` theory.
+-/
+
+@[expose] public section
+
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+/-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ_[n]`-definable with parameters.
+
+- [KK00, §2] -/
+structure Completion (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) (V : Type) [ORingStructure V]
+    [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
+  Mem : V → Prop
+  definable : 𝚺ᴬ_[n]-Predicate[V] Mem
+  isFormula : ∀ x : V, Mem x → IsFormula ℒₒᵣ x
+  complete : ∀ x : V, IsFormula ℒₒᵣ x → Mem x ∨ Mem (neg ℒₒᵣ x)
+  consistent : ∀ s : V, (∀ x ∈ s, Mem (neg ℒₒᵣ x)) → ¬Derivable T s
+  exists_witness : ∀ α : V, IsSemiformula ℒₒᵣ 1 α → Mem (^∃ α) → ∃ u, Mem (substs1 ℒₒᵣ ^&u α)
+
+namespace Completion
+
+variable {T : ArithmeticTheory} [T.Δ₁] {n : ℕ} {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  (C : Completion T n V)
+
+section closure
+
+lemma mem_of_derivable {s ψ : V} (hψ : IsFormula ℒₒᵣ ψ) (hs : ∀ p ∈ s, C.Mem (neg ℒₒᵣ p))
+    (h : Derivable T (insert ψ s)) : C.Mem ψ := by
+  by_contra hM
+  apply C.consistent (insert ψ s) _ h
+  intro x hx
+  obtain rfl | hx : x = ψ ∨ x ∈ s := by simpa using hx
+  · exact (C.complete x hψ).resolve_left hM
+  · exact hs x hx
+
+lemma mem_neg_iff {φ : V} (hφ : IsFormula ℒₒᵣ φ) : C.Mem (neg ℒₒᵣ φ) ↔ ¬C.Mem φ := by
+  constructor
+  · intro h₁ h₂
+    apply C.consistent {φ, neg ℒₒᵣ φ} _ (.em (by simp [hφ]) φ (by simp) (by simp))
+    intro x hx
+    obtain rfl | rfl : x = φ ∨ x = neg ℒₒᵣ φ := by simpa using hx
+    · exact h₁
+    · simpa [IsUFormula.neg_neg hφ.isUFormula] using h₂
+  · exact fun h ↦ (C.complete φ hφ).resolve_left h
+
+lemma mem_of_provable {φ : V} (hφ : IsFormula ℒₒᵣ φ) (h : Provable T φ) : C.Mem φ :=
+  C.mem_of_derivable hφ (s := ∅) (by simp) (by simpa using h.toDerivable)
+
+lemma mem_of_tprovable {φ : Formula V ℒₒᵣ} (h : T.internalize V ⊢ φ) : C.Mem φ.val :=
+  C.mem_of_provable (Semiformula.isSemiformula_zero φ) (tprovable_iff_provable.mp h)
+
+lemma mem_modus_ponens {φ ψ : Formula V ℒₒᵣ} (hφ : C.Mem φ.val) (h : C.Mem (φ 🡒 ψ).val) :
+    C.Mem ψ.val := by
+  have hφ' : IsFormula ℒₒᵣ φ.val := Semiformula.isSemiformula_zero φ
+  have hχ : IsFormula ℒₒᵣ (φ 🡒 ψ).val := Semiformula.isSemiformula_zero _
+  apply C.mem_of_derivable (Semiformula.isSemiformula_zero ψ)
+    (s := {neg ℒₒᵣ φ.val, neg ℒₒᵣ (φ 🡒 ψ).val})
+  · intro p hp
+    obtain rfl | rfl : p = neg ℒₒᵣ φ.val ∨ p = neg ℒₒᵣ (φ 🡒 ψ).val := by simpa using hp
+    · simpa [IsUFormula.neg_neg hφ'.isUFormula] using hφ
+    · simpa [IsUFormula.neg_neg hχ.isUFormula] using h
+  · apply Derivable.modusPonens_typed (φ := φ)
+    · exact .em (by simp [hφ', hχ]) (φ 🡒 ψ).val (by simp) (by simp)
+    · exact .em (by simp [hφ', hχ]) φ.val (by simp) (by simp)
+
+lemma mem_of_tprovable_imp {φ ψ : Formula V ℒₒᵣ} (h : T.internalize V ⊢ φ 🡒 ψ)
+    (hφ : C.Mem φ.val) : C.Mem ψ.val :=
+  C.mem_modus_ponens hφ (C.mem_of_tprovable h)
+
+lemma mem_not_iff {φ : Formula V ℒₒᵣ} : C.Mem (∼φ).val ↔ ¬C.Mem φ.val :=
+  C.mem_neg_iff (Semiformula.isSemiformula_zero φ)
+
+lemma not_mem_falsum : ¬C.Mem (⊥ : Formula V ℒₒᵣ).val :=
+  C.mem_not_iff.mp <| C.mem_of_tprovable <| by simp [Entailment.verum]
+
+lemma mem_and_iff {φ ψ : Formula V ℒₒᵣ} : C.Mem (φ ⋏ ψ).val ↔ C.Mem φ.val ∧ C.Mem ψ.val := by
+  constructor
+  · intro h
+    exact ⟨C.mem_of_tprovable_imp Entailment.and₁ h, C.mem_of_tprovable_imp Entailment.and₂ h⟩
+  · rintro ⟨h₁, h₂⟩
+    exact C.mem_modus_ponens h₂ (C.mem_of_tprovable_imp Entailment.and₃ h₁)
+
+lemma mem_or_iff {φ ψ : Formula V ℒₒᵣ} : C.Mem (φ ⋎ ψ).val ↔ C.Mem φ.val ∨ C.Mem ψ.val := by
+  have e : φ ⋎ ψ = ∼(∼φ ⋏ ∼ψ) := by simp
+  simp only [e, C.mem_not_iff, C.mem_and_iff]
+  tauto
+
+lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
+    C.Mem (∃¹ φ).val ↔ ∃ u : V, C.Mem (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val := by
+  constructor
+  · intro h
+    obtain ⟨u, hu⟩ := C.exists_witness φ.val (Semiformula.isSemiformula_one φ) h
+    exact ⟨u, by simpa [substs1] using hu⟩
+  · rintro ⟨u, hu⟩
+    exact C.mem_of_tprovable_imp (TProof.subst_imp_exs (T := T) φ _) hu
+
+lemma mem_all_iff {φ : Semiformula V ℒₒᵣ 1} :
+    C.Mem (∀¹ φ).val ↔ ∀ u : V, C.Mem (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val := by
+  constructor
+  · intro h u
+    exact C.mem_of_tprovable_imp (TProof.all_imp_subst (T := T) φ _) h
+  · intro h
+    by_contra hn
+    have h₁ : C.Mem (∼(∀¹ φ)).val := C.mem_not_iff.mpr hn
+    rw [Semiformula.neg_all] at h₁
+    obtain ⟨u, hu⟩ := C.mem_exs_iff.mp h₁
+    rw [Semiformula.substs_neg, C.mem_not_iff] at hu
+    exact hu (h u)
+
+lemma mem_conj_iff {k : ℕ} (v : Fin k → Formula V ℒₒᵣ) :
+    C.Mem (Matrix.conj v).val ↔ ∀ i, C.Mem (v i).val := by
+  induction k with
+  | zero => simpa using C.mem_of_tprovable (φ := (⊤ : Formula V ℒₒᵣ)) (by simp)
+  | succ k ih =>
+    rw [Matrix.conj, C.mem_and_iff, ih, Fin.forall_fin_succ]
+    exact Iff.rfl
+
+end closure
+
+section equality
+
+variable [𝗘𝗤 ℒₒᵣ ⪯ T]
+
+/-- The free variables `^&u` and `^&v` are provably equal in the completion. -/
+def Equal (u v : V) : Prop :=
+  C.Mem (Semiformula.equal (Semiterm.fvar u) (Semiterm.fvar v) : Formula V ℒₒᵣ).val
+
+/-- The free variable `^&a` is the least of the free variables provably equal to it. -/
+def IsRepresentative (a : V) : Prop := ∀ y < a, ¬C.Equal y a
+
+lemma mem_equal_refl (t : Semiterm V ℒₒᵣ 0) : C.Mem (Semiformula.equal t t).val :=
+  C.mem_of_tprovable <| tprovable_equal_refl T t
+
+lemma mem_equal_symm {s t : Semiterm V ℒₒᵣ 0} (h : C.Mem (Semiformula.equal s t).val) :
+    C.Mem (Semiformula.equal t s).val :=
+  C.mem_of_tprovable_imp (tprovable_equal_symm_imp T s t) h
+
+lemma mem_equal_trans {s t u : Semiterm V ℒₒᵣ 0} (h₁ : C.Mem (Semiformula.equal s t).val)
+    (h₂ : C.Mem (Semiformula.equal t u).val) : C.Mem (Semiformula.equal s u).val :=
+  C.mem_of_tprovable_imp (tprovable_equal_trans_imp T s t u) (C.mem_and_iff.mpr ⟨h₁, h₂⟩)
+
+lemma mem_equal_func {k : ℕ} (f : (ℒₒᵣ).Func k) {s u : SemitermVec V ℒₒᵣ k 0}
+    (h : ∀ i, C.Mem (Semiformula.equal (s i) (u i)).val) :
+    C.Mem (Semiformula.equal (Semiterm.func f s) (Semiterm.func f u)).val :=
+  C.mem_of_tprovable_imp (tprovable_equal_func_imp T f s u) ((C.mem_conj_iff _).mpr h)
+
+lemma mem_rel_iff {k : ℕ} (R : (ℒₒᵣ).Rel k) {s u : SemitermVec V ℒₒᵣ k 0}
+    (h : ∀ i, C.Mem (Semiformula.equal (s i) (u i)).val) :
+    C.Mem (Semiformula.rel R s).val ↔ C.Mem (Semiformula.rel R u).val := by
+  constructor
+  · intro hs
+    exact C.mem_modus_ponens hs <|
+      C.mem_of_tprovable_imp (tprovable_rel_congr_imp T R s u) ((C.mem_conj_iff _).mpr h)
+  · intro hu
+    exact C.mem_modus_ponens hu <|
+      C.mem_of_tprovable_imp (tprovable_rel_congr_imp T R u s)
+        ((C.mem_conj_iff _).mpr fun i ↦ C.mem_equal_symm (h i))
+
+lemma Equal.refl (u : V) : C.Equal u u := C.mem_equal_refl (Semiterm.fvar u)
+
+variable {C}
+
+lemma Equal.symm {u v : V} (h : C.Equal u v) : C.Equal v u := C.mem_equal_symm h
+
+lemma Equal.trans {u v w : V} (h₁ : C.Equal u v) (h₂ : C.Equal v w) : C.Equal u w :=
+  C.mem_equal_trans h₁ h₂
+
+variable (C) in
+private lemma equal_definable (u : V) : 𝚺ᴬ_[n + 2]-Predicate[V] fun a ↦ C.Equal a u := by
+  have hf : 𝚺ᴬ₁-Function₁[V] fun a ↦
+      (Semiformula.equal (Semiterm.fvar a) (Semiterm.fvar u) : Formula V ℒₒᵣ).val := by
+    simp only [Semiformula.equal, Semiformula.rel_val, Nat.cast_ofNat, SemitermVec.val_succ,
+      Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil]
+    definability
+  exact (C.definable.of_lt (by simp)).comp₁ (hf.of_lt (by simp))
+
+variable (C) in
+lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
+  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 (n + 2)
+    (P := fun a ↦ C.Equal a u) (C.equal_definable u) (x := u) (Equal.refl C u)
+  exact ⟨a, fun y hy hya ↦ hmin y hy (hya.trans ha), ha⟩
+
+lemma IsRepresentative.eq_of_equal {a b : V} (ha : C.IsRepresentative a)
+    (hb : C.IsRepresentative b) (h : C.Equal a b) : a = b := by
+  rcases lt_trichotomy a b with hab | hab | hab
+  · exact (hb a hab h).elim
+  · exact hab
+  · exact (ha b hab h.symm).elim
+
+lemma Equal.iff_eq {a b : V} (ha : C.IsRepresentative a) (hb : C.IsRepresentative b) :
+    C.Equal a b ↔ a = b :=
+  ⟨ha.eq_of_equal hb, by rintro rfl; exact Equal.refl C a⟩
+
+variable (C) in
+lemma exists_isRepresentative_equal (t : Semiterm V ℒₒᵣ 0) :
+    ∃ y, C.IsRepresentative y ∧ C.Mem (Semiformula.equal t (Semiterm.fvar y)).val := by
+  have h₁ : T.internalize V ⊢ ∃¹ (Semiformula.equal t.bShift (Semiterm.bvar 0)) :=
+    TProof.ex_intro! _ t <| by simpa [Semiformula.equal] using tprovable_equal_refl T t
+  obtain ⟨u, hu⟩ := C.mem_exs_iff.mp (C.mem_of_tprovable h₁)
+  obtain ⟨a, ha, hau⟩ := C.exists_isRepresentative u
+  have h₂ : C.Mem (Semiformula.equal t (Semiterm.fvar u)).val := by
+    simpa [Semiformula.equal] using hu
+  exact ⟨a, ha, C.mem_equal_trans h₂ hau.symm⟩
+
+lemma IsRepresentative.eq_of_mem_equal {t : Semiterm V ℒₒᵣ 0} {y y' : V}
+    (hy : C.IsRepresentative y) (hy' : C.IsRepresentative y')
+    (h : C.Mem (Semiformula.equal t (Semiterm.fvar y)).val)
+    (h' : C.Mem (Semiformula.equal t (Semiterm.fvar y')).val) : y = y' :=
+  hy.eq_of_equal hy' (C.mem_equal_trans (C.mem_equal_symm h) h')
+
+end equality
+
+end Completion
+
+end FFL.FirstOrder.Arithmetic.Bootstrapping

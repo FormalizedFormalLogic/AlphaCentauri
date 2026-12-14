@@ -5,6 +5,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
+public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Provable
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
@@ -128,8 +129,31 @@ theorem ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerTha
     exact EA.Bootstrapping.provable_substNumerals_of_provable_imp himp hv
 
 @[zoo]
-instance : 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 :=
-  WeakerThan.ofSubset Set.subset_union_left
+theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi1 :
+    𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 := by
+  apply StrictlyWeakerThan.of_unprovable_provable (φ := 𝗘𝗔.consistent.val)
+    (ElementaryArithmetic_union_BSigma1.consistent_unprovable_of_weakerThan 𝗘𝗔)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 :=
+    (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔).trans inferInstance
+  apply Arithmetic.complete.{0}
+  intro V _ hV
+  have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
+    ModelsTheory.of_add_left V 𝗘𝗔 (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔)
+  have hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 (∀¹ ⊥ : ArithmeticSentence) :=
+    Bounding.PrenexHierarchy.all (Bounding.PrenexHierarchy.zero_iff.mpr (by simp))
+  have h₁ := (EA.models_uniformReflectionSchema_iff 𝗘𝗔 _).mp
+    (models_iff.mp (hV.models_set (Set.mem_union_right _ ⟨0, _, hφ, rfl⟩))) ![]
+  have h₂ : 𝗘𝗔 ⊢ ∀¹* ((⊥ : ArithmeticSentence) 🡒 ∀¹ ⊥) := by simp
+  suffices ¬EA.Bootstrapping.Provable 𝗘𝗔 ((⌜(⊥ : ArithmeticSentence)⌝ : ℕ) : V) by
+    have e : Semiterm.val (L := ℒₒᵣ) ![] Empty.elim
+        (⌜(⊥ : ArithmeticSentence)⌝ : ArithmeticSemiterm Empty 0) =
+          ((⌜(⊥ : ArithmeticSentence)⌝ : ℕ) : V) := by
+      simp [Arithmetic.gödelNumber'_eq_coe_encode, Sentence.quote_eq_encode_nat,
+        numeral_eq_natCast, -Sentence.coe_quote]
+    simpa [models_iff, Theory.consistent, Bootstrapping.provabilityPred, e] using this
+  intro h
+  simpa using h₁ (EA.Bootstrapping.provable_substNumerals_of_provable_imp h₂
+    (EA.Bootstrapping.provable_substNumerals_of_provable_allClosure ⊥ h ![]))
 
 @[zoo]
 instance :

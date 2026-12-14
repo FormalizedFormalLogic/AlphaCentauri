@@ -240,13 +240,11 @@ theorem union_con_strictlyWeakerThan_union_localReflectionOn_Sigma {n : ℕ} [Ne
   constructor
   · exact union_con_weakerThan_union_localReflectionOn (by simp)
   · intro h
-    have : 𝗕𝚺(0 + 1) ⪯ T := BSigma_weakerThan_ISigma.trans inferInstance
-    obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_localReflectionOn_Pi (T := T) (n := 0)
-    apply not_provable_localReflectionOn_union hU
-      (union_con_equiv_union_localReflectionOn_Pi1.trans e) hC
+    have e := union_con_equiv_union_localReflectionOn_Pi1 (T := T)
+    apply not_provable_localReflectionOn_Sigma_of_Pi (n := 1) (hC.of_le e.symm.le)
     intro σ hσ
-    apply h.pbl <| by_axm <| Set.mem_union_right _ <|
-      T.standardProvability.localReflectionOn_mono (fun _ hτ ↦ hτ.mono ?_) hσ
+    apply (h.trans e.le).pbl <| by_axm <| Set.mem_union_right _ <|
+      T.standardProvability.localReflectionOn_mono (fun _ hτ ↦ hτ.hierarchy.mono ?_) hσ
     exact Nat.one_le_iff_ne_zero.mpr (NeZero.ne n)
 
 @[zoo]

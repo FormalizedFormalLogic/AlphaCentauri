@@ -54,3 +54,6 @@ supportInterpreter = true
 name = "open_problems"
 root = "OpenProblems"
 supportInterpreter = true
+
+[[lean_lib]]
+name = "BoundedPrimes"

@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
@@ -356,6 +357,7 @@ theorem ISigma0_strictlyWeakerThan_ISigma0_union_localReflectionOn {C : Arithmet
     (hC : C ⊥) : 𝗜𝚺₀ ⪱ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[C] 𝗜𝚺₀ :=
   ElementaryArithmetic_union_BSigma1.strictlyWeakerThan_union_localReflectionOn hC
 
+@[zoo]
 instance ISigma0_strictlyWeakerThan_ISigma0_union_con : 𝗜𝚺₀ ⪱ 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con :=
   StrictlyWeakerThan.of_unprovable_provable (φ := 𝗜𝚺₀.consistent)
     not_provable_con_ISigma0_ISigma0 (by_axm (Set.mem_union_right _ rfl))

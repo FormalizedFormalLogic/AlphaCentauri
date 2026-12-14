@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.FromDeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Strictness
@@ -25,6 +26,9 @@ theorem ISigma_strictlyWeakerThan_BSigma_succ (n : ℕ) : 𝗜𝚺 n ⪱ 𝗕�
       (definableElementsOver_mono (fun _ hφ ↦ hφ.mono (by omega)) ha)
       (models_of_subtheory (T := 𝗕𝚺 (n + 1)) (U := 𝗜𝚺 n) this)
 
+@[zoo]
+instance ISigma1_strictlyWeakerThan_BSigma2 : 𝗜𝚺₁ ⪱ 𝗕𝚺 2 := ISigma_strictlyWeakerThan_BSigma_succ 1
+
 /-- `𝗕𝚺 (n + 1)` is strictly weaker than `𝗜𝚺 (n + 1)`.
 
 - [HP98, Theorem IV.1.29(1)]
@@ -41,10 +45,14 @@ theorem BSigma_strictlyWeakerThan_ISigma (n : ℕ) : 𝗕𝚺 (n + 1) ⪱ 𝗜�
       (models_of_subtheory (T := 𝗜𝚺 (n + 1)) (U := 𝗕𝚺 (n + 1)) <|
         definableCut.models_BSigma (j := n) a)
 
+@[zoo]
+instance BSigma2_strictlyWeakerThan_ISigma2 : 𝗕𝚺 2 ⪱ 𝗜𝚺 2 := BSigma_strictlyWeakerThan_ISigma 1
+
 /-- `𝗘𝗔` is strictly weaker than `𝗘𝗔 ∪ 𝗕𝚺₁`.
 
 - [HP98, Theorem IV.1.33]
 -/
+@[zoo]
 theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_BSigma1 :
     𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗕𝚺₁ := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
@@ -60,6 +68,7 @@ theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_BSigm
 
 - [HP98, Theorem IV.1.59, Theorem V.1.4]
 -/
+@[zoo]
 theorem BSigma1_strictlyWeakerThan_ElementaryArithmetic_union_BSigma1 : 𝗕𝚺₁ ⪱ 𝗘𝗔 ∪ 𝗕𝚺₁ := by
   constructor
   · exact WeakerThan.ofSubset Set.subset_union_right
@@ -74,6 +83,7 @@ theorem BSigma1_strictlyWeakerThan_ElementaryArithmetic_union_BSigma1 : 𝗕𝚺
 
 - [HP98, Theorem IV.1.33]
 -/
+@[zoo]
 theorem ElementaryArithmetic_union_BSigma1_strictlyWeakerThan_ISigma1 : 𝗘𝗔 ∪ 𝗕𝚺₁ ⪱ 𝗜𝚺₁ := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
   constructor
@@ -92,6 +102,7 @@ theorem ElementaryArithmetic_union_BSigma1_strictlyWeakerThan_ISigma1 : 𝗘𝗔
 
 - [HP98, Theorem IV.1.33]
 -/
+@[zoo]
 theorem ISigma0_strictlyWeakerThan_IDelta1 : 𝗜𝚺₀ ⪱ 𝗜𝚫₁ := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
   have hEA : (sigmaDefinableElements 1 M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=

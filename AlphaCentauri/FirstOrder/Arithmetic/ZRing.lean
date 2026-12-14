@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
 
 /-! # The theory `ZRing` of discretely ordered `ℤ`-rings
@@ -25,6 +26,7 @@ positive integer.
 - [BO96, §1] -/
 def ZRing : ArithmeticTheory := 𝗣𝗔⁻ ∪ Set.range fun n : ℕ ↦ standardEuclideanDivisionBy (n + 1)
 
+@[zoo]
 instance : 𝗣𝗔⁻ ⪯ ZRing := Entailment.WeakerThan.ofSubset Set.subset_union_left
 
 instance : 𝗘𝗤 ℒₒᵣ ⪯ ZRing :=
@@ -47,6 +49,7 @@ end ZRing
 
 /-- `𝗜𝗢𝗽𝗲𝗻` proves `ZRing`.
 - [Smi92b, Lemma 3.6, Corollary 3.7] -/
+@[zoo]
 instance ZRing_weakerThan_IOpen : ZRing ⪯ 𝗜𝗢𝗽𝗲𝗻 :=
   weakerThan_of_models.{0} _ _ fun V _ _ ↦ models_theory_iff.mpr <| by
     rintro σ (hσ | ⟨n, rfl⟩)

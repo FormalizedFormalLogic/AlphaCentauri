@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
@@ -126,6 +127,7 @@ theorem ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerTha
       (models_iff.mp <| hV.models_set (Set.mem_union_right _ ⟨k, ψ, hψ, rfl⟩)) v
     exact EA.Bootstrapping.provable_substNumerals_of_provable_imp himp hv
 
+@[zoo]
 instance ElementaryArithmetic_union_uniformReflectionOn_Pi1_weakerThan_Pi2 :
     𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
   ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerThan_of_le one_le_two

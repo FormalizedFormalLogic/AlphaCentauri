@@ -1,5 +1,6 @@
 module
 
+public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Nuon
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
@@ -599,6 +600,7 @@ theorem weakPigeonhole_succ_mul (n : ℕ) {R : V → V → Prop} (hR : 𝚺ᴬ�
 
 /-- `𝗜𝚺₀ ∪ 𝝮₁` proves the weak pigeonhole principle for `𝚫ᴬ₀` formulas.
 - [PWW88, Theorem 1] -/
+@[zoo]
 theorem WeakPigeonholeOnPrenexHierarchy_weakerThan_ISigma0_union_Omega1 :
     𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ ∪ 𝝮₁ := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₀ ∪ 𝝮₁ :=

@@ -333,12 +333,12 @@ private lemma equal_cons {a : C.Model} {x : V}
 the free variables `u` is in the completion.
 
 - [Kay91, Theorem 13.13] -/
-lemma Model.truth (β : Semisentence ℒₒᵣ k)
+lemma Model.truth (φ : Semisentence ℒₒᵣ k)
     (h : ∀ i, C.Equal (e i).val (u i)) :
-    C.Model ⊧/e β ↔
-      ((⌜β⌝ : Semiformula V ℒₒᵣ k).subst
+    C.Model ⊧/e φ ↔
+      ((⌜φ⌝ : Semiformula V ℒₒᵣ k).subst
         (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0)).val ∈ C := by
-  induction β using FirstOrder.Semiformula.rec' with
+  induction φ using FirstOrder.Semiformula.rec' with
   | hrel R v =>
     rw [quote_rel_sentence, Semiformula.substs_rel, FirstOrder.Semiformula.eval_rel]
     exact (Model.rel_iff R _).trans (C.mem_rel_iff R fun i ↦ Model.truth_term (v i) h).symm

@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.IteratedExponentialBound
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 
 /-! # Totality of iterated exponentiation over `𝗘𝗔` -/
@@ -109,13 +110,6 @@ lemma provable_iteratedExponentialTotal_succ :
 section exponentialCut
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗘𝗔]
-
-lemma iteratedExponential_iterate (a : M) (k : ℕ) : IteratedExponential k a (Exp.exp^[k] a) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact IteratedExponential.succ_iff.mpr ⟨_, ih, exponential_exp _⟩
 
 lemma iteratedExponentialCut.not_models_superexpTotal {a : M} (ha : IsNonstandardElement a) :
     ¬(iteratedExponentialCut a fun k ↦ ⟨_, iteratedExponential_iterate a k⟩).carrier↓[ℒₒᵣ] ⊧

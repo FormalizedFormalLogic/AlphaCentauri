@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
+public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
 /-!
 # Relations that are `𝚺ᴬ₀` below every bound
 
@@ -374,6 +375,19 @@ lemma LocallyDelta0Function.exp : LocallyDelta0Function₁ (Exp.exp : V → V) w
     use Exp.exp X
     intro v hv
     exact exp_monotone_le.mpr (hv 0)
+
+lemma iteratedExponential_iterate (a : V) (k : ℕ) : IteratedExponential k a (Exp.exp^[k] a) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact IteratedExponential.succ_iff.mpr ⟨_, ih, exponential_exp _⟩
+
+lemma LocallyDelta0Function.exp_iterate (k : ℕ) :
+    LocallyDelta0Function₁ fun x : V ↦ Exp.exp^[k] x := by
+  induction k with
+  | zero => exact var 0
+  | succ k ih => simpa only [Function.iterate_succ_apply'] using exp.comp₁ ih
 
 lemma LocallyDelta0Function.exp_exp_mul_add (a : V) (hf : LocallyDelta0Function f)
     (hg : LocallyDelta0Function g) :

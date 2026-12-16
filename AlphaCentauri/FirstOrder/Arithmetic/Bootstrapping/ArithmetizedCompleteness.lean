@@ -36,10 +36,15 @@ namespace Completion
 variable {T : ArithmeticTheory} [T.Δ₁] {n : ℕ} {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
   (C : Completion T n V)
 
+instance : Membership V (Completion T n V) := ⟨fun C x ↦ C.Mem x⟩
+
+@[simp]
+lemma mem_def {x : V} : x ∈ C ↔ C.Mem x := Iff.rfl
+
 section closure
 
-lemma mem_of_derivable {s ψ : V} (hψ : IsFormula ℒₒᵣ ψ) (hs : ∀ p ∈ s, C.Mem (neg ℒₒᵣ p))
-    (h : Derivable T (insert ψ s)) : C.Mem ψ := by
+lemma mem_of_derivable {s ψ : V} (hψ : IsFormula ℒₒᵣ ψ) (hs : ∀ p ∈ s, neg ℒₒᵣ p ∈ C)
+    (h : Derivable T (insert ψ s)) : ψ ∈ C := by
   by_contra hM
   apply C.consistent (insert ψ s) _ h
   intro x hx
@@ -47,7 +52,7 @@ lemma mem_of_derivable {s ψ : V} (hψ : IsFormula ℒₒᵣ ψ) (hs : ∀ p ∈
   · exact (C.complete x hψ).resolve_left hM
   · exact hs x hx
 
-lemma mem_neg_iff {φ : V} (hφ : IsFormula ℒₒᵣ φ) : C.Mem (neg ℒₒᵣ φ) ↔ ¬C.Mem φ := by
+lemma mem_neg_iff {φ : V} (hφ : IsFormula ℒₒᵣ φ) : neg ℒₒᵣ φ ∈ C ↔ φ ∉ C := by
   constructor
   · intro h₁ h₂
     apply C.consistent {φ, neg ℒₒᵣ φ} _ (.em (by simp [hφ]) φ (by simp) (by simp))
@@ -57,14 +62,14 @@ lemma mem_neg_iff {φ : V} (hφ : IsFormula ℒₒᵣ φ) : C.Mem (neg ℒₒᵣ
     · simpa [IsUFormula.neg_neg hφ.isUFormula] using h₂
   · exact fun h ↦ (C.complete φ hφ).resolve_left h
 
-lemma mem_of_provable {φ : V} (hφ : IsFormula ℒₒᵣ φ) (h : Provable T φ) : C.Mem φ :=
+lemma mem_of_provable {φ : V} (hφ : IsFormula ℒₒᵣ φ) (h : Provable T φ) : φ ∈ C :=
   C.mem_of_derivable hφ (s := ∅) (by simp) (by simpa using h.toDerivable)
 
-lemma mem_of_tprovable {φ : Formula V ℒₒᵣ} (h : T.internalize V ⊢ φ) : C.Mem φ.val :=
+lemma mem_of_tprovable {φ : Formula V ℒₒᵣ} (h : T.internalize V ⊢ φ) : φ.val ∈ C :=
   C.mem_of_provable (Semiformula.isSemiformula_zero φ) (tprovable_iff_provable.mp h)
 
-lemma mem_modus_ponens {φ ψ : Formula V ℒₒᵣ} (hφ : C.Mem φ.val) (h : C.Mem (φ 🡒 ψ).val) :
-    C.Mem ψ.val := by
+lemma mem_modus_ponens {φ ψ : Formula V ℒₒᵣ} (hφ : φ.val ∈ C) (h : (φ 🡒 ψ).val ∈ C) :
+    ψ.val ∈ C := by
   have hφ' : IsFormula ℒₒᵣ φ.val := Semiformula.isSemiformula_zero φ
   have hχ : IsFormula ℒₒᵣ (φ 🡒 ψ).val := Semiformula.isSemiformula_zero _
   apply C.mem_of_derivable (Semiformula.isSemiformula_zero ψ)
@@ -78,29 +83,29 @@ lemma mem_modus_ponens {φ ψ : Formula V ℒₒᵣ} (hφ : C.Mem φ.val) (h : C
     · exact .em (by simp [hφ']) φ.val (by simp) (by simp)
 
 lemma mem_of_tprovable_imp {φ ψ : Formula V ℒₒᵣ} (h : T.internalize V ⊢ φ 🡒 ψ)
-    (hφ : C.Mem φ.val) : C.Mem ψ.val :=
+    (hφ : φ.val ∈ C) : ψ.val ∈ C :=
   C.mem_modus_ponens hφ (C.mem_of_tprovable h)
 
-lemma mem_not_iff {φ : Formula V ℒₒᵣ} : C.Mem (∼φ).val ↔ ¬C.Mem φ.val :=
+lemma mem_not_iff {φ : Formula V ℒₒᵣ} : (∼φ).val ∈ C ↔ φ.val ∉ C :=
   C.mem_neg_iff (Semiformula.isSemiformula_zero φ)
 
-lemma not_mem_falsum : ¬C.Mem (⊥ : Formula V ℒₒᵣ).val :=
+lemma not_mem_falsum : (⊥ : Formula V ℒₒᵣ).val ∉ C :=
   C.mem_not_iff.mp <| C.mem_of_tprovable <| by simp [Entailment.verum]
 
-lemma mem_and_iff {φ ψ : Formula V ℒₒᵣ} : C.Mem (φ ⋏ ψ).val ↔ C.Mem φ.val ∧ C.Mem ψ.val := by
+lemma mem_and_iff {φ ψ : Formula V ℒₒᵣ} : (φ ⋏ ψ).val ∈ C ↔ φ.val ∈ C ∧ ψ.val ∈ C := by
   constructor
   · intro h
     exact ⟨C.mem_of_tprovable_imp Entailment.and₁ h, C.mem_of_tprovable_imp Entailment.and₂ h⟩
   · rintro ⟨h₁, h₂⟩
     exact C.mem_modus_ponens h₂ (C.mem_of_tprovable_imp Entailment.and₃ h₁)
 
-lemma mem_or_iff {φ ψ : Formula V ℒₒᵣ} : C.Mem (φ ⋎ ψ).val ↔ C.Mem φ.val ∨ C.Mem ψ.val := by
+lemma mem_or_iff {φ ψ : Formula V ℒₒᵣ} : (φ ⋎ ψ).val ∈ C ↔ φ.val ∈ C ∨ ψ.val ∈ C := by
   have e : φ ⋎ ψ = ∼(∼φ ⋏ ∼ψ) := by simp
   rw [e, C.mem_not_iff, C.mem_and_iff, C.mem_not_iff, C.mem_not_iff]
   tauto
 
 lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
-    C.Mem (∃¹ φ).val ↔ ∃ u : V, C.Mem (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val := by
+    (∃¹ φ).val ∈ C ↔ ∃ u : V, (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val ∈ C := by
   constructor
   · intro h
     obtain ⟨u, hu⟩ := C.exists_witness φ.val (Semiformula.isSemiformula_one φ) h
@@ -110,20 +115,20 @@ lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
     exact C.mem_of_tprovable_imp (TProof.subst_imp_exs (T := T) φ _) hu
 
 lemma mem_all_iff {φ : Semiformula V ℒₒᵣ 1} :
-    C.Mem (∀¹ φ).val ↔ ∀ u : V, C.Mem (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val := by
+    (∀¹ φ).val ∈ C ↔ ∀ u : V, (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val ∈ C := by
   constructor
   · intro h u
     exact C.mem_of_tprovable_imp (TProof.all_imp_subst (T := T) φ _) h
   · intro h
     by_contra hn
-    have h₁ : C.Mem (∼(∀¹ φ)).val := C.mem_not_iff.mpr hn
+    have h₁ : (∼(∀¹ φ)).val ∈ C := C.mem_not_iff.mpr hn
     rw [Semiformula.neg_all] at h₁
     obtain ⟨u, hu⟩ := C.mem_exs_iff.mp h₁
     rw [Semiformula.substs_neg, C.mem_not_iff] at hu
     exact hu (h u)
 
 lemma mem_conj_iff {k : ℕ} (v : Fin k → Formula V ℒₒᵣ) :
-    C.Mem (Matrix.conj v).val ↔ ∀ i, C.Mem (v i).val := by
+    (Matrix.conj v).val ∈ C ↔ ∀ i, (v i).val ∈ C := by
   induction k with
   | zero => simpa using C.mem_of_tprovable (φ := (⊤ : Formula V ℒₒᵣ)) (by simp)
   | succ k ih =>
@@ -138,30 +143,30 @@ variable [𝗘𝗤 ℒₒᵣ ⪯ T]
 
 /-- The free variables `^&u` and `^&v` are provably equal in the completion. -/
 def Equal (u v : V) : Prop :=
-  C.Mem (Semiformula.equal (Semiterm.fvar u) (Semiterm.fvar v) : Formula V ℒₒᵣ).val
+  (Semiformula.equal (Semiterm.fvar u) (Semiterm.fvar v) : Formula V ℒₒᵣ).val ∈ C
 
 /-- The free variable `^&a` is the least of the free variables provably equal to it. -/
 def IsRepresentative (a : V) : Prop := ∀ y < a, ¬C.Equal y a
 
-lemma mem_equal_refl (t : Semiterm V ℒₒᵣ 0) : C.Mem (Semiformula.equal t t).val :=
+lemma mem_equal_refl (t : Semiterm V ℒₒᵣ 0) : (Semiformula.equal t t).val ∈ C :=
   C.mem_of_tprovable <| tprovable_equal_refl T t
 
-lemma mem_equal_symm {s t : Semiterm V ℒₒᵣ 0} (h : C.Mem (Semiformula.equal s t).val) :
-    C.Mem (Semiformula.equal t s).val :=
+lemma mem_equal_symm {s t : Semiterm V ℒₒᵣ 0} (h : (Semiformula.equal s t).val ∈ C) :
+    (Semiformula.equal t s).val ∈ C :=
   C.mem_of_tprovable_imp (tprovable_equal_symm_imp T s t) h
 
-lemma mem_equal_trans {s t u : Semiterm V ℒₒᵣ 0} (h₁ : C.Mem (Semiformula.equal s t).val)
-    (h₂ : C.Mem (Semiformula.equal t u).val) : C.Mem (Semiformula.equal s u).val :=
+lemma mem_equal_trans {s t u : Semiterm V ℒₒᵣ 0} (h₁ : (Semiformula.equal s t).val ∈ C)
+    (h₂ : (Semiformula.equal t u).val ∈ C) : (Semiformula.equal s u).val ∈ C :=
   C.mem_of_tprovable_imp (tprovable_equal_trans_imp T s t u) (C.mem_and_iff.mpr ⟨h₁, h₂⟩)
 
 lemma mem_equal_func {k : ℕ} (f : (ℒₒᵣ).Func k) {s u : SemitermVec V ℒₒᵣ k 0}
-    (h : ∀ i, C.Mem (Semiformula.equal (s i) (u i)).val) :
-    C.Mem (Semiformula.equal (Semiterm.func f s) (Semiterm.func f u)).val :=
+    (h : ∀ i, (Semiformula.equal (s i) (u i)).val ∈ C) :
+    (Semiformula.equal (Semiterm.func f s) (Semiterm.func f u)).val ∈ C :=
   C.mem_of_tprovable_imp (tprovable_equal_func_imp T f s u) ((C.mem_conj_iff _).mpr h)
 
 lemma mem_rel_iff {k : ℕ} (R : (ℒₒᵣ).Rel k) {s u : SemitermVec V ℒₒᵣ k 0}
-    (h : ∀ i, C.Mem (Semiformula.equal (s i) (u i)).val) :
-    C.Mem (Semiformula.rel R s).val ↔ C.Mem (Semiformula.rel R u).val := by
+    (h : ∀ i, (Semiformula.equal (s i) (u i)).val ∈ C) :
+    (Semiformula.rel R s).val ∈ C ↔ (Semiformula.rel R u).val ∈ C := by
   constructor
   · intro hs
     exact C.mem_modus_ponens hs <|
@@ -210,12 +215,12 @@ lemma Equal.iff_eq {a b : V} (ha : C.IsRepresentative a) (hb : C.IsRepresentativ
 
 variable (C) in
 lemma exists_isRepresentative_equal (t : Semiterm V ℒₒᵣ 0) :
-    ∃ y, C.IsRepresentative y ∧ C.Mem (Semiformula.equal t (Semiterm.fvar y)).val := by
+    ∃ y, C.IsRepresentative y ∧ (Semiformula.equal t (Semiterm.fvar y)).val ∈ C := by
   have h₁ : T.internalize V ⊢ ∃¹ (Semiformula.equal t.bShift (Semiterm.bvar 0)) :=
     TProof.ex_intro! _ t <| by simp [Semiformula.equal]
   obtain ⟨u, hu⟩ := C.mem_exs_iff.mp (C.mem_of_tprovable h₁)
   obtain ⟨a, ha, hau⟩ := C.exists_isRepresentative u
-  have h₂ : C.Mem (Semiformula.equal t (Semiterm.fvar u)).val := by
+  have h₂ : (Semiformula.equal t (Semiterm.fvar u)).val ∈ C := by
     simpa [Semiformula.equal] using hu
   use a
   exact ⟨ha, C.mem_equal_trans h₂ hau.symm⟩
@@ -242,8 +247,8 @@ noncomputable def Model.func {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C
   ⟨h.choose, h.choose_spec.1⟩
 
 lemma Model.mem_equal_func {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
-    C.Mem (Semiformula.equal (Semiterm.func f fun i ↦ Semiterm.fvar (z i).val : Semiterm V ℒₒᵣ 0)
-      (Semiterm.fvar (Model.func f z).val)).val :=
+    (Semiformula.equal (Semiterm.func f fun i ↦ Semiterm.fvar (z i).val : Semiterm V ℒₒᵣ 0)
+      (Semiterm.fvar (Model.func f z).val)).val ∈ C :=
   (C.exists_isRepresentative_equal (Semiterm.func f fun i ↦ Semiterm.fvar (z i).val)).choose_spec.2
 
 noncomputable instance : Zero C.Model := ⟨Model.func Language.Zero.zero ![]⟩
@@ -255,16 +260,16 @@ noncomputable instance : Add C.Model := ⟨fun a b ↦ Model.func Language.Add.a
 noncomputable instance : Mul C.Model := ⟨fun a b ↦ Model.func Language.Mul.mul ![a, b]⟩
 
 instance : LT C.Model :=
-  ⟨fun a b ↦ C.Mem (Semiformula.rel Language.LT.lt
-    (fun i ↦ Semiterm.fvar (![a, b] i).val : SemitermVec V ℒₒᵣ 2 0)).val⟩
+  ⟨fun a b ↦ (Semiformula.rel Language.LT.lt
+    (fun i ↦ Semiterm.fvar (![a, b] i).val : SemitermVec V ℒₒᵣ 2 0)).val ∈ C⟩
 
 /-- A closed term with `k` bound variables evaluated at `e` in the model equals, in the completion,
 its instance by the free variables `u`. -/
 lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
     (h : ∀ i, C.Equal (e i).val (u i)) :
-    C.Mem (Semiformula.equal
+    (Semiformula.equal
       ((⌜t⌝ : Semiterm V ℒₒᵣ k).subst (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0))
-      (Semiterm.fvar (t.val e Empty.elim : C.Model).val)).val := by
+      (Semiterm.fvar (t.val e Empty.elim : C.Model).val)).val ∈ C := by
   have func_eq {k : ℕ} (f : (ℒₒᵣ).Func k) (z : Fin k → C.Model) :
       (Tarski.Structure.func f z : C.Model) = Model.func f z := by
     cases f
@@ -284,7 +289,7 @@ lemma Model.truth_term {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) {e : Fin k →
 
 lemma Model.rel_iff {k : ℕ} (R : (ℒₒᵣ).Rel k) (z : Fin k → C.Model) :
     Tarski.Structure.rel R z ↔
-      C.Mem (Semiformula.rel R (fun i ↦ Semiterm.fvar (z i).val : SemitermVec V ℒₒᵣ k 0)).val := by
+      (Semiformula.rel R (fun i ↦ Semiterm.fvar (z i).val : SemitermVec V ℒₒᵣ k 0)).val ∈ C := by
   cases R
   · have e : (fun i ↦ Semiterm.fvar (z i).val : SemitermVec V ℒₒᵣ 2 0) =
         ![Semiterm.fvar (z 0).val, Semiterm.fvar (z 1).val] := funext fun | 0 => rfl | 1 => rfl
@@ -319,8 +324,8 @@ the free variables `u` is in the completion.
 lemma Model.truth {k : ℕ} (β : Semisentence ℒₒᵣ k) {e : Fin k → C.Model} {u : Fin k → V}
     (h : ∀ i, C.Equal (e i).val (u i)) :
     C.Model ⊧/e β ↔
-      C.Mem ((⌜β⌝ : Semiformula V ℒₒᵣ k).subst
-        (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0)).val := by
+      ((⌜β⌝ : Semiformula V ℒₒᵣ k).subst
+        (fun i ↦ Semiterm.fvar (u i) : SemitermVec V ℒₒᵣ k 0)).val ∈ C := by
   induction β using FirstOrder.Semiformula.rec' with
   | hrel R v =>
     rw [quote_rel_sentence, Semiformula.substs_rel, FirstOrder.Semiformula.eval_rel]
@@ -376,7 +381,7 @@ completion.
 - [Kay91, Theorem 13.13]
 - [KK00, §2] -/
 theorem models_iff (σ : ArithmeticSentence) :
-    C.Model↓[ℒₒᵣ] ⊧ σ ↔ C.Mem (⌜σ⌝ : Formula V ℒₒᵣ).val := by
+    C.Model↓[ℒₒᵣ] ⊧ σ ↔ (⌜σ⌝ : Formula V ℒₒᵣ).val ∈ C := by
   have h := Model.truth (C := C) σ (e := ![]) (u := ![]) fun i ↦ i.elim0
   rw [Semiformula.subst_nil_eq_self] at h
   exact (FirstOrder.models_iff).trans h
@@ -394,12 +399,11 @@ noncomputable def numeral (a : V) : C.Model :=
   ⟨h.choose, h.choose_spec.1⟩
 
 lemma mem_equal_numeral (a : V) :
-    C.Mem (Semiformula.equal (𝕹 a : Semiterm V ℒₒᵣ 0) (Semiterm.fvar (C.numeral a).val)).val :=
+    (Semiformula.equal (𝕹 a : Semiterm V ℒₒᵣ 0) (Semiterm.fvar (C.numeral a).val)).val ∈ C :=
   (C.exists_isRepresentative_equal (𝕹 a : Semiterm V ℒₒᵣ 0)).choose_spec.2
 
 lemma numeral_func {k : ℕ} (f : (ℒₒᵣ).Func k) (v : Fin k → V) (c : V)
-    (h : C.Mem
-      (Semiformula.equal (Semiterm.func f fun i ↦ 𝕹(v i) : Semiterm V ℒₒᵣ 0) (𝕹 c)).val) :
+    (h : (Semiformula.equal (Semiterm.func f fun i ↦ 𝕹(v i) : Semiterm V ℒₒᵣ 0) (𝕹 c)).val ∈ C) :
     C.numeral c = Model.func f fun i ↦ C.numeral (v i) := by
   apply Model.ext
   apply (C.numeral c).isRepresentative.eq_of_equal (Model.func f _).isRepresentative
@@ -430,7 +434,7 @@ lemma numeral_mul (a b : V) : C.numeral (a * b) = C.numeral a * C.numeral b := b
   exact congrArg _ (funext fun | 0 => rfl | 1 => rfl)
 
 lemma numeral_lt_iff {a b : V} : C.numeral a < C.numeral b ↔ a < b := by
-  have e : C.numeral a < C.numeral b ↔ C.Mem (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0).val := by
+  have e : C.numeral a < C.numeral b ↔ (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0).val ∈ C := by
     have e : (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0) =
         Semiformula.rel Language.LT.lt ![(𝕹 a : Semiterm V ℒₒᵣ 0), 𝕹 b] :=
       by simp
@@ -473,9 +477,9 @@ noncomputable def numeralEmbedding : V ↪ₛ[ℒₒᵣ] C.Model where
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗣𝗔⁻ ⪯ T] in
 lemma exists_lt_of_mem_substItrDisj (y m : V)
-    (h : C.Mem ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
-      ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val) :
-    ∃ i < m, C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val := by
+    (h : ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
+      ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val ∈ C) :
+    ∃ i < m, (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C := by
   have hMem : 𝚺ᴬ_[n + 3]-Predicate[V] C.Mem := C.definable.of_lt (by simp)
   have hf : 𝚺ᴬ₁-Function₁[V] fun m ↦
       ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
@@ -488,20 +492,20 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
       Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil,
       Bootstrapping.Arithmetic.val_numeral]
     definability
-  have hP : 𝚷ᴬ_[n + 3]-Predicate[V] fun m ↦ C.Mem
+  have hP : 𝚷ᴬ_[n + 3]-Predicate[V] fun m ↦
       ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
-        ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val :=
+        ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val ∈ C :=
     (C.definable.of_lt (by simp) : 𝚷ᴬ_[n + 3]-Predicate[V] C.Mem).comp₁ (hf.of_lt (by simp))
   have hQ : 𝚺ᴬ_[n + 3]-Predicate[V] fun i ↦
-      C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val :=
+      (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C :=
     hMem.comp₁ (hg.of_lt (by simp))
   revert h
   induction m using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 (n + 3) with
   | definable =>
     have h₁ : 𝚺ᴬ_[n + 3]-Predicate[V] fun m ↦
-        ∃ i < m, C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val :=
+        ∃ i < m, (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C :=
       Bounding.HierarchySymbol.Definable.arithmetic_bexs_blt
-        (P := fun _ i ↦ C.Mem (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val)
+        (P := fun _ i ↦ (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C)
         (f := fun v ↦ v 0) (.var 0) (hQ.retraction fun _ ↦ 0)
     exact Bounding.HierarchySymbol.Definable.imp (Γ := 𝚺) hP h₁
   | zero =>
@@ -531,7 +535,7 @@ segment of the model built from the completion.
 - [KK00, §2] -/
 noncomputable def endExtension : V ⊆ₑ C.Model :=
   EndExtension.ofInitial C.numeralEmbedding fun a y hy ↦ by
-    have h₁ : C.Mem (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0).val := by
+    have h₁ : (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0).val ∈ C := by
       have e : (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0) =
           Semiformula.rel Language.LT.lt ![(Semiterm.fvar y.val : Semiterm V ℒₒᵣ 0), 𝕹 a] := by
         simp
@@ -570,7 +574,7 @@ the negations of its formulas hold.
 - [Kay91, Theorem 13.13]
 - [KK00, §2] -/
 theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Derivable T c) :
-    ∃ C : Completion T 2 V, ∀ x ∈ c, C.Mem (neg ℒₒᵣ x) := by
+    ∃ C : Completion T 2 V, ∀ x ∈ c, neg ℒₒᵣ x ∈ C := by
   have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) T
   use {
     Mem := HenkinSet T c

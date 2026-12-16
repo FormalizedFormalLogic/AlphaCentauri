@@ -59,8 +59,7 @@ lemma Rel.lt (hw : w ≠ 0) (h : Rel w v) : v < w := by
   have hyx := (hs _ (e₁ ▸ hxy)).1
   rw [pi₁_pair, pi₂_pair] at hyx
   have : v - 1 < w - 1 := by
-    rw [← pair_unpair (v - 1), ← pair_unpair (w - 1), ← pair_unpair (π₂ (v - 1)),
-      ← pair_unpair (π₂ (w - 1)), e₁, e₂]
+    rw [← pair_unpair₃ (v - 1), ← pair_unpair₃ (w - 1), e₁, e₂]
     exact pair_lt_pair_right _ (pair_lt_pair_right _ hyx)
   have h := (Arithmetic.tsub_lt_iff_left (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hv))).mp this
   rwa [tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hw))] at h

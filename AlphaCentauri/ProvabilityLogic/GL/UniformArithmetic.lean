@@ -62,8 +62,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       use z
       and_intros
       · exact he h' ▸ hyz
-      · rw [h, h₁, h₂]
-        simp
+      · rw [h, h₁, h₂, pair_unpair₃]
     · rintro ⟨z, hyz, rfl⟩
       exact ⟨hw z, Or.inr ⟨by simp, by simp, by simpa using hr.mpr ⟨y, z, hyz, rfl⟩⟩⟩
   have key (B : ProvabilityLogic.Formula α) (hB : B.atoms ⊆ A.atoms) (y : M.World) :

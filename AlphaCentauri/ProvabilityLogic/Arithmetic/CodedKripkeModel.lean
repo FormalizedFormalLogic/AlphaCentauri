@@ -18,17 +18,27 @@ namespace FFL.FirstOrder.Arithmetic.CodedKripkeModel
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- `r` is a transitive relation on indices whose edges `⟪x, y⟫` have `y < x`. -/
-def IsFrame (r : V) : Prop :=
-  ∀ p ∈ r, π₂ p < π₁ p ∧ ∀ q ∈ r, π₂ p = π₁ q → ⟪π₁ p, π₂ q⟫ ∈ r
+/-- `r` is a transitive relation on indices whose edges `⟪i, j⟫` have `j < i`. -/
+structure IsFrame (r : V) : Prop where
+  lt {i j : V} : ⟪i, j⟫ ∈ r → j < i
+  trans {i j k : V} : ⟪i, j⟫ ∈ r → ⟪j, k⟫ ∈ r → ⟪i, k⟫ ∈ r
 
-variable {r i j k : V}
-
-lemma IsFrame.lt (hr : IsFrame r) (h : ⟪i, j⟫ ∈ r) : j < i := by
-  simpa using (hr _ h).1
-
-lemma IsFrame.trans (hr : IsFrame r) (h₁ : ⟪i, j⟫ ∈ r) (h₂ : ⟪j, k⟫ ∈ r) : ⟪i, k⟫ ∈ r := by
-  simpa using (hr _ h₁).2 _ h₂ (by simp)
+lemma isFrame_iff {r : V} :
+    IsFrame r ↔ ∀ p ∈ r, π₂ p < π₁ p ∧ ∀ q ∈ r, π₂ p = π₁ q → ⟪π₁ p, π₂ q⟫ ∈ r := by
+  constructor
+  · rintro ⟨hlt, htr⟩ p hp
+    have hp' : ⟪π₁ p, π₂ p⟫ ∈ r := by simpa using hp
+    constructor
+    · exact hlt hp'
+    · intro q hq e
+      have hq' : ⟪π₁ q, π₂ q⟫ ∈ r := by simpa using hq
+      exact htr hp' (by rw [e]; exact hq')
+  · intro h
+    constructor
+    · intro i j hij
+      simpa using (h _ hij).1
+    · intro i j k h₁ h₂
+      simpa using (h _ h₁).2 _ h₂ (by simp)
 
 /-- A world other than the root is `⟪r, u, i⟫ + 1` for a frame code `r`, a valuation `u` holding
 the pairs `⟪i, a⟫` of an index and an atom forced there, and an index `i`. -/
@@ -108,7 +118,7 @@ def isFrameDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
     ∀ q ∈' r, ∃ y' <⁺ q, !pi₁Def y' q ∧ ∃ z <⁺ q, !pi₂Def z q ∧ (y = y' → x ∼[r] z)”
 
 instance isFrame_defined : 𝚺ᴬ₀-Predicate[V] IsFrame via isFrameDef := .mk fun v ↦ by
-  simp [isFrameDef, IsFrame]
+  simp [isFrameDef, isFrame_iff]
 
 def isWorldDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
   “w. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ r <⁺ w', !pi₁Def r w' ∧ !isFrameDef r”

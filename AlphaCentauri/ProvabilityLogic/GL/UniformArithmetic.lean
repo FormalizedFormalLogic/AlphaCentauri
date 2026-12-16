@@ -36,14 +36,17 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     fun p ↦ ⟪e p.1, Encodable.encode p.2.1⟫).arithmetize
   have hr {p : ℕ} : p ∈ r ↔ ∃ y z, y ≺ z ∧ ⟪e y, e z⟫ = p := by simp [r]
   have hs : IsFrame r := by
-    intro p hp
-    rw [hr] at hp
-    obtain ⟨y, z, hyz, rfl⟩ := hp
-    simp only [pi₁_pair, pi₂_pair, hr]
     constructor
-    · exact hlt hyz
-    · rintro _ ⟨z', w, hzw, rfl⟩ h
-      simp only [pi₁_pair, pi₂_pair] at h ⊢
+    · intro i j h
+      obtain ⟨y, z, hyz, h⟩ := hr.mp h
+      obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp h
+      exact hlt hyz
+    · intro i j k h₁ h₂
+      obtain ⟨y, z, hyz, h₁⟩ := hr.mp h₁
+      obtain ⟨z', w, hzw, h₂⟩ := hr.mp h₂
+      obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp h₁
+      obtain ⟨h, rfl⟩ := pair_ext_iff.mp h₂
+      apply hr.mpr
       use y, w
       exact ⟨IsTrans.trans _ _ _ hyz (he h ▸ hzw), rfl⟩
   have hw (y : M.World) : IsWorld (⟪r, u, e y⟫ + 1) := by simpa [IsWorld] using hs

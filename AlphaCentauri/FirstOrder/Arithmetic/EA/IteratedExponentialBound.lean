@@ -1,7 +1,9 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
+public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.Logic.Compact
 public import Foundation.FirstOrder.Arithmetic.Collection.Equiv
@@ -313,5 +315,46 @@ theorem exists_not_evalb_of_models_ElementaryArithmetic_union_BSigma1
   intro M _ _ I x hx hH
   obtain ⟨y, -, hy⟩ := hm M I x hx hH
   simp at hy
+
+open scoped EA in
+/-- A `𝚫ᴬ₁` formula `φ(x⃗)` proper in every model of `𝗘𝗔` is equivalent in every model of `𝗘𝗔` to
+`∃ w, φ₀(w, x⃗)` for a bounded `φ₀`. -/
+theorem exists_strictSigma1_matrix_of_properOn {k : ℕ} (φ : 𝚫ᴬ₁.Semisentence k)
+    (hφ : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], φ.ProperOn V) :
+    ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (k + 1), ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
+      (v : Fin k → V), φ.val.Evalb v ↔ ∃ w, φ₀.val.Evalb (w :> v) := by
+  obtain ⟨σ₀, hσM, hσC⟩ := φ.sigma.sigma_prop.exists_strictSigma1_matrix
+  obtain ⟨ν₀, hνM, hνC⟩ :=
+    (show ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (∼φ.pi.val) by simp).exists_strictSigma1_matrix
+  set H : ℬ[<, ℒₒᵣ].Semisentence (k + 1) := ⟨σ₀.val ⋎ ν₀.val, .or σ₀.bounded ν₀.bounded⟩
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ :=
+    WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance (WeakerThan.ofSubset Set.subset_union_left)
+  have hH : 𝗘𝗔 ∪ 𝗕𝚺₁ ⊢ ∀¹* ∃¹ H.val := complete.{0} _ _ fun V _ hV ↦ by
+    have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := (Semantics.ModelsSet.union_iff.mp hV).1
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := (Semantics.ModelsSet.union_iff.mp hV).2
+    have key (v : Fin k → V) : ∃ w, H.val.Evalb (w :> v) := by
+      by_cases hv : φ.sigma.val.Evalb v
+      · obtain ⟨w, hw⟩ := hσC V v hv
+        use w
+        simp [H, hw]
+      · obtain ⟨w, hw⟩ := hνC V v (by simpa [← (hφ V).iff] using hv)
+        use w
+        simp [H, hw]
+    simpa [models_iff] using key
+  obtain ⟨m, hm⟩ :=
+    exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_BSigma1 H hH
+  use σ₀
+  intro V _ _ v
+  constructor
+  · intro h
+    obtain ⟨y, -, hy⟩ := hm V v (∑ i, v i) (Exp.exp^[m] (∑ i, v i))
+      (fun i ↦ Finset.single_le_sum (fun j _ ↦ by simp) (by simp))
+      (EA.iteratedExponential_iterate _ _)
+    rcases (show _ ∨ _ by simpa [H] using hy) with hy | hy
+    · use y
+    · have : ¬φ.val.Evalb v := by simpa [(hφ V).iff'] using hνM V y v hy
+      contradiction
+  · rintro ⟨w, hw⟩
+    simpa [Bounding.HierarchySymbol.Semiformula.val_sigma] using hσM V w v hw
 
 end FFL.FirstOrder.Arithmetic

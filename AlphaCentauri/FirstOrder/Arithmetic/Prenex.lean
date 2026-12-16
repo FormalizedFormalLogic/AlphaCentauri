@@ -186,6 +186,141 @@ lemma eval_pairAll (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (s + 1) ξ (n + 1)) (e : 
 
 end Bounding.Prenex
 
+namespace Bounding.Hierarchy
+
+open Arithmetic
+
+/-- A `𝚺ᴬ₁` formula `φ(x⃗)` has a bounded matrix `φ₀(w, x⃗)` such that `φ₀(w, x⃗)` implies `φ(x⃗)`
+in every structure and `φ(x⃗)` implies `∃ w, φ₀(w, x⃗)` in every model of `𝗕𝚺₁`. -/
+lemma exists_strictSigma1_matrix {n : ℕ} {φ : ArithmeticSemisentence n}
+    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) : ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + 1),
+      (∀ (V : Type) [ORingStructure V] (w : V) (e : Fin n → V), φ₀.val.Evalb (w :> e) → φ.Evalb e) ∧
+      (∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁] (e : Fin n → V),
+        φ.Evalb e → ∃ w, φ₀.val.Evalb (w :> e)) := by
+  replace h : ∃ Γ s, Γ = 𝚺 ∧ s = 1 ∧ ℬ[<, ℒₒᵣ].Hierarchy Γ s φ := ⟨_, _, rfl, rfl, h⟩
+  obtain ⟨Γ, s, hΓ, hs, h⟩ := h
+  induction h with
+  | bounded Γ s n h =>
+    use ⟨Rew.bShift ▹ _, h.rew _⟩
+    constructor
+    · intro V _ w e hw
+      simpa using hw
+    · intro V _ _ e he
+      use 0
+      simpa using he
+  | and _ _ ihφ ihψ =>
+    obtain ⟨φ₀, hφM, hφC⟩ := ihφ hΓ hs
+    obtain ⟨ψ₀, hψM, hψC⟩ := ihψ hΓ hs
+    use ⟨“w. (∃ a < w, !φ₀.val a ⋯) ∧ (∃ b < w, !ψ₀.val b ⋯)”, (zero_iff_bounded (Γ := 𝚺)).mp <| by
+      simp [Hierarchy.zero_iff_bounded.mpr φ₀.bounded, Hierarchy.zero_iff_bounded.mpr ψ₀.bounded]⟩
+    constructor
+    · intro V _ w e hw
+      obtain ⟨⟨a, -, ha⟩, ⟨b, -, hb⟩⟩ : (∃ a < w, φ₀.val.Evalb (a :> e)) ∧
+          ∃ b < w, ψ₀.val.Evalb (b :> e) := by
+        simpa [Function.comp_def, Semiterm.val_comp_vecCons] using hw
+      simpa using And.intro (hφM V a e ha) (hψM V b e hb)
+    · intro V _ _ e he
+      have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁)
+      obtain ⟨h₁, h₂⟩ : _ ∧ _ := by simpa using he
+      obtain ⟨a, ha⟩ := hφC V e h₁
+      obtain ⟨b, hb⟩ := hψC V e h₂
+      use a + b + 1
+      suffices (∃ x < a + b + 1, φ₀.val.Evalb (x :> e)) ∧
+          ∃ x < a + b + 1, ψ₀.val.Evalb (x :> e) by
+        simpa [Function.comp_def, Semiterm.val_comp_vecCons] using this
+      exact ⟨⟨a, lt_of_le_of_lt le_self_add (lt_add_one _), ha⟩,
+        ⟨b, lt_of_le_of_lt le_add_self (lt_add_one _), hb⟩⟩
+  | or _ _ ihφ ihψ =>
+    obtain ⟨φ₀, hφM, hφC⟩ := ihφ hΓ hs
+    obtain ⟨ψ₀, hψM, hψC⟩ := ihψ hΓ hs
+    use ⟨φ₀.val ⋎ ψ₀.val, .or φ₀.bounded ψ₀.bounded⟩
+    constructor
+    · intro V _ w e hw
+      simpa using (show _ ∨ _ by simpa using hw).imp (hφM V w e) (hψM V w e)
+    · intro V _ _ e he
+      rcases (show _ ∨ _ by simpa using he) with he | he
+      · obtain ⟨w, hw⟩ := hφC V e he
+        use w
+        simp [hw]
+      · obtain ⟨w, hw⟩ := hψC V e he
+        use w
+        simp [hw]
+  | @ball Γ s n R ψ t hR ht _ ih =>
+    obtain rfl : R = Semiformula.Operator.LT.lt := Set.mem_singleton_iff.mp hR
+    obtain ⟨u, rfl⟩ := Rew.positive_iff.mp ht
+    obtain ⟨ψ₀, hψM, hψC⟩ := ih hΓ hs
+    use ⟨“w. ∀ x < !!(Rew.bShift u), ∃ a < w, !ψ₀.val a x ⋯”, (zero_iff_bounded (Γ := 𝚺)).mp <| by
+      simp [Hierarchy.zero_iff_bounded.mpr ψ₀.bounded]⟩
+    constructor
+    · intro V _ w e hw
+      replace hw : ∀ x < u.val e Empty.elim, ∃ a < w, ψ₀.val.Evalb (a :> x :> e) := by
+        simpa [Function.comp_def, Semiterm.val_comp_vecCons] using hw
+      suffices ∀ x < u.val e Empty.elim, ψ.Evalb (x :> e) by simpa using this
+      intro x hx
+      obtain ⟨a, -, ha⟩ := hw x hx
+      exact hψM V a (x :> e) ha
+    · intro V _ _ e he
+      have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁)
+      replace he : ∀ x < u.val e Empty.elim, ψ.Evalb (x :> e) := by simpa using he
+      have hR : 𝚺ᴬ₁.DefinableRel fun x a : V ↦ ψ₀.val.Evalb (a :> x :> e) :=
+        ((definable_of_hierarchy ((Hierarchy.zero_iff_bounded (Γ := 𝚺)).mpr ψ₀.bounded |>.accum 𝚺)
+          (Empty.elim : Empty → V)).retractiont (#1 :> #0 :> fun i ↦ &(e i))).of_iff fun v ↦ by
+            simp [Semiterm.val_comp_vecCons]
+      obtain ⟨w, hw⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚺) (s := 1) hR _
+        fun x hx ↦ hψC V (x :> e) (he x hx)
+      use w
+      simpa [Function.comp_def, Semiterm.val_comp_vecCons] using hw
+  | @bexs Γ s n R ψ t hR ht _ ih =>
+    obtain rfl : R = Semiformula.Operator.LT.lt := Set.mem_singleton_iff.mp hR
+    obtain ⟨u, rfl⟩ := Rew.positive_iff.mp ht
+    obtain ⟨ψ₀, hψM, hψC⟩ := ih hΓ hs
+    use ⟨“w. ∃ x < !!(Rew.bShift u), !ψ₀.val w x ⋯”, (zero_iff_bounded (Γ := 𝚺)).mp <| by
+      simp [Hierarchy.zero_iff_bounded.mpr ψ₀.bounded]⟩
+    constructor
+    · intro V _ w e hw
+      obtain ⟨x, hx, h⟩ : ∃ x < u.val e Empty.elim, ψ₀.val.Evalb (w :> x :> e) := by
+        simpa [Function.comp_def, Semiterm.val_comp_vecCons] using hw
+      simpa using ⟨x, hx, hψM V w (x :> e) h⟩
+    · intro V _ _ e he
+      obtain ⟨x, hx, h⟩ : ∃ x < u.val e Empty.elim, ψ.Evalb (x :> e) := by simpa using he
+      obtain ⟨w, hw⟩ := hψC V (x :> e) h
+      use w
+      simpa [Function.comp_def, Semiterm.val_comp_vecCons] using ⟨x, hx, hw⟩
+  | @exs s n ψ _ ih =>
+    obtain ⟨ψ₀, hψM, hψC⟩ := ih rfl hs
+    use ⟨“w. ∃ x < w, ∃ a < w, !ψ₀.val a x ⋯”, (zero_iff_bounded (Γ := 𝚺)).mp <| by
+      simp [Hierarchy.zero_iff_bounded.mpr ψ₀.bounded]⟩
+    constructor
+    · intro V _ w e hw
+      obtain ⟨x, -, a, -, h⟩ : ∃ x < w, ∃ a < w, ψ₀.val.Evalb (a :> x :> e) := by
+        simpa [Function.comp_def, Semiterm.val_comp_vecCons] using hw
+      simpa using ⟨x, hψM V a (x :> e) h⟩
+    · intro V _ _ e he
+      have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁)
+      obtain ⟨x, h⟩ : ∃ x, ψ.Evalb (x :> e) := by simpa using he
+      obtain ⟨a, ha⟩ := hψC V (x :> e) h
+      use x + a + 1
+      suffices ∃ y < x + a + 1, ∃ b < x + a + 1, ψ₀.val.Evalb (b :> y :> e) by
+        simpa [Function.comp_def, Semiterm.val_comp_vecCons] using this
+      exact ⟨x, lt_of_le_of_lt le_self_add (lt_add_one _), a,
+        lt_of_le_of_lt le_add_self (lt_add_one _), ha⟩
+  | all => simp at hΓ
+  | pi => simp at hΓ
+  | @sigma s n ψ h =>
+    obtain rfl : s = 0 := by omega
+    use ⟨ψ, Hierarchy.zero_iff_bounded.mp h⟩
+    constructor
+    · intro V _ w e hw
+      simpa using ⟨w, hw⟩
+    · intro V _ _ e he
+      simpa using he
+  | dummy_sigma => simp at hs
+  | dummy_pi => simp at hΓ
+
+
+
+end Bounding.Hierarchy
+
 namespace Arithmetic
 
 variable {Γ Γ' : Polarity} {m n : ℕ} (T : ArithmeticTheory) [𝗕𝚺m ⪯ T]

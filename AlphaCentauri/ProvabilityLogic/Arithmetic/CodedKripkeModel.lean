@@ -114,23 +114,23 @@ end
 section definability
 
 def isFrameDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
-  “r. ∀ p ∈' r, ∃ x <⁺ p, !pi₁Def x p ∧ ∃ y <⁺ p, !pi₂Def y p ∧ y < x ∧
-    ∀ q ∈' r, ∃ y' <⁺ q, !pi₁Def y' q ∧ ∃ z <⁺ q, !pi₂Def z q ∧ (y = y' → x ∼[r] z)”
+  “r. ∀ p ∈' r, ∃ i <⁺ p, !pi₁Def i p ∧ ∃ j <⁺ p, !pi₂Def j p ∧ j < i ∧
+    ∀ q ∈' r, ∃ j' <⁺ q, !pi₁Def j' q ∧ ∃ k <⁺ q, !pi₂Def k q ∧ (j = j' → i ∼[r] k)”
 
 instance isFrame_defined : 𝚺ᴬ₀-Predicate[V] IsFrame via isFrameDef := .mk fun v ↦ by
   simp [isFrameDef, isFrame_iff]
 
 def isWorldDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
-  “w. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ r <⁺ w', !pi₁Def r w' ∧ !isFrameDef r”
+  “x. x ≠ 0 ∧ ∃ x' <⁺ x, !subDef x' x 1 ∧ ∃ r <⁺ x', !pi₁Def r x' ∧ !isFrameDef r”
 
 instance isWorld_defined : 𝚺ᴬ₀-Predicate[V] IsWorld via isWorldDef := .mk fun v ↦ by
   simp [isWorldDef, IsWorld]
 
 def isAccessibleDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
-  “w v. !isWorldDef v ∧ (w ≠ 0 → ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ v' <⁺ v, !subDef v' v 1 ∧
-    ∃ r <⁺ w', !pi₁Def r w' ∧ !pi₁Def r v' ∧ ∃ w'' <⁺ w', !pi₂Def w'' w' ∧
-    ∃ v'' <⁺ v', !pi₂Def v'' v' ∧ ∃ u <⁺ w'', !pi₁Def u w'' ∧ !pi₁Def u v'' ∧
-    ∃ x <⁺ w'', !pi₂Def x w'' ∧ ∃ y <⁺ v'', !pi₂Def y v'' ∧ x ∼[r] y)”
+  “x y. !isWorldDef y ∧ (x ≠ 0 → ∃ x' <⁺ x, !subDef x' x 1 ∧ ∃ y' <⁺ y, !subDef y' y 1 ∧
+    ∃ r <⁺ x', !pi₁Def r x' ∧ !pi₁Def r y' ∧ ∃ x'' <⁺ x', !pi₂Def x'' x' ∧
+    ∃ y'' <⁺ y', !pi₂Def y'' y' ∧ ∃ v <⁺ x'', !pi₁Def v x'' ∧ !pi₁Def v y'' ∧
+    ∃ i <⁺ x'', !pi₂Def i x'' ∧ ∃ j <⁺ y'', !pi₂Def j y'' ∧ i ∼[r] j)”
 
 instance isAccessible_defined : 𝚺ᴬ₀-Relation[V] IsAccessible via isAccessibleDef := .mk fun v ↦ by
   simp [isAccessibleDef, isAccessible_iff]
@@ -141,8 +141,8 @@ instance isAccessible_definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ
   isAccessible_defined.to_definable₀
 
 def isTrueDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
-  “w a. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ w'' <⁺ w', !pi₂Def w'' w' ∧
-    ∃ u <⁺ w'', !pi₁Def u w'' ∧ ∃ x <⁺ w'', !pi₂Def x w'' ∧ x ∼[u] a”
+  “x a. x ≠ 0 ∧ ∃ x' <⁺ x, !subDef x' x 1 ∧ ∃ x'' <⁺ x', !pi₂Def x'' x' ∧
+    ∃ v <⁺ x'', !pi₁Def v x'' ∧ ∃ i <⁺ x'', !pi₂Def i x'' ∧ i ∼[v] a”
 
 instance isTrue_defined : 𝚺ᴬ₀-Relation[V] IsTrue via isTrueDef := .mk fun v ↦ by
   simp [isTrueDef, IsTrue]

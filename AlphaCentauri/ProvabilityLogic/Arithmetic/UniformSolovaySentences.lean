@@ -89,15 +89,16 @@ instance walk_defined : 𝚺ᴬ₁-Function₂[V] walk T via walkDef T := .mk fu
 instance walk_definable : 𝚺ᴬ₁-Function₂[V] walk T := (walk_defined T).to_definable
 
 /-- The walker stays at `x` from some time on. -/
-def Lim (c x : V) : Prop := ∃ n, ∀ m, n ≤ m → walk T c m = x
+def IsLimit (c x : V) : Prop := ∃ n, ∀ m, n ≤ m → walk T c m = x
 
 end model
 
-noncomputable def limDef : ArithmeticSemisentence 2 := “c x. ∃ n, ∀ m, n ≤ m → !(walkDef T) x c m”
+noncomputable def isLimitDef : ArithmeticSemisentence 2 :=
+  “c x. ∃ n, ∀ m, n ≤ m → !(walkDef T) x c m”
 
 /-- The sentence `T.uniformSolovay/[↑x]` says that the walker for its own code stays at `x`. -/
 noncomputable def _root_.FFL.FirstOrder.Theory.uniformSolovay : ArithmeticSemisentence 1 :=
-  parameterizedFixedpoint (limDef T)
+  parameterizedFixedpoint (isLimitDef T)
 
 section model
 
@@ -128,7 +129,7 @@ lemma walk_eq_or_rel_of_le (h : n ≤ m) :
           exact h₁.trans hm.2
       · simpa [next, hm] using IH (lt_succ_iff_le.mp hlt)
 
-lemma Lim.unique (hx : Lim T c x) (hy : Lim T c y) : x = y := by
+lemma IsLimit.unique (hx : IsLimit T c x) (hy : IsLimit T c y) : x = y := by
   obtain ⟨n, hn⟩ := hx
   obtain ⟨k, hk⟩ := hy
   rw [← hn (max n k) (le_max_left _ _), ← hk (max n k) (le_max_right _ _)]
@@ -148,12 +149,13 @@ lemma provable_of_walk_ne_zero (h : walk T c n ≠ 0) :
     · replace h : walk T c m ≠ 0 := by simpa [next, hm] using h
       simpa [next, hm] using IH h
 
-lemma Lim.provable (hx : Lim T c x) (h : x ≠ 0) : Provable T (neg ℒₒᵣ (substNumeral c x)) := by
+lemma IsLimit.provable (hx : IsLimit T c x) (h : x ≠ 0) :
+    Provable T (neg ℒₒᵣ (substNumeral c x)) := by
   obtain ⟨n, hn⟩ := hx
   rw [← hn n le_rfl] at h ⊢
   exact provable_of_walk_ne_zero T h
 
-lemma Lim.not_provable (hx : Lim T c x) (hv : Rel x v) :
+lemma IsLimit.not_provable (hx : IsLimit T c x) (hv : Rel x v) :
     ¬Provable T (neg ℒₒᵣ (substNumeral c v)) := by
   intro h
   obtain ⟨N, hN⟩ := hx
@@ -164,7 +166,7 @@ lemma Lim.not_provable (hx : Lim T c x) (hv : Rel x v) :
   subst h₁
   exact hv.irrefl
 
-lemma exists_lim (c : V) : ∃ x, Lim T c x := by
+lemma exists_isLimit (c : V) : ∃ x, IsLimit T c x := by
   by_cases h : ∀ m, walk T c m = 0
   · use 0, 0
     simp [h]
@@ -180,8 +182,9 @@ lemma exists_lim (c : V) : ∃ x, Lim T c x := by
     rw [hk] at h
     exact hmin _ (h.lt hy) ⟨h.ne_zero, j, rfl⟩
 
-lemma lim_or_exists_rel_lim (h : walk T c n = w) : Lim T c w ∨ ∃ v, Rel w v ∧ Lim T c v := by
-  obtain ⟨u, N, hN⟩ := exists_lim T c
+lemma isLimit_or_exists_rel_isLimit (h : walk T c n = w) :
+    IsLimit T c w ∨ ∃ v, Rel w v ∧ IsLimit T c v := by
+  obtain ⟨u, N, hN⟩ := exists_isLimit T c
   have hM := hN (max n N) (le_max_right _ _)
   rcases walk_eq_or_rel_of_le T (c := c) (le_max_left n N) with e | e
   · left
@@ -196,20 +199,16 @@ lemma lim_or_exists_rel_lim (h : walk T c n = w) : Lim T c w ∨ ∃ v, Rel w v 
 end walk
 
 @[simp]
-lemma val_limDef {c x : V} : V ⊧/![c, x] (limDef T) ↔ Lim T c x := by
-  simp [limDef, Lim, eq_comm]
-
-@[simp]
 lemma val_uniformSolovay {x : V} :
-    V ⊧/![x] T.uniformSolovay ↔ Lim T (⌜T.uniformSolovay⌝ : V) x := by
+    V ⊧/![x] T.uniformSolovay ↔ IsLimit T (⌜T.uniformSolovay⌝ : V) x := by
   have := consequence_iff.mp
-    (Theory.Proof.sound (parameterized_diagonal₁ (T := 𝗜𝚺₁) (limDef T))) V inferInstance
+    (Theory.Proof.sound (parameterized_diagonal₁ (T := 𝗜𝚺₁) (isLimitDef T))) V inferInstance
   simp only [models_iff, Semiformula.eval_all, LogicalConnective.HomClass.map_iff,
     LogicalConnective.Prop.iff_eq] at this
   have h := this x
   rw [Semiformula.eval_substs] at h
-  simpa [Theory.uniformSolovay, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
-    Function.comp_def] using h
+  simpa [Theory.uniformSolovay, isLimitDef, IsLimit, eq_comm, Matrix.comp_vecCons',
+    Matrix.constant_eq_singleton, Function.comp_def] using h
 
 lemma quote_neg_uniformSolovay (v : ℕ) :
     (⌜∼(T.uniformSolovay/[↑v] : ArithmeticSentence)⌝ : V) =
@@ -240,10 +239,10 @@ lemma provable_uniformSolovay_imp_atomDef [𝗜𝚺₁ ⪯ T] (h : ForcesAtom w 
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
   intro (V : Type) _ _
-  suffices Lim T (⌜T.uniformSolovay⌝ : V) w → V ⊧/![a] (atomDef T) by
+  suffices IsLimit T (⌜T.uniformSolovay⌝ : V) w → V ⊧/![a] (atomDef T) by
     simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
   intro hw
-  suffices ∃ x, ForcesAtom x (a : V) ∧ Lim T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
+  suffices ∃ x, ForcesAtom x (a : V) ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
   use w
   exact ⟨forcesAtom_absolute.mp h, hw⟩
 
@@ -252,12 +251,12 @@ lemma provable_uniformSolovay_imp_not_atomDef [𝗜𝚺₁ ⪯ T] (h : ¬ForcesA
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
   intro (V : Type) _ _
-  suffices Lim T (⌜T.uniformSolovay⌝ : V) w → ¬V ⊧/![a] (atomDef T) by
+  suffices IsLimit T (⌜T.uniformSolovay⌝ : V) w → ¬V ⊧/![a] (atomDef T) by
     simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
   intro hw
-  suffices ∀ x, ForcesAtom x (a : V) → ¬Lim T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
+  suffices ∀ x, ForcesAtom x (a : V) → ¬IsLimit T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
   intro x hx hl
-  exact h <| forcesAtom_absolute.mpr <| Lim.unique T hl hw ▸ hx
+  exact h <| forcesAtom_absolute.mpr <| IsLimit.unique T hl hw ▸ hx
 
 /-- Solovay condition `SC2`. -/
 lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : Rel w v) :
@@ -265,12 +264,12 @@ lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : Rel w v) :
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
   intro (V : Type) _ _
-  suffices Lim T (⌜T.uniformSolovay⌝ : V) w →
+  suffices IsLimit T (⌜T.uniformSolovay⌝ : V) w →
       ¬Provable T (⌜∼(T.uniformSolovay/[↑v] : ArithmeticSentence)⌝ : V) by
     simpa [models_iff, standardProvability_def, numeral_eq_natCast]
   intro hw
   rw [quote_neg_uniformSolovay]
-  exact Lim.not_provable T hw (rel_absolute.mp h)
+  exact IsLimit.not_provable T hw (rel_absolute.mp h)
 
 lemma provable_walk_imp_uniformSolovay_or_succDef :
     𝗜𝚺₁ ⊢ (“∃ n, !(walkDef T) ↑w ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) 🡒
@@ -278,10 +277,10 @@ lemma provable_walk_imp_uniformSolovay_or_succDef :
   apply complete
   intro (V : Type) _ _
   suffices (∃ n, walk T (⌜T.uniformSolovay⌝ : V) n = w) →
-      Lim T (⌜T.uniformSolovay⌝ : V) w ∨ V ⊧/![w] (succDef T) by
+      IsLimit T (⌜T.uniformSolovay⌝ : V) w ∨ V ⊧/![w] (succDef T) by
     simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast, eq_comm]
   rintro ⟨n, hn⟩
-  simpa [succDef] using lim_or_exists_rel_lim T hn
+  simpa [succDef] using isLimit_or_exists_rel_isLimit T hn
 
 /-- Solovay condition `SC3`. -/
 lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) :
@@ -289,7 +288,7 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) 
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
   intro (V : Type) _ _
-  suffices Lim T (⌜T.uniformSolovay⌝ : V) w →
+  suffices IsLimit T (⌜T.uniformSolovay⌝ : V) w →
       Provable T (⌜((succDef T)/[↑w] : ArithmeticSentence)⌝ : V) by
     simpa [models_iff, standardProvability_def, numeral_eq_natCast]
   intro hw
@@ -307,7 +306,7 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) 
     use n
     exact hn n le_rfl
   have h₃ : T.internalize V ⊢ ∼⌜(T.uniformSolovay/[↑w] : ArithmeticSentence)⌝ := by
-    have := Lim.provable T hw (by simpa using h)
+    have := IsLimit.provable T hw (by simpa using h)
     rw [← quote_neg_uniformSolovay] at this
     simpa [typed_quote_rew_subst] using! tprovable_tquote_iff_provable_quote.mpr this
   exact tprovable_tquote_iff_provable_quote.mp
@@ -320,10 +319,10 @@ lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) {φ : ArithmeticSen
   have h₁ : 𝗜𝚺₁ ⊢ (succDef T)/[↑w] 🡒 ⩖ v ∈ F, T.uniformSolovay/[↑v] := by
     apply complete
     intro (V : Type) _ _
-    suffices V ⊧/![w] (succDef T) → ∃ v ∈ F, Lim T (⌜T.uniformSolovay⌝ : V) v by
+    suffices V ⊧/![w] (succDef T) → ∃ v ∈ F, IsLimit T (⌜T.uniformSolovay⌝ : V) v by
       simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
-    suffices (∃ x, Rel (w : V) x ∧ Lim T (⌜T.uniformSolovay⌝ : V) x) →
-        ∃ v ∈ F, Lim T (⌜T.uniformSolovay⌝ : V) v by
+    suffices (∃ x, Rel (w : V) x ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) x) →
+        ∃ v ∈ F, IsLimit T (⌜T.uniformSolovay⌝ : V) v by
       simpa [succDef]
     rintro ⟨x, hx, hl⟩
     obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat (hx.lt (by simpa using h))
@@ -335,13 +334,13 @@ lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) {φ : ArithmeticSen
   intro v hv
   exact H v (Finset.mem_filter.mp hv).2
 
-lemma lim_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : Lim T (⌜T.uniformSolovay⌝ : ℕ) 0 := by
-  obtain ⟨x, hx⟩ := exists_lim T (⌜T.uniformSolovay⌝ : ℕ)
+lemma isLimit_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : IsLimit T (⌜T.uniformSolovay⌝ : ℕ) 0 := by
+  obtain ⟨x, hx⟩ := exists_isLimit T (⌜T.uniformSolovay⌝ : ℕ)
   rcases eq_or_ne x 0 with rfl | h
   · exact hx
   have h₁ : T ⊢ ∼T.uniformSolovay/[↑x] := by
     apply provable_iff_provable.mp
-    simpa [quote_neg_uniformSolovay] using Lim.provable T hx h
+    simpa [quote_neg_uniformSolovay] using IsLimit.provable T hx h
   have h₂ : T ⊢ (“∃ n, !(walkDef T) ↑x ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) := by
     apply sigma_one_completeness (by simp)
     obtain ⟨n, hn⟩ := hx
@@ -357,25 +356,25 @@ lemma lim_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : Lim T (⌜T.uni
     suffices V ⊧/![x] (succDef T) → ∃ v, Rel (x : V) v ∧
         Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) v)) by
       simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
-    suffices (∃ v, Rel (x : V) v ∧ Lim T (⌜T.uniformSolovay⌝ : V) v) → ∃ v, Rel (x : V) v ∧
+    suffices (∃ v, Rel (x : V) v ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) v) → ∃ v, Rel (x : V) v ∧
         Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) v)) by
       simpa [succDef]
     rintro ⟨v, hv, hl⟩
     use v
-    exact ⟨hv, Lim.provable T hl hv.ne_zero⟩
+    exact ⟨hv, IsLimit.provable T hl hv.ne_zero⟩
   have h₄ := WeakerThan.pbl h₃ ⨀
     of_A_of_N (WeakerThan.pbl (provable_walk_imp_uniformSolovay_or_succDef T) ⨀ h₂) h₁
   obtain ⟨v, hv, hp⟩ :
       ∃ v, Rel x v ∧ Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : ℕ) v)) := by
     simpa [models_iff] using T.soundOnHierarchy 𝚺 1 h₄ (by simp)
-  exact absurd hp (Lim.not_provable T hx hv)
+  exact absurd hp (IsLimit.not_provable T hx hv)
 
 lemma unprovable_neg_uniformSolovay [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] (h : IsWorld w) :
     T ⊬ ∼T.uniformSolovay/[↑w] := by
   intro hw
   have := provable_iff_provable.mpr hw
   rw [quote_neg_uniformSolovay] at this
-  exact Lim.not_provable T (lim_root T) (rel_zero_iff.mpr h) (by simpa using this)
+  exact IsLimit.not_provable T (isLimit_root T) (rel_zero_iff.mpr h) (by simpa using this)
 
 end
 

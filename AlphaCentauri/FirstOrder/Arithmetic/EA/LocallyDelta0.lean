@@ -383,6 +383,24 @@ lemma iteratedExponential_iterate (a : V) (k : ℕ) : IteratedExponential k a (E
     rw [Function.iterate_succ_apply']
     exact IteratedExponential.succ_iff.mpr ⟨_, ih, exponential_exp _⟩
 
+lemma exists_iteratedExponential_iff (P : V → Prop) (x : V) (k : ℕ) :
+    (∃ b, IteratedExponential k x b ∧ P b) ↔ P (Exp.exp^[k] x) := by
+  constructor
+  · rintro ⟨b, hb, h⟩
+    obtain rfl := hb.uniq (iteratedExponential_iterate x k)
+    exact h
+  · intro h
+    exact ⟨_, iteratedExponential_iterate x k, h⟩
+
+lemma forall_iteratedExponential_iff (P : V → Prop) (x : V) (k : ℕ) :
+    (∀ b, IteratedExponential k x b → P b) ↔ P (Exp.exp^[k] x) := by
+  constructor
+  · intro h
+    exact h _ (iteratedExponential_iterate x k)
+  · intro h b hb
+    obtain rfl := hb.uniq (iteratedExponential_iterate x k)
+    exact h
+
 lemma LocallyDelta0Function.exp_iterate (k : ℕ) :
     LocallyDelta0Function₁ fun x : V ↦ Exp.exp^[k] x := by
   induction k with

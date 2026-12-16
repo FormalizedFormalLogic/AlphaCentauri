@@ -27,8 +27,7 @@ variable {r i j k : V}
 lemma Frame.lt (hr : Frame r) (h : ⟪i, j⟫ ∈ r) : j < i := by
   simpa using (hr _ h).1
 
-lemma Frame.trans (hr : Frame r) (h₁ : ⟪i, j⟫ ∈ r) (h₂ : ⟪j, k⟫ ∈ r) :
-    ⟪i, k⟫ ∈ r := by
+lemma Frame.trans (hr : Frame r) (h₁ : ⟪i, j⟫ ∈ r) (h₂ : ⟪j, k⟫ ∈ r) : ⟪i, k⟫ ∈ r := by
   simpa using (hr _ h₁).2 _ h₂ (by simp)
 
 /-- A world other than the root is `⟪r, u, i⟫ + 1` for a frame code `r`, a valuation `u` holding

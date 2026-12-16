@@ -19,41 +19,41 @@ namespace FFL.FirstOrder.Arithmetic.CodedKripkeModel
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `r` is a transitive relation on indices whose edges `⟪x, y⟫` have `y < x`. -/
-def Frame (r : V) : Prop :=
+def IsFrame (r : V) : Prop :=
   ∀ p ∈ r, π₂ p < π₁ p ∧ ∀ q ∈ r, π₂ p = π₁ q → ⟪π₁ p, π₂ q⟫ ∈ r
 
 variable {r i j k : V}
 
-lemma Frame.lt (hr : Frame r) (h : ⟪i, j⟫ ∈ r) : j < i := by
+lemma IsFrame.lt (hr : IsFrame r) (h : ⟪i, j⟫ ∈ r) : j < i := by
   simpa using (hr _ h).1
 
-lemma Frame.trans (hr : Frame r) (h₁ : ⟪i, j⟫ ∈ r) (h₂ : ⟪j, k⟫ ∈ r) : ⟪i, k⟫ ∈ r := by
+lemma IsFrame.trans (hr : IsFrame r) (h₁ : ⟪i, j⟫ ∈ r) (h₂ : ⟪j, k⟫ ∈ r) : ⟪i, k⟫ ∈ r := by
   simpa using (hr _ h₁).2 _ h₂ (by simp)
 
 /-- A world other than the root is `⟪r, u, i⟫ + 1` for a frame code `r`, a valuation `u` holding
 the pairs `⟪i, a⟫` of an index and an atom forced there, and an index `i`. -/
-def World (w : V) : Prop := w ≠ 0 ∧ Frame (π³₁ (w - 1))
+def IsWorld (w : V) : Prop := w ≠ 0 ∧ IsFrame (π³₁ (w - 1))
 
 /-- The root `0` sees every world, and `⟪r, u, i⟫ + 1` sees `⟪r, u, j⟫ + 1` when `⟪i, j⟫` is an
 edge of `r`. -/
 structure Rel (w v : V) : Prop where
-  world : World v
+  isWorld : IsWorld v
   frame_eq : w ≠ 0 → π³₁ (w - 1) = π³₁ (v - 1)
   valuation_eq : w ≠ 0 → π³₂ (w - 1) = π³₂ (v - 1)
   index_mem : w ≠ 0 → ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)
 
 /-- The atom `a` holds at the world `⟪r, u, i⟫ + 1` when `⟪i, a⟫ ∈ u`. -/
-def Val (w a : V) : Prop := w ≠ 0 ∧ ⟪π³₃ (w - 1), a⟫ ∈ π³₂ (w - 1)
+def Valuation (w a : V) : Prop := w ≠ 0 ∧ ⟪π³₃ (w - 1), a⟫ ∈ π³₂ (w - 1)
 
 section
 
 variable {w v u : V}
 
-lemma World.ne_zero (h : World w) : w ≠ 0 := h.1
+lemma IsWorld.ne_zero (h : IsWorld w) : w ≠ 0 := h.1
 
-lemma Rel.ne_zero (h : Rel w v) : v ≠ 0 := h.world.ne_zero
+lemma Rel.ne_zero (h : Rel w v) : v ≠ 0 := h.isWorld.ne_zero
 
-lemma rel_iff : Rel w v ↔ World v ∧ (w ≠ 0 →
+lemma rel_iff : Rel w v ↔ IsWorld v ∧ (w ≠ 0 →
     π³₁ (w - 1) = π³₁ (v - 1) ∧ π³₂ (w - 1) = π³₂ (v - 1) ∧
       ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)) := by
   constructor
@@ -63,7 +63,7 @@ lemma rel_iff : Rel w v ↔ World v ∧ (w ≠ 0 →
     exact ⟨hv, fun hw ↦ (h hw).1, fun hw ↦ (h hw).2.1, fun hw ↦ (h hw).2.2⟩
 
 @[simp]
-lemma rel_zero_iff : Rel 0 v ↔ World v := by simp [rel_iff]
+lemma rel_zero_iff : Rel 0 v ↔ IsWorld v := by simp [rel_iff]
 
 @[simp]
 lemma not_rel_zero : ¬Rel w 0 := by
@@ -89,7 +89,7 @@ lemma Rel.irrefl : ¬Rel w w := by
 
 lemma Rel.trans (h₁ : Rel w v) (h₂ : Rel v u) : Rel w u := by
   constructor
-  · exact h₂.world
+  · exact h₂.isWorld
   · intro hw
     rw [h₁.frame_eq hw, h₂.frame_eq h₁.ne_zero]
   · intro hw
@@ -97,27 +97,27 @@ lemma Rel.trans (h₁ : Rel w v) (h₂ : Rel v u) : Rel w u := by
   · intro hw
     have h := h₁.index_mem hw
     rw [h₁.frame_eq hw] at h ⊢
-    exact h₁.world.2.trans h (h₂.index_mem h₁.ne_zero)
+    exact h₁.isWorld.2.trans h (h₂.index_mem h₁.ne_zero)
 
 end
 
 section definability
 
-def frameDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
+def isFrameDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
   “r. ∀ p ∈' r, ∃ x <⁺ p, !pi₁Def x p ∧ ∃ y <⁺ p, !pi₂Def y p ∧ y < x ∧
     ∀ q ∈' r, ∃ y' <⁺ q, !pi₁Def y' q ∧ ∃ z <⁺ q, !pi₂Def z q ∧ (y = y' → x ∼[r] z)”
 
-instance frame_defined : 𝚺ᴬ₀-Predicate[V] Frame via frameDef := .mk fun v ↦ by
-  simp [frameDef, Frame]
+instance isFrame_defined : 𝚺ᴬ₀-Predicate[V] IsFrame via isFrameDef := .mk fun v ↦ by
+  simp [isFrameDef, IsFrame]
 
-def worldDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
-  “w. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ r <⁺ w', !pi₁Def r w' ∧ !frameDef r”
+def isWorldDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
+  “w. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ r <⁺ w', !pi₁Def r w' ∧ !isFrameDef r”
 
-instance world_defined : 𝚺ᴬ₀-Predicate[V] World via worldDef := .mk fun v ↦ by
-  simp [worldDef, World]
+instance isWorld_defined : 𝚺ᴬ₀-Predicate[V] IsWorld via isWorldDef := .mk fun v ↦ by
+  simp [isWorldDef, IsWorld]
 
 def relDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
-  “w v. !worldDef v ∧ (w ≠ 0 → ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ v' <⁺ v, !subDef v' v 1 ∧
+  “w v. !isWorldDef v ∧ (w ≠ 0 → ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ v' <⁺ v, !subDef v' v 1 ∧
     ∃ r <⁺ w', !pi₁Def r w' ∧ !pi₁Def r v' ∧ ∃ w'' <⁺ w', !pi₂Def w'' w' ∧
     ∃ v'' <⁺ v', !pi₂Def v'' v' ∧ ∃ u <⁺ w'', !pi₁Def u w'' ∧ !pi₁Def u v'' ∧
     ∃ x <⁺ w'', !pi₂Def x w'' ∧ ∃ y <⁺ v'', !pi₂Def y v'' ∧ x ∼[r] y)”
@@ -129,18 +129,18 @@ instance rel_defined : 𝚺ᴬ₀-Relation[V] Rel via relDef := .mk fun v ↦ by
 instance rel_definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Relation[V] Rel :=
   rel_defined.to_definable₀
 
-def valDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
+def valuationDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “w a. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ w'' <⁺ w', !pi₂Def w'' w' ∧
     ∃ u <⁺ w'', !pi₁Def u w'' ∧ ∃ x <⁺ w'', !pi₂Def x w'' ∧ x ∼[u] a”
 
-instance val_defined : 𝚺ᴬ₀-Relation[V] Val via valDef := .mk fun v ↦ by
-  simp [valDef, Val]
+instance valuation_defined : 𝚺ᴬ₀-Relation[V] Valuation via valuationDef := .mk fun v ↦ by
+  simp [valuationDef, Valuation]
 
 lemma rel_absolute {w v : ℕ} : Rel w v ↔ Rel (w : V) (v : V) := by
   simpa using Defined.sigmaZero_absolute V rel_defined rel_defined ![w, v]
 
-lemma val_absolute {w a : ℕ} : Val w a ↔ Val (w : V) (a : V) := by
-  simpa using Defined.sigmaZero_absolute V val_defined val_defined ![w, a]
+lemma valuation_absolute {w a : ℕ} : Valuation w a ↔ Valuation (w : V) (a : V) := by
+  simpa using Defined.sigmaZero_absolute V valuation_defined valuation_defined ![w, a]
 
 end definability
 

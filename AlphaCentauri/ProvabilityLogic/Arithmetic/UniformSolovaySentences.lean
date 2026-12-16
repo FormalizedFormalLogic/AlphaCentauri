@@ -120,13 +120,12 @@ lemma walk_eq_or_isAccessible_of_le (h : n ≤ m) :
     · simp
     · by_cases hm : Moves T c m (walk T c m)
       · have e : walk T c (m + 1) = π₂ m := by simp [next, hm]
+        right
+        rw [e]
         rcases IH (lt_succ_iff_le.mp hlt) with h₁ | h₁
-        · right
-          rw [e, ← h₁]
+        · rw [← h₁]
           exact hm.2
-        · right
-          rw [e]
-          exact h₁.trans hm.2
+        · exact h₁.trans hm.2
       · simpa [next, hm] using IH (lt_succ_iff_le.mp hlt)
 
 lemma IsLimit.unique (hx : IsLimit T c x) (hy : IsLimit T c y) : x = y := by

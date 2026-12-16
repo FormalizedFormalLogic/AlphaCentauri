@@ -59,16 +59,18 @@ section
 
 variable {x y z : V}
 
+@[grind →]
 lemma IsWorld.ne_zero (h : IsWorld x) : x ≠ 0 := h.1
 
+@[grind →]
 lemma IsAccessible.ne_zero (h : IsAccessible x y) : y ≠ 0 := h.isWorld.ne_zero
 
 lemma isAccessible_iff : IsAccessible x y ↔ IsWorld y ∧ (x ≠ 0 →
     π³₁ (x - 1) = π³₁ (y - 1) ∧ π³₂ (x - 1) = π³₂ (y - 1) ∧
       ⟪π³₃ (x - 1), π³₃ (y - 1)⟫ ∈ π³₁ (x - 1)) := by
   constructor
-  · rintro ⟨hy, h₁, h₂, h₃⟩
-    exact ⟨hy, fun hx ↦ ⟨h₁ hx, h₂ hx, h₃ hx⟩⟩
+  · intro h
+    exact ⟨h.isWorld, fun hx ↦ ⟨h.frame_eq hx, h.valuation_eq hx, h.index_mem hx⟩⟩
   · rintro ⟨hy, h⟩
     exact ⟨hy, fun hx ↦ (h hx).1, fun hx ↦ (h hx).2.1, fun hx ↦ (h hx).2.2⟩
 
@@ -76,9 +78,7 @@ lemma isAccessible_iff : IsAccessible x y ↔ IsWorld y ∧ (x ≠ 0 →
 lemma isAccessible_zero_iff : IsAccessible 0 y ↔ IsWorld y := by simp [isAccessible_iff]
 
 @[simp]
-lemma not_isAccessible_zero : ¬IsAccessible x 0 := by
-  intro h
-  exact h.ne_zero rfl
+lemma not_isAccessible_zero : ¬IsAccessible x 0 := fun h ↦ h.ne_zero rfl
 
 lemma IsAccessible.lt (hx : x ≠ 0) (h : IsAccessible x y) : y < x := by
   obtain ⟨⟨hy, hs⟩, h₁, h₂, h₃⟩ := h
@@ -98,16 +98,7 @@ lemma IsAccessible.irrefl : ¬IsAccessible x x := by
   · exact (h.lt hx).false
 
 lemma IsAccessible.trans (h₁ : IsAccessible x y) (h₂ : IsAccessible y z) : IsAccessible x z := by
-  constructor
-  · exact h₂.isWorld
-  · intro hx
-    rw [h₁.frame_eq hx, h₂.frame_eq h₁.ne_zero]
-  · intro hx
-    rw [h₁.valuation_eq hx, h₂.valuation_eq h₁.ne_zero]
-  · intro hx
-    have h := h₁.index_mem hx
-    rw [h₁.frame_eq hx] at h ⊢
-    exact h₁.isWorld.2.trans h (h₂.index_mem h₁.ne_zero)
+  constructor <;> grind [IsAccessible, IsFrame, IsWorld]
 
 end
 

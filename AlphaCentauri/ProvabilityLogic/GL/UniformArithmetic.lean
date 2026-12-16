@@ -34,40 +34,30 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     fun p ↦ ⟪e p.1, e p.2⟫).arithmetize
   let v : ℕ := (({p | p.1 ⊩ #p.2} : Finset (M.World × A.atoms)).image
     fun p ↦ ⟪e p.1, Encodable.encode p.2.1⟫).arithmetize
-  have hr {p : ℕ} : p ∈ r ↔ ∃ y z, y ≺ z ∧ ⟪e y, e z⟫ = p := by simp [r]
+  have hr {i j : ℕ} : ⟪i, j⟫ ∈ r ↔ ∃ y z, y ≺ z ∧ e y = i ∧ e z = j := by simp [r]
   have hs : IsFrame r := by
     constructor
     · intro i j h
-      obtain ⟨y, z, hyz, h⟩ := hr.mp h
-      obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp h
+      obtain ⟨y, z, hyz, rfl, rfl⟩ := hr.mp h
       exact hlt hyz
     · intro i j k h₁ h₂
-      obtain ⟨y, z, hyz, h₁⟩ := hr.mp h₁
-      obtain ⟨y', z', hyz', h₂⟩ := hr.mp h₂
-      obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp h₁
-      obtain ⟨h, rfl⟩ := pair_ext_iff.mp h₂
+      obtain ⟨y, z, hyz, rfl, rfl⟩ := hr.mp h₁
+      obtain ⟨y', z', hyz', h, rfl⟩ := hr.mp h₂
       apply hr.mpr
-      use y, z'
-      exact ⟨IsTrans.trans _ _ _ hyz (he h ▸ hyz'), rfl⟩
-  have hx (y : M.World) : IsWorld (⟪r, v, e y⟫ + 1) := by simpa [IsWorld] using hs
+      exact ⟨y, z', IsTrans.trans _ _ _ hyz (he h ▸ hyz'), rfl, rfl⟩
   have hrel (y : M.World) (z : ℕ) :
       IsAccessible (⟪r, v, e y⟫ + 1) z ↔ ∃ y', y ≺ y' ∧ z = ⟪r, v, e y'⟫ + 1 := by
-    constructor
-    · intro h
-      rcases z with _ | z
-      · exact absurd rfl h.ne_zero
-      have hy := (hx y).ne_zero
-      replace h₁ : r = π₁ z := by simpa using h.frame_eq hy
-      replace h₂ : v = π₁ (π₂ z) := by simpa using h.valuation_eq hy
-      replace h₃ : ⟪e y, π₂ (π₂ z)⟫ ∈ r := by simpa using h.index_mem hy
-      obtain ⟨y₀, y', hyy', h⟩ := hr.mp h₃
-      obtain ⟨h₀, h⟩ := pair_ext_iff.mp h
-      use y'
-      and_intros
-      · exact he h₀ ▸ hyy'
-      · rw [h, h₁, h₂, pair_unpair₃]
-    · rintro ⟨y', hyy', rfl⟩
-      exact ⟨hx y', by simp, by simp, by simpa using hr.mpr ⟨y, y', hyy', rfl⟩⟩
+    rcases z with _ | z
+    · simp
+    · suffices (IsFrame (π₁ z) ∧ r = π₁ z ∧ v = π₁ (π₂ z) ∧
+          ∃ y₀ y', y₀ ≺ y' ∧ e y₀ = e y ∧ e y' = π₂ (π₂ z)) ↔ ∃ y', y ≺ y' ∧ z = ⟪r, v, e y'⟫ by
+        simpa [isAccessible_iff, IsWorld, hr]
+      constructor
+      · rintro ⟨-, h₁, h₂, y₀, y', hyy', h₀, h₃⟩
+        use y'
+        grind [pair_unpair₃, he.eq_iff]
+      · rintro ⟨y', hyy', rfl⟩
+        simpa [hs] using ⟨y, y', hyy', rfl, rfl⟩
   have key (B : ProvabilityLogic.Formula α) (hB : B.atoms ⊆ A.atoms) (y : M.World) :
       Forces (⟪r, v, e y⟫ + 1) B ↔ y ⊩ B := by
     induction B generalizing y with
@@ -82,7 +72,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       simp only [Forces, forces_box, hrel, ← ih hB]
       grind
   use ⟪r, v, e x⟫ + 1
-  exact ⟨hx x, key A subset_rfl x⟩
+  exact ⟨by simpa [IsWorld] using hs, key A subset_rfl x⟩
 
 end FFL.FirstOrder.Arithmetic.CodedKripkeModel
 

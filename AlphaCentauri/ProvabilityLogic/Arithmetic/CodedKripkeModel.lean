@@ -40,73 +40,73 @@ lemma isFrame_iff {r : V} :
     · intro i j k h₁ h₂
       simpa using (h _ h₁).2 _ h₂ (by simp)
 
-/-- A world other than the root is `⟪r, u, i⟫ + 1` for a frame code `r`, a valuation `u` holding
+/-- A world other than the root is `⟪r, v, i⟫ + 1` for a frame code `r`, a valuation `v` holding
 the pairs `⟪i, a⟫` of an index and an atom forced there, and an index `i`. -/
-def IsWorld (w : V) : Prop := w ≠ 0 ∧ IsFrame (π³₁ (w - 1))
+def IsWorld (x : V) : Prop := x ≠ 0 ∧ IsFrame (π³₁ (x - 1))
 
-/-- The root `0` sees every world, and `⟪r, u, i⟫ + 1` sees `⟪r, u, j⟫ + 1` when `⟪i, j⟫` is an
+/-- The root `0` sees every world, and `⟪r, v, i⟫ + 1` sees `⟪r, v, j⟫ + 1` when `⟪i, j⟫` is an
 edge of `r`. -/
-structure IsAccessible (w v : V) : Prop where
-  isWorld : IsWorld v
-  frame_eq : w ≠ 0 → π³₁ (w - 1) = π³₁ (v - 1)
-  valuation_eq : w ≠ 0 → π³₂ (w - 1) = π³₂ (v - 1)
-  index_mem : w ≠ 0 → ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)
+structure IsAccessible (x y : V) : Prop where
+  isWorld : IsWorld y
+  frame_eq : x ≠ 0 → π³₁ (x - 1) = π³₁ (y - 1)
+  valuation_eq : x ≠ 0 → π³₂ (x - 1) = π³₂ (y - 1)
+  index_mem : x ≠ 0 → ⟪π³₃ (x - 1), π³₃ (y - 1)⟫ ∈ π³₁ (x - 1)
 
-/-- The atom `a` holds at the world `⟪r, u, i⟫ + 1` when `⟪i, a⟫ ∈ u`. -/
-def IsTrue (w a : V) : Prop := w ≠ 0 ∧ ⟪π³₃ (w - 1), a⟫ ∈ π³₂ (w - 1)
+/-- The atom `a` holds at the world `⟪r, v, i⟫ + 1` when `⟪i, a⟫ ∈ v`. -/
+def IsTrue (x a : V) : Prop := x ≠ 0 ∧ ⟪π³₃ (x - 1), a⟫ ∈ π³₂ (x - 1)
 
 section
 
-variable {w v u : V}
+variable {x y z : V}
 
-lemma IsWorld.ne_zero (h : IsWorld w) : w ≠ 0 := h.1
+lemma IsWorld.ne_zero (h : IsWorld x) : x ≠ 0 := h.1
 
-lemma IsAccessible.ne_zero (h : IsAccessible w v) : v ≠ 0 := h.isWorld.ne_zero
+lemma IsAccessible.ne_zero (h : IsAccessible x y) : y ≠ 0 := h.isWorld.ne_zero
 
-lemma isAccessible_iff : IsAccessible w v ↔ IsWorld v ∧ (w ≠ 0 →
-    π³₁ (w - 1) = π³₁ (v - 1) ∧ π³₂ (w - 1) = π³₂ (v - 1) ∧
-      ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)) := by
+lemma isAccessible_iff : IsAccessible x y ↔ IsWorld y ∧ (x ≠ 0 →
+    π³₁ (x - 1) = π³₁ (y - 1) ∧ π³₂ (x - 1) = π³₂ (y - 1) ∧
+      ⟪π³₃ (x - 1), π³₃ (y - 1)⟫ ∈ π³₁ (x - 1)) := by
   constructor
-  · rintro ⟨hv, h₁, h₂, h₃⟩
-    exact ⟨hv, fun hw ↦ ⟨h₁ hw, h₂ hw, h₃ hw⟩⟩
-  · rintro ⟨hv, h⟩
-    exact ⟨hv, fun hw ↦ (h hw).1, fun hw ↦ (h hw).2.1, fun hw ↦ (h hw).2.2⟩
+  · rintro ⟨hy, h₁, h₂, h₃⟩
+    exact ⟨hy, fun hx ↦ ⟨h₁ hx, h₂ hx, h₃ hx⟩⟩
+  · rintro ⟨hy, h⟩
+    exact ⟨hy, fun hx ↦ (h hx).1, fun hx ↦ (h hx).2.1, fun hx ↦ (h hx).2.2⟩
 
 @[simp]
-lemma isAccessible_zero_iff : IsAccessible 0 v ↔ IsWorld v := by simp [isAccessible_iff]
+lemma isAccessible_zero_iff : IsAccessible 0 y ↔ IsWorld y := by simp [isAccessible_iff]
 
 @[simp]
-lemma not_isAccessible_zero : ¬IsAccessible w 0 := by
+lemma not_isAccessible_zero : ¬IsAccessible x 0 := by
   intro h
   exact h.ne_zero rfl
 
-lemma IsAccessible.lt (hw : w ≠ 0) (h : IsAccessible w v) : v < w := by
-  obtain ⟨⟨hv, hs⟩, h₁, h₂, h₃⟩ := h
-  have e₁ := h₁ hw
-  have e₂ := h₂ hw
-  have hyx := (hs.lt (e₁ ▸ h₃ hw))
-  have : v - 1 < w - 1 := by
-    rw [← pair_unpair₃ (v - 1), ← pair_unpair₃ (w - 1), e₁, e₂]
+lemma IsAccessible.lt (hx : x ≠ 0) (h : IsAccessible x y) : y < x := by
+  obtain ⟨⟨hy, hs⟩, h₁, h₂, h₃⟩ := h
+  have e₁ := h₁ hx
+  have e₂ := h₂ hx
+  have hyx := (hs.lt (e₁ ▸ h₃ hx))
+  have : y - 1 < x - 1 := by
+    rw [← pair_unpair₃ (y - 1), ← pair_unpair₃ (x - 1), e₁, e₂]
     exact pair_lt_pair_right _ (pair_lt_pair_right _ hyx)
-  have h := (Arithmetic.tsub_lt_iff_left (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hv))).mp this
-  rwa [tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hw))] at h
+  have h := (Arithmetic.tsub_lt_iff_left (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hy))).mp this
+  rwa [tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hx))] at h
 
-lemma IsAccessible.irrefl : ¬IsAccessible w w := by
+lemma IsAccessible.irrefl : ¬IsAccessible x x := by
   intro h
-  rcases eq_or_ne w 0 with rfl | hw
+  rcases eq_or_ne x 0 with rfl | hx
   · simp at h
-  · exact (h.lt hw).false
+  · exact (h.lt hx).false
 
-lemma IsAccessible.trans (h₁ : IsAccessible w v) (h₂ : IsAccessible v u) : IsAccessible w u := by
+lemma IsAccessible.trans (h₁ : IsAccessible x y) (h₂ : IsAccessible y z) : IsAccessible x z := by
   constructor
   · exact h₂.isWorld
-  · intro hw
-    rw [h₁.frame_eq hw, h₂.frame_eq h₁.ne_zero]
-  · intro hw
-    rw [h₁.valuation_eq hw, h₂.valuation_eq h₁.ne_zero]
-  · intro hw
-    have h := h₁.index_mem hw
-    rw [h₁.frame_eq hw] at h ⊢
+  · intro hx
+    rw [h₁.frame_eq hx, h₂.frame_eq h₁.ne_zero]
+  · intro hx
+    rw [h₁.valuation_eq hx, h₂.valuation_eq h₁.ne_zero]
+  · intro hx
+    have h := h₁.index_mem hx
+    rw [h₁.frame_eq hx] at h ⊢
     exact h₁.isWorld.2.trans h (h₂.index_mem h₁.ne_zero)
 
 end
@@ -147,11 +147,11 @@ def isTrueDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
 instance isTrue_defined : 𝚺ᴬ₀-Relation[V] IsTrue via isTrueDef := .mk fun v ↦ by
   simp [isTrueDef, IsTrue]
 
-lemma isAccessible_absolute {w v : ℕ} : IsAccessible w v ↔ IsAccessible (w : V) (v : V) := by
-  simpa using Defined.sigmaZero_absolute V isAccessible_defined isAccessible_defined ![w, v]
+lemma isAccessible_absolute {x y : ℕ} : IsAccessible x y ↔ IsAccessible (x : V) (y : V) := by
+  simpa using Defined.sigmaZero_absolute V isAccessible_defined isAccessible_defined ![x, y]
 
-lemma isTrue_absolute {w a : ℕ} : IsTrue w a ↔ IsTrue (w : V) (a : V) := by
-  simpa using Defined.sigmaZero_absolute V isTrue_defined isTrue_defined ![w, a]
+lemma isTrue_absolute {x a : ℕ} : IsTrue x a ↔ IsTrue (x : V) (a : V) := by
+  simpa using Defined.sigmaZero_absolute V isTrue_defined isTrue_defined ![x, a]
 
 end definability
 

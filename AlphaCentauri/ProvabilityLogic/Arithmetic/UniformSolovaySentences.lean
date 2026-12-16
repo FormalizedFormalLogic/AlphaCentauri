@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.CodedKripkeModel
 public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
 
@@ -25,26 +26,26 @@ section model
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- At time `n = ⟪⟪q, v⟫, t⟫`, the walker at `w` moves to `v` when `v` is a successor of `w` and `q`
+/-- At time `n = ⟪q, v⟫`, the walker at `w` moves to `v` when `v` is a successor of `w` and `q`
 is a proof of the negation of the formula coded by `c` at `v`. -/
 def Moves (c n w : V) : Prop :=
-  Proof T (π₁ π₁ n) (neg ℒₒᵣ (substNumeral c (π₂ π₁ n))) ∧ Rel w (π₂ π₁ n)
+  Proof T (π₁ n) (neg ℒₒᵣ (substNumeral c (π₂ n))) ∧ Rel w (π₂ n)
 
 open Classical in
 /-- The position after time `n` of the walker at `w`. -/
-noncomputable def next (c n w : V) : V := if Moves T c n w then π₂ π₁ n else w
+noncomputable def next (c n w : V) : V := if Moves T c n w then π₂ n else w
 
 noncomputable def movesDef : 𝚫ᴬ₁.Semisentence 3 := .mkDelta
-  (.mkSigma “c n w. ∃ p <⁺ n, !pi₁Def p n ∧ ∃ q <⁺ p, !pi₁Def q p ∧ ∃ v <⁺ p, !pi₂Def v p ∧
+  (.mkSigma “c n w. ∃ q <⁺ n, !pi₁Def q n ∧ ∃ v <⁺ n, !pi₂Def v n ∧
     !relDef w v ∧ ∃ s, !ssnum s c v ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(proof T).sigma q φ”)
-  (.mkPi “c n w. ∃ p <⁺ n, !pi₁Def p n ∧ ∃ q <⁺ p, !pi₁Def q p ∧ ∃ v <⁺ p, !pi₂Def v p ∧
+  (.mkPi “c n w. ∃ q <⁺ n, !pi₁Def q n ∧ ∃ v <⁺ n, !pi₂Def v n ∧
     !relDef w v ∧ ∀ s, !ssnum s c v → ∀ φ, !(negGraph ℒₒᵣ) φ s → !(proof T).pi q φ”)
 
 instance moves_defined : 𝚫ᴬ₁-Relation₃[V] Moves T via movesDef T := .mk
   ⟨by intro v; simp [movesDef], by intro v; simp [movesDef, Moves, and_comm]⟩
 
 noncomputable def nextGraph : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
-  “y c n w. (!(movesDef T).sigma c n w ∧ ∃ p <⁺ n, !pi₁Def p n ∧ !pi₂Def y p) ∨
+  “y c n w. (!(movesDef T).sigma c n w ∧ !pi₂Def y n) ∨
     (¬!(movesDef T).pi c n w ∧ y = w)”
 
 instance next_defined : 𝚺ᴬ₁-Function₃[V] next T via nextGraph T := .mk fun v ↦ by
@@ -117,7 +118,7 @@ lemma walk_eq_or_rel_of_le (h : n ≤ m) :
     rcases eq_or_lt_of_le h with rfl | hlt
     · simp
     · by_cases hm : Moves T c m (walk T c m)
-      · have e : walk T c (m + 1) = π₂ π₁ m := by simp [next, hm]
+      · have e : walk T c (m + 1) = π₂ m := by simp [next, hm]
         rcases IH (lt_succ_iff_le.mp hlt) with h₁ | h₁
         · right
           rw [e, ← h₁]
@@ -140,9 +141,9 @@ lemma provable_of_walk_ne_zero (h : walk T c n ≠ 0) :
   · simp
   · intro m IH h
     by_cases hm : Moves T c m (walk T c m)
-    · have e : walk T c (m + 1) = π₂ π₁ m := by simp [next, hm]
+    · have e : walk T c (m + 1) = π₂ m := by simp [next, hm]
       rw [e]
-      use π₁ π₁ m
+      use π₁ m
       exact hm.1
     · replace h : walk T c m ≠ 0 := by simpa [next, hm] using h
       simpa [next, hm] using IH h
@@ -154,11 +155,12 @@ lemma Lim.provable (hx : Lim T c x) (h : x ≠ 0) : Provable T (neg ℒₒᵣ (s
 
 lemma Lim.not_provable (hx : Lim T c x) (hv : Rel x v) :
     ¬Provable T (neg ℒₒᵣ (substNumeral c v)) := by
-  rintro ⟨q, hq⟩
+  intro h
   obtain ⟨N, hN⟩ := hx
-  have hM : Moves T c ⟪⟪q, v⟫, N⟫ x := by simpa [Moves] using ⟨hq, hv⟩
-  have h₁ : walk T c (⟪⟪q, v⟫, N⟫ + 1) = v := by simp [next, hN _ (le_pair_right _ _), hM]
-  rw [hN _ (le_trans (le_pair_right _ _) le_self_add)] at h₁
+  obtain ⟨q, hNq, hq⟩ := Provable.exists_proof_ge h N
+  have hM : Moves T c ⟪q, v⟫ x := by simpa [Moves] using ⟨hq, hv⟩
+  have h₁ : walk T c (⟪q, v⟫ + 1) = v := by simp [next, hN _ (hNq.trans (le_pair_left _ _)), hM]
+  rw [hN _ ((hNq.trans (le_pair_left _ _)).trans le_self_add)] at h₁
   subst h₁
   exact hv.irrefl
 
@@ -307,8 +309,9 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) 
   have h₃ : T.internalize V ⊢ ∼⌜(T.uniformSolovay/[↑w] : ArithmeticSentence)⌝ := by
     have := Lim.provable T hw (by simpa using h)
     rw [← quote_neg_uniformSolovay] at this
-    simpa using! tprovable_tquote_iff_provable_quote.mpr this
-  exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N ((by simpa using! h₁) ⨀ h₂) h₃)
+    simpa [typed_quote_rew_subst] using! tprovable_tquote_iff_provable_quote.mpr this
+  exact tprovable_tquote_iff_provable_quote.mp
+    (of_A_of_N ((by simpa [typed_quote_rew_subst] using! h₁) ⨀ h₂) h₃)
 
 lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) {φ : ArithmeticSentence}
     (H : ∀ v, Rel w v → T ⊢ T.uniformSolovay/[↑v] 🡒 φ) : T ⊢ (succDef T)/[↑w] 🡒 φ := by

@@ -40,6 +40,21 @@ instance shiftRule.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) 
     ℌ-Function₂ (shiftRule : V → V → V) :=
   .of_zero shiftRule.defined.to_definable
 
+lemma Provable.exists_proof_ge {φ : V} (h : Provable T φ) (a : V) : ∃ d, a ≤ d ∧ Proof T d φ := by
+  obtain ⟨d₀, hd₀⟩ := h
+  revert a
+  intro a
+  apply ISigma1.succ_induction 𝚺 (P := fun a ↦ ∃ d, a ≤ d ∧ Proof T d φ) (by definability) _ _ a
+  · use d₀
+    simpa using hd₀
+  · rintro a ⟨d, had, hd⟩
+    use wkRule {φ} d
+    constructor
+    · exact succ_le_iff_lt.mpr (had.trans_lt (d_lt_wkRule _ _))
+    constructor
+    · simp
+    · exact Derivation.wkRule (by simpa using hd.isFormulaSet) (subset_refl _) hd
+
 /-! ## Equality in the internal calculus -/
 
 section Equality

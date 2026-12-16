@@ -35,10 +35,9 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
   let u : ℕ := (({p | p.1 ⊩ #p.2} : Finset (M.World × A.atoms)).image
     fun p ↦ ⟪e p.1, Encodable.encode p.2.1⟫).arithmetize
   have hr {p : ℕ} : p ∈ r ↔ ∃ y z, y ≺ z ∧ ⟪e y, e z⟫ = p := by simp [r]
-  have hs : IsFrameCode ⟪r, u⟫ := by
+  have hs : IsFrameCode r := by
     intro p hp
-    rw [pi₁_pair, hr] at hp
-    rw [pi₁_pair]
+    rw [hr] at hp
     obtain ⟨y, z, hyz, rfl⟩ := hp
     simp only [pi₁_pair, pi₂_pair, hr]
     constructor
@@ -47,26 +46,28 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       simp only [pi₁_pair, pi₂_pair] at h ⊢
       use y, w
       exact ⟨IsTrans.trans _ _ _ hyz (he h ▸ hzw), rfl⟩
-  have hw (y : M.World) : IsWorld (⟪⟪r, u⟫, e y⟫ + 1) := by simpa [IsWorld] using hs
+  have hw (y : M.World) : IsWorld (⟪r, u, e y⟫ + 1) := by simpa [IsWorld] using hs
   have hrel (y : M.World) (v : ℕ) :
-      Rel (⟪⟪r, u⟫, e y⟫ + 1) v ↔ ∃ z, y ≺ z ∧ v = ⟪⟪r, u⟫, e z⟫ + 1 := by
+      Rel (⟪r, u, e y⟫ + 1) v ↔ ∃ z, y ≺ z ∧ v = ⟪r, u, e z⟫ + 1 := by
     constructor
-    · rintro ⟨hv, h | ⟨h₁, h₂⟩⟩
+    · rintro ⟨hv, h | ⟨h₁, h₂, h₃⟩⟩
       · exact absurd h (hw y).ne_zero
       rcases v with _ | v
       · exact absurd rfl hv.ne_zero
-      replace h₁ : ⟪r, u⟫ = π₁ v := by simpa using h₁
-      replace h₂ : ⟪e y, π₂ v⟫ ∈ r := by simpa using h₂
-      obtain ⟨y', z, hyz, h⟩ := hr.mp h₂
+      replace h₁ : r = π₁ v := by simpa using h₁
+      replace h₂ : u = π₁ (π₂ v) := by simpa using h₂
+      replace h₃ : ⟪e y, π₂ (π₂ v)⟫ ∈ r := by simpa using h₃
+      obtain ⟨y', z, hyz, h⟩ := hr.mp h₃
       obtain ⟨h', h⟩ := pair_ext_iff.mp h
       use z
       and_intros
       · exact he h' ▸ hyz
-      · rw [← pair_unpair v, ← h₁, ← h]
+      · rw [h, h₁, h₂]
+        simp
     · rintro ⟨z, hyz, rfl⟩
-      exact ⟨hw z, Or.inr ⟨by simp, by simpa using hr.mpr ⟨y, z, hyz, rfl⟩⟩⟩
+      exact ⟨hw z, Or.inr ⟨by simp, by simp, by simpa using hr.mpr ⟨y, z, hyz, rfl⟩⟩⟩
   have key (B : ProvabilityLogic.Formula α) (hB : B.atoms ⊆ A.atoms) (y : M.World) :
-      Forces (⟪⟪r, u⟫, e y⟫ + 1) B ↔ y ⊩ B := by
+      Forces (⟪r, u, e y⟫ + 1) B ↔ y ⊩ B := by
     induction B generalizing y with
     | atom a =>
       have ha : a ∈ A.atoms := hB (by simp)
@@ -78,7 +79,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     | box B ih =>
       simp only [Forces, forces_box, hrel, ← ih hB]
       grind
-  use ⟪⟪r, u⟫, e x⟫ + 1
+  use ⟪r, u, e x⟫ + 1
   exact ⟨hw x, key A subset_rfl x⟩
 
 end FFL.FirstOrder.Arithmetic.CodedKripkeModel

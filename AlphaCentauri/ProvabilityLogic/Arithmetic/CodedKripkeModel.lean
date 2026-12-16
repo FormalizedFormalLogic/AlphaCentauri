@@ -70,15 +70,17 @@ lemma isAccessible_iff : IsAccessible x y ↔ IsWorld y ∧ (x ≠ 0 →
       ⟪π³₃ (x - 1), π³₃ (y - 1)⟫ ∈ π³₁ (x - 1)) := by
   constructor
   · intro h
-    exact ⟨h.isWorld, fun hx ↦ ⟨h.frame_eq hx, h.valuation_eq hx, h.index_mem hx⟩⟩
-  · rintro ⟨hy, h⟩
-    exact ⟨hy, fun hx ↦ (h hx).1, fun hx ↦ (h hx).2.1, fun hx ↦ (h hx).2.2⟩
+    grind [IsAccessible]
+  · intro h
+    constructor <;> grind
 
 @[simp]
 lemma isAccessible_zero_iff : IsAccessible 0 y ↔ IsWorld y := by simp [isAccessible_iff]
 
 @[simp]
-lemma not_isAccessible_zero : ¬IsAccessible x 0 := fun h ↦ h.ne_zero rfl
+lemma not_isAccessible_zero : ¬IsAccessible x 0 := by
+  intro h
+  exact h.ne_zero rfl
 
 lemma IsAccessible.lt (hx : x ≠ 0) (h : IsAccessible x y) : y < x := by
   obtain ⟨⟨hy, hs⟩, h₁, h₂, h₃⟩ := h

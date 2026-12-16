@@ -44,20 +44,26 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       obtain ⟨y, z, hyz, rfl, rfl⟩ := hr.mp h₁
       obtain ⟨y', z', hyz', h, rfl⟩ := hr.mp h₂
       apply hr.mpr
-      exact ⟨y, z', IsTrans.trans _ _ _ hyz (he h ▸ hyz'), rfl, rfl⟩
+      use y, z'
+      exact ⟨IsTrans.trans _ _ _ hyz (he h ▸ hyz'), rfl, rfl⟩
   have hrel (y : M.World) (z : ℕ) :
       IsAccessible (⟪r, v, e y⟫ + 1) z ↔ ∃ y', y ≺ y' ∧ z = ⟪r, v, e y'⟫ + 1 := by
-    rcases z with _ | z
-    · simp
-    · suffices (IsFrame (π₁ z) ∧ r = π₁ z ∧ v = π₁ (π₂ z) ∧
-          ∃ y₀ y', y₀ ≺ y' ∧ e y₀ = e y ∧ e y' = π₂ (π₂ z)) ↔ ∃ y', y ≺ y' ∧ z = ⟪r, v, e y'⟫ by
-        simpa [isAccessible_iff, IsWorld, hr]
+    constructor
+    · intro h
+      rcases z with _ | z
+      · simp at h
+      replace h₁ : r = π₁ z := by simpa using h.frame_eq (by simp)
+      replace h₂ : v = π₁ (π₂ z) := by simpa using h.valuation_eq (by simp)
+      have h₃ : ⟪e y, π₂ (π₂ z)⟫ ∈ r := by simpa using h.index_mem (by simp)
+      obtain ⟨y₀, y', hyy', h₀, h₄⟩ := hr.mp h₃
+      use y'
+      grind [pair_unpair₃, he.eq_iff]
+    · rintro ⟨y', hyy', rfl⟩
       constructor
-      · rintro ⟨-, h₁, h₂, y₀, y', hyy', h₀, h₃⟩
-        use y'
-        grind [pair_unpair₃, he.eq_iff]
-      · rintro ⟨y', hyy', rfl⟩
-        simpa [hs] using ⟨y, y', hyy', rfl, rfl⟩
+      · simpa [IsWorld] using hs
+      · simp
+      · simp
+      · simpa using hr.mpr ⟨y, y', hyy', rfl, rfl⟩
   have key (B : ProvabilityLogic.Formula α) (hB : B.atoms ⊆ A.atoms) (y : M.World) :
       Forces (⟪r, v, e y⟫ + 1) B ↔ y ⊩ B := by
     induction B generalizing y with

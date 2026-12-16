@@ -302,8 +302,11 @@ lemma exists_strictSigma1_matrix {n : ℕ} {φ : ArithmeticSemisentence n}
       use x + a + 1
       suffices ∃ y < x + a + 1, ∃ b < x + a + 1, ψ₀.val.Evalb (b :> y :> e) by
         simpa [Function.comp_def, Semiterm.val_comp_vecCons] using this
-      exact ⟨x, lt_of_le_of_lt le_self_add (lt_add_one _), a,
-        lt_of_le_of_lt le_add_self (lt_add_one _), ha⟩
+      use x
+      and_intros
+      · exact lt_of_le_of_lt le_self_add (lt_add_one _)
+      · use a
+        exact ⟨lt_of_le_of_lt le_add_self (lt_add_one _), ha⟩
   | all => simp at hΓ
   | pi => simp at hΓ
   | @sigma s n ψ h =>
@@ -316,8 +319,6 @@ lemma exists_strictSigma1_matrix {n : ℕ} {φ : ArithmeticSemisentence n}
       simpa using he
   | dummy_sigma => simp at hs
   | dummy_pi => simp at hΓ
-
-
 
 end Bounding.Hierarchy
 

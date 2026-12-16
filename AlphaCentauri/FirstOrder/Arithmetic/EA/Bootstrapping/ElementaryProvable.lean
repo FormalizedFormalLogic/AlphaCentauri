@@ -86,8 +86,12 @@ theorem ElementaryArithmetic.exists_elementaryProvableMatrix_iff_provable (V : T
   · rintro ⟨d, hd⟩
     obtain ⟨w, hw⟩ := (exists_elementaryProofMatrix_iff_proof T V d x).mpr hd
     use d + w + 1
-    exact (hθ _).mpr ⟨d, lt_of_le_of_lt le_self_add (lt_add_one _), w,
-      lt_of_le_of_lt le_add_self (lt_add_one _), hw⟩
+    apply (hθ _).mpr
+    use d
+    and_intros
+    · exact lt_of_le_of_lt le_self_add (lt_add_one _)
+    · use w
+      exact ⟨lt_of_le_of_lt le_add_self (lt_add_one _), hw⟩
 
 /-- `T.elementaryProvable` holds of `⌜σ⌝` in `ℕ` if and only if `T` proves `σ`. -/
 theorem models_elementaryProvable_iff {σ : ArithmeticSentence} :

@@ -22,6 +22,15 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 def IsFrameCode (r : V) : Prop :=
   ∀ p ∈ r, π₂ p < π₁ p ∧ ∀ q ∈ r, π₂ p = π₁ q → ⟪π₁ p, π₂ q⟫ ∈ r
 
+variable {r i j k : V}
+
+lemma IsFrameCode.lt (hr : IsFrameCode r) (h : ⟪i, j⟫ ∈ r) : j < i := by
+  simpa using (hr _ h).1
+
+lemma IsFrameCode.trans (hr : IsFrameCode r) (h₁ : ⟪i, j⟫ ∈ r) (h₂ : ⟪j, k⟫ ∈ r) :
+    ⟪i, k⟫ ∈ r := by
+  simpa using (hr _ h₁).2 _ h₂ (by simp)
+
 /-- A world other than the root is `⟪r, u, i⟫ + 1` for a frame code `r`, a valuation `u` holding
 the pairs `⟪i, a⟫` of an index and an atom forced there, and an index `i`. -/
 def IsWorld (w : V) : Prop := w ≠ 0 ∧ IsFrameCode (π³₁ (w - 1))
@@ -47,9 +56,12 @@ lemma Rel.ne_zero (h : Rel w v) : v ≠ 0 := h.isWorld.ne_zero
 
 lemma rel_iff : Rel w v ↔ IsWorld v ∧ (w ≠ 0 →
     π³₁ (w - 1) = π³₁ (v - 1) ∧ π³₂ (w - 1) = π³₂ (v - 1) ∧
-      ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)) :=
-  ⟨fun h ↦ ⟨h.isWorld, fun hw ↦ ⟨h.frame_eq hw, h.valuation_eq hw, h.index_mem hw⟩⟩,
-    fun h ↦ ⟨h.1, fun hw ↦ (h.2 hw).1, fun hw ↦ (h.2 hw).2.1, fun hw ↦ (h.2 hw).2.2⟩⟩
+      ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)) := by
+  constructor
+  · rintro ⟨hv, h₁, h₂, h₃⟩
+    exact ⟨hv, fun hw ↦ ⟨h₁ hw, h₂ hw, h₃ hw⟩⟩
+  · rintro ⟨hv, h⟩
+    exact ⟨hv, fun hw ↦ (h hw).1, fun hw ↦ (h hw).2.1, fun hw ↦ (h hw).2.2⟩
 
 @[simp]
 lemma rel_zero_iff : Rel 0 v ↔ IsWorld v := by simp [rel_iff]
@@ -63,8 +75,7 @@ lemma Rel.lt (hw : w ≠ 0) (h : Rel w v) : v < w := by
   obtain ⟨⟨hv, hs⟩, h₁, h₂, h₃⟩ := h
   have e₁ := h₁ hw
   have e₂ := h₂ hw
-  have hyx := (hs _ (e₁ ▸ h₃ hw)).1
-  rw [pi₁_pair, pi₂_pair] at hyx
+  have hyx := (hs.lt (e₁ ▸ h₃ hw))
   have : v - 1 < w - 1 := by
     rw [← pair_unpair₃ (v - 1), ← pair_unpair₃ (w - 1), e₁, e₂]
     exact pair_lt_pair_right _ (pair_lt_pair_right _ hyx)
@@ -78,16 +89,16 @@ lemma Rel.irrefl : ¬Rel w w := by
   · exact (h.lt hw).false
 
 lemma Rel.trans (h₁ : Rel w v) (h₂ : Rel v u) : Rel w u := by
-  rcases eq_or_ne w 0 with rfl | hw
-  · simpa using h₂.isWorld
-  obtain ⟨⟨hv, hs⟩, e₁, e₁', hwv⟩ := h₁
-  refine ⟨h₂.isWorld, fun _ ↦ (e₁ hw).trans (h₂.frame_eq hv), fun _ ↦ (e₁' hw).trans
-    (h₂.valuation_eq hv), fun _ ↦ ?_⟩
-  have hvu := h₂.index_mem hv
-  have hwv' := hwv hw
-  rw [e₁ hw] at hwv' ⊢
-  have h := (hs _ hwv').2 _ hvu (by rw [pi₂_pair, pi₁_pair])
-  rwa [pi₁_pair, pi₂_pair] at h
+  constructor
+  · exact h₂.isWorld
+  · intro hw
+    rw [h₁.frame_eq hw, h₂.frame_eq h₁.ne_zero]
+  · intro hw
+    rw [h₁.valuation_eq hw, h₂.valuation_eq h₁.ne_zero]
+  · intro hw
+    have h := h₁.index_mem hw
+    rw [h₁.frame_eq hw] at h ⊢
+    exact h₁.isWorld.2.trans h (h₂.index_mem h₁.ne_zero)
 
 end
 

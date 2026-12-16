@@ -50,13 +50,13 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
   have hrel (y : M.World) (v : ℕ) :
       Rel (⟪r, u, e y⟫ + 1) v ↔ ∃ z, y ≺ z ∧ v = ⟪r, u, e z⟫ + 1 := by
     constructor
-    · rintro ⟨hv, h | ⟨h₁, h₂, h₃⟩⟩
-      · exact absurd h (hw y).ne_zero
+    · intro h
       rcases v with _ | v
-      · exact absurd rfl hv.ne_zero
-      replace h₁ : r = π₁ v := by simpa using h₁
-      replace h₂ : u = π₁ (π₂ v) := by simpa using h₂
-      replace h₃ : ⟪e y, π₂ (π₂ v)⟫ ∈ r := by simpa using h₃
+      · exact absurd rfl h.ne_zero
+      have hy := (hw y).ne_zero
+      replace h₁ : r = π₁ v := by simpa using h.frame_eq hy
+      replace h₂ : u = π₁ (π₂ v) := by simpa using h.valuation_eq hy
+      replace h₃ : ⟪e y, π₂ (π₂ v)⟫ ∈ r := by simpa using h.index_mem hy
       obtain ⟨y', z, hyz, h⟩ := hr.mp h₃
       obtain ⟨h', h⟩ := pair_ext_iff.mp h
       use z
@@ -64,7 +64,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       · exact he h' ▸ hyz
       · rw [h, h₁, h₂, pair_unpair₃]
     · rintro ⟨z, hyz, rfl⟩
-      exact ⟨hw z, Or.inr ⟨by simp, by simp, by simpa using hr.mpr ⟨y, z, hyz, rfl⟩⟩⟩
+      exact ⟨hw z, by simp, by simp, by simpa using hr.mpr ⟨y, z, hyz, rfl⟩⟩
   have key (B : ProvabilityLogic.Formula α) (hB : B.atoms ⊆ A.atoms) (y : M.World) :
       Forces (⟪r, u, e y⟫ + 1) B ↔ y ⊩ B := by
     induction B generalizing y with

@@ -53,7 +53,8 @@ lemma exists_elementaryProofMatrix_iff_proof (V : Type) [ORingStructure V] [V↓
   have := locallyDelta0Axioms T (V := V)
   have : (Bootstrapping.proof T).val.Evalb ![d, x] ↔
       ∃ w, (elementaryProofMatrix T).val.Evalb (w :> ![d, x]) :=
-    (exists_strictSigma1_matrix_of_properOn _ (proof_properOn T)).choose_spec V ![d, x]
+    ((exists_strictSigma1_matrix_of_properOn _ (proof_properOn T)).choose_spec.choose_spec V
+      ![d, x]).1
   simpa using this.symm
 
 end Theory

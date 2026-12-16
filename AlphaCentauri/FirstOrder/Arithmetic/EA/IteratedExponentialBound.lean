@@ -317,12 +317,15 @@ theorem exists_not_evalb_of_models_ElementaryArithmetic_union_BSigma1
   simp at hy
 
 open scoped EA in
-/-- A `𝚫ᴬ₁` formula `φ(x⃗)` proper in every model of `𝗘𝗔` is equivalent in every model of `𝗘𝗔` to
-`∃ w, φ₀(w, x⃗)` for a bounded `φ₀`. -/
+/-- A `𝚫ᴬ₁` formula `φ(x⃗)` proper in every model of `𝗘𝗔` has a bounded matrix `φ₀` and a height `m`
+such that, in every model of `𝗘𝗔`, `φ(x⃗)` holds if and only if `φ₀(w, x⃗)` holds for some `w`, and
+then for some `w` below the `m`-th iterate of `x ↦ 2 ^ x` at any bound `u` of `x⃗`. -/
 theorem exists_strictSigma1_matrix_of_properOn {k : ℕ} (φ : 𝚫ᴬ₁.Semisentence k)
     (hφ : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], φ.ProperOn V) :
-    ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (k + 1), ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
-      (v : Fin k → V), φ.val.Evalb v ↔ ∃ w, φ₀.val.Evalb (w :> v) := by
+    ∃ (φ₀ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (m : ℕ), ∀ (V : Type) [ORingStructure V]
+      [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] (v : Fin k → V), (φ.val.Evalb v ↔ ∃ w, φ₀.val.Evalb (w :> v)) ∧
+        ∀ u z : V, (∀ i, v i ≤ u) → IteratedExponential m u z →
+          (φ.val.Evalb v ↔ ∃ w < z, φ₀.val.Evalb (w :> v)) := by
   obtain ⟨σ₀, hσM, hσC⟩ := φ.sigma.sigma_prop.exists_strictSigma1_matrix
   obtain ⟨ν₀, hνM, hνC⟩ :=
     (show ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (∼φ.pi.val) by simp).exists_strictSigma1_matrix
@@ -343,18 +346,30 @@ theorem exists_strictSigma1_matrix_of_properOn {k : ℕ} (φ : 𝚫ᴬ₁.Semise
     simpa [models_iff] using key
   obtain ⟨m, hm⟩ :=
     exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_BSigma1 H hH
-  use σ₀
+  use σ₀, m
   intro V _ _ v
-  constructor
-  · intro h
-    obtain ⟨y, -, hy⟩ := hm V v (∑ i, v i) (Exp.exp^[m] (∑ i, v i))
-      (fun i ↦ Finset.single_le_sum (fun j _ ↦ by simp) (by simp))
-      (EA.iteratedExponential_iterate _ _)
-    rcases (show _ ∨ _ by simpa [H] using hy) with hy | hy
-    · use y
-    · have : ¬φ.val.Evalb v := by simpa [(hφ V).iff'] using hνM V y v hy
-      contradiction
-  · rintro ⟨w, hw⟩
+  have hσ (w : V) (hw : σ₀.val.Evalb (w :> v)) : φ.val.Evalb v := by
     simpa [Bounding.HierarchySymbol.Semiformula.val_sigma] using hσM V w v hw
+  have hbound (u z : V) (hu : ∀ i, v i ≤ u) (hz : IteratedExponential m u z) :
+      φ.val.Evalb v ↔ ∃ w < z, σ₀.val.Evalb (w :> v) := by
+    constructor
+    · intro h
+      obtain ⟨y, hyz, hy⟩ := hm V v u z hu hz
+      rcases (show _ ∨ _ by simpa [H] using hy) with hy | hy
+      · use y
+      · have : ¬φ.val.Evalb v := by simpa [(hφ V).iff'] using hνM V y v hy
+        contradiction
+    · rintro ⟨w, -, hw⟩
+      exact hσ w hw
+  constructor
+  · constructor
+    · intro h
+      obtain ⟨w, -, hw⟩ := (hbound (∑ i, v i) (Exp.exp^[m] (∑ i, v i))
+        (fun i ↦ Finset.single_le_sum (fun j _ ↦ by simp) (by simp))
+        (EA.iteratedExponential_iterate _ _)).mp h
+      use w
+    · rintro ⟨w, hw⟩
+      exact hσ w hw
+  · exact hbound
 
 end FFL.FirstOrder.Arithmetic

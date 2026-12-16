@@ -20,10 +20,10 @@ variable {α : Type u} [Encodable α]
 
 /-- Forcing at the world coded by `w` in the coded Kripke model. -/
 def Forces (w : ℕ) : ProvabilityLogic.Formula α → Prop
-  | .atom a  => Valuation w (Encodable.encode a)
+  | .atom a  => IsTrue w (Encodable.encode a)
   | .falsum  => False
   | .imp A B => Forces w A → Forces w B
-  | .box A   => ∀ v, Rel w v → Forces v A
+  | .box A   => ∀ v, IsAccessible w v → Forces v A
 
 lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFiniteGL] (x : M.World)
     (A : ProvabilityLogic.Formula α) : ∃ w, IsWorld w ∧ (Forces w A ↔ x ⊩ A) := by
@@ -51,7 +51,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       exact ⟨IsTrans.trans _ _ _ hyz (he h ▸ hzw), rfl⟩
   have hw (y : M.World) : IsWorld (⟪r, u, e y⟫ + 1) := by simpa [IsWorld] using hs
   have hrel (y : M.World) (v : ℕ) :
-      Rel (⟪r, u, e y⟫ + 1) v ↔ ∃ z, y ≺ z ∧ v = ⟪r, u, e z⟫ + 1 := by
+      IsAccessible (⟪r, u, e y⟫ + 1) v ↔ ∃ z, y ≺ z ∧ v = ⟪r, u, e z⟫ + 1 := by
     constructor
     · intro h
       rcases v with _ | v
@@ -73,7 +73,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     induction B generalizing y with
     | atom a =>
       have ha : a ∈ A.atoms := hB (by simp)
-      simp [Forces, Valuation, u, he.eq_iff, Encodable.encode_injective.eq_iff, ha]
+      simp [Forces, IsTrue, u, he.eq_iff, Encodable.encode_injective.eq_iff, ha]
     | falsum => simp [Forces]
     | imp B C ihB ihC =>
       simp only [Formula.atoms_imp, Finset.union_subset_iff] at hB
@@ -125,7 +125,8 @@ lemma uniform_mainlemma {A : Formula α} {w : ℕ} (hw : w ≠ 0) :
       exact C_trans (provable_uniformSolovay_imp_box_succDef T hw) <|
         WeakerThan.pbl (T.standardProvability.mono H)
     · intro h
-      obtain ⟨v, hv, hA⟩ : ∃ v, CodedKripkeModel.Rel w v ∧ ¬CodedKripkeModel.Forces v A := by
+      obtain ⟨v, hv, hA⟩ :
+          ∃ v, CodedKripkeModel.IsAccessible w v ∧ ¬CodedKripkeModel.Forces v A := by
         simpa [CodedKripkeModel.Forces] using h
       have H : T ⊢ uniformRealization T T A 🡒 ∼T.uniformSolovay/[↑v] :=
         CN_of_CN_right <| (ihA hv.ne_zero).2 hA

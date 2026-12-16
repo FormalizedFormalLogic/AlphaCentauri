@@ -46,14 +46,14 @@ def IsWorld (w : V) : Prop := w ≠ 0 ∧ IsFrame (π³₁ (w - 1))
 
 /-- The root `0` sees every world, and `⟪r, u, i⟫ + 1` sees `⟪r, u, j⟫ + 1` when `⟪i, j⟫` is an
 edge of `r`. -/
-structure Rel (w v : V) : Prop where
+structure IsAccessible (w v : V) : Prop where
   isWorld : IsWorld v
   frame_eq : w ≠ 0 → π³₁ (w - 1) = π³₁ (v - 1)
   valuation_eq : w ≠ 0 → π³₂ (w - 1) = π³₂ (v - 1)
   index_mem : w ≠ 0 → ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)
 
 /-- The atom `a` holds at the world `⟪r, u, i⟫ + 1` when `⟪i, a⟫ ∈ u`. -/
-def Valuation (w a : V) : Prop := w ≠ 0 ∧ ⟪π³₃ (w - 1), a⟫ ∈ π³₂ (w - 1)
+def IsTrue (w a : V) : Prop := w ≠ 0 ∧ ⟪π³₃ (w - 1), a⟫ ∈ π³₂ (w - 1)
 
 section
 
@@ -61,9 +61,9 @@ variable {w v u : V}
 
 lemma IsWorld.ne_zero (h : IsWorld w) : w ≠ 0 := h.1
 
-lemma Rel.ne_zero (h : Rel w v) : v ≠ 0 := h.isWorld.ne_zero
+lemma IsAccessible.ne_zero (h : IsAccessible w v) : v ≠ 0 := h.isWorld.ne_zero
 
-lemma rel_iff : Rel w v ↔ IsWorld v ∧ (w ≠ 0 →
+lemma isAccessible_iff : IsAccessible w v ↔ IsWorld v ∧ (w ≠ 0 →
     π³₁ (w - 1) = π³₁ (v - 1) ∧ π³₂ (w - 1) = π³₂ (v - 1) ∧
       ⟪π³₃ (w - 1), π³₃ (v - 1)⟫ ∈ π³₁ (w - 1)) := by
   constructor
@@ -73,14 +73,14 @@ lemma rel_iff : Rel w v ↔ IsWorld v ∧ (w ≠ 0 →
     exact ⟨hv, fun hw ↦ (h hw).1, fun hw ↦ (h hw).2.1, fun hw ↦ (h hw).2.2⟩
 
 @[simp]
-lemma rel_zero_iff : Rel 0 v ↔ IsWorld v := by simp [rel_iff]
+lemma isAccessible_zero_iff : IsAccessible 0 v ↔ IsWorld v := by simp [isAccessible_iff]
 
 @[simp]
-lemma not_rel_zero : ¬Rel w 0 := by
+lemma not_isAccessible_zero : ¬IsAccessible w 0 := by
   intro h
   exact h.ne_zero rfl
 
-lemma Rel.lt (hw : w ≠ 0) (h : Rel w v) : v < w := by
+lemma IsAccessible.lt (hw : w ≠ 0) (h : IsAccessible w v) : v < w := by
   obtain ⟨⟨hv, hs⟩, h₁, h₂, h₃⟩ := h
   have e₁ := h₁ hw
   have e₂ := h₂ hw
@@ -91,13 +91,13 @@ lemma Rel.lt (hw : w ≠ 0) (h : Rel w v) : v < w := by
   have h := (Arithmetic.tsub_lt_iff_left (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hv))).mp this
   rwa [tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hw))] at h
 
-lemma Rel.irrefl : ¬Rel w w := by
+lemma IsAccessible.irrefl : ¬IsAccessible w w := by
   intro h
   rcases eq_or_ne w 0 with rfl | hw
   · simp at h
   · exact (h.lt hw).false
 
-lemma Rel.trans (h₁ : Rel w v) (h₂ : Rel v u) : Rel w u := by
+lemma IsAccessible.trans (h₁ : IsAccessible w v) (h₂ : IsAccessible v u) : IsAccessible w u := by
   constructor
   · exact h₂.isWorld
   · intro hw
@@ -126,31 +126,32 @@ def isWorldDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
 instance isWorld_defined : 𝚺ᴬ₀-Predicate[V] IsWorld via isWorldDef := .mk fun v ↦ by
   simp [isWorldDef, IsWorld]
 
-def relDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
+def isAccessibleDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “w v. !isWorldDef v ∧ (w ≠ 0 → ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ v' <⁺ v, !subDef v' v 1 ∧
     ∃ r <⁺ w', !pi₁Def r w' ∧ !pi₁Def r v' ∧ ∃ w'' <⁺ w', !pi₂Def w'' w' ∧
     ∃ v'' <⁺ v', !pi₂Def v'' v' ∧ ∃ u <⁺ w'', !pi₁Def u w'' ∧ !pi₁Def u v'' ∧
     ∃ x <⁺ w'', !pi₂Def x w'' ∧ ∃ y <⁺ v'', !pi₂Def y v'' ∧ x ∼[r] y)”
 
-instance rel_defined : 𝚺ᴬ₀-Relation[V] Rel via relDef := .mk fun v ↦ by
-  simp [relDef, rel_iff]
+instance isAccessible_defined : 𝚺ᴬ₀-Relation[V] IsAccessible via isAccessibleDef := .mk fun v ↦ by
+  simp [isAccessibleDef, isAccessible_iff]
 
 @[simp, definability]
-instance rel_definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) : ℌ-Relation[V] Rel :=
-  rel_defined.to_definable₀
+instance isAccessible_definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Relation[V] IsAccessible :=
+  isAccessible_defined.to_definable₀
 
-def valuationDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
+def isTrueDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “w a. w ≠ 0 ∧ ∃ w' <⁺ w, !subDef w' w 1 ∧ ∃ w'' <⁺ w', !pi₂Def w'' w' ∧
     ∃ u <⁺ w'', !pi₁Def u w'' ∧ ∃ x <⁺ w'', !pi₂Def x w'' ∧ x ∼[u] a”
 
-instance valuation_defined : 𝚺ᴬ₀-Relation[V] Valuation via valuationDef := .mk fun v ↦ by
-  simp [valuationDef, Valuation]
+instance isTrue_defined : 𝚺ᴬ₀-Relation[V] IsTrue via isTrueDef := .mk fun v ↦ by
+  simp [isTrueDef, IsTrue]
 
-lemma rel_absolute {w v : ℕ} : Rel w v ↔ Rel (w : V) (v : V) := by
-  simpa using Defined.sigmaZero_absolute V rel_defined rel_defined ![w, v]
+lemma isAccessible_absolute {w v : ℕ} : IsAccessible w v ↔ IsAccessible (w : V) (v : V) := by
+  simpa using Defined.sigmaZero_absolute V isAccessible_defined isAccessible_defined ![w, v]
 
-lemma valuation_absolute {w a : ℕ} : Valuation w a ↔ Valuation (w : V) (a : V) := by
-  simpa using Defined.sigmaZero_absolute V valuation_defined valuation_defined ![w, a]
+lemma isTrue_absolute {w a : ℕ} : IsTrue w a ↔ IsTrue (w : V) (a : V) := by
+  simpa using Defined.sigmaZero_absolute V isTrue_defined isTrue_defined ![w, a]
 
 end definability
 

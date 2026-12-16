@@ -29,7 +29,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 /-- At time `n = ⟪q, v⟫`, the walker at `w` moves to `v` when `v` is a successor of `w` and `q`
 is a proof of the negation of the formula coded by `c` at `v`. -/
 def Moves (c n w : V) : Prop :=
-  Proof T (π₁ n) (neg ℒₒᵣ (substNumeral c (π₂ n))) ∧ Rel w (π₂ n)
+  Proof T (π₁ n) (neg ℒₒᵣ (substNumeral c (π₂ n))) ∧ IsAccessible w (π₂ n)
 
 open Classical in
 /-- The position after time `n` of the walker at `w`. -/
@@ -37,9 +37,9 @@ noncomputable def next (c n w : V) : V := if Moves T c n w then π₂ n else w
 
 noncomputable def movesDef : 𝚫ᴬ₁.Semisentence 3 := .mkDelta
   (.mkSigma “c n w. ∃ q <⁺ n, !pi₁Def q n ∧ ∃ v <⁺ n, !pi₂Def v n ∧
-    !relDef w v ∧ ∃ s, !ssnum s c v ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(proof T).sigma q φ”)
+    !isAccessibleDef w v ∧ ∃ s, !ssnum s c v ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(proof T).sigma q φ”)
   (.mkPi “c n w. ∃ q <⁺ n, !pi₁Def q n ∧ ∃ v <⁺ n, !pi₂Def v n ∧
-    !relDef w v ∧ ∀ s, !ssnum s c v → ∀ φ, !(negGraph ℒₒᵣ) φ s → !(proof T).pi q φ”)
+    !isAccessibleDef w v ∧ ∀ s, !ssnum s c v → ∀ φ, !(negGraph ℒₒᵣ) φ s → !(proof T).pi q φ”)
 
 instance moves_defined : 𝚫ᴬ₁-Relation₃[V] Moves T via movesDef T := .mk
   ⟨by intro v; simp [movesDef], by intro v; simp [movesDef, Moves, and_comm]⟩
@@ -108,11 +108,11 @@ section walk
 
 variable {c n m x y v w : V}
 
-lemma walk_eq_or_rel_of_le (h : n ≤ m) :
-    walk T c m = walk T c n ∨ Rel (walk T c n) (walk T c m) := by
+lemma walk_eq_or_isAccessible_of_le (h : n ≤ m) :
+    walk T c m = walk T c n ∨ IsAccessible (walk T c n) (walk T c m) := by
   revert h
   apply ISigma1.succ_induction 𝚺 (P := fun m ↦ n ≤ m →
-    walk T c m = walk T c n ∨ Rel (walk T c n) (walk T c m)) (by definability) _ _ m
+    walk T c m = walk T c n ∨ IsAccessible (walk T c n) (walk T c m)) (by definability) _ _ m
   · intro h
     simp [nonpos_iff_eq_zero.mp h]
   · intro m IH h
@@ -155,7 +155,7 @@ lemma IsLimit.provable (hx : IsLimit T c x) (h : x ≠ 0) :
   rw [← hn n le_rfl] at h ⊢
   exact provable_of_walk_ne_zero T h
 
-lemma IsLimit.not_provable (hx : IsLimit T c x) (hv : Rel x v) :
+lemma IsLimit.not_provable (hx : IsLimit T c x) (hv : IsAccessible x v) :
     ¬Provable T (neg ℒₒᵣ (substNumeral c v)) := by
   intro h
   obtain ⟨N, hN⟩ := hx
@@ -176,17 +176,17 @@ lemma exists_isLimit (c : V) : ∃ x, IsLimit T c x := by
     (P := fun y ↦ y ≠ 0 ∧ ∃ m, walk T c m = y) (by definability) (x := walk T c m) ⟨hm, m, rfl⟩
   use y, k
   intro j hj
-  rcases walk_eq_or_rel_of_le T (c := c) hj with h | h
+  rcases walk_eq_or_isAccessible_of_le T (c := c) hj with h | h
   · rw [h, hk]
   · exfalso
     rw [hk] at h
     exact hmin _ (h.lt hy) ⟨h.ne_zero, j, rfl⟩
 
-lemma isLimit_or_exists_rel_isLimit (h : walk T c n = w) :
-    IsLimit T c w ∨ ∃ v, Rel w v ∧ IsLimit T c v := by
+lemma isLimit_or_exists_isAccessible_isLimit (h : walk T c n = w) :
+    IsLimit T c w ∨ ∃ v, IsAccessible w v ∧ IsLimit T c v := by
   obtain ⟨u, N, hN⟩ := exists_isLimit T c
   have hM := hN (max n N) (le_max_right _ _)
-  rcases walk_eq_or_rel_of_le T (c := c) (le_max_left n N) with e | e
+  rcases walk_eq_or_isAccessible_of_le T (c := c) (le_max_left n N) with e | e
   · left
     use N
     intro j hj
@@ -224,17 +224,17 @@ end model
 
 /-- `(atomDef T)/[↑a]` says that the walker stays at a world forcing the atom `a`. -/
 noncomputable def atomDef : ArithmeticSemisentence 1 :=
-  “a. ∃ w, !valuationDef w a ∧ !(T.uniformSolovay) w”
+  “a. ∃ w, !isTrueDef w a ∧ !(T.uniformSolovay) w”
 
 /-- `(succDef T)/[↑w]` says that the walker stays at a successor of `w`. -/
 noncomputable def succDef : ArithmeticSemisentence 1 :=
-  “x. ∃ v, !relDef x v ∧ !(T.uniformSolovay) v”
+  “x. ∃ v, !isAccessibleDef x v ∧ !(T.uniformSolovay) v”
 
 section
 
 variable {w v a : ℕ}
 
-lemma provable_uniformSolovay_imp_atomDef [𝗜𝚺₁ ⪯ T] (h : Valuation w a) :
+lemma provable_uniformSolovay_imp_atomDef [𝗜𝚺₁ ⪯ T] (h : IsTrue w a) :
     T ⊢ T.uniformSolovay/[↑w] 🡒 (atomDef T)/[↑a] := by
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
@@ -242,11 +242,11 @@ lemma provable_uniformSolovay_imp_atomDef [𝗜𝚺₁ ⪯ T] (h : Valuation w a
   suffices IsLimit T (⌜T.uniformSolovay⌝ : V) w → V ⊧/![a] (atomDef T) by
     simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
   intro hw
-  suffices ∃ x, Valuation x (a : V) ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
+  suffices ∃ x, IsTrue x (a : V) ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
   use w
-  exact ⟨valuation_absolute.mp h, hw⟩
+  exact ⟨isTrue_absolute.mp h, hw⟩
 
-lemma provable_uniformSolovay_imp_not_atomDef [𝗜𝚺₁ ⪯ T] (h : ¬Valuation w a) :
+lemma provable_uniformSolovay_imp_not_atomDef [𝗜𝚺₁ ⪯ T] (h : ¬IsTrue w a) :
     T ⊢ T.uniformSolovay/[↑w] 🡒 ∼(atomDef T)/[↑a] := by
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
@@ -254,12 +254,12 @@ lemma provable_uniformSolovay_imp_not_atomDef [𝗜𝚺₁ ⪯ T] (h : ¬Valuati
   suffices IsLimit T (⌜T.uniformSolovay⌝ : V) w → ¬V ⊧/![a] (atomDef T) by
     simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
   intro hw
-  suffices ∀ x, Valuation x (a : V) → ¬IsLimit T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
+  suffices ∀ x, IsTrue x (a : V) → ¬IsLimit T (⌜T.uniformSolovay⌝ : V) x by simpa [atomDef]
   intro x hx hl
-  exact h <| valuation_absolute.mpr <| IsLimit.unique T hl hw ▸ hx
+  exact h <| isTrue_absolute.mpr <| IsLimit.unique T hl hw ▸ hx
 
 /-- Solovay condition `SC2`. -/
-lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : Rel w v) :
+lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : IsAccessible w v) :
     T ⊢ T.uniformSolovay/[↑w] 🡒 ∼T.standardProvability (∼T.uniformSolovay/[↑v]) := by
   apply WeakerThan.pbl (𝓢 := 𝗜𝚺₁)
   apply complete
@@ -269,7 +269,7 @@ lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : Rel w v) :
     simpa [models_iff, standardProvability_def, numeral_eq_natCast]
   intro hw
   rw [quote_neg_uniformSolovay]
-  exact IsLimit.not_provable T hw (rel_absolute.mp h)
+  exact IsLimit.not_provable T hw (isAccessible_absolute.mp h)
 
 lemma provable_walk_imp_uniformSolovay_or_succDef :
     𝗜𝚺₁ ⊢ (“∃ n, !(walkDef T) ↑w ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) 🡒
@@ -280,7 +280,7 @@ lemma provable_walk_imp_uniformSolovay_or_succDef :
       IsLimit T (⌜T.uniformSolovay⌝ : V) w ∨ V ⊧/![w] (succDef T) by
     simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast, eq_comm]
   rintro ⟨n, hn⟩
-  simpa [succDef] using isLimit_or_exists_rel_isLimit T hn
+  simpa [succDef] using isLimit_or_exists_isAccessible_isLimit T hn
 
 /-- Solovay condition `SC3`. -/
 lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) :
@@ -313,20 +313,20 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) 
     (of_A_of_N ((by simpa [typed_quote_rew_subst] using! h₁) ⨀ h₂) h₃)
 
 lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : w ≠ 0) {φ : ArithmeticSentence}
-    (H : ∀ v, Rel w v → T ⊢ T.uniformSolovay/[↑v] 🡒 φ) : T ⊢ (succDef T)/[↑w] 🡒 φ := by
+    (H : ∀ v, IsAccessible w v → T ⊢ T.uniformSolovay/[↑v] 🡒 φ) : T ⊢ (succDef T)/[↑w] 🡒 φ := by
   classical
-  let F := (Finset.range w).filter (Rel w ·)
+  let F := (Finset.range w).filter (IsAccessible w ·)
   have h₁ : 𝗜𝚺₁ ⊢ (succDef T)/[↑w] 🡒 ⩖ v ∈ F, T.uniformSolovay/[↑v] := by
     apply complete
     intro (V : Type) _ _
     suffices V ⊧/![w] (succDef T) → ∃ v ∈ F, IsLimit T (⌜T.uniformSolovay⌝ : V) v by
       simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
-    suffices (∃ x, Rel (w : V) x ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) x) →
+    suffices (∃ x, IsAccessible (w : V) x ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) x) →
         ∃ v ∈ F, IsLimit T (⌜T.uniformSolovay⌝ : V) v by
       simpa [succDef]
     rintro ⟨x, hx, hl⟩
     obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat (hx.lt (by simpa using h))
-    have : Rel w k := rel_absolute.mpr hx
+    have : IsAccessible w k := isAccessible_absolute.mpr hx
     use k
     simp [F, this, this.lt h, hl]
   apply C_trans (WeakerThan.pbl h₁)
@@ -348,15 +348,16 @@ lemma isLimit_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : IsLimit T (
       simpa [models_iff, eq_comm]
     use n
     exact hn n (Or.inl rfl)
-  have h₃ : 𝗜𝚺₁ ⊢ (succDef T)/[↑x] 🡒 (“∃ v, !relDef ↑x v ∧
+  have h₃ : 𝗜𝚺₁ ⊢ (succDef T)/[↑x] 🡒 (“∃ v, !isAccessibleDef ↑x v ∧
       ∃ s, !ssnum s ↑(⌜T.uniformSolovay⌝ : ℕ) v ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(provable T) φ” :
         ArithmeticSentence) := by
     apply complete
     intro (V : Type) _ _
-    suffices V ⊧/![x] (succDef T) → ∃ v, Rel (x : V) v ∧
+    suffices V ⊧/![x] (succDef T) → ∃ v, IsAccessible (x : V) v ∧
         Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) v)) by
       simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast]
-    suffices (∃ v, Rel (x : V) v ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) v) → ∃ v, Rel (x : V) v ∧
+    suffices (∃ v, IsAccessible (x : V) v ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) v) →
+        ∃ v, IsAccessible (x : V) v ∧
         Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) v)) by
       simpa [succDef]
     rintro ⟨v, hv, hl⟩
@@ -365,7 +366,7 @@ lemma isLimit_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : IsLimit T (
   have h₄ := WeakerThan.pbl h₃ ⨀
     of_A_of_N (WeakerThan.pbl (provable_walk_imp_uniformSolovay_or_succDef T) ⨀ h₂) h₁
   obtain ⟨v, hv, hp⟩ :
-      ∃ v, Rel x v ∧ Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : ℕ) v)) := by
+      ∃ v, IsAccessible x v ∧ Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : ℕ) v)) := by
     simpa [models_iff] using T.soundOnHierarchy 𝚺 1 h₄ (by simp)
   exact absurd hp (IsLimit.not_provable T hx hv)
 
@@ -374,7 +375,7 @@ lemma unprovable_neg_uniformSolovay [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺
   intro hw
   have := provable_iff_provable.mpr hw
   rw [quote_neg_uniformSolovay] at this
-  exact IsLimit.not_provable T (isLimit_root T) (rel_zero_iff.mpr h) (by simpa using this)
+  exact IsLimit.not_provable T (isLimit_root T) (isAccessible_zero_iff.mpr h) (by simpa using this)
 
 end
 

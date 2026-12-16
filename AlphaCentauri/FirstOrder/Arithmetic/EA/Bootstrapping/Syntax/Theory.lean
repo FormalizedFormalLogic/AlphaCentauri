@@ -110,29 +110,34 @@ section
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
 
-lemma axiomsDef_properOn : (axiomsDef T).ProperOn V := by
-  intro e
-  suffices (∃ b, IteratedExponential (height T) (e 0) b ∧ (ax T).val.Evalb ![e 0, b]) ↔
-      ∀ b, IteratedExponential (height T) (e 0) b → (ax T).val.Evalb ![e 0, b] by
-    simpa [axiomsDef, (IteratedExponential.defined _).iff]
+private lemma exists_iteratedExponential_iff (P : V → Prop) (x : V) (k : ℕ) :
+    (∃ b, IteratedExponential k x b ∧ P b) ↔ P (Exp.exp^[k] x) := by
   constructor
-  · rintro ⟨b, hb, h⟩ b' hb'
-    obtain rfl := hb.uniq hb'
+  · rintro ⟨b, hb, h⟩
+    obtain rfl := hb.uniq (EA.iteratedExponential_iterate x k)
     exact h
   · intro h
-    exact ⟨_, EA.iteratedExponential_iterate _ _, h _ (EA.iteratedExponential_iterate _ _)⟩
+    exact ⟨_, EA.iteratedExponential_iterate x k, h⟩
+
+private lemma forall_iteratedExponential_iff (P : V → Prop) (x : V) (k : ℕ) :
+    (∀ b, IteratedExponential k x b → P b) ↔ P (Exp.exp^[k] x) := by
+  constructor
+  · intro h
+    exact h _ (EA.iteratedExponential_iterate x k)
+  · intro h b hb
+    obtain rfl := hb.uniq (EA.iteratedExponential_iterate x k)
+    exact h
 
 lemma models_axiomsDef_iff (x : V) :
     V ⊧/![x] (axiomsDef T).val ↔ (ax T).val.Evalb ![x, Exp.exp^[height T] x] := by
-  suffices (∃ b, IteratedExponential (height T) x b ∧ (ax T).val.Evalb ![x, b]) ↔
-      (ax T).val.Evalb ![x, Exp.exp^[height T] x] by
-    simpa [axiomsDef, (IteratedExponential.defined _).iff]
-  constructor
-  · rintro ⟨b, hb, h⟩
-    obtain rfl := hb.uniq (EA.iteratedExponential_iterate x _)
-    exact h
-  · intro h
-    exact ⟨_, EA.iteratedExponential_iterate x _, h⟩
+  simpa [axiomsDef, (IteratedExponential.defined _).iff] using
+    exists_iteratedExponential_iff (fun b ↦ (ax T).val.Evalb ![x, b]) x (height T)
+
+lemma axiomsDef_properOn : (axiomsDef T).ProperOn V := by
+  intro e
+  simp [axiomsDef, (IteratedExponential.defined _).iff,
+    exists_iteratedExponential_iff (fun b ↦ (ax T).val.Evalb ![e 0, b]),
+    forall_iteratedExponential_iff (fun b ↦ (ax T).val.Evalb ![e 0, b])]
 
 end
 

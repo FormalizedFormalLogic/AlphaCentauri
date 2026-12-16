@@ -31,6 +31,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.D3
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.ElementaryProvable
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.PeanoMinus
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Provable
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formula.Basic

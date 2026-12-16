@@ -20,13 +20,13 @@ variable {α : Type u} [Encodable α]
 
 /-- Forcing at the world coded by `w` in the coded Kripke model. -/
 def Forces (w : ℕ) : ProvabilityLogic.Formula α → Prop
-  | .atom a  => ForcesAtom w (Encodable.encode a)
+  | .atom a  => Val w (Encodable.encode a)
   | .falsum  => False
   | .imp A B => Forces w A → Forces w B
   | .box A   => ∀ v, Rel w v → Forces v A
 
 lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFiniteGL] (x : M.World)
-    (A : ProvabilityLogic.Formula α) : ∃ w, IsWorld w ∧ (Forces w A ↔ x ⊩ A) := by
+    (A : ProvabilityLogic.Formula α) : ∃ w, World w ∧ (Forces w A ↔ x ⊩ A) := by
   classical
   obtain ⟨e, he, hlt⟩ := M.exists_injective_lt_of_rel
   have : Fintype M.World := Fintype.ofFinite _
@@ -35,7 +35,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
   let u : ℕ := (({p | p.1 ⊩ #p.2} : Finset (M.World × A.atoms)).image
     fun p ↦ ⟪e p.1, Encodable.encode p.2.1⟫).arithmetize
   have hr {p : ℕ} : p ∈ r ↔ ∃ y z, y ≺ z ∧ ⟪e y, e z⟫ = p := by simp [r]
-  have hs : IsFrameCode r := by
+  have hs : Frame r := by
     intro p hp
     rw [hr] at hp
     obtain ⟨y, z, hyz, rfl⟩ := hp
@@ -46,7 +46,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       simp only [pi₁_pair, pi₂_pair] at h ⊢
       use y, w
       exact ⟨IsTrans.trans _ _ _ hyz (he h ▸ hzw), rfl⟩
-  have hw (y : M.World) : IsWorld (⟪r, u, e y⟫ + 1) := by simpa [IsWorld] using hs
+  have hw (y : M.World) : World (⟪r, u, e y⟫ + 1) := by simpa [World] using hs
   have hrel (y : M.World) (v : ℕ) :
       Rel (⟪r, u, e y⟫ + 1) v ↔ ∃ z, y ≺ z ∧ v = ⟪r, u, e z⟫ + 1 := by
     constructor
@@ -70,7 +70,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     induction B generalizing y with
     | atom a =>
       have ha : a ∈ A.atoms := hB (by simp)
-      simp [Forces, ForcesAtom, u, he.eq_iff, Encodable.encode_injective.eq_iff, ha]
+      simp [Forces, Val, u, he.eq_iff, Encodable.encode_injective.eq_iff, ha]
     | falsum => simp [Forces]
     | imp B C ihB ihC =>
       simp only [Formula.atoms_imp, Finset.union_subset_iff] at hB

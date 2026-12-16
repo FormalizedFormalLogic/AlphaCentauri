@@ -151,6 +151,7 @@ public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.FirstOrder.FiniteModel
 public import AlphaCentauri.FirstOrder.Incompleteness.Definability
+public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums

@@ -110,6 +110,12 @@ instance InductionScheme.locallyDelta0Axioms_prenexHierarchy (Γ : Polarity) (s 
     LocallyDelta0Axioms (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)) V :=
   locallyDelta0Axioms_of_chInd rfl (isPrenexHierarchy_locallyDelta0 Γ s)
 
+instance InductionScheme.locallyDelta0Axioms_univ :
+    LocallyDelta0Axioms (InductionScheme ℒₒᵣ fun _ ↦ True) V :=
+  haveI : 𝚫ᴬ₁-Predicate[V] (fun _ : V ↦ True) via ⊤ := ⟨by simp, by intro v; simp⟩
+  locallyDelta0Axioms_of_chInd (S := fun _ ↦ True) rfl <|
+    LocallyDelta0.of_definable (by definability)
+
 instance : LocallyDelta0Axioms 𝗣𝗔⁻ V := LocallyDelta0Axioms.ofFinite _ _
 
 /-! ## Uniform reflection -/

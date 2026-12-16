@@ -2,6 +2,7 @@ module  -- shake: keep-all --deprecated_module: ignore
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Correctness

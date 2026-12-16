@@ -65,6 +65,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Shortening
+public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable
@@ -235,10 +236,14 @@ public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
 public import AlphaCentauri.OpenProblem
 public import AlphaCentauri.OpenProblem.Attribute
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.CodedKripkeModel
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.UniformSolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
+public import AlphaCentauri.ProvabilityLogic.GL.UniformArithmetic
+public import AlphaCentauri.ProvabilityLogic.Kripke.Rank
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder

@@ -37,7 +37,7 @@ variable {T : ArithmeticTheory} [T.Δ₁] {n : ℕ} {V : Type} [ORingStructure V
 
 instance : Membership V (Completion T n V) := ⟨fun C x ↦ C.Mem x⟩
 
-@[simp]
+@[simp, grind =]
 lemma mem_def {x : V} : x ∈ C ↔ C.Mem x := Iff.rfl
 
 section closure
@@ -85,12 +85,15 @@ lemma mem_of_tprovable_imp {φ ψ : Formula V ℒₒᵣ} (h : T.internalize V �
     (hφ : φ.val ∈ C) : ψ.val ∈ C :=
   C.mem_modus_ponens hφ (C.mem_of_tprovable h)
 
+@[simp, grind =]
 lemma mem_not_iff {φ : Formula V ℒₒᵣ} : (∼φ).val ∈ C ↔ φ.val ∉ C :=
   C.mem_neg_iff (Semiformula.isSemiformula_zero φ)
 
+@[simp, grind .]
 lemma not_mem_falsum : (⊥ : Formula V ℒₒᵣ).val ∉ C :=
   C.mem_not_iff.mp <| C.mem_of_tprovable <| by simp [Entailment.verum]
 
+@[simp, grind =]
 lemma mem_and_iff {φ ψ : Formula V ℒₒᵣ} : (φ ⋏ ψ).val ∈ C ↔ φ.val ∈ C ∧ ψ.val ∈ C := by
   constructor
   · intro h
@@ -98,11 +101,13 @@ lemma mem_and_iff {φ ψ : Formula V ℒₒᵣ} : (φ ⋏ ψ).val ∈ C ↔ φ.v
   · rintro ⟨h₁, h₂⟩
     exact C.mem_modus_ponens h₂ (C.mem_of_tprovable_imp Entailment.and₃ h₁)
 
+@[simp, grind =]
 lemma mem_or_iff {φ ψ : Formula V ℒₒᵣ} : (φ ⋎ ψ).val ∈ C ↔ φ.val ∈ C ∨ ψ.val ∈ C := by
   have e : φ ⋎ ψ = ∼(∼φ ⋏ ∼ψ) := by simp
-  rw [e, C.mem_not_iff, C.mem_and_iff, C.mem_not_iff, C.mem_not_iff]
-  tauto
+  rw [e]
+  grind
 
+@[simp, grind =]
 lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
     (∃¹ φ).val ∈ C ↔ ∃ u : V, (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val ∈ C := by
   constructor
@@ -113,6 +118,7 @@ lemma mem_exs_iff {φ : Semiformula V ℒₒᵣ 1} :
   · rintro ⟨u, hu⟩
     exact C.mem_of_tprovable_imp (TProof.subst_imp_exs (T := T) φ _) hu
 
+@[simp, grind =]
 lemma mem_all_iff {φ : Semiformula V ℒₒᵣ 1} :
     (∀¹ φ).val ∈ C ↔ ∀ u : V, (φ.subst ![(Semiterm.fvar u : Semiterm V ℒₒᵣ 0)]).val ∈ C := by
   constructor
@@ -126,6 +132,7 @@ lemma mem_all_iff {φ : Semiformula V ℒₒᵣ 1} :
     rw [Semiformula.substs_neg, C.mem_not_iff] at hu
     exact hu (h u)
 
+@[simp, grind =]
 lemma mem_conj_iff {k : ℕ} (v : Fin k → Formula V ℒₒᵣ) :
     (Matrix.conj v).val ∈ C ↔ ∀ i, (v i).val ∈ C := by
   induction k with
@@ -409,11 +416,13 @@ lemma numeral_func {k : ℕ} (f : (ℒₒᵣ).Func k) (v : Fin k → V) (c : V)
     C.mem_equal_trans (C.mem_equal_symm h) <| C.mem_equal_trans
       (C.mem_equal_func f fun i ↦ C.mem_equal_numeral (v i)) (Model.mem_equal_func f _)
 
+@[simp, grind =]
 lemma numeral_zero : C.numeral 0 = 0 := by
   rw [C.numeral_func Language.Zero.zero ![] 0
     (by rw [Bootstrapping.Arithmetic.zero_eq]; exact C.mem_equal_refl _)]
   exact congrArg _ (Subsingleton.elim _ _)
 
+@[simp, grind =]
 lemma numeral_one : C.numeral 1 = 1 := by
   rw [C.numeral_func Language.One.one ![] 1
     (by rw [Bootstrapping.Arithmetic.one_eq]; exact C.mem_equal_refl _)]
@@ -421,16 +430,19 @@ lemma numeral_one : C.numeral 1 = 1 := by
 
 variable [𝗣𝗔⁻ ⪯ T]
 
+@[simp, grind =]
 lemma numeral_add (a b : V) : C.numeral (a + b) = C.numeral a + C.numeral b := by
   rw [C.numeral_func Language.Add.add ![a, b] (a + b) (by
     simpa [equal_eq_equals] using C.mem_of_tprovable (Arithmetic.numeral_add T a b))]
   exact congrArg _ (funext fun | 0 => rfl | 1 => rfl)
 
+@[simp, grind =]
 lemma numeral_mul (a b : V) : C.numeral (a * b) = C.numeral a * C.numeral b := by
   rw [C.numeral_func Language.Mul.mul ![a, b] (a * b) (by
     simpa [equal_eq_equals] using C.mem_of_tprovable (Arithmetic.numeral_mul T a b))]
   exact congrArg _ (funext fun | 0 => rfl | 1 => rfl)
 
+@[simp, grind =]
 lemma numeral_lt_iff {a b : V} : C.numeral a < C.numeral b ↔ a < b := by
   have e : C.numeral a < C.numeral b ↔ (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0).val ∈ C := by
     have e : (𝕹 a <' 𝕹 b : Semiformula V ℒₒᵣ 0) =
@@ -447,8 +459,8 @@ lemma numeral_lt_iff {a b : V} : C.numeral a < C.numeral b ↔ a < b := by
   · intro h
     by_contra hab
     have h₁ := C.mem_of_tprovable (Arithmetic.numeral_nlt T (not_lt.mp hab))
-    rw [← Bootstrapping.Arithmetic.neg_lessThan, C.mem_not_iff] at h₁
-    exact h₁ h
+    rw [← Bootstrapping.Arithmetic.neg_lessThan] at h₁
+    grind
   · exact fun h ↦ C.mem_of_tprovable (Arithmetic.numeral_lt T h)
 
 lemma numeral_injective : Function.Injective C.numeral := by
@@ -552,7 +564,7 @@ noncomputable def endExtension : V ⊆ₑ C.Model :=
     exact (Model.ext <| (Equal.iff_eq y.isRepresentative (C.numeral i).isRepresentative).mp <|
       C.mem_equal_trans hi (C.mem_equal_numeral i)).symm
 
-@[simp]
+@[simp, grind =]
 lemma endExtension_apply (a : V) : C.endExtension a = C.numeral a := rfl
 
 end endExtension

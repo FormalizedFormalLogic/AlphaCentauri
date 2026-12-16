@@ -20,8 +20,7 @@ open scoped FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 
 /-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ_[n]`-definable with parameters.
 
-- [Kay91, Theorem 13.13]
-- [KK00, §2] -/
+- [Kay91, Theorem 13.13] -/
 structure Completion (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) (V : Type) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
@@ -378,8 +377,7 @@ variable (C) in
 /-- A sentence holds in the model built from the completion if and only if it is in the
 completion.
 
-- [Kay91, Theorem 13.13]
-- [KK00, §2] -/
+- [Kay91, Theorem 13.13] -/
 theorem models_iff (σ : ArithmeticSentence) :
     C.Model↓[ℒₒᵣ] ⊧ σ ↔ (⌜σ⌝ : Formula V ℒₒᵣ).val ∈ C := by
   have h := Model.truth (C := C) σ (e := ![]) (u := ![]) fun i ↦ i.elim0
@@ -531,8 +529,7 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
 /-- The map sending `a` to the representative of the numeral of `a` embeds `V` onto an initial
 segment of the model built from the completion.
 
-- [Kay91, Exercise 13.12]
-- [KK00, §2] -/
+- [Kay91, Exercise 13.12] -/
 noncomputable def endExtension : V ⊆ₑ C.Model :=
   EndExtension.ofInitial C.numeralEmbedding fun a y hy ↦ by
     have h₁ : (Semiterm.fvar y.val <' 𝕹 a : Semiformula V ℒₒᵣ 0).val ∈ C := by
@@ -571,8 +568,7 @@ variable {T : ArithmeticTheory} [T.Δ₁] [Theory.Δ₁.Sentential T] {V : Type}
 /-- A sequent not derivable from `T` extends to a `𝚺ᴬ₂`-definable completion of `T` in which
 the negations of its formulas hold.
 
-- [Kay91, Theorem 13.13]
-- [KK00, §2] -/
+- [Kay91, Theorem 13.13] -/
 theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Derivable T c) :
     ∃ C : Completion T 2 V, ∀ x ∈ c, neg ℒₒᵣ x ∈ C := by
   have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) T

@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Syntax.Classical.Eq
 /-!
 # Primitive recursive arithmetic and its extensions in `ℒₚᵣ`
 
-The `ℒₚᵣ`-theories `𝗣𝗥𝗔`, `𝗜𝚺₁(PR)` and `𝗣𝗔(PR)`, whose induction schemata are written with
+The `ℒₚᵣ`-theories `𝗣𝗥𝗔`, `𝗜𝚺[n](PR)` and `𝗣𝗔(PR)`, whose induction schemata are written with
 the symbols of zero and successor.
 -/
 
@@ -51,12 +51,15 @@ abbrev PrimitiveRecursiveArithmetic : Theory ℒₚᵣ :=
 @[inherit_doc]
 notation "𝗣𝗥𝗔" => PrimitiveRecursiveArithmetic
 
-/-- `𝗣𝗥𝗔` with induction for the `𝚺₁` formulas of `ℒₚᵣ`, existential quantifiers before an open
-formula. -/
-abbrev ISigma1Primrec : Theory ℒₚᵣ := 𝗣𝗥𝗔 ∪ primrecInductionOn (ℬ[ℒₚᵣ].PrenexHierarchy 𝚺 1)
+/-- `𝗣𝗥𝗔` with induction for the prenex `𝚺` formulas of `ℒₚᵣ` of level `n`, `n` alternating
+quantifiers beginning with `∃` before an open formula. -/
+abbrev ISigmaPrimrec (n : ℕ) : Theory ℒₚᵣ := 𝗣𝗥𝗔 ∪ primrecInductionOn (ℬ[ℒₚᵣ].PrenexHierarchy 𝚺 n)
 
 @[inherit_doc]
-notation "𝗜𝚺₁(PR)" => ISigma1Primrec
+notation "𝗜𝚺[" n "](PR)" => ISigmaPrimrec n
+
+@[inherit_doc]
+notation "𝗜𝚺₁(PR)" => ISigmaPrimrec 1
 
 /-- `𝗣𝗥𝗔` with induction for all formulas of `ℒₚᵣ`. -/
 abbrev PeanoPrimrec : Theory ℒₚᵣ := 𝗣𝗥𝗔 ∪ primrecInductionOn fun _ ↦ True

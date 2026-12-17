@@ -75,6 +75,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.PiAxiomatization
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree

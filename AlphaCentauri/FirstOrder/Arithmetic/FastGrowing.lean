@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 /-!
 # The fast-growing hierarchy in models of `𝗜𝚺₁`
@@ -16,6 +17,24 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
+
+/-- The symbol for `fundamentalSequence`. -/
+def _root_.FFL.FirstOrder.Arithmetic.TotalFunction.fundamentalSequence : TotalFunction 2 :=
+  .ofDefined fundamentalSequenceDef fun _ _ _ ↦
+    ⟨fun v ↦ OrdinalNotation.fundamentalSequence (v 0) (v 1), inferInstance⟩
+
+/-- The term `fundamentalSequence x α`. -/
+def _root_.FFL.FirstOrder.Arithmetic.TotalTerm.fundamentalSequence {n : ℕ} (x α : TotalTerm n) :
+    TotalTerm n :=
+  .func TotalFunction.fundamentalSequence ![x, α]
+
+@[simp]
+lemma _root_.FFL.FirstOrder.Arithmetic.TotalTerm.val_fundamentalSequence {n : ℕ}
+    (x α : TotalTerm n) (b : Fin n → V) (e : Empty → V) :
+    (TotalTerm.fundamentalSequence x α).val b e =
+      OrdinalNotation.fundamentalSequence (x.val b e) (α.val b e) :=
+  TotalTerm.val_func_of_defined (f := .fundamentalSequence)
+    (g := fun v ↦ OrdinalNotation.fundamentalSequence (v 0) (v 1)) fundamentalSequence_defined _
 
 namespace FastGrowing
 
@@ -56,57 +75,47 @@ lemma step_of_limit (h : fundamentalSequence x α = ⟪2, d⟫) :
     step ⟪⟪α, k + 1⟫ ∷ r, x⟫ = ⟪⟪d, 1⟫ ∷ ⟪α, k⟫ ∷ r, x⟫ := by
   simp [step, stepAdjoin, h]
 
-def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “t s. ∃ st, !pi₁Def st s ∧ ∃ x, !pi₂Def x s ∧
-    ((st = 0 ∧ t = s) ∨
-     (st ≠ 0 ∧ ∃ e, !fstIdxDef e st ∧ ∃ r, !sndIdxDef r st ∧ ∃ α, !pi₁Def α e ∧ ∃ k, !pi₂Def k e ∧
-      ((k = 0 ∧ !pairDef t r x) ∨
-       (k ≠ 0 ∧ ∃ f, !fundamentalSequenceDef f x α ∧ ∃ j, !pi₁Def j f ∧ ∃ d, !pi₂Def d f ∧
-        ∃ k', !subDef k' k 1 ∧ ∃ p, !pairDef p α k' ∧ ∃ b, !adjoinDef b p r ∧
-        ((j = 0 ∧ !pairDef t b (x + 1)) ∨
-         (j = 1 ∧ ∃ q, !pairDef q d x ∧ ∃ c, !adjoinDef c q b ∧ !pairDef t c x) ∨
-         (j ≠ 0 ∧ j ≠ 1 ∧ ∃ q, !pairDef q d 1 ∧ ∃ c, !adjoinDef c q b ∧ !pairDef t c x))))))”
+/-- The term computing `step`. -/
+def stepTerm {n : ℕ} (s : TotalTerm n) : TotalTerm n :=
+  let st := TotalTerm.pi₁ s
+  let x := TotalTerm.pi₂ s
+  let α := TotalTerm.pi₁ (TotalTerm.fstIdx st)
+  let k := TotalTerm.pi₂ (TotalTerm.fstIdx st)
+  let r := TotalTerm.sndIdx st
+  let f := TotalTerm.fundamentalSequence x α
+  let b := TotalTerm.adjoin (TotalTerm.pair α (k - 1)) r
+  .ifEq st 0 s <| .ifEq k 0 (.pair r x) <| .ifEq (.pi₁ f) 0 (.pair b (x + 1)) <|
+    .pair (.adjoin (.pair (.pi₂ f) (.ifEq (.pi₁ f) 1 x 1)) b) x
 
-instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef := .mk fun v ↦ by
-  unfold fastGrowingStepDef step stepAdjoin
-  by_cases h₀ : π₁ (v 1) = 0
-  · simp [h₀]
-  by_cases hk : π₂ (fstIdx (π₁ (v 1))) = 0
-  · simp [h₀, hk]
-  by_cases hj₀ : π₁ (fundamentalSequence (π₂ (v 1)) (π₁ (fstIdx (π₁ (v 1))))) = 0
-  · simp [h₀, hk, hj₀]
-  by_cases hj₁ : π₁ (fundamentalSequence (π₂ (v 1)) (π₁ (fstIdx (π₁ (v 1))))) = 1
-  · simp [h₀, hk, hj₁]
-  · simp [h₀, hk, hj₀, hj₁]
+@[simp]
+lemma val_stepTerm {n : ℕ} (s : TotalTerm n) (b : Fin n → V) (e : Empty → V) :
+    (stepTerm s).val b e = step (s.val b e) := by
+  simp [stepTerm, step, stepAdjoin]
+
+def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentence 2 := (stepTerm #0).graph
+
+instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef :=
+  (TotalTerm.defined _).of_eq fun v ↦ val_stepTerm #0 v _
 
 instance step_definable : 𝚺ᴬ₁-Function₁ (step : V → V) := step_defined.to_definable
 
-def runBlueprint : PR.Blueprint 1 where
-  zero := .mkSigma “t s. t = s”
-  succ := .mkSigma “t u n s. !fastGrowingStepDef t u”
-
-noncomputable def runConstruction : PR.Construction V runBlueprint where
-  zero v := v 0
-  succ _ _ u := step u
-  zero_defined := .mk fun v ↦ by simp [runBlueprint]
-  succ_defined := .mk fun v ↦ by
-    simp only [runBlueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    simp [Semiformula.eval_substs, step_defined.iff]
+/-- The function computing `run`. -/
+def runFunction : TotalFunction 2 := .prec (TotalTerm.toFunction #0) (stepTerm #1).toFunction
 
 /-- The state after `n` steps from `s`. -/
-noncomputable def run (s n : V) : V := runConstruction.result ![s] n
+noncomputable def run (s n : V) : V := runFunction.value ![n, s]
 
 @[simp]
-lemma run_zero (s : V) : run s 0 = s := runConstruction.result_zero ![s]
+lemma run_zero (s : V) : run s 0 = s := by simp [run, runFunction]
 
 @[simp]
-lemma run_succ (s n : V) : run s (n + 1) = step (run s n) := runConstruction.result_succ ![s] n
+lemma run_succ (s n : V) : run s (n + 1) = step (run s n) := by simp [run, runFunction]
 
 def _root_.FFL.FirstOrder.Arithmetic.fastGrowingRunDef : 𝚺ᴬ₁.Semisentence 3 :=
-  runBlueprint.resultDef.rew (Rew.subst ![#0, #2, #1])
+  runFunction.graph.rew (Rew.subst ![#0, #2, #1])
 
 instance run_defined : 𝚺ᴬ₁-Function₂ (run : V → V → V) via fastGrowingRunDef := .mk fun v ↦ by
-  simp [fastGrowingRunDef, run, runConstruction.result_defined.iff, Matrix.fun_eq_vec_one]
+  simp [fastGrowingRunDef, run, runFunction.value_defined.iff, Matrix.fun_eq_vec_one]
 
 instance run_definable : 𝚺ᴬ₁-Function₂ (run : V → V → V) := run_defined.to_definable
 

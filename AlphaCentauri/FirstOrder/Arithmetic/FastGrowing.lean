@@ -18,23 +18,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
 
-/-- The symbol for `fundamentalSequence`. -/
-def _root_.FFL.FirstOrder.Arithmetic.TotalFunction.fundamentalSequence : TotalFunction 2 :=
-  .ofDefined fundamentalSequenceDef fun _ _ _ ↦
-    ⟨fun v ↦ OrdinalNotation.fundamentalSequence (v 0) (v 1), inferInstance⟩
-
-/-- The term `fundamentalSequence x α`. -/
-def _root_.FFL.FirstOrder.Arithmetic.TotalTerm.fundamentalSequence {n : ℕ} (x α : TotalTerm n) :
-    TotalTerm n :=
-  .func TotalFunction.fundamentalSequence ![x, α]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Arithmetic.TotalTerm.val_fundamentalSequence {n : ℕ}
-    (x α : TotalTerm n) (b : Fin n → V) (e : Empty → V) :
-    (TotalTerm.fundamentalSequence x α).val b e =
-      OrdinalNotation.fundamentalSequence (x.val b e) (α.val b e) :=
-  TotalTerm.val_func_of_defined (f := .fundamentalSequence)
-    (g := fun v ↦ OrdinalNotation.fundamentalSequence (v 0) (v 1)) fundamentalSequence_defined _
+total_function fundamentalSequence_defined
 
 namespace FastGrowing
 
@@ -75,32 +59,18 @@ lemma step_of_limit (h : fundamentalSequence x α = ⟪2, d⟫) :
     step ⟪⟪α, k + 1⟫ ∷ r, x⟫ = ⟪⟪d, 1⟫ ∷ ⟪α, k⟫ ∷ r, x⟫ := by
   simp [step, stepAdjoin, h]
 
-/-- The term computing `step`. -/
-def stepTerm {n : ℕ} (s : TotalTerm n) : TotalTerm n :=
-  let st := TotalTerm.pi₁ s
-  let x := TotalTerm.pi₂ s
-  let α := TotalTerm.pi₁ (TotalTerm.fstIdx st)
-  let k := TotalTerm.pi₂ (TotalTerm.fstIdx st)
-  let r := TotalTerm.sndIdx st
-  let f := TotalTerm.fundamentalSequence x α
-  let b := TotalTerm.adjoin (TotalTerm.pair α (k - 1)) r
-  .ifEq st 0 s <| .ifEq k 0 (.pair r x) <| .ifEq (.pi₁ f) 0 (.pair b (x + 1)) <|
-    .pair (.adjoin (.pair (.pi₂ f) (.ifEq (.pi₁ f) 1 x 1)) b) x
+def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentence 2 :=
+  (total% step : TotalFunction 1).graph
 
-@[simp]
-lemma val_stepTerm {n : ℕ} (s : TotalTerm n) (b : Fin n → V) (e : Empty → V) :
-    (stepTerm s).val b e = step (s.val b e) := by
-  simp [stepTerm, step, stepAdjoin]
+instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef := by
+  total_defined [step, stepAdjoin]
 
-def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentence 2 := (stepTerm #0).graph
-
-instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef :=
-  (TotalTerm.defined _).of_eq fun v ↦ val_stepTerm #0 v _
+total_function step_defined
 
 instance step_definable : 𝚺ᴬ₁-Function₁ (step : V → V) := step_defined.to_definable
 
 /-- The function computing `run`. -/
-def runFunction : TotalFunction 2 := .prec (TotalTerm.toFunction #0) (stepTerm #1).toFunction
+def runFunction : TotalFunction 2 := .prec (total% fun s ↦ s) (total% fun _ z _ ↦ step z)
 
 /-- The state after `n` steps from `s`. -/
 noncomputable def run (s n : V) : V := runFunction.value ![n, s]

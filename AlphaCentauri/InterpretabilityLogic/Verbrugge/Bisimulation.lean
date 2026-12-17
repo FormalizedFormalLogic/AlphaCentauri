@@ -303,9 +303,9 @@ private lemma finite_definable [Finite α] (n : ℕ) : {S | Definable M N n S}.F
     | rhd A B => simp at hA;
   | succ n ih =>
     have := ih.to_subtype;
-    let rep (S : {S | Definable M N n S}) : Formula α := S.2.choose;
-    have hrep (S : {S | Definable M N n S}) (z) : z ∈ S.1 ↔ SumForces M N z (rep S) :=
-      S.2.choose_spec.2 z;
+    let rep (S : {S | Definable M N n S}) : Formula α := S.property.choose;
+    have hrep (S : {S | Definable M N n S}) (z) : z ∈ S.val ↔ SumForces M N z (rep S) :=
+      S.property.choose_spec.2 z;
     apply finite_definable_of_invariant fun z ↦
       ({a : α | SumForces M N z (#a)},
        {S : {S | Definable M N n S} | SumForces M N z (□rep S)},

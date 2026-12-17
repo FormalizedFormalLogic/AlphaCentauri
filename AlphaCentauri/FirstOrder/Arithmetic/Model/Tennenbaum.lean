@@ -90,10 +90,10 @@ lemma exists_iff_of_delta0Overspill (hM : Delta0Overspill M) {R : M → M → Pr
     obtain ⟨n', hn'⟩ := h fun p ↦ ¬D p
     use n
     and_intros
-    · exact (a.2 n).le
+    · exact (a.property n).le
     · use n'
       and_intros
-      · exact (a.2 n').le
+      · exact (a.property n').le
       · intro u hu hup
         obtain ⟨p, rfl⟩ := eq_nat_of_le_nat hu
         have hp := isPrime_natCast_iff.mp hup
@@ -309,7 +309,7 @@ theorem not_computable_mul_of_delta0Overspill [Primcodable M] (hM : Delta0Oversp
   · intro N
     use 2 ^ N
     intro p hp
-    rw [hpow _ (r.2 _).le hp.ne_zero]
+    rw [hpow _ (r.property _).le hp.ne_zero]
     constructor
     · rintro ⟨t, ht⟩
       obtain ⟨t, rfl⟩ := eq_nat_of_le_nat (ht ▸ hle t hp.ne_zero)

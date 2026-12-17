@@ -78,7 +78,7 @@ lemma discretelyOrdered (h : ∀ p ∈ S, p.natDegree = 0 → ∃ n : ℤ, p = n
     rw [pos_iff] at hp
     rw [← sub_nonneg, nonneg_iff, AddSubgroupClass.coe_sub, OneMemClass.coe_one]
     by_cases hd : (p : K[X]).natDegree = 0
-    · obtain ⟨n, hn⟩ := h p p.2 hd
+    · obtain ⟨n, hn⟩ := h p p.property hd
       rw [hn, ← C_eq_intCast, leadingCoeff_C] at hp
       rw [hn, ← C_eq_intCast, ← C_1, ← C_sub, leadingCoeff_C]
       have : (0 : ℤ) < n := by exact_mod_cast hp

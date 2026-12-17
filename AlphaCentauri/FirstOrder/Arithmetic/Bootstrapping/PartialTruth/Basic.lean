@@ -506,16 +506,10 @@ noncomputable def boundedSatisfiedProper : ArithmeticSentence :=
 /-! ### `𝗜𝚺₁` proves the Tarski conditions -/
 
 lemma models_boundedSatisfiedVerum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedVerum := by
-  suffices ∀ z e : V, z = ^⊤ → BoundedSatisfied e z by
-    simpa [models_iff, boundedSatisfiedVerum] using this;
-  rintro _ e rfl;
-  exact BoundedSatisfied.verum e;
+  simp [models_iff, boundedSatisfiedVerum];
 
 lemma models_boundedSatisfiedFalsum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedFalsum := by
-  suffices ∀ z e : V, z = ^⊥ → ¬BoundedSatisfied e z by
-    simpa [models_iff, boundedSatisfiedFalsum] using this;
-  rintro _ e rfl;
-  exact BoundedSatisfied.falsum e;
+  simp [models_iff, boundedSatisfiedFalsum];
 
 lemma models_boundedSatisfiedEq : V↓[ℒₒᵣ] ⊧ boundedSatisfiedEq := by
   suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^= u →
@@ -546,11 +540,7 @@ lemma models_boundedSatisfiedNlt : V↓[ℒₒᵣ] ⊧ boundedSatisfiedNlt := by
   exact BoundedSatisfied.nlt_iff ht hu;
 
 lemma models_boundedSatisfiedAnd : V↓[ℒₒᵣ] ⊧ boundedSatisfiedAnd := by
-  suffices ∀ p q z e : V, z = p ^⋏ q →
-    (BoundedSatisfied e z ↔ BoundedSatisfied e p ∧ BoundedSatisfied e q) by
-    simpa [models_iff, boundedSatisfiedAnd] using this;
-  rintro p q _ e rfl;
-  exact BoundedSatisfied.and_iff;
+  simp [models_iff, boundedSatisfiedAnd];
 
 lemma models_boundedSatisfiedOr : V↓[ℒₒᵣ] ⊧ boundedSatisfiedOr := by
   suffices ∀ p q z e : V, IsBounded p → IsUFormula ℒₒᵣ p → IsBounded q → IsUFormula ℒₒᵣ q →
@@ -575,10 +565,7 @@ lemma models_boundedSatisfiedBex : V↓[ℒₒᵣ] ⊧ boundedSatisfiedBex := by
   exact BoundedSatisfied.bex_iff ht;
 
 lemma models_termValBvar : V↓[ℒₒᵣ] ⊧ termValBvar := by
-  suffices ∀ e z t v : V, t = ^#z → (v = termVal e t ↔ v = e.[z]) by
-    simpa [models_iff, termValBvar] using this;
-  rintro e z _ v rfl;
-  simp;
+  simp [models_iff, termValBvar];
 
 lemma models_termValZero : V↓[ℒₒᵣ] ⊧ termValZero := by
   simp [models_iff, termValZero, numeral_eq_natCast];
@@ -604,25 +591,16 @@ lemma models_adjoinTotal : V↓[ℒₒᵣ] ⊧ adjoinTotal := by
   simp [models_iff, adjoinTotal];
 
 lemma models_nthAdjoinZero : V↓[ℒₒᵣ] ⊧ nthAdjoinZero := by
-  suffices ∀ x v e y : V, e = x ∷ v → (y = e.[0] ↔ y = x) by
-    simpa [models_iff, nthAdjoinZero] using this;
-  rintro x v _ y rfl;
-  simp;
+  simp [models_iff, nthAdjoinZero];
 
 lemma models_nthAdjoinSucc : V↓[ℒₒᵣ] ⊧ nthAdjoinSucc := by
-  suffices ∀ x v e i y : V, e = x ∷ v → (y = e.[i + 1] ↔ y = v.[i]) by
-    simpa [models_iff, nthAdjoinSucc] using this;
-  rintro x v _ i y rfl;
-  simp;
+  simp [models_iff, nthAdjoinSucc];
 
 lemma models_lenNil : V↓[ℒₒᵣ] ⊧ lenNil := by
   simp [models_iff, lenNil];
 
 lemma models_lenAdjoin : V↓[ℒₒᵣ] ⊧ lenAdjoin := by
-  suffices ∀ x v e l : V, e = x ∷ v → (l + 1 = len e ↔ l = len v) by
-    simpa [models_iff, lenAdjoin] using this;
-  rintro x v _ l rfl;
-  simp;
+  simp [models_iff, lenAdjoin];
 
 lemma models_boundedSatisfiedProper : V↓[ℒₒᵣ] ⊧ boundedSatisfiedProper := by
   simp [models_iff, boundedSatisfiedProper, BoundedSatisfied.defined.proper.iff];

@@ -161,7 +161,7 @@ end EA
 theorem not_provable_superexpTotal_ElementaryArithmetic : 𝗘𝗔 ⊬ superexpTotal := by
   obtain ⟨M, _, _, a, -⟩ := exists_model_nonstandard_sigmaDefinableElement
   intro h
-  exact EA.iteratedExponentialCut.not_models_superexpTotal a.2 <|
+  exact EA.iteratedExponentialCut.not_models_superexpTotal a.property <|
     models_of_provable (iteratedExponentialCut.models_ElementaryArithmetic _) h
 
 end FFL.FirstOrder.Arithmetic

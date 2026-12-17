@@ -7,10 +7,10 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.LK.Interpretation
 
 /-!
-# Interpretations of `𝗜𝚺(PR) n` in `𝗜𝚺 n` and of `𝗣𝗔(PR)` in `𝗣𝗔`
+# Interpretations of `𝗜𝚺[n](PR)` in `𝗜𝚺 n` and of `𝗣𝗔(PR)` in `𝗣𝗔`
 
 Reading each function symbol of `ℒₚᵣ` as its `𝚺ᴬ₁` graph turns a model of `𝗜𝚺₁` and `𝗜𝚺 n` into
-a model of `𝗜𝚺(PR) n`, and a model of `𝗣𝗔` into a model of `𝗣𝗔(PR)`.
+a model of `𝗜𝚺[n](PR)`, and a model of `𝗣𝗔` into a model of `𝗣𝗔(PR)`.
 -/
 
 @[expose] public section
@@ -207,7 +207,7 @@ instance models_PrimitiveRecursiveArithmetic :
       definable_eval_of_closure (strict_closure_iff_open.mpr hφ) ε 𝚺
 
 instance models_ISigmaPrimrec (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s] :
-    ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗜𝚺(PR) s := by
+    ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗜𝚺[s](PR) := by
   apply Semantics.ModelsSet.union_iff.mpr
   use inferInstance
   apply Semantics.modelsSet_iff.mpr
@@ -240,7 +240,7 @@ instance models_PeanoPrimrec [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
 end primrecTranslation
 
 /-- - [HP98, Theorem I.1.54] -/
-instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺₁ ⪯ T] [𝗜𝚺n ⪯ T] : T ⊳ 𝗜𝚺(PR) n where
+instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺₁ ⪯ T] [𝗜𝚺n ⪯ T] : T ⊳ 𝗜𝚺[n](PR) where
   trln := primrecTranslation T
   interpret_theory σ hσ := by
     apply complete T
@@ -249,7 +249,7 @@ instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺�
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 n := ModelsTheory.of_provably_subtheory V (𝗜𝚺 n) T inferInstance
     exact DirectTranslation.models_translate_of_mem hσ
 
-instance {n : ℕ} : 𝗜𝚺(n + 1) ⊳ 𝗜𝚺(PR) (n + 1) :=
+instance {n : ℕ} : 𝗜𝚺(n + 1) ⊳ 𝗜𝚺[n + 1](PR) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺(n + 1) := ISigma_weakerThan_of_le (by omega)
   inferInstance
 

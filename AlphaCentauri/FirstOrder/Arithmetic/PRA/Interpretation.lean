@@ -3,13 +3,14 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
+public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.LK.Interpretation
 
 /-!
-# Interpretations of `𝗜𝚺₁(PR)` in `𝗜𝚺₁` and of `𝗣𝗔(PR)` in `𝗣𝗔`
+# Interpretations of `𝗜𝚺[n](PR)` in `𝗜𝚺 n` and of `𝗣𝗔(PR)` in `𝗣𝗔`
 
-Reading each function symbol of `ℒₚᵣ` as its `𝚺ᴬ₁` graph turns a model of `𝗜𝚺₁` into a model of
-`𝗜𝚺₁(PR)`, and a model of `𝗣𝗔` into a model of `𝗣𝗔(PR)`.
+Reading each function symbol of `ℒₚᵣ` as its `𝚺ᴬ₁` graph turns a model of `𝗜𝚺 (n + 1)` into a
+model of `𝗜𝚺[n + 1](PR)`, and a model of `𝗣𝗔` into a model of `𝗣𝗔(PR)`.
 -/
 
 @[expose] public section
@@ -123,21 +124,27 @@ lemma definable_eval_of_closure {φ : Semiformula ℒₚᵣ ℕ n} (hφ : ℬ[�
   | ball hR => exact absurd hR (Set.notMem_empty _)
   | bexs hR => exact absurd hR (Set.notMem_empty _)
 
-lemma definable_eval_of_sigma1 {φ : Semiformula ℒₚᵣ ℕ n}
-    (hφ : ℬ[ℒₚᵣ].PrenexHierarchy 𝚺 1 φ) (ε : ℕ → (primrecTranslation T).Model V) :
-    𝚺ᴬ₁.Definable fun w : Fin n → V ↦ φ.Eval (fun i ↦ ⟨w i, dom _⟩) ε := by
-  obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.sigma_succ_iff.mp hφ
-  apply (Definable.exsCons <|
-    definable_eval_of_closure (PrenexHierarchy.zero_iff_bounded.mp hψ) ε 𝚺).of_iff
-  intro w
-  rw [eval_ex, Model.exists_iff]
-  apply exists_congr
-  intro x
-  apply (exists_prop_of_true (dom x)).trans
-  apply Iff.of_eq
-  congr
-  funext i
-  cases i using Fin.cases <;> rfl
+lemma definable_eval_of_prenexHierarchy {n s : ℕ} {Γ : Polarity} {φ : Semiformula ℒₚᵣ ℕ n}
+    (hφ : ℬ[ℒₚᵣ].PrenexHierarchy Γ (s + 1) φ) (ε : ℕ → (primrecTranslation T).Model V) :
+    Γ-[ℬ[<, ℒₒᵣ], s + 1].Definable fun w : Fin n → V ↦ φ.Eval (fun i ↦ ⟨w i, dom _⟩) ε := by
+  have matrix {ψ : Semiformula ℒₚᵣ ℕ (n + 1)} (hψ : ℬ[ℒₚᵣ].PrenexHierarchy Γ.alt s ψ) :
+      Γ-[ℬ[<, ℒₒᵣ], s + 1].Definable fun w : Fin (n + 1) → V ↦
+        ψ.Eval (fun i ↦ ⟨w i, dom _⟩) ε := by
+    cases s with
+    | zero => exact definable_eval_of_closure (PrenexHierarchy.zero_iff_bounded.mp hψ) ε Γ
+    | succ s => exact (definable_eval_of_prenexHierarchy hψ ε).of_lt (by simp)
+  have eval_cons := Matrix.comp_vecCons' (n := n)
+    fun x ↦ (⟨x, dom x⟩ : (primrecTranslation T).Model V)
+  rcases Γ with _ | _
+  · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.sigma_succ_iff.mp hφ
+    apply (Definable.exsCons <| matrix hψ).of_iff
+    intro w
+    simp [Model.exists_iff, eval_cons]
+  · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.pi_succ_iff.mp hφ
+    apply (Definable.all (P := fun w x ↦ ψ.Eval (fun i ↦ ⟨(x :> w) i, dom _⟩) ε) <|
+      (matrix hψ).of_iff fun w ↦ by simp).of_iff
+    intro w
+    simp [Model.forall_iff, eval_cons]
 
 lemma models_primrecSuccInd {φ : Semiformula ℒₚᵣ ℕ 1}
     (H : ∀ ε : ℕ → (primrecTranslation T).Model V, ∀ P : V → Prop,
@@ -150,21 +157,15 @@ lemma models_primrecSuccInd {φ : Semiformula ℒₚᵣ ℕ 1}
   intro ε h0 hs ⟨x, hx⟩
   exact H ε (fun y ↦ φ.Eval ![⟨y, dom y⟩] ε) (fun _ ↦ Iff.rfl) h0 (fun y hy ↦ hs _ hy) x
 
-lemma models_primrecSuccInd_of_sigma1 {φ : Semiformula ℒₚᵣ ℕ 1}
+lemma models_primrecSuccInd_of_definable {s : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s] {φ : Semiformula ℒₚᵣ ℕ 1}
     (hφ : ∀ ε : ℕ → (primrecTranslation T).Model V,
-      𝚺ᴬ₁.Definable fun w : Fin 1 → V ↦ φ.Eval (fun i ↦ ⟨w i, dom _⟩) ε) :
+      𝚺ᴬ_[s].Definable fun w : Fin 1 → V ↦ φ.Eval (fun i ↦ ⟨w i, dom _⟩) ε) :
     ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧ .univCl (primrecSuccInd φ) := by
   apply models_primrecSuccInd
   intro ε P hP
-  apply ISigma1.sigma1_succ_induction
-  apply (hφ ε).of_iff
-  intro w
-  rw [hP]
-  apply Iff.of_eq
-  congr
-  funext i
-  rw [Fin.fin_one_eq_zero i]
-  rfl
+  have h : 𝚺ᴬ_[s]-Predicate P := (hφ ε).of_iff fun w ↦ by
+    rw [hP, Matrix.fun_eq_vec_one fun i ↦ (⟨w i, dom _⟩ : (primrecTranslation T).Model V)]
+  exact InductionOnHierarchy.succ_induction 𝚺 s h
 
 instance models_PrimitiveRecursiveArithmetic :
     ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔 := by
@@ -202,15 +203,16 @@ instance models_PrimitiveRecursiveArithmetic :
       rw [← Matrix.cons_head_tail v]
       simp [Matrix.comp_vecCons', Matrix.vecHead, Matrix.vecTail]
   · rcases h with rfl | rfl <;> simp [models_iff]
-  · exact models_primrecSuccInd_of_sigma1 fun ε ↦
+  · exact models_primrecSuccInd_of_definable fun ε ↦
       definable_eval_of_closure (strict_closure_iff_open.mpr hφ) ε 𝚺
 
-instance models_ISigma1Primrec : ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗜𝚺₁(PR) := by
+instance models_ISigmaPrimrec (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(s + 1)] :
+    ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗜𝚺[s + 1](PR) := by
   apply Semantics.ModelsSet.union_iff.mpr
   use inferInstance
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨φ, hφ, rfl⟩
-  exact models_primrecSuccInd_of_sigma1 fun ε ↦ definable_eval_of_sigma1 hφ ε
+  exact models_primrecSuccInd_of_definable fun ε ↦ definable_eval_of_prenexHierarchy hφ ε
 
 instance models_PeanoPrimrec [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗣𝗔(PR) := by
@@ -232,13 +234,19 @@ instance models_PeanoPrimrec [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
 
 end primrecTranslation
 
-instance {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺₁ ⪯ T] : T ⊳ 𝗜𝚺₁(PR) where
-  trln := primrecTranslation T
-  interpret_theory σ hσ := by
-    apply complete T
-    intro (V : Type) _ _
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ T inferInstance
-    exact DirectTranslation.models_translate_of_mem hσ
+/-- - [HP98, Theorem I.1.54] -/
+instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺(n + 1) ⪯ T] : T ⊳ 𝗜𝚺[n + 1](PR) :=
+  have : 𝗜𝚺₁ ⪯ T := ISigma_weakerThan_of_le_trans (by omega : 1 ≤ n + 1) inferInstance
+  { trln := primrecTranslation T
+    interpret_theory σ hσ := by
+      apply complete T
+      intro (V : Type) _ _
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ T inferInstance
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(n + 1) :=
+        ModelsTheory.of_provably_subtheory V (𝗜𝚺(n + 1)) T inferInstance
+      exact DirectTranslation.models_translate_of_mem hσ }
+
+instance : 𝗜𝚺₁ ⊳ 𝗜𝚺₁(PR) := inferInstance
 
 instance : 𝗣𝗔 ⊳ 𝗣𝗔(PR) where
   trln := primrecTranslation 𝗣𝗔

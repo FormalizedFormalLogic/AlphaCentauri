@@ -17,12 +17,12 @@ open Arithmetic
 noncomputable abbrev ofΔ₁ (T : ArithmeticTheory) [T.Δ₁]
     (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], T.Δ₁ch.ProperOn V) :
     T.ElementaryPresented := Classical.choice <| by
-  obtain ⟨θ, m, hθ⟩ := exists_iteratedExponential_bound_of_properOn T.Δ₁ch fun V _ _ ↦ h V
+  obtain ⟨θ, m, hθ⟩ := exists_strictSigma1_matrix_of_properOn T.Δ₁ch h
   exact ⟨{
     ax := ⟨“x. ∃ w < !!(EA.expIterate m #0), !(Semiformula.lMap Language.Hom.oRingExp θ.val) w x”,
       by simp [EA.closure_lMap_oRingExp θ.bounded]⟩
     mem_iff φ := by
-      rw [← Theory.Δ₁.mem_iff (T := T) φ, hθ ℕ ![(⌜φ⌝ : ℕ)] (⌜φ⌝ : ℕ) _
+      rw [← Theory.Δ₁.mem_iff (T := T) φ, (hθ ℕ ![(⌜φ⌝ : ℕ)]).2 (⌜φ⌝ : ℕ) _
         (Fin.forall_fin_one.mpr (Or.inl rfl)) (EA.iteratedExponential_iterate _ m)]
       simp }⟩
 

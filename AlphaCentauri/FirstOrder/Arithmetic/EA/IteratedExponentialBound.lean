@@ -1,7 +1,9 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
+public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.Logic.Compact
 public import Foundation.FirstOrder.Arithmetic.Collection.Equiv
@@ -315,60 +317,60 @@ theorem exists_not_evalb_of_models_ElementaryArithmetic_union_BSigma1
   obtain ⟨y, -, hy⟩ := hm M I x hx hH
   simp at hy
 
-instance ElementaryArithmetic_union_BSigma1.models_ElementaryArithmetic {V : Type*}
-    [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁] : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
-  ModelsTheory.of_add_left V 𝗘𝗔 𝗕𝚺₁
-
-private instance : 𝗕𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ := WeakerThan.ofSubset Set.subset_union_right
-
-private lemma evalb_iff_exists_matrix {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁]
-    {φ : ArithmeticSemisentence k} {θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)}
-    (h : 𝗘𝗔 ∪ 𝗕𝚺₁ ⊢ ∀¹* (φ 🡘 θ.val.toPrenex 𝚺 1)) (x : Fin k → V) :
-    φ.Evalb x ↔ ∃ w, θ.val.Evalb (w :> x) := by
-  have := models_of_provable (M := V) inferInstance h
-  simp only [models_iff, eval_allClosure, LogicalConnective.HomClass.map_iff,
-    LogicalConnective.Prop.iff_eq] at this
-  simpa using this x
-
-/-- A `𝚫ᴬ₁` formula `φ` proper in every model of `𝗘𝗔 ∪ 𝗕𝚺₁` has a bounded matrix `θ` and a height
-`m` such that, in every model of `𝗘𝗔 ∪ 𝗕𝚺₁`, `φ(x⃗)` holds if and only if `θ(w, x⃗)` holds for some
-`w` below the `m`-th iterate of `x ↦ 2 ^ x` at any bound `u` of `x⃗`. -/
-theorem exists_iteratedExponential_bound_of_properOn (φ : 𝚫ᴬ₁.Semisentence k)
-    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁], φ.ProperOn V) :
-    ∃ (θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (m : ℕ), ∀ (M : Type) [ORingStructure M]
-      [M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁] (x : Fin k → M) (u z : M), (∀ i, x i ≤ u) →
-        IteratedExponential m u z → (φ.val.Evalb x ↔ ∃ w < z, θ.val.Evalb (w :> x)) := by
-  obtain ⟨θσ, hσ⟩ := exists_matrix_provable (𝗘𝗔 ∪ 𝗕𝚺₁) φ.sigma.sigma_prop
-  obtain ⟨θπ, hπ⟩ := exists_matrix_provable (𝗘𝗔 ∪ 𝗕𝚺₁) φ.pi.negPi.sigma_prop
-  have hM (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁] (x : Fin k → V) :
-      (φ.val.Evalb x ↔ ∃ w, θσ.val.Evalb (w :> x)) ∧
-        (¬φ.val.Evalb x ↔ ∃ w, θπ.val.Evalb (w :> x)) := by
-    constructor
-    · simpa [Bounding.HierarchySymbol.Semiformula.val_sigma] using evalb_iff_exists_matrix hσ x
-    · simpa [(h V).iff'] using evalb_iff_exists_matrix hπ x
+open scoped EA in
+/-- A `𝚫ᴬ₁` formula `φ(x⃗)` proper in every model of `𝗘𝗔` has a bounded matrix `φ₀` and a height `m`
+such that, in every model of `𝗘𝗔`, `φ(x⃗)` holds if and only if `φ₀(w, x⃗)` holds for some `w`, and
+then for some `w` below the `m`-th iterate of `x ↦ 2 ^ x` at any bound `u` of `x⃗`. -/
+theorem exists_strictSigma1_matrix_of_properOn {k : ℕ} (φ : 𝚫ᴬ₁.Semisentence k)
+    (hφ : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], φ.ProperOn V) :
+    ∃ (φ₀ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (m : ℕ), ∀ (V : Type) [ORingStructure V]
+      [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] (v : Fin k → V), (φ.val.Evalb v ↔ ∃ w, φ₀.val.Evalb (w :> v)) ∧
+        ∀ u z : V, (∀ i, v i ≤ u) → IteratedExponential m u z →
+          (φ.val.Evalb v ↔ ∃ w < z, φ₀.val.Evalb (w :> v)) := by
+  obtain ⟨σ₀, hσM, hσC⟩ := φ.sigma.sigma_prop.exists_strictSigma1_matrix
+  obtain ⟨ν₀, hνM, hνC⟩ :=
+    (show ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (∼φ.pi.val) by simp).exists_strictSigma1_matrix
+  set H : ℬ[<, ℒₒᵣ].Semisentence (k + 1) := ⟨σ₀.val ⋎ ν₀.val, .or σ₀.bounded ν₀.bounded⟩
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ :=
     WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance (WeakerThan.ofSubset Set.subset_union_left)
-  obtain ⟨m, hm⟩ := exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_BSigma1
-    ⟨θσ.val ⋎ θπ.val, by simp [θσ.bounded, θπ.bounded]⟩ <| by
-      apply Arithmetic.complete.{0}
-      intro V _ _
-      have key (x : Fin k → V) : ∃ w, θσ.val.Evalb (w :> x) ∨ θπ.val.Evalb (w :> x) := by
-        by_cases hx : φ.val.Evalb x
-        · obtain ⟨w, hw⟩ := (hM V x).1.mp hx
-          exact ⟨w, Or.inl hw⟩
-        · obtain ⟨w, hw⟩ := (hM V x).2.mp hx
-          exact ⟨w, Or.inr hw⟩
-      simpa [models_iff] using key
-  use θσ, m
-  intro M _ _ x u z hxu hz
+  have hH : 𝗘𝗔 ∪ 𝗕𝚺₁ ⊢ ∀¹* ∃¹ H.val := complete.{0} _ _ fun V _ hV ↦ by
+    have : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := (Semantics.ModelsSet.union_iff.mp hV).1
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := (Semantics.ModelsSet.union_iff.mp hV).2
+    have key (v : Fin k → V) : ∃ w, H.val.Evalb (w :> v) := by
+      by_cases hv : φ.sigma.val.Evalb v
+      · obtain ⟨w, hw⟩ := hσC V v hv
+        use w
+        simp [H, hw]
+      · obtain ⟨w, hw⟩ := hνC V v (by simpa [← (hφ V).iff] using hv)
+        use w
+        simp [H, hw]
+    simpa [models_iff] using key
+  obtain ⟨m, hm⟩ :=
+    exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_BSigma1 H hH
+  use σ₀, m
+  intro V _ _ v
+  have hσ (w : V) (hw : σ₀.val.Evalb (w :> v)) : φ.val.Evalb v := by
+    simpa [Bounding.HierarchySymbol.Semiformula.val_sigma] using hσM V w v hw
+  have hbound (u z : V) (hu : ∀ i, v i ≤ u) (hz : IteratedExponential m u z) :
+      φ.val.Evalb v ↔ ∃ w < z, σ₀.val.Evalb (w :> v) := by
+    constructor
+    · intro h
+      obtain ⟨y, hyz, hy⟩ := hm V v u z hu hz
+      rcases (show _ ∨ _ by simpa [H] using hy) with hy | hy
+      · use y
+      · have : ¬φ.val.Evalb v := by simpa [(hφ V).iff'] using hνM V y v hy
+        contradiction
+    · rintro ⟨w, -, hw⟩
+      exact hσ w hw
   constructor
-  · intro hx
-    obtain ⟨w, hw, hθ⟩ := hm M x u z hxu hz
-    have hθ : θσ.val.Evalb (w :> x) ∨ θπ.val.Evalb (w :> x) := by simpa using hθ
-    rcases hθ with hθ | hθ
-    · exact ⟨w, hw, hθ⟩
-    · exact absurd hx <| (hM M x).2.mpr ⟨w, hθ⟩
-  · rintro ⟨w, -, hw⟩
-    exact (hM M x).1.mpr ⟨w, hw⟩
+  · constructor
+    · intro h
+      obtain ⟨w, -, hw⟩ := (hbound (∑ i, v i) (Exp.exp^[m] (∑ i, v i))
+        (fun i ↦ Finset.single_le_sum (fun j _ ↦ by simp) (by simp))
+        (EA.iteratedExponential_iterate _ _)).mp h
+      use w
+    · rintro ⟨w, hw⟩
+      exact hσ w hw
+  · exact hbound
 
 end FFL.FirstOrder.Arithmetic

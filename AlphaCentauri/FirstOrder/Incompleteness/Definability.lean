@@ -50,24 +50,26 @@ noncomputable instance Peano.elementaryPresented : 𝗣𝗔.ElementaryPresented 
 
 open Bootstrapping
 
-private lemma sentential_ofList (l : List ArithmeticSentence) :
-    @Theory.Δ₁.Sentential _ _ _ {φ | φ ∈ l} (Theory.Δ₁.ofList l) := by
-  induction l with
-  | nil =>
-    exact @Theory.Δ₁.Sentential.mk _ _ _ _ (Theory.Δ₁.ofList []) fun {V _ _ p} h ↦ by
-      change V ⊧/![p] (⊥ : 𝚺ᴬ₁.Semisentence 1).val at h
-      simp at h
-  | cons φ l ih =>
-    exact @Theory.Δ₁.Sentential.mk _ _ _ _ (Theory.Δ₁.ofList (φ :: l)) fun {V _ _ p} h ↦ by
-      let := Theory.Δ₁.singleton φ
-      let := Theory.Δ₁.ofList l
-      rcases (Theory.Δ₁Class.mem_union (T := {φ}) (U := {φ | φ ∈ l})).mp h with h' | h'
-      · exact Theory.Δ₁.Sentential.isSentence (T := {φ}) h'
-      · exact ih.isSentence h'
-
 instance : Theory.Δ₁.Sentential (𝗣𝗔⁻ : ArithmeticTheory) where
-  isSentence h :=
-    (sentential_ofList PeanoMinus.finite.toFinset.toList).isSentence
+  isSentence {V _ _ p} h := by
+    have H : ∀ l : List ArithmeticSentence,
+        @Theory.Δ₁.Sentential _ _ _ {φ | φ ∈ l} (Theory.Δ₁.ofList l) := by
+      intro l
+      induction l with
+      | nil =>
+        apply @Theory.Δ₁.Sentential.mk _ _ _ _ (Theory.Δ₁.ofList [])
+        intro V _ _ p h
+        change V ⊧/![p] (⊥ : 𝚺ᴬ₁.Semisentence 1).val at h
+        simp at h
+      | cons φ l ih =>
+        apply @Theory.Δ₁.Sentential.mk _ _ _ _ (Theory.Δ₁.ofList (φ :: l))
+        intro V _ _ p h
+        let := Theory.Δ₁.singleton φ
+        let := Theory.Δ₁.ofList l
+        rcases (Theory.Δ₁Class.mem_union (T := {φ}) (U := {φ | φ ∈ l})).mp h with h' | h'
+        · exact Theory.Δ₁.Sentential.isSentence (T := {φ}) h'
+        · exact ih.isSentence h'
+    exact (H PeanoMinus.finite.toFinset.toList).isSentence
       (T := {φ | φ ∈ PeanoMinus.finite.toFinset.toList}) h
 
 instance : Theory.Δ₁.Sentential (𝗣𝗔 : ArithmeticTheory) where

@@ -87,7 +87,10 @@ theorem exists_model_codedTheory :
       have h₁ : M↓[ℒₒᵣ] ⊧ ∼σ := by simpa using hn
       have h₂ := modelsSet_iff.mp hT (h₁ : ∼σ ∈ Semantics.theory M↓[ℒₒᵣ])
       exact Semantics.Not.models_not.mp h₂ h
-  use ModelOfSatEq sat, inferInstance, hPA, e, cstVal sat 0
+  use ModelOfSatEq sat, inferInstance, hPA
+  and_intros
+  · exact e
+  use cstVal sat 0
   and_intros
   · intro m
     have h := modelsSet_iff.mp (ModelOfSatEq.models sat) <| Set.mem_iUnion_of_mem (m + 1)

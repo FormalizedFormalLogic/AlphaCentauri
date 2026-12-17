@@ -74,6 +74,22 @@ partial def vectorEntries (e : Expr) : Option (Array Expr) :=
   else if e.isAppOf ``Matrix.vecEmpty then some #[]
   else none
 
+mutual
+
+/-- Reads `if c then t else u` as a term, given the terms `t` and `u`. -/
+partial def reifyIte (xs : Array Expr) (k : Nat) (c : Expr) (t u : Lean.Term) :
+    TermElabM Lean.Term := do
+  let c ← whnfR (← instantiateMVars c)
+  let args := c.getAppArgs
+  match c.getAppFn.constName? with
+  | some ``Eq => `(TotalTerm.ifEq $(← reify xs k args[1]!) $(← reify xs k args[2]!) $t $u)
+  | some ``Not => reifyIte xs k args[0]! u t
+  | some ``LT.lt => `(TotalTerm.ifLt $(← reify xs k args[2]!) $(← reify xs k args[3]!) $t $u)
+  | some ``LE.le => `(TotalTerm.ifLt $(← reify xs k args[3]!) $(← reify xs k args[2]!) $u $t)
+  | some ``And => reifyIte xs k args[0]! (← reifyIte xs k args[1]! t u) u
+  | some ``Or => reifyIte xs k args[0]! t (← reifyIte xs k args[1]! t u)
+  | _ => throwError "total%: cannot read the condition {c}"
+
 /-- Reads an expression over the bound variables `xs` as a term with `k` variables. -/
 partial def reify (xs : Array Expr) (k : Nat) (e : Expr) : TermElabM Lean.Term := do
   let e := (← instantiateMVars e).headBeta
@@ -84,10 +100,8 @@ partial def reify (xs : Array Expr) (k : Nat) (e : Expr) : TermElabM Lean.Term :
   if let .letE _ _ v b _ := e then return ← reify xs k (b.instantiate1 v)
   let args := e.getAppArgs
   if let some c := e.getAppFn.constName? then
-    if c == ``ite && args.size == 5 && args[1]!.isAppOfArity ``Eq 3 then
-      let a ← reify xs k args[1]!.appFn!.appArg!
-      let b ← reify xs k args[1]!.appArg!
-      return ← `(TotalTerm.ifEq $a $b $(← reify xs k args[3]!) $(← reify xs k args[4]!))
+    if c == ``ite && args.size == 5 then
+      return ← reifyIte xs k args[1]! (← reify xs k args[3]!) (← reify xs k args[4]!)
     if c == ``HAdd.hAdd && args.size == 6 then
       return ← `($(← reify xs k args[4]!) + $(← reify xs k args[5]!))
     if c == ``HSub.hSub && args.size == 6 then
@@ -107,6 +121,8 @@ partial def reify (xs : Array Expr) (k : Nat) (e : Expr) : TermElabM Lean.Term :
         return ← `(Semiterm.func $(mkCIdent sym) ![$ts,*])
   if let some e' ← unfoldDefinition? e then return ← reify xs k e'
   throwError "total%: cannot read {e} as a term"
+
+end
 
 /-- `total% f` is the total function of arity `k` computed by `f : V → ⋯ → V`, read as a term,
 where `k` comes from the expected type `TotalFunction k`. -/
@@ -132,4 +148,7 @@ syntax "total_defined" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 
 macro_rules
   | `(tactic| total_defined [$fs,*]) =>
-    `(tactic| (apply FFL.FirstOrder.Arithmetic.TotalTerm.defined_of_eq; intro v; simp [$fs,*]))
+    `(tactic| (
+      apply FFL.FirstOrder.Arithmetic.TotalTerm.defined_of_eq
+      intro v
+      simp [$fs,*] <;> split_ifs <;> simp_all))

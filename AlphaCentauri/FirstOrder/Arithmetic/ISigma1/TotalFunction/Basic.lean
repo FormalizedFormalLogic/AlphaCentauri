@@ -228,6 +228,11 @@ def ifEq : TotalFunction 4 :=
   ofDefined (.mkSigma “y a b c d. (a = b ∧ y = c) ∨ (a ≠ b ∧ y = d)”) fun _ _ _ ↦
     ⟨fun v ↦ if v 0 = v 1 then v 2 else v 3, .mk fun v ↦ by by_cases h : v 1 = v 2 <;> simp [h]⟩
 
+/-- `ifLt a b c d` is `c` if `a < b` and `d` otherwise. -/
+def ifLt : TotalFunction 4 :=
+  ofDefined (.mkSigma “y a b c d. (a < b ∧ y = c) ∨ (¬a < b ∧ y = d)”) fun _ _ _ ↦
+    ⟨fun v ↦ if v 0 < v 1 then v 2 else v 3, .mk fun v ↦ by by_cases h : v 1 < v 2 <;> simp [h]⟩
+
 end TotalFunction
 
 namespace TotalTerm
@@ -245,6 +250,9 @@ def numeral (m : ℕ) : TotalTerm n := .func (TotalFunction.numeral m) ![]
 
 /-- `ifEq a b t u` is `t` if `a = b` and `u` otherwise. -/
 def ifEq (a b t u : TotalTerm n) : TotalTerm n := .func TotalFunction.ifEq ![a, b, t, u]
+
+/-- `ifLt a b t u` is `t` if `a < b` and `u` otherwise. -/
+def ifLt (a b t u : TotalTerm n) : TotalTerm n := .func TotalFunction.ifLt ![a, b, t, u]
 
 lemma val_func_of_defined {k : ℕ} {f : TotalFunction k} {g : (Fin k → V) → V}
     (hg : 𝚺ᴬ₁.DefinedFunction g f.graph) (v : Fin k → TotalTerm n) :
@@ -276,6 +284,13 @@ lemma val_ifEq (a c t u : TotalTerm n) :
   val_func_of_defined (g := fun v ↦ if v 0 = v 1 then v 2 else v 3)
     (.mk fun v ↦ by
       by_cases h : v 1 = v 2 <;> simp [TotalFunction.ifEq, TotalFunction.ofDefined, h]) _
+
+@[simp]
+lemma val_ifLt (a c t u : TotalTerm n) :
+    (ifLt a c t u).val b e = if a.val b e < c.val b e then t.val b e else u.val b e :=
+  val_func_of_defined (g := fun v ↦ if v 0 < v 1 then v 2 else v 3)
+    (.mk fun v ↦ by
+      by_cases h : v 1 < v 2 <;> simp [TotalFunction.ifLt, TotalFunction.ofDefined, h]) _
 
 end TotalTerm
 

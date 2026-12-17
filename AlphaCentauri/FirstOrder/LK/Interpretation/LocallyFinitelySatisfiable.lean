@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
-public import AlphaCentauri.FirstOrder.FiniteModel
+public import Foundation.FirstOrder.LK.FiniteModel
 /-!
 # Locally finitely satisfiable theories
 -/
@@ -14,34 +14,7 @@ namespace FFL.FirstOrder
 
 open _root_.FFL.Entailment
 
-namespace Theory
-
-variable {L : Language} {T : Theory L}
-
-/--
-`T` is locally finitely satisfiable: every finite subset of `T` has a finite model.
-- [Hor11, §3]
-- [Hor12, §1]
--/
-def LocallyFinitelySatisfiable (T : Theory L) : Prop := ∀ F ⊆ T, F.Finite → F.HasFiniteModel
-
-lemma LocallyFinitelySatisfiable.of_eventually (V : ℕ → Type) [∀ n, Nonempty (V n)]
-    [∀ n, Finite (V n)] [∀ n, Tarski.Structure L (V n)]
-    (h : ∀ σ ∈ T, ∀ᶠ n in Filter.atTop, (V n)↓[L] ⊧ σ) : T.LocallyFinitelySatisfiable := by
-  intro F hF hfin
-  obtain ⟨n, hn⟩ := ((Filter.eventually_all_finite hfin).mpr fun σ hσ ↦ h σ (hF hσ)).exists
-  use V n, inferInstance, inferInstance, inferInstance
-  exact models_theory_iff.mpr hn
-
-theorem LocallyFinitelySatisfiable.not_finiteAxiomatizable (hT : T.LocallyFinitelySatisfiable)
-    (h : ¬T.HasFiniteModel) : ¬FiniteAxiomatizable T := by
-  intro hfa
-  obtain ⟨F, hFT, hfin, hequiv⟩ := finiteAxiomatizable_iff_exists_finite_subset.mp hfa
-  obtain ⟨V, hV, hf, s, hVF⟩ := hT F hFT hfin
-  exact h ⟨V, hV, hf, s, models_theory_iff.mpr fun σ hσ ↦
-    models_of_provable hVF (hequiv.le.pbl <| by_axm hσ)⟩
-
-end Theory
+universe u
 
 namespace DirectInterpretation
 
@@ -58,8 +31,8 @@ lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
     ∃ F ⊆ T, F.Finite ∧ ∃ _ : 𝗘𝗤 L₁ ⪯ F, Nonempty (F ⊳ U) := by
   have : Fintype ((k : ℕ) × L₂.Func k) := Language.Finite.func
   obtain ⟨S, hS, hUS⟩ := hU
-  have : S ⪯ U := hUS.symm.le
-  have : U ⪯ S := hUS.le
+  have : S ⪯ U := hUS.le
+  have : U ⪯ S := hUS.symm.le
   let thm {σ : Sentence L₁} (_ : T ⊢ σ) : Sentence L₁ := σ
   let Φ : Theory L₁ := 𝗘𝗤 L₁ ∪ (π.translate '' S ∪
     {thm π.trln.domain_nonempty, thm π.trln.preserve_eq} ∪
@@ -100,8 +73,8 @@ A finitely axiomatizable theory interpreted in a locally finitely satisfiable th
 model.
 - [Hor11, §3, Proposition 3.2]
 -/
-lemma hasFiniteModel (hT : T.LocallyFinitelySatisfiable) (hU : FiniteAxiomatizable U) :
-    U.HasFiniteModel := by
+lemma hasFiniteModel (hT : T.LocallyFinitelySatisfiable.{u}) (hU : FiniteAxiomatizable U) :
+    U.HasFiniteModel.{u} := by
   obtain ⟨F, hF, hfin, _, ⟨τ⟩⟩ := π.exists_finite_subset hU
   obtain ⟨V, _, _, _, _, _⟩ := (hT F hF hfin).exists_eq
   have : Finite (τ.Model V) := .of_injective _ fun _ _ ↦ DirectTranslation.Model.val_inj_iff.mp
@@ -112,8 +85,8 @@ lemma hasFiniteModel (hT : T.LocallyFinitelySatisfiable) (hU : FiniteAxiomatizab
 A theory interpreted in a locally finitely satisfiable theory is locally finitely satisfiable.
 - [Hor11, §3, Theorem 3.3]
 -/
-theorem locallyFinitelySatisfiable (hT : T.LocallyFinitelySatisfiable) :
-    U.LocallyFinitelySatisfiable := by
+theorem locallyFinitelySatisfiable (hT : T.LocallyFinitelySatisfiable.{u}) :
+    U.LocallyFinitelySatisfiable.{u} := by
   intro F hF hfin
   have : F ⪯ U := Theory.Proof.weakerThan_of_le hF
   exact π.ofWeakerThanRight.hasFiniteModel hT <| .of_finite hfin
@@ -124,8 +97,8 @@ A locally finitely satisfiable theory interprets no finitely axiomatizable theor
 models.
 - [Hor11, §3, Proposition 3.2]
 -/
-theorem notInterprets_of_not_hasFiniteModel (hT : T.LocallyFinitelySatisfiable)
-    (hU : FiniteAxiomatizable U) (h : ¬U.HasFiniteModel) : T ⋫ U :=
+theorem notInterprets_of_not_hasFiniteModel (hT : T.LocallyFinitelySatisfiable.{u})
+    (hU : FiniteAxiomatizable U) (h : ¬U.HasFiniteModel.{u}) : T ⋫ U :=
   ⟨fun π ↦ h <| π.hasFiniteModel hT hU⟩
 
 end DirectInterpretation

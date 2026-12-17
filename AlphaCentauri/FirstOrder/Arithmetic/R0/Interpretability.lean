@@ -1,7 +1,8 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Approximation
-public import AlphaCentauri.FirstOrder.Arithmetic.R0.Basic
+public import Foundation.FirstOrder.Arithmetic.R0.Basic
+public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 /-!
 # Interpretability in `𝗥₀`
@@ -17,7 +18,7 @@ namespace R0
 `𝗥₀` does not interpret `𝗤`.
 -/
 theorem notInterprets_Q : 𝗥₀ ⋫ 𝗤 :=
-  DirectInterpretation.notInterprets_of_not_hasFiniteModel locallyFinitelySatisfiable
+  DirectInterpretation.notInterprets_of_not_hasFiniteModel locallyFinitelySatisfiable.{0}
     RobinsonQ.finiteAxiomatizable RobinsonQ.not_hasFiniteModel
 
 open Visser ORingStructure Encodable DirectTranslation
@@ -70,7 +71,7 @@ A recursively enumerable locally finitely satisfiable theory is interpretable in
 - [Vis14a]
 -/
 lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈ T))
-    (h : T.LocallyFinitelySatisfiable) : Nonempty (𝗥₀ ⊳ T) := by
+    (h : T.LocallyFinitelySatisfiable.{0}) : Nonempty (𝗥₀ ⊳ T) := by
   have hP : REPred fun p ↦ ∃ σ ∈ T, encode σ = p := by
     have heq : PrimrecPred fun x : ℕ × Sentence L ↦ encode x.2 = x.1 :=
       Primrec.eq.comp (Primrec.encode.comp Primrec.snd) Primrec.fst
@@ -119,8 +120,8 @@ if it is locally finitely satisfiable.
 - [Vis14a]
 -/
 theorem nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
-    Nonempty (𝗥₀ ⊳ T) ↔ T.LocallyFinitelySatisfiable :=
-  ⟨fun ⟨π⟩ ↦ π.locallyFinitelySatisfiable locallyFinitelySatisfiable,
+    Nonempty (𝗥₀ ⊳ T) ↔ T.LocallyFinitelySatisfiable.{0} :=
+  ⟨fun ⟨π⟩ ↦ π.locallyFinitelySatisfiable locallyFinitelySatisfiable.{0},
     nonempty_interpretation_of_locallyFinitelySatisfiable hT⟩
 
 end R0

@@ -55,7 +55,7 @@ namespace FFL.FirstOrder.Arithmetic
 - [Bou91]
 - [Moh11, Corollary E]
 - [Kov24, Theorem 2.2] -/
-theorem IOpen.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗜𝗢𝗽𝗲𝗻 := by
+theorem IOpen.not_finiteAxiomatizable : ¬Entailment.FiniteAxiomatizable 𝗜𝗢𝗽𝗲𝗻 := by
   classical
   apply not_finiteAxiomatizable_iff.mpr
   intro F hsub hfin

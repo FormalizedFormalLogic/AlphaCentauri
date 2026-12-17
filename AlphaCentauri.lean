@@ -1,6 +1,7 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Misc
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin

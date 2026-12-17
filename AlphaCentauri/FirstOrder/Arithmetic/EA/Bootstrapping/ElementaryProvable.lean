@@ -66,9 +66,7 @@ open Theory ElementaryPresented
 variable (T : ArithmeticTheory) [T.ElementaryPresented]
 
 /-- In every model of `𝗘𝗔`, `∃ y, θ(y, x)` holds if and only if `x` is provable in `T`, for the
-`𝚫ᴬ₁` presentation of `T` given by its elementary presentation.
-- [AB05, §3.2]
-- [HP98, §V.3(g)] -/
+`𝚫ᴬ₁` presentation of `T` given by its elementary presentation. -/
 theorem ElementaryArithmetic.exists_elementaryProvableMatrix_iff_provable (V : Type)
     [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] (x : V) :
     letI := toΔ₁ T; haveI := locallyDelta0Axioms T (V := V)

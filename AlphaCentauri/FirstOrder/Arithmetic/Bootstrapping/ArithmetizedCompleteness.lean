@@ -199,17 +199,17 @@ lemma Equal.trans (h₁ : C.Equal u v) (h₂ : C.Equal v w) : C.Equal u w :=
 
 omit [𝗘𝗤 ℒₒᵣ ⪯ T] in
 variable (C) in
-private lemma equal_definable (u : V) : 𝚺ᴬ_[4]-Predicate[V] fun a ↦ C.Equal a u := by
+private lemma equal_definable (u : V) : 𝚺ᴬ₂-Predicate[V] fun a ↦ C.Equal a u := by
   have hf : 𝚺ᴬ₁-Function₁[V] fun a ↦
       (Semiformula.equal (Semiterm.fvar a) (Semiterm.fvar u) : Formula V ℒₒᵣ).val := by
     simp only [Semiformula.equal, Semiformula.rel_val, Nat.cast_ofNat, SemitermVec.val_succ,
       Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil]
     definability
-  exact (C.definable.of_lt (by simp)).comp₁ (hf.of_lt (by simp))
+  exact C.definable.comp₁ (hf.of_lt (by simp))
 
 variable (C) in
 lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
-  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 (4)
+  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 2
     (P := fun a ↦ C.Equal a u) (C.equal_definable u) (x := u) (Equal.refl C u)
   use a
   exact ⟨fun y hy hya ↦ hmin y hy (hya.trans ha), ha⟩
@@ -496,7 +496,7 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
     (h : ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
       ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val ∈ C) :
     ∃ i < m, (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C := by
-  have hMem : 𝚺ᴬ_[5]-Predicate[V] C.Mem := C.definable.of_lt (by simp)
+  have hMem : 𝚺ᴬ₃-Predicate[V] C.Mem := C.definable.of_lt (by simp)
   have hf : 𝚺ᴬ₁-Function₁[V] fun m ↦
       ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
         ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val := by
@@ -508,17 +508,17 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
       Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil,
       Bootstrapping.Arithmetic.val_numeral]
     definability
-  have hP : 𝚷ᴬ_[5]-Predicate[V] fun m ↦
+  have hP : 𝚷ᴬ₃-Predicate[V] fun m ↦
       ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
         ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val ∈ C :=
-    (C.definable.of_lt (by simp) : 𝚷ᴬ_[5]-Predicate[V] C.Mem).comp₁ (hf.of_lt (by simp))
-  have hQ : 𝚺ᴬ_[5]-Predicate[V] fun i ↦
+    (C.definable.of_lt (by simp) : 𝚷ᴬ₃-Predicate[V] C.Mem).comp₁ (hf.of_lt (by simp))
+  have hQ : 𝚺ᴬ₃-Predicate[V] fun i ↦
       (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C :=
     hMem.comp₁ (hg.of_lt (by simp))
   revert h
-  induction m using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 (5) with
+  induction m using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 3 with
   | definable =>
-    have h₁ : 𝚺ᴬ_[5]-Predicate[V] fun m ↦
+    have h₁ : 𝚺ᴬ₃-Predicate[V] fun m ↦
         ∃ i < m, (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C :=
       Bounding.HierarchySymbol.Definable.arithmetic_bexs_blt
         (P := fun _ i ↦ (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C)

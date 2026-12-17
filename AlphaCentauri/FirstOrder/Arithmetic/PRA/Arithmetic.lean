@@ -86,14 +86,19 @@ def OpenDefinable (P : W → Prop) : Prop :=
 
 namespace TermDefinable
 
-lemma var : TermDefinable fun x : W ↦ x := ⟨#0, by simp⟩
+lemma var : TermDefinable fun x : W ↦ x := by
+  use #0
+  simp
 
-lemma const (c : W) : TermDefinable fun _ : W ↦ c := ⟨&c, by simp⟩
+lemma const (c : W) : TermDefinable fun _ : W ↦ c := by
+  use &c
+  simp
 
 lemma func {k} (e : PrimrecCode k) {f : Fin k → W → W} (hf : ∀ i, TermDefinable (f i)) :
     TermDefinable fun x ↦ 𝗳[e] fun i ↦ f i x := by
   choose t ht using hf
-  exact ⟨.func e t, fun x ↦ by simp [Function.comp_def, ← ht]⟩
+  use .func e t
+  simp [Function.comp_def, ← ht]
 
 lemma func₁ (e : PrimrecCode 1) {f : W → W} (hf : TermDefinable f) :
     TermDefinable fun x ↦ 𝗳[e] ![f x] := by
@@ -119,23 +124,35 @@ lemma eq [Tarski.Structure.Eq ℒₚᵣ W] {f g : W → W} (hf : TermDefinable f
     OpenDefinable fun x ↦ f x = g x := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
-  exact ⟨“!!t = !!u”, by simp, fun x ↦ by simp [ht, hu]⟩
+  use “!!t = !!u”
+  and_intros
+  · simp
+  · simp [ht, hu]
 
 lemma not {P : W → Prop} (hP : OpenDefinable P) : OpenDefinable fun x ↦ ¬P x := by
   obtain ⟨φ, hφ, h⟩ := hP
-  exact ⟨∼φ, by simpa, fun x ↦ by simp [h]⟩
+  use ∼φ
+  and_intros
+  · simpa
+  · simp [h]
 
 lemma and {P Q : W → Prop} (hP : OpenDefinable P) (hQ : OpenDefinable Q) :
     OpenDefinable fun x ↦ P x ∧ Q x := by
   obtain ⟨φ, hφ, h⟩ := hP
   obtain ⟨ψ, hψ, h'⟩ := hQ
-  exact ⟨φ ⋏ ψ, by simp [hφ, hψ], fun x ↦ by simp [h, h']⟩
+  use φ ⋏ ψ
+  and_intros
+  · simp [hφ, hψ]
+  · simp [h, h']
 
 lemma or {P Q : W → Prop} (hP : OpenDefinable P) (hQ : OpenDefinable Q) :
     OpenDefinable fun x ↦ P x ∨ Q x := by
   obtain ⟨φ, hφ, h⟩ := hP
   obtain ⟨ψ, hψ, h'⟩ := hQ
-  exact ⟨φ ⋎ ψ, by simp [hφ, hψ], fun x ↦ by simp [h, h']⟩
+  use φ ⋎ ψ
+  and_intros
+  · simp [hφ, hψ]
+  · simp [h, h']
 
 lemma imp {P Q : W → Prop} (hP : OpenDefinable P) (hQ : OpenDefinable Q) :
     OpenDefinable fun x ↦ P x → Q x := by
@@ -242,12 +259,11 @@ lemma add_zero' : a + 0 = a := by
 lemma add_succ : a + 𝗳[PrimrecCode.succ] ![b] = 𝗳[PrimrecCode.succ] ![a + b] := by
   simp [← func_add, PrimrecCode.add]
 
-lemma add_one' : a + 1 = 𝗳[PrimrecCode.succ] ![a] := by
-  have := add_succ a 0
-  rwa [add_zero'] at this
-
 @[simp]
-lemma succ_eq_add_one : 𝗳[PrimrecCode.succ] ![a] = a + 1 := (add_one' a).symm
+lemma succ_eq_add_one : 𝗳[PrimrecCode.succ] ![a] = a + 1 := by
+  have := add_succ a 0
+  rw [add_zero'] at this
+  exact this.symm
 
 @[simp]
 lemma func_prec_add_one (g : PrimrecCode k) (h : PrimrecCode (k + 2)) (x : PrimrecORing W)
@@ -442,9 +458,6 @@ lemma lt_iff_exists_eq_add_add_one {x y : PrimrecORing W} : x < y ↔ ∃ d, y =
   · rintro ⟨d, rfl⟩
     rw [show x + (d + 1) = x + 1 + d by ring, tsub_add_eq_zero]
 
-lemma tsub_self' : a ∸ a = 0 := by
-  simpa using add_tsub_cancel_left' a 0
-
 instance models_PeanoMinus : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ⟨by
   intro σ h
   rcases h
@@ -501,8 +514,8 @@ instance models_PeanoMinus : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := 
     intro x h
     obtain ⟨d, hd⟩ := lt_iff_exists_eq_add_add_one.mp h
     have := congrArg (· ∸ x) hd
-    simp only [tsub_self', add_tsub_cancel_left'] at this
-    exact add_one_ne_zero d this.symm
+    simp only [add_tsub_cancel_left'] at this
+    exact add_one_ne_zero d (this.symm.trans (by simpa using add_tsub_cancel_left' x 0))
   case ltTrans =>
     suffices ∀ x y z : PrimrecORing W, x < y → y < z → x < z by simpa [models_iff]
     intro x y z h h'
@@ -583,7 +596,10 @@ lemma boundedSearch_spec (z w : PrimrecORing W) :
     rw [boundedSearch_add_one]
     split_ifs with h
     · exact ⟨le_add_right h₁, fun _ ↦ h, h₃⟩
-    · refine ⟨le_rfl, fun h' ↦ absurd h' (lt_irrefl _), fun hz ↦ ?_⟩
+    · and_intros
+      · exact le_rfl
+      · exact fun h' ↦ absurd h' (lt_irrefl _)
+      intro hz
       have hM : 𝗳[PrimrecCode.boundedSearch e] (x :> p) = x := by
         rcases h₁.lt_or_eq with h₁ | h₁
         · exact absurd (h₂ h₁) h
@@ -597,9 +613,8 @@ lemma exists_lt_iff_boundedSearch_lt (w : PrimrecORing W) :
   constructor
   · rintro ⟨z, hz, h⟩
     by_contra hM
-    have := (boundedSearch_spec e p z w).1
-    have hM : 𝗳[PrimrecCode.boundedSearch e] (w :> p) = w := (this.lt_or_eq.resolve_left hM)
-    exact (boundedSearch_spec e p z w).2.2 (by rwa [hM]) h
+    have hM' := ((boundedSearch_spec e p z w).1.lt_or_eq).resolve_left hM
+    exact (boundedSearch_spec e p z w).2.2 (by rwa [hM']) h
   · intro h
     exact ⟨_, h, (boundedSearch_spec e p 0 w).2.1 h⟩
 
@@ -640,11 +655,11 @@ lemma exists_code_val_eq (t : Semiterm ℒₚᵣ ξ n) :
       rfl⟩
   | @func k c w ih =>
     choose m e u h using ih
-    refine ⟨∑ i, m i,
+    use ∑ i, m i,
       .comp c fun i ↦ .comp (e i) (Fin.append (fun j ↦ .proj (Fin.castAdd _ j))
         fun l ↦ .proj (Fin.natAdd n (finSigmaFinEquiv ⟨i, l⟩))),
-      fun j ↦ u (finSigmaFinEquiv.symm j).1 (finSigmaFinEquiv.symm j).2,
-      fun W _ _ _ _ v ε ↦ ?_⟩
+      fun j ↦ u (finSigmaFinEquiv.symm j).1 (finSigmaFinEquiv.symm j).2
+    intro W _ _ _ _ v ε
     simp only [Semiterm.val_func, func_comp]
     congr 1
     funext i
@@ -665,8 +680,8 @@ lemma exists_term_iff_exists_lt (s : Semiterm ℒₚᵣ ξ (n + 1)) (t : Semiter
   let e' : PrimrecCode (n + m + 1) :=
     .comp e fun i ↦ .proj (Fin.cast (Nat.add_right_comm n 1 m) i)
   let vars : Fin (n + m) → Semiterm ℒₚᵣ ξ n := Fin.append (fun i ↦ #i) fun l ↦ &(u l)
-  refine ⟨.func .tsub ![.func .succ ![.func e'.boundedSearch (t :> vars)], t],
-    fun W _ _ _ _ v ε ↦ ?_⟩
+  use .func .tsub ![.func .succ ![.func e'.boundedSearch (t :> vars)], t]
+  intro W _ _ _ _ v ε
   have hvars : Semiterm.val v ε ∘ vars = Fin.append v (ε ∘ u) := by
     funext j
     refine Fin.addCases (fun j ↦ ?_) (fun l ↦ ?_) j <;> simp [vars]

@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import Foundation.FirstOrder.Arithmetic.Schemata
+public import Mathlib.Tactic.Ring
 
 /-!
 # Elementary arithmetic in `𝗣𝗥𝗔`
@@ -309,6 +310,202 @@ lemma add_one_add : (a + 1) + b = (a + b) + 1 := by
   | hP => open_definability
   | zero => simp
   | succ x ih => rw [add_add_one, ih, add_add_one]
+
+lemma add_comm' : a + b = b + a := by
+  induction b using induction with
+  | hP => open_definability
+  | zero => simp [zero_add']
+  | succ x ih => rw [add_add_one, ih, add_one_add]
+
+lemma add_assoc' : a + b + c = a + (b + c) := by
+  induction c using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih => rw [add_add_one, ih, add_add_one, add_add_one]
+
+local instance : AddCommMonoid (PrimrecORing W) where
+  add_assoc := add_assoc'
+  zero_add := zero_add'
+  add_zero := add_zero'
+  add_comm := add_comm'
+  nsmul := nsmulRec
+
+lemma zero_mul' : 0 * a = 0 := by
+  induction a using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih => simp [mul_add_one, ih]
+
+lemma add_one_mul : (a + 1) * b = a * b + b := by
+  induction b using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih =>
+    simp only [mul_add_one, ih]
+    simp only [add_assoc, add_comm, add_left_comm]
+
+lemma mul_comm' : a * b = b * a := by
+  induction b using induction with
+  | hP => open_definability
+  | zero => simp [zero_mul']
+  | succ x ih => rw [mul_add_one, ih, add_one_mul]
+
+lemma mul_add' : a * (b + c) = a * b + a * c := by
+  induction c using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih => rw [← add_assoc, mul_add_one, ih, mul_add_one, add_assoc]
+
+lemma mul_assoc' : a * b * c = a * (b * c) := by
+  induction c using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih => rw [mul_add_one, ih, mul_add_one, mul_add']
+
+lemma mul_one' : a * 1 = a := by
+  simpa [zero_add'] using mul_add_one a 0
+
+local instance : CommSemiring (PrimrecORing W) where
+  mul_assoc := mul_assoc'
+  one_mul a := by rw [mul_comm', mul_one']
+  mul_one := mul_one'
+  mul_comm := mul_comm'
+  left_distrib := mul_add'
+  right_distrib a b c := by rw [mul_comm', mul_add', mul_comm' a, mul_comm' b]
+  zero_mul := zero_mul'
+  mul_zero := mul_zero'
+
+lemma add_one_ne_zero : a + 1 ≠ 0 := by
+  simpa using succ_ne_zero a
+
+lemma eq_zero_or_eq_pred_add_one : a = 0 ∨ a = 𝗳[PrimrecCode.pred] ![a] + 1 := by
+  induction a using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x _ => simp
+
+lemma tsub_one : a ∸ 1 = 𝗳[PrimrecCode.pred] ![a] := by
+  simpa using tsub_add_one a 0
+
+lemma add_one_tsub_add_one : (a + 1) ∸ (b + 1) = a ∸ b := by
+  induction b using induction with
+  | hP => open_definability
+  | zero => simp [tsub_one]
+  | succ x ih => rw [tsub_add_one, ih, ← tsub_add_one]
+
+lemma add_tsub_cancel_left' : (a + b) ∸ a = b := by
+  induction a using induction with
+  | hP => open_definability
+  | zero => simp [zero_add']
+  | succ x ih => rw [add_one_add, add_one_tsub_add_one, ih]
+
+lemma tsub_add_eq_zero : a ∸ (a + b) = 0 := by
+  induction b using induction with
+  | hP => open_definability
+  | zero => simpa using add_tsub_cancel_left' a 0
+  | succ x ih => rw [add_add_one, tsub_add_one, ih, pred_zero]
+
+lemma eq_add_tsub_or_eq_add_tsub : b = a + (b ∸ a) ∨ a = b + (a ∸ b) := by
+  induction b using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih =>
+    rcases ih with h | h
+    · left
+      have e : (x + 1) ∸ a = (x ∸ a) + 1 := by
+        calc (x + 1) ∸ a = (a + ((x ∸ a) + 1)) ∸ a := by rw [← add_assoc, ← h]
+          _ = (x ∸ a) + 1 := add_tsub_cancel_left' _ _
+      rw [e, ← add_assoc, ← h]
+    · rcases eq_zero_or_eq_pred_add_one (a ∸ x) with h0 | h1
+      · have ha : a = x := by simpa [h0] using h
+        subst ha
+        left
+        rw [add_tsub_cancel_left']
+      · have ha : a = (x + 1) + 𝗳[PrimrecCode.pred] ![a ∸ x] := by
+          calc a = x + (a ∸ x) := h
+            _ = x + (𝗳[PrimrecCode.pred] ![a ∸ x] + 1) := congrArg (x + ·) h1
+            _ = (x + 1) + 𝗳[PrimrecCode.pred] ![a ∸ x] := by ring
+        right
+        generalize 𝗳[PrimrecCode.pred] ![a ∸ x] = d at ha
+        subst ha
+        rw [add_tsub_cancel_left']
+
+lemma lt_iff_exists_eq_add_add_one {x y : PrimrecORing W} : x < y ↔ ∃ d, y = x + (d + 1) := by
+  rw [lt_def, succ_eq_add_one]
+  constructor
+  · intro h
+    rcases eq_add_tsub_or_eq_add_tsub (x + 1) y with h' | h'
+    · use y ∸ (x + 1)
+      nth_rewrite 1 [h']
+      ring
+    · use 0
+      simpa [h] using h'.symm
+  · rintro ⟨d, rfl⟩
+    rw [show x + (d + 1) = x + 1 + d by ring, tsub_add_eq_zero]
+
+lemma tsub_self' : a ∸ a = 0 := by
+  simpa using add_tsub_cancel_left' a 0
+
+/-- `PrimrecORing W` is a model of `𝗣𝗔⁻`.
+- [Par72, §1] -/
+instance models_PeanoMinus : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ⟨by
+  intro σ h
+  rcases h <;> simp [models_iff, Semiformula.eval_bexsLTSucc, Tarski.Structure.le_iff_of_eq_of_lt]
+  case equal σ h =>
+    have : (PrimrecORing W)↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
+    exact models_theory_iff.mp this σ h
+  case addAssoc => exact add_assoc
+  case addComm => exact add_comm
+  case addEqOfLt =>
+    intro x y h
+    obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
+    use d + 1
+    exact ⟨lt_iff_exists_eq_add_add_one.mpr ⟨x, by ring⟩, rfl⟩
+  case zeroLe =>
+    intro x
+    rcases eq_zero_or_eq_pred_add_one x with h | h
+    · exact .inl h.symm
+    · exact .inr (lt_iff_exists_eq_add_add_one.mpr ⟨_, by rw [h, zero_add]⟩)
+  case zeroLtOne => exact lt_iff_exists_eq_add_add_one.mpr ⟨0, by simp⟩
+  case oneLeOfZeroLt =>
+    intro x h
+    obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
+    rcases eq_zero_or_eq_pred_add_one d with hd | hd
+    · exact .inl (by simp [hd])
+    · rw [hd]
+      exact .inr (lt_iff_exists_eq_add_add_one.mpr ⟨_, by ring⟩)
+  case addLtAdd =>
+    intro x y z h
+    obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
+    exact lt_iff_exists_eq_add_add_one.mpr ⟨d, by ring⟩
+  case mulAssoc => exact mul_assoc
+  case mulComm => exact mul_comm
+  case mulLtMul =>
+    intro x y z h hz
+    obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
+    obtain ⟨e, rfl⟩ := lt_iff_exists_eq_add_add_one.mp hz
+    exact lt_iff_exists_eq_add_add_one.mpr ⟨(d + 1) * e + d, by ring⟩
+  case distr => exact mul_add
+  case ltIrrefl =>
+    intro x h
+    obtain ⟨d, hd⟩ := lt_iff_exists_eq_add_add_one.mp h
+    have := congrArg (· ∸ x) hd
+    simp only [tsub_self', add_tsub_cancel_left'] at this
+    exact add_one_ne_zero d this.symm
+  case ltTrans =>
+    intro x y z h h'
+    obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
+    obtain ⟨e, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h'
+    exact lt_iff_exists_eq_add_add_one.mpr ⟨d + 1 + e, by ring⟩
+  case ltTri =>
+    intro x y
+    rcases eq_add_tsub_or_eq_add_tsub x y with h | h
+    · rcases eq_zero_or_eq_pred_add_one (y ∸ x) with h0 | h1
+      · exact .inr (.inl (by simpa [h0] using h.symm))
+      · exact .inl (lt_iff_exists_eq_add_add_one.mpr ⟨_, h.trans (congrArg (x + ·) h1)⟩)
+    · rcases eq_zero_or_eq_pred_add_one (x ∸ y) with h0 | h1
+      · exact .inr (.inl (by simpa [h0] using h))
+      · exact .inr (.inr (lt_iff_exists_eq_add_add_one.mpr ⟨_, h.trans (congrArg (y + ·) h1)⟩))⟩
 
 end bootstrap
 

@@ -74,11 +74,6 @@ lemma succ_ne_zero (x : W) : 𝗳[PrimrecCode.succ] ![x] ≠ 𝗳[PrimrecCode.ze
   simp [models_iff] at h
   exact h x
 
-lemma succ_injective {x y : W} (h : 𝗳[PrimrecCode.succ] ![x] = 𝗳[PrimrecCode.succ] ![y]) : x = y := by
-  have H := Theory.models W 𝗣𝗥𝗔 (.inl (.inr (.inr rfl)))
-  simp [models_iff] at H
-  exact H x y h
-
 section definable
 
 variable {W : Type*} [Tarski.Structure ℒₚᵣ W]
@@ -100,8 +95,6 @@ lemma func {k} (e : PrimrecCode k) {f : Fin k → W → W} (hf : ∀ i, TermDefi
     TermDefinable fun x ↦ 𝗳[e] fun i ↦ f i x := by
   choose t ht using hf
   exact ⟨.func e t, fun x ↦ by simp [Function.comp_def, ← ht]⟩
-
-lemma func₀ (e : PrimrecCode 0) : TermDefinable fun _ : W ↦ 𝗳[e] ![] := const _
 
 lemma func₁ (e : PrimrecCode 1) {f : W → W} (hf : TermDefinable f) :
     TermDefinable fun x ↦ 𝗳[e] ![f x] := by
@@ -188,8 +181,7 @@ namespace PrimrecORing
 
 open PrimitiveRecursiveArithmetic
 
-variable {W : Type*} [Nonempty W] [Tarski.Structure ℒₚᵣ W] [Tarski.Structure.Eq ℒₚᵣ W]
-  [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔]
+variable {W : Type*} [Tarski.Structure ℒₚᵣ W]
 
 local notation:max "𝗳[" e "]" => Tarski.Structure.func (L := ℒₚᵣ) (M := PrimrecORing W) e
 
@@ -207,6 +199,36 @@ lemma func_add : 𝗳[PrimrecCode.add] ![a, b] = a + b := rfl
 lemma func_mul : 𝗳[PrimrecCode.mul] ![a, b] = a * b := rfl
 
 lemma lt_def : a < b ↔ 𝗳[PrimrecCode.tsub] ![𝗳[PrimrecCode.succ] ![a], b] = 0 := Iff.rfl
+
+end basic
+
+section definable
+
+variable {f g : PrimrecORing W → PrimrecORing W}
+
+lemma termDefinable_add (hf : TermDefinable f) (hg : TermDefinable g) :
+    TermDefinable fun x ↦ f x + g x := TermDefinable.func₂ PrimrecCode.add hf hg
+
+lemma termDefinable_mul (hf : TermDefinable f) (hg : TermDefinable g) :
+    TermDefinable fun x ↦ f x * g x := TermDefinable.func₂ PrimrecCode.mul hf hg
+
+variable [Tarski.Structure.Eq ℒₚᵣ W]
+
+lemma openDefinable_lt (hf : TermDefinable f) (hg : TermDefinable g) :
+    OpenDefinable fun x ↦ f x < g x :=
+  OpenDefinable.eq (.func₂ _ (.func₁ _ hf) hg) (.const _)
+
+lemma openDefinable_le (hf : TermDefinable f) (hg : TermDefinable g) :
+    OpenDefinable fun x ↦ f x ≤ g x :=
+  (OpenDefinable.eq hf hg).or (openDefinable_lt hf hg)
+
+end definable
+
+variable [Nonempty W] [Tarski.Structure.Eq ℒₚᵣ W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔]
+
+section basic
+
+variable {k : ℕ} (a b : PrimrecORing W)
 
 @[simp]
 lemma func_prec_zero' (g : PrimrecCode k) (h : PrimrecCode (k + 2)) (v : Fin k → PrimrecORing W) :
@@ -260,30 +282,6 @@ lemma tsub_add_one : a ∸ (b + 1) = 𝗳[PrimrecCode.pred] ![a ∸ b] := by
   simp [PrimrecCode.tsub]
 
 end basic
-
-section definable
-
-variable {f g : PrimrecORing W → PrimrecORing W}
-
-omit [Nonempty W] [Tarski.Structure.Eq ℒₚᵣ W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] in
-lemma termDefinable_add (hf : TermDefinable f) (hg : TermDefinable g) :
-    TermDefinable fun x ↦ f x + g x := TermDefinable.func₂ PrimrecCode.add hf hg
-
-omit [Nonempty W] [Tarski.Structure.Eq ℒₚᵣ W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] in
-lemma termDefinable_mul (hf : TermDefinable f) (hg : TermDefinable g) :
-    TermDefinable fun x ↦ f x * g x := TermDefinable.func₂ PrimrecCode.mul hf hg
-
-omit [Nonempty W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] in
-lemma openDefinable_lt (hf : TermDefinable f) (hg : TermDefinable g) :
-    OpenDefinable fun x ↦ f x < g x :=
-  OpenDefinable.eq (.func₂ _ (.func₁ _ hf) hg) (.const _)
-
-omit [Nonempty W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] in
-lemma openDefinable_le (hf : TermDefinable f) (hg : TermDefinable g) :
-    OpenDefinable fun x ↦ f x ≤ g x :=
-  (OpenDefinable.eq hf hg).or (openDefinable_lt hf hg)
-
-end definable
 
 /-- Proves `OpenDefinable P` and `TermDefinable f` for explicitly written `P` and `f`. -/
 local macro "open_definability" : tactic =>
@@ -397,7 +395,7 @@ lemma add_one_tsub_add_one : (a + 1) ∸ (b + 1) = a ∸ b := by
 lemma add_tsub_cancel_left' : (a + b) ∸ a = b := by
   induction a using induction with
   | hP => open_definability
-  | zero => simp [zero_add']
+  | zero => simp
   | succ x ih => rw [add_one_add, add_one_tsub_add_one, ih]
 
 lemma tsub_add_eq_zero : a ∸ (a + b) = 0 := by
@@ -447,8 +445,6 @@ lemma lt_iff_exists_eq_add_add_one {x y : PrimrecORing W} : x < y ↔ ∃ d, y =
 lemma tsub_self' : a ∸ a = 0 := by
   simpa using add_tsub_cancel_left' a 0
 
-/-- `PrimrecORing W` is a model of `𝗣𝗔⁻`.
-- [Par72, §1] -/
 instance models_PeanoMinus : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ⟨by
   intro σ h
   rcases h <;> simp [models_iff, Semiformula.eval_bexsLTSucc, Tarski.Structure.le_iff_of_eq_of_lt]
@@ -523,9 +519,6 @@ lemma tsub_eq_sub (a b : PrimrecORing W) : a ∸ b = a - b := by
   · intro h
     obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
     exact tsub_add_eq_zero a (d + 1)
-
-lemma pred_eq (a : PrimrecORing W) : 𝗳[PrimrecCode.pred] ![a] = a - 1 := by
-  rw [← tsub_one, tsub_eq_sub]
 
 @[simp]
 lemma ifZero_zero : 𝗳[PrimrecCode.ifZero] ![0, a, b] = a := by
@@ -703,16 +696,16 @@ lemma exists_term_iff_of_bounded {φ : Semiformula ℒₚᵣ ξ n} (hφ : Boundi
     obtain ⟨t₂, h₂⟩ := ih₂
     use .func .add ![t₁, t₂]
     intro W _ _ _ _ v ε
-    simp only [LogicalConnective.HomClass.map_and, h₁ W, h₂ W, Semiterm.val_func, Matrix.comp_vecCons'',
-      Matrix.comp₀]
+    simp only [LogicalConnective.HomClass.map_and, h₁ W, h₂ W, Semiterm.val_func,
+      Matrix.comp_vecCons'', Matrix.comp₀]
     exact (PrimrecORing.add_eq_zero_iff (W := W) _ _).symm
   | or _ _ ih₁ ih₂ =>
     obtain ⟨t₁, h₁⟩ := ih₁
     obtain ⟨t₂, h₂⟩ := ih₂
     use .func .mul ![t₁, t₂]
     intro W _ _ _ _ v ε
-    simp only [LogicalConnective.HomClass.map_or, h₁ W, h₂ W, Semiterm.val_func, Matrix.comp_vecCons'',
-      Matrix.comp₀]
+    simp only [LogicalConnective.HomClass.map_or, h₁ W, h₂ W, Semiterm.val_func,
+      Matrix.comp_vecCons'', Matrix.comp₀]
     exact (PrimrecORing.mul_eq_zero_iff (W := W) _ _).symm
   | ball hR ht _ ih =>
     simp only [Bounding.primrecLT] at hR
@@ -791,23 +784,19 @@ instance models_ISigma0 : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
     models_theory_sup _ _
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨φ, hφ, rfl⟩
-  obtain ⟨t, ht⟩ := PrimitiveRecursiveArithmetic.exists_term_iff_of_bounded
-    (closure_toPrimrec (Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ))
-  have hP (f : ℕ → W) (y : W) : Semiformula.Eval (M := PrimrecORing W) ![y] f φ ↔
-      (Semiformula.rel Language.Eq.eq ![t, .func PrimrecCode.zero ![]] :
-        Semiformula ℒₚᵣ ℕ 1).Eval ![y] f := by
-    apply (eval_toPrimrec φ ![y] f).symm.trans <| (ht W ![y] f).trans _
-    simp [Matrix.empty_eq]
+  obtain ⟨ψ, hψ, h⟩ := PrimitiveRecursiveArithmetic.exists_prenexHierarchy_iff_toPrimrec hφ
+  replace hψ : ψ.Open := by simpa [Bounding.PrenexHierarchy.zero_iff_bounded] using hψ
   simp [models_iff, Semiformula.eval_univCl, succInd]
   intro f h0 hs x
-  apply (hP f x).mpr
-  apply PrimitiveRecursiveArithmetic.succ_induction (W := W) (by simp) f ((hP f (0 : PrimrecORing W)).mp h0)
+  have hP (y : PrimrecORing W) : Semiformula.Eval ![y] f φ ↔ ψ.Eval (M := W) ![y] f :=
+    (eval_toPrimrec (W := W) φ ![y] f).symm.trans (h W ![y] f)
+  apply (hP x).mpr
+  apply PrimitiveRecursiveArithmetic.succ_induction (W := W) hψ f ((hP 0).mp h0)
   intro y hy
-  have := (hP f _).mp (hs y ((hP f y).mpr hy))
   have e : Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.succ ![y] =
       HAdd.hAdd (α := PrimrecORing W) (β := PrimrecORing W) y 1 := succ_eq_add_one (W := W) y
   rw [e]
-  exact this
+  exact (hP _).mp (hs y ((hP y).mpr hy))
 
 end PrimrecORing
 

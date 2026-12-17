@@ -20,8 +20,9 @@ instance : Semiformula.Operator.LT ℒₚᵣ :=
     .func PrimrecCode.zero ![]]⟩⟩
 
 lemma Semiformula.Operator.primrec_lt_def {ξ n} (t u : Semiterm ℒₚᵣ ξ n) :
-    op(<).operator ![t, u] = .rel Language.Eq.eq ![.func PrimrecCode.tsub ![.func PrimrecCode.succ ![t], u],
-      .func PrimrecCode.zero ![]] := by
+    op(<).operator ![t, u] =
+      .rel Language.Eq.eq ![.func PrimrecCode.tsub ![.func PrimrecCode.succ ![t], u],
+        .func PrimrecCode.zero ![]] := by
   simp [Operator.operator, Operator.LT.lt]
 
 /-- The bounding of `ℒₚᵣ` by `<`. -/

@@ -741,4 +741,34 @@ lemma exists_term_iff_of_bounded {φ : Semiformula ℒₚᵣ ξ n} (hφ : Boundi
 
 end PrimitiveRecursiveArithmetic
 
+namespace PrimrecORing
+
+variable {W : Type*} [Nonempty W] [Tarski.Structure ℒₚᵣ W] [Tarski.Structure.Eq ℒₚᵣ W]
+  [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔]
+
+instance models_ISigma0 : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
+  suffices (PrimrecORing W)↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0) from
+    models_theory_sup _ _
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨φ, hφ, rfl⟩
+  obtain ⟨t, ht⟩ := PrimitiveRecursiveArithmetic.exists_term_iff_of_bounded
+    (closure_toPrimrec (Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ))
+  have hP (f : ℕ → W) (y : W) : Semiformula.Eval (M := PrimrecORing W) ![y] f φ ↔
+      (Semiformula.rel Language.Eq.eq ![t, .func PrimrecCode.zero ![]] :
+        Semiformula ℒₚᵣ ℕ 1).Eval ![y] f := by
+    apply (eval_toPrimrec φ ![y] f).symm.trans <| (ht W ![y] f).trans _
+    simp [Matrix.empty_eq]
+  simp [models_iff, Semiformula.eval_univCl, succInd]
+  intro f h0 hs x
+  apply (hP f x).mpr
+  apply PrimitiveRecursiveArithmetic.succ_induction (W := W) (by simp) f ((hP f (0 : PrimrecORing W)).mp h0)
+  intro y hy
+  have := (hP f _).mp (hs y ((hP f y).mpr hy))
+  have e : Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.succ ![y] =
+      HAdd.hAdd (α := PrimrecORing W) (β := PrimrecORing W) y 1 := succ_eq_add_one (W := W) y
+  rw [e]
+  exact this
+
+end PrimrecORing
+
 end FFL.FirstOrder.Arithmetic

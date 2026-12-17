@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
 public import Foundation.Syntax.Predicate.Language
 public import Mathlib.Logic.Encodable.Basic
 
@@ -95,5 +96,17 @@ def Hom.oRingExp : ℒₒᵣ →ᵥ ℒₑₓₚ where
     | .add => ORingExp.Func.add
     | .mul => ORingExp.Func.mul
   rel := id
+
+/-- The language with equality as its only relation symbol and a `k`-ary function symbol for each
+code in `PrimrecCode k`. -/
+@[reducible]
+def primrec : Language where
+  Func := PrimrecCode
+  Rel := EqRel
+
+@[inherit_doc]
+notation "ℒₚᵣ" => primrec
+
+instance : Language.Eq ℒₚᵣ := ⟨EqRel.equal⟩
 
 end FFL.FirstOrder.Language

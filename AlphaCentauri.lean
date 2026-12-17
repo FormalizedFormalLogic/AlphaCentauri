@@ -74,6 +74,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.PiAxiomatization
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree
@@ -128,6 +129,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Interpretation
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
@@ -249,6 +252,7 @@ public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

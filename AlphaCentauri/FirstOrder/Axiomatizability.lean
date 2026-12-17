@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
+public import Foundation.FirstOrder.LK.FiniteModel
 
 /-!
 # Axiomatizability
@@ -35,48 +35,6 @@ structure FiniteAxiomatizableBy (T U : Theory L) : Prop where
   finite : U.Finite
   equiv : T ≊ U
 
-/-- `T` is finitely axiomatizable: some finite theory proves exactly the theorems of `T`.
-- [Lin97, Ch. 4 §1] -/
-def FiniteAxiomatizable (T : Theory L) : Prop := ∃ U : Theory L, FiniteAxiomatizableBy T U
-
-/-- Every finite theory is finitely axiomatizable.
-- [Lin97, Ch. 4 §1] -/
-lemma FiniteAxiomatizable.of_finite (h : T.Finite) : FiniteAxiomatizable T := ⟨T, h, .refl T⟩
-
-/-- Finite axiomatizability is invariant under provability equivalence.
-- [Lin97, Ch. 4 §1] -/
-lemma FiniteAxiomatizable.of_equiv (h : T ≊ U) :
-    FiniteAxiomatizable T → FiniteAxiomatizable U :=
-  fun ⟨F, hF, hTF⟩ ↦ ⟨F, hF, h.symm.trans hTF⟩
-
-/-- A theory is finitely axiomatizable iff a finite subtheory axiomatizes it.
-- [Lin97, Ch. 4 §1]
-- [HP98, Theorem I.2.52] -/
-lemma finiteAxiomatizable_iff_exists_finite_subset :
-    FiniteAxiomatizable T ↔ ∃ F : Theory L, F ⊆ T ∧ F.Finite ∧ T ≊ F := by
-  constructor
-  · rintro ⟨𝓕, h𝓕fin, h𝓕⟩
-    have H : ∀ σ : Sentence L, ∃ F : Theory L, F ⊆ T ∧ F.Finite ∧ (σ ∈ 𝓕 → F ⊢ σ) := by
-      intro σ
-      by_cases hσ : σ ∈ 𝓕
-      · obtain ⟨F, hsub, hfin, hprf⟩ :=
-          Compact.finite_provable (h𝓕.symm.le.wk (Axiomatized.by_axm hσ))
-        use F, hsub, by simpa using hfin, fun _ ↦ hprf
-      · use ∅, by simp, by simp, fun h ↦ absurd h hσ
-    choose f hsub hfin hprf using H
-    have hsub' : (⋃ σ ∈ 𝓕, f σ) ⊆ T := Set.iUnion₂_subset fun σ _ ↦ hsub σ
-    use ⋃ σ ∈ 𝓕, f σ, hsub', h𝓕fin.biUnion fun σ _ ↦ hfin σ
-    apply Equiv.antisymm_iff.mpr
-    and_intros
-    · apply h𝓕.le.trans
-      apply WeakerThan.ofAxm!
-      intro σ hσ
-      replace hσ : σ ∈ 𝓕 := by simpa using hσ
-      exact Axiomatized.weakening (Set.subset_biUnion_of_mem hσ) (hprf σ hσ)
-    · exact Theory.Proof.weakerThan_of_le hsub'
-  · rintro ⟨F, _, hfin, heq⟩
-    exact ⟨F, hfin, heq⟩
-
 /-- A theory is finitely axiomatizable iff a finset of its axioms axiomatizes it.
 - [Lin97, Ch. 4 §1]
 - [HP98, Theorem I.2.52] -/
@@ -84,10 +42,10 @@ lemma finiteAxiomatizable_iff_exists_finset :
     FiniteAxiomatizable T ↔ ∃ F : Finset (Sentence L), ↑F ⊆ T ∧ T ≊ (↑F : Theory L) := by
   constructor
   · intro h
-    obtain ⟨F, hsub, hfin, heq⟩ := finiteAxiomatizable_iff_exists_finite_subset.mp h
+    obtain ⟨F, hsub, hfin, heq⟩ := Theory.finiteAxiomatizable_iff_exists_finite_subset.mp h
     exact ⟨hfin.toFinset, by simpa using hsub, by simpa using heq⟩
   · rintro ⟨F, _, heq⟩
-    exact ⟨↑F, F.finite_toSet, heq⟩
+    exact ⟨↑F, F.finite_toSet, heq.symm⟩
 
 /-- The conjunction of a finset of sentences axiomatizes the theory of its members.
 - [Lin97, Ch. 4 §1] -/
@@ -111,10 +69,10 @@ lemma finiteAxiomatizable_iff_exists_sentence :
     obtain ⟨F, _, heq⟩ := finiteAxiomatizable_iff_exists_finset.mp h
     exact ⟨F.conj, heq.trans (equiv_singleton_Fconj F).symm⟩
   · rintro ⟨σ, heq⟩
-    exact ⟨{σ}, by simp, heq⟩
+    exact ⟨{σ}, by simp [AdjunctiveSet.Finite], heq.symm⟩
 
 lemma FiniteAxiomatizableBy.finiteAxiomatizable (h : FiniteAxiomatizableBy T U) :
-    FiniteAxiomatizable T := ⟨U, h⟩
+    FiniteAxiomatizable T := ⟨U, h.finite, h.equiv.symm⟩
 
 /-- The single sentence that axiomatizes `T`: the conjunction of the finite theory `U`.
 - [Lin97, Ch. 4 §1] -/
@@ -133,7 +91,7 @@ strictly weaker.
 - [HP98, Theorem I.2.52] -/
 lemma not_finiteAxiomatizable_iff :
     ¬FiniteAxiomatizable T ↔ ∀ F : Theory L, F ⊆ T → F.Finite → F ⪱ T := by
-  rw [finiteAxiomatizable_iff_exists_finite_subset]
+  rw [Theory.finiteAxiomatizable_iff_exists_finite_subset]
   constructor
   · intro h F hsub hfin
     have hle : F ⪯ T := Theory.Proof.weakerThan_of_le hsub
@@ -141,12 +99,4 @@ lemma not_finiteAxiomatizable_iff :
   · rintro h ⟨F, hsub, hfin, heq⟩
     exact (h F hsub hfin).notWT (Equiv.antisymm_iff.mp heq).1
 
-namespace Arithmetic
-
-/-- `𝗣𝗔⁻` is finitely axiomatizable.
-- [Lin97, Ch. 4 §1] -/
-lemma PeanoMinus.finiteAxiomatizable : FiniteAxiomatizable 𝗣𝗔⁻ :=
-  FiniteAxiomatizable.of_finite PeanoMinus.finite
-
-end Arithmetic
 end FFL.FirstOrder

@@ -25,17 +25,17 @@ namespace Arithmetic
 
 /-- Is `𝗕𝚺₁` finitely axiomatizable?
 - [Kay91, Exercise 10.4] -/
-open_problem BSigma1_finiteAxiomatizable := FiniteAxiomatizable (𝗕𝚺₁)
+open_problem BSigma1_finiteAxiomatizable := Entailment.FiniteAxiomatizable (𝗕𝚺₁)
 
 /-- Is `𝗜𝚺₀` finitely axiomatizable?
 - [HP98, Corollary V.4.39]
 - [Kay91, Exercise 10.4] -/
-open_problem ISigma0_finiteAxiomatizable := FiniteAxiomatizable 𝗜𝚺₀
+open_problem ISigma0_finiteAxiomatizable := Entailment.FiniteAxiomatizable 𝗜𝚺₀
 
 /-- Is `𝗜𝚺₀ ∪ 𝝮₁` finitely axiomatizable?
 - [HP98, Corollary V.4.39]
 - [Kay91, Exercise 10.4] -/
-open_problem ISigma0_union_Omega1_finiteAxiomatizable := FiniteAxiomatizable (𝗜𝚺₀ ∪ 𝝮₁)
+open_problem ISigma0_union_Omega1_finiteAxiomatizable := Entailment.FiniteAxiomatizable (𝗜𝚺₀ ∪ 𝝮₁)
 
 end Arithmetic
 

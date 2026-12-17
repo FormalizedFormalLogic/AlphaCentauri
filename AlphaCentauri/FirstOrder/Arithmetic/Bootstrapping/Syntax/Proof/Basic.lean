@@ -40,18 +40,6 @@ instance shiftRule.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) 
     ℌ-Function₂ (shiftRule : V → V → V) :=
   .of_zero shiftRule.defined.to_definable
 
-lemma Provable.exists_proof_ge {φ : V} (h : Provable T φ) (a : V) : ∃ d, a ≤ d ∧ Proof T d φ := by
-  obtain ⟨d₀, hd₀⟩ := h
-  apply ISigma1.succ_induction 𝚺 (P := fun a ↦ ∃ d, a ≤ d ∧ Proof T d φ) (by definability) _ _ a
-  · use d₀
-    simpa using hd₀
-  · rintro a ⟨d, had, hd⟩
-    use wkRule {φ} d
-    and_intros
-    · exact succ_le_iff_lt.mpr (had.trans_lt (d_lt_wkRule _ _))
-    · simp
-    · exact Derivation.wkRule (by simpa using hd.isFormulaSet) (subset_refl _) hd
-
 /-! ## Equality in the internal calculus -/
 
 section Equality
@@ -2122,12 +2110,6 @@ lemma typed_quote_shift (σ : ArithmeticSemisentence n) :
 lemma Semiformula.IsSemisentence.quote (σ : ArithmeticSemisentence n) :
     (⌜σ⌝ : Semiformula V ℒₒᵣ n).IsSemisentence :=
   typed_quote_shift σ
-
-lemma typed_quote_rew_subst {j : ℕ} (φ : ArithmeticSemisentence k)
-    (w : Fin k → ArithmeticSemiterm Empty j) :
-    (⌜Rew.subst w ▹ φ⌝ : Semiformula V ℒₒᵣ j) =
-      (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ ⌜(Rew.emb (w i) : SyntacticSemiterm ℒₒᵣ j)⌝ := by
-  simp [Sentence.typed_quote_def, Rewriting.emb_subst_eq_subst_emb]
 
 /-- If `T` proves the base case `∀ p⃗, φ(0, p⃗)` and the induction step
 `∀ x p⃗, φ(x, p⃗) 🡒 φ(x + 1, p⃗)`, then every instance of `φ` by numerals is internally provable. -/

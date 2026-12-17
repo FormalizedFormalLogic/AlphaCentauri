@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Reflexive
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Interpretable
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic

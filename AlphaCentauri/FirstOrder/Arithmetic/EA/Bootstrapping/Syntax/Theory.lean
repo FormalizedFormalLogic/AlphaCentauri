@@ -123,17 +123,14 @@ lemma axiomsDef_properOn : (axiomsDef T).ProperOn V := by
 
 end
 
-/-- The `𝚫ᴬ₁` presentation given by an elementary presentation. Not an instance, as it would
-conflict with the `Theory.Δ₁` instances of `𝗜𝚺 n` and `𝗣𝗔`.
-- [AB05, §3.2] -/
+/-- The `𝚫ᴬ₁` presentation given by an elementary presentation. -/
 noncomputable abbrev toΔ₁ : T.Δ₁ where
   ch := axiomsDef T
   mem_iff φ := (models_axiomsDef_iff T _).trans <| mem_iff φ _ (EA.iteratedExponential_iterate _ _)
   isDelta1 := HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
     fun _ _ _ ↦ axiomsDef_properOn T
 
-/-- In every model of `𝗘𝗔`, the axioms of an elementary presented theory are locally `𝚺ᴬ₀`.
-- [AB05, §3.2] -/
+/-- In every model of `𝗘𝗔`, the axioms of an elementary presented theory are locally `𝚺ᴬ₀`. -/
 lemma locallyDelta0Axioms {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] :
     letI := toΔ₁ T; EA.LocallyDelta0Axioms T V :=
   letI := toΔ₁ T

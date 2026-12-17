@@ -84,7 +84,7 @@ lemma exists_forall_of_setOf_mem_standardSystem {α : Type*} {q : α → Arithme
   classical
   obtain ⟨x, hx⟩ := exists_forall_of_mem_standardSystem hR hQ <| by
     intro s hs
-    choose f hf hfe using fun e : s ↦ hs e.2
+    choose f hf hfe using fun e : s ↦ hs e.property
     obtain ⟨x, hx⟩ := h (Finset.univ.image f) (by grind)
     use x
     intro e he

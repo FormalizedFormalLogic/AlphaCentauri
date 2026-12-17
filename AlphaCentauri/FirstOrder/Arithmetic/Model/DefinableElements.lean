@@ -137,13 +137,15 @@ variable (j M) in
 instance oringStructure : ORingStructure (sigmaDefinableElements (j + 1) M) where
   zero := ⟨0, mem_sigmaDefinableElements_iff.mpr ⟨.mkSigma “#0 = 0”, by simp⟩⟩
   one := ⟨1, mem_sigmaDefinableElements_iff.mpr ⟨.mkSigma “#0 = 1”, by simp⟩⟩
-  add a b := ⟨a.1 + b.1, mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
-    (.mkSigma “#0 = #1 + #2”) (v := ![a.1, b.1]) (Fin.forall_fin_two.mpr ⟨a.2, b.2⟩)
+  add a b := ⟨a.val + b.val, mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
+    (.mkSigma “#0 = #1 + #2”) (v := ![a.val, b.val])
+    (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩)
     fun x ↦ by simp⟩
-  mul a b := ⟨a.1 * b.1, mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
-    (.mkSigma “#0 = #1 * #2”) (v := ![a.1, b.1]) (Fin.forall_fin_two.mpr ⟨a.2, b.2⟩)
+  mul a b := ⟨a.val * b.val, mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
+    (.mkSigma “#0 = #1 * #2”) (v := ![a.val, b.val])
+    (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩)
     fun x ↦ by simp⟩
-  lt a b := a.1 < b.1
+  lt a b := a.val < b.val
 
 variable (j M) in
 /-- The inclusion of the definable elements into `M`. -/
@@ -166,7 +168,7 @@ theorem sigmaElementary [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
       (h : ∃ x : M, φ.val.Eval (x :> emb j M ∘ e) (emb j M ∘ f)) :
       ∃ x, φ.val.Eval (emb j M x :> emb j M ∘ e) (emb j M ∘ f) := by
     obtain ⟨x, hx, h, -⟩ :=
-      exists_least_mem_sigmaDefinableElements φ (fun i ↦ (e i).2) (fun i ↦ (f i).2) h
+      exists_least_mem_sigmaDefinableElements φ (fun i ↦ (e i).property) (fun i ↦ (f i).property) h
     use ⟨x, hx⟩
     exact h
   apply IsElementary.prenexHierarchyLE_of_tarskiVaught
@@ -194,14 +196,14 @@ theorem models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : (sigmaDefinableElements 
       simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
         Matrix.constant_eq_singleton] using this
     intro v h₀ hs a
-    have hM (x : sigmaDefinableElements (j + 1) M) : φ.Eval ![x.1] (emb j M ∘ v) ↔
+    have hM (x : sigmaDefinableElements (j + 1) M) : φ.Eval ![x.val] (emb j M ∘ v) ↔
         φ.Eval ![x] v := by
       simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using hK ⟨_, by omega, _, hφ⟩ ![x] v
     by_contra ha
     obtain ⟨x₀, hx₀, h₁, h₂⟩ := exists_least_mem_sigmaDefinableElements
       (.mkPi (∼φ) (by simpa using hφ.hierarchy)) (e := ![]) (f := emb j M ∘ v) (fun i ↦ i.elim0)
-      (fun i ↦ (v i).2) <| by
-        use a.1
+      (fun i ↦ (v i).property) <| by
+        use a.val
         simpa using (hM a).not.mpr ha
     have h₃ : ¬φ.Eval ![⟨x₀, hx₀⟩] v := by simpa [← hM] using h₁
     obtain ⟨y, rfl⟩ : ∃ y, x₀ = y + 1 := eq_succ_of_pos <| pos_iff_ne_zero.mpr <| by
@@ -230,11 +232,11 @@ theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
   · apply Semantics.ModelsSet.singleton_iff.mpr
     apply models_expAxiom_iff.mpr
     intro x
-    use ⟨Exp.exp x.1, exp_mem x.2⟩
+    use ⟨Exp.exp x.val, exp_mem x.property⟩
     apply (IsElementary.exponential_iff (ι := emb j M)
       (fun hφ ↦ sigmaElementary j ⟨0, Nat.zero_le _, 𝚷,
         Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩) _ _).mp
-    exact exponential_exp x.1
+    exact exponential_exp x.val
 
 end sigmaDefinableElements
 
@@ -356,7 +358,7 @@ theorem sigmaDefinableElements.not_models_BSigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
   have h₁ (x : sigmaDefinableElements (j + 1) M) :
       ∃ c < (⟨a, ha⟩ : sigmaDefinableElements (j + 1) M),
         _ ⊧/![c, x] (definesElementDef j).val := by
-    obtain ⟨c, hc⟩ := exists_definesElement x.2
+    obtain ⟨c, hc⟩ := exists_definesElement x.property
     use c
     and_intros
     · change ((c : sigmaDefinableElements (j + 1) M) : M) < (a : M)
@@ -389,7 +391,7 @@ theorem exists_model_nonstandard_sigmaDefinableElement :
     (φ.models_sigmaInv ![]).mp <| (hφ M ![] Empty.elim).mp <| by simpa [models_iff] using hM
   obtain ⟨x, hx, h₂, -⟩ := exists_least_mem_sigmaDefinableElements (j := 0)
     (.mkPi (φ.sigmaInv.rew Rew.emb).val Bounding.Prenex.val_hierarchy) (e := ![]) (f := fun _ ↦ 0)
-    (fun i ↦ i.elim0) (fun _ ↦ (0 : sigmaDefinableElements (0 + 1) M).2) (by simpa using h₁)
+    (fun i ↦ i.elim0) (fun _ ↦ (0 : sigmaDefinableElements (0 + 1) M).property) (by simpa using h₁)
   have h₀ : ¬IsNonstandardElement x := fun hns ↦ h M _ inferInstance ⟨x, hns⟩ hx
   obtain ⟨m, hm⟩ : ∃ m : ℕ, x ≤ (m : M) := by
     by_contra hlt
@@ -440,11 +442,11 @@ instance oringStructure : ORingStructure (definableClosure ℒₒᵣ A) where
     (fun i ↦ i.elim0) fun x ↦ by simp⟩
   one := ⟨1, mem_definableClosure_of_unique (ψ := “#0 = 1”) (v := ![])
     (fun i ↦ i.elim0) fun x ↦ by simp⟩
-  add a b := ⟨a.1 + b.1, mem_definableClosure_of_unique (ψ := “#0 = #1 + #2”)
-    (v := ![a.1, b.1]) (Fin.forall_fin_two.mpr ⟨a.2, b.2⟩) fun x ↦ by simp⟩
-  mul a b := ⟨a.1 * b.1, mem_definableClosure_of_unique (ψ := “#0 = #1 * #2”)
-    (v := ![a.1, b.1]) (Fin.forall_fin_two.mpr ⟨a.2, b.2⟩) fun x ↦ by simp⟩
-  lt a b := a.1 < b.1
+  add a b := ⟨a.val + b.val, mem_definableClosure_of_unique (ψ := “#0 = #1 + #2”)
+    (v := ![a.val, b.val]) (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩) fun x ↦ by simp⟩
+  mul a b := ⟨a.val * b.val, mem_definableClosure_of_unique (ψ := “#0 = #1 * #2”)
+    (v := ![a.val, b.val]) (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩) fun x ↦ by simp⟩
+  lt a b := a.val < b.val
 
 variable (A) in
 /-- The inclusion of the elements definable over `A` into `M`. -/
@@ -494,7 +496,7 @@ variable (A) in
 theorem isElementary : IsElementary (fun _ ↦ True) (emb A) := by
   apply IsElementary.of_tarskiVaught
   intro n φ e f h
-  obtain ⟨x, hx, hφ⟩ := exists_mem_of_exists φ (fun i ↦ (e i).2) (fun i ↦ (f i).2) h
+  obtain ⟨x, hx, hφ⟩ := exists_mem_of_exists φ (fun i ↦ (e i).property) (fun i ↦ (f i).property) h
   use ⟨x, hx⟩
   exact hφ
 
@@ -528,15 +530,15 @@ namespace definableElements
 open definableClosure
 
 lemma existsUnique_realize (a : definableElements ℒₒᵣ M) :
-    ∃! y : N, ∀ θ : ArithmeticSemisentence 1, M ⊧/![a.1] θ → N ⊧/![y] θ := by
-  obtain ⟨θa, ha⟩ := mem_definableElements_iff.mp a.2
+    ∃! y : N, ∀ θ : ArithmeticSemisentence 1, M ⊧/![a.val] θ → N ⊧/![y] θ := by
+  obtain ⟨θa, ha⟩ := mem_definableElements_iff.mp a.property
   obtain ⟨y, hy, huniq⟩ := (ElementaryEquiv.existsUnique_iff (N := N) θa).mp
-    ⟨a.1, (ha _).mpr rfl, fun x ↦ (ha x).mp⟩
+    ⟨a.val, (ha _).mpr rfl, fun x ↦ (ha x).mp⟩
   use y
   and_intros
   · intro θ hθ
     obtain ⟨z, hz, -⟩ := (ElementaryEquiv.existsUnique_iff (N := N) (θa ⋏ θ)).mp
-      ⟨a.1, by simpa [(ha _).mpr rfl] using hθ, fun x hx ↦
+      ⟨a.val, by simpa [(ha _).mpr rfl] using hθ, fun x hx ↦
         (ha x).mp (show M ⊧/![x] θa ∧ M ⊧/![x] θ by simpa using hx).1⟩
     rw [LogicalConnective.HomClass.map_and] at hz
     obtain rfl := huniq z hz.1
@@ -549,11 +551,11 @@ noncomputable def primeModelMap (a : definableElements ℒₒᵣ M) : N :=
   (existsUnique_realize a).exists.choose
 
 lemma realize_primeModelMap (a : definableElements ℒₒᵣ M)
-    {θ : ArithmeticSemisentence 1} (h : M ⊧/![a.1] θ) : N ⊧/![primeModelMap a] θ :=
+    {θ : ArithmeticSemisentence 1} (h : M ⊧/![a.val] θ) : N ⊧/![primeModelMap a] θ :=
   (existsUnique_realize a).exists.choose_spec θ h
 
 lemma eq_primeModelMap {a : definableElements ℒₒᵣ M} {y : N}
-    (h : ∀ θ : ArithmeticSemisentence 1, M ⊧/![a.1] θ → N ⊧/![y] θ) : y = primeModelMap a :=
+    (h : ∀ θ : ArithmeticSemisentence 1, M ⊧/![a.val] θ → N ⊧/![y] θ) : y = primeModelMap a :=
   (existsUnique_realize a).unique h fun _ ↦ realize_primeModelMap a
 
 lemma evalb_primeModelMap {n : ℕ} (φ : ArithmeticSemisentence n)
@@ -575,7 +577,7 @@ lemma evalb_primeModelMap {n : ℕ} (φ : ArithmeticSemisentence n)
       (ElementaryEquiv.models (L := ℒₒᵣ) (M₁ := M) (M₂ := N) (φ := φ)).mp
   | succ n ih =>
     intro hφ
-    obtain ⟨θ, hθ⟩ := mem_definableElements_iff.mp (v 0).2
+    obtain ⟨θ, hθ⟩ := mem_definableElements_iff.mp (v 0).property
     have h₁ := ih (∀¹ ((θ ⇜ ![#0]) 🡒 φ)) (Fin.tail v) <| by
       simp only [eval_all, LogicalConnective.HomClass.map_imply, eval_substs]
       intro x hx
@@ -592,9 +594,9 @@ lemma evalb_primeModelMap {n : ℕ} (φ : ArithmeticSemisentence n)
 
 lemma primeModelMap_mem (a : definableElements ℒₒᵣ M) :
     (primeModelMap a : N) ∈ definableElements ℒₒᵣ N := by
-  obtain ⟨θ, hθ⟩ := mem_definableElements_iff.mp a.2
+  obtain ⟨θ, hθ⟩ := mem_definableElements_iff.mp a.property
   obtain ⟨y, -, huniq⟩ := (ElementaryEquiv.existsUnique_iff (N := N) θ).mp
-    ⟨a.1, (hθ _).mpr rfl, fun x ↦ (hθ x).mp⟩
+    ⟨a.val, (hθ _).mpr rfl, fun x ↦ (hθ x).mp⟩
   have ha := realize_primeModelMap (N := N) a ((hθ _).mpr rfl)
   apply mem_definableElements_iff.mpr
   use θ

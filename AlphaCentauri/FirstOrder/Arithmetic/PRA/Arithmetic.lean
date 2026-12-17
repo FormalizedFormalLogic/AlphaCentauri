@@ -603,6 +603,8 @@ lemma ne_zero_iff_one_tsub_eq_zero (a : PrimrecORing W) : a ≠ 0 ↔ 1 ∸ a = 
 
 lemma mul_eq_zero_iff (a b : PrimrecORing W) : a * b = 0 ↔ a = 0 ∨ b = 0 := mul_eq_zero
 
+lemma add_eq_zero_iff (a b : PrimrecORing W) : a + b = 0 ↔ a = 0 ∧ b = 0 := add_eq_zero
+
 end search
 
 end PrimrecORing
@@ -644,6 +646,98 @@ lemma exists_code_val_eq (t : Semiterm ℒₚᵣ ξ n) :
     · simp
     · simp only [Fin.append_right, func_proj, Function.comp_apply]
       erw [Equiv.symm_apply_apply]
+
+lemma exists_term_iff_exists_lt (s : Semiterm ℒₚᵣ ξ (n + 1)) (t : Semiterm ℒₚᵣ ξ n) :
+    ∃ r : Semiterm ℒₚᵣ ξ n, ∀ (W : Type*) [Nonempty W] [Tarski.Structure ℒₚᵣ W]
+      [Tarski.Structure.Eq ℒₚᵣ W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] (v : Fin n → W) (ε : ξ → W),
+      (∃ z, 𝗳[PrimrecCode.tsub] ![𝗳[PrimrecCode.succ] ![z], t.val v ε] = 𝗳[PrimrecCode.zero] ![] ∧
+        s.val (z :> v) ε = 𝗳[PrimrecCode.zero] ![]) ↔ r.val v ε = 𝗳[PrimrecCode.zero] ![] := by
+  obtain ⟨m, e, u, he⟩ := exists_code_val_eq s
+  let e' : PrimrecCode (n + m + 1) :=
+    .comp e fun i ↦ .proj (Fin.cast (Nat.add_right_comm n 1 m) i)
+  let vars : Fin (n + m) → Semiterm ℒₚᵣ ξ n := Fin.append (fun i ↦ #i) fun l ↦ &(u l)
+  refine ⟨.func .tsub ![.func .succ ![.func e'.boundedSearch (t :> vars)], t],
+    fun W _ _ _ _ v ε ↦ ?_⟩
+  have hvars : Semiterm.val v ε ∘ vars = Fin.append v (ε ∘ u) := by
+    funext j
+    refine Fin.addCases (fun j ↦ ?_) (fun l ↦ ?_) j <;> simp [vars]
+  have key (z : W) : s.val (z :> v) ε = 𝗳[e'] (z :> Fin.append v (ε ∘ u)) := by
+    rw [he W, func_comp]
+    erw [Fin.append_cons]
+    simp only [func_proj, Function.comp_def]
+    rfl
+  simp only [key, Semiterm.val_func, Matrix.comp_vecCons'', Matrix.comp₀, hvars]
+  exact PrimrecORing.exists_lt_iff_boundedSearch_lt (W := W) e' (Fin.append v (ε ∘ u)) (t.val v ε)
+
+lemma exists_term_iff_of_bounded {φ : Semiformula ℒₚᵣ ξ n} (hφ : Bounding.primrecLT.Closure φ) :
+    ∃ t : Semiterm ℒₚᵣ ξ n, ∀ (W : Type*) [Nonempty W] [Tarski.Structure ℒₚᵣ W]
+      [Tarski.Structure.Eq ℒₚᵣ W] [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] (v : Fin n → W) (ε : ξ → W),
+      φ.Eval v ε ↔ t.val v ε = 𝗳[PrimrecCode.zero] ![] := by
+  induction hφ with
+  | verum n =>
+    use .func .zero ![]
+    intro W _ _ _ _ v ε
+    simp [Matrix.empty_eq]
+  | falsum n =>
+    use .func .succ ![.func .zero ![]]
+    intro W _ _ _ _ v ε
+    simpa [Matrix.empty_eq] using succ_ne_zero _
+  | rel r v =>
+    cases r
+    use .func .add ![.func .tsub ![v 0, v 1], .func .tsub ![v 1, v 0]]
+    intro W _ _ _ _ w ε
+    have h := Tarski.Structure.eq_lang (L := ℒₚᵣ) (M := W) (v := fun i ↦ (v i).val w ε)
+    simp only [Semiformula.eval_rel, Semiterm.val_func, Matrix.comp_vecCons'', Matrix.comp₀]
+    exact h.trans <| PrimrecORing.eq_iff_tsub_add_tsub_eq_zero (W := W) _ _
+  | nrel r v =>
+    cases r
+    use .func .tsub ![.func .succ ![.func .zero ![]],
+      .func .add ![.func .tsub ![v 0, v 1], .func .tsub ![v 1, v 0]]]
+    intro W _ _ _ _ w ε
+    have h := Tarski.Structure.eq_lang (L := ℒₚᵣ) (M := W) (v := fun i ↦ (v i).val w ε)
+    simp only [Semiformula.eval_nrel, Semiterm.val_func, Matrix.comp_vecCons'', Matrix.comp₀]
+    exact (not_congr <| h.trans <| PrimrecORing.eq_iff_tsub_add_tsub_eq_zero (W := W) _ _).trans
+      (PrimrecORing.ne_zero_iff_one_tsub_eq_zero (W := W) _)
+  | and _ _ ih₁ ih₂ =>
+    obtain ⟨t₁, h₁⟩ := ih₁
+    obtain ⟨t₂, h₂⟩ := ih₂
+    use .func .add ![t₁, t₂]
+    intro W _ _ _ _ v ε
+    simp only [LogicalConnective.HomClass.map_and, h₁ W, h₂ W, Semiterm.val_func, Matrix.comp_vecCons'',
+      Matrix.comp₀]
+    exact (PrimrecORing.add_eq_zero_iff (W := W) _ _).symm
+  | or _ _ ih₁ ih₂ =>
+    obtain ⟨t₁, h₁⟩ := ih₁
+    obtain ⟨t₂, h₂⟩ := ih₂
+    use .func .mul ![t₁, t₂]
+    intro W _ _ _ _ v ε
+    simp only [LogicalConnective.HomClass.map_or, h₁ W, h₂ W, Semiterm.val_func, Matrix.comp_vecCons'',
+      Matrix.comp₀]
+    exact (PrimrecORing.mul_eq_zero_iff (W := W) _ _).symm
+  | ball hR ht _ ih =>
+    simp only [Bounding.primrecLT] at hR
+    subst hR
+    obtain ⟨u, rfl⟩ := Rew.positive_iff.mp ht
+    obtain ⟨s, hs⟩ := ih
+    obtain ⟨r, hr⟩ := exists_term_iff_exists_lt (.func .tsub ![.func .succ ![.func .zero ![]], s]) u
+    use .func .tsub ![.func .succ ![.func .zero ![]], r]
+    intro W _ _ _ _ v ε
+    have key := (not_congr (hr W v ε)).trans
+      (PrimrecORing.ne_zero_iff_one_tsub_eq_zero (W := W) _)
+    simp only [Semiterm.val_func, Matrix.comp_vecCons'', Matrix.comp₀, not_exists, not_and] at key
+    simp [Semiformula.Operator.primrec_lt_def, hs W]
+    refine Iff.trans (forall_congr' fun z ↦ imp_congr_right fun _ ↦ ?_) key
+    exact not_not.symm.trans (not_congr (PrimrecORing.ne_zero_iff_one_tsub_eq_zero (W := W) _))
+  | bexs hR ht _ ih =>
+    simp only [Bounding.primrecLT] at hR
+    subst hR
+    obtain ⟨u, rfl⟩ := Rew.positive_iff.mp ht
+    obtain ⟨s, hs⟩ := ih
+    obtain ⟨r, hr⟩ := exists_term_iff_exists_lt s u
+    use r
+    intro W _ _ _ _ v ε
+    rw [← hr W]
+    simp [Semiformula.Operator.primrec_lt_def, hs W]
 
 end PrimitiveRecursiveArithmetic
 

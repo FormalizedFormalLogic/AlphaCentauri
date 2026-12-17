@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formula.Functions
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.ExponentialLanguage
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 
 /-!
@@ -88,59 +89,56 @@ namespace FFL.FirstOrder.Theory
 open Arithmetic Bounding
 open scoped Arithmetic.EA
 
-/-- `T` is elementary presented by the bounded formula `ax`: for `b` the `height`-th iterate of
-`x ↦ 2 ^ x` at the code of `φ`, `ax(⌜φ⌝, b)` holds in `ℕ` if and only if `φ` is an axiom of `T`.
+/-- `T` is elementary presented by the bounded formula `ax` of `ℒₑₓₚ`: `ax(⌜φ⌝)` holds in `ℕ`, with
+`exp` read as `x ↦ 2 ^ x`, if and only if `φ` is an axiom of `T`.
 - [AB05, §3.2] -/
 class ElementaryPresented (T : ArithmeticTheory) where
-  ax : ℬ[<, ℒₒᵣ].Semisentence 2
-  height : ℕ
-  mem_iff : ∀ (φ : Proposition ℒₒᵣ) (b : ℕ), IteratedExponential height (⌜φ⌝ : ℕ) b →
-    (ℕ ⊧/![⌜φ⌝, b] ax.val ↔ ∃ σ ∈ T, φ = σ)
+  ax : ℬ[<, ℒₑₓₚ].Semisentence 1
+  mem_iff : ∀ φ : Proposition ℒₒᵣ, ℕ ⊧/![⌜φ⌝] ax.val ↔ ∃ σ ∈ T, φ = σ
 
 namespace ElementaryPresented
 
 variable (T : ArithmeticTheory) [T.ElementaryPresented]
 
-/-- The `𝚫ᴬ₁` formula of the axioms of an elementary presented theory. -/
-noncomputable def axiomsDef : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “x. ∃ b, !(iteratedExponentialDef (height T)) x b ∧ !(ax T).val x b”)
-  (.mkPi “x. ∀ b, !(iteratedExponentialDef (height T)) x b → !(ax T).val x b”)
-
-section
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
-
-lemma models_axiomsDef_iff (x : V) :
-    V ⊧/![x] (axiomsDef T).val ↔ (ax T).val.Evalb ![x, Exp.exp^[height T] x] := by
-  simpa [axiomsDef, (IteratedExponential.defined _).iff] using
-    EA.exists_iteratedExponential_iff (fun b ↦ (ax T).val.Evalb ![x, b]) x (height T)
-
-lemma axiomsDef_properOn : (axiomsDef T).ProperOn V := by
-  intro e
-  simp [axiomsDef, (IteratedExponential.defined _).iff,
-    EA.exists_iteratedExponential_iff (fun b ↦ (ax T).val.Evalb ![e 0, b]),
-    EA.forall_iteratedExponential_iff (fun b ↦ (ax T).val.Evalb ![e 0, b])]
-
-end
-
 /-- The `𝚫ᴬ₁` presentation given by an elementary presentation. -/
 noncomputable abbrev toΔ₁ : T.Δ₁ where
-  ch := axiomsDef T
-  mem_iff φ := (models_axiomsDef_iff T _).trans <| mem_iff φ _ (EA.iteratedExponential_iterate _ _)
+  ch := EA.expDelta1 (ax T)
+  mem_iff φ := (EA.eval_expDelta1 (ax T) ![⌜φ⌝]).trans (mem_iff φ)
   isDelta1 := HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-    fun _ _ _ ↦ axiomsDef_properOn T
+    fun _ _ _ ↦ EA.expDelta1_properOn (ax T)
 
 /-- In every model of `𝗘𝗔`, the axioms of an elementary presented theory are locally `𝚺ᴬ₀`. -/
 lemma locallyDelta0Axioms {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] :
     letI := toΔ₁ T; EA.LocallyDelta0Axioms T V :=
   letI := toΔ₁ T
-  { properOn := axiomsDef_properOn T
-    locallyDelta0 := by
-      have := (EA.LocallyDelta0.of_definable (R := fun w : Fin 2 → V ↦ (ax T).val.Evalb w)
-        (definable_of_hierarchy ((Hierarchy.zero_iff_bounded (Γ := 𝚺)).mpr (ax T).bounded)
-          Empty.elim)).comp₂
-        (EA.LocallyDelta0Function.var 0) (EA.LocallyDelta0Function.exp_iterate (height T))
-      exact this.of_iff fun v ↦ models_axiomsDef_iff T (v 0) }
+  { properOn := EA.expDelta1_properOn (ax T)
+    locallyDelta0 := (EA.LocallyDelta0.of_oRingExp (ax T)).of_iff fun v ↦ by
+      rw [← EA.eval_expDelta1 (ax T) v, Matrix.fun_eq_vec_one v]
+      rfl }
+
+variable {T} {U : ArithmeticTheory}
+
+/-- A finite extension of an elementary presented theory is elementary presented.
+- [AB05, §3.2] -/
+noncomputable instance insert (σ : ArithmeticSentence) : (insert σ T).ElementaryPresented where
+  ax := ⟨“x. !(ax T).val x ∨ x = ↑(Encodable.encode σ)”, by
+    simp [(ax T).bounded, Semiformula.Operator.eq_def]⟩
+  mem_iff φ := by
+    have h : (⌜φ⌝ : ℕ) = Encodable.encode σ ↔ φ = σ := by simp [Semiformula.quote_eq_encode]
+    simp [mem_iff, h, or_comm]
+
+noncomputable instance union [U.ElementaryPresented] : (T ∪ U).ElementaryPresented where
+  ax := ⟨“x. !(ax T).val x ∨ !(ax U).val x”, by simp [(ax T).bounded, (ax U).bounded]⟩
+  mem_iff φ := by simp [mem_iff, or_and_right, exists_or]
+
+/-- A finite theory is elementary presented. -/
+noncomputable abbrev ofFinite (T : ArithmeticTheory) (h : Set.Finite T) :
+    T.ElementaryPresented where
+  ax := ⟨(h.toFinset.toList.map fun σ ↦ “x. x = ↑(Encodable.encode σ)”).disj, by
+    induction h.toFinset.toList with
+    | nil => simp
+    | cons σ l ih => exact .or (by simp [Semiformula.Operator.eq_def]) ih⟩
+  mem_iff φ := by simp [Semiformula.quote_eq_encode]
 
 end ElementaryPresented
 

@@ -106,6 +106,10 @@ lemma defined (t : TotalTerm n) :
 def toFunction (t : TotalTerm n) : TotalFunction n :=
   ofDefined t.graph fun _ _ _ ↦ ⟨_, defined t⟩
 
+lemma defined_of_eq {t : TotalTerm n} {f : (Fin n → V) → V} (h : ∀ v, t.valf v = f v) :
+    𝚺ᴬ₁.DefinedFunction f t.toFunction.graph :=
+  (defined t).of_eq h
+
 @[simp]
 lemma value_toFunction (t : TotalTerm n) (v : Fin n → V) : t.toFunction.value v = t.valf v :=
   value_eq_of_defined (f := t.toFunction) (defined t) v
@@ -158,14 +162,6 @@ end TotalFunction
 
 namespace TotalFunction
 
-/-- The constant `0`. -/
-def zero : TotalFunction 0 :=
-  ofDefined (.mkSigma “y. y = 0”) fun _ _ _ ↦ ⟨fun _ ↦ 0, .mk fun _ ↦ by simp⟩
-
-/-- The constant `1`. -/
-def one : TotalFunction 0 :=
-  ofDefined (.mkSigma “y. y = 1”) fun _ _ _ ↦ ⟨fun _ ↦ 1, .mk fun _ ↦ by simp⟩
-
 /-- Addition. -/
 def add : TotalFunction 2 :=
   ofDefined (.mkSigma “y x₁ x₂. y = x₁ + x₂”) fun _ _ _ ↦ ⟨fun v ↦ v 0 + v 1, .mk fun _ ↦ by simp⟩
@@ -194,10 +190,6 @@ namespace TotalTerm
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n : ℕ} {b : Fin n → V} {e : Empty → V}
 
-instance : Zero (TotalTerm n) := ⟨.func TotalFunction.zero ![]⟩
-
-instance : One (TotalTerm n) := ⟨.func TotalFunction.one ![]⟩
-
 instance : Add (TotalTerm n) := ⟨fun t u ↦ .func TotalFunction.add ![t, u]⟩
 
 instance : Sub (TotalTerm n) := ⟨fun t u ↦ .func TotalFunction.sub ![t, u]⟩
@@ -216,16 +208,6 @@ lemma val_func_of_defined {k : ℕ} {f : TotalFunction k} {g : (Fin k → V) →
   TotalFunction.value_eq_of_defined hg _
 
 @[simp]
-lemma val_zero : (0 : TotalTerm n).val b e = 0 :=
-  val_func_of_defined (g := fun _ ↦ 0)
-    (.mk fun _ ↦ by simp [TotalFunction.zero, TotalFunction.ofDefined]) _
-
-@[simp]
-lemma val_one : (1 : TotalTerm n).val b e = 1 :=
-  val_func_of_defined (g := fun _ ↦ 1)
-    (.mk fun _ ↦ by simp [TotalFunction.one, TotalFunction.ofDefined]) _
-
-@[simp]
 lemma val_add (t u : TotalTerm n) : (t + u).val b e = t.val b e + u.val b e :=
   val_func_of_defined (g := fun v ↦ v 0 + v 1)
     (.mk fun _ ↦ by simp [TotalFunction.add, TotalFunction.ofDefined]) _
@@ -239,10 +221,6 @@ lemma val_mul (t u : TotalTerm n) : (t * u).val b e = t.val b e * u.val b e :=
 lemma val_numeral (m : ℕ) : (numeral m : TotalTerm n).val b e = m :=
   val_func_of_defined (g := fun _ ↦ (m : V))
     (.mk fun _ ↦ by simp [TotalFunction.numeral, TotalFunction.ofDefined, numeral_eq_natCast]) _
-
-lemma defined_of_eq {t : TotalTerm n} {f : (Fin n → V) → V} (h : ∀ v, t.valf v = f v) :
-    𝚺ᴬ₁.DefinedFunction f t.toFunction.graph :=
-  (defined t).of_eq h
 
 @[simp]
 lemma val_sub (t u : TotalTerm n) : (t - u).val b e = t.val b e - u.val b e :=

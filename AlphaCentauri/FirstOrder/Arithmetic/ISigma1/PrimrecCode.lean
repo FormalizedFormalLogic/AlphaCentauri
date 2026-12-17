@@ -17,6 +17,7 @@ namespace PrimrecCode
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open Bounding Bounding.HierarchySymbol
 
 variable {k : ℕ}
 
@@ -114,6 +115,50 @@ lemma value_prec_succ (v : Fin k → V) (n : V) :
   rw [value_prec_eq, value_prec_eq]
   simp [precConstruction]
 
+/-- A `𝚺ᴬ₁`-definable function satisfying the recursion equations of `prec g h` is its value. -/
+lemma value_prec_eq_of_definable {f : (Fin (k + 1) → V) → V} (hf : 𝚺ᴬ₁.DefinableFunction f)
+    (zero : ∀ v, f (0 :> v) = value V g v)
+    (succ : ∀ v n, f ((n + 1) :> v) = value V h (n :> f (n :> v) :> v)) (v : Fin (k + 1) → V) :
+    value V (prec g h) v = f v := by
+  rw [← Matrix.cons_head_tail v]
+  induction Matrix.vecHead v using ISigma1.sigma1_succ_induction
+  · have hd {F : (Fin (k + 1) → V) → V} (hF : 𝚺ᴬ₁.DefinableFunction F) :
+        𝚺ᴬ₁.DefinableFunction fun u : Fin 1 → V ↦ F (u 0 :> Matrix.vecTail v) :=
+      (hF.retractiont (#0 :> fun j ↦ &(Matrix.vecTail v j))).of_eq _ fun u ↦ by
+        congr 1
+        funext i
+        cases i using Fin.cases <;> simp
+    exact Definable.comp₂ (P := Eq) (hd (value_defined _).to_definable) (hd hf)
+  case zero => simp [zero]
+  case succ n ih => simp [succ, ih]
+
 end prec
+
+private lemma value_comp_swap (g : PrimrecCode 2) (v : Fin 2 → V) :
+    value V (comp g ![proj 1, proj 0]) v = value V g ![v 1, v 0] := by
+  simp [Matrix.fun_eq_vec_two (fun j ↦ value V (![proj 1, proj 0] j) v)]
+
+@[simp]
+lemma value_add (v : Fin 2 → V) : value V add v = v 0 + v 1 := by
+  rw [add, value_comp_swap]
+  exact value_prec_eq_of_definable (proj 0) (comp succ ![proj 1]) (f := fun v ↦ v 1 + v 0)
+    (by definability) (by simp) (by simp [add_assoc]) _
+
+@[simp]
+lemma value_mul (v : Fin 2 → V) : value V mul v = v 0 * v 1 := by
+  rw [mul, value_comp_swap]
+  exact value_prec_eq_of_definable (comp zero ![]) (comp add ![proj 1, proj 2])
+    (f := fun v ↦ v 1 * v 0) (by definability) (by simp) (by simp [mul_add]) _
+
+@[simp]
+lemma value_pred (v : Fin 1 → V) : value V pred v = v 0 - 1 := by
+  rw [← Matrix.cons_head_tail v, Matrix.vecTail, Subsingleton.elim (v ∘ Fin.succ) ![]]
+  rcases zero_or_succ (Matrix.vecHead v) with h | ⟨b, h⟩ <;> simp [pred, h]
+
+@[simp]
+lemma value_tsub (v : Fin 2 → V) : value V tsub v = v 0 - v 1 := by
+  rw [tsub, value_comp_swap]
+  exact value_prec_eq_of_definable (proj 0) (comp pred ![proj 1]) (f := fun v ↦ v 1 - v 0)
+    (by definability) (by simp) (by simp [Arithmetic.sub_sub]) _
 
 end PrimrecCode

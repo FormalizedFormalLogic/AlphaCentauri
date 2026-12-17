@@ -19,7 +19,8 @@ namespace EA
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Language Semiterm Semiformula Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {n k : ℕ}
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {n k : ℕ} {ξ : Type*} {b y : V}
+  {e : Fin n → V}
 
 noncomputable scoped instance : Tarski.Structure ℒₑₓₚ V where
   func
@@ -46,43 +47,54 @@ scoped instance : Tarski.Structure.Eq ℒₑₓₚ V := ⟨fun _ _ ↦ iff_of_eq
 
 scoped instance : Tarski.Structure.LT ℒₑₓₚ V := ⟨fun _ _ ↦ iff_of_eq rfl⟩
 
-lemma exp_nat (a : ℕ) : Exp.exp a = 2 ^ a := by
+/-- In `ℕ`, the exponential of `𝗘𝗔` is `x ↦ 2 ^ x`. -/
+lemma exp_nat_eq_two_pow (a : ℕ) : Exp.exp a = 2 ^ a := by
   induction a with
   | zero => exact exp_zero
   | succ a ih => rw [exp_succ, ih, pow_succ']; rfl
 
 section
 
-variable {ξ : Type*} {ε : ξ → V} {e : Fin n → V}
+variable {ε : ξ → V}
 
-@[simp] lemma val_zero (v : Fin 0 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma val_zero (v : Fin 0 → Semiterm ℒₑₓₚ ξ n) :
     (func ORingExp.Func.zero v).val e ε = (0 : V) := rfl
 
-@[simp] lemma val_one (v : Fin 0 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma val_one (v : Fin 0 → Semiterm ℒₑₓₚ ξ n) :
     (func ORingExp.Func.one v).val e ε = (1 : V) := rfl
 
-@[simp] lemma val_add (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma val_add (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
     (func ORingExp.Func.add v).val e ε = (v 0).val e ε + (v 1).val e ε := rfl
 
-@[simp] lemma val_mul (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma val_mul (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
     (func ORingExp.Func.mul v).val e ε = (v 0).val e ε * (v 1).val e ε := rfl
 
-@[simp] lemma val_exp (v : Fin 1 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma val_exp (v : Fin 1 → Semiterm ℒₑₓₚ ξ n) :
     (func ORingExp.Func.exp v).val e ε = Exp.exp ((v 0).val e ε) := rfl
 
-@[simp] lemma eval_rel_eq (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma eval_rel_eq (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
     Eval e ε (.rel ORing.Rel.eq v) ↔ (v 0).val e ε = (v 1).val e ε := Iff.rfl
 
-@[simp] lemma eval_rel_lt (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma eval_rel_lt (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
     Eval e ε (.rel ORing.Rel.lt v) ↔ (v 0).val e ε < (v 1).val e ε := Iff.rfl
 
-@[simp] lemma eval_nrel_eq (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma eval_nrel_eq (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
     Eval e ε (.nrel ORing.Rel.eq v) ↔ (v 0).val e ε ≠ (v 1).val e ε := Iff.rfl
 
-@[simp] lemma eval_nrel_lt (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+@[simp]
+lemma eval_nrel_lt (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
     Eval e ε (.nrel ORing.Rel.lt v) ↔ ¬(v 0).val e ε < (v 1).val e ε := Iff.rfl
 
-@[simp] lemma eval_lMap_oRingExp (φ : Semiformula ℒₒᵣ ξ n) :
+@[simp]
+lemma eval_lMap_oRingExp (φ : Semiformula ℒₒᵣ ξ n) :
     Eval e ε (lMap Hom.oRingExp φ) ↔ Eval e ε φ := by
   have : (inferInstance : Tarski.Structure ℒₑₓₚ V).lMap Hom.oRingExp = standardModel V := by
     ext _ f
@@ -92,7 +104,7 @@ variable {ξ : Type*} {ε : ξ → V} {e : Fin n → V}
 
 end
 
-lemma lMap_oRingExp_lt {ξ : Type*} (t u : Semiterm ℒₒᵣ ξ n) :
+lemma lMap_oRingExp_lt (t u : Semiterm ℒₒᵣ ξ n) :
     lMap Hom.oRingExp (Semiformula.Operator.LT.lt.operator ![t, u]) =
       Semiformula.Operator.LT.lt.operator ![t.lMap Hom.oRingExp, u.lMap Hom.oRingExp] := by
   rw [Semiformula.Operator.lt_def, Semiformula.Operator.lt_def, lMap_rel]
@@ -100,7 +112,7 @@ lemma lMap_oRingExp_lt {ξ : Type*} (t u : Semiterm ℒₒᵣ ξ n) :
   funext i
   cases i using Fin.cases <;> simp
 
-lemma closure_lMap_oRingExp {ξ : Type*} {φ : Semiformula ℒₒᵣ ξ n} (h : ℬ[<, ℒₒᵣ].Closure φ) :
+lemma closure_lMap_oRingExp {φ : Semiformula ℒₒᵣ ξ n} (h : ℬ[<, ℒₒᵣ].Closure φ) :
     ℬ[<, ℒₑₓₚ].Closure (lMap Hom.oRingExp φ) := by
   induction h with
   | verum => simp
@@ -119,11 +131,12 @@ lemma closure_lMap_oRingExp {ξ : Type*} {φ : Semiformula ℒₒᵣ ξ n} (h : 
     exact Closure.bexs rfl ((lMap_positive Hom.oRingExp t).mpr ht) ih
 
 /-- The term `exp (exp (⋯ (exp t)))` with `m` occurrences of `exp`. -/
-def expIterate {ξ : Type*} (m : ℕ) (t : Semiterm ℒₑₓₚ ξ n) : Semiterm ℒₑₓₚ ξ n :=
+def expIterate (m : ℕ) (t : Semiterm ℒₑₓₚ ξ n) : Semiterm ℒₑₓₚ ξ n :=
   (fun u ↦ func ORingExp.Func.exp ![u])^[m] t
 
-@[simp] lemma val_expIterate {ξ : Type*} {ε : ξ → V} {e : Fin n → V} (m : ℕ)
-    (t : Semiterm ℒₑₓₚ ξ n) : (expIterate m t).val e ε = Exp.exp^[m] (t.val e ε) := by
+@[simp]
+lemma val_expIterate {ε : ξ → V} (m : ℕ) (t : Semiterm ℒₑₓₚ ξ n) :
+    (expIterate m t).val e ε = Exp.exp^[m] (t.val e ε) := by
   induction m with
   | zero => rfl
   | succ m ih => simp [expIterate, Function.iterate_succ_apply', ← ih]
@@ -133,11 +146,13 @@ def expIterate {ξ : Type*} (m : ℕ) (t : Semiterm ℒₑₓₚ ξ n) : Semiter
 private lemma lt_mem_lt : (Semiformula.Operator.LT.lt : Semiformula.Operator ℒₒᵣ 2) ∈ ℬ[<, ℒₒᵣ] :=
   rfl
 
-@[simp] private lemma closure_lt {ξ : Type*} (t u : Semiterm ℒₒᵣ ξ n) :
+@[simp]
+private lemma closure_lt (t u : Semiterm ℒₒᵣ ξ n) :
     ℬ[<, ℒₒᵣ].Closure (Semiformula.Operator.LT.lt.operator ![t, u]) := by
   simp [Semiformula.Operator.lt_def]
 
-@[simp] private lemma closure_eq {ξ : Type*} (t u : Semiterm ℒₒᵣ ξ n) :
+@[simp]
+private lemma closure_eq (t u : Semiterm ℒₒᵣ ξ n) :
     ℬ[<, ℒₒᵣ].Closure (Semiformula.Operator.Eq.eq.operator ![t, u]) := by
   simp [Semiformula.Operator.eq_def]
 
@@ -198,15 +213,11 @@ lemma expBound_closure (φ : Semiformula ℒₑₓₚ Empty n) : ℬ[<, ℒₒ�
     Closure.bexs_iff lt_mem_lt, Closure.ball_iff lt_mem_lt, *]
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] in
-lemma eval_atomBound_iff {t u : Semiterm ℒₑₓₚ Empty n} {ρ : Semiformula ℒₒᵣ ℕ 2} {b : V}
-    {e : Fin n → V} : Eval e (fun _ ↦ b) (atomBound t u ρ) ↔
+lemma eval_atomBound_iff {t u : Semiterm ℒₑₓₚ Empty n} {ρ : Semiformula ℒₒᵣ ℕ 2} :
+    Eval e (fun _ ↦ b) (atomBound t u ρ) ↔
       ∃ w < b, ∃ w' < b, Eval (w :> e) (fun _ ↦ b) (expGraph t) ∧
         Eval (w' :> e) (fun _ ↦ b) (expGraph u) ∧ Eval ![w, w'] (fun _ ↦ b) ρ := by
   simp [atomBound, Matrix.comp_vecCons, Function.comp_def, ← Matrix.vec_single_eq_const]
-
-section
-
-variable {b y : V} {e : Fin n → V}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] in
 lemma eval_expGraph_add {v : Fin 2 → Semiterm ℒₑₓₚ Empty n} :
@@ -247,10 +258,8 @@ lemma eval_expBound_bexs {t : Semiterm ℒₑₓₚ Empty (n + 1)} {φ : Semifor
     (∃¹[“#0 < #1”] (expBound φ ⇜ (#0 :> fun i ↦ #i.succ.succ))))) ↔ _
   simp [Matrix.comp_vecCons, Function.comp_def]
 
-end
-
-lemma eq_of_eval_expGraph {t : Semiterm ℒₑₓₚ Empty n} {y b : V} {e : Fin n → V}
-    (h : Eval (y :> e) (fun _ ↦ b) (expGraph t)) : y = t.val e Empty.elim := by
+lemma eq_of_eval_expGraph {t : Semiterm ℒₑₓₚ Empty n} (h : Eval (y :> e) (fun _ ↦ b) (expGraph t)) :
+    y = t.val e Empty.elim := by
   induction t generalizing y with
   | bvar i => simpa [expGraph] using h
   | fvar x => exact x.elim
@@ -325,16 +334,12 @@ lemma val_subst_zero {t : Semiterm ℒₑₓₚ Empty (n + 1)} (ht : t.Positive)
   simp [val_substs, val_bShift', Function.comp_def]
 
 /-- The bounding `φ^b` of a bounded formula `φ` of `ℒₑₓₚ` implies `φ` in models of `𝗘𝗔`. -/
-theorem eval_of_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ[<, ℒₑₓₚ].Closure φ) {b : V}
-    {e : Fin n → V} (h : Eval e (fun _ ↦ b) (expBound φ)) : V ⊧/e φ := by
+theorem eval_of_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ[<, ℒₑₓₚ].Closure φ)
+    (h : Eval e (fun _ ↦ b) (expBound φ)) : V ⊧/e φ := by
   induction hφ with
   | verum => simp
   | falsum => simp [expBound] at h
-  | rel r v =>
-    cases r <;>
-    · obtain ⟨w, -, w', -, h₀, h₁, hw⟩ := eval_atomBound_iff.mp h
-      simpa [← eq_of_eval_expGraph h₀, ← eq_of_eval_expGraph h₁] using hw
-  | nrel r v =>
+  | rel r v | nrel r v =>
     cases r <;>
     · obtain ⟨w, -, w', -, h₀, h₁, hw⟩ := eval_atomBound_iff.mp h
       simpa [← eq_of_eval_expGraph h₀, ← eq_of_eval_expGraph h₁] using hw
@@ -358,6 +363,26 @@ theorem eval_of_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ
       simpa using hy
     · exact ih hφ
 
+lemma exists_eval_atomBound (t u : Semiterm ℒₑₓₚ Empty n) (X : V) :
+    ∃ Y, ∀ e : Fin n → V, (∀ i, e i ≤ X) → ∀ b, Y ≤ b → ∀ ρ : Semiformula ℒₒᵣ ℕ 2,
+      Eval ![t.val e Empty.elim, u.val e Empty.elim] (fun _ ↦ b) ρ →
+        Eval e (fun _ ↦ b) (atomBound t u ρ) := by
+  obtain ⟨Y₀, h₀⟩ := exists_bound_expGraph t X
+  obtain ⟨Y₁, h₁⟩ := exists_bound_expGraph u X
+  use max Y₀ Y₁
+  intro e he b hb ρ h
+  obtain ⟨hv₀, hb₀⟩ := h₀ e he
+  obtain ⟨hv₁, hb₁⟩ := h₁ e he
+  exact eval_atomBound_iff.mpr ⟨_, lt_of_lt_of_le hv₀ (le_of_max_le_left hb), _,
+    lt_of_lt_of_le hv₁ (le_of_max_le_right hb), hb₀ b (le_of_max_le_left hb),
+    hb₁ b (le_of_max_le_right hb), h⟩
+
+lemma cons_le_max {X Z : V} (he : ∀ i, e i ≤ X) (hy : y ≤ Z) : ∀ i, (y :> e) i ≤ max X Z := by
+  intro i
+  cases i using Fin.cases
+  · exact le_max_of_le_right hy
+  · exact le_max_of_le_left (he _)
+
 /-- In models of `𝗘𝗔`, a bounded formula `φ` of `ℒₑₓₚ` implies its bounding `φ^b` for every `b`
 large enough with respect to a bound of the arguments. -/
 theorem exists_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ[<, ℒₑₓₚ].Closure φ) (X : V) :
@@ -366,28 +391,12 @@ theorem exists_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ[
   induction hφ generalizing X with
   | verum => simp [expBound]
   | falsum => simp
-  | rel r v =>
+  | rel r v | nrel r v =>
     cases r <;>
-    · obtain ⟨Y₀, h₀⟩ := exists_bound_expGraph (v 0) X
-      obtain ⟨Y₁, h₁⟩ := exists_bound_expGraph (v 1) X
-      use max Y₀ Y₁
+    · obtain ⟨Y, hY⟩ := exists_eval_atomBound (v 0) (v 1) X
+      use Y
       intro e he b hb h
-      obtain ⟨hv₀, hb₀⟩ := h₀ e he
-      obtain ⟨hv₁, hb₁⟩ := h₁ e he
-      exact eval_atomBound_iff.mpr ⟨_, lt_of_lt_of_le hv₀ (le_of_max_le_left hb), _,
-        lt_of_lt_of_le hv₁ (le_of_max_le_right hb), hb₀ b (le_of_max_le_left hb),
-        hb₁ b (le_of_max_le_right hb), by simpa using h⟩
-  | nrel r v =>
-    cases r <;>
-    · obtain ⟨Y₀, h₀⟩ := exists_bound_expGraph (v 0) X
-      obtain ⟨Y₁, h₁⟩ := exists_bound_expGraph (v 1) X
-      use max Y₀ Y₁
-      intro e he b hb h
-      obtain ⟨hv₀, hb₀⟩ := h₀ e he
-      obtain ⟨hv₁, hb₁⟩ := h₁ e he
-      exact eval_atomBound_iff.mpr ⟨_, lt_of_lt_of_le hv₀ (le_of_max_le_left hb), _,
-        lt_of_lt_of_le hv₁ (le_of_max_le_right hb), hb₀ b (le_of_max_le_left hb),
-        hb₁ b (le_of_max_le_right hb), by simpa using h⟩
+      exact hY e he b hb _ (by simpa using h)
   | and _ _ ihφ ihψ =>
     obtain ⟨Y₀, h₀⟩ := ihφ X
     obtain ⟨Y₁, h₁⟩ := ihψ X
@@ -407,15 +416,12 @@ theorem exists_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ[
     use max Y₀ Y₁
     intro e he b hb h
     obtain ⟨hv, hg⟩ := h₀ e he
-    refine eval_expBound_ball.mpr ⟨_, lt_of_lt_of_le hv (le_of_max_le_left hb),
+    apply eval_expBound_ball.mpr ⟨_, lt_of_lt_of_le hv (le_of_max_le_left hb),
       hg b (le_of_max_le_left hb), ?_⟩
     intro y hy
     have hy' : y < t.val (y :> e) Empty.elim := by rwa [← val_subst_zero ht y e]
-    apply h₁ (y :> e) _ b (le_of_max_le_right hb) (eval_ball.mp h y (by simpa using hy'))
-    intro i
-    cases i using Fin.cases
-    · exact le_max_of_le_right (le_of_lt (lt_trans hy hv))
-    · exact le_max_of_le_left (he _)
+    exact h₁ (y :> e) (cons_le_max he (lt_trans hy hv).le) b (le_of_max_le_right hb)
+      (eval_ball.mp h y (by simpa using hy'))
   | @bexs _ _ _ t hR ht _ ih =>
     rcases hR
     obtain ⟨Y₀, h₀⟩ := exists_bound_expGraph (Rew.subst (‘0’ :> bvar) t) X
@@ -427,12 +433,9 @@ theorem exists_eval_expBound {φ : Semiformula ℒₑₓₚ Empty n} (hφ : ℬ[
     have hy' : y < (Rew.subst (‘0’ :> bvar) t).val e Empty.elim := by
       rw [val_subst_zero ht y e]
       simpa using hy
-    refine eval_expBound_bexs.mpr ⟨_, lt_of_lt_of_le hv (le_of_max_le_left hb),
-      hg b (le_of_max_le_left hb), y, hy', h₁ (y :> e) ?_ b (le_of_max_le_right hb) hφ⟩
-    intro i
-    cases i using Fin.cases
-    · exact le_max_of_le_right (le_of_lt (lt_trans hy' hv))
-    · exact le_max_of_le_left (he _)
+    exact eval_expBound_bexs.mpr ⟨_, lt_of_lt_of_le hv (le_of_max_le_left hb),
+      hg b (le_of_max_le_left hb), y, hy',
+      h₁ (y :> e) (cons_le_max he (lt_trans hy' hv).le) b (le_of_max_le_right hb) hφ⟩
 
 lemma exists_eval_expBound_iff {φ : Semiformula ℒₑₓₚ Empty k} (hφ : ℬ[<, ℒₑₓₚ].Closure φ)
     (e : Fin k → V) : (∃ b, Eval e (fun _ ↦ b) (expBound φ)) ↔ V ⊧/e φ := by

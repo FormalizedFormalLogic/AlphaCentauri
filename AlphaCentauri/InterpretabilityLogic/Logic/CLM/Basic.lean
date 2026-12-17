@@ -423,8 +423,8 @@ lemma exists_isBoxBody_of_box_mem {E : Formula α} (h : □E ∈ clmAdequateClos
   choose f hf hf' using hpre
   let S₀ := S.filter (· ∈ operands X)
   let T₀ := (operands X).filter (◇· ∈ S)
-  let S₁ := S₀.attach.image fun C ↦ f C.1 (Finset.mem_filter.mp C.2).2
-  let T₁ := T₀.attach.image fun C ↦ f C.1 (Finset.mem_filter.mp C.2).1
+  let S₁ := S₀.attach.image fun C ↦ f C.val (Finset.mem_filter.mp C.property).2
+  let T₁ := T₀.attach.image fun C ↦ f C.val (Finset.mem_filter.mp C.property).1
   have hS₁ : ∀ C ∈ S₁, LRClosure (atoms X) true C := by
     intro C hC
     obtain ⟨⟨D, hD⟩, -, rfl⟩ := Finset.mem_image.mp hC

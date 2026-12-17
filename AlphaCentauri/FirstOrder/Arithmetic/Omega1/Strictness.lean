@@ -145,7 +145,7 @@ lemma powerCut.not_models_omega1 (hg : IsNonstandardElement g) :
   obtain ⟨y, hy⟩ := models_Omega1_iff.mp h ⟨Exp.exp g, hxI⟩
   rw [((hexp ⟨g, hgI⟩ ⟨_, hxI⟩).mp (exponential_exp g)).length_eq, sq] at hy
   replace hy : Exponential ((g + 1) * (g + 1)) y.val := (hexp _ y).mpr hy
-  apply lt_asymm (powerCut.lt_of_mem hg y.2)
+  apply lt_asymm (powerCut.lt_of_mem hg y.property)
   rw [← exp_of_exponential hy]
   apply exp_monotone.mpr
   exact mul_self_lt_mul_self (le_of_lt hg₀) (lt_add_one g)
@@ -162,7 +162,7 @@ lemma doubleExponentialCut.models_omega1 :
   have hexp := I.exponential_val_iff
   apply models_Omega1_iff.mpr
   intro x
-  obtain ⟨n, hn⟩ := x.2
+  obtain ⟨n, hn⟩ := x.property
   set b := Exp.exp (g * 2 ^ n)
   have hb : b ∈ I.carrier := ⟨n, lt_exp b⟩
   have hb' : Exp.exp b ∈ I.carrier := by
@@ -204,7 +204,7 @@ lemma doubleExponentialCut.not_models_expAxiom (hg : IsNonstandardElement g) :
   replace hy := exp_of_exponential <| (hexp _ y).mpr hy
   apply lt_irrefl y.val
   nth_rw 2 [← hy]
-  exact doubleExponentialCut.lt_of_mem hg y.2
+  exact doubleExponentialCut.lt_of_mem hg y.property
 
 end
 

@@ -84,14 +84,14 @@ namespace Nonneg
 
 /-- The inclusion of the non-negative part, as an embedding of `ℒₒᵣ`-structures. -/
 def oRingEmbedding : Nonneg R ↪ₛ[ℒₒᵣ] R where
-  toFun := Subtype.val
+  toFun := Nonneg.val
   func' f v := by cases f <;> rfl
-  rel' r _ := by cases r; exacts [congrArg Subtype.val, id]
-  toFun_inj := Subtype.val_injective
-  rel_inv' r _ := by cases r; exacts [Subtype.ext, id]
+  rel' r _ := by cases r; exacts [congrArg Nonneg.val, id]
+  toFun_inj := Nonneg.val_injective
+  rel_inv' r _ := by cases r; exacts [Nonneg.ext, id]
 
 @[simp]
-lemma coe_oRingEmbedding : ⇑(oRingEmbedding : Nonneg R ↪ₛ[ℒₒᵣ] R) = Subtype.val := rfl
+lemma coe_oRingEmbedding : ⇑(oRingEmbedding : Nonneg R ↪ₛ[ℒₒᵣ] R) = Nonneg.val := rfl
 
 /-- The non-negative part of a discretely ordered ring is a model of `𝗜𝗢𝗽𝗲𝗻` if and only
 if the ring satisfies open induction.
@@ -100,7 +100,7 @@ if the ring satisfies open induction.
 theorem models_IOpen_iff [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ↔ OpenInduction R := by
   constructor
   · intro _ P hP h0 hs x hx
-    obtain ⟨θ, hθ, h⟩ := exists_open_eval_iff (M := Nonneg R) (ι := Subtype.val)
+    obtain ⟨θ, hθ, h⟩ := exists_open_eval_iff (M := Nonneg R) (ι := Nonneg.val)
       (fun x ↦ ⟨toNonneg x, toNonneg (-x), by simp⟩) hP
     have hθP (y : Nonneg R) : P ![(y : R)] ↔ θ.Eval ![y] id := by
       simpa [← h, Matrix.constant_eq_singleton] using
@@ -110,7 +110,7 @@ theorem models_IOpen_iff [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* �
     induction y using Arithmetic.succ_induction' (V := Nonneg R) with
     | definable => exact ⟨θ, hθ, hθP⟩
     | zero => exact h0
-    | succ y ih => exact hs y y.2 ih
+    | succ y ih => exact hs y y.val_nonneg ih
   · intro h
     apply Semantics.ModelsSet.union_iff.mpr
     and_intros
@@ -127,7 +127,7 @@ theorem models_IOpen_iff [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* �
           Semiformula.eval_hom_iff_of_open oRingEmbedding hφ (e₁ := ![y]) (ε₁ := f)
       apply (hφP x).mpr
       exact h _ (isOpen_eval _ hφ) ((hφP 0).mp h0)
-        (fun r hr hB ↦ (hφP (⟨r, hr⟩ + 1)).mp (hs ⟨r, hr⟩ ((hφP ⟨r, hr⟩).mpr hB))) x x.2
+        (fun r hr hB ↦ (hφP (⟨r, hr⟩ + 1)).mp (hs ⟨r, hr⟩ ((hφP ⟨r, hr⟩).mpr hB))) x x.val_nonneg
 
 /-- The natural number cast of the semiring structure that the `𝗣𝗔⁻` model structure on
 `Nonneg R` induces agrees with the cast of `Nonneg R` itself. -/
@@ -163,10 +163,10 @@ theorem models_ZRing [DiscretelyOrdered R]
     have hq : 0 ≤ q := by
       by_contra! hq
       have := DiscretelyOrdered.one_le_of_pos (-q) (neg_pos.mpr hq)
-      nlinarith [b.2]
+      nlinarith [b.val_nonneg]
     have h₁ : (⟨r, hr₀⟩ : Nonneg R) < ((n + 1 : ℕ) : Nonneg R) := by exact_mod_cast hr
     have h₂ : b = ((n + 1 : ℕ) : Nonneg R) * ⟨q, hq⟩ + ⟨r, hr₀⟩ := by
-      apply Subtype.ext
+      apply Nonneg.ext
       simpa using e
     use ⟨q, hq⟩, ⟨r, hr₀⟩
     rw [natCast_foundation]
@@ -183,7 +183,7 @@ private lemma Nonneg.exists_models_IOpen_embedding (M : Type) [CommSemiring M] [
     (hdiv : ∀ a : M, ∀ n : ℕ, 0 < n → ∃ q r : M, r < n ∧ a = n * q + r) :
     ∃ (N : Type) (_ : ORingStructure N), N↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 ∧ Nonempty (M ↪ₛ[ℒₒᵣ] N) := by
   obtain ⟨Φ, _, _, _, _, S, e, he, hdisc, hint⟩ := RealClosure.exists_integerPart M hone hdiv
-  have : DiscretelyOrdered S := ⟨fun x hx ↦ hdisc x x.2 hx⟩
+  have : DiscretelyOrdered S := ⟨fun x hx ↦ hdisc x x.property hx⟩
   have hopen : OpenInduction S := by
     apply openInduction_of_integerPart S.subtype (fun _ _ h ↦ h)
     · intro f a b hab ha hb
@@ -205,7 +205,7 @@ private lemma Nonneg.exists_models_IOpen_embedding (M : Type) [CommSemiring M] [
   exact
     { toFun := Θ
       func' := fun f v ↦ by
-        cases f <;> apply Subtype.ext
+        cases f <;> apply Nonneg.ext
         exacts [map_zero e, map_one e, map_add e _ _, map_mul e _ _]
       rel' := fun r _ ↦ by
         cases r
@@ -260,8 +260,8 @@ lemma not_models_standardEuclideanDivisionBy_two :
   simp only [Nonneg.natCast_foundation, not_forall, not_exists, not_and]
   use ⟨X K, zero_le_X⟩
   intro q r hr e
-  apply X_ne_two_mul_add r.2 (by exact_mod_cast hr)
-  exact_mod_cast congrArg Subtype.val e
+  apply X_ne_two_mul_add r.val_nonneg (by exact_mod_cast hr)
+  exact (congrArg Nonneg.val e).trans (by push_cast; rfl)
 
 end IntegerPolynomial
 

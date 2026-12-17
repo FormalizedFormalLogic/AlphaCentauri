@@ -57,7 +57,7 @@ lemma X_ne_two_mul_add {q r : IntegerPolynomial K} (hr₀ : 0 ≤ r) (hr : r < 2
     · have := DiscretelyOrdered.one_le_of_pos r h
       have := DiscretelyOrdered.one_le_of_pos (2 - r) (sub_pos.mpr hr)
       exact Or.inr (by linarith)
-  obtain ⟨m, hm⟩ := mem_iff.mp q.2 1
+  obtain ⟨m, hm⟩ := mem_iff.mp q.property 1
   have h₂ : ((2 : IntegerPolynomial K) : K[X]) = 2 := map_ofNat (IntegerPolynomial K).subtype 2
   have h := congrArg (fun p : IntegerPolynomial K ↦ (p : K[X]).coeff 1) e
   have : (1 : K) = 2 * m := by

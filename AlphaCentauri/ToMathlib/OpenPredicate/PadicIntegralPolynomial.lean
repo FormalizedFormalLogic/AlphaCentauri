@@ -95,14 +95,14 @@ lemma exists_eq_mul_add_of_pos (f : PadicIntegralPolynomial χ) {n : ℕ} (hn : 
   | one => intro _ f; use f, 0; simp
   | prime l hl =>
     intro _ f
-    obtain ⟨⟨k, a, ha⟩, h₁⟩ := mem_iff.mp f.2
+    obtain ⟨⟨k, a, ha⟩, h₁⟩ := mem_iff.mp f.property
     have hl₀ : (l : K) ≠ 0 := by
       intro h
       have := congrArg χ h
       rw [map_natCast, map_zero, Nat.cast_eq_zero] at this
       exact hl.ne_zero this
-    suffices ∃ r < l, (∃ k : ℕ, ∃ a : ℤ, (p : K) ^ k * ((f.1.eval 0 - r) / l) = a) ∧
-        ‖χ ((f.1.eval 1 - r) / l)‖ ≤ 1 by
+    suffices ∃ r < l, (∃ k : ℕ, ∃ a : ℤ, (p : K) ^ k * ((f.val.eval 0 - r) / l) = a) ∧
+        ‖χ ((f.val.eval 1 - r) / l)‖ ≤ 1 by
       obtain ⟨r, hr, hq⟩ := this
       use ⟨C (l : K)⁻¹ * (f - r), by simpa [mem_iff, div_eq_inv_mul] using hq⟩, r
       and_intros
@@ -111,7 +111,7 @@ lemma exists_eq_mul_add_of_pos (f : PadicIntegralPolynomial χ) {n : ℕ} (hn : 
         push_cast
         rw [← C_eq_natCast, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hl₀, C_1, one_mul,
           sub_add_cancel]
-    let u : ℤ_[p] := ⟨χ (f.1.eval 1), h₁⟩
+    let u : ℤ_[p] := ⟨χ (f.val.eval 1), h₁⟩
     by_cases hlp : l = p
     · subst hlp
       obtain ⟨t, ht⟩ := (PadicInt.norm_lt_one_iff_dvd _).mp <|
@@ -124,14 +124,14 @@ lemma exists_eq_mul_add_of_pos (f : PadicIntegralPolynomial χ) {n : ℕ} (hn : 
         rw [← ha]
         field_simp
         ring
-      · have : χ ((f.1.eval 1 - PadicInt.zmodRepr u) / l) = t := by
+      · have : χ ((f.val.eval 1 - PadicInt.zmodRepr u) / l) = t := by
           rw [map_div₀, map_sub, map_natCast, map_natCast]
           have := congrArg ((↑) : ℤ_[l] → ℚ_[l]) ht
           push_cast at this
           rw [this]
           exact mul_div_cancel_left₀ _ (by exact_mod_cast hl.ne_zero)
         rw [this]
-        exact t.2
+        exact t.property
     · have hpl : (p : ZMod l) ≠ 0 := by
         rw [Ne, ZMod.natCast_eq_zero_iff]
         intro h

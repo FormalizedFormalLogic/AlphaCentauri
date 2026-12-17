@@ -32,35 +32,35 @@ private lemma exists_bound_of_isElementary (hI : ∃ c, c ∉ I.carrier)
   have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺j)
   obtain ⟨c₀, hc₀⟩ := hI
   let ι : I.carrier ⊂ₑ M := { I.endExtension with
-    not_surjective h := hc₀ <| by obtain ⟨x, rfl⟩ := h c₀; exact x.2 }
+    not_surjective h := hc₀ <| by obtain ⟨x, rfl⟩ := h c₀; exact x.property }
   have hψ' (x y z : I.carrier) :
-      ψ.val.Eval ![z.1, x.1, y.1] (I.endExtension.emb ∘ e) ↔ ψ.val.Eval ![z, x, y] e := by
+      ψ.val.Eval ![z.val, x.val, y.val] (I.endExtension.emb ∘ e) ↔ ψ.val.Eval ![z, x, y] e := by
     simpa [Matrix.comp_vecCons''] using hj ⟨j, le_rfl, 𝚷, ψ.val_prenexHierarchy⟩ ![z, x, y] e
   have hlt {y c : M} (hy : y ∈ I.carrier) (hc : c ∉ I.carrier) : y < c := by
     by_contra! h₁
     exact hc <| h₁.lt_or_eq.elim (I.mem_of_lt · hy) (· ▸ hy)
   let Θ : ArithmeticSemiformula ℕ 1 :=
     ((((Rew.rewriteMap Nat.succ ▹ ψ.val) ⇜ ![#0, #2, #1]).bexsLT #2).bexsLT #1).ballLT &0
-  let g : ℕ → M := a.1 :>ₙ (Subtype.val ∘ e)
+  let g : ℕ → M := a.val :>ₙ (Subtype.val ∘ e)
   have hΘ (c : M) : Θ.Eval ![c] g ↔
-      ∀ x < a.1, ∃ y < c, ∃ z < c, ψ.val.Eval ![z, x, y] fun i ↦ (e i).1 := by
+      ∀ x < a.val, ∃ y < c, ∃ z < c, ψ.val.Eval ![z, x, y] fun i ↦ (e i).val := by
     simp [Θ, g, eval_rewriteMap, Matrix.comp_vecCons'']
   have h₁ {c : M} (hc : c ∉ I.carrier) : Θ.Eval ![c] g := by
     apply (hΘ c).mpr
     intro x hx
-    obtain ⟨y, z, h₂⟩ := h ⟨x, I.mem_of_lt hx a.2⟩ hx
+    obtain ⟨y, z, h₂⟩ := h ⟨x, I.mem_of_lt hx a.property⟩ hx
     use y
     and_intros
-    · exact hlt y.2 hc
+    · exact hlt y.property hc
     · use z
       and_intros
-      · exact hlt z.2 hc
+      · exact hlt z.property hc
       · exact (hψ' _ y z).mpr h₂
   obtain ⟨b, hb, h₂⟩ : ∃ b ∈ I.carrier, Θ.Eval ![b] g := by
     by_contra! h₂
     obtain ⟨c, hc, h₃⟩ := overspill ι 𝚺 j (.mkSigma (∼Θ) (by simp [Θ])) g <| by
       intro b
-      simpa [ι] using h₂ b.1 b.2
+      simpa [ι] using h₂ b.val b.property
     have hc' : c ∉ I.carrier := by
       intro h
       exact hc ⟨⟨c, h⟩, rfl⟩
@@ -69,7 +69,7 @@ private lemma exists_bound_of_isElementary (hI : ∃ c, c ∉ I.carrier)
     exact h₄ <| h₁ <| by intro h; exact hc' (I.succ_mem h)
   use ⟨b, hb⟩
   intro x hx
-  obtain ⟨y, hy, z, hz, h₃⟩ := (hΘ b).mp h₂ x.1 hx
+  obtain ⟨y, hy, z, hz, h₃⟩ := (hΘ b).mp h₂ x.val hx
   use ⟨y, I.mem_of_lt hy hb⟩
   and_intros
   · exact hy
@@ -115,7 +115,7 @@ def definableCut (j : ℕ) (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* �
     rintro a ⟨c, hc, hac⟩
     use c + 1
     and_intros
-    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + 1).2
+    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + 1).property
     · simpa using hac
   mem_of_lt := by
     rintro a b hab ⟨c, hc, hbc⟩
@@ -123,19 +123,19 @@ def definableCut (j : ℕ) (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* �
     and_intros
     · exact hc
     · exact hab.trans hbc
-  zero_mem := ⟨1, (1 : sigmaDefinableElements (j + 1) M).2, zero_lt_one⟩
-  one_mem := ⟨1 + 1, (1 + 1 : sigmaDefinableElements (j + 1) M).2, lt_add_one 1⟩
+  zero_mem := ⟨1, (1 : sigmaDefinableElements (j + 1) M).property, zero_lt_one⟩
+  one_mem := ⟨1 + 1, (1 + 1 : sigmaDefinableElements (j + 1) M).property, lt_add_one 1⟩
   add_mem := by
     rintro a b ⟨c, hc, hac⟩ ⟨d, hd, hbd⟩
     use c + d
     and_intros
-    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).2
+    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).property
     · exact _root_.add_lt_add hac hbd
   mul_mem := by
     rintro a b ⟨c, hc, hac⟩ ⟨d, hd, hbd⟩
     use c * d
     and_intros
-    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) * ⟨d, hd⟩).2
+    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) * ⟨d, hd⟩).property
     · exact mul_lt_mul'' hac hbd _root_.zero_le _root_.zero_le
 
 namespace definableCut
@@ -166,7 +166,7 @@ private lemma exists_witness {m : ℕ} (hm : m < j) {n : ℕ}
     apply eval_toSemisentence (φ := φ.val) _
       (by intro i; cases i using Fin.cases <;> simp [w])
     intro i
-    change (x :> Subtype.val ∘ w) (Fin.succ ⟨i + n, by omega⟩) = (f i).1
+    change (x :> Subtype.val ∘ w) (Fin.succ ⟨i + n, by omega⟩) = (f i).val
     simp [w]
   have hcode {N : ℕ} (v : Fin N → (definableCut j M).carrier) :
       matrixToVec (Subtype.val ∘ v) ∈ (definableCut j M).carrier := by
@@ -175,7 +175,7 @@ private lemma exists_witness {m : ℕ} (hm : m < j) {n : ℕ}
     | succ N ih =>
       rw [matrixToVec_succ, adjoin_def]
       apply Cut.succ_mem
-      have h₁ := (Matrix.vecHead v).2
+      have h₁ := (Matrix.vecHead v).property
       have h₂ := ih (Matrix.vecTail v)
       unfold pair
       split_ifs <;> apply_rules [ClosedCut.add_mem, ClosedCut.mul_mem]
@@ -214,7 +214,7 @@ private lemma exists_witness {m : ℕ} (hm : m < j) {n : ℕ}
   obtain ⟨d, hd, hCd, -⟩ := exists_least_mem_sigmaDefinableElements
     (.mkPi C ((by simp [C, hσ] : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) C).mono hm)) (e := ![c])
     (f := fun _ ↦ 0) (Fin.forall_fin_one.mpr hc)
-    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).2) <| by
+    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).property) <| by
       use d₀
       apply (hC d₀).mpr
       intro y hy hS
@@ -273,7 +273,7 @@ private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : ℬ[<, ℒₒᵣ].Se
       (.mkPi ψ.val (.bounded 𝚷 j _ ψ.bounded)) (e := ![]) (fun i ↦ i.elim0) hf (h ![])
     use z + 1
     and_intros
-    · exact ((⟨z, hz⟩ : sigmaDefinableElements (j + 1) M) + 1).2
+    · exact ((⟨z, hz⟩ : sigmaDefinableElements (j + 1) M) + 1).property
     · intro w _
       use z
       and_intros
@@ -373,20 +373,20 @@ lemma models_imply_of_models {n : ℕ} (σ : 𝚺ᴬ₁.Semisentence n) (π : �
     · use 0
       exact (hχ M _ _ _ _).mpr fun h ↦ absurd h hφ
   have hbound {m : ℕ} (w : Fin m → (definableCut j M).carrier) :
-      ∃ c ∈ sigmaDefinableElements (j + 1) M, ∀ i, (w i).1 < c := by
+      ∃ c ∈ sigmaDefinableElements (j + 1) M, ∀ i, (w i).val < c := by
     induction m with
     | zero =>
       use 0
       and_intros
-      · exact (0 : sigmaDefinableElements (j + 1) M).2
+      · exact (0 : sigmaDefinableElements (j + 1) M).property
       · intro i
         exact i.elim0
     | succ m ih =>
       obtain ⟨c, hc, hwc⟩ := ih (Matrix.vecTail w)
-      obtain ⟨d, hd, hwd⟩ := (w 0).2
+      obtain ⟨d, hd, hwd⟩ := (w 0).property
       use c + d
       and_intros
-      · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).2
+      · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).property
       · intro i
         cases i using Fin.cases with
         | zero => exact lt_of_lt_of_le hwd (by simp)
@@ -397,7 +397,7 @@ lemma models_imply_of_models {n : ℕ} (σ : 𝚺ᴬ₁.Semisentence n) (π : �
   apply (π.piInv.models_sigmaInv _).mpr
   obtain ⟨c, hc, hwc⟩ := hbound (x :> d :> v)
   obtain ⟨t, ht, htw⟩ := exists_bound_of_forall_exists (χ.rew Rew.emb) (f := fun _ ↦ 0)
-    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).2)
+    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).property)
     (by intro w; simpa [Semiformula.eval_emb] using hM w) hc
   obtain ⟨z, hzt, hz⟩ := htw (Subtype.val ∘ (x :> d :> v)) hwc
   use ⟨z, t, ht, hzt⟩
@@ -436,17 +436,17 @@ theorem not_models_ISigma : ¬(definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜
     constructor
     · rintro ⟨w, hw⟩
       apply Subtype.ext
-      apply (hφx z.1).mp
-      apply (h₁ z.1).mpr
-      use w.1
+      apply (hφx z.val).mp
+      apply (h₁ z.val).mpr
+      use w.val
       simpa [Matrix.comp_vecCons''] using (transfer ![w, z]).mpr hw
     · rintro rfl
       obtain ⟨w, hw, hχ, -⟩ := exists_least_mem_sigmaDefinableElements
         (.mkPi (φ'.sigmaInv.rew Rew.emb).val Bounding.Prenex.val_hierarchy) (e := ![x])
         (f := fun _ ↦ 0) (Fin.forall_fin_one.mpr hx)
-        (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).2) <| by
+        (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).property) <| by
           simpa [eval_emb] using (h₁ x).mp ((hφx x).mpr rfl)
-      use ⟨w, w + 1, ((⟨w, hw⟩ : sigmaDefinableElements (j + 1) M) + 1).2, lt_add_one w⟩
+      use ⟨w, w + 1, ((⟨w, hw⟩ : sigmaDefinableElements (j + 1) M) + 1).property, lt_add_one w⟩
       apply (transfer _).mp
       simpa [Matrix.comp_vecCons'', eval_emb] using hχ
   have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (Nat.le_add_left 1 j)
@@ -455,14 +455,14 @@ theorem not_models_ISigma : ¬(definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜
     | zero => rfl
     | succ c ih => simp [Nat.cast_succ, ← ih]; rfl
   have hI' {c : M} (hc : c ∈ sigmaDefinableElements (j + 1) M) : c ∈ (definableCut j M).carrier :=
-    ⟨c + 1, ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + 1).2, lt_add_one c⟩
+    ⟨c + 1, ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + 1).property, lt_add_one c⟩
   obtain ⟨b, hb⟩ := exists_bound_sigmaDefinableElements (V := (definableCut j M).carrier) (j := j)
     ⟨⟨a, hI' ha⟩, fun m ↦ by
       change ((m : (definableCut j M).carrier) : M) < a
       rw [hcast]
       exact a.natCast_lt m⟩
-  obtain ⟨c, hc, hbc⟩ := b.2
-  exact lt_asymm hbc (hb ⟨c, hI' hc⟩ (hK hc (hI' hc)) : c < b.1)
+  obtain ⟨c, hc, hbc⟩ := b.property
+  exact lt_asymm hbc (hb ⟨c, hI' hc⟩ (hK hc (hI' hc)) : c < b.val)
 
 end definableCut
 

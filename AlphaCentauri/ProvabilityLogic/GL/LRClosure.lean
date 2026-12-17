@@ -77,7 +77,7 @@ lemma iUnion_finset {ι : Type*} (I : Finset ι) {S : ι → Set (Formula α)}
     (h : ∀ i ∈ I, FiniteUpToEquiv (S i)) : FiniteUpToEquiv (⋃ i ∈ I, S i) := by
   classical
   choose F hF using h
-  use I.attach.biUnion fun i ↦ F i.1 i.2
+  use I.attach.biUnion fun i ↦ F i.val i.property
   intro A hA
   obtain ⟨i, hi, hA⟩ := Set.mem_iUnion₂.mp hA
   obtain ⟨B, hB, h⟩ := hF i hi A hA
@@ -90,11 +90,11 @@ lemma exists_finset_subset (h : FiniteUpToEquiv S) :
   obtain ⟨F, hF⟩ := h
   let G := F.filter fun B ↦ ∃ A ∈ S, 𝐆𝐋 ⊢ A 🡘 B
   have hG {B} (hB : B ∈ G) : ∃ A ∈ S, 𝐆𝐋 ⊢ A 🡘 B := (Finset.mem_filter.mp hB).2
-  use G.attach.image fun B ↦ (hG B.2).choose
+  use G.attach.image fun B ↦ (hG B.property).choose
   constructor
   · intro A hA
     obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hA
-    exact (hG B.2).choose_spec.1
+    exact (hG B.property).choose_spec.1
   · intro A hA
     obtain ⟨B, hB, hAB⟩ := hF A hA
     have hB' : B ∈ G := Finset.mem_filter.mpr ⟨hB, A, hA, hAB⟩
@@ -430,8 +430,8 @@ lemma exists_subst_bot (a : α) (h : LRClosure P b Z) :
     obtain ⟨B', hB', h₂⟩ := ihB
     choose f hf hf' using ihS
     choose g hg hg' using ihT
-    let S' := S.attach.image fun C ↦ f C.1 C.2
-    let T' := T.attach.image fun C ↦ g C.1 C.2
+    let S' := S.attach.image fun C ↦ f C.val C.property
+    let T' := T.attach.image fun C ↦ g C.val C.property
     have hS' : ∀ C ∈ S', LRClosure (P.erase a) true C := by
       intro C hC
       obtain ⟨⟨D, hD⟩, -, rfl⟩ := Finset.mem_image.mp hC
@@ -571,8 +571,8 @@ theorem finiteUpToEquiv_base (P : Finset α) : FiniteUpToEquiv (base P) := by
       obtain ⟨B', hB', hBB'⟩ := hG B hB
       choose f hf hf' using fun C (hC : C ∈ S) ↦ hG C (hS C hC)
       choose g hg hg' using fun C (hC : C ∈ T) ↦ hG C (hT C hC)
-      let S' := S.attach.image fun C ↦ f C.1 C.2
-      let T' := T.attach.image fun C ↦ g C.1 C.2
+      let S' := S.attach.image fun C ↦ f C.val C.property
+      let T' := T.attach.image fun C ↦ g C.val C.property
       have hS' : S' ⊆ G := by
         intro C hC
         obtain ⟨⟨D, hD⟩, -, rfl⟩ := Finset.mem_image.mp hC

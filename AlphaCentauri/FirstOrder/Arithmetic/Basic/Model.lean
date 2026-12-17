@@ -2,6 +2,8 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Misc
+public import AlphaCentauri.Syntax.Predicate.Language
 
 /-!
 # Models of arithmetic
@@ -28,6 +30,40 @@ lemma models_iff_of_provable_allClosure {T : ArithmeticTheory} {M : Type*} [ORin
   have h₁ : ∀ v, M ⊧/v φ ↔ M ⊧/v ψ := by
     simpa [models_iff] using models_of_provable (M := M) inferInstance h
   exact h₁ v
+
+section exponential
+
+open Language
+
+variable (M : Type*) [ExponentialStructure M]
+
+/-- The structure of `ℒₑₓₚ` given by the operations of `M`. -/
+instance standardExpModel : Tarski.Structure ℒₑₓₚ M where
+  func
+    | _, .zero => fun _ ↦ 0
+    | _, .one => fun _ ↦ 1
+    | _, .add => fun v ↦ v 0 + v 1
+    | _, .mul => fun v ↦ v 0 * v 1
+    | _, .exp => fun v ↦ Exp.exp (v 0)
+  rel
+    | _, .eq => fun v ↦ v 0 = v 1
+    | _, .lt => fun v ↦ v 0 < v 1
+
+instance : Tarski.Structure.Zero ℒₑₓₚ M := ⟨rfl⟩
+
+instance : Tarski.Structure.One ℒₑₓₚ M := ⟨rfl⟩
+
+instance : Tarski.Structure.Add ℒₑₓₚ M := ⟨fun _ _ ↦ rfl⟩
+
+instance : Tarski.Structure.Mul ℒₑₓₚ M := ⟨fun _ _ ↦ rfl⟩
+
+instance : Tarski.Structure.Exp ℒₑₓₚ M := ⟨fun _ ↦ rfl⟩
+
+instance : Tarski.Structure.Eq ℒₑₓₚ M := ⟨fun _ _ ↦ iff_of_eq rfl⟩
+
+instance : Tarski.Structure.LT ℒₑₓₚ M := ⟨fun _ _ ↦ iff_of_eq rfl⟩
+
+end exponential
 
 end Arithmetic
 

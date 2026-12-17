@@ -22,31 +22,6 @@ open Language Semiterm Semiformula Bounding
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {n k : ℕ} {ξ : Type*} {b y : V}
   {e : Fin n → V}
 
-noncomputable scoped instance : Tarski.Structure ℒₑₓₚ V where
-  func
-    | _, .zero => fun _ ↦ 0
-    | _, .one => fun _ ↦ 1
-    | _, .add => fun v ↦ v 0 + v 1
-    | _, .mul => fun v ↦ v 0 * v 1
-    | _, .exp => fun v ↦ Exp.exp (v 0)
-  rel
-    | _, .eq => fun v ↦ v 0 = v 1
-    | _, .lt => fun v ↦ v 0 < v 1
-
-scoped instance : Tarski.Structure.Zero ℒₑₓₚ V := ⟨rfl⟩
-
-scoped instance : Tarski.Structure.One ℒₑₓₚ V := ⟨rfl⟩
-
-scoped instance : Tarski.Structure.Add ℒₑₓₚ V := ⟨fun _ _ ↦ rfl⟩
-
-scoped instance : Tarski.Structure.Mul ℒₑₓₚ V := ⟨fun _ _ ↦ rfl⟩
-
-scoped instance : Tarski.Structure.Exp ℒₑₓₚ V := ⟨fun _ ↦ rfl⟩
-
-scoped instance : Tarski.Structure.Eq ℒₑₓₚ V := ⟨fun _ _ ↦ iff_of_eq rfl⟩
-
-scoped instance : Tarski.Structure.LT ℒₑₓₚ V := ⟨fun _ _ ↦ iff_of_eq rfl⟩
-
 /-- In `ℕ`, the exponential of `𝗘𝗔` is `x ↦ 2 ^ x`. -/
 lemma exp_nat_eq_two_pow (a : ℕ) : Exp.exp a = 2 ^ a := by
   induction a with
@@ -96,7 +71,7 @@ lemma eval_nrel_lt (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
 @[simp]
 lemma eval_lMap_oRingExp (φ : Semiformula ℒₒᵣ ξ n) :
     Eval e ε (lMap Hom.oRingExp φ) ↔ Eval e ε φ := by
-  have : (inferInstance : Tarski.Structure ℒₑₓₚ V).lMap Hom.oRingExp = standardModel V := by
+  have : (standardExpModel V).lMap Hom.oRingExp = standardModel V := by
     ext _ f
     · cases f <;> rfl
     · cases f <;> rfl

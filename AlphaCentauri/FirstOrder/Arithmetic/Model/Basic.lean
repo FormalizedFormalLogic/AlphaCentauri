@@ -187,7 +187,7 @@ abbrev IsNonstandard : Prop := Nonempty (NonstandardElement M)
 instance : CoeOut (NonstandardElement M) M := ⟨Subtype.val⟩
 
 @[simp]
-lemma NonstandardElement.natCast_lt (a : NonstandardElement M) (m : ℕ) : (m : M) < a := a.2 m
+lemma NonstandardElement.natCast_lt (a : NonstandardElement M) (m : ℕ) : (m : M) < a := a.property m
 
 lemma isNonstandardElement_iff_not_mem_range {c : M} :
     IsNonstandardElement c ↔ c ∉ Set.range (Nat.cast : ℕ → M) := by
@@ -309,9 +309,9 @@ variable (I : ClosedCut M)
 instance oringStructure : ORingStructure I.carrier where
   zero := ⟨0, I.zero_mem⟩
   one := ⟨1, I.one_mem⟩
-  add a b := ⟨a.1 + b.1, I.add_mem a.2 b.2⟩
-  mul a b := ⟨a.1 * b.1, I.mul_mem a.2 b.2⟩
-  lt a b := a.1 < b.1
+  add a b := ⟨a.val + b.val, I.add_mem a.property b.property⟩
+  mul a b := ⟨a.val * b.val, I.mul_mem a.property b.property⟩
+  lt a b := a.val < b.val
 
 @[simp]
 lemma zero_def : (0 : I.carrier) = ⟨0, I.zero_mem⟩ := rfl
@@ -342,7 +342,7 @@ def endExtension : I.carrier ⊆ₑ M :=
     rel_inv' r _ := by cases r; exacts [Subtype.ext, id]
   } (by
     intro a b hb
-    use ⟨b, I.mem_of_lt hb a.2⟩
+    use ⟨b, I.mem_of_lt hb a.property⟩
     rfl)
 
 @[simp]

@@ -127,8 +127,8 @@ lemma iteratedExponentialCut.models_BPi0 {e : M} (he : ∀ k y, IteratedExponent
   -- Witnesses for all `x < a` lie below `e`; the least bound of them is in `K`.
   obtain ⟨w, hw, hmin⟩ := ISigma0.least_number hP (x := e) <| by
     intro x hx
-    obtain ⟨y, hy⟩ := h ⟨x, K.mem_of_lt hx a.2⟩ hx
-    obtain ⟨k, z, hz, hyz⟩ := y.2
+    obtain ⟨y, hy⟩ := h ⟨x, K.mem_of_lt hx a.property⟩ hx
+    obtain ⟨k, z, hz, hyz⟩ := y.property
     use y, hyz.trans (he k z hz), (habs _ _).mp hy
   by_cases hwK : w ∈ K.carrier
   · use ⟨w, hwK⟩
@@ -143,8 +143,9 @@ lemma iteratedExponentialCut.models_BPi0 {e : M} (he : ∀ k y, IteratedExponent
   exfalso
   apply hmin w' (lt_add_one w')
   intro x hx
-  obtain ⟨y, hy⟩ := h ⟨x, K.mem_of_lt hx a.2⟩ hx
-  use y, lt_of_not_ge fun hwy ↦ hw' <| hwy.lt_or_eq.elim (K.mem_of_lt · y.2) (· ▸ y.2),
+  obtain ⟨y, hy⟩ := h ⟨x, K.mem_of_lt hx a.property⟩ hx
+  use y,
+    lt_of_not_ge fun hwy ↦ hw' <| hwy.lt_or_eq.elim (K.mem_of_lt · y.property) (· ▸ y.property),
     (habs _ _).mp hy
 
 end iteratedExponentialCut
@@ -242,7 +243,7 @@ theorem exists_iteratedExponential_bound_of_provable_ElementaryArithmetic_union_
     have := (Bounding.bounded_absolute K.endExtension.emb θ.bounded _ Empty.elim).mp hb
     simp only [Matrix.comp_vecCons'', Empty.eq_elim] at this
     exact this
-  obtain ⟨j, y, hy, hby⟩ := b.2
+  obtain ⟨j, y, hy, hby⟩ := b.property
   obtain ⟨z, -, hz, hθz⟩ := (hcounter j).2
   obtain rfl := hy.uniq hz
   exact hθz b hby hbM

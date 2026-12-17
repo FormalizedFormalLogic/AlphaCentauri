@@ -389,7 +389,7 @@ abbrev factorialIntegerPartSubring : Subring (Lex ℝ⟦ℚ⟧) :=
   integerPartSubring (AddSubgroup.powDenominators N.factorial)
 
 instance : DiscretelyOrdered (factorialIntegerPartSubring N) where
-  one_le_of_pos x hx := one_le_of_mem_integerPartSubring x.2 hx
+  one_le_of_pos x hx := one_le_of_mem_integerPartSubring x.property hx
 
 /-- `factorialIntegerPartSubring N` satisfies induction for the predicates determined by the signs
 of polynomials of degree at most `N`.
@@ -410,7 +410,7 @@ theorem factorialIntegerPartSubring.induction {P : factorialIntegerPartSubring N
       (natDegree_map_le.trans hfN)
       (fun i g hg ↦ by
         rw [coeff_map] at hg
-        exact ((f.coeff i).2.1 g hg).1) hα
+        exact ((f.coeff i).property.1 g hg).1) hα
     obtain ⟨r, hr, hrα⟩ := exists_mem_integerPartSubring_le_lt hαG
     exact ⟨⟨r, hr⟩, hrα⟩
 
@@ -439,6 +439,6 @@ theorem factorialIntegerPartSubring.not_openInduction :
     linarith
   · push Not at hstep
     obtain ⟨x, hx0, hx₁, hx₂⟩ := hstep
-    exact not_pow_le_lt_add_one_pow hpG x.2 hx0 ⟨hx₁, hx₂⟩
+    exact not_pow_le_lt_add_one_pow hpG x.property hx0 ⟨hx₁, hx₂⟩
 
 end HahnSeries

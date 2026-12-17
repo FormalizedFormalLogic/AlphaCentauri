@@ -81,8 +81,8 @@ private lemma not_evalb_fermatLastTheorem_of_pow_add_pow {R : Type*} [CommRing R
   and_intros
   · let F : CommSemiring (Nonneg R) := Arithmetic.instCommSemiring_foundation
     have hpow (p : Nonneg R) :=
-      @map_pow_of_map_mul (Nonneg R) R F _ Subtype.val rfl (fun _ _ ↦ rfl) p n
-    exact Subtype.ext <| (congrArg₂ (· + ·) (hpow ⟨a, ha⟩) (hpow ⟨b, hb⟩)).trans
+      @map_pow_of_map_mul (Nonneg R) R F _ Nonneg.val rfl (fun _ _ ↦ rfl) p n
+    exact Nonneg.ext <| (congrArg₂ (· + ·) (hpow ⟨a, ha⟩) (hpow ⟨b, hb⟩)).trans
       (h.trans (hpow ⟨c, hc⟩).symm)
   all_goals assumption
 
@@ -210,7 +210,7 @@ theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
     and_intros
     · use 0, 0
       simp
-    · simpa [hχs] using y₀.2⟩
+    · simpa [hχs] using y₀.property⟩
   let w : R := ⟨C (5 * s / 7) * Polynomial.X ^ 3 - C (6 / 7), by
     rw [PadicIntegralPolynomial.mem_iff]
     and_intros
@@ -221,7 +221,7 @@ theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
         rw [(by norm_cast : ((5 * t + 2 : ℤ_[7]) : ℚ_[7]) = 5 * t + 2)]
         simp only [map_sub, map_div₀, map_mul, map_ofNat, hχs, ht']
         ring
-      simpa [this] using (5 * t + 2).2⟩
+      simpa [this] using (5 * t + 2).property⟩
   have hx : 0 ≤ x := by
     rw [LeadingCoeffOrder.nonneg_iff]
     simp [x]
@@ -259,14 +259,14 @@ theorem not_provable_fermatLastTheoremCaseOne_seven_IOpen :
   have := Nonneg.models_ZRing (R := R) PadicIntegralPolynomial.exists_eq_mul_add_of_pos
   let F : CommSemiring (Nonneg R) := Arithmetic.instCommSemiring_foundation
   have hpow (a : Nonneg R) (k : ℕ) :=
-    @map_pow_of_map_mul (Nonneg R) R F _ Subtype.val rfl (fun _ _ ↦ rfl) a k
+    @map_pow_of_map_mul (Nonneg R) R F _ Nonneg.val rfl (fun _ _ ↦ rfl) a k
   apply Arithmetic.not_provable_fermatLastTheoremCaseOne_IOpen_of_models_ZRing (M := Nonneg R)
     (r := 6) (by norm_num) (by norm_num) (x := ⟨x, hx⟩) (y := ⟨y, hy⟩) (z := ⟨5 * x, hz⟩)
     (w := ⟨w, hw⟩)
-  · exact Subtype.ext <| (congrArg₂ (· + ·) (hpow ⟨x, hx⟩ 7) (hpow ⟨y, hy⟩ 7)).trans
+  · exact Nonneg.ext <| (congrArg₂ (· + ·) (hpow ⟨x, hx⟩ 7) (hpow ⟨y, hy⟩ 7)).trans
       (h.trans (hpow ⟨5 * x, hz⟩ 7).symm)
   · rw [Nonneg.natCast_foundation, Nonneg.natCast_foundation]
-    exact Subtype.ext hxyz
+    exact Nonneg.ext hxyz
 
 /-- `𝗜𝗢𝗽𝗲𝗻` does not prove Case I of Fermat's Last Theorem for some exponent `3 ≤ n`.
 - [Smi92b, Question 5.1] -/

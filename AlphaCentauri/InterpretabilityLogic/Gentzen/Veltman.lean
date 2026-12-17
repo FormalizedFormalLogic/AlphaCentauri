@@ -469,7 +469,7 @@ lemma IsPath.length_le (hu : IsPath x₀ u) :
 instance : Finite (Path x₀) := by
   let T := { R // R ∈ closure BS } × SaturatedSequent BS;
   have hsub : { l | IsPath x₀ l } ⊆
-      (List.map fun q : T ↦ (q.1.1, q.2)) '' { l | l.length ≤ (closure BS).card } := by
+      (List.map fun q : T ↦ (q.1.val, q.2)) '' { l | l.length ≤ (closure BS).card } := by
     intro l hl;
     use l.pmap (fun p hp ↦ (⟨p.1, hp⟩, p.2)) (IsPath.mem_closure hl);
     constructor;
@@ -484,9 +484,9 @@ instance : Finite (Path x₀) := by
 /-- The countermodel of `BS` with root `x₀`: a tree of children, in which `u ≺[w] v` holds when `u`
 and `v` pass through children of `w` for the same formula. -/
 def countermodel (x₀ : SaturatedSequent BS) : Veltman.Model (Path x₀) α where
-  Rel' u v := ∃ p, p :: u.1 <:+ v.1
-  S' w u v := ∃ R c c', (R, c) :: w.1 <:+ u.1 ∧ (R, c') :: w.1 <:+ v.1
-  Val' u a := #a ∈ (current x₀ u.1).ant
+  Rel' u v := ∃ p, p :: u.val <:+ v.val
+  S' w u v := ∃ R c c', (R, c) :: w.val <:+ u.val ∧ (R, c') :: w.val <:+ v.val
+  Val' u a := #a ∈ (current x₀ u.val).ant
 
 namespace countermodel
 
@@ -512,28 +512,28 @@ instance : (countermodel x₀).IsIL where
 variable {w : (countermodel x₀).World} {A : Formula α}
 
 lemma truthlemma :
-    (A ∈ (current x₀ w.1).ant → w ⊩ A) ∧ (A ∈ (current x₀ w.1).suc → w ⊮ A) := by
+    (A ∈ (current x₀ w.val).ant → w ⊩ A) ∧ (A ∈ (current x₀ w.val).suc → w ⊮ A) := by
   induction A generalizing w with
   | atom a => exact ⟨id, fun h hf ↦ not_mem_both ⟨hf, h⟩⟩;
   | falsum => exact ⟨fun h ↦ absurd h bot_not_mem_ant, fun _ ↦ id⟩;
   | imp A B ihA ihB =>
     constructor;
     · intro h hA;
-      rcases (current x₀ w.1).saturated.impL h with hA' | hB;
+      rcases (current x₀ w.val).saturated.impL h with hA' | hB;
       · exact absurd hA (ihA.2 hA');
       · exact ihB.1 hB;
     · intro h hf;
-      obtain ⟨hA, hB⟩ := (current x₀ w.1).saturated.impR h;
+      obtain ⟨hA, hB⟩ := (current x₀ w.val).saturated.impR h;
       exact ihB.2 hB (hf (ihA.1 hA));
   | box B ih =>
     constructor;
     · rintro h u ⟨p, hp⟩;
-      exact ih.1 (u.2.box hp h).1;
+      exact ih.1 (u.property.box hp h).1;
     · intro h;
       apply not_forces_box.mpr;
-      have hav := isAvoiding_avoidance (current x₀ w.1).unprovable h trivial;
+      have hav := isAvoiding_avoidance (current x₀ w.val).unprovable h trivial;
       have hcl := avoidance_mem_closure h (R := □B) trivial;
-      have hB := (current x₀ w.1).suc_subset h;
+      have hB := (current x₀ w.val).suc_subset h;
       obtain ⟨y, hy, hchild⟩ := exists_child h trivial hav.principal
         (by
           intro C hC;
@@ -543,7 +543,7 @@ lemma truthlemma :
           · rcases Finset.mem_union.mp hC with hC | hC;
             · exact prebox_subset hC;
             · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
-              exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
+              exact (current x₀ w.val).ant_subset (FormulaFinset.mem_prebox.mp hD);
           · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
             exact (hcl _ hD).2)
         (by
@@ -561,18 +561,19 @@ lemma truthlemma :
           · exact hy.ant (by simp [principal]);
           · intro hB';
             exact not_mem_both ⟨hB', h⟩);
-      use ⟨(□B, y) :: w.1, hchild, w.2⟩;
+      use ⟨(□B, y) :: w.val, hchild, w.property⟩;
       and_intros;
       · use (□B, y);
       · exact ih.2 (hy.suc (by simp [principal]));
   | rhd A B ihA ihB =>
     constructor;
     · rintro h u ⟨⟨R, c⟩, hp⟩ hu;
-      have hc := u.2.isChild hp;
-      have hav := isAvoiding_avoidance (current x₀ w.1).unprovable hc.mem_suc hc.modal;
+      have hc := u.property.isChild hp;
+      have hav := isAvoiding_avoidance (current x₀ w.val).unprovable hc.mem_suc hc.modal;
       have hcl := avoidance_mem_closure hc.mem_suc hc.modal;
-      have hA : A ∉ avoidance (current x₀ w.1).toSequent R := fun hA ↦ ihA.2 (u.2.avoid hp hA) hu;
-      obtain ⟨-, -, hB, hB'⟩ := mem_closure_rhd ((current x₀ w.1).ant_subset h);
+      have hA : A ∉ avoidance (current x₀ w.val).toSequent R :=
+        fun hA ↦ ihA.2 (u.property.avoid hp hA) hu;
+      obtain ⟨-, -, hB, hB'⟩ := mem_closure_rhd ((current x₀ w.val).ant_subset h);
       obtain ⟨y, hy, hchild⟩ := exists_child hc.mem_suc hc.modal (hav.witness h hA)
         (by
           intro C hC;
@@ -584,7 +585,7 @@ lemma truthlemma :
           · rcases Finset.mem_union.mp hC with hC | hC;
             · exact prebox_subset hC;
             · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
-              exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
+              exact (current x₀ w.val).ant_subset (FormulaFinset.mem_prebox.mp hD);
           · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC;
             exact (hcl _ hD).2)
         (fun _ hC ↦ (hcl _ hC).1)
@@ -600,15 +601,15 @@ lemma truthlemma :
           · intro hB'';
             have h₁ : ∼B ∈ y.ant := hy.ant (by simp [witness, hB'']);
             exact not_mem_both ⟨hy.ant (by simp [witness]), mem_suc_of_neg_mem_ant h₁⟩);
-      use ⟨(R, y) :: w.1, hchild, w.2⟩;
+      use ⟨(R, y) :: w.val, hchild, w.property⟩;
       and_intros;
       · use R, c, y;
       · exact ihB.1 (hy.ant (by simp [witness]));
     · intro h;
       apply not_forces_rhd.mpr;
-      have hav := isAvoiding_avoidance (current x₀ w.1).unprovable h trivial;
+      have hav := isAvoiding_avoidance (current x₀ w.val).unprovable h trivial;
       have hcl := avoidance_mem_closure h (R := A ▷ B) trivial;
-      obtain ⟨hA, hA', -, -⟩ := mem_closure_rhd ((current x₀ w.1).suc_subset h);
+      obtain ⟨hA, hA', -, -⟩ := mem_closure_rhd ((current x₀ w.val).suc_subset h);
       obtain ⟨y, hy, hchild⟩ := exists_child h trivial hav.principal
         (by
           intro C hC;
@@ -618,7 +619,7 @@ lemma truthlemma :
           · exact hA;
           · exact hA';
           · exact prebox_subset hC;
-          · exact (current x₀ w.1).ant_subset (FormulaFinset.mem_prebox.mp hD);
+          · exact (current x₀ w.val).ant_subset (FormulaFinset.mem_prebox.mp hD);
           · exact (hcl _ hD).2)
         (fun _ hC ↦ (hcl _ hC).1)
         (fun _ hC ↦
@@ -634,13 +635,13 @@ lemma truthlemma :
             have h₁ : ∼A ∈ y.ant := hy.ant (by simp [principal, witness, hA'']);
             exact not_mem_both
               ⟨hy.ant (by simp [principal, witness]), mem_suc_of_neg_mem_ant h₁⟩);
-      use ⟨(A ▷ B, y) :: w.1, hchild, w.2⟩;
+      use ⟨(A ▷ B, y) :: w.val, hchild, w.property⟩;
       and_intros;
       · use (A ▷ B, y);
       · exact ihA.1 (hy.ant (by simp [principal, witness]));
       · rintro v ⟨R, c, c', h₁, h₂⟩;
         obtain ⟨rfl, -⟩ := Prod.mk.inj (List.cons_eq_cons.mp (h₁.eq_of_length (by simp))).1;
-        exact ihB.2 (v.2.avoid h₂ (hav.avoid_subset (by simp [avoid])));
+        exact ihB.2 (v.property.avoid h₂ (hav.avoid_subset (by simp [avoid])));
 
 end countermodel
 

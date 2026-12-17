@@ -57,7 +57,7 @@ theorem not_provable_irrationalSqrtTwo_IOpen : 𝗜𝗢𝗽𝗲𝗻 ⊬ Arithmet
       exact map_ofNat C 2
     have h₂ : ((2 : IntegerConstantPolynomial ℝ) : ℝ[X]) = 2 :=
       map_ofNat (IntegerConstantPolynomial ℝ).subtype 2
-    apply Subtype.ext
+    apply Nonneg.ext
     apply Subtype.ext
     simp only [x, IntegerConstantPolynomial.X, Subring.coe_mul, Nonneg.coe_mul]
     rw [Nonneg.coe_ofNat_foundation, h₂]

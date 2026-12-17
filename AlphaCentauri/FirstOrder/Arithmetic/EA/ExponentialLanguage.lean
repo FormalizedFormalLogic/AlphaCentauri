@@ -8,7 +8,7 @@ public import Mathlib.Data.Fintype.Order
 # Elementary arithmetic in `ℒₑₓₚ`
 
 Bounded formulas of `ℒₑₓₚ`, read in a model of `𝗘𝗔` with `exp` as `x ↦ 2 ^ x`, are `𝚫ᴬ₁` and
-locally `𝚺ᴬ₀`, and `𝗘𝗔ₑₓₚ` is conservative over `𝗘𝗔`.
+locally `𝚺ᴬ₀`, and `𝗘𝗔(exp)` is conservative over `𝗘𝗔`.
 -/
 
 @[expose] public section
@@ -29,17 +29,17 @@ abbrev PeanoMinusExp : Theory ℒₑₓₚ :=
   𝗘𝗤 ℒₑₓₚ ∪ 𝗣𝗔⁻.lMap Hom.oRingExp ∪ {expZeroAxiom, expSuccAxiom}
 
 @[inherit_doc]
-notation "𝗣𝗔⁻ₑₓₚ" => PeanoMinusExp
+notation "𝗣𝗔⁻(exp)" => PeanoMinusExp
 
-/-- Elementary arithmetic in `ℒₑₓₚ`: `𝗣𝗔⁻ₑₓₚ` with induction for bounded formulas of `ℒₑₓₚ`.
+/-- Elementary arithmetic in `ℒₑₓₚ`: `𝗣𝗔⁻(exp)` with induction for bounded formulas of `ℒₑₓₚ`.
 - [AB05, §3.1] -/
 abbrev ElementaryArithmeticExp : Theory ℒₑₓₚ :=
-  𝗣𝗔⁻ₑₓₚ ∪ InductionScheme ℒₑₓₚ (ℬ[<, ℒₑₓₚ].PrenexHierarchy 𝚺 0)
+  𝗣𝗔⁻(exp) ∪ InductionScheme ℒₑₓₚ (ℬ[<, ℒₑₓₚ].PrenexHierarchy 𝚺 0)
 
 @[inherit_doc]
-notation "𝗘𝗔ₑₓₚ" => ElementaryArithmeticExp
+notation "𝗘𝗔(exp)" => ElementaryArithmeticExp
 
-instance : 𝗘𝗤 ℒₑₓₚ ⪯ 𝗘𝗔ₑₓₚ :=
+instance : 𝗘𝗤 ℒₑₓₚ ⪯ 𝗘𝗔(exp) :=
   Entailment.WeakerThan.ofSubset fun _ h ↦ Or.inl (Or.inl (Or.inl h))
 
 namespace EA
@@ -447,7 +447,7 @@ lemma LocallyDelta0.of_oRingExp_formula {φ : Semiformula ℒₑₓₚ ℕ k}
   simp only [hm, ↓reduceDIte, val_bvar]
   exact (Fin.append_right e (fun j : Fin m ↦ ε j) ⟨x, hm⟩).symm
 
-instance models_ElementaryArithmeticExp : V↓[ℒₑₓₚ] ⊧* 𝗘𝗔ₑₓₚ := by
+instance models_ElementaryArithmeticExp : V↓[ℒₑₓₚ] ⊧* 𝗘𝗔(exp) := by
   apply Semantics.modelsSet_iff.mpr
   rintro _ (((h | ⟨σ, hσ, rfl⟩) | h) | ⟨φ, hφ, rfl⟩)
   · exact Semantics.modelsSet_iff.mp inferInstance h
@@ -469,13 +469,13 @@ end EA
 
 namespace ElementaryArithmeticExp
 
-variable {V : Type*} [ExponentialStructure V] [V↓[ℒₑₓₚ] ⊧* 𝗘𝗔ₑₓₚ]
+variable {V : Type*} [ExponentialStructure V] [V↓[ℒₑₓₚ] ⊧* 𝗘𝗔(exp)]
 
 lemma succ_induction {φ : Semiformula ℒₑₓₚ ℕ 1} (hφ : ℬ[<, ℒₑₓₚ].Closure φ) (f : ℕ → V)
     (zero : Eval ![0] f φ) (succ : ∀ x, Eval ![x] f φ → Eval ![x + 1] f φ) (x : V) :
     Eval ![x] f φ := by
   have h : V↓[ℒₑₓₚ] ⊧ .univCl (succInd φ) :=
-    Theory.models V 𝗘𝗔ₑₓₚ (Or.inr ⟨φ, PrenexHierarchy.zero_iff_bounded.mpr hφ, rfl⟩)
+    Theory.models V 𝗘𝗔(exp) (Or.inr ⟨φ, PrenexHierarchy.zero_iff_bounded.mpr hφ, rfl⟩)
   replace h : ∀ f : ℕ → V, Eval ![0] f φ → (∀ x, Eval ![x] f φ → Eval ![x + 1] f φ) →
       ∀ x, Eval ![x] f φ := by
     simpa [models_iff, succInd, eval_substs, Matrix.constant_eq_singleton] using h
@@ -488,7 +488,7 @@ instance models_ElementaryArithmetic : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
     · apply Semantics.modelsSet_iff.mpr
       intro σ hσ
       have : V↓[ℒₑₓₚ] ⊧ σ.lMap Hom.oRingExp :=
-        Theory.models V 𝗘𝗔ₑₓₚ (Or.inl (Or.inl (Or.inr ⟨σ, hσ, rfl⟩)))
+        Theory.models V 𝗘𝗔(exp) (Or.inl (Or.inl (Or.inr ⟨σ, hσ, rfl⟩)))
       simpa [models_iff] using this
     · apply Semantics.modelsSet_iff.mpr
       rintro _ ⟨φ, hφ, rfl⟩
@@ -503,10 +503,10 @@ instance models_ElementaryArithmetic : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
   use Exp.exp x
   have h₀ : Exp.exp (0 : V) = 1 := by
     simpa [models_iff, expZeroAxiom] using
-      Theory.models V 𝗘𝗔ₑₓₚ (Or.inl (Or.inr (Or.inl rfl)))
+      Theory.models V 𝗘𝗔(exp) (Or.inl (Or.inr (Or.inl rfl)))
   have h₁ : ∀ x : V, Exp.exp (x + 1) = Exp.exp x + Exp.exp x := by
     simpa [models_iff, expSuccAxiom] using
-      Theory.models V 𝗘𝗔ₑₓₚ (Or.inl (Or.inr (Or.inr rfl)))
+      Theory.models V 𝗘𝗔(exp) (Or.inl (Or.inr (Or.inr rfl)))
   let φ : Semiformula ℒₑₓₚ ℕ 1 :=
     Rew.embSubsts ![#0, func ORingExp.Func.exp ![#0]] ▹ exponentialDef.val.lMap Hom.oRingExp
   have hφ (x : V) : Eval ![x] (fun _ ↦ 0) φ ↔ Exponential x (Exp.exp x) := by
@@ -525,9 +525,9 @@ instance models_ElementaryArithmetic : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
 end ElementaryArithmeticExp
 
 open scoped EA in
-/-- `𝗘𝗔ₑₓₚ` is conservative over `𝗘𝗔`. -/
+/-- `𝗘𝗔(exp)` is conservative over `𝗘𝗔`. -/
 theorem ElementaryArithmeticExp.provable_lMap_iff (σ : ArithmeticSentence) :
-    𝗘𝗔ₑₓₚ ⊢ σ.lMap Hom.oRingExp ↔ 𝗘𝗔 ⊢ σ := by
+    𝗘𝗔(exp) ⊢ σ.lMap Hom.oRingExp ↔ 𝗘𝗔 ⊢ σ := by
   constructor
   · intro h
     apply complete 𝗘𝗔 σ
@@ -535,7 +535,7 @@ theorem ElementaryArithmeticExp.provable_lMap_iff (σ : ArithmeticSentence) :
     have : V↓[ℒₑₓₚ] ⊧ σ.lMap Hom.oRingExp := models_of_provable inferInstance h
     simpa [models_iff] using this
   · intro h
-    apply complete_oRingExp 𝗘𝗔ₑₓₚ
+    apply complete_oRingExp 𝗘𝗔(exp)
     intro (V : Type) _ _
     have : V↓[ℒₒᵣ] ⊧ σ := models_of_provable inferInstance h
     simpa [models_iff] using this

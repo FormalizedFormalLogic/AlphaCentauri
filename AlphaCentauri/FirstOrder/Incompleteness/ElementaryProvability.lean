@@ -82,6 +82,33 @@ instance [T.SoundOnHierarchy 𝚺 1] : T.elementaryProvability.Kreisel := ⟨fun
   T.elementaryProvability.sound_on <| T.soundOnHierarchy 𝚺 1 h
     (elementaryProvability_prenexHierarchy _).hierarchy⟩
 
+section
+
+variable [𝗘𝗔 ⪯ T]
+
+/-- Löb's theorem over `𝗘𝗔`.
+- [AB05, Theorem 18] -/
+theorem löb_theorem {σ : ArithmeticSentence} : T ⊢ T.elementaryProvability σ 🡒 σ → T ⊢ σ :=
+  haveI : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
+  ProvabilityAbstraction.löb_theorem
+
+variable (T)
+
+/-- Gödel's second incompleteness theorem over `𝗘𝗔`: a consistent `T` does not prove its own
+consistency.
+- [AB05, Theorem 19 (i)] -/
+theorem consistent_unprovable [Entailment.Consistent T] : T ⊬ T.elementaryProvability.con :=
+  haveI : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
+  ProvabilityAbstraction.con_unprovable
+
+/-- A `𝚺₁`-sound `T` does not refute its own consistency.
+- [AB05, Theorem 19 (ii)] -/
+theorem inconsistent_unprovable [T.SoundOnHierarchy 𝚺 1] : T ⊬ ∼T.elementaryProvability.con :=
+  haveI : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
+  ProvabilityAbstraction.con_unrefutable
+
+end
+
 end ElementaryArithmetic
 
 end FFL.FirstOrder.Arithmetic

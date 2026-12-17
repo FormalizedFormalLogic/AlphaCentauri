@@ -133,29 +133,18 @@ lemma definable_eval_of_prenexHierarchy {n s : ℕ} {Γ : Polarity} {φ : Semifo
     cases s with
     | zero => exact definable_eval_of_closure (PrenexHierarchy.zero_iff_bounded.mp hψ) ε Γ
     | succ s => exact (definable_eval_of_prenexHierarchy hψ ε).of_lt (by simp)
-  have eval_cons (x : V) (w : Fin n → V) :
-      (fun i : Fin (n + 1) ↦ (⟨(x :> w) i, dom _⟩ : (primrecTranslation T).Model V)) =
-        (⟨x, dom x⟩ :> fun i ↦ ⟨w i, dom _⟩) := by
-    funext i
-    cases i using Fin.cases <;> rfl
+  have eval_cons := Matrix.comp_vecCons' (n := n)
+    fun x ↦ (⟨x, dom x⟩ : (primrecTranslation T).Model V)
   rcases Γ with _ | _
   · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.sigma_succ_iff.mp hφ
     apply (Definable.exsCons <| matrix hψ).of_iff
     intro w
-    rw [eval_ex, Model.exists_iff]
-    apply exists_congr
-    intro x
-    rw [eval_cons]
-    exact exists_prop_of_true (dom x)
+    simp [Model.exists_iff, eval_cons]
   · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.pi_succ_iff.mp hφ
     apply (Definable.all (P := fun w x ↦ ψ.Eval (fun i ↦ ⟨(x :> w) i, dom _⟩) ε) <|
       (matrix hψ).of_iff fun w ↦ by simp).of_iff
     intro w
-    rw [eval_all, Model.forall_iff]
-    apply forall_congr'
-    intro x
-    rw [eval_cons]
-    exact forall_prop_of_true (dom x)
+    simp [Model.forall_iff, eval_cons]
 
 lemma models_primrecSuccInd {φ : Semiformula ℒₚᵣ ℕ 1}
     (H : ∀ ε : ℕ → (primrecTranslation T).Model V, ∀ P : V → Prop,
@@ -168,22 +157,15 @@ lemma models_primrecSuccInd {φ : Semiformula ℒₚᵣ ℕ 1}
   intro ε h0 hs ⟨x, hx⟩
   exact H ε (fun y ↦ φ.Eval ![⟨y, dom y⟩] ε) (fun _ ↦ Iff.rfl) h0 (fun y hy ↦ hs _ hy) x
 
-lemma models_primrecSuccInd_of_definable {s : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s]
-    {φ : Semiformula ℒₚᵣ ℕ 1}
+lemma models_primrecSuccInd_of_definable {s : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s] {φ : Semiformula ℒₚᵣ ℕ 1}
     (hφ : ∀ ε : ℕ → (primrecTranslation T).Model V,
       𝚺ᴬ_[s].Definable fun w : Fin 1 → V ↦ φ.Eval (fun i ↦ ⟨w i, dom _⟩) ε) :
     ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧ .univCl (primrecSuccInd φ) := by
   apply models_primrecSuccInd
-  intro ε P hP h0 hs
-  apply InductionOnHierarchy.succ_induction 𝚺 s (P := P) ?_ h0 hs
-  apply (hφ ε).of_iff
-  intro w
-  rw [hP]
-  apply Iff.of_eq
-  congr
-  funext i
-  rw [Fin.fin_one_eq_zero i]
-  rfl
+  intro ε P hP
+  have h : 𝚺ᴬ_[s]-Predicate P := (hφ ε).of_iff fun w ↦ by
+    rw [hP, Matrix.fun_eq_vec_one fun i ↦ (⟨w i, dom _⟩ : (primrecTranslation T).Model V)]
+  exact InductionOnHierarchy.succ_induction 𝚺 s h
 
 instance models_PrimitiveRecursiveArithmetic :
     ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔 := by
@@ -221,7 +203,7 @@ instance models_PrimitiveRecursiveArithmetic :
       rw [← Matrix.cons_head_tail v]
       simp [Matrix.comp_vecCons', Matrix.vecHead, Matrix.vecTail]
   · rcases h with rfl | rfl <;> simp [models_iff]
-  · exact models_primrecSuccInd_of_definable (s := 1) fun ε ↦
+  · exact models_primrecSuccInd_of_definable fun ε ↦
       definable_eval_of_closure (strict_closure_iff_open.mpr hφ) ε 𝚺
 
 instance models_ISigmaPrimrec (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s] :
@@ -232,9 +214,8 @@ instance models_ISigmaPrimrec (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s] :
   rintro _ ⟨φ, hφ, rfl⟩
   cases s with
   | zero =>
-    have : primrecInductionOn Semiformula.Open ⊆ 𝗣𝗥𝗔 := Set.subset_union_right
-    apply Semantics.modelsSet_iff.mp (inferInstance : ((primrecTranslation T).Model V)↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔)
-    exact this ⟨φ, strict_closure_iff_open.mp (PrenexHierarchy.zero_iff_bounded.mp hφ), rfl⟩
+    exact models_PrimitiveRecursiveArithmetic.models_set <|
+      Or.inr ⟨φ, strict_closure_iff_open.mp (PrenexHierarchy.zero_iff_bounded.mp hφ), rfl⟩
   | succ s =>
     exact models_primrecSuccInd_of_definable fun ε ↦ definable_eval_of_prenexHierarchy hφ ε
 
@@ -269,7 +250,6 @@ instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺�
     exact DirectTranslation.models_translate_of_mem hσ
 
 instance {n : ℕ} : 𝗜𝚺(n + 1) ⊳ 𝗜𝚺(PR) (n + 1) :=
-  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺(n + 1) := eq_weakerThan_of_ISigma (s := n + 1)
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺(n + 1) := ISigma_weakerThan_of_le (by omega)
   inferInstance
 

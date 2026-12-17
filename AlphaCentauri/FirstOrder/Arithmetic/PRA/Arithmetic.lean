@@ -739,6 +739,46 @@ lemma exists_term_iff_of_bounded {φ : Semiformula ℒₚᵣ ξ n} (hφ : Boundi
     rw [← hr W]
     simp [Semiformula.Operator.primrec_lt_def, hs W]
 
+theorem exists_code_iff_of_bounded {φ : Semiformula ℒₚᵣ ξ n}
+    (hφ : Bounding.primrecLT.Closure φ) :
+    ∃ m, ∃ e : PrimrecCode (n + m), ∃ u : Fin m → ξ,
+      ∀ (W : Type*) [Nonempty W] [Tarski.Structure ℒₚᵣ W] [Tarski.Structure.Eq ℒₚᵣ W]
+        [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] (v : Fin n → W) (ε : ξ → W),
+        φ.Eval v ε ↔ 𝗳[e] (Fin.append v (ε ∘ u)) = 𝗳[PrimrecCode.zero] ![] := by
+  obtain ⟨t, ht⟩ := exists_term_iff_of_bounded hφ
+  obtain ⟨m, e, u, he⟩ := exists_code_val_eq t
+  use m, e, u
+  intro W _ _ _ _ v ε
+  rw [ht W, he W]
+
+theorem exists_prenexHierarchy_iff_toPrimrec {Γ : Polarity} {s : ℕ} {φ : Semiformula ℒₒᵣ ξ n}
+    (hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s φ) :
+    ∃ ψ : Semiformula ℒₚᵣ ξ n, ℬ[ℒₚᵣ].PrenexHierarchy Γ s ψ ∧
+      ∀ (W : Type*) [Nonempty W] [Tarski.Structure ℒₚᵣ W] [Tarski.Structure.Eq ℒₚᵣ W]
+        [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] (v : Fin n → W) (ε : ξ → W), φᴾᴿ.Eval v ε ↔ ψ.Eval v ε := by
+  induction s generalizing Γ n with
+  | zero =>
+    obtain ⟨t, ht⟩ := exists_term_iff_of_bounded
+      (closure_toPrimrec (Bounding.PrenexHierarchy.zero_iff_bounded.mp hφ))
+    use .rel Language.Eq.eq ![t, .func .zero ![]]
+    constructor
+    · simp [Bounding.PrenexHierarchy.zero_iff_bounded]
+    · intro W _ _ _ _ v ε
+      rw [ht W]
+      simp [Matrix.empty_eq]
+  | succ s ih =>
+    rcases Γ with _ | _
+    · obtain ⟨φ, hφ', rfl⟩ := Bounding.PrenexHierarchy.sigma_succ_iff.mp hφ
+      obtain ⟨ψ, hψ, h⟩ := ih hφ'
+      use ∃¹ ψ, hψ.exs
+      intro W _ _ _ _ v ε
+      simp [h W]
+    · obtain ⟨φ, hφ', rfl⟩ := Bounding.PrenexHierarchy.pi_succ_iff.mp hφ
+      obtain ⟨ψ, hψ, h⟩ := ih hφ'
+      use ∀¹ ψ, hψ.all
+      intro W _ _ _ _ v ε
+      simp [h W]
+
 end PrimitiveRecursiveArithmetic
 
 namespace PrimrecORing

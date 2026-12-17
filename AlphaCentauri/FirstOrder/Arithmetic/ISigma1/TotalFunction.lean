@@ -7,8 +7,7 @@ public import Foundation.FirstOrder.Arithmetic.Exponential.Exp
 /-!
 # Registered total functions of hereditarily finite sets
 
-Pairing, its projections, the head, the tail and adjoining of vectors, the entries of sequences,
-and exponentiation as total function symbols.
+Symbols for the functions on hereditarily finite sets and for exponentiation.
 -/
 
 @[expose] public section

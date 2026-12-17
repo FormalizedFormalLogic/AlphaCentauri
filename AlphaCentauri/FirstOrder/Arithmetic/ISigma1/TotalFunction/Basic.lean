@@ -28,6 +28,7 @@ def totalLanguage : Language where
   Func := TotalFunction
   Rel _ := PEmpty
 
+/-- Terms in the language of total functions with `n` bound variables. -/
 abbrev TotalTerm (n : ℕ) := Semiterm totalLanguage Empty n
 
 namespace TotalFunction

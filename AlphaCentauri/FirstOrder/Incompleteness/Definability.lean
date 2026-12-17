@@ -7,7 +7,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.IteratedExponentialBound
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding FFL.FirstOrder.Arithmetic.EA
 
 namespace FFL.FirstOrder.Theory.ElementaryPresented
 
@@ -19,32 +19,12 @@ noncomputable abbrev ofΔ₁ (T : ArithmeticTheory) [T.Δ₁]
     T.ElementaryPresented := Classical.choice <| by
   obtain ⟨θ, m, hθ⟩ := exists_iteratedExponential_bound_of_properOn T.Δ₁ch fun V _ _ ↦ h V
   exact ⟨{
-    ax := ⟨“x b. ∃ w < b, !θ.val w x”, by simp [θ.bounded]⟩
-    height := m
-    mem_iff φ b hb := by
-      rw [← Theory.Δ₁.mem_iff (T := T) φ,
-        hθ ℕ ![(⌜φ⌝ : ℕ)] (⌜φ⌝ : ℕ) b (Fin.forall_fin_one.mpr (Or.inl rfl)) hb]
+    ax := ⟨“x. ∃ w < !!(EA.expIterate m #0), !(Semiformula.lMap Language.Hom.oRingExp θ.val) w x”,
+      by simp [EA.closure_lMap_oRingExp θ.bounded]⟩
+    mem_iff φ := by
+      rw [← Theory.Δ₁.mem_iff (T := T) φ, hθ ℕ ![(⌜φ⌝ : ℕ)] (⌜φ⌝ : ℕ) _
+        (Fin.forall_fin_one.mpr (Or.inl rfl)) (EA.iteratedExponential_iterate _ m)]
       simp }⟩
-
-variable {T U : ArithmeticTheory}
-
-/-- A finite extension of an elementary presented theory is elementary presented.
-- [AB05, §3.2] -/
-noncomputable instance insert (σ : ArithmeticSentence) [T.ElementaryPresented] :
-    (insert σ T).ElementaryPresented :=
-  letI := toΔ₁ T
-  ofΔ₁ _ fun V _ _ ↦
-    haveI := locallyDelta0Axioms T (V := V)
-    (inferInstance : EA.LocallyDelta0Axioms _ V).properOn
-
-noncomputable instance union [T.ElementaryPresented] [U.ElementaryPresented] :
-    (T ∪ U).ElementaryPresented :=
-  letI := toΔ₁ T
-  letI := toΔ₁ U
-  ofΔ₁ _ fun V _ _ ↦
-    haveI := locallyDelta0Axioms T (V := V)
-    haveI := locallyDelta0Axioms U (V := V)
-    (inferInstance : EA.LocallyDelta0Axioms _ V).properOn
 
 end FFL.FirstOrder.Theory.ElementaryPresented
 
@@ -54,7 +34,7 @@ open Theory.ElementaryPresented
 
 noncomputable instance PeanoMinus.elementaryPresented :
     (𝗣𝗔⁻ : ArithmeticTheory).ElementaryPresented :=
-  ofΔ₁ _ fun V _ _ ↦ (inferInstance : EA.LocallyDelta0Axioms _ V).properOn
+  ofFinite _ PeanoMinus.finite
 
 /-- - [AB05, §3.2] -/
 noncomputable instance ElementaryArithmetic.elementaryPresented : 𝗘𝗔.ElementaryPresented :=

@@ -92,6 +92,42 @@ variable {ξ : Type*} {ε : ξ → V} {e : Fin n → V}
 
 end
 
+lemma lMap_oRingExp_lt {ξ : Type*} (t u : Semiterm ℒₒᵣ ξ n) :
+    lMap Hom.oRingExp (Semiformula.Operator.LT.lt.operator ![t, u]) =
+      Semiformula.Operator.LT.lt.operator ![t.lMap Hom.oRingExp, u.lMap Hom.oRingExp] := by
+  rw [Semiformula.Operator.lt_def, Semiformula.Operator.lt_def, lMap_rel]
+  congr
+  funext i
+  cases i using Fin.cases <;> simp
+
+lemma closure_lMap_oRingExp {ξ : Type*} {φ : Semiformula ℒₒᵣ ξ n} (h : ℬ[<, ℒₒᵣ].Closure φ) :
+    ℬ[<, ℒₑₓₚ].Closure (lMap Hom.oRingExp φ) := by
+  induction h with
+  | verum => simp
+  | falsum => simp
+  | rel => simp [lMap_rel]
+  | nrel => simp [lMap_nrel]
+  | and _ _ ihφ ihψ => simpa using ihφ.and ihψ
+  | or _ _ ihφ ihψ => simpa using ihφ.or ihψ
+  | @ball _ _ _ t hR ht _ ih =>
+    rcases hR
+    rw [lMap_ball, lMap_oRingExp_lt]
+    exact Closure.ball rfl ((lMap_positive Hom.oRingExp t).mpr ht) ih
+  | @bexs _ _ _ t hR ht _ ih =>
+    rcases hR
+    rw [lMap_bexs, lMap_oRingExp_lt]
+    exact Closure.bexs rfl ((lMap_positive Hom.oRingExp t).mpr ht) ih
+
+/-- The term `exp (exp (⋯ (exp t)))` with `m` occurrences of `exp`. -/
+def expIterate {ξ : Type*} (m : ℕ) (t : Semiterm ℒₑₓₚ ξ n) : Semiterm ℒₑₓₚ ξ n :=
+  (fun u ↦ func ORingExp.Func.exp ![u])^[m] t
+
+@[simp] lemma val_expIterate {ξ : Type*} {ε : ξ → V} {e : Fin n → V} (m : ℕ)
+    (t : Semiterm ℒₑₓₚ ξ n) : (expIterate m t).val e ε = Exp.exp^[m] (t.val e ε) := by
+  induction m with
+  | zero => rfl
+  | succ m ih => simp [expIterate, Function.iterate_succ_apply', ← ih]
+
 /-! ### Bounding -/
 
 private lemma lt_mem_lt : (Semiformula.Operator.LT.lt : Semiformula.Operator ℒₒᵣ 2) ∈ ℬ[<, ℒₒᵣ] :=

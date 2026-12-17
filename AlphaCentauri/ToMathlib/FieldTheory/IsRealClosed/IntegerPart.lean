@@ -398,7 +398,7 @@ lemma exists_isZRing_floor {S : Subring Ω} (hS : S.IsZRing) (hc : (S : Set Ω).
     rintro _ ⟨f, a, n, hn, rfl⟩ hx
     rcases eq_or_ne f 0 with rfl | hf
     · simp only [map_zero, mul_zero, zero_div, zero_add] at hx ⊢
-      exact hS.one_le_of_pos a a.2 hx
+      exact hS.one_le_of_pos a a.property hx
     set p : S[X] := X * f + C (n * a) with hp
     have hpB : B * aeval B f / n + a = aeval B p / n := by
       have : (n : Ω) ≠ 0 := by positivity
@@ -445,7 +445,7 @@ lemma exists_isZRing_floor {S : Subring Ω} (hS : S.IsZRing) (hc : (S : Set Ω).
             le_mul_of_one_le_right (abs_nonneg _) hδ
         _ = |aeval B p| * δ := by rw [habs]; ring
         _ ≤ n * δ := by gcongr
-    obtain ⟨z, hz⟩ := hS.exists_intCast_eq lc.2 hlcbound
+    obtain ⟨z, hz⟩ := hS.exists_intCast_eq lc.property hlcbound
     obtain ⟨D, hD⟩ := hD n
     replace hD := hD <| (le_mul_of_one_le_right (abs_nonneg _) hlc1).trans (habs ▸ hle)
     rw [hgdeg, hgnext] at hD
@@ -472,7 +472,7 @@ lemma exists_isZRing_floor {S : Subring Ω} (hS : S.IsZRing) (hc : (S : Set Ω).
       rw [e, Nat.cast_add]
       exact (abs_add_le _ _).trans (add_le_add hkc h₁)
     have hm : 0 < k.natAbs := Int.natAbs_pos.mpr hk0
-    obtain ⟨q, hq, r, hr, hqr⟩ := hS.exists_eq_mul_add (-c) (neg_mem c.2) k.natAbs hm
+    obtain ⟨q, hq, r, hr, hqr⟩ := hS.exists_eq_mul_add (-c) (neg_mem c.property) k.natAbs hm
     obtain ⟨s, hs, hks⟩ : ∃ s ∈ S, (k : Ω) * s = k.natAbs * q := by
       rcases Int.natAbs_eq k with h | h
       · exact ⟨q, hq, by rw [← Int.cast_natCast k.natAbs, ← h]⟩
@@ -498,7 +498,7 @@ lemma exists_isZRing_floor {S : Subring Ω} (hS : S.IsZRing) (hc : (S : Set Ω).
   constructor
   · use hdisc
     rintro _ ⟨f, a, n, hn, rfl⟩ m hm
-    obtain ⟨q, hq, r, hr, e⟩ := hS.exists_eq_mul_add a a.2 m hm
+    obtain ⟨q, hq, r, hr, e⟩ := hS.exists_eq_mul_add a a.property m hm
     use B * aeval B f / (n * m : ℕ) + q, ⟨f, ⟨q, hq⟩, n * m, Nat.mul_pos hn hm, rfl⟩, r, hr
     have : (n : Ω) ≠ 0 := by positivity
     have : (m : Ω) ≠ 0 := by positivity
@@ -521,19 +521,19 @@ lemma exists_isZRing_floor_isRoot {S : Subring Ω} (hS : S.IsZRing) (hc : (S : S
     ⟨0, X, X_ne_zero, fun i ↦ by rw [coeff_X]; split_ifs <;> simp, by simp [IsRoot]⟩
   have step (T : {T : Subring Ω // T.IsZRing ∧ (T : Set Ω).Countable}) (α : Ω) :
       ∃ U : {U : Subring Ω // U.IsZRing ∧ (U : Set Ω).Countable},
-        T.1 ≤ U.1 ∧ ∃ r ∈ U.1, r ≤ α ∧ α < r + 1 := by
-    obtain ⟨U, hTU, hU, hUc, h⟩ := exists_isZRing_floor hsat T.2.1 T.2.2 α
+        T.val ≤ U.val ∧ ∃ r ∈ U.val, r ≤ α ∧ α < r + 1 := by
+    obtain ⟨U, hTU, hU, hUc, h⟩ := exists_isZRing_floor hsat T.property.1 T.property.2 α
     exact ⟨⟨U, hU, hUc⟩, hTU, h⟩
   choose next hnext hfl using step
   let T : ℕ → {T : Subring Ω // T.IsZRing ∧ (T : Set Ω).Countable} :=
     fun n ↦ Nat.rec ⟨S, hS, hc⟩ (fun n U ↦ next U (e n)) n
-  have hmono : Monotone fun n ↦ (T n).1 := monotone_nat_of_le_succ fun n ↦ hnext (T n) (e n)
-  use ⨆ n, (T n).1, le_iSup (fun n ↦ (T n).1) 0, .iSup hmono fun n ↦ (T n).2.1,
-    Subring.countable_iSup hmono fun n ↦ (T n).2.2
+  have hmono : Monotone fun n ↦ (T n).val := monotone_nat_of_le_succ fun n ↦ hnext (T n) (e n)
+  use ⨆ n, (T n).val, le_iSup (fun n ↦ (T n).val) 0, .iSup hmono fun n ↦ (T n).property.1,
+    Subring.countable_iSup hmono fun n ↦ (T n).property.2
   intro p hp hpS α hα
   obtain ⟨n, rfl⟩ : α ∈ Set.range e := he ▸ ⟨p, hp, hpS, hα⟩
   obtain ⟨r, hr, h⟩ := hfl (T n) (e n)
-  exact ⟨r, le_iSup (fun n ↦ (T n).1) (n + 1) hr, h⟩
+  exact ⟨r, le_iSup (fun n ↦ (T n).val) (n + 1) hr, h⟩
 
 /-- A countable `ℤ`-ring extends to a `ℤ`-ring containing the integer parts of all roots of its
 polynomials.
@@ -542,26 +542,26 @@ lemma exists_isZRing_integerPart {S : Subring Ω} (hS : S.IsZRing) (hc : (S : Se
     ∃ T : Subring Ω, S ≤ T ∧ T.IsZRing ∧
       ∀ p : Ω[X], p ≠ 0 → (∀ i, p.coeff i ∈ T) → ∀ α, p.IsRoot α → ∃ r ∈ T, r ≤ α ∧ α < r + 1 := by
   have step (T : {T : Subring Ω // T.IsZRing ∧ (T : Set Ω).Countable}) :
-      ∃ U : {U : Subring Ω // U.IsZRing ∧ (U : Set Ω).Countable}, T.1 ≤ U.1 ∧
-        ∀ p : Ω[X], p ≠ 0 → (∀ i, p.coeff i ∈ T.1) → ∀ α, p.IsRoot α →
-          ∃ r ∈ U.1, r ≤ α ∧ α < r + 1 := by
-    obtain ⟨U, hTU, hU, hUc, h⟩ := exists_isZRing_floor_isRoot hsat T.2.1 T.2.2
+      ∃ U : {U : Subring Ω // U.IsZRing ∧ (U : Set Ω).Countable}, T.val ≤ U.val ∧
+        ∀ p : Ω[X], p ≠ 0 → (∀ i, p.coeff i ∈ T.val) → ∀ α, p.IsRoot α →
+          ∃ r ∈ U.val, r ≤ α ∧ α < r + 1 := by
+    obtain ⟨U, hTU, hU, hUc, h⟩ := exists_isZRing_floor_isRoot hsat T.property.1 T.property.2
     exact ⟨⟨U, hU, hUc⟩, hTU, h⟩
   choose next hnext hfl using step
   let T : ℕ → {T : Subring Ω // T.IsZRing ∧ (T : Set Ω).Countable} :=
     fun n ↦ Nat.rec ⟨S, hS, hc⟩ (fun _ U ↦ next U) n
-  have hmono : Monotone fun n ↦ (T n).1 := monotone_nat_of_le_succ fun n ↦ hnext (T n)
-  use ⨆ n, (T n).1, le_iSup (fun n ↦ (T n).1) 0, .iSup hmono fun n ↦ (T n).2.1
+  have hmono : Monotone fun n ↦ (T n).val := monotone_nat_of_le_succ fun n ↦ hnext (T n)
+  use ⨆ n, (T n).val, le_iSup (fun n ↦ (T n).val) 0, .iSup hmono fun n ↦ (T n).property.1
   intro p hp hpT α hα
-  have hdir : Directed (· ≤ ·) fun n ↦ (T n).1 := hmono.directed_le
+  have hdir : Directed (· ≤ ·) fun n ↦ (T n).val := hmono.directed_le
   choose i hi using fun k ↦ (Subring.mem_iSup_of_directed hdir).mp (hpT k)
-  have hcoeff (k : ℕ) : p.coeff k ∈ (T (p.support.sup i)).1 := by
+  have hcoeff (k : ℕ) : p.coeff k ∈ (T (p.support.sup i)).val := by
     by_cases hk : k ∈ p.support
     · exact hmono (Finset.le_sup hk) (hi k)
     · rw [notMem_support_iff.mp hk]
       exact zero_mem _
   obtain ⟨r, hr, h⟩ := hfl _ p hp hcoeff α hα
-  exact ⟨r, le_iSup (fun n ↦ (T n).1) (p.support.sup i + 1) hr, h⟩
+  exact ⟨r, le_iSup (fun n ↦ (T n).val) (p.support.sup i + 1) hr, h⟩
 
 end
 
@@ -641,7 +641,7 @@ lemma exists_field_strictMono :
     exact hsub a b
   let n : M →+* R := m.codRestrict R fun a ↦ Subring.subset_closure ⟨a, rfl⟩
   have hn (x : R) : ∃ c, x = n c ∨ x = -n c := by
-    obtain ⟨c, h | h⟩ := hR x x.2
+    obtain ⟨c, h | h⟩ := hR x x.property
     · exact ⟨c, .inl (Subtype.ext h)⟩
     · exact ⟨c, .inr (Subtype.ext h)⟩
   have hn0 (c : M) : n c = 0 ↔ c = 0 :=
@@ -707,6 +707,20 @@ lemma exists_field_strictMono :
   rw [map_add]
   exact le_add_of_nonneg_right <| hP _ ⟨c, 1, one_ne_zero, by simp⟩
 
+variable {M} in
+lemma exists_natCast_eq_of_lt_natCast (hone : ∀ c : M, 0 < c → 1 ≤ c) {n : ℕ} {r : M}
+    (hr : r < n) : ∃ k : ℕ, r = k := by
+  induction n generalizing r with
+  | zero => simp at hr
+  | succ n ih =>
+    rcases (zero_le : 0 ≤ r).eq_or_lt with rfl | h
+    · exact ⟨0, by simp⟩
+    obtain ⟨s, rfl⟩ := exists_add_of_le (hone r h)
+    obtain ⟨k, rfl⟩ := ih (r := s) (by
+      rw [Nat.cast_succ, add_comm 1] at hr
+      exact lt_of_add_lt_add_right hr)
+    exact ⟨1 + k, by simp⟩
+
 /-- Every canonically and discretely ordered semiring with Euclidean division by the positive
 integers embeds into an integer part of a real closed field.
 - [Wil78, Lemma 3.2]
@@ -757,20 +771,7 @@ theorem exists_integerPart (hone : ∀ c : M, 0 < c → 1 ≤ c)
       · exact absurd hx (neg_nonpos.mpr (he₁0 c)).not_gt
     · rintro x ⟨c, hx⟩ n hn
       obtain ⟨q, r, hr, h⟩ := hdiv c n hn
-      obtain ⟨k, rfl⟩ : ∃ k : ℕ, r = k := by
-        have key (n : ℕ) : ∀ r : M, r < n → ∃ k : ℕ, r = k := by
-          induction n with
-          | zero => simp
-          | succ n ih =>
-            intro r hr
-            rcases (zero_le : 0 ≤ r).eq_or_lt with rfl | h
-            · exact ⟨0, by simp⟩
-            obtain ⟨s, rfl⟩ := exists_add_of_le (hone r h)
-            obtain ⟨k, rfl⟩ := ih s (by
-              rw [Nat.cast_succ, add_comm 1] at hr
-              exact lt_of_add_lt_add_right hr)
-            exact ⟨1 + k, by simp⟩
-        exact key n r hr
+      obtain ⟨k, rfl⟩ := exists_natCast_eq_of_lt_natCast hone hr
       have hk : k < n := by exact_mod_cast hr
       have hc : e₁ c = n * e₁ q + k := by rw [h, map_add, map_mul, map_natCast, map_natCast]
       rcases hx with rfl | rfl

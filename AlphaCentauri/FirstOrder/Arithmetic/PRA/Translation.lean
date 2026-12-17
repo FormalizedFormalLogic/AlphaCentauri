@@ -171,6 +171,12 @@ variable {W : Type*} [Tarski.Structure ℒₚᵣ W]
 
 instance [h : Nonempty W] : Nonempty (PrimrecORing W) := h
 
+instance : Tarski.Structure ℒₚᵣ (PrimrecORing W) := inferInstanceAs (Tarski.Structure ℒₚᵣ W)
+
+instance [h : Tarski.Structure.Eq ℒₚᵣ W] : Tarski.Structure.Eq ℒₚᵣ (PrimrecORing W) := h
+
+instance [Nonempty W] {T : Theory ℒₚᵣ} [h : W↓[ℒₚᵣ] ⊧* T] : (PrimrecORing W)↓[ℒₚᵣ] ⊧* T := h
+
 instance : Zero (PrimrecORing W) := ⟨Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.zero ![]⟩
 
 instance : One (PrimrecORing W) :=

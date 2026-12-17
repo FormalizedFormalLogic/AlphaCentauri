@@ -85,6 +85,8 @@ instance exponent_defined : 𝚺ᴬ₁-Function₁ (exponent : V → V) via expo
 
 instance exponent_definable : 𝚺ᴬ₁-Function₁ (exponent : V → V) := exponent_defined.to_definable
 
+total_function exponent_defined
+
 def _root_.FFL.FirstOrder.Arithmetic.coefficientDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “n c. ∃ p, !sndIdxDef p c ∧ ∃ m, !pi₁Def m p ∧ n = m + 1”
 
@@ -94,6 +96,8 @@ instance coefficient_defined : 𝚺ᴬ₁-Function₁ (coefficient : V → V) vi
 instance coefficient_definable : 𝚺ᴬ₁-Function₁ (coefficient : V → V) :=
   coefficient_defined.to_definable
 
+total_function coefficient_defined
+
 def _root_.FFL.FirstOrder.Arithmetic.tailDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
   “a c. ∃ p, !sndIdxDef p c ∧ !pi₂Def a p”
 
@@ -101,6 +105,8 @@ instance tail_defined : 𝚺ᴬ₁-Function₁ (tail : V → V) via tailDef :=
   .mk fun v ↦ by simp [tailDef, tail]
 
 instance tail_definable : 𝚺ᴬ₁-Function₁ (tail : V → V) := tail_defined.to_definable
+
+total_function tail_defined
 
 end definability
 

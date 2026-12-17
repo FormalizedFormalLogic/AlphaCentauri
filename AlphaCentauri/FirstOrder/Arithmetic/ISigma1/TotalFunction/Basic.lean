@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import Foundation.FirstOrder.Arithmetic.HFS.PRF
+public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 
 /-!
 # Terms over `𝗜𝚺₁`-provably total functions
@@ -155,6 +156,49 @@ lemma value_prec_zero (v : Fin k → V) : (prec g h).value (0 :> v) = g.value v 
 lemma value_prec_succ (v : Fin k → V) (n : V) :
     (prec g h).value ((n + 1) :> v) = h.value (n :> (prec g h).value (n :> v) :> v) := by
   simp [value_prec, precConstruction]
+
+end TotalFunction
+
+/-! ### Course-of-values recursion -/
+
+namespace TotalFunction
+
+variable {k : ℕ}
+
+/-- The blueprint of the course-of-values recursion with step `h`. -/
+def courseOfValuesBlueprint (h : TotalFunction (k + 2)) : CourseOfValues.Blueprint k :=
+  ⟨h.graph.rew (Rew.subst (#0 :> #2 :> #1 :> (#·.succ.succ.succ)))⟩
+
+/-- The construction of the course-of-values recursion with step `h`. -/
+noncomputable def courseOfValuesConstruction (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    (h : TotalFunction (k + 2)) : CourseOfValues.Construction V (courseOfValuesBlueprint h) where
+  val v n T := h.value (n :> T :> v)
+  val_defined := .mk fun v ↦ by
+    simp [courseOfValuesBlueprint, Semiformula.eval_rew, Empty.eq_elim, (value_defined h).iff,
+      Matrix.comp_vecCons']
+
+/-- The function defined by course-of-values recursion on its first argument: `h` takes the
+argument, the sequence of the values below it, and the parameters. -/
+def courseOfValues (h : TotalFunction (k + 2)) : TotalFunction (k + 1) :=
+  ofDefined (courseOfValuesBlueprint h).resultDef fun V _ _ ↦
+    ⟨_, (courseOfValuesConstruction V h).result_defined⟩
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (h : TotalFunction (k + 2))
+
+lemma value_courseOfValues (v : Fin k → V) (n : V) :
+    (courseOfValues h).value (n :> v) = (courseOfValuesConstruction V h).result v n := by
+  simpa using value_eq_of_defined (f := courseOfValues h)
+    (courseOfValuesConstruction V h).result_defined (n :> v)
+
+lemma value_courseOfValues_eq (v : Fin k → V) (n : V) :
+    (courseOfValues h).value (n :> v) =
+      h.value (n :> (courseOfValuesConstruction V h).table v n :> v) := by
+  rw [value_courseOfValues, CourseOfValues.Construction.result_eq]
+  rfl
+
+lemma znth_courseOfValuesTable {v : Fin k → V} {m n : V} (hm : m < n) :
+    znth ((courseOfValuesConstruction V h).table v n) m = (courseOfValues h).value (m :> v) := by
+  rw [value_courseOfValues, CourseOfValues.Construction.znth_table _ hm]
 
 end TotalFunction
 

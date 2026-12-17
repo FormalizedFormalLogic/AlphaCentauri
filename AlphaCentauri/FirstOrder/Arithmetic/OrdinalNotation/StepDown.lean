@@ -269,46 +269,26 @@ tail of `c`. -/
 noncomputable def stepDownMeasureAux (n c r s : V) : V :=
   if c = 0 then 0 else Exp.exp ((n + 1) * r) * coefficient c + s
 
-def _root_.FFL.FirstOrder.Arithmetic.stepDownMeasureAuxDef : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
-  “y n c r s. (c = 0 ∧ y = 0) ∨
-    (c ≠ 0 ∧ ∃ p, !expDef p ((n + 1) * r) ∧ ∃ m, !coefficientDef m c ∧ y = p * m + s)”
-
-instance stepDownMeasureAux_defined :
-    𝚺ᴬ₁-Function₄ (stepDownMeasureAux : V → V → V → V → V) via stepDownMeasureAuxDef :=
-  .mk fun v ↦ by
-    by_cases h : v 2 = 0 <;> simp [stepDownMeasureAuxDef, stepDownMeasureAux, h]
-
-def stepDownMeasureBlueprint : CourseOfValues.Blueprint 1 where
-  val := .mkSigma “y T c n. ∃ e, !exponentDef e c ∧ ∃ r, !znthDef r T e ∧
-    ∃ a, !tailDef a c ∧ ∃ s, !znthDef s T a ∧ !stepDownMeasureAuxDef y n c r s”
-
-noncomputable def stepDownMeasureConstruction :
-    CourseOfValues.Construction V stepDownMeasureBlueprint where
-  val v c T := stepDownMeasureAux (v 0) c (znth T (exponent c)) (znth T (tail c))
-  val_defined := .mk fun w ↦ by simp [stepDownMeasureBlueprint]
-
 /-- The value of the Cantor normal form coded by `c` with `ω` replaced by `2 ^ (n + 1)`. -/
-noncomputable def stepDownMeasure (n c : V) : V := stepDownMeasureConstruction.result ![n] c
+noncomputable def stepDownMeasure (n c : V) : V :=
+  (TotalFunction.courseOfValues (total% fun c T n ↦
+    stepDownMeasureAux n c (znth T (exponent c)) (znth T (tail c)))).value ![c, n]
 
 lemma stepDownMeasure_eq (n c : V) : stepDownMeasure n c =
     stepDownMeasureAux n c (stepDownMeasure n (exponent c)) (stepDownMeasure n (tail c)) := by
-  let C : CourseOfValues.Construction V stepDownMeasureBlueprint := stepDownMeasureConstruction
-  change C.result ![n] c = stepDownMeasureAux n c (C.result ![n] (exponent c))
-    (C.result ![n] (tail c))
-  rw [C.result_eq]
-  change stepDownMeasureAux n c (znth (C.table ![n] c) (exponent c))
-    (znth (C.table ![n] c) (tail c)) = _
+  rw [stepDownMeasure, TotalFunction.value_courseOfValues_eq]
   rcases eq_or_ne c 0 with (rfl | hc)
   · simp [stepDownMeasureAux]
-  · rw [C.znth_table (exponent_lt hc), C.znth_table (tail_lt hc)]
+  · simp [stepDownMeasureAux, stepDownMeasure,
+      TotalFunction.znth_courseOfValuesTable _ (exponent_lt hc),
+      TotalFunction.znth_courseOfValuesTable _ (tail_lt hc)]
 
 def _root_.FFL.FirstOrder.Arithmetic.stepDownMeasureDef : 𝚺ᴬ₁.Semisentence 3 :=
-  stepDownMeasureBlueprint.resultDef.rew (Rew.subst ![#0, #2, #1])
+  (total% stepDownMeasure : TotalFunction 2).graph
 
 instance stepDownMeasure_defined :
-    𝚺ᴬ₁-Function₂ (stepDownMeasure : V → V → V) via stepDownMeasureDef := .mk fun v ↦ by
-  simp [stepDownMeasureDef, stepDownMeasure, stepDownMeasureConstruction.result_defined.iff,
-    Matrix.fun_eq_vec_one]
+    𝚺ᴬ₁-Function₂ (stepDownMeasure : V → V → V) via stepDownMeasureDef := by
+  total_defined [stepDownMeasure]
 
 instance stepDownMeasure_definable : 𝚺ᴬ₁-Function₂ (stepDownMeasure : V → V → V) :=
   stepDownMeasure_defined.to_definable

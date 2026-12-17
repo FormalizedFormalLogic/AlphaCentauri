@@ -47,6 +47,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.F
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.Typed
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.UniformlyProvable
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.ExponentialLanguage
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Fixpoint

@@ -129,8 +129,10 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Arithmetic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Interpretation
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic

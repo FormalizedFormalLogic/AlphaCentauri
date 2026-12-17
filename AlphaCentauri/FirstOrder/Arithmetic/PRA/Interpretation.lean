@@ -253,6 +253,8 @@ instance {n : ℕ} : 𝗜𝚺(n + 1) ⊳ 𝗜𝚺[n + 1](PR) :=
   have : 𝗜𝚺₁ ⪯ 𝗜𝚺(n + 1) := ISigma_weakerThan_of_le (by omega)
   inferInstance
 
+instance : 𝗜𝚺₁ ⊳ 𝗜𝚺₁(PR) := inferInstance
+
 instance : 𝗣𝗔 ⊳ 𝗣𝗔(PR) where
   trln := primrecTranslation 𝗣𝗔
   interpret_theory σ hσ := by

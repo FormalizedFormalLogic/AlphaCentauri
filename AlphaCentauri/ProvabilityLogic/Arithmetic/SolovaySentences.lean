@@ -488,7 +488,7 @@ lemma reachSentence_sigma1 (i : M.World) :
 
 variable [𝗘𝗔 ⪯ T]
 
-private instance : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
+local instance : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
 
 open Classical in
 /-- - [AB05, Lemma 34] -/

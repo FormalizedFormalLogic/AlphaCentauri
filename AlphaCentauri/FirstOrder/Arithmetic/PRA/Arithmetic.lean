@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import Foundation.FirstOrder.Arithmetic.Schemata
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -593,8 +594,57 @@ lemma exists_lt_iff_boundedSearch_lt (w : PrimrecORing W) :
   · intro h
     exact ⟨_, h, (boundedSearch_spec e p 0 w).2.1 h⟩
 
+lemma eq_iff_tsub_add_tsub_eq_zero (a b : PrimrecORing W) : a = b ↔ (a ∸ b) + (b ∸ a) = 0 := by
+  rw [tsub_eq_sub, tsub_eq_sub, add_eq_zero, tsub_eq_zero_iff_le, tsub_eq_zero_iff_le,
+    le_antisymm_iff]
+
+lemma ne_zero_iff_one_tsub_eq_zero (a : PrimrecORing W) : a ≠ 0 ↔ 1 ∸ a = 0 := by
+  rw [tsub_eq_sub, tsub_eq_zero_iff_le, ← pos_iff_ne_zero, lt_iff_succ_le, zero_add]
+
+lemma mul_eq_zero_iff (a b : PrimrecORing W) : a * b = 0 ↔ a = 0 ∨ b = 0 := mul_eq_zero
+
 end search
 
 end PrimrecORing
+
+namespace PrimitiveRecursiveArithmetic
+
+local notation:max "𝗳[" e "]" => Tarski.Structure.func (L := ℒₚᵣ) e
+
+variable {ξ : Type*} {n : ℕ}
+
+/-- Every `ℒₚᵣ`-term is, in models of `𝗣𝗥𝗔`, a function symbol applied to its variables. -/
+lemma exists_code_val_eq (t : Semiterm ℒₚᵣ ξ n) :
+    ∃ m, ∃ e : PrimrecCode (n + m), ∃ u : Fin m → ξ,
+      ∀ (W : Type*) [Nonempty W] [Tarski.Structure ℒₚᵣ W] [Tarski.Structure.Eq ℒₚᵣ W]
+        [W↓[ℒₚᵣ] ⊧* 𝗣𝗥𝗔] (v : Fin n → W) (ε : ξ → W),
+        t.val v ε = 𝗳[e] (Fin.append v (ε ∘ u)) := by
+  induction t with
+  | bvar i =>
+    exact ⟨0, .proj (Fin.castAdd 0 i), Fin.elim0, fun W _ _ _ _ v ε ↦ by
+      simp only [Semiterm.val_bvar, func_proj, Fin.append_left]⟩
+  | fvar x =>
+    exact ⟨1, .proj (Fin.natAdd n 0), ![x], fun W _ _ _ _ v ε ↦ by
+      simp only [Semiterm.val_fvar, func_proj, Fin.append_right]
+      rfl⟩
+  | @func k c w ih =>
+    choose m e u h using ih
+    refine ⟨∑ i, m i,
+      .comp c fun i ↦ .comp (e i) (Fin.append (fun j ↦ .proj (Fin.castAdd _ j))
+        fun l ↦ .proj (Fin.natAdd n (finSigmaFinEquiv ⟨i, l⟩))),
+      fun j ↦ u (finSigmaFinEquiv.symm j).1 (finSigmaFinEquiv.symm j).2,
+      fun W _ _ _ _ v ε ↦ ?_⟩
+    simp only [Semiterm.val_func, func_comp]
+    congr 1
+    funext i
+    rw [Function.comp_apply, h i W v ε]
+    congr 1
+    funext j
+    refine Fin.addCases (fun j ↦ ?_) (fun l ↦ ?_) j
+    · simp
+    · simp only [Fin.append_right, func_proj, Function.comp_apply]
+      erw [Equiv.symm_apply_apply]
+
+end PrimitiveRecursiveArithmetic
 
 end FFL.FirstOrder.Arithmetic

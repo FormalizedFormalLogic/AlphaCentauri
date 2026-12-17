@@ -41,8 +41,11 @@ def toPrimrec : Semiterm ℒₒᵣ ξ n → Semiterm ℒₚᵣ ξ n
   | func ORing.Func.add v => func PrimrecCode.add ![(v 0).toPrimrec, (v 1).toPrimrec]
   | func ORing.Func.mul v => func PrimrecCode.mul ![(v 0).toPrimrec, (v 1).toPrimrec]
 
+@[inherit_doc]
+postfix:max "ᴾᴿ" => toPrimrec
+
 @[simp]
-lemma positive_toPrimrec {t : Semiterm ℒₒᵣ ξ (n + 1)} : t.toPrimrec.Positive ↔ t.Positive := by
+lemma positive_toPrimrec {t : Semiterm ℒₒᵣ ξ (n + 1)} : tᴾᴿ.Positive ↔ t.Positive := by
   induction t with
   | bvar => simp [toPrimrec]
   | fvar => simp [toPrimrec]
@@ -56,10 +59,10 @@ namespace Semiformula
 def toPrimrecAux {n} : Semiformula ℒₒᵣ ξ n → Semiformula ℒₚᵣ ξ n
   | ⊤ => ⊤
   | ⊥ => ⊥
-  | rel ORing.Rel.eq v => rel Eq.eq ![(v 0).toPrimrec, (v 1).toPrimrec]
-  | rel ORing.Rel.lt v => Operator.LT.lt.operator ![(v 0).toPrimrec, (v 1).toPrimrec]
-  | nrel ORing.Rel.eq v => nrel Eq.eq ![(v 0).toPrimrec, (v 1).toPrimrec]
-  | nrel ORing.Rel.lt v => ∼Operator.LT.lt.operator ![(v 0).toPrimrec, (v 1).toPrimrec]
+  | rel ORing.Rel.eq v => rel Eq.eq ![(v 0)ᴾᴿ, (v 1)ᴾᴿ]
+  | rel ORing.Rel.lt v => Operator.LT.lt.operator ![(v 0)ᴾᴿ, (v 1)ᴾᴿ]
+  | nrel ORing.Rel.eq v => nrel Eq.eq ![(v 0)ᴾᴿ, (v 1)ᴾᴿ]
+  | nrel ORing.Rel.lt v => ∼Operator.LT.lt.operator ![(v 0)ᴾᴿ, (v 1)ᴾᴿ]
   | φ ⋏ ψ => φ.toPrimrecAux ⋏ ψ.toPrimrecAux
   | φ ⋎ ψ => φ.toPrimrecAux ⋎ ψ.toPrimrecAux
   | ∀¹ φ => ∀¹ φ.toPrimrecAux
@@ -95,19 +98,19 @@ meta def delabToPrimrec : Delab := whenPPOption getPPNotation do
 
 @[simp]
 lemma toPrimrec_rel_eq (v : Fin 2 → Semiterm ℒₒᵣ ξ n) :
-    (rel ORing.Rel.eq v)ᴾᴿ = rel Eq.eq ![(v 0).toPrimrec, (v 1).toPrimrec] := rfl
+    (rel ORing.Rel.eq v)ᴾᴿ = rel Eq.eq ![(v 0)ᴾᴿ, (v 1)ᴾᴿ] := rfl
 
 @[simp]
 lemma toPrimrec_rel_lt (v : Fin 2 → Semiterm ℒₒᵣ ξ n) :
-    (rel ORing.Rel.lt v)ᴾᴿ = Operator.LT.lt.operator ![(v 0).toPrimrec, (v 1).toPrimrec] := rfl
+    (rel ORing.Rel.lt v)ᴾᴿ = Operator.LT.lt.operator ![(v 0)ᴾᴿ, (v 1)ᴾᴿ] := rfl
 
 @[simp]
 lemma toPrimrec_nrel_eq (v : Fin 2 → Semiterm ℒₒᵣ ξ n) :
-    (nrel ORing.Rel.eq v)ᴾᴿ = nrel Eq.eq ![(v 0).toPrimrec, (v 1).toPrimrec] := rfl
+    (nrel ORing.Rel.eq v)ᴾᴿ = nrel Eq.eq ![(v 0)ᴾᴿ, (v 1)ᴾᴿ] := rfl
 
 @[simp]
 lemma toPrimrec_nrel_lt (v : Fin 2 → Semiterm ℒₒᵣ ξ n) :
-    (nrel ORing.Rel.lt v)ᴾᴿ = ∼Operator.LT.lt.operator ![(v 0).toPrimrec, (v 1).toPrimrec] := rfl
+    (nrel ORing.Rel.lt v)ᴾᴿ = ∼Operator.LT.lt.operator ![(v 0)ᴾᴿ, (v 1)ᴾᴿ] := rfl
 
 @[simp]
 lemma toPrimrec_all (φ : Semiformula ℒₒᵣ ξ (n + 1)) : (∀¹ φ)ᴾᴿ = ∀¹ φᴾᴿ := rfl
@@ -131,7 +134,7 @@ lemma toPrimrec_bexs (φ ψ : Semiformula ℒₒᵣ ξ (n + 1)) : (∃¹[φ] ψ)
   simp [bexs]
 
 lemma toPrimrec_lt (t u : Semiterm ℒₒᵣ ξ n) :
-    (op(<).operator ![t, u])ᴾᴿ = op(<).operator ![t.toPrimrec, u.toPrimrec] := by
+    (op(<).operator ![t, u])ᴾᴿ = op(<).operator ![tᴾᴿ, uᴾᴿ] := by
   rw [Operator.lt_def]
   rfl
 
@@ -164,49 +167,49 @@ open Language
 
 /-- An `ℒₚᵣ`-structure read as an `ℒₒᵣ`-structure, with `0`, `1`, `+` and `·` interpreted as `0`,
 `S 0`, `PrimrecCode.add` and `PrimrecCode.mul`, and `x < y` as `S x ∸ y = 0`. -/
-def PrimrecORing (W : Type*) : Type _ := W
+def PrimrecORing (V : Type*) : Type _ := V
 
 namespace PrimrecORing
 
-variable {W : Type*} [Tarski.Structure ℒₚᵣ W]
+variable {V : Type*} [Tarski.Structure ℒₚᵣ V]
 
-instance [h : Nonempty W] : Nonempty (PrimrecORing W) := h
+instance [h : Nonempty V] : Nonempty (PrimrecORing V) := h
 
-instance : Tarski.Structure ℒₚᵣ (PrimrecORing W) := inferInstanceAs (Tarski.Structure ℒₚᵣ W)
+instance : Tarski.Structure ℒₚᵣ (PrimrecORing V) := inferInstanceAs (Tarski.Structure ℒₚᵣ V)
 
-instance [h : Tarski.Structure.Eq ℒₚᵣ W] : Tarski.Structure.Eq ℒₚᵣ (PrimrecORing W) := h
+instance [h : Tarski.Structure.Eq ℒₚᵣ V] : Tarski.Structure.Eq ℒₚᵣ (PrimrecORing V) := h
 
-instance [Nonempty W] {T : Theory ℒₚᵣ} [h : W↓[ℒₚᵣ] ⊧* T] : (PrimrecORing W)↓[ℒₚᵣ] ⊧* T := h
+instance [Nonempty V] {T : Theory ℒₚᵣ} [h : V↓[ℒₚᵣ] ⊧* T] : (PrimrecORing V)↓[ℒₚᵣ] ⊧* T := h
 
-instance : Zero (PrimrecORing W) := ⟨Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.zero ![]⟩
+instance : Zero (PrimrecORing V) := ⟨Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.zero ![]⟩
 
-instance : One (PrimrecORing W) :=
-  ⟨Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.succ ![(0 : PrimrecORing W)]⟩
+instance : One (PrimrecORing V) :=
+  ⟨Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.succ ![(0 : PrimrecORing V)]⟩
 
-instance : Add (PrimrecORing W) :=
-  ⟨fun a b ↦ Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.add ![a, b]⟩
+instance : Add (PrimrecORing V) :=
+  ⟨fun a b ↦ Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.add ![a, b]⟩
 
-instance : Mul (PrimrecORing W) :=
-  ⟨fun a b ↦ Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.mul ![a, b]⟩
+instance : Mul (PrimrecORing V) :=
+  ⟨fun a b ↦ Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.mul ![a, b]⟩
 
-instance : LT (PrimrecORing W) :=
-  ⟨fun a b ↦ Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.tsub
-    ![Tarski.Structure.func (L := ℒₚᵣ) (M := W) PrimrecCode.succ ![a], b] = (0 : PrimrecORing W)⟩
+instance : LT (PrimrecORing V) :=
+  ⟨fun a b ↦ Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.tsub
+    ![Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.succ ![a], b] = (0 : PrimrecORing V)⟩
 
 variable {ξ : Type*} {n : ℕ}
 
-lemma val_toPrimrec (t : Semiterm ℒₒᵣ ξ n) (e : Fin n → W) (ε : ξ → W) :
-    t.toPrimrec.val e ε = (t.val (M := PrimrecORing W) e ε : PrimrecORing W) := by
+lemma val_toPrimrec (t : Semiterm ℒₒᵣ ξ n) (e : Fin n → V) (ε : ξ → V) :
+    tᴾᴿ.val e ε = (t.val (M := PrimrecORing V) e ε : PrimrecORing V) := by
   induction t with
   | bvar => rfl
   | fvar => rfl
   | func f v ih =>
     cases f <;> simp [Semiterm.toPrimrec, Semiterm.val_func, ih] <;> rfl
 
-variable [Tarski.Structure.Eq ℒₚᵣ W]
+variable [Tarski.Structure.Eq ℒₚᵣ V]
 
-lemma eval_toPrimrec (φ : Semiformula ℒₒᵣ ξ n) (e : Fin n → W) (ε : ξ → W) :
-    Semiformula.Eval e ε φᴾᴿ ↔ Semiformula.Eval (M := PrimrecORing W) e ε φ := by
+lemma eval_toPrimrec (φ : Semiformula ℒₒᵣ ξ n) (e : Fin n → V) (ε : ξ → V) :
+    Semiformula.Eval e ε φᴾᴿ ↔ Semiformula.Eval (M := PrimrecORing V) e ε φ := by
   induction φ using Semiformula.rec' with
   | hrel r v => cases r <;> simp [Semiformula.Operator.primrec_lt_def, val_toPrimrec] <;> rfl
   | hnrel r v => cases r <;> simp [Semiformula.Operator.primrec_lt_def, val_toPrimrec] <;> rfl

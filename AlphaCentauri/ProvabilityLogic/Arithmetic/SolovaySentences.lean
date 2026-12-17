@@ -488,12 +488,13 @@ lemma reachSentence_sigma1 (i : M.World) :
 
 variable [𝗘𝗔 ⪯ T]
 
+private instance : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
+
 open Classical in
 /-- - [AB05, Lemma 34] -/
 lemma provable_solovay_imp_box_disjunction {i : M.World} (ne : M.root ≠ i) :
     𝗘𝗔 ⊢ solovay T M i 🡒
       T.elementaryProvability (⩖ j ∈ {j : M.World | i ≺ j}, solovay T M j) := by
-  have : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
   set D := ⩖ j ∈ {j : M.World | i ≺ j}, solovay T M j
   set R := reachSentence T M i
   set 𝔅 := T.elementaryProvability
@@ -560,7 +561,6 @@ lemma theory_height (h : M.root ⊩ ◇(∼A))
     (b : T ⊢ A.interpret (solovayRealization T M) T.elementaryProvability) :
     T.elementaryProvability.height < M.height := by
   classical
-  have : 𝗣𝗔⁻ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance inferInstance
   obtain ⟨i, hi, hiA⟩ := forces_dia.mp h
   apply T.elementaryProvability.height_lt_pos_of_boxBot
     (T.elementaryProvability.syntactical_sound ℕ) (n := M.height)

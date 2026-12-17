@@ -76,7 +76,7 @@ theorem range_NONote_repr : Set.range NONote.repr = Set.Iio ε₀ := by
   ext o
   constructor
   · rintro ⟨x, rfl⟩
-    exact x.2.repr_lt_epsilon0
+    exact x.property.repr_lt_epsilon0
   · intro ho
     obtain ⟨x, hx, hxo⟩ := exists_NF_repr_eq o ho
     exact ⟨⟨x, hx⟩, hxo⟩
@@ -98,7 +98,7 @@ lemma rank_ltPull_eq_repr (n : ℕ) : rank (ltPull e) n = NONote.repr (e n) := b
   intro n IH
   refine le_antisymm (rank_le_of_forall (ltPull e) fun m hm => (IH m hm).trans_lt hm) ?_
   by_contra! hlt
-  have hlt' : rank (ltPull e) n < ε₀ := hlt.trans (e n).2.repr_lt_epsilon0
+  have hlt' : rank (ltPull e) n < ε₀ := hlt.trans (e n).property.repr_lt_epsilon0
   obtain ⟨x, hxNF, hxo⟩ := exists_NF_repr_eq (rank (ltPull e) n) hlt'
   set m₀ := e.symm (@NONote.mk x hxNF) with hm₀
   have he : NONote.repr (e m₀) = rank (ltPull e) n := by

@@ -218,9 +218,9 @@ noncomputable def boxes : Finset (Formula α) := Φ.filter fun A ↦ ∃ B, A = 
 `boxes Φ` or is `□∼C` for some `C ∈ tree Φ (O.erase B)`. -/
 noncomputable def tree (O : Finset (Formula α)) : Finset (Formula α) :=
   O.attach.biUnion fun B ↦
-    ((boxes Φ ∪ (tree (O.erase B.1)).image fun C ↦ □(∼C)).powerset).image fun X ↦ B.1 ⋏ X.conj
+    ((boxes Φ ∪ (tree (O.erase B.val)).image fun C ↦ □(∼C)).powerset).image fun X ↦ B.val ⋏ X.conj
 termination_by O.card
-decreasing_by exact Finset.card_erase_lt_of_mem B.2
+decreasing_by exact Finset.card_erase_lt_of_mem B.property
 
 variable {Φ} {O O' : Finset (Formula α)} {A B C : Formula α}
 

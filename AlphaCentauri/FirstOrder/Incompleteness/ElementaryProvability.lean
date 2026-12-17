@@ -23,8 +23,6 @@ namespace ElementaryArithmetic
 
 open EA EA.Bootstrapping EA.Bootstrapping.Arithmetic Theory.ElementaryPresented
 
-attribute [local instance] toΔ₁ locallyDelta0Axioms
-
 variable {T : ArithmeticTheory} [T.ElementaryPresented]
 
 lemma models_elementaryProvable_iff_provable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]

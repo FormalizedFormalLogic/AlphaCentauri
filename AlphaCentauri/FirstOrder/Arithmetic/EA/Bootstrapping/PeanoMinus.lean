@@ -10,7 +10,7 @@ namespace EA
 namespace Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open FFL.FirstOrder Arithmetic
+open FFL.FirstOrder Arithmetic Theory.ElementaryPresented
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {k l m : ℕ}
 
@@ -61,7 +61,7 @@ lemma substNumerals_natCast_quote_rew_subst (w : Fin m → V) (φ : ArithmeticSe
 
 end rew
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V]
+variable {T : ArithmeticTheory} [T.ElementaryPresented]
 
 namespace UniformlyProvable
 
@@ -94,7 +94,7 @@ open UniformlyProvable
 
 variable [𝗣𝗔⁻ ⪯ T]
 
-omit [T.Δ₁] [LocallyDelta0Axioms T V] in
+omit [T.ElementaryPresented] in
 lemma provable_of_models_PeanoMinus {σ : ArithmeticSentence}
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻], M↓[ℒₒᵣ] ⊧ σ) : T ⊢ σ :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗣𝗔⁻) inferInstance inferInstance

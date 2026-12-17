@@ -37,7 +37,8 @@ theorem provable_superexpTotal_ElementaryArithmetic_union_uniformReflectionOn_Pi
   have hprov := EA.Bootstrapping.provable_substNumerals_of_provable_zero_of_provable_succ
     (T := 𝗘𝗔) iteratedExponentialTotal EA.provable_iteratedExponentialTotal_zero
     EA.provable_iteratedExponentialTotal_succ n ![]
-  simpa using (EA.models_uniformReflectionSchema_iff 𝗘𝗔 iteratedExponentialTotal).mp hrfn _ hprov
+  simpa using (EA.models_uniformReflectionSchema_iff 𝗘𝗔 iteratedExponentialTotal).mp hrfn _
+    ((Theory.ElementaryPresented.Coherent.provable_iff _).mp hprov)
 
 @[zoo]
 theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi2 :

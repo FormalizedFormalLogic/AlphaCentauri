@@ -429,8 +429,6 @@ lemma models_elementaryProvability_iff {V : Type} [ORingStructure V] [V↓[ℒ�
     (σ : ArithmeticSentence) :
     V↓[ℒₒᵣ] ⊧ T.elementaryProvability σ ↔
       ∃ y, T.elementaryProvableMatrix.val.Evalb ![y, ((⌜σ⌝ : ℕ) : V)] :=
-  letI := toΔ₁ T
-  haveI := locallyDelta0Axioms T (V := V)
   models_elementaryProvable_iff_provable.trans
     (exists_elementaryProvableMatrix_iff_provable T V _).symm
 

@@ -516,9 +516,9 @@ lemma modusPonensCode_le_exp_exp (hn : 2 ≤ n) (hN : modusPonensSize L a b ≤ 
 
 end
 
-open FFL.FirstOrder Arithmetic
+open FFL.FirstOrder Arithmetic Theory.ElementaryPresented
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V] {m : ℕ}
+variable {T : ArithmeticTheory} [T.ElementaryPresented] {m : ℕ}
 
 lemma substNumerals_cons (φ x : V) (v : Fin m → V) :
     substNumerals φ (x :> v) = subst ℒₒᵣ (numeral x ∷ matrixToVec fun i ↦ numeral (v i)) φ :=
@@ -689,7 +689,7 @@ lemma provable_succ_of_derivationOf_all {A : V → V} (hA : LocallyDelta0Functio
   use d'
   exact hd'
 
-omit [T.Δ₁] in
+omit [T.ElementaryPresented] in
 private lemma provable_one_of_provable_zero_of_provable_succ [𝗣𝗔⁻ ⪯ T]
     (φ : ArithmeticSemisentence (m + 1)) (h₀ : T ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ φ))
     (hs : T ⊢ ∀¹* (φ 🡒 Rew.subst (‘#0 + 1’ :> fun i ↦ #i.succ) ▹ φ)) :

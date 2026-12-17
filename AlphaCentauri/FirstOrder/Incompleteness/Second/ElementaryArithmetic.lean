@@ -2,6 +2,7 @@ module
 
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
 public import Foundation.FirstOrder.Incompleteness.Reflection.Local
@@ -63,7 +64,9 @@ private lemma exists_sigmaOneMatrix_diagonalGraph_unique :
 
 section
 
-variable (U : ArithmeticTheory) [U.Δ₁]
+open Theory.ElementaryPresented
+
+variable (U : ArithmeticTheory) [U.ElementaryPresented]
 
 /-- The formula `∃ b w, J(b) ∧ J(w) ∧ S(w, b, x) ∧ ¬B(b)`, where `S` is the bounded matrix of
 `b = x(⌜x⌝)` and `B` is provability in `U` along the cut defined by `J`. -/
@@ -175,8 +178,6 @@ private lemma exists_models_diagonalSentence_iff :
     use e ((⌜G⌝ : ℕ) : S), e (w : S), (hJ _).mpr ⟨_, ClosedCut.natCast_mem I _, rfl⟩,
       (hJ _).mpr ⟨_, ClosedCut.natCast_mem I _, rfl⟩, (hSm _ _).mpr hwS
     rwa [hB]
-
-variable [∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], EA.LocallyDelta0Axioms U V]
 
 open DirectTranslation in
 /-- `𝗘𝗔 ∪ 𝗕𝚺₁` does not prove the consistency of a theory `U` containing `𝗣𝗔⁻`, if in every model
@@ -350,22 +351,30 @@ end
 private instance : 𝗜𝚺₀ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ :=
   WeakerThan.trans (𝓣 := 𝗘𝗔) inferInstance (WeakerThan.ofSubset Set.subset_union_left)
 
-theorem not_provable_con_ISigma0_ISigma0 : 𝗜𝚺₀ ⊬ 𝗜𝚺₀.consistent.val :=
-  ElementaryArithmetic_union_BSigma1.consistent_unprovable_of_weakerThan 𝗜𝚺₀
+private instance : 𝗘𝗔 ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ := WeakerThan.ofSubset Set.subset_union_left
+
+open Theory.ElementaryPresented in
+theorem not_provable_con_ISigma0_ISigma0 : 𝗜𝚺₀ ⊬ 𝗜𝚺₀.consistent.val := by
+  intro h
+  exact ElementaryArithmetic_union_BSigma1.unprovable_consistent <|
+    Coherent.provable_consistent (WeakerThan.pbl h)
 
 theorem ISigma0_strictlyWeakerThan_ISigma0_union_localReflectionOn {C : ArithmeticSentence → Prop}
     (hC : C ⊥) : 𝗜𝚺₀ ⪱ 𝗜𝚺₀ ∪ 𝗥𝗳𝗻[C] 𝗜𝚺₀ :=
-  ElementaryArithmetic_union_BSigma1.strictlyWeakerThan_union_localReflectionOn hC
+  StrictlyWeakerThan.of_unprovable_provable (φ := 𝗜𝚺₀.consistent) not_provable_con_ISigma0_ISigma0
+    (𝗜𝚺₀.standardProvability.con_of_localReflection hC)
 
 @[zoo]
 instance : 𝗜𝚺₀ ⪱ 𝗜𝚺₀ ∪ 𝗜𝚺₀.Con :=
   StrictlyWeakerThan.of_unprovable_provable (φ := 𝗜𝚺₀.consistent)
     not_provable_con_ISigma0_ISigma0 (by_axm (Set.mem_union_right _ rfl))
 
+open Theory.ElementaryPresented in
 theorem ElementaryArithmetic_union_BSigma1.unprovable_consistent_PeanoMinus :
     𝗘𝗔 ∪ 𝗕𝚺₁ ⊬ 𝗣𝗔⁻.consistent.val := by
+  intro h
   obtain ⟨δ, hδ⟩ := ISigma0.exists_endExtension_definition_of_PeanoMinus
-  exact unprovable_consistent_of_endExtension δ hδ
+  exact unprovable_consistent_of_endExtension δ hδ (Coherent.provable_consistent h)
 
 theorem not_provable_con_PeanoMinus_ElementaryArithmetic : 𝗘𝗔 ⊬ 𝗣𝗔⁻.consistent.val := by
   intro h

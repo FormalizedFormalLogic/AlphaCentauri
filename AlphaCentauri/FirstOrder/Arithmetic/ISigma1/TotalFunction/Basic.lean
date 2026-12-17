@@ -22,6 +22,7 @@ structure TotalFunction (k : ℕ) where
   provable_functionality : 𝗜𝚺₁ ⊢ functionality graph
 
 /-- The language whose function symbols are the `𝗜𝚺₁`-provably total `𝚺ᴬ₁` graphs. -/
+@[reducible]
 def totalLanguage : Language where
   Func := TotalFunction
   Rel _ := PEmpty

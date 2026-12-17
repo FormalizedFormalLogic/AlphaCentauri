@@ -22,29 +22,20 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {x y 
 
 /-! ## Powers of three -/
 
-def threePowBlueprint : PR.Blueprint 0 where
-  zero := .mkSigma “y. y = 1”
-  succ := .mkSigma “y z i. y = 3 * z”
-
-noncomputable def threePowConstruction : PR.Construction V threePowBlueprint where
-  zero _ := 1
-  succ _ _ z := 3 * z
-  zero_defined := .mk fun v ↦ by simp [threePowBlueprint]
-  succ_defined := .mk fun v ↦ by simp [threePowBlueprint]
-
 /-- `threePow x` is `3 ^ x`. -/
-noncomputable def threePow (x : V) : V := threePowConstruction.result ![] x
+noncomputable def threePow (x : V) : V :=
+  (TotalFunction.prec (total% 1) (total% fun _ z ↦ 3 * z)).value ![x]
 
 @[simp]
-lemma threePow_zero : threePow (0 : V) = 1 := by simp [threePow, threePowConstruction]
+lemma threePow_zero : threePow (0 : V) = 1 := by simp [threePow]
 
-lemma threePow_succ (x : V) : threePow (x + 1) = 3 * threePow x := by
-  simp [threePow, threePowConstruction]
+lemma threePow_succ (x : V) : threePow (x + 1) = 3 * threePow x := by simp [threePow]
 
-def _root_.FFL.FirstOrder.Arithmetic.threePowDef : 𝚺ᴬ₁.Semisentence 2 := threePowBlueprint.resultDef
+def _root_.FFL.FirstOrder.Arithmetic.threePowDef : 𝚺ᴬ₁.Semisentence 2 :=
+  (total% threePow : TotalFunction 1).graph
 
-instance threePow_defined : 𝚺ᴬ₁-Function₁ (threePow : V → V) via threePowDef := .mk fun v ↦ by
-  simp [threePowDef, threePow, threePowConstruction.result_defined_iff, Matrix.empty_eq]
+instance threePow_defined : 𝚺ᴬ₁-Function₁ (threePow : V → V) via threePowDef := by
+  total_defined [threePow]
 
 instance threePow_definable : 𝚺ᴬ₁-Function₁ (threePow : V → V) := threePow_defined.to_definable
 
@@ -93,11 +84,13 @@ variable {n m e k l b c d j p q p' q' s M N P α β γ : V}
 - [Fre15, p. 11] -/
 noncomputable def stepDown (n α : V) : V := π₂ (fundamentalSequence n α)
 
-def _root_.FFL.FirstOrder.Arithmetic.stepDownDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
-  “β n α. ∃ f, !fundamentalSequenceDef f n α ∧ !pi₂Def β f”
+def _root_.FFL.FirstOrder.Arithmetic.stepDownDef : 𝚺ᴬ₁.Semisentence 3 :=
+  (total% stepDown : TotalFunction 2).graph
 
-instance stepDown_defined : 𝚺ᴬ₁-Function₂ (stepDown : V → V → V) via stepDownDef :=
-  .mk fun v ↦ by simp [stepDownDef, stepDown]
+instance stepDown_defined : 𝚺ᴬ₁-Function₂ (stepDown : V → V → V) via stepDownDef := by
+  total_defined [stepDown]
+
+total_function stepDown_defined
 
 instance stepDown_definable : 𝚺ᴬ₁-Function₂ (stepDown : V → V → V) :=
   stepDown_defined.to_definable
@@ -146,41 +139,26 @@ lemma stepDown_omega (n : V) : stepDown n (oadd (oadd 0 1 0) 1 0 : V) = oadd 0 (
     simp [fundamentalSequence_zero]
   rw [stepDown_oadd_of_succ one_ne_zero he, oaddPred_one, stepDown_one]
 
-def stepDownIterateBlueprint : PR.Blueprint 2 where
-  zero := .mkSigma “β n α. β = α”
-  succ := .mkSigma “β γ i n α. !stepDownDef β n γ”
-
-noncomputable def stepDownIterateConstruction : PR.Construction V stepDownIterateBlueprint where
-  zero v := v 1
-  succ v _ γ := stepDown (v 0) γ
-  zero_defined := .mk fun v ↦ by
-    simp only [stepDownIterateBlueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    simp
-  succ_defined := .mk fun v ↦ by
-    simp only [stepDownIterateBlueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    simp [stepDown_defined.iff]
-
 /-- `stepDownIterate n α i` is `Fund(α, n, i)`, the result of `i` step-downs
 `stepDown n` from `α`.
 - [Fre15, Definition 3.6] -/
-noncomputable def stepDownIterate (n α i : V) : V := stepDownIterateConstruction.result ![n, α] i
+noncomputable def stepDownIterate (n α i : V) : V :=
+  (TotalFunction.prec (total% fun _ α ↦ α) (total% fun _ γ n _ ↦ stepDown n γ)).value ![i, n, α]
 
 @[simp]
-lemma stepDownIterate_zero (n α : V) : stepDownIterate n α 0 = α := by
-  simp [stepDownIterate, stepDownIterateConstruction]
+lemma stepDownIterate_zero (n α : V) : stepDownIterate n α 0 = α := by simp [stepDownIterate]
 
 @[simp]
 lemma stepDownIterate_succ (n α i : V) :
     stepDownIterate n α (i + 1) = stepDown n (stepDownIterate n α i) := by
-  simp [stepDownIterate, stepDownIterateConstruction]
+  simp [stepDownIterate]
 
 def _root_.FFL.FirstOrder.Arithmetic.stepDownIterateDef : 𝚺ᴬ₁.Semisentence 4 :=
-  stepDownIterateBlueprint.resultDef.rew (Rew.subst ![#0, #3, #1, #2])
+  (total% stepDownIterate : TotalFunction 3).graph
 
 instance stepDownIterate_defined :
-    𝚺ᴬ₁-Function₃ (stepDownIterate : V → V → V → V) via stepDownIterateDef := .mk fun v ↦ by
-  simp [stepDownIterateDef, stepDownIterate, stepDownIterateConstruction.result_defined_iff,
-    Matrix.fun_eq_vec_two]
+    𝚺ᴬ₁-Function₃ (stepDownIterate : V → V → V → V) via stepDownIterateDef := by
+  total_defined [stepDownIterate]
 
 instance stepDownIterate_definable : 𝚺ᴬ₁-Function₃ (stepDownIterate : V → V → V → V) :=
   stepDownIterate_defined.to_definable

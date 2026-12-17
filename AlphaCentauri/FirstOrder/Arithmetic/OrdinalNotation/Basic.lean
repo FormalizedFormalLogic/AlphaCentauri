@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Coding
 /-!
 # Ordinal notations in models of `𝗜𝚺₁`
@@ -187,6 +188,8 @@ instance fundamentalSequence_defined :
 
 instance fundamentalSequence_definable : 𝚺ᴬ₁-Function₂ (fundamentalSequence : V → V → V) :=
   fundamentalSequence_defined.to_definable
+
+total_function fundamentalSequence_defined
 
 lemma oaddPred_one (e t : V) : oaddPred e 1 t = t := by simp [oaddPred]
 

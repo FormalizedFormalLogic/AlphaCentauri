@@ -1,6 +1,5 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 /-!
 # The fast-growing hierarchy in models of `𝗜𝚺₁`
@@ -17,8 +16,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace OrdinalNotation
-
-total_function fundamentalSequence_defined
 
 namespace FastGrowing
 
@@ -69,23 +66,21 @@ total_function step_defined
 
 instance step_definable : 𝚺ᴬ₁-Function₁ (step : V → V) := step_defined.to_definable
 
-/-- The function computing `run`. -/
-def runFunction : TotalFunction 2 := .prec (total% fun s ↦ s) (total% fun _ z _ ↦ step z)
-
 /-- The state after `n` steps from `s`. -/
-noncomputable def run (s n : V) : V := runFunction.value ![n, s]
+noncomputable def run (s n : V) : V :=
+  (TotalFunction.prec (total% fun s ↦ s) (total% fun _ z _ ↦ step z)).value ![n, s]
 
 @[simp]
-lemma run_zero (s : V) : run s 0 = s := by simp [run, runFunction]
+lemma run_zero (s : V) : run s 0 = s := by simp [run]
 
 @[simp]
-lemma run_succ (s n : V) : run s (n + 1) = step (run s n) := by simp [run, runFunction]
+lemma run_succ (s n : V) : run s (n + 1) = step (run s n) := by simp [run]
 
 def _root_.FFL.FirstOrder.Arithmetic.fastGrowingRunDef : 𝚺ᴬ₁.Semisentence 3 :=
-  runFunction.graph.rew (Rew.subst ![#0, #2, #1])
+  (total% run : TotalFunction 2).graph
 
-instance run_defined : 𝚺ᴬ₁-Function₂ (run : V → V → V) via fastGrowingRunDef := .mk fun v ↦ by
-  simp [fastGrowingRunDef, run, runFunction.value_defined.iff, Matrix.fun_eq_vec_one]
+instance run_defined : 𝚺ᴬ₁-Function₂ (run : V → V → V) via fastGrowingRunDef := by
+  total_defined [run]
 
 instance run_definable : 𝚺ᴬ₁-Function₂ (run : V → V → V) := run_defined.to_definable
 

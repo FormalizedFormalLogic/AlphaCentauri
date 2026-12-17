@@ -53,21 +53,26 @@ elab "total_function " inst:ident : command => do
   let instName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo inst
   let (head, k, φName, zero) ← liftTermElabM <| analyze instName
   let sym := mkIdent (`_root_ ++ instName ++ `symbol)
-  let val := mkIdent (`_root_ ++ instName ++ `val_symbol)
+  let val := mkIdent (`_root_ ++ instName ++ `value_symbol)
   let headId := mkCIdent head
   let vs ← (List.range k).toArray.mapM fun i ↦ `((v $(quote i)))
-  let ts ← (List.range k).toArray.mapM fun i ↦ `(((t $(quote i)).val b e))
   let g ← `(fun v ↦ $headId $vs*)
   let φ ← if zero then `(($(mkCIdent φName)).ofZero _) else `($(mkCIdent φName))
   let pf ← if zero then `(($(mkCIdent instName)).of_zero) else `($(mkCIdent instName))
   elabCommand <| ← `(/-- The symbol of a registered function. -/
     def $sym : TotalFunction $(quote k) := TotalFunction.ofDefined $φ fun _ _ _ ↦ ⟨$g, $pf⟩
     @[simp]
-    lemma $val {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n : ℕ}
-        (t : Fin $(quote k) → TotalTerm n) (b : Fin n → V) (e : Empty → V) :
-        (Semiterm.func $sym t).val b e = $headId $ts* :=
-      TotalTerm.val_func_of_defined (g := $g) $pf t)
+    lemma $val {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin $(quote k) → V) :
+        ($sym).value v = $headId $vs* :=
+      TotalFunction.value_eq_of_defined (g := $g) $pf v)
   modifyEnv fun env ↦ totalFunctionExt.addEntry env (head, instName ++ `symbol, k)
+
+/-- The entries of a vector `![a₁, …, aₖ]`. -/
+partial def vectorEntries (e : Expr) : Option (Array Expr) :=
+  if e.isAppOfArity ``Matrix.vecCons 4 then
+    (vectorEntries e.appArg!).map (#[e.appFn!.appArg!] ++ ·)
+  else if e.isAppOf ``Matrix.vecEmpty then some #[]
+  else none
 
 /-- Reads an expression over the bound variables `xs` as a term with `k` variables. -/
 partial def reify (xs : Array Expr) (k : Nat) (e : Expr) : TermElabM Lean.Term := do
@@ -91,6 +96,11 @@ partial def reify (xs : Array Expr) (k : Nat) (e : Expr) : TermElabM Lean.Term :
       return ← `($(← reify xs k args[4]!) * $(← reify xs k args[5]!))
     if c == ``OfNat.ofNat && args.size == 3 then
       if let some m := args[1]!.rawNatLit? then return ← `(TotalTerm.numeral $(quote m))
+    if c == `FFL.FirstOrder.Arithmetic.TotalFunction.value && args.size == 6 &&
+        !args[4]!.hasFVar && !args[4]!.hasMVar then
+      if let some vs := vectorEntries args[5]! then
+        let ts ← vs.mapM (reify xs k)
+        return ← `(Semiterm.func $(← exprToSyntax args[4]!) ![$ts,*])
     if let some (sym, arity) := (totalFunctionExt.getState (← getEnv)).find? c then
       if arity ≤ args.size then
         let ts ← (args.extract (args.size - arity) args.size).mapM (reify xs k)

@@ -81,6 +81,12 @@ lemma termSubstVec_matrixToVec {w : V} (hv : ∀ i, IsUTerm L (v i)) :
 
 end matrixToVec
 
+lemma val_quote_eq_natCast {ξ : Type*} {n m : ℕ} {bv : Fin m → V} {fv : ξ → V}
+    (σ : ArithmeticSemisentence n) :
+    (⌜σ⌝ : ArithmeticSemiterm ξ m).val bv fv = ((⌜σ⌝ : ℕ) : V) := by
+  rw [← Sentence.coe_quote]
+  simp [-Sentence.coe_quote, numeral_eq_natCast]
+
 namespace Bootstrapping.Arithmetic
 
 -- The namespace mirrors Foundation's `Bootstrapping.Arithmetic`, so `Arithmetic` is duplicated.

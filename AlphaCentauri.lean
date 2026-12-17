@@ -1,6 +1,7 @@
 module -- shake: keep-all -- deprecated_module: ignore
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Misc
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
@@ -45,6 +46,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.F
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.Typed
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.UniformlyProvable
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.ExponentialLanguage
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Fixpoint
@@ -149,6 +151,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.FirstOrder.FiniteModel
+public import AlphaCentauri.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums

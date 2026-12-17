@@ -37,7 +37,7 @@ lemma succ_induction_of_models {ψ : Semiformula ℒₚᵣ ℕ 1}
   apply H ε zero _ x
   intro x hx
   have e : Tarski.Structure.func (L := ℒₚᵣ) (M := V) PrimrecCode.succ ![x] =
-      HAdd.hAdd (α := PrimrecORing V) (β := PrimrecORing V) x 1 := succ_eq_add_one (W := V) x
+      HAdd.hAdd (α := PrimrecORing V) (β := PrimrecORing V) x 1 := succ_eq_add_one (V := V) x
   rw [e]
   exact succ x hx
 
@@ -47,7 +47,7 @@ lemma models_succInd_of_iff {φ : Semiformula ℒₒᵣ ℕ 1} {ψ : Semiformula
     (PrimrecORing V)↓[ℒₒᵣ] ⊧ .univCl (succInd φ) := by
   have hP (x : PrimrecORing V) (ε : ℕ → PrimrecORing V) :
       φ.Eval ![x] ε ↔ ψ.Eval (M := V) ![x] ε :=
-    (eval_toPrimrec (W := V) φ ![x] ε).symm.trans (h ![x] ε)
+    (eval_toPrimrec (V := V) φ ![x] ε).symm.trans (h ![x] ε)
   suffices ∀ ε : ℕ → PrimrecORing V, φ.Eval ![0] ε →
       (∀ x, φ.Eval ![x] ε → φ.Eval ![x + 1] ε) → ∀ x, φ.Eval ![x] ε by
     simpa [models_iff, Semiformula.eval_univCl, succInd]
@@ -104,7 +104,7 @@ lemma value_eq_func [h : V↓[ℒₚᵣ] ⊧* 𝗜𝚺₁(PR)] {k} (e : PrimrecC
     have hχ (x : V) : χ.Eval ![x] ε ↔
         𝒻[.prec g h] (x :> w) = PrimrecCode.value (PrimrecORing V) (.prec g h) (x :> w) := by
       refine (eval_rew _ ψ).trans <| (H V _ _).symm.trans <|
-        (eval_toPrimrec (W := V) _ _ _).trans <| (hθ (PrimrecORing V) _ _).symm.trans ?_
+        (eval_toPrimrec (V := V) _ _ _).trans <| (hθ (PrimrecORing V) _ _).symm.trans ?_
       simp only [Empty.eq_elim]
       refine (PrimrecCode.value_defined (V := PrimrecORing V) (.prec g h)).iff.trans ?_
       simp only [Function.comp_def, Matrix.comp_vecCons', ε, Rew.bind_bvar, Matrix.cons_val_zero,
@@ -168,11 +168,11 @@ instance : (toPrimrecTranslation T).Model V ≡ₑ[ℒₒᵣ] PrimrecORing V := 
   · intro k r v₁ v₂ hv
     obtain rfl : v₂ = fun i ↦ (v₁ i).val := funext fun i ↦ (hv i).symm
     exact (Model.rel_iff r v₁).trans <|
-      (PrimrecORing.eval_toPrimrec (W := V) _ _ _).trans Iff.rfl
+      (PrimrecORing.eval_toPrimrec (V := V) _ _ _).trans Iff.rfl
   · intro k f v₁ v₂ hv
     obtain rfl : v₂ = fun i ↦ (v₁ i).val := funext fun i ↦ (hv i).symm
     refine (Model.func_iff' (M := V)).mpr ⟨dom _, ?_⟩ |>.symm
-    exact (PrimrecORing.eval_toPrimrec (W := V) _ _ _).mpr rfl
+    exact (PrimrecORing.eval_toPrimrec (V := V) _ _ _).mpr rfl
 
 lemma provable_translate_of_models {U : ArithmeticTheory}
     (h : ∀ (V : Type) [Nonempty V] [Tarski.Structure ℒₚᵣ V] [Tarski.Structure.Eq ℒₚᵣ V],
@@ -243,7 +243,7 @@ lemma provable_iff_toPrimrec_of_models {T : ArithmeticTheory} [𝗘𝗤 ℒₒ�
   · intro h
     apply Theory.Proof.complete_on_eq_models.{_, 0}
     intro V _ _ _ hV
-    exact (PrimrecORing.eval_toPrimrec (W := V) σ ![] Empty.elim).mpr
+    exact (PrimrecORing.eval_toPrimrec (V := V) σ ![] Empty.elim).mpr
       (models_of_provable (hU V) h)
   · intro h
     apply complete
@@ -252,7 +252,7 @@ lemma provable_iff_toPrimrec_of_models {T : ArithmeticTheory} [𝗘𝗤 ℒₒ�
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ T hV
     apply Tarski.Structure.ElementaryEquiv.models
       (M₁ := PrimrecORing ((primrecTranslation T).Model V)).mp
-    exact (PrimrecORing.eval_toPrimrec (W := (primrecTranslation T).Model V) σ ![]
+    exact (PrimrecORing.eval_toPrimrec (V := (primrecTranslation T).Model V) σ ![]
       Empty.elim).mp (models_of_provable (hT V) h)
 
 /-- - [Bus98A, Theorem 1.2.7.3(a)] -/

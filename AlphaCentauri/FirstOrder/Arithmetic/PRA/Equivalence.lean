@@ -106,12 +106,13 @@ lemma value_eq_func [h : V↓[ℒₚᵣ] ⊧* 𝗜𝚺₁(PR)] {k} (e : PrimrecC
       refine (eval_rew _ ψ).trans <| (H V _ _).symm.trans <|
         (eval_toPrimrec (V := V) _ _ _).trans <| (hθ (PrimrecORing V) _ _).symm.trans ?_
       simp only [Empty.eq_elim]
-      refine (PrimrecCode.value_defined (V := PrimrecORing V) (.prec g h)).iff.trans ?_
+      apply (PrimrecCode.value_defined (V := PrimrecORing V) (.prec g h)).iff.trans
       simp only [Function.comp_def, Matrix.comp_vecCons', ε, Rew.bind_bvar, Matrix.cons_val_zero,
         val_func, val_bvar, Matrix.cons_val_fin_one, val_fvar, Fin.is_lt, ↓reduceDIte, Fin.eta,
         Matrix.cons_val_succ]
       exact Iff.rfl
-    refine ((hχ c).mp ?_).symm
+    symm
+    apply (hχ c).mp
     apply succ_induction_of_models (Theory.models V 𝗜𝚺₁(PR) (.inr ⟨χ, hψ.rew _, rfl⟩)) ε
     · apply (hχ (0 : PrimrecORing V)).mpr
       exact (func_prec_zero' g h w).trans <|

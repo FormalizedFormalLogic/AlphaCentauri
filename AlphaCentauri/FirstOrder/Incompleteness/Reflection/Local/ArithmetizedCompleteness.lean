@@ -150,6 +150,102 @@ lemma exists_completion_of_coded {S : N → Prop} (hS : 𝚺ᴬ_[1]-Predicate S)
   have h₁ : neg ℒₒᵣ (neg ℒₒᵣ (⌜σ⌝ : N)) ∈ C := hC _ (hx σ ⟨hσ, hσ'⟩).2.2
   rwa [IsUFormula.neg_neg (Sentence.quote_isSemiformula₀ σ).isUFormula] at h₁
 
+lemma exists_model_completion
+    (hS : ∀ (N : Type) [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔],
+      ∃ S : N → Prop, (𝚺ᴬ_[1]-Predicate S) ∧ ∀ σ : ArithmeticSentence, S ⌜σ⌝ ↔ Hcl σ)
+    (hne : ∃ σ, Hcl σ ∧ M↓[ℒₒᵣ] ⊧ σ) (hR : M↓[ℒₒᵣ] ⊧* 𝗥𝗳𝗻[Rcl] 𝗣𝗔)
+    (hdisj : ∀ l, (∀ σ ∈ l, Hcl σ) → Rcl (negationDisjunction l)) :
+    ∃ (N : Type) (_ : ORingStructure N) (_ : N↓[ℒₒᵣ] ⊧* 𝗣𝗔),
+      (∀ σ : ArithmeticSentence, M↓[ℒₒᵣ] ⊧ σ ↔ N↓[ℒₒᵣ] ⊧ σ) ∧
+        ∃ C : Completion 𝗣𝗔 N, ∀ σ, Hcl σ → N↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ := by
+  obtain ⟨N, _, _, hMN, c, hc0, hc⟩ := exists_model_codedTheory M
+  use N
+  use inferInstance
+  use inferInstance
+  and_intros
+  · exact hMN
+  obtain ⟨S, hS₁, hS₂⟩ := hS N
+  apply exists_completion_of_coded (Rcl := Rcl) hS₁ hS₂
+  · obtain ⟨σ, h₁, h₂⟩ := hne
+    exact ⟨σ, h₁, (hMN σ).mp h₂⟩
+  · exact hc0
+  · intro σ _
+    rw [Sentence.quote_eq_encode]
+    exact hc σ
+  · apply Semantics.modelsSet_iff.mpr
+    rintro _ ⟨σ, hσ, rfl⟩
+    exact (hMN _).mp (Semantics.modelsSet_iff.mp hR ⟨σ, hσ, rfl⟩)
+  · exact hdisj
+
 end disjunction
+/-- A sentence is provable from `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔` if and only if it is true in every model `M` of `𝗣𝗔`
+having a completion `C` in which every sentence true in `M` holds.
+- [KK00, Theorem 3.1] -/
+theorem provable_union_localReflection_iff (φ : ArithmeticSentence) :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 ⊢ φ ↔
+      ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : Completion 𝗣𝗔 M),
+        (∀ σ : ArithmeticSentence, M↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ) → M↓[ℒₒᵣ] ⊧ φ := by
+  constructor
+  · intro h M _ _ C hC
+    exact models_of_provable
+      (models_union_localReflectionOn_of_completion (Rcl := fun _ ↦ True) (Hcl := fun _ ↦ True)
+        (fun _ _ ↦ trivial) C fun σ _ ↦ hC σ) h
+  · intro H
+    apply Arithmetic.complete.{0}
+    intro M _ hM
+    by_contra hφ
+    obtain ⟨_, hR⟩ := Semantics.ModelsSet.union_iff.mp hM
+    obtain ⟨N, _, _, hMN, C, hC⟩ := exists_model_completion (M := M) (Rcl := fun _ ↦ True)
+      (Hcl := fun _ ↦ True) (fun N _ _ ↦ ⟨fun _ ↦ True, by definability, by simp⟩)
+      ⟨⊤, trivial, by simp⟩ hR (fun _ _ ↦ trivial)
+    exact hφ <| (hMN φ).mpr <| H N C fun σ h ↦ hC σ trivial h
+
+
+/-- A sentence is provable from `𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔` if and only if it is
+true in every model `M` of `𝗣𝗔` having a completion `C` in which every prenex `𝚷 n` sentence true in
+`M` holds.
+- [KK00, Theorem 3.2] -/
+theorem provable_union_localReflectionOn_iff {n : ℕ} [NeZero n] (φ : ArithmeticSentence) :
+    𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 ⊢ φ ↔
+      ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : Completion 𝗣𝗔 M),
+        (∀ σ : ArithmeticSentence, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n σ →
+          M↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ) → M↓[ℒₒᵣ] ⊧ φ := by
+  have : 𝗕𝚺n ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
+  constructor
+  · intro h M _ _ C hC
+    exact models_of_provable
+      (models_union_localReflectionOn_of_completion (Rcl := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n)
+        (Hcl := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n) (fun _ h ↦ h.neg) C hC) h
+  · intro H
+    apply Arithmetic.complete.{0}
+    intro M _ hM
+    by_contra hφ
+    obtain ⟨_, hR⟩ := Semantics.ModelsSet.union_iff.mp hM
+    have hR' : M↓[ℒₒᵣ] ⊧* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n] 𝗣𝗔 := by
+      apply Semantics.modelsSet_iff.mpr
+      intro σ hσ
+      exact models_of_provable (T := 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔)
+        (Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, hR⟩)
+        ((union_localReflectionOn_prenexHierarchy_equiv_hierarchy (k := n)).symm.le.pbl
+          (Entailment.by_axm (Set.mem_union_right _ hσ)))
+    have hne : ∃ σ : ArithmeticSentence, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n σ ∧ M↓[ℒₒᵣ] ⊧ σ := by
+      use (Bounding.Prenex.verum : ℬ[<, ℒₒᵣ].Prenex 𝚷 n Empty 0).val
+      and_intros
+      · exact Bounding.Prenex.val_prenexHierarchy
+      · exact (Bounding.Prenex.models_verum (M := M) ![]).mpr (by simp)
+    have hdisj : ∀ l : List ArithmeticSentence, (∀ σ ∈ l, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n σ) →
+        ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n (negationDisjunction l) := by
+      intro l hl
+      induction l with
+      | nil => simp
+      | cons σ l ih =>
+        apply Bounding.Hierarchy.or_iff.mpr
+        exact ⟨(hl σ List.mem_cons_self).neg.hierarchy,
+          ih fun τ hτ ↦ hl τ (List.mem_cons_of_mem _ hτ)⟩
+    obtain ⟨N, _, _, hMN, C, hC⟩ := exists_model_completion (M := M)
+      (Rcl := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) (Hcl := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n)
+      (fun N _ _ ↦ ⟨IsPrenexHierarchy 𝚷 n, (IsPrenexHierarchy.definable 𝚷 n).of_deltaOne,
+        fun σ ↦ isPrenexHierarchy_quote_iff σ⟩) hne hR' hdisj
+    exact hφ <| (hMN φ).mpr <| H N C fun σ hσ h ↦ hC σ hσ h
 
 end FFL.FirstOrder.Arithmetic

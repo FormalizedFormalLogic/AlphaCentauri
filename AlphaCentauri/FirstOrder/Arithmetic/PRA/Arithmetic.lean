@@ -509,6 +509,92 @@ instance models_PeanoMinus : (PrimrecORing W)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := 
 
 end bootstrap
 
+section search
+
+variable {a b c : PrimrecORing W} {k : ℕ}
+
+lemma tsub_eq_sub (a b : PrimrecORing W) : a ∸ b = a - b := by
+  apply sub_eq_iff.mpr
+  constructor
+  · intro h
+    obtain ⟨d, rfl⟩ := exists_add_of_le h
+    rw [add_tsub_cancel_left']
+  · intro h
+    obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
+    exact tsub_add_eq_zero a (d + 1)
+
+lemma pred_eq (a : PrimrecORing W) : 𝗳[PrimrecCode.pred] ![a] = a - 1 := by
+  rw [← tsub_one, tsub_eq_sub]
+
+@[simp]
+lemma ifZero_zero : 𝗳[PrimrecCode.ifZero] ![0, a, b] = a := by
+  simp [PrimrecCode.ifZero]
+
+@[simp]
+lemma ifZero_add_one : 𝗳[PrimrecCode.ifZero] ![c + 1, a, b] = b := by
+  simp [PrimrecCode.ifZero]
+
+lemma ifZero_eq : 𝗳[PrimrecCode.ifZero] ![c, a, b] = if c = 0 then a else b := by
+  rcases eq_zero_or_eq_pred_add_one c with h | h
+  · simp [h]
+  · rw [h]
+    simp
+
+variable (e : PrimrecCode (k + 1)) (p : Fin k → PrimrecORing W)
+
+@[simp]
+lemma boundedSearch_zero : 𝗳[PrimrecCode.boundedSearch e] (0 :> p) = 0 := by
+  simp [PrimrecCode.boundedSearch]
+
+lemma boundedSearch_add_one (w : PrimrecORing W) :
+    𝗳[PrimrecCode.boundedSearch e] ((w + 1) :> p) =
+      if 𝗳[e] (𝗳[PrimrecCode.boundedSearch e] (w :> p) :> p) = 0 then
+        𝗳[PrimrecCode.boundedSearch e] (w :> p) else w + 1 := by
+  have key (x : PrimrecORing W) :
+      𝗳[PrimrecCode.comp e (PrimrecCode.proj 1 :> fun i ↦ PrimrecCode.proj i.succ.succ)]
+        (w :> x :> p) = 𝗳[e] (x :> p) := by
+    rw [func_comp]
+    congr 1
+    funext j
+    cases j using Fin.cases <;> simp
+  rw [PrimrecCode.boundedSearch, func_prec_add_one, func_comp₃, key, ifZero_eq]
+  simp
+
+lemma boundedSearch_spec (z w : PrimrecORing W) :
+    𝗳[PrimrecCode.boundedSearch e] (w :> p) ≤ w ∧
+      (𝗳[PrimrecCode.boundedSearch e] (w :> p) < w →
+        𝗳[e] (𝗳[PrimrecCode.boundedSearch e] (w :> p) :> p) = 0) ∧
+      (z < 𝗳[PrimrecCode.boundedSearch e] (w :> p) → 𝗳[e] (z :> p) ≠ 0) := by
+  induction w using induction with
+  | hP => open_definability
+  | zero => simp
+  | succ x ih =>
+    obtain ⟨h₁, h₂, h₃⟩ := ih
+    rw [boundedSearch_add_one]
+    split_ifs with h
+    · exact ⟨le_add_right h₁, fun _ ↦ h, h₃⟩
+    · refine ⟨le_rfl, fun h' ↦ absurd h' (lt_irrefl _), fun hz ↦ ?_⟩
+      have hM : 𝗳[PrimrecCode.boundedSearch e] (x :> p) = x := by
+        rcases h₁.lt_or_eq with h₁ | h₁
+        · exact absurd (h₂ h₁) h
+        · exact h₁
+      rcases (le_iff_lt_succ.mpr hz).lt_or_eq with hz | rfl
+      · exact h₃ (by rwa [hM])
+      · rwa [hM] at h
+
+lemma exists_lt_iff_boundedSearch_lt (w : PrimrecORing W) :
+    (∃ z < w, 𝗳[e] (z :> p) = 0) ↔ 𝗳[PrimrecCode.boundedSearch e] (w :> p) < w := by
+  constructor
+  · rintro ⟨z, hz, h⟩
+    by_contra hM
+    have := (boundedSearch_spec e p z w).1
+    have hM : 𝗳[PrimrecCode.boundedSearch e] (w :> p) = w := (this.lt_or_eq.resolve_left hM)
+    exact (boundedSearch_spec e p z w).2.2 (by rwa [hM]) h
+  · intro h
+    exact ⟨_, h, (boundedSearch_spec e p 0 w).2.1 h⟩
+
+end search
+
 end PrimrecORing
 
 end FFL.FirstOrder.Arithmetic

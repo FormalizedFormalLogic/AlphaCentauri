@@ -93,11 +93,8 @@ caught locally. Install [lefthook](https://lefthook.dev), then `just hooks` once
 
 ### Build caches
 
-Mathlib comes from its Lake cache (`lake exe cache get --lake-cache`); Foundation and this library
-come from the organization's, described by [`lake-cache.toml`](../lake-cache.toml). `just cache`
-fetches all three, and `just build` runs it first. CI publishes this library's outputs from the
-merge queue and on pushes to `main` only, with the secret `LAKE_CACHE_KEY`. A miss costs only time:
-the build compiles the rest from source.
+`just cache` fetches the build caches of Mathlib, Foundation and this library, and `just build`
+runs it first.
 
 ### Review and merge
 

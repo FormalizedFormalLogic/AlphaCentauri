@@ -207,16 +207,16 @@ lemma models_theory_iff (V : Type*) [ORingStructure V] [Oracle V] :
     exact (Semiformula.models_lMap (Φ := .oRingOracle) (s₂ := expansion)).mpr (h _ hφ)
 
 /-- Every `ℒₒᵣ(R)`-structure with equality is an arithmetic structure with an oracle. -/
-private lemma unpack (M : Type*) (s : Tarski.Structure ℒₒᵣ(R) M)
-    [Tarski.Structure.Eq ℒₒᵣ(R) M] :
-    ∃ (_ : ORingStructure M) (_ : Oracle M), s = expansion := by
-  let ops : ORingStructure M := {
+private lemma unpack (V : Type*) (s : Tarski.Structure ℒₒᵣ(R) V)
+    [Tarski.Structure.Eq ℒₒᵣ(R) V] :
+    ∃ (_ : ORingStructure V) (_ : Oracle V), s = expansion := by
+  let ops : ORingStructure V := {
     zero := s.func .zero ![]
     one := s.func .one ![]
     add := fun x y ↦ s.func .add ![x, y]
     mul := fun x y ↦ s.func .mul ![x, y]
     lt := fun x y ↦ s.rel (.old .lt) ![x, y] }
-  let o : Oracle M := ⟨fun x y ↦ s.rel .query ![x, y]⟩
+  let o : Oracle V := ⟨fun x y ↦ s.rel .query ![x, y]⟩
   use ops, o
   apply Tarski.Structure.ext
   · apply funext₃
@@ -246,11 +246,11 @@ lemma provable_iff (σ : Sentence ℒₒᵣ(R)) :
   · intro h
     apply Theory.Proof.complete
     apply consequence_iff_eq.mpr
-    intro M _ s eq hs
-    obtain ⟨ops,o,he⟩ := unpack M s
+    intro V _ s eq hs
+    obtain ⟨ops,o,he⟩ := unpack V s
     subst s
-    obtain ⟨_,_⟩ := (models_theory_iff M).mp hs
-    exact h M
+    obtain ⟨_,_⟩ := (models_theory_iff V).mp hs
+    exact h V
 
 end Models
 
@@ -293,10 +293,10 @@ lemma bind (hf : FunctionGraph f)
     by rintro ⟨z,_,rfl,h⟩; exact h⟩
 
 /-- Substituting `FunctionGraph` functions for the first `n` coordinates preserves definability. -/
-private lemma partial_subst {R : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Definable R)
+private lemma partial_subst {Q : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Definable Q)
     (n : ℕ) (hn : n ≤ k) (g : Fin k → (Fin l → V) → V) (hg : ∀ i, FunctionGraph (g i))
     (ι : ∀ i : Fin k, n ≤ i.val → Fin l) :
-    𝚺ᴿ₀.Definable (fun v ↦ R (fun i ↦ if h : n ≤ i.val then v (ι i h) else g i v)) := by
+    𝚺ᴿ₀.Definable (fun v ↦ Q (fun i ↦ if h : n ≤ i.val then v (ι i h) else g i v)) := by
   induction n generalizing l with
   | zero =>
     simpa using dR.retraction (fun i ↦ ι i (Nat.zero_le _))
@@ -306,11 +306,11 @@ private lemma partial_subst {R : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Defina
       fun i _ ↦ if h : n + 1 ≤ i.val then (ι i h).succ else 0
     have d := ih (Nat.le_of_succ_le hn) _ (fun i ↦ (hg i).rename Fin.succ) shift
     refine ((hg j).bind (P := fun v z ↦
-      R (fun i ↦ if h : n + 1 ≤ i.val then v (ι i h) else if i = j then z else g i v)) ?_).of_iff ?_
+      Q (fun i ↦ if h : n + 1 ≤ i.val then v (ι i h) else if i = j then z else g i v)) ?_).of_iff ?_
     · apply d.of_iff
       intro w
       apply iff_of_eq
-      apply congrArg R
+      apply congrArg Q
       funext i
       by_cases h : n + 1 ≤ i.val
       · simp [shift,h,Nat.le_of_succ_le h]
@@ -322,7 +322,7 @@ private lemma partial_subst {R : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Defina
           simp [h,hi,ne]
     · intro v
       apply iff_of_eq
-      apply congrArg R
+      apply congrArg Q
       funext i
       split
       · rfl
@@ -330,20 +330,20 @@ private lemma partial_subst {R : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Defina
         · subst i; rfl
         · rfl
 
-lemma subst {R : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Definable R)
+lemma subst {Q : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Definable Q)
     {g : Fin k → (Fin l → V) → V} (hg : ∀ i, FunctionGraph (g i)) :
-    𝚺ᴿ₀.Definable (fun v ↦ R (g · v)) := by
+    𝚺ᴿ₀.Definable (fun v ↦ Q (g · v)) := by
   have d := partial_subst dR k le_rfl g hg (fun i h ↦ (i.isLt.not_ge h).elim)
   apply d.of_iff
   intro v
   apply iff_of_eq
-  apply congrArg R
+  apply congrArg Q
   funext i
   simp [i.isLt.not_ge]
 
-lemma comp {F : (Fin k → V) → V} (hF : FunctionGraph F)
+lemma comp {h : (Fin k → V) → V} (hF : FunctionGraph h)
     {g : Fin k → (Fin l → V) → V} (hg : ∀ i, FunctionGraph (g i)) :
-    FunctionGraph (fun v ↦ F (g · v)) := by
+    FunctionGraph (fun v ↦ h (g · v)) := by
   apply FunctionGraph.mk (hF.bound.comp (fun i ↦ (hg i).bound))
   have d := subst hF.graph (g := (· 0) :> fun i w ↦ g i (w ·.succ)) (by
     intro i
@@ -378,11 +378,11 @@ lemma of_iff {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v 
   rw [← funext eq]
   exact h
 
-lemma apply₁ {F : V → V} {f₁ : (Fin k → V) → V}
-    [b : Bounded₁ F] [d : 𝚺ᴿ₀.DefinableFunction₁ F]
+lemma apply₁ {h : V → V} {f₁ : (Fin k → V) → V}
+    [b : Bounded₁ h] [d : 𝚺ᴿ₀.DefinableFunction₁ h]
     (h₁ : FunctionGraph f₁) :
-    FunctionGraph (fun v ↦ F (f₁ v)) :=
-  comp (F := fun u : Fin 1 → V ↦ F (u 0)) ⟨b,d⟩
+    FunctionGraph (fun v ↦ h (f₁ v)) :=
+  comp (h := fun u : Fin 1 → V ↦ h (u 0)) ⟨b,d⟩
     (g := ![f₁]) (by simp [*])
 
 lemma pred₁ {P : V → Prop} {f₁ : (Fin k → V) → V}
@@ -391,11 +391,11 @@ lemma pred₁ {P : V → Prop} {f₁ : (Fin k → V) → V}
     𝚺ᴿ₀.Definable (fun v ↦ P (f₁ v)) :=
   subst d (g := ![f₁]) (by simp [*])
 
-lemma apply₂ {F : V → V → V} {f₁ f₂ : (Fin k → V) → V}
-    [b : Bounded₂ F] [d : 𝚺ᴿ₀.DefinableFunction₂ F]
+lemma apply₂ {h : V → V → V} {f₁ f₂ : (Fin k → V) → V}
+    [b : Bounded₂ h] [d : 𝚺ᴿ₀.DefinableFunction₂ h]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) :
-    FunctionGraph (fun v ↦ F (f₁ v) (f₂ v)) :=
-  comp (F := fun u : Fin 2 → V ↦ F (u 0) (u 1)) ⟨b,d⟩
+    FunctionGraph (fun v ↦ h (f₁ v) (f₂ v)) :=
+  comp (h := fun u : Fin 2 → V ↦ h (u 0) (u 1)) ⟨b,d⟩
     (g := ![f₁, f₂]) (by simp [Fin.forall_fin_succ, *])
 
 lemma pred₂ {P : V → V → Prop} {f₁ f₂ : (Fin k → V) → V}
@@ -404,11 +404,11 @@ lemma pred₂ {P : V → V → Prop} {f₁ f₂ : (Fin k → V) → V}
     𝚺ᴿ₀.Definable (fun v ↦ P (f₁ v) (f₂ v)) :=
   subst d (g := ![f₁, f₂]) (by simp [Fin.forall_fin_succ, *])
 
-lemma apply₃ {F : V → V → V → V} {f₁ f₂ f₃ : (Fin k → V) → V}
-    [b : Bounded₃ F] [d : 𝚺ᴿ₀.DefinableFunction₃ F]
+lemma apply₃ {h : V → V → V → V} {f₁ f₂ f₃ : (Fin k → V) → V}
+    [b : Bounded₃ h] [d : 𝚺ᴿ₀.DefinableFunction₃ h]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) (h₃ : FunctionGraph f₃) :
-    FunctionGraph (fun v ↦ F (f₁ v) (f₂ v) (f₃ v)) :=
-  comp (F := fun u : Fin 3 → V ↦ F (u 0) (u 1) (u 2)) ⟨b,d⟩
+    FunctionGraph (fun v ↦ h (f₁ v) (f₂ v) (f₃ v)) :=
+  comp (h := fun u : Fin 3 → V ↦ h (u 0) (u 1) (u 2)) ⟨b,d⟩
     (g := ![f₁, f₂, f₃]) (by simp [Fin.forall_fin_succ, *])
 
 lemma pred₃ {P : V → V → V → Prop} {f₁ f₂ f₃ : (Fin k → V) → V}
@@ -463,12 +463,12 @@ lemma ex_le (hf : FunctionGraph f)
   simpa [lt_succ_iff_le] using h
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma neg {A : (Fin k → V) → Prop} (d : 𝚺ᴿ₀.Definable A) :
-    𝚺ᴿ₀.Definable (fun v ↦ ¬A v) := .of_zero d.notSigma
+lemma neg {Q : (Fin k → V) → Prop} (d : 𝚺ᴿ₀.Definable Q) :
+    𝚺ᴿ₀.Definable (fun v ↦ ¬Q v) := .of_zero d.notSigma
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma implies {A B : (Fin k → V) → Prop} (da : 𝚺ᴿ₀.Definable A) (db : 𝚺ᴿ₀.Definable B) :
-    𝚺ᴿ₀.Definable (fun v ↦ A v → B v) :=
+lemma implies {Q Q' : (Fin k → V) → Prop} (da : 𝚺ᴿ₀.Definable Q) (db : 𝚺ᴿ₀.Definable Q') :
+    𝚺ᴿ₀.Definable (fun v ↦ Q v → Q' v) :=
   ((neg da).or db).of_iff (fun _ ↦ imp_iff_not_or)
 
 attribute [aesop 5 (rule_sets := [Definability]) safe] apply₁ apply₂ apply₃
@@ -483,9 +483,9 @@ abbrev Graph₂ (f : V → V → V) := FunctionGraph (k := 2) (fun v ↦ f (v 0)
 abbrev Graph₃ (f : V → V → V → V) := FunctionGraph (k := 3) (fun v ↦ f (v 0) (v 1) (v 2))
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma iff_defined {A B : (Fin k → V) → Prop}
-    (da : 𝚺ᴿ₀.Definable A) (db : 𝚺ᴿ₀.Definable B) :
-    𝚺ᴿ₀.Definable (fun v ↦ A v ↔ B v) :=
+lemma iff_defined {Q Q' : (Fin k → V) → Prop}
+    (da : 𝚺ᴿ₀.Definable Q) (db : 𝚺ᴿ₀.Definable Q') :
+    𝚺ᴿ₀.Definable (fun v ↦ Q v ↔ Q' v) :=
   ((FunctionGraph.implies da db).and (FunctionGraph.implies db da)).of_iff
     (fun _ ↦ iff_iff_implies_and_implies)
 

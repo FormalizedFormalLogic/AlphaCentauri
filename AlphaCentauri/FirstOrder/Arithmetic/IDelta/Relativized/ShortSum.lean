@@ -13,10 +13,6 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-local notation "ᴸ" => Semiformula.lMap embed
-
-local notation "ᵀ" => Semiterm.lMap embed
-
 section Iteration
 
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
@@ -185,21 +181,21 @@ attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
 
 private lemma lifted_graph {n : ℕ} (φ : 𝚺ᴬ₀.Semisentence n) :
     ℬ[<, lang].Hierarchy 𝚺 0
-      (ᴸ (Rewriting.emb φ.val : ArithmeticSemiformula ℕ n)) :=
+      (Semiformula.lMap embed (Rewriting.emb φ.val : ArithmeticSemiformula ℕ n)) :=
   lift_bounded (by simp)
 
 def slotFormula : Semiformula lang ℕ 4 :=
   “y c u S. ∃ q <⁺ c,
-    !(ᴸ divDef.val) q c u ∧ !(ᴸ remDef.val) y q S”
+    !(Semiformula.lMap embed divDef.val) q c u ∧ !(Semiformula.lMap embed remDef.val) y q S”
 
 lemma eval_slotFormula (v : Fin 4 → V) (e : ℕ → V) :
     slotFormula.Eval v e ↔ v 0 = v 1 / v 2 % v 3 := by
   simp [slotFormula, eval_embed, Semiformula.eval_substs, lt_succ_iff_le]
 
 def blockFormula (δ : Semiformula lang ℕ 8) : Semiformula lang ℕ 8 :=
-  “k S K h a j x y. ∃ w <⁺ K, !(ᴸ exponentialDef.val) (k * j) w ∧
-    ∃ c < w * S, (!(ᴸ remDef.val) x c S ∧
-      ∀ t < j, ∀ u <⁺ K, !(ᴸ exponentialDef.val) (k * t) u →
+  “k S K h a j x y. ∃ w <⁺ K, !(Semiformula.lMap embed exponentialDef.val) (k * j) w ∧
+    ∃ c < w * S, (!(Semiformula.lMap embed remDef.val) x c S ∧
+      ∀ t < j, ∀ u <⁺ K, !(Semiformula.lMap embed exponentialDef.val) (k * t) u →
         ∃ r <⁺ c, ∃ s <⁺ c, !slotFormula r c u S ∧ !slotFormula s c (u * S) S ∧
           !δ k S K h a t r s) ∧ !slotFormula y c w S”
 
@@ -222,14 +218,15 @@ def basicStep (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 8 :=
 
 def jumpFormula (I : Semiformula lang ℕ 8) (d : ℕ) : Semiformula lang ℕ 8 :=
   “k S K h a t r s.
-    !I k S K h (a + !(ᵀ (powerTerm d)) h * t) (!(ᵀ (powerTerm d)) h) r s”
+    !I k S K h (a + !(Semiterm.lMap embed (powerTerm d)) h * t)
+      (!(Semiterm.lMap embed (powerTerm d)) h) r s”
 
 def joinFormula (I : Semiformula lang ℕ 8) (d : ℕ) : Semiformula lang ℕ 8 :=
   “k S K h a j x y. ∃ q <⁺ j, ∃ r <⁺ j,
-    !(ᴸ divDef.val) q j (!(ᵀ (powerTerm d)) h) ∧
-    !(ᴸ remDef.val) r j (!(ᵀ (powerTerm d)) h) ∧ ∃ v < S,
+    !(Semiformula.lMap embed divDef.val) q j (!(Semiterm.lMap embed (powerTerm d)) h) ∧
+    !(Semiformula.lMap embed remDef.val) r j (!(Semiterm.lMap embed (powerTerm d)) h) ∧ ∃ v < S,
       !(blockFormula (jumpFormula I d)) k S K h a q x v ∧
-      !I k S K h (a + !(ᵀ (powerTerm d)) h * q) r v y”
+      !I k S K h (a + !(Semiterm.lMap embed (powerTerm d)) h * q) r v y”
 
 lemma join_bounded {I : Semiformula lang ℕ 8}
     (hi : ℬ[<, lang].Hierarchy 𝚺 0 I) (d : ℕ) :
@@ -270,16 +267,15 @@ lemma eval_iterationFormula (φ : Semiformula lang ℕ 3) (d : ℕ)
       Semiterm.val_substs, val_powerTerm, Matrix.comp_vecCons'', ih]
     rfl
 
-
 def iterationSpec (φ : Semiformula lang ℕ 3) (I : Semiformula lang ℕ 8) (d : ℕ) : Formula lang ℕ :=
   “∀ k, ∀ S, ∀ K, ∀ h,
-    0 < h → !(ᴸ exponentialDef.val) k S →
-      !(ᴸ exponentialDef.val) (k * h) K →
+    0 < h → !(Semiformula.lMap embed exponentialDef.val) k S →
+      !(Semiformula.lMap embed exponentialDef.val) (k * h) K →
     (∀ t, ∀ x < S, ∃ y < S, !φ t x y ∧ ∀ z < S, !φ t x z → z = y) →
-    (∀ a, ∀ j <⁺ (!(ᵀ (powerTerm (d + 1))) h), ∀ x < S, ∃ y < S,
+    (∀ a, ∀ j <⁺ (!(Semiterm.lMap embed (powerTerm (d + 1))) h), ∀ x < S, ∃ y < S,
       !I k S K h a j x y ∧ ∀ z < S, !I k S K h a j x z → z = y) ∧
     (∀ a, ∀ x < S, !I k S K h a 0 x x) ∧
-    (∀ a, ∀ j < (!(ᵀ (powerTerm (d + 1))) h), ∀ x < S, ∀ y < S, ∀ z < S,
+    (∀ a, ∀ j < (!(Semiterm.lMap embed (powerTerm (d + 1))) h), ∀ x < S, ∀ y < S, ∀ z < S,
       !I k S K h a j x y → !φ (a + j) y z → !I k S K h a (j + 1) x z)”
 
 def iterationSentence (φ : Semiformula lang ℕ 3) (d : ℕ) : Sentence lang :=
@@ -381,10 +377,10 @@ lemma bit_comprehension {P : V → Prop} [level.DefinablePred P]
   · exact h₁.trans (e.mp h₁).symm
 
 def codesBits (φ : Semiformula lang ℕ 1) : Semiformula lang ℕ 2 :=
-  “c n. ∀ i < n, !(ᴸ digitDef.val) 1 i c ↔ !φ i”
+  “c n. ∀ i < n, !(Semiformula.lMap embed digitDef.val) 1 i c ↔ !φ i”
 
 def comprehensionFormula (φ : Semiformula lang ℕ 1) : Formula lang ℕ :=
-  “∀ n, ∀ K, !(ᴸ exponentialDef.val) n K →
+  “∀ n, ∀ K, !(Semiformula.lMap embed exponentialDef.val) n K →
     ∃ c < K, !(codesBits φ) c n ∧ ∀ d < K, !(codesBits φ) d n → d = c”
 
 def comprehensionSentence (φ : Semiformula lang ℕ 1) : Sentence lang :=
@@ -461,7 +457,8 @@ lemma count_bound (s : Short k S K h d N) (hn : n ≤ N) (hx : BitCount P k S K 
   · definability
   case zero =>
     intro _
-    exact ⟨0, le_rfl, count_zero s⟩
+    use 0
+    exact ⟨le_rfl, count_zero s⟩
   case succ n ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
@@ -670,15 +667,18 @@ lemma prefix_bound [level.DefinableRel A] (p : PrefixSum F N B A)
   · definability
   case zero =>
     intro _
-    exact ⟨0, Arithmetic.zero_le _, p.zero⟩
+    use 0
+    exact ⟨Arithmetic.zero_le _, p.zero⟩
   case succ m ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
     obtain ⟨z, hz, hit⟩ := ih lt.le
     obtain ⟨v, ⟨hv, hf⟩, _⟩ := rows m lt
-    refine ⟨_, ?_, p.next m lt v hv hf z hit⟩
-    rw [add_mul, one_mul]
-    exact (add_le_add_left hz v).trans (add_le_add_right hv.le _)
+    use z + v
+    constructor
+    · rw [add_mul, one_mul]
+      exact (add_le_add_left hz v).trans (add_le_add_right hv.le _)
+    · exact p.next m lt v hv hf z hit
 
 variable [level.DefinableRel F]
 
@@ -725,7 +725,7 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 
 private lemma bounded_builtin {n : ℕ} (φ : 𝚺ᴬ₀.Semisentence n) :
     ℬ[<, lang].Hierarchy 𝚺 0
-      (ᴸ (Rewriting.emb φ.val : ArithmeticSemiformula ℕ n)) :=
+      (Semiformula.lMap embed (Rewriting.emb φ.val : ArithmeticSemiformula ℕ n)) :=
   lift_bounded (by simp)
 
 attribute [local simp] bounded_builtin eval_embed
@@ -755,9 +755,9 @@ def liftSix {n : ℕ} (φ : Semiformula lang ℕ n) : Semiformula lang ℕ n :=
 
 def columnStepFormula (φ : Semiformula lang ℕ 2) : Semiformula lang ℕ 3 :=
   “t x y.
-    ((∃ v < &5, !(liftSix φ) t v ∧ !(ᴸ digitDef.val) 1 &0 v) ∧
+    ((∃ v < &5, !(liftSix φ) t v ∧ !(Semiformula.lMap embed digitDef.val) 1 &0 v) ∧
         x + 1 < &2 ∧ y = x + 1) ∨
-      (¬((∃ v < &5, !(liftSix φ) t v ∧ !(ᴸ digitDef.val) 1 &0 v) ∧
+      (¬((∃ v < &5, !(liftSix φ) t v ∧ !(Semiformula.lMap embed digitDef.val) 1 &0 v) ∧
         x + 1 < &2) ∧ y = x)”
 
 def columnFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
@@ -796,7 +796,7 @@ lemma column_uniform {φ : Semiformula lang ℕ 2}
 
 def carryStepFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
   “j x y. ∃ z < &2,
-    !(Rew.shift ▹ columnFormula φ d) j &0 z ∧ !(ᴸ divDef.val) y (x + z) 2”
+    !(Rew.shift ▹ columnFormula φ d) j &0 z ∧ !(Semiformula.lMap embed divDef.val) y (x + z) 2”
 
 def carryFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
   expose (n := 2) “j x. x < &2 ∧
@@ -806,8 +806,8 @@ def sumCore (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
   “b m y. ∃ l < &4,
     (∀ j < b, ∀ x < &1, !(carryFormula φ d) m j x →
       ∀ z < &1, !(columnFormula φ d) j m z →
-        ∃ a < 2, !(ᴸ digitDef.val) a j l ∧
-          !(ᴸ remDef.val) a (x + z) 2) ∧
+        ∃ a < 2, !(Semiformula.lMap embed digitDef.val) a j l ∧
+          !(Semiformula.lMap embed remDef.val) a (x + z) 2) ∧
     ∃ c < &1, !(carryFormula φ d) m b c ∧ y = l + &4 * c”
 
 def withSizes (f : Semiformula lang ℕ 3) : Semiformula lang ℕ 8 :=
@@ -925,17 +925,17 @@ variable {a c : ℕ} {X N : V}
 
 /-- Restricts the input graph to arguments below a power of the first free variable `X`. -/
 def restrictFormula (φ : Semiformula lang ℕ 2) (c : ℕ) : Semiformula lang ℕ 2 :=
-  “t v. v < !(ᵀ (powerTerm (c + 1))) &0 ∧ !(Rew.shift ▹ φ) t v”
+  “t v. v < !(Semiterm.lMap embed (powerTerm (c + 1))) &0 ∧ !(Rew.shift ▹ φ) t v”
 
 def polyFormula (φ : Semiformula lang ℕ 2) (a c : ℕ) : Semiformula lang ℕ 3 :=
-  “X m y. ∃ H <⁺ X, !(ᴸ logDef.val) H X ∧ ∃ q <⁺ X,
-    !(ᴸ sqrtDef.val) q H ∧
+  “X m y. ∃ H <⁺ X, !(Semiformula.lMap embed logDef.val) H X ∧ ∃ q <⁺ X,
+    !(Semiformula.lMap embed sqrtDef.val) q H ∧
     ∃ w <⁺ X, ∃ S <⁺ X, ∃ K <⁺ X,
-      (!(ᴸ exponentialDef.val) H w ∧
-        !(ᴸ exponentialDef.val) q S ∧
-        !(ᴸ exponentialDef.val) (q * q) K) ∧
+      (!(Semiformula.lMap embed exponentialDef.val) H w ∧
+        !(Semiformula.lMap embed exponentialDef.val) q S ∧
+        !(Semiformula.lMap embed exponentialDef.val) (q * q) K) ∧
       !(expose (sumFormula (restrictFormula φ c) (rounds a)))
-        X q S K q (!(ᵀ (powerTerm (c + 1))) (2 * w)) ((H + 1) * ↑(c + 1)) m y”
+        X q S K q (!(Semiterm.lMap embed (powerTerm (c + 1))) (2 * w)) ((H + 1) * ↑(c + 1)) m y”
 
 variable {φ : Semiformula lang ℕ 2}
 
@@ -991,15 +991,15 @@ lemma poly_correct [V↓[lang] ⊧* scheme] (hφ : ℬ[<, lang].Hierarchy 𝚺 0
   exact prefix_bound q rows hm hy
 
 def polySpec (φ : Semiformula lang ℕ 2) (ψ : Semiformula lang ℕ 3) (a c : ℕ) : Formula lang ℕ :=
-  “∀ X, ∀ N, ∀ H, !(ᴸ logDef.val) H X → 0 < X → ↑(cutoff a c) < H + 1 →
-    N < (!(ᵀ (powerTerm a)) H) + 1 →
-    (∀ t < N, ∃ v < (!(ᵀ (powerTerm (c + 1))) X), !φ t v ∧
-      ∀ w < (!(ᵀ (powerTerm (c + 1))) X), !φ t w → w = v) →
+  “∀ X, ∀ N, ∀ H, !(Semiformula.lMap embed logDef.val) H X → 0 < X → ↑(cutoff a c) < H + 1 →
+    N < (!(Semiterm.lMap embed (powerTerm a)) H) + 1 →
+    (∀ t < N, ∃ v < (!(Semiterm.lMap embed (powerTerm (c + 1))) X), !φ t v ∧
+      ∀ w < (!(Semiterm.lMap embed (powerTerm (c + 1))) X), !φ t w → w = v) →
     ((∀ m <⁺ N, ∃ y, !ψ X m y ∧ ∀ z, !ψ X m z → z = y) ∧
       !ψ X 0 0 ∧
-      ∀ m < N, ∀ v < (!(ᵀ (powerTerm (c + 1))) X), !φ m v →
+      ∀ m < N, ∀ v < (!(Semiterm.lMap embed (powerTerm (c + 1))) X), !φ m v →
         ∀ y, !ψ X m y → !ψ X (m + 1) (y + v)) ∧
-    ∀ m <⁺ N, ∀ y, !ψ X m y → y < m * (!(ᵀ (powerTerm (c + 1))) X) + 1”
+    ∀ m <⁺ N, ∀ y, !ψ X m y → y < m * (!(Semiterm.lMap embed (powerTerm (c + 1))) X) + 1”
 
 def polySentence (φ : Semiformula lang ℕ 2) (a c : ℕ) : Sentence lang :=
   .univCl (polySpec φ (polyFormula φ a c) a c)

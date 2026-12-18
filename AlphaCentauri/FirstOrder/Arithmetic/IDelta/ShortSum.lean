@@ -190,7 +190,8 @@ lemma count_bound (s : Short k S K h d N) (hn : n ≤ N) (hx : BitCount P k S K 
   · definability
   case zero =>
     intro _
-    exact ⟨0, le_rfl, count_zero s⟩
+    use 0
+    exact ⟨le_rfl, count_zero s⟩
   case succ n ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
@@ -540,15 +541,18 @@ lemma PrefixSum.bound [𝚺ᴬ₀.DefinableRel A] (p : PrefixSum F N B A)
   · definability
   case zero =>
     intro _
-    exact ⟨0, Arithmetic.zero_le _, p.zero⟩
+    use 0
+    exact ⟨Arithmetic.zero_le _, p.zero⟩
   case succ m ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
     obtain ⟨z, hz, hit⟩ := ih lt.le
     obtain ⟨v, ⟨hv, hf⟩, _⟩ := rows m lt
-    refine ⟨_, ?_, p.next m lt v hv hf z hit⟩
-    rw [add_mul, one_mul]
-    exact (add_le_add_left hz v).trans (add_le_add_right hv.le _)
+    use z + v
+    constructor
+    · rw [add_mul, one_mul]
+      exact (add_le_add_left hz v).trans (add_le_add_right hv.le _)
+    · exact p.next m lt v hv hf z hit
 
 /-- Two graphs satisfying the same summation rules agree. -/
 lemma PrefixSum.agree {A' : V → V → Prop}
@@ -565,7 +569,8 @@ lemma PrefixSum.agree {A' : V → V → Prop}
   · definability
   case zero =>
     intro _
-    exact ⟨0, Arithmetic.zero_le _, p.zero, q.zero⟩
+    use 0
+    exact ⟨Arithmetic.zero_le _, p.zero, q.zero⟩
   case succ m ih =>
     intro h
     have lt := succ_le_iff_lt.mp h

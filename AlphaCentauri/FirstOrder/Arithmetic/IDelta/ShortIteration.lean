@@ -30,7 +30,8 @@ lemma power_initial_segment {b B j : V} (hB : Exponential b B) (hj : j ≤ b) :
   · definability
   case zero =>
     intro h
-    exact ⟨1, Exponential.monotone_le Exponential.exponential_zero_one hB h, by simp⟩
+    use 1
+    exact ⟨Exponential.monotone_le Exponential.exponential_zero_one hB h, by simp⟩
   case succ j ih =>
     intro h
     obtain ⟨w, _, hw⟩ := ih (succ_le_iff_lt.mp h).le

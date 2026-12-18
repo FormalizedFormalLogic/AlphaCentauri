@@ -242,8 +242,6 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
-public import AlphaCentauri.OpenProblem
-public import AlphaCentauri.OpenProblem.Attribute
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma

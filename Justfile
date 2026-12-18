@@ -46,7 +46,8 @@ zoo:
     typst compile AlphaCentauriZoo/arithmetic.typ pages/zoo/arithmetic.pdf
 
 open-problems:
-    lake exe open_problems pages/open-problems/open-problems.json
+    lake exe open_problems AlphaCentauri --repository FormalizedFormalLogic/AlphaCentauri \
+      --output pages/open-problems/open-problems.json
     yq --output-format=json . references.yml \
       | python3 references.py > pages/open-problems/references.json
 

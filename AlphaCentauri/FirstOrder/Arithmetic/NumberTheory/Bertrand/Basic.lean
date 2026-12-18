@@ -4,7 +4,7 @@ public import Mathlib.NumberTheory.Bertrand
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Embedding
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Sizes
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-!
 # Bertrand's postulate over `𝗜𝚺₀ ∪ 𝝮₁`
 

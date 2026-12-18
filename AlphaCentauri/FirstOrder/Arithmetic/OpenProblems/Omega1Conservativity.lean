@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-!
 # `𝚷ᴬ₁`-conservativity of `𝝮₁` over `𝗜𝚺₀`
 

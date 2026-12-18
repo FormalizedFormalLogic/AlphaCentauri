@@ -4,7 +4,7 @@ public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.Omega1.Nuon
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-! # The pigeonhole schemata `𝗣𝗛𝗣`
 
 The pigeonhole schemata.

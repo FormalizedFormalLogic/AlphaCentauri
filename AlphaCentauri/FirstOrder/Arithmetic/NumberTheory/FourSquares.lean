@@ -30,9 +30,17 @@ lemma rep_def : 𝚺ᴬ₀.DefinablePred (Rep (V := V)) := by
 lemma rep_of_eq (e : n = a * a + b * b + c * c + d * d) : Rep n := by
   have le (x : V) : x ≤ x*x := by simp
   subst n
-  exact ⟨a, (le a).trans ((le_self_add.trans le_self_add).trans le_self_add),
-    b, (le b).trans ((le_add_self.trans le_self_add).trans le_self_add),
-    c, (le c).trans (le_add_self.trans le_self_add), d, (le d).trans le_add_self, rfl⟩
+  use a
+  constructor
+  · exact (le a).trans ((le_self_add.trans le_self_add).trans le_self_add)
+  use b
+  constructor
+  · exact (le b).trans ((le_add_self.trans le_self_add).trans le_self_add)
+  use c
+  constructor
+  · exact (le c).trans (le_add_self.trans le_self_add)
+  use d
+  exact ⟨(le d).trans le_add_self, rfl⟩
 
 noncomputable def gap (x y : V) := x-y+(y-x)
 
@@ -168,7 +176,9 @@ def Side (p x i : V) : Prop :=
 lemma halves (hp : IsPrime p) (odd : 2 < p) (x : V) : x + x < p ∨ p < x + x := by
   apply lt_or_gt_of_ne
   intro h
-  have dv : 2 ∣ p := ⟨x, by rw [two_mul, h]⟩
+  have dv : 2 ∣ p := by
+    use x
+    rw [two_mul, h]
   exact one_lt_two.ne' ((hp.right 2 odd.le dv).resolve_right odd.ne)
 
 lemma Side.lt (h : Side p x i) : i < 2 := by
@@ -185,8 +195,10 @@ lemma Side.unique (h : Side p x i) (k : Side p x j) : i = j := by
 
 lemma side_exists (hp : IsPrime p) (odd : 2 < p) (x : V) : ∃ i, Side p x i := by
   rcases halves hp odd x with l|r
-  · exact ⟨0, .inl ⟨l, rfl⟩⟩
-  · exact ⟨1, .inr ⟨r, rfl⟩⟩
+  · use 0
+    exact .inl ⟨l, rfl⟩
+  · use 1
+    exact .inr ⟨r, rfl⟩
 
 lemma lower_unique (hp : IsPrime p) (lx : x < p) (ly : y < p)
     (sx : x + x < p) (sy : y + y < p) (e : x * x % p = y * y % p) : x = y := by
@@ -225,12 +237,16 @@ lemma choose_sign (hp : IsPrime p) (odd : 2 < p) (ly : y < p) (hy : 0 < y)
   have sqr := reflected_square pos ly.le
   rcases le_one_iff_eq_zero_or_one.mp (lt_two_iff_le_one.mp hi) with rfl|rfl <;>
       rcases halves hp odd y with low|high
-  · exact ⟨y, ly, .inl ⟨low, rfl⟩, rfl⟩
+  · use y
+    exact ⟨ly, .inl ⟨low, rfl⟩, rfl⟩
   · have a : p-y < y := (add_lt_add_iff_right y).mp (e.trans_lt high)
-    exact ⟨p-y, l, .inl ⟨(add_lt_add_right a _).trans_eq e, rfl⟩, sqr⟩
+    use p-y
+    exact ⟨l, .inl ⟨(add_lt_add_right a _).trans_eq e, rfl⟩, sqr⟩
   · have a : y < p-y := (add_lt_add_iff_right y).mp (low.trans_eq e.symm)
-    exact ⟨p-y, l, .inr ⟨e.symm.trans_lt (add_lt_add_right a _), rfl⟩, sqr⟩
-  · exact ⟨y, ly, .inr ⟨high, rfl⟩, rfl⟩
+    use p-y
+    exact ⟨l, .inr ⟨e.symm.trans_lt (add_lt_add_right a _), rfl⟩, sqr⟩
+  · use y
+    exact ⟨ly, .inr ⟨high, rfl⟩, rfl⟩
 
 /-- On the hyperbola, the parameter z = x + y satisfies z² = 2xz + 1. -/
 lemma hyperbola_eq (pos : 0 < p) (h : y * y % p = (x * x + 1) % p) (e : (x + y) % p = z % p) :
@@ -276,7 +292,8 @@ lemma signed_exists (hp : IsPrime p) (odd : 2 < p) (x : V) :
     ∃ s < p, Signed p x s := by
   have pos := zero_lt_one.trans hp.left
   rcases halves hp odd x with l|h
-  · exact ⟨_, mod_lt _ pos, .inl ⟨l, rfl⟩⟩
+  · use x*x%p
+    exact ⟨mod_lt _ pos, .inl ⟨l, rfl⟩⟩
   let r := x*x%p
   use (p-r)%p
   and_intros
@@ -335,10 +352,12 @@ lemma extra_total (hp : IsPrime p) (odd : 2 < p) (bad : Missing p)
       apply mod_eq_zero_iff_dvd.mp
       rw [zero_mul, add_zero, ← f, zero_mul, zero_mod]
     obtain ⟨v, lv, side, e⟩ := choose_sign hp odd ly py hi
-    exact ⟨_, (add_lt_add_right (mod_lt (x+v) pos) _).trans_eq lim.symm,
+    use 4*p+(x+v)%p
+    exact ⟨(add_lt_add_right (mod_lt (x+v) pos) _).trans_eq lim.symm,
       .inr ⟨v, lv, side, e.trans f, rfl⟩⟩
   · obtain ⟨j, sj⟩ := side_exists hp odd x
-    exact ⟨_, (stripe_lt (row4 hi sj.lt) (mod_lt (x*x+1) pos)).trans_le
+    use (i*2+j)*p+(x*x+1)%p
+    exact ⟨(stripe_lt (row4 hi sj.lt) (mod_lt (x*x+1) pos)).trans_le
       (le_self_add.trans_eq lim.symm), .inl ⟨j, sj.lt, sj, h, rfl⟩⟩
 
 lemma extra_unique (hp : IsPrime p) (odd : 2 < p)
@@ -386,14 +405,16 @@ lemma routing_total (hp : IsPrime p) (odd : 2 < p) (bad : Missing p)
     obtain ⟨s, ls, h⟩ := signed_exists hp odd (a%p)
     have r := div_lt_of_lt_mul lt
     have lim : 4*p ≤ 5*p := by rw [show 5*p=4*p+p by grind only]; exact le_self_add
-    exact ⟨_, (stripe_lt r ls).trans_le lim,
+    use (a/p)*p+s
+    exact ⟨(stripe_lt r ls).trans_le lim,
       .inl ⟨a/p, r, a%p, l, s, ls, by rw [mul_comm, div_add_mod], h, rfl⟩⟩
   obtain ⟨b, rfl⟩ := le_iff_exists_add.mp le
   rw [show 6*p=4*p+2*p by grind only] at la
   have lb := (add_lt_add_iff_left _).mp la
   have r := div_lt_of_lt_mul lb
   obtain ⟨z, lz, h⟩ := extra_total hp odd bad r (b%p)
-  exact ⟨z, lz, .inr ⟨b/p, r, b%p, mod_lt b pos, by rw [mul_comm (b/p), div_add_mod], h⟩⟩
+  use z
+  exact ⟨lz, .inr ⟨b/p, r, b%p, mod_lt b pos, by rw [mul_comm (b/p), div_add_mod], h⟩⟩
 
 lemma routing_disjoint (hp : IsPrime p) (odd : 2 < p) (bad : Missing p)
     (f : Routing p a z) (g : Routing p b z) : a = b := by
@@ -439,7 +460,9 @@ lemma Window.add (h : Window m i a r) (g : Window m j b s) :
       exact ⟨.inr both.left, .inr both.right⟩
   obtain ⟨u, eu⟩ := h.right ends.left
   obtain ⟨v, ev⟩ := g.right ends.right
-  exact ⟨u+v, by rw [eu, ev, mul_add]; ac_rfl⟩
+  use u+v
+  rw [eu, ev, mul_add]
+  ac_rfl
 
 lemma square_bound (l : r + r ≤ m) : 4 * (r * r) ≤ m * m := by
   rw [show 4*(r*r)=(r+r)^2 by rw [sq]; grind only, ← sq]
@@ -451,7 +474,9 @@ lemma window_down (l : r + r ≤ m) (e : a = m * x + r) : Window m 1 (a * a) (r 
   apply And.intro (square_bound l)
   rintro (z|full)
   · have zr := (mul_eq_zero.mp z).elim id id
-    exact ⟨x*x, by rw [e, zr]; grind only⟩
+    use x*x
+    rw [e, zr]
+    grind only
   have eq : r+r=m := le_antisymm l (le_of_not_gt fun lt ↦
     (sq_lt_sq.mpr lt).ne (by rw [sq, sq, ← full]; grind only))
   use x*x+x
@@ -479,7 +504,8 @@ lemma nearest (pos : 0 < m) (a : V) :
   · have g : gap a (m*(a/m)) = r := by
       rw [gap_of_ge (mul_div_le_pos a pos)]
       exact (mod_def a m).symm
-    exact ⟨a/m, r, g.symm, l, cong, window_down l de⟩
+    use a/m, r
+    exact ⟨g.symm, l, cong, window_down l de⟩
   · have f := sub_add_self_of_le lt.le
     have lp : m-r < r := (add_lt_add_iff_right r).mp (f.trans_lt l)
     have sm : m-r+(m-r) < m := (add_lt_add_right lp _).trans_eq f
@@ -490,7 +516,8 @@ lemma nearest (pos : 0 < m) (a : V) :
       calc
         _ = m*(a/m)+(m-r+r) := by rw [f]
         _ = _ := by rw [← add_assoc, add_comm (m*(a/m)), add_assoc, ← de]
-    exact ⟨a/m+1, m-r, g.symm, sm.le, (reflected_square pos lt.le).trans cong,
+    use a/m+1, m-r
+    exact ⟨g.symm, sm.le, (reflected_square pos lt.le).trans cong,
       window_up (pos_sub_iff_lt.mpr lt) sm⟩
 
 /-! ## Descent -/
@@ -529,7 +556,8 @@ lemma rounded_product (hm : 0 < m) (rep : Rep (m * p)) :
   rw [← eq, ← er, ← eu, ← ev, ← et] at bal
   obtain ⟨n, rn, h⟩ := shifted_euler a b c d x y z w p
   rw [← eq] at h
-  exact ⟨n, _, rn, scale_balance h bal, limit⟩
+  use n, r*r + u*u + v*v + t*t
+  exact ⟨rn, scale_balance h bal, limit⟩
 
 lemma window_strict (hp : IsPrime p) (lo : 1 < m) (hi : m < p)
     (win : Window m 4 (m * p) s) : 0 < s ∧ s < m * m := by
@@ -537,7 +565,9 @@ lemma window_strict (hp : IsPrime p) (lo : 1 < m) (hi : m < p)
   have bad (d : m*m ∣ m*p) : False := by
     obtain ⟨u, h⟩ := d
     rw [mul_assoc] at h
-    have dv : m ∣ p := ⟨u, mul_left_cancel₀ pos.ne' h⟩
+    have dv : m ∣ p := by
+      use u
+      exact mul_left_cancel₀ pos.ne' h
     exact lo.ne' ((hp.right m hi.le dv).resolve_right hi.ne)
   constructor
   · apply pos_of_ne_zero
@@ -653,13 +683,12 @@ namespace FFL.FirstOrder.Arithmetic
 open FourSquares
 
 /-- Every number is a sum of four squares in `𝗜𝚺₀`. -/
-theorem four_squares_isigma0 :
-    𝗜𝚺₀ ⊢ “∀ n, ∃ a, ∃ b, ∃ c, ∃ d, n = a*a + b*b + c*c + d*d” := by
+theorem four_squares_isigma0 : 𝗜𝚺₀ ⊢ “∀ n, ∃ a b c d, n = a*a + b*b + c*c + d*d” := by
   apply Arithmetic.complete.{0}
   intro V _ _
-  have h (n : V) : ∃ a b c d : V, n = a*a + b*b + c*c + d*d := by
-    obtain ⟨a, _, b, _, c, _, d, _, e⟩ := all_rep n
-    exact ⟨a, b, c, d, e⟩
-  simpa [models_iff] using h
+  suffices ∀ n : V, ∃ a b c d, n = a*a + b*b + c*c + d*d by simpa [models_iff] using this
+  intro n
+  obtain ⟨a, _, b, _, c, _, d, _, e⟩ := all_rep n
+  use a, b, c, d
 
 end FFL.FirstOrder.Arithmetic

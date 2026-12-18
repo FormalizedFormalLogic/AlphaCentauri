@@ -12,7 +12,8 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V]
+    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 /-! ## Energy -/
 
@@ -25,7 +26,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 
 variable {m : V} {u : V → V → V → V} {v : V → V → V}
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lift_pair_rows (du : Graph₂ v) :
     Graph₃ (fun t j y ↦ v ⟪t,j⟫ y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -48,7 +49,7 @@ def GridFamily (v : V → V → V) (m n N b D W : V) (u : V → V → V → V) :
     MeanTree n N (b*D) (fun y ↦ W*D*v t y) (u t) ∧ SuffixOnly n N (u t) ∧
     ∀ j ≤ n, ∀ y < N, u t j y ≤ W*D*b
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma reindex_rows (du : Graph₃ u) (b t : V) :
     Graph₃ (fun i j y ↦ u (i+b*t) j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -58,7 +59,7 @@ lemma reindex_rows (du : Graph₃ u) (b t : V) :
 
 /-- The parameter in the high bits may have a different width from the vertex. -/
 def TestSupply (n N R D W : V) : Prop :=
-  ∀ P : V → V → Prop, level.DefinableRel P → ∃ u, FamilyTree P n N R D W u
+  ∀ P : V → V → Prop, 𝚺ᴿ₀.DefinableRel P → ∃ u, FamilyTree P n N R D W u
 
 lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
     (room : b * m ≤ R) (dv : Graph₂ v)
@@ -171,7 +172,7 @@ noncomputable def minusGram (k : V) (P Q : V → V → V) (z y : V) :=
 
 noncomputable def vectorSum (k : V) (P : V → V → V) (y : V) := total k (fun i ↦ P i y)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma gram_graphs (dp : Graph₂ P) (dq : Graph₂ Q) (k : V) :
     Graph₂ (plusGram k P Q) ∧ Graph₂ (minusGram k P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -182,7 +183,7 @@ lemma gram_graphs (dp : Graph₂ P) (dq : Graph₂ Q) (k : V) :
   unfold plusGram minusGram
   constructor <;> definability
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma packed_product_column (df : Graph₁ f)
     (dg : Graph₁ g) (k : V) :
     Graph₁ (fun z ↦ f (z%k)*g (z/k)) := by
@@ -234,7 +235,7 @@ lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated
   · simpa only [plusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using a
   · simpa only [minusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using w
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
     (df : Graph₁ f) (sel : ∀ i < k, f i < m) :
     GridFamily (fun i y ↦ P (f i) y) k n N b D W (fun i j y ↦ U (f i) j y) := by
@@ -285,7 +286,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma gram_bound (hp : ∀ i < k, ∀ y < N, P i y ≤ b)
     (hq : ∀ i < k, ∀ y < N, Q i y ≤ b) {z : V} (hz : z < k * k) (hy : y < N) :
     plusGram k P Q z y ≤ b*b+b*b ∧ minusGram k P Q z y ≤ b*b+b*b := by
@@ -340,7 +341,7 @@ def BitComplement (n N j y z : V) : Prop :=
 
 lemma complement_exists (hn : Exponential n N) (j y : V) : ∃! z, BitComplement n N j y z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinablePred (fun i ↦ (digit i y = 1) ↔ i ≠ j) := by definability
+  have d : 𝚺ᴿ₀.DefinablePred (fun i ↦ (digit i y = 1) ↔ i ≠ j) := by definability
   exact bit_comprehension (P := fun i ↦ (digit i y = 1) ↔ i ≠ j) hn
 
 noncomputable def flipAt (hn : Exponential n N) (j y : V) :=
@@ -351,7 +352,7 @@ lemma flipAt_spec (hn : Exponential n N) (j y : V) : BitComplement n N j y (flip
 
 lemma flipAt_defined (hn : Exponential n N) : Graph₂ (flipAt hn) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel₃ (fun z j y ↦ BitComplement n N j y z) := by
+  have d : 𝚺ᴿ₀.DefinableRel₃ (fun z j y ↦ BitComplement n N j y z) := by
     unfold BitComplement
     definability
   exact ⟨⟨&N,fun v ↦ (flipAt_spec hn (v 0) (v 1)).1.le⟩,
@@ -399,7 +400,7 @@ section
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma tree_height_short (hn : Exponential n N) : Brief (n+1) := by
   apply brief_of_bound (X := 2*N) (d := 1)
   rw [pow_one,hn.succ.log_eq_of_exp]
@@ -601,7 +602,7 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let T := fun z y ↦ Classical.choose! (family_image hn z y)
   have spec (z y x : V) : x = T z y ↔ FamilyImage l N z y x := Classical.choose!_eq_iff_right _
-  have dg : level.DefinableRel₃ (fun x z y ↦ FamilyImage l N z y x) := by
+  have dg : 𝚺ᴿ₀.DefinableRel₃ (fun x z y ↦ FamilyImage l N z y x) := by
     unfold FamilyImage ChangePrefix ShiftControl axis across distance lane
     definability
   use T
@@ -610,7 +611,7 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
 
 noncomputable def moved (l : V) (T r : V → V → V) (z y : V) := r (sourceAxis l z) (T z y)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ShiftFamily.moved_def (h : ShiftFamily l N T) (dr : Graph₂ r) :
     Graph₂ (moved l T r) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -686,7 +687,7 @@ variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
 lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
-    (stable : StableControls n N M) (dM : level.DefinableRel M)
+    (stable : StableControls n N M) (dM : 𝚺ᴿ₀.DefinableRel M)
     (df : Graph₁ f) (small : ∀ y < N, f y ≤ b)
     {U : V → V} (act : BlockShear n N M U) :
     ∃ r s, MeanTree n N (b*D) (fun y ↦ W*D*f y) r ∧
@@ -738,14 +739,14 @@ lemma SuffixOnly.add (h : SuffixOnly n N r) (k : SuffixOnly n N s) :
     SuffixOnly n N (fun j y ↦ r j y+s j y) :=
   fun i hi y hy z hz e ↦ congrArg₂ (·+·) (h i hi y hy z hz e) (k i hi y hy z hz e)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.add {p q : V → V} (h : Compared n N E a f g) (k : Compared n N F b p q) :
     Compared n N (E+F) (a+b) (fun y ↦ f y+p y) (fun y ↦ g y+q y) := by
   obtain ⟨_,_,u,v,i,j,e⟩ := h
   obtain ⟨_,_,w,t,l,r,d⟩ := k
   exact ⟨_,_,u.add w,v.add t,i.add l,j.add r,apart_add e d⟩
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.congr {p q : V → V} (h : Compared n N E a f g)
     (left : ∀ y < N, f y = p y) (right : ∀ y < N, g y = q y) : Compared n N E a p q := by
   obtain ⟨r,s,u,v,i,j,e⟩ := h
@@ -777,12 +778,12 @@ lemma two_total (l : Brief (2 : V)) (df : Graph₁ f) :
 noncomputable def shearCode (b j : V) := b+2*j
 noncomputable def shiftCode (b j i : V) := b+2*(j+2*i)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_lane (hb : b < 2) (j i : V) : lane (shiftCode b j i) = b := low_pack hb _
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_source (hb : b < 2) (hj : j < 2) (i : V) : sourceIndex (shiftCode b j i) = i := by
   rw [sourceIndex,shiftCode,high_pack hb,high_pack hj]
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_distance (hb : b < 2) (hj : j < 2) (i : V) :
     distance (shiftCode b j i) = 1+j := by
   rw [distance,shiftCode,high_pack hb,low_pack hj]
@@ -833,13 +834,13 @@ lemma lane_bound (h : Brief (l - 2)) (dr : Graph₂ r) (hb : b < 2)
   have d : Graph₁ (fun i ↦ r (axis (2*l) b i) y) := by unfold axis; definability
   exact (h.tot d).bound (fun i hi ↦ cap _ (axis_lt hb (hi.trans_le (sub_le_self _ _))) y hy)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ShiftFamily.at_code (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) (i : V) :
     BlockShear (2*l) N (ShiftControl l b (1-b) (1+j)) (T (shiftCode b j i)) := by
   have e := h.shear (shiftCode b j i)
   rwa [across,low_lane hb,low_distance hb hj] at e
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ShiftFamily.at_move (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) :
     BlockShear (2*l) N (ShiftControl l b (1-b) (1+j)) (T (shearCode b j)) := by
   simpa only [shiftCode,mul_zero,add_zero,shearCode] using h.at_code hb hj 0
@@ -867,7 +868,7 @@ variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma interior_size (hn : Exponential (2 * l) N) (hl : 2 ≤ l) :
     Brief (2 : V) ∧ Brief (l-2) := by
   have x := (tree_height_short hn).mono (le_self_add : 2*l ≤ 2*l+1)
@@ -932,7 +933,7 @@ variable {P Q : V → V → V}
 noncomputable def plusSquare (P Q : V → V → V) (i y : V) := P i y*P i y + Q i y*Q i y
 noncomputable def minusSquare (P Q : V → V → V) (i y : V) := P i y*Q i y + Q i y*P i y
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma square_graphs (dp : Graph₂ P) (dq : Graph₂ Q) :
     Graph₂ (plusSquare P Q) ∧ Graph₂ (minusSquare P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -996,7 +997,7 @@ variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 omit [Oracle V] in
 lemma apart_reverse {a x y : V} (h : ¬ Apart a x y) : ¬ Apart a y x :=
   fun e ↦ h (Or.symm e)
@@ -1243,18 +1244,18 @@ def MeanLessEq (n N w c : V) (p q : V → V) : Prop :=
 
 noncomputable def fee (n E a : V) := a+n*(E+E)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.mean_le (d : Compared n N E a (fun y ↦ w * p y) (fun y ↦ w * q y)) :
     MeanLessEq n N w (fee n E a) p q := by
   obtain ⟨_,_,u,v,_,_,e⟩ := d
   exact ⟨_,_,_,_,_,_,u,v,fun y _ ↦ (add_comm _ _).le,le_of_not_gt fun h ↦ e (.inl h),rfl⟩
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.reverse (d : Compared n N E a f g) : Compared n N E a g f := by
   obtain ⟨_,_,u,v,l,r,e⟩ := d
   exact ⟨_,_,v,u,r,l,apart_reverse e⟩
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.add (d : MeanLessEq n N w a p q) (e : MeanLessEq n N w b h k) :
     MeanLessEq n N w (a+b) (fun y ↦ p y+h y) (fun y ↦ q y+k y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
@@ -1266,7 +1267,7 @@ lemma MeanLessEq.add (d : MeanLessEq n N w a p q) (e : MeanLessEq n N w b h k) :
   · exact (add_le_add r r').trans_eq (by ac_rfl)
   · grind
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.scale (d : MeanLessEq n N w a p q) (t : V) :
     MeanLessEq n N w (t*a) (fun y ↦ t*p y) (fun y ↦ t*q y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
@@ -1278,7 +1279,7 @@ lemma MeanLessEq.scale (d : MeanLessEq n N w a p q) (t : V) :
     exact Arithmetic.mul_le_mul_left r
   · grind
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.weaken (d : MeanLessEq n N w a p q)
     (e : ∀ y < N, h y + q y ≤ k y + p y) : MeanLessEq n N w a h k := by
   obtain ⟨_,_,f,g,_,_,u,v,l,r,t⟩ := d
@@ -1367,7 +1368,7 @@ def MoveCost (n N w a b : V) (T : V → V) : Prop :=
 
 lemma shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
-    (stable : StableControls n N M) (dM : level.DefinableRel M)
+    (stable : StableControls n N M) (dM : 𝚺ᴿ₀.DefinableRel M)
     (act : BlockShear n N M T) :
     MoveCost n N (W*D) (fee n (b*D) (n*(n*(b*D+b*D)))) b T := by
   intro p dp hp
@@ -1426,7 +1427,7 @@ structure PayData (N b c : V) (f p q : V → V) : Prop where
   hp : ∀ y < N, p y ≤ b
   hq : ∀ y < N, q y ≤ b
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pay_bounds (ht : t ≤ b) (hc : c ≤ b) (hu : u ≤ b) (hv : v ≤ b) :
     plusPay t c u v ≤ payBound b ∧ minusPay t c u v ≤ payBound b := by
   unfold plusPay minusPay plusDot minusDot plusNorm minusNorm payBound
@@ -1441,7 +1442,7 @@ lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a + y = b + x) : a ≤ b :=
   apply (add_le_add_iff_right x).mp
   exact (add_le_add_right h _).trans_eq e
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
     MeanLessEq n N w (a+a)
       (fun y ↦ plusPay (f y) c (p y) (q y) + minusPay (f (T y)) c (p (T y)) (q (T y)))
@@ -1466,7 +1467,7 @@ lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound
   intro y _
   exact le_of_eq (by ac_rfl)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
     MeanLessEq n N w (a+a)
       (fun y ↦ plusPay (f y) c (p y) (q y) + (8*minusDot (f y) c (p (T y)) (q (T y)) +
@@ -1478,7 +1479,7 @@ lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b)
   apply le_of_balance (shear_square (f y) c (f (T y)) (p (T y)) (q (T y)))
   ac_rfl
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma PayData.flip (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T)
     (odd : ∀ y < N, p (T y) = q y ∧ q (T y) = p y) :
     MeanLessEq n N w (a+a)
@@ -1514,7 +1515,7 @@ omit [Oracle V] in
 lemma four_code {i : V} (hi : i < 2) (hj : j < 2) : shearCode i j < 4 :=
   (pack_lt hi hj).trans_eq (by grind)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma quad_mean (d : ∀ i < 4, MeanLessEq n N w a (P i) (Q i)) :
     MeanLessEq n N w (4*a) (fun y ↦ fourSum fun i ↦ P i y) (fun y ↦ fourSum fun i ↦ Q i y) := by
   rw [show 4*a = (a+a)+(a+a) by grind]
@@ -1550,7 +1551,7 @@ noncomputable def minusLanes (l : V) (P Q : V → V → V) (y : V) :=
 noncomputable def pull (l : V) (T P : V → V → V) (y : V) :=
   fourSum (fun i ↦ laneSum l P (lane i) (T i y))
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lane_quad (g : V → V) : fourSum (fun i ↦ g (lane i)) = 2*(g 0+g 1) := by
   unfold fourSum shearCode lane
   dsimp only
@@ -1602,7 +1603,7 @@ lemma four_neg (x c : V) (p q : V → V) :
   unfold minusDot
   rw [four_add,four_scale,four_scale]
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lane_plusPay (l x c : V) (P Q : V → V → V) (y : V) :
     fourSum (fun i ↦ plusPay x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
     16*plusDot x c (interior l P y) (interior l Q y) + 2*minusLanes l P Q y := by
@@ -1610,7 +1611,7 @@ lemma lane_plusPay (l x c : V) (P Q : V → V → V) (y : V) :
   unfold plusPay plusDot interior minusLanes
   grind
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lane_minusPay (l x c : V) (P Q : V → V → V) (y : V) :
     fourSum (fun i ↦ minusPay x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
     16*minusDot x c (interior l P y) (interior l Q y) + 2*plusLanes l P Q y := by
@@ -1631,7 +1632,7 @@ lemma plus_quad (hl : Brief (2 : V)) (dp : Graph₂ P)
     unfold minusNorm minusSquare
     grind
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma four_shears
     (data : ∀ i < 4, PayData N B c f (laneSum l P (lane i)) (laneSum l Q (lane i)))
     (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i)) :
@@ -1814,12 +1815,12 @@ lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamil
       (sibling_graph h.power h.graph) hy, mul_add (W*D) (minusNorm _ _)]
     rfl
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma NormIdentity.upper (d : NormIdentity n N E a w f g p q) :
     MeanLessEq n N w (fee n E a) (fun y ↦ plusNorm (f y) (g y)+q y)
       (fun y ↦ minusNorm (f y) (g y)+p y) := Compared.mean_le d
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma NormIdentity.lower (d : NormIdentity n N E a w f g p q) :
     MeanLessEq n N w (fee n E a) (fun y ↦ minusNorm (f y) (g y)+p y)
       (fun y ↦ plusNorm (f y) (g y)+q y) := Compared.mean_le (Compared.reverse d)
@@ -1920,7 +1921,7 @@ variable {l B : V} {P Q T : V → V → V}
 
 noncomputable def residual (B E : V) := E*(4*B+10*E)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma positive_residual (x c z d B E : V) (hx : x ≤ B) (hd : d ≤ E) :
     4*plusDot x c (z+d) z + 10*plusNorm (z+d) z ≤
     4*minusDot x c (z+d) z + 10*minusNorm (z+d) z + residual B E := by
@@ -1931,7 +1932,7 @@ lemma positive_residual (x c z d B E : V) (hx : x ≤ B) (hd : d ≤ E) :
   unfold plusDot minusDot plusNorm minusNorm residual
   grind only
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma signed_residual {x : V} (hx : x ≤ B) (hc : c ≤ B) (near : ¬ Apart E u v) :
     4*plusDot x c u v + 10*plusNorm u v ≤
     4*minusDot x c u v + 10*minusNorm u v + residual B E := by
@@ -1949,7 +1950,7 @@ lemma signed_residual {x : V} (hx : x ≤ B) (hc : c ≤ B) (near : ¬ Apart E u
     unfold plusDot minusDot plusNorm minusNorm
     grind only
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
     (near : ¬ Apart E (u+c) (v+x)) :
     2*plusNorm x c + (16*minusDot x c u v + 4*plusNorm x c + 10*plusNorm u v) ≤
@@ -1958,7 +1959,7 @@ lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
   unfold plusDot minusDot plusNorm minusNorm
   grind only
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.allowance {p' q' : V → V} (d : MeanLessEq n N w a p q) (e : V)
     (close : ∀ y < N, p' y + q y ≤ q' y + p y + e) :
     MeanLessEq n N w (a+w*e) p' q' := by
@@ -1995,7 +1996,7 @@ lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l 
   apply le_of_balance (telescope_residual (h.hf y hy) h.hc (near y hy))
   ac_rfl
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma payBound_short (t : Brief (2 : V)) (s : Brief B) : Brief (payBound B) := by
   have two : Brief (B*B+B*B) := by rw [← two_mul]; exact t.mul (s.mul s)
   have m : (8 : V)+1 ≤ 2*2*(2*2) := by
@@ -2006,7 +2007,7 @@ lemma payBound_short (t : Brief (2 : V)) (s : Brief B) : Brief (payBound B) := b
   rw [show 8*(B*B+B*B)+(B*B+B*B) = (8+1)*(B*B+B*B) by grind]
   exact (((t.mul t).mul (t.mul t)).mono m).mul two
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma test_room {m : V} (hm : m ≤ 2 * n) :
     (b*b+b*b)*(m*m) ≤ payBound (n*b) := by
   have lt : (b*b+b*b)*(m*m) ≤ (b*b+b*b)*(2*n*(2*n)) :=
@@ -2022,7 +2023,7 @@ lemma motion_size (hl : 2 ≤ l) :
   exact ⟨hl.trans t,(sub_le_self l 2).trans t,
     Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_left (sub_le_self l 2))⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pay_space (hl : 2 ≤ l) (space : payBound (2 * l * b) * (2 * l + 1) ≤ R) :
     payBound (2*l*b) ≤ R ∧ (l-2)*(b*b+b*b)*(2*l+1) ≤ R := by
   have t := (motion_size hl).2.1
@@ -2037,7 +2038,7 @@ lemma pay_space (hl : 2 ≤ l) (space : payBound (2 * l * b) * (2 * l + 1) ≤ R
   rw [mul_add,mul_one] at space
   exact le_add_self.trans space
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanTree.motion_frame (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly (2 * l) N P)
     (hn : Exponential (2 * l) N) (hl : 2 ≤ l) (fam : TestSupply (2 * l) N R D W)
     (small : Brief b) (cap : ∀ i ≤ 2 * l, ∀ y < N, P i y ≤ b)
@@ -2067,7 +2068,7 @@ section WideSupply
 
 variable {n N R D W X K a b : V}
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
@@ -2136,7 +2137,7 @@ lemma gap_polynomial_bound (hl : 2 ≤ l) :
   have t := gap_polynomial (l-2) b D
   rwa [sub_add_self_of_le hl] at t
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     a*residual (n*b) (n*(2*E)) ≤ 48*n^4*b^2 := by
   have he : E ≤ b ∨ a = 0 := by
@@ -2161,7 +2162,7 @@ lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
   · rw [e,zero_mul]
     exact Arithmetic.zero_le _
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma spectral_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*spectralError l b D W E ≤ 560*(2*l)^4*b^2*(W*D) := by
   have p := times_le prec (gap_polynomial_bound (b := b) (D := D) hl)

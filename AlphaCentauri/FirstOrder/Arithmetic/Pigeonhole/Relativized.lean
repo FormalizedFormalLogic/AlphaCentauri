@@ -6,7 +6,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
 /-! # Weak pigeonhole principle over `𝗜𝚺₀`
 
 The weak pigeonhole principle for definable functions and relations, proved through an expansion
-of the language by a relation symbol.
+of `ℒₒᵣ` by a relation symbol.
 -/
 
 @[expose] public section
@@ -18,16 +18,16 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 namespace Relativized
 
 /-- The weak pigeonhole inequality `(log X) ^ a * m ≤ ((log X) ^ a + 1) * b` for a relation symbol
-`atom` that is total on `m` and injective, as a sentence of the expanded language. -/
-def quantitative (a : ℕ) : Sentence language := .univCl
-  “∀ m, ∀ b, ∀ X, ∀ H, 1 < X → !(Semiformula.lMap embed logDef.val) H X →
+`atom` that is total on `m` and injective, as a sentence of the expanded `ℒₒᵣ(R)`. -/
+def quantitative (a : ℕ) : Sentence ℒₒᵣ(R) := .univCl
+  “∀ m, ∀ b, ∀ X, ∀ H, 1 < X → !logDef.valᴿ H X →
     (∀ x < m, ∃ y < b, !atom x y) →
     (∀ x < m, ∀ z < m, ∀ y < b, !atom x y → !atom z y → x = z) →
-    !((powerTerm a).lMap embed) H * m < (!((powerTerm a).lMap embed) H + 1) * b + 1”
+    !((powerTerm a)ᴿ) H * m < (!((powerTerm a)ᴿ) H + 1) * b + 1”
 
 /-- A relation symbol `atom` that is total from `b + b` to `b` has a collision, as a sentence of the
-expanded language. -/
-def doubling : Sentence language :=
+expanded ℒₒᵣ(R). -/
+def doubling : Sentence ℒₒᵣ(R) :=
   “∀ b, 0 < b → (∀ x < b+b, ∃ y < b, !atom x y) →
     ∃ x < b+b, ∃ z < b+b, ∃ y < b, !atom x y ∧ !atom z y ∧ x ≠ z”
 
@@ -41,22 +41,23 @@ def Collision (m b : V) : Prop :=
   ∃ x < m, ∃ z < m, ∃ y < b, rel x y ∧ rel z y ∧ x ≠ z
 
 lemma models_quantitative [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (a : ℕ) :
-    V↓[language] ⊧ quantitative a ↔ ∀ m b X : V, 1 < X → Total m b → ¬Collision m b →
+    V↓[ℒₒᵣ(R)] ⊧ quantitative a ↔ ∀ m b X : V, 1 < X → Total m b → ¬Collision m b →
       (log X)^a*m ≤ ((log X)^a+1)*b := by
   simp [models_iff, Semiformula.eval_univCl, quantitative, Total, Collision,
     Semiformula.eval_substs, Semiterm.val_substs, eval_embed, val_embed, val_powerTerm,
     Matrix.comp_vecCons'', ← le_iff_lt_succ]
 
 lemma quantitative_iff (a : ℕ) :
-    theory ⊢ quantitative a ↔ ∀ (V : Type) [ORingStructure V] [Oracle V]
-      [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme],
+    𝗜𝚫₀(R) ⊢ quantitative a ↔ ∀ (V : Type) [ORingStructure V] [Oracle V]
+      [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction],
       ∀ m b X : V, 1 < X → Total m b → ¬Collision m b →
         (log X)^a*m ≤ ((log X)^a+1)*b := by
   simp only [provable_iff, models_quantitative]
 
 end Doubling
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V]
+    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 variable {N l L b i j z y x u v a d k m n S K J r R : V}
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
 variable {f g : V → V} {A C : V → Prop}
@@ -140,7 +141,7 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
     high.trans (le_self_add.trans step), top.trans (l.trans (le_self_add.trans step)),
     (add_le_add_left lr _).trans step⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (len : log m + 1 ≤ q) :
     ∃ J R, J ≤ q ∧ Exponential (2*u*J) R ∧ m ≤ R ∧ R ≤ m*q := by
@@ -154,21 +155,21 @@ lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     ((hr.lt_iff_log_lt hm).mpr (lt_mul_div _ (mul_pos zero_lt_two pw.pos))).le,
     Arithmetic.mul_le_mul_right (l.trans (binaryLevel_spec hm).left)⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma radix_small (big : 65536 ≤ q) (a : ℕ) (ha : a ≤ 65536) : (a : V) ≤ q :=
   (Nat.cast_le.mpr ha).trans (by simpa only [Nat.cast_ofNat] using big)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma fee_plus {a : ℕ} (two : 2 ≤ q) (hx : x ≤ q ^ a) (hy : y ≤ q ^ a) : x+y ≤ q^(a+1) := by
   rw [pow_succ, mul_comm]
   exact (add_le_add hx hy).trans (by rw [← two_mul]; exact Arithmetic.mul_le_mul_right two)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma fee_times {a b : ℕ} (hx : x ≤ q ^ a) (hy : y ≤ q ^ b) : x * y ≤ q ^ (a + b) := by
   rw [pow_add]
   exact times_le hx hy
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma radix_height (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
     12+2*(256*(64*(2*u)))+10 ≤ q^2 := by
   have one : 1 ≤ q := by simpa using radix_small big 1 (by decide)
@@ -180,7 +181,7 @@ lemma radix_height (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
     _ = 32790*q := by grind only
     _ ≤ q^2 := by rw [sq]; exact Arithmetic.mul_le_mul_right c
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma radix_loss (big : 65536 ≤ q) (height : h ≤ q ^ 2) : densityLoss q h ≤ q ^ 8 := by
   have two : 2 ≤ q := by simpa using radix_small big 2 (by decide)
   have one := one_lt_two.le.trans two
@@ -195,7 +196,7 @@ lemma radix_loss (big : 65536 ≤ q) (height : h ≤ q ^ 2) : densityLoss q h �
   have d := fee_plus two (a.trans (pow_le_pow_right₀ one (by decide : 4+1 ≤ 6))) (fee_times qq c)
   exact fee_plus two d (next 7 (by decide))
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma radix_depth (big : 65536 ≤ q) (len : J ≤ q) : 2*J+2 ≤ q^2 := by
   have four : 4 ≤ q := by simpa using radix_small big 4 (by decide)
   have one : 1 ≤ q := by simpa using radix_small big 1 (by decide)
@@ -205,7 +206,7 @@ lemma radix_depth (big : 65536 ≤ q) (len : J ≤ q) : 2*J+2 ≤ q^2 := by
     _ = 4*q := by grind only
     _ ≤ q^2 := by rw [sq]; exact Arithmetic.mul_le_mul_right four
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma radix_budget (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
     DensityBudget (q^64) (12+2*(256*(64*(2*u)))+10) q (q^12) (q^20) := by
   have two : 2 ≤ q^1 := by simpa using radix_small big 2 (by decide)
@@ -223,7 +224,7 @@ lemma radix_budget (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
       (radix_loss big (radix_height big hq))).trans
       (pow_le_pow_right₀ one (by decide : 1+20+8 ≤ 64))
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (short : Brief q) (big : 65536 ≤ q) (len : J ≤ q) (hr : Exponential (2 * u * J) R) :
     PigeonScale (q^12*R) (u*12+u*J) u J (64*(2*u)) (R^65536) q (q^64) (q^12) (q^20) := by
@@ -274,7 +275,7 @@ lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
     exact (fee_times (fee_plus two (one.trans e) e) (le_refl (q^20))).trans
       (pow_le_pow_right₀ one (by decide : 1+1+20 ≤ 64))
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma compression_precision (less : p ≤ m) (rate : r + 1 ≤ k) (cost : k * m ≤ k * p + m) :
     r*m ≤ (r+1)*p := by
   let z := k-(r+1)
@@ -283,7 +284,7 @@ lemma compression_precision (less : p ≤ m) (rate : r + 1 ≤ k) (cost : k * m 
   have h : z*p ≤ z*m := Arithmetic.mul_le_mul_left less
   exact le_of_balance (add_le_add cost h) (by grind only)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma compression_error (big : 65536 ≤ q) (len : J ≤ q) (cap : y ≤ m * q) :
     q^12*y*(2*J+2) ≤ q^15*m := calc
   _ ≤ q^12*(m*q)*q^2 := times_le (Arithmetic.mul_le_mul_left cap) (radix_depth big len)
@@ -313,20 +314,20 @@ section Relational
 
 variable {R : V → V → Prop}
 
-lemma exists_boundedWitnessFunction (dR : level.DefinableRel R) (p : V) :
+lemma exists_boundedWitnessFunction (dR : 𝚺ᴿ₀.DefinableRel R) (p : V) :
     ∃ f : V → V, Graph₁ f ∧
       ∀ x, (∃ y < p, R x y) → f x < p ∧ R x (f x) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let S := fun x y ↦ (y < p ∧ R x y) ∨ y = p
-  have ds : level.DefinableRel S := by unfold S; definability
+  have ds : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
   have ex (x : V) : ∃ y, S x y ∧ ∀ z < y, ¬S x z :=
-    Relativized.least_number (show level.DefinablePred (S x) by definability) (x := p)
+    Relativized.least_number (show 𝚺ᴿ₀.DefinablePred (S x) by definability) (x := p)
       (.inr rfl)
   choose f hf using ex
   have least (x y : V) (hy : S x y) : f x ≤ y := le_of_not_gt fun h ↦ (hf x).right y h hy
   have bd : Bounded₁ f := ⟨&p, fun w ↦ least _ p (.inr rfl)⟩
-  have df : level.DefinableFunction₁ f := by
-    have d : level.DefinableRel (fun y x ↦ S x y ∧ ∀ z < y, ¬S x z) := by definability
+  have df : 𝚺ᴿ₀.DefinableFunction₁ f := by
+    have d : 𝚺ᴿ₀.DefinableRel (fun y x ↦ S x y ∧ ∀ z < y, ¬S x z) := by definability
     apply d.of_iff
     intro w
     symm
@@ -344,8 +345,8 @@ lemma exists_boundedWitnessFunction (dR : level.DefinableRel R) (p : V) :
 
 end Relational
 
-/-- `theory` proves `quantitative a`. -/
-theorem quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
+/-- `𝗜𝚫₀(R)` proves `quantitative a`. -/
+theorem quantitative_provable (a : ℕ) : 𝗜𝚫₀(R) ⊢ quantitative a := by
   apply (quantitative_iff a).mpr
   intro M _ _ _ _ m b X _ total no
   obtain ⟨f, df, hf⟩ := exists_boundedWitnessFunction query_defined b
@@ -360,9 +361,9 @@ theorem quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
     intro ne
     exact no ⟨x, hx, z, hz, f x, (hit x hx).left, (hit x hx).right, eq ▸ (hit z hz).right, ne⟩
 
-/-- `theory` proves `doubling`.
+/-- `𝗜𝚫₀(R)` proves `doubling`.
 - [PWW88, Theorem 1] -/
-theorem doubling_provable : theory ⊢ doubling := by
+theorem doubling_provable : 𝗜𝚫₀(R) ⊢ doubling := by
   apply (provable_iff _).mpr
   intro M _ _ _ _
   have h := (quantitative_iff 1).mp (quantitative_provable 1) M

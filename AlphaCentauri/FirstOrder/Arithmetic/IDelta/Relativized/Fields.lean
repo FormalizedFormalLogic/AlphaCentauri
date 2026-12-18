@@ -14,11 +14,12 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V]
+    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 section
 @[elab_as_elim]
-lemma order_induction {P : V → Prop} (d : level.DefinablePred P)
+lemma order_induction {P : V → Prop} (d : 𝚺ᴿ₀.DefinablePred P)
     (ind : ∀ a, (∀ b < a, P b) → P a) : ∀ a, P a := by
   intro a
   by_contra h
@@ -26,7 +27,7 @@ lemma order_induction {P : V → Prop} (d : level.DefinablePred P)
     (P := fun i ↦ ¬P i) (FunctionGraph.neg d) h
   exact hb (ind b (fun j hj ↦ Classical.byContradiction (least j hj)))
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 private lemma equal_digit {i j x y : V} (h : digit i x = 1 ↔ digit j y = 1) :
     digit i x = digit j y := by
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i x) with l | l <;>
@@ -41,12 +42,12 @@ variable {k Q L A m n c d x : V}
 
 def InPool (k Q n c x : V) : Prop := ∃ i < n, slot k Q c i = x
 
-instance pool_defined (k Q : V) : level.DefinableRel₃ (InPool k Q) := by
+instance pool_defined (k Q : V) : 𝚺ᴿ₀.DefinableRel₃ (InPool k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold InPool
   definability
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pool_single (k : V) (hx : x < Q) (v : V) :
     InPool k Q 1 x v ↔ x = v := by
   have zero : slot k Q x 0 = x := by
@@ -64,7 +65,7 @@ lemma pool_union (hq : Exponential k Q) (ha : Exponential (k * L) A)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨B, lb, hb⟩ := place_exists ha le
   let F := fun i y ↦ (i < m ∧ y = slot k Q c i) ∨ (m ≤ i ∧ y = slot k Q d (i - m))
-  have df : level.DefinableRel F := by unfold F; definability
+  have df : 𝚺ᴿ₀.DefinableRel F := by unfold F; definability
   have total (i : V) (_ : i < m + n) : ∃ y < Q, F i y := by
     rcases lt_or_ge i m with l | l
     · exact ⟨_, slot_lt hq c i, Or.inl ⟨l, rfl⟩⟩
@@ -106,7 +107,7 @@ def Certified (R : Inference V) (k Q A n v : V) : Prop :=
 
 variable {k Q A L m n v : V} {P F : V → Prop} {R : Inference V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma certified_iff :
     Certified R k Q A n v ↔ Supports R k Q A n (fun x ↦ v = x) := by
   constructor
@@ -129,7 +130,7 @@ lemma Stored.union (hp : Stored k Q A m P) (hf : Stored k Q A n F)
   obtain ⟨z, hz, eq⟩ := pool_union hq ha (len.trans le) c d
   exact ⟨_, len, z, hz, funext (fun x ↦ propext (eq x).symm)⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Stored.single (hq : Exponential k Q) (ha : Exponential (k * L) A)
     (le : 1 ≤ L) (hv : v < Q) : Stored k Q A 1 (fun x ↦ v = x) := by
   have l : Q ≤ A := hq.monotone_le ha (le_mul_self_of_pos_right (pos_iff_one_le.mpr le))
@@ -162,13 +163,13 @@ lemma Supports.append (hp : Supports R k Q A m P)
   · intro _ h
     exact Or.inr h
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Certified.reason (hv : Certified R k Q A n v) (mono : PositiveRule R) :
     R (Certified R k Q A n) v := by
   obtain ⟨l, hl, c, hc, h, i, hi, rfl⟩ := hv
   exact mono (fun _ a ↦ ⟨l, hl, c, hc, h, a⟩) _ (h i hi)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Certified.weaken (h : Certified R k Q A m v) (le : m ≤ n) : Certified R k Q A n v := by
   obtain ⟨l, hl, rest⟩ := h
   exact ⟨l, hl.trans le, rest⟩
@@ -183,7 +184,7 @@ noncomputable def fieldAdd (p x y : V) := xorWord (log p) p x y
 
 lemma field_add_defined : Graph₃ (fieldAdd : V → V → V → V) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel₄ (fun z p x y : V ↦ XorSpec (log p) (p + x) y z) := by
+  have d : 𝚺ᴿ₀.DefinableRel₄ (fun z p x y : V ↦ XorSpec (log p) (p + x) y z) := by
     unfold XorSpec
     definability
   have cap : Graph₃ (fun p x (_ : V) ↦ binaryLevel (p + x)) := by definability
@@ -194,7 +195,7 @@ lemma field_add_defined : Graph₃ (fieldAdd : V → V → V → V) := by
 instance field_add_bounded : Bounded₃ (fieldAdd : V → V → V → V) :=
   field_add_defined.bound
 
-instance field_add_definable : level.DefinableFunction₃ (fieldAdd : V → V → V → V) :=
+instance field_add_definable : 𝚺ᴿ₀.DefinableFunction₃ (fieldAdd : V → V → V → V) :=
   field_add_defined.graph
 
 lemma field_add_spec (hp : Exponential k p) (hx : x < p) (y : V) :
@@ -202,7 +203,7 @@ lemma field_add_spec (hp : Exponential k p) (hx : x < p) (y : V) :
   rw [fieldAdd, hp.log_eq_of_exp]
   exact xor_bits hp hx y
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma digit_mod_field (hp : Exponential k p) (hi : i < k) (x : V) :
     digit i (x % p) = digit i x := by
   obtain ⟨u, ⟨_, hu⟩, _⟩ := power_initial_segment hp hi.le
@@ -211,7 +212,7 @@ lemma digit_mod_field (hp : Exponential k p) (hi : i < k) (x : V) :
   apply equal_digit
   rw [digit_eq hu, digit_eq hu, ← LenBit.iff_rem, ← LenBit.iff_rem, LenBit.mod dvd]
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma digit_div_field (hp : Exponential k p) (hi : i < k) (x : V) :
     digit i (x / p) = digit (k + i) x := by
   obtain ⟨u, ⟨_, hu⟩, _⟩ := power_initial_segment hp hi.le
@@ -266,7 +267,7 @@ lemma product_positive : PositiveRule (productRule (V := V)) := by
   · exact Or.inr ⟨q, l, pos, sq, a, ha, b, hb, c, hc, d, hd, e, he,
       le _ u, le _ v, le _ w, le _ s, le _ t, z⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
   rw [sq]
   rcases lt_or_ge x y with h | h
@@ -280,7 +281,7 @@ lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
         (show (x + 1) * x ≤ B * x from Arithmetic.mul_le_mul_right (succ_le_iff_lt.mpr hx))
     exact lt_of_le_of_lt (add_le_add_left bound y) (by rw [add_comm]; exact pack_lt hy hx)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma claim_fits {p x y z B : V} (hp : p < B) (hx : x < B) (hy : y < B) (hz : z < B) :
     claimWord p x y z < B ^ 4 := by
   rw [pow_four_eq_sq_sq]
@@ -297,22 +298,22 @@ def Reason (k Q l c r : V) : Prop := productRule (InPool k Q l c) r
 
 def CheckProduct (k Q A n r : V) : Prop := Certified productRule k Q A n r
 
-instance gate_defined (k Q : V) : level.DefinableRel₄ (Gate k Q) := by
+instance gate_defined (k Q : V) : 𝚺ᴿ₀.DefinableRel₄ (Gate k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Gate Subproducts claimWord recombine
   definability
 
-instance reason_defined (k Q : V) : level.DefinableRel₃ (Reason k Q) := by
+instance reason_defined (k Q : V) : 𝚺ᴿ₀.DefinableRel₃ (Reason k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  change level.DefinableRel₃ (fun l c r ↦
+  change 𝚺ᴿ₀.DefinableRel₃ (fun l c r ↦
     ((π₁ (π₁ r) = 2 ∧ π₂ (π₂ r) = π₂ (π₁ r) * π₁ (π₂ r)) ∨
     ∃ q ≤ π₁ (π₁ r), 1 < q ∧ q * q = π₁ (π₁ r) ∧ Gate k Q l c q r))
   definability
 
-instance check_product_defined (k Q A : V) : level.DefinableRel
+instance check_product_defined (k Q A : V) : 𝚺ᴿ₀.DefinableRel
     (CheckProduct k Q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  change level.DefinableRel (fun n v ↦ ∃ l ≤ n, ∃ c < A,
+  change 𝚺ᴿ₀.DefinableRel (fun n v ↦ ∃ l ≤ n, ∃ c < A,
     (∀ i < l, Reason k Q l c (slot k Q c i)) ∧ InPool k Q l c v)
   definability
 
@@ -324,11 +325,11 @@ section ProductUnique
 
 variable {p q x y z u k Q A n : V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma half_below (h : 0 < q) : q / 2 < q :=
   div_lt_of_lt_mul (by rw [mul_comm]; exact lt_mul_of_one_lt_left h one_lt_two)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma above_two (h : 1 < q) : 2 < q * q :=
   lt_of_le_of_lt (one_lt_iff_two_le.mp h)
     (lt_mul_of_one_lt_left (zero_lt_one.trans h) h)
@@ -381,7 +382,7 @@ section FiveCalls
 
 variable {k Q A L m a b c d e v : V} {R : Inference V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma certificate_unit (hq : Exponential k Q) (ha : Exponential (k * L) A)
     (le : 1 ≤ L) (hv : v < Q) (step : R (fun x ↦ v = x) v) :
     Certified R k Q A 1 v := by
@@ -405,7 +406,7 @@ lemma certificate_five (mono : PositiveRule R) (hq : Exponential k Q)
   have s := (f.union g mono hq ha h₄).union (certified_iff.mp ue) mono hq ha h₅
   exact (s.append mono hq ha lim hv step).weaken fit
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma five_calls_fit (pos : 0 < m) :
     m ^ 3 + m ^ 3 + (m ^ 3 + m ^ 3) + m ^ 3 + 1 ≤ (m + m) ^ 3 := by
   let z := m ^ 3
@@ -427,7 +428,7 @@ def HasProducts (k Q A n p : V) : Prop :=
   ∀ x < p, ∀ y < p, ∃ z < p, ProductAt k Q A n p x y z
 
 instance has_products_defined (k Q A : V) :
-    level.DefinableRel (HasProducts k Q A) := by
+    𝚺ᴿ₀.DefinableRel (HasProducts k Q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold HasProducts ProductAt
   definability
@@ -461,7 +462,7 @@ lemma extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
   exact ⟨q, le_mul_self_of_pos_right pq.pos, gt, rfl, a, a₀, b, b₀, c, c₀, d, d₀, e, e₀,
     by simp, by simp, by simp, by simp, by simp, rfl⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma one_bit_product (hx : x < 2) (hy : y < 2) : x * y < 2 := by
   have l : y ≤ 1 := lt_succ_iff_le.mp (by rwa [one_add_one_eq_two])
   exact lt_of_le_of_lt (by simpa using (Arithmetic.mul_le_mul_left (a := x) l) :
@@ -531,10 +532,10 @@ instance field_mul_bounded (k Q A L : V) : Bounded₃ (fieldMul k Q A L) := by
   · exact lt.le
   · rw [eq]; exact Arithmetic.zero_le _
 
-instance field_mul_defined (k Q A L : V) : level.DefinableFunction₃
+instance field_mul_defined (k Q A L : V) : 𝚺ᴿ₀.DefinableFunction₃
     (fieldMul k Q A L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel₄ (Answer k Q A L) := by unfold Answer; definability
+  have d : 𝚺ᴿ₀.DefinableRel₄ (Answer k Q A L) := by unfold Answer; definability
   exact d.of_iff (fun _ ↦ product_graph _ _ _ _ _ _ _ _)
 
 lemma HasProducts.read (h : HasProducts k Q A L p) (hx : x < p) (hy : y < p) :
@@ -613,7 +614,7 @@ noncomputable def mark : FieldWord p := ⟨p / 2, half_below (zero_lt_one.trans 
 def plus (x y : FieldWord p) : FieldWord p := ⟨A x y, h.add_lt _ x.property _ y.property⟩
 def times (x y : FieldWord p) : FieldWord p := ⟨M x y, h.mul_lt _ x.property _ y.property⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma equations_iff :
     WordEquations p A M ↔ BinaryLaws h.plus h.times h.origin h.unit h.mark := by
   constructor
@@ -656,7 +657,7 @@ variable {p k Q A L : V} {M M' : V → V → V}
 noncomputable def coordinates (hp : 0 < p) (x : FieldWord (p * p)) : FieldWord p × FieldWord p :=
   (⟨x.val % p, mod_lt _ hp⟩, ⟨x.val / p, div_lt_of_lt_mul x.property⟩)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp) := by
   intro x y eq
   have e : x.val % p = y.val % p := congrArg (fun z ↦ z.1.val) eq
@@ -666,7 +667,7 @@ lemma coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp) :
       x.val = p * (x.val / p) + x.val % p := (div_add_mod _ _).symm
       _ = y.val := by rw [e, f, div_add_mod])
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates hp) := by
   rintro ⟨x, y⟩
   use ⟨_, pack_lt x.property y.property⟩
@@ -676,7 +677,7 @@ lemma coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates hp)
   · change (x.val + p * y.val) / p = y.val
     rw [add_comm, div_mul_add' _ _ x.property]
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma coordinates_mark (pow : Pow2 p) (gt : 1 < p) :
     (p * p) / 2 % p = 0 ∧ (p * p) / 2 / p = p / 2 := by
   have eq : p * p / 2 = p * (p / 2) := by
@@ -727,7 +728,7 @@ def FieldInvariant (k Q A L p : V) : Prop :=
   WordEquations p (fieldAdd p) (fieldMul k Q A L p)
 
 instance field_invariant_defined (k Q A L : V) :
-    level.DefinablePred (FieldInvariant k Q A L) := by
+    𝚺ᴿ₀.DefinablePred (FieldInvariant k Q A L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold FieldInvariant WordEquations
   definability
@@ -738,7 +739,7 @@ section FieldBase
 
 variable {k Q A L a b : V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma is_bit (h : a < 2) : a = 0 ∨ a = 1 :=
   le_one_iff_eq_zero_or_one.mp (lt_succ_iff_le.mp (by rwa [one_add_one_eq_two]))
 
@@ -830,7 +831,7 @@ lemma tower_laws (hq : Exponential k Q) (ha : Exponential (k * L) A)
 def recordBits (w : V) := (w + 1) * (4 : V)
 def certBits (w : V) := recordBits w * w ^ 3
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma records_fit (hp : Exponential w p) :
     Exponential (recordBits w) ((2 * p) ^ 4) ∧
     ∀ q ≤ p, ∀ x < q, ∀ y < q, ∀ z < q, claimWord q x y z < (2 * p) ^ 4 := by
@@ -856,7 +857,7 @@ structure WordField (p : V) where
   pow : Pow2 p
   mul : V → V → V
   bounded : Bounded₂ mul
-  formula : level.DefinableFunction₂ mul
+  formula : 𝚺ᴿ₀.DefinableFunction₂ mul
   closed : WordRange p (fieldAdd p) mul
   laws : WordEquations p (fieldAdd p) mul
 
@@ -915,9 +916,9 @@ lemma mul_inv {x : V} (hx : x < p) (ne : x ≠ 0) : F.mul x (F.inv x) = 1 :=
 instance inv_bounded : Bounded₁ F.inv :=
   ⟨&p, fun v ↦ by simpa using (F.inv_lt (v 0)).le⟩
 
-instance inv_defined : level.DefinableFunction₁ F.inv := by
+instance inv_defined : 𝚺ᴿ₀.DefinableFunction₁ F.inv := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel F.Inverse := by unfold Inverse; definability
+  have d : 𝚺ᴿ₀.DefinableRel F.Inverse := by unfold Inverse; definability
   exact d.of_iff (fun _ ↦ F.inv_iff _ _)
 
 end WordField
@@ -928,7 +929,7 @@ section FieldSizes
 
 variable {X w L H : V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma certificate_size (base : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (pw : Pow2 w) (width : w ≤ L ^ 2) :
     certBits w ≤ H := by
   have two : (2 : V) ≤ L := by
@@ -999,7 +1000,7 @@ def Horner (w n a x z : V) : Prop :=
   slot w p z 0 = 0 ∧ ∀ i < n, slot w p z (i + 1) =
     fieldAdd p (slot w p a i) (F.mul x (slot w p z i))
 
-instance horner_defined (w : V) : level.DefinableRel₄ (F.Horner w) := by
+instance horner_defined (w : V) : 𝚺ᴿ₀.DefinableRel₄ (F.Horner w) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Horner
   definability
@@ -1007,7 +1008,7 @@ instance horner_defined (w : V) : level.DefinableRel₄ (F.Horner w) := by
 def Evaluates (w K n a x y : V) : Prop :=
   ∃ z < K * p, F.Horner w n a x z ∧ slot w p z n = y
 
-instance evaluates_defined (w K : V) : level.DefinableRel₄ (F.Evaluates w K) := by
+instance evaluates_defined (w K : V) : 𝚺ᴿ₀.DefinableRel₄ (F.Evaluates w K) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Evaluates
   definability
@@ -1016,7 +1017,7 @@ lemma horner_exists (hp : Exponential w p) (hK : Exponential (w * N) K)
     (hn : n ≤ N) (hx : x < p) (a : V) : ∃ z < K * p, F.Horner w n a x z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i y u ↦ u = fieldAdd p (slot w p a i) (F.mul x y)
-  have dr : level.DefinableRel₃ R := by unfold R; definability
+  have dr : 𝚺ᴿ₀.DefinableRel₃ R := by unfold R; definability
   have r : Transition R p := fun i y hy ↦ ⟨_, ⟨F.closed.add_lt _ (slot_lt hp a i)
     _ (F.closed.mul_lt _ hx _ hy), rfl⟩, fun _ e ↦ e.2⟩
   obtain ⟨v, le, hv⟩ := place_exists hK hn
@@ -1051,7 +1052,7 @@ lemma evaluate_unique (hp : Exponential w p) (hK : Exponential (w * N) K)
 def Common (w K n a b x : V) : Prop :=
   ∃ y < p, F.Evaluates w K n a x y ∧ F.Evaluates w K n b x y
 
-instance common_defined (w K : V) : level.DefinableRel₄ (F.Common w K) := by
+instance common_defined (w K : V) : 𝚺ᴿ₀.DefinableRel₄ (F.Common w K) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Common
   definability
@@ -1071,7 +1072,7 @@ lemma quotient_pack (hp : Exponential w p) (hK : Exponential (w * N) K)
     (hn : n ≤ N) (v : V) : ∃ q < K, QuotientSlots w p n v q := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i y ↦ y = slot w p v (i + 1)
-  have d : level.DefinableRel R := by unfold R; definability
+  have d : 𝚺ᴿ₀.DefinableRel R := by unfold R; definability
   obtain ⟨q, hq, eq⟩ := slot_pack (F := R) hp hK (fun i _ ↦ ⟨_, slot_lt hp _ _, rfl⟩)
   exact ⟨q, hq, fun i h ↦ eq i (h.trans_le hn)⟩
 
@@ -1188,7 +1189,7 @@ lemma slot_replace (hp : Exponential w p) (hK : Exponential (w * N) K)
     ∃ c < K, slot w p c i = x ∧ ∀ j < i, slot w p c j = slot w p z j := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun j y ↦ (j = i ∧ y = x) ∨ (j ≠ i ∧ y = slot w p z j)
-  have d : level.DefinableRel R := by unfold R; definability
+  have d : 𝚺ᴿ₀.DefinableRel R := by unfold R; definability
   have total (j : V) (_ : j < N) : ∃ y < p, R j y := by
     by_cases h : j = i
     · exact ⟨x, hx, Or.inl ⟨h, rfl⟩⟩
@@ -1240,7 +1241,7 @@ section PolynomialAgreement
 
 variable {p w K n a b t X : V} {d : ℕ}
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma count_singleton (ht : t < p) : CountOf p (fun x ↦ x = t) 1 := by
   have h := sum_single (f := fun x ↦ (truthBit (x = t) : V)) ht
     (fun i _ ne ↦ by simp [truthBit, ne])
@@ -1256,11 +1257,11 @@ lemma WordField.polynomial_agreement (F : WordField p)
     by_contra nodiff
     exact ne (slot_ext hp hK ha hb (fun i hi ↦ of_not_not fun e ↦ nodiff ⟨i, hi, e⟩))
   obtain ⟨c, _, cover⟩ := F.root_cover hp hK le_rfl a ha b hb diff
-  have defn : level.DefinablePred (fun x ↦ F.Common w K (n + 1) a b x) := by
+  have defn : 𝚺ᴿ₀.DefinablePred (fun x ↦ F.Common w K (n + 1) a b x) := by
       definability
   obtain ⟨r, hr, _⟩ := count_exists (P := fun x ↦ F.Common w K (n + 1) a b x) room short
   let G := fun i x ↦ x = slot w p c i
-  have dg : level.DefinableRel G := by unfold G; definability
+  have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
   have bound := count_cover (G := G) (d := 1) room hn short
     (fun i _ ↦ ⟨1, le_rfl, count_singleton (slot_lt hp c i)⟩) hr (by
       intro x hx hit

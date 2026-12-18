@@ -12,7 +12,8 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V]
+    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 /-! ## Averaging -/
 
@@ -31,7 +32,7 @@ def ClearLow (n N j y z : V) : Prop :=
 
 lemma clear_exists (hn : Exponential n N) (j y : V) : ∃! z, ClearLow n N j y z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinablePred (fun i ↦ j ≤ i ∧ digit i y = 1) := by definability
+  have d : 𝚺ᴿ₀.DefinablePred (fun i ↦ j ≤ i ∧ digit i y = 1) := by definability
   exact bit_comprehension (P := fun i ↦ j ≤ i ∧ digit i y = 1) hn
 
 noncomputable def clearLow (hn : Exponential n N) (j y : V) :=
@@ -42,7 +43,7 @@ lemma clear_spec (hn : Exponential n N) (j y : V) : ClearLow n N j y (clearLow h
 
 lemma clear_defined (hn : Exponential n N) : Graph₂ (clearLow hn) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel₃ (fun z j y ↦ ClearLow n N j y z) := by
+  have d : 𝚺ᴿ₀.DefinableRel₃ (fun z j y ↦ ClearLow n N j y z) := by
     unfold ClearLow
     definability
   exact ⟨⟨&N,fun v ↦ (clear_spec hn (v 0) (v 1)).1.le⟩,
@@ -87,12 +88,12 @@ section ParameterTree
 
 variable {n N k K j i t y z D W X : V} {A : V → V → Prop} {r : V → V → V}
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_digit (hn : Exponential n N) (hy : y < N) (hi : i < n) (t : V) :
     digit i (y+N*t) = digit i y := by
   rw [← digit_mod_field hn hi,low_pack hy]
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma high_digit (hn : Exponential n N) (hk : Exponential k K) (hy : y < N)
     (lo : n ≤ i) (hi : i < n + k) (t : V) : digit i (y+N*t) = digit (i-n) t := by
   have eq : n+(i-n) = i := by rw [add_comm,sub_add_self_of_le lo]
@@ -102,7 +103,7 @@ lemma high_digit (hn : Exponential n N) (hk : Exponential k K) (hy : y < N)
     rw [digit_eq hu,digit_eq (hn.add_mul hu),Arithmetic.div_mul]
   rwa [high_pack hy,eq,eq_comm] at h
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pack_force (hn : Exponential n N) (hk : Exponential k K) (hj : j < n)
     (hy : y < N) (hz : z < N) {b : Prop} (e : Force n j y z b) (t : V) :
     Force (n+k) j (y+N*t) (z+N*t) b := by
@@ -114,7 +115,7 @@ lemma pack_force (hn : Exponential n N) (hk : Exponential k K) (hj : j < n)
     rw [high_digit hn hk hy h hi,high_digit hn hk hz h hi]
     simp [ne]
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pack_suffix (hn : Exponential n N) (hk : Exponential k K)
     (hy : y < N) (hz : z < N) (e : SameSuffix n j y z) (t : V) :
     SameSuffix (n+k) j (y+N*t) (z+N*t) := by
@@ -127,7 +128,7 @@ lemma pack_suffix (hn : Exponential n N) (hk : Exponential k K)
 def FamilyTree (A : V → V → Prop) (n N K D W : V) (u : V → V → V → V) : Prop :=
   Graph₃ u ∧ ∀ t < K, Estimates (A t) n N D W (u t) ∧ SuffixOnly n N (u t)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma slice_tree (hn : Exponential n N) (hk : Exponential k K)
     (h : Estimates (fun z ↦ A (z / N) (z % N)) (n + k) (N * K) D W r)
     (suffix : SuffixOnly (n + k) (N * K) r) :
@@ -165,7 +166,7 @@ structure MeanTree (n N E : V) (f : V → V) (r : V → V → V) : Prop where
   lower : ∀ j < n, ∀ y < N, ∀ l < N, ∀ h < N, Force n j y l False → Force n j y h True →
     r j l + r j h ≤ 2*r (j+1) y + 2*E
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Estimates.mean_tree (h : Estimates A n N D W r) :
     MeanTree n N D (fun y ↦ W*D*truthBit (A y)) (fun j y ↦ W*r j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -179,12 +180,12 @@ lemma Estimates.mean_tree (h : Estimates A n N D W r) :
   · intro j hj y hy l hl u hu lo hi
     exact le_of_not_gt fun e ↦ h.step j hj y hy l hl u hu lo hi (.inr e)
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma constant_tree (n N a : V) : MeanTree n N 0 (fun _ ↦ a) (fun _ _ ↦ a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   exact ⟨by definability,fun _ _ ↦ rfl,by simp [two_mul],by simp [two_mul]⟩
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanTree.scale (h : MeanTree n N E f r) (a : V) :
     MeanTree n N (a*E) (fun y ↦ a*f y) (fun j y ↦ a*r j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -252,7 +253,7 @@ lemma Estimates.monotone {B : V → Prop} (h : Estimates A n N D W r)
 
 variable {u : V → V → V → V} {v : V → V → V} {e : V → V}
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma permute_family (du : Graph₃ u) :
     Graph₃ (fun j y t ↦ u t j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -260,7 +261,7 @@ lemma permute_family (du : Graph₃ u) :
   have := du.graph
   definability
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma family_column (du : Graph₃ u) (j y : V) :
     Graph₁ (fun t ↦ u t j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -301,7 +302,7 @@ lemma additive_counting (C d : ℕ) (hc : 1 ≤ C)
     (length : n ≤ (C : V) * log X) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
+      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
   exists_estimates_of_localBounds C d hc large length (local_bounds _ _ _) (local_bounds _ _ _)
 
 end AdditiveCounting
@@ -315,7 +316,7 @@ lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
     (length : n ≤ (C : V) * log X) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → Prop, level.DefinablePred A →
+      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A →
         ∃ r, Estimates A n N D ((log X)^d) r ∧ SuffixOnly n N r := by
   obtain ⟨N,D,hn,le,pos,cap,mk⟩ := additive_counting C d hc large length
   use N,D,hn,le,pos,cap
@@ -323,9 +324,9 @@ lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
   obtain ⟨_,tree⟩ := mk A dA
   exact tree.canonical hn
 
-omit [V↓[language] ⊧* scheme] in
-lemma packed_predicate (dA : level.DefinableRel A) (N : V) :
-    level.DefinablePred (fun z ↦ A (z/N) (z%N)) := by
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
+lemma packed_predicate (dA : 𝚺ᴿ₀.DefinableRel A) (N : V) :
+    𝚺ᴿ₀.DefinablePred (fun z ↦ A (z/N) (z%N)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
@@ -334,7 +335,7 @@ lemma uniform_counting (C d : ℕ) (hc : 1 ≤ C)
     (length : n + k ≤ (C : V) * log X) :
     ∃ N K D, Exponential n N ∧ Exponential k K ∧ N*K ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → V → Prop, level.DefinableRel A →
+      ∀ A : V → V → Prop, 𝚺ᴿ₀.DefinableRel A →
         ∃ u, FamilyTree A n N K D ((log X)^d) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨M,D,hm,le,pos,cap,mk⟩ := suffix_counting C d hc large length
@@ -359,7 +360,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 lemma count_initial_segment (l : Brief k) (ha : a ≤ k) :
     CountOf k (fun t ↦ t < a) a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinablePred (fun t ↦ t < a) := by definability
+  have d : 𝚺ᴿ₀.DefinablePred (fun t ↦ t < a) := by definability
   have whole := l.choose_count (fun t ↦ t < a)
   have length : a+(k-a) = k := by rw [add_comm,sub_add_self_of_le ha]
   have first : CountOf a (fun t ↦ t < a) (a*1) := (sum_constant a 1).congr
@@ -444,7 +445,7 @@ lemma MeanTree.translate (h : MeanTree n N E f r) (hn : Exponential n N) (a : V)
     · rw [add_comm (r j _) (r j _)]
       exact e _ (xor_bits hn hu a).1 _ (xor_bits hn hl a).1 e₁ e₀
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanTree.add (h : MeanTree n N E f r) (k : MeanTree n N F g s) :
     MeanTree n N (E+F) (fun y ↦ f y+g y) (fun j y ↦ r j y+s j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -605,16 +606,16 @@ def StableControls (n N : V) (M : V → V → Prop) : Prop :=
 def ChangePrefix (n N : V) (M : V → V → Prop) (j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ ((digit i y = 1) ↔ ¬ (i < j ∧ M i y))
 
-lemma prefix_map (hn : Exponential n N) (dM : level.DefinableRel M) :
+lemma prefix_map (hn : Exponential n N) (dM : 𝚺ᴿ₀.DefinableRel M) :
     ∃ T : V → V → V, Graph₂ T ∧ ∀ j y, ChangePrefix n N M j y (T j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ex (j y : V) : ∃! z, ChangePrefix n N M j y z := by
-    have d : level.DefinablePred (fun i ↦ (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) := by
+    have d : 𝚺ᴿ₀.DefinablePred (fun i ↦ (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) := by
       definability
     exact bit_comprehension (P := fun i ↦ (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) hn
   let T := fun j y ↦ Classical.choose! (ex j y)
   have spec (j y z : V) : z = T j y ↔ ChangePrefix n N M j y z := Classical.choose!_eq_iff_right _
-  have dg : level.DefinableRel₃ (fun z j y ↦ ChangePrefix n N M j y z) := by
+  have dg : 𝚺ᴿ₀.DefinableRel₃ (fun z j y ↦ ChangePrefix n N M j y z) := by
     unfold ChangePrefix
     definability
   use T
@@ -631,7 +632,7 @@ lemma one_flip (hn : Exponential n N) (hj : j < n) :
     ∃ a < N, ∀ y < N, DiffersOnly n j y (xorWord n N y a) ∧
       (digit j (xorWord n N y a) = 1 ↔ digit j y ≠ 1) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinablePred (fun i ↦ i = j) := by definability
+  have d : 𝚺ᴿ₀.DefinablePred (fun i ↦ i = j) := by definability
   obtain ⟨a,⟨ha,bits⟩,_⟩ := bit_comprehension (P := fun i ↦ i=j) hn
   use a,ha
   intro y hy
@@ -740,15 +741,15 @@ lemma Estimates.equivalent {P : V → Prop} (h : Estimates A n N D W r)
     (k.monotone h hn (fun i hi ↦ (e i hi).mpr) le_rfl hn.range_pos).not_gt
 
 def HasFamilies (n N D W : V) : Prop :=
-  ∀ P : V → V → Prop, level.DefinableRel P → ∃ u, FamilyTree P n N N D W u
+  ∀ P : V → V → Prop, 𝚺ᴿ₀.DefinableRel P → ∃ u, FamilyTree P n N N D W u
 
 
 
 
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma HasFamilies.indicator (fam : HasFamilies n N D W) (hn : Exponential n N)
-    (dA : level.DefinablePred A) : ∃ r, Estimates A n N D W r ∧ SuffixOnly n N r := by
+    (dA : 𝚺ᴿ₀.DefinablePred A) : ∃ r, Estimates A n N D W r ∧ SuffixOnly n N r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨u,h⟩ := fam (fun _ y ↦ A y) (by definability)
   exact ⟨_,h.2 0 hn.range_pos⟩
@@ -800,7 +801,7 @@ lemma AverageTree.times (h : AverageTree N E f) (a : V) :
     have le := Arithmetic.mul_le_mul_left (a := a) (h.2 z hz lz)
     simpa only [mul_add,mul_zero,add_zero,zero_add,mul_left_comm] using le
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma AverageTree.gap (h : AverageTree N E f) (k : AverageTree N F g) :
     GapTree N (E+F) f g := by
   have t := h.1.add k.2
@@ -827,7 +828,7 @@ lemma AverageTree.bound (hn : Exponential n N)
 
 
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma tree_scale_def (df : Graph₁ f) (a : V) :
     Graph₁ (fun i ↦ a*f i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -859,12 +860,12 @@ lemma Estimates.exact_count (h : Estimates A n N D W r) (hr : SuffixOnly n N r)
 
 
 
-omit [V↓[language] ⊧* scheme] in
+omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma full_initial_count (ha : a ≤ N) : CountOf N (fun i ↦ i < a) a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dg : level.DefinableRel (fun z i ↦ (i ≤ a ∧ z = i) ∨ (a < i ∧ z = a)) := by
+  have dg : 𝚺ᴿ₀.DefinableRel (fun z i ↦ (i ≤ a ∧ z = i) ∨ (a < i ∧ z = a)) := by
     definability
-  have d : level.DefinableFunction₁ (fun i ↦ min i a) := by
+  have d : 𝚺ᴿ₀.DefinableFunction₁ (fun i ↦ min i a) := by
     apply dg.of_iff
     intro w
     rcases le_or_gt (w 1) a with l | l
@@ -1037,7 +1038,7 @@ lemma axis_order (hb : b < 2) (hc : c < 2) (hi : i < j) (hj : j < l) :
   rw [axis_rank hb (hi.trans hj),axis_rank hc hj] at bad
   exact lt_irrefl _ bad
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma axis_inj (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
     (eq : axis (2 * l) b i = axis (2 * l) c j) : b = c ∧ i = j := by
   have left := axis_rank hb hi
@@ -1046,7 +1047,7 @@ lemma axis_inj (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
   exact ⟨(low_pack hb i).symm.trans ((congrArg (·%2) h).trans (low_pack hc j)),
     (high_pack hb i).symm.trans ((congrArg (·/2) h).trans (high_pack hc j))⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma axis_ne (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
     (ne : b ≠ c) : axis (2*l) b i ≠ axis (2*l) c j :=
   fun eq ↦ ne (axis_inj hb hc hi hj eq).1
@@ -1064,12 +1065,12 @@ def InWord (l b x : V) : Prop := ∃ i < l, x = axis (2*l) b i
 def ShiftControl (l b c d x y : V) : Prop :=
   ∃ i < l, x = axis (2*l) b i ∧ i+d < l ∧ digit (axis (2*l) c (i+d)) y = 1
 
-instance shift_defined (l b c d : V) : level.DefinableRel (ShiftControl l b c d) := by
+instance shift_defined (l b c d : V) : 𝚺ᴿ₀.DefinableRel (ShiftControl l b c d) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ShiftControl axis
   definability
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
     BlockControl (2*l) N (InWord l b) (ShiftControl l b c d) := by
   constructor
@@ -1089,7 +1090,7 @@ lemma shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
     use i
     exact ⟨hi,e,lt,(unchanged lt).trans on⟩
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_control_iff (hb : b < 2) (hi : i < l) (c d y : V) :
     ShiftControl l b c d (axis (2*l) b i) y ↔
       i+d < l ∧ digit (axis (2*l) c (i+d)) y = 1 := by
@@ -1137,7 +1138,7 @@ lemma shift_prefix (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
   have le := axis_before hb hk gt.le
   exact miss k (lt_of_le_of_ne le (by rintro rfl; exact lt_irrefl _ gt)) lt
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_toggle (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hi : i < l) (top : i + d < l) (hy : y < N) :
     digit (axis (2*l) b i) (T y) = 1 ↔
@@ -1157,7 +1158,7 @@ lemma xor_change_left {x y z : V} (hx : x ≤ 1) (hy : y ≤ 1) (hz : z ≤ 1)
     rcases le_one_iff_eq_zero_or_one.mp hy with t | t <;>
     rcases le_one_iff_eq_zero_or_one.mp hz with w | w <;> simp [a,t,w] at ne ⊢
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_odd (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
@@ -1218,7 +1219,7 @@ lemma shift_even_later (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
   · exact late.ne'
   · exact (late.trans (axis_order hc hc (add_lt_add_left lt d) top)).ne'
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_even_source (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
@@ -1242,7 +1243,7 @@ def CancelAxis (n N : V) (f g f' g' : V → V) : Prop :=
   ∃ k < n, (OddAt n N k f g ∧ EvenAt n N k f' g') ∨
     (OddAt n N k f' g' ∧ EvenAt n N k f g)
 
-omit [Oracle V] [V↓[language] ⊧* scheme] in
+omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_cancel
     (t : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (w : BlockShear (2 * l) N (ShiftControl l u v e) U)

@@ -66,14 +66,14 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Shortening
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.PiAxiomatization
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.InterpretationInQ
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.LogarithmicCut
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded

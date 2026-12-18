@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.LocallyDelta0
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.LogarithmicCut
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.LogarithmicCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.Logic.Compact

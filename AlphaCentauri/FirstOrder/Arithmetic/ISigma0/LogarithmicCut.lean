@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Shortening
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening
 public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.Iterated
 /-! # Logarithmic cuts in models of `𝗜𝚺₀` -/
 

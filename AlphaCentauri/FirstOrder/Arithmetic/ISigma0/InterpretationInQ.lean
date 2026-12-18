@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.InterpretationOfPeanoMinus
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Shortening
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening
 /-! # Interpretation of `𝗜𝚫₀` in `𝗤` -/
 
 @[expose] public section

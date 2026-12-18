@@ -575,7 +575,7 @@ lemma provable_tvF_termSubst (n : V) :
   have h := ht.termShift_eq
   clear ht
   revert h
-  induction hs using IsSemiterm.induction' 𝚺 with
+  induction hs using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     intro _
@@ -777,7 +777,7 @@ lemma provable_iff_psat_of_isBounded (N : V) :
       Provable T (iff ℒₒᵣ (subst ℒₒᵣ (fvarVec n) p)
         (subst ℒₒᵣ ?[assignmentCode n, numeral p] (⌜psatDef.val⌝ : V))) := by
   intro p hp
-  induction hp using IsBounded.induction' 𝚺 with
+  induction hp using IsBounded.induction 𝚺 with
   | definable => definability
   | verum =>
     intro n _ _ hp

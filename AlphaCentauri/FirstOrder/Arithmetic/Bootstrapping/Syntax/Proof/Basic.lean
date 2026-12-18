@@ -1375,50 +1375,6 @@ open PeanoMinus ISigma0 ISigma1
 
 namespace Derivation
 
-/-- Stopgap form of `Derivation.induction1` usable with `induction`, until Foundation's PR #1065
-is taken in. -/
-@[elab_as_elim]
-lemma induction1' (Γ : Polarity) {motive : (d : V) → Derivation T d → Prop}
-    (definable : Γᴬ_[1]-Predicate fun d ↦ ∀ h : Derivation T d, motive d h)
-    (hAxL : ∀ s (hs : IsFormulaSet L s) p (hp : p ∈ s) (hn : neg L p ∈ s),
-      motive (Bootstrapping.axL s p) (.axL hs hp hn))
-    (hVerumIntro : ∀ s (hs : IsFormulaSet L s) (h : ^⊤ ∈ s),
-      motive (Bootstrapping.verumIntro s) (.verumIntro hs h))
-    (hAnd : ∀ s, IsFormulaSet L s → ∀ p q dp dq (h : p ^⋏ q ∈ s)
-      (hdp : DerivationOf T dp (insert p s)) (hdq : DerivationOf T dq (insert q s)),
-      motive dp hdp.2 → motive dq hdq.2 →
-        motive (Bootstrapping.andIntro s p q dp dq) (.andIntro h hdp hdq))
-    (hOr : ∀ s, IsFormulaSet L s → ∀ p q d (h : p ^⋎ q ∈ s)
-      (hd : DerivationOf T d (insert p (insert q s))),
-      motive d hd.2 → motive (Bootstrapping.orIntro s p q d) (.orIntro h hd))
-    (hAll : ∀ s, IsFormulaSet L s → ∀ p d (h : ^∀ p ∈ s)
-      (hd : DerivationOf T d (insert (free L p) (setShift L s))),
-      motive d hd.2 → motive (Bootstrapping.allIntro s p d) (.allIntro h hd))
-    (hExs : ∀ s, IsFormulaSet L s → ∀ p t d (h : ^∃ p ∈ s) (ht : IsTerm L t)
-      (hd : DerivationOf T d (insert (substs1 L t p) s)),
-      motive d hd.2 → motive (Bootstrapping.exsIntro s p t d) (.exsIntro h ht hd))
-    (hWk : ∀ s (hs : IsFormulaSet L s) d (h : fstIdx d ⊆ s) (hd : Derivation T d),
-      motive d hd → motive (Bootstrapping.wkRule s d) (.wkRule hs h ⟨rfl, hd⟩))
-    (hShift : ∀ s, IsFormulaSet L s → ∀ d (h : s = setShift L (fstIdx d)) (hd : Derivation T d),
-      motive d hd → motive (Bootstrapping.shiftRule s d) (by subst h; exact .shiftRule ⟨rfl, hd⟩))
-    (hCut : ∀ s, IsFormulaSet L s → ∀ p d₁ d₂ (hd₁ : DerivationOf T d₁ (insert p s))
-      (hd₂ : DerivationOf T d₂ (insert (neg L p) s)),
-      motive d₁ hd₁.2 → motive d₂ hd₂.2 →
-        motive (Bootstrapping.cutRule s p d₁ d₂) (.cutRule hd₁ hd₂))
-    (hRoot : ∀ s (hs : IsFormulaSet L s) p (hp : p ∈ s) (hT : p ∈ T.Δ₁Class),
-      motive (Bootstrapping.axm s p) (.axm hs hp hT))
-    {d : V} (hd : Derivation T d) : motive d hd :=
-  Derivation.induction1 Γ (P := fun d ↦ ∀ h, motive d h) definable hd
-    (fun s hs p hp hn _ ↦ hAxL s hs p hp hn) (fun s hs h _ ↦ hVerumIntro s hs h)
-    (fun s hs p q dp dq h hdp hdq ihp ihq _ ↦ hAnd s hs p q dp dq h hdp hdq (ihp hdp.2) (ihq hdq.2))
-    (fun s hs p q d h hd ih _ ↦ hOr s hs p q d h hd (ih hd.2))
-    (fun s hs p d h hd ih _ ↦ hAll s hs p d h hd (ih hd.2))
-    (fun s hs p t d h ht hd ih _ ↦ hExs s hs p t d h ht hd (ih hd.2))
-    (fun s hs d h hd ih _ ↦ hWk s hs d h hd (ih hd))
-    (fun s hs d h hd ih _ ↦ hShift s hs d h hd (ih hd))
-    (fun s hs p d₁ d₂ hd₁ hd₂ ih₁ ih₂ _ ↦ hCut s hs p d₁ d₂ hd₁ hd₂ (ih₁ hd₁.2) (ih₂ hd₂.2))
-    (fun s hs p hp hT _ ↦ hRoot s hs p hp hT) hd
-
 /-- A formula code belongs to the `𝚫ᴬ₁`-class of a finite list of sentences, presented as a
 theory, iff it is the quote of one of the listed sentences. -/
 lemma mem_deltaClass_ofList_iff (l : List (Sentence L)) (p : V) :
@@ -1454,7 +1410,7 @@ lemma deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
     apply mem_ext
     intro z
     grind [mem_cup_iff, mem_bitInsert_iff]
-  induction hd using Derivation.induction1' 𝚺 with
+  induction hd using Derivation.induction1 𝚺 with
   | definable => definability
   | hAxL s hs p hp hnp =>
     exact ⟨Bootstrapping.axL (s ∪ a) p,
@@ -1525,7 +1481,7 @@ lemma derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
   suffices ∀ e, Derivation T e → e ≤ d → Derivable (∅ : Theory L) (fstIdx e ∪ a) from
     this d hd le_rfl
   intro e hd
-  induction hd using Derivation.induction1' 𝚺 with
+  induction hd using Derivation.induction1 𝚺 with
   | definable => definability
   | hAxL s hs p hp hnp =>
     intro _
@@ -1744,7 +1700,7 @@ variable {U : Theory L} [U.Δ₁]
 lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
     {s : V} (hs : Derivable T s) : Derivable U s := by
   obtain ⟨d, rfl, hd⟩ := hs
-  induction hd using Derivation.induction1' 𝚺 with
+  induction hd using Derivation.induction1 𝚺 with
   | definable => definability
   | hAxL s hs p hp hn =>
     simpa using Derivable.em hs p hp hn

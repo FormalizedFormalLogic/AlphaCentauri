@@ -245,37 +245,7 @@ end Quotation
 
 section Induction
 
-variable {n : V}
-
-/-- Stopgap form of `IsUTerm.induction` usable with `induction`, until Foundation's PR #1065 is
-taken in. -/
-@[elab_as_elim]
-lemma IsUTerm.induction' (Γ : Polarity) {motive : (t : V) → IsUTerm L t → Prop}
-    (definable : Γᴬ_[1]-Predicate fun t ↦ ∀ h : IsUTerm L t, motive t h)
-    (bvar : ∀ z, motive (^#z) .bvar) (fvar : ∀ x, motive (^&x) (.fvar x))
-    (func : ∀ k f v (hf : L.IsFunc k f) (hv : IsUTermVec L k v),
-      (∀ i (hi : i < k), motive v.[i] (hv.nth hi)) → motive (^func k f v) (.func hf hv))
-    {t : V} (ht : IsUTerm L t) : motive t ht :=
-  IsUTerm.induction Γ (P := fun t ↦ ∀ h, motive t h) definable (fun z _ ↦ bvar z)
-    (fun x _ ↦ fvar x) (fun k f v hf hv ih _ ↦ func k f v hf hv fun i hi ↦ ih i hi (hv.nth hi))
-    t ht ht
-
-/-- Stopgap form of `IsSemiterm.induction` usable with `induction`, until Foundation's PR #1065 is
-taken in. -/
-@[elab_as_elim]
-lemma IsSemiterm.induction' (Γ : Polarity) {motive : (t : V) → IsSemiterm L n t → Prop}
-    (definable : Γᴬ_[1]-Predicate fun t ↦ ∀ h : IsSemiterm L n t, motive t h)
-    (bvar : ∀ z (hz : z < n), motive (^#z) (by simpa))
-    (fvar : ∀ x, motive (^&x) (by simp))
-    (func : ∀ k f v (hf : L.IsFunc k f) (hv : IsSemitermVec L k n v),
-      (∀ i (hi : i < k), motive v.[i] (hv.nth hi)) → motive (^func k f v) (by simp [hf, hv]))
-    {t : V} (ht : IsSemiterm L n t) : motive t ht :=
-  IsSemiterm.induction Γ (P := fun t ↦ ∀ h, motive t h) definable (fun z hz _ ↦ bvar z hz)
-    (fun x _ ↦ fvar x) (fun k f v hf hv ih _ ↦ func k f v hf hv fun i hi ↦ ih i hi (hv.nth hi))
-    t ht ht
-
-/-- Stopgap form of `IsUFormula.induction1` usable with `induction`, until it is restated like the
-others in Foundation. -/
+/-- `IsUFormula.induction1` in the form usable with `induction`. -/
 @[elab_as_elim]
 lemma IsUFormula.induction1' (Γ : Polarity) {motive : (p : V) → IsUFormula L p → Prop}
     (definable : Γᴬ_[1]-Predicate fun p ↦ ∀ h : IsUFormula L p, motive p h)
@@ -298,160 +268,6 @@ lemma IsUFormula.induction1' (Γ : Polarity) {motive : (p : V) → IsUFormula L 
     (fun p q hp hq ihp ihq _ ↦ and p q hp hq (ihp hp) (ihq hq))
     (fun p q hp hq ihp ihq _ ↦ or p q hp hq (ihp hp) (ihq hq))
     (fun p hp ih _ ↦ all p hp (ih hp)) (fun p hp ih _ ↦ exs p hp (ih hp)) p hp hp
-
-/-- Stopgap form of `IsUFormula.ISigma1.sigma1_succ_induction` usable with `induction`, until
-Foundation's PR #1065 is taken in. -/
-@[elab_as_elim]
-lemma IsUFormula.ISigma1.sigma1_succ_induction' {motive : (p : V) → IsUFormula L p → Prop}
-    (definable : 𝚺ᴬ₁-Predicate fun p ↦ ∀ h : IsUFormula L p, motive p h)
-    (rel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
-      motive (^rel k r v) (by simp [hr, hv]))
-    (nrel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
-      motive (^nrel k r v) (by simp [hr, hv]))
-    (verum : motive ^⊤ (by simp))
-    (falsum : motive ^⊥ (by simp))
-    (and : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q),
-      motive p hp → motive q hq → motive (p ^⋏ q) (by simp [hp, hq]))
-    (or : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q),
-      motive p hp → motive q hq → motive (p ^⋎ q) (by simp [hp, hq]))
-    (all : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∀ p) (by simp [hp]))
-    (exs : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∃ p) (by simp [hp]))
-    {p : V} (hp : IsUFormula L p) : motive p hp :=
-  IsUFormula.ISigma1.sigma1_succ_induction (P := fun p ↦ ∀ h, motive p h) definable
-    (fun k r v hr hv _ ↦ rel k r v hr hv) (fun k r v hr hv _ ↦ nrel k r v hr hv)
-    (fun _ ↦ verum) (fun _ ↦ falsum)
-    (fun p q hp hq ihp ihq _ ↦ and p q hp hq (ihp hp) (ihq hq))
-    (fun p q hp hq ihp ihq _ ↦ or p q hp hq (ihp hp) (ihq hq))
-    (fun p hp ih _ ↦ all p hp (ih hp)) (fun p hp ih _ ↦ exs p hp (ih hp)) p hp hp
-
-/-- Stopgap form of `IsUFormula.ISigma1.pi1_succ_induction` usable with `induction`, until
-Foundation's PR #1065 is taken in. -/
-@[elab_as_elim]
-lemma IsUFormula.ISigma1.pi1_succ_induction' {motive : (p : V) → IsUFormula L p → Prop}
-    (definable : 𝚷ᴬ₁-Predicate fun p ↦ ∀ h : IsUFormula L p, motive p h)
-    (rel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
-      motive (^rel k r v) (by simp [hr, hv]))
-    (nrel : ∀ k r v (hr : L.IsRel k r) (hv : IsUTermVec L k v),
-      motive (^nrel k r v) (by simp [hr, hv]))
-    (verum : motive ^⊤ (by simp))
-    (falsum : motive ^⊥ (by simp))
-    (and : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q),
-      motive p hp → motive q hq → motive (p ^⋏ q) (by simp [hp, hq]))
-    (or : ∀ p q (hp : IsUFormula L p) (hq : IsUFormula L q),
-      motive p hp → motive q hq → motive (p ^⋎ q) (by simp [hp, hq]))
-    (all : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∀ p) (by simp [hp]))
-    (exs : ∀ p (hp : IsUFormula L p), motive p hp → motive (^∃ p) (by simp [hp]))
-    {p : V} (hp : IsUFormula L p) : motive p hp :=
-  IsUFormula.ISigma1.pi1_succ_induction (P := fun p ↦ ∀ h, motive p h) definable
-    (fun k r v hr hv _ ↦ rel k r v hr hv) (fun k r v hr hv _ ↦ nrel k r v hr hv)
-    (fun _ ↦ verum) (fun _ ↦ falsum)
-    (fun p q hp hq ihp ihq _ ↦ and p q hp hq (ihp hp) (ihq hq))
-    (fun p q hp hq ihp ihq _ ↦ or p q hp hq (ihp hp) (ihq hq))
-    (fun p hp ih _ ↦ all p hp (ih hp)) (fun p hp ih _ ↦ exs p hp (ih hp)) p hp hp
-
-/-- Stopgap form of `IsSemiformula.sigma1_structural_induction` usable with `induction`, until
-Foundation's PR #1065 is taken in. -/
-@[elab_as_elim]
-lemma IsSemiformula.sigma1_structural_induction'
-    {motive : (n p : V) → IsSemiformula L n p → Prop}
-    (definable : 𝚺ᴬ₁-Relation fun n p ↦ ∀ h : IsSemiformula L n p, motive n p h)
-    (rel : ∀ n k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k n v),
-      motive n (^rel k r v) (by simp [hr, hv]))
-    (nrel : ∀ n k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k n v),
-      motive n (^nrel k r v) (by simp [hr, hv]))
-    (verum : ∀ n, motive n ^⊤ (by simp))
-    (falsum : ∀ n, motive n ^⊥ (by simp))
-    (and : ∀ n p q (hp : IsSemiformula L n p) (hq : IsSemiformula L n q),
-      motive n p hp → motive n q hq → motive n (p ^⋏ q) (by simp [hp, hq]))
-    (or : ∀ n p q (hp : IsSemiformula L n p) (hq : IsSemiformula L n q),
-      motive n p hp → motive n q hq → motive n (p ^⋎ q) (by simp [hp, hq]))
-    (all : ∀ n p (hp : IsSemiformula L (n + 1) p),
-      motive (n + 1) p hp → motive n (^∀ p) (by simp [hp]))
-    (exs : ∀ n p (hp : IsSemiformula L (n + 1) p),
-      motive (n + 1) p hp → motive n (^∃ p) (by simp [hp]))
-    {n p : V} (hp : IsSemiformula L n p) : motive n p hp :=
-  IsSemiformula.sigma1_structural_induction (P := fun n p ↦ ∀ h, motive n p h) definable
-    (fun n k r v hr hv _ ↦ rel n k r v hr hv) (fun n k r v hr hv _ ↦ nrel n k r v hr hv)
-    (fun n _ ↦ verum n) (fun n _ ↦ falsum n)
-    (fun n p q hp hq ihp ihq _ ↦ and n p q hp hq (ihp hp) (ihq hq))
-    (fun n p q hp hq ihp ihq _ ↦ or n p q hp hq (ihp hp) (ihq hq))
-    (fun n p hp ih _ ↦ all n p hp (ih hp)) (fun n p hp ih _ ↦ exs n p hp (ih hp)) hp hp
-
-/-- Stopgap form of `IsSemiformula.pi1_structural_induction` usable with `induction`, until
-Foundation's PR #1065 is taken in. -/
-@[elab_as_elim]
-lemma IsSemiformula.pi1_structural_induction'
-    {motive : (n p : V) → IsSemiformula L n p → Prop}
-    (definable : 𝚷ᴬ₁-Relation fun n p ↦ ∀ h : IsSemiformula L n p, motive n p h)
-    (rel : ∀ n k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k n v),
-      motive n (^rel k r v) (by simp [hr, hv]))
-    (nrel : ∀ n k r v (hr : L.IsRel k r) (hv : IsSemitermVec L k n v),
-      motive n (^nrel k r v) (by simp [hr, hv]))
-    (verum : ∀ n, motive n ^⊤ (by simp))
-    (falsum : ∀ n, motive n ^⊥ (by simp))
-    (and : ∀ n p q (hp : IsSemiformula L n p) (hq : IsSemiformula L n q),
-      motive n p hp → motive n q hq → motive n (p ^⋏ q) (by simp [hp, hq]))
-    (or : ∀ n p q (hp : IsSemiformula L n p) (hq : IsSemiformula L n q),
-      motive n p hp → motive n q hq → motive n (p ^⋎ q) (by simp [hp, hq]))
-    (all : ∀ n p (hp : IsSemiformula L (n + 1) p),
-      motive (n + 1) p hp → motive n (^∀ p) (by simp [hp]))
-    (exs : ∀ n p (hp : IsSemiformula L (n + 1) p),
-      motive (n + 1) p hp → motive n (^∃ p) (by simp [hp]))
-    {n p : V} (hp : IsSemiformula L n p) : motive n p hp :=
-  IsSemiformula.pi1_structural_induction (P := fun n p ↦ ∀ h, motive n p h) definable
-    (fun n k r v hr hv _ ↦ rel n k r v hr hv) (fun n k r v hr hv _ ↦ nrel n k r v hr hv)
-    (fun n _ ↦ verum n) (fun n _ ↦ falsum n)
-    (fun n p q hp hq ihp ihq _ ↦ and n p q hp hq (ihp hp) (ihq hq))
-    (fun n p q hp hq ihp ihq _ ↦ or n p q hp hq (ihp hp) (ihq hq))
-    (fun n p hp ih _ ↦ all n p hp (ih hp)) (fun n p hp ih _ ↦ exs n p hp (ih hp)) hp hp
-
-/-- Stopgap form of `IsBounded.induction` usable with `induction`, until Foundation's PR #1065 is
-taken in. -/
-@[elab_as_elim]
-lemma IsBounded.induction' (Γ : Polarity) {motive : (p : V) → IsBounded p → Prop}
-    (definable : Γᴬ_[1]-Predicate fun p ↦ ∀ h : IsBounded p, motive p h)
-    (verum : motive ^⊤ .verum) (falsum : motive ^⊥ .falsum)
-    (rel : ∀ k r v, motive (^rel k r v) .rel) (nrel : ∀ k r v, motive (^nrel k r v) .nrel)
-    (and : ∀ p q (hp : IsBounded p) (hq : IsBounded q),
-      motive p hp → motive q hq → motive (p ^⋏ q) (by simp [hp, hq]))
-    (or : ∀ p q (hp : IsBounded p) (hq : IsBounded q),
-      motive p hp → motive q hq → motive (p ^⋎ q) (by simp [hp, hq]))
-    (ball : ∀ t q (ht : IsUTerm ℒₒᵣ t) (hq : IsBounded q),
-      motive q hq → motive (qqBall (termBShift ℒₒᵣ t) q) (.ball ht hq))
-    (bex : ∀ t q (ht : IsUTerm ℒₒᵣ t) (hq : IsBounded q),
-      motive q hq → motive (qqBex (termBShift ℒₒᵣ t) q) (.bex ht hq))
-    {p : V} (hp : IsBounded p) : motive p hp :=
-  IsBounded.induction Γ (P := fun p ↦ ∀ h, motive p h) definable (fun _ ↦ verum)
-    (fun _ ↦ falsum) (fun k r v _ ↦ rel k r v) (fun k r v _ ↦ nrel k r v)
-    (fun p q hp hq ihp ihq _ ↦ and p q hp hq (ihp hp) (ihq hq))
-    (fun p q hp hq ihp ihq _ ↦ or p q hp hq (ihp hp) (ihq hq))
-    (fun t q ht hq ih _ ↦ ball t q ht hq (ih hq)) (fun t q ht hq ih _ ↦ bex t q ht hq (ih hq))
-    p hp hp
-
-/-- Stopgap form of `IsFormula.sigma1_structural_induction` usable with `induction`, until
-Foundation's PR #1065 is taken in. -/
-@[elab_as_elim]
-lemma IsFormula.sigma1_structural_induction' {motive : (p : V) → IsFormula L p → Prop}
-    (definable : 𝚺ᴬ₁-Predicate fun p ↦ ∀ h : IsFormula L p, motive p h)
-    (rel : ∀ k r v (hr : L.IsRel k r) (hv : IsTermVec L k v),
-      motive (^rel k r v) (by simp [hr, hv]))
-    (nrel : ∀ k r v (hr : L.IsRel k r) (hv : IsTermVec L k v),
-      motive (^nrel k r v) (by simp [hr, hv]))
-    (verum : motive ^⊤ (by simp))
-    (falsum : motive ^⊥ (by simp))
-    (and : ∀ p q (hp : IsFormula L p) (hq : IsFormula L q),
-      motive p hp → motive q hq → motive (p ^⋏ q) (by simp [hp, hq]))
-    (or : ∀ p q (hp : IsFormula L p) (hq : IsFormula L q),
-      motive p hp → motive q hq → motive (p ^⋎ q) (by simp [hp, hq]))
-    (all : ∀ p (hp : IsSemiformula L 1 p), motive (free L p) hp.free → motive (^∀ p) (by simp [hp]))
-    (exs : ∀ p (hp : IsSemiformula L 1 p), motive (free L p) hp.free → motive (^∃ p) (by simp [hp]))
-    {p : V} (hp : IsFormula L p) : motive p hp :=
-  IsFormula.sigma1_structural_induction (P := fun p ↦ ∀ h, motive p h) definable
-    (fun k r v hr hv _ ↦ rel k r v hr hv) (fun k r v hr hv _ ↦ nrel k r v hr hv)
-    (fun _ ↦ verum) (fun _ ↦ falsum)
-    (fun p q hp hq ihp ihq _ ↦ and p q hp hq (ihp hp) (ihq hq))
-    (fun p q hp hq ihp ihq _ ↦ or p q hp hq (ihp hp) (ihq hq))
-    (fun p hp ih _ ↦ all p hp (ih hp.free)) (fun p hp ih _ ↦ exs p hp (ih hp.free)) hp hp
 
 end Induction
 
@@ -481,7 +297,7 @@ variable {a b i j k k' m n t u v w w' : V}
 
 /-- Substituting the bound variables of a closed semiterm is the identity. -/
 lemma termSubst_zero (ht : IsSemiterm L 0 t) : termSubst L v t = t := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => simp at hz
   | fvar x => simp
@@ -495,7 +311,7 @@ lemma termSubst_zero (ht : IsSemiterm L 0 t) : termSubst L v t = t := by
 
 /-- Bound-shifting a closed semiterm is the identity. -/
 lemma termBShift_zero (ht : IsSemiterm L 0 t) : termBShift L t = t := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => simp at hz
   | fvar x => simp
@@ -555,7 +371,7 @@ lemma IsSemitermVec.exists_cons (hw : IsSemitermVec ℒₒᵣ (m + 1) 0 w) :
 
 lemma termSubst_congr (ht : IsSemiterm L m t) (H : ∀ i < m, w.[i] = w'.[i]) :
     termSubst L w t = termSubst L w' t := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => simp [H z hz]
   | fvar x => simp
@@ -719,7 +535,7 @@ lemma IsSemitermVec.of_var {L' : Language} [L'.Encodable] [L'.LORDefinable]
 
 lemma termSubst_bvarVec_termBShift (k : V) (ht : IsSemiterm L m t) :
     termSubst L (bvarVec k (m + 1)) (termBShift L t) = termSubst L (bvarVec (k + 1) m) t := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     rw [termBShift_bvar, termSubst_bvar, termSubst_bvar, nth_bvarVec _ _ _ (by simpa using hz),
@@ -738,7 +554,7 @@ lemma termSubst_bvarVec_termBShift (k : V) (ht : IsSemiterm L m t) :
 
 lemma termBShift_termSubst_bvarVec (k : V) (ht : IsSemiterm L m t) :
     termBShift L (termSubst L (bvarVec k m) t) = termSubst L (bvarVec (k + 1) m) t := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     rw [termSubst_bvar, termSubst_bvar, nth_bvarVec _ _ _ hz, nth_bvarVec _ _ _ hz, termBShift_bvar]
@@ -853,7 +669,7 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
     IsSemitermVec.cons_iff.mpr ⟨by simp, IsSemitermVec.bvarVec (by simp)⟩
   have key : t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t) := by
     revert u
-    induction ht using IsSemiterm.induction' 𝚷 with
+    induction ht using IsSemiterm.induction 𝚷 with
     | definable => definability
     | bvar z hz =>
       intro u hu h
@@ -1000,7 +816,7 @@ lemma termShiftVec_eq_self_iff_forall (hv : IsUTermVec L k v) :
 /-- A coded term has no free variables exactly when shifting its free variables leaves it
 unchanged. -/
 lemma termShift_eq_self_iff (ht : IsUTerm L t) : termShift L t = t ↔ termFreeVariables L t = ∅ := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -1180,7 +996,7 @@ lemma freeVariables_exs (hp : IsUFormula L p) : freeVariables L (^∃ p) = freeV
 
 @[simp]
 lemma freeVariables_neg (hp : IsUFormula L p) : freeVariables L (neg L p) = freeVariables L p := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k R v hR hv =>
     simp [hR, hv]
@@ -1200,7 +1016,7 @@ lemma freeVariables_neg (hp : IsUFormula L p) : freeVariables L (neg L p) = free
 /-- A coded formula has no free variables exactly when shifting its free variables leaves it
 unchanged. -/
 lemma shift_eq_self_iff (hp : IsUFormula L p) : shift L p = p ↔ freeVariables L p = ∅ := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k R v hR hv =>
     rw [shift_rel hR hv, freeVariables_rel hR hv, qqRel_inj, termShiftVec_eq_self_iff hv]
@@ -1281,7 +1097,7 @@ lemma subst_congr (hp : IsSemiformula L m p) {k' w' : V}
     (hw : IsUTermVec L k w) (hw' : IsUTermVec L k' w') (hk : m ≤ k) (hk' : m ≤ k')
     (H : ∀ i < m, w.[i] = w'.[i]) : subst L w p = subst L w' p := by
   revert k k' w w'
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel m l R v hR hv =>
     intro k k' w w' _ _ _ _ H
@@ -2040,7 +1856,7 @@ end
 
 lemma IsBounded.subst (hw : IsSemitermVec ℒₒᵣ n m w)
     (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded p) : IsBounded (subst ℒₒᵣ w p) := by
-  induction h using IsBounded.induction' 𝚷 generalizing n m w with
+  induction h using IsBounded.induction 𝚷 generalizing n m w with
   | definable => definability
   | verum => simp
   | falsum => simp
@@ -2191,7 +2007,7 @@ private lemma eq_bvar_zero_and_exists_termBShift (hw : IsSemitermVec ℒₒᵣ n
 
 lemma IsBounded.of_subst (hw : IsSemitermVec ℒₒᵣ n m w)
     (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.subst ℒₒᵣ w p)) : IsBounded p := by
-  induction hp using IsSemiformula.pi1_structural_induction' generalizing m w with
+  induction hp using IsSemiformula.pi1_structural_induction generalizing m w with
   | definable => definability
   | rel | nrel | verum | falsum => simp
   | and n p q hp hq ihp ihq =>

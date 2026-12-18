@@ -873,7 +873,7 @@ lemma provable_henkinTermEquivCode (ht : (ℒₒᵣ).IsClosedSemiterm n t) :
   have h := ht.termShift_eq
   clear ht
   revert h
-  induction hs using IsSemiterm.induction' 𝚺 with
+  induction hs using IsSemiterm.induction 𝚺 with
   | definable =>
     unfold henkinTermEquivCode
     definability
@@ -1015,7 +1015,7 @@ lemma provable_henkinEquivCode (hp : (ℒₒᵣ).IsSemisentence n p) :
     simpa [val_henkinEquiv] using tprovable_iff_provable.mp h
   have hs := hp.isSemiformula
   revert hp
-  induction hs using IsSemiformula.sigma1_structural_induction' with
+  induction hs using IsSemiformula.sigma1_structural_induction with
   | definable =>
     unfold henkinEquivCode
     definability

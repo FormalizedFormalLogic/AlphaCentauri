@@ -31,7 +31,7 @@ lemma termShift_inj {t u : V} (ht : IsUTerm L t) (hu : IsUTerm L u)
     (h : termShift L t = termShift L u) : t = u := by
   have H : ∀ t : V, IsUTerm L t → ∀ u, IsUTerm L u → termShift L t = termShift L u → t = u := by
     intro t ht
-    induction ht using IsUTerm.induction' 𝚷 with
+    induction ht using IsUTerm.induction 𝚷 with
     | definable => definability
     | bvar z =>
       intro u hu h
@@ -66,7 +66,7 @@ lemma shift_inj {p q : V} (hp : IsUFormula L p) (hq : IsUFormula L q)
     (h : shift L p = shift L q) : p = q := by
   have H : ∀ p : V, IsUFormula L p → ∀ q, IsUFormula L q → shift L p = shift L q → p = q := by
     intro p hp
-    induction hp using IsUFormula.ISigma1.pi1_succ_induction' with
+    induction hp using IsUFormula.ISigma1.pi1_succ_induction with
     | definable => definability
     | rel k R v hR hv =>
       intro q hq h
@@ -1405,7 +1405,7 @@ lemma RankedDerivable.of_succ {s : V} (h : RankedDerivable (∅ : Theory L) (r +
     RankedDerivable (∅ : Theory L) r s := by
   obtain ⟨d, rfl, hd, hr⟩ := h
   revert hr
-  induction hd using Derivation.induction1' 𝚺 with
+  induction hd using Derivation.induction1 𝚺 with
   | definable => definability
   | hAxL s hs p hp hn =>
     intro _
@@ -1595,7 +1595,7 @@ lemma subformulas_exs {p : V} (hp : IsUFormula L p) :
 - [HP98, §V.3(g)]
 -/
 lemma mem_subformulas_self {p : V} (hp : IsUFormula L p) : p ∈ subformulas L p := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k R v hR hv => simp [hR, hv]
   | nrel k R v hR hv => simp [hR, hv]
@@ -1650,7 +1650,7 @@ lemma subformulas_induction {motive : (p q : V) → IsUFormula L p → q ∈ sub
       motive p q h.isUFormula (h.subformulas_subset hq))
     {p q : V} (hp : IsUFormula L p) (hq : q ∈ subformulas L p) : motive p q hp hq := by
   have H (p : V) (hp : IsUFormula L p) : ∀ q, ∀ hq : q ∈ subformulas L p, motive p q hp hq := by
-    induction hp using IsUFormula.ISigma1.pi1_succ_induction' with
+    induction hp using IsUFormula.ISigma1.pi1_succ_induction with
     | definable => exact definable
     | rel k R v hR hv =>
       intro q hq

@@ -132,7 +132,7 @@ lemma termFvAssignVec_cons₂ {t₁ t₂ : V} (ht₁ : IsUTerm ℒₒᵣ t₁) (
 @[simp]
 lemma IsSemiterm.termFvAssign {n t : V} (ht : IsSemiterm ℒₒᵣ n t) :
     IsSemiterm ℒₒᵣ n (termFvAssign f t) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     simp [hz]
@@ -176,7 +176,7 @@ lemma termFvAssign_numeral (x : V) : termFvAssign f (numeral x) = numeral x := b
 
 lemma termFvAssign_termShift {b t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvAssign (b ∷ f) (termShift ℒₒᵣ t) = termFvAssign f t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -193,7 +193,7 @@ lemma termFvAssign_termShift {b t : V} (ht : IsUTerm ℒₒᵣ t) :
 
 lemma termFvAssign_termBShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvAssign f (termBShift ℒₒᵣ t) = termBShift ℒₒᵣ (termFvAssign f t) := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -213,7 +213,7 @@ lemma termFvAssign_termSubst {n m w t : V} (hw : IsSemitermVec ℒₒᵣ n m w)
     (ht : IsSemiterm ℒₒᵣ n t) :
     termFvAssign f (termSubst ℒₒᵣ w t) =
       termSubst ℒₒᵣ (termFvAssignVec n f w) (termFvAssign f t) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     simp [nth_termFvAssignVec hw.isUTerm hz]
@@ -363,7 +363,7 @@ lemma fvAssign_not_uformula {p : V} (hp : ¬IsUFormula ℒₒᵣ p) : fvAssign f
 @[simp]
 lemma IsSemiformula.fvAssign {n p : V} (hp : IsSemiformula ℒₒᵣ n p) :
     IsSemiformula ℒₒᵣ n (fvAssign f p) := by
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     simp [hR, hv.isUTerm, hv.termFvAssignVec]
@@ -408,7 +408,7 @@ lemma fvAssign_neg {p : V} (hp : IsUFormula ℒₒᵣ p) :
 lemma formulaComplexity_fvAssign {p : V} :
     IsUFormula ℒₒᵣ p → formulaComplexity ℒₒᵣ (fvAssign f p) = formulaComplexity ℒₒᵣ p := by
   intro hp
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k r v hr hv => simp [hr, hv, hv.termFvAssignVec]
   | nrel k r v hr hv => simp [hr, hv, hv.termFvAssignVec]
@@ -443,7 +443,7 @@ lemma fvAssign_shift {b p : V} (hp : IsUFormula ℒₒᵣ p) :
 lemma fvAssign_subst {n m w p : V} (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula ℒₒᵣ n p) :
     fvAssign f (subst ℒₒᵣ w p) = subst ℒₒᵣ (termFvAssignVec n f w) (fvAssign f p) := by
   revert m w
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     intro m w hw
@@ -525,7 +525,7 @@ lemma IsBounded.fvAssign {p : V} (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p)
   suffices ∀ p : V, IsBounded p → IsUFormula ℒₒᵣ p → IsBounded (Bootstrapping.fvAssign f p) from
     this p h hp
   intro p hp
-  induction hp using IsBounded.induction' 𝚷 with
+  induction hp using IsBounded.induction 𝚷 with
   | definable => definability
   | verum => simp
   | falsum => simp
@@ -575,7 +575,7 @@ lemma termFvAssign_eq_self {n t : V} (h : (ℒₒᵣ).IsClosedSemiterm n t) : te
   have ht := h.isSemiterm.isUTerm
   replace h := h.termShift_eq
   revert h
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     intro _
@@ -648,7 +648,7 @@ lemma fvAssign_qqExss {f p : V} (hp : IsUFormula ℒₒᵣ p) (k : V) :
 
 lemma termFvAssign_congr (h : ∀ i, f.[i] = g.[i]) {t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvAssign f t = termFvAssign g t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -744,7 +744,7 @@ lemma IsBounded.fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) {p : V} (hp :
   suffices ∀ p : V, IsBounded p → IsUFormula ℒₒᵣ p →
       IsBounded (Bootstrapping.fvSubst ℒₒᵣ w p) from this p h hp
   intro p hp
-  induction hp using IsBounded.induction' 𝚷 with
+  induction hp using IsBounded.induction 𝚷 with
   | definable => definability
   | verum => simp
   | falsum => simp
@@ -801,21 +801,20 @@ private lemma eq_bvar_zero_and_exists_termBShift_of_termFvSubstVec_eq {n a c u :
 lemma IsBounded.of_fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) {n p : V}
     (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.fvSubst ℒₒᵣ w p)) :
     IsBounded p := by
-  apply IsSemiformula.pi1_structural_induction
-    (P := fun n p ↦ IsBounded (Bootstrapping.fvSubst ℒₒᵣ w p) → IsBounded p)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp h
-  · definability
-  · simp
-  · simp
-  · simp
-  · simp
-  · intro n p q hp hq ihp ihq h
+  revert h
+  induction hp using IsSemiformula.pi1_structural_induction with
+  | definable => definability
+  | rel | nrel | verum | falsum => simp
+  | and n p q hp hq ihp ihq =>
+    intro h
     rw [fvSubst_and hp.isUFormula hq.isUFormula, IsBounded.and_iff] at h
     exact IsBounded.and_iff.mpr ⟨ihp h.1, ihq h.2⟩
-  · intro n p q hp hq ihp ihq h
+  | or n p q hp hq ihp ihq =>
+    intro h
     rw [fvSubst_or hp.isUFormula hq.isUFormula, IsBounded.or_iff] at h
     exact IsBounded.or_iff.mpr ⟨ihp h.1, ihq h.2⟩
-  · intro n p hp ih h
+  | all n p hp ih =>
+    intro h
     rw [fvSubst_all hp.isUFormula] at h
     obtain ⟨_, q, ⟨u, hu, rfl⟩, hq, he⟩ := IsBounded.of_all h
     have hb := ih (by simp [he, hq, Arithmetic.qqNLT])
@@ -828,7 +827,8 @@ lemma IsBounded.of_fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) {n p : V}
     obtain ⟨rfl, t, ht, rfl⟩ :=
       eq_bvar_zero_and_exists_termBShift_of_termFvSubstVec_eq hw ha hc hu hvv
     exact IsBounded.ball ht (IsBounded.or_iff.mp hb).2
-  · intro n p hp ih h
+  | exs n p hp ih =>
+    intro h
     rw [fvSubst_exs hp.isUFormula] at h
     obtain ⟨_, q, ⟨u, hu, rfl⟩, hq, he⟩ := IsBounded.of_ex h
     have hb := ih (by simp [he, hq, Arithmetic.qqLT])
@@ -942,7 +942,7 @@ lemma termFvUnshiftVec_cons₂ {t₁ t₂ : V} (ht₁ : IsUTerm ℒₒᵣ t₁) 
   rw [show (2 : V) = 0 + 1 + 1 by simp [one_add_one_eq_two], termFvUnshiftVec_cons] <;> simp [*]
 
 lemma IsUTerm.termFvUnshift {t : V} (ht : IsUTerm ℒₒᵣ t) : IsUTerm ℒₒᵣ (termFvUnshift t) := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -967,7 +967,7 @@ lemma IsUTermVec.termFvUnshiftVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) :
 
 lemma termFvUnshift_termShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvUnshift (termShift ℒₒᵣ t) = t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -983,7 +983,7 @@ lemma termFvUnshift_termShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
 
 lemma termFvUnshift_termBShift {t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvUnshift (termBShift ℒₒᵣ t) = termBShift ℒₒᵣ (termFvUnshift t) := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z =>
     simp
@@ -1146,7 +1146,7 @@ lemma IsBounded.fvUnshift {p : V} (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p
   suffices ∀ p : V, IsBounded p → IsUFormula ℒₒᵣ p → IsBounded (Bootstrapping.fvUnshift p) from
     this p h hp
   intro p hp
-  induction hp using IsBounded.induction' 𝚷 with
+  induction hp using IsBounded.induction 𝚷 with
   | definable => definability
   | verum => simp
   | falsum => simp

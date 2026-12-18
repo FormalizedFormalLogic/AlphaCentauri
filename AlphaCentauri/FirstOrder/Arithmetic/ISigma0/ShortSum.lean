@@ -21,11 +21,9 @@ lemma bounded_unique_iff (S : V) (P : V → Prop) :
     (∃! y, y < S ∧ P y) ↔ (∃ y < S, P y ∧ ∀ z < S, P z → z = y) := by
   constructor
   · rintro ⟨y, ⟨hy, h⟩, hu⟩
-    use y
-    exact ⟨hy, h, fun z hz hp ↦ hu z ⟨hz, hp⟩⟩
+    exact ⟨y, hy, h, fun z hz hp ↦ hu z ⟨hz, hp⟩⟩
   · rintro ⟨y, hy, h, hu⟩
-    use y
-    exact ⟨⟨hy, h⟩, fun z hz ↦ hu z hz.left hz.right⟩
+    exact ⟨y, ⟨hy, h⟩, fun z hz ↦ hu z hz.left hz.right⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma iteration_iff (R : V → V → V → Prop) (S n : V) (R' : V → V → V → V → Prop) :
@@ -132,11 +130,9 @@ instance countStep_definable [𝚺ᴬ₀.DefinablePred P] (S : V) : 𝚺ᴬ₀.D
 lemma count_transition (P : V → Prop) (S : V) : Transition (CountStep P S) S := by
   intro t x hx
   by_cases hit : P t ∧ x + 1 < S
-  · use x + 1
-    exact ⟨⟨hit.right, Or.inl ⟨hit.left, hit.right, rfl⟩⟩,
+  · exact ⟨x + 1, ⟨hit.right, Or.inl ⟨hit.left, hit.right, rfl⟩⟩,
       fun _ hy ↦ hy.right.elim (fun h ↦ h.right.right) (fun h ↦ (h.left hit).elim)⟩
-  · use x
-    exact ⟨⟨hx, Or.inr ⟨hit, rfl⟩⟩,
+  · exact ⟨x, ⟨hx, Or.inr ⟨hit, rfl⟩⟩,
       fun _ hy ↦ hy.right.elim (fun h ↦ (hit ⟨h.left, h.right.left⟩).elim) (fun h ↦ h.right)⟩
 
 def BitCount (P : V → Prop) (k S K h : V) (d : ℕ) (n y : V) : Prop :=
@@ -190,18 +186,15 @@ lemma count_bound (s : Short k S K h d N) (hn : n ≤ N) (hx : BitCount P k S K 
   · definability
   case zero =>
     intro _
-    use 0
-    exact ⟨le_rfl, count_zero s⟩
+    exact ⟨0, le_rfl, count_zero s⟩
   case succ n ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
     obtain ⟨y, hy, hit⟩ := ih lt.le
     have e := count_next s lt hit hy
     by_cases p : P n
-    · use y + 1
-      exact ⟨add_le_add_left hy _, e.left p⟩
-    · use y
-      exact ⟨hy.trans (lt_add_one n).le, e.right p⟩
+    · exact ⟨y + 1, add_le_add_left hy _, e.left p⟩
+    · exact ⟨y, hy.trans (lt_add_one n).le, e.right p⟩
 
 lemma count_recurrence (s : Short k S K h d N) (hn : n < N)
     (hx : BitCount P k S K h d n x) :
@@ -343,8 +336,7 @@ lemma half_lt (hx : x < S) (hz : z < S) : (x + z) / 2 < S := by
 lemma carry_transition (ha : SmallColumns R S) : Transition (CarryStep R S) S := by
   intro j x hx
   obtain ⟨z, ⟨hz, h⟩, uniq⟩ := ha j
-  use (x + z) / 2
-  apply And.intro ⟨half_lt hx hz, z, hz, h, rfl⟩
+  refine ⟨(x + z) / 2, ⟨half_lt hx hz, z, hz, h, rfl⟩, ?_⟩
   rintro y ⟨_, w, hw, hw', rfl⟩
   rw [uniq w ⟨hw, hw'⟩]
 
@@ -390,8 +382,7 @@ lemma low_word_exists (r : Width k S K h d b B) (ha : SmallColumns R S) :
     unfold P
     definability
   obtain ⟨l, ⟨hl, bits⟩, _⟩ := bit_comprehension (P := P) r.word
-  use l
-  apply And.intro hl
+  refine ⟨l, hl, ?_⟩
   intro j hj x hx hc z hz hcol
   have he : digit j l = 1 ↔ (x + z) % 2 = 1 := by
     rw [bits j hj]
@@ -454,8 +445,7 @@ lemma readout_add (r : Width k S K h d b B)
   · definability
   case zero =>
     intro _ w _ hw
-    use 0
-    exact ⟨r.states.range_pos, carry_zero r ha, 0, r.states.range_pos, carry_zero r hd,
+    exact ⟨0, r.states.range_pos, carry_zero r ha, 0, r.states.range_pos, carry_zero r hd,
       by simp [hw.zero_uniq]⟩
   case succ j ih =>
     intro hj w _ hw
@@ -466,12 +456,7 @@ lemma readout_add (r : Width k S K h d b B)
     obtain ⟨hz', hcol'⟩ := inc j hj' z hz hcol
     have step := carry_next r ha hj' hcx hz hcol
     have step' := carry_next r hd hj' hcx' hz' hcol'
-    use (x + z) / 2
-    apply And.intro step.left
-    apply And.intro step
-    use (x' + (z + digit j v)) / 2
-    apply And.intro step'.left
-    apply And.intro step'
+    refine ⟨(x + z) / 2, step.left, step, (x' + (z + digit j v)) / 2, step'.left, step', ?_⟩
     rw [hw.uniq he.succ,
       column_value_next he (low' j hj' x' hx' hcx' _ hz' hcol'),
       column_value_next he (low j hj' x hx hcx _ hz hcol),
@@ -508,8 +493,7 @@ lemma readout_zero (r : Width k S K h d b B) (ha : SmallColumns R S)
       intro h
       have lt := succ_le_iff_lt.mp h
       simpa using carry_next r ha lt (ih lt.le) r.states.range_pos (zero j)
-  use 0
-  refine ⟨r.word.range_pos, ?_, 0, r.states.range_pos, always b le_rfl, by simp⟩
+  refine ⟨0, r.word.range_pos, ?_, 0, r.states.range_pos, always b le_rfl, by simp⟩
   intro j hj x _ hcx z hz hcol
   rw [(carry_total r ha hj.le).unique hcx (always j hj.le),
     (ha j).unique ⟨hz, hcol⟩ ⟨r.states.range_pos, zero j⟩]
@@ -541,8 +525,7 @@ lemma PrefixSum.bound [𝚺ᴬ₀.DefinableRel R'] (p : PrefixSum R N B R')
   · definability
   case zero =>
     intro _
-    use 0
-    exact ⟨Arithmetic.zero_le _, p.zero⟩
+    exact ⟨0, Arithmetic.zero_le _, p.zero⟩
   case succ m ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
@@ -569,8 +552,7 @@ lemma PrefixSum.agree {R'' : V → V → Prop}
   · definability
   case zero =>
     intro _
-    use 0
-    exact ⟨Arithmetic.zero_le _, p.zero, q.zero⟩
+    exact ⟨0, Arithmetic.zero_le _, p.zero, q.zero⟩
   case succ m ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
@@ -585,8 +567,7 @@ lemma columns_small (s : Short k S K h d N) (hm : m ≤ N) :
     SmallColumns (fun j ↦ Column R k S K h B d j m) S := by
   intro j
   obtain ⟨z, hz, uniq⟩ := column_total (R := R) (B := B) s hm j
-  use z
-  exact ⟨⟨hz.left, hz⟩, fun x hx ↦ uniq x hx.right⟩
+  exact ⟨z, ⟨hz.left, hz⟩, fun x hx ↦ uniq x hx.right⟩
 
 instance column_at_prefix [𝚺ᴬ₀.DefinableRel₃ (Column R k S K h B d)] (m : V) :
     𝚺ᴬ₀.DefinableRel (fun j ↦ Column R k S K h B d j m) := by
@@ -601,8 +582,7 @@ lemma short_sum [𝚺ᴬ₀.DefinableRel₃ (Column R k S K h B d)]
   · intro m hm
     have sm := columns_small (R := R) (B := B) s hm
     obtain ⟨y, _, hy⟩ := readout_exists r sm
-    use y
-    exact ⟨hy, fun z hz ↦ readout_unique r sm hz hy⟩
+    exact ⟨y, hy, fun z hz ↦ readout_unique r sm hz hy⟩
   · exact readout_zero r (columns_small s (Arithmetic.zero_le N)) (fun _ ↦ count_zero s)
   · intro m hm x hx hf y hy
     have sm := columns_small (R := R) (B := B) s hm.le
@@ -769,8 +749,7 @@ lemma sizes_exist (pos : 0 < X) : ∃ w ≤ X, ∃ S ≤ X, ∃ K ≤ X, Sizes X
   obtain ⟨w, hw, he, _⟩ := log_pos pos
   obtain ⟨S, ⟨hs, hs'⟩, _⟩ := power_initial_segment he (sqrt_le_self (log X))
   obtain ⟨K, ⟨hk, hk'⟩, _⟩ := power_initial_segment he (sqrt_spec_le (log X))
-  use w
-  exact ⟨hw, S, hs.trans hw, K, hk.trans hw, he, hs', hk'⟩
+  exact ⟨w, hw, S, hs.trans hw, K, hk.trans hw, he, hs', hk'⟩
 
 lemma Sizes.unique {v t l : V} (s : Sizes X w S K) (s' : Sizes X v t l) : w = v ∧ S = t ∧ K = l :=
   ⟨s.left.uniq s'.left, s.right.left.uniq s'.right.left, s.right.right.uniq s'.right.right⟩
@@ -852,8 +831,7 @@ lemma polySum_iff (s : Sizes X w S K) (pos : 0 < X) (m y : V) :
 lemma restrict_entries (rows : Entries R N l) (bound : l ≤ B) : Entries (Restrict R l) N B := by
   intro t ht
   obtain ⟨x, ⟨hx, h⟩, uniq⟩ := rows t ht
-  use x
-  exact ⟨⟨lt_of_lt_of_le hx bound, hx, h⟩, fun z hz ↦ uniq z hz.right⟩
+  exact ⟨x, ⟨lt_of_lt_of_le hx bound, hx, h⟩, fun z hz ↦ uniq z hz.right⟩
 
 lemma PrefixSum.of_restrict (p : PrefixSum (Restrict R l) N B R') (bound : l ≤ B) :
     PrefixSum R N l R' :=
@@ -980,11 +958,9 @@ variable {z w B : V}
 lemma binaryLevel_exists (z : V) : ∃! w, Exponential (log z) w := by
   rcases (Arithmetic.zero_le z).eq_or_lt with h | h
   · rw [← h, log_zero]
-    use 1
-    exact ⟨by simp, fun _ hw ↦ Exponential.zero_uniq hw⟩
+    exact ⟨1, by simp, fun _ hw ↦ Exponential.zero_uniq hw⟩
   obtain ⟨w, _, hw, _⟩ := log_pos h
-  use w
-  exact ⟨hw, fun _ hu ↦ hu.uniq hw⟩
+  exact ⟨w, hw, fun _ hu ↦ hu.uniq hw⟩
 
 noncomputable def binaryLevel (z : V) : V := Classical.choose! (binaryLevel_exists z)
 
@@ -1073,8 +1049,7 @@ lemma CountRoom.enlarge (room : CountRoom X d) (le : X ≤ z) : CountRoom z d :=
 
 lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   obtain ⟨X,d,room,bound⟩ := h
-  use X
-  exact ⟨d,room,le.trans bound⟩
+  exact ⟨X, d, room, le.trans bound⟩
 
 lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   let l : V := ((2 ^ cutoff d 1 : ℕ) : V)
@@ -1084,8 +1059,7 @@ lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   have lim : (cutoff d 1 : V) ≤ log z :=
     (standard_power (V := V) (cutoff d 1)).log_eq_of_exp.ge.trans
       (log_monotone (show l ≤ z from le_add_self))
-  use z
-  exact ⟨d,⟨one_lt_two.trans_le two,lim⟩,
+  exact ⟨z, d, ⟨one_lt_two.trans_le two,lim⟩,
     h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xl) d)⟩
 
 lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m * n) := by

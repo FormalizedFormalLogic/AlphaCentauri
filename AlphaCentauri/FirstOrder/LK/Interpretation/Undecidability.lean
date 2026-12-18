@@ -118,6 +118,9 @@ lemma undecidable_of_undecidable_pullback (h : Entailment.Undecidable π.pullbac
   use π.translate, π.trln.computable_translate
   exact fun _ ↦ provable_pullback_iff
 
+instance [L₁.DecidableEq] [T.RE] : π.pullback.RE :=
+  ⟨(Theory.rePred_theory (T := T)).comp π.trln.computable_translate⟩
+
 include π
 
 /-- A consistent theory directly interpreting an essentially undecidable theory is undecidable,

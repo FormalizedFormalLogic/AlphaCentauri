@@ -3,6 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
+public import Foundation.Vorspiel.Tactic.Disj
 
 /-! # Models coding their own theory -/
 
@@ -15,21 +16,23 @@ open Semantics Semiformula Tarski.Structure
 variable (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 private noncomputable def codingTheory (n : ℕ) : Theory (Language.oringConst 1) :=
-  𝗘𝗤 _ ∪ Semiformula.lMap (Language.Hom.add₁ ℒₒᵣ _) '' Semantics.theory M↓[ℒₒᵣ]
-    ∪ (fun σ : ArithmeticSentence ↦ lift (“↑(Encodable.encode σ) ∈ #0” : ArithmeticSemisentence 1))
-        '' {σ | Encodable.encode σ < n ∧ M↓[ℒₒᵣ] ⊧ σ}
-    ∪ (fun σ : ArithmeticSentence ↦ lift (∼“↑(Encodable.encode σ) ∈ #0” : ArithmeticSemisentence 1))
-        '' {σ | Encodable.encode σ < n ∧ ¬M↓[ℒₒᵣ] ⊧ σ}
-    ∪ (fun m : ℕ ↦ lift (“↑m < #0” : ArithmeticSemisentence 1)) '' {m | m < n}
+  {φ | φ ∈ 𝗘𝗤 _ ∨ φ ∈ Semiformula.lMap (Language.Hom.add₁ ℒₒᵣ _) '' Semantics.theory M↓[ℒₒᵣ] ∨
+    φ ∈ (fun σ : ArithmeticSentence ↦
+        lift (“↑(Encodable.encode σ) ∈ #0” : ArithmeticSemisentence 1))
+      '' {σ | Encodable.encode σ < n ∧ M↓[ℒₒᵣ] ⊧ σ} ∨
+    φ ∈ (fun σ : ArithmeticSentence ↦
+        lift (∼“↑(Encodable.encode σ) ∈ #0” : ArithmeticSemisentence 1))
+      '' {σ | Encodable.encode σ < n ∧ ¬M↓[ℒₒᵣ] ⊧ σ} ∨
+    φ ∈ (fun m : ℕ ↦ lift (“↑m < #0” : ArithmeticSemisentence 1)) '' {m | m < n}}
 
 private lemma codingTheory_cumulative : Cumulative (codingTheory M) := by
   intro n
-  rintro _ ((((h | h) | ⟨σ, hσ, rfl⟩) | ⟨σ, hσ, rfl⟩) | ⟨m, hm, rfl⟩)
-  · exact Or.inl <| Or.inl <| Or.inl <| Or.inl h
-  · exact Or.inl <| Or.inl <| Or.inl <| Or.inr h
-  · exact Or.inl <| Or.inl <| Or.inr ⟨σ, ⟨hσ.1.trans n.lt_succ_self, hσ.2⟩, rfl⟩
-  · exact Or.inl <| Or.inr ⟨σ, ⟨hσ.1.trans n.lt_succ_self, hσ.2⟩, rfl⟩
-  · exact Or.inr ⟨m, hm.trans n.lt_succ_self, rfl⟩
+  rintro _ (h | h | ⟨σ, hσ, rfl⟩ | ⟨σ, hσ, rfl⟩ | ⟨m, hm, rfl⟩)
+  · disj 1; exact h
+  · disj 2; exact h
+  · disj 3; exact ⟨σ, ⟨hσ.1.trans n.lt_succ_self, hσ.2⟩, rfl⟩
+  · disj 4; exact ⟨σ, ⟨hσ.1.trans n.lt_succ_self, hσ.2⟩, rfl⟩
+  · disj 5; exact ⟨m, hm.trans n.lt_succ_self, rfl⟩
 
 private lemma evalb_mem_iff (m : ℕ) (v : Fin 1 → M) :
     (“↑m ∈ #0” : ArithmeticSemisentence 1).Evalb v ↔ (m : M) ∈ v 0 := by
@@ -48,7 +51,7 @@ private lemma satisfiable_codingTheory (n : ℕ) : Satisfiable (codingTheory M n
         · exact Set.mem_Iic.mpr le_rfl))
   use strucOfTuple M ![a]
   apply modelsSet_iff.mpr
-  rintro _ ((((h | h) | ⟨σ, hσ, rfl⟩) | ⟨σ, hσ, rfl⟩) | ⟨m, hm, rfl⟩)
+  rintro _ (h | h | ⟨σ, hσ, rfl⟩ | ⟨σ, hσ, rfl⟩ | ⟨m, hm, rfl⟩)
   · exact modelsSet_iff.mp (strucOfTuple_models_eq M ![a]) h
   · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image M ![a] ⟨fun _ h ↦ h⟩) h
   · rw [strucOfTuple_models_lift_iff, evalb_mem_iff, Matrix.cons_val_zero, ← mem_codedSet, ha]
@@ -73,10 +76,10 @@ theorem exists_model_codedTheory :
   have sat : Satisfiable (⋃ n, codingTheory M n) :=
     Compact.satisfiable_iUnion (codingTheory_cumulative M) (satisfiable_codingTheory M)
   have : 𝗘𝗤 (Language.oringConst 1) ⪯ ⋃ n, codingTheory M n := Entailment.WeakerThan.ofSubset <|
-    Set.subset_iUnion_of_subset 0 fun _ hx ↦ Or.inl <| Or.inl <| Or.inl <| Or.inl hx
+    Set.subset_iUnion_of_subset 0 fun _ hx ↦ by disj 1; exact hx
   have hT : (ModelOfSatEq sat)↓[ℒₒᵣ] ⊧* Semantics.theory M↓[ℒₒᵣ] :=
-    models_of_lMap_image_subset sat <| Set.subset_iUnion_of_subset 0 fun _ hx ↦
-      Or.inl <| Or.inl <| Or.inl <| Or.inr hx
+    models_of_lMap_image_subset sat <| Set.subset_iUnion_of_subset 0 fun _ hx ↦ by
+      disj 2; exact hx
   have hPA : (ModelOfSatEq sat)↓[ℒₒᵣ] ⊧* 𝗣𝗔 := modelsSet_iff.mpr fun σ hσ ↦
     modelsSet_iff.mp hT (modelsSet_iff.mp (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗣𝗔) hσ : M↓[ℒₒᵣ] ⊧ σ)
   have e (σ : ArithmeticSentence) : M↓[ℒₒᵣ] ⊧ σ ↔ (ModelOfSatEq sat)↓[ℒₒᵣ] ⊧ σ := by
@@ -94,7 +97,7 @@ theorem exists_model_codedTheory :
   and_intros
   · intro m
     have h := modelsSet_iff.mp (ModelOfSatEq.models sat) <| Set.mem_iUnion_of_mem (m + 1)
-      (Or.inr ⟨m, m.lt_succ_self, rfl⟩ : _ ∈ codingTheory M (m + 1))
+      (by disj 5; exact ⟨m, m.lt_succ_self, rfl⟩ : _ ∈ codingTheory M (m + 1))
     exact (evalb_lt_iff _ m _).mp ((models_lift_iff sat _).mp h)
   · intro σ
     constructor
@@ -102,7 +105,7 @@ theorem exists_model_codedTheory :
       by_contra hn
       have h := modelsSet_iff.mp (ModelOfSatEq.models sat) <|
         Set.mem_iUnion_of_mem (Encodable.encode σ + 1)
-          (Or.inl <| Or.inr ⟨σ, ⟨(Encodable.encode σ).lt_succ_self, fun h ↦ hn ((e σ).mp h)⟩, rfl⟩ :
+          (by disj 4; exact ⟨σ, ⟨(Encodable.encode σ).lt_succ_self, fun h ↦ hn ((e σ).mp h)⟩, rfl⟩ :
             _ ∈ codingTheory M (Encodable.encode σ + 1))
       have h' := (models_lift_iff sat _).mp h
       simp only [LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq] at h'
@@ -110,7 +113,7 @@ theorem exists_model_codedTheory :
     · intro hσ
       have h := modelsSet_iff.mp (ModelOfSatEq.models sat) <|
         Set.mem_iUnion_of_mem (Encodable.encode σ + 1)
-          (Or.inl <| Or.inl <| Or.inr ⟨σ, ⟨(Encodable.encode σ).lt_succ_self, (e σ).mpr hσ⟩, rfl⟩ :
+          (by disj 3; exact ⟨σ, ⟨(Encodable.encode σ).lt_succ_self, (e σ).mpr hσ⟩, rfl⟩ :
             _ ∈ codingTheory M (Encodable.encode σ + 1))
       exact (evalb_mem_iff _ _ _).mp ((models_lift_iff sat _).mp h)
 

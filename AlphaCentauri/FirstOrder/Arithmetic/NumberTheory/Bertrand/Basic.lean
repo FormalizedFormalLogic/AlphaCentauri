@@ -122,10 +122,7 @@ lemma weakPigeonhole_succ_mul_of_le_length {R : V → V → Prop} (hR : 𝚺ᴬ�
   rw [e₁, e₂] at h₁
   have h₂ : L * b ≤ K * b := le_of_add_le_add_right h₁
   have h₃ : (K + 1) * b ≤ K * b := (mul_le_mul_right hL).trans h₂
-  have e₃ : (K + 1) * b = K * b + b := by grind
-  rw [e₃] at h₃
-  have h₄ : K * b + b ≤ K * b + 0 := by rwa [add_zero]
-  exact absurd hb (not_lt.mpr (le_of_add_le_add_left h₄))
+  grind +splitImp [add_mul]
 
 lemma eq_of_mul_add_eq {a a' m : V} (hx : x < m) (hx' : x' < m)
     (h : a * m + x = a' * m + x') : a = a' ∧ x = x' := by

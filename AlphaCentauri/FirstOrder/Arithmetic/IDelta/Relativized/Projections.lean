@@ -342,7 +342,8 @@ lemma run_succ (hi : i < n) (u : ColumnRun F T w K h S r m x i y)
   obtain ⟨a,ha,b,hb,ax,g,by'⟩ := u t ht
   obtain ⟨d,⟨hd,dz⟩,_⟩ := R.pair F ht z
   have it := R.iterate (by definability) (tr t ht)
-  refine ⟨a,ha,d,hd,ax,it.step 0 i (hi.trans_le R.steps) a ha b hb d hd g ?_,dz⟩
+  use a
+  refine ⟨ha,d,hd,ax,it.step 0 i (hi.trans_le R.steps) a ha b hb d hd g ?_,dz⟩
   rw [zero_add]
   exact advance t ht b hb d hd by' dz
 
@@ -408,7 +409,8 @@ lemma point_sum (ht : t < p) (hx : x < K) (hi : i < w) (ax : AtColumn F w K h x 
   obtain ⟨u,_,cu,eu⟩ := ax
   obtain ⟨v,_,cv,ev⟩ := by'
   obtain ⟨z,⟨hz,cz⟩,_⟩ := R.column R.gt (fieldAdd K x y) i
-  refine ⟨z,hz,cz,R.eval_add F ht eu ev ?_⟩
+  use z
+  refine ⟨hz,cz,R.eval_add F ht eu ev ?_⟩
   intro j hj
   rw [cz j hj,cu j hj,cv j hj,R.bit_sum F hx (capacity hi j)]
 
@@ -441,7 +443,8 @@ lemma shift_top (hx : 2 * x < K) : digit ((w-1)+w*h) x = 0 := by
 lemma point_shift (hi : i + 1 < w) (ax : AtColumn F w K h x i t a) : AtColumn F w K h (2*x) (i+1) t
     a := by
   obtain ⟨u,hu,cu,eu⟩ := ax
-  refine ⟨u,hu,?_,eu⟩
+  use u
+  refine ⟨hu,?_,eu⟩
   intro j hj
   rw [cu j hj,add_right_comm i 1,R.shifted_bit (capacity ((lt_add_one i).trans hi) j)]
 
@@ -449,7 +452,8 @@ lemma point_wrap (ht : t < p) (hx : 2 * x < K) (ax : AtColumn F w K h x (w - 1) 
     K h (2*x) 0 t (F.mul t a) := by
   obtain ⟨u,_,cu,eu⟩ := ax
   obtain ⟨v,⟨hv,cv⟩,_⟩ := R.column R.gt (2*x) 0
-  refine ⟨v,hv,cv,R.eval_shift F ht eu ?_ ?_ ?_⟩
+  use v
+  refine ⟨hv,cv,R.eval_shift F ht eu ?_ ?_ ?_⟩
   · rw [cu 0 (lt_succ_iff_le.mpr (Arithmetic.zero_le h)),sub_zero,R.shift_top hx]
   · intro j hj
     have eq : h-(j+1)+1 = h-j := by
@@ -1317,7 +1321,7 @@ lemma read_move (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hb : Exp
   have up := div_lt_of_lt_mul hx
   have a := (field_add_spec hK lo (pathOperand 0 o (x/K))).left
   obtain ⟨range,bits⟩ := letter_value hn sh r.left o
-  refine ⟨range,?_⟩
+  use range
   intro j hj
   unfold movePair pathSide
   rw [low_pack a,high_pack a]
@@ -1668,7 +1672,8 @@ lemma WordPaths.inverse (paths : WordPaths hn L T W) (sh : ShiftFamily l N T) (z
     intro bound v hv
     have lt := succ_le_iff_lt.mp bound
     obtain ⟨u,hu,e,un⟩ := ih lt.le _ (letter_value hn sh hv (slot 4 16 z i)).left
-    refine ⟨u,hu,?_,?_⟩
+    use u
+    refine ⟨hu,?_,?_⟩
     · rw [paths.step z i lt u hu,letter_reverse hn sh _ (paths.range z i u) hv]
       exact e
     · intro y hy h
@@ -1840,7 +1845,8 @@ lemma append_reverse (hD : Exponential (4 * (s * J)) D) (ht : t < J) (z a : V) :
     · exact ⟨_,slot_lt word_radix z i,.inl ⟨e,rfl⟩⟩
     · exact ⟨_,slot_lt word_radix a _,.inr ⟨e,rfl⟩⟩
   obtain ⟨z',hz',g⟩ := slot_pack word_radix hD ex
-  refine ⟨z',hz',?_,?_⟩
+  use z'
+  refine ⟨hz',?_,?_⟩
   · intro i hi
     have l := hi.trans_le (Arithmetic.mul_le_mul_left ht.le)
     exact ((g i l).resolve_right (fun h ↦ h.left hi)).right.symm
@@ -2037,7 +2043,8 @@ lemma extend (ht : t < J) (hx : x < N) (g : Projection F W N u s D t α x y) : �
   obtain ⟨v,hv,eq,rev⟩ := append_reverse R.space ht z
     (stageWord F N u s t α (stageVertex W N u s t z x))
   have id := R.stage_agree ht.le hx eq
-  refine ⟨v,hv,?_,id⟩
+  use v
+  refine ⟨hv,?_,id⟩
   intro i hi
   rcases eq_or_lt_of_le (lt_succ_iff_le.mp hi) with e|l'
   · subst i

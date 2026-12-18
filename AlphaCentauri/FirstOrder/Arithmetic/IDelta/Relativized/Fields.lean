@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 public import AlphaCentauri.ToMathlib.Algebra.BinaryLaws
+public import Foundation.Vorspiel.Tactic.Disj
 /-! # Fields
 
 Finite fields of characteristic two on words, and polynomials over them.
@@ -110,7 +111,8 @@ lemma certified_iff :
     Certified R k Q A n v ↔ Supports R k Q A n (fun x ↦ v = x) := by
   constructor
   · rintro ⟨l, hl, c, hc, ok, hit⟩
-    refine ⟨_, ⟨l, hl, c, hc, rfl⟩, ?_, ?_⟩
+    use InPool k Q l c, ⟨l, hl, c, hc, rfl⟩
+    constructor
     · rintro _ ⟨i, hi, rfl⟩
       exact ok i hi
     · rintro _ rfl
@@ -450,9 +452,9 @@ lemma extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
   refine ⟨_, small, certificate_five product_positive hq ha le (five_calls_fit h)
     a₁ b₁ c₁ d₁ e₁ (room x y _ hx hy small) ?_⟩
   rw [rule_at]
-  refine Or.inr ⟨q, le_mul_self_of_pos_right pq.pos, gt, rfl, a, a₀, b, b₀, c, c₀, d, d₀, e, e₀,
-    Or.inl (Or.inl (Or.inl rfl)), Or.inl (Or.inl (Or.inr rfl)), Or.inl (Or.inr (Or.inl rfl)),
-    Or.inl (Or.inr (Or.inr rfl)), Or.inr rfl, rfl⟩
+  disj 2
+  exact ⟨q, le_mul_self_of_pos_right pq.pos, gt, rfl, a, a₀, b, b₀, c, c₀, d, d₀, e, e₀,
+    by simp, by simp, by simp, by simp, by simp, rfl⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma one_bit_product (hx : x < 2) (hy : y < 2) : x * y < 2 := by
@@ -501,7 +503,7 @@ def Answer (k Q A L z p x y : V) : Prop :=
 lemma answer_unique (k Q A L p x y : V) : ∃! z, Answer k Q A L z p x y := by
   by_cases h : x < p ∧ y < p ∧ ∃ v < p, ProductAt k Q A L p x y v
   · obtain ⟨hx, hy, z, hz, ok⟩ := h
-    refine ⟨_, Or.inl ⟨hx, hy, hz, ok⟩, ?_⟩
+    use z, Or.inl ⟨hx, hy, hz, ok⟩
     rintro u (⟨_, _, hu, hit⟩ | ⟨no, _⟩)
     · exact product_unique k Q A L p _ hx _ hy _ hu _ hz hit ok
     · exact (no ⟨hx, hy, z, hz, ok⟩).elim
@@ -884,7 +886,7 @@ lemma inverse_unique (x : V) : ∃! y, F.Inverse y x := by
   by_cases h : x < p ∧ x ≠ 0
   · obtain ⟨y, eq⟩ := F.algebra.exists_mul_eq_one ⟨x, h.1⟩ (fun e ↦ h.2 (congrArg Subtype.val e))
     have inv : F.mul x y = 1 := congrArg Subtype.val eq
-    refine ⟨_, Or.inl ⟨h.1, h.2, y.property, inv⟩, ?_⟩
+    use y.val, Or.inl ⟨h.1, h.2, y.property, inv⟩
     rintro z (⟨_, _, hz, e⟩ | ⟨no, _⟩)
     · exact F.cancel h.1 hz y.property h.2 (e.trans inv.symm)
     · exact (no h).elim

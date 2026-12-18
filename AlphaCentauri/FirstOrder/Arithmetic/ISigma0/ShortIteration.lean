@@ -440,7 +440,7 @@ end Packing
 
 section Word
 
-variable {k Q n K i j z y u : V}
+variable {k Q n K i z y u : V}
 
 def ShiftValue (z i y : V) : Prop :=
   (∃ u ≤ z, Exponential i u ∧ y = z / u) ∨ ((¬∃ u ≤ z, Exponential i u) ∧ y = 0)

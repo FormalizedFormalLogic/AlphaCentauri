@@ -89,7 +89,7 @@ end Paths
 
 section Growth
 
-variable {m w h S X H : V}
+variable {m w l S g : V}
 
 /-- Multiplying the exponent by a standard natural number. -/
 lemma power_scale (hw : Exponential m w) (a : ℕ) : Exponential (m * (a : V)) (w ^ a) := by
@@ -108,11 +108,11 @@ lemma square_le_power (hw : Exponential m w) (hm : 4 ≤ m) : m ^ 2 ≤ w := by
   induction i using ISigma0.succ_induction
   · definability
   case zero =>
-    intro _ h
-    exact False.elim (not_lt_of_ge h (by simp))
+    intro _ l
+    exact False.elim (not_lt_of_ge l (by simp))
   case succ i ih =>
-    intro hi h u hu he
-    rcases lt_or_eq_of_le h with lt | eq
+    intro hi l u hu he
+    rcases lt_or_eq_of_le l with lt | eq
     · have h4 : 4 ≤ i := lt_succ_iff_le.mp lt
       have h2 : (2 : V) < i := lt_of_lt_of_le Exponential.two_lt_four h4
       obtain ⟨v, rfl, hv⟩ := Exponential.exponential_succ.mp he
@@ -129,14 +129,14 @@ lemma square_le_power (hw : Exponential m w) (hm : 4 ≤ m) : m ^ 2 ≤ w := by
           (Exponential.bit_zero (V := V) Exponential.exponential_two_four)
       exact (h16.uniq he).le
 
-/-- `h ^ a < S` when `Exponential h S` and `a * (2 * a + 4) ≤ h`. -/
-lemma polynomial_lt_power (hs : Exponential h S) (a : ℕ) (ha : a ≠ 0)
-    (big : (a : V) * (2 * (a : V) + 4) ≤ h) : h ^ a < S := by
+/-- `l ^ a < S` when `Exponential l S` and `a * (2 * a + 4) ≤ l`. -/
+lemma polynomial_lt_power (hs : Exponential l S) (a : ℕ) (ha : a ≠ 0)
+    (big : (a : V) * (2 * (a : V) + 4) ≤ l) : l ^ a < S := by
   have pos : 0 < (a : V) := by
     cases a with
     | zero => exact (ha rfl).elim
     | succ a => rw [Nat.cast_succ]; exact lt_of_le_of_lt (Arithmetic.zero_le _) (lt_add_one _)
-  let m := h / (a : V)
+  let m := l / (a : V)
   have lower : 2 * (a : V) + 4 ≤ m := by
     have e := div_monotone big (a : V)
     rwa [div_mul_right _ pos] at e
@@ -144,25 +144,25 @@ lemma polynomial_lt_power (hs : Exponential h S) (a : ℕ) (ha : a ≠ 0)
   have hm : 1 ≤ m := le_trans (by simp : (1 : V) ≤ 4) h4
   have h2 : 2 * (a : V) ≤ m := le_trans le_self_add lower
   have hm' : m + 1 ≤ 2 * m := by rw [two_mul]; exact add_le_add_right hm _
-  have small : h < m ^ 2 := calc
-    h < (a : V) * (m + 1) := lt_mul_div h pos
+  have small : l < m ^ 2 := calc
+    l < (a : V) * (m + 1) := lt_mul_div l pos
     _ ≤ (a : V) * (2 * m) := Arithmetic.mul_le_mul_left hm'
     _ = 2 * (a : V) * m := by rw [← mul_assoc, mul_comm (a : V) 2]
     _ ≤ m * m := Arithmetic.mul_le_mul_right h2
     _ = m ^ 2 := (sq _).symm
-  obtain ⟨w, ⟨_, hw⟩, _⟩ := power_initial_segment hs (show m ≤ h from div_le _ _)
+  obtain ⟨w, ⟨_, hw⟩, _⟩ := power_initial_segment hs (show m ≤ l from div_le _ _)
   have lt := lt_of_lt_of_le small (square_le_power hw h4)
   exact lt_of_lt_of_le (pow_lt_pow_left₀ lt (Arithmetic.zero_le _) ha)
-    ((power_scale hw a).monotone_le hs (div_mul_le h (a : V)))
+    ((power_scale hw a).monotone_le hs (div_mul_le l (a : V)))
 
-/-- A block width of the square root of `H` is enough for any fixed power of `H`. -/
-lemma log_length_bound (hh : 1 < h) (small : H < (h + 1) ^ 2) (a : ℕ) : H ^ a ≤ h ^ (4 * a) := by
-  have e : h + 1 ≤ h ^ 2 := lt_iff_succ_le.mp (lt_square_of_lt hh)
-  have e' : H ≤ h ^ 4 := by
+/-- A block width of the square root of `g` is enough for any fixed power of `g`. -/
+lemma log_length_bound (hh : 1 < l) (small : g < (l + 1) ^ 2) (a : ℕ) : g ^ a ≤ l ^ (4 * a) := by
+  have e : l + 1 ≤ l ^ 2 := lt_iff_succ_le.mp (lt_square_of_lt hh)
+  have e' : g ≤ l ^ 4 := by
     rw [pow_four_eq_sq_sq]
     exact small.le.trans (Arithmetic.sq_le_sq.mpr e)
   rw [pow_mul]
-  exact pow_le_pow_left₀ (Arithmetic.zero_le H) e' a
+  exact pow_le_pow_left₀ (Arithmetic.zero_le g) e' a
 
 end Growth
 
@@ -172,11 +172,11 @@ section Block
 def Transition (R : V → V → V → Prop) (S : V) : Prop :=
   ∀ t, ∀ x < S, ∃! y, y < S ∧ R t x y
 
-/-- `I a j x y`: `y` is the output after `j` steps of `R` starting in `x` at time `a`. -/
-structure Iteration (R : V → V → V → Prop) (S n : V) (I : V → V → V → V → Prop) : Prop where
-  total : ∀ a, ∀ j ≤ n, ∀ x < S, ∃! y, y < S ∧ I a j x y
-  zero : ∀ a, ∀ x < S, I a 0 x x
-  step : ∀ a, ∀ j < n, ∀ x < S, ∀ y < S, ∀ z < S, I a j x y → R (a + j) y z → I a (j + 1) x z
+/-- `R' a j x y`: `y` is the output after `j` steps of `R` starting in `x` at time `a`. -/
+structure Iteration (R : V → V → V → Prop) (S n : V) (R' : V → V → V → V → Prop) : Prop where
+  total : ∀ a, ∀ j ≤ n, ∀ x < S, ∃! y, y < S ∧ R' a j x y
+  zero : ∀ a, ∀ x < S, R' a 0 x x
+  step : ∀ a, ∀ j < n, ∀ x < S, ∀ y < S, ∀ z < S, R' a j x y → R (a + j) y z → R' a (j + 1) x z
 
 variable {R : V → V → V → Prop}
 variable {k S K n a x y c d i j t u w : V}
@@ -343,13 +343,13 @@ section Packing
 variable {k n K S j c d : V}
 
 /-- A bounded relation selects one word at each location. -/
-lemma pack_words {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
+lemma pack_words {R : V → V → Prop} [𝚺ᴬ₀.DefinableRel R]
     (hs : Exponential k S) (hK : Exponential (k * n) K)
-    (total : ∀ i < n, ∃ y < S, F i y) :
-    ∃ c < K, ∀ i < n, ∀ u ≤ K, Exponential (k * i) u → F i (c / u % S) := by
+    (total : ∀ i < n, ∃ y < S, R i y) :
+    ∃ c < K, ∀ i < n, ∀ u ≤ K, Exponential (k * i) u → R i (c / u % S) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   suffices ∀ j ≤ n, ∀ w ≤ K, Exponential (k * j) w →
-      ∃ c < w, ∀ i < j, ∀ u ≤ K, Exponential (k * i) u → F i (c / u % S) from
+      ∃ c < w, ∀ i < j, ∀ u ≤ K, Exponential (k * i) u → R i (c / u % S) from
     this n le_rfl K le_rfl hK
   intro j
   induction j using ISigma0.succ_induction
@@ -506,10 +506,10 @@ lemma slot_ext (hQ : Exponential k Q) (hK : Exponential (k * n) K)
   intro i hi u _ hu
   rw [← slot_eq hu, ← slot_eq hu, same i hi]
 
-lemma slot_pack {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
+lemma slot_pack {R : V → V → Prop} [𝚺ᴬ₀.DefinableRel R]
     (hQ : Exponential k Q) (hK : Exponential (k * n) K)
-    (total : ∀ i < n, ∃ y < Q, F i y) :
-    ∃ z < K, ∀ i < n, F i (slot k Q z i) := by
+    (total : ∀ i < n, ∃ y < Q, R i y) :
+    ∃ z < K, ∀ i < n, R i (slot k Q z i) := by
   obtain ⟨z, hz, h⟩ := pack_words hQ hK total
   use z
   apply And.intro hz
@@ -535,51 +535,51 @@ end Word
 
 section Iteration
 
-variable {R : V → V → V → Prop} {I : V → V → V → V → Prop}
-variable {k S K n h : V}
+variable {R : V → V → V → Prop} {R' : V → V → V → V → Prop}
+variable {k S K n l : V}
 
 /-- One step at the next level runs a complete inner block of `n` steps. -/
-def Jump (I : V → V → V → V → Prop) (n a t x y : V) : Prop :=
-  I (a + n * t) n x y
+def Jump (R' : V → V → V → V → Prop) (n a t x y : V) : Prop :=
+  R' (a + n * t) n x y
 
-instance jump_definable [𝚺ᴬ₀.DefinableRel₄ I] (n a : V) : 𝚺ᴬ₀.DefinableRel₃ (Jump I n a) := by
+instance jump_definable [𝚺ᴬ₀.DefinableRel₄ R'] (n a : V) : 𝚺ᴬ₀.DefinableRel₃ (Jump R' n a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Jump
   definability
 
 /-- The states at the boundaries of whole blocks. -/
-def Boundary (I : V → V → V → V → Prop) (k S K n a q x v : V) : Prop :=
-  Block (Jump I n a) k S K 0 q x v
+def Boundary (R' : V → V → V → V → Prop) (k S K n a q x v : V) : Prop :=
+  Block (Jump R' n a) k S K 0 q x v
 
-instance boundary_definable [𝚺ᴬ₀.DefinableRel₄ I] (k S K n : V) :
-    𝚺ᴬ₀.DefinableRel₄ (Boundary I k S K n) := by
+instance boundary_definable [𝚺ᴬ₀.DefinableRel₄ R'] (k S K n : V) :
+    𝚺ᴬ₀.DefinableRel₄ (Boundary R' k S K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Boundary Block BlockRun Jump
   definability
 
 /-- Running `j / n` complete blocks and `j % n` further steps. -/
-def ComposeBlocks (I : V → V → V → V → Prop) (k S K n a j x y : V) : Prop :=
-  ∃ v < S, Boundary I k S K n a (j / n) x v ∧
-    I (a + n * (j / n)) (j % n) v y
+def ComposeBlocks (R' : V → V → V → V → Prop) (k S K n a j x y : V) : Prop :=
+  ∃ v < S, Boundary R' k S K n a (j / n) x v ∧
+    R' (a + n * (j / n)) (j % n) v y
 
-instance compose_definable [𝚺ᴬ₀.DefinableRel₄ I] (k S K n : V) :
-    𝚺ᴬ₀.DefinableRel₄ (ComposeBlocks I k S K n) := by
+instance compose_definable [𝚺ᴬ₀.DefinableRel₄ R'] (k S K n : V) :
+    𝚺ᴬ₀.DefinableRel₄ (ComposeBlocks R' k S K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ComposeBlocks
   definability
 
-lemma Iteration.jumps [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
-    (hs : Exponential k S) (hK : Exponential (k * h) K) (a : V) :
-    Iteration (Jump I n a) S h (Block (Jump I n a) k S K) :=
+lemma Iteration.jumps [𝚺ᴬ₀.DefinableRel₄ R'] (it : Iteration R S n R')
+    (hs : Exponential k S) (hK : Exponential (k * l) K) (a : V) :
+    Iteration (Jump R' n a) S l (Block (Jump R' n a) k S K) :=
   one_block (fun t ↦ it.total (a + n * t) n le_rfl) hs hK
 
-/-- Composition multiplies the number of available steps by `h`. -/
-lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
-    (hn : 0 < n) (hs : Exponential k S) (hK : Exponential (k * h) K) :
-    Iteration R S (n * h) (ComposeBlocks I k S K n) := by
+/-- Composition multiplies the number of available steps by `l`. -/
+lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ R'] (it : Iteration R S n R')
+    (hn : 0 < n) (hs : Exponential k S) (hK : Exponential (k * l) K) :
+    Iteration R S (n * l) (ComposeBlocks R' k S K n) := by
   constructor
   · intro a j hj x hx
-    have hq : j / n ≤ h := by simpa [hn] using div_monotone hj n
+    have hq : j / n ≤ l := by simpa [hn] using div_monotone hj n
     have hr := (mod_lt j hn).le
     obtain ⟨v, ⟨hv, hv'⟩, uv⟩ := (it.jumps hs hK a).total 0 _ hq x hx
     obtain ⟨y, ⟨hy, hy'⟩, uy⟩ := it.total (a + n * (j / n)) _ hr v hv
@@ -595,7 +595,7 @@ lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
     · simpa [Boundary] using (it.jumps hs hK a).zero 0 x hx
     · simpa using it.zero a x hx
   · rintro a j hj x hx y hy z hz ⟨v, hv, hv', hy'⟩ hz'
-    have hq : j / n < h := div_lt_of_lt_mul (by rwa [mul_comm])
+    have hq : j / n < l := div_lt_of_lt_mul (by rwa [mul_comm])
     have hr := mod_lt j hn
     have he : a + n * (j / n) + j % n = a + j := by rw [add_assoc, div_add_mod]
     have last := it.step (a + n * (j / n)) (j % n) hr v hv y hy z hz hy' (he.symm ▸ hz')
@@ -605,7 +605,7 @@ lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
       rw [hj', div_mul_add' _ _ lt, mod_mul_add' _ _ hn, mod_eq_self_of_lt lt]
       use v
     · rw [eq] at last
-      have jump : Jump I n a (0 + j / n) v z := by simpa [Jump] using last
+      have jump : Jump R' n a (0 + j / n) v z := by simpa [Jump] using last
       have out := (it.jumps hs hK a).step 0 (j / n) hq x hx v hv z hz hv' jump
       have hnext : j + 1 = n * (j / n + 1) := by rw [hj', eq, mul_add, mul_one]
       unfold ComposeBlocks
@@ -614,12 +614,12 @@ lemma compose_iteration [𝚺ᴬ₀.DefinableRel₄ I] (it : Iteration R S n I)
       exact ⟨hz, out, it.zero _ z hz⟩
 
 /-- Iteration of `R` to a standard depth `d` by composing blocks. -/
-def iterGraph (R : V → V → V → Prop) (k S K h : V) : ℕ → V → V → V → V → Prop
+def iterGraph (R : V → V → V → Prop) (k S K l : V) : ℕ → V → V → V → V → Prop
   | 0 => Block R k S K
-  | d + 1 => ComposeBlocks (iterGraph R k S K h d) k S K (h ^ (d + 1))
+  | d + 1 => ComposeBlocks (iterGraph R k S K l d) k S K (l ^ (d + 1))
 
-lemma iterGraph_definable [𝚺ᴬ₀.DefinableRel₃ R] (k S K h : V) (d : ℕ) :
-    𝚺ᴬ₀.DefinableRel₄ (iterGraph R k S K h d) := by
+lemma iterGraph_definable [𝚺ᴬ₀.DefinableRel₃ R] (k S K l : V) (d : ℕ) :
+    𝚺ᴬ₀.DefinableRel₄ (iterGraph R k S K l d) := by
   induction d with
   | zero => rw [iterGraph]; infer_instance
   | succ d ih =>
@@ -628,15 +628,15 @@ lemma iterGraph_definable [𝚺ᴬ₀.DefinableRel₃ R] (k S K h : V) (d : ℕ)
 
 /-- The same short power `K` works at every fixed standard depth `d`. -/
 lemma short_iteration [𝚺ᴬ₀.DefinableRel₃ R] (r : Transition R S)
-    (hh : 0 < h) (hs : Exponential k S) (hK : Exponential (k * h) K) (d : ℕ) :
-    Iteration R S (h ^ (d + 1)) (iterGraph R k S K h d) := by
+    (hh : 0 < l) (hs : Exponential k S) (hK : Exponential (k * l) K) (d : ℕ) :
+    Iteration R S (l ^ (d + 1)) (iterGraph R k S K l d) := by
   induction d with
   | zero =>
     rw [iterGraph, pow_one]
     exact one_block r hs hK
   | succ d ih =>
-    have := iterGraph_definable (R := R) k S K h d
-    rw [iterGraph, pow_succ h (d + 1)]
+    have := iterGraph_definable (R := R) k S K l d
+    rw [iterGraph, pow_succ l (d + 1)]
     exact compose_iteration ih (pow_pos hh _) hs hK
 
 end Iteration
@@ -658,11 +658,11 @@ lemma eval_slotFormula (v : Fin 4 → V) (e : ℕ → V) :
   simp [slotFormula, Semiformula.eval_substs]
 
 def blockFormula (δ : ArithmeticSemiformula ℕ 8) : ArithmeticSemiformula ℕ 8 :=
-  “k S K h a j x y. ∃ w <⁺ K, !exponentialDef (k * j) w ∧
+  “k S K l a j x y. ∃ w <⁺ K, !exponentialDef (k * j) w ∧
     ∃ c < w * S, (!remDef x c S ∧
       ∀ t < j, ∀ u <⁺ K, !exponentialDef (k * t) u →
         ∃ r <⁺ c, ∃ s <⁺ c, !slotFormula r c u S ∧ !slotFormula s c (u * S) S ∧
-          !δ k S K h a t r s) ∧ !slotFormula y c w S”
+          !δ k S K l a t r s) ∧ !slotFormula y c w S”
 
 lemma block_bounded {δ : ArithmeticSemiformula ℕ 8}
     (hd : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 δ) :
@@ -679,21 +679,21 @@ lemma eval_blockFormula (δ : ArithmeticSemiformula ℕ 8) (v : Fin 8 → V) (e 
     Matrix.comp_vecCons'', eq_comm (a := v 6), eq_comm (a := v 7), bound]
 
 def basicStep (φ : ArithmeticSemiformula ℕ 3) : ArithmeticSemiformula ℕ 8 :=
-  “k S K h a t r s. !φ (a + t) r s”
+  “k S K l a t r s. !φ (a + t) r s”
 
-def jumpFormula (I : ArithmeticSemiformula ℕ 8) (d : ℕ) : ArithmeticSemiformula ℕ 8 :=
-  “k S K h a t r s. !I k S K h (a + !(powerTerm d) h * t) (!(powerTerm d) h) r s”
+def jumpFormula (ψ : ArithmeticSemiformula ℕ 8) (d : ℕ) : ArithmeticSemiformula ℕ 8 :=
+  “k S K l a t r s. !ψ k S K l (a + !(powerTerm d) l * t) (!(powerTerm d) l) r s”
 
-def joinFormula (I : ArithmeticSemiformula ℕ 8) (d : ℕ) : ArithmeticSemiformula ℕ 8 :=
-  “k S K h a j x y. ∃ q <⁺ j, ∃ r <⁺ j, !divDef q j (!(powerTerm d) h) ∧
-    !remDef r j (!(powerTerm d) h) ∧ ∃ v < S,
-      !(blockFormula (jumpFormula I d)) k S K h a q x v ∧
-      !I k S K h (a + !(powerTerm d) h * q) r v y”
+def joinFormula (ψ : ArithmeticSemiformula ℕ 8) (d : ℕ) : ArithmeticSemiformula ℕ 8 :=
+  “k S K l a j x y. ∃ q <⁺ j, ∃ r <⁺ j, !divDef q j (!(powerTerm d) l) ∧
+    !remDef r j (!(powerTerm d) l) ∧ ∃ v < S,
+      !(blockFormula (jumpFormula ψ d)) k S K l a q x v ∧
+      !ψ k S K l (a + !(powerTerm d) l * q) r v y”
 
-lemma join_bounded {I : ArithmeticSemiformula ℕ 8}
-    (hi : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 I) (d : ℕ) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (joinFormula I d) := by
-  have hj : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (jumpFormula I d) := by simp [jumpFormula, hi]
+lemma join_bounded {ψ : ArithmeticSemiformula ℕ 8}
+    (hi : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 ψ) (d : ℕ) :
+    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (joinFormula ψ d) := by
+  have hj : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (jumpFormula ψ d) := by simp [jumpFormula, hi]
   simp [joinFormula, hi, block_bounded hj]
 
 def iterationFormula (φ : ArithmeticSemiformula ℕ 3) : ℕ → ArithmeticSemiformula ℕ 8

@@ -18,7 +18,6 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section GridFamily
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -157,7 +156,7 @@ lemma Brief.diagonal_error (l : Brief k) (df : Graph₁ f)
 
 end DiagonalError
 
-section SignedProduct
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -207,15 +206,6 @@ lemma gram_totals (l : Brief k) (dp : Graph₂ P)
   · rw [(l.mul l).plus (packed_product_column f g k) (packed_product_column g f k),
       l.product l f g,l.product l g f,two_mul,add_mul,mul_comm (total k (fun i ↦ Q i y))]
 
-end SignedProduct
-
-section OrthogonalError
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {P Q : V → V → V} {U T : V → V → V → V}
-
 def FlipSeparated (n N k : V) (P Q : V → V → V) : Prop :=
   ∀ i < k, ∀ j < k, i ≠ j → CancelAxis n N (P i) (Q i) (P j) (Q j)
 
@@ -243,15 +233,6 @@ lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated
   apply ((sep i hi j hj ne).scale (W*D)).orthogonal hn _ _ hr hs
   · simpa only [plusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using a
   · simpa only [minusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using w
-
-end OrthogonalError
-
-section GridSumTree
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {P Q : V → V → V} {U T : V → V → V → V}
 
 omit [V↓[lang] ⊧* scheme] in
 lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
@@ -293,11 +274,10 @@ lemma grid_diag (l : Brief k) (dp : Graph₂ P)
   have dq : Graph₂ (fun i y ↦ P (i+k*i) y) := by definability
   exact grid_sum l dq (tree_select h df (fun i hi ↦ pack_lt hi hi))
 
-end GridSumTree
+end
 
 section OrthogonalSum
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -414,7 +394,7 @@ lemma SuffixOnly.reveal (h : SuffixOnly n N r) (hn : Exponential n N) (hj : j < 
 
 end AxisFunction
 
-section ShiftTotal
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -452,13 +432,6 @@ lemma total_close (l : Brief n) (df : Graph₁ f)
   have right := (l.tot dg).mono ((l.tot df).add (sum_constant n E))
     (fun i hi ↦ le_of_not_gt fun e ↦ point i hi (.inr e))
   exact fun bad ↦ bad.elim left.not_gt right.not_gt
-
-end ShiftTotal
-
-section Telescope
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
 
 omit [Oracle V] in
 lemma telescope_cancel {p q t : V} (eq : t + a = p + b)
@@ -533,13 +506,6 @@ lemma MeanTree.telescope (h : MeanTree n N E f r) (hr : SuffixOnly n N r)
   exact telescope_rows hn (f := fun i ↦ r i y) (g := fun i ↦ r i (flipAt hn i y))
     (by definability) (by definability) (fun _ hi ↦ h.sibling hn hi hy)
 
-end Telescope
-
-section Reveals
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
 noncomputable def siblingValues (hn : Exponential n N) (r : V → V → V) (j y : V) :=
   r j (flipAt hn j y)
 
@@ -557,12 +523,14 @@ lemma reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
     FlipSeparated n N n r (siblingValues hn r) := by
   intro i hi j hj ne
   rcases lt_or_gt_of_ne ne with lt | gt
-  · exact ⟨i,hi,.inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩⟩
-  · exact ⟨j,hj,.inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩⟩
+  · use i, hi
+    exact .inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩
+  · use j, hj
+    exact .inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩
 
-end Reveals
+end
 
-section ShiftIndex
+section
 
 variable {l N D W b z i j : V} {r T : V → V → V}
 
@@ -614,12 +582,6 @@ lemma shift_index_inj (a : lane i = lane j) (b : sourceIndex i = sourceIndex j)
     _ = 2*(j/2)+j%2 := by unfold lane at a; rw [a,d]
     _ = _ := div_add_mod _ _
 
-end ShiftIndex
-
-section ShiftFamily
-
-variable {l N D W b z i j : V} {r T : V → V → V}
-
 structure ShiftFamily (l N : V) (T : V → V → V) : Prop where
   graph : Graph₂ T
   shear : ∀ z, BlockShear (2*l) N (ShiftControl l (lane z) (across z) (distance z)) (T z)
@@ -642,8 +604,9 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
   have dg : level.DefinableRel₃ (fun x z y ↦ FamilyImage l N z y x) := by
     unfold FamilyImage ChangePrefix ShiftControl axis across distance lane
     definability
-  exact ⟨T,⟨⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
-    dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩,fun z y _ ↦ (spec z y _).mp rfl⟩⟩
+  use T
+  exact ⟨⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
+    dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩,fun z y _ ↦ (spec z y _).mp rfl⟩
 
 noncomputable def moved (l : V) (T r : V → V → V) (z y : V) := r (sourceAxis l z) (T z y)
 
@@ -658,11 +621,10 @@ lemma ShiftFamily.moved_def (h : ShiftFamily l N T) (dr : Graph₂ r) :
   unfold moved sourceAxis axis sourceIndex lane
   definability
 
-end ShiftFamily
+end
 
 section ShiftEnergy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j : V} {r T : V → V → V}
@@ -715,7 +677,6 @@ end ShiftEnergy
 
 section ControlledGrid
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -800,7 +761,7 @@ lemma Compared.bound (h : Compared n N E a f g) (hn : Exponential n N)
 
 end Compared
 
-section PackFour
+section
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
@@ -851,12 +812,6 @@ lemma four_groups (s : Brief (2 : V)) (h : Brief (l - 2)) (df : Graph₁ f) :
   unfold shiftLength
   rw [s.pack (s.mul h) df,two_columns s dm _ (s.mul h),line 0,line 1]
 
-end PackFour
-
-section LaneSums
-
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
-
 noncomputable def laneSum (l : V) (r : V → V → V) (b y : V) :=
   total (l-2) (fun i ↦ r (axis (2*l) b i) y)
 
@@ -904,11 +859,10 @@ lemma ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
   funext i
   rw [moved,sourceAxis,low_lane hb,low_source hb hj,h.same_move hn hb hj i hy]
 
-end LaneSums
+end
 
 section MovedTotal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -969,34 +923,33 @@ end MovedTotal
 
 section ShiftDiagonal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
 variable {P Q : V → V → V}
 
-noncomputable def plusSq (P Q : V → V → V) (i y : V) := P i y*P i y + Q i y*Q i y
-noncomputable def minusSq (P Q : V → V → V) (i y : V) := P i y*Q i y + Q i y*P i y
+noncomputable def plusSquare (P Q : V → V → V) (i y : V) := P i y*P i y + Q i y*Q i y
+noncomputable def minusSquare (P Q : V → V → V) (i y : V) := P i y*Q i y + Q i y*P i y
 
 omit [V↓[lang] ⊧* scheme] in
 lemma square_graphs (dp : Graph₂ P) (dq : Graph₂ Q) :
-    Graph₂ (plusSq P Q) ∧ Graph₂ (minusSq P Q) := by
+    Graph₂ (plusSquare P Q) ∧ Graph₂ (minusSquare P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dp.bound
   have := dp.graph
   have := dq.bound
   have := dq.graph
-  unfold plusSq minusSq
+  unfold plusSquare minusSquare
   constructor <;> definability
 
 lemma shifted_diagonal (h : ShiftFamily l N T) (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (dp : Graph₂ P) (dq : Graph₂ Q) (y : V) :
     let k := shiftLength l
     diagonalSum k (plusGram k (moved l T P) (moved l T Q)) y =
-      vectorSum k (moved l T (plusSq P Q)) y ∧
+      vectorSum k (moved l T (plusSquare P Q)) y ∧
     diagonalSum k (minusGram k (moved l T P) (moved l T Q)) y =
-      vectorSum k (moved l T (minusSq P Q)) y := by
+      vectorSum k (moved l T (minusSquare P Q)) y := by
   obtain ⟨s,t⟩ := interior_size hn hl
   have lk : Brief (shiftLength l) := s.mul (s.mul t)
   obtain ⟨da,dc⟩ := square_graphs dp dq
@@ -1019,9 +972,9 @@ lemma ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2 
     let E := (l-2)*(b*b+b*b)*D
     let k := shiftLength l
     let cost := 4*(2*l*(2*l*(E+E)))
-    Compared (2*l) N (4*E) cost (fun y ↦ W*D*(2*interior l (plusSq P Q) y))
+    Compared (2*l) N (4*E) cost (fun y ↦ W*D*(2*interior l (plusSquare P Q) y))
       (fun y ↦ W*D*diagonalSum k (plusGram k (moved l T P) (moved l T Q)) y) ∧
-    Compared (2*l) N (4*E) cost (fun y ↦ W*D*(2*interior l (minusSq P Q) y))
+    Compared (2*l) N (4*E) cost (fun y ↦ W*D*(2*interior l (minusSquare P Q) y))
       (fun y ↦ W*D*diagonalSum k (minusGram k (moved l T P) (moved l T Q)) y) := by
   obtain ⟨da,dc⟩ := square_graphs dp dq
   have a := h.total_compare hn hl fam da (fun i hi y hy ↦
@@ -1039,7 +992,6 @@ end ShiftDiagonal
 
 section InteriorEnergy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -1070,8 +1022,8 @@ lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2 *
     ∃ a s t u,
       MeanTree (2*l) N (k*k*E) (fun y ↦ W*D*((vectorSum k P y)^2+(vectorSum k Q y)^2)) a ∧
       MeanTree (2*l) N (k*k*E) (fun y ↦ W*D*(2*vectorSum k P y*vectorSum k Q y)) s ∧
-      MeanTree (2*l) N (4*J) (fun y ↦ W*D*(2*interior l (plusSq r q) y)) t ∧
-      MeanTree (2*l) N (4*J) (fun y ↦ W*D*(2*interior l (minusSq r q) y)) u ∧
+      MeanTree (2*l) N (4*J) (fun y ↦ W*D*(2*interior l (plusSquare r q) y)) t ∧
+      MeanTree (2*l) N (4*J) (fun y ↦ W*D*(2*interior l (minusSquare r q) y)) u ∧
       SuffixOnly (2*l) N a ∧ SuffixOnly (2*l) N s ∧
       SuffixOnly (2*l) N t ∧ SuffixOnly (2*l) N u ∧
       ¬ Apart (cost+k*(k*(2*l*(E+E)))+cost)
@@ -1082,14 +1034,14 @@ lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2 *
       (fun i hi y _ ↦ cap i hi _ (flipAt_spec hn i y).1) ((interior_size hn hl).2.mul lb) space
   have left := apart_join eu (vu.compare_exact hu hn (fun _ _ ↦ rfl))
   have right := apart_join et (vt.compare_exact ht hn (fun _ _ ↦ rfl))
-  exact ⟨a,s,t',u',ha,hs,ht',hu',sa,ss,st',su',
+  use a, s, t', u'
+  exact ⟨ha,hs,ht',hu',sa,ss,st',su',
     apart_join (apart_join (apart_pad _ left) eq) (apart_pad _ (apart_reverse right))⟩
 
 end InteriorEnergy
 
 section VectorEnergy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -1097,12 +1049,12 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
 
-noncomputable def posNorm (u v : V) := u^2+v^2
-noncomputable def negNorm (u v : V) := 2*u*v
+noncomputable def plusNorm (u v : V) := u^2+v^2
+noncomputable def minusNorm (u v : V) := 2*u*v
 
 def NormIdentity (n N E c w : V) (p q d e : V → V) : Prop :=
-  Compared n N E c (fun y ↦ w*(posNorm (p y) (q y)+e y))
-    (fun y ↦ w*(negNorm (p y) (q y)+d y))
+  Compared n N E c (fun y ↦ w*(plusNorm (p y) (q y)+e y))
+    (fun y ↦ w*(minusNorm (p y) (q y)+d y))
 
 lemma vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (l : Brief k) (lb : Brief (b * b + b * b)) (room : (b * b + b * b) * (k * k) ≤ R)
@@ -1111,24 +1063,24 @@ lemma vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (sep : FlipSeparated n N k P Q) :
     let E := (b*b+b*b)*D
     NormIdentity n N (k*k*E+k*E) (k*(k*(n*(E+E)))) (W*D) (vectorSum k P) (vectorSum k Q)
-      (vectorSum k (plusSq P Q)) (vectorSum k (minusSq P Q)) := by
+      (vectorSum k (plusSquare P Q)) (vectorSum k (minusSquare P Q)) := by
   obtain ⟨_,_,_,_,ha,hs,ht,hu,sa,ss,st,su,eq⟩ := orthogonal_sum hn fam l lb room dp dq hp hq sep
   obtain ⟨dp',dq'⟩ := square_graphs dp dq
-  have t : ∀ y, diagonalSum k (plusGram k P Q) y = vectorSum k (plusSq P Q) y := by
+  have t : ∀ y, diagonalSum k (plusGram k P Q) y = vectorSum k (plusSquare P Q) y := by
     intro y
     apply l.identify (matrix_row (matrix_flip dp') y)
     intro i hi
     rw [plusGram,low_pack hi,high_pack hi]
     rfl
-  have u : ∀ y, diagonalSum k (minusGram k P Q) y = vectorSum k (minusSq P Q) y := by
+  have u : ∀ y, diagonalSum k (minusGram k P Q) y = vectorSum k (minusSquare P Q) y := by
     intro y
     apply l.identify (matrix_row (matrix_flip dq') y)
     intro i hi
     rw [minusGram,low_pack hi,high_pack hi]
     rfl
   exact Compared.congr ⟨_,_,ha.add hu,hs.add ht,sa.add su,ss.add st,eq⟩
-    (fun y _ ↦ by rw [u,mul_add (W*D) (posNorm _ _)]; rfl)
-    (fun y _ ↦ by rw [t,mul_add (W*D) (negNorm _ _)]; rfl)
+    (fun y _ ↦ by rw [u,mul_add (W*D) (plusNorm _ _)]; rfl)
+    (fun y _ ↦ by rw [t,mul_add (W*D) (minusNorm _ _)]; rfl)
 
 lemma subfamily_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (l : Brief k) (lb : Brief (b * b + b * b)) (room : (b * b + b * b) * (k * k) ≤ R)
@@ -1140,7 +1092,7 @@ lemma subfamily_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     let q := siblingValues hn r
     let sum := fun (R : V → V → V) ↦ vectorSum k (fun i ↦ R (f i))
     NormIdentity n N (k*k*E+k*E) (k*(k*(n*(E+E)))) (W*D) (sum r) (sum q)
-      (sum (plusSq r q)) (sum (minusSq r q)) := by
+      (sum (plusSquare r q)) (sum (minusSquare r q)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.bound
   have := df.graph
@@ -1223,7 +1175,6 @@ end ReverseInterior
 
 section RevealFrame
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -1249,7 +1200,7 @@ lemma RevealFrame.subset (h : RevealFrame n N R D W b r) (hk : k ≤ n)
     let q := siblingValues h.power r
     let sum := fun (R : V → V → V) ↦ vectorSum k (fun i ↦ R (f i))
     NormIdentity n N (squareLoss k E) (crossLoss n k E) (W*D) (sum r) (sum q)
-      (sum (plusSq r q)) (sum (minusSq r q)) :=
+      (sum (plusSquare r q)) (sum (minusSquare r q)) :=
   subfamily_energy h.power h.family
     ((tree_height_short h.power).mono (hk.trans le_self_add)) h.small
     ((Arithmetic.mul_le_mul_left (times_le hk hk)).trans h.room) h.graph h.suffix h.bound df into
@@ -1259,7 +1210,7 @@ lemma RevealFrame.initial (h : RevealFrame n N R D W b r) (hk : k ≤ n) :
     let E := (b*b+b*b)*D
     let q := siblingValues h.power r
     NormIdentity n N (squareLoss k E) (crossLoss n k E) (W*D) (vectorSum k r) (vectorSum k q)
-      (vectorSum k (plusSq r q)) (vectorSum k (minusSq r q)) := by
+      (vectorSum k (plusSquare r q)) (vectorSum k (minusSquare r q)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   exact h.subset hk (f := fun i ↦ i) (by definability) (fun _ hi ↦ hi.trans_le hk)
     (fun _ _ _ _ e ↦ e)
@@ -1269,7 +1220,7 @@ lemma RevealFrame.lane_norm (h : RevealFrame (2 * l) N R D W b r) (ha : a < 2) :
     let q := siblingValues h.power r
     let sum := fun (R : V → V → V) ↦ laneSum l R a
     NormIdentity (2*l) N (squareLoss (l-2) E) (crossLoss (2*l) (l-2) E) (W*D)
-      (sum r) (sum q) (sum (plusSq r q)) (sum (minusSq r q)) := by
+      (sum r) (sum q) (sum (plusSquare r q)) (sum (minusSquare r q)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have lt : l-2 ≤ l := sub_le_self _ _
   have small : l-2 ≤ 2*l := by rw [two_mul]; exact lt.trans le_self_add
@@ -1279,14 +1230,14 @@ lemma RevealFrame.lane_norm (h : RevealFrame (2 * l) N R D W b r) (ha : a < 2) :
 
 end RevealFrame
 
-section MeanLE
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 variable {w t u v : V} {p q h k : V → V}
 
-def MeanLE (n N w c : V) (p q : V → V) : Prop :=
+def MeanLessEq (n N w c : V) (p q : V → V) : Prop :=
   ∃ E a f g r s, MeanTree n N E f r ∧ MeanTree n N E g s ∧
     (∀ y < N, w*p y + g y ≤ w*q y + f y) ∧ r n 0 ≤ s n 0 + a ∧ c = a + n*(E+E)
 
@@ -1294,7 +1245,7 @@ noncomputable def fee (n E a : V) := a+n*(E+E)
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Compared.mean_le (d : Compared n N E a (fun y ↦ w * p y) (fun y ↦ w * q y)) :
-    MeanLE n N w (fee n E a) p q := by
+    MeanLessEq n N w (fee n E a) p q := by
   obtain ⟨_,_,u,v,_,_,e⟩ := d
   exact ⟨_,_,_,_,_,_,u,v,fun y _ ↦ (add_comm _ _).le,le_of_not_gt fun h ↦ e (.inl h),rfl⟩
 
@@ -1304,8 +1255,8 @@ lemma Compared.reverse (d : Compared n N E a f g) : Compared n N E a g f := by
   exact ⟨_,_,v,u,r,l,apart_reverse e⟩
 
 omit [V↓[lang] ⊧* scheme] in
-lemma MeanLE.add (d : MeanLE n N w a p q) (e : MeanLE n N w b h k) :
-    MeanLE n N w (a+b) (fun y ↦ p y+h y) (fun y ↦ q y+k y) := by
+lemma MeanLessEq.add (d : MeanLessEq n N w a p q) (e : MeanLessEq n N w b h k) :
+    MeanLessEq n N w (a+b) (fun y ↦ p y+h y) (fun y ↦ q y+k y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
   obtain ⟨_,c',_,_,_,_,u',v',l',r',rfl⟩ := e
   refine ⟨_,c+c',_,_,_,_,u.add u',v.add v',?_,?_,?_⟩
@@ -1316,8 +1267,8 @@ lemma MeanLE.add (d : MeanLE n N w a p q) (e : MeanLE n N w b h k) :
   · grind
 
 omit [V↓[lang] ⊧* scheme] in
-lemma MeanLE.scale (d : MeanLE n N w a p q) (t : V) :
-    MeanLE n N w (t*a) (fun y ↦ t*p y) (fun y ↦ t*q y) := by
+lemma MeanLessEq.scale (d : MeanLessEq n N w a p q) (t : V) :
+    MeanLessEq n N w (t*a) (fun y ↦ t*p y) (fun y ↦ t*q y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
   refine ⟨_,t*c,_,_,_,_,u.scale t,v.scale t,?_,?_,?_⟩
   · intro y hy
@@ -1328,20 +1279,20 @@ lemma MeanLE.scale (d : MeanLE n N w a p q) (t : V) :
   · grind
 
 omit [V↓[lang] ⊧* scheme] in
-lemma MeanLE.weaken (d : MeanLE n N w a p q)
-    (e : ∀ y < N, h y + q y ≤ k y + p y) : MeanLE n N w a h k := by
+lemma MeanLessEq.weaken (d : MeanLessEq n N w a p q)
+    (e : ∀ y < N, h y + q y ≤ k y + p y) : MeanLessEq n N w a h k := by
   obtain ⟨_,_,f,g,_,_,u,v,l,r,t⟩ := d
   refine ⟨_,_,_,_,_,_,u,v,?_,r,t⟩
   intro y hy
   apply (add_le_add_iff_left (w*q y)).mp
   calc
-    _ = w*(h y+q y)+g y := by rw [mul_add]; ac_rfl
+    _ = w*(h y+q y)+g y := by simp only [mul_add]; ac_rfl
     _ ≤ w*(k y+p y)+g y := add_le_add_left (Arithmetic.mul_le_mul_left (e y hy)) _
     _ = w*k y+(w*p y+g y) := by rw [mul_add,add_assoc]
     _ ≤ w*k y+(w*q y+f y) := add_le_add_right (l y hy) _
     _ = _ := by ac_rfl
 
-lemma MeanLE.bound (d : MeanLE n N w a p q) (hn : Exponential n N)
+lemma MeanLessEq.bound (d : MeanLessEq n N w a p q) (hn : Exponential n N)
     (u : MeanTree n N E (fun y ↦ w * p y) r) (v : MeanTree n N F (fun y ↦ w * q y) s) :
     r n 0 ≤ s n 0 + (a+n*(E+F)) := by
   obtain ⟨G,c,_,_,t,z,ut,vz,l,o,rfl⟩ := d
@@ -1355,62 +1306,52 @@ lemma MeanLE.bound (d : MeanLE n N w a p q) (hn : Exponential n N)
       add_le_add_left (add_le_add_right o _) _
     _ = _ := by grind
 
-end MeanLE
-
-section GapSquares
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-noncomputable def posDot (x c u v : V) := x*u+c*v
-noncomputable def negDot (x c u v : V) := x*v+c*u
-noncomputable def payP (x c u v : V) := 8*posDot x c u v + negNorm u v
-noncomputable def payN (x c u v : V) := 8*negDot x c u v + posNorm u v
+noncomputable def plusDot (x c u v : V) := x*u+c*v
+noncomputable def minusDot (x c u v : V) := x*v+c*u
+noncomputable def plusPay (x c u v : V) := 8*plusDot x c u v + minusNorm u v
+noncomputable def minusPay (x c u v : V) := 8*minusDot x c u v + plusNorm u v
 
 omit [Oracle V] in
-lemma square_transfer {l h : V} (u v : V) (eq : l + posNorm u v = h + negNorm u v) : l ≤ h := by
-  apply (add_le_add_iff_right (negNorm u v)).mp
+lemma square_transfer {l h : V} (u v : V) (eq : l + plusNorm u v = h + minusNorm u v) : l ≤ h := by
+  apply (add_le_add_iff_right (minusNorm u v)).mp
   exact (add_le_add_right (two_mul_le_add_sq u v) _).trans_eq eq
 
 omit [Oracle V] in
 lemma shear_square (x c t u v : V) :
-    payP t c u v + (8*negDot x c u v + 16*negNorm x t) ≤
-    payN t c u v + (8*posDot x c u v + 16*posNorm x t) := by
+    plusPay t c u v + (8*minusDot x c u v + 16*minusNorm x t) ≤
+    minusPay t c u v + (8*plusDot x c u v + 16*plusNorm x t) := by
   apply square_transfer (4*x+u) (4*t+v)
-  unfold payP payN posDot negDot posNorm negNorm
+  unfold plusPay minusPay plusDot minusDot plusNorm minusNorm
   grind
 
 omit [Oracle V] in
 lemma flip_square (x c t u v : V) :
-    16*posDot x c u v + 8*negNorm u v + 2*negNorm x t +
-      (8*negDot x c u v + 8*posDot t c v u) ≤
-    16*negDot x c u v + 8*posNorm u v + 2*posNorm x t +
-      (8*posDot x c u v + 8*negDot t c v u) := by
+    16*plusDot x c u v + 8*minusNorm u v + 2*minusNorm x t +
+      (8*minusDot x c u v + 8*plusDot t c v u) ≤
+    16*minusDot x c u v + 8*plusNorm u v + 2*plusNorm x t +
+      (8*plusDot x c u v + 8*minusDot t c v u) := by
   have sq := two_mul_le_add_sq (x+2*v) (t+2*u)
   apply (add_le_add_iff_right (2*(2*(x+2*v)*(t+2*u)))).mp
   refine le_trans (add_le_add_right (Arithmetic.mul_le_mul_left sq) _) ?_
   apply le_of_eq
-  unfold posDot negDot posNorm negNorm
+  unfold plusDot minusDot plusNorm minusNorm
   grind
 
 omit [Oracle V] in
 lemma full_square (x c u v : V) :
-    8*posDot x c u v + 4*negNorm x c + 4*negNorm u v ≤
-    8*negDot x c u v + 4*posNorm x c + 4*posNorm u v := by
+    8*plusDot x c u v + 4*minusNorm x c + 4*minusNorm u v ≤
+    8*minusDot x c u v + 4*plusNorm x c + 4*plusNorm u v := by
   have sq := two_mul_le_add_sq (x+v) (c+u)
   apply (add_le_add_iff_right (4*(2*(x+v)*(c+u)))).mp
   refine le_trans (add_le_add_right (Arithmetic.mul_le_mul_left sq) _) ?_
   apply le_of_eq
-  unfold posDot negDot posNorm negNorm
+  unfold plusDot minusDot plusNorm minusNorm
   grind
 
-end GapSquares
+end
 
 section MoveCost
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -1422,7 +1363,7 @@ variable {T : V → V} {M : V → V → Prop}
 
 def MoveCost (n N w a b : V) (T : V → V) : Prop :=
   ∀ p : V → V, Graph₁ p → (∀ y < N, p y ≤ b) →
-    MeanLE n N w a p (fun y ↦ p (T y)) ∧ MeanLE n N w a (fun y ↦ p (T y)) p
+    MeanLessEq n N w a p (fun y ↦ p (T y)) ∧ MeanLessEq n N w a (fun y ↦ p (T y)) p
 
 lemma shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
@@ -1487,8 +1428,8 @@ structure PayData (N b c : V) (f p q : V → V) : Prop where
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma pay_bounds (ht : t ≤ b) (hc : c ≤ b) (hu : u ≤ b) (hv : v ≤ b) :
-    payP t c u v ≤ payBound b ∧ payN t c u v ≤ payBound b := by
-  unfold payP payN posDot negDot posNorm negNorm payBound
+    plusPay t c u v ≤ payBound b ∧ minusPay t c u v ≤ payBound b := by
+  unfold plusPay minusPay plusDot minusDot plusNorm minusNorm payBound
   rw [two_mul,add_mul,sq,sq]
   exact ⟨add_le_add (Arithmetic.mul_le_mul_left (add_le_add (times_le ht hu) (times_le hc hv)))
     (add_le_add (times_le hu hv) (times_le hu hv)),
@@ -1502,9 +1443,9 @@ lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a + y = b + x) : a ≤ b :=
 
 omit [V↓[lang] ⊧* scheme] in
 lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
-    MeanLE n N w (a+a)
-      (fun y ↦ payP (f y) c (p y) (q y) + payN (f (T y)) c (p (T y)) (q (T y)))
-      (fun y ↦ payN (f y) c (p y) (q y) + payP (f (T y)) c (p (T y)) (q (T y))) := by
+    MeanLessEq n N w (a+a)
+      (fun y ↦ plusPay (f y) c (p y) (q y) + minusPay (f (T y)) c (p (T y)) (q (T y)))
+      (fun y ↦ minusPay (f y) c (p y) (q y) + plusPay (f (T y)) c (p (T y)) (q (T y))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := d.df.bound
   have := d.df.graph
@@ -1513,11 +1454,11 @@ lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound
   have := d.dq.bound
   have := d.dq.graph
   have lim := fun y hy ↦ pay_bounds (d.hf y hy) d.hc (d.hp y hy) (d.hq y hy)
-  have dp : Graph₁ (fun y ↦ payP (f y) c (p y) (q y)) := by
-    unfold payP posDot negNorm
+  have dp : Graph₁ (fun y ↦ plusPay (f y) c (p y) (q y)) := by
+    unfold plusPay plusDot minusNorm
     definability
-  have dq : Graph₁ (fun y ↦ payN (f y) c (p y) (q y)) := by
-    unfold payN negDot posNorm
+  have dq : Graph₁ (fun y ↦ minusPay (f y) c (p y) (q y)) := by
+    unfold minusPay minusDot plusNorm
     simp only [sq]
     definability
   apply ((m _ dp (fun y hy ↦ (lim y hy).1)).1.add
@@ -1527,11 +1468,11 @@ lemma PayData.transfer (d : PayData N b c f p q) (m : MoveCost n N w a (payBound
 
 omit [V↓[lang] ⊧* scheme] in
 lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T) :
-    MeanLE n N w (a+a)
-      (fun y ↦ payP (f y) c (p y) (q y) + (8*negDot (f y) c (p (T y)) (q (T y)) +
-        16*negNorm (f y) (f (T y))))
-      (fun y ↦ payN (f y) c (p y) (q y) + (8*posDot (f y) c (p (T y)) (q (T y)) +
-        16*posNorm (f y) (f (T y)))) := by
+    MeanLessEq n N w (a+a)
+      (fun y ↦ plusPay (f y) c (p y) (q y) + (8*minusDot (f y) c (p (T y)) (q (T y)) +
+        16*minusNorm (f y) (f (T y))))
+      (fun y ↦ minusPay (f y) c (p y) (q y) + (8*plusDot (f y) c (p (T y)) (q (T y)) +
+        16*plusNorm (f y) (f (T y)))) := by
   apply (d.transfer m).weaken
   intro y _
   apply le_of_balance (shear_square (f y) c (f (T y)) (p (T y)) (q (T y)))
@@ -1540,17 +1481,17 @@ lemma PayData.shear (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b)
 omit [V↓[lang] ⊧* scheme] in
 lemma PayData.flip (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) T)
     (odd : ∀ y < N, p (T y) = q y ∧ q (T y) = p y) :
-    MeanLE n N w (a+a)
-      (fun y ↦ 16*posDot (f y) c (p y) (q y) + 8*negNorm (p y) (q y) +
-        2*negNorm (f y) (f (T y)))
-      (fun y ↦ 16*negDot (f y) c (p y) (q y) + 8*posNorm (p y) (q y) +
-        2*posNorm (f y) (f (T y))) := by
+    MeanLessEq n N w (a+a)
+      (fun y ↦ 16*plusDot (f y) c (p y) (q y) + 8*minusNorm (p y) (q y) +
+        2*minusNorm (f y) (f (T y)))
+      (fun y ↦ 16*minusDot (f y) c (p y) (q y) + 8*plusNorm (p y) (q y) +
+        2*plusNorm (f y) (f (T y))) := by
   apply (d.transfer m).weaken
   intro y hy
   rw [(odd y hy).1,(odd y hy).2]
   have sq := flip_square (f y) c (f (T y)) (p y) (q y)
   apply le_of_balance sq
-  unfold payP payN posNorm negNorm
+  unfold plusPay minusPay plusNorm minusNorm
   grind
 
 end PayForms
@@ -1574,8 +1515,8 @@ lemma four_code {i : V} (hi : i < 2) (hj : j < 2) : shearCode i j < 4 :=
   (pack_lt hi hj).trans_eq (by grind)
 
 omit [V↓[lang] ⊧* scheme] in
-lemma quad_mean (d : ∀ i < 4, MeanLE n N w a (P i) (Q i)) :
-    MeanLE n N w (4*a) (fun y ↦ fourSum fun i ↦ P i y) (fun y ↦ fourSum fun i ↦ Q i y) := by
+lemma quad_mean (d : ∀ i < 4, MeanLessEq n N w a (P i) (Q i)) :
+    MeanLessEq n N w (4*a) (fun y ↦ fourSum fun i ↦ P i y) (fun y ↦ fourSum fun i ↦ Q i y) := by
   rw [show 4*a = (a+a)+(a+a) by grind]
   exact ((d _ (four_code zero_lt_two zero_lt_two)).add (d _ (four_code zero_lt_two one_lt_two))).add
     ((d _ (four_code one_lt_two zero_lt_two)).add (d _ (four_code one_lt_two one_lt_two)))
@@ -1594,17 +1535,17 @@ lemma quad_vector (l : Brief (2 : V)) (d : Graph₂ P) (y : V) :
     vectorSum 4 P y = fourSum (fun i ↦ P i y) :=
   quad_total l (matrix_row (matrix_flip d) y)
 
-noncomputable def motionP (T : V → V → V) (f : V → V) (y : V) :=
-  fourSum (fun i ↦ posNorm (f y) (f (T i y)))
+noncomputable def plusMotion (T : V → V → V) (f : V → V) (y : V) :=
+  fourSum (fun i ↦ plusNorm (f y) (f (T i y)))
 
-noncomputable def motionN (T : V → V → V) (f : V → V) (y : V) :=
-  fourSum (fun i ↦ negNorm (f y) (f (T i y)))
+noncomputable def minusMotion (T : V → V → V) (f : V → V) (y : V) :=
+  fourSum (fun i ↦ minusNorm (f y) (f (T i y)))
 
-noncomputable def lanesP (l : V) (P Q : V → V → V) (y : V) :=
-  posNorm (laneSum l P 0 y) (laneSum l Q 0 y) + posNorm (laneSum l P 1 y) (laneSum l Q 1 y)
+noncomputable def plusLanes (l : V) (P Q : V → V → V) (y : V) :=
+  plusNorm (laneSum l P 0 y) (laneSum l Q 0 y) + plusNorm (laneSum l P 1 y) (laneSum l Q 1 y)
 
-noncomputable def lanesN (l : V) (P Q : V → V → V) (y : V) :=
-  negNorm (laneSum l P 0 y) (laneSum l Q 0 y) + negNorm (laneSum l P 1 y) (laneSum l Q 1 y)
+noncomputable def minusLanes (l : V) (P Q : V → V → V) (y : V) :=
+  minusNorm (laneSum l P 0 y) (laneSum l Q 0 y) + minusNorm (laneSum l P 1 y) (laneSum l Q 1 y)
 
 noncomputable def pull (l : V) (T P : V → V → V) (y : V) :=
   fourSum (fun i ↦ laneSum l P (lane i) (T i y))
@@ -1629,7 +1570,7 @@ lemma ShiftFamily.pull_eq {T : V → V → V} (h : ShiftFamily l N T)
 
 end FourMoves
 
-section FourAlgebra
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1651,74 +1592,63 @@ lemma four_scale (t : V) (p : V → V) :
 
 omit [Oracle V] in
 lemma four_pos (x c : V) (p q : V → V) :
-    fourSum (fun i ↦ posDot x c (p i) (q i)) = posDot x c (fourSum p) (fourSum q) := by
-  unfold posDot
+    fourSum (fun i ↦ plusDot x c (p i) (q i)) = plusDot x c (fourSum p) (fourSum q) := by
+  unfold plusDot
   rw [four_add,four_scale,four_scale]
 
 omit [Oracle V] in
 lemma four_neg (x c : V) (p q : V → V) :
-    fourSum (fun i ↦ negDot x c (p i) (q i)) = negDot x c (fourSum p) (fourSum q) := by
-  unfold negDot
+    fourSum (fun i ↦ minusDot x c (p i) (q i)) = minusDot x c (fourSum p) (fourSum q) := by
+  unfold minusDot
   rw [four_add,four_scale,four_scale]
 
 omit [V↓[lang] ⊧* scheme] in
-lemma lane_payP (l x c : V) (P Q : V → V → V) (y : V) :
-    fourSum (fun i ↦ payP x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
-    16*posDot x c (interior l P y) (interior l Q y) + 2*lanesN l P Q y := by
-  rw [lane_quad (fun i ↦ payP x c (laneSum l P i y) (laneSum l Q i y))]
-  unfold payP posDot interior lanesN
+lemma lane_plusPay (l x c : V) (P Q : V → V → V) (y : V) :
+    fourSum (fun i ↦ plusPay x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
+    16*plusDot x c (interior l P y) (interior l Q y) + 2*minusLanes l P Q y := by
+  rw [lane_quad (fun i ↦ plusPay x c (laneSum l P i y) (laneSum l Q i y))]
+  unfold plusPay plusDot interior minusLanes
   grind
 
 omit [V↓[lang] ⊧* scheme] in
-lemma lane_payN (l x c : V) (P Q : V → V → V) (y : V) :
-    fourSum (fun i ↦ payN x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
-    16*negDot x c (interior l P y) (interior l Q y) + 2*lanesP l P Q y := by
-  rw [lane_quad (fun i ↦ payN x c (laneSum l P i y) (laneSum l Q i y))]
-  unfold payN negDot interior lanesP
+lemma lane_minusPay (l x c : V) (P Q : V → V → V) (y : V) :
+    fourSum (fun i ↦ minusPay x c (laneSum l P (lane i) y) (laneSum l Q (lane i) y)) =
+    16*minusDot x c (interior l P y) (interior l Q y) + 2*plusLanes l P Q y := by
+  rw [lane_quad (fun i ↦ minusPay x c (laneSum l P i y) (laneSum l Q i y))]
+  unfold minusPay minusDot interior plusLanes
   grind
 
 lemma plus_quad (hl : Brief (2 : V)) (dp : Graph₂ P)
     (dq : Graph₂ Q) (y : V) :
-    fourSum (fun i ↦ posNorm (P i y) (Q i y)) = vectorSum 4 (plusSq P Q) y ∧
-    fourSum (fun i ↦ negNorm (P i y) (Q i y)) = vectorSum 4 (minusSq P Q) y := by
+    fourSum (fun i ↦ plusNorm (P i y) (Q i y)) = vectorSum 4 (plusSquare P Q) y ∧
+    fourSum (fun i ↦ minusNorm (P i y) (Q i y)) = vectorSum 4 (minusSquare P Q) y := by
   obtain ⟨p,q⟩ := square_graphs dp dq
   rw [quad_vector hl p,quad_vector hl q]
   constructor
-  · simp only [posNorm,plusSq,sq]
+  · simp only [plusNorm,plusSquare,sq]
   · apply congrArg fourSum
     funext i
-    unfold negNorm minusSq
+    unfold minusNorm minusSquare
     grind
-
-end FourAlgebra
-
-section MoveGroups
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 omit [V↓[lang] ⊧* scheme] in
 lemma four_shears
     (data : ∀ i < 4, PayData N B c f (laneSum l P (lane i)) (laneSum l Q (lane i)))
     (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i)) :
-    MeanLE n N w (4*(a+a))
-      (fun y ↦ (16*posDot (f y) c (interior l P y) (interior l Q y) + 2*lanesN l P Q y) +
-        (8*negDot (f y) c (pull l T P y) (pull l T Q y) + 16*motionN T f y))
-      (fun y ↦ (16*negDot (f y) c (interior l P y) (interior l Q y) + 2*lanesP l P Q y) +
-        (8*posDot (f y) c (pull l T P y) (pull l T Q y) + 16*motionP T f y)) := by
+    MeanLessEq n N w (4*(a+a))
+      (fun y ↦ (16*plusDot (f y) c (interior l P y) (interior l Q y) + 2*minusLanes l P Q y) +
+        (8*minusDot (f y) c (pull l T P y) (pull l T Q y) + 16*minusMotion T f y))
+      (fun y ↦ (16*minusDot (f y) c (interior l P y) (interior l Q y) + 2*plusLanes l P Q y) +
+        (8*plusDot (f y) c (pull l T P y) (pull l T Q y) + 16*plusMotion T f y)) := by
   have e := quad_mean
-    (P := fun i y ↦ payP (f y) c (laneSum l P (lane i) y) (laneSum l Q (lane i) y) +
-        (8*negDot (f y) c (laneSum l P (lane i) (T i y)) (laneSum l Q (lane i) (T i y)) +
-        16*negNorm (f y) (f (T i y))))
-    (Q := fun i y ↦ payN (f y) c (laneSum l P (lane i) y) (laneSum l Q (lane i) y) +
-        (8*posDot (f y) c (laneSum l P (lane i) (T i y)) (laneSum l Q (lane i) (T i y)) +
-        16*posNorm (f y) (f (T i y))))
+    (P := fun i y ↦ plusPay (f y) c (laneSum l P (lane i) y) (laneSum l Q (lane i) y) +
+        (8*minusDot (f y) c (laneSum l P (lane i) (T i y)) (laneSum l Q (lane i) (T i y)) +
+        16*minusNorm (f y) (f (T i y))))
+    (Q := fun i y ↦ minusPay (f y) c (laneSum l P (lane i) y) (laneSum l Q (lane i) y) +
+        (8*plusDot (f y) c (laneSum l P (lane i) (T i y)) (laneSum l Q (lane i) (T i y)) +
+        16*plusNorm (f y) (f (T i y))))
     (fun i hi ↦ (data i hi).shear (moves i hi))
-  simp only [four_add,lane_payP,lane_payN,four_scale,four_neg,four_pos] at e
+  simp only [four_add,lane_plusPay,lane_minusPay,four_scale,four_neg,four_pos] at e
   exact e
 
 lemma four_boundary (hl : Brief (2 : V))
@@ -1726,29 +1656,28 @@ lemma four_boundary (hl : Brief (2 : V))
     (data : ∀ i < 4, PayData N B c f (P i) (Q i))
     (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
     (odd : ∀ i < 4, ∀ y < N, P i (T i y) = Q i y ∧ Q i (T i y) = P i y) :
-    MeanLE n N w (4*(a+a))
-      (fun y ↦ 16*posDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
-        8*vectorSum 4 (minusSq P Q) y + 2*motionN T f y)
-      (fun y ↦ 16*negDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
-        8*vectorSum 4 (plusSq P Q) y + 2*motionP T f y) := by
+    MeanLessEq n N w (4*(a+a))
+      (fun y ↦ 16*plusDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
+        8*vectorSum 4 (minusSquare P Q) y + 2*minusMotion T f y)
+      (fun y ↦ 16*minusDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
+        8*vectorSum 4 (plusSquare P Q) y + 2*plusMotion T f y) := by
   have e := quad_mean
-    (P := fun i y ↦ 16*posDot (f y) c (P i y) (Q i y) + 8*negNorm (P i y) (Q i y) +
-        2*negNorm (f y) (f (T i y)))
-    (Q := fun i y ↦ 16*negDot (f y) c (P i y) (Q i y) + 8*posNorm (P i y) (Q i y) +
-        2*posNorm (f y) (f (T i y)))
+    (P := fun i y ↦ 16*plusDot (f y) c (P i y) (Q i y) + 8*minusNorm (P i y) (Q i y) +
+        2*minusNorm (f y) (f (T i y)))
+    (Q := fun i y ↦ 16*minusDot (f y) c (P i y) (Q i y) + 8*plusNorm (P i y) (Q i y) +
+        2*plusNorm (f y) (f (T i y)))
     (fun i hi ↦ (data i hi).flip (moves i hi) (odd i hi))
   have p := fun y ↦ (plus_quad hl dp dq y).1
   have q := fun y ↦ (plus_quad hl dp dq y).2
   simp only [four_add,four_scale,four_neg,four_pos,p,q,← quad_vector hl dp,← quad_vector hl dq] at e
   exact e
 
-end MoveGroups
+end
 
 /-! ## Gap -/
 
-section MotionFrame
+section
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -1782,11 +1711,11 @@ lemma RevealFrame.sibling_bound (h : RevealFrame n N R D W b P) :
 lemma MotionFrame.shear_group (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T) :
     let Q := siblingValues h.power P
     let a := shearFee (2*l) B D
-    MeanLE (2*l) N (W*D) (4*(a+a))
-      (fun y ↦ (16*posDot (f y) c (interior l P y) (interior l Q y) + 2*lanesN l P Q y) +
-        (8*negDot (f y) c (pull l T P y) (pull l T Q y) + 16*motionN T f y))
-      (fun y ↦ (16*negDot (f y) c (interior l P y) (interior l Q y) + 2*lanesP l P Q y) +
-        (8*posDot (f y) c (pull l T P y) (pull l T Q y) + 16*motionP T f y)) := by
+    MeanLessEq (2*l) N (W*D) (4*(a+a))
+      (fun y ↦ (16*plusDot (f y) c (interior l P y) (interior l Q y) + 2*minusLanes l P Q y) +
+        (8*minusDot (f y) c (pull l T P y) (pull l T Q y) + 16*minusMotion T f y))
+      (fun y ↦ (16*minusDot (f y) c (interior l P y) (interior l Q y) + 2*plusLanes l P Q y) +
+        (8*plusDot (f y) c (pull l T P y) (pull l T Q y) + 16*plusMotion T f y)) := by
   have t := (interior_size h.power h.length).2
   have g := sibling_graph h.power h.graph
   apply four_shears (B := B)
@@ -1802,11 +1731,11 @@ lemma MotionFrame.shear_group (h : MotionFrame l N R D W b B c f P) (sh : ShiftF
 lemma MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
     let Q := siblingValues h.power P
     let a := flipFee (2*l) B D
-    MeanLE (2*l) N (W*D) (4*(a+a))
-      (fun y ↦ 16*posDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
-        8*vectorSum 4 (minusSq P Q) y + 2*motionN (flipAt h.power) f y)
-      (fun y ↦ 16*negDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
-        8*vectorSum 4 (plusSq P Q) y + 2*motionP (flipAt h.power) f y) := by
+    MeanLessEq (2*l) N (W*D) (4*(a+a))
+      (fun y ↦ 16*plusDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
+        8*vectorSum 4 (minusSquare P Q) y + 2*minusMotion (flipAt h.power) f y)
+      (fun y ↦ 16*minusDot (f y) c (vectorSum 4 P y) (vectorSum 4 Q y) +
+        8*vectorSum 4 (plusSquare P Q) y + 2*plusMotion (flipAt h.power) f y) := by
   have k : 4 ≤ 2*l := le_self_add.trans_eq (interior_partition h.length)
   have room : payBound B ≤ R := by
     have e := h.space
@@ -1826,59 +1755,33 @@ lemma MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
       (flipAt_axis h.power lt y)
     exact ⟨e.2.symm,e.1.symm⟩
 
-end MotionFrame
+noncomputable def plusDirection (hn : Exponential n N) (T : V → V → V) (f : V → V) (y : V) :=
+  16*plusMotion T f y + 2*plusMotion (flipAt hn) f y
 
-section CombinedMoves
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-noncomputable def dirP (hn : Exponential n N) (T : V → V → V) (f : V → V) (y : V) :=
-  16*motionP T f y + 2*motionP (flipAt hn) f y
-
-noncomputable def dirN (hn : Exponential n N) (T : V → V → V) (f : V → V) (y : V) :=
-  16*motionN T f y + 2*motionN (flipAt hn) f y
+noncomputable def minusDirection (hn : Exponential n N) (T : V → V → V) (f : V → V) (y : V) :=
+  16*minusMotion T f y + 2*minusMotion (flipAt hn) f y
 
 noncomputable def motionCost (n B D : V) :=
   4*(shearFee n B D+shearFee n B D)+4*(flipFee n B D+flipFee n B D)
 
 lemma MotionFrame.combined (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T) :
     let Q := siblingValues h.power P
-    MeanLE (2*l) N (W*D) (motionCost (2*l) B D)
-      (fun y ↦ 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
-        (2*lanesN l P Q y + 4*negNorm (pull l T P y) (pull l T Q y)) +
-        8*vectorSum 4 (minusSq P Q) y + dirN h.power T f y)
-      (fun y ↦ 16*negDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*posNorm (f y) c +
-        (2*lanesP l P Q y + 4*posNorm (pull l T P y) (pull l T Q y)) +
-        8*vectorSum 4 (plusSq P Q) y + dirP h.power T f y) := by
+    MeanLessEq (2*l) N (W*D) (motionCost (2*l) B D)
+      (fun y ↦ 16*plusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*minusNorm (f y) c +
+        (2*minusLanes l P Q y + 4*minusNorm (pull l T P y) (pull l T Q y)) +
+        8*vectorSum 4 (minusSquare P Q) y + minusDirection h.power T f y)
+      (fun y ↦ 16*minusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*plusNorm (f y) c +
+        (2*plusLanes l P Q y + 4*plusNorm (pull l T P y) (pull l T Q y)) +
+        8*vectorSum 4 (plusSquare P Q) y + plusDirection h.power T f y) := by
   apply ((h.shear_group sh).add h.flip_group).weaken
   intro y hy
   rw [split_reveals h.power h.length h.graph,
     split_reveals h.power h.length (sibling_graph h.power h.graph)]
   apply le_of_balance (full_square (f y) c (pull l T P y) (pull l T (siblingValues h.power P) y))
-  unfold posDot negDot dirP dirN
+  unfold plusDot minusDot plusDirection minusDirection
   grind only
-
-end CombinedMoves
-
-section NormCosts
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 noncomputable def normFee (n k b D : V) :=
   let E := (b*b+b*b)*D
@@ -1895,57 +1798,43 @@ lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamil
     (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
     (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
-    MeanLE (2*l) N (W*D) (pullFee l b D)
-      (fun y ↦ posNorm (pull l T P y) (pull l T Q y) + 2*interior l (minusSq P Q) y)
-      (fun y ↦ negNorm (pull l T P y) (pull l T Q y) + 2*interior l (plusSq P Q) y) := by
+    MeanLessEq (2*l) N (W*D) (pullFee l b D)
+      (fun y ↦ plusNorm (pull l T P y) (pull l T Q y) + 2*interior l (minusSquare P Q) y)
+      (fun y ↦ minusNorm (pull l T P y) (pull l T Q y) + 2*interior l (plusSquare P Q) y) := by
   obtain ⟨_,_,_,_,ha,hs,ht,hu,sa,ss,st,su,eq⟩ :=
     sh.interior_energy h.power h.length h.suffix h.graph h.bound h.family h.small room space
   apply Compared.mean_le
   apply Compared.congr ⟨_,_,ha.add hu,hs.add ht,sa.add su,ss.add st,eq⟩
   · intro y hy
     rw [sh.pull_eq h.power h.length h.graph hy,sh.pull_eq h.power h.length
-      (sibling_graph h.power h.graph) hy, mul_add (W*D) (posNorm _ _)]
+      (sibling_graph h.power h.graph) hy, mul_add (W*D) (plusNorm _ _)]
     rfl
   · intro y hy
     rw [sh.pull_eq h.power h.length h.graph hy,sh.pull_eq h.power h.length
-      (sibling_graph h.power h.graph) hy, mul_add (W*D) (negNorm _ _)]
+      (sibling_graph h.power h.graph) hy, mul_add (W*D) (minusNorm _ _)]
     rfl
 
 omit [V↓[lang] ⊧* scheme] in
 lemma NormIdentity.upper (d : NormIdentity n N E a w f g p q) :
-    MeanLE n N w (fee n E a) (fun y ↦ posNorm (f y) (g y)+q y)
-      (fun y ↦ negNorm (f y) (g y)+p y) := Compared.mean_le d
+    MeanLessEq n N w (fee n E a) (fun y ↦ plusNorm (f y) (g y)+q y)
+      (fun y ↦ minusNorm (f y) (g y)+p y) := Compared.mean_le d
 
 omit [V↓[lang] ⊧* scheme] in
 lemma NormIdentity.lower (d : NormIdentity n N E a w f g p q) :
-    MeanLE n N w (fee n E a) (fun y ↦ negNorm (f y) (g y)+p y)
-      (fun y ↦ posNorm (f y) (g y)+q y) := Compared.mean_le (Compared.reverse d)
+    MeanLessEq n N w (fee n E a) (fun y ↦ minusNorm (f y) (g y)+p y)
+      (fun y ↦ plusNorm (f y) (g y)+q y) := Compared.mean_le (Compared.reverse d)
 
 lemma MotionFrame.lanes_le (h : MotionFrame l N R D W b B c f P) :
     let Q := siblingValues h.power P
     let a := normFee (2*l) (l-2) b D
-    MeanLE (2*l) N (W*D) (a+a)
-      (fun y ↦ lanesP l P Q y + interior l (minusSq P Q) y)
-      (fun y ↦ lanesN l P Q y + interior l (plusSq P Q) y) := by
+    MeanLessEq (2*l) N (W*D) (a+a)
+      (fun y ↦ plusLanes l P Q y + interior l (minusSquare P Q) y)
+      (fun y ↦ minusLanes l P Q y + interior l (plusSquare P Q) y) := by
   apply ((h.lane_norm zero_lt_two).upper.add (h.lane_norm one_lt_two).upper).weaken
   intro y _
-  unfold lanesP lanesN interior
+  unfold plusLanes minusLanes interior
   dsimp only
   exact le_of_eq (by ac_rfl)
-
-end NormCosts
-
-section GapAssembly
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 noncomputable def assemblyFee (l b B D : V) :=
   let a := normFee (2*l) (l-2) b D
@@ -1956,22 +1845,26 @@ noncomputable def gapFee (l b B D : V) :=
 
 lemma diag_positive {m : V} (hk : Brief m) (dp : Graph₂ P)
     (dq : Graph₂ Q) (y : V) :
-    vectorSum m (minusSq P Q) y ≤ vectorSum m (plusSq P Q) y := by
+    vectorSum m (minusSquare P Q) y ≤ vectorSum m (plusSquare P Q) y := by
   obtain ⟨p,q⟩ := square_graphs dp dq
   apply hk.compare (matrix_row (matrix_flip q) y) (matrix_row (matrix_flip p) y)
   intro i _
-  unfold plusSq minusSq
+  unfold plusSquare minusSquare
   exact le_of_balance (two_mul_le_add_sq (P i y) (Q i y)) (by grind)
 
 lemma MotionFrame.diagonal (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
     (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
-    MeanLE (2*l) N (W*D) (assemblyFee l b B D)
-      (fun y ↦ 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
-        10*interior l (minusSq P Q) y + 8*vectorSum 4 (minusSq P Q) y + dirN h.power T f y)
-      (fun y ↦ 16*negDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*posNorm (f y) c +
-        10*interior l (plusSq P Q) y + 8*vectorSum 4 (plusSq P Q) y + dirP h.power T f y) := by
+    MeanLessEq (2*l) N (W*D) (assemblyFee l b B D)
+      (fun y ↦ 16*plusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*minusNorm (f y) c +
+        10*interior l (minusSquare P Q) y + 8*vectorSum 4 (minusSquare P Q) y +
+          minusDirection h.power T f y)
+      (fun y ↦ 16*minusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*plusNorm (f y) c +
+        10*interior l (plusSquare P Q) y + 8*vectorSum 4 (plusSquare P Q) y +
+          plusDirection h.power T f y) := by
   apply (((h.combined sh).add (h.lanes_le.scale 2)).add
     ((h.pull_le sh room space).scale 4)).weaken
   intro y _
@@ -1981,11 +1874,13 @@ lemma MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : Shif
     (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
     (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
-    MeanLE (2*l) N (W*D) (assemblyFee l b B D)
-      (fun y ↦ 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
-        10*vectorSum (2*l) (minusSq P Q) y + dirN h.power T f y)
-      (fun y ↦ 16*negDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*posNorm (f y) c +
-        10*vectorSum (2*l) (plusSq P Q) y + dirP h.power T f y) := by
+    MeanLessEq (2*l) N (W*D) (assemblyFee l b B D)
+      (fun y ↦ 16*plusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*minusNorm (f y) c +
+        10*vectorSum (2*l) (minusSquare P Q) y + minusDirection h.power T f y)
+      (fun y ↦ 16*minusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*plusNorm (f y) c +
+        10*vectorSum (2*l) (plusSquare P Q) y + plusDirection h.power T f y) := by
   apply (h.diagonal sh room space).weaken
   intro y _
   have g := sibling_graph h.power h.graph
@@ -2001,16 +1896,18 @@ lemma MotionFrame.full_energy (h : MotionFrame l N R D W b B c f P) (sh : ShiftF
     (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
     (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R) :
     let Q := siblingValues h.power P
-    MeanLE (2*l) N (W*D) (gapFee l b B D)
-      (fun y ↦ 16*posDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*negNorm (f y) c +
-        10*negNorm (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + dirN h.power T f y)
-      (fun y ↦ 16*negDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + 4*posNorm (f y) c +
-        10*posNorm (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + dirP h.power T f y) := by
+    MeanLessEq (2*l) N (W*D) (gapFee l b B D)
+      (fun y ↦ 16*plusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*minusNorm (f y) c +
+        10*minusNorm (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + minusDirection h.power T f y)
+      (fun y ↦ 16*minusDot (f y) c (vectorSum (2*l) P y) (vectorSum (2*l) Q y) +
+        4*plusNorm (f y) c +
+        10*plusNorm (vectorSum (2*l) P y) (vectorSum (2*l) Q y) + plusDirection h.power T f y) := by
   apply ((h.full_diagonal sh room space).add ((h.initial le_rfl).lower.scale 10)).weaken
   intro y _
   exact le_of_eq (by grind only)
 
-end GapAssembly
+end
 
 section GapResidual
 
@@ -2025,19 +1922,19 @@ noncomputable def residual (B E : V) := E*(4*B+10*E)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma positive_residual (x c z d B E : V) (hx : x ≤ B) (hd : d ≤ E) :
-    4*posDot x c (z+d) z + 10*posNorm (z+d) z ≤
-    4*negDot x c (z+d) z + 10*negNorm (z+d) z + residual B E := by
+    4*plusDot x c (z+d) z + 10*plusNorm (z+d) z ≤
+    4*minusDot x c (z+d) z + 10*minusNorm (z+d) z + residual B E := by
   have t : d*(4*x+10*d) ≤ E*(4*B+10*E) :=
     times_le hd (add_le_add (Arithmetic.mul_le_mul_left hx) (Arithmetic.mul_le_mul_left hd))
   have s := t.trans (le_self_add : _ ≤ E*(4*B+10*E) + 4*c*d)
   apply le_of_balance s
-  unfold posDot negDot posNorm negNorm residual
+  unfold plusDot minusDot plusNorm minusNorm residual
   grind only
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma signed_residual {x : V} (hx : x ≤ B) (hc : c ≤ B) (near : ¬ Apart E u v) :
-    4*posDot x c u v + 10*posNorm u v ≤
-    4*negDot x c u v + 10*negNorm u v + residual B E := by
+    4*plusDot x c u v + 10*plusNorm u v ≤
+    4*minusDot x c u v + 10*minusNorm u v + residual B E := by
   rcases le_total v u with h | h
   · have e := (add_comm v (u-v)).trans (sub_add_self_of_le h)
     have d : u-v ≤ E := (add_le_add_iff_left v).mp
@@ -2049,23 +1946,23 @@ lemma signed_residual {x : V} (hx : x ≤ B) (hc : c ≤ B) (near : ¬ Apart E u
       (e.le.trans (le_of_not_gt fun t ↦ near (.inr t)))
     rw [← e]
     apply le_of_balance (positive_residual c x u (v-u) B E hc d)
-    unfold posDot negDot posNorm negNorm
+    unfold plusDot minusDot plusNorm minusNorm
     grind only
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma telescope_residual {x : V} (hx : x ≤ B) (hc : c ≤ B)
     (near : ¬ Apart E (u+c) (v+x)) :
-    2*posNorm x c + (16*negDot x c u v + 4*posNorm x c + 10*posNorm u v) ≤
-    2*negNorm x c + (16*posDot x c u v + 4*negNorm x c + 10*negNorm u v) + residual B E := by
+    2*plusNorm x c + (16*minusDot x c u v + 4*plusNorm x c + 10*plusNorm u v) ≤
+    2*minusNorm x c + (16*plusDot x c u v + 4*minusNorm x c + 10*minusNorm u v) + residual B E := by
   apply le_of_balance (signed_residual hx hc near)
-  unfold posDot negDot posNorm negNorm
+  unfold plusDot minusDot plusNorm minusNorm
   grind only
 
 omit [V↓[lang] ⊧* scheme] in
-lemma MeanLE.allowance {p' q' : V → V} (d : MeanLE n N w a p q) (e : V)
+lemma MeanLessEq.allowance {p' q' : V → V} (d : MeanLessEq n N w a p q) (e : V)
     (close : ∀ y < N, p' y + q y ≤ q' y + p y + e) :
-    MeanLE n N w (a+w*e) p' q' := by
-  have t : MeanLE n N w (w*e) (fun _ ↦ e) (fun _ ↦ 0) := by
+    MeanLessEq n N w (a+w*e) p' q' := by
+  have t : MeanLessEq n N w (w*e) (fun _ ↦ e) (fun _ ↦ 0) := by
     refine ⟨_,w*e,_,_,_,_,constant_tree n N (w*e),constant_tree n N 0,?_,?_,?_⟩ <;> simp
   apply (d.add t).weaken
   intro y hy
@@ -2074,9 +1971,8 @@ lemma MeanLE.allowance {p' q' : V → V} (d : MeanLE n N w a p q) (e : V)
 
 end GapResidual
 
-section GapBound
+section
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -2091,9 +1987,9 @@ lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l 
     (space : (l - 2) * (b * b + b * b) * (2 * l + 1) ≤ R)
     (near : ∀ y < N, ¬ Apart E (vectorSum (2*l) P y+c)
       (vectorSum (2*l) (siblingValues h.power P) y+f y)) :
-    MeanLE (2*l) N (W*D) (gapFee l b B D+W*D*residual B E)
-      (fun y ↦ 2*posNorm (f y) c + dirN h.power T f y)
-      (fun y ↦ 2*negNorm (f y) c + dirP h.power T f y) := by
+    MeanLessEq (2*l) N (W*D) (gapFee l b B D+W*D*residual B E)
+      (fun y ↦ 2*plusNorm (f y) c + minusDirection h.power T f y)
+      (fun y ↦ 2*minusNorm (f y) c + plusDirection h.power T f y) := by
   apply (h.full_energy sh room space).allowance
   intro y hy
   apply le_of_balance (telescope_residual (h.hf y hy) h.hc (near y hy))
@@ -2118,20 +2014,6 @@ lemma test_room {m : V} (hm : m ≤ 2 * n) :
   apply le_trans lt
   exact le_self_add.trans_eq (show (b*b+b*b)*(2*n*(2*n)) + 5*(n*b*(n*b)+n*b*(n*b))
       = payBound (n*b) by unfold payBound; grind)
-
-end GapBound
-
-section SpectralGap
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 omit [Oracle V] in
 lemma motion_size (hl : 2 ≤ l) :
@@ -2179,7 +2061,7 @@ lemma MeanTree.motion_frame (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly 
 noncomputable def spectralError (l b D W E : V) :=
   gapFee l b (2*l*b) D + W*D*residual (2*l*b) (2*l*(2*E))
 
-end SpectralGap
+end
 
 section WideSupply
 
@@ -2190,7 +2072,8 @@ lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
   obtain ⟨u,h⟩ := h P dp
-  exact ⟨u,h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
+  use u
+  exact ⟨h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
 
 lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
     ∃ D W, 0 < D ∧ 0 < W ∧ Brief D ∧ Brief W ∧ a ≤ W ∧ TestSupply n N R D W := by
@@ -2216,7 +2099,8 @@ lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
   subst k
   have rk : R ≤ K := le_of_not_gt fun t ↦
     (rx.trans_lt e).not_ge (Arithmetic.mul_le_mul_left t.le)
-  exact ⟨D,(log Y)^d,dp,pow_pos pos _,brief_of_bound bd,
+  use D, (log Y)^d
+  exact ⟨dp,pow_pos pos _,brief_of_bound bd,
     brief_of_bound (X := Y) (d := d) le_rfl,
     le.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xx) _),
     TestSupply.restrict s rk⟩
@@ -2243,7 +2127,7 @@ lemma gap_polynomial (t b D : V) :
   unfold gapFee assemblyFee motionCost shearFee flipFee pullFee normFee fee squareLoss
     crossLoss payBound shiftLength slack
   have ht : t+2-2 = t := add_right_cancel (sub_add_self_of_le le_add_self)
-  simp only [ht]
+  rw [ht]
   grind only
 
 omit [Oracle V] in

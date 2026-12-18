@@ -594,7 +594,8 @@ lemma match_of_common (ha : a < S * S)
 lemma match_unique (ht : t < p) (e : PairMatch F w K h S t x y)
     (ha : a < S * S) (hb : b < S * S)
     (u : ColumnPair F w K h S t x a) (v : ColumnPair F w K h S t y b) : a = b := by
-  have lo := R.same_unique ht e.left (mod_lt a R.state.range_pos) (mod_lt b R.state.range_pos) u.left v.left
+  have lo := R.same_unique ht e.left (mod_lt a R.state.range_pos) (mod_lt b R.state.range_pos)
+    u.left v.left
   have hi := R.same_unique ht e.right (div_lt_of_lt_mul ha) (div_lt_of_lt_mul hb) u.right v.right
   exact (div_add_mod a S).symm.trans (by rw [lo,hi,div_add_mod])
 
@@ -1085,7 +1086,8 @@ structure LaneRuns (K l L N B : V) (A : V → V → V → V → Prop) : Prop whe
 lemma LaneRuns.total (R : LaneRuns K l L N B A) (z : V) (hy : y < N) (hi : i ≤ L) :
     ∃! v, v < N ∧ PathTrace K l L N B A z y i v := by
   obtain ⟨x,ix,ux⟩ := initial_lanes R.hb R.fit hy
-  have dx : DegreeRoom K l 0 x := ⟨B,R.fit,by rw [mul_zero,add_zero]; exact R.hb,ix.right.left,ix.right.right.left⟩
+  have dx : DegreeRoom K l 0 x :=
+    ⟨B,R.fit,by rw [mul_zero,add_zero]; exact R.hb,ix.right.left,ix.right.right.left⟩
   obtain ⟨u,⟨hu,du,gu⟩,_⟩ := (R.run z).total x ix.left dx i hi
   obtain ⟨v,rv,uv⟩ := read_lanes R.hn K u
   use v, ⟨rv.left,x,ix.left,u,hu,ix,du,gu,rv,hi⟩
@@ -1097,7 +1099,8 @@ lemma LaneRuns.total (R : LaneRuns K l L N B A) (z : V) (hy : y < N) (hi : i ≤
 lemma LaneRuns.zero (R : LaneRuns K l L N B A) (z : V) (hy : y < N) :
     PathTrace K l L N B A z y 0 y := by
   obtain ⟨x,ix,_⟩ := initial_lanes R.hb R.fit hy
-  have dx : DegreeRoom K l 0 x := ⟨B,R.fit,by rw [mul_zero,add_zero]; exact R.hb,ix.right.left,ix.right.right.left⟩
+  have dx : DegreeRoom K l 0 x :=
+    ⟨B,R.fit,by rw [mul_zero,add_zero]; exact R.hb,ix.right.left,ix.right.right.left⟩
   exact ⟨x,ix.left,x,ix.left,ix,dx,(R.run z).zero x,ix.right.right.right,Arithmetic.zero_le _⟩
 
 lemma ColumnRoom.lanes (R : ColumnRoom n p w K h S r m) (F : WordField p)
@@ -1724,12 +1727,14 @@ lemma WordPaths.permutation (paths : WordPaths hn L T W) (sh : ShiftFamily l N T
   · intro y hy
     obtain ⟨x,hx,e,u⟩ := paths.inverse sh z hi y hy
     exact ⟨x,⟨hx,e⟩,fun v h ↦ u v h.left h.right⟩
-  · exact fun x _ ↦ ⟨_,⟨paths.range z i x,rfl⟩,fun y h ↦ h.right.symm⟩
+  · intro x _
+    exact ⟨_,⟨paths.range z i x,rfl⟩,fun y h ↦ h.right.symm⟩
 
 lemma WordPaths.image (paths : WordPaths hn L T W) (z i : V) (x : V) (A : V → Prop) :
     A (W z i x) ↔ ∃ y < N, A y ∧ W z i x = y := by
   constructor
-  · exact fun h ↦ ⟨_,paths.range z i x,h,rfl⟩
+  · intro h
+    exact ⟨_,paths.range z i x,h,rfl⟩
   · rintro ⟨_,_,h,rfl⟩
     exact h
 
@@ -1790,7 +1795,8 @@ lemma reduce_letter (hn : Exponential (2 * l) N) (hm : Exponential (2 * r) M)
   have right := letter_value hm small (mod_lt y hm.range_pos) a
   apply word_ext hm (mod_lt _ hm.range_pos) right.left
   intro i hi
-  rw [digit_mod_field hm hi,left.right _ (hi.trans_le (Arithmetic.mul_le_mul_left le)),right.right _ hi,
+  rw [digit_mod_field hm hi,
+    left.right _ (hi.trans_le (Arithmetic.mul_le_mul_left le)),right.right _ hi,
     digit_mod_field hm hi,reduce_mask hm le hi]
 
 lemma reduce_twice (hm : Exponential (2 * r) M) (hn : Exponential (2 * l) N) (le : r ≤ l)
@@ -2171,7 +2177,8 @@ lemma step (ht : t < J) (hx : x < N)
   constructor
   · rintro ⟨z,hz,g,rfl⟩
     refine ⟨_,R.stage_range ht.le x z,⟨z,hz,?_,rfl⟩,R.last_block ht hx sh paths g⟩
-    exact fun i hi ↦ g i (hi.trans (lt_add_one _))
+    intro i hi
+    exact g i (hi.trans (lt_add_one _))
   · rintro ⟨v,_,old,last⟩
     obtain ⟨z,hz,g,rfl⟩ := R.extend ht hx old
     exact ⟨z,hz,g,(paths.one_block sh F _ _).unique last (R.last_block ht hx sh paths g)⟩

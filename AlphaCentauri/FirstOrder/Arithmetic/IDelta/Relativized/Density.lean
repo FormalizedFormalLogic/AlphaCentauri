@@ -241,7 +241,8 @@ lemma apart_complement (eq : x + u = y + v) (h : ¬ Apart d x y) : ¬ Apart d u 
     calc
       _ = y+v+d := by ac_rfl
       _ = _ := by rw [← eq]; ac_rfl)
-  exact fun bad ↦ bad.elim l.not_gt r.not_gt
+  intro bad
+  exact bad.elim l.not_gt r.not_gt
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Estimates.relabel (h : Estimates A n N D W P)
@@ -273,7 +274,8 @@ lemma full_tree (n N D W : V) : Estimates (fun _ ↦ True) n N D W (fun _ _ ↦ 
   refine ⟨g.bound,g.graph,fun _ _ _ _ ↦ le_rfl,by simp [truthBit],?_⟩
   intro j _ y _ a _ b _ _ _
   rw [two_mul (W*D)]
-  exact fun bad ↦ bad.elim le_self_add.not_gt le_self_add.not_gt
+  intro bad
+  exact bad.elim le_self_add.not_gt le_self_add.not_gt
 
 omit [V↓[lang] ⊧* scheme] in
 lemma FamilyTree.complement (h : FamilyTree X n N c D W G)
@@ -908,7 +910,8 @@ lemma apart_scale (a : V) (h : ¬ Apart d x y) : ¬ Apart (a*d) (a*x) (a*y) := b
   have up : y ≤ x+d := le_of_not_gt (fun bad ↦ h (.inr bad))
   unfold Apart
   rw [← mul_add,← mul_add]
-  exact fun bad ↦ bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
+  intro bad
+  exact bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
     (Arithmetic.mul_le_mul_left up).not_gt
 
 omit [V↓[lang] ⊧* scheme] in
@@ -934,7 +937,8 @@ lemma TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c (
   have := d.bound
   have := d.graph
   use fun i j y ↦ a*G i j y, by definability
-  exact fun i hi ↦ ⟨(u i hi).left.enlarge a,fun _ hj _ hy _ hz e ↦
+  intro i hi
+  exact ⟨(u i hi).left.enlarge a,fun _ hj _ hy _ hz e ↦
     congrArg (a*·) ((u i hi).right _ hj _ hy _ hz e)⟩
 
 end CommonTrees

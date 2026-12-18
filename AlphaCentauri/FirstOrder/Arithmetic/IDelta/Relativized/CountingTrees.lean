@@ -29,7 +29,7 @@ variable {n m a b : V} {f g u v : V → V}
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Running.restrict (hu : Running n f u) (hm : m ≤ n) : Running m f u :=
-  ⟨hu.bounded, hu.formula, hu.zero, fun i h => hu.next i (lt_of_lt_of_le h hm)⟩
+  ⟨hu.bounded, hu.formula, hu.zero, fun i h ↦ hu.next i (lt_of_lt_of_le h hm)⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
 lemma Running.sums (hu : Running n f u) : Sums n f (u n) := ⟨u, hu, rfl⟩
@@ -37,8 +37,8 @@ lemma Running.sums (hu : Running n f u) : Sums n f (u n) := ⟨u, hu, rfl⟩
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
 lemma Sums.congr (ha : Sums n f a) (e : ∀ i < n, f i = g i) : Sums n g a := by
   obtain ⟨u, hu, endpt⟩ := ha
-  exact ⟨u, ⟨hu.bounded, hu.formula, hu.zero,
-    fun i hi => by rw [hu.next i hi, e i hi]⟩, endpt⟩
+  use u
+  exact ⟨⟨hu.bounded, hu.formula, hu.zero, fun i hi ↦ by rw [hu.next i hi, e i hi]⟩, endpt⟩
 
 lemma Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g i) :
     a ≤ b := by
@@ -61,11 +61,11 @@ lemma Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g i
     exact (add_le_add_left (ih lt.le) (f i)).trans (add_le_add_right (le i lt) _)
 
 lemma Sums.unique (ha : Sums n f a) (hb : Sums n f b) : a = b :=
-  le_antisymm (ha.mono hb (fun _ _ => le_rfl)) (hb.mono ha (fun _ _ => le_rfl))
+  le_antisymm (ha.mono hb (fun _ _ ↦ le_rfl)) (hb.mono ha (fun _ _ ↦ le_rfl))
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
-    Sums n (fun i => f i + g i) (a + b) := by
+    Sums n (fun i ↦ f i + g i) (a + b) := by
   obtain ⟨u, hu, rfl⟩ := ha
   obtain ⟨v, hv, rfl⟩ := hb
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -73,31 +73,33 @@ lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
   have uf := hu.formula
   have vb := hv.bounded
   have vf := hv.formula
-  have hd : Graph₁ (fun i => u i + v i) := by definability
-  refine ⟨fun i => u i + v i, ⟨hd.1, hd.2, by simp [hu.zero, hv.zero], ?_⟩, rfl⟩
+  have hd : Graph₁ (fun i ↦ u i + v i) := by definability
+  use fun i ↦ u i + v i
+  refine ⟨⟨hd.bound, hd.graph, by simp [hu.zero, hv.zero], ?_⟩, rfl⟩
   intro i hi
   rw [hu.next i hi, hv.next i hi]
   ac_rfl
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Sums.scale (ha : Sums n f a) (c : V) :
-    Sums n (fun i => c * f i) (c * a) := by
+    Sums n (fun i ↦ c * f i) (c * a) := by
   obtain ⟨u, hu, rfl⟩ := ha
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ub := hu.bounded
   have uf := hu.formula
-  have hd : Graph₁ (fun i => c * u i) := by definability
-  exact ⟨fun i => c * u i, ⟨hd.1, hd.2, by simp [hu.zero],
-    fun i hi => by rw [hu.next i hi, mul_add]⟩, rfl⟩
+  have hd : Graph₁ (fun i ↦ c * u i) := by definability
+  use fun i ↦ c * u i
+  exact ⟨⟨hd.bound, hd.graph, by simp [hu.zero], fun i hi ↦ by rw [hu.next i hi, mul_add]⟩, rfl⟩
 
 omit [V↓[lang] ⊧* scheme] in
-lemma sum_constant (n c : V) : Sums n (fun _ => c) (n * c) := by
+lemma sum_constant (n c : V) : Sums n (fun _ ↦ c) (n * c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have hd : Graph₁ (fun i => i * c) := by definability
-  exact ⟨fun i => i * c, ⟨hd.1, hd.2, by simp, fun _ _ => by simp [add_mul]⟩, rfl⟩
+  have hd : Graph₁ (fun i ↦ i * c) := by definability
+  use fun i ↦ i * c
+  exact ⟨⟨hd.bound, hd.graph, by simp, fun _ _ ↦ by simp [add_mul]⟩, rfl⟩
 
 omit [V↓[lang] ⊧* scheme] in
-lemma sum_zero (n : V) : Sums n (fun _ => (0 : V)) 0 := by
+lemma sum_zero (n : V) : Sums n (fun _ ↦ (0 : V)) 0 := by
   simpa using sum_constant n 0
 
 lemma Sums.bound (ha : Sums n f a) (h : ∀ i < n, f i ≤ b) : a ≤ n * b :=
@@ -105,7 +107,7 @@ lemma Sums.bound (ha : Sums n f a) (h : ∀ i < n, f i ≤ b) : a ≤ n * b :=
 
 /-- Split two consecutive intervals by the uniqueness of the shifted run. -/
 lemma sum_append (whole : Sums (n + m) f a) (left : Sums n f b)
-    {c : V} (right : Sums m (fun i => f (n + i)) c) : a = b + c := by
+    {c : V} (right : Sums m (fun i ↦ f (n + i)) c) : a = b + c := by
   obtain ⟨u, hu, rfl⟩ := whole
   obtain ⟨v, hv, rfl⟩ := right
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -139,13 +141,13 @@ omit [V↓[lang] ⊧* scheme] in
 /-- One formula for the sums of all rows, with the row number as an input. -/
 lemma family_formula {F : V → V → V → Prop} [hF : level.DefinableRel₃ F]
     (a c : ℕ) (X : V) :
-    level.DefinableRel₃ (fun t i y => PolySum (F t) a c X i y) := by
+    level.DefinableRel₃ (fun t i y ↦ PolySum (F t) a c X i y) := by
   obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 3),
-      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t i v => φ.Eval ![t,i,v] e := by
+      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t,i,v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
-    exact ⟨θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
-      by funext t i v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
+    use θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val
+    exact ⟨by simp, by funext t i v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
   have hs : ℬ[<, lang].Hierarchy 𝚺 0 (slice φ) := by simp [slice, hφ]
   let ψ : Semiformula lang ℕ 3 :=
     “t i y. !(Rew.shift ▹ expose (polyFormula (slice φ) a c)) t &0 i y”
@@ -159,21 +161,21 @@ lemma model_sum {F : V → V → Prop} [hF : level.DefinableRel F]
     (rows : Entries F n (X ^ (c + 1))) :
     CorrectSum F (PolySum F a c X) n (X ^ (c + 1)) := by
   obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 2),
-      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t v => φ.Eval ![t,v] e := by
+      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t v ↦ φ.Eval ![t,v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
-    exact ⟨θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
-      by funext t v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
+    use θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val
+    exact ⟨by simp, by funext t v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
   exact poly_correct hφ e pos big hn rows
 
 omit [V↓[lang] ⊧* scheme] in
 private lemma realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
     [level.DefinableRel₃ A] (small : ∀ t < m, ∀ i < n, f t i < L)
-    (correct : ∀ t < m, CorrectSum (fun i y => f t i = y) (A t) n L) :
+    (correct : ∀ t < m, CorrectSum (fun i y ↦ f t i = y) (A t) n L) :
     ∃ U : V → V → V, Bounded₂ U ∧ level.DefinableFunction₂ U ∧
       ∀ t < m, Running n (f t) (U t) ∧ ∀ i ≤ n, U t i ≤ i * L := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let D := fun y t i => (t < m ∧ A t i y) ∨ (¬ t < m ∧ y = 0)
+  let D := fun y t i ↦ (t < m ∧ A t i y) ∨ (¬ t < m ∧ y = 0)
   have dD : level.DefinableRel₃ D := by unfold D; definability
   let B := m + n * L + 1
   have room : m < B := le_iff_lt_succ.mp le_self_add
@@ -182,25 +184,28 @@ private lemma realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
     by_cases ht : t < m
     · obtain ⟨y, hy, un⟩ := (correct t ht).1.total i hi
       have hyb : y ≤ n * L := ((correct t ht).2 i hi y hy).trans (Arithmetic.mul_le_mul_right hi)
-      refine ⟨y, le_iff_lt_succ.mp (hyb.trans le_add_self), .inl ⟨ht, hy⟩, ?_⟩
+      use y
+      refine ⟨le_iff_lt_succ.mp (hyb.trans le_add_self), .inl ⟨ht, hy⟩, ?_⟩
       rintro z _ (⟨_, hz⟩ | ⟨h, _⟩)
       · exact un z hz
       · exact (h ht).elim
-    · refine ⟨0, (Arithmetic.zero_le _).trans_lt room, .inr ⟨ht, rfl⟩, ?_⟩
+    · use 0
+      refine ⟨(Arithmetic.zero_le _).trans_lt room, .inr ⟨ht, rfl⟩, ?_⟩
       rintro z _ (⟨h, _⟩ | ⟨_, hz⟩)
       · exact (ht h).elim
       · exact hz
-  refine ⟨decoder dec, inferInstance, inferInstance, ?_⟩
+  use decoder dec
+  refine ⟨inferInstance, inferInstance, ?_⟩
   intro t ht
   have good (i : V) (hi : i ≤ n) : A t i (decoder dec t i) := by
     rcases (decoder_spec dec (ht.trans room) hi).2 with ⟨_, h⟩ | ⟨h, _⟩
     · exact h
     · exact (h ht).elim
-  have d : Graph₁ (fun i => decoder dec t i) := by definability
+  have d : Graph₁ (fun i ↦ decoder dec t i) := by definability
   have p := (correct t ht).1
-  refine ⟨⟨d.1, d.2, (p.total 0 (Arithmetic.zero_le _)).unique (good 0 (Arithmetic.zero_le _))
-    p.zero, ?_⟩,
-    fun i hi => (correct t ht).2 _ hi _ (good i hi)⟩
+  refine ⟨⟨d.bound, d.graph,
+    (p.total 0 (Arithmetic.zero_le _)).unique (good 0 (Arithmetic.zero_le _)) p.zero, ?_⟩,
+    fun i hi ↦ (correct t ht).2 _ hi _ (good i hi)⟩
   intro i hi
   have s := succ_le_iff_lt.mpr hi
   exact (p.total _ s).unique (good _ s) (p.next i hi _ (small _ ht _ hi) rfl _ (good i hi.le))
@@ -213,16 +218,17 @@ lemma uniform_sums {f : V → V → V} [Bounded₂ f] [level.DefinableFunction�
     ∃ U : V → V → V, Bounded₂ U ∧ level.DefinableFunction₂ U ∧
       ∀ t < m, Running n (f t) (U t) ∧ ∀ i ≤ n, U t i ≤ i * X ^ (c + 1) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let F := fun t i y => f t i = y
+  let F := fun t i y ↦ f t i = y
   let L := X ^ (c + 1)
-  let A := fun t i y => PolySum (F t) a c X i y
+  let A := fun t i y ↦ PolySum (F t) a c X i y
   have hF : level.DefinableRel₃ F := by unfold F; definability
   have hA : level.DefinableRel₃ A := family_formula (F := F) a c X
   have correct (t : V) (ht : t < m) : CorrectSum (F t) (A t) n L := by
-    have : level.DefinableRel (fun i y => f t i = y) := by definability
+    have : level.DefinableRel (fun i y ↦ f t i = y) := by definability
     apply model_sum pos big hn
     intro i hi
-    exact ⟨f t i, ⟨small t ht i hi, rfl⟩, fun _ h => h.2.symm⟩
+    use f t i
+    exact ⟨⟨small t ht i hi, rfl⟩, fun _ h ↦ h.2.symm⟩
   exact realize (A := A) small correct
 
 lemma sum_exists {f : V → V} [Bounded₁ f] [level.DefinableFunction₁ f]
@@ -230,13 +236,13 @@ lemma sum_exists {f : V → V} [Bounded₁ f] [level.DefinableFunction₁ f]
     (small : ∀ i < n, f i < X ^ (c + 1)) :
     ∃! y, Sums n f y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Graph₂ (fun (_ : V) i => f i) := by definability
-  have := d.1
-  have := d.2
-  obtain ⟨U, _, _, h⟩ := uniform_sums (f := fun (_ : V) i => f i) (m := 1)
-    pos big hn (fun _ _ => small)
+  have d : Graph₂ (fun (_ : V) i ↦ f i) := by definability
+  have := d.bound
+  have := d.graph
+  obtain ⟨U, _, _, h⟩ := uniform_sums (f := fun (_ : V) i ↦ f i) (m := 1)
+    pos big hn (fun _ _ ↦ small)
   have r := (h 0 zero_lt_one).1.sums
-  exact ⟨_, r, fun _ e => e.unique r⟩
+  exact ⟨_, r, fun _ e ↦ e.unique r⟩
 
 end SumFamily
 
@@ -250,7 +256,7 @@ def DoubleSum (m n : V) (f : V → V → V) (u : V) : Prop :=
 lemma DoubleSum.unique (hu : DoubleSum m n f u) (hv : DoubleSum m n f v) : u = v := by
   obtain ⟨_, ru, su⟩ := hu
   obtain ⟨_, rv, sv⟩ := hv
-  exact (su.congr (fun i hi => (ru i hi).unique (rv i hi))).unique sv
+  exact (su.congr (fun i hi ↦ (ru i hi).unique (rv i hi))).unique sv
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma cutoff_step (h : (cutoff a (c + 1) : V) ≤ log X) : (cutoff a c : V) ≤ log X := by
@@ -279,45 +285,45 @@ lemma double_exists (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
     ∃! y, DoubleSum m n f y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨U, _, _, h⟩ := uniform_sums pos (cutoff_step big) hn small
-  have d : Graph₁ (fun i => U i n) := by definability
-  have := d.1
-  have := d.2
-  obtain ⟨y, hy, _⟩ := sum_exists (f := fun i => U i n) pos big hm
-    (fun i hi => subtotal_lt pos (cutoff_step big) hn le_rfl ((h i hi).2 n le_rfl))
-  have hd : DoubleSum m n f y := ⟨_, fun i hi => (h i hi).1.sums, hy⟩
-  exact ⟨_, hd, fun _ e => e.unique hd⟩
+  have d : Graph₁ (fun i ↦ U i n) := by definability
+  have := d.bound
+  have := d.graph
+  obtain ⟨y, hy, _⟩ := sum_exists (f := fun i ↦ U i n) pos big hm
+    (fun i hi ↦ subtotal_lt pos (cutoff_step big) hn le_rfl ((h i hi).2 n le_rfl))
+  have hd : DoubleSum m n f y := ⟨_, fun i hi ↦ (h i hi).1.sums, hy⟩
+  exact ⟨_, hd, fun _ e ↦ e.unique hd⟩
 
 /-- A double sum is unchanged by swapping rows and columns. -/
 lemma DoubleSum.swap (h : DoubleSum m n f u)
     (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
     (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (small : ∀ i < m, ∀ j < n, f i j < X ^ (c + 1)) :
-    DoubleSum n m (fun j i => f i j) u := by
+    DoubleSum n m (fun j i ↦ f i j) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨r, hr, su⟩ := h
-  have d : Graph₂ (fun j i => f i j) := by definability
-  have := d.1
-  have := d.2
-  obtain ⟨U, _, _, hU⟩ := uniform_sums (f := fun j i => f i j) (m := n)
-    pos (cutoff_step big) hm (fun j hj i hi => small i hi j hj)
-  have e : Graph₂ (fun i j => U j i) := by definability
-  have := e.1
-  have := e.2
-  obtain ⟨T, _, _, hT⟩ := uniform_sums (f := fun i j => U j i) (m := m + 1)
-    pos big hn (fun i hi j hj => subtotal_lt pos (cutoff_step big) hm
+  have d : Graph₂ (fun j i ↦ f i j) := by definability
+  have := d.bound
+  have := d.graph
+  obtain ⟨U, _, _, hU⟩ := uniform_sums (f := fun j i ↦ f i j) (m := n)
+    pos (cutoff_step big) hm (fun j hj i hi ↦ small i hi j hj)
+  have e : Graph₂ (fun i j ↦ U j i) := by definability
+  have := e.bound
+  have := e.graph
+  obtain ⟨T, _, _, hT⟩ := uniform_sums (f := fun i j ↦ U j i) (m := m + 1)
+    pos big hn (fun i hi j hj ↦ subtotal_lt pos (cutoff_step big) hm
       (lt_succ_iff_le.mp hi) ((hU j hj).2 i (lt_succ_iff_le.mp hi)))
-  have ht (i : V) (hi : i ≤ m) : Sums n (fun j => U j i) (T i n) :=
+  have ht (i : V) (hi : i ≤ m) : Sums n (fun j ↦ U j i) (T i n) :=
     (hT i (le_iff_lt_succ.mp hi)).1.sums
-  have dT : Graph₁ (fun i => T i n) := by definability
-  have run : Running m r (fun i => T i n) := by
-    refine ⟨dT.1, dT.2, ?_, ?_⟩
+  have dT : Graph₁ (fun i ↦ T i n) := by definability
+  have run : Running m r (fun i ↦ T i n) := by
+    refine ⟨dT.bound, dT.graph, ?_, ?_⟩
     · exact ((ht 0 (Arithmetic.zero_le m)).congr
-        (g := fun _ => 0) (fun j hj => (hU j hj).1.zero)).unique (sum_zero n)
+        (g := fun _ ↦ 0) (fun j hj ↦ (hU j hj).1.zero)).unique (sum_zero n)
     · intro i hi
       apply Sums.unique (ht _ (succ_le_iff_lt.mpr hi))
-      exact ((ht i hi.le).add (hr i hi)).congr (fun j hj => ((hU j hj).1.next i hi).symm)
-  exact ⟨fun j => U j m, fun j hj => (hU j hj).1.sums,
-    (run.sums.unique su) ▸ ht m le_rfl⟩
+      exact ((ht i hi.le).add (hr i hi)).congr (fun j hj ↦ ((hU j hj).1.next i hi).symm)
+  use fun j ↦ U j m
+  exact ⟨fun j hj ↦ (hU j hj).1.sums, (run.sums.unique su) ▸ ht m le_rfl⟩
 
 end Rectangle
 
@@ -330,7 +336,7 @@ omit [V↓[lang] ⊧* scheme] in
 lemma sum_single (hk : k < n) (hz : ∀ i < n, i ≠ k → f i = 0) :
     Sums n f (f k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let R := fun i => if k < i then f k else 0
+  let R := fun i ↦ if k < i then f k else 0
   have bd : Bounded₁ R := by
     use &(f k)
     intro w
@@ -338,12 +344,13 @@ lemma sum_single (hk : k < n) (hz : ∀ i < n, i ≠ k → f i = 0) :
     · simp [R, h]
     · simp [R, h]
   have df : level.DefinableFunction₁ R := by
-    have d : level.DefinableRel (fun y i => (k < i ∧ y = f k) ∨ (¬k < i ∧ y = 0)) := by
+    have d : level.DefinableRel (fun y i ↦ (k < i ∧ y = f k) ∨ (¬k < i ∧ y = 0)) := by
       definability
     apply d.of_iff
     intro w
     by_cases h : k < w 1 <;> simp [R, h]
-  refine ⟨R, ⟨bd, df, by simp [R], ?_⟩, by simp [R, hk]⟩
+  use R
+  refine ⟨⟨bd, df, by simp [R], ?_⟩, by simp [R, hk]⟩
   intro i hi
   rcases lt_trichotomy i k with lt | rfl | gt
   · simp [R, hz i hi lt.ne, lt_succ_iff_le, lt.not_ge, lt.not_gt]
@@ -359,8 +366,8 @@ variable [Bounded₁ f] [level.DefinableFunction₁ f]
 
 instance masked_bounded : Bounded₂ (masked P f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Graph₂ (fun i (_ : V) => f i) := by definability
-  obtain ⟨t, ht⟩ := d.1
+  have d : Graph₂ (fun i (_ : V) ↦ f i) := by definability
+  obtain ⟨t, ht⟩ := d.bound
   use t
   intro w
   apply le_trans _ (ht w)
@@ -369,7 +376,7 @@ instance masked_bounded : Bounded₂ (masked P f) := by
 instance masked_definable : level.DefinableFunction₂ (masked P f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : level.DefinableRel₃
-      (fun y i j => (P i j ∧ y = f i) ∨ (¬ P i j ∧ y = 0)) := by definability
+      (fun y i j ↦ (P i j ∧ y = f i) ∨ (¬ P i j ∧ y = 0)) := by definability
   apply d.of_iff
   intro w
   by_cases h : P (w 1) (w 2) <;> simp [masked, h]
@@ -378,13 +385,14 @@ instance masked_definable : level.DefinableFunction₂ (masked P f) := by
 lemma sum_fibers (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
     (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a) (small : ∀ i < m, f i < X ^ (c + 1))
     (rows : ∀ i < m, ∃! j, j < n ∧ P i j) :
-    DoubleSum n m (fun j i => masked P f i j) u := by
+    DoubleSum n m (fun j i ↦ masked P f i j) u := by
   have h : DoubleSum m n (masked P f) u := by
-    refine ⟨f, ?_, s⟩
+    use f
+    refine ⟨?_, s⟩
     intro i hi
     obtain ⟨j, ⟨hj, hp⟩, hu⟩ := rows i hi
-    have r := sum_single (f := masked P f i) hj (fun l hl ne => by
-      have z : ¬P i l := fun e => ne (hu l ⟨hl, e⟩)
+    have r := sum_single (f := masked P f i) hj (fun l hl ne ↦ by
+      have z : ¬P i l := fun e ↦ ne (hu l ⟨hl, e⟩)
       simp [masked, z])
     rwa [show masked P f i j = f i by simp [masked, hp]] at r
   apply h.swap pos big hm hn
@@ -403,8 +411,8 @@ lemma sum_reindex (s : Sums m f u) (pos : 0 < X) (big : (cutoff a (c + 1) : V) �
   apply sr.congr
   intro j hj
   obtain ⟨i, ⟨hi, hp⟩, hu⟩ := cols j hj
-  have single := sum_single (f := fun l => masked P f l j) hi (fun l hl ne => by
-    have z : ¬P l j := fun e => ne (hu l ⟨hl, e⟩)
+  have single := sum_single (f := fun l ↦ masked P f l j) hi (fun l hl ne ↦ by
+    have z : ¬P l j := fun e ↦ ne (hu l ⟨hl, e⟩)
     simp [masked, z])
   exact ((hr j hj).unique single).trans (by simp [masked, hp, matchval _ hi _ hj hp])
 
@@ -454,7 +462,7 @@ def GapTree (B e : V) (p q : V → V) : Prop :=
 
 /-- Two-sided averaging error for a single nonnegative numerator. -/
 def AverageTree (B e : V) (p : V → V) : Prop :=
-  GapTree B e p (fun _ => 0) ∧ GapTree B e (fun _ => 0) p
+  GapTree B e p (fun _ ↦ 0) ∧ GapTree B e (fun _ ↦ 0) p
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma children {z : V} (hz : 0 < z) (lt : z < B) :
@@ -515,14 +523,14 @@ variable {a c : ℕ} {t B e d X n u v : V} {P Q : V → V → V} {p q : V → V}
 
 lemma sum_gap (hp : ∀ z < 2 * B, Sums n (P z) (p z))
     (hq : ∀ z < 2 * B, Sums n (Q z) (q z))
-    (trees : ∀ j < n, GapTree B e (fun z => P z j) (fun z => Q z j)) :
+    (trees : ∀ j < n, GapTree B e (fun z ↦ P z j) (fun z ↦ Q z j)) :
     GapTree B (n*e) p q := by
   intro z hz lt
   obtain ⟨_, ll, _, lr⟩ := children hz lt
   have lz := lt_of_lt_of_le lt le_two_mul_left
   have s := ((hp z lz).scale 2).add ((hq _ ll).add (hq _ lr))
   have r := (((hq z lz).scale 2).add ((hp _ ll).add (hp _ lr))).add ((sum_constant n e).scale 2)
-  exact s.mono r (fun j hj => trees j hj z hz lt)
+  exact s.mono r (fun j hj ↦ trees j hj z hz lt)
 
 /-- A large discrepancy at the common root forces a short sum
 discrepancy on a single leaf. All values are scaled by one denominator. -/
@@ -532,31 +540,31 @@ lemma forest_leaf [Bounded₂ P] [level.DefinableFunction₂ P]
     (len : n ≤ (log X) ^ a) (nz : 0 < n)
     (sp : ∀ z < 2 * B, ∀ j < n, P z j < X ^ (c + 1))
     (sq : ∀ z < 2 * B, ∀ j < n, Q z j < X ^ (c + 1))
-    (trees : ∀ j < n, GapTree B e (fun z => P z j) (fun z => Q z j))
+    (trees : ∀ j < n, GapTree B e (fun z ↦ P z j) (fun z ↦ Q z j))
     (roots : ∀ j < n, P 1 j = u ∧ Q 1 j = v)
     (gap : v + (d + t * e) < u) :
     ∃ z, B ≤ z ∧ z < 2*B ∧ ∃ x y, Sums n (P z) x ∧ Sums n (Q z) y ∧ y + n*d < x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨R, _, _, hR⟩ := uniform_sums pos big len sp
   obtain ⟨S, _, _, hS⟩ := uniform_sums pos big len sq
-  have rp : Graph₁ (fun z => R z n) := by definability
-  have rq : Graph₁ (fun z => S z n) := by definability
-  have := rp.1
-  have := rp.2
-  have := rq.1
-  have := rq.2
+  have rp : Graph₁ (fun z ↦ R z n) := by definability
+  have rq : Graph₁ (fun z ↦ S z n) := by definability
+  have := rp.bound
+  have := rp.graph
+  have := rq.bound
+  have := rq.graph
   have hp (z : V) (hz : z < 2*B) := (hR z hz).1.sums
   have hq (z : V) (hz : z < 2*B) := (hS z hz).1.sums
-  have h := sum_gap (p := fun z => R z n) (q := fun z => S z n) hp hq trees
+  have h := sum_gap (p := fun z ↦ R z n) (q := fun z ↦ S z n) hp hq trees
   by_contra no
   have leaves (z : V) (l : B ≤ z) (r : z < 2*B) : R z n ≤ S z n + n*d :=
-    le_of_not_gt (fun gt => no ⟨z, l, r, _, _, hp z r, hq z r, gt⟩)
+    le_of_not_gt (fun gt ↦ no ⟨z, l, r, _, _, hp z r, hq z r, gt⟩)
   have bound := h.root pow leaves
   have b := pos_iff_one_le.mp pow.range_pos
   have lt : 1 < 2*B := lt_of_lt_of_le one_lt_two (by simpa using b)
-  have pu := ((hp 1 lt).congr (g := fun _ => u) (fun j hj => (roots j hj).1)).unique
+  have pu := ((hp 1 lt).congr (g := fun _ ↦ u) (fun j hj ↦ (roots j hj).1)).unique
     (sum_constant n u)
-  have qv := ((hq 1 lt).congr (g := fun _ => v) (fun j hj => (roots j hj).2)).unique
+  have qv := ((hq 1 lt).congr (g := fun _ ↦ v) (fun j hj ↦ (roots j hj).2)).unique
     (sum_constant n v)
   apply gap.not_ge
   apply (mul_le_mul_iff_right₀ nz).mp
@@ -580,7 +588,7 @@ structure TreeMask (B : V) (M : V → V) : Prop where
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
-    GapTree B e (fun z => p (M z)) (fun z => q (M z)) := by
+    GapTree B e (fun z ↦ p (M z)) (fun z ↦ q (M z)) := by
   intro z hz lz
   obtain ⟨hl, hr⟩ := m.inner z hz lz
   have step := h (M z) hl hr
@@ -592,7 +600,7 @@ lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
-    GapTree B (e + e') (fun z => p z + r z) (fun z => q z + s z) := by
+    GapTree B (e + e') (fun z ↦ p z + r z) (fun z ↦ q z + s z) := by
   intro z hz lz
   have g := h z hz lz
   have f := k z hz lz
@@ -603,8 +611,8 @@ omit [Oracle V] [V↓[lang] ⊧* scheme] in
 /-- Twice the signed combination of average trees, with numerator error `4 * e`. -/
 lemma combination (hp : AverageTree B e p) (hq : AverageTree B e q)
     (hr : AverageTree B e r) :
-    GapTree B ((e+e)+(e+e)) (fun z => 2*p z) (fun z => q z + r z) ∧
-    GapTree B ((e+e)+(e+e)) (fun z => q z + r z) (fun z => 2*p z) := by
+    GapTree B ((e+e)+(e+e)) (fun z ↦ 2*p z) (fun z ↦ q z + r z) ∧
+    GapTree B ((e+e)+(e+e)) (fun z ↦ q z + r z) (fun z ↦ 2*p z) := by
   constructor
   · simpa only [two_mul, add_zero, zero_add] using
       (hp.1.add hp.1).add (hq.2.add hr.2)
@@ -615,8 +623,8 @@ end Mask
 
 instance binaryLevel_definable : level.DefinableFunction₁ (binaryLevel : V → V) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel (fun w z : V => Exponential (log z) w) := by definability
-  exact d.of_iff (fun _ => binaryLevel_graph _ _)
+  have d : level.DefinableRel (fun w z : V ↦ Exponential (log z) w) := by definability
+  exact d.of_iff (fun _ ↦ binaryLevel_graph _ _)
 
 section Exact
 
@@ -625,12 +633,13 @@ variable {t B x y z k : V} {f R : V → V}
 noncomputable def mass (R : V → V) (x k : V) := R (x+k) - R x
 
 lemma Running.interval (h : Running B f R) (lim : x + k ≤ B) :
-    Sums k (fun i => f (x+i)) (mass R x k) := by
+    Sums k (fun i ↦ f (x+i)) (mass R x k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
   have := h.formula
-  have d : Graph₁ (fun i => R (x+i) - R x) := by definability
-  refine ⟨fun i => R (x+i) - R x, ⟨d.1, d.2, by simp, ?_⟩, rfl⟩
+  have d : Graph₁ (fun i ↦ R (x+i) - R x) := by definability
+  use fun i ↦ R (x+i) - R x
+  refine ⟨⟨d.bound, d.graph, by simp, ?_⟩, rfl⟩
   intro i hi
   have l := lt_of_lt_of_le (add_lt_add_right hi x) lim
   rw [← add_assoc, h.next _ l, add_comm (R (x+i)), add_sub_of_le (h.mono le_self_add l.le),
@@ -669,7 +678,7 @@ lemma node_bound (hB : Pow2 B) (h : Running B f R) (bit : ∀ i < B, f i ≤ 1)
     (hz : 0 < z) (lt : z < 2 * B) : node B R z ≤ B := by
   have lim := node_limit hB hz lt
   have b := (h.interval lim).bound (b := 1)
-    (fun i hi => bit _ (lt_of_lt_of_le (add_lt_add_right hi _) lim))
+    (fun i hi ↦ bit _ (lt_of_lt_of_le (add_lt_add_right hi _) lim))
   rw [mul_one] at b
   exact le_trans (Arithmetic.mul_le_mul_left b) (binaryLevel_div hB hz lt).le
 
@@ -726,7 +735,7 @@ def XorSpec (t z x y : V) : Prop :=
 
 lemma xor_exists (t z x : V) : ∃! y, XorSpec t z x y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let P := fun i => digit i (z - binaryLevel z) ≠ digit (t - log z + i) x
+  let P := fun i ↦ digit i (z - binaryLevel z) ≠ digit (t - log z + i) x
   have hp : level.DefinablePred P := by unfold P; definability
   exact bit_comprehension (P := P) (binaryLevel_pow z)
 
@@ -739,16 +748,18 @@ lemma xor_spec (t z x : V) : XorSpec t z x (xorPath t z x) := (xor_graph _ _ _ _
 
 instance xor_definable (t : V) : level.DefinableFunction₂ (xorPath t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel₃ (fun y z x => XorSpec t z x y) := by
+  have d : level.DefinableRel₃ (fun y z x ↦ XorSpec t z x y) := by
     unfold XorSpec
     definability
-  exact d.of_iff (fun _ => xor_graph _ _ _ _)
+  exact d.of_iff (fun _ ↦ xor_graph _ _ _ _)
 
 instance xor_bounded (t : V) : Bounded₂ (xorPath t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Graph₂ (fun z (_ : V) => binaryLevel z) := by definability
-  obtain ⟨u, h⟩ := d.1
-  exact ⟨u, fun w => (xor_spec t _ _).1.le.trans (h w)⟩
+  have d : Graph₂ (fun z (_ : V) ↦ binaryLevel z) := by definability
+  obtain ⟨u, h⟩ := d.bound
+  use u
+  intro w
+  exact (xor_spec t _ _).1.le.trans (h w)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma digit_succ (hi : i < log z) (v : V) : digit (i+1) v = digit i (v/2) := by
@@ -810,19 +821,19 @@ lemma xor_children (hz : 0 < z) (lt : log z < t) (x : V) :
   unfold xorNode
   rw [binaryLevel_left hz, binaryLevel_right hz, mul_add, ← eL, ← eR]
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (t - (log z+1)) x) with h | h
-  · have m := mod_two_not_one_iff.mp (fun eq => lowL.mp eq h.symm)
+  · have m := mod_two_not_one_iff.mp (fun eq ↦ lowL.mp eq h.symm)
     have m' := lowR.mpr (by rw [h]; exact one_ne_zero)
     left
     rw [m, m', add_zero, add_assoc]
     exact ⟨rfl, rfl⟩
   · have m := lowL.mpr (by rw [h]; exact zero_ne_one)
-    have m' := mod_two_not_one_iff.mp (fun eq => lowR.mp eq h.symm)
+    have m' := mod_two_not_one_iff.mp (fun eq ↦ lowR.mp eq h.symm)
     right
     rw [m, m', add_zero, add_assoc]
     exact ⟨rfl, rfl⟩
 
 lemma xor_tree_mask (pow : Exponential t B) (x : V) :
-    TreeMask B (fun z => xorNode t z x) := by
+    TreeMask B (fun z ↦ xorNode t z x) := by
   have lt (z : V) (hz : z < B) (l : 0 < z) : log z < t :=
     ((binaryLevel_pow z).monotone_iff pow).mpr (lt_of_le_of_lt (binaryLevel_spec l).1 hz)
   have lev (z : V) (hz : z < 2*B) : binaryLevel z ≤ B := by
@@ -830,8 +841,8 @@ lemma xor_tree_mask (pow : Exponential t B) (x : V) :
     · exact (binaryLevel_pow z).monotone_le pow (by rw [← h, log_zero]; exact Arithmetic.zero_le _)
     · exact ((binaryLevel_pow z).range_pow2.le_iff_lt_two pow.range_pow2).mpr
         (lt_of_le_of_lt (binaryLevel_spec h).1 hz)
-  refine ⟨?_, fun z hz => lt_of_lt_of_le (xor_range _ _ _) (Arithmetic.mul_le_mul_left (lev _ hz)),
-    ?_, fun z hz l => xor_children hz (lt z l hz) x⟩
+  refine ⟨?_, fun z hz ↦ lt_of_lt_of_le (xor_range _ _ _) (Arithmetic.mul_le_mul_left (lev _ hz)),
+    ?_, fun z hz l ↦ xor_children hz (lt z l hz) x⟩
   · have one : (1 : V) = binaryLevel 1 := (binaryLevel_graph _ _).mpr (by simp)
     have s := (xor_spec t 1 x).1
     rw [← one] at s
@@ -868,8 +879,8 @@ def Apart (d x y : V) : Prop := y + d < x ∨ x + d < y
 and negative parts of the signed expression, before division by n. -/
 def LeafGap (t B n d : V) (M p q : V → V) : Prop :=
   ∃ y < B, ∃ u v,
-    Sums n (fun j => p (B + xorWord t B y (M j))) u ∧
-    Sums n (fun j => q (B + xorWord t B y (M j))) v ∧ v + n*d < u
+    Sums n (fun j ↦ p (B + xorWord t B y (M j))) u ∧
+    Sums n (fun j ↦ q (B + xorWord t B y (M j))) v ∧ v + n*d < u
 
 lemma xor_leaf [Bounded₁ p] [level.DefinableFunction₁ p]
     [Bounded₁ q] [level.DefinableFunction₁ q] [Bounded₁ M]
@@ -881,30 +892,30 @@ lemma xor_leaf [Bounded₁ p] [level.DefinableFunction₁ p]
     (tree : GapTree B e p q) (gap : q 1 + (d + t * e) < p 1) :
     LeafGap t B n d M p q := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let σ := fun z j => xorNode t z (M j)
+  let σ := fun z j ↦ xorNode t z (M j)
   have ds : Graph₂ σ := by unfold σ xorNode; definability
-  have := ds.1
-  have := ds.2
-  have dp : Graph₂ (fun z j => p (σ z j)) := by definability
-  have dq : Graph₂ (fun z j => q (σ z j)) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
-  have ms (j : V) : TreeMask B (fun z => σ z j) := xor_tree_mask pow (M j)
+  have := ds.bound
+  have := ds.graph
+  have dp : Graph₂ (fun z j ↦ p (σ z j)) := by definability
+  have dq : Graph₂ (fun z j ↦ q (σ z j)) := by definability
+  have := dp.bound
+  have := dp.graph
+  have := dq.bound
+  have := dq.graph
+  have ms (j : V) : TreeMask B (fun z ↦ σ z j) := xor_tree_mask pow (M j)
   have hz (z j : V) : 0 < σ z j := lt_of_lt_of_le (binaryLevel_pow z).range_pos le_self_add
   obtain ⟨z, l, h, u, v, hu, hv, bound⟩ :=
-    forest_leaf (P := fun z j => p (σ z j)) (Q := fun z j => q (σ z j))
-      pow pos big len nz (fun z h j _ => sp _ (hz z j) ((ms j).within z h))
-      (fun z h j _ => sq _ (hz z j) ((ms j).within z h))
-      (fun j _ => tree.mask (ms j))
-      (fun j _ => by rw [show σ 1 j = 1 from (ms j).root]; simp) gap
+    forest_leaf (P := fun z j ↦ p (σ z j)) (Q := fun z j ↦ q (σ z j))
+      pow pos big len nz (fun z h j _ ↦ sp _ (hz z j) ((ms j).within z h))
+      (fun z h j _ ↦ sq _ (hz z j) ((ms j).within z h))
+      (fun j _ ↦ tree.mask (ms j))
+      (fun j _ ↦ by rw [show σ 1 j = 1 from (ms j).root]; simp) gap
   have lt : z-B < B := (Arithmetic.tsub_lt_iff_left l).mpr (by rwa [← two_mul])
   have eq (j : V) : σ z j = B + xorWord t B (z-B) (M j) := by
     unfold σ xorNode xorWord
     rw [add_tsub_self_of_le l, binaryLevel_eq pow.range_pow2 l h]
-  exact ⟨z-B, lt, u, v, hu.congr (fun j _ => congrArg p (eq j)),
-    hv.congr (fun j _ => congrArg q (eq j)), bound⟩
+  use z - B, lt, u, v
+  exact ⟨hu.congr (fun j _ ↦ congrArg p (eq j)), hv.congr (fun j _ ↦ congrArg q (eq j)), bound⟩
 
 /-- The two signs of the discrepancy for three trees on the same integral scale `D`. -/
 lemma xor_discrepancy {D : V} [Bounded₁ p] [level.DefinableFunction₁ p]
@@ -916,15 +927,15 @@ lemma xor_discrepancy {D : V} [Bounded₁ p] [level.DefinableFunction₁ p]
     (bounds : ∀ z, 0 < z → z < 2 * B → p z ≤ D ∧ q z ≤ D ∧ r z ≤ D)
     (hp : AverageTree B e p) (hq : AverageTree B e q) (hr : AverageTree B e r)
     (gap : Apart (2 * (d + t * (2 * e))) (2 * p 1) (q 1 + r 1)) :
-    LeafGap t B n (2*d) M (fun z => 2*p z) (fun z => q z + r z) ∨
-    LeafGap t B n (2*d) M (fun z => q z + r z) (fun z => 2*p z) := by
+    LeafGap t B n (2*d) M (fun z ↦ 2*p z) (fun z ↦ q z + r z) ∨
+    LeafGap t B n (2*d) M (fun z ↦ q z + r z) (fun z ↦ 2*p z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : Graph₁ (fun z => 2*p z) := by definability
-  have dq : Graph₁ (fun z => q z + r z) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
+  have dp : Graph₁ (fun z ↦ 2*p z) := by definability
+  have dq : Graph₁ (fun z ↦ q z + r z) := by definability
+  have := dp.bound
+  have := dp.graph
+  have := dq.bound
+  have := dq.graph
   have left (z : V) (hz : 0 < z) (lt : z < 2*B) : 2*p z < X^(c+1) :=
     lt_of_le_of_lt (Arithmetic.mul_le_mul_left (bounds z hz lt).1) room
   have right (z : V) (hz : 0 < z) (lt : z < 2*B) : q z + r z < X^(c+1) := by
@@ -946,7 +957,7 @@ section Seed
 
 variable {a : ℕ} {t B X : V}
 
-noncomputable def flag (P : V → V → Prop) := masked P (fun _ => 1)
+noncomputable def flag (P : V → V → Prop) := masked P (fun _ ↦ 1)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma flag_spec (P : V → V → Prop) (i j : V) :
@@ -957,9 +968,9 @@ omit [V↓[lang] ⊧* scheme] in
 lemma flag_defined (P : V → V → Prop) [level.DefinableRel P] :
     Graph₂ (flag P) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Graph₁ (fun _ : V => (1 : V)) := by definability
-  have := d.1
-  have := d.2
+  have d : Graph₁ (fun _ : V ↦ (1 : V)) := by definability
+  have := d.bound
+  have := d.graph
   unfold flag
   exact ⟨inferInstance, inferInstance⟩
 
@@ -973,24 +984,25 @@ lemma seed_trees (P : V → V → Prop) [level.DefinableRel P] (m : V)
       (∀ y < B, (P i y → T i (B+y) = B) ∧ (¬P i y → T i (B+y) = 0)) ∧
       AverageTree B 0 (T i) ∧ Sums B (flag P i) (T i 1) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := (flag_defined P).1
-  have := (flag_defined P).2
+  have := (flag_defined P).bound
+  have := (flag_defined P).graph
   have hx : 1 < X := lt_of_le_of_lt (pos_iff_one_le.mp pow.range_pos) (short_lt pos big len)
   have small (i : V) (_ : i < m) (y : V) (_ : y < B) : flag P i y < X^(0+1 : ℕ) := by
     simpa using lt_of_le_of_lt (flag_spec P i y).1 hx
   obtain ⟨R, _, _, h⟩ := uniform_sums pos big len small
-  have d : Graph₂ (fun i z => node B (R i) z) := by
+  have d : Graph₂ (fun i z ↦ node B (R i) z) := by
     unfold node mass
     definability
-  refine ⟨fun i z => node B (R i) z, d.1, d.2, ?_⟩
+  use fun i z ↦ node B (R i) z
+  refine ⟨d.bound, d.graph, ?_⟩
   intro i hi
   dsimp only
   have hr := (h i hi).1
-  refine ⟨fun _ => node_bound pow.range_pow2 hr (fun j _ => (flag_spec P i j).1), ?_, ?_, ?_⟩
+  refine ⟨fun _ ↦ node_bound pow.range_pow2 hr (fun j _ ↦ (flag_spec P i j).1), ?_, ?_, ?_⟩
   · intro j hj
     rw [node_leaf pow.range_pow2 hr hj]
     obtain ⟨_, hy, hn⟩ := flag_spec P i j
-    exact ⟨fun s => by rw [hy.mpr s, mul_one], fun s => by rw [hn.mpr s, mul_zero]⟩
+    exact ⟨fun s ↦ by rw [hy.mpr s, mul_one], fun s ↦ by rw [hn.mpr s, mul_zero]⟩
   · constructor <;> intro z hz lt <;> simp [node_step pow.range_pow2 hr hz lt]
   · rw [node_root hr]
     exact hr.sums
@@ -1023,9 +1035,9 @@ lemma bit_flip (i x y u : V) :
 lemma word_ext (ht : Exponential t B) (hx : x < B) (hy : y < B)
     (same : ∀ i < t, digit i x = 1 ↔ digit i y = 1) : x = y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinablePred (fun i => digit i y = 1) := by definability
-  exact (bit_comprehension (P := fun i => digit i y = 1) ht).unique
-    ⟨hx, same⟩ ⟨hy, fun _ _ => Iff.rfl⟩
+  have d : level.DefinablePred (fun i ↦ digit i y = 1) := by definability
+  exact (bit_comprehension (P := fun i ↦ digit i y = 1) ht).unique
+    ⟨hx, same⟩ ⟨hy, fun _ _ ↦ Iff.rfl⟩
 
 lemma xor_difference (ht : Exponential t B) (hx : x < B) (hy : y < B) (u : V) :
     xorWord t B x u = y ↔ ∀ i < t, (digit i u = 1 ↔ digit i x ≠ digit i y) := by
@@ -1035,7 +1047,7 @@ lemma xor_difference (ht : Exponential t B) (hx : x < B) (hy : y < B) (u : V) :
     rw [← h]
     exact (bit_flip _ _ _ _).mp (bits i hi)
   · intro h
-    exact word_ext ht lt hy fun i hi =>
+    exact word_ext ht lt hy fun i hi ↦
       (bits i hi).trans ((bit_flip _ _ _ _).mpr (h i hi)).symm
 
 variable [Bounded₁ s] [level.DefinableFunction₁ s]
@@ -1043,7 +1055,7 @@ variable [Bounded₁ s] [level.DefinableFunction₁ s]
 lemma mask_exists (ht : Exponential t B) (w : V) (s : V → V)
     [Bounded₁ s] [level.DefinableFunction₁ s] (a : V) : ∃! u, MaskBits s w t B a u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let P := fun i => ∃ k < w, s k = i ∧ digit k a = 1
+  let P := fun i ↦ ∃ k < w, s k = i ∧ digit k a = 1
   have d : level.DefinablePred P := by unfold P; definability
   exact bit_comprehension (P := P) ht
 
@@ -1058,15 +1070,15 @@ lemma interleave_spec (ht : Exponential t B) (w a : V) :
     MaskBits s w t B a (interleave ht w s a) := (mask_graph ht _).mp rfl
 
 instance interleave_bounded (ht : Exponential t B) (w : V) : Bounded₁ (interleave ht w s) :=
-  ⟨&B, fun v => by simpa using (interleave_spec (s := s) ht w (v 0)).1.le⟩
+  ⟨&B, fun v ↦ by simpa using (interleave_spec (s := s) ht w (v 0)).1.le⟩
 
 instance interleave_defined (ht : Exponential t B) (w : V) :
     level.DefinableFunction₁ (interleave ht w s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel (fun u a => MaskBits s w t B a u) := by
+  have d : level.DefinableRel (fun u a ↦ MaskBits s w t B a u) := by
     unfold MaskBits
     definability
-  exact d.of_iff (fun _ => mask_graph ht _)
+  exact d.of_iff (fun _ ↦ mask_graph ht _)
 
 /-- The mask bit in position k is forced by the prescribed word y. -/
 lemma interleave_iff (ht : Exponential t B) (hs : Positions s w t)
@@ -1086,7 +1098,7 @@ lemma interleave_iff (ht : Exponential t B) (hs : Positions s w t)
     · intro k hk
       have l := hs.inside k hk
       rw [← h (s k) l, mask (s k) l]
-      refine ⟨fun hit => ⟨k, hk, rfl, hit⟩, ?_⟩
+      refine ⟨fun hit ↦ ⟨k, hk, rfl, hit⟩, ?_⟩
       rintro ⟨j, hj, eq, hit⟩
       rwa [hs.inj j hj k hk eq] at hit
   · rintro ⟨off, sel⟩ i hi
@@ -1095,8 +1107,9 @@ lemma interleave_iff (ht : Exponential t B) (hs : Positions s w t)
     · rintro ⟨k, hk, rfl, hit⟩
       exact (sel k hk).mp hit
     · intro ne
-      obtain ⟨k, hk, rfl⟩ := Classical.byContradiction (fun h => ne (off i hi h))
-      exact ⟨k, hk, rfl, (sel k hk).mpr ne⟩
+      obtain ⟨k, hk, rfl⟩ := Classical.byContradiction (fun h ↦ ne (off i hi h))
+      use k
+      exact ⟨hk, rfl, (sel k hk).mpr ne⟩
 
 /-- Outside positions are preserved, and every compatible target has exactly one preimage in the
 mask interval. -/
@@ -1112,10 +1125,11 @@ lemma subcube_bijection (ht : Exponential t B) (hw : Exponential w N)
     have hy := (xor_bits ht hx (interleave ht w s a)).1
     exact ⟨hy, ((interleave_iff (a := a) ht hs hx hy).mp rfl).1⟩
   intro y hy ho
-  let P := fun k => digit (s k) x ≠ digit (s k) y
+  let P := fun k ↦ digit (s k) x ≠ digit (s k) y
   have d : level.DefinablePred P := by unfold P; definability
   obtain ⟨a, ⟨ha, hit⟩, un⟩ := bit_comprehension (P := P) hw
-  refine ⟨a, ⟨ha, (interleave_iff ht hs hx hy).mpr ⟨ho, hit⟩⟩, ?_⟩
+  use a
+  refine ⟨⟨ha, (interleave_iff ht hs hx hy).mpr ⟨ho, hit⟩⟩, ?_⟩
   rintro b ⟨hb, eq⟩
   exact un b ⟨hb, ((interleave_iff ht hs hx hy).mp eq).2⟩
 
@@ -1131,7 +1145,7 @@ open Classical in
 noncomputable def truthBit (P : Prop) : V := if P then 1 else 0
 
 def CountOf (n : V) (P : V → Prop) (u : V) : Prop :=
-  Sums n (fun j => truthBit (P j)) u
+  Sums n (fun j ↦ truthBit (P j)) u
 
 variable {X m n u v : V} {a : ℕ} {P : V → Prop} {G : V → V → Prop}
 
@@ -1146,13 +1160,13 @@ lemma CountRoom.bit (h : CountRoom X a) (P : Prop) : (truthBit P : V) < X ^ (0 +
 
 omit [V↓[lang] ⊧* scheme] in
 lemma bit_defined (P : V → Prop) [level.DefinablePred P] :
-    Graph₁ (fun i => (truthBit (P i) : V)) := by
+    Graph₁ (fun i ↦ (truthBit (P i) : V)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have b : Bounded₁ (fun i => (truthBit (P i) : V)) := by
+  have b : Bounded₁ (fun i ↦ (truthBit (P i) : V)) := by
     use &(1 : V)
     intro w
     by_cases h : P (w 0) <;> simp [truthBit, h]
-  have d : level.DefinableRel (fun y i => (P i ∧ y = 1) ∨ (¬P i ∧ y = 0)) := by
+  have d : level.DefinableRel (fun y i ↦ (P i ∧ y = 1) ∨ (¬P i ∧ y = 0)) := by
     definability
   refine ⟨b, d.of_iff ?_⟩
   intro w
@@ -1160,16 +1174,16 @@ lemma bit_defined (P : V → Prop) [level.DefinablePred P] :
 
 lemma count_exists [level.DefinablePred P] (h : CountRoom X a) (hn : n ≤ (log X) ^ a) :
     ∃! y, CountOf n P y := by
-  have := (bit_defined P).1
-  have := (bit_defined P).2
-  exact sum_exists h.pos (cutoff_step (c := 0) h.cutoff_le) hn (fun i _ => h.bit (P i))
+  have := (bit_defined P).bound
+  have := (bit_defined P).graph
+  exact sum_exists h.pos (cutoff_step (c := 0) h.cutoff_le) hn (fun i _ ↦ h.bit (P i))
 
 lemma CountOf.unique (h : CountOf n P u) (k : CountOf n P v) : u = v :=
   Sums.unique h k
 
 omit [V↓[lang] ⊧* scheme] in
 lemma count_none (h : ∀ i < n, ¬P i) : CountOf n P 0 :=
-  (sum_zero n).congr (fun i hi => by simp [truthBit, h i hi])
+  (sum_zero n).congr (fun i hi ↦ by simp [truthBit, h i hi])
 
 /-- Count a definable bijection from an entire short interval
 onto a specified subset of another short interval. -/
@@ -1180,23 +1194,23 @@ lemma count_image [level.DefinableRel G]
     (onto : ∀ j < n, P j → ∃! i, i < m ∧ G i j) :
     CountOf n P m := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Graph₁ (fun _ : V => (1 : V)) := by definability
-  have := d.1
-  have := d.2
-  have one : Sums m (fun _ => 1) m := by simpa using sum_constant m 1
+  have d : Graph₁ (fun _ : V ↦ (1 : V)) := by definability
+  have := d.bound
+  have := d.graph
+  have one : Sums m (fun _ ↦ 1) m := by simpa using sum_constant m 1
   obtain ⟨r, hr, sr⟩ := sum_fibers one h.pos (c := 0) h.cutoff_le hm hn
-    (fun _ _ => by simpa using h.large) rows
+    (fun _ _ ↦ by simpa using h.large) rows
   apply sr.congr
   intro j hj
   by_cases e : P j
   · obtain ⟨i, ⟨hi, hit⟩, un⟩ := onto j hj e
-    have single := sum_single (f := fun l => masked G (fun _ => 1) l j) hi (fun l hl ne => by
-      have z : ¬G l j := fun b => ne (un l ⟨hl, b⟩)
+    have single := sum_single (f := fun l ↦ masked G (fun _ ↦ 1) l j) hi (fun l hl ne ↦ by
+      have z : ¬G l j := fun b ↦ ne (un l ⟨hl, b⟩)
       simp [masked, z])
     exact ((hr j hj).unique single).trans (by simp [masked, hit, truthBit, e])
-  · have z (i : V) (hi : i < m) : ¬G i j := fun b => e (into i hi j hj b)
-    have non := (sum_zero m).congr (g := fun i => masked G (fun _ => 1) i j)
-      (fun i hi => by simp [masked, z i hi])
+  · have z (i : V) (hi : i < m) : ¬G i j := fun b ↦ e (into i hi j hj b)
+    have non := (sum_zero m).congr (g := fun i ↦ masked G (fun _ ↦ 1) i j)
+      (fun i hi ↦ by simp [masked, z i hi])
     exact ((hr j hj).unique non).trans (by simp [truthBit, e])
 
 end Counting
@@ -1210,8 +1224,8 @@ lemma count_cover [level.DefinableRel G]
     (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u)
     (target : CountOf n P v) (cover : ∀ j < n, P j → ∃ i < m, G i j) :
     v ≤ m*d := by
-  have := (flag_defined G).1
-  have := (flag_defined G).2
+  have := (flag_defined G).bound
+  have := (flag_defined G).graph
   have small (i : V) (_ : i < m) (j : V) (_ : j < n) :
       flag G i j < X ^ (0 + 1 : ℕ) := h.bit (G i j)
   obtain ⟨u, su, _⟩ := double_exists h.pos (c := 0) h.cutoff_le hm hn small
@@ -1235,11 +1249,11 @@ lemma avoid_cover [level.DefinableRel G]
     (h : CountRoom X a) (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u) (low : m * d < n) :
     ∃ j < n, ∀ i < m, ¬ G i j := by
-  have all : CountOf n (fun _ => True) n :=
-    (show Sums n (fun _ => 1) n by simpa using sum_constant n 1).congr
-      (fun _ _ => by simp [truthBit])
+  have all : CountOf n (fun _ ↦ True) n :=
+    (show Sums n (fun _ ↦ 1) n by simpa using sum_constant n 1).congr
+      (fun _ _ ↦ by simp [truthBit])
   by_contra! hbad
-  exact low.not_ge (count_cover h hm hn row all (fun j hj _ => hbad j hj))
+  exact low.not_ge (count_cover h hm hn row all (fun j hj _ ↦ hbad j hj))
 
 end Cover
 

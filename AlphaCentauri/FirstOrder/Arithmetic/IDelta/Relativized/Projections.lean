@@ -8,7 +8,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Walk
 Long columns, long paths and projections for relativized counting.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -34,7 +34,7 @@ lemma PolySpace.column (R : PolySpace p w K h) (gt : 1 < p) (x i : V) :
     ∃! a, a < K ∧ CoeffColumn p w h x i a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun j y => y = digit (i+w*(h-j)) x
-  have dg : Relativized.level.DefinableRel G := by unfold G; definability
+  have dg : level.DefinableRel G := by unfold G; definability
   obtain ⟨a,ha,ca⟩ := slot_pack (F := G) R.hp R.hk
     (fun j _ => ⟨_,(digit_le_one (i+w*(h-j)) x).trans_lt gt,rfl⟩)
   refine ⟨a,⟨ha,ca⟩,?_⟩
@@ -105,7 +105,7 @@ lemma point (F : WordField p) (x i : V) (ht : t < p) :
 lemma pack (F : WordField p) (x : V) (ht : t < p) :
     ∃! z, z < S ∧ ColumnState F w K h x t z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel (fun i y => AtColumn F w K h x i t y) := by definability
+  have d : level.DefinableRel (fun i y => AtColumn F w K h x i t y) := by definability
   obtain ⟨z,hz,g⟩ := slot_pack (F := fun i y => AtColumn F w K h x i t y)
     R.hp R.state (fun i _ => (R.point F x i ht).exists)
   refine ⟨z,⟨hz,g⟩,?_⟩
@@ -228,7 +228,7 @@ lemma column_setup (hn : Exponential n N) :
     (succ_le_iff_lt.mp top).le.trans len,rec⟩,f⟩
 
 lemma ColumnRoom.iterate (R : ColumnRoom n p w K h S r m)
-    {T : V → V → V → Prop} (d : Relativized.level.DefinableRel₃ T) (t : Transition T (S * S)) :
+    {T : V → V → V → Prop} (d : level.DefinableRel₃ T) (t : Transition T (S * S)) :
     Iteration T (S*S) (r^2) (iterGraph T (w*w+w*w) (S*S) m r 1) :=
   short_iteration t R.positive (R.state.add_mul R.state) R.record 1
 
@@ -266,8 +266,8 @@ def SmallRun (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
 def ColumnBoundary (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
   Boundary (Block (T t) (w*w+w*w) (S*S) m) (w*w+w*w) (S*S) m r 0 i a b
 
-lemma column_boundary_defined (dt : Relativized.level.DefinableRel₄ T) (w S r m : V) :
-    Relativized.level.DefinableRel₄ (ColumnBoundary T w S r m) := by
+lemma column_boundary_defined (dt : level.DefinableRel₄ T) (w S r m : V) :
+    level.DefinableRel₄ (ColumnBoundary T w S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ColumnBoundary Boundary Jump Block BlockRun
   definability
@@ -275,20 +275,20 @@ lemma column_boundary_defined (dt : Relativized.level.DefinableRel₄ T) (w S r 
 def ColumnTail (T : V → V → V → V → Prop) (w S r m t i v b : V) : Prop :=
   Block (T t) (w*w+w*w) (S*S) m (0+r*(i/r)) (i%r) v b
 
-lemma column_tail_defined (dt : Relativized.level.DefinableRel₄ T) (w S r m : V) :
-    Relativized.level.DefinableRel₄ (ColumnTail T w S r m) := by
+lemma column_tail_defined (dt : level.DefinableRel₄ T) (w S r m : V) :
+    level.DefinableRel₄ (ColumnTail T w S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ColumnTail Block BlockRun
   definability
 
-lemma small_run_defined (dt : Relativized.level.DefinableRel₄ T) (w S r m : V) :
-    Relativized.level.DefinableRel₄ (SmallRun T w S r m) := by
+lemma small_run_defined (dt : level.DefinableRel₄ T) (w S r m : V) :
+    level.DefinableRel₄ (SmallRun T w S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := column_boundary_defined dt w S r m
   have := column_tail_defined dt w S r m
   unfold SmallRun
   simp only [iterGraph, Nat.zero_add, pow_one, ComposeBlocks]
-  change Relativized.level.DefinableRel₄ (fun t i a b => ∃ v < S*S, ColumnBoundary T w S r m t
+  change level.DefinableRel₄ (fun t i a b => ∃ v < S*S, ColumnBoundary T w S r m t
     (i/r) a v ∧
     ColumnTail T w S r m t i v b)
   definability
@@ -298,9 +298,9 @@ def ColumnRun (F : WordField p) (T : V → V → V → V → Prop)
   ∀ t < p, ∃ a < S*S, ∃ b < S*S,
     ColumnPair F w K h S t x a ∧ SmallRun T w S r m t i a b ∧ ColumnPair F w K h S t y b
 
-lemma column_run_defined (F : WordField p) (dt : Relativized.level.DefinableRel₄ T)
+lemma column_run_defined (F : WordField p) (dt : level.DefinableRel₄ T)
     (w K h S r m : V) :
-    Relativized.level.DefinableRel₃ (ColumnRun F T w K h S r m) := by
+    level.DefinableRel₃ (ColumnRun F T w K h S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := small_run_defined dt w S r m
   unfold ColumnRun
@@ -314,7 +314,7 @@ variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 namespace ColumnRoom
 
-variable (R : ColumnRoom n p w K h S r m) (dt : Relativized.level.DefinableRel₄ T)
+variable (R : ColumnRoom n p w K h S r m) (dt : level.DefinableRel₄ T)
   (tr : ∀ t < p, Transition (T t) (S * S))
 
 include R dt tr
@@ -353,7 +353,7 @@ lemma run_succ (hi : i < n) (u : ColumnRun F T w K h S r m x i y)
   rw [zero_add]
   exact advance t ht b hb d hd by' dz
 
-lemma simulate (hL : L ≤ n) (dI : Relativized.level.DefinableRel I)
+lemma simulate (hL : L ≤ n) (dI : level.DefinableRel I)
     (hx : x < K * K) (ini : I 0 x)
     (advance : ∀ i < L, ∀ y < K * K, I i y → ∃ z < K * K, I (i + 1) z ∧
       ∀ t < p, ∀ a < S * S, ∀ b < S * S,
@@ -567,10 +567,10 @@ def PointUpdate (F : WordField p) (w K h S : V) (D : V → V → V → Prop) (t 
   PointImage F w K h S D t i a b ∨ (b = 0 ∧ ¬ ∃ v < S*S, PointImage F w K h S D t i a v)
 
 lemma point_update_defined (F : WordField p) (w K h S : V)
-    (dD : Relativized.level.DefinableRel₃ D) :
-    Relativized.level.DefinableRel₄ (PointUpdate F w K h S D) := by
+    (dD : level.DefinableRel₃ D) :
+    level.DefinableRel₄ (PointUpdate F w K h S D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have : Relativized.level.DefinableRel₄ (PointImage F w K h S D) := by
+  have : level.DefinableRel₄ (PointImage F w K h S D) := by
     unfold PointImage
     definability
   unfold PointUpdate
@@ -625,19 +625,19 @@ def LongRun (F : WordField p) (w K h S r m : V) (D : V → V → V → Prop) :=
   ColumnRun F (PointUpdate F w K h S D) w K h S r m
 
 lemma long_run_defined (F : WordField p) (w K h S r m : V)
-    (dD : Relativized.level.DefinableRel₃ D) :
-    Relativized.level.DefinableRel₃ (LongRun F w K h S r m D) :=
+    (dD : level.DefinableRel₃ D) :
+    level.DefinableRel₃ (LongRun F w K h S r m D) :=
   column_run_defined F (point_update_defined F w K h S dD) w K h S r m
 
 structure LongIteration (K L : V) (I : V → V → Prop) (D G : V → V → V → Prop) : Prop where
-  graph : Relativized.level.DefinableRel₃ G
+  graph : level.DefinableRel₃ G
   total : ∀ x < K*K, I 0 x → ∀ i ≤ L, ∃! y, y < K*K ∧ I i y ∧ G x i y
   unique : ∀ x i, i ≤ L → ∀ y < K*K, ∀ z < K*K, G x i y → G x i z → y = z
   zero : ∀ x, G x 0 x
   step : ∀ x i, i < L → ∀ y < K*K, ∀ z < K*K, G x i y → D i y z → G x (i+1) z
 
 lemma ColumnRoom.transfer (R : ColumnRoom n p w K h S r m) (hL : L ≤ n)
-    (dI : Relativized.level.DefinableRel I) (dD : Relativized.level.DefinableRel₃ D)
+    (dI : level.DefinableRel I) (dD : level.DefinableRel₃ D)
     (res : Respects F w K h S D)
     (advance : ∀ i < L, ∀ y < K * K, I i y → ∃ z < K * K, I (i + 1) z ∧ D i y z) :
     LongIteration K L I D (LongRun F w K h S r m D) := by
@@ -717,7 +717,7 @@ lemma Operand.congr (d : Operand f) (R : ColumnSpace p w K h S) (ht : t < p)
 def DegreeRoom (K k i x : V) : Prop :=
   ∃ B ≤ K, Exponential (k+2*i) B ∧ x%K < B ∧ x/K < B
 
-instance degree_room_defined (K k : V) : Relativized.level.DefinableRel (DegreeRoom K k) := by
+instance degree_room_defined (K k : V) : level.DefinableRel (DegreeRoom K k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold DegreeRoom
   definability
@@ -758,7 +758,7 @@ def MoveStep (K k L : V) (P Q : V → V → V) (i x y : V) : Prop :=
   i < L ∧ DegreeRoom K k i x ∧ y = movePair K P Q i x
 
 lemma MovePlan.step_defined (plan : MovePlan P Q) (K k L : V) :
-    Relativized.level.DefinableRel₃ (MoveStep K k L P Q) := by
+    level.DefinableRel₃ (MoveStep K k L P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := plan.left.1
   have := plan.left.2
@@ -850,18 +850,18 @@ def JoinedUpdate (F : WordField p) (w K h S : V) (U : V → V → V → V → Pr
   PointUpdate F w K h S (U (z/p)) (z%p)
 
 lemma joined_image_defined (F : WordField p) (w K h S : V)
-    (d : Relativized.level.DefinableRel₄ U) :
-    Relativized.level.DefinableRel₄ (JoinedImage F w K h S U) := by
+    (d : level.DefinableRel₄ U) :
+    level.DefinableRel₄ (JoinedImage F w K h S U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold JoinedImage PointImage
   definability
 
 lemma joined_update_defined (F : WordField p) (w K h S : V)
-    (d : Relativized.level.DefinableRel₄ U) :
-    Relativized.level.DefinableRel₄ (JoinedUpdate F w K h S U) := by
+    (d : level.DefinableRel₄ U) :
+    level.DefinableRel₄ (JoinedUpdate F w K h S U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := joined_image_defined F w K h S d
-  change Relativized.level.DefinableRel₄ (fun z i a b => JoinedImage F w K h S U z i a b ∨
+  change level.DefinableRel₄ (fun z i a b => JoinedImage F w K h S U z i a b ∨
     (b = 0 ∧ ¬ ∃ v < S*S, JoinedImage F w K h S U z i a v))
   definability
 
@@ -869,11 +869,11 @@ def IndexedRun (F : WordField p) (w K h S r m : V) (U : V → V → V → V → 
   LongRun F w K h S r m (U z)
 
 lemma indexed_run_defined (F : WordField p) (w K h S r m : V)
-    (d : Relativized.level.DefinableRel₄ U) :
-    Relativized.level.DefinableRel₄ (IndexedRun F w K h S r m U) := by
+    (d : level.DefinableRel₄ U) :
+    level.DefinableRel₄ (IndexedRun F w K h S r m U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := small_run_defined (joined_update_defined F w K h S d) w S r m
-  have g : Relativized.level.DefinableRel₄ (fun z x i y => ∀ t < p, ∃ a < S*S, ∃ b < S*S,
+  have g : level.DefinableRel₄ (fun z x i y => ∀ t < p, ∃ a < S*S, ∃ b < S*S,
       ColumnPair F w K h S t x a ∧
       SmallRun (JoinedUpdate F w K h S U) w S r m (t+p*z) i a b ∧
       ColumnPair F w K h S t y b) := by definability
@@ -924,7 +924,7 @@ lemma path_operand_defined (a : V) : Graph₂ (pathOperand a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let A := fun o => o < 4 ∧ a = lane o
   let B := fun o => 4 ≤ o ∧ o < 8 ∧ a = across (o-4)
-  have g : Relativized.level.DefinableRel₃ (fun y o x =>
+  have g : level.DefinableRel₃ (fun y o x =>
       (A o ∧ y = distance o) ∨ (¬ A o ∧ ((B o ∧ y = distance (o-4)*(2*x)) ∨ (¬B o ∧ y = 0)))) := by
     unfold A B distance across lane
     definability
@@ -937,7 +937,7 @@ lemma path_operand_defined (a : V) : Graph₂ (pathOperand a) := by
     split <;> first | (split <;> grind only) | grind only
 
 instance path_operand_bounded (a : V) : Bounded₂ (pathOperand a) := (path_operand_defined a).1
-instance path_operand_formula (a : V) : Relativized.level.DefinableFunction₂ (pathOperand a) :=
+instance path_operand_formula (a : V) : level.DefinableFunction₂ (pathOperand a) :=
   (path_operand_defined a).2
 
 noncomputable def pathSide (a z i x : V) := pathOperand a (slot 4 16 z i) x
@@ -975,7 +975,7 @@ lemma read_lanes (hn : Exponential (2 * l) N) (K x : V) :
     ∃! y, ReadLanes l N K x y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let P := fun i => (i%2 = 0 ∧ digit (i/2) (x%K) = 1) ∨ (i%2 = 1 ∧ digit (i/2) (x/K) = 1)
-  have d : Relativized.level.DefinablePred P := by unfold P; definability
+  have d : level.DefinablePred P := by unfold P; definability
   obtain ⟨y,⟨hy,bits⟩,_⟩ := bit_comprehension (P := P) hn
   have g : ReadLanes l N K x y := by
     refine ⟨hy,?_⟩
@@ -1004,8 +1004,8 @@ lemma load_lanes (hb : Exponential l B) (fit : B ≤ K) (y : V) :
     ∃ x < K*K, DegreeRoom K l 0 x ∧ ∀ i < l,
       digit (2*i) y = digit i (x%K) ∧ digit (1+2*i) y = digit i (x/K) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun i => digit (2*i) y = 1) := by definability
-  have e : Relativized.level.DefinablePred (fun i => digit (1+2*i) y = 1) := by definability
+  have d : level.DefinablePred (fun i => digit (2*i) y = 1) := by definability
+  have e : level.DefinablePred (fun i => digit (1+2*i) y = 1) := by definability
   obtain ⟨u,⟨hu,f⟩,_⟩ := bit_comprehension (P := fun i => digit (2*i) y = 1) hb
   obtain ⟨v,⟨hv,g⟩,_⟩ := bit_comprehension (P := fun i => digit (1+2*i) y = 1) hb
   refine ⟨_,pack_lt (hu.trans_le fit) (hv.trans_le fit),?_⟩
@@ -1043,7 +1043,7 @@ lemma initial_lanes (hb : Exponential l B) (fit : B ≤ K) (hy : y < N) :
 
 def WordMove (K l L z : V) := MoveStep K l L (pathSide 0 z) (pathSide 1 z)
 
-lemma word_move_defined (K l L : V) : Relativized.level.DefinableRel₄ (WordMove K l L) := by
+lemma word_move_defined (K l L : V) : level.DefinableRel₄ (WordMove K l L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold WordMove MoveStep movePair pathSide
   definability
@@ -1052,8 +1052,8 @@ def PathTrace (K l L N B : V) (A : V → V → V → V → Prop) (z y i v : V) :
   ∃ x < K*K, ∃ u < K*K, InitialLanes l N K B y x ∧
     DegreeRoom K l i u ∧ A z x i u ∧ ReadLanes l N K u v ∧ i ≤ L
 
-lemma path_trace_defined (K l L N B : V) (d : Relativized.level.DefinableRel₄ A) :
-    Relativized.level.DefinableRel₄ (PathTrace K l L N B A) := by
+lemma path_trace_defined (K l L N B : V) (d : level.DefinableRel₄ A) :
+    level.DefinableRel₄ (PathTrace K l L N B A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold PathTrace
   definability
@@ -1062,7 +1062,7 @@ structure LaneRuns (K l L N B : V) (A : V → V → V → V → Prop) : Prop whe
   hn : Exponential (2*l) N
   hb : Exponential l B
   fit : B ≤ K
-  graph : Relativized.level.DefinableRel₄ A
+  graph : level.DefinableRel₄ A
   run : ∀ z, LongIteration K L (DegreeRoom K l) (WordMove K l L z) (A z)
 
 lemma LaneRuns.total (R : LaneRuns K l L N B A) (z : V) (hy : y < N) (hi : i ≤ L) :
@@ -1385,7 +1385,7 @@ lemma trace_function (R : LaneRuns K l L N B A) :
   have := path_trace_defined K l L N B R.graph
   let G := fun z i y v => v < N ∧
     ((i ≤ L ∧ y < N ∧ PathTrace K l L N B A z y i v) ∨ (¬(i ≤ L ∧ y < N) ∧ v = 0))
-  have dg : Relativized.level.DefinableRel₄ (fun v z i y => G z i y v) := by
+  have dg : level.DefinableRel₄ (fun v z i y => G z i y v) := by
     unfold G
     definability
   have ex (z i y : V) : ∃! v, G z i y v := by
@@ -1611,14 +1611,14 @@ lemma count_step (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b)
   exact lb.identify (f := fun z => f (W z i v)) (by definability) step
 
 lemma test (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b)
-    (lb : Brief b) (dA : Relativized.level.DefinablePred A) :
+    (lb : Brief b) (dA : level.DefinablePred A) :
     WalkTest N L b T (flipAt hn) (pathCount W b (fun y => truthBit (A y))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := paths.graph.1
   have := paths.graph.2
   exact ⟨paths.count_defined lb (bit_defined A),by
     intro i _ y _
-    have d : Relativized.level.DefinablePred (fun z => A (W z i y)) := by definability
+    have d : level.DefinablePred (fun z => A (W z i y)) := by definability
     have lt : pathCount W b (fun y => truthBit (A y)) i y ≤ b*1 :=
       (lb.tot (bit_defined (fun z => A (W z i y)))).bound (fun z _ => by
         dsimp only [truthBit]
@@ -1842,7 +1842,7 @@ lemma append_reverse (hD : Exponential (4 * (s * J)) D) (ht : t < J) (z a : V) :
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let P := fun i y => (i < s*t ∧ y = slot 4 16 z i) ∨
     (¬i < s*t ∧ y = slot 4 16 a (s-(i-s*t+1)))
-  have d : Relativized.level.DefinableRel P := by unfold P; definability
+  have d : level.DefinableRel P := by unfold P; definability
   have ex (i : V) (_ : i < s*J) : ∃ y < 16, P i y := by
     by_cases e : i < s*t
     · exact ⟨_,slot_lt word_radix z i,.inl ⟨e,rfl⟩⟩
@@ -1973,7 +1973,7 @@ def Projection (F : WordField b) (W : V → V → V → V) (N u s D t α x y : V
   ∃ z < D, Accepted F W N u s t α x z ∧ y = stageVertex W N u s t z x
 
 lemma accepted_defined (F : WordField b) (N u s : V) (dw : Graph₃ W) :
-    Relativized.level.DefinableRel₄ (Accepted F W N u s) := by
+    level.DefinableRel₄ (Accepted F W N u s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := F.walk_word_defined.1
   have := F.walk_word_defined.2
@@ -1983,7 +1983,7 @@ lemma accepted_defined (F : WordField b) (N u s : V) (dw : Graph₃ W) :
   definability
 
 lemma projection_defined (F : WordField b) (N u s D : V) (dw : Graph₃ W) :
-    Relativized.level.DefinableRel₄ (Projection F W N u s D) := by
+    level.DefinableRel₄ (Projection F W N u s D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := accepted_defined F N u s dw
   have := dw.1
@@ -2194,4 +2194,4 @@ end ProjectionTotal
 
 end
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

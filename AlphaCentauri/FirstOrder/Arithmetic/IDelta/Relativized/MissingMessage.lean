@@ -5,7 +5,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 
 The update lemma and the canonical missing message over the language with one extra predicate. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -381,4 +381,4 @@ lemma message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
 
 end Schema
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end FFL.FirstOrder.Arithmetic.Relativized

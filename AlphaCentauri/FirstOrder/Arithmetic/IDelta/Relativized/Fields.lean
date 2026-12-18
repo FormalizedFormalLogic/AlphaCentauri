@@ -6,7 +6,7 @@ import AlphaCentauri.ToMathlib.Algebra.BinaryLaws
 
 Finite fields of characteristic two on words, and polynomials over them. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -14,7 +14,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section
 @[elab_as_elim]
-lemma order_induction {P : V → Prop} (d : Relativized.level.DefinablePred P)
+lemma order_induction {P : V → Prop} (d : level.DefinablePred P)
     (ind : ∀ a, (∀ b < a, P b) → P a) : ∀ a, P a := by
   intro a
   by_contra h
@@ -37,7 +37,7 @@ variable {k Q L A m n c d x : V}
 
 def InPool (k Q n c x : V) : Prop := ∃ i < n, slot k Q c i = x
 
-instance pool_defined (k Q : V) : Relativized.level.DefinableRel₃ (InPool k Q) := by
+instance pool_defined (k Q : V) : level.DefinableRel₃ (InPool k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold InPool
   definability
@@ -60,7 +60,7 @@ lemma pool_union (hq : Exponential k Q) (ha : Exponential (k * L) A)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨B, lb, hb⟩ := place_exists ha le
   let F := fun i y => (i < m ∧ y = slot k Q c i) ∨ (m ≤ i ∧ y = slot k Q d (i - m))
-  have df : Relativized.level.DefinableRel F := by unfold F; definability
+  have df : level.DefinableRel F := by unfold F; definability
   have total (i : V) (_ : i < m + n) : ∃ y < Q, F i y := by
     rcases lt_or_ge i m with l | l
     · exact ⟨_, slot_lt hq c i, Or.inl ⟨l, rfl⟩⟩
@@ -173,10 +173,10 @@ noncomputable def fieldAdd (p x y : V) := xorWord (log p) p x y
 
 lemma field_add_defined : Graph₃ (fieldAdd : V → V → V → V) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel₄ (fun z p x y : V => XorSpec (log p) (p + x) y z) := by
+  have d : level.DefinableRel₄ (fun z p x y : V => XorSpec (log p) (p + x) y z) := by
     unfold XorSpec
     definability
-  have cap : Graph₃ (fun p x (_ : V) => level (p + x)) := by definability
+  have cap : Graph₃ (fun p x (_ : V) => binaryLevel (p + x)) := by definability
   obtain ⟨b, hb⟩ := cap.1
   exact ⟨⟨b, fun v => (xor_spec _ _ _).1.le.trans (hb v)⟩,
     d.of_iff (fun _ => xor_graph _ _ _ _)⟩
@@ -184,7 +184,7 @@ lemma field_add_defined : Graph₃ (fieldAdd : V → V → V → V) := by
 instance field_add_bounded : Bounded₃ (fieldAdd : V → V → V → V) :=
   field_add_defined.1
 
-instance field_add_definable : Relativized.level.DefinableFunction₃ (fieldAdd : V → V → V → V) :=
+instance field_add_definable : level.DefinableFunction₃ (fieldAdd : V → V → V → V) :=
   field_add_defined.2
 
 lemma field_add_spec (hp : Exponential k p) (hx : x < p) (y : V) :
@@ -287,22 +287,22 @@ def Reason (k Q l c r : V) : Prop := productRule (InPool k Q l c) r
 
 def CheckProduct (k Q A n r : V) : Prop := Certified productRule k Q A n r
 
-instance gate_defined (k Q : V) : Relativized.level.DefinableRel₄ (Gate k Q) := by
+instance gate_defined (k Q : V) : level.DefinableRel₄ (Gate k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Gate Subproducts claimWord recombine
   definability
 
-instance reason_defined (k Q : V) : Relativized.level.DefinableRel₃ (Reason k Q) := by
+instance reason_defined (k Q : V) : level.DefinableRel₃ (Reason k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  change Relativized.level.DefinableRel₃ (fun l c r =>
+  change level.DefinableRel₃ (fun l c r =>
     ((π₁ (π₁ r) = 2 ∧ π₂ (π₂ r) = π₂ (π₁ r) * π₁ (π₂ r)) ∨
     ∃ q ≤ π₁ (π₁ r), 1 < q ∧ q * q = π₁ (π₁ r) ∧ Gate k Q l c q r))
   definability
 
-instance check_product_defined (k Q A : V) : Relativized.level.DefinableRel
+instance check_product_defined (k Q A : V) : level.DefinableRel
     (CheckProduct k Q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  change Relativized.level.DefinableRel (fun n v => ∃ l ≤ n, ∃ c < A,
+  change level.DefinableRel (fun n v => ∃ l ≤ n, ∃ c < A,
     (∀ i < l, Reason k Q l c (slot k Q c i)) ∧ InPool k Q l c v)
   definability
 
@@ -417,7 +417,7 @@ def HasProducts (k Q A n p : V) : Prop :=
   ∀ x < p, ∀ y < p, ∃ z < p, ProductAt k Q A n p x y z
 
 instance has_products_defined (k Q A : V) :
-    Relativized.level.DefinableRel (HasProducts k Q A) := by
+    level.DefinableRel (HasProducts k Q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold HasProducts ProductAt
   definability
@@ -521,10 +521,10 @@ instance field_mul_bounded (k Q A L : V) : Bounded₃ (fieldMul k Q A L) := by
   · exact lt.le
   · rw [eq]; exact Arithmetic.zero_le _
 
-instance field_mul_defined (k Q A L : V) : Relativized.level.DefinableFunction₃
+instance field_mul_defined (k Q A L : V) : level.DefinableFunction₃
     (fieldMul k Q A L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel₄ (Answer k Q A L) := by unfold Answer; definability
+  have d : level.DefinableRel₄ (Answer k Q A L) := by unfold Answer; definability
   exact d.of_iff (fun _ => product_graph _ _ _ _ _ _ _ _)
 
 lemma HasProducts.read (h : HasProducts k Q A L p) (hx : x < p) (hy : y < p) :
@@ -717,7 +717,7 @@ def FieldInvariant (k Q A L p : V) : Prop :=
   WordEquations p (fieldAdd p) (fieldMul k Q A L p)
 
 instance field_invariant_defined (k Q A L : V) :
-    Relativized.level.DefinablePred (FieldInvariant k Q A L) := by
+    level.DefinablePred (FieldInvariant k Q A L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold FieldInvariant WordEquations
   definability
@@ -846,7 +846,7 @@ structure WordField (p : V) where
   pow : Pow2 p
   mul : V → V → V
   bounded : Bounded₂ mul
-  formula : Relativized.level.DefinableFunction₂ mul
+  formula : level.DefinableFunction₂ mul
   closed : WordRange p (fieldAdd p) mul
   laws : WordEquations p (fieldAdd p) mul
 
@@ -905,9 +905,9 @@ lemma mul_inv {x : V} (hx : x < p) (ne : x ≠ 0) : F.mul x (F.inv x) = 1 :=
 instance inv_bounded : Bounded₁ F.inv :=
   ⟨&p, fun v => by simpa using (F.inv_lt (v 0)).le⟩
 
-instance inv_defined : Relativized.level.DefinableFunction₁ F.inv := by
+instance inv_defined : level.DefinableFunction₁ F.inv := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel F.Inverse := by unfold Inverse; definability
+  have d : level.DefinableRel F.Inverse := by unfold Inverse; definability
   exact d.of_iff (fun _ => F.inv_iff _ _)
 
 end WordField
@@ -989,7 +989,7 @@ def Horner (w n a x z : V) : Prop :=
   slot w p z 0 = 0 ∧ ∀ i < n, slot w p z (i + 1) =
     fieldAdd p (slot w p a i) (F.mul x (slot w p z i))
 
-instance horner_defined (w : V) : Relativized.level.DefinableRel₄ (F.Horner w) := by
+instance horner_defined (w : V) : level.DefinableRel₄ (F.Horner w) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Horner
   definability
@@ -997,7 +997,7 @@ instance horner_defined (w : V) : Relativized.level.DefinableRel₄ (F.Horner w)
 def Evaluates (w K n a x y : V) : Prop :=
   ∃ z < K * p, F.Horner w n a x z ∧ slot w p z n = y
 
-instance evaluates_defined (w K : V) : Relativized.level.DefinableRel₄ (F.Evaluates w K) := by
+instance evaluates_defined (w K : V) : level.DefinableRel₄ (F.Evaluates w K) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Evaluates
   definability
@@ -1006,7 +1006,7 @@ lemma horner_exists (hp : Exponential w p) (hK : Exponential (w * N) K)
     (hn : n ≤ N) (hx : x < p) (a : V) : ∃ z < K * p, F.Horner w n a x z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i y u => u = fieldAdd p (slot w p a i) (F.mul x y)
-  have dr : Relativized.level.DefinableRel₃ R := by unfold R; definability
+  have dr : level.DefinableRel₃ R := by unfold R; definability
   have r : Transition R p := fun i y hy => ⟨_, ⟨F.closed.add_lt _ (slot_lt hp a i)
     _ (F.closed.mul_lt _ hx _ hy), rfl⟩, fun _ e => e.2⟩
   obtain ⟨v, le, hv⟩ := place_exists hK hn
@@ -1040,7 +1040,7 @@ lemma evaluate_unique (hp : Exponential w p) (hK : Exponential (w * N) K)
 def Common (w K n a b x : V) : Prop :=
   ∃ y < p, F.Evaluates w K n a x y ∧ F.Evaluates w K n b x y
 
-instance common_defined (w K : V) : Relativized.level.DefinableRel₄ (F.Common w K) := by
+instance common_defined (w K : V) : level.DefinableRel₄ (F.Common w K) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Common
   definability
@@ -1060,7 +1060,7 @@ lemma quotient_pack (hp : Exponential w p) (hK : Exponential (w * N) K)
     (hn : n ≤ N) (v : V) : ∃ q < K, QuotientSlots w p n v q := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i y => y = slot w p v (i + 1)
-  have d : Relativized.level.DefinableRel R := by unfold R; definability
+  have d : level.DefinableRel R := by unfold R; definability
   obtain ⟨q, hq, eq⟩ := slot_pack (F := R) hp hK (fun i _ => ⟨_, slot_lt hp _ _, rfl⟩)
   exact ⟨q, hq, fun i h => eq i (h.trans_le hn)⟩
 
@@ -1177,7 +1177,7 @@ lemma slot_replace (hp : Exponential w p) (hK : Exponential (w * N) K)
     ∃ c < K, slot w p c i = x ∧ ∀ j < i, slot w p c j = slot w p z j := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun j y => (j = i ∧ y = x) ∨ (j ≠ i ∧ y = slot w p z j)
-  have d : Relativized.level.DefinableRel R := by unfold R; definability
+  have d : level.DefinableRel R := by unfold R; definability
   have total (j : V) (_ : j < N) : ∃ y < p, R j y := by
     by_cases h : j = i
     · exact ⟨x, hx, Or.inl ⟨h, rfl⟩⟩
@@ -1245,11 +1245,11 @@ lemma WordField.polynomial_agreement (F : WordField p)
     by_contra nodiff
     exact ne (slot_ext hp hK ha hb (fun i hi => of_not_not fun e => nodiff ⟨i, hi, e⟩))
   obtain ⟨c, _, cover⟩ := F.root_cover hp hK le_rfl a ha b hb diff
-  have defn : Relativized.level.DefinablePred (fun x => F.Common w K (n + 1) a b x) := by
+  have defn : level.DefinablePred (fun x => F.Common w K (n + 1) a b x) := by
       definability
   obtain ⟨r, hr, _⟩ := count_exists (P := fun x => F.Common w K (n + 1) a b x) room short
   let G := fun i x => x = slot w p c i
-  have dg : Relativized.level.DefinableRel G := by unfold G; definability
+  have dg : level.DefinableRel G := by unfold G; definability
   have bound := count_cover (G := G) (d := 1) room hn short
     (fun i _ => ⟨1, le_rfl, count_singleton (slot_lt hp c i)⟩) hr (by
       intro x hx hit
@@ -1259,4 +1259,4 @@ lemma WordField.polynomial_agreement (F : WordField p)
 
 end PolynomialAgreement
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

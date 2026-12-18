@@ -7,7 +7,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 
 Short iteration, packing and bounded sums over `lang`. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -1015,4 +1015,4 @@ lemma poly_provable {φ : Semiformula lang ℕ 2}
 
 end PolySum
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end FFL.FirstOrder.Arithmetic.Relativized

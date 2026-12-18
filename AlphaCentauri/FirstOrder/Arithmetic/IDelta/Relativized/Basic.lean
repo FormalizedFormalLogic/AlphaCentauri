@@ -4,7 +4,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 
 The language `lang` with one extra binary relation, and bounded induction for it. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -545,4 +545,4 @@ lemma conservative (σ : ArithmeticSentence) :
 
 end Interpretation
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized
+end FFL.FirstOrder.Arithmetic.Relativized

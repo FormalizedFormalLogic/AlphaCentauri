@@ -5,7 +5,6 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Factorial
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
-import OpenProblem
 /-!
 # The infinitude of primes
 
@@ -244,10 +243,6 @@ lemma image_injective (hA : 0 < A) {i' x' : V} (hi : i < a) (hi' : i' < a) (hx :
 end
 
 end InfinitudeOfPrimes
-
-/-- Does `𝗜𝚺₀` prove the infinitude of primes?
-- [PWW88, Problem 1] -/
-open_problem provable_infinitudeOfPrimes_ISigma0 := 𝗜𝚺₀ ⊢ infinitudeOfPrimes
 
 open InfinitudeOfPrimes in
 /-- - [PWW88, Theorem 11, Corollary 8] -/

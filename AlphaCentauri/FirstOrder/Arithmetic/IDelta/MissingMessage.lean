@@ -6,7 +6,7 @@ import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
 
 Targets, divisors, transcripts and schemata for messages over a model of `𝗜𝚺₀`. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
+namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -604,4 +604,4 @@ lemma message_idelta0 (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
 
 end MessageSchema
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end FFL.FirstOrder.Arithmetic

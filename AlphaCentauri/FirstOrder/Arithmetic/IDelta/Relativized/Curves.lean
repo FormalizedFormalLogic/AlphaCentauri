@@ -5,7 +5,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
 
 Curves over word fields for the relativized argument. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -21,7 +21,7 @@ noncomputable def curveDegree (s : V) := 64 * (s - 1)
 
 lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun x : V => H ≤ x ^ 10) := by
+  have d : level.DefinablePred (fun x : V => H ≤ x ^ 10) := by
     have e (x : V) : x ^ 10 = ((x * x) * (x * x) * x) * ((x * x) * (x * x) * x) := by
       rw [show (10 : ℕ) = 5 + 5 from rfl, pow_add, pow_succ x 4, pow_four_eq_sq_sq, sq, sq]
     simp only [e]
@@ -234,7 +234,7 @@ lemma char_defined : Graph₂ F.charBit := by
   definability
 
 instance char_bounded : Bounded₂ F.charBit := F.char_defined.1
-instance char_formula : Relativized.level.DefinableFunction₂ F.charBit := F.char_defined.2
+instance char_formula : level.DefinableFunction₂ F.charBit := F.char_defined.2
 
 lemma char_linear (hu : u < p) (hu' : u' < p) (hv : v < p) :
     F.charBit (fieldAdd p u u') v = 1 ↔ F.charBit u v ≠ F.charBit u' v := by
@@ -285,7 +285,7 @@ lemma character_balance (room : CountRoom X d) (short : p ≤ (log X) ^ d)
     F.algebra.add_ne_zero (a := ⟨u, hu⟩) (b := ⟨u', hu'⟩)
       (fun e => ne (congrArg Subtype.val e)) (Subtype.ext h)
   let G := fun i v => F.mul a v = 2 * i
-  have dg : Relativized.level.DefinableRel G := by unfold G; definability
+  have dg : level.DefinableRel G := by unfold G; definability
   have half := F.pow.two_mul_div_two F.closed.size.ne'
   apply count_image (G := G) room ((div_le p 2).trans short) short
   · intro i hi
@@ -314,11 +314,11 @@ section PolynomialCharacter
 
 variable {p w K n a b t X r : V} {d : ℕ}
 
-lemma count_tail {P : V → Prop} [Relativized.level.DefinablePred P] (room : CountRoom X d)
+lemma count_tail {P : V → Prop} [level.DefinablePred P] (room : CountRoom X d)
     (short : p ≤ (log X) ^ d) (pos : 1 ≤ p) (h : CountOf p P r) :
     ∃ k ≤ r, CountOf (p - 1) (fun t => P (1 + t)) k := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dt : Relativized.level.DefinablePred (fun t => P (1 + t)) := by definability
+  have dt : level.DefinablePred (fun t => P (1 + t)) := by definability
   obtain ⟨k, hk, _⟩ := count_exists (P := fun t => P (1 + t)) room ((sub_le_self p 1).trans short)
   obtain ⟨j, hj, _⟩ := count_exists (P := P) room (pos.trans short)
   have whole : CountOf (1 + (p - 1)) P r := by rwa [add_comm, sub_add_self_of_le pos]
@@ -333,7 +333,7 @@ def SameChar (w K n a b t v : V) : Prop :=
   ∃ x < p, ∃ y < p, F.Evaluates w K n a t x ∧ F.Evaluates w K n b t y ∧
     F.charBit x v = F.charBit y v
 
-instance same_char_defined (w K n : V) : Relativized.level.DefinableRel₄ (F.SameChar w K n) := by
+instance same_char_defined (w K n : V) : level.DefinableRel₄ (F.SameChar w K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold SameChar
   definability
@@ -478,16 +478,16 @@ section PackPair
 
 variable {p w m P : V}
 
-lemma slot_pair {R : V → V → V → Prop} [Relativized.level.DefinableRel₃ R]
+lemma slot_pair {R : V → V → V → Prop} [level.DefinableRel₃ R]
     (hp : Exponential w p) (hP : Exponential (w * m) P)
     (total : ∀ i < m, ∃ a < p, ∃ b < p, R i a b) :
     ∃ a < P, ∃ b < P, ∀ i < m, R i (slot w p a i) (slot w p b i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i a => ∃ b < p, R i a b
-  have dg : Relativized.level.DefinableRel G := by unfold G; definability
+  have dg : level.DefinableRel G := by unfold G; definability
   obtain ⟨a, ha, hit⟩ := slot_pack (F := G) hp hP total
   let J := fun i b => R i (slot w p a i) b
-  have dj : Relativized.level.DefinableRel J := by unfold J; definability
+  have dj : level.DefinableRel J := by unfold J; definability
   obtain ⟨b, hb, both⟩ := slot_pack (F := J) hp hP hit
   exact ⟨a, ha, b, hb, both⟩
 
@@ -517,7 +517,7 @@ variable (F : WordField p)
 def OnCurve (w m y t a b x : V) : Prop :=
   ∀ i < m, F.curve (slot w p y i) t (slot w p a i) (slot w p b i) = slot w p x i
 
-instance on_curve_defined (w m y : V) : Relativized.level.DefinableRel₄ (F.OnCurve w m y) := by
+instance on_curve_defined (w m y : V) : level.DefinableRel₄ (F.OnCurve w m y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold OnCurve curve
   definability
@@ -526,7 +526,7 @@ lemma curve_value (hp : Exponential w p) (hP : Exponential (w * m) P) (ht : t < 
     (y a b : V) : ∃! x, x < P ∧ F.OnCurve w m y t a b x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i z => F.curve (slot w p y i) t (slot w p a i) (slot w p b i) = z
-  have dg : Relativized.level.DefinableRel G := by unfold G curve; definability
+  have dg : level.DefinableRel G := by unfold G curve; definability
   obtain ⟨x, hx, e⟩ := slot_pack (F := G) hp hP (fun i _ =>
     ⟨_, F.curve_lt (slot_lt hp y i) ht (slot_lt hp a i) (slot_lt hp b i), rfl⟩)
   exact ⟨x, ⟨hx, e⟩, fun _ h => slot_ext hp hP h.1 hx
@@ -536,7 +536,7 @@ lemma vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (nt : t ≠ 0) (y b x : V) : ∃! a, a < P ∧ F.OnCurve w m y t a b x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i z => F.curve (slot w p y i) t z (slot w p b i) = slot w p x i
-  have dg : Relativized.level.DefinableRel G := by unfold G curve; definability
+  have dg : level.DefinableRel G := by unfold G curve; definability
   have unique (i : V) : ∃! a, a < p ∧ G i a :=
     F.curve_one_point (slot_lt hp y i) ht nt (slot_lt hp b i) (slot_lt hp x i)
   obtain ⟨a, ha, e⟩ := slot_pack (F := G) hp hP (fun i _ => (unique i).exists)
@@ -550,7 +550,7 @@ lemma vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i a b => F.curve (slot w p y i) t a b = slot w p x i ∧
     F.curve (slot w p y i) t' a b = slot w p x' i
-  have dr : Relativized.level.DefinableRel₃ R := by unfold R curve; definability
+  have dr : level.DefinableRel₃ R := by unfold R curve; definability
   have solve (i : V) := F.curve_two_points (slot_lt hp y i) ht ht' nt nt' ne
     (slot_lt hp x i) (slot_lt hp x' i)
   have ex (i : V) (_ : i < m) : ∃ a < p, ∃ b < p, R i a b := by
@@ -578,13 +578,13 @@ section CurvePermutation
 variable {p w m P y t t' X D r : V} {d : ℕ}
 
 structure PermutationGraph (D : V) (G : V → V → Prop) : Prop where
-  formula : Relativized.level.DefinableRel G
+  formula : level.DefinableRel G
   forward : ∀ i < D, ∃! j, j < D ∧ G i j
   backward : ∀ j < D, ∃! i, i < D ∧ G i j
 
 lemma PermutationGraph.transfer {G : V → V → Prop} {U T : V → Prop}
     (h : PermutationGraph D G) (room : CountRoom X d) (short : D ≤ (log X) ^ d)
-    (du : Relativized.level.DefinablePred U) (s : CountOf D U r)
+    (du : level.DefinablePred U) (s : CountOf D U r)
     (matchval : ∀ i < D, ∀ j < D, G i j → (U i ↔ T j)) : CountOf D T r := by
   have := h.formula
   have := (bit_defined U).1
@@ -657,7 +657,7 @@ lemma scale_forward (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hc : c < p) (a : V) : ∃! b, b < P ∧ F.Scale w m c a b := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i b => F.mul c (slot w p a i) = b
-  have d : Relativized.level.DefinableRel G := by unfold G; definability
+  have d : level.DefinableRel G := by unfold G; definability
   obtain ⟨b, hb, eq⟩ := slot_pack (F := G) hp hP (fun i _ =>
     ⟨_, F.closed.mul_lt _ hc _ (slot_lt hp a i), rfl⟩)
   exact ⟨b, ⟨hb, eq⟩, fun _ e => slot_ext hp hP e.1 hb
@@ -667,7 +667,7 @@ lemma scale_backward (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hc : c < p) (nc : c ≠ 0) (b : V) : ∃! a, a < P ∧ F.Scale w m c a b := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun i a => F.mul c a = slot w p b i
-  have d : Relativized.level.DefinableRel G := by unfold G; definability
+  have d : level.DefinableRel G := by unfold G; definability
   obtain ⟨a, ha, eq⟩ := slot_pack (F := G) hp hP (fun i _ =>
     (F.solve_mul hc nc (slot_lt hp b i)).exists)
   exact ⟨a, ⟨ha, eq⟩, fun u e => slot_ext hp hP e.1 ha
@@ -741,7 +741,7 @@ lemma weights_exist (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) : ∃ r < K * p, F.Weights w n c r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun (_ : V) a b => b = F.mul c a
-  have d : Relativized.level.DefinableRel₃ R := by unfold R; definability
+  have d : level.DefinableRel₃ R := by unfold R; definability
   have step : Transition R p := fun _ a ha =>
     ⟨_, ⟨F.closed.mul_lt _ hc _ ha, rfl⟩, fun _ e => e.2⟩
   obtain ⟨r, lr, start, run⟩ := block_run_exists step hp hK 0 F.closed.size le_rfl K le_rfl hK
@@ -778,7 +778,7 @@ lemma reverse_step (h : F.Weights w n c r) (hi : i < n) :
 def Substitute (w n r a b : V) : Prop :=
   ∀ i < n, slot w p b i = F.mul (slot w p r (n - (i + 1))) (slot w p a i)
 
-instance substitute_defined (w n r : V) : Relativized.level.DefinableRel (F.Substitute w n r) := by
+instance substitute_defined (w n r : V) : level.DefinableRel (F.Substitute w n r) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Substitute
   definability
@@ -790,14 +790,14 @@ lemma substitution_permutation (hp : Exponential w p) (hK : Exponential (w * n) 
   refine ⟨inferInstance, ?_, ?_⟩
   · intro a _
     let G := fun i b => b = F.mul (slot w p r (n - (i + 1))) (slot w p a i)
-    have dg : Relativized.level.DefinableRel G := by unfold G; definability
+    have dg : level.DefinableRel G := by unfold G; definability
     obtain ⟨b, hb, e⟩ := slot_pack (F := G) hp hK (fun i _ =>
       ⟨_, F.closed.mul_lt _ (slot_lt hp r _) _ (slot_lt hp a i), rfl⟩)
     exact ⟨b, ⟨hb, e⟩, fun _ z => slot_ext hp hK z.1 hb
       (fun i hi => (z.2 i hi).trans (e i hi).symm)⟩
   · intro b _
     let G := fun i a => slot w p b i = F.mul (slot w p r (n - (i + 1))) a
-    have dg : Relativized.level.DefinableRel G := by unfold G; definability
+    have dg : level.DefinableRel G := by unfold G; definability
     have nonzero (i : V) := F.weights_nonzero hp hc nc h (sub_le_self n (i + 1))
     have total (i : V) (_ : i < n) : ∃ a < p, G i a := by
       obtain ⟨a, ⟨ha, eq⟩, _⟩ := F.solve_mul (slot_lt hp r _) (nonzero i) (slot_lt hp b i)
@@ -954,9 +954,9 @@ def Event (G H : V → Prop) (w m P K n y q a i : V) : Prop :=
     ((F.charBit u (i % p) ≠ 1 ∧ G (x + P * (i % p))) ∨ (F.charBit u (i % p) = 1 ∧ H
         (x + P * (i % p))))
 
-instance event_defined [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H]
+instance event_defined [level.DefinablePred G] [level.DefinablePred H]
     (w m P K n y : V) :
-    Relativized.level.DefinableRel₃ (F.Event G H w m P K n y) := by
+    level.DefinableRel₃ (F.Event G H w m P K n y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Event testPoint
   definability
@@ -979,12 +979,12 @@ lemma event_count_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y u :
+    (G H : V → Prop) [level.DefinablePred G] [level.DefinablePred H] (y u :
         V) :
     CountOf (testSize p) (F.Event G H w m P K n y z b) u ↔
       CountOf (testSize p) (F.Event G H w m P K n y q a) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have de : Relativized.level.DefinablePred (fun i => F.Event G H w m P K n y z b i) := by
+  have de : level.DefinablePred (fun i => F.Event G H w m P K n y z b i) := by
       definability
   obtain ⟨v, hv, _⟩ := count_exists (P := fun i => F.Event G H w m P K n y z b i) room short
   have eq := (F.change_permutation hc nc).transfer (T := F.Event G H w m P K n y q a)
@@ -995,7 +995,7 @@ lemma score_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D :
+    (G H : V → Prop) [level.DefinablePred G] [level.DefinablePred H] (y D :
         V) :
     F.Score G H w m P K n D y z b ↔ F.Score G H w m P K n D y q a := by
   unfold Score
@@ -1023,7 +1023,7 @@ lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r)
     (ha : a < K) (hb : b < K) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [Relativized.level.DefinablePred G] [Relativized.level.DefinablePred H] (y D :
+    (G H : V → Prop) [level.DefinablePred G] [level.DefinablePred H] (y D :
         V) :
     F.Competitor G H w m P K n D y z b 1 ↔ F.Competitor G H w m P K n D y q a c := by
   have perm := F.substitution_permutation hp hK hc nc h
@@ -1051,4 +1051,4 @@ end WordField
 
 end CompetitorChange
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

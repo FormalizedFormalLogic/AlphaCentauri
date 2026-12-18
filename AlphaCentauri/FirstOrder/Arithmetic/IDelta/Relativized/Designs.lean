@@ -7,7 +7,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 
 Designs, schedules and cubic designs over the language with one extra predicate. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -17,7 +17,7 @@ section
 
 variable {k Q n K : V}
 
-lemma slot_pack {F : V → V → Prop} [Relativized.level.DefinableRel F]
+lemma slot_pack {F : V → V → Prop} [level.DefinableRel F]
     (hQ : Exponential k Q) (hK : Exponential (k * n) K)
     (total : ∀ i < n, ∃ y < Q, F i y) :
     ∃ z < K, ∀ i < n, F i (slot k Q z i) := by
@@ -37,7 +37,7 @@ variable {a : ℕ} {X w M m i j u : V} {r : V → V}
 def MaskRank (w m : V) (r : V → V) : Prop := Running w (fun i => digit i m) r
 
 lemma mask_ranks (h : CountRoom X a) (hw : w ≤ (log X) ^ a) (M : V) :
-    ∃ R : V → V → V, Bounded₂ R ∧ Relativized.level.DefinableFunction₂ R ∧
+    ∃ R : V → V → V, Bounded₂ R ∧ level.DefinableFunction₂ R ∧
       ∀ m < M, MaskRank w m (R m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun m i : V => digit i m) := by definability
@@ -103,24 +103,24 @@ def Fills (k Q w x m : V) (r : V → V) (u y : V) : Prop :=
   Fits k Q w x m y ∧
   ∀ i < w, digit i m = 1 → slot k Q y i = slot k Q u (r i)
 
-instance fits_defined (k Q w x : V) : Relativized.level.DefinableRel (Fits k Q w x) := by
+instance fits_defined (k Q w x : V) : level.DefinableRel (Fits k Q w x) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Fits
   definability
 
-instance fills_defined [Bounded₁ r] [Relativized.level.DefinableFunction₁ r] (k Q w x m : V) :
-    Relativized.level.DefinableRel (Fills k Q w x m r) := by
+instance fills_defined [Bounded₁ r] [level.DefinableFunction₁ r] (k Q w x m : V) :
+    level.DefinableRel (Fills k Q w x m r) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Fills
   definability
 
-lemma fill_word [Bounded₁ r] [Relativized.level.DefinableFunction₁ r]
+lemma fill_word [Bounded₁ r] [level.DefinableFunction₁ r]
     (hq : Exponential k Q) (hb : Exponential (k * w) B) (x m : V) (u : V) :
     ∃! y, y < B ∧ Fills k Q w x m r u y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let F := fun i v => (digit i m ≠ 1 → v = slot k Q x i) ∧
                         (digit i m = 1 → v = slot k Q u (r i))
-  have d : Relativized.level.DefinableRel F := by unfold F; definability
+  have d : level.DefinableRel F := by unfold F; definability
   have total (i : V) (_ : i < w) : ∃ v < Q, F i v := by
     by_cases h : digit i m = 1
     · exact ⟨_, slot_lt hq u (r i), by simp [F, h]⟩
@@ -142,7 +142,7 @@ lemma unfill_word (hq : Exponential k Q) (hr : MaskRank w m r)
   have := run.bounded
   have := run.formula
   let F := fun j v => ∃ i < w, digit i m = 1 ∧ r i = j ∧ slot k Q y i = v
-  have d : Relativized.level.DefinableRel F := by unfold F; definability
+  have d : level.DefinableRel F := by unfold F; definability
   have total (j : V) (hj : j < r w) : ∃ v < Q, F j v := by
     obtain ⟨i, hi, bit, eq⟩ := hr.surjective hj
     exact ⟨_, slot_lt hq y i, i, hi, bit, eq, rfl⟩
@@ -181,20 +181,20 @@ def Forbidden (R : V → V → V) (k Q w M e x y : V) : Prop :=
 
 def Agrees (k Q x y i : V) : Prop := slot k Q y i = slot k Q x i
 
-instance agrees_defined (k Q x y : V) : Relativized.level.DefinablePred (Agrees k Q x y) := by
+instance agrees_defined (k Q x y : V) : level.DefinablePred (Agrees k Q x y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Agrees
   definability
 
-instance forbidden_defined [Bounded₂ R] [Relativized.level.DefinableFunction₂ R] (k Q w M e : V) :
-    Relativized.level.DefinableRel (Forbidden R k Q w M e) := by
+instance forbidden_defined [Bounded₂ R] [level.DefinableFunction₂ R] (k Q w M e : V) :
+    level.DefinableRel (Forbidden R k Q w M e) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Forbidden Fits
   definability
 
 /-- One previous word excludes at most M·D candidates, where M = 2^w
 and D = Q^(w-e). The union ranges over all masks, including empty ones. -/
-lemma forbidden_count [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
+lemma forbidden_count [Bounded₂ R] [level.DefinableFunction₂ R]
     (h : CountRoom X a) (hq : Exponential k Q) (hb : Exponential (k * w) B)
     (hd : Exponential (k * (w - e)) D) (he : e ≤ w)
     (short : B ≤ (log X) ^ a) (hm : M ≤ (log X) ^ a)
@@ -202,8 +202,8 @@ lemma forbidden_count [Bounded₂ R] [Relativized.level.DefinableFunction₂ R]
     ∃ u ≤ M*D, CountOf B (Forbidden R k Q w M e x) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun m y => R m w + e ≤ w ∧ Fits k Q w x m y
-  have d : Relativized.level.DefinableRel G := by unfold G; definability
-  have f : Relativized.level.DefinablePred (fun y => Forbidden R k Q w M e x y) := by definability
+  have d : level.DefinableRel G := by unfold G; definability
+  have f : level.DefinablePred (fun y => Forbidden R k Q w M e x y) := by definability
   obtain ⟨u, hu, _⟩ := count_exists (P := fun y => Forbidden R k Q w M e x y) h short
   refine ⟨u, count_cover (G := G) h hm short ?_ hu (fun _ _ hit => hit), hu⟩
   intro m lm
@@ -221,7 +221,7 @@ lemma disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m 
       ∀ u, CountOf w (Agrees k Q x y) u → R m w + u = w := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let P := fun i => ¬Agrees k Q x y i
-  have d : Relativized.level.DefinablePred P := by unfold P; definability
+  have d : level.DefinablePred P := by unfold P; definability
   obtain ⟨m, ⟨lm, spec⟩, _⟩ := bit_comprehension (P := P) hm
   refine ⟨m, lm, fun i hi ne => Classical.byContradiction (fun h => ne ((spec i hi).mpr h)), ?_⟩
   intro u hu
@@ -254,8 +254,8 @@ variable {a : ℕ} {X n d b B T i z y : V} {F : V → V → Prop}
 def Separated (F : V → V → Prop) (b B i z : V) : Prop :=
   ∀ j < i, ∀ l < j, ¬F (slot b B z l) (slot b B z j)
 
-instance separated_defined [Relativized.level.DefinableRel F] (b B : V) :
-    Relativized.level.DefinableRel (Separated F b B) := by
+instance separated_defined [level.DefinableRel F] (b B : V) :
+    level.DefinableRel (Separated F b B) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Separated
   definability
@@ -273,7 +273,7 @@ lemma Separated.push (prev : Separated F b B i z) (hb : Exponential b B)
   · rw [last, keep l hl]
     exact ok l hl
 
-lemma greedy_list [Relativized.level.DefinableRel F] (h : CountRoom X a)
+lemma greedy_list [level.DefinableRel F] (h : CountRoom X a)
     (hb : Exponential b B) (ht : Exponential (b * n) T)
     (hn : n ≤ (log X) ^ a) (short : B ≤ (log X) ^ a)
     (bad : ∀ x < B, ∃ u ≤ d, CountOf B (F x) u) (space : n * d < B) :
@@ -293,7 +293,7 @@ lemma greedy_list [Relativized.level.DefinableRel F] (h : CountRoom X a)
     obtain ⟨U, lu, pu⟩ := place_exists ht le
     obtain ⟨z, hz, prev⟩ := ih le U lu pu
     let G := fun j y => F (slot b B z j) y
-    have dg : Relativized.level.DefinableRel G := by unfold G; definability
+    have dg : level.DefinableRel G := by unfold G; definability
     have low : i*d < B := lt_of_le_of_lt (Arithmetic.mul_le_mul_right le) space
     obtain ⟨y, hy, ok⟩ := avoid_cover (G := G) h (le.trans hn) short
       (fun j _ => bad _ (slot_lt hb z j)) low
@@ -303,16 +303,16 @@ lemma greedy_list [Relativized.level.DefinableRel F] (h : CountRoom X a)
 def FirstSeparated (F : V → V → Prop) (b B n T z : V) : Prop :=
   z < T ∧ Separated F b B n z ∧ ∀ y < z, ¬Separated F b B n y
 
-instance firstSeparated_defined [Relativized.level.DefinableRel F] (b B n T : V) :
-    Relativized.level.DefinablePred (FirstSeparated F b B n T) := by
+instance firstSeparated_defined [level.DefinableRel F] (b B n T : V) :
+    level.DefinablePred (FirstSeparated F b B n T) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold FirstSeparated
   definability
 
-lemma first_separated [Relativized.level.DefinableRel F] (hit : ∃ z < T, Separated F b B n z) :
+lemma first_separated [level.DefinableRel F] (hit : ∃ z < T, Separated F b B n z) :
     ∃! z, FirstSeparated F b B n T z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun z => Separated F b B n z) := by definability
+  have d : level.DefinablePred (fun z => Separated F b B n z) := by definability
   obtain ⟨v, hv, h⟩ := hit
   obtain ⟨z, hz, least⟩ := Relativized.least_number d (x := v) h
   have le : z ≤ v := le_of_not_gt (fun l => least v l h)
@@ -330,7 +330,7 @@ def Common (S : V → V → V) (w j l i : V) : Prop := ∃ v < w, S j i = S l v
 
 structure Design (n w t e : V) (S : V → V → V) : Prop where
   bounded : Bounded₂ S
-  formula : Relativized.level.DefinableFunction₂ S
+  formula : level.DefinableFunction₂ S
   positions : ∀ j < n, Positions (S j) w t
   small : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (Common S w j l) u
 
@@ -350,7 +350,7 @@ lemma graph_eq {i v x y : V} (hx : x < Q) (hy : y < Q) :
     rfl
 
 omit [V↓[lang] ⊧* scheme] in
-lemma graph_design {f : V → V → V} [Bounded₂ f] [Relativized.level.DefinableFunction₂ f]
+lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction₂ f]
     (range : ∀ j < n, ∀ i < w, f j i < Q)
     (few : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (fun i => f j i = f l i) u) :
     Design n w (w*Q) e (graphSet Q f) := by
@@ -704,7 +704,7 @@ section
 variable {F A : V → V → Prop} {B N m y : V}
 
 lemma prefix_agree {A' : V → V → Prop}
-    [Relativized.level.DefinableRel A] [Relativized.level.DefinableRel A']
+    [level.DefinableRel A] [level.DefinableRel A']
     (p : PrefixSum F N B A) (q : PrefixSum F N B A') (rows : Entries F N B)
     (hm : m ≤ N) {y' : V} (hy : A m y) (hy' : A' m y') : y = y' := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -727,7 +727,7 @@ lemma prefix_agree {A' : V → V → Prop}
 end
 
 /-- The algorithmic sum graph for an indicator agrees with CountOf. -/
-lemma counted_iff [Relativized.level.DefinablePred P]
+lemma counted_iff [level.DefinablePred P]
     {φ : Semiformula lang ℕ 2} (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ)
     (env : ℕ → V) (eq : ∀ i v, φ.Eval ![i, v] env ↔ v = truthBit (P i))
     (h : CountRoom X a) (short : w ≤ (log X) ^ a) (u : V) :
@@ -741,7 +741,7 @@ lemma counted_iff [Relativized.level.DefinablePred P]
   obtain ⟨_, ⟨R, hr, rfl⟩, _⟩ := count_exists (P := P) h short
   have := hr.bounded
   have := hr.formula
-  have dr : Relativized.level.DefinableRel (fun i v => v = R i) := by definability
+  have dr : level.DefinableRel (fun i v => v = R i) := by definability
   have alt : PrefixSum (fun i v => φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) (fun i v => v = R i) := by
     refine ⟨fun i _ => ⟨R i, rfl, fun _ e => e⟩, hr.zero.symm, ?_⟩
     rintro i hi x _ hit _ rfl
@@ -799,7 +799,7 @@ lemma eval_listFormula (h : CountRoom X a) (short : w ≤ (log X) ^ a)
     lt_succ_iff_le, eval_agreementFormula h short, ListOK]
 
 lemma list_definable (h : CountRoom X a) (short : w ≤ (log X) ^ a) (k Q n B e : V) :
-    Relativized.level.DefinablePred (ListOK k Q w n B e) := by
+    level.DefinablePred (ListOK k Q w n B e) := by
   let ψ : Semiformula lang ℕ 1 := “z. !(listFormula a) &0 &1 &2 &3 &4 &5 &6 z”
   have hd : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ, list_bounded]
   let env : ℕ → V := X :>ₙ k :>ₙ Q :>ₙ w :>ₙ n :>ₙ B :>ₙ e :>ₙ (fun _ => 0)
@@ -1010,7 +1010,7 @@ lemma MaskRank.reflect (rank : MaskRank w m R) (hi : i < w) (lt : R i < R j) :
   have run : Running w (fun k => digit k m) R := rank
   exact lt.not_ge (run.mono h hi.le)
 
-lemma four_hits [Relativized.level.DefinablePred P] (room : CountRoom X a)
+lemma four_hits [level.DefinablePred P] (room : CountRoom X a)
     (hm : Exponential w M) (short : w ≤ (log X) ^ a)
     (cnt : CountOf w P u) (big : 4 ≤ u) :
     ∃ r s t v, r < s ∧ s < t ∧ t < v ∧ v < w ∧ P r ∧ P s ∧ P t ∧ P v := by
@@ -1097,7 +1097,7 @@ lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
   apply graph_design (fun _ hj _ hi => cubic_range pos (lt_of_lt_of_le hj cap) hi)
   intro j _ l hl
   let P := fun i => cubicRow B j i = cubicRow B l i
-  have df : Relativized.level.DefinablePred P := by unfold P; definability
+  have df : level.DefinablePred P := by unfold P; definability
   obtain ⟨u, cnt, _⟩ := count_exists (P := P) room short
   refine ⟨u, lt_of_not_ge ?_, cnt⟩
   intro big
@@ -1180,4 +1180,4 @@ lemma second_design (room : CountRoom X a) (hm : Exponential w M)
 
 end CubicSizes
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

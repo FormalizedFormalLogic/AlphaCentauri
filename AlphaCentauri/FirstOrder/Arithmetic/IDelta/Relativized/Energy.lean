@@ -7,7 +7,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Comparison
 Energy, moves and spectral gap estimates for relativized counting.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -58,7 +58,7 @@ lemma reindex_rows (du : Graph₃ u) (b t : V) :
 
 /-- The parameter in the high bits may have a different width from the vertex. -/
 def TestSupply (n N R D W : V) : Prop :=
-  ∀ P : V → V → Prop, Relativized.level.DefinableRel P → ∃ u, FamilyTree P n N R D W u
+  ∀ P : V → V → Prop, level.DefinableRel P → ∃ u, FamilyTree P n N R D W u
 
 lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
     (room : b * m ≤ R) (dv : Graph₂ v)
@@ -359,7 +359,7 @@ def BitComplement (n N j y z : V) : Prop :=
 
 lemma complement_exists (hn : Exponential n N) (j y : V) : ∃! z, BitComplement n N j y z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun i => (digit i y = 1) ↔ i ≠ j) := by definability
+  have d : level.DefinablePred (fun i => (digit i y = 1) ↔ i ≠ j) := by definability
   exact bit_comprehension (P := fun i => (digit i y = 1) ↔ i ≠ j) hn
 
 noncomputable def flipAt (hn : Exponential n N) (j y : V) :=
@@ -370,7 +370,7 @@ lemma flipAt_spec (hn : Exponential n N) (j y : V) : BitComplement n N j y (flip
 
 lemma flipAt_defined (hn : Exponential n N) : Graph₂ (flipAt hn) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel₃ (fun z j y => BitComplement n N j y z) := by
+  have d : level.DefinableRel₃ (fun z j y => BitComplement n N j y z) := by
     unfold BitComplement
     definability
   exact ⟨⟨&N,fun v => (flipAt_spec hn (v 0) (v 1)).1.le⟩,
@@ -638,7 +638,7 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let T := fun z y => Classical.choose! (family_image hn z y)
   have spec (z y x : V) : x = T z y ↔ FamilyImage l N z y x := Classical.choose!_eq_iff_right _
-  have dg : Relativized.level.DefinableRel₃ (fun x z y => FamilyImage l N z y x) := by
+  have dg : level.DefinableRel₃ (fun x z y => FamilyImage l N z y x) := by
     unfold FamilyImage ChangePrefix ShiftControl axis across distance lane
     definability
   exact ⟨T,⟨⟨⟨&N,fun v => ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
@@ -724,7 +724,7 @@ variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
 lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
-    (stable : StableControls n N M) (dM : Relativized.level.DefinableRel M)
+    (stable : StableControls n N M) (dM : level.DefinableRel M)
     (df : Graph₁ f) (small : ∀ y < N, f y ≤ b)
     {U : V → V} (act : BlockShear n N M U) :
     ∃ r s, MeanTree n N (b*D) (fun y => W*D*f y) r ∧
@@ -1424,7 +1424,7 @@ def MoveCost (n N w a b : V) (T : V → V) : Prop :=
 
 lemma shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
-    (stable : StableControls n N M) (dM : Relativized.level.DefinableRel M)
+    (stable : StableControls n N M) (dM : level.DefinableRel M)
     (act : BlockShear n N M T) :
     MoveCost n N (W*D) (fee n (b*D) (n*(n*(b*D+b*D)))) b T := by
   intro p dp hp
@@ -2288,4 +2288,4 @@ lemma spectral_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
 
 end SpectralRate
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

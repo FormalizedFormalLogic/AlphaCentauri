@@ -7,7 +7,7 @@ Lagrange's four-square theorem over `𝗜𝚺₀`. -/
 
 /-! ## Norm -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
+namespace FFL.FirstOrder.Arithmetic.FourSquares
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -648,9 +648,9 @@ lemma all_rep (n : V) : Rep n := by
   have lt : q < p*q := by simpa using mul_lt_mul_of_pos_right hp.1 pq
   exact (prime_rep hp).mul (not_not.mp (small q lt))
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.FourSquares
+end FFL.FirstOrder.Arithmetic.FourSquares
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
+namespace FFL.FirstOrder.Arithmetic
 
 open FourSquares
 
@@ -664,4 +664,4 @@ theorem four_squares_isigma0 :
     exact ⟨a,b,c,d,e⟩
   simpa [models_iff] using h
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end FFL.FirstOrder.Arithmetic

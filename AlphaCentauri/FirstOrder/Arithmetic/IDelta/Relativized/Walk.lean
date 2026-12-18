@@ -6,7 +6,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Energy
 Walks and curve mixing for relativized counting.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -1139,7 +1139,7 @@ variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 structure UniformPair (b m : V) (α β : V → V) : Prop where
   left : Graph₁ α
   right : Graph₁ β
-  expose : ∃ Z : V → V → Prop, Relativized.level.DefinableRel Z ∧
+  expose : ∃ Z : V → V → Prop, level.DefinableRel Z ∧
     (∀ i < b*b*m, ∃! j, j < b*b*m ∧ Z i j) ∧
     (∀ j < b*b*m, ∃! i, i < b*b*m ∧ Z i j) ∧
     ∀ i < b*b*m, ∀ j < b*b*m, Z i j →
@@ -1175,7 +1175,7 @@ lemma UniformPair.product (u : UniformPair b m α β) (lb : Brief b) (lm : Brief
   rw [(eq i hi j hj e).1,(eq i hi j hj e).2]
 
 lemma UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
-    (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂) (y : V) :
+    (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂) (y : V) :
     tally (b*b*m) (fun i => C₁ (α i) y ∧ C₂ (β i) y) =
       m*(tally b (fun i => C₁ i y)*tally b (fun i => C₂ i y)) := by
   have e := u.product lb lm (matrix_row (matrix_flip (bit_matrix C₁)) y)
@@ -1187,8 +1187,8 @@ lemma UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
 
 omit [V↓[lang] ⊧* scheme] in
 lemma UniformPair.event (u : UniformPair b m α β)
-    (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂) :
-    Relativized.level.DefinableRel (fun i y => C₁ (α i) y ∧ C₂ (β i) y) := by
+    (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂) :
+    level.DefinableRel (fun i y => C₁ (α i) y ∧ C₂ (β i) y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := u.left.1
   have := u.left.2
@@ -1217,7 +1217,7 @@ variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
 
 variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
-lemma FamilyTree.aggregate (l : Brief R) (dZ : Relativized.level.DefinableRel Z)
+lemma FamilyTree.aggregate (l : Brief R) (dZ : level.DefinableRel Z)
     (trees : FamilyTree Z n N R σ ρ G) :
     MeanTree n N (R*σ) (fun y => ρ*σ*tally R (fun i => Z i y))
       (fun j y => ρ*total R (fun i => G i j y)) := by
@@ -1251,7 +1251,7 @@ lemma MeanLE.rescale (p : MeanLE n N w E f g) (c : V) :
   · grind only
 
 lemma label_tree (lb : Brief b) (lm : Brief m) (pair : UniformPair b m α β)
-    (d₁ : Relativized.level.DefinableRel C₁) (d₂ : Relativized.level.DefinableRel C₂)
+    (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂)
     (trees : FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) n N (b * b * m) σ ρ G)
     (pf : ∀ y < N, f y = tally b (fun i => C₁ i y))
     (pg : ∀ y < N, g y = tally b (fun i => C₂ i y)) (w M : V) :
@@ -1306,8 +1306,8 @@ lemma label_budget (pw : 0 < w) (pr : 0 < ρ) (hr : n * K ≤ ρ)
   grind only
 
 lemma label_mixing (hn : Exponential n N) (lb : Brief b) (lm : Brief m)
-    (pair : UniformPair b m α β) (d₁ : Relativized.level.DefinableRel C₁)
-    (d₂ : Relativized.level.DefinableRel C₂)
+    (pair : UniformPair b m α β) (d₁ : level.DefinableRel C₁)
+    (d₂ : level.DefinableRel C₂)
     (trees : FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) n N (b * b * m) σ ρ G)
     (pf : ∀ y < N, f y = tally b (fun i => C₁ i y))
     (pg : ∀ y < N, g y = tally b (fun i => C₂ i y))
@@ -1352,7 +1352,7 @@ lemma intersection_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
       ∀ α β P Q (A C : V → Prop) (C₁ C₂ : V → V → Prop),
       UniformPair b m α β → WalkTest N L b T (flipAt hn) P → WalkTest N L b T (flipAt hn) Q →
       (∀ y < N, P 0 y = b*truthBit (A y)) → (∀ y < N, Q 0 y = b*truthBit (C y)) →
-      Relativized.level.DefinableRel C₁ → Relativized.level.DefinableRel C₂ →
+      level.DefinableRel C₁ → level.DefinableRel C₂ →
       (∀ y < N, P L y = tally b (fun i => C₁ i y)) →
       (∀ y < N, Q L y = tally b (fun i => C₂ i y)) →
       ∃ r s G,
@@ -1517,7 +1517,7 @@ lemma curve_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
       ∀ P Q (A C : V → Prop) (C₁ C₂ : V → V → Prop),
       WalkTest N L b T (flipAt hn) P → WalkTest N L b T (flipAt hn) Q →
       (∀ y < N, P 0 y = b*truthBit (A y)) → (∀ y < N, Q 0 y = b*truthBit (C y)) →
-      Relativized.level.DefinableRel C₁ → Relativized.level.DefinableRel C₂ →
+      level.DefinableRel C₁ → level.DefinableRel C₂ →
       (∀ y < N, P L y = tally b (fun i => C₁ i y)) →
       (∀ y < N, Q L y = tally b (fun i => C₂ i y)) →
       ∃ r s G,
@@ -1538,4 +1538,4 @@ lemma curve_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
 
 end CurveMixing
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

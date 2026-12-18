@@ -9,7 +9,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 
 /-! ## Least residue -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
+namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -661,10 +661,10 @@ lemma gap_capacity (ha : 6 ≤ a) : boundary a + a * (2 * log a) ≤ 8 * (a * lo
 
 lemma row_room (ha : 6 ≤ a) (i : V) : 9 * log a ≤ log (a ^ 10 + i) := by
   have hp := (gap_positive ha).1
-  have low := (power_scale (level_pow a) 9).le_log
+  have low := (power_scale (binaryLevel_pow a) 9).le_log
   rw [Nat.cast_ofNat,mul_comm] at low
-  have top : level a^9 ≤ a^10+i :=
-    (pow_le_pow_left₀ (Arithmetic.zero_le _) (level_spec hp).1 9).trans
+  have top : binaryLevel a^9 ≤ a^10+i :=
+    (pow_le_pow_left₀ (Arithmetic.zero_le _) (binaryLevel_spec hp).1 9).trans
       ((pow_le_pow_right₀ (pos_iff_one_le.mp hp) (by decide : 9 ≤ 10)).trans le_self_add)
   exact low.trans (log_monotone top)
 
@@ -729,4 +729,4 @@ theorem provable_infinitudeOfPrimes_ISigma0 : 𝗜𝚺₀ ⊢ infinitudeOfPrimes
     obtain ⟨p,_,l,hp⟩ := prime_above_six (show (6 : M) ≤ x+6 from le_add_self)
     exact ⟨p,le_self_add.trans_lt l,hp⟩
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end FFL.FirstOrder.Arithmetic

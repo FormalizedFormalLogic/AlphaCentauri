@@ -12,7 +12,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
 The weak pigeonhole principle for definable functions and relations, proved through an expansion
 of the language by a relation symbol. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
+namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -38,6 +38,14 @@ def quantitative (a : ℕ) : Sentence lang := .univCl
     (∀ x < m, ∀ z < m, ∀ y < b, !atom x y → !atom z y → x = z) →
     !((powerTerm a).lMap embed) H * m < (!((powerTerm a).lMap embed) H + 1) * b + 1”
 
+/-- A relation symbol `atom` that is total from `b + b` to `b` has a collision, as a sentence of the
+expanded language. -/
+def doubling : Sentence lang :=
+  “∀ b, 0 < b → (∀ x < b+b, ∃ y < b, !atom x y) →
+    ∃ x < b+b, ∃ z < b+b, ∃ y < b, !atom x y ∧ !atom z y ∧ x ≠ z”
+
+section Doubling
+
 variable {V : Type*} [ORingStructure V] [Oracle V]
 
 def Total (m b : V) : Prop := ∀ x < m, ∃ y < b, rel x y
@@ -59,197 +67,7 @@ lemma quantitative_iff (a : ℕ) :
         (log X)^a*m ≤ ((log X)^a+1)*b := by
   simp only [provable_iff, models_quantitative]
 
-variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-def Hit (k t : V) : Prop := ∃ y < k, rel t y
-
-def Entry (k t v : V) : Prop := (Hit k t ∧ v = 1) ∨ (¬Hit k t ∧ v = 0)
-
-def hitBit : Semiformula lang ℕ 2 :=
-  “t v. ((∃ y < &0, !atom t y) ∧ v = 1) ∨ ((¬∃ y < &0, !atom t y) ∧ v = 0)”
-
-lemma hitBit_bounded : ℬ[<,lang].Hierarchy 𝚺 0 hitBit := by
-  have ha : ℬ[<,lang].Hierarchy 𝚺 0 (atom (ξ := ℕ)) := .rel _ _ _ _
-  simp [hitBit, ha, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma eval_hitBit (k : V) (e : ℕ → V) :
-    (fun t v => hitBit.Eval ![t,v] (k :>ₙ e)) = Entry k := by
-  funext t v
-  simp [hitBit, Semiformula.eval_substs, Hit, Entry]
-
-def Census (X : V) (a : ℕ) (k n y : V) : Prop := PolySum (Entry k) a 0 X n y
-
-instance census_defined (X : V) (a : ℕ) : level.DefinableRel₃ (Census X a) := by
-  let ψ : Semiformula lang ℕ 3 := “k m y. !(Rew.shift ▹ expose (polyFormula hitBit a 0)) k &0 m y”
-  have hd : ℬ[<,lang].Hierarchy 𝚺 0 ψ := by simp [ψ, poly_bounded hitBit_bounded]
-  apply (Bounding.definable_of_hierarchy hd (X :>ₙ (fun _ => 0))).of_iff
-  intro v
-  simp [ψ, eval_expose, eval_polyFormula, eval_hitBit, Census, Matrix.comp_vecCons'']
-
-variable [V↓[lang] ⊧* scheme] {a : ℕ} {m b X : V}
-
-lemma census_prefix (large : 1 < X) (big : (cutoff a 0 : V) ≤ log X)
-    (small : m ≤ (log X) ^ a) (k : V) :
-    PrefixSum (Entry k) m X (Census X a k) := by
-  have rows : Entries (Entry k) m X := by
-    intro i _
-    by_cases h : Hit k i
-    · use 1
-      constructor
-      · exact ⟨large, .inl ⟨h, rfl⟩⟩
-      intro y hy
-      simpa [Entry, h] using hy.2
-    · use 0
-      constructor
-      · exact ⟨zero_lt_one.trans large, .inr ⟨h, rfl⟩⟩
-      intro y hy
-      simpa [Entry, h] using hy.2
-  have r := poly_correct hitBit_bounded (k :>ₙ (fun _ => 0)) (zero_lt_one.trans large) big small
-  simp only [eval_hitBit, Nat.zero_add, pow_one] at r
-  exact (r rows).1
-
-section Counting
-
-variable (large : 1 < X) (p : ∀ k : V, PrefixSum (Entry k) m X (Census X a k))
-
-include large p
-
-omit [V↓[lang] ⊧* scheme] in
-lemma count_hit {i k y : V} (hi : i < m) (h : Hit k i) (hy : Census X a k i y) :
-    Census X a k (i+1) (y+1) :=
-  (p k).next i hi 1 large (.inl ⟨h, rfl⟩) y hy
-
-omit [V↓[lang] ⊧* scheme] in
-lemma count_miss {i k y : V} (hi : i < m) (h : ¬Hit k i) (hy : Census X a k i y) :
-    Census X a k (i+1) y := by
-  simpa using (p k).next i hi 0 (zero_lt_one.trans large) (.inr ⟨h, rfl⟩) y hy
-
-lemma census_endpoints (tot : Total m b) :
-    Census X a 0 m 0 ∧ Census X a b m m := by
-  suffices ∀ i ≤ m, Census X a 0 i 0 ∧ Census X a b i i from this m le_rfl
-  intro i
-  induction i using succ_induction
-  · definability
-  case zero => exact fun _ => ⟨(p 0).zero, (p b).zero⟩
-  case succ i ih =>
-    intro h
-    have hi := succ_le_iff_lt.mp h
-    obtain ⟨l,r⟩ := ih hi.le
-    constructor
-    · apply count_miss large p hi _ l
-      rintro ⟨y,hy,_⟩
-      exact (not_lt_of_ge (Arithmetic.zero_le y)) hy
-    · exact count_hit large p hi (tot i hi) r
-
-lemma census_step (bad : ¬Collision m b) {k : V} (hk : k < b) :
-    ∃ y ≤ m, Census X a k m y ∧ ∃ z ≤ m, Census X a (k+1) m z ∧
-      (z = y ∨ (z = y+1 ∧ ∃ x < m, rel x k)) := by
-  suffices ∀ i ≤ m, ∃ y ≤ i, Census X a k i y ∧ ∃ z ≤ i, Census X a (k+1) i z ∧
-      (z = y ∨ (z = y+1 ∧ ∃ x < i, rel x k)) from this m le_rfl
-  intro i
-  induction i using succ_induction
-  · definability
-  case zero =>
-    exact fun _ => ⟨0, le_rfl, (p k).zero, 0, le_rfl, (p (k+1)).zero, .inl rfl⟩
-  case succ i ih =>
-    intro h
-    have hi := succ_le_iff_lt.mp h
-    obtain ⟨y,hy,cy,z,hz,cz,alt⟩ := ih hi.le
-    have keep : z = y ∨ (z = y+1 ∧ ∃ x < i+1, rel x k) := by
-      rcases alt with e | ⟨e,x,hx,r⟩
-      · exact .inl e
-      · exact .inr ⟨e,x,hx.trans (lt_add_one i),r⟩
-    by_cases lower : Hit k i
-    · have upper : Hit (k+1) i := by
-        obtain ⟨u,hu,r⟩ := lower
-        exact ⟨u,hu.trans (lt_add_one k),r⟩
-      use y+1
-      constructor
-      · exact add_le_add_left hy _
-      constructor
-      · exact count_hit large p hi lower cy
-      use z+1
-      constructor
-      · exact add_le_add_left hz _
-      constructor
-      · exact count_hit large p hi upper cz
-      rcases keep with e | ⟨e,w⟩
-      · exact .inl (by rw [e])
-      · exact .inr ⟨by rw [e],w⟩
-    use y
-    constructor
-    · exact hy.trans (lt_add_one i).le
-    constructor
-    · exact count_miss large p hi lower cy
-    by_cases upper : Hit (k+1) i
-    · have r : rel i k := by
-        obtain ⟨u,hu,r⟩ := upper
-        rcases lt_or_eq_of_le (lt_succ_iff_le.mp hu) with hu | rfl
-        · exact False.elim (lower ⟨u,hu,r⟩)
-        · exact r
-      use z+1
-      constructor
-      · exact add_le_add_left hz _
-      constructor
-      · exact count_hit large p hi upper cz
-      apply Or.inr
-      constructor
-      · rcases alt with e | ⟨_,x,hx,s⟩
-        · rw [e]
-        · exact False.elim (bad ⟨x,hx.trans hi,i,hi,k,hk,s,r,hx.ne⟩)
-      · exact ⟨i,lt_add_one i,r⟩
-    · exact ⟨z,hz.trans (lt_add_one i).le,count_miss large p hi upper cz,keep⟩
-
-lemma census_bound (bad : ¬Collision m b) (tot : Total m b) : m ≤ b := by
-  obtain ⟨empty,full⟩ := census_endpoints large p tot
-  suffices ∀ k ≤ b, ∃ y ≤ k, Census X a k m y by
-    obtain ⟨y,hy,c⟩ := this b le_rfl
-    exact ((p b).total m le_rfl).unique full c |>.le.trans hy
-  intro k
-  induction k using succ_induction
-  · definability
-  case zero => exact fun _ => ⟨0,le_rfl,empty⟩
-  case succ k ih =>
-    intro h
-    have hk := succ_le_iff_lt.mp h
-    obtain ⟨y,hy,c⟩ := ih hk.le
-    obtain ⟨u,_,cu,z,_,cz,alt⟩ := census_step large p bad hk
-    have hu := ((p k).total m le_rfl).unique cu c
-    use z
-    constructor
-    · rcases alt with e | ⟨e,_⟩
-      · rw [e,hu]
-        exact hy.trans (lt_add_one k).le
-      · rw [e,hu]
-        exact add_le_add_left hy _
-    · exact cz
-
-end Counting
-
-/-- Pigeonhole for a total relation from `m` to `b` when `b < m` and `b ≤ (log X) ^ a`. -/
-lemma short_collision (small : b ≤ (log X) ^ a) (more : b < m) (tot : Total m b) :
-    Collision m b := by
-  obtain ⟨y,hy,_⟩ := tot 0 ((Arithmetic.zero_le b).trans_lt more)
-  have one := pos_iff_one_le.mp ((Arithmetic.zero_le y).trans_lt hy)
-  have two : Brief (2 : V) := by
-    apply brief_of_bound (d := 1) (X := (2 : V)*2)
-    rw [pow_one, log_two_mul_of_pos zero_lt_two, log_two, one_add_one_eq_two]
-  have short : Brief (b+1) := by
-    apply (two.mul (brief_of_bound small)).mono
-    rw [two_mul]
-    exact add_le_add_right one _
-  obtain ⟨Y,d,room,top⟩ := short
-  have p := census_prefix room.large (cutoff_step (c := 0) room.cutoff_le) top
-  have sub := lt_iff_succ_le.mp more
-  have t : Total (b+1) b := fun i hi => tot i (hi.trans_le sub)
-  by_contra bad
-  have no : ¬Collision (b+1) b := by
-    rintro ⟨i,hi,j,hj,r⟩
-    exact bad ⟨i,hi.trans_le sub,j,hj.trans_le sub,r⟩
-  exact (lt_add_one b).not_ge (census_bound room.large p no t)
-
-namespace Proof
+end Doubling
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {N l L b i j z y x u v a d k m n S K J r R : V}
@@ -303,8 +121,9 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
   let Y := X+2*m+((2^fieldThreshold (d+16) : ℕ) : V)
   have size := (standard_power (V := V) (fieldThreshold (d+16))).log_eq_of_exp.ge.trans
     (log_monotone (show ((2^fieldThreshold (d+16) : ℕ) : V) ≤ Y from le_add_self))
-  have top : log m+1 ≤ log Y := (level_pow m).succ.log_eq_of_exp.ge.trans
-    (log_monotone (show 2*level m ≤ Y from (Arithmetic.mul_le_mul_left (level_spec hm).1).trans
+  have top : log m+1 ≤ log Y := (binaryLevel_pow m).succ.log_eq_of_exp.ge.trans
+    (log_monotone (show 2*binaryLevel m ≤ Y from
+      (Arithmetic.mul_le_mul_left (binaryLevel_spec hm).1).trans
       (le_add_self.trans le_self_add)))
   have large : 2 ≤ log Y := (le_self_add.trans
     (show (2 : V)+((2^fieldFloor (d+16) : ℕ) : V) ≤ log Y by
@@ -338,13 +157,13 @@ lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (len : log m + 1 ≤ q) :
     ∃ J R, J ≤ q ∧ Exponential (2*u*J) R ∧ m ≤ R ∧ R ≤ m*q := by
   let J := log m/(2*u) + 1
-  obtain ⟨v,⟨l,hv⟩,_⟩ := power_initial_segment (level_pow m) (mul_div_le (log m) (2*u))
+  obtain ⟨v,⟨l,hv⟩,_⟩ := power_initial_segment (binaryLevel_pow m) (mul_div_le (log m) (2*u))
   have hr : Exponential (2*u*J) (v*q) := by
     rw [show J = log m/(2*u)+1 from rfl,mul_add,mul_one]
     exact hv.add_mul hq
   exact ⟨J,v*q,(add_le_add_left (div_le _ _) 1).trans len,hr,
     ((hr.lt_iff_log_lt hm).mpr (lt_mul_div _ (mul_pos zero_lt_two pw.pos))).le,
-    Arithmetic.mul_le_mul_right (l.trans (level_spec hm).1)⟩
+    Arithmetic.mul_le_mul_right (l.trans (binaryLevel_spec hm).1)⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma radix_small (big : 65536 ≤ q) (a : ℕ) (ha : a ≤ 65536) : (a : V) ≤ q :=
@@ -483,7 +302,8 @@ lemma compression_error (big : 65536 ≤ q) (len : J ≤ q) (cap : y ≤ m * q) 
   _ = (q^12*q^1*q^2)*m := by rw [pow_one]; ac_rfl
   _ = _ := by rw [← pow_add,← pow_add]
 
-lemma weak_pigeonhole (cf : Compression m p f) (short : Brief r) : r*m ≤ (r+1)*p := by
+lemma weak_pigeonhole_of_compression (cf : Compression m p f) (short : Brief r) :
+    r*m ≤ (r+1)*p := by
   rcases le_or_gt m p with le|less
   · exact times_le le_self_add le
   have hm := (Arithmetic.zero_le _).trans_lt less
@@ -505,20 +325,20 @@ section Relational
 
 variable {R : V → V → Prop}
 
-lemma bounded_pick (dR : Relativized.level.DefinableRel R) (p : V) :
+lemma exists_boundedWitnessFunction (dR : level.DefinableRel R) (p : V) :
     ∃ f : V → V, Graph₁ f ∧
       ∀ x, (∃ y < p, R x y) → f x < p ∧ R x (f x) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let S := fun x y => (y < p ∧ R x y) ∨ y = p
-  have ds : Relativized.level.DefinableRel S := by unfold S; definability
+  have ds : level.DefinableRel S := by unfold S; definability
   have ex (x : V) : ∃ y, S x y ∧ ∀ z < y, ¬S x z :=
-    Relativized.least_number (show Relativized.level.DefinablePred (S x) by definability) (x := p)
+    Relativized.least_number (show level.DefinablePred (S x) by definability) (x := p)
       (.inr rfl)
   choose f hf using ex
   have least (x y : V) (hy : S x y) : f x ≤ y := le_of_not_gt fun h => (hf x).2 y h hy
   have bd : Bounded₁ f := ⟨&p, fun w => least _ p (.inr rfl)⟩
-  have df : Relativized.level.DefinableFunction₁ f := by
-    have d : Relativized.level.DefinableRel (fun y x => S x y ∧ ∀ z < y, ¬S x z) := by definability
+  have df : level.DefinableFunction₁ f := by
+    have d : level.DefinableRel (fun y x => S x y ∧ ∀ z < y, ¬S x z) := by definability
     apply d.of_iff
     intro w
     symm
@@ -534,11 +354,11 @@ lemma bounded_pick (dR : Relativized.level.DefinableRel R) (p : V) :
   rintro x ⟨y,hy,h⟩
   exact (hf x).1.resolve_right ((least x y (.inl ⟨hy,h⟩)).trans_lt hy).ne
 
-lemma relational_compression (dR : Relativized.level.DefinableRel R)
+lemma exists_compression_of_definableRel (dR : level.DefinableRel R)
     (total : ∀ x < m, ∃ y < p, R x y)
     (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) :
     ∃ f, Compression m p f := by
-  obtain ⟨f,df,hf⟩ := bounded_pick dR p
+  obtain ⟨f,df,hf⟩ := exists_boundedWitnessFunction dR p
   have hit (x) (hx : x < m) := hf x (total x hx)
   use f
   constructor
@@ -548,16 +368,14 @@ lemma relational_compression (dR : Relativized.level.DefinableRel R)
   · intro x hx z hz eq
     exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
 
-lemma relational_weak_pigeonhole (dR : Relativized.level.DefinableRel R)
+lemma weak_pigeonhole_of_definableRel (dR : level.DefinableRel R)
     (total : ∀ x < m, ∃ y < p, R x y)
     (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z)
     (X : V) (a : ℕ) : (log X)^a*m ≤ ((log X)^a+1)*p := by
-  obtain ⟨_,cf⟩ := relational_compression dR total disjoint
-  exact weak_pigeonhole cf (brief_of_bound le_rfl)
+  obtain ⟨_,cf⟩ := exists_compression_of_definableRel dR total disjoint
+  exact weak_pigeonhole_of_compression cf (brief_of_bound le_rfl)
 
 end Relational
-
-end Proof
 
 section Oracle
 
@@ -565,14 +383,29 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 
 lemma oracle_bound {m b : V} (total : Total m b) (no : ¬Collision m b)
     (X : V) (a : ℕ) : (log X)^a*m ≤ ((log X)^a+1)*b := by
-  apply Proof.relational_weak_pigeonhole query_defined total _ X a
+  apply weak_pigeonhole_of_definableRel query_defined total _ X a
   intro x hx z hz y hy p q
   exact Classical.byContradiction fun ne => no ⟨x,hx,z,hz,y,hy,p,q,ne⟩
 
-lemma quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
+theorem quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
   apply (quantitative_iff a).mpr
   intro M _ _ _ _ m b X _ total no
   exact oracle_bound total no X a
+
+theorem doubling_provable : theory ⊢ doubling := by
+  apply (provable_iff _).mpr
+  intro M _ _ _ _
+  have h := (quantitative_iff 1).mp (quantitative_provable 1) M
+  suffices ∀ b : M, 0 < b → Total (b+b) b → Collision (b+b) b by
+    simpa [models_iff, doubling, Total, Collision, Semiformula.eval_substs] using this
+  intro b pos total
+  by_contra no
+  have two : (1 : M) < 2 * 2 :=
+    one_lt_two.trans_le (le_mul_of_one_le_left (Arithmetic.zero_le _) one_lt_two.le)
+  have bound := h (b+b) b (2*2) two total no
+  rw [log_two_mul_of_pos zero_lt_two, log_two, one_add_one_eq_two, pow_one] at bound
+  exact (lt_add_of_pos_right ((2+1)*b) pos).not_ge
+    ((show (2+1)*b+b = 2*(b+b) by grind only).le.trans bound)
 
 end Oracle
 
@@ -694,13 +527,7 @@ lemma exists_collision_of_two_mul (dR : 𝚺ᴬ₀.DefinableRel R) (pos : 0 < p)
 
 end Weak
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
-
-namespace FFL.FirstOrder.Arithmetic
-
-open scoped FFL.FirstOrder.Bounding
-
-open _root_.FFL.Entailment BoundedPrimes
+open _root_.FFL.Entailment
 
 /-- `𝗜𝚺₀` proves the weak pigeonhole principle for `𝚫ᴬ₀` formulas.
 - [PWW88, Theorem 1] -/

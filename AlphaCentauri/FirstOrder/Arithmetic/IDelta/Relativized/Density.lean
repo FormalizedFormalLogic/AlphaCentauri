@@ -6,7 +6,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Projections
 Density steps and the interval conclusion for relativized counting.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -71,7 +71,7 @@ lemma MeanTree.to_estimate (hn : Exponential n N)
 
 lemma FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
     (left : FamilyTree X n N c D W G) (right : FamilyTree Y n N c σ ρ G')
-    (dx : Relativized.level.DefinableRel X) (dy : Relativized.level.DefinableRel Y)
+    (dx : level.DefinableRel X) (dy : level.DefinableRel Y)
     (lo : n * K ≤ W) (hi : n * K ≤ ρ) (pw : 0 < W) (pr : 0 < ρ)
     (inc : ∀ i < c, ∀ x < N, X i x → Y i x) :
     K*σ*total c (fun i => G i n 0) ≤
@@ -86,8 +86,8 @@ lemma FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
     intro x hx
     have h : tally c (fun i => X i x) ≤ tally c (fun i => Y i x) := by
       have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-      have : Relativized.level.DefinablePred (fun i => X i x) := by definability
-      have : Relativized.level.DefinablePred (fun i => Y i x) := by definability
+      have : level.DefinablePred (fun i => X i x) := by definability
+      have : level.DefinablePred (fun i => Y i x) := by definability
       apply (lc.tot (bit_defined (fun i => X i x))).mono (lc.tot (bit_defined (fun i => Y i x)))
       intro i h
       by_cases a : X i x
@@ -131,7 +131,7 @@ lemma rate_change (pB : 0 < B) (pσ : 0 < σ)
 lemma common_intersection (hn : Exponential n N) (lc : Brief c)
     (pB : 0 < B) (pσ : 0 < σ) (pw : 0 < W) (pr : 0 < ρ) (pk : 0 < K)
     (base : n * K * E ≤ B) (lo : n * K ≤ W) (hi : n * K ≤ ρ)
-    (dx : Relativized.level.DefinableRel X) (dy : Relativized.level.DefinableRel Y)
+    (dx : level.DefinableRel X) (dy : level.DefinableRel Y)
     (inc : ∀ i < c, ∀ x < N, X i x → Y i x)
     (left : Estimates A n N D W P) (right : Estimates C n N D W Q)
     (images : FamilyTree X n N c D W G)
@@ -154,7 +154,7 @@ section SharedMixing
 
 def PairMix (n N K H q R : V) (Z : V → V → V → V) : Prop :=
   ∀ i < q, ∀ j < q, i ≠ j → ∀ D W, 0 < W → n*K ≤ W →
-    ∀ A C : V → Prop, Relativized.level.DefinablePred A → Relativized.level.DefinablePred C →
+    ∀ A C : V → Prop, level.DefinablePred A → level.DefinablePred C →
     ∀ P Q G, Estimates A n N D W P → Estimates C n N D W Q →
     FamilyTree (fun a y => A (Z i a y) ∧ C (Z j a y)) n N R D W G →
       K*D*total R (fun a => G a n 0) ≤ R*(K*P n 0*Q n 0+H*D^2)
@@ -177,16 +177,16 @@ lemma precision_floor (hn : 1 ≤ n) (K : V) : n*K ≤ walkPrecision n K := by
   exact Arithmetic.mul_le_mul_right
     ((n_le_fourth hn).trans (le_mul_of_one_le_left (Arithmetic.zero_le _) hi))
 
-lemma walk_predicate (dg : Graph₃ Z₀) (dA : Relativized.level.DefinablePred A) (L : V) :
-    Relativized.level.DefinableRel (fun z y => A (Z₀ z L y)) := by
+lemma walk_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A) (L : V) :
+    level.DefinableRel (fun z y => A (Z₀ z L y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.1
   have := dg.2
   definability
 
-lemma pair_predicate (dg : Graph₃ Z₀) (dA : Relativized.level.DefinablePred A)
-    (dC : Relativized.level.DefinablePred C) (i j : V) :
-    Relativized.level.DefinableRel (fun a y => A (Z₀ i a y) ∧ C (Z₀ j a y)) := by
+lemma pair_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A)
+    (dC : level.DefinablePred C) (i j : V) :
+    level.DefinableRel (fun a y => A (Z₀ i a y) ∧ C (Z₀ j a y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.1
   have := dg.2
@@ -306,7 +306,7 @@ lemma complement_rate (pD : 0 < D) (pr : r ≤ D) (tot : u + v = c * D)
 lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lc : Brief c) (many : 2 ≤ q) (hi : i < q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
-    (dA : Relativized.level.DefinablePred A) (left : Estimates A n N D W P)
+    (dA : level.DefinablePred A) (left : Estimates A n N D W P)
     (images : FamilyTree (fun a y => A (Z₀ i a y)) n N c D W G) :
     K*c*P n 0 ≤ K*total c (fun a => G a n 0) + c*H*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -315,8 +315,8 @@ lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     · exact ⟨1,one_lt_two.trans_le many,by rw [e]; exact zero_ne_one⟩
     · exact ⟨0,zero_lt_two.trans_le many,e⟩
   obtain ⟨j,hj,ne⟩ := other
-  have notA : Relativized.level.DefinablePred (fun y => ¬A y) := by definability
-  have all : Relativized.level.DefinablePred (fun _ : V => True) := by definability
+  have notA : level.DefinablePred (fun y => ¬A y) := by definability
+  have all : level.DefinablePred (fun _ : V => True) := by definability
   have comp := images.complement
     (Y := fun a y => (¬ A (Z₀ i a y)) ∧ (fun _ : V => True) (Z₀ j a y))
     (fun _ _ _ _ => ⟨fun e => ⟨e,trivial⟩,fun e => e.1⟩)
@@ -333,13 +333,13 @@ section UnionCorrection
 def DoubleHit (q : V) (A : V → Prop) (p : V) : Prop :=
   p%q ≠ p/q ∧ A (p%q) ∧ A (p/q)
 
-lemma double_hit_defined (q : V) (dA : Relativized.level.DefinablePred A) :
-    Relativized.level.DefinablePred (DoubleHit q A) := by
+lemma double_hit_defined (q : V) (dA : level.DefinablePred A) :
+    level.DefinablePred (DoubleHit q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold DoubleHit
   definability
 
-lemma Brief.bonferroni (lq : Brief q) (dA : Relativized.level.DefinablePred A)
+lemma Brief.bonferroni (lq : Brief q) (dA : level.DefinablePred A)
     (B : Prop) (into : ∀ i < q, A i → B) :
     tally q A ≤ truthBit B + tally (q*q) (DoubleHit q A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -348,7 +348,7 @@ lemma Brief.bonferroni (lq : Brief q) (dA : Relativized.level.DefinablePred A)
     have d := double_hit_defined q dA
     have df := bit_defined (DoubleHit q A)
     let f := fun j i => (truthBit (DoubleHit q A (i+q*j)) : V)
-    have dP : Relativized.level.DefinableRel (fun j i => DoubleHit q A (i+q*j)) := by definability
+    have dP : level.DefinableRel (fun j i => DoubleHit q A (i+q*j)) := by definability
     have dm : Graph₂ f := bit_matrix _
     have e := lq.unpack lq df dm (fun _ _ _ _ => rfl)
     have g : total q (f j) ≤ tally (q*q) (DoubleHit q A) := by
@@ -380,19 +380,19 @@ lemma root_precision (pw : 0 < W) (prec : n * K ≤ W)
   exact le_of_balance (add_le_add a g) (by grind only)
 
 lemma root_union (hn : Exponential n N) (lq : Brief q) (pw : 0 < W) (prec : n * K ≤ W)
-    (dx : Relativized.level.DefinableRel X) (into : ∀ i < q, ∀ y < N, X i y → A y)
+    (dx : level.DefinableRel X) (into : ∀ i < q, ∀ y < N, X i y → A y)
     (cover : Estimates A n N D W P) (hits : FamilyTree X n N q D W G)
     (pairs : FamilyTree (fun p y => DoubleHit q (fun i => X i y) p) n N (q * q) D W G') :
     K*total q (fun i => G i n 0) ≤
       K*(P n 0+total (q*q) (fun p => G' p n 0))+(q+(1+q*q))*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : Relativized.level.DefinableRel (fun p y => DoubleHit q (fun i => X i y) p) := by
+  have dp : level.DefinableRel (fun p y => DoubleHit q (fun i => X i y) p) := by
     unfold DoubleHit
     definability
   have rhs := cover.mean_tree.add (pairs.aggregate (lq.mul lq) dp)
   have e := (hits.aggregate lq dx).compare rhs hn (a := 0) (by
     intro y hy
-    have dA : Relativized.level.DefinablePred (fun i => X i y) := by definability
+    have dA : level.DefinablePred (fun i => X i y) := by definability
     have base := lq.bonferroni dA (A y) (fun i hi => into i hi y hy)
     rw [add_zero,← mul_add]
     exact Arithmetic.mul_le_mul_left base) le_rfl _ hn.range_pos
@@ -410,9 +410,9 @@ structure RectangleTrees (R : V → V → V → Prop) (n N q c D W : V)
   tree : ∀ i < q, ∀ a < c, Estimates (R i a) n N D W (G (a+c*i)) ∧ SuffixOnly n N (G (a+c*i))
 
 lemma TestSupply.rectangle (fam : TestSupply n N (c * q) D W)
-    (dr : Relativized.level.DefinableRel₃ R) : ∃ G, RectangleTrees R n N q c D W G := by
+    (dr : level.DefinableRel₃ R) : ∃ G, RectangleTrees R n N q c D W G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel (fun t y => R (t/c) (t%c) y) := by definability
+  have d : level.DefinableRel (fun t y => R (t/c) (t%c) y) := by definability
   obtain ⟨G,g⟩ := fam _ d
   refine ⟨G,g.1,?_⟩
   intro i hi a ha
@@ -454,16 +454,16 @@ def MovedEvent (X : V → V → Prop) (Z : V → V → V → V) (i a y : V) : Pr
 def Collide (X : V → V → Prop) (Z : V → V → V → V) (q p a y : V) : Prop :=
   DoubleHit q (fun i => MovedEvent X Z i a y) p
 
-lemma moved_event_defined (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀) :
-    Relativized.level.DefinableRel₃ (MovedEvent X Z₀) := by
+lemma moved_event_defined (dx : level.DefinableRel X) (dz : Graph₃ Z₀) :
+    level.DefinableRel₃ (MovedEvent X Z₀) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dz.1
   have := dz.2
   unfold MovedEvent
   definability
 
-lemma collide_defined (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀) (q : V) :
-    Relativized.level.DefinableRel₃ (Collide X Z₀ q) := by
+lemma collide_defined (dx : level.DefinableRel X) (dz : Graph₃ Z₀) (q : V) :
+    level.DefinableRel₃ (Collide X Z₀ q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dz.1
   have := dz.2
@@ -499,11 +499,11 @@ lemma ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponenti
 lemma ImageBound.section_bound (bound : ImageBound X Z₀ n N D W q c t)
     (mix : PairMix n N K H q c Z₀) (hn : Exponential n N) (lc : Brief c)
     (pc : 0 < c) (many : 2 ≤ q) (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
-    (dx : Relativized.level.DefinableRel X) (rows : FamilyTree X n N q D W G')
+    (dx : level.DefinableRel X) (rows : FamilyTree X n N q D W G')
     (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G) (hi : i < q) :
     K*G' i n 0 ≤ K*t+(H+2)*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (X i) := by definability
+  have d : level.DefinablePred (X i) := by definability
   have r := mix.marginal hn lc many hi pD pw prec d (rows.2 i hi).1 (hits.row hi)
   have v := lc.scale_bound (matrix_row hits.roots i)
     (fun a ha => bound.moved hn pw prec hits hi ha)
@@ -541,7 +541,7 @@ lemma Estimates.miss (tree : Estimates A n N D W P)
 
 lemma PairMix.collision (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lc : Brief c) (many : 2 ≤ q) (pw : 0 < W) (prec : n * K ≤ W)
-    (dx : Relativized.level.DefinableRel X) (rows : FamilyTree X n N q D W G)
+    (dx : level.DefinableRel X) (rows : FamilyTree X n N q D W G)
     (small : ∀ i < q, K * G i n 0 ≤ K * t + (H + 2) * D)
     (pairs : RectangleTrees (Collide X Z₀ q) n N (q * q) c D W G') (hi : i < q * q) :
     K*D*total c (tableRoot G' n c i) ≤ c*(K*t^2+(3*H+6)*D^2) := by
@@ -565,8 +565,8 @@ lemma PairMix.collision (mix : PairMix n N K H q c Z₀)
     intro a ha
     obtain ⟨g,h⟩ := pairs.tree i hi a ha
     exact ⟨g.relabel (fun _ _ => ⟨fun v => v.2,fun v => ⟨e,v⟩⟩),h⟩
-  have dl : Relativized.level.DefinablePred (X (i%q)) := by definability
-  have dr : Relativized.level.DefinablePred (X (i/q)) := by definability
+  have dl : level.DefinablePred (X (i%q)) := by definability
+  have dr : level.DefinablePred (X (i/q)) := by definability
   have left := (rows.2 _ lo).1
   have right := (rows.2 _ up).1
   have raw := mix _ lo _ up e D W pw prec _ _ dl dr _ _ _ left right grp
@@ -582,7 +582,7 @@ section LabelUnion
 
 lemma PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lq : Brief q) (lc : Brief c) (many : 2 ≤ q)
-    (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W) (dx : Relativized.level.DefinableRel X)
+    (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W) (dx : level.DefinableRel X)
     (rows : FamilyTree X n N q D W G) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀) :
     K*c*total q (fun i => G i n 0) ≤
       K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) + q*(c*H*D) := by
@@ -590,12 +590,12 @@ lemma PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
   rw [← lq.swap lc hits.roots]
   apply lq.linear_bound (family_column rows.1 n 0) (lc.family hits.roots)
   intro i hi
-  have d : Relativized.level.DefinablePred (X i) := by definability
+  have d : level.DefinablePred (X i) := by definability
   exact mix.marginal hn lc many hi pD pw prec d (rows.2 i hi).1 (hits.row hi)
 
 lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
     (lq : Brief q) (lc : Brief c) (pw : 0 < W) (prec : n * K ≤ W)
-    (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀)
+    (dx : level.DefinableRel X) (dz : Graph₃ Z₀)
     (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀)
     (pairs : RectangleTrees (Collide X Z₀ q) n N (q * q) c D W G') :
     K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) ≤
@@ -608,7 +608,7 @@ lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Expo
     ((lq.mul lq).family (matrix_flip pairs.roots))
   intro a ha
   obtain ⟨A,P,tree,lt,inc⟩ := bound a ha
-  have d : Relativized.level.DefinableRel (fun i y => MovedEvent X Z₀ i a y) := by
+  have d : level.DefinableRel (fun i y => MovedEvent X Z₀ i a y) := by
     unfold MovedEvent
     definability
   have e := root_union hn lq pw prec d inc tree (hits.column ha) (pairs.column ha)
@@ -636,7 +636,7 @@ lemma ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
     (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
-    (dx : Relativized.level.DefinableRel X) (dz : Graph₃ Z₀)
+    (dx : level.DefinableRel X) (dz : Graph₃ Z₀)
     (rows : FamilyTree X n N q D W G)
     (fam : TestSupply n N (c * (q * q)) D W) :
     K*D*total q (fun i => G i n 0) ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
@@ -747,12 +747,12 @@ lemma one_block_density (hn : Exponential n N) (hk : Exponential k q)
     (mix : PairMix n N K H q c Z₀) (dz : Graph₃ Z₀)
     (pD : 0 < D) (pw : 0 < W) (prec : (n + k) * K ≤ W)
     (fam : TestSupply n N (c * (q * q)) D W)
-    (dA : Relativized.level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
+    (dA : level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
     (hr : SuffixOnly (n + k) (N * q) P)
     (bound : ImageBound (fun i y => A (y + N * i)) Z₀ n N D W q c t) :
     K*D*(q*P (n+k) 0) ≤ K*D*t + K*(q*q)*t^2 + densityLoss q H*D^2 := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dX : Relativized.level.DefinableRel (fun i y => A (y+N*i)) := by definability
+  have dX : level.DefinableRel (fun i y => A (y+N*i)) := by definability
   have sec := slice_tree (A := fun i y => A (y+N*i)) hn hk
     (tree.relabel (fun y _ => by
       rw [add_comm,div_add_mod])) hr
@@ -829,7 +829,7 @@ lemma density_inequality (hn : Exponential n N) (hk : Exponential k q)
     (mix : PairMix n N K H q c Z₀) (dz : Graph₃ Z₀)
     (pD : 0 < D) (pw : 0 < W) (prec : (n + k) * K ≤ W)
     (fam : TestSupply n N (c * (q * q)) D W)
-    (dA : Relativized.level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
+    (dA : level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
     (hr : SuffixOnly (n + k) (N * q) P)
     (bound : ImageBound (fun i y => A (y + N * i)) Z₀ n N D W q c t)
     (budget : DensityBudget K H q M Z) (de : D = Z * E) (ht : M * t ≤ 2 * D) :
@@ -957,8 +957,8 @@ namespace Projector
 variable (R : Projector F N l u J s D T W)
 include R
 
-lemma projected_defined (t α : V) (dA : Relativized.level.DefinablePred A) :
-    Relativized.level.DefinablePred (Projected F W N u s D t α A) := by
+lemma projected_defined (t α : V) (dA : level.DefinablePred A) :
+    level.DefinablePred (Projected F W N u s D t α A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := projection_defined F N u s D R.trace.graph
   unfold Projected
@@ -1013,7 +1013,7 @@ lemma local_supply (ht : t ≤ J) :
 lemma local_precision (t : V) : cubeBits l u t*K ≤ ω :=
   (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_left (sub_le_self _ _))).trans R.prec
 
-lemma density_step (ht : t < J) (dA : Relativized.level.DefinablePred A)
+lemma density_step (ht : t < J) (dA : level.DefinablePred A)
     (tree : Estimates (Projected F W N u (256 * h) D t α A)
       (cubeBits l u t) (stageSize N u t) B ω P)
     (suf : SuffixOnly (cubeBits l u t) (stageSize N u t) P)
@@ -1048,7 +1048,7 @@ noncomputable def partWidth (w k i : V) := partStart w k (i+1) - partStart w k i
 
 lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
+  have d : level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
     definability
   refine ⟨⟨&w,fun _ => min_le_right _ _⟩,d.of_iff ?_⟩
   intro v
@@ -1057,7 +1057,7 @@ lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   · simp [partStart,l,l.not_ge,min_eq_right l.le]
 
 instance part_start_bound (w k : V) : Bounded₁ (partStart w k) := (part_start_defined w k).1
-instance part_start_formula (w k : V) : Relativized.level.DefinableFunction₁ (partStart w k) :=
+instance part_start_formula (w k : V) : level.DefinableFunction₁ (partStart w k) :=
   (part_start_defined w k).2
 
 lemma part_end (w k i : V) :
@@ -1107,7 +1107,7 @@ def PreInterval (f : V → V) (m a w x : V) : Prop :=
   x < m ∧ a ≤ f x ∧ f x < a+w
 
 lemma Compression.pre (cf : Compression m p f) (a w : V) :
-    Relativized.level.DefinablePred (PreInterval f m a w) := by
+    level.DefinablePred (PreInterval f m a w) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := cf.graph.1
   have := cf.graph.2
@@ -1166,7 +1166,7 @@ section IntervalUnion
 lemma short_union_root (hn : Exponential n N) (lq : Brief q)
     (pw : 0 < ω) (prec : n * K ≤ ω) (pk : 0 < K)
     (de : B = Z * E) (price : (1 + q) * Z ≤ K)
-    {X : V → V → Prop} (dx : Relativized.level.DefinableRel X)
+    {X : V → V → Prop} (dx : level.DefinableRel X)
     (tree : Estimates A n N B ω P) (trees : FamilyTree X n N q B ω G)
     (cover : ∀ y < N, A y → ∃ i < q, X i y) :
     P n 0 ≤ total q (fun i => G i n 0)+E := by
@@ -1177,7 +1177,7 @@ lemma short_union_root (hn : Exponential n N) (lq : Brief q)
     apply Arithmetic.mul_le_mul_left
     by_cases h : A y
     · obtain ⟨i,hi,g⟩ := cover y hy h
-      have : Relativized.level.DefinablePred (fun i => X i y) := by definability
+      have : level.DefinablePred (fun i => X i y) := by definability
       have v := (lq.choose_count (fun i => X i y)).entry_le hi
       change (truthBit (A y) : V) ≤ total q _
       rw [show (truthBit (A y) : V) = truthBit (X i y) by simp [truthBit,h,g]]
@@ -1208,7 +1208,7 @@ lemma interval_cover (pk : 0 < k) (hw : w ≤ k * q)
   exact ⟨i,lt,x,hx,⟨xm,left,right⟩,px⟩
 
 lemma Projector.parts_defined (R : Projector F N l u J s D T W) (cf : Compression m p f)
-    (t α a w k : V) : Relativized.level.DefinableRel (PartEvent F W N u s D t α m f a w k) := by
+    (t α a w k : V) : level.DefinableRel (PartEvent F W N u s D t α m f a w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := projection_defined F N u s D R.trace.graph
   have := cf.graph.1
@@ -1290,7 +1290,7 @@ def IntervalStatement (G : V → V → V → V) (N l u J D p M B E t : V) : Prop
       B*w + stageSize N u t * intervalError J t E
 
 lemma interval_statement_defined (dg : Graph₃ G) (N l u J D p M B E : V) :
-    Relativized.level.DefinablePred (IntervalStatement G N l u J D p M B E) := by
+    level.DefinablePred (IntervalStatement G N l u J D p M B E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.1
   have := dg.2
@@ -1548,4 +1548,4 @@ end IntervalConclusion
 
 end
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

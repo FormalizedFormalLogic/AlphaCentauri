@@ -6,7 +6,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 
 Binary paths, blocks, packing and iteration of relations over words in a model of `𝗜𝚺₀`. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes
+namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -726,4 +726,4 @@ lemma eval_iterationFormula (φ : ArithmeticSemiformula ℕ 3) (d : ℕ)
 
 end IterationFormula
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes
+end FFL.FirstOrder.Arithmetic

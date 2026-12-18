@@ -5,7 +5,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 
 Interpolation over word fields for the relativized argument. -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -21,27 +21,27 @@ lemma count_bit_bound {P : V → Prop} {u : V} (h : CountOf n P u) : u ≤ n := 
   simpa only [mul_one] using Sums.bound h b
 
 omit [V↓[lang] ⊧* scheme] in
-lemma fix_middle (A : V → V → V → Prop) [Relativized.level.DefinableRel₃ A] (n : V) :
-    Relativized.level.DefinableRel (fun t u => A t n u) := by
+lemma fix_middle (A : V → V → V → Prop) [level.DefinableRel₃ A] (n : V) :
+    level.DefinableRel (fun t u => A t n u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 lemma count_family (room : CountRoom X d) (short : n ≤ (log X) ^ d)
-    (P : V → V → Prop) [Relativized.level.DefinableRel P] :
-    Relativized.level.DefinableRel (fun t u => CountOf n (P t) u) := by
+    (P : V → V → Prop) [level.DefinableRel P] :
+    level.DefinableRel (fun t u => CountOf n (P t) u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := (flag_defined P).1
   have := (flag_defined P).2
   let G := fun t i v => v = flag P t i
-  have dg : Relativized.level.DefinableRel₃ G := by unfold G; definability
+  have dg : level.DefinableRel₃ G := by unfold G; definability
   let A := fun t i y => PolySum (G t) d 0 X i y
-  have uniform : Relativized.level.DefinableRel₃ A := family_formula (F := G) d 0 X
+  have uniform : level.DefinableRel₃ A := family_formula (F := G) d 0 X
   have graph := fix_middle A n
-  have eq (t : V) : Relativized.level.DefinableRel (G t) := by
-    change Relativized.level.DefinableRel (fun i v => G t i v)
+  have eq (t : V) : level.DefinableRel (G t) := by
+    change level.DefinableRel (fun i v => G t i v)
     definability
   have same (t u : V) : PolySum (G t) d 0 X n u ↔ CountOf n (P t) u := by
-    have dt : Relativized.level.DefinablePred (fun i => P t i) := by definability
+    have dt : level.DefinablePred (fun i => P t i) := by definability
     obtain ⟨env, φ, hφ, e⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 2),
         ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ G t = fun i v => φ.Eval ![i, v] e := by
       rcases eq t with ⟨θ, hθ⟩
@@ -66,29 +66,29 @@ def Wins (N D : V) (E J : V → V → Prop) (t : V) : Prop :=
   ∃ u v, CountOf N (E t) u ∧ CountOf N (J t) v ∧ D * v + N ≤ D * u
 
 omit [V↓[lang] ⊧* scheme] in
-lemma wins_graph (L R : V → V → Prop) [Relativized.level.DefinableRel L]
-    [Relativized.level.DefinableRel R] (N D : V) :
-    Relativized.level.DefinablePred (fun t => ∃ u ≤ N, ∃ v ≤ N,
+lemma wins_graph (L R : V → V → Prop) [level.DefinableRel L]
+    [level.DefinableRel R] (N D : V) :
+    level.DefinablePred (fun t => ∃ u ≤ N, ∃ v ≤ N,
       L t u ∧ R t v ∧ D * v + N ≤ D * u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 lemma wins_formula (room : CountRoom X d) (short : N ≤ (log X) ^ d) (D : V)
-    (E J : V → V → Prop) [Relativized.level.DefinableRel E] [Relativized.level.DefinableRel J] :
-    Relativized.level.DefinablePred (Wins N D E J) := by
+    (E J : V → V → Prop) [level.DefinableRel E] [level.DefinableRel J] :
+    level.DefinablePred (Wins N D E J) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let L := fun t u => CountOf N (E t) u
   let R := fun t v => CountOf N (J t) v
-  have dl : Relativized.level.DefinableRel L := count_family room short E
-  have dr : Relativized.level.DefinableRel R := count_family room short J
+  have dl : level.DefinableRel L := count_family room short E
+  have dr : level.DefinableRel R := count_family room short J
   apply (wins_graph L R N D).of_iff
   intro t
   exact ⟨fun ⟨u, v, l, r, h⟩ => ⟨u, count_bit_bound l, v, count_bit_bound r, l, r, h⟩,
     fun ⟨u, _, v, _, l, r, h⟩ => ⟨u, v, l, r, h⟩⟩
 
 omit [V↓[lang] ⊧* scheme] in
-lemma unpack_four (A : V → Prop) [Relativized.level.DefinablePred A] :
-    Relativized.level.DefinableRel₄ (fun x y z u => A ⟪⟪x, y⟫, ⟪z, u⟫⟫) := by
+lemma unpack_four (A : V → Prop) [level.DefinablePred A] :
+    level.DefinableRel₄ (fun x y z u => A ⟪⟪x, y⟫, ⟪z, u⟫⟫) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
@@ -101,18 +101,18 @@ def PackedEvent (G H : V → V → Prop) (w m P K n t i : V) : Prop :=
     (π₂ (π₁ t)) (π₁ (π₂ t)) (π₂ (π₂ t)) i
 
 instance packed_event_defined (G H : V → V → Prop)
-    [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (w m P K n : V) :
-    Relativized.level.DefinableRel (F.PackedEvent G H w m P K n) := by
+    [level.DefinableRel G] [level.DefinableRel H] (w m P K n : V) :
+    level.DefinableRel (F.PackedEvent G H w m P K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold PackedEvent Event testPoint
   definability
 
 lemma score_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
-    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
+    (G H : V → V → Prop) [level.DefinableRel G] [level.DefinableRel H]
         (w m P K n D : V) :
-    Relativized.level.DefinableRel₄ (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) := by
+    level.DefinableRel₄ (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) := by
   let A := Wins (testSize p) D (F.PackedEvent G H w m P K n) (F.PackedEvent H G w m P K n)
-  have da : Relativized.level.DefinablePred A := wins_formula room short D _ _
+  have da : level.DefinablePred A := wins_formula room short D _ _
   apply (unpack_four A).of_iff
   intro v
   have e (U T : V → V → Prop) :
@@ -140,8 +140,8 @@ def CheckAnchor (w m P K n : V) (S : V → V → V → V → Prop)
     ∃ q < P * P, F.Anchor w m P y 1 q (h % (P * P)) ∧ S j y q a
 
 lemma check_anchor_formula (w m P K n : V) (S : V → V → V → V → Prop)
-    [Relativized.level.DefinableRel₄ S] :
-    Relativized.level.DefinableRel₄ (F.CheckAnchor w m P K n S) := by
+    [level.DefinableRel₄ S] :
+    level.DefinableRel₄ (F.CheckAnchor w m P K n S) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold CheckAnchor Anchor OnCurve curve
   definability
@@ -151,15 +151,15 @@ def Candidate (G H : V → V → Prop) (w m P K n D : V) (j h y a : V) : Prop :=
 
 def OutputOne (w K n a : V) : Prop := F.Evaluates w K n a 0 1
 
-instance output_one_defined (w K n : V) : Relativized.level.DefinablePred (F.OutputOne w K n) := by
+instance output_one_defined (w K n : V) : level.DefinablePred (F.OutputOne w K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold OutputOne
   definability
 
 lemma candidate_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
-    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
+    (G H : V → V → Prop) [level.DefinableRel G] [level.DefinableRel H]
         (w m P K n D : V) :
-    Relativized.level.DefinableRel₄ (F.Candidate G H w m P K n D) := by
+    level.DefinableRel₄ (F.Candidate G H w m P K n D) := by
   have s := F.score_formula room short G H w m P K n D
   exact F.check_anchor_formula w m P K n (fun j y q a => F.Score (G j) (H j) w m P K n D y q a)
 
@@ -203,8 +203,8 @@ variable (F : WordField p)
 def Restriction (f : V → V) (w m P K n y q a : V) : Prop :=
   ∀ t < p, ∃ x < P, F.OnCurve w m y t (q % P) (q / P) x ∧ F.Evaluates w K n a t (f x)
 
-instance restriction_defined (f : V → V) [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
-    (w m P K n : V) : Relativized.level.DefinableRel₃ (F.Restriction f w m P K n) := by
+instance restriction_defined (f : V → V) [Bounded₁ f] [level.DefinableFunction₁ f]
+    (w m P K n : V) : level.DefinableRel₃ (F.Restriction f w m P K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Restriction OnCurve curve
   definability
@@ -219,17 +219,17 @@ def FailedTest (R : V → V → V → Prop) (S : V → V → V → V → Prop)
     (¬ S j y q a ∨ ∃ e < K, e ≠ a ∧ S j y q e ∧ F.Common w K n a e 1)
 
 lemma failed_test_defined (R : V → V → V → Prop) (S : V → V → V → V → Prop)
-    [Relativized.level.DefinableRel₃ R] [Relativized.level.DefinableRel₄ S] (w m P K n : V) :
-    Relativized.level.DefinableRel₃ (F.FailedTest R S w m P K n) := by
+    [level.DefinableRel₃ R] [level.DefinableRel₄ S] (w m P K n : V) :
+    level.DefinableRel₃ (F.FailedTest R S w m P K n) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold FailedTest Anchor OnCurve curve
   definability
 
 lemma failure_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
-    (f : V → V) [Bounded₁ f] [Relativized.level.DefinableFunction₁ f]
-    (G H : V → V → Prop) [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H]
+    (f : V → V) [Bounded₁ f] [level.DefinableFunction₁ f]
+    (G H : V → V → Prop) [level.DefinableRel G] [level.DefinableRel H]
         (w m P K n D : V) :
-    Relativized.level.DefinableRel₃ (F.Failure f G H w m P K n D) := by
+    level.DefinableRel₃ (F.Failure f G H w m P K n D) := by
   have s := F.score_formula room short G H w m P K n D
   exact F.failed_test_defined (F.Restriction f w m P K n)
     (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) w m P K n
@@ -271,7 +271,7 @@ lemma WordField.character_correlation (F : WordField p)
         (fun t v => truthBit (F.SameChar w K (n + 1) a b (1 + t) v)) u ∧
         2 * u = (p - 1) * p + p * r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dP : Relativized.level.DefinablePred (fun t => F.Common w K (n + 1) a b t) := by definability
+  have dP : level.DefinablePred (fun t => F.Common w K (n + 1) a b t) := by definability
   obtain ⟨k, hk, count⟩ := F.polynomial_agreement hp hK room short hn ha hb ne
   obtain ⟨r, hr, tail⟩ := count_tail (P := fun t => F.Common w K (n + 1) a b t)
     room short F.closed.size.le count
@@ -314,22 +314,22 @@ def FailureRate (loc f : V → V) (G H : V → V → Prop) (X w m P K n D b j : 
 
 omit [V↓[lang] ⊧* scheme] in
 lemma locate_test (T : V → V → V → V → Prop) (loc : V → V)
-    [Relativized.level.DefinableRel₄ T] [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc] :
-    Relativized.level.DefinableRel₄ (fun j h i a => T j h (loc i) a) := by
+    [level.DefinableRel₄ T] [Bounded₁ loc] [level.DefinableFunction₁ loc] :
+    level.DefinableRel₄ (fun j h i a => T j h (loc i) a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 omit [V↓[lang] ⊧* scheme] in
 lemma locate_failure (T : V → V → V → Prop) (loc : V → V) (j : V)
-    [Relativized.level.DefinableRel₃ T] [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc] :
-    Relativized.level.DefinableRel (fun i z => T j (loc i) z) := by
+    [level.DefinableRel₃ T] [Bounded₁ loc] [level.DefinableFunction₁ loc] :
+    level.DefinableRel (fun i z => T j (loc i) z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 lemma curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
-    [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc] [Bounded₁ f]
-        [Relativized.level.DefinableFunction₁ f]
-    [Relativized.level.DefinableRel G] [Relativized.level.DefinableRel H] (hp : Exponential w p)
+    [Bounded₁ loc] [level.DefinableFunction₁ loc] [Bounded₁ f]
+        [level.DefinableFunction₁ f]
+    [level.DefinableRel G] [level.DefinableRel H] (hp : Exponential w p)
     (hP : Exponential (w * m) P) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (sample : P * P ≤ (log X) ^ d) (key : P * P * p ≤ X) (small : K ≤ X)
@@ -379,23 +379,23 @@ variable (F : WordField p)
 
 def Encoded (f : V → V) (P u : V) : Prop := F.charBit (f (u % P)) (u / P) = 1
 
-instance encoded_defined (f : V → V) [Bounded₁ f] [Relativized.level.DefinableFunction₁ f] (P : V) :
-    Relativized.level.DefinablePred (F.Encoded f P) := by
+instance encoded_defined (f : V → V) [Bounded₁ f] [level.DefinableFunction₁ f] (P : V) :
+    level.DefinablePred (F.Encoded f P) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Encoded
   definability
 
 def Interpolation (X : V) (C : ℕ) (s w K : V) (loc : V → V) : Prop :=
   ∀ B, Exponential (messageLength X C) B →
-    ∀ Y : V → V → Prop, Relativized.level.DefinableRel Y → WordTable Y B (messageLength X C) →
-      ∃ f : V → V, Bounded₁ f ∧ Relativized.level.DefinableFunction₁ f ∧
+    ∀ Y : V → V → Prop, level.DefinableRel Y → WordTable Y B (messageLength X C) →
+      ∃ f : V → V, Bounded₁ f ∧ level.DefinableFunction₁ f ∧
         F.Interpolates loc f Y w 32 (p ^ 32) K (curveDegree s + 1) (messageLength X C)
 
 def RateBound (X : V) (C d : ℕ) (s w K : V) (loc : V → V) : Prop :=
-  ∀ (f : V → V) (Y : V → V → Prop), Bounded₁ f → Relativized.level.DefinableFunction₁ f →
+  ∀ (f : V → V) (Y : V → V → Prop), Bounded₁ f → level.DefinableFunction₁ f →
     F.Interpolates loc f Y w 32 (p ^ 32) K (curveDegree s + 1) (messageLength X C) →
-    ∀ (G H : V → V → Prop), Relativized.level.DefinableRel G →
-        Relativized.level.DefinableRel H → ∀ j,
+    ∀ (G H : V → V → Prop), level.DefinableRel G →
+        level.DefinableRel H → ∀ j,
       Advantage (F.Encoded f (p ^ 32)) (G j) (H j) (p ^ 33) ((log X) ^ d) 1 →
       F.FailureRate loc f G H X w 32 (p ^ 32) K (curveDegree s + 1) (4 * (log X) ^ d)
         (messageLength X C) j
@@ -411,7 +411,7 @@ lemma DecoderScale.test_short (S : DecoderScale X C d s w p K) :
   exact (Arithmetic.mul_le_mul_left (sub_le_self p 1)).trans (e.trans S.short)
 
 lemma DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
-    (loc : V → V) [Bounded₁ loc] [Relativized.level.DefinableFunction₁ loc]
+    (loc : V → V) [Bounded₁ loc] [level.DefinableFunction₁ loc]
     (grid : F.Interpolation X C s w K loc) (error : F.RateBound X C d s w K loc)
     (L q : ℕ) (width : decoderWidth d ≤ L) : HasPointCode X C L d q := by
   obtain ⟨low, high, power⟩ := S.input_width
@@ -427,7 +427,7 @@ lemma DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
   refine ⟨_, _, low, upper, power, ?_⟩
   intro G H dG dH
   let T := F.Candidate G H w 32 (p ^ 32) K (curveDegree s + 1) (4 * (log X) ^ d)
-  have dT : Relativized.level.DefinableRel₄ T := F.candidate_formula S.room
+  have dT : level.DefinableRel₄ T := F.candidate_formula S.room
       S.test_short G H _ _ _ _ _ _
   refine ⟨decoderCount d, fun j h i a => T j h (loc i) a, F.OutputOne w K (curveDegree s + 1),
     Nat.le_add_right _ _, S.room, WordField.locate_test T loc, inferInstance, ?_⟩
@@ -446,7 +446,7 @@ variable {X n : V} {C d : ℕ}
 
 def CurveInputs (X : V) (C d : ℕ) : Prop :=
   ∀ s w p K, DecoderScale X C d s w p K → ∀ F : WordField p,
-    ∃ loc : V → V, Bounded₁ loc ∧ Relativized.level.DefinableFunction₁ loc ∧
+    ∃ loc : V → V, Bounded₁ loc ∧ level.DefinableFunction₁ loc ∧
       F.Interpolation X C s w K loc ∧ F.RateBound X C d s w K loc
 
 lemma CurveInputs.coding (h : CurveInputs X C d)
@@ -464,7 +464,7 @@ lemma section_six_from_curves (C d : ℕ) (hc : 1 ≤ C)
     (length : n ≤ (C : V) * log X) (first : CurveInputs X C (d + 10)) (second : CurveInputs X C d) :
     ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
       D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
-      ∀ A : V → Prop, Relativized.level.DefinablePred A → ∃ r, Estimates A n N D
+      ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D
           ((log X) ^ d) r := by
   have total : (sixThreshold C (decoderWidth (d + 10)) d : V) +
       (messageFactor C : V) + (decoderThreshold C (d + 10) : V) + (decoderThreshold C d : V)
@@ -665,7 +665,7 @@ lemma add (r : PolyRep F w K h d f) (s : PolyRep F w K h d g)
   obtain ⟨a, _, da, va⟩ := r
   obtain ⟨b, _, db, vb⟩ := s
   let G := fun i z => z = fieldAdd p (slot w p a i) (slot w p b i)
-  have dg : Relativized.level.DefinableRel G := by unfold G; definability
+  have dg : level.DefinableRel G := by unfold G; definability
   obtain ⟨z, lz, e⟩ := slot_pack (F := G) R.hp R.hk (fun i _ =>
     ⟨_, F.closed.add_lt _ (slot_lt R.hp a i) _ (slot_lt R.hp b i), rfl⟩)
   refine ⟨z, lz, ?_, fun t ht => R.eval_add F ht (va t ht) (vb t ht) e⟩
@@ -750,34 +750,34 @@ section UniformBlock
 variable {p w K h n a b c x y z u v t i d : V}
 
 omit [V↓[lang] ⊧* scheme] in
-lemma choose_table {D : V → V → V → Prop} [Relativized.level.DefinableRel₃ D]
+lemma choose_table {D : V → V → V → Prop} [level.DefinableRel₃ D]
     (ex : ∀ t i, ∃! y, y < p ∧ D t i y) :
-    ∃ U : V → V → V, Bounded₂ U ∧ Relativized.level.DefinableFunction₂ U ∧
+    ∃ U : V → V → V, Bounded₂ U ∧ level.DefinableFunction₂ U ∧
       ∀ t i, U t i < p ∧ D t i (U t i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let U := fun t i => Classical.choose! (ex t i)
   have spec (t i : V) : U t i < p ∧ D t i (U t i) := Classical.choose!_spec (ex t i)
-  have g : Relativized.level.DefinableRel₃ (fun y t i => y < p ∧ D t i y) := by definability
+  have g : level.DefinableRel₃ (fun y t i => y < p ∧ D t i y) := by definability
   exact ⟨U, ⟨&p, fun v => by simpa using (spec (v 0) (v 1)).1.le⟩,
     g.of_iff (fun _ => Classical.choose!_eq_iff_right _), spec⟩
 
 structure BlockValues (p n : V) (init : V → V) (step : V → V → V → V)
     (U : V → V → V) : Prop where
   bound : Bounded₂ U
-  formula : Relativized.level.DefinableFunction₂ U
+  formula : level.DefinableFunction₂ U
   small : ∀ t i, U t i < p
   start : ∀ t, U t 0 = init t
   next : ∀ t, ∀ i < n, U t (i + 1) = step t i (U t i)
 
 lemma uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
     (init : V → V) (step : V → V → V → V)
-    [Bounded₁ init] [Relativized.level.DefinableFunction₁ init]
-    [Bounded₃ step] [Relativized.level.DefinableFunction₃ step]
+    [Bounded₁ init] [level.DefinableFunction₁ init]
+    [Bounded₃ step] [level.DefinableFunction₃ step]
     (start : ∀ t, init t < p) (closed : ∀ t, ∀ i < n, ∀ x < p, step t i x < p) :
     ∃ U, BlockValues p n init step U := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun t i x y => (i < n ∧ y = step t i x) ∨ (¬i < n ∧ y = 0)
-  have dr (t : V) : Relativized.level.DefinableRel₃ (R t) := by unfold R; definability
+  have dr (t : V) : level.DefinableRel₃ (R t) := by unfold R; definability
   have tr (t : V) : Transition (R t) p := by
     intro i x hx
     by_cases h : i < n
@@ -785,10 +785,10 @@ lemma uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
         (e.2.resolve_right (fun k => k.1 h)).2⟩
     · exact ⟨0, ⟨hp.range_pos, Or.inr ⟨h, rfl⟩⟩, fun _ e => (e.2.resolve_left (fun k => h k.1)).2⟩
   let I := fun t i y => Block (R t) w p K 0 i (init t) y
-  have di : Relativized.level.DefinableRel₃ I := by unfold I Block BlockRun R; definability
+  have di : level.DefinableRel₃ I := by unfold I Block BlockRun R; definability
   have it (t : V) := one_block (tr t) hp hK
   let D := fun t i y => (i ≤ n ∧ I t i y) ∨ (¬ i ≤ n ∧ y = 0)
-  have dd : Relativized.level.DefinableRel₃ D := by unfold D; definability
+  have dd : level.DefinableRel₃ D := by unfold D; definability
   have ex (t i : V) : ∃! y, y < p ∧ D t i y := by
     by_cases hi : i ≤ n
     · simpa only [D, hi, true_and, not_true_eq_false, false_and, or_false] using
@@ -818,7 +818,7 @@ noncomputable def omitDigit (s j i : V) := if i = j then s - 1 else i
 omit [V↓[lang] ⊧* scheme] in
 lemma omit_defined (s : V) : Graph₂ (omitDigit s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have g : Relativized.level.DefinableRel₃ (fun y j i => (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
+  have g : level.DefinableRel₃ (fun y j i => (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
       definability
   have b : Graph₂ (fun (_ i : V) => s + i) := by definability
   obtain ⟨B, hB⟩ := b.1
@@ -832,7 +832,7 @@ lemma omit_defined (s : V) : Graph₂ (omitDigit s) := by
     by_cases h : v 2 = v 1 <;> simp [h, omitDigit]
 
 instance omit_bounded (s : V) : Bounded₂ (omitDigit s) := (omit_defined s).1
-instance omit_formula (s : V) : Relativized.level.DefinableFunction₂ (omitDigit s) :=
+instance omit_formula (s : V) : level.DefinableFunction₂ (omitDigit s) :=
     (omit_defined s).2
 
 variable {s i j l : V}
@@ -916,14 +916,14 @@ variable {k r : V} {g U S : V → V → V}
 
 structure LagrangeRun (F : WordField p) (w s k : V) (g U : V → V → V) : Prop where
   bound : Bounded₂ U
-  formula : Relativized.level.DefinableFunction₂ U
+  formula : level.DefinableFunction₂ U
   small : ∀ t i, U t i < p
   start : ∀ r x, U ⟪r, x⟫ 0 = g r x
   next : ∀ r x, ∀ i < s - 1, U ⟪r, x⟫ (i + 1) =
     lagStep F (r % s) (omitDigit s (r % s) i) (slot w p x k) (U ⟪r, x⟫ i)
 
 lemma lagrange_run (R : GridRoom p w K h s) (F : WordField p)
-    (k : V) [Bounded₂ g] [Relativized.level.DefinableFunction₂ g] (hg : ∀ r x, g r x < p) :
+    (k : V) [Bounded₂ g] [level.DefinableFunction₂ g] (hg : ∀ r x, g r x < p) :
     ∃ U, LagrangeRun F w s k g U := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let init := fun t => g (π₁ t) (π₂ t)
@@ -995,7 +995,7 @@ variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
 
 variable {k r : V} {g U S : V → V → V}
 
-variable {path : V → V} [Bounded₁ path] [Relativized.level.DefinableFunction₁ path]
+variable {path : V → V} [Bounded₁ path] [level.DefinableFunction₁ path]
 
 lemma LagrangeRun.degree (run : LagrangeRun F w s k g U)
     (R : GridRoom p w K h s) (cap : d + 2 * (s - 1) ≤ h)
@@ -1035,7 +1035,7 @@ variable {k r : V} {g U S : V → V → V}
 
 structure LagrangeSum (F : WordField p) (s : V) (U S : V → V → V) : Prop where
   bound : Bounded₂ S
-  formula : Relativized.level.DefinableFunction₂ S
+  formula : level.DefinableFunction₂ S
   small : ∀ t i, S t i < p
   start : ∀ j x, S ⟪j, x⟫ 0 = 0
   next : ∀ j x, ∀ i < s, S ⟪j, x⟫ (i + 1) =
@@ -1066,7 +1066,7 @@ namespace LagrangeSum
 variable (sum : LagrangeSum F s U S) (R : GridRoom p w K h s)
 include sum R
 
-lemma degree {path : V → V} [Bounded₁ path] [Relativized.level.DefinableFunction₁ path]
+lemma degree {path : V → V} [Bounded₁ path] [level.DefinableFunction₁ path]
     (terms : ∀ i < s, PolyRep F w K h d (fun t => U ⟪j * s + i, path t⟫ (s - 1))) :
     PolyRep F w K h d (fun t => S ⟪j, path t⟫ s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1149,7 +1149,7 @@ lemma grid_location_defined (s p : V) (k : ℕ) :
 instance grid_location_bounded (s p : V) (k : ℕ) : Bounded₁ (gridLocation s p k) :=
   (grid_location_defined s p k).1
 instance grid_location_formula (s p : V) (k : ℕ) :
-    Relativized.level.DefinableFunction₁ (gridLocation s p k) := (grid_location_defined s p k).2
+    level.DefinableFunction₁ (gridLocation s p k) := (grid_location_defined s p k).2
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma grid_stable {k : ℕ} (matchx : MatchesGrid w p s k i x)
@@ -1193,10 +1193,10 @@ noncomputable def tensorDegree (s : V) (k : ℕ) := (k : V) * (2 * (s - 1))
 structure Tensor (F : WordField p) (w K h s m : V) (msg : V → V) (k : ℕ)
     (g : V → V → V) : Prop where
   bound : Bounded₂ g
-  formula : Relativized.level.DefinableFunction₂ g
+  formula : level.DefinableFunction₂ g
   small : ∀ j x, g j x < p
   grid : ∀ j i x, i < s ^ k → MatchesGrid w p s k i x → g j x = msg (j * s ^ k + i)
-  degree : ∀ (path : V → V), Bounded₁ path → Relativized.level.DefinableFunction₁ path →
+  degree : ∀ (path : V → V), Bounded₁ path → level.DefinableFunction₁ path →
     ∀ y a b, (∀ t < p, F.OnCurve w m y t a b (path t)) →
     ∀ j, PolyRep F w K h (tensorDegree s k) (fun t => g j (path t))
 
@@ -1250,7 +1250,7 @@ variable {k r : V} {g U S : V → V → V}
 variable {msg : V → V}
 
 lemma tensor_exists (R : GridRoom p w K h s) (F : WordField p)
-    [Bounded₁ msg] [Relativized.level.DefinableFunction₁ msg] (small : ∀ i, msg i < p)
+    [Bounded₁ msg] [level.DefinableFunction₁ msg] (small : ∀ i, msg i < p)
     (k : ℕ) (km : (k : V) ≤ m) (cap : tensorDegree s k ≤ h) :
     ∃ G, Tensor F w K h s m msg k G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1274,11 +1274,11 @@ lemma tensor_exists (R : GridRoom p w K h s) (F : WordField p)
     exact tensor_step R T lt cap
 
 lemma curve_path (F : WordField p) (hp : Exponential w p) (hP : Exponential (w * m) P)
-    (y a b : V) : ∃ path : V → V, Bounded₁ path ∧ Relativized.level.DefinableFunction₁ path ∧
+    (y a b : V) : ∃ path : V → V, Bounded₁ path ∧ level.DefinableFunction₁ path ∧
       (∀ t, path t < P) ∧ ∀ t < p, F.OnCurve w m y t a b (path t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let D := fun t (_ : V) z => (t < p ∧ F.OnCurve w m y t a b z) ∨ (¬ t < p ∧ z = 0)
-  have dd : Relativized.level.DefinableRel₃ D := by unfold D; definability
+  have dd : level.DefinableRel₃ D := by unfold D; definability
   have ex (t i : V) : ∃! z, z < P ∧ D t i z := by
     by_cases h : t < p
     · simpa only [D, h, true_and, not_true_eq_false, false_and, or_false] using
@@ -1306,15 +1306,15 @@ variable {p b B : V} {Y : V → V → Prop}
 def MsgAt (Y : V → V → Prop) (b B i : V) : Prop :=
   i / b ≤ b ∧ ∃ y < B, Y y (i / b) ∧ digit (i % b) y = 1
 
-instance msg_at_defined (b B : V) [Relativized.level.DefinableRel Y] :
-    Relativized.level.DefinablePred (MsgAt Y b B) := by
+instance msg_at_defined (b B : V) [level.DefinableRel Y] :
+    level.DefinablePred (MsgAt Y b B) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold MsgAt
   definability
 
-lemma grid_message (F : WordField p) [Relativized.level.DefinableRel Y]
+lemma grid_message (F : WordField p) [level.DefinableRel Y]
     (table : WordTable Y B b) :
-    ∃ msg : V → V, Bounded₁ msg ∧ Relativized.level.DefinableFunction₁ msg ∧ (∀ i, msg i < p) ∧
+    ∃ msg : V → V, Bounded₁ msg ∧ level.DefinableFunction₁ msg ∧ (∀ i, msg i < p) ∧
       ∀ i ≤ b, ∀ l < b, ∀ y, Y y i → (msg (i * b + l) = 1 ↔ digit l y = 1) := by
   have d := bit_defined (MsgAt Y b B)
   refine ⟨fun i => (truthBit (MsgAt Y b B i) : V), d.1, d.2, ?_, ?_⟩
@@ -1381,4 +1381,4 @@ lemma DecoderScale.interpolation (S : DecoderScale X C d s w p K) (F : WordField
 
 end Interpolation
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

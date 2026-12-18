@@ -9,7 +9,7 @@ import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
 Fixed-point averaging, supply, comparison and reveal estimates for relativized counting.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -32,7 +32,7 @@ def ClearLow (n N j y z : V) : Prop :=
 
 lemma clear_exists (hn : Exponential n N) (j y : V) : ∃! z, ClearLow n N j y z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun i => j ≤ i ∧ digit i y = 1) := by definability
+  have d : level.DefinablePred (fun i => j ≤ i ∧ digit i y = 1) := by definability
   exact bit_comprehension (P := fun i => j ≤ i ∧ digit i y = 1) hn
 
 noncomputable def clearLow (hn : Exponential n N) (j y : V) :=
@@ -43,7 +43,7 @@ lemma clear_spec (hn : Exponential n N) (j y : V) : ClearLow n N j y (clearLow h
 
 lemma clear_defined (hn : Exponential n N) : Graph₂ (clearLow hn) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinableRel₃ (fun z j y => ClearLow n N j y z) := by
+  have d : level.DefinableRel₃ (fun z j y => ClearLow n N j y z) := by
     unfold ClearLow
     definability
   exact ⟨⟨&N,fun v => (clear_spec hn (v 0) (v 1)).1.le⟩,
@@ -310,7 +310,7 @@ lemma additive_counting (C d : ℕ) (hc : 1 ≤ C)
     (length : n ≤ (C : V) * log X) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → Prop, Relativized.level.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
+      ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
   section_six_from_bounds C d hc large length (local_bounds _ _ _) (local_bounds _ _ _)
 
 end AdditiveCounting
@@ -324,7 +324,7 @@ lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
     (length : n ≤ (C : V) * log X) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → Prop, Relativized.level.DefinablePred A →
+      ∀ A : V → Prop, level.DefinablePred A →
         ∃ r, Estimates A n N D ((log X)^d) r ∧ SuffixOnly n N r := by
   obtain ⟨N,D,hn,le,pos,cap,mk⟩ := additive_counting C d hc large length
   use N,D,hn,le,pos,cap
@@ -333,8 +333,8 @@ lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
   exact tree.canonical hn
 
 omit [V↓[lang] ⊧* scheme] in
-lemma packed_predicate (dA : Relativized.level.DefinableRel A) (N : V) :
-    Relativized.level.DefinablePred (fun z => A (z/N) (z%N)) := by
+lemma packed_predicate (dA : level.DefinableRel A) (N : V) :
+    level.DefinablePred (fun z => A (z/N) (z%N)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
@@ -343,7 +343,7 @@ lemma uniform_counting (C d : ℕ) (hc : 1 ≤ C)
     (length : n + k ≤ (C : V) * log X) :
     ∃ N K D, Exponential n N ∧ Exponential k K ∧ N*K ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → V → Prop, Relativized.level.DefinableRel A →
+      ∀ A : V → V → Prop, level.DefinableRel A →
         ∃ u, FamilyTree A n N K D ((log X)^d) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨M,D,hm,le,pos,cap,mk⟩ := suffix_counting C d hc large length
@@ -368,7 +368,7 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 lemma count_initial_segment (l : Brief k) (ha : a ≤ k) :
     CountOf k (fun t => t < a) a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun t => t < a) := by definability
+  have d : level.DefinablePred (fun t => t < a) := by definability
   have whole := l.choose_count (fun t => t < a)
   have length : a+(k-a) = k := by rw [add_comm,sub_add_self_of_le ha]
   have first : CountOf a (fun t => t < a) (a*1) := (sum_constant a 1).congr
@@ -644,16 +644,16 @@ def StableControls (n N : V) (M : V → V → Prop) : Prop :=
 def ChangePrefix (n N : V) (M : V → V → Prop) (j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ ((digit i y = 1) ↔ ¬ (i < j ∧ M i y))
 
-lemma prefix_map (hn : Exponential n N) (dM : Relativized.level.DefinableRel M) :
+lemma prefix_map (hn : Exponential n N) (dM : level.DefinableRel M) :
     ∃ T : V → V → V, Graph₂ T ∧ ∀ j y, ChangePrefix n N M j y (T j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ex (j y : V) : ∃! z, ChangePrefix n N M j y z := by
-    have d : Relativized.level.DefinablePred (fun i => (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) := by
+    have d : level.DefinablePred (fun i => (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) := by
       definability
     exact bit_comprehension (P := fun i => (digit i y = 1) ↔ ¬ (i < j ∧ M i y)) hn
   let T := fun j y => Classical.choose! (ex j y)
   have spec (j y z : V) : z = T j y ↔ ChangePrefix n N M j y z := Classical.choose!_eq_iff_right _
-  have dg : Relativized.level.DefinableRel₃ (fun z j y => ChangePrefix n N M j y z) := by
+  have dg : level.DefinableRel₃ (fun z j y => ChangePrefix n N M j y z) := by
     unfold ChangePrefix
     definability
   exact ⟨T,⟨⟨&N,fun v => ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
@@ -669,7 +669,7 @@ lemma one_flip (hn : Exponential n N) (hj : j < n) :
     ∃ a < N, ∀ y < N, DiffersOnly n j y (xorWord n N y a) ∧
       (digit j (xorWord n N y a) = 1 ↔ digit j y ≠ 1) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Relativized.level.DefinablePred (fun i => i = j) := by definability
+  have d : level.DefinablePred (fun i => i = j) := by definability
   obtain ⟨a,⟨ha,bits⟩,_⟩ := bit_comprehension (P := fun i => i=j) hn
   refine ⟨a,ha,fun y hy => ⟨fun i hi ne =>
     (xor_unchanged hn hy hi (mt (bits i hi).mp ne)).symm,?_⟩⟩
@@ -790,7 +790,7 @@ lemma Estimates.equivalent {P : V → Prop} (h : Estimates A n N D W r)
     (k.monotone h hn (fun i hi => (e i hi).mpr) le_rfl hn.range_pos).not_gt
 
 def HasFamilies (n N D W : V) : Prop :=
-  ∀ P : V → V → Prop, Relativized.level.DefinableRel P → ∃ u, FamilyTree P n N N D W u
+  ∀ P : V → V → Prop, level.DefinableRel P → ∃ u, FamilyTree P n N N D W u
 
 end ShearComparison
 
@@ -803,7 +803,7 @@ variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
 
 omit [V↓[lang] ⊧* scheme] in
 lemma HasFamilies.indicator (fam : HasFamilies n N D W) (hn : Exponential n N)
-    (dA : Relativized.level.DefinablePred A) : ∃ r, Estimates A n N D W r ∧ SuffixOnly n N r := by
+    (dA : level.DefinablePred A) : ∃ r, Estimates A n N D W r ∧ SuffixOnly n N r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨u,h⟩ := fam (fun _ y => A y) (by definability)
   exact ⟨_,h.2 0 hn.range_pos⟩
@@ -943,9 +943,9 @@ variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V →
 omit [V↓[lang] ⊧* scheme] in
 lemma full_initial_count (ha : a ≤ N) : CountOf N (fun i => i < a) a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dg : Relativized.level.DefinableRel (fun z i => (i ≤ a ∧ z = i) ∨ (a < i ∧ z = a)) := by
+  have dg : level.DefinableRel (fun z i => (i ≤ a ∧ z = i) ∨ (a < i ∧ z = a)) := by
     definability
-  have d : Relativized.level.DefinableFunction₁ (fun i => min i a) := by
+  have d : level.DefinableFunction₁ (fun i => min i a) := by
     apply dg.of_iff
     intro w
     rcases le_or_gt (w 1) a with l | l
@@ -1156,7 +1156,7 @@ def InWord (l b x : V) : Prop := ∃ i < l, x = axis (2*l) b i
 def ShiftControl (l b c d x y : V) : Prop :=
   ∃ i < l, x = axis (2*l) b i ∧ i+d < l ∧ digit (axis (2*l) c (i+d)) y = 1
 
-instance shift_defined (l b c d : V) : Relativized.level.DefinableRel (ShiftControl l b c d) := by
+instance shift_defined (l b c d : V) : level.DefinableRel (ShiftControl l b c d) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ShiftControl axis
   definability
@@ -1384,4 +1384,4 @@ lemma CancelAxis.orthogonal (h : CancelAxis n N f g f' g') (hn : Exponential n N
 
 end ShiftCancellation
 
-end FFL.FirstOrder.Arithmetic.BoundedPrimes.Relativized.Proof
+end FFL.FirstOrder.Arithmetic.Relativized

@@ -45,14 +45,14 @@ lemma MeanTree.transfer (hn : Exponential n N)
     (lo : n * K * E ≤ c * B) (hi : n * K * e ≤ c * D) (base : ∀ x < N, D * f x ≤ B * g x) :
     K*D*P n 0 ≤ K*B*Q n 0 + 2*c*B*D := by
   have t := (left.scale D).compare (right.scale B) hn
-    (a := 0) (fun x hx => (base x hx).trans_eq (add_zero _).symm) le_rfl _ hn.range_pos
+    (a := 0) (fun x hx ↦ (base x hx).trans_eq (add_zero _).symm) le_rfl _ hn.range_pos
   rw [zero_add] at t
   have u : K*(D*P n 0) ≤ K*(B*Q n 0+n*(D*E+B*e)) := Arithmetic.mul_le_mul_left t
   rw [← mul_assoc,mul_add,← mul_assoc] at u
   exact u.trans (add_le_add_right (scaled_loss lo hi) _)
 
 lemma MeanTree.to_estimate (hn : Exponential n N)
-    (left : MeanTree n N E (fun x => B * truthBit (A x)) P)
+    (left : MeanTree n N E (fun x ↦ B * truthBit (A x)) P)
     (right : Estimates C n N D W Q) (lo : n * K * E ≤ B) (hi : n * K ≤ W)
     (pos : 0 < W) (inc : ∀ x < N, A x → C x) :
     K*D*P n 0 ≤ B*(K*Q n 0 + 2*D) := by
@@ -74,8 +74,8 @@ lemma FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
     (dx : level.DefinableRel X) (dy : level.DefinableRel Y)
     (lo : n * K ≤ W) (hi : n * K ≤ ρ) (pw : 0 < W) (pr : 0 < ρ)
     (inc : ∀ i < c, ∀ x < N, X i x → Y i x) :
-    K*σ*total c (fun i => G i n 0) ≤
-      K*D*total c (fun i => G' i n 0) + 2*c*D*σ := by
+    K*σ*total c (fun i ↦ G i n 0) ≤
+      K*D*total c (fun i ↦ G' i n 0) + 2*c*D*σ := by
   have u : n*K*(c*D) ≤ c*(W*D) := by
     rw [mul_left_comm]
     exact Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_right lo)
@@ -84,11 +84,11 @@ lemma FamilyTree.transfer (hn : Exponential n N) (lc : Brief c)
     exact Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_right hi)
   have e := (left.aggregate lc dx).transfer hn (right.aggregate lc dy) u v (by
     intro x hx
-    have h : tally c (fun i => X i x) ≤ tally c (fun i => Y i x) := by
+    have h : tally c (fun i ↦ X i x) ≤ tally c (fun i ↦ Y i x) := by
       have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-      have : level.DefinablePred (fun i => X i x) := by definability
-      have : level.DefinablePred (fun i => Y i x) := by definability
-      apply (lc.tot (bit_defined (fun i => X i x))).mono (lc.tot (bit_defined (fun i => Y i x)))
+      have : level.DefinablePred (fun i ↦ X i x) := by definability
+      have : level.DefinablePred (fun i ↦ Y i x) := by definability
+      apply (lc.tot (bit_defined (fun i ↦ X i x))).mono (lc.tot (bit_defined (fun i ↦ Y i x)))
       intro i h
       by_cases a : X i x
       · simp [truthBit,a,inc i h x hx a]
@@ -138,14 +138,14 @@ lemma common_intersection (hn : Exponential n N) (lc : Brief c)
     (left : Estimates A n N D W P) (right : Estimates C n N D W Q)
     (images : FamilyTree X n N c D W G)
     {R S : V → V → V}
-    (l₀ : MeanTree n N E (fun y => B * truthBit (A y)) R)
-    (r₀ : MeanTree n N E (fun y => B * truthBit (C y)) S)
+    (l₀ : MeanTree n N E (fun y ↦ B * truthBit (A y)) R)
+    (r₀ : MeanTree n N E (fun y ↦ B * truthBit (C y)) S)
     (g₀ : FamilyTree Y n N c σ ρ G')
-    (mix : K * B ^ 2 * total c (fun i => G' i n 0) ≤
+    (mix : K * B ^ 2 * total c (fun i ↦ G' i n 0) ≤
       σ * c * (K * R n 0 * S n 0 + H * B ^ 2)) :
-    K*D*total c (fun i => G i n 0) ≤ c*(K*P n 0*Q n 0+(H+10)*D^2) := by
-  have a := l₀.to_estimate hn left base lo pw (fun _ _ => id)
-  have b := r₀.to_estimate hn right base lo pw (fun _ _ => id)
+    K*D*total c (fun i ↦ G i n 0) ≤ c*(K*P n 0*Q n 0+(H+10)*D^2) := by
+  have a := l₀.to_estimate hn left base lo pw (fun _ _ ↦ id)
+  have b := r₀.to_estimate hn right base lo pw (fun _ _ ↦ id)
   have u := rate_product pk (left.range _ le_rfl _ hn.range_pos)
     (right.range _ le_rfl _ hn.range_pos) a b
   exact rate_change pB pσ u (images.transfer hn lc g₀ dx dy lo hi pw pr inc) mix
@@ -158,8 +158,8 @@ def PairMix (n N K H q R : V) (Z : V → V → V → V) : Prop :=
   ∀ i < q, ∀ j < q, i ≠ j → ∀ D W, 0 < W → n*K ≤ W →
     ∀ A C : V → Prop, level.DefinablePred A → level.DefinablePred C →
     ∀ P Q G, Estimates A n N D W P → Estimates C n N D W Q →
-    FamilyTree (fun a y => A (Z i a y) ∧ C (Z j a y)) n N R D W G →
-      K*D*total R (fun a => G a n 0) ≤ R*(K*P n 0*Q n 0+H*D^2)
+    FamilyTree (fun a y ↦ A (Z i a y) ∧ C (Z j a y)) n N R D W G →
+      K*D*total R (fun a ↦ G a n 0) ≤ R*(K*P n 0*Q n 0+H*D^2)
 
 noncomputable def sectionWalk (F : WordField b) (Y : V → V → V → V) (L i a y : V) :=
   Y (F.walkWord i a) L y
@@ -182,7 +182,7 @@ lemma precision_floor (hn : 1 ≤ n) (K : V) : n*K ≤ walkPrecision n K := by
 
 omit [V↓[lang] ⊧* scheme] in
 lemma walk_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A) (L : V) :
-    level.DefinableRel (fun z y => A (Z₀ z L y)) := by
+    level.DefinableRel (fun z y ↦ A (Z₀ z L y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.bound
   have := dg.graph
@@ -191,7 +191,7 @@ lemma walk_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A) (L : V) :
 omit [V↓[lang] ⊧* scheme] in
 lemma pair_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A)
     (dC : level.DefinablePred C) (i j : V) :
-    level.DefinableRel (fun a y => A (Z₀ i a y) ∧ C (Z₀ j a y)) := by
+    level.DefinableRel (fun a y ↦ A (Z₀ i a y) ∧ C (Z₀ j a y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.bound
   have := dg.graph
@@ -208,22 +208,22 @@ lemma shared_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   obtain ⟨T,d,e,σ,ρ,sh,hd,he,hσ,hρ,_,_,_,_,ae,hr,go⟩ :=
     intersection_mixing hn hl power hk lb one
   obtain ⟨Y,paths⟩ := prescribed_walks hn sh hb
-  refine ⟨T,Y,sh,paths,?_⟩
+  use T, Y, sh, paths
   intro i hi j hj ne D W pw lw A C dA dC P Q G left right pairs
   have pair := F.uniform_walk_words hq hi hj ne
   obtain ⟨r,s,g,rt,st,gt,mix⟩ := go _ _ _ _ A C
-    (fun z y => A (Y z (256*J) y)) (fun z y => C (Y z (256*J) y)) pair
+    (fun z y ↦ A (Y z (256*J) y)) (fun z y ↦ C (Y z (256*J) y)) pair
     (paths.test sh hb lb dA) (paths.test sh hb lb dC)
-    (fun _ hy => paths.count_zero _ _ hy) (fun _ hy => paths.count_zero _ _ hy)
+    (fun _ hy ↦ paths.count_zero _ _ hy) (fun _ hy ↦ paths.count_zero _ _ hy)
     (walk_predicate paths.graph dA _) (walk_predicate paths.graph dC _)
-    (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   simp only [mul_one] at gt mix
   have low := (precision_floor ((one_lt_two.le.trans hl).trans (double_le l)) K).trans ae
   have base : 2*l*K*(b*d) ≤ e*d*b :=
     (show 2*l*K*(b*d) ≤ e*(b*d) from Arithmetic.mul_le_mul_right low).trans_eq (by ac_rfl)
   have hX := pair_predicate (section_walk_defined F paths.graph (256*J)) dA dC i j
   exact common_intersection hn (lb.mul lb) (mul_pos (mul_pos he hd) hb.range_pos) hσ pw hρ
-    power.range_pos base lw hr hX hX (fun _ _ _ _ => id) left right pairs rt st gt mix
+    power.range_pos base lw hr hX hX (fun _ _ _ _ ↦ id) left right pairs rt st gt mix
 
 end SharedMixing
 
@@ -231,8 +231,8 @@ section ComplementTree
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma apart_complement (eq : x + u = y + v) (h : ¬ Apart d x y) : ¬ Apart d u v := by
-  have g : x ≤ y+d := le_of_not_gt fun bad => h (.inl bad)
-  have f : y ≤ x+d := le_of_not_gt fun bad => h (.inr bad)
+  have g : x ≤ y+d := le_of_not_gt fun bad ↦ h (.inl bad)
+  have f : y ≤ x+d := le_of_not_gt fun bad ↦ h (.inr bad)
   have l : u ≤ v+d := le_of_balance f (by
     calc
       _ = x+u+d := by ac_rfl
@@ -241,21 +241,21 @@ lemma apart_complement (eq : x + u = y + v) (h : ¬ Apart d x y) : ¬ Apart d u 
     calc
       _ = y+v+d := by ac_rfl
       _ = _ := by rw [← eq]; ac_rfl)
-  exact fun bad => bad.elim l.not_gt r.not_gt
+  exact fun bad ↦ bad.elim l.not_gt r.not_gt
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Estimates.relabel (h : Estimates A n N D W P)
     (eq : ∀ y < N, A y ↔ C y) : Estimates C n N D W P :=
-  ⟨h.bounded,h.formula,h.range,fun y hy => by rw [h.leaves _ hy,eq y hy],h.step⟩
+  ⟨h.bounded,h.formula,h.range,fun y hy ↦ by rw [h.leaves _ hy,eq y hy],h.step⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Estimates.complement (h : Estimates A n N D W P) :
-    Estimates (fun y => ¬ A y) n N D W (fun j y => D-P j y) := by
+    Estimates (fun y ↦ ¬ A y) n N D W (fun j y ↦ D-P j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
   have := h.formula
-  have g : Graph₂ (fun j y => D-P j y) := by definability
-  refine ⟨g.bound,g.graph,fun _ _ _ _ => sub_le_self _ _,?_,?_⟩
+  have g : Graph₂ (fun j y ↦ D-P j y) := by definability
+  refine ⟨g.bound,g.graph,fun _ _ _ _ ↦ sub_le_self _ _,?_,?_⟩
   · intro y hy
     by_cases a : A y <;> simp [h.leaves _ hy,truthBit,a]
   intro j hj y hy a ha b hb u v
@@ -267,25 +267,25 @@ lemma Estimates.complement (h : Estimates A n N D W P) :
     e j hj.le a ha,e j hj.le b hb]
 
 omit [V↓[lang] ⊧* scheme] in
-lemma full_tree (n N D W : V) : Estimates (fun _ => True) n N D W (fun _ _ => D) := by
+lemma full_tree (n N D W : V) : Estimates (fun _ ↦ True) n N D W (fun _ _ ↦ D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have g : Graph₂ (fun (_ _ : V) => D) := by definability
-  refine ⟨g.bound,g.graph,fun _ _ _ _ => le_rfl,by simp [truthBit],?_⟩
+  have g : Graph₂ (fun (_ _ : V) ↦ D) := by definability
+  refine ⟨g.bound,g.graph,fun _ _ _ _ ↦ le_rfl,by simp [truthBit],?_⟩
   intro j _ y _ a _ b _ _ _
   rw [two_mul (W*D)]
-  exact fun bad => bad.elim le_self_add.not_gt le_self_add.not_gt
+  exact fun bad ↦ bad.elim le_self_add.not_gt le_self_add.not_gt
 
 omit [V↓[lang] ⊧* scheme] in
 lemma FamilyTree.complement (h : FamilyTree X n N c D W G)
     (eq : ∀ i < c, ∀ y < N, (¬X i y) ↔ Y i y) :
-    FamilyTree Y n N c D W (fun i j y => D-G i j y) := by
+    FamilyTree Y n N c D W (fun i j y ↦ D-G i j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := h.1.bound
-  have := h.1.graph
+  have := h.left.bound
+  have := h.left.graph
   refine ⟨by definability,?_⟩
   intro i hi
-  exact ⟨(h.2 i hi).1.complement.relabel (eq i hi),
-    fun j hj y hy z hz e => congrArg (D-·) ((h.2 i hi).2 j hj y hy z hz e)⟩
+  exact ⟨(h.right i hi).left.complement.relabel (eq i hi),
+    fun j hj y hy z hz e ↦ congrArg (D-·) ((h.right i hi).right j hj y hy z hz e)⟩
 
 end ComplementTree
 
@@ -293,11 +293,11 @@ section Marginal
 
 lemma complement_sum (lc : Brief c) (df : Graph₁ f)
     (bound : ∀ i < c, f i ≤ D) :
-    total c f + total c (fun i => D-f i) = c*D := by
+    total c f + total c (fun i ↦ D-f i) = c*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.bound
   have := df.graph
-  have dg : Graph₁ (fun i => D-f i) := by definability
+  have dg : Graph₁ (fun i ↦ D-f i) := by definability
   apply ((lc.tot df).add (lc.tot dg)).unique
   apply (sum_constant c D).congr
   intro i hi
@@ -318,23 +318,23 @@ lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N)
     (lc : Brief c) (many : 2 ≤ q) (hi : i < q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W)
     (dA : level.DefinablePred A) (left : Estimates A n N D W P)
-    (images : FamilyTree (fun a y => A (Z₀ i a y)) n N c D W G) :
-    K*c*P n 0 ≤ K*total c (fun a => G a n 0) + c*H*D := by
+    (images : FamilyTree (fun a y ↦ A (Z₀ i a y)) n N c D W G) :
+    K*c*P n 0 ≤ K*total c (fun a ↦ G a n 0) + c*H*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have other : ∃ j < q, i ≠ j := by
     by_cases e : i = 0
     · exact ⟨1,one_lt_two.trans_le many,by rw [e]; exact zero_ne_one⟩
     · exact ⟨0,zero_lt_two.trans_le many,e⟩
   obtain ⟨j,hj,ne⟩ := other
-  have notA : level.DefinablePred (fun y => ¬A y) := by definability
-  have all : level.DefinablePred (fun _ : V => True) := by definability
+  have notA : level.DefinablePred (fun y ↦ ¬A y) := by definability
+  have all : level.DefinablePred (fun _ : V ↦ True) := by definability
   have comp := images.complement
-    (Y := fun a y => (¬ A (Z₀ i a y)) ∧ (fun _ : V => True) (Z₀ j a y))
-    (fun _ _ _ _ => ⟨fun e => ⟨e,trivial⟩,fun e => e.1⟩)
+    (Y := fun a y ↦ (¬ A (Z₀ i a y)) ∧ (fun _ : V ↦ True) (Z₀ j a y))
+    (fun _ _ _ _ ↦ ⟨fun e ↦ ⟨e,trivial⟩,fun e ↦ e.left⟩)
   have m := mix i hi j hj ne D W pw prec _ _ notA all _ _ _
     left.complement (full_tree n N D W) comp
-  have eq := complement_sum lc (family_column images.1 n 0)
-    (D := D) (fun a ha => (images.2 a ha).1.range n le_rfl 0 hn.range_pos)
+  have eq := complement_sum lc (family_column images.left n 0)
+    (D := D) (fun a ha ↦ (images.right a ha).left.range n le_rfl 0 hn.range_pos)
   exact complement_rate pD (left.range n le_rfl 0 hn.range_pos) eq m
 
 end Marginal
@@ -359,10 +359,10 @@ lemma Brief.bonferroni (lq : Brief q) (dA : level.DefinablePred A)
   · obtain ⟨j,hj,h⟩ := hit
     have d := double_hit_defined q dA
     have df := bit_defined (DoubleHit q A)
-    let f := fun j i => (truthBit (DoubleHit q A (i+q*j)) : V)
-    have dP : level.DefinableRel (fun j i => DoubleHit q A (i+q*j)) := by definability
+    let f := fun j i ↦ (truthBit (DoubleHit q A (i+q*j)) : V)
+    have dP : level.DefinableRel (fun j i ↦ DoubleHit q A (i+q*j)) := by definability
     have dm : Graph₂ f := bit_matrix _
-    have e := lq.unpack lq df dm (fun _ _ _ _ => rfl)
+    have e := lq.unpack lq df dm (fun _ _ _ _ ↦ rfl)
     have g : total q (f j) ≤ tally (q*q) (DoubleHit q A) := by
       unfold tally
       rw [e]
@@ -379,7 +379,7 @@ lemma Brief.bonferroni (lq : Brief q) (dA : level.DefinablePred A)
         · simp [truthBit,a]
     rw [show (truthBit B : V) = 1 by simp [truthBit,into j hj h]]
     exact t.trans (add_le_add_right g _)
-  · have miss : ∀ i < q, ¬ A i := fun i hi h => hit ⟨i,hi,h⟩
+  · have miss : ∀ i < q, ¬ A i := fun i hi h ↦ hit ⟨i,hi,h⟩
     have e : tally q A = 0 := (count_none miss).total_eq
     rw [e]
     exact Arithmetic.zero_le _
@@ -395,18 +395,18 @@ lemma root_precision (pw : 0 < W) (prec : n * K ≤ W)
 lemma root_union (hn : Exponential n N) (lq : Brief q) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : level.DefinableRel X) (into : ∀ i < q, ∀ y < N, X i y → A y)
     (cover : Estimates A n N D W P) (hits : FamilyTree X n N q D W G)
-    (pairs : FamilyTree (fun p y => DoubleHit q (fun i => X i y) p) n N (q * q) D W G') :
-    K*total q (fun i => G i n 0) ≤
-      K*(P n 0+total (q*q) (fun p => G' p n 0))+(q+(1+q*q))*D := by
+    (pairs : FamilyTree (fun p y ↦ DoubleHit q (fun i ↦ X i y) p) n N (q * q) D W G') :
+    K*total q (fun i ↦ G i n 0) ≤
+      K*(P n 0+total (q*q) (fun p ↦ G' p n 0))+(q+(1+q*q))*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : level.DefinableRel (fun p y => DoubleHit q (fun i => X i y) p) := by
+  have dp : level.DefinableRel (fun p y ↦ DoubleHit q (fun i ↦ X i y) p) := by
     unfold DoubleHit
     definability
   have rhs := cover.mean_tree.add (pairs.aggregate (lq.mul lq) dp)
   have e := (hits.aggregate lq dx).compare rhs hn (a := 0) (by
     intro y hy
-    have dA : level.DefinablePred (fun i => X i y) := by definability
-    have base := lq.bonferroni dA (A y) (fun i hi => into i hi y hy)
+    have dA : level.DefinablePred (fun i ↦ X i y) := by definability
+    have base := lq.bonferroni dA (A y) (fun i hi ↦ into i hi y hy)
     rw [add_zero,← mul_add]
     exact Arithmetic.mul_le_mul_left base) le_rfl _ hn.range_pos
   rw [zero_add,← mul_add] at e
@@ -426,11 +426,11 @@ omit [V↓[lang] ⊧* scheme] in
 lemma TestSupply.rectangle (fam : TestSupply n N (c * q) D W)
     (dr : level.DefinableRel₃ R) : ∃ G, RectangleTrees R n N q c D W G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel (fun t y => R (t/c) (t%c) y) := by definability
+  have d : level.DefinableRel (fun t y ↦ R (t/c) (t%c) y) := by definability
   obtain ⟨G,g⟩ := fam _ d
-  refine ⟨G,g.1,?_⟩
+  use G, g.left
   intro i hi a ha
-  have e := g.2 _ (pack_lt ha hi)
+  have e := g.right _ (pack_lt ha hi)
   simpa only [low_pack ha,high_pack ha] using e
 
 noncomputable def tableRoot (G : V → V → V → V) (n c i a : V) := G (a+c*i) n 0
@@ -441,7 +441,7 @@ variable (h : RectangleTrees R n N q c D W G)
 include h
 
 omit [V↓[lang] ⊧* scheme] in
-lemma row (hi : i < q) : FamilyTree (R i) n N c D W (fun a => G (a+c*i)) := by
+lemma row (hi : i < q) : FamilyTree (R i) n N c D W (fun a ↦ G (a+c*i)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.bound
   have := h.graph.graph
@@ -449,11 +449,11 @@ lemma row (hi : i < q) : FamilyTree (R i) n N c D W (fun a => G (a+c*i)) := by
 
 omit [V↓[lang] ⊧* scheme] in
 lemma column (ha : a < c) :
-    FamilyTree (fun i => R i a) n N q D W (fun i => G (a+c*i)) := by
+    FamilyTree (fun i ↦ R i a) n N q D W (fun i ↦ G (a+c*i)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.bound
   have := h.graph.graph
-  exact ⟨by definability,fun i hi => h.tree i hi a ha⟩
+  exact ⟨by definability,fun i hi ↦ h.tree i hi a ha⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma roots : Graph₂ (tableRoot G n c) := by
@@ -469,7 +469,7 @@ def MovedEvent (X : V → V → Prop) (Z : V → V → V → V) (i a y : V) : Pr
   X i (Z i a y)
 
 def Collide (X : V → V → Prop) (Z : V → V → V → V) (q p a y : V) : Prop :=
-  DoubleHit q (fun i => MovedEvent X Z i a y) p
+  DoubleHit q (fun i ↦ MovedEvent X Z i a y) p
 
 omit [V↓[lang] ⊧* scheme] in
 lemma moved_event_defined (dx : level.DefinableRel X) (dz : Graph₃ Z₀) :
@@ -511,7 +511,7 @@ lemma ImageBound.moved (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponenti
     (hi : i < q) (ha : a < c) :
     K*tableRoot G n c i a ≤ K*t+2*D := by
   obtain ⟨_,_,tree,lt,inc⟩ := bound a ha
-  have e := (hits.tree i hi a ha).1.monotone tree hn (inc i hi) le_rfl hn.range_pos
+  have e := (hits.tree i hi a ha).left.monotone tree hn (inc i hi) le_rfl hn.range_pos
   rw [← two_mul] at e
   exact (root_precision pw prec e).trans (add_le_add_left (Arithmetic.mul_le_mul_left lt) _)
 
@@ -523,9 +523,9 @@ lemma ImageBound.section_bound (bound : ImageBound X Z₀ n N D W q c t)
     K*G' i n 0 ≤ K*t+(H+2)*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : level.DefinablePred (X i) := by definability
-  have r := mix.marginal hn lc many hi pD pw prec d (rows.2 i hi).1 (hits.row hi)
+  have r := mix.marginal hn lc many hi pD pw prec d (rows.right i hi).left (hits.row hi)
   have v := lc.scale_bound (matrix_row hits.roots i)
-    (fun a ha => bound.moved hn pw prec hits hi ha)
+    (fun a ha ↦ bound.moved hn pw prec hits hi ha)
   apply (mul_le_mul_iff_right₀ pc).mp
   have e := r.trans (add_le_add_left v _)
   exact le_of_balance e (by grind only)
@@ -549,7 +549,7 @@ section CollisionBound
 
 omit [V↓[lang] ⊧* scheme] in
 lemma empty_tree (n N D W : V) :
-    Estimates (fun _ => False) n N D W (fun _ _ => 0) := by
+    Estimates (fun _ ↦ False) n N D W (fun _ _ ↦ 0) := by
   have e := (full_tree n N D W).complement
   simpa only [not_true,Arithmetic.sub_self] using e
 
@@ -572,24 +572,24 @@ lemma PairMix.collision (mix : PairMix n N K H q c Z₀)
   by_cases e : i%q = i/q
   · apply lc.scale_bound (matrix_row pairs.roots i)
     intro a ha
-    have u := (pairs.tree i hi a ha).1.miss hn pw prec (by
+    have u := (pairs.tree i hi a ha).left.miss hn pw prec (by
       intro y _ h
-      exact h.1 e)
+      exact h.left e)
     have v : D*(K*G' (a+c*i) n 0) ≤ D*(2*D) := Arithmetic.mul_le_mul_left u
     change K*D*G' (a+c*i) n 0 ≤ _
     rw [mul_comm K D,mul_assoc]
     exact v.trans (le_self_add.trans_eq
       (show D*(2*D)+(K*t^2+(3*H+4)*D^2) = K*t^2+(3*H+6)*D^2 by grind only))
-  have grp : FamilyTree (fun a y => X (i%q) (Z₀ (i%q) a y) ∧ X (i/q) (Z₀ (i/q) a y))
-      n N c D W (fun a => G' (a+c*i)) := by
-    refine ⟨(pairs.row hi).1,?_⟩
+  have grp : FamilyTree (fun a y ↦ X (i%q) (Z₀ (i%q) a y) ∧ X (i/q) (Z₀ (i/q) a y))
+      n N c D W (fun a ↦ G' (a+c*i)) := by
+    refine ⟨(pairs.row hi).left,?_⟩
     intro a ha
     obtain ⟨g,h⟩ := pairs.tree i hi a ha
-    exact ⟨g.relabel (fun _ _ => ⟨fun v => v.2,fun v => ⟨e,v⟩⟩),h⟩
+    exact ⟨g.relabel (fun _ _ ↦ ⟨fun v ↦ v.right,fun v ↦ ⟨e,v⟩⟩),h⟩
   have dl : level.DefinablePred (X (i%q)) := by definability
   have dr : level.DefinablePred (X (i/q)) := by definability
-  have left := (rows.2 _ lo).1
-  have right := (rows.2 _ up).1
+  have left := (rows.right _ lo).left
+  have right := (rows.right _ up).left
   have raw := mix _ lo _ up e D W pw prec _ _ dl dr _ _ _ left right grp
   have bound := section_product (left.range _ le_rfl _ hn.range_pos)
     (right.range _ le_rfl _ hn.range_pos) (small _ lo) (small _ up)
@@ -605,22 +605,22 @@ lemma PairMix.all_marginals (mix : PairMix n N K H q c Z₀)
     (hn : Exponential n N) (lq : Brief q) (lc : Brief c) (many : 2 ≤ q)
     (pD : 0 < D) (pw : 0 < W) (prec : n * K ≤ W) (dx : level.DefinableRel X)
     (rows : FamilyTree X n N q D W G) (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀) :
-    K*c*total q (fun i => G i n 0) ≤
-      K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) + q*(c*H*D) := by
+    K*c*total q (fun i ↦ G i n 0) ≤
+      K*total c (fun a ↦ total q (fun i ↦ tableRoot G₀ n c i a)) + q*(c*H*D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   rw [← lq.swap lc hits.roots]
-  apply lq.linear_bound (family_column rows.1 n 0) (lc.family hits.roots)
+  apply lq.linear_bound (family_column rows.left n 0) (lc.family hits.roots)
   intro i hi
   have d : level.DefinablePred (X i) := by definability
-  exact mix.marginal hn lc many hi pD pw prec d (rows.2 i hi).1 (hits.row hi)
+  exact mix.marginal hn lc many hi pD pw prec d (rows.right i hi).left (hits.row hi)
 
 lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Exponential n N)
     (lq : Brief q) (lc : Brief c) (pw : 0 < W) (prec : n * K ≤ W)
     (dx : level.DefinableRel X) (dz : Graph₃ Z₀)
     (hits : RectangleTrees (MovedEvent X Z₀) n N q c D W G₀)
     (pairs : RectangleTrees (Collide X Z₀ q) n N (q * q) c D W G') :
-    K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) ≤
-      K*total (q*q) (fun p => total c (tableRoot G' n c p)) + c*(K*t+(q+(1+q*q))*D) := by
+    K*total c (fun a ↦ total q (fun i ↦ tableRoot G₀ n c i a)) ≤
+      K*total (q*q) (fun p ↦ total c (tableRoot G' n c p)) + c*(K*t+(q+(1+q*q))*D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dz.bound
   have := dz.graph
@@ -629,7 +629,7 @@ lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Expo
     ((lq.mul lq).family (matrix_flip pairs.roots))
   intro a ha
   obtain ⟨A,P,tree,lt,inc⟩ := bound a ha
-  have d : level.DefinableRel (fun i y => MovedEvent X Z₀ i a y) := by
+  have d : level.DefinableRel (fun i y ↦ MovedEvent X Z₀ i a y) := by
     unfold MovedEvent
     definability
   have e := root_union hn lq pw prec d inc tree (hits.column ha) (pairs.column ha)
@@ -661,7 +661,7 @@ lemma ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
     (dx : level.DefinableRel X) (dz : Graph₃ Z₀)
     (rows : FamilyTree X n N q D W G)
     (fam : TestSupply n N (c * (q * q)) D W) :
-    K*D*total q (fun i => G i n 0) ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
+    K*D*total q (fun i ↦ G i n 0) ≤ K*D*t + K*(q*q)*t^2 + unionLoss q H*D^2 := by
   have le : q ≤ q*q := le_mul_of_one_le_left (Arithmetic.zero_le _) (one_lt_two.le.trans many)
   obtain ⟨_,hits⟩ := (fam.restrict (Arithmetic.mul_le_mul_left le)).rectangle
     (moved_event_defined dx dz)
@@ -671,7 +671,7 @@ lemma ImageBound.sum_sections (bound : ImageBound X Z₀ n N D W q c t)
   apply cancel_labels pc (mix.all_marginals hn lq lc many pD pw prec dx rows hits)
     (bound.all_unions hn lq lc pw prec dx dz hits pairs)
   exact (lq.mul lq).scale_bound (lc.family pairs.roots)
-    (fun _ hi => mix.collision hn lc many pw prec dx rows small pairs hi)
+    (fun _ hi ↦ mix.collision hn lc many pw prec dx rows small pairs hi)
 
 end LabelUnion
 
@@ -710,27 +710,27 @@ lemma high_average (hn : Exponential n N) (hk : Exponential k q)
     unfold f asTree highPart
     rw [eq,a,b,← add_assoc]
     exact tree.step (n+j) (add_lt_add_right hj _)
-      _ (pack_lt hn.range_pos (padded_spec hk _).1)
-      _ (pack_lt hn.range_pos (padded_spec hk _).1)
-      _ (pack_lt hn.range_pos (padded_spec hk _).1)
+      _ (pack_lt hn.range_pos (padded_spec hk _).left)
+      _ (pack_lt hn.range_pos (padded_spec hk _).left)
+      _ (pack_lt hn.range_pos (padded_spec hk _).left)
       (high_force hn hk u) (high_force hn hk v)
   constructor
   · intro z hz lt
     simpa only [add_zero,zero_add,mul_zero] using
-      (le_of_not_gt (fun b => step z hz lt (Or.inl b)) :
+      (le_of_not_gt (fun b ↦ step z hz lt (Or.inl b)) :
         2*f z ≤ f (2*z)+f (2*z+1)+2*D)
   · intro z hz lt
     simpa only [add_zero,zero_add,mul_zero] using
-      (le_of_not_gt (fun b => step z hz lt (Or.inr b)) :
+      (le_of_not_gt (fun b ↦ step z hz lt (Or.inr b)) :
         f (2*z)+f (2*z+1) ≤ 2*f z+2*D)
 
 lemma high_compare (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
     (tree : Estimates A (n + k) (N * q) D W P) (hr : SuffixOnly (n + k) (N * q) P) :
-    ¬ Apart (k*(q*D)) (q*(W*P (n+k) 0)) (W*total q (fun i => P n (0+N*i))) := by
+    ¬ Apart (k*(q*D)) (q*(W*P (n+k) 0)) (W*total q (fun i ↦ P n (0+N*i))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := tree.bounded
   have := tree.formula
-  have d : Graph₁ (fun i => P n (0+N*i)) := by definability
+  have d : Graph₁ (fun i ↦ P n (0+N*i)) := by definability
   obtain ⟨R,run,e⟩ := lq.tot d
   have := run.bounded
   have := run.formula
@@ -741,13 +741,13 @@ lemma high_compare (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
   have ex : AverageTree q 0 (node q R) := by
     constructor <;> intro z hz lz <;> simp [node_step hk.range_pow2 run hz lz]
   have comp := AverageTree.bound hk (tree_scale_def dr q) (tree_scale_def dn W)
-    ((high_average hn hk tree).times q) (times_exact ex W) (fun i hi => by
+    ((high_average hn hk tree).times q) (times_exact ex W) (fun i hi ↦ by
       obtain ⟨a,b⟩ := node_leaf_word hk hi
       rw [asTree,highPart,a,b,add_zero,node_leaf hk.range_pow2 run hi]
       ac_rfl)
   have root : asTree hk W (highPart N n P) 1 = W*P (n+k) 0 := by
     rw [asTree,highPart,log_one,sub_zero,
-      hr.root (pack_lt hn.range_pos (padded_spec hk 1).1) (mul_pos hn.range_pos hk.range_pos)]
+      hr.root (pack_lt hn.range_pos (padded_spec hk 1).left) (mul_pos hn.range_pos hk.range_pos)]
   rwa [add_zero,root,node_root run,e] at comp
 
 end HighTree
@@ -759,11 +759,11 @@ noncomputable def densityLoss (q H : V) := unionLoss q H + q
 lemma section_price (hn : Exponential n N) (hk : Exponential k q) (lq : Brief q)
     (tree : Estimates A (n + k) (N * q) D W P) (hr : SuffixOnly (n + k) (N * q) P)
     (pw : 0 < W) (prec : k * K ≤ W) :
-    K*(q*P (n+k) 0) ≤ K*total q (fun i => P n (0+N*i)) + q*D := by
+    K*(q*P (n+k) 0) ≤ K*total q (fun i ↦ P n (0+N*i)) + q*D := by
   have a := high_compare hn hk lq tree hr
   apply root_precision pw prec
   rw [mul_left_comm W q]
-  exact le_of_not_gt (fun bad => a (.inl bad))
+  exact le_of_not_gt (fun bad ↦ a (.inl bad))
 
 lemma one_block_density (hn : Exponential n N) (hk : Exponential k q)
     (lq : Brief q) (lc : Brief c) (pc : 0 < c) (many : 2 ≤ q)
@@ -772,18 +772,18 @@ lemma one_block_density (hn : Exponential n N) (hk : Exponential k q)
     (fam : TestSupply n N (c * (q * q)) D W)
     (dA : level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
     (hr : SuffixOnly (n + k) (N * q) P)
-    (bound : ImageBound (fun i y => A (y + N * i)) Z₀ n N D W q c t) :
+    (bound : ImageBound (fun i y ↦ A (y + N * i)) Z₀ n N D W q c t) :
     K*D*(q*P (n+k) 0) ≤ K*D*t + K*(q*q)*t^2 + densityLoss q H*D^2 := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dX : level.DefinableRel (fun i y => A (y+N*i)) := by definability
-  have sec := slice_tree (A := fun i y => A (y+N*i)) hn hk
-    (tree.relabel (fun y _ => by
+  have dX : level.DefinableRel (fun i y ↦ A (y+N*i)) := by definability
+  have sec := slice_tree (A := fun i y ↦ A (y+N*i)) hn hk
+    (tree.relabel (fun y _ ↦ by
       rw [add_comm,div_add_mod])) hr
   have u := bound.sum_sections mix hn lq lc pc many pD pw
     ((Arithmetic.mul_le_mul_right le_self_add).trans prec) dX dz sec fam
   have v := section_price hn hk lq tree hr pw ((Arithmetic.mul_le_mul_right le_add_self).trans prec)
   have low : D*(K*(q*P (n+k) 0)) ≤
-      D*(K*total q (fun i => P n (0+N*i)) + q*D) := Arithmetic.mul_le_mul_left v
+      D*(K*total q (fun i ↦ P n (0+N*i)) + q*D) := Arithmetic.mul_le_mul_left v
   unfold densityLoss
   exact le_of_balance (add_le_add u low) (by grind only)
 
@@ -797,10 +797,10 @@ def ProjectBound (F : WordField b) (Y : V → V → V → V) (s l N q D W t : V)
 
 lemma ProjectBound.sections {T : V → V → V} (paths : WordPaths hm s T Y₀)
     (bound : ProjectBound F Y₀ s l N q D W t A) :
-    ImageBound (fun i y => A (y+N*i)) (sectionWalk F Y₀ s) (2*l) N D W q (b*b) t := by
+    ImageBound (fun i y ↦ A (y+N*i)) (sectionWalk F Y₀ s) (2*l) N D W q (b*b) t := by
   intro a ha
   obtain ⟨C,P,tree,lt,inc⟩ := bound a ha
-  refine ⟨C,P,tree,lt,?_⟩
+  use C, P, tree, lt
   intro i hi y hy g
   have range : sectionWalk F Y₀ s i a y < N := paths.range _ _ _
   apply inc _ (pack_lt range hi) y g
@@ -856,7 +856,7 @@ lemma density_inequality (hn : Exponential n N) (hk : Exponential k q)
     (fam : TestSupply n N (c * (q * q)) D W)
     (dA : level.DefinablePred A) (tree : Estimates A (n + k) (N * q) D W P)
     (hr : SuffixOnly (n + k) (N * q) P)
-    (bound : ImageBound (fun i y => A (y + N * i)) Z₀ n N D W q c t)
+    (bound : ImageBound (fun i y ↦ A (y + N * i)) Z₀ n N D W q c t)
     (budget : DensityBudget K H q M Z) (de : D = Z * E) (ht : M * t ≤ 2 * D) :
     q*P (n+k) 0 ≤ t+E :=
   budget.simplify pD de ht
@@ -870,9 +870,9 @@ omit [V↓[lang] ⊧* scheme] in
 lemma Estimates.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k ≤ n)
     (tree : Estimates A n N D W P) : Estimates A k K D W P := by
   have size := hk.monotone_le hn fit
-  refine ⟨tree.bounded,tree.formula,fun _ hj _ hi =>
+  refine ⟨tree.bounded,tree.formula,fun _ hj _ hi ↦
     tree.range _ (hj.trans fit) _ (hi.trans_le size),
-    fun _ hi => tree.leaves _ (hi.trans_le size),?_⟩
+    fun _ hi ↦ tree.leaves _ (hi.trans_le size),?_⟩
   intro j hj y hy x hx z hz u v
   have lift {a : V} {p : Prop} (ha : a < K) (f : Force k j y a p) : Force n j y a p := by
     intro i _
@@ -899,27 +899,27 @@ lemma TestSupply.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k
     (fam : TestSupply n N c D W) : TestSupply k K c D W := by
   intro X dx
   obtain ⟨G,d,u⟩ := fam X dx
-  exact ⟨G,d,fun i hi =>
-    ⟨(u i hi).1.low_cube hn hk fit,(u i hi).2.low_cube hn hk fit⟩⟩
+  exact ⟨G,d,fun i hi ↦
+    ⟨(u i hi).left.low_cube hn hk fit,(u i hi).right.low_cube hn hk fit⟩⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma apart_scale (a : V) (h : ¬ Apart d x y) : ¬ Apart (a*d) (a*x) (a*y) := by
-  have lo : x ≤ y+d := le_of_not_gt (fun bad => h (.inl bad))
-  have up : y ≤ x+d := le_of_not_gt (fun bad => h (.inr bad))
+  have lo : x ≤ y+d := le_of_not_gt (fun bad ↦ h (.inl bad))
+  have up : y ≤ x+d := le_of_not_gt (fun bad ↦ h (.inr bad))
   unfold Apart
   rw [← mul_add,← mul_add]
-  exact fun bad => bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
+  exact fun bad ↦ bad.elim (Arithmetic.mul_le_mul_left lo).not_gt
     (Arithmetic.mul_le_mul_left up).not_gt
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
-    Estimates A n N (a*D) W (fun j y => a*P j y) := by
+    Estimates A n N (a*D) W (fun j y ↦ a*P j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
   have := h.formula
-  have d : Graph₂ (fun j y => a*P j y) := by definability
-  refine ⟨d.bound,d.graph,fun _ hj _ hy => Arithmetic.mul_le_mul_left (h.range _ hj _ hy),
-    fun y hy => by rw [h.leaves y hy,mul_assoc],?_⟩
+  have d : Graph₂ (fun j y ↦ a*P j y) := by definability
+  refine ⟨d.bound,d.graph,fun _ hj _ hy ↦ Arithmetic.mul_le_mul_left (h.range _ hj _ hy),
+    fun y hy ↦ by rw [h.leaves y hy,mul_assoc],?_⟩
   intro j hj y hy x hx z hz u v
   have e := apart_scale a (h.step j hj y hy x hx z hz u v)
   rw [mul_left_comm a 2,mul_left_comm a 2,mul_left_comm a W,mul_add a,
@@ -933,9 +933,9 @@ lemma TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c (
   obtain ⟨G,d,u⟩ := h X dx
   have := d.bound
   have := d.graph
-  refine ⟨fun i j y => a*G i j y,by definability,?_⟩
-  exact fun i hi => ⟨(u i hi).1.enlarge a,fun _ hj _ hy _ hz e =>
-    congrArg (a*·) ((u i hi).2 _ hj _ hy _ hz e)⟩
+  use fun i j y ↦ a*G i j y, by definability
+  exact fun i hi ↦ ⟨(u i hi).left.enlarge a,fun _ hj _ hy _ hz e ↦
+    congrArg (a*·) ((u i hi).right _ hj _ hy _ hz e)⟩
 
 end CommonTrees
 
@@ -1081,9 +1081,9 @@ noncomputable def partWidth (w k i : V) := partStart w k (i+1) - partStart w k i
 omit [V↓[lang] ⊧* scheme] in
 lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinableRel (fun z i => (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
+  have d : level.DefinableRel (fun z i ↦ (k*i ≤ w ∧ z=k*i) ∨ (w<k*i ∧ z=w)) := by
     definability
-  refine ⟨⟨&w,fun _ => min_le_right _ _⟩,d.of_iff ?_⟩
+  refine ⟨⟨&w,fun _ ↦ min_le_right _ _⟩,d.of_iff ?_⟩
   intro v
   rcases le_or_gt (k*v 1) w with l|l
   · simp [partStart,l,l.not_gt]
@@ -1118,7 +1118,7 @@ lemma part_small (w k i : V) : partWidth w k i ≤ k := by
 
 omit [V↓[lang] ⊧* scheme] in
 lemma parts_sum (hw : w ≤ k * q) : Sums q (partWidth w k) w := by
-  refine ⟨partStart w k,⟨inferInstance,inferInstance,?_,fun i _ => (part_end w k i).symm⟩,
+  refine ⟨partStart w k,⟨inferInstance,inferInstance,?_,fun i _ ↦ (part_end w k i).symm⟩,
     min_eq_right hw⟩
   simp [partStart]
 
@@ -1190,7 +1190,7 @@ lemma IntervalBook.read (book : IntervalBook F W N l u s D J m p B ω f G)
       (cubeBits l u t) (stageSize N u t) B ω (G (claimWord t α a w)) ∧
     SuffixOnly (cubeBits l u t) (stageSize N u t) (G (claimWord t α a w)) := by
   have fits : cubeBits l u t ≤ 2*l := Arithmetic.mul_le_mul_left (sub_le_self _ _)
-  obtain ⟨e,r⟩ := book.2 _ (book_fit ht hα hp)
+  obtain ⟨e,r⟩ := book.right _ (book_fit ht hα hp)
   refine ⟨?_,r.low_cube st.power (st.size ht) fits⟩
   apply (e.low_cube st.power (st.size ht) fits).relabel
   intro y _
@@ -1209,7 +1209,7 @@ lemma short_union_root (hn : Exponential n N) (lq : Brief q)
     {X : V → V → Prop} (dx : level.DefinableRel X)
     (tree : Estimates A n N B ω P) (trees : FamilyTree X n N q B ω G)
     (cover : ∀ y < N, A y → ∃ i < q, X i y) :
-    P n 0 ≤ total q (fun i => G i n 0)+E := by
+    P n 0 ≤ total q (fun i ↦ G i n 0)+E := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have e := tree.mean_tree.compare (trees.aggregate lq dx) hn (a := 0) (by
     intro y hy
@@ -1217,8 +1217,8 @@ lemma short_union_root (hn : Exponential n N) (lq : Brief q)
     apply Arithmetic.mul_le_mul_left
     by_cases h : A y
     · obtain ⟨i,hi,g⟩ := cover y hy h
-      have : level.DefinablePred (fun i => X i y) := by definability
-      have v := (lq.choose_count (fun i => X i y)).entry_le hi
+      have : level.DefinablePred (fun i ↦ X i y) := by definability
+      have v := (lq.choose_count (fun i ↦ X i y)).entry_le hi
       change (truthBit (A y) : V) ≤ total q _
       rw [show (truthBit (A y) : V) = truthBit (X i y) by simp [truthBit,h,g]]
       exact v
@@ -1261,9 +1261,9 @@ lemma IntervalBook.parts (book : IntervalBook F W N l u s D J m p B ω f G)
     FamilyTree (PartEvent F W N u s D t α m f a w k) (cubeBits l u t) (stageSize N u t) q B ω
       (partColumn G t α a w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := book.1.bound
-  have := book.1.graph
-  refine ⟨?_,fun i _ => book.read st ht hα (part_fit hp k i)⟩
+  have := book.left.bound
+  have := book.left.graph
+  refine ⟨?_,fun i _ ↦ book.read st ht hα (part_fit hp k i)⟩
   unfold partColumn claimWord partWidth
   definability
 
@@ -1276,7 +1276,7 @@ noncomputable def intervalError (J t E : V) := (2*(J-t)+1)*E
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma error_next (ht : t < J) (E : V) :
     intervalError J t E = intervalError J (t+1) E + E + E := by
-  have eq := (reverse_index ht).2.2
+  have eq := (reverse_index ht).right.right
   unfold intervalError
   rw [eq]
   grind only
@@ -1360,8 +1360,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma Compression.single (cf : Compression m p f) (hw : w ≤ 1)
     (hx : PreInterval f m a w x) (hy : PreInterval f m a w y) : x = y := by
   have eq (v : V) (hv : PreInterval f m a w v) : f v = a :=
-    le_antisymm (lt_succ_iff_le.mp (hv.2.2.trans_le (add_le_add_right hw a))) hv.2.1
-  exact cf.inj x hx.1 y hy.1 ((eq x hx).trans (eq y hy).symm)
+    le_antisymm (lt_succ_iff_le.mp (hv.right.right.trans_le (add_le_add_right hw a))) hv.right.left
+  exact cf.inj x hx.left y hy.left ((eq x hx).trans (eq y hy).symm)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma root_allowance (pos : 0 < K) (pz : Z ≤ K) (eq : B = Z * E)
@@ -1409,7 +1409,7 @@ lemma base : IntervalStatement G N l u J D p M B E J := by
   · have miss : ∀ y < stageSize N u J,
         ¬Projected F W N u (256*h) D J α (PreInterval f m a w) y := by
       rintro _ _ ⟨x,_,f',_⟩
-      exact f'.2.1.not_gt (by simpa only [← e,add_zero] using f'.2.2)
+      exact f'.right.left.not_gt (by simpa only [← e,add_zero] using f'.right.right)
     have b := (tree.miss hn R.data.pos prec miss).trans R.unit_allowance
     rw [show B*w = 0 by rw [← e,mul_zero],zero_add]
     exact Arithmetic.mul_le_mul_left ((mul_le_mul_iff_right₀ pk).mp b)
@@ -1467,7 +1467,7 @@ lemma lower_upper (ht : t ≤ J) (ih : IntervalStatement G N l u J D p M B E t)
     UpperImage F W N l u (256*h) D B ω t α (PreInterval f m a w)
       (B*w/stageSize N u t + intervalError J t E) := by
   have st := R.data.proj.stages
-  have r := (R.book.read st ht hα hp).1
+  have r := (R.book.read st ht hα hp).left
   have e := ih α hα a (le_self_add.trans hp) w (le_add_self.trans hp) hp hw
   exact ⟨_,r,root_floor (st.size ht).range_pos e⟩
 
@@ -1480,7 +1480,7 @@ lemma child (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1))
   obtain ⟨tree,suf⟩ := R.book.read st ht.le hα hp
   have fee := error_fits R.room R.data.unit (t+1)
   exact R.data.density_step ht (R.inject.pre a w) tree suf
-    (fun _ hβ => R.lower_upper next ih hp hw hβ)
+    (fun _ hβ ↦ R.lower_upper next ih hp hw hβ)
     (threshold_fits (st.size next).range_pos hw fee)
 
 end IntervalFrame
@@ -1501,11 +1501,11 @@ lemma advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)) 
   obtain ⟨k,ek,pk,fit⟩ := R.partition ht hw
   have lq := R.data.labels.mono R.data.small.le
   have rows := R.book.parts st ht.le hα hp k q
-  have left := (R.book.read st ht.le hα hp).1
+  have left := (R.book.read st ht.le hα hp).left
   have d := R.data.proj.parts_defined R.inject t α a w k
   have root := short_union_root (st.size ht.le) lq R.data.pos (R.data.local_precision t)
-    R.data.budget.pk R.data.unit R.fee d left rows (fun _ _ => interval_cover pk fit)
-  have run := lq.tot (family_column rows.1 (cubeBits l u t) 0)
+    R.data.budget.pk R.data.unit R.fee d left rows (fun _ _ ↦ interval_cover pk fit)
+  have run := lq.tot (family_column rows.left (cubeBits l u t) 0)
   rw [st.ratio ht R.data.blocks]
   apply add_child_prices ht fit run root
   intro i _
@@ -1515,7 +1515,7 @@ lemma advance (ht : t < J) (ih : IntervalStatement G N l u J D p M B E (t + 1)) 
 lemma interval_induction (ht : t ≤ J) :
     IntervalStatement G N l u J D p M B E t := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := interval_statement_defined R.book.1 N l u J D p M B E
+  have := interval_statement_defined R.book.left N l u J D p M B E
   have all : ∀ i ≤ J, IntervalStatement G N l u J D p M B E (J-i) := by
     intro i
     induction i using Relativized.succ_induction
@@ -1570,12 +1570,12 @@ lemma conclusion (hm : m ≤ N) (hp : M * p ≤ N) :
   unfold bookRoot intervalError at top
   rw [initial_size,bits,sub_zero] at top
   rw [initial_size,bits] at tree suf
-  have g := tree.relabel (C := fun y => y < m)
-    (fun y hy => (R.start_image _ y).trans ⟨And.left,fun e => ⟨e,hy⟩⟩)
+  have g := tree.relabel (C := fun y ↦ y < m)
+    (fun y hy ↦ (R.start_image _ y).trans ⟨And.left,fun e ↦ ⟨e,hy⟩⟩)
   have low := initial_density st.power hm g suf
   have price : ω*(B*m) ≤ ω*(N*G (claimWord 0 0 0 p) (2*l) 0)+(2*l)*(N*B) := by
     rw [← mul_assoc ω B,mul_left_comm ω N]
-    exact le_of_not_gt fun bad => low (.inr bad)
+    exact le_of_not_gt fun bad ↦ low (.inr bad)
   have bound := root_allowance R.data.budget.pk R.cheap R.data.unit
     (root_precision R.data.pos R.data.prec price)
   have pos : 0 < E := by

@@ -784,7 +784,7 @@ lemma agreement_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (agreementForm
 lemma eval_agreementFormula (h : CountRoom X a) (short : w ≤ (log X) ^ a)
     (k Q x y u : V) (env : ℕ → V) :
     (agreementFormula a).Eval ![k,Q,x,y,X,w,u] env ↔ CountOf w (Agrees k Q x y) u := by
-  simp only [agreementFormula, Semiformula.eval_substs]
+  rw [agreementFormula, Semiformula.eval_substs]
   simpa [eval_expose, eval_polyFormula, Matrix.comp_vecCons''] using
     counted_iff (P := Agrees k Q x y) agreeBit_bounded
       (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) (fun i v ↦ eval_agreeBit k Q x y i v env) h short u

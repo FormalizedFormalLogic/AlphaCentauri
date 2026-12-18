@@ -1,6 +1,5 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 public import AlphaCentauri.ToMathlib.Algebra.BinaryLaws
 /-! # Fields

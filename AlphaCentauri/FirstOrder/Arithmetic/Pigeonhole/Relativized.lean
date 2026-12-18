@@ -2,12 +2,6 @@ module
 
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-public import Foundation.FirstOrder.Arithmetic.Exponential.Log
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
 /-! # Weak pigeonhole principle over `𝗜𝚺₀`
 

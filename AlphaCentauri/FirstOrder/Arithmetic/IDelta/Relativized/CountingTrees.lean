@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMessage
 /-! # Relativized counting trees
 
 Sums over families and counting trees over the language with one extra predicate.

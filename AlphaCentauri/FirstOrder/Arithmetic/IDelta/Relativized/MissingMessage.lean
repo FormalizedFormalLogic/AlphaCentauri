@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 /-! # Relativized missing message
 
 The update lemma and the canonical missing message over the language with one extra predicate.

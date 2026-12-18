@@ -1,6 +1,5 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Comparison
 /-! # Energy
 

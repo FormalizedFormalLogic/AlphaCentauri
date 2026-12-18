@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.UnboundedPrimes
-public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
 /-! # Four squares
 
 Lagrange's four-square theorem over `𝗜𝚺₀`.

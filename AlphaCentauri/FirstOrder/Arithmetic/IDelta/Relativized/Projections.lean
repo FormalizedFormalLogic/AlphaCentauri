@@ -1,7 +1,5 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Walk
 /-! # Projections
 

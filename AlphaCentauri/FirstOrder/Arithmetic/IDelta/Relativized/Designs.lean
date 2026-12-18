@@ -1,9 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.CountingTrees
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 /-! # Relativized designs
 
 Designs, schedules and cubic designs over the language with one extra predicate.

@@ -1,6 +1,5 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 /-! # Short sums
 

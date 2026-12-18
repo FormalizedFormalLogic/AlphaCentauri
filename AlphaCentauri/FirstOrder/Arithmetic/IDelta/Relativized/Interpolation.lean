@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 /-! # Interpolation
 
 Interpolation over word fields for the relativized argument.

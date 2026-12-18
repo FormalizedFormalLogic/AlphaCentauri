@@ -67,4 +67,11 @@ abbrev PeanoPrimrec : Theory ℒₚᵣ := 𝗣𝗥𝗔 ∪ primrecInductionOn fu
 @[inherit_doc]
 notation "𝗣𝗔(PR)" => PeanoPrimrec
 
+instance : 𝗘𝗤 ℒₚᵣ ⪯ 𝗣𝗥𝗔 := Entailment.WeakerThan.ofSubset fun _ h ↦ .inl (.inl (.inl h))
+
+instance (n : ℕ) : 𝗘𝗤 ℒₚᵣ ⪯ 𝗜𝚺[n](PR) :=
+  Entailment.WeakerThan.ofSubset fun _ h ↦ .inl (.inl (.inl (.inl h)))
+
+instance : 𝗘𝗤 ℒₚᵣ ⪯ 𝗣𝗔(PR) := Entailment.WeakerThan.ofSubset fun _ h ↦ .inl (.inl (.inl (.inl h)))
+
 end FFL.FirstOrder.Arithmetic

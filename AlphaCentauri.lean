@@ -131,6 +131,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Arithmetic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Equivalence
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Interpretation
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic

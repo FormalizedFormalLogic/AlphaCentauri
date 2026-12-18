@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.FermatLastTheorem.Basic
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-!
 # Open problems on Fermat's Last Theorem in weak arithmetic
 

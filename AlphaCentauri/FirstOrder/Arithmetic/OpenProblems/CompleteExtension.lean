@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Arithmetic.Omega1.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-!
 # Complete extensions of `𝗜𝚺₀` by `𝚺ᴬ_[n]` sentences
 

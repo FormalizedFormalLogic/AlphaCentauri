@@ -4,7 +4,7 @@ public import AlphaCentauri.FirstOrder.Syntax
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-!
 # Quadratic residues in weak arithmetic
 

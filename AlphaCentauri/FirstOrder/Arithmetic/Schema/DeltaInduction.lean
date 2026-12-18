@@ -3,7 +3,7 @@ module
 public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-! # `𝚫` induction schemes -/
 
 @[expose] public section

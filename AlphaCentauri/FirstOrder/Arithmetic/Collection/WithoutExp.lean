@@ -2,7 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.EA.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-! # `𝚺ᴬ₁` collection without exponentiation
 
 Whether `𝗜𝚺₀` together with the failure of exponentiation proves

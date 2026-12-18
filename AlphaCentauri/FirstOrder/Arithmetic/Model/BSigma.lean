@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-! # Models of `𝗕𝚺 n`
 
 Models of `𝗕𝚺 n` obtained from cuts and end extensions.

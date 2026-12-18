@@ -2,7 +2,7 @@ module
 
 public meta import AlphaCentauri.Zoo.Attribute
 public import Foundation.FirstOrder.Arithmetic.Schemata
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-! # Induction for bounded existential formulas
 
 Induction for bounded existential formulas over `𝗣𝗔⁻`.

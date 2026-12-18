@@ -18,7 +18,7 @@ env:
   LABEL: update-deps
   TITLE: 'chore: Update dependencies'
   FOLLOWED: Foundation
-  TOOLCHAIN_PINNED: Forgive
+  TOOLCHAIN_PINNED: Forgive OpenProblem
 
 jobs:
   update:

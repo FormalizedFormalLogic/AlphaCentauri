@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
+public import Foundation.Vorspiel.Tactic.Disj
 /-! # Relativized counting trees
 
 Sums over families and counting trees over the language with one extra predicate.
@@ -823,12 +824,12 @@ lemma xor_children (hz : 0 < z) (lt : log z < t) (x : V) :
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (t - (log z+1)) x) with h | h
   · have m := mod_two_not_one_iff.mp (fun eq ↦ lowL.mp eq h.symm)
     have m' := lowR.mpr (by rw [h]; exact one_ne_zero)
-    left
+    disj 1
     rw [m, m', add_zero, add_assoc]
     exact ⟨rfl, rfl⟩
   · have m := lowL.mpr (by rw [h]; exact zero_ne_one)
     have m' := mod_two_not_one_iff.mp (fun eq ↦ lowR.mp eq h.symm)
-    right
+    disj 2
     rw [m, m', add_zero, add_assoc]
     exact ⟨rfl, rfl⟩
 
@@ -998,7 +999,8 @@ lemma seed_trees (P : V → V → Prop) [level.DefinableRel P] (m : V)
   intro i hi
   dsimp only
   have hr := (h i hi).1
-  refine ⟨fun _ ↦ node_bound pow.range_pow2 hr (fun j _ ↦ (flag_spec P i j).1), ?_, ?_, ?_⟩
+  use fun _ ↦ node_bound pow.range_pow2 hr (fun j _ ↦ (flag_spec P i j).1)
+  refine ⟨?_, ?_, ?_⟩
   · intro j hj
     rw [node_leaf pow.range_pow2 hr hj]
     obtain ⟨_, hy, hn⟩ := flag_spec P i j
@@ -1168,7 +1170,8 @@ lemma bit_defined (P : V → Prop) [level.DefinablePred P] :
     by_cases h : P (w 0) <;> simp [truthBit, h]
   have d : level.DefinableRel (fun y i ↦ (P i ∧ y = 1) ∨ (¬P i ∧ y = 0)) := by
     definability
-  refine ⟨b, d.of_iff ?_⟩
+  use b
+  apply d.of_iff
   intro w
   by_cases h : P (w 1) <;> simp [truthBit, h]
 

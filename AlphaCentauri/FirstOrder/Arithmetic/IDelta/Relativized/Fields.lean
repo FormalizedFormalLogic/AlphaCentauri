@@ -69,7 +69,7 @@ lemma pool_union (hq : Exponential k Q) (ha : Exponential (k * L) A)
     · exact ⟨_, slot_lt hq c i, Or.inl ⟨l, rfl⟩⟩
     · exact ⟨_, slot_lt hq d (i - m), Or.inr ⟨l, rfl⟩⟩
   obtain ⟨z, lz, bits⟩ := slot_pack hq hb total
-  refine ⟨z, lt_of_lt_of_le lz lb, ?_⟩
+  use z, lt_of_lt_of_le lz lb
   intro v
   constructor
   · rintro ⟨i, hi, rfl⟩
@@ -505,7 +505,7 @@ lemma answer_unique (k Q A L p x y : V) : ∃! z, Answer k Q A L z p x y := by
     rintro u (⟨_, _, hu, hit⟩ | ⟨no, _⟩)
     · exact product_unique k Q A L p _ hx _ hy _ hu _ hz hit ok
     · exact (no ⟨hx, hy, z, hz, ok⟩).elim
-  · refine ⟨0, Or.inr ⟨h, rfl⟩, ?_⟩
+  · use 0, Or.inr ⟨h, rfl⟩
     rintro u (⟨hx, hy, hu, hit⟩ | ⟨_, eq⟩)
     · exact (h ⟨hx, hy, _, hu, hit⟩).elim
     · exact eq
@@ -662,7 +662,7 @@ lemma coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp) :
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates hp) := by
   rintro ⟨x, y⟩
-  refine ⟨⟨_, pack_lt x.property y.property⟩, ?_⟩
+  use ⟨_, pack_lt x.property y.property⟩
   apply Prod.ext <;> apply Subtype.ext
   · change (x.val + p * y.val) % p = x.val
     rw [add_comm, mul_comm p, mod_mul_add_of_lt _ _ x.property]
@@ -827,7 +827,7 @@ omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma records_fit (hp : Exponential w p) :
     Exponential (recordBits w) ((2 * p) ^ 4) ∧
     ∀ q ≤ p, ∀ x < q, ∀ y < q, ∀ z < q, claimWord q x y z < (2 * p) ^ 4 := by
-  refine ⟨by simpa only [recordBits, Nat.cast_ofNat] using power_scale hp.succ 4, ?_⟩
+  use by simpa only [recordBits, Nat.cast_ofNat] using power_scale hp.succ 4
   intro q hq x hx y hy z hz
   have l := lt_of_le_of_lt hq (lt_mul_of_one_lt_left hp.range_pos one_lt_two)
   exact claim_fits l (hx.trans l) (hy.trans l) (hz.trans l)
@@ -888,7 +888,7 @@ lemma inverse_unique (x : V) : ∃! y, F.Inverse y x := by
     rintro z (⟨_, _, hz, e⟩ | ⟨no, _⟩)
     · exact F.cancel h.1 hz y.property h.2 (e.trans inv.symm)
     · exact (no h).elim
-  · refine ⟨0, Or.inr ⟨h, rfl⟩, ?_⟩
+  · use 0, Or.inr ⟨h, rfl⟩
     rintro z (⟨lt, ne, _⟩ | ⟨_, eq⟩)
     · exact (h ⟨lt, ne⟩).elim
     · exact eq
@@ -1186,7 +1186,7 @@ lemma slot_replace (hp : Exponential w p) (hK : Exponential (w * N) K)
     · exact ⟨x, hx, Or.inl ⟨h, rfl⟩⟩
     · exact ⟨_, slot_lt hp z j, Or.inr ⟨h, rfl⟩⟩
   obtain ⟨c, hc, h⟩ := slot_pack hp hK total
-  refine ⟨c, hc, by simpa [R] using h i hi, ?_⟩
+  use c, hc, by simpa [R] using h i hi
   intro j hj
   simpa [R, hj.ne] using h j (hj.trans hi)
 
@@ -1203,7 +1203,7 @@ lemma root_cover (hp : Exponential w p) (hK : Exponential (w * N) K) :
     definability
   case zero =>
     intro h a _ b _ diff
-    refine ⟨0, hK.range_pos, ?_⟩
+    use 0, hK.range_pos
     intro x hx hit
     obtain ⟨_, _, _, _, ⟨i, hi, _⟩, _⟩ :=
       F.common_reduction hp hK (le_trans le_self_add h) hx diff hit
@@ -1216,7 +1216,7 @@ lemma root_cover (hp : Exponential w p) (hK : Exponential (w * N) K) :
       obtain ⟨q, lq, q', lq', dq, step⟩ := F.common_reduction hp hK h ht diff hit
       obtain ⟨c, _, cover⟩ := ih h q lq q' lq' dq
       obtain ⟨d, ld, at_t, keep⟩ := slot_replace hp hK (succ_le_iff_lt.mp h) ht c
-      refine ⟨d, ld, ?_⟩
+      use d, ld
       intro x hx e
       by_cases xt : x = t
       · exact ⟨n, lt_succ_iff_le.mpr le_rfl, at_t.trans xt.symm⟩

@@ -408,7 +408,7 @@ lemma add_right_iff (hx : x < p) (hy : y < p) (hz : z < p) :
 lemma curve_line (hy : y < p) (ht : t < p) (nt : t ≠ 0) (hx : x < p) :
     ∃ z < p, ∀ a < p, ∀ b < p, F.curve y t a b = x ↔ fieldAdd p a (F.mul t b) = z := by
   obtain ⟨z, ⟨hz, eq⟩, un⟩ := F.solve_mul ht nt (F.closed.add_lt _ hx _ hy)
-  refine ⟨z, hz, ?_⟩
+  use z, hz
   intro a ha b hb
   have l := F.closed.add_lt _ ha _ (F.closed.mul_lt _ ht _ hb)
   have r := F.closed.mul_lt _ ht _ l
@@ -468,7 +468,7 @@ lemma curve_two_points (hy : y < p) (ht : t < p) (ht' : t' < p) (nt : t ≠ 0)
   have second (u v : V) (hu : u < p) (hv : v < p) (e : F.curve y t u v = x) :
       F.curve y t' u v = x' ↔ F.mul (fieldAdd p t t') v = fieldAdd p z' z :=
     (eq' u hu v hv).trans (F.eliminate_first ht ht' hu hv hz hz' ((eq u hu v hv).mp e))
-  refine ⟨a, ha, b, hb, ea, (second _ _ ha hb ea).mpr eb, ?_⟩
+  use a, ha, b, hb, ea, (second _ _ ha hb ea).mpr eb
   intro u hu v hv e e'
   have same := ub v ⟨hv, (second u v hu hv e).mp e'⟩
   subst v
@@ -562,7 +562,7 @@ lemma vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
     exact ⟨a, ha, b, hb, l, r⟩
   obtain ⟨a, ha, b, hb, e⟩ := slot_pair hp hP ex
   apply pair_unique (R := fun u v ↦ F.OnCurve w m y t u v x ∧ F.OnCurve w m y t' u v x')
-  refine ⟨a, ha, b, hb, ⟨fun i hi ↦ (e i hi).1, fun i hi ↦ (e i hi).2⟩, ?_⟩
+  use a, ha, b, hb, ⟨fun i hi ↦ (e i hi).1, fun i hi ↦ (e i hi).2⟩
   rintro u hu v hv ⟨l, r⟩
   have eq (i : V) (hi : i < m) :
       slot w p u i = slot w p a i ∧ slot w p v i = slot w p b i := by
@@ -638,7 +638,7 @@ lemma anchor_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
   · intro z hz
     obtain ⟨a, ⟨ha, ea⟩, ua⟩ := F.vector_one_point hp hP ht nt y (z / P) (z % P)
     apply pair_unique (R := fun u v ↦ F.OnCurve w m y t u v (z % P) ∧ v = z / P)
-    refine ⟨a, ha, z / P, div_lt_of_lt_mul hz, ⟨ea, rfl⟩, ?_⟩
+    use a, ha, z / P, div_lt_of_lt_mul hz, ⟨ea, rfl⟩
     rintro u hu v _ ⟨e, rfl⟩
     exact ⟨ua u ⟨hu, e⟩, rfl⟩
 
@@ -934,7 +934,7 @@ lemma change_permutation (hc : c < p) (nc : c ≠ 0) :
       exact (test_point_pos p j).ne' (et.symm.trans (congrArg Subtype.val
         (F.algebra.mul_zero ⟨c, hc⟩)))
     obtain ⟨i, ⟨hi, ei, vi⟩, ui⟩ := test_pair hp ht nt (mod_lt j F.pow.pos)
-    refine ⟨i, ⟨hi, by rw [ei, et], vi.symm⟩, ?_⟩
+    use i, ⟨hi, by rw [ei, et], vi.symm⟩
     rintro u ⟨hu, eu, vu⟩
     exact ui u ⟨hu, ut _ ⟨test_point_lt hp hu, eu.symm⟩, vu.symm⟩
 

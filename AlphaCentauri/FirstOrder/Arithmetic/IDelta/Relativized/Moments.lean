@@ -227,7 +227,7 @@ lemma total_correct {F : V → V → Prop} [level.DefinableRel F]
   have := hr.formula
   have dr : level.DefinableRel (fun i v ↦ v = R i) := by definability
   have alt : PrefixSum F n (X ^ (0 + 1 : ℕ)) (fun i v ↦ v = R i) := by
-    refine ⟨fun i _ ↦ ⟨R i, rfl, fun _ e ↦ e⟩, hr.zero.symm, ?_⟩
+    use fun i _ ↦ ⟨R i, rfl, fun _ e ↦ e⟩, hr.zero.symm
     rintro i hi x _ hit _ rfl
     rw [hr.next i hi, (eq i x).mp hit]
   have same (y : V) (hy : PolySum F d 0 X n y) : y = total n f :=
@@ -1523,11 +1523,11 @@ lemma first_hit_exists (dR : level.DefinableRel R) (K j : V) : ∃! a,
   · obtain ⟨a, ha, ea⟩ := hit
     obtain ⟨b, hb, minb⟩ := Relativized.least_number d (x := a) ea
     have lt := lt_of_le_of_lt (le_of_not_gt (fun e ↦ minb a e ea)) ha
-    refine ⟨b, .inl ⟨lt, hb, minb⟩, ?_⟩
+    use b, .inl ⟨lt, hb, minb⟩
     rintro z (⟨_, hz, minz⟩ | ⟨_, none⟩)
     · exact le_antisymm (le_of_not_gt fun h ↦ minz _ h hb) (le_of_not_gt fun h ↦ minb _ h hz)
     · exact (none b lt hb).elim
-  · refine ⟨0, .inr ⟨rfl, fun b hb e ↦ hit ⟨b, hb, e⟩⟩, ?_⟩
+  · use 0, .inr ⟨rfl, fun b hb e ↦ hit ⟨b, hb, e⟩⟩
     rintro z (⟨hz, ez, _⟩ | ⟨eq, _⟩)
     · exact (hit ⟨z, hz, ez⟩).elim
     · exact eq
@@ -1709,7 +1709,7 @@ lemma same_sign (hp : Exponential w p) (hK : Exponential (w * n) K)
   rw [F.minus_iff hp hK hi hu eu, F.minus_iff hp hK hi hv ev]
   constructor
   · intro e
-    refine ⟨u, hu, v, hv, eu, ev, ?_⟩
+    use u, hu, v, hv, eu, ev
     rcases F.char_binary u (i % p) with z | z <;> rcases F.char_binary v (i % p) with t | t <;>
       simp [z, t] at e ⊢
   · rintro ⟨x, hx, y, hy, ex, ey, e⟩

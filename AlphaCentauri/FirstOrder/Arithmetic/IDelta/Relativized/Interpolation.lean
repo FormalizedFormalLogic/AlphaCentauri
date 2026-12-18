@@ -436,7 +436,7 @@ lemma DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
     Nat.le_add_right _ _, S.room, WordField.locate_test T loc, inferInstance, ?_⟩
   intro B hB Y dY table
   obtain ⟨f, bf, df, interp⟩ := grid B hB Y dY table
-  refine ⟨F.Encoded f (p ^ 32), inferInstance, ?_⟩
+  use F.Encoded f (p ^ 32), inferInstance
   intro j _ adv
   exact F.curve_recovery S.alphabet hP S.power S.room S.test_short sample key S.small interp
     (error f Y bf df interp G H dG dH j adv)
@@ -542,7 +542,7 @@ lemma eval_add (ht : t < p) (ha : F.Evaluates w K (h + 1) a t x)
   obtain ⟨u, _, hu, rfl⟩ := ha
   obtain ⟨v, _, hv, rfl⟩ := hb
   obtain ⟨z, lz, hz⟩ := F.horner_exists R.hp R.hk le_rfl ht c
-  refine ⟨z, lz, hz, ?_⟩
+  use z, lz, hz
   suffices ∀ i ≤ h + 1, slot w p z i = fieldAdd p (slot w p u i) (slot w p v i) from
     this _ le_rfl
   intro i
@@ -565,7 +565,7 @@ lemma eval_scale (ht : t < p) (hc : c < p) (ha : F.Evaluates w K (h + 1) a t x)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨u, _, hu, rfl⟩ := ha
   obtain ⟨v, lv, hv⟩ := F.horner_exists R.hp R.hk le_rfl ht b
-  refine ⟨v, lv, hv, ?_⟩
+  use v, lv, hv
   suffices ∀ i ≤ h + 1, slot w p v i = F.mul c (slot w p u i) from this _ le_rfl
   intro i
   induction i using Relativized.succ_induction
@@ -606,7 +606,7 @@ lemma eval_constant (ht : t < p) (init : ∀ i < h, slot w p a i = 0)
       intro hi
       have l := succ_le_iff_lt.mp hi
       rw [hz.2 i (lt_succ_iff_le.mpr l.le), init i l, ih l.le, F.mul_zero ht, F.add_zero F.pow.pos]
-  refine ⟨z, lz, hz, ?_⟩
+  use z, lz, hz
   rw [hz.2 h (lt_add_one _), partialEq h le_rfl, F.mul_zero ht,
     F.add_zero (slot_lt R.hp _ _), last]
 
@@ -626,7 +626,7 @@ lemma eval_shift (ht : t < p) (ha : F.Evaluates w K (h + 1) a t x)
       intro hi
       have l := succ_le_iff_lt.mp hi
       rw [hv.2 i (lt_succ_iff_le.mpr l.le), hu.2 _ (lt_succ_iff_le.mpr hi), step i l, ih l.le]
-  refine ⟨v, lv, hv, ?_⟩
+  use v, lv, hv
   rw [hv.2 h (lt_add_one _), partialEq h le_rfl, last,
     F.zero_add (F.closed.mul_lt _ ht _ (slot_lt R.hp _ _))]
 
@@ -1343,7 +1343,7 @@ variable {p X s w K : V} {C d : ℕ}
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma DecoderScale.grid_room (S : DecoderScale X C d s w p K) :
     GridRoom p w K (curveDegree s) s := by
-  refine ⟨⟨S.alphabet, S.power⟩, zero_lt_one.trans S.grid.1, S.grid_small, ?_⟩
+  use ⟨S.alphabet, S.power⟩, zero_lt_one.trans S.grid.1, S.grid_small
   have large : (1 : V) ≤ 64 := by simp
   have le : s - 1 ≤ curveDegree s := le_mul_of_one_le_left (Arithmetic.zero_le _) large
   exact (sub_add_self_of_le S.grid.1.le).symm.le.trans (add_le_add_left le 1)

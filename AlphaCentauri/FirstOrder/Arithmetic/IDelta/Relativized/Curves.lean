@@ -36,7 +36,8 @@ lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
     by_contra! h
     exact high.not_ge (hs.trans (by simpa using pow_le_pow_left₀ (Arithmetic.zero_le _) h 10))
   have sub := sub_add_self_of_le gt.le
-  exact ⟨s, gt, le_of_not_gt (fun e ↦ least H e test), hs,
+  use s
+  exact ⟨gt, le_of_not_gt (fun e ↦ least H e test), hs,
     lt_of_not_ge (least _ (succ_le_iff_lt.mp sub.le))⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
@@ -143,7 +144,8 @@ lemma decoder_scale (C d : ℕ) (large : (decoderThreshold C d : V) ≤ log X) :
     apply le_trans (pow_le_pow_left₀ (Arithmetic.zero_le _) bound 65)
     rw [← pow_mul]
     exact pow_le_pow_right₀ high.le (Nat.le_add_left _ _)
-  exact ⟨s, w, p, K, ⟨high, room, grid, capacity, pw, low, upper, hp, lower, short,
+  use s, w, p, K
+  exact ⟨⟨high, room, grid, capacity, pw, low, upper, hp, lower, short,
     bits, cube, hk, lk.trans le⟩, field⟩
 
 end DecoderScale
@@ -302,7 +304,8 @@ lemma character_balance (room : CountRoom X d) (short : p ≤ (log X) ^ d)
     have z : F.mul a v % 2 = 0 := (F.char_equal hu hu' hv).mp e
     have eq := div_add_mod (F.mul a v) 2
     rw [z, add_zero] at eq
-    refine ⟨F.mul a v / 2, ⟨?_, eq.symm⟩, ?_⟩
+    use F.mul a v / 2
+    refine ⟨⟨?_, eq.symm⟩, ?_⟩
     · apply (mul_lt_mul_iff_right₀ zero_lt_two).mp
       rw [eq, half]
       exact F.closed.mul_lt _ ha _ hv
@@ -327,7 +330,8 @@ lemma count_tail {P : V → Prop} [level.DefinablePred P] (room : CountRoom X d)
   obtain ⟨j, hj, _⟩ := count_exists (P := P) room (pos.trans short)
   have whole : CountOf (1 + (p - 1)) P r := by rwa [add_comm, sub_add_self_of_le pos]
   have e := sum_append whole hj hk
-  exact ⟨k, e.symm ▸ (show k ≤ j + k from le_add_self), hk⟩
+  use k
+  exact ⟨e.symm ▸ (show k ≤ j + k from le_add_self), hk⟩
 
 namespace WordField
 
@@ -357,7 +361,7 @@ lemma character_row (hp : Exponential w p) (hK : Exponential (w * n) K)
     · rintro ⟨i, hi, ei, ej⟩
       exact (ux i ⟨hi, ei⟩).symm.trans (uy i ⟨hi, ej⟩)
     · rintro rfl
-      exact ⟨x, hx, ex, ey⟩
+      use x
   by_cases ne : x = y
   · have all : Sums p (fun _ ↦ 1) p := by simpa using sum_constant p 1
     have size : p / 2 + p / 2 * truthBit (F.Common w K n a b t) = p := by
@@ -501,7 +505,8 @@ lemma pair_unique {R : V → V → Prop}
     ∃! q, q < P * P ∧ R (q % P) (q / P) := by
   obtain ⟨a, ha, b, hb, e, un⟩ := h
   have pos := lt_of_le_of_lt (Arithmetic.zero_le _) ha
-  refine ⟨a + P * b, ⟨pack_lt ha hb, ?_⟩, ?_⟩
+  use a + P * b
+  refine ⟨⟨pack_lt ha hb, ?_⟩, ?_⟩
   · rw [add_comm, div_mul_add' _ _ ha, mul_comm P, mod_mul_add_of_lt _ _ ha]
     exact e
   · rintro q ⟨hq, eq⟩
@@ -533,7 +538,8 @@ lemma curve_value (hp : Exponential w p) (hP : Exponential (w * m) P) (ht : t < 
   have dg : level.DefinableRel G := by unfold G curve; definability
   obtain ⟨x, hx, e⟩ := slot_pack (F := G) hp hP (fun i _ ↦
     ⟨_, F.curve_lt (slot_lt hp y i) ht (slot_lt hp a i) (slot_lt hp b i), rfl⟩)
-  exact ⟨x, ⟨hx, e⟩, fun _ h ↦ slot_ext hp hP h.1 hx
+  use x
+  exact ⟨⟨hx, e⟩, fun _ h ↦ slot_ext hp hP h.1 hx
     (fun i hi ↦ (h.2 i hi).symm.trans (e i hi))⟩
 
 lemma vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
@@ -544,7 +550,8 @@ lemma vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
   have unique (i : V) : ∃! a, a < p ∧ G i a :=
     F.curve_one_point (slot_lt hp y i) ht nt (slot_lt hp b i) (slot_lt hp x i)
   obtain ⟨a, ha, e⟩ := slot_pack (F := G) hp hP (fun i _ ↦ (unique i).exists)
-  exact ⟨a, ⟨ha, e⟩, fun u h ↦ slot_ext hp hP h.1 ha (fun i hi ↦
+  use a
+  exact ⟨⟨ha, e⟩, fun u h ↦ slot_ext hp hP h.1 ha (fun i hi ↦
     (unique i).unique ⟨slot_lt hp u i, h.2 i hi⟩ ⟨slot_lt hp a i, e i hi⟩)⟩
 
 lemma vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
@@ -664,7 +671,8 @@ lemma scale_forward (hp : Exponential w p) (hP : Exponential (w * m) P)
   have d : level.DefinableRel G := by unfold G; definability
   obtain ⟨b, hb, eq⟩ := slot_pack (F := G) hp hP (fun i _ ↦
     ⟨_, F.closed.mul_lt _ hc _ (slot_lt hp a i), rfl⟩)
-  exact ⟨b, ⟨hb, eq⟩, fun _ e ↦ slot_ext hp hP e.1 hb
+  use b
+  exact ⟨⟨hb, eq⟩, fun _ e ↦ slot_ext hp hP e.1 hb
     (fun i hi ↦ (e.2 i hi).symm.trans (eq i hi))⟩
 
 lemma scale_backward (hp : Exponential w p) (hP : Exponential (w * m) P)
@@ -674,7 +682,8 @@ lemma scale_backward (hp : Exponential w p) (hP : Exponential (w * m) P)
   have d : level.DefinableRel G := by unfold G; definability
   obtain ⟨a, ha, eq⟩ := slot_pack (F := G) hp hP (fun i _ ↦
     (F.solve_mul hc nc (slot_lt hp b i)).exists)
-  exact ⟨a, ⟨ha, eq⟩, fun u e ↦ slot_ext hp hP e.1 ha
+  use a
+  exact ⟨⟨ha, eq⟩, fun u e ↦ slot_ext hp hP e.1 ha
     (fun i hi ↦ F.cancel hc (slot_lt hp u i) (slot_lt hp a i) nc
         ((e.2 i hi).trans (eq i hi).symm))⟩
 
@@ -749,7 +758,8 @@ lemma weights_exist (hp : Exponential w p) (hK : Exponential (w * n) K)
   have step : Transition R p := fun _ a ha ↦
     ⟨_, ⟨F.closed.mul_lt _ hc _ ha, rfl⟩, fun _ e ↦ e.2⟩
   obtain ⟨r, lr, start, run⟩ := block_run_exists step hp hK 0 F.closed.size le_rfl K le_rfl hK
-  refine ⟨r, lr, ?_, ?_⟩
+  use r
+  refine ⟨lr, ?_, ?_⟩
   · rw [slot_eq (k := w) (i := 0) (u := 1) (by simp), div_one, start]
   · intro j hj
     obtain ⟨v, le, hv⟩ := place_exists hK hj.le
@@ -797,7 +807,8 @@ lemma substitution_permutation (hp : Exponential w p) (hK : Exponential (w * n) 
     have dg : level.DefinableRel G := by unfold G; definability
     obtain ⟨b, hb, e⟩ := slot_pack (F := G) hp hK (fun i _ ↦
       ⟨_, F.closed.mul_lt _ (slot_lt hp r _) _ (slot_lt hp a i), rfl⟩)
-    exact ⟨b, ⟨hb, e⟩, fun _ z ↦ slot_ext hp hK z.1 hb
+    use b
+    exact ⟨⟨hb, e⟩, fun _ z ↦ slot_ext hp hK z.1 hb
       (fun i hi ↦ (z.2 i hi).trans (e i hi).symm)⟩
   · intro b _
     let G := fun i a ↦ slot w p b i = F.mul (slot w p r (n - (i + 1))) a
@@ -805,9 +816,11 @@ lemma substitution_permutation (hp : Exponential w p) (hK : Exponential (w * n) 
     have nonzero (i : V) := F.weights_nonzero hp hc nc h (sub_le_self n (i + 1))
     have total (i : V) (_ : i < n) : ∃ a < p, G i a := by
       obtain ⟨a, ⟨ha, eq⟩, _⟩ := F.solve_mul (slot_lt hp r _) (nonzero i) (slot_lt hp b i)
-      exact ⟨a, ha, eq.symm⟩
+      use a
+      exact ⟨ha, eq.symm⟩
     obtain ⟨a, ha, e⟩ := slot_pack hp hK total
-    exact ⟨a, ⟨ha, e⟩, fun u z ↦ slot_ext hp hK z.1 ha
+    use a
+    exact ⟨⟨ha, e⟩, fun u z ↦ slot_ext hp hK z.1 ha
       (fun i hi ↦ F.cancel (slot_lt hp r _) (slot_lt hp u i) (slot_lt hp a i)
         (nonzero i) ((z.2 i hi).symm.trans (e i hi)))⟩
 
@@ -870,9 +883,11 @@ lemma substitute_evaluation (hp : Exponential w p) (hK : Exponential (w * n) K)
     ((F.algebra.mul_comm F.closed.unit X).trans (F.algebra.mul_one X)))
   constructor
   · rintro ⟨z, _, hz, rfl⟩
-    exact ⟨u, lu, hu, e.symm.trans (F.horner_unique hv hz n le_rfl)⟩
+    use u
+    exact ⟨lu, hu, e.symm.trans (F.horner_unique hv hz n le_rfl)⟩
   · rintro ⟨z, _, hz, rfl⟩
-    exact ⟨v, lv, hv, e.trans (F.horner_unique hu hz n le_rfl)⟩
+    use v
+    exact ⟨lv, hv, e.trans (F.horner_unique hu hz n le_rfl)⟩
 
 end WordField
 
@@ -901,7 +916,8 @@ lemma test_pair (hp : 1 < p) (ht : t < p) (nt : t ≠ 0) (hv : v < p) :
   have e := sub_add_self_of_le one
   have lt : t - 1 < p - 1 := (add_lt_add_iff_right (1 : V)).mp
     (by rwa [e, sub_add_self_of_le hp.le])
-  refine ⟨v + p * (t - 1), ⟨pack_lt hv lt, ?_, ?_⟩, ?_⟩
+  use v + p * (t - 1)
+  refine ⟨⟨pack_lt hv lt, ?_, ?_⟩, ?_⟩
   · rw [testPoint, div_add_mul_self' _ _ pos, div_eq_zero_of_lt _ hv, zero_add, e]
   · rw [add_comm, mul_comm p, mod_mul_add_of_lt _ _ hv]
   · rintro j ⟨_, eq, rfl⟩
@@ -1040,13 +1056,15 @@ lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   constructor
   · rintro ⟨v, hv, ne, pass, hit⟩
     obtain ⟨u, ⟨hu, e⟩, _⟩ := perm.backward v hv
-    refine ⟨u, hu, ?_, (F.score_change hp hK room short hc nc h e scale G H y D).mp pass,
+    use u
+    refine ⟨hu, ?_, (F.score_change hp hK room short hc nc h e scale G H y D).mp pass,
       (change e).mp hit⟩
     rintro rfl
     exact ne ((perm.forward u hu).unique ⟨hv, e⟩ ⟨hb, sub⟩)
   · rintro ⟨u, hu, ne, pass, hit⟩
     obtain ⟨v, ⟨hv, e⟩, _⟩ := perm.forward u hu
-    refine ⟨v, hv, ?_, (F.score_change hp hK room short hc nc h e scale G H y D).mpr pass,
+    use v
+    refine ⟨hv, ?_, (F.score_change hp hK room short hc nc h e scale G H y D).mpr pass,
       (change e).mpr hit⟩
     rintro rfl
     exact ne ((perm.backward v hv).unique ⟨hu, e⟩ ⟨ha, sub⟩)

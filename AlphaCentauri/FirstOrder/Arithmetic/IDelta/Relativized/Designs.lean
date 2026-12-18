@@ -48,7 +48,8 @@ lemma mask_ranks (h : CountRoom X a) (hw : w ≤ (log X) ^ a) (M : V) :
   obtain ⟨R, b, dR, spec⟩ := uniform_sums (f := fun m i ↦ digit i m) (m := M)
     h.pos (c := 0) (cutoff_step h.cutoff_le) hw
     (fun m _ i _ ↦ by simpa using lt_of_le_of_lt (digit_le_one i m) h.large)
-  exact ⟨R, b, dR, fun m hm ↦ (spec m hm).1⟩
+  use R
+  exact ⟨b, dR, fun m hm ↦ (spec m hm).1⟩
 
 lemma MaskRank.bound (h : MaskRank w m r) : r w ≤ w := by
   have run : Running w (fun i ↦ digit i m) r := h
@@ -385,7 +386,8 @@ lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction�
     have iff : (f j i = f l i) ↔ Common (graphSet Q f) w j l i := by
       constructor
       · intro eq
-        exact ⟨i, hi, by simp only [graphSet, eq]⟩
+        use i
+        exact ⟨hi, by simp only [graphSet, eq]⟩
       · rintro ⟨v, hv, eq⟩
         obtain ⟨rfl, e'⟩ := (graph_eq (range j hj i hi) (range l (hl.trans hj) v hv)).mp eq
         exact e'
@@ -782,7 +784,7 @@ lemma agreement_bounded (a : ℕ) : ℬ[<, lang].Hierarchy 𝚺 0 (agreementForm
 lemma eval_agreementFormula (h : CountRoom X a) (short : w ≤ (log X) ^ a)
     (k Q x y u : V) (env : ℕ → V) :
     (agreementFormula a).Eval ![k,Q,x,y,X,w,u] env ↔ CountOf w (Agrees k Q x y) u := by
-  simp only [agreementFormula, Semiformula.eval_substs]
+  rw [agreementFormula, Semiformula.eval_substs]
   simpa [eval_expose, eval_polyFormula, Matrix.comp_vecCons''] using
     counted_iff (P := Agrees k Q x y) agreeBit_bounded
       (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) (fun i v ↦ eval_agreeBit k Q x y i v env) h short u
@@ -938,7 +940,8 @@ lemma initial_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
   obtain ⟨U, lu, pu, _⟩ := log_pos room.pos
   obtain ⟨N, ⟨ln, pn⟩, _⟩ := power_initial_segment pu (cube_lengths hn size).1
   obtain ⟨M, ⟨lm, pm⟩, _⟩ := power_initial_segment ps (le_mul_self_of_pos_right hq.range_pos)
-  exact ⟨B, z, S, N, room, chosen, chosen.design hq, ps, ls, pn, ln.trans lu,
+  use B, z, S, N
+  exact ⟨room, chosen, chosen.design hq, ps, ls, pn, ln.trans lu,
     short, M, lm, pm⟩
 
 end PositionFormula
@@ -947,9 +950,9 @@ section Cubic
 
 variable {x r s t u a b c d a' b' c' d' : V}
 
-def lin (a b x : V) := a + x*b
-def quad (a b c x : V) := a + x*lin b c x
-def cubic (a b c d x : V) := a + x*quad b c d x
+def linear (a b x : V) := a + x*b
+def quadratic (a b c x : V) := a + x*linear b c x
+def cubic (a b c d x : V) := a + x*quadratic b c d x
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma factor_step {y z q : V} (lt : r < x) (h : y = z + (x - r) * q) (a : V) :
@@ -958,19 +961,19 @@ lemma factor_step {y z q : V} (lt : r < x) (h : y = z + (x - r) * q) (a : V) :
     ← add_mul, add_tsub_self_of_le lt.le, mul_left_comm x (x-r), add_assoc]
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-lemma lin_factor (lt : r < x) (a b : V) :
-    lin a b x = lin a b r + (x-r)*b := by
-  rw [lin, lin, add_assoc, ← add_mul, add_tsub_self_of_le lt.le]
+lemma linear_factor (lt : r < x) (a b : V) :
+    linear a b x = linear a b r + (x-r)*b := by
+  rw [linear, linear, add_assoc, ← add_mul, add_tsub_self_of_le lt.le]
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-lemma quad_factor (lt : r < x) (a b c : V) :
-    quad a b c x = quad a b c r + (x-r)*lin (lin b c r) c x :=
-  factor_step lt (lin_factor lt b c) a
+lemma quadratic_factor (lt : r < x) (a b c : V) :
+    quadratic a b c x = quadratic a b c r + (x-r)*linear (linear b c r) c x :=
+  factor_step lt (linear_factor lt b c) a
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma cubic_factor (lt : r < x) (a b c d : V) :
-    cubic a b c d x = cubic a b c d r + (x-r)*quad (quad b c d r) (lin c d r) d x :=
-  factor_step lt (quad_factor lt b c d) a
+    cubic a b c d x = cubic a b c d r + (x-r)*quadratic (quadratic b c d r) (linear c d r) d x :=
+  factor_step lt (quadratic_factor lt b c d) a
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma cancel_slope {y z y' z' : V} (lt : r < x) (atR : y = y')
@@ -980,22 +983,22 @@ lemma cancel_slope {y z y' z' : V} (lt : r < x) (atR : y = y')
   exact mul_left_cancel₀ ne (add_left_cancel atX)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-lemma lin_unique (lt : r < s) (h : lin a b r = lin a' b' r)
-    (k : lin a b s = lin a' b' s) : a = a' ∧ b = b' := by
-  rw [lin_factor lt, lin_factor lt a' b'] at k
+lemma linear_unique (lt : r < s) (h : linear a b r = linear a' b' r)
+    (k : linear a b s = linear a' b' s) : a = a' ∧ b = b' := by
+  rw [linear_factor lt, linear_factor lt a' b'] at k
   have eq := cancel_slope lt h k
-  rw [lin, lin, eq] at h
+  rw [linear, linear, eq] at h
   exact ⟨add_right_cancel h, eq⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-lemma quad_unique (l : r < s) (m : s < t) (h : quad a b c r = quad a' b' c' r)
-    (k : quad a b c s = quad a' b' c' s) (p : quad a b c t = quad a' b' c' t) :
+lemma quadratic_unique (l : r < s) (m : s < t) (h : quadratic a b c r = quadratic a' b' c' r)
+    (k : quadratic a b c s = quadratic a' b' c' s) (p : quadratic a b c t = quadratic a' b' c' t) :
     a = a' ∧ b = b' ∧ c = c' := by
-  rw [quad_factor l, quad_factor l a' b' c'] at k
-  rw [quad_factor (l.trans m), quad_factor (l.trans m) a' b' c'] at p
-  obtain ⟨eq, ec⟩ := lin_unique m (cancel_slope l h k) (cancel_slope (l.trans m) h p)
-  rw [quad, quad, eq] at h
-  rw [lin, lin, ec] at eq
+  rw [quadratic_factor l, quadratic_factor l a' b' c'] at k
+  rw [quadratic_factor (l.trans m), quadratic_factor (l.trans m) a' b' c'] at p
+  obtain ⟨eq, ec⟩ := linear_unique m (cancel_slope l h k) (cancel_slope (l.trans m) h p)
+  rw [quadratic, quadratic, eq] at h
+  rw [linear, linear, ec] at eq
   exact ⟨add_right_cancel h, add_right_cancel eq, ec⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
@@ -1009,11 +1012,11 @@ lemma cubic_unique (l : r < s) (m : s < t) (n : t < u)
   rw [cubic_factor (l.trans m), cubic_factor (l.trans m) a' b' c' d'] at p
   have e := (l.trans m).trans n
   rw [cubic_factor e, cubic_factor e a' b' c' d'] at q
-  obtain ⟨eq, ef, ed⟩ := quad_unique m n (cancel_slope l h k)
+  obtain ⟨eq, ef, ed⟩ := quadratic_unique m n (cancel_slope l h k)
     (cancel_slope (l.trans m) h p) (cancel_slope e h q)
   rw [cubic, cubic, eq] at h
-  rw [quad, quad, ef] at eq
-  rw [lin, lin, ed] at ef
+  rw [quadratic, quadratic, ef] at eq
+  rw [linear, linear, ed] at ef
   exact ⟨add_right_cancel h, add_right_cancel eq, add_right_cancel ef, ed⟩
 
 end Cubic
@@ -1055,7 +1058,8 @@ lemma four_hits [level.DefinablePred P] (room : CountRoom X a)
   have l' := one_lt_two.trans ((lt_add_one _).trans l)
   obtain ⟨s, hs, ps, es⟩ := rank.surjective l'
   obtain ⟨r, hr, pr, er⟩ := rank.surjective (zero_lt_one.trans l')
-  exact ⟨r, s, t, v, rank.reflect hr (by rw [er, es]; exact zero_lt_one),
+  use r, s, t, v
+  exact ⟨rank.reflect hr (by rw [er, es]; exact zero_lt_one),
     rank.reflect hs (by rw [es, et]; exact one_lt_two),
     rank.reflect ht (by rw [et, ev]; exact lt_add_one _), hv,
     (spec _ hr).mp pr, (spec _ hs).mp ps, (spec _ ht).mp pt, (spec _ hv).mp pv⟩
@@ -1108,7 +1112,7 @@ lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
     Design n w (w*(B*w^3)) 4 (graphSet (B*w^3) (cubicRow B)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (cubicRow B) := by
-    unfold cubicRow cubic quad lin
+    unfold cubicRow cubic quadratic linear
     definability
   have := d.bound
   have := d.graph

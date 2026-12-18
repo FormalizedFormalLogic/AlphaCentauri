@@ -1687,14 +1687,6 @@ lemma WordPaths.permutation (paths : WordPaths hn L T W) (sh : ShiftFamily l N T
   · intro x _
     exact ⟨_,⟨paths.range z i x,rfl⟩,fun y h ↦ h.right.symm⟩
 
-lemma WordPaths.image (paths : WordPaths hn L T W) (z i : V) (x : V) (A : V → Prop) : A (W z i x) ↔
-    ∃ y < N, A y ∧ W z i x = y := by
-  constructor
-  · intro h
-    exact ⟨_,paths.range z i x,h,rfl⟩
-  · rintro ⟨_,_,h,rfl⟩
-    exact h
-
 end PathPermutation
 
 end

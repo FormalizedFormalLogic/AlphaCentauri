@@ -34,7 +34,8 @@ lemma trace_exists [Bounded₁ path] [level.DefinableFunction₁ path]
   case zero =>
     intro _
     obtain ⟨c, hc, hstart, _⟩ := upd u hu 0 (Arithmetic.zero_le _) u hu
-    exact ⟨c, hc, hstart, fun t ht => False.elim ((not_lt_of_ge (Arithmetic.zero_le t)) ht)⟩
+    use c
+    exact ⟨hc, hstart, fun t ht ↦ False.elim ((not_lt_of_ge (Arithmetic.zero_le t)) ht)⟩
   case succ j ih =>
     intro hj
     have hjb : j < b := succ_le_iff_lt.mp hj
@@ -58,11 +59,13 @@ lemma trace_agrees {c d : V} (hc : Trace D path u j c) (hd : Trace D path u j d)
   revert hi
   induction i using succ_induction
   · definability
-  case zero => exact fun _ => hc.1.trans hd.1.symm
+  case zero =>
+    intro _
+    exact hc.left.trans hd.left.symm
   case succ i ih =>
     intro h
     have hij := succ_le_iff_lt.mp h
-    rw [hc.2 i hij, hd.2 i hij, ih hij.le]
+    rw [hc.right i hij, hd.right i hij, ih hij.le]
 
 /-- Dropping the first move of a trace gives a trace of the shifted path. -/
 lemma trace_shift {c d : V} {tail : V → V}
@@ -74,11 +77,11 @@ lemma trace_shift {c d : V} {tail : V → V}
   · definability
   case zero =>
     intro _
-    rw [hc.2 0 (le_iff_lt_succ.mp (Arithmetic.zero_le j)), hc.1, hd.1]
+    rw [hc.right 0 (le_iff_lt_succ.mp (Arithmetic.zero_le j)), hc.left, hd.left]
   case succ i ih =>
     intro h
     have hij := succ_le_iff_lt.mp h
-    rw [hc.2 (i + 1) (le_iff_lt_succ.mp h), hd.2 i hij, shift i hij, ih hij.le]
+    rw [hc.right (i + 1) (le_iff_lt_succ.mp h), hd.right i hij, shift i hij, ih hij.le]
 
 
 end
@@ -90,7 +93,7 @@ lemma path_trace (upd : Updates D B b)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) (hb : 1 ≤ b)
     {u : V} (hu : u < B) (hj : j ≤ b) (x : V) :
     ∃ c < B, Trace D (path j x) u j c :=
-  trace_exists upd rangeD (fun t _ => (digit_le_one (j - (t + 1)) x).trans hb) hu hj
+  trace_exists upd rangeD (fun t _ ↦ (digit_le_one (j - (t + 1)) x).trans hb) hu hj
 
 
 variable {R : V → V → Prop}
@@ -110,7 +113,7 @@ lemma prefix_step (upd : Updates D B b)
   have headBound : path (j + 1) x 0 ≤ 1 := digit_le_one _ _
   have hv := rangeD u hu _ (headBound.trans hb)
   obtain ⟨d, hd, rest⟩ := path_trace upd rangeD hb hv hj x
-  rw [trace_shift (fun t _ => path_shift j x t) tr rest j le_rfl]
+  rw [trace_shift (fun t _ ↦ path_shift j x t) tr rest j le_rfl]
   have hq := child_prefix hw x
   rw [hp] at hq
   rcases le_one_iff_eq_zero_or_one.mp headBound with h | h
@@ -138,7 +141,7 @@ lemma represent_prefix [level.DefinableRel R] (upd : Updates D B b)
     apply And.intro hu
     intro x _ he c _ tr
     rw [hw.zero_uniq, div_one] at he
-    rw [tr.1, he]
+    rw [tr.left, he]
     exact hR
   case succ j ih =>
     intro hj w _ hw p _
@@ -153,7 +156,8 @@ instance avoids_definable (B b : V) : level.DefinableRel (Avoids D B b) := by
 /-- Some `y < B` avoids all traces. -/
 lemma avoids_total (hB : 1 < B) (b x : V) : ∃ y < B, Avoids D B b x y := by
   by_cases h : Avoids D B b x 0
-  · exact ⟨0, zero_lt_one.trans hB, h⟩
+  · use 0
+    exact ⟨zero_lt_one.trans hB, h⟩
   unfold Avoids at h
   push Not at h
   obtain ⟨c, _, hc, hzero⟩ := h
@@ -168,7 +172,7 @@ lemma not_updates (hb : 1 ≤ b) (hB : Exponential b B)
     (rangeD : ∀ c < B, ∀ i ≤ b, D c i < B) : ¬Updates D B b := by
   intro upd
   have h := represent_prefix (R := Avoids D B b) upd rangeD hb hB
-    (fun x _ => avoids_total (lt_of_le_of_lt hb hB.lt) b x) le_rfl
+    (fun x _ ↦ avoids_total (lt_of_le_of_lt hb hB.lt) b x) le_rfl
   obtain ⟨u, hu, rep⟩ := h B le_rfl hB 0 hB.range_pos
   obtain ⟨c, hc, tr⟩ := path_trace upd rangeD hb hu le_rfl u
   exact rep u hu (div_eq_zero_of_lt B hu) c hc tr c hc tr rfl
@@ -189,14 +193,14 @@ instance decoder_definable [level.DefinableRel₃ F] (hF : DecoderGraph F B b) :
   have hd : level.DefinableRel₃ (Completed F B b) := by
     unfold Completed
     definability
-  exact hd.of_iff (fun v => decoder_graph hF (v 0) (v 1) (v 2))
+  exact hd.of_iff (fun v ↦ decoder_graph hF (v 0) (v 1) (v 2))
 
 
 /-- A total single-valued decoder graph within the bounds misses an update. -/
 lemma graph_misses [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b B)
     (hF : DecoderGraph F B b) : Misses F B b := by
   have rangeD : ∀ c < B, ∀ i ≤ b, decoder hF c i < B :=
-    fun _ hc _ hi => (decoder_spec hF hc hi).1
+    fun _ hc _ hi ↦ (decoder_spec hF hc hi).left
   obtain ⟨c, hc, i, hi, w, hw, hmiss⟩ :=
     missed_update (pos_iff_one_le.mp hb) hB rangeD
   use c
@@ -225,25 +229,26 @@ variable {F : V → V → V → Prop} {B b : V}
 /-- A first gap exists. -/
 lemma first_gap_exists [level.DefinableRel₃ F] (h : Misses F B b) :
     ∃ c < B, ∃ i ≤ b, ∃ w < B, FirstGap F B b c i w := by
-  have hd : level.DefinablePred (fun a => ∃ k ≤ b, ∃ z < B, Gap F B b a k z) := by
+  have hd : level.DefinablePred (fun a ↦ ∃ k ≤ b, ∃ z < B, Gap F B b a k z) := by
     unfold Gap
     definability
   obtain ⟨a, ha, hit⟩ := h
   obtain ⟨c, hc, hminc⟩ := least_number hd (x := a) hit
-  have hcb : c < B := lt_of_le_of_lt (le_of_not_gt fun h => hminc a h hit) ha
-  have he : level.DefinablePred (fun k => ∃ z < B, Gap F B b c k z) := by
+  have hcb : c < B := lt_of_le_of_lt (le_of_not_gt fun h ↦ hminc a h hit) ha
+  have he : level.DefinablePred (fun k ↦ ∃ z < B, Gap F B b c k z) := by
     unfold Gap
     definability
   obtain ⟨k, hk, hit'⟩ := hc
   obtain ⟨i, hi, hmini⟩ := least_number he (x := k) hit'
-  have hib : i ≤ b := le_trans (le_of_not_gt fun h => hmini k h hit') hk
+  have hib : i ≤ b := le_trans (le_of_not_gt fun h ↦ hmini k h hit') hk
   have hf : level.DefinablePred (Gap F B b c i) := by
     unfold Gap
     definability
   obtain ⟨z, hz, hit''⟩ := hi
   obtain ⟨w, hw, hminw⟩ := least_number hf (x := z) hit''
-  have hwb : w < B := lt_of_le_of_lt (le_of_not_gt fun h => hminw z h hit'') hz
-  exact ⟨c, hcb, i, hib, w, hwb, hw, hminc, hmini, hminw⟩
+  have hwb : w < B := lt_of_le_of_lt (le_of_not_gt fun h ↦ hminw z h hit'') hz
+  use c
+  exact ⟨hcb, i, hib, w, hwb, hw, hminc, hmini, hminw⟩
 
 
 /-- The message is total, single-valued and missed by every code. -/
@@ -258,16 +263,16 @@ lemma message_missing [level.DefinableRel₃ F] (hb : 0 < b) (hB : Exponential b
       apply And.intro hw
       apply And.intro ((spec w j).mpr (Or.inl ⟨hji, rfl⟩))
       intro z hz
-      exact ((spec z j).mp hz).elim (fun p => p.2) (fun p => (p.1 hji).elim)
+      exact ((spec z j).mp hz).elim (fun p ↦ p.right) (fun p ↦ (p.left hji).elim)
     · obtain ⟨y, hy, hv, uniq⟩ := hF c hc j hj
       use y
       apply And.intro hy
       apply And.intro ((spec y j).mpr (Or.inr ⟨hji, hy, hv⟩))
       intro z hz
-      exact ((spec z j).mp hz).elim (fun p => (hji p.1).elim)
-        (fun p => uniq z p.2.1 p.2.2)
+      exact ((spec z j).mp hz).elim (fun p ↦ (hji p.left).elim)
+        (fun p ↦ uniq z p.right.left p.right.right)
   · rintro ⟨d, hd, decode⟩
-    apply h.1
+    apply h.left
     use d
     apply And.intro hd
     apply And.intro (decode i hi w hw ((spec w i).mpr (Or.inl ⟨rfl, rfl⟩)))
@@ -295,15 +300,15 @@ def updateSentence (φ : Semiformula lang ℕ 3) : Sentence lang :=
 lemma models_updateSentence_iff (φ : Semiformula lang ℕ 3) :
     V↓[lang] ⊧ updateSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
       0 < b → Exponential b B →
-      DecoderGraph (fun y c i => φ.Eval ![y, c, i] e) B b →
-      Misses (fun y c i => φ.Eval ![y, c, i] e) B b := by
+      DecoderGraph (fun y c i ↦ φ.Eval ![y, c, i] e) B b →
+      Misses (fun y c i ↦ φ.Eval ![y, c, i] e) B b := by
   simp [models_iff, eval_embed, Semiformula.eval_univCl, updateSentence, updateFormula,
     DecoderGraph, Misses, Semiformula.eval_substs, le_iff_lt_succ]
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma graph_definable {φ : Semiformula lang ℕ 3}
     (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (e : ℕ → V) :
-    level.DefinableRel₃ (fun y c i => φ.Eval ![y, c, i] e) := by
+    level.DefinableRel₃ (fun y c i ↦ φ.Eval ![y, c, i] e) := by
   apply (Bounding.definable_of_hierarchy hφ e).of_iff
   intro v
   simp [← Matrix.fun_eq_vec_three]
@@ -341,17 +346,17 @@ lemma message_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
 
 lemma eval_gapFormula (v : Fin 5 → V) (e : ℕ → V) :
     (gapFormula φ).Eval v e ↔
-      Gap (fun y c i => φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) (v 4) := by
+      Gap (fun y c i ↦ φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) (v 4) := by
   simp [gapFormula, Gap, Semiformula.eval_substs, le_iff_lt_succ]
 
 lemma eval_firstGapFormula (v : Fin 5 → V) (e : ℕ → V) :
     (firstGapFormula φ).Eval v e ↔
-      FirstGap (fun y c i => φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) (v 4) := by
+      FirstGap (fun y c i ↦ φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) (v 4) := by
   simp [firstGapFormula, FirstGap, eval_gapFormula, Semiformula.eval_substs, le_iff_lt_succ]
 
 lemma eval_messageFormula (v : Fin 4 → V) (e : ℕ → V) :
     (messageFormula φ).Eval v e ↔
-      Message (fun y c i => φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) := by
+      Message (fun y c i ↦ φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) := by
   simp [messageFormula, Message, eval_firstGapFormula, Semiformula.eval_substs, le_iff_lt_succ]
 
 def missingTableFormula (M : Semiformula lang ℕ 4) : Formula lang ℕ :=
@@ -366,15 +371,14 @@ def messageSentence : Sentence lang :=
 lemma models_messageSentence_iff :
     V↓[lang] ⊧ messageSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
       0 < b → Exponential b B →
-      DecoderGraph (fun y c i => φ.Eval ![y, c, i] e) B b →
-      IsMissingTable (fun y c i => φ.Eval ![y, c, i] e)
-        (Message (fun y c i => φ.Eval ![y, c, i] e) B b) B b := by
+      DecoderGraph (fun y c i ↦ φ.Eval ![y, c, i] e) B b →
+      IsMissingTable (fun y c i ↦ φ.Eval ![y, c, i] e)
+        (Message (fun y c i ↦ φ.Eval ![y, c, i] e) B b) B b := by
   simp [models_iff, eval_embed, Semiformula.eval_univCl, messageSentence, missingTableFormula,
     DecoderGraph, IsMissingTable, Semiformula.eval_substs, eval_messageFormula, le_iff_lt_succ]
 
 /-- `𝗜𝚺₀` proves `messageSentence φ` for every bounded `φ`. -/
-lemma message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
-    theory ⊢ messageSentence φ := by
+lemma message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) : theory ⊢ messageSentence φ := by
   apply (provable_iff _).mpr
   intro V _ _ _ _
   apply (models_messageSentence_iff φ).mpr

@@ -49,16 +49,16 @@ variable {V : Type*} [ORingStructure V] [Oracle V]
 
 instance expansion : Tarski.Structure lang V where
   func := (standardModel V).func
-  rel := fun _ r => match r with
+  rel := fun _ r ↦ match r with
     | .old r => (standardModel V).rel r
-    | .query => fun v => Oracle.rel (v 0) (v 1)
+    | .query => fun v ↦ Oracle.rel (v 0) (v 1)
 
-instance : Tarski.Structure.Eq lang V := ⟨fun _ _ => Iff.rfl⟩
-instance : Tarski.Structure.LT lang V := ⟨fun _ _ => Iff.rfl⟩
+instance : Tarski.Structure.Eq lang V := ⟨fun _ _ ↦ Iff.rfl⟩
+instance : Tarski.Structure.LT lang V := ⟨fun _ _ ↦ Iff.rfl⟩
 instance : Tarski.Structure.Zero lang V := ⟨rfl⟩
 instance : Tarski.Structure.One lang V := ⟨rfl⟩
-instance : Tarski.Structure.Add lang V := ⟨fun _ _ => rfl⟩
-instance : Tarski.Structure.Mul lang V := ⟨fun _ _ => rfl⟩
+instance : Tarski.Structure.Add lang V := ⟨fun _ _ ↦ rfl⟩
+instance : Tarski.Structure.Mul lang V := ⟨fun _ _ ↦ rfl⟩
 
 /-- The atomic formula `rel #0 #1`. -/
 def atom {ξ : Type*} : Semiformula lang ξ 2 := .rel Relation.query ![#0, #1]
@@ -68,7 +68,7 @@ lemma eval_atom {ξ : Type*} (v : Fin 2 → V) (e : ξ → V) :
     atom.Eval v e ↔ rel (v 0) (v 1) := Iff.rfl
 
 instance query_defined : level.DefinableRel (rel : V → V → Prop) :=
-  .mkPolarity (atom (ξ := V)) (show ℬ[<, lang].Hierarchy 𝚺 0 _ from .rel _ _ _ _) fun _ => Iff.rfl
+  .mkPolarity (atom (ξ := V)) (show ℬ[<, lang].Hierarchy 𝚺 0 _ from .rel _ _ _ _) fun _ ↦ Iff.rfl
 
 /-- Arithmetic terms have the same value in the expansion. -/
 lemma val_embed {n : ℕ} {ξ : Type*} (t : ArithmeticSemiterm ξ n)
@@ -112,7 +112,7 @@ instance (priority := low) of_arithmetic {k : ℕ} {P : (Fin k → V) → Prop}
     [h : 𝚺ᴬ₀.Definable P] : level.Definable P := by
   obtain ⟨φ,hφ⟩ := h
   exact .mkPolarity _ (lift_bounded φ.sigma_prop)
-    fun w => hφ.iff.symm.trans (eval_embed φ.val w id).symm
+    fun w ↦ hφ.iff.symm.trans (eval_embed φ.val w id).symm
 
 /-- Induction for predicates definable by a bounded `lang`-formula. -/
 @[elab_as_elim]
@@ -142,11 +142,11 @@ lemma least_number [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] {
   by_contra! no
   suffices ∀ a : V, ∀ z < a, ¬P z from this (x+1) x (by simp) hx
   apply succ_induction
-  · have hn : level.DefinablePred (fun z => ¬P z) :=
+  · have hn : level.DefinablePred (fun z ↦ ¬P z) :=
       .of_zero hP.notSigma
     have d := Bounding.HierarchySymbol.Definable.ball (ℬ := ℬ[<, lang])
       (R := Semiformula.Operator.LT.lt) (by rfl)
-      (P := fun (_ : Fin 1 → V) z => ¬P z)
+      (P := fun (_ : Fin 1 → V) z ↦ ¬P z)
       (hn.retraction ![0]) (#0)
     exact d
   · simp
@@ -184,10 +184,10 @@ private lemma unpack (M : Type*) (s : Tarski.Structure lang M)
   let ops : ORingStructure M := {
     zero := s.func .zero ![]
     one := s.func .one ![]
-    add := fun x y => s.func .add ![x,y]
-    mul := fun x y => s.func .mul ![x,y]
-    lt := fun x y => s.rel (.old .lt) ![x,y] }
-  let o : Oracle M := ⟨fun x y => s.rel .query ![x,y]⟩
+    add := fun x y ↦ s.func .add ![x,y]
+    mul := fun x y ↦ s.func .mul ![x,y]
+    lt := fun x y ↦ s.rel (.old .lt) ![x,y] }
+  let o : Oracle M := ⟨fun x y ↦ s.rel .query ![x,y]⟩
   use ops, o
   apply Tarski.Structure.ext
   · apply funext₃
@@ -242,41 +242,41 @@ variable {f : (Fin k → V) → V} {P : (Fin k → V) → V → Prop}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma rename (hf : FunctionGraph f) (ι : Fin k → Fin l) :
-    FunctionGraph (fun v => f (fun i => v (ι i))) :=
+    FunctionGraph (fun v ↦ f (fun i ↦ v (ι i))) :=
   ⟨hf.bound.retraction ι, DefinableFunction.retraction hf.graph ι⟩
 
 /-- Substituting a `FunctionGraph` function preserves definability. -/
 lemma bind (hf : FunctionGraph f)
-    (hp : level.Definable (fun w => P (w ·.succ) (w 0))) :
-    level.Definable (fun v => P v (f v)) := by
+    (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    level.Definable (fun v ↦ P v (f v)) := by
   obtain ⟨t,ht⟩ := hf.bound.bounded
-  have aux : level.Definable (fun v =>
+  have aux : level.Definable (fun v ↦
       ∃ z < (t.lMap embed).val v id + 1, z = f v ∧ P v z) := by
     have d := Definable.bexs (R := Semiformula.Operator.LT.lt) (ℬ := ℬ[<,lang])
-      (by rfl) (P := fun v z => z = f v ∧ P v z)
+      (by rfl) (P := fun v z ↦ z = f v ∧ P v z)
       (hf.graph.and hp) ‘!!(t.lMap embed) + 1’
     simpa using d
   apply aux.of_iff
   intro v
   rw [val_embed]
-  exact ⟨fun h => ⟨f v, le_iff_lt_succ.mp (ht v), rfl, h⟩,
+  exact ⟨fun h ↦ ⟨f v, le_iff_lt_succ.mp (ht v), rfl, h⟩,
     by rintro ⟨z,_,rfl,h⟩; exact h⟩
 
 /-- Substituting `FunctionGraph` functions for the first `n` coordinates preserves definability. -/
 private lemma partial_subst {R : (Fin k → V) → Prop} (dR : level.Definable R)
     (n : ℕ) (hn : n ≤ k) (g : Fin k → (Fin l → V) → V) (hg : ∀ i, FunctionGraph (g i))
     (ι : ∀ i : Fin k, n ≤ i.val → Fin l) :
-    level.Definable (fun v => R (fun i => if h : n ≤ i.val then v (ι i h) else g i v)) := by
+    level.Definable (fun v ↦ R (fun i ↦ if h : n ≤ i.val then v (ι i h) else g i v)) := by
   induction n generalizing l with
   | zero =>
-    simpa using dR.retraction (fun i => ι i (Nat.zero_le _))
+    simpa using dR.retraction (fun i ↦ ι i (Nat.zero_le _))
   | succ n ih =>
     let j : Fin k := ⟨n,hn⟩
     let shift : ∀ i : Fin k, n ≤ i.val → Fin (l+1) :=
-      fun i _ => if h : n+1 ≤ i.val then (ι i h).succ else 0
-    have d := ih (Nat.le_of_succ_le hn) _ (fun i => (hg i).rename Fin.succ) shift
-    refine ((hg j).bind (P := fun v z =>
-      R (fun i => if h : n+1 ≤ i.val then v (ι i h) else if i = j then z else g i v)) ?_).of_iff ?_
+      fun i _ ↦ if h : n+1 ≤ i.val then (ι i h).succ else 0
+    have d := ih (Nat.le_of_succ_le hn) _ (fun i ↦ (hg i).rename Fin.succ) shift
+    refine ((hg j).bind (P := fun v z ↦
+      R (fun i ↦ if h : n+1 ≤ i.val then v (ι i h) else if i = j then z else g i v)) ?_).of_iff ?_
     · apply d.of_iff
       intro w
       apply iff_of_eq
@@ -302,8 +302,8 @@ private lemma partial_subst {R : (Fin k → V) → Prop} (dR : level.Definable R
 
 lemma subst {R : (Fin k → V) → Prop} (dR : level.Definable R)
     {g : Fin k → (Fin l → V) → V} (hg : ∀ i, FunctionGraph (g i)) :
-    level.Definable (fun v => R (g · v)) := by
-  have d := partial_subst dR k le_rfl g hg (fun i h => (i.isLt.not_ge h).elim)
+    level.Definable (fun v ↦ R (g · v)) := by
+  have d := partial_subst dR k le_rfl g hg (fun i h ↦ (i.isLt.not_ge h).elim)
   apply d.of_iff
   intro v
   apply iff_of_eq
@@ -313,9 +313,9 @@ lemma subst {R : (Fin k → V) → Prop} (dR : level.Definable R)
 
 lemma comp {F : (Fin k → V) → V} (hF : FunctionGraph F)
     {g : Fin k → (Fin l → V) → V} (hg : ∀ i, FunctionGraph (g i)) :
-    FunctionGraph (fun v => F (g · v)) := by
-  apply FunctionGraph.mk (hF.bound.comp (fun i => (hg i).bound))
-  have d := subst hF.graph (g := (· 0) :> fun i w => g i (w ·.succ)) (by
+    FunctionGraph (fun v ↦ F (g · v)) := by
+  apply FunctionGraph.mk (hF.bound.comp (fun i ↦ (hg i).bound))
+  have d := subst hF.graph (g := (· 0) :> fun i w ↦ g i (w ·.succ)) (by
     intro i
     cases i using Fin.cases with
     | zero => exact ⟨Bounded.var 0, Definable.equal' 0 1⟩
@@ -335,12 +335,12 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 namespace FunctionGraph
 
 @[simp]
-lemma var (i : Fin k) : FunctionGraph (fun v : Fin k → V => v i) :=
+lemma var (i : Fin k) : FunctionGraph (fun v : Fin k → V ↦ v i) :=
   ⟨Bounded.var i, Definable.equal' 0 i.succ⟩
 
 @[simp]
-lemma const (c : V) : FunctionGraph (fun _ : Fin k → V => c) :=
-  ⟨Bounded.const c, of_arithmetic (h := (DefinableBoundedFunction.const c).2)⟩
+lemma const (c : V) : FunctionGraph (fun _ : Fin k → V ↦ c) :=
+  ⟨Bounded.const c, of_arithmetic (h := (DefinableBoundedFunction.const c).right)⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma of_iff {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v = g v) :
@@ -351,95 +351,95 @@ lemma of_iff {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v 
 lemma apply₁ {F : V → V} {f₁ : (Fin k → V) → V}
     [b : Bounded₁ F] [d : level.DefinableFunction₁ F]
     (h₁ : FunctionGraph f₁) :
-    FunctionGraph (fun v => F (f₁ v)) :=
-  comp (F := fun u : Fin 1 → V => F (u 0)) ⟨b,d⟩
+    FunctionGraph (fun v ↦ F (f₁ v)) :=
+  comp (F := fun u : Fin 1 → V ↦ F (u 0)) ⟨b,d⟩
     (g := ![f₁]) (by simp [*])
 
 lemma pred₁ {P : V → Prop} {f₁ : (Fin k → V) → V}
     [d : level.DefinablePred P]
     (h₁ : FunctionGraph f₁) :
-    level.Definable (fun v => P (f₁ v)) :=
+    level.Definable (fun v ↦ P (f₁ v)) :=
   subst d (g := ![f₁]) (by simp [*])
 
 lemma apply₂ {F : V → V → V} {f₁ f₂ : (Fin k → V) → V}
     [b : Bounded₂ F] [d : level.DefinableFunction₂ F]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) :
-    FunctionGraph (fun v => F (f₁ v) (f₂ v)) :=
-  comp (F := fun u : Fin 2 → V => F (u 0) (u 1)) ⟨b,d⟩
+    FunctionGraph (fun v ↦ F (f₁ v) (f₂ v)) :=
+  comp (F := fun u : Fin 2 → V ↦ F (u 0) (u 1)) ⟨b,d⟩
     (g := ![f₁, f₂]) (by simp [Fin.forall_fin_succ, *])
 
 lemma pred₂ {P : V → V → Prop} {f₁ f₂ : (Fin k → V) → V}
     [d : level.DefinableRel P]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) :
-    level.Definable (fun v => P (f₁ v) (f₂ v)) :=
+    level.Definable (fun v ↦ P (f₁ v) (f₂ v)) :=
   subst d (g := ![f₁, f₂]) (by simp [Fin.forall_fin_succ, *])
 
 lemma apply₃ {F : V → V → V → V} {f₁ f₂ f₃ : (Fin k → V) → V}
     [b : Bounded₃ F] [d : level.DefinableFunction₃ F]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) (h₃ : FunctionGraph f₃) :
-    FunctionGraph (fun v => F (f₁ v) (f₂ v) (f₃ v)) :=
-  comp (F := fun u : Fin 3 → V => F (u 0) (u 1) (u 2)) ⟨b,d⟩
+    FunctionGraph (fun v ↦ F (f₁ v) (f₂ v) (f₃ v)) :=
+  comp (F := fun u : Fin 3 → V ↦ F (u 0) (u 1) (u 2)) ⟨b,d⟩
     (g := ![f₁, f₂, f₃]) (by simp [Fin.forall_fin_succ, *])
 
 lemma pred₃ {P : V → V → V → Prop} {f₁ f₂ f₃ : (Fin k → V) → V}
     [d : level.DefinableRel₃ P]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) (h₃ : FunctionGraph f₃) :
-    level.Definable (fun v => P (f₁ v) (f₂ v) (f₃ v)) :=
+    level.Definable (fun v ↦ P (f₁ v) (f₂ v) (f₃ v)) :=
   subst d (g := ![f₁, f₂, f₃]) (by simp [Fin.forall_fin_succ, *])
 
 lemma pred₄ {P : V → V → V → V → Prop} {f₁ f₂ f₃ f₄ : (Fin k → V) → V}
     [d : level.DefinableRel₄ P]
     (h₁ : FunctionGraph f₁) (h₂ : FunctionGraph f₂) (h₃ : FunctionGraph f₃)
     (h₄ : FunctionGraph f₄) :
-    level.Definable (fun v => P (f₁ v) (f₂ v) (f₃ v) (f₄ v)) :=
+    level.Definable (fun v ↦ P (f₁ v) (f₂ v) (f₃ v) (f₄ v)) :=
   subst d (g := ![f₁, f₂, f₃, f₄]) (by simp [Fin.forall_fin_succ, *])
 
 variable {f : (Fin k → V) → V} {P : (Fin k → V) → V → Prop}
 
 lemma all_lt (hf : FunctionGraph f)
-    (hp : level.Definable (fun w => P (w ·.succ) (w 0))) :
-    level.Definable (fun v => ∀ z < f v, P v z) := by
-  apply hf.bind (P := fun v x => ∀ z < x, P v z)
+    (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    level.Definable (fun v ↦ ∀ z < f v, P v z) := by
+  apply hf.bind (P := fun v x ↦ ∀ z < x, P v z)
   have h := Definable.ball (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z => P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) #0
   exact h
 
 lemma all_le (hf : FunctionGraph f)
-    (hp : level.Definable (fun w => P (w ·.succ) (w 0))) :
-    level.Definable (fun v => ∀ z ≤ f v, P v z) := by
-  apply hf.bind (P := fun v x => ∀ z ≤ x, P v z)
+    (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    level.Definable (fun v ↦ ∀ z ≤ f v, P v z) := by
+  apply hf.bind (P := fun v x ↦ ∀ z ≤ x, P v z)
   have h := Definable.ball (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z => P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) ‘#0 + 1’
   simpa [lt_succ_iff_le] using h
 
 lemma ex_lt (hf : FunctionGraph f)
-    (hp : level.Definable (fun w => P (w ·.succ) (w 0))) :
-    level.Definable (fun v => ∃ z < f v, P v z) := by
-  apply hf.bind (P := fun v x => ∃ z < x, P v z)
+    (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    level.Definable (fun v ↦ ∃ z < f v, P v z) := by
+  apply hf.bind (P := fun v x ↦ ∃ z < x, P v z)
   have h := Definable.bexs (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z => P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) #0
   exact h
 
 lemma ex_le (hf : FunctionGraph f)
-    (hp : level.Definable (fun w => P (w ·.succ) (w 0))) :
-    level.Definable (fun v => ∃ z ≤ f v, P v z) := by
-  apply hf.bind (P := fun v x => ∃ z ≤ x, P v z)
+    (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    level.Definable (fun v ↦ ∃ z ≤ f v, P v z) := by
+  apply hf.bind (P := fun v x ↦ ∃ z ≤ x, P v z)
   have h := Definable.bexs (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z => P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) ‘#0 + 1’
   simpa [lt_succ_iff_le] using h
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma neg {A : (Fin k → V) → Prop} (d : level.Definable A) :
-    level.Definable (fun v => ¬A v) := .of_zero d.notSigma
+    level.Definable (fun v ↦ ¬A v) := .of_zero d.notSigma
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma implies {A B : (Fin k → V) → Prop} (da : level.Definable A) (db : level.Definable B) :
-    level.Definable (fun v => A v → B v) :=
-  ((neg da).or db).of_iff (fun _ => imp_iff_not_or)
+    level.Definable (fun v ↦ A v → B v) :=
+  ((neg da).or db).of_iff (fun _ ↦ imp_iff_not_or)
 
 attribute [aesop 5 (rule_sets := [Definability]) safe] apply₁ apply₂ apply₃
 attribute [aesop 6 (rule_sets := [Definability]) safe] pred₁ pred₂ pred₃ pred₄
@@ -448,16 +448,16 @@ attribute [aesop 9 (rule_sets := [Definability]) safe] neg implies
 
 end FunctionGraph
 
-abbrev Graph₁ (f : V → V) := FunctionGraph (k := 1) (fun v => f (v 0))
-abbrev Graph₂ (f : V → V → V) := FunctionGraph (k := 2) (fun v => f (v 0) (v 1))
-abbrev Graph₃ (f : V → V → V → V) := FunctionGraph (k := 3) (fun v => f (v 0) (v 1) (v 2))
+abbrev Graph₁ (f : V → V) := FunctionGraph (k := 1) (fun v ↦ f (v 0))
+abbrev Graph₂ (f : V → V → V) := FunctionGraph (k := 2) (fun v ↦ f (v 0) (v 1))
+abbrev Graph₃ (f : V → V → V → V) := FunctionGraph (k := 3) (fun v ↦ f (v 0) (v 1) (v 2))
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma iff_defined {A B : (Fin k → V) → Prop}
     (da : level.Definable A) (db : level.Definable B) :
-    level.Definable (fun v => A v ↔ B v) :=
+    level.Definable (fun v ↦ A v ↔ B v) :=
   ((FunctionGraph.implies da db).and (FunctionGraph.implies db da)).of_iff
-    (fun _ => iff_iff_implies_and_implies)
+    (fun _ ↦ iff_iff_implies_and_implies)
 
 attribute [aesop 1 (rule_sets := [Definability]) safe] iff_defined
 
@@ -471,8 +471,8 @@ variable {V : Type*} [ORingStructure V] [Oracle V] {ξ : Type*} {n k : ℕ}
 private lemma arithmetic_term (t : Semiterm lang ξ n) (e : ξ → V) :
     ∃ s : ArithmeticSemiterm V n, ∀ v : Fin n → V, s.val v id = t.val v e := by
   induction t with
-  | bvar i => exact ⟨#i, fun _ => rfl⟩
-  | fvar i => exact ⟨&(e i), fun _ => rfl⟩
+  | bvar i => exact ⟨#i, fun _ ↦ rfl⟩
+  | fvar i => exact ⟨&(e i), fun _ ↦ rfl⟩
   | func f t ih =>
     choose s hs using ih
     use .func f s
@@ -482,8 +482,8 @@ private lemma arithmetic_term (t : Semiterm lang ξ n) (e : ξ → V) :
 
 private lemma atomic_defined (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
     (r : Relation k) (t : Fin k → Semiterm lang ξ n) (e : ξ → V) :
-    𝚺ᴬ₀.Definable (fun v => (Semiformula.rel (L := lang) r t).Eval v e) := by
-  choose s hs using fun i => arithmetic_term (t i) e
+    𝚺ᴬ₀.Definable (fun v ↦ (Semiformula.rel (L := lang) r t).Eval v e) := by
+  choose s hs using fun i ↦ arithmetic_term (t i) e
   cases r with
   | old r =>
     have d : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 (Semiformula.rel r s) := .rel _ _ _ _
@@ -500,7 +500,7 @@ private lemma atomic_defined (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Pr
 /-- A bounded `lang`-formula defines a `𝚺ᴬ₀` predicate if the oracle is `𝚺ᴬ₀`-definable. -/
 lemma eliminate_oracle (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
     {φ : Semiformula lang ξ n} (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (e : ξ → V) :
-    𝚺ᴬ₀.Definable (fun v => φ.Eval v e) := by
+    𝚺ᴬ₀.Definable (fun v ↦ φ.Eval v e) := by
   replace hφ := Bounding.Hierarchy.zero_iff_bounded.mp hφ
   induction hφ with
   | verum | falsum => simp
@@ -538,7 +538,7 @@ lemma scheme_of_definable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this
   intro e
-  apply ISigma0.succ_induction (P := fun x => φ.Eval ![x] e)
+  apply ISigma0.succ_induction (P := fun x ↦ φ.Eval ![x] e)
   apply (eliminate_oracle hR hφ e).of_iff
   intro v
   have hv : ![v 0] = v := by funext i; have : i = 0 := Subsingleton.elim _ _; subst i; rfl
@@ -550,15 +550,14 @@ lemma interpret [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {σ : Sentence lang} (h : the
   Theory.Proof.sound h ((models_theory_iff V).mpr ⟨inferInstance, scheme_of_definable hR⟩)
 
 /-- `theory` is conservative over `𝗜𝚺₀` for arithmetic sentences. -/
-lemma conservative (σ : ArithmeticSentence) :
-    (theory ⊢ Semiformula.lMap embed σ) ↔ (𝗜𝚺₀ ⊢ σ) := by
+lemma conservative (σ : ArithmeticSentence) : (theory ⊢ Semiformula.lMap embed σ) ↔ (𝗜𝚺₀ ⊢ σ) := by
   constructor
   · intro h
     apply Arithmetic.complete.{0}
     intro M _ _
-    let : Oracle M := ⟨fun _ _ => False⟩
+    let : Oracle M := ⟨fun _ _ ↦ False⟩
     have empty : 𝚺ᴬ₀.DefinableRel (rel : M → M → Prop) := by
-      change 𝚺ᴬ₀.Definable (fun _ : Fin 2 → M => False)
+      change 𝚺ᴬ₀.Definable (fun _ : Fin 2 → M ↦ False)
       infer_instance
     exact (Semiformula.models_lMap (Φ := embed) (s₂ := expansion)).mp (interpret h empty)
   · intro h

@@ -32,11 +32,11 @@ namespace BinaryLaws
 variable {α : Type*} {A M : α → α → α} {o i c : α}
 
 /-- Addition of the quadratic extension by a root of `x * x + x = c`, on pairs. -/
-def extAdd (A : α → α → α) (x y : α × α) : α × α := (A x.1 y.1, A x.2 y.2)
+def extAdd (A : α → α → α) (x y : α × α) : α × α := (A x.fst y.fst, A x.snd y.snd)
 
 /-- Multiplication of the quadratic extension, with the root `ω` satisfying `ω * ω = ω + c`. -/
 def extMul (A M : α → α → α) (c : α) (x y : α × α) : α × α :=
-  (A (M x.1 y.1) (M c (M x.2 y.2)), A (A (M x.1 y.2) (M x.2 y.1)) (M x.2 y.2))
+  (A (M x.fst y.fst) (M c (M x.snd y.snd)), A (A (M x.fst y.snd) (M x.snd y.fst)) (M x.snd y.snd))
 
 variable (h : BinaryLaws A M o i c)
 include h
@@ -76,7 +76,7 @@ lemma norm_ne (a b : α) (ne : (a, b) ≠ (o, o)) : A (M a (A a b)) (M c (M b b)
   by_cases z : b = o
   · subst b
     rw [h.add_zero, h.mul_zero, h.mul_zero, h.add_zero] at eq
-    have na : a ≠ o := fun e => ne (by rw [e])
+    have na : a ≠ o := fun e ↦ ne (by rw [e])
     exact na (h.mul_left_cancel na (eq.trans (h.mul_zero a).symm))
   obtain ⟨v, inv⟩ := h.exists_mul_eq_one b z
   have g := congrArg (M (M v v)) eq
@@ -87,7 +87,7 @@ lemma norm_ne (a b : α) (ne : (a, b) ≠ (o, o)) : A (M a (A a b)) (M c (M b b)
   have w : M (M v v) (M c (M b b)) = M c (M (M b v) (M b v)) := by ac_rfl
   rw [h.mul_add, h.mul_add a, h.mul_add, x, y, w, inv, h.mul_one, h.mul_one, h.mul_one,
     h.mul_zero] at g
-  have m := congrArg (fun u => A u c) g
+  have m := congrArg (fun u ↦ A u c) g
   simp only [h.add_assoc, h.add_self, h.add_zero, h.add_comm o c] at m
   exact h.mul_add_self_ne _ m
 
@@ -109,9 +109,10 @@ lemma of_bijective {β : Type*} {A' M' : β → β → β} {o' i' c' : β} (f : 
   · intro a b d; apply inj; rw [mul, mul, mul, mul, h.mul_assoc]
   · intro a b d; apply inj; simp only [add, mul, h.mul_add]
   · intro a ha
-    obtain ⟨b, hb⟩ := h.exists_mul_eq_one (f a) (fun e => ha (inj (e.trans zero.symm)))
+    obtain ⟨b, hb⟩ := h.exists_mul_eq_one (f a) (fun e ↦ ha (inj (e.trans zero.symm)))
     obtain ⟨v, rfl⟩ := sur b
-    exact ⟨v, inj (by rw [mul, one, hb])⟩
+    use v
+    exact inj (by rw [mul, one, hb])
   · intro a eq
     have e := congrArg f eq
     rw [add, mul, top] at e
@@ -123,7 +124,8 @@ lemma quadratic : BinaryLaws (extAdd A) (extMul A M c) (o, o) (i, o) (o, c) := b
   have ap : Std.Associative A := ⟨h.add_assoc⟩
   have cp : Std.Commutative A := ⟨h.add_comm⟩
   constructor
-  · exact fun eq => h.one_ne_zero (congrArg Prod.fst eq)
+  · intro eq
+    exact h.one_ne_zero (congrArg Prod.fst eq)
   · rintro ⟨a, b⟩
     simp only [extAdd, h.add_zero]
   · intro x

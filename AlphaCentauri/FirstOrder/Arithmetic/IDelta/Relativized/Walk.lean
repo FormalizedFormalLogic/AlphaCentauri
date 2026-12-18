@@ -16,7 +16,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 /-! ## Walk -/
 
-section LazyAlgebra
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -98,21 +98,6 @@ lemma move_nonneg (x : V) (p : V → V) : minusMove x p ≤ plusMove x p := by
   exact add_le_add (add_le_add (two_mul_le_add_sq _ _) (two_mul_le_add_sq _ _))
     (add_le_add (two_mul_le_add_sq _ _) (two_mul_le_add_sq _ _))
 
-end LazyAlgebra
-
-section LazyDrop
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
 omit [Oracle V] in
 lemma lazy_drop (x y c : V) (p q : V → V) (step : 16 * y = 8 * x + (fourSum p + fourSum q)) :
     (512*plusNorm y c + 510*minusNorm x c) +
@@ -155,21 +140,6 @@ lemma lazy_contract (hn : Exponential n N) (step : LazyStep N T (flipAt hn) f g)
   apply (gap.add ((sh.add fl).scale 32)).weaken
   intro y hy
   exact lazy_drop (f y) (g y) c (movedRow T f y) (movedRow (flipAt hn) f y) (step y hy)
-
-end LazyDrop
-
-section SquareMoves
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
 
 omit [V↓[lang] ⊧* scheme] in
 lemma preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
@@ -220,21 +190,6 @@ lemma flip_square_mean (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   have k : 4 ≤ 2*l := le_self_add.trans_eq (interior_partition hl)
   exact preserve_square (fun _ hi ↦ flip_cost fam hn short space (hi.trans_le k)) df hf hc
 
-end SquareMoves
-
-section Recenter
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
 omit [V↓[lang] ⊧* scheme] in
 lemma MeanTree.increase (d : MeanTree n N E f r) (le : E ≤ F) : MeanTree n N F f r :=
   ⟨d.graph,d.leaf,
@@ -277,21 +232,6 @@ noncomputable def stepFee (l b D W E : V) :=
   spectralError l b D W E + 32*motionCost (2*l) (2*l*b) D +
     512*centerFee (2*l) (W*D) (2*E) (2*b)
 
-end Recenter
-
-section LazyContraction
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
 lemma lazy_contraction (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2 * l) N R D W)
     (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly (2 * l) N P)
@@ -325,21 +265,6 @@ lemma lazy_contraction (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   simp only [tree.leaf y hy,next.leaf y hy]
   exact le_of_eq (by grind only)
 
-end LazyContraction
-
-section LazyRate
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma center_cost_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     a*centerFee n w (2*E) (2*b) ≤ 32*n^4*b^2*w := by
@@ -372,9 +297,9 @@ lemma step_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
   unfold stepFee
   grind only
 
-end LazyRate
+end
 
-section VarianceStep
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -424,23 +349,6 @@ lemma variance_step (hn : Exponential n N)
     ⟨right.graph,fun y hy ↦ (right.leaf y hy).trans (by grind only),right.upper,right.lower⟩
   exact positive_step e
 
-end VarianceStep
-
-section DecayBlock
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
 omit [Oracle V] in
 lemma block_succ {s t : V} (small : i + 1 ≤ 256)
     (ih : (512 + 2 * i) * s ≤ 512 * x + 2 * i * E) (step : 512 * t ≤ 510 * s + E) :
@@ -480,23 +388,6 @@ lemma decay_block (df : Graph₁ f)
   apply le_of_balance (aux _ le_rfl)
   grind only
 
-end DecayBlock
-
-section DyadicDecay
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
 lemma dyadic_decay (df : Graph₁ f)
     (step : ∀ j < L, 512 * f (j + 1) ≤ 510 * f j + E) (fit : 256 * J ≤ L)
     (hK : Exponential J K) :
@@ -528,23 +419,6 @@ lemma dyadic_decay (df : Graph₁ f)
         _ ≤ f 0 + v*E + v*E := add_le_add_left t _
         _ = _ := by grind only
   exact aux _ le_rfl _ le_rfl hK
-
-end DyadicDecay
-
-section VarianceRows
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
 noncomputable def plusVariance (n M : V) (P : V → V → V) (H : V → V → V → V) (i y : V) :=
   plusNorm (2*(M*P i y)) (2*H i n 0)
@@ -603,23 +477,6 @@ lemma variance_rows (hn : Exponential n N) (fam : TestSupply n N R D W)
     (two_mul_le_add_sq _ _).trans (bd i hi y hy))
   exact ⟨U,V,hu,hv⟩
 
-end VarianceRows
-
-section WalkBounds
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
 noncomputable def walkLoss (l b D W E : V) :=
   varianceLoss (2*l) (8*b^2*D) (stepFee l b D W E)
 
@@ -666,23 +523,6 @@ lemma WalkRows.decay (h : WalkRows L (2 * l) N b d e D W P H A₁ A₂)
     (fun i hi ↦ h.contract hn hl fam short space sh hi (step i hi)) fit power).trans
     (add_le_add_left (h.root_bound hn (Arithmetic.zero_le _)) _)
 
-end WalkBounds
-
-section WalkRate
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma standard_brief (m : ℕ) : Brief (m : V) := by
   apply brief_of_bound (d := 1) (X := ((2^m : ℕ) : V))
@@ -728,23 +568,6 @@ lemma walk_error_at_precision (hl : 2 ≤ l)
   unfold walkPrecision
   grind only
 
-end WalkRate
-
-section MeanMotion
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
 def BothMeans (n N w E : V) (f g : V → V) : Prop :=
   MeanLessEq n N w E f g ∧ MeanLessEq n N w E g f
 
@@ -784,23 +607,6 @@ lemma BothMeans.roots (d : BothMeans n N w a f g) (hn : Exponential n N)
     (u : MeanTree n N E (fun y ↦ w * f y) r) (v : MeanTree n N E (fun y ↦ w * g y) s) :
     ¬ Apart (a+n*(E+E)) (r n 0) (s n 0) :=
   fun bad ↦ bad.elim (d.1.bound hn u v).not_gt (d.2.bound hn v u).not_gt
-
-end MeanMotion
-
-section MeanDrift
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
 
 omit [Oracle V] in
 lemma motion_cancel
@@ -846,23 +652,6 @@ lemma mean_drift (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   exact motion_cancel
     (law.roots hn ((tree.2 i t).1.left_scale 16) ((tree.2 (i+1) u).1.left_scale 16))
 
-end MeanDrift
-
-section WalkCounting
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma var_short (h : Brief b) : Brief (8*b^2) := by
   have t : Brief (8 : V) := by simpa only [Nat.cast_ofNat] using standard_brief (V := V) 8
@@ -902,11 +691,11 @@ lemma walk_counting (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   exact (rows.decay hn hl fam sb le_self_add sh step fit power).trans
     ((add_le_add_right (walk_error_at_precision hl be aw) _).trans_eq (by unfold B; grind only))
 
-end WalkCounting
+end
 
 /-! ## Mixing -/
 
-section ProductSquare
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -970,25 +759,6 @@ lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
   apply (((p₁.add p₂).add x).add y).weaken
   exact fun _ _ ↦ product_square _ _ _ _
 
-end ProductSquare
-
-section ProductBudget
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
-
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma mean_product_shift (hx : x ≤ u + δ) (hy : y ≤ v + δ) (hu : u ≤ B) (hb : y ≤ B) :
     8*x*y ≤ 8*u*v + 16*B*δ := by
@@ -1046,25 +816,6 @@ lemma product_rate (one : 1 ≤ n)
   unfold productLoss pairFee fee
   grind only
 
-end ProductBudget
-
-section WalkPair
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
-
 omit [V↓[lang] ⊧* scheme] in
 lemma WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
     (q : WalkRows L n N b d e D W Q G B₁ B₂) (hn : Exponential n N)
@@ -1119,9 +870,9 @@ lemma mixed_product (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   exact ⟨H 0,G 0,_,(r.means.2 _ t).1,(s.means.2 _ t).1,rate,
     r.pair s hn _ le_rfl (a _ le_rfl) (c _ le_rfl)⟩
 
-end WalkPair
+end
 
-section UniformPair
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1200,27 +951,6 @@ lemma UniformPair.event (u : UniformPair b m α β)
   have := u.right.graph
   definability
 
-end UniformPair
-
-section LabelMean
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
-
-variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
-
 lemma FamilyTree.aggregate (l : Brief R) (dZ : level.DefinableRel Z)
     (trees : FamilyTree Z n N R σ ρ G) :
     MeanTree n N (R*σ) (fun y ↦ ρ*σ*tally R (fun i ↦ Z i y))
@@ -1268,27 +998,6 @@ lemma label_tree (lb : Brief b) (lm : Brief m) (pair : UniformPair b m α β)
   rw [e.leaf y hy,pair.hits lb lm d₁ d₂ y,pf y hy,pg y hy]
   grind only
 
-end LabelMean
-
-section LabelBudget
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
-variable {R : V}
-
-variable {U : V → V → V} {x m : V}
-
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
-
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
-
-variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
-
 omit [Oracle V] in
 lemma label_budget (pw : 0 < w) (pr : 0 < ρ) (hr : n * K ≤ ρ)
     (rate : K * E ≤ (82 + 16 * L) * (M * b) ^ 2 * w)
@@ -1324,7 +1033,7 @@ lemma label_mixing (hn : Exponential n N) (lb : Brief b) (lm : Brief m)
   exact label_budget pw pr hr rate
     ((mix.rescale (ρ*σ*m)).bound hn tree (constant_tree _ _ _))
 
-end LabelBudget
+end
 
 section IntersectionMixing
 

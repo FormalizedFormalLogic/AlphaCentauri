@@ -157,7 +157,7 @@ lemma Brief.diagonal_error (l : Brief k) (df : Graph₁ f)
 
 end DiagonalError
 
-section SignedProduct
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -207,15 +207,6 @@ lemma gram_totals (l : Brief k) (dp : Graph₂ P)
   · rw [(l.mul l).plus (packed_product_column f g k) (packed_product_column g f k),
       l.product l f g,l.product l g f,two_mul,add_mul,mul_comm (total k (fun i ↦ Q i y))]
 
-end SignedProduct
-
-section OrthogonalError
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {P Q : V → V → V} {U T : V → V → V → V}
-
 def FlipSeparated (n N k : V) (P Q : V → V → V) : Prop :=
   ∀ i < k, ∀ j < k, i ≠ j → CancelAxis n N (P i) (Q i) (P j) (Q j)
 
@@ -243,15 +234,6 @@ lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated
   apply ((sep i hi j hj ne).scale (W*D)).orthogonal hn _ _ hr hs
   · simpa only [plusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using a
   · simpa only [minusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using w
-
-end OrthogonalError
-
-section GridSumTree
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {P Q : V → V → V} {U T : V → V → V → V}
 
 omit [V↓[lang] ⊧* scheme] in
 lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
@@ -293,7 +275,7 @@ lemma grid_diag (l : Brief k) (dp : Graph₂ P)
   have dq : Graph₂ (fun i y ↦ P (i+k*i) y) := by definability
   exact grid_sum l dq (tree_select h df (fun i hi ↦ pack_lt hi hi))
 
-end GridSumTree
+end
 
 section OrthogonalSum
 
@@ -414,7 +396,7 @@ lemma SuffixOnly.reveal (h : SuffixOnly n N r) (hn : Exponential n N) (hj : j < 
 
 end AxisFunction
 
-section ShiftTotal
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -452,13 +434,6 @@ lemma total_close (l : Brief n) (df : Graph₁ f)
   have right := (l.tot dg).mono ((l.tot df).add (sum_constant n E))
     (fun i hi ↦ le_of_not_gt fun e ↦ point i hi (.inr e))
   exact fun bad ↦ bad.elim left.not_gt right.not_gt
-
-end ShiftTotal
-
-section Telescope
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
 
 omit [Oracle V] in
 lemma telescope_cancel {p q t : V} (eq : t + a = p + b)
@@ -533,13 +508,6 @@ lemma MeanTree.telescope (h : MeanTree n N E f r) (hr : SuffixOnly n N r)
   exact telescope_rows hn (f := fun i ↦ r i y) (g := fun i ↦ r i (flipAt hn i y))
     (by definability) (by definability) (fun _ hi ↦ h.sibling hn hi hy)
 
-end Telescope
-
-section Reveals
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
 noncomputable def siblingValues (hn : Exponential n N) (r : V → V → V) (j y : V) :=
   r j (flipAt hn j y)
 
@@ -560,9 +528,9 @@ lemma reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
   · exact ⟨i,hi,.inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩⟩
   · exact ⟨j,hj,.inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩⟩
 
-end Reveals
+end
 
-section ShiftIndex
+section
 
 variable {l N D W b z i j : V} {r T : V → V → V}
 
@@ -614,12 +582,6 @@ lemma shift_index_inj (a : lane i = lane j) (b : sourceIndex i = sourceIndex j)
     _ = 2*(j/2)+j%2 := by unfold lane at a; rw [a,d]
     _ = _ := div_add_mod _ _
 
-end ShiftIndex
-
-section ShiftFamily
-
-variable {l N D W b z i j : V} {r T : V → V → V}
-
 structure ShiftFamily (l N : V) (T : V → V → V) : Prop where
   graph : Graph₂ T
   shear : ∀ z, BlockShear (2*l) N (ShiftControl l (lane z) (across z) (distance z)) (T z)
@@ -658,7 +620,7 @@ lemma ShiftFamily.moved_def (h : ShiftFamily l N T) (dr : Graph₂ r) :
   unfold moved sourceAxis axis sourceIndex lane
   definability
 
-end ShiftFamily
+end
 
 section ShiftEnergy
 
@@ -800,7 +762,7 @@ lemma Compared.bound (h : Compared n N E a f g) (hn : Exponential n N)
 
 end Compared
 
-section PackFour
+section
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
 
@@ -851,12 +813,6 @@ lemma four_groups (s : Brief (2 : V)) (h : Brief (l - 2)) (df : Graph₁ f) :
   unfold shiftLength
   rw [s.pack (s.mul h) df,two_columns s dm _ (s.mul h),line 0,line 1]
 
-end PackFour
-
-section LaneSums
-
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
-
 noncomputable def laneSum (l : V) (r : V → V → V) (b y : V) :=
   total (l-2) (fun i ↦ r (axis (2*l) b i) y)
 
@@ -904,7 +860,7 @@ lemma ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
   funext i
   rw [moved,sourceAxis,low_lane hb,low_source hb hj,h.same_move hn hb hj i hy]
 
-end LaneSums
+end
 
 section MovedTotal
 
@@ -1279,7 +1235,7 @@ lemma RevealFrame.lane_norm (h : RevealFrame (2 * l) N R D W b r) (ha : a < 2) :
 
 end RevealFrame
 
-section MeanLessEq
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1355,15 +1311,6 @@ lemma MeanLessEq.bound (d : MeanLessEq n N w a p q) (hn : Exponential n N)
       add_le_add_left (add_le_add_right o _) _
     _ = _ := by grind
 
-end MeanLessEq
-
-section GapSquares
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
 noncomputable def plusDot (x c u v : V) := x*u+c*v
 noncomputable def minusDot (x c u v : V) := x*v+c*u
 noncomputable def plusPay (x c u v : V) := 8*plusDot x c u v + minusNorm u v
@@ -1406,7 +1353,7 @@ lemma full_square (x c u v : V) :
   unfold plusDot minusDot plusNorm minusNorm
   grind
 
-end GapSquares
+end
 
 section MoveCost
 
@@ -1629,7 +1576,7 @@ lemma ShiftFamily.pull_eq {T : V → V → V} (h : ShiftFamily l N T)
 
 end FourMoves
 
-section FourAlgebra
+section
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
@@ -1690,17 +1637,6 @@ lemma plus_quad (hl : Brief (2 : V)) (dp : Graph₂ P)
     unfold minusNorm minusSquare
     grind
 
-end FourAlgebra
-
-section MoveGroups
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
 omit [V↓[lang] ⊧* scheme] in
 lemma four_shears
     (data : ∀ i < 4, PayData N B c f (laneSum l P (lane i)) (laneSum l Q (lane i)))
@@ -1742,11 +1678,11 @@ lemma four_boundary (hl : Brief (2 : V))
   simp only [four_add,four_scale,four_neg,four_pos,p,q,← quad_vector hl dp,← quad_vector hl dq] at e
   exact e
 
-end MoveGroups
+end
 
 /-! ## Gap -/
 
-section MotionFrame
+section
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
@@ -1826,20 +1762,6 @@ lemma MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
       (flipAt_axis h.power lt y)
     exact ⟨e.2.symm,e.1.symm⟩
 
-end MotionFrame
-
-section CombinedMoves
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
-
 noncomputable def plusDirection (hn : Exponential n N) (T : V → V → V) (f : V → V) (y : V) :=
   16*plusMotion T f y + 2*plusMotion (flipAt hn) f y
 
@@ -1867,20 +1789,6 @@ lemma MotionFrame.combined (h : MotionFrame l N R D W b B c f P) (sh : ShiftFami
   apply le_of_balance (full_square (f y) c (pull l T P y) (pull l T (siblingValues h.power P) y))
   unfold plusDot minusDot plusDirection minusDirection
   grind only
-
-end CombinedMoves
-
-section NormCosts
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 noncomputable def normFee (n k b D : V) :=
   let E := (b*b+b*b)*D
@@ -1934,20 +1842,6 @@ lemma MotionFrame.lanes_le (h : MotionFrame l N R D W b B c f P) :
   unfold plusLanes minusLanes interior
   dsimp only
   exact le_of_eq (by ac_rfl)
-
-end NormCosts
-
-section GapAssembly
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 noncomputable def assemblyFee (l b B D : V) :=
   let a := normFee (2*l) (l-2) b D
@@ -2020,7 +1914,7 @@ lemma MotionFrame.full_energy (h : MotionFrame l N R D W b B c f P) (sh : ShiftF
   intro y _
   exact le_of_eq (by grind only)
 
-end GapAssembly
+end
 
 section GapResidual
 
@@ -2084,7 +1978,7 @@ lemma MeanLessEq.allowance {p' q' : V → V} (d : MeanLessEq n N w a p q) (e : V
 
 end GapResidual
 
-section GapBound
+section
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
@@ -2128,20 +2022,6 @@ lemma test_room {m : V} (hm : m ≤ 2 * n) :
   apply le_trans lt
   exact le_self_add.trans_eq (show (b*b+b*b)*(2*n*(2*n)) + 5*(n*b*(n*b)+n*b*(n*b))
       = payBound (n*b) by unfold payBound; grind)
-
-end GapBound
-
-section SpectralGap
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
-variable {R : V}
-
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
-  {f g : V → V}
-
-variable {w t u v : V} {p q h k : V → V}
-
-variable {l B : V} {P Q T : V → V → V}
 
 omit [Oracle V] in
 lemma motion_size (hl : 2 ≤ l) :
@@ -2189,7 +2069,7 @@ lemma MeanTree.motion_frame (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly 
 noncomputable def spectralError (l b D W E : V) :=
   gapFee l b (2*l*b) D + W*D*residual (2*l*b) (2*l*(2*E))
 
-end SpectralGap
+end
 
 section WideSupply
 

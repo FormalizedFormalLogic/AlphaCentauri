@@ -13,10 +13,11 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
+
 section Iteration
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
+variable [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 variable {R : V → V → V → Prop} {R' : V → V → V → V → Prop}
 variable {k S K n h x j : V}
@@ -167,7 +168,6 @@ end Iteration
 
 section IterationSchema
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
 attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
 
@@ -301,8 +301,7 @@ end IterationSchema
 
 section Packing
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
+variable [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 variable {k n K S : V}
 
@@ -400,8 +399,7 @@ end Packing
 
 section Columns
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
+variable [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 section
 
@@ -498,8 +496,7 @@ end Columns
 
 section Carry
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
+variable [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 variable {R R' : V → V → Prop} {S k K h b B j x z : V} {d : ℕ}
 
@@ -636,8 +633,7 @@ end Carry
 
 section Sum
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
+variable [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 variable {R R' : V → V → Prop} {S k K h b B N m y : V} {d : ℕ}
 
@@ -703,7 +699,6 @@ end Sum
 
 section SumFormula
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
 private lemma bounded_builtin {n : ℕ} (φ : 𝚺ᴬ₀.Semisentence n) :
     ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0
@@ -870,7 +865,6 @@ end SumFormula
 
 section PolySum
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
 attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
   eval_embed val_embed

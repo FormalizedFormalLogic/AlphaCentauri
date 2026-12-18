@@ -24,8 +24,7 @@ lemma congruent_product (pos : 0 < p) (e : x % p = y % p) (z : V) :
 lemma mul_reduce_left (pos : 0 < p) (x y : V) : (x % p) * y % p = x * y % p :=
   congruent_product pos (mod_eq_self_of_lt (mod_lt _ pos)) _
 
-lemma reverse_residue (pos : 0 < p) (hr : 0 < r) (lt : r < p) :
-    r * (p - p / r) % p = p % r := by
+lemma reverse_residue (pos : 0 < p) (hr : 0 < r) (lt : r < p) : r * (p - p / r) % p = p % r := by
   have e : r*(p-p/r) = p*(r-1) + p%r := by
     apply add_right_cancel (b := r*(p/r))
     calc
@@ -217,12 +216,6 @@ lemma strip_prime (pos : 0 < x) (hp : IsPrime p) (b : BelowPrime (p + 1) x) :
 
 /-! ## Prime cut -/
 
-lemma positive_factor (pos : 0 < y) (d : x ∣ y) : 0 < x := by
-  rcases (Arithmetic.zero_le x).eq_or_lt with e|e
-  · rw [← e, zero_dvd_iff] at d
-    exact (pos.ne' d).elim
-  · exact e
-
 lemma prime_cross (pos : 0 < y) (low : j < log y) :
     ∃ p ≤ y, IsPrime p ∧ ∃ M ≤ y, PriorPart y p M ∧ log M ≤ j ∧
       ∃ u ≤ y, PurePower p u ∧ u ∣ y ∧ j < log (M * u) := by
@@ -234,7 +227,7 @@ lemma prime_cross (pos : 0 < y) (low : j < log y) :
     exact ⟨le_rfl, dvd_refl _, fun _ h _ _ ↦ lt_succ_iff_le.mpr h, low⟩
   obtain ⟨p, ⟨x, lx, dx, bx, jx⟩, min⟩ := ISigma0.least_number ds sy
   have py : p ≤ y := le_of_not_gt fun l ↦ min y l sy
-  have xp := positive_factor pos dx
+  have xp : 0 < x := pos_of_ne_zero fun e ↦ pos.ne' (zero_dvd_iff.mp (e ▸ dx))
   have hi : 1 < x := by
     rcases (pos_iff_one_le.mp xp).eq_or_lt with e|h
     · rw [← e, log_one] at jx
@@ -395,8 +388,7 @@ lemma prime_slot_injective (pos : 0 < y)
 def Wrapped (a u i k d : V) : Prop :=
   0 < d ∧ d ≤ a ∧ u ∣ d ∧ (i=k+d ∨ u*(a/u+1)+i=k+d)
 
-lemma divisor_offset (pos : 0 < u) (l : i ≤ k) (hi : u ∣ x + i) (hk : u ∣ x + k) :
-    u ∣ k - i := by
+lemma divisor_offset (pos : 0 < u) (l : i ≤ k) (hi : u ∣ x + i) (hk : u ∣ x + k) : u ∣ k - i := by
   apply mod_eq_zero_iff_dvd.mp
   rw [← mod_add_remove_left_of_dvd hi pos, add_assoc, add_tsub_self_of_le l]
   exact mod_eq_zero_iff_dvd.mpr hk
@@ -488,8 +480,7 @@ lemma FirstRow.unique (c : FirstRow a x p i) (e : FirstRow a x p j) : i = j :=
 
 def PrimeCode (p c : V) : Prop := (c=0 ∧ p=2) ∨ (0 < c ∧ p=2*c+1)
 
-lemma prime_code (hp : IsPrime p) (le : p ≤ a) :
-    ∃ c ≤ a / 2, PrimeCode p c := by
+lemma prime_code (hp : IsPrime p) (le : p ≤ a) : ∃ c ≤ a / 2, PrimeCode p c := by
   rcases mod_two p with e|e
   · have d : 2 ∣ p := mod_eq_zero_iff_dvd.mp e
     have l := Arithmetic.le_of_dvd (zero_lt_one.trans hp.left) d
@@ -563,9 +554,6 @@ lemma carried_bound (s : PrimeStep d p v N) (pos : 0 < d) (le : d ≤ a) (lh : h
     2 * log (N * v) + h < 2 * log a :=
   (s.slot_bound lh).trans_le (Arithmetic.mul_le_mul_left (log_monotone ((s.end_le pos).trans le)))
 
-lemma dist_index (pos : 0 < d) (le : d ≤ a) : d - 1 < a :=
-  lt_of_lt_of_le ((lt_add_one _).trans_eq (sub_add_self_of_le (pos_iff_one_le.mp pos))) le
-
 lemma transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x + i))
     (size : ∀ p ≤ x + i, IsPrime p → p ≤ a) (free : ¬MarkedRow a x i) :
     ∃ z < a * (2 * log a), Transport a x i j z := by
@@ -582,7 +570,8 @@ lemma transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x + i))
   have t : PrimeStep d p v N := ⟨s.left, prior, s.right.right.left, wrap.right.right.left⟩
   use (d-1)*(2*log a)+(2*log (N*v)+h)
   constructor
-  · exact stripe_lt (dist_index wrap.left wrap.right.left)
+  · exact stripe_lt (lt_of_lt_of_le ((lt_add_one _).trans_eq
+      (sub_add_self_of_le (pos_iff_one_le.mp wrap.left))) wrap.right.left)
       (carried_bound t wrap.left wrap.right.left lh)
   use p
   constructor

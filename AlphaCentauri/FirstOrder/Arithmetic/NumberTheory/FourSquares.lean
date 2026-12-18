@@ -145,8 +145,7 @@ lemma square_alt (hp : IsPrime p) (lx : x < p) (ly : y < p)
     exact add_mod_eq pos e _
   simpa only [mod_eq_self_of_lt lx, mod_eq_self_of_lt ly] using cancel_product hp d h
 
-lemma reflected_square (hp : 0 < p) (l : x ≤ p) :
-    (p - x) * (p - x) % p = x * x % p := by
+lemma reflected_square (hp : 0 < p) (l : x ≤ p) : (p - x) * (p - x) % p = x * x % p := by
   have e : (p-x)*(p-x)+x*p = x*x+(p-x)*p := by
     generalize h : p-x = r
     have f : r+x=p := h ▸ sub_add_self_of_le l
@@ -224,11 +223,6 @@ lemma Side.root (hp : IsPrime p) (lx : x < p) (ly : y < p)
   · exact (one_ne_zero h).elim
   · exact upper_unique hp lx ly l r e
 
-lemma high_pos (h : p < y + y) : 0 < y := by
-  apply pos_of_ne_zero
-  rintro rfl
-  simp at h
-
 lemma choose_sign (hp : IsPrime p) (odd : 2 < p) (ly : y < p) (hy : 0 < y)
     (hi : i < 2) : ∃ v < p, Side p v i ∧ v * v % p = y * y % p := by
   have pos := zero_lt_one.trans hp.left
@@ -248,7 +242,6 @@ lemma choose_sign (hp : IsPrime p) (odd : 2 < p) (ly : y < p) (hy : 0 < y)
   · use y
     exact ⟨ly, .inr ⟨high, rfl⟩, rfl⟩
 
-/-- On the hyperbola, the parameter z = x + y satisfies z² = 2xz + 1. -/
 lemma hyperbola_eq (pos : 0 < p) (h : y * y % p = (x * x + 1) % p) (e : (x + y) % p = z % p) :
     z * z % p = (x * (2 * z) + 1) % p := by
   calc
@@ -288,8 +281,7 @@ lemma hyperbola_unique (hp : IsPrime p) (odd : 2 < p)
 def Signed (p x s : V) : Prop :=
   (x+x < p ∧ s=x*x%p) ∨ (p < x+x ∧ (s+x*x)%p=0)
 
-lemma signed_exists (hp : IsPrime p) (odd : 2 < p) (x : V) :
-    ∃ s < p, Signed p x s := by
+lemma signed_exists (hp : IsPrime p) (odd : 2 < p) (x : V) : ∃ s < p, Signed p x s := by
   have pos := zero_lt_one.trans hp.left
   rcases halves hp odd x with l|h
   · use x*x%p
@@ -307,7 +299,7 @@ lemma signed_exists (hp : IsPrime p) (odd : 2 < p) (x : V) :
 
 lemma signed_cross (hp : IsPrime p) (bad : Missing p) (ly : y < p)
     (hi : p < y + y) (eq : (x * x % p + y * y) % p = 0) : False := by
-  apply no_opposites (x := x) hp bad ly (high_pos hi)
+  apply no_opposites (x := x) hp bad ly (pos_of_ne_zero fun e ↦ by simp [e] at hi)
   have pos := zero_lt_one.trans hp.left
   exact (add_mod_eq pos (mod_eq_self_of_lt (mod_lt (x*x) pos)) _).symm.trans eq
 
@@ -441,12 +433,11 @@ lemma minus_one (hp : IsPrime p) (odd : 2 < p) : ∃ x y : V, p ∣ x * x + y * 
 
 /-! ## Rounding -/
 
-/-- A block of k coordinates with original squared norm n and squared error s. -/
+/-- A block of `k` coordinates with original squared norm `n` and squared error `s`. -/
 def Window (m k n s : V) : Prop :=
   4*s ≤ k*(m*m) ∧ ((s=0 ∨ 4*s=k*(m*m)) → ∃ t, n=m*m*t+s)
 
-lemma Window.add (h : Window m i a r) (g : Window m j b s) :
-    Window m (i + j) (a + b) (r + s) := by
+lemma Window.add (h : Window m i a r) (g : Window m j b s) : Window m (i + j) (a + b) (r + s) := by
   unfold Window
   rw [mul_add, add_mul]
   apply And.intro (add_le_add h.left g.left)
@@ -522,7 +513,6 @@ lemma nearest (pos : 0 < m) (a : V) :
 
 /-! ## Descent -/
 
-/-- Squared distance to a multiple of the vector (x, y, z, w). -/
 lemma norm_balance (a b c d x y z w m : V) :
     gap a (m * x) * gap a (m * x) + gap b (m * y) * gap b (m * y) +
     gap c (m * z) * gap c (m * z) + gap d (m * w) * gap d (m * w) +
@@ -601,8 +591,7 @@ lemma descend (hp : IsPrime p) (lo : 1 < m) (hi : m < p) (rep : Rep (m * p)) :
   · rw [mul_comm]
     exact r
 
-lemma remove_multiplier (hp : IsPrime p) (hm : 0 < m) (lt : m < p)
-    (rep : Rep (m * p)) : Rep p := by
+lemma remove_multiplier (hp : IsPrime p) (hm : 0 < m) (lt : m < p) (rep : Rep (m * p)) : Rep p := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := rep_def (V := V)
   have df : 𝚺ᴬ₀.DefinablePred (fun k ↦ 0 < k ∧ Rep (k*p)) := by definability
@@ -615,8 +604,7 @@ lemma remove_multiplier (hp : IsPrime p) (hm : 0 < m) (lt : m < p)
 
 /-! ## Main theorem -/
 
-lemma first_bound (odd : 2 < p) (h : x + x ≤ p) (k : y + y ≤ p) :
-    x * x + y * y + 1 < p * p := by
+lemma first_bound (odd : 2 < p) (h : x + x ≤ p) (k : y + y ≤ p) : x * x + y * y + 1 < p * p := by
   have two : 2 < p*p := odd.trans_le (by simp)
   have f : (4:V) < 2*(p*p) := by
     rw [show (4:V)=2*2 by grind only]
@@ -628,8 +616,7 @@ lemma first_bound (odd : 2 < p) (h : x + x ≤ p) (k : y + y ≤ p) :
       add_lt_add_of_le_of_lt (add_le_add (square_bound h) (square_bound k)) f
     _ = _ := by grind only
 
-lemma first_multiple (hp : IsPrime p) (odd : 2 < p) :
-    ∃ m < p, 0 < m ∧ Rep (m * p) := by
+lemma first_multiple (hp : IsPrime p) (odd : 2 < p) : ∃ m < p, 0 < m ∧ Rep (m * p) := by
   have pos := zero_lt_one.trans hp.left
   obtain ⟨x, y, dv⟩ := minus_one hp odd
   obtain ⟨_, a, _, ha, ea, _⟩ := nearest pos x

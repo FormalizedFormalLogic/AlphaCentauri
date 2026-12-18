@@ -159,8 +159,7 @@ lemma radix_small (big : 65536 ≤ q) (a : ℕ) (ha : a ≤ 65536) : (a : V) ≤
   (Nat.cast_le.mpr ha).trans (by simpa only [Nat.cast_ofNat] using big)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-lemma fee_plus {a : ℕ} (two : 2 ≤ q) (hx : x ≤ q ^ a) (hy : y ≤ q ^ a) :
-    x+y ≤ q^(a+1) := by
+lemma fee_plus {a : ℕ} (two : 2 ≤ q) (hx : x ≤ q ^ a) (hy : y ≤ q ^ a) : x+y ≤ q^(a+1) := by
   rw [pow_succ, mul_comm]
   exact (add_le_add hx hy).trans (by rw [← two_mul]; exact Arithmetic.mul_le_mul_right two)
 
@@ -343,11 +342,13 @@ lemma exists_boundedWitnessFunction (dR : level.DefinableRel R) (p : V) :
   rintro x ⟨y, hy, h⟩
   exact (hf x).left.resolve_right ((least x y (.inl ⟨hy, h⟩)).trans_lt hy).ne
 
-lemma weak_pigeonhole_of_definableRel (dR : level.DefinableRel R)
-    (total : ∀ x < m, ∃ y < p, R x y)
-    (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z)
-    (X : V) (a : ℕ) : (log X)^a*m ≤ ((log X)^a+1)*p := by
-  obtain ⟨f, df, hf⟩ := exists_boundedWitnessFunction dR p
+end Relational
+
+/-- `theory` proves `quantitative a`. -/
+theorem quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
+  apply (quantitative_iff a).mpr
+  intro M _ _ _ _ m b X _ total no
+  obtain ⟨f, df, hf⟩ := exists_boundedWitnessFunction query_defined b
   have hit (x) (hx : x < m) := hf x (total x hx)
   apply weak_pigeonhole_of_compression (f := f) _ (brief_of_bound le_rfl)
   constructor
@@ -355,17 +356,9 @@ lemma weak_pigeonhole_of_definableRel (dR : level.DefinableRel R)
   · intro x hx
     exact (hit x hx).left
   · intro x hx z hz eq
-    exact disjoint _ hx _ hz _ (hit _ hx).left (hit _ hx).right (eq.symm ▸ (hit _ hz).right)
-
-end Relational
-
-/-- `theory` proves `quantitative a`. -/
-theorem quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
-  apply (quantitative_iff a).mpr
-  intro M _ _ _ _ m b X _ total no
-  apply weak_pigeonhole_of_definableRel query_defined total _ X a
-  intro x hx z hz y hy p q
-  exact Classical.byContradiction fun ne ↦ no ⟨x, hx, z, hz, y, hy, p, q, ne⟩
+    apply Classical.byContradiction
+    intro ne
+    exact no ⟨x, hx, z, hz, f x, (hit x hx).left, (hit x hx).right, eq ▸ (hit z hz).right, ne⟩
 
 /-- `theory` proves `doubling`.
 - [PWW88, Theorem 1] -/
@@ -421,15 +414,6 @@ lemma weak_pigeonhole (dR : 𝚺ᴬ₀.DefinableRel R) (total : ∀ x < m, ∃ y
   have extra : u*p ≤ u*m := Arithmetic.mul_le_mul_left lt.le
   exact le_of_balance (add_le_add bound extra) (by grind only)
 
-lemma exists_collision_of_two_mul (dR : 𝚺ᴬ₀.DefinableRel R) (pos : 0 < p)
-    (total : ∀ x < p + p, ∃ y < p, R x y) :
-    ∃ x < p + p, ∃ z < p + p, ∃ y < p, R x y ∧ R z y ∧ x ≠ z := by
-  let : Relativized.Oracle V := ⟨R⟩
-  suffices ∀ b : V, 0 < b → Relativized.Total (b+b) b → Relativized.Collision (b+b) b from
-    this p pos total
-  simpa [models_iff, Relativized.doubling, Relativized.Total, Relativized.Collision,
-    Semiformula.eval_substs] using Relativized.interpret Relativized.doubling_provable dR
-
 end Weak
 
 open _root_.FFL.Entailment
@@ -448,15 +432,20 @@ instance : 𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ := by
   have le : a + a ≤ a * a := calc
     a + a = 2 * a := (two_mul a).symm
     _ ≤ a * a := Arithmetic.mul_le_mul_right (one_lt_iff_two_le.mp ha)
-  obtain ⟨x, hx, z, hz, y, hy, h, h', ne⟩ := exists_collision_of_two_mul
-    (Bounding.definableRel_of_hierarchy (Bounding.PrenexHierarchy.zero_iff.mp hφ) f)
-    (zero_lt_one.trans ha) fun x hx ↦ total x (hx.trans_le le)
-  use x
-  and_intros
-  · exact hx.trans_le le
-  use z
-  and_intros
-  · exact hz.trans_le le
-  use y
+  have dR := Bounding.definableRel_of_hierarchy (Bounding.PrenexHierarchy.zero_iff.mp hφ) f
+  let : Relativized.Oracle V := ⟨fun x y ↦ φ.Eval ![x, y] f⟩
+  suffices ∀ b : V, 0 < b → Relativized.Total (b+b) b → Relativized.Collision (b+b) b by
+    obtain ⟨x, hx, z, hz, y, hy, h, h', ne⟩ := this a (zero_lt_one.trans ha)
+      fun x hx ↦ total x (hx.trans_le le)
+    use x
+    constructor
+    · exact hx.trans_le le
+    use z
+    constructor
+    · exact hz.trans_le le
+    use y
+    exact ⟨hy, ne, h, h'⟩
+  simpa [models_iff, Relativized.doubling, Relativized.Total, Relativized.Collision,
+    Semiformula.eval_substs] using Relativized.interpret Relativized.doubling_provable dR
 
 end FFL.FirstOrder.Arithmetic

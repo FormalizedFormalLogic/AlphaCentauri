@@ -19,7 +19,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section
 
-variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M U V₀ : V}
+variable {n N l k J K L b B c d D e E W σ ρ a i j x y r s t u v m q Z H M : V}
 
 variable {f g : V → V} {P Q : V → V → V} {G G' : V → V → V → V}
 
@@ -924,25 +924,24 @@ end
 
 section
 
-variable {N l L b i j z y x u v a d k m n S K J r : V}
+variable {N l b i j z y x u v a d k m n K J r : V}
 
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
 
 variable {f g : V → V} {A C : V → Prop}
 
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
+variable {M p q e c t s B D w h : V}
 
 variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
 
-variable {F : WordField b} {C₀ : V → V}
+variable {F : WordField b}
 
 variable {α β : V}
 
-variable {Z E ω Θ : V} {P Q : V → V → V}
+variable {Z E ω : V} {P : V → V → V}
 
-variable {h₀ : V}
 
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
+variable {G : V → V → V → V}
 
 section ProjectedImage
 
@@ -1062,7 +1061,7 @@ noncomputable def partWidth (w k i : V) := partStart w k (i + 1) - partStart w k
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : 𝚺ᴿ₀.DefinableRel (fun z i ↦ (k * i ≤ w ∧ z=k * i) ∨ (w<k * i ∧ z=w)) := by
+  have d : 𝚺ᴿ₀.DefinableRel (fun z i ↦ (k * i ≤ w ∧ z = k * i) ∨ (w<k * i ∧ z = w)) := by
     definability
   refine ⟨⟨&w,fun _ ↦ min_le_right _ _⟩,d.of_iff ?_⟩
   intro v

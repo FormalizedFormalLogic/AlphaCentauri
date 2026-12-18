@@ -15,12 +15,10 @@ namespace FFL.FirstOrder.Arithmetic.FourSquares
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {p a b c d x y z u v w i j k m n r s t : V}
-
-variable {e f g h q : V}
+variable {p a b c d x y z u v w i j k m n r s t q : V}
 
 def Rep (n : V) : Prop :=
-  ∃ a ≤ n, ∃ b ≤ n, ∃ c ≤ n, ∃ d ≤ n, n=a * a + b * b + c * c + d * d
+  ∃ a ≤ n, ∃ b ≤ n, ∃ c ≤ n, ∃ d ≤ n, n = a * a + b * b + c * c + d * d
 
 lemma rep_def : 𝚺ᴬ₀.DefinablePred (Rep (V := V)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -30,17 +28,9 @@ lemma rep_def : 𝚺ᴬ₀.DefinablePred (Rep (V := V)) := by
 lemma rep_of_eq (e : n = a * a + b * b + c * c + d * d) : Rep n := by
   have le (x : V) : x ≤ x * x := by simp
   subst n
-  use a
-  constructor
-  · exact (le a).trans ((le_self_add.trans le_self_add).trans le_self_add)
-  use b
-  constructor
-  · exact (le b).trans ((le_add_self.trans le_self_add).trans le_self_add)
-  use c
-  constructor
-  · exact (le c).trans (le_add_self.trans le_self_add)
-  use d
-  exact ⟨(le d).trans le_add_self, rfl⟩
+  exact ⟨a, (le a).trans ((le_self_add.trans le_self_add).trans le_self_add),
+    b, (le b).trans ((le_add_self.trans le_self_add).trans le_self_add),
+    c, (le c).trans (le_add_self.trans le_self_add), d, (le d).trans le_add_self, rfl⟩
 
 noncomputable def gap (x y : V) := x - y + (y - x)
 
@@ -122,7 +112,7 @@ lemma cancel_product (hp : IsPrime p) (hx : ¬p ∣ x)
   have pos := zero_lt_one.trans hp.left
   obtain ⟨t, _, ht⟩ := prime_inverse hp hx
   have h := congruent_product pos e t
-  rw [show a * x * t=t * x * a by ac_rfl, show b * x * t=t * x * b by ac_rfl,
+  rw [show a * x * t = t * x * a by ac_rfl, show b * x * t = t * x * b by ac_rfl,
     ← mul_reduce_left pos (t * x) a, ← mul_reduce_left pos (t * x) b, ht, one_mul, one_mul] at h
   exact h
 
@@ -149,7 +139,7 @@ lemma square_alt (hp : IsPrime p) (lx : x < p) (ly : y < p)
 lemma reflected_square (hp : 0 < p) (l : x ≤ p) : (p - x) * (p - x) % p = x * x % p := by
   have e : (p - x) * (p - x) + x * p = x * x + (p - x) * p := by
     generalize h : p - x = r
-    have f : r + x=p := h ▸ sub_add_self_of_le l
+    have f : r + x = p := h ▸ sub_add_self_of_le l
     rw [← f]
     grind only
   exact (mod_add_mul _ _ hp).symm.trans ((congrArg (· % p) e).trans (mod_add_mul _ _ hp))
@@ -158,8 +148,8 @@ lemma no_opposites (hp : IsPrime p) (bad : Missing p) (ly : y < p) (hy : 0 < y)
     (e : (x * x + y * y) % p = 0) : False := by
   have pos := zero_lt_one.trans hp.left
   obtain ⟨t, _, ht⟩ := prime_inverse hp (not_dvd_of_lt hy ly)
-  have f : ((t * x) * (t * x) + (t * y) * (t * y)) % p=0 := by
-    rw [show (t * x) * (t * x) + (t * y) * (t * y)=(x * x + y * y) * (t * t) by grind only]
+  have f : ((t * x) * (t * x) + (t * y) * (t * y)) % p = 0 := by
+    rw [show (t * x) * (t * x) + (t * y) * (t * y) = (x * x + y * y) * (t * t) by grind only]
     exact mod_eq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left (mod_eq_zero_iff_dvd.mp e) _)
   have g := square_mod pos (ht.trans (mod_eq_self_of_lt hp.left).symm)
   apply bad (t * x) 0
@@ -171,7 +161,7 @@ lemma no_opposites (hp : IsPrime p) (bad : Missing p) (ly : y < p) (hy : 0 < y)
 /-! ## Signs -/
 
 def Side (p x i : V) : Prop :=
-  (x + x < p ∧ i=0) ∨ (p < x + x ∧ i=1)
+  (x + x < p ∧ i = 0) ∨ (p < x + x ∧ i = 1)
 
 lemma halves (hp : IsPrime p) (odd : 2 < p) (x : V) : x + x < p ∨ p < x + x := by
   apply lt_or_gt_of_ne
@@ -280,7 +270,7 @@ lemma hyperbola_unique (hp : IsPrime p) (odd : 2 < p)
 /-! ## Slots -/
 
 def Signed (p x s : V) : Prop :=
-  (x + x < p ∧ s=x * x % p) ∨ (p < x + x ∧ (s + x * x) % p=0)
+  (x + x < p ∧ s = x * x % p) ∨ (p < x + x ∧ (s + x * x) % p = 0)
 
 lemma signed_exists (hp : IsPrime p) (odd : 2 < p) (x : V) : ∃ s < p, Signed p x s := by
   have pos := zero_lt_one.trans hp.left
@@ -313,7 +303,7 @@ lemma Signed.unique (hp : IsPrime p) (bad : Missing p) (lx : x < p) (ly : y < p)
   · rw [add_comm s] at e h
     exact upper_unique hp lx ly l r (cancel_add_mod (zero_lt_one.trans hp.left) (e.trans h.symm))
 
-def Hole (p x : V) : Prop := ¬∃ y < p, y * y % p=(x * x + 1) % p
+def Hole (p x : V) : Prop := ¬∃ y < p, y * y % p = (x * x + 1) % p
 
 lemma hole_free (hp : IsPrime p) (bad : Missing p) (lx : x < p)
     (f : Signed p x ((u * u + 1) % p)) (g : Hole p u) : False := by
@@ -326,8 +316,8 @@ lemma hole_free (hp : IsPrime p) (bad : Missing p) (lx : x < p)
   exact (add_mod_eq pos (mod_eq_self_of_lt (mod_lt (u * u + 1) pos)) _).symm.trans e
 
 def Extra (p i x z : V) : Prop :=
-  (∃ j < 2, Side p x j ∧ Hole p x ∧ z=(i * 2 + j) * p + (x * x + 1) % p) ∨
-  (∃ y < p, Side p y i ∧ y * y % p=(x * x + 1) % p ∧ z=4 * p + (x + y) % p)
+  (∃ j < 2, Side p x j ∧ Hole p x ∧ z = (i * 2 + j) * p + (x * x + 1) % p) ∨
+  (∃ y < p, Side p y i ∧ y * y % p = (x * x + 1) % p ∧ z = 4 * p + (x + y) % p)
 
 lemma row4 (hi : i < (2 : V)) (hj : j < (2 : V)) : i * 2 + j < 4 :=
   (stripe_lt hi hj).trans_eq (by grind only)
@@ -335,8 +325,8 @@ lemma row4 (hi : i < (2 : V)) (hj : j < (2 : V)) : i * 2 + j < 4 :=
 lemma extra_total (hp : IsPrime p) (odd : 2 < p) (bad : Missing p)
     (hi : i < 2) (x : V) : ∃ z < 5 * p, Extra p i x z := by
   have pos := zero_lt_one.trans hp.left
-  have lim : (5:V) * p=4 * p + p := by grind only
-  by_cases h : ∃ y < p, y * y % p=(x * x + 1) % p
+  have lim : (5:V) * p = 4 * p + p := by grind only
+  by_cases h : ∃ y < p, y * y % p = (x * x + 1) % p
   · obtain ⟨y, ly, f⟩ := h
     have py : 0 < y := by
       apply pos_of_ne_zero
@@ -379,8 +369,8 @@ lemma base_extra (hp : IsPrime p) (bad : Missing p)
 /-! ## Modular contradiction -/
 
 def Routing (p a z : V) : Prop :=
-  (∃ i < 4, ∃ x < p, ∃ s < p, a=i * p + x ∧ Signed p x s ∧ z=i * p + s) ∨
-  (∃ i < 2, ∃ x < p, a=4 * p + (i * p + x) ∧ Extra p i x z)
+  (∃ i < 4, ∃ x < p, ∃ s < p, a = i * p + x ∧ Signed p x s ∧ z = i * p + s) ∨
+  (∃ i < 2, ∃ x < p, a = 4 * p + (i * p + x) ∧ Extra p i x z)
 
 lemma routing_defined (p : V) : 𝚺ᴬ₀.DefinableRel (Routing p) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -397,17 +387,16 @@ lemma routing_total (hp : IsPrime p) (odd : 2 < p) (bad : Missing p)
   · have l := mod_lt a pos
     obtain ⟨s, ls, h⟩ := signed_exists hp odd (a % p)
     have r := div_lt_of_lt_mul lt
-    have lim : 4 * p ≤ 5 * p := by rw [show 5 * p=4 * p + p by grind only]; exact le_self_add
+    have lim : 4 * p ≤ 5 * p := by rw [show 5 * p = 4 * p + p by grind only]; exact le_self_add
     use (a / p) * p + s
     exact ⟨(stripe_lt r ls).trans_le lim,
       .inl ⟨a / p, r, a % p, l, s, ls, by rw [mul_comm, div_add_mod], h, rfl⟩⟩
   obtain ⟨b, rfl⟩ := le_iff_exists_add.mp le
-  rw [show 6 * p=4 * p + 2 * p by grind only] at la
+  rw [show 6 * p = 4 * p + 2 * p by grind only] at la
   have lb := (add_lt_add_iff_left _).mp la
   have r := div_lt_of_lt_mul lb
   obtain ⟨z, lz, h⟩ := extra_total hp odd bad r (b % p)
-  use z
-  exact ⟨lz, .inr ⟨b / p, r, b % p, mod_lt b pos, by rw [mul_comm (b / p), div_add_mod], h⟩⟩
+  exact ⟨z, lz, .inr ⟨b / p, r, b % p, mod_lt b pos, by rw [mul_comm (b / p), div_add_mod], h⟩⟩
 
 lemma routing_disjoint (hp : IsPrime p) (odd : 2 < p) (bad : Missing p)
     (f : Routing p a z) (g : Routing p b z) : a = b := by
@@ -436,19 +425,19 @@ lemma minus_one (hp : IsPrime p) (odd : 2 < p) : ∃ x y : V, p ∣ x * x + y * 
 
 /-- A block of `k` coordinates with original squared norm `n` and squared error `s`. -/
 def Window (m k n s : V) : Prop :=
-  4 * s ≤ k * (m * m) ∧ ((s=0 ∨ 4 * s=k * (m * m)) → ∃ t, n=m * m * t + s)
+  4 * s ≤ k * (m * m) ∧ ((s = 0 ∨ 4 * s = k * (m * m)) → ∃ t, n = m * m * t + s)
 
 lemma Window.add (h : Window m i a r) (g : Window m j b s) : Window m (i + j) (a + b) (r + s) := by
   unfold Window
   rw [mul_add, add_mul]
   apply And.intro (add_le_add h.left g.left)
   intro e
-  have ends : (r=0 ∨ 4 * r=i * (m * m)) ∧ (s=0 ∨ 4 * s=j * (m * m)) := by
+  have ends : (r = 0 ∨ 4 * r = i * (m * m)) ∧ (s = 0 ∨ 4 * s = j * (m * m)) := by
     rcases e with z|eq
     · exact ⟨.inl (add_eq_zero.mp z).left, .inl (add_eq_zero.mp z).right⟩
     · have ha := h.left
       have hb := g.left
-      have both : 4 * r=i * (m * m) ∧ 4 * s=j * (m * m) := by grind only
+      have both : 4 * r = i * (m * m) ∧ 4 * s = j * (m * m) := by grind only
       exact ⟨.inr both.left, .inr both.right⟩
   obtain ⟨u, eu⟩ := h.right ends.left
   obtain ⟨v, ev⟩ := g.right ends.right
@@ -457,7 +446,7 @@ lemma Window.add (h : Window m i a r) (g : Window m j b s) : Window m (i + j) (a
   ac_rfl
 
 lemma square_bound (l : r + r ≤ m) : 4 * (r * r) ≤ m * m := by
-  rw [show 4 * (r * r)=(r + r) ^ 2 by rw [sq]; grind only, ← sq]
+  rw [show 4 * (r * r) = (r + r) ^ 2 by rw [sq]; grind only, ← sq]
   exact sq_le_sq.mpr l
 
 lemma window_down (l : r + r ≤ m) (e : a = m * x + r) : Window m 1 (a * a) (r * r) := by
@@ -469,7 +458,7 @@ lemma window_down (l : r + r ≤ m) (e : a = m * x + r) : Window m 1 (a * a) (r 
     use x * x
     rw [e, zr]
     grind only
-  have eq : r + r=m := le_antisymm l (le_of_not_gt fun lt ↦
+  have eq : r + r = m := le_antisymm l (le_of_not_gt fun lt ↦
     (sq_lt_sq.mpr lt).ne (by rw [sq, sq, ← full]; grind only))
   use x * x + x
   rw [e, ← eq]
@@ -477,7 +466,7 @@ lemma window_down (l : r + r ≤ m) (e : a = m * x + r) : Window m 1 (a * a) (r 
 
 lemma window_up (pos : 0 < r) (l : r + r < m) : Window m 1 (a * a) (r * r) := by
   have h : 4 * (r * r) < m * m := by
-    rw [show 4 * (r * r)=(r + r) ^ 2 by rw [sq]; grind only, ← sq]
+    rw [show 4 * (r * r) = (r + r) ^ 2 by rw [sq]; grind only, ← sq]
     exact sq_lt_sq.mpr l
   unfold Window
   rw [one_mul]
@@ -490,8 +479,8 @@ lemma nearest (pos : 0 < m) (a : V) :
     ∃ x r, r = gap a (m * x) ∧ r + r ≤ m ∧ r * r % m = a * a % m ∧ Window m 1 (a * a) (r * r) := by
   let r := a % m
   have lt : r < m := mod_lt _ pos
-  have de : a=m * (a / m) + r := (div_add_mod a m).symm
-  have cong : r * r % m=a * a % m := square_mod pos (mod_eq_self_of_lt lt)
+  have de : a = m * (a / m) + r := (div_add_mod a m).symm
+  have cong : r * r % m = a * a % m := square_mod pos (mod_eq_self_of_lt lt)
   rcases le_or_gt (r + r) m with l|l
   · have g : gap a (m * (a / m)) = r := by
       rw [gap_of_ge (mul_div_le_pos a pos)]
@@ -542,7 +531,7 @@ lemma rounded_product (hm : 0 < m) (rep : Rep (m * p)) :
   obtain ⟨z, v, ev, _, _, hc⟩ := nearest hm c
   obtain ⟨w, t, et, _, _, hd⟩ := nearest hm d
   have limit := ((ha.add hb).add hc).add hd
-  rw [← eq, show (1:V) + 1 + 1 + 1=4 by grind only] at limit
+  rw [← eq, show (1:V) + 1 + 1 + 1 = 4 by grind only] at limit
   have bal := norm_balance a b c d x y z w m
   rw [← eq, ← er, ← eu, ← ev, ← et] at bal
   obtain ⟨n, rn, h⟩ := shifted_euler a b c d x y z w p
@@ -608,7 +597,7 @@ lemma remove_multiplier (hp : IsPrime p) (hm : 0 < m) (lt : m < p) (rep : Rep (m
 lemma first_bound (odd : 2 < p) (h : x + x ≤ p) (k : y + y ≤ p) : x * x + y * y + 1 < p * p := by
   have two : 2 < p * p := odd.trans_le (by simp)
   have f : (4:V) < 2 * (p * p) := by
-    rw [show (4:V)=2 * 2 by grind only]
+    rw [show (4:V) = 2 * 2 by grind only]
     exact mul_lt_mul_of_pos_left two zero_lt_two
   apply Arithmetic.lt_of_mul_lt_mul_left (a := 4)
   calc

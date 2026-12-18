@@ -58,16 +58,15 @@ end Doubling
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V]
     [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
-variable {N l L b i j z y x u v a d k m n S K J r R : V}
+variable {N l b z y x u v a d k m S K J r : V}
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
-variable {f g : V → V} {A C : V → Prop}
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
-variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
+variable {f : V → V} {A : V → Prop}
+variable {M p q e c B D w h : V}
+variable {hm : Exponential (2 * r) M} {Y : V → V → V → V}
 variable {F : WordField b} {C₀ : V → V}
-variable {α β : V}
-variable {Z E ω Θ : V} {P Q : V → V → V}
-variable {h₀ : V}
-variable {G : V → V → V → V} {δ γ y₀ y₁ i₀ : V}
+variable {α : V}
+variable {Z E ω : V}
+variable {G : V → V → V → V}
 
 structure PigeonScale (N l u J h D q K M Z : V) : Prop where
   stages : CubeStages N l u J
@@ -83,23 +82,23 @@ structure PigeonScale (N l u J h D q K M Z : V) : Prop where
   room : M * (2 * J + 1) ≤ Z
   fee : (1 + q) * Z ≤ K
 
-lemma PigeonScale.bound (R : PigeonScale N l u J h D q K M Z)
+lemma PigeonScale.bound (scale : PigeonScale N l u J h D q K M Z)
     (cf : Compression m p f) (hm : m ≤ N) (hp : M * p ≤ N) :
     Z * m ≤ Z * p + N * (2 * J + 2) := by
-  obtain ⟨b, hb, lb, ⟨F⟩⟩ := walk_word_space R.binary R.rate R.short
-  have small := (R.blocks.monotone_iff hb).mp R.index
-  obtain ⟨T, W, proj⟩ := build_projector F R.stages hb R.words
-  have hn := R.stages.power
+  obtain ⟨b, hb, lb, ⟨F⟩⟩ := walk_word_space scale.binary scale.rate scale.short
+  have small := (scale.blocks.monotone_iff hb).mp scale.index
+  obtain ⟨T, W, proj⟩ := build_projector F scale.stages hb scale.words
+  have hn := scale.stages.power
   have height := (tree_height_short hn).mono (le_self_add : 2 * l ≤ 2 * l + 1)
-  obtain ⟨E, ω, pe, pw, _, _, prec, supply⟩ := arbitrary_supply hn (height.mul R.short)
+  obtain ⟨E, ω, pe, pw, _, _, prec, supply⟩ := arbitrary_supply hn (height.mul scale.short)
     (b * b * (q * q) + bookSize J D p)
   have fam := supply.enlarge Z
   have data : DensityData F N l u J h D T W q K M Z (Z * E) E ω :=
-    ⟨proj, R.rate, R.short, lb, R.blocks, R.many, small, R.budget, mul_pos R.budget.pz pe, rfl, pw,
-      prec, fam.restrict le_self_add⟩
+    ⟨proj, scale.rate, scale.short, lb, scale.blocks, scale.many, small, scale.budget,
+      mul_pos scale.budget.pz pe, rfl, pw, prec, fam.restrict le_self_add⟩
   obtain ⟨G, book⟩ := proj.book cf (fam.restrict le_add_self)
   have frame : IntervalFrame F N l u J h D T W q K M Z (Z * E) E ω m p f G :=
-    ⟨data, cf, book, R.last, R.room, R.fee⟩
+    ⟨data, cf, book, scale.last, scale.room, scale.fee⟩
   exact frame.conclusion hm hp
 
 lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
@@ -144,7 +143,7 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (len : log m + 1 ≤ q) :
-    ∃ J R, J ≤ q ∧ Exponential (2 * u * J) R ∧ m ≤ R ∧ R ≤ m * q := by
+    ∃ J B, J ≤ q ∧ Exponential (2 * u * J) B ∧ m ≤ B ∧ B ≤ m * q := by
   let J := log m / (2 * u) + 1
   obtain ⟨v, ⟨l, hv⟩, _⟩ := power_initial_segment (binaryLevel_pow m) (mul_div_le (log m) (2 * u))
   have hr : Exponential (2 * u * J) (v * q) := by
@@ -227,8 +226,8 @@ lemma radix_budget (big : 65536 ≤ q) (hq : Exponential (2 * u) q) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
-    (short : Brief q) (big : 65536 ≤ q) (len : J ≤ q) (hr : Exponential (2 * u * J) R) :
-    PigeonScale (q ^ 12 * R) (u * 12 + u * J) u J (64 * (2 * u)) (R ^ 65536) q (q ^ 64) (q ^ 12)
+    (short : Brief q) (big : 65536 ≤ q) (len : J ≤ q) (hr : Exponential (2 * u * J) B) :
+    PigeonScale (q ^ 12 * B) (u * 12 + u * J) u J (64 * (2 * u)) (B ^ 65536) q (q ^ 64) (q ^ 12)
         (q ^ 20) := by
   have two : 2 ≤ q := by simpa using radix_small big 2 (by decide)
   have one := one_lt_two.le.trans two
@@ -299,7 +298,7 @@ lemma weak_pigeonhole_of_compression (cf : Compression m p f) (short : Brief r) 
   · exact times_le le_self_add le
   have hm := (Arithmetic.zero_le _).trans_lt less
   obtain ⟨u, q, pw, hq, sm, big, size, rate⟩ := pigeon_radix hm short
-  obtain ⟨J, R, len, hr, lo, cap⟩ := pigeon_round hm pw hq size
+  obtain ⟨J, B, len, hr, lo, cap⟩ := pigeon_round hm pw hq size
   have tree := pigeon_instance pw hq sm big len hr
   have lower : 1 ≤ q ^ 12 := pos_iff_one_le.mp tree.budget.pm
   have h := tree.bound cf (lo.trans (le_mul_of_one_le_left (Arithmetic.zero_le _) lower))

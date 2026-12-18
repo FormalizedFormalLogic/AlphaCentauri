@@ -21,7 +21,7 @@ section
 
 variable {p w K N n i j a b t x y z u v c : V}
 
-variable {S h m q r d : V} {F : WordField p}
+variable {S h m r d : V} {F : WordField p}
 
 section CoefficientColumns
 
@@ -235,7 +235,7 @@ end ColumnSetup
 
 section ColumnPair
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {T : V → V → V → V → Prop}
 
 def ColumnPair (F : WordField p) (w K h S t x z : V) : Prop :=
   ColumnState F w K h (x % K) t (z % S) ∧ ColumnState F w K h (x / K) t (z / S)
@@ -378,9 +378,7 @@ end ColumnSimulation
 
 section ColumnSum
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
 namespace ColumnSpace
 
@@ -424,9 +422,7 @@ end ColumnSum
 
 section ColumnShift
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
 namespace ColumnSpace
 
@@ -480,9 +476,8 @@ end ColumnShift
 
 section ColumnEquivalence
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
+variable {x' y' : V}
 
 def SameColumns (F : WordField p) (w K h S t x y : V) : Prop :=
   ∃ a < S, ColumnState F w K h x t a ∧ ColumnState F w K h y t a
@@ -545,11 +540,10 @@ end ColumnEquivalence
 
 section ColumnTransport
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
+variable {x' y' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {D : V → V → V → Prop}
 
 def PairMatch (F : WordField p) (w K h S t x y : V) : Prop :=
   SameColumns F w K h S t (x % K) (y % K) ∧ SameColumns F w K h S t (x / K) (y / K)
@@ -611,11 +605,10 @@ end ColumnTransport
 
 section ColumnIteration
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {D : V → V → V → Prop}
 
 def LongRun (F : WordField p) (w K h S r m : V) (D : V → V → V → Prop) :=
   ColumnRun F (PointUpdate F w K h S D) w K h S r m
@@ -652,13 +645,12 @@ end ColumnIteration
 
 section MoveCapacity
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {L : V}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {k B : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {f g : V → V} {l : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma digit_above (hK : Exponential k K) (hx : x < K) (hi : k ≤ i) : digit i x = 0 := by
@@ -733,13 +725,13 @@ end MoveCapacity
 
 section MovePlan
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {L : V}
 
-variable {a' b' x' y' z' : V}
+variable {x' y' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {k B : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {P Q : V → V → V}
 
 structure MovePlan (P Q : V → V → V) : Prop where
   left : Graph₂ P
@@ -827,13 +819,10 @@ end MovePlan
 
 section IndexedRun
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {g : V → V}
 
 variable {U : V → V → V → V → Prop}
 
@@ -883,13 +872,11 @@ end IndexedRun
 
 section PathOperand
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {B o : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {f g : V → V}
 
 open Classical in
 noncomputable def pathOperand (a o x : V) : V :=
@@ -947,13 +934,11 @@ end PathOperand
 
 section ReadLanes
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {B : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {f g : V → V} {P : V → V → V} {l : V}
 
 def ReadLanes (l N K x y : V) : Prop :=
   y < N ∧ ∀ i < l, digit (2 * i) y = digit i (x % K) ∧ digit (1 + 2 * i) y = digit i (x / K)
@@ -1012,15 +997,14 @@ end ReadLanes
 
 section PathTrace
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {L : V}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {B : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {f g : V → V} {l : V}
 
-variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
+variable {A : V → V → V → V → Prop}
 
 def InitialLanes (l N K B y x : V) : Prop :=
   x < K * K ∧ x % K < B ∧ x / K < B ∧ ReadLanes l N K x y
@@ -1092,15 +1076,12 @@ end PathTrace
 
 section OperandBits
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {k B o : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {l : V}
 
-variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma binary_choice (ha : a < 2) : a = 0 ∨ a = 1 :=
@@ -1175,15 +1156,11 @@ end OperandBits
 
 section ReverseAxes
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {l : V}
 
-variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma reverse_axis (hb : b < 2) (hu : u < l) (e : u + 1 + i = l) : axis (2 * l) b u = (1 - b) + 2 *
@@ -1237,15 +1214,14 @@ end ReverseAxes
 
 section LetterMask
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {T : V → V → V → V → Prop}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {B o : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {g : V → V} {l : V}
 
-variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
+variable {T' : V → V → V}
 
 open Classical in
 def LetterMask (l o y i : V) : Prop :=
@@ -1313,15 +1289,14 @@ end LetterMask
 
 section ReadMove
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {L : V}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {k B o : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {g : V → V} {l : V}
 
-variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
+variable {T' : V → V → V} {A : V → V → V → V → Prop}
 
 lemma read_move (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hb : Exponential l B)
     (hK : Exponential k K) (fit : l ≤ k) (hx : x < K * K) (r : ReadLanes l N K x y) (z i : V) :
@@ -1367,15 +1342,14 @@ end ReadMove
 
 section WordPaths
 
-variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
+variable {T : V → V → V → V → Prop} {L : V}
 
-variable {a' b' x' y' z' : V}
 
-variable {D : V → V → V → Prop} {k M B o : V}
+variable {B : V}
 
-variable {f g : V → V} {P Q : V → V → V} {l : V}
+variable {g : V → V} {l : V}
 
-variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
+variable {T' : V → V → V} {A : V → V → V → V → Prop}
 
 structure WordPaths (hn : Exponential (2 * l) N) (L : V) (T : V → V → V) (W : V → V → V → V) : Prop
     where
@@ -1435,11 +1409,11 @@ end
 
 section
 
-variable {N l L b i j z y x u v a d k m n S K J r : V}
+variable {N l L b i z y x u v a d r : V}
 
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
 
-variable {f g : V → V} {A C : V → Prop}
+variable {f g : V → V} {A : V → Prop}
 
 section PathFirst
 
@@ -1713,17 +1687,16 @@ end
 
 section
 
-variable {N l L b i j z y x u v a d k m n S K J r : V}
+variable {N l b i j z y x v a d J r : V}
 
 variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
 
-variable {f g : V → V} {A C : V → Prop}
+variable {g : V → V}
 
-variable {H M p q e c t s u' r' y' z' a' B D w h : V}
+variable {M e c t s z' D h : V}
 
 variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
 
-variable {F : WordField b} {C₀ : V → V}
 
 section ReduceLetter
 
@@ -1893,17 +1866,17 @@ end
 
 section
 
-variable {N l L b i j z y x u v a d k m n S K J r : V}
+variable {N l b i z y x u v a J r : V}
 
-variable {T : V → V → V} {W : V → V → V → V} {hn : Exponential (2 * l) N}
+variable {T : V → V → V} {W : V → V → V → V}
 
-variable {f g : V → V} {A C : V → Prop}
+variable {g : V → V}
 
-variable {M p q e c t s u' r' y' z' a' B D w h : V}
+variable {M q e t s z' D w h : V}
 
 variable {hm : Exponential (2 * r) M} {U : V → V → V} {Y : V → V → V → V}
 
-variable {F : WordField b} {C₀ : V → V}
+variable {F : WordField b}
 
 section CubeStages
 
@@ -1974,7 +1947,7 @@ end CubeStages
 
 section Projection
 
-variable {α β : V}
+variable {α : V}
 
 noncomputable def stageVertex (W : V → V → V → V) (N u s t z x : V) :=
   W z (s * t) x % stageSize N u t
@@ -2165,7 +2138,7 @@ end ProjectionStep
 
 section ProjectionTotal
 
-variable {α β : V}
+variable {α : V}
 
 namespace Projector
 

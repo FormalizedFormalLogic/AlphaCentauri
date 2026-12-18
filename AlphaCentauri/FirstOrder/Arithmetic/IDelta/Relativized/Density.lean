@@ -865,8 +865,9 @@ lemma TestSupply.low_cube (hn : Exponential n N) (hk : Exponential k K) (fit : k
     (fam : TestSupply n N c D W) : TestSupply k K c D W := by
   intro X dx
   obtain ⟨G,d,u⟩ := fam X dx
-  exact ⟨G,d,fun i hi ↦
-    ⟨(u i hi).left.low_cube hn hk fit,(u i hi).right.low_cube hn hk fit⟩⟩
+  use G, d
+  intro i hi
+  exact ⟨(u i hi).left.low_cube hn hk fit, (u i hi).right.low_cube hn hk fit⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma apart_scale (a : V) (h : ¬ Apart d x y) : ¬ Apart (a*d) (a*x) (a*y) := by
@@ -975,7 +976,8 @@ lemma project_bound (ht : t < J) (hq : Exponential (2 * u) q)
   refine ⟨_,P,tree,lt,?_⟩
   rintro v hv y ⟨x,hx,ax,g⟩ step
   rw [← R.stages.ratio ht hq] at hv
-  exact ⟨x,hx,ax,(eq x hx y).mpr ⟨v,hv,g,step⟩⟩
+  use x, hx, ax
+  exact (eq x hx y).mpr ⟨v, hv, g, step⟩
 
 end Projector
 
@@ -1504,7 +1506,8 @@ lemma start_image (α y : V) : Projected F W N u (256*h) D 0 α (PreInterval f m
     rw [(R.data.proj.identity hx _ _).mp g]
     exact ⟨xm,hx⟩
   · rintro ⟨ym,hy⟩
-    exact ⟨y,hy,⟨ym,Arithmetic.zero_le _,by rw [zero_add]; exact R.inject.range _ ym⟩,
+    use y, hy
+    exact ⟨⟨ym, Arithmetic.zero_le _, by rw [zero_add]; exact R.inject.range _ ym⟩,
       (R.data.proj.identity hy _ _).mpr rfl⟩
 
 lemma conclusion (hm : m ≤ N) (hp : M * p ≤ N) : Z*m ≤ Z*p+N*(2*J+2) := by

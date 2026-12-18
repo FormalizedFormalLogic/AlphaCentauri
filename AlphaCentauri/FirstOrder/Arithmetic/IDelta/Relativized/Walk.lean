@@ -37,11 +37,11 @@ def LazyStep (N : V) (T U : V → V → V) (f g : V → V) : Prop :=
 
 omit [Oracle V] in
 lemma LazyStep.scale (d : LazyStep N T U f g) (a : V) :
-    LazyStep N T U (fun y => a*f y) (fun y => a*g y) := by
+    LazyStep N T U (fun y ↦ a*f y) (fun y ↦ a*g y) := by
   intro y hy
   dsimp only
   unfold fourMoved
-  have t (P : V → V → V) : fourSum (movedRow P (fun z => a*f z) y) = a*fourMoved P f y :=
+  have t (P : V → V → V) : fourSum (movedRow P (fun z ↦ a*f z) y) = a*fourMoved P f y :=
     four_scale a (movedRow P f y)
   rw [t,t,mul_left_comm 16 a,d y hy]
   grind only
@@ -60,34 +60,34 @@ lemma pair_l2_join (hx : x ^ 2 ≤ a * u) (hy : y ^ 2 ≤ a * v) :
 
 omit [Oracle V] in
 lemma four_l2 (p : V → V) :
-    (fourSum p)^2 ≤ 4 * fourSum (fun i => (p i)^2) := by
+    (fourSum p)^2 ≤ 4 * fourSum (fun i ↦ (p i)^2) := by
   rw [show (4 : V) = 2*2 by grind]
   unfold fourSum
   exact pair_l2_join (pair_l2 _ _) (pair_l2 _ _)
 
 omit [Oracle V] in
 lemma eight_l2 (p q : V → V) :
-    (fourSum p+fourSum q)^2 ≤ 8*(fourSum (fun i => (p i)^2)+fourSum (fun i => (q i)^2)) := by
+    (fourSum p+fourSum q)^2 ≤ 8*(fourSum (fun i ↦ (p i)^2)+fourSum (fun i ↦ (q i)^2)) := by
   rw [show (8 : V) = 2*4 by grind]
   exact pair_l2_join (four_l2 p) (four_l2 q)
 
-noncomputable def centerP (c : V) (p : V → V) := fourSum (fun i => posNorm (p i) c)
-noncomputable def centerN (c : V) (p : V → V) := fourSum (fun i => negNorm (p i) c)
-noncomputable def moveP (x : V) (p : V → V) := fourSum (fun i => posNorm x (p i))
-noncomputable def moveN (x : V) (p : V → V) := fourSum (fun i => negNorm x (p i))
+noncomputable def centerP (c : V) (p : V → V) := fourSum (fun i ↦ posNorm (p i) c)
+noncomputable def centerN (c : V) (p : V → V) := fourSum (fun i ↦ negNorm (p i) c)
+noncomputable def moveP (x : V) (p : V → V) := fourSum (fun i ↦ posNorm x (p i))
+noncomputable def moveN (x : V) (p : V → V) := fourSum (fun i ↦ negNorm x (p i))
 
 omit [Oracle V] in
-lemma four_const (x : V) : fourSum (fun _ => x) = 4*x := by
+lemma four_const (x : V) : fourSum (fun _ ↦ x) = 4*x := by
   unfold fourSum
   grind only
 
 omit [Oracle V] in
 lemma center_expand (c : V) (p : V → V) :
-    centerP c p = fourSum (fun i => (p i)^2)+4*c^2 ∧ centerN c p = 2*fourSum p*c ∧
-    moveP c p = 4*c^2+fourSum (fun i => (p i)^2) ∧ moveN c p = 2*c*fourSum p := by
+    centerP c p = fourSum (fun i ↦ (p i)^2)+4*c^2 ∧ centerN c p = 2*fourSum p*c ∧
+    moveP c p = 4*c^2+fourSum (fun i ↦ (p i)^2) ∧ moveN c p = 2*c*fourSum p := by
   unfold centerP centerN moveP moveN posNorm negNorm
   rw [four_add,four_add,four_const,four_scale (2*c)]
-  have e : fourSum (fun i => 2*p i*c) = 2*fourSum p*c := by
+  have e : fourSum (fun i ↦ 2*p i*c) = 2*fourSum p*c := by
     unfold fourSum
     grind only
   exact ⟨rfl,e,rfl,rfl⟩
@@ -124,7 +124,7 @@ lemma lazy_drop (x y c : V) (p q : V → V) (step : 16 * y = 8 * x + (fourSum p 
   have lp : 512*posNorm y c = 2*posNorm (16*y) (16*c) := by unfold posNorm; grind only
   have ln : 512*negNorm y c = 2*negNorm (16*y) (16*c) := by unfold negNorm; grind only
   have d : 2*(fourSum p+fourSum q)^2 ≤
-      2*(8*(fourSum (fun i => (p i)^2)+fourSum (fun i => (q i)^2))) :=
+      2*(8*(fourSum (fun i ↦ (p i)^2)+fourSum (fun i ↦ (q i)^2))) :=
     Arithmetic.mul_le_mul_left (eight_l2 p q)
   have f : 14*moveN x q ≤ 14*moveP x q :=
     Arithmetic.mul_le_mul_left (move_nonneg x q)
@@ -140,17 +140,17 @@ lemma lazy_drop (x y c : V) (p q : V → V) (step : 16 * y = 8 * x + (fourSum p 
 
 def PreservesSquare (n N w a c : V) (f : V → V) (T : V → V → V) : Prop :=
   MeanLE n N w a
-    (fun y => centerP c (movedRow T f y) + 4*negNorm (f y) c)
-    (fun y => centerN c (movedRow T f y) + 4*posNorm (f y) c)
+    (fun y ↦ centerP c (movedRow T f y) + 4*negNorm (f y) c)
+    (fun y ↦ centerN c (movedRow T f y) + 4*posNorm (f y) c)
 
 lemma lazy_contract (hn : Exponential n N) (step : LazyStep N T (flipAt hn) f g)
     (gap : MeanLE n N w E
-      (fun y => 2 * posNorm (f y) c + dirN hn T f y)
-      (fun y => 2 * negNorm (f y) c + dirP hn T f y))
+      (fun y ↦ 2 * posNorm (f y) c + dirN hn T f y)
+      (fun y ↦ 2 * negNorm (f y) c + dirP hn T f y))
     (sh : PreservesSquare n N w a c f T) (fl : PreservesSquare n N w b c f (flipAt hn)) :
     MeanLE n N w (E+32*(a+b))
-      (fun y => 512*posNorm (g y) c + 510*negNorm (f y) c)
-      (fun y => 512*negNorm (g y) c + 510*posNorm (f y) c) := by
+      (fun y ↦ 512*posNorm (g y) c + 510*negNorm (f y) c)
+      (fun y ↦ 512*negNorm (g y) c + 510*posNorm (f y) c) := by
   unfold PreservesSquare at sh fl
   apply (gap.add ((sh.add fl).scale 32)).weaken
   intro y hy
@@ -176,13 +176,13 @@ lemma preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
     (df : Graph₁ f) (hf : ∀ y < N, f y ≤ B) (hc : c ≤ B) :
     PreservesSquare n N w (4*(a+a)) c f T := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := df.1
-  have := df.2
-  have dp : Graph₁ (fun y => posNorm (f y) c) := by
+  have := df.bound
+  have := df.graph
+  have dp : Graph₁ (fun y ↦ posNorm (f y) c) := by
     unfold posNorm
     simp only [sq]
     definability
-  have dq : Graph₁ (fun y => negNorm (f y) c) := by unfold negNorm; definability
+  have dq : Graph₁ (fun y ↦ negNorm (f y) c) := by unfold negNorm; definability
   have pos (y : V) (hy : y < N) : posNorm (f y) c ≤ payBound B := by
     unfold posNorm payBound
     rw [sq,sq]
@@ -190,9 +190,9 @@ lemma preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
   have neg (y : V) (hy : y < N) : negNorm (f y) c ≤ payBound B :=
     (two_mul_le_add_sq _ _).trans (pos y hy)
   have e := quad_mean
-    (P := fun i y => posNorm (f (T i y)) c + negNorm (f y) c)
-    (Q := fun i y => posNorm (f y) c + negNorm (f (T i y)) c)
-    (fun i hi => ((moves i hi _ dp pos).2.add (moves i hi _ dq neg).1))
+    (P := fun i y ↦ posNorm (f (T i y)) c + negNorm (f y) c)
+    (Q := fun i y ↦ posNorm (f y) c + negNorm (f (T i y)) c)
+    (fun i hi ↦ ((moves i hi _ dp pos).2.add (moves i hi _ dq neg).1))
   simp only [four_add,four_const] at e
   apply e.weaken
   intro y _
@@ -218,7 +218,7 @@ lemma flip_square_mean (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     let a := flipFee (2*l) B D
     PreservesSquare (2*l) N (W*D) (4*(a+a)) c f (flipAt hn) := by
   have k : 4 ≤ 2*l := le_self_add.trans_eq (interior_partition hl)
-  exact preserve_square (fun _ hi => flip_cost fam hn short space (hi.trans_le k)) df hf hc
+  exact preserve_square (fun _ hi ↦ flip_cost fam hn short space (hi.trans_le k)) df hf hc
 
 end SquareMoves
 
@@ -238,9 +238,9 @@ variable {U : V → V → V} {x m : V}
 omit [V↓[lang] ⊧* scheme] in
 lemma MeanTree.increase (d : MeanTree n N E f r) (le : E ≤ F) : MeanTree n N F f r :=
   ⟨d.graph,d.leaf,
-    fun j hj y hy l hl u hu lo hi => (d.upper j hj y hy l hl u hu lo hi).trans
+    fun j hj y hy l hl u hu lo hi ↦ (d.upper j hj y hy l hl u hu lo hi).trans
       (add_le_add_right (Arithmetic.mul_le_mul_left le) _),
-    fun j hj y hy l hl u hu lo hi => (d.lower j hj y hy l hl u hu lo hi).trans
+    fun j hj y hy l hl u hu lo hi ↦ (d.lower j hj y hy l hl u hu lo hi).trans
       (add_le_add_right (Arithmetic.mul_le_mul_left le) _)⟩
 
 omit [V↓[lang] ⊧* scheme] in
@@ -255,14 +255,14 @@ noncomputable def centerFee (n w E b : V) := (2*b+2*b)*fee n (w*E) 0
 omit [V↓[lang] ⊧* scheme] in
 lemma MeanTree.center (tree : MeanTree n N E f P) (w : V) (hc : c ≤ b) (hp : P n 0 ≤ b) :
     MeanLE n N w (centerFee n w E b)
-      (fun y => posNorm (f y) (P n 0) + negNorm (f y) c)
-      (fun y => negNorm (f y) (P n 0) + posNorm (f y) c) := by
+      (fun y ↦ posNorm (f y) (P n 0) + negNorm (f y) c)
+      (fun y ↦ negNorm (f y) (P n 0) + posNorm (f y) c) := by
   have t := tree.scale w
   have u := (constant_tree n N (w*P n 0)).increase (Arithmetic.zero_le (w*E))
-  have left : MeanLE n N w (fee n (w*E) 0) f (fun _ => P n 0) :=
-    ⟨_,0,_,_,_,_,t,u,fun y _ => (add_comm _ _).le,by simp,rfl⟩
-  have right : MeanLE n N w (fee n (w*E) 0) (fun _ => P n 0) f :=
-    ⟨_,0,_,_,_,_,u,t,fun y _ => (add_comm _ _).le,by simp,rfl⟩
+  have left : MeanLE n N w (fee n (w*E) 0) f (fun _ ↦ P n 0) :=
+    ⟨_,0,_,_,_,_,t,u,fun y _ ↦ (add_comm _ _).le,by simp,rfl⟩
+  have right : MeanLE n N w (fee n (w*E) 0) (fun _ ↦ P n 0) f :=
+    ⟨_,0,_,_,_,_,u,t,fun y _ ↦ (add_comm _ _).le,by simp,rfl⟩
   apply ((left.scale (2*c)).add (right.scale (2*P n 0))).inflate _ |>.weaken
   · intro y _
     apply le_of_balance (two_mul_le_add_sq c (P n 0))
@@ -300,8 +300,8 @@ lemma lazy_contraction (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (space : payBound (2 * l * b) * (2 * l + 1) ≤ R) (sh : ShiftFamily l N T)
     (step : LazyStep N T (flipAt hn) f g) :
     MeanLE (2*l) N (W*D) (stepFee l b D W E)
-      (fun y => 512*posNorm (2*(g y)) (2*Q (2*l) 0) + 510*negNorm (2*(f y)) (2*P (2*l) 0))
-      (fun y => 512*negNorm (2*(g y)) (2*Q (2*l) 0) + 510*posNorm (2*(f y)) (2*P (2*l) 0)) := by
+      (fun y ↦ 512*posNorm (2*(g y)) (2*Q (2*l) 0) + 510*negNorm (2*(f y)) (2*P (2*l) 0))
+      (fun y ↦ 512*negNorm (2*(g y)) (2*Q (2*l) 0) + 510*posNorm (2*(f y)) (2*P (2*l) 0)) := by
   have h := tree.motion_frame suf hn hl fam small cap space
   have fs : LazyStep N T (flipAt hn) (P 0) (Q 0) := by
     intro y hy
@@ -413,15 +413,15 @@ noncomputable def varianceLoss (n F err : V) :=
 
 lemma variance_step (hn : Exponential n N)
     (d : MeanLE n N w E
-      (fun y => 512 * p y + 510 * k y) (fun y => 512 * q y + 510 * h y))
-    (p₁ : MeanTree n N F (fun y => w * p y) P) (q₁ : MeanTree n N F (fun y => w * q y) Q)
-    (p₀ : MeanTree n N F (fun y => w * h y) T) (q₀ : MeanTree n N F (fun y => w * k y) U) :
+      (fun y ↦ 512 * p y + 510 * k y) (fun y ↦ 512 * q y + 510 * h y))
+    (p₁ : MeanTree n N F (fun y ↦ w * p y) P) (q₁ : MeanTree n N F (fun y ↦ w * q y) Q)
+    (p₀ : MeanTree n N F (fun y ↦ w * h y) T) (q₀ : MeanTree n N F (fun y ↦ w * k y) U) :
     512*(P n 0-Q n 0) ≤ 510*(T n 0-U n 0)+varianceLoss n F E := by
   have left := (p₁.scale 512).add (q₀.scale 510)
   have right := (q₁.scale 512).add (p₀.scale 510)
   have e := d.bound hn
-    ⟨left.graph,fun y hy => (left.leaf y hy).trans (by grind only),left.upper,left.lower⟩
-    ⟨right.graph,fun y hy => (right.leaf y hy).trans (by grind only),right.upper,right.lower⟩
+    ⟨left.graph,fun y hy ↦ (left.leaf y hy).trans (by grind only),left.upper,left.lower⟩
+    ⟨right.graph,fun y hy ↦ (right.leaf y hy).trans (by grind only),right.upper,right.lower⟩
   exact positive_step e
 
 end VarianceStep
@@ -465,8 +465,8 @@ lemma decay_block (df : Graph₁ f)
     (step : ∀ j < L, 512 * f (j + 1) ≤ 510 * f j + E) (fit : i + 256 ≤ L) :
     2*f (i+256) ≤ f i+E := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := df.1
-  have := df.2
+  have := df.bound
+  have := df.graph
   have aux (j : V) (hj : j ≤ 256) : (512+2*j)*f (i+j) ≤ 512*f i+2*j*E := by
     induction j using Relativized.succ_induction
     · definability
@@ -502,8 +502,8 @@ lemma dyadic_decay (df : Graph₁ f)
     (hK : Exponential J K) :
     K*f (256*J) ≤ f 0 + K*E := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := df.1
-  have := df.2
+  have := df.bound
+  have := df.graph
   have aux (i : V) (hi : i ≤ J) :
       ∀ z ≤ K, Exponential i z → z*f (256*i) ≤ f 0 + z*E := by
     induction i using Relativized.succ_induction
@@ -558,10 +558,10 @@ omit [V↓[lang] ⊧* scheme] in
 lemma varRoot_graph (h₁ : Graph₃ A₁) (h₂ : Graph₃ A₂)
     (n : V) : Graph₁ (varRoot n A₁ A₂) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := h₁.1
-  have := h₁.2
-  have := h₂.1
-  have := h₂.2
+  have := h₁.bound
+  have := h₁.graph
+  have := h₂.bound
+  have := h₂.graph
   unfold varRoot
   definability
 
@@ -571,10 +571,10 @@ lemma variance_graphs (dp : Graph₂ P) (dh : Graph₃ H)
     Graph₂ (varianceP n M P H) ∧
     Graph₂ (varianceN n M P H) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dp.1
-  have := dp.2
-  have := dh.1
-  have := dh.2
+  have := dp.bound
+  have := dp.graph
+  have := dh.bound
+  have := dh.graph
   unfold varianceP varianceN posNorm negNorm
   simp only [sq]
   constructor <;> definability
@@ -599,7 +599,7 @@ lemma variance_rows (hn : Exponential n N) (fam : TestSupply n N R D W)
     variance_cap (Arithmetic.mul_le_mul_left (cap i hi y hy))
       ((tree.2 i hi).2.2 _ le_rfl _ hn.range_pos)
   obtain ⟨U,hu⟩ := fam.grid short space p bd
-  obtain ⟨V,hv⟩ := fam.grid short space q (fun i hi y hy =>
+  obtain ⟨V,hv⟩ := fam.grid short space q (fun i hi y hy ↦
     (two_mul_le_add_sq _ _).trans (bd i hi y hy))
   exact ⟨U,V,hu,hv⟩
 
@@ -663,7 +663,7 @@ lemma WalkRows.decay (h : WalkRows L (2 * l) N b d e D W P H A₁ A₂)
     (fit : 256 * J ≤ L) (power : Exponential J K) :
     K*varRoot (2*l) A₁ A₂ (256*J) ≤ W*D*(8*(e*d*b)^2) + K*walkLoss l (e*d*b) D W (b*d) :=
   (dyadic_decay (varRoot_graph h.plus.1 h.minus.1 _)
-    (fun i hi => h.contract hn hl fam short space sh hi (step i hi)) fit power).trans
+    (fun i hi ↦ h.contract hn hl fam short space sh hi (step i hi)) fit power).trans
     (add_le_add_left (h.root_bound hn (Arithmetic.zero_le _)) _)
 
 end WalkBounds
@@ -750,23 +750,23 @@ def BothMeans (n N w E : V) (f g : V → V) : Prop :=
 
 omit [V↓[lang] ⊧* scheme] in
 lemma BothMeans.add (x : BothMeans n N w E f g) (y : BothMeans n N w F p q) :
-    BothMeans n N w (E+F) (fun i => f i+p i) (fun i => g i+q i) :=
+    BothMeans n N w (E+F) (fun i ↦ f i+p i) (fun i ↦ g i+q i) :=
   ⟨x.1.add y.1,x.2.add y.2⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma BothMeans.change (x : BothMeans n N w E f g)
     (e : ∀ i < N, p i + g i = q i + f i) :
     BothMeans n N w E p q :=
-  ⟨x.1.weaken (fun i hi => (e i hi).le),x.2.weaken (fun i hi => (e i hi).ge)⟩
+  ⟨x.1.weaken (fun i hi ↦ (e i hi).le),x.2.weaken (fun i hi ↦ (e i hi).ge)⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) :
-    BothMeans n N w (4*E) (fun y => 4*f y) (fourMoved T f) := by
-  have x := quad_mean (P := fun _ y => f y) (Q := fun i y => f (T i y))
-    (fun i hi => (moves i hi f df cap).1)
-  have z := quad_mean (Q := fun _ y => f y) (P := fun i y => f (T i y))
-    (fun i hi => (moves i hi f df cap).2)
+    BothMeans n N w (4*E) (fun y ↦ 4*f y) (fourMoved T f) := by
+  have x := quad_mean (P := fun _ y ↦ f y) (Q := fun i y ↦ f (T i y))
+    (fun i hi ↦ (moves i hi f df cap).1)
+  have z := quad_mean (Q := fun _ y ↦ f y) (P := fun i y ↦ f (T i y))
+    (fun i hi ↦ (moves i hi f df cap).2)
   simp only [four_const] at x z
   exact ⟨x,z⟩
 
@@ -774,16 +774,16 @@ omit [V↓[lang] ⊧* scheme] in
 lemma step_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (flips : ∀ i < 4, MoveCost n N w F b (U i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) (step : LazyStep N T U f g) :
-    BothMeans n N w (4*E+4*F) (fun y => 16*f y) (fun y => 16*g y) := by
+    BothMeans n N w (4*E+4*F) (fun y ↦ 16*f y) (fun y ↦ 16*g y) := by
   apply ((motion_mean moves df cap).add (motion_mean flips df cap)).change
   intro i hi
   rw [step i hi]
   grind only
 
 lemma BothMeans.roots (d : BothMeans n N w a f g) (hn : Exponential n N)
-    (u : MeanTree n N E (fun y => w * f y) r) (v : MeanTree n N E (fun y => w * g y) s) :
+    (u : MeanTree n N E (fun y ↦ w * f y) r) (v : MeanTree n N E (fun y ↦ w * g y) s) :
     ¬ Apart (a+n*(E+E)) (r n 0) (s n 0) :=
-  fun bad => bad.elim (d.1.bound hn u v).not_gt (d.2.bound hn v u).not_gt
+  fun bad ↦ bad.elim (d.1.bound hn u v).not_gt (d.2.bound hn v u).not_gt
 
 end MeanMotion
 
@@ -814,15 +814,15 @@ lemma motion_cancel
     apply (mul_le_mul_iff_right₀ (pos_iff_one_le.mpr one)).mp
     rw [mul_add]
     exact h.trans (add_le_add_right lt _)
-  have p := aux (a := x) (b := y) (le_of_not_gt (fun e => close (.inl e)))
-  have q := aux (a := y) (b := x) (le_of_not_gt (fun e => close (.inr e)))
-  exact fun bad => bad.elim p.not_gt q.not_gt
+  have p := aux (a := x) (b := y) (le_of_not_gt (fun e ↦ close (.inl e)))
+  have q := aux (a := y) (b := x) (le_of_not_gt (fun e ↦ close (.inr e)))
+  exact fun bad ↦ bad.elim p.not_gt q.not_gt
 
 omit [V↓[lang] ⊧* scheme] in
-lemma MeanTree.left_scale (tree : MeanTree n N E (fun y => w * f y) P) (a : V) :
-    MeanTree n N (a*E) (fun y => w*(a*f y)) (fun j y => a*P j y) := by
+lemma MeanTree.left_scale (tree : MeanTree n N E (fun y ↦ w * f y) P) (a : V) :
+    MeanTree n N (a*E) (fun y ↦ w*(a*f y)) (fun j y ↦ a*P j y) := by
   have t := tree.scale a
-  exact ⟨t.graph,fun y hy => (t.leaf y hy).trans (mul_left_comm _ _ _),t.upper,t.lower⟩
+  exact ⟨t.graph,fun y hy ↦ (t.leaf y hy).trans (mul_left_comm _ _ _),t.upper,t.lower⟩
 
 lemma mean_drift (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (fam : TestSupply (2 * l) N R d e) (short : Brief b) (space : b * (2 * l + 1) ≤ R)
@@ -897,7 +897,7 @@ lemma walk_counting (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   obtain ⟨A₁,A₂,a₁,a₂⟩ := variance_rows hn fam dp cap tree (var_short sb) le_add_self
   have rows : WalkRows L (2*l) N b d e D W P H A₁ A₂ := ⟨tree,a₁,a₂⟩
   refine ⟨H,A₁,A₂,rows,varRoot_graph a₁.1 a₂.1 _,
-    fun _ hj => mean_drift hn hl base small le_add_self sh dp cap step tree hj,?_⟩
+    fun _ hj ↦ mean_drift hn hl base small le_add_self sh dp cap step tree hj,?_⟩
   exact (rows.decay hn hl fam sb le_self_add sh step fit power).trans
     ((add_le_add_right (walk_error_at_precision hl be aw) _).trans_eq (by unfold B; grind only))
 
@@ -929,16 +929,16 @@ lemma root_pospart (x y : V) : x ≤ y+(x-y) := by
   · rw [add_comm,sub_add_self_of_le h]
 
 omit [V↓[lang] ⊧* scheme] in
-lemma square_mean_le (p₁ : MeanTree n N F (fun y => w * f y) P)
-    (p₂ : MeanTree n N F (fun y => w * g y) Q) :
+lemma square_mean_le (p₁ : MeanTree n N F (fun y ↦ w * f y) P)
+    (p₂ : MeanTree n N F (fun y ↦ w * g y) Q) :
     MeanLE n N w (fee n F (P n 0-Q n 0)) f g :=
-  ⟨_,_,_,_,_,_,p₁,p₂,fun _ _ => (add_comm _ _).le,root_pospart _ _,rfl⟩
+  ⟨_,_,_,_,_,_,p₁,p₂,fun _ _ ↦ (add_comm _ _).le,root_pospart _ _,rfl⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma linear_mean_le (tree : MeanTree n N E f P) (w : V) :
-    MeanLE n N w (fee n (w*E) 0) f (fun _ => P n 0) :=
+    MeanLE n N w (fee n (w*E) 0) f (fun _ ↦ P n 0) :=
   ⟨_,0,_,_,_,_,tree.scale w,(constant_tree n N (w*P n 0)).increase (Arithmetic.zero_le (w*E)),
-    fun _ _ => (add_comm _ _).le,by simp,rfl⟩
+    fun _ _ ↦ (add_comm _ _).le,by simp,rfl⟩
 
 omit [Oracle V] in
 lemma product_square (x y u v : V) :
@@ -955,11 +955,11 @@ omit [V↓[lang] ⊧* scheme] in
 lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
     (hp : P n 0 ≤ B) (hq : Q n 0 ≤ B)
     (p₁ : MeanLE n N w (fee n F u)
-      (fun y => posNorm (2 * f y) (2 * P n 0)) (fun y => negNorm (2 * f y) (2 * P n 0)))
+      (fun y ↦ posNorm (2 * f y) (2 * P n 0)) (fun y ↦ negNorm (2 * f y) (2 * P n 0)))
     (p₂ : MeanLE n N w (fee n F v)
-      (fun y => posNorm (2 * g y) (2 * Q n 0)) (fun y => negNorm (2 * g y) (2 * Q n 0))) :
+      (fun y ↦ posNorm (2 * g y) (2 * Q n 0)) (fun y ↦ negNorm (2 * g y) (2 * Q n 0))) :
     MeanLE n N w (pairFee n w E F B u v)
-      (fun y => 8*f y*g y) (fun _ => 8*P n 0*Q n 0) := by
+      (fun y ↦ 8*f y*g y) (fun _ ↦ 8*P n 0*Q n 0) := by
   have x := ((linear_mean_le t w).scale (8*Q n 0)).inflate
     (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_left hq) :
       8*Q n 0*fee n (w*E) 0 ≤ 8*B*fee n (w*E) 0)
@@ -967,7 +967,7 @@ lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
     (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_left hp) :
       8*P n 0*fee n (w*E) 0 ≤ 8*B*fee n (w*E) 0)
   apply (((p₁.add p₂).add x).add y).weaken
-  exact fun _ _ => product_square _ _ _ _
+  exact fun _ _ ↦ product_square _ _ _ _
 
 end ProductSquare
 
@@ -1071,7 +1071,7 @@ lemma WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
     (hp : ¬ Apart (j*(n*(n+3)*(b*d))) (H 0 n 0) (H j n 0))
     (hq : ¬ Apart (j*(n*(n+3)*(b*d))) (G 0 n 0) (G j n 0)) :
     MeanLE n N (W*D) (productLoss n j (e*d*b) (b*d) D W (varRoot n A₁ A₂ j) (varRoot n B₁ B₂ j))
-      (fun y => 8*(e*d*P j y)*(e*d*Q j y)) (fun _ => 8*H 0 n 0*G 0 n 0) := by
+      (fun y ↦ 8*(e*d*P j y)*(e*d*Q j y)) (fun _ ↦ 8*H 0 n 0*G 0 n 0) := by
   have t := lt_succ_iff_le.mpr hj
   obtain ⟨a,_,c⟩ := p.means.2 j t
   obtain ⟨z,_,w⟩ := q.means.2 j t
@@ -1079,7 +1079,7 @@ lemma WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
   have eq := square_mean_le (q.plus.2 j t).1 (q.minus.2 j t).1
   have m := product_mean_le a z (c _ le_rfl _ hn.range_pos) (w _ le_rfl _ hn.range_pos) ep eq
   have drift := mean_product_shift
-    (le_of_not_gt fun bad => hp (.inr bad)) (le_of_not_gt fun bad => hq (.inr bad))
+    (le_of_not_gt fun bad ↦ hp (.inr bad)) (le_of_not_gt fun bad ↦ hq (.inr bad))
     ((p.means.2 _ (lt_succ_iff_le.mpr (Arithmetic.zero_le L))).2.2 _ le_rfl _ hn.range_pos)
     (w _ le_rfl _ hn.range_pos)
   apply m.allowance
@@ -1098,11 +1098,11 @@ lemma mixed_product (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
       walkPrecision (2*l) K ≤ e ∧ walkPrecision (2*l) K ≤ W ∧
       ∀ P Q, WalkTest N L b T (flipAt hn) P → WalkTest N L b T (flipAt hn) Q →
       ∃ r s E,
-        MeanTree (2*l) N (b*d) (fun y => e*d*P 0 y) r ∧
-        MeanTree (2*l) N (b*d) (fun y => e*d*Q 0 y) s ∧
+        MeanTree (2*l) N (b*d) (fun y ↦ e*d*P 0 y) r ∧
+        MeanTree (2*l) N (b*d) (fun y ↦ e*d*Q 0 y) s ∧
         K*E ≤ (82+16*L)*(e*d*b)^2*(W*D) ∧
         MeanLE (2*l) N (W*D) E
-          (fun y => 8*(e*d*P L y)*(e*d*Q L y)) (fun _ => 8*r (2*l) 0*s (2*l) 0) := by
+          (fun y ↦ 8*(e*d*P L y)*(e*d*Q L y)) (fun _ ↦ 8*r (2*l) 0*s (2*l) 0) := by
   obtain ⟨T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw,go⟩ :=
     walk_counting hn hl power hk small le_rfl
   use T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw
@@ -1148,28 +1148,28 @@ structure UniformPair (b m : V) (α β : V → V) : Prop where
       α i = (j%(b*b))%b ∧ β i = (j%(b*b))/b
 
 lemma Brief.repeat_low (l : Brief b) (t : Brief m) (df : Graph₁ f) :
-    total (b*m) (fun z => f (z%b)) = m*total b f := by
+    total (b*m) (fun z ↦ f (z%b)) = m*total b f := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := df.1
-  have := df.2
-  rw [l.unpack t (f := fun z => f (z%b)) (q := fun _ i => f i)
-    (by definability) (by definability) (fun i hi j _ => congrArg f (low_pack hi j))]
+  have := df.bound
+  have := df.graph
+  rw [l.unpack t (f := fun z ↦ f (z%b)) (q := fun _ i ↦ f i)
+    (by definability) (by definability) (fun i hi j _ ↦ congrArg f (low_pack hi j))]
   exact (sum_constant _ _).total_eq
 
 lemma UniformPair.product (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
     (df : Graph₁ f) (dg : Graph₁ g) :
-    total (b*b*m) (fun i => f (α i)*g (β i)) = m*(total b f*total b g) := by
+    total (b*b*m) (fun i ↦ f (α i)*g (β i)) = m*(total b f*total b g) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨Z,dZ,rows,cols,eq⟩ := u.expose
-  have := u.left.1
-  have := u.left.2
-  have := u.right.1
-  have := u.right.2
-  have := df.1
-  have := df.2
-  have := dg.1
-  have := dg.2
-  have dd : Graph₁ (fun i => f (α i)*g (β i)) := by definability
+  have := u.left.bound
+  have := u.left.graph
+  have := u.right.bound
+  have := u.right.graph
+  have := df.bound
+  have := df.graph
+  have := dg.bound
+  have := dg.graph
+  have dd : Graph₁ (fun i ↦ f (α i)*g (β i)) := by definability
   have l := (lb.mul lb).mul lm
   rw [← lb.product lb df dg,← (lb.mul lb).repeat_low lm (packed_product_column df dg b)]
   apply l.reindex l dZ dd rows cols
@@ -1178,8 +1178,8 @@ lemma UniformPair.product (u : UniformPair b m α β) (lb : Brief b) (lm : Brief
 
 lemma UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
     (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂) (y : V) :
-    tally (b*b*m) (fun i => C₁ (α i) y ∧ C₂ (β i) y) =
-      m*(tally b (fun i => C₁ i y)*tally b (fun i => C₂ i y)) := by
+    tally (b*b*m) (fun i ↦ C₁ (α i) y ∧ C₂ (β i) y) =
+      m*(tally b (fun i ↦ C₁ i y)*tally b (fun i ↦ C₂ i y)) := by
   have e := u.product lb lm (matrix_row (matrix_flip (bit_matrix C₁)) y)
     (matrix_row (matrix_flip (bit_matrix C₂)) y)
   refine Eq.trans ?_ e
@@ -1190,12 +1190,12 @@ lemma UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
 omit [V↓[lang] ⊧* scheme] in
 lemma UniformPair.event (u : UniformPair b m α β)
     (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂) :
-    level.DefinableRel (fun i y => C₁ (α i) y ∧ C₂ (β i) y) := by
+    level.DefinableRel (fun i y ↦ C₁ (α i) y ∧ C₂ (β i) y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := u.left.1
-  have := u.left.2
-  have := u.right.1
-  have := u.right.2
+  have := u.left.bound
+  have := u.left.graph
+  have := u.right.bound
+  have := u.right.graph
   definability
 
 end UniformPair
@@ -1221,21 +1221,21 @@ variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
 lemma FamilyTree.aggregate (l : Brief R) (dZ : level.DefinableRel Z)
     (trees : FamilyTree Z n N R σ ρ G) :
-    MeanTree n N (R*σ) (fun y => ρ*σ*tally R (fun i => Z i y))
-      (fun j y => ρ*total R (fun i => G i j y)) := by
+    MeanTree n N (R*σ) (fun y ↦ ρ*σ*tally R (fun i ↦ Z i y))
+      (fun j y ↦ ρ*total R (fun i ↦ G i j y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := trees.1.1
-  have := trees.1.2
-  have du : Graph₃ (fun t j y => ρ*G t j y) := by definability
-  have e := l.mean_sum (v := fun t y => ρ*σ*truthBit (Z t y)) du (e := fun _ => σ)
-    (by definability) (fun t ht => (trees.2 t ht).1.mean_tree)
+  have := trees.1.bound
+  have := trees.1.graph
+  have du : Graph₃ (fun t j y ↦ ρ*G t j y) := by definability
+  have e := l.mean_sum (v := fun t y ↦ ρ*σ*truthBit (Z t y)) du (e := fun _ ↦ σ)
+    (by definability) (fun t ht ↦ (trees.2 t ht).1.mean_tree)
   rw [(sum_constant R σ).total_eq] at e
-  have h : (fun j y => total R (fun t => ρ*G t j y)) =
-      (fun j y => ρ*total R (fun t => G t j y)) := by
+  have h : (fun j y ↦ total R (fun t ↦ ρ*G t j y)) =
+      (fun j y ↦ ρ*total R (fun t ↦ G t j y)) := by
     funext j y
     exact l.times (family_column trees.1 j y) ρ
-  have f : (fun y => total R (fun t => ρ*σ*truthBit (Z t y))) =
-      (fun y => ρ*σ*tally R (fun i => Z i y)) := by
+  have f : (fun y ↦ total R (fun t ↦ ρ*σ*truthBit (Z t y))) =
+      (fun y ↦ ρ*σ*tally R (fun i ↦ Z i y)) := by
     funext y
     exact l.times (matrix_row (matrix_flip (bit_matrix Z)) y) _
   exact h ▸ f ▸ e
@@ -1254,12 +1254,12 @@ lemma MeanLE.rescale (p : MeanLE n N w E f g) (c : V) :
 
 lemma label_tree (lb : Brief b) (lm : Brief m) (pair : UniformPair b m α β)
     (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂)
-    (trees : FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) n N (b * b * m) σ ρ G)
-    (pf : ∀ y < N, f y = tally b (fun i => C₁ i y))
-    (pg : ∀ y < N, g y = tally b (fun i => C₂ i y)) (w M : V) :
+    (trees : FamilyTree (fun i y ↦ C₁ (α i) y ∧ C₂ (β i) y) n N (b * b * m) σ ρ G)
+    (pf : ∀ y < N, f y = tally b (fun i ↦ C₁ i y))
+    (pg : ∀ y < N, g y = tally b (fun i ↦ C₂ i y)) (w M : V) :
     MeanTree n N (8*w*M^2*(b*b*m*σ))
-      (fun y => ρ*σ*m*w*(8*(M*f y)*(M*g y)))
-      (fun j y => 8*w*M^2*(ρ*total (b*b*m) (fun i => G i j y))) := by
+      (fun y ↦ ρ*σ*m*w*(8*(M*f y)*(M*g y)))
+      (fun j y ↦ 8*w*M^2*(ρ*total (b*b*m) (fun i ↦ G i j y))) := by
   have e := (FamilyTree.aggregate ((lb.mul lb).mul lm) (pair.event d₁ d₂) trees).scale (8*w*M^2)
   refine ⟨e.graph,?_,e.upper,e.lower⟩
   intro y hy
@@ -1310,13 +1310,13 @@ lemma label_budget (pw : 0 < w) (pr : 0 < ρ) (hr : n * K ≤ ρ)
 lemma label_mixing (hn : Exponential n N) (lb : Brief b) (lm : Brief m)
     (pair : UniformPair b m α β) (d₁ : level.DefinableRel C₁)
     (d₂ : level.DefinableRel C₂)
-    (trees : FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) n N (b * b * m) σ ρ G)
-    (pf : ∀ y < N, f y = tally b (fun i => C₁ i y))
-    (pg : ∀ y < N, g y = tally b (fun i => C₂ i y))
+    (trees : FamilyTree (fun i y ↦ C₁ (α i) y ∧ C₂ (β i) y) n N (b * b * m) σ ρ G)
+    (pf : ∀ y < N, f y = tally b (fun i ↦ C₁ i y))
+    (pg : ∀ y < N, g y = tally b (fun i ↦ C₂ i y))
     (pw : 0 < w) (pr : 0 < ρ) (hr : n * K ≤ ρ)
     (rate : K * E ≤ (82 + 16 * L) * (M * b) ^ 2 * w)
-    (mix : MeanLE n N w E (fun y => 8 * (M * f y) * (M * g y)) (fun _ => 8 * x * z)) :
-    K*(M*b)^2*total (b*b*m) (fun i => G i n 0) ≤
+    (mix : MeanLE n N w E (fun y ↦ 8 * (M * f y) * (M * g y)) (fun _ ↦ 8 * x * z)) :
+    K*(M*b)^2*total (b*b*m) (fun i ↦ G i n 0) ≤
       σ*(b*b*m)*(K*x*z+(12+2*L)*(M*b)^2) := by
   have tree := label_tree lb lm pair d₁ d₂ trees pf pg w M
   exact label_budget pw pr hr rate
@@ -1355,13 +1355,13 @@ lemma intersection_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
       UniformPair b m α β → WalkTest N L b T (flipAt hn) P → WalkTest N L b T (flipAt hn) Q →
       (∀ y < N, P 0 y = b*truthBit (A y)) → (∀ y < N, Q 0 y = b*truthBit (C y)) →
       level.DefinableRel C₁ → level.DefinableRel C₂ →
-      (∀ y < N, P L y = tally b (fun i => C₁ i y)) →
-      (∀ y < N, Q L y = tally b (fun i => C₂ i y)) →
+      (∀ y < N, P L y = tally b (fun i ↦ C₁ i y)) →
+      (∀ y < N, Q L y = tally b (fun i ↦ C₂ i y)) →
       ∃ r s G,
-        MeanTree (2*l) N (b*d) (fun y => e*d*b*truthBit (A y)) r ∧
-        MeanTree (2*l) N (b*d) (fun y => e*d*b*truthBit (C y)) s ∧
-        FamilyTree (fun i y => C₁ (α i) y ∧ C₂ (β i) y) (2*l) N (b*b*m) σ ρ G ∧
-        K*(e*d*b)^2*total (b*b*m) (fun i => G i (2*l) 0) ≤
+        MeanTree (2*l) N (b*d) (fun y ↦ e*d*b*truthBit (A y)) r ∧
+        MeanTree (2*l) N (b*d) (fun y ↦ e*d*b*truthBit (C y)) s ∧
+        FamilyTree (fun i y ↦ C₁ (α i) y ∧ C₂ (β i) y) (2*l) N (b*b*m) σ ρ G ∧
+        K*(e*d*b)^2*total (b*b*m) (fun i ↦ G i (2*l) 0) ≤
           σ*(b*b*m)*(K*r (2*l) 0*s (2*l) 0+(12+2*L)*(e*d*b)^2) := by
   obtain ⟨T,d,e,D,W,sh,hd,he,hD,hW,ld,le,_,_,ae,_,go⟩ :=
     mixed_product hn hl power hk lb
@@ -1400,24 +1400,24 @@ lemma walk_word_range (hc : c < p) (hi : i < c) (hz : z < p * p) : F.walkWord i 
     (div_lt_of_lt_mul hz)
 
 lemma word_permutation (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
-    PermutationGraph (p*p) (fun z k => F.walkWord i z = k%p ∧ F.walkWord j z = k/p) := by
+    PermutationGraph (p*p) (fun z k ↦ F.walkWord i z = k%p ∧ F.walkWord j z = k/p) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := F.walk_word_defined.1
-  have := F.walk_word_defined.2
+  have := F.walk_word_defined.bound
+  have := F.walk_word_defined.graph
   refine ⟨by definability,?_,?_⟩
   · intro z hz
-    exact pair_outputs (R := fun a => F.walkWord i z = a) (T := fun b => F.walkWord j z = b)
-      ⟨_,⟨F.walk_word_range hc hi hz,rfl⟩,fun _ e => e.2.symm⟩
-      ⟨_,⟨F.walk_word_range hc hj hz,rfl⟩,fun _ e => e.2.symm⟩
+    exact pair_outputs (R := fun a ↦ F.walkWord i z = a) (T := fun b ↦ F.walkWord j z = b)
+      ⟨_,⟨F.walk_word_range hc hi hz,rfl⟩,fun _ e ↦ e.2.symm⟩
+      ⟨_,⟨F.walk_word_range hc hj hz,rfl⟩,fun _ e ↦ e.2.symm⟩
   · intro k hk
     have ti := (succ_le_iff_lt.mpr hi).trans_lt hc
     have tj := (succ_le_iff_lt.mpr hj).trans_lt hc
     obtain ⟨a,ha,b,hb,h,g,r⟩ := F.curve_two_points F.pow.pos ti tj
       (pos_iff_one_le.mpr le_add_self).ne'
-      (pos_iff_one_le.mpr le_add_self).ne' (fun e => ne (add_right_cancel e))
+      (pos_iff_one_le.mpr le_add_self).ne' (fun e ↦ ne (add_right_cancel e))
       (mod_lt k F.pow.pos) (div_lt_of_lt_mul hk)
-    exact pair_unique (R := fun a b => F.curve 0 (i+1) a b = k%p ∧ F.curve 0 (j+1) a b = k/p)
-      ⟨a,ha,b,hb,⟨h,g⟩,fun u hu v hv e => r u hu v hv e.1 e.2⟩
+    exact pair_unique (R := fun a b ↦ F.curve 0 (i+1) a b = k%p ∧ F.curve 0 (j+1) a b = k/p)
+      ⟨a,ha,b,hb,⟨h,g⟩,fun u hu v hv e ↦ r u hu v hv e.1 e.2⟩
 
 lemma uniform_walk_words (hc : c < p) (hi : i < c) (hj : j < c) (ne : i ≠ j) :
     UniformPair p 1 (F.walkWord i) (F.walkWord j) := by
@@ -1520,14 +1520,14 @@ lemma curve_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
       WalkTest N L b T (flipAt hn) P → WalkTest N L b T (flipAt hn) Q →
       (∀ y < N, P 0 y = b*truthBit (A y)) → (∀ y < N, Q 0 y = b*truthBit (C y)) →
       level.DefinableRel C₁ → level.DefinableRel C₂ →
-      (∀ y < N, P L y = tally b (fun i => C₁ i y)) →
-      (∀ y < N, Q L y = tally b (fun i => C₂ i y)) →
+      (∀ y < N, P L y = tally b (fun i ↦ C₁ i y)) →
+      (∀ y < N, Q L y = tally b (fun i ↦ C₂ i y)) →
       ∃ r s G,
-        MeanTree (2*l) N (b*d) (fun y => e*d*b*truthBit (A y)) r ∧
-        MeanTree (2*l) N (b*d) (fun y => e*d*b*truthBit (C y)) s ∧
-        FamilyTree (fun z y => C₁ (F.walkWord i z) y ∧ C₂ (F.walkWord j z) y)
+        MeanTree (2*l) N (b*d) (fun y ↦ e*d*b*truthBit (A y)) r ∧
+        MeanTree (2*l) N (b*d) (fun y ↦ e*d*b*truthBit (C y)) s ∧
+        FamilyTree (fun z y ↦ C₁ (F.walkWord i z) y ∧ C₂ (F.walkWord j z) y)
           (2*l) N (b*b) σ ρ G ∧
-        K*(e*d*b)^2*total (b*b) (fun z => G z (2*l) 0) ≤
+        K*(e*d*b)^2*total (b*b) (fun z ↦ G z (2*l) 0) ≤
           σ*(b*b)*(K*r (2*l) 0*s (2*l) 0+(12+2*L)*(e*d*b)^2) := by
   obtain ⟨b,hb,lb,⟨F⟩⟩ := walk_word_space pw power hk
   have one : Brief (1 : V) := by simpa using (standard_brief (V := V) 1)

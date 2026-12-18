@@ -48,7 +48,8 @@ lemma mask_ranks (h : CountRoom X a) (hw : w ≤ (log X) ^ a) (M : V) :
   obtain ⟨R, b, dR, spec⟩ := uniform_sums (f := fun m i ↦ digit i m) (m := M)
     h.pos (c := 0) (cutoff_step h.cutoff_le) hw
     (fun m _ i _ ↦ by simpa using lt_of_le_of_lt (digit_le_one i m) h.large)
-  exact ⟨R, b, dR, fun m hm ↦ (spec m hm).1⟩
+  use R
+  exact ⟨b, dR, fun m hm ↦ (spec m hm).1⟩
 
 lemma MaskRank.bound (h : MaskRank w m r) : r w ≤ w := by
   have run : Running w (fun i ↦ digit i m) r := h
@@ -385,7 +386,8 @@ lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction�
     have iff : (f j i = f l i) ↔ Common (graphSet Q f) w j l i := by
       constructor
       · intro eq
-        exact ⟨i, hi, by simp only [graphSet, eq]⟩
+        use i
+        exact ⟨hi, by simp only [graphSet, eq]⟩
       · rintro ⟨v, hv, eq⟩
         obtain ⟨rfl, e'⟩ := (graph_eq (range j hj i hi) (range l (hl.trans hj) v hv)).mp eq
         exact e'
@@ -938,7 +940,8 @@ lemma initial_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
   obtain ⟨U, lu, pu, _⟩ := log_pos room.pos
   obtain ⟨N, ⟨ln, pn⟩, _⟩ := power_initial_segment pu (cube_lengths hn size).1
   obtain ⟨M, ⟨lm, pm⟩, _⟩ := power_initial_segment ps (le_mul_self_of_pos_right hq.range_pos)
-  exact ⟨B, z, S, N, room, chosen, chosen.design hq, ps, ls, pn, ln.trans lu,
+  use B, z, S, N
+  exact ⟨room, chosen, chosen.design hq, ps, ls, pn, ln.trans lu,
     short, M, lm, pm⟩
 
 end PositionFormula
@@ -1055,7 +1058,8 @@ lemma four_hits [level.DefinablePred P] (room : CountRoom X a)
   have l' := one_lt_two.trans ((lt_add_one _).trans l)
   obtain ⟨s, hs, ps, es⟩ := rank.surjective l'
   obtain ⟨r, hr, pr, er⟩ := rank.surjective (zero_lt_one.trans l')
-  exact ⟨r, s, t, v, rank.reflect hr (by rw [er, es]; exact zero_lt_one),
+  use r, s, t, v
+  exact ⟨rank.reflect hr (by rw [er, es]; exact zero_lt_one),
     rank.reflect hs (by rw [es, et]; exact one_lt_two),
     rank.reflect ht (by rw [et, ev]; exact lt_add_one _), hv,
     (spec _ hr).mp pr, (spec _ hs).mp ps, (spec _ ht).mp pt, (spec _ hv).mp pv⟩

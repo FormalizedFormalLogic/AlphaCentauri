@@ -1237,10 +1237,10 @@ end RevealFrame
 
 section
 
-variable {n N k y z a b c i j : V} {f₁ g₁ : V → V → V}
+variable {n N y z a b c i j : V} {f₁ g₁ : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {h₁ f₂ h k : V → V}
+variable {w t u v : V} {h₁ f₂ h g₂ : V → V}
 
 def MeanLessEq (n N w c : V) (h₁ f₂ : V → V) : Prop :=
   ∃ i a f g f₁ g₁, MeanTree n N i f f₁ ∧ MeanTree n N i g g₁ ∧
@@ -1260,8 +1260,8 @@ lemma Compared.reverse (d : Compared n N i a f g) : Compared n N i a g f := by
   exact ⟨_,_,v,u,f₁,l,apart_reverse e⟩
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma MeanLessEq.add (d : MeanLessEq n N w a h₁ f₂) (e : MeanLessEq n N w b h k) :
-    MeanLessEq n N w (a + b) (fun y ↦ h₁ y + h y) (fun y ↦ f₂ y + k y) := by
+lemma MeanLessEq.add (d : MeanLessEq n N w a h₁ f₂) (e : MeanLessEq n N w b h g₂) :
+    MeanLessEq n N w (a + b) (fun y ↦ h₁ y + h y) (fun y ↦ f₂ y + g₂ y) := by
   obtain ⟨_,c,_,_,_,_,u,v,l,f₁,rfl⟩ := d
   obtain ⟨_,c',_,_,_,_,u',v',l',r',rfl⟩ := e
   refine ⟨_,c + c',_,_,_,_,u.add u',v.add v',?_,?_,?_⟩
@@ -1285,16 +1285,16 @@ lemma MeanLessEq.scale (d : MeanLessEq n N w a h₁ f₂) (t : V) :
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.weaken (d : MeanLessEq n N w a h₁ f₂)
-    (e : ∀ y < N, h y + f₂ y ≤ k y + h₁ y) : MeanLessEq n N w a h k := by
+    (e : ∀ y < N, h y + f₂ y ≤ g₂ y + h₁ y) : MeanLessEq n N w a h g₂ := by
   obtain ⟨_,_,f,g,_,_,u,v,l,f₁,t⟩ := d
   refine ⟨_,_,_,_,_,_,u,v,?_,f₁,t⟩
   intro y hy
   apply (add_le_add_iff_left (w * f₂ y)).mp
   calc
     _ = w * (h y + f₂ y) + g y := by simp only [mul_add]; ac_rfl
-    _ ≤ w * (k y + h₁ y) + g y := add_le_add_left (Arithmetic.mul_le_mul_left (e y hy)) _
-    _ = w * k y + (w * h₁ y + g y) := by rw [mul_add,add_assoc]
-    _ ≤ w * k y + (w * f₂ y + f y) := add_le_add_right (l y hy) _
+    _ ≤ w * (g₂ y + h₁ y) + g y := add_le_add_left (Arithmetic.mul_le_mul_left (e y hy)) _
+    _ = w * g₂ y + (w * h₁ y + g y) := by rw [mul_add,add_assoc]
+    _ ≤ w * g₂ y + (w * f₂ y + f y) := add_le_add_right (l y hy) _
     _ = _ := by ac_rfl
 
 lemma MeanLessEq.bound (d : MeanLessEq n N w a h₁ f₂) (hn : Exponential n N)

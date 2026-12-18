@@ -128,9 +128,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: open-problems
-          path: |
-            pages/open-problems/open-problems.json
-            pages/open-problems/references.json
+          path: pages/open-problems/open-problems.json
           retention-days: 1
 
   no-sorry:

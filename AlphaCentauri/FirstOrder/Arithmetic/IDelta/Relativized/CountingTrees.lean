@@ -758,7 +758,8 @@ instance xor_bounded (t : V) : Bounded₂ (xorPath t) := by
   have d : Graph₂ (fun z (_ : V) ↦ binaryLevel z) := by definability
   obtain ⟨u, h⟩ := d.bound
   use u
-  exact fun w ↦ (xor_spec t _ _).1.le.trans (h w)
+  intro w
+  exact (xor_spec t _ _).1.le.trans (h w)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma digit_succ (hi : i < log z) (v : V) : digit (i+1) v = digit i (v/2) := by

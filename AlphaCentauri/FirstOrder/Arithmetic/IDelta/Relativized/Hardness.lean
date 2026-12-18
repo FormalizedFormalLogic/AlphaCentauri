@@ -52,7 +52,8 @@ lemma output_bit (hm : Exponential w M) (h : Restricted s w M r j u) :
   constructor
   · rintro ⟨v, _, h', hit⟩
     rwa [(restricted_unique s hm r j).unique h' h] at hit
-  · exact fun hit ↦ ⟨u, h.1, h, hit⟩
+  · intro hit
+    exact ⟨u, h.1, h, hit⟩
 
 variable [level.DefinablePred P]
 
@@ -74,7 +75,8 @@ lemma seed_test_zero (hn : Exponential n N) (hy : y < N) (w M r : V) :
   constructor
   · rintro ⟨v, _, hv, hit⟩
     rwa [(hybrid_unique hn w M 0 y r).unique hv h] at hit
-  · exact fun hit ↦ ⟨_, hy, h, hit⟩
+  · intro hit
+    exact ⟨_, hy, h, hit⟩
 
 /-- Pack the index `(j, y)` as `j * N + y`. -/
 def SeedFamily (s : V → V → V) (P A : V → Prop) (n w N M c r : V) : Prop :=
@@ -111,7 +113,8 @@ lemma hybrid_trees [Bounded₂ s] [level.DefinableFunction₂ s]
   let F := SeedFamily s P A n w N M
   obtain ⟨T, b, d, h⟩ := seed_trees F ((n+1)*N) hs room.pos
     (cutoff_step (c := 0) room.cutoff_le) short
-  refine ⟨T, b, d, ?_⟩
+  use T
+  refine ⟨b, d, ?_⟩
   intro j hj y hy
   have lt : j*N+y < (n+1)*N := by
     simpa only [add_comm, mul_comm] using pack_lt hy (le_iff_lt_succ.mp hj)
@@ -143,7 +146,8 @@ lemma InitialPass.hybrids (h : InitialPass X k Q n w e B z S N a)
   have := h.design.bounded
   have := h.design.formula
   obtain ⟨M, l, hm⟩ := h.masks
-  exact ⟨M, l, hm, hybrid_trees h.room h.seed h.short M⟩
+  use M
+  exact ⟨l, hm, hybrid_trees h.room h.seed h.short M⟩
 
 end Hybrids
 
@@ -183,7 +187,8 @@ lemma cancel_leaves {f g m : V → V}
   have e' : z = S * (W*v) :=
     (hz.congr (g := fun j ↦ S * (W * g (xorWord t S y (m j))))
       (fun j _ ↦ qg _ (xor_bits ht hy (m j)).1)).unique ((hv.scale W).scale S)
-  refine ⟨y, hy, u, v, hu, hv, (mul_lt_mul_iff_right₀ ht.range_pos).mp ?_⟩
+  use y
+  refine ⟨hy, u, v, hu, hv, (mul_lt_mul_iff_right₀ ht.range_pos).mp ?_⟩
   rw [e, e'] at lt
   simpa only [mul_add, mul_assoc, mul_comm, mul_left_comm] using lt
 
@@ -321,7 +326,8 @@ lemma HybridTrees.failure [level.DefinablePred P] [level.DefinablePred A]
   have := ds.bound
   have := ds.graph
   let m := interleave ht w (s j)
-  refine ⟨m, inferInstance, inferInstance, fun i _ ↦ interleave_spec ht w i,
+  use m
+  refine ⟨inferInstance, inferInstance, fun i _ ↦ interleave_spec ht w i,
     fun _ hx ↦ subcube_bijection ht hm (design.positions j hj) hx, ?_⟩
   obtain ⟨pf, lf, tf, _⟩ := trees.nodes _ (succ_le_iff_lt.mpr hj) _ hy
   obtain ⟨pg, lg, tg, _⟩ := trees.nodes _ hj.le _ h₀
@@ -362,7 +368,8 @@ lemma Design.earlier (h : Design n w t e s) (hj : j < n) (hl : l < j)
         (∀ k < w, Common s w j l k → digit (s j k) x = digit (s j k) y) →
         (OutputBit s P w M x l ↔ OutputBit s P w M y l) := by
   obtain ⟨u, hu, count⟩ := h.small j hj l hl
-  refine ⟨u, hu, count, ?_⟩
+  use u
+  refine ⟨hu, count, ?_⟩
   intro x y off agree
   have eq (i : V) (hi : i < w) : digit (s l i) x = digit (s l i) y := by
     by_cases inSet : ∃ k < w, s j k = s l i
@@ -483,7 +490,8 @@ lemma address_unique [Bounded₂ s] [level.DefinableFunction₂ s]
   let F := fun q ↦ ∃ i < w, digit i m = 1 ∧ R m i = q ∧ digit i u = 1
   have d : level.DefinablePred F := by unfold F; definability
   obtain ⟨a, ⟨ha, bits⟩, uniq⟩ := bit_comprehension (P := F) he
-  refine ⟨a, ⟨ha, m, mask.1, mask, bits⟩, ?_⟩
+  use a
+  refine ⟨⟨ha, m, mask.1, mask, bits⟩, ?_⟩
   rintro b ⟨hb, m', _, h', bits'⟩
   rw [un m' h'] at bits'
   exact uniq b ⟨hb, bits'⟩
@@ -502,7 +510,8 @@ lemma Address.read (h : Address s R w M e E j l u a) (hm : Exponential w M)
   constructor
   · rintro ⟨k, hk, hbit, eq, hk'⟩
     rwa [rank.injective hk hi hbit bit eq] at hk'
-  · exact fun h ↦ ⟨i, hi, bit, rfl, h⟩
+  · intro h
+    exact ⟨i, hi, bit, rfl, h⟩
 
 lemma Address.earlier (h : Address s R w M e E j l u a)
     (h' : Address s R w M e E j l v a)
@@ -557,7 +566,8 @@ lemma pack_entries [Bounded₂ s] [level.DefinableFunction₂ s]
   let F := fun i ↦ RowEntry s R P w t M S e E j x (i/E) (i%E)
   have f : level.DefinablePred F := by unfold F; definability
   obtain ⟨c, ⟨hc, bits⟩, _⟩ := bit_comprehension (P := F) hd
-  refine ⟨c, hc, ?_⟩
+  use c
+  refine ⟨hc, ?_⟩
   intro l hl a ha
   have h : l*E+a < n*E := by simpa only [add_comm, mul_comm] using pack_lt ha hl
   simpa only [F, div_mul_add _ _ ha, mod_mul_add_of_lt _ _ ha] using bits _ h
@@ -569,7 +579,8 @@ lemma pack_overlap_tables [level.DefinablePred P] (d : Design n w t e s)
   have := d.bounded
   have := d.formula
   obtain ⟨c, hc, bits⟩ := pack_entries (s := s) (R := R) (P := P) hd w t M S e j x
-  refine ⟨c, hc, ?_⟩
+  use c
+  refine ⟨hc, ?_⟩
   intro r hr off u ru l hl
   constructor
   · rintro ⟨a, ha, addr, bit⟩
@@ -579,7 +590,8 @@ lemma pack_overlap_tables [level.DefinablePred P] (d : Design n w t e s)
     exact (addr'.earlier addr hm d hj hl rank rv ru same P).mp out
   · intro out
     obtain ⟨a, addr, _⟩ := address_unique (s := s) (R := R) hm he j l u
-    exact ⟨a, addr.1, addr, (bits l (hl.trans hj) a addr.1).mpr
+    use a
+    exact ⟨addr.1, addr, (bits l (hl.trans hj) a addr.1).mpr
       ⟨hl, r, hr, off, u, ru.1, ru, addr, out⟩⟩
 
 /-- The original test applied to a supplied prefix table and suffix. -/
@@ -636,7 +648,8 @@ lemma insert_input [Bounded₂ s] [level.DefinableFunction₂ s]
     rintro (⟨l, hl, eq, hit⟩ | ⟨h, _⟩)
     · rwa [hs.inj l hl k hk eq] at hit
     · exact (h ⟨k, hk, rfl⟩).elim
-  refine ⟨r, ⟨hr, off, inside⟩, ?_⟩
+  use r
+  refine ⟨⟨hr, off, inside⟩, ?_⟩
   rintro r' ⟨hr', off', inside'⟩
   apply word_ext ht hr' hr
   intro i hi
@@ -651,7 +664,8 @@ lemma Slice.inputs [Bounded₂ s] [level.DefinableFunction₂ s]
     ∃! i, i < M ∧ Restricted s w M (f i) j u := by
   obtain ⟨r, ⟨hr, off, res⟩, un⟩ := insert_input hs ht x hu
   obtain ⟨i, ⟨hi, eq⟩, uniq⟩ := slice.onto r hr off
-  refine ⟨i, ⟨hi, by rwa [eq]⟩, ?_⟩
+  use i
+  refine ⟨⟨hi, by rwa [eq]⟩, ?_⟩
   rintro k ⟨hk, h⟩
   exact uniq k ⟨hk, un _ ⟨(slice.into _ hk).1, (slice.into _ hk).2, h⟩⟩
 
@@ -671,11 +685,13 @@ lemma Slice.count [Bounded₂ s] [level.DefinableFunction₂ s]
   have := (bit_defined P).bound
   have := (bit_defined P).graph
   obtain ⟨v, h, _⟩ := count_exists (P := P) room short
-  refine ⟨v, h, sum_reindex (P := B) h room.pos (c := 0) room.cutoff_le short short
+  use v
+  refine ⟨h, sum_reindex (P := B) h room.pos (c := 0) room.cutoff_le short short
     (fun u _ ↦ room.bit (P u)) (fun _ hu ↦ slice.inputs hs ht hu) ?_ ?_⟩
   · intro i _
     obtain ⟨u, h, un⟩ := restricted_unique s hm (f i) j
-    exact ⟨u, ⟨h.1, h⟩, fun _ l ↦ un _ l.2⟩
+    use u
+    exact ⟨⟨h.1, h⟩, fun _ l ↦ un _ l.2⟩
   · intro u _ i hi b
     exact congrArg truthBit (propext (matchval i hi u b))
 
@@ -775,8 +791,10 @@ lemma WitnessFixing.sample (h : WitnessFixing s P A n w t N M S W j y y₀ y₁)
       definability
     exact ⟨d.bound, d.graph, (un _ hx).1, (un _ hx).2⟩
   rcases gap with ⟨x, hx, u, v, hu, hv, lt⟩ | ⟨x, hx, v, u, hv, hu, lt⟩
-  · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inl lt⟩
-  · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inr lt⟩
+  · use x
+    exact ⟨hx, _, slice x hx, u, v, hu, hv, Or.inl lt⟩
+  · use x
+    exact ⟨hx, _, slice x hx, u, v, hu, hv, Or.inr lt⟩
 
 instance supplied_defined [Bounded₂ s] [level.DefinableFunction₂ s]
     [Bounded₂ R] [level.DefinableFunction₂ R] [level.DefinablePred A]
@@ -800,7 +818,8 @@ lemma BadSlice.tables [Bounded₂ R] [level.DefinableFunction₂ R]
   have := d.formula
   obtain ⟨x, _, f, slice, gap⟩ := bad
   obtain ⟨c, hc, rep⟩ := pack_overlap_tables (P := P) d hj hm he hd rank x S
-  refine ⟨c, hc, slice.advantage (d.positions j hj) ht hm room short gap ?_⟩
+  use c
+  refine ⟨hc, slice.advantage (d.positions j hj) ht hm room short gap ?_⟩
   intro i hi u res
   obtain ⟨hr, off⟩ := slice.into i hi
   have a₀ := rep.test hr off res A n N y₀
@@ -968,7 +987,8 @@ lemma first_table_power {L k Q : V} {p : ℕ} (room : CountRoom X a)
   have size := Arithmetic.sq_le_sq.mp (cube_lengths one cube).2
   obtain ⟨b, lb, hex, _⟩ := log_pos room.pos
   obtain ⟨D, ⟨lt, hd⟩, _⟩ := power_initial_segment hex size
-  exact ⟨E, D, he, hd, lt.trans lb⟩
+  use E
+  exact ⟨D, he, hd, lt.trans lb⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma predictor_size (hn : Exponential n N) (ln : N ≤ X) (ld : D ≤ X) :
@@ -1033,7 +1053,8 @@ lemma cancel_approximate (ht : Exponential t S) (pd : 0 < D)
   have e' : z = (2*D) * (W*v) :=
     (hz.congr (g := fun j ↦ (2*D) * (W * g (xorWord t S y (m j))))
       (fun j _ ↦ qg _ (xor_bits ht hy (m j)).1)).unique ((hv.scale W).scale (2*D))
-  refine ⟨y, hy, u, v, hu, hv, (mul_lt_mul_iff_right₀ (mul_pos zero_lt_two pd)).mp ?_⟩
+  use y
+  refine ⟨hy, u, v, hu, hv, (mul_lt_mul_iff_right₀ (mul_pos zero_lt_two pd)).mp ?_⟩
   rw [e, e', mul_comm M (2*D)] at lt
   rwa [mul_add]
 
@@ -1127,8 +1148,10 @@ lemma approximate_sample [Bounded₁ p] [level.DefinableFunction₁ p]
     exact ⟨df.bound, df.graph, bij.1, bij.2⟩
   have bad := approximate_local m ht hm pd room big short space budget hp hq hr gap
   rcases bad with ⟨x, hx, u, v, hu, hv, lt⟩ | ⟨x, hx, v, u, hv, hu, lt⟩
-  · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inl (by rwa [one_mul])⟩
-  · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inr (by rwa [one_mul])⟩
+  · use x
+    exact ⟨hx, _, slice x hx, u, v, hu, hv, Or.inl (by rwa [one_mul])⟩
+  · use x
+    exact ⟨hx, _, slice x hx, u, v, hu, hv, Or.inr (by rwa [one_mul])⟩
 
 end ApproxSample
 
@@ -1289,7 +1312,8 @@ lemma read_one_iff {q : V} (hq : q < U) (hit : Test p h i q)
   constructor
   · rintro ⟨r, hr, h', _, bit⟩
     rwa [uniq _ hr h'] at bit
-  · exact fun bit ↦ ⟨q, hq, hit, uniq, bit⟩
+  · intro bit
+    exact ⟨q, hq, hit, uniq, bit⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma read_code_iff (hp : p < C) (hh : h < K)
@@ -1327,7 +1351,8 @@ lemma single_decoder_graph (hb : Exponential b B) (C K U : V) :
     DecoderGraph (SingleDecoder Test One B b C K U) B b := by
   intro d _ i _
   obtain ⟨y, hy, un⟩ := single_decoder_total (Test := Test) (One := One) hb C K U d i
-  exact ⟨y, hy.1, hy, fun z _ ↦ un z⟩
+  use y
+  exact ⟨hy.1, hy, fun z _ ↦ un z⟩
 
 instance edit_gap_defined {F : V → V → V → Prop} [level.DefinableRel₃ F] (B b : V) :
     level.DefinableRel₃ (Gap F B b) := by
@@ -1409,7 +1434,8 @@ lemma Coding.hard (code : Coding G H X C M W k a) (room : CountRoom X a) :
   have graph : DecoderGraph F B b := single_decoder_graph hb C K U
   obtain ⟨valid, missed⟩ := message_missing pos hb graph
   obtain ⟨P, dp, localBound⟩ := encode (Message F B b) inferInstance valid
-  refine ⟨P, dp, ?_⟩
+  use P
+  refine ⟨dp, ?_⟩
   rintro ⟨p, hp, adv⟩
   exact missed ((localBound _ hp adv).reconstruct room short space hp)
 
@@ -1627,7 +1653,8 @@ lemma batch_trees [Bounded₂ s] [level.DefinableFunction₂ s]
     definability
   obtain ⟨T, b, dT, rows⟩ := seed_trees F (((n+1)*N)*L) hs room.pos
     (cutoff_step (c := 0) room.cutoff_le) short
-  refine ⟨T, b, dT, ?_⟩
+  use T
+  refine ⟨b, dT, ?_⟩
   intro i hi
   have df := row_tree_defined (T := T) n N i
   refine ⟨df.bound, df.graph, ?_⟩
@@ -1694,7 +1721,8 @@ lemma first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
   let e := ceilingLog (log X)/4
   let C := predictorSize n N D
   have bound : C*L ≤ X^4*L := Arithmetic.mul_le_mul_right (predictor_size power h.output_le ld)
-  refine ⟨S, h.seed.range_pos, h.short, ?_⟩
+  use S
+  refine ⟨h.seed.range_pos, h.short, ?_⟩
   intro A dA
   obtain ⟨P, dp, hard⟩ := code.source (G := BatchL s R A n w N M e E C)
     (H := BatchR s R A n w N M e E C) bound
@@ -1771,7 +1799,8 @@ lemma two_pass_counting (K d : ℕ) (big : (firstThreshold K : V) ≤ log X)
     rw [pow_one]
     exact short_lt room.pos floor ((precision_space high small).trans
       (pow_le_pow_right₀ one degrees))
-  exact ⟨r, est _ space (precision_budget high (cube_lengths positive size).1 d) hard⟩
+  use r
+  exact est _ space (precision_budget high (cube_lengths positive size).1 d) hard
 
 end TwoPass
 
@@ -1789,7 +1818,8 @@ lemma output_power (pos : 0 < X) (size : n ≤ (C : V) * log X) :
   obtain ⟨b, lb, hb, _⟩ := log_pos pos
   obtain ⟨N, ⟨ln, hn⟩, _⟩ := power_initial_segment (power_scale hb C)
     (show n ≤ log X * (C : V) by rwa [mul_comm])
-  exact ⟨N, hn, ln.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) lb _)⟩
+  use N
+  exact ⟨hn, ln.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) lb _)⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma batch_size (hn : Exponential n N) (le : N ≤ X ^ C) :
@@ -1879,7 +1909,8 @@ lemma estimates_exist (C K d : ℕ) (hc : 1 ≤ C)
   obtain ⟨D, pd, small, all⟩ := two_pass_counting K d big room (Nat.le_add_right _ _)
     l₁ u₁ hm₁ positive size design ht hn hm four_bits (power_scale hn 16) short
     (code₁.shrink (batch_size hn bound)) (code₂.shrink (full_size hn bound))
-  exact ⟨N, D, hn, bound, pd, small, all⟩
+  use N
+  exact ⟨D, hn, bound, pd, small, all⟩
 
 end Estimates
 
@@ -1978,7 +2009,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma Advantage.lower {P G H : V → Prop} (h : Advantage P G H M W k) (hk : 1 ≤ k) :
     Advantage P G H M W 1 := by
   obtain ⟨u, v, cu, cv, lt⟩ := h
-  exact ⟨u, v, cu, cv, lt_of_le_of_lt (add_le_add_right (Arithmetic.mul_le_mul_right hk) _) lt⟩
+  use u
+  exact ⟨v, cu, cv, lt_of_le_of_lt (add_le_add_right (Arithmetic.mul_le_mul_right hk) _) lt⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma PointCode.coding (localCode : PointCode X M W C q)
@@ -1991,17 +2023,21 @@ lemma PointCode.coding (localCode : PointCode X M W C q)
   obtain ⟨pos, size⟩ := message_locations C base big
   have short := size.le.trans (pow_le_pow_right₀ (one_lt_two.le.trans base) deg)
   have space := (Arithmetic.mul_le_mul_right le).trans (message_space C base fit hb)
-  refine ⟨a, room, _, B, X, X, pos, hb, short, space, Test, One, test, one, ?_⟩
+  use a
+  refine ⟨room, _, B, X, X, pos, hb, short, space, Test, One, test, one, ?_⟩
   intro Y dy valid
   obtain ⟨P, dp, localBound⟩ := encode B hb Y dy valid
-  refine ⟨P, dp, ?_⟩
+  use P
+  refine ⟨dp, ?_⟩
   intro p hp adv
   obtain ⟨R, pr, small, key, bad, bound, db, rate, ok⟩ :=
     localBound p (lt_of_lt_of_le hp le) (adv.lower hk)
-  refine ⟨R, R/((log X)^12), small, rate_to_total pr size, key, bad, bound, db, ?_, ok⟩
+  use R
+  refine ⟨R/((log X)^12), small, rate_to_total pr size, key, bad, bound, db, ?_, ok⟩
   intro i hi
   obtain ⟨v, count, good⟩ := rate i hi
-  exact ⟨v, rate_to_count (lt_of_lt_of_le zero_lt_two base) good, count⟩
+  use v
+  exact ⟨rate_to_count (lt_of_lt_of_le zero_lt_two base) good, count⟩
 
 def HasPointCode (X : V) (C K d q : ℕ) : Prop :=
   ∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V)*ceilingLog (log X) ∧

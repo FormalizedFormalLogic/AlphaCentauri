@@ -15,18 +15,6 @@ namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-section Compression
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-/-- `f` is a `𝚺ᴬ₀`-definable bounded injection of `m` into `p`. -/
-structure Compression (m p : V) (f : V → V) : Prop where
-  graph : DefinableBoundedFunction₁ f
-  range : ∀ x < m, f x < p
-  inj : ∀ x < m, ∀ y < m, f x = f y → x = y
-
-end Compression
-
 namespace Relativized
 
 /-- The weak pigeonhole inequality `(log X) ^ a * m ≤ ((log X) ^ a + 1) * b` for a relation symbol
@@ -122,7 +110,7 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
     (log_monotone (show ((2^fieldThreshold (d+16) : ℕ) : V) ≤ Y from le_add_self))
   have top : log m+1 ≤ log Y := (binaryLevel_pow m).succ.log_eq_of_exp.ge.trans
     (log_monotone (show 2*binaryLevel m ≤ Y from
-      (Arithmetic.mul_le_mul_left (binaryLevel_spec hm).1).trans
+      (Arithmetic.mul_le_mul_left (binaryLevel_spec hm).left).trans
       (le_add_self.trans le_self_add)))
   have large : 2 ≤ log Y := (le_self_add.trans
     (show (2 : V)+((2^fieldFloor (d+16) : ℕ) : V) ≤ log Y by
@@ -162,7 +150,7 @@ lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     exact hv.add_mul hq
   exact ⟨J,v*q,(add_le_add_left (div_le _ _) 1).trans len,hr,
     ((hr.lt_iff_log_lt hm).mpr (lt_mul_div _ (mul_pos zero_lt_two pw.pos))).le,
-    Arithmetic.mul_le_mul_right (l.trans (binaryLevel_spec hm).1)⟩
+    Arithmetic.mul_le_mul_right (l.trans (binaryLevel_spec hm).left)⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma radix_small (big : 65536 ≤ q) (a : ℕ) (ha : a ≤ 65536) : (a : V) ≤ q :=
@@ -328,69 +316,57 @@ lemma exists_boundedWitnessFunction (dR : level.DefinableRel R) (p : V) :
     ∃ f : V → V, Graph₁ f ∧
       ∀ x, (∃ y < p, R x y) → f x < p ∧ R x (f x) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let S := fun x y => (y < p ∧ R x y) ∨ y = p
+  let S := fun x y ↦ (y < p ∧ R x y) ∨ y = p
   have ds : level.DefinableRel S := by unfold S; definability
   have ex (x : V) : ∃ y, S x y ∧ ∀ z < y, ¬S x z :=
     Relativized.least_number (show level.DefinablePred (S x) by definability) (x := p)
       (.inr rfl)
   choose f hf using ex
-  have least (x y : V) (hy : S x y) : f x ≤ y := le_of_not_gt fun h => (hf x).2 y h hy
-  have bd : Bounded₁ f := ⟨&p, fun w => least _ p (.inr rfl)⟩
+  have least (x y : V) (hy : S x y) : f x ≤ y := le_of_not_gt fun h ↦ (hf x).right y h hy
+  have bd : Bounded₁ f := ⟨&p, fun w ↦ least _ p (.inr rfl)⟩
   have df : level.DefinableFunction₁ f := by
-    have d : level.DefinableRel (fun y x => S x y ∧ ∀ z < y, ¬S x z) := by definability
+    have d : level.DefinableRel (fun y x ↦ S x y ∧ ∀ z < y, ¬S x z) := by definability
     apply d.of_iff
     intro w
     symm
     change (S (w 1) (w 0) ∧ ∀ z < w 0, ¬S (w 1) z) ↔ w 0 = f (w 1)
     constructor
-    · rintro ⟨h,l⟩
-      exact le_antisymm (le_of_not_gt fun e => l _ e (hf _).1) (least _ _ h)
+    · rintro ⟨h, l⟩
+      exact le_antisymm (le_of_not_gt fun e ↦ l _ e (hf _).left) (least _ _ h)
     · intro eq
       rw [eq]
       exact hf _
   use f
-  apply And.intro ⟨bd,df⟩
-  rintro x ⟨y,hy,h⟩
-  exact (hf x).1.resolve_right ((least x y (.inl ⟨hy,h⟩)).trans_lt hy).ne
-
-lemma exists_compression_of_definableRel (dR : level.DefinableRel R)
-    (total : ∀ x < m, ∃ y < p, R x y)
-    (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) :
-    ∃ f, Compression m p f := by
-  obtain ⟨f,df,hf⟩ := exists_boundedWitnessFunction dR p
-  have hit (x) (hx : x < m) := hf x (total x hx)
-  use f
-  constructor
-  · exact df
-  · intro x hx
-    exact (hit x hx).1
-  · intro x hx z hz eq
-    exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
+  apply And.intro ⟨bd, df⟩
+  rintro x ⟨y, hy, h⟩
+  exact (hf x).left.resolve_right ((least x y (.inl ⟨hy, h⟩)).trans_lt hy).ne
 
 lemma weak_pigeonhole_of_definableRel (dR : level.DefinableRel R)
     (total : ∀ x < m, ∃ y < p, R x y)
     (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z)
     (X : V) (a : ℕ) : (log X)^a*m ≤ ((log X)^a+1)*p := by
-  obtain ⟨_,cf⟩ := exists_compression_of_definableRel dR total disjoint
-  exact weak_pigeonhole_of_compression cf (brief_of_bound le_rfl)
+  obtain ⟨f, df, hf⟩ := exists_boundedWitnessFunction dR p
+  have hit (x) (hx : x < m) := hf x (total x hx)
+  apply weak_pigeonhole_of_compression (f := f) _ (brief_of_bound le_rfl)
+  constructor
+  · exact df
+  · intro x hx
+    exact (hit x hx).left
+  · intro x hx z hz eq
+    exact disjoint _ hx _ hz _ (hit _ hx).left (hit _ hx).right (eq.symm ▸ (hit _ hz).right)
 
 end Relational
 
-section Oracle
-
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
-
-lemma oracle_bound {m b : V} (total : Total m b) (no : ¬Collision m b)
-    (X : V) (a : ℕ) : (log X)^a*m ≤ ((log X)^a+1)*b := by
-  apply weak_pigeonhole_of_definableRel query_defined total _ X a
-  intro x hx z hz y hy p q
-  exact Classical.byContradiction fun ne => no ⟨x,hx,z,hz,y,hy,p,q,ne⟩
-
+/-- `theory` proves `quantitative a`. -/
 theorem quantitative_provable (a : ℕ) : theory ⊢ quantitative a := by
   apply (quantitative_iff a).mpr
   intro M _ _ _ _ m b X _ total no
-  exact oracle_bound total no X a
+  apply weak_pigeonhole_of_definableRel query_defined total _ X a
+  intro x hx z hz y hy p q
+  exact Classical.byContradiction fun ne ↦ no ⟨x, hx, z, hz, y, hy, p, q, ne⟩
 
+/-- `theory` proves `doubling`.
+- [PWW88, Theorem 1] -/
 theorem doubling_provable : theory ⊢ doubling := by
   apply (provable_iff _).mpr
   intro M _ _ _ _
@@ -406,23 +382,21 @@ theorem doubling_provable : theory ⊢ doubling := by
   exact (lt_add_of_pos_right ((2+1)*b) pos).not_ge
     ((show (2+1)*b+b = 2*(b+b) by grind only).le.trans bound)
 
-end Oracle
+end Relativized
 
-section Relational
+section Weak
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-variable {R : V → V → Prop} {m b r : V} {a : ℕ}
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {m p r : V} {R : V → V → Prop}
 
-lemma relational_of_quantitative (h : theory ⊢ quantitative a)
-    (dR : 𝚺ᴬ₀.DefinableRel R)
-    (total : ∀ x < m, ∃ y < b, R x y)
-    (disjoint : ∀ x < m, ∀ z < m, ∀ y < b, R x y → R z y → x = z)
-    (X : V) : (log X)^a*m ≤ ((log X)^a+1)*b := by
-  let : Oracle V := ⟨R⟩
-  have no : ¬Collision m b := by
-    rintro ⟨x,hx,z,hz,y,hy,u,v,ne⟩
+lemma relational_weak_pigeonhole (dR : 𝚺ᴬ₀.DefinableRel R) (total : ∀ x < m, ∃ y < p, R x y)
+    (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) (X : V) (a : ℕ) :
+    (log X)^a*m ≤ ((log X)^a+1)*p := by
+  let : Relativized.Oracle V := ⟨R⟩
+  have no : ¬Relativized.Collision m p := by
+    rintro ⟨x, hx, z, hz, y, hy, u, v, ne⟩
     exact ne (disjoint x hx z hz y hy u v)
-  have bound := (models_quantitative a).mp (interpret h dR) m b
+  have bound := (Relativized.models_quantitative a).mp
+    (Relativized.interpret (Relativized.quantitative_provable a) dR) m p
   rcases lt_or_ge 1 X with large | small
   · exact bound X large total no
   have l : log X = 0 := le_antisymm ((log_monotone small).trans log_one.le) (Arithmetic.zero_le _)
@@ -430,99 +404,29 @@ lemma relational_of_quantitative (h : theory ⊢ quantitative a)
   | zero => simpa only [pow_zero] using bound 2 one_lt_two total no
   | succ a => simp [l, pow_succ]
 
-end Relational
-
-end Relativized
-
-section Weak
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {m p r x : V} {f : V → V}
-  {R : V → V → Prop}
-
-lemma bounded_pick (dR : 𝚺ᴬ₀.DefinableRel R) (p : V) :
-    ∃ f : V → V, DefinableBoundedFunction₁ f ∧
-      ∀ x, (∃ y < p, R x y) → f x < p ∧ R x (f x) := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let S := fun x y => (y < p ∧ R x y) ∨ y = p
-  have ds : 𝚺ᴬ₀.DefinableRel S := by unfold S; definability
-  have ex (x : V) : ∃ y, S x y ∧ ∀ z < y, ¬S x z :=
-    ISigma0.least_number (show 𝚺ᴬ₀.DefinablePred (S x) by definability) (x := p) (.inr rfl)
-  choose f hf using ex
-  have least (x y : V) (hy : S x y) : f x ≤ y := le_of_not_gt fun h => (hf x).2 y h hy
-  have bd : Bounded₁ f := ⟨&p, fun w => least _ p (.inr rfl)⟩
-  have df : 𝚺ᴬ₀.DefinableFunction₁ f := by
-    have d : 𝚺ᴬ₀.DefinableRel (fun y x => S x y ∧ ∀ z < y, ¬S x z) := by definability
-    apply d.of_iff
-    intro w
-    symm
-    change (S (w 1) (w 0) ∧ ∀ z < w 0, ¬S (w 1) z) ↔ w 0 = f (w 1)
-    constructor
-    · rintro ⟨h,l⟩
-      exact le_antisymm (le_of_not_gt fun e => l _ e (hf _).1) (least _ _ h)
-    · intro eq
-      rw [eq]
-      exact hf _
-  use f
-  apply And.intro ⟨bd,df⟩
-  rintro x ⟨y,hy,h⟩
-  exact (hf x).1.resolve_right ((least x y (.inl ⟨hy,h⟩)).trans_lt hy).ne
-
-lemma relational_compression (dR : 𝚺ᴬ₀.DefinableRel R)
-    (total : ∀ x < m, ∃ y < p, R x y)
-    (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) :
-    ∃ f, Compression m p f := by
-  obtain ⟨f,df,hf⟩ := bounded_pick dR p
-  have hit (x) (hx : x < m) := hf x (total x hx)
-  use f
-  constructor
-  · exact df
-  · intro x hx
-    exact (hit x hx).1
-  · intro x hx z hz eq
-    exact disjoint _ hx _ hz _ (hit _ hx).1 (hit _ hx).2 (eq.symm ▸ (hit _ hz).2)
-
-/-- A total injective `𝚺ᴬ₀`-definable relation from `m` to `p` satisfies
-`(log X) ^ a * m ≤ ((log X) ^ a + 1) * p`. -/
-theorem relational_weak_pigeonhole (dR : 𝚺ᴬ₀.DefinableRel R) (total : ∀ x < m, ∃ y < p, R x y)
-    (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) (X : V) (a : ℕ) :
-    (log X)^a*m ≤ ((log X)^a+1)*p :=
-  Relativized.relational_of_quantitative (Relativized.quantitative_provable a)
-    dR total disjoint X
-
-/-- A `Compression` of `m` into `p` satisfies `r * m ≤ (r + 1) * p` for every short `r`. -/
-theorem weak_pigeonhole (cf : Compression m p f) (short : Brief r) : r*m ≤ (r+1)*p := by
+/-- A total injective `𝚺ᴬ₀`-definable relation from `m` to `p` satisfies `r * m ≤ (r + 1) * p`
+for every short `r`. -/
+lemma weak_pigeonhole (dR : 𝚺ᴬ₀.DefinableRel R) (total : ∀ x < m, ∃ y < p, R x y)
+    (disjoint : ∀ x < m, ∀ z < m, ∀ y < p, R x y → R z y → x = z) (short : Brief r) :
+    r*m ≤ (r+1)*p := by
   rcases le_or_gt m p with le | lt
   · exact times_le le_self_add le
-  obtain ⟨X,a,_,hr⟩ := short
-  have d : 𝚺ᴬ₀.DefinableRel (fun x y => y = f x) := cf.graph.2.rel.retraction ![1,0]
-  have bound := relational_weak_pigeonhole d (m := m) (p := p)
-    (fun x hx => ⟨f x, cf.range x hx, rfl⟩)
-    (fun x hx z hz _ _ h h' => cf.inj x hx z hz (h.symm.trans h')) X a
+  obtain ⟨X, a, _, hr⟩ := short
+  have bound := relational_weak_pigeonhole dR total disjoint X a
   let u := (log X)^a - r
   have add : r + u = (log X)^a := add_tsub_self_of_le hr
   rw [← add] at bound
   have extra : u*p ≤ u*m := Arithmetic.mul_le_mul_left lt.le
   exact le_of_balance (add_le_add bound extra) (by grind only)
 
-lemma no_nine_into_eight (hx : 0 < x) (cf : Compression (9 * x) (8 * x) f) : False := by
-  have h := weak_pigeonhole cf (standard_brief 9)
-  rw [Nat.cast_ofNat] at h
-  have bad : (9+1)*(8*x) < 9*(9*x) := calc
-    _ < (9+1)*(8*x)+x := lt_add_of_pos_right _ hx
-    _ = _ := by grind only
-  exact bad.not_ge h
-
 lemma exists_collision_of_two_mul (dR : 𝚺ᴬ₀.DefinableRel R) (pos : 0 < p)
     (total : ∀ x < p + p, ∃ y < p, R x y) :
     ∃ x < p + p, ∃ z < p + p, ∃ y < p, R x y ∧ R z y ∧ x ≠ z := by
-  by_contra no
-  have bound := relational_weak_pigeonhole dR total
-    (fun x hx z hz y hy h h' ↦
-      Classical.byContradiction fun ne ↦ no ⟨x, hx, z, hz, y, hy, h, h', ne⟩)
-    (2*2) 1
-  rw [log_two_mul_of_pos zero_lt_two, log_two, one_add_one_eq_two, pow_one] at bound
-  exact (lt_add_of_pos_right ((2+1)*p) pos).not_ge
-    ((show (2+1)*p+p = 2*(p+p) by grind only).le.trans bound)
+  let : Relativized.Oracle V := ⟨R⟩
+  suffices ∀ b : V, 0 < b → Relativized.Total (b+b) b → Relativized.Collision (b+b) b from
+    this p pos total
+  simpa [models_iff, Relativized.doubling, Relativized.Total, Relativized.Collision,
+    Semiformula.eval_substs] using Relativized.interpret Relativized.doubling_provable dR
 
 end Weak
 

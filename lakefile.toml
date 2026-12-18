@@ -38,9 +38,8 @@ name = "Forgive"
 git = "https://github.com/FormalizedFormalLogic/forgive"
 rev = "v4.37.0"
 
-# The command `open_problem`, and `lake exe open_problems` (`just open-problems`), which lists what
-# it declares for the page `pages/open-problems/`. Pinned to the tag naming our toolchain, as
-# Forgive is.
+# The command `open_problem`, and `lake exe open_problems` (`just open-problems`), which writes what
+# it declares to a JSON file. Pinned to the tag naming our toolchain, as Forgive is.
 [[require]]
 name = "OpenProblem"
 git = "https://github.com/FormalizedFormalLogic/open-problem"

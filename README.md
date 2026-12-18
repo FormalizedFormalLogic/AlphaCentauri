@@ -43,7 +43,7 @@ locally.
 
 ## Open problems
 
-The [list of open problems](https://formalizedformallogic.github.io/AlphaCentauri/open-problems/) stated in AlphaCentauri, each declared by `open_problem` with its docstring and references. Its data is generated from the environment by [OpenProblem](https://github.com/FormalizedFormalLogic/open-problem) on every push to `main`, and the page is [`pages/open-problems/`](./pages/open-problems); run `just open-problems` to regenerate the data locally. To add a problem, open an issue from the [Open problem template](https://github.com/FormalizedFormalLogic/AlphaCentauri/issues/new?template=open-problem.yml) with its statement and a source.
+The [list of open problems](https://formalizedformallogic.github.io/AlphaCentauri/open-problems/open-problems.json) stated in AlphaCentauri, each declared by `open_problem`, is published as a JSON file. [OpenProblem](https://github.com/FormalizedFormalLogic/open-problem) generates it from the environment on every push to `main`; run `just open-problems` to write it locally. To add a problem, open an issue from the [Open problem template](https://github.com/FormalizedFormalLogic/AlphaCentauri/issues/new?template=open-problem.yml) with its statement and a source.
 
 ## Import graph
 

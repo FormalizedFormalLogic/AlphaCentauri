@@ -189,7 +189,7 @@ lemma column_blocks (large : (fieldThreshold 1 : V) ≤ log Y) (bound : w ≤ 2 
   have room : w*w ≤ (w*w+w*w)*r := le_self_add.trans
     (le_mul_of_one_le_right (Arithmetic.zero_le _) (pos_iff_one_le.mp pr))
   obtain ⟨S,⟨_,hS⟩,_⟩ := power_initial_segment hM room
-  exact ⟨S,r,M,hS,pr,len,hM⟩
+  use S,r,M,hS,pr,len,hM
 
 end ColumnSizes
 
@@ -246,12 +246,12 @@ lemma ColumnSpace.pair_ext (R : ColumnSpace p w K h S) (hx : x < K * K) (hy : y 
     apply R.agree (F := F) (mod_lt _ R.hk.range_pos) (mod_lt _ R.hk.range_pos)
     intro t ht
     obtain ⟨z,u,v⟩ := same t ht
-    exact ⟨z%S,u.left,v.left⟩
+    use z%S,u.left,v.left
   have hi : x/K = y/K := by
     apply R.agree (F := F) (div_lt_of_lt_mul hx) (div_lt_of_lt_mul hy)
     intro t ht
     obtain ⟨z,u,v⟩ := same t ht
-    exact ⟨z/S,u.right,v.right⟩
+    use z/S,u.right,v.right
   exact (div_add_mod x K).symm.trans (by rw [lo,hi,div_add_mod])
 
 def SmallRun (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
@@ -362,7 +362,7 @@ lemma simulate (hL : L ≤ n) (dI : level.DefinableRel I) (hx : x < K * K) (ini 
       have lt := succ_le_iff_lt.mp hi
       obtain ⟨y,hy,iy,g⟩ := ih lt.le
       obtain ⟨z,hz,iz,f⟩ := advance i lt y hy iy
-      exact ⟨z,hz,iz,R.run_succ dt tr (lt.trans_le hL) g f⟩
+      use z,hz,iz,R.run_succ dt tr (lt.trans_le hL) g f
   intro i hi
   obtain ⟨y,hy,iy,g⟩ := existsRun i hi
   exact ⟨y,⟨hy,iy,g⟩,fun z hz ↦ R.run_unique dt tr (hi.trans hL) hz.left hy hz.right.right g⟩
@@ -1119,11 +1119,11 @@ lemma shifted_bits (hb : Exponential l B) (hi : i < l) (o x : V) : digit i (dist
   constructor
   · rintro ⟨u,hu,iu,bit⟩
     obtain ⟨j,hj,uj,bj⟩ := (twice_bits hb hu x).mp bit
-    exact ⟨j,hj,by rw [iu,uj,add_assoc,one_add_one_eq_two],bj⟩
+    use j,hj,by rw [iu,uj,add_assoc,one_add_one_eq_two],bj
   · rintro ⟨j,hj,ij,bj⟩
     rw [← one_add_one_eq_two,← add_assoc] at ij
     have lt : j+1 < l := (lt_add_one _).trans (ij.symm.trans_lt hi)
-    exact ⟨j+1,lt,ij,(twice_bits hb lt x).mpr ⟨j,hj,rfl,bj⟩⟩
+    use j+1,lt,ij,(twice_bits hb lt x).mpr ⟨j,hj,rfl,bj⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma unit_bit (i : V) : digit i 1 = 1 ↔ i = 0 := by
@@ -1148,7 +1148,7 @@ lemma flip_bits (hb : Exponential l B) (hi : i < l) (ho : o < 4) : digit i (dist
   · rintro ⟨j,_,e,h⟩
     rwa [(unit_bit j).mp h,zero_add] at e
   · intro e
-    exact ⟨0,(Arithmetic.zero_le i).trans_lt hi,by rw [zero_add,e],(unit_bit _).mpr rfl⟩
+    use 0,(Arithmetic.zero_le i).trans_lt hi,by rw [zero_add,e],(unit_bit _).mpr rfl
 
 lemma xor_test (hK : Exponential k K) (hx : x < K) (hi : i < k) (y : V) : digit i (fieldAdd K x y) =
     1 ↔ (digit i x = 1 ↔ ¬digit i y = 1) := by
@@ -1683,7 +1683,7 @@ lemma WordPaths.permutation (paths : WordPaths hn L T W) (sh : ShiftFamily l N T
   refine ⟨by definability,?_,?_⟩
   · intro y hy
     obtain ⟨x,hx,e,u⟩ := paths.inverse sh z hi y hy
-    exact ⟨x,⟨hx,e⟩,fun v h ↦ u v h.left h.right⟩
+    use x,⟨hx,e⟩,fun v h ↦ u v h.left h.right
   · intro x _
     exact ⟨_,⟨paths.range z i x,rfl⟩,fun y h ↦ h.right.symm⟩
 
@@ -1718,10 +1718,10 @@ lemma reduce_control (hm : Exponential (2 * r) M) (le : r ≤ l) (ha : a < 2) (h
   refine and_congr_right fun _ ↦ ⟨?_,?_⟩
   · rintro ⟨j,hj,eq,g⟩
     rw [digit_mod_field hm (pack_lt bit hj)] at g
-    exact ⟨j,hj.trans_le le,eq,g⟩
+    use j,hj.trans_le le,eq,g
   · rintro ⟨j,_,eq,g⟩
     have hj : j < r := (le_self_add.trans_eq eq.symm).trans_lt hi
-    exact ⟨j,hj,eq,by rw [digit_mod_field hm (pack_lt bit hj),g]⟩
+    use j,hj,eq,by rw [digit_mod_field hm (pack_lt bit hj),g]
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma reduce_mask (hm : Exponential (2 * r) M) (le : r ≤ l) (hi : i < 2 * r) (a y : V) : LetterMask
@@ -2060,7 +2060,7 @@ lemma identity (hx : x < N) (α y : V) : Projection F W N u s D 0 α x y ↔ y =
   · rintro ⟨z,_,_,rfl⟩
     exact e z
   · rintro rfl
-    exact ⟨0,R.space.range_pos,fun i hi ↦ ((Arithmetic.zero_le i).not_gt hi).elim,(e 0).symm⟩
+    use 0,R.space.range_pos,fun i hi ↦ ((Arithmetic.zero_le i).not_gt hi).elim,(e 0).symm
 
 end Projector
 
@@ -2121,7 +2121,7 @@ lemma step (ht : t < J) (hx : x < N) (sh : ShiftFamily (l - u * (t + 1)) (stageS
     exact g i (hi.trans (lt_add_one _))
   · rintro ⟨v,_,old,last⟩
     obtain ⟨z,hz,g,rfl⟩ := R.extend ht hx old
-    exact ⟨z,hz,g,(paths.one_block sh F _ _).unique last (R.last_block ht hx sh paths g)⟩
+    use z,hz,g,(paths.one_block sh F _ _).unique last (R.last_block ht hx sh paths g)
 
 lemma append_label (ht : t < J) (α : V) (ha : a < b * b)
     (sh : ShiftFamily (l - u * (t + 1)) (stageSize N u (t + 1)) U)
@@ -2175,7 +2175,7 @@ lemma total (α : V) (hx : x < N) (ht : t ≤ J) : ∃! y, Projection F W N u s 
       rw [uv w hw gw] at e
       exact uy a e
   obtain ⟨y,_,g,e⟩ := all t ht
-  exact ⟨y,g,fun v h ↦ e v (R.visible ht h) h⟩
+  use y,g,fun v h ↦ e v (R.visible ht h) h
 
 end Projector
 

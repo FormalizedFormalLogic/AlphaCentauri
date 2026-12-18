@@ -312,8 +312,8 @@ lemma PairMix.marginal (mix : PairMix n N K H q c Z₀) (hn : Exponential n N) (
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have other : ∃ j < q, i ≠ j := by
     by_cases e : i = 0
-    · exact ⟨1,one_lt_two.trans_le many,by rw [e]; exact zero_ne_one⟩
-    · exact ⟨0,zero_lt_two.trans_le many,e⟩
+    · use 1,one_lt_two.trans_le many,by rw [e]; exact zero_ne_one
+    · use 0,zero_lt_two.trans_le many,e
   obtain ⟨j,hj,ne⟩ := other
   have notA : level.DefinablePred (fun y ↦ ¬A y) := by definability
   have all : level.DefinablePred (fun _ : V ↦ True) := by definability

@@ -101,8 +101,8 @@ section CommonScale
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma rate_product (pos : 0 < K) (ar : r ≤ D) (as' : s ≤ D) (hr : K * D * x ≤ B * (K * r + 2 * D))
-    (hs : K * D * y ≤ B * (K * s + 2 * D)) : K * D ^ 2 * x * y ≤ B ^ 2 * (K * r * s + 8 * D ^ 2) :=
-        by
+    (hs : K * D * y ≤ B * (K * s + 2 * D)) :
+      K * D ^ 2 * x * y ≤ B ^ 2 * (K * r * s + 8 * D ^ 2) := by
   have e : (K * r + 2 * D) * (K * s + 2 * D) ≤ K * (K * r * s + 8 * D ^ 2) := by
     have u : K * r * (2 * D) ≤ K * D * (2 * D) := times_le (Arithmetic.mul_le_mul_left ar) le_rfl
     have v : K * s * (2 * D) ≤ K * D * (2 * D) := times_le (Arithmetic.mul_le_mul_left as') le_rfl
@@ -1249,8 +1249,8 @@ section IntervalPrices
 noncomputable def intervalError (J t E : V) := (2 * (J - t) + 1) * E
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma error_next (ht : t < J) (E : V) : intervalError J t E = intervalError J (t + 1) E + E + E :=
-    by
+lemma error_next (ht : t < J) (E : V) :
+    intervalError J t E = intervalError J (t + 1) E + E + E := by
   have eq := (reverse_index ht).right.right
   unfold intervalError
   rw [eq]

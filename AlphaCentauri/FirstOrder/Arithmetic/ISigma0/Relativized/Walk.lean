@@ -68,8 +68,8 @@ lemma four_l2 (p : V → V) :
 
 omit [Oracle V] in
 lemma eight_l2 (p q : V → V) :
-    (fourSum p + fourSum q) ^ 2 ≤ 8 * (fourSum (fun i ↦ (p i) ^ 2) + fourSum (fun i ↦ (q i) ^ 2)) :=
-        by
+    (fourSum p + fourSum q) ^ 2 ≤
+      8 * (fourSum (fun i ↦ (p i) ^ 2) + fourSum (fun i ↦ (q i) ^ 2)) := by
   rw [show (8 : V) = 2 * 4 by grind]
   exact pair_l2_join (four_l2 p) (four_l2 q)
 
@@ -867,8 +867,8 @@ lemma mixed_product (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
         MeanTree (2 * l) N (b * d) (fun y ↦ e * d * Q 0 y) s ∧
         K * E ≤ (82 + 16 * L) * (e * d * b) ^ 2 * (W * D) ∧
         MeanLessEq (2 * l) N (W * D) E
-          (fun y ↦ 8 * (e * d * P L y) * (e * d * Q L y)) (fun _ ↦ 8 * r (2 * l) 0 * s (2 * l) 0) :=
-              by
+          (fun y ↦ 8 * (e * d * P L y) * (e * d * Q L y))
+            (fun _ ↦ 8 * r (2 * l) 0 * s (2 * l) 0) := by
   obtain ⟨T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw,go⟩ :=
     walk_counting hn hl power hk small le_rfl
   use T,d,e,D,W,sh,hd,he,hD,hW,ld,le,lD,lW,ae,aw

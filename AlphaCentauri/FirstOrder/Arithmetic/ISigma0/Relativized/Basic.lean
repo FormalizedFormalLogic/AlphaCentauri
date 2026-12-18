@@ -110,8 +110,8 @@ lemma eval_embed {n : ℕ} {ξ : Type*} (φ : ArithmeticSemiformula ξ n)
 
 private lemma map_lt {ξ : Type*} {n : ℕ} (t : ArithmeticSemiterm ξ (n + 1)) :
     (“#0 < !!t”)ᴿ = (“#0 < !!(tᴿ)”) := by
-  change Semiformula.lMap .oRingOracle (.rel Language.ORing.Rel.lt ![#0,t]) =
-    Semiformula.rel (Language.ORingOracle.Rel.old .lt) ![#0,tᴿ]
+  change Semiformula.lMap .oRingOracle (.rel Language.ORing.Rel.lt ![#0, t]) =
+    Semiformula.rel (Language.ORingOracle.Rel.old .lt) ![#0, tᴿ]
   rw [Semiformula.lMap_rel]
   congr 1
   funext i
@@ -213,10 +213,10 @@ private lemma unpack (M : Type*) (s : Tarski.Structure ℒₒᵣ(R) M)
   let ops : ORingStructure M := {
     zero := s.func .zero ![]
     one := s.func .one ![]
-    add := fun x y ↦ s.func .add ![x,y]
-    mul := fun x y ↦ s.func .mul ![x,y]
-    lt := fun x y ↦ s.rel (.old .lt) ![x,y] }
-  let o : Oracle M := ⟨fun x y ↦ s.rel .query ![x,y]⟩
+    add := fun x y ↦ s.func .add ![x, y]
+    mul := fun x y ↦ s.func .mul ![x, y]
+    lt := fun x y ↦ s.rel (.old .lt) ![x, y] }
+  let o : Oracle M := ⟨fun x y ↦ s.rel .query ![x, y]⟩
   use ops, o
   apply Tarski.Structure.ext
   · apply funext₃

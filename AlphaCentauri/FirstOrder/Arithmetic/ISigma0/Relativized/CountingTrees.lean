@@ -145,7 +145,7 @@ lemma family_formula {F : V → V → V → Prop} [hF : 𝚺ᴿ₀.DefinableRel�
     (a c : ℕ) (X : V) :
     𝚺ᴿ₀.DefinableRel₃ (fun t i y ↦ PolySum (F t) a c X i y) := by
   obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula ℒₒᵣ(R) ℕ 3),
-      ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t,i,v] e := by
+      ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t, i, v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
     use θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val
@@ -163,7 +163,7 @@ lemma model_sum {F : V → V → Prop} [hF : 𝚺ᴿ₀.DefinableRel F]
     (rows : Entries F n (X ^ (c + 1))) :
     CorrectSum F (PolySum F a c X) n (X ^ (c + 1)) := by
   obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula ℒₒᵣ(R) ℕ 2),
-      ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ ∧ F = fun t v ↦ φ.Eval ![t,v] e := by
+      ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ ∧ F = fun t v ↦ φ.Eval ![t, v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
     use θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val
@@ -805,8 +805,8 @@ lemma xor_range (t z x : V) : xorNode t z x < 2 * binaryLevel z := by
 
 lemma xor_children (hz : 0 < z) (lt : log z < t) (x : V) :
     (xorNode t (2 * z) x = 2 * xorNode t z x ∧ xorNode t (2 * z + 1) x = 2 * xorNode t z x + 1) ∨
-    (xorNode t (2 * z) x = 2 * xorNode t z x + 1 ∧ xorNode t (2 * z + 1) x = 2 * xorNode t z x) :=
-        by
+    (xorNode t (2 * z) x = 2 * xorNode t z x + 1 ∧
+      xorNode t (2 * z + 1) x = 2 * xorNode t z x) := by
   have dl := log_two_mul_of_pos hz
   have dr := log_two_mul_add_one_of_pos hz
   have ge := (binaryLevel_spec hz).1

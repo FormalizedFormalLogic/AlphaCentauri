@@ -808,8 +808,8 @@ lemma four_groups (s : Brief (2 : V)) (h : Brief (l - 2)) (df : Graph₁ f) :
   have dr (m : V) : Graph₁ (fun x ↦ f (m + 2 * x)) := by definability
   have dm : Graph₂ (fun i j ↦ f (j + 2 * i)) := by definability
   have line (m : V) : total (2 * (l - 2)) (fun x ↦ f (m + 2 * x)) =
-      total (l - 2) (fun i ↦ f (shiftCode m 0 i)) + total (l - 2) (fun i ↦ f (shiftCode m 1 i)) :=
-          by
+      total (l - 2) (fun i ↦ f (shiftCode m 0 i)) +
+        total (l - 2) (fun i ↦ f (shiftCode m 1 i)) := by
     have d : Graph₂ (fun i j ↦ f (m + 2 * (j + 2 * i))) := by definability
     rw [s.pack h (dr m)]
     exact two_columns s d _ h

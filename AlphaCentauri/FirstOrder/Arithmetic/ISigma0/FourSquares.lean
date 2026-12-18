@@ -671,8 +671,8 @@ namespace FFL.FirstOrder.Arithmetic
 open FourSquares
 
 /-- Every number is a sum of four squares in `𝗜𝚺₀`. -/
-theorem provable_fourSquares_ISigma0 :𝗜𝚺₀ ⊢ “∀ n, ∃ a b c d, n = a * a + b * b + c * c + d * d” :=
-    by
+theorem provable_fourSquares_ISigma0 : 𝗜𝚺₀ ⊢
+    “∀ n, ∃ a b c d, n = a * a + b * b + c * c + d * d” := by
   apply Arithmetic.complete.{0}
   intro V _ _
   suffices ∀ n : V, ∃ a b c d, n = a * a + b * b + c * c + d * d by simpa [models_iff] using this

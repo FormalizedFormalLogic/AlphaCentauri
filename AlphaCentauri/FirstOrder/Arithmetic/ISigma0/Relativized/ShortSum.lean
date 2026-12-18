@@ -783,7 +783,7 @@ lemma column_bounded {φ : Semiformula ℒₒᵣ(R) ℕ 2}
 lemma eval_columnFormula (φ : Semiformula ℒₒᵣ(R) ℕ 2) (d : ℕ)
     (k S K h B j m y : V) (e : ℕ → V) :
     (columnFormula φ d).Eval ![j, m, y] (sumEnv k S K h B e) ↔
-      Column (fun t v ↦ φ.Eval ![t,v] e) k S K h B d j m y := by
+      Column (fun t v ↦ φ.Eval ![t, v] e) k S K h B d j m y := by
   have h : (fun t x y ↦ ((∃ v < B, φ.Eval ![t, v] e ∧ digit j v = 1) ∧ x + 1 < S ∧ y = x + 1) ∨
       (((∀ v < B, φ.Eval ![t, v] e → ¬digit j v = 1) ∨ S ≤ x + 1) ∧ y = x)) =
         CountStep (OnBit (fun t v ↦ φ.Eval ![t, v] e) B j) S := by
@@ -797,7 +797,7 @@ lemma eval_columnFormula (φ : Semiformula ℒₒᵣ(R) ℕ 2) (d : ℕ)
 lemma column_uniform {φ : Semiformula ℒₒᵣ(R) ℕ 2}
     (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ) (d : ℕ)
     (k S K h B : V) (e : ℕ → V) :
-    𝚺ᴿ₀.DefinableRel₃ (Column (fun t v ↦ φ.Eval ![t,v] e) k S K h B d) := by
+    𝚺ᴿ₀.DefinableRel₃ (Column (fun t v ↦ φ.Eval ![t, v] e) k S K h B d) := by
   apply (Bounding.definable_of_hierarchy (column_bounded hφ d) (sumEnv k S K h B e)).of_iff
   intro v
   simpa [← Matrix.fun_eq_vec_three] using
@@ -846,14 +846,14 @@ lemma sum_bounded (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ) (d : ℕ) :
 variable (φ) (d : ℕ) (k S K h B b m j x y : V) (e : ℕ → V)
 
 lemma eval_carryStepFormula :
-    (carryStepFormula φ d).Eval ![j,x,y] (m :>ₙ sumEnv k S K h B e) ↔
-      CarryStep (fun i ↦ Column (fun t v ↦ φ.Eval ![t,v] e) k S K h B d i m) S j x y := by
+    (carryStepFormula φ d).Eval ![j, x, y] (m :>ₙ sumEnv k S K h B e) ↔
+      CarryStep (fun i ↦ Column (fun t v ↦ φ.Eval ![t, v] e) k S K h B d i m) S j x y := by
   have env : sumEnv k S K h B e 1 = S := rfl
   simp [carryStepFormula, CarryStep, env, eval_columnFormula]
 
 lemma eval_carryFormula :
-    (carryFormula φ d).Eval ![m,j,x] (sumEnv k S K h B e) ↔
-      Carry (fun i ↦ Column (fun t v ↦ φ.Eval ![t,v] e) k S K h B d i m)
+    (carryFormula φ d).Eval ![m, j, x] (sumEnv k S K h B e) ↔
+      Carry (fun i ↦ Column (fun t v ↦ φ.Eval ![t, v] e) k S K h B d i m)
         k S K h d j x := by
   rw [carryFormula, eval_expose]
   have env₀ : sumEnv k S K h B e 0 = k := rfl
@@ -864,8 +864,8 @@ lemma eval_carryFormula :
     eval_carryStepFormula, Carry]
 
 lemma eval_sumCore :
-    (sumCore φ d).Eval ![b,m,y] (sumEnv k S K h B e) ↔
-      SumGraph (fun t v ↦ φ.Eval ![t,v] e) k S K h d b B m y := by
+    (sumCore φ d).Eval ![b, m, y] (sumEnv k S K h B e) ↔
+      SumGraph (fun t v ↦ φ.Eval ![t, v] e) k S K h d b B m y := by
   have env₁ : sumEnv k S K h B e 1 = S := rfl
   have env₄ : sumEnv k S K h B e 4 = B := rfl
   have bit : ∀ i l x : V, digit i l = x % 2 ↔ x % 2 = digit i l := fun _ _ _ ↦ eq_comm
@@ -875,18 +875,18 @@ lemma eval_sumCore :
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
 lemma eval_withSizes (f : Semiformula ℒₒᵣ(R) ℕ 3) (v : Fin 8 → V) :
     (withSizes f).Eval v e ↔
-      f.Eval ![v 5,v 6,v 7] (sumEnv (v 0) (v 1) (v 2) (v 3) (v 4) e) := by
+      f.Eval ![v 5, v 6, v 7] (sumEnv (v 0) (v 1) (v 2) (v 3) (v 4) e) := by
   simp [withSizes, Matrix.comp_vecCons'', eval_expose, sumEnv]
 
 lemma eval_sumFormula (v : Fin 8 → V) :
     (sumFormula φ d).Eval v e ↔
-      SumGraph (fun t z ↦ φ.Eval ![t,z] e)
+      SumGraph (fun t z ↦ φ.Eval ![t, z] e)
         (v 0) (v 1) (v 2) (v 3) d (v 5) (v 4) (v 6) (v 7) := by
   rw [sumFormula, eval_withSizes, eval_sumCore]
 
 lemma sum_uniform {ψ : Semiformula ℒₒᵣ(R) ℕ 2}
     (hψ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 ψ) :
-    𝚺ᴿ₀.DefinableRel (SumGraph (fun t z ↦ ψ.Eval ![t,z] e) k S K h d b B) := by
+    𝚺ᴿ₀.DefinableRel (SumGraph (fun t z ↦ ψ.Eval ![t, z] e) k S K h d b B) := by
   let f : Semiformula ℒₒᵣ(R) ℕ 2 := “m y. !(Rew.shift ▹ sumCore ψ d) &0 m y”
   have hf : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 f := by simp [f, sumCore_bounded hψ]
   apply (Bounding.definableRel_of_hierarchy hf (b :>ₙ sumEnv k S K h B e)).of_iff
@@ -911,14 +911,14 @@ def SumStatement (φ : Semiformula ℒₒᵣ(R) ℕ 2) (d : ℕ) (M : Type*)
   ∀ (e : ℕ → M) (k S K h B b N : M),
     0 < h → Exponential k S → Exponential (k * h) K → Exponential b B →
     N < S → N ≤ h ^ (d + 1) → b ≤ h ^ (d + 1) →
-    Entries (fun t v ↦ φ.Eval ![t,v] e) N B →
-    CorrectSum (fun t v ↦ φ.Eval ![t,v] e)
-      (SumGraph (fun t v ↦ φ.Eval ![t,v] e) k S K h d b B) N B
+    Entries (fun t v ↦ φ.Eval ![t, v] e) N B →
+    CorrectSum (fun t v ↦ φ.Eval ![t, v] e)
+      (SumGraph (fun t v ↦ φ.Eval ![t, v] e) k S K h d b B) N B
 
 lemma sum_statement {φ : Semiformula ℒₒᵣ(R) ℕ 2}
     (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ) (d : ℕ) : SumStatement φ d V := by
   intro e k S K h B b N hh hs hK hB hN hn hb rows
-  have hf : 𝚺ᴿ₀.DefinableRel (fun t v ↦ φ.Eval ![t,v] e) :=
+  have hf : 𝚺ᴿ₀.DefinableRel (fun t v ↦ φ.Eval ![t, v] e) :=
     Bounding.definableRel_of_hierarchy hφ e
   have hc := column_uniform hφ d k S K h B e
   have ha := sum_uniform d k S K h B b e hφ
@@ -959,22 +959,22 @@ lemma poly_bounded (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ) (a c : ℕ) 
   simp [polyFormula, bounded_builtin, sum_bounded (restrict_bounded hφ c)]
 
 lemma restrict_eval (φ : Semiformula ℒₒᵣ(R) ℕ 2) (c : ℕ) (X : V) (e : ℕ → V) :
-    (fun t v ↦ (restrictFormula φ c).Eval ![t,v] (X :>ₙ e)) =
-      Restrict (fun t v ↦ φ.Eval ![t,v] e) (X ^ (c + 1)) := by
+    (fun t v ↦ (restrictFormula φ c).Eval ![t, v] (X :>ₙ e)) =
+      Restrict (fun t v ↦ φ.Eval ![t, v] e) (X ^ (c + 1)) := by
   funext t v
   simp [restrictFormula, Semiterm.val_substs, val_powerTerm, Restrict]
 
 lemma eval_polyFormula (φ : Semiformula ℒₒᵣ(R) ℕ 2) (a c : ℕ)
     (X m y : V) (e : ℕ → V) :
-    (polyFormula φ a c).Eval ![X,m,y] e ↔
-      PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X m y := by
+    (polyFormula φ a c).Eval ![X, m, y] e ↔
+      PolySum (fun t v ↦ φ.Eval ![t, v] e) a c X m y := by
   have sq : √(log X) ≤ X := (sqrt_le_self _).trans (log_le_self _)
   simp [polyFormula, lt_succ_iff_le, Semiterm.val_substs, val_powerTerm, Matrix.comp_vecCons'',
     eval_expose, eval_sumFormula, restrict_eval, PolySum, Sizes, radix, wordLength, sq,
       numeral_eq_natCast]
 
 lemma poly_uniform (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ) (a c : ℕ) (X : V) (e : ℕ → V) :
-    𝚺ᴿ₀.DefinableRel (PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X) := by
+    𝚺ᴿ₀.DefinableRel (PolySum (fun t v ↦ φ.Eval ![t, v] e) a c X) := by
   let ψ : Semiformula ℒₒᵣ(R) ℕ 2 := “m y. !(Rew.shift ▹ polyFormula φ a c) &0 m y”
   have hd : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 ψ := by simp [ψ, poly_bounded hφ]
   apply (Bounding.definableRel_of_hierarchy hd (X :>ₙ e)).of_iff
@@ -985,8 +985,8 @@ lemma poly_correct [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
     (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ) (e : ℕ → V)
     (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : N ≤ (log X) ^ a)
     (rows : Entries (fun t v ↦ φ.Eval ![t, v] e) N (X ^ (c + 1))) :
-    CorrectSum (fun t v ↦ φ.Eval ![t,v] e)
-      (PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X) N (X ^ (c + 1)) := by
+    CorrectSum (fun t v ↦ φ.Eval ![t, v] e)
+      (PolySum (fun t v ↦ φ.Eval ![t, v] e) a c X) N (X ^ (c + 1)) := by
   obtain ⟨w, _, S, _, K, _, sz⟩ := sizes_exist pos
   obtain ⟨s, r, bound⟩ := sum_sizes big hn sz
   have ev := restrict_eval φ c X e
@@ -995,7 +995,7 @@ lemma poly_correct [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
   have p := sum_statement (restrict_bounded hφ c) (rounds a) (X :>ₙ e)
     (radix X) S K (radix X) _ _ N s.positive s.states s.record r.word s.room s.steps r.steps inputs
   rw [ev] at p
-  have q : PrefixSum _ _ _ (PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X) :=
+  have q : PrefixSum _ _ _ (PolySum (fun t v ↦ φ.Eval ![t, v] e) a c X) :=
     (p.left.of_restrict bound).transfer (polySum_iff sz pos)
   have := poly_uniform hφ a c X e
   use q
@@ -1020,9 +1020,9 @@ def polySentence (φ : Semiformula ℒₒᵣ(R) ℕ 2) (a c : ℕ) : Sentence �
 def PolyStatement (φ : Semiformula ℒₒᵣ(R) ℕ 2) (a c : ℕ) (M : Type*)
     [ORingStructure M] [Oracle M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : Prop :=
   ∀ (e : ℕ → M) (X N : M), 0 < X → (cutoff a c : M) ≤ log X → N ≤ (log X) ^ a →
-    Entries (fun t v ↦ φ.Eval ![t,v] e) N (X ^ (c + 1)) →
-    CorrectSum (fun t v ↦ φ.Eval ![t,v] e)
-      (PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X) N (X ^ (c + 1))
+    Entries (fun t v ↦ φ.Eval ![t, v] e) N (X ^ (c + 1)) →
+    CorrectSum (fun t v ↦ φ.Eval ![t, v] e)
+      (PolySum (fun t v ↦ φ.Eval ![t, v] e) a c X) N (X ^ (c + 1))
 
 lemma models_polySentence_iff (φ : Semiformula ℒₒᵣ(R) ℕ 2) (a c : ℕ) :
     V↓[ℒₒᵣ(R)] ⊧ polySentence φ a c ↔ PolyStatement φ a c V := by

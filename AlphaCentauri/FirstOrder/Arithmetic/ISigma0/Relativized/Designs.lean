@@ -709,7 +709,7 @@ lemma eval_equalSymbol (v : Fin 5 → V) (env : ℕ → V) :
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma eval_agreeBit (k Q x y i v : V) (env : ℕ → V) :
-    agreeBit.Eval ![i,v] (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) ↔
+    agreeBit.Eval ![i, v] (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) ↔
       v = truthBit (Agrees k Q x y i) := by
   by_cases h : Agrees k Q x y i <;>
     simp [agreeBit, eval_equalSymbol, Semiformula.eval_substs, truthBit, h]
@@ -751,9 +751,9 @@ lemma counted_iff [𝚺ᴿ₀.DefinablePred P]
     {φ : Semiformula ℒₒᵣ(R) ℕ 2} (hφ : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ)
     (env : ℕ → V) (eq : ∀ i v, φ.Eval ![i, v] env ↔ v = truthBit (P i))
     (h : CountRoom X a) (short : w ≤ (log X) ^ a) (u : V) :
-    PolySum (fun i v ↦ φ.Eval ![i,v] env) a 0 X w u ↔ CountOf w P u := by
+    PolySum (fun i v ↦ φ.Eval ![i, v] env) a 0 X w u ↔ CountOf w P u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have input : Entries (fun i v ↦ φ.Eval ![i,v] env) w (X ^ (0 + 1 : ℕ)) := by
+  have input : Entries (fun i v ↦ φ.Eval ![i, v] env) w (X ^ (0 + 1 : ℕ)) := by
     intro i _
     exact ⟨_, ⟨h.bit (P i), (eq i _).mpr rfl⟩, fun _ e ↦ (eq i _).mp e.2⟩
   have core := (poly_correct hφ env h.pos (cutoff_step (c := 0) h.cutoff_le) short input).1
@@ -762,11 +762,11 @@ lemma counted_iff [𝚺ᴿ₀.DefinablePred P]
   have := hr.bounded
   have := hr.formula
   have dr : 𝚺ᴿ₀.DefinableRel (fun i v ↦ v = R i) := by definability
-  have alt : PrefixSum (fun i v ↦ φ.Eval ![i,v] env) w (X ^ (0 + 1 : ℕ)) (fun i v ↦ v = R i) := by
+  have alt : PrefixSum (fun i v ↦ φ.Eval ![i, v] env) w (X ^ (0 + 1 : ℕ)) (fun i v ↦ v = R i) := by
     refine ⟨fun i _ ↦ ⟨R i, rfl, fun _ e ↦ e⟩, hr.zero.symm, ?_⟩
     rintro i hi x _ hit _ rfl
     rw [hr.next i hi, (eq i x).mp hit]
-  have same (y : V) (hy : PolySum (fun i v ↦ φ.Eval ![i,v] env) a 0 X w y) : y = R w :=
+  have same (y : V) (hy : PolySum (fun i v ↦ φ.Eval ![i, v] env) a 0 X w y) : y = R w :=
     prefix_agree core alt input le_rfl hy rfl
   constructor
   · intro hu
@@ -785,7 +785,7 @@ lemma agreement_bounded (a : ℕ) : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (agree
 
 lemma eval_agreementFormula (h : CountRoom X a) (short : w ≤ (log X) ^ a)
     (k Q x y u : V) (env : ℕ → V) :
-    (agreementFormula a).Eval ![k,Q,x,y,X,w,u] env ↔ CountOf w (Agrees k Q x y) u := by
+    (agreementFormula a).Eval ![k, Q, x, y, X, w, u] env ↔ CountOf w (Agrees k Q x y) u := by
   rw [agreementFormula, Semiformula.eval_substs]
   simpa [eval_expose, eval_polyFormula, Matrix.comp_vecCons''] using
     counted_iff (P := Agrees k Q x y) agreeBit_bounded
@@ -814,7 +814,7 @@ lemma list_bounded (a : ℕ) : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (listFormul
 
 lemma eval_listFormula (h : CountRoom X a) (short : w ≤ (log X) ^ a)
     (k Q n B e z : V) (env : ℕ → V) :
-    (listFormula a).Eval ![X,k,Q,w,n,B,e,z] env ↔ ListOK k Q w n B e z := by
+    (listFormula a).Eval ![X, k, Q, w, n, B, e, z] env ↔ ListOK k Q w n B e z := by
   simp [listFormula, Semiformula.eval_substs, Matrix.comp_vecCons'', eval_symbolFormula, slot_le,
     lt_succ_iff_le, eval_agreementFormula h short, ListOK]
 

@@ -1391,8 +1391,8 @@ variable {m n h p D N a b u v x y S A B : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma correlation_square (D N u v : V) :
-    2 * D * N * u + D ^ 2 * (u + v) ^ 2 ≤ 2 * D * N * v + (2 * D ^ 2 * (u * u + v * v) + N ^ 2) :=
-        by
+    2 * D * N * u + D ^ 2 * (u + v) ^ 2 ≤
+      2 * D * N * v + (2 * D ^ 2 * (u * u + v * v) + N ^ 2) := by
   apply (add_le_add_iff_right (2 * (D * u) * (D * v))).mp
   calc
     _ = 2 * (D * u) * (D * v + N) + D ^ 2 * (u + v) ^ 2 := by grind

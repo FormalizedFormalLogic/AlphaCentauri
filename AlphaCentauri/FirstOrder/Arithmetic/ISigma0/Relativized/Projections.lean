@@ -718,8 +718,8 @@ instance degree_room_defined (K k : V) : 𝚺ᴿ₀.DefinableRel (DegreeRoom K k
   definability
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma next_degree (hb : Exponential (k + 2 * i) B) : Exponential (k + 2 * (i + 1)) (2 * (2 * B)) :=
-    by
+lemma next_degree (hb : Exponential (k + 2 * i) B) :
+    Exponential (k + 2 * (i + 1)) (2 * (2 * B)) := by
   rw [show k + 2 * (i + 1) = k + 2 * i + 1 + 1 by grind only]
   exact hb.succ.succ
 

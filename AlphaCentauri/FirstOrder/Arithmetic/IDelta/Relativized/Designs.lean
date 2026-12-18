@@ -35,27 +35,27 @@ section Rank
 
 variable {a : ℕ} {X w M m i j u : V} {r : V → V}
 
-def MaskRank (w m : V) (r : V → V) : Prop := Running w (fun i => digit i m) r
+def MaskRank (w m : V) (r : V → V) : Prop := Running w (fun i ↦ digit i m) r
 
 lemma mask_ranks (h : CountRoom X a) (hw : w ≤ (log X) ^ a) (M : V) :
     ∃ R : V → V → V, Bounded₂ R ∧ level.DefinableFunction₂ R ∧
       ∀ m < M, MaskRank w m (R m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : Graph₂ (fun m i : V => digit i m) := by definability
+  have d : Graph₂ (fun m i : V ↦ digit i m) := by definability
   have := d.bound
   have := d.graph
-  obtain ⟨R, b, dR, spec⟩ := uniform_sums (f := fun m i => digit i m) (m := M)
+  obtain ⟨R, b, dR, spec⟩ := uniform_sums (f := fun m i ↦ digit i m) (m := M)
     h.pos (c := 0) (cutoff_step h.cutoff_le) hw
-    (fun m _ i _ => by simpa using lt_of_le_of_lt (digit_le_one i m) h.large)
-  exact ⟨R, b, dR, fun m hm => (spec m hm).1⟩
+    (fun m _ i _ ↦ by simpa using lt_of_le_of_lt (digit_le_one i m) h.large)
+  exact ⟨R, b, dR, fun m hm ↦ (spec m hm).1⟩
 
 lemma MaskRank.bound (h : MaskRank w m r) : r w ≤ w := by
-  have run : Running w (fun i => digit i m) r := h
-  simpa using run.sums.bound (b := 1) (fun i _ => digit_le_one i m)
+  have run : Running w (fun i ↦ digit i m) r := h
+  simpa using run.sums.bound (b := 1) (fun i _ ↦ digit_le_one i m)
 
 lemma MaskRank.strict (h : MaskRank w m r) (lt : i < j) (hj : j ≤ w)
     (hit : digit i m = 1) : r i < r j := by
-  have run : Running w (fun i => digit i m) r := h
+  have run : Running w (fun i ↦ digit i m) r := h
   apply succ_le_iff_lt.mp
   rw [← hit, ← run.next i (lt_of_lt_of_le lt hj)]
   exact run.mono (succ_le_iff_lt.mpr lt) hj
@@ -70,7 +70,7 @@ lemma MaskRank.injective (h : MaskRank w m r) (hi : i < w) (hj : j < w)
 lemma MaskRank.surjective (h : MaskRank w m r) (hu : u < r w) :
     ∃ i < w, digit i m = 1 ∧ r i = u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have run : Running w (fun i => digit i m) r := h
+  have run : Running w (fun i ↦ digit i m) r := h
   have := run.bounded
   have := run.formula
   suffices ∀ j ≤ w, u < r j → ∃ i < j, digit i m = 1 ∧ r i = u from this w le_rfl hu
@@ -119,7 +119,7 @@ lemma fill_word [Bounded₁ r] [level.DefinableFunction₁ r]
     (hq : Exponential k Q) (hb : Exponential (k * w) B) (x m : V) (u : V) :
     ∃! y, y < B ∧ Fills k Q w x m r u y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let F := fun i v => (digit i m ≠ 1 → v = slot k Q x i) ∧
+  let F := fun i v ↦ (digit i m ≠ 1 → v = slot k Q x i) ∧
                         (digit i m = 1 → v = slot k Q u (r i))
   have d : level.DefinableRel F := by unfold F; definability
   have total (i : V) (_ : i < w) : ∃ v < Q, F i v := by
@@ -127,7 +127,7 @@ lemma fill_word [Bounded₁ r] [level.DefinableFunction₁ r]
     · exact ⟨_, slot_lt hq u (r i), by simp [F, h]⟩
     · exact ⟨_, slot_lt hq x i, by simp [F, h]⟩
   obtain ⟨y, hy, hit⟩ := slot_pack hq hb total
-  refine ⟨y, ⟨hy, fun i hi => (hit i hi).1, fun i hi => (hit i hi).2⟩, ?_⟩
+  refine ⟨y, ⟨hy, fun i hi ↦ (hit i hi).1, fun i hi ↦ (hit i hi).2⟩, ?_⟩
   rintro z ⟨hz, off, on⟩
   apply slot_ext hq hb hz hy
   intro i hi
@@ -139,10 +139,10 @@ lemma unfill_word (hq : Exponential k Q) (hr : MaskRank w m r)
     (hc : Exponential (k * r w) C) (hy : Fits k Q w x m y) :
     ∃! u, u < C ∧ Fills k Q w x m r u y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have run : Running w (fun i => digit i m) r := hr
+  have run : Running w (fun i ↦ digit i m) r := hr
   have := run.bounded
   have := run.formula
-  let F := fun j v => ∃ i < w, digit i m = 1 ∧ r i = j ∧ slot k Q y i = v
+  let F := fun j v ↦ ∃ i < w, digit i m = 1 ∧ r i = j ∧ slot k Q y i = v
   have d : level.DefinableRel F := by unfold F; definability
   have total (j : V) (hj : j < r w) : ∃ v < Q, F j v := by
     obtain ⟨i, hi, bit, eq⟩ := hr.surjective hj
@@ -163,13 +163,13 @@ lemma completion_count (h : CountRoom X a) (hq : Exponential k Q)
     (hb : Exponential (k * w) B) (short : B ≤ (log X) ^ a) (hr : MaskRank w m r)
     (hc : Exponential (k * r w) C) (x : V) :
     CountOf B (Fits k Q w x m) C := by
-  have run : Running w (fun i => digit i m) r := hr
+  have run : Running w (fun i ↦ digit i m) r := hr
   have := run.bounded
   have := run.formula
   have small := (hc.monotone_le hb (Arithmetic.mul_le_mul_left hr.bound)).trans short
   exact count_image (G := Fills k Q w x m r) h small short
-    (fun u _ => fill_word hq hb x m u) (fun _ _ _ _ e => e.1)
-    (fun _ _ e => unfill_word hq hr hc e)
+    (fun u _ ↦ fill_word hq hb x m u) (fun _ _ _ _ e ↦ e.1)
+    (fun _ _ e ↦ unfill_word hq hr hc e)
 
 end Completions
 
@@ -202,18 +202,18 @@ lemma forbidden_count [Bounded₂ R] [level.DefinableFunction₂ R]
     (rank : ∀ m < M, MaskRank w m (R m)) (x : V) :
     ∃ u ≤ M*D, CountOf B (Forbidden R k Q w M e x) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun m y => R m w + e ≤ w ∧ Fits k Q w x m y
+  let G := fun m y ↦ R m w + e ≤ w ∧ Fits k Q w x m y
   have d : level.DefinableRel G := by unfold G; definability
-  have f : level.DefinablePred (fun y => Forbidden R k Q w M e x y) := by definability
-  obtain ⟨u, hu, _⟩ := count_exists (P := fun y => Forbidden R k Q w M e x y) h short
-  refine ⟨u, count_cover (G := G) h hm short ?_ hu (fun _ _ hit => hit), hu⟩
+  have f : level.DefinablePred (fun y ↦ Forbidden R k Q w M e x y) := by definability
+  obtain ⟨u, hu, _⟩ := count_exists (P := fun y ↦ Forbidden R k Q w M e x y) h short
+  refine ⟨u, count_cover (G := G) h hm short ?_ hu (fun _ _ hit ↦ hit), hu⟩
   intro m lm
   by_cases b : R m w + e ≤ w
   · have l : R m w ≤ w-e := (add_le_add_iff_right e).mp (by rwa [sub_add_self_of_le he])
     obtain ⟨C, lc, hc⟩ := place_exists hd l
     refine ⟨C, lc, ?_⟩
     simpa only [G, b, true_and] using completion_count h hq hb short (rank m lm) hc x
-  · exact ⟨0, Arithmetic.zero_le _, count_none (fun _ _ hit => b hit.1)⟩
+  · exact ⟨0, Arithmetic.zero_le _, count_none (fun _ _ hit ↦ b hit.1)⟩
 
 /-- The mask of all disagreements certifies the exact complement count. -/
 lemma disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m (R m))
@@ -221,19 +221,19 @@ lemma disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m 
     ∃ m < M, Fits k Q w x m y ∧
       ∀ u, CountOf w (Agrees k Q x y) u → R m w + u = w := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let P := fun i => ¬Agrees k Q x y i
+  let P := fun i ↦ ¬Agrees k Q x y i
   have d : level.DefinablePred P := by unfold P; definability
   obtain ⟨m, ⟨lm, spec⟩, _⟩ := bit_comprehension (P := P) hm
-  refine ⟨m, lm, fun i hi ne => Classical.byContradiction (fun h => ne ((spec i hi).mpr h)), ?_⟩
+  refine ⟨m, lm, fun i hi ne ↦ Classical.byContradiction (fun h ↦ ne ((spec i hi).mpr h)), ?_⟩
   intro u hu
-  have run : Running w (fun i => digit i m) (R m) := rank m lm
-  have one : Sums w (fun _ => 1) w := by simpa using sum_constant w 1
+  have run : Running w (fun i ↦ digit i m) (R m) := rank m lm
+  have one : Sums w (fun _ ↦ 1) w := by simpa using sum_constant w 1
   apply Sums.unique _ one
   apply (run.sums.add hu).congr
   intro i hi
   by_cases hit : Agrees k Q x y i
   · have bit : digit i m = 0 := (le_one_iff_eq_zero_or_one.mp (digit_le_one i m)).resolve_right
-      (fun h => (spec i hi).mp h hit)
+      (fun h ↦ (spec i hi).mp h hit)
     simp [bit, truthBit, hit]
   · simp [truthBit, hit, (spec i hi).mpr hit]
 
@@ -243,7 +243,7 @@ lemma few_agreements (h : CountRoom X a) (hm : Exponential w M)
     ∃ u < e, CountOf w (Agrees k Q x y) u := by
   obtain ⟨u, hu, _⟩ := count_exists (P := Agrees k Q x y) h (hm.lt.le.trans small)
   obtain ⟨m, l, fits, exactCount⟩ := disagreement_count hm rank k Q x y
-  refine ⟨u, lt_of_not_ge (fun ge => ok ⟨m, l, ?_, fits⟩), hu⟩
+  refine ⟨u, lt_of_not_ge (fun ge ↦ ok ⟨m, l, ?_, fits⟩), hu⟩
   exact le_trans (add_le_add_right ge _) (exactCount u hu).le
 
 end Forbidden
@@ -287,17 +287,17 @@ lemma greedy_list [level.DefinableRel F] (h : CountRoom X a)
   · definability
   case zero =>
     intro _ L _ he
-    exact ⟨0, he.range_pos, fun j hj => False.elim (hj.not_ge (Arithmetic.zero_le j))⟩
+    exact ⟨0, he.range_pos, fun j hj ↦ False.elim (hj.not_ge (Arithmetic.zero_le j))⟩
   case succ i ih =>
     intro hi L _ he
     have le := (succ_le_iff_lt.mp hi).le
     obtain ⟨U, lu, pu⟩ := place_exists ht le
     obtain ⟨z, hz, prev⟩ := ih le U lu pu
-    let G := fun j y => F (slot b B z j) y
+    let G := fun j y ↦ F (slot b B z j) y
     have dg : level.DefinableRel G := by unfold G; definability
     have low : i*d < B := lt_of_le_of_lt (Arithmetic.mul_le_mul_right le) space
     obtain ⟨y, hy, ok⟩ := avoid_cover (G := G) h (le.trans hn) short
-      (fun j _ => bad _ (slot_lt hb z j)) low
+      (fun j _ ↦ bad _ (slot_lt hb z j)) low
     rw [he.uniq (next_place pu hb)]
     exact ⟨_, pack_lt hz hy, prev.push hb pu hz hy ok⟩
 
@@ -313,13 +313,13 @@ instance firstSeparated_defined [level.DefinableRel F] (b B n T : V) :
 lemma first_separated [level.DefinableRel F] (hit : ∃ z < T, Separated F b B n z) :
     ∃! z, FirstSeparated F b B n T z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : level.DefinablePred (fun z => Separated F b B n z) := by definability
+  have d : level.DefinablePred (fun z ↦ Separated F b B n z) := by definability
   obtain ⟨v, hv, h⟩ := hit
   obtain ⟨z, hz, least⟩ := Relativized.least_number d (x := v) h
-  have le : z ≤ v := le_of_not_gt (fun l => least v l h)
+  have le : z ≤ v := le_of_not_gt (fun l ↦ least v l h)
   refine ⟨z, ⟨lt_of_le_of_lt le hv, hz, least⟩, ?_⟩
   rintro y ⟨_, hy, first⟩
-  exact le_antisymm (le_of_not_gt (fun l => first z l hz)) (le_of_not_gt (fun l => least y l hy))
+  exact le_antisymm (le_of_not_gt (fun l ↦ first z l hz)) (le_of_not_gt (fun l ↦ least y l hy))
 
 end Greedy
 
@@ -343,7 +343,7 @@ lemma graph_eq {i v x y : V} (hx : x < Q) (hy : y < Q) :
   constructor
   · intro eq
     have e : i = v := by
-      have h := congrArg (fun z => z / Q) eq
+      have h := congrArg (fun z ↦ z / Q) eq
       simpa only [div_mul_add _ _ hx, div_mul_add _ _ hy] using h
     subst v
     exact ⟨rfl, add_left_cancel eq⟩
@@ -353,7 +353,7 @@ lemma graph_eq {i v x y : V} (hx : x < Q) (hy : y < Q) :
 omit [V↓[lang] ⊧* scheme] in
 lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction₂ f]
     (range : ∀ j < n, ∀ i < w, f j i < Q)
-    (few : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (fun i => f j i = f l i) u) :
+    (few : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (fun i ↦ f j i = f l i) u) :
     Design n w (w*Q) e (graphSet Q f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (graphSet Q f) := by unfold graphSet; definability
@@ -379,7 +379,7 @@ lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction�
     exact congrArg truthBit (propext iff)
 
 noncomputable def wordSets (k Q w B z : V) :=
-  graphSet Q (fun j => slot k Q (slot (k*w) B z j))
+  graphSet Q (fun j ↦ slot k Q (slot (k*w) B z j))
 
 /-- The first design with explicit witnesses `B = Q^w`, `M = 2^w`, `D = Q^(w-e)`, `T = B^n`. -/
 lemma first_design_explicit (h : CountRoom X a)
@@ -395,11 +395,11 @@ lemma first_design_explicit (h : CountRoom X a)
   have bad (x : V) (_ : x < B) : ∃ u ≤ M*D, CountOf B (F x) u :=
     forbidden_count h hq hb hd he short masks rank x
   obtain ⟨z, ⟨hz, prev, _⟩, _⟩ := first_separated (greedy_list h hb ht rows short bad space)
-  let f := fun j => slot k Q (slot (k*w) B z j)
+  let f := fun j ↦ slot k Q (slot (k*w) B z j)
   have d : Graph₂ f := by unfold f; definability
   have := d.bound
   have := d.graph
-  refine ⟨z, hz, graph_design (f := f) (fun _ _ _ _ => slot_lt hq _ _) ?_⟩
+  refine ⟨z, hz, graph_design (f := f) (fun _ _ _ _ ↦ slot_lt hq _ _) ?_⟩
   intro j hj l hl
   exact few_agreements h hm masks rank (prev j hj l hl)
 
@@ -415,7 +415,7 @@ noncomputable def ceilingLog (H : V) := log (H - 1) + 1
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma ceiling_spec (hH : 1 < H) :
     ∃ U, Exponential (ceilingLog H) U ∧ H ≤ U ∧ U ≤ 2*H := by
-  have h : 0 < H-1 := lt_of_not_ge (fun le => hH.not_ge
+  have h : 0 < H-1 := lt_of_not_ge (fun le ↦ hH.not_ge
     (sub_eq_zero_iff_le.mp (le_antisymm le (Arithmetic.zero_le _))))
   obtain ⟨v, l, hv, lt⟩ := log_pos h
   have b := succ_le_iff_lt.mpr lt
@@ -716,7 +716,7 @@ lemma prefix_agree {A' : V → V → Prop}
   revert hm
   induction m using Relativized.succ_induction
   · definability
-  case zero => exact fun _ => ⟨0, Arithmetic.zero_le _, p.zero, q.zero⟩
+  case zero => exact fun _ ↦ ⟨0, Arithmetic.zero_le _, p.zero, q.zero⟩
   case succ m ih =>
     intro h
     have lt := succ_le_iff_lt.mp h
@@ -732,22 +732,22 @@ lemma counted_iff [level.DefinablePred P]
     {φ : Semiformula lang ℕ 2} (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ)
     (env : ℕ → V) (eq : ∀ i v, φ.Eval ![i, v] env ↔ v = truthBit (P i))
     (h : CountRoom X a) (short : w ≤ (log X) ^ a) (u : V) :
-    PolySum (fun i v => φ.Eval ![i,v] env) a 0 X w u ↔ CountOf w P u := by
+    PolySum (fun i v ↦ φ.Eval ![i,v] env) a 0 X w u ↔ CountOf w P u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have input : Entries (fun i v => φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) := by
+  have input : Entries (fun i v ↦ φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) := by
     intro i _
-    exact ⟨_, ⟨h.bit (P i), (eq i _).mpr rfl⟩, fun _ e => (eq i _).mp e.2⟩
+    exact ⟨_, ⟨h.bit (P i), (eq i _).mpr rfl⟩, fun _ e ↦ (eq i _).mp e.2⟩
   have core := (poly_correct hφ env h.pos (cutoff_step (c := 0) h.cutoff_le) short input).1
   have := poly_uniform hφ a 0 X env
   obtain ⟨_, ⟨R, hr, rfl⟩, _⟩ := count_exists (P := P) h short
   have := hr.bounded
   have := hr.formula
-  have dr : level.DefinableRel (fun i v => v = R i) := by definability
-  have alt : PrefixSum (fun i v => φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) (fun i v => v = R i) := by
-    refine ⟨fun i _ => ⟨R i, rfl, fun _ e => e⟩, hr.zero.symm, ?_⟩
+  have dr : level.DefinableRel (fun i v ↦ v = R i) := by definability
+  have alt : PrefixSum (fun i v ↦ φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) (fun i v ↦ v = R i) := by
+    refine ⟨fun i _ ↦ ⟨R i, rfl, fun _ e ↦ e⟩, hr.zero.symm, ?_⟩
     rintro i hi x _ hit _ rfl
     rw [hr.next i hi, (eq i x).mp hit]
-  have same (y : V) (hy : PolySum (fun i v => φ.Eval ![i,v] env) a 0 X w y) : y = R w :=
+  have same (y : V) (hy : PolySum (fun i v ↦ φ.Eval ![i,v] env) a 0 X w y) : y = R w :=
     prefix_agree core alt input le_rfl hy rfl
   constructor
   · intro hu
@@ -770,7 +770,7 @@ lemma eval_agreementFormula (h : CountRoom X a) (short : w ≤ (log X) ^ a)
   simp only [agreementFormula, Semiformula.eval_substs]
   simpa [eval_expose, eval_polyFormula, Matrix.comp_vecCons''] using
     counted_iff (P := Agrees k Q x y) agreeBit_bounded
-      (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) (fun i v => eval_agreeBit k Q x y i v env) h short u
+      (k :>ₙ Q :>ₙ x :>ₙ y :>ₙ env) (fun i v ↦ eval_agreeBit k Q x y i v env) h short u
 
 end CountFormula
 
@@ -803,7 +803,7 @@ lemma list_definable (h : CountRoom X a) (short : w ≤ (log X) ^ a) (k Q n B e 
     level.DefinablePred (ListOK k Q w n B e) := by
   let ψ : Semiformula lang ℕ 1 := “z. !(listFormula a) &0 &1 &2 &3 &4 &5 &6 z”
   have hd : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ, list_bounded]
-  let env : ℕ → V := X :>ₙ k :>ₙ Q :>ₙ w :>ₙ n :>ₙ B :>ₙ e :>ₙ (fun _ => 0)
+  let env : ℕ → V := X :>ₙ k :>ₙ Q :>ₙ w :>ₙ n :>ₙ B :>ₙ e :>ₙ (fun _ ↦ 0)
   apply (Bounding.definablePred_of_hierarchy hd env).of_iff
   intro v
   have E₀ : env 0 = X := rfl
@@ -827,7 +827,7 @@ lemma common_iff_agree (hq : Exponential k Q) (j l : V) {i : V} (hi : i < w) :
     exact e'
   · intro h
     refine ⟨i, hi, ?_⟩
-    exact congrArg (fun y => i*Q+y) h
+    exact congrArg (fun y ↦ i*Q+y) h
 
 omit [V↓[lang] ⊧* scheme] in
 lemma list_iff_design (hq : Exponential k Q) :
@@ -835,14 +835,14 @@ lemma list_iff_design (hq : Exponential k Q) :
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   constructor
   · intro ok
-    let f := fun j => slot k Q (slot (k*w) B z j)
+    let f := fun j ↦ slot k Q (slot (k*w) B z j)
     have d : Graph₂ f := by unfold f; definability
     have := d.bound
     have := d.graph
-    exact graph_design (f := f) (fun _ _ _ _ => slot_lt hq _ _) ok
+    exact graph_design (f := f) (fun _ _ _ _ ↦ slot_lt hq _ _) ok
   · intro good j hj l hl
     obtain ⟨u, hu, count⟩ := good.small j hj l hl
-    exact ⟨u, hu, Sums.congr count (fun _ hi =>
+    exact ⟨u, hu, Sums.congr count (fun _ hi ↦
       congrArg truthBit (propext (common_iff_agree hq j l hi)))⟩
 
 end ListFormula
@@ -863,8 +863,8 @@ lemma Chosen.unique {C y : V} (h : Chosen X k Q w n e B z)
     (g : Chosen X k Q w n e C y) : C = B ∧ y = z := by
   have eq := g.2.1.uniq h.2.1
   subst C
-  exact ⟨rfl, le_antisymm (le_of_not_gt (fun l => g.2.2.2.2 _ l h.2.2.2.1))
-    (le_of_not_gt (fun l => h.2.2.2.2 _ l g.2.2.2.1))⟩
+  exact ⟨rfl, le_antisymm (le_of_not_gt (fun l ↦ g.2.2.2.2 _ l h.2.2.2.1))
+    (le_of_not_gt (fun l ↦ h.2.2.2.2 _ l g.2.2.2.1))⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma Chosen.design (h : Chosen X k Q w n e B z) (hq : Exponential k Q) :
@@ -882,10 +882,10 @@ lemma choose_design {p : ℕ} {L : V} (room : CountRoom X (2 * p)) (kp : 0 < k)
   have lim := (short_lt room.pos room.cutoff_le bound).le
   have d := list_definable room short k Q n B e
   obtain ⟨z, hz, least⟩ := Relativized.least_number d (x := v) ((list_iff_design hq).mpr good)
-  have l : z < T := lt_of_le_of_lt (le_of_not_gt (fun h => least v h
+  have l : z < T := lt_of_le_of_lt (le_of_not_gt (fun h ↦ least v h
     ((list_iff_design hq).mpr good))) lv
   have chosen : Chosen X k Q w n e B z := ⟨lim, hb, ⟨T, lt, ht, l⟩, hz, least⟩
-  exact ⟨short, B, lim, z, lt_of_lt_of_le l lt, chosen, fun _ _ _ _ => chosen.unique⟩
+  exact ⟨short, B, lim, z, lt_of_lt_of_le l lt, chosen, fun _ _ _ _ ↦ chosen.unique⟩
 
 end ChooseDesign
 
@@ -958,7 +958,7 @@ lemma cubic_factor (lt : r < x) (a b c d : V) :
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma cancel_slope {y z y' z' : V} (lt : r < x) (atR : y = y')
     (atX : y + (x - r) * z = y' + (x - r) * z') : z = z' := by
-  have ne : x-r ≠ 0 := fun h => lt.not_ge (sub_eq_zero_iff_le.mp h)
+  have ne : x-r ≠ 0 := fun h ↦ lt.not_ge (sub_eq_zero_iff_le.mp h)
   rw [atR] at atX
   exact mul_left_cancel₀ ne (add_left_cancel atX)
 
@@ -1008,7 +1008,7 @@ variable {X w M u m i j : V} {a : ℕ} {R : V → V} {P : V → Prop}
 lemma MaskRank.reflect (rank : MaskRank w m R) (hi : i < w) (lt : R i < R j) :
     i < j := by
   by_contra! h
-  have run : Running w (fun k => digit k m) R := rank
+  have run : Running w (fun k ↦ digit k m) R := rank
   exact lt.not_ge (run.mono h hi.le)
 
 lemma four_hits [level.DefinablePred P] (room : CountRoom X a)
@@ -1018,7 +1018,7 @@ lemma four_hits [level.DefinablePred P] (room : CountRoom X a)
   obtain ⟨m, ⟨lm, spec⟩, _⟩ := bit_comprehension (P := P) hm
   obtain ⟨F, _, _, ranks⟩ := mask_ranks room short M
   have rank := ranks _ lm
-  have run : Running w (fun i => digit i m) (F m) := rank
+  have run : Running w (fun i ↦ digit i m) (F m) := rank
   have eq : F m w = u := by
     apply Sums.unique _ cnt
     apply run.sums.congr
@@ -1095,9 +1095,9 @@ lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
     definability
   have := d.bound
   have := d.graph
-  apply graph_design (fun _ hj _ hi => cubic_range pos (lt_of_lt_of_le hj cap) hi)
+  apply graph_design (fun _ hj _ hi ↦ cubic_range pos (lt_of_lt_of_le hj cap) hi)
   intro j _ l hl
-  let P := fun i => cubicRow B j i = cubicRow B l i
+  let P := fun i ↦ cubicRow B j i = cubicRow B l i
   have df : level.DefinablePred P := by unfold P; definability
   obtain ⟨u, cnt, _⟩ := count_exists (P := P) room short
   refine ⟨u, lt_of_not_ge ?_, cnt⟩

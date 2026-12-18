@@ -770,12 +770,12 @@ def MoveStep (K k L : V) (P Q : V → V → V) (i x y : V) : Prop :=
 lemma MovePlan.step_defined (plan : MovePlan P Q) (K k L : V) :
     level.DefinableRel₃ (MoveStep K k L P Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := plan.left.1
-  have := plan.left.2
-  have := plan.right.1
-  have := plan.right.2
-  have := (field_add_defined (V := V)).1
-  have := (field_add_defined (V := V)).2
+  have := plan.left.bound
+  have := plan.left.graph
+  have := plan.right.bound
+  have := plan.right.graph
+  have := (field_add_defined (V := V)).bound
+  have := (field_add_defined (V := V)).graph
   unfold MoveStep movePair
   definability
 
@@ -943,16 +943,16 @@ lemma path_operand_defined (a : V) : Graph₂ (pathOperand a) := by
     unfold A B distance across lane
     definability
   have b : Graph₂ (fun (_ x : V) => 2*(2*(x+1))) := by definability
-  obtain ⟨C,hC⟩ := b.1
+  obtain ⟨C,hC⟩ := b.bound
   refine ⟨⟨C,fun v => le_trans ?_ (hC v)⟩,g.of_iff ?_⟩
   · exact ((path_operand a (v 0)).bound (lt_add_one (v 1))).le
   · intro v
     dsimp only [pathOperand,A,B]
     split <;> first | (split <;> grind only) | grind only
 
-instance path_operand_bounded (a : V) : Bounded₂ (pathOperand a) := (path_operand_defined a).1
+instance path_operand_bounded (a : V) : Bounded₂ (pathOperand a) := (path_operand_defined a).bound
 instance path_operand_formula (a : V) : level.DefinableFunction₂ (pathOperand a) :=
-  (path_operand_defined a).2
+  (path_operand_defined a).graph
 
 noncomputable def pathSide (a z i x : V) := pathOperand a (slot 4 16 z i) x
 
@@ -1500,8 +1500,8 @@ include paths
 lemma reduce (hb : Exponential (4 * L) b) (z : V) (hy : y < N) (hi : i ≤ L) :
     W (z%b) i y = W z i y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
   revert hi
   induction i using Relativized.succ_induction
   · definability
@@ -1515,8 +1515,8 @@ lemma first (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b) (z : V)
     (ha : a < 16) (hy : y < N) (hi : i < L) :
     W (a+16*z) (i+1) y = W z i (letter hn T a y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
   let v := letter hn T a y
   have hv : v < N := (letter_value hn sh hy _).1
   change W _ _ y = W z i v
@@ -1551,8 +1551,8 @@ lemma letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V)
     (h : ∀ a < 16, g a = f (letter hn T a y)) :
     total 16 g = 8*f y + (fourMoved T f y + fourMoved (flipAt hn) f y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dg.1
-  have := dg.2
+  have := dg.bound
+  have := dg.graph
   have two : Brief (2 : V) := by simpa using (standard_brief (V := V) 2)
   have four : Brief (4 : V) := by simpa using (standard_brief (V := V) 4)
   have eight : Brief (8 : V) := by simpa using (standard_brief (V := V) 8)
@@ -1605,10 +1605,10 @@ include paths
 lemma count_defined (lb : Brief b) (df : Graph₁ f) :
     Graph₂ (pathCount W b f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
-  have := df.1
-  have := df.2
+  have := paths.graph.bound
+  have := paths.graph.graph
+  have := df.bound
+  have := df.graph
   exact lb.family₂ (q := fun i y z => f (W z i y)) (by definability)
 
 lemma count_zero (b : V) (f : V → V) (hy : y < N) : pathCount W b f 0 y = b*f y :=
@@ -1619,16 +1619,16 @@ lemma count_step (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b)
     (lb : Brief b) (df : Graph₁ f) (hi : i < L) :
     LazyStep N T (flipAt hn) (pathCount W b f i) (pathCount W b f (i+1)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
-  have := df.1
-  have := df.2
+  have := paths.graph.bound
+  have := paths.graph.graph
+  have := df.bound
+  have := df.graph
   intro y hy
   let g := fun z => f (W z (i+1) y)
   let q := fun z a => g ((a+16*z)%b)
   have dg : Graph₁ g := by unfold g; definability
-  have := dg.1
-  have := dg.2
+  have := dg.bound
+  have := dg.graph
   have dq : Graph₂ q := by unfold q; definability
   have ds := lb.family (matrix_flip dq)
   have da : Graph₁ (fun z => g (z%b)) := by definability
@@ -1647,8 +1647,8 @@ lemma test (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b)
     (lb : Brief b) (dA : level.DefinablePred A) :
     WalkTest N L b T (flipAt hn) (pathCount W b (fun y => truthBit (A y))) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
   exact ⟨paths.count_defined lb (bit_defined A),by
     intro i _ y _
     have d : level.DefinablePred (fun z => A (W z i y)) := by definability
@@ -1694,8 +1694,8 @@ lemma WordPaths.inverse (paths : WordPaths hn L T W) (sh : ShiftFamily l N T)
     (z : V) (hi : i ≤ L) :
     ∀ v < N, ∃ u < N, W z i u = v ∧ ∀ y < N, W z i y = v → y = u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
   revert hi
   induction i using Relativized.succ_induction
   · definability
@@ -1718,8 +1718,8 @@ lemma WordPaths.inverse (paths : WordPaths hn L T W) (sh : ShiftFamily l N T)
 lemma WordPaths.permutation (paths : WordPaths hn L T W) (sh : ShiftFamily l N T)
     (z : V) (hi : i ≤ L) : PermutationGraph N (fun y x => W z i x = y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
   refine ⟨by definability,?_,?_⟩
   · intro y hy
     obtain ⟨x,hx,e,u⟩ := paths.inverse sh z hi y hy
@@ -1832,10 +1832,10 @@ lemma WordPaths.reverse_segment (paths : WordPaths hn (s * J) T W)
     (le : r ≤ l) (ht : t < J) (hx : x < N) (rev : ReverseSlots s t z a) :
     Y a s (W z (s*(t+1)) x % M) = W z (s*t) x % M := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
-  have := part.graph.1
-  have := part.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
+  have := part.graph.bound
+  have := part.graph.graph
   let v := W z (s*(t+1)) x % M
   have hv : v < M := mod_lt _ hm.range_pos
   have walk : ∀ i ≤ s, Y a i v = W z (s*t+(s-i)) x % M := by
@@ -1900,8 +1900,8 @@ lemma WordPaths.earlier (paths : WordPaths hn (s * J) T W)
     (hx : x < N) (ht : t ≤ J) (eq : Earlier s t z z') :
     W z (s*t) x = W z' (s*t) x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := paths.graph.1
-  have := paths.graph.2
+  have := paths.graph.bound
+  have := paths.graph.graph
   have g : ∀ i ≤ s*t, W z i x = W z' i x := by
     intro i
     induction i using Relativized.succ_induction
@@ -2020,10 +2020,10 @@ def Projection (F : WordField b) (W : V → V → V → V) (N u s D t α x y : V
 lemma accepted_defined (F : WordField b) (N u s : V) (dw : Graph₃ W) :
     level.DefinableRel₄ (Accepted F W N u s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := F.walk_word_defined.1
-  have := F.walk_word_defined.2
-  have := dw.1
-  have := dw.2
+  have := F.walk_word_defined.bound
+  have := F.walk_word_defined.graph
+  have := dw.bound
+  have := dw.graph
   unfold Accepted stageWord stageVertex stageSize stageLabel
   definability
 
@@ -2031,8 +2031,8 @@ lemma projection_defined (F : WordField b) (N u s D : V) (dw : Graph₃ W) :
     level.DefinableRel₄ (Projection F W N u s D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := accepted_defined F N u s dw
-  have := dw.1
-  have := dw.2
+  have := dw.bound
+  have := dw.graph
   unfold Projection stageVertex stageSize
   definability
 

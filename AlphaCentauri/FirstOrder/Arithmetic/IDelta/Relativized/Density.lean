@@ -167,10 +167,10 @@ noncomputable def sectionWalk (F : WordField b) (Y : V → V → V → V) (L i a
 lemma section_walk_defined (F : WordField b) (dY : Graph₃ Z₀) (L : V) :
     Graph₃ (sectionWalk F Z₀ L) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dY.1
-  have := dY.2
-  have := F.walk_word_defined.1
-  have := F.walk_word_defined.2
+  have := dY.bound
+  have := dY.graph
+  have := F.walk_word_defined.bound
+  have := F.walk_word_defined.graph
   unfold sectionWalk
   definability
 
@@ -184,8 +184,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma walk_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A) (L : V) :
     level.DefinableRel (fun z y => A (Z₀ z L y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dg.1
-  have := dg.2
+  have := dg.bound
+  have := dg.graph
   definability
 
 omit [V↓[lang] ⊧* scheme] in
@@ -193,8 +193,8 @@ lemma pair_predicate (dg : Graph₃ Z₀) (dA : level.DefinablePred A)
     (dC : level.DefinablePred C) (i j : V) :
     level.DefinableRel (fun a y => A (Z₀ i a y) ∧ C (Z₀ j a y)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dg.1
-  have := dg.2
+  have := dg.bound
+  have := dg.graph
   definability
 
 lemma shared_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
@@ -255,7 +255,7 @@ lemma Estimates.complement (h : Estimates A n N D W P) :
   have := h.bounded
   have := h.formula
   have g : Graph₂ (fun j y => D-P j y) := by definability
-  refine ⟨g.1,g.2,fun _ _ _ _ => sub_le_self _ _,?_,?_⟩
+  refine ⟨g.bound,g.graph,fun _ _ _ _ => sub_le_self _ _,?_,?_⟩
   · intro y hy
     by_cases a : A y <;> simp [h.leaves _ hy,truthBit,a]
   intro j hj y hy a ha b hb u v
@@ -270,7 +270,7 @@ omit [V↓[lang] ⊧* scheme] in
 lemma full_tree (n N D W : V) : Estimates (fun _ => True) n N D W (fun _ _ => D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have g : Graph₂ (fun (_ _ : V) => D) := by definability
-  refine ⟨g.1,g.2,fun _ _ _ _ => le_rfl,by simp [truthBit],?_⟩
+  refine ⟨g.bound,g.graph,fun _ _ _ _ => le_rfl,by simp [truthBit],?_⟩
   intro j _ y _ a _ b _ _ _
   rw [two_mul (W*D)]
   exact fun bad => bad.elim le_self_add.not_gt le_self_add.not_gt
@@ -280,8 +280,8 @@ lemma FamilyTree.complement (h : FamilyTree X n N c D W G)
     (eq : ∀ i < c, ∀ y < N, (¬X i y) ↔ Y i y) :
     FamilyTree Y n N c D W (fun i j y => D-G i j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := h.1.1
-  have := h.1.2
+  have := h.1.bound
+  have := h.1.graph
   refine ⟨by definability,?_⟩
   intro i hi
   exact ⟨(h.2 i hi).1.complement.relabel (eq i hi),
@@ -295,8 +295,8 @@ lemma complement_sum (lc : Brief c) (df : Graph₁ f)
     (bound : ∀ i < c, f i ≤ D) :
     total c f + total c (fun i => D-f i) = c*D := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := df.1
-  have := df.2
+  have := df.bound
+  have := df.graph
   have dg : Graph₁ (fun i => D-f i) := by definability
   apply ((lc.tot df).add (lc.tot dg)).unique
   apply (sum_constant c D).congr
@@ -443,23 +443,23 @@ include h
 omit [V↓[lang] ⊧* scheme] in
 lemma row (hi : i < q) : FamilyTree (R i) n N c D W (fun a => G (a+c*i)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := h.graph.1
-  have := h.graph.2
+  have := h.graph.bound
+  have := h.graph.graph
   exact ⟨by definability,h.tree i hi⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma column (ha : a < c) :
     FamilyTree (fun i => R i a) n N q D W (fun i => G (a+c*i)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := h.graph.1
-  have := h.graph.2
+  have := h.graph.bound
+  have := h.graph.graph
   exact ⟨by definability,fun i hi => h.tree i hi a ha⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma roots : Graph₂ (tableRoot G n c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := h.graph.1
-  have := h.graph.2
+  have := h.graph.bound
+  have := h.graph.graph
   unfold tableRoot
   definability
 
@@ -475,8 +475,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma moved_event_defined (dx : level.DefinableRel X) (dz : Graph₃ Z₀) :
     level.DefinableRel₃ (MovedEvent X Z₀) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dz.1
-  have := dz.2
+  have := dz.bound
+  have := dz.graph
   unfold MovedEvent
   definability
 
@@ -484,8 +484,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma collide_defined (dx : level.DefinableRel X) (dz : Graph₃ Z₀) (q : V) :
     level.DefinableRel₃ (Collide X Z₀ q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dz.1
-  have := dz.2
+  have := dz.bound
+  have := dz.graph
   unfold Collide DoubleHit MovedEvent
   definability
 
@@ -622,8 +622,8 @@ lemma ImageBound.all_unions (bound : ImageBound X Z₀ n N D W q c t) (hn : Expo
     K*total c (fun a => total q (fun i => tableRoot G₀ n c i a)) ≤
       K*total (q*q) (fun p => total c (tableRoot G' n c p)) + c*(K*t+(q+(1+q*q))*D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dz.1
-  have := dz.2
+  have := dz.bound
+  have := dz.graph
   rw [(lq.mul lq).swap lc pairs.roots]
   apply lc.linear_bound (lq.family (matrix_flip hits.roots))
     ((lq.mul lq).family (matrix_flip pairs.roots))
@@ -918,7 +918,7 @@ lemma Estimates.enlarge (h : Estimates A n N D W P) (a : V) :
   have := h.bounded
   have := h.formula
   have d : Graph₂ (fun j y => a*P j y) := by definability
-  refine ⟨d.1,d.2,fun _ hj _ hy => Arithmetic.mul_le_mul_left (h.range _ hj _ hy),
+  refine ⟨d.bound,d.graph,fun _ hj _ hy => Arithmetic.mul_le_mul_left (h.range _ hj _ hy),
     fun y hy => by rw [h.leaves y hy,mul_assoc],?_⟩
   intro j hj y hy x hx z hz u v
   have e := apart_scale a (h.step j hj y hy x hx z hz u v)
@@ -931,8 +931,8 @@ lemma TestSupply.enlarge (h : TestSupply n N c D W) (a : V) : TestSupply n N c (
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   intro X dx
   obtain ⟨G,d,u⟩ := h X dx
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   refine ⟨fun i j y => a*G i j y,by definability,?_⟩
   exact fun i hi => ⟨(u i hi).1.enlarge a,fun _ hj _ hy _ hz e =>
     congrArg (a*·) ((u i hi).2 _ hj _ hy _ hz e)⟩
@@ -1089,9 +1089,9 @@ lemma part_start_defined (w k : V) : Graph₁ (partStart w k) := by
   · simp [partStart,l,l.not_gt]
   · simp [partStart,l,l.not_ge,min_eq_right l.le]
 
-instance part_start_bound (w k : V) : Bounded₁ (partStart w k) := (part_start_defined w k).1
+instance part_start_bound (w k : V) : Bounded₁ (partStart w k) := (part_start_defined w k).bound
 instance part_start_formula (w k : V) : level.DefinableFunction₁ (partStart w k) :=
-  (part_start_defined w k).2
+  (part_start_defined w k).graph
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma part_end (w k i : V) :
@@ -1148,8 +1148,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma Compression.pre (cf : Compression m p f) (a w : V) :
     level.DefinablePred (PreInterval f m a w) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := cf.graph.1
-  have := cf.graph.2
+  have := cf.graph.bound
+  have := cf.graph.graph
   unfold PreInterval
   definability
 
@@ -1178,8 +1178,8 @@ lemma Projector.book (R : Projector F N l u J s D T W) (cf : Compression m p f)
     ∃ G, IntervalBook F W N l u s D J m p B ω f G := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := projection_defined F N u s D R.trace.graph
-  have := cf.graph.1
-  have := cf.graph.2
+  have := cf.graph.bound
+  have := cf.graph.graph
   apply fam
   unfold BookEvent Projected PreInterval
   definability
@@ -1251,8 +1251,8 @@ lemma Projector.parts_defined (R : Projector F N l u J s D T W) (cf : Compressio
     (t α a w k : V) : level.DefinableRel (PartEvent F W N u s D t α m f a w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := projection_defined F N u s D R.trace.graph
-  have := cf.graph.1
-  have := cf.graph.2
+  have := cf.graph.bound
+  have := cf.graph.graph
   unfold PartEvent Projected PreInterval partWidth
   definability
 
@@ -1261,8 +1261,8 @@ lemma IntervalBook.parts (book : IntervalBook F W N l u s D J m p B ω f G)
     FamilyTree (PartEvent F W N u s D t α m f a w k) (cubeBits l u t) (stageSize N u t) q B ω
       (partColumn G t α a w k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := book.1.1
-  have := book.1.2
+  have := book.1.bound
+  have := book.1.graph
   refine ⟨?_,fun i _ => book.read st ht hα (part_fit hp k i)⟩
   unfold partColumn claimWord partWidth
   definability
@@ -1337,8 +1337,8 @@ omit [V↓[lang] ⊧* scheme] in
 lemma interval_statement_defined (dg : Graph₃ G) (N l u J D p M B E : V) :
     level.DefinablePred (IntervalStatement G N l u J D p M B E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := dg.1
-  have := dg.2
+  have := dg.bound
+  have := dg.graph
   unfold IntervalStatement stageSize bookRoot intervalError cubeBits claimWord
   definability
 

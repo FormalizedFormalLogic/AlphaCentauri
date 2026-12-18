@@ -1,9 +1,13 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 /-! # Short sums
 
-Iteration schemata, bit counts and short sums over a model of `𝗜𝚺₀`. -/
+Iteration schemata, bit counts and short sums over a model of `𝗜𝚺₀`.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 

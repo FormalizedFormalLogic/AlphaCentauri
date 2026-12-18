@@ -1,10 +1,12 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Energy
+module
 
-/-!
-# Walk
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Energy
+/-! # Walk
 
 Walks and curve mixing for relativized counting.
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

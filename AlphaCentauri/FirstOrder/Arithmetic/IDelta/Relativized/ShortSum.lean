@@ -1,11 +1,15 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMessage
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 /-! # Relativized short sums
 
-Short iteration, packing and bounded sums over `lang`. -/
+Short iteration, packing and bounded sums over `lang`.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

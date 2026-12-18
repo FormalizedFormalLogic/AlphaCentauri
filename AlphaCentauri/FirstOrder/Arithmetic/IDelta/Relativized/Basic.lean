@@ -1,8 +1,12 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 /-! # Relativized basics
 
-The language `lang` with one extra binary relation, and bounded induction for it. -/
+The language `lang` with one extra binary relation, and bounded induction for it.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

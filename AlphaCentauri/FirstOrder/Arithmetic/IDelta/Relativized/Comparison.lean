@@ -1,13 +1,15 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Fields
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
+module
 
-/-!
-# Comparison
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Fields
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
+/-! # Comparison
 
 Fixed-point averaging, supply, comparison and reveal estimates for relativized counting.
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

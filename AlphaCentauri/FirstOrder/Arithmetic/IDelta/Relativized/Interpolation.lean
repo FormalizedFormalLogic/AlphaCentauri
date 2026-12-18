@@ -1,9 +1,13 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Curves
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 /-! # Interpolation
 
-Interpolation over word fields for the relativized argument. -/
+Interpolation over word fields for the relativized argument.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

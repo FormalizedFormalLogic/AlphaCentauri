@@ -1,9 +1,13 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Fields
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Fields
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
 /-! # Curves
 
-Curves over word fields for the relativized argument. -/
+Curves over word fields for the relativized argument.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

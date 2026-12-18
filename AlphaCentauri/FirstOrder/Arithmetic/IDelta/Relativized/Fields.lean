@@ -1,10 +1,14 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
-import AlphaCentauri.ToMathlib.Algebra.BinaryLaws
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
+public import AlphaCentauri.ToMathlib.Algebra.BinaryLaws
 /-! # Fields
 
-Finite fields of characteristic two on words, and polynomials over them. -/
+Finite fields of characteristic two on words, and polynomials over them.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

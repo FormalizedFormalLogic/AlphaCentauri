@@ -1,10 +1,14 @@
-import Foundation.FirstOrder.Arithmetic.Exponential.Exp
-import Foundation.FirstOrder.Arithmetic.Exponential.Log
-import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
+module
 
+public import Foundation.FirstOrder.Arithmetic.Exponential.Exp
+public import Foundation.FirstOrder.Arithmetic.Exponential.Log
+public import AlphaCentauri.FirstOrder.Arithmetic.Exponential.BitRelation
 /-! # Short iteration
 
-Binary paths, blocks, packing and iteration of relations over words in a model of `𝗜𝚺₀`. -/
+Binary paths, blocks, packing and iteration of relations over words in a model of `𝗜𝚺₀`.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 

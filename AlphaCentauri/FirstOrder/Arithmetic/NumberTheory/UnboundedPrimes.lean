@@ -1,11 +1,15 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
-import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
-import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
-import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+module
 
-/-! # Infinitude of primes over `𝗜𝚺₀` -/
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
+public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+/-! # Infinitude of primes over `𝗜𝚺₀`
+-/
+
+@[expose] public section
 
 /-! ## Least residue -/
 

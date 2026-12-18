@@ -1,9 +1,13 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
 /-! # Moments
 
-Moment estimates for the relativized argument. -/
+Moment estimates for the relativized argument.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

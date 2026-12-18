@@ -1,11 +1,13 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Comparison
+module
 
-/-!
-# Energy
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Comparison
+/-! # Energy
 
 Energy, moves and spectral gap estimates for relativized counting.
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

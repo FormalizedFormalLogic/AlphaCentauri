@@ -1,16 +1,21 @@
-import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-import Foundation.FirstOrder.Arithmetic.Exponential.Log
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
+module
 
+public meta import AlphaCentauri.Zoo.Attribute
+public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
+public import Foundation.FirstOrder.Arithmetic.Exponential.Log
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
 /-! # Weak pigeonhole principle over `𝗜𝚺₀`
 
 The weak pigeonhole principle for definable functions and relations, proved through an expansion
-of the language by a relation symbol. -/
+of the language by a relation symbol.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -531,6 +536,7 @@ open _root_.FFL.Entailment
 
 /-- `𝗜𝚺₀` proves the weak pigeonhole principle for `𝚫ᴬ₀` formulas.
 - [PWW88, Theorem 1] -/
+@[zoo]
 instance : 𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₀ := inferInstance
   apply weakerThan_of_models.{0}

@@ -1,8 +1,12 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
 /-! # Hardness
 
-Predictors and the hardness of description bounds for the relativized argument. -/
+Predictors and the hardness of description bounds for the relativized argument.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

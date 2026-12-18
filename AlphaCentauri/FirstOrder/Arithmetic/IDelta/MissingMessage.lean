@@ -1,10 +1,13 @@
-import Foundation.FirstOrder.Arithmetic.Schemata
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
+module
 
+public import Foundation.FirstOrder.Arithmetic.Schemata
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
 /-! # Missing message
 
-Targets, divisors, transcripts and schemata for messages over a model of `𝗜𝚺₀`. -/
+Transcripts and the missing message over a model of `𝗜𝚺₀`.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 

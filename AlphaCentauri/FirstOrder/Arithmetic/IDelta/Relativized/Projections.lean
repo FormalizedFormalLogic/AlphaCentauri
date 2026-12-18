@@ -1,12 +1,14 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Walk
+module
 
-/-!
-# Projections
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Walk
+/-! # Projections
 
 Long columns, long paths and projections for relativized counting.
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

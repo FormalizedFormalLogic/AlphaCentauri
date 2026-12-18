@@ -1,11 +1,15 @@
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.CountingTrees
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
-import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.CountingTrees
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 /-! # Relativized designs
 
-Designs, schedules and cubic designs over the language with one extra predicate. -/
+Designs, schedules and cubic designs over the language with one extra predicate.
+-/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Relativized
 

@@ -525,8 +525,10 @@ lemma reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
     FlipSeparated n N n r (siblingValues hn r) := by
   intro i hi j hj ne
   rcases lt_or_gt_of_ne ne with lt | gt
-  · exact ⟨i,hi,.inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩⟩
-  · exact ⟨j,hj,.inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩⟩
+  · use i, hi
+    exact .inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩
+  · use j, hj
+    exact .inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩
 
 end
 
@@ -604,8 +606,9 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
   have dg : level.DefinableRel₃ (fun x z y ↦ FamilyImage l N z y x) := by
     unfold FamilyImage ChangePrefix ShiftControl axis across distance lane
     definability
-  exact ⟨T,⟨⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
-    dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩,fun z y _ ↦ (spec z y _).mp rfl⟩⟩
+  use T
+  exact ⟨⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
+    dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩,fun z y _ ↦ (spec z y _).mp rfl⟩
 
 noncomputable def moved (l : V) (T r : V → V → V) (z y : V) := r (sourceAxis l z) (T z y)
 
@@ -1038,7 +1041,8 @@ lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2 *
       (fun i hi y _ ↦ cap i hi _ (flipAt_spec hn i y).1) ((interior_size hn hl).2.mul lb) space
   have left := apart_join eu (vu.compare_exact hu hn (fun _ _ ↦ rfl))
   have right := apart_join et (vt.compare_exact ht hn (fun _ _ ↦ rfl))
-  exact ⟨a,s,t',u',ha,hs,ht',hu',sa,ss,st',su',
+  use a, s, t', u'
+  exact ⟨ha,hs,ht',hu',sa,ss,st',su',
     apart_join (apart_join (apart_pad _ left) eq) (apart_pad _ (apart_reverse right))⟩
 
 end InteriorEnergy
@@ -1291,7 +1295,7 @@ lemma MeanLessEq.weaken (d : MeanLessEq n N w a p q)
   intro y hy
   apply (add_le_add_iff_left (w*q y)).mp
   calc
-    _ = w*(h y+q y)+g y := by rw [mul_add]; ac_rfl
+    _ = w*(h y+q y)+g y := by simp only [mul_add]; ac_rfl
     _ ≤ w*(k y+p y)+g y := add_le_add_left (Arithmetic.mul_le_mul_left (e y hy)) _
     _ = w*k y+(w*p y+g y) := by rw [mul_add,add_assoc]
     _ ≤ w*k y+(w*q y+f y) := add_le_add_right (l y hy) _
@@ -2080,7 +2084,8 @@ lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
   obtain ⟨u,h⟩ := h P dp
-  exact ⟨u,h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
+  use u
+  exact ⟨h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
 
 lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
     ∃ D W, 0 < D ∧ 0 < W ∧ Brief D ∧ Brief W ∧ a ≤ W ∧ TestSupply n N R D W := by
@@ -2106,7 +2111,8 @@ lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
   subst k
   have rk : R ≤ K := le_of_not_gt fun t ↦
     (rx.trans_lt e).not_ge (Arithmetic.mul_le_mul_left t.le)
-  exact ⟨D,(log Y)^d,dp,pow_pos pos _,brief_of_bound bd,
+  use D, (log Y)^d
+  exact ⟨dp,pow_pos pos _,brief_of_bound bd,
     brief_of_bound (X := Y) (d := d) le_rfl,
     le.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xx) _),
     TestSupply.restrict s rk⟩
@@ -2133,7 +2139,7 @@ lemma gap_polynomial (t b D : V) :
   unfold gapFee assemblyFee motionCost shearFee flipFee pullFee normFee fee squareLoss
     crossLoss payBound shiftLength slack
   have ht : t+2-2 = t := add_right_cancel (sub_add_self_of_le le_add_self)
-  simp only [ht]
+  rw [ht]
   grind only
 
 omit [Oracle V] in

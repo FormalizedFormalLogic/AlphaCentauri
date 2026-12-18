@@ -475,7 +475,7 @@ lemma variance_rows (hn : Exponential n N) (fam : TestSupply n N R D W)
   obtain ⟨U,hu⟩ := fam.grid short space p bd
   obtain ⟨V,hv⟩ := fam.grid short space q (fun i hi y hy ↦
     (two_mul_le_add_sq _ _).trans (bd i hi y hy))
-  exact ⟨U,V,hu,hv⟩
+  use U, V
 
 noncomputable def walkLoss (l b D W E : V) :=
   varianceLoss (2*l) (8*b^2*D) (stepFee l b D W E)

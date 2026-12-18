@@ -23,7 +23,8 @@ lemma slot_pack {F : V → V → Prop} [level.DefinableRel F]
     (total : ∀ i < n, ∃ y < Q, F i y) :
     ∃ z < K, ∀ i < n, F i (slot k Q z i) := by
   obtain ⟨z, hz, h⟩ := pack_words hQ hK total
-  refine ⟨z, hz, ?_⟩
+  use z
+  refine ⟨hz, ?_⟩
   intro i hi
   obtain ⟨u, hu, he⟩ := place_exists hK hi.le
   rw [slot_eq he]
@@ -83,13 +84,15 @@ lemma MaskRank.surjective (h : MaskRank w m r) (hu : u < r w) :
     have lt := succ_le_iff_lt.mp hj
     by_cases earlier : u < r j
     · obtain ⟨i, hi, hit⟩ := ih lt.le earlier
-      exact ⟨i, hi.trans (lt_add_one _), hit⟩
+      use i
+      exact ⟨hi.trans (lt_add_one _), hit⟩
     rw [run.next j lt] at hj'
     rcases le_one_iff_eq_zero_or_one.mp (digit_le_one j m) with bit | bit
     · rw [bit, add_zero] at hj'
       exact (earlier hj').elim
     · rw [bit] at hj'
-      exact ⟨j, lt_add_one _, bit, le_antisymm (le_of_not_gt earlier) (lt_succ_iff_le.mp hj')⟩
+      use j
+      exact ⟨lt_add_one _, bit, le_antisymm (le_of_not_gt earlier) (lt_succ_iff_le.mp hj')⟩
 
 end Rank
 
@@ -127,7 +130,8 @@ lemma fill_word [Bounded₁ r] [level.DefinableFunction₁ r]
     · exact ⟨_, slot_lt hq u (r i), by simp [F, h]⟩
     · exact ⟨_, slot_lt hq x i, by simp [F, h]⟩
   obtain ⟨y, hy, hit⟩ := slot_pack hq hb total
-  refine ⟨y, ⟨hy, fun i hi ↦ (hit i hi).1, fun i hi ↦ (hit i hi).2⟩, ?_⟩
+  use y
+  refine ⟨⟨hy, fun i hi ↦ (hit i hi).1, fun i hi ↦ (hit i hi).2⟩, ?_⟩
   rintro z ⟨hz, off, on⟩
   apply slot_ext hq hb hz hy
   intro i hi
@@ -152,7 +156,8 @@ lemma unfill_word (hq : Exponential k Q) (hr : MaskRank w m r)
       slot k Q y i = slot k Q u (r i) := by
     obtain ⟨j, hj, bj, e, eq⟩ := hit _ (hr.strict hi le_rfl bit)
     rwa [hr.injective hj hi bj bit e] at eq
-  refine ⟨u, ⟨hu, hy, on⟩, ?_⟩
+  use u
+  refine ⟨⟨hu, hy, on⟩, ?_⟩
   rintro z ⟨hz, _, on'⟩
   apply slot_ext hq hc hz hu
   intro j hj
@@ -206,14 +211,17 @@ lemma forbidden_count [Bounded₂ R] [level.DefinableFunction₂ R]
   have d : level.DefinableRel G := by unfold G; definability
   have f : level.DefinablePred (fun y ↦ Forbidden R k Q w M e x y) := by definability
   obtain ⟨u, hu, _⟩ := count_exists (P := fun y ↦ Forbidden R k Q w M e x y) h short
-  refine ⟨u, count_cover (G := G) h hm short ?_ hu (fun _ _ hit ↦ hit), hu⟩
+  use u
+  refine ⟨count_cover (G := G) h hm short ?_ hu (fun _ _ hit ↦ hit), hu⟩
   intro m lm
   by_cases b : R m w + e ≤ w
   · have l : R m w ≤ w-e := (add_le_add_iff_right e).mp (by rwa [sub_add_self_of_le he])
     obtain ⟨C, lc, hc⟩ := place_exists hd l
-    refine ⟨C, lc, ?_⟩
+    use C
+    refine ⟨lc, ?_⟩
     simpa only [G, b, true_and] using completion_count h hq hb short (rank m lm) hc x
-  · exact ⟨0, Arithmetic.zero_le _, count_none (fun _ _ hit ↦ b hit.1)⟩
+  · use 0
+    exact ⟨Arithmetic.zero_le _, count_none (fun _ _ hit ↦ b hit.1)⟩
 
 /-- The mask of all disagreements certifies the exact complement count. -/
 lemma disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m (R m))
@@ -224,7 +232,8 @@ lemma disagreement_count (hm : Exponential w M) (rank : ∀ m < M, MaskRank w m 
   let P := fun i ↦ ¬Agrees k Q x y i
   have d : level.DefinablePred P := by unfold P; definability
   obtain ⟨m, ⟨lm, spec⟩, _⟩ := bit_comprehension (P := P) hm
-  refine ⟨m, lm, fun i hi ne ↦ Classical.byContradiction (fun h ↦ ne ((spec i hi).mpr h)), ?_⟩
+  use m
+  refine ⟨lm, fun i hi ne ↦ Classical.byContradiction (fun h ↦ ne ((spec i hi).mpr h)), ?_⟩
   intro u hu
   have run : Running w (fun i ↦ digit i m) (R m) := rank m lm
   have one : Sums w (fun _ ↦ 1) w := by simpa using sum_constant w 1
@@ -243,7 +252,8 @@ lemma few_agreements (h : CountRoom X a) (hm : Exponential w M)
     ∃ u < e, CountOf w (Agrees k Q x y) u := by
   obtain ⟨u, hu, _⟩ := count_exists (P := Agrees k Q x y) h (hm.lt.le.trans small)
   obtain ⟨m, l, fits, exactCount⟩ := disagreement_count hm rank k Q x y
-  refine ⟨u, lt_of_not_ge (fun ge ↦ ok ⟨m, l, ?_, fits⟩), hu⟩
+  use u
+  refine ⟨lt_of_not_ge (fun ge ↦ ok ⟨m, l, ?_, fits⟩), hu⟩
   exact le_trans (add_le_add_right ge _) (exactCount u hu).le
 
 end Forbidden
@@ -287,7 +297,8 @@ lemma greedy_list [level.DefinableRel F] (h : CountRoom X a)
   · definability
   case zero =>
     intro _ L _ he
-    exact ⟨0, he.range_pos, fun j hj ↦ False.elim (hj.not_ge (Arithmetic.zero_le j))⟩
+    use 0
+    exact ⟨he.range_pos, fun j hj ↦ False.elim (hj.not_ge (Arithmetic.zero_le j))⟩
   case succ i ih =>
     intro hi L _ he
     have le := (succ_le_iff_lt.mp hi).le
@@ -317,7 +328,8 @@ lemma first_separated [level.DefinableRel F] (hit : ∃ z < T, Separated F b B n
   obtain ⟨v, hv, h⟩ := hit
   obtain ⟨z, hz, least⟩ := Relativized.least_number d (x := v) h
   have le : z ≤ v := le_of_not_gt (fun l ↦ least v l h)
-  refine ⟨z, ⟨lt_of_le_of_lt le hv, hz, least⟩, ?_⟩
+  use z
+  refine ⟨⟨lt_of_le_of_lt le hv, hz, least⟩, ?_⟩
   rintro y ⟨_, hy, first⟩
   exact le_antisymm (le_of_not_gt (fun l ↦ first z l hz)) (le_of_not_gt (fun l ↦ least y l hy))
 
@@ -367,7 +379,8 @@ lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction�
       exact ((graph_eq (range j hj i hi) (range j hj v hv)).mp eq).1
   · intro j hj l hl
     obtain ⟨u, hu, count⟩ := few j hj l hl
-    refine ⟨u, hu, Sums.congr count ?_⟩
+    use u
+    refine ⟨hu, Sums.congr count ?_⟩
     intro i hi
     have iff : (f j i = f l i) ↔ Common (graphSet Q f) w j l i := by
       constructor
@@ -399,7 +412,8 @@ lemma first_design_explicit (h : CountRoom X a)
   have d : Graph₂ f := by unfold f; definability
   have := d.bound
   have := d.graph
-  refine ⟨z, hz, graph_design (f := f) (fun _ _ _ _ ↦ slot_lt hq _ _) ?_⟩
+  use z
+  refine ⟨hz, graph_design (f := f) (fun _ _ _ _ ↦ slot_lt hq _ _) ?_⟩
   intro j hj l hl
   exact few_agreements h hm masks rank (prev j hj l hl)
 
@@ -517,7 +531,8 @@ lemma scaled_length (hu : Exponential L U) (cap : U ≤ 2 * H)
   have le : U ≤ H^2 := by
     rw [sq]
     exact cap.trans (Arithmetic.mul_le_mul_right hH)
-  refine ⟨b, hp, lb.trans ?_⟩
+  use b
+  refine ⟨hp, lb.trans ?_⟩
   rw [pow_mul]
   exact pow_le_pow_left₀ (Arithmetic.zero_le _) le p
 
@@ -826,7 +841,8 @@ lemma common_iff_agree (hq : Exponential k Q) (j l : V) {i : V} (hi : i < w) :
     obtain ⟨rfl, e'⟩ := (graph_eq (slot_lt hq _ _) (slot_lt hq _ _)).mp h
     exact e'
   · intro h
-    refine ⟨i, hi, ?_⟩
+    use i
+    refine ⟨hi, ?_⟩
     exact congrArg (fun y ↦ i*Q+y) h
 
 omit [V↓[lang] ⊧* scheme] in
@@ -842,7 +858,8 @@ lemma list_iff_design (hq : Exponential k Q) :
     exact graph_design (f := f) (fun _ _ _ _ ↦ slot_lt hq _ _) ok
   · intro good j hj l hl
     obtain ⟨u, hu, count⟩ := good.small j hj l hl
-    exact ⟨u, hu, Sums.congr count (fun _ hi ↦
+    use u
+    exact ⟨hu, Sums.congr count (fun _ hi ↦
       congrArg truthBit (propext (common_iff_agree hq j l hi)))⟩
 
 end ListFormula
@@ -1100,7 +1117,8 @@ lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
   let P := fun i ↦ cubicRow B j i = cubicRow B l i
   have df : level.DefinablePred P := by unfold P; definability
   obtain ⟨u, cnt, _⟩ := count_exists (P := P) room short
-  refine ⟨u, lt_of_not_ge ?_, cnt⟩
+  use u
+  refine ⟨lt_of_not_ge ?_, cnt⟩
   intro big
   obtain ⟨_, _, _, _, h, k, v, _, er, es, et, ev⟩ := four_hits room hm short cnt big
   exact hl.ne' (cubic_row_unique h k v er es et ev)
@@ -1124,7 +1142,8 @@ lemma cubic_radix (hu : Exponential L U) (low : H ≤ U) (cap : U ≤ 2 * H)
     simpa only [Nat.cast_ofNat] using div_mul_le L 4)
   have large := hu.monotone_le (power_scale hv.succ 4) (by
     simpa only [Nat.cast_ofNat, mul_comm] using (lt_mul_div L zero_lt_four).le)
-  refine ⟨v, hv.range_pos, small.trans cap, ?_⟩
+  use v
+  refine ⟨hv.range_pos, small.trans cap, ?_⟩
   rw [mul_pow]
   exact nle.trans (times_le (by simpa using
     (pow_le_pow_right₀ hc (by decide : 1 ≤ 4))) (low.trans large))

@@ -25,39 +25,39 @@ lemma count_bit_bound {P : V → Prop} {u : V} (h : CountOf n P u) : u ≤ n := 
 
 omit [V↓[lang] ⊧* scheme] in
 lemma fix_middle (A : V → V → V → Prop) [level.DefinableRel₃ A] (n : V) :
-    level.DefinableRel (fun t u => A t n u) := by
+    level.DefinableRel (fun t u ↦ A t n u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 lemma count_family (room : CountRoom X d) (short : n ≤ (log X) ^ d)
     (P : V → V → Prop) [level.DefinableRel P] :
-    level.DefinableRel (fun t u => CountOf n (P t) u) := by
+    level.DefinableRel (fun t u ↦ CountOf n (P t) u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := (flag_defined P).1
-  have := (flag_defined P).2
-  let G := fun t i v => v = flag P t i
+  have := (flag_defined P).bound
+  have := (flag_defined P).graph
+  let G := fun t i v ↦ v = flag P t i
   have dg : level.DefinableRel₃ G := by unfold G; definability
-  let A := fun t i y => PolySum (G t) d 0 X i y
+  let A := fun t i y ↦ PolySum (G t) d 0 X i y
   have uniform : level.DefinableRel₃ A := family_formula (F := G) d 0 X
   have graph := fix_middle A n
   have eq (t : V) : level.DefinableRel (G t) := by
-    change level.DefinableRel (fun i v => G t i v)
+    change level.DefinableRel (fun i v ↦ G t i v)
     definability
   have same (t u : V) : PolySum (G t) d 0 X n u ↔ CountOf n (P t) u := by
-    have dt : level.DefinablePred (fun i => P t i) := by definability
+    have dt : level.DefinablePred (fun i ↦ P t i) := by definability
     obtain ⟨env, φ, hφ, e⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 2),
-        ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ G t = fun i v => φ.Eval ![i, v] e := by
+        ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ G t = fun i v ↦ φ.Eval ![i, v] e := by
       rcases eq t with ⟨θ, hθ⟩
       have : Inhabited V := Classical.inhabited_of_nonempty'
       exact ⟨θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
         by funext i v; simp [Semiformula.eval_rewriteMap, hθ.df.iff]⟩
     rw [e]
-    apply counted_iff (P := fun i => P t i) hφ env _ room short
+    apply counted_iff (P := fun i ↦ P t i) hφ env _ room short
     intro i v
-    change (fun i v => φ.Eval ![i, v] env) i v ↔ _
+    change (fun i v ↦ φ.Eval ![i, v] env) i v ↔ _
     rw [← e]
     rfl
-  exact graph.of_iff (fun _ => (same _ _).symm)
+  exact graph.of_iff (fun _ ↦ (same _ _).symm)
 
 end CountFamily
 
@@ -71,7 +71,7 @@ def Wins (N D : V) (E J : V → V → Prop) (t : V) : Prop :=
 omit [V↓[lang] ⊧* scheme] in
 lemma wins_graph (L R : V → V → Prop) [level.DefinableRel L]
     [level.DefinableRel R] (N D : V) :
-    level.DefinablePred (fun t => ∃ u ≤ N, ∃ v ≤ N,
+    level.DefinablePred (fun t ↦ ∃ u ≤ N, ∃ v ≤ N,
       L t u ∧ R t v ∧ D * v + N ≤ D * u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
@@ -80,18 +80,18 @@ lemma wins_formula (room : CountRoom X d) (short : N ≤ (log X) ^ d) (D : V)
     (E J : V → V → Prop) [level.DefinableRel E] [level.DefinableRel J] :
     level.DefinablePred (Wins N D E J) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let L := fun t u => CountOf N (E t) u
-  let R := fun t v => CountOf N (J t) v
+  let L := fun t u ↦ CountOf N (E t) u
+  let R := fun t v ↦ CountOf N (J t) v
   have dl : level.DefinableRel L := count_family room short E
   have dr : level.DefinableRel R := count_family room short J
   apply (wins_graph L R N D).of_iff
   intro t
-  exact ⟨fun ⟨u, v, l, r, h⟩ => ⟨u, count_bit_bound l, v, count_bit_bound r, l, r, h⟩,
-    fun ⟨u, _, v, _, l, r, h⟩ => ⟨u, v, l, r, h⟩⟩
+  exact ⟨fun ⟨u, v, l, r, h⟩ ↦ ⟨u, count_bit_bound l, v, count_bit_bound r, l, r, h⟩,
+    fun ⟨u, _, v, _, l, r, h⟩ ↦ ⟨u, v, l, r, h⟩⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma unpack_four (A : V → Prop) [level.DefinablePred A] :
-    level.DefinableRel₄ (fun x y z u => A ⟪⟪x, y⟫, ⟪z, u⟫⟫) := by
+    level.DefinableRel₄ (fun x y z u ↦ A ⟪⟪x, y⟫, ⟪z, u⟫⟫) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
@@ -113,7 +113,7 @@ instance packed_event_defined (G H : V → V → Prop)
 lemma score_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (G H : V → V → Prop) [level.DefinableRel G] [level.DefinableRel H]
         (w m P K n D : V) :
-    level.DefinableRel₄ (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) := by
+    level.DefinableRel₄ (fun j y q a ↦ F.Score (G j) (H j) w m P K n D y q a) := by
   let A := Wins (testSize p) D (F.PackedEvent G H w m P K n) (F.PackedEvent H G w m P K n)
   have da : level.DefinablePred A := wins_formula room short D _ _
   apply (unpack_four A).of_iff
@@ -150,7 +150,7 @@ lemma check_anchor_formula (w m P K n : V) (S : V → V → V → V → Prop)
   definability
 
 def Candidate (G H : V → V → Prop) (w m P K n D : V) (j h y a : V) : Prop :=
-  F.CheckAnchor w m P K n (fun l => F.Score (G l) (H l) w m P K n D) j h y a
+  F.CheckAnchor w m P K n (fun l ↦ F.Score (G l) (H l) w m P K n D) j h y a
 
 def OutputOne (w K n a : V) : Prop := F.Evaluates w K n a 0 1
 
@@ -164,7 +164,7 @@ lemma candidate_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^
         (w m P K n D : V) :
     level.DefinableRel₄ (F.Candidate G H w m P K n D) := by
   have s := F.score_formula room short G H w m P K n D
-  exact F.check_anchor_formula w m P K n (fun j y q a => F.Score (G j) (H j) w m P K n D y q a)
+  exact F.check_anchor_formula w m P K n (fun j y q a ↦ F.Score (G j) (H j) w m P K n D y q a)
 
 variable {j y q z u a : V} {G H : V → V → Prop}
 
@@ -187,7 +187,7 @@ lemma candidate_correct (hp : Exponential w p) (hP : Exponential (w * m) P)
     have same := ((F.anchor_permutation hp hP F.closed.size one_ne_zero y).backward z hz).unique
       ⟨hq', anchor'⟩ ⟨hq, anchor⟩
     subst q'
-    exact of_not_not fun ne => good ⟨b, hb, ne, pass', u, hu, value, eb⟩
+    exact of_not_not fun ne ↦ good ⟨b, hb, ne, pass', u, hu, value, eb⟩
   · rintro rfl
     exact ⟨ha, pack_lt hz hu, value, q, hq, anchor, pass⟩
 
@@ -235,7 +235,7 @@ lemma failure_formula (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d
     level.DefinableRel₃ (F.Failure f G H w m P K n D) := by
   have s := F.score_formula room short G H w m P K n D
   exact F.failed_test_defined (F.Restriction f w m P K n)
-    (fun j y q a => F.Score (G j) (H j) w m P K n D y q a) w m P K n
+    (fun j y q a ↦ F.Score (G j) (H j) w m P K n D y q a) w m P K n
 
 lemma curve_zero (hp : Exponential w p) (m y a b : V) : F.OnCurve w m y 0 a b y := by
   intro i _
@@ -254,8 +254,8 @@ lemma restriction_at_zero {f : V → V} {y q a : V} (hp : Exponential w p)
   have eq := (F.curve_value hp hP F.pow.pos y (q % P) (q / P)).unique ⟨hx, point⟩
     ⟨hy, F.curve_zero hp m y _ _⟩
   subst x
-  exact ⟨fun h => (F.evaluate_unique hp hK le_rfl F.pow.pos a).unique
-    ⟨hf, value⟩ ⟨F.closed.size, h⟩, fun h => by rw [h] at value; exact value⟩
+  exact ⟨fun h ↦ (F.evaluate_unique hp hK le_rfl F.pow.pos a).unique
+    ⟨hf, value⟩ ⟨F.closed.size, h⟩, fun h ↦ by rw [h] at value; exact value⟩
 
 end WordField
 
@@ -269,14 +269,14 @@ lemma WordField.character_correlation (F : WordField p)
     (hp : Exponential w p) (hK : Exponential (w * (n + 1)) K)
     (room : CountRoom X d) (short : p ≤ (log X) ^ d) (hn : n ≤ (log X) ^ d)
     (ha : a < K) (hb : b < K) (ne : a ≠ b) :
-    ∃ r ≤ n, CountOf (p - 1) (fun t => F.Common w K (n + 1) a b (1 + t)) r ∧
+    ∃ r ≤ n, CountOf (p - 1) (fun t ↦ F.Common w K (n + 1) a b (1 + t)) r ∧
       ∃ u, DoubleSum (p - 1) p
-        (fun t v => truthBit (F.SameChar w K (n + 1) a b (1 + t) v)) u ∧
+        (fun t v ↦ truthBit (F.SameChar w K (n + 1) a b (1 + t) v)) u ∧
         2 * u = (p - 1) * p + p * r := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dP : level.DefinablePred (fun t => F.Common w K (n + 1) a b t) := by definability
+  have dP : level.DefinablePred (fun t ↦ F.Common w K (n + 1) a b t) := by definability
   obtain ⟨k, hk, count⟩ := F.polynomial_agreement hp hK room short hn ha hb ne
-  obtain ⟨r, hr, tail⟩ := count_tail (P := fun t => F.Common w K (n + 1) a b t)
+  obtain ⟨r, hr, tail⟩ := count_tail (P := fun t ↦ F.Common w K (n + 1) a b t)
     room short F.closed.size.le count
   have outer := (sum_constant (p - 1) (p / 2)).add (Sums.scale tail (p / 2))
   refine ⟨r, hr.trans hk, tail, _, ⟨_, ?_, outer⟩, ?_⟩
@@ -290,7 +290,7 @@ lemma WordField.character_correlation (F : WordField p)
 lemma DecoderScale.correlation (S : DecoderScale X C d s w p K) (F : WordField p)
     (ha : a < K) (hb : b < K) (ne : a ≠ b) :
     ∃ u, DoubleSum (p - 1) p
-        (fun t v => truthBit (F.SameChar w K (curveDegree s + 1) a b (1 + t) v)) u ∧
+        (fun t v ↦ truthBit (F.SameChar w K (curveDegree s + 1) a b (1 + t) v)) u ∧
         2 * u ≤ (p - 1) * p + p * curveDegree s := by
   obtain ⟨r, hr, _, u, su, eq⟩ :=
     F.character_correlation S.alphabet S.power S.room S.field_short S.degree_short ha hb ne
@@ -318,14 +318,14 @@ def FailureRate (loc f : V → V) (G H : V → V → Prop) (X w m P K n D b j : 
 omit [V↓[lang] ⊧* scheme] in
 lemma locate_test (T : V → V → V → V → Prop) (loc : V → V)
     [level.DefinableRel₄ T] [Bounded₁ loc] [level.DefinableFunction₁ loc] :
-    level.DefinableRel₄ (fun j h i a => T j h (loc i) a) := by
+    level.DefinableRel₄ (fun j h i a ↦ T j h (loc i) a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 omit [V↓[lang] ⊧* scheme] in
 lemma locate_failure (T : V → V → V → Prop) (loc : V → V) (j : V)
     [level.DefinableRel₃ T] [Bounded₁ loc] [level.DefinableFunction₁ loc] :
-    level.DefinableRel (fun i z => T j (loc i) z) := by
+    level.DefinableRel (fun i z ↦ T j (loc i) z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
@@ -338,13 +338,13 @@ lemma curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
     (sample : P * P ≤ (log X) ^ d) (key : P * P * p ≤ X) (small : K ≤ X)
     (interp : F.Interpolates loc f Y w m P K n b)
     (rate : F.FailureRate loc f G H X w m P K n D b j) :
-    Pointwise (fun l h i a => F.Candidate G H w m P K n D l h (loc i) a)
+    Pointwise (fun l h i a ↦ F.Candidate G H w m P K n D l h (loc i) a)
       (F.OutputOne w K n) Y X b j d := by
   obtain ⟨rangeF, rangeL, bits, restrict⟩ := interp
   have pos := mul_pos hP.range_pos hP.range_pos
   have := F.failure_formula room short f G H w m P K n D
-  refine ⟨P * P, pos, sample, fun z => z + P * P * f (z % P),
-    fun i z => F.Failure f G H w m P K n D j (loc i) z, ?_,
+  refine ⟨P * P, pos, sample, fun z ↦ z + P * P * f (z % P),
+    fun i z ↦ F.Failure f G H w m P K n D j (loc i) z, ?_,
     locate_failure _ loc j, rate, ?_⟩
   · intro z hz
     exact (pack_lt hz (rangeF _ (mod_lt z hP.range_pos))).trans_le key
@@ -356,7 +356,7 @@ lemma curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
     obtain ⟨q, ⟨hq, anchor⟩, _⟩ :=
       (F.anchor_permutation hp hP F.closed.size one_ne_zero y).backward z hz
     obtain ⟨a, ha, e⟩ := restrict _ li q hq
-    have ok := not_or.mp (fun h => good ⟨q, hq, anchor, a, ha, e, h⟩)
+    have ok := not_or.mp (fun h ↦ good ⟨q, hq, anchor, a, ha, e, h⟩)
     obtain ⟨x, hx, point, value⟩ := e 1 F.closed.size
     have same := (F.curve_value hp hP F.closed.size y (q % P) (q / P)).unique ⟨hx, point⟩
       ⟨mod_lt z hP.range_pos, anchor.1⟩
@@ -364,8 +364,8 @@ lemma curve_recovery {loc f : V → V} {Y G H : V → V → Prop}
     have iff := F.candidate_correct (G := G) (H := H) (j := j) (D := D)
       hp hP hq hz anchor (rangeF _ (mod_lt z hP.range_pos))
       ha value (of_not_not ok.1) ok.2
-    exact ⟨a, ha.trans_le small, (iff a).mpr rfl, fun u _ => (iff u).mp,
-      fun v hv => (F.restriction_at_zero hp hP hK (rangeL _ li) (rangeF _ (rangeL _ li)) e).trans
+    exact ⟨a, ha.trans_le small, (iff a).mpr rfl, fun u _ ↦ (iff u).mp,
+      fun v hv ↦ (F.restriction_at_zero hp hP hK (rangeL _ li) (rangeF _ (rangeL _ li)) e).trans
         (bits i hi l hl v hv)⟩
 
 end WordField
@@ -432,11 +432,11 @@ lemma DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
   let T := F.Candidate G H w 32 (p ^ 32) K (curveDegree s + 1) (4 * (log X) ^ d)
   have dT : level.DefinableRel₄ T := F.candidate_formula S.room
       S.test_short G H _ _ _ _ _ _
-  refine ⟨decoderCount d, fun j h i a => T j h (loc i) a, F.OutputOne w K (curveDegree s + 1),
+  refine ⟨decoderCount d, fun j h i a ↦ T j h (loc i) a, F.OutputOne w K (curveDegree s + 1),
     Nat.le_add_right _ _, S.room, WordField.locate_test T loc, inferInstance, ?_⟩
   intro B hB Y dY table
   obtain ⟨f, bf, df, interp⟩ := grid B hB Y dY table
-  refine ⟨F.Encoded f (p ^ 32), inferInstance, ?_⟩
+  use F.Encoded f (p ^ 32), inferInstance
   intro j _ adv
   exact F.curve_recovery S.alphabet hP S.power S.room S.test_short sample key S.small interp
     (error f Y bf df interp G H dG dH j adv)
@@ -542,7 +542,7 @@ lemma eval_add (ht : t < p) (ha : F.Evaluates w K (h + 1) a t x)
   obtain ⟨u, _, hu, rfl⟩ := ha
   obtain ⟨v, _, hv, rfl⟩ := hb
   obtain ⟨z, lz, hz⟩ := F.horner_exists R.hp R.hk le_rfl ht c
-  refine ⟨z, lz, hz, ?_⟩
+  use z, lz, hz
   suffices ∀ i ≤ h + 1, slot w p z i = fieldAdd p (slot w p u i) (slot w p v i) from
     this _ le_rfl
   intro i
@@ -565,7 +565,7 @@ lemma eval_scale (ht : t < p) (hc : c < p) (ha : F.Evaluates w K (h + 1) a t x)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨u, _, hu, rfl⟩ := ha
   obtain ⟨v, lv, hv⟩ := F.horner_exists R.hp R.hk le_rfl ht b
-  refine ⟨v, lv, hv, ?_⟩
+  use v, lv, hv
   suffices ∀ i ≤ h + 1, slot w p v i = F.mul c (slot w p u i) from this _ le_rfl
   intro i
   induction i using Relativized.succ_induction
@@ -601,12 +601,12 @@ lemma eval_constant (ht : t < p) (init : ∀ i < h, slot w p a i = 0)
   have partialEq (i : V) : i ≤ h → slot w p z i = 0 := by
     induction i using Relativized.succ_induction
     · definability
-    case zero => exact fun _ => hz.1
+    case zero => exact fun _ ↦ hz.1
     case succ i ih =>
       intro hi
       have l := succ_le_iff_lt.mp hi
       rw [hz.2 i (lt_succ_iff_le.mpr l.le), init i l, ih l.le, F.mul_zero ht, F.add_zero F.pow.pos]
-  refine ⟨z, lz, hz, ?_⟩
+  use z, lz, hz
   rw [hz.2 h (lt_add_one _), partialEq h le_rfl, F.mul_zero ht,
     F.add_zero (slot_lt R.hp _ _), last]
 
@@ -626,7 +626,7 @@ lemma eval_shift (ht : t < p) (ha : F.Evaluates w K (h + 1) a t x)
       intro hi
       have l := succ_le_iff_lt.mp hi
       rw [hv.2 i (lt_succ_iff_le.mpr l.le), hu.2 _ (lt_succ_iff_le.mpr hi), step i l, ih l.le]
-  refine ⟨v, lv, hv, ?_⟩
+  use v, lv, hv
   rw [hv.2 h (lt_add_one _), partialEq h le_rfl, last,
     F.zero_add (F.closed.mul_lt _ ht _ (slot_lt R.hp _ _))]
 
@@ -649,49 +649,49 @@ namespace PolyRep
 lemma congr (r : PolyRep F w K h d f) (eq : ∀ t < p, f t = g t) :
     PolyRep F w K h d g := by
   obtain ⟨a, la, deg, val⟩ := r
-  exact ⟨a, la, deg, fun t ht => by rw [← eq t ht]; exact val t ht⟩
+  exact ⟨a, la, deg, fun t ht ↦ by rw [← eq t ht]; exact val t ht⟩
 
 lemma weaken (r : PolyRep F w K h d f) (le : d ≤ n) : PolyRep F w K h n f := by
   obtain ⟨a, la, deg, val⟩ := r
-  exact ⟨a, la, fun i hi l => deg i hi (lt_of_le_of_lt (add_le_add_right le _) l), val⟩
+  exact ⟨a, la, fun i hi l ↦ deg i hi (lt_of_le_of_lt (add_le_add_right le _) l), val⟩
 
 lemma constant (R : PolySpace p w K h) (F : WordField p) (d : V) (hc : c < p) :
-    PolyRep F w K h d (fun _ => c) := by
+    PolyRep F w K h d (fun _ ↦ c) := by
   obtain ⟨a, la, last, keep⟩ := slot_replace R.hp R.hk (lt_add_one h) hc 0
   have init (i : V) (hi : i < h) : slot w p a i = 0 :=
     (keep i hi).trans (le_antisymm (slot_le _ _ _ _) (Arithmetic.zero_le _))
-  exact ⟨a, la, fun i hi _ => init i hi, fun _ ht => R.eval_constant F ht init last⟩
+  exact ⟨a, la, fun i hi _ ↦ init i hi, fun _ ht ↦ R.eval_constant F ht init last⟩
 
 lemma add (r : PolyRep F w K h d f) (s : PolyRep F w K h d g)
-    (R : PolySpace p w K h) : PolyRep F w K h d (fun t => fieldAdd p (f t) (g t)) := by
+    (R : PolySpace p w K h) : PolyRep F w K h d (fun t ↦ fieldAdd p (f t) (g t)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨a, _, da, va⟩ := r
   obtain ⟨b, _, db, vb⟩ := s
-  let G := fun i z => z = fieldAdd p (slot w p a i) (slot w p b i)
+  let G := fun i z ↦ z = fieldAdd p (slot w p a i) (slot w p b i)
   have dg : level.DefinableRel G := by unfold G; definability
-  obtain ⟨z, lz, e⟩ := slot_pack (F := G) R.hp R.hk (fun i _ =>
+  obtain ⟨z, lz, e⟩ := slot_pack (F := G) R.hp R.hk (fun i _ ↦
     ⟨_, F.closed.add_lt _ (slot_lt R.hp a i) _ (slot_lt R.hp b i), rfl⟩)
-  refine ⟨z, lz, ?_, fun t ht => R.eval_add F ht (va t ht) (vb t ht) e⟩
+  refine ⟨z, lz, ?_, fun t ht ↦ R.eval_add F ht (va t ht) (vb t ht) e⟩
   intro i hi l
   exact (e i (lt_succ_iff_le.mpr hi.le)).trans
     (by rw [da i hi l, db i hi l, F.add_zero F.pow.pos])
 
 lemma scale (r : PolyRep F w K h d f) (R : PolySpace p w K h) (hc : c < p) :
-    PolyRep F w K h d (fun t => F.mul c (f t)) := by
+    PolyRep F w K h d (fun t ↦ F.mul c (f t)) := by
   obtain ⟨a, _, da, va⟩ := r
   obtain ⟨z, ⟨lz, e⟩, _⟩ := F.scale_forward R.hp R.hk hc a
-  refine ⟨z, lz, ?_, fun t ht => R.eval_scale F ht hc (va t ht) (fun i hi => (e i hi).symm)⟩
+  refine ⟨z, lz, ?_, fun t ht ↦ R.eval_scale F ht hc (va t ht) (fun i hi ↦ (e i hi).symm)⟩
   intro i hi l
   rw [← e i (lt_succ_iff_le.mpr hi.le), da i hi l, F.mul_zero hc]
 
 lemma shift (r : PolyRep F w K h d f) (R : PolySpace p w K h) (lt : d < h) :
-    PolyRep F w K h (d + 1) (fun t => F.mul t (f t)) := by
+    PolyRep F w K h (d + 1) (fun t ↦ F.mul t (f t)) := by
   obtain ⟨a, _, da, va⟩ := r
   obtain ⟨u, _, eq⟩ := quotient_pack R.hp R.hk (show h ≤ h + 1 from le_self_add) a
   obtain ⟨z, lz, last, keep⟩ := slot_replace R.hp R.hk (lt_add_one h) F.pow.pos u
   have top := da 0 (lt_of_le_of_lt (Arithmetic.zero_le _) lt) (by rwa [zero_add])
   have step (i : V) (hi : i < h) := (keep i hi).trans (eq i hi)
-  refine ⟨z, lz, ?_, fun t ht => R.eval_shift F ht (va t ht) top step last⟩
+  refine ⟨z, lz, ?_, fun t ht ↦ R.eval_shift F ht (va t ht) top step last⟩
   intro i hi l
   have b : i + 1 + d < h := by rwa [add_assoc, add_comm (1 : V) d]
   exact (step i hi).trans (da _ (lt_of_le_of_lt le_self_add b) b)
@@ -722,7 +722,7 @@ lemma WordField.factor_step (F : WordField p) (ha : a < p) (ht : t < p)
 
 lemma PolyRep.curve (r : PolyRep F w K h d f) (R : PolySpace p w K h)
     (hd : d + 2 ≤ h) (hy : y < p) (ha : a < p) (hb : b < p) :
-    PolyRep F w K h (d + 2) (fun t => F.mul (F.curve y t a b) (f t)) := by
+    PolyRep F w K h (d + 2) (fun t ↦ F.mul (F.curve y t a b) (f t)) := by
   have lim : d + 1 + 1 ≤ h := by rwa [add_assoc, one_add_one_eq_two]
   have lt := succ_le_iff_lt.mp lim
   have le : d ≤ d + 1 := le_self_add
@@ -740,7 +740,7 @@ lemma PolyRep.curve (r : PolyRep F w K h d f) (R : PolySpace p w K h)
 
 lemma PolyRep.factor (r : PolyRep F w K h d f) (R : PolySpace p w K h)
     (hd : d + 2 ≤ h) (hy : y < p) (ha : a < p) (hb : b < p) (hc : c < p) :
-    PolyRep F w K h (d + 2) (fun t => F.mul (fieldAdd p (F.curve y t a b) c) (f t)) := by
+    PolyRep F w K h (d + 2) (fun t ↦ F.mul (fieldAdd p (F.curve y t a b) c) (f t)) := by
   apply ((r.curve R hd hy ha hb).add ((r.scale R hc).weaken le_self_add) R).congr
   intro t ht
   exact congrArg Subtype.val (F.algebra.add_mul ⟨_, F.curve_lt hy ht ha hb⟩
@@ -758,11 +758,11 @@ lemma choose_table {D : V → V → V → Prop} [level.DefinableRel₃ D]
     ∃ U : V → V → V, Bounded₂ U ∧ level.DefinableFunction₂ U ∧
       ∀ t i, U t i < p ∧ D t i (U t i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let U := fun t i => Classical.choose! (ex t i)
+  let U := fun t i ↦ Classical.choose! (ex t i)
   have spec (t i : V) : U t i < p ∧ D t i (U t i) := Classical.choose!_spec (ex t i)
-  have g : level.DefinableRel₃ (fun y t i => y < p ∧ D t i y) := by definability
-  exact ⟨U, ⟨&p, fun v => by simpa using (spec (v 0) (v 1)).1.le⟩,
-    g.of_iff (fun _ => Classical.choose!_eq_iff_right _), spec⟩
+  have g : level.DefinableRel₃ (fun y t i ↦ y < p ∧ D t i y) := by definability
+  exact ⟨U, ⟨&p, fun v ↦ by simpa using (spec (v 0) (v 1)).1.le⟩,
+    g.of_iff (fun _ ↦ Classical.choose!_eq_iff_right _), spec⟩
 
 structure BlockValues (p n : V) (init : V → V) (step : V → V → V → V)
     (U : V → V → V) : Prop where
@@ -779,27 +779,27 @@ lemma uniform_block (hp : Exponential w p) (hK : Exponential (w * n) K)
     (start : ∀ t, init t < p) (closed : ∀ t, ∀ i < n, ∀ x < p, step t i x < p) :
     ∃ U, BlockValues p n init step U := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let R := fun t i x y => (i < n ∧ y = step t i x) ∨ (¬i < n ∧ y = 0)
+  let R := fun t i x y ↦ (i < n ∧ y = step t i x) ∨ (¬i < n ∧ y = 0)
   have dr (t : V) : level.DefinableRel₃ (R t) := by unfold R; definability
   have tr (t : V) : Transition (R t) p := by
     intro i x hx
     by_cases h : i < n
-    · exact ⟨_, ⟨closed t i h x hx, Or.inl ⟨h, rfl⟩⟩, fun _ e =>
-        (e.2.resolve_right (fun k => k.1 h)).2⟩
-    · exact ⟨0, ⟨hp.range_pos, Or.inr ⟨h, rfl⟩⟩, fun _ e => (e.2.resolve_left (fun k => h k.1)).2⟩
-  let I := fun t i y => Block (R t) w p K 0 i (init t) y
+    · exact ⟨_, ⟨closed t i h x hx, Or.inl ⟨h, rfl⟩⟩, fun _ e ↦
+        (e.2.resolve_right (fun k ↦ k.1 h)).2⟩
+    · exact ⟨0, ⟨hp.range_pos, Or.inr ⟨h, rfl⟩⟩, fun _ e ↦ (e.2.resolve_left (fun k ↦ h k.1)).2⟩
+  let I := fun t i y ↦ Block (R t) w p K 0 i (init t) y
   have di : level.DefinableRel₃ I := by unfold I Block BlockRun R; definability
   have it (t : V) := one_block (tr t) hp hK
-  let D := fun t i y => (i ≤ n ∧ I t i y) ∨ (¬ i ≤ n ∧ y = 0)
+  let D := fun t i y ↦ (i ≤ n ∧ I t i y) ∨ (¬ i ≤ n ∧ y = 0)
   have dd : level.DefinableRel₃ D := by unfold D; definability
   have ex (t i : V) : ∃! y, y < p ∧ D t i y := by
     by_cases hi : i ≤ n
     · simpa only [D, hi, true_and, not_true_eq_false, false_and, or_false] using
         (show ∃! y, y < p ∧ I t i y from (it t).total 0 i hi _ (start t))
-    · exact ⟨0, ⟨hp.range_pos, Or.inr ⟨hi, rfl⟩⟩, fun _ e => (e.2.resolve_left (fun k => hi k.1)).2⟩
+    · exact ⟨0, ⟨hp.range_pos, Or.inr ⟨hi, rfl⟩⟩, fun _ e ↦ (e.2.resolve_left (fun k ↦ hi k.1)).2⟩
   obtain ⟨U, bu, du, spec⟩ := choose_table ex
-  have ok (t i : V) (hi : i ≤ n) : I t i (U t i) := ((spec t i).2.resolve_right (fun k => k.1 hi)).2
-  refine ⟨U, bu, du, fun t i => (spec t i).1, ?_, ?_⟩
+  have ok (t i : V) (hi : i ≤ n) : I t i (U t i) := ((spec t i).2.resolve_right (fun k ↦ k.1 hi)).2
+  refine ⟨U, bu, du, fun t i ↦ (spec t i).1, ?_, ?_⟩
   · intro t
     exact ((it t).total 0 0 (Arithmetic.zero_le _) _ (start t)).unique
       ⟨(spec t 0).1, ok _ _ (Arithmetic.zero_le _)⟩ ⟨start t, (it t).zero 0 _ (start t)⟩
@@ -821,11 +821,11 @@ noncomputable def omitDigit (s j i : V) := if i = j then s - 1 else i
 omit [V↓[lang] ⊧* scheme] in
 lemma omit_defined (s : V) : Graph₂ (omitDigit s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have g : level.DefinableRel₃ (fun y j i => (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
+  have g : level.DefinableRel₃ (fun y j i ↦ (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
       definability
-  have b : Graph₂ (fun (_ i : V) => s + i) := by definability
-  obtain ⟨B, hB⟩ := b.1
-  refine ⟨⟨B, fun v => le_trans ?_ (hB v)⟩, g.of_iff ?_⟩
+  have b : Graph₂ (fun (_ i : V) ↦ s + i) := by definability
+  obtain ⟨B, hB⟩ := b.bound
+  refine ⟨⟨B, fun v ↦ le_trans ?_ (hB v)⟩, g.of_iff ?_⟩
   · change omitDigit s (v 0) (v 1) ≤ s + v 1
     unfold omitDigit
     split
@@ -834,9 +834,9 @@ lemma omit_defined (s : V) : Graph₂ (omitDigit s) := by
   · intro v
     by_cases h : v 2 = v 1 <;> simp [h, omitDigit]
 
-instance omit_bounded (s : V) : Bounded₂ (omitDigit s) := (omit_defined s).1
+instance omit_bounded (s : V) : Bounded₂ (omitDigit s) := (omit_defined s).bound
 instance omit_formula (s : V) : level.DefinableFunction₂ (omitDigit s) :=
-    (omit_defined s).2
+    (omit_defined s).graph
 
 variable {s i j l : V}
 
@@ -879,8 +879,8 @@ lemma lag_lt (F : WordField p) (j : V) (hl : l < p) (hx : x < p) (hu : u < p) :
 
 lemma lag_keep (F : WordField p) (hj : j < p) (hl : l < p) (ne : l ≠ j) (hu : u < p) :
     lagStep F j l j u = u := by
-  have pos : fieldAdd p j l ≠ 0 := fun e => F.algebra.add_ne_zero (a := ⟨j, hj⟩) (b := ⟨l, hl⟩)
-    (fun z => ne (congrArg Subtype.val z.symm)) (Subtype.ext e)
+  have pos : fieldAdd p j l ≠ 0 := fun e ↦ F.algebra.add_ne_zero (a := ⟨j, hj⟩) (b := ⟨l, hl⟩)
+    (fun z ↦ ne (congrArg Subtype.val z.symm)) (Subtype.ext e)
   have lt := F.closed.add_lt _ hj _ hl
   rw [lagStep, ← F.associate (F.inv_lt _) lt hu, F.times_comm (F.inv_lt _) lt,
     F.mul_inv lt pos, F.one_mul hu]
@@ -895,7 +895,7 @@ lemma lag_zero (F : WordField p) (j : V) (hl : l < p) (hx : x < p) :
 
 lemma PolyRep.lagrange {f : V → V} (r : PolyRep F w K h d f) (R : PolySpace p w K h)
     (hd : d + 2 ≤ h) (hy : y < p) (ha : a < p) (hb : b < p) (hl : l < p) (j : V) :
-    PolyRep F w K h (d + 2) (fun t => lagStep F j l (F.curve y t a b) (f t)) :=
+    PolyRep F w K h (d + 2) (fun t ↦ lagStep F j l (F.curve y t a b) (f t)) :=
   (r.factor R hd hy ha hb hl).scale R (F.inv_lt _)
 
 structure GridRoom (p w K h s : V) : Prop extends PolySpace p w K h where
@@ -929,21 +929,21 @@ lemma lagrange_run (R : GridRoom p w K h s) (F : WordField p)
     (k : V) [Bounded₂ g] [level.DefinableFunction₂ g] (hg : ∀ r x, g r x < p) :
     ∃ U, LagrangeRun F w s k g U := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let init := fun t => g (π₁ t) (π₂ t)
-  let step := fun t i u => lagStep F ((π₁ t) % s)
+  let init := fun t ↦ g (π₁ t) (π₂ t)
+  let step := fun t i u ↦ lagStep F ((π₁ t) % s)
     (omitDigit s ((π₁ t) % s) i) (slot w p (π₂ t) k) u
   have di : Graph₁ init := by unfold init; definability
   have ds : Graph₃ step := by unfold step lagStep; definability
-  have := di.1
-  have := di.2
-  have := ds.1
-  have := ds.2
+  have := di.bound
+  have := di.graph
+  have := ds.bound
+  have := ds.graph
   obtain ⟨B, hB⟩ := R.block (sub_le_self s 1)
   have closed (t : V) (i : V) (hi : i < s - 1) (u : V) (hu : u < p) : step t i u < p :=
     lag_lt F _ ((omitted_lt R.positive hi _).1.trans R.below) (slot_lt R.hp _ _) hu
-  obtain ⟨U, run⟩ := uniform_block R.hp hB init step (fun t => hg _ _) closed
-  exact ⟨U, run.bound, run.formula, run.small, fun r x => by simpa [init] using run.start ⟪r, x⟫,
-    fun r x i hi => by simpa [step] using run.next ⟪r, x⟫ i hi⟩
+  obtain ⟨U, run⟩ := uniform_block R.hp hB init step (fun t ↦ hg _ _) closed
+  exact ⟨U, run.bound, run.formula, run.small, fun r x ↦ by simpa [init] using run.start ⟪r, x⟫,
+    fun r x i hi ↦ by simpa [step] using run.next ⟪r, x⟫ i hi⟩
 
 namespace LagrangeRun
 
@@ -959,7 +959,7 @@ lemma at_digit (hit : slot w p x k = r % s) :
   intro i
   induction i using Relativized.succ_induction
   · definability
-  case zero => exact fun _ => rfl
+  case zero => exact fun _ ↦ rfl
   case succ i ih =>
     intro hi
     have lt := succ_le_iff_lt.mp hi
@@ -977,7 +977,7 @@ lemma off_digit (hx : slot w p x k < s) (miss : slot w p x k ≠ r % s) :
   intro i
   induction i using Relativized.succ_induction
   · definability
-  case zero => exact fun _ lt => (lt.not_ge (Arithmetic.zero_le j)).elim
+  case zero => exact fun _ lt ↦ (lt.not_ge (Arithmetic.zero_le j)).elim
   case succ i ih =>
     intro hi ji
     have lt := succ_le_iff_lt.mp hi
@@ -1004,12 +1004,12 @@ lemma LagrangeRun.degree (run : LagrangeRun F w s k g U)
     (R : GridRoom p w K h s) (cap : d + 2 * (s - 1) ≤ h)
     (hy : y < p) (ha : a < p) (hb : b < p)
     (curve : ∀ t < p, slot w p (path t) k = F.curve y t a b)
-    (base : PolyRep F w K h d (fun t => g r (path t))) :
-    PolyRep F w K h (d + 2 * (s - 1)) (fun t => U ⟪r, path t⟫ (s - 1)) := by
+    (base : PolyRep F w K h d (fun t ↦ g r (path t))) :
+    PolyRep F w K h (d + 2 * (s - 1)) (fun t ↦ U ⟪r, path t⟫ (s - 1)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := run.bound
   have := run.formula
-  suffices ∀ i ≤ s - 1, PolyRep F w K h (d + 2 * i) (fun t => U ⟪r, path t⟫ i) from this _ le_rfl
+  suffices ∀ i ≤ s - 1, PolyRep F w K h (d + 2 * i) (fun t ↦ U ⟪r, path t⟫ i) from this _ le_rfl
   intro i
   induction i using Relativized.succ_induction
   · unfold PolyRep
@@ -1017,7 +1017,7 @@ lemma LagrangeRun.degree (run : LagrangeRun F w s k g U)
   case zero =>
     intro _
     rw [mul_zero, add_zero]
-    exact base.congr (fun t _ => (run.start r (path t)).symm)
+    exact base.congr (fun t _ ↦ (run.start r (path t)).symm)
   case succ i ih =>
     intro hi
     have lt := succ_le_iff_lt.mp hi
@@ -1049,20 +1049,20 @@ lemma lagrange_sum (R : GridRoom p w K h s) (run : LagrangeRun F w s k g U) :
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := run.bound
   have := run.formula
-  let init := fun _ : V => (0 : V)
-  let step := fun t i u => fieldAdd p u (U ⟪π₁ t * s + i, π₂ t⟫ (s - 1))
+  let init := fun _ : V ↦ (0 : V)
+  let step := fun t i u ↦ fieldAdd p u (U ⟪π₁ t * s + i, π₂ t⟫ (s - 1))
   have di : Graph₁ init := by unfold init; definability
   have ds : Graph₃ step := by unfold step; definability
-  have := di.1
-  have := di.2
-  have := ds.1
-  have := ds.2
+  have := di.bound
+  have := di.graph
+  have := ds.bound
+  have := ds.graph
   obtain ⟨B, hB⟩ := R.block le_rfl
   have closed (t : V) (i : V) (_ : i < s) (u : V) (hu : u < p) : step t i u < p :=
     F.closed.add_lt _ hu _ (run.small _ _)
-  obtain ⟨S, sum⟩ := uniform_block R.hp hB init step (fun _ => F.pow.pos) closed
-  exact ⟨S, sum.bound, sum.formula, sum.small, fun j x => sum.start ⟪j, x⟫,
-    fun j x i hi => by simpa [step] using sum.next ⟪j, x⟫ i hi⟩
+  obtain ⟨S, sum⟩ := uniform_block R.hp hB init step (fun _ ↦ F.pow.pos) closed
+  exact ⟨S, sum.bound, sum.formula, sum.small, fun j x ↦ sum.start ⟪j, x⟫,
+    fun j x i hi ↦ by simpa [step] using sum.next ⟪j, x⟫ i hi⟩
 
 namespace LagrangeSum
 
@@ -1070,12 +1070,12 @@ variable (sum : LagrangeSum F s U S) (R : GridRoom p w K h s)
 include sum R
 
 lemma degree {path : V → V} [Bounded₁ path] [level.DefinableFunction₁ path]
-    (terms : ∀ i < s, PolyRep F w K h d (fun t => U ⟪j * s + i, path t⟫ (s - 1))) :
-    PolyRep F w K h d (fun t => S ⟪j, path t⟫ s) := by
+    (terms : ∀ i < s, PolyRep F w K h d (fun t ↦ U ⟪j * s + i, path t⟫ (s - 1))) :
+    PolyRep F w K h d (fun t ↦ S ⟪j, path t⟫ s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := sum.bound
   have := sum.formula
-  suffices ∀ i ≤ s, PolyRep F w K h d (fun t => S ⟪j, path t⟫ i) from this _ le_rfl
+  suffices ∀ i ≤ s, PolyRep F w K h d (fun t ↦ S ⟪j, path t⟫ i) from this _ le_rfl
   intro i
   induction i using Relativized.succ_induction
   · unfold PolyRep
@@ -1083,11 +1083,11 @@ lemma degree {path : V → V} [Bounded₁ path] [level.DefinableFunction₁ path
   case zero =>
     intro _
     exact (PolyRep.constant R.toPolySpace F d F.pow.pos).congr
-      (fun t _ => (sum.start _ _).symm)
+      (fun t _ ↦ (sum.start _ _).symm)
   case succ i ih =>
     intro hi
     have lt := succ_le_iff_lt.mp hi
-    exact ((ih lt.le).add (terms i lt) R.toPolySpace).congr (fun t _ => (sum.next _ _ _ lt).symm)
+    exact ((ih lt.le).add (terms i lt) R.toPolySpace).congr (fun t _ ↦ (sum.next _ _ _ lt).symm)
 
 lemma at_grid (run : LagrangeRun F w s k g U) (hx : slot w p x k < s) (j : V) :
     S ⟪j, x⟫ s = g (j * s + slot w p x k) x := by
@@ -1100,7 +1100,7 @@ lemma at_grid (run : LagrangeRun F w s k g U) (hx : slot w p x k < s) (j : V) :
       (i ≤ l → S ⟪j, x⟫ i = 0) ∧ (l < i → S ⟪j, x⟫ i = v) := by
     induction i using Relativized.succ_induction
     · definability
-    case zero => exact fun _ => ⟨fun _ => sum.start _ _, fun h =>
+    case zero => exact fun _ ↦ ⟨fun _ ↦ sum.start _ _, fun h ↦
         (h.not_ge (Arithmetic.zero_le _)).elim⟩
     case succ i ih =>
       intro hi
@@ -1111,10 +1111,10 @@ lemma at_grid (run : LagrangeRun F w s k g U) (hx : slot w p x k < s) (j : V) :
       · subst i
         rw [run.at_digit R (show slot w p x k = (j * s + l) % s from eq.symm), (ih lt.le).1 le_rfl,
           F.zero_add (show g (j * s + l) x < p by rw [← run.start]; exact run.small _ _)]
-        exact ⟨fun h => ((lt_add_one _).not_ge h).elim, fun _ => rfl⟩
+        exact ⟨fun h ↦ ((lt_add_one _).not_ge h).elim, fun _ ↦ rfl⟩
       · rw [run.off_digit R hx (by rwa [eq]), F.add_zero (sum.small _ _)]
-        exact ⟨fun h => (ih lt.le).1 (le_trans le_self_add h),
-          fun h => (ih lt.le).2 (lt_of_le_of_ne (lt_succ_iff_le.mp h) e)⟩
+        exact ⟨fun h ↦ (ih lt.le).1 (le_trans le_self_add h),
+          fun h ↦ (ih lt.le).2 (lt_of_le_of_ne (lt_succ_iff_le.mp h) e)⟩
   exact (inv s le_rfl).2 hx
 
 end LagrangeSum
@@ -1139,20 +1139,20 @@ lemma grid_location_defined (s p : V) (k : ℕ) :
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   induction k with
   | zero =>
-    change Graph₁ (fun _ : V => (0 : V))
+    change Graph₁ (fun _ : V ↦ (0 : V))
     definability
   | succ k ih =>
-    have := ih.1
-    have := ih.2
+    have := ih.bound
+    have := ih.graph
     let B := s ^ k
     let D := p ^ k
-    change Graph₁ (fun i => gridLocation s p k (i % B) + D * (i / B))
+    change Graph₁ (fun i ↦ gridLocation s p k (i % B) + D * (i / B))
     definability
 
 instance grid_location_bounded (s p : V) (k : ℕ) : Bounded₁ (gridLocation s p k) :=
-  (grid_location_defined s p k).1
+  (grid_location_defined s p k).bound
 instance grid_location_formula (s p : V) (k : ℕ) :
-    level.DefinableFunction₁ (gridLocation s p k) := (grid_location_defined s p k).2
+    level.DefinableFunction₁ (gridLocation s p k) := (grid_location_defined s p k).graph
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma grid_stable {k : ℕ} (matchx : MatchesGrid w p s k i x)
@@ -1163,7 +1163,7 @@ lemma grid_stable {k : ℕ} (matchx : MatchesGrid w p s k i x)
   | succ k ih =>
     rw [MatchesGrid] at matchx ⊢
     rw [Nat.cast_succ] at same
-    exact ⟨ih matchx.1 (fun j hj => same j (lt_succ_iff_le.mpr hj.le)),
+    exact ⟨ih matchx.1 (fun j hj ↦ same j (lt_succ_iff_le.mpr hj.le)),
       (same _ (lt_add_one _)).trans matchx.2⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
@@ -1201,7 +1201,7 @@ structure Tensor (F : WordField p) (w K h s m : V) (msg : V → V) (k : ℕ)
   grid : ∀ j i x, i < s ^ k → MatchesGrid w p s k i x → g j x = msg (j * s ^ k + i)
   degree : ∀ (path : V → V), Bounded₁ path → level.DefinableFunction₁ path →
     ∀ y a b, (∀ t < p, F.OnCurve w m y t a b (path t)) →
-    ∀ j, PolyRep F w K h (tensorDegree s k) (fun t => g j (path t))
+    ∀ j, PolyRep F w K h (tensorDegree s k) (fun t ↦ g j (path t))
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma tensor_degree_succ (s : V) (k : ℕ) :
@@ -1225,9 +1225,9 @@ lemma tensor_step {msg : V → V} {k : ℕ} (R : GridRoom p w K h s)
   obtain ⟨S, sum⟩ := lagrange_sum R run
   have := sum.bound
   have := sum.formula
-  let G := fun j x => S ⟪j, x⟫ s
+  let G := fun j x ↦ S ⟪j, x⟫ s
   have dg : Graph₂ G := by unfold G; definability
-  refine ⟨G, dg.1, dg.2, fun j x => sum.small _ _, ?_, ?_⟩
+  refine ⟨G, dg.bound, dg.graph, fun j x ↦ sum.small _ _, ?_, ?_⟩
   · intro j i x hi e
     rw [MatchesGrid] at e
     have digit := grid_digit_lt hi
@@ -1240,7 +1240,7 @@ lemma tensor_step {msg : V → V} {k : ℕ} (R : GridRoom p w K h s)
     apply sum.degree (j := j) R
     intro i _
     exact run.degree R cap (slot_lt R.hp y _) (slot_lt R.hp a _) (slot_lt R.hp b _)
-      (fun t ht => (curve t ht _ km).symm) (T.degree path bp dp y a b curve _)
+      (fun t ht ↦ (curve t ht _ km).symm) (T.degree path bp dp y a b curve _)
 
 end TensorStep
 
@@ -1259,8 +1259,8 @@ lemma tensor_exists (R : GridRoom p w K h s) (F : WordField p)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   induction k with
   | zero =>
-    have dg : Graph₂ (fun i (_ : V) => msg i) := by definability
-    refine ⟨_, dg.1, dg.2, fun j _ => small j, ?_, ?_⟩
+    have dg : Graph₂ (fun i (_ : V) ↦ msg i) := by definability
+    refine ⟨_, dg.bound, dg.graph, fun j _ ↦ small j, ?_, ?_⟩
     · intro j i _ hi _
       rw [pow_zero] at hi
       rw [pow_zero, mul_one]
@@ -1280,25 +1280,25 @@ lemma curve_path (F : WordField p) (hp : Exponential w p) (hP : Exponential (w *
     (y a b : V) : ∃ path : V → V, Bounded₁ path ∧ level.DefinableFunction₁ path ∧
       (∀ t, path t < P) ∧ ∀ t < p, F.OnCurve w m y t a b (path t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let D := fun t (_ : V) z => (t < p ∧ F.OnCurve w m y t a b z) ∨ (¬ t < p ∧ z = 0)
+  let D := fun t (_ : V) z ↦ (t < p ∧ F.OnCurve w m y t a b z) ∨ (¬ t < p ∧ z = 0)
   have dd : level.DefinableRel₃ D := by unfold D; definability
   have ex (t i : V) : ∃! z, z < P ∧ D t i z := by
     by_cases h : t < p
     · simpa only [D, h, true_and, not_true_eq_false, false_and, or_false] using
         F.curve_value hp hP h y a b
     · exact ⟨0, ⟨hP.range_pos, Or.inr ⟨h, rfl⟩⟩,
-        fun _ e => (e.2.resolve_left (fun k => h k.1)).2⟩
+        fun _ e ↦ (e.2.resolve_left (fun k ↦ h k.1)).2⟩
   obtain ⟨U, bu, du, spec⟩ := choose_table ex
-  have d : Graph₁ (fun t => U t 0) := by definability
-  exact ⟨_, d.1, d.2, fun t => (spec t 0).1, fun t ht =>
-    ((spec t 0).2.resolve_right (fun k => k.1 ht)).2⟩
+  have d : Graph₁ (fun t ↦ U t 0) := by definability
+  exact ⟨_, d.bound, d.graph, fun t ↦ (spec t 0).1, fun t ht ↦
+    ((spec t 0).2.resolve_right (fun k ↦ k.1 ht)).2⟩
 
 lemma Tensor.restriction {k : ℕ} (T : Tensor F w K h s m msg k g)
     (hp : Exponential w p) (hP : Exponential (w * m) P) (y q : V) :
     ∃ a < K, F.Restriction (g 0) w m P K (h + 1) y q a := by
   obtain ⟨path, bp, dp, range, curve⟩ := curve_path F hp hP y (q % P) (q / P)
   obtain ⟨a, la, _, val⟩ := T.degree path bp dp y (q % P) (q / P) curve 0
-  exact ⟨a, la, fun t ht => ⟨_, range t, curve t ht, val t ht⟩⟩
+  exact ⟨a, la, fun t ht ↦ ⟨_, range t, curve t ht, val t ht⟩⟩
 
 end TensorInterpolation
 
@@ -1320,7 +1320,7 @@ lemma grid_message (F : WordField p) [level.DefinableRel Y]
     ∃ msg : V → V, Bounded₁ msg ∧ level.DefinableFunction₁ msg ∧ (∀ i, msg i < p) ∧
       ∀ i ≤ b, ∀ l < b, ∀ y, Y y i → (msg (i * b + l) = 1 ↔ digit l y = 1) := by
   have d := bit_defined (MsgAt Y b B)
-  refine ⟨fun i => (truthBit (MsgAt Y b B i) : V), d.1, d.2, ?_, ?_⟩
+  refine ⟨fun i ↦ (truthBit (MsgAt Y b B i) : V), d.bound, d.graph, ?_, ?_⟩
   · intro i
     by_cases h : MsgAt Y b B i
     · simpa [truthBit, h] using F.closed.size
@@ -1331,7 +1331,7 @@ lemma grid_message (F : WordField p) [level.DefinableRel Y]
     subst z
     have ok : MsgAt Y b B (i * b + l) ↔ digit l y = 1 := by
       rw [MsgAt, div_mul_add _ _ hl, mod_mul_add_of_lt _ _ hl]
-      exact ⟨fun ⟨_, v, _, hv, h⟩ => by rwa [un v hv] at h, fun h => ⟨hi, y, hz, hy, h⟩⟩
+      exact ⟨fun ⟨_, v, _, hv, h⟩ ↦ by rwa [un v hv] at h, fun h ↦ ⟨hi, y, hz, hy, h⟩⟩
     by_cases h : digit l y = 1 <;> simp [truthBit, ok, h]
 
 end GridMessage
@@ -1343,7 +1343,7 @@ variable {p X s w K : V} {C d : ℕ}
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma DecoderScale.grid_room (S : DecoderScale X C d s w p K) :
     GridRoom p w K (curveDegree s) s := by
-  refine ⟨⟨S.alphabet, S.power⟩, zero_lt_one.trans S.grid.1, S.grid_small, ?_⟩
+  use ⟨S.alphabet, S.power⟩, zero_lt_one.trans S.grid.1, S.grid_small
   have large : (1 : V) ≤ 64 := by simp
   have le : s - 1 ≤ curveDegree s := le_mul_of_one_le_left (Arithmetic.zero_le _) large
   exact (sub_add_self_of_le S.grid.1.le).symm.le.trans (add_le_add_left le 1)
@@ -1352,7 +1352,7 @@ omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma tensor_degree_full (s : V) : tensorDegree s 32 = curveDegree s := by
   have e : (32 : V) * 2 = 64 := by
     simpa only [Nat.cast_mul, Nat.cast_ofNat] using
-      congrArg (fun x : ℕ => (x : V)) (by decide : 32 * 2 = 64)
+      congrArg (fun x : ℕ ↦ (x : V)) (by decide : 32 * 2 = 64)
   rw [tensorDegree, Nat.cast_ofNat, ← mul_assoc, e, curveDegree]
 
 lemma DecoderScale.interpolation (S : DecoderScale X C d s w p K) (F : WordField p) :
@@ -1364,13 +1364,13 @@ lemma DecoderScale.interpolation (S : DecoderScale X C d s w p K) (F : WordField
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := T.bound
   have := T.formula
-  have dg : Graph₁ (fun x => g 0 x) := by definability
+  have dg : Graph₁ (fun x ↦ g 0 x) := by definability
   have hP : Exponential (w * 32) (p ^ 32) := by
     simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
   have loc {i : V} (hi : i < s ^ 32) := grid_location S.alphabet S.grid_room.positive
       S.grid_small 32 hi
-  refine ⟨g 0, dg.1, dg.2, fun x _ => T.small 0 x, fun _ hi => (loc (hi.trans S.capacity)).1,
-    ?_, fun _ _ q _ => T.restriction S.alphabet hP _ q⟩
+  refine ⟨g 0, dg.bound, dg.graph, fun x _ ↦ T.small 0 x, fun _ hi ↦ (loc (hi.trans S.capacity)).1,
+    ?_, fun _ _ q _ ↦ T.restriction S.alphabet hP _ q⟩
   intro i hi l hl y hy
   let b := messageLength X C
   have li : i * b + l < (b + 1) * b := by

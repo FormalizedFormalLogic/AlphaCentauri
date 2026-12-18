@@ -140,10 +140,13 @@ lemma Supports.union (hp : Supports R k Q A m P) (hf : Supports R k Q A n F)
     (le : m + n ≤ L) : Supports R k Q A (m + n) (fun v ↦ P v ∨ F v) := by
   obtain ⟨P', sp, lp, cp⟩ := hp
   obtain ⟨F', sf, lf, cf⟩ := hf
-  refine ⟨_, sp.union sf hq ha le, ?_, fun x h ↦ h.imp (cp x) (cf x)⟩
-  intro x h
-  exact h.elim (fun a ↦ mono (fun _ ↦ Or.inl) _ (lp _ a))
-    (fun a ↦ mono (fun _ ↦ Or.inr) _ (lf _ a))
+  use fun v ↦ P' v ∨ F' v, sp.union sf hq ha le
+  constructor
+  · intro x h
+    exact h.elim (fun a ↦ mono (fun _ ↦ Or.inl) _ (lp _ a))
+      (fun a ↦ mono (fun _ ↦ Or.inr) _ (lf _ a))
+  · intro x h
+    exact h.imp (cp x) (cf x)
 
 lemma Supports.append (hp : Supports R k Q A m P)
     (mono : PositiveRule R) (hq : Exponential k Q) (ha : Exponential (k * L) A)
@@ -151,11 +154,13 @@ lemma Supports.append (hp : Supports R k Q A m P)
     Certified R k Q A (m + 1) v := by
   obtain ⟨F', sf, lf, cf⟩ := hp
   rw [certified_iff]
-  refine ⟨_, sf.union (Stored.single hq ha (le_trans le_add_self le) hv) hq ha le,
-    ?_, fun _ ↦ Or.inr⟩
-  rintro x (h | rfl)
-  · exact mono (fun _ ↦ Or.inl) _ (lf _ h)
-  · exact mono (fun i a ↦ Or.inl (cf i a)) _ step
+  use fun x ↦ F' x ∨ v = x, sf.union (Stored.single hq ha (le_trans le_add_self le) hv) hq ha le
+  constructor
+  · rintro x (h | rfl)
+    · exact mono (fun _ ↦ Or.inl) _ (lf _ h)
+    · exact mono (fun i a ↦ Or.inl (cf i a)) _ step
+  · intro _ h
+    exact Or.inr h
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma Certified.reason (hv : Certified R k Q A n v) (mono : PositiveRule R) :
@@ -1016,7 +1021,8 @@ lemma horner_exists (hp : Exponential w p) (hK : Exponential (w * N) K)
     _ (F.closed.mul_lt _ hx _ hy), rfl⟩, fun _ e ↦ e.2⟩
   obtain ⟨v, le, hv⟩ := place_exists hK hn
   obtain ⟨z, lz, hz⟩ := block_run_exists r hp hK 0 hp.range_pos hn v le hv
-  refine ⟨z, lz.trans_le (Arithmetic.mul_le_mul_right le), ?_, ?_⟩
+  use z, lz.trans_le (Arithmetic.mul_le_mul_right le)
+  constructor
   · simpa using (slot_eq (k := w) (i := 0) (u := 1) (by simp) p z).trans (by simpa using hz.1)
   · intro i hi
     obtain ⟨u, lu, hu⟩ := place_exists hK (hi.le.trans hn)
@@ -1038,7 +1044,7 @@ lemma horner_unique {z' : V} (hz : F.Horner w n a x z) (hz' : F.Horner w n a x z
 lemma evaluate_unique (hp : Exponential w p) (hK : Exponential (w * N) K)
     (hn : n ≤ N) (hx : x < p) (a : V) : ∃! y, y < p ∧ F.Evaluates w K n a x y := by
   obtain ⟨z, lz, hz⟩ := F.horner_exists hp hK hn hx a
-  refine ⟨_, ⟨slot_lt hp z n, z, lz, hz, rfl⟩, ?_⟩
+  use slot w p z n, ⟨slot_lt hp z n, z, lz, hz, rfl⟩
   rintro _ ⟨_, z', _, hz', rfl⟩
   exact F.horner_unique hz' hz n le_rfl
 

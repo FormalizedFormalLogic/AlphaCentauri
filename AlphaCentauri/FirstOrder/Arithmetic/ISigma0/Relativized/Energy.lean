@@ -606,8 +606,7 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ g, ShiftFamily l N g := by
   have dg : 𝚺ᴿ₀.DefinableRel₃ (fun x z y ↦ FamilyImage l N z y x) := by
     unfold FamilyImage ChangePrefix ShiftControl axis across distance lane
     definability
-  use g
-  exact ⟨⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
+  exact ⟨g, ⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
     dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩,fun z y _ ↦ (spec z y _).mp rfl⟩
 
 noncomputable def moved (l : V) (g f : V → V → V) (z y : V) := f (sourceAxis l z) (g z y)
@@ -1040,8 +1039,7 @@ lemma ShiftFamily.interior_energy (h : ShiftFamily l N g) (hn : Exponential (2 *
       (fun i hi y _ ↦ cap i hi _ (flipAt_spec hn i y).1) ((interior_size hn hl).2.mul lb) space
   have left := apart_join eu (vu.compare_exact hu hn (fun _ _ ↦ rfl))
   have right := apart_join et (vt.compare_exact ht hn (fun _ _ ↦ rfl))
-  use a, s, t', u'
-  exact ⟨ha,hs,ht',hu',sa,ss,st',su',
+  exact ⟨a, s, t', u', ha,hs,ht',hu',sa,ss,st',su',
     apart_join (apart_join (apart_pad _ left) eq) (apart_pad _ (apart_reverse right))⟩
 
 end InteriorEnergy
@@ -2092,8 +2090,7 @@ lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
   obtain ⟨u,h⟩ := h P dp
-  use u
-  exact ⟨h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
+  exact ⟨u, h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
 
 lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
     ∃ D W, 0 < D ∧ 0 < W ∧ Brief D ∧ Brief W ∧ a ≤ W ∧ TestSupply n N R D W := by
@@ -2119,8 +2116,7 @@ lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
   subst k
   have rk : R ≤ K := le_of_not_gt fun t ↦
     (rx.trans_lt e).not_ge (Arithmetic.mul_le_mul_left t.le)
-  use D, (log Y) ^ d
-  exact ⟨dp,pow_pos pos _,brief_of_bound bd,
+  exact ⟨D, (log Y) ^ d, dp,pow_pos pos _,brief_of_bound bd,
     brief_of_bound (X := Y) (d := d) le_rfl,
     le.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xx) _),
     TestSupply.restrict s rk⟩

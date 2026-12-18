@@ -475,17 +475,17 @@ lemma variance_rows (hn : Exponential n N) (fam : TestSupply n N R D W)
     (dp : Graph₂ f₃) (cap : ∀ i < c', ∀ y < N, f₃ i y ≤ b)
     (tree : GridFamily f₃ c' n N b d e g₄)
     (short : Brief (8 * (e * d * b) ^ 2)) (space : 8 * (e * d * b) ^ 2 * c' ≤ R) :
-    ∃ f₄ V, GridFamily (plusVariance n (e * d) f₃ g₄) c' n N (8 * (e * d * b) ^ 2) D W f₄ ∧
-      GridFamily (minusVariance n (e * d) f₃ g₄) c' n N (8 * (e * d * b) ^ 2) D W V := by
+    ∃ f₄ v', GridFamily (plusVariance n (e * d) f₃ g₄) c' n N (8 * (e * d * b) ^ 2) D W f₄ ∧
+      GridFamily (minusVariance n (e * d) f₃ g₄) c' n N (8 * (e * d * b) ^ 2) D W v' := by
   obtain ⟨f₂,g₂⟩ := variance_graphs dp tree.1 n (e * d)
   have bd (i : V) (hi : i < c') (y : V) (hy : y < N) : plusVariance n (e * d) f₃ g₄ i y ≤ 8 *
       (e * d * b) ^ 2 :=
     variance_cap (Arithmetic.mul_le_mul_left (cap i hi y hy))
       ((tree.2 i hi).2.2 _ le_rfl _ hn.range_pos)
   obtain ⟨f₄,hu⟩ := fam.grid short space f₂ bd
-  obtain ⟨V,hv⟩ := fam.grid short space g₂ (fun i hi y hy ↦
+  obtain ⟨v',hv⟩ := fam.grid short space g₂ (fun i hi y hy ↦
     (two_mul_le_add_sq _ _).trans (bd i hi y hy))
-  use f₄, V
+  exact ⟨f₄, v', hu, hv⟩
 
 noncomputable def walkLoss (l b D W o : V) :=
   varianceLoss (2 * l) (8 * b ^ 2 * D) (stepFee l b D W o)
@@ -1101,8 +1101,7 @@ lemma intersection_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   intro g₃ h₃ f₂ g₂ P₁ Q₂ Q₁ P₂ pair g₁ h₁ a c d₁ d₂ pf pg
   obtain ⟨h,f₁,x,u,v,rate,mix⟩ := go f₂ g₂ g₁ h₁
   obtain ⟨f₃,trees⟩ := mk _ (pair.event d₁ d₂)
-  use h,f₁,f₃
-  refine ⟨⟨u.graph,?_,u.upper,u.lower⟩,⟨v.graph,?_,v.upper,v.lower⟩,trees,?_⟩
+  refine ⟨h,f₁,f₃,⟨u.graph,?_,u.upper,u.lower⟩,⟨v.graph,?_,v.upper,v.lower⟩,trees,?_⟩
   · intro y hy
     rw [u.leaf y hy,a y hy,mul_assoc (e * d)]
   · intro y hy

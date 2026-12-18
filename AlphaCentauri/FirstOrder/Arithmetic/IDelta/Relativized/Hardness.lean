@@ -848,10 +848,10 @@ def predictorCode (n N j c l r : V) := ((c*n+j)*N+l)*N+r
 def EvalTable (s R : V → V → V) (A : V → Prop) (n w N M e E p y u : V) : Prop :=
   Supplied s R A n w N M e E (p%n) (p/n) y u
 
-def PredictL (s R : V → V → V) (A : V → Prop) (n w N M e E b u : V) : Prop :=
+def PredictLeft (s R : V → V → V) (A : V → Prop) (n w N M e E b u : V) : Prop :=
   EvalTable s R A n w N M e E (b/N/N) (b/N%N) u
 
-def PredictR (s R : V → V → V) (A : V → Prop) (n w N M e E b u : V) : Prop :=
+def PredictRight (s R : V → V → V) (A : V → Prop) (n w N M e E b u : V) : Prop :=
   EvalTable s R A n w N M e E (b/N/N) (b%N) u
 
 def Predictable (G H : V → V → Prop) (P : V → Prop) (C M W k : V) : Prop :=
@@ -867,11 +867,11 @@ lemma predictor_code {c : V} (hj : j < n) (hc : c < D)
     (hl : y₀ < N) (hr : y₁ < N) (s R : V → V → V) (A : V → Prop) (w M e E : V) :
     let b := predictorCode n N j c y₀ y₁
     b < predictorSize n N D ∧
-    PredictL s R A n w N M e E b = Supplied s R A n w N M e E j c y₀ ∧
-    PredictR s R A n w N M e E b = Supplied s R A n w N M e E j c y₁ := by
+    PredictLeft s R A n w N M e E b = Supplied s R A n w N M e E j c y₀ ∧
+    PredictRight s R A n w N M e E b = Supplied s R A n w N M e E j c y₁ := by
   use join_lt hr (join_lt hl (join_lt hj hc))
   constructor <;> funext u <;>
-    simp only [PredictL, PredictR, EvalTable, predictorCode, div_mul_add _ _ hr,
+    simp only [PredictLeft, PredictRight, EvalTable, predictorCode, div_mul_add _ _ hr,
       mod_mul_add_of_lt _ _ hr, div_mul_add _ _ hl, mod_mul_add_of_lt _ _ hl,
       div_mul_add _ _ hj, mod_mul_add_of_lt _ _ hj]
 
@@ -896,16 +896,16 @@ instance table_eval_defined (n w N M e E : V) :
     (l < p%n ∧ PackedLookup s R n w M e E p u l) ∨ (¬l < p%n ∧ digit l y = 1)))
   definability
 
-instance predictL_defined (n w N M e E : V) :
-    level.DefinableRel (PredictL s R A n w N M e E) := by
+instance predictLeft_defined (n w N M e E : V) :
+    level.DefinableRel (PredictLeft s R A n w N M e E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold PredictL
+  unfold PredictLeft
   definability
 
-instance predictR_defined (n w N M e E : V) :
-    level.DefinableRel (PredictR s R A n w N M e E) := by
+instance predictRight_defined (n w N M e E : V) :
+    level.DefinableRel (PredictRight s R A n w N M e E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  unfold PredictR
+  unfold PredictRight
   definability
 
 end Uniform
@@ -918,7 +918,7 @@ lemma BadSlice.predict [Bounded₂ R] [level.DefinableFunction₂ R]
     (hm : Exponential w M) (he : Exponential e E) (hd : Exponential (n * E) D)
     (rank : ∀ m < M, MaskRank w m (R m)) (l₀ : y₀ < N) (l₁ : y₁ < N)
     (h₀ : Force n j y y₀ False) (h₁ : Force n j y y₁ True) :
-    Predictable (PredictL s R A n w N M e E) (PredictR s R A n w N M e E)
+    Predictable (PredictLeft s R A n w N M e E) (PredictRight s R A n w N M e E)
       P (predictorSize n N D) M W k := by
   obtain ⟨c, hc, adv⟩ := bad.tables room short d hj ht hm he hd rank h₀ h₁
   rcases adv with pos | neg
@@ -960,7 +960,7 @@ lemma HybridTrees.estimates [Bounded₂ R] [level.DefinableFunction₂ R]
     (hm : Exponential w M) (he : Exponential e E) (hd : Exponential (n * E) D)
     (le : M ≤ S) (short : S ≤ (log X) ^ a) (scale : W ≤ X)
     (rank : ∀ m < M, MaskRank w m (R m))
-    (hard : ¬ Predictable (PredictL s R A n w N M e E) (PredictR s R A n w N M e E)
+    (hard : ¬ Predictable (PredictLeft s R A n w N M e E) (PredictRight s R A n w N M e E)
       P (predictorSize n N D) M W 2) :
     Estimates A n N S W (Roots T N) := by
   have := d.bounded
@@ -1242,7 +1242,7 @@ lemma ApproxRows.estimates [Bounded₂ R] [level.DefinableFunction₂ R]
     (short : M ≤ (log X) ^ a) (space : 2 * ((2 * W) * D) < X ^ (c + 1))
     (pd : 0 < D) (budget : t * (2 * ((2 * W) * η)) ≤ D)
     (rank : ∀ m < M, MaskRank w m (R m))
-    (hard : ¬ Predictable (PredictL s R A n w N M e E) (PredictR s R A n w N M e E)
+    (hard : ¬ Predictable (PredictLeft s R A n w N M e E) (PredictRight s R A n w N M e E)
       P (predictorSize n N B) M W 1) :
     Estimates A n N D W (Roots T N) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1280,7 +1280,7 @@ lemma second_predictor_pass (room : CountRoom X a) (big : (cutoff a c : V) ≤ l
   obtain ⟨R, _, _, rank⟩ := mask_ranks room (hm.lt.le.trans short) M
   have := d.bounded
   have := d.formula
-  refine ⟨PredictL s R A n w N M e E, PredictR s R A n w N M e E,
+  refine ⟨PredictLeft s R A n w N M e E, PredictRight s R A n w N M e E,
     inferInstance, inferInstance, ?_⟩
   intro P dp D η pd oracle
   obtain ⟨T, rows⟩ := oracle.hybrids (s := s) (P := P) (A := A) hn w M
@@ -1537,27 +1537,27 @@ section BatchPredictor
 variable {s R : V → V → V} {A : V → V → Prop} {P : V → Prop}
 variable {n w N M e E C L i W k : V}
 
-def BatchL (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
-  PredictL s R (A (b/C)) n w N M e E (b%C) u
+def BatchLeft (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
+  PredictLeft s R (A (b/C)) n w N M e E (b%C) u
 
-def BatchR (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
-  PredictR s R (A (b/C)) n w N M e E (b%C) u
+def BatchRight (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
+  PredictRight s R (A (b/C)) n w N M e E (b%C) u
 
 omit [V↓[lang] ⊧* scheme] in
 lemma row_hard (hi : i < L)
-    (hard : ¬ Predictable (BatchL s R A n w N M e E C) (BatchR s R A n w N M e E C)
+    (hard : ¬ Predictable (BatchLeft s R A n w N M e E C) (BatchRight s R A n w N M e E C)
       P (C*L) M W k) :
-    ¬ Predictable (PredictL s R (A i) n w N M e E) (PredictR s R (A i) n w N M e E)
+    ¬ Predictable (PredictLeft s R (A i) n w N M e E) (PredictRight s R (A i) n w N M e E)
       P C M W k := by
   rintro ⟨p, hp, adv⟩
   apply hard
   refine ⟨_, join_lt hp hi, ?_⟩
-  have l : BatchL s R A n w N M e E C (i*C+p) = PredictL s R (A i) n w N M e E p := by
+  have l : BatchLeft s R A n w N M e E C (i*C+p) = PredictLeft s R (A i) n w N M e E p := by
     funext u
-    rw [BatchL, div_mul_add _ _ hp, mod_mul_add_of_lt _ _ hp]
-  have r : BatchR s R A n w N M e E C (i*C+p) = PredictR s R (A i) n w N M e E p := by
+    rw [BatchLeft, div_mul_add _ _ hp, mod_mul_add_of_lt _ _ hp]
+  have r : BatchRight s R A n w N M e E C (i*C+p) = PredictRight s R (A i) n w N M e E p := by
     funext u
-    rw [BatchR, div_mul_add _ _ hp, mod_mul_add_of_lt _ _ hp]
+    rw [BatchRight, div_mul_add _ _ hp, mod_mul_add_of_lt _ _ hp]
   rwa [l, r]
 
 variable [Bounded₂ s] [level.DefinableFunction₂ s] [Bounded₂ R]
@@ -1574,15 +1574,15 @@ instance row_eval_defined (n w N M e E : V) :
     (l < p%n ∧ PackedLookup s R n w M e E p u l) ∨ (¬l < p%n ∧ digit l y = 1)))
   definability
 
-instance batchL_defined (n w N M e E C : V) :
-    level.DefinableRel (BatchL s R A n w N M e E C) := by
+instance batchLeft_defined (n w N M e E C : V) :
+    level.DefinableRel (BatchLeft s R A n w N M e E C) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change level.DefinableRel (fun b u ↦
     RowEval s R A n w N M e E (b/C) (b%C/N/N) (b%C/N%N) u)
   definability
 
-instance batchR_defined (n w N M e E C : V) :
-    level.DefinableRel (BatchR s R A n w N M e E C) := by
+instance batchRight_defined (n w N M e E C : V) :
+    level.DefinableRel (BatchRight s R A n w N M e E C) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change level.DefinableRel (fun b u ↦
     RowEval s R A n w N M e E (b/C) (b%C/N/N) (b%C%N) u)
@@ -1724,8 +1724,8 @@ lemma first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
   use S
   use h.seed.range_pos, h.short
   intro A dA
-  obtain ⟨P, dp, hard⟩ := code.source (G := BatchL s R A n w N M e E C)
-    (H := BatchR s R A n w N M e E C) bound
+  obtain ⟨P, dp, hard⟩ := code.source (G := BatchLeft s R A n w N M e E C)
+    (H := BatchRight s R A n w N M e E C) bound
   obtain ⟨T, _, _, rows⟩ := batch_trees (s := s) (P := P) (A := A) h.room h.seed h.short n N M L
   have df := batch_output_defined (T := T) power W
   refine ⟨_, df.bound, df.graph, ?_⟩

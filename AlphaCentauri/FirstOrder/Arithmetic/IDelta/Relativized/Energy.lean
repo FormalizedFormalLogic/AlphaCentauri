@@ -18,7 +18,6 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section GridFamily
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -279,7 +278,6 @@ end
 
 section OrthogonalSum
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -627,7 +625,6 @@ end
 
 section ShiftEnergy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j : V} {r T : V → V → V}
@@ -680,7 +677,6 @@ end ShiftEnergy
 
 section ControlledGrid
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -867,7 +863,6 @@ end
 
 section MovedTotal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -928,7 +923,6 @@ end MovedTotal
 
 section ShiftDiagonal
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -998,7 +992,6 @@ end ShiftDiagonal
 
 section InteriorEnergy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -1049,7 +1042,6 @@ end InteriorEnergy
 
 section VectorEnergy
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -1183,7 +1175,6 @@ end ReverseInterior
 
 section RevealFrame
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
@@ -1361,7 +1352,6 @@ end
 
 section MoveCost
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -1688,7 +1678,6 @@ end
 
 section
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
@@ -1984,7 +1973,6 @@ end GapResidual
 
 section
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 variable {R : V}
 
 variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}

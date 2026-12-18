@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.MissingMessage
 /-! # Relativized basics
 
 The language `ℒₒᵣ(R)` with one extra binary relation, and bounded induction for it.

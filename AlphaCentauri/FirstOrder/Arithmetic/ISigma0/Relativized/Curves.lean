@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Fields
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Hardness
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Fields
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Hardness
 /-! # Curves
 
 Curves over word fields for the relativized argument.

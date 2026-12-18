@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Designs
 /-! # Hardness
 
 Predictors and the hardness of description bounds for the relativized argument.

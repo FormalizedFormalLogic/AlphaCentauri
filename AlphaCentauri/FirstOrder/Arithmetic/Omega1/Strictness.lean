@@ -3,7 +3,7 @@ module
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
-public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.WeakPigeonhole
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension
 public import Foundation.FirstOrder.Arithmetic.TA.Nonstandard
 

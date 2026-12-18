@@ -1,7 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Schemata
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortIteration
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.ShortIteration
 /-! # Missing message
 
 Transcripts and the missing message over a model of `𝗜𝚺₀`.

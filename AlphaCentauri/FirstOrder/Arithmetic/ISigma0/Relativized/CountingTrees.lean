@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.ShortSum
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.ShortSum
 public import Foundation.Vorspiel.Tactic.Disj
 /-! # Relativized counting trees
 

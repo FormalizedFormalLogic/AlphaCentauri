@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.CountingTrees
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.CountingTrees
 /-! # Relativized designs
 
 Designs, schedules and cubic designs over `ℒₒᵣ(R)`.

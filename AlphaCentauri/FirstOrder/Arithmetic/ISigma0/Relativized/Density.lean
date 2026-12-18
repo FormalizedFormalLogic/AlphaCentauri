@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Projections
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Projections
 /-! # Density
 
 Density steps and the interval conclusion for relativized counting.

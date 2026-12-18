@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Comparison
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Comparison
 /-! # Energy
 
 Energy, moves and spectral gap estimates for relativized counting.

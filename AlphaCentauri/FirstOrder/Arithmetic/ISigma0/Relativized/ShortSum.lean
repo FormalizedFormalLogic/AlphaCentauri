@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMessage
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.ShortSum
 /-! # Relativized short sums
 
 Short iteration, packing and bounded sums over `ℒₒᵣ(R)`.

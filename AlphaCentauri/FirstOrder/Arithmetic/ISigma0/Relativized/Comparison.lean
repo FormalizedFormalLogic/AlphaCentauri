@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Moments
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Moments
 /-! # Comparison
 
 Fixed-point averaging, supply, comparison and reveal estimates for relativized counting.

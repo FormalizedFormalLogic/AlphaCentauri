@@ -2,7 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Bertrand
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
-public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.WeakPigeonhole
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Embedding
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Sizes
 import OpenProblem

@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.MissingMessage
 /-! # Short sums
 
 Iteration schemata, bit counts and short sums over a model of `𝗜𝚺₀`.

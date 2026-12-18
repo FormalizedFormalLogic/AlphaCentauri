@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.UnboundedPrimes
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.UnboundedPrimes
 /-! # Four squares
 
 Lagrange's four-square theorem over `𝗜𝚺₀`.

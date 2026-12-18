@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Designs
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Designs
 public import AlphaCentauri.ToMathlib.Algebra.BinaryLaws
 public import Foundation.Vorspiel.Tactic.Disj
 /-! # Fields

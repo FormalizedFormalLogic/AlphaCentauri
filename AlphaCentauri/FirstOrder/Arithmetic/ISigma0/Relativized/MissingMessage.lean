@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Basic
 /-! # Relativized missing message
 
 The update lemma and the canonical missing message over `ℒₒᵣ(R)`.

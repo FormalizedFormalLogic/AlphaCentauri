@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Walk
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Walk
 /-! # Projections
 
 Long columns, long paths and projections for relativized counting.

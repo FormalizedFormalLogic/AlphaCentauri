@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
-public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Relativized
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.WeakPigeonhole
 /-! # Infinitude of primes over `𝗜𝚺₀`
 -/
 

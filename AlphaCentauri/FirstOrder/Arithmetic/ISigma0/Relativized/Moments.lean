@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Interpolation
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Interpolation
 /-! # Moments
 
 Moment estimates for the relativized argument.

@@ -2,7 +2,7 @@ module
 
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.Density
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Relativized.Density
 /-! # Weak pigeonhole principle over `𝗜𝚺₀`
 
 The weak pigeonhole principle for definable functions and relations, proved through an expansion

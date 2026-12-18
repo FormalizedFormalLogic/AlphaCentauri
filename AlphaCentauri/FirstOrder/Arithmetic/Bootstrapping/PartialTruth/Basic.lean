@@ -33,7 +33,7 @@ open Arithmetic (numeral numeral_add_two qqNLT)
 
 lemma termVal_termSubst (hw : IsSemitermVec ℒₒᵣ n m w) (ht : IsSemiterm ℒₒᵣ n t) :
     termVal e (termSubst ℒₒᵣ w t) = termVal (termValVec e n w) t := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     rw [termSubst_bvar, termVal_bvar, nth_termValVec hw.isUTerm hz]
@@ -98,7 +98,7 @@ lemma neg_iff (hp : IsBounded p) (hp' : IsUFormula ℒₒᵣ p) :
   suffices ∀ p : V, IsBounded p → IsUFormula ℒₒᵣ p →
       ∀ e, (BoundedSatisfied e (neg ℒₒᵣ p) ↔ ¬BoundedSatisfied e p) from this p hp hp' e
   intro p hp
-  induction hp using IsBounded.induction' 𝚷 with
+  induction hp using IsBounded.induction 𝚷 with
   | definable => definability
   | verum =>
     intro _ e
@@ -214,7 +214,7 @@ lemma subst (hw : IsSemitermVec ℒₒᵣ n m w) (hp : IsSemiformula ℒₒᵣ n
     BoundedSatisfied e (Bootstrapping.subst ℒₒᵣ w p) ↔ BoundedSatisfied (termValVec e n w) p := by
   suffices SubstReads p from this n m w e hw hp
   clear hw hp
-  induction hp' using IsBounded.induction' 𝚷 with
+  induction hp' using IsBounded.induction 𝚷 with
   | definable => definability
   | verum =>
     intro n m w e _ _

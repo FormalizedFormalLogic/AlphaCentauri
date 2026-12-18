@@ -18,7 +18,7 @@ section Iteration
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
-variable {R : V → V → V → Prop} {I : V → V → V → V → Prop}
+variable {R : V → V → V → Prop} {R' : V → V → V → V → Prop}
 variable {k S K n h x j : V}
 
 section
@@ -91,29 +91,29 @@ lemma one_block (r : Transition R S) (hs : Exponential k S)
 
 end
 
-instance jump_definable [𝚺ᴿ₀.DefinableRel₄ I] (n a : V) : 𝚺ᴿ₀.DefinableRel₃ (Jump I n a) := by
+instance jump_definable [𝚺ᴿ₀.DefinableRel₄ R'] (n a : V) : 𝚺ᴿ₀.DefinableRel₃ (Jump R' n a) := by
   unfold Jump
   definability
 
-instance boundary_definable [𝚺ᴿ₀.DefinableRel₄ I] (k S K n : V) :
-    𝚺ᴿ₀.DefinableRel₄ (Boundary I k S K n) := by
+instance boundary_definable [𝚺ᴿ₀.DefinableRel₄ R'] (k S K n : V) :
+    𝚺ᴿ₀.DefinableRel₄ (Boundary R' k S K n) := by
   unfold Boundary Block BlockRun Jump
   definability
 
-instance compose_definable [𝚺ᴿ₀.DefinableRel₄ I] (k S K n : V) :
-    𝚺ᴿ₀.DefinableRel₄ (ComposeBlocks I k S K n) := by
+instance compose_definable [𝚺ᴿ₀.DefinableRel₄ R'] (k S K n : V) :
+    𝚺ᴿ₀.DefinableRel₄ (ComposeBlocks R' k S K n) := by
   unfold ComposeBlocks
   definability
 
-lemma jumps [𝚺ᴿ₀.DefinableRel₄ I] (it : Iteration R S n I)
+lemma jumps [𝚺ᴿ₀.DefinableRel₄ R'] (it : Iteration R S n R')
     (hs : Exponential k S) (hK : Exponential (k * h) K) (a : V) :
-    Iteration (Jump I n a) S h (Block (Jump I n a) k S K) :=
+    Iteration (Jump R' n a) S h (Block (Jump R' n a) k S K) :=
   one_block (fun t ↦ it.total (a + n * t) n le_rfl) hs hK
 
 /-- Composition multiplies the number of available steps by `h`. -/
-lemma compose_iteration [𝚺ᴿ₀.DefinableRel₄ I] (it : Iteration R S n I)
+lemma compose_iteration [𝚺ᴿ₀.DefinableRel₄ R'] (it : Iteration R S n R')
     (hn : 0 < n) (hs : Exponential k S) (hK : Exponential (k * h) K) :
-    Iteration R S (n * h) (ComposeBlocks I k S K n) := by
+    Iteration R S (n * h) (ComposeBlocks R' k S K n) := by
   constructor
   · intro a j hj x hx
     have hq : j / n ≤ h := by simpa [hn] using div_monotone hj n
@@ -142,7 +142,7 @@ lemma compose_iteration [𝚺ᴿ₀.DefinableRel₄ I] (it : Iteration R S n I)
       rw [hj', div_mul_add' _ _ lt, mod_mul_add' _ _ hn, mod_eq_self_of_lt lt]
       use v
     · rw [eq] at last
-      have jump : Jump I n a (0 + j / n) v z := by simpa [Jump] using last
+      have jump : Jump R' n a (0 + j / n) v z := by simpa [Jump] using last
       have out := (jumps it hs hK a).step 0 (j / n) hq x hx v hv z hz hv' jump
       have hnext : j + 1 = n * (j / n + 1) := by rw [hj', eq, mul_add, mul_one]
       unfold ComposeBlocks
@@ -218,24 +218,24 @@ lemma eval_blockFormula (δ : Semiformula ℒₒᵣ(R) ℕ 8) (v : Fin 8 → V) 
 def basicStep (φ : Semiformula ℒₒᵣ(R) ℕ 3) : Semiformula ℒₒᵣ(R) ℕ 8 :=
   “k S K h a t r s. !φ (a + t) r s”
 
-def jumpFormula (I : Semiformula ℒₒᵣ(R) ℕ 8) (d : ℕ) : Semiformula ℒₒᵣ(R) ℕ 8 :=
+def jumpFormula (ψ : Semiformula ℒₒᵣ(R) ℕ 8) (d : ℕ) : Semiformula ℒₒᵣ(R) ℕ 8 :=
   “k S K h a t r s.
-    !I k S K h (a + !(powerTerm d)ᴿ h * t)
+    !ψ k S K h (a + !(powerTerm d)ᴿ h * t)
       (!(powerTerm d)ᴿ h) r s”
 
-def joinFormula (I : Semiformula ℒₒᵣ(R) ℕ 8) (d : ℕ) : Semiformula ℒₒᵣ(R) ℕ 8 :=
+def joinFormula (ψ : Semiformula ℒₒᵣ(R) ℕ 8) (d : ℕ) : Semiformula ℒₒᵣ(R) ℕ 8 :=
   “k S K h a j x y. ∃ q <⁺ j, ∃ r <⁺ j,
     !divDef.valᴿ q j
       (!(powerTerm d)ᴿ h) ∧
     !remDef.valᴿ r j
       (!(powerTerm d)ᴿ h) ∧ ∃ v < S,
-      !(blockFormula (jumpFormula I d)) k S K h a q x v ∧
-      !I k S K h (a + !(powerTerm d)ᴿ h * q) r v y”
+      !(blockFormula (jumpFormula ψ d)) k S K h a q x v ∧
+      !ψ k S K h (a + !(powerTerm d)ᴿ h * q) r v y”
 
-lemma join_bounded {I : Semiformula ℒₒᵣ(R) ℕ 8}
-    (hi : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 I) (d : ℕ) :
-    ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (joinFormula I d) := by
-  have hj : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (jumpFormula I d) := by simp [jumpFormula, hi]
+lemma join_bounded {ψ : Semiformula ℒₒᵣ(R) ℕ 8}
+    (hi : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 ψ) (d : ℕ) :
+    ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (joinFormula ψ d) := by
+  have hj : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (jumpFormula ψ d) := by simp [jumpFormula, hi]
   simp [joinFormula, lifted_graph, hi, block_bounded hj]
 
 def iterationFormula (φ : Semiformula ℒₒᵣ(R) ℕ 3) : ℕ → Semiformula ℒₒᵣ(R) ℕ 8
@@ -271,17 +271,17 @@ lemma eval_iterationFormula (φ : Semiformula ℒₒᵣ(R) ℕ 3) (d : ℕ)
       Semiterm.val_substs, val_powerTerm, Matrix.comp_vecCons'', ih]
     rfl
 
-def iterationSpec (φ : Semiformula ℒₒᵣ(R) ℕ 3) (I : Semiformula ℒₒᵣ(R) ℕ 8) (d : ℕ) :
+def iterationSpec (φ : Semiformula ℒₒᵣ(R) ℕ 3) (ψ : Semiformula ℒₒᵣ(R) ℕ 8) (d : ℕ) :
     Formula ℒₒᵣ(R) ℕ :=
   “∀ k, ∀ S, ∀ K, ∀ h,
     0 < h → !exponentialDef.valᴿ k S →
       !exponentialDef.valᴿ (k * h) K →
     (∀ t, ∀ x < S, ∃ y < S, !φ t x y ∧ ∀ z < S, !φ t x z → z = y) →
     (∀ a, ∀ j <⁺ (!(powerTerm (d + 1))ᴿ h), ∀ x < S, ∃ y < S,
-      !I k S K h a j x y ∧ ∀ z < S, !I k S K h a j x z → z = y) ∧
-    (∀ a, ∀ x < S, !I k S K h a 0 x x) ∧
+      !ψ k S K h a j x y ∧ ∀ z < S, !ψ k S K h a j x z → z = y) ∧
+    (∀ a, ∀ x < S, !ψ k S K h a 0 x x) ∧
     (∀ a, ∀ j < (!(powerTerm (d + 1))ᴿ h), ∀ x < S, ∀ y < S, ∀ z < S,
-      !I k S K h a j x y → !φ (a + j) y z → !I k S K h a (j + 1) x z)”
+      !ψ k S K h a j x y → !φ (a + j) y z → !ψ k S K h a (j + 1) x z)”
 
 def iterationSentence (φ : Semiformula ℒₒᵣ(R) ℕ 3) (d : ℕ) : Sentence ℒₒᵣ(R) :=
   .univCl (iterationSpec φ (iterationFormula φ d) d)
@@ -316,12 +316,12 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 variable {k n K S : V}
 
 /-- A bounded relation selects one word at each location. -/
-lemma pack_words {F : V → V → Prop} [𝚺ᴿ₀.DefinableRel F]
+lemma pack_words {R : V → V → Prop} [𝚺ᴿ₀.DefinableRel R]
     (hs : Exponential k S) (hK : Exponential (k * n) K)
-    (total : ∀ i < n, ∃ y < S, F i y) :
-    ∃ c < K, ∀ i < n, ∀ u ≤ K, Exponential (k * i) u → F i (c / u % S) := by
+    (total : ∀ i < n, ∃ y < S, R i y) :
+    ∃ c < K, ∀ i < n, ∀ u ≤ K, Exponential (k * i) u → R i (c / u % S) := by
   suffices ∀ j ≤ n, ∀ w ≤ K, Exponential (k * j) w →
-      ∃ c < w, ∀ i < j, ∀ u ≤ K, Exponential (k * i) u → F i (c / u % S) from
+      ∃ c < w, ∀ i < j, ∀ u ≤ K, Exponential (k * i) u → R i (c / u % S) from
     this n le_rfl K le_rfl hK
   intro j
   induction j using succ_induction
@@ -353,18 +353,18 @@ lemma bit_comprehension {P : V → Prop} [𝚺ᴿ₀.DefinablePred P]
     (hK : Exponential n K) :
     ∃! c, c < K ∧ ∀ i < n, (digit i c = 1 ↔ P i) := by
   have hK' : Exponential (1 * n) K := by simpa using hK
-  let F : V → V → Prop := fun i y ↦ y = 1 ↔ P i
-  have hd : 𝚺ᴿ₀.DefinableRel F := by
-    unfold F
+  let R : V → V → Prop := fun i y ↦ y = 1 ↔ P i
+  have hd : 𝚺ᴿ₀.DefinableRel R := by
+    unfold R
     simp only [iff_iff_implies_and_implies]
     definability
-  have total : ∀ i < n, ∃ y < 2, F i y := by
+  have total : ∀ i < n, ∃ y < 2, R i y := by
     intro i _
     by_cases h : P i
     · use 1
-      exact ⟨one_lt_two, by simp [F, h]⟩
+      exact ⟨one_lt_two, by simp [R, h]⟩
     · use 0
-      exact ⟨by simp, by simp [F, h]⟩
+      exact ⟨by simp, by simp [R, h]⟩
   obtain ⟨c, hc, h⟩ := pack_words Exponential.exponential_one_two hK' total
   use c
   and_intros
@@ -485,23 +485,23 @@ lemma count_recurrence (s : Short k S K h d N) (hn : n < N)
 
 end
 
-variable {F : V → V → Prop} {k S K h B N j m x y : V} {d : ℕ}
+variable {R : V → V → Prop} {k S K h B N j m x y : V} {d : ℕ}
 
-instance onBit_definable [𝚺ᴿ₀.DefinableRel F] (B j : V) : 𝚺ᴿ₀.DefinablePred (OnBit F B j) := by
+instance onBit_definable [𝚺ᴿ₀.DefinableRel R] (B j : V) : 𝚺ᴿ₀.DefinablePred (OnBit R B j) := by
   unfold OnBit
   definability
 
-lemma column_total [𝚺ᴿ₀.DefinableRel F] (s : Short k S K h d N)
-    (hm : m ≤ N) (j : V) : ∃! y, Column F k S K h B d j m y :=
+lemma column_total [𝚺ᴿ₀.DefinableRel R] (s : Short k S K h d N)
+    (hm : m ≤ N) (j : V) : ∃! y, Column R k S K h B d j m y :=
   count_total s hm
 
-lemma column_next [𝚺ᴿ₀.DefinableRel F] (s : Short k S K h d N)
-    (rows : Entries F N B) (hm : m < N) (hx : x < B) (hf : F m x)
-    (hy : Column F k S K h B d j m y) :
-    Column F k S K h B d j (m + 1) (y + digit j x) := by
+lemma column_next [𝚺ᴿ₀.DefinableRel R] (s : Short k S K h d N)
+    (rows : Entries R N B) (hm : m < N) (hx : x < B) (hf : R m x)
+    (hy : Column R k S K h B d j m y) :
+    Column R k S K h B d j (m + 1) (y + digit j x) := by
   have next := count_recurrence s hm hy
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one j x) with e | e
-  · have off : ¬ OnBit F B j m := by
+  · have off : ¬ OnBit R B j m := by
       rintro ⟨v, hv, hfv, he⟩
       rw [(rows m hm).unique ⟨hv, hfv⟩ ⟨hx, hf⟩, e] at he
       exact zero_ne_one he
@@ -517,42 +517,42 @@ section Carry
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
-variable {A D : V → V → Prop} {S k K h b B j x z : V} {d : ℕ}
+variable {R R' : V → V → Prop} {S k K h b B j x z : V} {d : ℕ}
 
 section
 
-variable [𝚺ᴿ₀.DefinableRel A]
+variable [𝚺ᴿ₀.DefinableRel R]
 
-instance carryStep_definable (S : V) : 𝚺ᴿ₀.DefinableRel₃ (CarryStep A S) := by
+instance carryStep_definable (S : V) : 𝚺ᴿ₀.DefinableRel₃ (CarryStep R S) := by
   unfold CarryStep
   definability
 
-instance carry_definable (k S K h : V) (d : ℕ) : 𝚺ᴿ₀.DefinableRel (Carry A k S K h d) := by
-  have := iterGraph_definable (R := CarryStep A S) k S K h d
+instance carry_definable (k S K h : V) (d : ℕ) : 𝚺ᴿ₀.DefinableRel (Carry R k S K h d) := by
+  have := iterGraph_definable (R := CarryStep R S) k S K h d
   unfold Carry
   definability
 
-lemma carry_total (r : Width k S K h d b B) (ha : SmallColumns A S)
-    (hj : j ≤ b) : ∃! x, Carry A k S K h d j x :=
+lemma carry_total (r : Width k S K h d b B) (ha : SmallColumns R S)
+    (hj : j ≤ b) : ∃! x, Carry R k S K h d j x :=
   (short_iteration (carry_transition ha) r.positive r.states r.record d).total
     0 j (hj.trans r.steps) 0 r.states.range_pos
 
-lemma carry_zero (r : Width k S K h d b B) (ha : SmallColumns A S) : Carry A k S K h d 0 0 :=
+lemma carry_zero (r : Width k S K h d b B) (ha : SmallColumns R S) : Carry R k S K h d 0 0 :=
   ⟨r.states.range_pos,
     (short_iteration (carry_transition ha) r.positive r.states r.record d).zero
       0 0 r.states.range_pos⟩
 
-lemma carry_next (r : Width k S K h d b B) (ha : SmallColumns A S)
-    (hj : j < b) (hx : Carry A k S K h d j x) (hz : z < S) (hcol : A j z) :
-    Carry A k S K h d (j + 1) ((x + z) / 2) := by
+lemma carry_next (r : Width k S K h d b B) (ha : SmallColumns R S)
+    (hj : j < b) (hx : Carry R k S K h d j x) (hz : z < S) (hcol : R j z) :
+    Carry R k S K h d (j + 1) ((x + z) / 2) := by
   have step := (short_iteration (carry_transition ha) r.positive r.states r.record d).step
     0 j (lt_of_lt_of_le hj r.steps) 0 r.states.range_pos x hx.left _ (half_lt hx.left hz) hx.right
   rw [zero_add] at step
   exact ⟨half_lt hx.left hz, step ⟨z, hz, hcol, rfl⟩⟩
 
-lemma low_word_exists (r : Width k S K h d b B) (ha : SmallColumns A S) :
-    ∃ l < B, LowWord A (Carry A k S K h d) S b l := by
-  let P := fun j ↦ ∃ x < S, Carry A k S K h d j x ∧ ∃ z < S, A j z ∧ (x + z) % 2 = 1
+lemma low_word_exists (r : Width k S K h d b B) (ha : SmallColumns R S) :
+    ∃ l < B, LowWord R (Carry R k S K h d) S b l := by
+  let P := fun j ↦ ∃ x < S, Carry R k S K h d j x ∧ ∃ z < S, R j z ∧ (x + z) % 2 = 1
   have hd : 𝚺ᴿ₀.DefinablePred P := by
     unfold P
     definability
@@ -572,28 +572,28 @@ lemma low_word_exists (r : Width k S K h d b B) (ha : SmallColumns A S) :
   · exact e.trans (mod_two_not_one_iff.mp (fun h ↦ zero_ne_one (e.symm.trans (he.mpr h)))).symm
   · exact e.trans (he.mp e).symm
 
-lemma readout_exists (r : Width k S K h d b B) (ha : SmallColumns A S) :
-    ∃ y < B * S, Readout A k S K h d b B y := by
+lemma readout_exists (r : Width k S K h d b B) (ha : SmallColumns R S) :
+    ∃ y < B * S, Readout R k S K h d b B y := by
   obtain ⟨l, hl, low⟩ := low_word_exists r ha
   obtain ⟨x, hx⟩ := (carry_total r ha le_rfl).exists
   exact ⟨_, pack_lt hl hx.left, l, hl, low, x, hx.left, hx, rfl⟩
 
 end
 
-variable [𝚺ᴿ₀.DefinableRel A] [𝚺ᴿ₀.DefinableRel D]
+variable [𝚺ᴿ₀.DefinableRel R] [𝚺ᴿ₀.DefinableRel R']
 
-/-- Changing the column counts from `A` to `D` by adding the digits of `v`. -/
+/-- Changing the column counts from `R` to `R'` by adding the digits of `v`. -/
 lemma readout_add (r : Width k S K h d b B)
-    (ha : SmallColumns A S) (hd : SmallColumns D S)
+    (ha : SmallColumns R S) (hd : SmallColumns R' S)
     {v y y' : V} (hv : v < B)
-    (inc : ∀ j < b, ∀ z < S, A j z → z + digit j v < S ∧ D j (z + digit j v))
-    (h₁ : Readout A k S K h d b B y)
-    (h₂ : Readout D k S K h d b B y') : y' = y + v := by
+    (inc : ∀ j < b, ∀ z < S, R j z → z + digit j v < S ∧ R' j (z + digit j v))
+    (h₁ : Readout R k S K h d b B y)
+    (h₂ : Readout R' k S K h d b B y') : y' = y + v := by
   obtain ⟨l, hl, low, c, _, hc, rfl⟩ := h₁
   obtain ⟨l', hl', low', c', _, hc', rfl⟩ := h₂
   suffices ∀ j ≤ b, ∀ w ≤ B, Exponential j w →
-      ∃ x < S, Carry A k S K h d j x ∧
-        ∃ x' < S, Carry D k S K h d j x' ∧
+      ∃ x < S, Carry R k S K h d j x ∧
+        ∃ x' < S, Carry R' k S K h d j x' ∧
           l' % w + w * x' = l % w + w * x + v % w by
     obtain ⟨x, _, hx, x', _, hx', eq⟩ := this b le_rfl B le_rfl r.word
     rw [(carry_total r ha le_rfl).unique hx hc, (carry_total r hd le_rfl).unique hx' hc',
@@ -628,17 +628,17 @@ lemma readout_add (r : Width k S K h d b B)
       eq, low_next he v, mul_add]
     ac_rfl
 
-lemma readout_unique (r : Width k S K h d b B) (ha : SmallColumns A S)
-    {y y' : V} (h₁ : Readout A k S K h d b B y)
-    (h₂ : Readout A k S K h d b B y') : y = y' := by
-  have inc : ∀ j < b, ∀ z < S, A j z → z + digit j 0 < S ∧ A j (z + digit j 0) := by
+lemma readout_unique (r : Width k S K h d b B) (ha : SmallColumns R S)
+    {y y' : V} (h₁ : Readout R k S K h d b B y)
+    (h₂ : Readout R k S K h d b B y') : y = y' := by
+  have inc : ∀ j < b, ∀ z < S, R j z → z + digit j 0 < S ∧ R j (z + digit j 0) := by
     intro j _ z hz hf
     simpa [digit_zero] using And.intro hz hf
   simpa using readout_add r ha ha r.word.range_pos inc h₂ h₁
 
-lemma readout_zero (r : Width k S K h d b B) (ha : SmallColumns A S)
-    (zero : ∀ j, A j 0) : Readout A k S K h d b B 0 := by
-  have always : ∀ j ≤ b, Carry A k S K h d j 0 := by
+lemma readout_zero (r : Width k S K h d b B) (ha : SmallColumns R S)
+    (zero : ∀ j, R j 0) : Readout R k S K h d b B 0 := by
+  have always : ∀ j ≤ b, Carry R k S K h d j 0 := by
     intro j
     induction j using succ_induction
     · definability
@@ -663,11 +663,11 @@ section Sum
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
-variable {F A : V → V → Prop} {S k K h b B N m y : V} {d : ℕ}
+variable {R R' : V → V → Prop} {S k K h b B N m y : V} {d : ℕ}
 
-lemma prefix_bound [𝚺ᴿ₀.DefinableRel A] (p : PrefixSum F N B A)
-    (rows : Entries F N B) (hm : m ≤ N) (hy : A m y) : y ≤ m * B := by
-  suffices ∃ z ≤ m * B, A m z by
+lemma prefix_bound [𝚺ᴿ₀.DefinableRel R'] (p : PrefixSum R N B R')
+    (rows : Entries R N B) (hm : m ≤ N) (hy : R' m y) : y ≤ m * B := by
+  suffices ∃ z ≤ m * B, R' m z by
     obtain ⟨z, hz, h⟩ := this
     exact ((p.total m hm).unique hy h).le.trans hz
   clear hy
@@ -689,36 +689,36 @@ lemma prefix_bound [𝚺ᴿ₀.DefinableRel A] (p : PrefixSum F N B A)
       exact (add_le_add_left hz v).trans (add_le_add_right hv.le _)
     · exact p.next m lt v hv hf z hit
 
-variable [𝚺ᴿ₀.DefinableRel F]
+variable [𝚺ᴿ₀.DefinableRel R]
 
 lemma columns_small (s : Short k S K h d N) (hm : m ≤ N) :
-    SmallColumns (fun j ↦ Column F k S K h B d j m) S := by
+    SmallColumns (fun j ↦ Column R k S K h B d j m) S := by
   intro j
-  obtain ⟨z, hz, uniq⟩ := column_total (F := F) (B := B) s hm j
+  obtain ⟨z, hz, uniq⟩ := column_total (R := R) (B := B) s hm j
   use z
   exact ⟨⟨hz.left, hz⟩, fun x hx ↦ uniq x hx.right⟩
 
-instance column_at_prefix [𝚺ᴿ₀.DefinableRel₃ (Column F k S K h B d)] (m : V) :
-    𝚺ᴿ₀.DefinableRel (fun j ↦ Column F k S K h B d j m) := by
+instance column_at_prefix [𝚺ᴿ₀.DefinableRel₃ (Column R k S K h B d)] (m : V) :
+    𝚺ᴿ₀.DefinableRel (fun j ↦ Column R k S K h B d j m) := by
   definability
 
 /-- The recurrence for long entries using only small states. -/
-lemma short_sum [𝚺ᴿ₀.DefinableRel₃ (Column F k S K h B d)]
-    (s : Short k S K h d N) (r : Width k S K h d b B) (rows : Entries F N B) :
-    PrefixSum F N B (SumGraph F k S K h d b B) := by
+lemma short_sum [𝚺ᴿ₀.DefinableRel₃ (Column R k S K h B d)]
+    (s : Short k S K h d N) (r : Width k S K h d b B) (rows : Entries R N B) :
+    PrefixSum R N B (SumGraph R k S K h d b B) := by
   constructor
   · intro m hm
-    have sm := columns_small (F := F) (B := B) s hm
+    have sm := columns_small (R := R) (B := B) s hm
     obtain ⟨y, _, hy⟩ := readout_exists r sm
     use y
     exact ⟨hy, fun z hz ↦ readout_unique r sm hz hy⟩
   · exact readout_zero r (columns_small s (Arithmetic.zero_le N)) (fun _ ↦ count_zero s)
   · intro m hm x hx hf y hy
-    have sm := columns_small (F := F) (B := B) s hm.le
-    have sn := columns_small (F := F) (B := B) s (lt_iff_succ_le.mp hm)
+    have sm := columns_small (R := R) (B := B) s hm.le
+    have sn := columns_small (R := R) (B := B) s (lt_iff_succ_le.mp hm)
     obtain ⟨y', _, hy'⟩ := readout_exists r sn
-    have inc : ∀ j < b, ∀ z < S, Column F k S K h B d j m z →
-        z + digit j x < S ∧ Column F k S K h B d j (m + 1) (z + digit j x) := by
+    have inc : ∀ j < b, ∀ z < S, Column R k S K h B d j m z →
+        z + digit j x < S ∧ Column R k S K h B d j (m + 1) (z + digit j x) := by
       intro j _ z _ hz
       have step := column_next s rows hm hx hf hz
       exact ⟨step.left, step⟩
@@ -938,15 +938,15 @@ def restrictFormula (φ : Semiformula ℒₒᵣ(R) ℕ 2) (c : ℕ) : Semiformul
   “t v. v < !(powerTerm (c + 1))ᴿ &0 ∧ !(Rew.shift ▹ φ) t v”
 
 def polyFormula (φ : Semiformula ℒₒᵣ(R) ℕ 2) (a c : ℕ) : Semiformula ℒₒᵣ(R) ℕ 3 :=
-  “X m y. ∃ H <⁺ X, !logDef.valᴿ H X ∧ ∃ q <⁺ X,
-    !sqrtDef.valᴿ q H ∧
+  “X m y. ∃ g <⁺ X, !logDef.valᴿ g X ∧ ∃ q <⁺ X,
+    !sqrtDef.valᴿ q g ∧
     ∃ w <⁺ X, ∃ S <⁺ X, ∃ K <⁺ X,
-      (!exponentialDef.valᴿ H w ∧
+      (!exponentialDef.valᴿ g w ∧
         !exponentialDef.valᴿ q S ∧
         !exponentialDef.valᴿ (q * q) K) ∧
       !(expose (sumFormula (restrictFormula φ c) (rounds a)))
         X q S K q (!(powerTerm (c + 1))ᴿ (2 * w))
-          ((H + 1) * ↑(c + 1)) m y”
+          ((g + 1) * ↑(c + 1)) m y”
 
 variable {φ : Semiformula ℒₒᵣ(R) ℕ 2}
 
@@ -1004,8 +1004,8 @@ lemma poly_correct [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction]
 
 def polySpec (φ : Semiformula ℒₒᵣ(R) ℕ 2) (ψ : Semiformula ℒₒᵣ(R) ℕ 3) (a c : ℕ) :
     Formula ℒₒᵣ(R) ℕ :=
-  “∀ X, ∀ N, ∀ H, !logDef.valᴿ H X → 0 < X → ↑(cutoff a c) < H + 1 →
-    N < (!(powerTerm a)ᴿ H) + 1 →
+  “∀ X, ∀ N, ∀ g, !logDef.valᴿ g X → 0 < X → ↑(cutoff a c) < g + 1 →
+    N < (!(powerTerm a)ᴿ g) + 1 →
     (∀ t < N, ∃ v < (!(powerTerm (c + 1))ᴿ X), !φ t v ∧
       ∀ w < (!(powerTerm (c + 1))ᴿ X), !φ t w → w = v) →
     ((∀ m <⁺ N, ∃ y, !ψ X m y ∧ ∀ z, !ψ X m z → z = y) ∧

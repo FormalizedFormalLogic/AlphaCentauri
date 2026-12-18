@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.FirstOrder.Syntax
 public import Foundation.FirstOrder.LK.Interpretation
-public import Foundation.Logic.Decidability
 public import Foundation.FirstOrder.Tarski.Definability
 
 /-!
@@ -360,42 +359,6 @@ abbrev orCases (φ : Sentence L₁) [𝗘𝗤 _ ⪯ insert φ T] [𝗘𝗤 _ ⪯
         (models_of_provable hT' (π₀.interpret_theory σ hσ))
     · exact (DirectTranslation.ite_translate_iff' φ π₀.trln π₁.trln hφ' σ).mpr
         (models_of_provable hT' (π₁.interpret_theory σ hσ))
-
-/-- The sentences of `L₂` whose translation is provable in `T`. -/
-def pullback (π : T ⊳ U) : Theory L₂ := {σ | T ⊢ π σ}
-
-section pullback
-
-variable (π : T ⊳ U)
-
-instance : U ⪯ π.pullback := Entailment.WeakerThan.ofAxm! fun {σ} hσ ↦
-  Entailment.by_axm (show T ⊢ π σ from π.interpret_theory σ hσ)
-
-/-- `T` interprets its pullback by the same translation. -/
-abbrev toPullback : T ⊳ π.pullback where
-  trln := π.trln
-  interpret_theory _ hσ := hσ
-
-instance [Entailment.Consistent T] : Entailment.Consistent π.pullback := π.toPullback.consistent
-
-instance [hT : Entailment.Complete T] : Entailment.Complete π.pullback :=
-  Entailment.complete_def.mpr fun σ ↦ by
-    rcases Entailment.complete_def.mp hT (π σ) with h | h
-    · exact .inl (Entailment.by_axm h)
-    · exact .inr (Entailment.by_axm (show T ⊢ π (∼σ) by simpa using h))
-
-/-- A consistent theory interpreting an essentially incomplete theory is incomplete, provided that
-the pullback satisfies the condition on extensions. -/
-theorem incomplete_of_essentiallyIncomplete {P : Theory L₂ → Prop}
-    [Entailment.EssentiallyIncomplete U P] [Entailment.Consistent T] (hP : P π.pullback) :
-    Entailment.Incomplete T := by
-  by_contra h
-  have : Entailment.Complete T := Entailment.not_incomplete_iff_complete.mp h
-  exact Entailment.not_complete_iff_incomplete.mpr
-    (Entailment.EssentiallyIncomplete.essentially_incomplete (𝓢 := U) π.pullback inferInstance
-      inferInstance hP) inferInstance
-
-end pullback
 
 end DirectInterpretation
 

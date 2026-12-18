@@ -440,7 +440,7 @@ lemma DecoderScale.point_code (S : DecoderScale X C d s w p K) (F : WordField p)
 
 end LocalAnalysis
 
-section SectionSixCurves
+section CurveEstimates
 
 variable {X n : V} {C d : ℕ}
 
@@ -456,27 +456,27 @@ lemma CurveInputs.coding (h : CurveInputs X C d)
   obtain ⟨loc, bl, dl, grid, rate⟩ := h s w p K scale F
   exact scale.point_code F loc grid rate L q width
 
-def curveThreshold (C d : ℕ) := sixThreshold C (decoderWidth (d + 10)) d +
+def curveThreshold (C d : ℕ) := estimateThreshold C (decoderWidth (d + 10)) d +
   messageFactor C + decoderThreshold C (d + 10) + decoderThreshold C d
 
-lemma section_six_from_curves (C d : ℕ) (hc : 1 ≤ C)
+lemma exists_estimates_of_curveInputs (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n ≤ (C : V) * log X) (first : CurveInputs X C (d + 10)) (second : CurveInputs X C d) :
     ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
       D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
       ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D
           ((log X) ^ d) r := by
-  have total : (sixThreshold C (decoderWidth (d + 10)) d : V) +
+  have total : (estimateThreshold C (decoderWidth (d + 10)) d : V) +
       (messageFactor C : V) + (decoderThreshold C (d + 10) : V) + (decoderThreshold C d : V)
         ≤ log X := by simpa only [curveThreshold, Nat.cast_add] using large
   have left := le_trans le_self_add total
   have base := le_trans le_self_add left
-  exact section_six_from_pointwise C (decoderWidth (d + 10)) d hc (le_trans le_self_add base)
+  exact exists_estimates_of_hasPointCode C (decoderWidth (d + 10)) d hc (le_trans le_self_add base)
     (le_trans le_add_self base) length
     (first.coding (le_trans le_add_self left) _ _ le_rfl)
     (second.coding (le_trans le_add_self total) _ _ (by unfold decoderWidth fieldExponent; omega))
 
-end SectionSixCurves
+end CurveEstimates
 
 section FieldRules
 

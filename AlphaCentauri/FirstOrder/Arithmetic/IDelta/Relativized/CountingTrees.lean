@@ -9,23 +9,6 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-section
-variable {V : Type*} [ORingStructure V] [Oracle V] {k : ℕ}
-
-abbrev Graph₁ (f : V → V) := FunctionGraph (k := 1) (fun v => f (v 0))
-abbrev Graph₂ (f : V → V → V) := FunctionGraph (k := 2) (fun v => f (v 0) (v 1))
-abbrev Graph₃ (f : V → V → V → V) := FunctionGraph (k := 3) (fun v => f (v 0) (v 1) (v 2))
-
-lemma iff_defined {A B : (Fin k → V) → Prop}
-    (da : level.Definable A) (db : level.Definable B) :
-    level.Definable (fun v => A v ↔ B v) :=
-  ((FunctionGraph.implies da db).and (FunctionGraph.implies db da)).of_iff
-    (fun _ => iff_iff_implies_and_implies)
-
-attribute [aesop 1 (rule_sets := [Definability]) safe] iff_defined
-
-end
-
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
 
 section SumRules

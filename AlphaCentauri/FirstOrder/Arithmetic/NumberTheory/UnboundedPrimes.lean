@@ -93,8 +93,8 @@ lemma purePower_iff (hp : IsPrime p) : PurePower p u ↔ u = 1 ∨ IsPrimePower 
     · exact ⟨h.pos,h.2.2⟩
 
 lemma PurePower.dvd (hu : PurePower p u) (high : 1 < u) : p ∣ u := by
-  obtain ⟨s,l,prime,dvd⟩ := exists_prime_divisor high
-  rwa [hu.2 s l prime dvd] at dvd
+  obtain ⟨s,prime,dvd⟩ := exists_isPrime_dvd high
+  rwa [hu.2 s (le_of_dvd (zero_lt_one.trans high) dvd) prime dvd] at dvd
 
 lemma PurePower.peel (hp : IsPrime p) (hu : PurePower p u) (high : 1 < u) :
     ∃ v, u = p * v ∧ PurePower p v ∧ v < u := by
@@ -233,7 +233,8 @@ lemma prime_cross (pos : 0 < y) (low : j < log y) :
     · rw [← e,log_one] at jx
       exact ((Arithmetic.zero_le j).not_gt jx).elim
     · exact h
-  obtain ⟨r,lr,hr,dr⟩ := exists_prime_divisor hi
+  obtain ⟨r,hr,dr⟩ := exists_isPrime_dvd hi
+  have lr := le_of_dvd xp dr
   have pp := (zero_lt_one.trans hr.1).trans_le (lt_succ_iff_le.mp (bx _ lr hr dr))
   have small (z : V) (lz : z ≤ y) (dz : z ∣ y) (bz : BelowPrime p z) : log z ≤ j := by
     apply le_of_not_gt

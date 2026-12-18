@@ -65,12 +65,6 @@ lemma iteration_provable {φ : ArithmeticSemiformula ℕ 3}
   have := graph_definable hφ e
   exact short_iteration ht hh hs hK d
 
-/-- Short iteration for a bounded, time-dependent transition. -/
-lemma iteration_idelta0 {φ : ArithmeticSemiformula ℕ 3}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    𝗜𝚫₀ ⊢ iterationSentence φ d :=
-  (idelta0_iff_isigma0 _).mpr (iteration_provable hφ d)
-
 end IterationSchema
 
 section PackingSchema
@@ -115,11 +109,6 @@ lemma comprehension_provable {φ : ArithmeticSemiformula ℕ 1}
       Exponential n K → WordExists (fun i => φ.Eval ![i] e) n K)
     (fun M inst hM => @models_comprehensionSentence_iff M inst hM φ)
     (fun M inst hM => @word_exists_of_bounded M inst hM φ hφ)
-
-lemma comprehension_idelta0 {φ : ArithmeticSemiformula ℕ 1}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
-    𝗜𝚫₀ ⊢ comprehensionSentence φ :=
-  (idelta0_iff_isigma0 _).mpr (comprehension_provable hφ)
 
 end PackingSchema
 
@@ -766,11 +755,6 @@ lemma sum_provable {φ : ArithmeticSemiformula ℕ 2}
   intro V _ _
   exact (models_sumSentence_iff φ d).mpr (sum_statement hφ d)
 
-lemma sum_idelta0 {φ : ArithmeticSemiformula ℕ 2}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    𝗜𝚫₀ ⊢ sumSentence φ d :=
-  (idelta0_iff_isigma0 _).mpr (sum_provable hφ d)
-
 end SumSchema
 
 section Sizes
@@ -995,12 +979,6 @@ lemma poly_provable {φ : ArithmeticSemiformula ℕ 2}
   apply (models_polySentence_iff φ a c).mpr
   intro e X N pos big hn rows
   exact poly_correct hφ e pos big hn rows
-
-/-- Each bounded formula yields a derivation of the short-sum laws. -/
-lemma poly_sum_idelta0 {φ : ArithmeticSemiformula ℕ 2}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) (a c : ℕ) :
-    𝗜𝚫₀ ⊢ polySentence φ a c :=
-  (idelta0_iff_isigma0 _).mpr (poly_provable hφ a c)
 
 end PolySchema
 

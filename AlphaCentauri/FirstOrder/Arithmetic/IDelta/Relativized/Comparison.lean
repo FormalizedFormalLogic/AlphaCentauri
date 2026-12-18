@@ -311,7 +311,7 @@ lemma additive_counting (C d : ℕ) (hc : 1 ≤ C)
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
       D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
       ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
-  section_six_from_bounds C d hc large length (local_bounds _ _ _) (local_bounds _ _ _)
+  exists_estimates_of_localBounds C d hc large length (local_bounds _ _ _) (local_bounds _ _ _)
 
 end AdditiveCounting
 

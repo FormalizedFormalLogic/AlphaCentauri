@@ -1826,17 +1826,17 @@ variable {X n : V}
 
 def estimateFloor (C K : ℕ) := 2 + 124*(2*124+4) + C + K
 def estimateDegree (K d : ℕ) := 2+d+(d+10+2*firstScale K) + 2*K
-def sixThreshold (C K d : ℕ) :=
+def estimateThreshold (C K d : ℕ) :=
   firstThreshold K + 2^estimateFloor C K + cutoff (estimateDegree K d) 1
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
-lemma estimate_sizes (C K d : ℕ) (large : (sixThreshold C K d : V) ≤ log X) :
+lemma estimate_sizes (C K d : ℕ) (large : (estimateThreshold C K d : V) ≤ log X) :
     (firstThreshold K : V) ≤ log X ∧ CountRoom X (estimateDegree K d) ∧
     2 ≤ ceilingLog (log X) ∧ (124 : V)*(2*124+4) ≤ ceilingLog (log X) ∧
     (C : V) ≤ ceilingLog (log X) ∧ (K : V) ≤ ceilingLog (log X) := by
   have large' : (firstThreshold K : V) + ((2^estimateFloor C K : ℕ) : V) +
       (cutoff (estimateDegree K d) 1 : V) ≤ log X := by
-    simpa only [sixThreshold, Nat.cast_add] using large
+    simpa only [estimateThreshold, Nat.cast_add] using large
   have big := le_trans le_self_add large'
   have first := le_trans le_self_add big
   obtain ⟨_, room, U, hu, low, _⟩ := first_threshold K first
@@ -1850,7 +1850,7 @@ lemma estimate_sizes (C K d : ℕ) (large : (sixThreshold C K d : V) ≤ log X) 
     le_trans le_add_self left, le_trans le_add_self both, le_trans le_add_self fl'⟩
 
 lemma estimates_exist (C K d : ℕ) (hc : 1 ≤ C)
-    (large : (sixThreshold C K d : V) ≤ log X) (length : n ≤ (C : V) * log X)
+    (large : (estimateThreshold C K d : V) ≤ log X) (length : n ≤ (C : V) * log X)
     (codes : LocalCodes X C K d) :
     ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧ D ≤ (log X)^(d+10+2*firstScale K) ∧
       ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r := by
@@ -2003,8 +2003,8 @@ def HasPointCode (X : V) (C K d q : ℕ) : Prop :=
   ∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V)*ceilingLog (log X) ∧
     Exponential w M ∧ PointCode X M ((log X)^d) C q
 
-lemma section_six_from_pointwise {n : V} (C K d : ℕ) (hc : 1 ≤ C)
-    (large : (sixThreshold C K d : V) ≤ log X)
+lemma exists_estimates_of_hasPointCode {n : V} (C K d : ℕ) (hc : 1 ≤ C)
+    (large : (estimateThreshold C K d : V) ≤ log X)
     (big : (messageFactor C : V) ≤ log X) (length : n ≤ (C : V) * log X)
     (first : HasPointCode X C K (d + 10) (4 + C * 2))
     (second : HasPointCode X C K d (C * 19)) :

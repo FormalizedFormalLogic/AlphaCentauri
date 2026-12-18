@@ -338,6 +338,12 @@ lemma var (i : Fin k) : FunctionGraph (fun v : Fin k → V => v i) :=
 lemma const (c : V) : FunctionGraph (fun _ : Fin k → V => c) :=
   ⟨Bounded.const c, of_arithmetic (h := (DefinableBoundedFunction.const c).2)⟩
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
+lemma of_iff {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v = g v) :
+    FunctionGraph g := by
+  rw [← funext eq]
+  exact h
+
 lemma apply₁ {F : V → V} {f₁ : (Fin k → V) → V}
     [b : Bounded₁ F] [d : level.DefinableFunction₁ F]
     (h₁ : FunctionGraph f₁) :
@@ -437,6 +443,19 @@ attribute [aesop 8 (rule_sets := [Definability]) safe] all_lt all_le ex_lt ex_le
 attribute [aesop 9 (rule_sets := [Definability]) safe] neg implies
 
 end FunctionGraph
+
+abbrev Graph₁ (f : V → V) := FunctionGraph (k := 1) (fun v => f (v 0))
+abbrev Graph₂ (f : V → V → V) := FunctionGraph (k := 2) (fun v => f (v 0) (v 1))
+abbrev Graph₃ (f : V → V → V → V) := FunctionGraph (k := 3) (fun v => f (v 0) (v 1) (v 2))
+
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
+lemma iff_defined {A B : (Fin k → V) → Prop}
+    (da : level.Definable A) (db : level.Definable B) :
+    level.Definable (fun v => A v ↔ B v) :=
+  ((FunctionGraph.implies da db).and (FunctionGraph.implies db da)).of_iff
+    (fun _ => iff_iff_implies_and_implies)
+
+attribute [aesop 1 (rule_sets := [Definability]) safe] iff_defined
 
 end Rules
 

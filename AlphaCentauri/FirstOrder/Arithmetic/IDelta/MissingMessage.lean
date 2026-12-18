@@ -10,66 +10,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-section Target
-
-/-- There are arbitrarily large primes. -/
-def unboundedPrimes : ArithmeticSentence :=
-  “∀ x, ∃ p, x < p ∧ !isPrime.val p”
-
-/-- `𝗜𝚺₀` proves `unboundedPrimes`. -/
-def Target : Prop := 𝗜𝚺₀ ⊢ unboundedPrimes
-
-/-- Every model of `𝗜𝚺₀` has arbitrarily large primes. -/
-def AllModels : Prop :=
-  ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀], ∀ x : V, ∃ p : V, x < p ∧ IsPrime p
-
-lemma models_unboundedPrimes_iff (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] :
-    V↓[ℒₒᵣ] ⊧ unboundedPrimes ↔ ∀ x : V, ∃ p : V, x < p ∧ IsPrime p := by
-  simp [models_iff, unboundedPrimes, isPrime, IsPrime, Semiformula.eval_substs,
-    le_iff_lt_succ]
-
-lemma target_iff_allModels : Target ↔ AllModels := by
-  constructor
-  · intro h V _ hV
-    exact (models_unboundedPrimes_iff V).mp (Theory.Proof.sound h hV)
-  · intro h
-    exact Arithmetic.complete.{0} 𝗜𝚺₀ unboundedPrimes fun V _ _ =>
-      (models_unboundedPrimes_iff V).mpr (h V)
-
-end Target
-
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-
-section Divisor
-
-/-- Every `n > 1` has a prime divisor `p ≤ n`. -/
-lemma exists_prime_divisor {n : V} (hn : 1 < n) :
-    ∃ p ≤ n, IsPrime p ∧ p ∣ n := by
-  have hd : 𝚺ᴬ₀.DefinablePred (fun d : V => 1 < d ∧ d ∣ n) := by definability
-  obtain ⟨p, ⟨hp, hpn⟩, hmin⟩ := ISigma0.least_number hd (x := n) ⟨hn, dvd_refl n⟩
-  have hpprime : IsPrime p := by
-    apply And.intro hp
-    intro d hdp hdvd
-    rcases lt_or_eq_of_le hdp with hlt | heq
-    · have hsmall : d ≤ 1 := le_of_not_gt fun h => hmin d hlt ⟨h, dvd_trans hdvd hpn⟩
-      rcases le_one_iff_eq_zero_or_one.mp hsmall with hz | ho
-      · have : p = 0 := by simpa [hz] using hdvd
-        simp [this] at hp
-      · exact Or.inl ho
-    · exact Or.inr heq
-  exact ⟨p, Arithmetic.le_of_dvd (lt_trans zero_lt_one hn) hpn, hpprime, hpn⟩
-
-/-- Every `n > 1` has a prime divisor `p ≤ n`, as a sentence. -/
-def primeDivisorSentence : ArithmeticSentence :=
-  “∀ n, 1 < n → ∃ p <⁺ n, !isPrime.val p ∧ p ∣ n”
-
-lemma primeDivisor_provable : 𝗜𝚺₀ ⊢ primeDivisorSentence := by
-  apply Arithmetic.complete.{0}
-  intro V _ _
-  simpa [models_iff, primeDivisorSentence, isPrime, IsPrime, Semiformula.eval_substs,
-    le_iff_lt_succ] using (fun (n : V) (hn : 1 < n) => exists_prime_divisor hn)
-
-end Divisor
 
 section Transcript
 
@@ -293,19 +234,6 @@ section Schema
 
 open _root_.FFL.Entailment
 
-lemma idelta0_iff_isigma0 (σ : ArithmeticSentence) :
-    (𝗜𝚫₀ ⊢ σ) ↔ (𝗜𝚺₀ ⊢ σ) :=
-  Equiv.iff.mp IDeltaZero_equiv_ISigmaZero σ
-
-lemma idelta0_iff_target : (𝗜𝚫₀ ⊢ unboundedPrimes) ↔ Target :=
-  idelta0_iff_isigma0 unboundedPrimes
-
-lemma idelta0_iff_allModels : (𝗜𝚫₀ ⊢ unboundedPrimes) ↔ AllModels :=
-  idelta0_iff_target.trans target_iff_allModels
-
-lemma primeDivisor_idelta0 : 𝗜𝚫₀ ⊢ primeDivisorSentence :=
-  (idelta0_iff_isigma0 _).mpr primeDivisor_provable
-
 /-- `F` is total and single-valued within the bounds `B` and `b`. -/
 def DecoderGraph (F : V → V → V → Prop) (B b : V) : Prop :=
   ∀ c < B, ∀ i ≤ b, ∃ y < B, F y c i ∧ ∀ z < B, F z c i → z = y
@@ -422,11 +350,6 @@ lemma update_provable {φ : ArithmeticSemiformula ℕ 3}
   intro e b B hb hB hF
   have := graph_definable hφ e
   exact graph_misses hb hB hF
-
-lemma update_idelta0 {φ : ArithmeticSemiformula ℕ 3}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
-    𝗜𝚫₀ ⊢ updateSentence φ :=
-  (idelta0_iff_isigma0 _).mpr (update_provable hφ)
 
 end Schema
 
@@ -597,10 +520,6 @@ lemma message_provable (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
   intro e b B hb hB hF
   have := graph_definable hφ e
   exact message_missing hb hB hF
-
-lemma message_idelta0 (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
-    𝗜𝚫₀ ⊢ messageSentence φ :=
-  (idelta0_iff_isigma0 _).mpr (message_provable φ hφ)
 
 end MessageSchema
 

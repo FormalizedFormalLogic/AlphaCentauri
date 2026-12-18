@@ -13,13 +13,6 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 variable {k : ℕ}
 
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
-lemma _root_.FFL.FirstOrder.Arithmetic.Relativized.FunctionGraph.of_iff
-    {f g : (Fin k → V) → V} (h : FunctionGraph f) (eq : ∀ v, f v = g v) :
-    FunctionGraph g := by
-  rw [← funext eq]
-  exact h
-
 omit [V↓[lang] ⊧* scheme] in
 lemma graph_term (T : ArithmeticSemiterm V k) :
     FunctionGraph (fun v => T.val v id) :=
@@ -719,7 +712,7 @@ lemma DecoderScale.rivals (S : DecoderScale X C d s w p K) (F : WordField p)
 
 end LocalBounds
 
-section SectionSixBounds
+section LocalBoundEstimates
 
 variable {p w K X s n : V} {d C : ℕ}
 
@@ -760,15 +753,15 @@ lemma LocalBounds.curves (h : LocalBounds X C d) : CurveInputs X C d := by
   exact ⟨gridLocation s p 32, inferInstance, inferInstance, S.interpolation F,
       S.rate F miss lists _⟩
 
-lemma section_six_from_bounds (C d : ℕ) (hc : 1 ≤ C)
+lemma exists_estimates_of_localBounds (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n ≤ (C : V) * log X) (first : LocalBounds X C (d + 10)) (second : LocalBounds X C d) :
     ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
       D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
       ∀ A : V → Prop, level.DefinablePred A → ∃ r, Estimates A n N D ((log X) ^ d) r :=
-  section_six_from_curves C d hc large length first.curves second.curves
+  exists_estimates_of_curveInputs C d hc large length first.curves second.curves
 
-end SectionSixBounds
+end LocalBoundEstimates
 
 section PackSum
 

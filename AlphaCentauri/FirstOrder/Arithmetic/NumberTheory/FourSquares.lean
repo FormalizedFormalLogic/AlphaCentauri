@@ -639,7 +639,7 @@ lemma all_rep (n : V) : Rep n := by
   · rcases le_one_iff_eq_zero_or_one.mp l with rfl|rfl
     · exact rep_of_eq (a := 0) (b := 0) (c := 0) (d := 0) (by simp)
     · exact rep_of_eq (a := 1) (b := 0) (c := 0) (d := 0) (by simp)
-  obtain ⟨p,_,hp,q,rfl⟩ := exists_prime_divisor gt
+  obtain ⟨p,hp,q,rfl⟩ := exists_isPrime_dvd gt
   have pq : 0 < q := by
     apply pos_of_ne_zero
     rintro rfl

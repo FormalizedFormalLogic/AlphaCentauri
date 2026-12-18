@@ -42,8 +42,8 @@ lemma mask_ranks (h : CountRoom X a) (hw : w ≤ (log X) ^ a) (M : V) :
       ∀ m < M, MaskRank w m (R m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun m i : V => digit i m) := by definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   obtain ⟨R, b, dR, spec⟩ := uniform_sums (f := fun m i => digit i m) (m := M)
     h.pos (c := 0) (cutoff_step h.cutoff_le) hw
     (fun m _ i _ => by simpa using lt_of_le_of_lt (digit_le_one i m) h.large)
@@ -357,7 +357,7 @@ lemma graph_design {f : V → V → V} [Bounded₂ f] [level.DefinableFunction�
     Design n w (w*Q) e (graphSet Q f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (graphSet Q f) := by unfold graphSet; definability
-  refine ⟨d.1, d.2, ?_, ?_⟩
+  refine ⟨d.bound, d.graph, ?_, ?_⟩
   · intro j hj
     constructor
     · intro i hi
@@ -397,8 +397,8 @@ lemma first_design_explicit (h : CountRoom X a)
   obtain ⟨z, ⟨hz, prev, _⟩, _⟩ := first_separated (greedy_list h hb ht rows short bad space)
   let f := fun j => slot k Q (slot (k*w) B z j)
   have d : Graph₂ f := by unfold f; definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   refine ⟨z, hz, graph_design (f := f) (fun _ _ _ _ => slot_lt hq _ _) ?_⟩
   intro j hj l hl
   exact few_agreements h hm masks rank (prev j hj l hl)
@@ -837,8 +837,8 @@ lemma list_iff_design (hq : Exponential k Q) :
   · intro ok
     let f := fun j => slot k Q (slot (k*w) B z j)
     have d : Graph₂ f := by unfold f; definability
-    have := d.1
-    have := d.2
+    have := d.bound
+    have := d.graph
     exact graph_design (f := f) (fun _ _ _ _ => slot_lt hq _ _) ok
   · intro good j hj l hl
     obtain ⟨u, hu, count⟩ := good.small j hj l hl
@@ -1093,8 +1093,8 @@ lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
   have d : Graph₂ (cubicRow B) := by
     unfold cubicRow cubic quad lin
     definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   apply graph_design (fun _ hj _ hi => cubic_range pos (lt_of_lt_of_le hj cap) hi)
   intro j _ l hl
   let P := fun i => cubicRow B j i = cubicRow B l i

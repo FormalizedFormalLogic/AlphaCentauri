@@ -203,12 +203,12 @@ lemma scaled_discrepancy [Bounded₁ p] [level.DefinableFunction₁ p]
   have dp : Graph₁ (fun z => W*p z) := by definability
   have dq : Graph₁ (fun z => W*q z) := by definability
   have dr : Graph₁ (fun z => W*r z) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
-  have := dr.1
-  have := dr.2
+  have := dp.bound
+  have := dp.graph
+  have := dq.bound
+  have := dq.graph
+  have := dr.bound
+  have := dr.graph
   have h2 : 2 ≤ X := by simpa only [one_add_one_eq_two] using succ_le_iff_lt.mpr room.large
   have bound : 2*(W*S) < X^(2+1 : ℕ) := by
     have hS := short_lt room.pos room.cutoff_le short
@@ -318,8 +318,8 @@ lemma HybridTrees.failure [level.DefinablePred P] [level.DefinablePred A]
   have := design.bounded
   have := design.formula
   have ds : Graph₁ (fun i => s j i) := by definability
-  have := ds.1
-  have := ds.2
+  have := ds.bound
+  have := ds.graph
   let m := interleave ht w (s j)
   refine ⟨m, inferInstance, inferInstance, fun i _ => interleave_spec ht w i,
     fun _ hx => subcube_bijection ht hm (design.positions j hj) hx, ?_⟩
@@ -327,12 +327,12 @@ lemma HybridTrees.failure [level.DefinablePred P] [level.DefinablePred A]
   obtain ⟨pg, lg, tg, _⟩ := trees.nodes _ hj.le _ h₀
   obtain ⟨ph, lh, th, _⟩ := trees.nodes _ hj.le _ h₁
   have d (c : V) : Graph₁ (fun z => T c z) := by definability
-  have := (d ((j+1)*N+y)).1
-  have := (d ((j+1)*N+y)).2
-  have := (d (j*N+y₀)).1
-  have := (d (j*N+y₀)).2
-  have := (d (j*N+y₁)).1
-  have := (d (j*N+y₁)).2
+  have := (d ((j+1)*N+y)).bound
+  have := (d ((j+1)*N+y)).graph
+  have := (d (j*N+y₀)).bound
+  have := (d (j*N+y₀)).graph
+  have := (d (j*N+y₁)).bound
+  have := (d (j*N+y₁)).graph
   exact exact_local_gap m ht hm le room big short scale
     (fun z hz lz => ⟨pf z hz lz, pg z hz lz, ph z hz lz⟩) tf tg th lf lg lh gap
 
@@ -668,8 +668,8 @@ lemma Slice.count [Bounded₂ s] [level.DefinableFunction₂ s]
   have := slice.formula
   let B := fun u i => Restricted s w M (f i) j u
   have d : level.DefinableRel B := by unfold B Restricted; definability
-  have := (bit_defined P).1
-  have := (bit_defined P).2
+  have := (bit_defined P).bound
+  have := (bit_defined P).graph
   obtain ⟨v, h, _⟩ := count_exists (P := P) room short
   refine ⟨v, h, sum_reindex (P := B) h room.pos (c := 0) room.cutoff_le short short
     (fun u _ => room.bit (P u)) (fun _ hu => slice.inputs hs ht hu) ?_ ?_⟩
@@ -773,7 +773,7 @@ lemma WitnessFixing.sample (h : WitnessFixing s P A n w t N M S W j y y₀ y₁)
     have d : Graph₁ (fun i => xorWord t S x (m i)) := by
       unfold xorWord
       definability
-    exact ⟨d.1, d.2, (un _ hx).1, (un _ hx).2⟩
+    exact ⟨d.bound, d.graph, (un _ hx).1, (un _ hx).2⟩
   rcases gap with ⟨x, hx, u, v, hu, hv, lt⟩ | ⟨x, hx, v, u, hv, hu, lt⟩
   · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inl lt⟩
   · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inr lt⟩
@@ -949,7 +949,7 @@ lemma HybridTrees.estimates [Bounded₂ R] [level.DefinableFunction₂ R]
   have := trees.bounded
   have := trees.formula
   have defn := roots_defined (T := T) N
-  refine ⟨defn.1, defn.2, ?_, ?_, ?_⟩
+  refine ⟨defn.bound, defn.graph, ?_, ?_, ?_⟩
   · intro j hj y hy
     exact (trees.nodes j hj y hy).1 1 zero_lt_one
       (lt_of_lt_of_le one_lt_two (le_mul_self_of_pos_right ht.range_pos))
@@ -1066,12 +1066,12 @@ lemma approximate_local [Bounded₁ p] [level.DefinableFunction₁ p]
   have dp : Graph₁ (fun z => (2*W)*p z) := by definability
   have dq : Graph₁ (fun z => (2*W)*q z) := by definability
   have dr : Graph₁ (fun z => (2*W)*r z) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
-  have := dr.1
-  have := dr.2
+  have := dp.bound
+  have := dp.graph
+  have := dq.bound
+  have := dq.graph
+  have := dr.bound
+  have := dr.graph
   have f (i : V) (hi : i < S) : 2*((2*W)*p (S+i)) = (2*D) * (W * twiceBit F i) := by
     rw [hp.leaf i hi, twiceBit]
     ac_rfl
@@ -1115,8 +1115,8 @@ lemma approximate_sample [Bounded₁ p] [level.DefinableFunction₁ p]
   have := d.bounded
   have := d.formula
   have ds : Graph₁ (fun i => s j i) := by definability
-  have := ds.1
-  have := ds.2
+  have := ds.bound
+  have := ds.graph
   let m := interleave ht w (s j)
   have slice (x : V) (hx : x < S) :
       Slice s w t S M j x (fun i => xorWord t S x (m i)) := by
@@ -1124,7 +1124,7 @@ lemma approximate_sample [Bounded₁ p] [level.DefinableFunction₁ p]
       unfold xorWord
       definability
     have bij := subcube_bijection ht hm (d.positions j hj) hx
-    exact ⟨df.1, df.2, bij.1, bij.2⟩
+    exact ⟨df.bound, df.graph, bij.1, bij.2⟩
   have bad := approximate_local m ht hm pd room big short space budget hp hq hr gap
   rcases bad with ⟨x, hx, u, v, hu, hv, lt⟩ | ⟨x, hx, v, u, hv, hu, lt⟩
   · exact ⟨x, hx, _, slice x hx, u, v, hu, hv, Or.inl (by rwa [one_mul])⟩
@@ -1156,7 +1156,7 @@ lemma repaired_defined [Bounded₂ T] [level.DefinableFunction₂ T]
     [level.DefinablePred A] (N D : V) : Graph₂ (repaired T A N D) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun i z => D + T i z) := by definability
-  obtain ⟨b, hb⟩ := d.1
+  obtain ⟨b, hb⟩ := d.bound
   have df : level.DefinableRel₃ (fun v i z => (i < N ∧
       ((A i ∧ v = D) ∨ (¬A i ∧ v = 0))) ∨ (¬i < N ∧ v = T i z)) := by
     definability
@@ -1177,7 +1177,7 @@ lemma SeedOracle.hybrids [Bounded₂ s] [level.DefinableFunction₂ s]
     ∃ T, ApproxRows s P A n w N M S D η T := by
   obtain ⟨T, _, _, rows⟩ := oracle (SeedFamily s P A n w N M) inferInstance
   have defn := repaired_defined (T := T) (A := A) N D
-  refine ⟨_, defn.1, defn.2, ?_, fun y hy => by simp [repaired, hy]⟩
+  refine ⟨_, defn.bound, defn.graph, ?_, fun y hy => by simp [repaired, hy]⟩
   intro j hj y hy
   by_cases z : j = 0
   · subst j
@@ -1226,7 +1226,7 @@ lemma ApproxRows.estimates [Bounded₂ R] [level.DefinableFunction₂ R]
   have := rows.bounded
   have := rows.formula
   have defn := roots_defined (T := T) N
-  refine ⟨defn.1, defn.2, ?_, ?_, ?_⟩
+  refine ⟨defn.bound, defn.graph, ?_, ?_, ?_⟩
   · intro j hj y hy
     exact (rows.nodes j hj y hy).bound 1 zero_lt_one
       (lt_of_lt_of_le one_lt_two (le_mul_self_of_pos_right ht.range_pos))
@@ -1234,12 +1234,12 @@ lemma ApproxRows.estimates [Bounded₂ R] [level.DefinableFunction₂ R]
     simpa only [Roots, zero_mul, zero_add] using rows.start y hy
   intro j hj y hy l hl h hh f₀ f₁ gap
   have df (i : V) : Graph₁ (fun z => T i z) := by definability
-  have := (df ((j+1)*N+y)).1
-  have := (df ((j+1)*N+y)).2
-  have := (df (j*N+l)).1
-  have := (df (j*N+l)).2
-  have := (df (j*N+h)).1
-  have := (df (j*N+h)).2
+  have := (df ((j+1)*N+y)).bound
+  have := (df ((j+1)*N+y)).graph
+  have := (df (j*N+l)).bound
+  have := (df (j*N+l)).graph
+  have := (df (j*N+h)).bound
+  have := (df (j*N+h)).graph
   have bad := approximate_sample d hj ht hm pd room big short space budget
     (rows.nodes _ (succ_le_iff_lt.mpr hj) _ hy) (rows.nodes _ hj.le _ hl)
     (rows.nodes _ hj.le _ hh) gap
@@ -1630,7 +1630,7 @@ lemma batch_trees [Bounded₂ s] [level.DefinableFunction₂ s]
   refine ⟨T, b, dT, ?_⟩
   intro i hi
   have df := row_tree_defined (T := T) n N i
-  refine ⟨df.1, df.2, ?_⟩
+  refine ⟨df.bound, df.graph, ?_⟩
   intro j hj y hy
   have lj : j*N+y < (n+1)*N := by
     simpa only [add_comm, mul_comm] using pack_lt hy (le_iff_lt_succ.mp hj)
@@ -1700,7 +1700,7 @@ lemma first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (H := BatchR s R A n w N M e E C) bound
   obtain ⟨T, _, _, rows⟩ := batch_trees (s := s) (P := P) (A := A) h.room h.seed h.short n N M L
   have df := batch_output_defined (T := T) power W
-  refine ⟨_, df.1, df.2, ?_⟩
+  refine ⟨_, df.bound, df.graph, ?_⟩
   intro i hi
   have : level.DefinablePred (A i) := by definability
   have est := (rows i hi).estimates h.room (first_extra_cutoff K big)

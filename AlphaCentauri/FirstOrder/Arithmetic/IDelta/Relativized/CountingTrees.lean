@@ -74,7 +74,7 @@ lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
   have vb := hv.bounded
   have vf := hv.formula
   have hd : Graph₁ (fun i => u i + v i) := by definability
-  refine ⟨fun i => u i + v i, ⟨hd.1, hd.2, by simp [hu.zero, hv.zero], ?_⟩, rfl⟩
+  refine ⟨fun i => u i + v i, ⟨hd.bound, hd.graph, by simp [hu.zero, hv.zero], ?_⟩, rfl⟩
   intro i hi
   rw [hu.next i hi, hv.next i hi]
   ac_rfl
@@ -87,14 +87,14 @@ lemma Sums.scale (ha : Sums n f a) (c : V) :
   have ub := hu.bounded
   have uf := hu.formula
   have hd : Graph₁ (fun i => c * u i) := by definability
-  exact ⟨fun i => c * u i, ⟨hd.1, hd.2, by simp [hu.zero],
+  exact ⟨fun i => c * u i, ⟨hd.bound, hd.graph, by simp [hu.zero],
     fun i hi => by rw [hu.next i hi, mul_add]⟩, rfl⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma sum_constant (n c : V) : Sums n (fun _ => c) (n * c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have hd : Graph₁ (fun i => i * c) := by definability
-  exact ⟨fun i => i * c, ⟨hd.1, hd.2, by simp, fun _ _ => by simp [add_mul]⟩, rfl⟩
+  exact ⟨fun i => i * c, ⟨hd.bound, hd.graph, by simp, fun _ _ => by simp [add_mul]⟩, rfl⟩
 
 omit [V↓[lang] ⊧* scheme] in
 lemma sum_zero (n : V) : Sums n (fun _ => (0 : V)) 0 := by
@@ -198,7 +198,7 @@ private lemma realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
     · exact (h ht).elim
   have d : Graph₁ (fun i => decoder dec t i) := by definability
   have p := (correct t ht).1
-  refine ⟨⟨d.1, d.2, (p.total 0 (Arithmetic.zero_le _)).unique (good 0 (Arithmetic.zero_le _))
+  refine ⟨⟨d.bound, d.graph, (p.total 0 (Arithmetic.zero_le _)).unique (good 0 (Arithmetic.zero_le _))
     p.zero, ?_⟩,
     fun i hi => (correct t ht).2 _ hi _ (good i hi)⟩
   intro i hi
@@ -231,8 +231,8 @@ lemma sum_exists {f : V → V} [Bounded₁ f] [level.DefinableFunction₁ f]
     ∃! y, Sums n f y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun (_ : V) i => f i) := by definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   obtain ⟨U, _, _, h⟩ := uniform_sums (f := fun (_ : V) i => f i) (m := 1)
     pos big hn (fun _ _ => small)
   have r := (h 0 zero_lt_one).1.sums
@@ -280,8 +280,8 @@ lemma double_exists (pos : 0 < X) (big : (cutoff a (c + 1) : V) ≤ log X)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨U, _, _, h⟩ := uniform_sums pos (cutoff_step big) hn small
   have d : Graph₁ (fun i => U i n) := by definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   obtain ⟨y, hy, _⟩ := sum_exists (f := fun i => U i n) pos big hm
     (fun i hi => subtotal_lt pos (cutoff_step big) hn le_rfl ((h i hi).2 n le_rfl))
   have hd : DoubleSum m n f y := ⟨_, fun i hi => (h i hi).1.sums, hy⟩
@@ -296,13 +296,13 @@ lemma DoubleSum.swap (h : DoubleSum m n f u)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨r, hr, su⟩ := h
   have d : Graph₂ (fun j i => f i j) := by definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   obtain ⟨U, _, _, hU⟩ := uniform_sums (f := fun j i => f i j) (m := n)
     pos (cutoff_step big) hm (fun j hj i hi => small i hi j hj)
   have e : Graph₂ (fun i j => U j i) := by definability
-  have := e.1
-  have := e.2
+  have := e.bound
+  have := e.graph
   obtain ⟨T, _, _, hT⟩ := uniform_sums (f := fun i j => U j i) (m := m + 1)
     pos big hn (fun i hi j hj => subtotal_lt pos (cutoff_step big) hm
       (lt_succ_iff_le.mp hi) ((hU j hj).2 i (lt_succ_iff_le.mp hi)))
@@ -310,7 +310,7 @@ lemma DoubleSum.swap (h : DoubleSum m n f u)
     (hT i (le_iff_lt_succ.mp hi)).1.sums
   have dT : Graph₁ (fun i => T i n) := by definability
   have run : Running m r (fun i => T i n) := by
-    refine ⟨dT.1, dT.2, ?_, ?_⟩
+    refine ⟨dT.bound, dT.graph, ?_, ?_⟩
     · exact ((ht 0 (Arithmetic.zero_le m)).congr
         (g := fun _ => 0) (fun j hj => (hU j hj).1.zero)).unique (sum_zero n)
     · intro i hi
@@ -360,7 +360,7 @@ variable [Bounded₁ f] [level.DefinableFunction₁ f]
 instance masked_bounded : Bounded₂ (masked P f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun i (_ : V) => f i) := by definability
-  obtain ⟨t, ht⟩ := d.1
+  obtain ⟨t, ht⟩ := d.bound
   use t
   intro w
   apply le_trans _ (ht w)
@@ -541,10 +541,10 @@ lemma forest_leaf [Bounded₂ P] [level.DefinableFunction₂ P]
   obtain ⟨S, _, _, hS⟩ := uniform_sums pos big len sq
   have rp : Graph₁ (fun z => R z n) := by definability
   have rq : Graph₁ (fun z => S z n) := by definability
-  have := rp.1
-  have := rp.2
-  have := rq.1
-  have := rq.2
+  have := rp.bound
+  have := rp.graph
+  have := rq.bound
+  have := rq.graph
   have hp (z : V) (hz : z < 2*B) := (hR z hz).1.sums
   have hq (z : V) (hz : z < 2*B) := (hS z hz).1.sums
   have h := sum_gap (p := fun z => R z n) (q := fun z => S z n) hp hq trees
@@ -630,7 +630,7 @@ lemma Running.interval (h : Running B f R) (lim : x + k ≤ B) :
   have := h.bounded
   have := h.formula
   have d : Graph₁ (fun i => R (x+i) - R x) := by definability
-  refine ⟨fun i => R (x+i) - R x, ⟨d.1, d.2, by simp, ?_⟩, rfl⟩
+  refine ⟨fun i => R (x+i) - R x, ⟨d.bound, d.graph, by simp, ?_⟩, rfl⟩
   intro i hi
   have l := lt_of_lt_of_le (add_lt_add_right hi x) lim
   rw [← add_assoc, h.next _ l, add_comm (R (x+i)), add_sub_of_le (h.mono le_self_add l.le),
@@ -747,7 +747,7 @@ instance xor_definable (t : V) : level.DefinableFunction₂ (xorPath t) := by
 instance xor_bounded (t : V) : Bounded₂ (xorPath t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (fun z (_ : V) => binaryLevel z) := by definability
-  obtain ⟨u, h⟩ := d.1
+  obtain ⟨u, h⟩ := d.bound
   exact ⟨u, fun w => (xor_spec t _ _).1.le.trans (h w)⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
@@ -883,14 +883,14 @@ lemma xor_leaf [Bounded₁ p] [level.DefinableFunction₁ p]
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let σ := fun z j => xorNode t z (M j)
   have ds : Graph₂ σ := by unfold σ xorNode; definability
-  have := ds.1
-  have := ds.2
+  have := ds.bound
+  have := ds.graph
   have dp : Graph₂ (fun z j => p (σ z j)) := by definability
   have dq : Graph₂ (fun z j => q (σ z j)) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
+  have := dp.bound
+  have := dp.graph
+  have := dq.bound
+  have := dq.graph
   have ms (j : V) : TreeMask B (fun z => σ z j) := xor_tree_mask pow (M j)
   have hz (z j : V) : 0 < σ z j := lt_of_lt_of_le (binaryLevel_pow z).range_pos le_self_add
   obtain ⟨z, l, h, u, v, hu, hv, bound⟩ :=
@@ -921,10 +921,10 @@ lemma xor_discrepancy {D : V} [Bounded₁ p] [level.DefinableFunction₁ p]
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have dp : Graph₁ (fun z => 2*p z) := by definability
   have dq : Graph₁ (fun z => q z + r z) := by definability
-  have := dp.1
-  have := dp.2
-  have := dq.1
-  have := dq.2
+  have := dp.bound
+  have := dp.graph
+  have := dq.bound
+  have := dq.graph
   have left (z : V) (hz : 0 < z) (lt : z < 2*B) : 2*p z < X^(c+1) :=
     lt_of_le_of_lt (Arithmetic.mul_le_mul_left (bounds z hz lt).1) room
   have right (z : V) (hz : 0 < z) (lt : z < 2*B) : q z + r z < X^(c+1) := by
@@ -958,8 +958,8 @@ lemma flag_defined (P : V → V → Prop) [level.DefinableRel P] :
     Graph₂ (flag P) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₁ (fun _ : V => (1 : V)) := by definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   unfold flag
   exact ⟨inferInstance, inferInstance⟩
 
@@ -973,8 +973,8 @@ lemma seed_trees (P : V → V → Prop) [level.DefinableRel P] (m : V)
       (∀ y < B, (P i y → T i (B+y) = B) ∧ (¬P i y → T i (B+y) = 0)) ∧
       AverageTree B 0 (T i) ∧ Sums B (flag P i) (T i 1) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have := (flag_defined P).1
-  have := (flag_defined P).2
+  have := (flag_defined P).bound
+  have := (flag_defined P).graph
   have hx : 1 < X := lt_of_le_of_lt (pos_iff_one_le.mp pow.range_pos) (short_lt pos big len)
   have small (i : V) (_ : i < m) (y : V) (_ : y < B) : flag P i y < X^(0+1 : ℕ) := by
     simpa using lt_of_le_of_lt (flag_spec P i y).1 hx
@@ -982,7 +982,7 @@ lemma seed_trees (P : V → V → Prop) [level.DefinableRel P] (m : V)
   have d : Graph₂ (fun i z => node B (R i) z) := by
     unfold node mass
     definability
-  refine ⟨fun i z => node B (R i) z, d.1, d.2, ?_⟩
+  refine ⟨fun i z => node B (R i) z, d.bound, d.graph, ?_⟩
   intro i hi
   dsimp only
   have hr := (h i hi).1
@@ -1160,8 +1160,8 @@ lemma bit_defined (P : V → Prop) [level.DefinablePred P] :
 
 lemma count_exists [level.DefinablePred P] (h : CountRoom X a) (hn : n ≤ (log X) ^ a) :
     ∃! y, CountOf n P y := by
-  have := (bit_defined P).1
-  have := (bit_defined P).2
+  have := (bit_defined P).bound
+  have := (bit_defined P).graph
   exact sum_exists h.pos (cutoff_step (c := 0) h.cutoff_le) hn (fun i _ => h.bit (P i))
 
 lemma CountOf.unique (h : CountOf n P u) (k : CountOf n P v) : u = v :=
@@ -1181,8 +1181,8 @@ lemma count_image [level.DefinableRel G]
     CountOf n P m := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₁ (fun _ : V => (1 : V)) := by definability
-  have := d.1
-  have := d.2
+  have := d.bound
+  have := d.graph
   have one : Sums m (fun _ => 1) m := by simpa using sum_constant m 1
   obtain ⟨r, hr, sr⟩ := sum_fibers one h.pos (c := 0) h.cutoff_le hm hn
     (fun _ _ => by simpa using h.large) rows
@@ -1210,8 +1210,8 @@ lemma count_cover [level.DefinableRel G]
     (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u)
     (target : CountOf n P v) (cover : ∀ j < n, P j → ∃ i < m, G i j) :
     v ≤ m*d := by
-  have := (flag_defined G).1
-  have := (flag_defined G).2
+  have := (flag_defined G).bound
+  have := (flag_defined G).graph
   have small (i : V) (_ : i < m) (j : V) (_ : j < n) :
       flag G i j < X ^ (0 + 1 : ℕ) := h.bit (G i j)
   obtain ⟨u, su, _⟩ := double_exists h.pos (c := 0) h.cutoff_le hm hn small

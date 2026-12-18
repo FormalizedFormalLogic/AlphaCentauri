@@ -85,26 +85,26 @@ structure PigeonScale (N l u J h D q K M Z : V) : Prop where
 lemma PigeonScale.bound (R : PigeonScale N l u J h D q K M Z)
     (cf : Compression m p f) (hm : m ≤ N) (hp : M * p ≤ N) :
     Z*m ≤ Z*p + N*(2*J+2) := by
-  obtain ⟨b,hb,lb,⟨F⟩⟩ := walk_word_space R.binary R.rate R.short
+  obtain ⟨b, hb, lb, ⟨F⟩⟩ := walk_word_space R.binary R.rate R.short
   have small := (R.blocks.monotone_iff hb).mp R.index
-  obtain ⟨T,W,proj⟩ := build_projector F R.stages hb R.words
+  obtain ⟨T, W, proj⟩ := build_projector F R.stages hb R.words
   have hn := R.stages.power
   have height := (tree_height_short hn).mono (le_self_add : 2*l ≤ 2*l+1)
-  obtain ⟨E,ω,pe,pw,_,_,prec,supply⟩ := arbitrary_supply hn (height.mul R.short)
+  obtain ⟨E, ω, pe, pw, _, _, prec, supply⟩ := arbitrary_supply hn (height.mul R.short)
     (b*b*(q*q) + bookSize J D p)
   have fam := supply.enlarge Z
   have data : DensityData F N l u J h D T W q K M Z (Z*E) E ω :=
-    ⟨proj,R.rate,R.short,lb,R.blocks,R.many,small,R.budget,mul_pos R.budget.pz pe,rfl,pw,
-      prec,fam.restrict le_self_add⟩
-  obtain ⟨G,book⟩ := proj.book cf (fam.restrict le_add_self)
+    ⟨proj, R.rate, R.short, lb, R.blocks, R.many, small, R.budget, mul_pos R.budget.pz pe, rfl, pw,
+      prec, fam.restrict le_self_add⟩
+  obtain ⟨G, book⟩ := proj.book cf (fam.restrict le_add_self)
   have frame : IntervalFrame F N l u J h D T W q K M Z (Z*E) E ω m p f G :=
-    ⟨data,cf,book,R.last,R.room,R.fee⟩
+    ⟨data, cf, book, R.last, R.room, R.fee⟩
   exact frame.conclusion hm hp
 
 lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
     ∃ u q, Pow2 u ∧ Exponential (2*u) q ∧ Brief q ∧
       65536 ≤ q ∧ log m+1 ≤ q ∧ r+1 ≤ q := by
-  obtain ⟨X,d,_,le⟩ := short
+  obtain ⟨X, d, _, le⟩ := short
   let Y := X+2*m+((2^fieldThreshold (d+16) : ℕ) : V)
   have size := (standard_power (V := V) (fieldThreshold (d+16))).log_eq_of_exp.ge.trans
     (log_monotone (show ((2^fieldThreshold (d+16) : ℕ) : V) ≤ Y from le_add_self))
@@ -114,9 +114,9 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
       (le_add_self.trans le_self_add)))
   have large : 2 ≤ log Y := (le_self_add.trans
     (show (2 : V)+((2^fieldFloor (d+16) : ℕ) : V) ≤ log Y by
-      simpa only [fieldThreshold,Nat.cast_add,Nat.cast_ofNat] using size))
+      simpa only [fieldThreshold, Nat.cast_add, Nat.cast_ofNat] using size))
   have one := one_lt_two.le.trans large
-  obtain ⟨u,p,pw,_,_,hp,low,small,_⟩ := decoder_field (d+16) (by omega) size
+  obtain ⟨u, p, pw, _, _, hp, low, small, _⟩ := decoder_field (d+16) (by omega) size
   have l : log Y ≤ p := by
     simpa only [pow_one] using (pow_le_pow_right₀ one (show 1 ≤ d+16 by omega)).trans low
   have pl : 2 ≤ p := large.trans l
@@ -125,7 +125,7 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
       ((pow_le_pow_right₀ one (Nat.le_add_right _ _)).trans low))
   have high : (65536 : V) ≤ p := by
     have e : (65536 : V) = 2^16 := by
-      simpa only [Nat.cast_pow,Nat.cast_ofNat] using
+      simpa only [Nat.cast_pow, Nat.cast_ofNat] using
         congrArg (Nat.cast : ℕ → V) (show (65536 : ℕ) = 2^16 by decide)
     rw [e]
     exact (pow_le_pow_left₀ (Arithmetic.zero_le _) large 16).trans
@@ -135,8 +135,9 @@ lemma pigeon_radix (hm : 0 < m) (short : Brief r) :
     _ = 2*p := (two_mul p).symm
     _ ≤ p*p := Arithmetic.mul_le_mul_right pl
   have b := brief_of_bound small
-  exact ⟨u,p*p,pw,by rw [two_mul]; exact hp.add_mul hp,b.mul b,
-    high.trans (le_self_add.trans step),top.trans (l.trans (le_self_add.trans step)),
+  use u, p*p
+  exact ⟨pw, by rw [two_mul]; exact hp.add_mul hp, b.mul b,
+    high.trans (le_self_add.trans step), top.trans (l.trans (le_self_add.trans step)),
     (add_le_add_left lr _).trans step⟩
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
@@ -144,11 +145,12 @@ lemma pigeon_round (hm : 0 < m) (pw : Pow2 u) (hq : Exponential (2 * u) q)
     (len : log m + 1 ≤ q) :
     ∃ J R, J ≤ q ∧ Exponential (2*u*J) R ∧ m ≤ R ∧ R ≤ m*q := by
   let J := log m/(2*u) + 1
-  obtain ⟨v,⟨l,hv⟩,_⟩ := power_initial_segment (binaryLevel_pow m) (mul_div_le (log m) (2*u))
+  obtain ⟨v, ⟨l, hv⟩, _⟩ := power_initial_segment (binaryLevel_pow m) (mul_div_le (log m) (2*u))
   have hr : Exponential (2*u*J) (v*q) := by
-    rw [show J = log m/(2*u)+1 from rfl,mul_add,mul_one]
+    rw [show J = log m/(2*u)+1 from rfl, mul_add, mul_one]
     exact hv.add_mul hq
-  exact ⟨J,v*q,(add_le_add_left (div_le _ _) 1).trans len,hr,
+  use J, v*q
+  exact ⟨(add_le_add_left (div_le _ _) 1).trans len, hr,
     ((hr.lt_iff_log_lt hm).mpr (lt_mul_div _ (mul_pos zero_lt_two pw.pos))).le,
     Arithmetic.mul_le_mul_right (l.trans (binaryLevel_spec hm).left)⟩
 
@@ -159,7 +161,7 @@ lemma radix_small (big : 65536 ≤ q) (a : ℕ) (ha : a ≤ 65536) : (a : V) ≤
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
 lemma fee_plus {a : ℕ} (two : 2 ≤ q) (hx : x ≤ q ^ a) (hy : y ≤ q ^ a) :
     x+y ≤ q^(a+1) := by
-  rw [pow_succ,mul_comm]
+  rw [pow_succ, mul_comm]
   exact (add_le_add hx hy).trans (by rw [← two_mul]; exact Arithmetic.mul_le_mul_right two)
 
 omit [Oracle V] [V↓[lang] ⊧* scheme] in
@@ -238,11 +240,11 @@ lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
   have bin : Pow2 (64*(2*u)) := by
     have a := ((standard_power (V := V) 7).add_mul (exponential_of_pow2 pw)).range_pow2
     have e : 64*(2*u) = ((2^7 : ℕ) : V)*u := by
-      rw [show (2^7 : ℕ) = 128 from rfl,Nat.cast_ofNat]
+      rw [show (2^7 : ℕ) = 128 from rfl, Nat.cast_ofNat]
       grind only
     rwa [e]
   have k : (1 : V) ≤ 65535 := by
-    simpa only [Nat.cast_ofNat,Nat.cast_one] using
+    simpa only [Nat.cast_ofNat, Nat.cast_one] using
       (Nat.cast_le (α := V)).mpr (by decide : 1 ≤ 65535)
   have more : 2*u < 4*(256*(64*(2*u))) := calc
     _ < 2*u+65535*(2*u) := lt_add_of_pos_right _
@@ -251,7 +253,7 @@ lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
   constructor
   · constructor
     · have h := (power_scale hq 12).add_mul hr
-      rw [Nat.cast_ofNat,show 2*u*12+2*u*J = 2*(u*12+u*J) by grind only] at h
+      rw [Nat.cast_ofNat, show 2*u*12+2*u*J = 2*(u*12+u*J) by grind only] at h
       exact h
     · exact add_le_add_left lo _
   · exact bin
@@ -266,7 +268,7 @@ lemma pigeon_instance (pw : Pow2 u) (hq : Exponential (2 * u) q)
   · exact two
   · exact more
   · exact radix_budget big hq
-  · rw [stageSize,← mul_assoc,drop_eq hr,mul_comm,div_mul_right _ hr.range_pos]
+  · rw [stageSize, ← mul_assoc, drop_eq hr, mul_comm, div_mul_right _ hr.range_pos]
   · have h := (add_le_add_right (one_lt_two.le : (1 : V) ≤ 2) (2*J)).trans (radix_depth big len)
     exact (fee_times (le_refl (q^12)) h).trans (pow_le_pow_right₀ one (by decide : 12+2 ≤ 20))
   · have e : q ≤ q^1 := (pow_one _).symm.le
@@ -287,15 +289,15 @@ lemma compression_error (big : 65536 ≤ q) (len : J ≤ q) (cap : y ≤ m * q) 
     q^12*y*(2*J+2) ≤ q^15*m := calc
   _ ≤ q^12*(m*q)*q^2 := times_le (Arithmetic.mul_le_mul_left cap) (radix_depth big len)
   _ = (q^12*q^1*q^2)*m := by rw [pow_one]; ac_rfl
-  _ = _ := by rw [← pow_add,← pow_add]
+  _ = _ := by rw [← pow_add, ← pow_add]
 
 lemma weak_pigeonhole_of_compression (cf : Compression m p f) (short : Brief r) :
     r*m ≤ (r+1)*p := by
   rcases le_or_gt m p with le|less
   · exact times_le le_self_add le
   have hm := (Arithmetic.zero_le _).trans_lt less
-  obtain ⟨u,q,pw,hq,sm,big,size,rate⟩ := pigeon_radix hm short
-  obtain ⟨J,R,len,hr,lo,cap⟩ := pigeon_round hm pw hq size
+  obtain ⟨u, q, pw, hq, sm, big, size, rate⟩ := pigeon_radix hm short
+  obtain ⟨J, R, len, hr, lo, cap⟩ := pigeon_round hm pw hq size
   have tree := pigeon_instance pw hq sm big len hr
   have lower : 1 ≤ q^12 := pos_iff_one_le.mp tree.budget.pm
   have h := tree.bound cf (lo.trans (le_mul_of_one_le_left (Arithmetic.zero_le _) lower))
@@ -305,7 +307,7 @@ lemma weak_pigeonhole_of_compression (cf : Compression m p f) (short : Brief r) 
   apply compression_precision less.le (rate.trans (show q ≤ q^5 by
     simpa using pow_le_pow_right₀ one (by decide : 1 ≤ 5)))
   apply (mul_le_mul_iff_right₀ (pow_pos hq.range_pos 15)).mp
-  rw [mul_add,← mul_assoc,← mul_assoc,← pow_add]
+  rw [mul_add, ← mul_assoc, ← mul_assoc, ← pow_add]
   exact cost
 
 section Relational
@@ -449,6 +451,12 @@ instance : 𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ := by
   obtain ⟨x, hx, z, hz, y, hy, h, h', ne⟩ := exists_collision_of_two_mul
     (Bounding.definableRel_of_hierarchy (Bounding.PrenexHierarchy.zero_iff.mp hφ) f)
     (zero_lt_one.trans ha) fun x hx ↦ total x (hx.trans_le le)
-  exact ⟨x, hx.trans_le le, z, hz.trans_le le, y, hy, ne, h, h'⟩
+  use x
+  and_intros
+  · exact hx.trans_le le
+  use z
+  and_intros
+  · exact hz.trans_le le
+  use y
 
 end FFL.FirstOrder.Arithmetic

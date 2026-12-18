@@ -1,14 +1,14 @@
 module
 
-public import Foundation.FirstOrder.Incompleteness.Second
+public import Foundation.FirstOrder.Incompleteness.Reflexive
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 /-!
-# Reflexive theories
+# Reflexivity of `𝗣𝗔`
 
-Reflexive theories and their failure of finite axiomatizability.
+Reflexivity of `𝗣𝗔` and the failure of finite axiomatizability of its extensions.
 -/
 
 @[expose] public section
@@ -17,39 +17,9 @@ open FFL.Entailment
 
 namespace FFL.FirstOrder
 
-/-- `T` is reflexive if it proves the consistency of every finite subtheory.
-- [Lin97, Ch. 1 p. 18]
-- [HP98, Definition III.2.32] -/
-def ArithmeticTheory.Reflexive (T : ArithmeticTheory) : Prop :=
-  ∀ U, U ⊆ T → (U_fin : U.Finite) →
-    let _ : U.Δ₁ := Theory.Δ₁.ofFinite _ U_fin
-    T ⊢ U.consistent.val
-
-/-- `T` is essentially reflexive if every theory extending `T` is reflexive.
-- [Lin97, Ch. 1 p. 18] -/
-def ArithmeticTheory.EssentiallyReflexive (T : ArithmeticTheory) : Prop :=
-  ∀ U : ArithmeticTheory, T ⊆ U → U.Reflexive
-
-lemma ArithmeticTheory.EssentiallyReflexive.reflexive {T : ArithmeticTheory}
-    (h : T.EssentiallyReflexive) : T.Reflexive :=
-  h T Set.Subset.rfl
-
-
 namespace Arithmetic
 
 variable {T : ArithmeticTheory}
-
-/-- A reflexive extension of `𝗜𝚺₁` is not finitely axiomatizable.
-- [Lin97, Corollary 2.1]
-- [HP98, Corollary III.2.24] -/
-theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] (h : T.Reflexive) :
-    ¬FiniteAxiomatizable T := by
-  by_contra hfa
-  obtain ⟨F, hFT, hfin, hequiv⟩ := finiteAxiomatizable_iff_exists_finite_subset.mp hfa
-  let : F.Δ₁ := Theory.Δ₁.ofFinite F hfin
-  have : 𝗜𝚺₁ ⪯ F := WeakerThan.trans inferInstance hequiv.le
-  have : Consistent F := Consistent.of_le inferInstance hequiv.symm.le
-  exact consistent_unprovable F (hequiv.le.wk <| h F hFT hfin)
 
 open Bootstrapping in
 /-- In a model of `𝗣𝗔`, a finite set of true sentences is consistent.

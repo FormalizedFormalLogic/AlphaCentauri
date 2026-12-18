@@ -104,7 +104,7 @@ lemma tprovable_varEqualT_iff (hL : L₂.SymbolsStandard V) (t : Term V L₂) :
   have key : ∀ t : V, IsSemiterm L₂ 0 t →
         Provable S (^∀ iff L₁ (varEqual L₁ L₂ tbl t) (varEqual L₁ L₂ tbl' t)) := by
     intro t ht
-    induction ht using IsSemiterm.induction' 𝚺 with
+    induction ht using IsSemiterm.induction 𝚺 with
     | definable => definability
     | bvar z hz => simp at hz
     | fvar x =>
@@ -172,7 +172,7 @@ theorem provable_iff_translate_of_equiv (hL : L₂.SymbolsStandard V) {p : V}
   have hdd : Provable S (^∀ iff L₁ tbl.[0] tbl'.[0]) := by
     simpa only [tprovable_iff_provable, Semiformula.val_all, Semiformula.val_iff,
       IsTable.domT_val, tableDomain] using tprovable_all_domT_iff hd
-  induction hp using IsFormula.sigma1_structural_induction' with
+  induction hp using IsFormula.sigma1_structural_induction with
   | definable => definability
   | rel k r v hR hv =>
     exact provable_iff_translate_rel_of_equiv hd hr hf hL hR hv
@@ -435,7 +435,7 @@ lemma id_tprovable_varEqualT (t : Term V L) :
   have key : ∀ t : V, IsSemiterm L 0 t → Provable S (^∀ iff L (varEqual L L tbl t)
         (^rel 2 (Encodable.encode (Language.Eq.eq : L.Rel 2) : V) ?[^#0, t])) := by
     intro t ht
-    induction ht using IsSemiterm.induction' 𝚺 with
+    induction ht using IsSemiterm.induction 𝚺 with
     | definable => definability
     | bvar z hz => simp at hz
     | fvar x =>
@@ -512,7 +512,7 @@ theorem id_provable_iff_translate {p : V} (hp : IsFormula L p) :
       rw [h.id_domT hL]
       exact TProof.all! (by simp [Semiformula.free])
     exact tprovable_iff_provable.mp h₁
-  induction hp using IsFormula.sigma1_structural_induction' with
+  induction hp using IsFormula.sigma1_structural_induction with
   | definable => definability
   | rel k r v hR hv =>
     exact h.id_provable_iff_translate_rel hL hR hv

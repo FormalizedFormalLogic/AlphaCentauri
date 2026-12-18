@@ -81,6 +81,12 @@ lemma termSubstVec_matrixToVec {w : V} (hv : ∀ i, IsUTerm L (v i)) :
 
 end matrixToVec
 
+lemma val_quote_eq_natCast {ξ : Type*} {n m : ℕ} {bv : Fin m → V} {fv : ξ → V}
+    (σ : ArithmeticSemisentence n) :
+    (⌜σ⌝ : ArithmeticSemiterm ξ m).val bv fv = ((⌜σ⌝ : ℕ) : V) := by
+  rw [← Sentence.coe_quote]
+  simp [-Sentence.coe_quote, numeral_eq_natCast]
+
 namespace Bootstrapping.Arithmetic
 
 -- The namespace mirrors Foundation's `Bootstrapping.Arithmetic`, so `Arithmetic` is duplicated.
@@ -593,6 +599,15 @@ lemma provable_substNumerals_of_provable_imp {φ ψ : ArithmeticSemisentence k}
   rw [substNumerals_natCast_quote_imply] at hd₁
   exact ⟨_, derivationOf_modusPonensCode (isFormula_substNumerals_natCast_quote φ v)
     (isFormula_substNumerals_natCast_quote ψ v) hd₁ hd₂⟩
+
+/-- Modus ponens for internally provable sentences. -/
+lemma modus_ponens_sentence {σ τ : ArithmeticSentence} (hστ : Provable T ((⌜σ 🡒 τ⌝ : ℕ) : V))
+    (hσ : Provable T ((⌜σ⌝ : ℕ) : V)) : Provable T ((⌜τ⌝ : ℕ) : V) := by
+  obtain ⟨d₁, hd₁⟩ := hστ
+  obtain ⟨d₂, hd₂⟩ := hσ
+  rw [natCast_quote_imply] at hd₁
+  exact ⟨_, derivationOf_modusPonensCode (by simpa using isSemiformula_natCast_quote (V := V) σ)
+    (by simpa using isSemiformula_natCast_quote (V := V) τ) hd₁ hd₂⟩
 
 private lemma max_specializeSize_modusPonensSize_locallyDelta0 {A : V → V}
     (hA : LocallyDelta0Function₁ A) :

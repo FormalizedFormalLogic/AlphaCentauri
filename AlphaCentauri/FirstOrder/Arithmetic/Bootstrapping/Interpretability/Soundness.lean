@@ -854,7 +854,7 @@ theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsS
     (ht : IsSemiterm L₂ 0 t) :
     Derivable S
       (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl t)) (negDomSet L₁ tbl.[0] t)) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => exact absurd hz (by simp)
   | fvar x => exact derivable_definesElement_fvar h x
@@ -1051,7 +1051,7 @@ theorem derivable_termSubstEquiv (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsS
     (ht : IsSemiterm L₂ 0 t)
     (hs : IsSemiterm L₂ 1 s) :
     Derivable S (insert (termSubstEquiv L₁ L₂ tbl t b s) (substHyp L₁ L₂ tbl t b)) := by
-  induction hs using IsSemiterm.induction' 𝚺 with
+  induction hs using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     obtain rfl : z = 0 := by simpa using hz
@@ -1925,7 +1925,7 @@ theorem TranslatedDerivable.of_derivable
   have hdom := h.exs_domain
   obtain ⟨d, hds, hd⟩ := hs
   subst hds
-  induction hd using Derivation.induction1' 𝚺 with
+  induction hd using Derivation.induction1 𝚺 with
   | definable => definability
   | hAxL s hs p hp hn =>
     rw [fstIdx_axL]

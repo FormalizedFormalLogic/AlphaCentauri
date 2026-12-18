@@ -45,10 +45,10 @@ and the elements of `V` are successors of `w` and every `S`-assuring successor `
 -/
 def countermodel (𝔸 : FormulaSet α) (A₀ : Formula α) [Nonempty (CountermodelWorld 𝔸 A₀)] :
     Model (CountermodelWorld 𝔸 A₀) α where
-  Rel' w u := AssuringSuccessor ∅ w.1 u.1
-  S' w u V := AssuringSuccessor ∅ w.1 u.1 ∧ (∀ v ∈ V, AssuringSuccessor ∅ w.1 v.1) ∧
-    ∀ S, AssuringSuccessor S w.1 u.1 → ∃ v ∈ V, AssuringSuccessor S w.1 v.1
-  Val' w a := #a ∈ w.1
+  Rel' w u := AssuringSuccessor ∅ w.val u.val
+  S' w u V := AssuringSuccessor ∅ w.val u.val ∧ (∀ v ∈ V, AssuringSuccessor ∅ w.val v.val) ∧
+    ∀ S, AssuringSuccessor S w.val u.val → ∃ v ∈ V, AssuringSuccessor S w.val v.val
+  Val' w a := #a ∈ w.val
 
 namespace countermodel
 
@@ -62,12 +62,12 @@ instance : (countermodel 𝔸 A₀).IsIL where
   cwf := by
     classical
     let m : CountermodelWorld 𝔸 A₀ → ℕ := fun w ↦
-      (markers A₀).card - ((markers A₀).filter (fun G ↦ □(∼G) ∈ w.1)).card;
+      (markers A₀).card - ((markers A₀).filter (fun G ↦ □(∼G) ∈ w.val)).card;
     apply Subrelation.wf _ (measure m).wf;
-    intro u w (h : AssuringSuccessor ∅ w.1 u.1);
-    obtain ⟨G, hG, hGu, hGu'⟩ := u.2;
-    have hs : (markers A₀).filter (fun G ↦ □(∼G) ∈ w.1) ⊂
-        (markers A₀).filter (fun G ↦ □(∼G) ∈ u.1) := by
+    intro u w (h : AssuringSuccessor ∅ w.val u.val);
+    obtain ⟨G, hG, hGu, hGu'⟩ := u.property;
+    have hs : (markers A₀).filter (fun G ↦ □(∼G) ∈ w.val) ⊂
+        (markers A₀).filter (fun G ↦ □(∼G) ∈ u.val) := by
       apply (Finset.ssubset_iff_of_subset _).mpr;
       · use G;
         and_intros;
@@ -78,7 +78,7 @@ instance : (countermodel 𝔸 A₀).IsIL where
         obtain ⟨hH, hHw⟩ := Finset.mem_filter.mp hH;
         exact Finset.mem_filter.mpr ⟨hH, (h.box_mem_of_box_mem hHw).2⟩;
     have h₁ := Finset.card_lt_card hs;
-    have h₂ := Finset.card_le_card (Finset.filter_subset (fun G ↦ □(∼G) ∈ u.1) (markers A₀));
+    have h₂ := Finset.card_le_card (Finset.filter_subset (fun G ↦ □(∼G) ∈ u.val) (markers A₀));
     change (markers A₀).card - _ < (markers A₀).card - _;
     omega;
   rel_of_s h := h.1
@@ -129,7 +129,7 @@ instance : (countermodel 𝔸 A₀).IsIL where
 
 /-- - [MV20, Lemma 11] -/
 lemma truthlemma {w : (countermodel 𝔸 A₀).World} {A : Formula α} (hA : A ∈ A₀.subformulas) :
-    w ⊩ A ↔ A ∈ w.1 := by
+    w ⊩ A ↔ A ∈ w.val := by
   induction A generalizing w with
   | atom a => rfl;
   | falsum => simpa using bot_not_mem;
@@ -142,7 +142,7 @@ lemma truthlemma {w : (countermodel 𝔸 A₀).World} {A : Formula α} (hA : A �
     constructor;
     · intro h;
       by_contra hb;
-      have h₁ : ∼B ∉ w.1.antecedents ∅ := by
+      have h₁ : ∼B ∉ w.val.antecedents ∅ := by
         rw [mem_antecedents_empty_iff];
         exact fun h ↦ hb <| mem_of_imp (Logic.box_mono Entailment.dne) h;
       obtain ⟨u, hwu, hu, hu'⟩ := exists_assuringSuccessor h₁;
@@ -190,7 +190,7 @@ lemma hasP₀ (hP₀ : ∀ {A B : Formula α}, Logic.ofILAxioms 𝔸 ⊢ Axioms.
     · intro S hS;
       obtain ⟨v, hv, hwv⟩ := h.2.2 _ (AssuringSuccessor.boxLabel_of_axiomP₀ hP₀ hwx hS);
       obtain ⟨z, hz, hvz⟩ := hZ v hv;
-      have hxz : AssuringSuccessor S x.1 z.1 := hwv.of_boxLabel hvz;
+      have hxz : AssuringSuccessor S x.val z.val := hwv.of_boxLabel hvz;
       use z;
       and_intros;
       · exact hz;
@@ -201,13 +201,13 @@ lemma hasP₀ (hP₀ : ∀ {A B : Formula α}, Logic.ofILAxioms 𝔸 ⊢ Axioms.
 lemma hasR (hR : ∀ {A B C : Formula α}, Logic.ofILAxioms 𝔸 ⊢ Axioms.R A B C) :
     (countermodel 𝔸 A₀).HasR where
   exists_subset_of_rel_rel_s {w x u V} hwx hxu h C hC := by
-    have aux : ∀ S, AssuringSuccessor S w.1 x.1 →
-        ∃ v ∈ V, AssuringSuccessor (S ∪ x.1.boxLabel ∅) w.1 v.1 ∧ ∀ z, v ≺ z → z ∈ C := by
+    have aux : ∀ S, AssuringSuccessor S w.val x.val →
+        ∃ v ∈ V, AssuringSuccessor (S ∪ x.val.boxLabel ∅) w.val v.val ∧ ∀ z, v ≺ z → z ∈ C := by
       intro S hS;
       by_contra hn;
       push Not at hn;
       let Z : Set (countermodel 𝔸 A₀).World :=
-        {z | z ∉ C ∧ ∃ v ∈ V, AssuringSuccessor (S ∪ x.1.boxLabel ∅) w.1 v.1 ∧ v ≺ z};
+        {z | z ∉ C ∧ ∃ v ∈ V, AssuringSuccessor (S ∪ x.val.boxLabel ∅) w.val v.val ∧ v ≺ z};
       obtain ⟨z, hzZ, hzC⟩ := hC.2 Z <| by
         and_intros;
         · exact hxu;
@@ -215,7 +215,7 @@ lemma hasR (hR : ∀ {A B C : Formula α}, Logic.ofILAxioms 𝔸 ⊢ Axioms.R A 
           exact (hwv.mono Set.subset_union_right).of_boxLabel hvz;
         · intro T hT;
           obtain ⟨v, hv, hwv⟩ := h.2.2 _ (AssuringSuccessor.union_boxLabel_of_axiomR hR hS hT);
-          have hwv' : AssuringSuccessor (S ∪ x.1.boxLabel ∅) w.1 v.1 :=
+          have hwv' : AssuringSuccessor (S ∪ x.val.boxLabel ∅) w.val v.val :=
             hwv.mono <| Set.union_subset_union_right _ <| boxLabel_mono (Set.empty_subset T);
           obtain ⟨z, hvz, hzC⟩ := hn v hv hwv';
           use z;

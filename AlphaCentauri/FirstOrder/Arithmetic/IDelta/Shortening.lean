@@ -191,9 +191,9 @@ lemma models_succInd_of_subset_inductionCore {I : ClosedCut V} (hφ : ℬ[<, ℒ
       ∀ x, φ.Eval ![x] v by
     simpa [models_iff, succInd, Semiformula.eval_substs] using this
   intro v h0 hs x
-  apply (h₁ v x).mpr <| hI x.2 _ ((h₁ v 0).mp h0) _
+  apply (h₁ v x).mpr <| hI x.property _ ((h₁ v 0).mp h0) _
   intro y hy hφy
-  have hyI : y ∈ I.carrier := I.mem_of_lt hy x.2
+  have hyI : y ∈ I.carrier := I.mem_of_lt hy x.property
   exact (h₁ v ⟨y + 1, I.succ_mem hyI⟩).mp <| hs ⟨y, hyI⟩ <| (h₁ v ⟨y, hyI⟩).mpr hφy
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]

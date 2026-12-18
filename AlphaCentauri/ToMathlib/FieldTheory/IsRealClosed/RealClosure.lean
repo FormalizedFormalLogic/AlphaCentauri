@@ -37,7 +37,7 @@ lemma Subsemiring.exists_linearOrder {K : Type*} [Field K] (S : Subsemiring K)
     constructor
     · intro h
       obtain ⟨Q, hQ⟩ := (Subsemiring.mem_iSup_of_directed hchain.directed).mp h
-      exact hc Q.2 hQ
+      exact hc Q.property hQ
     · exact fun Q hQ ↦ le_iSup (fun Q : c ↦ Q.val) ⟨Q, hQ⟩) S hneg
   have htotal (a : K) : a ∈ Q ∨ -a ∈ Q := by
     apply or_iff_not_imp_right.mpr
@@ -309,13 +309,13 @@ theorem exists_intermediateField_isRealClosed (L : Type u) [Field L] [Algebra K 
   let cones : Set (Subsemiring L) := positiveCones L
   obtain ⟨N, hbase, hN⟩ := zorn_le_nonempty₀ cones (fun c hc hchain N hN ↦ by
     have : Nonempty c := ⟨⟨N, hN⟩⟩
-    exact ⟨_, iSup_mem_positiveCones (fun N : c ↦ hc N.2) hchain.directed,
+    exact ⟨_, iSup_mem_positiveCones (fun N : c ↦ hc N.property) hchain.directed,
       fun N hN ↦ le_iSup (fun N : c ↦ N.val) ⟨N, hN⟩⟩)
     ((Subsemiring.nonneg K).map (algebraMap K L)) (map_nonneg_mem_positiveCones (algebraMap K L)).1
   let F := Subfield.closure (N : Set L)
   have hNF : (N : Set L) ⊆ F := Subfield.subset_closure
   obtain ⟨o, ho, hNo⟩ := (N.comap F.subtype).exists_linearOrder
-    (fun x ↦ hN.prop.2 x x.2) (fun h ↦ hN.prop.1 h)
+    (fun x ↦ hN.prop.2 x x.property) (fun h ↦ hN.prop.1 h)
   let := o
   have := ho
   have hmax {E : Type u} [Field E] [LinearOrder E] [IsStrictOrderedRing E] [Algebra F E]

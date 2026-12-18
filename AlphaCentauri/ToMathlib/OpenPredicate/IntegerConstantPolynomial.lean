@@ -69,7 +69,7 @@ lemma not_mul_self_le_X_and_X_lt (y : IntegerConstantPolynomial K) :
 
 lemma exists_eq_mul_add_of_pos (a : IntegerConstantPolynomial K) {n : ℕ} (hn : 0 < n) :
     ∃ q r : IntegerConstantPolynomial K, 0 ≤ r ∧ r < n ∧ a = n * q + r := by
-  obtain ⟨m, hm⟩ := mem_iff.mp a.2
+  obtain ⟨m, hm⟩ := mem_iff.mp a.property
   have hn' : (n : K) ≠ 0 := by exact_mod_cast hn.ne'
   have hmod : ((m % n : ℤ) : K) + n * ((m / n : ℤ) : K) = m := by
     exact_mod_cast Int.emod_add_mul_ediv m n

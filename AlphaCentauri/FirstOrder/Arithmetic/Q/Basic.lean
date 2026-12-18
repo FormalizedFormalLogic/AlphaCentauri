@@ -2,8 +2,8 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
-public import AlphaCentauri.FirstOrder.Axiomatizability
-public import AlphaCentauri.FirstOrder.FiniteModel
+public import Foundation.FirstOrder.Arithmetic.Q.Basic
+public import Foundation.FirstOrder.LK.FiniteModel
 /-!
 # Robinson's arithmetic `𝗤`
 -/
@@ -13,15 +13,6 @@ public import AlphaCentauri.FirstOrder.FiniteModel
 namespace FFL.FirstOrder.Arithmetic
 
 namespace RobinsonQ
-
-lemma finite : Set.Finite 𝗤 := by
-  apply ((Theory.Eq.finite (L := ℒₒᵣ)).union <| Set.toFinite
-    {“∀ a, a + 1 ≠ 0”, “∀ a b, a + 1 = b + 1 → a = b”, “∀ a, a = 0 ∨ ∃ b, a = b + 1”,
-      “∀ a, a + 0 = a”, “∀ a b, a + (b + 1) = (a + b) + 1”, “∀ a, a * 0 = 0”,
-      “∀ a b, a * (b + 1) = a * b + a”, “∀ a b, a < b ↔ ∃ c, c + (a + 1) = b”}).subset
-  rintro σ ⟨⟩ <;> simp [*]
-
-lemma finiteAxiomatizable : FiniteAxiomatizable 𝗤 := .of_finite finite
 
 noncomputable instance delta1 : 𝗤.Δ₁ := Theory.Δ₁.ofFinite _ finite
 

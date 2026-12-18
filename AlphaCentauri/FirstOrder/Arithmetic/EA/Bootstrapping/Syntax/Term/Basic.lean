@@ -1344,7 +1344,7 @@ lemma isSemitermVec_locallyDelta0 :
     (hbv.of_iff fun w ↦ Iff.rfl))).of_iff fun w ↦ IsSemitermVec.def
 
 @[simp]
-lemma IsSemitermVec.isUTerm (h : IsSemitermVec L k n v) : IsUTermVec L k v := h.1
+lemma IsSemitermVec.isUTerm (h : IsSemitermVec L k n v) : IsUTermVec L k v := h.isUTermVec
 
 lemma IsSemitermVec.lh (h : IsSemitermVec L k n v) : len v = k := h.isUTerm.lh.symm
 

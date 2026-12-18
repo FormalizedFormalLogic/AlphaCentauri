@@ -228,7 +228,7 @@ lemma isNonstandardElement_div_two {a : M} (ha : IsNonstandardElement a) :
 instance : NoMinOrder (Galaxy M) where
   exists_lt γ := by
     let h : NonstandardElement M :=
-      ⟨(Galaxy.rep γ : M) / 2, isNonstandardElement_div_two (Galaxy.rep γ).2⟩
+      ⟨(Galaxy.rep γ : M) / 2, isNonstandardElement_div_two (Galaxy.rep γ).property⟩
     use Galaxy.mk h
     have : Galaxy.mk h < Galaxy.mk (Galaxy.rep γ) := by
       rw [Galaxy.mk_lt_mk]

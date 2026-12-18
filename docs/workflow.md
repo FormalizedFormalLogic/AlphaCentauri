@@ -93,26 +93,8 @@ caught locally. Install [lefthook](https://lefthook.dev), then `just hooks` once
 
 ### Build caches
 
-Nothing is elaborated twice if a cache can supply it. Mathlib comes from its own cache
-(`lake exe cache get`); Foundation and this library come from the Lake build cache the
-organization shares, an R2 bucket read anonymously through
-`https://cache.formalizedformallogic.org` and described by [`lake-cache.toml`](../lake-cache.toml),
-which is the same file in every repository that uses it. `just cache` fetches all three, and
-`just build` runs it first, so a fresh clone compiles nothing it did not write.
-
-The scope of an entry is the package's GitHub repository and the revision it was built at, not a
-branch. Foundation's CI publishes on every push to its `master`, so **the revision this repository
-pins is one that has been published**, and moving that pin costs a download rather than the hour
-that building Foundation from source takes — which is what makes a dependency bump cheap. This repository publishes its own
-outputs the same way, from the merge queue and on pushes to `main` only: a pull request builds a
-tree that will not exist after the squash-merge, whereas a merge-queue commit becomes `main` as is,
-so the push run that follows restores it instead of compiling it again.
-
-`ci.yml` fetches all three through
-[`.github/actions/setup-lean`](../.github/actions/setup-lean/action.yml) and calls
-`lake cache put` directly. Reading needs nothing configured; publishing needs the secret `LAKE_CACHE_KEY`, an R2 token
-scoped to that bucket alone. A miss costs only time — the build compiles from source, slowly but
-never wrongly, as it does whenever the cache is short of something.
+`just cache` fetches the build caches of Mathlib, Foundation and this library, and `just build`
+runs it first.
 
 ### Review and merge
 
@@ -159,14 +141,15 @@ An open pull request labelled `update-deps` comes before all of this; see
 
 ## Dependency pins and Foundation
 
-`lakefile.toml` follows Foundation's `master`, `lake-manifest.json` records the exact revision
-that resolves to, and `lean-toolchain` equals Foundation's. The manifest and the toolchain move
-together, forward only, and nobody bumps them by hand: `lake update` is the workflow's to run.
-Forgive, the axiom audit, is pinned to the tag naming that toolchain instead, because it reads
-Lean's internals and only compiles at a revision written for it; the workflow moves that pin with
-the toolchain, and leaves it alone when Forgive has no tag for the new one. Which packages are
-followed, and which are pinned to the toolchain's tag, are two lists in the workflow's `env`; the
-repositories behind them are read from `lakefile.toml`, never spelled out twice.
+`lakefile.toml` follows Foundation's `master`, `lake-manifest.json` records the exact revision that
+resolves to, and `lean-toolchain` equals Foundation's. The manifest and the toolchain move together,
+forward only, and nobody bumps them by hand: `lake update` is the workflow's to run. Forgive, the
+axiom audit, and OpenProblem, the command `open_problem`, are pinned to the tag naming that
+toolchain instead, because they read Lean's internals and only compile at a revision written for it;
+the workflow moves those pins with the toolchain, and leaves alone the pin of a package that has no
+tag for the new one. Which packages are followed, and which are pinned to the toolchain's tag, are
+two lists in the workflow's `env`; the repositories behind them are read from `lakefile.toml`, never
+spelled out twice.
 
 [`.github/workflows/update-deps.yml`](../.github/workflows/update-deps.yml) moves
 them every six hours, and on demand from the Actions tab (`workflow_dispatch`). It keeps one

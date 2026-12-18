@@ -368,6 +368,32 @@ theorem provable_of_cut (θ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (p : Fin k
   exact ⟨_, derivationOf_modusPonensCode hθ' hβ
     (derivationOf_modusPonensCode (hAf x) (by simp [hθ', hβ]) hspec hd₁) hd₂⟩
 
+/-- The instance by the numerals of `v` of `∃ y, φ(y, x⃗)` with `φ` bounded is internally provable
+where it holds at `v`. -/
+theorem sigma1_complete (φ : ℬ[<, ℒₒᵣ].Semisentence (k + 1)) (v : Fin k → V)
+    (h : ∃ w, φ.val.Evalb (w :> v)) :
+    Provable T (substNumerals ((⌜(∃¹ φ.val : ArithmeticSemisentence k)⌝ : ℕ) : V) v) := by
+  obtain ⟨w, hw⟩ := h
+  have hT : T ⊢ ∀¹* (φ.val 🡒 Rew.subst (fun i ↦ #i.succ) ▹ (∃¹ φ.val)) :=
+    provable_of_models_PeanoMinus fun M _ _ ↦ by
+      simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_imply,
+        Semiformula.eval_substs, LogicalConnective.Prop.arrow_eq]
+      intro e h
+      apply Semiformula.eval_ex.mpr
+      use e 0
+      convert h
+      funext i
+      cases i using Fin.cases <;> simp
+  have := provable_substNumerals_of_provable_imp hT ((bounded_complete (T := T) φ).provable hw)
+  rwa [substNumerals_natCast_quote_rew_subst (w :> v) (∃¹ φ.val) _ (g := v)
+    fun i ↦ IsNumeralInstance.bvar_of_eq _ i.succ rfl] at this
+
+lemma sigma1_complete_of_prenexHierarchy {φ : ArithmeticSemisentence k}
+    (hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1 φ) {v : Fin k → V} (h : φ.Evalb v) :
+    Provable T (substNumerals ((⌜φ⌝ : ℕ) : V) v) := by
+  obtain ⟨ψ, hψ, rfl⟩ := Bounding.PrenexHierarchy.sigma_succ_iff.mp hφ
+  exact sigma1_complete ⟨ψ, Bounding.PrenexHierarchy.zero_iff_bounded.mp hψ⟩ v (by simpa using h)
+
 end Bootstrapping
 end EA
 end FFL.FirstOrder.Arithmetic

@@ -822,7 +822,7 @@ lemma derivable_comp_varEqual (hL : L.SymbolsStandard V) (t : Term V L) :
         (iff L (varEqual L L (Bootstrapping.compTable L L tbl₁ tbl₂) t)
           (translate L L tbl₁ (varEqual L L tbl₂ t)))) (negDomSet L tbl₁.[0] t)) := by
     intro t ht
-    induction ht using IsSemiterm.induction' 𝚺 with
+    induction ht using IsSemiterm.induction 𝚺 with
     | definable => definability
     | bvar z hz => simp at hz
     | fvar x =>
@@ -1052,7 +1052,7 @@ theorem derivable_comp_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSent
   have hdom : IsSemiformula L 1 tbl₁.[0] := h₁.domain.isSemiformula
   have hs (M : V) := IsFormulaSet.negDomSet (L := L) hdom M
   have hv := IsTable.comp_iff_val h₁ hT₂ hc
-  induction hp using IsFormula.sigma1_structural_induction' with
+  induction hp using IsFormula.sigma1_structural_induction with
   | definable => definability
   | rel k r v hR hv' =>
     obtain ⟨k, R, rfl, rfl⟩ := hL.1 _ _ hR

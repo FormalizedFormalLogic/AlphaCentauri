@@ -75,16 +75,16 @@ rewrite, so it is written as if it were already there.
   fixed in PR #112. A `statement-formalized` PR must run `#check @Name` on every `axiom` it adds
   and confirm the printed type keeps every intended hypothesis.
 - **Open problems are stated with `open_problem`, never as axioms.** An `axiom` is reserved for a
-  known theorem awaiting formalization: a statement of unknown truth may be false, or contradict
-  a known theorem together with another one. `open_problem Name := p` (from
-  `AlphaCentauri/OpenProblem.lean`) declares `def Name : Prop := p` and records it, so that
-  `just open-problems` lists it, with its docstring, on the project's pages; it is not listed in
-  `forgive.yml`. `Name` is the name the theorem would carry, following the naming of theorems
-  (`provable_infinitudeOfPrimes_ISigma0`, `IE1_strictlyWeakerThan_ISigma0`), so that proving it
-  keeps the name. The docstring is mandatory and asks `p` as a question (``Does
-  `𝗜𝚺₀` prove `infinitudeOfPrimes`?``), then cites the source; it does not say
-  that the problem is open. A result that depends on an open problem takes it as a hypothesis
-  `(h : Name)`.
+  known theorem awaiting formalization: a statement of unknown truth may be false, or contradict a
+  known theorem together with another one. `open_problem Name := p`, from the package
+  [OpenProblem](https://github.com/FormalizedFormalLogic/open-problem) (`import OpenProblem`),
+  declares `def Name : Prop := p` and records it, so that `just open-problems` lists it, with its
+  docstring, on the project's pages; it is not listed in `forgive.yml`. `Name` is the name the
+  theorem would carry, following the naming of theorems (`provable_infinitudeOfPrimes_ISigma0`,
+  `IE1_strictlyWeakerThan_ISigma0`), so that proving it keeps the name. The docstring is mandatory
+  and asks `p` as a question (``Does `𝗜𝚺₀` prove `infinitudeOfPrimes`?``), then cites the source; it
+  does not say that the problem is open. A result that depends on an open problem takes it as a
+  hypothesis `(h : Name)`.
 - **No `axiom` or `open_problem` in a `Basic.lean`.** As a rule, a `Basic.lean` holds only the
   definitions of its subject and the facts proved about them, which every other module of the
   subject imports. An `axiom` or an `open_problem` goes in a module of its own, or in the module

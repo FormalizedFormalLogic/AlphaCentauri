@@ -330,15 +330,16 @@ private lemma induction_of_closure (hI : ∀ x ∈ I.carrier, Small x) {motive :
     simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
       Bounding.bounded_absolute I.endExtension.emb hφ ![x] v
   by_contra ha
-  obtain ⟨u, hu⟩ := exists_formula (ε := I.endExtension.emb ∘ v) hI (fun j ↦ (v j).2)
-    (Bounding.Closure.neg hφ) (squarePair_add_one_mem a.2 I.zero_mem)
+  obtain ⟨u, hu⟩ := exists_formula (ε := I.endExtension.emb ∘ v) hI (fun j ↦ (v j).property)
+    (Bounding.Closure.neg hφ) (squarePair_add_one_mem a.property I.zero_mem)
   have h₂ {y : N} (hy : y ≤ a) :
       Mem (squarePair y 0) u ↔ ¬φ.Eval ![y] (I.endExtension.emb ∘ v) := by
     simpa [tuple] using hu ![y] (lt_succ_iff_le.mpr (squarePair_le_squarePair hy le_rfl))
   have ha' := (h₂ le_rfl).mpr ((h₁ a).not.mp ha)
   obtain ⟨y, hy, hmin⟩ := exists_least ha'
   have hya : y ≤ a := not_lt.mp fun h ↦ hmin _ h ha'
-  have hyI : y ∈ I.carrier := hya.lt_or_eq.elim (fun h ↦ I.mem_of_lt h a.2) fun h ↦ h ▸ a.2
+  have hyI : y ∈ I.carrier :=
+    hya.lt_or_eq.elim (fun h ↦ I.mem_of_lt h a.property) fun h ↦ h ▸ a.property
   rcases eq_zero_or_pos y with rfl | hpos
   · exact (h₂ hya).mp hy ((h₁ 0).mp h0)
   obtain ⟨z, rfl⟩ := eq_succ_of_pos hpos

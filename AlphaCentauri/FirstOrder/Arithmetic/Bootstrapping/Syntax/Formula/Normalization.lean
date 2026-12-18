@@ -121,7 +121,7 @@ lemma termNf_of_isClosedTerm (h : (ℒₒᵣ).IsClosedTerm t) : termNf t = numer
   · simp [termNf, construction, hf, hv, h]
 
 lemma IsSemiterm.termNf (ht : IsSemiterm ℒₒᵣ n t) : IsSemiterm ℒₒᵣ n (termNf t) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => simpa using hz
   | fvar x => simp
@@ -151,7 +151,7 @@ lemma IsUTermVec.termNfVec (hv : IsUTermVec ℒₒᵣ k v) : IsUTermVec ℒₒ�
 
 lemma isClosedTerm_termNf_iff (ht : IsUTerm ℒₒᵣ t) :
     (ℒₒᵣ).IsClosedTerm (termNf t) ↔ (ℒₒᵣ).IsClosedTerm t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z => simp
   | fvar x => simp [Language.IsClosedSemiterm.not_fvar]
@@ -168,7 +168,7 @@ lemma isClosedTerm_termNf_iff (ht : IsUTerm ℒₒᵣ t) :
 
 @[simp]
 lemma termVal_termNf (ht : IsUTerm ℒₒᵣ t) : termVal e (termNf t) = termVal e t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z => simp
   | fvar x => simp
@@ -213,7 +213,7 @@ lemma termNf_func_congr {a b : V} (hf : (ℒₒᵣ).IsFunc k f) (ha : IsUTermVec
 
 @[simp]
 lemma termNf_termNf (ht : IsUTerm ℒₒᵣ t) : termNf (termNf t) = termNf t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z => simp
   | fvar x => simp
@@ -228,7 +228,7 @@ lemma termNf_termNf (ht : IsUTerm ℒₒᵣ t) : termNf (termNf t) = termNf t :=
 lemma termNf_termSubst (hw : IsSemitermVec ℒₒᵣ n m w) (hw' : IsSemitermVec ℒₒᵣ n m w')
     (H : ∀ i < n, termNf w.[i] = termNf w'.[i]) (ht : IsSemiterm ℒₒᵣ n t) :
     termNf (termSubst ℒₒᵣ w t) = termNf (termSubst ℒₒᵣ w' (termNf t)) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => simp [H z hz]
   | fvar x => simp
@@ -246,7 +246,7 @@ lemma termNf_termSubst (hw : IsSemitermVec ℒₒᵣ n m w) (hw' : IsSemitermVec
 
 lemma isClosedTerm_termBShift_iff (ht : IsUTerm ℒₒᵣ t) :
     (ℒₒᵣ).IsClosedTerm (termBShift ℒₒᵣ t) ↔ (ℒₒᵣ).IsClosedTerm t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z => simp
   | fvar x => simp [Language.IsClosedSemiterm.not_fvar]
@@ -261,7 +261,7 @@ lemma isClosedTerm_termBShift_iff (ht : IsUTerm ℒₒᵣ t) :
 
 lemma termNf_termBShift (ht : IsUTerm ℒₒᵣ t) :
     termNf (termBShift ℒₒᵣ t) = termBShift ℒₒᵣ (termNf t) := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z => simp
   | fvar x => simp
@@ -367,7 +367,7 @@ lemma nf_qqExss (hp : IsUFormula ℒₒᵣ p) (k : V) : nf (qqExss p k) = qqExss
 
 @[simp]
 lemma IsSemiformula.nf (hp : IsSemiformula ℒₒᵣ n p) : IsSemiformula ℒₒᵣ n (nf p) := by
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv => simp [hR, hv.isUTerm, hv.termNfVec]
   | nrel n k R v hR hv => simp [hR, hv.isUTerm, hv.termNfVec]
@@ -382,7 +382,7 @@ lemma IsUFormula.nf (hp : IsUFormula ℒₒᵣ p) : IsUFormula ℒₒᵣ (nf p) 
   hp.isSemiformula.nf.isUFormula
 
 lemma nf_neg (hp : IsUFormula ℒₒᵣ p) : nf (neg ℒₒᵣ p) = neg ℒₒᵣ (nf p) := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k R v hR hv => simp [hR, hv, hv.termNfVec]
   | nrel k R v hR hv => simp [hR, hv, hv.termNfVec]
@@ -399,7 +399,7 @@ lemma termNfVec_termNfVec (hv : IsUTermVec ℒₒᵣ k v) : termNfVec k (termNfV
 
 @[simp]
 lemma nf_nf (hp : IsUFormula ℒₒᵣ p) : nf (nf p) = nf p := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k R v hR hv => simp [hR, hv, hv.termNfVec, termNfVec_termNfVec hv]
   | nrel k R v hR hv => simp [hR, hv, hv.termNfVec, termNfVec_termNfVec hv]
@@ -425,7 +425,7 @@ terms. -/
 lemma nf_subst (hw : IsSemitermVec ℒₒᵣ n m w) (hw' : IsSemitermVec ℒₒᵣ n m w')
     (H : ∀ i < n, termNf w.[i] = termNf w'.[i]) (hp : IsSemiformula ℒₒᵣ n p) :
     nf (subst ℒₒᵣ w p) = nf (subst ℒₒᵣ w' (nf p)) := by
-  induction hp using IsSemiformula.pi1_structural_induction' generalizing m w w' with
+  induction hp using IsSemiformula.pi1_structural_induction generalizing m w w' with
   | definable => definability
   | rel n k R v hR hv =>
     rw [substs_rel hR hv.isUTerm, nf_rel hR hv.isUTerm, substs_rel hR hv.termNfVec.isUTerm,
@@ -513,7 +513,7 @@ lemma nf_qqBex (hu : IsUTerm ℒₒᵣ u) (hq : IsUFormula ℒₒᵣ q) :
   rw [nf_exs (IsUFormula.and.mpr ⟨h, hq⟩), nf_and h hq, nf_qqLT (by simp) hu, termNf_bvar]
 
 lemma IsBounded.nf (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) : IsBounded (nf p) := by
-  induction h using IsBounded.induction' 𝚺 with
+  induction h using IsBounded.induction 𝚺 with
   | definable => definability
   | verum => simp
   | falsum => simp
@@ -543,7 +543,7 @@ lemma exists_eq_termBShift_of_termNf_eq (ht : IsSemiterm ℒₒᵣ (n + 1) t) (h
   have hρ : IsSemitermVec ℒₒᵣ (n + 1) n (^&0 ∷ bvarVec 0 n) :=
     IsSemitermVec.cons_iff.mpr ⟨by simp, IsSemitermVec.bvarVec (by simp)⟩
   use termSubst ℒₒᵣ (^&0 ∷ bvarVec 0 n) t, (hρ.termSubst ht).isUTerm
-  induction ht using IsSemiterm.induction' 𝚷 generalizing u with
+  induction ht using IsSemiterm.induction 𝚷 generalizing u with
   | definable => definability
   | bvar z hz =>
     rcases zero_or_succ z with rfl | ⟨z, rfl⟩
@@ -632,7 +632,7 @@ private lemma eq_bvar_zero_and_exists_termBShift_of_termNfVec_eq {a c : V}
 
 lemma IsBounded.of_nf (hp : IsSemiformula ℒₒᵣ n p) (h : IsBounded (Bootstrapping.nf p)) :
     IsBounded p := by
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv => simp
   | nrel n k R v hR hv => simp
@@ -694,7 +694,7 @@ lemma IsSigmaPrenex.nf {k : V} (hp : IsUFormula ℒₒᵣ p) (h : IsSigmaPrenex 
 
 lemma BoundedSatisfied.nf_iff (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) :
     BoundedSatisfied e (nf p) ↔ BoundedSatisfied e p := by
-  induction h using IsBounded.induction' 𝚷 generalizing e with
+  induction h using IsBounded.induction 𝚷 generalizing e with
   | definable => definability
   | verum => simp
   | falsum => simp
@@ -732,7 +732,7 @@ lemma BoundedSatisfied.nf_iff (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) :
 
 lemma termFreeVariables_termNf (ht : IsUTerm ℒₒᵣ t) :
     termFreeVariables ℒₒᵣ (termNf t) = termFreeVariables ℒₒᵣ t := by
-  induction ht using IsUTerm.induction' 𝚺 with
+  induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
   | bvar z => simp
   | fvar x => simp
@@ -757,7 +757,7 @@ lemma termFreeVariablesVec_termNfVec (hv : IsUTermVec ℒₒᵣ k v) :
 @[simp]
 lemma freeVariables_nf (hp : IsUFormula ℒₒᵣ p) :
     freeVariables ℒₒᵣ (nf p) = freeVariables ℒₒᵣ p := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction' with
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
   | rel k R v hR hv => simp [hR, hv, hv.termNfVec, termFreeVariablesVec_termNfVec hv]
   | nrel k R v hR hv => simp [hR, hv, hv.termNfVec, termFreeVariablesVec_termNfVec hv]

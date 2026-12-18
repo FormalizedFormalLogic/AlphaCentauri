@@ -2,6 +2,8 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Misc
+public import AlphaCentauri.Syntax.Predicate.Language
 
 /-!
 # Models of arithmetic
@@ -28,6 +30,121 @@ lemma models_iff_of_provable_allClosure {T : ArithmeticTheory} {M : Type*} [ORin
   have h₁ : ∀ v, M ⊧/v φ ↔ M ⊧/v ψ := by
     simpa [models_iff] using models_of_provable (M := M) inferInstance h
   exact h₁ v
+
+section exponential
+
+open Language
+
+variable (M : Type*) [ExponentialStructure M]
+
+/-- The structure of `ℒₑₓₚ` given by the operations of `M`. -/
+instance standardExpModel : Tarski.Structure ℒₑₓₚ M where
+  func
+    | _, .zero => fun _ ↦ 0
+    | _, .one => fun _ ↦ 1
+    | _, .add => fun v ↦ v 0 + v 1
+    | _, .mul => fun v ↦ v 0 * v 1
+    | _, .exp => fun v ↦ Exp.exp (v 0)
+  rel
+    | _, .eq => fun v ↦ v 0 = v 1
+    | _, .lt => fun v ↦ v 0 < v 1
+
+instance : Tarski.Structure.Zero ℒₑₓₚ M := ⟨rfl⟩
+
+instance : Tarski.Structure.One ℒₑₓₚ M := ⟨rfl⟩
+
+instance : Tarski.Structure.Add ℒₑₓₚ M := ⟨fun _ _ ↦ rfl⟩
+
+instance : Tarski.Structure.Mul ℒₑₓₚ M := ⟨fun _ _ ↦ rfl⟩
+
+instance : Tarski.Structure.Exp ℒₑₓₚ M := ⟨fun _ ↦ rfl⟩
+
+instance : Tarski.Structure.Eq ℒₑₓₚ M := ⟨fun _ _ ↦ iff_of_eq rfl⟩
+
+instance : Tarski.Structure.LT ℒₑₓₚ M := ⟨fun _ _ ↦ iff_of_eq rfl⟩
+
+lemma standardExpModel_unique (s : Tarski.Structure ℒₑₓₚ M) [Tarski.Structure.Zero ℒₑₓₚ M]
+    [Tarski.Structure.One ℒₑₓₚ M] [Tarski.Structure.Add ℒₑₓₚ M] [Tarski.Structure.Mul ℒₑₓₚ M]
+    [Tarski.Structure.Exp ℒₑₓₚ M] [Tarski.Structure.Eq ℒₑₓₚ M] [Tarski.Structure.LT ℒₑₓₚ M] :
+    s = standardExpModel M := by
+  ext k f v
+  · cases f
+    · exact Tarski.Structure.zero_eq_of_lang (L := ℒₑₓₚ) v
+    · exact Tarski.Structure.one_eq_of_lang (L := ℒₑₓₚ) v
+    · exact Tarski.Structure.add_eq_of_lang (L := ℒₑₓₚ)
+    · exact Tarski.Structure.mul_eq_of_lang (L := ℒₑₓₚ)
+    · exact Tarski.Structure.exp_eq_of_lang (L := ℒₑₓₚ)
+  · cases f
+    · exact Tarski.Structure.eq_lang (L := ℒₑₓₚ) (M := M) (v := v)
+    · exact Tarski.Structure.lt_lang (L := ℒₑₓₚ) (M := M) (v := v)
+
+variable {M} {ξ : Type*} {n : ℕ} {e : Fin n → M} {ε : ξ → M}
+
+open Semiterm Semiformula
+
+@[simp]
+lemma val_zero_oRingExp (v : Fin 0 → Semiterm ℒₑₓₚ ξ n) :
+    (func ORingExp.Func.zero v).val e ε = (0 : M) := rfl
+
+@[simp]
+lemma val_one_oRingExp (v : Fin 0 → Semiterm ℒₑₓₚ ξ n) :
+    (func ORingExp.Func.one v).val e ε = (1 : M) := rfl
+
+@[simp]
+lemma val_add_oRingExp (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+    (func ORingExp.Func.add v).val e ε = (v 0).val e ε + (v 1).val e ε := rfl
+
+@[simp]
+lemma val_mul_oRingExp (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+    (func ORingExp.Func.mul v).val e ε = (v 0).val e ε * (v 1).val e ε := rfl
+
+@[simp]
+lemma val_exp_oRingExp (v : Fin 1 → Semiterm ℒₑₓₚ ξ n) :
+    (func ORingExp.Func.exp v).val e ε = Exp.exp ((v 0).val e ε) := rfl
+
+@[simp]
+lemma eval_rel_eq_oRingExp (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+    Eval e ε (.rel ORing.Rel.eq v) ↔ (v 0).val e ε = (v 1).val e ε := Iff.rfl
+
+@[simp]
+lemma eval_rel_lt_oRingExp (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+    Eval e ε (.rel ORing.Rel.lt v) ↔ (v 0).val e ε < (v 1).val e ε := Iff.rfl
+
+@[simp]
+lemma eval_nrel_eq_oRingExp (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+    Eval e ε (.nrel ORing.Rel.eq v) ↔ (v 0).val e ε ≠ (v 1).val e ε := Iff.rfl
+
+@[simp]
+lemma eval_nrel_lt_oRingExp (v : Fin 2 → Semiterm ℒₑₓₚ ξ n) :
+    Eval e ε (.nrel ORing.Rel.lt v) ↔ ¬(v 0).val e ε < (v 1).val e ε := Iff.rfl
+
+@[simp]
+lemma eval_lMap_oRingExp (φ : Semiformula ℒₒᵣ ξ n) :
+    Eval e ε (lMap Hom.oRingExp φ) ↔ Eval e ε φ := by
+  have : (standardExpModel M).lMap Hom.oRingExp = standardModel M := by
+    ext _ f
+    · cases f <;> rfl
+    · cases f <;> rfl
+  rw [eval_lMap, this]
+
+end exponential
+
+/-- A sentence of `ℒₑₓₚ` true in every model of `T` with its standard structure is provable. -/
+lemma complete_oRingExp (T : Theory ℒₑₓₚ) [𝗘𝗤 ℒₑₓₚ ⪯ T] (φ : Sentence ℒₑₓₚ)
+    (H : ∀ (M : Type*) [ExponentialStructure M] [M↓[ℒₑₓₚ] ⊧* T], M↓[ℒₑₓₚ] ⊧ φ) : T ⊢ φ := by
+  apply Theory.Proof.complete
+  apply consequence_iff_eq.mpr
+  intro M _ _ _ hT
+  let s : Tarski.Structure ℒₑₓₚ (Tarski.Structure.Model ℒₑₓₚ M) :=
+    Tarski.Structure.ofEquiv (Tarski.Structure.Model.equiv ℒₑₓₚ M)
+  have e := standardExpModel_unique (Tarski.Structure.Model ℒₑₓₚ M) s
+  have hT' : (Tarski.Structure.Model ℒₑₓₚ M)↓[ℒₑₓₚ] ⊧* T :=
+    Tarski.Structure.ElementaryEquiv.modelsTheory.mp hT
+  apply (Tarski.Structure.ElementaryEquiv.models (M₂ := Tarski.Structure.Model ℒₑₓₚ M)).mpr
+  change (Tarski.Structure.Model ℒₑₓₚ M)↓[ℒₑₓₚ] ⊧ φ
+  clear_value s
+  subst e
+  exact H _
 
 end Arithmetic
 

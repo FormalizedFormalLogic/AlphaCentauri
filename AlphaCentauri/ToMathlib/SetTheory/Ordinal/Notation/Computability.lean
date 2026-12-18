@@ -289,18 +289,18 @@ private theorem computable_Nfb : Computable Nfb :=
 variable (a : ℕ)
 
 /-- The structural NF-code of the `a`-th notation. -/
-private noncomputable def enc (a : ℕ) : ℕ := encodeONote (natCode a).1
+private noncomputable def enc (a : ℕ) : ℕ := encodeONote (natCode a).val
 
-private lemma decodeONote_enc : decodeONote (enc a) = (natCode a).1 := by
+private lemma decodeONote_enc : decodeONote (enc a) = (natCode a).val := by
   rw [enc, decodeONote_encodeONote]
 
 private lemma nf_decode_enc : (decodeONote (enc a)).NF := by
-  rw [decodeONote_enc]; exact (natCode a).2
+  rw [decodeONote_enc]; exact (natCode a).property
 
 private lemma enc_injective : Function.Injective enc := by
   intro a b hab
   apply_fun decodeONote at hab
-  have h_eq : (natCode a).1 = (natCode b).1 := by simpa [decodeONote_enc] using hab
+  have h_eq : (natCode a).val = (natCode b).val := by simpa [decodeONote_enc] using hab
   exact natCode.injective (Subtype.ext h_eq)
 
 private lemma enc_surjOn {n : ℕ} (h : (decodeONote n).NF) : ∃ a, enc a = n := by

@@ -5,7 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Factorial
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Prime
-import AlphaCentauri.OpenProblem
+import OpenProblem
 /-!
 # The infinitude of primes
 

@@ -98,8 +98,7 @@ descriptive slug and open the pull request directly; the PR is the record.
   axiomatizability), and never invent a top-level directory for a theme. A file may add to a
   directory Foundation has, or sit beside a Foundation file of the same name; a theme that Foundation
   has no directory for gets a subdirectory of the closest one. `AlphaCentauri/InterpretabilityLogic/`
-  (Foundation's former `InterpretabilityLogic`), `AlphaCentauri/OpenProblem*` and the generators
-  are the only exceptions.
+  (Foundation's former `InterpretabilityLogic`) and the generators are the only exceptions.
 - **Generic material goes to its own module, sorted by where it is headed.** A lemma that
   mentions none of the notions the module is about — a Mathlib or Foundation gap, a transfer
   principle, a coding identity — does not belong next to the theorem that first needed it.

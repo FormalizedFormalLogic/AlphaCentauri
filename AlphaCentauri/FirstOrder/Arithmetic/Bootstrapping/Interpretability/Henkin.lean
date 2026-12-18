@@ -116,7 +116,7 @@ variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] [V↓[ℒ
 theorem henkinTranslation_term {n : ℕ} (t : ClosedSemiterm L n)
     {e : Fin n → (henkinTranslation S T).Model V} {u : Fin n → V}
     (h : ∀ i, HenkinEq S (e i : V) (u i)) :
-    HenkinSet S (Bootstrapping.Semiformula.equal
+    HenkinSet S ∅ (Bootstrapping.Semiformula.equal
       ((⌜t⌝ : Bootstrapping.Semiterm V L n).subst
         (fun i ↦ Bootstrapping.Semiterm.fvar (u i) : Bootstrapping.SemitermVec V L n 0))
       (Bootstrapping.Semiterm.fvar
@@ -171,7 +171,7 @@ theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
     {e : Fin n → (henkinTranslation S T).Model V} {u : Fin n → V}
     (h : ∀ i, HenkinEq S (e i : V) (u i)) :
     ((henkinTranslation S T).Model V) ⊧/e β ↔
-      HenkinSet S ((⌜β⌝ : Bootstrapping.Semiformula V L n).subst
+      HenkinSet S ∅ ((⌜β⌝ : Bootstrapping.Semiformula V L n).subst
         (fun i ↦ Bootstrapping.Semiterm.fvar (u i) : Bootstrapping.SemitermVec V L n 0)).val := by
   have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) S
   have hcons : S.Consistent V := consistent_of_models_con S T
@@ -251,7 +251,8 @@ noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳ S where
     have h := henkinTranslation_truth S T (V := V) σ (e := ![]) (u := ![]) (fun i ↦ i.elim0)
     apply h.mpr
     rw [Bootstrapping.Semiformula.subst_nil_eq_self]
-    exact HenkinSet.of_provable S (by simp) (internalize_provability (Entailment.by_axm hσ))
+    exact HenkinSet.of_provable S IsFormulaSet.empty (by simp)
+      (internalize_provability (Entailment.by_axm hσ))
 
 end sentential
 
@@ -318,12 +319,12 @@ lemma eval_henkinListDef {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* �
 
 lemma eval_henkinRelDef {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {k : ℕ} (R : (ℒₒᵣ).Rel k)
     (v : Fin k → V) : V ⊧/v (henkinRelDef S R).val ↔
-      HenkinSet S (Semiformula.rel R (fun i ↦ Semiterm.fvar (v i)) : Formula V ℒₒᵣ).val :=
+      HenkinSet S ∅ (Semiformula.rel R (fun i ↦ Semiterm.fvar (v i)) : Formula V ℒₒᵣ).val :=
   henkinRel_val S R v
 
 lemma eval_henkinFuncDef {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {k : ℕ}
     (F : (ℒₒᵣ).Func k) (y : V) (v : Fin k → V) : V ⊧/(y :> v) (henkinFuncDef S F).val ↔
-      HenkinSet S (Semiformula.equal (Semiterm.func F (fun i ↦ Semiterm.fvar (v i)))
+      HenkinSet S ∅ (Semiformula.equal (Semiterm.func F (fun i ↦ Semiterm.fvar (v i)))
         (Semiterm.fvar y) : Formula V ℒₒᵣ).val :=
   henkinFunc_val S F y v
 
@@ -521,8 +522,9 @@ lemma tprovable_henkinSatisfiesF_axiom (s : Term V ℒₒᵣ) (hp : p ∈ S.Δ�
       intro W _ _ _ _ e he
       have h : e 0 ∈ S.Δ₁Class ∧ IsFormula ℒₒᵣ (e 0) ∧ e 1 = 0 := by simpa using he
       suffices HenkinSatisfies S (e 0) 0 (e 2) by simpa [h.2.2] using this
-      exact (henkinSatisfies_zero_iff h.2.1 (e 2)).mpr (HenkinSet.of_provable S h.2.1
-        (Derivable.by_axm (by simp [h.2.1]) _ (by simp) h.1).toProvable))
+      exact (henkinSatisfies_zero_iff h.2.1 (e 2)).mpr
+        (HenkinSet.of_provable S IsFormulaSet.empty h.2.1
+          (Derivable.by_axm (by simp [h.2.1]) _ (by simp) h.1).toProvable))
     (w := ![p, 0]) (by simp [hp, hf]) ![𝕹 p, 𝕹 0, s] (by simp [Fin.forall_fin_succ])
 
 variable [𝗘𝗤 ℒₒᵣ ⪯ S]
@@ -871,7 +873,7 @@ lemma provable_henkinTermEquivCode (ht : (ℒₒᵣ).IsClosedSemiterm n t) :
   have h := ht.termShift_eq
   clear ht
   revert h
-  induction hs using IsSemiterm.induction' 𝚺 with
+  induction hs using IsSemiterm.induction 𝚺 with
   | definable =>
     unfold henkinTermEquivCode
     definability
@@ -1013,7 +1015,7 @@ lemma provable_henkinEquivCode (hp : (ℒₒᵣ).IsSemisentence n p) :
     simpa [val_henkinEquiv] using tprovable_iff_provable.mp h
   have hs := hp.isSemiformula
   revert hp
-  induction hs using IsSemiformula.sigma1_structural_induction' with
+  induction hs using IsSemiformula.sigma1_structural_induction with
   | definable =>
     unfold henkinEquivCode
     definability

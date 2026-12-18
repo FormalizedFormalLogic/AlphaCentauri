@@ -589,7 +589,7 @@ lemma of_cutFreeDerivation (h : CutFreeDerivation T d) : RankedDerivation T 0 d 
 lemma toCutFreeDerivation (h : RankedDerivation T 0 d) : CutFreeDerivation T d := by
   obtain ⟨hd, hr⟩ := h
   revert hr
-  induction hd using Derivation.induction1' 𝚺 with
+  induction hd using Derivation.induction1 𝚺 with
   | definable => definability
   | hAxL s hs p hp hn =>
     intro _
@@ -827,7 +827,7 @@ semiterm. -/
 @[simp]
 lemma IsSemiterm.termFvSubst {n w t : V} (hw : IsSemitermVec L (len w) n w)
     (ht : IsSemiterm L n t) : IsSemiterm L n (termFvSubst L w t) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     simp [hz]
@@ -985,7 +985,7 @@ semiformula. -/
 lemma IsSemiformula.fvSubst {n w p : V} (hw : IsSemitermVec L (len w) n w)
     (hp : IsSemiformula L n p) : IsSemiformula L n (fvSubst L w p) := by
   revert w hw
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     intro w hw
@@ -1012,7 +1012,7 @@ lemma IsSemiformula.fvSubst {n w p : V} (hw : IsSemitermVec L (len w) n w)
 lemma fvSubst_neg {n w p : V} (hw : IsSemitermVec L (len w) n w)
     (hp : IsSemiformula L n p) : fvSubst L w (neg L p) = neg L (fvSubst L w p) := by
   revert w
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     intro w hw
@@ -1061,7 +1061,7 @@ lemma fvSubst_neg {n w p : V} (hw : IsSemitermVec L (len w) n w)
 lemma formulaComplexity_fvSubst {n w p : V} (hw : IsSemitermVec L (len w) n w)
     (hp : IsSemiformula L n p) : formulaComplexity L (fvSubst L w p) = formulaComplexity L p := by
   revert w
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     intro w hw
@@ -1092,7 +1092,7 @@ lemma termShift_termFvSubst {n w t : V}
     (hw : IsSemitermVec L (len w) n w) (ht : IsSemiterm L n t) :
     termShift L (termFvSubst L w t) =
       termFvSubst L (^&0 ∷ termShiftVec L (len w) w) (termShift L t) := by
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z _ =>
     simp
@@ -1123,7 +1123,7 @@ lemma shift_fvSubst {n w p : V} (hw : IsSemitermVec L (len w) n w)
     shift L (fvSubst L w p) =
       fvSubst L (^&0 ∷ termShiftVec L (len w) w) (shift L p) := by
   revert w
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     intro w hw
@@ -1194,7 +1194,7 @@ lemma termFvSubst_termBShift_closed {n w t : V}
     (hw : IsSemitermVec L (len w) 0 w) (ht : IsSemiterm L n t) :
     termFvSubst L w (termBShift L t) = termBShift L (termFvSubst L w t) := by
   have hw' : IsSemitermVec L (len w) n w := hw.weaken (by simp)
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z _ =>
     simp
@@ -1228,7 +1228,7 @@ lemma termFvSubst_termSubst {n m w v t : V}
     termFvSubst L w (termSubst L v t) =
       termSubst L (termFvSubstVec L n w v) (termFvSubst L w t) := by
   have hw' : IsSemitermVec L (len w) n w := hw.weaken (by simp)
-  induction ht using IsSemiterm.induction' 𝚺 with
+  induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     rw [termSubst_bvar, termFvSubst_bvar, termSubst_bvar,
@@ -1362,7 +1362,7 @@ lemma fvSubst_subst {n m w v p : V}
     fvSubst L w (subst L v p) =
       subst L (termFvSubstVec L n w v) (fvSubst L w p) := by
   revert m w v
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R ts hR hts =>
     intro m w v hw hv
@@ -1527,21 +1527,22 @@ lemma exists_eq_termBShift_of_termFvSubst_eq {w n t u : V} (ht : IsSemiterm L (n
     ∃ t', IsUTerm L t' ∧ t = termBShift L t' := by
   have hρ : IsSemitermVec L (n + 1) n (^&0 ∷ bvarVec 0 n) :=
     IsSemitermVec.cons_iff.mpr ⟨by simp, IsSemitermVec.bvarVec (by simp)⟩
-  suffices ∀ t, IsSemiterm L (n + 1) t → ∀ u, IsUTerm L u → termFvSubst L w t = termBShift L u →
+  suffices ∀ u, IsUTerm L u → termFvSubst L w t = termBShift L u →
       t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t) from
-    ⟨_, (hρ.termSubst ht).isUTerm, this t ht u hu h⟩
-  apply IsSemiterm.induction 𝚷 (P := fun t ↦ ∀ u, IsUTerm L u →
-    termFvSubst L w t = termBShift L u → t = termBShift L (termSubst L (^&0 ∷ bvarVec 0 n) t))
-    (by definability)
-  · intro z hz u hu h
+    ⟨_, (hρ.termSubst ht).isUTerm, this u hu h⟩
+  clear h hu
+  induction ht using IsSemiterm.induction 𝚷 with
+  | definable => definability
+  | bvar z hz =>
+    intro u hu h
     rcases zero_or_succ z with rfl | ⟨z, rfl⟩
     · rw [termFvSubst_bvar] at h
       exact absurd h.symm (termBShift_ne_bvar_zero hu)
     · replace hz : z < n := by simpa using hz
       simp [nth_bvarVec 0 n z hz]
-  · intro x u _ _
-    simp
-  · intro k f v hf hv ih u hu h
+  | fvar => simp
+  | func k f v hf hv ih =>
+    intro u hu h
     rw [termFvSubst_func hf hv.isUTerm] at h
     have hρv := hρ.termSubstVec hv
     rcases hu.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩)
@@ -1616,7 +1617,7 @@ the terms coded by a number at most `u` as the shift of free variables. -/
 lemma termFvSubst_eq_termShift (hu : u < len w) (hw : ∀ x < u, w.[x] = ^&(x + 1))
     {n t : V} (ht : IsSemiterm L n t) (h : t ≤ u) : termFvSubst L w t = termShift L t := by
   revert h
-  induction ht using IsSemiterm.induction' 𝚷 with
+  induction ht using IsSemiterm.induction 𝚷 with
   | definable => definability
   | bvar z _ => intro _; simp
   | fvar x =>
@@ -1638,7 +1639,7 @@ the formulas coded by a number at most `u` as the shift of free variables. -/
 lemma fvSubst_eq_shift (hu : u < len w) (hw : ∀ x < u, w.[x] = ^&(x + 1))
     {n p : V} (hp : IsSemiformula L n p) (h : p ≤ u) : fvSubst L w p = shift L p := by
   revert h
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
     intro hle
@@ -1707,7 +1708,7 @@ lemma termFvSubst_termShift (hv : ∀ x < u, x < len v ∧ v.[x] = termFvSubst L
     {n t : V} (ht : IsSemiterm L n t) (h : t ≤ u) :
     termFvSubst L w (termShift L t) = termFvSubst L v t := by
   revert h
-  induction ht using IsSemiterm.induction' 𝚷 with
+  induction ht using IsSemiterm.induction 𝚷 with
   | definable => definability
   | bvar z _ => intro _; simp
   | fvar x =>
@@ -1733,7 +1734,7 @@ lemma fvSubst_shift (hv : ∀ x < u, x < len v ∧ v.[x] = termFvSubst L w ^&(x 
     {n p : V} (hp : IsSemiformula L n p) (h : p ≤ u) :
     fvSubst L w (shift L p) = fvSubst L v p := by
   revert h
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R ts hR hts =>
     intro hle
@@ -1800,7 +1801,7 @@ number at most `u`. -/
 lemma termFvSubst_eq_self (hv : ∀ x < u, x < len v ∧ v.[x] = ^&x)
     {n t : V} (ht : IsSemiterm L n t) (h : t ≤ u) : termFvSubst L v t = t := by
   revert h
-  induction ht using IsSemiterm.induction' 𝚷 with
+  induction ht using IsSemiterm.induction 𝚷 with
   | definable => definability
   | bvar z _ => intro _; simp
   | fvar x =>
@@ -1822,7 +1823,7 @@ number at most `u`. -/
 lemma fvSubst_eq_self (hv : ∀ x < u, x < len v ∧ v.[x] = ^&x)
     {n p : V} (hp : IsSemiformula L n p) (h : p ≤ u) : fvSubst L v p = p := by
   revert h
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R ts hR hts =>
     intro hle
@@ -1878,7 +1879,7 @@ lemma termFvSubst_termFvSubst_eq_self (hw : IsSemitermVec L (len w) 0 w)
     {n t : V} (ht : IsSemiterm L n t) (htu : t ≤ u) :
     termFvSubst L v (termFvSubst L w t) = t := by
   revert htu
-  induction ht using IsSemiterm.induction' 𝚷 with
+  induction ht using IsSemiterm.induction 𝚷 with
   | definable => definability
   | bvar z _ => intro _; simp
   | fvar x =>
@@ -1904,7 +1905,7 @@ lemma fvSubst_fvSubst_eq_self (hw : IsSemitermVec L (len w) 0 w)
     {n p : V} (hp : IsSemiformula L n p) (hpu : p ≤ u) :
     fvSubst L v (fvSubst L w p) = p := by
   revert hpu
-  induction hp using IsSemiformula.pi1_structural_induction' with
+  induction hp using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R ts hR hts =>
     intro hle
@@ -1981,15 +1982,14 @@ lemma termFvSubst_eq_of_termShift_eq (hw : IsUTermVec L (len w) w)
     (hc : termShift L (termFvSubst L w t) = termFvSubst L w t) :
     termFvSubst L w' t = termFvSubst L w t := by
   revert htu hc
-  apply IsSemiterm.induction 𝚷 (P := fun t ↦ t ≤ u →
-      termShift L (termFvSubst L w t) = termFvSubst L w t → termFvSubst L w' t = termFvSubst L w t)
-    ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z _ _
-    simp
-  · intro x hx hc
+  induction ht using IsSemiterm.induction 𝚷 with
+  | definable => definability
+  | bvar => simp
+  | fvar x =>
+    intro hx hc
     exact h x (lt_of_lt_of_le (by simp) hx) hc
-  · intro k f ts hf hts ih hle hc
+  | func k f ts hf hts ih =>
+    intro hle hc
     have hts' := hw.termFvSubstVec hts.isUTerm
     rw [termFvSubst_func hf hts.isUTerm, termShift_func hf hts'] at hc
     have h' := (qqFunc_inj.mp hc).2.2
@@ -2009,11 +2009,10 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     {n p : V} (hp : IsSemiformula L n p) (hpu : p ≤ u)
     (hc : shift L (fvSubst L w p) = fvSubst L w p) : fvSubst L w' p = fvSubst L w p := by
   revert hpu hc
-  apply IsSemiformula.pi1_structural_induction (P := fun _ p ↦ p ≤ u →
-      shift L (fvSubst L w p) = fvSubst L w p → fvSubst L w' p = fvSubst L w p)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R ts hR hts hle hc
+  induction hp using IsSemiformula.pi1_structural_induction with
+  | definable => definability
+  | rel n k R ts hR hts =>
+    intro hle hc
     have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [fvSubst_rel hR hts.isUTerm, shift_rel hR hts'] at hc
     have h' := (qqRel_inj _ _ _ _ _ _).mp hc |>.2.2
@@ -2024,7 +2023,8 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     apply termFvSubst_eq_of_termShift_eq hw.isUTerm h (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
     simpa [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi] using congrArg (·.[i]) h'
-  · intro n k R ts hR hts hle hc
+  | nrel n k R ts hR hts =>
+    intro hle hc
     have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [fvSubst_nrel hR hts.isUTerm, shift_nrel hR hts'] at hc
     have h' := (qqNRel_inj _ _ _ _ _ _).mp hc |>.2.2
@@ -2035,11 +2035,10 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     apply termFvSubst_eq_of_termShift_eq hw.isUTerm h (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
     simpa [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi] using congrArg (·.[i]) h'
-  · intro n _ _
-    simp
-  · intro n _ _
-    simp
-  · intro n p q hp hq ihp ihq hle hc
+  | verum => simp
+  | falsum => simp
+  | and n p q hp hq ihp ihq =>
+    intro hle hc
     have hw' := hw.weaken (zero_le (a := n))
     rw [fvSubst_and hp.isUFormula hq.isUFormula,
       shift_and (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula] at hc
@@ -2048,7 +2047,8 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     rw [fvSubst_and hp.isUFormula hq.isUFormula, fvSubst_and hp.isUFormula hq.isUFormula,
       ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₁,
       ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₂]
-  · intro n p q hp hq ihp ihq hle hc
+  | or n p q hp hq ihp ihq =>
+    intro hle hc
     have hw' := hw.weaken (zero_le (a := n))
     rw [fvSubst_or hp.isUFormula hq.isUFormula,
       shift_or (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula] at hc
@@ -2057,12 +2057,14 @@ lemma fvSubst_eq_of_shift_eq (hw : IsSemitermVec L (len w) 0 w)
     rw [fvSubst_or hp.isUFormula hq.isUFormula, fvSubst_or hp.isUFormula hq.isUFormula,
       ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₁,
       ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle) h₂]
-  · intro n p hp ih hle hc
+  | all n p hp ih =>
+    intro hle hc
     have hw' := hw.weaken (zero_le (a := n + 1))
     rw [fvSubst_all hp.isUFormula, shift_all (hp.fvSubst hw').isUFormula] at hc
     rw [fvSubst_all hp.isUFormula, fvSubst_all hp.isUFormula,
       ih (le_of_lt <| lt_of_lt_of_le (by simp) hle) (by simpa using hc)]
-  · intro n p hp ih hle hc
+  | exs n p hp ih =>
+    intro hle hc
     have hw' := hw.weaken (zero_le (a := n + 1))
     rw [fvSubst_exs hp.isUFormula, shift_exs (hp.fvSubst hw').isUFormula] at hc
     rw [fvSubst_exs hp.isUFormula, fvSubst_exs hp.isUFormula,
@@ -2131,15 +2133,15 @@ lemma termShift_termFvSubst_of_le (hw : IsUTermVec L (len w) w)
     (hc : ∀ i < len w, termShift L w.[i] = w.[i]) (ht : IsSemiterm L n t) (htw : t ≤ len w) :
     termShift L (termFvSubst L w t) = termFvSubst L w t := by
   revert htw
-  apply IsSemiterm.induction 𝚷
-    (P := fun t ↦ t ≤ len w → termShift L (termFvSubst L w t) = termFvSubst L w t) ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z _ _
-    simp
-  · intro x hx
+  induction ht using IsSemiterm.induction 𝚷 with
+  | definable => definability
+  | bvar => simp
+  | fvar x =>
+    intro hx
     have hxw : x < len w := lt_of_lt_of_le (by simp) hx
     simp [termFvSubst_fvar, hxw, hc x hxw]
-  · intro k f ts hf hts ih hle
+  | func k f ts hf hts ih =>
+    intro hle
     have hts' := hw.termFvSubstVec hts.isUTerm
     rw [termFvSubst_func hf hts.isUTerm, termShift_func hf hts']
     apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
@@ -2154,11 +2156,10 @@ lemma isSemisentence_fvSubst_of_le (hw : IsSemitermVec L (len w) 0 w)
     (hpw : p ≤ len w) : L.IsSemisentence n (fvSubst L w p) := by
   apply Language.IsSemisentence.of_shift_eq (hp.fvSubst (hw.weaken (zero_le (a := n))))
   revert hpw
-  apply IsSemiformula.pi1_structural_induction
-    (P := fun _ p ↦ p ≤ len w → shift L (fvSubst L w p) = fvSubst L w p)
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n k R ts hR hts hle
+  induction hp using IsSemiformula.pi1_structural_induction with
+  | definable => definability
+  | rel n k R ts hR hts =>
+    intro hle
     have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [fvSubst_rel hR hts.isUTerm, shift_rel hR hts']
     apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
@@ -2166,7 +2167,8 @@ lemma isSemisentence_fvSubst_of_le (hw : IsSemitermVec L (len w) 0 w)
     rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
     exact termShift_termFvSubst_of_le hw.isUTerm hc (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqRel_of_lt (by rw [hts.lh]; exact hi)) hle)
-  · intro n k R ts hR hts hle
+  | nrel n k R ts hR hts =>
+    intro hle
     have hts' := hw.isUTerm.termFvSubstVec hts.isUTerm
     rw [fvSubst_nrel hR hts.isUTerm, shift_nrel hR hts']
     apply congrArg _ (nth_ext' k (by simp [hts']) (by simp [hts.isUTerm]) ?_)
@@ -2174,27 +2176,29 @@ lemma isSemisentence_fvSubst_of_le (hw : IsSemitermVec L (len w) 0 w)
     rw [nth_termShiftVec hts' hi, nth_termFvSubstVec hts.isUTerm hi]
     exact termShift_termFvSubst_of_le hw.isUTerm hc (hts.nth hi)
       (le_of_lt <| lt_of_lt_of_le (nth_lt_qqNRel_of_lt (by rw [hts.lh]; exact hi)) hle)
-  · intro n _
-    simp
-  · intro n _
-    simp
-  · intro n p q hp hq ihp ihq hle
+  | verum => simp
+  | falsum => simp
+  | and n p q hp hq ihp ihq =>
+    intro hle
     have hw' := hw.weaken (zero_le (a := n))
     rw [fvSubst_and hp.isUFormula hq.isUFormula,
       shift_and (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula,
       ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle),
       ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
-  · intro n p q hp hq ihp ihq hle
+  | or n p q hp hq ihp ihq =>
+    intro hle
     have hw' := hw.weaken (zero_le (a := n))
     rw [fvSubst_or hp.isUFormula hq.isUFormula,
       shift_or (hp.fvSubst hw').isUFormula (hq.fvSubst hw').isUFormula,
       ihp (le_of_lt <| lt_of_lt_of_le (by simp) hle),
       ihq (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
-  · intro n p hp ih hle
+  | all n p hp ih =>
+    intro hle
     have hw' := hw.weaken (zero_le (a := n + 1))
     rw [fvSubst_all hp.isUFormula, shift_all (hp.fvSubst hw').isUFormula,
       ih (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
-  · intro n p hp ih hle
+  | exs n p hp ih =>
+    intro hle
     have hw' := hw.weaken (zero_le (a := n + 1))
     rw [fvSubst_exs hp.isUFormula, shift_exs (hp.fvSubst hw').isUFormula,
       ih (le_of_lt <| lt_of_lt_of_le (by simp) hle)]
@@ -2208,7 +2212,7 @@ lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termFvSubst_eq_self {w n t
   have hs := ht.isSemiterm
   clear ht
   revert h
-  induction hs using IsSemiterm.induction' 𝚷 with
+  induction hs using IsSemiterm.induction 𝚷 with
   | definable => definability
   | bvar z _ => intro _; simp
   | fvar x =>
@@ -2233,7 +2237,7 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.fvSubst_eq_self {w n p : V}
   have hs := hp.isSemiformula
   clear hp
   revert h
-  induction hs using IsSemiformula.pi1_structural_induction' with
+  induction hs using IsSemiformula.pi1_structural_induction with
   | definable => definability
   | rel n k R ts hR hts =>
     intro h

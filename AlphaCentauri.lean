@@ -1,7 +1,9 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Misc
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Correctness
@@ -30,6 +32,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.D3
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.ElementaryProvable
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.PeanoMinus
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Provable
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formula.Basic
@@ -44,6 +48,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.F
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.Typed
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.UniformlyProvable
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.ExponentialLanguage
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Fixpoint
@@ -69,6 +74,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.PiAxiomatization
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree
@@ -123,6 +129,11 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Arithmetic
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Equivalence
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Interpretation
+public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
@@ -134,9 +145,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parikh
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parsons
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.InterpretationOfPeanoMinus
-public import AlphaCentauri.FirstOrder.Arithmetic.R.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Approximation
-public import AlphaCentauri.FirstOrder.Arithmetic.R0.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Certificate
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cut
@@ -146,7 +155,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
-public import AlphaCentauri.FirstOrder.FiniteModel
+public import AlphaCentauri.FirstOrder.Incompleteness.Definability
+public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums
@@ -166,6 +176,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Interna
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Iterated
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.LeivantOno
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Superexp
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
@@ -180,7 +191,6 @@ public import AlphaCentauri.FirstOrder.LK.Interpretation.DefinitionalEquivalence
 public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
 public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Restriction
-public import AlphaCentauri.FirstOrder.Reflexive
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
@@ -232,11 +242,11 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
-public import AlphaCentauri.OpenProblem
-public import AlphaCentauri.OpenProblem.Attribute
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano
+public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
@@ -245,6 +255,7 @@ public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

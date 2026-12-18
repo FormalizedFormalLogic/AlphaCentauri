@@ -3,7 +3,7 @@ module
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Incompleteness
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.InterpretationInQ
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.InterpretationInQ
 public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 /-! # The second incompleteness theorem over `𝗘𝗔 ∪ 𝗕𝚺₁` -/
 

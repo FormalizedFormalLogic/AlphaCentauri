@@ -21,7 +21,7 @@ section GridFamily
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y z a b D W : V}
   {f g : V → V}
 
 variable {m : V} {u : V → V → V → V} {v : V → V → V}
@@ -107,7 +107,7 @@ end GridFamily
 
 section DiagonalError
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {j k E : V}
   {f g : V → V}
 
 lemma Brief.cross_row (l : Brief k) (df : Graph₁ f)
@@ -159,7 +159,7 @@ end DiagonalError
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y z a b D W : V} {r : V → V → V}
   {f g : V → V}
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
@@ -281,7 +281,7 @@ section OrthogonalSum
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N k y z a b c D W E : V} {r s : V → V → V}
   {f g : V → V}
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
@@ -331,10 +331,10 @@ end OrthogonalSum
 
 section AxisFunction
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y z a : V} {r : V → V → V}
   {f g : V → V}
 
-variable {i l u v : V} {F₀ F₁ G₀ G₁ : V → V}
+variable {i v : V}
 
 def BitComplement (n N j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ ((digit i y = 1) ↔ i ≠ j)
@@ -397,7 +397,7 @@ end AxisFunction
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y a b c E X : V} {r : V → V → V}
   {f g : V → V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -533,7 +533,7 @@ end
 
 section
 
-variable {l N D W b z i j : V} {r T : V → V → V}
+variable {l N b z i j : V} {r T : V → V → V}
 
 noncomputable def lane (z : V) := z % 2
 noncomputable def across (z : V) := 1 - lane z
@@ -628,7 +628,7 @@ section ShiftEnergy
 
 variable {R : V}
 
-variable {l N D W b z i j : V} {r T : V → V → V}
+variable {l N D W b i j : V} {r T : V → V → V}
 
 lemma ShiftFamily.separated (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hl : 2 ≤ l) (hr : SuffixOnly (2 * l) N r) :
@@ -682,10 +682,10 @@ section ControlledGrid
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y z a b c D W : V} {r s : V → V → V}
   {f g : V → V}
 
-variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
+variable {i u : V} {T : V → V → V} {M : V → V → Prop}
 
 lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
@@ -720,7 +720,7 @@ end ControlledGrid
 
 section Compared
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y z a b E F : V} {r s : V → V → V}
   {f g : V → V}
 
 def Compared (n N E a : V) (f g : V → V) : Prop :=
@@ -766,7 +766,7 @@ end Compared
 
 section
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N b i j a y : V} {r T : V → V → V} {f : V → V}
 
 lemma two_total (l : Brief (2 : V)) (df : Graph₁ f) :
     total 2 f = f 0 + f 1 := by
@@ -869,7 +869,7 @@ section MovedTotal
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b i j a y : V} {r T : V → V → V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma interior_size (hn : Exponential (2 * l) N) (hl : 2 ≤ l) :
@@ -929,7 +929,7 @@ section ShiftDiagonal
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b i a y : V} {T : V → V → V}
 
 variable {P Q : V → V → V}
 
@@ -998,7 +998,7 @@ section InteriorEnergy
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b z i a y : V} {r T : V → V → V}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 omit [Oracle V] in
@@ -1049,10 +1049,10 @@ section VectorEnergy
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y b c D W E : V} {r : V → V → V}
   {f g : V → V}
 
-variable {P Q : V → V → V} {U T : V → V → V → V}
+variable {P Q : V → V → V}
 
 noncomputable def plusNorm (u v : V) := u ^ 2 + v ^ 2
 noncomputable def minusNorm (u v : V) := 2 * u * v
@@ -1117,7 +1117,7 @@ end VectorEnergy
 
 section ReverseInterior
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N b i j y : V} {r : V → V → V} {f : V → V}
 
 variable {m n k : V}
 
@@ -1183,7 +1183,7 @@ section RevealFrame
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b i j a y : V} {r : V → V → V} {f : V → V}
 
 variable {k n : V}
 
@@ -1238,7 +1238,7 @@ end RevealFrame
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N k y z a b c E F : V} {r s : V → V → V}
   {f g : V → V}
 
 variable {w t u v : V} {p q h k : V → V}
@@ -1360,10 +1360,10 @@ section MoveCost
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y a b D W : V} {r s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p h : V → V}
 
 variable {T : V → V} {M : V → V → Prop}
 
@@ -1415,12 +1415,12 @@ end MoveCost
 
 section PayForms
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y a b c : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p q h : V → V}
 
-variable {T : V → V} {l B : V}
+variable {T : V → V}
 
 noncomputable def payBound (b : V) := 8 * (b * b + b * b) + (b * b + b * b)
 
@@ -1505,12 +1505,12 @@ end PayForms
 
 section FourMoves
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y a : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w : V} {h : V → V}
 
-variable {T : V → V} {l B : V}
+variable {T : V → V} {l : V}
 
 variable {P Q : V → V → V}
 
@@ -1579,10 +1579,10 @@ end FourMoves
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y a c : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t : V} {p q : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
@@ -1687,10 +1687,10 @@ section
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N k y a b c D W E : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
@@ -1920,12 +1920,12 @@ end
 
 section GapResidual
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y z a c E : V} {s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p q h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {B : V}
 
 noncomputable def residual (B E : V) := E * (4 * B + 10 * E)
 
@@ -1985,12 +1985,12 @@ section
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y b c D W E : V} {s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {t v : V} {h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {l B : V} {P T : V → V → V}
 
 lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
@@ -2076,7 +2076,7 @@ end
 
 section WideSupply
 
-variable {n N R D W X K a b : V}
+variable {n N R D W X K a : V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
@@ -2120,12 +2120,12 @@ end WideSupply
 
 section SpectralRate
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n a b D W E : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {t : V} {p q h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {l : V}
 
 variable {R : V}
 

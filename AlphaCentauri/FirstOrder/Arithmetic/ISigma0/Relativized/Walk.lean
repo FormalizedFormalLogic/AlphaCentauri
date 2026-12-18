@@ -19,7 +19,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y z a b c D W E F : V} {r s : V → V → V}
   {f g : V → V}
 
 variable {w t u v : V} {p q h k : V → V}
@@ -28,7 +28,7 @@ variable {l B : V} {P Q T : V → V → V}
 
 variable {R : V}
 
-variable {U : V → V → V} {x m : V}
+variable {U : V → V → V} {x : V}
 
 noncomputable def movedRow (T : V → V → V) (f : V → V) (y i : V) := f (T i y)
 noncomputable def fourMoved (T : V → V → V) (f : V → V) (y : V) := fourSum (movedRow T f y)
@@ -307,7 +307,7 @@ end
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k K y z a b c D W E F X : V} {r s : V → V → V}
   {f g : V → V}
 
 variable {w t u v : V} {p q h k : V → V}
@@ -708,10 +708,10 @@ end
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j K y z a b c D W E F : V} {r s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p q h : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
@@ -719,9 +719,9 @@ variable {R : V}
 
 variable {U : V → V → V} {x m : V}
 
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
+variable {i L J d e : V} {H A₁ A₂ : V → V → V → V}
 
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
+variable {G B₁ B₂ : V → V → V → V} {δ : V}
 
 omit [Oracle V] in
 lemma root_pospart (x y : V) : x ≤ y + (x - y) := by
@@ -887,20 +887,20 @@ end
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j K y z a b c E : V} {s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p q h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {l : V}
 
 variable {R : V}
 
-variable {U : V → V → V} {x m : V}
+variable {x m : V}
 
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
+variable {i L d e M : V}
 
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
+variable {G : V → V → V → V}
 
 variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
 
@@ -1054,22 +1054,21 @@ end
 
 section IntersectionMixing
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {N K y a b c D W E : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {t u v : V} {p q : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {l : V} {P Q T : V → V → V}
 
-variable {R : V}
 
-variable {U : V → V → V} {x m : V}
+variable {m : V}
 
-variable {i L J d e M : V} {H A₁ A₂ : V → V → V → V}
+variable {i L J d e : V}
 
-variable {G B₁ B₂ : V → V → V → V} {δ τ : V}
+variable {G : V → V → V → V}
 
-variable {C₁ C₂ Z : V → V → Prop} {α β : V → V} {σ ρ : V}
+variable {C₁ C₂ : V → V → Prop} {α β : V → V} {σ ρ : V}
 
 variable {C : V → Prop}
 
@@ -1111,7 +1110,7 @@ end IntersectionMixing
 
 section CurveLabels
 
-variable {p w K N n i j a b t x y z u v c : V}
+variable {p i j a b z u v c : V}
 
 namespace WordField
 
@@ -1164,7 +1163,7 @@ end CurveLabels
 
 section ShortFields
 
-variable {p w K N n i j a b t x y z u v c : V}
+variable {p w j b : V}
 
 lemma short_field (pw : Pow2 w) (hp : Exponential w p) (short : Brief p) :
     Nonempty (WordField p) := by

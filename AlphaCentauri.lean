@@ -83,6 +83,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.LeastNumber.RingOfDifferences
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.AgreeUpTo
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.CodedTheory
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding
@@ -163,6 +164,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SS
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.UniformReflectionCode
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity

@@ -743,7 +743,8 @@ lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
     (fun t ht ↦ ⟨(h.2 t (lt_succ_iff_le.mpr ht)).1,(h.2 t (lt_succ_iff_le.mpr ht)).2.1⟩)
   obtain ⟨a,hr,_⟩ := h.2 0 (lt_succ_iff_le.mpr (Arithmetic.zero_le n))
   obtain ⟨c,hs,_⟩ := h.2 n (lt_add_one n)
-  refine ⟨u 0,u n,⟨a.graph,?_,a.upper,a.lower⟩,⟨c.graph,?_,c.upper,c.lower⟩,hr,hs,e⟩
+  use u 0,u n
+  refine ⟨⟨a.graph,?_,a.upper,a.lower⟩,⟨c.graph,?_,c.upper,c.lower⟩,hr,hs,e⟩
   · intro y hy
     exact (a.leaf y hy).trans (congrArg (fun z ↦ W*D*f z) ((run 0 y).start hn hy))
   · intro y hy

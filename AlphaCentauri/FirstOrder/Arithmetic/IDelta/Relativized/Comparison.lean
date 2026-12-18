@@ -65,8 +65,8 @@ lemma Estimates.canonical (h : Estimates A n N D W r) (hn : Exponential n N) :
   have := (clear_defined hn).bound
   have := (clear_defined hn).graph
   have d : Graph₂ (fun j y ↦ r j (clearLow hn j y)) := by definability
-  refine ⟨fun j y ↦ r j (clearLow hn j y),
-    ⟨d.bound,d.graph,fun j hj _ _ ↦ h.range j hj _ (clear_spec hn _ _).1,?_,?_⟩,?_⟩
+  use fun j y ↦ r j (clearLow hn j y)
+  refine ⟨⟨d.bound,d.graph,fun j hj _ _ ↦ h.range j hj _ (clear_spec hn _ _).1,?_,?_⟩,?_⟩
   · intro y hy
     have e : clearLow hn 0 y = y := (clear_exists hn 0 y).unique (clear_spec hn _ _)
       ⟨hy,fun i _ ↦ by simp⟩
@@ -621,7 +621,8 @@ lemma FamilyTree.chain {P : V → V → Prop} {u : V → V → V → V}
     exact ⟨s.mean_tree,fun j hj _ hy _ hz eq ↦ congrArg (W*·) (e j hj _ hy _ hz eq)⟩
   · intro i hi
     obtain ⟨a,e⟩ := step i hi
-    refine ⟨a,fun y hy ↦ ?_⟩
+    use a
+    intro y hy
     exact (mul_add _ _ _).symm.trans ((congrArg (W*D*·) (e y hy)).trans (mul_add _ _ _))
 
 end MeanChain
@@ -670,8 +671,9 @@ lemma one_flip (hn : Exponential n N) (hj : j < n) :
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : level.DefinablePred (fun i ↦ i = j) := by definability
   obtain ⟨a,⟨ha,bits⟩,_⟩ := bit_comprehension (P := fun i ↦ i=j) hn
-  refine ⟨a,ha,fun y hy ↦ ⟨fun i hi ne ↦
-    (xor_unchanged hn hy hi (mt (bits i hi).mp ne)).symm,?_⟩⟩
+  use a,ha
+  intro y hy
+  refine ⟨fun i hi ne ↦ (xor_unchanged hn hy hi (mt (bits i hi).mp ne)).symm,?_⟩
   rw [(xor_bits hn hy a).2 j hj,(bits j hj).mpr rfl]
 
 end ControlledBits
@@ -689,8 +691,8 @@ lemma change_step (hn : Exponential n N) (stable : StableControls n N M)
   obtain ⟨a,ha,flip⟩ := one_flip hn hj
   have preserve (y : V) (hy : y < N) :=
     stable j hj y hy _ (xor_bits hn hy a).1 (flip y hy).1
-  refine ⟨a,ha,toggleBy n N a (M j),toggle_action hn
-    (fun y hy ↦ (preserve y hy).1.symm),?_⟩
+  use a,ha,toggleBy n N a (M j)
+  refine ⟨toggle_action hn (fun y hy ↦ (preserve y hy).1.symm),?_⟩
   intro y hy
   apply word_ext hn (run _ _).1 (run _ _).1
   intro i hi
@@ -1004,7 +1006,9 @@ def EvenAt (n N j : V) (f g : V → V) : Prop :=
 lemma axis_mask (hn : Exponential n N) (hj : j < n) :
     ∃ a < N, ∀ y < N, AxisFlip n j y (xorWord n N y a) := by
   obtain ⟨a,ha,flip⟩ := one_flip hn hj
-  refine ⟨a,ha,fun y hy ↦ ⟨(flip y hy).1,?_⟩⟩
+  use a,ha
+  intro y hy
+  refine ⟨(flip y hy).1,?_⟩
   have e := (flip y hy).2
   intro eq
   rw [← eq] at e

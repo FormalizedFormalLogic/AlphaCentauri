@@ -120,33 +120,34 @@ lemma undecidable_of_undecidable_pullback (h : Entailment.Undecidable π.pullbac
 
 include π
 
-/--
-A consistent theory directly interpreting an essentially undecidable theory is undecidable.
-- [Sve08, §1]
--/
-theorem undecidable [Entailment.EssentiallyUndecidable U fun _ ↦ True]
-    [Entailment.Consistent T] :
-    Entailment.Undecidable T :=
+/-- A consistent theory directly interpreting an essentially undecidable theory is undecidable,
+provided that the pullback satisfies the condition on extensions.
+- [Sve08, §1] -/
+theorem undecidable {P : Theory L₂ → Prop} [Entailment.EssentiallyUndecidable U P]
+    [Entailment.Consistent T] (hP : P π.pullback) : Entailment.Undecidable T :=
   π.undecidable_of_undecidable_pullback <|
-    Entailment.EssentiallyUndecidable.essentially_undec (𝓢 := U) (P := fun _ ↦ True) _ inferInstance
-      inferInstance trivial
+    Entailment.EssentiallyUndecidable.essentially_undec (𝓢 := U) _ inferInstance inferInstance hP
 
-/--
-A theory directly interpreting an essentially undecidable theory is essentially undecidable.
-- [Sve08, §1]
--/
-theorem essentiallyUndecidable [Entailment.EssentiallyUndecidable U fun _ ↦ True] :
-    Entailment.EssentiallyUndecidable T fun _ ↦ True where
-  essentially_undec T' hT _ _ :=
+/-- A theory directly interpreting an essentially undecidable theory is essentially undecidable,
+provided that the pullbacks of the extensions satisfy the condition on extensions.
+- [Sve08, §1] -/
+theorem essentiallyUndecidable {P : Theory L₂ → Prop} {Q : Theory L₁ → Prop}
+    [Entailment.EssentiallyUndecidable U P]
+    (hP : ∀ (T' : Theory L₁) [𝗘𝗤 _ ⪯ T'] [T ⪯ T'], Q T' →
+      P (π.ofWeakerThanLeft (T' := T')).pullback) :
+    Entailment.EssentiallyUndecidable T Q where
+  essentially_undec T' hT _ hQ :=
     have : 𝗘𝗤 L₁ ⪯ T' := Entailment.WeakerThan.trans (inferInstanceAs (𝗘𝗤 L₁ ⪯ T)) hT
-    (π.ofWeakerThanLeft (T' := T')).undecidable
+    (π.ofWeakerThanLeft (T' := T')).undecidable (hP T' hQ)
 
 /-- A consistent recursively enumerable theory directly interpreting an essentially undecidable
-theory is incomplete. -/
-theorem incomplete [L₁.DecidableEq] [T.RE] [Entailment.EssentiallyUndecidable U fun _ ↦ True]
-    [Entailment.Consistent T] : Entailment.Incomplete T := by
+theory is incomplete, provided that the pullback satisfies the condition on extensions.
+- [Sve08, §1] -/
+theorem incomplete {P : Theory L₂ → Prop} [L₁.DecidableEq] [T.RE]
+    [Entailment.EssentiallyUndecidable U P] [Entailment.Consistent T] (hP : P π.pullback) :
+    Entailment.Incomplete T := by
   by_contra h
-  exact π.undecidable ⟨Theory.computablePred_theory_of_complete
+  exact π.undecidable hP ⟨Theory.computablePred_theory_of_complete
     (Entailment.not_incomplete_iff_complete.mp h)⟩
 
 end
@@ -154,6 +155,7 @@ end
 /--
 A theory none of whose finite subsets is essentially undecidable interprets no finitely
 axiomatizable essentially undecidable theory.
+- [Sve08, §3.3]
 -/
 theorem notInterprets_of_forall_finite_not_essentiallyUndecidable {L₁ L₂ : Language}
     [L₁.Encodable] [L₁.Primcodable] [L₁.LORDefinable] [L₁.Eq] [L₁.Finite] [L₂.Encodable]
@@ -163,7 +165,8 @@ theorem notInterprets_of_forall_finite_not_essentiallyUndecidable {L₁ L₂ : L
     (h : ∀ F ⊆ T, F.Finite → ¬Entailment.EssentiallyUndecidable F fun _ ↦ True) : T ⋫ U :=
   ⟨fun π ↦
     let ⟨F, hF, hfin, _, ⟨ρ⟩⟩ := π.exists_finite_subset hU
-    h F hF hfin ρ.essentiallyUndecidable⟩
+    h F hF hfin <|
+      ρ.essentiallyUndecidable (P := fun _ ↦ True) (Q := fun _ ↦ True) (by intros; trivial)⟩
 
 end DirectInterpretation
 

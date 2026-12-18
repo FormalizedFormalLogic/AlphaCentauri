@@ -4,7 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Relativized.MissingMess
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.ShortSum
 /-! # Relativized short sums
 
-Short iteration, packing and bounded sums over `lang`.
+Short iteration, packing and bounded sums over `language`.
 -/
 
 @[expose] public section
@@ -15,7 +15,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 section Iteration
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 variable {R : V → V → V → Prop} {I : V → V → V → V → Prop}
 variable {k S K n h x j : V}
@@ -149,7 +149,7 @@ lemma compose_iteration [level.DefinableRel₄ I] (it : Iteration R S n I)
       use z
       exact ⟨hz, out, it.zero _ z hz⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma iterGraph_definable [level.DefinableRel₃ R] (k S K h : V) (d : ℕ) :
     level.DefinableRel₄ (iterGraph R k S K h d) := by
   induction d with
@@ -180,11 +180,11 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
 
 private lemma lifted_graph {n : ℕ} (φ : 𝚺ᴬ₀.Semisentence n) :
-    ℬ[<, lang].Hierarchy 𝚺 0
+    ℬ[<, language].Hierarchy 𝚺 0
       (Semiformula.lMap embed (Rewriting.emb φ.val : ArithmeticSemiformula ℕ n)) :=
   lift_bounded (by simp)
 
-def slotFormula : Semiformula lang ℕ 4 :=
+def slotFormula : Semiformula language ℕ 4 :=
   “y c u S. ∃ q <⁺ c,
     !(Semiformula.lMap embed divDef.val) q c u ∧ !(Semiformula.lMap embed remDef.val) y q S”
 
@@ -192,19 +192,19 @@ lemma eval_slotFormula (v : Fin 4 → V) (e : ℕ → V) :
     slotFormula.Eval v e ↔ v 0 = v 1 / v 2 % v 3 := by
   simp [slotFormula, eval_embed, Semiformula.eval_substs, lt_succ_iff_le]
 
-def blockFormula (δ : Semiformula lang ℕ 8) : Semiformula lang ℕ 8 :=
+def blockFormula (δ : Semiformula language ℕ 8) : Semiformula language ℕ 8 :=
   “k S K h a j x y. ∃ w <⁺ K, !(Semiformula.lMap embed exponentialDef.val) (k * j) w ∧
     ∃ c < w * S, (!(Semiformula.lMap embed remDef.val) x c S ∧
       ∀ t < j, ∀ u <⁺ K, !(Semiformula.lMap embed exponentialDef.val) (k * t) u →
         ∃ r <⁺ c, ∃ s <⁺ c, !slotFormula r c u S ∧ !slotFormula s c (u * S) S ∧
           !δ k S K h a t r s) ∧ !slotFormula y c w S”
 
-lemma block_bounded {δ : Semiformula lang ℕ 8}
-    (hd : ℬ[<, lang].Hierarchy 𝚺 0 δ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (blockFormula δ) := by
+lemma block_bounded {δ : Semiformula language ℕ 8}
+    (hd : ℬ[<, language].Hierarchy 𝚺 0 δ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (blockFormula δ) := by
   simp [blockFormula, slotFormula, hd, lifted_graph, Bounding.Hierarchy.pi_zero_iff_sigma_zero]
 
-lemma eval_blockFormula (δ : Semiformula lang ℕ 8) (v : Fin 8 → V) (e : ℕ → V) :
+lemma eval_blockFormula (δ : Semiformula language ℕ 8) (v : Fin 8 → V) (e : ℕ → V) :
     (blockFormula δ).Eval v e ↔
       Block (fun t r s ↦ δ.Eval ![v 0, v 1, v 2, v 3, v 4, t, r, s] e)
         (v 0) (v 1) (v 2) 0 (v 5) (v 6) (v 7) := by
@@ -213,34 +213,34 @@ lemma eval_blockFormula (δ : Semiformula lang ℕ 8) (v : Fin 8 → V) (e : ℕ
   simp [blockFormula, eval_embed, lt_succ_iff_le, Block, BlockRun, eval_slotFormula,
     Semiformula.eval_substs, Matrix.comp_vecCons'', eq_comm (a := v 6), eq_comm (a := v 7), bound]
 
-def basicStep (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 8 :=
+def basicStep (φ : Semiformula language ℕ 3) : Semiformula language ℕ 8 :=
   “k S K h a t r s. !φ (a + t) r s”
 
-def jumpFormula (I : Semiformula lang ℕ 8) (d : ℕ) : Semiformula lang ℕ 8 :=
+def jumpFormula (I : Semiformula language ℕ 8) (d : ℕ) : Semiformula language ℕ 8 :=
   “k S K h a t r s.
     !I k S K h (a + !(Semiterm.lMap embed (powerTerm d)) h * t)
       (!(Semiterm.lMap embed (powerTerm d)) h) r s”
 
-def joinFormula (I : Semiformula lang ℕ 8) (d : ℕ) : Semiformula lang ℕ 8 :=
+def joinFormula (I : Semiformula language ℕ 8) (d : ℕ) : Semiformula language ℕ 8 :=
   “k S K h a j x y. ∃ q <⁺ j, ∃ r <⁺ j,
     !(Semiformula.lMap embed divDef.val) q j (!(Semiterm.lMap embed (powerTerm d)) h) ∧
     !(Semiformula.lMap embed remDef.val) r j (!(Semiterm.lMap embed (powerTerm d)) h) ∧ ∃ v < S,
       !(blockFormula (jumpFormula I d)) k S K h a q x v ∧
       !I k S K h (a + !(Semiterm.lMap embed (powerTerm d)) h * q) r v y”
 
-lemma join_bounded {I : Semiformula lang ℕ 8}
-    (hi : ℬ[<, lang].Hierarchy 𝚺 0 I) (d : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (joinFormula I d) := by
-  have hj : ℬ[<, lang].Hierarchy 𝚺 0 (jumpFormula I d) := by simp [jumpFormula, hi]
+lemma join_bounded {I : Semiformula language ℕ 8}
+    (hi : ℬ[<, language].Hierarchy 𝚺 0 I) (d : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (joinFormula I d) := by
+  have hj : ℬ[<, language].Hierarchy 𝚺 0 (jumpFormula I d) := by simp [jumpFormula, hi]
   simp [joinFormula, lifted_graph, hi, block_bounded hj]
 
-def iterationFormula (φ : Semiformula lang ℕ 3) : ℕ → Semiformula lang ℕ 8
+def iterationFormula (φ : Semiformula language ℕ 3) : ℕ → Semiformula language ℕ 8
   | 0 => blockFormula (basicStep φ)
   | d + 1 => joinFormula (iterationFormula φ d) (d + 1)
 
-lemma iteration_bounded {φ : Semiformula lang ℕ 3}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (iterationFormula φ d) := by
+lemma iteration_bounded {φ : Semiformula language ℕ 3}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (iterationFormula φ d) := by
   induction d with
   | zero =>
     rw [iterationFormula]
@@ -251,7 +251,7 @@ lemma iteration_bounded {φ : Semiformula lang ℕ 3}
     exact join_bounded ih _
 
 /-- The iteration formula evaluates to `iterGraph`. -/
-lemma eval_iterationFormula (φ : Semiformula lang ℕ 3) (d : ℕ)
+lemma eval_iterationFormula (φ : Semiformula language ℕ 3) (d : ℕ)
     (v : Fin 8 → V) (e : ℕ → V) :
     (iterationFormula φ d).Eval v e ↔
       iterGraph (fun t x y ↦ φ.Eval ![t, x, y] e)
@@ -267,7 +267,8 @@ lemma eval_iterationFormula (φ : Semiformula lang ℕ 3) (d : ℕ)
       Semiterm.val_substs, val_powerTerm, Matrix.comp_vecCons'', ih]
     rfl
 
-def iterationSpec (φ : Semiformula lang ℕ 3) (I : Semiformula lang ℕ 8) (d : ℕ) : Formula lang ℕ :=
+def iterationSpec (φ : Semiformula language ℕ 3) (I : Semiformula language ℕ 8) (d : ℕ) :
+    Formula language ℕ :=
   “∀ k, ∀ S, ∀ K, ∀ h,
     0 < h → !(Semiformula.lMap embed exponentialDef.val) k S →
       !(Semiformula.lMap embed exponentialDef.val) (k * h) K →
@@ -278,11 +279,11 @@ def iterationSpec (φ : Semiformula lang ℕ 3) (I : Semiformula lang ℕ 8) (d 
     (∀ a, ∀ j < (!(Semiterm.lMap embed (powerTerm (d + 1))) h), ∀ x < S, ∀ y < S, ∀ z < S,
       !I k S K h a j x y → !φ (a + j) y z → !I k S K h a (j + 1) x z)”
 
-def iterationSentence (φ : Semiformula lang ℕ 3) (d : ℕ) : Sentence lang :=
+def iterationSentence (φ : Semiformula language ℕ 3) (d : ℕ) : Sentence language :=
   .univCl (iterationSpec φ (iterationFormula φ d) d)
 
-lemma models_iterationSentence_iff (φ : Semiformula lang ℕ 3) (d : ℕ) :
-    V↓[lang] ⊧ iterationSentence φ d ↔ ∀ (e : ℕ → V) (k S K h : V),
+lemma models_iterationSentence_iff (φ : Semiformula language ℕ 3) (d : ℕ) :
+    V↓[language] ⊧ iterationSentence φ d ↔ ∀ (e : ℕ → V) (k S K h : V),
       0 < h → Exponential k S → Exponential (k * h) K →
       Transition (fun t x y ↦ φ.Eval ![t, x, y] e) S →
       Iteration (fun t x y ↦ φ.Eval ![t, x, y] e) S (h ^ (d + 1))
@@ -291,8 +292,8 @@ lemma models_iterationSentence_iff (φ : Semiformula lang ℕ 3) (d : ℕ) :
     Semiterm.val_substs, val_embed, lt_succ_iff_le, val_powerTerm, Matrix.comp_vecCons'',
     eval_iterationFormula, Semiformula.eval_substs, iteration_iff, Transition, bounded_unique_iff]
 
-lemma iteration_provable {φ : Semiformula lang ℕ 3}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) :
+lemma iteration_provable {φ : Semiformula language ℕ 3}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) :
     theory ⊢ iterationSentence φ d := by
   apply (provable_iff _).mpr
   intro V _ _ _ _
@@ -305,7 +306,7 @@ end IterationSchema
 
 section Packing
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 variable {k n K S : V}
 
@@ -376,26 +377,26 @@ lemma bit_comprehension {P : V → Prop} [level.DefinablePred P]
   · exact h₀.trans (mod_two_not_one_iff.mp (fun h' ↦ zero_ne_one (h₀.symm.trans (e.mpr h')))).symm
   · exact h₁.trans (e.mp h₁).symm
 
-def codesBits (φ : Semiformula lang ℕ 1) : Semiformula lang ℕ 2 :=
+def codesBits (φ : Semiformula language ℕ 1) : Semiformula language ℕ 2 :=
   “c n. ∀ i < n, !(Semiformula.lMap embed digitDef.val) 1 i c ↔ !φ i”
 
-def comprehensionFormula (φ : Semiformula lang ℕ 1) : Formula lang ℕ :=
+def comprehensionFormula (φ : Semiformula language ℕ 1) : Formula language ℕ :=
   “∀ n, ∀ K, !(Semiformula.lMap embed exponentialDef.val) n K →
     ∃ c < K, !(codesBits φ) c n ∧ ∀ d < K, !(codesBits φ) d n → d = c”
 
-def comprehensionSentence (φ : Semiformula lang ℕ 1) : Sentence lang :=
+def comprehensionSentence (φ : Semiformula language ℕ 1) : Sentence language :=
   .univCl (comprehensionFormula φ)
 
-omit [V↓[lang] ⊧* scheme] in
-lemma models_comprehensionSentence_iff (φ : Semiformula lang ℕ 1) :
-    V↓[lang] ⊧ comprehensionSentence φ ↔ ∀ (e : ℕ → V) (n K : V),
+omit [V↓[language] ⊧* scheme] in
+lemma models_comprehensionSentence_iff (φ : Semiformula language ℕ 1) :
+    V↓[language] ⊧ comprehensionSentence φ ↔ ∀ (e : ℕ → V) (n K : V),
       Exponential n K → WordExists (fun i ↦ φ.Eval ![i] e) n K := by
   simp [models_iff, eval_embed, Semiformula.eval_univCl, comprehensionSentence,
     comprehensionFormula, WordExists, codesBits, Semiformula.eval_substs, bounded_unique_iff,
     eq_comm (a := (1 : V))]
 
-lemma comprehension_provable {φ : Semiformula lang ℕ 1}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
+lemma comprehension_provable {φ : Semiformula language ℕ 1}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) :
     theory ⊢ comprehensionSentence φ := by
   simp only [provable_iff, models_comprehensionSentence_iff]
   intro V _ _ _ _ e n K hK
@@ -407,7 +408,7 @@ end Packing
 
 section Columns
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 section
 
@@ -507,7 +508,7 @@ end Columns
 
 section Carry
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 variable {A D : V → V → Prop} {S k K h b B j x z : V} {d : ℕ}
 
@@ -652,7 +653,7 @@ end Carry
 
 section Sum
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 variable {F A : V → V → Prop} {S k K h b B N m y : V} {d : ℕ}
 
@@ -724,18 +725,18 @@ section SumFormula
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
 private lemma bounded_builtin {n : ℕ} (φ : 𝚺ᴬ₀.Semisentence n) :
-    ℬ[<, lang].Hierarchy 𝚺 0
+    ℬ[<, language].Hierarchy 𝚺 0
       (Semiformula.lMap embed (Rewriting.emb φ.val : ArithmeticSemiformula ℕ n)) :=
   lift_bounded (by simp)
 
 attribute [local simp] bounded_builtin eval_embed
 
 /-- Turning the first free variable into the first argument of a formula. -/
-def expose {n : ℕ} (φ : Semiformula lang ℕ n) : Semiformula lang ℕ (n + 1) :=
+def expose {n : ℕ} (φ : Semiformula language ℕ n) : Semiformula language ℕ (n + 1) :=
   Rew.rewrite (fun i : ℕ ↦ Nat.casesOn i (#0) (fun j ↦ &j)) ▹ (Rew.bShift ▹ φ)
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma eval_expose {n : ℕ} (φ : Semiformula lang ℕ n) (v : Fin n → V)
+lemma eval_expose {n : ℕ} (φ : Semiformula language ℕ n) (v : Fin n → V)
     (a : V) (e : ℕ → V) :
     (expose φ).Eval (a :> v) e ↔ φ.Eval v (a :>ₙ e) := by
   rw [expose, Semiformula.eval_rewrite, Semiformula.eval_bShift]
@@ -745,33 +746,33 @@ lemma eval_expose {n : ℕ} (φ : Semiformula lang ℕ n) (v : Fin n → V)
   cases i <;> simp
 
 @[simp]
-lemma expose_bounded {n : ℕ} {φ : Semiformula lang ℕ n} :
-    ℬ[<, lang].Hierarchy 𝚺 0 (expose φ) ↔ ℬ[<, lang].Hierarchy 𝚺 0 φ := by
+lemma expose_bounded {n : ℕ} {φ : Semiformula language ℕ n} :
+    ℬ[<, language].Hierarchy 𝚺 0 (expose φ) ↔ ℬ[<, language].Hierarchy 𝚺 0 φ := by
   simp [expose]
 
 /-- Shifts the first six free variables, reserving them for `j`, `k`, `S`, `K`, `h`, `B`. -/
-def liftSix {n : ℕ} (φ : Semiformula lang ℕ n) : Semiformula lang ℕ n :=
+def liftSix {n : ℕ} (φ : Semiformula language ℕ n) : Semiformula language ℕ n :=
   Rew.shift ▹ (Rew.shift ▹ (Rew.shift ▹ (Rew.shift ▹ (Rew.shift ▹ (Rew.shift ▹ φ)))))
 
-def columnStepFormula (φ : Semiformula lang ℕ 2) : Semiformula lang ℕ 3 :=
+def columnStepFormula (φ : Semiformula language ℕ 2) : Semiformula language ℕ 3 :=
   “t x y.
     ((∃ v < &5, !(liftSix φ) t v ∧ !(Semiformula.lMap embed digitDef.val) 1 &0 v) ∧
         x + 1 < &2 ∧ y = x + 1) ∨
       (¬((∃ v < &5, !(liftSix φ) t v ∧ !(Semiformula.lMap embed digitDef.val) 1 &0 v) ∧
         x + 1 < &2) ∧ y = x)”
 
-def columnFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
+def columnFormula (φ : Semiformula language ℕ 2) (d : ℕ) : Semiformula language ℕ 3 :=
   expose (n := 2) “m y. y < &2 ∧
     !(iterationFormula (columnStepFormula φ) d) &1 &2 &3 &4 0 m 0 y”
 
-lemma column_bounded {φ : Semiformula lang ℕ 2}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (columnFormula φ d) := by
-  have hs : ℬ[<, lang].Hierarchy 𝚺 0 (columnStepFormula φ) := by
+lemma column_bounded {φ : Semiformula language ℕ 2}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (columnFormula φ d) := by
+  have hs : ℬ[<, language].Hierarchy 𝚺 0 (columnStepFormula φ) := by
     simp [columnStepFormula, liftSix, Bounding.Hierarchy.pi_zero_iff_sigma_zero, hφ]
   simp [columnFormula, iteration_bounded hs]
 
-lemma eval_columnFormula (φ : Semiformula lang ℕ 2) (d : ℕ)
+lemma eval_columnFormula (φ : Semiformula language ℕ 2) (d : ℕ)
     (k S K h B j m y : V) (e : ℕ → V) :
     (columnFormula φ d).Eval ![j, m, y] (sumEnv k S K h B e) ↔
       Column (fun t v ↦ φ.Eval ![t,v] e) k S K h B d j m y := by
@@ -785,8 +786,8 @@ lemma eval_columnFormula (φ : Semiformula lang ℕ 2) (d : ℕ)
   simp [sumEnv, eval_iterationFormula, Matrix.comp_vecCons'', columnStepFormula,
     liftSix, Column, BitCount, eq_comm (a := (1 : V)), h]
 
-lemma column_uniform {φ : Semiformula lang ℕ 2}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ)
+lemma column_uniform {φ : Semiformula language ℕ 2}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ)
     (k S K h B : V) (e : ℕ → V) :
     level.DefinableRel₃ (Column (fun t v ↦ φ.Eval ![t,v] e) k S K h B d) := by
   apply (Bounding.definable_of_hierarchy (column_bounded hφ d) (sumEnv k S K h B e)).of_iff
@@ -794,15 +795,15 @@ lemma column_uniform {φ : Semiformula lang ℕ 2}
   simpa [← Matrix.fun_eq_vec_three] using
     (eval_columnFormula φ d k S K h B (v 0) (v 1) (v 2) e).symm
 
-def carryStepFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
+def carryStepFormula (φ : Semiformula language ℕ 2) (d : ℕ) : Semiformula language ℕ 3 :=
   “j x y. ∃ z < &2,
     !(Rew.shift ▹ columnFormula φ d) j &0 z ∧ !(Semiformula.lMap embed divDef.val) y (x + z) 2”
 
-def carryFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
+def carryFormula (φ : Semiformula language ℕ 2) (d : ℕ) : Semiformula language ℕ 3 :=
   expose (n := 2) “j x. x < &2 ∧
     !(iterationFormula (carryStepFormula φ d) d) &1 &2 &3 &4 0 j 0 x”
 
-def sumCore (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
+def sumCore (φ : Semiformula language ℕ 2) (d : ℕ) : Semiformula language ℕ 3 :=
   “b m y. ∃ l < &4,
     (∀ j < b, ∀ x < &1, !(carryFormula φ d) m j x →
       ∀ z < &1, !(columnFormula φ d) j m z →
@@ -810,27 +811,27 @@ def sumCore (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 3 :=
           !(Semiformula.lMap embed remDef.val) a (x + z) 2) ∧
     ∃ c < &1, !(carryFormula φ d) m b c ∧ y = l + &4 * c”
 
-def withSizes (f : Semiformula lang ℕ 3) : Semiformula lang ℕ 8 :=
+def withSizes (f : Semiformula language ℕ 3) : Semiformula language ℕ 8 :=
   “k S K h B b m y.
     !(expose (expose (expose (expose (expose f))))) B h K S k b m y”
 
-def sumFormula (φ : Semiformula lang ℕ 2) (d : ℕ) : Semiformula lang ℕ 8 :=
+def sumFormula (φ : Semiformula language ℕ 2) (d : ℕ) : Semiformula language ℕ 8 :=
   withSizes (sumCore φ d)
 
-variable {φ : Semiformula lang ℕ 2}
+variable {φ : Semiformula language ℕ 2}
 
-lemma carry_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (carryFormula φ d) := by
-  have ht : ℬ[<, lang].Hierarchy 𝚺 0 (carryStepFormula φ d) := by
+lemma carry_bounded (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (carryFormula φ d) := by
+  have ht : ℬ[<, language].Hierarchy 𝚺 0 (carryStepFormula φ d) := by
     simp [carryStepFormula, column_bounded hφ]
   simp [carryFormula, iteration_bounded ht]
 
-lemma sumCore_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (sumCore φ d) := by
+lemma sumCore_bounded (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (sumCore φ d) := by
   simp [sumCore, Bounding.Hierarchy.pi_zero_iff_sigma_zero, column_bounded hφ, carry_bounded hφ]
 
-lemma sum_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (sumFormula φ d) := by
+lemma sum_bounded (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (sumFormula φ d) := by
   simp [sumFormula, withSizes, sumCore_bounded hφ]
 
 variable (φ) (d : ℕ) (k S K h B b m j x y : V) (e : ℕ → V)
@@ -863,7 +864,7 @@ lemma eval_sumCore :
     Readout, LowWord, bit]
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma eval_withSizes (f : Semiformula lang ℕ 3) (v : Fin 8 → V) :
+lemma eval_withSizes (f : Semiformula language ℕ 3) (v : Fin 8 → V) :
     (withSizes f).Eval v e ↔
       f.Eval ![v 5,v 6,v 7] (sumEnv (v 0) (v 1) (v 2) (v 3) (v 4) e) := by
   simp [withSizes, Matrix.comp_vecCons'', eval_expose, sumEnv]
@@ -874,11 +875,11 @@ lemma eval_sumFormula (v : Fin 8 → V) :
         (v 0) (v 1) (v 2) (v 3) d (v 5) (v 4) (v 6) (v 7) := by
   rw [sumFormula, eval_withSizes, eval_sumCore]
 
-lemma sum_uniform {ψ : Semiformula lang ℕ 2}
-    (hψ : ℬ[<, lang].Hierarchy 𝚺 0 ψ) :
+lemma sum_uniform {ψ : Semiformula language ℕ 2}
+    (hψ : ℬ[<, language].Hierarchy 𝚺 0 ψ) :
     level.DefinableRel (SumGraph (fun t z ↦ ψ.Eval ![t,z] e) k S K h d b B) := by
-  let f : Semiformula lang ℕ 2 := “m y. !(Rew.shift ▹ sumCore ψ d) &0 m y”
-  have hf : ℬ[<, lang].Hierarchy 𝚺 0 f := by simp [f, sumCore_bounded hψ]
+  let f : Semiformula language ℕ 2 := “m y. !(Rew.shift ▹ sumCore ψ d) &0 m y”
+  have hf : ℬ[<, language].Hierarchy 𝚺 0 f := by simp [f, sumCore_bounded hψ]
   apply (Bounding.definableRel_of_hierarchy hf (b :>ₙ sumEnv k S K h B e)).of_iff
   intro v
   simp [f, eval_sumCore]
@@ -894,9 +895,9 @@ attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
 
 section
 
-variable [V↓[lang] ⊧* scheme]
+variable [V↓[language] ⊧* scheme]
 
-def SumStatement (φ : Semiformula lang ℕ 2) (d : ℕ) (M : Type*)
+def SumStatement (φ : Semiformula language ℕ 2) (d : ℕ) (M : Type*)
     [ORingStructure M] [Oracle M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : Prop :=
   ∀ (e : ℕ → M) (k S K h B b N : M),
     0 < h → Exponential k S → Exponential (k * h) K → Exponential b B →
@@ -905,8 +906,8 @@ def SumStatement (φ : Semiformula lang ℕ 2) (d : ℕ) (M : Type*)
     CorrectSum (fun t v ↦ φ.Eval ![t,v] e)
       (SumGraph (fun t v ↦ φ.Eval ![t,v] e) k S K h d b B) N B
 
-lemma sum_statement {φ : Semiformula lang ℕ 2}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (d : ℕ) : SumStatement φ d V := by
+lemma sum_statement {φ : Semiformula language ℕ 2}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (d : ℕ) : SumStatement φ d V := by
   intro e k S K h B b N hh hs hK hB hN hn hb rows
   have hf : level.DefinableRel (fun t v ↦ φ.Eval ![t,v] e) :=
     Bounding.definableRel_of_hierarchy hφ e
@@ -924,10 +925,10 @@ end
 variable {a c : ℕ} {X N : V}
 
 /-- Restricts the input graph to arguments below a power of the first free variable `X`. -/
-def restrictFormula (φ : Semiformula lang ℕ 2) (c : ℕ) : Semiformula lang ℕ 2 :=
+def restrictFormula (φ : Semiformula language ℕ 2) (c : ℕ) : Semiformula language ℕ 2 :=
   “t v. v < !(Semiterm.lMap embed (powerTerm (c + 1))) &0 ∧ !(Rew.shift ▹ φ) t v”
 
-def polyFormula (φ : Semiformula lang ℕ 2) (a c : ℕ) : Semiformula lang ℕ 3 :=
+def polyFormula (φ : Semiformula language ℕ 2) (a c : ℕ) : Semiformula language ℕ 3 :=
   “X m y. ∃ H <⁺ X, !(Semiformula.lMap embed logDef.val) H X ∧ ∃ q <⁺ X,
     !(Semiformula.lMap embed sqrtDef.val) q H ∧
     ∃ w <⁺ X, ∃ S <⁺ X, ∃ K <⁺ X,
@@ -937,23 +938,23 @@ def polyFormula (φ : Semiformula lang ℕ 2) (a c : ℕ) : Semiformula lang ℕ
       !(expose (sumFormula (restrictFormula φ c) (rounds a)))
         X q S K q (!(Semiterm.lMap embed (powerTerm (c + 1))) (2 * w)) ((H + 1) * ↑(c + 1)) m y”
 
-variable {φ : Semiformula lang ℕ 2}
+variable {φ : Semiformula language ℕ 2}
 
-lemma restrict_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (c : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (restrictFormula φ c) := by
+lemma restrict_bounded (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (c : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (restrictFormula φ c) := by
   simp [restrictFormula, hφ]
 
-lemma poly_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (a c : ℕ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (polyFormula φ a c) := by
+lemma poly_bounded (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (a c : ℕ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (polyFormula φ a c) := by
   simp [polyFormula, bounded_builtin, sum_bounded (restrict_bounded hφ c)]
 
-lemma restrict_eval (φ : Semiformula lang ℕ 2) (c : ℕ) (X : V) (e : ℕ → V) :
+lemma restrict_eval (φ : Semiformula language ℕ 2) (c : ℕ) (X : V) (e : ℕ → V) :
     (fun t v ↦ (restrictFormula φ c).Eval ![t,v] (X :>ₙ e)) =
       Restrict (fun t v ↦ φ.Eval ![t,v] e) (X ^ (c + 1)) := by
   funext t v
   simp [restrictFormula, Semiterm.val_substs, val_powerTerm, Restrict]
 
-lemma eval_polyFormula (φ : Semiformula lang ℕ 2) (a c : ℕ)
+lemma eval_polyFormula (φ : Semiformula language ℕ 2) (a c : ℕ)
     (X m y : V) (e : ℕ → V) :
     (polyFormula φ a c).Eval ![X,m,y] e ↔
       PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X m y := by
@@ -962,15 +963,15 @@ lemma eval_polyFormula (φ : Semiformula lang ℕ 2) (a c : ℕ)
     eval_expose, eval_sumFormula, restrict_eval, PolySum, Sizes, radix, wordLength, sq,
       numeral_eq_natCast]
 
-lemma poly_uniform (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (a c : ℕ) (X : V) (e : ℕ → V) :
+lemma poly_uniform (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (a c : ℕ) (X : V) (e : ℕ → V) :
     level.DefinableRel (PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X) := by
-  let ψ : Semiformula lang ℕ 2 := “m y. !(Rew.shift ▹ polyFormula φ a c) &0 m y”
-  have hd : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ, poly_bounded hφ]
+  let ψ : Semiformula language ℕ 2 := “m y. !(Rew.shift ▹ polyFormula φ a c) &0 m y”
+  have hd : ℬ[<, language].Hierarchy 𝚺 0 ψ := by simp [ψ, poly_bounded hφ]
   apply (Bounding.definableRel_of_hierarchy hd (X :>ₙ e)).of_iff
   intro v
   simp [ψ, eval_polyFormula]
 
-lemma poly_correct [V↓[lang] ⊧* scheme] (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (e : ℕ → V)
+lemma poly_correct [V↓[language] ⊧* scheme] (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (e : ℕ → V)
     (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : N ≤ (log X) ^ a)
     (rows : Entries (fun t v ↦ φ.Eval ![t, v] e) N (X ^ (c + 1))) :
     CorrectSum (fun t v ↦ φ.Eval ![t,v] e)
@@ -990,7 +991,8 @@ lemma poly_correct [V↓[lang] ⊧* scheme] (hφ : ℬ[<, lang].Hierarchy 𝚺 0
   intro _ hm _ hy
   exact prefix_bound q rows hm hy
 
-def polySpec (φ : Semiformula lang ℕ 2) (ψ : Semiformula lang ℕ 3) (a c : ℕ) : Formula lang ℕ :=
+def polySpec (φ : Semiformula language ℕ 2) (ψ : Semiformula language ℕ 3) (a c : ℕ) :
+    Formula language ℕ :=
   “∀ X, ∀ N, ∀ H, !(Semiformula.lMap embed logDef.val) H X → 0 < X → ↑(cutoff a c) < H + 1 →
     N < (!(Semiterm.lMap embed (powerTerm a)) H) + 1 →
     (∀ t < N, ∃ v < (!(Semiterm.lMap embed (powerTerm (c + 1))) X), !φ t v ∧
@@ -1001,24 +1003,24 @@ def polySpec (φ : Semiformula lang ℕ 2) (ψ : Semiformula lang ℕ 3) (a c : 
         ∀ y, !ψ X m y → !ψ X (m + 1) (y + v)) ∧
     ∀ m <⁺ N, ∀ y, !ψ X m y → y < m * (!(Semiterm.lMap embed (powerTerm (c + 1))) X) + 1”
 
-def polySentence (φ : Semiformula lang ℕ 2) (a c : ℕ) : Sentence lang :=
+def polySentence (φ : Semiformula language ℕ 2) (a c : ℕ) : Sentence language :=
   .univCl (polySpec φ (polyFormula φ a c) a c)
 
-def PolyStatement (φ : Semiformula lang ℕ 2) (a c : ℕ) (M : Type*)
+def PolyStatement (φ : Semiformula language ℕ 2) (a c : ℕ) (M : Type*)
     [ORingStructure M] [Oracle M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : Prop :=
   ∀ (e : ℕ → M) (X N : M), 0 < X → (cutoff a c : M) ≤ log X → N ≤ (log X) ^ a →
     Entries (fun t v ↦ φ.Eval ![t,v] e) N (X ^ (c + 1)) →
     CorrectSum (fun t v ↦ φ.Eval ![t,v] e)
       (PolySum (fun t v ↦ φ.Eval ![t,v] e) a c X) N (X ^ (c + 1))
 
-lemma models_polySentence_iff (φ : Semiformula lang ℕ 2) (a c : ℕ) :
-    V↓[lang] ⊧ polySentence φ a c ↔ PolyStatement φ a c V := by
+lemma models_polySentence_iff (φ : Semiformula language ℕ 2) (a c : ℕ) :
+    V↓[language] ⊧ polySentence φ a c ↔ PolyStatement φ a c V := by
   simp [models_iff, Semiformula.eval_univCl, polySentence, polySpec, PolyStatement,
     Semiterm.val_substs, val_powerTerm, numeral_eq_natCast, eval_polyFormula,
     Entries, CorrectSum, prefix_iff, ExistsUnique, and_assoc, le_iff_lt_succ]
 
-lemma poly_provable {φ : Semiformula lang ℕ 2}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (a c : ℕ) :
+lemma poly_provable {φ : Semiformula language ℕ 2}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (a c : ℕ) :
     theory ⊢ polySentence φ a c := by
   simp only [provable_iff, models_polySentence_iff]
   intro V _ _ _ _ e X N pos big hn rows

@@ -12,7 +12,7 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 section CountFamily
 
@@ -23,7 +23,7 @@ lemma count_bit_bound {P : V → Prop} {u : V} (h : CountOf n P u) : u ≤ n := 
     by_cases e : P i <;> simp [truthBit, e]
   simpa only [mul_one] using Sums.bound h b
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma fix_middle (A : V → V → V → Prop) [level.DefinableRel₃ A] (n : V) :
     level.DefinableRel (fun t u ↦ A t n u) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -45,8 +45,8 @@ lemma count_family (room : CountRoom X d) (short : n ≤ (log X) ^ d)
     definability
   have same (t u : V) : PolySum (G t) d 0 X n u ↔ CountOf n (P t) u := by
     have dt : level.DefinablePred (fun i ↦ P t i) := by definability
-    obtain ⟨env, φ, hφ, e⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 2),
-        ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ G t = fun i v ↦ φ.Eval ![i, v] e := by
+    obtain ⟨env, φ, hφ, e⟩ : ∃ (e : ℕ → V) (φ : Semiformula language ℕ 2),
+        ℬ[<, language].Hierarchy 𝚺 0 φ ∧ G t = fun i v ↦ φ.Eval ![i, v] e := by
       rcases eq t with ⟨θ, hθ⟩
       have : Inhabited V := Classical.inhabited_of_nonempty'
       use θ.val.enumerateFVar
@@ -69,7 +69,7 @@ variable {p X N : V} {d : ℕ}
 def Wins (N D : V) (E J : V → V → Prop) (t : V) : Prop :=
   ∃ u v, CountOf N (E t) u ∧ CountOf N (J t) v ∧ D * v + N ≤ D * u
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma wins_graph (L R : V → V → Prop) [level.DefinableRel L]
     [level.DefinableRel R] (N D : V) :
     level.DefinablePred (fun t ↦ ∃ u ≤ N, ∃ v ≤ N,
@@ -90,7 +90,7 @@ lemma wins_formula (room : CountRoom X d) (short : N ≤ (log X) ^ d) (D : V)
   exact ⟨fun ⟨u, v, l, r, h⟩ ↦ ⟨u, count_bit_bound l, v, count_bit_bound r, l, r, h⟩,
     fun ⟨u, _, v, _, l, r, h⟩ ↦ ⟨u, v, l, r, h⟩⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma unpack_four (A : V → Prop) [level.DefinablePred A] :
     level.DefinableRel₄ (fun x y z u ↦ A ⟪⟪x, y⟫, ⟪z, u⟫⟫) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -317,14 +317,14 @@ def FailureRate (loc f : V → V) (G H : V → V → Prop) (X w m P K n D b j : 
   ∀ i < (b + 1) * b, ∃ v, CountOf (P * P) (F.Failure f G H w m P K n D j (loc i)) v ∧
     (log X) ^ 12 * v ≤ P * P
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma locate_test (T : V → V → V → V → Prop) (loc : V → V)
     [level.DefinableRel₄ T] [Bounded₁ loc] [level.DefinableFunction₁ loc] :
     level.DefinableRel₄ (fun j h i a ↦ T j h (loc i) a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma locate_failure (T : V → V → V → Prop) (loc : V → V) (j : V)
     [level.DefinableRel₃ T] [Bounded₁ loc] [level.DefinableFunction₁ loc] :
     level.DefinableRel (fun i z ↦ T j (loc i) z) := by
@@ -409,7 +409,7 @@ def RateBound (X : V) (C d : ℕ) (s w K : V) (loc : V → V) : Prop :=
 
 end WordField
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma DecoderScale.test_short (S : DecoderScale X C d s w p K) :
     testSize p ≤ (log X) ^ (decoderCount d) := by
   have e : p * p ≤ p ^ 65 := by
@@ -763,7 +763,7 @@ section UniformBlock
 
 variable {p w K h n a b c x y z u v t i d : V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma choose_table {D : V → V → V → Prop} [level.DefinableRel₃ D]
     (ex : ∀ t i, ∃! y, y < p ∧ D t i y) :
     ∃ U : V → V → V, Bounded₂ U ∧ level.DefinableFunction₂ U ∧
@@ -831,7 +831,7 @@ section OmittedIndex
 open Classical in
 noncomputable def omitDigit (s j i : V) := if i = j then s - 1 else i
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma omit_defined (s : V) : Graph₂ (omitDigit s) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have g : level.DefinableRel₃ (fun y j i ↦ (i = j ∧ y = s - 1) ∨ (i≠j ∧ y = i)) := by
@@ -853,11 +853,11 @@ instance omit_formula (s : V) : level.DefinableFunction₂ (omitDigit s) :=
 
 variable {s i j l : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma pred_below (h : 0 < s) : s - 1 < s :=
   succ_le_iff_lt.mp (sub_add_self_of_le (pos_iff_one_le.mp h)).le
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma omitted_lt (h : 0 < s) (hi : i < s - 1) (j : V) :
     omitDigit s j i < s ∧ omitDigit s j i ≠ j := by
   by_cases e : i = j
@@ -868,7 +868,7 @@ lemma omitted_lt (h : 0 < s) (hi : i < s - 1) (j : V) :
   · rw [omitDigit, ite_eq_right e]
     use hi.trans (pred_below h)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma omitted_hits (hj : j < s) (hl : l < s) (ne : l ≠ j) :
     ∃ i < s - 1, omitDigit s j i = l := by
   have pos := pos_iff_one_le.mp (lt_of_le_of_lt (Arithmetic.zero_le _) hj)
@@ -917,7 +917,7 @@ structure GridRoom (p w K h s : V) : Prop extends PolySpace p w K h where
   below : s < p
   width : s ≤ h + 1
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma GridRoom.block (R : GridRoom p w K h s) (hi : i ≤ s) :
     ∃ B, Exponential (w * i) B := by
   obtain ⟨B, _, e⟩ := place_exists R.hk (hi.trans R.width)
@@ -1149,7 +1149,7 @@ def MatchesGrid (w p s : V) : ℕ → V → V → Prop
   | 0, _, _ => True
   | k + 1, i, x => MatchesGrid w p s k (i % s ^ k) x ∧ slot w p x (k : V) = i / s ^ k
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma grid_location_defined (s p : V) (k : ℕ) :
     Graph₁ (gridLocation s p k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1170,7 +1170,7 @@ instance grid_location_bounded (s p : V) (k : ℕ) : Bounded₁ (gridLocation s 
 instance grid_location_formula (s p : V) (k : ℕ) :
     level.DefinableFunction₁ (gridLocation s p k) := (grid_location_defined s p k).graph
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma grid_stable {k : ℕ} (matchx : MatchesGrid w p s k i x)
     (same : ∀ j < (k : V), slot w p y j = slot w p x j) :
     MatchesGrid w p s k i y := by
@@ -1182,11 +1182,11 @@ lemma grid_stable {k : ℕ} (matchx : MatchesGrid w p s k i x)
     exact ⟨ih matchx.1 (fun j hj ↦ same j (lt_succ_iff_le.mpr hj.le)),
       (same _ (lt_add_one _)).trans matchx.2⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma grid_digit_lt {k : ℕ} (hi : i < s ^ (k + 1)) : i / s ^ k < s :=
   div_lt_of_lt_mul (by rwa [mul_comm, ← pow_succ])
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma grid_location (hp : Exponential w p) (pos : 0 < s) (below : s < p)
     (k : ℕ) (hi : i < s ^ k) : gridLocation s p k i < p ^ k ∧
       MatchesGrid w p s k i (gridLocation s p k i) := by
@@ -1220,12 +1220,12 @@ structure Tensor (F : WordField p) (w K h s m : V) (msg : V → V) (k : ℕ)
     ∀ y a b, (∀ t < p, F.OnCurve w m y t a b (path t)) →
     ∀ j, PolyRep F w K h (tensorDegree s k) (fun t ↦ g j (path t))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma tensor_degree_succ (s : V) (k : ℕ) :
     tensorDegree s (k + 1) = tensorDegree s k + 2 * (s - 1) := by
   rw [tensorDegree, tensorDegree, Nat.cast_succ, add_mul, one_mul]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma tensor_index (s i j : V) (k : ℕ) :
     (j * s + i / s ^ k) * s ^ k + i % s ^ k = j * s ^ (k + 1) + i := by
   rw [add_mul, mul_assoc, mul_comm (i / s ^ k), add_assoc, div_add_mod, pow_succ,
@@ -1359,7 +1359,7 @@ section Interpolation
 
 variable {p X s w K : V} {C d : ℕ}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma DecoderScale.grid_room (S : DecoderScale X C d s w p K) :
     GridRoom p w K (curveDegree s) s := by
   use ⟨S.alphabet, S.power⟩, zero_lt_one.trans S.grid.1, S.grid_small
@@ -1367,7 +1367,7 @@ lemma DecoderScale.grid_room (S : DecoderScale X C d s w p K) :
   have le : s - 1 ≤ curveDegree s := le_mul_of_one_le_left (Arithmetic.zero_le _) large
   exact (sub_add_self_of_le S.grid.1.le).symm.le.trans (add_le_add_left le 1)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma tensor_degree_full (s : V) : tensorDegree s 32 = curveDegree s := by
   have e : (32 : V) * 2 = 64 := by
     simpa only [Nat.cast_mul, Nat.cast_ofNat] using

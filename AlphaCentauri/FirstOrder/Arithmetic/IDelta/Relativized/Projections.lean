@@ -12,7 +12,7 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 /-! ## ColumnsLong -/
 
@@ -131,7 +131,7 @@ section ColumnSizes
 
 variable {H L k Y : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma column_width_bound (large : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (bound : w ≤ 2 * L) :
     2*(w*w+w*w)*(w*w+w*w) ≤ H := by
   have t := times_le bound bound
@@ -149,7 +149,7 @@ lemma column_width_bound (large : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (bound : w 
     _ = L^11 := by rw [← pow_add]
     _ ≤ _ := poly
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma two_level_blocks (hp : Exponential H Y) (pos : 0 < k) (fit : 2 * k * k ≤ H) : ∃ r M, 0 < r ∧ H
     ≤ r^2 ∧ Exponential (k*r) M := by
   let r := H/k
@@ -167,7 +167,7 @@ lemma two_level_blocks (hp : Exponential H Y) (pos : 0 < k) (fit : 2 * k * k ≤
     _ ≤ r*r := Arithmetic.mul_le_mul_right lo
     _ = r^2 := (sq _).symm
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma column_blocks (large : (fieldThreshold 1 : V) ≤ log Y) (bound : w ≤ 2 * ceilingLog (log Y))
     (pos : 0 < w) : ∃ S r M, Exponential (w*w) S ∧ 0 < r ∧ log Y ≤ r^2 ∧ Exponential ((w*w+w*w)*r)
     M := by
@@ -260,7 +260,7 @@ def SmallRun (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
 def ColumnBoundary (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
   Boundary (Block (T t) (w*w+w*w) (S*S) m) (w*w+w*w) (S*S) m r 0 i a b
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma column_boundary_defined (dt : level.DefinableRel₄ T) (w S r m : V) : level.DefinableRel₄
     (ColumnBoundary T w S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -270,14 +270,14 @@ lemma column_boundary_defined (dt : level.DefinableRel₄ T) (w S r m : V) : lev
 def ColumnTail (T : V → V → V → V → Prop) (w S r m t i v b : V) : Prop :=
   Block (T t) (w*w+w*w) (S*S) m (0+r*(i/r)) (i%r) v b
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma column_tail_defined (dt : level.DefinableRel₄ T) (w S r m : V) : level.DefinableRel₄
     (ColumnTail T w S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold ColumnTail Block BlockRun
   definability
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma small_run_defined (dt : level.DefinableRel₄ T) (w S r m : V) : level.DefinableRel₄
     (SmallRun T w S r m) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -399,7 +399,7 @@ lemma bit_sum (F : WordField p) (hx : x < K) (hi : i < w * (h + 1)) (y : V) : di
   · rw [F.add_self R.gt]
     exact (le_one_iff_eq_zero_or_one.mp small).resolve_right (fun e ↦ eq.mp e rfl)
 
-omit R [Oracle V] [V↓[lang] ⊧* scheme] in
+omit R [Oracle V] [V↓[language] ⊧* scheme] in
 lemma capacity (hi : i < w) (j : V) : i+w*(h-j) < w*(h+1) := by
   rw [mul_add,mul_one,add_comm i]
   exact add_lt_add_of_le_of_lt (Arithmetic.mul_le_mul_left (sub_le_self h j)) hi
@@ -429,11 +429,11 @@ namespace ColumnSpace
 variable (R : ColumnSpace p w K h S)
 include R
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma shifted_bit (hi : i < w * (h + 1)) (x : V) : digit (i+1) (2*x) = digit i x := by
   rw [digit_succ (hi.trans_eq R.hk.log_eq_of_exp.symm),div_mul_right _ zero_lt_two]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma shift_top (hx : 2 * x < K) : digit ((w-1)+w*h) x = 0 := by
   have e : (w-1)+w*h+1 = w*(h+1) := by
     rw [add_right_comm, sub_add_self_of_le (pos_iff_one_le.mp R.width),mul_add,mul_one,add_comm]
@@ -655,7 +655,7 @@ variable {D : V → V → V → Prop} {k M B o : V}
 
 variable {f g : V → V} {P Q : V → V → V} {l : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma digit_above (hK : Exponential k K) (hx : x < K) (hi : k ≤ i) : digit i x = 0 := by
   unfold digit
   split
@@ -679,10 +679,10 @@ lemma xor_narrow (hK : Exponential k K) (hB : Exponential n B) (small : B ≤ K)
 def Operand (f : V → V) : Prop :=
   (∃ a ≤ 2, ∀ x, f x = a) ∨ (∀ x, f x = 2*x) ∨ (∀ x, f x = 2*(2*x))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma double_le (x : V) : x ≤ 2*x := by rw [two_mul]; exact le_self_add
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Operand.bound (d : Operand f) (hx : x < B) : f x < 2*(2*B) := by
   have pos := (Arithmetic.zero_le _).trans_lt hx
   have two : 2 ≤ 2*B := by simpa using
@@ -712,12 +712,12 @@ instance degree_room_defined (K k : V) : level.DefinableRel (DegreeRoom K k) := 
   unfold DegreeRoom
   definability
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma next_degree (hb : Exponential (k + 2 * i) B) : Exponential (k+2*(i+1)) (2*(2*B)) := by
   rw [show k+2*(i+1) = k+2*i+1+1 by grind only]
   exact hb.succ.succ
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma ColumnRoom.capacity_step (R : ColumnRoom n p w K h S r m) (fit : k + 2 * L ≤ n) (hi : i < L)
     (hb : Exponential (k + 2 * i) B) : 2*(2*B) ≤ K :=
   (next_degree hb).monotone_le R.hk ((add_le_add_right
@@ -780,7 +780,7 @@ lemma MovePlan.successor (plan : MovePlan P Q) (R : ColumnRoom n p w K h S r m)
   rw [low_pack (a.trans_le bound),high_pack (a.trans_le bound)]
   exact ⟨a,b⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma ColumnRoom.double_room (R : ColumnRoom n p w K h S r m) (fit : k + 2 * L ≤ n) (hi : i < L)
     (deg : DegreeRoom K k i x) : 2*(2*(x%K)) < K ∧ 2*(2*(x/K)) < K := by
   obtain ⟨B,_,hb,hx,hy⟩ := deg
@@ -890,13 +890,13 @@ noncomputable def pathOperand (a o x : V) : V :=
   if o < 4 ∧ a = lane o then distance o else
   if 4 ≤ o ∧ o < 8 ∧ a = across (o-4) then distance (o-4)*(2*x) else 0
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma distance_cases (o : V) : distance o = 1 ∨ distance o = 2 := by
   rcases mod_two (o/2) with h|h
   · exact .inl (by rw [distance,h,add_zero])
   · exact .inr (by rw [distance,h,one_add_one_eq_two])
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma path_operand (a o : V) : Operand (pathOperand a o) := by
   unfold pathOperand
   by_cases f : o < 4 ∧ a = lane o
@@ -907,7 +907,7 @@ lemma path_operand (a o : V) : Operand (pathOperand a o) := by
     · exact .inr (.inr (fun x ↦ by dsimp only; rw [ite_eq_right f,ite_eq_left g,e]))
   exact .inl ⟨0,Arithmetic.zero_le _,fun x ↦ by dsimp only; rw [ite_eq_right f,ite_eq_right g]⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma path_operand_defined (a : V) : Graph₂ (pathOperand a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let A := fun o ↦ o < 4 ∧ a = lane o
@@ -930,7 +930,7 @@ instance path_operand_formula (a : V) : level.DefinableFunction₂ (pathOperand 
 
 noncomputable def pathSide (a z i x : V) := pathOperand a (slot 4 16 z i) x
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma path_plan (z : V) : MovePlan (pathSide 0 z) (pathSide 1 z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   exact ⟨by unfold pathSide; definability,by unfold pathSide; definability,
@@ -951,7 +951,7 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 def ReadLanes (l N K x y : V) : Prop :=
   y < N ∧ ∀ i < l, digit (2*i) y = digit i (x%K) ∧ digit (1+2*i) y = digit i (x/K)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma parity_cases (hi : i < 2 * l) : ∃ j < l, i = 2*j ∨ i = 1+2*j := by
   have lj : i/2 < l := div_lt_of_lt_mul (by rw [mul_comm]; exact hi)
   use i/2, lj
@@ -1039,7 +1039,7 @@ def PathTrace (K l L N B : V) (A : V → V → V → V → Prop) (z y i v : V) :
   ∃ x < K*K, ∃ u < K*K, InitialLanes l N K B y x ∧
     DegreeRoom K l i u ∧ A z x i u ∧ ReadLanes l N K u v ∧ i ≤ L
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma path_trace_defined (K l L N B : V) (d : level.DefinableRel₄ A) : level.DefinableRel₄
     (PathTrace K l L N B A) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1094,11 +1094,11 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 
 variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma binary_choice (ha : a < 2) : a = 0 ∨ a = 1 :=
   le_one_iff_eq_zero_or_one.mp (lt_succ_iff_le.mp (ha.trans_eq one_add_one_eq_two.symm))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma twice_bits (hb : Exponential l B) (hi : i < l) (x : V) : digit i (2*x) = 1 ↔ ∃ j < l, i = j+1
     ∧ digit j x = 1 := by
   constructor
@@ -1114,7 +1114,7 @@ lemma twice_bits (hb : Exponential l B) (hi : i < l) (x : V) : digit i (2*x) = 1
   · rintro ⟨j,hj,rfl,e⟩
     rw [digit_succ (hj.trans_eq hb.log_eq_of_exp.symm),div_mul_right _ zero_lt_two,e]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma shifted_bits (hb : Exponential l B) (hi : i < l) (o x : V) : digit i (distance o*(2*x)) = 1 ↔
     ∃ j < l, i = j+distance o ∧ digit j x = 1 := by
   rcases distance_cases o with e|e
@@ -1129,7 +1129,7 @@ lemma shifted_bits (hb : Exponential l B) (hi : i < l) (o x : V) : digit i (dist
     have lt : j+1 < l := (lt_add_one _).trans (ij.symm.trans_lt hi)
     use j+1,lt,ij,(twice_bits hb lt x).mpr ⟨j,hj,rfl,bj⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma unit_bit (i : V) : digit i 1 = 1 ↔ i = 0 := by
   rcases eq_or_lt_of_le (Arithmetic.zero_le i) with e|pos
   · rw [← e,digit_low,mod_eq_self_of_lt one_lt_two]
@@ -1137,7 +1137,7 @@ lemma unit_bit (i : V) : digit i 1 = 1 ↔ i = 0 := by
   rw [digit_above Exponential.exponential_one_two one_lt_two (pos_iff_one_le.mp pos)]
   simp [pos.ne']
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma flip_bits (hb : Exponential l B) (hi : i < l) (ho : o < 4) : digit i (distance o) = 1 ↔ i =
     o/2 := by
   have small : o/2 < 2 := div_lt_of_lt_mul (ho.trans_eq (by grind only))
@@ -1175,7 +1175,7 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 
 variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma reverse_axis (hb : b < 2) (hu : u < l) (e : u + 1 + i = l) : axis (2*l) b u = (1-b)+2*i := by
   have small := lt_succ_iff_le.mp (hb.trans_eq one_add_one_eq_two.symm)
   apply add_right_cancel (b := b+2*u+1)
@@ -1185,7 +1185,7 @@ lemma reverse_axis (hb : b < 2) (hu : u < l) (e : u + 1 + i = l) : axis (2*l) b 
     _ = (1-b+b)+2*i+2*u+1 := by rw [sub_add_self_of_le small]; grind only
     _ = _ := by ac_rfl
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma axis_coordinates (ha : a < 2) (hb : b < 2) (hu : u < l) (e : a + 2 * i = axis (2 * l) b u) : a
     = 1-b ∧ u+1+i = l := by
   have r := sub_add_self_of_le (succ_le_iff_lt.mpr hu)
@@ -1198,7 +1198,7 @@ lemma axis_coordinates (ha : a < 2) (hb : b < 2) (hu : u < l) (e : a + 2 * i = a
   rw [high_pack ha,high_pack lt] at eq'
   exact ⟨eq,by rw [eq',rev]⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma reverse_control (ha : a < 2) (hi : i < l) (hb : b < 2) (hc : c < 2) (d y : V) : ShiftControl l
     b c d (a+2*i) y ↔ a = 1-b ∧ ∃ j < l, i = j+d ∧ digit ((1-c)+2*j) y = 1 := by
   constructor
@@ -1241,7 +1241,7 @@ def LetterMask (l o y i : V) : Prop :=
   if o < 4 then i = o else
   if o < 8 then ShiftControl l (lane (o-4)) (across (o-4)) (distance (o-4)) i y else False
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma code_split (ha : a < 2) (i o : V) : a+2*i = o ↔ a = lane o ∧ i = o/2 := by
   constructor
   · rintro rfl
@@ -1249,7 +1249,7 @@ lemma code_split (ha : a < 2) (i o : V) : a+2*i = o ↔ a = lane o ∧ i = o/2 :
   · rintro ⟨rfl,rfl⟩
     rw [lane,add_comm,div_add_mod]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma operand_hit (hb : Exponential l B) (hi : i < l) (ha : a < 2)
     (other : ∀ j < l, digit ((1 - a) + 2 * j) y = digit j x) (o : V) : digit i (pathOperand a o x) =
     1 ↔ LetterMask l o y (a+2*i) := by
@@ -1432,16 +1432,16 @@ variable {f g : V → V} {A C : V → Prop}
 
 section PathFirst
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma word_radix : Exponential (4 : V) 16 := by
   simpa using (four_bits (V := V))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma low_letter (z : V) : slot 4 16 z 0 = z%16 := by
   have h : Exponential ((4 : V)*0) 1 := by rw [mul_zero]; exact Exponential.exponential_zero_one
   rw [slot_eq h,div_one]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma word_reduce (hb : Exponential (4 * L) b) (hi : i < L) (z : V) : slot 4 16 (z%b) i = slot 4 16
     z i := by
   obtain ⟨u,_,hu⟩ := place_exists hb hi.le
@@ -1451,7 +1451,7 @@ lemma word_reduce (hb : Exponential (4 * L) b) (hi : i < L) (z : V) : slot 4 16 
   rw [eq] at h
   rw [slot_eq hu,slot_eq hu,h]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma word_tail (hb : Exponential (4 * L) b) (hi : i ≤ L) (ha : a < 16) (z : V) : slot 4 16 (a+16*z)
     (i+1) = slot 4 16 z i := by
   obtain ⟨u,_,hu⟩ := place_exists hb hi
@@ -1504,10 +1504,10 @@ end PathFirst
 
 section LetterSum
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma brief_sixteen : Brief (16 : V) := by simpa using (standard_brief (V := V) 16)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma four_congr (h : ∀ i < 4, f i = g i) : fourSum f = fourSum g := by
   unfold fourSum
   rw [h _ (four_code zero_lt_two zero_lt_two),h _ (four_code zero_lt_two one_lt_two),
@@ -1538,7 +1538,7 @@ lemma letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V) (dg : 
   have middle := s
   rw [← e] at middle
   have eq := sum_append middle (four.tot dg) (four.tot d)
-  rw [e,quad_total two dg,quad_total two d] at eq
+  rw [e,total_four_eq_fourSum two dg,total_four_eq_fourSum two d] at eq
   have flips : fourSum g = fourMoved (flipAt hn) f y := by
     apply four_congr
     intro i hi
@@ -1714,7 +1714,7 @@ variable {F : WordField b} {C₀ : V → V}
 
 section ReduceLetter
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma reduce_control (hm : Exponential (2 * r) M) (le : r ≤ l) (ha : a < 2) (hi : i < r)
     (hc : c < 2) (hd : d < 2) (s y : V) : ShiftControl r c d s (a+2*i) (y%M) ↔ ShiftControl l c d s
     (a+2*i) y := by
@@ -1728,7 +1728,7 @@ lemma reduce_control (hm : Exponential (2 * r) M) (le : r ≤ l) (ha : a < 2) (h
     have hj : j < r := (le_self_add.trans_eq eq.symm).trans_lt hi
     use j,hj,eq,by rw [digit_mod_field hm (pack_lt bit hj),g]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma reduce_mask (hm : Exponential (2 * r) M) (le : r ≤ l) (hi : i < 2 * r) (a y : V) : LetterMask
     r a (y%M) i ↔ LetterMask l a y i := by
   unfold LetterMask
@@ -1767,7 +1767,7 @@ section ReverseSegment
 def ReverseSlots (s t z a : V) : Prop :=
   ∀ j < s, slot 4 16 z (s*t+j) = slot 4 16 a (s-(j+1))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma reverse_index (hi : i < s) : s-(i+1) < s ∧ s-((s-(i+1))+1) = i ∧ s-i = (s-(i+1))+1 := by
   have e := sub_add_self_of_le (succ_le_iff_lt.mpr hi)
   have lt : s-(i+1) < s :=
@@ -1780,7 +1780,7 @@ lemma reverse_index (hi : i < s) : s-(i+1) < s ∧ s-((s-(i+1))+1) = i ∧ s-i =
     apply add_right_cancel (b := s-i)
     rw [sub_add_self_of_le (sub_le_self _ _),add_comm,sub_add_self_of_le hi.le],rfl⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma segment_bound (ht : t < J) (hj : j < s) : s*t+j < s*J := by
   have top : s*(t+1) ≤ s*J := Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr ht)
   rw [mul_add,mul_one] at top
@@ -1824,11 +1824,11 @@ section AppendSegment
 def Earlier (s t z z' : V) : Prop :=
   ∀ i < s*t, slot 4 16 z i = slot 4 16 z' i
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Earlier.shorten (eq : Earlier s t z z') (hi : i ≤ t) :
     Earlier s i z z' := fun j hj ↦ eq j (hj.trans_le (Arithmetic.mul_le_mul_left hi))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Earlier.copy (eq : Earlier s t z z') (hi : i < t) (rev : ReverseSlots s i z a) : ReverseSlots
     s i z' a := by
   intro j hj
@@ -1903,16 +1903,16 @@ namespace CubeStages
 variable (H : CubeStages N l u J)
 include H
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma cut (ht : t ≤ J) : u*t ≤ l :=
   (Arithmetic.mul_le_mul_left ht).trans (le_add_self.trans H.room)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma length (ht : t ≤ J) : 2 ≤ l-u*t := by
   have bound : 2+u*t ≤ l := (add_le_add_right (Arithmetic.mul_le_mul_left ht) _).trans H.room
   exact le_of_add_le_add_right (bound.trans_eq (sub_add_self_of_le (H.cut ht)).symm)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma size (ht : t ≤ J) : Exponential (2*(l-u*t)) (stageSize N u t) := by
   have fit := H.cut ht
   obtain ⟨x,⟨_,hx⟩,_⟩ := power_initial_segment H.power (Arithmetic.mul_le_mul_left fit)
@@ -1924,7 +1924,7 @@ lemma size (ht : t ≤ J) : Exponential (2*(l-u*t)) (stageSize N u t) := by
   rw [drop_eq hx,← e.uniq H.power,div_mul_right _ hx.range_pos]
   exact hy
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma nested (ht : t < J) : l-u*(t+1) ≤ l-u*t := by
   have a := H.cut ht.le
   have b := H.cut (succ_le_iff_lt.mpr ht)
@@ -1935,7 +1935,7 @@ lemma nested (ht : t < J) : l-u*(t+1) ≤ l-u*t := by
     simpa only [mul_add,mul_one] using eq
   exact le_self_add.trans_eq e
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma ratio (ht : t < J) (hq : Exponential (2 * u) q) : stageSize N u t = stageSize N u
     (t+1)*q := by
   have next := (H.size (succ_le_iff_lt.mpr ht)).add_mul hq
@@ -1949,7 +1949,7 @@ lemma ratio (ht : t < J) (hq : Exponential (2 * u) q) : stageSize N u t = stageS
 
 end CubeStages
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma initial_size (N u : V) : stageSize N u 0 = N := by
   have h : Exponential (2*(u*0)) 1 := by
     rw [mul_zero,mul_zero]; exact Exponential.exponential_zero_one

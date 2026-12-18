@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.MissingMessage
 /-! # Relativized basics
 
-The language `lang` with one extra binary relation, and bounded induction for it.
+The language `language` with one extra binary relation, and bounded induction for it.
 -/
 
 @[expose] public section
@@ -18,9 +18,9 @@ inductive Relation : ℕ → Type
   | old {n : ℕ} (r : Language.ORing.Rel n) : Relation n
   | query : Relation 2
 
-abbrev lang : Language := ⟨Language.ORing.Func, Relation⟩
+abbrev language : Language := ⟨Language.ORing.Func, Relation⟩
 
-instance : Language.ORing lang where
+instance : Language.ORing language where
   eq := .old .eq
   lt := .old .lt
   zero := .zero
@@ -28,17 +28,17 @@ instance : Language.ORing lang where
   add := .add
   mul := .mul
 
-def embed : ℒₒᵣ →ᵥ lang where
+def embed : ℒₒᵣ →ᵥ language where
   func := id
   rel := Relation.old
 
-abbrev level := 𝚺-[ℬ[<, lang], 0]
+abbrev level := 𝚺-[ℬ[<, language], 0]
 
-/-- Induction for the bounded formulas of `lang`. -/
-def scheme : Theory lang := InductionScheme lang (ℬ[<, lang].Hierarchy 𝚺 0)
+/-- Induction for the bounded formulas of `language`. -/
+def scheme : Theory language := InductionScheme language (ℬ[<, language].Hierarchy 𝚺 0)
 
-/-- `𝗜𝚺₀` together with bounded induction for `lang`, over the equality axioms. -/
-def theory : Theory lang := 𝗘𝗤 lang ∪ (Theory.lMap embed 𝗜𝚺₀ ∪ scheme)
+/-- `𝗜𝚺₀` together with bounded induction for `language`, over the equality axioms. -/
+def theory : Theory language := 𝗘𝗤 language ∪ (Theory.lMap embed 𝗜𝚺₀ ∪ scheme)
 
 class Oracle (V : Type*) where
   rel : V → V → Prop
@@ -47,28 +47,29 @@ export Oracle (rel)
 
 variable {V : Type*} [ORingStructure V] [Oracle V]
 
-instance expansion : Tarski.Structure lang V where
+instance expansion : Tarski.Structure language V where
   func := (standardModel V).func
   rel := fun _ r ↦ match r with
     | .old r => (standardModel V).rel r
     | .query => fun v ↦ Oracle.rel (v 0) (v 1)
 
-instance : Tarski.Structure.Eq lang V := ⟨fun _ _ ↦ Iff.rfl⟩
-instance : Tarski.Structure.LT lang V := ⟨fun _ _ ↦ Iff.rfl⟩
-instance : Tarski.Structure.Zero lang V := ⟨rfl⟩
-instance : Tarski.Structure.One lang V := ⟨rfl⟩
-instance : Tarski.Structure.Add lang V := ⟨fun _ _ ↦ rfl⟩
-instance : Tarski.Structure.Mul lang V := ⟨fun _ _ ↦ rfl⟩
+instance : Tarski.Structure.Eq language V := ⟨fun _ _ ↦ Iff.rfl⟩
+instance : Tarski.Structure.LT language V := ⟨fun _ _ ↦ Iff.rfl⟩
+instance : Tarski.Structure.Zero language V := ⟨rfl⟩
+instance : Tarski.Structure.One language V := ⟨rfl⟩
+instance : Tarski.Structure.Add language V := ⟨fun _ _ ↦ rfl⟩
+instance : Tarski.Structure.Mul language V := ⟨fun _ _ ↦ rfl⟩
 
 /-- The atomic formula `rel #0 #1`. -/
-def atom {ξ : Type*} : Semiformula lang ξ 2 := .rel Relation.query ![#0, #1]
+def atom {ξ : Type*} : Semiformula language ξ 2 := .rel Relation.query ![#0, #1]
 
 @[simp]
 lemma eval_atom {ξ : Type*} (v : Fin 2 → V) (e : ξ → V) :
     atom.Eval v e ↔ rel (v 0) (v 1) := Iff.rfl
 
 instance query_defined : level.DefinableRel (rel : V → V → Prop) :=
-  .mkPolarity (atom (ξ := V)) (show ℬ[<, lang].Hierarchy 𝚺 0 _ from .rel _ _ _ _) fun _ ↦ Iff.rfl
+  .mkPolarity (atom (ξ := V)) (show ℬ[<, language].Hierarchy 𝚺 0 _ from .rel _ _ _ _)
+    fun _ ↦ Iff.rfl
 
 /-- Arithmetic terms have the same value in the expansion. -/
 lemma val_embed {n : ℕ} {ξ : Type*} (t : ArithmeticSemiterm ξ n)
@@ -92,7 +93,7 @@ private lemma map_lt {ξ : Type*} {n : ℕ} (t : ArithmeticSemiterm ξ (n + 1)) 
 
 lemma lift_bounded {n : ℕ} {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (Semiformula.lMap embed φ) := by
+    ℬ[<, language].Hierarchy 𝚺 0 (Semiformula.lMap embed φ) := by
   replace h := Bounding.Hierarchy.zero_iff_bounded.mp h
   induction h with
   | verum | falsum | rel | nrel | and | or => simp_all
@@ -107,24 +108,24 @@ lemma lift_bounded {n : ℕ} {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
     rw [map_lt]
     exact .arithmetic_bexs (t := t.lMap embed) (by simpa using ht) ih
 
-/-- A bounded arithmetic definition is a bounded definition in `lang`. -/
+/-- A bounded arithmetic definition is a bounded definition in `language`. -/
 instance (priority := low) of_arithmetic {k : ℕ} {P : (Fin k → V) → Prop}
     [h : 𝚺ᴬ₀.Definable P] : level.Definable P := by
   obtain ⟨φ,hφ⟩ := h
   exact .mkPolarity _ (lift_bounded φ.sigma_prop)
     fun w ↦ hφ.iff.symm.trans (eval_embed φ.val w id).symm
 
-/-- Induction for predicates definable by a bounded `lang`-formula. -/
+/-- Induction for predicates definable by a bounded `language`-formula. -/
 @[elab_as_elim]
-lemma succ_induction [hV : V↓[lang] ⊧* scheme] {P : V → Prop}
+lemma succ_induction [hV : V↓[language] ⊧* scheme] {P : V → Prop}
     (hP : level.DefinablePred P)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
   classical
   let : Inhabited V := ⟨0⟩
   obtain ⟨φ,hφ⟩ := hP
   let ψ := (Rew.rewriteMap φ.val.idxOfFVar) ▹ φ.val
-  have hp : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ]
-  have h : V↓[lang] ⊧ .univCl (succInd ψ) :=
+  have hp : ℬ[<, language].Hierarchy 𝚺 0 ψ := by simp [ψ]
+  have h : V↓[language] ⊧ .univCl (succInd ψ) :=
     Theory.models (T := scheme) V ⟨ψ,hp,rfl⟩
   have aux (e : ℕ → V) : ψ.Eval ![0] e →
       (∀ x, ψ.Eval ![x] e → ψ.Eval ![x+1] e) → ∀ x, ψ.Eval ![x] e := by
@@ -135,8 +136,8 @@ lemma succ_induction [hV : V↓[lang] ⊧* scheme] {P : V → Prop}
     simpa [ψ, Semiformula.eval_rewriteMap, hφ.iff] using aux φ.val.enumerateFVar
   exact step zero succ
 
-/-- The least number principle for predicates definable by a bounded `lang`-formula. -/
-lemma least_number [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] {P : V → Prop}
+/-- The least number principle for predicates definable by a bounded `language`-formula. -/
+lemma least_number [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme] {P : V → Prop}
     (hP : level.DefinablePred P) {x : V} (hx : P x) :
     ∃ y, P y ∧ ∀ z < y, ¬P z := by
   by_contra! no
@@ -144,7 +145,7 @@ lemma least_number [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] {
   apply succ_induction
   · have hn : level.DefinablePred (fun z ↦ ¬P z) :=
       .of_zero hP.notSigma
-    have d := Bounding.HierarchySymbol.Definable.ball (ℬ := ℬ[<, lang])
+    have d := Bounding.HierarchySymbol.Definable.ball (ℬ := ℬ[<, language])
       (R := Semiformula.Operator.LT.lt) (by rfl)
       (P := fun (_ : Fin 1 → V) z ↦ ¬P z)
       (hn.retraction ![0]) (#0)
@@ -160,15 +161,15 @@ end Language
 
 section Models
 
-instance : 𝗘𝗤 lang ⪯ theory :=
+instance : 𝗘𝗤 language ⪯ theory :=
   Entailment.WeakerThan.ofSubset Set.subset_union_left
 
 lemma models_theory_iff (V : Type*) [ORingStructure V] [Oracle V] :
-    V↓[lang] ⊧* theory ↔ V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ ∧ V↓[lang] ⊧* scheme := by
-  have he : V↓[lang] ⊧* 𝗘𝗤 lang := inferInstance
+    V↓[language] ⊧* theory ↔ V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ ∧ V↓[language] ⊧* scheme := by
+  have he : V↓[language] ⊧* 𝗘𝗤 language := inferInstance
   rw [theory, Semantics.ModelsSet.union_iff, Semantics.ModelsSet.union_iff,
     and_iff_right he]
-  suffices V↓[lang] ⊧* Theory.lMap embed 𝗜𝚺₀ ↔ V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ by rw [this]
+  suffices V↓[language] ⊧* Theory.lMap embed 𝗜𝚺₀ ↔ V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ by rw [this]
   rw [FirstOrder.models_theory_iff, FirstOrder.models_theory_iff]
   constructor
   · intro h φ hφ
@@ -177,9 +178,9 @@ lemma models_theory_iff (V : Type*) [ORingStructure V] [Oracle V] :
   · rintro h _ ⟨φ,hφ,rfl⟩
     exact (Semiformula.models_lMap (Φ := embed) (s₂ := expansion)).mpr (h _ hφ)
 
-/-- Every `lang`-structure with equality is an arithmetic structure with an oracle. -/
-private lemma unpack (M : Type*) (s : Tarski.Structure lang M)
-    [Tarski.Structure.Eq lang M] :
+/-- Every `language`-structure with equality is an arithmetic structure with an oracle. -/
+private lemma unpack (M : Type*) (s : Tarski.Structure language M)
+    [Tarski.Structure.Eq language M] :
     ∃ (_ : ORingStructure M) (_ : Oracle M), s = expansion := by
   let ops : ORingStructure M := {
     zero := s.func .zero ![]
@@ -204,12 +205,12 @@ private lemma unpack (M : Type*) (s : Tarski.Structure lang M)
       | lt => rw [Matrix.fun_eq_vec_two v]; rfl
       | eq =>
         rw [Matrix.fun_eq_vec_two v]
-        exact propext (Tarski.Structure.Eq.eq (L := lang) (v 0) (v 1))
+        exact propext (Tarski.Structure.Eq.eq (L := language) (v 0) (v 1))
 
 /-- `theory ⊢ σ` iff `σ` holds in every model of `𝗜𝚺₀` with an oracle satisfying `scheme`. -/
-lemma provable_iff (σ : Sentence lang) :
+lemma provable_iff (σ : Sentence language) :
     theory ⊢ σ ↔ ∀ (V : Type) [ORingStructure V] [Oracle V]
-      [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme], V↓[lang] ⊧ σ := by
+      [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme], V↓[language] ⊧ σ := by
   constructor
   · intro h V _ _ hV hR
     exact Theory.Proof.sound h ((models_theory_iff V).mpr ⟨hV,hR⟩)
@@ -231,7 +232,7 @@ open Bounding.HierarchySymbol
 variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 variable {k l : ℕ}
 
-/-- A function bounded by an arithmetic term with a bounded `lang`-definable graph. -/
+/-- A function bounded by an arithmetic term with a bounded `language`-definable graph. -/
 structure FunctionGraph (f : (Fin k → V) → V) : Prop where
   bound : Bounded f
   graph : level.DefinableFunction f
@@ -252,7 +253,7 @@ lemma bind (hf : FunctionGraph f)
   obtain ⟨t,ht⟩ := hf.bound.bounded
   have aux : level.Definable (fun v ↦
       ∃ z < (t.lMap embed).val v id + 1, z = f v ∧ P v z) := by
-    have d := Definable.bexs (R := Semiformula.Operator.LT.lt) (ℬ := ℬ[<,lang])
+    have d := Definable.bexs (R := Semiformula.Operator.LT.lt) (ℬ := ℬ[<,language])
       (by rfl) (P := fun v z ↦ z = f v ∧ P v z)
       (hf.graph.and hp) ‘!!(t.lMap embed) + 1’
     simpa using d
@@ -400,7 +401,7 @@ lemma all_lt (hf : FunctionGraph f)
     (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
     level.Definable (fun v ↦ ∀ z < f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∀ z < x, P v z)
-  have h := Definable.ball (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
+  have h := Definable.ball (ℬ := ℬ[<,language]) (R := Semiformula.Operator.LT.lt)
     (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) #0
   exact h
@@ -409,7 +410,7 @@ lemma all_le (hf : FunctionGraph f)
     (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
     level.Definable (fun v ↦ ∀ z ≤ f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∀ z ≤ x, P v z)
-  have h := Definable.ball (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
+  have h := Definable.ball (ℬ := ℬ[<,language]) (R := Semiformula.Operator.LT.lt)
     (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) ‘#0 + 1’
   simpa [lt_succ_iff_le] using h
@@ -418,7 +419,7 @@ lemma ex_lt (hf : FunctionGraph f)
     (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
     level.Definable (fun v ↦ ∃ z < f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∃ z < x, P v z)
-  have h := Definable.bexs (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
+  have h := Definable.bexs (ℬ := ℬ[<,language]) (R := Semiformula.Operator.LT.lt)
     (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) #0
   exact h
@@ -427,7 +428,7 @@ lemma ex_le (hf : FunctionGraph f)
     (hp : level.Definable (fun w ↦ P (w ·.succ) (w 0))) :
     level.Definable (fun v ↦ ∃ z ≤ f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∃ z ≤ x, P v z)
-  have h := Definable.bexs (ℬ := ℬ[<,lang]) (R := Semiformula.Operator.LT.lt)
+  have h := Definable.bexs (ℬ := ℬ[<,language]) (R := Semiformula.Operator.LT.lt)
     (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) ‘#0 + 1’
   simpa [lt_succ_iff_le] using h
@@ -467,8 +468,8 @@ section Interpretation
 
 variable {V : Type*} [ORingStructure V] [Oracle V] {ξ : Type*} {n k : ℕ}
 
-/-- Every `lang`-term evaluates as an arithmetic term. -/
-private lemma arithmetic_term (t : Semiterm lang ξ n) (e : ξ → V) :
+/-- Every `language`-term evaluates as an arithmetic term. -/
+private lemma arithmetic_term (t : Semiterm language ξ n) (e : ξ → V) :
     ∃ s : ArithmeticSemiterm V n, ∀ v : Fin n → V, s.val v id = t.val v e := by
   induction t with
   | bvar i => exact ⟨#i, fun _ ↦ rfl⟩
@@ -481,8 +482,8 @@ private lemma arithmetic_term (t : Semiterm lang ξ n) (e : ξ → V) :
     rfl
 
 private lemma atomic_defined (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
-    (r : Relation k) (t : Fin k → Semiterm lang ξ n) (e : ξ → V) :
-    𝚺ᴬ₀.Definable (fun v ↦ (Semiformula.rel (L := lang) r t).Eval v e) := by
+    (r : Relation k) (t : Fin k → Semiterm language ξ n) (e : ξ → V) :
+    𝚺ᴬ₀.Definable (fun v ↦ (Semiformula.rel (L := language) r t).Eval v e) := by
   choose s hs using fun i ↦ arithmetic_term (t i) e
   cases r with
   | old r =>
@@ -497,9 +498,9 @@ private lemma atomic_defined (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Pr
     change rel ((t 0).val v e) ((t 1).val v e) ↔ rel ((s 0).val v id) ((s 1).val v id)
     rw [hs, hs]
 
-/-- A bounded `lang`-formula defines a `𝚺ᴬ₀` predicate if the oracle is `𝚺ᴬ₀`-definable. -/
+/-- A bounded `language`-formula defines a `𝚺ᴬ₀` predicate if the oracle is `𝚺ᴬ₀`-definable. -/
 lemma eliminate_oracle (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
-    {φ : Semiformula lang ξ n} (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (e : ξ → V) :
+    {φ : Semiformula language ξ n} (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (e : ξ → V) :
     𝚺ᴬ₀.Definable (fun v ↦ φ.Eval v e) := by
   replace hφ := Bounding.Hierarchy.zero_iff_bounded.mp hφ
   induction hφ with
@@ -530,7 +531,7 @@ lemma eliminate_oracle (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
 
 /-- An oracle with `𝚺ᴬ₀`-definable relation satisfies `scheme`. -/
 lemma scheme_of_definable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop)) : V↓[lang] ⊧* scheme := by
+    (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop)) : V↓[language] ⊧* scheme := by
   rw [FirstOrder.models_theory_iff]
   rintro _ ⟨φ,hφ,rfl⟩
   suffices ∀ e : ℕ → V, φ.Eval ![0] e →
@@ -545,8 +546,8 @@ lemma scheme_of_definable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
   simp only [hv]
 
 /-- Theorems of `theory` hold in every model of `𝗜𝚺₀` with a `𝚺ᴬ₀`-definable oracle. -/
-lemma interpret [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {σ : Sentence lang} (h : theory ⊢ σ)
-    (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop)) : V↓[lang] ⊧ σ :=
+lemma interpret [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {σ : Sentence language} (h : theory ⊢ σ)
+    (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop)) : V↓[language] ⊧ σ :=
   Theory.Proof.sound h ((models_theory_iff V).mpr ⟨inferInstance, scheme_of_definable hR⟩)
 
 /-- `theory` is conservative over `𝗜𝚺₀` for arithmetic sentences. -/

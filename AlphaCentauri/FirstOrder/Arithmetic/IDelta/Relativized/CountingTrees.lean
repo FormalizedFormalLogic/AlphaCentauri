@@ -13,7 +13,7 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 section SumRules
 
@@ -28,14 +28,14 @@ def Sums (n : V) (f : V → V) (a : V) : Prop := ∃ u, Running n f u ∧ u n = 
 
 variable {n m a b : V} {f g u v : V → V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma Running.restrict (hu : Running n f u) (hm : m ≤ n) : Running m f u :=
   ⟨hu.bounded, hu.formula, hu.zero, fun i h ↦ hu.next i (lt_of_lt_of_le h hm)⟩
 
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme] in
 lemma Running.sums (hu : Running n f u) : Sums n f (u n) := ⟨u, hu, rfl⟩
 
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme] in
 lemma Sums.congr (ha : Sums n f a) (e : ∀ i < n, f i = g i) : Sums n g a := by
   obtain ⟨u, hu, endpt⟩ := ha
   use u
@@ -64,7 +64,7 @@ lemma Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g i
 lemma Sums.unique (ha : Sums n f a) (hb : Sums n f b) : a = b :=
   le_antisymm (ha.mono hb (fun _ _ ↦ le_rfl)) (hb.mono ha (fun _ _ ↦ le_rfl))
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
     Sums n (fun i ↦ f i + g i) (a + b) := by
   obtain ⟨u, hu, rfl⟩ := ha
@@ -81,7 +81,7 @@ lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
   rw [hu.next i hi, hv.next i hi]
   ac_rfl
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma Sums.scale (ha : Sums n f a) (c : V) :
     Sums n (fun i ↦ c * f i) (c * a) := by
   obtain ⟨u, hu, rfl⟩ := ha
@@ -92,14 +92,14 @@ lemma Sums.scale (ha : Sums n f a) (c : V) :
   use fun i ↦ c * u i
   exact ⟨⟨hd.bound, hd.graph, by simp [hu.zero], fun i hi ↦ by rw [hu.next i hi, mul_add]⟩, rfl⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma sum_constant (n c : V) : Sums n (fun _ ↦ c) (n * c) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have hd : Graph₁ (fun i ↦ i * c) := by definability
   use fun i ↦ i * c
   exact ⟨⟨hd.bound, hd.graph, by simp, fun _ _ ↦ by simp [add_mul]⟩, rfl⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma sum_zero (n : V) : Sums n (fun _ ↦ (0 : V)) 0 := by
   simpa using sum_constant n 0
 
@@ -135,24 +135,24 @@ section SumFamily
 
 variable {a c : ℕ} {X m n : V}
 
-private def slice (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 2 :=
+private def slice (φ : Semiformula language ℕ 3) : Semiformula language ℕ 2 :=
   “i v. !(Rew.shift ▹ φ) &0 i v”
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 /-- One formula for the sums of all rows, with the row number as an input. -/
 lemma family_formula {F : V → V → V → Prop} [hF : level.DefinableRel₃ F]
     (a c : ℕ) (X : V) :
     level.DefinableRel₃ (fun t i y ↦ PolySum (F t) a c X i y) := by
-  obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 3),
-      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t,i,v] e := by
+  obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula language ℕ 3),
+      ℬ[<, language].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t,i,v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
     use θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val
     exact ⟨by simp, by funext t i v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
-  have hs : ℬ[<, lang].Hierarchy 𝚺 0 (slice φ) := by simp [slice, hφ]
-  let ψ : Semiformula lang ℕ 3 :=
+  have hs : ℬ[<, language].Hierarchy 𝚺 0 (slice φ) := by simp [slice, hφ]
+  let ψ : Semiformula language ℕ 3 :=
     “t i y. !(Rew.shift ▹ expose (polyFormula (slice φ) a c)) t &0 i y”
-  have hd : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ, poly_bounded hs]
+  have hd : ℬ[<, language].Hierarchy 𝚺 0 ψ := by simp [ψ, poly_bounded hs]
   apply (Bounding.definable_of_hierarchy hd (X :>ₙ e)).of_iff
   intro v
   simp [ψ, eval_expose, eval_polyFormula, slice]
@@ -161,15 +161,15 @@ lemma model_sum {F : V → V → Prop} [hF : level.DefinableRel F]
     (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a)
     (rows : Entries F n (X ^ (c + 1))) :
     CorrectSum F (PolySum F a c X) n (X ^ (c + 1)) := by
-  obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 2),
-      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t v ↦ φ.Eval ![t,v] e := by
+  obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula language ℕ 2),
+      ℬ[<, language].Hierarchy 𝚺 0 φ ∧ F = fun t v ↦ φ.Eval ![t,v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
     use θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val
     exact ⟨by simp, by funext t v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
   exact poly_correct hφ e pos big hn rows
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 private lemma realize {f : V → V → V} {L : V} {A : V → V → V → Prop}
     [level.DefinableRel₃ A] (small : ∀ t < m, ∀ i < n, f t i < L)
     (correct : ∀ t < m, CorrectSum (fun i y ↦ f t i = y) (A t) n L) :
@@ -259,18 +259,18 @@ lemma DoubleSum.unique (hu : DoubleSum m n f u) (hv : DoubleSum m n f v) : u = v
   obtain ⟨_, rv, sv⟩ := hv
   exact (su.congr (fun i hi ↦ (ru i hi).unique (rv i hi))).unique sv
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma cutoff_step (h : (cutoff a (c + 1) : V) ≤ log X) : (cutoff a c : V) ≤ log X := by
   have hc : cutoff a c ≤ cutoff a (c + 1) := by simp only [cutoff]; omega
   exact le_trans (Nat.cast_le.mpr hc) h
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma short_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a) :
     n < X := by
   obtain ⟨_, _, _, hS, _, _, sz⟩ := sizes_exist pos
   exact lt_of_lt_of_le (sum_sizes big hn sz).1.room hS
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma subtotal_lt (pos : 0 < X) (big : (cutoff a c : V) ≤ log X) (hn : n ≤ (log X) ^ a)
     {i y : V} (hi : i ≤ n) (hy : y ≤ i * X ^ (c + 1)) :
     y < X ^ (c + 1 + 1) := by
@@ -332,7 +332,7 @@ section Reindex
 
 variable {a c : ℕ} {X m n u v k : V} {f g : V → V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 /-- A single nonzero entry, possibly of weight zero. -/
 lemma sum_single (hk : k < n) (hz : ∀ i < n, i ≠ k → f i = 0) :
     Sums n f (f k) := by
@@ -465,7 +465,7 @@ def GapTree (B e : V) (p q : V → V) : Prop :=
 def AverageTree (B e : V) (p : V → V) : Prop :=
   GapTree B e p (fun _ ↦ 0) ∧ GapTree B e (fun _ ↦ 0) p
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma children {z : V} (hz : 0 < z) (lt : z < B) :
     0 < 2*z ∧ 2*z < 2*B ∧ 0 < 2*z+1 ∧ 2*z+1 < 2*B := by
   have pos := mul_pos zero_lt_two hz
@@ -474,7 +474,7 @@ lemma children {z : V} (hz : 0 < z) (lt : z < B) :
       (Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr lt))
   exact ⟨pos, (lt_add_one _).trans l, pos.trans (lt_add_one _), l⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 private lemma combine_children {x y u v s r : V}
     (h : 2 * x + (u + v) ≤ 2 * y + (s + r) + 2 * e)
     (l : s ≤ u + d) (rr : r ≤ v + d) : x ≤ y + (d+e) := by
@@ -587,7 +587,7 @@ structure TreeMask (B : V) (M : V → V) : Prop where
     (M (2*z) = 2*M z ∧ M (2*z+1) = 2*M z + 1) ∨
     (M (2*z) = 2*M z + 1 ∧ M (2*z+1) = 2*M z)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
     GapTree B e (fun z ↦ p (M z)) (fun z ↦ q (M z)) := by
   intro z hz lz
@@ -599,7 +599,7 @@ lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
   · rw [l, r', add_comm (q (2*M z+1)), add_comm (p (2*M z+1))]
     exact step
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
     GapTree B (e + e') (fun z ↦ p z + r z) (fun z ↦ q z + s z) := by
   intro z hz lz
@@ -608,7 +608,7 @@ lemma GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
   have total := (add_le_add_left g _).trans (add_le_add_right f _)
   simpa only [mul_add, add_assoc, add_comm, add_left_comm] using total
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 /-- Twice the signed combination of average trees, with numerator error `4 * e`. -/
 lemma combination (hp : AverageTree B e p) (hq : AverageTree B e q)
     (hr : AverageTree B e r) :
@@ -657,14 +657,14 @@ noncomputable def node (B : V) (R : V → V) (z : V) : V :=
   let k := B / w
   w * mass R ((z-w)*k) k
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma node_defined [Bounded₁ R] [level.DefinableFunction₁ R] (B : V) :
     Graph₁ (node B R) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold node mass
   definability
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma node_limit (hB : Pow2 B) (hz : 0 < z) (lt : z < 2 * B) :
     (z-binaryLevel z)*(B/binaryLevel z) + B/binaryLevel z ≤ B := by
   obtain ⟨l,r⟩ := binaryLevel_spec hz
@@ -683,14 +683,14 @@ lemma node_bound (hB : Pow2 B) (h : Running B f R) (bit : ∀ i < B, f i ≤ 1)
   rw [mul_one] at b
   exact le_trans (Arithmetic.mul_le_mul_left b) (binaryLevel_div hB hz lt).le
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma node_leaf (hB : Pow2 B) (h : Running B f R) (hi : x < B) :
     node B R (B+x) = B * f x := by
   have l : B+x < 2*B := by rw [two_mul]; exact add_lt_add_right hi _
   simp only [node, mass, binaryLevel_eq hB le_self_add l, div_self hB.pos, add_sub_self',
     mul_one, h.next _ hi]
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma node_root (h : Running B f R) : node B R 1 = R B := by
   have one : (1 : V) = binaryLevel 1 := (binaryLevel_graph _ _).mpr (by simp)
   simp [node, ← one, mass, h.zero]
@@ -762,12 +762,12 @@ instance xor_bounded (t : V) : Bounded₂ (xorPath t) := by
   intro w
   exact (xor_spec t _ _).1.le.trans (h w)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma digit_succ (hi : i < log z) (v : V) : digit (i+1) v = digit i (v/2) := by
   obtain ⟨a, ⟨_, ha⟩, _⟩ := power_initial_segment (binaryLevel_pow z) hi.le
   rw [digit_eq ha.succ, digit_eq ha, Arithmetic.div_mul]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma digit_low (y : V) : digit 0 y = y % 2 := by
   rw [digit_eq Exponential.exponential_zero_one, div_one]
 
@@ -960,12 +960,12 @@ variable {a : ℕ} {t B X : V}
 
 noncomputable def flag (P : V → V → Prop) := masked P (fun _ ↦ 1)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma flag_spec (P : V → V → Prop) (i j : V) :
     flag P i j ≤ 1 ∧ (flag P i j = 1 ↔ P i j) ∧ (flag P i j = 0 ↔ ¬ P i j) := by
   by_cases h : P i j <;> simp [flag, masked, h]
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma flag_defined (P : V → V → Prop) [level.DefinableRel P] :
     Graph₂ (flag P) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1025,7 +1025,7 @@ def Outside (s : V → V) (w t x y : V) : Prop :=
 def MaskBits (s : V → V) (w t B a u : V) : Prop :=
   u < B ∧ ∀ i < t, (digit i u = 1 ↔ ∃ k < w, s k = i ∧ digit k a = 1)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma bit_flip (i x y u : V) :
     (digit i y = 1 ↔ digit i x ≠ digit i u) ↔
     (digit i u = 1 ↔ digit i x ≠ digit i y) := by
@@ -1151,16 +1151,16 @@ def CountOf (n : V) (P : V → Prop) (u : V) : Prop :=
 
 variable {X m n u v : V} {a : ℕ} {P : V → Prop} {G : V → V → Prop}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma CountRoom.pos (h : CountRoom X a) : 0 < X := zero_lt_one.trans h.large
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma CountRoom.bit (h : CountRoom X a) (P : Prop) : (truthBit P : V) < X ^ (0 + 1 : ℕ) := by
   by_cases e : P
   · simpa [truthBit, e] using h.large
   · simpa [truthBit, e] using h.pos
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma bit_defined (P : V → Prop) [level.DefinablePred P] :
     Graph₁ (fun i ↦ (truthBit (P i) : V)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1184,7 +1184,7 @@ lemma count_exists [level.DefinablePred P] (h : CountRoom X a) (hn : n ≤ (log 
 lemma CountOf.unique (h : CountOf n P u) (k : CountOf n P v) : u = v :=
   Sums.unique h k
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma count_none (h : ∀ i < n, ¬P i) : CountOf n P 0 :=
   (sum_zero n).congr (fun i hi ↦ by simp [truthBit, h i hi])
 

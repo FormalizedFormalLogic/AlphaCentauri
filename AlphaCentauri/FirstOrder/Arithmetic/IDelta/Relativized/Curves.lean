@@ -13,7 +13,7 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 section GridSizes
 
@@ -40,7 +40,7 @@ lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
   exact ⟨gt, le_of_not_gt (fun e ↦ least H e test), hs,
     lt_of_not_ge (least _ (succ_le_iff_lt.mp sub.le))⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H) (size : b = H * f) :
     (b + 1) * b < s ^ 32 := by
   obtain ⟨hs, _, low, _⟩ := grid
@@ -56,7 +56,7 @@ lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H) (size : b = H 
     _ ≤ (s ^ 10) ^ 3 := pow_le_pow_left₀ (Arithmetic.zero_le _) low 3
     _ ≤ s ^ 32 := by rw [← pow_mul]; exact pow_le_pow_right₀ hs.le (by decide)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124 ≤ 2 * H)
     (pw : Pow2 w) (width : w ≤ L ^ 2) :
     1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ H := by
@@ -159,39 +159,39 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K)
 include S
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma field_short : p ≤ (log X) ^ (decoderCount d) := by
   have one := pos_iff_one_le.mp S.alphabet.range_pos
   exact le_trans (by simpa using pow_le_pow_right₀ one (by decide : 1 ≤ 65)) S.short
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma grid_small : s < p := by
   have lt : log X < (log X) ^ (fieldExponent d) := by
     simpa using pow_lt_pow_right₀ S.high (show 1 < fieldExponent d by unfold fieldExponent; omega)
   exact lt_of_le_of_lt S.grid.2.1 (lt.trans_le S.lower)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma degree_small : curveDegree s < log X := by
   have le := (cube_lengths S.bits S.cube).1
   exact succ_le_iff_lt.mp (le_trans
     (le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp S.width.pos)) le)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma degree_short : curveDegree s ≤ (log X) ^ (decoderCount d) :=
   S.degree_small.le.trans (by
     simpa only [pow_one] using pow_le_pow_right₀ S.high.le
       (show 1 ≤ decoderCount d by unfold decoderCount; omega))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma key_small : p ^ 65 < X := short_lt S.room.pos S.room.cutoff_le S.short
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma sample_short : 0 < p ^ 64 ∧ p ^ 64 ≤ (log X) ^ (decoderCount d) :=
   ⟨pow_pos S.alphabet.range_pos 64,
     (pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos) (by decide : 64 ≤
         65)).trans S.short⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma input_width :
     ceilingLog (log X) ≤ w * 33 ∧ w * 33 ≤ (decoderWidth d : V) * ceilingLog (log X) ∧
     Exponential (w * 33) (p ^ 33) := by
@@ -499,7 +499,7 @@ lemma slot_pair {R : V → V → V → Prop} [level.DefinableRel₃ R]
   obtain ⟨b, hb, both⟩ := slot_pack (F := J) hp hP hit
   exact ⟨a, ha, b, hb, both⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma pair_unique {R : V → V → Prop}
     (h : ∃ a < P, ∃ b < P, R a b ∧ ∀ u < P, ∀ v < P, R u v → u = a ∧ v = b) :
     ∃! q, q < P * P ∧ R (q % P) (q / P) := by
@@ -604,7 +604,7 @@ lemma PermutationGraph.transfer {G : V → V → Prop} {U T : V → Prop}
     (fun i _ ↦ room.bit (U i)) h.forward h.backward (fun i hi j hj e ↦ by
       rw [matchval i hi j hj e])
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma pair_outputs {R T : V → Prop} (r : ∃! a, a < P ∧ R a) (s : ∃! b, b < P ∧ T b) :
     ∃! z, z < P * P ∧ R (z % P) ∧ T (z / P) := by
   obtain ⟨a, ⟨ha, ea⟩, ua⟩ := r
@@ -900,15 +900,15 @@ variable {p t v i c : V}
 noncomputable def testSize (p : V) := p * (p - 1)
 noncomputable def testPoint (p i : V) := i / p + 1
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma test_point_lt (hp : 1 < p) (hi : i < testSize p) : testPoint p i < p := by
   have lt : i / p < p - 1 := div_lt_of_lt_mul (by rwa [mul_comm])
   exact (add_lt_add_left lt 1).trans_eq (sub_add_self_of_le hp.le)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma test_point_pos (p i : V) : 0 < testPoint p i := pos_iff_one_le.mpr le_add_self
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma test_pair (hp : 1 < p) (ht : t < p) (nt : t ≠ 0) (hv : v < p) :
     ∃! j, j < testSize p ∧ testPoint p j = t ∧ j % p = v := by
   have pos := zero_lt_one.trans hp

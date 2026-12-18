@@ -14,7 +14,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 section Update
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 variable {D : V → V → V} [Bounded₂ D] [level.DefinableFunction₂ D]
 section
@@ -222,7 +222,7 @@ end Update
 
 section Message
 
-variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme]
 
 variable {F : V → V → V → Prop} {B b : V}
 
@@ -288,17 +288,17 @@ variable {V : Type*} [ORingStructure V] [Oracle V] [V↓[ℒₒᵣ] ⊧* 𝗜�
 attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc
 
 /-- Every decoder graph `φ` that is total and single-valued within the bounds has `Misses`. -/
-def updateFormula (φ : Semiformula lang ℕ 3) : Formula lang ℕ :=
+def updateFormula (φ : Semiformula language ℕ 3) : Formula language ℕ :=
   “∀ b, ∀ B, 0 < b → !(Semiformula.lMap embed exponentialDef.val) b B →
     (∀ c < B, ∀ i <⁺ b, ∃ y < B, !φ y c i ∧ ∀ z < B, !φ z c i → z = y) →
     ∃ c < B, ∃ i <⁺ b, ∃ w < B, ¬∃ d < B,
       !φ w d i ∧ ∀ k <⁺ b, k ≠ i → ∀ y < B, !φ y c k → !φ y d k”
 
-def updateSentence (φ : Semiformula lang ℕ 3) : Sentence lang :=
+def updateSentence (φ : Semiformula language ℕ 3) : Sentence language :=
   .univCl (updateFormula φ)
 
-lemma models_updateSentence_iff (φ : Semiformula lang ℕ 3) :
-    V↓[lang] ⊧ updateSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
+lemma models_updateSentence_iff (φ : Semiformula language ℕ 3) :
+    V↓[language] ⊧ updateSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
       0 < b → Exponential b B →
       DecoderGraph (fun y c i ↦ φ.Eval ![y, c, i] e) B b →
       Misses (fun y c i ↦ φ.Eval ![y, c, i] e) B b := by
@@ -306,16 +306,16 @@ lemma models_updateSentence_iff (φ : Semiformula lang ℕ 3) :
     DecoderGraph, Misses, Semiformula.eval_substs, le_iff_lt_succ]
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma graph_definable {φ : Semiformula lang ℕ 3}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) (e : ℕ → V) :
+lemma graph_definable {φ : Semiformula language ℕ 3}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) (e : ℕ → V) :
     level.DefinableRel₃ (fun y c i ↦ φ.Eval ![y, c, i] e) := by
   apply (Bounding.definable_of_hierarchy hφ e).of_iff
   intro v
   simp [← Matrix.fun_eq_vec_three]
 
 /-- `theory` proves `updateSentence φ` for every bounded `φ`. -/
-lemma update_provable {φ : Semiformula lang ℕ 3}
-    (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
+lemma update_provable {φ : Semiformula language ℕ 3}
+    (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) :
     theory ⊢ updateSentence φ := by
   apply (provable_iff _).mpr
   intro V _ _ _ _
@@ -324,24 +324,24 @@ lemma update_provable {φ : Semiformula lang ℕ 3}
   have := graph_definable hφ e
   exact graph_misses hb hB hF
 
-variable (φ : Semiformula lang ℕ 3)
+variable (φ : Semiformula language ℕ 3)
 
-def gapFormula : Semiformula lang ℕ 5 :=
+def gapFormula : Semiformula language ℕ 5 :=
   “B b c i w. ¬∃ d < B,
     !φ w d i ∧ ∀ k <⁺ b, k ≠ i → ∀ y < B, !φ y c k → !φ y d k”
 
-def firstGapFormula : Semiformula lang ℕ 5 :=
+def firstGapFormula : Semiformula language ℕ 5 :=
   “B b c i w. !(gapFormula φ) B b c i w ∧
     (∀ a < c, ¬∃ k <⁺ b, ∃ z < B, !(gapFormula φ) B b a k z) ∧
     (∀ k < i, ¬∃ z < B, !(gapFormula φ) B b c k z) ∧
     ∀ z < w, ¬!(gapFormula φ) B b c i z”
 
-def messageFormula : Semiformula lang ℕ 4 :=
+def messageFormula : Semiformula language ℕ 4 :=
   “B b y j. ∃ c < B, ∃ i <⁺ b, ∃ w < B, !(firstGapFormula φ) B b c i w ∧
     ((j = i ∧ y = w) ∨ (j ≠ i ∧ y < B ∧ !φ y c j))”
 
-lemma message_bounded (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) :
-    ℬ[<, lang].Hierarchy 𝚺 0 (messageFormula φ) := by
+lemma message_bounded (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) :
+    ℬ[<, language].Hierarchy 𝚺 0 (messageFormula φ) := by
   simp [messageFormula, firstGapFormula, gapFormula, Bounding.Hierarchy.pi_zero_iff_sigma_zero, hφ]
 
 lemma eval_gapFormula (v : Fin 5 → V) (e : ℕ → V) :
@@ -359,17 +359,17 @@ lemma eval_messageFormula (v : Fin 4 → V) (e : ℕ → V) :
       Message (fun y c i ↦ φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) := by
   simp [messageFormula, Message, eval_firstGapFormula, Semiformula.eval_substs, le_iff_lt_succ]
 
-def missingTableFormula (M : Semiformula lang ℕ 4) : Formula lang ℕ :=
+def missingTableFormula (M : Semiformula language ℕ 4) : Formula language ℕ :=
   “∀ b, ∀ B, 0 < b → !(Semiformula.lMap embed exponentialDef.val) b B →
     (∀ c < B, ∀ i <⁺ b, ∃ y < B, !φ y c i ∧ ∀ z < B, !φ z c i → z = y) →
     (∀ j <⁺ b, ∃ y < B, !M B b y j ∧ ∀ z, !M B b z j → z = y) ∧
     ¬∃ d < B, ∀ j <⁺ b, ∀ y < B, !M B b y j → !φ y d j”
 
-def messageSentence : Sentence lang :=
+def messageSentence : Sentence language :=
   .univCl (missingTableFormula φ (messageFormula φ))
 
 lemma models_messageSentence_iff :
-    V↓[lang] ⊧ messageSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
+    V↓[language] ⊧ messageSentence φ ↔ ∀ (e : ℕ → V) (b B : V),
       0 < b → Exponential b B →
       DecoderGraph (fun y c i ↦ φ.Eval ![y, c, i] e) B b →
       IsMissingTable (fun y c i ↦ φ.Eval ![y, c, i] e)
@@ -378,7 +378,7 @@ lemma models_messageSentence_iff :
     DecoderGraph, IsMissingTable, Semiformula.eval_substs, eval_messageFormula, le_iff_lt_succ]
 
 /-- `𝗜𝚺₀` proves `messageSentence φ` for every bounded `φ`. -/
-lemma message_provable (hφ : ℬ[<, lang].Hierarchy 𝚺 0 φ) : theory ⊢ messageSentence φ := by
+lemma message_provable (hφ : ℬ[<, language].Hierarchy 𝚺 0 φ) : theory ⊢ messageSentence φ := by
   apply (provable_iff _).mpr
   intro V _ _ _ _
   apply (models_messageSentence_iff φ).mpr

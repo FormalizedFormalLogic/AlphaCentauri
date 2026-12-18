@@ -14,7 +14,7 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 section
 @[elab_as_elim]
@@ -26,7 +26,7 @@ lemma order_induction {P : V → Prop} (d : level.DefinablePred P)
     (P := fun i ↦ ¬P i) (FunctionGraph.neg d) h
   exact hb (ind b (fun j hj ↦ Classical.byContradiction (least j hj)))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 private lemma equal_digit {i j x y : V} (h : digit i x = 1 ↔ digit j y = 1) :
     digit i x = digit j y := by
   rcases le_one_iff_eq_zero_or_one.mp (digit_le_one i x) with l | l <;>
@@ -46,7 +46,7 @@ instance pool_defined (k Q : V) : level.DefinableRel₃ (InPool k Q) := by
   unfold InPool
   definability
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma pool_single (k : V) (hx : x < Q) (v : V) :
     InPool k Q 1 x v ↔ x = v := by
   have zero : slot k Q x 0 = x := by
@@ -106,7 +106,7 @@ def Certified (R : Inference V) (k Q A n v : V) : Prop :=
 
 variable {k Q A L m n v : V} {P F : V → Prop} {R : Inference V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma certified_iff :
     Certified R k Q A n v ↔ Supports R k Q A n (fun x ↦ v = x) := by
   constructor
@@ -129,7 +129,7 @@ lemma Stored.union (hp : Stored k Q A m P) (hf : Stored k Q A n F)
   obtain ⟨z, hz, eq⟩ := pool_union hq ha (len.trans le) c d
   exact ⟨_, len, z, hz, funext (fun x ↦ propext (eq x).symm)⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Stored.single (hq : Exponential k Q) (ha : Exponential (k * L) A)
     (le : 1 ≤ L) (hv : v < Q) : Stored k Q A 1 (fun x ↦ v = x) := by
   have l : Q ≤ A := hq.monotone_le ha (le_mul_self_of_pos_right (pos_iff_one_le.mpr le))
@@ -162,13 +162,13 @@ lemma Supports.append (hp : Supports R k Q A m P)
   · intro _ h
     exact Or.inr h
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Certified.reason (hv : Certified R k Q A n v) (mono : PositiveRule R) :
     R (Certified R k Q A n) v := by
   obtain ⟨l, hl, c, hc, h, i, hi, rfl⟩ := hv
   exact mono (fun _ a ↦ ⟨l, hl, c, hc, h, a⟩) _ (h i hi)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Certified.weaken (h : Certified R k Q A m v) (le : m ≤ n) : Certified R k Q A n v := by
   obtain ⟨l, hl, rest⟩ := h
   exact ⟨l, hl.trans le, rest⟩
@@ -202,7 +202,7 @@ lemma field_add_spec (hp : Exponential k p) (hx : x < p) (y : V) :
   rw [fieldAdd, hp.log_eq_of_exp]
   exact xor_bits hp hx y
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma digit_mod_field (hp : Exponential k p) (hi : i < k) (x : V) :
     digit i (x % p) = digit i x := by
   obtain ⟨u, ⟨_, hu⟩, _⟩ := power_initial_segment hp hi.le
@@ -211,7 +211,7 @@ lemma digit_mod_field (hp : Exponential k p) (hi : i < k) (x : V) :
   apply equal_digit
   rw [digit_eq hu, digit_eq hu, ← LenBit.iff_rem, ← LenBit.iff_rem, LenBit.mod dvd]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma digit_div_field (hp : Exponential k p) (hi : i < k) (x : V) :
     digit i (x / p) = digit (k + i) x := by
   obtain ⟨u, ⟨_, hu⟩, _⟩ := power_initial_segment hp hi.le
@@ -266,7 +266,7 @@ lemma product_positive : PositiveRule (productRule (V := V)) := by
   · exact Or.inr ⟨q, l, pos, sq, a, ha, b, hb, c, hc, d, hd, e, he,
       le _ u, le _ v, le _ w, le _ s, le _ t, z⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
   rw [sq]
   rcases lt_or_ge x y with h | h
@@ -280,7 +280,7 @@ lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
         (show (x + 1) * x ≤ B * x from Arithmetic.mul_le_mul_right (succ_le_iff_lt.mpr hx))
     exact lt_of_le_of_lt (add_le_add_left bound y) (by rw [add_comm]; exact pack_lt hy hx)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma claim_fits {p x y z B : V} (hp : p < B) (hx : x < B) (hy : y < B) (hz : z < B) :
     claimWord p x y z < B ^ 4 := by
   rw [pow_four_eq_sq_sq]
@@ -324,11 +324,11 @@ section ProductUnique
 
 variable {p q x y z u k Q A n : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma half_below (h : 0 < q) : q / 2 < q :=
   div_lt_of_lt_mul (by rw [mul_comm]; exact lt_mul_of_one_lt_left h one_lt_two)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma above_two (h : 1 < q) : 2 < q * q :=
   lt_of_le_of_lt (one_lt_iff_two_le.mp h)
     (lt_mul_of_one_lt_left (zero_lt_one.trans h) h)
@@ -381,7 +381,7 @@ section FiveCalls
 
 variable {k Q A L m a b c d e v : V} {R : Inference V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma certificate_unit (hq : Exponential k Q) (ha : Exponential (k * L) A)
     (le : 1 ≤ L) (hv : v < Q) (step : R (fun x ↦ v = x) v) :
     Certified R k Q A 1 v := by
@@ -405,7 +405,7 @@ lemma certificate_five (mono : PositiveRule R) (hq : Exponential k Q)
   have s := (f.union g mono hq ha h₄).union (certified_iff.mp ue) mono hq ha h₅
   exact (s.append mono hq ha lim hv step).weaken fit
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma five_calls_fit (pos : 0 < m) :
     m ^ 3 + m ^ 3 + (m ^ 3 + m ^ 3) + m ^ 3 + 1 ≤ (m + m) ^ 3 := by
   let z := m ^ 3
@@ -461,7 +461,7 @@ lemma extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
   exact ⟨q, le_mul_self_of_pos_right pq.pos, gt, rfl, a, a₀, b, b₀, c, c₀, d, d₀, e, e₀,
     by simp, by simp, by simp, by simp, by simp, rfl⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma one_bit_product (hx : x < 2) (hy : y < 2) : x * y < 2 := by
   have l : y ≤ 1 := lt_succ_iff_le.mp (by rwa [one_add_one_eq_two])
   exact lt_of_le_of_lt (by simpa using (Arithmetic.mul_le_mul_left (a := x) l) :
@@ -613,7 +613,7 @@ noncomputable def mark : FieldWord p := ⟨p / 2, half_below (zero_lt_one.trans 
 def plus (x y : FieldWord p) : FieldWord p := ⟨A x y, h.add_lt _ x.property _ y.property⟩
 def times (x y : FieldWord p) : FieldWord p := ⟨M x y, h.mul_lt _ x.property _ y.property⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma equations_iff :
     WordEquations p A M ↔ BinaryLaws h.plus h.times h.origin h.unit h.mark := by
   constructor
@@ -656,7 +656,7 @@ variable {p k Q A L : V} {M M' : V → V → V}
 noncomputable def coordinates (hp : 0 < p) (x : FieldWord (p * p)) : FieldWord p × FieldWord p :=
   (⟨x.val % p, mod_lt _ hp⟩, ⟨x.val / p, div_lt_of_lt_mul x.property⟩)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp) := by
   intro x y eq
   have e : x.val % p = y.val % p := congrArg (fun z ↦ z.1.val) eq
@@ -666,7 +666,7 @@ lemma coordinates_injective (hp : 0 < p) : Function.Injective (coordinates hp) :
       x.val = p * (x.val / p) + x.val % p := (div_add_mod _ _).symm
       _ = y.val := by rw [e, f, div_add_mod])
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates hp) := by
   rintro ⟨x, y⟩
   use ⟨_, pack_lt x.property y.property⟩
@@ -676,7 +676,7 @@ lemma coordinates_surjective (hp : 0 < p) : Function.Surjective (coordinates hp)
   · change (x.val + p * y.val) / p = y.val
     rw [add_comm, div_mul_add' _ _ x.property]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma coordinates_mark (pow : Pow2 p) (gt : 1 < p) :
     (p * p) / 2 % p = 0 ∧ (p * p) / 2 / p = p / 2 := by
   have eq : p * p / 2 = p * (p / 2) := by
@@ -738,7 +738,7 @@ section FieldBase
 
 variable {k Q A L a b : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma is_bit (h : a < 2) : a = 0 ∨ a = 1 :=
   le_one_iff_eq_zero_or_one.mp (lt_succ_iff_le.mp (by rwa [one_add_one_eq_two]))
 
@@ -830,7 +830,7 @@ lemma tower_laws (hq : Exponential k Q) (ha : Exponential (k * L) A)
 def recordBits (w : V) := (w + 1) * (4 : V)
 def certBits (w : V) := recordBits w * w ^ 3
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma records_fit (hp : Exponential w p) :
     Exponential (recordBits w) ((2 * p) ^ 4) ∧
     ∀ q ≤ p, ∀ x < q, ∀ y < q, ∀ z < q, claimWord q x y z < (2 * p) ^ 4 := by
@@ -928,7 +928,7 @@ section FieldSizes
 
 variable {X w L H : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma certificate_size (base : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (pw : Pow2 w) (width : w ≤ L ^ 2) :
     certBits w ≤ H := by
   have two : (2 : V) ≤ L := by
@@ -1240,7 +1240,7 @@ section PolynomialAgreement
 
 variable {p w K n a b t X : V} {d : ℕ}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma count_singleton (ht : t < p) : CountOf p (fun x ↦ x = t) 1 := by
   have h := sum_single (f := fun x ↦ (truthBit (x = t) : V)) ht
     (fun i _ ne ↦ by simp [truthBit, ne])

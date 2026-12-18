@@ -12,7 +12,7 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 /-! ## Walk -/
 
@@ -141,7 +141,7 @@ lemma lazy_contract (hn : Exponential n N) (step : LazyStep N T (flipAt hn) f g)
   intro y hy
   exact lazy_drop (f y) (g y) c (movedRow T f y) (movedRow (flipAt hn) f y) (step y hy)
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma preserve_square (moves : ∀ i < 4, MoveCost n N w a (payBound B) (T i))
     (df : Graph₁ f) (hf : ∀ y < N, f y ≤ B) (hc : c ≤ B) :
     PreservesSquare n N w (4*(a+a)) c f T := by
@@ -190,7 +190,7 @@ lemma flip_square_mean (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   have k : 4 ≤ 2*l := le_self_add.trans_eq (interior_partition hl)
   exact preserve_square (fun _ hi ↦ flip_cost fam hn short space (hi.trans_le k)) df hf hc
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma MeanTree.increase (d : MeanTree n N E f r) (le : E ≤ F) : MeanTree n N F f r :=
   ⟨d.graph,d.leaf,
     fun j hj y hy l hl u hu lo hi ↦ (d.upper j hj y hy l hl u hu lo hi).trans
@@ -198,7 +198,7 @@ lemma MeanTree.increase (d : MeanTree n N E f r) (le : E ≤ F) : MeanTree n N F
     fun j hj y hy l hl u hu lo hi ↦ (d.lower j hj y hy l hl u hu lo hi).trans
       (add_le_add_right (Arithmetic.mul_le_mul_left le) _)⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma MeanLessEq.inflate (d : MeanLessEq n N w a f g) (le : a ≤ b) : MeanLessEq n N w b f g := by
   obtain ⟨e,z,_,_,_,_,u,v,left,right,rfl⟩ := d
   refine ⟨_,z+(b-(z+n*(e+e))),_,_,_,_,u,v,left,
@@ -207,7 +207,7 @@ lemma MeanLessEq.inflate (d : MeanLessEq n N w a f g) (le : a ≤ b) : MeanLessE
 
 noncomputable def centerFee (n w E b : V) := (2*b+2*b)*fee n (w*E) 0
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma MeanTree.center (tree : MeanTree n N E f P) (w : V) (hc : c ≤ b) (hp : P n 0 ≤ b) :
     MeanLessEq n N w (centerFee n w E b)
       (fun y ↦ plusNorm (f y) (P n 0) + minusNorm (f y) c)
@@ -265,7 +265,7 @@ lemma lazy_contraction (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   simp only [tree.leaf y hy,next.leaf y hy]
   exact le_of_eq (by grind only)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma center_cost_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     a*centerFee n w (2*E) (2*b) ≤ 32*n^4*b^2*w := by
   have t : n ≤ n^4 := by
@@ -278,14 +278,14 @@ lemma center_cost_bound (one : 1 ≤ n) (le : a * E ≤ b) :
     _ ≤ 32*b*w*(n^4*b) := Arithmetic.mul_le_mul_left (times_le t le)
     _ = _ := by grind only
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma motion_cost_bound (hl : 2 ≤ l) (prec : a ≤ W) :
     a*motionCost (2*l) (2*l*b) D ≤ 512*(2*l)^4*b^2*(W*D) := by
   have t : motionCost (2*l) (2*l*b) D ≤ gapFee l b (2*l*b) D :=
     le_self_add.trans (le_self_add.trans le_self_add)
   exact (times_le prec (t.trans (gap_polynomial_bound hl))).trans_eq (by grind only)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma step_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*stepFee l b D W E ≤ 33328*(2*l)^4*b^2*(W*D) := by
   have g := spectral_error_bound (D := D) hl le prec
@@ -428,7 +428,7 @@ noncomputable def minusVariance (n M : V) (P : V → V → V) (H : V → V → V
 noncomputable def varianceRoot (n : V) (A₁ A₂ : V → V → V → V) (i : V) :=
   A₁ i n 0 - A₂ i n 0
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma varianceRoot_graph (h₁ : Graph₃ A₁) (h₂ : Graph₃ A₂)
     (n : V) : Graph₁ (varianceRoot n A₁ A₂) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -439,7 +439,7 @@ lemma varianceRoot_graph (h₁ : Graph₃ A₁) (h₂ : Graph₃ A₂)
   unfold varianceRoot
   definability
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma variance_graphs (dp : Graph₂ P) (dh : Graph₃ H)
     (n M : V) :
     Graph₂ (plusVariance n M P H) ∧
@@ -453,7 +453,7 @@ lemma variance_graphs (dp : Graph₂ P) (dh : Graph₃ H)
   simp only [sq]
   constructor <;> definability
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma variance_cap (hx : x ≤ b) (hc : c ≤ b) :
     plusNorm (2*x) (2*c) ≤ 8*b^2 := by
   have e : 2*x ≤ 2*b := Arithmetic.mul_le_mul_left hx
@@ -486,7 +486,7 @@ structure WalkRows (L n N b d e D W : V) (P : V → V → V)
   plus : GridFamily (plusVariance n (e*d) P H) (L+1) n N (8*(e*d*b)^2) D W A₁
   minus : GridFamily (minusVariance n (e*d) P H) (L+1) n N (8*(e*d*b)^2) D W A₂
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma WalkRows.root_bound (h : WalkRows L n N b d e D W P H A₁ A₂)
     (hn : Exponential n N) (hi : i ≤ L) :
     varianceRoot n A₁ A₂ i ≤ W*D*(8*(e*d*b)^2) :=
@@ -523,14 +523,14 @@ lemma WalkRows.decay (h : WalkRows L (2 * l) N b d e D W P H A₁ A₂)
     (fun i hi ↦ h.contract hn hl fam short space sh hi (step i hi)) fit power).trans
     (add_le_add_left (h.root_bound hn (Arithmetic.zero_le _)) _)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma standard_brief (m : ℕ) : Brief (m : V) := by
   apply brief_of_bound (d := 1) (X := ((2^m : ℕ) : V))
   rw [pow_one,(standard_power (V := V) m).log_eq_of_exp]
 
 noncomputable def walkPrecision (n K : V) := 49680*n^4*K
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma walk_precision_short (hn : Exponential n N) (hk : Brief K) : Brief (walkPrecision n K) := by
   have t := (tree_height_short hn).mono (le_self_add : n ≤ n+1)
   have c : Brief (49680 : V) := by simpa only [Nat.cast_ofNat] using standard_brief (V := V) 49680
@@ -545,7 +545,7 @@ lemma n_le_fourth (one : 1 ≤ n) : n ≤ n^4 := by
   rw [pow_four_eq_sq_sq,sq (n^2)]
   exact g.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) (one.trans g))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma walk_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
     a*walkLoss l b D W E ≤ 49680*(2*l)^4*b^2*(W*D) := by
   have t := step_error_bound (D := D) hl le prec
@@ -556,7 +556,7 @@ lemma walk_error_bound (hl : 2 ≤ l) (le : a * E ≤ b) (prec : a ≤ W) :
   unfold walkLoss varianceLoss
   grind only
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma walk_error_at_precision (hl : 2 ≤ l)
     (le : walkPrecision (2 * l) K * E ≤ b) (prec : walkPrecision (2 * l) K ≤ W) :
     K*walkLoss l b D W E ≤ W*D*b^2 := by
@@ -571,18 +571,18 @@ lemma walk_error_at_precision (hl : 2 ≤ l)
 def BothMeans (n N w E : V) (f g : V → V) : Prop :=
   MeanLessEq n N w E f g ∧ MeanLessEq n N w E g f
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma BothMeans.add (x : BothMeans n N w E f g) (y : BothMeans n N w F p q) :
     BothMeans n N w (E+F) (fun i ↦ f i+p i) (fun i ↦ g i+q i) :=
   ⟨x.1.add y.1,x.2.add y.2⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma BothMeans.change (x : BothMeans n N w E f g)
     (e : ∀ i < N, p i + g i = q i + f i) :
     BothMeans n N w E p q :=
   ⟨x.1.weaken (fun i hi ↦ (e i hi).le),x.2.weaken (fun i hi ↦ (e i hi).ge)⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) :
     BothMeans n N w (4*E) (fun y ↦ 4*f y) (fourMoved T f) := by
@@ -593,7 +593,7 @@ lemma motion_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
   simp only [four_const] at x z
   exact ⟨x,z⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma step_mean (moves : ∀ i < 4, MoveCost n N w E b (T i))
     (flips : ∀ i < 4, MoveCost n N w F b (U i))
     (df : Graph₁ f) (cap : ∀ y < N, f y ≤ b) (step : LazyStep N T U f g) :
@@ -624,7 +624,7 @@ lemma motion_cancel
   have q := aux (a := y) (b := x) (le_of_not_gt (fun e ↦ close (.inr e)))
   exact fun bad ↦ bad.elim p.not_gt q.not_gt
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma MeanTree.left_scale (tree : MeanTree n N E (fun y ↦ w * f y) P) (a : V) :
     MeanTree n N (a*E) (fun y ↦ w*(a*f y)) (fun j y ↦ a*P j y) := by
   have t := tree.scale a
@@ -652,7 +652,7 @@ lemma mean_drift (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   exact motion_cancel
     (law.roots hn ((tree.2 i t).1.left_scale 16) ((tree.2 (i+1) u).1.left_scale 16))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma var_short (h : Brief b) : Brief (8*b^2) := by
   have t : Brief (8 : V) := by simpa only [Nat.cast_ofNat] using standard_brief (V := V) 8
   rw [sq]
@@ -718,13 +718,13 @@ lemma root_pospart (x y : V) : x ≤ y+(x-y) := by
   · exact h.trans le_self_add
   · rw [add_comm,sub_add_self_of_le h]
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma square_mean_le (p₁ : MeanTree n N F (fun y ↦ w * f y) P)
     (p₂ : MeanTree n N F (fun y ↦ w * g y) Q) :
     MeanLessEq n N w (fee n F (P n 0-Q n 0)) f g :=
   ⟨_,_,_,_,_,_,p₁,p₂,fun _ _ ↦ (add_comm _ _).le,root_pospart _ _,rfl⟩
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma linear_mean_le (tree : MeanTree n N E f P) (w : V) :
     MeanLessEq n N w (fee n (w*E) 0) f (fun _ ↦ P n 0) :=
   ⟨_,0,_,_,_,_,tree.scale w,(constant_tree n N (w*P n 0)).increase (Arithmetic.zero_le (w*E)),
@@ -741,7 +741,7 @@ lemma product_square (x y u v : V) :
 noncomputable def pairFee (n w E F B u v : V) :=
   fee n F u + fee n F v + 8*B*fee n (w*E) 0 + 8*B*fee n (w*E) 0
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
     (hp : P n 0 ≤ B) (hq : Q n 0 ≤ B)
     (p₁ : MeanLessEq n N w (fee n F u)
@@ -759,7 +759,7 @@ lemma product_mean_le (t : MeanTree n N E f P) (s : MeanTree n N E g Q)
   apply (((p₁.add p₂).add x).add y).weaken
   exact fun _ _ ↦ product_square _ _ _ _
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma mean_product_shift (hx : x ≤ u + δ) (hy : y ≤ v + δ) (hu : u ≤ B) (hb : y ≤ B) :
     8*x*y ≤ 8*u*v + 16*B*δ := by
   have t := times_le (le_refl δ) hb
@@ -775,7 +775,7 @@ lemma mean_product_shift (hx : x ≤ u + δ) (hy : y ≤ v + δ) (hu : u ≤ B) 
       Arithmetic.mul_le_mul_left (add_le_add_left (add_le_add_right s _) _)
     _ = _ := by grind only
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma precision_room (one : 1 ≤ n) (K : V) :
     n*K ≤ n*(n+3)*K ∧ n*(n+3)*K ≤ walkPrecision n K := by
   have e : n+3 ≤ 4*n := by
@@ -800,7 +800,7 @@ lemma precision_room (one : 1 ≤ n) (K : V) :
 noncomputable def productLoss (n j B E D W u v : V) :=
   pairFee n (W*D) E (8*B^2*D) B u v + W*D*(16*B*(j*(n*(n+3)*E)))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma product_rate (one : 1 ≤ n)
     (hu : K * u ≤ 9 * B ^ 2 * (W * D)) (hv : K * v ≤ 9 * B ^ 2 * (W * D))
     (p : walkPrecision n K * E ≤ B) (q : walkPrecision n K ≤ W) (j : V) :
@@ -816,7 +816,7 @@ lemma product_rate (one : 1 ≤ n)
   unfold productLoss pairFee fee
   grind only
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma WalkRows.pair (p : WalkRows L n N b d e D W P H A₁ A₂)
     (q : WalkRows L n N b d e D W Q G B₁ B₂) (hn : Exponential n N)
     (j : V) (hj : j ≤ L)
@@ -940,7 +940,7 @@ lemma UniformPair.hits (u : UniformPair b m α β) (lb : Brief b) (lm : Brief m)
   funext i
   by_cases a : C₁ (α i) y <;> by_cases c : C₂ (β i) y <;> simp [truthBit,a,c]
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma UniformPair.event (u : UniformPair b m α β)
     (d₁ : level.DefinableRel C₁) (d₂ : level.DefinableRel C₂) :
     level.DefinableRel (fun i y ↦ C₁ (α i) y ∧ C₂ (β i) y) := by
@@ -972,7 +972,7 @@ lemma FamilyTree.aggregate (l : Brief R) (dZ : level.DefinableRel Z)
     exact l.times (matrix_row (matrix_flip (bit_matrix Z)) y) _
   exact h ▸ f ▸ e
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma MeanLessEq.rescale (p : MeanLessEq n N w E f g) (c : V) :
     MeanLessEq n N (c*w) (c*E) f g := by
   obtain ⟨_,u,_,_,_,_,t,s,l,h,rfl⟩ := p
@@ -1179,7 +1179,7 @@ lemma short_field (pw : Pow2 w) (hp : Exponential w p) (short : Brief p) :
   obtain ⟨A,⟨_,hA⟩,_⟩ := power_initial_segment hb (certificate_size four poly pw width)
   exact binary_field pw hp hA
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Brief.pow_nat (h : Brief p) (m : ℕ) : Brief (p^m) := by
   induction m with
   | zero => simpa using (standard_brief (V := V) 1)

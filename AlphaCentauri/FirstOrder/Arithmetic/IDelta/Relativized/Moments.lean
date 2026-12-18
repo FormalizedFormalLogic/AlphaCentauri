@@ -12,11 +12,11 @@ namespace FFL.FirstOrder.Arithmetic.Relativized
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[lang] ⊧* scheme]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Oracle V] [V↓[language] ⊧* scheme]
 
 variable {k : ℕ}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma graph_term (T : ArithmeticSemiterm V k) :
     FunctionGraph (fun v ↦ T.val v id) :=
   ⟨(DefinableBoundedFunction.term T).1, of_arithmetic (h := (DefinableBoundedFunction.term T).2)⟩
@@ -27,17 +27,17 @@ variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 def Brief (n : V) : Prop := ∃ X d, CountRoom X d ∧ n ≤ (log X) ^ d
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma CountRoom.enlarge (room : CountRoom X d) (le : X ≤ Y) : CountRoom Y d :=
   ⟨room.large.trans_le le, room.cutoff_le.trans (log_monotone le)⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   obtain ⟨X, d, room, bound⟩ := h
   use X
   exact ⟨d, room, le.trans bound⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   let L : V := ((2 ^ cutoff d 1 : ℕ) : V)
   let Y := 2 + X + L
@@ -50,7 +50,7 @@ lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   exact ⟨d, ⟨one_lt_two.trans_le two, lim⟩,
     h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xl) d)⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m * n) := by
   obtain ⟨X, d, _, hm⟩ := l
   obtain ⟨Y, e, _, hn⟩ := r
@@ -59,7 +59,7 @@ lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m * n) := by
   exact times_le (hm.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone le_self_add) d))
     (hn.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone le_add_self) e))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma Brief.both (l : Brief m) (r : Brief n) (B : V) :
     ∃ X d, CountRoom X d ∧ B < X ∧ m ≤ (log X) ^ d ∧ n ≤ (log X) ^ d := by
   rcases le_total m n with le | le
@@ -72,7 +72,7 @@ lemma Brief.both (l : Brief m) (r : Brief n) (B : V) :
     have top := h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone e) d)
     exact ⟨_, d, room.enlarge e, lt_succ_iff_le.mpr le_add_self, top, le.trans top⟩
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma finite_majorant {q : V → V → V} (bd : Bounded₂ q) (m n : V) :
     ∃ B, ∀ i < m, ∀ j < n, q i j ≤ B := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -154,29 +154,29 @@ section SumParameter
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-private def fixArg (φ : Semiformula lang ℕ 3) : Semiformula lang ℕ 2 :=
+private def fixArg (φ : Semiformula language ℕ 3) : Semiformula language ℕ 2 :=
   “i v. !(Rew.shift ▹ φ) &0 i v”
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma parameter_formula {F : V → V → V → Prop} [hF : level.DefinableRel₃ F]
     (d : ℕ) :
     level.DefinableRel₄ (fun t Z i y ↦ PolySum (F t) d 0 Z i y) := by
-  obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula lang ℕ 3),
-      ℬ[<, lang].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t, i, v] e := by
+  obtain ⟨e, φ, hφ, rfl⟩ : ∃ (e : ℕ → V) (φ : Semiformula language ℕ 3),
+      ℬ[<, language].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t, i, v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
     use θ.val.enumerateFVar
     exact ⟨(Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
       by funext t i v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
-  have hs : ℬ[<, lang].Hierarchy 𝚺 0 (fixArg φ) := by simp [fixArg, hφ]
+  have hs : ℬ[<, language].Hierarchy 𝚺 0 (fixArg φ) := by simp [fixArg, hφ]
   have hd := poly_bounded hs d 0
-  let ψ : Semiformula lang ℕ 4 := “t Z i y. !(expose (polyFormula (fixArg φ) d 0)) t Z i y”
-  have he : ℬ[<, lang].Hierarchy 𝚺 0 ψ := by simp [ψ, hd]
+  let ψ : Semiformula language ℕ 4 := “t Z i y. !(expose (polyFormula (fixArg φ) d 0)) t Z i y”
+  have he : ℬ[<, language].Hierarchy 𝚺 0 ψ := by simp [ψ, hd]
   apply (Bounding.definable_of_hierarchy he e).of_iff
   intro v
   simp [ψ, eval_expose, eval_polyFormula, fixArg, Matrix.comp_vecCons'']
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
     ∃ B : V → V, Graph₁ B ∧
       ∀ t, X ≤ B t ∧ ∀ i < n, q t i < B t := by
@@ -210,7 +210,7 @@ section TotalFamily
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma specialize_sum (G : V → V → V → V → Prop) [level.DefinableRel₄ G]
     (B : V → V) [Bounded₁ B] [level.DefinableFunction₁ B] (n t : V) :
     level.DefinableRel (fun y i ↦ G i (B i) n y) ∧
@@ -275,7 +275,7 @@ section TotalRules
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma definable_pair_lift {z : V → V} (dz : Graph₁ z) :
     Graph₂ (fun i j ↦ z ⟪i, j⟫) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -329,7 +329,7 @@ end TotalRules
 
 section MatrixRows
 
-omit [V↓[lang] ⊧* scheme]
+omit [V↓[language] ⊧* scheme]
 
 variable {U : V → V → V}
 
@@ -381,7 +381,7 @@ lemma error_formulas (R S : V → V → Prop) [level.DefinableRel R]
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   constructor <;> definability
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma fix_test (T : V → V → V → V → Prop) [level.DefinableRel₄ T] (j y : V) :
     level.DefinableRel (fun q e ↦ T j y q e) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -459,7 +459,7 @@ section ShortMass
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma bit_matrix (P : V → V → Prop) [level.DefinableRel P] :
     Graph₂ (fun i j ↦ (truthBit (P i j) : V)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -571,7 +571,7 @@ section RateArithmetic
 
 variable {p w K X s h H D R U W T A B : V} {d C : ℕ}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma error_coefficient (high : 1 < H) (small : h < H) : 128 + 32 * h < H ^ 8 := by
   have two := one_lt_iff_two_le.mp high
   have e : (128 : V) ≤ 64 * H :=
@@ -588,7 +588,7 @@ lemma error_coefficient (high : 1 < H) (small : h < H) : 128 + 32 * h < H ^ 8 :=
     _ ≤ H ^ 7 * H := Arithmetic.mul_le_mul_right g
     _ = H ^ 8 := (pow_succ _ 7).symm
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma DecoderScale.rate_room (S : DecoderScale X C d s w p K) :
     (log X) ^ 12 * (8 * (4 * (log X) ^ d) ^ 2 + 2 * curveDegree s * (4 * (log X) ^ d) ^
         2) ≤ p - 1 := by
@@ -609,7 +609,7 @@ lemma DecoderScale.rate_room (S : DecoderScale X C d s w p K) :
   rw [sub_add_self_of_le (pos_iff_one_le.mp S.alphabet.range_pos)]
   exact succ_le_iff_lt.mpr less
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma combine_errors (nz : 0 < T) (room : H * (A + B) ≤ T) (union : W ≤ U + D)
     (miss : T * U ≤ R * A) (rival : T * D ≤ R * B) : H * W ≤ R := by
   apply (mul_le_mul_iff_right₀ nz).mp
@@ -632,19 +632,19 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma point_power : Exponential (w * 32) (p ^ 32) := by
   simpa only [Nat.cast_ofNat] using power_scale S.alphabet 32
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma sample_brief : Brief (p ^ 32 * p ^ 32) := by
   rw [← pow_add]
   exact brief_of_bound S.sample_short.2
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma tail_brief : Brief (p - 1) := (brief_of_bound S.field_short).mono (sub_le_self p 1)
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma degree_lt_field : curveDegree s < p := by
   exact S.degree_small.trans_le (le_trans (by
     simpa using pow_le_pow_right₀ S.high.le
@@ -728,7 +728,7 @@ section LocalBoundEstimates
 
 variable {p w K X s n : V} {d C : ℕ}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma tail_positive (hp : 1 < p) : 0 < p - 1 := by
   apply (add_lt_add_iff_right (1 : V)).mp
   rwa [zero_add, sub_add_self_of_le hp.le]
@@ -801,11 +801,11 @@ lemma Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
   exact sum_append (h.restrict top).sums (h.restrict (le_self_add.trans top)).sums
     ((l.tot line).congr fun i _ ↦ congrArg f (add_comm _ _))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma low_pack (hi : a < m) (j : V) : (a + m * j) % m = a := by
   rw [add_comm, mul_comm m, mod_mul_add_of_lt _ _ hi]
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma high_pack (hi : a < m) (j : V) : (a + m * j) / m = j := by
   rw [div_add_mul_self' _ _ ((Arithmetic.zero_le a).trans_lt hi), div_eq_zero_of_lt _ hi, zero_add]
 
@@ -829,7 +829,7 @@ section Gram
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma matrix_weight {Q : V → V → V} (dq : Graph₂ Q)
     (df : Graph₁ f) :
     Graph₂ (fun i j ↦ Q i j * f i) := by
@@ -925,7 +925,7 @@ section TailSquare
 
 variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma gap_square (le : a + c ≤ b) : c * c + 2 * b * a ≤ a * a + b * b := by
   have eq := sub_add_self_of_le (le_self_add.trans le : a ≤ b)
   have hc : c ≤ b - a := (add_le_add_iff_right a).mp (by rwa [eq, add_comm c])
@@ -937,7 +937,7 @@ lemma gap_square (le : a + c ≤ b) : c * c + 2 * b * a ≤ a * a + b * b := by
 
 variable {D : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma flag_square (P : Prop) (h : P → D * a + c ≤ D * b) :
     c * c * truthBit P + (D * D * (2 * b)) * a ≤ D * D * (a * a) + D * D * (b * b) := by
   by_cases e : P
@@ -1142,7 +1142,7 @@ lemma votes_bound (l : Brief p) (P : V) (dA : level.DefinablePred A) (x : V) :
 def Shifted (p P : V) (A B : V → Prop) (w : V → V) : Prop :=
   ∀ x, w x + votes p P B x = p + votes p P A x
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma shift_difference {f g : V → V} (df : Graph₁ f)
     (dg : Graph₁ g) (p : V) :
     Graph₁ (fun x ↦ p + f x - g x) := by
@@ -1183,7 +1183,7 @@ lemma sum_shift {f g : V → V} (l : Brief m) (df : Graph₁ f)
     total m w + total m g = m * p + total m f :=
   Sums.unique (((l.tot dw).add (l.tot dg)).congr e) ((sum_constant m p).add (l.tot df))
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma raise_margin (adv : W * v + m < W * u) (e : z + v = m + u) :
     4 * W * m + 2 * m ≤ 4 * W * z := by
   have two : (2 : V) ≤ 4 := by exact_mod_cast (by decide : 2 ≤ 4)
@@ -1207,7 +1207,7 @@ lemma global_score (l : Brief p) (r : Brief P)
   rw [flatten_votes l r dA ha, flatten_votes l r dB hb] at e
   exact raise_margin adv e
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma score_deficit (e : z + v = m * p + u) (low : D * u ≤ D * v + p * m)
     (high : D * (P * p) + 2 * (P * p) ≤ D * a) : D * (P * z) + m * (P * p) ≤ D * (m * a) := by
   have bound : D * z ≤ D * (m * p) + p * m := by
@@ -1288,7 +1288,7 @@ end TrueEvent
 
 section Deficient
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma compose_row {x : V → V → V} {f : V → V} (dx : Graph₂ x)
     (df : Graph₁ f) (q : V) :
     Graph₁ (fun t ↦ f (x q t)) := by
@@ -1340,7 +1340,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma point_brief : Brief (p ^ 32) :=
   brief_of_bound ((pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos)
     (by decide : 32 ≤ 65)).trans S.short)
@@ -1388,7 +1388,7 @@ section ListScalar
 
 variable {m n h p D N a b u v x y S A B : V}
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma correlation_square (D N u v : V) :
     2 * D * N * u + D ^ 2 * (u + v) ^ 2 ≤ 2 * D * N * v + (2 * D ^ 2 * (u * u + v * v) + N ^ 2) :=
         by
@@ -1399,7 +1399,7 @@ lemma correlation_square (D N u v : V) :
       add_le_add_left (two_mul_le_add_sq (D * u) (D * v + N)) _
     _ = _ := by grind
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma row_square (D : V) (size : u + v = N)
     (mode : a = b ∨ (a = u ∧ b = v) ∨ (a = v ∧ b = u)) :
     2 * D * N * a + D ^ 2 * N ^ 2 ≤ 2 * D * N * b + (2 * D ^ 2 * (u * u + v * v) + N ^ 2) := by
@@ -1418,7 +1418,7 @@ lemma row_square (D : V) (size : u + v = N)
     have z := correlation_square D N v u
     rwa [add_comm v u, size, add_comm (v * v)] at z
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma list_energy (pass : D * B + m * N ≤ D * A)
     (sqsum : 2 * D * N * A + m * (D ^ 2 * N ^ 2) ≤ 2 * D * N * B + (2 * D ^ 2 * S + m * N ^ 2))
     (gram : 2 * S ≤ N * (N * (m + p * h) + m * h)) :
@@ -1435,7 +1435,7 @@ lemma list_energy (pass : D * B + m * N ≤ D * A)
       add_le_add_right (add_le_add_left (Arithmetic.mul_le_mul_left gram) _) _
     _ = _ := by grind
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * h * D ^ 2 ≤ n)
     (e : p * n * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + p * n * h)) : N ≤ 2 * h * D ^ 2 := by
   rcases (Arithmetic.zero_le N).eq_or_lt with z | pos
@@ -1571,14 +1571,14 @@ variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Pr
 noncomputable def activeBit (L : V → Prop) (T : V → V → Prop) (i j : V) : V :=
   truthBit (L j ∧ T i j)
 
-omit [V↓[lang] ⊧* scheme] in
+omit [V↓[language] ⊧* scheme] in
 lemma active_def (dL : level.DefinablePred L) {T : V → V → Prop}
     (dT : level.DefinableRel T) : Graph₂ (activeBit L T) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have de : level.DefinableRel (fun i j ↦ L j ∧ T i j) := by definability
   exact bit_matrix _
 
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[lang] ⊧* scheme] in
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[language] ⊧* scheme] in
 lemma active_total {T : V → V → Prop} {j : V} (hj : L j) :
     total m (fun i ↦ activeBit L T i j) = tally m (fun i ↦ T i j) := by
   simp only [activeBit, hj, true_and, tally]
@@ -1740,7 +1740,7 @@ namespace DecoderScale
 variable (S : DecoderScale X C d s w p K) (F : WordField p)
 include S
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma test_brief : Brief (testSize p) := brief_of_bound S.test_short
 
 lemma packed_correlation (ha : a < K) (hb : b < K) (ne : a ≠ b) :
@@ -1910,7 +1910,7 @@ lemma column_cap {Q : V → V} (dq : Graph₁ Q) (ha : a < K)
   rw [eq]
   exact (pick k hk).2.2
 
-omit [Oracle V] [V↓[lang] ⊧* scheme] in
+omit [Oracle V] [V↓[language] ⊧* scheme] in
 lemma list_room : 2 * curveDegree s * (4 * (log X) ^ d) ^ 2 ≤ p - 1 := by
   have a := le_add_self.trans (show
     8 * (4 * (log X) ^ d) ^ 2 + 2 * curveDegree s * (4 * (log X) ^ d) ^ 2 ≤ p - 1 from

@@ -38,7 +38,7 @@ end
 
 section Pools
 
-variable {k Q L A m n c d x : V}
+variable {k Q t A m n c d x : V}
 
 def InPool (k Q n c x : V) : Prop := ∃ i < n, slot k Q c i = x
 
@@ -59,14 +59,14 @@ lemma pool_single (k : V) (hx : x < Q) (v : V) :
     rwa [eq, zero] at e
   · exact fun eq ↦ ⟨0, zero_lt_one, zero.trans eq⟩
 
-lemma pool_union (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (le : m + n ≤ L) (c d : V) :
+lemma pool_union (hq : Exponential k Q) (ha : Exponential (k * t) A)
+    (hle : m + n ≤ t) (c d : V) :
     ∃ z < A, ∀ v, InPool k Q (m + n) z v ↔ InPool k Q m c v ∨ InPool k Q n d v := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  obtain ⟨B, lb, hb⟩ := place_exists ha le
-  let F := fun i y ↦ (i < m ∧ y = slot k Q c i) ∨ (m ≤ i ∧ y = slot k Q d (i - m))
-  have df : 𝚺ᴿ₀.DefinableRel F := by unfold F; definability
-  have total (i : V) (_ : i < m + n) : ∃ y < Q, F i y := by
+  obtain ⟨B, lb, hb⟩ := place_exists ha hle
+  let S := fun i y ↦ (i < m ∧ y = slot k Q c i) ∨ (m ≤ i ∧ y = slot k Q d (i - m))
+  have df : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
+  have total (i : V) (_ : i < m + n) : ∃ y < Q, S i y := by
     rcases lt_or_ge i m with l | l
     · exact ⟨_, slot_lt hq c i, Or.inl ⟨l, rfl⟩⟩
     · exact ⟨_, slot_lt hq d (i - m), Or.inr ⟨l, rfl⟩⟩
@@ -100,12 +100,12 @@ def Stored (k Q A n : V) (P : V → Prop) : Prop :=
 def Justified (R : Inference V) (P : V → Prop) : Prop := ∀ v, P v → R P v
 
 def Supports (R : Inference V) (k Q A n : V) (P : V → Prop) : Prop :=
-  ∃ F, Stored k Q A n F ∧ Justified R F ∧ ∀ x, P x → F x
+  ∃ P₁, Stored k Q A n P₁ ∧ Justified R P₁ ∧ ∀ x, P x → P₁ x
 
 def Certified (R : Inference V) (k Q A n v : V) : Prop :=
   ∃ l ≤ n, ∃ c < A, (∀ i < l, R (InPool k Q l c) (slot k Q c i)) ∧ InPool k Q l c v
 
-variable {k Q A L m n v : V} {P F : V → Prop} {R : Inference V}
+variable {k Q A e m n v : V} {P P₁ : V → Prop} {R : Inference V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma certified_iff :
@@ -121,27 +121,27 @@ lemma certified_iff :
   · rintro ⟨_, ⟨l, hl, c, hc, rfl⟩, ok, hit⟩
     exact ⟨l, hl, c, hc, fun i hi ↦ ok _ ⟨i, hi, rfl⟩, hit _ rfl⟩
 
-lemma Stored.union (hp : Stored k Q A m P) (hf : Stored k Q A n F)
-    (hq : Exponential k Q) (ha : Exponential (k * L) A) (le : m + n ≤ L) :
-    Stored k Q A (m + n) (fun v ↦ P v ∨ F v) := by
+lemma Stored.union (hp : Stored k Q A m P) (hf : Stored k Q A n P₁)
+    (hq : Exponential k Q) (ha : Exponential (k * e) A) (hle : m + n ≤ e) :
+    Stored k Q A (m + n) (fun v ↦ P v ∨ P₁ v) := by
   obtain ⟨s, hs, c, _, rfl⟩ := hp
   obtain ⟨t, ht, d, _, rfl⟩ := hf
   have len := add_le_add hs ht
-  obtain ⟨z, hz, eq⟩ := pool_union hq ha (len.trans le) c d
+  obtain ⟨z, hz, eq⟩ := pool_union hq ha (len.trans hle) c d
   exact ⟨_, len, z, hz, funext (fun x ↦ propext (eq x).symm)⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma Stored.single (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (le : 1 ≤ L) (hv : v < Q) : Stored k Q A 1 (fun x ↦ v = x) := by
-  have l : Q ≤ A := hq.monotone_le ha (le_mul_self_of_pos_right (pos_iff_one_le.mpr le))
+lemma Stored.single (hq : Exponential k Q) (ha : Exponential (k * e) A)
+    (hle : 1 ≤ e) (hv : v < Q) : Stored k Q A 1 (fun x ↦ v = x) := by
+  have l : Q ≤ A := hq.monotone_le ha (le_mul_self_of_pos_right (pos_iff_one_le.mpr hle))
   exact ⟨1, le_rfl, v, lt_of_lt_of_le hv l, funext (fun x ↦ propext (pool_single k hv x).symm)⟩
 
-lemma Supports.union (hp : Supports R k Q A m P) (hf : Supports R k Q A n F)
-    (mono : PositiveRule R) (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (le : m + n ≤ L) : Supports R k Q A (m + n) (fun v ↦ P v ∨ F v) := by
+lemma Supports.union (hp : Supports R k Q A m P) (hf : Supports R k Q A n P₁)
+    (mono : PositiveRule R) (hq : Exponential k Q) (ha : Exponential (k * e) A)
+    (hle : m + n ≤ e) : Supports R k Q A (m + n) (fun v ↦ P v ∨ P₁ v) := by
   obtain ⟨P', sp, lp, cp⟩ := hp
-  obtain ⟨F', sf, lf, cf⟩ := hf
-  use fun v ↦ P' v ∨ F' v, sp.union sf hq ha le
+  obtain ⟨P₂, sf, lf, cf⟩ := hf
+  use fun v ↦ P' v ∨ P₂ v, sp.union sf hq ha hle
   constructor
   · intro x h
     exact h.elim (fun a ↦ mono (fun _ ↦ Or.inl) _ (lp _ a))
@@ -150,12 +150,12 @@ lemma Supports.union (hp : Supports R k Q A m P) (hf : Supports R k Q A n F)
     exact h.imp (cp x) (cf x)
 
 lemma Supports.append (hp : Supports R k Q A m P)
-    (mono : PositiveRule R) (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (le : m + 1 ≤ L) (hv : v < Q) (step : R P v) :
+    (mono : PositiveRule R) (hq : Exponential k Q) (ha : Exponential (k * e) A)
+    (hle : m + 1 ≤ e) (hv : v < Q) (step : R P v) :
     Certified R k Q A (m + 1) v := by
-  obtain ⟨F', sf, lf, cf⟩ := hp
+  obtain ⟨P₂, sf, lf, cf⟩ := hp
   rw [certified_iff]
-  use fun x ↦ F' x ∨ v = x, sf.union (Stored.single hq ha (le_trans le_add_self le) hv) hq ha le
+  use fun x ↦ P₂ x ∨ v = x, sf.union (Stored.single hq ha (le_trans le_add_self hle) hv) hq ha hle
   constructor
   · rintro x (h | rfl)
     · exact mono (fun _ ↦ Or.inl) _ (lf _ h)
@@ -170,9 +170,9 @@ lemma Certified.reason (hv : Certified R k Q A n v) (mono : PositiveRule R) :
   exact mono (fun _ a ↦ ⟨l, hl, c, hc, h, a⟩) _ (h i hi)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma Certified.weaken (h : Certified R k Q A m v) (le : m ≤ n) : Certified R k Q A n v := by
+lemma Certified.weaken (h : Certified R k Q A m v) (hle : m ≤ n) : Certified R k Q A n v := by
   obtain ⟨l, hl, rest⟩ := h
-  exact ⟨l, hl.trans le, rest⟩
+  exact ⟨l, hl.trans hle, rest⟩
 
 end Certificates
 
@@ -260,12 +260,12 @@ lemma rule_at (P : V → Prop) (p x y z : V) :
   simp [productRule, claimWord]
 
 lemma product_positive : PositiveRule (productRule (V := V)) := by
-  intro P Q le r h
+  intro P Q hle r h
   unfold productRule ProductStep at *
   rcases h with base | ⟨q, l, pos, sq, a, ha, b, hb, c, hc, d, hd, e, he, u, v, w, s, t, z⟩
   · exact Or.inl base
   · exact Or.inr ⟨q, l, pos, sq, a, ha, b, hb, c, hc, d, hd, e, he,
-      le _ u, le _ v, le _ w, le _ s, le _ t, z⟩
+      hle _ u, hle _ v, hle _ w, hle _ s, hle _ t, z⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pair_fits {B x y : V} (hx : x < B) (hy : y < B) : ⟪x, y⟫ < B ^ 2 := by
@@ -334,8 +334,8 @@ lemma above_two (h : 1 < q) : 2 < q * q :=
   lt_of_le_of_lt (one_lt_iff_two_le.mp h)
     (lt_mul_of_one_lt_left (zero_lt_one.trans h) h)
 
-def Functional (F : V → V → V → Prop) (q : V) : Prop :=
-  ∀ x < q, ∀ y < q, ∀ z < q, ∀ u < q, F x y z → F x y u → z = u
+def Functional (S : V → V → V → Prop) (q : V) : Prop :=
+  ∀ x < q, ∀ y < q, ∀ z < q, ∀ u < q, S x y z → S x y u → z = u
 
 lemma subproducts_unique {P : V → Prop}
     (un : Functional (fun x y z ↦ P (claimWord q x y z)) q)
@@ -380,24 +380,24 @@ end ProductUnique
 
 section FiveCalls
 
-variable {k Q A L m a b c d e v : V} {R : Inference V}
+variable {k Q A l m a b c d e v : V} {R : Inference V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma certificate_unit (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (le : 1 ≤ L) (hv : v < Q) (step : R (fun x ↦ v = x) v) :
+lemma certificate_unit (hq : Exponential k Q) (ha : Exponential (k * l) A)
+    (hle : 1 ≤ l) (hv : v < Q) (step : R (fun x ↦ v = x) v) :
     Certified R k Q A 1 v := by
   rw [certified_iff]
-  exact ⟨_, Stored.single hq ha le hv, fun _ eq ↦ eq ▸ step, fun _ h ↦ h⟩
+  exact ⟨_, Stored.single hq ha hle hv, fun _ eq ↦ eq ▸ step, fun _ h ↦ h⟩
 
 lemma certificate_five (mono : PositiveRule R) (hq : Exponential k Q)
-    (ha : Exponential (k * L) A) {N : V} (le : N ≤ L)
+    (ha : Exponential (k * l) A) {N : V} (hle : N ≤ l)
     (fit : m + m + (m + m) + m + 1 ≤ N)
     (ua : Certified R k Q A m a) (ub : Certified R k Q A m b)
     (uc : Certified R k Q A m c) (ud : Certified R k Q A m d)
     (ue : Certified R k Q A m e) (hv : v < Q)
     (step : R (fun x ↦ (((a = x ∨ b = x) ∨ (c = x ∨ d = x)) ∨ e = x)) v) :
     Certified R k Q A N v := by
-  have lim := fit.trans le
+  have lim := fit.trans hle
   have h₅ := le_trans le_self_add lim
   have h₄ := le_trans le_self_add h₅
   have h₂ := le_trans le_self_add h₄
@@ -437,10 +437,10 @@ end FiveCalls
 
 section ProductTotal
 
-variable {k Q A L H p x y q w : V}
+variable {k Q A t s p x y q w : V}
 
-lemma extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (pq : Pow2 q) (gt : 1 < q) (h : 0 < w) (le : (w + w) ^ 3 ≤ L)
+lemma extend_products (hq : Exponential k Q) (ha : Exponential (k * t) A)
+    (pq : Pow2 q) (gt : 1 < q) (h : 0 < w) (hle : (w + w) ^ 3 ≤ t)
     (room : ∀ a b c, a < q * q → b < q * q → c < q * q → claimWord (q * q) a b c < Q)
     (prev : HasProducts k Q A (w ^ 3) q) :
     HasProducts k Q A ((w + w) ^ 3) (q * q) := by
@@ -455,7 +455,7 @@ lemma extend_products (hq : Exponential k Q) (ha : Exponential (k * L) A)
   obtain ⟨d, d₀, d₁⟩ := prev _ xr _ yr
   obtain ⟨e, e₀, e₁⟩ := prev _ (half_below pq.pos) _ d₀
   have small := recombine_small (c := c) (d := d) (e := e) pq a₀ b₀
-  refine ⟨_, small, certificate_five product_positive hq ha le (five_calls_fit h)
+  refine ⟨_, small, certificate_five product_positive hq ha hle (five_calls_fit h)
     a₁ b₁ c₁ d₁ e₁ (room x y _ hx hy small) ?_⟩
   rw [rule_at]
   disj 2
@@ -468,84 +468,84 @@ lemma one_bit_product (hx : x < 2) (hy : y < 2) : x * y < 2 := by
   exact lt_of_le_of_lt (by simpa using (Arithmetic.mul_le_mul_left (a := x) l) :
     x * y ≤ x) hx
 
-lemma product_total (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (room : ∀ p ≤ H, ∀ x < p, ∀ y < p, ∀ z < p, claimWord p x y z < Q)
-    (w : V) (pw : Pow2 w) (le : w ^ 3 ≤ L) :
-    ∀ p ≤ H, Exponential w p → HasProducts k Q A (w ^ 3) p := by
+lemma product_total (hq : Exponential k Q) (ha : Exponential (k * t) A)
+    (room : ∀ p ≤ s, ∀ x < p, ∀ y < p, ∀ z < p, claimWord p x y z < Q)
+    (w : V) (pw : Pow2 w) (hle : w ^ 3 ≤ t) :
+    ∀ p ≤ s, Exponential w p → HasProducts k Q A (w ^ 3) p := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  revert pw le
+  revert pw hle
   induction w using order_induction
   · definability
   case ind w ih =>
-    intro pw le p lp hp
+    intro pw hle p lp hp
     rcases Pow2.elim'.mp pw with rfl | ⟨_, u, rfl, pu⟩
     · have eq := hp.uniq Exponential.exponential_one_two
       subst p
-      rw [one_pow] at le ⊢
+      rw [one_pow] at hle ⊢
       intro x hx y hy
       have l := one_bit_product hx hy
-      exact ⟨_, l, certificate_unit hq ha le (room _ lp _ hx _ hy _ l)
+      exact ⟨_, l, certificate_unit hq ha hle (room _ lp _ hx _ hy _ l)
         ((rule_at _ _ _ _ _).mpr (Or.inl ⟨rfl, rfl⟩))⟩
     · have lt := lt_mul_of_one_lt_left pu.pos one_lt_two
-      have prev := ih u lt pu ((pow_le_pow_left₀ (Arithmetic.zero_le _) lt.le 3).trans le)
+      have prev := ih u lt pu ((pow_le_pow_left₀ (Arithmetic.zero_le _) lt.le 3).trans hle)
       obtain ⟨q, ⟨l, pe⟩, _⟩ := power_initial_segment hp lt.le
       have old := prev _ (l.trans lp) pe
-      rw [two_mul] at hp le ⊢
+      rw [two_mul] at hp hle ⊢
       have eq := hp.uniq (pe.add_mul pe)
       subst p
       exact extend_products hq ha pe.range_pow2 (lt_of_le_of_lt (pos_iff_one_le.mp pu.pos) pe.lt)
-        pu.pos le (fun a b c ha hb hc ↦ room _ lp a ha b hb c hc) old
+        pu.pos hle (fun a b c ha hb hc ↦ room _ lp a ha b hb c hc) old
 
 end ProductTotal
 
 section ProductFunction
 
-variable {k Q A L H p x y z : V}
+variable {k Q A t p x y z : V}
 
-def Answer (k Q A L z p x y : V) : Prop :=
-  (x < p ∧ y < p ∧ z < p ∧ ProductAt k Q A L p x y z) ∨
-  (¬(x < p ∧ y < p ∧ ∃ v < p, ProductAt k Q A L p x y v) ∧ z = 0)
+def Answer (k Q A t z p x y : V) : Prop :=
+  (x < p ∧ y < p ∧ z < p ∧ ProductAt k Q A t p x y z) ∨
+  (¬(x < p ∧ y < p ∧ ∃ v < p, ProductAt k Q A t p x y v) ∧ z = 0)
 
-lemma answer_unique (k Q A L p x y : V) : ∃! z, Answer k Q A L z p x y := by
-  by_cases h : x < p ∧ y < p ∧ ∃ v < p, ProductAt k Q A L p x y v
+lemma answer_unique (k Q A t p x y : V) : ∃! z, Answer k Q A t z p x y := by
+  by_cases h : x < p ∧ y < p ∧ ∃ v < p, ProductAt k Q A t p x y v
   · obtain ⟨hx, hy, z, hz, ok⟩ := h
     use z, Or.inl ⟨hx, hy, hz, ok⟩
     rintro u (⟨_, _, hu, hit⟩ | ⟨no, _⟩)
-    · exact product_unique k Q A L p _ hx _ hy _ hu _ hz hit ok
+    · exact product_unique k Q A t p _ hx _ hy _ hu _ hz hit ok
     · exact (no ⟨hx, hy, z, hz, ok⟩).elim
   · use 0, Or.inr ⟨h, rfl⟩
     rintro u (⟨hx, hy, hu, hit⟩ | ⟨_, eq⟩)
     · exact (h ⟨hx, hy, _, hu, hit⟩).elim
     · exact eq
 
-noncomputable def fieldMul (k Q A L p x y : V) :=
-  Classical.choose! (answer_unique k Q A L p x y)
+noncomputable def fieldMul (k Q A t p x y : V) :=
+  Classical.choose! (answer_unique k Q A t p x y)
 
-lemma product_graph (k Q A L z p x y : V) :
-    z = fieldMul k Q A L p x y ↔ Answer k Q A L z p x y :=
+lemma product_graph (k Q A t z p x y : V) :
+    z = fieldMul k Q A t p x y ↔ Answer k Q A t z p x y :=
   Classical.choose!_eq_iff_right _
 
-instance field_mul_bounded (k Q A L : V) : Bounded₃ (fieldMul k Q A L) := by
+instance field_mul_bounded (k Q A t : V) : Bounded₃ (fieldMul k Q A t) := by
   use #0
   intro v
-  rcases (product_graph k Q A L _ (v 0) (v 1) (v 2)).mp rfl with ⟨_, _, lt, _⟩ | ⟨_, eq⟩
+  rcases (product_graph k Q A t _ (v 0) (v 1) (v 2)).mp rfl with ⟨_, _, lt, _⟩ | ⟨_, eq⟩
   · exact lt.le
   · rw [eq]; exact Arithmetic.zero_le _
 
-instance field_mul_defined (k Q A L : V) : 𝚺ᴿ₀.DefinableFunction₃
-    (fieldMul k Q A L) := by
+instance field_mul_defined (k Q A t : V) : 𝚺ᴿ₀.DefinableFunction₃
+    (fieldMul k Q A t) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : 𝚺ᴿ₀.DefinableRel₄ (Answer k Q A L) := by unfold Answer; definability
+  have d : 𝚺ᴿ₀.DefinableRel₄ (Answer k Q A t) := by unfold Answer; definability
   exact d.of_iff (fun _ ↦ product_graph _ _ _ _ _ _ _ _)
 
-lemma HasProducts.read (h : HasProducts k Q A L p) (hx : x < p) (hy : y < p) :
-    fieldMul k Q A L p x y < p ∧ ProductAt k Q A L p x y (fieldMul k Q A L p x y) := by
+lemma HasProducts.read (h : HasProducts k Q A t p) (hx : x < p) (hy : y < p) :
+    fieldMul k Q A t p x y < p ∧ ProductAt k Q A t p x y (fieldMul k Q A t p x y) := by
   obtain ⟨z, l, hit⟩ := h x hx y hy
-  rw [← (product_graph k Q A L z p x y).mpr (Or.inl ⟨hx, hy, l, hit⟩)]
+  rw [← (product_graph k Q A t z p x y).mpr (Or.inl ⟨hx, hy, l, hit⟩)]
   exact ⟨l, hit⟩
 
-lemma product_base (h : HasProducts k Q A L 2) (hx : x < 2) (hy : y < 2) :
-    fieldMul k Q A L 2 x y = x * y := by
+lemma product_base (h : HasProducts k Q A t 2) (hx : x < 2) (hy : y < 2) :
+    fieldMul k Q A t 2 x y = x * y := by
   have f := (h.read hx hy).2
   rcases (rule_at _ _ _ _ _).mp (Certified.reason f product_positive)
     with ⟨_, e⟩ | ⟨q, _, hq, eq, _⟩
@@ -556,9 +556,9 @@ noncomputable def quadProduct (M : V → V → V) (q x y : V) :=
   recombine q (M (x % q) (y % q)) (M (x % q) (y / q)) (M (x / q) (y % q))
     (M (x / q) (y / q)) (M (q / 2) (M (x / q) (y / q)))
 
-lemma product_step (h : HasProducts k Q A L (p * p)) (hp : 1 < p)
+lemma product_step (h : HasProducts k Q A t (p * p)) (hp : 1 < p)
     (hx : x < p * p) (hy : y < p * p) :
-    fieldMul k Q A L (p * p) x y = quadProduct (fieldMul k Q A L p) p x y := by
+    fieldMul k Q A t (p * p) x y = quadProduct (fieldMul k Q A t p) p x y := by
   have f := (h.read hx hy).2
   rcases (rule_at _ _ _ _ _).mp (Certified.reason f product_positive)
     with ⟨eq, _⟩ | ⟨q, _, _, eq, facts⟩
@@ -568,7 +568,7 @@ lemma product_step (h : HasProducts k Q A L (p * p)) (hp : 1 < p)
   subst q
   obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, i, j, l, m, o, last⟩ := facts
   have read {r s v : V} (hr : r < p) (hs : s < p) (hv : v < p)
-      (hit : ProductAt k Q A L p r s v) : fieldMul k Q A L p r s = v :=
+      (hit : ProductAt k Q A t p r s v) : fieldMul k Q A t p r s = v :=
     ((product_graph _ _ _ _ _ _ _ _).mpr (Or.inl ⟨hr, hs, hv, hit⟩)).symm
   have pos := zero_lt_one.trans hp
   have xl := mod_lt x pos
@@ -582,41 +582,41 @@ end ProductFunction
 
 section WordLaws
 
-def WordEquations (p : V) (A M : V → V → V) : Prop :=
-  (∀ a < p, A a 0 = a) ∧
-  (∀ a < p, A a a = 0) ∧
-  (∀ a < p, ∀ b < p, A a b = A b a) ∧
-  (∀ a < p, ∀ b < p, ∀ d < p, A (A a b) d = A a (A b d)) ∧
-  (∀ a < p, M a 0 = 0) ∧
-  (∀ a < p, M a 1 = a) ∧
-  (∀ a < p, ∀ b < p, M a b = M b a) ∧
-  (∀ a < p, ∀ b < p, ∀ d < p, M (M a b) d = M a (M b d)) ∧
-  (∀ a < p, ∀ b < p, ∀ d < p, M a (A b d) = A (M a b) (M a d)) ∧
-  (∀ a < p, a ≠ 0 → ∃ b < p, M a b = 1) ∧
-  ∀ a < p, A (M a a) a ≠ p / 2
+def WordEquations (p : V) (add mul : V → V → V) : Prop :=
+  (∀ a < p, add a 0 = a) ∧
+  (∀ a < p, add a a = 0) ∧
+  (∀ a < p, ∀ b < p, add a b = add b a) ∧
+  (∀ a < p, ∀ b < p, ∀ d < p, add (add a b) d = add a (add b d)) ∧
+  (∀ a < p, mul a 0 = 0) ∧
+  (∀ a < p, mul a 1 = a) ∧
+  (∀ a < p, ∀ b < p, mul a b = mul b a) ∧
+  (∀ a < p, ∀ b < p, ∀ d < p, mul (mul a b) d = mul a (mul b d)) ∧
+  (∀ a < p, ∀ b < p, ∀ d < p, mul a (add b d) = add (mul a b) (mul a d)) ∧
+  (∀ a < p, a ≠ 0 → ∃ b < p, mul a b = 1) ∧
+  ∀ a < p, add (mul a a) a ≠ p / 2
 
-structure WordRange (p : V) (A M : V → V → V) : Prop where
+structure WordRange (p : V) (add mul : V → V → V) : Prop where
   size : 1 < p
-  add_lt : ∀ a < p, ∀ b < p, A a b < p
-  mul_lt : ∀ a < p, ∀ b < p, M a b < p
+  add_lt : ∀ a < p, ∀ b < p, add a b < p
+  mul_lt : ∀ a < p, ∀ b < p, mul a b < p
 
 abbrev FieldWord (p : V) := {x : V // x < p}
 
-variable {p : V} {A M : V → V → V}
+variable {p : V} {add mul : V → V → V}
 
 namespace WordRange
 
-variable (h : WordRange p A M)
+variable (h : WordRange p add mul)
 
 def origin : FieldWord p := ⟨0, zero_lt_one.trans h.size⟩
 def unit : FieldWord p := ⟨1, h.size⟩
 noncomputable def mark : FieldWord p := ⟨p / 2, half_below (zero_lt_one.trans h.size)⟩
-def plus (x y : FieldWord p) : FieldWord p := ⟨A x y, h.add_lt _ x.property _ y.property⟩
-def times (x y : FieldWord p) : FieldWord p := ⟨M x y, h.mul_lt _ x.property _ y.property⟩
+def plus (x y : FieldWord p) : FieldWord p := ⟨add x y, h.add_lt _ x.property _ y.property⟩
+def times (x y : FieldWord p) : FieldWord p := ⟨mul x y, h.mul_lt _ x.property _ y.property⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma equations_iff :
-    WordEquations p A M ↔ BinaryLaws h.plus h.times h.origin h.unit h.mark := by
+    WordEquations p add mul ↔ BinaryLaws h.plus h.times h.origin h.unit h.mark := by
   constructor
   · rintro ⟨z, double, ac, ass, mz, mi, mc, mass, dist, inv, missing⟩
     refine ⟨fun eq ↦ one_ne_zero (congrArg Subtype.val eq),
@@ -652,7 +652,7 @@ end WordLaws
 
 section FieldCoordinates
 
-variable {p k Q A L : V} {M M' : V → V → V}
+variable {p k Q A l : V} {mul mul' : V → V → V}
 
 noncomputable def coordinates (hp : 0 < p) (x : FieldWord (p * p)) : FieldWord p × FieldWord p :=
   (⟨x.val % p, mod_lt _ hp⟩, ⟨x.val / p, div_lt_of_lt_mul x.property⟩)
@@ -687,9 +687,9 @@ lemma coordinates_mark (pow : Pow2 p) (gt : 1 < p) :
   exact ⟨rfl, rfl⟩
 
 lemma WordRange.quadratic (pow : Pow2 p)
-    (lo : WordRange p (fieldAdd p) M) (hi : WordRange (p * p) (fieldAdd (p * p)) M')
-    (step : ∀ x < p * p, ∀ y < p * p, M' x y = quadProduct M p x y)
-    (eq : WordEquations p (fieldAdd p) M) : WordEquations (p * p) (fieldAdd (p * p)) M' := by
+    (lo : WordRange p (fieldAdd p) mul) (hi : WordRange (p * p) (fieldAdd (p * p)) mul')
+    (step : ∀ x < p * p, ∀ y < p * p, mul' x y = quadProduct mul p x y)
+    (eq : WordEquations p (fieldAdd p) mul) : WordEquations (p * p) (fieldAdd (p * p)) mul' := by
   apply hi.equations_iff.mpr
   apply (lo.equations_iff.mp eq).quadratic.of_bijective (coordinates pow.pos)
     (coordinates_injective _) (coordinates_surjective _)
@@ -702,21 +702,21 @@ lemma WordRange.quadratic (pow : Pow2 p)
     have e := field_add_coords (exponential_of_pow2 pow) x.property y.val
     exact Prod.ext (Subtype.ext e.1) (Subtype.ext e.2)
   · intro x y
-    let a := M (x.val % p) (y.val % p)
-    let d := M (x.val / p) (y.val / p)
+    let a := mul (x.val % p) (y.val % p)
+    let d := mul (x.val / p) (y.val / p)
     have ha : a < p := lo.mul_lt _ (mod_lt _ pow.pos) _ (mod_lt _ pow.pos)
     have hd : d < p := lo.mul_lt _ (div_lt_of_lt_mul x.property) _ (div_lt_of_lt_mul y.property)
     have left := lo.add_lt _ ha _ (lo.mul_lt _ (half_below pow.pos) _ hd)
     apply Prod.ext <;> apply Subtype.ext
-    · change M' x.val y.val % p = fieldAdd p a (M (p / 2) d)
+    · change mul' x.val y.val % p = fieldAdd p a (mul (p / 2) d)
       rw [step _ x.property _ y.property, quadProduct, recombine, add_comm, mul_comm p,
           mod_mul_add_of_lt _ _ left]
-    · change M' x.val y.val / p = _
+    · change mul' x.val y.val / p = _
       rw [step _ x.property _ y.property, quadProduct, recombine, add_comm, div_mul_add' _ _ left]
       rfl
 
-lemma HasProducts.range (h : HasProducts k Q A L p) (pow : Pow2 p) (gt : 1 < p) :
-    WordRange p (fieldAdd p) (fieldMul k Q A L p) :=
+lemma HasProducts.range (h : HasProducts k Q A l p) (pow : Pow2 p) (gt : 1 < p) :
+    WordRange p (fieldAdd p) (fieldMul k Q A l p) :=
   ⟨gt, fun _ hx y _ ↦ (field_add_spec (exponential_of_pow2 pow) hx y).1,
     fun _ hx _ hy ↦ (h.read hx hy).1⟩
 
@@ -737,7 +737,7 @@ end FieldPredicate
 
 section FieldBase
 
-variable {k Q A L a b : V}
+variable {k Q A e a b : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma is_bit (h : a < 2) : a = 0 ∨ a = 1 :=
@@ -745,16 +745,16 @@ lemma is_bit (h : a < 2) : a = 0 ∨ a = 1 :=
 
 lemma add_bit (ha : a < 2) (hb : b < 2) :
     fieldAdd (2 : V) a b = 1 ↔ a ≠ b := by
-  obtain ⟨le, bits⟩ := field_add_spec Exponential.exponential_one_two ha b
-  simpa only [digit_low, mod_eq_self_of_lt le, mod_eq_self_of_lt ha,
+  obtain ⟨hle, bits⟩ := field_add_spec Exponential.exponential_one_two ha b
+  simpa only [digit_low, mod_eq_self_of_lt hle, mod_eq_self_of_lt ha,
     mod_eq_self_of_lt hb] using bits 0 zero_lt_one
 
 lemma equal_bits_add (ha : a < 2) : fieldAdd (2 : V) a a = 0 :=
   (is_bit (field_add_spec Exponential.exponential_one_two ha a).1).resolve_right
     (fun h ↦ (add_bit ha ha).mp h rfl)
 
-lemma base_equations (h : HasProducts k Q A L 2) :
-    WordEquations 2 (fieldAdd 2) (fieldMul k Q A L 2) := by
+lemma base_equations (h : HasProducts k Q A e 2) :
+    WordEquations 2 (fieldAdd 2) (fieldMul k Q A e 2) := by
   have a₀ := equal_bits_add (V := V) zero_lt_two
   have a₁ := equal_bits_add (V := V) one_lt_two
   have l := (add_bit (V := V) zero_lt_two one_lt_two).mpr zero_ne_one
@@ -790,33 +790,33 @@ end FieldBase
 
 section Tower
 
-variable {k Q A L H w p : V}
+variable {k Q A t b w p : V}
 
-lemma products_within (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (room : ∀ p ≤ H, ∀ x < p, ∀ y < p, ∀ z < p, claimWord p x y z < Q)
-    (pw : Pow2 w) (le : w ^ 3 ≤ L) (lp : p ≤ H) (hp : Exponential w p) :
-    HasProducts k Q A L p := by
+lemma products_within (hq : Exponential k Q) (ha : Exponential (k * t) A)
+    (room : ∀ p ≤ b, ∀ x < p, ∀ y < p, ∀ z < p, claimWord p x y z < Q)
+    (pw : Pow2 w) (hle : w ^ 3 ≤ t) (lp : p ≤ b) (hp : Exponential w p) :
+    HasProducts k Q A t p := by
   intro x hx y hy
-  obtain ⟨z, l, hit⟩ := product_total hq ha room w pw le _ lp hp _ hx _ hy
-  exact ⟨_, l, Certified.weaken hit le⟩
+  obtain ⟨z, l, hit⟩ := product_total hq ha room w pw hle _ lp hp _ hx _ hy
+  exact ⟨_, l, Certified.weaken hit hle⟩
 
-lemma tower_laws (hq : Exponential k Q) (ha : Exponential (k * L) A)
-    (room : ∀ p ≤ H, ∀ x < p, ∀ y < p, ∀ z < p, claimWord p x y z < Q)
-    (w : V) (pw : Pow2 w) (le : w ^ 3 ≤ L) :
-    ∀ p ≤ H, Exponential w p → FieldInvariant k Q A L p := by
+lemma tower_laws (hq : Exponential k Q) (ha : Exponential (k * t) A)
+    (room : ∀ p ≤ b, ∀ x < p, ∀ y < p, ∀ z < p, claimWord p x y z < Q)
+    (w : V) (pw : Pow2 w) (hle : w ^ 3 ≤ t) :
+    ∀ p ≤ b, Exponential w p → FieldInvariant k Q A t p := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  revert pw le
+  revert pw hle
   induction w using order_induction
   · definability
   case ind w ih =>
-    intro pw le p lp hp
-    have cur := products_within hq ha room pw le lp hp
+    intro pw hle p lp hp
+    have cur := products_within hq ha room pw hle lp hp
     rcases Pow2.elim'.mp pw with rfl | ⟨_, u, rfl, pu⟩
     · have eq := hp.uniq Exponential.exponential_one_two
       subst p
       exact base_equations cur
     · have lt := lt_mul_of_one_lt_left pu.pos one_lt_two
-      have lim := (pow_le_pow_left₀ (Arithmetic.zero_le _) lt.le 3).trans le
+      have lim := (pow_le_pow_left₀ (Arithmetic.zero_le _) lt.le 3).trans hle
       obtain ⟨q, ⟨l, pe⟩, _⟩ := power_initial_segment hp lt.le
       have prev := ih u lt pu lim q (l.trans lp) pe
       have small := products_within hq ha room pu lim (l.trans lp) pe
@@ -927,23 +927,23 @@ end WordField
 
 section FieldSizes
 
-variable {X w L H : V}
+variable {X w t b : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma certificate_size (base : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (pw : Pow2 w) (width : w ≤ L ^ 2) :
-    certBits w ≤ H := by
-  have two : (2 : V) ≤ L := by
+lemma certificate_size (base : 4 ≤ t) (poly : t ^ 11 ≤ 2 * b) (pw : Pow2 w) (width : w ≤ t ^ 2) :
+    certBits w ≤ b := by
+  have two : (2 : V) ≤ t := by
     have : (2 : V) ≤ 4 := by exact_mod_cast (by decide : 2 ≤ 4)
     exact this.trans base
-  have le : w + 1 ≤ L ^ 2 * L := calc
+  have hle : w + 1 ≤ t ^ 2 * t := calc
     _ ≤ w + w := add_le_add_right (pos_iff_one_le.mp pw.pos) _
     _ = w * 2 := (mul_two _).symm
     _ ≤ _ := times_le width two
   calc
-    certBits w ≤ (L ^ 2 * L * L) * (L ^ 2) ^ 3 :=
-      times_le (times_le le base) (pow_le_pow_left₀ (Arithmetic.zero_le _) width 3)
-    _ = L ^ 10 := by rw [← pow_succ, ← pow_succ, ← pow_mul, ← pow_add]
-    _ ≤ H := by
+    certBits w ≤ (t ^ 2 * t * t) * (t ^ 2) ^ 3 :=
+      times_le (times_le hle base) (pow_le_pow_left₀ (Arithmetic.zero_le _) width 3)
+    _ = t ^ 10 := by rw [← pow_succ, ← pow_succ, ← pow_mul, ← pow_add]
+    _ ≤ b := by
       apply (mul_le_mul_iff_right₀ (zero_lt_two : (0 : V) < 2)).mp
       apply le_trans (Arithmetic.mul_le_mul_right two)
       rwa [mul_comm, ← pow_succ]
@@ -990,7 +990,7 @@ end FieldSizes
 
 section Horner
 
-variable {p w K N n x z a b : V}
+variable {p w K t n x z a b : V}
 
 namespace WordField
 
@@ -1013,16 +1013,16 @@ instance evaluates_defined (w K : V) : 𝚺ᴿ₀.DefinableRel₄ (F.Evaluates w
   unfold Evaluates
   definability
 
-lemma horner_exists (hp : Exponential w p) (hK : Exponential (w * N) K)
-    (hn : n ≤ N) (hx : x < p) (a : V) : ∃ z < K * p, F.Horner w n a x z := by
+lemma horner_exists (hp : Exponential w p) (hK : Exponential (w * t) K)
+    (hn : n ≤ t) (hx : x < p) (a : V) : ∃ z < K * p, F.Horner w n a x z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i y u ↦ u = fieldAdd p (slot w p a i) (F.mul x y)
   have dr : 𝚺ᴿ₀.DefinableRel₃ R := by unfold R; definability
   have r : Transition R p := fun i y hy ↦ ⟨_, ⟨F.closed.add_lt _ (slot_lt hp a i)
     _ (F.closed.mul_lt _ hx _ hy), rfl⟩, fun _ e ↦ e.2⟩
-  obtain ⟨v, le, hv⟩ := place_exists hK hn
-  obtain ⟨z, lz, hz⟩ := block_run_exists r hp hK 0 hp.range_pos hn v le hv
-  use z, lz.trans_le (Arithmetic.mul_le_mul_right le)
+  obtain ⟨v, hle, hv⟩ := place_exists hK hn
+  obtain ⟨z, lz, hz⟩ := block_run_exists r hp hK 0 hp.range_pos hn v hle hv
+  use z, lz.trans_le (Arithmetic.mul_le_mul_right hle)
   constructor
   · simpa using (slot_eq (k := w) (i := 0) (u := 1) (by simp) p z).trans (by simpa using hz.1)
   · intro i hi
@@ -1042,8 +1042,8 @@ lemma horner_unique {z' : V} (hz : F.Horner w n a x z) (hz' : F.Horner w n a x z
     have lt := succ_le_iff_lt.mp hi
     rw [hz.2 i lt, hz'.2 i lt, ih lt.le]
 
-lemma evaluate_unique (hp : Exponential w p) (hK : Exponential (w * N) K)
-    (hn : n ≤ N) (hx : x < p) (a : V) : ∃! y, y < p ∧ F.Evaluates w K n a x y := by
+lemma evaluate_unique (hp : Exponential w p) (hK : Exponential (w * t) K)
+    (hn : n ≤ t) (hx : x < p) (a : V) : ∃! y, y < p ∧ F.Evaluates w K n a x y := by
   obtain ⟨z, lz, hz⟩ := F.horner_exists hp hK hn hx a
   use slot w p z n, ⟨slot_lt hp z n, z, lz, hz, rfl⟩
   rintro _ ⟨_, z', _, hz', rfl⟩
@@ -1063,13 +1063,13 @@ end Horner
 
 section Synthetic
 
-variable {p w K N n x t u v r a q : V}
+variable {p w K s n x t u v r a q : V}
 
 def QuotientSlots (w p n v q : V) : Prop :=
   ∀ i < n, slot w p q i = slot w p v (i + 1)
 
-lemma quotient_pack (hp : Exponential w p) (hK : Exponential (w * N) K)
-    (hn : n ≤ N) (v : V) : ∃ q < K, QuotientSlots w p n v q := by
+lemma quotient_pack (hp : Exponential w p) (hK : Exponential (w * s) K)
+    (hn : n ≤ s) (v : V) : ∃ q < K, QuotientSlots w p n v q := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun i y ↦ y = slot w p v (i + 1)
   have d : 𝚺ᴿ₀.DefinableRel R := by unfold R; definability
@@ -1112,7 +1112,7 @@ end Synthetic
 
 section CommonReduction
 
-variable {p w K N n x t v v' a b q q' : V}
+variable {p w K j n x t v v' a b q q' : V}
 
 def Different (w p n a b : V) : Prop := ∃ i < n, slot w p a i ≠ slot w p b i
 
@@ -1147,8 +1147,8 @@ lemma quotient_different (hp : Exponential w p) (ht : t < p)
   rw [F.algebra.add_comm (W a), F.algebra.add_comm (W b)] at e
   exact ne (congrArg Subtype.val (F.algebra.add_left_cancel e))
 
-lemma quotient_common (hp : Exponential w p) (hK : Exponential (w * N) K)
-    (hn : n ≤ N) (hx : x < p) (ht : t < p) (ne : x ≠ t)
+lemma quotient_common (hp : Exponential w p) (hK : Exponential (w * j) K)
+    (hn : n ≤ j) (hx : x < p) (ht : t < p) (ne : x ≠ t)
     (hv : F.Horner w (n + 1) a t v) (hv' : F.Horner w (n + 1) b t v')
     (same : slot w p v (n + 1) = slot w p v' (n + 1))
     (hq : QuotientSlots w p n v q) (hq' : QuotientSlots w p n v' q')
@@ -1164,8 +1164,8 @@ lemma quotient_common (hp : Exponential w p) (hK : Exponential (w * N) K)
     (fun h ↦ ne (congrArg Subtype.val h)) (Subtype.ext e)
   exact ⟨_, slot_lt hp r n, ⟨r, lr, hr, rfl⟩, s, ls, hs, congrArg Subtype.val eq.symm⟩
 
-lemma common_reduction (hp : Exponential w p) (hK : Exponential (w * N) K)
-    (hn : n ≤ N) (ht : t < p) (diff : Different w p (n + 1) a b)
+lemma common_reduction (hp : Exponential w p) (hK : Exponential (w * j) K)
+    (hn : n ≤ j) (ht : t < p) (diff : Different w p (n + 1) a b)
     (hit : F.Common w K (n + 1) a b t) :
     ∃ q < K, ∃ q' < K, Different w p n q q' ∧
       ∀ x < p, F.Common w K (n + 1) a b x → x ≠ t → F.Common w K n q q' x := by
@@ -1182,15 +1182,15 @@ end CommonReduction
 
 section RootCover
 
-variable {p w K N n x i : V}
+variable {p w K s n x i : V}
 
-lemma slot_replace (hp : Exponential w p) (hK : Exponential (w * N) K)
-    (hi : i < N) (hx : x < p) (z : V) :
+lemma slot_replace (hp : Exponential w p) (hK : Exponential (w * s) K)
+    (hi : i < s) (hx : x < p) (z : V) :
     ∃ c < K, slot w p c i = x ∧ ∀ j < i, slot w p c j = slot w p z j := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let R := fun j y ↦ (j = i ∧ y = x) ∨ (j ≠ i ∧ y = slot w p z j)
   have d : 𝚺ᴿ₀.DefinableRel R := by unfold R; definability
-  have total (j : V) (_ : j < N) : ∃ y < p, R j y := by
+  have total (j : V) (_ : j < s) : ∃ y < p, R j y := by
     by_cases h : j = i
     · exact ⟨x, hx, Or.inl ⟨h, rfl⟩⟩
     · exact ⟨_, slot_lt hp z j, Or.inr ⟨h, rfl⟩⟩
@@ -1203,8 +1203,8 @@ namespace WordField
 
 variable (F : WordField p)
 
-lemma root_cover (hp : Exponential w p) (hK : Exponential (w * N) K) :
-    n + 1 ≤ N → ∀ a < K, ∀ b < K, Different w p (n + 1) a b →
+lemma root_cover (hp : Exponential w p) (hK : Exponential (w * s) K) :
+    n + 1 ≤ s → ∀ a < K, ∀ b < K, Different w p (n + 1) a b →
       ∃ c < K, ∀ x < p, F.Common w K (n + 1) a b x → ∃ j < n, slot w p c j = x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   induction n using Relativized.succ_induction

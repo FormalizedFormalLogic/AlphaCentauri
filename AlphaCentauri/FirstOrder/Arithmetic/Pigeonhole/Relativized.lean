@@ -437,13 +437,7 @@ instance : 𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ := by
   suffices ∀ b : V, 0 < b → Relativized.Total (b+b) b → Relativized.Collision (b+b) b by
     obtain ⟨x, hx, z, hz, y, hy, h, h', ne⟩ := this a (zero_lt_one.trans ha)
       fun x hx ↦ total x (hx.trans_le le)
-    use x
-    constructor
-    · exact hx.trans_le le
-    use z
-    constructor
-    · exact hz.trans_le le
-    use y
+    use x, hx.trans_le le, z, hz.trans_le le, y
     exact ⟨hy, ne, h, h'⟩
   simpa [models_iff, Relativized.doubling, Relativized.Total, Relativized.Collision,
     Semiformula.eval_substs] using Relativized.interpret Relativized.doubling_provable dR

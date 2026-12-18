@@ -93,9 +93,10 @@ caught locally. Install [lefthook](https://lefthook.dev), then `just hooks` once
 
 ### Build caches
 
-Nothing is elaborated twice if a cache can supply it. Mathlib comes from its own cache
-(`lake exe cache get`); Foundation and this library come from the Lake build cache the
-organization shares, an R2 bucket read anonymously through
+Nothing is elaborated twice if a cache can supply it. Mathlib comes from its own Lake cache
+(`lake exe cache get --lake-cache`, served from `https://lakecache.mathlib.org`, which holds the
+builds of Mathlib's `master` commits); Foundation and this library come from the Lake build cache
+the organization shares, an R2 bucket read anonymously through
 `https://cache.formalizedformallogic.org` and described by [`lake-cache.toml`](../lake-cache.toml),
 which is the same file in every repository that uses it. `just cache` fetches all three, and
 `just build` runs it first, so a fresh clone compiles nothing it did not write.

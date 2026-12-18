@@ -13,7 +13,7 @@ runs:
 
     - name: Get Mathlib cache
       shell: bash
-      run: lake exe cache get
+      run: lake exe cache get --lake-cache
 
     - name: Restore remote cache (Foundation)
       shell: bash

@@ -2,7 +2,7 @@ default:
     @just --list
 
 cache:
-    lake exe cache get
+    lake exe cache get --lake-cache
     LAKE_CONFIG=lake-cache.toml lake cache get --service ffl --max-revs=100 \
       --repo FormalizedFormalLogic/Foundation --package Foundation \
       || echo "Foundation's cache is incomplete; the build will compile the rest from source"

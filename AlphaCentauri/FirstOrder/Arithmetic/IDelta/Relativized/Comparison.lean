@@ -50,7 +50,7 @@ lemma clear_defined (hn : Exponential n N) : Graph₂ (clearLow hn) := by
     d.of_iff (fun _ ↦ Classical.choose!_eq_iff_right _)⟩
 
 lemma clear_force (hn : Exponential n N) {b : Prop} (h : Force n j y z b) :
-    Force n j (clearLow hn (j+1) y) (clearLow hn j z) b := by
+    Force n j (clearLow hn (j + 1) y) (clearLow hn j z) b := by
   intro i hi
   rw [(clear_spec hn _ _).2 i hi,(clear_spec hn _ _).2 i hi,h i hi]
   rcases lt_trichotomy i j with l | rfl | l
@@ -90,23 +90,23 @@ variable {n N k K j i t y z D W X : V} {A : V → V → Prop} {r : V → V → V
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_digit (hn : Exponential n N) (hy : y < N) (hi : i < n) (t : V) :
-    digit i (y+N*t) = digit i y := by
+    digit i (y + N * t) = digit i y := by
   rw [← digit_mod_field hn hi,low_pack hy]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma high_digit (hn : Exponential n N) (hk : Exponential k K) (hy : y < N)
-    (lo : n ≤ i) (hi : i < n + k) (t : V) : digit i (y+N*t) = digit (i-n) t := by
-  have eq : n+(i-n) = i := by rw [add_comm,sub_add_self_of_le lo]
-  have lt : i-n < k := (add_lt_add_iff_left n).mp (by rwa [eq])
+    (lo : n ≤ i) (hi : i < n + k) (t : V) : digit i (y + N * t) = digit (i - n) t := by
+  have eq : n + (i - n) = i := by rw [add_comm,sub_add_self_of_le lo]
+  have lt : i - n < k := (add_lt_add_iff_left n).mp (by rwa [eq])
   obtain ⟨u,⟨_,hu⟩,_⟩ := power_initial_segment hk lt.le
-  have h : digit (i-n) ((y+N*t)/N) = digit (n+(i-n)) (y+N*t) := by
+  have h : digit (i - n) ((y + N * t) / N) = digit (n + (i - n)) (y + N * t) := by
     rw [digit_eq hu,digit_eq (hn.add_mul hu),Arithmetic.div_mul]
   rwa [high_pack hy,eq,eq_comm] at h
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pack_force (hn : Exponential n N) (hk : Exponential k K) (hj : j < n)
     (hy : y < N) (hz : z < N) {b : Prop} (e : Force n j y z b) (t : V) :
-    Force (n+k) j (y+N*t) (z+N*t) b := by
+    Force (n + k) j (y + N * t) (z + N * t) b := by
   intro i hi
   rcases lt_or_ge i n with h | h
   · rw [low_digit hn hy h,low_digit hn hz h]
@@ -118,7 +118,7 @@ lemma pack_force (hn : Exponential n N) (hk : Exponential k K) (hj : j < n)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pack_suffix (hn : Exponential n N) (hk : Exponential k K)
     (hy : y < N) (hz : z < N) (e : SameSuffix n j y z) (t : V) :
-    SameSuffix (n+k) j (y+N*t) (z+N*t) := by
+    SameSuffix (n + k) j (y + N * t) (z + N * t) := by
   intro i hi ge
   rcases lt_or_ge i n with h | h
   · rw [low_digit hn hy h,low_digit hn hz h]
@@ -132,17 +132,17 @@ omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma slice_tree (hn : Exponential n N) (hk : Exponential k K)
     (h : Estimates (fun z ↦ A (z / N) (z % N)) (n + k) (N * K) D W r)
     (suffix : SuffixOnly (n + k) (N * K) r) :
-    FamilyTree A n N K D W (fun t j y ↦ r j (y+N*t)) := by
+    FamilyTree A n N K D W (fun t j y ↦ r j (y + N * t)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
   have := h.formula
   refine ⟨by definability,?_⟩
   intro t ht
-  have dt : Graph₂ (fun j y ↦ r j (y+N*t)) := by definability
+  have dt : Graph₂ (fun j y ↦ r j (y + N * t)) := by definability
   refine ⟨⟨dt.bound,dt.graph,?_,?_,?_⟩,?_⟩
   · exact fun j hj _ hy ↦ h.range j (hj.trans le_self_add) _ (pack_lt hy ht)
   · intro y hy
-    change r 0 (y+N*t) = _
+    change r 0 (y + N * t) = _
     rw [h.leaves _ (pack_lt hy ht),high_pack hy,low_pack hy]
   · intro j hj y hy l hl u hu el eu
     exact h.step j (hj.trans_le le_self_add) _ (pack_lt hy ht) _ (pack_lt hl ht) _
@@ -162,13 +162,13 @@ structure MeanTree (n N E : V) (f : V → V) (r : V → V → V) : Prop where
   graph : Graph₂ r
   leaf : ∀ y < N, r 0 y = f y
   upper : ∀ j < n, ∀ y < N, ∀ l < N, ∀ h < N, Force n j y l False → Force n j y h True →
-    2*r (j+1) y ≤ r j l + r j h + 2*E
+    2 * r (j + 1) y ≤ r j l + r j h + 2 * E
   lower : ∀ j < n, ∀ y < N, ∀ l < N, ∀ h < N, Force n j y l False → Force n j y h True →
-    r j l + r j h ≤ 2*r (j+1) y + 2*E
+    r j l + r j h ≤ 2 * r (j + 1) y + 2 * E
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Estimates.mean_tree (h : Estimates A n N D W r) :
-    MeanTree n N D (fun y ↦ W*D*truthBit (A y)) (fun j y ↦ W*r j y) := by
+    MeanTree n N D (fun y ↦ W * D * truthBit (A y)) (fun j y ↦ W * r j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
   have := h.formula
@@ -187,19 +187,19 @@ lemma constant_tree (n N a : V) : MeanTree n N 0 (fun _ ↦ a) (fun _ _ ↦ a) :
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanTree.scale (h : MeanTree n N E f r) (a : V) :
-    MeanTree n N (a*E) (fun y ↦ a*f y) (fun j y ↦ a*r j y) := by
+    MeanTree n N (a * E) (fun y ↦ a * f y) (fun j y ↦ a * r j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.bound
   have := h.graph.graph
-  refine ⟨by definability,fun y hy ↦ congrArg (a*·) (h.leaf y hy),?_,?_⟩
+  refine ⟨by definability,fun y hy ↦ congrArg (a * ·) (h.leaf y hy),?_,?_⟩
   · intro j hj y hy l hl u hu lo hi
     simpa only [mul_add,mul_left_comm a 2] using
       (Arithmetic.mul_le_mul_left (h.upper j hj y hy l hl u hu lo hi) :
-        a*(2*r (j+1) y) ≤ a*(r j l+r j u+2*E))
+        a * (2 * r (j + 1) y) ≤ a * (r j l + r j u + 2 * E))
   · intro j hj y hy l hl u hu lo hi
     simpa only [mul_add,mul_left_comm a 2] using
       (Arithmetic.mul_le_mul_left (h.lower j hj y hy l hl u hu lo hi) :
-        a*(r j l+r j u) ≤ a*(2*r (j+1) y+2*E))
+        a * (r j l + r j u) ≤ a * (2 * r (j + 1) y + 2 * E))
 
 
 
@@ -208,18 +208,19 @@ omit [Oracle V] in
 lemma propagate_pair {l u v w : V} (left : 2 * y ≤ l + u + 2 * E)
     (right : v + w ≤ 2 * z + 2 * F) (lo : l ≤ v + (a + j * (E + F)))
     (hi : u ≤ w + (a + j * (E + F))) :
-    y ≤ z+(a+(j+1)*(E+F)) := by
+    y ≤ z + (a + (j + 1) * (E + F)) := by
   apply (mul_le_mul_iff_right₀ zero_lt_two).mp
   calc
     _ ≤ _ := left
-    _ ≤ (v+(a+j*(E+F)))+(w+(a+j*(E+F)))+2*E := add_le_add_left (add_le_add lo hi) _
-    _ = (v+w)+(2*(a+j*(E+F))+2*E) := by grind
-    _ ≤ (2*z+2*F)+(2*(a+j*(E+F))+2*E) := add_le_add_left right _
+    _ ≤ (v + (a + j * (E + F))) + (w + (a + j * (E + F))) + 2 * E :=
+        add_le_add_left (add_le_add lo hi) _
+    _ = (v + w) + (2 * (a + j * (E + F)) + 2 * E) := by grind
+    _ ≤ (2 * z + 2 * F) + (2 * (a + j * (E + F)) + 2 * E) := add_le_add_left right _
     _ = _ := by grind
 
 lemma MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hn : Exponential n N) (base : ∀ y < N, f y ≤ g y + a) (hj : j ≤ n) :
-    ∀ y < N, r j y ≤ s j y + (a+j*(E+F)) := by
+    ∀ y < N, r j y ≤ s j y + (a + j * (E + F)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.bound
   have := h.graph.graph
@@ -241,8 +242,8 @@ lemma MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
 lemma Estimates.monotone {B : V → Prop} (h : Estimates A n N D W r)
     (k : Estimates B n N D W s) (hn : Exponential n N)
     (incl : ∀ y < N, A y → B y) (hj : j ≤ n) (hy : y < N) :
-    W*r j y ≤ W*s j y + j*(D+D) := by
-  have base (i : V) (hi : i < N) : W*D*truthBit (A i) ≤ W*D*truthBit (B i)+0 := by
+    W * r j y ≤ W * s j y + j * (D + D) := by
+  have base (i : V) (hi : i < N) : W * D * truthBit (A i) ≤ W * D * truthBit (B i) + 0 := by
     by_cases e : A i
     · simp [truthBit,e,incl i hi e]
     · simp [truthBit,e]
@@ -278,12 +279,12 @@ lemma Brief.mean_sum (l : Brief k) (du : Graph₃ u)
   · intro y hy
     exact ((sum 0 y).congr (g := fun t ↦ v t y) (fun t ht ↦ (h t ht).leaf y hy)).total_eq.symm
   · intro j hj y hy a ha b hb lo hi
-    exact ((sum (j+1) y).scale 2).mono
+    exact ((sum (j + 1) y).scale 2).mono
       (((sum j a).add (sum j b)).add ((l.tot de).scale 2))
       (fun t ht ↦ (h t ht).upper j hj y hy a ha b hb lo hi)
   · intro j hj y hy a ha b hb lo hi
     exact ((sum j a).add (sum j b)).mono
-      (((sum (j+1) y).scale 2).add ((l.tot de).scale 2))
+      (((sum (j + 1) y).scale 2).add ((l.tot de).scale 2))
       (fun t ht ↦ (h t ht).lower j hj y hy a ha b hb lo hi)
 
 end MeanTree
@@ -300,9 +301,9 @@ lemma local_bounds (X : V) (C d : ℕ) : LocalBounds X C d :=
 lemma additive_counting (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n ≤ (C : V) * log X) :
-    ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
-      D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
-      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r :=
+    ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
+      D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
+      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X) ^ d) r :=
   exists_estimates_of_localBounds C d hc large length (local_bounds _ _ _) (local_bounds _ _ _)
 
 end AdditiveCounting
@@ -314,10 +315,10 @@ variable {n N k K j i t y z D W X : V} {A : V → V → Prop} {r : V → V → V
 lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n ≤ (C : V) * log X) :
-    ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧
-      D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
+    ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧
+      D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
       ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A →
-        ∃ r, Estimates A n N D ((log X)^d) r ∧ SuffixOnly n N r := by
+        ∃ r, Estimates A n N D ((log X) ^ d) r ∧ SuffixOnly n N r := by
   obtain ⟨N,D,hn,le,pos,cap,mk⟩ := additive_counting C d hc large length
   use N,D,hn,le,pos,cap
   intro A dA
@@ -326,17 +327,17 @@ lemma suffix_counting (C d : ℕ) (hc : 1 ≤ C)
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma packed_predicate (dA : 𝚺ᴿ₀.DefinableRel A) (N : V) :
-    𝚺ᴿ₀.DefinablePred (fun z ↦ A (z/N) (z%N)) := by
+    𝚺ᴿ₀.DefinablePred (fun z ↦ A (z / N) (z % N)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   definability
 
 lemma uniform_counting (C d : ℕ) (hc : 1 ≤ C)
     (large : (curveThreshold C d : V) ≤ log X)
     (length : n + k ≤ (C : V) * log X) :
-    ∃ N K D, Exponential n N ∧ Exponential k K ∧ N*K ≤ X^C ∧ 0 < D ∧
-      D ≤ (log X)^(d+10+2*firstScale (decoderWidth (d+10))) ∧
+    ∃ N K D, Exponential n N ∧ Exponential k K ∧ N * K ≤ X ^ C ∧ 0 < D ∧
+      D ≤ (log X) ^ (d + 10 + 2 * firstScale (decoderWidth (d + 10))) ∧
       ∀ A : V → V → Prop, 𝚺ᴿ₀.DefinableRel A →
-        ∃ u, FamilyTree A n N K D ((log X)^d) u := by
+        ∃ u, FamilyTree A n N K D ((log X) ^ d) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨M,D,hm,le,pos,cap,mk⟩ := suffix_counting C d hc large length
   obtain ⟨N,⟨_,hn⟩,_⟩ := power_initial_segment hm le_self_add
@@ -345,7 +346,7 @@ lemma uniform_counting (C d : ℕ) (hc : 1 ≤ C)
   subst M
   use N,K,D,hn,hk,le,pos,cap
   intro A dA
-  obtain ⟨r,h,e⟩ := mk (fun z ↦ A (z/N) (z%N)) (packed_predicate dA N)
+  obtain ⟨r,h,e⟩ := mk (fun z ↦ A (z / N) (z % N)) (packed_predicate dA N)
   exact ⟨_,slice_tree (A := A) hn hk h e⟩
 
 end UniformCounting
@@ -362,12 +363,12 @@ lemma count_initial_segment (l : Brief k) (ha : a ≤ k) :
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : 𝚺ᴿ₀.DefinablePred (fun t ↦ t < a) := by definability
   have whole := l.choose_count (fun t ↦ t < a)
-  have length : a+(k-a) = k := by rw [add_comm,sub_add_self_of_le ha]
-  have first : CountOf a (fun t ↦ t < a) (a*1) := (sum_constant a 1).congr
+  have length : a + (k - a) = k := by rw [add_comm,sub_add_self_of_le ha]
+  have first : CountOf a (fun t ↦ t < a) (a * 1) := (sum_constant a 1).congr
     (fun t ht ↦ by simp [truthBit,ht])
-  have last : CountOf (k-a) (fun t ↦ a+t < a) 0 :=
-    (sum_zero _).congr (fun t _ ↦ by simp [truthBit,not_lt.mpr (le_self_add : a ≤ a+t)])
-  have shifted : CountOf (a+(k-a)) (fun t ↦ t < a) (tally k (fun t ↦ t < a)) := by
+  have last : CountOf (k - a) (fun t ↦ a + t < a) 0 :=
+    (sum_zero _).congr (fun t _ ↦ by simp [truthBit,not_lt.mpr (le_self_add : a ≤ a + t)])
+  have shifted : CountOf (a + (k - a)) (fun t ↦ t < a) (tally k (fun t ↦ t < a)) := by
     rw [length]; exact whole
   have e := sum_append shifted first last
   rw [mul_one,add_zero] at e
@@ -447,13 +448,13 @@ lemma MeanTree.translate (h : MeanTree n N E f r) (hn : Exponential n N) (a : V)
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanTree.add (h : MeanTree n N E f r) (k : MeanTree n N F g s) :
-    MeanTree n N (E+F) (fun y ↦ f y+g y) (fun j y ↦ r j y+s j y) := by
+    MeanTree n N (E + F) (fun y ↦ f y + g y) (fun j y ↦ r j y + s j y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.bound
   have := h.graph.graph
   have := k.graph.bound
   have := k.graph.graph
-  refine ⟨by definability,fun y hy ↦ congrArg₂ (·+·) (h.leaf y hy) (k.leaf y hy),?_,?_⟩
+  refine ⟨by definability,fun y hy ↦ congrArg₂ (· + ·) (h.leaf y hy) (k.leaf y hy),?_,?_⟩
   · intro j hj y hy l hl u hu lo hi
     rw [mul_add,mul_add 2 E]
     exact (add_le_add (h.upper j hj y hy l hl u hu lo hi)
@@ -472,15 +473,15 @@ lemma SuffixOnly.root (hr : SuffixOnly n N r) (hy : y < N) (hz : z < N) : r n y 
   hr n le_rfl _ hy _ hz (fun _ hi he ↦ (hi.not_ge he).elim)
 
 def PairEqual (n N a : V) (f g : V → V) : Prop :=
-  ∀ y < N, f y+f (xorWord n N y a) = g y+g (xorWord n N y a)
+  ∀ y < N, f y + f (xorWord n N y a) = g y + g (xorWord n N y a)
 
 lemma MeanTree.pair_le (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s)
-    (hn : Exponential n N) (eq : PairEqual n N a f g) : r n 0 ≤ s n 0+n*(E+F) := by
+    (hn : Exponential n N) (eq : PairEqual n N a f g) : r n 0 ≤ s n 0 + n * (E + F) := by
   have cmp := (h.add (h.translate hn a)).compare (k.add (k.translate hn a)) hn
     (a := 0) (fun y hy ↦ by rw [add_zero]; exact (eq y hy).le) le_rfl 0 hn.range_pos
   have ha := (xor_bits hn hn.range_pos a).1
-  change r n 0+r n (xorWord n N 0 a) ≤ s n 0+s n (xorWord n N 0 a) + _ at cmp
+  change r n 0 + r n (xorWord n N 0 a) ≤ s n 0 + s n (xorWord n N 0 a) + _ at cmp
   rw [hr.root ha hn.range_pos,hs.root ha hn.range_pos,zero_add] at cmp
   apply (mul_le_mul_iff_right₀ zero_lt_two).mp
   rw [two_mul]
@@ -488,7 +489,7 @@ lemma MeanTree.pair_le (h : MeanTree n N E f r) (k : MeanTree n N F g s)
 
 lemma MeanTree.pair_compare (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s)
-    (hn : Exponential n N) (eq : PairEqual n N a f g) : ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
+    (hn : Exponential n N) (eq : PairEqual n N a f g) : ¬ Apart (n * (E + F)) (r n 0) (s n 0) := by
   have x := h.pair_le k hr hs hn eq
   have y := k.pair_le h hs hr hn (a := a) (fun i hi ↦ (eq i hi).symm)
   rw [add_comm F E] at y
@@ -538,12 +539,12 @@ variable {i u v : V} {T : V → V}
 
 
 lemma apart_chain {u : V → V} (du : Graph₁ u)
-    (step : ∀ i < k, ¬ Apart E (u i) (u (i+1))) :
-    ¬ Apart (k*E) (u 0) (u k) := by
+    (step : ∀ i < k, ¬ Apart E (u i) (u (i + 1))) :
+    ¬ Apart (k * E) (u 0) (u k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := du.bound
   have := du.graph
-  suffices ∀ j ≤ k, u 0 ≤ u j + j*E ∧ u j ≤ u 0 + j*E by
+  suffices ∀ j ≤ k, u 0 ≤ u j + j * E ∧ u j ≤ u 0 + j * E by
     exact fun e ↦ e.elim (this k le_rfl).1.not_gt (this k le_rfl).2.not_gt
   intro j
   induction j using Relativized.succ_induction
@@ -563,7 +564,7 @@ lemma pair_chain (hn : Exponential n N) {u : V → V → V → V} {v : V → V �
     (du : Graph₃ u)
     (trees : ∀ t ≤ k, MeanTree n N E (v t) (u t) ∧ SuffixOnly n N (u t))
     (step : ∀ i < k, ∃ a, PairEqual n N a (v i) (v (i + 1))) :
-    ¬ Apart (k*(n*(E+E))) (u 0 n 0) (u k n 0) := by
+    ¬ Apart (k * (n * (E + E))) (u 0 n 0) (u k n 0) := by
   apply apart_chain (k := k) (family_column du n 0)
   intro i hi
   obtain ⟨a,e⟩ := step i hi
@@ -575,21 +576,21 @@ lemma FamilyTree.chain {P : V → V → Prop} {u : V → V → V → V}
     (h : FamilyTree P n N K D W u) (hn : Exponential n N) (hk : k < K)
     (step : ∀ i < k, ∃ a, PairEqual n N a (fun y ↦ (truthBit (P i y) : V))
       (fun y ↦ truthBit (P (i + 1) y))) :
-    ¬ Apart (k*(n*(D+D))) (W*u 0 n 0) (W*u k n 0) := by
+    ¬ Apart (k * (n * (D + D))) (W * u 0 n 0) (W * u k n 0) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.1.bound
   have := h.1.graph
-  have du : Graph₃ (fun t j y ↦ W*u t j y) := by definability
-  apply pair_chain hn (v := fun t y ↦ W*D*truthBit (P t y)) du
+  have du : Graph₃ (fun t j y ↦ W * u t j y) := by definability
+  apply pair_chain hn (v := fun t y ↦ W * D * truthBit (P t y)) du
   · intro t ht
     obtain ⟨s,e⟩ := h.2 t (ht.trans_lt hk)
     use s.mean_tree
-    exact fun j hj _ hy _ hz eq ↦ congrArg (W*·) (e j hj _ hy _ hz eq)
+    exact fun j hj _ hy _ hz eq ↦ congrArg (W * ·) (e j hj _ hy _ hz eq)
   · intro i hi
     obtain ⟨a,e⟩ := step i hi
     use a
     intro y hy
-    exact (mul_add _ _ _).symm.trans ((congrArg (W*D*·) (e y hy)).trans (mul_add _ _ _))
+    exact (mul_add _ _ _).symm.trans ((congrArg (W * D * ·) (e y hy)).trans (mul_add _ _ _))
 
 
 
@@ -645,7 +646,7 @@ lemma one_flip (hn : Exponential n N) (hj : j < n) :
 
 lemma change_step (hn : Exponential n N) (stable : StableControls n N M)
     (run : ∀ j y, ChangePrefix n N M j y (T j y)) (hj : j < n) :
-    ∃ a < N, ∃ U : V → V, PairAction n N a U ∧ ∀ y < N, T (j+1) y = T j (U y) := by
+    ∃ a < N, ∃ U : V → V, PairAction n N a U ∧ ∀ y < N, T (j + 1) y = T j (U y) := by
   obtain ⟨a,ha,flip⟩ := one_flip hn hj
   have preserve (y : V) (hy : y < N) :=
     stable j hj y hy _ (xor_bits hn hy a).1 (flip y hy).1
@@ -673,7 +674,7 @@ lemma controlled_mean (hn : Exponential n N) (stable : StableControls n N M)
     (run : ∀ j y, ChangePrefix n N M j y (T j y))
     {u : V → V → V → V} (du : Graph₃ u)
     (trees : ∀ t ≤ n, MeanTree n N E (fun y ↦ f (T t y)) (u t) ∧ SuffixOnly n N (u t)) :
-    ¬ Apart (n*(n*(E+E))) (u 0 n 0) (u n n 0) := by
+    ¬ Apart (n * (n * (E + E))) (u 0 n 0) (u n n 0) := by
   apply pair_chain hn (v := fun t y ↦ f (T t y)) du trees
   intro j hj
   obtain ⟨a,_,U,action,e⟩ := change_step hn stable run hj
@@ -725,18 +726,18 @@ def BlockShear (n N : V) (M : V → V → Prop) (U : V → V) : Prop :=
 
 omit [Oracle V] in
 lemma apart_join {x : V} (h : ¬ Apart a x y) (k : ¬ Apart b y z) :
-    ¬ Apart (a+b) x z := by
+    ¬ Apart (a + b) x z := by
   have l := le_of_not_gt fun e ↦ h (.inl e)
   have m := le_of_not_gt fun e ↦ k (.inl e)
   have r := le_of_not_gt fun e ↦ h (.inr e)
   have w := le_of_not_gt fun e ↦ k (.inr e)
-  have left : x ≤ z+(a+b) := l.trans ((add_le_add_left m _).trans_eq (by ac_rfl))
-  have right : z ≤ x+(a+b) := w.trans ((add_le_add_left r _).trans_eq (by ac_rfl))
+  have left : x ≤ z + (a + b) := l.trans ((add_le_add_left m _).trans_eq (by ac_rfl))
+  have right : z ≤ x + (a + b) := w.trans ((add_le_add_left r _).trans_eq (by ac_rfl))
   exact fun e ↦ e.elim left.not_gt right.not_gt
 
 lemma Estimates.equivalent {P : V → Prop} (h : Estimates A n N D W r)
     (k : Estimates P n N D W s) (hn : Exponential n N)
-    (e : ∀ y < N, A y ↔ P y) : ¬ Apart (n*(D+D)) (W*r n 0) (W*s n 0) :=
+    (e : ∀ y < N, A y ↔ P y) : ¬ Apart (n * (D + D)) (W * r n 0) (W * s n 0) :=
   fun hbad ↦ hbad.elim (h.monotone k hn (fun i hi ↦ (e i hi).mp) le_rfl hn.range_pos).not_gt
     (k.monotone h hn (fun i hi ↦ (e i hi).mpr) le_rfl hn.range_pos).not_gt
 
@@ -767,7 +768,7 @@ variable {m : V → V} {u : V → V → V → V} {v : V → V → V}
 
 lemma MeanTree.compare_exact (h : MeanTree n N E f r) (k : MeanTree n N F g s)
     (hn : Exponential n N) (e : ∀ y < N, f y = g y) :
-    ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
+    ¬ Apart (n * (E + F)) (r n 0) (s n 0) := by
   have l := h.compare k hn (a := 0) (fun i hi ↦ by rw [e i hi,add_zero]) le_rfl _ hn.range_pos
   have t := k.compare h hn (a := 0) (fun i hi ↦ by rw [e i hi,add_zero]) le_rfl _ hn.range_pos
   rw [zero_add] at l
@@ -792,7 +793,7 @@ variable {p : V → V} {T : V → V → V} {t i : V}
 
 omit [Oracle V] in
 lemma AverageTree.times (h : AverageTree N E f) (a : V) :
-    AverageTree N (a*E) (fun z ↦ a*f z) := by
+    AverageTree N (a * E) (fun z ↦ a * f z) := by
   constructor
   · intro z hz lz
     have le := Arithmetic.mul_le_mul_left (a := a) (h.1 z hz lz)
@@ -803,22 +804,22 @@ lemma AverageTree.times (h : AverageTree N E f) (a : V) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma AverageTree.gap (h : AverageTree N E f) (k : AverageTree N F g) :
-    GapTree N (E+F) f g := by
+    GapTree N (E + F) f g := by
   have t := h.1.add k.2
   simpa only [add_zero,zero_add] using t
 
 lemma AverageTree.bound (hn : Exponential n N)
     (df : Graph₁ f) (dg : Graph₁ g)
     (h : AverageTree N E f) (k : AverageTree N F g)
-    (eq : ∀ i < N, f (N + i) = g (N + i)) : ¬ Apart (n*(E+F)) (f 1) (g 1) := by
+    (eq : ∀ i < N, f (N + i) = g (N + i)) : ¬ Apart (n * (E + F)) (f 1) (g 1) := by
   have := df.bound
   have := df.graph
   have := dg.bound
   have := dg.graph
-  have leaf (z : V) (hz : N ≤ z) (lt : z < 2*N) : f z = g z := by
-    have e : N+(z-N) = z := by rw [add_comm,sub_add_self_of_le hz]
-    have hi : z-N < N := (add_lt_add_iff_left N).mp (by rwa [e,← two_mul])
-    simpa only [e] using eq (z-N) hi
+  have leaf (z : V) (hz : N ≤ z) (lt : z < 2 * N) : f z = g z := by
+    have e : N + (z - N) = z := by rw [add_comm,sub_add_self_of_le hz]
+    have hi : z - N < N := (add_lt_add_iff_left N).mp (by rwa [e,← two_mul])
+    simpa only [e] using eq (z - N) hi
   have left := (h.gap k).root hn (d := 0) (fun i hi l ↦ (leaf i hi l).le.trans le_self_add)
   have right := (k.gap h).root hn (d := 0) (fun i hi l ↦ (leaf i hi l).ge.trans le_self_add)
   rw [zero_add] at left
@@ -830,7 +831,7 @@ lemma AverageTree.bound (hn : Exponential n N)
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma tree_scale_def (df : Graph₁ f) (a : V) :
-    Graph₁ (fun i ↦ a*f i) := by
+    Graph₁ (fun i ↦ a * f i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.bound
   have := df.graph
@@ -838,7 +839,7 @@ lemma tree_scale_def (df : Graph₁ f) (a : V) :
 
 lemma Estimates.exact_count (h : Estimates A n N D W r) (hr : SuffixOnly n N r)
     (hn : Exponential n N) (cnt : CountOf N A b) :
-    ¬ Apart (n*(N*D)) (N*(W*r n 0)) ((W*D)*b) := by
+    ¬ Apart (n * (N * D)) (N * (W * r n 0)) ((W * D) * b) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨R,run,rfl⟩ := cnt
   have := run.bounded
@@ -849,11 +850,11 @@ lemma Estimates.exact_count (h : Estimates A n N D W r) (hr : SuffixOnly n N r)
   have dr : Graph₁ (asTree hn W r) := by unfold asTree; definability
   have ex : AverageTree N 0 (node N R) := by
     constructor <;> intro z hz lz <;> simp [node_step hn.range_pow2 run hz lz]
-  have e := AverageTree.bound hn (tree_scale_def dr N) (tree_scale_def dn (W*D))
-    ((h.tree hn).tree.times N) (times_exact ex (W*D)) (fun i hi ↦ by
+  have e := AverageTree.bound hn (tree_scale_def dr N) (tree_scale_def dn (W * D))
+    ((h.tree hn).tree.times N) (times_exact ex (W * D)) (fun i hi ↦ by
       rw [(h.tree hn).leaf _ hi,node_leaf hn.range_pow2 run hi]
       ac_rfl)
-  have root : asTree hn W r 1 = W*r n 0 := by
+  have root : asTree hn W r 1 = W * r n 0 := by
     rw [asTree,log_one,sub_zero,hr.root (padded_spec hn 1).1 hn.range_pos]
   rwa [add_zero,root,node_root run] at e
 
@@ -882,12 +883,12 @@ lemma full_initial_count (ha : a ≤ N) : CountOf N (fun i ↦ i < a) a := by
 
 lemma initial_density (hn : Exponential n N) (ha : a ≤ N)
     (h : Estimates (fun i ↦ i < a) n N D W r) (hr : SuffixOnly n N r) :
-    ¬ Apart (n*(N*D)) (N*(W*r n 0)) ((W*D)*a) :=
+    ¬ Apart (n * (N * D)) (N * (W * r n 0)) ((W * D) * a) :=
   h.exact_count hr hn (full_initial_count ha)
 
 lemma subsingleton_density (hn : Exponential n N) (h : Estimates A n N D W r)
     (hr : SuffixOnly n N r) (thin : ∀ i < N, ∀ j < N, A i → A j → i = j) :
-    N*(W*r n 0) ≤ W*D+n*(N*D) := by
+    N * (W * r n 0) ≤ W * D + n * (N * D) := by
   by_cases hit : ∃ i < N, A i
   · obtain ⟨a,ha,e⟩ := hit
     have cnt : CountOf N A 1 := by
@@ -931,8 +932,8 @@ lemma axis_mask (hn : Exponential n N) (hj : j < n) :
 
 lemma odd_even_pair (hn : Exponential n N) (hj : j < n)
     (odd : OddAt n N j F₀ F₁) (even : EvenAt n N j G₀ G₁) :
-    ∃ a, PairEqual n N a (fun y ↦ F₀ y*G₀ y+F₁ y*G₁ y)
-      (fun y ↦ F₀ y*G₁ y+F₁ y*G₀ y) := by
+    ∃ a, PairEqual n N a (fun y ↦ F₀ y * G₀ y + F₁ y * G₁ y)
+      (fun y ↦ F₀ y * G₁ y + F₁ y * G₀ y) := by
   obtain ⟨a,_,flip⟩ := axis_mask hn hj
   use a
   intro y hy
@@ -948,7 +949,7 @@ lemma flip_orthogonal (hn : Exponential n N) (hj : j < n)
     (h : MeanTree n N E (fun y ↦ F₀ y * G₀ y + F₁ y * G₁ y) r)
     (k : MeanTree n N F (fun y ↦ F₀ y * G₁ y + F₁ y * G₀ y) s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s) :
-    ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
+    ¬ Apart (n * (E + F)) (r n 0) (s n 0) := by
   rcases cancel with ⟨o,e⟩ | ⟨o,e⟩
   · obtain ⟨a,t⟩ := odd_even_pair hn hj o e
     exact h.pair_compare k hr hs hn t
@@ -1016,23 +1017,23 @@ section RevealOrder
 variable {n N j k i l b c u v d e y z E F : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
-noncomputable def axis (n b i : V) := n-(b+2*i+1)
+noncomputable def axis (n b i : V) := n - (b + 2 * i + 1)
 
 omit [Oracle V] in
 lemma axis_rank (hb : b < 2) (hi : i < l) :
-    axis (2*l) b i+(b+2*i+1) = 2*l :=
+    axis (2 * l) b i + (b + 2 * i + 1) = 2 * l :=
   sub_add_self_of_le (succ_le_iff_lt.mpr (pack_lt hb hi))
 
 omit [Oracle V] in
-lemma axis_lt (hb : b < 2) (hi : i < l) : axis (2*l) b i < 2*l := by
+lemma axis_lt (hb : b < 2) (hi : i < l) : axis (2 * l) b i < 2 * l := by
   apply succ_le_iff_lt.mp
   apply le_trans _ (axis_rank hb hi).le
   exact add_le_add_right le_add_self _
 
 omit [Oracle V] in
 lemma axis_order (hb : b < 2) (hc : c < 2) (hi : i < j) (hj : j < l) :
-    axis (2*l) c j < axis (2*l) b i := by
-  have rank : b+2*i < c+2*j := (pack_lt hb hi).trans_le le_add_self
+    axis (2 * l) c j < axis (2 * l) b i := by
+  have rank : b + 2 * i < c + 2 * j := (pack_lt hb hi).trans_le le_add_self
   by_contra! h
   have bad := add_lt_add_of_le_of_lt h (add_lt_add_left rank 1)
   rw [axis_rank hb (hi.trans hj),axis_rank hc hj] at bad
@@ -1043,13 +1044,14 @@ lemma axis_inj (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
     (eq : axis (2 * l) b i = axis (2 * l) c j) : b = c ∧ i = j := by
   have left := axis_rank hb hi
   rw [eq] at left
-  have h : b+2*i = c+2*j := add_right_cancel (add_left_cancel (left.trans (axis_rank hc hj).symm))
-  exact ⟨(low_pack hb i).symm.trans ((congrArg (·%2) h).trans (low_pack hc j)),
-    (high_pack hb i).symm.trans ((congrArg (·/2) h).trans (high_pack hc j))⟩
+  have h : b + 2 * i = c + 2 * j := add_right_cancel
+      (add_left_cancel (left.trans (axis_rank hc hj).symm))
+  exact ⟨(low_pack hb i).symm.trans ((congrArg (· % 2) h).trans (low_pack hc j)),
+    (high_pack hb i).symm.trans ((congrArg (· / 2) h).trans (high_pack hc j))⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma axis_ne (hb : b < 2) (hc : c < 2) (hi : i < l) (hj : j < l)
-    (ne : b ≠ c) : axis (2*l) b i ≠ axis (2*l) c j :=
+    (ne : b ≠ c) : axis (2 * l) b i ≠ axis (2 * l) c j :=
   fun eq ↦ ne (axis_inj hb hc hi hj eq).1
 
 omit [Oracle V] in
@@ -1060,10 +1062,10 @@ lemma axis_before (hb : b < 2) (hj : j < l)
 
 
 
-def InWord (l b x : V) : Prop := ∃ i < l, x = axis (2*l) b i
+def InWord (l b x : V) : Prop := ∃ i < l, x = axis (2 * l) b i
 
 def ShiftControl (l b c d x y : V) : Prop :=
-  ∃ i < l, x = axis (2*l) b i ∧ i+d < l ∧ digit (axis (2*l) c (i+d)) y = 1
+  ∃ i < l, x = axis (2 * l) b i ∧ i + d < l ∧ digit (axis (2 * l) c (i + d)) y = 1
 
 instance shift_defined (l b c d : V) : 𝚺ᴿ₀.DefinableRel (ShiftControl l b c d) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -1072,13 +1074,13 @@ instance shift_defined (l b c d : V) : 𝚺ᴿ₀.DefinableRel (ShiftControl l b
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
-    BlockControl (2*l) N (InWord l b) (ShiftControl l b c d) := by
+    BlockControl (2 * l) N (InWord l b) (ShiftControl l b c d) := by
   constructor
   · rintro _ _ _ _ ⟨i,hi,e,_⟩
     exact ⟨i,hi,e⟩
   intro y _ z _ same x _
   have unchanged {t : V} (ht : t < l) :
-      digit (axis (2*l) c t) y = digit (axis (2*l) c t) z := by
+      digit (axis (2 * l) c t) y = digit (axis (2 * l) c t) z := by
     apply same _ (axis_lt hc ht)
     rintro ⟨i,hi,e⟩
     exact axis_ne hc hb ht hi ne.symm e
@@ -1092,8 +1094,8 @@ lemma shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_control_iff (hb : b < 2) (hi : i < l) (c d y : V) :
-    ShiftControl l b c d (axis (2*l) b i) y ↔
-      i+d < l ∧ digit (axis (2*l) c (i+d)) y = 1 := by
+    ShiftControl l b c d (axis (2 * l) b i) y ↔
+      i + d < l ∧ digit (axis (2 * l) c (i + d)) y = 1 := by
   constructor
   · rintro ⟨j,hj,e,v⟩
     rwa [← (axis_inj hb hb hi hj e).2] at v
@@ -1131,7 +1133,7 @@ lemma shift_prefix (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hy : y < N) (hz : z < N) (flip : AxisFlip (2 * l) j y z)
     (src : j ≤ axis (2 * l) b i)
     (miss : ∀ k < i, k + d < l → axis (2 * l) c (k + d) ≠ j) :
-    ∀ x < 2*l, axis (2*l) b i < x → digit x (T y) = digit x (T z) := by
+    ∀ x < 2 * l, axis (2 * l) b i < x → digit x (T y) = digit x (T z) := by
   intro x hx gt
   apply shift_preserves_bit act hc hy hz flip hx (src.trans_lt gt).ne'
   rintro k hk rfl lt
@@ -1141,11 +1143,11 @@ lemma shift_prefix (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_toggle (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hi : i < l) (top : i + d < l) (hy : y < N) :
-    digit (axis (2*l) b i) (T y) = 1 ↔
-      digit (axis (2*l) b i) y ≠ digit (axis (2*l) c (i+d)) y := by
+    digit (axis (2 * l) b i) (T y) = 1 ↔
+      digit (axis (2 * l) b i) y ≠ digit (axis (2 * l) c (i + d)) y := by
   rw [(act y hy).2 _ (axis_lt hb hi),shift_control_iff hb hi]
-  rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (axis (2*l) b i) y) with f | f <;>
-    rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (axis (2*l) c (i+d)) y) with g | g <;>
+  rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (axis (2 * l) b i) y) with f | f <;>
+    rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (axis (2 * l) c (i + d)) y) with g | g <;>
       simp [f,g,top,axis_lt hb hi]
 
 
@@ -1163,28 +1165,28 @@ lemma shift_odd (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
     (which : j = axis (2 * l) b i ∨ j = axis (2 * l) c (i + d)) :
-    OddAt (2*l) N j (fun y ↦ f (T y)) (fun y ↦ g (T y)) := by
-  have early : i < i+d := by simpa using add_lt_add_right hd i
+    OddAt (2 * l) N j (fun y ↦ f (T y)) (fun y ↦ g (T y)) := by
+  have early : i < i + d := by simpa using add_lt_add_right hd i
   have hi := early.trans top
   have diff := axis_ne hb hc hi top ne
   intro y hy z hz flip
-  have src : j ≤ axis (2*l) b i := by
+  have src : j ≤ axis (2 * l) b i := by
     rcases which with rfl | rfl
     · exact le_rfl
     · exact (axis_order hb hc early top).le
-  have miss (k : V) (hk : k < i) (lt : k+d < l) : axis (2*l) c (k+d) ≠ j := by
+  have miss (k : V) (hk : k < i) (lt : k + d < l) : axis (2 * l) c (k + d) ≠ j := by
     rcases which with rfl | rfl
     · exact axis_ne hc hb lt hi ne.symm
     · exact (axis_order hc hc (add_lt_add_left hk d) top).ne'
   apply (h _ (act y hy).1 _ (act z hz).1 (shift_prefix act hb hc hy hz flip src miss)).2
   intro eq
-  have q : digit (axis (2*l) b i) (T y) = 1 ↔ digit (axis (2*l) b i) (T z) = 1 := by rw [eq]
+  have q : digit (axis (2 * l) b i) (T y) = 1 ↔ digit (axis (2 * l) b i) (T z) = 1 := by rw [eq]
   rw [shift_toggle act hb hi top hy,shift_toggle act hb hi top hz] at q
   rcases which with rfl | rfl
   · rw [flip.1 _ (axis_lt hc top) diff.symm] at q
     exact xor_change_left (digit_le_one _ _) (digit_le_one _ _) (digit_le_one _ _) flip.2 q
-  · rw [flip.1 _ (axis_lt hb hi) diff,ne_comm (a := digit (axis (2*l) b i) z),
-      ne_comm (a := digit (axis (2*l) b i) z)] at q
+  · rw [flip.1 _ (axis_lt hb hi) diff,ne_comm (a := digit (axis (2 * l) b i) z),
+      ne_comm (a := digit (axis (2 * l) b i) z)] at q
     exact xor_change_left (digit_le_one _ _) (digit_le_one _ _) (digit_le_one _ _) flip.2 q
 
 
@@ -1196,8 +1198,8 @@ lemma shift_even (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
     (late : j < axis (2 * l) b i)
     (miss : ∀ k ≤ i, k + d < l → axis (2 * l) c (k + d) ≠ j) :
-    EvenAt (2*l) N j (fun y ↦ f (T y)) (fun y ↦ g (T y)) := by
-  have early : i < i+d := by simpa using add_lt_add_right hd i
+    EvenAt (2 * l) N j (fun y ↦ f (T y)) (fun y ↦ g (T y)) := by
+  have early : i < i + d := by simpa using add_lt_add_right hd i
   have hi := early.trans top
   intro y hy z hz flip
   have prior := shift_prefix act hb hc hy hz flip late.le (fun k hk ↦ miss k hk.le)
@@ -1211,8 +1213,8 @@ lemma shift_even_later (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
     (late : j < axis (2 * l) c (i + d)) :
-    EvenAt (2*l) N j (fun y ↦ f (T y)) (fun y ↦ g (T y)) := by
-  have early : i < i+d := by simpa using add_lt_add_right hd i
+    EvenAt (2 * l) N j (fun y ↦ f (T y)) (fun y ↦ g (T y)) := by
+  have early : i < i + d := by simpa using add_lt_add_right hd i
   apply shift_even act hb hc hd top h (late.trans (axis_order hb hc early top))
   intro k hk _
   rcases hk.eq_or_lt with rfl | lt
@@ -1224,7 +1226,7 @@ lemma shift_even_source (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
     (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (hd : 0 < d) (top : i + d < l)
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
     (later : i < j) (hj : j < l) :
-    EvenAt (2*l) N (axis (2*l) b j) (fun y ↦ f (T y)) (fun y ↦ g (T y)) :=
+    EvenAt (2 * l) N (axis (2 * l) b j) (fun y ↦ f (T y)) (fun y ↦ g (T y)) :=
   shift_even act hb hc hd top h (axis_order hb hb later hj)
     (fun _ _ lt ↦ axis_ne hc hb lt hj ne.symm)
 
@@ -1252,9 +1254,9 @@ lemma shift_cancel
     (h : RevealAt (2 * l) N (axis (2 * l) b i) f g)
     (q : RevealAt (2 * l) N (axis (2 * l) u j) f' g')
     (diff : ¬ (b=u ∧ i=j ∧ d=e)) :
-    CancelAxis (2*l) N (fun y ↦ f (T y)) (fun y ↦ g (T y))
+    CancelAxis (2 * l) N (fun y ↦ f (T y)) (fun y ↦ g (T y))
       (fun y ↦ f' (U y)) (fun y ↦ g' (U y)) := by
-  rcases lt_trichotomy (axis (2*l) c (i+d)) (axis (2*l) v (j+e)) with lt | eq | gt
+  rcases lt_trichotomy (axis (2 * l) c (i + d)) (axis (2 * l) v (j + e)) with lt | eq | gt
   · exact ⟨_,axis_lt hc ti,.inl ⟨shift_odd t hb hc bc hd ti h (.inr rfl),
       shift_even_later w hu hv he tj q lt⟩⟩
   · obtain ⟨rfl,same⟩ := axis_inj hc hv ti tj eq
@@ -1275,7 +1277,7 @@ lemma CancelAxis.orthogonal (h : CancelAxis n N f g f' g') (hn : Exponential n N
     (a : MeanTree n N E (fun y ↦ f y * f' y + g y * g' y) r)
     (w : MeanTree n N F (fun y ↦ f y * g' y + g y * f' y) s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s) :
-    ¬ Apart (n*(E+F)) (r n 0) (s n 0) := by
+    ¬ Apart (n * (E + F)) (r n 0) (s n 0) := by
   obtain ⟨_,hk,cancel⟩ := h
   exact flip_orthogonal hn hk cancel a w hr hs
 

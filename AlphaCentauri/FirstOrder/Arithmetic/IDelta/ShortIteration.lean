@@ -443,12 +443,12 @@ section Word
 variable {k Q n K i j z y u : V}
 
 def ShiftValue (z i y : V) : Prop :=
-  (∃ u ≤ z, Exponential i u ∧ y = z/u) ∨ ((¬∃ u ≤ z, Exponential i u) ∧ y = 0)
+  (∃ u ≤ z, Exponential i u ∧ y = z / u) ∨ ((¬∃ u ≤ z, Exponential i u) ∧ y = 0)
 
 lemma shift_total (z i : V) : ∃! y, ShiftValue z i y := by
   by_cases h : ∃ u ≤ z, Exponential i u
   · obtain ⟨v, l, hv⟩ := h
-    use z/v
+    use z / v
     apply And.intro (.inl ⟨v, l, hv, rfl⟩)
     rintro y (⟨u, _, hu, rfl⟩ | ⟨ne, _⟩)
     · rw [hu.uniq hv]
@@ -477,14 +477,14 @@ instance drop_bounded : Bounded₂ (dropBits : V → V → V) := by
   have h := (drop_graph (v 0) (v 1) _).mp rfl
   rcases h with ⟨_, _, _, eq⟩ | ⟨_, eq⟩ <;> simp [eq]
 
-lemma drop_eq (he : Exponential i u) (z : V) : dropBits z i = z/u := by
+lemma drop_eq (he : Exponential i u) (z : V) : dropBits z i = z / u := by
   symm
   apply (drop_graph _ _ _).mpr
   rcases le_or_gt u z with l | lt
   · exact .inl ⟨_, l, he, rfl⟩
   · exact .inr ⟨fun ⟨v, h, hv⟩ ↦ lt.not_ge (by rwa [he.uniq hv]), div_eq_zero_of_lt _ lt⟩
 
-noncomputable def slot (k Q z i : V) : V := dropBits z (k*i) % Q
+noncomputable def slot (k Q z i : V) : V := dropBits z (k * i) % Q
 
 lemma slot_defined (k Q : V) : DefinableBoundedFunction₂ (slot k Q) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -497,7 +497,7 @@ instance slot_bounded (k Q : V) : Bounded₂ (slot k Q) := (slot_defined k Q).le
 lemma slot_lt (hQ : Exponential k Q) (z i : V) : slot k Q z i < Q :=
   mod_lt _ hQ.range_pos
 
-lemma slot_eq (hu : Exponential (k * i) u) (Q z : V) : slot k Q z i = z/u % Q := by
+lemma slot_eq (hu : Exponential (k * i) u) (Q z : V) : slot k Q z i = z / u % Q := by
   rw [slot, drop_eq hu]
 
 lemma slot_ext (hQ : Exponential k Q) (hK : Exponential (k * n) K)
@@ -520,8 +520,8 @@ lemma slot_pack {F : V → V → Prop} [𝚺ᴬ₀.DefinableRel F]
 
 lemma slot_append (hQ : Exponential k Q) (hK : Exponential (k * n) K)
     (hz : z < K) (hy : y < Q) :
-    z + K*y < K*Q ∧ slot k Q (z+K*y) n = y ∧
-      ∀ i < n, slot k Q (z+K*y) i = slot k Q z i := by
+    z + K * y < K * Q ∧ slot k Q (z + K * y) n = y ∧
+      ∀ i < n, slot k Q (z + K * y) i = slot k Q z i := by
   and_intros
   · exact pack_lt hz hy
   · rw [slot_eq hK, div_add_mul_self' _ _ hK.range_pos, div_eq_zero_of_lt _ hz,

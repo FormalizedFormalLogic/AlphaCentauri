@@ -156,11 +156,11 @@ lemma succ_induction [hV : V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] {P : 
   have h : V↓[ℒₒᵣ(R)] ⊧ .univCl (succInd ψ) :=
     Theory.models (T := oracleBoundedInduction) V ⟨ψ,hp,rfl⟩
   have aux (e : ℕ → V) : ψ.Eval ![0] e →
-      (∀ x, ψ.Eval ![x] e → ψ.Eval ![x+1] e) → ∀ x, ψ.Eval ![x] e := by
+      (∀ x, ψ.Eval ![x] e → ψ.Eval ![x + 1] e) → ∀ x, ψ.Eval ![x] e := by
     revert e
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using h
-  have step : P 0 → (∀ x, P x → P (x+1)) → ∀ x, P x := by
+  have step : P 0 → (∀ x, P x → P (x + 1)) → ∀ x, P x := by
     simpa [ψ, Semiformula.eval_rewriteMap, hφ.iff] using aux φ.val.enumerateFVar
   exact step zero succ
 
@@ -169,7 +169,7 @@ lemma least_number [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* o
     (hP : 𝚺ᴿ₀.DefinablePred P) {x : V} (hx : P x) :
     ∃ y, P y ∧ ∀ z < y, ¬P z := by
   by_contra! no
-  suffices ∀ a : V, ∀ z < a, ¬P z from this (x+1) x (by simp) hx
+  suffices ∀ a : V, ∀ z < a, ¬P z from this (x + 1) x (by simp) hx
   apply succ_induction
   · have hn : 𝚺ᴿ₀.DefinablePred (fun z ↦ ¬P z) :=
       .of_zero hP.notSigma
@@ -302,17 +302,17 @@ private lemma partial_subst {R : (Fin k → V) → Prop} (dR : 𝚺ᴿ₀.Defina
     simpa using dR.retraction (fun i ↦ ι i (Nat.zero_le _))
   | succ n ih =>
     let j : Fin k := ⟨n,hn⟩
-    let shift : ∀ i : Fin k, n ≤ i.val → Fin (l+1) :=
-      fun i _ ↦ if h : n+1 ≤ i.val then (ι i h).succ else 0
+    let shift : ∀ i : Fin k, n ≤ i.val → Fin (l + 1) :=
+      fun i _ ↦ if h : n + 1 ≤ i.val then (ι i h).succ else 0
     have d := ih (Nat.le_of_succ_le hn) _ (fun i ↦ (hg i).rename Fin.succ) shift
     refine ((hg j).bind (P := fun v z ↦
-      R (fun i ↦ if h : n+1 ≤ i.val then v (ι i h) else if i = j then z else g i v)) ?_).of_iff ?_
+      R (fun i ↦ if h : n + 1 ≤ i.val then v (ι i h) else if i = j then z else g i v)) ?_).of_iff ?_
     · apply d.of_iff
       intro w
       apply iff_of_eq
       apply congrArg R
       funext i
-      by_cases h : n+1 ≤ i.val
+      by_cases h : n + 1 ≤ i.val
       · simp [shift,h,Nat.le_of_succ_le h]
       · by_cases hi : n ≤ i.val
         · have e : i = j := Fin.ext (Nat.le_antisymm (Nat.le_of_not_gt h) hi)
@@ -431,7 +431,7 @@ lemma all_lt (hf : FunctionGraph f)
     𝚺ᴿ₀.Definable (fun v ↦ ∀ z < f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∀ z < x, P v z)
   have h := Definable.ball (ℬ := ℬ[<,ℒₒᵣ(R)]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k + 1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) #0
   exact h
 
@@ -440,7 +440,7 @@ lemma all_le (hf : FunctionGraph f)
     𝚺ᴿ₀.Definable (fun v ↦ ∀ z ≤ f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∀ z ≤ x, P v z)
   have h := Definable.ball (ℬ := ℬ[<,ℒₒᵣ(R)]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k + 1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) ‘#0 + 1’
   simpa [lt_succ_iff_le] using h
 
@@ -449,7 +449,7 @@ lemma ex_lt (hf : FunctionGraph f)
     𝚺ᴿ₀.Definable (fun v ↦ ∃ z < f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∃ z < x, P v z)
   have h := Definable.bexs (ℬ := ℬ[<,ℒₒᵣ(R)]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k + 1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) #0
   exact h
 
@@ -458,7 +458,7 @@ lemma ex_le (hf : FunctionGraph f)
     𝚺ᴿ₀.Definable (fun v ↦ ∃ z ≤ f v, P v z) := by
   apply hf.bind (P := fun v x ↦ ∃ z ≤ x, P v z)
   have h := Definable.bexs (ℬ := ℬ[<,ℒₒᵣ(R)]) (R := Semiformula.Operator.LT.lt)
-    (by rfl) (P := fun (w : Fin (k+1) → V) z ↦ P (w ·.succ) z)
+    (by rfl) (P := fun (w : Fin (k + 1) → V) z ↦ P (w ·.succ) z)
     (by simpa using hp.retraction (0 :> (·.succ.succ))) ‘#0 + 1’
   simpa [lt_succ_iff_le] using h
 
@@ -564,7 +564,7 @@ lemma scheme_of_definable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
   rw [FirstOrder.models_theory_iff]
   rintro _ ⟨φ,hφ,rfl⟩
   suffices ∀ e : ℕ → V, φ.Eval ![0] e →
-      (∀ x, φ.Eval ![x] e → φ.Eval ![x+1] e) → ∀ x, φ.Eval ![x] e by
+      (∀ x, φ.Eval ![x] e → φ.Eval ![x + 1] e) → ∀ x, φ.Eval ![x] e by
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this
   intro e

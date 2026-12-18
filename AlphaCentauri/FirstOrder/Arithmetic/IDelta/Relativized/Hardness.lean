@@ -81,7 +81,7 @@ lemma seed_test_zero (hn : Exponential n N) (hy : y < N) (w M r : V) :
 
 /-- Pack the index `(j, y)` as `j * N + y`. -/
 def SeedFamily (s : V → V → V) (P A : V → Prop) (n w N M c r : V) : Prop :=
-  SeedTest s P A n w N M (c/N) (c%N) r
+  SeedTest s P A n w N M (c / N) (c % N) r
 
 instance seed_family_defined [𝚺ᴿ₀.DefinablePred A] (n w N M : V) :
     𝚺ᴿ₀.DefinableRel (SeedFamily s P A n w N M) := by
@@ -101,10 +101,10 @@ structure HybridTrees (s : V → V → V) (P A : V → Prop)
   bounded : Bounded₂ T
   formula : 𝚺ᴿ₀.DefinableFunction₂ T
   nodes : ∀ j ≤ n, ∀ y < N,
-    (∀ z, 0 < z → z < 2*S → T (j*N+y) z ≤ S) ∧
-    (∀ r < S, T (j*N+y) (S+r) = S * truthBit (SeedTest s P A n w N M j y r)) ∧
-    AverageTree S 0 (T (j*N+y)) ∧
-    CountOf S (SeedTest s P A n w N M j y) (T (j*N+y) 1)
+    (∀ z, 0 < z → z < 2 * S → T (j * N + y) z ≤ S) ∧
+    (∀ r < S, T (j * N + y) (S + r) = S * truthBit (SeedTest s P A n w N M j y r)) ∧
+    AverageTree S 0 (T (j * N + y)) ∧
+    CountOf S (SeedTest s P A n w N M j y) (T (j * N + y) 1)
 
 lemma hybrid_trees [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
     [𝚺ᴿ₀.DefinablePred P] [𝚺ᴿ₀.DefinablePred A]
@@ -112,20 +112,20 @@ lemma hybrid_trees [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
     (short : S ≤ (log X) ^ a) (M : V) :
     ∃ T : V → V → V, HybridTrees s P A n w N M S T := by
   let F := SeedFamily s P A n w N M
-  obtain ⟨T, b, d, h⟩ := seed_trees F ((n+1)*N) hs room.pos
+  obtain ⟨T, b, d, h⟩ := seed_trees F ((n + 1) * N) hs room.pos
     (cutoff_step (c := 0) room.cutoff_le) short
   use T
   use b, d
   intro j hj y hy
-  have lt : j*N+y < (n+1)*N := by
+  have lt : j * N + y < (n + 1) * N := by
     simpa only [add_comm, mul_comm] using pack_lt hy (le_iff_lt_succ.mp hj)
-  have eq (r : V) : F (j*N+y) r ↔ SeedTest s P A n w N M j y r := by
+  have eq (r : V) : F (j * N + y) r ↔ SeedTest s P A n w N M j y r := by
     unfold F SeedFamily
     rw [div_mul_add _ _ hy, mod_mul_add_of_lt _ _ hy]
   obtain ⟨bound, leaf, tree, count⟩ := h _ lt
   refine ⟨bound, ?_, tree, count.congr ?_⟩
   · intro r hr
-    by_cases hit : F (j*N+y) r
+    by_cases hit : F (j * N + y) r
     · simp [truthBit, (eq r).mp hit, (leaf r hr).1 hit]
     · simp [truthBit, mt (eq r).mpr hit, (leaf r hr).2 hit]
   · intro r _
@@ -170,7 +170,7 @@ lemma times_exact (h : AverageTree S 0 p) (W : V) :
 def LocalGap (t S M : V) (m p q : V → V) (W : V) : Prop :=
   ∃ y < S, ∃ u v,
     Sums M (fun j ↦ p (xorWord t S y (m j))) u ∧
-    Sums M (fun j ↦ q (xorWord t S y (m j))) v ∧ W*v + 2*M < W*u
+    Sums M (fun j ↦ q (xorWord t S y (m j))) v ∧ W * v + 2 * M < W * u
 
 /-- Cancel the leaf scale `S` from the discrepancy. -/
 lemma cancel_leaves {f g m : V → V}
@@ -182,10 +182,10 @@ lemma cancel_leaves {f g m : V → V}
     (gap : LeafGap t S M (2 * S) m p q) : LocalGap t S M m f g W := by
   obtain ⟨y, hy, x, z, hx, hz, lt⟩ := gap
   obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ := count y hy
-  have e : x = S * (W*u) :=
+  have e : x = S * (W * u) :=
     (hx.congr (g := fun j ↦ S * (W * f (xorWord t S y (m j))))
       (fun j _ ↦ pf _ (xor_bits ht hy (m j)).1)).unique ((hu.scale W).scale S)
-  have e' : z = S * (W*v) :=
+  have e' : z = S * (W * v) :=
     (hz.congr (g := fun j ↦ S * (W * g (xorWord t S y (m j))))
       (fun j _ ↦ qg _ (xor_bits ht hy (m j)).1)).unique ((hv.scale W).scale S)
   use y
@@ -203,12 +203,12 @@ lemma scaled_discrepancy [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     (b : ∀ z, 0 < z → z < 2 * S → p z ≤ S ∧ q z ≤ S ∧ r z ≤ S)
     (hp : AverageTree S 0 p) (hq : AverageTree S 0 q) (hr : AverageTree S 0 r)
     (gap : Apart (2 * S) (2 * (W * p 1)) (W * q 1 + W * r 1)) :
-    LeafGap t S M (2*S) m (fun z ↦ 2*(W*p z)) (fun z ↦ W*q z + W*r z) ∨
-    LeafGap t S M (2*S) m (fun z ↦ W*q z + W*r z) (fun z ↦ 2*(W*p z)) := by
+    LeafGap t S M (2 * S) m (fun z ↦ 2 * (W * p z)) (fun z ↦ W * q z + W * r z) ∨
+    LeafGap t S M (2 * S) m (fun z ↦ W * q z + W * r z) (fun z ↦ 2 * (W * p z)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : Graph₁ (fun z ↦ W*p z) := by definability
-  have dq : Graph₁ (fun z ↦ W*q z) := by definability
-  have dr : Graph₁ (fun z ↦ W*r z) := by definability
+  have dp : Graph₁ (fun z ↦ W * p z) := by definability
+  have dq : Graph₁ (fun z ↦ W * q z) := by definability
+  have dr : Graph₁ (fun z ↦ W * r z) := by definability
   have := dp.bound
   have := dp.graph
   have := dq.bound
@@ -216,13 +216,13 @@ lemma scaled_discrepancy [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
   have := dr.bound
   have := dr.graph
   have h2 : 2 ≤ X := by simpa only [one_add_one_eq_two] using succ_le_iff_lt.mpr room.large
-  have bound : 2*(W*S) < X^(2+1 : ℕ) := by
+  have bound : 2 * (W * S) < X ^ (2 + 1 : ℕ) := by
     have hS := short_lt room.pos room.cutoff_le short
     rw [← mul_assoc, pow_succ, sq]
     exact lt_of_le_of_lt (Arithmetic.mul_le_mul_right
       ((Arithmetic.mul_le_mul_right h2).trans (Arithmetic.mul_le_mul_left scale)))
       (mul_lt_mul_of_pos_left hS (mul_pos room.pos room.pos))
-  apply xor_discrepancy (p := fun z ↦ W*p z) (q := fun z ↦ W*q z) (r := fun z ↦ W*r z)
+  apply xor_discrepancy (p := fun z ↦ W * p z) (q := fun z ↦ W * q z) (r := fun z ↦ W * r z)
     m ht room.pos big (le.trans short) hm.range_pos bound _ (times_exact hp W)
     (times_exact hq W) (times_exact hr W)
   · simpa using gap
@@ -268,11 +268,11 @@ lemma exact_local_gap [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     (hr' : ∀ i < S, r (S + i) = S * truthBit (H i))
     (gap : Apart (2 * S) (2 * (W * p 1)) (W * q 1 + W * r 1)) :
     LocalDiscrepancy t S M m F G H W := by
-  have f (i : V) (hi : i < S) : 2*(W*p (S+i)) = S * (W * twiceBit F i) := by
+  have f (i : V) (hi : i < S) : 2 * (W * p (S + i)) = S * (W * twiceBit F i) := by
     rw [fp i hi, twiceBit]
     ac_rfl
   have g (i : V) (hi : i < S) :
-      W*q (S+i) + W*r (S+i) = S * (W * pairBit G H i) := by
+      W * q (S + i) + W * r (S + i) = S * (W * pairBit G H i) := by
     rw [gq i hi, hr' i hi, pairBit, ← mul_add, ← mul_add, mul_left_comm]
   have sums (y : V) (_ : y < S) :
       (∃ u, Sums M (fun j ↦ twiceBit F (xorWord t S y (m j))) u) ∧
@@ -300,14 +300,14 @@ instance seed_test_defined [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
   definability
 
 def HybridFailure (N S W : V) (T : V → V → V) (j y y₀ y₁ : V) : Prop :=
-  Apart (2*S) (2*(W*T ((j+1)*N+y) 1)) (W*T (j*N+y₀) 1 + W*T (j*N+y₁) 1)
+  Apart (2 * S) (2 * (W * T ((j + 1) * N + y) 1)) (W * T (j * N + y₀) 1 + W * T (j * N + y₁) 1)
 
 def WitnessFixing (s : V → V → V) (P A : V → Prop) (n w t N M S W j y y₀ y₁ : V) : Prop :=
   ∃ m : V → V, Bounded₁ m ∧ 𝚺ᴿ₀.DefinableFunction₁ m ∧
     (∀ i < M, MaskBits (s j) w t S i (m i)) ∧
     (∀ x < S, (∀ i < M, xorWord t S x (m i) < S ∧ Outside (s j) w t x (xorWord t S x (m i))) ∧
       ∀ v < S, Outside (s j) w t x v → ∃! i, i < M ∧ xorWord t S x (m i) = v) ∧
-    LocalDiscrepancy t S M m (SeedTest s P A n w N M (j+1) y)
+    LocalDiscrepancy t S M m (SeedTest s P A n w N M (j + 1) y)
       (SeedTest s P A n w N M j y₀) (SeedTest s P A n w N M j y₁) W
 
 lemma HybridTrees.failure [𝚺ᴿ₀.DefinablePred P] [𝚺ᴿ₀.DefinablePred A]
@@ -334,20 +334,20 @@ lemma HybridTrees.failure [𝚺ᴿ₀.DefinablePred P] [𝚺ᴿ₀.DefinablePred
   obtain ⟨pg, lg, tg, _⟩ := trees.nodes _ hj.le _ h₀
   obtain ⟨ph, lh, th, _⟩ := trees.nodes _ hj.le _ h₁
   have d (c : V) : Graph₁ (fun z ↦ T c z) := by definability
-  have := (d ((j+1)*N+y)).bound
-  have := (d ((j+1)*N+y)).graph
-  have := (d (j*N+y₀)).bound
-  have := (d (j*N+y₀)).graph
-  have := (d (j*N+y₁)).bound
-  have := (d (j*N+y₁)).graph
+  have := (d ((j + 1) * N + y)).bound
+  have := (d ((j + 1) * N + y)).graph
+  have := (d (j * N + y₀)).bound
+  have := (d (j * N + y₀)).graph
+  have := (d (j * N + y₁)).bound
+  have := (d (j * N + y₁)).graph
   exact exact_local_gap m ht hm le room big short scale
     (fun z hz lz ↦ ⟨pf z hz lz, pg z hz lz, ph z hz lz⟩) tf tg th lf lg lh gap
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma first_extra_cutoff (K : ℕ) (big : (firstThreshold K : V) ≤ log X) :
-    (cutoff (2*firstScale K) 2 : V) ≤ log X := by
-  have e : cutoff (2*firstScale K) 2 ≤ firstThreshold K := by
-    have eq : cutoff (2*firstScale K) 2 = 2 + cutoff (2*firstScale K) 1 := by
+    (cutoff (2 * firstScale K) 2 : V) ≤ log X := by
+  have e : cutoff (2 * firstScale K) 2 ≤ firstThreshold K := by
+    have eq : cutoff (2 * firstScale K) 2 = 2 + cutoff (2 * firstScale K) 1 := by
       simp only [cutoff]
       omega
     rw [eq, firstThreshold]
@@ -400,7 +400,7 @@ lemma force_exists (hn : Exponential n N) (j y : V) (b : Prop) :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma hybrid_force {z v : V} {b : Prop} (h : Force n j y z b)
     (hit : OutputBit s P w M r j ↔ b) :
-    Hybrid s P n w N M (j+1) y r v ↔ Hybrid s P n w N M j z r v := by
+    Hybrid s P n w N M (j + 1) y r v ↔ Hybrid s P n w N M j z r v := by
   unfold Hybrid
   apply and_congr_right
   intro _
@@ -417,9 +417,9 @@ lemma hybrid_force {z v : V} {b : Prop} (h : Force n j y z b)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma seed_test_split {y₀ y₁ : V} (h₀ : Force n j y y₀ False) (h₁ : Force n j y y₁ True) :
     (¬OutputBit s P w M r j →
-      (SeedTest s P A n w N M (j+1) y r ↔ SeedTest s P A n w N M j y₀ r)) ∧
+      (SeedTest s P A n w N M (j + 1) y r ↔ SeedTest s P A n w N M j y₀ r)) ∧
     (OutputBit s P w M r j →
-      (SeedTest s P A n w N M (j+1) y r ↔ SeedTest s P A n w N M j y₁ r)) := by
+      (SeedTest s P A n w N M (j + 1) y r ↔ SeedTest s P A n w N M j y₁ r)) := by
   constructor
   · intro no
     simp only [SeedTest, hybrid_force h₀ (iff_false_intro no)]
@@ -440,7 +440,7 @@ def FirstHybrid (X w n k Q e : V) (a : ℕ) (P A : V → Prop) : Prop :=
       ∀ j < n, ∀ y < N, ∃ y₀ < N, ∃ y₁ < N,
         Force n j y y₀ False ∧ Force n j y y₁ True ∧
         ∀ W ≤ X, HybridFailure N S W T j y y₀ y₁ →
-          WitnessFixing (wordSets k Q w B z) P A n w (w*Q) N M S W j y y₀ y₁
+          WitnessFixing (wordSets k Q w B z) P A n w (w * Q) N M S W j y y₀ y₁
 
 end FirstHybrid
 
@@ -537,7 +537,7 @@ variable {s R : V → V → V} {P A : V → Prop}
 variable {n w t e S N M E D j l u x r c : V}
 
 def Lookup (s R : V → V → V) (w M e E j c u l : V) : Prop :=
-  ∃ a < E, Address s R w M e E j l u a ∧ digit (l*E+a) c = 1
+  ∃ a < E, Address s R w M e E j l u a ∧ digit (l * E + a) c = 1
 
 def RowEntry (s R : V → V → V) (P : V → Prop) (w t M S e E j x l a : V) : Prop :=
   l < j ∧ ∃ r < S, Outside (s j) w t x r ∧
@@ -559,18 +559,18 @@ lemma pack_entries [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
     [𝚺ᴿ₀.DefinablePred P]
     (hd : Exponential (n * E) D) (w t M S e j x : V) :
     ∃ c < D, ∀ l < n, ∀ a < E,
-      digit (l*E+a) c = 1 ↔ RowEntry s R P w t M S e E j x l a := by
+      digit (l * E + a) c = 1 ↔ RowEntry s R P w t M S e E j x l a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : 𝚺ᴿ₀.DefinableRel (RowEntry s R P w t M S e E j x) := by
     unfold RowEntry Outside Restricted Address OverlapMask Common
     definability
-  let F := fun i ↦ RowEntry s R P w t M S e E j x (i/E) (i%E)
+  let F := fun i ↦ RowEntry s R P w t M S e E j x (i / E) (i % E)
   have f : 𝚺ᴿ₀.DefinablePred F := by unfold F; definability
   obtain ⟨c, ⟨hc, bits⟩, _⟩ := bit_comprehension (P := F) hd
   use c
   use hc
   intro l hl a ha
-  have h : l*E+a < n*E := by simpa only [add_comm, mul_comm] using pack_lt ha hl
+  have h : l * E + a < n * E := by simpa only [add_comm, mul_comm] using pack_lt ha hl
   simpa only [F, div_mul_add _ _ ha, mod_mul_add_of_lt _ _ ha] using bits _ h
 
 lemma pack_overlap_tables [𝚺ᴿ₀.DefinablePred P] (d : Design n w t e s)
@@ -713,10 +713,10 @@ instance select_defined [𝚺ᴿ₀.DefinablePred P] [𝚺ᴿ₀.DefinablePred G
   definability
 
 def Advantage (P G H : V → Prop) (M W k : V) : Prop :=
-  ∃ u v, CountOf M (Select P G H) u ∧ CountOf M (Select P H G) v ∧ W*v + k*M < W*u
+  ∃ u v, CountOf M (Select P G H) u ∧ CountOf M (Select P H G) v ∧ W * v + k * M < W * u
 
 def SampleGap (F G H : V → Prop) (M W k : V) : Prop :=
-  ∃ u v, Sums M (twiceBit F) u ∧ Sums M (pairBit G H) v ∧ Apart (k*M) (W*u) (W*v)
+  ∃ u v, Sums M (twiceBit F) u ∧ Sums M (pairBit G H) v ∧ Apart (k * M) (W * u) (W * v)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma select_sum (P G H : V → Prop) (i : V) :
@@ -727,7 +727,7 @@ lemma select_sum (P G H : V → Prop) (i : V) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma signed_gap {u v : V} (gap : Apart (k * M) (W * (2 * u)) (W * (u + v))) :
-    W*v + k*M < W*u ∨ W*u + k*M < W*v := by
+    W * v + k * M < W * u ∨ W * u + k * M < W * v := by
   unfold Apart at gap
   rw [two_mul, mul_add, mul_add, add_assoc, add_assoc] at gap
   exact gap.imp (add_lt_add_iff_left _ |>.mp) (add_lt_add_iff_left _ |>.mp)
@@ -755,8 +755,8 @@ lemma Slice.advantage [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
     (fun i hi y h ↦ (tests i hi y h).2.2.symm)
   obtain ⟨v, cv, fv⟩ := slice.count hs ht hm room short (Select P H G) _ other
   obtain ⟨p, q, fp, gq, diff⟩ := gap
-  have eq : p = 2*u := fp.unique (Sums.scale fu 2)
-  have eq' : q = u+v := by
+  have eq : p = 2 * u := fp.unique (Sums.scale fu 2)
+  have eq' : q = u + v := by
     apply gq.unique
     apply (Sums.add fu fv).congr
     intro i hi
@@ -777,7 +777,7 @@ variable {X n w t e S N M E D j x y y₀ y₁ W k : V} {a : ℕ}
 
 def BadSlice (s : V → V → V) (P A : V → Prop) (n w t N M S W k j y y₀ y₁ : V) : Prop :=
   ∃ x < S, ∃ f : V → V, Slice s w t S M j x f ∧
-    SampleGap (fun i ↦ SeedTest s P A n w N M (j+1) y (f i))
+    SampleGap (fun i ↦ SeedTest s P A n w N M (j + 1) y (f i))
       (fun i ↦ SeedTest s P A n w N M j y₀ (f i))
       (fun i ↦ SeedTest s P A n w N M j y₁ (f i)) M W k
 
@@ -842,24 +842,24 @@ section Predictor
 variable {s R : V → V → V} {P A : V → Prop}
 variable {X n w t e S N M E D j y y₀ y₁ W k : V} {a : ℕ}
 
-def predictorSize (n N D : V) := N*(N*(n*D))
+def predictorSize (n N D : V) := N * (N * (n * D))
 
-def predictorCode (n N j c l r : V) := ((c*n+j)*N+l)*N+r
+def predictorCode (n N j c l r : V) := ((c * n + j) * N + l) * N + r
 
 def EvalTable (s R : V → V → V) (A : V → Prop) (n w N M e E p y u : V) : Prop :=
-  Supplied s R A n w N M e E (p%n) (p/n) y u
+  Supplied s R A n w N M e E (p % n) (p / n) y u
 
 def PredictLeft (s R : V → V → V) (A : V → Prop) (n w N M e E b u : V) : Prop :=
-  EvalTable s R A n w N M e E (b/N/N) (b/N%N) u
+  EvalTable s R A n w N M e E (b / N / N) (b / N % N) u
 
 def PredictRight (s R : V → V → V) (A : V → Prop) (n w N M e E b u : V) : Prop :=
-  EvalTable s R A n w N M e E (b/N/N) (b%N) u
+  EvalTable s R A n w N M e E (b / N / N) (b % N) u
 
 def Predictable (G H : V → V → Prop) (P : V → Prop) (C M W k : V) : Prop :=
   ∃ b < C, Advantage P (G b) (H b) M W k
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma join_lt {l r B C : V} (hl : l < B) (hr : r < C) : r*B+l < B*C := by
+lemma join_lt {l r B C : V} (hl : l < B) (hr : r < C) : r * B + l < B * C := by
   rw [mul_comm r B, add_comm]
   exact pack_lt hl hr
 
@@ -882,7 +882,7 @@ variable [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s] [Bounded₂ R]
 variable [𝚺ᴿ₀.DefinablePred A]
 
 def PackedLookup (s R : V → V → V) (n w M e E p u l : V) : Prop :=
-  Lookup s R w M e E (p%n) (p/n) u l
+  Lookup s R w M e E (p % n) (p / n) u l
 
 instance packed_lookup_defined (n w M e E : V) :
     𝚺ᴿ₀.DefinableRel₃ (PackedLookup s R n w M e E) := by
@@ -894,7 +894,7 @@ instance table_eval_defined (n w N M e E : V) :
     𝚺ᴿ₀.DefinableRel₃ (EvalTable s R A n w N M e E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change 𝚺ᴿ₀.DefinableRel₃ (fun p y u ↦ ∃ v < N, A v ∧ ∀ l < n, (digit l v = 1 ↔
-    (l < p%n ∧ PackedLookup s R n w M e E p u l) ∨ (¬l < p%n ∧ digit l y = 1)))
+    (l < p % n ∧ PackedLookup s R n w M e E p u l) ∨ (¬l < p % n ∧ digit l y = 1)))
   definability
 
 instance predictLeft_defined (n w N M e E : V) :
@@ -942,9 +942,9 @@ structure Estimates (A : V → Prop) (n N D W : V) (r : V → V → V) : Prop wh
   range : ∀ j ≤ n, ∀ y < N, r j y ≤ D
   leaves : ∀ y < N, r 0 y = D * truthBit (A y)
   step : ∀ j < n, ∀ y < N, ∀ l < N, ∀ h < N, Force n j y l False → Force n j y h True →
-    ¬ Apart (2*D) (2*(W*r (j+1) y)) (W*r j l + W*r j h)
+    ¬ Apart (2 * D) (2 * (W * r (j + 1) y)) (W * r j l + W * r j h)
 
-def Roots (T : V → V → V) (N j y : V) := T (j*N+y) 1
+def Roots (T : V → V → V) (N j y : V) := T (j * N + y) 1
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma roots_defined [Bounded₂ T] [𝚺ᴿ₀.DefinableFunction₂ T] (N : V) :
@@ -982,9 +982,9 @@ lemma HybridTrees.estimates [Bounded₂ R] [𝚺ᴿ₀.DefinableFunction₂ R]
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma first_table_power {L k Q : V} {p : ℕ} (room : CountRoom X a)
     (sizes : FirstSizes X L n w k Q e p) (hn : 1 ≤ n) :
-    ∃ E D, Exponential e E ∧ Exponential (n*E) D ∧ D ≤ X := by
+    ∃ E D, Exponential e E ∧ Exponential (n * E) D ∧ D ≤ X := by
   obtain ⟨E, he, cube⟩ := sizes.table
-  have one : 1 ≤ n*E := pos_iff_one_le.mp (mul_pos (pos_iff_one_le.mpr hn) he.range_pos)
+  have one : 1 ≤ n * E := pos_iff_one_le.mp (mul_pos (pos_iff_one_le.mpr hn) he.range_pos)
   have size := Arithmetic.sq_le_sq.mp (cube_lengths one cube).2
   obtain ⟨b, lb, hex, _⟩ := log_pos room.pos
   obtain ⟨D, ⟨lt, hd⟩, _⟩ := power_initial_segment hex size
@@ -993,11 +993,11 @@ lemma first_table_power {L k Q : V} {p : ℕ} (room : CountRoom X a)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma predictor_size (hn : Exponential n N) (ln : N ≤ X) (ld : D ≤ X) :
-    predictorSize n N D ≤ X^4 := by
-  have mul {b c a d : V} (l : b ≤ a) (r : c ≤ d) : b*c ≤ a*d :=
+    predictorSize n N D ≤ X ^ 4 := by
+  have mul {b c a d : V} (l : b ≤ a) (r : c ≤ d) : b * c ≤ a * d :=
     (Arithmetic.mul_le_mul_right l).trans (Arithmetic.mul_le_mul_left r)
   calc
-    _ ≤ X*(X*(X*X)) := mul ln (mul ln (mul (hn.lt.le.trans ln) ld))
+    _ ≤ X * (X * (X * X)) := mul ln (mul ln (mul (hn.lt.le.trans ln) ld))
     _ = _ := by rw [pow_succ, pow_succ, sq]; ac_rfl
 
 end FirstPredictor
@@ -1008,7 +1008,7 @@ variable {D S M t w W η : V} {p q r f g m : V → V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma times_average (h : AverageTree S η p) (L : V) :
-    AverageTree S (L*η) (fun z ↦ L*p z) := by
+    AverageTree S (L * η) (fun z ↦ L * p z) := by
   constructor
   · intro z hz lz
     have le := Arithmetic.mul_le_mul_left (a := L) (h.1 z hz lz)
@@ -1020,7 +1020,7 @@ lemma times_average (h : AverageTree S η p) (L : V) :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma doubled_gap {x y : V} (budget : t * (2 * ((2 * W) * η)) ≤ D)
     (gap : y + 2 * D < x) :
-    2*y + 2*(D + t*(2*((2*W)*η))) < 2*x := by
+    2 * y + 2 * (D + t * (2 * ((2 * W) * η))) < 2 * x := by
   rw [← mul_add]
   apply mul_lt_mul_of_pos_left _ zero_lt_two
   apply lt_of_le_of_lt _ gap
@@ -1030,7 +1030,8 @@ lemma doubled_gap {x y : V} (budget : t * (2 * ((2 * W) * η)) ≤ D)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma approximate_root (budget : t * (2 * ((2 * W) * η)) ≤ D)
     (gap : Apart (2 * D) (2 * (W * p 1)) (W * q 1 + W * r 1)) :
-    Apart (2*(D + t*(2*((2*W)*η)))) (2*((2*W)*p 1)) ((2*W)*q 1 + (2*W)*r 1) := by
+    Apart (2 * (D + t * (2 * ((2 * W) * η)))) (2 * ((2 * W) * p 1)) ((2 * W) * q 1 + (2 * W) * r 1)
+        := by
   rcases gap with h | h
   · exact Or.inl (by simpa only [mul_add, mul_assoc] using doubled_gap budget h)
   · exact Or.inr (by simpa only [mul_add, mul_assoc] using doubled_gap budget h)
@@ -1038,7 +1039,7 @@ lemma approximate_root (budget : t * (2 * ((2 * W) * η)) ≤ D)
 def HalfGap (t S M : V) (m f g : V → V) (W : V) : Prop :=
   ∃ x < S, ∃ u v,
     Sums M (fun i ↦ f (xorWord t S x (m i))) u ∧
-    Sums M (fun i ↦ g (xorWord t S x (m i))) v ∧ W*v + M < W*u
+    Sums M (fun i ↦ g (xorWord t S x (m i))) v ∧ W * v + M < W * u
 
 lemma cancel_approximate (ht : Exponential t S) (pd : 0 < D)
     (pf : ∀ i < S, p (S + i) = (2 * D) * (W * f i))
@@ -1048,15 +1049,15 @@ lemma cancel_approximate (ht : Exponential t S) (pd : 0 < D)
     (gap : LeafGap t S M (2 * D) m p q) : HalfGap t S M m f g W := by
   obtain ⟨y, hy, x, z, hx, hz, lt⟩ := gap
   obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ := count y hy
-  have e : x = (2*D) * (W*u) :=
-    (hx.congr (g := fun j ↦ (2*D) * (W * f (xorWord t S y (m j))))
-      (fun j _ ↦ pf _ (xor_bits ht hy (m j)).1)).unique ((hu.scale W).scale (2*D))
-  have e' : z = (2*D) * (W*v) :=
-    (hz.congr (g := fun j ↦ (2*D) * (W * g (xorWord t S y (m j))))
-      (fun j _ ↦ qg _ (xor_bits ht hy (m j)).1)).unique ((hv.scale W).scale (2*D))
+  have e : x = (2 * D) * (W * u) :=
+    (hx.congr (g := fun j ↦ (2 * D) * (W * f (xorWord t S y (m j))))
+      (fun j _ ↦ pf _ (xor_bits ht hy (m j)).1)).unique ((hu.scale W).scale (2 * D))
+  have e' : z = (2 * D) * (W * v) :=
+    (hz.congr (g := fun j ↦ (2 * D) * (W * g (xorWord t S y (m j))))
+      (fun j _ ↦ qg _ (xor_bits ht hy (m j)).1)).unique ((hv.scale W).scale (2 * D))
   use y
   refine ⟨hy, u, v, hu, hv, (mul_lt_mul_iff_right₀ (mul_pos zero_lt_two pd)).mp ?_⟩
-  rw [e, e', mul_comm M (2*D)] at lt
+  rw [e, e', mul_comm M (2 * D)] at lt
   rwa [mul_add]
 
 end ErrorBudget
@@ -1066,8 +1067,8 @@ section ApproxSample
 variable {a c : ℕ} {X D S M t w W η : V} {p q r : V → V} {F G H : V → Prop}
 
 structure SeedRow (S D η : V) (F : V → Prop) (p : V → V) : Prop where
-  bound : ∀ z, 0 < z → z < 2*S → p z ≤ D
-  leaf : ∀ i < S, p (S+i) = D * truthBit (F i)
+  bound : ∀ z, 0 < z → z < 2 * S → p z ≤ D
+  leaf : ∀ i < S, p (S + i) = D * truthBit (F i)
   tree : AverageTree S η p
 
 lemma approximate_local [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
@@ -1085,20 +1086,20 @@ lemma approximate_local [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     HalfGap t S M m (twiceBit F) (pairBit G H) W ∨
     HalfGap t S M m (pairBit G H) (twiceBit F) W := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : Graph₁ (fun z ↦ (2*W)*p z) := by definability
-  have dq : Graph₁ (fun z ↦ (2*W)*q z) := by definability
-  have dr : Graph₁ (fun z ↦ (2*W)*r z) := by definability
+  have dp : Graph₁ (fun z ↦ (2 * W) * p z) := by definability
+  have dq : Graph₁ (fun z ↦ (2 * W) * q z) := by definability
+  have dr : Graph₁ (fun z ↦ (2 * W) * r z) := by definability
   have := dp.bound
   have := dp.graph
   have := dq.bound
   have := dq.graph
   have := dr.bound
   have := dr.graph
-  have f (i : V) (hi : i < S) : 2*((2*W)*p (S+i)) = (2*D) * (W * twiceBit F i) := by
+  have f (i : V) (hi : i < S) : 2 * ((2 * W) * p (S + i)) = (2 * D) * (W * twiceBit F i) := by
     rw [hp.leaf i hi, twiceBit]
     ac_rfl
   have g (i : V) (hi : i < S) :
-      (2*W)*q (S+i) + (2*W)*r (S+i) = (2*D) * (W * pairBit G H i) := by
+      (2 * W) * q (S + i) + (2 * W) * r (S + i) = (2 * D) * (W * pairBit G H i) := by
     rw [hq.leaf i hi, hr.leaf i hi, pairBit, ← mul_add, ← mul_add]
     ac_rfl
   have sums (y : V) (_ : y < S) :
@@ -1111,7 +1112,7 @@ lemma approximate_local [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
   have res := xor_discrepancy m ht room.pos big short hm.range_pos space
     (fun z hz lz ↦ ⟨Arithmetic.mul_le_mul_left (hp.bound z hz lz),
       Arithmetic.mul_le_mul_left (hq.bound z hz lz), Arithmetic.mul_le_mul_left (hr.bound z hz lz)⟩)
-    (times_average hp.tree (2*W)) (times_average hq.tree (2*W)) (times_average hr.tree (2*W))
+    (times_average hp.tree (2 * W)) (times_average hq.tree (2 * W)) (times_average hr.tree (2 * W))
     (approximate_root budget gap)
   rcases res with pos | neg
   · exact Or.inl (cancel_approximate ht pd f g sums pos)
@@ -1169,7 +1170,7 @@ structure ApproxRows (s : V → V → V) (P A : V → Prop) (n w N M S D η : V)
     (T : V → V → V) : Prop where
   bounded : Bounded₂ T
   formula : 𝚺ᴿ₀.DefinableFunction₂ T
-  nodes : ∀ j ≤ n, ∀ y < N, SeedRow S D η (SeedTest s P A n w N M j y) (T (j*N+y))
+  nodes : ∀ j ≤ n, ∀ y < N, SeedRow S D η (SeedTest s P A n w N M j y) (T (j * N + y))
   start : ∀ y < N, T y 1 = D * truthBit (A y)
 
 noncomputable def repaired (T : V → V → V) (A : V → Prop) (N D i z : V) : V :=
@@ -1205,7 +1206,7 @@ lemma SeedOracle.hybrids [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
   intro j hj y hy
   by_cases z : j = 0
   · subst j
-    have eq : repaired T A N D (0*N+y) = fun _ ↦ D * truthBit (A y) := by
+    have eq : repaired T A N D (0 * N + y) = fun _ ↦ D * truthBit (A y) := by
       funext i
       simp [repaired, hy]
     rw [eq]
@@ -1215,13 +1216,13 @@ lemma SeedOracle.hybrids [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
     · intro i _
       rw [seed_test_zero hn hy]
     · constructor <;> intro i _ _ <;> simp [two_mul]
-  · have l : ¬ j*N+y < N := not_lt.mpr
+  · have l : ¬ j * N + y < N := not_lt.mpr
       (le_trans (le_mul_self_of_pos_left (pos_iff_ne_zero.mpr z)) le_self_add)
-    have eq : repaired T A N D (j*N+y) = T (j*N+y) := by
+    have eq : repaired T A N D (j * N + y) = T (j * N + y) := by
       funext i
       simp [repaired, l]
     rw [eq]
-    have lt : j*N+y < (n+1)*N := by
+    have lt : j * N + y < (n + 1) * N := by
       simpa only [add_comm, mul_comm] using pack_lt hy (le_iff_lt_succ.mp hj)
     have row := rows _ lt
     unfold SeedFamily at row
@@ -1258,12 +1259,12 @@ lemma ApproxRows.estimates [Bounded₂ R] [𝚺ᴿ₀.DefinableFunction₂ R]
     simpa only [Roots, zero_mul, zero_add] using rows.start y hy
   intro j hj y hy l hl h hh f₀ f₁ gap
   have df (i : V) : Graph₁ (fun z ↦ T i z) := by definability
-  have := (df ((j+1)*N+y)).bound
-  have := (df ((j+1)*N+y)).graph
-  have := (df (j*N+l)).bound
-  have := (df (j*N+l)).graph
-  have := (df (j*N+h)).bound
-  have := (df (j*N+h)).graph
+  have := (df ((j + 1) * N + y)).bound
+  have := (df ((j + 1) * N + y)).graph
+  have := (df (j * N + l)).bound
+  have := (df (j * N + l)).graph
+  have := (df (j * N + h)).bound
+  have := (df (j * N + h)).graph
   have bad := approximate_sample d hj ht hm pd room big short space budget
     (rows.nodes _ (succ_le_iff_lt.mpr hj) _ hy) (rows.nodes _ hj.le _ hl)
     (rows.nodes _ hj.le _ hh) gap
@@ -1276,7 +1277,7 @@ lemma second_predictor_pass (room : CountRoom X a) (big : (cutoff a c : V) ≤ l
     ∃ G H : V → V → Prop, 𝚺ᴿ₀.DefinableRel G ∧ 𝚺ᴿ₀.DefinableRel H ∧
       ∀ P : V → Prop, 𝚺ᴿ₀.DefinablePred P → ∀ D η, 0 < D →
         SeedOracle S D η ((n + 1) * N) →
-        ∃ r, ∀ W, 2*((2*W)*D) < X^(c+1) → t*(2*((2*W)*η)) ≤ D →
+        ∃ r, ∀ W, 2 * ((2 * W) * D) < X ^ (c + 1) → t * (2 * ((2 * W) * η)) ≤ D →
           ¬ Predictable G H P (predictorSize n N B) M W 1 → Estimates A n N D W r := by
   obtain ⟨R, _, _, rank⟩ := mask_ranks room (hm.lt.le.trans short) M
   have := d.bounded
@@ -1299,11 +1300,11 @@ def ReadOne (Test : V → V → V → V → Prop) (One : V → Prop) (U p h i : 
   ∃ q < U, Test p h i q ∧ (∀ r < U, Test p h i r → r = q) ∧ One q
 
 def ReadCode (Test : V → V → V → V → Prop) (One : V → Prop) (C K U d i : V) : Prop :=
-  d < C*K ∧ ReadOne Test One U (d%C) (d/C) i
+  d < C * K ∧ ReadOne Test One U (d % C) (d / C) i
 
 def SingleDecoder (Test : V → V → V → V → Prop) (One : V → Prop)
     (B b C K U y d i : V) : Prop :=
-  y < B ∧ ∀ l < b, digit l y = 1 ↔ ReadCode Test One C K U d (i*b+l)
+  y < B ∧ ∀ l < b, digit l y = 1 ↔ ReadCode Test One C K U d (i * b + l)
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 omit [Oracle V] in
@@ -1319,7 +1320,7 @@ lemma read_one_iff {q : V} (hq : q < U) (hit : Test p h i q)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma read_code_iff (hp : p < C) (hh : h < K)
     (Test : V → V → V → V → Prop) (One : V → Prop) (U i : V) :
-    ReadCode Test One C K U (h*C+p) i ↔ ReadOne Test One U p h i := by
+    ReadCode Test One C K U (h * C + p) i ↔ ReadOne Test One U p h i := by
   simp only [ReadCode, join_lt hp hh, mod_mul_add_of_lt _ _ hp, div_mul_add _ _ hp, true_and]
 
 variable [𝚺ᴿ₀.DefinableRel₄ Test] [𝚺ᴿ₀.DefinablePred One]
@@ -1344,7 +1345,7 @@ instance single_decoder_defined (B b C K U : V) :
 lemma single_decoder_total (hb : Exponential b B) (C K U d i : V) :
     ∃! y, SingleDecoder Test One B b C K U y d i := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let F := fun l ↦ ReadCode Test One C K U d (i*b+l)
+  let F := fun l ↦ ReadCode Test One C K U d (i * b + l)
   have f : 𝚺ᴿ₀.DefinablePred F := by unfold F; definability
   exact bit_comprehension (P := F) hb
 
@@ -1385,25 +1386,25 @@ def WordTable (Y : V → V → Prop) (B b : V) : Prop :=
 
 def LocalRecovery (Test : V → V → V → V → Prop) (One : V → Prop)
     (Y : V → V → Prop) (X b K U p : V) (a : ℕ) : Prop :=
-  ∃ R d, R ≤ (log X)^a ∧ (b+1)*b*d < R ∧
+  ∃ R d, R ≤ (log X) ^ a ∧ (b + 1) * b * d < R ∧
     ∃ (key : V → V) (bad : V → V → Prop),
       (∀ j < R, key j < K) ∧ 𝚺ᴿ₀.DefinableRel bad ∧
-      (∀ i < (b+1)*b, ∃ v ≤ d, CountOf R (bad i) v) ∧
-      ∀ j < R, ∀ i ≤ b, ∀ l < b, ¬bad (i*b+l) j →
-        ∃ q < U, Test p (key j) (i*b+l) q ∧
-          (∀ r < U, Test p (key j) (i*b+l) r → r = q) ∧
+      (∀ i < (b + 1) * b, ∃ v ≤ d, CountOf R (bad i) v) ∧
+      ∀ j < R, ∀ i ≤ b, ∀ l < b, ¬bad (i * b + l) j →
+        ∃ q < U, Test p (key j) (i * b + l) q ∧
+          (∀ r < U, Test p (key j) (i * b + l) r → r = q) ∧
           ∀ y, Y y i → (One q ↔ digit l y = 1)
 
 lemma LocalRecovery.shared (loc : LocalRecovery Test One Y X b K U p a)
     (room : CountRoom X a) (short : (b + 1) * b ≤ (log X) ^ a) :
     ∃ h < K, ∀ i ≤ b, ∀ y, Y y i → ∀ l < b,
-      (digit l y = 1 ↔ ReadOne Test One U p h (i*b+l)) := by
+      (digit l y = 1 ↔ ReadOne Test One U p h (i * b + l)) := by
   obtain ⟨R, d, small, low, key, bad, bound, _, errors, ok⟩ := loc
   obtain ⟨j, hj, good⟩ := avoid_cover room short small errors low
   use key j, bound j hj
   intro i hi y hy l hl
-  have lt : i*b+l < (b+1)*b := by
-    rw [mul_comm (b+1)]
+  have lt : i * b + l < (b + 1) * b := by
+    rw [mul_comm (b + 1)]
     exact join_lt hl (le_iff_lt_succ.mp hi)
   obtain ⟨q, hq, hit, un, same⟩ := ok j hj i hi l hl (good _ lt)
   exact ((read_one_iff hq hit un One).trans (same y hy)).symm
@@ -1413,14 +1414,14 @@ lemma LocalRecovery.reconstruct (loc : LocalRecovery Test One Y X b K U p a)
     (space : C * K ≤ B) (hp : p < C) :
     ∃ d < B, ∀ i ≤ b, ∀ y < B, Y y i → SingleDecoder Test One B b C K U y d i := by
   obtain ⟨h, hh, read⟩ := loc.shared room short
-  use h*C+p, lt_of_lt_of_le (join_lt hp hh) space
+  use h * C + p, lt_of_lt_of_le (join_lt hp hh) space
   intro i hi y hy hit
   exact ⟨hy, fun l hl ↦ (read i hi y hit l hl).trans (read_code_iff hp hh Test One U _).symm⟩
 
 variable {G H : V → V → Prop} {M W k : V}
 
 def Coding (G H : V → V → Prop) (X C M W k : V) (a : ℕ) : Prop :=
-  ∃ b B K U, 0 < b ∧ Exponential b B ∧ (b+1)*b ≤ (log X)^a ∧ C*K ≤ B ∧
+  ∃ b B K U, 0 < b ∧ Exponential b B ∧ (b + 1) * b ≤ (log X) ^ a ∧ C * K ≤ B ∧
     ∃ (Test : V → V → V → V → Prop) (One : V → Prop),
       𝚺ᴿ₀.DefinableRel₄ Test ∧ 𝚺ᴿ₀.DefinablePred One ∧
       ∀ Y : V → V → Prop, 𝚺ᴿ₀.DefinableRel Y → WordTable Y B b →
@@ -1447,11 +1448,11 @@ section NodeWord
 variable {n N z v b : V}
 
 def Padded (n N z y : V) : Prop :=
-  y < N ∧ ∀ i < n, digit i y = 1 ↔ n-log z ≤ i ∧ digit (i-(n-log z)) (z-binaryLevel z) = 1
+  y < N ∧ ∀ i < n, digit i y = 1 ↔ n - log z ≤ i ∧ digit (i - (n - log z)) (z - binaryLevel z) = 1
 
 lemma padded_unique (hn : Exponential n N) (z : V) : ∃! y, Padded n N z y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let F := fun i ↦ n-log z ≤ i ∧ digit (i-(n-log z)) (z-binaryLevel z) = 1
+  let F := fun i ↦ n - log z ≤ i ∧ digit (i - (n - log z)) (z - binaryLevel z) = 1
   have d : 𝚺ᴿ₀.DefinablePred F := by unfold F; definability
   exact bit_comprehension (P := F) hn
 
@@ -1472,57 +1473,57 @@ instance node_word_defined (hn : Exponential n N) :
   exact d.of_iff (fun _ ↦ Classical.choose!_eq_iff_right _)
 
 lemma node_leaf_word (hn : Exponential n N) {y : V} (hy : y < N) :
-    n-log (N+y) = 0 ∧ nodeWord hn (N+y) = y := by
-  have l : N+y < 2*N := by rw [two_mul]; exact add_lt_add_right hy _
-  have binaryLevel' := binaryLevel_eq hn.range_pow2 (show N ≤ N+y from le_self_add) l
+    n - log (N + y) = 0 ∧ nodeWord hn (N + y) = y := by
+  have l : N + y < 2 * N := by rw [two_mul]; exact add_lt_add_right hy _
+  have binaryLevel' := binaryLevel_eq hn.range_pow2 (show N ≤ N + y from le_self_add) l
   have log' := log_eq_of_pos (lt_of_lt_of_le hn.range_pos le_self_add) hn le_self_add l
-  have eq : n-log (N+y) = 0 := by rw [log', sub_self]
+  have eq : n - log (N + y) = 0 := by rw [log', sub_self]
   refine ⟨eq, word_ext hn (padded_spec hn _).1 hy ?_⟩
   intro i hi
-  simpa [eq, binaryLevel'] using (padded_spec hn (N+y)).2 i hi
+  simpa [eq, binaryLevel'] using (padded_spec hn (N + y)).2 i hi
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma shift_index {j i : V} (h : j < i) : i-j = i-(j+1)+1 := by
+lemma shift_index {j i : V} (h : j < i) : i - j = i - (j + 1) + 1 := by
   apply (add_right_cancel (b := j))
   rw [sub_add_self_of_le h.le, add_assoc, add_comm 1 j, sub_add_self_of_le (succ_le_iff_lt.mpr h)]
 
 lemma node_force (hn : Exponential n N) (lt : log z < n)
     (dep : log v = log z + 1) (step : v - binaryLevel v = 2 * (z - binaryLevel z) + b)
     (hb : b < 2) :
-    Force n (n-log v) (nodeWord hn z) (nodeWord hn v) (b = 1) := by
-  let j := n-log v
-  have eq : n-log z = j+1 := by unfold j; rw [dep, ← shift_index lt]
+    Force n (n - log v) (nodeWord hn z) (nodeWord hn v) (b = 1) := by
+  let j := n - log v
+  have eq : n - log z = j + 1 := by unfold j; rw [dep, ← shift_index lt]
   intro i hi
   rw [(padded_spec hn v).2 i hi, (padded_spec hn z).2 i hi, eq]
-  change (j ≤ i ∧ digit (i-j) (v-binaryLevel v) = 1) ↔
-    i = j ∧ b = 1 ∨ i ≠ j ∧ (j+1 ≤ i ∧ digit (i-(j+1)) (z-binaryLevel z) = 1)
+  change (j ≤ i ∧ digit (i - j) (v - binaryLevel v) = 1) ↔
+    i = j ∧ b = 1 ∨ i ≠ j ∧ (j + 1 ≤ i ∧ digit (i - (j + 1)) (z - binaryLevel z) = 1)
   rcases lt_trichotomy i j with l | rfl | l
   · simp [l.not_ge, l.ne, (l.trans (lt_add_one j)).not_ge]
-  · have bit : digit 0 (v-binaryLevel v) = b := by
+  · have bit : digit 0 (v - binaryLevel v) = b := by
       rw [digit_low, step, mod_mul_add' _ _ zero_lt_two, mod_eq_self_of_lt hb]
     simp [bit]
-  · have l' : i-(j+1) < log z := by
+  · have l' : i - (j + 1) < log z := by
       apply (Arithmetic.tsub_lt_iff_left (succ_le_iff_lt.mpr l)).mpr
       rw [← eq, add_comm, sub_add_self_of_le lt.le]
       exact hi
-    have same : digit (i-j) (v-binaryLevel v) = digit (i-(j+1)) (z-binaryLevel z) := by
+    have same : digit (i - j) (v - binaryLevel v) = digit (i - (j + 1)) (z - binaryLevel z) := by
       rw [shift_index l, digit_succ l', step, div_mul_add' _ _ hb]
     simp [l.le, l.ne', succ_le_iff_lt.mpr l, same]
 
 lemma node_children (hn : Exponential n N) (hz : 0 < z) (lt : z < N) :
-    ∃ j < n, n-log z = j+1 ∧ n-log (2*z) = j ∧ n-log (2*z+1) = j ∧
-      Force n j (nodeWord hn z) (nodeWord hn (2*z)) False ∧
-      Force n j (nodeWord hn z) (nodeWord hn (2*z+1)) True := by
+    ∃ j < n, n - log z = j + 1 ∧ n - log (2 * z) = j ∧ n - log (2 * z + 1) = j ∧
+      Force n j (nodeWord hn z) (nodeWord hn (2 * z)) False ∧
+      Force n j (nodeWord hn z) (nodeWord hn (2 * z + 1)) True := by
   have l := ((binaryLevel_pow z).monotone_iff hn).mpr (lt_of_le_of_lt (binaryLevel_spec hz).1 lt)
   have dl := log_two_mul_of_pos hz
   have dr := log_two_mul_add_one_of_pos hz
   have ge := (binaryLevel_spec hz).1
-  have left : 2*z - binaryLevel (2*z) = 2*(z-binaryLevel z) + 0 := by
+  have left : 2 * z - binaryLevel (2 * z) = 2 * (z - binaryLevel z) + 0 := by
     rw [add_zero, binaryLevel_left hz, Arithmetic.mul_sub ge]
-  have right : 2*z+1 - binaryLevel (2*z+1) = 2*(z-binaryLevel z) + 1 := by
-    rw [binaryLevel_right hz, add_comm (2*z) 1, add_sub_of_le (Arithmetic.mul_le_mul_left ge),
+  have right : 2 * z + 1 - binaryLevel (2 * z + 1) = 2 * (z - binaryLevel z) + 1 := by
+    rw [binaryLevel_right hz, add_comm (2 * z) 1, add_sub_of_le (Arithmetic.mul_le_mul_left ge),
       add_comm 1, Arithmetic.mul_sub ge]
-  have lt' : n-(log z+1) < n := by
+  have lt' : n - (log z + 1) < n := by
     apply succ_le_iff_lt.mp
     rw [← shift_index l]
     exact sub_le_self _ _
@@ -1539,24 +1540,24 @@ variable {s R : V → V → V} {A : V → V → Prop} {P : V → Prop}
 variable {n w N M e E C L i W k : V}
 
 def BatchLeft (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
-  PredictLeft s R (A (b/C)) n w N M e E (b%C) u
+  PredictLeft s R (A (b / C)) n w N M e E (b % C) u
 
 def BatchRight (s R : V → V → V) (A : V → V → Prop) (n w N M e E C b u : V) : Prop :=
-  PredictRight s R (A (b/C)) n w N M e E (b%C) u
+  PredictRight s R (A (b / C)) n w N M e E (b % C) u
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma row_hard (hi : i < L)
     (hard : ¬ Predictable (BatchLeft s R A n w N M e E C) (BatchRight s R A n w N M e E C)
-      P (C*L) M W k) :
+      P (C * L) M W k) :
     ¬ Predictable (PredictLeft s R (A i) n w N M e E) (PredictRight s R (A i) n w N M e E)
       P C M W k := by
   rintro ⟨p, hp, adv⟩
   apply hard
   refine ⟨_, join_lt hp hi, ?_⟩
-  have l : BatchLeft s R A n w N M e E C (i*C+p) = PredictLeft s R (A i) n w N M e E p := by
+  have l : BatchLeft s R A n w N M e E C (i * C + p) = PredictLeft s R (A i) n w N M e E p := by
     funext u
     rw [BatchLeft, div_mul_add _ _ hp, mod_mul_add_of_lt _ _ hp]
-  have r : BatchRight s R A n w N M e E C (i*C+p) = PredictRight s R (A i) n w N M e E p := by
+  have r : BatchRight s R A n w N M e E C (i * C + p) = PredictRight s R (A i) n w N M e E p := by
     funext u
     rw [BatchRight, div_mul_add _ _ hp, mod_mul_add_of_lt _ _ hp]
   rwa [l, r]
@@ -1572,21 +1573,21 @@ instance row_eval_defined (n w N M e E : V) :
     𝚺ᴿ₀.DefinableRel₄ (RowEval s R A n w N M e E) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change 𝚺ᴿ₀.DefinableRel₄ (fun i p y u ↦ ∃ v < N, A i v ∧ ∀ l < n, (digit l v = 1 ↔
-    (l < p%n ∧ PackedLookup s R n w M e E p u l) ∨ (¬l < p%n ∧ digit l y = 1)))
+    (l < p % n ∧ PackedLookup s R n w M e E p u l) ∨ (¬l < p % n ∧ digit l y = 1)))
   definability
 
 instance batchLeft_defined (n w N M e E C : V) :
     𝚺ᴿ₀.DefinableRel (BatchLeft s R A n w N M e E C) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change 𝚺ᴿ₀.DefinableRel (fun b u ↦
-    RowEval s R A n w N M e E (b/C) (b%C/N/N) (b%C/N%N) u)
+    RowEval s R A n w N M e E (b / C) (b % C / N / N) (b % C / N % N) u)
   definability
 
 instance batchRight_defined (n w N M e E C : V) :
     𝚺ᴿ₀.DefinableRel (BatchRight s R A n w N M e E C) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   change 𝚺ᴿ₀.DefinableRel (fun b u ↦
-    RowEval s R A n w N M e E (b/C) (b%C/N/N) (b%C%N) u)
+    RowEval s R A n w N M e E (b / C) (b % C / N / N) (b % C % N) u)
   definability
 
 end BatchPredictor
@@ -1596,18 +1597,18 @@ section EstimateTree
 variable {n N D W : V} {A : V → Prop} {r : V → V → V}
 
 noncomputable def asTree (hn : Exponential n N) (W : V) (r : V → V → V) (z : V) : V :=
-  W * r (n-log z) (nodeWord hn z)
+  W * r (n - log z) (nodeWord hn z)
 
 lemma Estimates.tree (h : Estimates A n N D W r) (hn : Exponential n N) :
-    SeedRow N (W*D) D A (asTree hn W r) := by
+    SeedRow N (W * D) D A (asTree hn W r) := by
   constructor
   · intro z _ _
     exact Arithmetic.mul_le_mul_left (h.range _ (sub_le_self _ _) _ (padded_spec hn z).1)
   · intro y hy
     obtain ⟨j, v⟩ := node_leaf_word hn hy
     rw [asTree, j, v, h.leaves _ hy, mul_assoc]
-  · have step (z : V) (hz : 0 < z) (lt : z < N) : ¬ Apart (2*D)
-        (2*asTree hn W r z) (asTree hn W r (2*z) + asTree hn W r (2*z+1)) := by
+  · have step (z : V) (hz : 0 < z) (lt : z < N) : ¬ Apart (2 * D)
+        (2 * asTree hn W r z) (asTree hn W r (2 * z) + asTree hn W r (2 * z + 1)) := by
       obtain ⟨j, hj, eq, l, u, f, g⟩ := node_children hn hz lt
       unfold asTree
       rw [eq, l, u]
@@ -1616,11 +1617,11 @@ lemma Estimates.tree (h : Estimates A n N D W r) (hn : Exponential n N) :
     · intro z hz lt
       simpa only [add_zero, zero_add, mul_zero] using
         (le_of_not_gt (fun b ↦ step z hz lt (Or.inl b)) :
-          2*asTree hn W r z ≤ asTree hn W r (2*z) + asTree hn W r (2*z+1) + 2*D)
+          2 * asTree hn W r z ≤ asTree hn W r (2 * z) + asTree hn W r (2 * z + 1) + 2 * D)
     · intro z hz lt
       simpa only [add_zero, zero_add, mul_zero] using
         (le_of_not_gt (fun b ↦ step z hz lt (Or.inr b)) :
-          asTree hn W r (2*z) + asTree hn W r (2*z+1) ≤ 2*asTree hn W r z + 2*D)
+          asTree hn W r (2 * z) + asTree hn W r (2 * z + 1) ≤ 2 * asTree hn W r z + 2 * D)
 
 end EstimateTree
 
@@ -1630,9 +1631,9 @@ variable {s T : V → V → V} {A : V → V → Prop} {P : V → Prop}
 variable {X n w N M S D L W Q : V} {a : ℕ}
 
 def JointTest (s : V → V → V) (P : V → Prop) (A : V → V → Prop) (n w N M c r : V) : Prop :=
-  SeedFamily s P (A (c/((n+1)*N))) n w N M (c%((n+1)*N)) r
+  SeedFamily s P (A (c / ((n + 1) * N))) n w N M (c % ((n + 1) * N)) r
 
-def RowTree (T : V → V → V) (n N i j z : V) := T (i*((n+1)*N)+j) z
+def RowTree (T : V → V → V) (n N i j z : V) := T (i * ((n + 1) * N) + j) z
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma row_tree_defined [Bounded₂ T] [𝚺ᴿ₀.DefinableFunction₂ T] (n N i : V) :
@@ -1652,7 +1653,7 @@ lemma batch_trees [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
   have d : 𝚺ᴿ₀.DefinableRel F := by
     unfold F JointTest SeedFamily SeedTest Hybrid
     definability
-  obtain ⟨T, b, dT, rows⟩ := seed_trees F (((n+1)*N)*L) hs room.pos
+  obtain ⟨T, b, dT, rows⟩ := seed_trees F (((n + 1) * N) * L) hs room.pos
     (cutoff_step (c := 0) room.cutoff_le) short
   use T
   use b, dT
@@ -1660,15 +1661,15 @@ lemma batch_trees [Bounded₂ s] [𝚺ᴿ₀.DefinableFunction₂ s]
   have df := row_tree_defined (T := T) n N i
   use df.bound, df.graph
   intro j hj y hy
-  have lj : j*N+y < (n+1)*N := by
+  have lj : j * N + y < (n + 1) * N := by
     simpa only [add_comm, mul_comm] using pack_lt hy (le_iff_lt_succ.mp hj)
-  have eq (r : V) : F (i*((n+1)*N)+(j*N+y)) r ↔ SeedTest s P (A i) n w N M j y r := by
+  have eq (r : V) : F (i * ((n + 1) * N) + (j * N + y)) r ↔ SeedTest s P (A i) n w N M j y r := by
     unfold F JointTest SeedFamily
     rw [div_mul_add _ _ lj, mod_mul_add_of_lt _ _ lj, div_mul_add _ _ hy, mod_mul_add_of_lt _ _ hy]
   obtain ⟨bound, leaf, tree, count⟩ := rows _ (join_lt lj hi)
   refine ⟨bound, ?_, tree, count.congr ?_⟩
   · intro r hr
-    by_cases hit : F (i*((n+1)*N)+(j*N+y)) r
+    by_cases hit : F (i * ((n + 1) * N) + (j * N + y)) r
     · simp [RowTree, truthBit, (eq r).mp hit, (leaf r hr).1 hit]
     · simp [RowTree, truthBit, mt (eq r).mpr hit, (leaf r hr).2 hit]
   · intro r _
@@ -1706,7 +1707,7 @@ lemma first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (hn : 1 ≤ n) (size : n ^ 3 ≤ log X)
     (power : Exponential n N) (hm : Exponential w M) (scale : W ≤ X)
     (code : CodingFor X (X ^ 4 * L) M W 2) :
-    ∃ S, 0 < S ∧ S ≤ (log X)^(2*firstScale K) ∧ SeedOracle N (W*S) S L := by
+    ∃ S, 0 < S ∧ S ≤ (log X) ^ (2 * firstScale K) ∧ SeedOracle N (W * S) S L := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨B, z, S, N', h⟩ := initial_pass K big base wide hn size
   have eq := h.output.uniq power
@@ -1719,9 +1720,10 @@ lemma first_seed_oracle (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
   have := h.design.bounded
   have := h.design.formula
   let s := wordSets (firstBits K : V) (firstAlphabet K : V) w B z
-  let e := ceilingLog (log X)/4
+  let e := ceilingLog (log X) / 4
   let C := predictorSize n N D
-  have bound : C*L ≤ X^4*L := Arithmetic.mul_le_mul_right (predictor_size power h.output_le ld)
+  have bound : C * L ≤ X ^ 4 * L := Arithmetic.mul_le_mul_right
+      (predictor_size power h.output_le ld)
   use S
   use h.seed.range_pos, h.short
   intro A dA
@@ -1744,24 +1746,24 @@ variable {X t S n N w M e E B w₁ M₁ : V} {s : V → V → V} {a : ℕ}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma precision_budget {H R : V} (base : 2 ≤ H) (ht : t ≤ H) (d : ℕ) :
-    t*(2*((2*H^d)*R)) ≤ H^(d+10)*R := by
-  have two : (2 : V)*2 ≤ H^2 := by
+    t * (2 * ((2 * H ^ d) * R)) ≤ H ^ (d + 10) * R := by
+  have two : (2 : V) * 2 ≤ H ^ 2 := by
     rw [sq]
     exact (Arithmetic.mul_le_mul_right base).trans (Arithmetic.mul_le_mul_left base)
-  have le : t*(2*2) ≤ H^10 := calc
-    _ ≤ H*(H^2) := (Arithmetic.mul_le_mul_right ht).trans (Arithmetic.mul_le_mul_left two)
-    _ = H^3 := by rw [pow_succ H 2, mul_comm]
+  have le : t * (2 * 2) ≤ H ^ 10 := calc
+    _ ≤ H * (H ^ 2) := (Arithmetic.mul_le_mul_right ht).trans (Arithmetic.mul_le_mul_left two)
+    _ = H ^ 3 := by rw [pow_succ H 2, mul_comm]
     _ ≤ _ := pow_le_pow_right₀ (one_lt_two.le.trans base) (by decide)
-  rw [pow_add, mul_comm (H^d)]
+  rw [pow_add, mul_comm (H ^ d)]
   apply le_trans _ (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_right le))
   exact le_of_eq (by ac_rfl)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma precision_space {H R : V} {d p : ℕ} (base : 2 ≤ H) (small : R ≤ H ^ p) :
-    2*((2*H^d)*(H^(d+10)*R)) ≤ H^(2+d+(d+10+p)) := by
-  rw [pow_add H (2+d), pow_add H 2 d, pow_add H (d+10) p,
-    ← mul_assoc 2 (2*H^d), ← mul_assoc 2 2]
-  have two : (2 : V)*2 ≤ H^2 := by
+    2 * ((2 * H ^ d) * (H ^ (d + 10) * R)) ≤ H ^ (2 + d + (d + 10 + p)) := by
+  rw [pow_add H (2 + d), pow_add H 2 d, pow_add H (d + 10) p,
+    ← mul_assoc 2 (2 * H ^ d), ← mul_assoc 2 2]
+  have two : (2 : V) * 2 ≤ H ^ 2 := by
     rw [sq]
     exact (Arithmetic.mul_le_mul_right base).trans (Arithmetic.mul_le_mul_left base)
   exact (Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_right two)).trans
@@ -1777,26 +1779,26 @@ lemma two_pass_counting (K d : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (short : M ≤ (log X) ^ a)
     (coding₁ : CodingFor X (X ^ 4 * ((n + 1) * N)) M₁ ((log X) ^ (d + 10)) 2)
     (coding₂ : CodingFor X (predictorSize n N B) M ((log X) ^ d) 1) :
-    ∃ D, 0 < D ∧ D ≤ (log X)^(d+10+2*firstScale K) ∧
-      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r := by
+    ∃ D, 0 < D ∧ D ≤ (log X) ^ (d + 10 + 2 * firstScale K) ∧
+      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X) ^ d) r := by
   have high := (first_threshold K big).1
   have one := one_lt_two.le.trans high
   have floor := cutoff_step (c := 0) room.cutoff_le
-  have scale : (log X)^(d+10) ≤ X :=
+  have scale : (log X) ^ (d + 10) ≤ X :=
     (short_lt room.pos floor (pow_le_pow_right₀ one
-      (show d+10 ≤ a by omega))).le
+      (show d + 10 ≤ a by omega))).le
   obtain ⟨R, pr, small, oracle⟩ :=
     first_seed_oracle K big base wide positive size ht hm₁ scale coding₁
-  have pos := mul_pos (pow_pos (lt_of_lt_of_le zero_lt_two high) (d+10)) pr
+  have pos := mul_pos (pow_pos (lt_of_lt_of_le zero_lt_two high) (d + 10)) pr
   refine ⟨_, pos, ?_, ?_⟩
-  · rw [pow_add _ (d+10)]
+  · rw [pow_add _ (d + 10)]
     exact Arithmetic.mul_le_mul_left small
   intro A dA
   obtain ⟨G, H, _, _, reduce⟩ :=
     second_predictor_pass room floor design ht hn hm he hb short A
   obtain ⟨P, dp, hard⟩ := coding₂.source (G := G) (H := H) le_rfl
   obtain ⟨r, est⟩ := reduce P dp _ _ pos oracle
-  have space : 2*((2*(log X)^d)*((log X)^(d+10)*R)) < X^(0+1 : ℕ) := by
+  have space : 2 * ((2 * (log X) ^ d) * ((log X) ^ (d + 10) * R)) < X ^ (0 + 1 : ℕ) := by
     rw [pow_one]
     exact short_lt room.pos floor ((precision_space high small).trans
       (pow_le_pow_right₀ one degrees))
@@ -1815,7 +1817,7 @@ lemma CodingFor.shrink (h : CodingFor X U M W k) (le : V' ≤ U) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma output_power (pos : 0 < X) (size : n ≤ (C : V) * log X) :
-    ∃ N, Exponential n N ∧ N ≤ X^C := by
+    ∃ N, Exponential n N ∧ N ≤ X ^ C := by
   obtain ⟨b, lb, hb, _⟩ := log_pos pos
   obtain ⟨N, ⟨ln, hn⟩, _⟩ := power_initial_segment (power_scale hb C)
     (show n ≤ log X * (C : V) by rwa [mul_comm])
@@ -1824,17 +1826,17 @@ lemma output_power (pos : 0 < X) (size : n ≤ (C : V) * log X) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma batch_size (hn : Exponential n N) (le : N ≤ X ^ C) :
-    X^4*((n+1)*N) ≤ X^(4+C*2) := by
+    X ^ 4 * ((n + 1) * N) ≤ X ^ (4 + C * 2) := by
   rw [pow_add X 4, pow_mul, sq]
   exact Arithmetic.mul_le_mul_left (times_le ((succ_le_iff_lt.mpr hn.lt).trans le) le)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma full_size (hn : Exponential n N) (le : N ≤ X ^ C) :
-    predictorSize n N (N^16) ≤ X^(C*19) := by
+    predictorSize n N (N ^ 16) ≤ X ^ (C * 19) := by
   calc
-    _ ≤ N*(N*(N*N^16)) :=
+    _ ≤ N * (N * (N * N ^ 16)) :=
       Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_right hn.lt.le))
-    _ = N^19 := by
+    _ = N ^ 19 := by
       rw [pow_succ N 18, pow_succ N 17, pow_succ N 16]
       ac_rfl
     _ ≤ _ := by
@@ -1844,14 +1846,14 @@ lemma full_size (hn : Exponential n N) (le : N ≤ X ^ C) :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma four_bits : Exponential (4 : V) ((16 : ℕ) : V) := by
   have h := standard_power (V := V) 4
-  rw [show (2^4 : ℕ) = 16 from rfl, Nat.cast_ofNat] at h
+  rw [show (2 ^ 4 : ℕ) = 16 from rfl, Nat.cast_ofNat] at h
   exact h
 
 def LocalCodes (X : V) (C K d : ℕ) : Prop :=
-  (∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V)*ceilingLog (log X) ∧
-    Exponential w M ∧ CodingFor X (X^(4+C*2)) M ((log X)^(d+10)) 2) ∧
-  (∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V)*ceilingLog (log X) ∧
-    Exponential w M ∧ CodingFor X (X^(C*19)) M ((log X)^d) 1)
+  (∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V) * ceilingLog (log X) ∧
+    Exponential w M ∧ CodingFor X (X ^ (4 + C * 2)) M ((log X) ^ (d + 10)) 2) ∧
+  (∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V) * ceilingLog (log X) ∧
+    Exponential w M ∧ CodingFor X (X ^ (C * 19)) M ((log X) ^ d) 1)
 
 end DescriptionBounds
 
@@ -1859,17 +1861,17 @@ section Estimates
 
 variable {X n : V}
 
-def estimateFloor (C K : ℕ) := 2 + 124*(2*124+4) + C + K
-def estimateDegree (K d : ℕ) := 2+d+(d+10+2*firstScale K) + 2*K
+def estimateFloor (C K : ℕ) := 2 + 124 * (2 * 124 + 4) + C + K
+def estimateDegree (K d : ℕ) := 2 + d + (d + 10 + 2 * firstScale K) + 2 * K
 def estimateThreshold (C K d : ℕ) :=
-  firstThreshold K + 2^estimateFloor C K + cutoff (estimateDegree K d) 1
+  firstThreshold K + 2 ^ estimateFloor C K + cutoff (estimateDegree K d) 1
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma estimate_sizes (C K d : ℕ) (large : (estimateThreshold C K d : V) ≤ log X) :
     (firstThreshold K : V) ≤ log X ∧ CountRoom X (estimateDegree K d) ∧
-    2 ≤ ceilingLog (log X) ∧ (124 : V)*(2*124+4) ≤ ceilingLog (log X) ∧
+    2 ≤ ceilingLog (log X) ∧ (124 : V) * (2 * 124 + 4) ≤ ceilingLog (log X) ∧
     (C : V) ≤ ceilingLog (log X) ∧ (K : V) ≤ ceilingLog (log X) := by
-  have large' : (firstThreshold K : V) + ((2^estimateFloor C K : ℕ) : V) +
+  have large' : (firstThreshold K : V) + ((2 ^ estimateFloor C K : ℕ) : V) +
       (cutoff (estimateDegree K d) 1 : V) ≤ log X := by
     simpa only [estimateThreshold, Nat.cast_add] using large
   have big := le_trans le_self_add large'
@@ -1877,7 +1879,7 @@ lemma estimate_sizes (C K d : ℕ) (large : (estimateThreshold C K d : V) ≤ lo
   obtain ⟨_, room, U, hu, low, _⟩ := first_threshold K first
   have fl := ((standard_power (estimateFloor C K)).monotone_le_iff hu).mpr
     (le_trans le_add_self (big.trans low))
-  have fl' : (2 : V)+124*(2*124+4)+(C : V)+(K : V) ≤ ceilingLog (log X) := by
+  have fl' : (2 : V) + 124 * (2 * 124 + 4) + (C : V) + (K : V) ≤ ceilingLog (log X) := by
     simpa only [estimateFloor, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using fl
   have both := le_trans le_self_add fl'
   have left := le_trans le_self_add both
@@ -1887,18 +1889,18 @@ lemma estimate_sizes (C K d : ℕ) (large : (estimateThreshold C K d : V) ≤ lo
 lemma estimates_exist (C K d : ℕ) (hc : 1 ≤ C)
     (large : (estimateThreshold C K d : V) ≤ log X) (length : n ≤ (C : V) * log X)
     (codes : LocalCodes X C K d) :
-    ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧ D ≤ (log X)^(d+10+2*firstScale K) ∧
-      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r := by
+    ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧ D ≤ (log X) ^ (d + 10 + 2 * firstScale K) ∧
+      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X) ^ d) r := by
   obtain ⟨big, room, base, floor, cl, kl⟩ := estimate_sizes C K d large
   obtain ⟨⟨w₁, M₁, l₁, u₁, hm₁, code₁⟩, w, M, l, u, hm, code₂⟩ := codes
   obtain ⟨N, hn, bound⟩ := output_power room.pos length
   obtain ⟨high, _, U, hu, _, cap, _⟩ := first_threshold K big
-  have width : w ≤ ceilingLog (log X)^2 := by
+  have width : w ≤ ceilingLog (log X) ^ 2 := by
     rw [sq]
     exact u.trans (Arithmetic.mul_le_mul_right kl)
-  have short : M ≤ (log X)^(estimateDegree K d) := by
+  have short : M ≤ (log X) ^ (estimateDegree K d) := by
     obtain ⟨M', hm', small⟩ := scaled_length hu cap high K
-      (show w ≤ ceilingLog (log X)*(K : V) by rwa [mul_comm])
+      (show w ≤ ceilingLog (log X) * (K : V) by rwa [mul_comm])
     rw [hm'.uniq hm] at small
     exact small.trans (pow_le_pow_right₀ (one_lt_two.le.trans high) (Nat.le_add_left _ _))
   have hc' : (1 : V) ≤ (C : V) := by simpa using (Nat.cast_le (α := V)).mpr hc
@@ -1919,7 +1921,7 @@ section MessageSizes
 
 variable {X H b B R v : V} {q : ℕ}
 
-def messageFactor (C : ℕ) := 2^20*(C+1)
+def messageFactor (C : ℕ) := 2 ^ 20 * (C + 1)
 noncomputable def messageLength (X : V) (C : ℕ) := log X * (messageFactor C : V)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -1929,14 +1931,14 @@ lemma message_power (C : ℕ) (pos : 0 < X) : ∃ B, Exponential (messageLength 
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma locations_bound (base : 2 ≤ H) (size : b ≤ H ^ 2) :
-    (b+1)*b < H^12 := by
+    (b + 1) * b < H ^ 12 := by
   have hh : 1 < H := lt_of_lt_of_le one_lt_two base
-  have le : 1 ≤ H^2 := one_le_pow₀ hh.le
-  have left : b+1 ≤ H^3 := calc
-    _ ≤ H^2+H^2 := (add_le_add_left size 1).trans (add_le_add_right le _)
-    _ = 2*H^2 := (two_mul _).symm
-    _ ≤ H*H^2 := Arithmetic.mul_le_mul_right base
-    _ = H^3 := by rw [pow_succ H 2, mul_comm]
+  have le : 1 ≤ H ^ 2 := one_le_pow₀ hh.le
+  have left : b + 1 ≤ H ^ 3 := calc
+    _ ≤ H ^ 2 + H ^ 2 := (add_le_add_left size 1).trans (add_le_add_right le _)
+    _ = 2 * H ^ 2 := (two_mul _).symm
+    _ ≤ H * H ^ 2 := Arithmetic.mul_le_mul_right base
+    _ = H ^ 3 := by rw [pow_succ H 2, mul_comm]
   apply lt_of_le_of_lt (times_le left size)
   rw [← pow_add]
   exact pow_lt_pow_right₀ hh (by decide)
@@ -1944,24 +1946,24 @@ lemma locations_bound (base : 2 ≤ H) (size : b ≤ H ^ 2) :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma message_space (C : ℕ) (base : 2 ≤ log X)
     (fit : 2 * (q + 1) ≤ messageFactor C) (hb : Exponential (messageLength X C) B) :
-    X^q * X ≤ B := by
+    X ^ q * X ≤ B := by
   have one := one_lt_two.le.trans base
   obtain ⟨U, _, hu, lt⟩ := log_pos (lt_of_lt_of_le (zero_lt_one.trans_le one) (log_le_self X))
-  have small : log X+1 ≤ log X*2 := by rw [mul_two]; exact add_le_add_right one _
-  have f : (2 : V)*((q+1 : ℕ) : V) ≤ (messageFactor C : V) := by
+  have small : log X + 1 ≤ log X * 2 := by rw [mul_two]; exact add_le_add_right one _
+  have f : (2 : V) * ((q + 1 : ℕ) : V) ≤ (messageFactor C : V) := by
     simpa only [Nat.cast_mul, Nat.cast_ofNat] using (Nat.cast_le (α := V)).mpr fit
-  have le : (log X+1)*((q+1 : ℕ) : V) ≤ messageLength X C := by
+  have le : (log X + 1) * ((q + 1 : ℕ) : V) ≤ messageLength X C := by
     apply le_trans (Arithmetic.mul_le_mul_right small)
     rw [mul_assoc]
     exact Arithmetic.mul_le_mul_left f
   rw [← pow_succ]
   exact (pow_le_pow_left₀ (Arithmetic.zero_le _) lt.le _).trans
-    ((power_scale hu.succ (q+1)).monotone_le hb le)
+    ((power_scale hu.succ (q + 1)).monotone_le hb le)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma message_locations (C : ℕ) (base : 2 ≤ log X)
     (big : (messageFactor C : V) ≤ log X) :
-    0 < messageLength X C ∧ (messageLength X C+1)*messageLength X C < (log X)^12 := by
+    0 < messageLength X C ∧ (messageLength X C + 1) * messageLength X C < (log X) ^ 12 := by
   have m : (0 : V) < (messageFactor C : V) := by
     have h : 0 < messageFactor C := by unfold messageFactor; omega
     simpa using (Nat.cast_lt (α := V)).mpr h
@@ -1969,13 +1971,13 @@ lemma message_locations (C : ℕ) (base : 2 ≤ log X)
     (by rw [sq]; exact Arithmetic.mul_le_mul_left big)⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma rate_to_count (h : 0 < H) (rate : H ^ 12 * v ≤ R) : v ≤ R/H^12 := by
-  have e := div_monotone rate (H^12)
+lemma rate_to_count (h : 0 < H) (rate : H ^ 12 * v ≤ R) : v ≤ R / H ^ 12 := by
+  have e := div_monotone rate (H ^ 12)
   rwa [div_mul_right _ (pow_pos h 12)] at e
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma rate_to_total {m : V} (h : 0 < R) (size : m < H ^ 12) : m*(R/H^12) < R := by
-  rcases (Arithmetic.zero_le (R/H^12)).eq_or_lt with z | pos
+lemma rate_to_total {m : V} (h : 0 < R) (size : m < H ^ 12) : m * (R / H ^ 12) < R := by
+  rcases (Arithmetic.zero_le (R / H ^ 12)).eq_or_lt with z | pos
   · rwa [← z, mul_zero]
   · exact lt_of_lt_of_le (mul_lt_mul_of_pos_right size pos) (mul_div_le _ _)
 
@@ -1987,13 +1989,13 @@ variable {X N M W k b B : V} {C q : ℕ}
 
 def Pointwise (Test : V → V → V → V → Prop) (One : V → Prop)
     (Y : V → V → Prop) (X b p : V) (a : ℕ) : Prop :=
-  ∃ R, 0 < R ∧ R ≤ (log X)^a ∧
+  ∃ R, 0 < R ∧ R ≤ (log X) ^ a ∧
     ∃ (key : V → V) (bad : V → V → Prop),
       (∀ j < R, key j < X) ∧ 𝚺ᴿ₀.DefinableRel bad ∧
-      (∀ i < (b+1)*b, ∃ v, CountOf R (bad i) v ∧ (log X)^12*v ≤ R) ∧
-      ∀ j < R, ∀ i ≤ b, ∀ l < b, ¬bad (i*b+l) j →
-        ∃ q < X, Test p (key j) (i*b+l) q ∧
-          (∀ r < X, Test p (key j) (i*b+l) r → r = q) ∧
+      (∀ i < (b + 1) * b, ∃ v, CountOf R (bad i) v ∧ (log X) ^ 12 * v ≤ R) ∧
+      ∀ j < R, ∀ i ≤ b, ∀ l < b, ¬bad (i * b + l) j →
+        ∃ q < X, Test p (key j) (i * b + l) q ∧
+          (∀ r < X, Test p (key j) (i * b + l) r → r = q) ∧
           ∀ y, Y y i → (One q ↔ digit l y = 1)
 
 def PointCode (X M W : V) (C q : ℕ) : Prop :=
@@ -2003,7 +2005,7 @@ def PointCode (X M W : V) (C q : ℕ) : Prop :=
         𝚺ᴿ₀.DefinablePred One ∧
       ∀ B, Exponential (messageLength X C) B →
         ∀ Y : V → V → Prop, 𝚺ᴿ₀.DefinableRel Y → WordTable Y B (messageLength X C) →
-          ∃ P : V → Prop, 𝚺ᴿ₀.DefinablePred P ∧ ∀ p < X^q,
+          ∃ P : V → Prop, 𝚺ᴿ₀.DefinablePred P ∧ ∀ p < X ^ q,
             Advantage P (G p) (H p) M W 1 → Pointwise Test One Y X (messageLength X C) p a
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -2017,7 +2019,7 @@ omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma PointCode.coding (localCode : PointCode X M W C q)
     (base : 2 ≤ log X) (big : (messageFactor C : V) ≤ log X)
     (fit : 2 * (q + 1) ≤ messageFactor C) (hk : 1 ≤ k) :
-    CodingFor X (X^q) M W k := by
+    CodingFor X (X ^ q) M W k := by
   intro L le G H dG dH
   obtain ⟨a, Test, One, deg, room, test, one, encode⟩ := localCode G H dG dH
   obtain ⟨B, hb⟩ := message_power C room.pos
@@ -2034,23 +2036,23 @@ lemma PointCode.coding (localCode : PointCode X M W C q)
   obtain ⟨R, pr, small, key, bad, bound, db, rate, ok⟩ :=
     localBound p (lt_of_lt_of_le hp le) (adv.lower hk)
   use R
-  refine ⟨R/((log X)^12), small, rate_to_total pr size, key, bad, bound, db, ?_, ok⟩
+  refine ⟨R / ((log X) ^ 12), small, rate_to_total pr size, key, bad, bound, db, ?_, ok⟩
   intro i hi
   obtain ⟨v, count, good⟩ := rate i hi
   use v
   exact ⟨rate_to_count (lt_of_lt_of_le zero_lt_two base) good, count⟩
 
 def HasPointCode (X : V) (C K d q : ℕ) : Prop :=
-  ∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V)*ceilingLog (log X) ∧
-    Exponential w M ∧ PointCode X M ((log X)^d) C q
+  ∃ w M, ceilingLog (log X) ≤ w ∧ w ≤ (K : V) * ceilingLog (log X) ∧
+    Exponential w M ∧ PointCode X M ((log X) ^ d) C q
 
 lemma exists_estimates_of_hasPointCode {n : V} (C K d : ℕ) (hc : 1 ≤ C)
     (large : (estimateThreshold C K d : V) ≤ log X)
     (big : (messageFactor C : V) ≤ log X) (length : n ≤ (C : V) * log X)
     (first : HasPointCode X C K (d + 10) (4 + C * 2))
     (second : HasPointCode X C K d (C * 19)) :
-    ∃ N D, Exponential n N ∧ N ≤ X^C ∧ 0 < D ∧ D ≤ (log X)^(d+10+2*firstScale K) ∧
-      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X)^d) r := by
+    ∃ N D, Exponential n N ∧ N ≤ X ^ C ∧ 0 < D ∧ D ≤ (log X) ^ (d + 10 + 2 * firstScale K) ∧
+      ∀ A : V → Prop, 𝚺ᴿ₀.DefinablePred A → ∃ r, Estimates A n N D ((log X) ^ d) r := by
   have base := (first_threshold K (estimate_sizes C K d large).1).1
   obtain ⟨v, U, lv, uv, hv, code₁⟩ := first
   obtain ⟨w, M, lw, uw, hm, code₂⟩ := second

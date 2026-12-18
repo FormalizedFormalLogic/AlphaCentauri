@@ -994,14 +994,14 @@ lemma binaryLevel_graph (w z : V) : w = binaryLevel z ↔ Exponential (log z) w 
 lemma binaryLevel_pow (z : V) : Exponential (log z) (binaryLevel z) :=
   (binaryLevel_graph _ z).mp rfl
 
-lemma binaryLevel_spec (hz : 0 < z) : binaryLevel z ≤ z ∧ z < 2*binaryLevel z := by
+lemma binaryLevel_spec (hz : 0 < z) : binaryLevel z ≤ z ∧ z < 2 * binaryLevel z := by
   obtain ⟨w, l, hw, h⟩ := log_pos hz
   rw [← (binaryLevel_graph w z).mpr hw]
   use l
 
 instance binaryLevel_bounded : Bounded₁ (binaryLevel : V → V) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : DefinableBoundedFunction₁ (fun x : V ↦ x+1) := by definability
+  have d : DefinableBoundedFunction₁ (fun x : V ↦ x + 1) := by definability
   obtain ⟨t, ht⟩ := d.left
   use t
   intro v
@@ -1023,13 +1023,13 @@ lemma binaryLevel_eq (hw : Pow2 w) (l : w ≤ z) (h : z < 2 * w) : binaryLevel z
   rw [log_eq_of_pos (lt_of_lt_of_le hw.pos l) (exponential_of_pow2 hw) l h]
   exact exponential_of_pow2 hw
 
-lemma binaryLevel_left (hz : 0 < z) : binaryLevel (2*z) = 2*binaryLevel z := by
+lemma binaryLevel_left (hz : 0 < z) : binaryLevel (2 * z) = 2 * binaryLevel z := by
   symm
   apply (binaryLevel_graph _ _).mpr
   rw [log_two_mul_of_pos hz]
   exact (binaryLevel_pow z).succ
 
-lemma binaryLevel_right (hz : 0 < z) : binaryLevel (2*z+1) = 2*binaryLevel z := by
+lemma binaryLevel_right (hz : 0 < z) : binaryLevel (2 * z + 1) = 2 * binaryLevel z := by
   symm
   apply (binaryLevel_graph _ _).mpr
   rw [log_two_mul_add_one_of_pos hz]
@@ -1052,21 +1052,21 @@ structure CountRoom (X : V) (a : ℕ) : Prop where
   large : 1 < X
   cutoff_le : (cutoff a 1 : V) ≤ log X
 
-lemma times_le {x y u v : V} (h : x ≤ u) (k : y ≤ v) : x*y ≤ u*v :=
+lemma times_le {x y u v : V} (h : x ≤ u) (k : y ≤ v) : x * y ≤ u * v :=
   (Arithmetic.mul_le_mul_right h).trans (Arithmetic.mul_le_mul_left k)
 
 lemma le_of_balance {a b x y : V} (h : x ≤ y) (e : a + y = b + x) : a ≤ b := by
   apply (add_le_add_iff_right x).mp
   exact (add_le_add_right h _).trans_eq e
 
-lemma standard_power (k : ℕ) : Exponential (k : V) ((2^k : ℕ) : V) := by
+lemma standard_power (k : ℕ) : Exponential (k : V) ((2 ^ k : ℕ) : V) := by
   simpa using power_scale (V := V) Exponential.exponential_one_two k
 
 lemma cutoff_step {a c : ℕ} (h : (cutoff a (c + 1) : V) ≤ log X) : (cutoff a c : V) ≤ log X := by
   have hc : cutoff a c ≤ cutoff a (c + 1) := by simp only [cutoff]; omega
   exact le_trans (Nat.cast_le.mpr hc) h
 
-def Brief (n : V) : Prop := ∃ X d, CountRoom X d ∧ n ≤ (log X)^d
+def Brief (n : V) : Prop := ∃ X d, CountRoom X d ∧ n ≤ (log X) ^ d
 
 lemma CountRoom.enlarge (room : CountRoom X d) (le : X ≤ Y) : CountRoom Y d :=
   ⟨room.large.trans_le le, room.cutoff_le.trans (log_monotone le)⟩
@@ -1077,8 +1077,8 @@ lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   exact ⟨d,room,le.trans bound⟩
 
 lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
-  let L : V := ((2^cutoff d 1 : ℕ) : V)
-  let Y := 2+X+L
+  let L : V := ((2 ^ cutoff d 1 : ℕ) : V)
+  let Y := 2 + X + L
   have two : (2 : V) ≤ Y := le_trans le_self_add le_self_add
   have xl : X ≤ Y := le_trans le_add_self le_self_add
   have lim : (cutoff d 1 : V) ≤ log Y :=
@@ -1088,16 +1088,16 @@ lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   exact ⟨d,⟨one_lt_two.trans_le two,lim⟩,
     h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xl) d)⟩
 
-lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m*n) := by
+lemma Brief.mul (l : Brief m) (r : Brief n) : Brief (m * n) := by
   obtain ⟨X,d,_,hm⟩ := l
   obtain ⟨Y,e,_,hn⟩ := r
-  apply brief_of_bound (X := X+Y) (d := d+e)
+  apply brief_of_bound (X := X + Y) (d := d + e)
   rw [pow_add]
   exact times_le (hm.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone le_self_add) d))
     (hn.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone le_add_self) e))
 
 lemma standard_brief (m : ℕ) : Brief (m : V) := by
-  apply brief_of_bound (d := 1) (X := ((2^m : ℕ) : V))
+  apply brief_of_bound (d := 1) (X := ((2 ^ m : ℕ) : V))
   rw [pow_one,(standard_power (V := V) m).log_eq_of_exp]
 
 end ShortIntervals

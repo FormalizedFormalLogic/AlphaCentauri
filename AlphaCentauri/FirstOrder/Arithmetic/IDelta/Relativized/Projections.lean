@@ -26,15 +26,15 @@ variable {S h m q r d : V} {F : WordField p}
 section CoefficientColumns
 
 def CoeffColumn (p w h x i a : V) : Prop :=
-  ∀ j < h+1, slot w p a j = digit (i+w*(h-j)) x
+  ∀ j < h + 1, slot w p a j = digit (i + w * (h - j)) x
 
 lemma PolySpace.column (R : PolySpace p w K h) (gt : 1 < p) (x i : V) : ∃! a, a < K ∧ CoeffColumn p
     w h x i a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun j y ↦ y = digit (i+w*(h-j)) x
+  let G := fun j y ↦ y = digit (i + w * (h - j)) x
   have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
   obtain ⟨a,ha,ca⟩ := slot_pack (F := G) R.hp R.hk
-    (fun j _ ↦ ⟨_,(digit_le_one (i+w*(h-j)) x).trans_lt gt,rfl⟩)
+    (fun j _ ↦ ⟨_,(digit_le_one (i + w * (h - j)) x).trans_lt gt,rfl⟩)
   use a, ⟨ha,ca⟩
   intro b hb
   exact slot_ext R.hp R.hk hb.left ha (fun j hj ↦ (hb.right j hj).trans (ca j hj).symm)
@@ -44,16 +44,16 @@ lemma column_ext (wpos : 0 < w) (hK : Exponential (w * (h + 1)) K) (hx : x < K) 
   apply word_ext hK hx hy
   intro j hj
   have lo := mod_lt j wpos
-  have hi : j/w < h+1 := div_lt_of_lt_mul (by rw [mul_comm]; exact hj)
-  have cut : h-(h-j/w) = j/w := by
+  have hi : j / w < h + 1 := div_lt_of_lt_mul (by rw [mul_comm]; exact hj)
+  have cut : h - (h - j / w) = j / w := by
     have e := lt_succ_iff_le.mp hi
     have g := sub_add_self_of_le e
-    apply add_right_cancel (b := h-j/w)
+    apply add_right_cancel (b := h - j / w)
     rw [sub_add_self_of_le (sub_le_self _ _),add_comm,g]
   obtain ⟨a,ca,cb⟩ := same _ lo
-  have fit : h-j/w < h+1 := lt_succ_iff_le.mpr (sub_le_self _ _)
+  have fit : h - j / w < h + 1 := lt_succ_iff_le.mpr (sub_le_self _ _)
   have eq := (ca _ fit).symm.trans (cb _ fit)
-  rw [cut,add_comm (j%w),div_add_mod] at eq
+  rw [cut,add_comm (j % w),div_add_mod] at eq
   rw [eq]
 
 lemma PolySpace.eval_ext (R : PolySpace p w K h) (F : WordField p) (short : Brief p) (small : h < p)
@@ -61,7 +61,7 @@ lemma PolySpace.eval_ext (R : PolySpace p w K h) (F : WordField p) (short : Brie
   by_contra ne
   obtain ⟨X,d,room,top⟩ := short
   obtain ⟨v,hv,count⟩ := F.polynomial_agreement R.hp R.hk room top (small.le.trans top) ha hb ne
-  have full : CountOf p (F.Common w K (h+1) a b) (p*1) :=
+  have full : CountOf p (F.Common w K (h + 1) a b) (p * 1) :=
     (sum_constant p 1).congr (fun t ht ↦ by simp [truthBit,same _ ht])
   have eq := count.unique full
   rw [mul_one] at eq
@@ -73,13 +73,13 @@ section ColumnState
 
 structure ColumnSpace (p w K h S : V) : Prop extends PolySpace p w K h where
   width : 0 < w
-  state : Exponential (w*w) S
+  state : Exponential (w * w) S
   short : Brief p
   degree : h < p
   gt : 1 < p
 
 def AtColumn (F : WordField p) (w K h x i t y : V) : Prop :=
-  ∃ a < K, CoeffColumn p w h x i a ∧ F.Evaluates w K (h+1) a t y
+  ∃ a < K, CoeffColumn p w h x i a ∧ F.Evaluates w K (h + 1) a t y
 
 def ColumnState (F : WordField p) (w K h x t z : V) : Prop :=
   ∀ i < w, AtColumn F w K h x i t (slot w p z i)
@@ -134,51 +134,52 @@ variable {H L k Y : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma column_width_bound (large : 4 ≤ L) (poly : L ^ 11 ≤ 2 * H) (bound : w ≤ 2 * L) :
-    2*(w*w+w*w)*(w*w+w*w) ≤ H := by
+    2 * (w * w + w * w) * (w * w + w * w) ≤ H := by
   have t := times_le bound bound
   have u := add_le_add t t
-  have lp : 256 ≤ L^7 := by
-    have d : (256 : V) ≤ 4^7 :=
-      le_self_add.trans_eq (show (256 : V)+16128 = 4^7 by grind only)
+  have lp : 256 ≤ L ^ 7 := by
+    have d : (256 : V) ≤ 4 ^ 7 :=
+      le_self_add.trans_eq (show (256 : V) + 16128 = 4 ^ 7 by grind only)
     exact d.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) large 7)
   apply (mul_le_mul_iff_right₀ zero_lt_two).mp
   calc
-    _ ≤ 2*(2*(2*L*(2*L)+2*L*(2*L))*(2*L*(2*L)+2*L*(2*L))) :=
+    _ ≤ 2 * (2 * (2 * L * (2 * L) + 2 * L * (2 * L)) * (2 * L * (2 * L) + 2 * L * (2 * L))) :=
       Arithmetic.mul_le_mul_left (times_le (Arithmetic.mul_le_mul_left u) u)
-    _ = 256*L^4 := by grind only
-    _ ≤ L^7*L^4 := Arithmetic.mul_le_mul_right lp
-    _ = L^11 := by rw [← pow_add]
+    _ = 256 * L ^ 4 := by grind only
+    _ ≤ L ^ 7 * L ^ 4 := Arithmetic.mul_le_mul_right lp
+    _ = L ^ 11 := by rw [← pow_add]
     _ ≤ _ := poly
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma two_level_blocks (hp : Exponential H Y) (pos : 0 < k) (fit : 2 * k * k ≤ H) : ∃ r M, 0 < r ∧ H
-    ≤ r^2 ∧ Exponential (k*r) M := by
-  let r := H/k
-  have lo : 2*k ≤ r := by
+    ≤ r ^ 2 ∧ Exponential (k * r) M := by
+  let r := H / k
+  have lo : 2 * k ≤ r := by
     have t := div_monotone fit k
-    rwa [mul_comm (2*k) k, div_mul_right _ pos] at t
+    rwa [mul_comm (2 * k) k, div_mul_right _ pos] at t
   have pr : 0 < r := (mul_pos zero_lt_two pos).trans_le lo
   obtain ⟨M,⟨_,hM⟩,_⟩ := power_initial_segment hp (mul_div_le H k)
   refine ⟨r,M,pr,?_,hM⟩
-  have step : r+1 ≤ 2*r := by rw [two_mul]; exact add_le_add_right (pos_iff_one_le.mp pr) _
+  have step : r + 1 ≤ 2 * r := by rw [two_mul]; exact add_le_add_right (pos_iff_one_le.mp pr) _
   calc
-    H ≤ k*(r+1) := (lt_mul_div H pos).le
-    _ ≤ k*(2*r) := Arithmetic.mul_le_mul_left step
-    _ = 2*k*r := by grind only
-    _ ≤ r*r := Arithmetic.mul_le_mul_right lo
-    _ = r^2 := (sq _).symm
+    H ≤ k * (r + 1) := (lt_mul_div H pos).le
+    _ ≤ k * (2 * r) := Arithmetic.mul_le_mul_left step
+    _ = 2 * k * r := by grind only
+    _ ≤ r * r := Arithmetic.mul_le_mul_right lo
+    _ = r ^ 2 := (sq _).symm
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma column_blocks (large : (fieldThreshold 1 : V) ≤ log Y) (bound : w ≤ 2 * ceilingLog (log Y))
-    (pos : 0 < w) : ∃ S r M, Exponential (w*w) S ∧ 0 < r ∧ log Y ≤ r^2 ∧ Exponential ((w*w+w*w)*r)
+    (pos : 0 < w) : ∃ S r M, Exponential (w * w) S ∧ 0 < r ∧ log Y ≤ r ^ 2 ∧
+        Exponential ((w * w + w * w) * r)
     M := by
-  have l : (2 : V)+((2^fieldFloor 1 : ℕ) : V) ≤ log Y := by
+  have l : (2 : V) + ((2 ^ fieldFloor 1 : ℕ) : V) ≤ log Y := by
     simpa only [fieldThreshold,Nat.cast_add,Nat.cast_ofNat] using large
   have h : (2 : V) ≤ log Y := le_trans le_self_add l
   obtain ⟨U,hu,low,cap⟩ := ceiling_spec (one_lt_two.trans_le h)
   have size := ((standard_power (fieldFloor 1)).monotone_le_iff hu).mpr
     (le_trans le_add_self (l.trans low))
-  have floor : (4 : V)+11*(2*11+4)+2*1 ≤ ceilingLog (log Y) := by
+  have floor : (4 : V) + 11 * (2 * 11 + 4) + 2 * 1 ≤ ceilingLog (log Y) := by
     simpa only [fieldFloor,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one] using size
   have left := le_trans le_self_add floor
   have four := le_trans le_self_add left
@@ -187,7 +188,7 @@ lemma column_blocks (large : (fieldThreshold 1 : V) ≤ log Y) (bound : w ≤ 2 
   obtain ⟨_,_,hb,_⟩ := log_pos (zero_lt_two.trans_le (h.trans (log_le_self _)))
   obtain ⟨r,M,pr,len,hM⟩ := two_level_blocks hb ((mul_pos pos pos).trans_le le_self_add)
     (column_width_bound four poly bound)
-  have room : w*w ≤ (w*w+w*w)*r := le_self_add.trans
+  have room : w * w ≤ (w * w + w * w) * r := le_self_add.trans
     (le_mul_of_one_le_right (Arithmetic.zero_le _) (pos_iff_one_le.mp pr))
   obtain ⟨S,⟨_,hS⟩,_⟩ := power_initial_segment hM room
   use S,r,M,hS,pr,len,hM
@@ -197,35 +198,37 @@ end ColumnSizes
 section ColumnSetup
 
 structure ColumnRoom (n p w K h S r m : V) : Prop extends ColumnSpace p w K h S where
-  length : n < w*(h+1)
+  length : n < w * (h + 1)
   positive : 0 < r
-  steps : n ≤ r^2
-  record : Exponential ((w*w+w*w)*r) m
+  steps : n ≤ r ^ 2
+  record : Exponential ((w * w + w * w) * r) m
 
 lemma column_setup (hn : Exponential n N) : ∃ p w K h S r m, ColumnRoom n p w K h S r m ∧ Nonempty
     (WordField p) := by
-  let Y := 2*N + ((2^fieldThreshold 1 : ℕ) : V)
+  let Y := 2 * N + ((2 ^ fieldThreshold 1 : ℕ) : V)
   have size := (standard_power (V := V) (fieldThreshold 1)).log_eq_of_exp.ge.trans
-    (log_monotone (show ((2^fieldThreshold 1 : ℕ) : V) ≤ Y from le_add_self))
-  have top : n+1 ≤ log Y := hn.succ.log_eq_of_exp.ge.trans
-    (log_monotone (show 2*N ≤ Y from le_self_add))
+    (log_monotone (show ((2 ^ fieldThreshold 1 : ℕ) : V) ≤ Y from le_add_self))
+  have top : n + 1 ≤ log Y := hn.succ.log_eq_of_exp.ge.trans
+    (log_monotone (show 2 * N ≤ Y from le_self_add))
   obtain ⟨w,p,pw,_,bound,hp,low,short,f⟩ := decoder_field 1 le_rfl size
   have large : 2 ≤ log Y := (le_self_add.trans
-    (show (2 : V)+((2^fieldFloor 1 : ℕ) : V) ≤ log Y by
+    (show (2 : V) + ((2 ^ fieldFloor 1 : ℕ) : V) ≤ log Y by
       simpa only [fieldThreshold,Nat.cast_add,Nat.cast_ofNat] using size))
   have lb : log Y ≤ p := by simpa only [pow_one] using low
-  have b : w ≤ 2*ceilingLog (log Y) := by simpa only [Nat.mul_one,Nat.cast_ofNat] using bound
+  have b : w ≤ 2 * ceilingLog (log Y) := by simpa only [Nat.mul_one,Nat.cast_ofNat] using bound
   obtain ⟨S,r,m,hS,pos,len,rec⟩ := column_blocks size b pw.pos
-  have fit : w*(n/w+1) ≤ n+w := by rw [mul_add,mul_one]; exact add_le_add_left (mul_div_le _ _) _
+  have fit : w * (n / w + 1) ≤ n + w := by
+    rw [mul_add,mul_one]
+    exact add_le_add_left (mul_div_le _ _) _
   obtain ⟨K,⟨_,hk⟩,_⟩ := power_initial_segment (hn.add_mul hp) fit
-  exact ⟨p,w,K,n/w,S,r,m,⟨⟨⟨hp,hk⟩,pw.pos,hS,brief_of_bound short,
+  exact ⟨p,w,K,n / w,S,r,m,⟨⟨⟨hp,hk⟩,pw.pos,hS,brief_of_bound short,
     (div_le n w).trans_lt ((succ_le_iff_lt.mp top).trans_le lb),
     one_lt_two.trans_le (large.trans lb)⟩,lt_mul_div _ pw.pos,pos,
     (succ_le_iff_lt.mp top).le.trans len,rec⟩,f⟩
 
 lemma ColumnRoom.iterate (R : ColumnRoom n p w K h S r m) {T : V → V → V → Prop}
-    (d : 𝚺ᴿ₀.DefinableRel₃ T) (t : Transition T (S * S)) : Iteration T (S*S) (r^2)
-    (iterGraph T (w*w+w*w) (S*S) m r 1) :=
+    (d : 𝚺ᴿ₀.DefinableRel₃ T) (t : Transition T (S * S)) : Iteration T (S * S) (r ^ 2)
+    (iterGraph T (w * w + w * w) (S * S) m r 1) :=
   short_iteration t R.positive (R.state.add_mul R.state) R.record 1
 
 end ColumnSetup
@@ -235,31 +238,31 @@ section ColumnPair
 variable {T : V → V → V → V → Prop} {L : V} {I : V → V → Prop}
 
 def ColumnPair (F : WordField p) (w K h S t x z : V) : Prop :=
-  ColumnState F w K h (x%K) t (z%S) ∧ ColumnState F w K h (x/K) t (z/S)
+  ColumnState F w K h (x % K) t (z % S) ∧ ColumnState F w K h (x / K) t (z / S)
 
 lemma ColumnSpace.pair (R : ColumnSpace p w K h S) (F : WordField p) (ht : t < p) (x : V) : ∃! z, z
-    < S*S ∧ ColumnPair F w K h S t x z :=
-  pair_outputs (R.pack F (x%K) ht) (R.pack F (x/K) ht)
+    < S * S ∧ ColumnPair F w K h S t x z :=
+  pair_outputs (R.pack F (x % K) ht) (R.pack F (x / K) ht)
 
 lemma ColumnSpace.pair_ext (R : ColumnSpace p w K h S) (hx : x < K * K) (hy : y < K * K)
     (same : ∀ t < p, ∃ z, ColumnPair F w K h S t x z ∧ ColumnPair F w K h S t y z) : x = y := by
-  have lo : x%K = y%K := by
+  have lo : x % K = y % K := by
     apply R.agree (F := F) (mod_lt _ R.hk.range_pos) (mod_lt _ R.hk.range_pos)
     intro t ht
     obtain ⟨z,u,v⟩ := same t ht
-    use z%S,u.left,v.left
-  have hi : x/K = y/K := by
+    use z % S,u.left,v.left
+  have hi : x / K = y / K := by
     apply R.agree (F := F) (div_lt_of_lt_mul hx) (div_lt_of_lt_mul hy)
     intro t ht
     obtain ⟨z,u,v⟩ := same t ht
-    use z/S,u.right,v.right
+    use z / S,u.right,v.right
   exact (div_add_mod x K).symm.trans (by rw [lo,hi,div_add_mod])
 
 def SmallRun (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
-  iterGraph (T t) (w*w+w*w) (S*S) m r 1 0 i a b
+  iterGraph (T t) (w * w + w * w) (S * S) m r 1 0 i a b
 
 def ColumnBoundary (T : V → V → V → V → Prop) (w S r m t i a b : V) : Prop :=
-  Boundary (Block (T t) (w*w+w*w) (S*S) m) (w*w+w*w) (S*S) m r 0 i a b
+  Boundary (Block (T t) (w * w + w * w) (S * S) m) (w * w + w * w) (S * S) m r 0 i a b
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma column_boundary_defined (dt : 𝚺ᴿ₀.DefinableRel₄ T) (w S r m : V) : 𝚺ᴿ₀.DefinableRel₄
@@ -269,7 +272,7 @@ lemma column_boundary_defined (dt : 𝚺ᴿ₀.DefinableRel₄ T) (w S r m : V) 
   definability
 
 def ColumnTail (T : V → V → V → V → Prop) (w S r m t i v b : V) : Prop :=
-  Block (T t) (w*w+w*w) (S*S) m (0+r*(i/r)) (i%r) v b
+  Block (T t) (w * w + w * w) (S * S) m (0 + r * (i / r)) (i % r) v b
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma column_tail_defined (dt : 𝚺ᴿ₀.DefinableRel₄ T) (w S r m : V) : 𝚺ᴿ₀.DefinableRel₄
@@ -286,13 +289,13 @@ lemma small_run_defined (dt : 𝚺ᴿ₀.DefinableRel₄ T) (w S r m : V) : 𝚺
   have := column_tail_defined dt w S r m
   unfold SmallRun
   simp only [iterGraph, Nat.zero_add, pow_one, ComposeBlocks]
-  change 𝚺ᴿ₀.DefinableRel₄ (fun t i a b ↦ ∃ v < S*S, ColumnBoundary T w S r m t
-    (i/r) a v ∧
+  change 𝚺ᴿ₀.DefinableRel₄ (fun t i a b ↦ ∃ v < S * S, ColumnBoundary T w S r m t
+    (i / r) a v ∧
     ColumnTail T w S r m t i v b)
   definability
 
 def ColumnRun (F : WordField p) (T : V → V → V → V → Prop) (w K h S r m x i y : V) : Prop :=
-  ∀ t < p, ∃ a < S*S, ∃ b < S*S,
+  ∀ t < p, ∃ a < S * S, ∃ b < S * S,
     ColumnPair F w K h S t x a ∧ SmallRun T w S r m t i a b ∧ ColumnPair F w K h S t y b
 
 lemma column_run_defined (F : WordField p) (dt : 𝚺ᴿ₀.DefinableRel₄ T) (w K h S r m : V) :
@@ -337,7 +340,7 @@ lemma run_zero (F : WordField p) (x : V) : ColumnRun F T w K h S r m x 0 x := by
 
 lemma run_succ (hi : i < n) (u : ColumnRun F T w K h S r m x i y)
     (advance : ∀ t < p, ∀ a < S * S, ∀ b < S * S, ColumnPair F w K h S t y a →
-      ColumnPair F w K h S t z b → T t i a b) : ColumnRun F T w K h S r m x (i+1) z := by
+      ColumnPair F w K h S t z b → T t i a b) : ColumnRun F T w K h S r m x (i + 1) z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   intro t ht
   obtain ⟨a,ha,b,hb,ax,g,by'⟩ := u t ht
@@ -351,10 +354,10 @@ lemma run_succ (hi : i < n) (u : ColumnRun F T w K h S r m x i y)
 lemma simulate (hL : L ≤ n) (dI : 𝚺ᴿ₀.DefinableRel I) (hx : x < K * K) (ini : I 0 x)
     (advance : ∀ i < L, ∀ y < K * K, I i y → ∃ z < K * K, I (i + 1) z ∧ ∀ t < p, ∀ a < S * S,
       ∀ b < S * S, ColumnPair F w K h S t y a → ColumnPair F w K h S t z b → T t i a b)
-    : ∀ i ≤ L, ∃! y, y < K*K ∧ I i y ∧ ColumnRun F T w K h S r m x i y := by
+    : ∀ i ≤ L, ∃! y, y < K * K ∧ I i y ∧ ColumnRun F T w K h S r m x i y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := column_run_defined F dt w K h S r m
-  have existsRun : ∀ i ≤ L, ∃ y < K*K, I i y ∧ ColumnRun F T w K h S r m x i y := by
+  have existsRun : ∀ i ≤ L, ∃ y < K * K, I i y ∧ ColumnRun F T w K h S r m x i y := by
     intro i
     induction i using Relativized.succ_induction
     · definability
@@ -401,7 +404,7 @@ lemma bit_sum (F : WordField p) (hx : x < K) (hi : i < w * (h + 1)) (y : V) : di
     exact (le_one_iff_eq_zero_or_one.mp small).resolve_right (fun e ↦ eq.mp e rfl)
 
 omit R [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma capacity (hi : i < w) (j : V) : i+w*(h-j) < w*(h+1) := by
+lemma capacity (hi : i < w) (j : V) : i + w * (h - j) < w * (h + 1) := by
   rw [mul_add,mul_one,add_comm i]
   exact add_lt_add_of_le_of_lt (Arithmetic.mul_le_mul_left (sub_le_self h j)) hi
 
@@ -431,17 +434,18 @@ variable (R : ColumnSpace p w K h S)
 include R
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma shifted_bit (hi : i < w * (h + 1)) (x : V) : digit (i+1) (2*x) = digit i x := by
+lemma shifted_bit (hi : i < w * (h + 1)) (x : V) : digit (i + 1) (2 * x) = digit i x := by
   rw [digit_succ (hi.trans_eq R.hk.log_eq_of_exp.symm),div_mul_right _ zero_lt_two]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma shift_top (hx : 2 * x < K) : digit ((w-1)+w*h) x = 0 := by
-  have e : (w-1)+w*h+1 = w*(h+1) := by
+lemma shift_top (hx : 2 * x < K) : digit ((w - 1) + w * h) x = 0 := by
+  have e : (w - 1) + w * h + 1 = w * (h + 1) := by
     rw [add_right_comm, sub_add_self_of_le (pos_iff_one_le.mp R.width),mul_add,mul_one,add_comm]
-  have lt := (lt_add_one ((w-1)+w*h)).trans_eq e
+  have lt := (lt_add_one ((w - 1) + w * h)).trans_eq e
   rw [← R.shifted_bit lt,e,digit_eq R.hk,div_eq_zero_of_lt _ hx,zero_mod]
 
-lemma point_shift (hi : i + 1 < w) (ax : AtColumn F w K h x i t a) : AtColumn F w K h (2*x) (i+1) t
+lemma point_shift (hi : i + 1 < w) (ax : AtColumn F w K h x i t a) :
+    AtColumn F w K h (2 * x) (i + 1) t
     a := by
   obtain ⟨u,hu,cu,eu⟩ := ax
   use u
@@ -450,23 +454,23 @@ lemma point_shift (hi : i + 1 < w) (ax : AtColumn F w K h x i t a) : AtColumn F 
   rw [cu j hj,add_right_comm i 1,R.shifted_bit (capacity ((lt_add_one i).trans hi) j)]
 
 lemma point_wrap (ht : t < p) (hx : 2 * x < K) (ax : AtColumn F w K h x (w - 1) t a) : AtColumn F w
-    K h (2*x) 0 t (F.mul t a) := by
+    K h (2 * x) 0 t (F.mul t a) := by
   obtain ⟨u,_,cu,eu⟩ := ax
-  obtain ⟨v,⟨hv,cv⟩,_⟩ := R.column R.gt (2*x) 0
+  obtain ⟨v,⟨hv,cv⟩,_⟩ := R.column R.gt (2 * x) 0
   use v
   refine ⟨hv,cv,R.eval_shift F ht eu ?_ ?_ ?_⟩
   · rw [cu 0 (lt_succ_iff_le.mpr (Arithmetic.zero_le h)),sub_zero,R.shift_top hx]
   · intro j hj
-    have eq : h-(j+1)+1 = h-j := by
+    have eq : h - (j + 1) + 1 = h - j := by
       apply add_right_cancel (b := j)
       rw [add_assoc,add_comm 1 j,sub_add_self_of_le
         (succ_le_iff_lt.mpr hj),sub_add_self_of_le hj.le]
-    have cut : (w-1)+w*(h-(j+1))+1 = w*(h-j) := by
+    have cut : (w - 1) + w * (h - (j + 1)) + 1 = w * (h - j) := by
       rw [add_right_comm,sub_add_self_of_le
         (pos_iff_one_le.mp R.width),← eq,mul_add,mul_one,add_comm]
-    have top : w-1 < w := by
+    have top : w - 1 < w := by
       exact (lt_add_one _).trans_eq (sub_add_self_of_le (pos_iff_one_le.mp R.width))
-    rw [cv j (lt_succ_iff_le.mpr hj.le),cu (j+1) (add_lt_add_left hj _),zero_add,← cut,
+    rw [cv j (lt_succ_iff_le.mpr hj.le),cu (j + 1) (add_lt_add_left hj _),zero_add,← cut,
       R.shifted_bit (capacity top _)]
   · rw [cv h (lt_add_one _),Arithmetic.sub_self,mul_zero,zero_add,digit_low,mod_mul_self_right]
 
@@ -519,19 +523,19 @@ lemma same_sum (ht : t < p) (hx : x < K) (hx' : x' < K) (e : SameColumns F w K h
     R.point_sum ht hx hi (ax i hi) (by' i hi), R.point_sum ht hx' hi (ax' i hi) (bv i hi)⟩
 
 lemma same_shift (ht : t < p) (hx : 2 * x < K) (hy : 2 * y < K) (e : SameColumns F w K h S t x y) :
-    SameColumns F w K h S t (2*x) (2*y) := by
+    SameColumns F w K h S t (2 * x) (2 * y) := by
   obtain ⟨a,_,ax,ay⟩ := e
   apply R.same_pointwise ht
   intro i hi
   rcases eq_or_lt_of_le (Arithmetic.zero_le i) with eq|pos
   · subst i
-    have top : w-1 < w := (lt_add_one _).trans_eq (sub_add_self_of_le (pos_iff_one_le.mp R.width))
+    have top : w - 1 < w := (lt_add_one _).trans_eq (sub_add_self_of_le (pos_iff_one_le.mp R.width))
     exact ⟨_,F.closed.mul_lt _ ht _ (slot_lt R.hp _ _),
       R.point_wrap ht hx (ax _ top),R.point_wrap ht hy (ay _ top)⟩
   · have eq := sub_add_self_of_le (pos_iff_one_le.mp pos)
     have l := eq.trans_lt hi
-    have u := ax (i-1) ((lt_add_one _).trans l)
-    have v := ay (i-1) ((lt_add_one _).trans l)
+    have u := ax (i - 1) ((lt_add_one _).trans l)
+    have v := ay (i - 1) ((lt_add_one _).trans l)
     rw [← eq]
     exact ⟨_,slot_lt R.hp _ _,R.point_shift l u,R.point_shift l v⟩
 
@@ -548,17 +552,17 @@ variable {a' b' x' y' z' : V}
 variable {D : V → V → V → Prop} {k M B o : V}
 
 def PairMatch (F : WordField p) (w K h S t x y : V) : Prop :=
-  SameColumns F w K h S t (x%K) (y%K) ∧ SameColumns F w K h S t (x/K) (y/K)
+  SameColumns F w K h S t (x % K) (y % K) ∧ SameColumns F w K h S t (x / K) (y / K)
 
 def Respects (F : WordField p) (w K h S : V) (D : V → V → V → Prop) : Prop :=
   ∀ t < p, ∀ i x x' y y', D i x y → D i x' y' →
     PairMatch F w K h S t x x' → PairMatch F w K h S t y y'
 
 def PointImage (F : WordField p) (w K h S : V) (D : V → V → V → Prop) (t i a b : V) : Prop :=
-  ∃ x < K*K, ∃ y < K*K, D i x y ∧ ColumnPair F w K h S t x a ∧ ColumnPair F w K h S t y b
+  ∃ x < K * K, ∃ y < K * K, D i x y ∧ ColumnPair F w K h S t x a ∧ ColumnPair F w K h S t y b
 
 def PointUpdate (F : WordField p) (w K h S : V) (D : V → V → V → Prop) (t i a b : V) : Prop :=
-  PointImage F w K h S D t i a b ∨ (b = 0 ∧ ¬ ∃ v < S*S, PointImage F w K h S D t i a v)
+  PointImage F w K h S D t i a b ∨ (b = 0 ∧ ¬ ∃ v < S * S, PointImage F w K h S D t i a v)
 
 lemma point_update_defined (F : WordField p) (w K h S : V) (dD : 𝚺ᴿ₀.DefinableRel₃ D) :
     𝚺ᴿ₀.DefinableRel₄ (PointUpdate F w K h S D) := by
@@ -586,9 +590,9 @@ lemma match_unique (ht : t < p) (e : PairMatch F w K h S t x y) (ha : a < S * S)
   exact (div_add_mod a S).symm.trans (by rw [lo,hi,div_add_mod])
 
 lemma point_transition (res : Respects F w K h S D) (t : V) (ht : t < p) : Transition
-    (PointUpdate F w K h S D t) (S*S) := by
+    (PointUpdate F w K h S D t) (S * S) := by
   intro i a ha
-  by_cases ex : ∃ b < S*S, PointImage F w K h S D t i a b
+  by_cases ex : ∃ b < S * S, PointImage F w K h S D t i a b
   · obtain ⟨b,hb,g⟩ := ex
     use b, ⟨hb,.inl g⟩
     rintro c ⟨hc,f|⟨_,no⟩⟩
@@ -622,10 +626,10 @@ lemma long_run_defined (F : WordField p) (w K h S r m : V) (dD : 𝚺ᴿ₀.Defi
 
 structure LongIteration (K L : V) (I : V → V → Prop) (D G : V → V → V → Prop) : Prop where
   graph : 𝚺ᴿ₀.DefinableRel₃ G
-  total : ∀ x < K*K, I 0 x → ∀ i ≤ L, ∃! y, y < K*K ∧ I i y ∧ G x i y
-  unique : ∀ x i, i ≤ L → ∀ y < K*K, ∀ z < K*K, G x i y → G x i z → y = z
+  total : ∀ x < K * K, I 0 x → ∀ i ≤ L, ∃! y, y < K * K ∧ I i y ∧ G x i y
+  unique : ∀ x i, i ≤ L → ∀ y < K * K, ∀ z < K * K, G x i y → G x i z → y = z
   zero : ∀ x, G x 0 x
-  step : ∀ x i, i < L → ∀ y < K*K, ∀ z < K*K, G x i y → D i y z → G x (i+1) z
+  step : ∀ x i, i < L → ∀ y < K * K, ∀ z < K * K, G x i y → D i y z → G x (i + 1) z
 
 lemma ColumnRoom.transfer (R : ColumnRoom n p w K h S r m) (hL : L ≤ n) (dI : 𝚺ᴿ₀.DefinableRel I)
     (dD : 𝚺ᴿ₀.DefinableRel₃ D) (res : Respects F w K h S D)
@@ -678,16 +682,16 @@ lemma xor_narrow (hK : Exponential k K) (hB : Exponential n B) (small : B ≤ K)
     simp
 
 def Operand (f : V → V) : Prop :=
-  (∃ a ≤ 2, ∀ x, f x = a) ∨ (∀ x, f x = 2*x) ∨ (∀ x, f x = 2*(2*x))
+  (∃ a ≤ 2, ∀ x, f x = a) ∨ (∀ x, f x = 2 * x) ∨ (∀ x, f x = 2 * (2 * x))
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma double_le (x : V) : x ≤ 2*x := by rw [two_mul]; exact le_self_add
+lemma double_le (x : V) : x ≤ 2 * x := by rw [two_mul]; exact le_self_add
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma Operand.bound (d : Operand f) (hx : x < B) : f x < 2*(2*B) := by
+lemma Operand.bound (d : Operand f) (hx : x < B) : f x < 2 * (2 * B) := by
   have pos := (Arithmetic.zero_le _).trans_lt hx
-  have two : 2 ≤ 2*B := by simpa using
-    (show 2*1 ≤ 2*B from Arithmetic.mul_le_mul_left (pos_iff_one_le.mp pos))
+  have two : 2 ≤ 2 * B := by simpa using
+    (show 2 * 1 ≤ 2 * B from Arithmetic.mul_le_mul_left (pos_iff_one_le.mp pos))
   have top := mul_lt_mul_of_pos_left hx zero_lt_two
   rcases d with ⟨a,ha,e⟩|e|e <;> rw [e]
   · have low := mul_lt_mul_of_pos_left (one_lt_two.trans_le two) zero_lt_two
@@ -706,7 +710,7 @@ lemma Operand.congr (d : Operand f) (R : ColumnSpace p w K h S) (ht : t < p) (hx
   · exact R.same_shift ht hx hy step
 
 def DegreeRoom (K k i x : V) : Prop :=
-  ∃ B ≤ K, Exponential (k+2*i) B ∧ x%K < B ∧ x/K < B
+  ∃ B ≤ K, Exponential (k + 2 * i) B ∧ x % K < B ∧ x / K < B
 
 instance degree_room_defined (K k : V) : 𝚺ᴿ₀.DefinableRel (DegreeRoom K k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -714,13 +718,14 @@ instance degree_room_defined (K k : V) : 𝚺ᴿ₀.DefinableRel (DegreeRoom K k
   definability
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma next_degree (hb : Exponential (k + 2 * i) B) : Exponential (k+2*(i+1)) (2*(2*B)) := by
-  rw [show k+2*(i+1) = k+2*i+1+1 by grind only]
+lemma next_degree (hb : Exponential (k + 2 * i) B) : Exponential (k + 2 * (i + 1)) (2 * (2 * B)) :=
+    by
+  rw [show k + 2 * (i + 1) = k + 2 * i + 1 + 1 by grind only]
   exact hb.succ.succ
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ColumnRoom.capacity_step (R : ColumnRoom n p w K h S r m) (fit : k + 2 * L ≤ n) (hi : i < L)
-    (hb : Exponential (k + 2 * i) B) : 2*(2*B) ≤ K :=
+    (hb : Exponential (k + 2 * i) B) : 2 * (2 * B) ≤ K :=
   (next_degree hb).monotone_le R.hk ((add_le_add_right
     (Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr hi)) _).trans (fit.trans R.length.le))
 
@@ -743,7 +748,7 @@ structure MovePlan (P Q : V → V → V) : Prop where
   second : ∀ i, Operand (Q i)
 
 noncomputable def movePair (K : V) (P Q : V → V → V) (i x : V) :=
-  fieldAdd K (x%K) (P i (x/K)) + K*fieldAdd K (x/K) (Q i (x%K))
+  fieldAdd K (x % K) (P i (x / K)) + K * fieldAdd K (x / K) (Q i (x % K))
 
 def MoveStep (K k L : V) (P Q : V → V → V) (i x y : V) : Prop :=
   i < L ∧ DegreeRoom K k i x ∧ y = movePair K P Q i x
@@ -761,8 +766,8 @@ lemma MovePlan.step_defined (plan : MovePlan P Q) (K k L : V) : 𝚺ᴿ₀.Defin
   definability
 
 lemma MovePlan.successor (plan : MovePlan P Q) (R : ColumnRoom n p w K h S r m)
-    (fit : k + 2 * L ≤ n) (hi : i < L) (deg : DegreeRoom K k i x) : movePair K P Q i x < K*K ∧
-    DegreeRoom K k (i+1) (movePair K P Q i x) := by
+    (fit : k + 2 * L ≤ n) (hi : i < L) (deg : DegreeRoom K k i x) : movePair K P Q i x < K * K ∧
+    DegreeRoom K k (i + 1) (movePair K P Q i x) := by
   obtain ⟨B,_,hb,hx,hy⟩ := deg
   have bound := R.capacity_step fit hi hb
   have top := (double_le B).trans (double_le _)
@@ -770,10 +775,10 @@ lemma MovePlan.successor (plan : MovePlan P Q) (R : ColumnRoom n p w K h S r m)
   have second := (plan.second i).bound hx
   have lo := hx.trans_le top
   have up := hy.trans_le top
-  have a : fieldAdd K (x%K) (P i (x/K)) < 2*(2*B) := by
+  have a : fieldAdd K (x % K) (P i (x / K)) < 2 * (2 * B) := by
     rw [xor_narrow R.hk (next_degree hb) bound lo first]
     exact (field_add_spec (next_degree hb) lo _).left
-  have b : fieldAdd K (x/K) (Q i (x%K)) < 2*(2*B) := by
+  have b : fieldAdd K (x / K) (Q i (x % K)) < 2 * (2 * B) := by
     rw [xor_narrow R.hk (next_degree hb) bound up second]
     exact (field_add_spec (next_degree hb) up _).left
   refine ⟨pack_lt (a.trans_le bound) (b.trans_le bound),_,bound,next_degree hb,?_⟩
@@ -783,7 +788,7 @@ lemma MovePlan.successor (plan : MovePlan P Q) (R : ColumnRoom n p w K h S r m)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ColumnRoom.double_room (R : ColumnRoom n p w K h S r m) (fit : k + 2 * L ≤ n) (hi : i < L)
-    (deg : DegreeRoom K k i x) : 2*(2*(x%K)) < K ∧ 2*(2*(x/K)) < K := by
+    (deg : DegreeRoom K k i x) : 2 * (2 * (x % K)) < K ∧ 2 * (2 * (x / K)) < K := by
   obtain ⟨B,_,hb,hx,hy⟩ := deg
   have bound := R.capacity_step fit hi hb
   exact ⟨(mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left hx zero_lt_two)
@@ -799,9 +804,9 @@ lemma MovePlan.respects (plan : MovePlan P Q) (R : ColumnRoom n p w K h S r m) (
   have b := (plan.second i).congr R.toColumnSpace ht hx hx' u
   have lo := mod_lt x R.hk.range_pos
   have lo' := mod_lt x' R.hk.range_pos
-  have aa := (field_add_spec R.hk lo (P i (x/K))).left
-  have aa' := (field_add_spec R.hk lo' (P i (x'/K))).left
-  have top (z : V) : z ≤ 2*(2*z) := (double_le z).trans (double_le _)
+  have aa := (field_add_spec R.hk lo (P i (x / K))).left
+  have aa' := (field_add_spec R.hk lo' (P i (x' / K))).left
+  have top (z : V) : z ≤ 2 * (2 * z) := (double_le z).trans (double_le _)
   unfold PairMatch movePair
   rw [low_pack aa,high_pack aa,low_pack aa',high_pack aa']
   exact ⟨R.same_sum ht lo lo' u a,
@@ -833,10 +838,10 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 variable {U : V → V → V → V → Prop}
 
 def JoinedImage (F : WordField p) (w K h S : V) (U : V → V → V → V → Prop) (z : V) :=
-  PointImage F w K h S (U (z/p)) (z%p)
+  PointImage F w K h S (U (z / p)) (z % p)
 
 def JoinedUpdate (F : WordField p) (w K h S : V) (U : V → V → V → V → Prop) (z : V) :=
-  PointUpdate F w K h S (U (z/p)) (z%p)
+  PointUpdate F w K h S (U (z / p)) (z % p)
 
 lemma joined_image_defined (F : WordField p) (w K h S : V) (d : 𝚺ᴿ₀.DefinableRel₄ U) :
     𝚺ᴿ₀.DefinableRel₄ (JoinedImage F w K h S U) := by
@@ -849,7 +854,7 @@ lemma joined_update_defined (F : WordField p) (w K h S : V) (d : 𝚺ᴿ₀.Defi
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := joined_image_defined F w K h S d
   change 𝚺ᴿ₀.DefinableRel₄ (fun z i a b ↦ JoinedImage F w K h S U z i a b ∨
-    (b = 0 ∧ ¬ ∃ v < S*S, JoinedImage F w K h S U z i a v))
+    (b = 0 ∧ ¬ ∃ v < S * S, JoinedImage F w K h S U z i a v))
   definability
 
 def IndexedRun (F : WordField p) (w K h S r m : V) (U : V → V → V → V → Prop) (z : V) :=
@@ -859,9 +864,9 @@ lemma indexed_run_defined (F : WordField p) (w K h S r m : V) (d : 𝚺ᴿ₀.De
     𝚺ᴿ₀.DefinableRel₄ (IndexedRun F w K h S r m U) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := small_run_defined (joined_update_defined F w K h S d) w S r m
-  have g : 𝚺ᴿ₀.DefinableRel₄ (fun z x i y ↦ ∀ t < p, ∃ a < S*S, ∃ b < S*S,
+  have g : 𝚺ᴿ₀.DefinableRel₄ (fun z x i y ↦ ∀ t < p, ∃ a < S * S, ∃ b < S * S,
       ColumnPair F w K h S t x a ∧
-      SmallRun (JoinedUpdate F w K h S U) w S r m (t+p*z) i a b ∧
+      SmallRun (JoinedUpdate F w K h S U) w S r m (t + p * z) i a b ∧
       ColumnPair F w K h S t y b) := by definability
   apply g.of_iff
   intro v
@@ -889,11 +894,11 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 open Classical in
 noncomputable def pathOperand (a o x : V) : V :=
   if o < 4 ∧ a = lane o then distance o else
-  if 4 ≤ o ∧ o < 8 ∧ a = across (o-4) then distance (o-4)*(2*x) else 0
+  if 4 ≤ o ∧ o < 8 ∧ a = across (o - 4) then distance (o - 4) * (2 * x) else 0
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma distance_cases (o : V) : distance o = 1 ∨ distance o = 2 := by
-  rcases mod_two (o/2) with h|h
+  rcases mod_two (o / 2) with h|h
   · exact .inl (by rw [distance,h,add_zero])
   · exact .inr (by rw [distance,h,one_add_one_eq_two])
 
@@ -902,8 +907,8 @@ lemma path_operand (a o : V) : Operand (pathOperand a o) := by
   unfold pathOperand
   by_cases f : o < 4 ∧ a = lane o
   · exact .inl ⟨_,(distance_range o).right,fun x ↦ ite_eq_left f⟩
-  by_cases g : 4 ≤ o ∧ o < 8 ∧ a = across (o-4)
-  · rcases distance_cases (o-4) with e|e
+  by_cases g : 4 ≤ o ∧ o < 8 ∧ a = across (o - 4)
+  · rcases distance_cases (o - 4) with e|e
     · exact .inr (.inl (fun x ↦ by dsimp only; rw [ite_eq_right f,ite_eq_left g,e,one_mul]))
     · exact .inr (.inr (fun x ↦ by dsimp only; rw [ite_eq_right f,ite_eq_left g,e]))
   exact .inl ⟨0,Arithmetic.zero_le _,fun x ↦ by dsimp only; rw [ite_eq_right f,ite_eq_right g]⟩
@@ -912,12 +917,13 @@ omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma path_operand_defined (a : V) : Graph₂ (pathOperand a) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let A := fun o ↦ o < 4 ∧ a = lane o
-  let B := fun o ↦ 4 ≤ o ∧ o < 8 ∧ a = across (o-4)
+  let B := fun o ↦ 4 ≤ o ∧ o < 8 ∧ a = across (o - 4)
   have g : 𝚺ᴿ₀.DefinableRel₃ (fun y o x ↦
-      (A o ∧ y = distance o) ∨ (¬ A o ∧ ((B o ∧ y = distance (o-4)*(2*x)) ∨ (¬B o ∧ y = 0)))) := by
+      (A o ∧ y = distance o) ∨ (¬ A o ∧ ((B o ∧ y = distance (o - 4) * (2 * x)) ∨ (¬B o ∧ y = 0))))
+          := by
     unfold A B distance across lane
     definability
-  have b : Graph₂ (fun (_ x : V) ↦ 2*(2*(x+1))) := by definability
+  have b : Graph₂ (fun (_ x : V) ↦ 2 * (2 * (x + 1))) := by definability
   obtain ⟨C,hC⟩ := b.bound
   refine ⟨⟨C,fun v ↦ le_trans ?_ (hC v)⟩,g.of_iff ?_⟩
   · exact ((path_operand a (v 0)).bound (lt_add_one (v 1))).le
@@ -950,12 +956,12 @@ variable {D : V → V → V → Prop} {k M B o : V}
 variable {f g : V → V} {P Q : V → V → V} {l : V}
 
 def ReadLanes (l N K x y : V) : Prop :=
-  y < N ∧ ∀ i < l, digit (2*i) y = digit i (x%K) ∧ digit (1+2*i) y = digit i (x/K)
+  y < N ∧ ∀ i < l, digit (2 * i) y = digit i (x % K) ∧ digit (1 + 2 * i) y = digit i (x / K)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma parity_cases (hi : i < 2 * l) : ∃ j < l, i = 2*j ∨ i = 1+2*j := by
-  have lj : i/2 < l := div_lt_of_lt_mul (by rw [mul_comm]; exact hi)
-  use i/2, lj
+lemma parity_cases (hi : i < 2 * l) : ∃ j < l, i = 2 * j ∨ i = 1 + 2 * j := by
+  have lj : i / 2 < l := div_lt_of_lt_mul (by rw [mul_comm]; exact hi)
+  use i / 2, lj
   have eq := (div_add_mod i 2).symm
   rcases mod_two i with e|e
   · exact .inl (by rwa [e,add_zero] at eq)
@@ -963,7 +969,7 @@ lemma parity_cases (hi : i < 2 * l) : ∃ j < l, i = 2*j ∨ i = 1+2*j := by
 
 lemma read_lanes (hn : Exponential (2 * l) N) (K x : V) : ∃! y, ReadLanes l N K x y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let P := fun i ↦ (i%2 = 0 ∧ digit (i/2) (x%K) = 1) ∨ (i%2 = 1 ∧ digit (i/2) (x/K) = 1)
+  let P := fun i ↦ (i % 2 = 0 ∧ digit (i / 2) (x % K) = 1) ∨ (i % 2 = 1 ∧ digit (i / 2) (x / K) = 1)
   have d : 𝚺ᴿ₀.DefinablePred P := by unfold P; definability
   obtain ⟨y,⟨hy,bits⟩,_⟩ := bit_comprehension (P := P) hn
   have g : ReadLanes l N K x y := by
@@ -989,13 +995,14 @@ lemma read_lanes (hn : Exponential (2 * l) N) (K x : V) : ∃! y, ReadLanes l N 
   · rw [e,(gz.right j hj).left,(g.right j hj).left]
   · rw [e,(gz.right j hj).right,(g.right j hj).right]
 
-lemma load_lanes (hb : Exponential l B) (fit : B ≤ K) (y : V) : ∃ x < K*K, DegreeRoom K l 0 x ∧ ∀ i
-    < l, digit (2*i) y = digit i (x%K) ∧ digit (1+2*i) y = digit i (x/K) := by
+lemma load_lanes (hb : Exponential l B) (fit : B ≤ K) (y : V) : ∃ x < K * K, DegreeRoom K l 0 x ∧ ∀
+    i
+    < l, digit (2 * i) y = digit i (x % K) ∧ digit (1 + 2 * i) y = digit i (x / K) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : 𝚺ᴿ₀.DefinablePred (fun i ↦ digit (2*i) y = 1) := by definability
-  have e : 𝚺ᴿ₀.DefinablePred (fun i ↦ digit (1+2*i) y = 1) := by definability
-  obtain ⟨u,⟨hu,f⟩,_⟩ := bit_comprehension (P := fun i ↦ digit (2*i) y = 1) hb
-  obtain ⟨v,⟨hv,g⟩,_⟩ := bit_comprehension (P := fun i ↦ digit (1+2*i) y = 1) hb
+  have d : 𝚺ᴿ₀.DefinablePred (fun i ↦ digit (2 * i) y = 1) := by definability
+  have e : 𝚺ᴿ₀.DefinablePred (fun i ↦ digit (1 + 2 * i) y = 1) := by definability
+  obtain ⟨u,⟨hu,f⟩,_⟩ := bit_comprehension (P := fun i ↦ digit (2 * i) y = 1) hb
+  obtain ⟨v,⟨hv,g⟩,_⟩ := bit_comprehension (P := fun i ↦ digit (1 + 2 * i) y = 1) hb
   refine ⟨_,pack_lt (hu.trans_le fit) (hv.trans_le fit),?_⟩
   unfold DegreeRoom
   rw [low_pack (hu.trans_le fit),high_pack (hu.trans_le fit),mul_zero,add_zero]
@@ -1016,7 +1023,7 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
 def InitialLanes (l N K B y x : V) : Prop :=
-  x < K*K ∧ x%K < B ∧ x/K < B ∧ ReadLanes l N K x y
+  x < K * K ∧ x % K < B ∧ x / K < B ∧ ReadLanes l N K x y
 
 lemma initial_lanes (hb : Exponential l B) (fit : B ≤ K) (hy : y < N) : ∃! x, InitialLanes l N K B y
     x := by
@@ -1037,7 +1044,7 @@ lemma word_move_defined (K l L : V) : 𝚺ᴿ₀.DefinableRel₄ (WordMove K l L
   definability
 
 def PathTrace (K l L N B : V) (A : V → V → V → V → Prop) (z y i v : V) : Prop :=
-  ∃ x < K*K, ∃ u < K*K, InitialLanes l N K B y x ∧
+  ∃ x < K * K, ∃ u < K * K, InitialLanes l N K B y x ∧
     DegreeRoom K l i u ∧ A z x i u ∧ ReadLanes l N K u v ∧ i ≤ L
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -1048,7 +1055,7 @@ lemma path_trace_defined (K l L N B : V) (d : 𝚺ᴿ₀.DefinableRel₄ A) : �
   definability
 
 structure LaneRuns (K l L N B : V) (A : V → V → V → V → Prop) : Prop where
-  hn : Exponential (2*l) N
+  hn : Exponential (2 * l) N
   hb : Exponential l B
   fit : B ≤ K
   graph : 𝚺ᴿ₀.DefinableRel₄ A
@@ -1100,7 +1107,8 @@ lemma binary_choice (ha : a < 2) : a = 0 ∨ a = 1 :=
   le_one_iff_eq_zero_or_one.mp (lt_succ_iff_le.mp (ha.trans_eq one_add_one_eq_two.symm))
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma twice_bits (hb : Exponential l B) (hi : i < l) (x : V) : digit i (2*x) = 1 ↔ ∃ j < l, i = j+1
+lemma twice_bits (hb : Exponential l B) (hi : i < l) (x : V) : digit i (2 * x) = 1 ↔ ∃ j < l, i =
+    j + 1
     ∧ digit j x = 1 := by
   constructor
   · intro eq
@@ -1109,15 +1117,16 @@ lemma twice_bits (hb : Exponential l B) (hi : i < l) (x : V) : digit i (2*x) = 1
       exact (zero_ne_one eq).elim
     have r := sub_add_self_of_le (pos_iff_one_le.mp pos)
     have lt := (sub_le_self i 1).trans_lt hi
-    use i-1, lt, r.symm
+    use i - 1, lt, r.symm
     rw [← r,digit_succ (lt.trans_eq hb.log_eq_of_exp.symm),div_mul_right _ zero_lt_two] at eq
     exact eq
   · rintro ⟨j,hj,rfl,e⟩
     rw [digit_succ (hj.trans_eq hb.log_eq_of_exp.symm),div_mul_right _ zero_lt_two,e]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma shifted_bits (hb : Exponential l B) (hi : i < l) (o x : V) : digit i (distance o*(2*x)) = 1 ↔
-    ∃ j < l, i = j+distance o ∧ digit j x = 1 := by
+lemma shifted_bits (hb : Exponential l B) (hi : i < l) (o x : V) : digit i (distance o * (2 * x)) =
+    1 ↔
+    ∃ j < l, i = j + distance o ∧ digit j x = 1 := by
   rcases distance_cases o with e|e
   · rw [e,one_mul,twice_bits hb hi]
   rw [e,twice_bits hb hi]
@@ -1127,8 +1136,8 @@ lemma shifted_bits (hb : Exponential l B) (hi : i < l) (o x : V) : digit i (dist
     use j,hj,by rw [iu,uj,add_assoc,one_add_one_eq_two],bj
   · rintro ⟨j,hj,ij,bj⟩
     rw [← one_add_one_eq_two,← add_assoc] at ij
-    have lt : j+1 < l := (lt_add_one _).trans (ij.symm.trans_lt hi)
-    use j+1,lt,ij,(twice_bits hb lt x).mpr ⟨j,hj,rfl,bj⟩
+    have lt : j + 1 < l := (lt_add_one _).trans (ij.symm.trans_lt hi)
+    use j + 1,lt,ij,(twice_bits hb lt x).mpr ⟨j,hj,rfl,bj⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma unit_bit (i : V) : digit i 1 = 1 ↔ i = 0 := by
@@ -1140,8 +1149,8 @@ lemma unit_bit (i : V) : digit i 1 = 1 ↔ i = 0 := by
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma flip_bits (hb : Exponential l B) (hi : i < l) (ho : o < 4) : digit i (distance o) = 1 ↔ i =
-    o/2 := by
-  have small : o/2 < 2 := div_lt_of_lt_mul (ho.trans_eq (by grind only))
+    o / 2 := by
+  have small : o / 2 < 2 := div_lt_of_lt_mul (ho.trans_eq (by grind only))
   rw [distance,mod_eq_self_of_lt small]
   rcases binary_choice small with eq|eq
   · rw [eq,add_zero,unit_bit]
@@ -1177,46 +1186,47 @@ variable {f g : V → V} {P Q : V → V → V} {l : V}
 variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma reverse_axis (hb : b < 2) (hu : u < l) (e : u + 1 + i = l) : axis (2*l) b u = (1-b)+2*i := by
+lemma reverse_axis (hb : b < 2) (hu : u < l) (e : u + 1 + i = l) : axis (2 * l) b u = (1 - b) + 2 *
+    i := by
   have small := lt_succ_iff_le.mp (hb.trans_eq one_add_one_eq_two.symm)
-  apply add_right_cancel (b := b+2*u+1)
+  apply add_right_cancel (b := b + 2 * u + 1)
   rw [axis_rank hb hu]
   calc
-    _ = 2*(u+1+i) := by rw [e]
-    _ = (1-b+b)+2*i+2*u+1 := by rw [sub_add_self_of_le small]; grind only
+    _ = 2 * (u + 1 + i) := by rw [e]
+    _ = (1 - b + b) + 2 * i + 2 * u + 1 := by rw [sub_add_self_of_le small]; grind only
     _ = _ := by ac_rfl
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma axis_coordinates (ha : a < 2) (hb : b < 2) (hu : u < l) (e : a + 2 * i = axis (2 * l) b u) : a
-    = 1-b ∧ u+1+i = l := by
+    = 1 - b ∧ u + 1 + i = l := by
   have r := sub_add_self_of_le (succ_le_iff_lt.mpr hu)
-  have rev : u+1+(l-(u+1)) = l := (add_comm _ _).trans r
+  have rev : u + 1 + (l - (u + 1)) = l := (add_comm _ _).trans r
   rw [reverse_axis hb hu rev] at e
-  have lt : 1-b < 2 := (sub_le_self _ _).trans_lt one_lt_two
-  have eq := congrArg (·%2) e
-  have eq' := congrArg (·/2) e
+  have lt : 1 - b < 2 := (sub_le_self _ _).trans_lt one_lt_two
+  have eq := congrArg (· % 2) e
+  have eq' := congrArg (· / 2) e
   rw [low_pack ha,low_pack lt] at eq
   rw [high_pack ha,high_pack lt] at eq'
   exact ⟨eq,by rw [eq',rev]⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma reverse_control (ha : a < 2) (hi : i < l) (hb : b < 2) (hc : c < 2) (d y : V) : ShiftControl l
-    b c d (a+2*i) y ↔ a = 1-b ∧ ∃ j < l, i = j+d ∧ digit ((1-c)+2*j) y = 1 := by
+    b c d (a + 2 * i) y ↔ a = 1 - b ∧ ∃ j < l, i = j + d ∧ digit ((1 - c) + 2 * j) y = 1 := by
   constructor
   · rintro ⟨u,hu,e,top,hit⟩
     obtain ⟨ab,rev⟩ := axis_coordinates ha hb hu e
     have r := sub_add_self_of_le (succ_le_iff_lt.mpr top)
-    have rev' : u+d+1+(l-(u+d+1)) = l := (add_comm _ _).trans r
+    have rev' : u + d + 1 + (l - (u + d + 1)) = l := (add_comm _ _).trans r
     rw [reverse_axis hc top rev'] at hit
-    have eq : i = l-(u+d+1)+d := by
-      apply add_left_cancel (a := u+1)
+    have eq : i = l - (u + d + 1) + d := by
+      apply add_left_cancel (a := u + 1)
       exact rev.trans (rev'.symm.trans (by ac_rfl))
     exact ⟨ab,_,(le_self_add.trans_eq eq.symm).trans_lt hi,eq,hit⟩
   · rintro ⟨rfl,j,_,rfl,hit⟩
-    let u := l-(j+d+1)
-    have rev : u+1+(j+d) = l := by
+    let u := l - (j + d + 1)
+    have rev : u + 1 + (j + d) = l := by
       rw [add_assoc,add_comm 1,sub_add_self_of_le (succ_le_iff_lt.mpr hi)]
-    have rev' : u+d+1+j = l := (show u+d+1+j = u+1+(j+d) by ac_rfl).trans rev
+    have rev' : u + d + 1 + j = l := (show u + d + 1 + j = u + 1 + (j + d) by ac_rfl).trans rev
     have top := succ_le_iff_lt.mp (le_self_add.trans_eq rev')
     have hu := (le_self_add.trans_lt top : u < l)
     use u, hu, (reverse_axis hb hu rev).symm, top
@@ -1240,10 +1250,10 @@ variable {T' U : V → V → V} {A : V → V → V → V → Prop} {V₀ : V}
 open Classical in
 def LetterMask (l o y i : V) : Prop :=
   if o < 4 then i = o else
-  if o < 8 then ShiftControl l (lane (o-4)) (across (o-4)) (distance (o-4)) i y else False
+  if o < 8 then ShiftControl l (lane (o - 4)) (across (o - 4)) (distance (o - 4)) i y else False
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma code_split (ha : a < 2) (i o : V) : a+2*i = o ↔ a = lane o ∧ i = o/2 := by
+lemma code_split (ha : a < 2) (i o : V) : a + 2 * i = o ↔ a = lane o ∧ i = o / 2 := by
   constructor
   · rintro rfl
     exact ⟨(low_pack ha _).symm,(high_pack ha _).symm⟩
@@ -1253,7 +1263,7 @@ lemma code_split (ha : a < 2) (i o : V) : a+2*i = o ↔ a = lane o ∧ i = o/2 :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma operand_hit (hb : Exponential l B) (hi : i < l) (ha : a < 2)
     (other : ∀ j < l, digit ((1 - a) + 2 * j) y = digit j x) (o : V) : digit i (pathOperand a o x) =
-    1 ↔ LetterMask l o y (a+2*i) := by
+    1 ↔ LetterMask l o y (a + 2 * i) := by
   unfold LetterMask pathOperand
   by_cases lo : o < 4
   · rw [ite_eq_left lo,code_split ha]
@@ -1266,8 +1276,8 @@ lemma operand_hit (hb : Exponential l B) (hi : i < l) (ha : a < 2)
   rw [ite_eq_right (fun h ↦ lo h.left),ite_eq_right lo]
   by_cases mid : o < 8
   · rw [ite_eq_left mid,reverse_control ha hi (lane_range _) (across_range _)]
-    change _ ↔ a = across (o-4) ∧ _
-    by_cases e : a = across (o-4)
+    change _ ↔ a = across (o - 4) ∧ _
+    by_cases e : a = across (o - 4)
     · rw [ite_eq_left (And.intro big (And.intro mid e)),shifted_bits hb hi]
       refine ⟨fun ⟨j,hj,eq,g⟩ ↦ ⟨e,j,hj,eq,?_⟩,?_⟩
       · rw [← e,other j hj,g]
@@ -1281,10 +1291,10 @@ lemma operand_hit (hb : Exponential l B) (hi : i < l) (ha : a < 2)
 
 open Classical in
 noncomputable def letter (hn : Exponential (2 * l) N) (T : V → V → V) (o y : V) :=
-  if o < 4 then flipAt hn o y else if o < 8 then T (o-4) y else y
+  if o < 4 then flipAt hn o y else if o < 8 then T (o - 4) y else y
 
 lemma letter_value (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hy : y < N) (o : V) :
-    letter hn T' o y < N ∧ ∀ i < 2*l, digit i (letter hn T' o y) = 1 ↔
+    letter hn T' o y < N ∧ ∀ i < 2 * l, digit i (letter hn T' o y) = 1 ↔
     (digit i y = 1 ↔ ¬ LetterMask l o y i) := by
   unfold letter LetterMask
   by_cases lo : o < 4
@@ -1292,7 +1302,7 @@ lemma letter_value (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hy : 
     exact flipAt_spec hn o y
   simp only [ite_eq_right lo]
   by_cases mid : o < 8
-  · have d := sh.shear (o-4) y hy
+  · have d := sh.shear (o - 4) y hy
     refine ⟨by rw [ite_eq_left mid]; exact d.left,?_⟩
     intro i hi
     rw [ite_eq_left mid,ite_eq_left mid,d.right i hi]
@@ -1320,14 +1330,14 @@ lemma read_move (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hb : Exp
   let o := slot 4 16 z i
   have lo := mod_lt x hK.range_pos
   have up := div_lt_of_lt_mul hx
-  have a := (field_add_spec hK lo (pathOperand 0 o (x/K))).left
+  have a := (field_add_spec hK lo (pathOperand 0 o (x / K))).left
   obtain ⟨range,bits⟩ := letter_value hn sh r.left o
   use range
   intro j hj
   unfold movePair pathSide
   rw [low_pack a,high_pack a]
   constructor
-  · have other : ∀ u < l, digit ((1-0)+2*u) y = digit u (x/K) := by
+  · have other : ∀ u < l, digit ((1 - 0) + 2 * u) y = digit u (x / K) := by
       intro u hu
       rw [sub_zero,(r.right u hu).right]
     have g := operand_hit hb hj zero_lt_two other o
@@ -1335,7 +1345,7 @@ lemma read_move (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hb : Exp
     apply digit_same
     rw [bits _ (mul_lt_mul_of_pos_left hj zero_lt_two),xor_test hK lo (hj.trans_le fit),
       (r.right j hj).left,g]
-  · have other : ∀ u < l, digit ((1-1)+2*u) y = digit u (x%K) := by
+  · have other : ∀ u < l, digit ((1 - 1) + 2 * u) y = digit u (x % K) := by
       intro u hu
       rw [Arithmetic.sub_self,zero_add,(r.right u hu).left]
     have g := operand_hit hb hj one_lt_two other o
@@ -1346,7 +1356,7 @@ lemma read_move (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T') (hb : Exp
 lemma ColumnRoom.trace_step (R : ColumnRoom n p w K h S r m) (hn : Exponential (2 * l) N)
     (sh : ShiftFamily l N T') (hb : Exponential l B) (fit : l + 2 * L ≤ n)
     (runs : LaneRuns K l L N B A) (hi : i < L) (g : PathTrace K l L N B A z y i v) : PathTrace K l L
-    N B A z y (i+1) (letter hn T' (slot 4 16 z i) v) := by
+    N B A z y (i + 1) (letter hn T' (slot 4 16 z i) v) := by
   obtain ⟨x,hx,u,hu,ix,du,gu,ru,_⟩ := g
   obtain ⟨hs,ds⟩ := (path_plan z).successor R fit hi du
   have next := (runs.run z).step x i hi u hu _ hs gu ⟨hi,du,rfl⟩
@@ -1372,7 +1382,7 @@ structure WordPaths (hn : Exponential (2 * l) N) (L : V) (T : V → V → V) (W 
   graph : Graph₃ W
   range : ∀ z i y, W z i y < N
   zero : ∀ z, ∀ y < N, W z 0 y = y
-  step : ∀ z, ∀ i < L, ∀ y < N, W z (i+1) y = letter hn T (slot 4 16 z i) (W z i y)
+  step : ∀ z, ∀ i < L, ∀ y < N, W z (i + 1) y = letter hn T (slot 4 16 z i) (W z i y)
 
 lemma trace_function (R : LaneRuns K l L N B A) : ∃ W : V → V → V → V, Graph₃ W ∧
     (∀ z i y, W z i y < N) ∧ ∀ z, ∀ i ≤ L, ∀ y < N, ∀ v < N, PathTrace K l L N B A z y i v ↔ W z i y
@@ -1407,8 +1417,8 @@ lemma trace_function (R : LaneRuns K l L N B A) : ∃ W : V → V → V → V, G
 lemma prescribed_walks (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T')
     (hb : Exponential (4 * L) b) : ∃ W, WordPaths hn L T' W := by
   obtain ⟨B,⟨_,hB⟩,_⟩ := power_initial_segment hn (double_le l)
-  have small : 2*L ≤ 4*L := Arithmetic.mul_le_mul_right
-    (show (2 : V) ≤ 4 from le_self_add.trans_eq (show (2 : V)+2 = 4 by grind only))
+  have small : 2 * L ≤ 4 * L := Arithmetic.mul_le_mul_right
+    (show (2 : V) ≤ 4 from le_self_add.trans_eq (show (2 : V) + 2 = 4 by grind only))
   obtain ⟨C,⟨_,hc⟩,_⟩ := power_initial_segment hb small
   obtain ⟨p,w,K,h,S,r,m,R,⟨F⟩⟩ := column_setup (hB.add_mul hc)
   have runs := R.lanes F hn hB le_rfl
@@ -1438,25 +1448,27 @@ lemma word_radix : Exponential (4 : V) 16 := by
   simpa using (four_bits (V := V))
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma low_letter (z : V) : slot 4 16 z 0 = z%16 := by
-  have h : Exponential ((4 : V)*0) 1 := by rw [mul_zero]; exact Exponential.exponential_zero_one
+lemma low_letter (z : V) : slot 4 16 z 0 = z % 16 := by
+  have h : Exponential ((4 : V) * 0) 1 := by rw [mul_zero]; exact Exponential.exponential_zero_one
   rw [slot_eq h,div_one]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma word_reduce (hb : Exponential (4 * L) b) (hi : i < L) (z : V) : slot 4 16 (z%b) i = slot 4 16
+lemma word_reduce (hb : Exponential (4 * L) b) (hi : i < L) (z : V) : slot 4 16 (z % b) i =
+    slot 4 16
     z i := by
   obtain ⟨u,_,hu⟩ := place_exists hb hi.le
-  have eq : z%b + b*(z/b) = z := (add_comm _ _).trans (div_add_mod z b)
+  have eq : z % b + b * (z / b) = z := (add_comm _ _).trans (div_add_mod z b)
   have h := slot_stable hu.range_pos word_radix.range_pos
-    (dvd_mul_of_dvd_left (place_dvd word_radix hu hb hi) (z/b)) (z%b)
+    (dvd_mul_of_dvd_left (place_dvd word_radix hu hb hi) (z / b)) (z % b)
   rw [eq] at h
   rw [slot_eq hu,slot_eq hu,h]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma word_tail (hb : Exponential (4 * L) b) (hi : i ≤ L) (ha : a < 16) (z : V) : slot 4 16 (a+16*z)
-    (i+1) = slot 4 16 z i := by
+lemma word_tail (hb : Exponential (4 * L) b) (hi : i ≤ L) (ha : a < 16) (z : V) :
+    slot 4 16 (a + 16 * z)
+    (i + 1) = slot 4 16 z i := by
   obtain ⟨u,_,hu⟩ := place_exists hb hi
-  have e : Exponential (4*(i+1)) (16*u) := by
+  have e : Exponential (4 * (i + 1)) (16 * u) := by
     rw [mul_add,mul_one,add_comm]
     exact word_radix.add_mul hu
   rw [slot_eq e,slot_eq hu,Arithmetic.div_mul,high_pack ha]
@@ -1466,7 +1478,7 @@ namespace WordPaths
 variable (paths : WordPaths hn L T W)
 include paths
 
-lemma reduce (hb : Exponential (4 * L) b) (z : V) (hy : y < N) (hi : i ≤ L) : W (z%b) i y = W z i
+lemma reduce (hb : Exponential (4 * L) b) (z : V) (hy : y < N) (hi : i ≤ L) : W (z % b) i y = W z i
     y := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := paths.graph.bound
@@ -1481,7 +1493,7 @@ lemma reduce (hb : Exponential (4 * L) b) (z : V) (hy : y < N) (hi : i ≤ L) : 
     rw [paths.step _ i lt _ hy,paths.step _ i lt _ hy,ih lt.le,word_reduce hb lt]
 
 lemma first (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b) (z : V) (ha : a < 16) (hy : y < N)
-    (hi : i < L) : W (a+16*z) (i+1) y = W z i (letter hn T a y) := by
+    (hi : i < L) : W (a + 16 * z) (i + 1) y = W z i (letter hn T a y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := paths.graph.bound
   have := paths.graph.graph
@@ -1515,7 +1527,7 @@ lemma four_congr (h : ∀ i < 4, f i = g i) : fourSum f = fourSum g := by
     h _ (four_code one_lt_two zero_lt_two),h _ (four_code one_lt_two one_lt_two)]
 
 lemma letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V) (dg : Graph₁ g)
-    (h : ∀ a < 16, g a = f (letter hn T a y)) : total 16 g = 8*f y +
+    (h : ∀ a < 16, g a = f (letter hn T a y)) : total 16 g = 8 * f y +
     (fourMoved T f y + fourMoved (flipAt hn) f y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dg.bound
@@ -1523,15 +1535,15 @@ lemma letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V) (dg : 
   have two : Brief (2 : V) := by simpa using (standard_brief (V := V) 2)
   have four : Brief (4 : V) := by simpa using (standard_brief (V := V) 4)
   have eight : Brief (8 : V) := by simpa using (standard_brief (V := V) 8)
-  have e : (4 : V)+4 = 8 := by grind only
-  have u : (8 : V)+8 = 16 := by grind only
+  have e : (4 : V) + 4 = 8 := by grind only
+  have u : (8 : V) + 8 = 16 := by grind only
   have a : (4 : V) ≤ 8 := le_self_add.trans_eq e
   have b : (8 : V) ≤ 16 := le_self_add.trans_eq u
-  have d : Graph₁ (fun i ↦ g (4+i)) := by definability
-  have r : Sums 8 (fun i ↦ g (8+i)) (8*f y) := by
+  have d : Graph₁ (fun i ↦ g (4 + i)) := by definability
+  have r : Sums 8 (fun i ↦ g (8 + i)) (8 * f y) := by
     apply (sum_constant _ _).congr
     intro i hi
-    have high : 8 ≤ 8+i := le_self_add
+    have high : 8 ≤ 8 + i := le_self_add
     rw [h _ ((add_lt_add_right hi 8).trans_eq u),letter,ite_eq_right (a.trans high).not_gt,
       ite_eq_right high.not_gt]
   have s := eight.tot dg
@@ -1545,11 +1557,11 @@ lemma letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V) (dg : 
     intro i hi
     rw [h _ (hi.trans_le (a.trans b)),letter,ite_eq_left hi]
     rfl
-  have shears : fourSum (fun i ↦ g (4+i)) = fourMoved T f y := by
+  have shears : fourSum (fun i ↦ g (4 + i)) = fourMoved T f y := by
     apply four_congr
     intro i hi
     have mid := (add_lt_add_right hi 4).trans_eq e
-    have low : 4 ≤ 4+i := le_self_add
+    have low : 4 ≤ 4 + i := le_self_add
     rw [h _ (mid.trans_le b),letter,ite_eq_right low.not_gt,ite_eq_left mid,add_sub_self']
     rfl
   rw [← u] at all
@@ -1577,29 +1589,29 @@ lemma count_defined (lb : Brief b) (df : Graph₁ f) : Graph₂ (pathCount W b f
   have := df.graph
   exact lb.family₂ (q := fun i y z ↦ f (W z i y)) (by definability)
 
-lemma count_zero (b : V) (f : V → V) (hy : y < N) : pathCount W b f 0 y = b*f y :=
+lemma count_zero (b : V) (f : V → V) (hy : y < N) : pathCount W b f 0 y = b * f y :=
   ((sum_constant b (f y)).congr
     (g := fun z ↦ f (W z 0 y)) (fun z _ ↦ by rw [paths.zero _ _ hy])).total_eq
 
 lemma count_step (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b) (lb : Brief b)
     (df : Graph₁ f) (hi : i < L) : LazyStep N T (flipAt hn) (pathCount W b f i)
-    (pathCount W b f (i+1)) := by
+    (pathCount W b f (i + 1)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := paths.graph.bound
   have := paths.graph.graph
   have := df.bound
   have := df.graph
   intro y hy
-  let g := fun z ↦ f (W z (i+1) y)
-  let q := fun z a ↦ g ((a+16*z)%b)
+  let g := fun z ↦ f (W z (i + 1) y)
+  let q := fun z a ↦ g ((a + 16 * z) % b)
   have dg : Graph₁ g := by unfold g; definability
   have := dg.bound
   have := dg.graph
   have dq : Graph₂ q := by unfold q; definability
   have ds := lb.family (matrix_flip dq)
-  have da : Graph₁ (fun z ↦ g (z%b)) := by definability
+  have da : Graph₁ (fun z ↦ g (z % b)) := by definability
   have lr := brief_sixteen (V := V)
-  change 16*total b g = _
+  change 16 * total b g = _
   rw [← lb.repeat_low lr dg,mul_comm b,lr.unpack lb da dq (fun _ _ _ _ ↦ rfl),lb.swap lr dq]
   apply letter_sum hn T y ds
   intro a ha
@@ -1618,7 +1630,7 @@ lemma test (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b) (lb : Brief b)
   exact ⟨paths.count_defined lb (bit_defined A),by
     intro i _ y _
     have d : 𝚺ᴿ₀.DefinablePred (fun z ↦ A (W z i y)) := by definability
-    have lt : pathCount W b (fun y ↦ truthBit (A y)) i y ≤ b*1 :=
+    have lt : pathCount W b (fun y ↦ truthBit (A y)) i y ≤ b * 1 :=
       (lb.tot (bit_defined (fun z ↦ A (W z i y)))).bound (fun z _ ↦ by
         dsimp only [truthBit]
         split <;> simp)
@@ -1643,8 +1655,8 @@ lemma letter_involution (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T) (a
   simp only [ite_eq_right flip]
   by_cases shear : a < 8
   · simp only [ite_eq_left shear]
-    have d := shift_block (lane_range (a-4)) (across_range _) (lane_diff _) l (distance (a-4)) N
-    have e := sh.shear (a-4) y hy
+    have d := shift_block (lane_range (a - 4)) (across_range _) (lane_diff _) l (distance (a - 4)) N
+    have e := sh.shear (a - 4) y hy
     exact d.involution hn hy e (sh.shear _ _ e.left)
   simp only [ite_eq_right shear]
 
@@ -1717,10 +1729,11 @@ section ReduceLetter
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma reduce_control (hm : Exponential (2 * r) M) (le : r ≤ l) (ha : a < 2) (hi : i < r)
-    (hc : c < 2) (hd : d < 2) (s y : V) : ShiftControl r c d s (a+2*i) (y%M) ↔ ShiftControl l c d s
-    (a+2*i) y := by
+    (hc : c < 2) (hd : d < 2) (s y : V) : ShiftControl r c d s (a + 2 * i) (y % M) ↔
+        ShiftControl l c d s
+    (a + 2 * i) y := by
   rw [reverse_control ha hi hc hd,reverse_control ha (hi.trans_le le) hc hd]
-  have bit : 1-d < 2 := (sub_le_self _ _).trans_lt one_lt_two
+  have bit : 1 - d < 2 := (sub_le_self _ _).trans_lt one_lt_two
   refine and_congr_right fun _ ↦ ⟨?_,?_⟩
   · rintro ⟨j,hj,eq,g⟩
     rw [digit_mod_field hm (pack_lt bit hj)] at g
@@ -1731,13 +1744,13 @@ lemma reduce_control (hm : Exponential (2 * r) M) (le : r ≤ l) (ha : a < 2) (h
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma reduce_mask (hm : Exponential (2 * r) M) (le : r ≤ l) (hi : i < 2 * r) (a y : V) : LetterMask
-    r a (y%M) i ↔ LetterMask l a y i := by
+    r a (y % M) i ↔ LetterMask l a y i := by
   unfold LetterMask
   split
   · exact Iff.rfl
   split
   · obtain ⟨j,hj,eq|eq⟩ := parity_cases hi
-    · rw [eq,← zero_add (2*j)]
+    · rw [eq,← zero_add (2 * j)]
       exact reduce_control hm le zero_lt_two hj (lane_range _) (across_range _) _ _
     · rw [eq]
       exact reduce_control hm le one_lt_two hj (lane_range _) (across_range _) _ _
@@ -1745,7 +1758,7 @@ lemma reduce_mask (hm : Exponential (2 * r) M) (le : r ≤ l) (hi : i < 2 * r) (
 
 lemma reduce_letter (hn : Exponential (2 * l) N) (hm : Exponential (2 * r) M)
     (big : ShiftFamily l N T) (small : ShiftFamily r M U) (le : r ≤ l) (a : V) (hy : y < N) : letter
-    hn T a y % M = letter hm U a (y%M) := by
+    hn T a y % M = letter hm U a (y % M) := by
   have left := letter_value hn big hy a
   have right := letter_value hm small (mod_lt y hm.range_pos) a
   apply word_ext hm (mod_lt _ hm.range_pos) right.left
@@ -1755,7 +1768,7 @@ lemma reduce_letter (hn : Exponential (2 * l) N) (hm : Exponential (2 * r) M)
     digit_mod_field hm hi,reduce_mask hm le hi]
 
 lemma reduce_twice (hm : Exponential (2 * r) M) (hn : Exponential (2 * l) N) (le : r ≤ l) (x : V) :
-    x%N%M = x%M := by
+    x % N % M = x % M := by
   apply word_ext hm (mod_lt _ hm.range_pos) (mod_lt _ hm.range_pos)
   intro i hi
   rw [digit_mod_field hm hi,digit_mod_field hn (hi.trans_le (Arithmetic.mul_le_mul_left le)),
@@ -1766,38 +1779,39 @@ end ReduceLetter
 section ReverseSegment
 
 def ReverseSlots (s t z a : V) : Prop :=
-  ∀ j < s, slot 4 16 z (s*t+j) = slot 4 16 a (s-(j+1))
+  ∀ j < s, slot 4 16 z (s * t + j) = slot 4 16 a (s - (j + 1))
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma reverse_index (hi : i < s) : s-(i+1) < s ∧ s-((s-(i+1))+1) = i ∧ s-i = (s-(i+1))+1 := by
+lemma reverse_index (hi : i < s) : s - (i + 1) < s ∧ s - ((s - (i + 1)) + 1) = i ∧ s - i =
+    (s - (i + 1)) + 1 := by
   have e := sub_add_self_of_le (succ_le_iff_lt.mpr hi)
-  have lt : s-(i+1) < s :=
+  have lt : s - (i + 1) < s :=
     (lt_add_one _).trans_le ((add_le_add_right le_add_self _).trans_eq e)
-  have r : s-i = s-(i+1)+1 := by
+  have r : s - i = s - (i + 1) + 1 := by
     apply add_right_cancel (b := i)
     rw [sub_add_self_of_le hi.le,add_assoc,add_comm 1 i,e]
   rw [← r]
   exact ⟨lt,by
-    apply add_right_cancel (b := s-i)
+    apply add_right_cancel (b := s - i)
     rw [sub_add_self_of_le (sub_le_self _ _),add_comm,sub_add_self_of_le hi.le],rfl⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma segment_bound (ht : t < J) (hj : j < s) : s*t+j < s*J := by
-  have top : s*(t+1) ≤ s*J := Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr ht)
+lemma segment_bound (ht : t < J) (hj : j < s) : s * t + j < s * J := by
+  have top : s * (t + 1) ≤ s * J := Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr ht)
   rw [mul_add,mul_one] at top
   exact (add_lt_add_right hj _).trans_le top
 
 lemma WordPaths.reverse_segment (paths : WordPaths hn (s * J) T W) (part : WordPaths hm s U Y)
     (big : ShiftFamily l N T) (small : ShiftFamily r M U) (le : r ≤ l) (ht : t < J) (hx : x < N)
-    (rev : ReverseSlots s t z a) : Y a s (W z (s*(t+1)) x % M) = W z (s*t) x % M := by
+    (rev : ReverseSlots s t z a) : Y a s (W z (s * (t + 1)) x % M) = W z (s * t) x % M := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := paths.graph.bound
   have := paths.graph.graph
   have := part.graph.bound
   have := part.graph.graph
-  let v := W z (s*(t+1)) x % M
+  let v := W z (s * (t + 1)) x % M
   have hv : v < M := mod_lt _ hm.range_pos
-  have walk : ∀ i ≤ s, Y a i v = W z (s*t+(s-i)) x % M := by
+  have walk : ∀ i ≤ s, Y a i v = W z (s * t + (s - i)) x % M := by
     intro i
     induction i using Relativized.succ_induction
     · definability
@@ -1823,7 +1837,7 @@ end ReverseSegment
 section AppendSegment
 
 def Earlier (s t z z' : V) : Prop :=
-  ∀ i < s*t, slot 4 16 z i = slot 4 16 z' i
+  ∀ i < s * t, slot 4 16 z i = slot 4 16 z' i
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Earlier.shorten (eq : Earlier s t z z') (hi : i ≤ t) :
@@ -1838,11 +1852,11 @@ lemma Earlier.copy (eq : Earlier s t z z') (hi : i < t) (rev : ReverseSlots s i 
 lemma append_reverse (hD : Exponential (4 * (s * J)) D) (ht : t < J) (z a : V) : ∃ z' < D, Earlier s
     t z z' ∧ ReverseSlots s t z' a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let P := fun i y ↦ (i < s*t ∧ y = slot 4 16 z i) ∨
-    (¬i < s*t ∧ y = slot 4 16 a (s-(i-s*t+1)))
+  let P := fun i y ↦ (i < s * t ∧ y = slot 4 16 z i) ∨
+    (¬i < s * t ∧ y = slot 4 16 a (s - (i - s * t + 1)))
   have d : 𝚺ᴿ₀.DefinableRel P := by unfold P; definability
-  have ex (i : V) (_ : i < s*J) : ∃ y < 16, P i y := by
-    by_cases e : i < s*t
+  have ex (i : V) (_ : i < s * J) : ∃ y < 16, P i y := by
+    by_cases e : i < s * t
     · exact ⟨_,slot_lt word_radix z i,.inl ⟨e,rfl⟩⟩
     · exact ⟨_,slot_lt word_radix a _,.inr ⟨e,rfl⟩⟩
   obtain ⟨z',hz',g⟩ := slot_pack word_radix hD ex
@@ -1853,15 +1867,15 @@ lemma append_reverse (hD : Exponential (4 * (s * J)) D) (ht : t < J) (z a : V) :
     exact ((g i l).resolve_right (fun h ↦ h.left hi)).right.symm
   · intro j hj
     have e := (g _ (segment_bound ht hj)).resolve_left
-      (fun h ↦ (show s*t ≤ s*t+j from le_self_add).not_gt h.left)
+      (fun h ↦ (show s * t ≤ s * t + j from le_self_add).not_gt h.left)
     rw [e.right,add_sub_self']
 
 lemma WordPaths.earlier (paths : WordPaths hn (s * J) T W) (hx : x < N) (ht : t ≤ J)
-    (eq : Earlier s t z z') : W z (s*t) x = W z' (s*t) x := by
+    (eq : Earlier s t z z') : W z (s * t) x = W z' (s * t) x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := paths.graph.bound
   have := paths.graph.graph
-  have g : ∀ i ≤ s*t, W z i x = W z' i x := by
+  have g : ∀ i ≤ s * t, W z i x = W z' i x := by
     intro i
     induction i using Relativized.succ_induction
     · definability
@@ -1893,11 +1907,11 @@ variable {F : WordField b} {C₀ : V → V}
 
 section CubeStages
 
-noncomputable def stageSize (N u t : V) := dropBits N (2*(u*t))
+noncomputable def stageSize (N u t : V) := dropBits N (2 * (u * t))
 
 structure CubeStages (N l u J : V) : Prop where
-  power : Exponential (2*l) N
-  room : 2+u*J ≤ l
+  power : Exponential (2 * l) N
+  room : 2 + u * J ≤ l
 
 namespace CubeStages
 
@@ -1905,32 +1919,32 @@ variable (H : CubeStages N l u J)
 include H
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma cut (ht : t ≤ J) : u*t ≤ l :=
+lemma cut (ht : t ≤ J) : u * t ≤ l :=
   (Arithmetic.mul_le_mul_left ht).trans (le_add_self.trans H.room)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma length (ht : t ≤ J) : 2 ≤ l-u*t := by
-  have bound : 2+u*t ≤ l := (add_le_add_right (Arithmetic.mul_le_mul_left ht) _).trans H.room
+lemma length (ht : t ≤ J) : 2 ≤ l - u * t := by
+  have bound : 2 + u * t ≤ l := (add_le_add_right (Arithmetic.mul_le_mul_left ht) _).trans H.room
   exact le_of_add_le_add_right (bound.trans_eq (sub_add_self_of_le (H.cut ht)).symm)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma size (ht : t ≤ J) : Exponential (2*(l-u*t)) (stageSize N u t) := by
+lemma size (ht : t ≤ J) : Exponential (2 * (l - u * t)) (stageSize N u t) := by
   have fit := H.cut ht
   obtain ⟨x,⟨_,hx⟩,_⟩ := power_initial_segment H.power (Arithmetic.mul_le_mul_left fit)
   obtain ⟨y,⟨_,hy⟩,_⟩ := power_initial_segment H.power
-    (Arithmetic.mul_le_mul_left (sub_le_self l (u*t)))
+    (Arithmetic.mul_le_mul_left (sub_le_self l (u * t)))
   have e := hx.add_mul hy
-  rw [← mul_add,add_comm (u*t),sub_add_self_of_le fit] at e
+  rw [← mul_add,add_comm (u * t),sub_add_self_of_le fit] at e
   unfold stageSize
   rw [drop_eq hx,← e.uniq H.power,div_mul_right _ hx.range_pos]
   exact hy
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma nested (ht : t < J) : l-u*(t+1) ≤ l-u*t := by
+lemma nested (ht : t < J) : l - u * (t + 1) ≤ l - u * t := by
   have a := H.cut ht.le
   have b := H.cut (succ_le_iff_lt.mpr ht)
-  have e : l-u*(t+1)+u = l-u*t := by
-    apply add_right_cancel (b := u*t)
+  have e : l - u * (t + 1) + u = l - u * t := by
+    apply add_right_cancel (b := u * t)
     rw [sub_add_self_of_le a,add_assoc,add_comm u]
     have eq := sub_add_self_of_le b
     simpa only [mul_add,mul_one] using eq
@@ -1938,10 +1952,10 @@ lemma nested (ht : t < J) : l-u*(t+1) ≤ l-u*t := by
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ratio (ht : t < J) (hq : Exponential (2 * u) q) : stageSize N u t = stageSize N u
-    (t+1)*q := by
+    (t + 1) * q := by
   have next := (H.size (succ_le_iff_lt.mpr ht)).add_mul hq
-  have e : l-u*(t+1)+u = l-u*t := by
-    apply add_right_cancel (b := u*t)
+  have e : l - u * (t + 1) + u = l - u * t := by
+    apply add_right_cancel (b := u * t)
     rw [sub_add_self_of_le (H.cut ht.le),add_assoc,add_comm u]
     have eq := sub_add_self_of_le (H.cut (succ_le_iff_lt.mpr ht))
     simpa only [mul_add,mul_one] using eq
@@ -1952,7 +1966,7 @@ end CubeStages
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma initial_size (N u : V) : stageSize N u 0 = N := by
-  have h : Exponential (2*(u*0)) 1 := by
+  have h : Exponential (2 * (u * 0)) 1 := by
     rw [mul_zero,mul_zero]; exact Exponential.exponential_zero_one
   rw [stageSize,drop_eq h,div_one]
 
@@ -1963,12 +1977,12 @@ section Projection
 variable {α β : V}
 
 noncomputable def stageVertex (W : V → V → V → V) (N u s t z x : V) :=
-  W z (s*t) x % stageSize N u t
+  W z (s * t) x % stageSize N u t
 
-noncomputable def stageLabel (s b α t : V) := slot (4*s+4*s) (b*b) α t
+noncomputable def stageLabel (s b α t : V) := slot (4 * s + 4 * s) (b * b) α t
 
 noncomputable def stageWord (F : WordField b) (N u s t α y : V) :=
-  F.walkWord (y/stageSize N u (t+1)) (stageLabel s b α t)
+  F.walkWord (y / stageSize N u (t + 1)) (stageLabel s b α t)
 
 def Accepted (F : WordField b) (W : V → V → V → V) (N u s t α x z : V) : Prop :=
   ∀ i < t, ReverseSlots s i z (stageWord F N u s i α (stageVertex W N u s i z x))
@@ -1998,10 +2012,10 @@ lemma projection_defined (F : WordField b) (N u s D : V) (dw : Graph₃ W) : �
 structure Projector (F : WordField b) (N l u J s D : V) (T : V → V → V) (W : V → V → V → V) : Prop
     where
   stages : CubeStages N l u J
-  length : Exponential (4*s) b
-  space : Exponential (4*(s*J)) D
+  length : Exponential (4 * s) b
+  space : Exponential (4 * (s * J)) D
   shifts : ShiftFamily l N T
-  trace : WordPaths stages.power (s*J) T W
+  trace : WordPaths stages.power (s * J) T W
 
 lemma build_projector (F : WordField b) (st : CubeStages N l u J) (hb : Exponential (4 * s) b)
     (hD : Exponential (4 * (s * J)) D) : ∃ T W, Projector F N l u J s D T W := by
@@ -2039,7 +2053,7 @@ lemma accepted_agree (ht : t ≤ J) (hx : x < N) (eq : Earlier s t z z')
   exact eq.copy hi (g i hi)
 
 lemma extend (ht : t < J) (hx : x < N) (g : Projection F W N u s D t α x y) : ∃ z < D, Accepted F W
-    N u s (t+1) α x z ∧ y = stageVertex W N u s t z x := by
+    N u s (t + 1) α x z ∧ y = stageVertex W N u s t z x := by
   obtain ⟨z,_,run,rfl⟩ := g
   obtain ⟨v,hv,eq,rev⟩ := append_reverse R.space ht z
     (stageWord F N u s t α (stageVertex W N u s t z x))
@@ -2053,11 +2067,12 @@ lemma extend (ht : t < J) (hx : x < N) (g : Projection F W N u s D t α x y) : �
     exact rev
   · exact R.accepted_agree ht.le hx eq run i l'
 
-lemma label_space : Exponential ((4*s+4*s)*J) (D*D) := by
+lemma label_space : Exponential ((4 * s + 4 * s) * J) (D * D) := by
   rw [add_mul,mul_assoc]
   exact R.space.add_mul R.space
 
-lemma label_extend (ht : t < J) (α : V) (ha : a < b * b) : ∃ β < D*D, stageLabel s b β t = a ∧ ∀ i <
+lemma label_extend (ht : t < J) (α : V) (ha : a < b * b) : ∃ β < D * D, stageLabel s b β t = a ∧ ∀
+    i <
     t, stageLabel s b β i = stageLabel s b α i :=
   slot_replace (R.length.add_mul R.length) R.label_space ht ha α
 
@@ -2095,11 +2110,11 @@ section ProjectionStep
 variable {α β : V}
 
 def OneBlock (F : WordField b) (Y : V → V → V → V) (M s a x y : V) : Prop :=
-  y < M ∧ Y (F.walkWord (x/M) a) s y = x%M
+  y < M ∧ Y (F.walkWord (x / M) a) s y = x % M
 
 lemma WordPaths.one_block (paths : WordPaths hm s U Y) (sh : ShiftFamily r M U) (F : WordField b)
     (a x : V) : ∃! y, OneBlock F Y M s a x y :=
-  (paths.permutation sh (F.walkWord (x/M) a) le_rfl).forward _ (mod_lt x hm.range_pos)
+  (paths.permutation sh (F.walkWord (x / M) a) le_rfl).forward _ (mod_lt x hm.range_pos)
 
 namespace Projector
 
@@ -2109,19 +2124,19 @@ include R
 lemma last_block (ht : t < J) (hx : x < N)
     (sh : ShiftFamily (l - u * (t + 1)) (stageSize N u (t + 1)) U)
     (paths : WordPaths (R.stages.size (succ_le_iff_lt.mpr ht)) s U Y)
-    (g : Accepted F W N u s (t + 1) α x z) : OneBlock F Y (stageSize N u (t+1)) s
-    (stageLabel s b α t) (stageVertex W N u s t z x) (stageVertex W N u s (t+1) z x) := by
+    (g : Accepted F W N u s (t + 1) α x z) : OneBlock F Y (stageSize N u (t + 1)) s
+    (stageLabel s b α t) (stageVertex W N u s t z x) (stageVertex W N u s (t + 1) z x) := by
   have step := R.trace.reverse_segment paths R.shifts sh (sub_le_self _ _) ht hx (g t
     (lt_add_one t))
   refine ⟨R.stage_range (succ_le_iff_lt.mpr ht) x z,?_⟩
   have eq := reduce_twice (R.stages.size (succ_le_iff_lt.mpr ht)) (R.stages.size ht.le)
-    (R.stages.nested ht) (W z (s*t) x)
+    (R.stages.nested ht) (W z (s * t) x)
   exact step.trans eq.symm
 
 lemma step (ht : t < J) (hx : x < N) (sh : ShiftFamily (l - u * (t + 1)) (stageSize N u (t + 1)) U)
     (paths : WordPaths (R.stages.size (succ_le_iff_lt.mpr ht)) s U Y) (α y : V) : Projection F W N u
-    s D (t+1) α x y ↔ ∃ v < stageSize N u t, Projection F W N u s D t α x v ∧ OneBlock F Y
-    (stageSize N u (t+1)) s (stageLabel s b α t) v y := by
+    s D (t + 1) α x y ↔ ∃ v < stageSize N u t, Projection F W N u s D t α x v ∧ OneBlock F Y
+    (stageSize N u (t + 1)) s (stageLabel s b α t) v y := by
   constructor
   · rintro ⟨z,hz,g,rfl⟩
     refine ⟨_,R.stage_range ht.le x z,⟨z,hz,?_,rfl⟩,R.last_block ht hx sh paths g⟩
@@ -2133,9 +2148,9 @@ lemma step (ht : t < J) (hx : x < N) (sh : ShiftFamily (l - u * (t + 1)) (stageS
 
 lemma append_label (ht : t < J) (α : V) (ha : a < b * b)
     (sh : ShiftFamily (l - u * (t + 1)) (stageSize N u (t + 1)) U)
-    (paths : WordPaths (R.stages.size (succ_le_iff_lt.mpr ht)) s U Y) : ∃ β < D*D, ∀ x < N, ∀ y,
-    Projection F W N u s D (t+1) β x y ↔ ∃ v < stageSize N u t, Projection F W N u s D t α x v ∧
-    OneBlock F Y (stageSize N u (t+1)) s a v y := by
+    (paths : WordPaths (R.stages.size (succ_le_iff_lt.mpr ht)) s U Y) : ∃ β < D * D, ∀ x < N, ∀ y,
+    Projection F W N u s D (t + 1) β x y ↔ ∃ v < stageSize N u t, Projection F W N u s D t α x v ∧
+    OneBlock F Y (stageSize N u (t + 1)) s a v y := by
   obtain ⟨β,hβ,last,eq⟩ := R.label_extend ht α ha
   use β, hβ
   intro x hx y

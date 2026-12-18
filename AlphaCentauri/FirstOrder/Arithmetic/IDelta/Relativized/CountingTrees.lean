@@ -459,8 +459,8 @@ variable {t B e d : V} {p q : V → V}
 /-- One direction of the averaging inequality for the difference p - q. -/
 def GapTree (B e : V) (p q : V → V) : Prop :=
   ∀ z, 0 < z → z < B →
-    2 * p z + (q (2*z) + q (2*z+1)) ≤
-      2 * q z + (p (2*z) + p (2*z+1)) + 2 * e
+    2 * p z + (q (2 * z) + q (2 * z + 1)) ≤
+      2 * q z + (p (2 * z) + p (2 * z + 1)) + 2 * e
 
 /-- Two-sided averaging error for a single nonnegative numerator. -/
 def AverageTree (B e : V) (p : V → V) : Prop :=
@@ -468,9 +468,9 @@ def AverageTree (B e : V) (p : V → V) : Prop :=
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma children {z : V} (hz : 0 < z) (lt : z < B) :
-    0 < 2*z ∧ 2*z < 2*B ∧ 0 < 2*z+1 ∧ 2*z+1 < 2*B := by
+    0 < 2 * z ∧ 2 * z < 2 * B ∧ 0 < 2 * z + 1 ∧ 2 * z + 1 < 2 * B := by
   have pos := mul_pos zero_lt_two hz
-  have l : 2*z+1 < 2*B :=
+  have l : 2 * z + 1 < 2 * B :=
     lt_of_lt_of_le (by rw [mul_add, mul_one]; exact add_lt_add_right one_lt_two _)
       (Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr lt))
   exact ⟨pos, (lt_add_one _).trans l, pos.trans (lt_add_one _), l⟩
@@ -478,13 +478,13 @@ lemma children {z : V} (hz : 0 < z) (lt : z < B) :
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 private lemma combine_children {x y u v s r : V}
     (h : 2 * x + (u + v) ≤ 2 * y + (s + r) + 2 * e)
-    (l : s ≤ u + d) (rr : r ≤ v + d) : x ≤ y + (d+e) := by
-  have sr : s+r ≤ (u+v)+2*d := by
+    (l : s ≤ u + d) (rr : r ≤ v + d) : x ≤ y + (d + e) := by
+  have sr : s + r ≤ (u + v) + 2 * d := by
     rw [two_mul, add_add_add_comm]
     exact (add_le_add_left l r).trans (add_le_add_right rr _)
-  have he := h.trans (add_le_add_left (add_le_add_right sr (2*y)) (2*e))
+  have he := h.trans (add_le_add_left (add_le_add_right sr (2 * y)) (2 * e))
   apply (mul_le_mul_iff_right₀ (zero_lt_two : (0 : V) < 2)).mp
-  apply (add_le_add_iff_right (u+v)).mp
+  apply (add_le_add_iff_right (u + v)).mp
   simpa only [mul_add, add_assoc, add_comm, add_left_comm] using he
 
 /-- A leaf bound `d` on `p - q` gives the root bound `d + t * e`. -/
@@ -492,10 +492,10 @@ lemma GapTree.root [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     [Bounded₁ q] [𝚺ᴿ₀.DefinableFunction₁ q]
     (h : GapTree B e p q) (pow : Exponential t B)
     (leaf : ∀ z, B ≤ z → z < 2 * B → p z ≤ q z + d) :
-    p 1 ≤ q 1 + (d + t*e) := by
+    p 1 ≤ q 1 + (d + t * e) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have aux (i : V) : ∀ w ≤ B, Exponential i w → ∀ z < 2*B,
-      0 < z → B ≤ z*w → p z ≤ q z + (d + i*e) := by
+  have aux (i : V) : ∀ w ≤ B, Exponential i w → ∀ z < 2 * B,
+      0 < z → B ≤ z * w → p z ≤ q z + (d + i * e) := by
     induction i using Relativized.succ_induction
     · definability
     case zero =>
@@ -508,13 +508,13 @@ lemma GapTree.root [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
       · obtain ⟨v, rfl, hv⟩ := Exponential.exponential_succ.mp hex
         have r := ih v (le_trans le_two_mul_left hw) hv
         obtain ⟨pl, ll, pr, lr⟩ := children hz lt
-        have b' : B ≤ 2*z*v := by rwa [mul_comm 2 z, mul_assoc]
-        have b'' : B ≤ (2*z+1)*v := b'.trans (Arithmetic.mul_le_mul_right le_self_add)
+        have b' : B ≤ 2 * z * v := by rwa [mul_comm 2 z, mul_assoc]
+        have b'' : B ≤ (2 * z + 1) * v := b'.trans (Arithmetic.mul_le_mul_right le_self_add)
         rw [add_mul, one_mul, ← add_assoc d]
         exact combine_children (h z hz lt) (r _ ll pl b') (r _ lr pr b'')
       · exact (leaf z ge l).trans (add_le_add_right le_self_add _)
   have b := pos_iff_one_le.mp pow.range_pos
-  have lt : 1 < 2*B := lt_of_lt_of_le one_lt_two (by simpa using b)
+  have lt : 1 < 2 * B := lt_of_lt_of_le one_lt_two (by simpa using b)
   exact aux t B le_rfl pow 1 lt zero_lt_one (by simp)
 
 end Tree
@@ -526,7 +526,7 @@ variable {a c : ℕ} {t B e d X n u v : V} {P Q : V → V → V} {p q : V → V}
 lemma sum_gap (hp : ∀ z < 2 * B, Sums n (P z) (p z))
     (hq : ∀ z < 2 * B, Sums n (Q z) (q z))
     (trees : ∀ j < n, GapTree B e (fun z ↦ P z j) (fun z ↦ Q z j)) :
-    GapTree B (n*e) p q := by
+    GapTree B (n * e) p q := by
   intro z hz lt
   obtain ⟨_, ll, _, lr⟩ := children hz lt
   have lz := lt_of_lt_of_le lt le_two_mul_left
@@ -545,7 +545,7 @@ lemma forest_leaf [Bounded₂ P] [𝚺ᴿ₀.DefinableFunction₂ P]
     (trees : ∀ j < n, GapTree B e (fun z ↦ P z j) (fun z ↦ Q z j))
     (roots : ∀ j < n, P 1 j = u ∧ Q 1 j = v)
     (gap : v + (d + t * e) < u) :
-    ∃ z, B ≤ z ∧ z < 2*B ∧ ∃ x y, Sums n (P z) x ∧ Sums n (Q z) y ∧ y + n*d < x := by
+    ∃ z, B ≤ z ∧ z < 2 * B ∧ ∃ x y, Sums n (P z) x ∧ Sums n (Q z) y ∧ y + n * d < x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨R, _, _, hR⟩ := uniform_sums pos big len sp
   obtain ⟨S, _, _, hS⟩ := uniform_sums pos big len sq
@@ -555,15 +555,15 @@ lemma forest_leaf [Bounded₂ P] [𝚺ᴿ₀.DefinableFunction₂ P]
   have := rp.graph
   have := rq.bound
   have := rq.graph
-  have hp (z : V) (hz : z < 2*B) := (hR z hz).1.sums
-  have hq (z : V) (hz : z < 2*B) := (hS z hz).1.sums
+  have hp (z : V) (hz : z < 2 * B) := (hR z hz).1.sums
+  have hq (z : V) (hz : z < 2 * B) := (hS z hz).1.sums
   have h := sum_gap (p := fun z ↦ R z n) (q := fun z ↦ S z n) hp hq trees
   by_contra no
-  have leaves (z : V) (l : B ≤ z) (r : z < 2*B) : R z n ≤ S z n + n*d :=
+  have leaves (z : V) (l : B ≤ z) (r : z < 2 * B) : R z n ≤ S z n + n * d :=
     le_of_not_gt (fun gt ↦ no ⟨z, l, r, _, _, hp z r, hq z r, gt⟩)
   have bound := h.root pow leaves
   have b := pos_iff_one_le.mp pow.range_pos
-  have lt : 1 < 2*B := lt_of_lt_of_le one_lt_two (by simpa using b)
+  have lt : 1 < 2 * B := lt_of_lt_of_le one_lt_two (by simpa using b)
   have pu := ((hp 1 lt).congr (g := fun _ ↦ u) (fun j hj ↦ (roots j hj).1)).unique
     (sum_constant n u)
   have qv := ((hq 1 lt).congr (g := fun _ ↦ v) (fun j hj ↦ (roots j hj).2)).unique
@@ -582,11 +582,11 @@ variable {a c : ℕ} {t B e d X n : V} {p q r s : V → V} {σ : V → V → V}
 /-- One transformation on node indices, extended to the dummy node zero. -/
 structure TreeMask (B : V) (M : V → V) : Prop where
   root : M 1 = 1
-  within : ∀ z < 2*B, M z < 2*B
+  within : ∀ z < 2 * B, M z < 2 * B
   inner : ∀ z, 0 < z → z < B → 0 < M z ∧ M z < B
   branch : ∀ z, 0 < z → z < B →
-    (M (2*z) = 2*M z ∧ M (2*z+1) = 2*M z + 1) ∨
-    (M (2*z) = 2*M z + 1 ∧ M (2*z+1) = 2*M z)
+    (M (2 * z) = 2 * M z ∧ M (2 * z + 1) = 2 * M z + 1) ∨
+    (M (2 * z) = 2 * M z + 1 ∧ M (2 * z + 1) = 2 * M z)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
@@ -597,7 +597,7 @@ lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
   dsimp only
   rcases m.branch z hz lz with ⟨l, r'⟩ | ⟨l, r'⟩
   · rwa [l, r']
-  · rw [l, r', add_comm (q (2*M z+1)), add_comm (p (2*M z+1))]
+  · rw [l, r', add_comm (q (2 * M z + 1)), add_comm (p (2 * M z + 1))]
     exact step
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -613,8 +613,8 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 /-- Twice the signed combination of average trees, with numerator error `4 * e`. -/
 lemma combination (hp : AverageTree B e p) (hq : AverageTree B e q)
     (hr : AverageTree B e r) :
-    GapTree B ((e+e)+(e+e)) (fun z ↦ 2*p z) (fun z ↦ q z + r z) ∧
-    GapTree B ((e+e)+(e+e)) (fun z ↦ q z + r z) (fun z ↦ 2*p z) := by
+    GapTree B ((e + e) + (e + e)) (fun z ↦ 2 * p z) (fun z ↦ q z + r z) ∧
+    GapTree B ((e + e) + (e + e)) (fun z ↦ q z + r z) (fun z ↦ 2 * p z) := by
   constructor
   · simpa only [two_mul, add_zero, zero_add] using
       (hp.1.add hp.1).add (hq.2.add hr.2)
@@ -632,31 +632,31 @@ section Exact
 
 variable {t B x y z k : V} {f R : V → V}
 
-noncomputable def mass (R : V → V) (x k : V) := R (x+k) - R x
+noncomputable def mass (R : V → V) (x k : V) := R (x + k) - R x
 
 lemma Running.interval (h : Running B f R) (lim : x + k ≤ B) :
-    Sums k (fun i ↦ f (x+i)) (mass R x k) := by
+    Sums k (fun i ↦ f (x + i)) (mass R x k) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.bounded
   have := h.formula
-  have d : Graph₁ (fun i ↦ R (x+i) - R x) := by definability
-  use fun i ↦ R (x+i) - R x
+  have d : Graph₁ (fun i ↦ R (x + i) - R x) := by definability
+  use fun i ↦ R (x + i) - R x
   refine ⟨⟨d.bound, d.graph, by simp, ?_⟩, rfl⟩
   intro i hi
   have l := lt_of_lt_of_le (add_lt_add_right hi x) lim
-  rw [← add_assoc, h.next _ l, add_comm (R (x+i)), add_sub_of_le (h.mono le_self_add l.le),
+  rw [← add_assoc, h.next _ l, add_comm (R (x + i)), add_sub_of_le (h.mono le_self_add l.le),
     add_comm]
 
 lemma Running.mass_split (h : Running B f R) (lim : x + (y + k) ≤ B) :
-    mass R x (y+k) = mass R x y + mass R (x+y) k := by
-  have e : x+y+k ≤ B := by rwa [add_assoc]
+    mass R x (y + k) = mass R x y + mass R (x + y) k := by
+  have e : x + y + k ≤ B := by rwa [add_assoc]
   apply sum_append (h.interval lim) (h.interval (le_self_add.trans e))
   exact (h.interval e).congr (by intro i _; rw [add_assoc])
 
 noncomputable def node (B : V) (R : V → V) (z : V) : V :=
   let w := binaryLevel z
   let k := B / w
-  w * mass R ((z-w)*k) k
+  w * mass R ((z - w) * k) k
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma node_defined [Bounded₁ R] [𝚺ᴿ₀.DefinableFunction₁ R] (B : V) :
@@ -667,7 +667,7 @@ lemma node_defined [Bounded₁ R] [𝚺ᴿ₀.DefinableFunction₁ R] (B : V) :
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma node_limit (hB : Pow2 B) (hz : 0 < z) (lt : z < 2 * B) :
-    (z-binaryLevel z)*(B/binaryLevel z) + B/binaryLevel z ≤ B := by
+    (z - binaryLevel z) * (B / binaryLevel z) + B / binaryLevel z ≤ B := by
   obtain ⟨l,r⟩ := binaryLevel_spec hz
   rw [two_mul] at r
   have d : z - binaryLevel z + 1 ≤ binaryLevel z :=
@@ -686,8 +686,8 @@ lemma node_bound (hB : Pow2 B) (h : Running B f R) (bit : ∀ i < B, f i ≤ 1)
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma node_leaf (hB : Pow2 B) (h : Running B f R) (hi : x < B) :
-    node B R (B+x) = B * f x := by
-  have l : B+x < 2*B := by rw [two_mul]; exact add_lt_add_right hi _
+    node B R (B + x) = B * f x := by
+  have l : B + x < 2 * B := by rw [two_mul]; exact add_lt_add_right hi _
   simp only [node, mass, binaryLevel_eq hB le_self_add l, div_self hB.pos, add_sub_self',
     mul_one, h.next _ hi]
 
@@ -697,32 +697,32 @@ lemma node_root (h : Running B f R) : node B R 1 = R B := by
   simp [node, ← one, mass, h.zero]
 
 lemma node_step (hB : Pow2 B) (h : Running B f R) (hz : 0 < z) (lt : z < B) :
-    2 * node B R z = node B R (2*z) + node B R (2*z+1) := by
+    2 * node B R z = node B R (2 * z) + node B R (2 * z + 1) := by
   let w := binaryLevel z
-  let k := B / (2*w)
-  let i := (z-w)*(B/w)
+  let k := B / (2 * w)
+  let i := (z - w) * (B / w)
   have l := lt_of_lt_of_le lt le_two_mul_left
   obtain ⟨hl, ll, _, _⟩ := children hz lt
-  have div : 2*w*k = B := by
+  have div : 2 * w * k = B := by
     have d := binaryLevel_div hB hl ll
     rwa [binaryLevel_left hz] at d
   have half : B / w = k + k := by
     apply mul_left_cancel₀ (binaryLevel_pow z).range_pos.ne'
     rw [binaryLevel_div hB hz l, ← two_mul, ← mul_assoc, mul_comm w 2, div]
   have ge : w ≤ z := (binaryLevel_spec hz).1
-  have start : (2*z-2*w)*k = i := by
+  have start : (2 * z - 2 * w) * k = i := by
     unfold i
-    rw [← Arithmetic.mul_sub ge, half, ← two_mul, mul_comm 2 (z-w), mul_assoc]
-  have middle : (2*z+1-2*w)*k = i+k := by
-    rw [add_comm (2*z) 1, add_sub_of_le (Arithmetic.mul_le_mul_left ge),
+    rw [← Arithmetic.mul_sub ge, half, ← two_mul, mul_comm 2 (z - w), mul_assoc]
+  have middle : (2 * z + 1 - 2 * w) * k = i + k := by
+    rw [add_comm (2 * z) 1, add_sub_of_le (Arithmetic.mul_le_mul_left ge),
       add_mul, one_mul, start, add_comm]
-  have lim : i + (k+k) ≤ B := by rw [← half]; exact node_limit hB hz l
-  have split : mass R i (B/w) = mass R i k + mass R (i+k) k := by
+  have lim : i + (k + k) ≤ B := by rw [← half]; exact node_limit hB hz l
+  have split : mass R i (B / w) = mass R i k + mass R (i + k) k := by
     rw [half]
     exact h.mass_split lim
   simp only [node, binaryLevel_left hz, binaryLevel_right hz]
-  change 2 * (w * mass R i (B/w)) =
-    2*w * mass R ((2*z-2*w)*k) k + 2*w * mass R ((2*z+1-2*w)*k) k
+  change 2 * (w * mass R i (B / w)) =
+    2 * w * mass R ((2 * z - 2 * w) * k) k + 2 * w * mass R ((2 * z + 1 - 2 * w) * k) k
   rw [start, middle, split, ← mul_assoc, mul_add]
 
 end Exact
@@ -764,7 +764,7 @@ instance xor_bounded (t : V) : Bounded₂ (xorPath t) := by
   exact (xor_spec t _ _).1.le.trans (h w)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma digit_succ (hi : i < log z) (v : V) : digit (i+1) v = digit i (v/2) := by
+lemma digit_succ (hi : i < log z) (v : V) : digit (i + 1) v = digit i (v / 2) := by
   obtain ⟨a, ⟨_, ha⟩, _⟩ := power_initial_segment (binaryLevel_pow z) hi.le
   rw [digit_eq ha.succ, digit_eq ha, Arithmetic.div_mul]
 
@@ -777,7 +777,7 @@ lemma xor_parent (lt : log z < t) (dep : log v = log z + 1)
     (step : v - binaryLevel v = 2 * (z - binaryLevel z) + b) (hb : b < 2) (x : V) :
     xorPath t v x / 2 = xorPath t z x := by
   apply (xor_graph _ _ _ _).mpr
-  have hw : binaryLevel v = 2*binaryLevel z := by
+  have hw : binaryLevel v = 2 * binaryLevel z := by
     have e := binaryLevel_pow v
     rw [dep] at e
     exact e.uniq (binaryLevel_pow z).succ
@@ -786,7 +786,7 @@ lemma xor_parent (lt : log z < t) (dep : log v = log z + 1)
     rw [hw, mul_comm] at l
     exact div_lt_of_lt_mul l
   intro i hi
-  have l : i+1 < log v := by rw [dep]; exact add_lt_add_left hi _
+  have l : i + 1 < log v := by rw [dep]; exact add_lt_add_left hi _
   rw [← digit_succ hi, (xor_spec t v x).2 _ l, digit_succ hi, step,
     div_mul_add' _ _ hb, dep, sub_succ_add_succ lt i]
 
@@ -804,25 +804,26 @@ lemma xor_range (t z x : V) : xorNode t z x < 2 * binaryLevel z := by
   exact add_lt_add_right (xor_spec t z x).1 _
 
 lemma xor_children (hz : 0 < z) (lt : log z < t) (x : V) :
-    (xorNode t (2*z) x = 2*xorNode t z x ∧ xorNode t (2*z+1) x = 2*xorNode t z x + 1) ∨
-    (xorNode t (2*z) x = 2*xorNode t z x + 1 ∧ xorNode t (2*z+1) x = 2*xorNode t z x) := by
+    (xorNode t (2 * z) x = 2 * xorNode t z x ∧ xorNode t (2 * z + 1) x = 2 * xorNode t z x + 1) ∨
+    (xorNode t (2 * z) x = 2 * xorNode t z x + 1 ∧ xorNode t (2 * z + 1) x = 2 * xorNode t z x) :=
+        by
   have dl := log_two_mul_of_pos hz
   have dr := log_two_mul_add_one_of_pos hz
   have ge := (binaryLevel_spec hz).1
-  have l : 2*z - binaryLevel (2*z) = 2*(z-binaryLevel z) + 0 := by
+  have l : 2 * z - binaryLevel (2 * z) = 2 * (z - binaryLevel z) + 0 := by
     rw [add_zero, binaryLevel_left hz, Arithmetic.mul_sub ge]
-  have r : 2*z+1 - binaryLevel (2*z+1) = 2*(z-binaryLevel z) + 1 := by
-    rw [binaryLevel_right hz, add_comm (2*z) 1, add_sub_of_le (Arithmetic.mul_le_mul_left ge),
+  have r : 2 * z + 1 - binaryLevel (2 * z + 1) = 2 * (z - binaryLevel z) + 1 := by
+    rw [binaryLevel_right hz, add_comm (2 * z) 1, add_sub_of_le (Arithmetic.mul_le_mul_left ge),
       add_comm 1, Arithmetic.mul_sub ge]
   have lowL := xor_low dl l zero_lt_two t x
   have lowR := xor_low dr r one_lt_two t x
-  have eL := div_add_mod (xorPath t (2*z) x) 2
-  have eR := div_add_mod (xorPath t (2*z+1) x) 2
+  have eL := div_add_mod (xorPath t (2 * z) x) 2
+  have eR := div_add_mod (xorPath t (2 * z + 1) x) 2
   rw [xor_parent lt dl l zero_lt_two] at eL
   rw [xor_parent lt dr r one_lt_two] at eR
   unfold xorNode
   rw [binaryLevel_left hz, binaryLevel_right hz, mul_add, ← eL, ← eR]
-  rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (t - (log z+1)) x) with h | h
+  rcases le_one_iff_eq_zero_or_one.mp (digit_le_one (t - (log z + 1)) x) with h | h
   · have m := mod_two_not_one_iff.mp (fun eq ↦ lowL.mp eq h.symm)
     have m' := lowR.mpr (by rw [h]; exact one_ne_zero)
     disj 1
@@ -838,7 +839,7 @@ lemma xor_tree_mask (pow : Exponential t B) (x : V) :
     TreeMask B (fun z ↦ xorNode t z x) := by
   have lt (z : V) (hz : z < B) (l : 0 < z) : log z < t :=
     ((binaryLevel_pow z).monotone_iff pow).mpr (lt_of_le_of_lt (binaryLevel_spec l).1 hz)
-  have lev (z : V) (hz : z < 2*B) : binaryLevel z ≤ B := by
+  have lev (z : V) (hz : z < 2 * B) : binaryLevel z ≤ B := by
     rcases (Arithmetic.zero_le z).eq_or_lt with h | h
     · exact (binaryLevel_pow z).monotone_le pow (by rw [← h, log_zero]; exact Arithmetic.zero_le _)
     · exact ((binaryLevel_pow z).range_pow2.le_iff_lt_two pow.range_pow2).mpr
@@ -848,7 +849,7 @@ lemma xor_tree_mask (pow : Exponential t B) (x : V) :
   · have one : (1 : V) = binaryLevel 1 := (binaryLevel_graph _ _).mpr (by simp)
     have s := (xor_spec t 1 x).1
     rw [← one] at s
-    have e := le_antisymm (lt_succ_iff_le.mp (by simpa using s : xorPath t 1 x < 0+1))
+    have e := le_antisymm (lt_succ_iff_le.mp (by simpa using s : xorPath t 1 x < 0 + 1))
       (Arithmetic.zero_le _)
     simp [xorNode, ← one, e]
   · intro z hz h
@@ -857,13 +858,13 @@ lemma xor_tree_mask (pow : Exponential t B) (x : V) :
         (succ_le_iff_lt.mpr (lt z h hz)))⟩
 
 /-- XOR of two words, truncated to t bits, read at the corresponding leaf. -/
-noncomputable def xorWord (t B y x : V) := xorPath t (B+y) x
+noncomputable def xorWord (t B y x : V) := xorPath t (B + y) x
 
 lemma xor_bits (pow : Exponential t B) (hy : y < B) (x : V) :
     xorWord t B y x < B ∧ ∀ i < t,
       (digit i (xorWord t B y x) = 1 ↔ digit i y ≠ digit i x) := by
-  have l : B+y < 2*B := by rw [two_mul]; exact add_lt_add_right hy _
-  have s := xor_spec t (B+y) x
+  have l : B + y < 2 * B := by rw [two_mul]; exact add_lt_add_right hy _
+  have s := xor_spec t (B + y) x
   unfold XorSpec at s
   rw [binaryLevel_eq pow.range_pow2 le_self_add l,
     log_eq_of_pos (lt_of_lt_of_le pow.range_pos le_self_add) pow le_self_add l] at s
@@ -882,7 +883,7 @@ and negative parts of the signed expression, before division by n. -/
 def LeafGap (t B n d : V) (M p q : V → V) : Prop :=
   ∃ y < B, ∃ u v,
     Sums n (fun j ↦ p (B + xorWord t B y (M j))) u ∧
-    Sums n (fun j ↦ q (B + xorWord t B y (M j))) v ∧ v + n*d < u
+    Sums n (fun j ↦ q (B + xorWord t B y (M j))) v ∧ v + n * d < u
 
 lemma xor_leaf [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     [Bounded₁ q] [𝚺ᴿ₀.DefinableFunction₁ q] [Bounded₁ M]
@@ -912,8 +913,8 @@ lemma xor_leaf [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
       (fun z h j _ ↦ sq _ (hz z j) ((ms j).within z h))
       (fun j _ ↦ tree.mask (ms j))
       (fun j _ ↦ by rw [show σ 1 j = 1 from (ms j).root]; simp) gap
-  have lt : z-B < B := (Arithmetic.tsub_lt_iff_left l).mpr (by rwa [← two_mul])
-  have eq (j : V) : σ z j = B + xorWord t B (z-B) (M j) := by
+  have lt : z - B < B := (Arithmetic.tsub_lt_iff_left l).mpr (by rwa [← two_mul])
+  have eq (j : V) : σ z j = B + xorWord t B (z - B) (M j) := by
     unfold σ xorNode xorWord
     rw [add_tsub_self_of_le l, binaryLevel_eq pow.range_pow2 l h]
   use z - B, lt, u, v
@@ -929,24 +930,24 @@ lemma xor_discrepancy {D : V} [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     (bounds : ∀ z, 0 < z → z < 2 * B → p z ≤ D ∧ q z ≤ D ∧ r z ≤ D)
     (hp : AverageTree B e p) (hq : AverageTree B e q) (hr : AverageTree B e r)
     (gap : Apart (2 * (d + t * (2 * e))) (2 * p 1) (q 1 + r 1)) :
-    LeafGap t B n (2*d) M (fun z ↦ 2*p z) (fun z ↦ q z + r z) ∨
-    LeafGap t B n (2*d) M (fun z ↦ q z + r z) (fun z ↦ 2*p z) := by
+    LeafGap t B n (2 * d) M (fun z ↦ 2 * p z) (fun z ↦ q z + r z) ∨
+    LeafGap t B n (2 * d) M (fun z ↦ q z + r z) (fun z ↦ 2 * p z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have dp : Graph₁ (fun z ↦ 2*p z) := by definability
+  have dp : Graph₁ (fun z ↦ 2 * p z) := by definability
   have dq : Graph₁ (fun z ↦ q z + r z) := by definability
   have := dp.bound
   have := dp.graph
   have := dq.bound
   have := dq.graph
-  have left (z : V) (hz : 0 < z) (lt : z < 2*B) : 2*p z < X^(c+1) :=
+  have left (z : V) (hz : 0 < z) (lt : z < 2 * B) : 2 * p z < X ^ (c + 1) :=
     lt_of_le_of_lt (Arithmetic.mul_le_mul_left (bounds z hz lt).1) room
-  have right (z : V) (hz : 0 < z) (lt : z < 2*B) : q z + r z < X^(c+1) := by
+  have right (z : V) (hz : 0 < z) (lt : z < 2 * B) : q z + r z < X ^ (c + 1) := by
     obtain ⟨_, l, h⟩ := bounds z hz lt
     apply lt_of_le_of_lt _ room
     rw [two_mul]
     exact (add_le_add_left l _).trans (add_le_add_right h _)
-  have scale : 2*(d+t*(2*e)) = 2*d + t*((e+e)+(e+e)) := by
-    rw [mul_add, mul_left_comm 2 t, two_mul (2*e), two_mul e]
+  have scale : 2 * (d + t * (2 * e)) = 2 * d + t * ((e + e) + (e + e)) := by
+    rw [mul_add, mul_left_comm 2 t, two_mul (2 * e), two_mul e]
   rw [scale] at gap
   obtain ⟨hpos, hneg⟩ := combination hp hq hr
   rcases gap with g | g
@@ -982,14 +983,14 @@ lemma seed_trees (P : V → V → Prop) [𝚺ᴿ₀.DefinableRel P] (m : V)
     (pow : Exponential t B) (pos : 0 < X) (big : (cutoff a 0 : V) ≤ log X)
     (len : B ≤ (log X) ^ a) :
     ∃ T : V → V → V, Bounded₂ T ∧ 𝚺ᴿ₀.DefinableFunction₂ T ∧ ∀ i < m,
-      (∀ z, 0 < z → z < 2*B → T i z ≤ B) ∧
-      (∀ y < B, (P i y → T i (B+y) = B) ∧ (¬P i y → T i (B+y) = 0)) ∧
+      (∀ z, 0 < z → z < 2 * B → T i z ≤ B) ∧
+      (∀ y < B, (P i y → T i (B + y) = B) ∧ (¬P i y → T i (B + y) = 0)) ∧
       AverageTree B 0 (T i) ∧ Sums B (flag P i) (T i 1) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := (flag_defined P).bound
   have := (flag_defined P).graph
   have hx : 1 < X := lt_of_le_of_lt (pos_iff_one_le.mp pow.range_pos) (short_lt pos big len)
-  have small (i : V) (_ : i < m) (y : V) (_ : y < B) : flag P i y < X^(0+1 : ℕ) := by
+  have small (i : V) (_ : i < m) (y : V) (_ : y < B) : flag P i y < X ^ (0 + 1 : ℕ) := by
     simpa using lt_of_le_of_lt (flag_spec P i y).1 hx
   obtain ⟨R, _, _, h⟩ := uniform_sums pos big len small
   have d : Graph₂ (fun i z ↦ node B (R i) z) := by
@@ -1227,13 +1228,13 @@ lemma count_cover [𝚺ᴿ₀.DefinableRel G]
     (h : CountRoom X a) (hm : m ≤ (log X) ^ a) (hn : n ≤ (log X) ^ a)
     (row : ∀ i < m, ∃ u ≤ d, CountOf n (G i) u)
     (target : CountOf n P v) (cover : ∀ j < n, P j → ∃ i < m, G i j) :
-    v ≤ m*d := by
+    v ≤ m * d := by
   have := (flag_defined G).bound
   have := (flag_defined G).graph
   have small (i : V) (_ : i < m) (j : V) (_ : j < n) :
       flag G i j < X ^ (0 + 1 : ℕ) := h.bit (G i j)
   obtain ⟨u, su, _⟩ := double_exists h.pos (c := 0) h.cutoff_le hm hn small
-  have bound : u ≤ m*d := by
+  have bound : u ≤ m * d := by
     obtain ⟨r, hr, s⟩ := su
     apply s.bound
     intro i hi

@@ -207,7 +207,7 @@ lemma forbidden_count [Bounded₂ R] [𝚺ᴿ₀.DefinableFunction₂ R]
     (hd : Exponential (k * (w - e)) D) (he : e ≤ w)
     (short : B ≤ (log X) ^ a) (hm : M ≤ (log X) ^ a)
     (rank : ∀ m < M, MaskRank w m (R m)) (x : V) :
-    ∃ u ≤ M*D, CountOf B (Forbidden R k Q w M e x) u := by
+    ∃ u ≤ M * D, CountOf B (Forbidden R k Q w M e x) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   let G := fun m y ↦ R m w + e ≤ w ∧ Fits k Q w x m y
   have d : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
@@ -217,7 +217,7 @@ lemma forbidden_count [Bounded₂ R] [𝚺ᴿ₀.DefinableFunction₂ R]
   refine ⟨count_cover (G := G) h hm short ?_ hu (fun _ _ hit ↦ hit), hu⟩
   intro m lm
   by_cases b : R m w + e ≤ w
-  · have l : R m w ≤ w-e := (add_le_add_iff_right e).mp (by rwa [sub_add_self_of_le he])
+  · have l : R m w ≤ w - e := (add_le_add_iff_right e).mp (by rwa [sub_add_self_of_le he])
     obtain ⟨C, lc, hc⟩ := place_exists hd l
     use C
     refine ⟨lc, ?_⟩
@@ -277,7 +277,7 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Separated.push (prev : Separated F b B i z) (hb : Exponential b B)
     (ht : Exponential (b * i) T) (hz : z < T) (hy : y < B)
     (ok : ∀ l < i, ¬ F (slot b B z l) y) :
-    Separated F b B (i+1) (z+T*y) := by
+    Separated F b B (i + 1) (z + T * y) := by
   obtain ⟨_, last, keep⟩ := slot_append hb ht hz hy
   intro j hj l hl
   rcases (lt_succ_iff_le.mp hj).lt_or_eq with h | rfl
@@ -292,7 +292,7 @@ lemma greedy_list [𝚺ᴿ₀.DefinableRel F] (h : CountRoom X a)
     (bad : ∀ x < B, ∃ u ≤ d, CountOf B (F x) u) (space : n * d < B) :
     ∃ z < T, Separated F b B n z := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  suffices ∀ i ≤ n, ∀ L ≤ T, Exponential (b*i) L →
+  suffices ∀ i ≤ n, ∀ L ≤ T, Exponential (b * i) L →
       ∃ z < L, Separated F b B i z from this n le_rfl T le_rfl ht
   intro i
   induction i using Relativized.succ_induction
@@ -308,7 +308,7 @@ lemma greedy_list [𝚺ᴿ₀.DefinableRel F] (h : CountRoom X a)
     obtain ⟨z, hz, prev⟩ := ih le U lu pu
     let G := fun j y ↦ F (slot b B z j) y
     have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
-    have low : i*d < B := lt_of_le_of_lt (Arithmetic.mul_le_mul_right le) space
+    have low : i * d < B := lt_of_le_of_lt (Arithmetic.mul_le_mul_right le) space
     obtain ⟨y, hy, ok⟩ := avoid_cover (G := G) h (le.trans hn) short
       (fun j _ ↦ bad _ (slot_lt hb z j)) low
     rw [he.uniq (next_place pu hb)]
@@ -349,11 +349,11 @@ structure Design (n w t e : V) (S : V → V → V) : Prop where
   positions : ∀ j < n, Positions (S j) w t
   small : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (Common S w j l) u
 
-def graphSet (Q : V) (f : V → V → V) (j i : V) := i*Q + f j i
+def graphSet (Q : V) (f : V → V → V) (j i : V) := i * Q + f j i
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma graph_eq {i v x y : V} (hx : x < Q) (hy : y < Q) :
-    i*Q + x = v*Q + y ↔ i = v ∧ x = y := by
+    i * Q + x = v * Q + y ↔ i = v ∧ x = y := by
   constructor
   · intro eq
     have e : i = v := by
@@ -368,7 +368,7 @@ omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma graph_design {f : V → V → V} [Bounded₂ f] [𝚺ᴿ₀.DefinableFunction₂ f]
     (range : ∀ j < n, ∀ i < w, f j i < Q)
     (few : ∀ j < n, ∀ l < j, ∃ u < e, CountOf w (fun i ↦ f j i = f l i) u) :
-    Design n w (w*Q) e (graphSet Q f) := by
+    Design n w (w * Q) e (graphSet Q f) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (graphSet Q f) := by unfold graphSet; definability
   refine ⟨d.bound, d.graph, ?_, ?_⟩
@@ -395,23 +395,24 @@ lemma graph_design {f : V → V → V} [Bounded₂ f] [𝚺ᴿ₀.DefinableFunct
     exact congrArg truthBit (propext iff)
 
 noncomputable def wordSets (k Q w B z : V) :=
-  graphSet Q (fun j ↦ slot k Q (slot (k*w) B z j))
+  graphSet Q (fun j ↦ slot k Q (slot (k * w) B z j))
 
-/-- The first design with explicit witnesses `B = Q^w`, `M = 2^w`, `D = Q^(w-e)`, `T = B^n`. -/
+/-- The first design with explicit witnesses `B = Q ^ w`, `M = 2 ^ w`, `D = Q ^ (w - e)`,
+`T = B ^ n`. -/
 lemma first_design_explicit (h : CountRoom X a)
     (hq : Exponential k Q) (hb : Exponential (k * w) B)
     (hm : Exponential w M) (hd : Exponential (k * (w - e)) D)
     (ht : Exponential (k * w * n) T) (he : e ≤ w)
     (short : B ≤ (log X) ^ a) (masks : M ≤ (log X) ^ a) (rows : n ≤ (log X) ^ a)
     (space : n * (M * D) < B) :
-    ∃ z < T, Design n w (w*Q) e (wordSets k Q w B z) := by
+    ∃ z < T, Design n w (w * Q) e (wordSets k Q w B z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   obtain ⟨R, _, _, rank⟩ := mask_ranks h (hm.lt.le.trans masks) M
   let F := Forbidden R k Q w M e
-  have bad (x : V) (_ : x < B) : ∃ u ≤ M*D, CountOf B (F x) u :=
+  have bad (x : V) (_ : x < B) : ∃ u ≤ M * D, CountOf B (F x) u :=
     forbidden_count h hq hb hd he short masks rank x
   obtain ⟨z, ⟨hz, prev, _⟩, _⟩ := first_separated (greedy_list h hb ht rows short bad space)
-  let f := fun j ↦ slot k Q (slot (k*w) B z j)
+  let f := fun j ↦ slot k Q (slot (k * w) B z j)
   have d : Graph₂ f := by unfold f; definability
   have := d.bound
   have := d.graph
@@ -431,8 +432,8 @@ noncomputable def ceilingLog (H : V) := log (H - 1) + 1
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ceiling_spec (hH : 1 < H) :
-    ∃ U, Exponential (ceilingLog H) U ∧ H ≤ U ∧ U ≤ 2*H := by
-  have h : 0 < H-1 := lt_of_not_ge (fun le ↦ hH.not_ge
+    ∃ U, Exponential (ceilingLog H) U ∧ H ≤ U ∧ U ≤ 2 * H := by
+  have h : 0 < H - 1 := lt_of_not_ge (fun le ↦ hH.not_ge
     (sub_eq_zero_iff_le.mp (le_antisymm le (Arithmetic.zero_le _))))
   obtain ⟨v, l, hv, lt⟩ := log_pos h
   have b := succ_le_iff_lt.mpr lt
@@ -440,18 +441,18 @@ lemma ceiling_spec (hH : 1 < H) :
   exact ⟨_, hv.succ, b, Arithmetic.mul_le_mul_left (l.trans (sub_le_self _ _))⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma standard_power (k : ℕ) : Exponential (k : V) ((2^k : ℕ) : V) := by
+lemma standard_power (k : ℕ) : Exponential (k : V) ((2 ^ k : ℕ) : V) := by
   simpa using power_scale (V := V) Exponential.exponential_one_two k
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma cube_lengths (hn : 1 ≤ n) (size : n ^ 3 ≤ H) : n ≤ H ∧ n^2 ≤ H := by
-  have le : n^2 ≤ H := le_trans (pow_le_pow_right₀ hn (by decide : 2 ≤ 3)) size
+lemma cube_lengths (hn : 1 ≤ n) (size : n ^ 3 ≤ H) : n ≤ H ∧ n ^ 2 ≤ H := by
+  have le : n ^ 2 ≤ H := le_trans (pow_le_pow_right₀ hn (by decide : 2 ≤ 3)) size
   exact ⟨le_trans (by simpa only [pow_one] using
     (pow_le_pow_right₀ hn (by decide : 1 ≤ 2))) le, le⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma quarter_bounds (big : 4 ≤ L) (he : e = L / 4) :
-    1 ≤ e ∧ 4*e ≤ L ∧ L < 4*2*e := by
+    1 ≤ e ∧ 4 * e ≤ L ∧ L < 4 * 2 * e := by
   subst e
   have h := div_monotone big 4
   rw [div_self zero_lt_four] at h
@@ -463,13 +464,13 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 /-- The table bound in integral form. -/
 lemma first_table (hu : Exponential L U) (cap : U ≤ 2 * H)
     (big : 4 ≤ L) (size : n ^ 3 ≤ H) (he : e = L / 4) (pe : Exponential e E) :
-    (n*E)^3 ≤ H^2 := by
+    (n * E) ^ 3 ≤ H ^ 2 := by
   obtain ⟨pos, le, _⟩ := quarter_bounds big he
-  have l : e+e+e+1 ≤ L := by
+  have l : e + e + e + 1 ≤ L := by
     refine le_trans (add_le_add_right pos _) (le_trans ?_ le)
     rw [← two_mul_two_eq_four, mul_assoc, two_mul, two_mul, add_assoc]
   have p := ((pe.add_mul pe).add_mul pe).succ.monotone_le hu l
-  have e3 : E^3 ≤ H := by
+  have e3 : E ^ 3 ≤ H := by
     rw [pow_succ, sq]
     exact (mul_le_mul_iff_right₀ zero_lt_two).mp (p.trans cap)
   rw [mul_pow, sq H]
@@ -477,23 +478,23 @@ lemma first_table (hu : Exponential L U) (cap : U ≤ 2 * H)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma agreement_cost (big : 4 ≤ L) (wide : w ≤ K * L) (he : e = L / 4)
-    (bits : k = (K + 2) * (4 * 2)) : L + w < k*e := by
+    (bits : k = (K + 2) * (4 * 2)) : L + w < k * e := by
   have h := (quarter_bounds big he).2.2
   calc
-    L+w ≤ L+K*L := add_le_add_right wide _
-    _ = (K+1)*L := by rw [add_mul, one_mul, add_comm]
-    _ ≤ (K+2)*L := Arithmetic.mul_le_mul_right (add_le_add_right one_lt_two.le _)
-    _ < (K+2)*(4*2*e) :=
+    L + w ≤ L + K * L := add_le_add_right wide _
+    _ = (K + 1) * L := by rw [add_mul, one_mul, add_comm]
+    _ ≤ (K + 2) * L := Arithmetic.mul_le_mul_right (add_le_add_right one_lt_two.le _)
+    _ < (K + 2) * (4 * 2 * e) :=
       mul_lt_mul_of_pos_left h (lt_of_lt_of_le zero_lt_two le_add_self)
-    _ = k*e := by rw [bits, ← mul_assoc]
+    _ = k * e := by rw [bits, ← mul_assoc]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 /-- More candidates than the union bound for all previous words. -/
 lemma first_room (hu : Exponential L U) (hn : n ≤ U)
     (hm : Exponential w M) (hb : Exponential (k * w) B)
     (hd : Exponential (k * (w - e)) D) (ew : e ≤ w) (cost : L + w < k * e) :
-    n*(M*D) < B := by
-  have l : L+w+k*(w-e) < k*w := by
+    n * (M * D) < B := by
+  have l : L + w + k * (w - e) < k * w := by
     refine lt_of_lt_of_eq (add_lt_add_left cost _) ?_
     rw [← mul_add, add_tsub_self_of_le ew]
   rw [← mul_assoc]
@@ -504,18 +505,18 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 /-- The full list fits in `H` bits. -/
 lemma first_list_bound (cap : U ≤ 2 * H) (fourth : L ^ 4 ≤ U)
     (wide : w ≤ K * L) (small : 2 * (k * K) ≤ L) (size : n ^ 2 ≤ H) :
-    k*w*n ≤ H := by
-  let g := k*K
+    k * w * n ≤ H := by
+  let g := k * K
   have lg : g ≤ L := le_trans le_two_mul_left small
-  have sqg : 2*g*g ≤ L*L :=
+  have sqg : 2 * g * g ≤ L * L :=
     (Arithmetic.mul_le_mul_right small).trans (Arithmetic.mul_le_mul_left lg)
-  have bound : 2*(g*L)^2 ≤ 2*H := calc
-    2*(g*L)^2 = 2*g*g * L^2 := by rw [mul_pow, sq g, ← mul_assoc, ← mul_assoc]
-    _ ≤ L*L * L^2 := Arithmetic.mul_le_mul_right sqg
-    _ = L^4 := by rw [← sq, ← pow_add]
-    _ ≤ 2*H := fourth.trans cap
-  have b : (g*L)^2 ≤ H := (mul_le_mul_iff_right₀ zero_lt_two).mp bound
-  have kw : k*w ≤ g*L := by
+  have bound : 2 * (g * L) ^ 2 ≤ 2 * H := calc
+    2 * (g * L) ^ 2 = 2 * g * g * L ^ 2 := by rw [mul_pow, sq g, ← mul_assoc, ← mul_assoc]
+    _ ≤ L * L * L ^ 2 := Arithmetic.mul_le_mul_right sqg
+    _ = L ^ 4 := by rw [← sq, ← pow_add]
+    _ ≤ 2 * H := fourth.trans cap
+  have b : (g * L) ^ 2 ≤ H := (mul_le_mul_iff_right₀ zero_lt_two).mp bound
+  have kw : k * w ≤ g * L := by
     unfold g
     rw [mul_assoc]
     exact Arithmetic.mul_le_mul_left wide
@@ -529,9 +530,9 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 smaller multiples of that logarithm by a standard integer. -/
 lemma scaled_length (hu : Exponential L U) (cap : U ≤ 2 * H)
     (hH : 2 ≤ H) (p : ℕ) {j : V} (l : j ≤ L * (p : V)) :
-    ∃ B, Exponential j B ∧ B ≤ H^(2*p) := by
+    ∃ B, Exponential j B ∧ B ≤ H ^ (2 * p) := by
   obtain ⟨b, ⟨lb, hp⟩, _⟩ := power_initial_segment (power_scale hu p) l
-  have le : U ≤ H^2 := by
+  have le : U ≤ H ^ 2 := by
     rw [sq]
     exact cap.trans (Arithmetic.mul_le_mul_right hH)
   use b
@@ -546,11 +547,11 @@ section FirstSizes
 variable {X L U n w e k K Q : V} {p : ℕ}
 
 structure FirstSizes (X L n w k Q e : V) (p : ℕ) : Prop where
-  table : ∃ E, Exponential e E ∧ (n*E)^3 ≤ (log X)^2
-  length : w*Q ≤ L*(p : V)
-  seeds : ∃ S, Exponential (w*Q) S ∧ S ≤ (log X)^(2*p)
-  codes : ∃ B, Exponential (k*w) B ∧ B ≤ (log X)^(2*p) ∧
-    ∃ T ≤ X, Exponential (k*w*n) T ∧ ∃ z < T, Design n w (w*Q) e (wordSets k Q w B z)
+  table : ∃ E, Exponential e E ∧ (n * E) ^ 3 ≤ (log X) ^ 2
+  length : w * Q ≤ L * (p : V)
+  seeds : ∃ S, Exponential (w * Q) S ∧ S ≤ (log X) ^ (2 * p)
+  codes : ∃ B, Exponential (k * w) B ∧ B ≤ (log X) ^ (2 * p) ∧
+    ∃ T ≤ X, Exponential (k * w * n) T ∧ ∃ z < T, Design n w (w * Q) e (wordSets k Q w B z)
 
 lemma first_at_ceiling (room : CountRoom X (2 * p)) (hH : 2 ≤ log X)
     (hu : Exponential L U) (low : log X ≤ U) (cap : U ≤ 2 * log X)
@@ -561,10 +562,10 @@ lemma first_at_ceiling (room : CountRoom X (2 * p)) (hH : 2 ≤ log X)
     FirstSizes X L n w k Q e p := by
   obtain ⟨le, sqn⟩ := cube_lengths hn size
   have ew : e ≤ w := by rw [he]; exact (div_le _ _).trans base
-  have bound : w*Q ≤ L*(p : V) := by
+  have bound : w * Q ≤ L * (p : V) := by
     rw [scale, ← mul_assoc, mul_comm L K]
     exact Arithmetic.mul_le_mul_right wide
-  have long : k*w ≤ L*(p : V) := by
+  have long : k * w ≤ L * (p : V) := by
     apply le_trans _ bound
     rw [mul_comm k w]
     exact Arithmetic.mul_le_mul_left hq.lt.le
@@ -589,19 +590,19 @@ end FirstSizes
 
 section FirstPass
 
-def firstBits (K : ℕ) := (K+2)*(4*2)
+def firstBits (K : ℕ) := (K + 2) * (4 * 2)
 def firstAlphabet (K : ℕ) := 2 ^ firstBits K
 def firstScale (K : ℕ) := K * firstAlphabet K
 
-def firstFloor (K : ℕ) := 4 + 4*(2*4+4) + 2*(firstBits K * K)
-def firstThreshold (K : ℕ) := 2 + 2 ^ firstFloor K + cutoff (2*firstScale K) 1
+def firstFloor (K : ℕ) := 4 + 4 * (2 * 4 + 4) + 2 * (firstBits K * K)
+def firstThreshold (K : ℕ) := 2 + 2 ^ firstFloor K + cutoff (2 * firstScale K) 1
 
 variable {X w n H L U : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma first_floor (K : ℕ) (hu : Exponential L U) (le : (firstFloor K : V) ≤ L) :
-    4 ≤ L ∧ L^4 ≤ U ∧ 2*((firstBits K : V)*(K : V)) ≤ L := by
-  have b : (4 : V) + 4*(2*4+4) + 2*((firstBits K : V)*(K : V)) ≤ L := by
+    4 ≤ L ∧ L ^ 4 ≤ U ∧ 2 * ((firstBits K : V) * (K : V)) ≤ L := by
+  have b : (4 : V) + 4 * (2 * 4 + 4) + 2 * ((firstBits K : V) * (K : V)) ≤ L := by
     simpa only [firstFloor, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using le
   have s := le_trans le_self_add b
   refine ⟨le_trans le_self_add s, ?_, le_trans le_add_self b⟩
@@ -610,10 +611,10 @@ lemma first_floor (K : ℕ) (hu : Exponential L U) (le : (firstFloor K : V) ≤ 
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma first_threshold (K : ℕ) (big : (firstThreshold K : V) ≤ log X) :
-    2 ≤ log X ∧ CountRoom X (2*firstScale K) ∧
-    ∃ U, Exponential (ceilingLog (log X)) U ∧ log X ≤ U ∧ U ≤ 2*log X ∧
+    2 ≤ log X ∧ CountRoom X (2 * firstScale K) ∧
+    ∃ U, Exponential (ceilingLog (log X)) U ∧ log X ≤ U ∧ U ≤ 2 * log X ∧
       (firstFloor K : V) ≤ ceilingLog (log X) := by
-  have h : (2 : V) + ((2 ^ firstFloor K : ℕ) : V) + (cutoff (2*firstScale K) 1 : V) ≤ log X := by
+  have h : (2 : V) + ((2 ^ firstFloor K : ℕ) : V) + (cutoff (2 * firstScale K) 1 : V) ≤ log X := by
     simpa only [firstThreshold, Nat.cast_add, Nat.cast_ofNat] using big
   have hH : 2 ≤ log X := le_trans le_self_add (le_trans le_self_add h)
   have gt := lt_of_lt_of_le one_lt_two hH
@@ -629,14 +630,14 @@ is short and the cube of the table size is at most H². -/
 lemma first_design (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V) * ceilingLog (log X))
     (hn : 1 ≤ n) (size : n ^ 3 ≤ log X) :
-    CountRoom X (2*firstScale K) ∧
+    CountRoom X (2 * firstScale K) ∧
     FirstSizes X (ceilingLog (log X)) n w (firstBits K : V) (firstAlphabet K : V)
-      (ceilingLog (log X)/4) (firstScale K) := by
+      (ceilingLog (log X) / 4) (firstScale K) := by
   obtain ⟨hH, room, U, hu, low, cap, fl⟩ := first_threshold K big
   obtain ⟨large, fourth, small⟩ := first_floor K hu fl
-  have bits : (firstBits K : V) = ((K : V)+2)*(4*2) := by
+  have bits : (firstBits K : V) = ((K : V) + 2) * (4 * 2) := by
     simp only [firstBits, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-  have scale : (firstScale K : V) = (K : V)*(firstAlphabet K : V) :=
+  have scale : (firstScale K : V) = (K : V) * (firstAlphabet K : V) :=
     Nat.cast_mul _ _
   exact ⟨room, first_at_ceiling room hH hu low cap large fourth small bits
     (standard_power (firstBits K)) scale base wide rfl hn size⟩
@@ -660,7 +661,7 @@ def dropFormula : Semiformula ℒₒᵣ(R) ℕ 3 :=
     ((¬∃ u <⁺ z, !exponentialDef.valᴿ i u) ∧ y = 0)”
 
 def symbolFormula : Semiformula ℒₒᵣ(R) ℕ 5 :=
-  “y k Q z i. ∃ v <⁺ z, !dropFormula v z (k*i) ∧ !remDef.valᴿ y v Q”
+  “y k Q z i. ∃ v <⁺ z, !dropFormula v z (k * i) ∧ !remDef.valᴿ y v Q”
 
 def equalSymbol : Semiformula ℒₒᵣ(R) ℕ 5 :=
   “k Q x y i. ∃ v <⁺ x, !symbolFormula v k Q x i ∧ !symbolFormula v k Q y i”
@@ -681,7 +682,7 @@ lemma drop_le (z i : V) : dropBits z i ≤ z := by
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma slot_le (k Q z i : V) : slot k Q z i ≤ z :=
-  (mod_le _ _).trans (drop_le z (k*i))
+  (mod_le _ _).trans (drop_le z (k * i))
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma eval_dropFormula (v : Fin 3 → V) (env : ℕ → V) :
@@ -752,7 +753,7 @@ lemma counted_iff [𝚺ᴿ₀.DefinablePred P]
     (h : CountRoom X a) (short : w ≤ (log X) ^ a) (u : V) :
     PolySum (fun i v ↦ φ.Eval ![i,v] env) a 0 X w u ↔ CountOf w P u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have input : Entries (fun i v ↦ φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) := by
+  have input : Entries (fun i v ↦ φ.Eval ![i,v] env) w (X ^ (0 + 1 : ℕ)) := by
     intro i _
     exact ⟨_, ⟨h.bit (P i), (eq i _).mpr rfl⟩, fun _ e ↦ (eq i _).mp e.2⟩
   have core := (poly_correct hφ env h.pos (cutoff_step (c := 0) h.cutoff_le) short input).1
@@ -761,7 +762,7 @@ lemma counted_iff [𝚺ᴿ₀.DefinablePred P]
   have := hr.bounded
   have := hr.formula
   have dr : 𝚺ᴿ₀.DefinableRel (fun i v ↦ v = R i) := by definability
-  have alt : PrefixSum (fun i v ↦ φ.Eval ![i,v] env) w (X^(0+1 : ℕ)) (fun i v ↦ v = R i) := by
+  have alt : PrefixSum (fun i v ↦ φ.Eval ![i,v] env) w (X ^ (0 + 1 : ℕ)) (fun i v ↦ v = R i) := by
     refine ⟨fun i _ ↦ ⟨R i, rfl, fun _ e ↦ e⟩, hr.zero.symm, ?_⟩
     rintro i hi x _ hit _ rfl
     rw [hr.next i hi, (eq i x).mp hit]
@@ -800,12 +801,12 @@ variable {a : ℕ} {X k Q w n B e z : V}
 
 def ListOK (k Q w n B e z : V) : Prop :=
   ∀ j < n, ∀ l < j, ∃ u < e, CountOf w
-    (Agrees k Q (slot (k*w) B z l) (slot (k*w) B z j)) u
+    (Agrees k Q (slot (k * w) B z l) (slot (k * w) B z j)) u
 
 def listFormula (a : ℕ) : Semiformula ℒₒᵣ(R) ℕ 8 :=
   “X k Q w n B e z. ∀ j < n, ∀ l < j, ∃ u < e,
-    ∃ x <⁺ z, !symbolFormula x (k*w) B z l ∧
-    ∃ y <⁺ z, !symbolFormula y (k*w) B z j ∧
+    ∃ x <⁺ z, !symbolFormula x (k * w) B z l ∧
+    ∃ y <⁺ z, !symbolFormula y (k * w) B z j ∧
     !(agreementFormula a) k Q x y X w u”
 
 lemma list_bounded (a : ℕ) : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (listFormula a) := by
@@ -837,7 +838,7 @@ lemma list_definable (h : CountRoom X a) (short : w ≤ (log X) ^ a) (k Q n B e 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma common_iff_agree (hq : Exponential k Q) (j l : V) {i : V} (hi : i < w) :
     Common (wordSets k Q w B z) w j l i ↔
-      Agrees k Q (slot (k*w) B z l) (slot (k*w) B z j) i := by
+      Agrees k Q (slot (k * w) B z l) (slot (k * w) B z j) i := by
   constructor
   · rintro ⟨v, _, h⟩
     unfold wordSets graphSet at h
@@ -846,15 +847,15 @@ lemma common_iff_agree (hq : Exponential k Q) (j l : V) {i : V} (hi : i < w) :
   · intro h
     use i
     refine ⟨hi, ?_⟩
-    exact congrArg (fun y ↦ i*Q+y) h
+    exact congrArg (fun y ↦ i * Q + y) h
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma list_iff_design (hq : Exponential k Q) :
-    ListOK k Q w n B e z ↔ Design n w (w*Q) e (wordSets k Q w B z) := by
+    ListOK k Q w n B e z ↔ Design n w (w * Q) e (wordSets k Q w B z) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   constructor
   · intro ok
-    let f := fun j ↦ slot k Q (slot (k*w) B z j)
+    let f := fun j ↦ slot k Q (slot (k * w) B z j)
     have d : Graph₂ f := by unfold f; definability
     have := d.bound
     have := d.graph
@@ -874,8 +875,8 @@ attribute [local simp] Semiformula.eval_ballLTSucc Semiformula.eval_bexsLTSucc e
 variable {a : ℕ} {X k Q w n B e z : V}
 
 def Chosen (X k Q w n e B z : V) : Prop :=
-  B ≤ X ∧ Exponential (k*w) B ∧
-  (∃ T ≤ X, Exponential (k*w*n) T ∧ z < T) ∧
+  B ≤ X ∧ Exponential (k * w) B ∧
+  (∃ T ≤ X, Exponential (k * w * n) T ∧ z < T) ∧
   ListOK k Q w n B e z ∧ ∀ y < z, ¬ListOK k Q w n B e y
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -888,16 +889,16 @@ lemma Chosen.unique {C y : V} (h : Chosen X k Q w n e B z)
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Chosen.design (h : Chosen X k Q w n e B z) (hq : Exponential k Q) :
-    Design n w (w*Q) e (wordSets k Q w B z) :=
+    Design n w (w * Q) e (wordSets k Q w B z) :=
   (list_iff_design hq).mp h.2.2.2.1
 
 lemma choose_design {p : ℕ} {L : V} (room : CountRoom X (2 * p)) (kp : 0 < k)
     (hq : Exponential k Q) (sz : FirstSizes X L n w k Q e p) :
-    w ≤ (log X)^(2*p) ∧
+    w ≤ (log X) ^ (2 * p) ∧
     ∃ B ≤ X, ∃ z < X, Chosen X k Q w n e B z ∧
       ∀ C ≤ X, ∀ y < X, Chosen X k Q w n e C y → C = B ∧ y = z := by
   obtain ⟨B, hb, bound, T, lt, ht, v, lv, good⟩ := sz.codes
-  have short : w ≤ (log X)^(2*p) :=
+  have short : w ≤ (log X) ^ (2 * p) :=
     (le_mul_self_of_pos_left kp).trans (hb.lt.le.trans bound)
   have lim := (short_lt room.pos room.cutoff_le bound).le
   have d := list_definable room short k Q n B e
@@ -917,12 +918,12 @@ variable {a : ℕ} {X k Q w n B e z : V}
 structure InitialPass (X k Q n w e B z S N : V) (a : ℕ) : Prop where
   room : CountRoom X a
   chosen : Chosen X k Q w n e B z
-  design : Design n w (w*Q) e (wordSets k Q w B z)
-  seed : Exponential (w*Q) S
-  short : S ≤ (log X)^a
+  design : Design n w (w * Q) e (wordSets k Q w B z)
+  seed : Exponential (w * Q) S
+  short : S ≤ (log X) ^ a
   output : Exponential n N
   output_le : N ≤ X
-  width : w ≤ (log X)^a
+  width : w ≤ (log X) ^ a
   masks : ∃ M ≤ S, Exponential w M
 
 /-- The mask space and output space are supplied by available powers. -/
@@ -930,7 +931,7 @@ lemma initial_pass (K : ℕ) (big : (firstThreshold K : V) ≤ log X)
     (base : ceilingLog (log X) ≤ w) (wide : w ≤ (K : V) * ceilingLog (log X))
     (hn : 1 ≤ n) (size : n ^ 3 ≤ log X) :
     ∃ B z S N, InitialPass X (firstBits K : V) (firstAlphabet K : V) n w
-      (ceilingLog (log X)/4) B z S N (2*firstScale K) := by
+      (ceilingLog (log X) / 4) B z S N (2 * firstScale K) := by
   obtain ⟨room, sz⟩ := first_design K big base wide hn size
   have pos : 0 < (firstBits K : V) := by
     simp only [firstBits, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat]
@@ -951,35 +952,36 @@ section Cubic
 
 variable {x r s t u a b c d a' b' c' d' : V}
 
-def linear (a b x : V) := a + x*b
-def quadratic (a b c x : V) := a + x*linear b c x
-def cubic (a b c d x : V) := a + x*quadratic b c d x
+def linear (a b x : V) := a + x * b
+def quadratic (a b c x : V) := a + x * linear b c x
+def cubic (a b c d x : V) := a + x * quadratic b c d x
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma factor_step {y z q : V} (lt : r < x) (h : y = z + (x - r) * q) (a : V) :
-    a + x*y = (a+r*z)+(x-r)*(z+x*q) := by
-  rw [h, mul_add, mul_add (x-r), ← add_assoc (a+r*z), add_assoc a (r*z),
-    ← add_mul, add_tsub_self_of_le lt.le, mul_left_comm x (x-r), add_assoc]
+    a + x * y = (a + r * z) + (x - r) * (z + x * q) := by
+  rw [h, mul_add, mul_add (x - r), ← add_assoc (a + r * z), add_assoc a (r * z),
+    ← add_mul, add_tsub_self_of_le lt.le, mul_left_comm x (x - r), add_assoc]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma linear_factor (lt : r < x) (a b : V) :
-    linear a b x = linear a b r + (x-r)*b := by
+    linear a b x = linear a b r + (x - r) * b := by
   rw [linear, linear, add_assoc, ← add_mul, add_tsub_self_of_le lt.le]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma quadratic_factor (lt : r < x) (a b c : V) :
-    quadratic a b c x = quadratic a b c r + (x-r)*linear (linear b c r) c x :=
+    quadratic a b c x = quadratic a b c r + (x - r) * linear (linear b c r) c x :=
   factor_step lt (linear_factor lt b c) a
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma cubic_factor (lt : r < x) (a b c d : V) :
-    cubic a b c d x = cubic a b c d r + (x-r)*quadratic (quadratic b c d r) (linear c d r) d x :=
+    cubic a b c d x = cubic a b c d r + (x - r) *
+        quadratic (quadratic b c d r) (linear c d r) d x :=
   factor_step lt (quadratic_factor lt b c d) a
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma cancel_slope {y z y' z' : V} (lt : r < x) (atR : y = y')
     (atX : y + (x - r) * z = y' + (x - r) * z') : z = z' := by
-  have ne : x-r ≠ 0 := fun h ↦ lt.not_ge (sub_eq_zero_iff_le.mp h)
+  have ne : x - r ≠ 0 := fun h ↦ lt.not_ge (sub_eq_zero_iff_le.mp h)
   rw [atR] at atX
   exact mul_left_cancel₀ ne (add_left_cancel atX)
 
@@ -1050,7 +1052,7 @@ lemma four_hits [𝚺ᴿ₀.DefinablePred P] (room : CountRoom X a)
         (mt (spec i hi).mp hit)
       simp [truthBit, hit, z]
   rw [← eq] at big
-  have l : (2 : V)+1 < F m w := by
+  have l : (2 : V) + 1 < F m w := by
     apply succ_le_iff_lt.mp
     rw [add_assoc, one_add_one_eq_two, ← two_mul, two_mul_two_eq_four]
     exact big
@@ -1071,12 +1073,13 @@ section IntegerDesign
 
 variable {X w M n B j l x : V} {a : ℕ}
 
-noncomputable def cubicRow (B j x : V) := cubic (j%B) (j/B%B) (j/B/B%B) (j/B/B/B) x
+noncomputable def cubicRow (B j x : V) := cubic (j % B) (j / B % B) (j / B / B % B) (j / B / B / B)
+    x
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma from_digits {u v : V} (lo : u % B = v % B) (hi : u / B = v / B) : u = v := by
   calc
-    u = B*(u/B)+u%B := (div_add_mod _ _).symm
+    u = B * (u / B) + u % B := (div_add_mod _ _).symm
     _ = v := by rw [hi, lo, div_add_mod]
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -1090,9 +1093,9 @@ lemma cubic_row_unique {r s t v : V} (l₀ : r < s) (l₁ : s < t) (l₂ : t < v
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma horner_bound {b y : V} (hx : x < w) (hb : b < B) (k : ℕ)
-    (hy : y < B * w ^ k) : b + x*y < B*w^(k+1) := by
+    (hy : y < B * w ^ k) : b + x * y < B * w ^ (k + 1) := by
   have one : 1 ≤ w := pos_iff_one_le.mp (lt_of_le_of_lt (Arithmetic.zero_le _) hx)
-  have lim : B ≤ B*w^k := le_mul_self_of_pos_right (pow_pos (pos_iff_one_le.mpr one) k)
+  have lim : B ≤ B * w ^ k := le_mul_self_of_pos_right (pow_pos (pos_iff_one_le.mpr one) k)
   rw [pow_succ, ← mul_assoc]
   apply lt_of_le_of_lt (add_le_add_right (Arithmetic.mul_le_mul_left hy.le) b)
   rw [mul_comm x]
@@ -1100,17 +1103,17 @@ lemma horner_bound {b y : V} (hx : x < w) (hb : b < B) (k : ℕ)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma cubic_range (pos : 0 < B) (hj : j < B ^ 4) (hx : x < w) :
-    cubicRow B j x < B*w^3 := by
-  have drop (u : V) (k : ℕ) (h : u < B^(k+1)) : u/B < B^k :=
+    cubicRow B j x < B * w ^ 3 := by
+  have drop (u : V) (k : ℕ) (h : u < B ^ (k + 1)) : u / B < B ^ k :=
     div_lt_of_lt_mul (by rwa [← pow_succ])
-  have top : j/B/B/B < B*w^0 := by
+  have top : j / B / B / B < B * w ^ 0 := by
     simpa using drop _ 1 (drop _ 2 (drop _ 3 hj))
   exact horner_bound hx (mod_lt j pos) 2
     (horner_bound hx (mod_lt _ pos) 1 (horner_bound hx (mod_lt _ pos) 0 top))
 
 lemma integer_design (room : CountRoom X a) (hm : Exponential w M)
     (short : w ≤ (log X) ^ a) (pos : 0 < B) (cap : n ≤ B ^ 4) :
-    Design n w (w*(B*w^3)) 4 (graphSet (B*w^3) (cubicRow B)) := by
+    Design n w (w * (B * w ^ 3)) 4 (graphSet (B * w ^ 3) (cubicRow B)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have d : Graph₂ (cubicRow B) := by
     unfold cubicRow cubic quadratic linear
@@ -1135,13 +1138,13 @@ section CubicSizes
 variable {X w M n C B L U H v : V} {a : ℕ}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma times_le {x y u v : V} (h : x ≤ u) (k : y ≤ v) : x*y ≤ u*v :=
+lemma times_le {x y u v : V} (h : x ≤ u) (k : y ≤ v) : x * y ≤ u * v :=
   (Arithmetic.mul_le_mul_right h).trans (Arithmetic.mul_le_mul_left k)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma cubic_radix (hu : Exponential L U) (low : H ≤ U) (cap : U ≤ 2 * H)
     (hc : 1 ≤ C) (nle : n ≤ C * H) :
-    ∃ v, 0 < v ∧ v^4 ≤ 2*H ∧ n ≤ (C*(2*v))^4 := by
+    ∃ v, 0 < v ∧ v ^ 4 ≤ 2 * H ∧ n ≤ (C * (2 * v)) ^ 4 := by
   obtain ⟨v, ⟨_, hv⟩, _⟩ := power_initial_segment hu (div_le L 4)
   have small := (power_scale hv 4).monotone_le hu (by
     simpa only [Nat.cast_ofNat] using div_mul_le L 4)
@@ -1155,31 +1158,31 @@ lemma cubic_radix (hu : Exponential L U) (low : H ≤ U) (cap : U ≤ 2 * H)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma cubic_length (base : 2 ≤ L) (cl : C ≤ L) (width : w ≤ L ^ 2) :
-    w*(C*(2*v)*w^3) ≤ L^10*v := by
+    w * (C * (2 * v) * w ^ 3) ≤ L ^ 10 * v := by
   calc
-    _ ≤ L^2*(L*(L*v)*(L^2)^3) :=
+    _ ≤ L ^ 2 * (L * (L * v) * (L ^ 2) ^ 3) :=
       times_le width (times_le (times_le cl (times_le base le_rfl))
         (pow_le_pow_left₀ (Arithmetic.zero_le _) width 3))
     _ = _ := by
-      rw [← pow_mul, show L^10 = (L^2*(L*L))*L^(2*3) by
+      rw [← pow_mul, show L ^ 10 = (L ^ 2 * (L * L)) * L ^ (2 * 3) by
         rw [← sq L, ← pow_add, ← pow_add]]
       ac_rfl
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma cubic_seed (base : 2 ≤ L) (poly : L ^ 124 ≤ 2 * H)
     (width : w ≤ L ^ 2) (cl : C ≤ L) (radix : v ^ 4 ≤ 2 * H) :
-    (w*(C*(2*v)*w^3))^3 ≤ H := by
-  have p : L^123 ≤ H := by
+    (w * (C * (2 * v) * w ^ 3)) ^ 3 ≤ H := by
+  have p : L ^ 123 ≤ H := by
     apply (mul_le_mul_iff_right₀ (zero_lt_two : (0 : V) < 2)).mp
     apply le_trans (Arithmetic.mul_le_mul_right base)
     rwa [mul_comm, ← pow_succ]
-  have bound : (L^10*v)^12 ≤ H^4 := calc
-    _ = L^120*(v^4)^3 := by rw [mul_pow, ← pow_mul, ← pow_mul]
-    _ ≤ L^120*(L*H)^3 := Arithmetic.mul_le_mul_left
+  have bound : (L ^ 10 * v) ^ 12 ≤ H ^ 4 := calc
+    _ = L ^ 120 * (v ^ 4) ^ 3 := by rw [mul_pow, ← pow_mul, ← pow_mul]
+    _ ≤ L ^ 120 * (L * H) ^ 3 := Arithmetic.mul_le_mul_left
       (pow_le_pow_left₀ (Arithmetic.zero_le _) (radix.trans (Arithmetic.mul_le_mul_right base)) 3)
-    _ = L^123*H^3 := by rw [mul_pow, ← mul_assoc, ← pow_add]
-    _ ≤ H*H^3 := Arithmetic.mul_le_mul_right p
-    _ = H^4 := by rw [pow_succ H 3, mul_comm]
+    _ = L ^ 123 * H ^ 3 := by rw [mul_pow, ← mul_assoc, ← pow_add]
+    _ ≤ H * H ^ 3 := Arithmetic.mul_le_mul_right p
+    _ = H ^ 4 := by rw [pow_succ H 3, mul_comm]
   apply Arithmetic.sq_le_sq.mp
   apply Arithmetic.sq_le_sq.mp
   rw [← pow_four_eq_sq_sq, ← pow_four_eq_sq_sq, ← pow_mul]
@@ -1191,8 +1194,8 @@ lemma second_design (room : CountRoom X a) (hm : Exponential w M)
     (base : 2 ≤ ceilingLog (log X))
     (hc : 1 ≤ C) (cl : C ≤ ceilingLog (log X))
     (width : w ≤ ceilingLog (log X) ^ 2) (nle : n ≤ C * log X) (pos : 1 ≤ w) :
-    ∃ B, 0 < B ∧ n ≤ B^4 ∧ 1 ≤ w*(B*w^3) ∧ (w*(B*w^3))^3 ≤ log X ∧
-      Design n w (w*(B*w^3)) 4 (graphSet (B*w^3) (cubicRow B)) := by
+    ∃ B, 0 < B ∧ n ≤ B ^ 4 ∧ 1 ≤ w * (B * w ^ 3) ∧ (w * (B * w ^ 3)) ^ 3 ≤ log X ∧
+      Design n w (w * (B * w ^ 3)) 4 (graphSet (B * w ^ 3) (cubicRow B)) := by
   obtain ⟨U, hu, low, cap⟩ := ceiling_spec high
   have poly := (polynomial_lt_power hu 124 (by decide) (by
     simpa only [Nat.cast_ofNat] using large)).le.trans cap

@@ -208,7 +208,7 @@ lemma shared_mixing (hn : Exponential (2 * l) N) (hl : 2 ≤ l) (power : Exponen
     (fun _ hy ↦ paths.count_zero _ _ hy) (fun _ hy ↦ paths.count_zero _ _ hy)
     (walk_predicate paths.graph dA _) (walk_predicate paths.graph dC _)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-  simp only [mul_one] at gt mix
+  rw [mul_one] at gt mix
   have low := (precision_floor ((one_lt_two.le.trans hl).trans (double_le l)) K).trans ae
   have base : 2*l*K*(b*d) ≤ e*d*b :=
     (show 2*l*K*(b*d) ≤ e*(b*d) from Arithmetic.mul_le_mul_right low).trans_eq (by ac_rfl)

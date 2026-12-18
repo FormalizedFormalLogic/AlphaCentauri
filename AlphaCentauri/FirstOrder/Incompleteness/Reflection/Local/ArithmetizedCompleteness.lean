@@ -18,7 +18,9 @@ namespace FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Bounding
 open FFL.Entailment ProvabilityAbstraction Bootstrapping
 
-variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {Rcl Hcl : ArithmeticSentence → Prop}
+universe u
+
+variable {M : Type u} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {Rcl Hcl : ArithmeticSentence → Prop}
 
 private lemma models_union_localReflectionOn_of_completion (hneg : ∀ σ, Rcl σ → Hcl (∼σ))
     (C : Completion 𝗣𝗔 M) (hC : ∀ σ, Hcl σ → M↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ) :
@@ -40,7 +42,7 @@ private lemma models_union_localReflectionOn_of_completion (hneg : ∀ σ, Rcl �
 
 section disjunction
 
-variable {N : Type} [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable {N : Type u} [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 private noncomputable def negationSet (l : List ArithmeticSentence) : N :=
   l.foldr (fun σ s ↦ insert (⌜∼σ⌝ : N) s) ∅
@@ -150,11 +152,11 @@ private lemma exists_completion_of_coded {S : N → Prop} (hS : 𝚺ᴬ_[1]-Pred
   rwa [IsUFormula.neg_neg (Sentence.quote_isSemiformula₀ σ).isUFormula] at h₁
 
 private lemma exists_model_completion
-    (hS : ∀ (N : Type) [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔],
+    (hS : ∀ (N : Type u) [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔],
       ∃ S : N → Prop, (𝚺ᴬ_[1]-Predicate S) ∧ ∀ σ : ArithmeticSentence, S ⌜σ⌝ ↔ Hcl σ)
     (hne : ∃ σ, Hcl σ ∧ M↓[ℒₒᵣ] ⊧ σ) (hR : M↓[ℒₒᵣ] ⊧* 𝗥𝗳𝗻[Rcl] 𝗣𝗔)
     (hdisj : ∀ l, (∀ σ ∈ l, Hcl σ) → Rcl (negationDisjunction l)) :
-    ∃ (N : Type) (_ : ORingStructure N) (_ : N↓[ℒₒᵣ] ⊧* 𝗣𝗔),
+    ∃ (N : Type u) (_ : ORingStructure N) (_ : N↓[ℒₒᵣ] ⊧* 𝗣𝗔),
       (∀ σ : ArithmeticSentence, M↓[ℒₒᵣ] ⊧ σ ↔ N↓[ℒₒᵣ] ⊧ σ) ∧
         ∃ C : Completion 𝗣𝗔 N, ∀ σ, Hcl σ → N↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ := by
   obtain ⟨N, _, _, hMN, c, hc0, hc⟩ := exists_model_codedTheory M
@@ -182,7 +184,7 @@ having a completion `C` in which every sentence true in `M` holds.
 - [KK00, Theorem 3.1] -/
 theorem provable_union_localReflection_iff (φ : ArithmeticSentence) :
     𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 ⊢ φ ↔
-      ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : Completion 𝗣𝗔 M),
+      ∀ (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : Completion 𝗣𝗔 M),
         (∀ σ : ArithmeticSentence, M↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ) → M↓[ℒₒᵣ] ⊧ φ := by
   constructor
   · intro h M _ _ C hC
@@ -190,11 +192,11 @@ theorem provable_union_localReflection_iff (φ : ArithmeticSentence) :
       (models_union_localReflectionOn_of_completion (Rcl := fun _ ↦ True) (Hcl := fun _ ↦ True)
         (fun _ _ ↦ trivial) C fun σ _ ↦ hC σ) h
   · intro H
-    apply Arithmetic.complete.{0}
+    apply Arithmetic.complete.{u}
     intro M _ hM
     by_contra hφ
     obtain ⟨_, hR⟩ := Semantics.ModelsSet.union_iff.mp hM
-    have hS : ∀ (N : Type) [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔],
+    have hS : ∀ (N : Type u) [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔],
         ∃ S : N → Prop, (𝚺ᴬ_[1]-Predicate S) ∧ ∀ σ : ArithmeticSentence, S ⌜σ⌝ ↔ True := by
       intro N _ _
       use fun _ ↦ True
@@ -215,7 +217,7 @@ true in every model `M` of `𝗣𝗔` having a completion `C` in which every pre
 - [KK00, Theorem 3.2] -/
 theorem provable_union_localReflectionOn_iff {n : ℕ} [NeZero n] (φ : ArithmeticSentence) :
     𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n] 𝗣𝗔 ⊢ φ ↔
-      ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : Completion 𝗣𝗔 M),
+      ∀ (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : Completion 𝗣𝗔 M),
         (∀ σ : ArithmeticSentence, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n σ →
           M↓[ℒₒᵣ] ⊧ σ → C.Model↓[ℒₒᵣ] ⊧ σ) → M↓[ℒₒᵣ] ⊧ φ := by
   have : 𝗕𝚺n ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
@@ -225,7 +227,7 @@ theorem provable_union_localReflectionOn_iff {n : ℕ} [NeZero n] (φ : Arithmet
       (models_union_localReflectionOn_of_completion (Rcl := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n)
         (Hcl := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n) (fun _ h ↦ h.neg) C hC) h
   · intro H
-    apply Arithmetic.complete.{0}
+    apply Arithmetic.complete.{u}
     intro M _ hM
     by_contra hφ
     obtain ⟨_, hR⟩ := Semantics.ModelsSet.union_iff.mp hM

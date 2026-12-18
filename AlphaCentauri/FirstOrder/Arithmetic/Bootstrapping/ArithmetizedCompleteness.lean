@@ -21,7 +21,7 @@ open scoped FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 /-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ₂`-definable with parameters.
 
 - [Kay91, Theorem 13.13] -/
-structure Completion (T : ArithmeticTheory) [T.Δ₁] (V : Type) [ORingStructure V]
+structure Completion (T : ArithmeticTheory) [T.Δ₁] (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
   definable : 𝚺ᴬ₂-Predicate[V] Mem
@@ -32,7 +32,7 @@ structure Completion (T : ArithmeticTheory) [T.Δ₁] (V : Type) [ORingStructure
 
 namespace Completion
 
-variable {T : ArithmeticTheory} [T.Δ₁] {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable {T : ArithmeticTheory} [T.Δ₁] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
   (C : Completion T V)
 
 instance : Membership V (Completion T V) := ⟨fun C x ↦ C.Mem x⟩
@@ -580,7 +580,7 @@ end Completion
 
 section existence
 
-variable {T : ArithmeticTheory} [T.Δ₁] [Theory.Δ₁.Sentential T] {V : Type} [ORingStructure V]
+variable {T : ArithmeticTheory} [T.Δ₁] [Theory.Δ₁.Sentential T] {V : Type*} [ORingStructure V]
   [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 /-- A sequent not derivable from `T` extends to a `𝚺ᴬ₂`-definable completion of `T` in which

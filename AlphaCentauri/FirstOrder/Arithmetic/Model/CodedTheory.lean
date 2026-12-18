@@ -13,7 +13,9 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Semantics Semiformula Tarski.Structure
 
-variable (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+universe u
+
+variable (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 private noncomputable def codingTheory (n : ℕ) : Theory (Language.oringConst 1) :=
   {φ | φ ∈ 𝗘𝗤 _ ∨ φ ∈ Semiformula.lMap (Language.Hom.add₁ ℒₒᵣ _) '' Semantics.theory M↓[ℒₒᵣ] ∨
@@ -42,7 +44,8 @@ private lemma evalb_lt_iff (m : ℕ) (v : Fin 1 → M) :
     (“↑m < #0” : ArithmeticSemisentence 1).Evalb v ↔ (m : M) < v 0 := by
   simp [numeral_eq_natCast]
 
-private lemma satisfiable_codingTheory (n : ℕ) : Satisfiable (codingTheory M n) := by
+private lemma satisfiable_codingTheory (n : ℕ) :
+    Semantics.Satisfiable (Tarski.Struc.{u, 0} (Language.oringConst 1)) (codingTheory M n) := by
   obtain ⟨a, ha⟩ := mem_standardSystem_of_finite (V := M)
     (S := {m | ∃ σ : ArithmeticSentence, Encodable.encode σ < n ∧ M↓[ℒₒᵣ] ⊧ σ ∧
       m = Encodable.encode σ} ∪ {n}) ((Set.finite_Iic (α := ℕ) n).subset (by
@@ -70,11 +73,13 @@ private lemma satisfiable_codingTheory (n : ℕ) : Satisfiable (codingTheory M n
 /-- Every model of `𝗣𝗔` is elementarily equivalent to a model with a nonstandard element
 coding the set of codes of the sentences true in it. -/
 theorem exists_model_codedTheory :
-    ∃ (N : Type) (_ : ORingStructure N) (_ : N↓[ℒₒᵣ] ⊧* 𝗣𝗔),
+    ∃ (N : Type u) (_ : ORingStructure N) (_ : N↓[ℒₒᵣ] ⊧* 𝗣𝗔),
       (∀ σ : ArithmeticSentence, M↓[ℒₒᵣ] ⊧ σ ↔ N↓[ℒₒᵣ] ⊧ σ) ∧ ∃ c : N, (∀ m : ℕ, (m : N) < c) ∧
         ∀ σ : ArithmeticSentence, (Encodable.encode σ : N) ∈ c ↔ N↓[ℒₒᵣ] ⊧ σ := by
-  have sat : Satisfiable (⋃ n, codingTheory M n) :=
-    Compact.satisfiable_iUnion (codingTheory_cumulative M) (satisfiable_codingTheory M)
+  have sat : Semantics.Satisfiable (Tarski.Struc.{u, 0} (Language.oringConst 1))
+      (⋃ n, codingTheory M n) :=
+    Theory.satisfiable_iff_satisfiable.mpr <| Compact.satisfiable_iUnion (codingTheory_cumulative M)
+      fun n ↦ Theory.satisfiable_iff_satisfiable.mp (satisfiable_codingTheory M n)
   have : 𝗘𝗤 (Language.oringConst 1) ⪯ ⋃ n, codingTheory M n := Entailment.WeakerThan.ofSubset <|
     Set.subset_iUnion_of_subset 0 fun _ hx ↦ by disj 1; exact hx
   have hT : (ModelOfSatEq sat)↓[ℒₒᵣ] ⊧* Semantics.theory M↓[ℒₒᵣ] :=

@@ -538,14 +538,14 @@ end FailureUnion
 
 section RateArithmetic
 
-variable {p w K X s h H D R U W T A B : V} {d C : ℕ}
+variable {p w K X s v H D R U W T A B : V} {d C : ℕ}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma error_coefficient (high : 1 < H) (small : h < H) : 128 + 32 * h < H ^ 8 := by
+lemma error_coefficient (high : 1 < H) (small : v < H) : 128 + 32 * v < H ^ 8 := by
   have two := one_lt_iff_two_le.mp high
   have e : (128 : V) ≤ 64 * H :=
     le_trans (show (128 : V) ≤ 64 * 2 by exact le_of_eq (by grind)) (Arithmetic.mul_le_mul_left two)
-  have f : 32 * h < 64 * H := by
+  have f : 32 * v < 64 * H := by
     have e₀ : (0 : V) < 32 := by exact_mod_cast (by decide : 0 < 32)
     have e₁ : (32 : V) ≤ 64 := by exact_mod_cast (by decide : 32 ≤ 64)
     exact (mul_lt_mul_of_pos_left small e₀).trans_le (Arithmetic.mul_le_mul_right e₁)
@@ -1329,7 +1329,7 @@ end MissBound
 
 section ListScalar
 
-variable {m n h p D N a b u v S A B : V}
+variable {m n q p D N a b u v S A B : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma correlation_square (D N u v : V) :
@@ -1364,8 +1364,8 @@ lemma row_square (D : V) (size : u + v = N)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma list_energy (pass : D * B + m * N ≤ D * A)
     (sqsum : 2 * D * N * A + m * (D ^ 2 * N ^ 2) ≤ 2 * D * N * B + (2 * D ^ 2 * S + m * N ^ 2))
-    (gram : 2 * S ≤ N * (N * (m + p * h) + m * h)) :
-    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + m * h) := by
+    (gram : 2 * S ≤ N * (N * (m + p * q) + m * q)) :
+    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * q) + m * q) := by
   apply (add_le_add_iff_right (2 * D * N * B + m * (D ^ 2 * N ^ 2) + m * N ^ 2)).mp
   calc
     _ = 2 * N * (D * B + m * N) + m * (D ^ 2 * N ^ 2) := by grind
@@ -1374,22 +1374,22 @@ lemma list_energy (pass : D * B + m * N ≤ D * A)
     _ = 2 * D * N * A + m * (D ^ 2 * N ^ 2) := by ac_rfl
     _ ≤ _ := sqsum
     _ = 2 * D * N * B + (D ^ 2 * (2 * S) + m * N ^ 2) := by ac_rfl
-    _ ≤ 2 * D * N * B + (D ^ 2 * (N * (N * (m + p * h) + m * h)) + m * N ^ 2) :=
+    _ ≤ 2 * D * N * B + (D ^ 2 * (N * (N * (m + p * q) + m * q)) + m * N ^ 2) :=
       add_le_add_right (add_le_add_left (Arithmetic.mul_le_mul_left gram) _) _
     _ = _ := by grind
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * h * D ^ 2 ≤ n)
-    (e : p * n * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + p * n * h)) : N ≤ 2 * h * D ^ 2 := by
+lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * q * D ^ 2 ≤ n)
+    (e : p * n * N ^ 2 ≤ D ^ 2 * N * (N * (p * q) + p * n * q)) : N ≤ 2 * q * D ^ 2 := by
   rcases (Arithmetic.zero_le N).eq_or_lt with z | pos
   · rw [← z]; exact Arithmetic.zero_le _
   apply (mul_le_mul_iff_right₀ (mul_pos (mul_pos hp hn) pos)).mp
   apply (add_le_add_iff_left (p * n * N ^ 2)).mp
   calc
     _ = 2 * (p * n * N ^ 2) := by grind
-    _ ≤ 2 * (D ^ 2 * N * (N * (p * h) + p * n * h)) := Arithmetic.mul_le_mul_left e
-    _ = p * N ^ 2 * (2 * h * D ^ 2) + p * n * N * (2 * h * D ^ 2) := by grind
-    _ ≤ p * N ^ 2 * n + p * n * N * (2 * h * D ^ 2) := add_le_add_left
+    _ ≤ 2 * (D ^ 2 * N * (N * (p * q) + p * n * q)) := Arithmetic.mul_le_mul_left e
+    _ = p * N ^ 2 * (2 * q * D ^ 2) + p * n * N * (2 * q * D ^ 2) := by grind
+    _ ≤ p * N ^ 2 * n + p * n * N * (2 * q * D ^ 2) := add_le_add_left
         (Arithmetic.mul_le_mul_left room) _
     _ = _ := by ac_rfl
 
@@ -1397,7 +1397,7 @@ end ListScalar
 
 section ListGram
 
-variable {m n h p N : V} {U W : V → V → V} {L : V → Prop}
+variable {m n e p N : V} {U W : V → V → V} {L : V → Prop}
 
 noncomputable def innerSum (m : V) (U : V → V → V) (j k : V) :=
   total m (fun i ↦ U i j * U i k)
@@ -1415,9 +1415,9 @@ lemma Brief.inner_bound (l : Brief m) (r : Brief n)
     (du : Graph₂ U) (dw : Graph₂ W)
     (active : CountOf n L N)
     (cap : ∀ j < n, 2 * (total n (innerSum m U j) + total n (innerSum m W j)) ≤
-      (N * (m + p * h) + m * h) * truthBit (L j)) :
-    2 * (squareMass m n U + squareMass m n W) ≤ N * (N * (m + p * h) + m * h) := by
-  rw [mul_comm N (N * (m + p * h) + m * h)]
+      (N * (m + p * e) + m * e) * truthBit (L j)) :
+    2 * (squareMass m n U + squareMass m n W) ≤ N * (N * (m + p * e) + m * e) := by
+  rw [mul_comm N (N * (m + p * e) + m * e)]
   exact (((l.inner_rows r du).add (l.inner_rows r dw)).scale 2).mono
     (Sums.scale active _) cap
 
@@ -1425,7 +1425,7 @@ end ListGram
 
 section ListInequality
 
-variable {m n h p D N : V} {U W A B : V → V → V} {L : V → Prop}
+variable {m n q p D N : V} {U W A B : V → V → V} {L : V → Prop}
 
 def Aligned (m n N : V) (U W A B : V → V → V) : Prop :=
   ∀ i < m, total n (U i) + total n (W i) = N ∧
@@ -1450,8 +1450,8 @@ lemma Brief.list_inequality (l : Brief m) (r : Brief n)
     (pass : ∀ j < n, D * total m (fun i ↦ B i j) + m * truthBit (L j) ≤
       D * total m (fun i ↦ A i j))
     (cap : ∀ j < n, 2 * (total n (innerSum m U j) + total n (innerSum m W j)) ≤
-      (N * (m + p * h) + m * h) * truthBit (L j)) :
-    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + m * h) := by
+      (N * (m + p * q) + m * q) * truthBit (L j)) :
+    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * q) + m * q) := by
   apply list_energy (l.column_pass r da db active pass) _ (l.inner_bound r du dw active cap)
   have su := l.tot (square_function (r.family du))
   have sw := l.tot (square_function (r.family dw))
@@ -1509,7 +1509,7 @@ end LeastCompetitor
 
 section ActiveColumns
 
-variable {m n h N a b : V} {A B : V → V → V} {L : V → Prop}
+variable {m n x N a b : V} {A B : V → V → V} {L : V → Prop}
 
 noncomputable def activeBit (L : V → Prop) (T : V → V → Prop) (i j : V) : V :=
   truthBit (L j ∧ T i j)
@@ -1560,7 +1560,7 @@ end ActiveColumns
 
 section ActiveInner
 
-variable {m n h p N a b : V} {U : V → V → V} {L : V → Prop}
+variable {m n v p N a b : V} {U : V → V → V} {L : V → Prop}
 
 variable {T : V → V → Prop} {j k : V}
 
@@ -1590,11 +1590,11 @@ lemma active_inner (l : Brief m) (dL : 𝚺ᴿ₀.DefinablePred L)
 
 lemma active_cap (l : Brief m) (r : Brief n) (active : CountOf n L N)
     (dL : 𝚺ᴿ₀.DefinablePred L) (dt : 𝚺ᴿ₀.DefinableRel T)
-    (estimate : L j → ∃ E : V → Prop, ∃ z ≤ h, CountOf n E z ∧
-      ∀ k < n, L k → 2 * tally m (fun i ↦ T i j ↔ T i k) ≤ (m + p * h) + m * truthBit (E k)) :
+    (estimate : L j → ∃ E : V → Prop, ∃ z ≤ v, CountOf n E z ∧
+      ∀ k < n, L k → 2 * tally m (fun i ↦ T i j ↔ T i k) ≤ (m + p * v) + m * truthBit (E k)) :
     2 * (total n (innerSum m (activeBit L T) j) +
       total n (innerSum m (activeBit L (fun i j ↦ ¬ T i j)) j)) ≤
-      (N * (m + p * h) + m * h) * truthBit (L j) := by
+      (N * (m + p * v) + m * v) * truthBit (L j) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have dn : 𝚺ᴿ₀.DefinableRel (fun i j ↦ ¬ T i j) := by definability
   have line {U : V → V → V} (du : Graph₂ U) :

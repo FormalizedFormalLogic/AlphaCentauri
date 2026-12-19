@@ -21,14 +21,14 @@ section GridFamily
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y z a b D W : V}
   {f g : V → V}
 
 variable {m : V} {u : V → V → V → V} {v : V → V → V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lift_pair_rows (du : Graph₂ v) :
-    Graph₃ (fun t j y ↦ v ⟪t,j⟫ y) := by
+    Graph₃ (fun t j y ↦ v ⟪t, j⟫ y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := du.bound
   have := du.graph
@@ -68,15 +68,15 @@ lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dv.bound
   have := dv.graph
-  obtain ⟨u,h⟩ := fam (fun z y ↦ z % b < v (z / b) y) (by definability)
-  refine ⟨_,l.threshold_rows h.1 W,?_⟩
+  obtain ⟨u, h⟩ := fam (fun z y ↦ z % b < v (z / b) y) (by definability)
+  refine ⟨_, l.threshold_rows h.1 W, ?_⟩
   intro t ht
   have row : FamilyTree (fun i y ↦ i < v t y) n N b D W (fun i j y ↦ u (i + b * t) j y) := by
     use reindex_rows h.1 b t
     intro i hi
     have e := h.2 _ ((pack_lt hi ht).trans_le room)
     dsimp only at e
-    rwa [low_pack hi,high_pack hi] at e
+    rwa [low_pack hi, high_pack hi] at e
   have d : Graph₃ (fun i j y ↦ W * u (i + b * t) j y) := by
     have := h.1.bound
     have := h.1.graph
@@ -84,7 +84,7 @@ lemma TestSupply.grid (fam : TestSupply n N R D W) (l : Brief b)
   have x := l.mean_sum (v := fun i y ↦ W * D * truthBit (i < v t y)) d
     (e := fun _ ↦ D) (by definability) (fun i hi ↦ (row.2 i hi).1.mean_tree)
   rw [(sum_constant b D).total_eq] at x
-  refine ⟨⟨x.graph,?_,x.upper,x.lower⟩,?_,?_⟩
+  refine ⟨⟨x.graph, ?_, x.upper, x.lower⟩, ?_, ?_⟩
   · intro y hy
     exact (x.leaf y hy).trans (Sums.total_eq (Sums.scale
       (count_initial_segment l (small t ht y hy)) (W * D)))
@@ -107,7 +107,7 @@ end GridFamily
 
 section DiagonalError
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {j k E : V}
   {f g : V → V}
 
 lemma Brief.cross_row (l : Brief k) (df : Graph₁ f)
@@ -120,9 +120,9 @@ lemma Brief.cross_row (l : Brief k) (df : Graph₁ f)
   intro i hi
   by_cases e : i = j
   · subst i
-    simp only [truthBit,ite_true,mul_one]
+    simp only [truthBit, ite_true, mul_one]
     exact (add_comm _ _).le.trans le_self_add
-  · simpa only [truthBit,e,ite_false,mul_zero,add_zero] using off i hi e
+  · simpa only [truthBit, e, ite_false, mul_zero, add_zero] using off i hi e
 
 lemma Brief.cross_bound (l : Brief k) (df : Graph₁ f)
     (dg : Graph₁ g)
@@ -136,9 +136,9 @@ lemma Brief.cross_bound (l : Brief k) (df : Graph₁ f)
     have := du.bound
     have := du.graph
     constructor <;> definability
-  obtain ⟨f₁,f₂⟩ := rows df
-  obtain ⟨g₁,g₂⟩ := rows dg
-  rw [l.pack l df,l.pack l dg]
+  obtain ⟨f₁, f₂⟩ := rows df
+  obtain ⟨g₁, g₂⟩ := rows dg
+  rw [l.pack l df, l.pack l dg]
   apply ((l.tot (l.family f₁)).add (l.tot g₂)).mono
     (((l.tot (l.family g₁)).add (l.tot f₂)).add (sum_constant _ _))
   intro j hj
@@ -159,7 +159,7 @@ end DiagonalError
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y z a b D W : V} {r : V → V → V}
   {f g : V → V}
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
@@ -203,9 +203,9 @@ lemma gram_totals (l : Brief k) (dp : Graph₂ P)
   unfold plusGram minusGram vectorSum
   constructor
   · rw [(l.mul l).plus (packed_product_column f f k) (packed_product_column g g k),
-      l.product l f f,l.product l g g,sq,sq]
+      l.product l f f, l.product l g g, sq, sq]
   · rw [(l.mul l).plus (packed_product_column f g k) (packed_product_column g f k),
-      l.product l f g,l.product l g f,two_mul,add_mul,mul_comm (total k (fun i ↦ Q i y))]
+      l.product l f g, l.product l g f, two_mul, add_mul, mul_comm (total k (fun i ↦ Q i y))]
 
 def FlipSeparated (n N k : V) (P Q : V → V → V) : Prop :=
   ∀ i < k, ∀ j < k, i ≠ j → CancelAxis n N (P i) (Q i) (P j) (Q j)
@@ -213,12 +213,12 @@ def FlipSeparated (n N k : V) (P Q : V → V → V) : Prop :=
 omit [Oracle V] in
 lemma CancelAxis.scale {u v : V → V} (h : CancelAxis n N f g u v) (a : V) :
     CancelAxis n N (fun y ↦ a * f y) (fun y ↦ a * g y) u v := by
-  obtain ⟨i,hi,e⟩ := h
-  use i,hi
-  rcases e with ⟨o,w⟩ | ⟨o,w⟩
+  obtain ⟨i, hi, e⟩ := h
+  use i, hi
+  rcases e with ⟨o, w⟩ | ⟨o, w⟩
   · exact .inl ⟨fun y hy z hz x ↦ ⟨congrArg (a * ·) (o y hy z hz x).1,
-      congrArg (a * ·) (o y hy z hz x).2⟩,w⟩
-  · exact .inr ⟨o,fun y hy z hz x ↦ ⟨congrArg (a * ·) (w y hy z hz x).1,
+      congrArg (a * ·) (o y hy z hz x).2⟩, w⟩
+  · exact .inr ⟨o, fun y hy z hz x ↦ ⟨congrArg (a * ·) (w y hy z hz x).1,
       congrArg (a * ·) (w y hy z hz x).2⟩⟩
 
 lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated n N k P Q)
@@ -229,11 +229,11 @@ lemma orthogonal_error (hn : Exponential n N) (l : Brief k) (sep : FlipSeparated
       (total (k * k) (fun z ↦ T z n 0) + total k (fun j ↦ U (j + k * j) n 0)) := by
   apply l.diagonal_error (family_column pos.1 n 0) (family_column neg.1 n 0)
   intro i hi j hj ne
-  obtain ⟨a,hr,_⟩ := pos.2 _ (pack_lt hi hj)
-  obtain ⟨w,hs,_⟩ := neg.2 _ (pack_lt hi hj)
+  obtain ⟨a, hr, _⟩ := pos.2 _ (pack_lt hi hj)
+  obtain ⟨w, hs, _⟩ := neg.2 _ (pack_lt hi hj)
   apply ((sep i hi j hj ne).scale (W * D)).orthogonal hn _ _ hr hs
-  · simpa only [plusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using a
-  · simpa only [minusGram,low_pack hi,high_pack hi,mul_add,mul_assoc] using w
+  · simpa only [plusGram, low_pack hi, high_pack hi, mul_add, mul_assoc] using a
+  · simpa only [minusGram, low_pack hi, high_pack hi, mul_add, mul_assoc] using w
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
@@ -244,7 +244,7 @@ lemma tree_select {m : V} (h : GridFamily P m n N b D W U)
   have := h.1.graph
   have := df.bound
   have := df.graph
-  exact ⟨by definability,fun i hi ↦ h.2 _ (sel i hi)⟩
+  exact ⟨by definability, fun i hi ↦ h.2 _ (sel i hi)⟩
 
 lemma grid_sum (l : Brief k) (dp : Graph₂ P)
     (h : GridFamily P k n N b D W U) :
@@ -254,7 +254,7 @@ lemma grid_sum (l : Brief k) (dp : Graph₂ P)
   have de : Graph₁ (fun _ : V ↦ b * D) := by definability
   have a := l.mean_sum (v := fun i y ↦ W * D * P i y) h.1 de (fun i hi ↦ (h.2 i hi).1)
   rw [(sum_constant k (b * D)).total_eq] at a
-  refine ⟨⟨a.graph,?_,a.upper,a.lower⟩,?_⟩
+  refine ⟨⟨a.graph, ?_, a.upper, a.lower⟩, ?_⟩
   · intro y hy
     exact (a.leaf y hy).trans (l.times (matrix_row (matrix_flip dp) y) (W * D))
   · intro j hj y hy z hz e
@@ -281,7 +281,7 @@ section OrthogonalSum
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N k y z a b c D W E : V} {r s : V → V → V}
   {f g : V → V}
 
 variable {P Q : V → V → V} {U T : V → V → V → V}
@@ -291,7 +291,7 @@ lemma gram_bound (hp : ∀ i < k, ∀ y < N, P i y ≤ b)
     (hq : ∀ i < k, ∀ y < N, Q i y ≤ b) {z : V} (hz : z < k * k) (hy : y < N) :
     plusGram k P Q z y ≤ b * b + b * b ∧ minusGram k P Q z y ≤ b * b + b * b := by
   have pos : 0 < k := lt_of_not_ge (fun h ↦ by
-    rw [le_antisymm h (Arithmetic.zero_le k),zero_mul] at hz
+    rw [le_antisymm h (Arithmetic.zero_le k), zero_mul] at hz
     exact (Arithmetic.zero_le z).not_gt hz)
   have lo := mod_lt z pos
   have hi := div_lt_of_lt_mul hz
@@ -313,15 +313,15 @@ lemma orthogonal_sum (hn : Exponential n N) (fam : TestSupply n N R D W)
       MeanTree n N (k * E) (fun y ↦ W * D * diagonalSum k (minusGram k P Q) y) u ∧
       SuffixOnly n N r ∧ SuffixOnly n N s ∧ SuffixOnly n N t ∧ SuffixOnly n N u ∧
       ¬ Apart (k * (k * (n * (E + E)))) (r n 0 + u n 0) (s n 0 + t n 0) := by
-  obtain ⟨da,dc⟩ := gram_graphs dp dq k
-  obtain ⟨U,hu⟩ := fam.grid lb room da (fun _ hz _ hy ↦ (gram_bound hp hq hz hy).1)
-  obtain ⟨T,ht⟩ := fam.grid lb room dc (fun _ hz _ hy ↦ (gram_bound hp hq hz hy).2)
-  obtain ⟨a,ar⟩ := grid_sum (l.mul l) da hu
-  obtain ⟨c,cr⟩ := grid_sum (l.mul l) dc ht
-  obtain ⟨e,er⟩ := grid_diag l da hu
-  obtain ⟨g,gr⟩ := grid_diag l dc ht
-  refine ⟨_,_,_,_,⟨a.graph,?_,a.upper,a.lower⟩,⟨c.graph,?_,c.upper,c.lower⟩,
-    e,g,ar,cr,er,gr,orthogonal_error hn l sep hu ht⟩
+  obtain ⟨da, dc⟩ := gram_graphs dp dq k
+  obtain ⟨U, hu⟩ := fam.grid lb room da (fun _ hz _ hy ↦ (gram_bound hp hq hz hy).1)
+  obtain ⟨T, ht⟩ := fam.grid lb room dc (fun _ hz _ hy ↦ (gram_bound hp hq hz hy).2)
+  obtain ⟨a, ar⟩ := grid_sum (l.mul l) da hu
+  obtain ⟨c, cr⟩ := grid_sum (l.mul l) dc ht
+  obtain ⟨e, er⟩ := grid_diag l da hu
+  obtain ⟨g, gr⟩ := grid_diag l dc ht
+  refine ⟨_, _, _, _, ⟨a.graph, ?_, a.upper, a.lower⟩, ⟨c.graph, ?_, c.upper, c.lower⟩,
+    e, g, ar, cr, er, gr, orthogonal_error hn l sep hu ht⟩
   · intro y hy
     exact (a.leaf y hy).trans (congrArg (W * D * ·) (gram_totals l dp dq y).1)
   · intro y hy
@@ -331,10 +331,10 @@ end OrthogonalSum
 
 section AxisFunction
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y z a : V} {r : V → V → V}
   {f g : V → V}
 
-variable {i l u v : V} {F₀ F₁ G₀ G₁ : V → V}
+variable {i v : V}
 
 def BitComplement (n N j y z : V) : Prop :=
   z < N ∧ ∀ i < n, digit i z = 1 ↔ ((digit i y = 1) ↔ i ≠ j)
@@ -355,7 +355,7 @@ lemma flipAt_defined (hn : Exponential n N) : Graph₂ (flipAt hn) := by
   have d : 𝚺ᴿ₀.DefinableRel₃ (fun z j y ↦ BitComplement n N j y z) := by
     unfold BitComplement
     definability
-  exact ⟨⟨&N,fun v ↦ (flipAt_spec hn (v 0) (v 1)).1.le⟩,
+  exact ⟨⟨&N, fun v ↦ (flipAt_spec hn (v 0) (v 1)).1.le⟩,
     d.of_iff (fun _ ↦ Classical.choose!_eq_iff_right _)⟩
 
 lemma flipAt_axis (hn : Exponential n N) (hj : j < n) (y : V) : AxisFlip n j y (flipAt hn j y) := by
@@ -364,7 +364,7 @@ lemma flipAt_axis (hn : Exponential n N) (hj : j < n) (y : V) : AxisFlip n j y (
   · intro i hi ne
     symm
     apply same_digit_by_one
-    exact (e i hi).trans ⟨fun h ↦ h.mpr ne,fun h ↦ ⟨fun _ ↦ ne,fun _ ↦ h⟩⟩
+    exact (e i hi).trans ⟨fun h ↦ h.mpr ne, fun h ↦ ⟨fun _ ↦ ne, fun _ ↦ h⟩⟩
   · intro eq
     have q := e j hj
     rw [eq] at q
@@ -372,38 +372,38 @@ lemma flipAt_axis (hn : Exponential n N) (hj : j < n) (y : V) : AxisFlip n j y (
 
 lemma flipAt_mask (hn : Exponential n N) (hj : j < n) :
     ∃ a < N, ∀ y < N, flipAt hn j y = xorWord n N y a := by
-  obtain ⟨a,ha,flip⟩ := axis_mask hn hj
-  use a,ha
+  obtain ⟨a, ha, flip⟩ := axis_mask hn hj
+  use a, ha
   intro y hy
   apply word_ext hn (flipAt_spec hn _ _).1 (xor_bits hn hy a).1
   intro i hi
   have f := flipAt_axis hn hj y
   by_cases e : i = j
   · subst i; rw [flip_distinct f.2 (flip y hy).2]
-  · rw [← f.1 i hi e,← (flip y hy).1 i hi e]
+  · rw [← f.1 i hi e, ← (flip y hy).1 i hi e]
 
 lemma SuffixOnly.reveal (h : SuffixOnly n N r) (hn : Exponential n N) (hj : j < n) :
     RevealAt n N j (r j) (fun y ↦ r j (flipAt hn j y)) := by
-  obtain ⟨a,_,eq⟩ := flipAt_mask hn hj
+  obtain ⟨a, _, eq⟩ := flipAt_mask hn hj
   have flip (y : V) (hy : y < N) : AxisFlip n j y (xorWord n N y a) := by
     rw [← eq y hy]
     exact flipAt_axis hn hj y
   intro y hy z hz prior
   dsimp only
-  rw [eq y hy,eq z hz]
+  rw [eq y hy, eq z hz]
   exact suffix_difference hn hj h flip y hy z hz prior
 
 end AxisFunction
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y a b c E X : V} {r : V → V → V}
   {f g : V → V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma tree_height_short (hn : Exponential n N) : Brief (n + 1) := by
   apply brief_of_bound (X := 2 * N) (d := 1)
-  rw [pow_one,hn.succ.log_eq_of_exp]
+  rw [pow_one, hn.succ.log_eq_of_exp]
 
 lemma sum_endpoints (hn : Exponential n N) (df : Graph₁ f) :
     total n (fun j ↦ f (j + 1)) + f 0 = total n f + f n := by
@@ -423,7 +423,7 @@ lemma sum_endpoints (hn : Exponential n N) (df : Graph₁ f) :
   have e := sum_append t (one f) ((h.tot shift).congr (g := fun j ↦ f (1 + j))
     (fun j _ ↦ congrArg f (add_comm _ _)))
   rw [add_zero] at endpt
-  rw [add_comm _ (f 0),← e,endpt]
+  rw [add_comm _ (f 0), ← e, endpt]
 
 lemma total_close (l : Brief n) (df : Graph₁ f)
     (dg : Graph₁ g) (point : ∀ i < n, ¬ Apart E (f i) (g i)) :
@@ -443,7 +443,7 @@ lemma telescope_cancel {p q t : V} (eq : t + a = p + b)
     apply (add_le_add_iff_left p).mp
     calc
       _ = 2 * (p + b) := by grind
-      _ = 2 * t + 2 * a := by rw [← eq,mul_add]
+      _ = 2 * t + 2 * a := by rw [← eq, mul_add]
       _ ≤ p + q + E + 2 * a := add_le_add_left l _
       _ = _ := by ac_rfl
   have right : q + 2 * a ≤ p + 2 * b + E := by
@@ -468,7 +468,7 @@ lemma telescope_rows (hn : Exponential n N)
   have shift : Graph₁ (fun i ↦ f (i + 1)) := by definability
   have sum : Graph₁ (fun i ↦ f i + g i) := by definability
   have c := total_close l (tree_scale_def shift 2) sum step
-  rw [l.times shift,l.plus df dg] at c
+  rw [l.times shift, l.plus df dg] at c
   exact telescope_cancel (sum_endpoints hn df) c
 
 lemma MeanTree.sibling (h : MeanTree n N E f r) (hn : Exponential n N)
@@ -489,9 +489,9 @@ lemma MeanTree.sibling (h : MeanTree n N E f r) (hn : Exponential n N)
       (h.lower _ hj _ hy _ hl _ hu lo hi).not_gt
   by_cases on : digit j y = 1
   · rw [add_comm (r j y)]
-    simp only [on,ne_eq,not_true_eq_false] at same opp
+    simp only [on, ne_eq, not_true_eq_false] at same opp
     exact pair e.1 hy opp same
-  · simp only [on,ne_eq,not_false_eq_true] at same opp
+  · simp only [on, ne_eq, not_false_eq_true] at same opp
     exact pair hy e.1 same opp
 
 lemma MeanTree.telescope (h : MeanTree n N E f r) (hr : SuffixOnly n N r)
@@ -503,7 +503,7 @@ lemma MeanTree.telescope (h : MeanTree n N E f r) (hr : SuffixOnly n N r)
   have := h.graph.graph
   have := (flipAt_defined hn).bound
   have := (flipAt_defined hn).graph
-  rw [← hr.root hy hn.range_pos,← h.leaf y hy]
+  rw [← hr.root hy hn.range_pos, ← h.leaf y hy]
   exact telescope_rows hn (f := fun i ↦ r i y) (g := fun i ↦ r i (flipAt hn i y))
     (by definability) (by definability) (fun _ hi ↦ h.sibling hn hi hy)
 
@@ -525,15 +525,15 @@ lemma reveal_separated (hn : Exponential n N) (hr : SuffixOnly n N r) :
   intro i hi j hj ne
   rcases lt_or_gt_of_ne ne with lt | gt
   · use i, hi
-    exact .inl ⟨(hr.reveal hn hi).odd,(hr.reveal hn hj).even hj lt⟩
+    exact .inl ⟨(hr.reveal hn hi).odd, (hr.reveal hn hj).even hj lt⟩
   · use j, hj
-    exact .inr ⟨(hr.reveal hn hj).odd,(hr.reveal hn hi).even hi gt⟩
+    exact .inr ⟨(hr.reveal hn hj).odd, (hr.reveal hn hi).even hi gt⟩
 
 end
 
 section
 
-variable {l N D W b z i j : V} {r T : V → V → V}
+variable {l N b z i j : V} {r T : V → V → V}
 
 noncomputable def lane (z : V) := z % 2
 noncomputable def across (z : V) := 1 - lane z
@@ -549,14 +549,14 @@ lemma across_range (z : V) : across z < 2 := (sub_le_self _ _).trans_lt one_lt_t
 omit [Oracle V] in
 lemma lane_diff (z : V) : lane z ≠ across z := by
   have h := lane_range z
-  rw [← one_add_one_eq_two,lt_succ_iff_le] at h
-  rcases le_one_iff_eq_zero_or_one.mp h with e | e <;> simp [across,e]
+  rw [← one_add_one_eq_two, lt_succ_iff_le] at h
+  rcases le_one_iff_eq_zero_or_one.mp h with e | e <;> simp [across, e]
 
 omit [Oracle V] in
 lemma distance_range (z : V) : 0 < distance z ∧ distance z ≤ 2 := by
   have h : z / 2 % 2 ≤ 1 :=
     lt_succ_iff_le.mp ((mod_lt (z / 2) zero_lt_two).trans_eq one_add_one_eq_two.symm)
-  exact ⟨pos_iff_one_le.mpr le_self_add,(add_le_add_right h _).trans_eq one_add_one_eq_two⟩
+  exact ⟨pos_iff_one_le.mpr le_self_add, (add_le_add_right h _).trans_eq one_add_one_eq_two⟩
 
 omit [Oracle V] in
 lemma source_top (hl : 2 ≤ l) (hz : z < shiftLength l) :
@@ -576,11 +576,11 @@ lemma shift_index_inj (a : lane i = lane j) (b : sourceIndex i = sourceIndex j)
   have d : i / 2 = j / 2 := by
     calc
       _ = 2 * (i / 2 / 2) + i / 2 % 2 := (div_add_mod _ _).symm
-      _ = 2 * (j / 2 / 2) + j / 2 % 2 := by unfold sourceIndex at b; rw [b,e]
+      _ = 2 * (j / 2 / 2) + j / 2 % 2 := by unfold sourceIndex at b; rw [b, e]
       _ = _ := div_add_mod _ _
   calc
     _ = 2 * (i / 2) + i % 2 := (div_add_mod _ _).symm
-    _ = 2 * (j / 2) + j % 2 := by unfold lane at a; rw [a,d]
+    _ = 2 * (j / 2) + j % 2 := by unfold lane at a; rw [a, d]
     _ = _ := div_add_mod _ _
 
 structure ShiftFamily (l N : V) (T : V → V → V) : Prop where
@@ -591,9 +591,9 @@ def FamilyImage (l N z y x : V) : Prop :=
   ChangePrefix (2 * l) N (ShiftControl l (lane z) (across z) (distance z)) (2 * l) y x
 
 lemma family_image (hn : Exponential (2 * l) N) (z y : V) : ∃! x, FamilyImage l N z y x := by
-  obtain ⟨T,_,run⟩ :=
+  obtain ⟨T, _, run⟩ :=
     prefix_map hn (M := ShiftControl l (lane z) (across z) (distance z)) inferInstance
-  refine ⟨_,run (2 * l) y,?_⟩
+  refine ⟨_, run (2 * l) y, ?_⟩
   intro x hx
   apply word_ext hn hx.1 (run _ _).1
   exact fun i hi ↦ (hx.2 i hi).trans ((run _ _).2 i hi).symm
@@ -605,9 +605,8 @@ lemma shift_family (hn : Exponential (2 * l) N) : ∃ T, ShiftFamily l N T := by
   have dg : 𝚺ᴿ₀.DefinableRel₃ (fun x z y ↦ FamilyImage l N z y x) := by
     unfold FamilyImage ChangePrefix ShiftControl axis across distance lane
     definability
-  use T
-  exact ⟨⟨⟨&N,fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
-    dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩,fun z y _ ↦ (spec z y _).mp rfl⟩
+  exact ⟨T, ⟨⟨&N, fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
+    dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩, fun z y _ ↦ (spec z y _).mp rfl⟩
 
 noncomputable def moved (l : V) (T r : V → V → V) (z y : V) := r (sourceAxis l z) (T z y)
 
@@ -628,7 +627,7 @@ section ShiftEnergy
 
 variable {R : V}
 
-variable {l N D W b z i j : V} {r T : V → V → V}
+variable {l N D W b i j : V} {r T : V → V → V}
 
 lemma ShiftFamily.separated (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hl : 2 ≤ l) (hr : SuffixOnly (2 * l) N r) :
@@ -682,10 +681,10 @@ section ControlledGrid
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y z a b c D W : V} {r s : V → V → V}
   {f g : V → V}
 
-variable {i u v : V} {T : V → V → V} {M : V → V → Prop}
+variable {i u : V} {T : V → V → V} {M : V → V → Prop}
 
 lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b * (n + 1) ≤ R)
@@ -696,19 +695,19 @@ lemma grid_chain (fam : TestSupply n N R D W) (hn : Exponential n N)
       MeanTree n N (b * D) (fun y ↦ W * D * f (U y)) s ∧ SuffixOnly n N r ∧ SuffixOnly n N s ∧
       ¬ Apart (n * (n * (b * D + b * D))) (r n 0) (s n 0) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  obtain ⟨T,dt,run⟩ := prefix_map hn dM
+  obtain ⟨T, dt, run⟩ := prefix_map hn dM
   have := dt.bound
   have := dt.graph
   have := df.bound
   have := df.graph
   have dp : Graph₂ (fun i y ↦ f (T i y)) := by definability
-  obtain ⟨u,h⟩ := fam.grid l room dp (fun i _ y _ ↦ small _ (run i y).1)
+  obtain ⟨u, h⟩ := fam.grid l room dp (fun i _ y _ ↦ small _ (run i y).1)
   have e := controlled_mean hn stable run h.1 (f := fun z ↦ W * D * f z)
-    (fun t ht ↦ ⟨(h.2 t (lt_succ_iff_le.mpr ht)).1,(h.2 t (lt_succ_iff_le.mpr ht)).2.1⟩)
-  obtain ⟨a,hr,_⟩ := h.2 0 (lt_succ_iff_le.mpr (Arithmetic.zero_le n))
-  obtain ⟨c,hs,_⟩ := h.2 n (lt_add_one n)
-  use u 0,u n
-  refine ⟨⟨a.graph,?_,a.upper,a.lower⟩,⟨c.graph,?_,c.upper,c.lower⟩,hr,hs,e⟩
+    (fun t ht ↦ ⟨(h.2 t (lt_succ_iff_le.mpr ht)).1, (h.2 t (lt_succ_iff_le.mpr ht)).2.1⟩)
+  obtain ⟨a, hr, _⟩ := h.2 0 (lt_succ_iff_le.mpr (Arithmetic.zero_le n))
+  obtain ⟨c, hs, _⟩ := h.2 n (lt_add_one n)
+  use u 0, u n
+  refine ⟨⟨a.graph, ?_, a.upper, a.lower⟩, ⟨c.graph, ?_, c.upper, c.lower⟩, hr, hs, e⟩
   · intro y hy
     exact (a.leaf y hy).trans (congrArg (fun z ↦ W * D * f z) ((run 0 y).start hn hy))
   · intro y hy
@@ -720,7 +719,7 @@ end ControlledGrid
 
 section Compared
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y z a b E G : V} {r s : V → V → V}
   {f g : V → V}
 
 def Compared (n N E a : V) (f g : V → V) : Prop :=
@@ -742,23 +741,23 @@ lemma SuffixOnly.add (h : SuffixOnly n N r) (k : SuffixOnly n N s) :
   fun i hi y hy z hz e ↦ congrArg₂ (· + ·) (h i hi y hy z hz e) (k i hi y hy z hz e)
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma Compared.add {p q : V → V} (h : Compared n N E a f g) (k : Compared n N F b p q) :
-    Compared n N (E + F) (a + b) (fun y ↦ f y + p y) (fun y ↦ g y + q y) := by
-  obtain ⟨_,_,u,v,i,j,e⟩ := h
-  obtain ⟨_,_,w,t,l,r,d⟩ := k
-  exact ⟨_,_,u.add w,v.add t,i.add l,j.add r,apart_add e d⟩
+lemma Compared.add {p q : V → V} (h : Compared n N E a f g) (k : Compared n N G b p q) :
+    Compared n N (E + G) (a + b) (fun y ↦ f y + p y) (fun y ↦ g y + q y) := by
+  obtain ⟨_, _, u, v, i, j, e⟩ := h
+  obtain ⟨_, _, w, t, l, r, d⟩ := k
+  exact ⟨_, _, u.add w, v.add t, i.add l, j.add r, apart_add e d⟩
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.congr {p q : V → V} (h : Compared n N E a f g)
     (left : ∀ y < N, f y = p y) (right : ∀ y < N, g y = q y) : Compared n N E a p q := by
-  obtain ⟨r,s,u,v,i,j,e⟩ := h
-  exact ⟨r,s,⟨u.graph,fun y hy ↦ (u.leaf y hy).trans (left y hy),u.upper,u.lower⟩,
-    ⟨v.graph,fun y hy ↦ (v.leaf y hy).trans (right y hy),v.upper,v.lower⟩,i,j,e⟩
+  obtain ⟨r, s, u, v, i, j, e⟩ := h
+  exact ⟨r, s, ⟨u.graph, fun y hy ↦ (u.leaf y hy).trans (left y hy), u.upper, u.lower⟩,
+    ⟨v.graph, fun y hy ↦ (v.leaf y hy).trans (right y hy), v.upper, v.lower⟩, i, j, e⟩
 
 lemma Compared.bound (h : Compared n N E a f g) (hn : Exponential n N)
-    (u : MeanTree n N F f r) (v : MeanTree n N F g s) :
-    ¬ Apart (n * (F + E) + a + n * (E + F)) (r n 0) (s n 0) := by
-  obtain ⟨_,_,x,y,_,_,e⟩ := h
+    (u : MeanTree n N G f r) (v : MeanTree n N G g s) :
+    ¬ Apart (n * (G + E) + a + n * (E + G)) (r n 0) (s n 0) := by
+  obtain ⟨_, _, x, y, _, _, e⟩ := h
   exact apart_join (apart_join (u.compare_exact x hn (fun _ _ ↦ rfl)) e)
     (y.compare_exact v hn (fun _ _ ↦ rfl))
 
@@ -766,15 +765,15 @@ end Compared
 
 section
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N b i j a y : V} {r T : V → V → V} {f : V → V}
 
 lemma two_total (l : Brief (2 : V)) (df : Graph₁ f) :
     total 2 f = f 0 + f 1 := by
-  obtain ⟨u,h,e⟩ := l.tot df
+  obtain ⟨u, h, e⟩ := l.tot df
   have t := h.next 0 zero_lt_two
-  rw [zero_add,h.zero,zero_add] at t
+  rw [zero_add, h.zero, zero_add] at t
   have s := h.next 1 one_lt_two
-  rw [one_add_one_eq_two,t] at s
+  rw [one_add_one_eq_two, t] at s
   exact e.symm.trans s
 
 noncomputable def shearCode (b j : V) := b + 2 * j
@@ -784,11 +783,11 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_lane (hb : b < 2) (j i : V) : lane (shiftCode b j i) = b := low_pack hb _
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_source (hb : b < 2) (hj : j < 2) (i : V) : sourceIndex (shiftCode b j i) = i := by
-  rw [sourceIndex,shiftCode,high_pack hb,high_pack hj]
+  rw [sourceIndex, shiftCode, high_pack hb, high_pack hj]
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma low_distance (hb : b < 2) (hj : j < 2) (i : V) :
     distance (shiftCode b j i) = 1 + j := by
-  rw [distance,shiftCode,high_pack hb,low_pack hj]
+  rw [distance, shiftCode, high_pack hb, low_pack hj]
 
 lemma two_columns (s : Brief (2 : V)) (dp : Graph₂ r) (k : V)
     (l : Brief k) :
@@ -814,7 +813,7 @@ lemma four_groups (s : Brief (2 : V)) (h : Brief (l - 2)) (df : Graph₁ f) :
     rw [s.pack h (dr m)]
     exact two_columns s d _ h
   unfold shiftLength
-  rw [s.pack (s.mul h) df,two_columns s dm _ (s.mul h),line 0,line 1]
+  rw [s.pack (s.mul h) df, two_columns s dm _ (s.mul h), line 0, line 1]
 
 noncomputable def laneSum (l : V) (r : V → V → V) (b y : V) :=
   total (l - 2) (fun i ↦ r (axis (2 * l) b i) y)
@@ -841,12 +840,12 @@ omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ShiftFamily.at_code (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) (i : V) :
     BlockShear (2 * l) N (ShiftControl l b (1 - b) (1 + j)) (T (shiftCode b j i)) := by
   have e := h.shear (shiftCode b j i)
-  rwa [across,low_lane hb,low_distance hb hj] at e
+  rwa [across, low_lane hb, low_distance hb hj] at e
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma ShiftFamily.at_move (h : ShiftFamily l N T) (hb : b < 2) (hj : j < 2) :
     BlockShear (2 * l) N (ShiftControl l b (1 - b) (1 + j)) (T (shearCode b j)) := by
-  simpa only [shiftCode,mul_zero,add_zero,shearCode] using h.at_code hb hj 0
+  simpa only [shiftCode, mul_zero, add_zero, shearCode] using h.at_code hb hj 0
 
 lemma ShiftFamily.same_move (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hb : b < 2) (hj : j < 2) (i : V) (hy : y < N) :
@@ -861,7 +860,7 @@ lemma ShiftFamily.group_sum (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
       laneSum l r b (T (shearCode b j) y) := by
   apply congrArg (total (l - 2))
   funext i
-  rw [moved,sourceAxis,low_lane hb,low_source hb hj,h.same_move hn hb hj i hy]
+  rw [moved, sourceAxis, low_lane hb, low_source hb hj, h.same_move hn hb hj i hy]
 
 end
 
@@ -869,21 +868,21 @@ section MovedTotal
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b i j a y : V} {r T : V → V → V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma interior_size (hn : Exponential (2 * l) N) (hl : 2 ≤ l) :
     Brief (2 : V) ∧ Brief (l - 2) := by
   have x := (tree_height_short hn).mono (le_self_add : 2 * l ≤ 2 * l + 1)
   have s : Brief l := x.mono (by rw [two_mul]; exact le_self_add)
-  exact ⟨s.mono hl,s.mono (sub_le_self _ _)⟩
+  exact ⟨s.mono hl, s.mono (sub_le_self _ _)⟩
 
 lemma ShiftFamily.moved_total (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
     (hl : 2 ≤ l) (hy : y < N) (dr : Graph₂ r) :
     vectorSum (shiftLength l) (moved l T r) y =
       (laneSum l r 0 (T (shearCode 0 0) y) + laneSum l r 0 (T (shearCode 0 1) y)) +
       (laneSum l r 1 (T (shearCode 1 0) y) + laneSum l r 1 (T (shearCode 1 1) y)) := by
-  obtain ⟨s,t⟩ := interior_size hn hl
+  obtain ⟨s, t⟩ := interior_size hn hl
   have e := four_groups s t (matrix_row (matrix_flip (h.moved_def dr)) y)
   exact e.trans (congrArg₂ (· + ·)
     (congrArg₂ (· + ·) (h.group_sum hn zero_lt_two zero_lt_two hy r)
@@ -906,7 +905,7 @@ lemma ShiftFamily.total_compare (h : ShiftFamily l N T) (hn : Exponential (2 * l
         (fun y ↦ W * D * laneSum l r b (T (shearCode b j) y)) := by
     have hc : 1 - b < 2 := (sub_le_self _ _).trans_lt one_lt_two
     have ne : b ≠ 1 - b := by
-      rw [← one_add_one_eq_two,lt_succ_iff_le] at hb
+      rw [← one_add_one_eq_two, lt_succ_iff_le] at hb
       rcases le_one_iff_eq_zero_or_one.mp hb with e | e <;> simp [e]
     exact grid_chain fam hn short room (shift_block hb hc ne l (1 + j) N).stable inferInstance
       (lane_defined t dr b) (fun _ hy ↦ lane_bound t dr hb cap hy) (h.at_move hb hj)
@@ -914,7 +913,7 @@ lemma ShiftFamily.total_compare (h : ShiftFamily l N T) (hn : Exponential (2 * l
     ((one 1 0 one_lt_two zero_lt_two).add (one 1 1 one_lt_two one_lt_two))
   have four (x : V) : 4 * x = x + x + (x + x) := by grind
   change Compared _ _ (4 * E) _ _ _
-  rw [four E,four (2 * l * (2 * l * (E + E)))]
+  rw [four E, four (2 * l * (2 * l * (E + E)))]
   apply e.congr
   · intro y _
     unfold interior
@@ -929,7 +928,7 @@ section ShiftDiagonal
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b i a y : V} {T : V → V → V}
 
 variable {P Q : V → V → V}
 
@@ -954,17 +953,17 @@ lemma shifted_diagonal (h : ShiftFamily l N T) (hn : Exponential (2 * l) N) (hl 
       vectorSum k (moved l T (plusSquare P Q)) y ∧
     diagonalSum k (minusGram k (moved l T P) (moved l T Q)) y =
       vectorSum k (moved l T (minusSquare P Q)) y := by
-  obtain ⟨s,t⟩ := interior_size hn hl
+  obtain ⟨s, t⟩ := interior_size hn hl
   have lk : Brief (shiftLength l) := s.mul (s.mul t)
-  obtain ⟨da,dc⟩ := square_graphs dp dq
+  obtain ⟨da, dc⟩ := square_graphs dp dq
   constructor
   · apply lk.identify (matrix_row (matrix_flip (h.moved_def da)) y)
     intro i hi
-    rw [plusGram,low_pack hi,high_pack hi]
+    rw [plusGram, low_pack hi, high_pack hi]
     rfl
   · apply lk.identify (matrix_row (matrix_flip (h.moved_def dc)) y)
     intro i hi
-    rw [minusGram,low_pack hi,high_pack hi]
+    rw [minusGram, low_pack hi, high_pack hi]
     rfl
 
 lemma ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2 * l) N)
@@ -980,7 +979,7 @@ lemma ShiftFamily.diagonal_compare (h : ShiftFamily l N T) (hn : Exponential (2 
       (fun y ↦ W * D * diagonalSum k (plusGram k (moved l T P) (moved l T Q)) y) ∧
     Compared (2 * l) N (4 * E) cost (fun y ↦ W * D * (2 * interior l (minusSquare P Q) y))
       (fun y ↦ W * D * diagonalSum k (minusGram k (moved l T P) (moved l T Q)) y) := by
-  obtain ⟨da,dc⟩ := square_graphs dp dq
+  obtain ⟨da, dc⟩ := square_graphs dp dq
   have a := h.total_compare hn hl fam da (fun i hi y hy ↦
     add_le_add (times_le (hp i hi y hy) (hp i hi y hy))
       (times_le (hq i hi y hy) (hq i hi y hy))) short room
@@ -998,7 +997,7 @@ section InteriorEnergy
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b z i a y : V} {r T : V → V → V}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 omit [Oracle V] in
@@ -1033,14 +1032,13 @@ lemma ShiftFamily.interior_energy (h : ShiftFamily l N T) (hn : Exponential (2 *
       SuffixOnly (2 * l) N t ∧ SuffixOnly (2 * l) N u ∧
       ¬ Apart (cost + k * (k * (2 * l * (E + E))) + cost)
         (a (2 * l) 0 + u (2 * l) 0) (s (2 * l) 0 + t (2 * l) 0) := by
-  obtain ⟨a,s,t,u,ha,hs,ht,hu,sa,ss,_,_,eq⟩ := h.energy hn hl hr dr cap fam lb room
-  obtain ⟨⟨t',_,ht',vt,st',_,et⟩,⟨u',_,hu',vu,su',_,eu⟩⟩ :=
+  obtain ⟨a, s, t, u, ha, hs, ht, hu, sa, ss, _, _, eq⟩ := h.energy hn hl hr dr cap fam lb room
+  obtain ⟨⟨t', _, ht', vt, st', _, et⟩, ⟨u', _, hu', vu, su', _, eu⟩⟩ :=
     h.diagonal_compare hn hl fam dr (sibling_graph hn dr) cap
       (fun i hi y _ ↦ cap i hi _ (flipAt_spec hn i y).1) ((interior_size hn hl).2.mul lb) space
   have left := apart_join eu (vu.compare_exact hu hn (fun _ _ ↦ rfl))
   have right := apart_join et (vt.compare_exact ht hn (fun _ _ ↦ rfl))
-  use a, s, t', u'
-  exact ⟨ha,hs,ht',hu',sa,ss,st',su',
+  exact ⟨a, s, t', u', ha, hs, ht', hu', sa, ss, st', su',
     apart_join (apart_join (apart_pad _ left) eq) (apart_pad _ (apart_reverse right))⟩
 
 end InteriorEnergy
@@ -1049,10 +1047,10 @@ section VectorEnergy
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y b c D W E : V} {r : V → V → V}
   {f g : V → V}
 
-variable {P Q : V → V → V} {U T : V → V → V → V}
+variable {P Q : V → V → V}
 
 noncomputable def plusNorm (u v : V) := u ^ 2 + v ^ 2
 noncomputable def minusNorm (u v : V) := 2 * u * v
@@ -1070,23 +1068,24 @@ lemma vector_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     NormIdentity n N (k * k * E + k * E) (k * (k * (n * (E + E)))) (W * D) (vectorSum k P)
         (vectorSum k Q)
       (vectorSum k (plusSquare P Q)) (vectorSum k (minusSquare P Q)) := by
-  obtain ⟨_,_,_,_,ha,hs,ht,hu,sa,ss,st,su,eq⟩ := orthogonal_sum hn fam l lb room dp dq hp hq sep
-  obtain ⟨dp',dq'⟩ := square_graphs dp dq
+  obtain ⟨_, _, _, _, ha, hs, ht, hu, sa, ss, st, su, eq⟩ :=
+    orthogonal_sum hn fam l lb room dp dq hp hq sep
+  obtain ⟨dp', dq'⟩ := square_graphs dp dq
   have t : ∀ y, diagonalSum k (plusGram k P Q) y = vectorSum k (plusSquare P Q) y := by
     intro y
     apply l.identify (matrix_row (matrix_flip dp') y)
     intro i hi
-    rw [plusGram,low_pack hi,high_pack hi]
+    rw [plusGram, low_pack hi, high_pack hi]
     rfl
   have u : ∀ y, diagonalSum k (minusGram k P Q) y = vectorSum k (minusSquare P Q) y := by
     intro y
     apply l.identify (matrix_row (matrix_flip dq') y)
     intro i hi
-    rw [minusGram,low_pack hi,high_pack hi]
+    rw [minusGram, low_pack hi, high_pack hi]
     rfl
-  exact Compared.congr ⟨_,_,ha.add hu,hs.add ht,sa.add su,ss.add st,eq⟩
-    (fun y _ ↦ by rw [u,mul_add (W * D) (plusNorm _ _)]; rfl)
-    (fun y _ ↦ by rw [t,mul_add (W * D) (minusNorm _ _)]; rfl)
+  exact Compared.congr ⟨_, _, ha.add hu, hs.add ht, sa.add su, ss.add st, eq⟩
+    (fun y _ ↦ by rw [u, mul_add (W * D) (plusNorm _ _)]; rfl)
+    (fun y _ ↦ by rw [t, mul_add (W * D) (minusNorm _ _)]; rfl)
 
 lemma subfamily_energy (hn : Exponential n N) (fam : TestSupply n N R D W)
     (l : Brief k) (lb : Brief (b * b + b * b)) (room : (b * b + b * b) * (k * k) ≤ R)
@@ -1117,7 +1116,7 @@ end VectorEnergy
 
 section ReverseInterior
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N b i j y : V} {r : V → V → V} {f : V → V}
 
 variable {m n k : V}
 
@@ -1140,7 +1139,7 @@ lemma Brief.reverse_append (h : Brief n) (eq : m + k = n) (df : Graph₁ f) :
   apply congrArg (total m f + ·)
   apply s.reindex s (G := fun i j ↦ i + (j + 1) = k) (by definability) d
   · intro i hi
-    refine ⟨_,⟨reversed_in hi,?_⟩,?_⟩
+    refine ⟨_, ⟨reversed_in hi, ?_⟩, ?_⟩
     · exact (show i + (k - (i + 1) + 1) = k - (i + 1) + (i + 1) by ac_rfl).trans
         (sub_add_self_of_le (succ_le_iff_lt.mpr hi))
     · intro j hj
@@ -1149,15 +1148,15 @@ lemma Brief.reverse_append (h : Brief n) (eq : m + k = n) (df : Graph₁ f) :
         (hj.2.trans (sub_add_self_of_le (succ_le_iff_lt.mpr hi)).symm)
   · intro j hj
     have e := sub_add_self_of_le (succ_le_iff_lt.mpr hj)
-    exact ⟨_,⟨reversed_in hj,e⟩,fun i hi ↦ add_right_cancel (hi.2.trans e.symm)⟩
+    exact ⟨_, ⟨reversed_in hj, e⟩, fun i hi ↦ add_right_cancel (hi.2.trans e.symm)⟩
   · intro i _ j hj e
     apply congrArg f
     apply add_right_cancel (b := j + 1)
-    rw [add_assoc,e,eq,sub_add_self_of_le (succ_le_iff_lt.mpr (hj.trans_le lk))]
+    rw [add_assoc, e, eq, sub_add_self_of_le (succ_le_iff_lt.mpr (hj.trans_le lk))]
 
 omit [Oracle V] in
 lemma interior_partition (hl : 2 ≤ l) : 4 + 2 * (l - 2) = 2 * l := by
-  rw [show (4 : V) = 2 * 2 by grind,← mul_add,add_comm 2 (l - 2),sub_add_self_of_le hl]
+  rw [show (4 : V) = 2 * 2 by grind, ← mul_add, add_comm 2 (l - 2), sub_add_self_of_le hl]
 
 lemma interior_order (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
     (dr : Graph₂ r) (y : V) :
@@ -1165,7 +1164,7 @@ lemma interior_order (hn : Exponential (2 * l) N) (hl : 2 ≤ l)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := dr.bound
   have := dr.graph
-  obtain ⟨s,t⟩ := interior_size hn hl
+  obtain ⟨s, t⟩ := interior_size hn hl
   have d : Graph₁ (fun i ↦ r (2 * l - (i + 1)) y) := by definability
   have g : Graph₂ (fun i j ↦ r (2 * l - (j + 2 * i + 1)) y) := by definability
   exact (s.pack t d).trans (two_columns s g _ t)
@@ -1183,7 +1182,7 @@ section RevealFrame
 
 variable {R : V}
 
-variable {l N D W b z i j a y : V} {r T : V → V → V} {f : V → V}
+variable {l N D W b i j a y : V} {r : V → V → V} {f : V → V}
 
 variable {k n : V}
 
@@ -1238,7 +1237,7 @@ end RevealFrame
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y z a b c E H : V} {r s : V → V → V}
   {f g : V → V}
 
 variable {w t u v : V} {p q h k : V → V}
@@ -1252,20 +1251,20 @@ noncomputable def fee (n E a : V) := a + n * (E + E)
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.mean_le (d : Compared n N E a (fun y ↦ w * p y) (fun y ↦ w * q y)) :
     MeanLessEq n N w (fee n E a) p q := by
-  obtain ⟨_,_,u,v,_,_,e⟩ := d
-  exact ⟨_,_,_,_,_,_,u,v,fun y _ ↦ (add_comm _ _).le,le_of_not_gt fun h ↦ e (.inl h),rfl⟩
+  obtain ⟨_, _, u, v, _, _, e⟩ := d
+  exact ⟨_, _, _, _, _, _, u, v, fun y _ ↦ (add_comm _ _).le, le_of_not_gt fun h ↦ e (.inl h), rfl⟩
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Compared.reverse (d : Compared n N E a f g) : Compared n N E a g f := by
-  obtain ⟨_,_,u,v,l,r,e⟩ := d
-  exact ⟨_,_,v,u,r,l,apart_reverse e⟩
+  obtain ⟨_, _, u, v, l, r, e⟩ := d
+  exact ⟨_, _, v, u, r, l, apart_reverse e⟩
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.add (d : MeanLessEq n N w a p q) (e : MeanLessEq n N w b h k) :
     MeanLessEq n N w (a + b) (fun y ↦ p y + h y) (fun y ↦ q y + k y) := by
-  obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
-  obtain ⟨_,c',_,_,_,_,u',v',l',r',rfl⟩ := e
-  refine ⟨_,c + c',_,_,_,_,u.add u',v.add v',?_,?_,?_⟩
+  obtain ⟨_, c, _, _, _, _, u, v, l, r, rfl⟩ := d
+  obtain ⟨_, c', _, _, _, _, u', v', l', r', rfl⟩ := e
+  refine ⟨_, c + c', _, _, _, _, u.add u', v.add v', ?_, ?_, ?_⟩
   · intro y hy
     simp only [mul_add]
     exact le_of_eq_of_le (by ac_rfl) ((add_le_add (l y hy) (l' y hy)).trans_eq (by ac_rfl))
@@ -1275,10 +1274,10 @@ lemma MeanLessEq.add (d : MeanLessEq n N w a p q) (e : MeanLessEq n N w b h k) :
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.scale (d : MeanLessEq n N w a p q) (t : V) :
     MeanLessEq n N w (t * a) (fun y ↦ t * p y) (fun y ↦ t * q y) := by
-  obtain ⟨_,c,_,_,_,_,u,v,l,r,rfl⟩ := d
-  refine ⟨_,t * c,_,_,_,_,u.scale t,v.scale t,?_,?_,?_⟩
+  obtain ⟨_, c, _, _, _, _, u, v, l, r, rfl⟩ := d
+  refine ⟨_, t * c, _, _, _, _, u.scale t, v.scale t, ?_, ?_, ?_⟩
   · intro y hy
-    rw [mul_left_comm w t,mul_left_comm w t,← mul_add,← mul_add]
+    rw [mul_left_comm w t, mul_left_comm w t, ← mul_add, ← mul_add]
     exact Arithmetic.mul_le_mul_left (l y hy)
   · rw [← mul_add]
     exact Arithmetic.mul_le_mul_left r
@@ -1287,28 +1286,28 @@ lemma MeanLessEq.scale (d : MeanLessEq n N w a p q) (t : V) :
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma MeanLessEq.weaken (d : MeanLessEq n N w a p q)
     (e : ∀ y < N, h y + q y ≤ k y + p y) : MeanLessEq n N w a h k := by
-  obtain ⟨_,_,f,g,_,_,u,v,l,r,t⟩ := d
-  refine ⟨_,_,_,_,_,_,u,v,?_,r,t⟩
+  obtain ⟨_, _, f, g, _, _, u, v, l, r, t⟩ := d
+  refine ⟨_, _, _, _, _, _, u, v, ?_, r, t⟩
   intro y hy
   apply (add_le_add_iff_left (w * q y)).mp
   calc
     _ = w * (h y + q y) + g y := by simp only [mul_add]; ac_rfl
     _ ≤ w * (k y + p y) + g y := add_le_add_left (Arithmetic.mul_le_mul_left (e y hy)) _
-    _ = w * k y + (w * p y + g y) := by rw [mul_add,add_assoc]
+    _ = w * k y + (w * p y + g y) := by rw [mul_add, add_assoc]
     _ ≤ w * k y + (w * q y + f y) := add_le_add_right (l y hy) _
     _ = _ := by ac_rfl
 
 lemma MeanLessEq.bound (d : MeanLessEq n N w a p q) (hn : Exponential n N)
-    (u : MeanTree n N E (fun y ↦ w * p y) r) (v : MeanTree n N F (fun y ↦ w * q y) s) :
-    r n 0 ≤ s n 0 + (a + n * (E + F)) := by
-  obtain ⟨G,c,_,_,t,z,ut,vz,l,o,rfl⟩ := d
+    (u : MeanTree n N E (fun y ↦ w * p y) r) (v : MeanTree n N H (fun y ↦ w * q y) s) :
+    r n 0 ≤ s n 0 + (a + n * (E + H)) := by
+  obtain ⟨G, c, _, _, t, z, ut, vz, l, o, rfl⟩ := d
   have comp := (u.add vz).compare (v.add ut) hn
     (a := 0) (fun y hy ↦ by rw [add_zero]; exact l y hy) le_rfl _ hn.range_pos
   apply (add_le_add_iff_left (z n 0)).mp
   calc
     _ = r n 0 + z n 0 := add_comm _ _
     _ ≤ _ := comp
-    _ ≤ s n 0 + (z n 0 + c) + (0 + n * ((E + G) + (F + G))) :=
+    _ ≤ s n 0 + (z n 0 + c) + (0 + n * ((E + G) + (H + G))) :=
       add_le_add_left (add_le_add_right o _) _
     _ = _ := by grind
 
@@ -1360,10 +1359,10 @@ section MoveCost
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y a b D W : V} {r s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p h : V → V}
 
 variable {T : V → V} {M : V → V → Prop}
 
@@ -1380,7 +1379,7 @@ lemma shear_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
   have e : Compared n N (b * D) (n * (n * (b * D + b * D))) (fun y ↦ W * D * p y)
       (fun y ↦ W * D * p (T y)) :=
     grid_chain fam hn l room stable dM dp hp act
-  exact ⟨e.mean_le,e.reverse.mean_le⟩
+  exact ⟨e.mean_le, e.reverse.mean_le⟩
 
 lemma grid_test (fam : TestSupply n N R D W) (l : Brief b) (room : b ≤ R)
     (df : Graph₁ f) (small : ∀ y < N, f y ≤ b) :
@@ -1389,38 +1388,38 @@ lemma grid_test (fam : TestSupply n N R D W) (l : Brief b) (room : b ≤ R)
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := df.bound
   have := df.graph
-  obtain ⟨u,h⟩ := fam.grid (v := fun _ y ↦ f y) l (m := 1) (by rwa [mul_one])
+  obtain ⟨u, h⟩ := fam.grid (v := fun _ y ↦ f y) l (m := 1) (by rwa [mul_one])
     (by definability) (fun _ _ ↦ small)
-  exact ⟨_,h.2 _ zero_lt_one⟩
+  exact ⟨_, h.2 _ zero_lt_one⟩
 
 lemma flip_cost (fam : TestSupply n N R D W) (hn : Exponential n N)
     (l : Brief b) (room : b ≤ R) (hj : j < n) :
     MoveCost n N (W * D) (fee n (b * D) 0) b (flipAt hn j) := by
-  obtain ⟨a,_,flip⟩ := flipAt_mask hn hj
+  obtain ⟨a, _, flip⟩ := flipAt_mask hn hj
   intro p dp hp
-  obtain ⟨r,h,s,_⟩ := grid_test fam l room dp hp
+  obtain ⟨r, h, s, _⟩ := grid_test fam l room dp hp
   have t := h.translate hn a
   have root := s.root hn.range_pos (xor_bits hn hn.range_pos a).1
   constructor
-  · refine ⟨_,0,_,_,_,_,h,t,?_,by rw [root,add_zero],rfl⟩
+  · refine ⟨_, 0, _, _, _, _, h, t, ?_, by rw [root, add_zero], rfl⟩
     intro y hy
     dsimp only
-    rw [flip y hy,add_comm]
-  · refine ⟨_,0,_,_,_,_,t,h,?_,by rw [root,add_zero],rfl⟩
+    rw [flip y hy, add_comm]
+  · refine ⟨_, 0, _, _, _, _, t, h, ?_, by rw [root, add_zero], rfl⟩
     intro y hy
     dsimp only
-    rw [flip y hy,add_comm]
+    rw [flip y hy, add_comm]
 
 end MoveCost
 
 section PayForms
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y a b c : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p q h : V → V}
 
-variable {T : V → V} {l B : V}
+variable {T : V → V}
 
 noncomputable def payBound (b : V) := 8 * (b * b + b * b) + (b * b + b * b)
 
@@ -1437,7 +1436,7 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma pay_bounds (ht : t ≤ b) (hc : c ≤ b) (hu : u ≤ b) (hv : v ≤ b) :
     plusPay t c u v ≤ payBound b ∧ minusPay t c u v ≤ payBound b := by
   unfold plusPay minusPay plusDot minusDot plusNorm minusNorm payBound
-  rw [two_mul,add_mul,sq,sq]
+  rw [two_mul, add_mul, sq, sq]
   exact ⟨add_le_add (Arithmetic.mul_le_mul_left (add_le_add (times_le ht hu) (times_le hc hv)))
     (add_le_add (times_le hu hv) (times_le hu hv)),
     add_le_add (Arithmetic.mul_le_mul_left (add_le_add (times_le ht hv) (times_le hc hu)))
@@ -1495,7 +1494,7 @@ lemma PayData.flip (d : PayData N b c f p q) (m : MoveCost n N w a (payBound b) 
         2 * plusNorm (f y) (f (T y))) := by
   apply (d.transfer m).weaken
   intro y hy
-  rw [(odd y hy).1,(odd y hy).2]
+  rw [(odd y hy).1, (odd y hy).2]
   have sq := flip_square (f y) c (f (T y)) (p y) (q y)
   apply le_of_balance sq
   unfold plusPay minusPay plusNorm minusNorm
@@ -1505,12 +1504,12 @@ end PayForms
 
 section FourMoves
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j y a : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w : V} {h : V → V}
 
-variable {T : V → V} {l B : V}
+variable {T : V → V} {l : V}
 
 variable {P Q : V → V → V}
 
@@ -1534,8 +1533,8 @@ lemma total_four_eq_fourSum (l : Brief (2 : V)) (dg : Graph₁ g) : total 4 g = 
   have := dg.graph
   have dm : Graph₂ (fun i j ↦ g (j + 2 * i)) := by definability
   have dr (m : V) : Graph₁ (fun x ↦ g (m + 2 * x)) := by definability
-  rw [show (4 : V) = 2 * 2 by grind,l.pack l dg,two_columns l dm _ l,
-    two_total l (dr 0),two_total l (dr 1)]
+  rw [show (4 : V) = 2 * 2 by grind, l.pack l dg, two_columns l dm _ l,
+    two_total l (dr 0), two_total l (dr 1)]
   rfl
 
 lemma quad_vector (l : Brief (2 : V)) (d : Graph₂ P) (y : V) :
@@ -1561,8 +1560,8 @@ omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lane_quad (g : V → V) : fourSum (fun i ↦ g (lane i)) = 2 * (g 0 + g 1) := by
   unfold fourSum shearCode lane
   dsimp only
-  rw [low_pack (V := V) zero_lt_two,low_pack (V := V) zero_lt_two,
-    low_pack (V := V) one_lt_two,low_pack (V := V) one_lt_two]
+  rw [low_pack (V := V) zero_lt_two, low_pack (V := V) zero_lt_two,
+    low_pack (V := V) one_lt_two, low_pack (V := V) one_lt_two]
   grind
 
 lemma ShiftFamily.pull_eq {T : V → V → V} (h : ShiftFamily l N T)
@@ -1572,17 +1571,17 @@ lemma ShiftFamily.pull_eq {T : V → V → V} (h : ShiftFamily l N T)
   rw [h.moved_total hn hl hy d]
   unfold pull fourSum lane shearCode
   dsimp only
-  rw [low_pack (V := V) zero_lt_two,low_pack (V := V) zero_lt_two,
-    low_pack (V := V) one_lt_two,low_pack (V := V) one_lt_two]
+  rw [low_pack (V := V) zero_lt_two, low_pack (V := V) zero_lt_two,
+    low_pack (V := V) one_lt_two, low_pack (V := V) one_lt_two]
 
 end FourMoves
 
 section
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y a c : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t : V} {p q : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
@@ -1595,19 +1594,19 @@ lemma four_add (p q : V → V) :
 
 omit [Oracle V] in
 lemma four_scale (t : V) (p : V → V) :
-    fourSum (fun i ↦ t * p i) = t * fourSum p := by simp only [fourSum,mul_add]
+    fourSum (fun i ↦ t * p i) = t * fourSum p := by simp only [fourSum, mul_add]
 
 omit [Oracle V] in
 lemma four_pos (x c : V) (p q : V → V) :
     fourSum (fun i ↦ plusDot x c (p i) (q i)) = plusDot x c (fourSum p) (fourSum q) := by
   unfold plusDot
-  rw [four_add,four_scale,four_scale]
+  rw [four_add, four_scale, four_scale]
 
 omit [Oracle V] in
 lemma four_neg (x c : V) (p q : V → V) :
     fourSum (fun i ↦ minusDot x c (p i) (q i)) = minusDot x c (fourSum p) (fourSum q) := by
   unfold minusDot
-  rw [four_add,four_scale,four_scale]
+  rw [four_add, four_scale, four_scale]
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma lane_plusPay (l x c : V) (P Q : V → V → V) (y : V) :
@@ -1629,10 +1628,10 @@ lemma plus_quad (hl : Brief (2 : V)) (dp : Graph₂ P)
     (dq : Graph₂ Q) (y : V) :
     fourSum (fun i ↦ plusNorm (P i y) (Q i y)) = vectorSum 4 (plusSquare P Q) y ∧
     fourSum (fun i ↦ minusNorm (P i y) (Q i y)) = vectorSum 4 (minusSquare P Q) y := by
-  obtain ⟨p,q⟩ := square_graphs dp dq
-  rw [quad_vector hl p,quad_vector hl q]
+  obtain ⟨p, q⟩ := square_graphs dp dq
+  rw [quad_vector hl p, quad_vector hl q]
   constructor
-  · simp only [plusNorm,plusSquare,sq]
+  · simp only [plusNorm, plusSquare, sq]
   · apply congrArg fourSum
     funext i
     unfold minusNorm minusSquare
@@ -1655,7 +1654,7 @@ lemma four_shears
         (8 * plusDot (f y) c (laneSum l P (lane i) (T i y)) (laneSum l Q (lane i) (T i y)) +
         16 * plusNorm (f y) (f (T i y))))
     (fun i hi ↦ (data i hi).shear (moves i hi))
-  simp only [four_add,lane_plusPay,lane_minusPay,four_scale,four_neg,four_pos] at e
+  simp only [four_add, lane_plusPay, lane_minusPay, four_scale, four_neg, four_pos] at e
   exact e
 
 lemma four_boundary (hl : Brief (2 : V))
@@ -1676,7 +1675,8 @@ lemma four_boundary (hl : Brief (2 : V))
     (fun i hi ↦ (data i hi).flip (moves i hi) (odd i hi))
   have p := fun y ↦ (plus_quad hl dp dq y).1
   have q := fun y ↦ (plus_quad hl dp dq y).2
-  simp only [four_add,four_scale,four_neg,four_pos,p,q,← quad_vector hl dp,← quad_vector hl dq] at e
+  simp only [four_add, four_scale, four_neg, four_pos, p, q,
+    ← quad_vector hl dp, ← quad_vector hl dq] at e
   exact e
 
 end
@@ -1687,10 +1687,10 @@ section
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y a b c D W E : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t : V} {p q h k : V → V}
 
 variable {l B : V} {P Q T : V → V → V}
 
@@ -1727,7 +1727,7 @@ lemma MotionFrame.shear_group (h : MotionFrame l N R D W b B c f P) (sh : ShiftF
   have g := sibling_graph h.power h.graph
   apply four_shears (B := B)
   · intro i _
-    exact ⟨h.df,lane_defined t h.graph _,lane_defined t g _,h.hc,h.hf,
+    exact ⟨h.df, lane_defined t h.graph _, lane_defined t g _, h.hc, h.hf,
       fun y hy ↦ (lane_bound t h.graph (lane_range i) h.bound hy).trans h.many,
       fun y hy ↦ (lane_bound t g (lane_range i) h.sibling_bound hy).trans h.many⟩
   · intro i _
@@ -1746,13 +1746,13 @@ lemma MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
   have k : 4 ≤ 2 * l := le_self_add.trans_eq (interior_partition h.length)
   have room : payBound B ≤ R := by
     have e := h.space
-    rw [mul_add,mul_one] at e
+    rw [mul_add, mul_one] at e
     exact le_add_self.trans e
   apply four_boundary (B := B) (interior_size h.power h.length).1 h.graph
     (sibling_graph h.power h.graph)
   · intro i hi
     have lt := hi.trans_le k
-    exact ⟨h.df,matrix_row h.graph i,matrix_row (sibling_graph h.power h.graph) i,h.hc,h.hf,
+    exact ⟨h.df, matrix_row h.graph i, matrix_row (sibling_graph h.power h.graph) i, h.hc, h.hf,
       fun y hy ↦ (h.bound i lt y hy).trans h.single,
       fun y hy ↦ (h.sibling_bound i lt y hy).trans h.single⟩
   · exact fun i hi ↦ flip_cost h.family h.power h.brief room (hi.trans_le k)
@@ -1760,7 +1760,7 @@ lemma MotionFrame.flip_group (h : MotionFrame l N R D W b B c f P) :
     have lt := hi.trans_le k
     have e := (h.suffix.reveal h.power lt).odd y hy _ (flipAt_spec h.power i y).1
       (flipAt_axis h.power lt y)
-    exact ⟨e.2.symm,e.1.symm⟩
+    exact ⟨e.2.symm, e.1.symm⟩
 
 noncomputable def plusDirection (hn : Exponential n N) (T : V → V → V) (f : V → V) (y : V) :=
   16 * plusMotion T f y + 2 * plusMotion (flipAt hn) f y
@@ -1808,16 +1808,16 @@ lemma MotionFrame.pull_le (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamil
     MeanLessEq (2 * l) N (W * D) (pullFee l b D)
       (fun y ↦ plusNorm (pull l T P y) (pull l T Q y) + 2 * interior l (minusSquare P Q) y)
       (fun y ↦ minusNorm (pull l T P y) (pull l T Q y) + 2 * interior l (plusSquare P Q) y) := by
-  obtain ⟨_,_,_,_,ha,hs,ht,hu,sa,ss,st,su,eq⟩ :=
+  obtain ⟨_, _, _, _, ha, hs, ht, hu, sa, ss, st, su, eq⟩ :=
     sh.interior_energy h.power h.length h.suffix h.graph h.bound h.family h.small room space
   apply Compared.mean_le
-  apply Compared.congr ⟨_,_,ha.add hu,hs.add ht,sa.add su,ss.add st,eq⟩
+  apply Compared.congr ⟨_, _, ha.add hu, hs.add ht, sa.add su, ss.add st, eq⟩
   · intro y hy
-    rw [sh.pull_eq h.power h.length h.graph hy,sh.pull_eq h.power h.length
+    rw [sh.pull_eq h.power h.length h.graph hy, sh.pull_eq h.power h.length
       (sibling_graph h.power h.graph) hy, mul_add (W * D) (plusNorm _ _)]
     rfl
   · intro y hy
-    rw [sh.pull_eq h.power h.length h.graph hy,sh.pull_eq h.power h.length
+    rw [sh.pull_eq h.power h.length h.graph hy, sh.pull_eq h.power h.length
       (sibling_graph h.power h.graph) hy, mul_add (W * D) (minusNorm _ _)]
     rfl
 
@@ -1853,7 +1853,7 @@ noncomputable def gapFee (l b B D : V) :=
 lemma diag_positive {m : V} (hk : Brief m) (dp : Graph₂ P)
     (dq : Graph₂ Q) (y : V) :
     vectorSum m (minusSquare P Q) y ≤ vectorSum m (plusSquare P Q) y := by
-  obtain ⟨p,q⟩ := square_graphs dp dq
+  obtain ⟨p, q⟩ := square_graphs dp dq
   apply hk.compare (matrix_row (matrix_flip q) y) (matrix_row (matrix_flip p) y)
   intro i _
   unfold plusSquare minusSquare
@@ -1891,11 +1891,11 @@ lemma MotionFrame.full_diagonal (h : MotionFrame l N R D W b B c f P) (sh : Shif
   apply (h.diagonal sh room space).weaken
   intro y _
   have g := sibling_graph h.power h.graph
-  obtain ⟨p,q⟩ := square_graphs h.graph g
+  obtain ⟨p, q⟩ := square_graphs h.graph g
   have two := (interior_size h.power h.length).1
   have small : Brief (4 : V) := by rw [show (4 : V) = 2 * 2 by grind]; exact two.mul two
   have pos := diag_positive small h.graph g y
-  rw [split_reveals h.power h.length p,split_reveals h.power h.length q]
+  rw [split_reveals h.power h.length p, split_reveals h.power h.length q]
   apply le_of_balance (add_le_add pos pos)
   grind only
 
@@ -1920,12 +1920,12 @@ end
 
 section GapResidual
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y z a c E : V} {s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {w t u v : V} {p q h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {B : V}
 
 noncomputable def residual (B E : V) := E * (4 * B + 10 * E)
 
@@ -1973,10 +1973,11 @@ lemma MeanLessEq.allowance {p' q' : V → V} (d : MeanLessEq n N w a p q) (e : V
     (close : ∀ y < N, p' y + q y ≤ q' y + p y + e) :
     MeanLessEq n N w (a + w * e) p' q' := by
   have t : MeanLessEq n N w (w * e) (fun _ ↦ e) (fun _ ↦ 0) := by
-    refine ⟨_,w * e,_,_,_,_,constant_tree n N (w * e),constant_tree n N 0,?_,?_,?_⟩ <;> simp
+    refine ⟨_, w * e, _, _, _, _, constant_tree n N (w * e), constant_tree n N 0,
+      ?_, ?_, ?_⟩ <;> simp
   apply (d.add t).weaken
   intro y hy
-  rw [add_zero,← add_assoc]
+  rw [add_zero, ← add_assoc]
   exact close y hy
 
 end GapResidual
@@ -1985,12 +1986,12 @@ section
 
 variable {R : V}
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n N y b c D W E : V} {s : V → V → V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {t v : V} {h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {l B : V} {P T : V → V → V}
 
 lemma MotionFrame.gap (h : MotionFrame l N R D W b B c f P) (sh : ShiftFamily l N T)
     (room : (b * b + b * b) * (shiftLength l * shiftLength l) ≤ R)
@@ -2030,7 +2031,7 @@ omit [Oracle V] in
 lemma motion_size (hl : 2 ≤ l) :
     2 ≤ 2 * l ∧ l - 2 ≤ 2 * l ∧ shiftLength l ≤ 2 * (2 * l) := by
   have t : l ≤ 2 * l := by rw [two_mul]; exact le_self_add
-  exact ⟨hl.trans t,(sub_le_self l 2).trans t,
+  exact ⟨hl.trans t, (sub_le_self l 2).trans t,
     Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_left (sub_le_self l 2))⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -2044,8 +2045,8 @@ lemma pay_space (hl : 2 ≤ l) (space : payBound (2 * l * b) * (2 * l + 1) ≤ R
   have short : (l - 2) * (b * b + b * b) ≤ payBound (2 * l * b) := by
     rw [mul_comm (l - 2)]
     exact (Arithmetic.mul_le_mul_left le).trans v
-  refine ⟨?_,(Arithmetic.mul_le_mul_right short).trans space⟩
-  rw [mul_add,mul_one] at space
+  refine ⟨?_, (Arithmetic.mul_le_mul_right short).trans space⟩
+  rw [mul_add, mul_one] at space
   exact le_add_self.trans space
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -2063,11 +2064,11 @@ lemma MeanTree.motion_frame (tree : MeanTree (2 * l) N E f P) (suf : SuffixOnly 
   have room := (test_room (b := b) h).trans (pay_space hl space).1
   have := tree.graph.bound
   have := tree.graph.graph
-  exact ⟨⟨hn,fam,lq,room,tree.graph,suf,fun i hi ↦ cap i hi.le⟩,hl,by definability,
+  exact ⟨⟨hn, fam, lq, room, tree.graph, suf, fun i hi ↦ cap i hi.le⟩, hl, by definability,
     fun y hy ↦ times_le t (cap _ (Arithmetic.zero_le _) y hy),
     times_le t (cap _ le_rfl _ hn.range_pos),
     le_mul_of_one_le_left (Arithmetic.zero_le _) (one_lt_two.le.trans t),
-    Arithmetic.mul_le_mul_right (motion_size hl).2.1,payBound_short l₂ (ln.mul small),space⟩
+    Arithmetic.mul_le_mul_right (motion_size hl).2.1, payBound_short l₂ (ln.mul small), space⟩
 
 noncomputable def spectralError (l b D W E : V) :=
   gapFee l b (2 * l * b) D + W * D * residual (2 * l * b) (2 * l * (2 * E))
@@ -2076,19 +2077,18 @@ end
 
 section WideSupply
 
-variable {n N R D W X K a b : V}
+variable {n N R D W X K a : V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma TestSupply.restrict (h : TestSupply n N K D W) (le : R ≤ K) :
     TestSupply n N R D W := by
   intro P dp
-  obtain ⟨u,h⟩ := h P dp
-  use u
-  exact ⟨h.1,fun t ht ↦ h.2 t (ht.trans_le le)⟩
+  obtain ⟨u, h⟩ := h P dp
+  exact ⟨u, h.1, fun t ht ↦ h.2 t (ht.trans_le le)⟩
 
 lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
     ∃ D W, 0 < D ∧ 0 < W ∧ Brief D ∧ Brief W ∧ a ≤ W ∧ TestSupply n N R D W := by
-  obtain ⟨X,d,_,le⟩ := short
+  obtain ⟨X, d, _, le⟩ := short
   let L : V := ((2 ^ curveThreshold 2 d : ℕ) : V)
   let Y := X + N + 2 * R + L + 2
   have two : (2 : V) ≤ Y := le_add_self
@@ -2100,18 +2100,17 @@ lemma arbitrary_supply (hn : Exponential n N) (short : Brief a) (R : V) :
   have large := (standard_power (V := V) (curveThreshold 2 d)).log_eq_of_exp.ge.trans
     (log_monotone lx)
   have width : n + log Y ≤ ((2 : ℕ) : V) * log Y := by
-    rw [Nat.cast_ofNat,two_mul]
+    rw [Nat.cast_ofNat, two_mul]
     exact add_le_add_left (hn.log_eq_of_exp.ge.trans (log_monotone nx)) _
-  obtain ⟨M,K,D,hm,hk,_,dp,bd,s⟩ := uniform_counting 2 d (by decide) large width
+  obtain ⟨M, K, D, hm, hk, _, dp, bd, s⟩ := uniform_counting 2 d (by decide) large width
   have eq := hm.uniq hn
   subst M
-  obtain ⟨k,_,h,e⟩ := log_pos (zero_lt_two.trans_le two)
+  obtain ⟨k, _, h, e⟩ := log_pos (zero_lt_two.trans_le two)
   have ek := h.uniq hk
   subst k
   have rk : R ≤ K := le_of_not_gt fun t ↦
     (rx.trans_lt e).not_ge (Arithmetic.mul_le_mul_left t.le)
-  use D, (log Y) ^ d
-  exact ⟨dp,pow_pos pos _,brief_of_bound bd,
+  exact ⟨D, (log Y) ^ d, dp, pow_pos pos _, brief_of_bound bd,
     brief_of_bound (X := Y) (d := d) le_rfl,
     le.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xx) _),
     TestSupply.restrict s rk⟩
@@ -2120,12 +2119,12 @@ end WideSupply
 
 section SpectralRate
 
-variable {n N j k K y z a b c D W E F X : V} {A : V → Prop} {r s : V → V → V}
+variable {n a b D W E : V}
   {f g : V → V}
 
-variable {w t u v : V} {p q h k : V → V}
+variable {t : V} {p q h : V → V}
 
-variable {l B : V} {P Q T : V → V → V}
+variable {l : V}
 
 variable {R : V}
 
@@ -2159,7 +2158,7 @@ lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
       have n2 : 1 ≤ n ^ 2 := by
         rw [sq]
         exact one.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) one)
-      rw [pow_four_eq_sq_sq,sq (n ^ 2)]
+      rw [pow_four_eq_sq_sq, sq (n ^ 2)]
       exact le_mul_of_one_le_right (Arithmetic.zero_le _) n2
     calc
       _ = 2 * n * (a * E) * (4 * (n * b) + 10 * (n * (2 * E))) := by unfold residual; grind only
@@ -2169,7 +2168,7 @@ lemma residual_bound (one : 1 ≤ n) (le : a * E ≤ b) :
             (Arithmetic.mul_le_mul_left (Arithmetic.mul_le_mul_left e))) _)
       _ = 48 * n ^ 2 * b ^ 2 := by grind only
       _ ≤ _ := Arithmetic.mul_le_mul_right (Arithmetic.mul_le_mul_left t)
-  · rw [e,zero_mul]
+  · rw [e, zero_mul]
     exact Arithmetic.zero_le _
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in

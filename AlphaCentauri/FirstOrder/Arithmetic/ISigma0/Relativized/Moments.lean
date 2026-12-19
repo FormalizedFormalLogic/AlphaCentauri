@@ -35,8 +35,7 @@ lemma CountRoom.enlarge (room : CountRoom X d) (le : X ≤ Y) : CountRoom Y d :=
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   obtain ⟨X, d, room, bound⟩ := h
-  use X
-  exact ⟨d, room, le.trans bound⟩
+  exact ⟨X, d, room, le.trans bound⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
@@ -47,8 +46,7 @@ lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   have lim : (cutoff d 1 : V) ≤ log Y :=
     (standard_power (V := V) (cutoff d 1)).log_eq_of_exp.ge.trans
       (log_monotone (show L ≤ Y from le_add_self))
-  use Y
-  exact ⟨d, ⟨one_lt_two.trans_le two, lim⟩,
+  exact ⟨Y, d, ⟨one_lt_two.trans_le two, lim⟩,
     h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xl) d)⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -154,8 +152,7 @@ lemma parameter_formula {F : V → V → V → Prop} [hF : 𝚺ᴿ₀.DefinableR
       ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t, i, v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
-    use θ.val.enumerateFVar
-    exact ⟨(Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
+    exact ⟨θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
       by funext t i v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
   have hs : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (fixArg φ) := by simp [fixArg, hφ]
   have hd := poly_bounded hs d 0
@@ -180,8 +177,7 @@ lemma parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
     rw [show ![v 0] = v by funext i; cases i using Fin.cases <;> simp]
   have := da.bound
   have := da.graph
-  use fun x ↦ X + A x + 1
-  refine ⟨by definability, fun x ↦ ⟨le_trans le_self_add le_self_add, ?_⟩⟩
+  refine ⟨fun x ↦ X + A x + 1, by definability, fun x ↦ ⟨le_trans le_self_add le_self_add, ?_⟩⟩
   intro i hi
   apply lt_succ_iff_le.mpr
   apply le_trans _ le_add_self
@@ -399,13 +395,11 @@ lemma restriction_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   · intro test u hu
     obtain ⟨t, ⟨ht, rfl⟩, _⟩ := F.solve_mul hc nc hu
     obtain ⟨x, hx, e, v⟩ := test t ht
-    use x
-    exact ⟨hx, (F.rescale_on_curve hp ht hc scale y x).mp e,
+    exact ⟨x, hx, (F.rescale_on_curve hp ht hc scale y x).mp e,
       (F.substitute_evaluation hp hK hc ht h sub _).mp v⟩
   · intro test t ht
     obtain ⟨x, hx, e, v⟩ := test _ (F.closed.mul_lt _ hc _ ht)
-    use x
-    exact ⟨hx, (F.rescale_on_curve hp ht hc scale y x).mpr e,
+    exact ⟨x, hx, (F.rescale_on_curve hp ht hc scale y x).mpr e,
       (F.substitute_evaluation hp hK hc ht h sub _).mpr v⟩
 
 lemma rival_change (hp : Exponential w p) (hK : Exponential (w * n) K)
@@ -419,13 +413,11 @@ lemma rival_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   constructor
   · rintro ⟨a, ha, good, bad⟩
     obtain ⟨b, ⟨hb, sub⟩, _⟩ := perm.forward a ha
-    use b
-    exact ⟨hb, (F.restriction_change hp hK hc nc h sub scale f y).mpr good,
+    exact ⟨b, hb, (F.restriction_change hp hK hc nc h sub scale f y).mpr good,
       (F.competitor_change hp hK room short hc nc h ha hb sub scale G H y D).mpr bad⟩
   · rintro ⟨b, hb, good, bad⟩
     obtain ⟨a, ⟨ha, sub⟩, _⟩ := perm.backward b hb
-    use a
-    exact ⟨ha, (F.restriction_change hp hK hc nc h sub scale f y).mp good,
+    exact ⟨a, ha, (F.restriction_change hp hK hc nc h sub scale f y).mp good,
       (F.competitor_change hp hK room short hc nc h ha hb sub scale G H y D).mp bad⟩
 
 end WordField
@@ -739,8 +731,7 @@ def LocalBounds (X : V) (C d : ℕ) : Prop :=
 lemma LocalBounds.curves (h : LocalBounds X C d) : CurveInputs X C d := by
   intro s w p K S F
   obtain ⟨miss, lists⟩ := h s w p K S F
-  use gridLocation s p 32
-  exact ⟨inferInstance, inferInstance, S.interpolation F,
+  exact ⟨gridLocation s p 32, inferInstance, inferInstance, S.interpolation F,
       S.rate F miss lists _⟩
 
 lemma exists_estimates_of_localBounds (C d : ℕ) (hc : 1 ≤ C)
@@ -768,8 +759,7 @@ lemma Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
   have db : Graph₁ (fun j ↦ u (m * j)) := by definability
   symm
   apply Sums.total_eq
-  use fun j ↦ u (m * j)
-  refine ⟨⟨db.bound, db.graph, by simp [h.zero], ?_⟩, e⟩
+  refine ⟨fun j ↦ u (m * j), ⟨db.bound, db.graph, by simp [h.zero], ?_⟩, e⟩
   intro j hj
   have top : m * (j + 1) ≤ m * n := Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr hj)
   rw [mul_add, mul_one] at top
@@ -1673,7 +1663,7 @@ lemma same_sign (hp : Exponential w p) (hK : Exponential (w * n) K)
   rw [F.minus_iff hp hK hi hu eu, F.minus_iff hp hK hi hv ev]
   constructor
   · intro e
-    use u, hu, v, hv, eu, ev
+    refine ⟨u, hu, v, hv, eu, ev, ?_⟩
     rcases F.char_binary u (i % p) with z | z <;> rcases F.char_binary v (i % p) with t | t <;>
       simp [z, t] at e ⊢
   · rintro ⟨x, hx, y, hy, ex, ey, e⟩

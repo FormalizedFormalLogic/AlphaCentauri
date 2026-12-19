@@ -66,8 +66,8 @@ lemma Estimates.canonical (h : Estimates A n N D W r) (hn : Exponential n N) :
   have := (clear_defined hn).bound
   have := (clear_defined hn).graph
   have d : Graph₂ (fun j y ↦ r j (clearLow hn j y)) := by definability
-  use fun j y ↦ r j (clearLow hn j y)
-  refine ⟨⟨d.bound, d.graph, fun j hj _ _ ↦ h.range j hj _ (clear_spec hn _ _).1, ?_, ?_⟩, ?_⟩
+  refine ⟨fun j y ↦ r j (clearLow hn j y),
+    ⟨d.bound, d.graph, fun j hj _ _ ↦ h.range j hj _ (clear_spec hn _ _).1, ?_, ?_⟩, ?_⟩
   · intro y hy
     have e : clearLow hn 0 y = y := (clear_exists hn 0 y).unique (clear_spec hn _ _)
       ⟨hy, fun i _ ↦ by simp⟩
@@ -557,8 +557,7 @@ lemma FamilyTree.chain {P : V → V → Prop} {u : V → V → V → V}
   apply pair_chain hn (v := fun t y ↦ W * D * truthBit (P t y)) du
   · intro t ht
     obtain ⟨s, e⟩ := h.2 t (ht.trans_lt hk)
-    use s.mean_tree
-    exact fun j hj _ hy _ hz eq ↦ congrArg (W * ·) (e j hj _ hy _ hz eq)
+    exact ⟨s.mean_tree, fun j hj _ hy _ hz eq ↦ congrArg (W * ·) (e j hj _ hy _ hz eq)⟩
   · intro i hi
     obtain ⟨a, e⟩ := step i hi
     use a
@@ -589,8 +588,7 @@ lemma prefix_map (hn : Exponential n N) (dM : 𝚺ᴿ₀.DefinableRel M) :
   have dg : 𝚺ᴿ₀.DefinableRel₃ (fun z j y ↦ ChangePrefix n N M j y z) := by
     unfold ChangePrefix
     definability
-  use T
-  exact ⟨⟨⟨&N, fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
+  exact ⟨T, ⟨⟨&N, fun v ↦ ((spec (v 0) (v 1) _).mp rfl).1.le⟩,
     dg.of_iff (fun v ↦ spec (v 1) (v 2) (v 0))⟩, fun j y ↦ (spec j y _).mp rfl⟩
 
 lemma ChangePrefix.start (hn : Exponential n N) (h : ChangePrefix n N M 0 y z)
@@ -644,8 +642,7 @@ lemma controlled_mean (hn : Exponential n N) (stable : StableControls n N M)
   apply pair_chain hn (v := fun t y ↦ f (T t y)) du trees
   intro j hj
   obtain ⟨a, _, U, action, e⟩ := change_step hn stable run hj
-  use a
-  exact action.equal (fun y hy ↦ congrArg f (e y hy)) hn
+  exact ⟨a, action.equal (fun y hy ↦ congrArg f (e y hy)) hn⟩
 
 def BlockControl (n N : V) (B : V → Prop) (M : V → V → Prop) : Prop :=
   (∀ i < n, ∀ y < N, M i y → B i) ∧
@@ -659,8 +656,7 @@ lemma BlockControl.stable (h : BlockControl n N B M) : StableControls n N M := b
   intro j hj y hy z hz e
   by_cases b : B j
   · have c := h.2 y hy z hz (fun i hi nb ↦ e i hi (by rintro rfl; exact nb b))
-    use c j hj
-    exact fun _ i hi ↦ c i (hi.trans_lt hj)
+    exact ⟨c j hj, fun _ i hi ↦ c i (hi.trans_lt hj)⟩
   · exact ⟨iff_of_false (mt (h.1 j hj y hy) b) (mt (h.1 j hj z hz) b),
       fun u ↦ (b (h.1 j hj y hy u)).elim⟩
 
@@ -1010,11 +1006,9 @@ lemma shift_block (hb : b < 2) (hc : c < 2) (ne : b ≠ c) (l d N : V) :
     exact axis_ne hc hb ht hi ne.symm e
   constructor
   · rintro ⟨i, hi, e, lt, on⟩
-    use i
-    exact ⟨hi, e, lt, (unchanged lt).symm.trans on⟩
+    exact ⟨i, hi, e, lt, (unchanged lt).symm.trans on⟩
   · rintro ⟨i, hi, e, lt, on⟩
-    use i
-    exact ⟨hi, e, lt, (unchanged lt).trans on⟩
+    exact ⟨i, hi, e, lt, (unchanged lt).trans on⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma shift_control_iff (hb : b < 2) (hi : i < l) (c d y : V) :
@@ -1040,11 +1034,9 @@ lemma shift_preserves_bit (act : BlockShear (2 * l) N (ShiftControl l b c d) T)
   have ctrl : ShiftControl l b c d i y ↔ ShiftControl l b c d i z := by
     constructor
     · rintro ⟨k, hk, e, lt, on⟩
-      use k
-      exact ⟨hk, e, lt, (flip.1 _ (axis_lt hc lt) (clear _ hk e lt)).symm.trans on⟩
+      exact ⟨k, hk, e, lt, (flip.1 _ (axis_lt hc lt) (clear _ hk e lt)).symm.trans on⟩
     · rintro ⟨k, hk, e, lt, on⟩
-      use k
-      exact ⟨hk, e, lt, (flip.1 _ (axis_lt hc lt) (clear _ hk e lt)).trans on⟩
+      exact ⟨k, hk, e, lt, (flip.1 _ (axis_lt hc lt) (clear _ hk e lt)).trans on⟩
   apply same_digit_by_one
   rw [(act y hy).2 i hi, (act z hz).2 i hi, ctrl, flip.1 i hi other]
 

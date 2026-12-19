@@ -18,8 +18,7 @@ This file is the only instruction file here; no `CLAUDE.md` is checked in. Claud
 `AGENTS.md` through its built-in `agents-md` plugin, whose default mode steps in only for a project
 with no instruction file of its own — a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
 anywhere from the filesystem root down to the working directory makes it stand down and leaves this
-file unread. Per-clone notes therefore belong in `.claude/AGENTS.md`, which is git-ignored and read
-beside this file.
+file unread; never create one of them.
 
 ## GitHub is the only workbench
 
@@ -129,6 +128,5 @@ in English.
 
 ## Sources
 
-The reference texts are kept locally as `.claude/references/HP98.pdf` and
-`.claude/references/Lin97.pdf`. They are copyrighted and git-ignored: read them, cite them,
-never commit them or paste long passages from them.
+The reference texts are copyrighted and kept out of git: read them, cite them by their key in
+`references.yml`, never commit them or paste long passages from them.

@@ -1757,7 +1757,7 @@ lemma Derivable.cut_bitRemove {a t u : V} (ha : neg L a ∈ t) (ht : Derivable T
 /-- If every formula of a derivable sequent other than `φ` is the negation of a formula derivable
 together with side formulas satisfying `P`, then `φ` is derivable together with side formulas
 satisfying `P`. -/
-lemma Derivable.exists_of_forall_neg {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (m + 1)] {P : V → Prop}
+lemma Derivable.exists_of_forall_neg {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] {P : V → Prop}
     (hP : 𝚺ᴬ_[m + 1]-Predicate P) (hs : Derivable T s)
     (H : ∀ x ∈ s, x = φ ∨ ∃ a, x = neg L a ∧ ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = a ∨ P y) :
     ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = φ ∨ P y := by

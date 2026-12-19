@@ -49,8 +49,7 @@ lemma models_fefermanProvable_iff {φ : V} : V ⊧/![φ] (fefermanProvable σ) �
   simp [fefermanProvable, FefermanProvable]
 
 @[simp]
-lemma models_fefermanCon_iff :
-    V↓[ℒₒᵣ] ⊧ 𝗖𝗼𝗻[σ] ↔ ¬𝗣𝗿[σ] (⌜(⊥ : ArithmeticSentence)⌝ : V) := by
+lemma models_fefermanCon_iff : V↓[ℒₒᵣ] ⊧ 𝗖𝗼𝗻[σ] ↔ ¬𝗣𝗿[σ] (⌜(⊥ : ArithmeticSentence)⌝ : V) := by
   simp [fefermanCon, models_iff]
 
 lemma hierarchy_fefermanProvable {m : ℕ} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ) :
@@ -78,8 +77,7 @@ lemma definable {m : ℕ} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ) :
     𝚺ᴬ_[m + 1]-Predicate (𝗣𝗿[σ] : V → Prop) :=
   (definable_of_hierarchy (hierarchy_fefermanProvable hσ)).of_iff (by simp)
 
-lemma mono (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ → V ⊧/![a] σ') :
-    𝗣𝗿[σ] φ → 𝗣𝗿[σ'] φ := by
+lemma mono (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ → V ⊧/![a] σ') : 𝗣𝗿[σ] φ → 𝗣𝗿[σ'] φ := by
   rintro ⟨s, hs, H⟩
   use s, hs
   intro x hx
@@ -95,7 +93,7 @@ lemma of_axiom (hφ : (ℒₒᵣ).IsSentence φ) (h : V ⊧/![φ] σ) : 𝗣𝗿
   exact ⟨φ, hφ, h, hx⟩
 
 /-- In `𝗜𝚺 (m + 1)`, sentences provable from a `𝚺ᴬ_[m + 1]` axiom set are redundant as axioms. -/
-lemma of_forall_provable_of_hierarchy {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (m + 1)]
+lemma of_forall_provable_of_hierarchy {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)]
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ)
     (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ' → 𝗣𝗿[σ] a) :
     𝗣𝗿[σ'] φ → 𝗣𝗿[σ] φ := by
@@ -109,8 +107,7 @@ lemma of_forall_provable_of_hierarchy {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (
   rintro ⟨a, ha, hσ', hxa⟩
   exact ⟨a, hxa, h a ha hσ'⟩
 
-lemma of_forall_provable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-    (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ' → 𝗣𝗿[σ] a) :
+lemma of_forall_provable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ' → 𝗣𝗿[σ] a) :
     𝗣𝗿[σ'] φ → 𝗣𝗿[σ] φ := by
   obtain ⟨m, hm⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] σ
   exact of_forall_provable_of_hierarchy ((hm 𝚺).mono m.le_succ) h
@@ -220,8 +217,8 @@ theorem provable_fefermanProvabilityPred_iff_standardProvability (T : Arithmetic
     simpa [models_iff, standardProvability_def] using
       FefermanProvable.iff_provable (Theory.Δ₁.Sentential.forall_isSentence (V := V) T) (by simp)
 
-lemma provable_fefermanCon_iff_consistent (T : ArithmeticTheory) [T.Δ₁]
-    [Theory.Δ₁.Sentential T] : 𝗜𝚺₁ ⊢ 𝗖𝗼𝗻[T.Δ₁ch.val] 🡘 T.consistent.val := by
+lemma provable_fefermanCon_iff_consistent (T : ArithmeticTheory) [T.Δ₁] [Theory.Δ₁.Sentential T] :
+    𝗜𝚺₁ ⊢ 𝗖𝗼𝗻[T.Δ₁ch.val] 🡘 T.consistent.val := by
   have h := provable_fefermanProvabilityPred_iff_standardProvability T ⊥
   change 𝗜𝚺₁ ⊢ ∼_ 🡘 ∼_
   cl_prover [h]

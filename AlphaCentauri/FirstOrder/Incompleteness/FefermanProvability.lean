@@ -18,102 +18,6 @@ open FFL.Entailment
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-section Derivable
-
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁] {φ s : V}
-
-lemma Derivable.of_empty (h : Derivable (∅ : Theory L) s) : Derivable T s := by
-  apply h.of_ss
-  intro p hp
-  replace hp : V ⊧/![p] (⊥ : 𝚫ᴬ₁.Semisentence 1).val := hp
-  simp at hp
-
-/-- If every formula of a derivable sequent other than `φ` is the negation of a formula derivable
-together with side formulas satisfying `P`, then `φ` is derivable together with side formulas
-satisfying `P`. -/
-lemma Derivable.exists_of_forall_neg {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (m + 1)] {P : V → Prop}
-    (hP : 𝚺ᴬ_[m + 1]-Predicate P) (hs : Derivable T s)
-    (H : ∀ x ∈ s, x = φ ∨ ∃ a, x = neg L a ∧ ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = a ∨ P y) :
-    ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = φ ∨ P y := by
-  have hD : 𝚺ᴬ_[m + 1]-Predicate (Derivable T : V → Prop) := by
-    apply Bounding.HierarchySymbol.Definable.exs
-    exact DerivationOf.definable' (Γ := 𝚺) (m := m)
-  have hQ {D : V → Prop} (hD : 𝚺ᴬ_[m + 1]-Predicate D) : 𝚺ᴬ_[m + 1]-Predicate fun k : V ↦
-      ∃ t : V, D t ∧ ∀ y ∈ t, y = φ ∨ (y ∈ s ∧ k ≤ y) ∨ P y := by
-    clear hs H
-    definability
-  have h₁ (k : V) : ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = φ ∨ (y ∈ s ∧ k ≤ y) ∨ P y := by
-    induction k using InductionOnHierarchy.succ_induction 𝚺 (m + 1)
-    case hP => exact hQ hD
-    case x_2 => infer_instance
-    case zero =>
-      use s, hs
-      intro y hy
-      simp [hy]
-    case succ k ih =>
-      obtain ⟨t, hd, ht⟩ := ih
-      by_cases hk : ∀ y ∈ t, y = φ ∨ (y ∈ s ∧ k + 1 ≤ y) ∨ P y
-      · exact ⟨t, hd, hk⟩
-      have h₂ : k ∈ t ∧ k ∈ s ∧ k ≠ φ := by
-        push Not at hk
-        obtain ⟨y, hyt, hyφ, hys, hyP⟩ := hk
-        obtain ⟨hy, hky⟩ := ((ht y hyt).resolve_left hyφ).resolve_right hyP
-        obtain rfl : k = y := le_antisymm hky (le_iff_lt_succ.mpr (hys hy))
-        exact ⟨hyt, hy, hyφ⟩
-      obtain ⟨a, rfl, u, hu, ha⟩ := (H k h₂.2.1).resolve_left h₂.2.2
-      have htf : IsFormulaSet L t := hd.isFormulaSet
-      have hfa : IsFormula L a := by simpa using htf _ h₂.1
-      have hf : IsFormulaSet L (bitRemove (neg L a) t ∪ bitRemove a u) := by
-        intro y hy
-        rcases mem_cup_iff.mp hy with hy | hy
-        · exact htf y (by simp_all)
-        · exact hu.isFormulaSet y (by simp_all)
-      have hd' : Derivable T (bitRemove (neg L a) t ∪ bitRemove a u) := by
-        apply Derivable.cut a
-        · apply hu.wk (by simp [hf, hfa])
-          intro y hy
-          by_cases hya : y = a <;> simp [hya, hy]
-        · apply Derivable.wk (by simp [hf, hfa]) _ hd
-          intro y hy
-          by_cases hya : y = neg L a <;> simp [hya, hy]
-      refine ⟨_, hd', ?_⟩
-      intro y hy
-      rcases mem_cup_iff.mp hy with hy | hy
-      · obtain ⟨hne, hy⟩ := mem_bitRemove_iff.mp hy
-        rcases ht y hy with h | ⟨hys, hky⟩ | h
-        · exact Or.inl h
-        · disj 2
-          exact ⟨hys, succ_le_iff_lt.mpr (lt_of_le_of_ne hky hne.symm)⟩
-        · disj 3
-          exact h
-      · obtain ⟨hne, hy⟩ := mem_bitRemove_iff.mp hy
-        disj 3
-        exact (ha y hy).resolve_left hne
-  obtain ⟨t, hd, ht⟩ := h₁ s
-  use t, hd
-  intro y hy
-  rcases ht y hy with h | ⟨hys, hsy⟩ | h
-  · exact Or.inl h
-  · exact absurd (lt_of_mem hys) hsy.not_gt
-  · exact Or.inr h
-
-/-- If every formula of a derivable sequent other than `φ` is the negation of a provable formula,
-then `φ` is provable. -/
-lemma Derivable.toProvable_of_forall_neg (hφ : IsFormula L φ) (hs : Derivable T s)
-    (H : ∀ x ∈ s, x = φ ∨ ∃ a, x = neg L a ∧ Provable T a) : Provable T φ := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (0 + 1) := inferInstanceAs (V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁)
-  obtain ⟨t, ht, h⟩ := hs.exists_of_forall_neg (m := 0) (P := fun _ ↦ False) (by definability) <| by
-    intro x hx
-    refine (H x hx).imp_right ?_
-    rintro ⟨a, ha, hp⟩
-    exact ⟨a, ha, _, hp.toDerivable, by simp⟩
-  apply Derivable.toProvable
-  apply ht.wk (by simp [hφ])
-  intro x hx
-  simpa using h x hx
-
-end Derivable
-
 /-- `φ` is derivable in pure logic from finitely many sentences satisfying `σ`. -/
 def FefermanProvable (σ : ArithmeticSemisentence 1) (φ : V) : Prop :=
   ∃ s : V, Derivable (∅ : ArithmeticTheory) s ∧
@@ -251,17 +155,8 @@ lemma of_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence 
   have h₁ (x : V) (hx : x ∈ t) : (ℒₒᵣ).IsSentence x := by
     obtain ⟨p, -, hp, rfl⟩ := (ht x).mp hx
     simpa using hT p hp
-  have h₂ : setShift ℒₒᵣ t = t := by
-    apply mem_ext
-    intro x
-    rw [mem_setShift_iff]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rwa [(h₁ y hy).shift_eq]
-    · intro hx
-      exact ⟨x, hx, (h₁ x hx).shift_eq.symm⟩
-  refine ⟨_, Derivation.derivable_union_of_replacement (fun x hx ↦ (h₁ x hx).isSemiformula) h₂ ?_ hd',
-    ?_⟩
+  refine ⟨_, Derivation.derivable_union_of_replacement (fun x hx ↦ (h₁ x hx).isSemiformula)
+    (setShift_eq_self fun x hx ↦ (h₁ x hx).shift_eq) ?_ hd', ?_⟩
   · intro p hp hpT
     use p, (ht _).mpr ⟨p, hp, hpT, rfl⟩
     exact Derivable.em (by simp [(hT p hpT).isSemiformula]) p (by simp) (by simp)
@@ -272,9 +167,12 @@ lemma of_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence 
       exact Or.inr ⟨p, hT p hp, hp, rfl⟩
 
 lemma iff_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (hφ : IsFormula ℒₒᵣ φ) :
-    𝗣𝗿[T.Δ₁ch.val] φ ↔ Provable T φ :=
-  ⟨provable hφ fun _ ha hT ↦ (Derivable.by_axm (by simp [ha.isSemiformula]) _ (by simp) hT).toProvable,
-    of_provable hT⟩
+    𝗣𝗿[T.Δ₁ch.val] φ ↔ Provable T φ := by
+  constructor
+  · apply provable hφ
+    intro a ha haT
+    exact (Derivable.by_axm (by simp [ha.isSemiformula]) a (by simp) haT).toProvable
+  · exact of_provable hT
 
 end Theory
 

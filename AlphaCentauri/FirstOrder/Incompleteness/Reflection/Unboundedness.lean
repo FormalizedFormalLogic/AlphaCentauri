@@ -20,7 +20,7 @@ open FFL.Entailment Bootstrapping
 variable (T : ArithmeticTheory) [T.Δ₁] (m : ℕ)
 
 private noncomputable def sigmaTrueWitness : ℬ[<, ℒₒᵣ].Prenex 𝚷 m Empty 2 :=
-  (partialTrue 𝚺 (m + 1)).sigma_prop.prenex.sigmaInv
+  (partialTrue 𝚺 m).sigma_prop.prenex.sigmaInv
 
 private noncomputable def boundedReflectionBody : 𝚷ᴬ_[m + 1].Semisentence 2 := .mkPi
   “y v. ∃ x < y, (∀ w, !(negGraph ℒₒᵣ) w v → !(proof T).pi.val x w) ∧
@@ -66,12 +66,12 @@ variable [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(m + 1)]
 private lemma exists_sigmaTrueWitness_iff (z : V) :
     (∃ w, V ⊧/![w, z] (sigmaTrueWitness m).val) ↔ PartialTrue 𝚺 (m + 1) z := by
   have h := models_of_provable (M := V) inferInstance
-    ((partialTrue 𝚺 (m + 1)).sigma_prop.provable_prenex (𝗕𝚺 (m + 1)))
+    ((partialTrue 𝚺 m).sigma_prop.provable_prenex (𝗕𝚺 (m + 1)))
   simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
     LogicalConnective.Prop.iff_eq] at h
   have h' := h ![z]
   rw [Bounding.Prenex.models_sigmaInv] at h'
-  simpa [sigmaTrueWitness, (PartialTrue.sigma_defined (V := V) (m + 1)).df,
+  simpa [sigmaTrueWitness, (PartialTrue.sigma_defined (V := V) m).df,
     -Bounding.Prenex.val_piInv, -Bounding.Prenex.val_sigmaInv] using h'.symm
 
 private lemma models_boundedReflectionSentence_iff :

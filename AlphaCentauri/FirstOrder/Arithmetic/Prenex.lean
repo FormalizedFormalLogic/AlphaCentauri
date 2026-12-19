@@ -266,7 +266,7 @@ lemma exists_strictSigma1_matrix {n : ℕ} {φ : ArithmeticSemisentence n}
         ((definable_of_hierarchy ((Hierarchy.zero_iff_bounded (Γ := 𝚺)).mpr ψ₀.bounded |>.accum 𝚺)
           (Empty.elim : Empty → V)).retractiont (#1 :> #0 :> fun i ↦ &(e i))).of_iff fun v ↦ by
             simp [Semiterm.val_comp_vecCons]
-      obtain ⟨w, hw⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚺) (s := 1) hR _
+      obtain ⟨w, hw⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚺) (n := 1) hR _
         fun x hx ↦ hψC V (x :> e) (he x hx)
       use w
       simpa [Function.comp_def, Semiterm.val_comp_vecCons] using hw
@@ -337,7 +337,7 @@ lemma exists_prenexHierarchy_provable_iff (σ : Γ'ᴬ_[m].Sentence)
     rcases hn with ⟨rfl, hn⟩ | hn;
     · exact φ.val_prenexHierarchy.exists_eval_iff_of_le hn;
     · exact φ.val_prenexHierarchy.exists_eval_iff_of_lt Γ hn;
-  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (s := m);
+  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (n := m);
   use ψ;
   apply complete;
   intro (V : Type) _ _;

@@ -90,7 +90,7 @@ theorem ElementaryArithmetic_union_BSigma1_strictlyWeakerThan_ISigma1 : 𝗘𝗔
   · apply WeakerThan.ofAxm!
     rintro φ (hφ | hφ)
     · exact (inferInstance : 𝗘𝗔 ⪯ 𝗜𝚺₁).pbl (by_axm hφ)
-    · exact (BSigma_weakerThan_ISigma (s := 0)).pbl (by_axm hφ)
+    · exact (BSigma_weakerThan_ISigma (n := 0)).pbl (by_axm hφ)
   · intro h
     have : (definableCut 0 M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁ :=
       Semantics.ModelsSet.union_iff.mpr

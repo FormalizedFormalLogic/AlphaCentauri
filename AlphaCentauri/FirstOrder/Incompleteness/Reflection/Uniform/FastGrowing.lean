@@ -68,7 +68,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
   have h₀ : 𝗜𝚺 (k + 1) ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ ψ) := by
     apply complete.{0}
     intro W _ _
-    have : W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (by omega)
+    have : W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (by omega)
     apply models_iff.mpr
     apply Semiformula.eval_allClosure.mpr
     intro e
@@ -77,7 +77,7 @@ theorem ISigma.uniformReflection_provable_fastGrowingTotal (hn : 1 ≤ n) :
       [W↓[ℒₒᵣ] ⊧* 𝗜𝚺(k + 1)] [W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : W), W ⊧/![x] θ) : 𝗜𝚺 (k + 1) ⊢ ∀¹* θ := by
     apply complete.{0}
     intro W _ _
-    have : W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (by omega)
+    have : W↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (by omega)
     apply models_iff.mpr
     apply Semiformula.eval_allClosure.mpr
     intro e

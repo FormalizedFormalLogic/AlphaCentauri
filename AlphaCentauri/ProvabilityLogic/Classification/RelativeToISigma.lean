@@ -27,8 +27,8 @@ variable {α : Type*} {m n : ℕ}
 `𝗜𝚺 n` is `ω`. -/
 lemma trace_provabilityLogic_ISigma_ISigma_eq_univ (hm : 1 ≤ m) (hmn : m < n) :
     ((𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α)).trace = .univ := by
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := ISigma_weakerThan_of_le (by omega)
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
   exact trace_provabilityLogic_eq_univ_of_provable_localReflectionOn_Sigma1
     (ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn)
 
@@ -36,8 +36,8 @@ lemma trace_provabilityLogic_ISigma_ISigma_eq_univ (hm : 1 ≤ m) (hmn : m < n) 
 to `𝗜𝚺 n`. -/
 lemma D_weakerThan_provabilityLogic_ISigma_ISigma (hm : 1 ≤ m) (hmn : m < n) :
     𝐃 ⪯ (𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α) := by
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := ISigma_weakerThan_of_le (by omega)
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
   exact D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1
     (ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn)
 
@@ -47,8 +47,8 @@ lemma D_weakerThan_provabilityLogic_ISigma_ISigma (hm : 1 ≤ m) (hmn : m < n) :
 theorem provabilityLogic_ISigma_ISigma_eq_D (hm : 1 ≤ m) (hmn : m < n) :
     (𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α) = 𝐃 := by
   set L := (𝗜𝚺 m).provabilityLogicRelativeTo (𝗜𝚺 n) (α := α);
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := ISigma_weakerThan_of_le (by omega)
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 m := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
   apply Logic.weakerThan_antisymm;
   · -- (ii) a provability logic strictly above `𝐃` would give a consistent extension of `𝗜𝚺 m` by
     -- a single sentence that proves its full local reflection schema, contradiction.

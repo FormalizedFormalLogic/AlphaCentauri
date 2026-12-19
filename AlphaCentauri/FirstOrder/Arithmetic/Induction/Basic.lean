@@ -63,8 +63,9 @@ lemma Peano.exists_provable_ISigma {σ : ArithmeticSentence} (h : 𝗣𝗔 ⊢ �
   use hfin.toFinset.sup S
   have hsub : U ⊆ 𝗜𝚺⁺ (hfin.toFinset.sup S) := by
     intro τ hτ
-    exact IBroadSigma_subset_mono (Finset.le_sup (hfin.mem_toFinset.mpr hτ)) (hS τ hτ)
-  exact (ISigma_equiv_IBroadSigma _).symm.le.pbl <| (Entailment.WeakerThan.ofSubset hsub).pbl hσ
+    exact InductionOnHierarchy_subset_mono (Finset.le_sup (hfin.mem_toFinset.mpr hτ)) (hS τ hτ)
+  exact (InductionOnPrenexHierarchy_equiv_InductionOnHierarchy 𝚺 _).symm.le.pbl <|
+    (Entailment.WeakerThan.ofSubset hsub).pbl hσ
 
 /-! ## Least witnesses of total `𝚫ᴬ₁` relations -/
 

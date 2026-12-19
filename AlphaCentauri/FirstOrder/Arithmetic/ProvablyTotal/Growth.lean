@@ -68,7 +68,7 @@ axiom provablyTotalFunctions_ISigma_union_IParameterFree_Pi (n : ℕ) (hn : 1 �
 lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n : ℕ) (hn : 1 ≤ n) :
     ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k ⊆ (𝗜𝚺 n).provablyTotalFunctions k := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hle : 𝗜𝚺₁ ⪯ 𝗜𝚺 (m + 1) := ISigma_weakerThan_of_le hn
+  have hle : 𝗜𝚺₁ ⪯ 𝗜𝚺 (m + 1) := InductionOnPrenexHierarchy_weakerThan_of_le hn
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺 (m + 1) := BSigma_weakerThan_ISigma.trans hle
   intro f hf
   induction hf with
@@ -91,8 +91,9 @@ lemma extendedGrzegorczyk_subset_provablyTotalFunctions_ISigma (n : ℕ) (hn : 1
 theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn : 1 ≤ n) :
     (𝗜𝚺 n).provablyTotalFunctions k ⊆ ONote.extendedGrzegorczyk (ONote.omegaTower n 1) k := by
   intro f hf
-  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le hn)
-  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺 n := eq_weakerThan_of_BSigma (s := 1)
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n :=
+    BSigma_weakerThan_ISigma.trans (InductionOnPrenexHierarchy_weakerThan_of_le hn)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺 n := eq_weakerThan_of_BSigma (n := 1)
   obtain ⟨φ₀, hφ₀⟩ := hf
   obtain ⟨φ, hprov⟩ := exists_prenex_of_hierarchy (𝗜𝚺 n) φ₀.sigma_prop
   set θ : ArithmeticSemisentence (k + 1 + 1) := φ.sigmaInv.val
@@ -127,7 +128,7 @@ theorem provablyTotalFunctions_ISigma_subset_extendedGrzegorczyk (n : ℕ) (hn :
         (consequence_iff'.mp (Theory.Proof.sound hφ₀.provable_totality) V) v
     obtain ⟨w, hw⟩ := (heval V _).mp hy
     use y + w + 1
-    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := n)
+    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := n)
     have hyw : y ≤ y + w := le_add_of_nonneg_right zero_le
     have hy' : y < y + w + 1 := lt_of_le_of_lt hyw (lt_add_one _)
     have hw' : w < y + w + 1 := lt_of_le_of_lt (le_add_self (a := w) (b := y)) (lt_add_one _)
@@ -198,9 +199,9 @@ theorem provablyTotalFunctions_Peano :
     use s + 1
     rw [← provablyTotalFunctions_ISigma _ (by omega)]
     have : 𝗕𝚺₁ ⪯ 𝗜𝚺 (s + 1) :=
-      BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le (by omega))
+      BSigma_weakerThan_ISigma.trans (InductionOnPrenexHierarchy_weakerThan_of_le (by omega))
     exact ⟨_, .of_provable_totality hφ.defined
-      ((ISigma_weakerThan_of_le (by omega)).pbl hs)⟩
+      ((InductionOnPrenexHierarchy_weakerThan_of_le (by omega)).pbl hs)⟩
   · intro hf
     obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hf
     apply ArithmeticTheory.IsProvablyTotalFunction.mono (T := 𝗜𝚺 (n + 1)) inferInstance

@@ -225,7 +225,8 @@ variable (j) in
 theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
   have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺j := models_ISigma j
-  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := mod_ISigma_of_le (Nat.zero_le j)
+  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
+    models_InductionOnPrenexHierarchy_of_le (Nat.zero_le j)
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact this
@@ -256,15 +257,15 @@ noncomputable def definesElementDef : (j : ℕ) → 𝚺ᴬ_[j + 1].Semisentence
   | 0 => .mkSigma “c x. ∃ p, !pi₁Def x p ∧ (∃ e, !adjoinDef e p 0 ∧ !boundedSatisfied.sigma e c) ∧
       ∀ q < p, ∃ e, !adjoinDef e q 0 ∧ ¬!boundedSatisfied.pi e c”
   | j + 1 => .mkSigma “c x. ∃ p, !pi₁Def x p ∧
-      (∃ e, !adjoinDef e p 0 ∧ !(prenexSatisfied' 𝚷 j).val e c) ∧
-      ∀ q < p, ∃ e, !adjoinDef e q 0 ∧ ¬!(prenexSatisfied' 𝚷 j).val e c”
-      (by simp [(prenexSatisfied' 𝚷 j).pi_prop.accum])
+      (∃ e, !adjoinDef e p 0 ∧ !(prenexSatisfied 𝚷 j).val e c) ∧
+      ∀ q < p, ∃ e, !adjoinDef e q 0 ∧ ¬!(prenexSatisfied 𝚷 j).val e c”
+      (by simp [(prenexSatisfied 𝚷 j).pi_prop.accum])
 
 instance DefinesElement.defined : (j : ℕ) →
     𝚺ᴬ_[j + 1]-Relation (DefinesElement j : V → V → Prop) via definesElementDef j
   | 0 => .mk fun v ↦ by simp [definesElementDef, DefinesElement, eq_comm]
   | j + 1 => .mk fun v ↦ by
-    simp [definesElementDef, DefinesElement, (PrenexSatisfied.pi_defined' j).df,
+    simp [definesElementDef, DefinesElement, (PrenexSatisfied.pi_defined j).df,
       eq_comm]
 
 instance DefinesElement.definable (j : ℕ) : 𝚺ᴬ_[j + 1]-Relation (DefinesElement j : V → V → Prop) :=
@@ -304,7 +305,7 @@ lemma exists_definesElement [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] {x : V}
   have h₁ (y : V) : V ⊧/![y] φ.val ↔ ∃ w, V ⊧/![w, y] χ.val :=
     (hφ' V ![y] Empty.elim).trans <| φ'.models_sigmaInv ![y]
   obtain ⟨w, hw⟩ := (h₁ x).mp <| (hφx x).mpr rfl
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := mod_ISigma_of_le (Nat.le_succ j)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := models_InductionOnPrenexHierarchy_of_le (Nat.le_succ j)
   obtain ⟨p, hp, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚷 j
     (P := fun p ↦ V ⊧/![p] χ'.val)
     ((Bounding.definable_of_hierarchy χ'.val_hierarchy Empty.elim).of_iff fun v ↦ by
@@ -328,7 +329,7 @@ theorem exists_bound_sigmaDefinableElements [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1
   have : Fact (1 ≤ j + 1) := ⟨Nat.le_add_left 1 j⟩
   obtain ⟨u, -, hu⟩ := finset_comprehension (m := j + 1) (Γ := 𝚺)
     (P := fun c ↦ ∃ x, DefinesElement j c x) (by definability) (a : V)
-  obtain ⟨b, hb⟩ := IBroadSigma.collection (s := j) (R := fun c x ↦ c ∈ u → DefinesElement j c x)
+  obtain ⟨b, hb⟩ := IBroadSigma.collection (n := j) (R := fun c x ↦ c ∈ u → DefinesElement j c x)
     (by definability) (a : V) <| by
       intro c hc
       simpa [imp_iff_not_or, exists_or, hu c hc] using em' (∃ x, DefinesElement j c x)

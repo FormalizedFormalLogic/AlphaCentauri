@@ -114,7 +114,7 @@ lemma iteratedExponentialCut.models_BPi0 {e : M} (he : ∀ k y, IteratedExponent
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact this
-  apply models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚷) (s := 0) ?_)
+  apply models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚷) (n := 0) ?_)
     (CollectionScheme_subset (·.hierarchy))
   intro R hR a h
   obtain ⟨π, hπ⟩ := hR.definable

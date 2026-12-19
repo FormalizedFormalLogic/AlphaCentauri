@@ -2047,11 +2047,11 @@ lemma PrenexSatisfied.definable_of_isAtomLevel (hs : IsAtomLevel k Γ s) :
     exact this.of_deltaOne
   · rcases Γ with _ | _
     · have hs : s + 1 ≤ k := by rcases hs with hs | ⟨h, -⟩ <;> simp_all
-      exact (PrenexSatisfied.sigma_definable (s + 1)).of_lt (by simp; omega)
+      exact (PrenexSatisfied.sigma_definable s).of_lt (by simp; omega)
     · rcases hs with hs | ⟨-, hs⟩
-      · exact (PrenexSatisfied.pi_definable (s + 1)).of_lt (by simp; omega)
+      · exact (PrenexSatisfied.pi_definable s).of_lt (by simp; omega)
       · obtain rfl : s = k := by omega
-        exact PrenexSatisfied.pi_definable (s + 1)
+        exact PrenexSatisfied.pi_definable s
 
 lemma PrenexReading.definable (hs : IsAtomLevel k Γ s) :
     𝚷ᴬ_[k + 1]-Predicate (PrenexReading Γ s : V → Prop) := by

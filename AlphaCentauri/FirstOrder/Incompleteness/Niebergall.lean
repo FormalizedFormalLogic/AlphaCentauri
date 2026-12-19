@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
+public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
 
 /-!
@@ -15,10 +16,6 @@ namespace FFL.FirstOrder.Arithmetic.Niebergall
 
 open FFL.Entailment Bootstrapping
 
-/-- The true `𝚷₁`-sentences. -/
-def truePi1Sentences : Set ArithmeticSentence :=
-  {σ | ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ ∧ ℕ↓[ℒₒᵣ] ⊧ σ}
-
 /-- The representation of `paTruePi1`: `x` is an axiom of `𝗣𝗔` or a true `𝚷₁`-sentence.
 - [Nie05, §2.1] -/
 noncomputable def paTruePi1Representation : ArithmeticSemisentence 1 :=
@@ -26,17 +23,18 @@ noncomputable def paTruePi1Representation : ArithmeticSemisentence 1 :=
 
 /-- `𝗣𝗔` together with the true `𝚷₁`-sentences.
 - [Nie05, §2.1] -/
-def paTruePi1 : ArithmeticTheory := 𝗣𝗔 ∪ truePi1Sentences
+def paTruePi1 : ArithmeticTheory :=
+  𝗣𝗔 ∪ Bounding.PrenexHierarchy.trueSentencesOn ℬ[<, ℒₒᵣ] 𝚷 1 ℕ
 
 /-- `𝗣𝗔` together with the consistency of `paTruePi1`.
 - [Nie05, §2.1] -/
-noncomputable def paConTruePi1 : ArithmeticTheory := 𝗣𝗔 ∪ {𝗖𝗼𝗻[paTruePi1Representation]}
+noncomputable def paConTruePi1 : ArithmeticTheory := 𝗣𝗔 ∪ {fefermanCon paTruePi1Representation}
 
 /-- The representation of `paConTruePi1`: `x` is an axiom of `𝗣𝗔` or the sentence
-`𝗖𝗼𝗻[paTruePi1Representation]`.
+`fefermanCon paTruePi1Representation`.
 - [Nie05, §2.1] -/
 noncomputable def paConTruePi1Representation : ArithmeticSemisentence 1 :=
-  “x. !(𝗣𝗔 : ArithmeticTheory).Δ₁ch.val x ∨ x = !!⌜𝗖𝗼𝗻[paTruePi1Representation]⌝”
+  “x. !(𝗣𝗔 : ArithmeticTheory).Δ₁ch.val x ∨ x = !!⌜fefermanCon paTruePi1Representation⌝”
 
 /-- Niebergall arithmetic: the intersection of the theories `paTruePi1` and `paConTruePi1`.
 - [Nie05, §2.2, Example 1] -/
@@ -46,8 +44,8 @@ noncomputable def NiebergallArithmetic : ArithmeticTheory :=
 @[inherit_doc]
 notation "𝗡𝗶𝗲" => NiebergallArithmetic
 
-/-- The representation `𝗣𝗿[paTruePi1Representation] x ∧ 𝗣𝗿[paConTruePi1Representation] x` of
-`𝗡𝗶𝗲`.
+/-- The representation of `𝗡𝗶𝗲`: `x` is provable from both `paTruePi1Representation` and
+`paConTruePi1Representation`.
 - [Nie05, §2.2] -/
 noncomputable def niebergallRepresentation : ArithmeticSemisentence 1 :=
   fefermanProvable paTruePi1Representation ⋏ fefermanProvable paConTruePi1Representation
@@ -57,7 +55,8 @@ variable {σ : ArithmeticSentence}
 @[simp]
 lemma models_paTruePi1Representation_iff :
     ℕ ⊧/![⌜σ⌝] paTruePi1Representation ↔ σ ∈ paTruePi1 := by
-  have h : PartialTrue 𝚷 1 (⌜σ⌝ : ℕ) ↔ σ ∈ truePi1Sentences := by
+  have h : PartialTrue 𝚷 1 (⌜σ⌝ : ℕ) ↔
+      σ ∈ Bounding.PrenexHierarchy.trueSentencesOn ℬ[<, ℒₒᵣ] 𝚷 1 ℕ := by
     constructor
     · intro h
       have hσ : IsPrenexHierarchy 𝚷 1 (⌜σ⌝ : ℕ) := by
@@ -85,7 +84,7 @@ instance : 𝗣𝗔 ⪯ paTruePi1 := WeakerThan.ofSubset Set.subset_union_left
 instance : 𝗣𝗔 ⪯ paConTruePi1 := WeakerThan.ofSubset Set.subset_union_left
 
 instance models_paTruePi1 : ℕ↓[ℒₒᵣ] ⊧* paTruePi1 :=
-  Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, ⟨fun _ h ↦ h.2⟩⟩
+  Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, inferInstance⟩
 
 instance models_paConTruePi1 : ℕ↓[ℒₒᵣ] ⊧* paConTruePi1 := by
   have : Entailment.Consistent paTruePi1 := consistent_of_model _ ℕ
@@ -106,7 +105,7 @@ lemma paTruePi1_provable_of_hierarchy (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 
   cl_prover [h₁, h₂]
 
 /-- - [Nie05, §2.1] -/
-lemma paTruePi1_proves_con : paTruePi1 ⊢ 𝗖𝗼𝗻[paConTruePi1Representation] := by
+lemma paTruePi1_proves_con : paTruePi1 ⊢ fefermanCon paConTruePi1Representation := by
   apply paTruePi1_provable_of_hierarchy
   · apply hierarchy_fefermanCon (m := 0)
     have : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (𝗣𝗔 : ArithmeticTheory).Δ₁ch.val := 𝗣𝗔.Δ₁ch.sigma.sigma_prop
@@ -115,19 +114,19 @@ lemma paTruePi1_proves_con : paTruePi1 ⊢ 𝗖𝗼𝗻[paConTruePi1Representati
     simp [FefermanProvable.standard_iff]
 
 /-- - [Nie05, §2.1] -/
-lemma paConTruePi1_proves_con : paConTruePi1 ⊢ 𝗖𝗼𝗻[paTruePi1Representation] :=
+lemma paConTruePi1_proves_con : paConTruePi1 ⊢ fefermanCon paTruePi1Representation :=
   by_axm <| Or.inr rfl
 
 /-- Niebergall arithmetic proves its own consistency.
 - [Nie05, §2.2, Example 1] -/
-theorem niebergallArithmetic_proves_con : 𝗡𝗶𝗲 ⊢ 𝗖𝗼𝗻[niebergallRepresentation] := by
-  have h : 𝗣𝗔 ⊢ 𝗖𝗼𝗻[paTruePi1Representation] ⋎ 𝗖𝗼𝗻[paConTruePi1Representation] 🡘
-      𝗖𝗼𝗻[niebergallRepresentation] := provable_fefermanCon_and_iff _ _
-  have hS : paTruePi1 ⊢ 𝗖𝗼𝗻[niebergallRepresentation] := by
+theorem niebergallArithmetic_proves_con : 𝗡𝗶𝗲 ⊢ fefermanCon niebergallRepresentation := by
+  have h : 𝗣𝗔 ⊢ fefermanCon paTruePi1Representation ⋎ fefermanCon paConTruePi1Representation 🡘
+      fefermanCon niebergallRepresentation := provable_fefermanCon_and_iff _ _
+  have hS : paTruePi1 ⊢ fefermanCon niebergallRepresentation := by
     have h₁ : paTruePi1 ⊢ _ := WeakerThan.pbl h
     have h₂ := paTruePi1_proves_con
     cl_prover [h₁, h₂]
-  have hT : paConTruePi1 ⊢ 𝗖𝗼𝗻[niebergallRepresentation] := by
+  have hT : paConTruePi1 ⊢ fefermanCon niebergallRepresentation := by
     have h₁ : paConTruePi1 ⊢ _ := WeakerThan.pbl h
     have h₂ := paConTruePi1_proves_con
     cl_prover [h₁, h₂]

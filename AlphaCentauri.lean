@@ -197,6 +197,7 @@ public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Restriction
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import AlphaCentauri.FirstOrder.Syntax
+public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
 public import AlphaCentauri.FirstOrder.Tarski.Elementary

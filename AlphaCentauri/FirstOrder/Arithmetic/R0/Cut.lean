@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.IDelta.Shortening
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham
 /-!

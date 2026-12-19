@@ -13,7 +13,6 @@ A consistent extension of `𝗣𝗔` that proves its own consistency.
 
 namespace FFL.FirstOrder.Arithmetic.Niebergall
 
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL.Entailment Bootstrapping
 
 /-- The true `𝚷₁`-sentences. -/
@@ -45,7 +44,7 @@ noncomputable def NiebergallArithmetic : ArithmeticTheory :=
   Entailment.theory paTruePi1 ∩ Entailment.theory paConTruePi1
 
 @[inherit_doc]
-scoped notation "𝗡𝗶𝗲" => NiebergallArithmetic
+notation "𝗡𝗶𝗲" => NiebergallArithmetic
 
 /-- The representation `𝗣𝗿[paTruePi1Representation] x ∧ 𝗣𝗿[paConTruePi1Representation] x` of
 `𝗡𝗶𝗲`.

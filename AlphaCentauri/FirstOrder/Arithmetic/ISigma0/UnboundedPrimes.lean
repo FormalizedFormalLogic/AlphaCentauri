@@ -522,12 +522,11 @@ lemma transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x + i))
   obtain ⟨d, wrap⟩ := wrap_exists (s.right.right.left.step s.left).left li lk ne divi divk
   obtain ⟨N, lN, prior⟩ := prior_exists wrap.left p
   have t : PrimeStep d p v N := ⟨s.left, prior, s.right.right.left, wrap.right.right.left⟩
-  use (d - 1) * (2 * log a) + (2 * log (N * v) + h)
-  constructor
-  · exact stripe_lt (lt_of_lt_of_le ((lt_add_one _).trans_eq
-      (sub_add_self_of_le (pos_iff_one_le.mp wrap.left))) wrap.right.left)
-      (carried_bound t wrap.left wrap.right.left lh)
-  exact ⟨p, small, v, lv, M, lM, h, lh, k, lk, d, wrap.right.left, N, lN, s, e, first, wrap, t, rfl⟩
+  have lt := stripe_lt (lt_of_lt_of_le ((lt_add_one _).trans_eq
+    (sub_add_self_of_le (pos_iff_one_le.mp wrap.left))) wrap.right.left)
+    (carried_bound t wrap.left wrap.right.left lh)
+  exact ⟨_, lt, p, small, v, lv, M, lM, h, lh, k, lk, d, wrap.right.left, N, lN, s, e, first, wrap,
+    t, rfl⟩
 
 /-! ## Prime routing -/
 

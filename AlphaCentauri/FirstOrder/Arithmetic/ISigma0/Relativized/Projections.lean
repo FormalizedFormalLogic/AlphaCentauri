@@ -71,9 +71,7 @@ lemma PolySpace.eval_ext (poly : PolySpace p w K h) (F : WordField p) (short : B
   rw [mul_one] at eq
   exact small.not_ge (eq ▸ hv)
 
-end CoefficientColumns
 
-section ColumnState
 
 structure ColumnSpace (p w K h S : V) : Prop extends PolySpace p w K h where
   width : 0 < w
@@ -131,7 +129,7 @@ lemma agree (hx : x < K) (hy : y < K)
 
 end ColumnSpace
 
-end ColumnState
+end CoefficientColumns
 
 section ColumnSizes
 
@@ -424,9 +422,7 @@ lemma point_sum (ht : t < p) (hx : x < K) (hi : i < w) (ax : AtColumn F w K h x 
 
 end ColumnSpace
 
-end ColumnSum
 
-section ColumnShift
 
 
 
@@ -479,7 +475,7 @@ lemma point_wrap (ht : t < p) (hx : 2 * x < K) (ax : AtColumn F w K h x (w - 1) 
 
 end ColumnSpace
 
-end ColumnShift
+end ColumnSum
 
 section ColumnEquivalence
 
@@ -1502,9 +1498,7 @@ lemma first (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b) (z : V) (ha : 
 
 end WordPaths
 
-end PathFirst
 
-section LetterSum
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma brief_sixteen : Brief (16 : V) := by simpa using (standard_brief (V := V) 16)
@@ -1558,9 +1552,7 @@ lemma letter_sum (hn : Exponential (2 * l) N) (T : V → V → V) (y : V) (dg : 
   rw [u, eq, flips, shears] at endpt
   exact endpt.trans (by ac_rfl)
 
-end LetterSum
 
-section PathCount
 
 noncomputable def pathCount (W : V → V → V → V) (b : V) (f : V → V) (i y : V) :=
   total b (fun z ↦ f (W z i y))
@@ -1628,9 +1620,7 @@ lemma test (sh : ShiftFamily l N T) (hb : Exponential (4 * L) b) (lb : Brief b)
 
 end WordPaths
 
-end PathCount
 
-section PathPermutation
 
 lemma letter_involution (hn : Exponential (2 * l) N) (sh : ShiftFamily l N T) (a : V) (hy : y < N) :
     letter hn T a (letter hn T a y) = y := by
@@ -1694,7 +1684,7 @@ lemma WordPaths.permutation (paths : WordPaths hn L T W) (sh : ShiftFamily l N T
   · intro x _
     exact ⟨_, ⟨paths.range z i x, rfl⟩, fun y h ↦ h.right.symm⟩
 
-end PathPermutation
+end PathFirst
 
 end
 
@@ -1762,9 +1752,7 @@ lemma reduce_twice (hm : Exponential (2 * r) M) (hn : Exponential (2 * l) N) (le
   rw [digit_mod_field hm hi, digit_mod_field hn (hi.trans_le (Arithmetic.mul_le_mul_left le)),
     digit_mod_field hm hi]
 
-end ReduceLetter
 
-section ReverseSegment
 
 def ReverseSlots (s t z a : V) : Prop :=
   ∀ j < s, slot 4 16 z (s * t + j) = slot 4 16 a (s - (j + 1))
@@ -1820,9 +1808,7 @@ lemma WordPaths.reverse_segment (paths : WordPaths hn (s * J) T W) (part : WordP
         letter_involution hm small _ (mod_lt _ hm.range_pos)]
   simpa only [Arithmetic.sub_self, add_zero] using walk s le_rfl
 
-end ReverseSegment
 
-section AppendSegment
 
 def Earlier (s t z z' : V) : Prop :=
   ∀ i < s * t, slot 4 16 z i = slot 4 16 z' i
@@ -1875,7 +1861,7 @@ lemma WordPaths.earlier (paths : WordPaths hn (s * J) T W) (hx : x < N) (ht : t 
       rw [paths.step z _ top x hx, paths.step z' _ top x hx, eq i hi, ih hi.le]
   exact g _ le_rfl
 
-end AppendSegment
+end ReduceLetter
 
 end
 
@@ -2091,11 +2077,8 @@ lemma label_agree (F : WordField b) (W : V → V → V → V) (N u D x y : V)
   intro hi
   rw [eq i hi]
 
-end ProjectionAppend
 
-section ProjectionStep
 
-variable {α β : V}
 
 def OneBlock (F : WordField b) (Y : V → V → V → V) (M s a x y : V) : Prop :=
   y < M ∧ Y (F.walkWord (x / M) a) s y = x % M
@@ -2151,7 +2134,7 @@ lemma append_label (ht : t < J) (α : V) (ha : a < b * b)
 
 end Projector
 
-end ProjectionStep
+end ProjectionAppend
 
 section ProjectionTotal
 

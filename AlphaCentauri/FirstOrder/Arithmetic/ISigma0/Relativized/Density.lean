@@ -153,12 +153,12 @@ end CommonScale
 
 section SharedMixing
 
-def PairMix (n N K H q R : V) (Z : V → V → V → V) : Prop :=
+def PairMix (n N K H q t : V) (Z : V → V → V → V) : Prop :=
   ∀ i < q, ∀ j < q, i ≠ j → ∀ D W, 0 < W → n * K ≤ W →
     ∀ A C : V → Prop, 𝚺ᴿ₀.DefinablePred A → 𝚺ᴿ₀.DefinablePred C →
     ∀ P Q G, Estimates A n N D W P → Estimates C n N D W Q →
-    FamilyTree (fun a y ↦ A (Z i a y) ∧ C (Z j a y)) n N R D W G →
-      K * D * total R (fun a ↦ G a n 0) ≤ R * (K * P n 0 * Q n 0 + H * D ^ 2)
+    FamilyTree (fun a y ↦ A (Z i a y) ∧ C (Z j a y)) n N t D W G →
+      K * D * total t (fun a ↦ G a n 0) ≤ t * (K * P n 0 * Q n 0 + H * D ^ 2)
 
 noncomputable def sectionWalk (F : WordField b) (Y : V → V → V → V) (L i a y : V) :=
   Y (F.walkWord i a) L y

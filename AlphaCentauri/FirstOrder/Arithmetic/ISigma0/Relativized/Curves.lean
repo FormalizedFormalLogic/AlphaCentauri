@@ -18,49 +18,49 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section GridSizes
 
-variable {H L b f s w : V}
+variable {height l b f s w : V}
 
-def GridSide (H s : V) : Prop := 1 < s ∧ s ≤ H ∧ H ≤ s ^ 10 ∧ (s - 1) ^ 10 < H
+def GridSide (height s : V) : Prop := 1 < s ∧ s ≤ height ∧ height ≤ s ^ 10 ∧ (s - 1) ^ 10 < height
 
 noncomputable def curveDegree (s : V) := 64 * (s - 1)
 
-lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
+lemma grid_exists (high : 1 < height) : ∃ s, GridSide height s := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : 𝚺ᴿ₀.DefinablePred (fun x : V ↦ H ≤ x ^ 10) := by
+  have d : 𝚺ᴿ₀.DefinablePred (fun x : V ↦ height ≤ x ^ 10) := by
     have e (x : V) : x ^ 10 = ((x * x) * (x * x) * x) * ((x * x) * (x * x) * x) := by
       rw [show (10 : ℕ) = 5 + 5 from rfl, pow_add, pow_succ x 4, pow_four_eq_sq_sq, sq, sq]
     simp only [e]
     definability
-  have test : H ≤ H ^ 10 := by simpa using pow_le_pow_right₀ high.le (by decide : 1 ≤ 10)
-  obtain ⟨s, hs, least⟩ := Relativized.least_number d (x := H) test
+  have test : height ≤ height ^ 10 := by simpa using pow_le_pow_right₀ high.le (by decide : 1 ≤ 10)
+  obtain ⟨s, hs, least⟩ := Relativized.least_number d (x := height) test
   have gt : 1 < s := by
     by_contra! h
     exact high.not_ge (hs.trans (by simpa using pow_le_pow_left₀ (Arithmetic.zero_le _) h 10))
   have sub := sub_add_self_of_le gt.le
-  use s
-  exact ⟨gt, le_of_not_gt (fun e ↦ least H e test), hs,
+  exact ⟨s, gt, le_of_not_gt (fun e ↦ least height e test), hs,
     lt_of_not_ge (least _ (succ_le_iff_lt.mp sub.le))⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H) (size : b = H * f) :
+lemma grid_capacity (grid : GridSide height s) (fit : (f + 1) ^ 2 < height)
+    (size : b = height * f) :
     (b + 1) * b < s ^ 32 := by
   obtain ⟨hs, _, low, _⟩ := grid
   have high := lt_of_le_of_lt (one_le_pow₀ (show 1 ≤ f + 1 from le_add_self)) fit
-  have le : b + 1 ≤ H * (f + 1) := by
+  have le : b + 1 ≤ height * (f + 1) := by
     rw [size, mul_add, mul_one]
     exact add_le_add_right high.le _
   calc
-    _ ≤ (H * (f + 1)) ^ 2 := by rw [sq]; exact times_le le (le_trans le_self_add le)
-    _ = H ^ 2 * (f + 1) ^ 2 := mul_pow _ _ _
-    _ < H ^ 2 * H := mul_lt_mul_of_pos_left fit (pow_pos (zero_lt_one.trans high) 2)
-    _ = H ^ 3 := (pow_succ H 2).symm
+    _ ≤ (height * (f + 1)) ^ 2 := by rw [sq]; exact times_le le (le_trans le_self_add le)
+    _ = height ^ 2 * (f + 1) ^ 2 := mul_pow _ _ _
+    _ < height ^ 2 * height := mul_lt_mul_of_pos_left fit (pow_pos (zero_lt_one.trans high) 2)
+    _ = height ^ 3 := (pow_succ height 2).symm
     _ ≤ (s ^ 10) ^ 3 := pow_le_pow_left₀ (Arithmetic.zero_le _) low 3
     _ ≤ s ^ 32 := by rw [← pow_mul]; exact pow_le_pow_right₀ hs.le (by decide)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124 ≤ 2 * H)
-    (pw : Pow2 w) (width : w ≤ L ^ 2) :
-    1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ H := by
+lemma grid_vector_bits (grid : GridSide height s) (base : 64 ≤ l) (poly : l ^ 124 ≤ 2 * height)
+    (pw : Pow2 w) (width : w ≤ l ^ 2) :
+    1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ height := by
   have pos := pos_iff_one_le.mp pw.pos
   have two : (2 : V) ≤ 64 := by simpa using (Nat.cast_le (α := V)).mpr (by decide : 2 ≤ 64)
   have vs : 1 ≤ s - 1 := by
@@ -145,8 +145,7 @@ lemma decoder_scale (C d : ℕ) (large : (decoderThreshold C d : V) ≤ log X) :
     apply le_trans (pow_le_pow_left₀ (Arithmetic.zero_le _) bound 65)
     rw [← pow_mul]
     exact pow_le_pow_right₀ high.le (Nat.le_add_left _ _)
-  use s, w, p, K
-  exact ⟨⟨high, room, grid, capacity, pw, low, upper, hp, lower, short,
+  exact ⟨s, w, p, K, ⟨high, room, grid, capacity, pw, low, upper, hp, lower, short,
     bits, cube, hk, lk.trans le⟩, field⟩
 
 end DecoderScale
@@ -157,40 +156,41 @@ variable {X w p K s a b : V} {d C : ℕ}
 
 namespace DecoderScale
 
-variable (S : DecoderScale X C d s w p K)
-include S
+variable (scale : DecoderScale X C d s w p K)
+include scale
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma field_short : p ≤ (log X) ^ (decoderCount d) := by
-  have one := pos_iff_one_le.mp S.alphabet.range_pos
-  exact le_trans (by simpa using pow_le_pow_right₀ one (by decide : 1 ≤ 65)) S.short
+  have one := pos_iff_one_le.mp scale.alphabet.range_pos
+  exact le_trans (by simpa using pow_le_pow_right₀ one (by decide : 1 ≤ 65)) scale.short
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma grid_small : s < p := by
   have lt : log X < (log X) ^ (fieldExponent d) := by
-    simpa using pow_lt_pow_right₀ S.high (show 1 < fieldExponent d by unfold fieldExponent; omega)
-  exact lt_of_le_of_lt S.grid.2.1 (lt.trans_le S.lower)
+    simpa using pow_lt_pow_right₀ scale.high
+      (show 1 < fieldExponent d by unfold fieldExponent; omega)
+  exact lt_of_le_of_lt scale.grid.2.1 (lt.trans_le scale.lower)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma degree_small : curveDegree s < log X := by
-  have le := (cube_lengths S.bits S.cube).1
+  have le := (cube_lengths scale.bits scale.cube).1
   exact succ_le_iff_lt.mp (le_trans
-    (le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp S.width.pos)) le)
+    (le_mul_of_one_le_left (Arithmetic.zero_le _) (pos_iff_one_le.mp scale.width.pos)) le)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma degree_short : curveDegree s ≤ (log X) ^ (decoderCount d) :=
-  S.degree_small.le.trans (by
-    simpa only [pow_one] using pow_le_pow_right₀ S.high.le
+  scale.degree_small.le.trans (by
+    simpa only [pow_one] using pow_le_pow_right₀ scale.high.le
       (show 1 ≤ decoderCount d by unfold decoderCount; omega))
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma key_small : p ^ 65 < X := short_lt S.room.pos S.room.cutoff_le S.short
+lemma key_small : p ^ 65 < X := short_lt scale.room.pos scale.room.cutoff_le scale.short
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma sample_short : 0 < p ^ 64 ∧ p ^ 64 ≤ (log X) ^ (decoderCount d) :=
-  ⟨pow_pos S.alphabet.range_pos 64,
-    (pow_le_pow_right₀ (pos_iff_one_le.mp S.alphabet.range_pos) (by decide : 64 ≤
-        65)).trans S.short⟩
+  ⟨pow_pos scale.alphabet.range_pos 64,
+    (pow_le_pow_right₀ (pos_iff_one_le.mp scale.alphabet.range_pos) (by decide : 64 ≤
+        65)).trans scale.short⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma input_width :
@@ -198,16 +198,17 @@ lemma input_width :
     Exponential (w * 33) (p ^ 33) := by
   have a : (1 : V) ≤ (fieldExponent d : V) := by
     simpa using (Nat.cast_le (α := V)).mpr (show 1 ≤ fieldExponent d by unfold fieldExponent; omega)
-  have l := le_trans (le_mul_of_one_le_left (Arithmetic.zero_le _) a) S.low
+  have l := le_trans (le_mul_of_one_le_left (Arithmetic.zero_le _) a) scale.low
   have h : (1 : V) ≤ 33 := by simp
   refine ⟨l.trans (le_mul_of_one_le_right (Arithmetic.zero_le _) h), ?_, ?_⟩
   · rw [mul_comm, decoderWidth, Nat.cast_mul, Nat.cast_ofNat, mul_assoc]
-    exact Arithmetic.mul_le_mul_left S.upper
-  · simpa only [Nat.cast_ofNat] using power_scale S.alphabet 33
+    exact Arithmetic.mul_le_mul_left scale.upper
+  · simpa only [Nat.cast_ofNat] using power_scale scale.alphabet 33
 
 lemma agreement (F : WordField p) (ha : a < K) (hb : b < K) (ne : a ≠ b) :
     ∃ r ≤ curveDegree s, CountOf p (F.Common w K (curveDegree s + 1) a b) r :=
-  F.polynomial_agreement S.alphabet S.power S.room S.field_short S.degree_short ha hb ne
+  F.polynomial_agreement scale.alphabet scale.power scale.room scale.field_short
+    scale.degree_short ha hb ne
 
 end DecoderScale
 
@@ -223,11 +224,11 @@ variable (F : WordField p)
 
 lemma solve_mul (hx : x < p) (ne : x ≠ 0) (hy : y < p) :
     ∃! v, v < p ∧ F.mul x v = y := by
-  let X : FieldWord p := ⟨x, hx⟩
-  let Y : FieldWord p := ⟨y, hy⟩
-  obtain ⟨r, hr⟩ := F.algebra.exists_mul_eq_one X (fun e ↦ ne (congrArg Subtype.val e))
-  let v := F.closed.times r Y
-  have e : F.closed.times X v = Y := by
+  let wx : FieldWord p := ⟨x, hx⟩
+  let wy : FieldWord p := ⟨y, hy⟩
+  obtain ⟨r, hr⟩ := F.algebra.exists_mul_eq_one wx (fun e ↦ ne (congrArg Subtype.val e))
+  let v := F.closed.times r wy
+  have e : F.closed.times wx v = wy := by
     unfold v
     rw [← F.algebra.mul_assoc, hr, F.algebra.mul_comm, F.algebra.mul_one]
   have ok : F.mul x v = y := congrArg Subtype.val e
@@ -291,10 +292,10 @@ lemma character_balance (room : CountRoom X d) (short : p ≤ (log X) ^ d)
   have nz : a ≠ 0 := fun h ↦
     F.algebra.add_ne_zero (a := ⟨u, hu⟩) (b := ⟨u', hu'⟩)
       (fun e ↦ ne (congrArg Subtype.val e)) (Subtype.ext h)
-  let G := fun i v ↦ F.mul a v = 2 * i
-  have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
+  let R := fun i v ↦ F.mul a v = 2 * i
+  have dg : 𝚺ᴿ₀.DefinableRel R := by unfold R; definability
   have half := F.pow.two_mul_div_two F.closed.size.ne'
-  apply count_image (G := G) room ((div_le p 2).trans short) short
+  apply count_image (G := R) room ((div_le p 2).trans short) short
   · intro i hi
     exact F.solve_mul ha nz ((mul_lt_mul_of_pos_left hi zero_lt_two).trans_eq half)
   · intro i _ v hv h
@@ -305,8 +306,7 @@ lemma character_balance (room : CountRoom X d) (short : p ≤ (log X) ^ d)
     have z : F.mul a v % 2 = 0 := (F.char_equal hu hu' hv).mp e
     have eq := div_add_mod (F.mul a v) 2
     rw [z, add_zero] at eq
-    use F.mul a v / 2
-    refine ⟨⟨?_, eq.symm⟩, ?_⟩
+    refine ⟨F.mul a v / 2, ⟨?_, eq.symm⟩, ?_⟩
     · apply (mul_lt_mul_iff_right₀ zero_lt_two).mp
       rw [eq, half]
       exact F.closed.mul_lt _ ha _ hv
@@ -331,8 +331,7 @@ lemma count_tail {P : V → Prop} [𝚺ᴿ₀.DefinablePred P] (room : CountRoom
   obtain ⟨j, hj, _⟩ := count_exists (P := P) room (pos.trans short)
   have whole : CountOf (1 + (p - 1)) P r := by rwa [add_comm, sub_add_self_of_le pos]
   have e := sum_append whole hj hk
-  use k
-  exact ⟨e.symm ▸ (show k ≤ j + k from le_add_self), hk⟩
+  exact ⟨k, e.symm ▸ (show k ≤ j + k from le_add_self), hk⟩
 
 namespace WordField
 
@@ -398,15 +397,15 @@ lemma curve_lt (hy : y < p) (ht : t < p) (ha : a < p) (hb : b < p) :
 include F in
 lemma add_right_iff (hx : x < p) (hy : y < p) (hz : z < p) :
     fieldAdd p x y = z ↔ x = fieldAdd p z y := by
-  let X : FieldWord p := ⟨x, hx⟩
-  let Y : FieldWord p := ⟨y, hy⟩
-  let Z : FieldWord p := ⟨z, hz⟩
-  have e : F.closed.plus X Y = Z ↔ X = F.closed.plus Z Y := by
+  let wx : FieldWord p := ⟨x, hx⟩
+  let wy : FieldWord p := ⟨y, hy⟩
+  let wz : FieldWord p := ⟨z, hz⟩
+  have e : F.closed.plus wx wy = wz ↔ wx = F.closed.plus wz wy := by
     constructor
     · intro h
-      rw [← h, F.algebra.add_comm X Y, F.algebra.add_comm, F.algebra.add_add_cancel_left]
+      rw [← h, F.algebra.add_comm wx wy, F.algebra.add_comm, F.algebra.add_add_cancel_left]
     · intro h
-      rw [h, F.algebra.add_comm Z Y, F.algebra.add_comm, F.algebra.add_add_cancel_left]
+      rw [h, F.algebra.add_comm wz wy, F.algebra.add_comm, F.algebra.add_add_cancel_left]
   exact ⟨fun h ↦ congrArg Subtype.val (e.mp (Subtype.ext h)),
     fun h ↦ congrArg Subtype.val (e.mpr (Subtype.ext h))⟩
 
@@ -446,13 +445,13 @@ variable (F : WordField p)
 lemma eliminate_first (ht : t < p) (ht' : t' < p) (ha : a < p) (hb : b < p)
     (hz : z < p) (hz' : z' < p) (first : fieldAdd p a (F.mul t b) = z) :
     fieldAdd p a (F.mul t' b) = z' ↔ F.mul (fieldAdd p t t') b = fieldAdd p z' z := by
-  let T : FieldWord p := ⟨t, ht⟩
-  let U : FieldWord p := ⟨t', ht'⟩
-  let B : FieldWord p := ⟨b, hb⟩
-  let Z : FieldWord p := ⟨z, hz⟩
-  have eq : F.closed.plus (F.closed.plus Z (F.closed.times T B)) (F.closed.times U B) =
-      F.closed.plus (F.closed.times (F.closed.plus T U) B) Z := by
-    rw [F.algebra.add_assoc, F.algebra.add_mul, F.algebra.add_comm Z]
+  let wt : FieldWord p := ⟨t, ht⟩
+  let wu : FieldWord p := ⟨t', ht'⟩
+  let wb : FieldWord p := ⟨b, hb⟩
+  let wz : FieldWord p := ⟨z, hz⟩
+  have eq : F.closed.plus (F.closed.plus wz (F.closed.times wt wb)) (F.closed.times wu wb) =
+      F.closed.plus (F.closed.times (F.closed.plus wt wu) wb) wz := by
+    rw [F.algebra.add_assoc, F.algebra.add_mul, F.algebra.add_comm wz]
   have e : fieldAdd p (fieldAdd p z (F.mul t b)) (F.mul t' b) =
       fieldAdd p (F.mul (fieldAdd p t t') b) z := congrArg Subtype.val eq
   rw [(F.add_right_iff ha (F.closed.mul_lt _ ht _ hb) hz).mp first, e]
@@ -492,12 +491,12 @@ lemma slot_pair {R : V → V → V → Prop} [𝚺ᴿ₀.DefinableRel₃ R]
     (total : ∀ i < m, ∃ a < p, ∃ b < p, R i a b) :
     ∃ a < P, ∃ b < P, ∀ i < m, R i (slot w p a i) (slot w p b i) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun i a ↦ ∃ b < p, R i a b
-  have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
-  obtain ⟨a, ha, hit⟩ := slot_pack (F := G) hp hP total
-  let J := fun i b ↦ R i (slot w p a i) b
-  have dj : 𝚺ᴿ₀.DefinableRel J := by unfold J; definability
-  obtain ⟨b, hb, both⟩ := slot_pack (F := J) hp hP hit
+  let S := fun i a ↦ ∃ b < p, R i a b
+  have dg : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
+  obtain ⟨a, ha, hit⟩ := slot_pack (F := S) hp hP total
+  let S' := fun i b ↦ R i (slot w p a i) b
+  have dj : 𝚺ᴿ₀.DefinableRel S' := by unfold S'; definability
+  obtain ⟨b, hb, both⟩ := slot_pack (F := S') hp hP hit
   exact ⟨a, ha, b, hb, both⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -506,8 +505,7 @@ lemma pair_unique {R : V → V → Prop}
     ∃! q, q < P * P ∧ R (q % P) (q / P) := by
   obtain ⟨a, ha, b, hb, e, un⟩ := h
   have pos := lt_of_le_of_lt (Arithmetic.zero_le _) ha
-  use a + P * b
-  refine ⟨⟨pack_lt ha hb, ?_⟩, ?_⟩
+  refine ⟨a + P * b, ⟨pack_lt ha hb, ?_⟩, ?_⟩
   · rw [add_comm, div_mul_add' _ _ ha, mul_comm P, mod_mul_add_of_lt _ _ ha]
     exact e
   · rintro q ⟨hq, eq⟩
@@ -535,24 +533,22 @@ instance on_curve_defined (w m y : V) : 𝚺ᴿ₀.DefinableRel₄ (F.OnCurve w 
 lemma curve_value (hp : Exponential w p) (hP : Exponential (w * m) P) (ht : t < p)
     (y a b : V) : ∃! x, x < P ∧ F.OnCurve w m y t a b x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun i z ↦ F.curve (slot w p y i) t (slot w p a i) (slot w p b i) = z
-  have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G curve; definability
-  obtain ⟨x, hx, e⟩ := slot_pack (F := G) hp hP (fun i _ ↦
+  let S := fun i z ↦ F.curve (slot w p y i) t (slot w p a i) (slot w p b i) = z
+  have dg : 𝚺ᴿ₀.DefinableRel S := by unfold S curve; definability
+  obtain ⟨x, hx, e⟩ := slot_pack (F := S) hp hP (fun i _ ↦
     ⟨_, F.curve_lt (slot_lt hp y i) ht (slot_lt hp a i) (slot_lt hp b i), rfl⟩)
-  use x
-  exact ⟨⟨hx, e⟩, fun _ h ↦ slot_ext hp hP h.1 hx
+  exact ⟨x, ⟨hx, e⟩, fun _ h ↦ slot_ext hp hP h.1 hx
     (fun i hi ↦ (h.2 i hi).symm.trans (e i hi))⟩
 
 lemma vector_one_point (hp : Exponential w p) (hP : Exponential (w * m) P)
     (ht : t < p) (nt : t ≠ 0) (y b x : V) : ∃! a, a < P ∧ F.OnCurve w m y t a b x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun i z ↦ F.curve (slot w p y i) t z (slot w p b i) = slot w p x i
-  have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G curve; definability
-  have unique (i : V) : ∃! a, a < p ∧ G i a :=
+  let S := fun i z ↦ F.curve (slot w p y i) t z (slot w p b i) = slot w p x i
+  have dg : 𝚺ᴿ₀.DefinableRel S := by unfold S curve; definability
+  have unique (i : V) : ∃! a, a < p ∧ S i a :=
     F.curve_one_point (slot_lt hp y i) ht nt (slot_lt hp b i) (slot_lt hp x i)
-  obtain ⟨a, ha, e⟩ := slot_pack (F := G) hp hP (fun i _ ↦ (unique i).exists)
-  use a
-  exact ⟨⟨ha, e⟩, fun u h ↦ slot_ext hp hP h.1 ha (fun i hi ↦
+  obtain ⟨a, ha, e⟩ := slot_pack (F := S) hp hP (fun i _ ↦ (unique i).exists)
+  exact ⟨a, ⟨ha, e⟩, fun u h ↦ slot_ext hp hP h.1 ha (fun i hi ↦
     (unique i).unique ⟨slot_lt hp u i, h.2 i hi⟩ ⟨slot_lt hp a i, e i hi⟩)⟩
 
 lemma vector_two_points (hp : Exponential w p) (hP : Exponential (w * m) P)
@@ -587,22 +583,22 @@ end VectorCurve
 
 section CurvePermutation
 
-variable {p w m P y t t' X D r : V} {d : ℕ}
+variable {p w m P y t t' X n r : V} {d : ℕ}
 
-structure PermutationGraph (D : V) (G : V → V → Prop) : Prop where
-  formula : 𝚺ᴿ₀.DefinableRel G
-  forward : ∀ i < D, ∃! j, j < D ∧ G i j
-  backward : ∀ j < D, ∃! i, i < D ∧ G i j
+structure PermutationGraph (n : V) (R : V → V → Prop) : Prop where
+  formula : 𝚺ᴿ₀.DefinableRel R
+  forward : ∀ i < n, ∃! j, j < n ∧ R i j
+  backward : ∀ j < n, ∃! i, i < n ∧ R i j
 
-lemma PermutationGraph.transfer {G : V → V → Prop} {U T : V → Prop}
-    (h : PermutationGraph D G) (room : CountRoom X d) (short : D ≤ (log X) ^ d)
-    (du : 𝚺ᴿ₀.DefinablePred U) (s : CountOf D U r)
-    (matchval : ∀ i < D, ∀ j < D, G i j → (U i ↔ T j)) : CountOf D T r := by
+lemma PermutationGraph.transfer {R : V → V → Prop} {Q T : V → Prop}
+    (h : PermutationGraph n R) (room : CountRoom X d) (short : n ≤ (log X) ^ d)
+    (du : 𝚺ᴿ₀.DefinablePred Q) (s : CountOf n Q r)
+    (matchval : ∀ i < n, ∀ j < n, R i j → (Q i ↔ T j)) : CountOf n T r := by
   have := h.formula
-  have := (bit_defined U).bound
-  have := (bit_defined U).graph
-  exact sum_reindex (P := G) (c := 0) s room.pos room.cutoff_le short short
-    (fun i _ ↦ room.bit (U i)) h.forward h.backward (fun i hi j hj e ↦ by
+  have := (bit_defined Q).bound
+  have := (bit_defined Q).graph
+  exact sum_reindex (P := R) (c := 0) s room.pos room.cutoff_le short short
+    (fun i _ ↦ room.bit (Q i)) h.forward h.backward (fun i hi j hj e ↦ by
       rw [matchval i hi j hj e])
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -668,23 +664,21 @@ def Scale (w m c a b : V) : Prop :=
 lemma scale_forward (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hc : c < p) (a : V) : ∃! b, b < P ∧ F.Scale w m c a b := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun i b ↦ F.mul c (slot w p a i) = b
-  have d : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
-  obtain ⟨b, hb, eq⟩ := slot_pack (F := G) hp hP (fun i _ ↦
+  let S := fun i b ↦ F.mul c (slot w p a i) = b
+  have d : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
+  obtain ⟨b, hb, eq⟩ := slot_pack (F := S) hp hP (fun i _ ↦
     ⟨_, F.closed.mul_lt _ hc _ (slot_lt hp a i), rfl⟩)
-  use b
-  exact ⟨⟨hb, eq⟩, fun _ e ↦ slot_ext hp hP e.1 hb
+  exact ⟨b, ⟨hb, eq⟩, fun _ e ↦ slot_ext hp hP e.1 hb
     (fun i hi ↦ (e.2 i hi).symm.trans (eq i hi))⟩
 
 lemma scale_backward (hp : Exponential w p) (hP : Exponential (w * m) P)
     (hc : c < p) (nc : c ≠ 0) (b : V) : ∃! a, a < P ∧ F.Scale w m c a b := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  let G := fun i a ↦ F.mul c a = slot w p b i
-  have d : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
-  obtain ⟨a, ha, eq⟩ := slot_pack (F := G) hp hP (fun i _ ↦
+  let S := fun i a ↦ F.mul c a = slot w p b i
+  have d : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
+  obtain ⟨a, ha, eq⟩ := slot_pack (F := S) hp hP (fun i _ ↦
     (F.solve_mul hc nc (slot_lt hp b i)).exists)
-  use a
-  exact ⟨⟨ha, eq⟩, fun u e ↦ slot_ext hp hP e.1 ha
+  exact ⟨a, ⟨ha, eq⟩, fun u e ↦ slot_ext hp hP e.1 ha
     (fun i hi ↦ F.cancel hc (slot_lt hp u i) (slot_lt hp a i) nc
         ((e.2 i hi).trans (eq i hi).symm))⟩
 
@@ -710,20 +704,23 @@ lemma rescale_permutation (hp : Exponential w p) (hP : Exponential (w * m) P)
 lemma curve_rescale {a b : V} (hy : y < p) (ht : t < p) (hc : c < p) (ha : a < p)
     (hb : b < p) :
     F.curve y t (F.mul c a) (F.mul (F.mul c c) b) = F.curve y (F.mul c t) a b := by
-  let A : FieldWord p := ⟨a, ha⟩
-  let B : FieldWord p := ⟨b, hb⟩
-  let T : FieldWord p := ⟨t, ht⟩
-  let C : FieldWord p := ⟨c, hc⟩
-  let M := F.closed.times
-  let S := F.closed.plus
-  have am : Std.Associative M := ⟨F.algebra.mul_assoc⟩
-  have cm : Std.Commutative M := ⟨F.algebra.mul_comm⟩
-  have e : M T (S (M C A) (M T (M (M C C) B))) = M (M C T) (S A (M (M C T) B)) := by
-    unfold M S
+  let wa : FieldWord p := ⟨a, ha⟩
+  let wb : FieldWord p := ⟨b, hb⟩
+  let wt : FieldWord p := ⟨t, ht⟩
+  let wc : FieldWord p := ⟨c, hc⟩
+  let times := F.closed.times
+  let plus := F.closed.plus
+  have am : Std.Associative times := ⟨F.algebra.mul_assoc⟩
+  have cm : Std.Commutative times := ⟨F.algebra.mul_comm⟩
+  have e : times wt (plus (times wc wa) (times wt (times (times wc wc) wb))) =
+      times (times wc wt) (plus wa (times (times wc wt) wb)) := by
+    unfold times plus
     rw [F.algebra.mul_add, F.algebra.mul_add]
-    exact congrArg₂ S (show M T (M C A) = M (M C T) A by ac_rfl)
-      (show M T (M T (M (M C C) B)) = M (M C T) (M (M C T) B) by ac_rfl)
-  exact congrArg Subtype.val (congrArg (S ⟨y, hy⟩) e)
+    exact congrArg₂ plus
+      (show times wt (times wc wa) = times (times wc wt) wa by ac_rfl)
+      (show times wt (times wt (times (times wc wc) wb)) =
+        times (times wc wt) (times (times wc wt) wb) by ac_rfl)
+  exact congrArg Subtype.val (congrArg (plus ⟨y, hy⟩) e)
 
 lemma rescale_on_curve (hp : Exponential w p) (ht : t < p) (hc : c < p)
     (e : F.Rescale w m P c q z) (y x : V) :
@@ -759,8 +756,7 @@ lemma weights_exist (hp : Exponential w p) (hK : Exponential (w * n) K)
   have step : Transition R p := fun _ a ha ↦
     ⟨_, ⟨F.closed.mul_lt _ hc _ ha, rfl⟩, fun _ e ↦ e.2⟩
   obtain ⟨r, lr, start, run⟩ := block_run_exists step hp hK 0 F.closed.size le_rfl K le_rfl hK
-  use r
-  refine ⟨lr, ?_, ?_⟩
+  refine ⟨r, lr, ?_, ?_⟩
   · rw [slot_eq (k := w) (i := 0) (u := 1) (by simp), div_one, start]
   · intro j hj
     obtain ⟨v, le, hv⟩ := place_exists hK hj.le
@@ -804,24 +800,21 @@ lemma substitution_permutation (hp : Exponential w p) (hK : Exponential (w * n) 
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   refine ⟨inferInstance, ?_, ?_⟩
   · intro a _
-    let G := fun i b ↦ b = F.mul (slot w p r (n - (i + 1))) (slot w p a i)
-    have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
-    obtain ⟨b, hb, e⟩ := slot_pack (F := G) hp hK (fun i _ ↦
+    let S := fun i b ↦ b = F.mul (slot w p r (n - (i + 1))) (slot w p a i)
+    have dg : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
+    obtain ⟨b, hb, e⟩ := slot_pack (F := S) hp hK (fun i _ ↦
       ⟨_, F.closed.mul_lt _ (slot_lt hp r _) _ (slot_lt hp a i), rfl⟩)
-    use b
-    exact ⟨⟨hb, e⟩, fun _ z ↦ slot_ext hp hK z.1 hb
+    exact ⟨b, ⟨hb, e⟩, fun _ z ↦ slot_ext hp hK z.1 hb
       (fun i hi ↦ (z.2 i hi).trans (e i hi).symm)⟩
   · intro b _
-    let G := fun i a ↦ slot w p b i = F.mul (slot w p r (n - (i + 1))) a
-    have dg : 𝚺ᴿ₀.DefinableRel G := by unfold G; definability
+    let S := fun i a ↦ slot w p b i = F.mul (slot w p r (n - (i + 1))) a
+    have dg : 𝚺ᴿ₀.DefinableRel S := by unfold S; definability
     have nonzero (i : V) := F.weights_nonzero hp hc nc h (sub_le_self n (i + 1))
-    have total (i : V) (_ : i < n) : ∃ a < p, G i a := by
+    have total (i : V) (_ : i < n) : ∃ a < p, S i a := by
       obtain ⟨a, ⟨ha, eq⟩, _⟩ := F.solve_mul (slot_lt hp r _) (nonzero i) (slot_lt hp b i)
-      use a
-      exact ⟨ha, eq.symm⟩
+      exact ⟨a, ha, eq.symm⟩
     obtain ⟨a, ha, e⟩ := slot_pack hp hK total
-    use a
-    exact ⟨⟨ha, e⟩, fun u z ↦ slot_ext hp hK z.1 ha
+    exact ⟨a, ⟨ha, e⟩, fun u z ↦ slot_ext hp hK z.1 ha
       (fun i hi ↦ F.cancel (slot_lt hp r _) (slot_lt hp u i) (slot_lt hp a i)
         (nonzero i) ((z.2 i hi).symm.trans (e i hi)))⟩
 
@@ -841,18 +834,18 @@ lemma weighted_step {d x y : V} (hd : d < p) (hc : c < p) (ht : t < p)
     (hx : x < p) (hy : y < p) :
     fieldAdd p (F.mul d x) (F.mul t (F.mul (F.mul c d) y)) =
       F.mul d (fieldAdd p x (F.mul (F.mul c t) y)) := by
-  let D : FieldWord p := ⟨d, hd⟩
-  let C : FieldWord p := ⟨c, hc⟩
-  let T : FieldWord p := ⟨t, ht⟩
-  let X : FieldWord p := ⟨x, hx⟩
-  let Y : FieldWord p := ⟨y, hy⟩
-  let M := F.closed.times
-  let S := F.closed.plus
-  have am : Std.Associative M := ⟨F.algebra.mul_assoc⟩
-  have cm : Std.Commutative M := ⟨F.algebra.mul_comm⟩
-  have e : M T (M (M C D) Y) = M D (M (M C T) Y) := by ac_rfl
-  exact congrArg Subtype.val ((congrArg (S (M D X)) e).trans
-    (F.algebra.mul_add D X (M (M C T) Y)).symm)
+  let wd : FieldWord p := ⟨d, hd⟩
+  let wc : FieldWord p := ⟨c, hc⟩
+  let wt : FieldWord p := ⟨t, ht⟩
+  let wx : FieldWord p := ⟨x, hx⟩
+  let wy : FieldWord p := ⟨y, hy⟩
+  let times := F.closed.times
+  let plus := F.closed.plus
+  have am : Std.Associative times := ⟨F.algebra.mul_assoc⟩
+  have cm : Std.Commutative times := ⟨F.algebra.mul_comm⟩
+  have e : times wt (times (times wc wd) wy) = times wd (times (times wc wt) wy) := by ac_rfl
+  exact congrArg Subtype.val ((congrArg (plus (times wd wx)) e).trans
+    (F.algebra.mul_add wd wx (times (times wc wt) wy)).symm)
 
 lemma weighted_trace (hp : Exponential w p) (hc : c < p) (ht : t < p)
     (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
@@ -879,16 +872,14 @@ lemma substitute_evaluation (hp : Exponential w p) (hK : Exponential (w * n) K)
   obtain ⟨v, lv, hv⟩ := F.horner_exists hp hK le_rfl ht b
   have eq := F.weighted_trace hp hc ht h sub hu hv n le_rfl
   rw [sub_self, h.1] at eq
-  let X : FieldWord p := ⟨_, slot_lt hp u n⟩
+  let wx : FieldWord p := ⟨_, slot_lt hp u n⟩
   have e : slot w p v n = slot w p u n := eq.trans (congrArg Subtype.val
-    ((F.algebra.mul_comm F.closed.unit X).trans (F.algebra.mul_one X)))
+    ((F.algebra.mul_comm F.closed.unit wx).trans (F.algebra.mul_one wx)))
   constructor
   · rintro ⟨z, _, hz, rfl⟩
-    use u
-    exact ⟨lu, hu, e.symm.trans (F.horner_unique hv hz n le_rfl)⟩
+    exact ⟨u, lu, hu, e.symm.trans (F.horner_unique hv hz n le_rfl)⟩
   · rintro ⟨z, _, hz, rfl⟩
-    use v
-    exact ⟨lv, hv, e.trans (F.horner_unique hu hz n le_rfl)⟩
+    exact ⟨v, lv, hv, e.trans (F.horner_unique hu hz n le_rfl)⟩
 
 end WordField
 
@@ -917,8 +908,7 @@ lemma test_pair (hp : 1 < p) (ht : t < p) (nt : t ≠ 0) (hv : v < p) :
   have e := sub_add_self_of_le one
   have lt : t - 1 < p - 1 := (add_lt_add_iff_right (1 : V)).mp
     (by rwa [e, sub_add_self_of_le hp.le])
-  use v + p * (t - 1)
-  refine ⟨⟨pack_lt hv lt, ?_, ?_⟩, ?_⟩
+  refine ⟨v + p * (t - 1), ⟨pack_lt hv lt, ?_, ?_⟩, ?_⟩
   · rw [testPoint, div_add_mul_self' _ _ pos, div_eq_zero_of_lt _ hv, zero_add, e]
   · rw [add_comm, mul_comm p, mod_mul_add_of_lt _ _ hv]
   · rintro j ⟨_, eq, rfl⟩
@@ -961,36 +951,36 @@ end ParameterChange
 
 section CurveScore
 
-variable {p w m P K n a b y q z r c X D i j : V} {d : ℕ}
-variable {G H : V → Prop}
+variable {p w m P K n a b y q z r c X l i j : V} {d : ℕ}
+variable {Q Q' : V → Prop}
 
 namespace WordField
 
 variable (F : WordField p)
 
-def Event (G H : V → Prop) (w m P K n y q a i : V) : Prop :=
+def Event (Q Q' : V → Prop) (w m P K n y q a i : V) : Prop :=
   ∃ x < P, ∃ u < p,
     F.OnCurve w m y (testPoint p i) (q % P) (q / P) x ∧
     F.Evaluates w K n a (testPoint p i) u ∧
-    ((F.charBit u (i % p) ≠ 1 ∧ G (x + P * (i % p))) ∨ (F.charBit u (i % p) = 1 ∧ H
+    ((F.charBit u (i % p) ≠ 1 ∧ Q (x + P * (i % p))) ∨ (F.charBit u (i % p) = 1 ∧ Q'
         (x + P * (i % p))))
 
-instance event_defined [𝚺ᴿ₀.DefinablePred G] [𝚺ᴿ₀.DefinablePred H]
+instance event_defined [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q']
     (w m P K n y : V) :
-    𝚺ᴿ₀.DefinableRel₃ (F.Event G H w m P K n y) := by
+    𝚺ᴿ₀.DefinableRel₃ (F.Event Q Q' w m P K n y) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   unfold Event testPoint
   definability
 
-def Score (G H : V → Prop) (w m P K n D y q a : V) : Prop :=
-  ∃ u v, CountOf (testSize p) (F.Event G H w m P K n y q a) u ∧
-    CountOf (testSize p) (F.Event H G w m P K n y q a) v ∧ D * v + testSize p ≤ D * u
+def Score (Q Q' : V → Prop) (w m P K n l y q a : V) : Prop :=
+  ∃ u v, CountOf (testSize p) (F.Event Q Q' w m P K n y q a) u ∧
+    CountOf (testSize p) (F.Event Q' Q w m P K n y q a) v ∧ l * v + testSize p ≤ l * u
 
 lemma event_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z) (hi : i < testSize p) (map : F.Change c i j)
-    (G H : V → Prop) (y : V) :
-    F.Event G H w m P K n y z b i ↔ F.Event G H w m P K n y q a j := by
+    (Q Q' : V → Prop) (y : V) :
+    F.Event Q Q' w m P K n y z b i ↔ F.Event Q Q' w m P K n y q a j := by
   have ht := test_point_lt F.closed.size hi
   unfold Event
   simp only [map.1, map.2, F.rescale_on_curve hp ht hc scale, F.substitute_evaluation
@@ -1000,28 +990,28 @@ lemma event_count_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [𝚺ᴿ₀.DefinablePred G] [𝚺ᴿ₀.DefinablePred H] (y u :
+    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y u :
         V) :
-    CountOf (testSize p) (F.Event G H w m P K n y z b) u ↔
-      CountOf (testSize p) (F.Event G H w m P K n y q a) u := by
+    CountOf (testSize p) (F.Event Q Q' w m P K n y z b) u ↔
+      CountOf (testSize p) (F.Event Q Q' w m P K n y q a) u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have de : 𝚺ᴿ₀.DefinablePred (fun i ↦ F.Event G H w m P K n y z b i) := by
+  have de : 𝚺ᴿ₀.DefinablePred (fun i ↦ F.Event Q Q' w m P K n y z b i) := by
       definability
-  obtain ⟨v, hv, _⟩ := count_exists (P := fun i ↦ F.Event G H w m P K n y z b i) room short
-  have eq := (F.change_permutation hc nc).transfer (T := F.Event G H w m P K n y q a)
-    room short de hv (fun _ hi _ _ e ↦ F.event_change hp hK hc h sub scale hi e G H y)
+  obtain ⟨v, hv, _⟩ := count_exists (P := fun i ↦ F.Event Q Q' w m P K n y z b i) room short
+  have eq := (F.change_permutation hc nc).transfer (T := F.Event Q Q' w m P K n y q a)
+    room short de hv (fun _ hi _ _ e ↦ F.event_change hp hK hc h sub scale hi e Q Q' y)
   exact ⟨fun hu ↦ (CountOf.unique hv hu) ▸ eq, fun hu ↦ (CountOf.unique eq hu) ▸ hv⟩
 
 lemma score_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [𝚺ᴿ₀.DefinablePred G] [𝚺ᴿ₀.DefinablePred H] (y D :
+    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y l :
         V) :
-    F.Score G H w m P K n D y z b ↔ F.Score G H w m P K n D y q a := by
+    F.Score Q Q' w m P K n l y z b ↔ F.Score Q Q' w m P K n l y q a := by
   unfold Score
-  simp only [F.event_count_change hp hK room short hc nc h sub scale G H y,
-    F.event_count_change hp hK room short hc nc h sub scale H G y]
+  simp only [F.event_count_change hp hK room short hc nc h sub scale Q Q' y,
+    F.event_count_change hp hK room short hc nc h sub scale Q' Q y]
 
 end WordField
 
@@ -1029,24 +1019,24 @@ end CurveScore
 
 section CompetitorChange
 
-variable {p w m P K n a b y q z r c X D : V} {d : ℕ}
-variable {G H : V → Prop}
+variable {p w m P K n a b y q z r c X l : V} {d : ℕ}
+variable {Q Q' : V → Prop}
 
 namespace WordField
 
 variable (F : WordField p)
 
-def Competitor (G H : V → Prop) (w m P K n D y q a t : V) : Prop :=
-  ∃ e < K, e ≠ a ∧ F.Score G H w m P K n D y q e ∧ F.Common w K n a e t
+def Competitor (Q Q' : V → Prop) (w m P K n l y q a t : V) : Prop :=
+  ∃ e < K, e ≠ a ∧ F.Score Q Q' w m P K n l y q e ∧ F.Common w K n a e t
 
 lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r)
     (ha : a < K) (hb : b < K) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (G H : V → Prop) [𝚺ᴿ₀.DefinablePred G] [𝚺ᴿ₀.DefinablePred H] (y D :
+    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y l :
         V) :
-    F.Competitor G H w m P K n D y z b 1 ↔ F.Competitor G H w m P K n D y q a c := by
+    F.Competitor Q Q' w m P K n l y z b 1 ↔ F.Competitor Q Q' w m P K n l y q a c := by
   have perm := F.substitution_permutation hp hK hc nc h
   have one : F.mul c 1 = c := congrArg Subtype.val (F.algebra.mul_one ⟨c, hc⟩)
   have change {u v : V} (e : F.Substitute w n r u v) :
@@ -1057,15 +1047,13 @@ lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   constructor
   · rintro ⟨v, hv, ne, pass, hit⟩
     obtain ⟨u, ⟨hu, e⟩, _⟩ := perm.backward v hv
-    use u
-    refine ⟨hu, ?_, (F.score_change hp hK room short hc nc h e scale G H y D).mp pass,
+    refine ⟨u, hu, ?_, (F.score_change hp hK room short hc nc h e scale Q Q' y l).mp pass,
       (change e).mp hit⟩
     rintro rfl
     exact ne ((perm.forward u hu).unique ⟨hv, e⟩ ⟨hb, sub⟩)
   · rintro ⟨u, hu, ne, pass, hit⟩
     obtain ⟨v, ⟨hv, e⟩, _⟩ := perm.forward u hu
-    use v
-    refine ⟨hv, ?_, (F.score_change hp hK room short hc nc h e scale G H y D).mpr pass,
+    refine ⟨v, hv, ?_, (F.score_change hp hK room short hc nc h e scale Q Q' y l).mpr pass,
       (change e).mpr hit⟩
     rintro rfl
     exact ne ((perm.backward v hv).unique ⟨hu, e⟩ ⟨ha, sub⟩)

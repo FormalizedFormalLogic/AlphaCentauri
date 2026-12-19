@@ -1004,7 +1004,7 @@ end FirstPredictor
 
 section ErrorBudget
 
-variable {D S M t w W η : V} {p q r f g m : V → V}
+variable {D S M t W η : V} {p q r f g m : V → V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma times_average (h : AverageTree S η p) (L : V) :
@@ -1118,7 +1118,7 @@ lemma approximate_local [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
   · exact Or.inl (cancel_approximate ht pd f g sums pos)
   · exact Or.inr (cancel_approximate ht pd g f (fun y hy ↦ (sums y hy).symm) neg)
 
-variable {s : V → V → V} {P A : V → Prop} {n N j y l h e : V}
+variable {s : V → V → V} {P A : V → Prop} {n N j y l x' e : V}
 
 lemma approximate_sample [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     [Bounded₁ q] [𝚺ᴿ₀.DefinableFunction₁ q] [Bounded₁ r]
@@ -1131,9 +1131,9 @@ lemma approximate_sample [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
     (budget : t * (2 * ((2 * W) * η)) ≤ D)
     (hp : SeedRow S D η (SeedTest s P A n w N M (j + 1) y) p)
     (hq : SeedRow S D η (SeedTest s P A n w N M j l) q)
-    (hr : SeedRow S D η (SeedTest s P A n w N M j h) r)
+    (hr : SeedRow S D η (SeedTest s P A n w N M j x') r)
     (gap : Apart (2 * D) (2 * (W * p 1)) (W * q 1 + W * r 1)) :
-    BadSlice s P A n w t N M S W 1 j y l h := by
+    BadSlice s P A n w t N M S W 1 j y l x' := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := d.bounded
   have := d.formula
@@ -1294,10 +1294,10 @@ end SecondPredictor
 section SingleDecoder
 
 variable {Test : V → V → V → V → Prop} {One : V → Prop}
-variable {B b C K U d p h i l : V}
+variable {B b C K U d p x' i l : V}
 
-def ReadOne (Test : V → V → V → V → Prop) (One : V → Prop) (U p h i : V) : Prop :=
-  ∃ q < U, Test p h i q ∧ (∀ r < U, Test p h i r → r = q) ∧ One q
+def ReadOne (Test : V → V → V → V → Prop) (One : V → Prop) (U p x' i : V) : Prop :=
+  ∃ q < U, Test p x' i q ∧ (∀ r < U, Test p x' i r → r = q) ∧ One q
 
 def ReadCode (Test : V → V → V → V → Prop) (One : V → Prop) (C K U d i : V) : Prop :=
   d < C * K ∧ ReadOne Test One U (d % C) (d / C) i
@@ -1308,9 +1308,9 @@ def SingleDecoder (Test : V → V → V → V → Prop) (One : V → Prop)
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 omit [Oracle V] in
-lemma read_one_iff {q : V} (hq : q < U) (hit : Test p h i q)
-    (uniq : ∀ r < U, Test p h i r → r = q) (One : V → Prop) :
-    ReadOne Test One U p h i ↔ One q := by
+lemma read_one_iff {q : V} (hq : q < U) (hit : Test p x' i q)
+    (uniq : ∀ r < U, Test p x' i r → r = q) (One : V → Prop) :
+    ReadOne Test One U p x' i ↔ One q := by
   constructor
   · rintro ⟨r, hr, h', _, bit⟩
     rwa [uniq _ hr h'] at bit
@@ -1318,9 +1318,9 @@ lemma read_one_iff {q : V} (hq : q < U) (hit : Test p h i q)
     exact ⟨q, hq, hit, uniq, bit⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma read_code_iff (hp : p < C) (hh : h < K)
+lemma read_code_iff (hp : p < C) (hh : x' < K)
     (Test : V → V → V → V → Prop) (One : V → Prop) (U i : V) :
-    ReadCode Test One C K U (h * C + p) i ↔ ReadOne Test One U p h i := by
+    ReadCode Test One C K U (x' * C + p) i ↔ ReadOne Test One U p x' i := by
   simp only [ReadCode, join_lt hp hh, mod_mul_add_of_lt _ _ hp, div_mul_add _ _ hp, true_and]
 
 variable [𝚺ᴿ₀.DefinableRel₄ Test] [𝚺ᴿ₀.DefinablePred One]
@@ -1628,7 +1628,7 @@ end EstimateTree
 section BatchTrees
 
 variable {s T : V → V → V} {A : V → V → Prop} {P : V → Prop}
-variable {X n w N M S D L W Q : V} {a : ℕ}
+variable {X n w N M S L W Q : V} {a : ℕ}
 
 def JointTest (s : V → V → V) (P : V → Prop) (A : V → V → Prop) (n w N M c r : V) : Prop :=
   SeedFamily s P (A (c / ((n + 1) * N))) n w N M (c % ((n + 1) * N)) r
@@ -1919,7 +1919,7 @@ end Estimates
 
 section MessageSizes
 
-variable {X H b B R v : V} {q : ℕ}
+variable {X H b B r' v : V} {q : ℕ}
 
 def messageFactor (C : ℕ) := 2 ^ 20 * (C + 1)
 noncomputable def messageLength (X : V) (C : ℕ) := log X * (messageFactor C : V)
@@ -1971,13 +1971,13 @@ lemma message_locations (C : ℕ) (base : 2 ≤ log X)
     (by rw [sq]; exact Arithmetic.mul_le_mul_left big)⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma rate_to_count (h : 0 < H) (rate : H ^ 12 * v ≤ R) : v ≤ R / H ^ 12 := by
+lemma rate_to_count (h : 0 < H) (rate : H ^ 12 * v ≤ r') : v ≤ r' / H ^ 12 := by
   have e := div_monotone rate (H ^ 12)
   rwa [div_mul_right _ (pow_pos h 12)] at e
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma rate_to_total {m : V} (h : 0 < R) (size : m < H ^ 12) : m * (R / H ^ 12) < R := by
-  rcases (Arithmetic.zero_le (R / H ^ 12)).eq_or_lt with z | pos
+lemma rate_to_total {m : V} (h : 0 < r') (size : m < H ^ 12) : m * (r' / H ^ 12) < r' := by
+  rcases (Arithmetic.zero_le (r' / H ^ 12)).eq_or_lt with z | pos
   · rwa [← z, mul_zero]
   · exact lt_of_lt_of_le (mul_lt_mul_of_pos_right size pos) (mul_div_le _ _)
 

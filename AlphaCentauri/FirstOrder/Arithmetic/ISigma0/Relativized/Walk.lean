@@ -1064,7 +1064,6 @@ variable {t u v : V} {g₁ h₁ : V → V}
 
 variable {l : V} {f₂ g₂ h₂ : V → V → V}
 
-
 variable {m : V}
 
 variable {i z j d e : V}

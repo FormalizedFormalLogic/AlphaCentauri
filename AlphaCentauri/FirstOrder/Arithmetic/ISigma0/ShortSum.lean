@@ -538,12 +538,12 @@ lemma PrefixSum.bound [𝚺ᴬ₀.DefinableRel R'] (p : PrefixSum R N B R')
     · exact p.next m lt v hv hf z hit
 
 /-- Two graphs satisfying the same summation rules agree. -/
-lemma PrefixSum.agree {S S' : V → V → Prop}
-    [𝚺ᴬ₀.DefinableRel S] [𝚺ᴬ₀.DefinableRel S']
-    (p : PrefixSum R N B S) (q : PrefixSum R N B S') (rows : Entries R N B)
-    (hm : m ≤ N) {y' : V} (hy : S m y) (hy' : S' m y') : y = y' := by
+lemma PrefixSum.agree {T : V → V → Prop}
+    [𝚺ᴬ₀.DefinableRel R'] [𝚺ᴬ₀.DefinableRel T]
+    (p : PrefixSum R N B R') (q : PrefixSum R N B T) (rows : Entries R N B)
+    (hm : m ≤ N) {y' : V} (hy : R' m y) (hy' : T m y') : y = y' := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  suffices ∃ z ≤ m * B, S m z ∧ S' m z by
+  suffices ∃ z ≤ m * B, R' m z ∧ T m z by
     obtain ⟨z, _, h, h'⟩ := this
     exact ((p.total m hm).unique hy h).trans ((q.total m hm).unique h' hy')
   clear hy hy'
@@ -839,9 +839,9 @@ lemma PrefixSum.of_restrict (p : PrefixSum (Restrict R l) N B R') (bound : l ≤
     p.next m hm x (lt_of_lt_of_le hx bound) ⟨hx, hf⟩⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] in
-lemma PrefixSum.transfer {S S' : V → V → Prop} (p : PrefixSum R N l S)
-    (e : ∀ m y, S' m y ↔ S m y) : PrefixSum R N l S' := by
-  have he : S' = S := by funext m y; exact propext (e m y)
+lemma PrefixSum.transfer {T : V → V → Prop} (p : PrefixSum R N l R')
+    (e : ∀ m y, T m y ↔ R' m y) : PrefixSum R N l T := by
+  have he : T = R' := by funext m y; exact propext (e m y)
   exact he.symm ▸ p
 
 /-- Restricts the input graph to arguments below a power of the first free variable `X`. -/

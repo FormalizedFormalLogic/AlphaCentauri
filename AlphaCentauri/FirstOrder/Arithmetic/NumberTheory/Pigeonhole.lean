@@ -350,7 +350,7 @@ them a common value.
 - [HP98, Theorem I.1.41] -/
 theorem pigeonhole (hR : 𝚺ᴬ_[m].DefinableRel R) (a : V) (total : ∀ x < a + 1, ∃ y < a, R x y) :
     ∃ x < a + 1, ∃ x' < a + 1, ∃ y < a, x ≠ x' ∧ R x y ∧ R x' y := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   by_contra hne
   obtain ⟨w, hw⟩ := exists_set_of_definableRel hR (a + 1) a
   apply not_isInjection a w

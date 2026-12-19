@@ -137,7 +137,8 @@ lemma definable_eval_of_prenexHierarchy {n s : ℕ} {Γ : Polarity} {φ : Semifo
     fun x ↦ (⟨x, dom x⟩ : (primrecTranslation T).Model V)
   rcases Γ with _ | _
   · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.sigma_succ_iff.mp hφ
-    apply (Definable.exsCons <| matrix hψ).of_iff
+    apply (Definable.exs (P := fun w x ↦ ψ.Eval (fun i ↦ ⟨(x :> w) i, dom _⟩) ε) <|
+      (matrix hψ).of_iff fun w ↦ by simp).of_iff
     intro w
     simp [Model.exists_iff, eval_cons]
   · obtain ⟨ψ, hψ, rfl⟩ := PrenexHierarchy.pi_succ_iff.mp hφ
@@ -236,7 +237,8 @@ end primrecTranslation
 
 /-- - [HP98, Theorem I.1.54] -/
 instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺(n + 1) ⪯ T] : T ⊳ 𝗜𝚺[n + 1](PR) :=
-  have : 𝗜𝚺₁ ⪯ T := ISigma_weakerThan_of_le_trans (by omega : 1 ≤ n + 1) inferInstance
+  have : 𝗜𝚺₁ ⪯ T :=
+    (InductionOnPrenexHierarchy_weakerThan_of_le (by omega : 1 ≤ n + 1)).trans inferInstance
   { trln := primrecTranslation T
     interpret_theory σ hσ := by
       apply complete T

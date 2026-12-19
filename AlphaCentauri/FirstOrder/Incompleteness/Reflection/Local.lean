@@ -183,7 +183,7 @@ theorem union_localReflectionOn_Sigma_strictlyWeakerThan_of_lt [𝗕𝚺(s + 1) 
   · have : 𝗕𝚺(n + 1) ⪯ T :=
       (CollectionOnPrenexHierarchy_weakerThan_of_le (Nat.le_succ _)).trans inferInstance
     obtain ⟨U, _, hU, e'⟩ :=
-      exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n + 1)
+      exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n)
     exact not_provable_localReflectionOn_union hU
       (union_localReflectionOn_prenexHierarchy_equiv_hierarchy.trans e') hC <|
       provable_localReflectionOn_hierarchy_of_prenexHierarchy_of_BSigma
@@ -236,12 +236,12 @@ instance : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ≊ 𝗜𝚺₁ ∪ 𝗥𝗳𝗻[ℬ[
 
 @[zoo]
 instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ≊ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le one_le_two
   union_con_equiv_union_localReflectionOn_Pi1
 
 @[zoo]
 instance : 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le one_le_two
   have : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma
   swt_of_swt_of_wt (union_con_strictlyWeakerThan_union_localReflectionOn_Sigma inferInstance)
     union_localReflectionOn_prenexHierarchy_equiv_hierarchy.symm.le
@@ -270,19 +270,19 @@ instance :
 instance :
     𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 2] (𝗜𝚺 2) ⪱
       𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le one_le_two
   have : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma
   swt_of_wt_of_swt union_localReflectionOn_prenexHierarchy_equiv_hierarchy.le
     (union_localReflectionOn_Sigma_strictlyWeakerThan_Pi_succ inferInstance)
 
 @[zoo]
 instance : 𝗜𝚺 2 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 3] (𝗜𝚺 2) ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻 (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le one_le_two
   union_localReflectionOn_Pi_strictlyWeakerThan_union_localReflection inferInstance
 
 @[zoo]
 instance : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ 𝗥𝗳𝗻 (𝗜𝚺 2) :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le one_le_two
   strictlyWeakerThan_localReflection
 
 @[zoo]

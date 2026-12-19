@@ -963,17 +963,17 @@ private noncomputable def exsCond : 𝚺ᴬ₁.Semisentence 2 := .mkSigma “z �
 
 private noncomputable def partialTrueClause : ArithmeticSemisentence 2 :=
   exsCond.val/[#0, #1] 🡒
-    ((partialTrue 𝚺 1).val/[#0] 🡘 ∃¹ psatDef.val/[‘(#0 + 0) * (#0 + 0) + 0 + 1’, #2])
+    ((partialTrue 𝚺 0).val/[#0] 🡘 ∃¹ psatDef.val/[‘(#0 + 0) * (#0 + 0) + 0 + 1’, #2])
 
 lemma tprovable_partialTrue_iff_exs_psatF (θ : V) :
-    T.internalize V ⊢ (⌜(partialTrue 𝚺 1).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 (^∃ θ)] 🡘
+    T.internalize V ⊢ (⌜(partialTrue 𝚺 0).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 (^∃ θ)] 🡘
       ∃¹ psatF (pTerm (Semiterm.bvar 0) (𝕹 0)) θ := by
   have h₁ := tprovable_subst_of_models (T := T) (φ := partialTrueClause) (by
     intro W _ _ e
     simpa [partialTrueClause, exsCond, add_mul_add_eq_ppair] using
       fun (h : e 0 = ^∃ (e 1)) ↦ by
         have hdec (x : W) : dec (x * x + 1) = x ∷ 0 := by simpa [ppair] using dec_ppair x 0
-        have hpt := (PartialTrue.sigma_defined (V := W) 1).df ![^∃ e 1]
+        have hpt := (PartialTrue.sigma_defined (V := W) 0).df ![^∃ e 1]
         rw [h]
         exact hpt.trans (by simp [PartialTrue, (lt_exists (e 1)).le, hdec])) ![𝕹 (^∃ θ), 𝕹 θ]
   have h₂ := tprovable_subst_numeral_of_sigma1 (T := T) exsCond
@@ -986,7 +986,7 @@ lemma tprovable_partialTrue_iff_exs_psatF (θ : V) :
 /-- Every internal prenex `𝚺ᴬ₁` sentence is internally equivalent to its partial truth. -/
 theorem tprovable_iff_partialTrue (φ : Formula V ℒₒᵣ) (hφ : IsPrenexHierarchy 𝚺 1 φ.val)
     (hs : φ.IsSemisentence) :
-    T.internalize V ⊢ φ 🡘 (⌜(partialTrue 𝚺 1).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val] := by
+    T.internalize V ⊢ φ 🡘 (⌜(partialTrue 𝚺 0).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val] := by
   replace hs := hs.shift_eq
   obtain ⟨θ, hφθ, hθb⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp hφ
   replace hφθ : φ.val = ^∃ θ := hφθ.trans (by simp)
@@ -1356,10 +1356,10 @@ theorem tprovable_imp_provabilityFormula_of_sigma1 [𝗜𝚺₁ ⪯ T] (φ : For
     (hφ : IsPrenexHierarchy 𝚺 1 φ.val) (hs : φ.IsSemisentence) :
     T.internalize V ⊢ φ 🡒 provabilityFormula T φ.val := by
   have h₁ := tprovable_iff_partialTrue (T := T) φ hφ hs
-  have h₂ := tprovable_imp_provabilityFormula_subst (T := T) (partialTrue 𝚺 1) φ.val
+  have h₂ := tprovable_imp_provabilityFormula_subst (T := T) (partialTrue 𝚺 0) φ.val
   have h₃ := tprovable_provabilityFormula <| tprovable_iff_provable.mp <| Entailment.K_right h₁
   have h₄ := tprovable_provabilityFormula_imp (T := T)
-    ((⌜(partialTrue 𝚺 1).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val]) φ
+    ((⌜(partialTrue 𝚺 0).val⌝ : Semiformula V ℒₒᵣ 1).subst ![𝕹 φ.val]) φ
   cl_prover [h₁, h₂, h₃, h₄]
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

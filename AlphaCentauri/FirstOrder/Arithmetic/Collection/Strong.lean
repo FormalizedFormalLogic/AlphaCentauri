@@ -43,7 +43,7 @@ relation are bounded at all arguments that have one.
 - [HP98, Lemma I.2.27] -/
 theorem strong_collection {R : V → V → Prop} (hR : 𝚺ᴬ_[n + 1].DefinableRel R) (u : V) :
     ∃ v, ∀ x < u, (∃ y, R x y) → ∃ y < v, R x y := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ n + 1 by omega)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ n + 1 by omega)
   obtain ⟨q, -, -, hq⟩ := exists_piece (n := n) (P := fun x ↦ ∃ y, R x y) (by definability) u
   obtain ⟨v, hv⟩ := IBroadSigma.collection (R := fun x y ↦ znth q x = 1 → R x y)
     (by definability) u (by intro x hx; by_cases h : znth q x = 1 <;> simp_all)

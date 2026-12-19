@@ -291,36 +291,6 @@ lemma exists_of_all (h : ℬ[<, L].Closure (∀¹ φ)) :
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp pt
     use t, ψ, rfl, hψ
 
-/-- Stopgap form of `Bounding.Closure.arithmetic_induction` usable with `induction`, until it is
-restated in Foundation. -/
-@[elab_as_elim]
-lemma arithmetic_induction'
-    {motive : (n : ℕ) → (φ : ArithmeticSemiformula ξ n) → ℬ[<, ℒₒᵣ].Closure φ → Prop}
-    (verum : ∀ n, motive n ⊤ (.verum n))
-    (falsum : ∀ n, motive n ⊥ (.falsum n))
-    (eq : ∀ n t₁ t₂, motive n (.rel Language.Eq.eq ![t₁, t₂]) (.rel _ _))
-    (neq : ∀ n t₁ t₂, motive n (.nrel Language.Eq.eq ![t₁, t₂]) (.nrel _ _))
-    (lt : ∀ n t₁ t₂, motive n (.rel Language.LT.lt ![t₁, t₂]) (.rel _ _))
-    (nlt : ∀ n t₁ t₂, motive n (.nrel Language.LT.lt ![t₁, t₂]) (.nrel _ _))
-    (and : ∀ n φ ψ (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hψ : ℬ[<, ℒₒᵣ].Closure ψ),
-      motive n φ hφ → motive n ψ hψ → motive n (φ ⋏ ψ) (hφ.and hψ))
-    (or : ∀ n φ ψ (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hψ : ℬ[<, ℒₒᵣ].Closure ψ),
-      motive n φ hφ → motive n ψ hψ → motive n (φ ⋎ ψ) (hφ.or hψ))
-    (ball : ∀ n t φ (hφ : ℬ[<, ℒₒᵣ].Closure φ), motive (n + 1) φ hφ →
-      motive n (∀¹[“#0 < !!(Rew.bShift t)”] φ)
-        (.ball (by rfl) (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
-    (bex : ∀ n t φ (hφ : ℬ[<, ℒₒᵣ].Closure φ), motive (n + 1) φ hφ →
-      motive n (∃¹[“#0 < !!(Rew.bShift t)”] φ)
-        (.bexs (by rfl) (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
-    {n : ℕ} {φ : ArithmeticSemiformula ξ n} (h : ℬ[<, ℒₒᵣ].Closure φ) : motive n φ h :=
-  arithmetic_induction (P := fun n φ ↦ ∀ h, motive n φ h)
-    (fun n _ ↦ verum n) (fun n _ ↦ falsum n) (fun n t₁ t₂ _ ↦ eq n t₁ t₂)
-    (fun n t₁ t₂ _ ↦ neq n t₁ t₂) (fun n t₁ t₂ _ ↦ lt n t₁ t₂) (fun n t₁ t₂ _ ↦ nlt n t₁ t₂)
-    (fun n φ ψ hφ hψ ihφ ihψ _ ↦ and n φ ψ hφ hψ (ihφ hφ) (ihψ hψ))
-    (fun n φ ψ hφ hψ ihφ ihψ _ ↦ or n φ ψ hφ hψ (ihφ hφ) (ihψ hψ))
-    (fun n t φ hφ ih _ ↦ ball n t φ hφ (ih hφ)) (fun n t φ hφ ih _ ↦ bex n t φ hφ (ih hφ))
-    n φ h h
-
 end Bounding.Closure
 
 /-! ## The arithmetical hierarchy of a universal closure -/

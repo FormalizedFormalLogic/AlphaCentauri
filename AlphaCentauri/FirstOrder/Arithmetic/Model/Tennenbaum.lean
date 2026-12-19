@@ -38,7 +38,8 @@ lemma exists_Delta0_separating [IsNonstandard M] {A B : Set ℕ} (hA : REPred (�
   obtain ⟨θB, hθB⟩ := hθ hB
   have habs (θ : 𝚺ᴬ₀.Semisentence 2) (m n : ℕ) :
       M ⊧/![(m : M), (n : M)] θ.val ↔ ℕ ⊧/![m, n] θ.val := by
-    simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using (sigmaZero_absolute M θ ![m, n]).symm
+    simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
+      (Bounding.sigmaZero_absolute (natCastEmbedding M) θ ![m, n]).symm
   obtain ⟨k, hk⟩ := Classical.arbitrary (NonstandardElement M)
   use fun i ↦ ∃ y < k, M ⊧/![y, i] θA.val ∧ ∀ z ≤ y, ¬M ⊧/![z, i] θB.val
   and_intros
@@ -196,7 +197,8 @@ lemma exists_Delta0_approximating_pow : ∃ Ψ : M → M → M → M → Prop, �
       rw [hθ x u y]
       apply exists_congr
       intro w
-      simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using sigmaZero_absolute M θ ![w, y, x, u]
+      simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
+        Bounding.sigmaZero_absolute (natCastEmbedding M) θ ![w, y, x, u]
   use fun s x u y ↦ ∃ w ≤ s, T w y x u
   and_intros
   · definability

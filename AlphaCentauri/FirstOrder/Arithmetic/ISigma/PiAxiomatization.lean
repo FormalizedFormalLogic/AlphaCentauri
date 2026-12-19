@@ -89,7 +89,7 @@ theorem exists_pi_axiomatization_insert (n : ℕ) (hn : 1 ≤ n) (m : ℕ) (hmn 
   · apply WeakerThan.ofAxm!
     rintro φ (rfl | hφ)
     · exact hπ.le.pbl <| by_axm rfl
-    · exact (ISigma_weakerThan_of_le hmn).pbl <| by_axm hφ
+    · exact (InductionOnPrenexHierarchy_weakerThan_of_le hmn).pbl <| by_axm hφ
 
 end ISigma
 

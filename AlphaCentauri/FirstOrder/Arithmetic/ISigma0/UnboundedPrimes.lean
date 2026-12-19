@@ -193,16 +193,7 @@ lemma strip_prime (pos : 0 < x) (hp : IsPrime p) (b : BelowPrime (p + 1) x) :
     definability
   obtain ⟨u, l, ⟨hu, du⟩, max⟩ := greatest_below d (pos_iff_one_le.mp pos) ⟨pure_one p, one_dvd _⟩
   obtain ⟨t, e⟩ := du
-  use u
-  constructor
-  · exact l
-  constructor
-  · exact hu
-  constructor
-  · exact ⟨t, e⟩
-  use t
-  constructor
-  · exact e.trans (mul_comm _ _)
+  refine ⟨u, l, hu, ⟨t, e⟩, t, e.trans (mul_comm _ _), ?_⟩
   have dt : t ∣ x := by rw [e]; exact dvd_mul_left _ _
   intro r _ hr dr
   have dx := dvd_trans dr dt
@@ -251,26 +242,10 @@ lemma prime_cross (pos : 0 < y) (low : j < log y) :
   obtain ⟨u, lu, hu, du, t, e, bt⟩ := strip_prime xp prime bx
   have dt : t ∣ y := dvd_trans (show t ∣ x by rw [e]; exact dvd_mul_right _ _) dx
   have tM := pre.right.right.right t (Arithmetic.le_of_dvd pos dt) dt bt
-  use p
-  constructor
-  · exact py
-  constructor
-  · exact prime
-  use M
-  constructor
-  · exact lM
-  constructor
-  · exact pre
-  constructor
-  · exact small M lM pre.right.left pre.right.right.left
-  use u
-  constructor
-  · exact lu.trans lx
-  constructor
-  · exact hu
-  constructor
-  · exact dvd_trans du dx
-  · exact jx.trans_le (log_monotone (by rw [e]; exact Arithmetic.mul_le_mul_right tM))
+  have jt : j < log (M * u) :=
+    jx.trans_le (log_monotone (by rw [e]; exact Arithmetic.mul_le_mul_right tM))
+  exact ⟨p, py, prime, M, lM, pre, small M lM pre.right.left pre.right.right.left, u, lu.trans lx,
+    hu, dvd_trans du dx, jt⟩
 
 def PrimeStep (y p v M : V) : Prop :=
   IsPrime p ∧ PriorPart y p M ∧ PurePower p v ∧ p * v ∣ y
@@ -290,16 +265,8 @@ lemma step_cover (pos : 0 < y) (low : j < log y) :
   obtain ⟨v, e, hv, lt⟩ := hz.peel hp high
   have dv := dvd_trans (show v ∣ z by rw [e]; exact dvd_mul_left _ _) dz
   rw [e] at dz jz
-  use p
-  constructor
-  · exact lp
-  use v
-  constructor
-  · exact Arithmetic.le_of_dvd pos dv
-  use M
-  constructor
-  · exact lM
-  exact ⟨⟨hp, pre, hv, dz⟩, le_of_not_gt fun h ↦ min v lt ⟨hv, dv, h⟩, jz⟩
+  exact ⟨p, lp, v, Arithmetic.le_of_dvd pos dv, M, lM, ⟨hp, pre, hv, dz⟩,
+    le_of_not_gt fun h ↦ min v lt ⟨hv, dv, h⟩, jz⟩
 
 /-! ## Prime slots -/
 
@@ -320,23 +287,10 @@ lemma slot_cover (pos : 0 < y) (low : j < log y) :
   rw [mul_comm p v, ← mul_assoc] at hi
   have cap := hi.trans_le (log_product_high (mul_pos s.right.left.left s.right.right.left.left)
     (zero_lt_one.trans s.left.left))
-  use p
-  constructor
-  · exact lp
-  use v
-  constructor
-  · exact lv
-  use M
-  constructor
-  · exact lM
-  use j - log (M * v)
-  constructor
-  · apply (add_le_add_iff_left (log (M * v))).mp
-    rw [e]
-    exact lt_succ_iff_le.mp cap
-  constructor
-  · exact s
-  · exact e.symm
+  refine ⟨p, lp, v, lv, M, lM, j - log (M * v), ?_, s, e.symm⟩
+  apply (add_le_add_iff_left (log (M * v))).mp
+  rw [e]
+  exact lt_succ_iff_le.mp cap
 
 lemma PrimeStep.end_le (s : PrimeStep y p v M) (pos : 0 < y) : M * (p * v) ≤ y :=
   Arithmetic.le_of_dvd pos
@@ -692,11 +646,8 @@ lemma row_high (ha : 6 ≤ a) (li : i < a) : a ^ 10 + i ≤ a ^ 11 := by
 lemma split_input (ha : 6 ≤ a) (lz : z < 9 * (a * log a)) :
     ∃ i < a, ∃ j < 9 * log a, z = i * (9 * log a) + j := by
   rw [mul_left_comm] at lz
-  use z / (9 * log a)
-  constructor
-  · exact div_lt_of_lt_mul lz
-  use z % (9 * log a)
-  exact ⟨mod_lt _ (gap_positive ha).right.right, by rw [mul_comm, div_add_mod]⟩
+  exact ⟨z / (9 * log a), div_lt_of_lt_mul lz, z % (9 * log a),
+    mod_lt _ (gap_positive ha).right.right, by rw [mul_comm, div_add_mod]⟩
 
 /-! ## Prime compression -/
 
@@ -715,13 +666,7 @@ lemma gap_route_total (ha : 6 ≤ a) (gap : ∀ p ≤ a ^ 11, IsPrime p → p �
   have pos := pow_pos (gap_positive ha).left 10
   obtain ⟨y, ly, hit⟩ := route_exists pos li lj (row_room ha i)
     (fun p lp ↦ gap p (lp.trans (row_high ha li)))
-  use y
-  constructor
-  · exact ly.trans_le (gap_capacity ha)
-  use i
-  constructor
-  · exact li
-  use j
+  exact ⟨y, ly.trans_le (gap_capacity ha), i, li, j, lj, eq, hit⟩
 
 lemma gap_route_disjoint (ha : 6 ≤ a) (hz : GapRoute a z y) (hw : GapRoute a w y) : z = w := by
   obtain ⟨i, li, j, lj, ez, u⟩ := hz

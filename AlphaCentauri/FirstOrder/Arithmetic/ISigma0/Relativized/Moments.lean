@@ -24,7 +24,7 @@ lemma graph_term (T : ArithmeticSemiterm V k) :
 
 section ShortIntervals
 
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
+variable {m n X Y B u v c r k : V} {d : ℕ} {f g : V → V}
 
 def Brief (n : V) : Prop := ∃ X d, CountRoom X d ∧ n ≤ (log X) ^ d
 
@@ -35,8 +35,7 @@ lemma CountRoom.enlarge (room : CountRoom X d) (le : X ≤ Y) : CountRoom Y d :=
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Brief.mono (h : Brief n) (le : m ≤ n) : Brief m := by
   obtain ⟨X, d, room, bound⟩ := h
-  use X
-  exact ⟨d, room, le.trans bound⟩
+  exact ⟨X, d, room, le.trans bound⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
@@ -47,8 +46,7 @@ lemma brief_of_bound (h : n ≤ (log X) ^ d) : Brief n := by
   have lim : (cutoff d 1 : V) ≤ log Y :=
     (standard_power (V := V) (cutoff d 1)).log_eq_of_exp.ge.trans
       (log_monotone (show L ≤ Y from le_add_self))
-  use Y
-  exact ⟨d, ⟨one_lt_two.trans_le two, lim⟩,
+  exact ⟨Y, d, ⟨one_lt_two.trans_le two, lim⟩,
     h.trans (pow_le_pow_left₀ (Arithmetic.zero_le _) (log_monotone xl) d)⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -97,12 +95,6 @@ lemma Brief.sum (l : Brief n) (df : Graph₁ f) : ∃! y, Sums n f y := by
   exact lt_of_le_of_lt (ht ![i]) ((Tarski.Structure.Monotone.term_monotone t
     (fun j ↦ by cases j using Fin.cases <;> simp [hi.le]) (fun _ ↦ le_rfl)).trans_lt top)
 
-end ShortIntervals
-
-section ShortTotal
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
-
 open Classical in
 noncomputable def total (n : V) (f : V → V) : V :=
   if h : ∃ y, Sums n f y then Classical.choose h else 0
@@ -149,12 +141,6 @@ lemma Brief.choose_count (l : Brief n) (P : V → Prop) [𝚺ᴿ₀.DefinablePre
     CountOf n P (total n (fun i ↦ truthBit (P i))) :=
   l.tot (bit_defined P)
 
-end ShortTotal
-
-section SumParameter
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
-
 private def fixArg (φ : Semiformula ℒₒᵣ(R) ℕ 3) : Semiformula ℒₒᵣ(R) ℕ 2 :=
   “i v. !(Rew.shift ▹ φ) &0 i v”
 
@@ -166,8 +152,7 @@ lemma parameter_formula {F : V → V → V → Prop} [hF : 𝚺ᴿ₀.DefinableR
       ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 φ ∧ F = fun t i v ↦ φ.Eval ![t, i, v] e := by
     rcases hF with ⟨θ, hp⟩
     have : Inhabited V := Classical.inhabited_of_nonempty'
-    use θ.val.enumerateFVar
-    exact ⟨(Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
+    exact ⟨θ.val.enumerateFVar, (Rew.rewriteMap θ.val.idxOfFVar) ▹ θ.val, by simp,
       by funext t i v; simp [Semiformula.eval_rewriteMap, hp.df.iff]⟩
   have hs : ℬ[<, ℒₒᵣ(R)].Hierarchy 𝚺 0 (fixArg φ) := by simp [fixArg, hφ]
   have hd := poly_bounded hs d 0
@@ -192,8 +177,7 @@ lemma parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
     rw [show ![v 0] = v by funext i; cases i using Fin.cases <;> simp]
   have := da.bound
   have := da.graph
-  use fun x ↦ X + A x + 1
-  refine ⟨by definability, fun x ↦ ⟨le_trans le_self_add le_self_add, ?_⟩⟩
+  refine ⟨fun x ↦ X + A x + 1, by definability, fun x ↦ ⟨le_trans le_self_add le_self_add, ?_⟩⟩
   intro i hi
   apply lt_succ_iff_le.mpr
   apply le_trans _ le_add_self
@@ -204,12 +188,6 @@ lemma parameter_majorant {q : V → V → V} (bd : Bounded₂ q) (X n : V) :
   apply Tarski.Structure.Monotone.term_monotone t _ (fun _ ↦ le_rfl)
   intro k
   exact Fin.cases le_rfl (fun k ↦ Fin.cases hi.le (fun j ↦ Fin.elim0 j) k) k
-
-end SumParameter
-
-section TotalFamily
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma specialize_sum (G : V → V → V → V → Prop) [𝚺ᴿ₀.DefinableRel₄ G]
@@ -270,12 +248,6 @@ lemma Brief.family (l : Brief n) {q : V → V → V} (dq : Graph₂ q) :
   · intro v
     exact ⟨fun e ↦ e.symm ▸ (proof (v 1)).1, (proof (v 1)).2 _⟩
 
-end TotalFamily
-
-section TotalRules
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
-
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma definable_pair_lift {z : V → V} (dz : Graph₁ z) :
     Graph₂ (fun i j ↦ z ⟪i, j⟫) := by
@@ -326,7 +298,7 @@ lemma Brief.spatial_sum (l : Brief m) (r : Brief n) {q : V → V → V}
   have := dq.graph
   exact ⟨_, fun i _ ↦ r.tot (f := fun j ↦ q i j) (by definability), l.tot (r.family dq)⟩
 
-end TotalRules
+end ShortIntervals
 
 section MatrixRows
 
@@ -361,7 +333,7 @@ end MatrixRows
 
 section FailureParts
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n X D j y q a c : V} {d : ℕ}
 
 namespace WordField
 
@@ -409,7 +381,7 @@ end FailureParts
 
 section RivalChange
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n X D y q z a b c r : V} {d : ℕ}
 
 namespace WordField
 
@@ -423,13 +395,11 @@ lemma restriction_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   · intro test u hu
     obtain ⟨t, ⟨ht, rfl⟩, _⟩ := F.solve_mul hc nc hu
     obtain ⟨x, hx, e, v⟩ := test t ht
-    use x
-    exact ⟨hx, (F.rescale_on_curve hp ht hc scale y x).mp e,
+    exact ⟨x, hx, (F.rescale_on_curve hp ht hc scale y x).mp e,
       (F.substitute_evaluation hp hK hc ht h sub _).mp v⟩
   · intro test t ht
     obtain ⟨x, hx, e, v⟩ := test _ (F.closed.mul_lt _ hc _ ht)
-    use x
-    exact ⟨hx, (F.rescale_on_curve hp ht hc scale y x).mpr e,
+    exact ⟨x, hx, (F.rescale_on_curve hp ht hc scale y x).mpr e,
       (F.substitute_evaluation hp hK hc ht h sub _).mpr v⟩
 
 lemma rival_change (hp : Exponential w p) (hK : Exponential (w * n) K)
@@ -443,13 +413,11 @@ lemma rival_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   constructor
   · rintro ⟨a, ha, good, bad⟩
     obtain ⟨b, ⟨hb, sub⟩, _⟩ := perm.forward a ha
-    use b
-    exact ⟨hb, (F.restriction_change hp hK hc nc h sub scale f y).mpr good,
+    exact ⟨b, hb, (F.restriction_change hp hK hc nc h sub scale f y).mpr good,
       (F.competitor_change hp hK room short hc nc h ha hb sub scale G H y D).mpr bad⟩
   · rintro ⟨b, hb, good, bad⟩
     obtain ⟨a, ⟨ha, sub⟩, _⟩ := perm.backward b hb
-    use a
-    exact ⟨ha, (F.restriction_change hp hK hc nc h sub scale f y).mp good,
+    exact ⟨a, ha, (F.restriction_change hp hK hc nc h sub scale f y).mp good,
       (F.competitor_change hp hK room short hc nc h ha hb sub scale G H y D).mp bad⟩
 
 end WordField
@@ -458,7 +426,7 @@ end RivalChange
 
 section ShortMass
 
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
+variable {m n v a b r : V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma bit_matrix (P : V → V → Prop) [𝚺ᴿ₀.DefinableRel P] :
@@ -498,7 +466,7 @@ end ShortMass
 
 section RivalAverage
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n X D y q b r : V} {d : ℕ}
 
 namespace WordField
 
@@ -533,7 +501,7 @@ end RivalAverage
 
 section FailureUnion
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n D j y q z a : V}
 
 namespace WordField
 
@@ -570,14 +538,14 @@ end FailureUnion
 
 section RateArithmetic
 
-variable {p w K X s h H D R U W T A B : V} {d C : ℕ}
+variable {p w K X s v H D R U W T A B : V} {d C : ℕ}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma error_coefficient (high : 1 < H) (small : h < H) : 128 + 32 * h < H ^ 8 := by
+lemma error_coefficient (high : 1 < H) (small : v < H) : 128 + 32 * v < H ^ 8 := by
   have two := one_lt_iff_two_le.mp high
   have e : (128 : V) ≤ 64 * H :=
     le_trans (show (128 : V) ≤ 64 * 2 by exact le_of_eq (by grind)) (Arithmetic.mul_le_mul_left two)
-  have f : 32 * h < 64 * H := by
+  have f : 32 * v < 64 * H := by
     have e₀ : (0 : V) < 32 := by exact_mod_cast (by decide : 0 < 32)
     have e₁ : (32 : V) ≤ 64 := by exact_mod_cast (by decide : 32 ≤ 64)
     exact (mul_lt_mul_of_pos_left small e₀).trans_le (Arithmetic.mul_le_mul_right e₁)
@@ -626,7 +594,7 @@ end RateArithmetic
 
 section UniqueRestriction
 
-variable {p w K X s a b y q j : V} {d C : ℕ}
+variable {p w K X s a b y q : V} {d C : ℕ}
 
 namespace DecoderScale
 
@@ -675,7 +643,7 @@ end UniqueRestriction
 
 section LocalBounds
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w K X y q a b s : V} {d C : ℕ}
 
 namespace WordField
 
@@ -763,8 +731,7 @@ def LocalBounds (X : V) (C d : ℕ) : Prop :=
 lemma LocalBounds.curves (h : LocalBounds X C d) : CurveInputs X C d := by
   intro s w p K S F
   obtain ⟨miss, lists⟩ := h s w p K S F
-  use gridLocation s p 32
-  exact ⟨inferInstance, inferInstance, S.interpolation F,
+  exact ⟨gridLocation s p 32, inferInstance, inferInstance, S.interpolation F,
       S.rate F miss lists _⟩
 
 lemma exists_estimates_of_localBounds (C d : ℕ) (hc : 1 ≤ C)
@@ -779,7 +746,7 @@ end LocalBoundEstimates
 
 section PackSum
 
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
+variable {m n u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 lemma Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
     total (m * n) f = total n (fun j ↦ total m (fun i ↦ f (i + m * j))) := by
@@ -792,8 +759,7 @@ lemma Brief.pack (l : Brief m) (r : Brief n) (df : Graph₁ f) :
   have db : Graph₁ (fun j ↦ u (m * j)) := by definability
   symm
   apply Sums.total_eq
-  use fun j ↦ u (m * j)
-  refine ⟨⟨db.bound, db.graph, by simp [h.zero], ?_⟩, e⟩
+  refine ⟨fun j ↦ u (m * j), ⟨db.bound, db.graph, by simp [h.zero], ?_⟩, e⟩
   intro j hj
   have top : m * (j + 1) ≤ m * n := Arithmetic.mul_le_mul_left (succ_le_iff_lt.mpr hj)
   rw [mul_add, mul_one] at top
@@ -823,12 +789,6 @@ lemma Brief.unpack (l : Brief m) (r : Brief n) (df : Graph₁ f)
   symm
   apply l.identify (f := fun i ↦ q j i) (by definability)
   exact fun i hi ↦ (e i hi j hj).symm
-
-end PackSum
-
-section Gram
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma matrix_weight {Q : V → V → V} (dq : Graph₂ Q)
@@ -869,12 +829,6 @@ lemma Brief.gram_def (l : Brief m) {U W : V → V → V}
   have := dw.bound
   have := dw.graph
   exact l.family₂ (q := fun j k i ↦ U i j * W i k) (by definability)
-
-end Gram
-
-section SecondMoment
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
 
 lemma Brief.column_mean (l : Brief m) (r : Brief n) {U : V → V → V}
     (du : Graph₂ U) (eq : ∀ j < n, total m (fun i ↦ U i j) = m * a) :
@@ -920,12 +874,6 @@ lemma Brief.second_moment (l : Brief m) (r : Brief n) {U : V → V → V}
   exact (r.diagonal (l.gram_def du du) diag
     (fun j hj k hk ne ↦ (off j hj k hk ne).le)).trans_eq (by grind)
 
-end SecondMoment
-
-section TailSquare
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
-
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma gap_square (le : a + c ≤ b) : c * c + 2 * b * a ≤ a * a + b * b := by
   have eq := sub_add_self_of_le (le_self_add.trans le : a ≤ b)
@@ -959,12 +907,6 @@ lemma brief_chebyshev {P : V → Prop} (count : CountOf m P v) (s : Sums m f (m 
   apply (add_le_add_iff_right (D * D * (2 * b) * (m * b))).mp
   exact g.trans_eq (by grind)
 
-end TailSquare
-
-section Variance
-
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
-
 lemma Brief.variance (l : Brief m) (r : Brief n) (hn : 0 < n) (hc : 0 < c)
     {U : V → V → V} (du : Graph₂ U) {D : V} {P : V → Prop}
     (dp : 𝚺ᴿ₀.DefinablePred P)
@@ -995,11 +937,11 @@ lemma Brief.variance (l : Brief m) (r : Brief n) (hn : 0 < n) (hc : 0 < c)
     (Arithmetic.mul_le_mul_right le)))
   exact le_of_eq (by grind)
 
-end Variance
+end PackSum
 
 section CurveMatrix
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P y q z : V}
 
 namespace WordField
 
@@ -1037,7 +979,7 @@ end CurveMatrix
 
 section PackProduct
 
-variable {m n X Y B u v a b c r k : V} {d : ℕ} {f g : V → V}
+variable {m n r : V} {f g : V → V}
 
 lemma Brief.coord (l : Brief m) (df : Graph₁ f) :
     total (m * m) (fun z ↦ f (z % m)) = m * total m f := by
@@ -1066,7 +1008,7 @@ end PackProduct
 
 section CurveVariance
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P D j y q z a r : V}
 
 namespace WordField
 
@@ -1123,7 +1065,7 @@ end CurveVariance
 
 section ShiftedScore
 
-variable {p P m a b c : V} {A B : V → Prop} {w : V → V}
+variable {p P a : V} {A B : V → Prop} {w : V → V}
 
 noncomputable def votes (p P : V) (A : V → Prop) (x : V) : V :=
   tally p (fun v ↦ A (x + P * v))
@@ -1176,7 +1118,7 @@ end ShiftedScore
 
 section ScoreGap
 
-variable {p P m a b c D W u v z : V} {A B : V → Prop} {w : V → V}
+variable {p P m a b D W u v z : V} {A B : V → Prop} {w : V → V}
 
 lemma sum_shift {f g : V → V} (l : Brief m) (df : Graph₁ f)
     (dg : Graph₁ g) (dw : Graph₁ w)
@@ -1230,7 +1172,7 @@ end ScoreGap
 
 section TrueEvent
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n y q z a r : V}
 
 namespace WordField
 
@@ -1300,7 +1242,7 @@ lemma compose_row {x : V → V → V} {f : V → V} (dx : Graph₂ x)
   have := df.graph
   definability
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n D y q a : V}
 
 namespace WordField
 
@@ -1334,7 +1276,7 @@ end Deficient
 
 section MissBound
 
-variable {p w K X s a b y q j : V} {d C : ℕ}
+variable {p w K X s a b y q : V} {d C : ℕ}
 
 namespace DecoderScale
 
@@ -1387,7 +1329,7 @@ end MissBound
 
 section ListScalar
 
-variable {m n h p D N a b u v x y S A B : V}
+variable {m n q p D N a b u v S A B : V}
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma correlation_square (D N u v : V) :
@@ -1422,8 +1364,8 @@ lemma row_square (D : V) (size : u + v = N)
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma list_energy (pass : D * B + m * N ≤ D * A)
     (sqsum : 2 * D * N * A + m * (D ^ 2 * N ^ 2) ≤ 2 * D * N * B + (2 * D ^ 2 * S + m * N ^ 2))
-    (gram : 2 * S ≤ N * (N * (m + p * h) + m * h)) :
-    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + m * h) := by
+    (gram : 2 * S ≤ N * (N * (m + p * q) + m * q)) :
+    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * q) + m * q) := by
   apply (add_le_add_iff_right (2 * D * N * B + m * (D ^ 2 * N ^ 2) + m * N ^ 2)).mp
   calc
     _ = 2 * N * (D * B + m * N) + m * (D ^ 2 * N ^ 2) := by grind
@@ -1432,22 +1374,22 @@ lemma list_energy (pass : D * B + m * N ≤ D * A)
     _ = 2 * D * N * A + m * (D ^ 2 * N ^ 2) := by ac_rfl
     _ ≤ _ := sqsum
     _ = 2 * D * N * B + (D ^ 2 * (2 * S) + m * N ^ 2) := by ac_rfl
-    _ ≤ 2 * D * N * B + (D ^ 2 * (N * (N * (m + p * h) + m * h)) + m * N ^ 2) :=
+    _ ≤ 2 * D * N * B + (D ^ 2 * (N * (N * (m + p * q) + m * q)) + m * N ^ 2) :=
       add_le_add_right (add_le_add_left (Arithmetic.mul_le_mul_left gram) _) _
     _ = _ := by grind
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * h * D ^ 2 ≤ n)
-    (e : p * n * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + p * n * h)) : N ≤ 2 * h * D ^ 2 := by
+lemma list_cancel (hp : 0 < p) (hn : 0 < n) (room : 2 * q * D ^ 2 ≤ n)
+    (e : p * n * N ^ 2 ≤ D ^ 2 * N * (N * (p * q) + p * n * q)) : N ≤ 2 * q * D ^ 2 := by
   rcases (Arithmetic.zero_le N).eq_or_lt with z | pos
   · rw [← z]; exact Arithmetic.zero_le _
   apply (mul_le_mul_iff_right₀ (mul_pos (mul_pos hp hn) pos)).mp
   apply (add_le_add_iff_left (p * n * N ^ 2)).mp
   calc
     _ = 2 * (p * n * N ^ 2) := by grind
-    _ ≤ 2 * (D ^ 2 * N * (N * (p * h) + p * n * h)) := Arithmetic.mul_le_mul_left e
-    _ = p * N ^ 2 * (2 * h * D ^ 2) + p * n * N * (2 * h * D ^ 2) := by grind
-    _ ≤ p * N ^ 2 * n + p * n * N * (2 * h * D ^ 2) := add_le_add_left
+    _ ≤ 2 * (D ^ 2 * N * (N * (p * q) + p * n * q)) := Arithmetic.mul_le_mul_left e
+    _ = p * N ^ 2 * (2 * q * D ^ 2) + p * n * N * (2 * q * D ^ 2) := by grind
+    _ ≤ p * N ^ 2 * n + p * n * N * (2 * q * D ^ 2) := add_le_add_left
         (Arithmetic.mul_le_mul_left room) _
     _ = _ := by ac_rfl
 
@@ -1455,7 +1397,7 @@ end ListScalar
 
 section ListGram
 
-variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
+variable {m n e p N : V} {U W : V → V → V} {L : V → Prop}
 
 noncomputable def innerSum (m : V) (U : V → V → V) (j k : V) :=
   total m (fun i ↦ U i j * U i k)
@@ -1473,9 +1415,9 @@ lemma Brief.inner_bound (l : Brief m) (r : Brief n)
     (du : Graph₂ U) (dw : Graph₂ W)
     (active : CountOf n L N)
     (cap : ∀ j < n, 2 * (total n (innerSum m U j) + total n (innerSum m W j)) ≤
-      (N * (m + p * h) + m * h) * truthBit (L j)) :
-    2 * (squareMass m n U + squareMass m n W) ≤ N * (N * (m + p * h) + m * h) := by
-  rw [mul_comm N (N * (m + p * h) + m * h)]
+      (N * (m + p * e) + m * e) * truthBit (L j)) :
+    2 * (squareMass m n U + squareMass m n W) ≤ N * (N * (m + p * e) + m * e) := by
+  rw [mul_comm N (N * (m + p * e) + m * e)]
   exact (((l.inner_rows r du).add (l.inner_rows r dw)).scale 2).mono
     (Sums.scale active _) cap
 
@@ -1483,7 +1425,7 @@ end ListGram
 
 section ListInequality
 
-variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
+variable {m n q p D N : V} {U W A B : V → V → V} {L : V → Prop}
 
 def Aligned (m n N : V) (U W A B : V → V → V) : Prop :=
   ∀ i < m, total n (U i) + total n (W i) = N ∧
@@ -1508,8 +1450,8 @@ lemma Brief.list_inequality (l : Brief m) (r : Brief n)
     (pass : ∀ j < n, D * total m (fun i ↦ B i j) + m * truthBit (L j) ≤
       D * total m (fun i ↦ A i j))
     (cap : ∀ j < n, 2 * (total n (innerSum m U j) + total n (innerSum m W j)) ≤
-      (N * (m + p * h) + m * h) * truthBit (L j)) :
-    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * h) + m * h) := by
+      (N * (m + p * q) + m * q) * truthBit (L j)) :
+    m * N ^ 2 ≤ D ^ 2 * N * (N * (p * q) + m * q) := by
   apply list_energy (l.column_pass r da db active pass) _ (l.inner_bound r du dw active cap)
   have su := l.tot (square_function (r.family du))
   have sw := l.tot (square_function (r.family dw))
@@ -1567,7 +1509,7 @@ end LeastCompetitor
 
 section ActiveColumns
 
-variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
+variable {m n x N a b : V} {A B : V → V → V} {L : V → Prop}
 
 noncomputable def activeBit (L : V → Prop) (T : V → V → Prop) (i j : V) : V :=
   truthBit (L j ∧ T i j)
@@ -1618,7 +1560,7 @@ end ActiveColumns
 
 section ActiveInner
 
-variable {m n h p D N a b u v x y S : V} {U W A B : V → V → V} {L : V → Prop}
+variable {m n v p N a b : V} {U : V → V → V} {L : V → Prop}
 
 variable {T : V → V → Prop} {j k : V}
 
@@ -1648,11 +1590,11 @@ lemma active_inner (l : Brief m) (dL : 𝚺ᴿ₀.DefinablePred L)
 
 lemma active_cap (l : Brief m) (r : Brief n) (active : CountOf n L N)
     (dL : 𝚺ᴿ₀.DefinablePred L) (dt : 𝚺ᴿ₀.DefinableRel T)
-    (estimate : L j → ∃ E : V → Prop, ∃ z ≤ h, CountOf n E z ∧
-      ∀ k < n, L k → 2 * tally m (fun i ↦ T i j ↔ T i k) ≤ (m + p * h) + m * truthBit (E k)) :
+    (estimate : L j → ∃ E : V → Prop, ∃ z ≤ v, CountOf n E z ∧
+      ∀ k < n, L k → 2 * tally m (fun i ↦ T i j ↔ T i k) ≤ (m + p * v) + m * truthBit (E k)) :
     2 * (total n (innerSum m (activeBit L T) j) +
       total n (innerSum m (activeBit L (fun i j ↦ ¬ T i j)) j)) ≤
-      (N * (m + p * h) + m * h) * truthBit (L j) := by
+      (N * (m + p * v) + m * v) * truthBit (L j) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have dn : 𝚺ᴿ₀.DefinableRel (fun i j ↦ ¬ T i j) := by definability
   have line {U : V → V → V} (du : Graph₂ U) :
@@ -1680,7 +1622,7 @@ end ActiveInner
 
 section TestSign
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w K n y z a b : V}
 
 namespace WordField
 
@@ -1721,7 +1663,7 @@ lemma same_sign (hp : Exponential w p) (hK : Exponential (w * n) K)
   rw [F.minus_iff hp hK hi hu eu, F.minus_iff hp hK hi hv ev]
   constructor
   · intro e
-    use u, hu, v, hv, eu, ev
+    refine ⟨u, hu, v, hv, eu, ev, ?_⟩
     rcases F.char_binary u (i % p) with z | z <;> rcases F.char_binary v (i % p) with t | t <;>
       simp [z, t] at e ⊢
   · rintro ⟨x, hx, y, hy, ex, ey, e⟩
@@ -1734,7 +1676,7 @@ end TestSign
 
 section TestCorrelation
 
-variable {p w K X s a b y q j : V} {d C : ℕ}
+variable {p w K X s a b : V} {d C : ℕ}
 
 namespace DecoderScale
 
@@ -1786,7 +1728,7 @@ end TestCorrelation
 
 section ScoreAlignment
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n j y q z a r : V}
 
 namespace WordField
 
@@ -1830,7 +1772,7 @@ end ScoreAlignment
 
 section ActiveScore
 
-variable {p w m P K n X D j y q z a b c r s : V} {d C : ℕ}
+variable {p w m P K n X D j y q a b s : V} {d C : ℕ}
 
 namespace WordField
 
@@ -1877,7 +1819,7 @@ end ActiveScore
 
 section Repetitions
 
-variable {p w K X s a b y q j : V} {d C : ℕ}
+variable {p w K X s a j : V} {d C : ℕ}
 
 namespace DecoderScale
 
@@ -1924,7 +1866,7 @@ end Repetitions
 
 section ListBound
 
-variable {p w K X s a b y q j : V} {d C : ℕ}
+variable {p w K X s a y q j : V} {d C : ℕ}
 
 namespace DecoderScale
 

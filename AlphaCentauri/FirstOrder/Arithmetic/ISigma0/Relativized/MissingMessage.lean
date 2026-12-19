@@ -339,11 +339,11 @@ lemma eval_messageFormula (v : Fin 4 → V) (e : ℕ → V) :
       Message (fun y c i ↦ φ.Eval ![y, c, i] e) (v 0) (v 1) (v 2) (v 3) := by
   simp [messageFormula, Message, eval_firstGapFormula, Semiformula.eval_substs, le_iff_lt_succ]
 
-def missingTableFormula (M : Semiformula ℒₒᵣ(R) ℕ 4) : Formula ℒₒᵣ(R) ℕ :=
+def missingTableFormula (ψ : Semiformula ℒₒᵣ(R) ℕ 4) : Formula ℒₒᵣ(R) ℕ :=
   “∀ b, ∀ B, 0 < b → !exponentialDef.valᴿ b B →
     (∀ c < B, ∀ i <⁺ b, ∃ y < B, !φ y c i ∧ ∀ z < B, !φ z c i → z = y) →
-    (∀ j <⁺ b, ∃ y < B, !M B b y j ∧ ∀ z, !M B b z j → z = y) ∧
-    ¬∃ d < B, ∀ j <⁺ b, ∀ y < B, !M B b y j → !φ y d j”
+    (∀ j <⁺ b, ∃ y < B, !ψ B b y j ∧ ∀ z, !ψ B b z j → z = y) ∧
+    ¬∃ d < B, ∀ j <⁺ b, ∀ y < B, !ψ B b y j → !φ y d j”
 
 def messageSentence : Sentence ℒₒᵣ(R) :=
   .univCl (missingTableFormula φ (messageFormula φ))

@@ -18,74 +18,74 @@ open FFL.Entailment
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- `φ` is derivable in pure logic from finitely many sentences satisfying `σ`. -/
-def FefermanProvable (σ : ArithmeticSemisentence 1) (φ : V) : Prop :=
+/-- `φ` is derivable in pure logic from finitely many sentences satisfying `τ`. -/
+def FefermanProvable (τ : ArithmeticSemisentence 1) (φ : V) : Prop :=
   ∃ s : V, Derivable (∅ : ArithmeticTheory) s ∧
-    ∀ x ∈ s, x = φ ∨ ∃ a, (ℒₒᵣ).IsSentence a ∧ V ⊧/![a] σ ∧ x = neg ℒₒᵣ a
+    ∀ x ∈ s, x = φ ∨ ∃ a, (ℒₒᵣ).IsSentence a ∧ V ⊧/![a] τ ∧ x = neg ℒₒᵣ a
 
 @[inherit_doc]
-scoped notation "𝗣𝗿[" σ "]" => FefermanProvable σ
+notation "𝗣𝗿[" τ "]" => FefermanProvable τ
 
-/-- The formula defining `𝗣𝗿[σ]`. -/
-noncomputable def fefermanProvable (σ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
+/-- The formula defining `𝗣𝗿[τ]`. -/
+noncomputable def fefermanProvable (τ : ArithmeticSemisentence 1) : ArithmeticSemisentence 1 :=
   “φ. ∃ s, !(derivable (∅ : ArithmeticTheory)) s ∧
-    ∀ x ∈' s, x = φ ∨ ∃ a, !(isSentence ℒₒᵣ).sigma a ∧ !σ a ∧ !(negGraph ℒₒᵣ) x a”
+    ∀ x ∈' s, x = φ ∨ ∃ a, !(isSentence ℒₒᵣ).sigma a ∧ !τ a ∧ !(negGraph ℒₒᵣ) x a”
 
-/-- The sentence saying that `φ` is provable from the sentences satisfying `σ`. -/
-noncomputable abbrev fefermanProvabilityPred (σ : ArithmeticSemisentence 1)
-    (φ : ArithmeticSentence) : ArithmeticSentence := (fefermanProvable σ)/[⌜φ⌝]
+/-- The sentence saying that `φ` is provable from the sentences satisfying `τ`. -/
+noncomputable abbrev fefermanProvabilityPred (τ : ArithmeticSemisentence 1)
+    (φ : ArithmeticSentence) : ArithmeticSentence := (fefermanProvable τ)/[⌜φ⌝]
 
-/-- The consistency statement of the set of sentences satisfying `σ`. -/
-noncomputable def fefermanCon (σ : ArithmeticSemisentence 1) : ArithmeticSentence :=
-  ∼fefermanProvabilityPred σ ⊥
+/-- The consistency statement of the set of sentences satisfying `τ`. -/
+noncomputable def fefermanCon (τ : ArithmeticSemisentence 1) : ArithmeticSentence :=
+  ∼fefermanProvabilityPred τ ⊥
 
 @[inherit_doc]
-scoped notation "𝗖𝗼𝗻[" σ "]" => fefermanCon σ
+notation "𝗖𝗼𝗻[" τ "]" => fefermanCon τ
 
-variable {σ σ' : ArithmeticSemisentence 1}
+variable {τ τ' : ArithmeticSemisentence 1}
 
 @[simp]
-lemma models_fefermanProvable_iff {φ : V} : V ⊧/![φ] (fefermanProvable σ) ↔ 𝗣𝗿[σ] φ := by
+lemma models_fefermanProvable_iff {φ : V} : V ⊧/![φ] (fefermanProvable τ) ↔ 𝗣𝗿[τ] φ := by
   simp [fefermanProvable, FefermanProvable]
 
 @[simp]
-lemma models_fefermanCon_iff : V↓[ℒₒᵣ] ⊧ 𝗖𝗼𝗻[σ] ↔ ¬𝗣𝗿[σ] (⌜(⊥ : ArithmeticSentence)⌝ : V) := by
+lemma models_fefermanCon_iff : V↓[ℒₒᵣ] ⊧ 𝗖𝗼𝗻[τ] ↔ ¬𝗣𝗿[τ] (⌜(⊥ : ArithmeticSentence)⌝ : V) := by
   simp [fefermanCon, models_iff]
 
-lemma hierarchy_fefermanProvable {m : ℕ} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) (fefermanProvable σ) := by
+lemma hierarchy_fefermanProvable {m : ℕ} (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) τ) :
+    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) (fefermanProvable τ) := by
   have h₁ (n : ℕ) (θ : 𝚺ᴬ₁.Semisentence n) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) θ.val :=
     θ.sigma_prop.mono (by simp)
-  simp [fefermanProvable, hσ, h₁]
+  simp [fefermanProvable, hτ, h₁]
 
-lemma hierarchy_fefermanCon {m : ℕ} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ) :
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) 𝗖𝗼𝗻[σ] := by
-  simp [fefermanCon, hierarchy_fefermanProvable hσ]
+lemma hierarchy_fefermanCon {m : ℕ} (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) τ) :
+    ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) 𝗖𝗼𝗻[τ] := by
+  simp [fefermanCon, hierarchy_fefermanProvable hτ]
 
 namespace FefermanProvable
 
 variable {φ : V}
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-private lemma definable_of_hierarchy {m : ℕ} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ) :
-    𝚺ᴬ_[m + 1]-Predicate fun a : V ↦ V ⊧/![a] σ :=
+private lemma definable_of_hierarchy {m : ℕ} (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) τ) :
+    𝚺ᴬ_[m + 1]-Predicate fun a : V ↦ V ⊧/![a] τ :=
   Bounding.HierarchySymbol.Defined.to_definable
-    (φ := (Bounding.HierarchySymbol.Semiformula.mkSigma σ hσ : 𝚺ᴬ_[m + 1].Semisentence 1)) <|
+    (φ := (Bounding.HierarchySymbol.Semiformula.mkSigma τ hτ : 𝚺ᴬ_[m + 1].Semisentence 1)) <|
       .mk fun v ↦ by simp [← Matrix.fun_eq_vec_one]
 
-lemma definable {m : ℕ} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ) :
-    𝚺ᴬ_[m + 1]-Predicate (𝗣𝗿[σ] : V → Prop) :=
-  (definable_of_hierarchy (hierarchy_fefermanProvable hσ)).of_iff (by simp)
+lemma definable {m : ℕ} (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) τ) :
+    𝚺ᴬ_[m + 1]-Predicate (𝗣𝗿[τ] : V → Prop) :=
+  (definable_of_hierarchy (hierarchy_fefermanProvable hτ)).of_iff (by simp)
 
-lemma mono (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ → V ⊧/![a] σ') : 𝗣𝗿[σ] φ → 𝗣𝗿[σ'] φ := by
+lemma mono (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] τ → V ⊧/![a] τ') : 𝗣𝗿[τ] φ → 𝗣𝗿[τ'] φ := by
   rintro ⟨s, hs, H⟩
   use s, hs
   intro x hx
   refine (H x hx).imp_right ?_
-  rintro ⟨a, ha, hσ, hxa⟩
-  exact ⟨a, ha, h a ha hσ, hxa⟩
+  rintro ⟨a, ha, hτ, hxa⟩
+  exact ⟨a, ha, h a ha hτ, hxa⟩
 
-lemma of_axiom (hφ : (ℒₒᵣ).IsSentence φ) (h : V ⊧/![φ] σ) : 𝗣𝗿[σ] φ := by
+lemma of_axiom (hφ : (ℒₒᵣ).IsSentence φ) (h : V ⊧/![φ] τ) : 𝗣𝗿[τ] φ := by
   refine ⟨{φ, neg ℒₒᵣ φ}, Derivable.em (by simp [hφ.isSemiformula]) φ (by simp) (by simp), ?_⟩
   intro x hx
   refine (show x = φ ∨ x = neg ℒₒᵣ φ by simpa using hx).imp_right ?_
@@ -94,27 +94,27 @@ lemma of_axiom (hφ : (ℒₒᵣ).IsSentence φ) (h : V ⊧/![φ] σ) : 𝗣𝗿
 
 /-- In `𝗜𝚺 (m + 1)`, sentences provable from a `𝚺ᴬ_[m + 1]` axiom set are redundant as axioms. -/
 lemma of_forall_provable_of_hierarchy {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)]
-    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ)
-    (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ' → 𝗣𝗿[σ] a) :
-    𝗣𝗿[σ'] φ → 𝗣𝗿[σ] φ := by
+    (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) τ)
+    (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] τ' → 𝗣𝗿[τ] a) :
+    𝗣𝗿[τ'] φ → 𝗣𝗿[τ] φ := by
   rintro ⟨s, hs, H⟩
   have hP {Q : V → Prop} (hQ : 𝚺ᴬ_[m + 1]-Predicate Q) :
       𝚺ᴬ_[m + 1]-Predicate fun x ↦ ∃ a, (ℒₒᵣ).IsSentence a ∧ Q a ∧ x = neg ℒₒᵣ a := by
     definability
-  apply hs.exists_of_forall_neg (hP (definable_of_hierarchy hσ))
+  apply hs.exists_of_forall_neg (hP (definable_of_hierarchy hτ))
   intro x hx
   refine (H x hx).imp_right ?_
-  rintro ⟨a, ha, hσ', hxa⟩
-  exact ⟨a, hxa, h a ha hσ'⟩
+  rintro ⟨a, ha, hτ', hxa⟩
+  exact ⟨a, hxa, h a ha hτ'⟩
 
-lemma of_forall_provable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ' → 𝗣𝗿[σ] a) :
-    𝗣𝗿[σ'] φ → 𝗣𝗿[σ] φ := by
-  obtain ⟨m, hm⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] σ
+lemma of_forall_provable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] τ' → 𝗣𝗿[τ] a) :
+    𝗣𝗿[τ'] φ → 𝗣𝗿[τ] φ := by
+  obtain ⟨m, hm⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] τ
   exact of_forall_provable_of_hierarchy ((hm 𝚺).mono m.le_succ) h
 
 /-- - [Nie05, Lemma 1(a)] -/
 lemma and_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (hφ : (ℒₒᵣ).IsSentence φ) :
-    𝗣𝗿[fefermanProvable σ ⋏ fefermanProvable σ'] φ ↔ 𝗣𝗿[σ] φ ∧ 𝗣𝗿[σ'] φ := by
+    𝗣𝗿[fefermanProvable τ ⋏ fefermanProvable τ'] φ ↔ 𝗣𝗿[τ] φ ∧ 𝗣𝗿[τ'] φ := by
   constructor
   · intro h
     constructor <;> apply of_forall_provable _ h <;> simp +contextual
@@ -126,14 +126,14 @@ section Theory
 variable {T : ArithmeticTheory} [T.Δ₁]
 
 lemma provable (hφ : IsFormula ℒₒᵣ φ)
-    (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] σ → Provable T a) :
-    𝗣𝗿[σ] φ → Provable T φ := by
+    (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] τ → Provable T a) :
+    𝗣𝗿[τ] φ → Provable T φ := by
   rintro ⟨s, hs, H⟩
   apply hs.of_empty.toProvable_of_forall_neg hφ
   intro x hx
   refine (H x hx).imp_right ?_
-  rintro ⟨a, ha, hσ, hxa⟩
-  exact ⟨a, hxa, h a ha hσ⟩
+  rintro ⟨a, ha, hτ, hxa⟩
+  exact ⟨a, hxa, h a ha hτ⟩
 
 lemma of_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (h : Provable T φ) :
     𝗣𝗿[T.Δ₁ch.val] φ := by
@@ -174,37 +174,37 @@ lemma iff_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence
 end Theory
 
 lemma standard_iff {φ : ArithmeticSentence} :
-    𝗣𝗿[σ] (⌜φ⌝ : ℕ) ↔ {τ : ArithmeticSentence | ℕ ⊧/![⌜τ⌝] σ} ⊢ φ := by
+    𝗣𝗿[τ] (⌜φ⌝ : ℕ) ↔ {σ : ArithmeticSentence | ℕ ⊧/![⌜σ⌝] τ} ⊢ φ := by
   constructor
   · rintro ⟨s, hs, H⟩
-    have hU : {τ : ArithmeticSentence | ℕ ⊧/![⌜τ⌝] σ ∧ neg ℒₒᵣ (⌜τ⌝ : ℕ) ∈ s}.Finite := by
-      apply Set.Finite.of_injOn (f := fun τ ↦ neg ℒₒᵣ (⌜τ⌝ : ℕ)) _ _ (Set.finite_Iio s)
-      · rintro τ ⟨-, hτ⟩
-        exact lt_of_mem hτ
-      · intro τ _ τ' _ h
+    have hU : {σ : ArithmeticSentence | ℕ ⊧/![⌜σ⌝] τ ∧ neg ℒₒᵣ (⌜σ⌝ : ℕ) ∈ s}.Finite := by
+      apply Set.Finite.of_injOn (f := fun σ ↦ neg ℒₒᵣ (⌜σ⌝ : ℕ)) _ _ (Set.finite_Iio s)
+      · rintro σ ⟨-, hσ⟩
+        exact lt_of_mem hσ
+      · intro σ _ σ' _ h
         simpa [neg_inj_iff] using h
     let _ := Theory.Δ₁.ofFinite _ hU
-    apply (WeakerThan.ofSubset (fun τ hτ ↦ hτ.1) :
-      {τ : ArithmeticSentence | ℕ ⊧/![⌜τ⌝] σ ∧ neg ℒₒᵣ (⌜τ⌝ : ℕ) ∈ s} ⪯ _).pbl
+    apply (WeakerThan.ofSubset (fun σ hσ ↦ hσ.1) :
+      {σ : ArithmeticSentence | ℕ ⊧/![⌜σ⌝] τ ∧ neg ℒₒᵣ (⌜σ⌝ : ℕ) ∈ s} ⪯ _).pbl
     apply Provable.sound
     apply hs.of_empty.toProvable_of_forall_neg (by simp)
     intro x hx
     refine (H x hx).imp_right ?_
-    rintro ⟨a, ha, hσ, rfl⟩
-    obtain ⟨τ, rfl⟩ := ha.sound
-    exact ⟨_, rfl, internalize_provability <| by_axm (And.intro hσ hx)⟩
+    rintro ⟨a, ha, hτ, rfl⟩
+    obtain ⟨σ, rfl⟩ := ha.sound
+    exact ⟨_, rfl, internalize_provability <| by_axm (And.intro hτ hx)⟩
   · intro h
     obtain ⟨U, hU, hfin, hφ⟩ := Compact.finite_provable h
     let _ := Theory.Δ₁.ofFinite U hfin
-    have hT (p : ℕ) (hp : p ∈ Theory.Δ₁Class U) : ∃ τ ∈ U, p = ⌜τ⌝ := by
+    have hT (p : ℕ) (hp : p ∈ Theory.Δ₁Class U) : ∃ σ ∈ U, p = ⌜σ⌝ := by
       simpa using (Derivation.mem_deltaClass_ofList_iff hfin.toFinset.toList p).mp hp
     apply mono _ <| of_provable _ (internalize_provability hφ)
     · intro a _ ha
-      obtain ⟨τ, hτ, rfl⟩ := hT a ha
-      exact hU hτ
+      obtain ⟨σ, hσ, rfl⟩ := hT a ha
+      exact hU hσ
     · intro a ha
-      obtain ⟨τ, -, rfl⟩ := hT a ha
-      exact .quote τ
+      obtain ⟨σ, -, rfl⟩ := hT a ha
+      exact .quote σ
 
 end FefermanProvable
 
@@ -224,8 +224,8 @@ lemma provable_fefermanCon_iff_consistent (T : ArithmeticTheory) [T.Δ₁] [Theo
   cl_prover [h]
 
 /-- - [Nie05, Lemma 1(b)] -/
-theorem provable_fefermanCon_and_iff (σ σ' : ArithmeticSemisentence 1) :
-    𝗣𝗔 ⊢ 𝗖𝗼𝗻[σ] ⋎ 𝗖𝗼𝗻[σ'] 🡘 𝗖𝗼𝗻[fefermanProvable σ ⋏ fefermanProvable σ'] :=
+theorem provable_fefermanCon_and_iff (τ τ' : ArithmeticSemisentence 1) :
+    𝗣𝗔 ⊢ 𝗖𝗼𝗻[τ] ⋎ 𝗖𝗼𝗻[τ'] 🡘 𝗖𝗼𝗻[fefermanProvable τ ⋏ fefermanProvable τ'] :=
   complete 𝗣𝗔 _ fun (V : Type) _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := inferInstance
     simp [FefermanProvable.and_iff, imp_iff_not_or]

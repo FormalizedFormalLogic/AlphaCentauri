@@ -19,39 +19,39 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 section SumRules
 
 /-- A bounded-definable running sum up to the endpoint n. -/
-structure Running (n : V) (f f₀ : V → V) : Prop where
-  bounded : Bounded₁ f₀
-  formula : 𝚺ᴿ₀.DefinableFunction₁ f₀
-  zero : f₀ 0 = 0
-  next : ∀ i < n, f₀ (i + 1) = f₀ i + f i
+structure Running (n : V) (f u : V → V) : Prop where
+  bounded : Bounded₁ u
+  formula : 𝚺ᴿ₀.DefinableFunction₁ u
+  zero : u 0 = 0
+  next : ∀ i < n, u (i + 1) = u i + f i
 
-def Sums (n : V) (f : V → V) (a : V) : Prop := ∃ f₀, Running n f f₀ ∧ f₀ n = a
+def Sums (n : V) (f : V → V) (a : V) : Prop := ∃ u, Running n f u ∧ u n = a
 
-variable {n m a b : V} {f g f₀ f₁ : V → V}
+variable {n m a b : V} {f g u v : V → V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma Running.restrict (hu : Running n f f₀) (hm : m ≤ n) : Running m f f₀ :=
+lemma Running.restrict (hu : Running n f u) (hm : m ≤ n) : Running m f u :=
   ⟨hu.bounded, hu.formula, hu.zero, fun i h ↦ hu.next i (lt_of_lt_of_le h hm)⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma Running.sums (hu : Running n f f₀) : Sums n f (f₀ n) := ⟨f₀, hu, rfl⟩
+lemma Running.sums (hu : Running n f u) : Sums n f (u n) := ⟨u, hu, rfl⟩
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Sums.congr (ha : Sums n f a) (e : ∀ i < n, f i = g i) : Sums n g a := by
-  obtain ⟨f₀, hu, endpt⟩ := ha
-  use f₀
+  obtain ⟨u, hu, endpt⟩ := ha
+  use u
   exact ⟨⟨hu.bounded, hu.formula, hu.zero, fun i hi ↦ by rw [hu.next i hi, e i hi]⟩, endpt⟩
 
 lemma Sums.mono (ha : Sums n f a) (hb : Sums n g b) (le : ∀ i < n, f i ≤ g i) :
     a ≤ b := by
-  obtain ⟨f₀, hu, rfl⟩ := ha
-  obtain ⟨f₁, hv, rfl⟩ := hb
+  obtain ⟨u, hu, rfl⟩ := ha
+  obtain ⟨v, hv, rfl⟩ := hb
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ub := hu.bounded
   have uf := hu.formula
   have vb := hv.bounded
   have vf := hv.formula
-  suffices ∀ i ≤ n, f₀ i ≤ f₁ i from this n le_rfl
+  suffices ∀ i ≤ n, u i ≤ v i from this n le_rfl
   intro i
   induction i using Relativized.succ_induction
   · definability
@@ -68,15 +68,15 @@ lemma Sums.unique (ha : Sums n f a) (hb : Sums n f b) : a = b :=
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
     Sums n (fun i ↦ f i + g i) (a + b) := by
-  obtain ⟨f₀, hu, rfl⟩ := ha
-  obtain ⟨f₁, hv, rfl⟩ := hb
+  obtain ⟨u, hu, rfl⟩ := ha
+  obtain ⟨v, hv, rfl⟩ := hb
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ub := hu.bounded
   have uf := hu.formula
   have vb := hv.bounded
   have vf := hv.formula
-  have hd : Graph₁ (fun i ↦ f₀ i + f₁ i) := by definability
-  use fun i ↦ f₀ i + f₁ i
+  have hd : Graph₁ (fun i ↦ u i + v i) := by definability
+  use fun i ↦ u i + v i
   refine ⟨⟨hd.bound, hd.graph, by simp [hu.zero, hv.zero], ?_⟩, rfl⟩
   intro i hi
   rw [hu.next i hi, hv.next i hi]
@@ -85,12 +85,12 @@ lemma Sums.add (ha : Sums n f a) (hb : Sums n g b) :
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma Sums.scale (ha : Sums n f a) (c : V) :
     Sums n (fun i ↦ c * f i) (c * a) := by
-  obtain ⟨f₀, hu, rfl⟩ := ha
+  obtain ⟨u, hu, rfl⟩ := ha
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ub := hu.bounded
   have uf := hu.formula
-  have hd : Graph₁ (fun i ↦ c * f₀ i) := by definability
-  exact ⟨fun i ↦ c * f₀ i, ⟨hd.bound, hd.graph, by simp [hu.zero],
+  have hd : Graph₁ (fun i ↦ c * u i) := by definability
+  exact ⟨fun i ↦ c * u i, ⟨hd.bound, hd.graph, by simp [hu.zero],
     fun i hi ↦ by rw [hu.next i hi, mul_add]⟩, rfl⟩
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
@@ -109,14 +109,14 @@ lemma Sums.bound (ha : Sums n f a) (h : ∀ i < n, f i ≤ b) : a ≤ n * b :=
 /-- Split two consecutive intervals by the uniqueness of the shifted run. -/
 lemma sum_append (whole : Sums (n + m) f a) (left : Sums n f b)
     {c : V} (right : Sums m (fun i ↦ f (n + i)) c) : a = b + c := by
-  obtain ⟨f₀, hu, rfl⟩ := whole
-  obtain ⟨f₁, hv, rfl⟩ := right
+  obtain ⟨u, hu, rfl⟩ := whole
+  obtain ⟨v, hv, rfl⟩ := right
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have ub := hu.bounded
   have uf := hu.formula
   have vb := hv.bounded
   have vf := hv.formula
-  suffices ∀ i ≤ m, f₀ (n + i) = b + f₁ i from this m le_rfl
+  suffices ∀ i ≤ m, u (n + i) = b + v i from this m le_rfl
   intro i
   induction i using Relativized.succ_induction
   · definability
@@ -449,17 +449,17 @@ end Union
 
 section Tree
 
-variable {t B e d : V} {f g : V → V}
+variable {t B e d : V} {p q : V → V}
 
-/-- One direction of the averaging inequality for the difference f - g. -/
-def GapTree (B e : V) (f g : V → V) : Prop :=
+/-- One direction of the averaging inequality for the difference p - q. -/
+def GapTree (B e : V) (p q : V → V) : Prop :=
   ∀ z, 0 < z → z < B →
-    2 * f z + (g (2 * z) + g (2 * z + 1)) ≤
-      2 * g z + (f (2 * z) + f (2 * z + 1)) + 2 * e
+    2 * p z + (q (2 * z) + q (2 * z + 1)) ≤
+      2 * q z + (p (2 * z) + p (2 * z + 1)) + 2 * e
 
 /-- Two-sided averaging error for a single nonnegative numerator. -/
-def AverageTree (B e : V) (f : V → V) : Prop :=
-  GapTree B e f (fun _ ↦ 0) ∧ GapTree B e (fun _ ↦ 0) f
+def AverageTree (B e : V) (p : V → V) : Prop :=
+  GapTree B e p (fun _ ↦ 0) ∧ GapTree B e (fun _ ↦ 0) p
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma children {z : V} (hz : 0 < z) (lt : z < B) :
@@ -482,15 +482,15 @@ private lemma combine_children {x y u v s r : V}
   apply (add_le_add_iff_right (u + v)).mp
   simpa only [mul_add, add_assoc, add_comm, add_left_comm] using he
 
-/-- A leaf bound `d` on `f - g` gives the root bound `d + t * e`. -/
-lemma GapTree.root [Bounded₁ f] [𝚺ᴿ₀.DefinableFunction₁ f]
-    [Bounded₁ g] [𝚺ᴿ₀.DefinableFunction₁ g]
-    (h : GapTree B e f g) (pow : Exponential t B)
-    (leaf : ∀ z, B ≤ z → z < 2 * B → f z ≤ g z + d) :
-    f 1 ≤ g 1 + (d + t * e) := by
+/-- A leaf bound `d` on `p - q` gives the root bound `d + t * e`. -/
+lemma GapTree.root [Bounded₁ p] [𝚺ᴿ₀.DefinableFunction₁ p]
+    [Bounded₁ q] [𝚺ᴿ₀.DefinableFunction₁ q]
+    (h : GapTree B e p q) (pow : Exponential t B)
+    (leaf : ∀ z, B ≤ z → z < 2 * B → p z ≤ q z + d) :
+    p 1 ≤ q 1 + (d + t * e) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have aux (i : V) : ∀ w ≤ B, Exponential i w → ∀ z < 2 * B,
-      0 < z → B ≤ z * w → f z ≤ g z + (d + i * e) := by
+      0 < z → B ≤ z * w → p z ≤ q z + (d + i * e) := by
     induction i using Relativized.succ_induction
     · definability
     case zero =>
@@ -516,12 +516,12 @@ end Tree
 
 section Forest
 
-variable {a c : ℕ} {t B e d X n u v : V} {f g : V → V → V} {f₀ f₁ : V → V}
+variable {a c : ℕ} {t B e d X n u v : V} {f g : V → V → V} {p q : V → V}
 
-lemma sum_gap (hp : ∀ z < 2 * B, Sums n (f z) (f₀ z))
-    (hq : ∀ z < 2 * B, Sums n (g z) (f₁ z))
+lemma sum_gap (hp : ∀ z < 2 * B, Sums n (f z) (p z))
+    (hq : ∀ z < 2 * B, Sums n (g z) (q z))
     (trees : ∀ j < n, GapTree B e (fun z ↦ f z j) (fun z ↦ g z j)) :
-    GapTree B (n * e) f₀ f₁ := by
+    GapTree B (n * e) p q := by
   intro z hz lt
   obtain ⟨_, ll, _, lr⟩ := children hz lt
   have lz := lt_of_lt_of_le lt le_two_mul_left
@@ -542,19 +542,19 @@ lemma forest_leaf [Bounded₂ f] [𝚺ᴿ₀.DefinableFunction₂ f]
     (gap : v + (d + t * e) < u) :
     ∃ z, B ≤ z ∧ z < 2 * B ∧ ∃ x y, Sums n (f z) x ∧ Sums n (g z) y ∧ y + n * d < x := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  obtain ⟨f₂, _, _, hR⟩ := uniform_sums pos big len sp
-  obtain ⟨f₃, _, _, hS⟩ := uniform_sums pos big len sq
-  have rp : Graph₁ (fun z ↦ f₂ z n) := by definability
-  have rq : Graph₁ (fun z ↦ f₃ z n) := by definability
+  obtain ⟨R, _, _, hR⟩ := uniform_sums pos big len sp
+  obtain ⟨S, _, _, hS⟩ := uniform_sums pos big len sq
+  have rp : Graph₁ (fun z ↦ R z n) := by definability
+  have rq : Graph₁ (fun z ↦ S z n) := by definability
   have := rp.bound
   have := rp.graph
   have := rq.bound
   have := rq.graph
   have hp (z : V) (hz : z < 2 * B) := (hR z hz).1.sums
   have hq (z : V) (hz : z < 2 * B) := (hS z hz).1.sums
-  have h := sum_gap (f₀ := fun z ↦ f₂ z n) (f₁ := fun z ↦ f₃ z n) hp hq trees
+  have h := sum_gap (p := fun z ↦ R z n) (q := fun z ↦ S z n) hp hq trees
   by_contra no
-  have leaves (z : V) (l : B ≤ z) (r : z < 2 * B) : f₂ z n ≤ f₃ z n + n * d :=
+  have leaves (z : V) (l : B ≤ z) (r : z < 2 * B) : R z n ≤ S z n + n * d :=
     le_of_not_gt (fun gt ↦ no ⟨z, l, r, _, _, hp z r, hq z r, gt⟩)
   have bound := h.root pow leaves
   have b := pos_iff_one_le.mp pow.range_pos
@@ -572,44 +572,44 @@ end Forest
 
 section Mask
 
-variable {B e : V} {f g f₀ f₁ : V → V}
+variable {B e : V} {p q r s : V → V}
 
 /-- One transformation on node indices, extended to the dummy node zero. -/
-structure TreeMask (B : V) (f₂ : V → V) : Prop where
-  root : f₂ 1 = 1
-  within : ∀ z < 2 * B, f₂ z < 2 * B
-  inner : ∀ z, 0 < z → z < B → 0 < f₂ z ∧ f₂ z < B
+structure TreeMask (B : V) (M : V → V) : Prop where
+  root : M 1 = 1
+  within : ∀ z < 2 * B, M z < 2 * B
+  inner : ∀ z, 0 < z → z < B → 0 < M z ∧ M z < B
   branch : ∀ z, 0 < z → z < B →
-    (f₂ (2 * z) = 2 * f₂ z ∧ f₂ (2 * z + 1) = 2 * f₂ z + 1) ∨
-    (f₂ (2 * z) = 2 * f₂ z + 1 ∧ f₂ (2 * z + 1) = 2 * f₂ z)
+    (M (2 * z) = 2 * M z ∧ M (2 * z + 1) = 2 * M z + 1) ∨
+    (M (2 * z) = 2 * M z + 1 ∧ M (2 * z + 1) = 2 * M z)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma GapTree.mask {f₂ : V → V} (h : GapTree B e f g) (m : TreeMask B f₂) :
-    GapTree B e (fun z ↦ f (f₂ z)) (fun z ↦ g (f₂ z)) := by
+lemma GapTree.mask {M : V → V} (h : GapTree B e p q) (m : TreeMask B M) :
+    GapTree B e (fun z ↦ p (M z)) (fun z ↦ q (M z)) := by
   intro z hz lz
   obtain ⟨hl, hr⟩ := m.inner z hz lz
-  have step := h (f₂ z) hl hr
+  have step := h (M z) hl hr
   dsimp only
   rcases m.branch z hz lz with ⟨l, r'⟩ | ⟨l, r'⟩
   · rwa [l, r']
-  · rw [l, r', add_comm (g (2 * f₂ z + 1)), add_comm (f (2 * f₂ z + 1))]
+  · rw [l, r', add_comm (q (2 * M z + 1)), add_comm (p (2 * M z + 1))]
     exact step
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma GapTree.add {e' : V} (h : GapTree B e f g) (k : GapTree B e' f₀ f₁) :
-    GapTree B (e + e') (fun z ↦ f z + f₀ z) (fun z ↦ g z + f₁ z) := by
+lemma GapTree.add {e' : V} (h : GapTree B e p q) (k : GapTree B e' r s) :
+    GapTree B (e + e') (fun z ↦ p z + r z) (fun z ↦ q z + s z) := by
   intro z hz lz
-  have hg := h z hz lz
-  have hf := k z hz lz
-  have total := (add_le_add_left hg _).trans (add_le_add_right hf _)
+  have g := h z hz lz
+  have f := k z hz lz
+  have total := (add_le_add_left g _).trans (add_le_add_right f _)
   simpa only [mul_add, add_assoc, add_comm, add_left_comm] using total
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 /-- Twice the signed combination of average trees, with numerator error `4 * e`. -/
-lemma combination (hp : AverageTree B e f) (hq : AverageTree B e g)
-    (hr : AverageTree B e f₀) :
-    GapTree B ((e + e) + (e + e)) (fun z ↦ 2 * f z) (fun z ↦ g z + f₀ z) ∧
-    GapTree B ((e + e) + (e + e)) (fun z ↦ g z + f₀ z) (fun z ↦ 2 * f z) := by
+lemma combination (hp : AverageTree B e p) (hq : AverageTree B e q)
+    (hr : AverageTree B e r) :
+    GapTree B ((e + e) + (e + e)) (fun z ↦ 2 * p z) (fun z ↦ q z + r z) ∧
+    GapTree B ((e + e) + (e + e)) (fun z ↦ q z + r z) (fun z ↦ 2 * p z) := by
   constructor
   · simpa only [two_mul, add_zero, zero_add] using
       (hp.1.add hp.1).add (hq.2.add hr.2)

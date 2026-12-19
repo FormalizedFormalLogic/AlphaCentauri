@@ -18,49 +18,49 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [Orac
 
 section GridSizes
 
-variable {height l b f s w : V}
+variable {H L b f s w : V}
 
-def GridSide (height s : V) : Prop := 1 < s ∧ s ≤ height ∧ height ≤ s ^ 10 ∧ (s - 1) ^ 10 < height
+def GridSide (H s : V) : Prop := 1 < s ∧ s ≤ H ∧ H ≤ s ^ 10 ∧ (s - 1) ^ 10 < H
 
 noncomputable def curveDegree (s : V) := 64 * (s - 1)
 
-lemma grid_exists (high : 1 < height) : ∃ s, GridSide height s := by
+lemma grid_exists (high : 1 < H) : ∃ s, GridSide H s := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : 𝚺ᴿ₀.DefinablePred (fun x : V ↦ height ≤ x ^ 10) := by
+  have d : 𝚺ᴿ₀.DefinablePred (fun x : V ↦ H ≤ x ^ 10) := by
     have e (x : V) : x ^ 10 = ((x * x) * (x * x) * x) * ((x * x) * (x * x) * x) := by
       rw [show (10 : ℕ) = 5 + 5 from rfl, pow_add, pow_succ x 4, pow_four_eq_sq_sq, sq, sq]
     simp only [e]
     definability
-  have test : height ≤ height ^ 10 := by simpa using pow_le_pow_right₀ high.le (by decide : 1 ≤ 10)
-  obtain ⟨s, hs, least⟩ := Relativized.least_number d (x := height) test
+  have test : H ≤ H ^ 10 := by simpa using pow_le_pow_right₀ high.le (by decide : 1 ≤ 10)
+  obtain ⟨s, hs, least⟩ := Relativized.least_number d (x := H) test
   have gt : 1 < s := by
     by_contra! h
     exact high.not_ge (hs.trans (by simpa using pow_le_pow_left₀ (Arithmetic.zero_le _) h 10))
   have sub := sub_add_self_of_le gt.le
-  exact ⟨s, gt, le_of_not_gt (fun e ↦ least height e test), hs,
+  exact ⟨s, gt, le_of_not_gt (fun e ↦ least H e test), hs,
     lt_of_not_ge (least _ (succ_le_iff_lt.mp sub.le))⟩
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma grid_capacity (grid : GridSide height s) (fit : (f + 1) ^ 2 < height)
-    (size : b = height * f) :
+lemma grid_capacity (grid : GridSide H s) (fit : (f + 1) ^ 2 < H)
+    (size : b = H * f) :
     (b + 1) * b < s ^ 32 := by
   obtain ⟨hs, _, low, _⟩ := grid
   have high := lt_of_le_of_lt (one_le_pow₀ (show 1 ≤ f + 1 from le_add_self)) fit
-  have le : b + 1 ≤ height * (f + 1) := by
+  have le : b + 1 ≤ H * (f + 1) := by
     rw [size, mul_add, mul_one]
     exact add_le_add_right high.le _
   calc
-    _ ≤ (height * (f + 1)) ^ 2 := by rw [sq]; exact times_le le (le_trans le_self_add le)
-    _ = height ^ 2 * (f + 1) ^ 2 := mul_pow _ _ _
-    _ < height ^ 2 * height := mul_lt_mul_of_pos_left fit (pow_pos (zero_lt_one.trans high) 2)
-    _ = height ^ 3 := (pow_succ height 2).symm
+    _ ≤ (H * (f + 1)) ^ 2 := by rw [sq]; exact times_le le (le_trans le_self_add le)
+    _ = H ^ 2 * (f + 1) ^ 2 := mul_pow _ _ _
+    _ < H ^ 2 * H := mul_lt_mul_of_pos_left fit (pow_pos (zero_lt_one.trans high) 2)
+    _ = H ^ 3 := (pow_succ H 2).symm
     _ ≤ (s ^ 10) ^ 3 := pow_le_pow_left₀ (Arithmetic.zero_le _) low 3
     _ ≤ s ^ 32 := by rw [← pow_mul]; exact pow_le_pow_right₀ hs.le (by decide)
 
 omit [Oracle V] [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
-lemma grid_vector_bits (grid : GridSide height s) (base : 64 ≤ l) (poly : l ^ 124 ≤ 2 * height)
-    (pw : Pow2 w) (width : w ≤ l ^ 2) :
-    1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ height := by
+lemma grid_vector_bits (grid : GridSide H s) (base : 64 ≤ L) (poly : L ^ 124 ≤ 2 * H)
+    (pw : Pow2 w) (width : w ≤ L ^ 2) :
+    1 ≤ w * (curveDegree s + 1) ∧ (w * (curveDegree s + 1)) ^ 3 ≤ H := by
   have pos := pos_iff_one_le.mp pw.pos
   have two : (2 : V) ≤ 64 := by simpa using (Nat.cast_le (α := V)).mpr (by decide : 2 ≤ 64)
   have vs : 1 ≤ s - 1 := by
@@ -583,17 +583,17 @@ end VectorCurve
 
 section CurvePermutation
 
-variable {p w m P y t t' X n r : V} {d : ℕ}
+variable {p w m P y t t' X D r : V} {d : ℕ}
 
-structure PermutationGraph (n : V) (R : V → V → Prop) : Prop where
+structure PermutationGraph (D : V) (R : V → V → Prop) : Prop where
   formula : 𝚺ᴿ₀.DefinableRel R
-  forward : ∀ i < n, ∃! j, j < n ∧ R i j
-  backward : ∀ j < n, ∃! i, i < n ∧ R i j
+  forward : ∀ i < D, ∃! j, j < D ∧ R i j
+  backward : ∀ j < D, ∃! i, i < D ∧ R i j
 
 lemma PermutationGraph.transfer {R : V → V → Prop} {Q T : V → Prop}
-    (h : PermutationGraph n R) (room : CountRoom X d) (short : n ≤ (log X) ^ d)
-    (du : 𝚺ᴿ₀.DefinablePred Q) (s : CountOf n Q r)
-    (matchval : ∀ i < n, ∀ j < n, R i j → (Q i ↔ T j)) : CountOf n T r := by
+    (h : PermutationGraph D R) (room : CountRoom X d) (short : D ≤ (log X) ^ d)
+    (du : 𝚺ᴿ₀.DefinablePred Q) (s : CountOf D Q r)
+    (matchval : ∀ i < D, ∀ j < D, R i j → (Q i ↔ T j)) : CountOf D T r := by
   have := h.formula
   have := (bit_defined Q).bound
   have := (bit_defined Q).graph
@@ -951,7 +951,7 @@ end ParameterChange
 
 section CurveScore
 
-variable {p w m P K n a b y q z r c X l i j : V} {d : ℕ}
+variable {p w m P K n a b y q z r c X D i j : V} {d : ℕ}
 variable {Q Q' : V → Prop}
 
 namespace WordField
@@ -972,9 +972,9 @@ instance event_defined [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'
   unfold Event testPoint
   definability
 
-def Score (Q Q' : V → Prop) (w m P K n l y q a : V) : Prop :=
+def Score (Q Q' : V → Prop) (w m P K n D y q a : V) : Prop :=
   ∃ u v, CountOf (testSize p) (F.Event Q Q' w m P K n y q a) u ∧
-    CountOf (testSize p) (F.Event Q' Q w m P K n y q a) v ∧ l * v + testSize p ≤ l * u
+    CountOf (testSize p) (F.Event Q' Q w m P K n y q a) v ∧ D * v + testSize p ≤ D * u
 
 lemma event_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (hc : c < p) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
@@ -1006,9 +1006,9 @@ lemma score_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y l :
+    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y D :
         V) :
-    F.Score Q Q' w m P K n l y z b ↔ F.Score Q Q' w m P K n l y q a := by
+    F.Score Q Q' w m P K n D y z b ↔ F.Score Q Q' w m P K n D y q a := by
   unfold Score
   simp only [F.event_count_change hp hK room short hc nc h sub scale Q Q' y,
     F.event_count_change hp hK room short hc nc h sub scale Q' Q y]
@@ -1019,24 +1019,24 @@ end CurveScore
 
 section CompetitorChange
 
-variable {p w m P K n a b y q z r c X l : V} {d : ℕ}
+variable {p w m P K n a b y q z r c X D : V} {d : ℕ}
 variable {Q Q' : V → Prop}
 
 namespace WordField
 
 variable (F : WordField p)
 
-def Competitor (Q Q' : V → Prop) (w m P K n l y q a t : V) : Prop :=
-  ∃ e < K, e ≠ a ∧ F.Score Q Q' w m P K n l y q e ∧ F.Common w K n a e t
+def Competitor (Q Q' : V → Prop) (w m P K n D y q a t : V) : Prop :=
+  ∃ e < K, e ≠ a ∧ F.Score Q Q' w m P K n D y q e ∧ F.Common w K n a e t
 
 lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
     (room : CountRoom X d) (short : testSize p ≤ (log X) ^ d)
     (hc : c < p) (nc : c ≠ 0) (h : F.Weights w n c r)
     (ha : a < K) (hb : b < K) (sub : F.Substitute w n r a b)
     (scale : F.Rescale w m P c q z)
-    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y l :
+    (Q Q' : V → Prop) [𝚺ᴿ₀.DefinablePred Q] [𝚺ᴿ₀.DefinablePred Q'] (y D :
         V) :
-    F.Competitor Q Q' w m P K n l y z b 1 ↔ F.Competitor Q Q' w m P K n l y q a c := by
+    F.Competitor Q Q' w m P K n D y z b 1 ↔ F.Competitor Q Q' w m P K n D y q a c := by
   have perm := F.substitution_permutation hp hK hc nc h
   have one : F.mul c 1 = c := congrArg Subtype.val (F.algebra.mul_one ⟨c, hc⟩)
   have change {u v : V} (e : F.Substitute w n r u v) :
@@ -1047,13 +1047,13 @@ lemma competitor_change (hp : Exponential w p) (hK : Exponential (w * n) K)
   constructor
   · rintro ⟨v, hv, ne, pass, hit⟩
     obtain ⟨u, ⟨hu, e⟩, _⟩ := perm.backward v hv
-    refine ⟨u, hu, ?_, (F.score_change hp hK room short hc nc h e scale Q Q' y l).mp pass,
+    refine ⟨u, hu, ?_, (F.score_change hp hK room short hc nc h e scale Q Q' y D).mp pass,
       (change e).mp hit⟩
     rintro rfl
     exact ne ((perm.forward u hu).unique ⟨hv, e⟩ ⟨hb, sub⟩)
   · rintro ⟨u, hu, ne, pass, hit⟩
     obtain ⟨v, ⟨hv, e⟩, _⟩ := perm.forward u hu
-    refine ⟨v, hv, ?_, (F.score_change hp hK room short hc nc h e scale Q Q' y l).mpr pass,
+    refine ⟨v, hv, ?_, (F.score_change hp hK room short hc nc h e scale Q Q' y D).mpr pass,
       (change e).mpr hit⟩
     rintro rfl
     exact ne ((perm.backward v hv).unique ⟨hu, e⟩ ⟨ha, sub⟩)

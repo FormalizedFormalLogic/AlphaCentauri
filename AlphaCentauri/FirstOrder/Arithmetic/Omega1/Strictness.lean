@@ -3,7 +3,7 @@ module
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
-public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.WeakPigeonhole
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension
 public import Foundation.FirstOrder.Arithmetic.TA.Nonstandard
 
@@ -274,7 +274,7 @@ end
 theorem WeakPigeonholeOnPrenexHierarchy_strictlyWeakerThan_ISigma0_union_Omega1 :
     𝗪𝗣𝗛𝗣 𝚺 0 ⪱ 𝗜𝚺₀ ∪ 𝝮₁ := by
   constructor
-  · exact WeakPigeonholeOnPrenexHierarchy_weakerThan_ISigma0_union_Omega1
+  · exact WeakerThan.trans (inferInstance : 𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀) inferInstance
   · intro h
     set U : Set 𝚷ᴬ₁.Sentence :=
       {π | π.val ∈ WeakPigeonholeScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0)}

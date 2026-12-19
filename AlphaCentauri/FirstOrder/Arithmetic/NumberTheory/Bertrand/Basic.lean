@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Bertrand
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Primes
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.WeakPigeonhole
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Embedding
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Sizes
 import OpenProblem
@@ -95,6 +96,33 @@ lemma two_le_of_length_ge (hℓ : (1024 : V) ≤ ‖n‖) : 2 ≤ n := by
   have h₁ : n < 1 + 1 := by rwa [one_add_one_eq_two, ← not_le]
   have h₂ : ‖n‖ ≤ 1 := by simpa using length_monotone (lt_succ_iff_le.mp h₁)
   exact absurd (by exact_mod_cast hℓ.trans h₂ : (1024 : ℕ) ≤ 1) (by decide)
+
+/-- In a model of `𝗜𝚺₀ ∪ 𝝮₁`, no `𝚺ᴬ₀`-definable relation is an injection
+of `(K + 1) * b` into `K * b`, for `0 < b` and `0 < K ≤ ‖I‖`. -/
+lemma weakPigeonhole_succ_mul_of_le_length {R : V → V → Prop} (hR : 𝚺ᴬ₀.DefinableRel R)
+    {K b I : V} (hb : 0 < b) (hK : 0 < K) (hKI : K ≤ ‖I‖)
+    (total : ∀ x < (K + 1) * b, ∃ y < K * b, R x y) :
+    ∃ x < (K + 1) * b, ∃ x' < (K + 1) * b, ∃ y < K * b, x ≠ x' ∧ R x y ∧ R x' y := by
+  by_contra! hne
+  have disjoint : ∀ x < (K + 1) * b, ∀ z < (K + 1) * b, ∀ y < K * b, R x y → R z y → x = z := by
+    intro x hx z hz y hy h h'
+    by_contra hxz
+    exact hne x hx z hz y hy hxz h h'
+  have hI : 0 < I := length_pos_iff.mp (lt_of_lt_of_le hK hKI)
+  have hlen : ‖I‖ = log I + 1 := length_of_pos hI
+  have hpos : 0 < 2 * I + 1 := lt_of_lt_of_le zero_lt_one le_add_self
+  have hL : K + 1 ≤ log (2 * (2 * I + 1) + 1) := by
+    rw [log_two_mul_add_one_of_pos hpos, log_two_mul_add_one_of_pos hI, ← hlen]
+    exact add_le_add hKI le_rfl
+  have h₁ := relational_weak_pigeonhole hR total disjoint (2 * (2 * I + 1) + 1) 1
+  rw [pow_one] at h₁
+  generalize log (2 * (2 * I + 1) + 1) = L at h₁ hL
+  have e₁ : L * ((K + 1) * b) = L * b + L * K * b := by grind
+  have e₂ : (L + 1) * (K * b) = K * b + L * K * b := by grind
+  rw [e₁, e₂] at h₁
+  have h₂ : L * b ≤ K * b := le_of_add_le_add_right h₁
+  have h₃ : (K + 1) * b ≤ K * b := (mul_le_mul_right hL).trans h₂
+  grind +splitImp [add_mul]
 
 lemma eq_of_mul_add_eq {a a' m : V} (hx : x < m) (hx' : x' < m)
     (h : a * m + x = a' * m + x') : a = a' ∧ x = x' := by

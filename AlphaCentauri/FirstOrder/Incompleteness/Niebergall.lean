@@ -23,8 +23,7 @@ noncomputable def paTruePi1Representation : ArithmeticSemisentence 1 :=
 
 /-- `𝗣𝗔` together with the true `𝚷₁`-sentences.
 - [Nie05, §2.1] -/
-def paTruePi1 : ArithmeticTheory :=
-  𝗣𝗔 ∪ Bounding.PrenexHierarchy.trueSentencesOn ℬ[<, ℒₒᵣ] 𝚷 1 ℕ
+def paTruePi1 : ArithmeticTheory := 𝗣𝗔 ∪ ℬ[<, ℒₒᵣ].trueSentencesOn 𝚷 1 ℕ
 
 /-- `𝗣𝗔` together with the consistency of `paTruePi1`.
 - [Nie05, §2.1] -/
@@ -55,8 +54,7 @@ variable {σ : ArithmeticSentence}
 @[simp]
 lemma models_paTruePi1Representation_iff :
     ℕ ⊧/![⌜σ⌝] paTruePi1Representation ↔ σ ∈ paTruePi1 := by
-  have h : PartialTrue 𝚷 1 (⌜σ⌝ : ℕ) ↔
-      σ ∈ Bounding.PrenexHierarchy.trueSentencesOn ℬ[<, ℒₒᵣ] 𝚷 1 ℕ := by
+  have h : PartialTrue 𝚷 1 (⌜σ⌝ : ℕ) ↔ σ ∈ ℬ[<, ℒₒᵣ].trueSentencesOn 𝚷 1 ℕ := by
     constructor
     · intro h
       have hσ : IsPrenexHierarchy 𝚷 1 (⌜σ⌝ : ℕ) := by

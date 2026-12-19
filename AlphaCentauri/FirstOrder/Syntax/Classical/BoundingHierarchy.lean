@@ -9,17 +9,17 @@ public import Foundation.FirstOrder.Tarski.Basic
 
 @[expose] public section
 
-namespace FFL.FirstOrder.Bounding.PrenexHierarchy
+namespace FFL.FirstOrder.Bounding
 
 variable {L : Language}
 
-/-- The sentences in `ℬ.PrenexHierarchy Γ s` that are true in `M`. -/
+/-- The prenex sentences, those in `ℬ.PrenexHierarchy Γ s`, that are true in `M`. -/
 def trueSentencesOn (ℬ : Bounding L) (Γ : Polarity) (s : ℕ) (M : Type*) [Nonempty M]
     [Tarski.Structure L M] : Set (Sentence L) :=
   {σ | ℬ.PrenexHierarchy Γ s σ ∧ M↓[L] ⊧ σ}
 
 instance models_trueSentencesOn {ℬ : Bounding L} {Γ : Polarity} {s : ℕ} {M : Type*} [Nonempty M]
-    [Tarski.Structure L M] : M↓[L] ⊧* trueSentencesOn ℬ Γ s M :=
+    [Tarski.Structure L M] : M↓[L] ⊧* ℬ.trueSentencesOn Γ s M :=
   ⟨fun _ h ↦ h.2⟩
 
-end FFL.FirstOrder.Bounding.PrenexHierarchy
+end FFL.FirstOrder.Bounding

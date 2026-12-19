@@ -18,8 +18,29 @@ This file is the only instruction file here; no `CLAUDE.md` is checked in. Claud
 `AGENTS.md` through its built-in `agents-md` plugin, whose default mode steps in only for a project
 with no instruction file of its own — a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
 anywhere from the filesystem root down to the working directory makes it stand down and leaves this
-file unread. Per-clone notes therefore belong in `.claude/AGENTS.md`, which is git-ignored and read
-beside this file.
+file unread; never create one of them.
+
+## Local working material: `.local/`
+
+Everything that is not for the repository — reference texts, proof notes, plans, agent briefs,
+per-clone notes, scratch files, worktrees — lives in `.local/` of the **main checkout**, which is
+git-ignored. Do not put any of it in `.claude/`, which holds only the configuration that Claude Code
+reads from there (`settings.json`, `commands/`).
+
+Nothing loads `.local/` automatically. At the start of a session read `.local/AGENTS.md`, the
+per-clone operating notes, if it exists; it extends this file. From a worktree, `.local/` is that of
+the main checkout, whose path is `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`:
+never write notes to a `.local/` inside a worktree, which is lost with it.
+
+| Path | Contents |
+| --- | --- |
+| `.local/AGENTS.md` | Per-clone operating notes |
+| `.local/references/` | Reference texts, named by citation key (`HP98.pdf`) |
+| `.local/proofs/` | Proof notes in Typst; its `README.md` fixes how they are written |
+| `.local/agents/` | Roles to hand to subagents: proof writing, proof refactoring |
+| `.local/skills/` | Writing guides, read as plain files |
+| `.local/scripts/` | Checks and helpers for the notes and the references |
+| `.local/worktrees/` | Git worktrees |
 
 ## GitHub is the only workbench
 
@@ -129,6 +150,6 @@ in English.
 
 ## Sources
 
-The reference texts are kept locally as `.claude/references/HP98.pdf` and
-`.claude/references/Lin97.pdf`. They are copyrighted and git-ignored: read them, cite them,
-never commit them or paste long passages from them.
+The reference texts are kept locally in `.local/references/`, each as `<key>.pdf` for its key in
+`references.yml`. They are copyrighted and git-ignored: read them, cite them, never commit them or
+paste long passages from them.

@@ -155,7 +155,7 @@ end ParameterTree
 
 section MeanTree
 
-variable {n N j k y z a b D W E c : V} {A : V → Prop} {r s : V → V → V}
+variable {n N j k y z a b D W E q : V} {A : V → Prop} {r s : V → V → V}
   {f g : V → V}
 
 structure MeanTree (n N E : V) (f : V → V) (r : V → V → V) : Prop where
@@ -203,21 +203,21 @@ lemma MeanTree.scale (h : MeanTree n N E f r) (a : V) :
 
 omit [Oracle V] in
 lemma propagate_pair {l u v w : V} (left : 2 * y ≤ l + u + 2 * E)
-    (right : v + w ≤ 2 * z + 2 * c) (lo : l ≤ v + (a + j * (E + c)))
-    (hi : u ≤ w + (a + j * (E + c))) :
-    y ≤ z + (a + (j + 1) * (E + c)) := by
+    (right : v + w ≤ 2 * z + 2 * q) (lo : l ≤ v + (a + j * (E + q)))
+    (hi : u ≤ w + (a + j * (E + q))) :
+    y ≤ z + (a + (j + 1) * (E + q)) := by
   apply (mul_le_mul_iff_right₀ zero_lt_two).mp
   calc
     _ ≤ _ := left
-    _ ≤ (v + (a + j * (E + c))) + (w + (a + j * (E + c))) + 2 * E :=
+    _ ≤ (v + (a + j * (E + q))) + (w + (a + j * (E + q))) + 2 * E :=
         add_le_add_left (add_le_add lo hi) _
-    _ = (v + w) + (2 * (a + j * (E + c)) + 2 * E) := by grind
-    _ ≤ (2 * z + 2 * c) + (2 * (a + j * (E + c)) + 2 * E) := add_le_add_left right _
+    _ = (v + w) + (2 * (a + j * (E + q)) + 2 * E) := by grind
+    _ ≤ (2 * z + 2 * q) + (2 * (a + j * (E + q)) + 2 * E) := add_le_add_left right _
     _ = _ := by grind
 
-lemma MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N c g s)
+lemma MeanTree.compare (h : MeanTree n N E f r) (k : MeanTree n N q g s)
     (hn : Exponential n N) (base : ∀ y < N, f y ≤ g y + a) (hj : j ≤ n) :
-    ∀ y < N, r j y ≤ s j y + (a + j * (E + c)) := by
+    ∀ y < N, r j y ≤ s j y + (a + j * (E + q)) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
   have := h.graph.bound
   have := h.graph.graph
@@ -937,7 +937,7 @@ end MaskAverage
 
 section RevealOrder
 
-variable {n N j k i l b c u v d e y z E o : V} {T U : V → V} {r s : V → V → V}
+variable {n N j k i l b c u v d e y z E p : V} {T U : V → V} {r s : V → V → V}
   {f g f' g' : V → V}
 
 noncomputable def axis (n b i : V) := n - (b + 2 * i + 1)
@@ -1179,9 +1179,9 @@ lemma shift_cancel
 
 lemma CancelAxis.orthogonal (h : CancelAxis n N f g f' g') (hn : Exponential n N)
     (a : MeanTree n N E (fun y ↦ f y * f' y + g y * g' y) r)
-    (w : MeanTree n N o (fun y ↦ f y * g' y + g y * f' y) s)
+    (w : MeanTree n N p (fun y ↦ f y * g' y + g y * f' y) s)
     (hr : SuffixOnly n N r) (hs : SuffixOnly n N s) :
-    ¬ Apart (n * (E + o)) (r n 0) (s n 0) := by
+    ¬ Apart (n * (E + p)) (r n 0) (s n 0) := by
   obtain ⟨_, hk, cancel⟩ := h
   exact flip_orthogonal hn hk cancel a w hr hs
 

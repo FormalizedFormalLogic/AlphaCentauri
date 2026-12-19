@@ -10,11 +10,11 @@ namespace EA
 namespace Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open FFL.FirstOrder Arithmetic UniformlyProvable
+open FFL.FirstOrder Arithmetic Theory.ElementaryPresented UniformlyProvable
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {k n : ℕ}
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V] [𝗣𝗔⁻ ⪯ T]
+variable {T : ArithmeticTheory} [T.ElementaryPresented] [𝗣𝗔⁻ ⪯ T]
 
 open LocallyDelta0Function in
 private lemma atom_complete {Q : V → V → Prop} (χ : ArithmeticSemisentence 2)

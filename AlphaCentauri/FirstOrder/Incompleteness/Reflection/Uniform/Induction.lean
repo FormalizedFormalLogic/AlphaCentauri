@@ -126,13 +126,16 @@ theorem ElementaryArithmetic_union_uniformReflectionOn_prenexHierarchy_weakerTha
     apply (H V v Empty.elim).mpr
     apply (EA.models_uniformReflectionSchema_iff 𝗘𝗔 ψ).mp
       (models_iff.mp <| hV.models_set (Set.mem_union_right _ ⟨k, ψ, hψ, rfl⟩)) v
-    exact EA.Bootstrapping.provable_substNumerals_of_provable_imp himp hv
+    exact (Theory.ElementaryPresented.Coherent.provable_iff _).mp <|
+      EA.Bootstrapping.provable_substNumerals_of_provable_imp himp
+        ((Theory.ElementaryPresented.Coherent.provable_iff _).mpr hv)
 
 @[zoo]
 theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi1 :
     𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 := by
-  apply StrictlyWeakerThan.of_unprovable_provable (φ := 𝗘𝗔.consistent.val)
-    (ElementaryArithmetic_union_BSigma1.consistent_unprovable_of_weakerThan 𝗘𝗔)
+  apply StrictlyWeakerThan.of_unprovable_provable (φ := 𝗘𝗔.consistent.val) fun h ↦
+    ElementaryArithmetic_union_BSigma1.consistent_unprovable_of_weakerThan 𝗘𝗔
+      (Theory.ElementaryPresented.Coherent.provable_consistent h)
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗘𝗔 :=
     (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗘𝗔).trans inferInstance
   apply Arithmetic.complete.{0}
@@ -152,8 +155,10 @@ theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_unifo
         numeral_eq_natCast, -Sentence.coe_quote]
     simpa [models_iff, Theory.consistent, Bootstrapping.provabilityPred, e] using this
   intro h
-  simpa using h₁ (EA.Bootstrapping.provable_substNumerals_of_provable_imp h₂
-    (EA.Bootstrapping.provable_substNumerals_of_provable_allClosure ⊥ h ![]))
+  simpa using h₁ <| (Theory.ElementaryPresented.Coherent.provable_iff _).mp <|
+    EA.Bootstrapping.provable_substNumerals_of_provable_imp h₂ <|
+      EA.Bootstrapping.provable_substNumerals_of_provable_allClosure ⊥
+        ((Theory.ElementaryPresented.Coherent.provable_iff _).mpr h) ![]
 
 /-- The induction hypothesis of `φ`: `φ(0) ⋏ ∀ x, φ(x) 🡒 φ(x + 1)`. -/
 def inductionHypothesis (φ : ArithmeticSemisentence 1) : ArithmeticSentence :=

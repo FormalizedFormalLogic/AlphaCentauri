@@ -136,13 +136,6 @@ lemma setShift_bitRemove {p s : V} (hs : IsFormulaSet L s) (hp : IsUFormula L p)
     rcases mem_setShift_iff.mp hy'.2 with ⟨x, hx, rfl⟩
     exact mem_setShift_iff.mpr ⟨x, mem_bitRemove_iff.mpr ⟨fun e ↦ hy'.1 (by rw [e]), hx⟩, rfl⟩
 
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-/-- No code is an axiom of the empty theory. -/
-lemma not_mem_empty_Δ₁Class (p : V) : p ∉ (∅ : Theory L).Δ₁Class := by
-  intro h
-  have : V ⊧/![p] (⊥ : 𝚫ᴬ₁.Semisentence 1).val := h
-  simp at this
-
 /-- The rest of an end-sequent split off by `insert` is bounded by the proof code. -/
 lemma le_of_fstIdx_eq_insert {d x s : V} (h : fstIdx d = insert x s) : s ≤ d :=
   le_trans (le_of_subset (by rw [h]; exact susbset_insert x s)) (fstIdx_le_self d)

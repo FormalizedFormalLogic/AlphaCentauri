@@ -751,6 +751,28 @@ MV20:
     type: Repository
     title: arXiv
 
+Nie05:
+  type: Chapter
+  title: "“Natural” representations and extensions of Gödel's second theorem"
+  author: Niebergall, Karl-Georg
+  date: 2005
+  page-range: 350-368
+  serial-number:
+    doi: "10.1017/9781316755860.014"
+  parent:
+    type: Anthology
+    title: "Logic Colloquium '01"
+    editor:
+    - Baaz, Matthias
+    - Friedman, Sy-David
+    - Krajíček, Jan
+    publisher:
+      name: Association for Symbolic Logic
+    parent:
+      type: Anthology
+      title: Lecture Notes in Logic
+      volume: 20
+
 PWW88:
   type: Article
   title: Provability of the pigeonhole principle and the existence of infinitely many primes

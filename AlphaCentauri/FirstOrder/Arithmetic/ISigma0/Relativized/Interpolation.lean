@@ -529,7 +529,7 @@ end FieldRules
 
 section HornerLinear
 
-variable {p w K h n a b c x y z u v t i d : V}
+variable {p w K h a b c x y z u v t i : V}
 
 structure PolySpace (p w K h : V) : Prop where
   hp : Exponential w p
@@ -593,7 +593,7 @@ end HornerLinear
 
 section HornerShift
 
-variable {p w K h n a b c x y z u v t i d : V}
+variable {p w K h a b c x z u v t i : V}
 
 namespace PolySpace
 
@@ -642,7 +642,7 @@ end HornerShift
 
 section Represents
 
-variable {p w K h n a b c x y z u v t i d : V}
+variable {p w K h n a b c z u t i d : V}
 
 def PolyRep (F : WordField p) (w K h d : V) (f : V → V) : Prop :=
   ∃ a < K, (∀ i < h, i + d < h → slot w p a i = 0) ∧
@@ -714,7 +714,7 @@ end Represents
 
 section CurveFactor
 
-variable {p w K h n a b c x y z u v t i d : V}
+variable {p w K h a b c x y t d : V}
 
 variable {F : WordField p} {f : V → V}
 
@@ -762,7 +762,7 @@ end CurveFactor
 
 section UniformBlock
 
-variable {p w K h n a b c x y z u v t i d : V}
+variable {p w K h n x y v t i : V}
 
 omit [V↓[ℒₒᵣ(R)] ⊧* oracleBoundedInduction] in
 lemma choose_table {D : V → V → V → Prop} [𝚺ᴿ₀.DefinableRel₃ D]
@@ -883,7 +883,7 @@ end OmittedIndex
 
 section LagrangeFactor
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w K h s i j l x u y a b d : V} {F : WordField p}
 
 noncomputable def lagrangeStep (F : WordField p) (j l x u : V) :=
   F.mul (F.inv (fieldAdd p j l)) (F.mul (fieldAdd p x l) u)
@@ -928,9 +928,9 @@ end LagrangeFactor
 
 section LagrangeRun
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w K h s i j x u : V} {F : WordField p}
 
-variable {k r : V} {g U S : V → V → V}
+variable {k r : V} {g U : V → V → V}
 
 structure LagrangeRun (F : WordField p) (w s k : V) (g U : V → V → V) : Prop where
   bound : Bounded₂ U
@@ -1010,9 +1010,9 @@ end LagrangeRun
 
 section LagrangeDegree
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w K h s i y a b d : V} {F : WordField p}
 
-variable {k r : V} {g U S : V → V → V}
+variable {k r : V} {g U : V → V → V}
 
 variable {path : V → V} [Bounded₁ path] [𝚺ᴿ₀.DefinableFunction₁ path]
 
@@ -1048,9 +1048,9 @@ end LagrangeDegree
 
 section LagrangeSum
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w K h s i j l x u d : V} {F : WordField p}
 
-variable {k r : V} {g U S : V → V → V}
+variable {k : V} {g U S : V → V → V}
 
 structure LagrangeSum (F : WordField p) (s : V) (U S : V → V → V) : Prop where
   bound : Bounded₂ S
@@ -1140,7 +1140,7 @@ end LagrangeSum
 
 section GridLocation
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w s i j x y : V}
 
 noncomputable def gridLocation (s p : V) : ℕ → V → V
   | 0, _ => 0
@@ -1205,9 +1205,9 @@ end GridLocation
 
 section TensorStep
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w K h s i j x y a b m : V} {F : WordField p}
 
-variable {k r : V} {g U S : V → V → V}
+variable {k : V} {g U S : V → V → V}
 
 noncomputable def tensorDegree (s : V) (k : ℕ) := (k : V) * (2 * (s - 1))
 
@@ -1265,9 +1265,9 @@ end TensorStep
 
 section TensorInterpolation
 
-variable {p w K h s i j l x u y a b d n m P : V} {F : WordField p}
+variable {p w K h s i j y a b d m P : V} {F : WordField p}
 
-variable {k r : V} {g U S : V → V → V}
+variable {k : V} {g U : V → V → V}
 
 variable {msg : V → V}
 

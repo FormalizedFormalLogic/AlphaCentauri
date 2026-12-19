@@ -15,7 +15,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
 
-variable {p q r s y x z a b c d i j k m n h w u v t l g A H B C D M N P R X Y : V}
+variable {p q r s y x z a b c d i j k m n h w u v t l g M N : V}
 
 
 lemma congruent_product (pos : 0 < p) (e : x % p = y % p) (z : V) :
@@ -64,7 +64,7 @@ lemma prime_inverse (hp : IsPrime p) (hx : ¬p ∣ x) : ∃ t < p, t * x % p = 1
 lemma greatest_below {S : V → Prop} (dS : 𝚺ᴬ₀.DefinablePred S) (hi : i ≤ n) (h : S i) :
     ∃ v ≤ n, S v ∧ ∀ t ≤ n, S t → t ≤ v := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
-  have d : 𝚺ᴬ₀.DefinablePred (fun z ↦ ∃ t ≤ n, S t ∧ t + z=n) := by definability
+  have d : 𝚺ᴬ₀.DefinablePred (fun z ↦ ∃ t ≤ n, S t ∧ t + z = n) := by definability
   obtain ⟨z, ⟨v, hv, hit, e⟩, l⟩ := ISigma0.least_number d (x := n - i)
     ⟨i, hi, h, add_tsub_self_of_le hi⟩
   use v
@@ -193,16 +193,7 @@ lemma strip_prime (pos : 0 < x) (hp : IsPrime p) (b : BelowPrime (p + 1) x) :
     definability
   obtain ⟨u, l, ⟨hu, du⟩, max⟩ := greatest_below d (pos_iff_one_le.mp pos) ⟨pure_one p, one_dvd _⟩
   obtain ⟨t, e⟩ := du
-  use u
-  constructor
-  · exact l
-  constructor
-  · exact hu
-  constructor
-  · exact ⟨t, e⟩
-  use t
-  constructor
-  · exact e.trans (mul_comm _ _)
+  refine ⟨u, l, hu, ⟨t, e⟩, t, e.trans (mul_comm _ _), ?_⟩
   have dt : t ∣ x := by rw [e]; exact dvd_mul_left _ _
   intro r _ hr dr
   have dx := dvd_trans dr dt
@@ -251,26 +242,10 @@ lemma prime_cross (pos : 0 < y) (low : j < log y) :
   obtain ⟨u, lu, hu, du, t, e, bt⟩ := strip_prime xp prime bx
   have dt : t ∣ y := dvd_trans (show t ∣ x by rw [e]; exact dvd_mul_right _ _) dx
   have tM := pre.right.right.right t (Arithmetic.le_of_dvd pos dt) dt bt
-  use p
-  constructor
-  · exact py
-  constructor
-  · exact prime
-  use M
-  constructor
-  · exact lM
-  constructor
-  · exact pre
-  constructor
-  · exact small M lM pre.right.left pre.right.right.left
-  use u
-  constructor
-  · exact lu.trans lx
-  constructor
-  · exact hu
-  constructor
-  · exact dvd_trans du dx
-  · exact jx.trans_le (log_monotone (by rw [e]; exact Arithmetic.mul_le_mul_right tM))
+  have jt : j < log (M * u) :=
+    jx.trans_le (log_monotone (by rw [e]; exact Arithmetic.mul_le_mul_right tM))
+  exact ⟨p, py, prime, M, lM, pre, small M lM pre.right.left pre.right.right.left, u, lu.trans lx,
+    hu, dvd_trans du dx, jt⟩
 
 def PrimeStep (y p v M : V) : Prop :=
   IsPrime p ∧ PriorPart y p M ∧ PurePower p v ∧ p * v ∣ y
@@ -290,16 +265,8 @@ lemma step_cover (pos : 0 < y) (low : j < log y) :
   obtain ⟨v, e, hv, lt⟩ := hz.peel hp high
   have dv := dvd_trans (show v ∣ z by rw [e]; exact dvd_mul_left _ _) dz
   rw [e] at dz jz
-  use p
-  constructor
-  · exact lp
-  use v
-  constructor
-  · exact Arithmetic.le_of_dvd pos dv
-  use M
-  constructor
-  · exact lM
-  exact ⟨⟨hp, pre, hv, dz⟩, le_of_not_gt fun h ↦ min v lt ⟨hv, dv, h⟩, jz⟩
+  exact ⟨p, lp, v, Arithmetic.le_of_dvd pos dv, M, lM, ⟨hp, pre, hv, dz⟩,
+    le_of_not_gt fun h ↦ min v lt ⟨hv, dv, h⟩, jz⟩
 
 /-! ## Prime slots -/
 
@@ -320,23 +287,10 @@ lemma slot_cover (pos : 0 < y) (low : j < log y) :
   rw [mul_comm p v, ← mul_assoc] at hi
   have cap := hi.trans_le (log_product_high (mul_pos s.right.left.left s.right.right.left.left)
     (zero_lt_one.trans s.left.left))
-  use p
-  constructor
-  · exact lp
-  use v
-  constructor
-  · exact lv
-  use M
-  constructor
-  · exact lM
-  use j - log (M * v)
-  constructor
-  · apply (add_le_add_iff_left (log (M * v))).mp
-    rw [e]
-    exact lt_succ_iff_le.mp cap
-  constructor
-  · exact s
-  · exact e.symm
+  refine ⟨p, lp, v, lv, M, lM, j - log (M * v), ?_, s, e.symm⟩
+  apply (add_le_add_iff_left (log (M * v))).mp
+  rw [e]
+  exact lt_succ_iff_le.mp cap
 
 lemma PrimeStep.end_le (s : PrimeStep y p v M) (pos : 0 < y) : M * (p * v) ≤ y :=
   Arithmetic.le_of_dvd pos
@@ -368,16 +322,16 @@ lemma PrimeStep.ordered (a : PrimeStep y p v M) (b : PrimeStep y q w N)
 lemma prime_slot_injective (pos : 0 < y)
     (a : PrimeStep y p v M) (b : PrimeStep y q w N) (lh : h ≤ log p) (lk : k ≤ log q)
     (e : 2 * log (M * v) + h = 2 * log (N * w) + k) : p = q ∧ v = w ∧ h = k := by
-  have f (l : p < q ∨ p=q ∧ v < w) : False :=
+  have f (l : p < q ∨ p = q ∧ v < w) : False :=
     (a.slot_bound lh).not_ge ((Arithmetic.mul_le_mul_left (log_monotone (a.ordered b pos l))).trans
       (le_self_add.trans_eq e.symm))
-  have g (l : q < p ∨ q=p ∧ w < v) : False := by
+  have g (l : q < p ∨ q = p ∧ w < v) : False := by
     apply (b.slot_bound lk).not_ge
     exact (Arithmetic.mul_le_mul_left (log_monotone (b.ordered a pos l))).trans
       (le_self_add.trans_eq e)
-  have ep : p=q := le_antisymm (le_of_not_gt fun l ↦ g (.inl l))
+  have ep : p = q := le_antisymm (le_of_not_gt fun l ↦ g (.inl l))
     (le_of_not_gt fun l ↦ f (.inl l))
-  have ev : v=w := le_antisymm (le_of_not_gt fun l ↦ g (.inr ⟨ep.symm, l⟩))
+  have ev : v = w := le_antisymm (le_of_not_gt fun l ↦ g (.inr ⟨ep.symm, l⟩))
     (le_of_not_gt fun l ↦ f (.inr ⟨ep, l⟩))
   subst q w
   rw [a.right.left.unique pos b.right.left] at e
@@ -386,7 +340,7 @@ lemma prime_slot_injective (pos : 0 < y)
 /-! ## Row distance -/
 
 def Wrapped (a u i k d : V) : Prop :=
-  0 < d ∧ d ≤ a ∧ u ∣ d ∧ (i=k + d ∨ u * (a / u + 1) + i=k + d)
+  0 < d ∧ d ≤ a ∧ u ∣ d ∧ (i = k + d ∨ u * (a / u + 1) + i = k + d)
 
 lemma divisor_offset (pos : 0 < u) (l : i ≤ k) (hi : u ∣ x + i) (hk : u ∣ x + k) : u ∣ k - i := by
   apply mod_eq_zero_iff_dvd.mp
@@ -478,7 +432,7 @@ lemma first_row (ha : 0 < a) (x : V) (hp : IsPrime p) : ∃ k < a, FirstRow a x 
 lemma FirstRow.unique (c : FirstRow a x p i) (e : FirstRow a x p j) : i = j :=
   le_antisymm (le_of_not_gt fun l ↦ c.right _ l e.left) (le_of_not_gt fun l ↦ e.right _ l c.left)
 
-def PrimeCode (p c : V) : Prop := (c=0 ∧ p=2) ∨ (0 < c ∧ p=2 * c + 1)
+def PrimeCode (p c : V) : Prop := (c = 0 ∧ p = 2) ∨ (0 < c ∧ p = 2 * c + 1)
 
 lemma prime_code (hp : IsPrime p) (le : p ≤ a) : ∃ c ≤ a / 2, PrimeCode p c := by
   rcases mod_two p with e|e
@@ -526,9 +480,9 @@ lemma prime_step_defined : 𝚺ᴬ₀.DefinableRel₄ (PrimeStep : V → V → V
 
 def Transport (a x i j z : V) : Prop :=
   ∃ p ≤ a, ∃ v ≤ x + i, ∃ M ≤ x + i, ∃ h ≤ log p, ∃ k < a, ∃ d ≤ a, ∃ N ≤ d,
-    PrimeStep (x + i) p v M ∧ j=log (M * v) + h ∧ FirstRow a x p k ∧
+    PrimeStep (x + i) p v M ∧ j = log (M * v) + h ∧ FirstRow a x p k ∧
     Wrapped a (p * v) i k d ∧ PrimeStep d p v N ∧
-    z=(d - 1) * (2 * log a) + (2 * log (N * v) + h)
+    z = (d - 1) * (2 * log a) + (2 * log (N * v) + h)
 
 lemma transport_defined (a x : V) : 𝚺ᴬ₀.DefinableRel₃ (Transport a x) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -568,30 +522,11 @@ lemma transport_exists (pos : 0 < x) (li : i < a) (lj : j < log (x + i))
   obtain ⟨d, wrap⟩ := wrap_exists (s.right.right.left.step s.left).left li lk ne divi divk
   obtain ⟨N, lN, prior⟩ := prior_exists wrap.left p
   have t : PrimeStep d p v N := ⟨s.left, prior, s.right.right.left, wrap.right.right.left⟩
-  use (d - 1) * (2 * log a) + (2 * log (N * v) + h)
-  constructor
-  · exact stripe_lt (lt_of_lt_of_le ((lt_add_one _).trans_eq
-      (sub_add_self_of_le (pos_iff_one_le.mp wrap.left))) wrap.right.left)
-      (carried_bound t wrap.left wrap.right.left lh)
-  use p
-  constructor
-  · exact small
-  use v
-  constructor
-  · exact lv
-  use M
-  constructor
-  · exact lM
-  use h
-  constructor
-  · exact lh
-  use k
-  constructor
-  · exact lk
-  use d
-  constructor
-  · exact wrap.right.left
-  use N
+  have lt := stripe_lt (lt_of_lt_of_le ((lt_add_one _).trans_eq
+    (sub_add_self_of_le (pos_iff_one_le.mp wrap.left))) wrap.right.left)
+    (carried_bound t wrap.left wrap.right.left lh)
+  exact ⟨_, lt, p, small, v, lv, M, lM, h, lh, k, lk, d, wrap.right.left, N, lN, s, e, first, wrap,
+    t, rfl⟩
 
 /-! ## Prime routing -/
 
@@ -601,7 +536,7 @@ lemma transport_unique (pos : 0 < x) (li : i < a) (lr : r < a)
   obtain ⟨q, _, v', _, M', _, h', lh', k', _, d', ld', N', _, t', e', f', w', u', g'⟩ := c'
   obtain ⟨eq, slot⟩ := stripe_unique (carried_bound u w.left ld lh)
     (carried_bound u' w'.left ld' lh') (g.symm.trans g')
-  have ed : d=d' := by
+  have ed : d = d' := by
     rw [← sub_add_self_of_le (pos_iff_one_le.mp w.left), eq,
       sub_add_self_of_le (pos_iff_one_le.mp w'.left)]
   subst d'
@@ -618,10 +553,10 @@ noncomputable def boundary (a : V) : V := (a / 2 + 1) * (9 * log a)
 
 def MarkCode (a x i j y : V) : Prop :=
   ∃ p ≤ a, IsPrime p ∧ FirstRow a x p i ∧
-    ∃ c ≤ a / 2, PrimeCode p c ∧ y=c * (9 * log a) + j
+    ∃ c ≤ a / 2, PrimeCode p c ∧ y = c * (9 * log a) + j
 
 def Route (a x i j y : V) : Prop :=
-  MarkCode a x i j y ∨ ∃ z < a * (2 * log a), Transport a x i j z ∧ y=boundary a + z
+  MarkCode a x i j y ∨ ∃ z < a * (2 * log a), Transport a x i j z ∧ y = boundary a + z
 
 lemma route_defined (a x : V) : 𝚺ᴬ₀.DefinableRel₃ (Route a x) := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := inferInstance
@@ -661,23 +596,10 @@ lemma route_exists (pos : 0 < x) (li : i < a) (lj : j < 9 * log a)
   by_cases mark : MarkedRow a x i
   · obtain ⟨p, lp, hp, f⟩ := mark
     obtain ⟨c, lc, pc⟩ := prime_code hp lp
-    have h : MarkCode a x i j (c * (9 * log a) + j) := by
-      use p
-      constructor
-      · exact lp
-      constructor
-      · exact hp
-      constructor
-      · exact f
-      use c
-    use c * (9 * log a) + j
-    exact ⟨(h.lt lj).trans_le le_self_add, .inl h⟩
+    have h : MarkCode a x i j (c * (9 * log a) + j) := ⟨p, lp, hp, f, c, lc, pc, rfl⟩
+    exact ⟨c * (9 * log a) + j, (h.lt lj).trans_le le_self_add, .inl h⟩
   obtain ⟨z, lz, t⟩ := transport_exists pos li (lj.trans_le room) size mark
-  use boundary a + z
-  constructor
-  · exact add_lt_add_right lz _
-  · apply Or.inr
-    use z
+  exact ⟨boundary a + z, add_lt_add_right lz _, .inr ⟨z, lz, t, rfl⟩⟩
 
 /-! ## Gap capacity -/
 
@@ -723,11 +645,8 @@ lemma row_high (ha : 6 ≤ a) (li : i < a) : a ^ 10 + i ≤ a ^ 11 := by
 lemma split_input (ha : 6 ≤ a) (lz : z < 9 * (a * log a)) :
     ∃ i < a, ∃ j < 9 * log a, z = i * (9 * log a) + j := by
   rw [mul_left_comm] at lz
-  use z / (9 * log a)
-  constructor
-  · exact div_lt_of_lt_mul lz
-  use z % (9 * log a)
-  exact ⟨mod_lt _ (gap_positive ha).right.right, by rw [mul_comm, div_add_mod]⟩
+  exact ⟨z / (9 * log a), div_lt_of_lt_mul lz, z % (9 * log a),
+    mod_lt _ (gap_positive ha).right.right, by rw [mul_comm, div_add_mod]⟩
 
 /-! ## Prime compression -/
 
@@ -746,13 +665,7 @@ lemma gap_route_total (ha : 6 ≤ a) (gap : ∀ p ≤ a ^ 11, IsPrime p → p �
   have pos := pow_pos (gap_positive ha).left 10
   obtain ⟨y, ly, hit⟩ := route_exists pos li lj (row_room ha i)
     (fun p lp ↦ gap p (lp.trans (row_high ha li)))
-  use y
-  constructor
-  · exact ly.trans_le (gap_capacity ha)
-  use i
-  constructor
-  · exact li
-  use j
+  exact ⟨y, ly.trans_le (gap_capacity ha), i, li, j, lj, eq, hit⟩
 
 lemma gap_route_disjoint (ha : 6 ≤ a) (hz : GapRoute a z y) (hw : GapRoute a w y) : z = w := by
   obtain ⟨i, li, j, lj, ez, u⟩ := hz

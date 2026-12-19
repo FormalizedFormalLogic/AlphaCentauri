@@ -23,7 +23,7 @@ file unread; never create one of them.
 ## Local working material: `.local/`
 
 Everything that is not for the repository — reference texts, proof notes, plans, agent briefs,
-per-clone notes, scratch files, worktrees — lives in `.local/` of the **main checkout**, which is
+per-clone notes, scratch files — lives in `.local/` of the **main checkout**, which is
 git-ignored. Do not put any of it in `.claude/`, which holds only the configuration that Claude Code
 reads from there (`settings.json`, `commands/`).
 
@@ -40,7 +40,6 @@ never write notes to a `.local/` inside a worktree, which is lost with it.
 | `.local/agents/` | Roles to hand to subagents: proof writing, proof refactoring |
 | `.local/skills/` | Writing guides, read as plain files |
 | `.local/scripts/` | Checks and helpers for the notes and the references |
-| `.local/worktrees/` | Git worktrees |
 
 ## GitHub is the only workbench
 

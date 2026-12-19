@@ -25,7 +25,7 @@ Otherwise the bump is red and it is yours to repair:
 
 1. Find the pull request:
    `gh pr list --label update-deps --state open --json number,headRefName,url`.
-2. Add a git worktree for its branch under `.local/worktrees/`, and give it its own
+2. Add a git worktree for its branch, and give it its own
    `.lake/packages` (`cp -a <main>/.lake/packages <main>/.lake/config .lake/`), then `just cache`:
    the bump moves the pin onto a revision Foundation's CI has published, so its build is a download
    rather than the hour it takes to elaborate. Pull the branch first — the workflow commits new pins

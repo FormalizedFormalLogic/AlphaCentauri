@@ -13,8 +13,8 @@ _out
 # direnv
 .envrc
 
-# Working material stays out of git: reference PDFs (copyrighted), plans, proof notes, worktrees,
-# and the per-clone operating notes in `.local/AGENTS.md`.
+# Working material stays out of git: reference PDFs (copyrighted), plans, proof notes, and
+# the per-clone operating notes in `.local/AGENTS.md`.
 .local/
 
 # `.claude/` holds nothing but the shared configuration Claude Code reads from there.

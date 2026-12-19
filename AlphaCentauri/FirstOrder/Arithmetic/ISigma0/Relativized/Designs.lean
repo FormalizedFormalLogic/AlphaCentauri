@@ -194,8 +194,8 @@ instance forbidden_defined [Bounded₂ f] [𝚺ᴿ₀.DefinableFunction₂ f] (k
   unfold Forbidden Fits
   definability
 
-/-- One previous word excludes at most M·D candidates, where M = 2^w
-and D = Q^(w-e). The union ranges over all masks, including empty ones. -/
+/-- One previous word excludes at most `M * D` candidates, where `M = 2 ^ w`
+and `D = Q ^ (w - e)`. The union ranges over all masks, including empty ones. -/
 lemma forbidden_count [Bounded₂ f] [𝚺ᴿ₀.DefinableFunction₂ f]
     (h : CountRoom X a) (hq : Exponential k Q) (hb : Exponential (k * w) B)
     (hd : Exponential (k * (w - e)) D) (he : e ≤ w)

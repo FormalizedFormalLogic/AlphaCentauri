@@ -259,7 +259,8 @@ lemma provable_iff_toPrimrec_of_models {T : ArithmeticTheory} [𝗘𝗤 ℒₒ�
 /-- - [Bus98A, Theorem 1.2.7.3(a)] -/
 theorem ISigma.provable_iff_toPrimrec (n : ℕ) (σ : ArithmeticSentence) :
     𝗜𝚺(n + 1) ⊢ σ ↔ 𝗜𝚺[n + 1](PR) ⊢ σᴾᴿ :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺(n + 1) := ISigma_weakerThan_of_le_trans (by omega : 1 ≤ n + 1) inferInstance
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺(n + 1) :=
+    (InductionOnPrenexHierarchy_weakerThan_of_le (by omega : 1 ≤ n + 1)).trans inferInstance
   provable_iff_toPrimrec_of_models (fun _ _ _ _ _ ↦ inferInstance)
     (fun V _ _ _ ↦
       have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ :=

@@ -186,7 +186,6 @@ theorem exists_prenexHierarchy_isProvablyTotal {k : ℕ} {f : (Fin k → ℕ) �
       Bounding.HierarchySymbol.DefinedFunction (V := ℕ) f (.mkSigma φ.val φ.val_hierarchy) ∧
         𝗜𝚺₁ ⊢ totality (.mkSigma φ.val φ.val_hierarchy) := by
   have : 𝗕𝚺₁ ⪯ 𝗜𝚺₁ := BSigma_weakerThan_ISigma
-  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁ := eq_weakerThan_of_ISigma (s := 1)
   obtain ⟨φ, hφ⟩ := h
   obtain ⟨ψ, hprov⟩ := exists_prenex_of_hierarchy 𝗜𝚺₁ φ.sigma_prop
   have heval : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁],

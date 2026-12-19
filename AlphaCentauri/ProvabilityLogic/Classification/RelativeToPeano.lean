@@ -29,7 +29,7 @@ variable {α : Type*} {n : ℕ}
 theorem provabilityLogic_ISigma_Peano_eq_S (hn : 1 ≤ n) :
     (𝗜𝚺 n).provabilityLogicRelativeTo 𝗣𝗔 (α := α) = 𝐒 := by
   set L := (𝗜𝚺n).provabilityLogicRelativeTo 𝗣𝗔;
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := ISigma_weakerThan_of_le hn
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 n := InductionOnPrenexHierarchy_weakerThan_of_le hn
   apply Logic.weakerThan_antisymm;
   · suffices L ⪯ (𝗜𝚺n).provabilityLogicRelativeTo 𝗧𝗔 by
       rwa [Logic.S.eq_provabilityLogicRelativeTo_TA (T := 𝗜𝚺 n)];

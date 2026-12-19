@@ -245,9 +245,9 @@ open LocallyDelta0Function in
 at `v`. -/
 theorem bounded_complete (θ : ℬ[<, ℒₒᵣ].Semisentence k) :
     UniformlyProvable T (fun v ↦ θ.val.Evalb v) fun v ↦ substNumerals ((⌜θ.val⌝ : ℕ) : V) v := by
-  apply Bounding.Closure.arithmetic_induction (P := fun n (φ : ArithmeticSemisentence n) ↦
+  apply Bounding.Closure.arithmetic_induction (motive := fun n (φ : ArithmeticSemisentence n) _ ↦
     UniformlyProvable T (fun v : Fin n → V ↦ φ.Evalb v) fun v ↦ substNumerals ((⌜φ⌝ : ℕ) : V) v)
-    _ _ _ _ _ _ _ _ _ _ k θ.val θ.bounded
+    _ _ _ _ _ _ _ _ _ _ θ.bounded
   · intro n
     have : T ⊢ ∀¹* (⊤ : ArithmeticSemisentence n) :=
       provable_of_models_PeanoMinus fun M _ _ ↦ by simp [models_iff]

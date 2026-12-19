@@ -29,7 +29,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {a b 
 - [HP98, Theorem I.1.6] -/
 lemma Sigma1_cast (σ : 𝚺ᴬ₁.Semisentence m) {u : Fin m → ℕ}
     (h : ℕ ⊧/u σ.val) : V ⊧/(fun i ↦ (u i : V)) σ.val := by
-  simpa [Function.comp_def] using sigmaOne_upward_absolute V σ u h
+  simpa [Function.comp_def] using Bounding.sigmaOne_upward_absolute (natCastEmbedding V) σ u h
 
 /-- The `𝚫ᴬ₁` form of `Sigma1_cast`, reading the `𝚺ᴬ₁` half of the definition.
 - [HP98, Theorem I.1.6] -/
@@ -57,21 +57,21 @@ lemma Sigma1_cast₃ (σ : 𝚺ᴬ₁.Semisentence 3) (h : ℕ ⊧/![a, b, c] σ
 - [HP98, Theorem I.1.6] -/
 lemma Sigma0_cast₁ (σ : 𝚺ᴬ₀.Semisentence 1) (h : ℕ ⊧/![a] σ.val) : V ⊧/![(a : V)] σ.val := by
   simpa [Function.comp_def, Matrix.comp_vecCons', Matrix.empty_eq, Matrix.constant_eq_singleton]
-    using (sigmaZero_absolute V σ ![a]).mp h
+    using (Bounding.sigmaZero_absolute (natCastEmbedding V) σ ![a]).mp h
 
 /-- `𝚺ᴬ₀` cast at two arguments.
 - [HP98, Theorem I.1.6] -/
 lemma Sigma0_cast₂ (σ : 𝚺ᴬ₀.Semisentence 2) (h : ℕ ⊧/![a, b] σ.val) :
     V ⊧/![(a : V), (b : V)] σ.val := by
   simpa [Function.comp_def, Matrix.comp_vecCons', Matrix.empty_eq, Matrix.constant_eq_singleton]
-    using (sigmaZero_absolute V σ ![a, b]).mp h
+    using (Bounding.sigmaZero_absolute (natCastEmbedding V) σ ![a, b]).mp h
 
 /-- `𝚺ᴬ₀` cast at three arguments.
 - [HP98, Theorem I.1.6] -/
 lemma Sigma0_cast₃ (σ : 𝚺ᴬ₀.Semisentence 3) (h : ℕ ⊧/![a, b, c] σ.val) :
     V ⊧/![(a : V), (b : V), (c : V)] σ.val := by
   simpa [Function.comp_def, Matrix.comp_vecCons', Matrix.empty_eq, Matrix.constant_eq_singleton]
-    using (sigmaZero_absolute V σ ![a, b, c]).mp h
+    using (Bounding.sigmaZero_absolute (natCastEmbedding V) σ ![a, b, c]).mp h
 
 /-- `Delta1_cast` at one argument.
 - [HP98, Theorem I.1.6] -/
@@ -172,7 +172,7 @@ private lemma definable_exists_pair {R : (Fin k → V) → V → V → Prop}
     (hR : 𝚺ᴬ₀.Definable fun v : Fin (k + 2) → V ↦ R (fun i ↦ v i.succ.succ) (v 0) (v 1)) :
     𝚺ᴬ₀.Definable (k := k + 1) fun w ↦
       ∃ y ≤ w 0, ∃ x ≤ w 0, w 0 = ⟪x, y⟫ ∧ R (fun i ↦ w i.succ) x y := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 0)
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := 0)
   have hR₁ : 𝚺ᴬ₀.Definable (k := k + 3) fun w ↦ R (fun i ↦ w i.succ.succ.succ) (w 0) (w 1) :=
     (hR.retraction (Fin.cons 0 (Fin.cons 1 fun i : Fin k ↦ i.succ.succ.succ))).of_iff
       (by intro w; simp)

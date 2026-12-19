@@ -87,7 +87,7 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
     𝗜𝚺 n ⊢ totality (fastGrowingGraph o) := by
   apply complete.{0}
   intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (V := V) hn
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (V := V) hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have hR := OrdinalNotation.FastGrowing.progressive_returns (V := V)
   have hT := hR.appendNotation (n := k + 1) k (m := 1) (by omega)
@@ -105,7 +105,8 @@ theorem ISigma.provable_fastGrowingTotal (hn : 1 ≤ n) (ho : o.NF) (h : o < ONo
 - [Som95, Proposition 5.1] -/
 theorem isProvablyTotalFunction₁_fastGrowing_ISigma (hn : 1 ≤ n) (ho : o.NF)
     (h : o < ONote.omegaTower n 1) : (𝗜𝚺 n).IsProvablyTotalFunction₁ (ONote.fastGrowing o) := by
-  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n := BSigma_weakerThan_ISigma.trans (ISigma_weakerThan_of_le hn)
+  have : 𝗕𝚺₁ ⪯ 𝗜𝚺 n :=
+    BSigma_weakerThan_ISigma.trans (InductionOnPrenexHierarchy_weakerThan_of_le hn)
   use minimalGraph (fastGrowingGraph o)
   apply ArithmeticTheory.IsProvablyTotalFunctionVia.of_provable_totality _
     (ISigma.provable_fastGrowingTotal hn ho h)

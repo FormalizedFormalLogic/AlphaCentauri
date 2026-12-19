@@ -73,7 +73,7 @@ lemma Progressive.iterate_jump [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (j : ℕ) (hmj :
   induction j generalizing m P with
   | zero => exact h
   | succ j ih =>
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := mod_ISigma_of_le (s₂ := n) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := models_InductionOnPrenexHierarchy_of_le (m := n) (by omega)
     rw [Function.iterate_succ_apply]
     exact ih (by omega) (jump_definable hP) (progressive_jump hP h)
 
@@ -111,7 +111,7 @@ lemma Progressive.appendNotation [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] (k : ℕ) (hmk
     · exact hγ
     · simpa [appendNotation, ONote.ofNat] using hj (c + 1)
   | succ k ih =>
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := mod_ISigma_of_le (s₂ := n) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := models_InductionOnPrenexHierarchy_of_le (m := n) (by omega)
     induction α generalizing γ with
     | zero => exact hγ
     | oadd e c a _ iha =>
@@ -142,7 +142,7 @@ lemma Progressive.fundamentalSequence_omegaTower [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n
     rw [ONote.omegaTower_succ, quote_oadd, fundamentalSequence_of_tail_eq_zero (by simp) (by simp)]
     simpa [h₁, oaddPred_one, appendTerm_zero_left] using hx
   | succ j ih =>
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := mod_ISigma_of_le (s₂ := n) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1) := models_InductionOnPrenexHierarchy_of_le (m := n) (by omega)
     rw [Function.iterate_succ_apply] at hx
     have he : (⌜ONote.omegaTower (j + 2) 1⌝ : V) =
         appendTerm 0 ⌜ONote.omegaTower (j + 1) 1⌝ (0 + 1) := by

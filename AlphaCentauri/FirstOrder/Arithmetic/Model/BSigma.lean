@@ -82,7 +82,7 @@ private lemma exists_bound_of_isElementary (hI : ∃ c, c ∉ I.carrier)
 theorem models_BSigma_succ (hI : ∃ c, c ∉ I.carrier)
     (hj : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j) I.endExtension.emb) :
     I.carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := by
-  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := mod_ISigma_of_le (Nat.zero_le j)
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_InductionOnPrenexHierarchy_of_le (Nat.zero_le j)
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact I.endExtension.models_ISigma0
@@ -187,22 +187,22 @@ private lemma exists_witness {m : ℕ} (hm : m < j) {n : ℕ}
       use boundedSatisfied.pi
       simp
     | succ m =>
-      use .mkPi (prenexSatisfied' 𝚷 m).val ((prenexSatisfied' 𝚷 m).pi_prop.mono (by omega))
+      use .mkPi (prenexSatisfied 𝚷 m).val ((prenexSatisfied 𝚷 m).pi_prop.mono (by omega))
       intro e p
-      simp [(PrenexSatisfied.pi_defined' m).df]
-  let σ := (prenexSatisfied' 𝚺 m).val
+      simp [(PrenexSatisfied.pi_defined m).df]
+  let σ := (prenexSatisfied 𝚺 m).val
   let ρ : ArithmeticSemiformula ℕ 2 := “y x. !σ y ↑q → ∀ p, !adjoinDef p x y → !θ.val p ↑q”
   let C : ArithmeticSemiformula ℕ 2 :=
     “d c. ∀ y < c, !σ y ↑q → ∃ x < d, ∀ p, !adjoinDef p x y → !θ.val p ↑q”
   have hρ (y x : M) : ρ.Eval ![y, x] (fun _ ↦ 0) ↔
       (PrenexSatisfied 𝚺 (m + 1) y q → PrenexSatisfied 𝚷 m (x ∷ y) q) := by
-    simp [ρ, σ, hθP, (PrenexSatisfied.sigma_defined' m).df, numeral_eq_natCast]
+    simp [ρ, σ, hθP, (PrenexSatisfied.sigma_defined m).df, numeral_eq_natCast]
   have hC (d : M) : C.Eval ![d, c] (fun _ ↦ 0) ↔
       ∀ y < c, PrenexSatisfied 𝚺 (m + 1) y q → ∃ x < d, PrenexSatisfied 𝚷 m (x ∷ y) q := by
-    simp [C, σ, hθP, (PrenexSatisfied.sigma_defined' m).df, numeral_eq_natCast]
-  have hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ := (prenexSatisfied' 𝚺 m).sigma_prop
+    simp [C, σ, hθP, (PrenexSatisfied.sigma_defined m).df, numeral_eq_natCast]
+  have hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ := (prenexSatisfied 𝚺 m).sigma_prop
   have hρ' : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) ρ := by simp [ρ, hσ]
-  obtain ⟨d₀, hd₀⟩ := IBroadSigma.collection (s := m + 1)
+  obtain ⟨d₀, hd₀⟩ := IBroadSigma.collection (n := m + 1)
     (Bounding.definableRel_of_hierarchy (hρ'.accum 𝚺) fun _ ↦ 0) c <| by
       intro y _
       by_cases hy : PrenexSatisfied 𝚺 (m + 1) y q
@@ -296,7 +296,7 @@ private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : ℬ[<, ℒₒᵣ].Se
     obtain ⟨t, ht, htw⟩ := ih ψ' (f := c :>ₙ f)
       (by intro i; cases i <;> simp [hc, hf]) <| by
         intro w
-        obtain ⟨u, hu⟩ := IBroadSigma.collection (s := 0)
+        obtain ⟨u, hu⟩ := IBroadSigma.collection (n := 0)
           (R := fun x z ↦ ψ.val.Eval (z :> x :> w) f)
           (((Bounding.definable_of_hierarchy (.bounded 𝚺 1 _ ψ.bounded) f).retractiont
             (#1 :> #0 :> fun i ↦ &(w i))).of_iff fun v ↦ by
@@ -343,7 +343,8 @@ lemma models_imply_of_models {n : ℕ} (σ : 𝚺ᴬ₁.Semisentence n) (π : �
     haveI : 𝗕𝚺₁ ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
     models_of_subtheory (U := 𝗣𝗔) inferInstance
   have := models_BSigma (j := j) a
-  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := mod_BSigma_of_le (Nat.le_add_left 1 j)
+  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ :=
+    models_CollectionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
   obtain ⟨σ', hσ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) σ.sigma_prop
   let φ := σ'.sigmaInv.val
   let ψ := π.piInv.sigmaInv.val
@@ -422,7 +423,8 @@ theorem not_models_ISigma : ¬(definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜
     have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺 j :=
       haveI : 𝗕𝚺 j ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
       models_of_subtheory (U := 𝗣𝗔) inferInstance
-    have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 j := mod_BSigma_of_le (Nat.le_succ j)
+    have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 j :=
+      models_CollectionOnPrenexHierarchy_of_le (Nat.le_succ j)
     have transfer (v : Fin 2 → (definableCut j M).carrier) :
         M ⊧/(Subtype.val ∘ v) φ'.sigmaInv.val ↔ _ ⊧/v φ'.sigmaInv.val :=
       IsElementary.models_iff_of_hierarchy (Γ := 𝚷) sigmaElementary
@@ -449,7 +451,8 @@ theorem not_models_ISigma : ¬(definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜
       use ⟨w, w + 1, ((⟨w, hw⟩ : sigmaDefinableElements (j + 1) M) + 1).property, lt_add_one w⟩
       apply (transfer _).mp
       simpa [Matrix.comp_vecCons'', eval_emb] using hχ
-  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (Nat.le_add_left 1 j)
+  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ :=
+    models_InductionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
   have hcast (c : ℕ) : ((c : (definableCut j M).carrier) : M) = c := by
     induction c with
     | zero => rfl

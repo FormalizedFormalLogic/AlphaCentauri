@@ -342,8 +342,8 @@ instance definable (Γ : Polarity) (s : ℕ) :
     𝚺ᴬ_[s + 2]-Relation (PrenexSatisfied Γ s : V → V → Prop) := by
   match Γ, s with
   | Γ, 0 => cases Γ <;> exact BoundedSatisfied.definable.of_lt (by simp)
-  | 𝚺, s + 1 => exact (sigma_definable (s + 1)).of_lt (by simp)
-  | 𝚷, s + 1 => exact (pi_definable (s + 1)).of_lt (by simp)
+  | 𝚺, s + 1 => exact (sigma_definable s).of_lt (by simp)
+  | 𝚷, s + 1 => exact (pi_definable s).of_lt (by simp)
 
 end PrenexSatisfied
 
@@ -381,7 +381,7 @@ open Bounding
 every model of `𝗜𝚺₁`. -/
 noncomputable def prenexSatisfiedPrenex :
     (Γ : Polarity) → (s : ℕ) → ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) Empty 2
-  | Γ, 0 => (prenexSatisfied' Γ 0).polarity_prop.prenex
+  | Γ, 0 => (prenexSatisfied Γ 0).polarity_prop.prenex
   | 𝚺, s + 1 => Prenex.pairExs <| Prenex.sigma <| Prenex.pairAnd
       (.ofΔ₀ ⟨Rew.subst ![#0, #1, #2] ▹ adjoinDef.val,
         (Hierarchy.zero_iff_bounded.mp adjoinDef.sigma_prop).rew _⟩ 𝚷 (s + 1))
@@ -396,9 +396,9 @@ lemma eval_prenexSatisfiedPrenex {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] 
       V ⊧/![e, p] (prenexSatisfiedPrenex Γ s).val ↔ PrenexSatisfied Γ (s + 1) e p
   | Γ, 0, e, p => by
     have h := (Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺)
-      (prenexSatisfied' Γ 0).polarity_prop).choose_spec V ![e, p] Empty.elim
+      (prenexSatisfied Γ 0).polarity_prop).choose_spec V ![e, p] Empty.elim
     cases Γ <;> simpa [prenexSatisfiedPrenex, Hierarchy.prenex,
-      (PrenexSatisfied.sigma_defined' 0).df, (PrenexSatisfied.pi_defined' 0).df] using h.symm
+      (PrenexSatisfied.sigma_defined 0).df, (PrenexSatisfied.pi_defined 0).df] using h.symm
   | 𝚺, s + 1, e, p => by
     simp only [prenexSatisfiedPrenex, Prenex.eval_pairExs, PrenexSatisfied.sigma_succ_iff,
       Prenex.models_sigma, Prenex.eval_pairAnd, Prenex.models_ofΔ₀, Prenex.val_rew,
@@ -682,7 +682,7 @@ def BoundedSatisfied (e z : V) : Prop := V ⊧/![e, z] boundedSatisfied.val
 
 def PrenexSatisfied : Polarity → ℕ → V → V → Prop
   | _, 0 => BoundedSatisfied
-  | Γ, s + 1 => fun e z ↦ V ⊧/![e, z] (prenexSatisfied' Γ s).val
+  | Γ, s + 1 => fun e z ↦ V ⊧/![e, z] (prenexSatisfied Γ s).val
 
 def Bounded (z : V) : Prop := V ⊧/![z] isBounded.val
 
@@ -704,7 +704,7 @@ lemma read_prenexSatisfied_sigma_succ {V : Type*} [ORingStructure V] (s : ℕ) (
     Reading.PrenexSatisfied 𝚺 (s + 1) e p ↔
       ∃ x e', Reading.Adjoin e' x e ∧ Reading.PrenexSatisfied 𝚷 s e' p := by
   cases s <;> simp [Reading.PrenexSatisfied, Reading.BoundedSatisfied, Reading.Adjoin,
-    prenexSatisfied', HierarchySymbol.Semiformula.val_sigma];
+    prenexSatisfied, HierarchySymbol.Semiformula.val_sigma];
 
 section Readings
 
@@ -820,7 +820,7 @@ lemma read_prenexSatisfied_pi_succ (s : ℕ) (p e : M) :
     Reading.PrenexSatisfied 𝚷 (s + 1) e p ↔
       ∀ x e', Adjoin e' x e → Reading.PrenexSatisfied 𝚺 s e' p := by
   have h := models_of_mem hM Tarski.boundedSatisfiedProper;
-  cases s <;> simp_all [Tarski.boundedSatisfiedProper, prenexSatisfied',
+  cases s <;> simp_all [Tarski.boundedSatisfiedProper, prenexSatisfied,
     HierarchySymbol.Semiformula.val_sigma];
 
 end TarskiReadings
@@ -897,7 +897,7 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
     ∀ (v : Fin k → M) (ev : M), Codes v ev →
       (Reading.BoundedSatisfied ev ((⌜φ⌝ : ℕ) : M) ↔ M ⊧/v φ) := by
-  induction hφ using Bounding.Closure.arithmetic_induction' with
+  induction hφ using Bounding.Closure.arithmetic_induction with
   | verum m =>
     intro v ev _;
     exact iff_of_true (read_boundedSatisfiedVerum hM _ ev

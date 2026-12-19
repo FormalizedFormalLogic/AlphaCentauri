@@ -1392,7 +1392,7 @@ private lemma exists_isProper_of_provable {n : ℕ} (hn : 1 ≤ n) {D : V}
         ∃ m ≤ N, ∃ θ : ArithmeticSemisentence m, ℬ[<, ℒₒᵣ].Closure θ ∧
           V↓[ℒₒᵣ] ⊧ (∀¹* θ : ArithmeticSentence) ∧ A = nf (neg ℒₒᵣ (⌜∀¹* θ⌝ : V)) := by
   obtain ⟨N, hN⟩ := exists_bound_allClosure_closure_of_peanoMinus
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 1)
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := 1)
   obtain ⟨d₀, hd₀s, hd₀⟩ := h
   obtain ⟨a, ha, hcf⟩ := Derivation.exists_cutFreeDerivable_ISigma hd₀
   obtain ⟨d, ⟨hds, hd⟩, hat⟩ := hcf.atomicCutFreeDerivable

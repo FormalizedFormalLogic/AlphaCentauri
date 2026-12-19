@@ -19,7 +19,7 @@ open FFL.Entailment Bootstrapping
 /-- The representation of `paTruePi1`: `x` is an axiom of `𝗣𝗔` or a true `𝚷₁`-sentence.
 - [Nie05, §2.1] -/
 noncomputable def paTruePi1Representation : ArithmeticSemisentence 1 :=
-  “x. !(𝗣𝗔 : ArithmeticTheory).Δ₁ch.val x ∨ !(isSentence ℒₒᵣ).sigma x ∧ !(partialTrue 𝚷 1).val x”
+  “x. !(𝗣𝗔 : ArithmeticTheory).Δ₁ch.val x ∨ !(isSentence ℒₒᵣ).sigma x ∧ !(partialTrue 𝚷 0).val x”
 
 /-- `𝗣𝗔` together with the true `𝚷₁`-sentences.
 - [Nie05, §2.1] -/
@@ -65,7 +65,7 @@ lemma models_paTruePi1Representation_iff :
       exact ⟨φ.val_prenexHierarchy, (partialTrue_quote_iff φ).mp h⟩
     · rintro ⟨⟨φ, rfl⟩, h⟩
       exact (partialTrue_quote_iff φ).mpr h
-  simp [paTruePi1Representation, paTruePi1, (PartialTrue.pi_defined 1).df, h]
+  simp [paTruePi1Representation, paTruePi1, (PartialTrue.pi_defined 0).df, h]
 
 @[simp]
 lemma models_paConTruePi1Representation_iff :

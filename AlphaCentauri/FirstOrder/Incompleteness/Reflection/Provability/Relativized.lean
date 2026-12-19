@@ -30,15 +30,16 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 def TaggedPrenexSatisfied (k : ℕ) (p : V) : Prop :=
   ∃ θ e, p = ⟪(k : V), θ, e⟫ ∧ PrenexSatisfied 𝚷 k e θ
 
-noncomputable def taggedPrenexSatisfied (k : ℕ) [NeZero k] : 𝚷ᴬ_[k].Semisentence 1 := .mkPi
-  “p. ∃ θ <⁺ p, ∃ e <⁺ p, !pair₃Def p ↑k θ e ∧ !(prenexSatisfied 𝚷 k).val e θ”
+/-- The `𝚷ᴬ_[k + 1]` formula defining `TaggedPrenexSatisfied (k + 1)`. -/
+noncomputable def taggedPrenexSatisfied (k : ℕ) : 𝚷ᴬ_[k + 1].Semisentence 1 := .mkPi
+  “p. ∃ θ <⁺ p, ∃ e <⁺ p, !pair₃Def p ↑(k + 1) θ e ∧ !(prenexSatisfied 𝚷 k).val e θ”
   (by simp [(prenexSatisfied 𝚷 k).pi_prop])
 
-instance TaggedPrenexSatisfied.defined (k : ℕ) [NeZero k] :
-    𝚷ᴬ_[k]-Predicate (TaggedPrenexSatisfied k : V → Prop) via taggedPrenexSatisfied k :=
+instance TaggedPrenexSatisfied.defined (k : ℕ) :
+    𝚷ᴬ_[k + 1]-Predicate (TaggedPrenexSatisfied (k + 1) : V → Prop) via taggedPrenexSatisfied k :=
   .mk fun v ↦ by
-    suffices (∃ θ ≤ v 0, ∃ e ≤ v 0, v 0 = ⟪(k : V), θ, e⟫ ∧ PrenexSatisfied 𝚷 k e θ) ↔
-        TaggedPrenexSatisfied k (v 0) by
+    suffices (∃ θ ≤ v 0, ∃ e ≤ v 0, v 0 = ⟪((k + 1 : ℕ) : V), θ, e⟫ ∧
+        PrenexSatisfied 𝚷 (k + 1) e θ) ↔ TaggedPrenexSatisfied (k + 1) (v 0) by
       simpa [taggedPrenexSatisfied, (PrenexSatisfied.pi_defined (V := V) k).df,
         numeral_eq_natCast] using this
     constructor
@@ -59,9 +60,9 @@ def RelativizedHypothesis (n : ℕ) (c : V) : Prop :=
   ∀ p ∈ c, ∃ k ≤ n, TaggedPrenexSatisfied (k + 1) p
 
 noncomputable def relativizedHypothesisMember : (n : ℕ) → 𝚷ᴬ_[n + 1].Semisentence 1
-  | 0 => taggedPrenexSatisfied 1
+  | 0 => taggedPrenexSatisfied 0
   | n + 1 => .mkPi
-      “p. !(relativizedHypothesisMember n).val p ∨ !(taggedPrenexSatisfied (n + 2)).val p”
+      “p. !(relativizedHypothesisMember n).val p ∨ !(taggedPrenexSatisfied (n + 1)).val p”
       (by
         have h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (n + 2) (relativizedHypothesisMember n).val :=
           (relativizedHypothesisMember n).pi_prop.mono (by omega)
@@ -73,10 +74,10 @@ noncomputable def relativizedHypothesis (n : ℕ) : 𝚷ᴬ_[n + 1].Semisentence
 
 lemma eval_relativizedHypothesisMember : (n : ℕ) → (p : V) →
     V ⊧/![p] (relativizedHypothesisMember n).val ↔ ∃ k ≤ n, TaggedPrenexSatisfied (k + 1) p
-  | 0, p => by simp [relativizedHypothesisMember, (TaggedPrenexSatisfied.defined (V := V) 1).df]
+  | 0, p => by simp [relativizedHypothesisMember, (TaggedPrenexSatisfied.defined (V := V) 0).df]
   | n + 1, p => by
     simp [relativizedHypothesisMember, eval_relativizedHypothesisMember n,
-      (TaggedPrenexSatisfied.defined (V := V) (n + 2)).df, Nat.le_succ_iff]
+      (TaggedPrenexSatisfied.defined (V := V) (n + 1)).df, Nat.le_succ_iff]
 
 instance RelativizedHypothesis.defined (n : ℕ) :
     𝚷ᴬ_[n + 1]-Predicate (RelativizedHypothesis n : V → Prop) via relativizedHypothesis n :=

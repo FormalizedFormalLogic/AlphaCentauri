@@ -43,7 +43,7 @@ theorem ISigma.provable_localReflectionOn_Pi (hn : n ≤ k) (hs : s ≤ k + 3) :
     exact (hψ V e _).mp
   apply Arithmetic.complete.{0}
   intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := k + 1) (by omega)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (n := 1) (m := k + 1) (by omega)
   apply Semantics.Imp.models_imply.mpr
   intro hp
   have := Bootstrapping.models_of_provable_substNumerals
@@ -58,7 +58,7 @@ private lemma ISigma.provable_uniformReflectionSchema_ElementaryArithmetic_of_ev
     𝗜𝚺 (k + 1) ⊢ 𝗘𝗔.uniformReflectionSchema φ := by
   have himp : 𝗘𝗔 ⊢ ∀¹* (φ 🡒 ψ.val) := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
     simpa [models_iff] using fun e ↦ (hψ V e).mp
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (k + 1) := ISigma_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (k + 1) := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
   apply provable_uniformReflectionSchema_of_models
   intro V _ _ _ v hv
   apply (hψ V v).mpr
@@ -84,7 +84,7 @@ private lemma union_localReflectionOn_Pi_weakerThan_ISigma_of_le (hn : n ≤ k) 
     𝗜𝚺 n ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] (𝗜𝚺 n) ⪯ 𝗜𝚺 (k + 1) :=
   WeakerThan.ofAxm! <| by
     rintro σ (hσ | hσ)
-    · exact (ISigma_weakerThan_of_le (by omega)).pbl (by_axm hσ)
+    · exact (InductionOnPrenexHierarchy_weakerThan_of_le (by omega)).pbl (by_axm hσ)
     · exact ISigma.provable_localReflectionOn_Pi hn hs hσ
 
 /-- For `n ≤ k`, `𝗜𝚺 (k + 1)` proves `𝗜𝚺 n` together with its local reflection principle for
@@ -96,15 +96,17 @@ theorem ISigma_union_localReflectionOn_Pi_weakerThan_ISigma (hn : n ≤ k) :
 
 theorem ISigma.provable_localReflectionOn_Sigma1 (hk : 1 ≤ k) :
     𝗜𝚺 (k + 1) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 k) := by
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 k := ISigma_weakerThan_of_le hk
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 k := InductionOnPrenexHierarchy_weakerThan_of_le hk
   apply provable_localReflectionOn_hierarchy_of_prenexHierarchy
-  · exact ISigma_weakerThan_of_le (by omega)
-  · exact provable_localReflectionOn_prenexHierarchy_of_lt (ISigma_weakerThan_of_le (by omega))
+  · exact InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
+  · exact provable_localReflectionOn_prenexHierarchy_of_lt
+      (InductionOnPrenexHierarchy_weakerThan_of_le (by omega))
       (by omega) (ISigma.provable_localReflectionOn_Pi le_rfl le_rfl)
 
 theorem ISigma.provable_localReflectionOn_Sigma1_of_lt (hm : 1 ≤ m) (hmn : m < n) :
     𝗜𝚺 n ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 m) := fun hσ ↦
-  (ISigma_weakerThan_of_le hmn).pbl (ISigma.provable_localReflectionOn_Sigma1 hm hσ)
+  (InductionOnPrenexHierarchy_weakerThan_of_le hmn).pbl
+    (ISigma.provable_localReflectionOn_Sigma1 hm hσ)
 
 /-- For `1 ≤ m < n`, `𝗜𝚺 n` proves `𝗜𝚺 m` together with its local reflection principle for `𝚺ᴬ₁`
 sentences. -/
@@ -112,7 +114,7 @@ theorem ISigma_union_localReflectionOn_Sigma1_weakerThan_ISigma (hm : 1 ≤ m) (
     𝗜𝚺 m ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] (𝗜𝚺 m) ⪯ 𝗜𝚺 n :=
   WeakerThan.ofAxm! <| by
     rintro σ (hσ | hσ)
-    · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
+    · exact (InductionOnPrenexHierarchy_weakerThan_of_le hmn.le).pbl (by_axm hσ)
     · exact ISigma.provable_localReflectionOn_Sigma1_of_lt hm hmn hσ
 
 /-- For `m < n`, `𝗜𝚺 n` proves the consistency of `𝗜𝚺 m`.
@@ -121,7 +123,8 @@ theorem ISigma.provable_con_ISigma (hmn : m < n) : 𝗜𝚺 n ⊢ (𝗜𝚺 m).c
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hmn
   apply Arithmetic.complete.{0}
   intro V _ _
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (s₁ := 1) (s₂ := m + k + 1) (by omega)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ :=
+    models_InductionOnPrenexHierarchy_of_le (n := 1) (m := m + k + 1) (by omega)
   exact (Bootstrapping.consistent.defined _).mpr <|
     Bootstrapping.consistent_ISigma (k := m + k) (by omega)
 
@@ -130,7 +133,7 @@ theorem ISigma.provable_con_ISigma (hmn : m < n) : 𝗜𝚺 n ⊢ (𝗜𝚺 m).c
 theorem ISigma_union_con_weakerThan_ISigma (hmn : m < n) : 𝗜𝚺 m ∪ (𝗜𝚺 m).Con ⪯ 𝗜𝚺 n :=
   WeakerThan.ofAxm! <| by
     rintro σ (hσ | rfl)
-    · exact (ISigma_weakerThan_of_le hmn.le).pbl (by_axm hσ)
+    · exact (InductionOnPrenexHierarchy_weakerThan_of_le hmn.le).pbl (by_axm hσ)
     · exact ISigma.provable_con_ISigma hmn
 
 /-- `𝗜𝚺₁` proves the consistency of `𝗤`.
@@ -207,15 +210,17 @@ lemma not_ISigma_weakerThan_insert_ISigma {π : 𝚷ᴬ₁.Sentence} (hnm : n < 
   rcases n with _ | n
   · apply not_provable_omega1_BSigma1_union {π} (by simpa using hπ)
     apply (WeakerThan.ofSubset _).pbl <| h.pbl <|
-      ((inferInstance : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺₁).trans (ISigma_weakerThan_of_le hnm)).pbl <|
+      ((inferInstance : 𝗜𝚺₀ ∪ 𝝮₁ ⪯ 𝗜𝚺₁).trans
+        (InductionOnPrenexHierarchy_weakerThan_of_le hnm)).pbl <|
         by_axm <| Set.mem_union_right _ .omega
     rintro σ (rfl | hσ)
     · exact Set.mem_union_right _ ⟨π, rfl, rfl⟩
     · exact Set.mem_union_left _ (Set.mem_union_left _ hσ)
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (n + 1) := ISigma_weakerThan_of_le (by omega)
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 (n + 1) := InductionOnPrenexHierarchy_weakerThan_of_le (by omega)
   have hR : insert π.val (𝗜𝚺 (n + 1)) ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1] (𝗜𝚺 (n + 1)) :=
     provable_localReflectionOn_prenexHierarchy_of_lt (WeakerThan.ofSubset (Set.subset_insert _ _))
-      (by omega : 1 < n + 1 + 3) fun hσ ↦ ((ISigma_weakerThan_of_le hnm).trans h).pbl <|
+      (by omega : 1 < n + 1 + 3) fun hσ ↦
+        ((InductionOnPrenexHierarchy_weakerThan_of_le hnm).trans h).pbl <|
         ISigma.provable_localReflectionOn_Pi le_rfl le_rfl hσ
   apply (inconsistent_of_provable_localReflectionOn_insert π.pi_prop hR).not_con
   apply Theory.consistent_of_satisfiable
@@ -302,10 +307,10 @@ theorem ISigma_union_localReflectionOn_weakerThan_of_le (hmn : m ≤ n) (hn : 1 
   have hU : 𝗜𝚺 n ⪯ 𝗜𝚺 n ∪ 𝗥𝗳𝗻[C] (𝗜𝚺 n) := WeakerThan.ofSubset Set.subset_union_left
   apply WeakerThan.ofAxm!
   rintro φ (hφ | ⟨σ, hσ, rfl⟩)
-  · exact (ISigma_weakerThan_of_le hmn).trans hU |>.pbl (by_axm hφ)
+  · exact (InductionOnPrenexHierarchy_weakerThan_of_le hmn).trans hU |>.pbl (by_axm hφ)
   · have h : 𝗜𝚺 n ∪ 𝗥𝗳𝗻[C] (𝗜𝚺 n) ⊢ (𝗜𝚺 n).standardProvability σ 🡒 σ :=
       by_axm (Set.mem_union_right _ ⟨σ, hσ, rfl⟩)
-    exact C_trans (((ISigma_weakerThan_of_le hn).trans hU).pbl
+    exact C_trans (((InductionOnPrenexHierarchy_weakerThan_of_le hn).trans hU).pbl
       (ISigma.provable_standardProvability_imp_of_le hmn σ)) h
 
 theorem ISigma_union_con_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n) :
@@ -313,15 +318,15 @@ theorem ISigma_union_con_weakerThan_of_le (hmn : m ≤ n) (hn : 1 ≤ n) :
   have hU : 𝗜𝚺 n ⪯ 𝗜𝚺 n ∪ (𝗜𝚺 n).Con := WeakerThan.ofSubset Set.subset_union_left
   apply WeakerThan.ofAxm!
   rintro φ (hφ | rfl)
-  · exact (ISigma_weakerThan_of_le hmn).trans hU |>.pbl (by_axm hφ)
+  · exact (InductionOnPrenexHierarchy_weakerThan_of_le hmn).trans hU |>.pbl (by_axm hφ)
   · have h : 𝗜𝚺 n ∪ (𝗜𝚺 n).Con ⊢ (𝗜𝚺 n).consistent.val := by_axm (Set.mem_union_right _ rfl)
     rw [Bootstrapping.consistent_eq] at h ⊢
-    exact contra (((ISigma_weakerThan_of_le hn).trans hU).pbl
+    exact contra (((InductionOnPrenexHierarchy_weakerThan_of_le hn).trans hU).pbl
       (ISigma.provable_standardProvability_imp_of_le hmn ⊥)) ⨀ h
 
 @[zoo]
 instance ISigma2_strictlyWeakerThan_ISigma2_union_con : 𝗜𝚺 2 ⪱ 𝗜𝚺 2 ∪ (𝗜𝚺 2).Con :=
-  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le one_le_two
+  have : 𝗜𝚺₁ ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le one_le_two
   StrictlyWeakerThan.of_unprovable_provable (φ := (𝗜𝚺 2).consistent) (consistent_unprovable _)
     (by_axm (Set.mem_union_right _ rfl))
 

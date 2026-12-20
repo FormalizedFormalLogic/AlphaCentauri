@@ -200,9 +200,10 @@ theorem evalb_iff {k : ℕ} (θ : 𝚺ᴬ₀.Semisentence k) :
   use m
   intro d hd
   rcases k.eq_zero_or_pos with rfl | hk
-  · rw [Subsingleton.elim (fun i ↦ (d i : M)) (Nat.cast ∘ ![]),
-      Subsingleton.elim (fun i ↦ (h.toOrderIso (d i) : N)) (Nat.cast ∘ ![]),
-      ← sigmaZero_absolute M θ ![], ← sigmaZero_absolute N θ ![]]
+  · rw [Subsingleton.elim (fun i ↦ (d i : M)) (natCastEmbedding M ∘ ![]),
+      Subsingleton.elim (fun i ↦ (h.toOrderIso (d i) : N)) (natCastEmbedding N ∘ ![]),
+      ← Bounding.sigmaZero_absolute (natCastEmbedding M) θ ![],
+      ← Bounding.sigmaZero_absolute (natCastEmbedding N) θ ![]]
   obtain ⟨j, -, hj⟩ :=
     Finset.exists_max_image Finset.univ (fun i ↦ (d i : M)) ⟨⟨0, hk⟩, Finset.mem_univ _⟩
   have hcomp : h.map ∘ (fun i ↦ (d i : M)) = fun i ↦ (h.toOrderIso (d i) : N) :=

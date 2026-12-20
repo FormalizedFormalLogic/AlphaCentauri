@@ -1724,6 +1724,113 @@ lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormu
   | hRoot s hs p hps hpT =>
     simpa using Derivable.wk hs (by intro x hx; rwa [mem_singleton_iff.mp hx]) (h p hpT (hs p hps))
 
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
+/-- No code is an axiom of the empty theory. -/
+lemma not_mem_empty_Δ₁Class (p : V) : p ∉ (∅ : Theory L).Δ₁Class := by
+  intro h
+  have : V ⊧/![p] (⊥ : 𝚫ᴬ₁.Semisentence 1).val := h
+  simp at this
+
+lemma Derivable.of_empty {s : V} (h : Derivable (∅ : Theory L) s) : Derivable T s :=
+  h.of_ss fun p hp ↦ absurd hp (not_mem_empty_Δ₁Class p)
+
+section
+
+variable {φ s : V}
+
+lemma Derivable.cut_bitRemove {a t u : V} (ha : neg L a ∈ t) (ht : Derivable T t)
+    (hu : Derivable T u) : Derivable T (bitRemove (neg L a) t ∪ bitRemove a u) := by
+  have hfa : IsFormula L a := by simpa using ht.isFormulaSet _ ha
+  have hf : IsFormulaSet L (bitRemove (neg L a) t ∪ bitRemove a u) := by
+    intro y hy
+    rcases mem_cup_iff.mp hy with hy | hy
+    · exact ht.isFormulaSet y (mem_bitRemove_iff.mp hy).2
+    · exact hu.isFormulaSet y (mem_bitRemove_iff.mp hy).2
+  apply Derivable.cut a
+  · apply hu.wk (by simp [hf, hfa])
+    intro y hy
+    by_cases hya : y = a <;> simp [hya, hy]
+  · apply ht.wk (by simp [hf, hfa])
+    intro y hy
+    by_cases hya : y = neg L a <;> simp [hya, hy]
+
+/-- If every formula of a derivable sequent other than `φ` is the negation of a formula derivable
+together with side formulas satisfying `P`, then `φ` is derivable together with side formulas
+satisfying `P`. -/
+lemma Derivable.exists_of_forall_neg {m : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + 1)] {P : V → Prop}
+    (hP : 𝚺ᴬ_[m + 1]-Predicate P) (hs : Derivable T s)
+    (H : ∀ x ∈ s, x = φ ∨ ∃ a, x = neg L a ∧ ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = a ∨ P y) :
+    ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = φ ∨ P y := by
+  have hD : 𝚺ᴬ_[m + 1]-Predicate (Derivable T : V → Prop) := by
+    apply Bounding.HierarchySymbol.Definable.exs
+    exact DerivationOf.definable' (Γ := 𝚺) (m := m)
+  have hQ {D : V → Prop} (hD : 𝚺ᴬ_[m + 1]-Predicate D) : 𝚺ᴬ_[m + 1]-Predicate fun k : V ↦
+      ∃ t : V, D t ∧ ∀ y ∈ t, y = φ ∨ (y ∈ s ∧ k ≤ y) ∨ P y := by
+    clear hs H
+    definability
+  have h₁ : ∀ k : V, ∃ t : V, Derivable T t ∧ ∀ y ∈ t, y = φ ∨ (y ∈ s ∧ k ≤ y) ∨ P y := by
+    apply InductionOnHierarchy.succ_induction 𝚺 (m + 1) (hQ hD)
+    · use s, hs
+      intro y hy
+      simp [hy]
+    · rintro k ⟨t, hd, ht⟩
+      by_cases hk : ∀ y ∈ t, y = φ ∨ (y ∈ s ∧ k + 1 ≤ y) ∨ P y
+      · exact ⟨t, hd, hk⟩
+      have h₂ : k ∈ t ∧ k ∈ s ∧ k ≠ φ := by
+        push Not at hk
+        obtain ⟨y, hyt, hyφ, hys, hyP⟩ := hk
+        obtain ⟨hy, hky⟩ := ((ht y hyt).resolve_left hyφ).resolve_right hyP
+        obtain rfl : k = y := le_antisymm hky (le_iff_lt_succ.mpr (hys hy))
+        exact ⟨hyt, hy, hyφ⟩
+      obtain ⟨a, rfl, u, hu, ha⟩ := (H k h₂.2.1).resolve_left h₂.2.2
+      refine ⟨_, hd.cut_bitRemove h₂.1 hu, ?_⟩
+      intro y hy
+      rcases mem_cup_iff.mp hy with hy | hy
+      · obtain ⟨hne, hy⟩ := mem_bitRemove_iff.mp hy
+        rcases ht y hy with h | ⟨hys, hky⟩ | h
+        · exact Or.inl h
+        · disj 2
+          exact ⟨hys, succ_le_iff_lt.mpr (lt_of_le_of_ne hky hne.symm)⟩
+        · disj 3
+          exact h
+      · obtain ⟨hne, hy⟩ := mem_bitRemove_iff.mp hy
+        disj 3
+        exact (ha y hy).resolve_left hne
+  obtain ⟨t, hd, ht⟩ := h₁ s
+  use t, hd
+  intro y hy
+  rcases ht y hy with h | ⟨hys, hsy⟩ | h
+  · exact Or.inl h
+  · exact absurd (lt_of_mem hys) hsy.not_gt
+  · exact Or.inr h
+
+lemma setShift_eq_self (h : ∀ x ∈ s, shift L x = x) : setShift L s = s := by
+  apply mem_ext
+  intro x
+  rw [mem_setShift_iff]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    rwa [h y hy]
+  · intro hx
+    exact ⟨x, hx, (h x hx).symm⟩
+
+/-- If every formula of a derivable sequent other than `φ` is the negation of a provable formula,
+then `φ` is provable. -/
+lemma Derivable.toProvable_of_forall_neg (hφ : IsFormula L φ) (hs : Derivable T s)
+    (H : ∀ x ∈ s, x = φ ∨ ∃ a, x = neg L a ∧ Provable T a) : Provable T φ := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (0 + 1) := inferInstanceAs (V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁)
+  obtain ⟨t, ht, h⟩ := hs.exists_of_forall_neg (m := 0) (P := fun _ ↦ False) (by definability) <| by
+    intro x hx
+    refine (H x hx).imp_right ?_
+    rintro ⟨a, ha, hp⟩
+    exact ⟨a, ha, _, hp.toDerivable, by simp⟩
+  apply Derivable.toProvable
+  apply ht.wk (by simp [hφ])
+  intro x hx
+  simpa using h x hx
+
+end
+
 end DeductionTheorem
 
 section ProofByCases

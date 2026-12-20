@@ -125,51 +125,26 @@ instance [L₁.DecidableEq] [T.RE] : π.pullback.RE :=
 
 include π
 
-/-- A consistent theory directly interpreting an essentially undecidable theory is undecidable,
-provided that the pullback satisfies the condition on extensions.
-- [Sve08, §1] -/
-theorem undecidable_of_pullback {P : Theory L₂ → Prop} [EssentiallyUndecidable U P]
-    [Consistent T] (hP : P π.pullback) : Undecidable T :=
-  π.undecidable_of_undecidable_pullback <|
-    EssentiallyUndecidable.essentially_undec (𝓢 := U) _ inferInstance inferInstance hP
-
 /-- A consistent theory directly interpreting an essentially undecidable theory is undecidable.
 - [Sve08, §1] -/
-theorem undecidable [EssentiallyUndecidable U fun _ ↦ True] [Consistent T] : Undecidable T :=
-  π.undecidable_of_pullback (P := fun _ ↦ True) trivial
-
-/-- A theory directly interpreting an essentially undecidable theory is essentially undecidable,
-provided that the pullbacks of the extensions satisfy the condition on extensions.
-- [Sve08, §1] -/
-theorem essentiallyUndecidable_of_pullback {P : Theory L₂ → Prop} {Q : Theory L₁ → Prop}
-    [EssentiallyUndecidable U P]
-    (hP : ∀ (T' : Theory L₁) [𝗘𝗤 _ ⪯ T'] [T ⪯ T'], Q T' →
-      P (π.ofWeakerThanLeft (T' := T')).pullback) : EssentiallyUndecidable T Q where
-  essentially_undec T' hT _ hQ :=
-    have : 𝗘𝗤 L₁ ⪯ T' := WeakerThan.trans (inferInstanceAs (𝗘𝗤 L₁ ⪯ T)) hT
-    (π.ofWeakerThanLeft (T' := T')).undecidable_of_pullback (hP T' hQ)
+theorem undecidable [EssentiallyUndecidable U] [Consistent T] : Undecidable T :=
+  π.undecidable_of_undecidable_pullback <|
+    EssentiallyUndecidable.essentially_undec (𝓢 := U) _ inferInstance inferInstance
 
 /-- A theory directly interpreting an essentially undecidable theory is essentially undecidable.
 - [Sve08, §1] -/
-theorem essentiallyUndecidable [EssentiallyUndecidable U fun _ ↦ True] :
-    EssentiallyUndecidable T fun _ ↦ True :=
-  π.essentiallyUndecidable_of_pullback (P := fun _ ↦ True) (Q := fun _ ↦ True) (by intros; trivial)
-
-/-- A consistent recursively enumerable theory directly interpreting an essentially undecidable
-theory is incomplete, provided that the pullback satisfies the condition on extensions.
-- [Sve08, §1] -/
-theorem incomplete_of_pullback {P : Theory L₂ → Prop} [L₁.DecidableEq] [T.RE]
-    [EssentiallyUndecidable U P] [Consistent T] (hP : P π.pullback) : Incomplete T := by
-  by_contra h
-  exact π.undecidable_of_pullback hP ⟨Theory.computablePred_theory_of_complete
-    (not_incomplete_iff_complete.mp h)⟩
+theorem essentiallyUndecidable [EssentiallyUndecidable U] : EssentiallyUndecidable T where
+  essentially_undec T' hT _ :=
+    have : 𝗘𝗤 L₁ ⪯ T' := WeakerThan.trans (inferInstanceAs (𝗘𝗤 L₁ ⪯ T)) hT
+    (π.ofWeakerThanLeft (T' := T')).undecidable
 
 /-- A consistent recursively enumerable theory directly interpreting an essentially undecidable
 theory is incomplete.
 - [Sve08, §1] -/
-theorem incomplete [L₁.DecidableEq] [T.RE] [EssentiallyUndecidable U fun _ ↦ True]
-    [Consistent T] : Incomplete T :=
-  π.incomplete_of_pullback (P := fun _ ↦ True) trivial
+theorem incomplete [L₁.DecidableEq] [T.RE] [EssentiallyUndecidable U] [Consistent T] :
+    Incomplete T := by
+  by_contra h
+  exact π.undecidable ⟨Theory.computablePred_theory_of_complete (not_incomplete_iff_complete.mp h)⟩
 
 end
 
@@ -181,9 +156,8 @@ axiomatizable essentially undecidable theory.
 theorem notInterprets_of_forall_finite_not_essentiallyUndecidable {L₁ L₂ : Language}
     [L₁.Encodable] [L₁.Primcodable] [L₁.LORDefinable] [L₁.Eq] [L₁.Finite] [L₂.Encodable]
     [L₂.Primcodable] [L₂.LORDefinable] [L₂.Eq] [L₂.Finite] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
-    {U : Theory L₂} [EssentiallyUndecidable U fun _ ↦ True]
-    (hU : FiniteAxiomatizable U)
-    (h : ∀ F ⊆ T, F.Finite → ¬EssentiallyUndecidable F fun _ ↦ True) : T ⋫ U :=
+    {U : Theory L₂} [EssentiallyUndecidable U] (hU : FiniteAxiomatizable U)
+    (h : ∀ F ⊆ T, F.Finite → ¬EssentiallyUndecidable F) : T ⋫ U :=
   ⟨fun π ↦
     let ⟨F, hF, hfin, _, ⟨ρ⟩⟩ := π.exists_finite_subset hU
     h F hF hfin ρ.essentiallyUndecidable⟩

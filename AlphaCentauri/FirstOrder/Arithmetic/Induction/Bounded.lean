@@ -104,9 +104,9 @@ lemma IOpen_subset_IE (k : ℕ) : 𝗜𝗢𝗽𝗲𝗻 ⊆ IE k :=
 lemma IE_subset_IE_succ (k : ℕ) : IE k ⊆ IE (k + 1) :=
   Set.union_subset_union_right _ (InductionScheme_subset IsBoundedExistential.succ)
 
-lemma IE_subset_ISigma0 (k : ℕ) : IE k ⊆ 𝗜𝚺₀ := by
-  rw [ISigmaZero_eq_IBroadSigmaZero]
-  exact Set.union_subset_union_right _ (InductionScheme_subset IsBoundedExistential.hierarchy)
+lemma IE_subset_ISigma0 (k : ℕ) : IE k ⊆ 𝗜𝚺₀ :=
+  (Set.union_subset_union_right _ (InductionScheme_subset IsBoundedExistential.hierarchy)).trans
+    (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge
 
 @[zoo]
 instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝗘₁ := Entailment.WeakerThan.ofSubset (IOpen_subset_IE 1)

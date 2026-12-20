@@ -76,13 +76,14 @@ prenex `𝚷ᴬ_[n + 2]` formulas proves `𝗜𝚺₁`.
 - [Bek05, Theorem 7] -/
 theorem ISigma1_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi (hn : 1 ≤ n) :
     𝗜𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2)] 𝗘𝗔 :=
-  ISigma_weakerThan_of_le_trans hn
+  (InductionOnPrenexHierarchy_weakerThan_of_le hn).trans
     (ISigma_weakerThan_ElementaryArithmetic_union_uniformReflectionOn_Pi n)
 
 lemma provable_union_uniformReflectionOn_Pi_ElementaryArithmetic {s : ℕ} (hn : 1 ≤ n)
     (hs : s ≤ n + 2) : 𝗜𝚺 n ⊢* 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 s] 𝗘𝗔 := by
   rintro φ (hφ | hφ)
-  · exact (ISigma_weakerThan_of_le hn).pbl (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hφ))
+  · exact (InductionOnPrenexHierarchy_weakerThan_of_le hn).pbl
+      (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hφ))
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact ISigma.provable_uniformReflectionOn_Pi_ElementaryArithmetic (by omega) hφ
 

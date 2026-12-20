@@ -56,7 +56,7 @@ lemma IsProvablyTotalFunction.primitiveRecursion (hf : T.IsProvablyTotalFunction
       (v 0).rec (f (v ·.succ)) (fun y ih ↦ g (y :> ih :> (v ·.succ))) := by
   obtain ⟨φ, hφ⟩ := hf
   obtain ⟨ψ, hψ⟩ := hg
-  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_ISigma (s := 1)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
   use (primitiveRecursionBlueprint φ ψ).resultDef
   apply IsProvablyTotalFunctionVia.of_models
   · convert (primitiveRecursionConstruction hφ.defined hψ.defined).result_defined using 3 with v

@@ -159,6 +159,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Growth
@@ -179,6 +180,8 @@ public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
+public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.UniformReflectionCode
@@ -215,6 +218,7 @@ public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Restriction
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import AlphaCentauri.FirstOrder.Syntax
+public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
 public import AlphaCentauri.FirstOrder.Tarski.Elementary

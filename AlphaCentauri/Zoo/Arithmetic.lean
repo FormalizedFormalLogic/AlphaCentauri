@@ -40,16 +40,16 @@ attribute [zoo]
   instWeakerThanSentenceORingArithmeticTheoryISigmaOfNatNatIDelta_2
 
 @[zoo]
-instance : 𝗟𝚺 0 ≊ 𝗜𝚺 0 := LSigma_equiv_ISigma 0
+instance : 𝗟𝚺 0 ≊ 𝗜𝚺 0 := LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚺 𝚺 0
 
 @[zoo]
-instance : 𝗟𝚷 0 ≊ 𝗜𝚺 0 := LPi_equiv_ISigma 0
+instance : 𝗟𝚷 0 ≊ 𝗜𝚺 0 := LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚷 𝚺 0
 
 @[zoo]
-instance : 𝗟𝚷 2 ≊ 𝗜𝚺 2 := LPi_equiv_ISigma 2
+instance : 𝗟𝚷 2 ≊ 𝗜𝚺 2 := LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚷 𝚺 2
 
 @[zoo]
-instance : 𝗜𝚺 0 ≊ 𝗜𝚷 0 := ISigma_equiv_IPi 0
+instance : 𝗜𝚺 0 ≊ 𝗜𝚷 0 := InductionOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚺 𝚷 0
 
 @[zoo]
 instance : 𝗜𝚫₁ ⪯ 𝗕𝚺₁ := IDelta_weakerThan_BSigma 0

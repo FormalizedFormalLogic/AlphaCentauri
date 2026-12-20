@@ -129,12 +129,12 @@ lemma lift_bounded {n : ℕ} {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
     obtain rfl : R = Semiformula.Operator.LT.lt := hr
     rw [Semiformula.lMap_ball]
     rw [map_lt]
-    exact .arithmetic_ball (t := tᴿ) (by simpa using ht) ih
+    exact .ball (R := Semiformula.Operator.LT.lt) (t := tᴿ) (by rfl) (by simpa using ht) ih
   | @bexs n R φ t hr ht _ ih =>
     obtain rfl : R = Semiformula.Operator.LT.lt := hr
     rw [Semiformula.lMap_bexs]
     rw [map_lt]
-    exact .arithmetic_bexs (t := tᴿ) (by simpa using ht) ih
+    exact .bexs (R := Semiformula.Operator.LT.lt) (t := tᴿ) (by rfl) (by simpa using ht) ih
 
 /-- A bounded arithmetic definition is a bounded definition in `ℒₒᵣ(R)`. -/
 instance (priority := low) of_arithmetic {k : ℕ} {P : (Fin k → V) → Prop}
@@ -547,14 +547,16 @@ lemma eliminate_oracle (hR : 𝚺ᴬ₀.DefinableRel (rel : V → V → Prop))
     obtain rfl : R = Semiformula.Operator.LT.lt := hr
     obtain ⟨u, rfl⟩ := Rew.positive_iff.mp ht
     obtain ⟨s, hs⟩ := arithmetic_term u e
-    apply (Bounding.HierarchySymbol.Definable.arithmetic_ballCons ih s).of_iff
+    apply (Bounding.HierarchySymbol.Definable.arithmetic_ball (P := fun v x ↦ φ.Eval (x :> v) e)
+      (ih.of_iff fun _ ↦ by simp) s).of_iff
     intro v
     simp [hs]
   | @bexs n R φ t hr ht _ ih =>
     obtain rfl : R = Semiformula.Operator.LT.lt := hr
     obtain ⟨u, rfl⟩ := Rew.positive_iff.mp ht
     obtain ⟨s, hs⟩ := arithmetic_term u e
-    apply (Bounding.HierarchySymbol.Definable.arithmetic_bexsCons ih s).of_iff
+    apply (Bounding.HierarchySymbol.Definable.arithmetic_bexs (P := fun v x ↦ φ.Eval (x :> v) e)
+      (ih.of_iff fun _ ↦ by simp) s).of_iff
     intro v
     simp [hs]
 

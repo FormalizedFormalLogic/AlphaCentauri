@@ -688,6 +688,7 @@ lemma prime_above_six (ha : 6 ≤ a) : ∃ p ≤ a ^ 11, a < p ∧ IsPrime p := 
   exact this.not_ge h
 
 /-- `𝗜𝚺₀` proves the infinitude of primes.
+- [Coh26, Corollary (primes)]
 - [PWW88, Problem 1] -/
 theorem provable_infinitudeOfPrimes_ISigma0 : 𝗜𝚺₀ ⊢ infinitudeOfPrimes :=
   complete 𝗜𝚺₀ infinitudeOfPrimes fun (M : Type) _ _ ↦ by

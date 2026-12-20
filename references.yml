@@ -202,6 +202,18 @@ Car16:
   serial-number:
     arxiv: "1605.09222"
 
+Coh26:
+  type: Article
+  title: The relativized weak pigeonhole principle and unbounded primes
+  author: coharuhi
+  date: 2026-12-13
+  serial-number:
+    hexagon: "2612.01688v1"
+  url: https://hexagonmath.org/2612.01688v1
+  parent:
+    type: Repository
+    title: Hexagon
+
 DAq05:
   type: Chapter
   title: Weak fragments of Peano arithmetic

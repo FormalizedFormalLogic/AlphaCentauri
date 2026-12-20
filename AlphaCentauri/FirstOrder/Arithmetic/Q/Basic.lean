@@ -1,7 +1,6 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
-public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
 public import Foundation.FirstOrder.Arithmetic.Q.Basic
 public import Foundation.FirstOrder.LK.FiniteModel
 /-!
@@ -30,11 +29,5 @@ lemma not_hasFiniteModel : ¬(𝗤 : ArithmeticTheory).HasFiniteModel := by
   simpa [models_iff, hnm] using models_of_provable hV this
 
 end RobinsonQ
-
-/--
-`𝗤` is essentially undecidable.
-- [Sve08, §2]
--/
-instance : Entailment.EssentiallyUndecidable 𝗤 fun _ ↦ True := .of_weakerThan 𝗥₀ 𝗤
 
 end FFL.FirstOrder.Arithmetic

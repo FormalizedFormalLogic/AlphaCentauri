@@ -347,7 +347,7 @@ lemma exists_boundedWitnessFunction (dR : 𝚺ᴿ₀.DefinableRel R) (p : V) :
 end Relational
 
 /-- `𝗜𝚫₀(R)` proves `quantitative a`.
-- [Coh26, Theorem 2] -/
+- [Coh26] -/
 theorem quantitative_provable (a : ℕ) : 𝗜𝚫₀(R) ⊢ quantitative a := by
   apply (quantitative_iff a).mpr
   intro M _ _ _ _ m b X _ total no
@@ -364,7 +364,7 @@ theorem quantitative_provable (a : ℕ) : 𝗜𝚫₀(R) ⊢ quantitative a := b
     exact no ⟨x, hx, z, hz, f x, (hit x hx).left, (hit x hx).right, eq ▸ (hit z hz).right, ne⟩
 
 /-- `𝗜𝚫₀(R)` proves `doubling`.
-- [Coh26, Theorem 1] -/
+- [Coh26] -/
 theorem doubling_provable : 𝗜𝚫₀(R) ⊢ doubling := by
   apply (provable_iff _).mpr
   intro M _ _ _ _
@@ -422,7 +422,7 @@ end Weak
 open _root_.FFL.Entailment
 
 /-- `𝗜𝚺₀` proves the weak pigeonhole principle for `𝚫ᴬ₀` formulas.
-- [Coh26, Theorem 1] -/
+- [Coh26] -/
 @[zoo]
 instance : 𝗪𝗣𝗛𝗣 𝚺 0 ⪯ 𝗜𝚺₀ := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₀ := inferInstance

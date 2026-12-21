@@ -114,9 +114,9 @@ lemma exists_forall_not_provabilityMatrix_falsum (h : 𝗘𝗔 ∪ 𝗕𝚺₁ �
     have hcon : ¬(Bootstrapping.provable U).val.Evalb
         ![((⌜(⊥ : ArithmeticSentence)⌝ : ℕ) : V)] := by
       have := models_of_provable (M := V) inferInstance h
-      simp only [models_iff, Theory.consistent, Bounding.HierarchySymbol.Semiformula.val_mkPi,
-        Bootstrapping.provabilityPred, LogicalConnective.HomClass.map_neg,
-        LogicalConnective.Prop.neg_eq, Semiformula.eval_substs] at this
+      simp only [models_iff, Bootstrapping.consistent_val, Bootstrapping.provabilityPred,
+        LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq,
+        Semiformula.eval_substs] at this
       have e : (Semiterm.val (L := ℒₒᵣ) ![] Empty.elim ∘
           ![(⌜(⊥ : ArithmeticSentence)⌝ : ArithmeticSemiterm Empty 0)]) =
           ![((⌜(⊥ : ArithmeticSentence)⌝ : ℕ) : V)] := by

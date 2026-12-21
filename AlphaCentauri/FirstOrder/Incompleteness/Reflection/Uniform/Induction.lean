@@ -150,7 +150,7 @@ theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_unifo
           ((⌜(⊥ : ArithmeticSentence)⌝ : ℕ) : V) := by
       simp [Arithmetic.gödelNumber'_eq_coe_encode, Sentence.quote_eq_encode_nat,
         numeral_eq_natCast, -Sentence.coe_quote]
-    simpa [models_iff, Theory.consistent, Bootstrapping.provabilityPred, e] using this
+    simpa [models_iff, Bootstrapping.consistent_val, Bootstrapping.provabilityPred, e] using this
   intro h
   simpa using h₁ (EA.Bootstrapping.provable_substNumerals_of_provable_imp h₂
     (EA.Bootstrapping.provable_substNumerals_of_provable_allClosure ⊥ h ![]))

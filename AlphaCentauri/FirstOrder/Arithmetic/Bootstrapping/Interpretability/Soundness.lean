@@ -2019,7 +2019,7 @@ provability of its translation in `S`, without assuming the hypothesis on the ax
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
 theorem provable_translate_of_finite (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (l : List (Sentence L₂)) (π : S ⊳ {φ | φ ∈ l})
+    (l : List (Sentence L₂)) (π : S ⊳! {φ | φ ∈ l})
     {tbl : V} (h : IsTableOf π.trln tbl) (hL₂ : L₂.SymbolsStandard V) {φ : V}
     (hφ : L₂.IsSentence φ) :
     letI := Theory.Δ₁.ofList l

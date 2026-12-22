@@ -317,7 +317,7 @@ lemma exists_endExtension_definition_of_finite {F : ArithmeticTheory} (hF : F �
 `𝗜𝚫₀`.
 - [HP98, Lemma V.5.11] -/
 noncomputable abbrev interpretationOfFinite {F : ArithmeticTheory} (hF : F ⊆ 𝗜𝚺₀)
-    (hfin : F.Finite) : 𝗣𝗔⁻ ⊳ 𝗣𝗔⁻ ∪ F :=
+    (hfin : F.Finite) : 𝗣𝗔⁻ ⊳! 𝗣𝗔⁻ ∪ F :=
   have h := exists_endExtension_definition_of_finite hF hfin
   restrictInterpretation h.choose <| by
     intro V _ _

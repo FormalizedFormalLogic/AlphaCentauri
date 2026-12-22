@@ -239,7 +239,7 @@ variable [Theory.Δ₁.Sentential S]
 
 /-- The Henkin translation interprets `S` in `T ∪ S.Con` when the numeration of `S` consists of
 sentences. -/
-noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳ S where
+noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳! S where
   trln := henkinTranslation S T
   interpret_theory σ hσ := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := models_of_subtheory (T := 𝗣𝗔) (U := T ∪ S.Con) inferInstance
@@ -275,7 +275,7 @@ lemma weakerThan_con_sentential :
 
 - [Lin97, Theorem 6.4]
 - [HP98, Theorem I.4.27], [HP98, 2.43] -/
-noncomputable abbrev henkinInterpretation : T ∪ S.Con ⊳ S :=
+noncomputable abbrev henkinInterpretation : T ∪ S.Con ⊳! S :=
   haveI := weakerThan_con_sentential S T
   (@henkinInterpretationOfSentential L _ _ _ S (Theory.Δ₁.sentential S inferInstance) _ T _ _
     ).ofWeakerThanLeft

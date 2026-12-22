@@ -34,7 +34,7 @@ lemma exists_endExtension_of_codedComprehension (V : Type) [ORingStructure V]
     exact Set.ext_iff.mp (setOf_cutClosureFormula smallDef.val) x
   · exact models_ISigma0_of_small fun _ hx ↦ closedCutOfInductive_subset _ hx
 
-noncomputable abbrev interpretationOfCodedComprehension : 𝗣𝗔⁻ ∪ codedComprehension ⊳ 𝗜𝚺₀ :=
+noncomputable abbrev interpretationOfCodedComprehension : 𝗣𝗔⁻ ∪ codedComprehension ⊳! 𝗜𝚺₀ :=
   restrictInterpretation (cutClosureFormula smallDef.val) <| by
     intro V _ _
     obtain ⟨S, _, e, he, hS⟩ := exists_endExtension_of_codedComprehension V
@@ -69,7 +69,7 @@ lemma exists_endExtension_definition_of_PeanoMinus :
 
 /-- `𝗜𝚫₀` is interpretable in `𝗤`.
 - [HP98, Theorem V.5.7] -/
-noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗜𝚺₀ :=
+noncomputable abbrev interpretationInQ : 𝗤 ⊳! 𝗜𝚺₀ :=
   have h := exists_finite_weakerThan_codedComprehension
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻ ∪ h.choose :=
     Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻) inferInstance

@@ -73,7 +73,7 @@ private lemma provable_consistent_union_incon : T ∪ T.Con ⊢ (T ∪ T.Incon).
 
 - [Lin97, Theorem 6.8]
 - [HP98, Lemma III.4.9] -/
-noncomputable abbrev interpretation_incon : T ⊳ T ∪ T.Incon := by
+noncomputable abbrev interpretation_incon : T ⊳! T ∪ T.Incon := by
   have : 𝗣𝗔 ⪯ T ∪ T.Con :=
     (inferInstance : 𝗣𝗔 ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left)
   have : 𝗣𝗔 ⪯ T ∪ T.Incon :=
@@ -91,9 +91,9 @@ noncomputable abbrev interpretation_incon : T ⊳ T ∪ T.Incon := by
       · exact WeakerThan.pbl (provable_consistent_union_incon T)
   have hU : T ∪ T.Incon ⪯ insert (∼T.consistent.val) T :=
     WeakerThan.ofSubset (by rintro σ (hσ | rfl) <;> simp [*])
-  have h₁ : insert T.consistent.val T ⊳ T ∪ T.Incon :=
+  have h₁ : insert T.consistent.val T ⊳! T ∪ T.Incon :=
     (henkinInterpretation (T ∪ T.Incon) (T ∪ T.Con)).ofWeakerThanLeft
-  have h₂ : insert (∼T.consistent.val) T ⊳ T ∪ T.Incon :=
+  have h₂ : insert (∼T.consistent.val) T ⊳! T ∪ T.Incon :=
     (DirectInterpretation.refl (T ∪ T.Incon)).ofWeakerThanLeft
   exact h₁.orCases T.consistent.val h₂
 

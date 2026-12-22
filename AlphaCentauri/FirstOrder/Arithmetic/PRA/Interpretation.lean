@@ -236,7 +236,8 @@ instance models_PeanoPrimrec [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
 end primrecTranslation
 
 /-- - [HP98, Theorem I.1.54] -/
-instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺(n + 1) ⪯ T] : T ⊳ 𝗜𝚺[n + 1](PR) :=
+def primrecInterpretation (T : ArithmeticTheory) (n : ℕ) [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺(n + 1) ⪯ T] :
+    T ⊳! 𝗜𝚺[n + 1](PR) :=
   have : 𝗜𝚺₁ ⪯ T :=
     (InductionOnPrenexHierarchy_weakerThan_of_le (by omega : 1 ≤ n + 1)).trans inferInstance
   { trln := primrecTranslation T
@@ -248,14 +249,19 @@ instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺(n
         ModelsTheory.of_provably_subtheory V (𝗜𝚺(n + 1)) T inferInstance
       exact DirectTranslation.models_translate_of_mem hσ }
 
+instance {T : ArithmeticTheory} {n : ℕ} [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗜𝚺(n + 1) ⪯ T] : T ⊳ 𝗜𝚺[n + 1](PR) :=
+  ⟨primrecInterpretation T n⟩
+
 instance : 𝗜𝚺₁ ⊳ 𝗜𝚺₁(PR) := inferInstance
 
-instance : 𝗣𝗔 ⊳ 𝗣𝗔(PR) where
+def primrecInterpretationPeano : 𝗣𝗔 ⊳! 𝗣𝗔(PR) where
   trln := primrecTranslation 𝗣𝗔
   interpret_theory σ hσ := by
     apply complete 𝗣𝗔
     intro (V : Type) _ _
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (U := 𝗣𝗔) inferInstance
     exact DirectTranslation.models_translate_of_mem hσ
+
+instance : 𝗣𝗔 ⊳ 𝗣𝗔(PR) := ⟨primrecInterpretationPeano⟩
 
 end FFL.FirstOrder.Arithmetic

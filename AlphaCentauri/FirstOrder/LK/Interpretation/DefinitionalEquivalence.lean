@@ -61,7 +61,7 @@ two composites are, up to provable equivalence, the identity translations.
 - [Mur24a, §5]
 -/
 structure DefinitionalEquivalence {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
-    (U : Theory L₂) [𝗘𝗤 _ ⪯ U] extends T ⋈ U where
+    (U : Theory L₂) [𝗘𝗤 _ ⪯ U] extends T ⋈! U where
   equivalent_id_left : (l.comp r).trln.Equivalent (.id T)
   equivalent_id_right : (r.comp l).trln.Equivalent (.id U)
 

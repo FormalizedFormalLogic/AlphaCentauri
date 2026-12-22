@@ -186,23 +186,29 @@ lemma provable_translate_of_models {U : ArithmeticTheory}
 
 end toPrimrecTranslation
 
-instance {T : Theory ℒₚᵣ} [𝗘𝗤 ℒₚᵣ ⪯ T] {n : ℕ} [𝗜𝚺[n](PR) ⪯ T] : T ⊳ 𝗜𝚺 n where
+def toPrimrecInterpretation (T : Theory ℒₚᵣ) [𝗘𝗤 ℒₚᵣ ⪯ T] (n : ℕ) [𝗜𝚺[n](PR) ⪯ T] : T ⊳! 𝗜𝚺 n where
   trln := toPrimrecTranslation T
   interpret_theory _ := toPrimrecTranslation.provable_translate_of_models fun V _ _ _ hT ↦
     have : V↓[ℒₚᵣ] ⊧* 𝗜𝚺[n](PR) := ModelsTheory.of_provably_subtheory V _ T hT
     inferInstance
 
-instance {T : Theory ℒₚᵣ} [𝗘𝗤 ℒₚᵣ ⪯ T] [𝗣𝗔(PR) ⪯ T] : T ⊳ 𝗣𝗔 where
+def toPrimrecInterpretationPeano (T : Theory ℒₚᵣ) [𝗘𝗤 ℒₚᵣ ⪯ T] [𝗣𝗔(PR) ⪯ T] : T ⊳! 𝗣𝗔 where
   trln := toPrimrecTranslation T
   interpret_theory _ := toPrimrecTranslation.provable_translate_of_models fun V _ _ _ hT ↦
     have : V↓[ℒₚᵣ] ⊧* 𝗣𝗔(PR) := ModelsTheory.of_provably_subtheory V _ T hT
     inferInstance
 
-instance (n : ℕ) : 𝗜𝚺(n + 1) ⋈ 𝗜𝚺[n + 1](PR) := ⟨inferInstance, inferInstance⟩
+instance {T : Theory ℒₚᵣ} [𝗘𝗤 ℒₚᵣ ⪯ T] {n : ℕ} [𝗜𝚺[n](PR) ⪯ T] : T ⊳ 𝗜𝚺 n :=
+  ⟨toPrimrecInterpretation T n⟩
+
+instance {T : Theory ℒₚᵣ} [𝗘𝗤 ℒₚᵣ ⪯ T] [𝗣𝗔(PR) ⪯ T] : T ⊳ 𝗣𝗔 := ⟨toPrimrecInterpretationPeano T⟩
+
+instance (n : ℕ) : 𝗜𝚺(n + 1) ⋈ 𝗜𝚺[n + 1](PR) :=
+  ⟨⟨primrecInterpretation _ n, toPrimrecInterpretation _ (n + 1)⟩⟩
 
 instance : 𝗜𝚺₁ ⋈ 𝗜𝚺₁(PR) := inferInstance
 
-instance : 𝗣𝗔 ⋈ 𝗣𝗔(PR) := ⟨inferInstance, inferInstance⟩
+instance : 𝗣𝗔 ⋈ 𝗣𝗔(PR) := ⟨⟨primrecInterpretationPeano, toPrimrecInterpretationPeano _⟩⟩
 
 namespace primrecTranslation
 

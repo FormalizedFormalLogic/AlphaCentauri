@@ -325,20 +325,20 @@ variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 
 is `U`.
 - [HP98, Corollary III.1.6]
 - [Lin97, p. 76] -/
-theorem consistent (π : T ⊳ U) [Entailment.Consistent T] : Entailment.Consistent U :=
+theorem consistent (π : T ⊳! U) [Entailment.Consistent T] : Entailment.Consistent U :=
   Entailment.Consistent.of_unprovable (φ := ⊥) fun h ↦
     Entailment.Consistent.not_bot (𝓢 := T) (by simpa using π.sound h)
 
 /-- If `T` interprets `U` and `U'` is (provably) weaker than `U`, then `T` interprets `U'`,
 via the same translation.
 - [Lin97, Ch. 6 §1] -/
-abbrev ofWeakerThanRight (π : T ⊳ U) {U' : Theory L₂} [U' ⪯ U] : T ⊳ U' where
+abbrev ofWeakerThanRight (π : T ⊳! U) {U' : Theory L₂} [U' ⪯ U] : T ⊳! U' where
   trln := π.trln
   interpret_theory _φ hφ := π.sound (Entailment.WeakerThan.pbl (Entailment.by_axm hφ))
 
 /-- If `T` interprets `U` and `T'` is (provably) stronger than `T`, then `T'` interprets `U`.
 - [Lin97, Ch. 6 §1] -/
-abbrev ofWeakerThanLeft (π : T ⊳ U) {T' : Theory L₁} [𝗘𝗤 _ ⪯ T'] [T ⪯ T'] : T' ⊳ U where
+abbrev ofWeakerThanLeft (π : T ⊳! U) {T' : Theory L₁} [𝗘𝗤 _ ⪯ T'] [T ⪯ T'] : T' ⊳! U where
   trln := π.trln.ofWeakerThan
   interpret_theory φ hφ := by
     have h : T' ⊢ π.trln.translate φ := Entailment.WeakerThan.pbl (π.interpret_theory φ hφ)
@@ -349,7 +349,7 @@ interpretation of `U` in `T`, following `π₀` where `φ` holds and `π₁` whe
 - [Lin97, Lemma 6.4]
 - [HP98, Lemma III.1.8] -/
 abbrev orCases (φ : Sentence L₁) [𝗘𝗤 _ ⪯ insert φ T] [𝗘𝗤 _ ⪯ insert (∼φ) T]
-    (π₀ : insert φ T ⊳ U) (π₁ : insert (∼φ) T ⊳ U) : T ⊳ U where
+    (π₀ : insert φ T ⊳! U) (π₁ : insert (∼φ) T ⊳! U) : T ⊳! U where
   trln := DirectTranslation.ite φ π₀.trln π₁.trln
   interpret_theory σ hσ := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}

@@ -1,0 +1,199 @@
+module
+
+public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
+public import Foundation.FirstOrder.Syntax.Classical.Rew
+
+@[expose] public section
+/-!
+# Classical reading of intuitionistic formulas
+
+`φᶜ` reads an intuitionistic formula `φ` as a classical one. A formula is coherent when
+it is built from atomic formulas, `⊥` and `⊤` by `⋏`, `⋎` and `∃`; `φ.HasCoherentAntecedents` says
+that the antecedent of every implication in `φ` is coherent.
+-/
+
+namespace FFL.FirstOrder
+
+variable {L : Language} {ξ : Type*}
+
+namespace Semiformulaᵢ
+
+/-- The classical reading `φᶜ` of an intuitionistic formula `φ`, with `🡒` read as classical
+implication. -/
+def toClassical : {n : ℕ} → Semiformulaᵢ L ξ n → Semiformula L ξ n
+  | _, .falsum => ⊥
+  | _, .rel r v => .rel r v
+  | _, .and φ ψ => φ.toClassical ⋏ ψ.toClassical
+  | _, .or φ ψ => φ.toClassical ⋎ ψ.toClassical
+  | _, .imp φ ψ => φ.toClassical 🡒 ψ.toClassical
+  | _, .all φ => ∀¹ φ.toClassical
+  | _, .exs φ => ∃¹ φ.toClassical
+
+@[inherit_doc]
+scoped[FFL.FirstOrder] postfix:max "ᶜ" => Semiformulaᵢ.toClassical
+
+section toClassical
+
+variable {n : ℕ} {φ ψ : Semiformulaᵢ L ξ n}
+
+@[simp, grind =]
+lemma toClassical_falsum : (⊥ : Semiformulaᵢ L ξ n)ᶜ = ⊥ := rfl
+
+@[simp, grind =]
+lemma toClassical_rel {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+    (rel r v)ᶜ = .rel r v := rfl
+
+@[simp, grind =]
+lemma toClassical_and : (φ ⋏ ψ)ᶜ = φᶜ ⋏ ψᶜ := rfl
+
+@[simp, grind =]
+lemma toClassical_or : (φ ⋎ ψ)ᶜ = φᶜ ⋎ ψᶜ := rfl
+
+@[simp, grind =]
+lemma toClassical_imp : (φ 🡒 ψ)ᶜ = φᶜ 🡒 ψᶜ := rfl
+
+@[simp, grind =]
+lemma toClassical_all (φ : Semiformulaᵢ L ξ (n + 1)) : (∀¹ φ)ᶜ = ∀¹ φᶜ :=
+  rfl
+
+@[simp, grind =]
+lemma toClassical_exs (φ : Semiformulaᵢ L ξ (n + 1)) : (∃¹ φ)ᶜ = ∃¹ φᶜ :=
+  rfl
+
+lemma toClassical_rew {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} (ω : Rew L ξ₁ n₁ ξ₂ n₂)
+    (φ : Semiformulaᵢ L ξ₁ n₁) : (ω ▹ φ)ᶜ = ω ▹ φᶜ := by
+  induction φ using rec' generalizing n₂ <;>
+    simp [rew_rel, Function.comp_def, *]
+
+@[simp, grind =]
+lemma toClassical_free (φ : Semipropositionᵢ L (n + 1)) :
+    (Rewriting.free φ)ᶜ = Rewriting.free φᶜ := toClassical_rew _ _
+
+@[simp, grind =]
+lemma toClassical_shift (φ : Semipropositionᵢ L n) :
+    (Rewriting.shift φ)ᶜ = Rewriting.shift φᶜ := toClassical_rew _ _
+
+@[simp, grind =]
+lemma toClassical_emb (φ : Semisentenceᵢ L n) :
+    (Rewriting.emb φ : Semipropositionᵢ L n)ᶜ = Rewriting.emb φᶜ :=
+  toClassical_rew _ _
+
+end toClassical
+
+/-- A formula built from atomic formulas, `⊥` and `⊤` by `⋏`, `⋎` and `∃`. -/
+inductive IsCoherent : {n : ℕ} → Semiformulaᵢ L ξ n → Prop
+  | falsum : IsCoherent ⊥
+  | verum : IsCoherent ⊤
+  | rel {n k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) : IsCoherent (rel r v)
+  | and {φ ψ} : IsCoherent φ → IsCoherent ψ → IsCoherent (φ ⋏ ψ)
+  | or {φ ψ} : IsCoherent φ → IsCoherent ψ → IsCoherent (φ ⋎ ψ)
+  | exs {φ} : IsCoherent φ → IsCoherent (∃¹ φ)
+
+/-- The antecedent of every implication is coherent. -/
+inductive HasCoherentAntecedents : {n : ℕ} → Semiformulaᵢ L ξ n → Prop
+  | falsum : HasCoherentAntecedents ⊥
+  | rel {n k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) : HasCoherentAntecedents (rel r v)
+  | and {φ ψ} : HasCoherentAntecedents φ → HasCoherentAntecedents ψ →
+      HasCoherentAntecedents (φ ⋏ ψ)
+  | or {φ ψ} : HasCoherentAntecedents φ → HasCoherentAntecedents ψ →
+      HasCoherentAntecedents (φ ⋎ ψ)
+  | imply {φ ψ} : IsCoherent φ → HasCoherentAntecedents ψ → HasCoherentAntecedents (φ 🡒 ψ)
+  | all {φ} : HasCoherentAntecedents φ → HasCoherentAntecedents (∀¹ φ)
+  | exs {φ} : HasCoherentAntecedents φ → HasCoherentAntecedents (∃¹ φ)
+
+attribute [simp, grind .] IsCoherent.falsum IsCoherent.verum IsCoherent.rel
+  HasCoherentAntecedents.falsum HasCoherentAntecedents.rel
+
+namespace IsCoherent
+
+variable {n : ℕ} {φ ψ : Semiformulaᵢ L ξ n}
+
+@[simp, grind =]
+lemma and_iff : (φ ⋏ ψ).IsCoherent ↔ φ.IsCoherent ∧ ψ.IsCoherent :=
+  ⟨by rintro ⟨⟩; simp_all, by rintro ⟨hφ, hψ⟩; exact .and hφ hψ⟩
+
+@[simp, grind =]
+lemma or_iff : (φ ⋎ ψ).IsCoherent ↔ φ.IsCoherent ∧ ψ.IsCoherent :=
+  ⟨by rintro ⟨⟩; simp_all, by rintro ⟨hφ, hψ⟩; exact .or hφ hψ⟩
+
+@[simp, grind =]
+lemma exs_iff {φ : Semiformulaᵢ L ξ (n + 1)} : (∃¹ φ).IsCoherent ↔ φ.IsCoherent :=
+  ⟨by rintro ⟨⟩; simp_all, .exs⟩
+
+@[simp, grind .]
+lemma not_all {φ : Semiformulaᵢ L ξ (n + 1)} : ¬(∀¹ φ).IsCoherent := by rintro ⟨⟩
+
+@[simp, grind ←]
+lemma conj {k : ℕ} {v : Fin k → Semiformulaᵢ L ξ n} (h : ∀ i, (v i).IsCoherent) :
+    (Matrix.conj v).IsCoherent := by
+  induction k with
+  | zero => exact .verum
+  | succ k ih => exact .and (h 0) (ih fun i ↦ h i.succ)
+
+@[grind →]
+lemma eq_verum_of_imp (h : (φ 🡒 ψ).IsCoherent) : φ = ⊥ ∧ ψ = ⊥ := by
+  rcases h with ⟨⟩ | ⟨⟩; exact ⟨rfl, rfl⟩
+
+@[simp, grind =]
+lemma rew_iff {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+    {φ : Semiformulaᵢ L ξ₁ n₁} : (ω ▹ φ).IsCoherent ↔ φ.IsCoherent := by
+  induction φ using rec' generalizing n₂ with
+  | hImp φ ψ =>
+    constructor
+    · intro h
+      obtain ⟨hφ, hψ⟩ := eq_verum_of_imp (φ := ω ▹ φ) (ψ := ω ▹ ψ) h
+      cases φ using cases' <;> cases ψ using cases' <;>
+        first | exact .verum | simp [rew_rel] at hφ hψ
+    · intro h
+      obtain ⟨rfl, rfl⟩ := eq_verum_of_imp h
+      exact .verum
+  | _ => simp [rew_rel, *]
+
+end IsCoherent
+
+namespace HasCoherentAntecedents
+
+variable {n : ℕ} {φ ψ : Semiformulaᵢ L ξ n}
+
+@[simp, grind =]
+lemma and_iff :
+    (φ ⋏ ψ).HasCoherentAntecedents ↔ φ.HasCoherentAntecedents ∧ ψ.HasCoherentAntecedents :=
+  ⟨by rintro ⟨⟩; simp_all, by rintro ⟨hφ, hψ⟩; exact .and hφ hψ⟩
+
+@[simp, grind =]
+lemma or_iff :
+    (φ ⋎ ψ).HasCoherentAntecedents ↔ φ.HasCoherentAntecedents ∧ ψ.HasCoherentAntecedents :=
+  ⟨by rintro ⟨⟩; simp_all, by rintro ⟨hφ, hψ⟩; exact .or hφ hψ⟩
+
+@[simp, grind =]
+lemma imp_iff :
+    (φ 🡒 ψ).HasCoherentAntecedents ↔ φ.IsCoherent ∧ ψ.HasCoherentAntecedents :=
+  ⟨by rintro ⟨⟩; simp_all, by rintro ⟨hφ, hψ⟩; exact .imply hφ hψ⟩
+
+@[simp, grind =]
+lemma all_iff {φ : Semiformulaᵢ L ξ (n + 1)} :
+    (∀¹ φ).HasCoherentAntecedents ↔ φ.HasCoherentAntecedents :=
+  ⟨by rintro ⟨⟩; simp_all, .all⟩
+
+@[simp, grind =]
+lemma exs_iff {φ : Semiformulaᵢ L ξ (n + 1)} :
+    (∃¹ φ).HasCoherentAntecedents ↔ φ.HasCoherentAntecedents :=
+  ⟨by rintro ⟨⟩; simp_all, .exs⟩
+
+@[simp, grind =]
+lemma rew_iff {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+    {φ : Semiformulaᵢ L ξ₁ n₁} : (ω ▹ φ).HasCoherentAntecedents ↔ φ.HasCoherentAntecedents := by
+  induction φ using rec' generalizing n₂ <;> simp [rew_rel, *]
+
+@[simp, grind =]
+lemma allClosure_iff {k : ℕ} {φ : Semiformulaᵢ L ξ k} :
+    (∀¹* φ).HasCoherentAntecedents ↔ φ.HasCoherentAntecedents := by
+  induction k with
+  | zero => simp
+  | succ k ih => simp [allClosure_succ, ih]
+
+end HasCoherentAntecedents
+
+end Semiformulaᵢ
+
+end FFL.FirstOrder

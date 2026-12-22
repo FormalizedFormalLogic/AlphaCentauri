@@ -70,8 +70,8 @@ variable [L.Finite] [L.Primcodable] [𝗘𝗤 L ⪯ T]
 A recursively enumerable locally finitely satisfiable theory is interpretable in `𝗥₀`.
 - [Vis14a]
 -/
-lemma nonempty_interpretation_of_locallyFinitelySatisfiable (hT : REPred (· ∈ T))
-    (h : T.LocallyFinitelySatisfiable.{0}) : Nonempty (𝗥₀ ⊳ T) := by
+lemma directInterpretable_of_locallyFinitelySatisfiable (hT : REPred (· ∈ T))
+    (h : T.LocallyFinitelySatisfiable.{0}) : 𝗥₀ ⊳ T := by
   have hP : REPred fun p ↦ ∃ σ ∈ T, encode σ = p := by
     have heq : PrimrecPred fun x : ℕ × Sentence L ↦ encode x.2 = x.1 :=
       Primrec.eq.comp (Primrec.encode.comp Primrec.snd) Primrec.fst
@@ -119,10 +119,10 @@ A recursively enumerable theory of a finite language is interpretable in `𝗥�
 if it is locally finitely satisfiable.
 - [Vis14a]
 -/
-theorem nonempty_interpretation_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
-    Nonempty (𝗥₀ ⊳ T) ↔ T.LocallyFinitelySatisfiable.{0} :=
+theorem directInterpretable_iff_locallyFinitelySatisfiable (hT : REPred (· ∈ T)) :
+    𝗥₀ ⊳ T ↔ T.LocallyFinitelySatisfiable.{0} :=
   ⟨fun ⟨π⟩ ↦ π.locallyFinitelySatisfiable locallyFinitelySatisfiable.{0},
-    nonempty_interpretation_of_locallyFinitelySatisfiable hT⟩
+    directInterpretable_of_locallyFinitelySatisfiable hT⟩
 
 end R0
 

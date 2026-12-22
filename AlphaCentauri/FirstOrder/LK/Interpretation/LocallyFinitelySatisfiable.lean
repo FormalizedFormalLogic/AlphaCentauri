@@ -2,7 +2,6 @@ module
 
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import AlphaCentauri.FirstOrder.Axiomatizability
-public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
 public import Foundation.FirstOrder.LK.FiniteModel
 /-!
 # Locally finitely satisfiable theories
@@ -19,7 +18,7 @@ universe u
 namespace DirectInterpretation
 
 variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] [L₁.Finite] [L₂.Finite] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
-  {U : Theory L₂} (π : T ⊳ U)
+  {U : Theory L₂} (π : T ⊳! U)
 
 include π
 
@@ -28,7 +27,7 @@ A finitely axiomatizable theory interpreted in `T` is interpreted in a finite su
 - [Hor11, §3, Proposition 3.2]
 -/
 lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
-    ∃ F ⊆ T, F.Finite ∧ ∃ _ : 𝗘𝗤 L₁ ⪯ F, Nonempty (F ⊳ U) := by
+    ∃ F ⊆ T, F.Finite ∧ ∃ _ : 𝗘𝗤 L₁ ⪯ F, F ⊳ U := by
   have : Fintype ((k : ℕ) × L₂.Func k) := Language.Finite.func
   obtain ⟨S, hS, hUS⟩ := hU
   have : S ⪯ U := hUS.le
@@ -59,7 +58,7 @@ lemma exists_finite_subset (hU : FiniteAxiomatizable U) :
     preserve_eq := h.pbl <| by_axm <| by simp [Φ, thm] }
   have hτ (σ : Sentence L₂) : τ.translate σ = π.translate σ :=
     (τ.ofWeakerThan_translate (T' := T) σ).symm
-  let τ' : F ⊳ S :=
+  let τ' : F ⊳! S :=
     ⟨τ, fun σ hσ ↦ hτ σ ▸ h.pbl (by_axm <| by simp [Φ, Set.mem_image_of_mem _ hσ])⟩
   use F
   and_intros

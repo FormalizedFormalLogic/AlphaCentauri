@@ -1043,7 +1043,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace DirectInterpretation
 
-variable {T U : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] (π : T ⊳ U)
+variable {T U : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] (π : T ⊳! U)
 
 /-- The axioms of `U` padded with codes of `T`-proofs of their `π`-translations.
 - [HP98, Lemma III.4.7] -/

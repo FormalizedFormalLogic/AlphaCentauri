@@ -193,7 +193,6 @@ public import AlphaCentauri.FirstOrder.LK.Instantiation
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import AlphaCentauri.FirstOrder.LK.Interpretation.DefinitionalEquivalence
 public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
-public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Restriction
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import AlphaCentauri.FirstOrder.Syntax

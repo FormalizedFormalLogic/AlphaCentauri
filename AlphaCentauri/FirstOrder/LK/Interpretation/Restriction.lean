@@ -211,7 +211,7 @@ lemma provable_restrict_closed {k} (f : Language.Func ℒₒᵣ k) :
 /-- An interpretation of `U` in `T` which keeps every symbol and restricts the domain to `D`,
 given that in every model of `T` the formula `D` defines the image of an embedding of a model of
 `U`. -/
-noncomputable abbrev restrictInterpretation : T ⊳ U where
+noncomputable abbrev restrictInterpretation : T ⊳! U where
   trln := restrict ⟨D⟩ (provable_restrict_nonempty D h) (provable_restrict_closed D h)
   interpret_theory σ hσ := by
     apply Arithmetic.complete.{0}

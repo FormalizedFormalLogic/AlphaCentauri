@@ -82,16 +82,16 @@ section pullback
 variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T] {U : Theory L₂}
 
 /-- The theory of the sentences whose translation `T` proves. -/
-def pullback (π : T ⊳ U) : Theory L₂ := {σ | T ⊢ π σ}
+def pullback (π : T ⊳! U) : Theory L₂ := {σ | T ⊢ π σ}
 
-variable {π : T ⊳ U} {σ : Sentence L₂}
+variable {π : T ⊳! U} {σ : Sentence L₂}
 
 @[simp]
 lemma mem_pullback_iff : σ ∈ π.pullback ↔ T ⊢ π σ := Iff.rfl
 
 variable (π) in
 /-- The interpretation of the theory `π.pullback` by the translation of `π`. -/
-abbrev interpretPullback : T ⊳ π.pullback where
+abbrev interpretPullback : T ⊳! π.pullback where
   trln := π.trln
   interpret_theory _ h := h
 
@@ -109,7 +109,7 @@ section
 
 variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.Primcodable] [L₁.LORDefinable] [L₁.Eq]
   [L₂.Encodable] [L₂.Primcodable] [L₂.LORDefinable] [L₂.Eq] [L₂.Finite] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
-  {U : Theory L₂} (π : T ⊳ U)
+  {U : Theory L₂} (π : T ⊳! U)
 
 lemma undecidable_of_undecidable_pullback (h : Undecidable π.pullback) :
     Undecidable T := by

@@ -390,7 +390,7 @@ lemma multiplicativeTranslation.dom_iff :
 
 /-- `𝗤` interprets `𝗣𝗔⁻`.
 - [HP98, Theorem V.5.7] -/
-noncomputable abbrev interpretationInQ : 𝗤 ⊳ 𝗣𝗔⁻ where
+noncomputable abbrev interpretationInQ : 𝗤 ⊳! 𝗣𝗔⁻ where
   trln := multiplicativeTranslation
   interpret_theory σ hσ := by
     apply complete.{0}

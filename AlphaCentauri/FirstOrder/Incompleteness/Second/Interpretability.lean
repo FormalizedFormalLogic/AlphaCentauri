@@ -4,7 +4,6 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Interpretable
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
-public import AlphaCentauri.FirstOrder.LK.Interpretation.NotInterprets
 public import Foundation.FirstOrder.Incompleteness.Second
 
 /-!
@@ -50,7 +49,7 @@ theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
 /-- If `π` interprets `𝗜𝚺₁` in a consistent theory `T` with a `𝚫ᴬ₁`
 axiomatization, then `T` does not prove the `π`-translation of `T.Con`.
 - [HP98, Lemma III.4.8] -/
-theorem unprovable_translate_consistent (π : T ⊳ 𝗜𝚺₁) : T ⊬ π.trln.translate T.consistent.val := by
+theorem unprovable_translate_consistent (π : T ⊳! 𝗜𝚺₁) : T ⊬ π.trln.translate T.consistent.val := by
   intro h
   apply (not_interprets_ISigma1_union_con (T := T)).false
   exact {

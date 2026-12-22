@@ -4,4 +4,13 @@
 # The keys are the citation keys used in docstrings, e.g. `- [TvD88, Theorem 3.4]`;
 # see docs/conventions.md. Entries are sorted by key. The first entry replaces the `{}` below.
 
-{}
+TvD88:
+  type: book
+  title: "Constructivism in Mathematics: An Introduction, Volume I"
+  author: ["Troelstra, Anne Sjerp", "van Dalen, Dirk"]
+  date: 1988
+  publisher: North-Holland
+  parent:
+    type: book
+    title: Studies in Logic and the Foundations of Mathematics
+    volume: 121

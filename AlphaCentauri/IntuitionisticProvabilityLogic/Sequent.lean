@@ -7,7 +7,8 @@ public import Mathlib.Data.Finset.Powerset
 /-!
 # Sequents
 
-Multi-succedent sequents of intuitionistic modal formulas, and their saturation.
+Multi-succedent sequents of intuitionistic modal formulas, possibly labelled with a level, and their
+saturation.
 -/
 
 @[expose] public section
@@ -19,6 +20,12 @@ structure Sequent (α : Type*) where
   suc : FormulaFinset α
 
 infix:50 " ⟹ " => Sequent.mk
+
+/-- A sequent labelled with one of `n` levels. -/
+structure LayeredSequent (n : ℕ) (α : Type*) extends Sequent α where
+  level : Fin n
+
+notation:50 Γ:51 " ⟹[" ℓ "] " Δ:51 => LayeredSequent.mk (Sequent.mk Γ Δ) ℓ
 
 namespace Sequent
 
@@ -76,24 +83,25 @@ structure IsPropClosed (D : Sequent α → Prop) : Prop where
   impL {Γ Δ : FormulaFinset α} {A B : Formula α} :
     D (Γ ⟹ insert A Δ) → D (insert B Γ ⟹ Δ) → D (insert (A 🡒 B) Γ ⟹ Δ)
 
-/-- Every sequent of subformulas of `BS` on which `D` fails extends to a saturated one. -/
-theorem exists_saturated {D : Sequent α → Prop} (hD : IsPropClosed D) {BS S₀ : Sequent α}
-    (h₀ : ¬D S₀) (hS₀ : S₀.ant ∪ S₀.suc ⊆ BS.subfmls) :
-    ∃ S, S₀ ⊆ S ∧ ¬D S ∧ S.Saturated ∧ S.ant ∪ S.suc ⊆ BS.subfmls := by
+/-- For a finset `U` of formulas closed under subformulas, every sequent of formulas in `U` on which
+`D` fails extends to a saturated one, whose antecedent cannot be enlarged by a formula of `U`. -/
+theorem exists_saturated {D : Sequent α → Prop} (hD : IsPropClosed D) {U : FormulaFinset α}
+    (hU : ∀ B ∈ U, ∀ C ∈ B.subfmls, C ∈ U) {S₀ : Sequent α} (h₀ : ¬D S₀)
+    (hS₀ : S₀.ant ∪ S₀.suc ⊆ U) :
+    ∃ S, S₀ ⊆ S ∧ ¬D S ∧ S.Saturated ∧ S.ant ∪ S.suc ⊆ U ∧
+      ∀ A ∈ U, A ∉ S.ant → D (insert A S.ant ⟹ S.suc) := by
   classical
   obtain ⟨⟨Γ, Δ⟩, hmem, hmax⟩ := Finset.exists_max_image
-    ((BS.subfmls.powerset ×ˢ BS.subfmls.powerset).filter
-      fun p ↦ S₀ ⊆ (p.1 ⟹ p.2) ∧ ¬D (p.1 ⟹ p.2))
+    ((U.powerset ×ˢ U.powerset).filter fun p ↦ S₀ ⊆ (p.1 ⟹ p.2) ∧ ¬D (p.1 ⟹ p.2))
     (fun p ↦ p.1.card + p.2.card)
     ⟨(S₀.ant, S₀.suc), Finset.mem_filter.mpr
       ⟨Finset.mem_product.mpr
         ⟨Finset.mem_powerset.mpr <| Finset.subset_union_left.trans hS₀,
           Finset.mem_powerset.mpr <| Finset.subset_union_right.trans hS₀⟩,
         ⟨subset_rfl, subset_rfl⟩, h₀⟩⟩
-  obtain ⟨⟨hΓ, hΔ⟩, hS₀S, hS⟩ :
-      (Γ ⊆ BS.subfmls ∧ Δ ⊆ BS.subfmls) ∧ S₀ ⊆ (Γ ⟹ Δ) ∧ ¬D (Γ ⟹ Δ) := by
+  obtain ⟨⟨hΓ, hΔ⟩, hS₀S, hS⟩ : (Γ ⊆ U ∧ Δ ⊆ U) ∧ S₀ ⊆ (Γ ⟹ Δ) ∧ ¬D (Γ ⟹ Δ) := by
     simpa only [Finset.mem_filter, Finset.mem_product, Finset.mem_powerset] using hmem
-  have hant : ∀ A ∈ BS.subfmls, A ∉ Γ → D (insert A Γ ⟹ Δ) := by
+  have hant : ∀ A ∈ U, A ∉ Γ → D (insert A Γ ⟹ Δ) := by
     intro A hA hAΓ
     by_contra h
     have := hmax (insert A Γ, Δ) <| Finset.mem_filter.mpr
@@ -102,7 +110,7 @@ theorem exists_saturated {D : Sequent α → Prop} (hD : IsPropClosed D) {BS S�
         ⟨hS₀S.ant.trans <| Finset.subset_insert _ _, hS₀S.suc⟩, h⟩
     simp only [Finset.card_insert_of_notMem hAΓ] at this
     omega
-  have hsuc : ∀ A ∈ BS.subfmls, A ∉ Δ → D (Γ ⟹ insert A Δ) := by
+  have hsuc : ∀ A ∈ U, A ∉ Δ → D (Γ ⟹ insert A Δ) := by
     intro A hA hAΔ
     by_contra h
     have := hmax (Γ, insert A Δ) <| Finset.mem_filter.mpr
@@ -111,9 +119,8 @@ theorem exists_saturated {D : Sequent α → Prop} (hD : IsPropClosed D) {BS S�
         ⟨hS₀S.ant, hS₀S.suc.trans <| Finset.subset_insert _ _⟩, h⟩
     simp only [Finset.card_insert_of_notMem hAΔ] at this
     omega
-  have hsub {B C} (hB : B ∈ BS.subfmls) (hC : C ∈ B.subfmls) : C ∈ BS.subfmls :=
-    mem_subfmls_subfmls hB hC
-  refine ⟨Γ ⟹ Δ, hS₀S, hS, ⟨?_, ?_, ?_, ?_, ?_⟩, Finset.union_subset hΓ hΔ⟩
+  have hsub {B C} (hB : B ∈ U) (hC : C ∈ B.subfmls) : C ∈ U := hU B hB C hC
+  refine ⟨Γ ⟹ Δ, hS₀S, hS, ⟨?_, ?_, ?_, ?_, ?_⟩, Finset.union_subset hΓ hΔ, hant⟩
   · intro A B h
     constructor
     · by_contra hA

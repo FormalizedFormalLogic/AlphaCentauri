@@ -18,6 +18,16 @@ AM18:
     volume: 169
     issue: 10
 
+Iem01:
+  type: chapter
+  title: A modal analysis of some principles of the provability logic of Heyting arithmetic
+  author: Iemhoff, Rosalie
+  date: 2001
+  parent:
+    type: book
+    title: Advances in Modal Logic, Volume 2
+    publisher: CSLI Publications
+
 Iem01A:
   type: thesis
   title: Provability Logic and Admissible Rules

@@ -145,11 +145,11 @@ end boxLemModel
 
 /-- Leivant's principle. -/
 theorem unprovable_leivant {a b : α} (hab : a ≠ b) :
-    𝐢𝐆𝐋 ⊬ □(#a ⋎ #b) 🡒 □(□#a ⋎ #b) := fun h ↦ by
+    𝐢𝐆𝐋 ⊬ □(#a ⋎ #b) 🡒 □(#a ⋎ □#b) := fun h ↦ by
   let M : Model (Fin 3) α := {
     IRel' x y := x = y
     MRel' x y := x < y
-    Val' x c := x = 1 ∧ c = a ∨ x = 2 ∧ c = b
+    Val' x c := x = 1 ∧ c = b ∨ x = 2 ∧ c = a
     iRel_refl _ := rfl
     iRel_trans := Eq.trans
     val_persistent h := by subst h; exact id
@@ -159,15 +159,15 @@ theorem unprovable_leivant {a b : α} (hab : a ≠ b) :
     intro y (R : (0 : Fin 3) < y)
     change Fin 3 at y
     obtain rfl | rfl : y = 1 ∨ y = 2 := by omega
-    · exact .inl <| .inl ⟨rfl, rfl⟩
-    · exact .inr <| .inr ⟨rfl, rfl⟩
+    · exact .inr <| .inl ⟨rfl, rfl⟩
+    · exact .inl <| .inr ⟨rfl, rfl⟩
   rcases sound M h 0 0 rfl h₁ 1 (show (0 : Fin 3) < 1 by decide) with h | h
-  · rcases h 2 (show (1 : Fin 3) < 2 by decide) with ⟨h21, -⟩ | ⟨-, hab'⟩
-    · exact absurd (show (2 : Fin 3) = 1 from h21) (by decide)
+  · rcases h with ⟨-, hab'⟩ | ⟨h12, -⟩
     · exact hab hab'
-  · rcases h with ⟨-, hba⟩ | ⟨h12, -⟩
-    · exact hab hba.symm
     · exact absurd (show (1 : Fin 3) = 2 from h12) (by decide)
+  · rcases h 2 (show (1 : Fin 3) < 2 by decide) with ⟨h21, -⟩ | ⟨-, hba⟩
+    · exact absurd (show (2 : Fin 3) = 1 from h21) (by decide)
+    · exact hab hba.symm
 
 end Logic.iGL
 

@@ -93,10 +93,11 @@ instance : Finite (SaturatedSequent BS) :=
 
 lemma lindenbaum {S₀ : Sequent α} (h₀ : ⊬ᴳ[𝐢𝐆𝐋] S₀) (hS₀ : S₀.ant ∪ S₀.suc ⊆ BS.subfmls) :
     ∃ S : SaturatedSequent BS, S₀ ⊆ S.toSequent := by
-  obtain ⟨S, h₁, h₂, h₃, h₄⟩ := Sequent.exists_saturated
+  obtain ⟨S, h₁, h₂, h₃, h₄, -⟩ := Sequent.exists_saturated
     ⟨fun h₁ h₂ ↦ Gentzen.union _ h₁ h₂, fun h hΓ ↦ Gentzen.wkL h hΓ,
       fun h hΔ ↦ Gentzen.wkR h hΔ, Gentzen.andL, Gentzen.andR,
-      Gentzen.orL, Gentzen.orR, Gentzen.impL⟩ h₀ hS₀
+      Gentzen.orL, Gentzen.orR, Gentzen.impL⟩
+    (fun _ hB _ hC ↦ Sequent.mem_subfmls_subfmls hB hC) h₀ hS₀
   exact ⟨⟨S, h₃, h₄, h₂⟩, h₁⟩
 
 end SaturatedSequent

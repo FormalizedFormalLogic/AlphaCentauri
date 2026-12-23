@@ -45,75 +45,75 @@ variable {L : Language}
 
 instance : CoeSort (Kripke.Structure L) (Type _) := ⟨World⟩
 
-instance (𝓚 : Kripke.Structure L) : Nonempty 𝓚 := 𝓚.nonempty
+instance (K : Kripke.Structure L) : Nonempty K := K.nonempty
 
-instance (𝓚 : Kripke.Structure L) : Preorder 𝓚 := 𝓚.preorder
+instance (K : Kripke.Structure L) : Preorder K := K.preorder
 
-variable {𝓚 : Kripke.Structure L} {ξ : Type*} {n : ℕ} {w v : 𝓚}
-  {bv : Fin n → 𝓚.Carrier} {fv : ξ → 𝓚.Carrier}
+variable {K : Kripke.Structure L} {ξ : Type*} {n : ℕ} {w v : K}
+  {bv : Fin n → K.Carrier} {fv : ξ → K.Carrier}
 
 /-! ## Values of terms -/
 
 /-- The value of a term in the structure of the world `w`. -/
-abbrev val {ξ n} (w : 𝓚) (bv : Fin n → 𝓚.Carrier) (fv : ξ → 𝓚.Carrier) (t : Semiterm L ξ n) :
-    𝓚.Carrier :=
-  t.val (s := 𝓚.str w) bv fv
+abbrev val {ξ n} (w : K) (bv : Fin n → K.Carrier) (fv : ξ → K.Carrier) (t : Semiterm L ξ n) :
+    K.Carrier :=
+  t.val (s := K.str w) bv fv
 
 @[grind .]
-lemma val_mem (hbv : ∀ i, bv i ∈ 𝓚.Domain w) (hfv : ∀ x, fv x ∈ 𝓚.Domain w)
-    (t : Semiterm L ξ n) : 𝓚.val w bv fv t ∈ 𝓚.Domain w := by
+lemma val_mem (hbv : ∀ i, bv i ∈ K.Domain w) (hfv : ∀ x, fv x ∈ K.Domain w)
+    (t : Semiterm L ξ n) : K.val w bv fv t ∈ K.Domain w := by
   induction t with
   | bvar x => exact hbv x
   | fvar x => exact hfv x
-  | func f _ ih => exact 𝓚.func_mem w f ih
+  | func f _ ih => exact K.func_mem w f ih
 
-lemma val_eq_of_le (h : v ≤ w) (hbv : ∀ i, bv i ∈ 𝓚.Domain w) (hfv : ∀ x, fv x ∈ 𝓚.Domain w)
-    (t : Semiterm L ξ n) : 𝓚.val v bv fv t = 𝓚.val w bv fv t := by
+lemma val_eq_of_le (h : v ≤ w) (hbv : ∀ i, bv i ∈ K.Domain w) (hfv : ∀ x, fv x ∈ K.Domain w)
+    (t : Semiterm L ξ n) : K.val v bv fv t = K.val w bv fv t := by
   induction t with
   | bvar x => rfl
   | fvar x => rfl
   | func f u ih =>
-    calc 𝓚.val v bv fv (.func f u) = (𝓚.str v).func f fun i ↦ 𝓚.val w bv fv (u i) :=
+    calc K.val v bv fv (.func f u) = (K.str v).func f fun i ↦ K.val w bv fv (u i) :=
           congrArg _ (funext ih)
-      _ = 𝓚.val w bv fv (.func f u) := 𝓚.func_eq h f fun i ↦ val_mem hbv hfv (u i)
+      _ = K.val w bv fv (.func f u) := K.func_eq h f fun i ↦ val_mem hbv hfv (u i)
 
 /-- The value of `t` does not change at the worlds after `w`. -/
-def Stable {ξ n} (w : 𝓚) (bv : Fin n → 𝓚.Carrier) (fv : ξ → 𝓚.Carrier) (t : Semiterm L ξ n) :
+def Stable {ξ n} (w : K) (bv : Fin n → K.Carrier) (fv : ξ → K.Carrier) (t : Semiterm L ξ n) :
     Prop :=
-  ∀ v ≤ w, 𝓚.val v bv fv t = 𝓚.val w bv fv t
+  ∀ v ≤ w, K.val v bv fv t = K.val w bv fv t
 
 @[simp, grind .]
-lemma stable_bvar (x : Fin n) : 𝓚.Stable w bv fv (#x : Semiterm L ξ n) := fun _ _ ↦ rfl
+lemma stable_bvar (x : Fin n) : K.Stable w bv fv (#x : Semiterm L ξ n) := fun _ _ ↦ rfl
 
 @[simp, grind .]
-lemma stable_fvar (x : ξ) : 𝓚.Stable w bv fv (&x : Semiterm L ξ n) := fun _ _ ↦ rfl
+lemma stable_fvar (x : ξ) : K.Stable w bv fv (&x : Semiterm L ξ n) := fun _ _ ↦ rfl
 
 @[grind .]
-lemma stable_of_mem (hbv : ∀ i, bv i ∈ 𝓚.Domain w) (hfv : ∀ x, fv x ∈ 𝓚.Domain w)
-    (t : Semiterm L ξ n) : 𝓚.Stable w bv fv t :=
+lemma stable_of_mem (hbv : ∀ i, bv i ∈ K.Domain w) (hfv : ∀ x, fv x ∈ K.Domain w)
+    (t : Semiterm L ξ n) : K.Stable w bv fv t :=
   fun _ h ↦ val_eq_of_le h hbv hfv t
 
-lemma Stable.mono {t : Semiterm L ξ n} (h : 𝓚.Stable w bv fv t) (hv : v ≤ w) :
-    𝓚.Stable v bv fv t :=
+lemma Stable.mono {t : Semiterm L ξ n} (h : K.Stable w bv fv t) (hv : v ≤ w) :
+    K.Stable v bv fv t :=
   fun u hu ↦ (h u (hu.trans hv)).trans (h v hv).symm
 
-lemma Stable.bShift {t : Semiterm L ξ n} (h : 𝓚.Stable w bv fv t) (x : 𝓚.Carrier) :
-    𝓚.Stable w (x :> bv) fv (Rew.bShift t) := fun v hv ↦ by
+lemma Stable.bShift {t : Semiterm L ξ n} (h : K.Stable w bv fv t) (x : K.Carrier) :
+    K.Stable w (x :> bv) fv (Rew.bShift t) := fun v hv ↦ by
   simpa [val, Semiterm.val_bShift] using h v hv
 
 /-! ## Forcing -/
 
 /-- `w ⊩[bv|fv] φ` says that the world `w` forces `φ` under the assignment `bv`, `fv` to
 its bound and free variables. -/
-def Forces {ξ} {n} (w : 𝓚) (bv : Fin n → 𝓚.Carrier) (fv : ξ → 𝓚.Carrier) :
+def Forces {ξ} {n} (w : K) (bv : Fin n → K.Carrier) (fv : ξ → K.Carrier) :
     Semiformulaᵢ L ξ n → Prop
-  | .rel R t => (𝓚.str w).rel R fun i ↦ 𝓚.val w bv fv (t i)
+  | .rel R t => (K.str w).rel R fun i ↦ K.val w bv fv (t i)
   |        ⊥ => False
   |    φ ⋏ ψ => Forces w bv fv φ ∧ Forces w bv fv ψ
   |    φ ⋎ ψ => Forces w bv fv φ ∨ Forces w bv fv ψ
   |    φ 🡒 ψ => ∀ v ≤ w, Forces v bv fv φ → Forces v bv fv ψ
-  |     ∀¹ φ => ∀ v ≤ w, ∀ x ∈ 𝓚.Domain v, Forces v (x :> bv) fv φ
-  |     ∃¹ φ => ∃ x ∈ 𝓚.Domain w, Forces w (x :> bv) fv φ
+  |     ∀¹ φ => ∀ v ≤ w, ∀ x ∈ K.Domain v, Forces v (x :> bv) fv φ
+  |     ∃¹ φ => ∃ x ∈ K.Domain w, Forces w (x :> bv) fv φ
 
 @[inherit_doc]
 scoped[FFL.FirstOrder.KripkeStructure]
@@ -131,7 +131,7 @@ lemma falsum : ¬w ⊩[bv|fv] ⊥ := by rintro ⟨⟩
 
 @[simp, grind =]
 lemma rel {k} {R : L.Rel k} {t : Fin k → Semiterm L ξ n} :
-    w ⊩[bv|fv] (.rel R t) ↔ (𝓚.str w).rel R fun i ↦ 𝓚.val w bv fv (t i) := Iff.rfl
+    w ⊩[bv|fv] (.rel R t) ↔ (K.str w).rel R fun i ↦ K.val w bv fv (t i) := Iff.rfl
 
 @[simp, grind =]
 lemma and {φ ψ : Semiformulaᵢ L ξ n} :
@@ -156,21 +156,21 @@ lemma iff {φ ψ : Semiformulaᵢ L ξ n} :
 
 @[simp, grind =]
 lemma all {φ : Semiformulaᵢ L ξ (n + 1)} :
-    w ⊩[bv|fv] (∀¹ φ) ↔ ∀ v ≤ w, ∀ x ∈ 𝓚.Domain v, v ⊩[x :> bv|fv] φ := Iff.rfl
+    w ⊩[bv|fv] (∀¹ φ) ↔ ∀ v ≤ w, ∀ x ∈ K.Domain v, v ⊩[x :> bv|fv] φ := Iff.rfl
 
 @[simp, grind =]
 lemma ex {φ : Semiformulaᵢ L ξ (n + 1)} :
-    w ⊩[bv|fv] (∃¹ φ) ↔ ∃ x ∈ 𝓚.Domain w, w ⊩[x :> bv|fv] φ := Iff.rfl
+    w ⊩[bv|fv] (∃¹ φ) ↔ ∃ x ∈ K.Domain w, w ⊩[x :> bv|fv] φ := Iff.rfl
 
 /-- Forcing under an assignment into the domain persists to later worlds. -/
-lemma monotone {n} {bv : Fin n → 𝓚.Carrier} (hbv : ∀ i, bv i ∈ 𝓚.Domain w)
-    (hfv : ∀ x, fv x ∈ 𝓚.Domain w) {φ : Semiformulaᵢ L ξ n} (h : w ⊩[bv|fv] φ)
+lemma monotone {n} {bv : Fin n → K.Carrier} (hbv : ∀ i, bv i ∈ K.Domain w)
+    (hfv : ∀ x, fv x ∈ K.Domain w) {φ : Semiformulaᵢ L ξ n} (h : w ⊩[bv|fv] φ)
     (hv : v ≤ w) : v ⊩[bv|fv] φ :=
   match φ with
   | .rel R t => by
-    have : (fun i ↦ 𝓚.val v bv fv (t i)) = fun i ↦ 𝓚.val w bv fv (t i) :=
+    have : (fun i ↦ K.val v bv fv (t i)) = fun i ↦ K.val w bv fv (t i) :=
       funext fun i ↦ val_eq_of_le hv hbv hfv (t i)
-    simpa only [rel, this] using 𝓚.rel_monotone hv R h
+    simpa only [rel, this] using K.rel_monotone hv R h
   |        ⊥ => h.elim
   |    _ ⋏ _ => ⟨monotone hbv hfv h.1 hv, monotone hbv hfv h.2 hv⟩
   |    _ ⋎ _ => h.imp (monotone hbv hfv · hv) (monotone hbv hfv · hv)
@@ -178,19 +178,19 @@ lemma monotone {n} {bv : Fin n → 𝓚.Carrier} (hbv : ∀ i, bv i ∈ 𝓚.Dom
   |     ∀¹ _ => fun u hu ↦ h u (hu.trans hv)
   |     ∃¹ _ => by
     obtain ⟨x, hx, h⟩ := h
-    exact ⟨x, 𝓚.domain_antimonotone hv hx,
+    exact ⟨x, K.domain_antimonotone hv hx,
       monotone (Fin.cases (by simpa using hx) (by simpa using hbv)) hfv h hv⟩
 
 /-- Forcing commutes with rewriting, provided the values of the substituted terms are stable. -/
-lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 𝓚.Carrier} {fv : ξ₂ → 𝓚.Carrier}
-    {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ x, 𝓚.Stable w bv fv (ω #x))
-    (hf : ∀ x, 𝓚.Stable w bv fv (ω &x)) {φ : Semiformulaᵢ L ξ₁ n₁} :
+lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : K} {bv : Fin n₂ → K.Carrier} {fv : ξ₂ → K.Carrier}
+    {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ x, K.Stable w bv fv (ω #x))
+    (hf : ∀ x, K.Stable w bv fv (ω &x)) {φ : Semiformulaᵢ L ξ₁ n₁} :
     w ⊩[bv|fv] (ω ▹ φ) ↔
-      w ⊩[fun x ↦ 𝓚.val w bv fv (ω #x)|fun x ↦ 𝓚.val w bv fv (ω &x)] φ := by
+      w ⊩[fun x ↦ K.val w bv fv (ω #x)|fun x ↦ K.val w bv fv (ω &x)] φ := by
   induction φ using Semiformulaᵢ.rec' generalizing n₂ w bv with
   | hRel R t =>
     simp only [Semiformulaᵢ.rew_rel, rel]
-    exact iff_of_eq <| congrArg _ <| funext fun i ↦ Semiterm.val_rew (s := 𝓚.str w) ω (t i)
+    exact iff_of_eq <| congrArg _ <| funext fun i ↦ Semiterm.val_rew (s := K.str w) ω (t i)
   | hFalsum => simp
   | hAnd φ ψ ihφ ihψ => simp [ihφ hb hf, ihψ hb hf]
   | hOr φ ψ ihφ ihψ => simp [ihφ hb hf, ihψ hb hf]
@@ -200,9 +200,9 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
     intro v hv
     have hb' := fun x ↦ (hb x).mono hv
     have hf' := fun x ↦ (hf x).mono hv
-    have eb : (fun x ↦ 𝓚.val v bv fv (ω #x)) = fun x ↦ 𝓚.val w bv fv (ω #x) :=
+    have eb : (fun x ↦ K.val v bv fv (ω #x)) = fun x ↦ K.val w bv fv (ω #x) :=
       funext fun x ↦ hb x v hv
-    have ef : (fun x ↦ 𝓚.val v bv fv (ω &x)) = fun x ↦ 𝓚.val w bv fv (ω &x) :=
+    have ef : (fun x ↦ K.val v bv fv (ω &x)) = fun x ↦ K.val w bv fv (ω &x) :=
       funext fun x ↦ hf x v hv
     rw [ihφ hb' hf', ihψ hb' hf', eb, ef]
   | hAll φ ih =>
@@ -211,14 +211,14 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
     intro v hv
     apply forall₂_congr
     intro x _
-    have hb' : ∀ i, 𝓚.Stable v (x :> bv) fv (ω.q #i) :=
+    have hb' : ∀ i, K.Stable v (x :> bv) fv (ω.q #i) :=
       Fin.cases (by simp) fun i ↦ by simpa using ((hb i).mono hv).bShift x
-    have hf' : ∀ y, 𝓚.Stable v (x :> bv) fv (ω.q &y) :=
+    have hf' : ∀ y, K.Stable v (x :> bv) fv (ω.q &y) :=
       fun y ↦ by simpa using ((hf y).mono hv).bShift x
-    have eb : (fun i ↦ 𝓚.val v (x :> bv) fv (ω.q #i)) = x :> fun i ↦ 𝓚.val w bv fv (ω #i) :=
+    have eb : (fun i ↦ K.val v (x :> bv) fv (ω.q #i)) = x :> fun i ↦ K.val w bv fv (ω #i) :=
       funext <| Fin.cases (by simp [val]) fun i ↦ by
         simpa [val, Semiterm.val_bShift] using hb i v hv
-    have ef : (fun y ↦ 𝓚.val v (x :> bv) fv (ω.q &y)) = fun y ↦ 𝓚.val w bv fv (ω &y) :=
+    have ef : (fun y ↦ K.val v (x :> bv) fv (ω.q &y)) = fun y ↦ K.val w bv fv (ω &y) :=
       funext fun y ↦ by simpa [val, Semiterm.val_bShift] using hf y v hv
     rw [ih hb' hf', eb, ef]
   | hExs φ ih =>
@@ -227,18 +227,18 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
     intro x
     apply and_congr_right
     intro _
-    have hb' : ∀ i, 𝓚.Stable w (x :> bv) fv (ω.q #i) :=
+    have hb' : ∀ i, K.Stable w (x :> bv) fv (ω.q #i) :=
       Fin.cases (by simp) fun i ↦ by simpa using (hb i).bShift x
-    have hf' : ∀ y, 𝓚.Stable w (x :> bv) fv (ω.q &y) :=
+    have hf' : ∀ y, K.Stable w (x :> bv) fv (ω.q &y) :=
       fun y ↦ by simpa using (hf y).bShift x
-    have eb : (fun i ↦ 𝓚.val w (x :> bv) fv (ω.q #i)) = x :> fun i ↦ 𝓚.val w bv fv (ω #i) :=
+    have eb : (fun i ↦ K.val w (x :> bv) fv (ω.q #i)) = x :> fun i ↦ K.val w bv fv (ω #i) :=
       funext <| Fin.cases (by simp [val]) fun i ↦ by simp [val, Semiterm.val_bShift]
-    have ef : (fun y ↦ 𝓚.val w (x :> bv) fv (ω.q &y)) = fun y ↦ 𝓚.val w bv fv (ω &y) :=
+    have ef : (fun y ↦ K.val w (x :> bv) fv (ω.q &y)) = fun y ↦ K.val w bv fv (ω &y) :=
       funext fun y ↦ by simp [val, Semiterm.val_bShift]
     rw [ih hb' hf', eb, ef]
 
 @[simp, grind =]
-lemma emb {σ : Semisentenceᵢ L n} {fv : ℕ → 𝓚.Carrier} :
+lemma emb {σ : Semisentenceᵢ L n} {fv : ℕ → K.Carrier} :
     w ⊩[bv|fv] (Rewriting.emb σ : Semipropositionᵢ L n) ↔ w ⊩[bv|Empty.elim] σ := by
   apply (rew (fun x ↦ by simp) fun x ↦ x.elim).trans
   apply iff_of_eq
@@ -246,12 +246,12 @@ lemma emb {σ : Semisentenceᵢ L n} {fv : ℕ → 𝓚.Carrier} :
   exact Subsingleton.elim _ _
 
 @[simp, grind =]
-lemma shift {φ : Semipropositionᵢ L n} {fv : ℕ → 𝓚.Carrier} {x : 𝓚.Carrier} :
+lemma shift {φ : Semipropositionᵢ L n} {fv : ℕ → K.Carrier} {x : K.Carrier} :
     w ⊩[bv|x :>ₙ fv] (Rewriting.shift φ) ↔ w ⊩[bv|fv] φ := by
   exact (rew (fun y ↦ by simp) fun y ↦ by simp).trans <| iff_of_eq <| by congr 1
 
 @[simp, grind =]
-lemma free {φ : Semipropositionᵢ L (n + 1)} {fv : ℕ → 𝓚.Carrier} {x : 𝓚.Carrier} :
+lemma free {φ : Semipropositionᵢ L (n + 1)} {fv : ℕ → K.Carrier} {x : K.Carrier} :
     w ⊩[bv|x :>ₙ fv] (Rewriting.free φ) ↔ w ⊩[bv <: x|fv] φ := by
   apply (rew (Fin.lastCases (by simp) fun i ↦ by simp) fun y ↦ by simp).trans
   apply iff_of_eq
@@ -259,8 +259,8 @@ lemma free {φ : Semipropositionᵢ L (n + 1)} {fv : ℕ → 𝓚.Carrier} {x : 
   funext y; cases y using Fin.lastCases <;> simp [val]
 
 @[grind =]
-lemma subst₁ {φ : Semiformulaᵢ L ξ 1} {t : Semiterm L ξ n} (ht : 𝓚.Stable w bv fv t) :
-    w ⊩[bv|fv] (φ/[t]) ↔ w ⊩[![𝓚.val w bv fv t]|fv] φ := by
+lemma subst₁ {φ : Semiformulaᵢ L ξ 1} {t : Semiterm L ξ n} (ht : K.Stable w bv fv t) :
+    w ⊩[bv|fv] (φ/[t]) ↔ w ⊩[![K.val w bv fv t]|fv] φ := by
   apply (rew (fun x ↦ by simpa using ht) fun x ↦ by simp).trans
   apply iff_of_eq
   congr 1
@@ -268,7 +268,7 @@ lemma subst₁ {φ : Semiformulaᵢ L ξ 1} {t : Semiterm L ξ n} (ht : 𝓚.Sta
 
 /-- A forced universal closure is forced under every assignment into the domain. -/
 lemma of_allClosure {k} {φ : Semiformulaᵢ L ξ k} (h : w ⊩[![]|fv] (∀¹* φ))
-    {bv : Fin k → 𝓚.Carrier} (hbv : ∀ i, bv i ∈ 𝓚.Domain w) : w ⊩[bv|fv] φ := by
+    {bv : Fin k → K.Carrier} (hbv : ∀ i, bv i ∈ K.Domain w) : w ⊩[bv|fv] φ := by
   induction k with
   | zero =>
     rw [Matrix.empty_eq bv]
@@ -280,29 +280,29 @@ lemma of_allClosure {k} {φ : Semiformulaᵢ L ξ k} (h : w ⊩[![]|fv] (∀¹* 
 /-- A universal closure is forced if its matrix is forced at every later world under every
 assignment into the domain. -/
 lemma allClosure {k} {φ : Semiformulaᵢ L ξ k}
-    (h : ∀ v ≤ w, ∀ bv : Fin k → 𝓚.Carrier, (∀ i, bv i ∈ 𝓚.Domain v) → v ⊩[bv|fv] φ) :
+    (h : ∀ v ≤ w, ∀ bv : Fin k → K.Carrier, (∀ i, bv i ∈ K.Domain v) → v ⊩[bv|fv] φ) :
     w ⊩[![]|fv] (∀¹* φ) := by
   induction k with
   | zero => exact h w le_rfl ![] fun i ↦ i.elim0
   | succ k ih =>
     exact ih (φ := ∀¹ φ) fun v hv bv hbv u hu x hx ↦
       h u (hu.trans hv) (x :> bv) <|
-        Fin.cases (by simpa using hx) fun i ↦ by simpa using 𝓚.domain_antimonotone hu (hbv i)
+        Fin.cases (by simpa using hx) fun i ↦ by simpa using K.domain_antimonotone hu (hbv i)
 
 end Forces
 
 /-! ## Models -/
 
 instance : Semantics (Kripke.Structure L) (Sentenceᵢ L) :=
-  ⟨fun 𝓚 σ ↦ ∀ w : 𝓚, w ⊩[![]|Empty.elim] σ⟩
+  ⟨fun K σ ↦ ∀ w : K, w ⊩[![]|Empty.elim] σ⟩
 
 @[grind =]
-lemma models_def {σ : Sentenceᵢ L} : 𝓚 ⊧ σ ↔ ∀ w : 𝓚, w ⊩[![]|Empty.elim] σ := Iff.rfl
+lemma models_def {σ : Sentenceᵢ L} : K ⊧ σ ↔ ∀ w : K, w ⊩[![]|Empty.elim] σ := Iff.rfl
 
 /-- If the universal closure of `φ` holds in a model, then every world forces `φ` under every
 assignment into its domain. -/
-lemma Forces.of_univCl {φ : Propositionᵢ L} (h : 𝓚 ⊧ φ.univCl) (w : 𝓚) {fv : ℕ → 𝓚.Carrier}
-    (hfv : ∀ x, fv x ∈ 𝓚.Domain w) : w ⊩[![]|fv] φ := by
+lemma Forces.of_univCl {φ : Propositionᵢ L} (h : K ⊧ φ.univCl) (w : K) {fv : ℕ → K.Carrier}
+    (hfv : ∀ x, fv x ∈ K.Domain w) : w ⊩[![]|fv] φ := by
   have h₁ := Forces.of_allClosure (h w) (bv := fun i ↦ fv i) fun i ↦ hfv i
   let g : ℕ → ℕ := fun x ↦ if x < φ.fvSup + 1 then x else 0
   have h₂ : w ⊩[![]|(fun x ↦ fv (g x))] φ := by
@@ -322,15 +322,15 @@ lemma Forces.of_univCl {φ : Propositionᵢ L} (h : 𝓚 ⊧ φ.univCl) (w : �
 /-- The universal closure of `φ` holds in a model if every world forces `φ` under every
 assignment into its domain. -/
 lemma models_univCl {φ : Propositionᵢ L}
-    (h : ∀ (w : 𝓚) (fv : ℕ → 𝓚.Carrier), (∀ x, fv x ∈ 𝓚.Domain w) → w ⊩[![]|fv] φ) :
-    𝓚 ⊧ φ.univCl := fun w ↦ by
-  obtain ⟨x, hx⟩ := 𝓚.domain_nonempty w
+    (h : ∀ (w : K) (fv : ℕ → K.Carrier), (∀ x, fv x ∈ K.Domain w) → w ⊩[![]|fv] φ) :
+    K ⊧ φ.univCl := fun w ↦ by
+  obtain ⟨x, hx⟩ := K.domain_nonempty w
   rw [← Forces.emb (fv := fun _ ↦ x), Semiformulaᵢ.emb_univCl]
   apply Forces.allClosure
   intro v hv bv hbv
-  have hfv : ∀ _ : ℕ, x ∈ 𝓚.Domain v := fun _ ↦ 𝓚.domain_antimonotone hv hx
+  have hfv : ∀ _ : ℕ, x ∈ K.Domain v := fun _ ↦ K.domain_antimonotone hv hx
   apply (Forces.rew (fun i ↦ stable_of_mem hbv hfv _) fun i ↦ stable_of_mem hbv hfv _).mpr
-  rw [Matrix.empty_eq fun i ↦ 𝓚.val v bv (fun _ ↦ x) (Rew.fixitr 0 (φ.fvSup + 1) #i)]
+  rw [Matrix.empty_eq fun i ↦ K.val v bv (fun _ ↦ x) (Rew.fixitr 0 (φ.fvSup + 1) #i)]
   exact h v _ fun i ↦ val_mem hbv hfv _
 
 end Kripke.Structure

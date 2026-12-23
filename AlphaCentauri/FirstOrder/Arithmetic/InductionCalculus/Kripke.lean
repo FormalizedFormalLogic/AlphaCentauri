@@ -14,15 +14,15 @@ open scoped FFL.FirstOrder.KripkeStructure
 
 /-- A Kripke model of `𝓢` forces the base theory and, at every world and under every assignment
 into its domain, the induction axiom of every formula of the induction class. -/
-def IsKripkeModel (𝓢 : InductionCalculus) (𝓚 : Kripke.Structure ℒₒᵣ) : Prop :=
-  𝓚 ⊧* 𝓢.theory ∧ ∀ φ, 𝓢.inductionClass φ → ∀ (w : 𝓚) (fv : ℕ → 𝓚.Carrier),
-    (∀ x, fv x ∈ 𝓚.Domain w) → w ⊩[![]|fv] (succIndᵢ φ)
+def IsKripkeModel (𝓢 : InductionCalculus) (K : Kripke.Structure ℒₒᵣ) : Prop :=
+  K ⊧* 𝓢.theory ∧ ∀ φ, 𝓢.inductionClass φ → ∀ (w : K) (fv : ℕ → K.Carrier),
+    (∀ x, fv x ∈ K.Domain w) → w ⊩[![]|fv] (succIndᵢ φ)
 
 /-- The Kripke models of `𝓢` are the Kripke models of its base theory together with the induction
 scheme of its induction class. -/
 @[grind =]
-lemma isKripkeModel_iff_models_inductionScheme {𝓢 : InductionCalculus} {𝓚 : Kripke.Structure ℒₒᵣ} :
-    𝓢.IsKripkeModel 𝓚 ↔ 𝓚 ⊧* (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass) := by
+lemma isKripkeModel_iff_models_inductionScheme {𝓢 : InductionCalculus} {K : Kripke.Structure ℒₒᵣ} :
+    𝓢.IsKripkeModel K ↔ K ⊧* (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass) := by
   constructor
   · rintro ⟨hT, hD⟩
     constructor
@@ -36,9 +36,9 @@ lemma isKripkeModel_iff_models_inductionScheme {𝓢 : InductionCalculus} {𝓚 
 
 /-- A sentence provable in `𝓢` holds in every Kripke model of `𝓢`. -/
 theorem kripke_sound {𝓢 : InductionCalculus} {σ : Sentenceᵢ ℒₒᵣ} (h : 𝓢 ⊢ σ)
-    {𝓚 : Kripke.Structure ℒₒᵣ} (h𝓚 : 𝓢.IsKripkeModel 𝓚) : 𝓚 ⊧ σ :=
+    {K : Kripke.Structure ℒₒᵣ} (hK : 𝓢.IsKripkeModel K) : K ⊧ σ :=
   Kripke.Structure.sound_theory (inductionScheme_provable_of_provable h) <|
-    isKripkeModel_iff_models_inductionScheme.mp h𝓚
+    isKripkeModel_iff_models_inductionScheme.mp hK
 
 /-- If the induction class is closed under rewriting, a sentence holding in every Kripke model of
 `𝓢` is provable in `𝓢`.
@@ -46,8 +46,8 @@ theorem kripke_sound {𝓢 : InductionCalculus} {σ : Sentenceᵢ ℒₒᵣ} (h 
 -/
 theorem kripke_complete (𝓢 : InductionCalculus) [RewriteClosedᵢ 𝓢.inductionClass]
     {σ : Sentenceᵢ ℒₒᵣ}
-    (h : ∀ 𝓚 : Kripke.Structure.{0, 0} ℒₒᵣ, 𝓢.IsKripkeModel 𝓚 → 𝓚 ⊧ σ) : 𝓢 ⊢ σ :=
-  (provable_iff_inductionScheme 𝓢).mpr <| Theoryᵢ.complete fun 𝓚 h𝓚 ↦
-    h 𝓚 <| isKripkeModel_iff_models_inductionScheme.mpr h𝓚
+    (h : ∀ K : Kripke.Structure.{0, 0} ℒₒᵣ, 𝓢.IsKripkeModel K → K ⊧ σ) : 𝓢 ⊢ σ :=
+  (provable_iff_inductionScheme 𝓢).mpr <| Theoryᵢ.complete fun K hK ↦
+    h K <| isKripkeModel_iff_models_inductionScheme.mpr hK
 
 end FFL.FirstOrder.Arithmetic.InductionCalculus

@@ -11,11 +11,11 @@ namespace FFL.FirstOrder.Kripke.Structure
 
 open scoped FFL.FirstOrder.KripkeStructure
 
-variable {L : Language} {𝓚 : Kripke.Structure L}
+variable {L : Language} {K : Kripke.Structure L}
 
 /-- Soundness of `LJ` for Kripke forcing under an assignment into the domain of the world. -/
 theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
-    (d : Γ ⊢ᴸᴶ¹ Ξ) → (w : 𝓚) → (fv : ℕ → 𝓚.Carrier) → (∀ x, fv x ∈ 𝓚.Domain w) →
+    (d : Γ ⊢ᴸᴶ¹ Ξ) → (w : K) → (fv : ℕ → K.Carrier) → (∀ x, fv x ∈ K.Domain w) →
       (∀ φ ∈ Γ, w ⊩[![]|fv] φ) → Ξ.elim False (w ⊩[![]|fv] ·)
   | .identity R v, w, fv, _, hΓ => hΓ _ (by simp)
   | .cut dφ d, w, fv, hfv, hΓ => by
@@ -31,7 +31,7 @@ theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
   | .verum, _, _, _, _ => Forces.verum
   | .falsum, _, _, _, hΓ => (Forces.falsum <| hΓ (⊥ : Propositionᵢ L) (by simp)).elim
   | .positiveImply d, w, fv, hfv, hΓ => fun v hv hφ ↦
-    sound d v fv (fun x ↦ 𝓚.domain_antimonotone hv (hfv x)) <| Multiset.forall_mem_add.mpr
+    sound d v fv (fun x ↦ K.domain_antimonotone hv (hfv x)) <| Multiset.forall_mem_add.mpr
       ⟨fun θ hθ ↦ (hΓ θ hθ).monotone (by simp) hfv hv, by simpa using hφ⟩
   | .negativeImply dφ dψ, w, fv, hfv, hΓ => by
     obtain ⟨⟨hΓ, hΔ⟩, hi⟩ := (by simpa only [Multiset.forall_mem_add,
@@ -51,7 +51,7 @@ theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
     · exact sound dψ w fv hfv <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hψ⟩
   | .positiveForall d, w, fv, hfv, hΓ => fun v hv x hx ↦ by
     have := sound d v (x :>ₙ fv)
-      (by rintro (i | i) <;> simp [hx, 𝓚.domain_antimonotone hv (hfv _)])
+      (by rintro (i | i) <;> simp [hx, K.domain_antimonotone hv (hfv _)])
       (fun θ hθ ↦ by
         obtain ⟨ψ, hψ, rfl⟩ := Multiset.mem_map.mp hθ
         exact Forces.shift.mpr <| (hΓ ψ hψ).monotone (by simp) hfv hv)
@@ -59,11 +59,11 @@ theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
   | .negativeForall (φ := φ) (t := t) d, w, fv, hfv, hΓ => by
     obtain ⟨hΓ, hφ⟩ := (by simpa only [Multiset.forall_mem_add,
       Multiset.forall_mem_atom] using hΓ)
-    have ht : 𝓚.val w ![] fv t ∈ 𝓚.Domain w := val_mem (by simp) hfv t
+    have ht : K.val w ![] fv t ∈ K.Domain w := val_mem (by simp) hfv t
     exact sound d w fv hfv <| Multiset.forall_mem_add.mpr ⟨hΓ, by
       simpa using (Forces.subst₁ (stable_of_mem (by simp) hfv t)).mpr (hφ w le_rfl _ ht)⟩
   | .positiveExists (t := t) d, w, fv, hfv, hΓ =>
-    ⟨𝓚.val w ![] fv t, val_mem (by simp) hfv t,
+    ⟨K.val w ![] fv t, val_mem (by simp) hfv t,
       (Forces.subst₁ (stable_of_mem (by simp) hfv t)).mp (sound d w fv hfv hΓ)⟩
   | .negativeExists (φ := φ) (Ξ := Ξ) d, w, fv, hfv, hΓ => by
     obtain ⟨x, hx, h⟩ : w ⊩[![]|fv] (∃¹ φ) := hΓ _ (by simp)
@@ -78,9 +78,9 @@ theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
     | some ψ => exact Forces.shift.mp hd
 
 /-- A sentence provable from a theory holds in every Kripke model of the theory. -/
-theorem sound_theory {T : Theoryᵢ L} {σ : Sentenceᵢ L} (b : T ⊢ σ) (h : 𝓚 ⊧* T) : 𝓚 ⊧ σ :=
+theorem sound_theory {T : Theoryᵢ L} {σ : Sentenceᵢ L} (b : T ⊢ σ) (h : K ⊧* T) : K ⊧ σ :=
     fun w ↦ by
-  obtain ⟨x, hx⟩ := 𝓚.domain_nonempty w
+  obtain ⟨x, hx⟩ := K.domain_nonempty w
   rcases b with ⟨Γ, hΓ, d⟩
   have hd := sound d w (fun _ ↦ x) (fun _ ↦ hx) fun ψ hψ ↦ by
     obtain ⟨τ, hτ, rfl⟩ := Multiset.mem_map.mp hψ

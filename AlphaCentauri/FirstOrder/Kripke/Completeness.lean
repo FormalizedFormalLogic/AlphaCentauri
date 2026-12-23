@@ -22,7 +22,7 @@ models.
 -/
 theorem Theoryᵢ.complete {L : Language.{u}} [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel k)]
     {T : Theoryᵢ L} {σ : Sentenceᵢ L} :
-    (∀ 𝓚 : Kripke.Structure.{u, u} L, 𝓚 ⊧* T → 𝓚 ⊧ σ) → T ⊢ σ := by
+    (∀ K : Kripke.Structure.{u, u} L, K ⊧* T → K ⊧ σ) → T ⊢ σ := by
   intro h
   by_contra hσ
   rw [Theoryᵢ.provable_iff_derivable] at hσ
@@ -43,7 +43,7 @@ theory satisfies it. -/
 @[grind =]
 lemma Theoryᵢ.provable_iff_kripke {L : Language.{u}} [∀ k, Countable (L.Func k)]
     [∀ k, Countable (L.Rel k)] {T : Theoryᵢ L} {σ : Sentenceᵢ L} :
-    T ⊢ σ ↔ ∀ 𝓚 : Kripke.Structure.{u, u} L, 𝓚 ⊧* T → 𝓚 ⊧ σ :=
-  ⟨fun b 𝓚 h ↦ 𝓚.sound_theory b h, Theoryᵢ.complete⟩
+    T ⊢ σ ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T → K ⊧ σ :=
+  ⟨fun b K h ↦ K.sound_theory b h, Theoryᵢ.complete⟩
 
 end FFL.FirstOrder

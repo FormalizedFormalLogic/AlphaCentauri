@@ -103,7 +103,7 @@ lemma val_fvar (w : (model T).World) (t : SyntacticTerm L) :
 lemma forces_subst₁ {w : (model T).World} {φ : Semipropositionᵢ L 1} {t : SyntacticTerm L} :
     w ⊩[![t]|Semiterm.fvar] φ ↔
       w ⊩[![]|Semiterm.fvar] (φ/[t]) := by
-  have h := Kripke.Structure.Forces.subst₁ (𝓚 := model T) (φ := φ) (stable w ![] Semiterm.fvar t)
+  have h := Kripke.Structure.Forces.subst₁ (K := model T) (φ := φ) (stable w ![] Semiterm.fvar t)
   rw [val_fvar] at h
   exact h.symm
 

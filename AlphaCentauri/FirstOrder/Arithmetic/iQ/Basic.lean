@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Eq
 public import Foundation.FirstOrder.Arithmetic.Q.Basic
 
@@ -23,7 +24,7 @@ inductive IsIntuitionisticRobinsonQAxiom : Sentenceᵢ ℒₒᵣ → Prop
   | mulSucc : IsIntuitionisticRobinsonQAxiom ᵢ“∀ a b, a * (b + 1) = a * b + a”
   | ltDef : IsIntuitionisticRobinsonQAxiom ᵢ“∀ a b, a < b ↔ ∃ c, c + (a + 1) = b”
 
-def IntuitionisticRobinsonQ : Theoryᵢ ℒₒᵣ := {σ | IsIntuitionisticRobinsonQAxiom σ}
+def IntuitionisticRobinsonQ : ArithmeticTheoryᵢ := {σ | IsIntuitionisticRobinsonQAxiom σ}
 
 notation "𝗶𝗤" => IntuitionisticRobinsonQ
 

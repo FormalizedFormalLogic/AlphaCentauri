@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Basic
-public import AlphaCentauri.FirstOrder.LJ.Induction.Entailment
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Entailment
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Open
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 
@@ -9,15 +9,16 @@ public import Foundation.FirstOrder.Arithmetic.Basic.Model
 /-!
 # Numerals and closed sentences in extensions of `𝗶𝗣𝗔⁻`
 
-A system of `LJI` whose base theory contains `𝗶𝗣𝗔⁻` proves that every closed term equals the
-numeral of its value, and decides every closed open sentence according to its truth in `ℕ`.
+A system of `InductionCalculus` whose base theory contains `𝗶𝗣𝗔⁻` proves that every closed term
+equals the numeral of its value, and decides every closed open sentence according to its truth in
+`ℕ`.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.LJI
+namespace FFL.FirstOrder.Arithmetic.InductionCalculus
 
 open FFL.Entailment Semiformulaᵢ
 
-variable {𝓢 : LJI} {t u v t' u' : ClosedSemiterm ℒₒᵣ 0}
+variable {𝓢 : InductionCalculus} {t u v t' u' : ClosedSemiterm ℒₒᵣ 0}
 
 /-! ## Equality of closed terms -/
 
@@ -390,4 +391,4 @@ lemma provable_neg_of_open_of_not_models {σ : Sentenceᵢ ℒₒᵣ} (hσ : σ.
     (h : ¬Eval (M := ℕ) ![] Empty.elim σ) : 𝓢 ⊢ ∼σ :=
   (provable_of_open_aux h𝓢 σ hσ).2 h
 
-end FFL.FirstOrder.Arithmetic.LJI
+end FFL.FirstOrder.Arithmetic.InductionCalculus

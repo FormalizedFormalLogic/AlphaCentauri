@@ -1,10 +1,10 @@
 module
 
-public import AlphaCentauri.FirstOrder.LJ.Induction.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Basic
 
 @[expose] public section
 /-!
-# Rewriting free variables in derivations of `LJI`
+# Rewriting free variables in derivations of `InductionCalculus`
 
 Derivations of `𝐋𝐉𝐈[T, D]` are closed under rewriting of free variables if `D` is. If a sequent is
 derivable and the instances of its antecedent at closed terms are provable, then so is the instance
@@ -35,9 +35,9 @@ class RewriteClosedᵢ {n : ℕ} (C : Semiformulaᵢ ℒₒᵣ ℕ n → Prop) :
 
 instance {n : ℕ} : RewriteClosedᵢ (n := n) fun _ ↦ True := ⟨fun _ _ _ ↦ trivial⟩
 
-namespace LJI
+namespace InductionCalculus
 
-variable {𝓢 : LJI} {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} {φ : Propositionᵢ ℒₒᵣ}
+variable {𝓢 : InductionCalculus} {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} {φ : Propositionᵢ ℒₒᵣ}
 
 namespace Derivation
 
@@ -45,7 +45,7 @@ namespace Derivation
 def rewrite [RewriteClosedᵢ 𝓢.inductionClass] (f : ℕ → SyntacticTerm ℒₒᵣ) {Γ Ξ} :
     Γ ⊢ᴵ[𝓢]! Ξ → Γ.map (Rew.rewrite f ▹ ·) ⊢ᴵ[𝓢]! LJ.Head.rewrite f Ξ
   | axm (σ := σ) h => (axm h).cast (by simp) (by simp [LJ.Head.rewrite])
-  | ind (Γ := Γ) φ hφ t d =>
+  | ind (Γ := Γ) φ hφ t d₀ d =>
     let g : ℕ → SyntacticTerm ℒₒᵣ := &0 :>ₙ fun x ↦ Rew.shift (f x)
     have hs : Rew.rewrite (Rew.bShift ∘ g) ▹ shift φ =
         shift (Rew.rewrite (Rew.bShift ∘ f) ▹ φ) := by
@@ -57,11 +57,12 @@ def rewrite [RewriteClosedᵢ 𝓢.inductionClass] (f : ℕ → SyntacticTerm �
           ext y <;> simp [Rew.comp_app]
         simpa [g, Rew.comp_app] using congrArg (· (f x)) this
     (ind (Γ := Γ.map (Rew.rewrite f ▹ ·)) (Rew.rewrite (Rew.bShift ∘ f) ▹ φ)
-      (RewriteClosedᵢ.rewrite _ hφ) (Rew.rewrite f t) <|
+      (RewriteClosedᵢ.rewrite _ hφ) (Rew.rewrite f t)
+      ((rewrite f d₀).cast rfl (by simp [LJ.Head.rewrite, rewrite_subst_eq])) <|
       (rewrite g d).cast
         (by simp [g, Rewriting.shifts, free_rewrite_eq, shift_rewrite_eq, Function.comp_def])
-        (by simp [rewrite_subst_eq, hs, g])).cast
-      (by simp [rewrite_subst_eq]) (by simp [LJ.Head.rewrite, rewrite_subst_eq])
+        (by simp [rewrite_subst_eq, hs, g])).cast rfl
+      (by simp [LJ.Head.rewrite, rewrite_subst_eq])
   | identity R v => identity R (Rew.rewrite f ∘ v)
   | cut (φ := φ) (Γ := Γ) (Δ := Δ) (Ξ := Ξ) dφ d =>
     (cut (φ := Rew.rewrite f ▹ φ)
@@ -155,7 +156,7 @@ lemma provable_of_derivable [RewriteClosedᵢ 𝓢.inductionClass] (f : ℕ → 
   · simpa [LJ.Head.rewrite, Multiset.map_map, Function.comp_def]
       using h.rewrite (Rew.emb ∘ f)
 
-end LJI
+end InductionCalculus
 
 end Arithmetic
 

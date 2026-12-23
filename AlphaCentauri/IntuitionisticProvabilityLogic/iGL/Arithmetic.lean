@@ -18,17 +18,16 @@ namespace Logic.iGL
 
 section
 
-variable {α : Type*} {L : Language} [L.ReferenceableByᵢ L] {S₀ S : Type*}
-  [Entailment S₀ (Sentenceᵢ L)] [Entailment S (Sentenceᵢ L)] {𝓢₀ : S₀} {𝓢 : S}
-  [Entailment.Int 𝓢₀] [Diagonalizationᵢ 𝓢₀] [𝓢₀ ⪯ 𝓢]
-  {𝔅 : Provabilityᵢ 𝓢₀ 𝓢} [𝔅.HBL] {f : Realization α L} {A : Formula α}
+variable {α : Type*} {L : Language} [L.ReferenceableByᵢ L] {T₀ T : Theoryᵢ L}
+  [Diagonalizationᵢ T₀] [T₀ ⪯ T]
+  {𝔅 : Provabilityᵢ T₀ T} [𝔅.HBL] {f : Realization α L} {A : Formula α}
 
-/-- Every theorem of `𝐢𝐆𝐋` is provable in `𝓢₀` under every interpretation.
+/-- Every theorem of `𝐢𝐆𝐋` is provable in `T₀` under every interpretation.
 
 - [Vis82]
 - [Smo85]
 -/
-theorem arithmetical_soundness (h : 𝐢𝐆𝐋 ⊢ A) : 𝓢₀ ⊢ A.interpret f 𝔅 := by
+theorem arithmetical_soundness (h : 𝐢𝐆𝐋 ⊢ A) : T₀ ⊢ A.interpret f 𝔅 := by
   classical
   induction h with
   | axm hA =>

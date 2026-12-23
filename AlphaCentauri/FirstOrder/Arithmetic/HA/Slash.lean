@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Numeral
-public import AlphaCentauri.FirstOrder.LJ.Induction.Eq
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Eq
 public import Foundation.Logic.Disjunctive
 
 @[expose] public section
@@ -20,9 +20,9 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Semiformulaᵢ Rewriting
 
-namespace LJI
+namespace InductionCalculus
 
-variable {𝓢 : LJI} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {b : Fin n → ℕ} {f : ξ → ℕ}
+variable {𝓢 : InductionCalculus} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {b : Fin n → ℕ} {f : ξ → ℕ}
 
 /-! ## Instances at numerals -/
 
@@ -78,7 +78,7 @@ lemma subst_numeralRew_q (m : ℕ) (φ : Semiformulaᵢ ℒₒᵣ ξ (n + 1)) :
 /-- The Kleene–Aczel slash of a formula under an assignment of natural numbers to its variables,
 relative to provability in `𝓢`.
 - [TvD88] -/
-def Slash (𝓢 : LJI) {ξ : Type*} :
+def Slash (𝓢 : InductionCalculus) {ξ : Type*} :
     {n : ℕ} → (Fin n → ℕ) → (ξ → ℕ) → Semiformulaᵢ ℒₒᵣ ξ n → Prop
   | _, _, _, .falsum => False
   | _, b, f, .rel r v => 𝓢 ⊢ numeralRew b f ▹ rel r v
@@ -90,7 +90,8 @@ def Slash (𝓢 : LJI) {ξ : Type*} :
 
 @[inherit_doc]
 scoped[FFL.FirstOrder.Arithmetic]
-  notation:45 𝓢:46 " ∣[" b "|" f "] " φ:46 => FFL.FirstOrder.Arithmetic.LJI.Slash 𝓢 b f φ
+  notation:45 𝓢:46 " ∣[" b "|" f "] " φ:46 =>
+  FFL.FirstOrder.Arithmetic.InductionCalculus.Slash 𝓢 b f φ
 
 @[simp, grind .]
 lemma slash_falsum : ¬𝓢 ∣[b|f] ⊥ := id
@@ -347,14 +348,12 @@ theorem Derivation.slash_sound {Γ Ξ} :
     (d : Γ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D]]! Ξ) → (f : ℕ → ℕ) → (∀ φ ∈ Γ, 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ∣[![]|f] φ) →
       Ξ.elim False (𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ∣[![]|f] ·)
   | .axm h, f, _ => (slash_emb _).mpr <| slash_of_mem_iPeanoMinus h
-  | .ind (Γ := Γ) φ hφ t d, f, hΓ => by
-      obtain ⟨hΓ, h0⟩ := (by simpa only [Multiset.forall_mem_add,
-        Multiset.forall_mem_atom] using hΓ)
+  | .ind (Γ := Γ) φ hφ t d₀ d, f, hΓ => by
       suffices ∀ m, 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ∣[![m]|f] φ by
         simpa [Matrix.constant_eq_singleton] using this (t.val ![] f)
       intro m
       induction m with
-      | zero => simpa [Matrix.constant_eq_singleton] using h0
+      | zero => simpa [Matrix.constant_eq_singleton] using slash_sound d₀ f hΓ
       | succ m ih =>
         have := slash_sound d (m :>ₙ f) fun χ hχ ↦ by
           rcases Multiset.mem_add.mp hχ with hχ | hχ
@@ -462,20 +461,22 @@ theorem exists_provable_subst_numeral_of_provable_exs {φ : Semisentenceᵢ ℒ�
 
 end
 
-end LJI
+end InductionCalculus
 
 namespace HeytingArithmetic
 
 /-- The disjunction property of `𝗛𝗔`.
 - [TvD88] -/
-instance : Entailment.Disjunctive 𝗛𝗔 :=
-  inferInstanceAs (Entailment.Disjunctive 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True])
+instance : Entailment.Disjunctive 𝗛𝗔 where
+  disjunctive h := (Entailment.disjunctive (provable_iff.mp h)).imp
+    provable_iff.mpr provable_iff.mpr
 
 /-- The existence property of `𝗛𝗔`.
 - [TvD88] -/
 theorem exists_provable_subst_numeral_of_provable_exs {φ : Semisentenceᵢ ℒₒᵣ 1}
     (h : 𝗛𝗔 ⊢ ∃¹ φ) : ∃ n : ℕ, 𝗛𝗔 ⊢ φ/[↑n] :=
-  LJI.exists_provable_subst_numeral_of_provable_exs (D := fun _ ↦ True) h
+  (InductionCalculus.exists_provable_subst_numeral_of_provable_exs (provable_iff.mp h)).imp
+    fun _ ↦ provable_iff.mpr
 
 end HeytingArithmetic
 

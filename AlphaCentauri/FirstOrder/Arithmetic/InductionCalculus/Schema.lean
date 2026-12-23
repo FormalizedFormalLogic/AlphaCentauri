@@ -1,24 +1,24 @@
 module
 
-public import AlphaCentauri.FirstOrder.LJ.Induction.Rewrite
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Rewrite
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.BinderNotation
 public import AlphaCentauri.FirstOrder.LJ.Derivable
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata.Intuitionistic
 
 @[expose] public section
 /-!
-# The induction rule of `LJI` as induction axioms
+# The induction rule of `InductionCalculus` as induction axioms
 -/
 
 namespace FFL.FirstOrder.Arithmetic
 
 open Semiformulaᵢ Rewriting LawfulSyntacticRewriting
 
-namespace LJI
+namespace InductionCalculus
 
 namespace Derivation
 
-variable {𝓢 : LJI}
+variable {𝓢 : InductionCalculus}
 
 private lemma shift_subst {n : ℕ} (φ : Semipropositionᵢ ℒₒᵣ 1) (t : SyntacticSemiterm ℒₒᵣ n) :
     shift (φ/[t]) = (shift φ)/[Rew.shift t] := by
@@ -40,7 +40,11 @@ lemma derivable_succInd [RewriteClosedᵢ 𝓢.inductionClass] {φ : Semiformula
       rew_eq_of_funEqOn (fun x ↦ by simp) fun x _ ↦ by simp
     exact this ▸ RewriteClosedᵢ.rewrite _ hφ
   let ψ : Semiformulaᵢ ℒₒᵣ ℕ 1 := φ 🡒 φ/[‘#0 + 1’]
-  have premise : (⦃shift (∀¹ ψ)⦄ : LJ.Sequent ℒₒᵣ)⁺ + ⦃free (shift φ)⦄
+  let Γ : LJ.Sequent ℒₒᵣ := ⦃shift (∀¹ ψ)⦄ + ⦃shift (φ/[‘0’])⦄
+  have base : Γ ⊢ᴵ[𝓢]! some ((shift φ)/[‘0’]) :=
+    (ofLJ (LJ.Derivation.eta ((shift φ)/[‘0’]))).weakening (φ := shift (∀¹ ψ)) |>.cast
+      (by simp [Γ, shift_subst, add_comm]) rfl
+  have step : (⦃shift (∀¹ ψ)⦄ : LJ.Sequent ℒₒᵣ)⁺ + ⦃free (shift φ)⦄
       ⊢ᴵ[𝓢]! some ((shift (shift φ))/[‘&0 + 1’]) := by
     have h₁ : ⦃free (shift φ)⦄ ⊢ᴵ[𝓢]! some ((shift (shift φ))/[&0]) :=
       (ofLJ (LJ.Derivation.eta (free (shift φ)))).cast rfl (by
@@ -51,11 +55,16 @@ lemma derivable_succInd [RewriteClosedᵢ 𝓢.inductionClass] {φ : Semiformula
       (φ := shift (shift φ) 🡒 (shift (shift φ))/[‘#0 + 1’])
       (h.cast (by simp [subst_succ_subst]) rfl)
     exact h'.cast (by simp [ψ, shift_subst, add_comm]) rfl
-  have d := ind (shift φ) hs &0 premise
+  have d := ind (shift φ) hs &0 base <|
+    (step.weakening (φ := shift (shift (φ/[‘0’])))).cast
+      (show _ = Γ⁺ + ⦃free (shift φ)⦄ by
+        rw [Rewriting.shifts_add]; simp [Rewriting.shifts]; abel) rfl
   have d' : ⦃φ/[‘0’] ⋏ (∀¹ ψ)⦄ ⊢ᴵ[𝓢]! some (∀¹ φ) := by
     have e : (⦃φ/[‘0’], ∀¹ ψ⦄ : LJ.Sequent ℒₒᵣ)⁺ ⊢ᴵ[𝓢]! some (free φ) :=
       d.cast (by
-        simp [shift_subst, Rewriting.shifts, add_comm]) (by simp)
+        rw [show (⦃φ/[‘0’], ∀¹ ψ⦄ : LJ.Sequent ℒₒᵣ) = ⦃∀¹ ψ⦄ + ⦃φ/[‘0’]⦄ from
+          Multiset.pair_comm _ _, Rewriting.shifts_add]
+        simp [Γ, Rewriting.shifts]) (by simp)
     have f : 0 + ⦃φ/[‘0’], ∀¹ ψ⦄ ⊢ᴵ[𝓢]! some (∀¹ φ) :=
       (positiveForall e).cast (Multiset.zero_add _).symm rfl
     exact f.negativeAnd.cast (Multiset.zero_add _) rfl
@@ -80,7 +89,7 @@ private lemma free_subst_succ (φ : Semipropositionᵢ ℒₒᵣ 1) :
   congr 2
   ext x <;> simp [Rew.comp_app]
 
-private lemma shifts_eq_self_of_mem_emb {Δ : LJ.Sequent ℒₒᵣ} {T : Theoryᵢ ℒₒᵣ}
+private lemma shifts_eq_self_of_mem_emb {Δ : LJ.Sequent ℒₒᵣ} {T : ArithmeticTheoryᵢ}
     (h : ∀ ψ ∈ Δ, ψ ∈ Rewriting.emb (ξ := ℕ) '' T) : Δ⁺ = Δ :=
   (Multiset.map_congr rfl fun ψ hψ ↦ by
     obtain ⟨σ, _, rfl⟩ := h ψ hψ
@@ -88,7 +97,7 @@ private lemma shifts_eq_self_of_mem_emb {Δ : LJ.Sequent ℒₒᵣ} {T : Theory�
 
 /-- Every derivation in `𝓢` is turned into an `LJ` derivation by adding finitely many axioms of the
 base theory of `𝓢` and the induction scheme of its induction class to its antecedent. -/
-lemma Derivation.toInductionScheme {𝓢 : LJI} {Γ Ξ} (d : Γ ⊢ᴵ[𝓢]! Ξ) :
+lemma Derivation.toInductionScheme {𝓢 : InductionCalculus} {Γ Ξ} (d : Γ ⊢ᴵ[𝓢]! Ξ) :
     ∃ Δ : LJ.Sequent ℒₒᵣ,
       (∀ ψ ∈ Δ, ψ ∈ Rewriting.emb (ξ := ℕ) '' (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass)) ∧
       Nonempty (Δ + Γ ⊢ᴸᴶ¹ Ξ) := by
@@ -104,26 +113,28 @@ lemma Derivation.toInductionScheme {𝓢 : LJI} {Γ Ξ} (d : Γ ⊢ᴵ[𝓢]! Ξ
     refine ⟨⦃_⦄, fun ψ hψ ↦ ?_, ⟨(LJ.Derivation.eta _).cast (add_zero _).symm rfl⟩⟩
     obtain rfl := Multiset.mem_singleton.mp hψ
     exact Set.mem_image_of_mem _ (Or.inl h)
-  | @ind Γ φ hφ t d ih =>
-    obtain ⟨Δ, hΔ, ⟨e⟩⟩ := ih
+  | @ind Γ φ hφ t _ _ ih₀ ih =>
+    obtain ⟨Δ₁, h₁, e₁⟩ := ih₀
+    obtain ⟨Δ₂, h₂, ⟨e⟩⟩ := ih
     obtain ⟨Δ₀, hΔ₀, ⟨e₀⟩⟩ : LJ.Derivable A (succIndᵢ φ) :=
       LJ.Derivable.of_univCl <| LJ.Derivable.of_mem <|
         Set.mem_image_of_mem _ (Or.inr ⟨φ, hφ, rfl⟩)
-    refine ⟨Δ + Δ₀, merge hΔ hΔ₀, ?_⟩
-    have step : Δ + Γ ⊢ᴸᴶ¹ some (∀¹ (φ 🡒 φ/[‘#0 + 1’])) := by
+    refine ⟨Δ₁ + Δ₂ + Δ₀, merge (merge h₁ h₂) hΔ₀, ?_⟩
+    have step : Δ₂ + Γ ⊢ᴸᴶ¹ some (∀¹ (φ 🡒 φ/[‘#0 + 1’])) := by
       refine .positiveForall ?_
-      have e' : (Δ + Γ)⁺ + ⦃Rewriting.free φ⦄ ⊢ᴸᴶ¹
+      have e' : (Δ₂ + Γ)⁺ + ⦃Rewriting.free φ⦄ ⊢ᴸᴶ¹
           some ((Rewriting.shift φ)/[‘&0 + 1’]) := e.cast (by
-        rw [Rewriting.shifts_add, shifts_eq_self_of_mem_emb hΔ, add_assoc]) rfl
+        rw [Rewriting.shifts_add, shifts_eq_self_of_mem_emb h₂, add_assoc]) rfl
       exact e'.positiveImply.cast rfl (by simp [free_subst_succ])
-    have e₁ : Δ + Δ₀ + (Γ + ⦃φ/[‘0’]⦄) ⊢ᴸᴶ¹ some (φ/[‘0’] ⋏ (∀¹ (φ 🡒 φ/[‘#0 + 1’]))) := by
+    have f : Δ₁ + Δ₂ + Δ₀ + Γ ⊢ᴸᴶ¹ some (φ/[‘0’] ⋏ (∀¹ (φ 🡒 φ/[‘#0 + 1’]))) := by
       refine .positiveAnd ?_ ?_
-      · exact Classical.choice <| wk ⟨LJ.Derivation.eta _⟩ fun θ hθ ↦ by simp_all
+      · exact Classical.choice <| wk e₁ fun θ hθ ↦ by
+          simp only [Multiset.mem_add] at hθ ⊢; tauto
       · exact Classical.choice <| wk ⟨step⟩ fun θ hθ ↦ by
           simp only [Multiset.mem_add] at hθ ⊢; tauto
-    have e₂ : Δ + Δ₀ + (Γ + ⦃φ/[‘0’]⦄) ⊢ᴸᴶ¹ some (succIndᵢ φ) :=
+    have g : Δ₁ + Δ₂ + Δ₀ + Γ ⊢ᴸᴶ¹ some (succIndᵢ φ) :=
       Classical.choice <| wk ⟨e₀⟩ fun θ hθ ↦ by simp [hθ]
-    exact ⟨((e₂.cast rfl (by rw [succIndᵢ_eq])).modusPonens e₁).specialize t⟩
+    exact ⟨((g.cast rfl (by rw [succIndᵢ_eq])).modusPonens f).specialize t⟩
   | identity R v =>
     exact ⟨0, by simp, ⟨(LJ.Derivation.identity R v).cast (zero_add _).symm rfl⟩⟩
   | cut _ _ ih₁ ih₂ =>
@@ -194,7 +205,7 @@ lemma Derivation.toInductionScheme {𝓢 : LJI} {Γ Ξ} (d : Γ ⊢ᴵ[𝓢]! Ξ
 /-- A sentence provable in `𝓢` is provable from the base theory of `𝓢` together with the induction
 scheme of its induction class. -/
 @[grind →]
-lemma inductionScheme_provable_of_provable {𝓢 : LJI} {σ : Sentenceᵢ ℒₒᵣ} (h : 𝓢 ⊢ σ) :
+lemma inductionScheme_provable_of_provable {𝓢 : InductionCalculus} {σ : Sentenceᵢ ℒₒᵣ} (h : 𝓢 ⊢ σ) :
     (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass) ⊢ σ := by
   obtain ⟨d⟩ := h
   obtain ⟨Δ, hΔ, ⟨e⟩⟩ := d.toInductionScheme
@@ -202,7 +213,7 @@ lemma inductionScheme_provable_of_provable {𝓢 : LJI} {σ : Sentenceᵢ ℒₒ
 
 /-- If the induction class is closed under rewriting, `𝓢` proves the same sentences as its base
 theory together with the induction scheme of its induction class. -/
-theorem provable_iff_inductionScheme (𝓢 : LJI) [RewriteClosedᵢ 𝓢.inductionClass]
+theorem provable_iff_inductionScheme (𝓢 : InductionCalculus) [RewriteClosedᵢ 𝓢.inductionClass]
     {σ : Sentenceᵢ ℒₒᵣ} : 𝓢 ⊢ σ ↔ (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass) ⊢ σ := by
   refine ⟨inductionScheme_provable_of_provable, fun ⟨⟨Δ, hΔ, d⟩⟩ ↦ ?_⟩
   refine Derivable.cut_provable (Δ := Δ) (fun τ hτ ↦ ?_) ⟨.ofLJ d⟩
@@ -211,6 +222,6 @@ theorem provable_iff_inductionScheme (𝓢 : LJI) [RewriteClosedᵢ 𝓢.inducti
   · rw [provable_iff_derivable, emb_univCl]
     exact Derivation.derivable_allClosure_fixitr (Derivation.derivable_succInd hφ) _
 
-end LJI
+end InductionCalculus
 
 end FFL.FirstOrder.Arithmetic

@@ -1,22 +1,22 @@
 module
 
-public import AlphaCentauri.FirstOrder.LJ.Induction.Rewrite
-public import AlphaCentauri.FirstOrder.LJ.Induction.Entailment
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Rewrite
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Entailment
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Eq
 
 @[expose] public section
 /-!
-# Replacement of equals in `LJI`
+# Replacement of equals in `InductionCalculus`
 
 If the base theory of `𝓢` contains `𝗘𝗤ᵢ ℒₒᵣ`, then terms which are derivably equal may be
 substituted for the variables of a formula in every derivable succedent.
 -/
 
-namespace FFL.FirstOrder.Arithmetic.LJI
+namespace FFL.FirstOrder.Arithmetic.InductionCalculus
 
 open Semiformulaᵢ Rewriting LawfulSyntacticRewriting
 
-variable {𝓢 : LJI} {Γ Δ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} {φ ψ : Propositionᵢ ℒₒᵣ}
+variable {𝓢 : InductionCalculus} {Γ Δ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} {φ ψ : Propositionᵢ ℒₒᵣ}
 
 /-! ## Structural rules for derivability -/
 
@@ -282,4 +282,4 @@ lemma provable_replace [RewriteClosedᵢ 𝓢.inductionClass] {τ₁ τ₂ : Rew
   · intro x
     simpa [provable_iff_derivable, Rew.comp_app] using hf x
 
-end FFL.FirstOrder.Arithmetic.LJI
+end FFL.FirstOrder.Arithmetic.InductionCalculus

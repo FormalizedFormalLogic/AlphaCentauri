@@ -16,8 +16,7 @@ namespace FFL.IntuitionisticProvabilityLogic
 
 open FirstOrder FirstOrder.ProvabilityAbstraction Formula
 
-variable {α : Type*} {L : Language} [L.ReferenceableByᵢ L] {S₀ S : Type*}
-  [Entailment S₀ (Sentenceᵢ L)] [Entailment S (Sentenceᵢ L)] {𝓢₀ : S₀} {𝓢 : S}
+variable {α : Type*} {L : Language} [L.ReferenceableByᵢ L] {T₀ T : Theoryᵢ L}
 
 /-- An assignment of a sentence to each propositional variable. -/
 structure Realization (α : Type*) (L : Language) where
@@ -27,7 +26,7 @@ namespace Formula
 
 /-- The interpretation of a formula under a realization, with `□` read as `𝔅`. -/
 @[simp, grind]
-def interpret (f : Realization α L) (𝔅 : Provabilityᵢ 𝓢₀ 𝓢) : Formula α → Sentenceᵢ L
+def interpret (f : Realization α L) (𝔅 : Provabilityᵢ T₀ T) : Formula α → Sentenceᵢ L
   | #a    => f.val a
   | ⊥     => ⊥
   | A ⋏ B => A.interpret f 𝔅 ⋏ B.interpret f 𝔅
@@ -35,7 +34,7 @@ def interpret (f : Realization α L) (𝔅 : Provabilityᵢ 𝓢₀ 𝓢) : Form
   | A 🡒 B => A.interpret f 𝔅 🡒 B.interpret f 𝔅
   | □A    => 𝔅 (A.interpret f 𝔅)
 
-variable {f : Realization α L} {𝔅 : Provabilityᵢ 𝓢₀ 𝓢} {A B : Formula α}
+variable {f : Realization α L} {𝔅 : Provabilityᵢ T₀ T} {A B : Formula α}
 
 @[simp, grind =]
 lemma interpret_neg : (∼A).interpret f 𝔅 = ∼A.interpret f 𝔅 := rfl

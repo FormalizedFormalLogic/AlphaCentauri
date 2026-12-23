@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic
 public import AlphaCentauri.FirstOrder.Tarski.Intuitionistic
 public import Foundation.FirstOrder.Arithmetic.Schemata
 
@@ -17,27 +18,28 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Semiformulaᵢ Rewriting
 
-/-- The system `LJI`, given by a base theory and the class of formulas for which the induction
-rule is available. -/
-structure LJI where
+/-- The system `InductionCalculus`, given by a base theory and the class of formulas for which the
+induction rule is available. -/
+structure InductionCalculus where
   /-- The base theory. -/
-  theory : Theoryᵢ ℒₒᵣ
+  theory : ArithmeticTheoryᵢ
   /-- The formulas for which the induction rule is available. -/
   inductionClass : Semiformulaᵢ ℒₒᵣ ℕ 1 → Prop
 
 @[inherit_doc]
-notation "𝐋𝐉𝐈[" T ", " D "]" => LJI.mk T D
+notation "𝐋𝐉𝐈[" T ", " D "]" => InductionCalculus.mk T D
 
-namespace LJI
+namespace InductionCalculus
 
 /-- Derivations in `𝓢`: Foundation's LJ for `ℒₒᵣ`, together with a leaf for
 the axioms of its base theory and an induction rule for the formulas of its induction class. -/
-inductive Derivation (𝓢 : LJI) :
+inductive Derivation (𝓢 : InductionCalculus) :
     LJ.Sequent ℒₒᵣ → LJ.Head ℒₒᵣ → Type
   | axm {σ : Sentenceᵢ ℒₒᵣ} (h : σ ∈ 𝓢.theory) : Derivation 𝓢 0 (some ↑σ)
   | ind {Γ} (φ : Semiformulaᵢ ℒₒᵣ ℕ 1) (hφ : 𝓢.inductionClass φ) (t) :
+      Derivation 𝓢 Γ (some (φ/[‘0’])) →
       Derivation 𝓢 (Γ⁺ + ⦃free φ⦄) (some ((shift φ)/[‘&0 + 1’])) →
-      Derivation 𝓢 (Γ + ⦃φ/[‘0’]⦄) (some (φ/[t]))
+      Derivation 𝓢 Γ (some (φ/[t]))
   | identity {k} (R : (ℒₒᵣ).Rel k) (v) : Derivation 𝓢 ⦃rel R v⦄ (some (rel R v))
   | cut {φ Γ Δ Ξ} :
       Derivation 𝓢 Γ (some φ) → Derivation 𝓢 (Δ + ⦃φ⦄) Ξ → Derivation 𝓢 (Γ + Δ) Ξ
@@ -68,22 +70,23 @@ inductive Derivation (𝓢 : LJI) :
 notation:45 Γ:46 " ⊢ᴵ[" 𝓢 "]! " Ξ:46 => Derivation 𝓢 Γ Ξ
 
 /-- `Γ ⊢ᴵ[𝓢] Ξ` says that the sequent is derivable in `𝓢`. -/
-def Derivable (𝓢 : LJI) (Γ : LJ.Sequent ℒₒᵣ) (Ξ : LJ.Head ℒₒᵣ) : Prop :=
+def Derivable (𝓢 : InductionCalculus) (Γ : LJ.Sequent ℒₒᵣ) (Ξ : LJ.Head ℒₒᵣ) : Prop :=
   Nonempty (Γ ⊢ᴵ[𝓢]! Ξ)
 
 @[inherit_doc]
 notation:45 Γ:46 " ⊢ᴵ[" 𝓢 "] " Ξ:46 => Derivable 𝓢 Γ Ξ
 
-instance : Entailment LJI (Sentenceᵢ ℒₒᵣ) := ⟨fun 𝓢 σ ↦ 0 ⊢ᴵ[𝓢] some ↑σ⟩
+instance : Entailment InductionCalculus (Sentenceᵢ ℒₒᵣ) := ⟨fun 𝓢 σ ↦ 0 ⊢ᴵ[𝓢] some ↑σ⟩
 
 /-- `𝓢` proves a sentence if and only if the sentence is derivable from the empty sequent. -/
 @[grind =]
-lemma provable_iff_derivable {𝓢 : LJI} {σ : Sentenceᵢ ℒₒᵣ} : 𝓢 ⊢ σ ↔ 0 ⊢ᴵ[𝓢] some ↑σ :=
+lemma provable_iff_derivable {𝓢 : InductionCalculus} {σ : Sentenceᵢ ℒₒᵣ} :
+    𝓢 ⊢ σ ↔ 0 ⊢ᴵ[𝓢] some ↑σ :=
   Iff.rfl
 
 namespace Derivation
 
-variable {𝓢 : LJI} {Γ Δ : LJ.Sequent ℒₒᵣ}
+variable {𝓢 : InductionCalculus} {Γ Δ : LJ.Sequent ℒₒᵣ}
   {Ξ Λ : LJ.Head ℒₒᵣ} {φ : Propositionᵢ ℒₒᵣ}
 
 def cast (d : Γ ⊢ᴵ[𝓢]! Ξ) (seq : Γ = Δ := by abel) (heq : Ξ = Λ := by simp) :
@@ -126,16 +129,14 @@ theorem sound {M : Type*} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
     {Γ Ξ} : (d : Γ ⊢ᴵ[𝓢]! Ξ) → (f : ℕ → M) → (∀ φ ∈ Γ, Eval ![] f φ) →
       Ξ.elim False (Eval ![] f)
   | axm h, f, _ => by simpa [Matrix.empty_eq] using hT _ h
-  | ind (Γ := Γ) φ hφ t d, f, hΓ => by
-      obtain ⟨hΓ, h0⟩ := (by simpa only [Multiset.forall_mem_add,
-        Multiset.forall_mem_atom] using hΓ)
+  | ind (Γ := Γ) φ hφ t d₀ d, f, hΓ => by
       have key := by
         simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
           Matrix.constant_eq_singleton] using hD φ hφ
       suffices ∀ x, Eval ![x] f φ by
         simpa [Matrix.constant_eq_singleton] using this (t.val ![] f)
       apply key f
-      · simpa [Matrix.constant_eq_singleton] using h0
+      · simpa [Matrix.constant_eq_singleton] using sound hT hD d₀ f hΓ
       · intro a ha
         have := sound hT hD d (a :>ₙ f) fun χ hχ ↦ by
           rcases Multiset.mem_add.mp hχ with hχ | hχ
@@ -204,7 +205,7 @@ end Derivation
 
 /-- `𝐋𝐉𝐈[T, D]` proves the theorems of `T`. -/
 @[grind .]
-lemma provable_of_provable {T : Theoryᵢ ℒₒᵣ} {D : Semiformulaᵢ ℒₒᵣ ℕ 1 → Prop}
+lemma provable_of_provable {T : ArithmeticTheoryᵢ} {D : Semiformulaᵢ ℒₒᵣ ℕ 1 → Prop}
     {σ : Sentenceᵢ ℒₒᵣ} (h : T ⊢ σ) : 𝐋𝐉𝐈[T, D] ⊢ σ := by
   obtain ⟨Δ, hΔ, d⟩ := h
   suffices ∀ (Δ : Multiset (Sentenceᵢ ℒₒᵣ)) (Ξ), (∀ π ∈ Δ, π ∈ T) →
@@ -218,6 +219,6 @@ lemma provable_of_provable {T : Theoryᵢ ℒₒᵣ} {D : Semiformulaᵢ ℒₒ�
       ⟨(Derivation.cut (Γ := 0) (Δ := Δ.map emb) (.axm (hΔ π (by simp)))
         (d.cast (by simp [← Multiset.add_atom_eq_cons]) rfl)).cast (by simp) rfl⟩
 
-end LJI
+end InductionCalculus
 
 end FFL.FirstOrder.Arithmetic

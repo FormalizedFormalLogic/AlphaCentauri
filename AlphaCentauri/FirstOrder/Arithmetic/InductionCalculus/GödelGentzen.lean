@@ -3,6 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.LK.Induction.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.NegativeTranslation
+public import AlphaCentauri.FirstOrder.LJ.Derivable
 
 @[expose] public section
 /-!
@@ -18,9 +19,9 @@ open Rewriting LawfulSyntacticRewriting LJ.Derivation
 
 instance {n : ℕ} : RewriteClosed (n := n) fun _ ↦ True := ⟨fun _ _ _ ↦ trivial⟩
 
-namespace LJI.Derivation
+namespace InductionCalculus.Derivation
 
-variable {𝓢 : LJI} {Γ : LK.Sequent ℒₒᵣ}
+variable {𝓢 : InductionCalculus} {Γ : LK.Sequent ℒₒᵣ}
   {φ : ArithmeticProposition}
 
 /-- Discharges a translated negated formula from a contradiction. -/
@@ -31,18 +32,18 @@ def deductNeg (d : (∼(Γ + ⦃φ⦄))ᴺ ⊢ᴵ[𝓢]! some ⊥) : (∼Γ)ᴺ 
 def deduct (d : (∼(Γ + ⦃φ⦄))ᴺ ⊢ᴵ[𝓢]! some ⊥) : (∼Γ)ᴺ ⊢ᴵ[𝓢]! some φᴺ :=
   d.deductNeg.cutOne (ofLJ (negDoubleNegation' φ).1)
 
-end LJI.Derivation
+end InductionCalculus.Derivation
 
 namespace LKI
 
-open LJI LJI.Derivation
+open InductionCalculus InductionCalculus.Derivation
 
 /-- The Gödel–Gentzen translation of an `LKI[C]`-derivable sequent is refutable in `𝓢`, provided
 the induction class of `𝓢` contains the translations of the formulas of `C` and `𝓢` proves the
 translations of the axioms of `𝗣𝗔⁻`. -/
 @[grind .]
 theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
-    {𝓢 : LJI} (hC : ∀ φ, C φ → 𝓢.inductionClass φᴺ) (hT : ∀ σ ∈ 𝗣𝗔⁻, 𝓢 ⊢ σᴺ)
+    {𝓢 : InductionCalculus} (hC : ∀ φ, C φ → 𝓢.inductionClass φᴺ) (hT : ∀ σ ∈ 𝗣𝗔⁻, 𝓢 ⊢ σᴺ)
     {Γ : LK.Sequent ℒₒᵣ} (h : ⊢ᴸᴷᴵ[C] Γ) :
     (∼Γ)ᴺ ⊢ᴵ[𝓢] some ⊥ := by
   obtain ⟨d⟩ := h
@@ -58,6 +59,8 @@ theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
   | ind φ hφ t _ ih =>
     rename_i Γ _
     obtain ⟨ih⟩ := ih
+    obtain ⟨base⟩ : Nonempty ((∼Γ)ᴺ + ⦃(φ/[‘0’])ᴺ⦄ ⊢ᴸᴶ¹ some (φ/[‘0’])ᴺ) :=
+      (eta _).nonempty_of_subset fun _ h ↦ Multiset.mem_add.mpr (.inr h)
     have hshift : (∼Γ⁺)ᴺ = ((∼Γ)ᴺ)⁺ := by
       rw [← Rewriting.shifts_neg, LK.Sequent.shift_doubleNegation]
     have step : ((∼Γ)ᴺ)⁺ + ⦃free φᴺ⦄ ⊢ᴵ[𝓢]! some ((shift φᴺ)/[‘&0 + 1’]) :=
@@ -66,8 +69,9 @@ theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
         (by simp [hshift, Semiformula.rew_doubleNegation])
         (by simp [← Semiformula.rew_doubleNegation])
     have concl : (∼Γ)ᴺ + ⦃(φ/[‘0’])ᴺ⦄ ⊢ᴵ[𝓢]! some (φ/[t])ᴺ :=
-      (ind φᴺ (hC φ hφ) t step).cast
-        (by simp [← Semiformula.rew_doubleNegation])
+      (ind φᴺ (hC φ hφ) t ((ofLJ base).cast rfl (by simp [← Semiformula.rew_doubleNegation])) <|
+        (step.weakening (φ := shift (φ/[‘0’])ᴺ)).cast
+          (by simp [Rewriting.shifts, add_right_comm]) rfl).cast rfl
         (by simp [← Semiformula.rew_doubleNegation])
     have n := (ofLJ (𝓢 := 𝓢) (negDoubleNegation (φ/[t])).2).cut concl.negativeNeg
     exact ⟨n.weakeningRight.cast
@@ -129,14 +133,15 @@ variable {σ : ArithmeticSentence}
 /-- `𝗣𝗔` proves `σ` if and only if Heyting arithmetic proves `σᴺ`. -/
 @[grind =]
 theorem provable_iff_doubleNegation_heytingArithmetic : 𝗣𝗔 ⊢ σ ↔ 𝗛𝗔 ⊢ σᴺ := by
+  rw [HeytingArithmetic.provable_iff]
   constructor
   · intro h
-    obtain ⟨d⟩ := LKI.derivable_doubleNegation (𝓢 := 𝗛𝗔) (fun _ _ ↦ trivial)
-      (fun _ h ↦ LJI.provable_of_provable
+    obtain ⟨d⟩ := LKI.derivable_doubleNegation (𝓢 := 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]) (fun _ _ ↦ trivial)
+      (fun _ h ↦ InductionCalculus.provable_of_provable
         (PeanoMinus.provable_iff_doubleNegation.mp (Entailment.by_axm h)))
       (LKI.derivable_of_provable_induction (C := fun _ ↦ True) h)
     have d : (∼((0 : LK.Sequent ℒₒᵣ) + ⦃(σ : ArithmeticProposition)⦄))ᴺ
-        ⊢ᴵ[𝗛𝗔]! some ⊥ := d.cast (by simp) rfl
+        ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]! some ⊥ := d.cast (by simp) rfl
     exact ⟨d.deduct.cast (by simp [LK.Sequent.doubleNegation])
       (by simp [Semiformula.emb_doubleNegation])⟩
   · rintro ⟨d⟩

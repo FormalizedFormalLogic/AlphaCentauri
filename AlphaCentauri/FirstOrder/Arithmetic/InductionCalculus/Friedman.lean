@@ -1,20 +1,20 @@
 module
 
 public import AlphaCentauri.FirstOrder.LJ.Friedman
-public import AlphaCentauri.FirstOrder.LJ.Induction.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Basic
 
 @[expose] public section
 /-!
-# Friedman's translation of `LJI` derivations
+# Friedman's translation of `InductionCalculus` derivations
 -/
 
 namespace FFL.FirstOrder.Arithmetic
 
 open Rewriting LawfulSyntacticRewriting
 
-namespace LJI
+namespace InductionCalculus
 
-variable {𝓢 : LJI}
+variable {𝓢 : InductionCalculus}
 
 namespace Derivation
 
@@ -28,13 +28,14 @@ noncomputable def friedmanTranslation
     {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} :
     Γ ⊢ᴵ[𝓢]! Ξ → ∀ A : Propositionᵢ ℒₒᵣ, Γ.map (·^[A]) ⊢ᴵ[𝓢]! some (Ξ.elim A (·^[A]))
   | axm (σ := σ) h, A => (hT A σ h).some.cast (by simp) rfl
-  | ind (Γ := Γ) φ hφ t d, A =>
+  | ind (Γ := Γ) φ hφ t d₀ d, A =>
     (ind (Γ := Γ.map (·^[A])) (φ^[Rew.bShift ▹ A]) (hD _ φ hφ) t
+      ((friedmanTranslation hT hD d₀ A).cast rfl
+        (by simp [Semiformulaᵢ.subst_friedmanTranslation]))
       ((friedmanTranslation hT hD d (shift A)).cast
         (by simp [Rewriting.shifts, Multiset.map_map, Semiformulaᵢ.shift_friedmanTranslation,
           Semiformulaᵢ.free_friedmanTranslation])
-        (by simp [Semiformulaᵢ.shift_bShift_friedmanTranslation]))).cast
-      (by simp [Semiformulaᵢ.subst_friedmanTranslation])
+        (by simp [Semiformulaᵢ.shift_bShift_friedmanTranslation]))).cast rfl
       (by simp [Semiformulaᵢ.subst_friedmanTranslation])
   | identity R v, A => ofLJ (LJ.Derivation.eta (.rel R v ⋎ A)) |>.cast (by simp)
   | cut (φ := φ) (Γ := Γ) (Δ := Δ) (Ξ := Ξ) dφ d, A =>
@@ -111,6 +112,6 @@ lemma Derivable.friedmanTranslation
     Γ.map (·^[A]) ⊢ᴵ[𝓢] some (Ξ.elim A (·^[A])) :=
   h.map fun d ↦ d.friedmanTranslation hT hD A
 
-end LJI
+end InductionCalculus
 
 end FFL.FirstOrder.Arithmetic

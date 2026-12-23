@@ -4,6 +4,29 @@
 # The keys are the citation keys used in docstrings, e.g. `- [TvD88, Theorem 3.4]`;
 # see docs/conventions.md. Entries are sorted by key. The first entry replaces the `{}` below.
 
+AM18:
+  type: article
+  title: The Σ1-provability logic of HA
+  author: ["Ardeshir, Mohammad", "Mojtahedi, Mojtaba"]
+  date: 2018
+  page-range: 997-1043
+  serial-number:
+    doi: 10.1016/j.apal.2018.05.001
+  parent:
+    type: periodical
+    title: Annals of Pure and Applied Logic
+    volume: 169
+    issue: 10
+
+Sat26:
+  type: article
+  title: Intuitionistic and constructive modal logics for classical modal logicians
+  author: Sato, Yuta
+  date: 2026
+  serial-number:
+    arxiv: "2608.29708"
+  url: https://arxiv.org/abs/2608.29708
+
 Tro73:
   type: book
   title: Metamathematical Investigation of Intuitionistic Arithmetic and Analysis
@@ -27,3 +50,17 @@ TvD88:
     type: book
     title: Studies in Logic and the Foundations of Mathematics
     volume: 121
+
+Urs79:
+  type: article
+  title: A modal calculus analogous to K4W, based on intuitionistic propositional logic, Iℴ
+  author: Ursini, Aldo
+  date: 1979
+  page-range: 297-311
+  serial-number:
+    doi: 10.1007/BF00405387
+  parent:
+    type: periodical
+    title: Studia Logica
+    volume: 38
+    issue: 3

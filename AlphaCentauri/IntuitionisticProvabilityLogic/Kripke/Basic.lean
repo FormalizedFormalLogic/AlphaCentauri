@@ -1,0 +1,401 @@
+module
+
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Sequent
+public import Foundation.Logic.Semantics
+public import Foundation.Vorspiel.Rel.CWF
+
+/-!
+# Birelational Kripke semantics
+
+Kripke models with an intuitionistic preorder `≼` and a modal relation `⊏`, forcing, substitution
+on models, the Kripke soundness of normal intuitionistic modal logics, and the forcing of
+sequents.
+-/
+
+@[expose] public section
+
+namespace FFL.IntuitionisticProvabilityLogic
+
+namespace Kripke
+
+/-- A birelational Kripke model: a preorder `IRel'`, a modal relation `MRel'` with
+`IRel' x y → MRel' y z → MRel' x z`, and a valuation persistent along `IRel'`.
+
+- [AM18]
+- [Sat26]
+-/
+structure Model (κ : Type*) (α : Type*) where
+  IRel' : κ → κ → Prop
+  MRel' : κ → κ → Prop
+  Val' : κ → α → Prop
+  iRel_refl : ∀ x, IRel' x x
+  iRel_trans : ∀ {x y z}, IRel' x y → IRel' y z → IRel' x z
+  val_persistent : ∀ {x y a}, IRel' x y → Val' x a → Val' y a
+  mRel_of_iRel_mRel : ∀ {x y z}, IRel' x y → MRel' y z → MRel' x z
+
+namespace Model
+
+variable {κ α : Type*} {M : Model κ α}
+
+attribute [grind .] iRel_refl
+attribute [grind →] iRel_trans val_persistent mRel_of_iRel_mRel
+
+abbrev World (_ : Model κ α) := κ
+
+abbrev IRel {M : Model κ α} : M.World → M.World → Prop := M.IRel'
+scoped infix:60 " ≼ " => IRel
+
+abbrev MRel {M : Model κ α} : M.World → M.World → Prop := M.MRel'
+scoped infix:60 " ⊏ " => MRel
+
+abbrev Val {M : Model κ α} : M.World → α → Prop := M.Val'
+
+instance : CoeFun (Model κ α) (fun M ↦ M.World → α → Prop) := ⟨fun M ↦ M.Val⟩
+
+instance : Std.Refl M.IRel := ⟨M.iRel_refl⟩
+
+instance : IsTrans _ M.IRel := ⟨fun _ _ _ ↦ M.iRel_trans⟩
+
+class IsGL (M : Model κ α) extends IsTrans _ M.MRel, IsConverseWellFounded _ M.MRel
+
+class IsFiniteGL (M : Model κ α) extends IsTrans _ M.MRel, Std.Irrefl M.MRel where
+  [finite : Finite M.World]
+
+instance [M.IsFiniteGL] : Finite M.World := IsFiniteGL.finite
+
+instance [M.IsFiniteGL] : M.IsGL where
+
+/-- A model with a single world, related to itself by `≼` and not by `⊏`. -/
+abbrev pointModel (v : α → Prop) : Model (Fin 1) α where
+  IRel' _ _ := True
+  MRel' _ _ := False
+  Val' _ := v
+  iRel_refl _ := trivial
+  iRel_trans _ _ := trivial
+  val_persistent _ h := h
+  mRel_of_iRel_mRel _ h := h
+
+instance (v : α → Prop) : (pointModel v).IsFiniteGL where
+  trans := by tauto
+  irrefl := by tauto
+
+/-- A `⊏`-maximal element of a nonempty set of worlds. -/
+noncomputable def terminalOf (M : Model κ α) [IsConverseWellFounded _ M.MRel] (X : Set M.World)
+    (hX : X.Nonempty) :
+    { t // t ∈ X ∧ ∀ x ∈ X, ¬t ⊏ x } :=
+  have h := ConverseWellFounded.iff_has_max.mp IsConverseWellFounded.cwf X hX
+  ⟨h.choose, h.choose_spec⟩
+
+end Model
+
+namespace Model.World
+
+open Model
+
+variable {κ α : Type*} {M : Model κ α} {x y : M.World} {a : α} {A B : Formula α}
+
+@[grind]
+def Forces (M : Model κ α) (x : M.World) : Formula α → Prop
+  | #a       => M x a
+  | ⊥        => False
+  | .and A B => Forces M x A ∧ Forces M x B
+  | .or A B  => Forces M x A ∨ Forces M x B
+  | .imp A B => ∀ y, x ≼ y → Forces M y A → Forces M y B
+  | .box A   => ∀ y, x ⊏ y → Forces M y A
+
+scoped notation:55 x:56 " ⊩[" M "] " A:56 => Forces M x A
+
+scoped notation:55 x:56 " ⊮[" M "] " A:56 => ¬Forces M x A
+
+scoped notation:55 x:56 " ⊩ " A:56 => Forces _ x A
+
+scoped notation:55 x:56 " ⊮ " A:56 => ¬Forces _ x A
+
+@[simp, grind =] lemma forces_atom : x ⊩ #a ↔ M x a := Iff.rfl
+
+@[simp, grind .] lemma not_forces_bot : x ⊮ ⊥ := id
+
+@[simp, grind .] lemma forces_top : x ⊩ ⊤ := fun _ _ ↦ id
+
+@[grind =] lemma forces_and : x ⊩ A ⋏ B ↔ x ⊩ A ∧ x ⊩ B := Iff.rfl
+
+@[grind =] lemma forces_or : x ⊩ A ⋎ B ↔ x ⊩ A ∨ x ⊩ B := Iff.rfl
+
+@[grind =] lemma forces_imp : x ⊩ A 🡒 B ↔ ∀ y, x ≼ y → y ⊩ A → y ⊩ B := Iff.rfl
+
+@[grind =] lemma forces_neg : x ⊩ ∼A ↔ ∀ y, x ≼ y → y ⊮ A := Iff.rfl
+
+@[grind =] lemma forces_box : x ⊩ □A ↔ ∀ y, x ⊏ y → y ⊩ A := Iff.rfl
+
+@[grind =]
+lemma not_forces_box : x ⊮ □A ↔ ∃ y, x ⊏ y ∧ y ⊮ A := by simp [forces_box]
+
+@[grind →]
+lemma Forces.mono (Rxy : x ≼ y) (h : x ⊩ A) : y ⊩ A := by
+  induction A generalizing x y with
+  | atom a => exact M.val_persistent Rxy h
+  | falsum => exact h
+  | and A B ihA ihB => exact ⟨ihA Rxy h.1, ihB Rxy h.2⟩
+  | or A B ihA ihB => exact h.imp (ihA Rxy) (ihB Rxy)
+  | imp A B => exact fun z Ryz ↦ h z (M.iRel_trans Rxy Ryz)
+  | box A => exact fun z Ryz ↦ h z (M.mRel_of_iRel_mRel Rxy Ryz)
+
+lemma forces_conj₂ : {l : List (Formula α)} → (x ⊩ ⋀l ↔ ∀ B ∈ l, x ⊩ B)
+  | [] => by simp
+  | [B] => by simp
+  | B :: C :: l => by simp [forces_and, forces_conj₂ (l := C :: l)]
+
+@[simp, grind =]
+lemma forces_conj {Γ : FormulaFinset α} : x ⊩ Γ.conj ↔ ∀ B ∈ Γ, x ⊩ B := by
+  simp [Finset.conj, forces_conj₂]
+
+end Model.World
+
+namespace Model
+
+open World
+
+variable {κ α : Type*}
+
+instance : Semantics (Model κ α) (Formula α) := ⟨fun M A ↦ ∀ x : M.World, World.Forces M x A⟩
+
+@[grind =]
+lemma models_iff {M : Model κ α} {A : Formula α} : M ⊧ A ↔ ∀ x : M.World, World.Forces M x A :=
+  Iff.rfl
+
+end Model
+
+/-! ### Substitution -/
+
+namespace Model
+
+open Formula World
+
+variable {κ α β : Type*}
+
+/-- The model on the frame of `M` in which an atom `a` holds where `s a` is forced in `M`. -/
+def subst (M : Model κ α) (s : Substitution β α) : Model κ β where
+  IRel' := M.IRel'
+  MRel' := M.MRel'
+  Val' x a := x ⊩[M] s a
+  iRel_refl := M.iRel_refl
+  iRel_trans := M.iRel_trans
+  val_persistent h ha := Forces.mono (M := M) h ha
+  mRel_of_iRel_mRel := M.mRel_of_iRel_mRel
+
+variable {M : Model κ α} {s : Substitution β α}
+
+lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩[M] A⟦s⟧ := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
+  | box A ih => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih
+
+instance [M.IsGL] : (M.subst s).IsGL where
+  toIsTrans := inferInstanceAs (IsTrans _ M.MRel)
+  toIsConverseWellFounded := inferInstanceAs (IsConverseWellFounded _ M.MRel)
+
+end Model
+
+end Kripke
+
+/-! ### Kripke soundness of normal logics -/
+
+namespace Logic.normalOf
+
+open Kripke Kripke.Model Kripke.Model.World
+
+variable {κ α : Type*} {M : Model κ α} {𝔸 : Set (Formula α)} {A : Formula α}
+
+theorem sound (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : normalOf 𝔸 ⊢ A) : M ⊧ A := by
+  intro x
+  induction h generalizing x with
+  | axm hA => exact h𝔸 _ hA x
+  | mdp _ _ ih₁ ih₂ => exact ih₁ x x (M.iRel_refl x) (ih₂ x)
+  | nec _ ih => exact fun y _ ↦ ih y
+  | verum => exact forces_top
+  | implyK => exact fun y _ hA z Ryz _ ↦ hA.mono Ryz
+  | implyS =>
+    exact fun y _ h₁ z Ryz h₂ w Rzw hA ↦
+      h₁ w (M.iRel_trans Ryz Rzw) hA w (M.iRel_refl w) (h₂ w Rzw hA)
+  | andElimL => exact fun y _ h ↦ h.1
+  | andElimR => exact fun y _ h ↦ h.2
+  | andIntro => exact fun y _ hA z Ryz hB ↦ ⟨hA.mono Ryz, hB⟩
+  | orIntroL => exact fun y _ h ↦ .inl h
+  | orIntroR => exact fun y _ h ↦ .inr h
+  | orElim =>
+    exact fun y _ h₁ z Ryz h₂ w Rzw h ↦
+      h.elim (h₁ w (M.iRel_trans Ryz Rzw)) (h₂ w Rzw)
+  | efq => exact fun y _ h ↦ h.elim
+  | axiomK =>
+    exact fun y _ h₁ z Ryz h₂ w Rzw ↦
+      h₁ w (M.mRel_of_iRel_mRel Ryz Rzw) w (M.iRel_refl w) (h₂ w Rzw)
+
+end Logic.normalOf
+
+/-! ### Forcing of sequents -/
+
+namespace Kripke
+
+open Model.World
+
+variable {κ α : Type*} {M : Model κ α} {Γ Γ' Δ Δ' : FormulaFinset α} {A B : Formula α}
+
+/-- Some formula of the succedent is forced at `x` if all formulas of the antecedent are. -/
+def Model.World.ForcesSequent (M : Model κ α) (x : M.World) (S : Sequent α) : Prop :=
+  (∀ C ∈ S.ant, x ⊩ C) → ∃ D ∈ S.suc, x ⊩ D
+
+scoped[FFL.IntuitionisticProvabilityLogic.Kripke.Model.World]
+  notation:55 x:56 " ⊩[" M "] " S:56 => Model.World.ForcesSequent M x S
+
+scoped[FFL.IntuitionisticProvabilityLogic.Kripke.Model.World]
+  notation:55 x:56 " ⊩ " S:56 => Model.World.ForcesSequent _ x S
+
+def Model.ValidateSequent (M : Model κ α) (S : Sequent α) : Prop := ∀ x : M.World, x ⊩ S
+
+scoped[FFL.IntuitionisticProvabilityLogic.Kripke.Model]
+  infix:45 " ⊧ " => Model.ValidateSequent
+
+namespace Model.World
+
+variable {x : M.World}
+
+@[grind .] lemma forcesSequent_axm : x ⊩ ({A} ⟹ {A}) := fun hx ↦ ⟨A, by simp, hx A (by simp)⟩
+
+@[grind .] lemma forcesSequent_botL : x ⊩ ({⊥} ⟹ ∅) := fun hx ↦ (hx ⊥ (by simp)).elim
+
+@[grind →]
+lemma forcesSequent_wkL (h : x ⊩ (Γ ⟹ Δ)) (hΓ : Γ ⊆ Γ') : x ⊩ (Γ' ⟹ Δ) :=
+  fun hx ↦ h fun C hC ↦ hx C (hΓ hC)
+
+@[grind →]
+lemma forcesSequent_wkR (h : x ⊩ (Γ ⟹ Δ)) (hΔ : Δ ⊆ Δ') : x ⊩ (Γ ⟹ Δ') :=
+  fun hx ↦ (h hx).imp fun _ hD ↦ ⟨hΔ hD.1, hD.2⟩
+
+variable [DecidableEq α]
+
+@[grind →]
+lemma forcesSequent_andL (h : x ⊩ (insert A (insert B Γ) ⟹ Δ)) :
+    x ⊩ (insert (A ⋏ B) Γ ⟹ Δ) := by
+  intro hx
+  obtain ⟨⟨hA, hB⟩, hΓ⟩ := (Finset.forall_mem_insert _ _ _).mp hx
+  exact h <| (Finset.forall_mem_insert _ _ _).mpr
+    ⟨hA, (Finset.forall_mem_insert _ _ _).mpr ⟨hB, hΓ⟩⟩
+
+@[grind →]
+lemma forcesSequent_andR (h₁ : x ⊩ (Γ ⟹ insert A Δ)) (h₂ : x ⊩ (Γ ⟹ insert B Δ)) :
+    x ⊩ (Γ ⟹ insert (A ⋏ B) Δ) := by
+  intro hx
+  obtain ⟨C, hC, hxC⟩ := h₁ hx
+  obtain ⟨D, hD, hxD⟩ := h₂ hx
+  rcases Finset.mem_insert.mp hC with rfl | hC
+  · rcases Finset.mem_insert.mp hD with rfl | hD
+    · exact ⟨C ⋏ D, Finset.mem_insert_self _ _, hxC, hxD⟩
+    · exact ⟨D, Finset.mem_insert_of_mem hD, hxD⟩
+  · exact ⟨C, Finset.mem_insert_of_mem hC, hxC⟩
+
+@[grind →]
+lemma forcesSequent_orL (h₁ : x ⊩ (insert A Γ ⟹ Δ)) (h₂ : x ⊩ (insert B Γ ⟹ Δ)) :
+    x ⊩ (insert (A ⋎ B) Γ ⟹ Δ) := by
+  intro hx
+  obtain ⟨hAB, hΓ⟩ := (Finset.forall_mem_insert _ _ _).mp hx
+  rcases hAB with hA | hB
+  · exact h₁ <| (Finset.forall_mem_insert _ _ _).mpr ⟨hA, hΓ⟩
+  · exact h₂ <| (Finset.forall_mem_insert _ _ _).mpr ⟨hB, hΓ⟩
+
+@[grind →]
+lemma forcesSequent_orR (h : x ⊩ (Γ ⟹ insert A (insert B Δ))) :
+    x ⊩ (Γ ⟹ insert (A ⋎ B) Δ) := by
+  intro hx
+  obtain ⟨C, hC, hxC⟩ := h hx
+  rcases Finset.mem_insert.mp hC with rfl | hC
+  · exact ⟨C ⋎ B, Finset.mem_insert_self _ _, .inl hxC⟩
+  rcases Finset.mem_insert.mp hC with rfl | hC
+  · exact ⟨A ⋎ C, Finset.mem_insert_self _ _, .inr hxC⟩
+  · exact ⟨C, Finset.mem_insert_of_mem hC, hxC⟩
+
+@[grind →]
+lemma forcesSequent_impL (h₁ : x ⊩ (Γ ⟹ insert A Δ)) (h₂ : x ⊩ (insert B Γ ⟹ Δ)) :
+    x ⊩ (insert (A 🡒 B) Γ ⟹ Δ) := by
+  intro hx
+  obtain ⟨hAB, hΓ⟩ := (Finset.forall_mem_insert _ _ _).mp hx
+  obtain ⟨C, hC, hxC⟩ := h₁ hΓ
+  rcases Finset.mem_insert.mp hC with rfl | hC
+  · exact h₂ <| (Finset.forall_mem_insert _ _ _).mpr ⟨hAB x (M.iRel_refl x) hxC, hΓ⟩
+  · exact ⟨C, hC, hxC⟩
+
+@[grind →]
+lemma forcesSequent_cut {Γ₁ Γ₂ Δ₁ Δ₂ : FormulaFinset α}
+    (h₁ : x ⊩ (Γ₁ ⟹ insert A Δ₁)) (h₂ : x ⊩ (insert A Γ₂ ⟹ Δ₂)) :
+    x ⊩ (Γ₁ ∪ Γ₂ ⟹ Δ₁ ∪ Δ₂) := by
+  intro hx
+  obtain ⟨D, hD, hxD⟩ := h₁ fun C hC ↦ hx C (Finset.mem_union_left _ hC)
+  rcases Finset.mem_insert.mp hD with rfl | hD
+  · obtain ⟨E, hE, hxE⟩ := h₂ <| (Finset.forall_mem_insert _ _ _).mpr
+      ⟨hxD, fun C hC ↦ hx C (Finset.mem_union_right _ hC)⟩
+    exact ⟨E, Finset.mem_union_right _ hE, hxE⟩
+  · exact ⟨D, Finset.mem_union_left _ hD, hxD⟩
+
+end Model.World
+
+namespace Model
+
+lemma validateSequent_singleton_iff :
+    M ⊧ (Γ ⟹ {A}) ↔ ∀ x : M.World, (∀ C ∈ Γ, x ⊩ C) → x ⊩ A := by
+  simp [ValidateSequent, ForcesSequent]
+
+/-! #### Soundness of the propositional rules -/
+
+@[grind .]
+lemma validateSequent_axm : M ⊧ ({A} ⟹ {A}) := fun _ ↦ forcesSequent_axm
+
+@[grind .]
+lemma validateSequent_botL : M ⊧ ({⊥} ⟹ ∅) := fun _ ↦ forcesSequent_botL
+
+@[grind →]
+lemma validateSequent_wkL (h : M ⊧ (Γ ⟹ Δ)) (hΓ : Γ ⊆ Γ') : M ⊧ (Γ' ⟹ Δ) :=
+  fun x ↦ forcesSequent_wkL (h x) hΓ
+
+@[grind →]
+lemma validateSequent_wkR (h : M ⊧ (Γ ⟹ Δ)) (hΔ : Δ ⊆ Δ') : M ⊧ (Γ ⟹ Δ') :=
+  fun x ↦ forcesSequent_wkR (h x) hΔ
+
+variable [DecidableEq α]
+
+@[grind →]
+lemma validateSequent_andL (h : M ⊧ (insert A (insert B Γ) ⟹ Δ)) :
+    M ⊧ (insert (A ⋏ B) Γ ⟹ Δ) := fun x ↦ forcesSequent_andL (h x)
+
+@[grind →]
+lemma validateSequent_andR (h₁ : M ⊧ (Γ ⟹ insert A Δ)) (h₂ : M ⊧ (Γ ⟹ insert B Δ)) :
+    M ⊧ (Γ ⟹ insert (A ⋏ B) Δ) := fun x ↦ forcesSequent_andR (h₁ x) (h₂ x)
+
+@[grind →]
+lemma validateSequent_orL (h₁ : M ⊧ (insert A Γ ⟹ Δ)) (h₂ : M ⊧ (insert B Γ ⟹ Δ)) :
+    M ⊧ (insert (A ⋎ B) Γ ⟹ Δ) := fun x ↦ forcesSequent_orL (h₁ x) (h₂ x)
+
+@[grind →]
+lemma validateSequent_orR (h : M ⊧ (Γ ⟹ insert A (insert B Δ))) :
+    M ⊧ (Γ ⟹ insert (A ⋎ B) Δ) := fun x ↦ forcesSequent_orR (h x)
+
+@[grind →]
+lemma validateSequent_impL (h₁ : M ⊧ (Γ ⟹ insert A Δ)) (h₂ : M ⊧ (insert B Γ ⟹ Δ)) :
+    M ⊧ (insert (A 🡒 B) Γ ⟹ Δ) := fun x ↦ forcesSequent_impL (h₁ x) (h₂ x)
+
+/-- Unlike the other rules, this one is not sound world by world. -/
+@[grind →]
+lemma validateSequent_impR (h : M ⊧ (insert A Γ ⟹ {B})) : M ⊧ (Γ ⟹ {A 🡒 B}) := by
+  refine validateSequent_singleton_iff.mpr fun x hx y Rxy hA ↦ ?_
+  exact validateSequent_singleton_iff.mp h y <|
+    (Finset.forall_mem_insert _ _ _).mpr ⟨hA, fun C hC ↦ (hx C hC).mono Rxy⟩
+
+end Model
+
+end Kripke
+
+end FFL.IntuitionisticProvabilityLogic
+
+end

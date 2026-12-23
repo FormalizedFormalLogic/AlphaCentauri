@@ -72,6 +72,13 @@ theorem Forces.eval_of_toIntuitionistic {φ : Semiformula L ξ n}
     apply ih
     rwa [hcons]
 
+/-- No world forces the intuitionistic readings of both `φ` and `∼φ`. -/
+lemma Forces.not_toIntuitionistic_neg {φ : Semiformula L ξ n}
+    (h : w ⊩[fun i ↦ bv i|fun x ↦ fv x] φⁱ) : w ⊮[fun i ↦ bv i|fun x ↦ fv x] (∼φ)ⁱ := fun h' ↦ by
+  have h₁ := h'.eval_of_toIntuitionistic
+  rw [LogicalConnective.HomClass.map_neg] at h₁
+  exact h₁ h.eval_of_toIntuitionistic
+
 /-- If the intuitionistic reading of `σ` holds in a Kripke model, then `σ` is true in the classical
 structure on the domain of every world. -/
 lemma domainStructure_models_of_models_toIntuitionistic {σ : Sentence L} (h : K ⊧ σⁱ) (w : K) :

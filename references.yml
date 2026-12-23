@@ -69,6 +69,20 @@ Kha22:
     title: Advances in Mathematics
     volume: 397
 
+Mar93:
+  type: article
+  title: On the structure of Kripke models of Heyting arithmetic
+  author: Marković, Zoran
+  date: 1993
+  page-range: 531-538
+  serial-number:
+    doi: 10.1002/malq.19930390154
+  parent:
+    type: periodical
+    title: Mathematical Logic Quarterly
+    volume: 39
+    issue: 1
+
 Moj22:
   type: article
   title: On provability logic of HA

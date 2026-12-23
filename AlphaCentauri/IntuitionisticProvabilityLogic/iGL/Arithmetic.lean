@@ -6,6 +6,10 @@ public import Foundation.Meta.IntProver
 
 /-!
 # Arithmetical soundness of `𝐢𝐆𝐋`
+
+Every theorem of `𝐢𝐆𝐋` is provable under every arithmetical interpretation, so `𝐢𝐆𝐋` is contained
+in the provability logic of every theory whose provability predicate satisfies the derivability
+conditions.
 -/
 
 @[expose] public section
@@ -40,6 +44,17 @@ theorem arithmetical_soundness (h : 𝐢𝐆𝐋 ⊢ A) : T₀ ⊢ A.interpret f
   | _ => simp only [Formula.interpret]; int_prover
 
 end
+
+/-- `𝐢𝐆𝐋` is contained in the provability logic of `T` for `𝔅` relative to every extension `U` of
+`T₀`.
+
+- [Vis82]
+- [Smo85]
+-/
+theorem subset_provabilityLogicRelativeTo {α : Type*} {_ : Language.ReferenceableByᵢ ℒₒᵣ ℒₒᵣ}
+    {T₀ T U : ArithmeticTheoryᵢ} [Diagonalizationᵢ T₀] [T₀ ⪯ T] [T₀ ⪯ U]
+    {𝔅 : Provabilityᵢ T₀ T} [𝔅.HBL] : (𝐢𝐆𝐋 : Logic α) ⊆ T.provabilityLogicRelativeTo 𝔅 U :=
+  fun _ h _ ↦ WeakerThan.pbl (arithmetical_soundness h)
 
 end Logic.iGL
 

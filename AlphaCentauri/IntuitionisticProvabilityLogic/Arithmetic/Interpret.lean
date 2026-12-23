@@ -1,13 +1,15 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Intuitionistic.Basic
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Formula
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
 
 /-!
 # Arithmetical interpretations of intuitionistic modal formulas
 
 A realization assigns a sentence to each propositional variable, and the interpretation of a
-formula sends `□` to an abstract provability predicate.
+formula sends `□` to an abstract provability predicate. The provability logic of a theory consists
+of the formulas all of whose interpretations it proves.
 -/
 
 @[expose] public section
@@ -47,5 +49,18 @@ lemma interpret_subst {β : Type*} {s : Substitution β α} {A : Formula β} :
   induction A <;> simp_all
 
 end Formula
+
+/-- The provability logic of `T` for `𝔅` relative to `U`: the formulas whose interpretation under
+every realization is provable in `U`. -/
+def _root_.FFL.FirstOrder.ArithmeticTheoryᵢ.provabilityLogicRelativeTo
+    {_ : Language.ReferenceableByᵢ ℒₒᵣ ℒₒᵣ} (T : ArithmeticTheoryᵢ) {T₀ : ArithmeticTheoryᵢ}
+    (𝔅 : Provabilityᵢ T₀ T) (U : ArithmeticTheoryᵢ) : Logic α :=
+  {A | ∀ f : Realization α ℒₒᵣ, U ⊢ A.interpret f 𝔅}
+
+/-- The provability logic of `T` for `𝔅`. -/
+abbrev _root_.FFL.FirstOrder.ArithmeticTheoryᵢ.provabilityLogic
+    {_ : Language.ReferenceableByᵢ ℒₒᵣ ℒₒᵣ} (T : ArithmeticTheoryᵢ) {T₀ : ArithmeticTheoryᵢ}
+    (𝔅 : Provabilityᵢ T₀ T) : Logic α :=
+  T.provabilityLogicRelativeTo 𝔅 T
 
 end FFL.IntuitionisticProvabilityLogic

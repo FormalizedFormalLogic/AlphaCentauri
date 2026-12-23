@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Basic
-public import AlphaCentauri.FirstOrder.LJ.Induction.Basic
+public import AlphaCentauri.FirstOrder.LJ.Induction.Rewrite
 
 @[expose] public section
 /-!
@@ -17,5 +17,7 @@ def HeytingArithmetic : LJI := 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]
 
 @[inherit_doc]
 notation "𝗛𝗔" => HeytingArithmetic
+
+instance : RewriteClosedᵢ 𝗛𝗔.inductionClass := ⟨fun _ _ _ ↦ trivial⟩
 
 end FFL.FirstOrder.Arithmetic

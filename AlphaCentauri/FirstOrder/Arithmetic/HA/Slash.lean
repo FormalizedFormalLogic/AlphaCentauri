@@ -20,8 +20,6 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Semiformulaᵢ Rewriting
 
-instance : RewriteClosedᵢ 𝗛𝗔.inductionClass := ⟨fun _ _ _ ↦ trivial⟩
-
 namespace LJI
 
 variable {𝓢 : LJI} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {b : Fin n → ℕ} {f : ξ → ℕ}

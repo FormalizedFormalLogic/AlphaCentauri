@@ -4,6 +4,19 @@
 # The keys are the citation keys used in docstrings, e.g. `- [TvD88, Theorem 3.4]`;
 # see docs/conventions.md. Entries are sorted by key. The first entry replaces the `{}` below.
 
+Tro73:
+  type: book
+  title: Metamathematical Investigation of Intuitionistic Arithmetic and Analysis
+  editor: Troelstra, Anne Sjerp
+  date: 1973
+  publisher: Springer
+  serial-number:
+    doi: 10.1007/BFb0066739
+  parent:
+    type: book
+    title: Lecture Notes in Mathematics
+    volume: 344
+
 TvD88:
   type: book
   title: "Constructivism in Mathematics: An Introduction, Volume I"

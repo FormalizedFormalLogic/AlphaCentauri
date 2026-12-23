@@ -2093,7 +2093,7 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
     ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d', rfl, hpq, hd'⟩ |
     ⟨s, p, d', rfl, hp, hd'⟩ |
     ⟨s, p, t, d', rfl, hp, ht, hd'⟩ | ⟨s, d', rfl, hs', hd'⟩ | ⟨s, d', rfl, hs', hd'⟩ |
-    ⟨s, p, rfl, -, hT⟩
+    ⟨s, p, w, rfl, -, -, hw⟩
   · exact absurd (isAxiom_embeddingEndSequent_axL h hp hnp) hA
   · apply absurd _ hA
     have := embeddedFormula_mem_embeddingEndSequent (e := e) (X := X) (M := M)
@@ -2174,6 +2174,6 @@ theorem IsEmbeddingCondition.isProper_premise_and_isLocallyCorrectAt
       simpa [embeddingPremise, lastInference, shiftPremise, premiseLevel] using
         hinf (by simp) (h.of_shiftRule hd')
     exact isLocallyCorrectAt_embedding_shiftRule h hs' hd' n
-  · exact absurd hT (not_mem_empty_Δ₁Class p)
+  · exact absurd hw Theory.not_isAxiomWitness_empty
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.PreProof

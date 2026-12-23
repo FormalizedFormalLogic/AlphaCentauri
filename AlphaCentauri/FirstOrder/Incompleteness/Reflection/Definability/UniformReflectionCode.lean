@@ -6,9 +6,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.F
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Syntax
 /-!
-# `𝚫ᴬ₁` presentation of the uniform reflection schema
+# `𝚺ᴬ₁` presentation of the uniform reflection schema
 
-The uniform reflection schema has a `𝚫ᴬ₁` presentation.
+The uniform reflection schema has a `𝚺ᴬ₁` presentation.
 -/
 
 @[expose] public section
@@ -47,7 +47,7 @@ lemma subst_quote_bShift {k : ℕ} (φ : ArithmeticSemisentence k) :
   rw [e]
   simp [bvarVec_eq_matrixToVec, Matrix.vecHead, Matrix.vecTail, Function.comp_def]
 
-variable (T : ArithmeticTheory) [T.Δ₁]
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1]
 
 /-- The code of `T.uniformReflectionSchema φ` as a function of the arity `k` and the code `q` of
 `φ`. -/
@@ -92,25 +92,17 @@ def UniformReflectionR (S : V → Prop) (p : V) : Prop :=
   ∃ k ≤ p, ∃ b ≤ p, ∃ q, q = subst ℒₒᵣ (numeral 0 ∷ bvarVec 0 k) b ∧
     (ℒₒᵣ).IsSemisentence k q ∧ S q ∧ p = uniformReflectionCode T k q
 
-noncomputable def chUniformReflection (cond : 𝚫ᴬ₁.Semisentence 1) : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “p.
+noncomputable def chUniformReflection (cond : 𝚺ᴬ₁.Semisentence 1) : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
+  “p.
     ∃ k < p + 1, ∃ b < p + 1, ∃ w, !bvarVecDef w 0 k ∧ ∃ z, !numeralGraph z 0 ∧
       ∃ v, !adjoinDef v z w ∧ ∃ q, !(substsGraph ℒₒᵣ) q v b ∧
-        !(isSemisentence ℒₒᵣ).sigma k q ∧ !cond.sigma q ∧
-          !(uniformReflectionCodeGraph T) p k q”)
-  (.mkPi “p.
-    ∃ k < p + 1, ∃ b < p + 1, ∀ w, !bvarVecDef w 0 k → ∀ z, !numeralGraph z 0 →
-      ∀ v, !adjoinDef v z w → ∀ q, !(substsGraph ℒₒᵣ) q v b →
-        !(isSemisentence ℒₒᵣ).pi k q ∧ !cond.pi q ∧
-          ∀ y, !(uniformReflectionCodeGraph T) y k q → p = y”)
+        !(isSemisentence ℒₒᵣ).sigma k q ∧ !cond q ∧ !(uniformReflectionCodeGraph T) p k q”
 
-instance UniformReflectionR.defined {S : V → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}
-    [hcond : 𝚫ᴬ₁-Predicate[V] S via cond] :
-    𝚫ᴬ₁-Predicate[V] (UniformReflectionR T S : V → Prop) via chUniformReflection T cond := .mk <| by
-  constructor
-  · intro v; simp [chUniformReflection, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm]
-  · intro v
-    simp [chUniformReflection, Bounding.HierarchySymbol.Semiformula.val_sigma, UniformReflectionR,
+instance UniformReflectionR.defined {S : V → Prop} {cond : 𝚺ᴬ₁.Semisentence 1}
+    [hcond : 𝚺ᴬ₁-Predicate[V] S via cond] :
+    𝚺ᴬ₁-Predicate[V] (UniformReflectionR T S : V → Prop) via chUniformReflection T cond :=
+  .mk fun v ↦ by
+    simp [chUniformReflection, UniformReflectionR, Bounding.HierarchySymbol.Semiformula.val_sigma,
       lt_succ_iff_le]
 
 lemma uniformReflectionR_quote_iff {S : ℕ → Prop} {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop}
@@ -145,24 +137,19 @@ lemma uniformReflectionR_quote_iff {S : ℕ → Prop} {Γ : ∀ {k : ℕ}, Arith
         · simpa using (subst_quote_bShift (V := ℕ) φ).symm
         · exact ⟨by simpa using Language.IsSemisentence.quote (V := ℕ) φ, (hS k φ).mpr hφ, rfl⟩
 
-noncomputable abbrev _root_.FFL.FirstOrder.Theory.uniformReflectionOn.delta1_of
-    {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}
-    {S : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V → Prop}
-    (hS : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], 𝚫ᴬ₁-Predicate[V] S V via cond)
-    (hC : ∀ k (φ : ArithmeticSemisentence k), S ℕ ⌜φ⌝ ↔ Γ φ) :
-    Theory.Δ₁ (𝗥𝗙𝗡[Γ] T) where
-  ch := chUniformReflection T cond
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.uniformReflectionOn.sigma1_presentation_of
+    {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop} {cond : 𝚺ᴬ₁.Semisentence 1} {S : ℕ → Prop}
+    (hS : 𝚺ᴬ₁-Predicate S via cond) (hC : ∀ k (φ : ArithmeticSemisentence k), S ⌜φ⌝ ↔ Γ φ) :
+    Theory.Presentation (𝗥𝗙𝗡[Γ] T) 𝚺 1 where
+  prenex := (chUniformReflection T cond).sigma_prop.prenex
   mem_iff ψ := by
-    have := hS ℕ
-    simpa using uniformReflectionR_quote_iff T hC ψ
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      fun V _ _ ↦ (UniformReflectionR.defined T (hcond := hS V)).proper
+    have := hS
+    simpa [models_iff, Bounding.Hierarchy.models_prenex, ← Sentence.quote_def,
+      -Bounding.Prenex.val_sigmaInv] using uniformReflectionR_quote_iff T hC ψ
 
-noncomputable instance _root_.FFL.FirstOrder.Theory.uniformReflectionOn.delta1_prenexHierarchy
-    (Γ : Polarity) (n : ℕ) : Theory.Δ₁ (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n] T) :=
-  Theory.uniformReflectionOn.delta1_of T (fun _ _ _ ↦ IsPrenexHierarchy.defined Γ n)
+noncomputable instance (Γ : Polarity) (n : ℕ) :
+    Theory.Presentation (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n] T) 𝚺 1 :=
+  Theory.uniformReflectionOn.sigma1_presentation_of T (IsPrenexHierarchy.defined_sigma Γ n)
     fun _ ↦ isPrenexHierarchy_quote_iff
-
 
 end FFL.FirstOrder.Arithmetic

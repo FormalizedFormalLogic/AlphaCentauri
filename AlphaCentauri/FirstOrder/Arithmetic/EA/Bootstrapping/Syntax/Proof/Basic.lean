@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Theory
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.FreeVariables
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 
 /-!
@@ -188,8 +188,8 @@ noncomputable def shiftRule (s d : V) : V := ⟪s, 7, d⟫ + 1
 /-- The code of the derivation of `s` by the cut on `p` from `d₁` and `d₂`. -/
 noncomputable def cutRule (s p d₁ d₂ : V) : V := ⟪s, 8, p, d₁, d₂⟫ + 1
 
-/-- The code of the derivation of `s` by the nonlogical axiom `p`. -/
-noncomputable def axm (s p : V) : V := ⟪s, 9, p⟫ + 1
+/-- The code of the derivation of `s` by the nonlogical axiom `p` with the witness `w`. -/
+noncomputable def axm (s p w : V) : V := ⟪s, 9, p, w⟫ + 1
 
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping (axLGraph verumIntroGraph andIntroGraph
   orIntroGraph allIntroGraph exsIntroGraph wkRuleGraph shiftRuleGraph cutRuleGraph axmGraph)
@@ -221,7 +221,7 @@ instance shiftRule.defined : 𝚺ᴬ₀-Function₂ (shiftRule : V → V → V) 
 instance cutRule.defined : 𝚺ᴬ₀-Function₄ (cutRule : V → V → V → V → V) via cutRuleGraph :=
   .mk fun v ↦ by simp_all [cutRuleGraph, numeral_eq_natCast, cutRule]
 
-instance axm.defined : 𝚺ᴬ₀-Function₂ (axm : V → V → V) via axmGraph :=
+instance axm.defined : 𝚺ᴬ₀-Function₃ (axm : V → V → V → V) via axmGraph :=
   .mk fun v ↦ by simp_all [axmGraph, numeral_eq_natCast, axm]
 
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
@@ -229,7 +229,7 @@ instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
   .of_zero orIntro.defined.to_definable
 
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
-    ℌ-Function₂ (axm : V → V → V) :=
+    ℌ-Function₃ (axm : V → V → V → V) :=
   .of_zero axm.defined.to_definable
 
 @[simp]
@@ -323,10 +323,13 @@ lemma d₂_lt_cutRule (s p d₁ d₂ : V) : d₂ < cutRule s p d₁ d₂ := by
   grind [cutRule, lt_succ_iff_le, le_pair_left, le_pair_right]
 
 @[simp]
-lemma seq_lt_axm (s p : V) : s < axm s p := by
+lemma seq_lt_axm (s p w : V) : s < axm s p w := by
   grind [axm, lt_succ_iff_le, le_pair_left, le_pair_right]
 @[simp]
-lemma p_lt_axm (s p : V) : p < axm s p := by
+lemma p_lt_axm (s p w : V) : p < axm s p w := by
+  grind [axm, lt_succ_iff_le, le_pair_left, le_pair_right]
+@[simp]
+lemma w_lt_axm (s p w : V) : w < axm s p w := by
   grind [axm, lt_succ_iff_le, le_pair_left, le_pair_right]
 
 @[simp]
@@ -353,11 +356,11 @@ lemma fstIdx_shiftRule (s d : V) : fstIdx (shiftRule s d) = s := by simp [fstIdx
 lemma fstIdx_cutRule (s p d₁ d₂ : V) : fstIdx (cutRule s p d₁ d₂) = s := by
   simp [fstIdx, cutRule]
 @[simp]
-lemma fstIdx_axm (s p : V) : fstIdx (axm s p) = s := by simp [fstIdx, axm]
+lemma fstIdx_axm (s p w : V) : fstIdx (axm s p w) = s := by simp [fstIdx, axm]
 
 end code
 
-variable {T U : Theory L} [T.Δ₁] [U.Δ₁]
+variable {T U : Theory L} [T.Presentation 𝚺 1] [U.Presentation 𝚺 1]
 
 namespace Derivation
 
@@ -379,7 +382,7 @@ def Phi (C : Set V) (d : V) : Prop :=
     (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ d' ∈ C) ∨
     (∃ s p d₁ d₂, d = cutRule s p d₁ d₂ ∧
       (fstIdx d₁ = insert p s ∧ d₁ ∈ C) ∧ (fstIdx d₂ = insert (neg L p) s ∧ d₂ ∈ C)) ∨
-    (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) )
+    (∃ s p w, d = axm s p w ∧ p ∈ s ∧ IsSentence L p ∧ T.IsAxiomWitness w p) )
 
 variable (T) in
 private lemma phi_iff (C d : V) :
@@ -404,15 +407,15 @@ private lemma phi_iff (C d : V) :
       (∃ s < d, ∃ p < d, ∃ d₁ < d, ∃ d₂ < d,
         d = cutRule s p d₁ d₂ ∧
           (fstIdx d₁ = insert p s ∧ d₁ ∈ C) ∧ (fstIdx d₂ = insert (neg L p) s ∧ d₂ ∈ C)) ∨
-      (∃ s < d, ∃ p < d,
-        d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
+      (∃ s < d, ∃ p < d, ∃ w < d,
+        d = axm s p w ∧ p ∈ s ∧ IsSentence L p ∧ T.IsAxiomWitness w p) ) := by
   constructor
   · rintro ⟨hs, H⟩
     apply And.intro hs
     rcases H with (⟨s, p, rfl, h⟩ | ⟨s, rfl, h⟩ | ⟨s, p, q, dp, dq, rfl, h⟩ |
       ⟨s, p, q, dpq, rfl, h⟩ |
       ⟨s, p, dp, rfl, h⟩ | ⟨s, p, t, dp, rfl, h⟩ | ⟨s, d', rfl, h⟩ | ⟨s, d', rfl, h⟩ |
-      ⟨s, p, d₁, d₂, rfl, h⟩ | ⟨s, p, rfl, h⟩)
+      ⟨s, p, d₁, d₂, rfl, h⟩ | ⟨s, p, w, rfl, h⟩)
     · disj 1; exact ⟨s, by simp, p, by simp, rfl, h⟩
     · disj 2; exact ⟨s, by simp, rfl, h⟩
     · disj 3; exact ⟨s, by simp, p, by simp, q, by simp, dp, by simp, dq, by simp, rfl, h⟩
@@ -422,14 +425,14 @@ private lemma phi_iff (C d : V) :
     · disj 7; exact ⟨s, by simp, d', by simp, rfl, h⟩
     · disj 8; exact ⟨s, by simp, d', by simp, rfl, h⟩
     · disj 9; exact ⟨s, by simp, p, by simp, d₁, by simp, d₂, by simp, rfl, h⟩
-    · disj 10; exact ⟨s, by simp, p, by simp, rfl, h⟩
+    · disj 10; exact ⟨s, by simp, p, by simp, w, by simp, rfl, h⟩
   · rintro ⟨hs, H⟩
     apply And.intro hs
     rcases H with (⟨s, _, p, _, rfl, h⟩ | ⟨s, _, rfl, h⟩ |
       ⟨s, _, p, _, q, _, dp, _, dq, _, rfl, h⟩ |
       ⟨s, _, p, _, q, _, dpq, _, rfl, h⟩ |
       ⟨s, _, p, _, dp, _, rfl, h⟩ | ⟨s, _, p, _, t, _, dp, _, rfl, h⟩ | ⟨s, _, d', _, rfl, h⟩ |
-      ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, p, _, d₁, _, d₂, _, rfl, h⟩ | ⟨s, _, p, _, h⟩)
+      ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, p, _, d₁, _, d₂, _, rfl, h⟩ | ⟨s, _, p, _, w, _, h⟩)
     · disj 1; use s, p
     · disj 2; use s
     · disj 3; use s, p, q, dp, dq; exact ⟨rfl, h⟩
@@ -439,10 +442,10 @@ private lemma phi_iff (C d : V) :
     · disj 7; use s, d'; exact ⟨rfl, h⟩
     · disj 8; use s, d'; exact ⟨rfl, h⟩
     · disj 9; use s, p, d₁, d₂; exact ⟨rfl, h⟩
-    · disj 10; use s, p
+    · disj 10; use s, p, w
 
 open LocallyDelta0 LocallyDelta0Function in
-lemma phi_locallyDelta0 [LocallyDelta0Axioms T V] :
+lemma phi_locallyDelta0 :
     LocallyDelta0 fun w : Fin 2 → V ↦ Phi T {x | x ∈ w 1} (w 0) := by
   have hv₀ := var (V := V) (0 : Fin 2)
   have hfs : LocallyDelta0 fun w : Fin 2 → V ↦ IsFormulaSet L (fstIdx (w 0)) :=
@@ -531,16 +534,16 @@ lemma phi_locallyDelta0 [LocallyDelta0Axioms T V] :
       (eq (fstIdx_locallyDelta0.comp₁ (var 0)) <|
         insert.comp₂ ((neg_locallyDelta0 (L := L)).comp₁ (var 2)) (var 3)).and <|
       mem (var 0) (var 5)
-  have h₁₀ : LocallyDelta0 fun w : Fin 2 → V ↦
-      ∃ s < w 0, ∃ p < w 0, w 0 = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class :=
-    bexs_lt_function hv₀ <| bexs_lt_function (var 1) <|
-      (eq (var 2) (pairing.comp₂ (var 1) (pairing.comp₂ (const 9) (var 0))).add_one).and <|
-      (mem (var 0) (var 1)).and <|
-      (LocallyDelta0Axioms.locallyDelta0 (T := T) (V := V)).pred_comp (var 0)
+  have h₁₀ : LocallyDelta0 fun w : Fin 2 → V ↦ ∃ s < w 0, ∃ p < w 0, ∃ x < w 0,
+      w 0 = axm s p x ∧ p ∈ s ∧ IsSentence L p ∧ T.IsAxiomWitness x p :=
+    bexs_lt_function hv₀ <| bexs_lt_function (var 1) <| bexs_lt_function (var 2) <|
+      (eq (var 3) (pairing.comp₂ (var 2) <| pairing.comp₂ (const 9) <|
+        pairing.comp₂ (var 1) (var 0)).add_one).and <|
+      (mem (var 1) (var 2)).and <|
+      (isSentence_locallyDelta0.pred_comp (var 1)).and <|
+      LocallyDelta0.rel_comp₂ (.of_definable (Theory.IsAxiomWitness.definable _)) (var 0) (var 1)
   exact (hfs.and <| h₁.or <| h₂.or <| h₃.or <| h₄.or <| h₅.or <| h₆.or <| h₇.or <| h₈.or <|
     h₉.or h₁₀).of_iff fun w ↦ phi_iff T (w 1) (w 0)
-
-variable [LocallyDelta0Axioms T V]
 
 variable (T) in
 open _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Derivation (blueprint) in
@@ -550,10 +553,9 @@ def construction : Fixpoint.Construction V (blueprint T) where
   defined := .mk <| by
     constructor
     · intro v
-      simp [blueprint, (LocallyDelta0Axioms.properOn (T := T) (V := V)).iff',
-        Bounding.HierarchySymbol.Semiformula.val_sigma]
+      simp [blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma]
     · intro v
-      simp [phi_iff, blueprint, Theory.Δ₁Class, Bounding.HierarchySymbol.Semiformula.val_sigma]
+      simp [phi_iff, blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma]
   monotone := by
     rintro C C' hC _ d ⟨hs, H⟩
     apply And.intro hs
@@ -561,7 +563,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ |
       ⟨s, p, dp, rfl, hp, h, hdC⟩ | ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ |
       ⟨s, d', rfl, ss, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, d₁, d₂, rfl, ⟨h₁, hd₁C⟩, ⟨h₂, hd₂C⟩⟩ |
-      ⟨s, p, h⟩)
+      ⟨s, p, w, h⟩)
     · disj 1; exact h
     · disj 2; exact h
     · disj 3; exact ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hC hpC⟩, ⟨hq, hC hqC⟩⟩
@@ -571,7 +573,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
     · disj 7; exact ⟨s, d', rfl, ss, hC hdC⟩
     · disj 8; exact ⟨s, d', rfl, ss, hC hdC⟩
     · disj 9; exact ⟨s, p, d₁, d₂, rfl, ⟨h₁, hC hd₁C⟩, ⟨h₂, hC hd₂C⟩⟩
-    · disj 10; exact ⟨s, p, h⟩
+    · disj 10; exact ⟨s, p, w, h⟩
   Φ_locallyDelta0 := phi_locallyDelta0
 
 instance : (construction T).StrongFinite V where
@@ -582,7 +584,7 @@ instance : (construction T).StrongFinite V where
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ |
       ⟨s, p, dp, rfl, hp, h, hdC⟩ | ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ |
       ⟨s, d', rfl, ss, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, d₁, d₂, rfl, ⟨h₁, hd₁C⟩, ⟨h₂, hd₂C⟩⟩ |
-      ⟨s, p, h⟩)
+      ⟨s, p, w, h⟩)
     · disj 1; exact h
     · disj 2; exact h
     · disj 3; exact ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC, by simp⟩, ⟨hq, hqC, by simp⟩⟩
@@ -592,11 +594,9 @@ instance : (construction T).StrongFinite V where
     · disj 7; exact ⟨s, d', rfl, ss, hdC, by simp⟩
     · disj 8; exact ⟨s, d', rfl, ss, hdC, by simp⟩
     · disj 9; exact ⟨s, p, d₁, d₂, rfl, ⟨h₁, hd₁C, by simp⟩, ⟨h₂, hd₂C, by simp⟩⟩
-    · disj 10; exact ⟨s, p, h⟩
+    · disj 10; exact ⟨s, p, w, h⟩
 
 end Derivation
-
-variable [LocallyDelta0Axioms T V]
 
 variable (T) in
 /-- The predicate that `d` is the code of a derivation from the axioms of `T`. -/
@@ -689,7 +689,7 @@ lemma case_iff :
       (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ Derivation T d') ∨
       (∃ s p d₁ d₂, d = cutRule s p d₁ d₂ ∧
         DerivationOf T d₁ (insert p s) ∧ DerivationOf T d₂ (insert (neg L p) s)) ∨
-      (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) :=
+      (∃ s p w, d = axm s p w ∧ p ∈ s ∧ IsSentence L p ∧ T.IsAxiomWitness w p) ) :=
   (construction T).case
 
 alias ⟨case, mk⟩ := case_iff
@@ -751,9 +751,10 @@ lemma cutRule {d₁ d₂ : V} (hd₁ : DerivationOf T d₁ (insert p s))
     ⟨by rw [fstIdx_cutRule]; intro q hq; exact hd₁.isFormulaSet q (by simp [hq]),
       by disj 9; use s, p, d₁, d₂⟩
 
-lemma axm (hs : IsFormulaSet L s) (hp : p ∈ s) (hT : p ∈ T.Δ₁Class) : Derivation T (axm s p) :=
+lemma axm {w : V} (hs : IsFormulaSet L s) (hp : p ∈ s) (hσ : IsSentence L p)
+    (hw : T.IsAxiomWitness w p) : Derivation T (axm s p w) :=
   Bootstrapping.Derivation.mk
-    ⟨by simpa using hs, by disj 10; use s, p⟩
+    ⟨by simpa using hs, by disj 10; use s, p, w⟩
 
 @[elab_as_elim]
 lemma induction {motive : (d : V) → Derivation T d → Prop}
@@ -783,8 +784,8 @@ lemma induction {motive : (d : V) → Derivation T d → Prop}
       (hd₂ : DerivationOf T d₂ (insert (neg L p) s)),
       motive d₁ hd₁.2 → motive d₂ hd₂.2 →
         motive (Bootstrapping.cutRule s p d₁ d₂) (.cutRule hd₁ hd₂))
-    (hRoot : ∀ s (hs : IsFormulaSet L s) p (hp : p ∈ s) (hT : p ∈ T.Δ₁Class),
-      motive (Bootstrapping.axm s p) (.axm hs hp hT))
+    (hRoot : ∀ s (hs : IsFormulaSet L s) p w (hp : p ∈ s) (hσ : IsSentence L p)
+      (hw : T.IsAxiomWitness w p), motive (Bootstrapping.axm s p w) (.axm hs hp hσ hw))
     {d : V} (hd : Derivation T d) : motive d hd :=
   (construction T).induction (v := ![]) definable (by
     intro C hC ih d hd _
@@ -793,7 +794,7 @@ lemma induction {motive : (d : V) → Derivation T d → Prop}
         ⟨s, p, q, dp, dq, rfl, hpq, h₁, h₂⟩ | ⟨s, p, q, d, rfl, hpq, h⟩ |
         ⟨s, p, d, rfl, hp, h, hd⟩ | ⟨s, p, t, d, rfl, hp, ht, h, hd⟩ |
         ⟨s, d, rfl, h, hd⟩ | ⟨s, d, rfl, h, hd⟩ |
-        ⟨s, p, d₁, d₂, rfl, ⟨h₁, hd₁⟩, ⟨h₂, hd₂⟩⟩ | ⟨s, p, rfl, hs, hT⟩)⟩
+        ⟨s, p, d₁, d₂, rfl, ⟨h₁, hd₁⟩, ⟨h₂, hd₂⟩⟩ | ⟨s, p, w, rfl, hs, hσ, hw⟩)⟩
     · exact hAxL s (by simpa using hds) p hps hnps
     · exact hVerumIntro s (by simpa using hds) hs
     · exact hAnd s (by simpa using hds) p q dp dq hpq ⟨h₁.1, hC dp h₁.2⟩ ⟨h₂.1, hC dq h₂.2⟩
@@ -805,11 +806,10 @@ lemma induction {motive : (d : V) → Derivation T d → Prop}
     · exact hShift s (by simpa using hds) d h (hC d hd) (ih d hd)
     · exact hCut s (by simpa using hds) p d₁ d₂ ⟨h₁, hC d₁ hd₁⟩ ⟨h₂, hC d₂ hd₂⟩
         (ih d₁ hd₁) (ih d₂ hd₂)
-    · exact hRoot s (by simpa using hds) p hs hT) hd
+    · exact hRoot s (by simpa using hds) p w hs hσ hw) hd
 
-variable [LocallyDelta0Axioms U V]
-
-lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hd : Derivation T d) : Derivation U d := by
+lemma of_ss (h : ∀ w p : V, T.IsAxiomWitness w p → U.IsAxiomWitness w p) (hd : Derivation T d) :
+    Derivation U d := by
   induction hd using Bootstrapping.Derivation.induction with
   | definable => exact derivation_locallyDelta0.imp derivation_locallyDelta0
   | hAxL s hs p hp hn => exact Derivation.axL hs hp hn
@@ -822,7 +822,7 @@ lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hd : Derivation T d) :
   | hWk s hs d h _ ih => exact Derivation.wkRule hs h ⟨rfl, ih⟩
   | hShift s hs d h _ ih => subst h; exact Derivation.shiftRule ⟨rfl, ih⟩
   | hCut s _ p d₁ d₂ h₁ h₂ ih₁ ih₂ => exact Derivation.cutRule ⟨h₁.1, ih₁⟩ ⟨h₂.1, ih₂⟩
-  | hRoot s hs p hps hpT => exact Derivation.axm hs hps (h hpT)
+  | hRoot s hs p w hps hσ hw => exact Derivation.axm hs hps hσ (h w p hw)
 
 end Derivation
 
@@ -876,12 +876,13 @@ lemma cut (p) (hd₁ : Derivable T (insert p s)) (hd₂ : Derivable T (insert (n
   rcases hd₁ with ⟨d₁, hd₁⟩; rcases hd₂ with ⟨d₂, hd₂⟩
   exact ⟨cutRule s p d₁ d₂, by simp, Derivation.cutRule hd₁ hd₂⟩
 
-lemma by_axm (hs : IsFormulaSet L s) (p) (hp : p ∈ s) (hT : p ∈ T.Δ₁Class) :
-    Derivable T s := ⟨Bootstrapping.axm s p, by simp, Derivation.axm hs hp hT⟩
+lemma by_axm (hs : IsFormulaSet L s) (p) (hp : p ∈ s) (hσ : IsSentence L p)
+    (hT : p ∈ T.axiomClass) : Derivable T s := by
+  obtain ⟨w, hw⟩ := Theory.mem_axiomClass_iff.mp hT
+  exact ⟨Bootstrapping.axm s p w, by simp, Derivation.axm hs hp hσ hw⟩
 
-variable [LocallyDelta0Axioms U V]
-
-lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) : Derivable T s → Derivable U s := by
+lemma of_ss (h : ∀ w p : V, T.IsAxiomWitness w p → U.IsAxiomWitness w p) :
+    Derivable T s → Derivable U s := by
   rintro ⟨d, hd⟩; exact ⟨d, hd.1, hd.2.of_ss h⟩
 
 lemma and (hp : Derivable T (insert p s)) (hq : Derivable T (insert q s)) :

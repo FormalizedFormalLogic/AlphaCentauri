@@ -34,7 +34,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open FFL.Entailment
 
-variable (T : ArithmeticTheory) [T.Δ₁]
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1]
 
 variable [𝗣𝗔 ⪯ T]
 

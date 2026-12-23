@@ -15,7 +15,7 @@ open Kripke Kripke.Model Kripke.Model.World
 
 universe u
 
-variable {α : Type u} {T : ArithmeticTheory} [T.Δ₁]
+variable {α : Type u} {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 namespace Logic.GLV
 

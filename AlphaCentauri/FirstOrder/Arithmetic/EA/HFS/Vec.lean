@@ -958,6 +958,77 @@ lemma listMaxss_le_iff : listMax v ≤ z ↔ ∀ i < len v, v.[i] ≤ z := by
   · intro h i hi; exact le_trans (nth_le_listMax hi) h
   · exact listMaxss_le
 
+/-! ## Union of the elements of a list -/
+
+lemma LocallyDelta0Function.union : LocallyDelta0Function₂ (· ∪ · : V → V → V) :=
+  LocallyDelta0Function.of_definableBoundedFunction ⟨inferInstance, by definability⟩
+
+namespace ListUnion
+
+noncomputable def construction : VecRec.Construction V Arithmetic.ListUnion.blueprint where
+  nil _ := ∅
+  adjoin _ x _ ih := x ∪ ih
+  nil_defined := .mk fun v ↦ by simp [Arithmetic.ListUnion.blueprint, emptyset_def]
+  adjoin_defined := .mk fun v ↦ by simp [Arithmetic.ListUnion.blueprint]
+  nil_locallyDelta0 := LocallyDelta0Function.const ∅
+  adjoin_locallyDelta0 :=
+    LocallyDelta0Function.union.comp₂ (LocallyDelta0Function.var 0) (LocallyDelta0Function.var 2)
+  bound _ xs := Exp.exp xs
+  nil_le_bound _ := by simp [emptyset_def]
+  adjoin_le_bound _ x xs ih h := by
+    apply le_of_lt
+    apply lt_exp_iff.mpr
+    intro i hi
+    rcases mem_cup_iff.mp hi with hi | hi
+    · exact (lt_of_mem hi).trans (lt_adjoin x xs)
+    · exact (exp_monotone_le.mp ((exp_le_of_mem hi).trans h)).trans_lt (lt_adjoin' x xs)
+  bound_monotone _ _ _ h := exp_monotone_le.mpr h
+  bound_locallyDelta0 := LocallyDelta0Function.exp.comp₁ (LocallyDelta0Function.var 0)
+
+end ListUnion
+
+/-- The union of the elements of the list `v`. -/
+noncomputable def listUnion (v : V) : V := ListUnion.construction.result ![] v
+
+@[simp]
+lemma listUnion_nil : listUnion (0 : V) = ∅ := by simp [listUnion, ListUnion.construction]
+
+@[simp]
+lemma listUnion_adjoin (x v : V) : listUnion (x ∷ v) = x ∪ listUnion v := by
+  simp [listUnion, ListUnion.construction]
+
+instance listUnion_defined : 𝚺ᴬ₁-Function₁ (listUnion : V → V) via listUnionDef :=
+  ListUnion.construction.result_defined
+
+lemma listUnion_locallyDelta0 : LocallyDelta0Function₁ (listUnion : V → V) := by
+  convert ListUnion.construction.result_locallyDelta0 (V := V) using 3
+  simp [listUnion, Matrix.empty_eq]
+
+lemma listUnion_lt_exp (h : ∀ i < len v, v.[i] < Exp.exp z) : listUnion v < Exp.exp z := by
+  have : ∀ u : V, (∀ i < len u, u.[i] < Exp.exp z) → listUnion u < Exp.exp z := by
+    intro u
+    induction u using adjoin_induction with
+    | definable =>
+      have hnth : LocallyDelta0 fun t : Fin 2 → V ↦ (t 1).[t 0] < Exp.exp z :=
+        LocallyDelta0.lt (nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)
+          (LocallyDelta0Function.var 0)) (LocallyDelta0Function.const (Exp.exp z))
+      exact ((LocallyDelta0.ball_lt_function
+        (len_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1))) hnth).imp
+          (LocallyDelta0.lt (listUnion_locallyDelta0.comp₁ (LocallyDelta0Function.var (0 : Fin 1)))
+            (LocallyDelta0Function.const (Exp.exp z)))).of_iff fun w ↦ by simp
+    | nil =>
+      intro _
+      simp [emptyset_def]
+    | adjoin x v ih =>
+      intro h
+      have hx : x < Exp.exp z := by simpa using h 0 (by simp)
+      have hv := ih fun i hi ↦ by simpa using h (i + 1) (by simp [hi])
+      rw [lt_exp_iff] at hx hv ⊢
+      intro i hi
+      rw [listUnion_adjoin, mem_cup_iff] at hi
+      exact hi.elim (hx i) (hv i)
+  exact this v h
+
 /-! ## The last `k` elements of a list -/
 
 namespace TakeLast

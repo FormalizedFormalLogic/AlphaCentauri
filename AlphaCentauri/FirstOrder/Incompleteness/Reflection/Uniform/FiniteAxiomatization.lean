@@ -16,7 +16,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {s k : ℕ}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {s k : ℕ}
 
 private lemma provable_substNumerals_prenexSatisfiedPrenex {V : Type} [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) Empty k) {v : Fin k → V}

@@ -17,7 +17,7 @@ open Arithmetic (numeral numeral_semiterm)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 lemma provable_iff_subst_qqToPrenex {Γ : Polarity} (s : ℕ) {k A B : V}
     (hA : (ℒₒᵣ).IsSemisentence (k + s) A) (hB : (ℒₒᵣ).IsSemisentence (k + s) B)
@@ -164,14 +164,19 @@ lemma tprovable_indFormula_imp_indFormula {K K' : Semiformula V ℒₒᵣ 1}
   cl_prover [h₀, h₄, h₅]
 
 /-- Every axiom of `𝗜𝚺 s` is provable in `𝗜𝚺 (s + 1)`. -/
-lemma provable_ISigma_succ_of_mem_Δ₁Class {s : ℕ} {p : V} (hp : p ∈ (𝗜𝚺s).Δ₁Class)
-    (hpf : IsFormula ℒₒᵣ p) : Provable (𝗜𝚺 (s + 1)) p := by
-  rcases InductionOnPrenexHierarchy.mem_Δ₁Class_iff.mp hp with h | h
+lemma provable_ISigma_succ_of_mem_axiomClass {s : ℕ} {p : V} (hp : p ∈ (𝗜𝚺s).axiomClass)
+    (hpf : (ℒₒᵣ).IsSentence p) : Provable (𝗜𝚺 (s + 1)) p := by
+  rcases InductionOnPrenexHierarchy.mem_axiomClass_iff.mp hp with h | h
   · apply Derivable.toProvable
-    apply Derivable.by_axm (by simp [hpf]) p (by simp)
-      (InductionOnPrenexHierarchy.mem_Δ₁Class_iff.mpr (Or.inl h))
-  obtain ⟨m, -, b, -, rfl, hU, hsh, hbv, K, -, hKs, hKS, hsub⟩ := h
-  have hbs : (ℒₒᵣ).IsSemisentence m b := .of_shift_eq (hbv ▸ hU.isSemiformula) hsh
+    apply Derivable.by_axm (by simp [hpf.isSemiformula]) p (by simp) hpf
+      (InductionOnPrenexHierarchy.mem_axiomClass_iff.mpr (Or.inl h))
+  obtain ⟨b, K, rfl, hU, hKs, hKS, hsub⟩ := h
+  obtain ⟨m, hbv⟩ : ∃ m, bv ℒₒᵣ b = m := ⟨_, rfl⟩
+  rw [hbv] at hpf hsub ⊢
+  have hbs : (ℒₒᵣ).IsSemisentence m b := by
+    apply isSemisentence_iff.mpr ⟨hbv ▸ hU.isSemiformula, ?_⟩
+    rw [← freeVariables_qqAlls hU m]
+    exact hpf.freeVariables_eq
   have hfv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
   have hsub₀ := hsub
   rw [show indBodyVal K = _ ^⋎ (_ ^⋎ ^∀ K) from rfl] at hsub
@@ -219,10 +224,10 @@ lemma provable_ISigma_succ_of_mem_Δ₁Class {s : ℕ} {p : V} (hp : p ∈ (𝗜
     have hax₀ : Provable (𝗜𝚺 (s + 1)) (qqAlls b' m₀) := by
       apply Derivable.toProvable
       apply Derivable.by_axm (by simp [hp'.isSemiformula]) (qqAlls b' m₀) (by simp)
-      exact InductionOnPrenexHierarchy.mem_Δ₁Class_iff.mpr (Or.inr ⟨m₀, index_le_qqAlls _ _, b',
-        le_qqAlls _ _, rfl, hb'₀.isSemiformula.isUFormula, hb'₀.shift_eq, rfl, K',
-        hsub' ▸ le_indBodyVal K', hK's, IsPrenexHierarchy.subst hfv.qVec hZ's.isSemiformula hZ'p,
-        hsub'⟩)
+      · exact hp'
+      exact InductionOnPrenexHierarchy.mem_axiomClass_iff.mpr (Or.inr ⟨b', K', rfl,
+        hb'₀.isSemiformula.isUFormula, hK's,
+        IsPrenexHierarchy.subst hfv.qVec hZ's.isSemiformula hZ'p, hsub'⟩)
     rw [← add_tsub_cancel_of_le hm₀, qqAlls_add]
     exact Provable.qqAlls_of_isSentence hp' hax₀ _
   let Kt : Semiformula V ℒₒᵣ 1 := ⟨K, by simpa using hKs⟩
@@ -261,7 +266,7 @@ theorem ISigma.provable_standardProvability_imp_succ (s : ℕ) (σ : ArithmeticS
     𝗜𝚺₁ ⊢ (𝗜𝚺 s).standardProvability σ 🡒 (𝗜𝚺 (s + 1)).standardProvability σ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     simpa [models_iff, standardProvability_def] using fun hp ↦
-      (Derivable.of_forall_provable (fun _ hp hpf ↦ provable_ISigma_succ_of_mem_Δ₁Class hp hpf)
+      (Derivable.of_forall_provable (fun _ hp hpf ↦ provable_ISigma_succ_of_mem_axiomClass hp hpf)
         hp.toDerivable).toProvable
 
 theorem ISigma.provable_standardProvability_imp_of_le {m n : ℕ} (h : m ≤ n)

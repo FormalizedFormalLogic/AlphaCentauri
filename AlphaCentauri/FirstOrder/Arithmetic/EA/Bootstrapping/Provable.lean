@@ -292,15 +292,15 @@ end quote
 
 section
 
-variable {T : Theory L} [T.Δ₁] [LocallyDelta0Axioms T V]
+variable {T : Theory L} [T.Presentation 𝚺 1]
 
 /-- A theorem of `T` is internally provable. -/
 lemma provable_natCast_quote_of_provable {σ : Sentence L} (h : T ⊢ σ) :
     Provable T (((⌜σ⌝ : ℕ) : ℕ) : V) := by
   have hℕ : Arithmetic.Bootstrapping.Provable T (⌜σ⌝ : ℕ) :=
     Arithmetic.Bootstrapping.internalize_provability (V := ℕ) h
-  have hℕ' : (Arithmetic.Bootstrapping.provable T).val.Evalb ![(⌜σ⌝ : ℕ)] := by
-    simpa using hℕ
+  have hℕ' : (Arithmetic.Bootstrapping.provable T).val.Evalb ![(⌜σ⌝ : ℕ)] :=
+    (Arithmetic.Bootstrapping.Provable.defined.df _).mpr hℕ
   have hV := bold_sigma_one_completeness (M := V)
     (Arithmetic.Bootstrapping.provable T).sigma_prop hℕ'
   have e : (ORingStructure.numeral ∘ ![(⌜σ⌝ : ℕ)] : Fin 1 → V) = ![((⌜σ⌝ : ℕ) : V)] := by
@@ -518,7 +518,7 @@ end
 
 open FFL.FirstOrder Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V] {m : ℕ}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] {m : ℕ}
 
 lemma substNumerals_cons (φ x : V) (v : Fin m → V) :
     substNumerals φ (x :> v) = subst ℒₒᵣ (numeral x ∷ matrixToVec fun i ↦ numeral (v i)) φ :=
@@ -689,7 +689,7 @@ lemma provable_succ_of_derivationOf_all {A : V → V} (hA : LocallyDelta0Functio
   use d'
   exact hd'
 
-omit [T.Δ₁] in
+omit [T.Presentation 𝚺 1] in
 private lemma provable_one_of_provable_zero_of_provable_succ [𝗣𝗔⁻ ⪯ T]
     (φ : ArithmeticSemisentence (m + 1)) (h₀ : T ⊢ ∀¹* (Rew.subst (‘0’ :> fun i ↦ #i) ▹ φ))
     (hs : T ⊢ ∀¹* (φ 🡒 Rew.subst (‘#0 + 1’ :> fun i ↦ #i.succ) ▹ φ)) :

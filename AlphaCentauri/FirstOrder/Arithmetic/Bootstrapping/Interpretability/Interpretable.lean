@@ -32,9 +32,9 @@ lemma shift_iterate_subst_substs {L : Language} [L.Encodable] [L.LORDefinable] {
     Semiformula.substs_substs]
   rfl
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] {S : Theory L₁} [S.Δ₁] {tbl tbl' : V}
-  {hT : IsTable L₁ L₂ tbl} {hT' : IsTable L₁ L₂ tbl'}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] {S : Theory L₁} [S.Presentation 𝚺 1] {tbl tbl' : V} {hT : IsTable L₁ L₂ tbl}
+  {hT' : IsTable L₁ L₂ tbl'}
   (hd : ∀ u : Term V L₁, S.internalize V ⊢ hT.domT.subst ![u] 🡘 hT'.domT.subst ![u])
   (hr : ∀ {k : ℕ} (R : L₂.Rel k) (w : Fin k → Term V L₁),
     S.internalize V ⊢ (hT.relT R).subst w 🡘 (hT'.relT R).subst w)
@@ -337,26 +337,26 @@ end Congruence
 
 section Identity
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Δ₁] [𝗘𝗤 L ⪯ S]
-  {tbl : V} (h : IsTableOf (DirectTranslation.id S) tbl) (hL : L.SymbolsStandard V)
+variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {S : Theory L} [S.Presentation 𝚺 1]
+  [𝗘𝗤 L ⪯ S] {tbl : V} (h : IsTableOf (DirectTranslation.id S) tbl) (hL : L.SymbolsStandard V)
 
 namespace IsTableOf
 
 include h hL
 
-omit [S.Δ₁] in
+omit [S.Presentation 𝚺 1] in
 lemma id_domT : (h.isTable hL).domT = ⊤ := by
   rw [show (h.isTable hL).domT = ⌜(DirectTranslation.id S).domain.sentence⌝ from
     Semiformula.ext h.domain]
   simp [DirectTranslation.id]
 
-omit [S.Δ₁] in
+omit [S.Presentation 𝚺 1] in
 lemma id_relT {k : ℕ} (R : L.Rel k) : (h.isTable hL).relT R = Semiformula.rel R Semiterm.bvar := by
   rw [show (h.isTable hL).relT R = ⌜((DirectTranslation.id S).rel R).sentence⌝ from
     Semiformula.ext (h.rel R)]
   simp [DirectTranslation.id_rel_def]
 
-omit [S.Δ₁] in
+omit [S.Presentation 𝚺 1] in
 lemma id_funcT {k : ℕ} (F : L.Func k) : (h.isTable hL).funcT F =
     Semiformula.equal (Semiterm.bvar 0) (Semiterm.func F fun i ↦ Semiterm.bvar i.succ) := by
   rw [show (h.isTable hL).funcT F = ⌜((DirectTranslation.id S).func F).sentence⌝ from
@@ -796,33 +796,33 @@ variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
 /-- `tbl` is a table of a translation of `L₂` in `S` along which every axiom of `U` in `V`
 translates to a formula provable in `S`.
 - [Vis90, §5.5] -/
-structure IsInterpretationTable (S : Theory L₁) [S.Δ₁] (U : Theory L₂) [U.Δ₁] (tbl : V) : Prop
-    extends IsTranslationTable L₂ S tbl where
+structure IsInterpretationTable (S : Theory L₁) [S.Presentation 𝚺 1] (U : Theory L₂)
+    [U.Presentation 𝚺 1] (tbl : V) : Prop extends IsTranslationTable L₂ S tbl where
   translate_axiom {p : V} :
-    p ∈ U.Δ₁Class → IsFormula L₂ p → Provable S (translate L₁ L₂ tbl p)
+    p ∈ U.axiomClass → L₂.IsSentence p → Provable S (translate L₁ L₂ tbl p)
 
 variable (V) in
 /-- `U` is interpretable in `S` in the model `V`: some table interprets `U` in `S`.
 - [Vis90, §5.5] -/
-def Interpretable (S : Theory L₁) [S.Δ₁] (U : Theory L₂) [U.Δ₁] : Prop :=
+def Interpretable (S : Theory L₁) [S.Presentation 𝚺 1] (U : Theory L₂) [U.Presentation 𝚺 1] :
+    Prop :=
   ∃ tbl : V, IsInterpretationTable S U tbl
 
 /-- If `U` is interpretable in `S` and `S` is consistent in `V`, so is `U`. -/
-theorem Interpretable.consistent {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {U : Theory L₂} [U.Δ₁]
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p) (hL₂ : L₂.SymbolsStandard V)
-    (h : Interpretable V S U) (hcon : S.Consistent V) : U.Consistent V := by
+theorem Interpretable.consistent {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S] {U : Theory L₂}
+    [U.Presentation 𝚺 1] (hL₂ : L₂.SymbolsStandard V) (h : Interpretable V S U)
+    (hcon : S.Consistent V) : U.Consistent V := by
   obtain ⟨tbl, h⟩ := h
-  exact consistent_of_translate hS h.toIsTranslationTable hL₂
+  exact consistent_of_translate h.toIsTranslationTable hL₂
     (fun _ hp hf ↦ h.translate_axiom hp hf) hcon
 
 end InterpretationTable
 
 section ProvablyEquivalentTables
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] {U : Theory L₂} [U.Δ₁]
-  {tbl tbl' : V}
-  {hT : IsTable L₁ L₂ tbl} {hT' : IsTable L₁ L₂ tbl'}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Presentation 𝚺 1] {U : Theory L₂}
+  [U.Presentation 𝚺 1] {tbl tbl' : V} {hT : IsTable L₁ L₂ tbl} {hT' : IsTable L₁ L₂ tbl'}
   (hd : ∀ u : Term V L₁, S.internalize V ⊢ hT.domT.subst ![u] 🡘 hT'.domT.subst ![u])
   (hr : ∀ {k : ℕ} (R : L₂.Rel k) (w : Fin k → Term V L₁),
     S.internalize V ⊢ (hT.relT R).subst w 🡘 (hT'.relT R).subst w)
@@ -836,15 +836,16 @@ theorem IsInterpretationTable.of_provable_iff (h : IsInterpretationTable S U tbl
     (hL : L₂.SymbolsStandard V) : IsInterpretationTable S U tbl' where
   toIsTranslationTable := h.toIsTranslationTable.of_provable_iff hd hr hf hL
   translate_axiom {p} hp hp' := by
-    have hq := IsSemiformula.translate hT hp'
-    have h₁ := (provable_iff_iff_tprovable hq (IsSemiformula.translate hT' hp')).mp
-      (provable_iff_translate_of_equiv hd hr hf hL hp')
+    have hq := IsSemiformula.translate hT hp'.isSemiformula
+    have h₁ := (provable_iff_iff_tprovable hq (IsSemiformula.translate hT' hp'.isSemiformula)).mp
+      (provable_iff_translate_of_equiv hd hr hf hL hp'.isSemiformula)
     have h₂ : S.internalize V ⊢ (⟨_, hq⟩ : Formula V L₁) :=
       tprovable_iff_provable.mpr (h.translate_axiom hp hp')
     exact tprovable_iff_provable.mp (K_left h₁ ⨀ h₂)
 
-lemma IsInterpretationTable.of_subset {S' : Theory L₁} [S'.Δ₁] (h : IsInterpretationTable S U tbl)
-    (hS : S.Δ₁Class (V := V) ⊆ S'.Δ₁Class) : IsInterpretationTable S' U tbl where
+lemma IsInterpretationTable.of_subset {S' : Theory L₁} [S'.Presentation 𝚺 1]
+    (h : IsInterpretationTable S U tbl)
+    (hS : S.axiomClass (V := V) ⊆ S'.axiomClass) : IsInterpretationTable S' U tbl where
   toIsTable := h.toIsTable
   exs_domain := Derivable.of_ss hS h.exs_domain
   func_exists hf := Derivable.of_ss hS (h.func_exists hf)
@@ -858,8 +859,7 @@ end ProvablyEquivalentTables
 section CaseSplitInterpretation
 
 variable (φ : ArithmeticSentence) {L₂ : Language} [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq]
-  {tbl₁ tbl₂ : V}
-  {S : ArithmeticTheory} [S.Δ₁] {U : Theory L₂} [U.Δ₁]
+  {tbl₁ tbl₂ : V} {S : ArithmeticTheory} [S.Presentation 𝚺 1] {U : Theory L₂} [U.Presentation 𝚺 1]
 
 /-- Along a table `tbl₁` interpreting `U` in `S`, the case-split table of `tbl₁` and `tbl₂` by a
 sentence `φ` provable in `S` interprets `U` in `S`. -/
@@ -898,8 +898,8 @@ end CaseSplitInterpretation
 /-- Every theory of arithmetic has, in every model of `𝗜𝚺₁`, a table of a
 translation of arithmetic along which every provable formula translates to a provable formula.
 - [Vis90, §5.5] -/
-theorem exists_isTranslationTable_provable_translate (V : Type*) [ORingStructure V]
-    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (S : ArithmeticTheory) [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S] :
+theorem exists_isTranslationTable_provable_translate (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    (S : ArithmeticTheory) [S.Presentation 𝚺 1] [𝗘𝗤 ℒₒᵣ ⪯ S] :
     ∃ tbl : V, IsTranslationTable ℒₒᵣ S tbl ∧
       ∀ p : V, Provable S p → Provable S (translate ℒₒᵣ ℒₒᵣ tbl p) := by
   have h := isTableOf_arithmeticTable (V := V) (DirectTranslation.id S)
@@ -911,36 +911,36 @@ theorem exists_isTranslationTable_provable_translate (V : Type*) [ORingStructure
 
 /-- Interpretability is transitive.
 - [Vis90, §6.1] -/
-theorem Interpretable.trans {S U W : ArithmeticTheory} [S.Δ₁] [U.Δ₁] [W.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p)
-    (hW : ∀ p ∈ W.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p)
-    (h₁ : Interpretable V S U) (h₂ : Interpretable V U W) : Interpretable V S W := by
+theorem Interpretable.trans {S U W : ArithmeticTheory} [S.Presentation 𝚺 1] [U.Presentation 𝚺 1]
+    [W.Presentation 𝚺 1] [𝗘𝗤 ℒₒᵣ ⪯ S] (h₁ : Interpretable V S U) (h₂ : Interpretable V U W) :
+    Interpretable V S W := by
   obtain ⟨tbl₁, h₁⟩ := h₁
   obtain ⟨tbl₂, h₂⟩ := h₂
   have hL := Language.SymbolsStandard.oRing (V := V)
   have hsound : ∀ φ : V, (ℒₒᵣ).IsSentence φ → Provable U φ →
       Provable S (translate ℒₒᵣ ℒₒᵣ tbl₁ φ) := fun φ hφ hpr ↦
-    provable_translate hS h₁.toIsTranslationTable hL (fun _ hp hf ↦ h₁.translate_axiom hp hf) hφ hpr
+    provable_translate h₁.toIsTranslationTable hL (fun _ hp hf ↦ h₁.translate_axiom hp hf) hφ hpr
   have hc := h₁.toIsTable.compTable h₂.toIsTable
   use compTable ℒₒᵣ ℒₒᵣ tbl₁ tbl₂
   exact { toIsTranslationTable := h₁.toIsTranslationTable.compTable h₂.toIsTranslationTable hsound
-          translate_axiom := fun {p} hp hp' ↦ by
-            have hps := hW p hp
+          translate_axiom := fun {p} hp hps ↦ by
             have h₃ := hsound _ (h₂.toIsTable.isSemisentence_translate hps)
-              (h₂.translate_axiom hp hp')
+              (h₂.translate_axiom hp hps)
+            have hp' := hps.isSemiformula
             have ha := IsSemiformula.translate hc hp'
             have hb := IsSemiformula.translate h₁.toIsTable
               (IsSemiformula.translate h₂.toIsTable hp')
             have h₄ := (provable_iff_iff_tprovable ha hb).mp
-              (provable_comp_translate_iff h₁.toIsTranslationTable h₂.toIsTable hc hS hL hps)
+              (provable_comp_translate_iff h₁.toIsTranslationTable h₂.toIsTable hc hL hps)
             have h₅ : S.internalize V ⊢ (⟨_, hb⟩ : Formula V ℒₒᵣ) := tprovable_iff_provable.mpr h₃
             exact tprovable_iff_provable.mp (K_right h₄ ⨀ h₅) }
 
 /-- If `W` is interpretable both in `T + φ` and in `T + ψ`, it is interpretable in
 `T + (φ ∨ ψ)`.
 - [Vis90, §6.1] -/
-theorem Interpretable.union_or {T W : ArithmeticTheory} [T.Δ₁] [W.Δ₁] {φ ψ : ArithmeticSentence}
-    (h₁ : Interpretable V (T ∪ {φ}) W) (h₂ : Interpretable V (T ∪ {ψ}) W) :
+theorem Interpretable.union_or {T W : ArithmeticTheory} [T.Presentation 𝚺 1] [W.Presentation 𝚺 1]
+    {φ ψ : ArithmeticSentence} (h₁ : Interpretable V (T ∪ {φ}) W)
+    (h₂ : Interpretable V (T ∪ {ψ}) W) :
     Interpretable V (T ∪ {φ ⋎ ψ}) W := by
   obtain ⟨tbl₁, h₁⟩ := h₁
   obtain ⟨tbl₂, h₂⟩ := h₂
@@ -961,7 +961,6 @@ theorem Interpretable.union_or {T W : ArithmeticTheory} [T.Δ₁] [W.Δ₁] {φ 
           preserve_eq := provable_union_or c₁.preserve_eq c₂.preserve_eq
           translate_axiom hp hp' :=
             provable_union_or (c₁.translate_axiom hp hp') (c₂.translate_axiom hp hp') }
-
 
 section InterpretabilitySentence
 
@@ -985,7 +984,7 @@ lemma eval_isTableDef (tbl : V) : V ⊧/![tbl] (isTableDef L₁ L₂) ↔ IsTabl
       fun ⟨hd, hr, hf⟩ ↦ ⟨hd, hr _ _, hf _ _⟩⟩
   simp [isTableDef, h]
 
-variable (S : Theory L₁) [S.Δ₁] (U : Theory L₂) [U.Δ₁]
+variable (S : Theory L₁) [S.Presentation 𝚺 1] (U : Theory L₂) [U.Presentation 𝚺 1]
 
 /-- The sentence saying that `U` is interpretable in `S`.
 - [Vis90, §5.5] -/
@@ -1001,7 +1000,7 @@ noncomputable def interpretableDef : ArithmeticSentence :=
         !(provable S).val a) ∧
       (∃ c, !(funcCongrCodeGraph L₁).val c tbl k f ∧ ∃ a, !qqAllsDef.val a c (k + 1 + (k + 1)) ∧
         !(provable S).val a)) ∧
-    ∀ p, !U.Δ₁ch.val p → !(isSemiformula L₂).val 0 p →
+    ∀ p w, !U.isAxiomWitness.val w p → !(isSentence L₂).val p →
       ∃ q, !(translateGraph L₁ L₂).val q tbl p ∧ !(provable S).val q”
 
 variable {L₁ L₂ S U}
@@ -1012,7 +1011,7 @@ lemma isInterpretationTable_iff {tbl : V} : IsInterpretationTable S U tbl ↔
       (∀ k f : V, L₂.IsFunc k f → Provable S (qqAlls (funcExistsCode L₁ tbl k f) k) ∧
         Provable S (qqAlls (funcUniqueCode L₁ tbl k f) (k + 2)) ∧
         Provable S (qqAlls (funcCongrCode L₁ tbl k f) (k + 1 + (k + 1)))) ∧
-      ∀ p ∈ U.Δ₁Class, IsFormula L₂ p → Provable S (translate L₁ L₂ tbl p) := by
+      ∀ p ∈ U.axiomClass, L₂.IsSentence p → Provable S (translate L₁ L₂ tbl p) := by
   constructor
   · intro h
     exact ⟨h.toIsTable, h.exs_domain, h.preserve_eq,
@@ -1025,7 +1024,8 @@ lemma isInterpretationTable_iff {tbl : V} : IsInterpretationTable S U tbl ↔
 
 lemma models_interpretableDef_iff [Nonempty V] :
     V↓[ℒₒᵣ] ⊧ interpretableDef L₁ L₂ S U ↔ Interpretable V S U := by
-  simp [interpretableDef, models_iff, eval_isTableDef, Interpretable, isInterpretationTable_iff]
+  simp [interpretableDef, models_iff, eval_isTableDef, Interpretable, isInterpretationTable_iff,
+    Theory.mem_axiomClass_iff]
 
 end InterpretabilitySentence
 
@@ -1043,93 +1043,60 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 namespace DirectInterpretation
 
-variable {T U : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] (π : T ⊳! U)
+variable {T U : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗘𝗤 ℒₒᵣ ⪯ T] (π : T ⊳! U)
 
 /-- The axioms of `U` padded with codes of `T`-proofs of their `π`-translations.
 - [HP98, Lemma III.4.7] -/
 def taggedTheory : ArithmeticTheory :=
   { φ | ∃ σ ∈ U, ∃ s : ℕ, Proof T s (⌜π.trln.translate σ⌝ : ℕ) ∧ φ = σ.padding s }
 
-variable [U.Δ₁]
+variable [U.Presentation 𝚺 1]
 
-/-- `x` codes a sentence `p ^⋏ qqVerums s` where `p` is an axiom of `U` and `s` is a `T`-proof of
+/-- `x` codes a formula `p ^⋏ qqVerums s` where `p` is an axiom of `U` and `s` is a `T`-proof of
 the translation of `p` along the table of `π`. -/
 def IsTaggedAxiom (x : V) : Prop :=
-  (∃ s p, x = p ^⋏ qqVerums s ∧ p ∈ U.Δ₁Class ∧
-    Proof T s (Bootstrapping.translate ℒₒᵣ ℒₒᵣ (arithmeticTable π.trln) p)) ∧
-    Language.IsSentence ℒₒᵣ x
+  ∃ s p, x = p ^⋏ qqVerums s ∧ p ∈ U.axiomClass ∧
+    Proof T s (Bootstrapping.translate ℒₒᵣ ℒₒᵣ (arithmeticTable π.trln) p)
 
 /-- The formula defining `IsTaggedAxiom π`. -/
-noncomputable def taggedAxiomDef : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “x. (∃ s < x, ∃ p < x, ∃ v < x, !qqVerumsGraph v s ∧ !qqAndDef x p v ∧
-    !U.Δ₁ch.sigma p ∧ ∃ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable π.trln : ℕ) p ∧
-    !(proof T).sigma s q) ∧ !(isSentence ℒₒᵣ).sigma x”)
-  (.mkPi “x. (∃ s < x, ∃ p < x, ∃ v < x, (∀ v', !qqVerumsGraph v' s → v' = v) ∧
-    !qqAndDef x p v ∧ !U.Δ₁ch.pi p ∧
-    ∀ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable π.trln : ℕ) p → !(proof T).pi s q) ∧
-    !(isSentence ℒₒᵣ).pi x”)
+noncomputable def taggedAxiomDef : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
+  “x. ∃ s, ∃ p, ∃ v, !qqVerumsGraph v s ∧ !qqAndDef x p v ∧
+    (∃ w, !U.isAxiomWitness.val w p) ∧
+    ∃ q, !(translateGraph ℒₒᵣ ℒₒᵣ) q ↑(arithmeticTable π.trln : ℕ) p ∧ !(proof T).sigma s q”
 
-instance IsTaggedAxiom.defined : 𝚫ᴬ₁-Predicate[V] π.IsTaggedAxiom via π.taggedAxiomDef := .mk <| by
-  have h {P : V → V → Prop} (x : V) : (∃ s < x, ∃ p < x, qqVerums s < x ∧ x = p ^⋏ qqVerums s ∧
-      P s p) ↔ ∃ s p, x = p ^⋏ qqVerums s ∧ P s p := by
-    constructor
-    · rintro ⟨s, _, p, _, _, hx, hP⟩
-      use s, p
-    · rintro ⟨s, p, rfl, hP⟩
-      use s
-      and_intros
-      · exact lt_of_le_of_lt (le_qqVerums s) (lt_K!_right _ _)
-      · use p
-        and_intros
-        · exact lt_K!_left _ _
-        · exact lt_K!_right _ _
-        · rfl
-        · exact hP
-  constructor
-  · intro v
-    simp [taggedAxiomDef, numeral_eq_natCast, natCast_arithmeticTable]
-  · intro v
-    simp [taggedAxiomDef, IsTaggedAxiom, numeral_eq_natCast, natCast_arithmeticTable, h]
+instance IsTaggedAxiom.defined : 𝚺ᴬ₁-Predicate[V] π.IsTaggedAxiom via π.taggedAxiomDef := .mk <| by
+  intro v
+  simp [taggedAxiomDef, IsTaggedAxiom, numeral_eq_natCast, natCast_arithmeticTable,
+    Theory.mem_axiomClass_iff]
 
-lemma isTaggedAxiom_quote_iff (φ : Proposition ℒₒᵣ) :
-    π.IsTaggedAxiom (⌜φ⌝ : ℕ) ↔ ∃ σ ∈ π.taggedTheory, φ = σ := by
+lemma isTaggedAxiom_quote_iff (φ : ArithmeticSentence) :
+    π.IsTaggedAxiom (⌜φ⌝ : ℕ) ↔ φ ∈ π.taggedTheory := by
   have ht := isTableOf_arithmeticTable (V := ℕ) π.trln
   constructor
-  · rintro ⟨⟨s, p, hφ, hp, hs⟩, -⟩
-    obtain ⟨φ₁, φ₂, rfl, rfl, h₂⟩ := quote_eq_qqAnd_iff.mp hφ
-    obtain ⟨σ, hσ, rfl⟩ := Δ₁Class.mem_iff_s.mp hp
-    rw [← Sentence.quote_def, ht.translate_quote_sentence] at hs
-    use σ.padding s
-    and_intros
-    · use σ
-      and_intros
-      · exact hσ
-      · use s
-    · rw [Semiformula.rew_padding]
-      simp [Semiformula.padding, Semiformula.weight, quote_eq_qqVerums h₂.symm]
-  · rintro ⟨_, ⟨σ, hσ, s, hs, rfl⟩, rfl⟩
-    have h : (⌜(σ.padding s : Proposition ℒₒᵣ)⌝ : ℕ) = ⌜σ⌝ ^⋏ qqVerums s := by
-      rw [← Sentence.quote_def, Sentence.quote_padding]
-      simp
-    constructor
-    · use s, ⌜σ⌝
-      rw [ht.translate_quote_sentence]
-      exact ⟨h, Δ₁Class.mem_iff.mpr hσ, hs⟩
-    · rw [← Sentence.quote_def]
-      exact .quote _
+  · rintro ⟨s, p, hφ, hp, hs⟩
+    have hp' := (Language.IsSemisentence.and_iff.mp (hφ ▸ Language.IsSemisentence.quote φ)).1
+    obtain ⟨σ, rfl⟩ : ∃ σ : ArithmeticSentence, (⌜σ⌝ : ℕ) = p := hp'.sound
+    rw [ht.translate_quote_sentence] at hs
+    use σ, Theory.quote_mem_axiomClass_iff.mp hp, s, hs
+    apply Sentence.quote_inj_iff (V := ℕ) |>.mp
+    rw [hφ, Sentence.quote_padding]
+    simp
+  · rintro ⟨σ, hσ, s, hs, rfl⟩
+    use s, ⌜σ⌝
+    rw [ht.translate_quote_sentence, Sentence.quote_padding]
+    simp [hσ, hs]
 
-noncomputable instance : π.taggedTheory.Δ₁ where
-  ch := π.taggedAxiomDef
-  mem_iff φ := (IsTaggedAxiom.defined π (V := ℕ)).iff.trans (π.isTaggedAxiom_quote_iff φ)
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      fun _ _ _ ↦ (IsTaggedAxiom.defined π).proper
+noncomputable instance : π.taggedTheory.Presentation 𝚺 1 where
+  prenex := π.taggedAxiomDef.sigma_prop.prenex
+  mem_iff φ := by
+    simpa [models_iff, Bounding.Hierarchy.models_prenex, -Bounding.Prenex.val_sigmaInv]
+      using π.isTaggedAxiom_quote_iff φ
 
-lemma mem_taggedTheory_Δ₁Class_iff {x : V} :
-    x ∈ π.taggedTheory.Δ₁Class ↔ π.IsTaggedAxiom x := (IsTaggedAxiom.defined π).iff
-
-instance : Theory.Δ₁.Sentential π.taggedTheory where
-  isSentence h := ((mem_taggedTheory_Δ₁Class_iff π).mp h).2
+lemma mem_taggedTheory_axiomClass_iff {x : V} :
+    x ∈ π.taggedTheory.axiomClass ↔ π.IsTaggedAxiom x :=
+  (models_iff_of_provable_iff
+    (π.taggedAxiomDef.sigma_prop.provable_prenex 𝗜𝚺₁) V ![x]).symm.trans <|
+      (IsTaggedAxiom.defined π).df ![x]
 
 open _root_.FFL.Entailment in
 instance : π.taggedTheory ⪯ U := WeakerThan.ofAxm! <| by
@@ -1158,8 +1125,8 @@ theorem interpretable_taggedTheory : Interpretable V T π.taggedTheory := by
   constructor
   · exact h.isTranslationTable Language.SymbolsStandard.oRing
   · intro x hx hf
-    obtain ⟨⟨s, p, rfl, -, hs⟩, -⟩ := (mem_taggedTheory_Δ₁Class_iff π).mp hx
-    have hp : IsFormula ℒₒᵣ p := (IsSemiformula.and.mp hf).1
+    obtain ⟨s, p, rfl, -, hs⟩ := (mem_taggedTheory_axiomClass_iff π).mp hx
+    have hp : IsFormula ℒₒᵣ p := (IsSemiformula.and.mp hf.isSemiformula).1
     have hq := IsSemiformula.translate hT hp
     rw [translate_and hp.isUFormula (IsSemiformula.qqVerums (n := 0) s).isUFormula,
       translate_qqVerums]

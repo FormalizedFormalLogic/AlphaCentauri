@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
+public import Mathlib.Data.Fintype.Order
 public import Mathlib.Order.Prod.Lex.Basic
 
 /-! # Solovay sentences over `𝗘𝗔` -/
@@ -18,7 +19,7 @@ open ProvabilityLogic Kripke Kripke.Model Kripke.Model.World
 open Bootstrapping.SolovaySentences (WChain)
 open Fintype (equivFin)
 
-variable {κ α : Type*} [Nonempty κ] (T : ArithmeticTheory) [T.ElementaryPresented]
+variable {κ α : Type*} [Nonempty κ] (T : ArithmeticTheory) [T.Presentation 𝚺 1]
 
 section stx
 
@@ -409,7 +410,7 @@ end model
 
 section theory
 
-open Theory.ElementaryPresented ElementaryArithmetic
+open ElementaryArithmetic
 
 variable {T} {M : RootedModel κ α} [Fintype M.World] [M.IsGL]
 
@@ -429,8 +430,6 @@ lemma models_elementaryProvability_iff {V : Type} [ORingStructure V] [V↓[ℒ�
     (σ : ArithmeticSentence) :
     V↓[ℒₒᵣ] ⊧ T.elementaryProvability σ ↔
       ∃ y, T.elementaryProvableMatrix.val.Evalb ![y, ((⌜σ⌝ : ℕ) : V)] :=
-  letI := toΔ₁ T
-  haveI := locallyDelta0Axioms T (V := V)
   models_elementaryProvable_iff_provable.trans
     (exists_elementaryProvableMatrix_iff_provable T V _).symm
 
@@ -594,7 +593,7 @@ open Kripke Kripke.Model.World
 
 universe u
 
-variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.ElementaryPresented] [𝗘𝗔 ⪯ T]
+variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗘𝗔 ⪯ T]
 
 theorem unprovable_realization_exists_of_elementaryArithmetic {κ : Type*} [Nonempty κ]
     (M : RootedModel κ α) [Fintype M.World] [M.IsGL] (hA : M.root ⊮ A)

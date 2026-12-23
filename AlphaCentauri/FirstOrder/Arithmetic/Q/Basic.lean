@@ -13,7 +13,8 @@ namespace FFL.FirstOrder.Arithmetic
 
 namespace RobinsonQ
 
-noncomputable instance delta1 : 𝗤.Δ₁ := Theory.Δ₁.ofFinite _ finite
+noncomputable instance sigma1_presentation : 𝗤.Presentation 𝚺 1 :=
+  Theory.Presentation.ofFinite _ finite
 
 /--
 `𝗤` has no finite models.

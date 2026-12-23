@@ -23,11 +23,12 @@ namespace FFL.FirstOrder.Arithmetic
 open FFL.Entailment ProvabilityAbstraction
 
 /-- The pair of the iterated-consistency theory `T₀ = T`, `Tₙ₊₁ = Tₙ ∪ Tₙ.Con` and its
-`𝚫ᴬ₁`-definability witness.
+`𝚺ᴬ₁` presentation.
 - [Lin97, §4, p. 55, the `Con(n, S)` tower]
 - [AB05, §4.1, the `Tₙ` tower] -/
-noncomputable def _root_.FFL.FirstOrder.Theory.iterConSigma
-    (T : ArithmeticTheory) [T.Δ₁] : ℕ → Σ' S : ArithmeticTheory, S.Δ₁
+noncomputable def _root_.FFL.FirstOrder.Theory.iterConSigma (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] :
+    ℕ → Σ' S : ArithmeticTheory, S.Presentation 𝚺 1
   | 0 => ⟨T, ‹_›⟩
   | n + 1 =>
     match T.iterConSigma n with
@@ -36,15 +37,16 @@ noncomputable def _root_.FFL.FirstOrder.Theory.iterConSigma
 /-- The `n`-times iterated-consistency extension of `T`: `T₀ = T`, `Tₙ₊₁ = Tₙ ∪ Tₙ.Con`.
 - [Lin97, §4, p. 55]
 - [AB05, §4.1] -/
-noncomputable def _root_.FFL.FirstOrder.Theory.iterCon (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) :
-    ArithmeticTheory := (T.iterConSigma n).1
+noncomputable def _root_.FFL.FirstOrder.Theory.iterCon (T : ArithmeticTheory) [T.Presentation 𝚺 1]
+    (n : ℕ) : ArithmeticTheory := (T.iterConSigma n).1
 
-noncomputable instance (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) : (T.iterCon n).Δ₁ :=
+noncomputable instance (T : ArithmeticTheory) [T.Presentation 𝚺 1] (n : ℕ) :
+    (T.iterCon n).Presentation 𝚺 1 :=
   (T.iterConSigma n).2
 
 section
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 lemma weakerThan_iterCon (n : ℕ) : T ⪯ T.iterCon n := by
   induction n with

@@ -9,7 +9,7 @@ public import Foundation.FirstOrder.Incompleteness.Second
 /-!
 # The second incompleteness theorem for interpretability
 
-A consistent theory with a `𝚫ᴬ₁` axiomatization does not interpret `𝗜𝚺₁`
+A consistent theory with a `𝚺ᴬ₁` axiomatization does not interpret `𝗜𝚺₁`
 together with its own consistency.
 -/
 
@@ -21,19 +21,18 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Bootstrapping
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ T] [Entailment.Consistent T]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗘𝗤 ℒₒᵣ ⪯ T] [Entailment.Consistent T]
 
-/-- A consistent theory with a `𝚫ᴬ₁` axiomatization does not interpret
+/-- A consistent theory with a `𝚺ᴬ₁` axiomatization does not interpret
 `𝗜𝚺₁ ∪ T.Con`.
 - [HP98, Lemma III.4.8] -/
 theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
   constructor
   intro π
   have h₀ : 𝗜𝚺₁ ⪯ 𝗜𝚺₁ ∪ T.Con := inferInstance
-  have hcon (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (hV : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ ∪ T.Con) :=
-    Theory.Δ₁.sentential_consistent T (V := V) <| by
-      simpa [models_iff] using hV.models_set (Or.inr rfl)
-  let : T.Δ₁ := Theory.Δ₁.sentential T inferInstance
+  have hcon (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (hV : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ ∪ T.Con) :
+      T.Consistent V := by
+    simpa [models_iff] using hV.models_set (Or.inr rfl)
   have : 𝗜𝚺₁ ⪯ π.taggedTheory := Entailment.WeakerThan.trans h₀ inferInstance
   have : 𝗘𝗤 ℒₒᵣ ⪯ π.taggedTheory := Entailment.WeakerThan.trans inferInstance this
   have : Entailment.Consistent π.taggedTheory := (π.ofWeakerThanRight (U' := _)).consistent
@@ -43,10 +42,10 @@ theorem not_interprets_ISigma1_union_con : T ⋫ 𝗜𝚺₁ ∪ T.Con := by
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (U := π.taggedTheory) inferInstance
   have h₁ := hcon V (models_of_subtheory (U := π.taggedTheory) inferInstance)
   have h₂ := (π.interpretable_taggedTheory (V := V)).consistent
-    (Theory.Δ₁.Sentential.forall_isSentence T) Language.SymbolsStandard.oRing h₁
+    Language.SymbolsStandard.oRing h₁
   simpa [models_iff] using h₂
 
-/-- If `π` interprets `𝗜𝚺₁` in a consistent theory `T` with a `𝚫ᴬ₁`
+/-- If `π` interprets `𝗜𝚺₁` in a consistent theory `T` with a `𝚺ᴬ₁`
 axiomatization, then `T` does not prove the `π`-translation of `T.Con`.
 - [HP98, Lemma III.4.8] -/
 theorem unprovable_translate_consistent (π : T ⊳! 𝗜𝚺₁) : T ⊬ π.trln.translate T.consistent.val := by

@@ -17,7 +17,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping
 
-variable (T : ArithmeticTheory) [T.Δ₁] (m : ℕ)
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] (m : ℕ)
 
 private noncomputable def sigmaTrueWitness : ℬ[<, ℒₒᵣ].Prenex 𝚷 m Empty 2 :=
   (partialTrue 𝚺 m).sigma_prop.prenex.sigmaInv
@@ -333,18 +333,8 @@ private lemma provable_piReflectionSentence_of_provable (h : T ⊢ ∼piReflecti
       simp [coe_quote_proof_eq]
     simpa [Sentence.quote_eq] using hp
   obtain ⟨k, rfl⟩ := eq_nat_of_le_nat <| not_lt.mp fun hlt ↦ hx _ hlt hd
-  obtain ⟨F, hF⟩ := IsSemiformula.sound <| isSemiformula_natCast_iff.mpr hsemi
-  have hshiftN : shift ℒₒᵣ k = k := by
-    have h := DefinedFunction.shigmaOne_absolute_func M
-      shift.defined (shift.defined (L := ℒₒᵣ) (V := M)) ![k]
-    simp only [Matrix.cons_val_zero, Function.comp_apply] at h
-    exact_mod_cast h.trans hshift
-  have hF' : Rewriting.shift F = F := by
-    apply (Semiformula.quote_inj_iff (V := ℕ)).mp
-    rw [Semiformula.quote_shift, hF, hshiftN]
-  obtain ⟨σ, rfl⟩ : ∃ σ : ArithmeticSentence, ⌜σ⌝ = k :=
-    ⟨F.toEmpty (Semiformula.freeVariables_eq_empty_of_shift_eq hF'),
-      by simp [Sentence.quote_def, hF]⟩
+  obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (p := k)
+    (by simpa using Language.IsSemisentence.of_shift_eq hsemi hshift)
   rw [Sentence.coe_quote_eq_quote] at hpre hpr hxp
   obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre
   obtain rfl : p = ⌜φ.matrix.val⌝ := by

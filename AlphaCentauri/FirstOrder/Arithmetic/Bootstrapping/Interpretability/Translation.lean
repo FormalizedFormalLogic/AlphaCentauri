@@ -1708,7 +1708,8 @@ variable (L₂) in
 arities without free variables, and `S` proves that the domain formula is nonempty, that the
 graph of each function symbol defines a unique value on the domain and respects equality, and
 that the formula interpreting equality agrees with equality on the domain. -/
-structure IsTranslationTable (S : Theory L₁) [S.Δ₁] (tbl : V) : Prop extends IsTable L₁ L₂ tbl where
+structure IsTranslationTable (S : Theory L₁) [S.Presentation 𝚺 1] (tbl : V) :
+    Prop extends IsTable L₁ L₂ tbl where
   exs_domain : Provable S (^∃ tableDomain tbl)
   func_exists {k f : V} : L₂.IsFunc k f → Provable S (qqAlls (funcExistsCode L₁ tbl k f) k)
   func_unique {k f : V} : L₂.IsFunc k f → Provable S (qqAlls (funcUniqueCode L₁ tbl k f) (k + 2))
@@ -1718,7 +1719,7 @@ structure IsTranslationTable (S : Theory L₁) [S.Δ₁] (tbl : V) : Prop extend
 
 section
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] {S : Theory L} [S.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] {S : Theory L} [S.Presentation 𝚺 1]
 
 lemma tprovable_subst_of_provable_qqAlls :
     ∀ {n : ℕ} (φ : Semiformula V L n) (w : SemitermVec V L n 0),
@@ -1755,7 +1756,7 @@ end
 
 namespace IsTranslationTable
 
-variable {S : Theory L₁} [S.Δ₁] (h : IsTranslationTable L₂ S tbl) {k : ℕ}
+variable {S : Theory L₁} [S.Presentation 𝚺 1] (h : IsTranslationTable L₂ S tbl) {k : ℕ}
 
 include h
 
@@ -1804,7 +1805,7 @@ end IsTranslationTable
 
 section directTranslation
 
-variable {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] (π : DirectTranslation S L₂) {k : ℕ}
+variable {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S] (π : DirectTranslation S L₂) {k : ℕ}
 
 omit [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] in
 lemma operator_bvar_eq_sentence (o : Semiformula.Operator L₁ 1) :
@@ -1833,7 +1834,7 @@ lemma quote_operator_cons {m n : ℕ} (o : Semiformula.Operator L₁ (m + 1)) (a
   funext j
   cases j using Fin.cases <;> rfl
 
-omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma quote_domain_bvar {n : ℕ} (i : Fin n) :
     (⌜(π.domain.operator ![#i] : Semisentence L₁ n)⌝ : Semiformula V L₁ n) =
       (⌜π.domain.sentence⌝ : Semiformula V L₁ 1).subst ![Semiterm.bvar i] := by
@@ -1864,7 +1865,7 @@ noncomputable abbrev funcExistsSent (F : L₂.Func k) : Semisentence L₁ k :=
   (Matrix.conj fun i : Fin k ↦ π.domain.operator ![#i]) 🡒
     ∃¹ (π.domain.operator ![#0] ⋏ (π.func F).operator (#0 :> fun i ↦ #i.succ))
 
-omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma funcExists_external (F : L₂.Func k) : S ⊢ ∀¹* (funcExistsSent π F) := by
   apply Theory.Proof.complete_on_eq_models.{_, 0}
   intro M _ _ _ hT
@@ -1873,7 +1874,7 @@ lemma funcExists_external (F : L₂.Func k) : S ⊢ ∀¹* (funcExistsSent π F)
   simpa [models_iff, funcExistsSent, Function.comp_def, Matrix.constant_eq_singleton] using
     fun e' hD ↦ (h e' hD).exists
 
-omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma quote_funcExistsSent (F : L₂.Func k) :
     (⌜funcExistsSent π F⌝ : Semiformula V L₁ k) =
       funcExistsBody ⌜π.domain.sentence⌝ (⌜(π.func F).sentence⌝ : Semiformula V L₁ (k + 1)) := by
@@ -1886,7 +1887,7 @@ noncomputable abbrev uniqSent (F : L₂.Func k) : Semisentence L₁ (k + 2) :=
     π.domain.operator ![#1] ⋏ (π.func F).operator (#0 :> fun i ↦ #i.succ.succ) ⋏
     (π.func F).operator (#1 :> fun i ↦ #i.succ.succ)) 🡒 op(=).operator ![#0, #1]
 
-omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma quote_uniqSent (F : L₂.Func k) :
     (⌜uniqSent π F⌝ : Semiformula V L₁ (k + 2)) =
       funcUniqueBody ⌜π.domain.sentence⌝ (⌜(π.func F).sentence⌝ : Semiformula V L₁ (k + 1)) := by
@@ -1894,7 +1895,7 @@ lemma quote_uniqSent (F : L₂.Func k) :
   simp only [uniqSent, LCWQIsoGödelQuote.imply, LCWQIsoGödelQuote.and, quote_conj,
     quote_domain_bvar, quote_operator_cons, quote_eq_bvar]
 
-omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma uniqSent_external (F : L₂.Func k) : S ⊢ ∀¹* (uniqSent π F) := by
   apply Theory.Proof.complete_on_eq_models.{_, 0}
   intro M _ _ _ hT
@@ -1922,7 +1923,7 @@ noncomputable abbrev congrSent (F : L₂.Func k) : Semisentence L₁ ((k + 1) + 
     ((π.func F).operator (fun j ↦ #(Fin.castAdd (k + 1) j)) 🡒
       (π.func F).operator (fun j ↦ #(Fin.natAdd (k + 1) j)))
 
-omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma congrSent_external (F : L₂.Func k) : S ⊢ ∀¹* (congrSent π F) := by
   apply Theory.Proof.complete_on_eq_models.{_, 0}
   intro M _ _ _ hT
@@ -1941,7 +1942,7 @@ lemma congrSent_external (F : L₂.Func k) : S ⊢ ∀¹* (congrSent π F) := by
     | succ i => exact (hconj i).symm
   simpa [Function.comp_def, hv] using hG
 
-omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma quote_congrSent (F : L₂.Func k) :
     (⌜congrSent π F⌝ : Semiformula V L₁ ((k + 1) + (k + 1))) =
       funcCongrBody (⌜(π.func F).sentence⌝ : Semiformula V L₁ (k + 1)) := by
@@ -1954,7 +1955,7 @@ noncomputable abbrev preserveEqSent : Semisentence L₁ 2 :=
   π.domain.operator ![#1] 🡒 π.domain.operator ![#0] 🡒
     ((π.rel Language.Eq.eq).operator ![#1, #0] 🡘 op(=).operator ![#1, #0])
 
-omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₁.Encodable] [L₁.LORDefinable] [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma preserveEq_external : S ⊢ ∀¹* (preserveEqSent π) := by
   apply Theory.Proof.complete_on_eq_models.{_, 0}
   intro M _ _ _ hT
@@ -1965,7 +1966,7 @@ lemma preserveEq_external : S ⊢ ∀¹* (preserveEqSent π) := by
   simpa [models_iff, preserveEqSent, Matrix.comp_vecCons', Matrix.constant_eq_singleton] using
     fun e' : Fin 2 → M ↦ h (e' 1) (e' 0)
 
-omit [L₂.Encodable] [L₂.LORDefinable] [S.Δ₁] in
+omit [L₂.Encodable] [L₂.LORDefinable] [S.Presentation 𝚺 1] in
 lemma quote_preserveEqSent :
     (⌜preserveEqSent π⌝ : Semiformula V L₁ 2) =
       preserveEqBody ⌜π.domain.sentence⌝

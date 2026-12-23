@@ -18,6 +18,25 @@ AM18:
     volume: 169
     issue: 10
 
+Fri78:
+  type: Chapter
+  title: Classically and intuitionistically provably recursive functions
+  author: Friedman, Harvey
+  page-range: 21-27
+  date: 1978
+  serial-number:
+    doi: 10.1007/BFb0103100
+  parent:
+    type: Anthology
+    title: Higher Set Theory
+    editor: ["Müller, Gert H.", "Scott, Dana S."]
+    date: 1978
+    publisher: Springer
+    parent:
+      type: Anthology
+      title: Lecture Notes in Mathematics
+      volume: 669
+
 Iem01:
   type: chapter
   title: A modal analysis of some principles of the provability logic of Heyting arithmetic
@@ -114,3 +133,4 @@ Vis82:
     type: periodical
     title: Annals of Mathematical Logic
     volume: 22
+    issue: 3

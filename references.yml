@@ -55,6 +55,20 @@ Iem01A:
   genre: PhD thesis
   publisher: University of Amsterdam
 
+Kha22:
+  type: article
+  title: Not all Kripke models of HA are locally PA
+  author: Khaniki, Erfan
+  date: 2022
+  page-range: "108126"
+  serial-number:
+    doi: 10.1016/j.aim.2021.108126
+    arxiv: "2006.11910"
+  parent:
+    type: periodical
+    title: Advances in Mathematics
+    volume: 397
+
 Moj22:
   type: article
   title: On provability logic of HA
@@ -133,4 +147,18 @@ Vis82:
     type: periodical
     title: Annals of Mathematical Logic
     volume: 22
+    issue: 3
+
+Weh96:
+  type: article
+  title: Classical and intuitionistic models of arithmetic
+  author: Wehmeier, Kai F.
+  date: 1996
+  page-range: 452-461
+  serial-number:
+    doi: 10.1305/ndjfl/1039886521
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 37
     issue: 3

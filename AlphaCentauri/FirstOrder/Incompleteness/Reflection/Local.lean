@@ -17,7 +17,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 /-- A sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `T` together with a single `𝚷ᴬ₁` sentence
 true in `ℕ`.

@@ -21,7 +21,7 @@ open scoped FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 /-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ₂`-definable with parameters.
 
 - [Kay91, Theorem 13.13] -/
-structure Completion (T : ArithmeticTheory) [T.Δ₁] (V : Type*) [ORingStructure V]
+structure Completion (T : ArithmeticTheory) [T.Presentation 𝚺 1] (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
   definable : 𝚺ᴬ₂-Predicate[V] Mem
@@ -32,7 +32,7 @@ structure Completion (T : ArithmeticTheory) [T.Δ₁] (V : Type*) [ORingStructur
 
 namespace Completion
 
-variable {T : ArithmeticTheory} [T.Δ₁] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
   (C : Completion T V)
 
 instance : Membership V (Completion T V) := ⟨fun C x ↦ C.Mem x⟩
@@ -580,8 +580,7 @@ end Completion
 
 section existence
 
-variable {T : ArithmeticTheory} [T.Δ₁] [Theory.Δ₁.Sentential T] {V : Type*} [ORingStructure V]
-  [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 /-- A sequent not derivable from `T` extends to a `𝚺ᴬ₂`-definable completion of `T` in which
 the negations of its formulas hold.
@@ -589,7 +588,6 @@ the negations of its formulas hold.
 - [Kay91, Theorem 13.13] -/
 theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Derivable T c) :
     ∃ C : Completion T V, ∀ x ∈ c, neg ℒₒᵣ x ∈ C := by
-  have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) T
   use {
     Mem := HenkinSet T c
     definable := by
@@ -600,19 +598,19 @@ theorem exists_completion {c : V} (hc : IsFormulaSet ℒₒᵣ c) (hcons : ¬Der
       intro x hx
       by_cases h : HenkinSet T c x
       · exact Or.inl h
-      · exact Or.inr ((HenkinSet.neg_iff hS hc hcons hx).mpr h)
+      · exact Or.inr ((HenkinSet.neg_iff hc hcons hx).mpr h)
     consistent := by
       intro s hs hd
       have h₁ : HenkinSet T c ^⊥ :=
-        HenkinSet.of_derivable hS hc hcons (s := s) (by simp) hs
+        HenkinSet.of_derivable hc hcons (s := s) (by simp) hs
           (hd.wk (by simp [hd.isFormulaSet]) (by intro x hx; simp [hx]))
       have h₂ : HenkinSet T c (neg ℒₒᵣ ^⊥) :=
         HenkinSet.of_provable T hc (by simp)
           (by simpa using (Derivable.verum (by simp) (by simp)).toProvable)
-      exact (HenkinSet.neg_iff hS hc hcons (by simp)).mp h₂ h₁
-    exists_witness := fun α hα h ↦ HenkinSet.exists_substs1 hS hc hcons hα h }
+      exact (HenkinSet.neg_iff hc hcons (by simp)).mp h₂ h₁
+    exists_witness := fun α hα h ↦ HenkinSet.exists_substs1 hc hcons hα h }
   intro x hx
-  exact HenkinSet.neg_of_mem hS hc hcons hx
+  exact HenkinSet.neg_of_mem hc hcons hx
 
 end existence
 

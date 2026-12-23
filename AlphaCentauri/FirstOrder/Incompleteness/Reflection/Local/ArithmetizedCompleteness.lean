@@ -4,7 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedComp
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.CodedTheory
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Saturation
-public import AlphaCentauri.FirstOrder.Incompleteness.Definability
+public import Foundation.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
 
 /-!

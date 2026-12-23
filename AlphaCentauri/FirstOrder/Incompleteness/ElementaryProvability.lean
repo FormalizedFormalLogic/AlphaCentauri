@@ -21,11 +21,9 @@ noncomputable instance : Diagonalization 𝗘𝗔 where
 
 namespace ElementaryArithmetic
 
-open EA EA.Bootstrapping EA.Bootstrapping.Arithmetic Theory.ElementaryPresented
+open EA EA.Bootstrapping EA.Bootstrapping.Arithmetic
 
-attribute [local instance] toΔ₁ locallyDelta0Axioms
-
-variable {T : ArithmeticTheory} [T.ElementaryPresented]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 lemma models_elementaryProvable_iff_provable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔]
     {σ : ArithmeticSentence} :

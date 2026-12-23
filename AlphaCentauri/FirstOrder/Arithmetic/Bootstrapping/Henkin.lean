@@ -404,7 +404,7 @@ end formula
 
 section derivable
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] {S : Theory L} [S.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] {S : Theory L} [S.Presentation 𝚺 1]
 
 lemma Derivable.of_and {s p q c : V} (hc : c = p ∨ c = q) (h : Derivable S (insert (p ^⋏ q) s)) :
     Derivable S (insert c s) := by
@@ -419,8 +419,7 @@ lemma Derivable.of_and {s p q c : V} (hc : c = p ∨ c = q) (h : Derivable S (in
   rw [neg_and hp.isUFormula hq.isUFormula]
   rcases hc with rfl | rfl <;> exact .or (.em (by simp [hp, hq, hs]) c (by simp) (by simp))
 
-private lemma not_derivable_insert_neg_henkinFormula
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) {Γ : V} (hΓ : IsFormulaSet L Γ) (n : V)
+private lemma not_derivable_insert_neg_henkinFormula {Γ : V} (hΓ : IsFormulaSet L Γ) (n : V)
     (h : ¬Derivable S Γ) :
     ¬Derivable S (insert (neg L (henkinFormula L n (n + Γ))) Γ) := by
   intro hd
@@ -432,7 +431,7 @@ private lemma not_derivable_insert_neg_henkinFormula
       IsUFormula.neg_neg hn.isUFormula] at hd
     have h₁ : Derivable S (insert (^∃ α) Γ) := hd.of_and (.inl rfl)
     have h₂ : Derivable S (insert (neg L (^∃ α)) Γ) :=
-      Derivable.neg_exs_of_fresh hS le_add_self
+      Derivable.neg_exs_of_fresh le_add_self
         (le_trans hαn.le le_self_add) hα (hd.of_and (.inr rfl))
     exact h (h₁.cut _ h₂)
   · rw [henkinFormula, ite_eq_right hn, neg_verum] at hd
@@ -442,7 +441,7 @@ end derivable
 
 section HenkinSet
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Presentation 𝚺 1]
 
 open Classical in
 /-- The context after the `n`-th decision, given the context `s` before it. It extends `s` by the
@@ -702,7 +701,7 @@ end context
 
 section theorems
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) {c₀ : V} (hc₀ : IsFormulaSet L c₀)
+variable {c₀ : V} (hc₀ : IsFormulaSet L c₀)
 
 include hc₀ in
 /-- Provable formulas are in the Henkin set. -/
@@ -716,7 +715,7 @@ theorem HenkinSet.of_provable {φ : V} (hφ : IsFormula L φ) (h : Provable S φ
     simp [hφ]
 
 variable {S} (hcons : ¬Derivable S c₀)
-include hS hc₀ hcons
+include hc₀ hcons
 
 /-- No context of the decision sequence is derivable when `c₀` is not. -/
 theorem not_derivable_henkinContext (n : V) : ¬Derivable S (henkinContext S c₀ n) := by
@@ -731,7 +730,7 @@ theorem not_derivable_henkinContext (n : V) : ¬Derivable S (henkinContext S c�
     by_cases hD : Derivable S (insert (neg L (henkinFormula L n (n + henkinContext S c₀ n)))
         (insert (formulaOfCode L n) (henkinContext S c₀ n)))
     · rw [ite_eq_left hD] at h
-      exact not_derivable_insert_neg_henkinFormula hS (isFormulaSet_henkinContext hc₀ n) n ih
+      exact not_derivable_insert_neg_henkinFormula (isFormulaSet_henkinContext hc₀ n) n ih
         (.cut (formulaOfCode L n) hD.exchange h.exchange)
     · rw [ite_eq_right hD] at h
       exact hD h
@@ -746,7 +745,7 @@ private lemma henkinSet_of_forall_mem {s ψ : V} (hψ : IsFormula L ψ)
     rcases mem_bitInsert_iff.mp hx with rfl | hx
     · exact mem_henkinContext_of_le (le_max_right _ _) (mem_henkinContext_of_not_henkinSet hψ hM)
     · exact mem_henkinContext_of_le (le_max_left _ _) (hm x hx)
-  exact not_derivable_henkinContext hS hc₀ hcons (max m (ψ + 1))
+  exact not_derivable_henkinContext hc₀ hcons (max m (ψ + 1))
     (h.wk (isFormulaSet_henkinContext hc₀ _) h₁)
 
 /-- If `ψ` is derivable from the negations of formulas in the Henkin set, then `ψ` is in the
@@ -759,11 +758,11 @@ theorem HenkinSet.of_derivable {s ψ : V} (hψ : IsFormula L ψ)
     have hp' : IsFormula L p := IsSemiformula.neg_iff.mp hM.isFormula
     use neg L p + 1
     simpa [IsUFormula.neg_neg hp'.isUFormula] using neg_mem_henkinContext_of_henkinSet hM
-  exact henkinSet_of_forall_mem hS hc₀ hcons hψ (exists_forall_mem_henkinContext h₁) h
+  exact henkinSet_of_forall_mem hc₀ hcons hψ (exists_forall_mem_henkinContext h₁) h
 
 /-- The negation of every formula of the initial context is in the Henkin set. -/
 lemma HenkinSet.neg_of_mem {x : V} (hx : x ∈ c₀) : HenkinSet S c₀ (neg L x) := by
-  apply henkinSet_of_forall_mem hS hc₀ hcons (s := {x}) (hc₀ x hx).neg
+  apply henkinSet_of_forall_mem hc₀ hcons (s := {x}) (hc₀ x hx).neg
   · use 0
     intro p hp
     obtain rfl : p = x := by simpa using hp
@@ -781,11 +780,11 @@ theorem HenkinSet.neg_iff {φ : V} (hφ : IsFormula L φ) :
     have e₁ := neg_mem_henkinContext_of_henkinSet h₂
     have e₂ := neg_mem_henkinContext_of_henkinSet h₁
     rw [IsUFormula.neg_neg hφ.isUFormula] at e₂
-    exact not_derivable_henkinContext hS hc₀ hcons (max (φ + 1) (neg L φ + 1))
+    exact not_derivable_henkinContext hc₀ hcons (max (φ + 1) (neg L φ + 1))
       (.em (isFormulaSet_henkinContext hc₀ _) φ (mem_henkinContext_of_le (le_max_right _ _) e₂)
         (mem_henkinContext_of_le (le_max_left _ _) e₁))
   · intro h
-    exact henkinSet_of_forall_mem hS hc₀ hcons (s := {φ}) hφ.neg
+    exact henkinSet_of_forall_mem hc₀ hcons (s := {φ}) hφ.neg
       ⟨φ + 1, by simpa using mem_henkinContext_of_not_henkinSet hφ h⟩
       (.em (by simp [hφ]) φ (by simp) (by simp))
 
@@ -793,7 +792,7 @@ theorem HenkinSet.neg_iff {φ : V} (hφ : IsFormula L φ) :
 theorem HenkinSet.henkinFormula_henkinContext (n : V) :
     HenkinSet S c₀ (henkinFormula L n (n + henkinContext S c₀ n)) := by
   have hH := isFormula_henkinFormula (L := L) n (n + henkinContext S c₀ n)
-  exact henkinSet_of_forall_mem hS hc₀ hcons
+  exact henkinSet_of_forall_mem hc₀ hcons
     (s := {neg L (henkinFormula L n (n + henkinContext S c₀ n))}) hH
     ⟨n + 1, by simp [henkinContext_succ, henkinStep]⟩
     (.em (by simp [hH]) (henkinFormula L n (n + henkinContext S c₀ n)) (by simp) (by simp))
@@ -804,7 +803,7 @@ theorem HenkinSet.modus_ponens {α β : V} (hα : HenkinSet S c₀ α)
   have hF : IsFormula L α ∧ IsFormula L β := by simpa using hαβ.isFormula
   have e : neg L (imp L α β) = α ^⋏ neg L β := by
     rw [imp, neg_or hF.1.isUFormula.neg hF.2.isUFormula, IsUFormula.neg_neg hF.1.isUFormula]
-  apply HenkinSet.of_derivable hS hc₀ hcons (s := insert (neg L α) {neg L (imp L α β)}) hF.2
+  apply HenkinSet.of_derivable hc₀ hcons (s := insert (neg L α) {neg L (imp L α β)}) hF.2
   · intro p hp
     obtain rfl | rfl : p = neg L α ∨ p = neg L (imp L α β) := by simpa using hp
     · simpa [IsUFormula.neg_neg hF.1.isUFormula] using hα
@@ -821,9 +820,9 @@ variable.
 - [HP98, Theorem I.4.25] -/
 theorem HenkinSet.exists_substs1 {α : V} (hα : IsSemiformula L 1 α) (h : HenkinSet S c₀ (^∃ α)) :
     ∃ u, HenkinSet S c₀ (substs1 L ^&u α) := by
-  have h₁ := HenkinSet.henkinFormula_henkinContext hS hc₀ hcons (^∃ α)
+  have h₁ := HenkinSet.henkinFormula_henkinContext hc₀ hcons (^∃ α)
   rw [henkinFormula_exs hα] at h₁
-  exact ⟨_, HenkinSet.modus_ponens hS hc₀ hcons h h₁⟩
+  exact ⟨_, HenkinSet.modus_ponens hc₀ hcons h h₁⟩
 
 end theorems
 
@@ -842,37 +841,37 @@ theorem henkinSet_of_tprovable {φ : Formula V L} (h : S.internalize V ⊢ φ) :
   HenkinSet.of_provable S IsFormulaSet.empty (Semiformula.isSemiformula_zero φ)
     (tprovable_iff_provable.mp h)
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
-include hS hcons
+variable (hcons : S.Consistent V)
+include hcons
 
 theorem henkinSet_of_tprovable_imp {φ ψ : Formula V L} (h : S.internalize V ⊢ φ 🡒 ψ)
     (hφ : HenkinSet S ∅ φ.val) : HenkinSet S ∅ ψ.val :=
-  HenkinSet.modus_ponens hS IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) hφ
+  HenkinSet.modus_ponens IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) hφ
     (henkinSet_of_tprovable S h)
 
 theorem henkinSet_neg_iff {φ : Formula V L} : HenkinSet S ∅ (∼φ).val ↔ ¬HenkinSet S ∅ φ.val :=
-  HenkinSet.neg_iff hS IsFormulaSet.empty (not_derivable_empty_of_consistent hcons)
+  HenkinSet.neg_iff IsFormulaSet.empty (not_derivable_empty_of_consistent hcons)
     (Semiformula.isSemiformula_zero φ)
 
 theorem henkinSet_not_falsum : ¬HenkinSet S ∅ (⊥ : Formula V L).val := by
   have h : HenkinSet S ∅ (∼(⊥ : Formula V L)).val :=
     henkinSet_of_tprovable S <| by simp [Entailment.verum]
-  exact (henkinSet_neg_iff S hS hcons).mp h
+  exact (henkinSet_neg_iff S hcons).mp h
 
 theorem henkinSet_and_iff {φ ψ : Formula V L} :
     HenkinSet S ∅ (φ ⋏ ψ).val ↔ HenkinSet S ∅ φ.val ∧ HenkinSet S ∅ ψ.val := by
   constructor
   · intro h
-    exact ⟨henkinSet_of_tprovable_imp S hS hcons Entailment.and₁ h,
-      henkinSet_of_tprovable_imp S hS hcons Entailment.and₂ h⟩
+    exact ⟨henkinSet_of_tprovable_imp S hcons Entailment.and₁ h,
+      henkinSet_of_tprovable_imp S hcons Entailment.and₂ h⟩
   · rintro ⟨h₁, h₂⟩
-    exact HenkinSet.modus_ponens hS IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) h₂
-      (henkinSet_of_tprovable_imp S hS hcons Entailment.and₃ h₁)
+    exact HenkinSet.modus_ponens IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) h₂
+      (henkinSet_of_tprovable_imp S hcons Entailment.and₃ h₁)
 
 theorem henkinSet_or_iff {φ ψ : Formula V L} :
     HenkinSet S ∅ (φ ⋎ ψ).val ↔ HenkinSet S ∅ φ.val ∨ HenkinSet S ∅ ψ.val := by
   have e : φ ⋎ ψ = ∼(∼φ ⋏ ∼ψ) := by simp
-  simp only [e, henkinSet_neg_iff S hS hcons, henkinSet_and_iff S hS hcons]
+  simp only [e, henkinSet_neg_iff S hcons, henkinSet_and_iff S hcons]
   tauto
 
 theorem henkinSet_exs_iff {φ : Semiformula V L 1} :
@@ -880,24 +879,24 @@ theorem henkinSet_exs_iff {φ : Semiformula V L 1} :
       ∃ u : V, HenkinSet S ∅ (φ.subst ![(Semiterm.fvar u : Semiterm V L 0)]).val := by
   constructor
   · intro h
-    obtain ⟨u, hu⟩ := HenkinSet.exists_substs1 hS IsFormulaSet.empty
+    obtain ⟨u, hu⟩ := HenkinSet.exists_substs1 IsFormulaSet.empty
       (not_derivable_empty_of_consistent hcons) (Semiformula.isSemiformula_one φ) h
     exact ⟨u, by simpa [substs1] using hu⟩
   · rintro ⟨u, hu⟩
-    exact henkinSet_of_tprovable_imp S hS hcons (TProof.subst_imp_exs (T := S) φ _) hu
+    exact henkinSet_of_tprovable_imp S hcons (TProof.subst_imp_exs (T := S) φ _) hu
 
 theorem henkinSet_all_iff {φ : Semiformula V L 1} :
     HenkinSet S ∅ (∀¹ φ).val ↔
       ∀ u : V, HenkinSet S ∅ (φ.subst ![(Semiterm.fvar u : Semiterm V L 0)]).val := by
   constructor
   · intro h u
-    exact henkinSet_of_tprovable_imp S hS hcons (TProof.all_imp_subst (T := S) φ _) h
+    exact henkinSet_of_tprovable_imp S hcons (TProof.all_imp_subst (T := S) φ _) h
   · intro h
     by_contra hn
-    have h₁ : HenkinSet S ∅ (∼(∀¹ φ)).val := (henkinSet_neg_iff S hS hcons).mpr hn
+    have h₁ : HenkinSet S ∅ (∼(∀¹ φ)).val := (henkinSet_neg_iff S hcons).mpr hn
     rw [Semiformula.neg_all] at h₁
-    obtain ⟨u, hu⟩ := (henkinSet_exs_iff S hS hcons).mp h₁
-    rw [Semiformula.substs_neg, henkinSet_neg_iff S hS hcons] at hu
+    obtain ⟨u, hu⟩ := (henkinSet_exs_iff S hcons).mp h₁
+    rw [Semiformula.substs_neg, henkinSet_neg_iff S hcons] at hu
     exact hu (h u)
 
 theorem henkinSet_conj_iff {k : ℕ} (v : Fin k → Formula V L) :
@@ -906,7 +905,7 @@ theorem henkinSet_conj_iff {k : ℕ} (v : Fin k → Formula V L) :
   | zero =>
     simpa using henkinSet_of_tprovable S (φ := (⊤ : Formula V L)) (by simp)
   | succ k ih =>
-    rw [Matrix.conj, henkinSet_and_iff S hS hcons, ih, Fin.forall_fin_succ]
+    rw [Matrix.conj, henkinSet_and_iff S hcons, ih, Fin.forall_fin_succ]
     exact Iff.rfl
 
 end closure
@@ -936,56 +935,56 @@ theorem henkinSet_equal_refl (t : Semiterm V L 0) : HenkinSet S ∅ (Semiformula
 
 theorem HenkinEq.refl (u : V) : HenkinEq S u u := henkinSet_equal_refl S (Semiterm.fvar u)
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
-include hS hcons
+variable (hcons : S.Consistent V)
+include hcons
 
 theorem henkinSet_equal_symm {s t : Semiterm V L 0}
     (h : HenkinSet S ∅ (Semiformula.equal s t).val) : HenkinSet S ∅ (Semiformula.equal t s).val :=
-  henkinSet_of_tprovable_imp S hS hcons (tprovable_equal_symm_imp S s t) h
+  henkinSet_of_tprovable_imp S hcons (tprovable_equal_symm_imp S s t) h
 
 theorem henkinSet_equal_trans {s t u : Semiterm V L 0}
     (h₁ : HenkinSet S ∅ (Semiformula.equal s t).val)
     (h₂ : HenkinSet S ∅ (Semiformula.equal t u).val) : HenkinSet S ∅ (Semiformula.equal s u).val :=
-  henkinSet_of_tprovable_imp S hS hcons (tprovable_equal_trans_imp S s t u)
-    ((henkinSet_and_iff S hS hcons).mpr ⟨h₁, h₂⟩)
+  henkinSet_of_tprovable_imp S hcons (tprovable_equal_trans_imp S s t u)
+    ((henkinSet_and_iff S hcons).mpr ⟨h₁, h₂⟩)
 
 theorem henkinSet_equal_func {k : ℕ} (f : L.Func k) {s u : SemitermVec V L k 0}
     (h : ∀ i, HenkinSet S ∅ (Semiformula.equal (s i) (u i)).val) :
     HenkinSet S ∅ (Semiformula.equal (Semiterm.func f s) (Semiterm.func f u)).val :=
-  henkinSet_of_tprovable_imp S hS hcons (tprovable_equal_func_imp S f s u)
-    ((henkinSet_conj_iff S hS hcons _).mpr h)
+  henkinSet_of_tprovable_imp S hcons (tprovable_equal_func_imp S f s u)
+    ((henkinSet_conj_iff S hcons _).mpr h)
 
 private theorem henkinSet_rel_imp {k : ℕ} (R : L.Rel k) {s u : SemitermVec V L k 0}
     (h : ∀ i, HenkinSet S ∅ (Semiformula.equal (s i) (u i)).val)
     (hs : HenkinSet S ∅ (Semiformula.rel R s).val) : HenkinSet S ∅ (Semiformula.rel R u).val :=
-  HenkinSet.modus_ponens hS IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) hs <|
-    henkinSet_of_tprovable_imp S hS hcons (tprovable_rel_congr_imp S R s u)
-      ((henkinSet_conj_iff S hS hcons _).mpr h)
+  HenkinSet.modus_ponens IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) hs <|
+    henkinSet_of_tprovable_imp S hcons (tprovable_rel_congr_imp S R s u)
+      ((henkinSet_conj_iff S hcons _).mpr h)
 
 theorem henkinSet_rel_iff {k : ℕ} (R : L.Rel k) {s u : SemitermVec V L k 0}
     (h : ∀ i, HenkinSet S ∅ (Semiformula.equal (s i) (u i)).val) :
     HenkinSet S ∅ (Semiformula.rel R s).val ↔ HenkinSet S ∅ (Semiformula.rel R u).val :=
-  ⟨henkinSet_rel_imp S hS hcons R h,
-    henkinSet_rel_imp S hS hcons R fun i ↦ henkinSet_equal_symm S hS hcons (h i)⟩
+  ⟨henkinSet_rel_imp S hcons R h,
+    henkinSet_rel_imp S hcons R fun i ↦ henkinSet_equal_symm S hcons (h i)⟩
 
 theorem HenkinEq.symm {u v : V} (h : HenkinEq S u v) : HenkinEq S v u :=
-  henkinSet_equal_symm S hS hcons h
+  henkinSet_equal_symm S hcons h
 
 theorem HenkinEq.trans {u v w : V} (h₁ : HenkinEq S u v) (h₂ : HenkinEq S v w) :
     HenkinEq S u w :=
-  henkinSet_equal_trans S hS hcons h₁ h₂
+  henkinSet_equal_trans S hcons h₁ h₂
 
 theorem exists_isRepresentative (u : V) : ∃ a, IsRepresentative S a ∧ HenkinEq S a u := by
   obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚫 2
     (P := fun a ↦ HenkinEq S a u) (henkinEq_definable S u) (x := u) (HenkinEq.refl S u)
-  exact ⟨a, fun y hy hya ↦ hmin y hy (HenkinEq.trans S hS hcons hya ha), ha⟩
+  exact ⟨a, fun y hy hya ↦ hmin y hy (HenkinEq.trans S hcons hya ha), ha⟩
 
 theorem IsRepresentative.eq_of_henkinEq {a b : V} (ha : IsRepresentative S a)
     (hb : IsRepresentative S b) (h : HenkinEq S a b) : a = b := by
   rcases lt_trichotomy a b with hab | hab | hab
   · exact (hb a hab h).elim
   · exact hab
-  · exact (ha b hab (HenkinEq.symm S hS hcons h)).elim
+  · exact (ha b hab (HenkinEq.symm S hcons h)).elim
 
 theorem exists_isRepresentative_henkinFunc {k : ℕ} (f : L.Func k) (v : Fin k → V) :
     ∃ y, IsRepresentative S y ∧
@@ -994,11 +993,11 @@ theorem exists_isRepresentative_henkinFunc {k : ℕ} (f : L.Func k) (v : Fin k �
   set t : Semiterm V L 0 := Semiterm.func f (fun i ↦ Semiterm.fvar (v i))
   have h₁ : S.internalize V ⊢ ∃¹ (Semiformula.equal t.bShift (Semiterm.bvar 0)) :=
     TProof.ex_intro! _ t <| by simpa [Semiformula.equal] using tprovable_equal_refl S t
-  obtain ⟨u, hu⟩ := (henkinSet_exs_iff S hS hcons).mp (henkinSet_of_tprovable S h₁)
-  obtain ⟨a, ha, hau⟩ := exists_isRepresentative S hS hcons u
+  obtain ⟨u, hu⟩ := (henkinSet_exs_iff S hcons).mp (henkinSet_of_tprovable S h₁)
+  obtain ⟨a, ha, hau⟩ := exists_isRepresentative S hcons u
   have h₂ : HenkinSet S ∅ (Semiformula.equal t (Semiterm.fvar u) : Formula V L).val := by
     simpa [Semiformula.equal] using hu
-  exact ⟨a, ha, henkinSet_equal_trans S hS hcons h₂ (HenkinEq.symm S hS hcons hau)⟩
+  exact ⟨a, ha, henkinSet_equal_trans S hcons h₂ (HenkinEq.symm S hcons hau)⟩
 
 theorem IsRepresentative.eq_of_henkinFunc {k : ℕ} (f : L.Func k) (v : Fin k → V) {y y' : V}
     (hy : IsRepresentative S y) (hy' : IsRepresentative S y')
@@ -1006,13 +1005,13 @@ theorem IsRepresentative.eq_of_henkinFunc {k : ℕ} (f : L.Func k) (v : Fin k �
       (Semiterm.fvar y) : Formula V L).val)
     (h' : HenkinSet S ∅ (Semiformula.equal (Semiterm.func f (fun i ↦ Semiterm.fvar (v i)))
       (Semiterm.fvar y') : Formula V L).val) : y = y' :=
-  hy.eq_of_henkinEq S hS hcons hy'
-    (henkinSet_equal_trans S hS hcons (henkinSet_equal_symm S hS hcons h) h')
+  hy.eq_of_henkinEq S hcons hy'
+    (henkinSet_equal_trans S hcons (henkinSet_equal_symm S hcons h) h')
 
 theorem henkinSet_equal_fvar_iff {a b : V} (ha : IsRepresentative S a) (hb : IsRepresentative S b) :
     HenkinSet S ∅ (Semiformula.equal (Semiterm.fvar a) (Semiterm.fvar b) : Formula V L).val ↔
       a = b :=
-  ⟨fun h ↦ ha.eq_of_henkinEq S hS hcons hb h, by rintro rfl; exact HenkinEq.refl S a⟩
+  ⟨fun h ↦ ha.eq_of_henkinEq S hcons hb h, by rintro rfl; exact HenkinEq.refl S a⟩
 
 end equality
 
@@ -1084,7 +1083,7 @@ end HenkinSet
 
 section satisfaction
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Presentation 𝚺 1]
 
 /-- The instance of the coded formula `a` by the free variables listed by the first `n` entries of
 `s` is in the Henkin set of `S`. -/
@@ -1146,31 +1145,31 @@ private lemma henkinSatisfies_ppair_iff {n p : V} (hp : IsSemiformula L (n + 1) 
   rw [Semiformula.val_subst_fvar, HenkinSatisfies, henkinFvarVec_ppair,
     substs1_subst_qVec (isSemitermVec_henkinFvarVec L n s) hp (by simp)]
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
-include hS hcons
+variable (hcons : S.Consistent V)
+include hcons
 
-omit hS hcons in
+omit hcons in
 lemma henkinSatisfies_verum (n s : V) : HenkinSatisfies S ^⊤ n s := by
   simpa [HenkinSatisfies] using henkinSet_of_tprovable S (φ := (⊤ : Formula V L)) (by simp)
 
 lemma not_henkinSatisfies_falsum (n s : V) : ¬HenkinSatisfies S ^⊥ n s := by
-  simpa [HenkinSatisfies] using henkinSet_not_falsum S hS hcons
+  simpa [HenkinSatisfies] using henkinSet_not_falsum S hcons
 
 lemma henkinSatisfies_and_iff {n p q : V} (hp : IsSemiformula L n p) (hq : IsSemiformula L n q)
     (s : V) :
     HenkinSatisfies S (p ^⋏ q) n s ↔ HenkinSatisfies S p n s ∧ HenkinSatisfies S q n s := by
-  rw [henkinSet_subst_iff hp, henkinSet_subst_iff hq, ← henkinSet_and_iff S hS hcons]
+  rw [henkinSet_subst_iff hp, henkinSet_subst_iff hq, ← henkinSet_and_iff S hcons]
   simp [HenkinSatisfies, hp.isUFormula, hq.isUFormula]
 
 lemma henkinSatisfies_or_iff {n p q : V} (hp : IsSemiformula L n p) (hq : IsSemiformula L n q)
     (s : V) :
     HenkinSatisfies S (p ^⋎ q) n s ↔ HenkinSatisfies S p n s ∨ HenkinSatisfies S q n s := by
-  rw [henkinSet_subst_iff hp, henkinSet_subst_iff hq, ← henkinSet_or_iff S hS hcons]
+  rw [henkinSet_subst_iff hp, henkinSet_subst_iff hq, ← henkinSet_or_iff S hcons]
   simp [HenkinSatisfies, hp.isUFormula, hq.isUFormula]
 
 lemma henkinSatisfies_neg_iff {n p : V} (hp : IsSemiformula L n p) (s : V) :
     HenkinSatisfies S (neg L p) n s ↔ ¬HenkinSatisfies S p n s := by
-  rw [henkinSet_subst_iff hp, ← henkinSet_neg_iff S hS hcons, HenkinSatisfies,
+  rw [henkinSet_subst_iff hp, ← henkinSet_neg_iff S hcons, HenkinSatisfies,
     substs_neg hp (isSemitermVec_henkinFvarVec L n s)]
   rfl
 
@@ -1181,7 +1180,7 @@ lemma henkinSatisfies_all_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s : V)
     simpa using hp.subst hw.qVec⟩
   have h₁ : HenkinSatisfies S (^∀ p) n s ↔ HenkinSet S ∅ (∀¹ φ).val := by
     simp [HenkinSatisfies, φ, hp.isUFormula]
-  rw [h₁, henkinSet_all_iff S hS hcons]
+  rw [h₁, henkinSet_all_iff S hcons]
   exact forall_congr' fun u ↦ (henkinSatisfies_ppair_iff hp s u).symm
 
 lemma henkinSatisfies_exs_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s : V) :
@@ -1191,10 +1190,10 @@ lemma henkinSatisfies_exs_iff {n p : V} (hp : IsSemiformula L (n + 1) p) (s : V)
     simpa using hp.subst hw.qVec⟩
   have h₁ : HenkinSatisfies S (^∃ p) n s ↔ HenkinSet S ∅ (∃¹ φ).val := by
     simp [HenkinSatisfies, φ, hp.isUFormula]
-  rw [h₁, henkinSet_exs_iff S hS hcons]
+  rw [h₁, henkinSet_exs_iff S hcons]
   exact exists_congr fun u ↦ (henkinSatisfies_ppair_iff hp s u).symm
 
-omit hS hcons in
+omit hcons in
 lemma henkinSatisfies_zero_iff {p : V} (hp : IsFormula L p) (s : V) :
     HenkinSatisfies S p 0 s ↔ HenkinSet S ∅ p := by
   rw [HenkinSatisfies, henkinFvarVec_zero,
@@ -1251,8 +1250,8 @@ private lemma termSubstVec_matrixToVec {n : V} {k : ℕ} {t : Fin k → V}
   beta_reduce at e'
   rw [e']
 
-variable (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
-include hS hcons
+variable (hcons : S.Consistent V)
+include hcons
 
 variable [𝗘𝗤 L ⪯ S]
 
@@ -1263,7 +1262,7 @@ lemma henkinSatisfies_rel_iff {k : ℕ} (R : L.Rel k) {n : V} {t z : Fin k → V
   have hv := (isSemitermVec_matrixToVec ht).isUTerm
   rw [HenkinSatisfies, substs_rel (by simp) hv, termSubstVec_matrixToVec ht s,
     ← Semiformula.rel_val]
-  exact henkinSet_rel_iff S hS hcons R fun j ↦ (henkinEquates_iff (ht j) s (z j)).mp (h j)
+  exact henkinSet_rel_iff S hcons R fun j ↦ (henkinEquates_iff (ht j) s (z j)).mp (h j)
 
 lemma henkinEquates_func_iff {k : ℕ} (f : L.Func k) {n : V} {t z : Fin k → V}
     (ht : ∀ j, IsSemiterm L n (t j)) (s y : V) (h : ∀ j, HenkinEquates S (t j) n s (z j)) :
@@ -1281,25 +1280,25 @@ lemma henkinEquates_func_iff {k : ℕ} (f : L.Func k) {n : V} {t z : Fin k → V
     change termSubst L _ _ = _
     rw [Semiterm.func_val, termSubst_func (by simp) hv.isUTerm, termSubstVec_matrixToVec ht s]
   rw [e]
-  have hfz := henkinSet_equal_func S hS hcons f
+  have hfz := henkinSet_equal_func S hcons f
     fun j ↦ (henkinEquates_iff (ht j) s (z j)).mp (h j)
   constructor
   · intro hf
-    exact henkinSet_equal_trans S hS hcons (henkinSet_equal_symm S hS hcons hfz) hf
+    exact henkinSet_equal_trans S hcons (henkinSet_equal_symm S hcons hfz) hf
   · intro hf
-    exact henkinSet_equal_trans S hS hcons hfz hf
+    exact henkinSet_equal_trans S hcons hfz hf
 
 lemma exists_henkinEquates {n t : V} (ht : IsSemiterm L n t) (s : V) :
     ∃ z, IsRepresentative S z ∧ HenkinEquates S t n s z := by
   let u : Term V L := ⟨termSubst L (henkinFvarVec n s) t, isSemiterm_termSubst ht s⟩
   have h₁ : S.internalize V ⊢ ∃¹ (Semiformula.equal u.bShift (Semiterm.bvar 0)) :=
     TProof.ex_intro! _ u <| by simpa [Semiformula.equal] using tprovable_equal_refl S u
-  obtain ⟨w, hw⟩ := (henkinSet_exs_iff S hS hcons).mp (henkinSet_of_tprovable S h₁)
-  obtain ⟨z, hz, hzw⟩ := exists_isRepresentative S hS hcons w
+  obtain ⟨w, hw⟩ := (henkinSet_exs_iff S hcons).mp (henkinSet_of_tprovable S h₁)
+  obtain ⟨z, hz, hzw⟩ := exists_isRepresentative S hcons w
   have h₂ : HenkinSet S ∅ (Semiformula.equal u (Semiterm.fvar w) : Formula V L).val := by
     simpa [Semiformula.equal] using hw
   exact ⟨z, hz, (henkinEquates_iff ht s z).mpr
-    (henkinSet_equal_trans S hS hcons h₂ (HenkinEq.symm S hS hcons hzw))⟩
+    (henkinSet_equal_trans S hcons h₂ (HenkinEq.symm S hcons hzw))⟩
 
 lemma henkinSatisfies_rel_iff_forall {k : ℕ} (R : L.Rel k) {n : V} {t : Fin k → V}
     (ht : ∀ j, IsSemiterm L n (t j)) (s : V) :
@@ -1308,10 +1307,10 @@ lemma henkinSatisfies_rel_iff_forall {k : ℕ} (R : L.Rel k) {n : V} {t : Fin k 
       HenkinSatisfies S (^rel (k : V) ⌜R⌝ (matrixToVec t)) n s := by
   constructor
   · intro h
-    choose z hz using fun j ↦ exists_henkinEquates hS hcons (ht j) s
-    exact (henkinSatisfies_rel_iff hS hcons R ht s fun j ↦ (hz j).2).mpr (h z hz)
+    choose z hz using fun j ↦ exists_henkinEquates hcons (ht j) s
+    exact (henkinSatisfies_rel_iff hcons R ht s fun j ↦ (hz j).2).mpr (h z hz)
   · intro h z hz
-    exact (henkinSatisfies_rel_iff hS hcons R ht s fun j ↦ (hz j).2).mp h
+    exact (henkinSatisfies_rel_iff hcons R ht s fun j ↦ (hz j).2).mp h
 
 lemma henkinEquates_func_iff_forall {k : ℕ} (f : L.Func k) {n : V} {t : Fin k → V}
     (ht : ∀ j, IsSemiterm L n (t j)) (s y : V) :
@@ -1321,12 +1320,12 @@ lemma henkinEquates_func_iff_forall {k : ℕ} (f : L.Func k) {n : V} {t : Fin k 
       HenkinEquates S (^func (k : V) ⌜f⌝ (matrixToVec t)) n s y := by
   constructor
   · intro h
-    choose z hz using fun j ↦ exists_henkinEquates hS hcons (ht j) s
-    exact (henkinEquates_func_iff hS hcons f ht s y fun j ↦ (hz j).2).mpr (h z hz)
+    choose z hz using fun j ↦ exists_henkinEquates hcons (ht j) s
+    exact (henkinEquates_func_iff hcons f ht s y fun j ↦ (hz j).2).mpr (h z hz)
   · intro h z hz
-    exact (henkinEquates_func_iff hS hcons f ht s y fun j ↦ (hz j).2).mp h
+    exact (henkinEquates_func_iff hcons f ht s y fun j ↦ (hz j).2).mp h
 
-omit hS hcons [𝗘𝗤 L ⪯ S] in
+omit hcons [𝗘𝗤 L ⪯ S] in
 lemma henkinEquates_bvar_iff {n i : V} (hi : i < n) (s z : V) :
     HenkinEquates S (^#i) n s z ↔ HenkinEq S ((dec s).[i]) z := by
   simp [HenkinEquates, HenkinEq, Semiformula.equal, quote_rel_def,
@@ -1338,10 +1337,9 @@ end satisfaction
 
 section arithmetic
 
-variable {S : ArithmeticTheory} [S.Δ₁] [𝗘𝗤 ℒₒᵣ ⪯ S]
-  (hS : ∀ p ∈ S.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (hcons : S.Consistent V)
+variable {S : ArithmeticTheory} [S.Presentation 𝚺 1] [𝗘𝗤 ℒₒᵣ ⪯ S] (hcons : S.Consistent V)
 
-include hS hcons
+include hcons
 
 /-- Satisfaction in the Henkin set of an arithmetical theory respects provable equality of the
 first entry of the list. -/
@@ -1354,31 +1352,31 @@ lemma henkinSatisfies_ppair_of_henkinEq {n p : V} (hp : IsSemiformula ℒₒᵣ 
     ext; simp [Semiformula.equal, Arithmetic.qqEQ]
   have huv' : HenkinSet S ∅ (Semiterm.fvar u ≐ Semiterm.fvar v : Formula V ℒₒᵣ).val := by
     rw [← e]; exact huv
-  exact HenkinSet.modus_ponens hS IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) h
-    (henkinSet_of_tprovable_imp S hS hcons (Arithmetic.replace S _ _ _) huv')
+  exact HenkinSet.modus_ponens IsFormulaSet.empty (not_derivable_empty_of_consistent hcons) h
+    (henkinSet_of_tprovable_imp S hcons (Arithmetic.replace S _ _ _) huv')
 
 lemma henkinSatisfies_all_iff_isRepresentative {n p : V} (hp : IsSemiformula ℒₒᵣ (n + 1) p)
     (s : V) :
     HenkinSatisfies S (^∀ p) n s ↔
       ∀ y, IsRepresentative S y → HenkinSatisfies S p (n + 1) (ppair y s) := by
-  rw [henkinSatisfies_all_iff hS hcons hp]
+  rw [henkinSatisfies_all_iff hcons hp]
   constructor
   · intro h y _
     exact h y
   · intro h u
-    obtain ⟨y, hy, hyu⟩ := exists_isRepresentative S hS hcons u
-    exact henkinSatisfies_ppair_of_henkinEq hS hcons hp s hyu (h y hy)
+    obtain ⟨y, hy, hyu⟩ := exists_isRepresentative S hcons u
+    exact henkinSatisfies_ppair_of_henkinEq hcons hp s hyu (h y hy)
 
 lemma henkinSatisfies_exs_iff_isRepresentative {n p : V} (hp : IsSemiformula ℒₒᵣ (n + 1) p)
     (s : V) :
     HenkinSatisfies S (^∃ p) n s ↔
       ∃ y, IsRepresentative S y ∧ HenkinSatisfies S p (n + 1) (ppair y s) := by
-  rw [henkinSatisfies_exs_iff hS hcons hp]
+  rw [henkinSatisfies_exs_iff hcons hp]
   constructor
   · rintro ⟨u, hu⟩
-    obtain ⟨y, hy, hyu⟩ := exists_isRepresentative S hS hcons u
-    exact ⟨y, hy, henkinSatisfies_ppair_of_henkinEq hS hcons hp s
-      (HenkinEq.symm S hS hcons hyu) hu⟩
+    obtain ⟨y, hy, hyu⟩ := exists_isRepresentative S hcons u
+    exact ⟨y, hy, henkinSatisfies_ppair_of_henkinEq hcons hp s
+      (HenkinEq.symm S hcons hyu) hu⟩
   · rintro ⟨y, -, hy⟩
     exact ⟨y, hy⟩
 

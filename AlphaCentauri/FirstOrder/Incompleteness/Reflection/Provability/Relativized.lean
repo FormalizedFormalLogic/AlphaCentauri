@@ -86,7 +86,7 @@ instance RelativizedHypothesis.defined (n : ℕ) :
 
 end hypothesis
 
-variable (T : ArithmeticTheory) [T.Δ₁] {n : ℕ}
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] {n : ℕ}
 
 /-- The `𝚺ᴬ_[n + 1]` formula `Prov^n_T(x)`: `Prov^0_T` is the standard provability predicate
 of `T`, and `Prov^{n + 1}_T(x)` says that `T` proves `x` from the formula `H(c̄)` stating that `c`

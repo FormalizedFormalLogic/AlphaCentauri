@@ -16,7 +16,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 /-- `Con(Tₙ)` is not provable in `T` from any `n` instances of the local reflection schema of `T`,
 provided that `Tₙ` is consistent.

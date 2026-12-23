@@ -17,7 +17,8 @@ universe u
 
 namespace Logic.SV
 
-variable {α : Type u} {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T] {A : Formula α}
+variable {α : Type u} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
+  {A : Formula α}
 
 lemma arithmetical_soundness (h : 𝐒𝐕 ⊢ A) (f : Sigma1Realization α) :
     ℕ↓[ℒₒᵣ] ⊧ f.toRealization T A := by

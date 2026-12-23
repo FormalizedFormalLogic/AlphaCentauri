@@ -122,7 +122,7 @@ lemma and_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (hφ : (ℒₒᵣ).IsSentence φ) 
 
 section Theory
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 lemma provable (hφ : IsFormula ℒₒᵣ φ)
     (h : ∀ a : V, (ℒₒᵣ).IsSentence a → V ⊧/![a] τ → Provable T a) :
@@ -134,13 +134,14 @@ lemma provable (hφ : IsFormula ℒₒᵣ φ)
   rintro ⟨a, ha, hτ, hxa⟩
   exact ⟨a, hxa, h a ha hτ⟩
 
-lemma of_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (h : Provable T φ) :
-    FefermanProvable T.Δ₁ch.val φ := by
+lemma of_provable (h : Provable T φ) :
+    FefermanProvable (Theory.Presentation.prenex T).val φ := by
   obtain ⟨d, hd, hd'⟩ := h
-  obtain ⟨c, hcd, hc⟩ := finset_comprehension₁ (Γ := 𝚺) (P := (· ∈ T.Δ₁Class)) (by definability)
-    (d + 1)
+  obtain ⟨c, hcd, hc⟩ := finset_comprehension₁ (Γ := 𝚺)
+    (P := fun p ↦ p ∈ T.axiomClass ∧ (ℒₒᵣ).IsSentence p) (by definability) (d + 1)
   obtain ⟨t, ht, -⟩ := sigma₁_replacement (f := neg ℒₒᵣ) (by definability) c
-  replace ht (x : V) : x ∈ t ↔ ∃ p ≤ d, p ∈ T.Δ₁Class ∧ x = neg ℒₒᵣ p := by
+  replace ht (x : V) : x ∈ t ↔ ∃ p ≤ d, (p ∈ T.axiomClass ∧ (ℒₒᵣ).IsSentence p) ∧
+      x = neg ℒₒᵣ p := by
     rw [ht]
     constructor
     · rintro ⟨p, hp, rfl⟩
@@ -149,26 +150,27 @@ lemma of_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence 
     · rintro ⟨p, hpd, hp, rfl⟩
       exact ⟨p, (hc p (le_iff_lt_succ.mp hpd)).mpr hp, rfl⟩
   have h₁ (x : V) (hx : x ∈ t) : (ℒₒᵣ).IsSentence x := by
-    obtain ⟨p, -, hp, rfl⟩ := (ht x).mp hx
-    simpa using hT p hp
+    obtain ⟨p, -, ⟨-, hp⟩, rfl⟩ := (ht x).mp hx
+    simpa using hp
   refine ⟨_, Derivation.derivable_union_of_replacement (fun x hx ↦ (h₁ x hx).isSemiformula)
     (setShift_eq_self fun x hx ↦ (h₁ x hx).shift_eq) ?_ hd', ?_⟩
-  · intro p hp hpT
-    use p, (ht _).mpr ⟨p, hp, hpT, rfl⟩
-    exact Derivable.em (by simp [(hT p hpT).isSemiformula]) p (by simp) (by simp)
+  · intro p hp hps hpT
+    use p, (ht _).mpr ⟨p, hp, ⟨hpT, hps⟩, rfl⟩
+    exact Derivable.em (by simp [hps.isSemiformula]) p (by simp) (by simp)
   · intro x hx
     rcases mem_cup_iff.mp hx with hx | hx
     · exact Or.inl (by simpa [hd] using hx)
-    · obtain ⟨p, -, hp, rfl⟩ := (ht x).mp hx
-      exact Or.inr ⟨p, hT p hp, hp, rfl⟩
+    · obtain ⟨p, -, ⟨hpT, hp⟩, rfl⟩ := (ht x).mp hx
+      exact Or.inr ⟨p, hp, hpT, rfl⟩
 
-lemma iff_provable (hT : ∀ p ∈ T.Δ₁Class (V := V), (ℒₒᵣ).IsSentence p) (hφ : IsFormula ℒₒᵣ φ) :
-    FefermanProvable T.Δ₁ch.val φ ↔ Provable T φ := by
+lemma iff_provable (hφ : IsFormula ℒₒᵣ φ) :
+    FefermanProvable (Theory.Presentation.prenex T).val φ ↔ Provable T φ := by
   constructor
   · apply provable hφ
     intro a ha haT
-    exact (Derivable.by_axm (by simp [ha.isSemiformula]) a (by simp) haT).toProvable
-  · exact of_provable hT
+    exact (Derivable.by_axm (by simp [ha.isSemiformula]) a (by simp) ha
+      (show a ∈ T.axiomClass from haT)).toProvable
+  · exact of_provable
 
 end Theory
 
@@ -182,7 +184,7 @@ lemma standard_iff {φ : ArithmeticSentence} :
         exact lt_of_mem hσ
       · intro σ _ σ' _ h
         simpa [neg_inj_iff] using h
-    let _ := Theory.Δ₁.ofFinite _ hU
+    let _ := Theory.Presentation.ofFinite _ hU
     apply (WeakerThan.ofSubset (fun σ hσ ↦ hσ.1) :
       {σ : ArithmeticSentence | ℕ ⊧/![⌜σ⌝] τ ∧ neg ℒₒᵣ (⌜σ⌝ : ℕ) ∈ s} ⪯ _).pbl
     apply Provable.sound
@@ -194,30 +196,28 @@ lemma standard_iff {φ : ArithmeticSentence} :
     exact ⟨_, rfl, internalize_provability <| by_axm (And.intro hτ hx)⟩
   · intro h
     obtain ⟨U, hU, hfin, hφ⟩ := Compact.finite_provable h
-    let _ := Theory.Δ₁.ofFinite U hfin
-    have hT (p : ℕ) (hp : p ∈ Theory.Δ₁Class U) : ∃ σ ∈ U, p = ⌜σ⌝ := by
-      simpa using (Derivation.mem_deltaClass_ofList_iff hfin.toFinset.toList p).mp hp
-    apply mono _ <| of_provable _ (internalize_provability hφ)
-    · intro a _ ha
-      obtain ⟨σ, hσ, rfl⟩ := hT a ha
-      exact hU hσ
-    · intro a ha
-      obtain ⟨σ, -, rfl⟩ := hT a ha
-      exact .quote σ
+    let _ := Theory.Presentation.ofFinite U hfin
+    have hT (p : ℕ) (hp : p ∈ Theory.axiomClass U) : ∃ σ ∈ U, p = ⌜σ⌝ := by
+      simpa using (mem_axiomClass_ofFinite_iff hfin p).mp hp
+    apply mono _ <| of_provable (internalize_provability hφ)
+    intro a _ ha
+    obtain ⟨σ, hσ, rfl⟩ := hT a ha
+    exact hU hσ
 
 end FefermanProvable
 
 /-- Over `𝗜𝚺₁`, provability from the canonical representation of `T` is the standard provability
 predicate of `T`. -/
-theorem provable_fefermanProvabilityPred_iff_standardProvability (T : ArithmeticTheory) [T.Δ₁]
-    [Theory.Δ₁.Sentential T] (φ : ArithmeticSentence) :
-    𝗜𝚺₁ ⊢ fefermanProvabilityPred T.Δ₁ch.val φ 🡘 T.standardProvability φ :=
+theorem provable_fefermanProvabilityPred_iff_standardProvability (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] (φ : ArithmeticSentence) :
+    𝗜𝚺₁ ⊢ fefermanProvabilityPred (Theory.Presentation.prenex T).val φ 🡘
+      T.standardProvability φ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using
-      FefermanProvable.iff_provable (Theory.Δ₁.Sentential.forall_isSentence (V := V) T) (by simp)
+    simpa [models_iff, standardProvability_def, -Bounding.Prenex.val_sigmaInv] using
+      FefermanProvable.iff_provable (V := V) (T := T) (φ := ⌜φ⌝) (by simp)
 
-lemma provable_fefermanCon_iff_consistent (T : ArithmeticTheory) [T.Δ₁] [Theory.Δ₁.Sentential T] :
-    𝗜𝚺₁ ⊢ fefermanCon T.Δ₁ch.val 🡘 T.consistent.val := by
+lemma provable_fefermanCon_iff_consistent (T : ArithmeticTheory) [T.Presentation 𝚺 1] :
+    𝗜𝚺₁ ⊢ fefermanCon (Theory.Presentation.prenex T).val 🡘 T.consistent.val := by
   have h := provable_fefermanProvabilityPred_iff_standardProvability T ⊥
   change 𝗜𝚺₁ ⊢ ∼_ 🡘 ∼_
   cl_prover [h]

@@ -301,7 +301,7 @@ private lemma of_insert_falsum_aux (r : V) :
       ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
       ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
       ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, w, rfl, -, -, hw⟩)
     <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
       fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
       fstIdx_axm] at hd1 <;> subst hd1
@@ -314,7 +314,7 @@ private lemma of_insert_falsum_aux (r : V) :
     · exact falsum_wk ih' hsF hsub hd₀
     · exact falsum_shift ih' hsF hsh hd₀
     · exact falsum_cut ih' he hd₁ hd₂
-    · exact absurd hT (not_mem_empty_Δ₁Class x)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- Deleting `⊥` from a sequent derivable with cut rank at most `r` over the empty theory leaves
 it derivable with cut rank at most `r`. -/
@@ -323,11 +323,6 @@ lemma of_insert_falsum {s : V} (h : RankedDerivable (∅ : Theory L) r (insert ^
   obtain ⟨d, hd⟩ := h
   exact of_insert_falsum_aux r d s (le_of_fstIdx_eq_insert hd.1) hd
 
-
-/-- The empty theory has no axioms, so in particular none that is not a sentence. -/
-private lemma isSentence_of_mem_empty (p : V) (hp : p ∈ (∅ : Theory L).Δ₁Class) :
-    L.IsSentence p :=
-  absurd hp (not_mem_empty_Δ₁Class p)
 
 /-- From the free instance of `p` beside the shifted sequent, the instance of `p` at a term beside
 the sequent itself. -/
@@ -347,7 +342,7 @@ lemma substs1_of_free {t p s : V} (ht : IsTerm L t) (hp : IsSemiformula L 1 p)
     have hx' : x < len ι := by rwa [hιl]
     exact ⟨hx', by simp [hx']⟩
   have h₂ : ∀ x < p + s, x < len ι ∧ ι.[x] = ^&x := fun x hx ↦ ⟨by rwa [hιl], hι x hx⟩
-  have := rewrite isSentence_of_mem_empty hu h
+  have := rewrite hu h
   rwa [fvSubstImage_insert, free,
     fvSubst_substs1 hu (by simp : IsSemiterm L 0 (^&0 : V)) hp.shift, h₀,
     fvSubst_shift h₁ hp (by simp), fvSubst_eq_self h₂ hp (by simp),
@@ -373,7 +368,7 @@ lemma shift_substs1_of_fvar {M t p s : V} (ht : IsTerm L t) (hp : IsSemiformula 
       simp
     · rw [(hw i (by rwa [hwl] at hi)).2 hiM]
       exact ht⟩
-  have := rewrite isSentence_of_mem_empty hwc h
+  have := rewrite hwc h
   rwa [fvSubstImage_insert, fvSubst_substs1 hwc (by simp : IsSemiterm L 0 (^&M : V)) hp,
     termFvSubst_fvar, ite_eq_left hM, (hw M (by simp)).2 le_rfl, fvSubst_eq_shift hM hw₁ hp hpM,
     fvSubstImage_eq_setShift hM hw₁ hs hsM] at this
@@ -522,7 +517,7 @@ private lemma inversion_and_aux (r : V) :
       ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
       ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
       ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, w, rfl, -, -, hw⟩)
     <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
       fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
       fstIdx_axm] at hd1 <;> subst hd1
@@ -535,7 +530,7 @@ private lemma inversion_and_aux (r : V) :
     · exact inversion_and_wk hc ih' hcsF hsub hd₀
     · exact inversion_and_shift hc ih' hcsF hsh hd₀
     · exact inversion_and_cut hc ih' he hd₁ hd₂
-    · exact absurd hT (not_mem_empty_Δ₁Class x)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- Inversion for the conjunction rule: a derivation of cut rank at most `r` of a sequent
 containing `p ^⋏ q` yields, for either conjunct `c`, a derivation of cut rank at most `r` of the
@@ -680,7 +675,7 @@ private lemma inversion_or_aux (r : V) :
       ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
       ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
       ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ |
-      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, rfl, -, hT⟩)
+      ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ | ⟨Γ, x, w, rfl, -, -, hw⟩)
     <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
       fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
       fstIdx_axm] at hd1 <;> subst hd1
@@ -693,7 +688,7 @@ private lemma inversion_or_aux (r : V) :
     · exact inversion_or_wk ih' htF hsub hd₀
     · exact inversion_or_shift ih' htF hsh hd₀
     · exact inversion_or_cut ih' he hd₁ hd₂
-    · exact absurd hT (not_mem_empty_Δ₁Class x)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- Inversion for the disjunction rule: a derivation of cut rank at most `r` of a sequent
 containing `p ^⋎ q` yields a derivation of cut rank at most `r` of the sequent with both
@@ -886,7 +881,7 @@ private lemma inversion_all_aux :
       ⟨Γ, a, b, dp, dq, rfl, hab, hdp, hdq⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
       ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, u, d₀, rfl, ha, hu, hd₀⟩ |
       ⟨Γ, d₀, rfl, hsub, hd₀⟩ | ⟨Γ, d₀, rfl, hsh, hd₀⟩ | ⟨Γ, e, d₁, d₂, rfl, he, hd₁, hd₂⟩ |
-      ⟨Γ, e, rfl, -, he⟩)
+      ⟨Γ, e, w, rfl, -, -, hw⟩)
     <;> simp only [fstIdx_axL, fstIdx_verumIntro, fstIdx_andIntro, fstIdx_orIntro,
       fstIdx_allIntro, fstIdx_exsIntro, fstIdx_wkRule, fstIdx_shiftRule, fstIdx_cutRule,
       fstIdx_axm] at hd1 <;> subst hd1
@@ -899,7 +894,7 @@ private lemma inversion_all_aux :
     · exact inversion_all_wk ih' htB ht hpF hsF hsub hd₀
     · exact inversion_all_shift ih' ht hpF hsF hsh hd₀
     · exact inversion_all_cut ih' htB ht he hd₁ hd₂
-    · exact absurd he (not_mem_empty_Δ₁Class e)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- Inversion for the universal rule: a derivation of cut rank at most `r` of a sequent containing
 `^∀ p` yields, for every term `t`, one of the sequent with the instance of `p` at `t` in place of
@@ -1005,8 +1000,7 @@ private lemma exists_rewriting (r : V) :
   apply ISigma1.exists_sigma1Function_of_forall_exists (by unfold IsRewriting; definability)
   intro x
   by_cases h : RankedDerivation (∅ : Theory L) r (π₂ x) ∧ IsSemitermVec L (len (π₁ x)) 0 (π₁ x)
-  · obtain ⟨y, hy⟩ := RankedDerivable.rewrite (fun p hp ↦ absurd hp (not_mem_empty_Δ₁Class p))
-      h.2 ⟨π₂ x, rfl, h.1⟩
+  · obtain ⟨y, hy⟩ := RankedDerivable.rewrite h.2 ⟨π₂ x, rfl, h.1⟩
     exact ⟨y, fun _ _ ↦ hy⟩
   · exact ⟨0, fun h₁ h₂ ↦ absurd ⟨h₁, h₂⟩ h⟩
 
@@ -1252,8 +1246,7 @@ private lemma cut_aux_shift {d₀ : V} (hρ : ∀ x, IsRewriting L r x (ρ x))
       le_add_self _ le_add_self
       (by rwa [formulaComplexity_shift hp₀F.isUFormula] at hpc)
       ((isZeroOrExs_shift_iff hp₀F.isUFormula).mp hpg) hd₀ h₂ he'
-    have h₃ := RankedDerivable.rewrite (fun q hq ↦ absurd hq (not_mem_empty_Δ₁Class q))
-      (isSemitermVec_freshVec (s + d)) h
+    have h₃ := RankedDerivable.rewrite (isSemitermVec_freshVec (s + d)) h
     rwa [fvSubstImage_fvSubstImage_eq_self hw hwv hsF le_self_add] at h₃
   · exact .wk hsF (fun x hx ↦ mem_of_mem_insert_of_ne (hsub hx) (by rintro rfl; exact hp' hx))
       (.shift_m ⟨d₀, rfl, hd₀⟩)
@@ -1312,7 +1305,7 @@ private lemma cut_aux (r : V) :
       ⟨Γ, a, b, da, db, rfl, hab, hda, hdb⟩ | ⟨Γ, a, b, d₀, rfl, hab, hd₀⟩ |
       ⟨Γ, a, d₀, rfl, ha, hd₀⟩ | ⟨Γ, a, t, d₀, rfl, ha, ht, hd₀⟩ |
       ⟨Γ, d₀, rfl, hΓ, hd₀⟩ | ⟨Γ, d₀, rfl, rfl, hd₀⟩ | ⟨Γ, q, d₁, d₂, rfl, hq, hd₁, hd₂⟩ |
-      ⟨Γ, q, rfl, -, hT⟩)
+      ⟨Γ, q, w, rfl, -, -, hw⟩)
     · rw [fstIdx_axL] at hsub hΓF
       exact cut_aux_axL hΓF hsF hpF hq hnq hsub he
     · rw [fstIdx_verumIntro] at hsub
@@ -1334,7 +1327,7 @@ private lemma cut_aux (r : V) :
       exact cut_aux_shift hρR ih' hpc hpg hsF hd₀ hsub he
     · rw [fstIdx_cutRule] at hsub
       exact cut_aux_cut ih' hpc hpg hq hd₁ hd₂ hsub he
-    · exact absurd hT (not_mem_empty_Δ₁Class q)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-! ### Lowering the cut rank -/
 
@@ -1431,8 +1424,8 @@ lemma RankedDerivable.of_succ {s : V} (h : RankedDerivable (∅ : Theory L) (r +
     simp only [cutRank_cutRule, max_le_iff] at hr
     simpa using RankedDerivable.cut_of_le (le_of_add_le_add_right hr.2) (hd₁.1 ▸ ih₁ hr.1.1)
       (hd₂.1 ▸ ih₂ hr.1.2)
-  | hRoot s _ p _ hT =>
-    exact absurd hT (not_mem_empty_Δ₁Class p)
+  | hRoot s _ p w _ _ hw =>
+    exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- Cut elimination: every sequent derivable over the empty theory is cut-free derivable.
 - [Bus98, Theorem 2.4.2]
@@ -1911,7 +1904,7 @@ lemma CutFreeDerivation.case_instance {X d : V} (hsub : ∀ r ∈ X, ∀ q ∈ s
   rcases hd.case with ⟨hs,
     (h | h | ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, dpq, rfl, hpq, hdpq⟩ |
       ⟨s, p, dp, rfl, hp, hdp⟩ | ⟨s, p, t, dp, rfl, hp, ht, hdp⟩ | ⟨s, d', rfl, hd's, hd'⟩ |
-      ⟨s, d', rfl, rfl, hd'⟩ | ⟨s, p, rfl, -, hT⟩)⟩
+      ⟨s, d', rfl, rfl, hd'⟩ | ⟨s, p, w, rfl, -, -, hw⟩)⟩
   · exact ⟨hs, Or.inl h⟩
   · exact ⟨hs, Or.inr <| Or.inl h⟩
   · rw [fstIdx_andIntro] at hX
@@ -1941,7 +1934,7 @@ lemma CutFreeDerivation.case_instance {X d : V} (hsub : ∀ r ∈ X, ∀ q ∈ s
     exact ⟨hs, by
       disj 8
       exact ⟨_, d', rfl, rfl, hd', Instance.of_forall_mem_setShift hsent hd'.isFormulaSet hX⟩⟩
-  · exact absurd hT (not_mem_empty_Δ₁Class p)
+  · exact absurd hw Theory.not_isAxiomWitness_empty
 
 end Instance
 
@@ -2266,7 +2259,7 @@ theorem CutFreeDerivable.atomicCutFreeDerivable {s : V}
     simpa using AtomicCutFreeDerivable.ex_m h ht ih
   | hWk s hs d h hd ih => simpa using AtomicCutFreeDerivable.wk hs h ih
   | hShift s hs d h hd ih => simpa [h] using AtomicCutFreeDerivable.shift_m ih
-  | hRoot s hs p hp hT => exact absurd hT (not_mem_empty_Δ₁Class p)
+  | hRoot s hs p w hp hσ hw => exact absurd hw Theory.not_isAxiomWitness_empty
 
 end AtomicIdentity
 

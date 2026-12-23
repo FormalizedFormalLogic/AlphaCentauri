@@ -41,7 +41,7 @@ section
 
 open FirstOrder FirstOrder.Arithmetic
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T]
+variable {α : Type*} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔 ⪯ T]
 
 /-- Arithmetical soundness of `𝐈𝐋`: every theorem of `𝐈𝐋` is provable in `T`
 when `□` is read as provability in `T` and `▷` as formalized relative interpretability over `T`.

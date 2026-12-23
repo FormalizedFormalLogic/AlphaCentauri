@@ -63,7 +63,7 @@ private lemma exists_sigmaOneMatrix_diagonalGraph_unique :
 
 section
 
-variable (U : ArithmeticTheory) [U.Δ₁]
+variable (U : ArithmeticTheory) [U.Presentation 𝚺 1]
 
 /-- The formula `∃ b w, J(b) ∧ J(w) ∧ S(w, b, x) ∧ ¬B(b)`, where `S` is the bounded matrix of
 `b = x(⌜x⌝)` and `B` is provability in `U` along the cut defined by `J`. -/
@@ -175,8 +175,6 @@ private lemma exists_models_diagonalSentence_iff :
     use e ((⌜G⌝ : ℕ) : S), e (w : S), (hJ _).mpr ⟨_, ClosedCut.natCast_mem I _, rfl⟩,
       (hJ _).mpr ⟨_, ClosedCut.natCast_mem I _, rfl⟩, (hSm _ _).mpr hwS
     rwa [hB]
-
-variable [∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], EA.LocallyDelta0Axioms U V]
 
 open DirectTranslation in
 /-- `𝗘𝗔 ∪ 𝗕𝚺₁` does not prove the consistency of a theory `U` containing `𝗣𝗔⁻`, if in every model

@@ -28,7 +28,7 @@ namespace FFL.FirstOrder.ArithmeticTheory
 
 open InterpretabilityLogic
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ : Polarity} {n : ℕ}
+variable {α : Type*} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {Γ : Polarity} {n : ℕ}
 
 /-- - [Ign91, §1] -/
 instance : (𝐂𝐋 : Logic α) ⪯ T.conservativityLogic Γ n :=

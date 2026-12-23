@@ -41,12 +41,12 @@ public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formul
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formula.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Formula.Iteration
+public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.FreeVariables
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Language
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Term.Typed
-public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.UniformlyProvable
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.ExponentialLanguage
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.HFS.Basic
@@ -156,7 +156,6 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
-public import AlphaCentauri.FirstOrder.Incompleteness.Definability
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability

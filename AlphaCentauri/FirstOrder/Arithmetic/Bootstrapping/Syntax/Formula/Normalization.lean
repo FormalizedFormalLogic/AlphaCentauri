@@ -105,14 +105,15 @@ lemma termNf_func_of_not_isClosedTerm (hf : (ℒₒᵣ).IsFunc k f) (hv : IsUTer
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.func_iff {L : Language} [L.Encodable]
     [L.LORDefinable] (hf : L.IsFunc k f) (hv : IsUTermVec L k v) :
     L.IsClosedSemiterm n (^func k f v) ↔ ∀ i < k, L.IsClosedSemiterm n v.[i] := by
-  unfold Language.IsClosedSemiterm
-  rw [IsSemiterm.func, termFreeVariables_func hf hv, termFreeVariablesVec_eq_empty_iff hv,
+  rw [isClosedSemiterm_iff, IsSemiterm.func, termFreeVariables_func hf hv,
+    termFreeVariablesVec_eq_empty_iff hv,
     IsSemitermVec.iff]
   constructor
   · rintro ⟨⟨-, -, h₁⟩, h₂⟩ i hi
     exact ⟨h₁ i hi, h₂ i hi⟩
   · intro h
-    exact ⟨⟨hf, hv.lh.symm, fun i hi ↦ (h i hi).1⟩, fun i hi ↦ (h i hi).2⟩
+    exact ⟨⟨hf, hv.lh.symm, fun i hi ↦ (h i hi).isSemiterm⟩,
+      fun i hi ↦ (h i hi).termFreeVariables_eq⟩
 
 lemma termNf_of_isClosedTerm (h : (ℒₒᵣ).IsClosedTerm t) : termNf t = numeral (termVal 0 t) := by
   rcases h.isSemiterm.isUTerm.case with ⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩

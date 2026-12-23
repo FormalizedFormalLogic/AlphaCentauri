@@ -14,7 +14,7 @@ open FFL.FirstOrder Arithmetic UniformlyProvable
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] {k n : ℕ}
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V] [𝗣𝗔⁻ ⪯ T]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔⁻ ⪯ T]
 
 open LocallyDelta0Function in
 private lemma atom_complete {Q : V → V → Prop} (χ : ArithmeticSemisentence 2)

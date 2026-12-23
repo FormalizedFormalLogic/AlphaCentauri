@@ -52,13 +52,6 @@ lemma _root_.FFL.FirstOrder.Language.SymbolsStandard.oRing :
       simp
 
 @[simp]
-lemma _root_.FFL.FirstOrder.Semisentence.shift_quote (σ : Semisentence L n) :
-    shift L (⌜σ⌝ : V) = ⌜σ⌝ := by
-  have h : Rewriting.shift (Rewriting.emb σ : Semiproposition L n) = Rewriting.emb σ := by
-    simpa [Rewriting.shifts] using Rewriting.shifts_emb ({σ} : Multiset (Semisentence L n))
-  rw [Sentence.quote_def, ← Semiformula.quote_shift, h]
-
-@[simp]
 lemma _root_.FFL.FirstOrder.Semisentence.formulaComplexity_quote (σ : Semisentence L n) :
     formulaComplexity L (⌜σ⌝ : V) = σ.complexity := by
   induction σ using Semiformula.rec' with
@@ -152,18 +145,6 @@ lemma quote_neg_ne_exs {θ : ArithmeticSemisentence m} (h : ∀ ψ, θ ≠ ∀¹
   induction θ using Semiformula.rec' <;> first
     | exact absurd rfl (h _)
     | simp [Sentence.quote_def, qqRel, qqNRel, qqVerum, qqFalsum, qqAnd, qqOr, qqAll, qqExs]
-
-lemma satisfies_ofList_ch (l : List ArithmeticSentence) (p : V) :
-    V ⊧/![p] (Theory.Δ₁.ofList l).ch.val ↔ ∃ σ ∈ l, p = (⌜σ⌝ : V) := by
-  induction l with
-  | nil =>
-    change V ⊧/![p] (⊥ : 𝚫ᴬ₁.Semisentence 1).val ↔ _
-    simp
-  | cons φ l ih =>
-    change V ⊧/![p] (Theory.Δ₁.ch ({φ} : Theory ℒₒᵣ) ⋎ (Theory.Δ₁.ofList l).ch).val ↔ _
-    simp only [Bounding.HierarchySymbol.Semiformula.val_or, LogicalConnective.HomClass.map_or,
-      Theory.Δ₁.singleton_toTDef_ch_val, ih]
-    simp [Sentence.quote_eq_encode, numeral_eq_natCast]
 
 @[simp]
 lemma _root_.FFL.FirstOrder.Semiformula.quote_neg (φ : Semiproposition L n) :
@@ -703,34 +684,9 @@ lemma exists_eq_termBShift_of_termSubst_qVec_eq (ht : IsSemiterm L (n + 1) t)
 
 end TermFunctions
 
-section FreeVariableSets
+section ClosedTerms
 
-
-variable {Γ : Polarity} {m : ℕ} {f i k p q t v R : V}
-
-/-! ## Terms -/
-
-namespace TermFreeVariables
-
-def blueprint : Language.TermRec.Blueprint 0 where
-  bvar := .mkSigma “y z. y = 0”
-  fvar := .mkSigma “y x. !insertDef y x 0”
-  func := .mkSigma “y k f v v'. !listUnionDef y v'”
-
-noncomputable def construction : Language.TermRec.Construction V blueprint where
-  bvar _ _          := ∅
-  fvar _ x          := {x}
-  func _ _ _ _ v'   := listUnion v'
-  bvar_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
-  fvar_defined := .mk fun v ↦ by simp [blueprint, singleton_eq_insert, emptyset_def]
-  func_defined := .mk fun v ↦ by
-    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]; simp
-
-end TermFreeVariables
-
-section Terms
-
-open TermFreeVariables
+variable {n : V}
 
 lemma isSemitermVec_of_eq_numeral {e : V} (h : ∀ i < len e, ∃ a, e.[i] = Arithmetic.numeral a) :
     IsSemitermVec ℒₒᵣ (len e) 0 e := by
@@ -739,110 +695,6 @@ lemma isSemitermVec_of_eq_numeral {e : V} (h : ∀ i < len e, ∃ a, e.[i] = Ari
   obtain ⟨a, ha⟩ := h i hi
   rw [ha]
   exact Arithmetic.numeral_semiterm _ _
-
-variable (L)
-
-/-- The coded set of the free variables of the coded term `t`. -/
-noncomputable def termFreeVariables (t : V) : V := construction.result L ![] t
-
-/-- The vector of the coded sets of the free variables of the coded terms in `v`. -/
-noncomputable def termFreeVariablesVec (k v : V) : V := construction.resultVec L ![] k v
-
-noncomputable def termFreeVariablesGraph : 𝚺ᴬ₁.Semisentence 2 := blueprint.result L
-
-noncomputable def termFreeVariablesVecGraph : 𝚺ᴬ₁.Semisentence 3 := blueprint.resultVec L
-
-variable {L}
-
-@[simp]
-lemma termFreeVariables_bvar (z : V) :
-    termFreeVariables L ^#z = ∅ := by simp [termFreeVariables, construction]
-
-@[simp]
-lemma termFreeVariables_fvar (x : V) :
-    termFreeVariables L ^&x = {x} := by simp [termFreeVariables, construction]
-
-@[simp]
-lemma termFreeVariables_func (hkf : L.IsFunc k f) (hv : IsUTermVec L k v) :
-    termFreeVariables L (^func k f v) = listUnion (termFreeVariablesVec L k v) := by
-  simp [termFreeVariables, construction, hkf, hv]; rfl
-
-@[simp]
-lemma len_termFreeVariablesVec (hv : IsUTermVec L k v) :
-    len (termFreeVariablesVec L k v) = k := construction.resultVec_lh L _ hv
-
-@[simp]
-lemma nth_termFreeVariablesVec (hv : IsUTermVec L k v) (hi : i < k) :
-    (termFreeVariablesVec L k v).[i] = termFreeVariables L v.[i] :=
-  construction.nth_resultVec L _ hv hi
-
-instance termFreeVariables.defined :
-    𝚺ᴬ₁-Function₁ (termFreeVariables (V := V) L) via termFreeVariablesGraph L :=
-  construction.result_defined
-
-instance termFreeVariables.definable : 𝚺ᴬ₁-Function₁ (termFreeVariables (V := V) L) :=
-  termFreeVariables.defined.to_definable
-
-instance termFreeVariables.definable' : Γᴬ_[m + 1]-Function₁ (termFreeVariables (V := V) L) :=
-  termFreeVariables.definable.of_sigmaOne
-
-instance termFreeVariablesVec.defined :
-    𝚺ᴬ₁-Function₂ (termFreeVariablesVec (V := V) L) via termFreeVariablesVecGraph L :=
-  construction.resultVec_defined
-
-instance termFreeVariablesVec.definable : 𝚺ᴬ₁-Function₂ (termFreeVariablesVec (V := V) L) :=
-  termFreeVariablesVec.defined.to_definable
-
-instance termFreeVariablesVec.definable' :
-    Γᴬ_[m + 1]-Function₂ (termFreeVariablesVec (V := V) L) :=
-  termFreeVariablesVec.definable.of_sigmaOne
-
-lemma termFreeVariablesVec_eq_empty_iff (hv : IsUTermVec L k v) :
-    listUnion (termFreeVariablesVec L k v) = ∅ ↔ ∀ i < k, termFreeVariables L v.[i] = ∅ := by
-  rw [listUnion_eq_empty_iff, len_termFreeVariablesVec hv]
-  exact forall₂_congr fun i hi ↦ by rw [nth_termFreeVariablesVec hv hi]
-
-lemma termShiftVec_eq_self_iff_forall (hv : IsUTermVec L k v) :
-    termShiftVec L k v = v ↔ ∀ i < k, termShift L v.[i] = v.[i] := by
-  constructor
-  · intro h i hi
-    rw [← nth_termShiftVec hv hi, h]
-  · intro h
-    apply nth_ext' k (by simp [hv]) hv.lh.symm
-    intro i hi
-    rw [nth_termShiftVec hv hi]
-    exact h i hi
-
-/-- A coded term has no free variables exactly when shifting its free variables leaves it
-unchanged. -/
-lemma termShift_eq_self_iff (ht : IsUTerm L t) : termShift L t = t ↔ termFreeVariables L t = ∅ := by
-  induction ht using IsUTerm.induction 𝚺 with
-  | definable => definability
-  | bvar z =>
-    simp
-  | fvar x =>
-    rw [termShift_fvar, termFreeVariables_fvar]
-    exact iff_of_false (by simp [qqFvar]) fun h ↦ by simpa using congrArg (x ∈ ·) h
-  | func k f v hf hv ih =>
-    rw [termShift_func hf hv, termFreeVariables_func hf hv, qqFunc_inj,
-      termShiftVec_eq_self_iff_forall hv, termFreeVariablesVec_eq_empty_iff hv]
-    simpa using forall₂_congr ih
-
-lemma termShiftVec_eq_self_iff (hv : IsUTermVec L k v) :
-    termShiftVec L k v = v ↔ listUnion (termFreeVariablesVec L k v) = ∅ := by
-  rw [termShiftVec_eq_self_iff_forall hv, termFreeVariablesVec_eq_empty_iff hv]
-  exact forall₂_congr fun i hi ↦ termShift_eq_self_iff (hv.nth hi)
-
-variable {n : V}
-
-variable (L) in
-/-- `t` codes a closed semiterm: a semiterm with `n` bound variables and no free variables. -/
-def _root_.FFL.FirstOrder.Language.IsClosedSemiterm (n t : V) : Prop :=
-  IsSemiterm L n t ∧ termFreeVariables L t = ∅
-
-variable (L) in
-/-- `t` codes a closed term: a term with neither bound nor free variables. -/
-abbrev _root_.FFL.FirstOrder.Language.IsClosedTerm (t : V) : Prop := L.IsClosedSemiterm 0 t
 
 variable (L) in
 noncomputable def isClosedSemiterm : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
@@ -857,189 +709,13 @@ instance _root_.FFL.FirstOrder.Language.IsClosedSemiterm.defined :
       termFreeVariables.defined.iff, eq_comm]
   · intro v
     simp [isClosedSemiterm, Bounding.HierarchySymbol.Semiformula.val_sigma,
-      termFreeVariables.defined.iff, Language.IsClosedSemiterm, emptyset_def, eq_comm]
+      termFreeVariables.defined.iff, isClosedSemiterm_iff, emptyset_def, eq_comm]
 
 instance _root_.FFL.FirstOrder.Language.IsClosedSemiterm.definable :
     𝚫ᴬ₁-Relation (L.IsClosedSemiterm (V := V)) :=
   (Language.IsClosedSemiterm.defined (L := L) (V := V)).to_definable
 
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.isSemiterm (h : L.IsClosedSemiterm n t) :
-    IsSemiterm L n t := h.1
-
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termFreeVariables_eq
-    (h : L.IsClosedSemiterm n t) : termFreeVariables L t = ∅ := h.2
-
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termShift_eq (h : L.IsClosedSemiterm n t) :
-    termShift L t = t :=
-  (termShift_eq_self_iff h.isSemiterm.isUTerm).mpr h.termFreeVariables_eq
-
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.of_termShift_eq
-    (ht : IsSemiterm L n t) (h : termShift L t = t) : L.IsClosedSemiterm n t :=
-  ⟨ht, (termShift_eq_self_iff ht.isUTerm).mp h⟩
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.bvar_iff {z : V} :
-    L.IsClosedSemiterm n ^#z ↔ z < n := by
-  simp [Language.IsClosedSemiterm]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.not_fvar (x : V) :
-    ¬L.IsClosedSemiterm n ^&x := by
-  intro h
-  simpa using h.termShift_eq
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.numeral (n x : V) :
-    (ℒₒᵣ).IsClosedSemiterm n (Arithmetic.numeral x) :=
-  .of_termShift_eq (Arithmetic.numeral_semiterm n x) (Arithmetic.numeral_shift x)
-
-end Terms
-
-/-! ## Formulas -/
-
-namespace FreeVariables
-
-variable (L)
-
-noncomputable def blueprint : UformulaRec1.Blueprint where
-  rel := .mkSigma “y param k R v. ∃ M, !(termFreeVariablesVecGraph L) M k v ∧ !listUnionDef y M”
-  nrel := .mkSigma “y param k R v. ∃ M, !(termFreeVariablesVecGraph L) M k v ∧ !listUnionDef y M”
-  verum := .mkSigma “y param. y = 0”
-  falsum := .mkSigma “y param. y = 0”
-  and := .mkSigma “y param p₁ p₂ y₁ y₂. !unionDef y y₁ y₂”
-  or := .mkSigma “y param p₁ p₂ y₁ y₂. !unionDef y y₁ y₂”
-  all := .mkSigma “y param p₁ ys. ∃ y₁, !nthDef y₁ ys 0 ∧ y = y₁”
-  exs := .mkSigma “y param p₁ ys. ∃ y₁, !nthDef y₁ ys 0 ∧ y = y₁”
-
-noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
-  rel {_} := fun k _ v ↦ listUnion (termFreeVariablesVec L k v)
-  nrel {_} := fun k _ v ↦ listUnion (termFreeVariablesVec L k v)
-  verum {_} := ∅
-  falsum {_} := ∅
-  and {_} := fun _ _ y₁ y₂ ↦ y₁ ∪ y₂
-  or {_} := fun _ _ y₁ y₂ ↦ y₁ ∪ y₂
-  all {_} := fun _ ys ↦ ys.[0]
-  exs {_} := fun _ ys ↦ ys.[0]
-  rel_defined := .mk fun v ↦ by
-    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]; simp
-  nrel_defined := .mk fun v ↦ by
-    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]; simp
-  verum_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
-  falsum_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
-  and_defined := .mk fun v ↦ by simp [blueprint]
-  or_defined := .mk fun v ↦ by simp [blueprint]
-  all_defined := .mk fun v ↦ by simp [blueprint]
-  exs_defined := .mk fun v ↦ by simp [blueprint]
-
-end FreeVariables
-
-section Formulas
-
-open FreeVariables
-
-variable (L)
-
-/-- The coded set of the free variables of the coded formula `p`. -/
-noncomputable def freeVariables (p : V) : V := (construction L).result L 0 p
-
-noncomputable def freeVariablesGraph : 𝚺ᴬ₁.Semisentence 2 :=
-  (blueprint L).result L |>.rew (Rew.subst ![#0, ‘0’, #1])
-
-variable {L}
-
-instance freeVariables.defined : 𝚺ᴬ₁-Function₁[V] freeVariables L via freeVariablesGraph L :=
-  .mk fun v ↦ by
-    simpa [freeVariablesGraph, Matrix.comp_vecCons', Matrix.constant_eq_singleton]
-      using! (construction L).result_defined.defined ![v 0, 0, v 1]
-
-instance freeVariables.definable : 𝚺ᴬ₁-Function₁[V] freeVariables L :=
-  freeVariables.defined.to_definable
-
-instance freeVariables.definable' : Γᴬ_[m + 1]-Function₁[V] freeVariables L :=
-  freeVariables.definable.of_sigmaOne
-
-@[simp]
-lemma freeVariables_rel (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
-    freeVariables L (^rel k R v) = listUnion (termFreeVariablesVec L k v) := by
-  simp [freeVariables, hR, hv, construction]
-
-@[simp]
-lemma freeVariables_nrel (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
-    freeVariables L (^nrel k R v) = listUnion (termFreeVariablesVec L k v) := by
-  simp [freeVariables, hR, hv, construction]
-
-@[simp]
-lemma freeVariables_verum : freeVariables L (^⊤ : V) = ∅ := by
-  simp [freeVariables, construction]
-
-@[simp]
-lemma freeVariables_falsum : freeVariables L (^⊥ : V) = ∅ := by
-  simp [freeVariables, construction]
-
-@[simp]
-lemma freeVariables_and (hp : IsUFormula L p) (hq : IsUFormula L q) :
-    freeVariables L (p ^⋏ q) = freeVariables L p ∪ freeVariables L q := by
-  simp [freeVariables, hp, hq, construction]
-
-@[simp]
-lemma freeVariables_or (hp : IsUFormula L p) (hq : IsUFormula L q) :
-    freeVariables L (p ^⋎ q) = freeVariables L p ∪ freeVariables L q := by
-  simp [freeVariables, hp, hq, construction]
-
-@[simp]
-lemma freeVariables_all (hp : IsUFormula L p) : freeVariables L (^∀ p) = freeVariables L p := by
-  simp [freeVariables, hp, construction]
-
-@[simp]
-lemma freeVariables_exs (hp : IsUFormula L p) : freeVariables L (^∃ p) = freeVariables L p := by
-  simp [freeVariables, hp, construction]
-
-@[simp]
-lemma freeVariables_neg (hp : IsUFormula L p) : freeVariables L (neg L p) = freeVariables L p := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
-  | definable => definability
-  | rel k R v hR hv =>
-    simp [hR, hv]
-  | nrel k R v hR hv =>
-    simp [hR, hv]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq =>
-    simp [hp, hq, hp.neg, hq.neg, ihp, ihq]
-  | or p q hp hq ihp ihq =>
-    simp [hp, hq, hp.neg, hq.neg, ihp, ihq]
-  | all p hp ih =>
-    simp [hp, hp.neg, ih]
-  | exs p hp ih =>
-    simp [hp, hp.neg, ih]
-
-/-- A coded formula has no free variables exactly when shifting its free variables leaves it
-unchanged. -/
-lemma shift_eq_self_iff (hp : IsUFormula L p) : shift L p = p ↔ freeVariables L p = ∅ := by
-  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
-  | definable => definability
-  | rel k R v hR hv =>
-    rw [shift_rel hR hv, freeVariables_rel hR hv, qqRel_inj, termShiftVec_eq_self_iff hv]
-    simp
-  | nrel k R v hR hv =>
-    rw [shift_nrel hR hv, freeVariables_nrel hR hv, qqNRel_inj, termShiftVec_eq_self_iff hv]
-    simp
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq =>
-    rw [shift_and hp hq, freeVariables_and hp hq, qqAnd_inj, ihp, ihq]
-    simp [mem_ext_iff, forall_and]
-  | or p q hp hq ihp ihq =>
-    rw [shift_or hp hq, freeVariables_or hp hq, qqOr_inj, ihp, ihq]
-    simp [mem_ext_iff, forall_and]
-  | all p hp ih =>
-    rw [shift_all hp, freeVariables_all hp, qqAll_inj, ih]
-  | exs p hp ih =>
-    rw [shift_exs hp, freeVariables_exs hp, qqExs_inj, ih]
-
-end Formulas
-
-end FreeVariableSets
+end ClosedTerms
 
 section FormulaFunctions
 
@@ -1366,152 +1042,6 @@ lemma shift_substs1_qqFvar (hp : IsSemiformula L 1 p) :
 
 section sentence
 
-variable (L)
-
-/-- `p` codes a semisentence: a semiformula with `n` bound variables and no free variables. -/
-def _root_.FFL.FirstOrder.Language.IsSemisentence (n p : V) : Prop :=
-  IsSemiformula L n p ∧ freeVariables L p = ∅
-
-/-- `p` codes a sentence: a formula with neither bound nor free variables left over. -/
-abbrev _root_.FFL.FirstOrder.Language.IsSentence (p : V) : Prop := L.IsSemisentence 0 p
-
-noncomputable def isSemisentence : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
-  (.mkSigma “n p. !(isSemiformula L).sigma n p ∧ !(freeVariablesGraph L) 0 p”)
-  (.mkPi “n p. !(isSemiformula L).pi n p ∧ ∀ y, !(freeVariablesGraph L) y p → y = 0”)
-
-instance _root_.FFL.FirstOrder.Language.IsSemisentence.defined :
-    𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) via isSemisentence L := .mk <| by
-  constructor
-  · intro v
-    simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, eq_comm]
-  · intro v
-    simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, Language.IsSemisentence, emptyset_def, eq_comm]
-
-instance _root_.FFL.FirstOrder.Language.IsSemisentence.definable :
-    𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) :=
-  (Language.IsSemisentence.defined (L := L) (V := V)).to_definable
-
-instance _root_.FFL.FirstOrder.Language.IsSemisentence.definable' {m : ℕ} {Γ : SigmaPiDelta} :
-    Γᴬ_[m + 1]-Relation (L.IsSemisentence (V := V)) :=
-  (Language.IsSemisentence.definable (L := L) (V := V)).of_deltaOne
-
-noncomputable def isSentence : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “p. !(isSemisentence L).sigma 0 p”)
-  (.mkPi “p. !(isSemisentence L).pi 0 p”)
-
-variable {L}
-
-instance _root_.FFL.FirstOrder.Language.IsSentence.defined :
-    𝚫ᴬ₁-Predicate (L.IsSentence (V := V)) via isSentence L := .mk <| by
-  constructor
-  · intro v
-    simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
-  · intro v
-    simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
-
-lemma isSentence_sigma_iff (p : V) : V ⊧/![p] (isSentence L).sigma.val ↔ L.IsSentence p := by
-  simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
-
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.isSemiformula
-    (h : L.IsSemisentence n p) : IsSemiformula L n p := h.1
-
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.freeVariables_eq
-    (h : L.IsSemisentence n p) : freeVariables L p = ∅ := h.2
-
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.shift_eq (h : L.IsSemisentence n p) :
-    shift L p = p :=
-  (shift_eq_self_iff h.isSemiformula.isUFormula).mpr h.freeVariables_eq
-
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.of_shift_eq
-    (hp : IsSemiformula L n p) (h : shift L p = p) : L.IsSemisentence n p :=
-  ⟨hp, (shift_eq_self_iff hp.isUFormula).mp h⟩
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.quote {n : ℕ} (σ : Semisentence L n) :
-    L.IsSemisentence (n : V) ⌜σ⌝ :=
-  .of_shift_eq (Sentence.quote_isSemiformula σ) (Semisentence.shift_quote σ)
-
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.sound {n p : ℕ} (h : L.IsSemisentence n p) :
-    ∃ σ : Semisentence L n, ⌜σ⌝ = p := by
-  obtain ⟨φ, rfl⟩ := IsSemiformula.sound h.isSemiformula
-  have h₁ : Rewriting.shift φ = φ := by simpa [← Semiformula.quote_shift] using h.shift_eq
-  use φ.toEmpty (Semiformula.freeVariables_eq_empty_of_shift_eq h₁)
-  simp [Sentence.quote_def]
-
-/-- A standard element coding a semisentence is the code of one. -/
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.sound_natCast {n p : ℕ}
-    (h : L.IsSemisentence (n : V) p) : ∃ σ : Semisentence L n, ⌜σ⌝ = p :=
-  Language.IsSemisentence.sound <| (Defined.shigmaOne_absolute V (Language.IsSemisentence.defined L)
-    (Language.IsSemisentence.defined L) ![n, p]).mpr h
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSentence.quote (σ : Sentence L) :
-    L.IsSentence (⌜σ⌝ : V) :=
-  .of_shift_eq (Sentence.quote_isSemiformula₀ σ) (Semisentence.shift_quote σ)
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.verum (n : V) : L.IsSemisentence n ^⊤ := by
-  simp [Language.IsSemisentence]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.falsum (n : V) : L.IsSemisentence n ^⊥ := by
-  simp [Language.IsSemisentence]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.and_iff :
-    L.IsSemisentence n (p ^⋏ q) ↔ L.IsSemisentence n p ∧ L.IsSemisentence n q := by
-  constructor
-  · intro h
-    obtain ⟨hp, hq⟩ := IsSemiformula.and.mp h.isSemiformula
-    have hs := h.shift_eq
-    rw [shift_and hp.isUFormula hq.isUFormula, qqAnd_inj] at hs
-    exact ⟨.of_shift_eq hp hs.1, .of_shift_eq hq hs.2⟩
-  · rintro ⟨hp, hq⟩
-    apply Language.IsSemisentence.of_shift_eq (by simp [hp.isSemiformula, hq.isSemiformula])
-    rw [shift_and hp.isSemiformula.isUFormula hq.isSemiformula.isUFormula, hp.shift_eq, hq.shift_eq]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.or_iff :
-    L.IsSemisentence n (p ^⋎ q) ↔ L.IsSemisentence n p ∧ L.IsSemisentence n q := by
-  constructor
-  · intro h
-    obtain ⟨hp, hq⟩ := IsSemiformula.or.mp h.isSemiformula
-    have hs := h.shift_eq
-    rw [shift_or hp.isUFormula hq.isUFormula, qqOr_inj] at hs
-    exact ⟨.of_shift_eq hp hs.1, .of_shift_eq hq hs.2⟩
-  · rintro ⟨hp, hq⟩
-    apply Language.IsSemisentence.of_shift_eq (by simp [hp.isSemiformula, hq.isSemiformula])
-    rw [shift_or hp.isSemiformula.isUFormula hq.isSemiformula.isUFormula, hp.shift_eq, hq.shift_eq]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
-    L.IsSemisentence n (^∀ p) ↔ L.IsSemisentence (n + 1) p := by
-  unfold Language.IsSemisentence
-  rw [IsSemiformula.all]
-  apply and_congr_right
-  intro hp
-  rw [freeVariables_all hp.isUFormula]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.exs_iff :
-    L.IsSemisentence n (^∃ p) ↔ L.IsSemisentence (n + 1) p := by
-  unfold Language.IsSemisentence
-  rw [IsSemiformula.exs]
-  apply and_congr_right
-  intro hp
-  rw [freeVariables_exs hp.isUFormula]
-
-@[simp]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.neg_iff :
-    L.IsSemisentence n (neg L p) ↔ L.IsSemisentence n p := by
-  unfold Language.IsSemisentence
-  rw [IsSemiformula.neg_iff]
-  apply and_congr_right
-  intro hp
-  rw [freeVariables_neg hp.isUFormula]
-
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.subst (hp : L.IsSemisentence n p)
     (hw : IsSemitermVec L n m w) (hws : termShiftVec L n w = w) :
     L.IsSemisentence m (subst L w p) :=
@@ -1682,6 +1212,14 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.qqAlls (h : L.IsSemisentence
     L.IsSemisentence n (qqAlls p k) :=
   .of_shift_eq (IsSemiformula.qqAlls h.isSemiformula) <| by
     rw [shift_qqAlls h.isSemiformula.isUFormula, h.shift_eq]
+
+@[simp]
+lemma freeVariables_qqAlls (hp : IsUFormula L p) (k : V) :
+    freeVariables L (qqAlls p k) = freeVariables L p := by
+  induction k using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ k ih => rw [qqAlls_succ, freeVariables_all (isUFormula_qqAlls.mpr hp), ih]
 
 lemma qqExss_inj (hp : ∀ a, p ≠ ^∃ a) (hq : ∀ a, q ≠ ^∃ a)
     (h : qqExss p m = qqExss q n) : m = n ∧ p = q := by
@@ -2176,85 +1714,48 @@ lemma IsSigmaPrenex.subst {k p n m w : V} (hw : IsSemitermVec ℒₒᵣ n m w)
 
 end FormulaHierarchy
 
-/-- Every element of the numeration, in every model of `𝗜𝚺₁`, is a sentence. -/
-class _root_.FFL.FirstOrder.Theory.Δ₁.Sentential (T : Theory L) [T.Δ₁] : Prop where
-  isSentence {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {p : V}
-    (h : p ∈ T.Δ₁Class) : L.IsSentence p
+lemma _root_.FFL.FirstOrder.Sentence.quote_padding (σ : Sentence L) (k : ℕ) :
+    (⌜σ.padding k⌝ : V) = ⌜σ⌝ ^⋏ qqVerums (k : V) := by
+  have h₀ : (⌜(⊤ : Sentence L)⌝ : V) = ^⊤ := by simp [Sentence.quote_def]
+  have h : (⌜(Semiformula.weight k : Sentence L)⌝ : V) = qqVerums (k : V) := by
+    induction k with
+    | zero => simp [Semiformula.weight, h₀]
+    | succ k ih =>
+      change ⌜(⊤ : Sentence L) ⋏ Semiformula.weight k⌝ = _
+      simp [h₀, ih]
+  change ⌜σ ⋏ Semiformula.weight k⌝ = _
+  simp [h]
 
-lemma _root_.FFL.FirstOrder.Theory.Δ₁.Sentential.forall_isSentence (T : Theory L) [T.Δ₁]
-    [Theory.Δ₁.Sentential T] :
-    ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p := by
-  have h : 𝗜𝚺₁ ⊢ (“∀ p, !T.Δ₁ch.sigma.val p → !(isSentence L).sigma.val p” : ArithmeticSentence) :=
-    Arithmetic.complete.{0} _ _ fun W _ _ ↦ by
-      simpa [models_iff, Bounding.HierarchySymbol.Semiformula.val_sigma] using
-        fun p hp ↦ Theory.Δ₁.Sentential.isSentence (T := T) (V := W) (p := p) hp
-  simpa [models_iff, Bounding.HierarchySymbol.Semiformula.val_sigma] using
-    models_of_provable (M := V) inferInstance h
+section AxiomClass
 
-instance _root_.FFL.FirstOrder.Theory.Δ₁.Sentential.union (T U : Theory L) [T.Δ₁] [U.Δ₁]
-    [Theory.Δ₁.Sentential T] [Theory.Δ₁.Sentential U] : Theory.Δ₁.Sentential (T ∪ U) where
-  isSentence h := by
-    rcases Theory.Δ₁Class.mem_union.mp h with h | h <;> exact Theory.Δ₁.Sentential.isSentence h
+/-- The axioms of the theory `{σ}` are, in every model, the code of `σ` alone. -/
+@[simp]
+lemma mem_axiomClass_singleton_iff (σ : Sentence L) (p : V) :
+    p ∈ ({σ} : Theory L).axiomClass ↔ p = ⌜σ⌝ := by
+  change V ⊧/![p] (Bounding.Prenex.ofΔ₀ _ 𝚺 1).val ↔ _
+  simp [Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode, numeral_eq_natCast,
+    -Bounding.Prenex.val_sigmaInv]
 
-instance _root_.FFL.FirstOrder.Theory.Δ₁.Sentential.singleton (σ : Sentence L) :
-    Theory.Δ₁.Sentential {σ} where
-  isSentence {V} _ _ p h := by
-    have hp : p = ⌜σ⌝ := by
-      change V ⊧/![p] ({σ} : Theory L).Δ₁ch.val at h
-      rw [Theory.Δ₁.singleton_toTDef_ch_val] at h
-      simpa [Sentence.quote_eq_encode, Arithmetic.numeral_eq_natCast] using h
-    rw [hp]
-    exact .quote σ
+/-- The axioms of the theory listed by `l` are, in every model, the codes of the members of `l`. -/
+lemma mem_axiomClass_ofList_iff (l : List (Sentence L)) (p : V) :
+    letI := Theory.Presentation.ofList l
+    p ∈ Theory.axiomClass {σ | σ ∈ l} ↔ ∃ σ ∈ l, p = ⌜σ⌝ := by
+  induction l with
+  | nil =>
+    change p ∈ (∅ : Theory L).axiomClass ↔ _
+    simp
+  | cons σ l ih =>
+    let := Theory.Presentation.ofList l
+    change p ∈ (({σ} : Theory L) ∪ {τ | τ ∈ l}).axiomClass ↔ _
+    rw [Theory.mem_axiomClass_union, mem_axiomClass_singleton_iff, ih]
+    simp
 
-/-- The numeration of `T` restricted to the codes of sentences. -/
-noncomputable abbrev _root_.FFL.FirstOrder.Theory.Δ₁.sentential (T : Theory L) (d : T.Δ₁) :
-    T.Δ₁ where
-  ch := T.Δ₁ch ⋏ isSentence L
-  mem_iff φ := by
-    rw [Bounding.HierarchySymbol.Semiformula.val_and, LogicalConnective.HomClass.map_and,
-      LogicalConnective.Prop.and_eq, d.mem_iff φ]
-    constructor
-    · intro h
-      exact h.1
-    · rintro ⟨σ, hσ, rfl⟩
-      apply And.intro ⟨σ, hσ, rfl⟩
-      change ℕ ⊧/![_] (isSentence L).sigma.val
-      rw [isSentence_sigma_iff]
-      exact .quote σ
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      (fun V _ _ ↦
-        Bounding.HierarchySymbol.Semiformula.ProperOn.and (by simp)
-          Language.IsSentence.defined.proper)
+/-- The axioms of a finite theory are, in every model, the codes of its members. -/
+lemma mem_axiomClass_ofFinite_iff {T : Theory L} (h : T.Finite) (p : V) :
+    letI := Theory.Presentation.ofFinite T h
+    p ∈ T.axiomClass ↔ ∃ σ ∈ T, p = ⌜σ⌝ :=
+  (mem_axiomClass_ofList_iff h.toFinset.toList p).trans (by simp)
 
-lemma _root_.FFL.FirstOrder.Theory.Δ₁.isSentence_of_sentential (T : Theory L) (d : T.Δ₁)
-    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {p : V}
-    (h : V ⊧/![p] (Theory.Δ₁.sentential T d).ch.val) : L.IsSentence p :=
-  (isSentence_sigma_iff p).mp h.2
-
-instance (T : Theory L) (d : T.Δ₁) : @Theory.Δ₁.Sentential L _ _ T (Theory.Δ₁.sentential T d) :=
-  @Theory.Δ₁.Sentential.mk L _ _ T (Theory.Δ₁.sentential T d) fun h ↦
-    Theory.Δ₁.isSentence_of_sentential T d h
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-lemma _root_.FFL.FirstOrder.Theory.Δ₁.sentential_subset (T : Theory L) (d : T.Δ₁) :
-    @Theory.Δ₁Class V _ L _ _ T (Theory.Δ₁.sentential T d) ⊆ T.Δ₁Class := by
-  intro p h
-  change V ⊧/![p] T.Δ₁ch.val
-  have h₁ := h.1
-  rw [Bounding.HierarchySymbol.Semiformula.val_sigma] at h₁
-  exact h₁
-
-lemma _root_.FFL.FirstOrder.Theory.Δ₁.sentential_consistent (T : Theory L) [d : T.Δ₁]
-    (h : T.Consistent V) :
-    letI := Theory.Δ₁.sentential T d
-    T.Consistent V := by
-  intro hp
-  apply h
-  have h₁ := (@internal_provable_iff_internal_derivable V _ _ L _ _ T
-    (Theory.Δ₁.sentential T d) _).mp hp
-  have h₂ := @Derivable.of_ss V _ _ L _ _ T T
-    (Theory.Δ₁.sentential T d) d (Theory.Δ₁.sentential_subset T d) _ h₁
-  exact internal_provable_iff_internal_derivable.mpr h₂
+end AxiomClass
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

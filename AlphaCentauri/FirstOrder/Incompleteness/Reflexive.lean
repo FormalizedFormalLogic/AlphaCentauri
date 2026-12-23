@@ -26,7 +26,7 @@ open Bootstrapping in
 - [HP98, Corollary I.4.34] -/
 private lemma Peano.consistent_of_models {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
     (U : ArithmeticTheory) (hU : U.Finite) (h : ∀ σ ∈ U, V↓[ℒₒᵣ] ⊧ σ) :
-    let _ : U.Δ₁ := Theory.Δ₁.ofFinite U hU
+    let _ : U.Presentation 𝚺 1 := Theory.Presentation.ofFinite U hU
     U.Consistent V := by
   intro _ hp
   let l := hU.toFinset.toList
@@ -57,7 +57,7 @@ private lemma Peano.consistent_of_models {V : Type*} [ORingStructure V] [V↓[�
 - [HP98, Theorem III.2.35] -/
 theorem Peano.essentiallyReflexive : 𝗣𝗔.EssentiallyReflexive := by
   intro U hPA W hW hfin
-  let _ : W.Δ₁ := Theory.Δ₁.ofFinite W hfin
+  let _ : W.Presentation 𝚺 1 := Theory.Presentation.ofFinite W hfin
   have : 𝗣𝗔 ⪯ U := WeakerThan.ofSubset hPA
   apply Arithmetic.complete.{0} U _
   intro V _ _

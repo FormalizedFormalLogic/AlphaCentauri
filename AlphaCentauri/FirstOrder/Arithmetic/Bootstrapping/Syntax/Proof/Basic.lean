@@ -23,7 +23,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL.FirstOrder.Bounding (HierarchySymbol)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Presentation 𝚺 1]
 
 /-! ## Weakening and shift rules -/
 
@@ -153,7 +153,7 @@ private lemma subst_append_addNat (s u : SemitermVec V L k 0) :
   funext i
   simp [Fin.append_addNat]
 
-variable (S : Theory L) [S.Δ₁]
+variable (S : Theory L) [S.Presentation 𝚺 1]
 
 omit [L.Eq] in
 lemma tprovable_conj {v : Fin k → Formula V L}
@@ -889,7 +889,7 @@ def Phi (C : Set V) (d : V) : Prop :=
       fstIdx dp = insert (substs1 L t p) s ∧ dp ∈ C) ∨
     (∃ s d', d = wkRule s d' ∧ fstIdx d' ⊆ s ∧ d' ∈ C) ∨
     (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ d' ∈ C) ∨
-    (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) )
+    (∃ s p w, d = axm s p w ∧ p ∈ s ∧ L.IsSentence p ∧ T.IsAxiomWitness w p) )
 
 /-- A restatement of `Phi` in which each existential over `C` is bounded by `d`. -/
 private lemma phi_iff (C d : V) :
@@ -910,13 +910,14 @@ private lemma phi_iff (C d : V) :
         fstIdx dp = insert (substs1 L t p) s ∧ dp ∈ C) ∨
       (∃ s < d, ∃ d' < d, d = wkRule s d' ∧ fstIdx d' ⊆ s ∧ d' ∈ C) ∨
       (∃ s < d, ∃ d' < d, d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ d' ∈ C) ∨
-      (∃ s < d, ∃ p < d, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
+      (∃ s < d, ∃ p < d, ∃ w < d,
+        d = axm s p w ∧ p ∈ s ∧ L.IsSentence p ∧ T.IsAxiomWitness w p) ) := by
   constructor
   · rintro ⟨hs, H⟩
     use hs
     rcases H with (⟨s, p, rfl, h⟩ | ⟨s, rfl, h⟩ | ⟨s, p, q, dp, dq, rfl, h⟩ |
       ⟨s, p, q, dpq, rfl, h⟩ | ⟨s, p, dp, rfl, h⟩ | ⟨s, p, t, dp, rfl, h⟩ |
-      ⟨s, d', rfl, h⟩ | ⟨s, d', rfl, h⟩ | ⟨s, p, rfl, h⟩)
+      ⟨s, d', rfl, h⟩ | ⟨s, d', rfl, h⟩ | ⟨s, p, w, rfl, h⟩)
     · disj 1; exact ⟨s, by simp, p, by simp, rfl, h⟩
     · disj 2; exact ⟨s, by simp, rfl, h⟩
     · disj 3
@@ -932,13 +933,13 @@ private lemma phi_iff (C d : V) :
     · disj 8
       exact ⟨s, by simp, d', by simp, rfl, h⟩
     · disj 9
-      exact ⟨s, by simp, p, by simp, rfl, h⟩
+      exact ⟨s, by simp, p, by simp, w, by simp, rfl, h⟩
   · rintro ⟨hs, H⟩
     use hs
     rcases H with (⟨s, _, p, _, rfl, h⟩ | ⟨s, _, rfl, h⟩ |
       ⟨s, _, p, _, q, _, dp, _, dq, _, rfl, h⟩ | ⟨s, _, p, _, q, _, dpq, _, rfl, h⟩ |
       ⟨s, _, p, _, dp, _, rfl, h⟩ | ⟨s, _, p, _, t, _, dp, _, rfl, h⟩ |
-      ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, p, _, h⟩)
+      ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, d', _, rfl, h⟩ | ⟨s, _, p, _, w, _, h⟩)
     · disj 1; exact ⟨s, p, rfl, h⟩
     · disj 2; exact ⟨s, rfl, h⟩
     · disj 3; exact ⟨s, p, q, dp, dq, rfl, h⟩
@@ -947,7 +948,7 @@ private lemma phi_iff (C d : V) :
     · disj 6; exact ⟨s, p, t, dp, rfl, h⟩
     · disj 7; exact ⟨s, d', rfl, h⟩
     · disj 8; exact ⟨s, d', rfl, h⟩
-    · disj 9; exact ⟨s, p, h⟩
+    · disj 9; exact ⟨s, p, w, h⟩
 
 /-- The `𝚫ᴬ₁` fixpoint blueprint of `Phi`. -/
 noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
@@ -974,7 +975,8 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
         !wkRuleGraph d s d' ∧ ∃ c, !fstIdxDef c d' ∧ !bitSubsetDef c s ∧ d' ∈ C) ∨
       (∃ s < d, ∃ d' < d,
         !shiftRuleGraph d s d' ∧ ∃ c, !fstIdxDef c d' ∧ !(setShiftGraph L) s c ∧ d' ∈ C) ∨
-      (∃ s < d, ∃ p < d, !axmGraph d s p ∧ p ∈ s ∧ !T.Δ₁ch.sigma p) )”)
+      (∃ s < d, ∃ p < d, ∃ w < d,
+        !axmGraph d s p w ∧ p ∈ s ∧ !(isSentence L).sigma p ∧ !T.isAxiomWitness w p) )”)
   (.mkPi “d C.
     (∀ fst, !fstIdxDef fst d → !(isFormulaSet L).pi fst) ∧
     ( (∃ s < d, ∃ p < d, !axLGraph d s p ∧ p ∈ s ∧ ∀ np, !(negGraph L) np p → np ∈ s) ∨
@@ -999,7 +1001,8 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
       (∃ s < d, ∃ d' < d,
         !shiftRuleGraph d s d' ∧ ∀ c, !fstIdxDef c d' → ∀ ss, !(setShiftGraph L) ss c →
           s = ss ∧ d' ∈ C) ∨
-      (∃ s < d, ∃ p < d, !axmGraph d s p ∧ p ∈ s ∧ !T.Δ₁ch.pi p) )”)⟩
+      (∃ s < d, ∃ p < d, ∃ w < d,
+        !axmGraph d s p w ∧ p ∈ s ∧ !(isSentence L).pi p ∧ !T.isAxiomWitness w p) )”)⟩
 
 /-- `Phi` is `𝚫ᴬ₁`-defined by `blueprint`. -/
 lemma Phi_definable :
@@ -1018,7 +1021,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
     rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
       ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
-      ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, h⟩)
+      ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, w, h⟩)
     · disj 1; exact h
     · disj 2; exact h
     · disj 3
@@ -1028,7 +1031,7 @@ def construction : Fixpoint.Construction V (blueprint T) where
     · disj 6; exact ⟨s, p, t, dp, rfl, hp, ht, h, hC hdC⟩
     · disj 7; exact ⟨s, d', rfl, ss, hC hdC⟩
     · disj 8; exact ⟨s, d', rfl, ss, hC hdC⟩
-    · disj 9; exact ⟨s, p, h⟩
+    · disj 9; exact ⟨s, p, w, h⟩
 
 instance : (construction T).StrongFinite V where
   strong_finite := by
@@ -1037,7 +1040,7 @@ instance : (construction T).StrongFinite V where
     rcases H with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, ⟨hp, hpC⟩, ⟨hq, hqC⟩⟩ |
       ⟨s, p, q, dpq, rfl, hpq, h, hdC⟩ | ⟨s, p, dp, rfl, hp, h, hdC⟩ |
       ⟨s, p, t, dp, rfl, hp, ht, h, hdC⟩ | ⟨s, d', rfl, ss, hdC⟩ |
-      ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, h⟩)
+      ⟨s, d', rfl, ss, hdC⟩ | ⟨s, p, w, h⟩)
     · disj 1; exact h
     · disj 2; exact h
     · disj 3
@@ -1049,7 +1052,7 @@ instance : (construction T).StrongFinite V where
     · disj 7; exact ⟨s, d', rfl, ss, hdC, by simp⟩
     · disj 8
       exact ⟨s, d', rfl, ss, hdC, by simp⟩
-    · disj 9; exact ⟨s, p, h⟩
+    · disj 9; exact ⟨s, p, w, h⟩
 
 end CutFreeDerivation
 
@@ -1057,27 +1060,30 @@ end CutFreeDerivation
 one-sided (Tait-style) sequent calculus over the theory `T`, i.e. a derivation using none of the
 cut rule.
 - [Bus98, Ch. I §2.4] -/
-def CutFreeDerivation (T : Theory L) [T.Δ₁] (d : V) : Prop :=
+def CutFreeDerivation (T : Theory L) [T.Presentation 𝚺 1] (d : V) : Prop :=
   (CutFreeDerivation.construction T).Fixpoint ![] d
 
 /-- `CutFreeDerivationOf T d s`: `d` codes a cut-free derivation of `T` whose end-sequent is `s`. -/
-def CutFreeDerivationOf (T : Theory L) [T.Δ₁] (d s : V) : Prop :=
+def CutFreeDerivationOf (T : Theory L) [T.Presentation 𝚺 1] (d s : V) : Prop :=
   fstIdx d = s ∧ CutFreeDerivation T d
 
 /-- `CutFreeDerivable T s`: the sequent `s` has some cut-free derivation over `T`. -/
-def CutFreeDerivable (T : Theory L) [T.Δ₁] (s : V) : Prop := ∃ d, CutFreeDerivationOf T d s
+def CutFreeDerivable (T : Theory L) [T.Presentation 𝚺 1] (s : V) : Prop :=
+    ∃ d, CutFreeDerivationOf T d s
 
 /-- The `𝚫ᴬ₁` semisentence defining `CutFreeDerivation`. -/
-noncomputable def cutFreeDerivation (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 1 :=
+noncomputable def cutFreeDerivation (T : Theory L) [T.Presentation 𝚺 1] : 𝚫ᴬ₁.Semisentence 1 :=
   (CutFreeDerivation.blueprint T).fixpointDefΔ₁
 
 /-- The `𝚫ᴬ₁` semisentence defining `CutFreeDerivationOf`. -/
-noncomputable def cutFreeDerivationOf (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
+noncomputable def cutFreeDerivationOf (T : Theory L) [T.Presentation 𝚺 1] :
+    𝚫ᴬ₁.Semisentence 2 := .mkDelta
   (.mkSigma “d s. !fstIdxDef s d ∧ !(cutFreeDerivation T).sigma d”)
   (.mkPi “d s. !fstIdxDef s d ∧ !(cutFreeDerivation T).pi d”)
 
 /-- The `𝚺ᴬ₁` semisentence defining `CutFreeDerivable`. -/
-noncomputable def cutFreeDerivable (T : Theory L) [T.Δ₁] : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
+noncomputable def cutFreeDerivable (T : Theory L) [T.Presentation 𝚺 1] :
+    𝚺ᴬ₁.Semisentence 1 := .mkSigma
   “Γ. ∃ d, !(cutFreeDerivationOf T).sigma d Γ”
 
 section
@@ -1137,7 +1143,7 @@ lemma case_iff {d : V} :
         CutFreeDerivationOf T dp (insert (substs1 L t p) s)) ∨
       (∃ s d', d = wkRule s d' ∧ fstIdx d' ⊆ s ∧ CutFreeDerivation T d') ∨
       (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ CutFreeDerivation T d') ∨
-      (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) :=
+      (∃ s p w, d = axm s p w ∧ p ∈ s ∧ L.IsSentence p ∧ T.IsAxiomWitness w p) ) :=
   (construction T).case
 
 alias ⟨case, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.CutFreeDerivation.mk⟩ := case_iff
@@ -1216,13 +1222,13 @@ lemma shiftRule {s d : V} (hd : CutFreeDerivationOf T d s) :
     ⟨by simp [hd.isFormulaSet],
       by disj 8; exact ⟨setShift L s, d, rfl, by simp [hd.1], hd.2⟩⟩
 
-/-- An axiom-set leaf `axm s p` is a cut-free derivation of `s` whenever `s` contains `p` and `p`
-is (the code of) an axiom of `T`. -/
-lemma axm {s p : V} (hs : IsFormulaSet L s) (hp : p ∈ s) (hT : p ∈ T.Δ₁Class) :
-    CutFreeDerivation T (axm s p) :=
+/-- An axiom-set leaf `axm s p w` is a cut-free derivation of `s` whenever `s` contains the sentence
+`p` and `w` witnesses that `p` is (the code of) an axiom of `T`. -/
+lemma axm {s p w : V} (hs : IsFormulaSet L s) (hp : p ∈ s) (hσ : L.IsSentence p)
+    (hw : T.IsAxiomWitness w p) : CutFreeDerivation T (axm s p w) :=
   CutFreeDerivation.mk
     ⟨by simpa using hs,
-      by disj 9; exact ⟨s, p, rfl, hp, hT⟩⟩
+      by disj 9; exact ⟨s, p, w, rfl, hp, hσ, hw⟩⟩
 
 /-- Structural induction on cut-free derivations: to prove `motive d h` for every
 `h : CutFreeDerivation T d`, it suffices to prove it for each rule of the cut-free calculus (axiom
@@ -1255,8 +1261,8 @@ lemma induction1 (Γ : Polarity) {motive : (d : V) → CutFreeDerivation T d →
       (hd : CutFreeDerivation T d),
       motive d hd →
         motive (Bootstrapping.shiftRule s d) (by subst h; exact .shiftRule ⟨rfl, hd⟩))
-    (hRoot : ∀ s (hs : IsFormulaSet L s) p (hp : p ∈ s) (hT : p ∈ T.Δ₁Class),
-      motive (Bootstrapping.axm s p) (.axm hs hp hT))
+    (hRoot : ∀ s (hs : IsFormulaSet L s) p w (hp : p ∈ s) (hσ : L.IsSentence p)
+      (hw : T.IsAxiomWitness w p), motive (Bootstrapping.axm s p w) (.axm hs hp hσ hw))
     {d : V} (hd : CutFreeDerivation T d) : motive d hd :=
   (construction T).induction (P := fun d ↦ ∀ h, motive d h) (v := ![]) definable (by
     intro C ih d hd _
@@ -1264,7 +1270,7 @@ lemma induction1 (Γ : Polarity) {motive : (d : V) → CutFreeDerivation T d →
       (⟨s, p, rfl, hps, hnps⟩ | ⟨s, rfl, hs⟩ |
         ⟨s, p, q, dp, dq, rfl, hpq, h₁, h₂⟩ | ⟨s, p, q, d, rfl, hpq, h⟩ |
         ⟨s, p, d, rfl, hp, h, hC⟩ | ⟨s, p, t, d, rfl, hp, ht, h, hC⟩ |
-        ⟨s, d, rfl, h, hC⟩ | ⟨s, d, rfl, h, hC⟩ | ⟨s, p, rfl, hs, hT⟩)⟩
+        ⟨s, d, rfl, h, hC⟩ | ⟨s, d, rfl, h, hC⟩ | ⟨s, p, w, rfl, hs, hσ, hw⟩)⟩
     · exact hAxL s (by simpa using hds) p hps hnps
     · exact hVerumIntro s (by simpa using hds) hs
     · exact hAnd s (by simpa using hds) p q dp dq hpq
@@ -1274,13 +1280,12 @@ lemma induction1 (Γ : Polarity) {motive : (d : V) → CutFreeDerivation T d →
     · exact hExs s (by simpa using hds) p t d hp ht ⟨h, (ih d hC).1⟩ ((ih d hC).2 _)
     · exact hWk s (by simpa using hds) d h (ih d hC).1 ((ih d hC).2 _)
     · exact hShift s (by simpa using hds) d h (ih d hC).1 ((ih d hC).2 _)
-    · exact hRoot s (by simpa using hds) p hs hT) d hd hd
+    · exact hRoot s (by simpa using hds) p w hs hσ hw) d hd hd
 
-variable {U : Theory L} [U.Δ₁]
+variable {U : Theory L} [U.Presentation 𝚺 1]
 
-/-- Cut-free derivability is monotone in the theory: enlarging the set of `𝚫ᴬ₁`-axioms
-preserves cut-free derivations. -/
-lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) {d : V} :
+/-- Cut-free derivations are preserved by a theory with at least the same axiom witnesses. -/
+lemma of_ss (h : ∀ w p : V, T.IsAxiomWitness w p → U.IsAxiomWitness w p) {d : V} :
     CutFreeDerivation T d → CutFreeDerivation U d := by
   intro hd
   induction hd using CutFreeDerivation.induction1 𝚺 with
@@ -1294,7 +1299,7 @@ lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) {d : V} :
   | hExs s _ p t d hp ht hd ih => exact CutFreeDerivation.exsIntro hp ht ⟨hd.1, ih⟩
   | hWk s hs d h _ ih => exact CutFreeDerivation.wkRule hs h ⟨rfl, ih⟩
   | hShift s _ d h _ ih => subst h; exact CutFreeDerivation.shiftRule ⟨rfl, ih⟩
-  | hRoot s hs p hp hT => exact CutFreeDerivation.axm hs hp (h hT)
+  | hRoot s hs p w hp hσ hw => exact CutFreeDerivation.axm hs hp hσ (h w p hw)
 
 /-- Every cut-free derivation is in particular a derivation of Foundation's full calculus, which
 additionally allows the cut rule. -/
@@ -1311,7 +1316,7 @@ lemma toDerivation {d : V} : CutFreeDerivation T d → Derivation T d := by
   | hExs s _ p t d hp ht hd ih => exact Derivation.exsIntro hp ht ⟨hd.1, ih⟩
   | hWk s hs d h _ ih => exact Derivation.wkRule hs h ⟨rfl, ih⟩
   | hShift s _ d h _ ih => subst h; exact Derivation.shiftRule ⟨rfl, ih⟩
-  | hRoot s hs p hp hT => exact Derivation.axm hs hp hT
+  | hRoot s hs p w hp hσ hw => exact Derivation.axm hs hp hσ hw
 
 end CutFreeDerivation
 
@@ -1375,36 +1380,13 @@ open PeanoMinus ISigma0 ISigma1
 
 namespace Derivation
 
-/-- A formula code belongs to the `𝚫ᴬ₁`-class of a finite list of sentences, presented as a
-theory, iff it is the quote of one of the listed sentences. -/
-lemma mem_deltaClass_ofList_iff (l : List (Sentence L)) (p : V) :
-    p ∈ @Theory.Δ₁Class V _ L _ _ {p | p ∈ l} (Theory.Δ₁.ofList l) ↔
-      ∃ σ ∈ l, p = (⌜σ⌝ : V) := by
-  induction l with
-  | nil =>
-    change False ↔ ∃ σ ∈ ([] : List (Sentence L)), p = (⌜σ⌝ : V)
-    simp
-  | cons σ l ih =>
-    change V ⊧/![p] (((Theory.Δ₁.singleton σ).add
-      (Theory.Δ₁.ofList l)).ch).val ↔
-      ∃ τ ∈ σ :: l, p = (⌜τ⌝ : V)
-    change V ⊧/![p] (((Theory.Δ₁.singleton σ).ch ⋎
-      (Theory.Δ₁.ofList l).ch).val) ↔
-      ∃ τ ∈ σ :: l, p = (⌜τ⌝ : V)
-    rw [HierarchySymbol.Semiformula.val_or, LogicalConnective.HomClass.map_or,
-      LogicalConnective.Prop.or_eq, Theory.Δ₁.singleton_toTDef_ch_val]
-    have ih' : V ⊧/![p] (Theory.Δ₁.ofList l).ch.val ↔
-        ∃ τ ∈ l, p = (⌜τ⌝ : V) := ih
-    rw [ih']
-    simp [Sentence.quote_eq_encode, numeral_eq_natCast]
-
-variable {U : Theory L} [U.Δ₁]
+variable {U : Theory L} [U.Presentation 𝚺 1]
 
 /-- Given a coded formula set `a` closed under the external-variable shift such that every axiom
 of `T` is an axiom of `U` or has its negation in `a`, every derivation from `T` yields a derivation
 from `U` of the same end-sequent with `a` adjoined. -/
 lemma deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
-    (hax : ∀ p, p ∈ T.Δ₁Class → p ∈ U.Δ₁Class ∨ neg L p ∈ a) (hd : Derivation T d) :
+    (hax : ∀ p, p ∈ T.axiomClass → p ∈ U.axiomClass ∨ neg L p ∈ a) (hd : Derivation T d) :
     ∃ d', Derivation U d' ∧ fstIdx d' = fstIdx d ∪ a := by
   have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) := by
     apply mem_ext
@@ -1460,10 +1442,11 @@ lemma deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
     exact ⟨Bootstrapping.cutRule (s ∪ a) p d₁' d₂',
       Derivation.cutRule ⟨by rw [ed₁, hd₁.1, insert_union], hd₁'⟩
         ⟨by rw [ed₂, hd₂.1, insert_union], hd₂'⟩, by simp⟩
-  | hRoot s hs p hp hT =>
-    rcases hax p hT with hU | hn
-    · exact ⟨Bootstrapping.axm (s ∪ a) p,
-        Derivation.axm (by simp [hs, ha]) (by simp [hp]) hU, by simp⟩
+  | hRoot s hs p w hp hσ hw =>
+    rcases hax p (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) with hU | hn
+    · obtain ⟨w', hw'⟩ := Theory.mem_axiomClass_iff.mp hU
+      exact ⟨Bootstrapping.axm (s ∪ a) p w',
+        Derivation.axm (by simp [hs, ha]) (by simp [hp]) hσ hw', by simp⟩
     · exact ⟨Bootstrapping.axL (s ∪ a) p,
         Derivation.axL (by simp [hs, ha]) (by simp [hp]) (by simp [hn]), by simp⟩
 
@@ -1471,9 +1454,8 @@ lemma deductionAux {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
 `p ≤ d` of `T` follows in pure logic from the negation of some member of `a`, a derivation `d`
 from `T` yields a pure derivation of its end-sequent with `a` adjoined.
 - [HP98, Section I.4(a)] -/
-lemma derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
-    (hsa : setShift L a = a)
-    (hax : ∀ p ≤ d, p ∈ T.Δ₁Class →
+lemma derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a) (hsa : setShift L a = a)
+    (hax : ∀ p ≤ d, L.IsSentence p → p ∈ T.axiomClass →
       ∃ q, neg L q ∈ a ∧ Derivable (∅ : Theory L) (insert (neg L q) ({p} : V)))
     (hd : Derivation T d) : Derivable (∅ : Theory L) (fstIdx d ∪ a) := by
   have insert_union (x s : V) : insert x s ∪ a = insert x (s ∪ a) :=
@@ -1538,9 +1520,10 @@ lemma derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
     rw [hd₂.1, insert_union] at h₂
     rw [fstIdx_cutRule]
     exact Derivable.cut p h₁ h₂
-  | hRoot s hs p hp hT =>
+  | hRoot s hs p w hp hσ hw =>
     intro hle
-    obtain ⟨q, hq, hqp⟩ := hax p ((p_lt_axm _ _).le.trans hle) hT
+    obtain ⟨q, hq, hqp⟩ :=
+      hax p ((p_lt_axm _ _ _).le.trans hle) hσ (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩)
     rw [fstIdx_axm]
     apply Derivable.wk (by simp [hs, ha]) _ hqp
     intro x hx
@@ -1548,20 +1531,14 @@ lemma derivable_union_of_replacement {a d : V} (ha : IsFormulaSet L a)
     · exact mem_cup_iff.mpr <| Or.inr hq
     · exact mem_cup_iff.mpr <| Or.inl <| (mem_singleton_iff.mp hx) ▸ hp
 
-/-- The `𝚫ᴬ₁`-class of the singleton theory `{σ}` consists of the code of `σ` alone. -/
-lemma mem_deltaClass_singleton_iff (σ : Sentence L) (p : V) :
-    p ∈ ({σ} : Theory L).Δ₁Class ↔ p = ⌜σ⌝ := by
-  change V ⊧/![p] ({σ} : Theory L).Δ₁ch.val ↔ p = ⌜σ⌝
-  rw [Theory.Δ₁.singleton_toTDef_ch_val]
-  simp [Sentence.quote_eq_encode, numeral_eq_natCast]
-
 /-- If every axiom of `U` is an axiom of `T` or the sentence `σ`, every derivation from `U` yields
 a derivation from `T` of the same end-sequent with `¬σ` adjoined.
 - [HP98, Section I.4(a)] -/
 lemma deduction_insert {σ : Sentence L} {d : V}
-    (hU : ∀ p : V, p ∈ U.Δ₁Class → p ∈ T.Δ₁Class ∨ p = ⌜σ⌝) (hd : Derivation U d) :
+    (hU : ∀ p : V, p ∈ U.axiomClass → p ∈ T.axiomClass ∨ p = ⌜σ⌝) (hd : Derivation U d) :
     ∃ d', Derivation T d' ∧ fstIdx d' = insert (neg L ⌜σ⌝) (fstIdx d) := by
-  have hax (p : V) (hp : p ∈ U.Δ₁Class) : p ∈ T.Δ₁Class ∨ neg L p ∈ insert (neg L ⌜σ⌝) (∅ : V) := by
+  have hax (p : V) (hp : p ∈ U.axiomClass) :
+      p ∈ T.axiomClass ∨ neg L p ∈ insert (neg L ⌜σ⌝) (∅ : V) := by
     rcases hU p hp with hp | rfl
     · exact Or.inl hp
     · exact Or.inr <| by simp
@@ -1578,18 +1555,19 @@ lemma deduction_insert {σ : Sentence L} {d : V}
 /-- If `U` contains the axioms of `T` and the sentence `σ`, a sequent derivable from `T` with
 `¬σ` adjoined is derivable from `U`. -/
 lemma derivable_of_derivable_insert_neg {σ : Sentence L} {s : V}
-    (hU : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hσ : (⌜σ⌝ : V) ∈ U.Δ₁Class)
+    (hU : T.axiomClass (V := V) ⊆ U.axiomClass) (hσ : (⌜σ⌝ : V) ∈ U.axiomClass)
     (hd : Derivable T (insert (neg L ⌜σ⌝) s)) : Derivable U s := by
   have hs : IsFormulaSet L s := (IsFormulaSet.insert_iff.mp hd.isFormulaSet).2
-  have h : Derivable U (insert (⌜σ⌝ : V) s) := Derivable.by_axm (by simp [hs]) _ (by simp) hσ
+  have h : Derivable U (insert (⌜σ⌝ : V) s) := 
+    Derivable.by_axm (by simp [hs]) _ (by simp) (.quote σ) hσ
   exact Derivable.cut _ h <| Derivable.of_ss hU hd
 
 /-- A formula is provable from a theory whose axioms are those of `T` together with `σ` iff the
 sequent consisting of it and `¬σ` is derivable from `T`.
 - [HP98, Section I.4(a)] -/
 lemma provable_iff_derivable_insert_neg {σ : Sentence L} {p : V}
-    (hU : ∀ p : V, p ∈ U.Δ₁Class → p ∈ T.Δ₁Class ∨ p = ⌜σ⌝)
-    (hU' : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hσ : (⌜σ⌝ : V) ∈ U.Δ₁Class) :
+    (hU : ∀ p : V, p ∈ U.axiomClass → p ∈ T.axiomClass ∨ p = ⌜σ⌝)
+    (hU' : T.axiomClass (V := V) ⊆ U.axiomClass) (hσ : (⌜σ⌝ : V) ∈ U.axiomClass) :
     Provable U p ↔ Derivable T (insert (neg L ⌜σ⌝) ({p} : V)) := by
   constructor
   · rintro ⟨d, e, hd⟩
@@ -1601,8 +1579,8 @@ lemma provable_iff_derivable_insert_neg {σ : Sentence L} {p : V}
 `σ → p` is provable from `T`.
 - [HP98, Section I.4(a)] -/
 lemma provable_iff_provable_imp {σ : Sentence L} {p : V}
-    (hU : ∀ p : V, p ∈ U.Δ₁Class → p ∈ T.Δ₁Class ∨ p = ⌜σ⌝)
-    (hU' : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hσ : (⌜σ⌝ : V) ∈ U.Δ₁Class) :
+    (hU : ∀ p : V, p ∈ U.axiomClass → p ∈ T.axiomClass ∨ p = ⌜σ⌝)
+    (hU' : T.axiomClass (V := V) ⊆ U.axiomClass) (hσ : (⌜σ⌝ : V) ∈ U.axiomClass) :
     Provable U p ↔ Provable T (imp L ⌜σ⌝ p) := by
   rw [provable_iff_derivable_insert_neg hU hU' hσ]
   constructor
@@ -1626,7 +1604,7 @@ theorem provable_union_singleton_iff (σ : Sentence L) {p : V} :
     Provable (T ∪ {σ}) p ↔ Provable T (imp L ⌜σ⌝ p) := by
   apply provable_iff_provable_imp
   · intro q hq
-    simpa [mem_deltaClass_singleton_iff] using hq
+    simpa using hq
   · intro q hq
     simp [hq]
   · simp
@@ -1644,11 +1622,11 @@ noncomputable def negatedAxioms (l : List (Sentence L)) : Finset (Proposition L)
 adjoins the negations of the finite list of axioms to every sequent.
 - [HP98, Section I.4(a)] -/
 lemma deduction (l : List (Sentence L)) {d : V} :
-    let _ : Theory.Δ₁ {p | p ∈ l} := Theory.Δ₁.ofList l
+    let _ : Theory.Presentation {p | p ∈ l} 𝚺 1 := Theory.Presentation.ofList l
     Derivation {p | p ∈ l} d →
       ∃ d', Derivation (∅ : Theory L) d' ∧
         fstIdx d' = fstIdx d ∪ (⌜negatedAxioms l⌝ : V) := by
-  let _ : Theory.Δ₁ {p | p ∈ l} := Theory.Δ₁.ofList l
+  let _ : Theory.Presentation {p | p ∈ l} 𝚺 1 := Theory.Presentation.ofList l
   dsimp only
   intro hd
   apply deductionAux (T := {p | p ∈ l}) (a := (⌜negatedAxioms l⌝ : V))
@@ -1661,7 +1639,7 @@ lemma deduction (l : List (Sentence L)) {d : V} :
     simp [negatedAxioms, hshift]
   · intro p hp
     right
-    rw [mem_deltaClass_ofList_iff l p] at hp
+    rw [mem_axiomClass_ofList_iff l p] at hp
     obtain ⟨σ, hσ, rfl⟩ := hp
     have hneg : neg L (⌜σ⌝ : V) = (⌜∼(↑σ : Proposition L)⌝ : V) := by
       exact congrArg (fun q : Bootstrapping.Formula V L ↦ q.val)
@@ -1675,10 +1653,10 @@ lemma deduction (l : List (Sentence L)) {d : V} :
 negations to the end sequent.
 - [HP98, Section I.4(a)] -/
 lemma provable_deduction (l : List (Sentence L)) {p : V} :
-    let _ : Theory.Δ₁ {q | q ∈ l} := Theory.Δ₁.ofList l
+    let _ : Theory.Presentation {q | q ∈ l} 𝚺 1 := Theory.Presentation.ofList l
     Provable {q | q ∈ l} p →
       Derivable (∅ : Theory L) (insert p (⌜negatedAxioms l⌝ : V)) := by
-  let _ : Theory.Δ₁ {q | q ∈ l} := Theory.Δ₁.ofList l
+  let _ : Theory.Presentation {q | q ∈ l} 𝚺 1 := Theory.Presentation.ofList l
   dsimp only
   rintro ⟨d, hd⟩
   obtain ⟨d', hd', heq⟩ := deduction l hd.2
@@ -1693,11 +1671,11 @@ end Deduction
 
 end Derivation
 
-variable {U : Theory L} [U.Δ₁]
+variable {U : Theory L} [U.Presentation 𝚺 1]
 
 /-- If every axiom of `T` is provable from `U`, every sequent derivable from `T` is derivable from
 `U`. -/
-lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormula L p → Provable U p)
+lemma Derivable.of_forall_provable (h : ∀ p ∈ T.axiomClass (V := V), L.IsSentence p → Provable U p)
     {s : V} (hs : Derivable T s) : Derivable U s := by
   obtain ⟨d, rfl, hd⟩ := hs
   induction hd using Derivation.induction1 𝚺 with
@@ -1721,18 +1699,12 @@ lemma Derivable.of_forall_provable (h : ∀ p ∈ T.Δ₁Class (V := V), IsFormu
     simpa using Derivable.shift ih
   | hCut s _ p d₁ d₂ hd₁ hd₂ ih₁ ih₂ =>
     simpa using Derivable.cut p (hd₁.1 ▸ ih₁) (hd₂.1 ▸ ih₂)
-  | hRoot s hs p hps hpT =>
-    simpa using Derivable.wk hs (by intro x hx; rwa [mem_singleton_iff.mp hx]) (h p hpT (hs p hps))
-
-omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-/-- No code is an axiom of the empty theory. -/
-lemma not_mem_empty_Δ₁Class (p : V) : p ∉ (∅ : Theory L).Δ₁Class := by
-  intro h
-  have : V ⊧/![p] (⊥ : 𝚫ᴬ₁.Semisentence 1).val := h
-  simp at this
+  | hRoot s hs p w hps hσ hw =>
+    simpa using Derivable.wk hs (by intro x hx; rwa [mem_singleton_iff.mp hx])
+      (h p (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ)
 
 lemma Derivable.of_empty {s : V} (h : Derivable (∅ : Theory L) s) : Derivable T s :=
-  h.of_ss fun p hp ↦ absurd hp (not_mem_empty_Δ₁Class p)
+  h.of_ss (by simp)
 
 section
 
@@ -1844,7 +1816,7 @@ lemma tprovable_union_singleton (σ : Sentence L) : (T ∪ {σ}).internalize V �
 
 section ArithmeticTheory
 
-variable {T : ArithmeticTheory} [T.Δ₁] {φ ψ : ArithmeticSentence}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] {φ ψ : ArithmeticSentence}
 
 lemma provable_union_or {X : V} (h₁ : Provable (T ∪ {φ}) X) (h₂ : Provable (T ∪ {ψ} ∪ {∼φ}) X) :
     Provable (T ∪ {φ ⋎ ψ}) X := by
@@ -2088,7 +2060,7 @@ section Arithmetic
 
 open FirstOrder Bootstrapping.Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁] {k m n : ℕ} {φ : ArithmeticSemisentence k}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] {k m n : ℕ} {φ : ArithmeticSemisentence k}
 
 @[simp]
 lemma substNumerals_quote_of_isEmpty (σ : ArithmeticSentence) (v : Fin 0 → V) :

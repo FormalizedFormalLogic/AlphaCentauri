@@ -32,8 +32,8 @@ open Bootstrapping
 
 section translation
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] (S : Theory L) [S.Δ₁]
-  [Theory.Δ₁.Sentential S] [𝗘𝗤 L ⪯ S] (T : ArithmeticTheory) [𝗣𝗔 ⪯ T]
+variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] (S : Theory L) [S.Presentation 𝚺 1]
+  [𝗘𝗤 L ⪯ S] (T : ArithmeticTheory) [𝗣𝗔 ⪯ T]
 
 instance : 𝗘𝗤 ℒₒᵣ ⪯ T ∪ S.Con :=
   Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ T) (inferInstance : T ⪯ T ∪ S.Con)
@@ -43,7 +43,7 @@ instance : 𝗣𝗔 ⪯ T ∪ S.Con :=
 
 section models
 
-omit [Theory.Δ₁.Sentential S] [𝗘𝗤 L ⪯ S] [L.Eq] [𝗣𝗔 ⪯ T] in
+omit [𝗘𝗤 L ⪯ S] [L.Eq] [𝗣𝗔 ⪯ T] in
 /-- A model of `T` and the consistency of `S` satisfies the consistency of `S`. -/
 lemma consistent_of_models_con {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
     [V↓[ℒₒᵣ] ⊧* T ∪ S.Con] : S.Consistent V := by
@@ -51,22 +51,19 @@ lemma consistent_of_models_con {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] �
     Semantics.ModelsSet.models_set (T := T ∪ S.Con) (Or.inr rfl)
   simpa [models_iff] using h
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-  (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) (hcons : S.Consistent V)
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (hcons : S.Consistent V)
 
-omit [Theory.Δ₁.Sentential S] in
-include hS hcons in
+include hcons in
 /-- Every function symbol is interpreted by a total function on the domain of the Henkin
 translation. -/
 lemma henkinFunc_existsUnique {k : ℕ} (f : L.Func k) (e : Fin k → V) :
     ∃! y : V, (henkinDomain S).val ![y] ∧ (henkinFunc S f).val (y :> e) :=
-  let ⟨y, hy, hf⟩ := exists_isRepresentative_henkinFunc S hS hcons f e
+  let ⟨y, hy, hf⟩ := exists_isRepresentative_henkinFunc S hcons f e
   ⟨y, ⟨(henkinDomain_val S y).mpr hy, (henkinFunc_val S f y e).mpr hf⟩,
-    fun _ ⟨hy', hf'⟩ ↦ IsRepresentative.eq_of_henkinFunc S hS hcons f e
+    fun _ ⟨hy', hf'⟩ ↦ IsRepresentative.eq_of_henkinFunc S hcons f e
       ((henkinDomain_val S _).mp hy') hy ((henkinFunc_val S f _ e).mp hf') hf⟩
 
-omit [Theory.Δ₁.Sentential S] in
-include hS hcons in
+include hcons in
 /-- The Henkin translation of the equality symbol is equality on the domain. -/
 lemma henkinRel_eq_iff {a b : V} (ha : (henkinDomain S).val ![a]) (hb : (henkinDomain S).val ![b]) :
     (henkinRel S Language.Eq.eq).val ![a, b] ↔ a = b := by
@@ -74,22 +71,20 @@ lemma henkinRel_eq_iff {a b : V} (ha : (henkinDomain S).val ![a]) (hb : (henkinD
   have h : (fun i ↦ Bootstrapping.Semiterm.fvar (![a, b] i) : Fin 2 → Bootstrapping.Semiterm V L 0)
       = ![.fvar a, .fvar b] := funext fun | 0 => rfl | 1 => rfl
   rw [h]
-  exact henkinSet_equal_fvar_iff S hS hcons ((henkinDomain_val S a).mp ha)
+  exact henkinSet_equal_fvar_iff S hcons ((henkinDomain_val S a).mp ha)
     ((henkinDomain_val S b).mp hb)
 
 end models
 
 omit [L.Eq] [𝗘𝗤 L ⪯ S] in
 /-- An arithmetical sentence that holds in every model of `𝗣𝗔` in which `S` is consistent
-and its `𝚫ᴬ₁` numeration consists of sentences is provable from `T` and the consistency of
-`S`. -/
+is provable from `T` and the consistency of `S`. -/
 lemma provable_of_models_henkin (σ : ArithmeticSentence)
-    (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔],
-      (∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p) → S.Consistent V → V↓[ℒₒᵣ] ⊧ σ) :
+    (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔], S.Consistent V → V↓[ℒₒᵣ] ⊧ σ) :
     T ∪ S.Con ⊢ σ :=
   Arithmetic.complete.{0} _ _ fun V _ _ ↦
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := models_of_subtheory (T := 𝗣𝗔) (U := T ∪ S.Con) inferInstance
-    H V (Theory.Δ₁.Sentential.forall_isSentence S) (consistent_of_models_con S T)
+    H V (consistent_of_models_con S T)
 
 /-- The translation of `L` into arithmetic by the Henkin set of `S`.
 
@@ -99,15 +94,15 @@ noncomputable def henkinTranslation : DirectTranslation (T ∪ S.Con) L where
   domain := henkinDomain S
   rel := henkinRel S
   func := henkinFunc S
-  domain_nonempty := provable_of_models_henkin S T _ fun _ _ _ _ _ ↦
+  domain_nonempty := provable_of_models_henkin S T _ fun _ _ _ _ ↦
     (DirectTranslation.models_domainNonempty_iff _).mpr
       ⟨0, (henkinDomain_val S 0).mpr fun _ h ↦ absurd h (by simp)⟩
-  func_defined f := provable_of_models_henkin S T _ fun _ _ _ hS hcons ↦
+  func_defined f := provable_of_models_henkin S T _ fun _ _ _ hcons ↦
     (DirectTranslation.models_funcDefined_iff _ _).mpr fun e _ ↦
-      henkinFunc_existsUnique S hS hcons f e
-  preserve_eq := provable_of_models_henkin S T _ fun _ _ _ hS hcons ↦
+      henkinFunc_existsUnique S hcons f e
+  preserve_eq := provable_of_models_henkin S T _ fun _ _ _ hcons ↦
     (DirectTranslation.models_preserveEq_iff _ _).mpr fun _ _ ha hb ↦
-      henkinRel_eq_iff S hS hcons ha hb
+      henkinRel_eq_iff S hcons ha hb
 
 section truth
 
@@ -122,19 +117,18 @@ theorem henkinTranslation_term {n : ℕ} (t : ClosedSemiterm L n)
       (Bootstrapping.Semiterm.fvar
         ((t.val e Empty.elim : (henkinTranslation S T).Model V) : V)) :
         Bootstrapping.Formula V L).val := by
-  have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) S
   have hcons : S.Consistent V := consistent_of_models_con S T
   induction t with
   | bvar i =>
     rw [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Semiterm.val_bvar]
-    exact HenkinEq.symm S hS hcons (h i)
+    exact HenkinEq.symm S hcons (h i)
   | fvar x => exact x.elim
   | func f v ih =>
     have h₁ := DirectTranslation.Model.eval_func (π := henkinTranslation S T) (M := V) f
       fun i ↦ (v i).val e Empty.elim
     have h₂ := (henkinFunc_val S f _ _).mp h₁
     rw [Semiterm.empty_typed_quote_func, Semiterm.substs_func, Semiterm.val_func]
-    exact henkinSet_equal_trans S hS hcons (henkinSet_equal_func S hS hcons f ih) h₂
+    exact henkinSet_equal_trans S hcons (henkinSet_equal_func S hcons f ih) h₂
 
 section quote
 
@@ -155,10 +149,9 @@ private lemma subst_fvar_cons (x : V) (u : Fin n → V) (φ : Bootstrapping.Semi
 end quote
 
 omit [V↓[ℒₒᵣ] ⊧* T ∪ S.Con] in
-private lemma exists_model_henkinEq (hS : ∀ p ∈ S.Δ₁Class (V := V), L.IsSentence p)
-    (hcons : S.Consistent V) (x : V) :
+private lemma exists_model_henkinEq (hcons : S.Consistent V) (x : V) :
     ∃ a : (henkinTranslation S T).Model V, HenkinEq S (a : V) x := by
-  obtain ⟨r, hr, hrx⟩ := exists_isRepresentative S hS hcons x
+  obtain ⟨r, hr, hrx⟩ := exists_isRepresentative S hcons x
   exact ⟨⟨r, (henkinDomain_val S r).mpr hr⟩, hrx⟩
 
 omit [V↓[ℒₒᵣ] ⊧* T ∪ S.Con] in
@@ -173,18 +166,17 @@ theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
     ((henkinTranslation S T).Model V) ⊧/e β ↔
       HenkinSet S ∅ ((⌜β⌝ : Bootstrapping.Semiformula V L n).subst
         (fun i ↦ Bootstrapping.Semiterm.fvar (u i) : Bootstrapping.SemitermVec V L n 0)).val := by
-  have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) S
   have hcons : S.Consistent V := consistent_of_models_con S T
   induction β using Semiformula.rec' with
   | hrel R v =>
     rw [quote_rel_sentence, Bootstrapping.Semiformula.substs_rel, Semiformula.eval_rel]
     exact (henkinRel_val S R _).trans
-      (henkinSet_rel_iff S hS hcons R fun i ↦ henkinTranslation_term S T (v i) h).symm
+      (henkinSet_rel_iff S hcons R fun i ↦ henkinTranslation_term S T (v i) h).symm
   | hnrel R v =>
     rw [quote_nrel_sentence, Bootstrapping.Semiformula.substs_nrel, Semiformula.eval_nrel,
-      ← Bootstrapping.Semiformula.neg_rel, henkinSet_neg_iff S hS hcons]
+      ← Bootstrapping.Semiformula.neg_rel, henkinSet_neg_iff S hcons]
     exact not_congr <| (henkinRel_val S R _).trans
-      (henkinSet_rel_iff S hS hcons R fun i ↦ henkinTranslation_term S T (v i) h).symm
+      (henkinSet_rel_iff S hcons R fun i ↦ henkinTranslation_term S T (v i) h).symm
   | hverum =>
     simp only [LogicalConnective.HomClass.map_top, «Prop».top_eq_true, LCWQIsoGödelQuote.top,
       Bootstrapping.Semiformula.substs_verum, true_iff]
@@ -192,36 +184,36 @@ theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
   | hfalsum =>
     simp only [LogicalConnective.HomClass.map_bot, «Prop».bot_eq_false, LCWQIsoGödelQuote.bot,
       Bootstrapping.Semiformula.substs_falsum, false_iff]
-    exact henkinSet_not_falsum S hS hcons
+    exact henkinSet_not_falsum S hcons
   | hand φ ψ ihφ ihψ =>
     rw [LCWQIsoGödelQuote.and, Bootstrapping.Semiformula.substs_and,
-      henkinSet_and_iff S hS hcons, LogicalConnective.HomClass.map_and,
+      henkinSet_and_iff S hcons, LogicalConnective.HomClass.map_and,
       LogicalConnective.Prop.and_eq]
     exact and_congr (ihφ h) (ihψ h)
   | hor φ ψ ihφ ihψ =>
     rw [LCWQIsoGödelQuote.or, Bootstrapping.Semiformula.substs_or,
-      henkinSet_or_iff S hS hcons, LogicalConnective.HomClass.map_or,
+      henkinSet_or_iff S hcons, LogicalConnective.HomClass.map_or,
       LogicalConnective.Prop.or_eq]
     exact or_congr (ihφ h) (ihψ h)
   | hall φ ih =>
     rw [LCWQIsoGödelQuote.all, Bootstrapping.Semiformula.substs_all,
-      henkinSet_all_iff S hS hcons, Semiformula.eval_all]
+      henkinSet_all_iff S hcons, Semiformula.eval_all]
     simp only [subst_fvar_cons]
     constructor
     · intro hφ x
-      obtain ⟨a, ha⟩ := exists_model_henkinEq S T hS hcons x
+      obtain ⟨a, ha⟩ := exists_model_henkinEq S T hcons x
       exact (ih (henkinEq_cons S T ha h)).mp (hφ a)
     · intro hφ a
       exact (ih (henkinEq_cons S T (HenkinEq.refl S _) h)).mpr (hφ a)
   | hexs φ ih =>
     rw [LCWQIsoGödelQuote.exs, Bootstrapping.Semiformula.substs_ex,
-      henkinSet_exs_iff S hS hcons, Semiformula.eval_ex]
+      henkinSet_exs_iff S hcons, Semiformula.eval_ex]
     simp only [subst_fvar_cons]
     constructor
     · rintro ⟨a, hφ⟩
       exact ⟨a, (ih (henkinEq_cons S T (HenkinEq.refl S _) h)).mp hφ⟩
     · rintro ⟨x, hφ⟩
-      obtain ⟨a, ha⟩ := exists_model_henkinEq S T hS hcons x
+      obtain ⟨a, ha⟩ := exists_model_henkinEq S T hcons x
       exact ⟨a, (ih (henkinEq_cons S T ha h)).mpr hφ⟩
 
 end truth
@@ -230,21 +222,18 @@ end translation
 
 section interpretation
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] (S : Theory L) [S.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] (S : Theory L) [S.Presentation 𝚺 1]
   [𝗘𝗤 L ⪯ S] (T : ArithmeticTheory) [𝗣𝗔 ⪯ T]
 
-section sentential
+/-- The theory `S` is interpretable in `T` and the consistency of `S`.
 
-variable [Theory.Δ₁.Sentential S]
-
-/-- The Henkin translation interprets `S` in `T ∪ S.Con` when the numeration of `S` consists of
-sentences. -/
-noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳! S where
+- [Lin97, Theorem 6.4]
+- [HP98, Theorem I.4.27], [HP98, 2.43] -/
+noncomputable abbrev henkinInterpretation : T ∪ S.Con ⊳! S where
   trln := henkinTranslation S T
   interpret_theory σ hσ := Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := models_of_subtheory (T := 𝗣𝗔) (U := T ∪ S.Con) inferInstance
     have hcons := consistent_of_models_con S T (V := V)
-    have hS := Theory.Δ₁.Sentential.forall_isSentence (V := V) S
     have : Nonempty V := ⟨0⟩
     rw [DirectTranslation.Model.translate_iff]
     apply models_iff.mpr
@@ -253,32 +242,6 @@ noncomputable abbrev henkinInterpretationOfSentential : T ∪ S.Con ⊳! S where
     rw [Bootstrapping.Semiformula.subst_nil_eq_self]
     exact HenkinSet.of_provable S IsFormulaSet.empty (by simp)
       (internalize_provability (Entailment.by_axm hσ))
-
-end sentential
-
-omit [𝗘𝗤 L ⪯ S] [L.Eq] in
-/-- The consistency statement of `S` for the numeration restricted to sentences follows from its
-consistency statement for the given numeration. -/
-lemma weakerThan_con_sentential :
-    T ∪ @Theory.Con L _ _ S (Theory.Δ₁.sentential S inferInstance) ⪯ T ∪ S.Con :=
-  Arithmetic.weakerThan_of_models.{0} _ _ fun (V : Type) _ _ ↦ by
-    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := models_of_subtheory (T := 𝗣𝗔) (U := T ∪ S.Con) inferInstance
-    have h₀ := Theory.Δ₁.sentential_consistent S (consistent_of_models_con S T (V := V))
-    have hT : V↓[ℒₒᵣ] ⊧* T := models_of_ss (U := T ∪ S.Con) inferInstance Set.subset_union_left
-    constructor
-    intro σ hσ
-    rcases hσ with hσ | rfl
-    · exact Semantics.ModelsSet.models_set hσ
-    · simpa [models_iff] using h₀
-
-/-- The theory `S` is interpretable in `T` and the consistency of `S`.
-
-- [Lin97, Theorem 6.4]
-- [HP98, Theorem I.4.27], [HP98, 2.43] -/
-noncomputable abbrev henkinInterpretation : T ∪ S.Con ⊳! S :=
-  haveI := weakerThan_con_sentential S T
-  (@henkinInterpretationOfSentential L _ _ _ S (Theory.Δ₁.sentential S inferInstance) _ T _ _
-    ).ofWeakerThanLeft
 
 end interpretation
 
@@ -306,7 +269,7 @@ private lemma forall_vec_two_iff {α : Type*} {P : (Fin 2 → α) → Prop} {D :
 
 section formulas
 
-variable (S : ArithmeticTheory) [S.Δ₁]
+variable (S : ArithmeticTheory) [S.Presentation 𝚺 1]
 
 /-- The first `n` entries of the list coded by `s` are representatives of the Henkin set of `S`. -/
 noncomputable def henkinListDef : ArithmeticSemisentence 2 :=
@@ -364,9 +327,8 @@ end formulas
 section clauses
 
 
-variable (S : ArithmeticTheory) [S.Δ₁] [Theory.Δ₁.Sentential S]
-  (T : ArithmeticTheory) [T.Δ₁] [𝗣𝗔 ⪯ T]
-  {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable (S : ArithmeticTheory) [S.Presentation 𝚺 1] (T : ArithmeticTheory) [T.Presentation 𝚺 1]
+  [𝗣𝗔 ⪯ T] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 instance : 𝗜𝚺₁ ⪯ T ∪ S.Con :=
   Entailment.WeakerThan.trans (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) (inferInstance : 𝗣𝗔 ⪯ T ∪ S.Con)
@@ -376,15 +338,14 @@ instance : 𝗜𝚺₁ ⪯ T ∪ S.Con :=
 vector of terms whose first `k` entries are the numerals of elements satisfying the condition. -/
 lemma tprovable_subst_of_models_henkin {k m : ℕ} (c : 𝚺ᴬ₁.Semisentence k)
     (φ : ArithmeticSemisentence (k + m))
-    (H : ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗣𝗔],
-      (∀ p ∈ S.Δ₁Class (V := W), (ℒₒᵣ).IsSentence p) → S.Consistent W →
+    (H : ∀ (W : Type) [ORingStructure W] [W↓[ℒₒᵣ] ⊧* 𝗣𝗔], S.Consistent W →
         ∀ e : Fin (k + m) → W, W ⊧/(fun i ↦ e (i.castAdd m)) c.val → W ⊧/e φ)
     {w : Fin k → V} (hw : V ⊧/w c.val) (v : SemitermVec V ℒₒᵣ (k + m) 0)
     (hv : ∀ i, v (i.castAdd m) = 𝕹 (w i)) :
     (T ∪ S.Con).internalize V ⊢ (⌜φ⌝ : Semiformula V ℒₒᵣ (k + m)).subst v := by
   have h : T ∪ S.Con ⊢ ∀¹* ((Rew.subst (fun i ↦ #(i.castAdd m)) ▹ c.val) 🡒 φ) :=
-    provable_of_models_henkin S T _ fun W _ _ hS hcons ↦ by
-      simpa [models_iff, Semiformula.eval_rew, Function.comp_def] using H W hS hcons
+    provable_of_models_henkin S T _ fun W _ _ hcons ↦ by
+      simpa [models_iff, Semiformula.eval_rew, Function.comp_def] using H W hcons
   have h₁ := tprovable_subst_of_allClosure (T ∪ S.Con) v (internal_provable_of_outer_provable h)
   have e : ((Semiterm.subst v)⨟ fun i ↦
       (⌜(Rew.emb (#(i.castAdd m) : ArithmeticSemiterm Empty (k + m)) :
@@ -407,7 +368,7 @@ lemma tprovable_henkinListF_zero (s : Term V ℒₒᵣ) :
     (T ∪ S.Con).internalize V ⊢ henkinListF S s 0 := by
   have h := tprovable_subst_of_models_henkin S T (k := 1) (m := 1) (.mkSigma “n. n = 0”)
     (henkinListDef S) (by
-      intro W _ _ _ _ e he
+      intro W _ _ _ e he
       have h : e 0 = 0 := by simpa using he
       simp [h])
     (w := ![(0 : V)]) (by simp) ![𝕹 0, s] (by simp)
@@ -422,7 +383,7 @@ lemma tprovable_henkinListF_succ (x s : Term V ℒₒᵣ) (n : V) :
       (henkinDomainF S).subst ![x] ⋏ henkinListF S s n := by
   have h := tprovable_subst_of_models_henkin S T (k := 2) (m := 2) (.mkSigma “n m. m = n + 1”)
     (listSucc S) (by
-      intro W _ _ _ _ e he
+      intro W _ _ _ e he
       have h : e 1 = e 0 + 1 := by simpa using he
       suffices (∀ i < e 0 + 1, IsRepresentative S (dec (ppair (e 2) (e 3))).[i]) ↔
           IsRepresentative S (e 2) ∧ ∀ i < e 0, IsRepresentative S (dec (e 3)).[i] by
@@ -446,7 +407,7 @@ lemma tprovable_henkinSatisfiesF_verum (s : Term V ℒₒᵣ) (n : V) :
     (T ∪ S.Con).internalize V ⊢ henkinSatisfiesF S s ^⊤ n :=
   tprovable_subst_of_models_henkin S T (k := 2) (m := 1) (.mkSigma “c n. !qqVerumDef c”)
     (henkinSatisfiesDef S).val (by
-      intro W _ _ _ _ e he
+      intro W _ _ _ e he
       have h : e 0 = ^⊤ := by simpa using he
       simp [h, henkinSatisfies_verum])
     (w := ![(^⊤ : V), n]) (by simp) ![𝕹 ^⊤, 𝕹 n, s] (by simp [Fin.forall_fin_succ])
@@ -455,9 +416,9 @@ lemma tprovable_henkinSatisfiesF_falsum (s : Term V ℒₒᵣ) (n : V) :
     (T ∪ S.Con).internalize V ⊢ ∼henkinSatisfiesF S s ^⊥ n := by
   have h := tprovable_subst_of_models_henkin S T (k := 2) (m := 1) (.mkSigma “c n. !qqFalsumDef c”)
     (∼(henkinSatisfiesDef S).val) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : e 0 = ^⊥ := by simpa using he
-      simp [h, not_henkinSatisfies_falsum hS hcons])
+      simp [h, not_henkinSatisfies_falsum hcons])
     (w := ![(^⊥ : V), n]) (by simp) ![𝕹 ^⊥, 𝕹 n, s] (by simp [Fin.forall_fin_succ])
   simpa [henkinSatisfiesF] using h
 
@@ -472,10 +433,10 @@ lemma tprovable_henkinSatisfiesF_and (s : Term V ℒₒᵣ) (hp : IsSemiformula 
   have h := tprovable_subst_of_models_henkin S T (k := 4) (m := 1)
     (.mkSigma “a b c n. !(isSemiformula ℒₒᵣ).sigma n a ∧ !(isSemiformula ℒₒᵣ).sigma n b ∧
       !qqAndDef c a b”) (satAnd S) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiformula ℒₒᵣ (e 3) (e 0) ∧ IsSemiformula ℒₒᵣ (e 3) (e 1) ∧
         e 2 = e 0 ^⋏ e 1 := by simpa using he
-      simpa [satAnd, h.2.2] using henkinSatisfies_and_iff hS hcons h.1 h.2.1 (e 4))
+      simpa [satAnd, h.2.2] using henkinSatisfies_and_iff hcons h.1 h.2.1 (e 4))
     (w := ![p, q, p ^⋏ q, n]) (by simp [hp, hq]) ![𝕹 p, 𝕹 q, 𝕹 (p ^⋏ q), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
   simpa [satAnd, henkinSatisfiesF] using h
@@ -491,10 +452,10 @@ lemma tprovable_henkinSatisfiesF_or (s : Term V ℒₒᵣ) (hp : IsSemiformula �
   have h := tprovable_subst_of_models_henkin S T (k := 4) (m := 1)
     (.mkSigma “a b c n. !(isSemiformula ℒₒᵣ).sigma n a ∧ !(isSemiformula ℒₒᵣ).sigma n b ∧
       !qqOrDef c a b”) (satOr S) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiformula ℒₒᵣ (e 3) (e 0) ∧ IsSemiformula ℒₒᵣ (e 3) (e 1) ∧
         e 2 = e 0 ^⋎ e 1 := by simpa using he
-      simpa [satOr, h.2.2] using henkinSatisfies_or_iff hS hcons h.1 h.2.1 (e 4))
+      simpa [satOr, h.2.2] using henkinSatisfies_or_iff hcons h.1 h.2.1 (e 4))
     (w := ![p, q, p ^⋎ q, n]) (by simp [hp, hq]) ![𝕹 p, 𝕹 q, 𝕹 (p ^⋎ q), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
   simpa [satOr, henkinSatisfiesF] using h
@@ -507,25 +468,27 @@ lemma tprovable_henkinSatisfiesF_neg (s : Term V ℒₒᵣ) (hp : IsSemiformula 
       ∼henkinSatisfiesF S s p n := by
   have h := tprovable_subst_of_models_henkin S T (k := 3) (m := 1)
     (.mkSigma “a c n. !(isSemiformula ℒₒᵣ).sigma n a ∧ !(negGraph ℒₒᵣ) c a”) (satNeg S) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiformula ℒₒᵣ (e 2) (e 0) ∧ e 1 = neg ℒₒᵣ (e 0) := by simpa using he
-      simpa [satNeg, h.2] using henkinSatisfies_neg_iff hS hcons h.1 (e 3))
+      simpa [satNeg, h.2] using henkinSatisfies_neg_iff hcons h.1 (e 3))
     (w := ![p, neg ℒₒᵣ p, n]) (by simp [hp]) ![𝕹 p, 𝕹 (neg ℒₒᵣ p), 𝕹 n, s]
     (by simp [Fin.forall_fin_succ])
   simpa [satNeg, henkinSatisfiesF] using h
 
-lemma tprovable_henkinSatisfiesF_axiom (s : Term V ℒₒᵣ) (hp : p ∈ S.Δ₁Class)
-    (hf : IsFormula ℒₒᵣ p) : (T ∪ S.Con).internalize V ⊢ henkinSatisfiesF S s p 0 :=
+lemma tprovable_henkinSatisfiesF_axiom (s : Term V ℒₒᵣ) (hp : p ∈ S.axiomClass)
+    (hf : (ℒₒᵣ).IsSentence p) : (T ∪ S.Con).internalize V ⊢ henkinSatisfiesF S s p 0 :=
   tprovable_subst_of_models_henkin S T (k := 2) (m := 1)
-    (.mkSigma “a n. !(S.Δ₁ch).sigma a ∧ !(isSemiformula ℒₒᵣ).sigma 0 a ∧ n = 0”)
+    (.mkSigma “a n. (∃ w, !S.isAxiomWitness.val w a) ∧ !(isSentence ℒₒᵣ).sigma a ∧ n = 0”)
     (henkinSatisfiesDef S).val (by
-      intro W _ _ _ _ e he
-      have h : e 0 ∈ S.Δ₁Class ∧ IsFormula ℒₒᵣ (e 0) ∧ e 1 = 0 := by simpa using he
+      intro W _ _ _ e he
+      have h : e 0 ∈ S.axiomClass ∧ (ℒₒᵣ).IsSentence (e 0) ∧ e 1 = 0 := by
+        simpa [Theory.mem_axiomClass_iff] using he
       suffices HenkinSatisfies S (e 0) 0 (e 2) by simpa [h.2.2] using this
-      exact (henkinSatisfies_zero_iff h.2.1 (e 2)).mpr
-        (HenkinSet.of_provable S IsFormulaSet.empty h.2.1
-          (Derivable.by_axm (by simp [h.2.1]) _ (by simp) h.1).toProvable))
-    (w := ![p, 0]) (by simp [hp, hf]) ![𝕹 p, 𝕹 0, s] (by simp [Fin.forall_fin_succ])
+      exact (henkinSatisfies_zero_iff h.2.1.isSemiformula (e 2)).mpr
+        (HenkinSet.of_provable S IsFormulaSet.empty h.2.1.isSemiformula
+          (Derivable.by_axm (by simp [h.2.1.isSemiformula]) _ (by simp) h.2.1 h.1).toProvable))
+    (w := ![p, 0]) (by simpa [hf] using Theory.mem_axiomClass_iff.mp hp) ![𝕹 p, 𝕹 0, s]
+    (by simp [Fin.forall_fin_succ])
 
 variable [𝗘𝗤 ℒₒᵣ ⪯ S]
 
@@ -538,10 +501,10 @@ lemma tprovable_henkinSatisfiesF_all (s : Term V ℒₒᵣ) (hp : IsSemiformula 
       ∀¹ (henkinDomainF S 🡒 henkinSatisfiesF S (pTerm (Semiterm.bvar 0) s.bShift) p (n + 1)) := by
   have h := tprovable_subst_of_models_henkin S T (k := 4) (m := 1)
     (.mkSigma “a b n m. !(isSemiformula ℒₒᵣ).sigma m a ∧ m = n + 1 ∧ !qqAllDef b a”) (satAll S) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiformula ℒₒᵣ (e 3) (e 0) ∧ e 3 = e 2 + 1 ∧ e 1 = ^∀ e 0 := by simpa using he
       simpa [satAll, h.2, ppair] using
-        henkinSatisfies_all_iff_isRepresentative hS hcons (h.2.1 ▸ h.1) (e 4))
+        henkinSatisfies_all_iff_isRepresentative hcons (h.2.1 ▸ h.1) (e 4))
     (w := ![p, ^∀ p, n, n + 1]) (by simp [hp]) ![𝕹 p, 𝕹 (^∀ p), 𝕹 n, 𝕹 (n + 1), s]
     (by simp [Fin.forall_fin_succ])
   simpa [satAll, henkinSatisfiesF, henkinDomainF, pTerm, Matrix.constant_eq_singleton] using h
@@ -555,10 +518,10 @@ lemma tprovable_henkinSatisfiesF_exs (s : Term V ℒₒᵣ) (hp : IsSemiformula 
       ∃¹ (henkinDomainF S ⋏ henkinSatisfiesF S (pTerm (Semiterm.bvar 0) s.bShift) p (n + 1)) := by
   have h := tprovable_subst_of_models_henkin S T (k := 4) (m := 1)
     (.mkSigma “a b n m. !(isSemiformula ℒₒᵣ).sigma m a ∧ m = n + 1 ∧ !qqExsDef b a”) (satExs S) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiformula ℒₒᵣ (e 3) (e 0) ∧ e 3 = e 2 + 1 ∧ e 1 = ^∃ e 0 := by simpa using he
       simpa [satExs, h.2, ppair] using
-        henkinSatisfies_exs_iff_isRepresentative hS hcons (h.2.1 ▸ h.1) (e 4))
+        henkinSatisfies_exs_iff_isRepresentative hcons (h.2.1 ▸ h.1) (e 4))
     (w := ![p, ^∃ p, n, n + 1]) (by simp [hp]) ![𝕹 p, 𝕹 (^∃ p), 𝕹 n, 𝕹 (n + 1), s]
     (by simp [Fin.forall_fin_succ])
   simpa [satExs, henkinSatisfiesF, henkinDomainF, pTerm, Matrix.constant_eq_singleton] using h
@@ -587,11 +550,11 @@ lemma tprovable_henkinSatisfiesF_rel (R : (ℒₒᵣ).Rel 2) (s : Term V ℒₒ�
   have h := tprovable_subst_of_models_henkin S T (k := 4) (m := 1)
     (.mkSigma “a b c n. !(isSemiterm ℒₒᵣ).sigma n a ∧ !(isSemiterm ℒₒᵣ).sigma n b ∧
       ∃ v, !mkVec₂Def v a b ∧ !qqRelDef c 2 ↑(Encodable.encode R) v”) (satRel S R) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiterm ℒₒᵣ (e 3) (e 0) ∧ IsSemiterm ℒₒᵣ (e 3) (e 1) ∧
           e 2 = ^rel 2 (Encodable.encode R : W) ?[e 0, e 1] := by
         simpa [numeral_eq_natCast] using he
-      have h₁ := henkinSatisfies_rel_iff_forall hS hcons R (t := ![e 0, e 1]) (n := e 3)
+      have h₁ := henkinSatisfies_rel_iff_forall hcons R (t := ![e 0, e 1]) (n := e 3)
         (by simp [Fin.forall_fin_succ, h]) (e 4)
       rw [forall_vec_two_iff] at h₁
       have h₂ : e 2 = ^rel ((2 : ℕ) : W) ⌜R⌝ (matrixToVec ![e 0, e 1]) := by rw [h.2.2]; simp; rfl
@@ -616,14 +579,14 @@ lemma tprovable_henkinEquatesF_bvar (x s : Term V ℒₒᵣ) {i : V} (hi : i < n
         henkinEquatesF S s.bShift (Semiterm.bvar 0) (^#i) n)) := by
   have h := tprovable_subst_of_models_henkin S T (k := 3) (m := 2)
     (.mkSigma “c i n. !qqBvarDef c i ∧ i < n”) (equatesBvar S) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : e 0 = ^#(e 1) ∧ e 1 < e 2 := by simpa using he
       suffices e 3 = (dec (e 4)).[e 1] → (∀ i < e 2, IsRepresentative S (dec (e 4)).[i]) →
           ∀ z, IsRepresentative S z → (z = e 3 ↔ HenkinEquates S (^#(e 1)) (e 2) (e 4) z) by
         simpa [equatesBvar, h.1] using this
       intro hx hl z hz
       rw [henkinEquates_bvar_iff h.2, hx, eq_comm]
-      exact (henkinSet_equal_fvar_iff S hS hcons (hl _ h.2) hz).symm)
+      exact (henkinSet_equal_fvar_iff S hcons (hl _ h.2) hz).symm)
     (w := ![^#i, i, n]) (by simp [hi]) ![𝕹 (^#i), 𝕹 i, 𝕹 n, x, s] (by simp [Fin.forall_fin_succ])
   simpa [equatesBvar, tvF, henkinListF, henkinEquatesF, henkinDomainF,
     Matrix.constant_eq_singleton] using h
@@ -650,9 +613,9 @@ lemma tprovable_henkinEquatesF_const (F : (ℒₒᵣ).Func 0) (s : Term V ℒₒ
         henkinEquatesF S s.bShift (Semiterm.bvar 0) (^func 0 ⌜F⌝ 0) n)) := by
   have h := tprovable_subst_of_models_henkin S T (k := 2) (m := 1)
     (.mkSigma “c n. !qqFuncDef c 0 ↑(Encodable.encode F) 0”) (equatesConst S F) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : e 0 = ^func 0 (Encodable.encode F : W) 0 := by simpa [numeral_eq_natCast] using he
-      have h₁ (y : W) := henkinEquates_func_iff_forall hS hcons F (t := ![]) (n := e 1)
+      have h₁ (y : W) := henkinEquates_func_iff_forall hcons F (t := ![]) (n := e 1)
         (by simp) (e 2) y
       have h₂ : e 0 = ^func ((0 : ℕ) : W) ⌜F⌝ (matrixToVec ![]) := by rw [h]; simp; rfl
       rw [← h₂] at h₁
@@ -683,11 +646,11 @@ lemma tprovable_henkinEquatesF_func (F : (ℒₒᵣ).Func 2) (s : Term V ℒₒ�
   have h := tprovable_subst_of_models_henkin S T (k := 4) (m := 1)
     (.mkSigma “a b c n. !(isSemiterm ℒₒᵣ).sigma n a ∧ !(isSemiterm ℒₒᵣ).sigma n b ∧
       ∃ v, !mkVec₂Def v a b ∧ !qqFuncDef c 2 ↑(Encodable.encode F) v”) (equatesFunc S F) (by
-      intro W _ _ hS hcons e he
+      intro W _ _ hcons e he
       have h : IsSemiterm ℒₒᵣ (e 3) (e 0) ∧ IsSemiterm ℒₒᵣ (e 3) (e 1) ∧
           e 2 = ^func 2 (Encodable.encode F : W) ?[e 0, e 1] := by
         simpa [numeral_eq_natCast] using he
-      have h₁ (y : W) := henkinEquates_func_iff_forall hS hcons F (t := ![e 0, e 1]) (n := e 3)
+      have h₁ (y : W) := henkinEquates_func_iff_forall hcons F (t := ![e 0, e 1]) (n := e 3)
         (by simp [Fin.forall_fin_succ, h]) (e 4) y
       simp only [forall_vec_two_iff] at h₁
       have h₂ : e 2 = ^func ((2 : ℕ) : W) ⌜F⌝ (matrixToVec ![e 0, e 1]) := by rw [h.2.2]; simp; rfl
@@ -706,8 +669,8 @@ end clauses
 
 section truth
 
-variable (S : ArithmeticTheory) [S.Δ₁] (T : ArithmeticTheory) [T.Δ₁] [𝗣𝗔 ⪯ T]
-  {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {tbl n p q t u : V}
+variable (S : ArithmeticTheory) [S.Presentation 𝚺 1] (T : ArithmeticTheory) [T.Presentation 𝚺 1]
+  [𝗣𝗔 ⪯ T] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {tbl n p q t u : V}
 
 variable (hT : IsTable ℒₒᵣ ℒₒᵣ tbl)
 
@@ -746,8 +709,6 @@ lemma val_henkinEquiv (hp : IsSemiformula ℒₒᵣ n p) :
     (henkinEquiv S hT hp).val = henkinEquivCode S tbl n p := by
   simp [henkinEquiv, henkinEquivCode, henkinListF, henkinSatisfiesF, instFormula,
     Sentence.quote_eq]
-
-variable [Theory.Δ₁.Sentential S]
 
 lemma tprovable_henkinEquiv_neg (hp : IsSemiformula ℒₒᵣ n p)
     (hp' : IsSemiformula ℒₒᵣ n (neg ℒₒᵣ p))
@@ -1073,34 +1034,33 @@ open _root_.FFL.Entailment
 /-- In every model of `𝗜𝚺₁`, along a table of the Henkin translation of `S`, every
 axiom of `S` translates to a formula provable from `T` and the consistency of `S`.
 - [Vis90, §6.2.2.1] -/
-theorem _root_.FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation
-    (S : ArithmeticTheory) [S.Δ₁] [Theory.Δ₁.Sentential S] [𝗘𝗤 ℒₒᵣ ⪯ S]
-    (T : ArithmeticTheory) [T.Δ₁] [𝗣𝗔 ⪯ T]
-    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-    {tbl : V} (h : IsTableOf (henkinTranslation S T) tbl) {p : V} (hp : p ∈ S.Δ₁Class)
-    (hf : IsFormula ℒₒᵣ p) : Provable (T ∪ S.Con) (translate ℒₒᵣ ℒₒᵣ tbl p) := by
+theorem _root_.FFL.FirstOrder.Arithmetic.provable_translate_henkinTranslation (S : ArithmeticTheory)
+    [S.Presentation 𝚺 1] [𝗘𝗤 ℒₒᵣ ⪯ S] (T : ArithmeticTheory) [T.Presentation 𝚺 1] [𝗣𝗔 ⪯ T]
+    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {tbl : V}
+    (h : IsTableOf (henkinTranslation S T) tbl) {p : V} (hp : p ∈ S.axiomClass)
+    (hf : (ℒₒᵣ).IsSentence p) : Provable (T ∪ S.Con) (translate ℒₒᵣ ℒₒᵣ tbl p) := by
   have hT : IsTable ℒₒᵣ ℒₒᵣ tbl := h.isTable Language.SymbolsStandard.oRing
-  have h₁ : (T ∪ S.Con).internalize V ⊢ henkinEquiv S hT hf :=
+  have h₁ : (T ∪ S.Con).internalize V ⊢ henkinEquiv S hT hf.isSemiformula :=
     tprovable_iff_provable.mpr <| by
       rw [val_henkinEquiv]
       exact provable_henkinEquivCode S T hT (n := 0) (p := p)
         (Bootstrapping.Semiformula.ext h.domain)
         (fun R ↦ Bootstrapping.Semiformula.ext (h.rel R))
         (fun F ↦ Bootstrapping.Semiformula.ext (h.func F))
-        (Theory.Δ₁.Sentential.forall_isSentence (V := V) S p hp)
+        hf
   have h₂ := tprovable_henkinListF_zero S T (V := V) (assignment 0)
   have h₃ := tprovable_henkinSatisfiesF_axiom S T (assignment (0 : V)) hp hf
-  have e : instFormula 0 p hf = ⟨p, hf⟩ := by
-    ext; simp [instFormula, subst_eq_self hf (w := 0) (by simp) (by simp)]
+  have e : instFormula 0 p hf.isSemiformula = ⟨p, hf.isSemiformula⟩ := by
+    ext; simp [instFormula, subst_eq_self hf.isSemiformula (w := 0) (by simp) (by simp)]
   rw [henkinEquiv, e] at h₁
-  have h₄ : (T ∪ S.Con).internalize V ⊢ hT.transT ⟨p, hf⟩ := by cl_prover [h₁, h₂, h₃]
+  have h₄ : (T ∪ S.Con).internalize V ⊢ hT.transT ⟨p, hf.isSemiformula⟩ := by cl_prover [h₁, h₂, h₃]
   simpa using tprovable_iff_provable.mp h₄
 
 end HenkinTranslationTruth
 
 section Formalized
 
-variable (T : ArithmeticTheory) [T.Δ₁]
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1]
 
 /-- The sentence saying that `T ∪ {ψ}` is interpretable in `T ∪ {φ}`.
 - [Vis90, §5.5] -/
@@ -1141,11 +1101,6 @@ lemma _root_.FFL.FirstOrder.Arithmetic.consistent_union_singleton_iff {φ : Arit
     constructor <;> intro h <;> cl_prover [h]
   rw [Theory.Consistent, Derivation.provable_union_singleton_iff, h]
 
-lemma _root_.FFL.FirstOrder.Arithmetic.union_singleton_isSentence [Theory.Δ₁.Sentential T]
-    {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (φ : ArithmeticSentence) :
-    ∀ p ∈ (T ∪ {φ}).Δ₁Class (V := V), (ℒₒᵣ).IsSentence p :=
-  Theory.Δ₁.Sentential.forall_isSentence (T ∪ {φ})
-
 lemma _root_.FFL.FirstOrder.Arithmetic.quote_imp_sentence (φ ψ : ArithmeticSentence) :
     (⌜φ 🡒 ψ⌝ : V) = imp ℒₒᵣ (⌜φ⌝ : V) ⌜ψ⌝ := by
   rw [Semiformula.imp_eq, Sentence.quote_or, quote_neg_sentence]
@@ -1155,12 +1110,12 @@ lemma _root_.FFL.FirstOrder.Arithmetic.interpretable_of_provable_imp [𝗘𝗤 �
     {φ ψ : ArithmeticSentence} (h : Provable T (⌜φ 🡒 ψ⌝ : V)) :
     Interpretable V (T ∪ {φ}) (T ∪ {ψ}) := by
   obtain ⟨tbl, hT, htr⟩ := exists_isTranslationTable_provable_translate V (T ∪ {φ})
-  have key {p : V} (hp : p ∈ (T ∪ {ψ}).Δ₁Class) (hf : IsFormula ℒₒᵣ p) :
+  have key {p : V} (hp : p ∈ (T ∪ {ψ}).axiomClass) (hf : (ℒₒᵣ).IsSentence p) :
       Provable (T ∪ {φ}) p := by
-    rcases Theory.Δ₁Class.mem_union.mp hp with hp | hp
-    · exact Derivable.toProvable <| Derivable.by_axm (by simp [hf]) p (by simp)
-        (Theory.Δ₁Class.mem_union.mpr (Or.inl hp))
-    · rw [(Derivation.mem_deltaClass_singleton_iff ψ p).mp hp,
+    rcases Theory.mem_axiomClass_union.mp hp with hp | hp
+    · exact Derivable.toProvable <| Derivable.by_axm (by simp [hf.isSemiformula]) p (by simp) hf
+        (Theory.mem_axiomClass_union.mpr (Or.inl hp))
+    · rw [(mem_axiomClass_singleton_iff ψ p).mp hp,
         Derivation.provable_union_singleton_iff, ← quote_imp_sentence]
       exact h
   use tbl
@@ -1170,8 +1125,8 @@ end model
 
 /-- The arithmetical form of `J4`: interpretability transfers consistency.
 - [Vis90, §6.1] -/
-theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
-    [𝗘𝗤 ℒₒᵣ ⪯ T] [Theory.Δ₁.Sentential T] {φ ψ : ArithmeticSentence} :
+theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability [𝗘𝗤 ℒₒᵣ ⪯ T]
+    {φ ψ : ArithmeticSentence} :
     𝗜𝚺₁ ⊢ T.interpretability φ ψ 🡒 ∼T.standardProvability (∼φ) 🡒
       ∼T.standardProvability (∼ψ) := by
   apply Arithmetic.complete.{0}
@@ -1185,7 +1140,7 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.consistent_of_interpretability
   replace hφ := consistent_union_singleton_iff.mpr
     (models_standardProvability_iff_provable.not.mp (Semantics.Not.models_not.mp hφ))
   exact models_standardProvability_iff_provable.not.mpr <| consistent_union_singleton_iff.mp <|
-    hI.consistent (union_singleton_isSentence φ) Language.SymbolsStandard.oRing hφ
+    hI.consistent Language.SymbolsStandard.oRing hφ
 
 /-- The arithmetical form of `J1`: provable implication yields interpretability.
 - [Vis90, §6.1] -/
@@ -1199,19 +1154,19 @@ theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_of_provable [�
 /-- The arithmetical form of `J2`: interpretability is transitive.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_trans [𝗘𝗤 ℒₒᵣ ⪯ T]
-    [Theory.Δ₁.Sentential T] {φ ψ χ : ArithmeticSentence} :
+    {φ ψ χ : ArithmeticSentence} :
     𝗜𝚺₁ ⊢ T.interpretability φ ψ ⋏ T.interpretability ψ χ 🡒 T.interpretability φ χ :=
   Arithmetic.complete.{0} _ _ fun _ _ _ ↦ Semantics.Imp.models_imply.mpr fun h ↦
     let ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
     models_interpretability_iff.mpr <|
-      (models_interpretability_iff.mp h₁).trans (union_singleton_isSentence φ)
-        (union_singleton_isSentence χ) (models_interpretability_iff.mp h₂)
+      (models_interpretability_iff.mp h₁).trans
+        (models_interpretability_iff.mp h₂)
 
 /-- The arithmetical form of `J3`: interpretability in each disjunct yields
 interpretability in the disjunction.
 - [Vis90, §6.1] -/
 theorem _root_.FFL.FirstOrder.ArithmeticTheory.interpretability_or [𝗘𝗤 ℒₒᵣ ⪯ T]
-    [Theory.Δ₁.Sentential T] {φ ψ χ : ArithmeticSentence} :
+    {φ ψ χ : ArithmeticSentence} :
     𝗜𝚺₁ ⊢ T.interpretability φ χ ⋏ T.interpretability ψ χ 🡒 T.interpretability (φ ⋎ ψ) χ :=
   Arithmetic.complete.{0} _ _ fun _ _ _ ↦ Semantics.Imp.models_imply.mpr fun h ↦
     let ⟨h₁, h₂⟩ := Semantics.And.models_and.mp h
@@ -1222,9 +1177,8 @@ end Formalized
 
 section InterpretationExistence
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T] (φ : ArithmeticSentence)
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔 ⪯ T] (φ : ArithmeticSentence)
 
-omit [Theory.Δ₁.Sentential T] in
 /-- The consistency of `T ∪ {φ}` follows from `T ∪ {∼T.standardProvability (∼φ)}`. -/
 lemma _root_.FFL.FirstOrder.Arithmetic.weakerThan_union_con_union_singleton :
     T ∪ (T ∪ {φ}).Con ⪯ T ∪ {∼T.standardProvability (∼φ)} :=
@@ -1246,13 +1200,13 @@ lemma _root_.FFL.FirstOrder.Arithmetic.weakerThan_union_con_union_singleton :
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-omit [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T] in
+omit [𝗣𝗔 ⪯ T] in
 lemma _root_.FFL.FirstOrder.Arithmetic.provable_union_singleton_of_provable_union_singleton
     {σ χ : ArithmeticSentence} (hχ : T ∪ {σ} ⊢ χ) {x : V} (h : Provable (T ∪ {χ}) x) :
     Provable (T ∪ {σ}) x := by
   rw [Derivation.provable_union_singleton_iff] at h
   have h₁ : Provable (T ∪ {σ}) (imp ℒₒᵣ ⌜χ⌝ x) :=
-    (h.toDerivable.of_ss fun _ hp ↦ Theory.Δ₁Class.mem_union.mpr (Or.inl hp)).toProvable
+    (h.toDerivable.of_ss fun _ hp ↦ Theory.mem_axiomClass_union.mpr (Or.inl hp)).toProvable
   exact provable_of_provable_imp_of_provable h₁ (internalize_provability hχ)
 
 /-- In every model of `𝗜𝚺₁`, `T ∪ {φ}` is interpretable in

@@ -802,8 +802,7 @@ lemma exists_inductionEntrySet (n : ℕ) (a : V) :
       zero_le
     and_intros
     · rfl
-    · exact hM.1.isSemiformula
-    · exact hM.1.freeVariables_eq
+    · exact hM.1
     · exact ⟨n, le_rfl, (isSigmaPrenex_natCast_iff hZ).mpr hM.2⟩
     · exact zero_le
     · intro _
@@ -1458,7 +1457,7 @@ private lemma exists_isProper_of_provable {n : ℕ} (hn : 1 ≤ n) {D : V}
   · exact Or.inr (Or.inl rfl)
   obtain ⟨q₀, q, hq, rfl⟩ := ha ψ hψ
   rcases hq.2 with (⟨hq₀, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩)
-  · obtain ⟨σ, hσ, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff _).mp hq₀
+  · obtain ⟨σ, hσ, rfl⟩ := (mem_peanoMinus_axiomClass_iff _).mp hq₀
     obtain ⟨m, hm, θ, rfl, hθ⟩ := hN σ hσ
     right
     right

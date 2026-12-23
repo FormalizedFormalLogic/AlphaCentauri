@@ -25,8 +25,11 @@ namespace HeytingArithmetic
 /-- `𝗛𝗔` proves the same sentences as `𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]`. -/
 @[grind =]
 lemma provable_iff {σ : Sentenceᵢ ℒₒᵣ} : 𝗛𝗔 ⊢ σ ↔ 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True] ⊢ σ := by
-  refine ⟨fun ⟨⟨_, hΔ, d⟩⟩ ↦ ?_, fun h ↦ Entailment.by_axm (show σ ∈ 𝗛𝗔 from h)⟩
-  exact InductionCalculus.Derivable.cut_provable hΔ ⟨.ofLJ d⟩
+  constructor
+  · rintro ⟨⟨_, hΔ, d⟩⟩
+    exact InductionCalculus.Derivable.cut_provable hΔ ⟨.ofLJ d⟩
+  · intro h
+    exact Entailment.by_axm (show σ ∈ 𝗛𝗔 from h)
 
 end HeytingArithmetic
 

@@ -273,10 +273,13 @@ lemma emb_univCl (φ : Propositionᵢ L) :
       (Rewriting.emb φ.univCl : Propositionᵢ L) = ∀¹* (ω ▹ φ) := by
     rintro _ ω rfl hω
     rw [univCl, Rewriting.emb_allClosure, ← TransitiveRewriting.comp_app]
-    refine congrArg _ <| rew_eq_of_funEqOn (fun x ↦ x.elim0) fun x hx ↦ ?_
+    apply congrArg
+    apply rew_eq_of_funEqOn (fun x ↦ x.elim0)
+    intro x hx
     have h : x < φ.fvSup + 1 := Nat.lt_succ_of_lt (lt_fvSup_of_mem hx)
     simp [Rew.comp_app, h, hω x h hx]
-  refine this _ _ (Nat.zero_add _) fun x h hx ↦ ?_
+  apply this _ _ (Nat.zero_add _)
+  intro x h hx
   have h' : x < φ.fvSup + 1 := Nat.lt_succ_of_lt (lt_fvSup_of_mem hx)
   rw [Rew.fixitr_fvar, dite_eq_left h']
   exact congrArg _ <| Fin.ext <| by simp
@@ -286,8 +289,9 @@ lemma subst_fixitr_fvar (φ : Propositionᵢ L) {m : ℕ} (hm : φ.fvSup ≤ m) 
     (Rew.fixitr 0 m ▹ φ) ⇜ (fun i ↦ &(i : ℕ)) = φ := by
   change Rew.subst _ ▹ _ = φ
   rw [← TransitiveRewriting.comp_app]
-  refine (rew_eq_of_funEqOn (ω₂ := Rew.id) (fun x ↦ x.elim0) fun x hx ↦ ?_).trans
-    (ReflectiveRewriting.id_app _)
+  conv_rhs => rw [← ReflectiveRewriting.id_app φ]
+  apply rew_eq_of_funEqOn (fun x ↦ x.elim0)
+  intro x hx
   have h : x < m := (lt_fvSup_of_mem hx).trans_le hm
   simp [Rew.comp_app, Rew.fixitr_fvar, h]
 
@@ -341,11 +345,13 @@ lemma rewrite_freshen_eq_shift {c : ℕ} {φ : Propositionᵢ L} (h : c ∉ φ.f
 lemma rewrite_freshen_subst {c : ℕ} {φ : Semipropositionᵢ L 1} (h : c ∉ φ.freeVariables) :
     Rew.rewrite (Rew.freshen c) ▹ (φ/[&c]) = Rewriting.free φ := by
   rw [← TransitiveRewriting.comp_app]
-  refine rew_eq_of_funEqOn (fun x ↦ ?_) fun x hx ↦ ?_
-  · obtain rfl : x = Fin.last 0 := Subsingleton.elim (α := Fin 1) _ _
+  apply rew_eq_of_funEqOn
+  · intro x
+    obtain rfl : x = Fin.last 0 := Subsingleton.elim (α := Fin 1) _ _
     rw [Rew.free_bvar_last]
     simp [Rew.comp_app]
-  · simp [Rew.comp_app, Rew.freshen_of_ne (ne_of_mem_of_not_mem hx h)]
+  · intro x hx
+    simp [Rew.comp_app, Rew.freshen_of_ne (ne_of_mem_of_not_mem hx h)]
 
 end Semiformulaᵢ
 

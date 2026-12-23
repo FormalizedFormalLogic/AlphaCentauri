@@ -81,11 +81,15 @@ private lemma freeVariables_step (hEC : E ⊆ C) {Δ : List (Propositionᵢ L)}
     simp only [extend]
     split_ifs <;> exact List.forall_mem_cons.mpr ⟨by tauto, hΔ⟩
   | hExs ψ =>
-    refine List.forall_mem_cons.mpr ⟨fun x hx ↦ ?_, hΔ⟩
-    rcases Multiset.mem_add.mp (Semiformulaᵢ.freeVariables_subst₁ ψ _ hx) with hx | hx
-    · exact hχ x hx
-    · rw [Semiterm.fvarList_fvar, Multiset.mem_coe, List.mem_singleton] at hx
-      exact hx ▸ hEC (Exists.choose_spec (hE.exists_notMem_finset _)).1
+    simp only [extend]
+    rw [List.forall_mem_cons]
+    constructor
+    · intro x hx
+      rcases Multiset.mem_add.mp (Semiformulaᵢ.freeVariables_subst₁ ψ _ hx) with hx | hx
+      · exact hχ x hx
+      · rw [Semiterm.fvarList_fvar, Multiset.mem_coe, List.mem_singleton] at hx
+        exact hx ▸ hEC (Exists.choose_spec (hE.exists_notMem_finset _)).1
+    · exact hΔ
   | _ => exact hΔ
 
 private lemma not_derivable_step (hΓ : ∀ ψ ∈ Γ, ∀ d ∈ E, d ∉ ψ.freeVariables)
@@ -118,7 +122,9 @@ private lemma not_derivable_step (hΓ : ∀ ψ ∈ Γ, ∀ d ∈ E, d ∉ ψ.fre
       not_or, not_exists, not_and] at hd
     obtain ⟨⟨hdφ, hdψ⟩, hdΔ⟩ := hd
     rw [setOf_mem_cons]
-    refine fun h' ↦ h <| hχ.cut <| Derivable.exs_left_of_fresh (fun θ hθ ↦ ?_) hdψ hdφ h'
+    intro h'
+    apply h <| hχ.cut <| Derivable.exs_left_of_fresh _ hdψ hdφ h'
+    intro θ hθ
     exact hθ.elim (hΓ θ · d hdE) (hdΔ θ)
   | _ => exact h
 
@@ -157,7 +163,7 @@ theorem exists_saturated [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel 
   have hC' : C'ᶜ.Infinite := by
     have : (Set.range fun k ↦ (e (2 * k + 1) : ℕ)).Infinite :=
       Set.infinite_range_of_injective <| he.comp fun a b (h : 2 * a + 1 = 2 * b + 1) ↦ by omega
-    refine this.mono ?_
+    apply this.mono
     rintro _ ⟨k, rfl⟩ (h | ⟨j, hj⟩)
     · exact (e (2 * k + 1)).property h
     · have : 2 * j = 2 * k + 1 := he hj
@@ -177,8 +183,7 @@ theorem exists_saturated [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel 
     induction n with
     | zero => simpa [S, chain] using h
     | succ n ih =>
-      refine not_derivable_step _ _ _ _ _ (fun ψ hψ d hd hdψ ↦ ?_) ih _
-      exact hEC d hd (hΓ ψ hψ d hdψ)
+      exact not_derivable_step _ _ _ _ _ (fun ψ hψ d hd hdψ ↦ hEC d hd (hΓ ψ hψ d hdψ)) ih _
   let Γ' : Set (Propositionᵢ L) :=
     {χ | (∀ x ∈ χ.freeVariables, x ∈ C') ∧ Derivable (Γ ∪ ⋃ n, S n) χ}
   have down : ∀ χ ∈ Γ', ∃ n, Derivable (Γ ∪ S n) χ := fun χ hχ ↦
@@ -196,18 +201,25 @@ theorem exists_saturated [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel 
     obtain ⟨m, hm⟩ := down χ hχ
     obtain ⟨n, hn, rfl⟩ := hθ χ m
     exact ⟨n, rfl, hm.mono <| Set.union_subset_union_right _ (hS hn)⟩
-  refine ⟨C', Γ', Set.subset_union_left, hC', hE.nonempty.mono Set.subset_union_right, subset,
-    ⟨fun _ h ↦ h.1, closed, fun hbot ↦ ?_, fun {ψ₁ ψ₂} hor ↦ ?_, fun {ψ} hexs ↦ ?_⟩, notMem⟩
-  · exact notMem <| closed φ (fun x hx ↦ .inl (hφ x hx)) (Derivable.of_mem hbot).of_falsum
-  · obtain ⟨n, hn, hd⟩ := later _ hor
-    have : chain Γ C' E hE φ θ (n + 1) = step Γ C' E hE φ (chain Γ C' E hE φ θ n) (ψ₁ ⋎ ψ₂) := by
-      rw [chain, hn]
-    exact (mem_step_or Γ C' E hE φ hor.1 hd).imp
-      (fun h ↦ mem_of_chain (n + 1) _ (this ▸ h)) (fun h ↦ mem_of_chain (n + 1) _ (this ▸ h))
-  · obtain ⟨n, hn, hd⟩ := later _ hexs
-    have : chain Γ C' E hE φ θ (n + 1) = step Γ C' E hE φ (chain Γ C' E hE φ θ n) (∃¹ ψ) := by
-      rw [chain, hn]
-    obtain ⟨d, hdE, hd⟩ := mem_step_exs Γ C' E hE φ hexs.1 hd
-    exact ⟨d, .inr hdE, mem_of_chain (n + 1) _ (this ▸ hd)⟩
+  have saturated : Saturated C' Γ' := by
+    constructor
+    · exact fun _ h ↦ h.1
+    · exact closed
+    · intro hbot
+      exact notMem <| closed φ (fun x hx ↦ .inl (hφ x hx)) (Derivable.of_mem hbot).of_falsum
+    · intro ψ₁ ψ₂ hor
+      obtain ⟨n, hn, hd⟩ := later _ hor
+      have : chain Γ C' E hE φ θ (n + 1) = step Γ C' E hE φ (chain Γ C' E hE φ θ n) (ψ₁ ⋎ ψ₂) := by
+        rw [chain, hn]
+      exact (mem_step_or Γ C' E hE φ hor.1 hd).imp
+        (fun h ↦ mem_of_chain (n + 1) _ (this ▸ h)) (fun h ↦ mem_of_chain (n + 1) _ (this ▸ h))
+    · intro ψ hexs
+      obtain ⟨n, hn, hd⟩ := later _ hexs
+      have : chain Γ C' E hE φ θ (n + 1) = step Γ C' E hE φ (chain Γ C' E hE φ θ n) (∃¹ ψ) := by
+        rw [chain, hn]
+      obtain ⟨d, hdE, hd⟩ := mem_step_exs Γ C' E hE φ hexs.1 hd
+      exact ⟨d, .inr hdE, mem_of_chain (n + 1) _ (this ▸ hd)⟩
+  exact ⟨C', Γ', Set.subset_union_left, hC', hE.nonempty.mono Set.subset_union_right, subset,
+    saturated, notMem⟩
 
 end FFL.FirstOrder.LJ

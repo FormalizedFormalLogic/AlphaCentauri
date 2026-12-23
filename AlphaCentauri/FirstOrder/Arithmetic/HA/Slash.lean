@@ -197,9 +197,12 @@ whenever it has a provable instance. -/
 lemma slash_all_of_provable {φ : Semiformulaᵢ ℒₒᵣ ξ (n + 1)}
     (H : ∀ b : Fin (n + 1) → ℕ, 𝓢 ⊢ numeralRew b f ▹ φ → 𝓢 ∣[b|f] φ)
     (h : 𝓢 ⊢ numeralRew b f ▹ (∀¹ φ)) : 𝓢 ∣[b|f] (∀¹ φ) := by
-  refine ⟨fun m ↦ H _ ?_, h⟩
-  rw [Rewriting.app_all] at h
-  simpa using provable_subst_of_provable_all h ↑m
+  constructor
+  · intro m
+    apply H
+    rw [Rewriting.app_all] at h
+    simpa using provable_subst_of_provable_all h ↑m
+  · exact h
 
 /-- A universal closure with a provable instance is slashed, provided that its body is slashed
 whenever it has a provable instance. -/
@@ -257,11 +260,14 @@ lemma slash_rew {n₁ n₂ : ℕ} {b₂ : Fin n₂ → ℕ} {f₂ : ξ₂ → �
   | .imp φ ψ =>
     exact and_congr (imp_congr (slash_rew ω φ) (slash_rew ω ψ)) (key ω (φ 🡒 ψ))
   | .all φ =>
-    refine and_congr (forall_congr' fun m ↦ ?_) (key ω (∀¹ φ))
-    apply (slash_rew ω.q φ).trans
-    apply iff_of_eq; congr 1 <;> funext i
-    · cases i using Fin.cases <;> simp
-    · simp
+    apply and_congr
+    · apply forall_congr'
+      intro m
+      apply (slash_rew ω.q φ).trans
+      apply iff_of_eq; congr 1 <;> funext i
+      · cases i using Fin.cases <;> simp
+      · simp
+    · exact key ω (∀¹ φ)
   | .exs φ =>
     apply exists_congr; intro m
     apply (slash_rew ω.q φ).trans
@@ -325,11 +331,18 @@ lemma slash_of_mem_iPeanoMinus {σ : Sentenceᵢ ℒₒᵣ} (hσ : σ ∈ 𝗶�
     | relExt r =>
       exact slash_allClosure_of_provable (fun _ ↦ slash_of_provable_of_open (by simp)) hp
   | addEqOfLt =>
-    refine slash_all_of_provable (fun _ ↦ slash_all_of_provable fun c h ↦ ⟨fun hlt ↦ ?_, h⟩) hp
-    have hlt : c 1 < c 0 := by simpa using (slash_iff_eval_of_open (by simp)).mp hlt
-    refine ⟨c 0 - c 1, (slash_iff_eval_of_open (by simp)).mpr ?_⟩
-    simp
-    omega
+    apply slash_all_of_provable _ hp
+    intro _ hp
+    apply slash_all_of_provable _ hp
+    intro c h
+    constructor
+    · intro hlt
+      have hlt : c 1 < c 0 := by simpa using (slash_iff_eval_of_open (by simp)).mp hlt
+      use c 0 - c 1
+      apply (slash_iff_eval_of_open (by simp)).mpr
+      simp
+      omega
+    · exact h
   | zeroLtOne => exact slash_of_provable_of_open (by simp) hp
   | addZero | zeroLe | oneLeOfZeroLt | mulZero | mulOne | ltIrrefl =>
     exact slash_all_of_provable (fun _ ↦ slash_of_provable_of_open (by simp)) hp
@@ -378,10 +391,12 @@ theorem Derivation.slash_sound {Γ Ξ} :
       simp
   | .falsum, _, hΓ => hΓ (⊥ : Propositionᵢ ℒₒᵣ) (by simp)
   | .positiveImply d, f, hΓ => by
-      refine ⟨fun hφ ↦ slash_sound d f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hφ⟩, ?_⟩
-      rw [numeralRew_nil]
-      exact provable_of_derivable _ ⟨d.positiveImply⟩ fun γ hγ ↦
-        numeralRew_nil f ▸ provable_of_slash (hΓ γ hγ)
+      constructor
+      · intro hφ
+        exact slash_sound d f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hφ⟩
+      · rw [numeralRew_nil]
+        exact provable_of_derivable _ ⟨d.positiveImply⟩ fun γ hγ ↦
+          numeralRew_nil f ▸ provable_of_slash (hΓ γ hγ)
   | .negativeImply dφ dψ, f, hΓ => by
       obtain ⟨⟨hΓ, hΔ⟩, hi⟩ := (by simpa only [Multiset.forall_mem_add,
         Multiset.forall_mem_atom] using hΓ)
@@ -399,8 +414,9 @@ theorem Derivation.slash_sound {Γ Ξ} :
       · exact slash_sound dφ f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hφ⟩
       · exact slash_sound dψ f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hψ⟩
   | .positiveForall (φ := φ) d, f, hΓ => by
-      refine ⟨fun m ↦ ?_, ?_⟩
-      · have := slash_sound d (m :>ₙ f) fun χ hχ ↦ by
+      constructor
+      · intro m
+        have := slash_sound d (m :>ₙ f) fun χ hχ ↦ by
           rcases Multiset.mem_map.mp hχ with ⟨ψ, hψ, rfl⟩
           simpa using hΓ ψ hψ
         simpa [Matrix.empty_eq, Matrix.constant_eq_singleton] using this

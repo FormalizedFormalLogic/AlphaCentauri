@@ -355,27 +355,34 @@ private lemma provable_of_open_aux :
   | .and φ ψ, hσ => by
     have ihφ := provable_of_open_aux φ hσ.1
     have ihψ := provable_of_open_aux ψ hσ.2
-    refine ⟨fun h ↦ K_intro (ihφ.1 h.1) (ihψ.1 h.2), fun h ↦ ?_⟩
-    rcases not_and_or.mp h with h | h
-    · exact C_trans and₁ (ihφ.2 h)
-    · exact C_trans and₂ (ihψ.2 h)
+    constructor
+    · intro h
+      exact K_intro (ihφ.1 h.1) (ihψ.1 h.2)
+    · intro h
+      rcases not_and_or.mp h with h | h
+      · exact C_trans and₁ (ihφ.2 h)
+      · exact C_trans and₂ (ihψ.2 h)
   | .or φ ψ, hσ => by
     have ihφ := provable_of_open_aux φ hσ.1
     have ihψ := provable_of_open_aux ψ hσ.2
-    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-    · rcases h with h | h
+    constructor
+    · intro h
+      rcases h with h | h
       · exact A_intro_left (ihφ.1 h)
       · exact A_intro_right (ihψ.1 h)
-    · obtain ⟨hφ, hψ⟩ := not_or.mp h
+    · intro h
+      obtain ⟨hφ, hψ⟩ := not_or.mp h
       exact left_A_intro (ihφ.2 hφ) (ihψ.2 hψ)
   | .imp φ ψ, hσ => by
     have ihφ := provable_of_open_aux φ hσ.1
     have ihψ := provable_of_open_aux ψ hσ.2
-    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-    · by_cases hφ : Eval (M := ℕ) ![] Empty.elim φ
+    constructor
+    · intro h
+      by_cases hφ : Eval (M := ℕ) ![] Empty.elim φ
       · exact C_of_conseq (ihψ.1 (h hφ))
       · exact C_trans (ihφ.2 hφ) efq
-    · obtain ⟨hφ, hψ⟩ := Classical.not_imp.mp h
+    · intro h
+      obtain ⟨hφ, hψ⟩ := Classical.not_imp.mp h
       have : 𝓢 ⊢ (φ 🡒 ψ) 🡒 ψ := C_id ⨀₁ C_of_conseq (ihφ.1 hφ)
       exact C_trans this (ihψ.2 hψ)
 

@@ -77,13 +77,13 @@ private lemma phi_iff (C p : V) :
   mp := by
     rintro (⟨k, r, v, hkr, hv, rfl⟩ | rfl | ⟨q, r, hp, hq, rfl⟩ | ⟨q, r, hp, hq, rfl⟩ |
       ⟨q, r, hp, hq, rfl⟩ | ⟨q, h, rfl⟩ | ⟨q, h, rfl⟩)
-    · disj 1; refine ⟨k, ?_, r, ?_, v, ?_, hkr, hv, rfl⟩ <;> simp;
+    · disj 1; exact ⟨k, by simp, r, by simp, v, by simp, hkr, hv, rfl⟩;
     · disj 2; rfl;
-    · disj 3; refine ⟨q, ?_, r, ?_, hp, hq, rfl⟩ <;> simp;
-    · disj 4; refine ⟨q, ?_, r, ?_, hp, hq, rfl⟩ <;> simp;
-    · disj 5; refine ⟨q, ?_, r, ?_, hp, hq, rfl⟩ <;> simp;
-    · disj 6; refine ⟨q, ?_, h, rfl⟩; simp;
-    · disj 7; refine ⟨q, ?_, h, rfl⟩; simp;
+    · disj 3; exact ⟨q, by simp, r, by simp, hp, hq, rfl⟩;
+    · disj 4; exact ⟨q, by simp, r, by simp, hp, hq, rfl⟩;
+    · disj 5; exact ⟨q, by simp, r, by simp, hp, hq, rfl⟩;
+    · disj 6; exact ⟨q, by simp, h, rfl⟩;
+    · disj 7; exact ⟨q, by simp, h, rfl⟩;
   mpr := by
     unfold Phi;
     rintro (⟨k, _, r, _, v, _, hkr, hv, rfl⟩ | rfl | ⟨q, _, r, _, hq, hr, rfl⟩ |
@@ -518,9 +518,8 @@ private lemma phi_iff (C pr : V) :
       lt_of_le_of_lt ((le_pair_right _ _).trans (le_pair_right _ _)) (lt_of_mem (hys i hi))
   constructor
   · rintro ⟨param, p, y, rfl, hp, H⟩
-    refine ⟨param, by simp,
-      p, le_trans (le_pair_left p y) (le_pair_right _ _),
-      y, le_trans (le_pair_right p y) (le_pair_right _ _), rfl, hp, ?_⟩
+    use param, by simp, p, le_trans (le_pair_left p y) (le_pair_right _ _),
+      y, le_trans (le_pair_right p y) (le_pair_right _ _), rfl, hp
     rcases H with (⟨k, r, v, rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, p₂, y₁, y₂, h₁, h₂, rfl, rfl⟩ |
@@ -542,7 +541,7 @@ private lemma phi_iff (C pr : V) :
     · disj 6; exact ⟨p₁, by simp, ys, hrv hl hys, ⟨hl.symm, hys⟩, rfl, rfl⟩;
     · disj 7; exact ⟨p₁, by simp, ys, hrv hl hys, ⟨hl.symm, hys⟩, rfl, rfl⟩;
   · rintro ⟨param, _, p, _, y, _, rfl, hp, H⟩
-    refine ⟨param, p, y, rfl, hp, ?_⟩
+    use param, p, y, rfl, hp
     rcases H with (⟨k, _, r, _, v, _, rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨p₁, _, p₂, _, y₁, _, y₂, _, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, _, p₂, _, y₁, _, y₂, _, h₁, h₂, rfl, rfl⟩ |
@@ -589,7 +588,7 @@ def construction : Fixpoint.Construction V (β.blueprint L) where
   monotone := by
     unfold Phi
     rintro C C' hC _ _ ⟨param, p, y, rfl, hp, H⟩
-    refine ⟨param, p, y, rfl, hp, ?_⟩
+    use param, p, y, rfl, hp
     rcases H with (h | h | ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ | ⟨p₁, p₂, r₁, r₂, h₁, h₂, rfl, rfl⟩ |
       ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩ | ⟨p₁, ys, ⟨hl, hys⟩, rfl, rfl⟩)
@@ -657,7 +656,7 @@ lemma Graph.case_iff {p y : V} :
     constructor
     · rintro ⟨param, p', y', e, H⟩;
       rcases show _ = param ∧ p = p' ∧ y = y' by simpa using e with ⟨rfl, rfl, rfl⟩
-      refine H
+      exact H
     · intro H; exact ⟨_, _, _, rfl, H⟩)
 
 variable (c β)
@@ -1305,8 +1304,8 @@ lemma IsSemiformulaᵢ.sigma1_structural_induction
       motive (n + 1) p hp → motive n (^∃ p) (by simp [hp]))
     {n p : V} (hp : IsSemiformulaᵢ L n p) : motive n p hp := by
   have : 𝚺ᴬ₁-Function₂ (fun _ (n : V) ↦ n + 1) := by definability
-  refine bounded_all_sigma1_order_induction this
-    (P := fun p n ↦ IsSemiformulaᵢ L n p → ∀ h : IsSemiformulaᵢ L n p, motive n p h) ?_ ?_ p n hp hp
+  apply bounded_all_sigma1_order_induction this
+    (P := fun p n ↦ IsSemiformulaᵢ L n p → ∀ h : IsSemiformulaᵢ L n p, motive n p h) _ _ p n hp hp
   · exact Bounding.HierarchySymbol.Definable.imp (by definability)
       (definable.comp₂ (.var _) (.var _))
   intro p n ih hp _

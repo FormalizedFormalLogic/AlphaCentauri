@@ -206,7 +206,8 @@ theorem truth [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel k)] [Nonemp
         have hnd : ¬LJ.Derivable w.theory (ψ/[&c]) :=
           fun hd ↦ hn <| S.closed _ hφ (.all_of_fresh hΓ (fun h ↦ hc (hψ c h)) hd)
         have hC : (insert c w.consts)ᶜ.Infinite := by
-          refine (w.consts_compl_infinite.sdiff (Set.finite_singleton c)).mono fun x hx ↦ ?_
+          apply (w.consts_compl_infinite.sdiff (Set.finite_singleton c)).mono
+          intro x hx
           simpa [not_or] using And.symm hx
         have ht : ∀ x ∈ (&c : SyntacticTerm L).fvarList, x ∈ insert c w.consts := by simp
         have hψ' : ∀ x ∈ ψ.freeVariables, x ∈ insert c w.consts :=

@@ -105,30 +105,34 @@ private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋�
   | @andR ℓ Γ Δ A B _ _ ih₁ ih₂ =>
     obtain rfl | rfl : ℓ = 0 ∨ ℓ = 1 := by omega
     · exact ⟨fun _ ↦ conj_imp_disj_andR (ih₁.1 rfl) (ih₂.1 rfl), by simp⟩
-    · refine ⟨by simp, fun _ E ↦ ?_⟩
-      have h : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ (insert A Δ).disj) ⋏ (E ⋎ (insert B Δ).disj) 🡒
-          E ⋎ (insert (A ⋏ B) Δ).disj :=
-        of_forces fun M _ x y _ h ↦ by
-          simp only [forces_and, forces_or, forces_disj, Finset.exists_mem_insert] at h ⊢
-          grind
-      exact C_trans (CK_of_C_of_C (ih₁.2 rfl E) (ih₂.2 rfl E)) <| C_trans box_and (box_mono h)
+    · constructor
+      · simp
+      · intro _ E
+        have h : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ (insert A Δ).disj) ⋏ (E ⋎ (insert B Δ).disj) 🡒
+            E ⋎ (insert (A ⋏ B) Δ).disj :=
+          of_forces fun M _ x y _ h ↦ by
+            simp only [forces_and, forces_or, forces_disj, Finset.exists_mem_insert] at h ⊢
+            grind
+        exact C_trans (CK_of_C_of_C (ih₁.2 rfl E) (ih₂.2 rfl E)) <| C_trans box_and (box_mono h)
   | @orL ℓ Γ Δ A B _ _ ih₁ ih₂ =>
     obtain rfl | rfl : ℓ = 0 ∨ ℓ = 1 := by omega
     · exact ⟨fun _ ↦ conj_imp_disj_orL (ih₁.1 rfl) (ih₂.1 rfl), by simp⟩
-    · refine ⟨by simp, fun _ E ↦ ?_⟩
-      have h₁ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ E ⋎ (insert (A ⋎ B) Γ).conj 🡒
-          (E ⋎ (insert B Γ).conj) ⋎ (insert A Γ).conj :=
-        of_forces fun M _ x y _ h ↦ by
-          simp only [forces_or, forces_conj, Finset.forall_mem_insert] at h ⊢
-          grind
-      have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ (insert B Γ).conj) ⋎ Δ.disj 🡒
-          (E ⋎ Δ.disj) ⋎ (insert B Γ).conj :=
-        of_forces fun M _ x y _ h ↦ by
-          simp only [forces_or] at h ⊢
-          grind
-      have h₃ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ Δ.disj) ⋎ Δ.disj 🡒 E ⋎ Δ.disj := left_A_intro C_id or₂
-      exact C_trans (box_mono h₁) <| C_trans (ih₁.2 rfl _) <| C_trans (box_mono h₂) <|
-        C_trans (ih₂.2 rfl _) (box_mono h₃)
+    · constructor
+      · simp
+      · intro _ E
+        have h₁ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ E ⋎ (insert (A ⋎ B) Γ).conj 🡒
+            (E ⋎ (insert B Γ).conj) ⋎ (insert A Γ).conj :=
+          of_forces fun M _ x y _ h ↦ by
+            simp only [forces_or, forces_conj, Finset.forall_mem_insert] at h ⊢
+            grind
+        have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ (insert B Γ).conj) ⋎ Δ.disj 🡒
+            (E ⋎ Δ.disj) ⋎ (insert B Γ).conj :=
+          of_forces fun M _ x y _ h ↦ by
+            simp only [forces_or] at h ⊢
+            grind
+        have h₃ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ Δ.disj) ⋎ Δ.disj 🡒 E ⋎ Δ.disj := left_A_intro C_id or₂
+        exact C_trans (box_mono h₁) <| C_trans (ih₁.2 rfl _) <| C_trans (box_mono h₂) <|
+          C_trans (ih₂.2 rfl _) (box_mono h₃)
   | @orR _ Γ Δ A B _ ih =>
     have h : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (insert A (insert B Δ)).disj 🡒 (insert (A ⋎ B) Δ).disj := by
       simpa using conj_imp_disj_orR (A := A) (B := B) (Δ := Δ)
@@ -137,24 +141,26 @@ private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋�
   | @impL ℓ Γ Δ A B _ _ ih₁ ih₂ =>
     obtain rfl | rfl : ℓ = 0 ∨ ℓ = 1 := by omega
     · exact ⟨fun _ ↦ conj_imp_disj_impL (ih₁.1 rfl) (ih₂.1 rfl), by simp⟩
-    · refine ⟨by simp, fun _ E ↦ ?_⟩
-      have h₁ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (insert (A 🡒 B) Γ).conj 🡒 Γ.conj :=
-        CFConjFConj_of_subset <| Finset.subset_insert _ _
-      have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ (insert (A 🡒 B) Γ).conj) ⋏ (E ⋎ (insert A Δ).disj) 🡒
-          (E ⋎ Δ.disj) ⋎ (insert B Γ).conj :=
-        of_forces fun M _ x y _ h ↦ by
-          simp only [forces_and, forces_or, forces_conj, forces_disj, Finset.forall_mem_insert,
-            Finset.exists_mem_insert] at h ⊢
-          obtain ⟨hE | ⟨hAB, hΓ⟩, hE' | hA | hΔ⟩ := h
-          · exact .inl <| .inl hE
-          · exact .inl <| .inl hE
-          · exact .inl <| .inl hE
-          · exact .inl <| .inl hE'
-          · exact .inr ⟨hAB y (M.iRel_refl y) hA, hΓ⟩
-          · exact .inl <| .inr hΔ
-      have h₃ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ Δ.disj) ⋎ Δ.disj 🡒 E ⋎ Δ.disj := left_A_intro C_id or₂
-      exact C_trans (CK_of_C_of_C C_id <| C_trans (box_or_mono h₁) (ih₁.2 rfl E)) <|
-        C_trans box_and <| C_trans (box_mono h₂) <| C_trans (ih₂.2 rfl _) (box_mono h₃)
+    · constructor
+      · simp
+      · intro _ E
+        have h₁ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (insert (A 🡒 B) Γ).conj 🡒 Γ.conj :=
+          CFConjFConj_of_subset <| Finset.subset_insert _ _
+        have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ (insert (A 🡒 B) Γ).conj) ⋏ (E ⋎ (insert A Δ).disj) 🡒
+            (E ⋎ Δ.disj) ⋎ (insert B Γ).conj :=
+          of_forces fun M _ x y _ h ↦ by
+            simp only [forces_and, forces_or, forces_conj, forces_disj, Finset.forall_mem_insert,
+              Finset.exists_mem_insert] at h ⊢
+            obtain ⟨hE | ⟨hAB, hΓ⟩, hE' | hA | hΔ⟩ := h
+            · exact .inl <| .inl hE
+            · exact .inl <| .inl hE
+            · exact .inl <| .inl hE
+            · exact .inl <| .inl hE'
+            · exact .inr ⟨hAB y (M.iRel_refl y) hA, hΓ⟩
+            · exact .inl <| .inr hΔ
+        have h₃ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ Δ.disj) ⋎ Δ.disj 🡒 E ⋎ Δ.disj := left_A_intro C_id or₂
+        exact C_trans (CK_of_C_of_C C_id <| C_trans (box_or_mono h₁) (ih₁.2 rfl E)) <|
+          C_trans box_and <| C_trans (box_mono h₂) <| C_trans (ih₂.2 rfl _) (box_mono h₃)
   | impR _ ih =>
     apply aux_of_provable
     simpa using conj_imp_disj_impR (by simpa using ih.1 rfl)
@@ -169,7 +175,8 @@ private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋�
     have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.box.conj 🡒 □(□A 🡒 F) :=
       of_forces fun M _ x x' _ hΓ y Rxy z Ryz hA ↦ by
         simp only [forces_conj, Finset.forall_mem_image] at hΓ
-        refine .inr <| forces_conj.mpr ?_
+        right
+        apply forces_conj.mpr
         simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image]
         rintro C (rfl | hC | ⟨C, hC, rfl⟩)
         · exact hA
@@ -180,14 +187,16 @@ private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋�
         h' y Rxy z Ryz <| h y (M.mRel_of_iRel_mRel R Rxy) z Ryz hF
     exact C_trans (C_trans h₂ <| h₃ ⨀ nec h₁) <| C_trans axiomL h₁
   | @gather Γ Δ B hB _ ih =>
-    refine ⟨by simp, fun _ E ↦ ?_⟩
-    have h₁ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 B := left_Fconj_intro hB
-    have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ Γ.conj) 🡒 □(E ⋎ □B) := C_trans axiomLei <| box_or_mono <| box_mono h₁
-    have h₃ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ Γ.conj) ⋏ (E ⋎ □B) 🡒 E ⋎ (insert (□B) Γ).conj :=
-      of_forces fun M _ x y _ h ↦ by
-        simp only [forces_and, forces_or, forces_conj, Finset.forall_mem_insert] at h ⊢
-        grind
-    exact C_trans (CK_of_C_of_C C_id h₂) <| C_trans box_and <| C_trans (box_mono h₃) (ih.2 rfl E)
+    constructor
+    · simp
+    · intro _ E
+      have h₁ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 B := left_Fconj_intro hB
+      have h₂ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ Γ.conj) 🡒 □(E ⋎ □B) := C_trans axiomLei <| box_or_mono <| box_mono h₁
+      have h₃ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ (E ⋎ Γ.conj) ⋏ (E ⋎ □B) 🡒 E ⋎ (insert (□B) Γ).conj :=
+        of_forces fun M _ x y _ h ↦ by
+          simp only [forces_and, forces_or, forces_conj, Finset.forall_mem_insert] at h ⊢
+          grind
+      exact C_trans (CK_of_C_of_C C_id h₂) <| C_trans box_and <| C_trans (box_mono h₃) (ih.2 rfl E)
 
 /-- A derivable sequent of level `0` is provable as an implication. -/
 lemma of_gentzen (h : ⊢ᴳ[𝐢𝐆𝐋𝐋𝐞𝐢] Γ ⟹[0] Δ) : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 Δ.disj :=

@@ -150,7 +150,8 @@ lemma conj_imp_disj_andL (h : normalOf 𝔸 ⊢ (insert A (insert B Γ)).conj �
     normalOf 𝔸 ⊢ (insert (A ⋏ B) Γ).conj 🡒 Δ.disj := by
   have hAB : normalOf 𝔸 ⊢ (insert (A ⋏ B) Γ).conj 🡒 A ⋏ B :=
     left_Fconj_intro <| Finset.mem_insert_self _ _
-  refine C_trans (right_Fconj_intro _ _ fun C hC ↦ ?_) h
+  apply C_trans (right_Fconj_intro _ _ _) h
+  intro C hC
   rcases Finset.mem_insert.mp hC with rfl | hC
   · exact C_trans hAB and₁
   rcases Finset.mem_insert.mp hC with rfl | hC
@@ -183,7 +184,8 @@ lemma conj_imp_disj_orR (h : normalOf 𝔸 ⊢ Γ.conj 🡒 (insert A (insert B 
     normalOf 𝔸 ⊢ Γ.conj 🡒 (insert (A ⋎ B) Δ).disj := by
   have hAB : normalOf 𝔸 ⊢ A ⋎ B 🡒 (insert (A ⋎ B) Δ).disj :=
     right_Fdisj_intro _ <| Finset.mem_insert_self _ _
-  refine C_trans h <| left_Fdisj_intro _ fun C hC ↦ ?_
+  apply C_trans h <| left_Fdisj_intro _ _
+  intro C hC
   rcases Finset.mem_insert.mp hC with rfl | hC
   · exact C_trans or₁ hAB
   rcases Finset.mem_insert.mp hC with rfl | hC

@@ -401,7 +401,8 @@ lemma validateSequent_impL (h₁ : M ⊧ (Γ ⟹ insert A Δ)) (h₂ : M ⊧ (in
 /-- Unlike the other rules, this one is not sound world by world. -/
 @[grind →]
 lemma validateSequent_impR (h : M ⊧ (insert A Γ ⟹ {B})) : M ⊧ (Γ ⟹ {A 🡒 B}) := by
-  refine validateSequent_singleton_iff.mpr fun x hx y Rxy hA ↦ ?_
+  apply validateSequent_singleton_iff.mpr
+  intro x hx y Rxy hA
   exact validateSequent_singleton_iff.mp h y <|
     (Finset.forall_mem_insert _ _ _).mpr ⟨hA, fun C hC ↦ (hx C hC).mono Rxy⟩
 

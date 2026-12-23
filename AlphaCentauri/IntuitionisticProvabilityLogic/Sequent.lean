@@ -120,42 +120,44 @@ theorem exists_saturated {D : Sequent α → Prop} (hD : IsPropClosed D) {U : Fo
     simp only [Finset.card_insert_of_notMem hAΔ] at this
     omega
   have hsub {B C} (hB : B ∈ U) (hC : C ∈ B.subfmls) : C ∈ U := hU B hB C hC
-  refine ⟨Γ ⟹ Δ, hS₀S, hS, ⟨?_, ?_, ?_, ?_, ?_⟩, Finset.union_subset hΓ hΔ, hant⟩
-  · intro A B h
+  have saturated : (Γ ⟹ Δ).Saturated := by
     constructor
-    · by_contra hA
-      have h₁ := hant A (hsub (hΓ h) Formula.mem_subfmls_and_left) hA
-      have h₂ := hD.andL (B := B) <| hD.wkL (Γ' := insert A (insert B Γ)) h₁ (by grind)
-      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
-    · by_contra hB
-      have h₁ := hant B (hsub (hΓ h) Formula.mem_subfmls_and_right) hB
-      have h₂ := hD.andL (A := A) <| hD.wkL (Γ' := insert A (insert B Γ)) h₁ (by grind)
-      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
-  · intro A B h
-    by_contra! ⟨hA, hB⟩
-    have h₁ := hD.andR (hsuc A (hsub (hΔ h) Formula.mem_subfmls_and_left) hA)
-      (hsuc B (hsub (hΔ h) Formula.mem_subfmls_and_right) hB)
-    exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₁
-  · intro A B h
-    by_contra! ⟨hA, hB⟩
-    have h₁ := hD.orL (hant A (hsub (hΓ h) Formula.mem_subfmls_or_left) hA)
-      (hant B (hsub (hΓ h) Formula.mem_subfmls_or_right) hB)
-    exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₁
-  · intro A B h
-    constructor
-    · by_contra hA
-      have h₁ := hsuc A (hsub (hΔ h) Formula.mem_subfmls_or_left) hA
-      have h₂ := hD.orR (B := B) <| hD.wkR (Δ' := insert A (insert B Δ)) h₁ (by grind)
-      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
-    · by_contra hB
-      have h₁ := hsuc B (hsub (hΔ h) Formula.mem_subfmls_or_right) hB
-      have h₂ := hD.orR (A := A) <| hD.wkR (Δ' := insert A (insert B Δ)) h₁ (by grind)
-      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
-  · intro A B h
-    by_contra! ⟨hA, hB⟩
-    have h₁ := hD.impL (hsuc A (hsub (hΓ h) Formula.mem_subfmls_imp_left) hA)
-      (hant B (hsub (hΓ h) Formula.mem_subfmls_imp_right) hB)
-    exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₁
+    · intro A B h
+      constructor
+      · by_contra hA
+        have h₁ := hant A (hsub (hΓ h) Formula.mem_subfmls_and_left) hA
+        have h₂ := hD.andL (B := B) <| hD.wkL (Γ' := insert A (insert B Γ)) h₁ (by grind)
+        exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
+      · by_contra hB
+        have h₁ := hant B (hsub (hΓ h) Formula.mem_subfmls_and_right) hB
+        have h₂ := hD.andL (A := A) <| hD.wkL (Γ' := insert A (insert B Γ)) h₁ (by grind)
+        exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
+    · intro A B h
+      by_contra! ⟨hA, hB⟩
+      have h₁ := hD.andR (hsuc A (hsub (hΔ h) Formula.mem_subfmls_and_left) hA)
+        (hsuc B (hsub (hΔ h) Formula.mem_subfmls_and_right) hB)
+      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₁
+    · intro A B h
+      by_contra! ⟨hA, hB⟩
+      have h₁ := hD.orL (hant A (hsub (hΓ h) Formula.mem_subfmls_or_left) hA)
+        (hant B (hsub (hΓ h) Formula.mem_subfmls_or_right) hB)
+      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₁
+    · intro A B h
+      constructor
+      · by_contra hA
+        have h₁ := hsuc A (hsub (hΔ h) Formula.mem_subfmls_or_left) hA
+        have h₂ := hD.orR (B := B) <| hD.wkR (Δ' := insert A (insert B Δ)) h₁ (by grind)
+        exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
+      · by_contra hB
+        have h₁ := hsuc B (hsub (hΔ h) Formula.mem_subfmls_or_right) hB
+        have h₂ := hD.orR (A := A) <| hD.wkR (Δ' := insert A (insert B Δ)) h₁ (by grind)
+        exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₂
+    · intro A B h
+      by_contra! ⟨hA, hB⟩
+      have h₁ := hD.impL (hsuc A (hsub (hΓ h) Formula.mem_subfmls_imp_left) hA)
+        (hant B (hsub (hΓ h) Formula.mem_subfmls_imp_right) hB)
+      exact hS <| by simpa [Finset.insert_eq_of_mem h] using h₁
+  exact ⟨Γ ⟹ Δ, hS₀S, hS, saturated, Finset.union_subset hΓ hΔ, hant⟩
 
 end Sequent
 

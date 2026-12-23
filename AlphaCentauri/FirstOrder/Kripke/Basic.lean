@@ -196,7 +196,8 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
   | hOr φ ψ ihφ ihψ => simp [ihφ hb hf, ihψ hb hf]
   | hImp φ ψ ihφ ihψ =>
     simp only [LogicalConnective.HomClass.map_imply, imply]
-    refine forall₂_congr fun v hv ↦ ?_
+    apply forall₂_congr
+    intro v hv
     have hb' := fun x ↦ (hb x).mono hv
     have hf' := fun x ↦ (hf x).mono hv
     have eb : (fun x ↦ 𝓚.val v bv fv (ω #x)) = fun x ↦ 𝓚.val w bv fv (ω #x) :=
@@ -206,7 +207,10 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
     rw [ihφ hb' hf', ihψ hb' hf', eb, ef]
   | hAll φ ih =>
     simp only [Rewriting.app_all, all]
-    refine forall₂_congr fun v hv ↦ forall₂_congr fun x _ ↦ ?_
+    apply forall₂_congr
+    intro v hv
+    apply forall₂_congr
+    intro x _
     have hb' : ∀ i, 𝓚.Stable v (x :> bv) fv (ω.q #i) :=
       Fin.cases (by simp) fun i ↦ by simpa using ((hb i).mono hv).bShift x
     have hf' : ∀ y, 𝓚.Stable v (x :> bv) fv (ω.q &y) :=
@@ -219,7 +223,10 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
     rw [ih hb' hf', eb, ef]
   | hExs φ ih =>
     simp only [Rewriting.app_exs, ex]
-    refine exists_congr fun x ↦ and_congr_right fun _ ↦ ?_
+    apply exists_congr
+    intro x
+    apply and_congr_right
+    intro _
     have hb' : ∀ i, 𝓚.Stable w (x :> bv) fv (ω.q #i) :=
       Fin.cases (by simp) fun i ↦ by simpa using (hb i).bShift x
     have hf' : ∀ y, 𝓚.Stable w (x :> bv) fv (ω.q &y) :=
@@ -233,7 +240,8 @@ lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {w : 𝓚} {bv : Fin n₂ → 
 @[simp, grind =]
 lemma emb {σ : Semisentenceᵢ L n} {fv : ℕ → 𝓚.Carrier} :
     w ⊩[bv|fv] (Rewriting.emb σ : Semipropositionᵢ L n) ↔ w ⊩[bv|Empty.elim] σ := by
-  refine (rew (fun x ↦ by simp) fun x ↦ x.elim).trans <| iff_of_eq ?_
+  apply (rew (fun x ↦ by simp) fun x ↦ x.elim).trans
+  apply iff_of_eq
   congr 1
   exact Subsingleton.elim _ _
 
@@ -245,14 +253,16 @@ lemma shift {φ : Semipropositionᵢ L n} {fv : ℕ → 𝓚.Carrier} {x : 𝓚.
 @[simp, grind =]
 lemma free {φ : Semipropositionᵢ L (n + 1)} {fv : ℕ → 𝓚.Carrier} {x : 𝓚.Carrier} :
     w ⊩[bv|x :>ₙ fv] (Rewriting.free φ) ↔ w ⊩[bv <: x|fv] φ := by
-  refine (rew (Fin.lastCases (by simp) fun i ↦ by simp) fun y ↦ by simp).trans <| iff_of_eq ?_
+  apply (rew (Fin.lastCases (by simp) fun i ↦ by simp) fun y ↦ by simp).trans
+  apply iff_of_eq
   congr 1
   funext y; cases y using Fin.lastCases <;> simp [val]
 
 @[grind =]
 lemma subst₁ {φ : Semiformulaᵢ L ξ 1} {t : Semiterm L ξ n} (ht : 𝓚.Stable w bv fv t) :
     w ⊩[bv|fv] (φ/[t]) ↔ w ⊩[![𝓚.val w bv fv t]|fv] φ := by
-  refine (rew (fun x ↦ by simpa using ht) fun x ↦ by simp).trans <| iff_of_eq ?_
+  apply (rew (fun x ↦ by simpa using ht) fun x ↦ by simp).trans
+  apply iff_of_eq
   congr 1
   funext x; simp [val]
 
@@ -296,7 +306,7 @@ lemma Forces.of_univCl {φ : Propositionᵢ L} (h : 𝓚 ⊧ φ.univCl) (w : �
   have h₁ := Forces.of_allClosure (h w) (bv := fun i ↦ fv i) fun i ↦ hfv i
   let g : ℕ → ℕ := fun x ↦ if x < φ.fvSup + 1 then x else 0
   have h₂ : w ⊩[![]|(fun x ↦ fv (g x))] φ := by
-    refine (iff_of_eq ?_).mp <| (Forces.rew (fun x ↦ x.elim0) fun x ↦ by simp).mp h₁
+    apply (iff_of_eq _).mp <| (Forces.rew (fun x ↦ x.elim0) fun x ↦ by simp).mp h₁
     congr 1
     · exact Subsingleton.elim _ _
     · funext x
@@ -306,7 +316,7 @@ lemma Forces.of_univCl {φ : Propositionᵢ L} (h : 𝓚 ⊧ φ.univCl) (w : �
       simp [g, Nat.lt_succ_of_lt (Semiformulaᵢ.lt_fvSup_of_mem hx)]).trans
       (ReflectiveRewriting.id_app _)
   rw [← h₃]
-  refine (Forces.rew (fun x ↦ x.elim0) fun x ↦ by simp).mpr <| (iff_of_eq ?_).mp h₂
+  apply (Forces.rew (fun x ↦ x.elim0) fun x ↦ by simp).mpr <| (iff_of_eq _).mp h₂
   congr 1
 
 /-- The universal closure of `φ` holds in a model if every world forces `φ` under every
@@ -316,9 +326,10 @@ lemma models_univCl {φ : Propositionᵢ L}
     𝓚 ⊧ φ.univCl := fun w ↦ by
   obtain ⟨x, hx⟩ := 𝓚.domain_nonempty w
   rw [← Forces.emb (fv := fun _ ↦ x), Semiformulaᵢ.emb_univCl]
-  refine Forces.allClosure fun v hv bv hbv ↦ ?_
+  apply Forces.allClosure
+  intro v hv bv hbv
   have hfv : ∀ _ : ℕ, x ∈ 𝓚.Domain v := fun _ ↦ 𝓚.domain_antimonotone hv hx
-  refine (Forces.rew (fun i ↦ stable_of_mem hbv hfv _) fun i ↦ stable_of_mem hbv hfv _).mpr ?_
+  apply (Forces.rew (fun i ↦ stable_of_mem hbv hfv _) fun i ↦ stable_of_mem hbv hfv _).mpr
   rw [Matrix.empty_eq fun i ↦ 𝓚.val v bv (fun _ ↦ x) (Rew.fixitr 0 (φ.fvSup + 1) #i)]
   exact h v _ fun i ↦ val_mem hbv hfv _
 

@@ -68,8 +68,8 @@ lemma derivable_succInd [RewriteClosedᵢ 𝓢.inductionClass] {φ : Semiformula
     have f : 0 + ⦃φ/[‘0’], ∀¹ ψ⦄ ⊢ᴵ[𝓢]! some (∀¹ φ) :=
       (positiveForall e).cast (Multiset.zero_add _).symm rfl
     exact f.negativeAnd.cast (Multiset.zero_add _) rfl
-  refine ⟨(positiveImply (Γ := 0) (d'.cast (Multiset.zero_add _).symm rfl)).cast rfl ?_⟩
-  simp [succIndᵢ_eq, ψ]
+  exact ⟨(positiveImply (Γ := 0) (d'.cast (Multiset.zero_add _).symm rfl)).cast rfl
+    (by simp [succIndᵢ_eq, ψ])⟩
 
 /-- The universal closure of a proposition derivable in `𝓢` is derivable. -/
 lemma derivable_allClosure_fixitr {φ : Propositionᵢ ℒₒᵣ} (h : 0 ⊢ᴵ[𝓢] some φ) :
@@ -110,24 +110,23 @@ lemma Derivation.toInductionScheme {𝓢 : InductionCalculus} {Γ Ξ} (d : Γ �
       Nonempty (Γ' ⊢ᴸᴶ¹ Ξ) := e.elim fun e ↦ e.nonempty_of_subset h
   induction d with
   | axm h =>
-    refine ⟨⦃_⦄, fun ψ hψ ↦ ?_, ⟨(LJ.Derivation.eta _).cast (add_zero _).symm rfl⟩⟩
-    obtain rfl := Multiset.mem_singleton.mp hψ
-    exact Set.mem_image_of_mem _ (Or.inl h)
+    exact ⟨⦃_⦄, fun ψ hψ ↦ Multiset.mem_singleton.mp hψ ▸ Set.mem_image_of_mem _ (Or.inl h),
+      ⟨(LJ.Derivation.eta _).cast (add_zero _).symm rfl⟩⟩
   | @ind Γ φ hφ t _ _ ih₀ ih =>
     obtain ⟨Δ₁, h₁, e₁⟩ := ih₀
     obtain ⟨Δ₂, h₂, ⟨e⟩⟩ := ih
     obtain ⟨Δ₀, hΔ₀, ⟨e₀⟩⟩ : LJ.Derivable A (succIndᵢ φ) :=
       LJ.Derivable.of_univCl <| LJ.Derivable.of_mem <|
         Set.mem_image_of_mem _ (Or.inr ⟨φ, hφ, rfl⟩)
-    refine ⟨Δ₁ + Δ₂ + Δ₀, merge (merge h₁ h₂) hΔ₀, ?_⟩
+    use Δ₁ + Δ₂ + Δ₀, merge (merge h₁ h₂) hΔ₀
     have step : Δ₂ + Γ ⊢ᴸᴶ¹ some (∀¹ (φ 🡒 φ/[‘#0 + 1’])) := by
-      refine .positiveForall ?_
+      apply LJ.Derivation.positiveForall
       have e' : (Δ₂ + Γ)⁺ + ⦃Rewriting.free φ⦄ ⊢ᴸᴶ¹
           some ((Rewriting.shift φ)/[‘&0 + 1’]) := e.cast (by
         rw [Rewriting.shifts_add, shifts_eq_self_of_mem_emb h₂, add_assoc]) rfl
       exact e'.positiveImply.cast rfl (by simp [free_subst_succ])
     have f : Δ₁ + Δ₂ + Δ₀ + Γ ⊢ᴸᴶ¹ some (φ/[‘0’] ⋏ (∀¹ (φ 🡒 φ/[‘#0 + 1’]))) := by
-      refine .positiveAnd ?_ ?_
+      apply LJ.Derivation.positiveAnd
       · exact Classical.choice <| wk e₁ fun θ hθ ↦ by
           simp only [Multiset.mem_add] at hθ ⊢; tauto
       · exact Classical.choice <| wk ⟨step⟩ fun θ hθ ↦ by
@@ -215,12 +214,15 @@ lemma inductionScheme_provable_of_provable {𝓢 : InductionCalculus} {σ : Sent
 theory together with the induction scheme of its induction class. -/
 theorem provable_iff_inductionScheme (𝓢 : InductionCalculus) [RewriteClosedᵢ 𝓢.inductionClass]
     {σ : Sentenceᵢ ℒₒᵣ} : 𝓢 ⊢ σ ↔ (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass) ⊢ σ := by
-  refine ⟨inductionScheme_provable_of_provable, fun ⟨⟨Δ, hΔ, d⟩⟩ ↦ ?_⟩
-  refine Derivable.cut_provable (Δ := Δ) (fun τ hτ ↦ ?_) ⟨.ofLJ d⟩
-  rcases hΔ τ hτ with h | ⟨φ, hφ, rfl⟩
-  · exact ⟨.axm h⟩
-  · rw [provable_iff_derivable, emb_univCl]
-    exact Derivation.derivable_allClosure_fixitr (Derivation.derivable_succInd hφ) _
+  constructor
+  · exact inductionScheme_provable_of_provable
+  · rintro ⟨⟨Δ, hΔ, d⟩⟩
+    apply Derivable.cut_provable (Δ := Δ) _ ⟨.ofLJ d⟩
+    intro τ hτ
+    rcases hΔ τ hτ with h | ⟨φ, hφ, rfl⟩
+    · exact ⟨.axm h⟩
+    · rw [provable_iff_derivable, emb_univCl]
+      exact Derivation.derivable_allClosure_fixitr (Derivation.derivable_succInd hφ) _
 
 end InductionCalculus
 

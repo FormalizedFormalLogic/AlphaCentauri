@@ -54,16 +54,25 @@ lemma deduct (h : Derivable (insert φ Γ) ψ) : Derivable Γ (φ 🡒 ψ) := by
   obtain ⟨Δ, hΔ, ⟨d⟩⟩ := h
   obtain ⟨d'⟩ := d.nonempty_of_subset (Δ' := Δ.filter (· ≠ φ) + ⦃φ⦄) fun θ hθ ↦ by
     by_cases h : θ = φ <;> simp [h, hθ]
-  refine ⟨Δ.filter (· ≠ φ), fun θ hθ ↦ ?_, ⟨.positiveImply d'⟩⟩
-  obtain ⟨hθ, hne⟩ := Multiset.mem_filter.mp hθ
-  exact (hΔ θ hθ).resolve_left hne
+  use Δ.filter (· ≠ φ)
+  and_intros
+  · intro θ hθ
+    obtain ⟨hθ, hne⟩ := Multiset.mem_filter.mp hθ
+    exact (hΔ θ hθ).resolve_left hne
+  · exact ⟨.positiveImply d'⟩
 
 @[grind =]
 lemma deduct_iff : Derivable (insert φ Γ) ψ ↔ Derivable Γ (φ 🡒 ψ) := by
-  refine ⟨deduct, fun ⟨Δ, hΔ, ⟨d⟩⟩ ↦ ⟨Δ + ⦃φ⦄, fun θ hθ ↦ ?_, d.nonempty_inversion_imply⟩⟩
-  rcases Multiset.mem_add.mp hθ with hθ | hθ
-  · exact Set.mem_insert_of_mem _ (hΔ θ hθ)
-  · exact Or.inl (by simpa using hθ)
+  constructor
+  · exact deduct
+  · rintro ⟨Δ, hΔ, ⟨d⟩⟩
+    use Δ + ⦃φ⦄
+    and_intros
+    · intro θ hθ
+      rcases Multiset.mem_add.mp hθ with hθ | hθ
+      · exact Set.mem_insert_of_mem _ (hΔ θ hθ)
+      · exact Or.inl (by simpa using hθ)
+    · exact d.nonempty_inversion_imply
 
 @[grind →]
 lemma mp (h₁ : Derivable Γ (φ 🡒 ψ)) (h₂ : Derivable Γ φ) : Derivable Γ ψ := by
@@ -115,10 +124,13 @@ lemma insert_or (h₁ : Derivable (insert φ Γ) χ) (h₂ : Derivable (insert �
   obtain ⟨e₂⟩ := d₂.nonempty_of_subset (Δ' := Δ₁ + Δ₂) fun _ h ↦ Multiset.mem_add.mpr (.inr h)
   obtain ⟨f₁⟩ := e₁.nonempty_inversion_imply
   obtain ⟨f₂⟩ := e₂.nonempty_inversion_imply
-  refine ⟨Δ₁ + Δ₂ + ⦃φ ⋎ ψ⦄, fun θ hθ ↦ ?_, ⟨.negativeOr f₁ f₂⟩⟩
-  rcases Multiset.mem_add.mp hθ with hθ | hθ
-  · exact Set.mem_insert_of_mem _ <| (Multiset.mem_add.mp hθ).elim (hΔ₁ θ) (hΔ₂ θ)
-  · exact Or.inl (by simpa using hθ)
+  use Δ₁ + Δ₂ + ⦃φ ⋎ ψ⦄
+  and_intros
+  · intro θ hθ
+    rcases Multiset.mem_add.mp hθ with hθ | hθ
+    · exact Set.mem_insert_of_mem _ <| (Multiset.mem_add.mp hθ).elim (hΔ₁ θ) (hΔ₂ θ)
+    · exact Or.inl (by simpa using hθ)
+  · exact ⟨.negativeOr f₁ f₂⟩
 
 lemma or_elim (h : Derivable Γ (φ ⋎ ψ)) (h₁ : Derivable (insert φ Γ) χ)
     (h₂ : Derivable (insert ψ Γ) χ) : Derivable Γ χ :=
@@ -163,10 +175,13 @@ lemma exs_left_of_fresh {φ : Semipropositionᵢ L 1} {c : ℕ} (hΓ : ∀ ψ �
         rw [Multiset.map_add, map_rewrite_freshen fun ψ hψ ↦ hΓ ψ (hΔ ψ hψ)]
         simp [Semiformulaᵢ.rewrite_freshen_subst hφ])
       (congrArg some <| Semiformulaᵢ.rewrite_freshen_eq_shift hχ)
-  refine ⟨Δ + ⦃∃¹ φ⦄, fun θ hθ ↦ ?_, ⟨.negativeExists (Ξ := some χ) e⟩⟩
-  rcases Multiset.mem_add.mp hθ with hθ | hθ
-  · exact Set.mem_insert_of_mem _ (hΔ θ hθ)
-  · exact Or.inl (by simpa using hθ)
+  use Δ + ⦃∃¹ φ⦄
+  and_intros
+  · intro θ hθ
+    rcases Multiset.mem_add.mp hθ with hθ | hθ
+    · exact Set.mem_insert_of_mem _ (hΔ θ hθ)
+    · exact Or.inl (by simpa using hθ)
+  · exact ⟨.negativeExists (Ξ := some χ) e⟩
 
 /-- A derivable universal closure has all its instances derivable. -/
 lemma subst_of_allClosure {k : ℕ} {φ : Semipropositionᵢ L k} (h : Derivable Γ (∀¹* φ))
@@ -240,7 +255,8 @@ lemma exists_of_iUnion {S : ℕ → Set (Propositionᵢ L)} (hS : Monotone S)
       rcases hΔ ψ (Multiset.mem_cons_self ψ Δ) with h | h
       · exact ⟨0, .inl h⟩
       · exact (Set.mem_iUnion.mp h).imp fun _ ↦ .inr
-    refine ⟨max n m, fun θ hθ ↦ ?_⟩
+    use max n m
+    intro θ hθ
     rcases Multiset.mem_cons.mp hθ with rfl | hθ
     · exact Set.union_subset_union_right _ (hS (le_max_right n m)) hm
     · exact Set.union_subset_union_right _ (hS (le_max_left n m)) (hn θ hθ)
@@ -258,9 +274,12 @@ lemma Theoryᵢ.provable_iff_derivable {T : Theoryᵢ L} {σ : Sentenceᵢ L} :
     T ⊢ σ ↔ LJ.Derivable (Rewriting.emb '' T) (σ : Propositionᵢ L) := by
   constructor
   · rintro ⟨⟨Γ, hΓ, d⟩⟩
-    refine ⟨Γ.map Rewriting.emb, fun ψ hψ ↦ ?_, ⟨d⟩⟩
-    obtain ⟨τ, hτ, rfl⟩ := Multiset.mem_map.mp hψ
-    exact Set.mem_image_of_mem _ (hΓ τ hτ)
+    use Γ.map Rewriting.emb
+    and_intros
+    · intro ψ hψ
+      obtain ⟨τ, hτ, rfl⟩ := Multiset.mem_map.mp hψ
+      exact Set.mem_image_of_mem _ (hΓ τ hτ)
+    · exact ⟨d⟩
   · rintro ⟨Δ, hΔ, ⟨d⟩⟩
     obtain ⟨Γ, hΓ, rfl⟩ : ∃ Γ : Multiset (Sentenceᵢ L),
         (∀ τ ∈ Γ, τ ∈ T) ∧ Γ.map Rewriting.emb = Δ := by

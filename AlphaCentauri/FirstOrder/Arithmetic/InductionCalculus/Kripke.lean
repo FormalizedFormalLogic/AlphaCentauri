@@ -25,7 +25,8 @@ lemma isKripkeModel_iff_models_inductionScheme {𝓢 : InductionCalculus} {𝓚 
     𝓢.IsKripkeModel 𝓚 ↔ 𝓚 ⊧* (𝓢.theory ∪ InductionSchemeᵢ ℒₒᵣ 𝓢.inductionClass) := by
   constructor
   · rintro ⟨hT, hD⟩
-    refine ⟨fun σ hσ ↦ ?_⟩
+    constructor
+    intro σ hσ
     rcases hσ with hσ | ⟨φ, hφ, rfl⟩
     · exact hT.models_set hσ
     · exact Kripke.Structure.models_univCl (hD φ hφ)

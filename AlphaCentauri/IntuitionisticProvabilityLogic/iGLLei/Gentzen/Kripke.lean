@@ -40,7 +40,7 @@ private lemma sound_aux (M : Kripke.Model κ α) [M.IsGL] [M.IsGathering] {T : L
   | @boxGL _ Γ A _ ih =>
     intro x _ hx
     have hΓ : ∀ C ∈ Γ, x ⊩ □C := fun C hC ↦ hx _ (Finset.mem_image_of_mem _ hC)
-    refine ⟨□A, Finset.mem_singleton_self _, ?_⟩
+    use □A, Finset.mem_singleton_self _
     by_contra hA
     obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA
     obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := M.terminalOf {y | x ⊏ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩
@@ -139,10 +139,11 @@ lemma lindenbaum {ℓ : Fin 2} {Γ₀ Δ₀ : FormulaFinset α} (h₀ : ⊬ᴳ[�
     ∃ S : SaturatedSequent BS, (Γ₀ ⟹ Δ₀) ⊆ S.toSequent ∧ S.level = ℓ := by
   obtain ⟨S, h₁, h₂, h₃, h₄, h₅⟩ := Sequent.exists_saturated (Gentzen.isPropClosed ℓ)
     (fun _ hB _ hC ↦ mem_closure_subfmls hB hC) (S₀ := Γ₀ ⟹ Δ₀) h₀ hS₀
-  refine ⟨⟨⟨S, ℓ⟩, h₃, h₄, h₂, fun hℓ B hB hBU ↦ ?_⟩, h₁, rfl⟩
-  obtain rfl : ℓ = 1 := hℓ
-  by_contra h
-  exact h₂ <| Gentzen.gather hB <| h₅ _ hBU h
+  have gathered : ℓ = 1 → ∀ B ∈ S.ant, □B ∈ closure BS → □B ∈ S.ant := by
+    rintro rfl B hB hBU
+    by_contra h
+    exact h₂ <| Gentzen.gather hB <| h₅ _ hBU h
+  exact ⟨⟨⟨S, ℓ⟩, h₃, h₄, h₂, gathered⟩, h₁, rfl⟩
 
 end SaturatedSequent
 

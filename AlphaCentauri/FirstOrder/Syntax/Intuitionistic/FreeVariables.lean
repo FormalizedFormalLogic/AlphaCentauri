@@ -291,6 +291,25 @@ lemma subst_fixitr_fvar (φ : Propositionᵢ L) {m : ℕ} (hm : φ.fvSup ≤ m) 
   have h : x < m := (lt_fvSup_of_mem hx).trans_le hm
   simp [Rew.comp_app, Rew.fixitr_fvar, h]
 
+/-- Freeing the last variable of the instance at `&0`, …, `&(k - 1)` of the other variables gives
+the instance at `&0`, …, `&k`. -/
+@[grind =]
+lemma free_q_subst_fvar_emb {k : ℕ} (φ : Semisentenceᵢ L (k + 1)) :
+    Rewriting.free ((Rew.subst fun i : Fin k ↦ (&(i : ℕ) : SyntacticTerm L)).q ▹
+        (Rewriting.emb φ : Semipropositionᵢ L (k + 1))) =
+      (Rewriting.emb φ : Semipropositionᵢ L (k + 1)) ⇜ fun i : Fin (k + 1) ↦ &(i : ℕ) := by
+  have e : (Rew.free.comp (Rew.subst fun i : Fin k ↦ (&(i : ℕ) : SyntacticTerm L)).q).comp
+      Rew.emb = (Rew.subst fun i : Fin (k + 1) ↦ &(i : ℕ)).comp
+        (Rew.emb : Rew L Empty (k + 1) ℕ (k + 1)) := by
+    ext x
+    · cases x using Fin.cases
+      · simp [Rew.comp_app]
+      · simp [Rew.comp_app]
+    · exact x.elim
+  have e' := congrArg (fun ω : Rew L Empty (k + 1) ℕ 0 ↦ ω ▹ φ) e
+  simp only [TransitiveRewriting.comp_app] at e'
+  exact e'
+
 end Semiformulaᵢ
 
 namespace Rew

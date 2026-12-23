@@ -18,6 +18,13 @@ lemma Semiformula.eval_doubleNegation {L : Language} {M : Type*} [Tarski.Structu
     Semiformulaᵢ.Eval b f φᴺ ↔ Semiformula.Eval b f φ := by
   induction φ using Semiformula.rec' <;> simp [*, Function.comp_def, or_iff_not_imp_left]
 
+@[simp, grind =]
+lemma Semiformula.doubleNegation_allClosure {L : Language} {ξ : Type*} {k : ℕ}
+    (φ : Semiformula L ξ k) : (∀¹* φ)ᴺ = ∀¹* φᴺ := by
+  induction k with
+  | zero => simp
+  | succ k ih => simp [allClosure_succ, ih]
+
 variable {L : Language} [L.DecidableEq] {T : Theory L} {σ : Sentence L}
 
 open LJ.Derivation

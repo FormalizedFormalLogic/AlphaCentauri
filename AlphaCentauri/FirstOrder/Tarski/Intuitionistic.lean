@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Tarski.Operator
+public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.ToClassical
 public import Foundation.FirstOrder.LJ.Basic
 
@@ -146,6 +147,12 @@ lemma eval_shift (a : M) (f : ℕ → M) (φ : Semipropositionᵢ L n) :
 lemma eval_toClassical (φ : Semiformulaᵢ L ξ n) :
     Semiformula.Eval b f φᶜ ↔ Eval b f φ := by
   induction φ using rec' <;> simp [*, Function.comp_def, Semiformula.eval_rel]
+
+@[simp, grind =]
+lemma eval_toIntuitionistic (φ : Semiformula L ξ n) :
+    Eval b f φⁱ ↔ Semiformula.Eval b f φ := by
+  induction φ using Semiformula.rec' <;>
+    simp [*, Function.comp_def, Semiformula.eval_rel, Semiformula.eval_nrel]
 
 end Semiformulaᵢ
 

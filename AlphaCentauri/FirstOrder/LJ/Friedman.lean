@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.LJ.ToClassical
+public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Friedman
 public import Foundation.FirstOrder.LJ.Basic
 
@@ -129,6 +130,73 @@ def friedmanTranslationOfHasCoherentAntecedents (A : Propositionᵢ L) : (φ : P
       ((friedmanTranslationOfHasCoherentAntecedents (shift A) (free φ) (by simp_all)).cast
         (by simp) (by simp [Semiformulaᵢ.free_friedmanTranslation]))
   termination_by φ => φ.complexity
+
+/-- `φ ⋎ ψ` derives `((φ 🡒 A) ⋏ (ψ 🡒 A)) 🡒 A`. -/
+def orImp (φ ψ A : Propositionᵢ L) : ⦃φ ⋎ ψ⦄ ⊢ᴸᴶ¹ ((φ 🡒 A) ⋏ (ψ 🡒 A)) 🡒 A :=
+  have d₁ : ⦃φ 🡒 A, ψ 🡒 A⦄ + ⦃φ⦄ ⊢ᴸᴶ¹ A :=
+    ((negativeImply (Γ := ⦃φ⦄) (Δ := 0) (Ξ := some A) (φ := φ) (ψ := A) (eta φ)
+      ((eta A).cast (by simp))).weakening (φ := ψ 🡒 A)).cast
+      (by simp; abel)
+  have d₂ : ⦃φ 🡒 A, ψ 🡒 A⦄ + ⦃ψ⦄ ⊢ᴸᴶ¹ A :=
+    ((negativeImply (Γ := ⦃ψ⦄) (Δ := 0) (Ξ := some A) (φ := ψ) (ψ := A) (eta ψ)
+      ((eta A).cast (by simp))).weakening (φ := φ 🡒 A)).cast
+      (by simp; abel)
+  positiveImply <|
+    (negativeAnd (Γ := ⦃φ ⋎ ψ⦄) (Ξ := some A) (φ := φ 🡒 A) (ψ := ψ 🡒 A)
+      ((negativeOr (Γ := ⦃φ 🡒 A, ψ 🡒 A⦄) d₁ d₂).cast (by abel))).cast
+
+/-- `∃ x, φ x` derives `(∀ x, φ x 🡒 A) 🡒 A`. -/
+def exsImp (φ : Semipropositionᵢ L 1) (A : Propositionᵢ L) :
+    ⦃∃¹ φ⦄ ⊢ᴸᴶ¹ (∀¹ (φ 🡒 Rew.bShift ▹ A)) 🡒 A :=
+  have d : ⦃free φ 🡒 shift A⦄ + ⦃free φ⦄ ⊢ᴸᴶ¹ shift A :=
+    (negativeImply (Γ := ⦃free φ⦄) (Δ := 0) (Ξ := some (shift A)) (φ := free φ) (ψ := shift A)
+      (eta (free φ)) ((eta (shift A)).cast (by simp))).cast
+  have e : ⦃∀¹ shift (φ 🡒 Rew.bShift ▹ A)⦄ + ⦃free φ⦄ ⊢ᴸᴶ¹ shift A :=
+    cut (Γ := ⦃∀¹ shift (φ 🡒 Rew.bShift ▹ A)⦄) (Δ := ⦃free φ⦄) (φ := free φ 🡒 shift A)
+      (Ξ := some (shift A))
+      ((specialize (eta (∀¹ shift (φ 🡒 Rew.bShift ▹ A))) &0).cast rfl
+        (by simp [Semiformulaᵢ.free_bShift]))
+      (d.cast (by abel))
+  positiveImply <|
+    (negativeExists (Γ := ⦃∀¹ (φ 🡒 Rew.bShift ▹ A)⦄) (Ξ := some A) (φ := φ)
+      (e.cast (by simp [Rewriting.shifts]) (by simp))).cast (by abel)
+
+/-- The intuitionistic reading of a classical proposition derives the Friedman translation of its
+negative translation. -/
+def friedmanOfToIntuitionistic : (φ : Proposition L) → (A : Propositionᵢ L) → ⦃φⁱ⦄ ⊢ᴸᴶ¹ φᴺ^[A]
+  | ⊤, A =>
+    (positiveImply (Γ := ⦃⊤⦄) (φ := A) (ψ := A) ((eta A).weakening (φ := ⊤)).cast).cast rfl rfl
+  | ⊥, A => falsum.weakeningRight
+  | .rel r v, A =>
+    positiveImply <|
+      (negativeImply (Γ := ⦃.rel r v⦄) (Δ := 0) (Ξ := some A) (φ := .rel r v ⋎ A) (ψ := A)
+        (positiveOrLeft (eta _)) ((eta A).cast (by simp))).cast (by simp [Semiformulaᵢ.neg_def])
+  | .nrel r v, A =>
+    have d₁ : ⦃∼(.rel r v : Propositionᵢ L)⦄ + ⦃.rel r v⦄ ⊢ᴸᴶ¹ A :=
+      (negativeImply (Γ := ⦃.rel r v⦄) (Δ := 0) (Ξ := some A) (φ := .rel r v) (ψ := ⊥)
+        (eta _) ((falsum.weakeningRight (φ := A)).cast (by simp))).cast
+        (by simp [Semiformulaᵢ.neg_def, add_comm])
+    have d₂ : ⦃∼(.rel r v : Propositionᵢ L)⦄ + ⦃A⦄ ⊢ᴸᴶ¹ A :=
+      ((eta A).weakening (φ := ∼(.rel r v))).cast
+    (positiveImply (Γ := ⦃∼(.rel r v)⦄) (negativeOr (Γ := ⦃∼(.rel r v)⦄) d₁ d₂)).cast
+      (by simp) (by simp [Semiformulaᵢ.neg_def])
+  | φ ⋏ ψ, A => andMap (friedmanOfToIntuitionistic φ A) (friedmanOfToIntuitionistic ψ A)
+  | φ ⋎ ψ, A =>
+    cutOne (orMap (friedmanOfToIntuitionistic φ A) (friedmanOfToIntuitionistic ψ A))
+      (orImp (φᴺ^[A]) (ψᴺ^[A]) A)
+  | ∀¹ φ, A =>
+    allMap (φ := φⁱ) (ψ := φᴺ^[Rew.bShift ▹ A])
+      ((friedmanOfToIntuitionistic (free φ) (shift A)).cast
+        (by simp)
+        (by simp [Semiformulaᵢ.free_friedmanTranslation, Semiformula.rew_doubleNegation]))
+  | ∃¹ φ, A =>
+    cutOne
+      (exsMap (φ := φⁱ) (ψ := φᴺ^[Rew.bShift ▹ A])
+        ((friedmanOfToIntuitionistic (free φ) (shift A)).cast
+          (by simp)
+          (by simp [Semiformulaᵢ.free_friedmanTranslation, Semiformula.rew_doubleNegation])))
+      (exsImp (φᴺ^[Rew.bShift ▹ A]) A)
+  termination_by φ _ => φ.complexity
 
 /-- The Friedman translation of a derivation, where an empty succedent becomes `A`.
 

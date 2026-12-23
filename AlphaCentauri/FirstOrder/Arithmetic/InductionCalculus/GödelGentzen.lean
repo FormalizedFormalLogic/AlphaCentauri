@@ -126,6 +126,23 @@ theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
 
 end LKI
 
+namespace HeytingArithmetic
+
+/-- A sentence provable in Heyting arithmetic is true in every model of `𝗣𝗔`. -/
+@[grind →]
+lemma eval_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝗛𝗔 ⊢ σ) {M : Type} [Nonempty M]
+    [Tarski.Structure ℒₒᵣ M] (hM : M↓[ℒₒᵣ] ⊧* 𝗣𝗔) :
+    Semiformulaᵢ.Eval (M := M) ![] Empty.elim σ := by
+  obtain ⟨d⟩ := provable_iff.mp h
+  have hPA : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
+    models_theory_iff.mpr fun τ hτ ↦ models_theory_iff.mp hM τ (Or.inl hτ)
+  have := d.sound (PeanoMinus.models_iff_eval_intuitionistic.mp hPA)
+    (fun _ _ ↦ models_theory_iff.mp hM _ (Or.inr ⟨_, trivial, rfl⟩))
+    (fun _ ↦ Classical.arbitrary M) (by simp)
+  simpa [Matrix.empty_eq] using this
+
+end HeytingArithmetic
+
 namespace Peano
 
 variable {σ : ArithmeticSentence}
@@ -144,16 +161,12 @@ theorem provable_iff_doubleNegation_heytingArithmetic : 𝗣𝗔 ⊢ σ ↔ 𝗛
         ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]! some ⊥ := d.cast (by simp) rfl
     exact ⟨d.deduct.cast (by simp [LK.Sequent.doubleNegation])
       (by simp [Semiformula.emb_doubleNegation])⟩
-  · rintro ⟨d⟩
+  · intro h
     apply Theory.Proof.small_complete
     apply consequence_iff.mpr
     intro M _ _ hM
-    have hPA : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-      models_theory_iff.mpr fun τ hτ ↦ models_theory_iff.mp hM τ (Or.inl hτ)
-    have := d.sound (PeanoMinus.models_iff_eval_intuitionistic.mp hPA)
-      (fun _ _ ↦ models_theory_iff.mp hM _ (Or.inr ⟨_, trivial, rfl⟩))
-      (fun _ ↦ Classical.arbitrary M) (by simp)
-    simpa [Matrix.empty_eq, models_iff] using this
+    have := HeytingArithmetic.eval_of_provable (HeytingArithmetic.provable_iff.mpr h) hM
+    simpa [models_iff] using this
 
 /-- `𝗣𝗔` is consistent if and only if Heyting arithmetic is. -/
 @[grind =]

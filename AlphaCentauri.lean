@@ -253,6 +253,8 @@ public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
+public import AlphaCentauri.ProvabilityLogic.GLV.Arithmetic
+public import AlphaCentauri.ProvabilityLogic.GLV.Basic
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder

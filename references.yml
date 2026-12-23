@@ -134,6 +134,15 @@ Bek99:
     volume: 224
     issue: 1-2
 
+Boo93:
+  type: Book
+  title: The Logic of Provability
+  author: Boolos, George
+  date: 1993
+  publisher:
+    name: Cambridge University Press
+    location: Cambridge
+
 Bou91:
   type: Article
   title: L'arithmétique ouverte et ses modèles non-standards
@@ -1016,6 +1025,14 @@ Vis26:
   date: 2026
   serial-number:
     arxiv: "2411.15873"
+
+Vis81:
+  type: Thesis
+  title: Aspects of Diagonalization and Provability
+  author: Visser, Albert
+  date: 1981
+  note: PhD thesis
+  organization: Department of Philosophy, Utrecht University
 
 Vis88:
   type: Report

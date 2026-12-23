@@ -6,7 +6,8 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 # Formulas unprovable in `iGL`
 
 Finite Kripke countermodels to the excluded middle, double negation elimination for `□⊥`, their
-boxed forms, `∼□A 🡒 ∼□∼∼A`, and Leivant's principle.
+boxed forms, `∼□A 🡒 ∼□∼∼A`, Leivant's principle and the formalized disjunction property
+`□(A ⋎ B) 🡒 □A ⋎ □B`.
 -/
 
 @[expose] public section
@@ -143,31 +144,58 @@ theorem unprovable_neg_box_imp_neg_box_neg_neg (a : α) :
 
 end boxLemModel
 
+section chainModel
+
+/-- Worlds `0 ⊏ 1 ⊏ 2` without intuitionistic successors; `b` holds at `1` and `a` at `2`. -/
+private abbrev chainModel (a b : α) : Model (Fin 3) α where
+  IRel' x y := x = y
+  MRel' x y := x < y
+  Val' x c := x = 1 ∧ c = b ∨ x = 2 ∧ c = a
+  iRel_refl _ := rfl
+  iRel_trans := Eq.trans
+  val_persistent h := by subst h; exact id
+  mRel_of_iRel_mRel h := by subst h; exact id
+
+private instance {a b : α} : (chainModel a b).IsFiniteGL where
+  trans _ _ _ := lt_trans
+  irrefl := lt_irrefl
+
+variable {a b : α}
+
+private lemma forces_chainModel_box_or : (0 : (chainModel a b).World) ⊩ □(#a ⋎ #b) := by
+  intro y (R : (0 : Fin 3) < y)
+  change Fin 3 at y
+  obtain rfl | rfl : y = 1 ∨ y = 2 := by omega
+  · exact .inr <| .inl ⟨rfl, rfl⟩
+  · exact .inl <| .inr ⟨rfl, rfl⟩
+
+private lemma not_forces_chainModel_atom_one (hab : a ≠ b) :
+    (1 : (chainModel a b).World) ⊮ #a := by
+  rintro (⟨-, hab'⟩ | ⟨h12, -⟩)
+  · exact hab hab'
+  · exact absurd (show (1 : Fin 3) = 2 from h12) (by decide)
+
+private lemma not_forces_chainModel_atom_two (hab : a ≠ b) :
+    (2 : (chainModel a b).World) ⊮ #b := by
+  rintro (⟨h21, -⟩ | ⟨-, hba⟩)
+  · exact absurd (show (2 : Fin 3) = 1 from h21) (by decide)
+  · exact hab hba.symm
+
 /-- Leivant's principle. -/
-theorem unprovable_leivant {a b : α} (hab : a ≠ b) :
-    𝐢𝐆𝐋 ⊬ □(#a ⋎ #b) 🡒 □(#a ⋎ □#b) := fun h ↦ by
-  let M : Model (Fin 3) α := {
-    IRel' x y := x = y
-    MRel' x y := x < y
-    Val' x c := x = 1 ∧ c = b ∨ x = 2 ∧ c = a
-    iRel_refl _ := rfl
-    iRel_trans := Eq.trans
-    val_persistent h := by subst h; exact id
-    mRel_of_iRel_mRel h := by subst h; exact id }
-  have : M.IsFiniteGL := { trans _ _ _ := lt_trans, irrefl := lt_irrefl }
-  have h₁ : (0 : M.World) ⊩ □(#a ⋎ #b) := by
-    intro y (R : (0 : Fin 3) < y)
-    change Fin 3 at y
-    obtain rfl | rfl : y = 1 ∨ y = 2 := by omega
-    · exact .inr <| .inl ⟨rfl, rfl⟩
-    · exact .inl <| .inr ⟨rfl, rfl⟩
-  rcases sound M h 0 0 rfl h₁ 1 (show (0 : Fin 3) < 1 by decide) with h | h
-  · rcases h with ⟨-, hab'⟩ | ⟨h12, -⟩
-    · exact hab hab'
-    · exact absurd (show (1 : Fin 3) = 2 from h12) (by decide)
-  · rcases h 2 (show (1 : Fin 3) < 2 by decide) with ⟨h21, -⟩ | ⟨-, hba⟩
-    · exact absurd (show (2 : Fin 3) = 1 from h21) (by decide)
-    · exact hab hba.symm
+theorem unprovable_leivant (hab : a ≠ b) : 𝐢𝐆𝐋 ⊬ □(#a ⋎ #b) 🡒 □(#a ⋎ □#b) := fun h ↦ by
+  rcases sound (chainModel a b) h 0 0 rfl forces_chainModel_box_or 1
+    (show (0 : Fin 3) < 1 by decide) with h | h
+  · exact not_forces_chainModel_atom_one hab h
+  · exact not_forces_chainModel_atom_two hab <| h 2 (show (1 : Fin 3) < 2 by decide)
+
+/-- The formalized disjunction property. -/
+theorem unprovable_formalized_disjunction_property (hab : a ≠ b) :
+    𝐢𝐆𝐋 ⊬ □(#a ⋎ #b) 🡒 □#a ⋎ □#b := fun h ↦ by
+  rcases sound (chainModel a b) h 0 0 rfl forces_chainModel_box_or with h | h
+  · exact not_forces_chainModel_atom_one hab <| h 1 (show (0 : Fin 3) < 1 by decide)
+  · exact not_forces_chainModel_atom_two hab <| h 2 (show (0 : Fin 3) < 2 by decide)
+
+end chainModel
 
 end Logic.iGL
 

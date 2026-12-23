@@ -119,6 +119,11 @@ def Forces {ξ} {n} (w : K) (bv : Fin n → K.Carrier) (fv : ξ → K.Carrier) :
 scoped[FFL.FirstOrder.KripkeStructure]
   notation:45 w " ⊩[" bv "|" fv "] " φ:46 => FFL.FirstOrder.Kripke.Structure.Forces w bv fv φ
 
+/-- `w ⊮[bv|fv] φ` says that the world `w` does not force `φ` under the assignment `bv`, `fv` to
+its bound and free variables. -/
+scoped[FFL.FirstOrder.KripkeStructure]
+  notation:45 w " ⊮[" bv "|" fv "] " φ:46 => ¬FFL.FirstOrder.Kripke.Structure.Forces w bv fv φ
+
 open scoped FFL.FirstOrder.KripkeStructure
 
 namespace Forces
@@ -127,7 +132,7 @@ namespace Forces
 lemma verum : w ⊩[bv|fv] ⊤ := fun _ _ ↦ by rintro ⟨⟩
 
 @[simp, grind .]
-lemma falsum : ¬w ⊩[bv|fv] ⊥ := by rintro ⟨⟩
+lemma falsum : w ⊮[bv|fv] ⊥ := by rintro ⟨⟩
 
 @[simp, grind =]
 lemma rel {k} {R : L.Rel k} {t : Fin k → Semiterm L ξ n} :
@@ -147,7 +152,7 @@ lemma imply {φ ψ : Semiformulaᵢ L ξ n} :
 
 @[simp, grind =]
 lemma not {φ : Semiformulaᵢ L ξ n} :
-    w ⊩[bv|fv] (∼φ) ↔ ∀ v ≤ w, ¬v ⊩[bv|fv] φ := Iff.rfl
+    w ⊩[bv|fv] (∼φ) ↔ ∀ v ≤ w, v ⊮[bv|fv] φ := Iff.rfl
 
 @[simp, grind =]
 lemma iff {φ ψ : Semiformulaᵢ L ξ n} :
@@ -257,6 +262,21 @@ lemma free {φ : Semipropositionᵢ L (n + 1)} {fv : ℕ → K.Carrier} {x : K.C
   apply iff_of_eq
   congr 1
   funext y; cases y using Fin.lastCases <;> simp [val]
+
+@[simp, grind =]
+lemma bShift {A : Semiformulaᵢ L ξ n} {x : K.Carrier} :
+    w ⊩[x :> bv|fv] (Rew.bShift ▹ A) ↔ w ⊩[bv|fv] A := by
+  apply (rew (fun i ↦ by simp) fun y ↦ by simp).trans
+  apply iff_of_eq
+  congr 1
+
+@[simp, grind =]
+lemma subst_nil {F : Semiformulaᵢ L ξ 0} :
+    w ⊩[bv|fv] (Rew.subst ![] ▹ F) ↔ w ⊩[![]|fv] F := by
+  apply (rew (fun i ↦ i.elim0) fun y ↦ by simp).trans
+  apply iff_of_eq
+  congr 1
+  exact Subsingleton.elim _ _
 
 @[grind =]
 lemma subst₁ {φ : Semiformulaᵢ L ξ 1} {t : Semiterm L ξ n} (ht : K.Stable w bv fv t) :

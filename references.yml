@@ -162,3 +162,17 @@ Weh96:
     title: Notre Dame Journal of Formal Logic
     volume: 37
     issue: 3
+
+vDMKV86:
+  type: article
+  title: Finite Kripke models of HA are locally PA
+  author: ["van Dalen, Dirk", "Mulder, Henk", "Krabbe, Erik C. W.", "Visser, Albert"]
+  date: 1986
+  page-range: 528-532
+  serial-number:
+    doi: 10.1305/ndjfl/1093636765
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 27
+    issue: 4

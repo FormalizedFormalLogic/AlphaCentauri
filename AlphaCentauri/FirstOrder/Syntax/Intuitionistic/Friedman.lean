@@ -65,6 +65,15 @@ lemma rew_friedmanTranslation {n₁ n₂ : ℕ} (ω : Rew L ξ₁ n₁ ξ₂ n�
     ω ▹ φ^[A] = (ω ▹ φ)^[ω ▹ A] := by
   induction φ using rec' generalizing n₂ <;> simp [rew_rel, rew_q_bShift, *]
 
+@[simp, grind =]
+lemma bShift_subst_nil (F : Semiformulaᵢ L ξ 0) :
+    Rew.bShift ▹ (Rew.subst ![] ▹ F : Semiformulaᵢ L ξ n) = Rew.subst ![] ▹ F := by
+  rw [← TransitiveRewriting.comp_app]
+  congr 2
+  ext x
+  · exact x.elim0
+  · simp [Rew.comp_app]
+
 @[simp] lemma free_bShift (A : Propositionᵢ L) : free (Rew.bShift ▹ A) = shift A := by
   rw [free, ← TransitiveRewriting.comp_app, Rew.bShift_free_eq_shift]
 

@@ -34,12 +34,6 @@ no-sorry:
     fi
     echo "no-sorry: ok"
 
-check-pr-title title:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    script=$(curl -fsSL https://raw.githubusercontent.com/FormalizedFormalLogic/automation/main/scripts/check-pr-title.py)
-    PR_TITLE={{ quote(title) }} python3 -c "$script"
-
 zoo:
     lake exe zoo_arithmetic AlphaCentauriZoo/arithmetic.json
     typst eval 'query(<zoo-sizes>).first().value' --in AlphaCentauriZoo/arithmetic.typ --input zoo=measure > AlphaCentauriZoo/arithmetic.sizes.json

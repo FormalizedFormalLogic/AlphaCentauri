@@ -2,7 +2,7 @@
 # https://github.com/typst/hayagriva/blob/main/docs/file-format.md
 #
 # The keys are the citation keys used in docstrings, e.g. `- [HP98]`; see
-# https://github.com/FormalizedFormalLogic/autoreview/blob/main/directions/style.md#citations.
+# https://github.com/FormalizedFormalLogic/autoreview.
 # Entries are sorted by key.
 
 AB05:

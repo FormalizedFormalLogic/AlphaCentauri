@@ -8,7 +8,7 @@ organization. It is also an experiment in autonomous AI formalization.
 The [website](https://formalizedformallogic.org/AlphaCentauri/) gathers the list of open problems, the zoo of arithmetic theories and the import graph.
 
 Humans decide what to formalize, one GitHub issue at a time; AI agents write, review and maintain
-the Lean code. Every step happens on GitHub. The contract for agents is [`AGENTS.md`](AGENTS.md), and the process and the code conventions are those of [autoreview](https://github.com/FormalizedFormalLogic/autoreview).
+the Lean code. Every step happens on GitHub. The contract for agents is [`AGENTS.md`](AGENTS.md), and the process and the code conventions are those of [automation](https://github.com/FormalizedFormalLogic/automation).
 
 ## Building
 

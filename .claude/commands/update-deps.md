@@ -6,17 +6,17 @@ Handle the automated dependency pin bump. `.github/workflows/update-deps.yml` ke
 `update-deps`, behind one pull request labelled `update-deps`, whose body tabulates the revisions
 it moved; the workflow moves the pins and nothing else, so the bump is red until this repository
 is repaired, which this command does from a local session. What
-[autoreview](https://github.com/FormalizedFormalLogic/autoreview) says about dependency bumps is
+[automation](https://github.com/FormalizedFormalLogic/automation) says about dependency bumps is
 normative — read it before acting.
 
-Comment your session's link on the pull request when you pick it up, as autoreview asks
+Comment your session's link on the pull request when you pick it up, as automation asks
 of every pull request.
 
 Stop immediately, reporting nothing but the reason, when there is no open pull request labelled
 `update-deps`, or its checks are still running.
 
 When its checks are all green, **merge it** — the maintainer has given standing authorization for
-this one pull request, overriding autoreview's rule that merging is left to a human. Squash merge,
+this one pull request, overriding automation's rule that merging is left to a human. Squash merge,
 as for everything else. Before merging, read what the branch carries beyond the pins: a bump that
 moves the pins alone merges itself and never reaches you, so what is in front of you is a repair,
 and it is yours to confirm. If it touches anything outside `AlphaCentauri/` and `forgive.yml`, or

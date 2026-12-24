@@ -1,8 +1,9 @@
 # Bibliography for AlphaCentauri, in Hayagriva YAML format.
 # https://github.com/typst/hayagriva/blob/main/docs/file-format.md
 #
-# The keys are the citation keys used in docstrings, e.g. `- [HP98, Theorem I.2.4]`;
-# see docs/conventions.md. Entries are sorted by key.
+# The keys are the citation keys used in docstrings, e.g. `- [HP98]`; see
+# https://github.com/FormalizedFormalLogic/autoreview/blob/main/directions/style.md#citations.
+# Entries are sorted by key.
 
 AB05:
   type: Chapter

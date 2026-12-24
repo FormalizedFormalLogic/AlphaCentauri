@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Check a pull request title against the conventions in docs/workflow.md.
+"""Check a pull request title against the conventions of autoreview.
+
+https://github.com/FormalizedFormalLogic/autoreview/blob/main/directions/contributing.md#pull-request-titles
 
 Usage: check-pr-title.py [TITLE]   (falls back to $PR_TITLE)
 """
@@ -81,7 +83,8 @@ def main() -> int:
     if not errors:
         print(f"check-pr-title: ok ({title})")
         return 0
-    print(f"check-pr-title: {title!r} does not follow docs/workflow.md", file=sys.stderr)
+    print(f"check-pr-title: {title!r} does not follow the conventions:", file=sys.stderr)
+    print("https://github.com/FormalizedFormalLogic/autoreview/blob/main/directions/contributing.md#pull-request-titles", file=sys.stderr)
     for e in errors:
         print(f"  - {e}", file=sys.stderr)
     return 1

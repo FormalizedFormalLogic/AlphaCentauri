@@ -363,4 +363,40 @@ lemma provable_replace [RewriteClosedᵢ 𝓢.inductionClass] {τ₁ τ₂ : Rew
   · intro x
     simpa [provable_iff_derivable, Rew.comp_app] using hf x
 
+lemma provable_all_imply_iff [RewriteClosedᵢ 𝓢.inductionClass] {φ θ : Semisentenceᵢ ℒₒᵣ 1}
+    {t : ClosedSemiterm ℒₒᵣ 0} (h₁ : 𝓢 ⊢ φ/[t])
+    (h₂ : 𝓢 ⊢ ∀¹ (φ 🡒 ᵢ“x. x = !!(Rew.bShift t)”)) : 𝓢 ⊢ ∀¹ (φ 🡒 θ) 🡘 θ/[t] := by
+  rw [provable_iff_derivable] at h₁ h₂ ⊢
+  simp only [LogicalConnective.iff, LogicalConnective.HomClass.map_and,
+    LogicalConnective.HomClass.map_imply, Rewriting.app_all, Rew.q_emb] at h₂ ⊢
+  apply Derivable.and_intro <;> apply Derivable.imply_intro
+  · rw [emb_subst_eq_subst_coe₁] at h₁ ⊢
+    have h := (Derivable.assumption (𝓢 := 𝓢) 0
+      (∀¹ (Rewriting.emb φ 🡒 Rewriting.emb θ))).all_elim (Rew.emb t)
+    simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply] at h
+    exact h.mp <| h₁.of_empty _
+  · have e (ψ : Semisentenceᵢ ℒₒᵣ 1) :
+        free (Rewriting.emb ψ : Semipropositionᵢ ℒₒᵣ 1) = (Rewriting.emb ψ)/[&0] := by
+      simp only [Rewriting.subst, Rewriting.emb, free, ← TransitiveRewriting.comp_app]
+      congr 2
+      ext x
+      · cases x using Fin.cases <;> simp [Rew.comp_app]
+      · exact x.elim
+    apply Derivable.all_intro
+    rw [LogicalConnective.HomClass.map_imply, e, e]
+    apply Derivable.imply_intro
+    set Γ : LJ.Sequent ℒₒᵣ := (0 + ⦃(Rewriting.emb (θ/[t]) : Propositionᵢ ℒₒᵣ)⦄)⁺ +
+      ⦃(Rewriting.emb φ)/[&0]⦄
+    have h₃ : Γ ⊢ᴵ[𝓢] some ᵢ“&0 = !!(Rew.emb t)” := by
+      have h := (h₂.all_elim &0).of_empty Γ
+      simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply] at h
+      have ht : Rew.subst ![&0] (Rew.emb (Rew.bShift t)) = (Rew.emb t : SyntacticTerm ℒₒᵣ) := by
+        simp [← Rew.emb_bShift_term]
+      simpa [ht] using h.mp (.assumption _ _)
+    have h₄ : Γ ⊢ᴵ[𝓢] some ((Rewriting.emb θ)/[Rew.emb t]) := by
+      rw [← emb_subst_eq_subst_coe₁]
+      exact .of_mem (by simp [Γ])
+    apply Derivable.replace hEQ _ (fun x ↦ by simp [hEQ]) _ h₄
+    simpa using h₃.eq_symm hEQ
+
 end FFL.FirstOrder.Arithmetic.InductionCalculus

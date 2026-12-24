@@ -34,9 +34,6 @@ no-sorry:
     fi
     echo "no-sorry: ok"
 
-check-pr-title title:
-    PR_TITLE={{ quote(title) }} python3 .github/scripts/check-pr-title.py
-
 zoo:
     lake exe zoo_arithmetic AlphaCentauriZoo/arithmetic.json
     typst eval 'query(<zoo-sizes>).first().value' --in AlphaCentauriZoo/arithmetic.typ --input zoo=measure > AlphaCentauriZoo/arithmetic.sizes.json

@@ -35,7 +35,10 @@ no-sorry:
     echo "no-sorry: ok"
 
 check-pr-title title:
-    PR_TITLE={{ quote(title) }} python3 .github/scripts/check-pr-title.py
+    #!/usr/bin/env bash
+    set -euo pipefail
+    script=$(curl -fsSL https://raw.githubusercontent.com/FormalizedFormalLogic/automation/main/scripts/check-pr-title.py)
+    PR_TITLE={{ quote(title) }} python3 -c "$script"
 
 zoo:
     lake exe zoo_arithmetic AlphaCentauriZoo/arithmetic.json

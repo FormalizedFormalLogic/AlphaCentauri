@@ -1,5 +1,7 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 public import Foundation.Meta.IntProver
@@ -9,7 +11,7 @@ public import Foundation.Meta.IntProver
 
 Every theorem of `𝐢𝐆𝐋` is provable under every arithmetical interpretation, so `𝐢𝐆𝐋` is contained
 in the provability logic of every theory whose provability predicate satisfies the derivability
-conditions.
+conditions, and in particular in that of `𝗛𝗔`.
 -/
 
 @[expose] public section
@@ -29,7 +31,6 @@ variable {α : Type*} {L : Language} [L.ReferenceableByᵢ L] {T₀ T : Theory�
 /-- Every theorem of `𝐢𝐆𝐋` is provable in `T₀` under every interpretation.
 
 - [Vis82]
-- [Smo85]
 -/
 theorem arithmetical_soundness (h : 𝐢𝐆𝐋 ⊢ A) : T₀ ⊢ A.interpret f 𝔅 := by
   classical
@@ -49,12 +50,19 @@ end
 `T₀`.
 
 - [Vis82]
-- [Smo85]
 -/
-theorem subset_provabilityLogicRelativeTo {α : Type*} {_ : Language.ReferenceableByᵢ ℒₒᵣ ℒₒᵣ}
-    {T₀ T U : ArithmeticTheoryᵢ} [Diagonalizationᵢ T₀] [T₀ ⪯ T] [T₀ ⪯ U]
+theorem subset_provabilityLogicRelativeTo {α : Type*} {T₀ T U : ArithmeticTheoryᵢ}
+    [Diagonalizationᵢ T₀] [T₀ ⪯ T] [T₀ ⪯ U]
     {𝔅 : Provabilityᵢ T₀ T} [𝔅.HBL] : (𝐢𝐆𝐋 : Logic α) ⊆ T.provabilityLogicRelativeTo 𝔅 U :=
   fun _ h _ ↦ WeakerThan.pbl (arithmetical_soundness h)
+
+/-- `𝐢𝐆𝐋` is contained in the provability logic of `𝗛𝗔`.
+
+- [Vis82]
+-/
+theorem subset_provabilityLogic_heytingArithmetic {α : Type*} :
+    (𝐢𝐆𝐋 : Logic α) ⊆ 𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability :=
+  subset_provabilityLogicRelativeTo
 
 end Logic.iGL
 

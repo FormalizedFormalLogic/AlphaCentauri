@@ -102,16 +102,6 @@ Sat26:
     arxiv: "2608.29708"
   url: https://arxiv.org/abs/2608.29708
 
-Smo85:
-  type: book
-  title: Self-Reference and Modal Logic
-  author: Smoryński, Craig
-  date: 1985
-  publisher: Springer
-  parent:
-    type: book
-    title: Universitext
-
 Tro73:
   type: book
   title: Metamathematical Investigation of Intuitionistic Arithmetic and Analysis

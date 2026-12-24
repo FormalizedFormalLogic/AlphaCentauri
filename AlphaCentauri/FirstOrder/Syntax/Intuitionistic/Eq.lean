@@ -53,4 +53,16 @@ def Theoryᵢ.equality : Theoryᵢ L := {φ | IsEqAxiomᵢ L φ}
 @[inherit_doc]
 notation "𝗘𝗤ᵢ" => Theoryᵢ.equality
 
+@[simp, grind .]
+lemma Theoryᵢ.Eq.finite [L.Finite] : Set.Finite (𝗘𝗤ᵢ L) := by
+  have : Fintype ((k : ℕ) × L.Func k) := Language.Finite.func
+  have : Fintype ((k : ℕ) × L.Rel k) := Language.Finite.rel
+  apply ((Set.toFinite {refl L, symm L, trans L}).union
+    (Set.finite_range fun f : (k : ℕ) × L.Func k ↦ funcExt f.2) |>.union
+    (Set.finite_range fun r : (k : ℕ) × L.Rel k ↦ relExt r.2)).subset
+  rintro σ (⟨⟩ : IsEqAxiomᵢ L σ)
+  case funcExt k f => exact .inl <| .inr ⟨⟨k, f⟩, rfl⟩
+  case relExt k r => exact .inr ⟨⟨k, r⟩, rfl⟩
+  all_goals simp
+
 end FFL.FirstOrder

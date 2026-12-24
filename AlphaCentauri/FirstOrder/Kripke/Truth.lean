@@ -79,6 +79,15 @@ lemma Forces.not_toIntuitionistic_neg {φ : Semiformula L ξ n}
   rw [LogicalConnective.HomClass.map_neg] at h₁
   exact h₁ h.eval_of_toIntuitionistic
 
+lemma Forces.toIntuitionistic_subst {m : ℕ} {φ : Semisentence L m} {bv : Fin n → K.Carrier}
+    {t : Fin m → ClosedSemiterm L n} (ht : ∀ i, K.Stable w bv Empty.elim (t i)) :
+    w ⊩[bv|Empty.elim] (φ ⇜ t)ⁱ ↔
+      w ⊩[fun i ↦ K.val w bv Empty.elim (t i)|Empty.elim] φⁱ := by
+  rw [Rewriting.subst, Semiformula.toIntuitionistic_rew]
+  apply (Forces.rew (by simpa using ht) fun x ↦ x.elim).trans
+  apply iff_of_eq
+  congr 1
+
 /-- If the intuitionistic reading of `σ` holds in a Kripke model, then `σ` is true in the classical
 structure on the domain of every world. -/
 lemma domainStructure_models_of_models_toIntuitionistic {σ : Sentence L} (h : K ⊧ σⁱ) (w : K) :

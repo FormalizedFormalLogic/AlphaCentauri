@@ -59,4 +59,18 @@ def IntuitionisticPeanoMinus : ArithmeticTheoryᵢ := {σ | IsIntuitionisticPean
 
 notation "𝗶𝗣𝗔⁻" => IntuitionisticPeanoMinus
 
+namespace IntuitionisticPeanoMinus
+
+@[simp, grind .]
+lemma finite : Set.Finite 𝗶𝗣𝗔⁻ := by
+  apply ((Theoryᵢ.Eq.finite (L := ℒₒᵣ)).union <| Set.toFinite
+    {Axiom.addZero, Axiom.addAssoc, Axiom.addComm, Axiom.addEqOfLt, Axiom.zeroLe,
+      Axiom.zeroLtOne, Axiom.oneLeOfZeroLt, Axiom.addLtAdd, Axiom.mulZero, Axiom.mulOne,
+      Axiom.mulAssoc, Axiom.mulComm, Axiom.mulLtMul, Axiom.distr, Axiom.ltIrrefl, Axiom.ltTrans,
+      Axiom.ltTri}).subset
+  rintro σ ⟨⟩
+  all_goals first | exact .inl ‹_› | exact .inr (by tauto)
+
+end IntuitionisticPeanoMinus
+
 end FFL.FirstOrder.Arithmetic

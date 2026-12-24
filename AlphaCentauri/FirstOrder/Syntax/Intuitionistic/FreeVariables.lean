@@ -251,6 +251,62 @@ lemma freeVariables_subst₁ (φ : Semiformulaᵢ L ξ 1) (t : Semiterm L ξ n) 
       obtain rfl : z = x := by simpa using hz
       exact hx) y hy
 
+@[simp]
+lemma freeVariables_allClosure (φ : Semiformulaᵢ L ξ n) :
+    (∀¹* φ).freeVariables = φ.freeVariables := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact ih (∀¹ φ)
+
+@[simp]
+lemma shift_eq_self_iff {φ : Semipropositionᵢ L n} :
+    Rewriting.shift φ = φ ↔ φ.freeVariables = 0 := by
+  constructor
+  · intro h
+    have h₁ := congrArg (fun ψ : Semipropositionᵢ L n ↦ ψ.freeVariables.sum) h
+    simpa [Multiset.sum_map_add] using h₁
+  · intro h
+    conv_rhs => rw [← ReflectiveRewriting.id_app φ]
+    exact rew_eq_of_funEqOn (by simp) (by simp [h])
+
+lemma exists_emb_eq_of_freeVariables_eq_zero {φ : Semipropositionᵢ L n}
+    (h : φ.freeVariables = 0) : ∃ σ : Semisentenceᵢ L n, Rewriting.emb σ = φ := by
+  induction φ using rec' with
+  | hRel R v =>
+    have h₁ : ∀ i, (v i).freeVariables = ∅ := by
+      intro i
+      apply Finset.eq_empty_of_forall_notMem
+      intro x hx
+      have : x ∈ (rel R v).freeVariables :=
+        mem_freeVariables_rel.mpr ⟨i, Semiterm.mem_fvarList_iff_fvar?.mpr hx⟩
+      simp [h] at this
+    exact ⟨rel R fun i ↦ (v i).toEmpty (h₁ i), by simp [rew_rel]⟩
+  | hFalsum => exact ⟨⊥, by simp⟩
+  | hAnd φ ψ ihφ ihψ =>
+    obtain ⟨hφ, hψ⟩ : φ.freeVariables = 0 ∧ ψ.freeVariables = 0 := by
+      simpa [← Multiset.card_eq_zero] using h
+    obtain ⟨σ, rfl⟩ := ihφ hφ
+    obtain ⟨π, rfl⟩ := ihψ hψ
+    exact ⟨σ ⋏ π, by simp⟩
+  | hOr φ ψ ihφ ihψ =>
+    obtain ⟨hφ, hψ⟩ : φ.freeVariables = 0 ∧ ψ.freeVariables = 0 := by
+      simpa [← Multiset.card_eq_zero] using h
+    obtain ⟨σ, rfl⟩ := ihφ hφ
+    obtain ⟨π, rfl⟩ := ihψ hψ
+    exact ⟨σ ⋎ π, by simp⟩
+  | hImp φ ψ ihφ ihψ =>
+    obtain ⟨hφ, hψ⟩ : φ.freeVariables = 0 ∧ ψ.freeVariables = 0 := by
+      simpa [← Multiset.card_eq_zero] using h
+    obtain ⟨σ, rfl⟩ := ihφ hφ
+    obtain ⟨π, rfl⟩ := ihψ hψ
+    exact ⟨σ 🡒 π, by simp⟩
+  | hAll φ ih =>
+    obtain ⟨σ, rfl⟩ := ih (by simpa using h)
+    exact ⟨∀¹ σ, by simp [Rewriting.app_all]⟩
+  | hExs φ ih =>
+    obtain ⟨σ, rfl⟩ := ih (by simpa using h)
+    exact ⟨∃¹ σ, by simp [Rewriting.app_exs]⟩
+
 /-- A strict upper bound of the free variables of a formula. -/
 def fvSup (φ : Semipropositionᵢ L n) : ℕ := (φ.freeVariables.map Nat.succ).sup
 

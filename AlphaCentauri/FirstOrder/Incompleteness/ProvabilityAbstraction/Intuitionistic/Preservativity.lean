@@ -59,10 +59,10 @@ section Basic
 variable [𝔓.Basic]
 
 @[grind <=]
-lemma of_provable_imp (h : T ⊢ σ 🡒 τ) : T₀ ⊢ 𝔓 σ τ := of_box_imp ⨀ 𝔅.D1 h
+lemma of_provable_imp [𝔅.HBL1] (h : T ⊢ σ 🡒 τ) : T₀ ⊢ 𝔓 σ τ := of_box_imp ⨀ 𝔅.D1 h
 
 @[simp, grind .]
-lemma refl : T₀ ⊢ 𝔓 σ σ := of_provable_imp C_id
+lemma refl [𝔅.HBL1] : T₀ ⊢ 𝔓 σ σ := of_provable_imp C_id
 
 lemma cut' (h₁ : T₀ ⊢ 𝔓 σ τ) (h₂ : T₀ ⊢ 𝔓 τ χ) : T₀ ⊢ 𝔓 σ χ := cut ⨀ K_intro h₁ h₂
 
@@ -92,13 +92,13 @@ theorem löb [𝔅.HBL] [Diagonalizationᵢ T₀] [T₀ ⪯ T] [𝔓.Basic] [�
 
 - [Iem01A]
 -/
-theorem leivant [𝔓.Basic] [𝔓.Disjunctive] [𝔓.PreservesBox] :
+theorem leivant [𝔅.HBL1] [𝔓.Basic] [𝔓.Disjunctive] [𝔓.PreservesBox] :
     T₀ ⊢ 𝔅 (σ ⋎ τ) 🡒 𝔅 (σ ⋎ 𝔅 τ) := by
   have h₁ : T₀ ⊢ 𝔓 σ (σ ⋎ 𝔅 τ) := of_provable_imp or₁
   have h₂ : T₀ ⊢ 𝔓 τ (σ ⋎ 𝔅 τ) := cut' preserves_box <| of_provable_imp or₂
   exact box_imp ⨀ disj' h₁ h₂
 
-theorem and_box_left [𝔓.Basic] [𝔓.Montagna] :
+theorem and_box_left [𝔅.HBL1] [𝔓.Basic] [𝔓.Montagna] :
     T₀ ⊢ 𝔓 (σ ⋏ 𝔅 χ) τ 🡒 𝔓 σ (𝔅 χ 🡒 τ) := by
   have h₁ : T₀ ⊢ 𝔓 σ (𝔅 χ 🡒 σ ⋏ 𝔅 χ) := of_provable_imp and₃
   have h₂ : T₀ ⊢ 𝔓 σ (𝔅 χ 🡒 σ ⋏ 𝔅 χ) ⋏ 𝔓 (𝔅 χ 🡒 σ ⋏ 𝔅 χ) (𝔅 χ 🡒 τ) 🡒
@@ -110,7 +110,8 @@ theorem and_box_left [𝔓.Basic] [𝔓.Montagna] :
 
 - [Iem01A]
 -/
-theorem box_left_iff [𝔓.Basic] [𝔓.Montagna] : T₀ ⊢ 𝔓 (𝔅 χ) τ 🡘 𝔅 (𝔅 χ 🡒 τ) := by
+theorem box_left_iff [𝔅.HBL1] [𝔓.Basic] [𝔓.Montagna] :
+    T₀ ⊢ 𝔓 (𝔅 χ) τ 🡘 𝔅 (𝔅 χ 🡒 τ) := by
   apply E_intro
   · have h₁ : T₀ ⊢ 𝔓 (⊤ ⋏ 𝔅 χ) (𝔅 χ) := of_provable_imp and₂
     have h₂ : T₀ ⊢ 𝔓 (⊤ ⋏ 𝔅 χ) (𝔅 χ) ⋏ 𝔓 (𝔅 χ) τ 🡒 𝔓 (⊤ ⋏ 𝔅 χ) τ := cut

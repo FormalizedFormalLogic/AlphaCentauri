@@ -280,6 +280,9 @@ theorem provable_of_provable_dneg {k : ℕ} {ψ : ArithmeticSemisentence k}
   intro M _ _ hM
   simpa [models_iff, Semiformulaᵢ.neg_def] using eval_of_provable h hM
 
+instance : 𝗛𝗔.HierarchyClassicalDNERuleOn 𝚺 1 where
+  dne h hσ := provable_of_provable_dneg (k := 0) hσ h
+
 end HeytingArithmetic
 
 end FFL.FirstOrder.Arithmetic

@@ -203,14 +203,48 @@ lemma subst_of_allClosure {k : ℕ} {φ : Semipropositionᵢ L k} (h : Derivable
       · simp [Rew.comp_app]
     rwa [e] at this
 
+private lemma exists_map_shift {Δ : LJ.Sequent L} (h : ∀ ψ ∈ Δ, ψ ∈ Rewriting.shift '' Γ) :
+    ∃ Δ' : LJ.Sequent L, (∀ ψ ∈ Δ', ψ ∈ Γ) ∧ Δ'⁺ = Δ := by
+  choose f hf hfe using h
+  use Δ.pmap f fun _ h ↦ h
+  and_intros
+  · intro ψ hψ
+    obtain ⟨χ, hχ, rfl⟩ := Multiset.mem_pmap.mp hψ
+    exact hf χ hχ
+  · change (Δ.pmap f fun _ h ↦ h).map Rewriting.shift = Δ
+    rw [Multiset.map_pmap, Multiset.pmap_congr Δ (g := fun ψ (_ : True) ↦ ψ)
+      (H₂ := fun _ _ ↦ trivial) fun ψ _ h _ ↦ hfe ψ h, Multiset.pmap_eq_map, Multiset.map_id']
+
+/-- The right rule of the universal quantifier, with the free variable `&0` as eigenvariable. -/
+@[grind →]
+lemma all_of_shift {φ : Semipropositionᵢ L 1}
+    (h : Derivable (Rewriting.shift '' Γ) (Rewriting.free φ)) : Derivable Γ (∀¹ φ) := by
+  obtain ⟨Δ, hΔ, ⟨d⟩⟩ := h
+  obtain ⟨Δ', hΔ', rfl⟩ := exists_map_shift hΔ
+  exact ⟨Δ', hΔ', ⟨.positiveForall d⟩⟩
+
+/-- The left rule of the existential quantifier, with the free variable `&0` as eigenvariable. -/
+@[grind →]
+lemma exs_left_of_shift {φ : Semipropositionᵢ L 1}
+    (h : Derivable (insert (Rewriting.free φ) (Rewriting.shift '' Γ)) (Rewriting.shift χ)) :
+    Derivable (insert (∃¹ φ) Γ) χ := by
+  obtain ⟨Δ, hΔ, ⟨d⟩⟩ := h.deduct
+  obtain ⟨d'⟩ := d.nonempty_inversion_imply
+  obtain ⟨Δ', hΔ', rfl⟩ := exists_map_shift hΔ
+  use Δ' + ⦃∃¹ φ⦄
+  and_intros
+  · intro θ hθ
+    rcases Multiset.mem_add.mp hθ with hθ | hθ
+    · exact Set.mem_insert_of_mem _ (hΔ' θ hθ)
+    · exact Or.inl (by simpa using hθ)
+  · exact ⟨.negativeExists (Ξ := some χ) d'⟩
+
 /-- The right rule of the universal quantifier, from a set of propositions unchanged by the
 shift. -/
 @[grind →]
 lemma all_of_free {φ : Semipropositionᵢ L 1} (hΓ : ∀ ψ ∈ Γ, Rewriting.shift ψ = ψ)
-    (h : Derivable Γ (Rewriting.free φ)) : Derivable Γ (∀¹ φ) := by
-  obtain ⟨Δ, hΔ, ⟨d⟩⟩ := h
-  have e : Δ⁺ = Δ := (Multiset.map_congr rfl fun ψ hψ ↦ hΓ ψ (hΔ ψ hψ)).trans Δ.map_id'
-  exact ⟨Δ, hΔ, ⟨.positiveForall <| d.cast e.symm rfl⟩⟩
+    (h : Derivable Γ (Rewriting.free φ)) : Derivable Γ (∀¹ φ) :=
+  all_of_shift <| h.mono fun ψ hψ ↦ ⟨ψ, hψ, hΓ ψ hψ⟩
 
 /-- A universal closure of a formula without free variables is derivable if its instance at
 pairwise distinct free variables is, from a set of propositions unchanged by the shift. -/

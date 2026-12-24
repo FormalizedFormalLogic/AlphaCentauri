@@ -28,8 +28,6 @@ variable {L₀ L : Language}
 /-- A provability predicate of `T` over `T₀`. -/
 structure Provabilityᵢ [L.ReferenceableByᵢ L₀] (T₀ : Theoryᵢ L₀) (T : Theoryᵢ L) where
   prov : Semisentenceᵢ L₀ 1
-  /-- Derivability condition `D1` -/
-  bew_def {σ : Sentenceᵢ L} : T ⊢ σ → T₀ ⊢ prov/[⌜σ⌝]
 
 namespace Provabilityᵢ
 
@@ -44,8 +42,11 @@ instance : CoeFun (Provabilityᵢ T₀ T) (fun _ ↦ Sentenceᵢ L → Sentence�
 /-- The consistency statement of `𝔅`. -/
 def con (𝔅 : Provabilityᵢ T₀ T) : Sentenceᵢ L₀ := ∼𝔅 ⊥
 
-@[grind <=]
-lemma D1 {𝔅 : Provabilityᵢ T₀ T} {σ : Sentenceᵢ L} : T ⊢ σ → T₀ ⊢ 𝔅 σ := fun h ↦ 𝔅.bew_def h
+/-- Derivability condition `D1`. -/
+class HBL1 (𝔅 : Provabilityᵢ T₀ T) where
+  D1 {σ : Sentenceᵢ L} : T ⊢ σ → T₀ ⊢ 𝔅 σ
+export HBL1 (D1)
+attribute [grind <=] D1
 
 /-- Derivability condition `D2`. -/
 class HBL2 (𝔅 : Provabilityᵢ T₀ T) where
@@ -71,8 +72,8 @@ section
 variable [L.ReferenceableByᵢ L₀] {T₀ : Theoryᵢ L₀} {T : Theoryᵢ L}
   {𝔅 : Provabilityᵢ T₀ T}
 
-instance [𝔅.HBL2] : 𝔅.Mono := ⟨fun h ↦ D2 ⨀ (D1 h)⟩
-instance [𝔅.HBL2] : 𝔅.Ext :=
+instance [𝔅.HBL1] [𝔅.HBL2] : 𝔅.Mono := ⟨fun h ↦ D2 ⨀ (D1 h)⟩
+instance [𝔅.HBL1] [𝔅.HBL2] : 𝔅.Ext :=
   ⟨fun h ↦ E_intro (mono <| K_left h) (mono <| K_right h)⟩
 
 end
@@ -86,8 +87,8 @@ class HBL3 (𝔅 : Provabilityᵢ T₀ T) where
   D3 {σ : Sentenceᵢ L} : T₀ ⊢ 𝔅 σ 🡒 𝔅 (𝔅 σ)
 export HBL3 (D3)
 
-/-- The Hilbert–Bernays–Löb derivability conditions `D2` and `D3`. -/
-class HBL (𝔅 : Provabilityᵢ T₀ T) extends 𝔅.HBL2, 𝔅.HBL3
+/-- The Hilbert–Bernays–Löb derivability conditions. -/
+class HBL (𝔅 : Provabilityᵢ T₀ T) extends 𝔅.HBL1, 𝔅.HBL2, 𝔅.HBL3
 
 /-- Formalized completeness of `𝔅` for `σ`. -/
 class FormalizedCompleteOn (𝔅 : Provabilityᵢ T₀ T) (σ : Sentenceᵢ L) where
@@ -98,16 +99,16 @@ attribute [simp, grind .] formalized_complete_on
 instance (𝔅 : Provabilityᵢ T₀ T) [∀ σ, 𝔅.FormalizedCompleteOn (𝔅 σ)] : 𝔅.HBL3 :=
   ⟨formalized_complete_on⟩
 
-/-- The reflection rule for `𝔅`. -/
-class Reflection (𝔅 : Provabilityᵢ T₀ T) where
-  refl {σ : Sentenceᵢ L} : T ⊢ 𝔅 σ → T ⊢ σ
+/-- The reflection rule of `U` for `𝔅`. -/
+class Reflection (𝔅 : Provabilityᵢ T₀ T) (U : Theoryᵢ L) where
+  refl {σ : Sentenceᵢ L} : U ⊢ 𝔅 σ → T ⊢ σ
 attribute [simp, grind .] Reflection.refl
 
-/-- Markov's rule for the sentences `𝔅 σ`. -/
-class MarkovRule (𝔅 : Provabilityᵢ T₀ T) where
-  MR {σ : Sentenceᵢ L} : T ⊢ ∼∼𝔅 σ → T ⊢ 𝔅 σ
-export MarkovRule (MR)
-attribute [grind <=] MR
+/-- Double negation elimination as a rule of `U` for the sentences `𝔅 σ`. -/
+class DNERule (𝔅 : Provabilityᵢ T₀ T) (U : Theoryᵢ L) where
+  dne {σ : Sentenceᵢ L} : U ⊢ ∼∼𝔅 σ → U ⊢ 𝔅 σ
+export DNERule (dne)
+attribute [grind <=] dne
 
 end
 
@@ -139,28 +140,23 @@ def gödel (𝔅 : Provabilityᵢ T₀ T) : Sentenceᵢ L :=
 lemma gödel_spec : T₀ ⊢ 𝔅.gödel 🡘 ∼𝔅 𝔅.gödel := by
   simpa [gödel, Provabilityᵢ.pr] using diag (T := T₀) (∼𝔅.prov)
 
-/-- The Gödel sentence is unprovable in a consistent system.
-
-- [Smo85]
--/
-theorem unprovable_gödel [T₀ ⪯ T] [Entailment.Consistent T] : T ⊬ 𝔅.gödel := fun h ↦ by
+/-- The Gödel sentence is unprovable in a consistent system. -/
+theorem unprovable_gödel [𝔅.HBL1] [T₀ ⪯ T] [Entailment.Consistent T] : T ⊬ 𝔅.gödel := by
+  by_contra h
   have h₁ : T ⊢ ∼𝔅 𝔅.gödel := WeakerThan.pbl (K_left (gödel_spec (𝔅 := 𝔅))) ⨀ h
   have h₂ : T ⊢ 𝔅 𝔅.gödel := WeakerThan.pbl (𝔅.D1 h)
   exact unprovable_bot (𝓢 := T) <| h₁ ⨀ h₂
 
 end First
 
-lemma formalized_consistent_of_existance_unprovable [𝔅.HBL2] : T₀ ⊢ ∼𝔅 σ 🡒 𝔅.con :=
+lemma formalized_consistent_of_existance_unprovable [𝔅.HBL1] [𝔅.HBL2] : T₀ ⊢ ∼𝔅 σ 🡒 𝔅.con :=
   contra <| mono efq
 
 section Second
 
 variable [𝔅.HBL] [Diagonalizationᵢ T₀] [T₀ ⪯ T]
 
-/-- Formalized first incompleteness theorem.
-
-- [Smo85]
--/
+/-- Formalized first incompleteness theorem. -/
 theorem formalized_unprovable_gödel : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝔅.gödel := by
   have h₁ : T₀ ⊢ 𝔅 𝔅.gödel 🡒 𝔅 (𝔅 𝔅.gödel) := D3
   have h₂ : T₀ ⊢ 𝔅 𝔅.gödel 🡒 𝔅 (∼𝔅 𝔅.gödel) :=
@@ -168,21 +164,16 @@ theorem formalized_unprovable_gödel : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝔅.göde
   have h₃ : T₀ ⊢ 𝔅 (∼𝔅 𝔅.gödel) 🡒 𝔅 (𝔅 𝔅.gödel) 🡒 𝔅 ⊥ := D2
   exact contra <| mdp₁ (C_trans h₂ h₃) h₁
 
-/-- The Gödel sentence is equivalent to the consistency statement.
-
-- [Smo85]
--/
+/-- The Gödel sentence is equivalent to the consistency statement. -/
 theorem gödel_iff_con : T₀ ⊢ 𝔅.gödel 🡘 𝔅.con :=
   E_intro
     (C_trans (K_left gödel_spec) formalized_consistent_of_existance_unprovable)
     (C_trans formalized_unprovable_gödel (K_right gödel_spec))
 
-/-- Second incompleteness theorem.
-
-- [Smo85]
--/
-theorem con_unprovable [Entailment.Consistent T] : T ⊬ 𝔅.con := fun h ↦
-  unprovable_gödel (𝔅 := 𝔅) <| WeakerThan.pbl (K_right gödel_iff_con) ⨀ h
+/-- Second incompleteness theorem. -/
+theorem con_unprovable [Entailment.Consistent T] : T ⊬ 𝔅.con := by
+  by_contra h
+  exact unprovable_gödel (𝔅 := 𝔅) <| WeakerThan.pbl (K_right gödel_iff_con) ⨀ h
 
 end Second
 
@@ -205,30 +196,21 @@ variable [𝔅.HBL] [T₀ ⪯ T]
 private lemma kreisel_specAux₁ : T₀ ⊢ 𝔅 (𝔅.kreisel σ) 🡒 𝔅 σ :=
   mdp₁ (C_trans (mono (WeakerThan.pbl <| K_left kreisel_spec)) D2) D3
 
-/-- Löb's theorem.
-
-- [Smo85]
--/
+/-- Löb's theorem. -/
 theorem löb_theorem (H : T ⊢ 𝔅 σ 🡒 σ) : T ⊢ σ := by
   have d₁ : T ⊢ 𝔅 (𝔅.kreisel σ) 🡒 σ := C_trans (WeakerThan.pbl kreisel_specAux₁) H
   have d₂ : T ⊢ 𝔅 (𝔅.kreisel σ) :=
     WeakerThan.pbl <| D1 <| WeakerThan.pbl (K_right kreisel_spec) ⨀ d₁
   exact d₁ ⨀ d₂
 
-/-- Formalized Löb's theorem.
-
-- [Smo85]
--/
+/-- Formalized Löb's theorem. -/
 theorem formalized_löb_theorem : T₀ ⊢ 𝔅 (𝔅 σ 🡒 σ) 🡒 𝔅 σ := by
   have h₁ : T₀ ⊢ 𝔅 (𝔅.kreisel σ) 🡒 𝔅 σ := kreisel_specAux₁
   have h₂ : T ⊢ (𝔅 σ 🡒 σ) 🡒 𝔅.kreisel σ :=
     WeakerThan.pbl <| C_trans (CCC_of_C_left h₁) (K_right kreisel_spec)
   exact C_trans (mono h₂) h₁
 
-/-- `T₀` proves that a consistent system does not prove any unprovability statement.
-
-- [Iem01A]
--/
+/-- `T₀` proves that a consistent system does not prove any unprovability statement. -/
 theorem formalized_unprovable_unprovability : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 (∼𝔅 σ) := by
   have h₁ : T₀ ⊢ 𝔅 (∼𝔅 σ) 🡒 𝔅 (𝔅 σ 🡒 σ) := 𝔅.mono <| WeakerThan.pbl (𝓢 := T₀) <|
     CCC_of_C_right efq
@@ -240,24 +222,20 @@ end Löb
 
 section Unrefutability
 
-/-- Under the reflection rule and Markov's rule, the Gödel sentence is irrefutable.
+variable {U : Theoryᵢ L}
 
-- [Vis82]
--/
-theorem unrefutable_gödel [Diagonalizationᵢ T₀] [T₀ ⪯ T] [Entailment.Consistent T]
-    [𝔅.Reflection] [𝔅.MarkovRule] : T ⊬ ∼𝔅.gödel := fun h ↦ by
-  have h₁ : T ⊢ ∼∼𝔅 𝔅.gödel :=
+/-- Under the reflection rule and double negation elimination, the Gödel sentence is irrefutable. -/
+theorem unrefutable_gödel [Diagonalizationᵢ T₀] [T₀ ⪯ U] [U ⪯ T] [Entailment.Consistent T]
+    [𝔅.Reflection U] [𝔅.DNERule U] : U ⊬ ∼𝔅.gödel := by
+  by_contra h
+  have h₁ : T ⊢ 𝔅.gödel := Reflection.refl <| 𝔅.dne <|
     contra (WeakerThan.pbl (K_right (gödel_spec (𝔅 := 𝔅)))) ⨀ h
-  have h₂ : T ⊢ 𝔅.gödel := Reflection.refl <| 𝔅.MR h₁
-  exact unprovable_bot (𝓢 := T) <| h ⨀ h₂
+  exact unprovable_bot (𝓢 := T) <| WeakerThan.pbl h ⨀ h₁
 
-/-- Under the reflection rule and Markov's rule, the consistency statement is irrefutable.
-
-- [Vis82]
--/
-theorem con_unrefutable [Entailment.Consistent T] [𝔅.Reflection] [𝔅.MarkovRule] :
-    T ⊬ ∼𝔅.con := fun h ↦
-  unprovable_bot (𝓢 := T) <| Reflection.refl <| 𝔅.MR h
+/-- Under the reflection rule and double negation elimination, the consistency statement is
+irrefutable. -/
+theorem con_unrefutable [Entailment.Consistent T] [𝔅.Reflection U] [𝔅.DNERule U] :
+    U ⊬ ∼𝔅.con := fun h => unprovable_bot (𝓢 := T) <| Reflection.refl <| 𝔅.dne h
 
 end Unrefutability
 

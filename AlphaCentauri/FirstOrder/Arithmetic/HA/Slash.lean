@@ -481,6 +481,10 @@ end InductionCalculus
 
 namespace HeytingArithmetic
 
+instance (F : ArithmeticSentence → Prop) : 𝗛𝗔.ClassicalSoundOn F where
+  sound h _ := by
+    simpa [models_iff] using InductionCalculus.eval_nat_of_provable (provable_iff.mp h)
+
 /-- The disjunction property of `𝗛𝗔`.
 - [TvD88] -/
 instance : Entailment.Disjunctive 𝗛𝗔 where

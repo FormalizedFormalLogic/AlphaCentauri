@@ -128,18 +128,18 @@ end LKI
 
 namespace HeytingArithmetic
 
-/-- A sentence provable in Heyting arithmetic is true in every model of `𝗣𝗔`. -/
+/-- The classical reading of a theorem of Heyting arithmetic is true in every model of `𝗣𝗔`. -/
 @[grind →]
-lemma eval_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝗛𝗔 ⊢ σ) {M : Type} [Nonempty M]
+lemma models_toClassical_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝗛𝗔 ⊢ σ) {M : Type} [Nonempty M]
     [Tarski.Structure ℒₒᵣ M] (hM : M↓[ℒₒᵣ] ⊧* 𝗣𝗔) :
-    Semiformulaᵢ.Eval (M := M) ![] Empty.elim σ := by
+    M↓[ℒₒᵣ] ⊧ σᶜ := by
   obtain ⟨d⟩ := provable_iff.mp h
   have hPA : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
     models_theory_iff.mpr fun τ hτ ↦ models_theory_iff.mp hM τ (Or.inl hτ)
-  have := d.sound (PeanoMinus.models_iff_eval_intuitionistic.mp hPA)
+  have := d.sound (PeanoMinus.models_iff_toClassical.mp hPA)
     (fun _ _ ↦ models_theory_iff.mp hM _ (Or.inr ⟨_, trivial, rfl⟩))
     (fun _ ↦ Classical.arbitrary M) (by simp)
-  simpa [Matrix.empty_eq] using this
+  simpa [models_iff, Matrix.empty_eq] using this
 
 end HeytingArithmetic
 
@@ -165,7 +165,8 @@ theorem provable_iff_doubleNegation_heytingArithmetic : 𝗣𝗔 ⊢ σ ↔ 𝗛
     apply Theory.Proof.small_complete
     apply consequence_iff.mpr
     intro M _ _ hM
-    have := HeytingArithmetic.eval_of_provable (HeytingArithmetic.provable_iff.mpr h) hM
+    have :=
+      HeytingArithmetic.models_toClassical_of_provable (HeytingArithmetic.provable_iff.mpr h) hM
     simpa [models_iff] using this
 
 /-- `𝗣𝗔` is consistent if and only if Heyting arithmetic is. -/

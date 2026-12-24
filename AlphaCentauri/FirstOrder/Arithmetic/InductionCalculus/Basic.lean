@@ -121,19 +121,20 @@ def negativeNeg (d : Γ ⊢ᴵ[𝓢]! some φ) : Γ + ⦃(∼φ : Propositionᵢ
 
 /-! ## Soundness -/
 
-/-- `𝐋𝐉𝐈[T, D]` is sound for the Tarski structures in which the axioms of `T` are true and
-induction holds for the formulas of `D`. -/
+/-- `𝐋𝐉𝐈[T, D]` is sound for the Tarski structures in which the classical readings of the
+axioms of `T` are true and induction holds for the formulas of `D`. -/
 theorem sound {M : Type*} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
-    (hT : M ⊧ᵢ* 𝓢.theory)
+    (hT : M↓[ℒₒᵣ] ⊧* 𝓢.theory.toClassical)
     (hD : ∀ φ, 𝓢.inductionClass φ → M↓[ℒₒᵣ] ⊧ .univCl (succInd φᶜ))
-    {Γ Ξ} : (d : Γ ⊢ᴵ[𝓢]! Ξ) → (f : ℕ → M) → (∀ φ ∈ Γ, Eval ![] f φ) →
-      Ξ.elim False (Eval ![] f)
-  | axm h, f, _ => by simpa [Matrix.empty_eq] using hT _ h
+    {Γ Ξ} : (d : Γ ⊢ᴵ[𝓢]! Ξ) → (f : ℕ → M) → (∀ φ ∈ Γ, φᶜ.Eval ![] f) →
+      Ξ.elim False (·ᶜ.Eval ![] f)
+  | axm h, f, _ => by
+      simpa [models_iff, Matrix.empty_eq] using Theoryᵢ.models_toClassical_iff.mp hT _ h
   | ind (Γ := Γ) φ hφ t d₀ d, f, hΓ => by
       have key := by
         simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
           Matrix.constant_eq_singleton] using hD φ hφ
-      suffices ∀ x, Eval ![x] f φ by
+      suffices ∀ x, φᶜ.Eval ![x] f by
         simpa [Matrix.constant_eq_singleton] using this (t.val ![] f)
       apply key f
       · simpa [Matrix.constant_eq_singleton] using sound hT hD d₀ f hΓ
@@ -157,40 +158,45 @@ theorem sound {M : Type*} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
   | weakening d, f, hΓ => sound hT hD d f fun φ hφ ↦ hΓ φ (Multiset.mem_add.mpr (Or.inl hφ))
   | weakeningRight d, f, hΓ => (sound hT hD d f hΓ).elim
   | verum, _, _ => by simp
-  | falsum, _, hΓ => hΓ (⊥ : Propositionᵢ ℒₒᵣ) (by simp)
-  | positiveImply d, f, hΓ => fun hφ ↦
+  | falsum, _, hΓ => by simpa using hΓ (⊥ : Propositionᵢ ℒₒᵣ) (by simp)
+  | positiveImply d, f, hΓ => Semiformula.eval_toClassical_imp.mpr fun hφ ↦
       sound hT hD d f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hφ⟩
   | negativeImply dφ dψ, f, hΓ => by
       obtain ⟨⟨hΓ, hΔ⟩, hi⟩ := (by simpa only [Multiset.forall_mem_add,
         Multiset.forall_mem_atom] using hΓ)
       exact sound hT hD dψ f <| Multiset.forall_mem_add.mpr
-        ⟨hΔ, by simpa using hi (sound hT hD dφ f hΓ)⟩
+        ⟨hΔ, by simpa using (Semiformula.eval_toClassical_imp.mp hi) (sound hT hD dφ f hΓ)⟩
   | positiveAnd dφ dψ, f, hΓ => ⟨sound hT hD dφ f hΓ, sound hT hD dψ f hΓ⟩
   | negativeAnd d, f, hΓ =>
       sound hT hD d f (by simpa only [Multiset.forall_mem_add, Multiset.forall_mem_atom,
-        Multiset.insert_eq_cons, Multiset.forall_mem_cons, eval_and, and_assoc] using hΓ)
+        Multiset.insert_eq_cons, Multiset.forall_mem_cons, toClassical_and,
+        LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq, and_assoc] using hΓ)
   | positiveOrLeft d, f, hΓ => Or.inl <| sound hT hD d f hΓ
   | positiveOrRight d, f, hΓ => Or.inr <| sound hT hD d f hΓ
   | negativeOr dφ dψ, f, hΓ => by
       obtain ⟨hΓ, hφ | hψ⟩ := (by simpa only [Multiset.forall_mem_add,
-        Multiset.forall_mem_atom] using hΓ)
+        Multiset.forall_mem_atom, toClassical_or,
+        LogicalConnective.HomClass.map_or, LogicalConnective.Prop.or_eq] using hΓ)
       · exact sound hT hD dφ f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hφ⟩
       · exact sound hT hD dψ f <| Multiset.forall_mem_add.mpr ⟨hΓ, by simpa using hψ⟩
-  | positiveForall (φ := φ) d, f, hΓ => fun x ↦ by
+  | positiveForall (φ := φ) d, f, hΓ => Semiformula.eval_all.mpr fun x ↦ by
       have := sound hT hD d (x :>ₙ f) fun χ hχ ↦ by
         rcases Multiset.mem_map.mp hχ with ⟨ψ, hψ, rfl⟩
         simpa using hΓ ψ hψ
       simpa [Matrix.empty_eq] using this
   | negativeForall (t := t) d, f, hΓ => by
       obtain ⟨hΓ, hAll⟩ := (by simpa only [Multiset.forall_mem_add,
-        Multiset.forall_mem_atom] using hΓ)
+        Multiset.forall_mem_atom, toClassical_all,
+        Semiformula.eval_all] using hΓ)
       exact sound hT hD d f <| Multiset.forall_mem_add.mpr ⟨hΓ, by
         simpa [Matrix.constant_eq_singleton] using hAll (t.val ![] f)⟩
   | positiveExists (t := t) d, f, hΓ =>
-      ⟨t.val ![] f, by simpa [Matrix.constant_eq_singleton] using sound hT hD d f hΓ⟩
+      Semiformula.eval_ex.mpr ⟨t.val ![] f, by
+        simpa [Matrix.constant_eq_singleton] using sound hT hD d f hΓ⟩
   | negativeExists (φ := φ) (Ξ := Ξ) d, f, hΓ => by
       obtain ⟨hΓ, x, hx⟩ := (by simpa only [Multiset.forall_mem_add,
-        Multiset.forall_mem_atom] using hΓ)
+        Multiset.forall_mem_atom, toClassical_exs,
+        Semiformula.eval_ex] using hΓ)
       have hd := sound hT hD d (x :>ₙ f) (fun χ hχ ↦ by
         rcases Multiset.mem_add.mp hχ with hχ | hχ
         · rcases Multiset.mem_map.mp hχ with ⟨ψ, hψ, rfl⟩

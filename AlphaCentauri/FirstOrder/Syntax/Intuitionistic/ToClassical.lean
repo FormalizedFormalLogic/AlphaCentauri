@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.LJ.Basic
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
 public import Foundation.FirstOrder.Syntax.Classical.Rew
 
@@ -53,6 +54,15 @@ lemma toClassical_or : (φ ⋎ ψ)ᶜ = φᶜ ⋎ ψᶜ := rfl
 lemma toClassical_imp : (φ 🡒 ψ)ᶜ = φᶜ 🡒 ψᶜ := rfl
 
 @[simp, grind =]
+lemma toClassical_verum : (⊤ : Semiformulaᵢ L ξ n)ᶜ = ⊥ 🡒 ⊥ := rfl
+
+@[simp, grind =]
+lemma toClassical_neg : (∼φ)ᶜ = φᶜ 🡒 ⊥ := rfl
+
+@[simp, grind =]
+lemma toClassical_iff : (φ 🡘 ψ)ᶜ = φᶜ 🡘 ψᶜ := rfl
+
+@[simp, grind =]
 lemma toClassical_all (φ : Semiformulaᵢ L ξ (n + 1)) : (∀¹ φ)ᶜ = ∀¹ φᶜ :=
   rfl
 
@@ -64,6 +74,16 @@ lemma toClassical_rew {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} (ω : Rew L ξ₁ 
     (φ : Semiformulaᵢ L ξ₁ n₁) : (ω ▹ φ)ᶜ = ω ▹ φᶜ := by
   induction φ using rec' generalizing n₂ <;>
     simp [rew_rel, Function.comp_def, *]
+
+@[simp, grind =]
+lemma toClassical_allClosure (φ : Semiformulaᵢ L ξ n) : (∀¹* φ)ᶜ = ∀¹* φᶜ := by
+  induction n with
+  | zero => simp
+  | succ n ih => simp [allClosure_succ, ih]
+
+@[simp, grind =]
+lemma toClassical_subst {k : ℕ} (φ : Semiformulaᵢ L ξ k) (w : Fin k → Semiterm L ξ n) :
+    (φ ⇜ w)ᶜ = φᶜ ⇜ w := toClassical_rew _ _
 
 @[simp, grind =]
 lemma toClassical_free (φ : Semipropositionᵢ L (n + 1)) :
@@ -195,5 +215,8 @@ lemma allClosure_iff {k : ℕ} {φ : Semiformulaᵢ L ξ k} :
 end HasCoherentAntecedents
 
 end Semiformulaᵢ
+
+/-- The theory of the classical readings of the axioms of `T`. -/
+def Theoryᵢ.toClassical (T : Theoryᵢ L) : Theory L := Semiformulaᵢ.toClassical '' T
 
 end FFL.FirstOrder

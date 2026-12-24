@@ -19,10 +19,9 @@ lemma Theoryᵢ.equality_hasCoherentAntecedents :
       Theoryᵢ.Eq.relExt]
 
 @[simp]
-lemma Theoryᵢ.eval_equality_iff {M : Type*} [Nonempty M] [Tarski.Structure L M] :
-    M ⊧ᵢ* 𝗘𝗤ᵢ L ↔
-      M↓[L] ⊧* 𝗘𝗤 L := by
-  simp only [models_theory_iff]
+lemma Theoryᵢ.models_toClassical_equality_iff {M : Type*} [Nonempty M] [Tarski.Structure L M] :
+    M↓[L] ⊧* (𝗘𝗤ᵢ L).toClassical ↔ M↓[L] ⊧* 𝗘𝗤 L := by
+  rw [models_toClassical_iff, models_theory_iff]
   constructor
   · intro h σ hσ
     cases hσ with

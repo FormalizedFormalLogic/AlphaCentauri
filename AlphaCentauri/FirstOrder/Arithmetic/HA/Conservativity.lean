@@ -278,7 +278,7 @@ theorem provable_of_provable_dneg {k : ℕ} {ψ : ArithmeticSemisentence k}
   apply Theory.Proof.small_complete
   apply consequence_iff.mpr
   intro M _ _ hM
-  simpa [models_iff, Semiformulaᵢ.neg_def] using eval_of_provable h hM
+  simpa [models_iff, Semiformulaᵢ.neg_def] using models_toClassical_of_provable h hM
 
 instance : 𝗛𝗔.HierarchyClassicalDNERuleOn 𝚺 1 where
   dne h hσ := provable_of_provable_dneg (k := 0) hσ h

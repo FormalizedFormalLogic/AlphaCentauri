@@ -319,7 +319,7 @@ lemma provable_neg_numeral_lt {m n : ℕ} (hmn : ¬m < n) :
 
 private lemma provable_of_open_aux :
     (σ : Sentenceᵢ ℒₒᵣ) → σ.Open →
-      (Eval (M := ℕ) ![] Empty.elim σ → 𝓢 ⊢ σ) ∧ (¬Eval (M := ℕ) ![] Empty.elim σ → 𝓢 ⊢ ∼σ)
+      (ℕ↓[ℒₒᵣ] ⊧ σᶜ → 𝓢 ⊢ σ) ∧ (¬ℕ↓[ℒₒᵣ] ⊧ σᶜ → 𝓢 ⊢ ∼σ)
   | .falsum, _ => ⟨False.elim, fun _ ↦ C_id (φ := (⊥ : Sentenceᵢ ℒₒᵣ))⟩
   | .rel Language.ORing.Rel.eq v, _ => by
     let w : Fin 2 → ClosedSemiterm ℒₒᵣ 0 :=
@@ -378,24 +378,24 @@ private lemma provable_of_open_aux :
     have ihψ := provable_of_open_aux ψ hσ.2
     constructor
     · intro h
-      by_cases hφ : Eval (M := ℕ) ![] Empty.elim φ
-      · exact C_of_conseq (ihψ.1 (h hφ))
+      by_cases hφ : ℕ↓[ℒₒᵣ] ⊧ φᶜ
+      · exact C_of_conseq (ihψ.1 (Semiformula.eval_toClassical_imp.mp h hφ))
       · exact C_trans (ihφ.2 hφ) efq
     · intro h
-      obtain ⟨hφ, hψ⟩ := Classical.not_imp.mp h
+      obtain ⟨hφ, hψ⟩ := Classical.not_imp.mp <| Semiformula.eval_toClassical_imp.not.mp h
       have : 𝓢 ⊢ (φ 🡒 ψ) 🡒 ψ := C_id ⨀₁ C_of_conseq (ihφ.1 hφ)
       exact C_trans this (ihψ.2 hψ)
 
-/-- A closed open sentence true in `ℕ` is provable. -/
+/-- A closed open sentence whose classical reading is true in `ℕ` is provable. -/
 @[grind .]
 lemma provable_of_open_of_models {σ : Sentenceᵢ ℒₒᵣ} (hσ : σ.Open)
-    (h : Eval (M := ℕ) ![] Empty.elim σ) : 𝓢 ⊢ σ :=
+    (h : ℕ↓[ℒₒᵣ] ⊧ σᶜ) : 𝓢 ⊢ σ :=
   (provable_of_open_aux h𝓢 σ hσ).1 h
 
-/-- A closed open sentence false in `ℕ` is refutable. -/
+/-- A closed open sentence whose classical reading is false in `ℕ` is refutable. -/
 @[grind .]
 lemma provable_neg_of_open_of_not_models {σ : Sentenceᵢ ℒₒᵣ} (hσ : σ.Open)
-    (h : ¬Eval (M := ℕ) ![] Empty.elim σ) : 𝓢 ⊢ ∼σ :=
+    (h : ¬ℕ↓[ℒₒᵣ] ⊧ σᶜ) : 𝓢 ⊢ ∼σ :=
   (provable_of_open_aux h𝓢 σ hσ).2 h
 
 end FFL.FirstOrder.Arithmetic.InductionCalculus

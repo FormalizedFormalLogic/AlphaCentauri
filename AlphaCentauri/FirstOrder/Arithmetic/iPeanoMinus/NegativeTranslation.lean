@@ -24,14 +24,15 @@ namespace PeanoMinus
 variable {M : Type} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
 
 @[grind =]
-lemma models_iff_eval_intuitionistic :
-    M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ ↔ M ⊧ᵢ* 𝗶𝗣𝗔⁻ := by
+lemma models_iff_toClassical :
+    M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ ↔ M↓[ℒₒᵣ] ⊧* 𝗶𝗣𝗔⁻.toClassical := by
+  rw [Theoryᵢ.models_toClassical_iff]
   constructor
   · intro h π hπ
     cases hπ with
     | equal π hπ =>
-      exact Theoryᵢ.eval_equality_iff.mpr
-        (models_theory_iff.mpr fun σ hσ ↦ models_theory_iff.mp h σ (.equal σ hσ)) π hπ
+      exact Theoryᵢ.models_toClassical_iff.mp (Theoryᵢ.models_toClassical_equality_iff.mpr <|
+        models_theory_iff.mpr fun σ hσ ↦ models_theory_iff.mp h σ (.equal σ hσ)) π hπ
     | addZero =>
       simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
         Semiformula.Operator.LE.def_of_Eq_of_LT]
@@ -106,7 +107,8 @@ lemma models_iff_eval_intuitionistic :
     cases hσ with
     | equal σ hσ =>
       exact models_theory_iff.mp
-        (Theoryᵢ.eval_equality_iff.mp fun π hπ ↦ h π (.equal π hπ)) σ hσ
+        (Theoryᵢ.models_toClassical_equality_iff.mp <|
+          Theoryᵢ.models_toClassical_iff.mpr fun π hπ ↦ h π (.equal π hπ)) σ hσ
     | addZero =>
       simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
         Semiformula.Operator.LE.def_of_Eq_of_LT]
@@ -181,12 +183,12 @@ variable {σ : Sentence ℒₒᵣ}
 @[grind =]
 theorem provable_iff_doubleNegation : 𝗣𝗔⁻ ⊢ σ ↔ 𝗶𝗣𝗔⁻ ⊢ σᴺ :=
   provable_iff_doubleNegation_of_hasCoherentAntecedents
-    IntuitionisticPeanoMinus.hasCoherentAntecedents fun _ _ _ ↦ models_iff_eval_intuitionistic
+    IntuitionisticPeanoMinus.hasCoherentAntecedents fun _ _ _ ↦ models_iff_toClassical
 
 @[grind .]
 theorem unprovable_falsum_iff : 𝗣𝗔⁻ ⊬ ⊥ ↔ 𝗶𝗣𝗔⁻ ⊬ ⊥ :=
   unprovable_falsum_iff_of_hasCoherentAntecedents
-    IntuitionisticPeanoMinus.hasCoherentAntecedents fun _ _ _ ↦ models_iff_eval_intuitionistic
+    IntuitionisticPeanoMinus.hasCoherentAntecedents fun _ _ _ ↦ models_iff_toClassical
 
 end PeanoMinus
 

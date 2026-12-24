@@ -15,7 +15,7 @@ universe u
 @[simp, grind =]
 lemma Semiformula.eval_doubleNegation {L : Language} {M : Type*} [Tarski.Structure L M]
     {ξ : Type*} {n : ℕ} {b : Fin n → M} {f : ξ → M} (φ : Semiformula L ξ n) :
-    Semiformulaᵢ.Eval b f φᴺ ↔ Semiformula.Eval b f φ := by
+    Semiformula.Eval b f φᴺᶜ ↔ Semiformula.Eval b f φ := by
   induction φ using Semiformula.rec' <;> simp [*, Function.comp_def, or_iff_not_imp_left]
 
 @[simp, grind =]
@@ -104,18 +104,15 @@ proves the negative translations of exactly the theorems of `T`. -/
 theorem provable_iff_doubleNegation_of_models {L : Language.{u}} [L.DecidableEq] {T : Theory L}
     {U : Theoryᵢ L} {σ : Sentence L} (hU : ∀ π ∈ U, U ⊢ (πᶜ)ᴺ)
     (hT : ∀ (M : Type u) [Nonempty M] [Tarski.Structure L M],
-      M↓[L] ⊧* T ↔ M ⊧ᵢ* U) :
+      M↓[L] ⊧* T ↔ M↓[L] ⊧* U.toClassical) :
     T ⊢ σ ↔ U ⊢ σᴺ := by
   constructor
   · intro h
-    let T' : Theory L := Semiformulaᵢ.toClassical '' U
-    have h' : T' ⊢ σ := by
+    have h' : U.toClassical ⊢ σ := by
       apply Theory.Proof.small_complete
       apply consequence_iff.mpr
-      intro M _ _ hT'
-      have : M↓[L] ⊧* T := (hT M).mpr fun π hπ ↦ by
-        simpa [models_iff, Matrix.empty_eq] using models_theory_iff.mp hT' _ ⟨π, hπ, rfl⟩
-      simpa [models_iff] using Theory.Proof.sound_proposition h this
+      intro M _ _ hU'
+      simpa [models_iff] using Theory.Proof.sound_proposition h ((hT M).mpr hU')
     apply Theoryᵢ.Proof.cut _ (Theory.provable_doubleNegation h')
     rintro _ ⟨_, ⟨π, hπ, rfl⟩, rfl⟩
     exact hU π hπ
@@ -123,17 +120,17 @@ theorem provable_iff_doubleNegation_of_models {L : Language.{u}} [L.DecidableEq]
     apply Theory.Proof.small_complete
     apply consequence_iff.mpr
     intro M _ _ hM
-    have hU' := (hT M).mp hM
+    have hU' := Theoryᵢ.models_toClassical_iff.mp <| (hT M).mp hM
     have := LJ.Derivation.sound_tarski b.derivation (fun _ ↦ Classical.arbitrary M)
       fun φ hφ ↦ by
         obtain ⟨π, hπ, rfl⟩ := Multiset.mem_map.mp hφ
-        simpa [Matrix.empty_eq] using hU' π (b.axioms_mem π hπ)
+        simpa [models_iff, Matrix.empty_eq] using hU' π (b.axioms_mem π hπ)
     simpa [Matrix.empty_eq, models_iff] using this
 
 theorem unprovable_falsum_iff_of_models {L : Language.{u}} [L.DecidableEq] {T : Theory L}
     {U : Theoryᵢ L} (hU : ∀ π ∈ U, U ⊢ (πᶜ)ᴺ)
     (hT : ∀ (M : Type u) [Nonempty M] [Tarski.Structure L M],
-      M↓[L] ⊧* T ↔ M ⊧ᵢ* U) :
+      M↓[L] ⊧* T ↔ M↓[L] ⊧* U.toClassical) :
     T ⊬ ⊥ ↔ U ⊬ ⊥ := by
   simpa using (provable_iff_doubleNegation_of_models (σ := ⊥) hU hT).not
 
@@ -143,7 +140,7 @@ the theorems of `T`. -/
 theorem provable_iff_doubleNegation_of_hasCoherentAntecedents {L : Language.{u}} [L.DecidableEq]
     {T : Theory L} {U : Theoryᵢ L} {σ : Sentence L} (hU : ∀ π ∈ U, π.HasCoherentAntecedents)
     (hT : ∀ (M : Type u) [Nonempty M] [Tarski.Structure L M],
-      M↓[L] ⊧* T ↔ M ⊧ᵢ* U) :
+      M↓[L] ⊧* T ↔ M↓[L] ⊧* U.toClassical) :
     T ⊢ σ ↔ U ⊢ σᴺ :=
   provable_iff_doubleNegation_of_models
     (fun π hπ ↦ Theoryᵢ.provable_doubleNegation_toClassical hπ (hU π hπ)) hT
@@ -151,7 +148,7 @@ theorem provable_iff_doubleNegation_of_hasCoherentAntecedents {L : Language.{u}}
 theorem unprovable_falsum_iff_of_hasCoherentAntecedents {L : Language.{u}} [L.DecidableEq]
     {T : Theory L} {U : Theoryᵢ L} (hU : ∀ π ∈ U, π.HasCoherentAntecedents)
     (hT : ∀ (M : Type u) [Nonempty M] [Tarski.Structure L M],
-      M↓[L] ⊧* T ↔ M ⊧ᵢ* U) :
+      M↓[L] ⊧* T ↔ M↓[L] ⊧* U.toClassical) :
     T ⊬ ⊥ ↔ U ⊬ ⊥ := by
   simpa using (provable_iff_doubleNegation_of_hasCoherentAntecedents (σ := ⊥) hU hT).not
 

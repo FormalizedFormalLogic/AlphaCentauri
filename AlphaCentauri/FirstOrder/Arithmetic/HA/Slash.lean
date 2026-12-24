@@ -44,11 +44,11 @@ lemma val_numeralRew (t : Semiterm ℒₒᵣ ξ n) :
     Tarski.Structure.numeral_eq_numeral]
 
 @[simp, grind =]
-lemma eval_numeralRew (φ : Semiformulaᵢ ℒₒᵣ ξ n) :
-    Eval (M := ℕ) ![] Empty.elim (numeralRew b f ▹ φ) ↔ Eval b f φ := by
-  rw [eval_rew]
+lemma models_toClassical_numeralRew (φ : Semiformulaᵢ ℒₒᵣ ξ n) :
+    ℕ↓[ℒₒᵣ] ⊧ (numeralRew b f ▹ φ)ᶜ ↔ φᶜ.Eval b f := by
+  rw [models_iff, toClassical_rew, Semiformula.eval_rew]
   apply iff_of_eq
-  congr 1 <;> funext i <;> exact val_numeralRew _
+  congr 2 <;> funext i <;> exact val_numeralRew _
 
 lemma numeralRew_nil (f : ℕ → ℕ) :
     numeralRew ![] f = Rew.bind ![] fun x ↦ (↑(f x) : ClosedSemiterm ℒₒᵣ 0) := by
@@ -148,37 +148,39 @@ section
 
 variable {D : Semiformulaᵢ ℒₒᵣ ℕ 1 → Prop}
 
-/-- The theorems of `𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D]` are true in `ℕ`. -/
+/-- The classical readings of the theorems of `𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D]` are true in `ℕ`. -/
 @[grind →]
-lemma eval_nat_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ⊢ σ) :
-    Eval (M := ℕ) ![] Empty.elim σ := by
+lemma models_nat_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ⊢ σ) :
+    ℕ↓[ℒₒᵣ] ⊧ σᶜ := by
   obtain ⟨d⟩ := h
-  have := d.sound (M := ℕ) (PeanoMinus.models_iff_eval_intuitionistic.mp inferInstance)
+  have := d.sound (M := ℕ) (PeanoMinus.models_iff_toClassical.mp inferInstance)
     (fun φ _ ↦ models_succInd φᶜ) (fun _ ↦ 0) (by simp)
-  simpa using this
+  simpa [models_iff] using this
 
-/-- An instance of an open formula is provable if and only if the formula is true in `ℕ`. -/
+/-- An instance of an open formula is provable if and only if the classical reading of the
+formula is true in `ℕ`. -/
 @[grind =]
 lemma provable_numeralRew_iff_eval_of_open {φ : Semiformulaᵢ ℒₒᵣ ξ n} (hφ : φ.Open) :
-    𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ⊢ numeralRew b f ▹ φ ↔ Eval (M := ℕ) b f φ := by
+    𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ⊢ numeralRew b f ▹ φ ↔ φᶜ.Eval (M := ℕ) b f := by
   constructor
   · intro h
-    exact (eval_numeralRew φ).mp (eval_nat_of_provable h)
+    exact (models_toClassical_numeralRew φ).mp (models_nat_of_provable h)
   · intro h
     exact provable_of_open_of_models (fun _ h ↦ h) (by simpa using hφ)
-      ((eval_numeralRew φ).mpr h)
+      ((models_toClassical_numeralRew φ).mpr h)
 
-/-- The slash of an open formula is its truth in `ℕ`. -/
+/-- The slash of an open formula is the truth of its classical reading in `ℕ`. -/
 @[grind =]
 lemma slash_iff_eval_of_open {φ : Semiformulaᵢ ℒₒᵣ ξ n} (hφ : φ.Open) :
-    𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ∣[b|f] φ ↔ Eval (M := ℕ) b f φ := by
+    𝐋𝐉𝐈[𝗶𝗣𝗔⁻, D] ∣[b|f] φ ↔ φᶜ.Eval (M := ℕ) b f := by
   induction φ using Semiformulaᵢ.rec' with
   | hRel r v => exact provable_numeralRew_iff_eval_of_open hφ
   | hFalsum => simp
   | hAnd φ ψ ihφ ihψ => simp [ihφ hφ.1, ihψ hφ.2]
   | hOr φ ψ ihφ ihψ => simp [ihφ hφ.1, ihψ hφ.2]
   | hImp φ ψ ihφ ihψ =>
-    rw [slash_imply, ihφ hφ.1, ihψ hφ.2, provable_numeralRew_iff_eval_of_open hφ, eval_imp,
+    rw [slash_imply, ihφ hφ.1, ihψ hφ.2, provable_numeralRew_iff_eval_of_open hφ,
+      Semiformula.eval_toClassical_imp,
       and_self]
   | hAll => simp at hφ
   | hExs => simp at hφ
@@ -483,7 +485,7 @@ namespace HeytingArithmetic
 
 instance (F : ArithmeticSentence → Prop) : 𝗛𝗔.ClassicalSoundOn F where
   sound h _ := by
-    simpa [models_iff] using InductionCalculus.eval_nat_of_provable (provable_iff.mp h)
+    simpa [models_iff] using InductionCalculus.models_nat_of_provable (provable_iff.mp h)
 
 /-- The disjunction property of `𝗛𝗔`.
 - [TvD88] -/

@@ -24,14 +24,15 @@ namespace RobinsonQ
 variable {M : Type} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
 
 @[grind =]
-lemma models_iff_eval_intuitionistic :
-    M↓[ℒₒᵣ] ⊧* 𝗤 ↔ M ⊧ᵢ* 𝗶𝗤 := by
+lemma models_iff_toClassical :
+    M↓[ℒₒᵣ] ⊧* 𝗤 ↔ M↓[ℒₒᵣ] ⊧* 𝗶𝗤.toClassical := by
+  rw [Theoryᵢ.models_toClassical_iff]
   constructor
   · intro h π hπ
     cases hπ with
     | equal π hπ =>
-      exact Theoryᵢ.eval_equality_iff.mpr
-        (models_theory_iff.mpr fun σ hσ ↦ models_theory_iff.mp h σ (.equal σ hσ)) π hπ
+      exact Theoryᵢ.models_toClassical_iff.mp (Theoryᵢ.models_toClassical_equality_iff.mpr <|
+        models_theory_iff.mpr fun σ hσ ↦ models_theory_iff.mp h σ (.equal σ hσ)) π hπ
     | succNeZero => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.succNeZero
     | succInj => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.succInj
     | zeroOrSucc => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.zeroOrSucc
@@ -46,7 +47,8 @@ lemma models_iff_eval_intuitionistic :
     cases hσ with
     | equal σ hσ =>
       exact models_theory_iff.mp
-        (Theoryᵢ.eval_equality_iff.mp fun π hπ ↦ h π (.equal π hπ)) σ hσ
+        (Theoryᵢ.models_toClassical_equality_iff.mp <|
+          Theoryᵢ.models_toClassical_iff.mpr fun π hπ ↦ h π (.equal π hπ)) σ hσ
     | succNeZero => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.succNeZero
     | succInj => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.succInj
     | zeroOrSucc => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.zeroOrSucc
@@ -61,12 +63,12 @@ variable {σ : Sentence ℒₒᵣ}
 @[grind =]
 theorem provable_iff_doubleNegation : 𝗤 ⊢ σ ↔ 𝗶𝗤 ⊢ σᴺ :=
   provable_iff_doubleNegation_of_hasCoherentAntecedents
-    IntuitionisticRobinsonQ.hasCoherentAntecedents fun _ _ _ ↦ models_iff_eval_intuitionistic
+    IntuitionisticRobinsonQ.hasCoherentAntecedents fun _ _ _ ↦ models_iff_toClassical
 
 @[grind .]
 theorem unprovable_falsum_iff : 𝗤 ⊬ ⊥ ↔ 𝗶𝗤 ⊬ ⊥ :=
   unprovable_falsum_iff_of_hasCoherentAntecedents
-    IntuitionisticRobinsonQ.hasCoherentAntecedents fun _ _ _ ↦ models_iff_eval_intuitionistic
+    IntuitionisticRobinsonQ.hasCoherentAntecedents fun _ _ _ ↦ models_iff_toClassical
 
 end RobinsonQ
 

@@ -1,8 +1,9 @@
 # Bibliography for AlphaCentauri, in Hayagriva YAML format.
 # https://github.com/typst/hayagriva/blob/main/docs/file-format.md
 #
-# The keys are the citation keys used in docstrings, e.g. `- [TvD88, Theorem 3.4]`;
-# see docs/conventions.md. Entries are sorted by key. The first entry replaces the `{}` below.
+# The keys are the citation keys used in docstrings, e.g. `- [TvD88]`; see
+# https://github.com/FormalizedFormalLogic/automation.
+# Entries are sorted by key. The first entry replaces the `{}` below.
 
 AM18:
   type: article

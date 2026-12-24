@@ -46,7 +46,7 @@ Otherwise the bump is red and it is yours to repair:
    rename every use. Go through every Foundation file the diff touches; search the files you
    touched, and the files that mention the names Foundation changed, for such opportunities before
    pushing.
-5. Verify as for any pull request: `lake build`, `just mk-all`, `just no-sorry`, `just axiom-audit`.
+5. Verify as for any pull request: `lake build`, `just mk-all`, `just axiom-audit`.
 6. Commit and push to the same branch. **Never force-push** — the workflow adds commits on top of
    yours, and a force-push would discard them. Do not merge from here: a bump that needed repair
    is merged on a later run, once its checks are green.

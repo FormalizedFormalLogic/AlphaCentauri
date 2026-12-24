@@ -9,7 +9,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Interna
 
 The tower of iterated uniform `𝚷ᴬ_[n]` reflection, `T.iterUniformReflection n 0 = T` and
 `T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U`
-for `U = T.iterUniformReflection n m`, is `𝚫ᴬ₁` at every stage; for `n = 1` it is the tower of
+for `U = T.iterUniformReflection n m`, is `𝚺ᴬ₁` at every stage; for `n = 1` it is the tower of
 iterated consistency.
 
 - [Bek99, §5]
@@ -21,14 +21,15 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 section
 
 /-- The pair of the `m`-th stage of iterated uniform `𝚷ᴬ_[n]` reflection over `T` and its
-`𝚫ᴬ₁` presentation. -/
-noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflectionSigma
-    (T : ArithmeticTheory) [T.Δ₁] (n : ℕ) : ℕ → Σ' U : ArithmeticTheory, U.Δ₁
+`𝚺ᴬ₁` presentation. -/
+noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflectionSigma (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] (n : ℕ) :
+    ℕ → Σ' U : ArithmeticTheory, U.Presentation 𝚺 1
   | 0 => ⟨T, ‹_›⟩
   | m + 1 =>
     match T.iterUniformReflectionSigma n m with
@@ -39,13 +40,13 @@ noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflectionSigma
 `T.iterUniformReflection n (m + 1) = U ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 n] U`
 for `U = T.iterUniformReflection n m`.
 - [Bek99, §5] -/
-noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflection (T : ArithmeticTheory) [T.Δ₁]
-    (n m : ℕ) : ArithmeticTheory :=
+noncomputable def _root_.FFL.FirstOrder.Theory.iterUniformReflection (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] (n m : ℕ) : ArithmeticTheory :=
   (T.iterUniformReflectionSigma n m).1
 
 variable (T) (n : ℕ)
 
-noncomputable instance (m : ℕ) : (T.iterUniformReflection n m).Δ₁ :=
+noncomputable instance (m : ℕ) : (T.iterUniformReflection n m).Presentation 𝚺 1 :=
   (T.iterUniformReflectionSigma n m).2
 
 @[simp] lemma iterUniformReflection_zero : T.iterUniformReflection n 0 = T := rfl
@@ -86,20 +87,21 @@ lemma provable_iterUniformReflection_one_iff_provable_iterCon (m : ℕ) {V : Typ
       have h : T.iterCon (m + 1) ⊢ (T.iterCon m).consistent.val :=
         by_axm <| Set.mem_union_right _ rfl
       exact K_right ((weakerThan_iterCon (m + 1)).pbl (‹𝗜𝚺₁ ⪯ T›.pbl hcon)) ⨀ h
-    have hUU : Theory.Δ₁Class (V := V) U ⊆ Theory.Δ₁Class (T.iterUniformReflection 1 (m + 1)) :=
-      fun q hq ↦ (Theory.Δ₁Class.mem_union (T := U)
+    have hUU :
+        Theory.axiomClass (V := V) U ⊆ Theory.axiomClass (T.iterUniformReflection 1 (m + 1)) :=
+      fun q hq ↦ (Theory.mem_axiomClass_union (T := U)
         (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mpr <| .inl hq
-    have hTT : Theory.Δ₁Class (V := V) (T.iterCon m) ⊆ Theory.Δ₁Class (T.iterCon (m + 1)) :=
+    have hTT : Theory.axiomClass (V := V) (T.iterCon m) ⊆ Theory.axiomClass (T.iterCon (m + 1)) :=
       fun q hq ↦
-        (Theory.Δ₁Class.mem_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mpr <| .inl hq
+        (Theory.mem_axiomClass_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mpr <| .inl hq
     constructor
     · intro hx
       apply Derivable.of_forall_provable _ hx
       intro p hp hpf
-      rcases (Theory.Δ₁Class.mem_union (T := U) (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mp hp
-        with hp | hp
+      rcases (Theory.mem_axiomClass_union
+        (T := U) (U := 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)).mp hp with hp | hp
       · exact Derivable.of_ss hTT <|
-          (ih p).mp <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
+          (ih p).mp <| Derivable.by_axm (by simp [hpf.isSemiformula]) p (by simp) hpf hp
       · have h := (Derivation.provable_union_singleton_iff _).mp
           (provable_union_con_of_mem_uniformReflectionOn_Pi1 hp)
         exact provable_of_provable_imp_of_provable
@@ -108,11 +110,11 @@ lemma provable_iterUniformReflection_one_iff_provable_iterCon (m : ℕ) {V : Typ
     · intro hx
       apply Derivable.of_forall_provable _ hx
       intro p hp hpf
-      rcases (Theory.Δ₁Class.mem_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mp hp
+      rcases (Theory.mem_axiomClass_union (T := T.iterCon m) (U := (T.iterCon m).Con)).mp hp
         with hp | hp
       · exact Derivable.of_ss hUU <|
-          (ih p).mpr <| Derivable.by_axm (by simp [hpf]) p (by simp) hp
-      · rw [(Derivation.mem_deltaClass_singleton_iff _ p).mp hp]
+          (ih p).mpr <| Derivable.by_axm (by simp [hpf.isSemiformula]) p (by simp) hpf hp
+      · rw [(mem_axiomClass_singleton_iff _ p).mp hp]
         exact internalize_provability hUT
 
 /-- Iterated uniform `𝚷ᴬ₁` reflection is iterated consistency. -/

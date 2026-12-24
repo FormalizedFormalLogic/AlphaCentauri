@@ -16,7 +16,7 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FirstOrder FFL.Entailment Bootstrapping.Arithmetic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : ArithmeticTheory} [T.Δ₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 section Psat
 

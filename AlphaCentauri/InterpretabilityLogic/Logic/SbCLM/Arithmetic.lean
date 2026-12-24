@@ -33,7 +33,7 @@ namespace FFL.FirstOrder.ArithmeticTheory
 
 open InterpretabilityLogic
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗕𝚺₂ ⪯ T] {n : ℕ}
+variable {α : Type*} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗕𝚺₂ ⪯ T] {n : ℕ}
 
 /-- - [Ign91, Theorem A.2] -/
 instance :

@@ -12,7 +12,7 @@ namespace FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open _root_.FFL.Entailment
 
-variable (U : ArithmeticTheory) [U.Δ₁] {k : ℕ}
+variable (U : ArithmeticTheory) [U.Presentation 𝚺 1] {k : ℕ}
 
 private instance : 𝗕𝚺₁ ⪯ 𝗘𝗔 ∪ 𝗕𝚺₁ := WeakerThan.ofSubset Set.subset_union_right
 
@@ -93,8 +93,10 @@ lemma exists_provabilityMatrix_of_provable {σ : ArithmeticSentence} (h : U ⊢ 
     ∃ v : ℕ, ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀],
       (provabilityMatrix U).val.Evalb ![(v : M), ((⌜σ⌝ : ℕ) : M)] := by
   have : ℕ↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁ := Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, inferInstance⟩
-  have hℕ : (Bootstrapping.provable U).val.Evalb ![(⌜σ⌝ : ℕ)] := by
-    simpa using Bootstrapping.internalize_provability (V := ℕ) h
+  have hℕ : (Bootstrapping.provable U).val.Evalb ![(⌜σ⌝ : ℕ)] :=
+    (EA.Bootstrapping.Provable.defined.df _).mpr
+      (by simpa only [natCast_nat, Matrix.cons_val_fin_one] using
+        EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) h)
   obtain ⟨v, hv⟩ := (provable_iff_exists_provabilityMatrix _).mp hℕ
   use v
   intro M _ _
@@ -193,8 +195,6 @@ private lemma natCast_quote_all_imp_imp (J : ArithmeticSemisentence 1)
 end quote
 
 section
-
-variable [∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔], EA.LocallyDelta0Axioms U V]
 
 private lemma ea_provable_iff {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] (x : V) :
     EA.Bootstrapping.Provable U x ↔ (Bootstrapping.provable U).val.Evalb ![x] := by

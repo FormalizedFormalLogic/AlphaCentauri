@@ -61,7 +61,7 @@ lemma substNumerals_natCast_quote_rew_subst (w : Fin m → V) (φ : ArithmeticSe
 
 end rew
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 namespace UniformlyProvable
 
@@ -94,7 +94,7 @@ open UniformlyProvable
 
 variable [𝗣𝗔⁻ ⪯ T]
 
-omit [T.Δ₁] [LocallyDelta0Axioms T V] in
+omit [T.Presentation 𝚺 1] in
 lemma provable_of_models_PeanoMinus {σ : ArithmeticSentence}
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻], M↓[ℒₒᵣ] ⊧ σ) : T ⊢ σ :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗣𝗔⁻) inferInstance inferInstance

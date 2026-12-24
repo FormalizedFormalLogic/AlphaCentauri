@@ -37,7 +37,7 @@ section
 
 open FirstOrder Arithmetic
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+variable {α : Type*} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
   {f : ProvabilityLogic.Realization α ℒₒᵣ} {A : Formula α}
 
 /-- - [HM90, Definition 3.1] -/

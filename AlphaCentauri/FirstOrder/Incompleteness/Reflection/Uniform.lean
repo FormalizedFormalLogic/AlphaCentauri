@@ -19,8 +19,8 @@ open FFL.Entailment ProvabilityAbstraction Bootstrapping.Arithmetic
 
 /-- The full local reflection schema `𝗥𝗳𝗻 T`: local reflection for every sentence.
 - [Bek05, §2.1] -/
-noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullLocalReflection
-    (T : ArithmeticTheory) [T.Δ₁] : Set ArithmeticSentence :=
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullLocalReflection (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] : Set ArithmeticSentence :=
   𝗥𝗳𝗻[fun _ ↦ True] T
 
 @[inherit_doc]
@@ -28,14 +28,14 @@ notation "𝗥𝗳𝗻 " T:max => Theory.fullLocalReflection T
 
 /-- The full uniform reflection schema `𝗥𝗙𝗡 T`: uniform reflection for every formula.
 - [Bek05, §2.1] -/
-noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullUniformReflection
-    (T : ArithmeticTheory) [T.Δ₁] : Set ArithmeticSentence :=
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullUniformReflection (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] : Set ArithmeticSentence :=
   𝗥𝗙𝗡[fun _ ↦ True] T
 
 @[inherit_doc]
 notation "𝗥𝗙𝗡 " T:max => Theory.fullUniformReflection T
 
-variable {T S : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {Γ Γ' : Polarity} {s s' : ℕ}
+variable {T S : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {Γ Γ' : Polarity} {s s' : ℕ}
 
 omit [𝗜𝚺₁ ⪯ T] in
 instance [ℕ↓[ℒₒᵣ] ⊧* T] (C : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop) :

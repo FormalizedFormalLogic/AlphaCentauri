@@ -17,7 +17,7 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open FFL.Entailment Arithmetic
 
-variable {U : ArithmeticTheory} [U.Δ₁] [𝗜𝚺₁ ⪯ U]
+variable {U : ArithmeticTheory} [U.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ U]
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 section model
@@ -441,9 +441,14 @@ end internal
 /-- In a model of `𝗜𝚺₁`, every internal axiom of uniform `𝚷ᴬ₁` reflection for `U` is internally
 provable from `U` together with the consistency statement of `U`. -/
 theorem provable_union_con_of_mem_uniformReflectionOn_Pi1 {p : V}
-    (hp : p ∈ Theory.Δ₁Class (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)) : Provable (U ∪ U.Con) p := by
-  obtain ⟨k, -, b, -, q, -, hq, hS, rfl⟩ :=
-    (UniformReflectionR.defined U (hcond := IsPrenexHierarchy.defined 𝚷 1)).df ![p] |>.mp hp
+    (hp : p ∈ Theory.axiomClass (𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] U)) :
+    Provable (U ∪ U.Con) p := by
+  have hR : UniformReflectionR U (IsPrenexHierarchy 𝚷 1) p :=
+    (UniformReflectionR.defined U (hcond := IsPrenexHierarchy.defined_sigma 𝚷 1)).df ![p] |>.mp <|
+      (models_iff_of_provable_iff
+        ((chUniformReflection U (isPrenexHierarchy 𝚷 1).sigma).sigma_prop.provable_prenex 𝗜𝚺₁)
+        V ![p]).mpr hp
+  obtain ⟨k, -, b, -, q, -, hq, hS, rfl⟩ := hR
   obtain ⟨θ, rfl, hθ⟩ := isPrenexHierarchy_iff_exists_qqToPrenex.mp hS
   change (ℒₒᵣ).IsSemisentence k (^∀ θ) at hq
   change Provable _ (uniformReflectionCode U k (^∀ θ))

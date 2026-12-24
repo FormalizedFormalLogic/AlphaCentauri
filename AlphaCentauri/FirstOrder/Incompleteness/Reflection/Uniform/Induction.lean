@@ -29,7 +29,7 @@ open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
 section
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 local instance : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans inferInstance
 
@@ -162,7 +162,7 @@ def inductionHypothesis (φ : ArithmeticSemisentence 1) : ArithmeticSentence :=
 /-- `∀ x, φ(x)` follows over `T₀` from `φ`'s induction hypothesis together with uniform reflection
 for `T₀` and that induction hypothesis, provided `Γ` places `φ` in the reflection schema.
 - [Bek99, Proposition 2.1] -/
-theorem provable_all_of_uniformReflection {T₀ : ArithmeticTheory} [T₀.Δ₁] [𝗜𝚺₁ ⪯ T₀]
+theorem provable_all_of_uniformReflection {T₀ : ArithmeticTheory} [T₀.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T₀]
     {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop} (φ : ArithmeticSemisentence 1) (hφ : Γ φ) :
     (T₀ ∪ {inductionHypothesis φ}) ∪ 𝗥𝗙𝗡[Γ] (T₀ ∪ {inductionHypothesis φ}) ⊢ ∀¹ φ := by
   set U : ArithmeticTheory := T₀ ∪ {inductionHypothesis φ}
@@ -194,8 +194,8 @@ theorem provable_all_of_uniformReflection {T₀ : ArithmeticTheory} [T₀.Δ₁]
 without proof: every `𝚷ᴬ_[n + 2]` sentence `P` has a `𝚷ᴬ_[n + 1]` induction instance over `T₀`
 proving `P 🡒 σ`, for every uniform `𝚷ᴬ_[n + 1]` reflection instance `σ` for `T₀ ∪ {P}`.
 - [Bek99, Proposition 2.1, Lemma 5.1] -/
-axiom uniformReflection_of_parameterFreeInduction {n : ℕ} {T₀ : ArithmeticTheory} [T₀.Δ₁]
-    (hT₀ : 𝗜𝚺₁ ⪯ T₀) (P : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 0) :
+axiom uniformReflection_of_parameterFreeInduction {n : ℕ} {T₀ : ArithmeticTheory}
+    [T₀.Presentation 𝚺 1] (hT₀ : 𝗜𝚺₁ ⪯ T₀) (P : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 0) :
     ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 1) Empty 1,
       ∀ σ ∈ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1)] (T₀ ∪ {P.val}),
         T₀ ∪ {parameterFreeSuccInd ℒₒᵣ φ.val} ⊢ P.val 🡒 σ

@@ -19,7 +19,8 @@ open FFL.Entailment Bootstrapping
 /-- The representation of `paTruePi1`: `x` is an axiom of `𝗣𝗔` or a true `𝚷₁`-sentence.
 - [Nie05, §2.1] -/
 noncomputable def paTruePi1Representation : ArithmeticSemisentence 1 :=
-  “x. !(𝗣𝗔 : ArithmeticTheory).Δ₁ch.val x ∨ !(isSentence ℒₒᵣ).sigma x ∧ !(partialTrue 𝚷 0).val x”
+  “x. !(Theory.Presentation.prenex (𝗣𝗔 : ArithmeticTheory)).val x ∨
+    !(isSentence ℒₒᵣ).sigma x ∧ !(partialTrue 𝚷 0).val x”
 
 /-- `𝗣𝗔` together with the true `𝚷₁`-sentences.
 - [Nie05, §2.1] -/
@@ -33,7 +34,8 @@ noncomputable def paConTruePi1 : ArithmeticTheory := 𝗣𝗔 ∪ {fefermanCon p
 `fefermanCon paTruePi1Representation`.
 - [Nie05, §2.1] -/
 noncomputable def paConTruePi1Representation : ArithmeticSemisentence 1 :=
-  “x. !(𝗣𝗔 : ArithmeticTheory).Δ₁ch.val x ∨ x = !!⌜fefermanCon paTruePi1Representation⌝”
+  “x. !(Theory.Presentation.prenex (𝗣𝗔 : ArithmeticTheory)).val x ∨
+    x = !!⌜fefermanCon paTruePi1Representation⌝”
 
 /-- Niebergall arithmetic: the intersection of the theories `paTruePi1` and `paConTruePi1`.
 - [Nie05, §2.2, Example 1] -/
@@ -51,6 +53,11 @@ noncomputable def niebergallRepresentation : ArithmeticSemisentence 1 :=
 
 variable {σ : ArithmeticSentence}
 
+private lemma models_prenex_peano_iff :
+    ℕ ⊧/![⌜σ⌝] (Theory.Presentation.prenex (𝗣𝗔 : ArithmeticTheory)).val ↔ σ ∈ 𝗣𝗔 := by
+  change (⌜σ⌝ : ℕ) ∈ (𝗣𝗔 : ArithmeticTheory).axiomClass ↔ _
+  exact Theory.quote_mem_axiomClass_iff
+
 @[simp]
 lemma models_paTruePi1Representation_iff :
     ℕ ⊧/![⌜σ⌝] paTruePi1Representation ↔ σ ∈ paTruePi1 := by
@@ -65,12 +72,14 @@ lemma models_paTruePi1Representation_iff :
       exact ⟨φ.val_prenexHierarchy, (partialTrue_quote_iff φ).mp h⟩
     · rintro ⟨⟨φ, rfl⟩, h⟩
       exact (partialTrue_quote_iff φ).mpr h
-  simp [paTruePi1Representation, paTruePi1, (PartialTrue.pi_defined 0).df, h]
+  simp [paTruePi1Representation, paTruePi1, (PartialTrue.pi_defined 0).df, h,
+    models_prenex_peano_iff, -Bounding.Prenex.val_sigmaInv]
 
 @[simp]
 lemma models_paConTruePi1Representation_iff :
     ℕ ⊧/![⌜σ⌝] paConTruePi1Representation ↔ σ ∈ paConTruePi1 := by
-  simp [paConTruePi1Representation, paConTruePi1, or_comm]
+  simp [paConTruePi1Representation, paConTruePi1, or_comm, models_prenex_peano_iff,
+    -Bounding.Prenex.val_sigmaInv]
 
 @[simp]
 lemma models_niebergallRepresentation_iff : ℕ ⊧/![⌜σ⌝] niebergallRepresentation ↔ σ ∈ 𝗡𝗶𝗲 := by
@@ -106,8 +115,9 @@ lemma paTruePi1_provable_of_hierarchy (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 
 lemma paTruePi1_proves_con : paTruePi1 ⊢ fefermanCon paConTruePi1Representation := by
   apply paTruePi1_provable_of_hierarchy
   · apply hierarchy_fefermanCon (m := 0)
-    have : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (𝗣𝗔 : ArithmeticTheory).Δ₁ch.val := 𝗣𝗔.Δ₁ch.sigma.sigma_prop
-    simp [paConTruePi1Representation, this]
+    have : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (Theory.Presentation.prenex (𝗣𝗔 : ArithmeticTheory)).val :=
+      Bounding.Prenex.val_hierarchy
+    simp [paConTruePi1Representation, this, -Bounding.Prenex.val_sigmaInv]
   · have : Entailment.Consistent paConTruePi1 := consistent_of_model _ ℕ
     simp [FefermanProvable.standard_iff]
 

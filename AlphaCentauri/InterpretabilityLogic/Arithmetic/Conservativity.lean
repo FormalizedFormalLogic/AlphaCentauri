@@ -29,7 +29,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 namespace Bootstrapping
 
@@ -171,7 +171,7 @@ namespace FFL.FirstOrder.ArithmeticTheory
 
 open Arithmetic
 
-variable (T : ArithmeticTheory) [T.Δ₁] (Γ : Polarity) (n : ℕ)
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : Polarity) (n : ℕ)
 
 /-- `φ ▷ ψ` read as: for every prenex `Γ n` sentence `π`, `T ⊢ ψ 🡒 π` implies
 `T ⊢ φ 🡒 π`.

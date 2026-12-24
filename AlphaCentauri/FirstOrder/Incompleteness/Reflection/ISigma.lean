@@ -147,8 +147,7 @@ theorem ISigma1.provable_con_RobinsonQ : 𝗜𝚺₁ ⊢ 𝗤.consistent.val := 
   apply Bootstrapping.Derivable.toProvable
   apply h.toDerivable.of_forall_provable
   intro p hp _
-  replace hp : V ⊧/![p] (Theory.Δ₁.ofList RobinsonQ.finite.toFinset.toList).ch.val := hp
-  obtain ⟨σ, hσ, rfl⟩ := (Bootstrapping.satisfies_ofList_ch _ p).mp hp
+  obtain ⟨σ, hσ, rfl⟩ := (Bootstrapping.mem_axiomClass_ofFinite_iff RobinsonQ.finite p).mp hp
   exact Bootstrapping.internalize_provability <|
     ((inferInstance : 𝗤 ⪯ 𝗣𝗔⁻).trans inferInstance : 𝗤 ⪯ 𝗜𝚺₀).pbl (by_axm (by simpa using hσ))
 

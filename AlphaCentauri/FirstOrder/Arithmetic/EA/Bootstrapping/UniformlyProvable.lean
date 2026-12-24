@@ -40,7 +40,7 @@ lemma modusPonensSize_locallyDelta0 {A B : (Fin k → V) → V} (hA : LocallyDel
   exact hmax.comp₂ ((imp_locallyDelta0 (L := ℒₒᵣ)).comp₂ hA hB) <| hmax.comp₂ hA <|
     hmax.comp₂ hB <| hmax.comp₂ (qqAnd_locallyDelta0.comp₂ hA hnb) hnb
 
-variable {T : ArithmeticTheory} [T.Δ₁] [LocallyDelta0Axioms T V]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 lemma proof_locallyDelta0 : LocallyDelta0Rel (Proof (V := V) T) :=
   ((LocallyDelta0.eq (fstIdx_locallyDelta0.comp₁ (LocallyDelta0Function.var 0))

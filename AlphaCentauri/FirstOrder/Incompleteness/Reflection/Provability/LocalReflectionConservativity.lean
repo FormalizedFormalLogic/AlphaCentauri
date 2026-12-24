@@ -18,7 +18,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment ProvabilityAbstraction
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {π : ArithmeticSentence}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {π : ArithmeticSentence}
 
 lemma provable_standardProvability_imp_or_iterate (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π)
     {ρ : ArithmeticSentence} {i : ℕ} (h : T ⊢ ρ 🡒 π ⋎ T.standardProvability^[i] ⊥) :

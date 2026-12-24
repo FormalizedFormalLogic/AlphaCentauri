@@ -16,7 +16,7 @@ open Kripke Kripke.Model.World
 
 universe u
 
-variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.ElementaryPresented] [𝗘𝗔 ⪯ T]
+variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗘𝗔 ⪯ T]
 
 /-- - [AB05, Theorem 33] -/
 theorem Logic.GL.arithmetical_completeness_of_height_eq_top_of_elementaryArithmetic

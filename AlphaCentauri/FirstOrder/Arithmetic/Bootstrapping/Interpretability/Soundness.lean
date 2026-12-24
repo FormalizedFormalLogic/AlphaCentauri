@@ -30,7 +30,7 @@ section relativizedImp
 
 open _root_.FFL.Entailment
 
-variable {T : Theory L} [T.Δ₁]
+variable {T : Theory L} [T.Presentation 𝚺 1]
 
 /-- `∀ w⃗ (⋀ᵢ (d(wᵢ) ∧ Aᵢ(wᵢ)) → C(w⃗))`, the shape of a translated atomic formula. -/
 noncomputable def relativizedImp {k : ℕ} (d : Semiformula V L 1) (A : Fin k → Semiformula V L 1)
@@ -170,7 +170,7 @@ end relativizedImp
 
 section defines
 
-variable {T : Theory L} [T.Δ₁]
+variable {T : Theory L} [T.Presentation 𝚺 1]
 
 section funcGraph
 
@@ -730,7 +730,7 @@ end definesElementVal
 
 section fvar
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {T : Theory L} [T.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {T : Theory L} [T.Presentation 𝚺 1]
 
 lemma tprovable_definesElement_fvar [𝗘𝗤 L ⪯ T] (d : Semiformula V L 1) (x : V) :
     T.internalize V ⊢ d.subst ![Semiterm.fvar x] 🡒
@@ -758,9 +758,8 @@ end fvar
 
 section value
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S]
-  {tbl : V}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 omit [𝗘𝗤 L₁ ⪯ S] in
 lemma definesElement_domT_val (h : IsTranslationTable L₂ S tbl) (t : Term V L₂) :
@@ -805,8 +804,8 @@ lemma exists_func_termVec (hL₂ : L₂.SymbolsStandard V) {k f v : V}
   obtain ⟨u, hu⟩ := exists_termVec hv
   use k', F, u, rfl, rfl, hu
 
-lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) {k : ℕ} (F : L₂.Func k) (u : Fin k → Term V L₂)
+lemma derivable_definesElement_func (h : IsTranslationTable L₂ S tbl) {k : ℕ} (F : L₂.Func k)
+    (u : Fin k → Term V L₂)
     (ih : ∀ i, Derivable S (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl (u i).val))
       (negDomSet L₁ tbl.[0] (u i).val))) :
     Derivable S (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl (Semiterm.func F u).val))
@@ -841,7 +840,7 @@ lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.
     definesElement_funcGraph h.domT (h.funcT F) (h.domT_shift) (h.funcT_shift F)
       (fun i ↦ varEqualT hT (u i)) (h.tprovable_func_unique F) (h.tprovable_func_congr F)
       (h.tprovable_func_exists F) c
-  have hfin := Derivable.conj_exs_elim hS (fun i ↦ definesElementBody h.domT (varEqualT hT (u i)))
+  have hfin := Derivable.conj_exs_elim (fun i ↦ definesElementBody h.domT (varEqualT hT (u i)))
     (definesElement h.domT (funcGraph h.domT (fun i ↦ varEqualT hT (u i)) (h.funcT F))) hsF
     hY hsU
   have hYeq : definesElement h.domT (funcGraph h.domT (fun i ↦ varEqualT hT (u i))
@@ -849,9 +848,8 @@ lemma derivable_definesElement_func (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.
     rw [varEqualT_func hT F u]
   rwa [hYeq, definesElement_domT_val h] at hfin
 
-theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t : V}
-    (ht : IsSemiterm L₂ 0 t) :
+theorem derivable_definesElement (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {t : V} (ht : IsSemiterm L₂ 0 t) :
     Derivable S
       (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl t)) (negDomSet L₁ tbl.[0] t)) := by
   induction ht using IsSemiterm.induction 𝚺 with
@@ -864,7 +862,7 @@ theorem derivable_definesElement (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsS
         (insert (definesCode L₁ tbl.[0] (varEqual L₁ L₂ tbl (u i).val))
           (negDomSet L₁ tbl.[0] (u i).val)) := by
       simpa using ih ((i : ℕ) : V) (by simp)
-    have h₂ := derivable_definesElement_func hS h F u ih'
+    have h₂ := derivable_definesElement_func h F u ih'
     rw [Semiterm.func_val] at h₂
     exact h₂
 
@@ -898,9 +896,8 @@ end defs
 
 section value
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S]
-  {tbl : V}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 omit [L₂.Eq] in
 lemma isFormulaSet_substHyp (hT : IsTable L₁ L₂ tbl) {t : V} (ht : IsSemiterm L₂ 0 t) (b : V) :
@@ -912,10 +909,8 @@ lemma isFormulaSet_substHyp (hT : IsTable L₁ L₂ tbl) {t : V} (ht : IsSemiter
       IsFormulaSet.insert_iff.mpr ⟨(IsSemiformula.substs1 (n := 0) (by simp) h₁).neg,
         IsFormulaSet.negDomSet hT.domain.isSemiformula t⟩⟩
 
-lemma derivable_definesElement_substHyp
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t : V}
-    (ht : IsSemiterm L₂ 0 t) (b : V) :
+lemma derivable_definesElement_substHyp (h : IsTranslationTable L₂ S tbl)
+    (hL₂ : L₂.SymbolsStandard V) {t : V} (ht : IsSemiterm L₂ 0 t) (b : V) :
     Derivable S (insert (definesElement h.domT
       (varEqualT h.toIsTable (⟨t, ht⟩ : Term V L₂))).val (substHyp L₁ L₂ tbl t b)) := by
   have hT := h.toIsTable
@@ -931,7 +926,7 @@ lemma derivable_definesElement_substHyp
     rcases mem_bitInsert_iff.mp hx with rfl | hx
     · exact mem_bitInsert_iff.mpr (Or.inl hv.symm)
     · exact mem_bitInsert_iff.mpr (Or.inr (by simp [substHyp, hx]))
-  exact Derivable.wk hF hsub (derivable_definesElement hS h hL₂ ht)
+  exact Derivable.wk hF hsub (derivable_definesElement h hL₂ ht)
 
 omit [𝗘𝗤 L₁ ⪯ S] in
 lemma termSubstEquiv_eq_typed (h : IsTranslationTable L₂ S tbl) {t b s : V}
@@ -960,15 +955,13 @@ lemma termSubst_func_val {k : ℕ} (F : L₂.Func k) {c v : V} (hc : IsSemiterm 
   · intro i
     rw [nth_termSubstVec hv.isUTerm (by simp)]
 
-lemma derivable_termSubstEquiv_bvar
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b : V}
-    (ht : IsSemiterm L₂ 0 t) :
+lemma derivable_termSubstEquiv_bvar (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {t b : V} (ht : IsSemiterm L₂ 0 t) :
     Derivable S (insert (termSubstEquiv L₁ L₂ tbl t b (^#0)) (substHyp L₁ L₂ tbl t b)) := by
   have hT := h.toIsTable
   have hd : tbl.[0] = h.domT.val := rfl
   have hH := isFormulaSet_substHyp hT ht b
-  have hD := derivable_definesElement_substHyp hS h hL₂ ht b
+  have hD := derivable_definesElement_substHyp h hL₂ ht b
   have hTP := definesElement_iff_equal (T := S) h.domT (varEqualT hT (⟨t, ht⟩ : Term V L₂)) b
   have h₁ := Derivable.of_tprovable_imp hTP hD
   have hφδ : (h.domT.subst ![Semiterm.fvar b] : Formula V L₁).val = substs1 L₁ (^&b) tbl.[0] := by
@@ -1046,16 +1039,14 @@ lemma derivable_termSubstEquiv_func
     varEqualT_func hT F u']
   exact hg'
 
-theorem derivable_termSubstEquiv (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b s : V}
-    (ht : IsSemiterm L₂ 0 t)
-    (hs : IsSemiterm L₂ 1 s) :
+theorem derivable_termSubstEquiv (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {t b s : V} (ht : IsSemiterm L₂ 0 t) (hs : IsSemiterm L₂ 1 s) :
     Derivable S (insert (termSubstEquiv L₁ L₂ tbl t b s) (substHyp L₁ L₂ tbl t b)) := by
   induction hs using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz =>
     obtain rfl : z = 0 := by simpa using hz
-    exact derivable_termSubstEquiv_bvar hS h hL₂ ht
+    exact derivable_termSubstEquiv_bvar h hL₂ ht
   | fvar x => exact derivable_termSubstEquiv_fvar h ht x
   | func k f v hf hv ih =>
     obtain ⟨k', F, rfl, rfl⟩ := hL₂.2 _ _ hf
@@ -1193,7 +1184,7 @@ open PeanoMinus ISigma0 ISigma1
 section definition
 
 variable {L₁ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-variable (S : Theory L₁) [S.Δ₁]
+variable (S : Theory L₁) [S.Presentation 𝚺 1]
 variable (L₂ : Language) [L₂.Encodable] [L₂.LORDefinable]
 variable (tbl Γ : V)
 
@@ -1223,8 +1214,8 @@ lemma free_imp {δ q : V} (hδ : L.IsSemisentence 1 δ) (hq : IsSemiformula L 1 
 
 end generic
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] {S : Theory L₁} [S.Δ₁] {tbl : V}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] {S : Theory L₁} [S.Presentation 𝚺 1] {tbl : V}
 
 lemma isFormulaSet_translated_union {Γ : V} (hT : IsTable L₁ L₂ tbl) (hΓ : IsFormulaSet L₂ Γ)
     (M : V) : IsFormulaSet L₁ (translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] M) :=
@@ -1253,19 +1244,17 @@ lemma translate_free (hT : IsTable L₁ L₂ tbl) {p : V} (hp : IsSemiformula L�
   unfold free
   rw [translate_substs1_fvar hT 0 hp.shift, translate_shift hT hp]
 
-lemma elim_translateSet (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ₁ m M : V}
+lemma elim_translateSet (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ₁ m M : V}
     (hΓ₁ : IsFormulaSet L₂ Γ₁) (hm : m ≤ M)
     (hfresh : ∀ j, m ≤ j → j < M → ∀ q ∈ Γ₁, fvSubst L₂ (freshVec j) q = shift L₂ q)
     (hd : Derivable S (translateSet L₁ L₂ tbl Γ₁ ∪ negDomSet L₁ tbl.[0] M)) :
     Derivable S (translateSet L₁ L₂ tbl Γ₁ ∪ negDomSet L₁ tbl.[0] m) :=
-  Derivable.elim_negDomSet hS hT.domain hdom
+  Derivable.elim_negDomSet hT.domain hdom
     (IsFormulaSet.translateSet hT hΓ₁) hm
     (fun j hmj hjM ↦ fvSubstImage_freshVec_translateSet_of hT hΓ₁ (hfresh j hmj hjM)) hd
 
-lemma translated_of_le (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ M : V} (hΓ : IsFormulaSet L₂ Γ)
-    (hM : Γ ≤ M)
+lemma translated_of_le (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ M : V}
+    (hΓ : IsFormulaSet L₂ Γ) (hM : Γ ≤ M)
     (hd : Derivable S (translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] M)) :
     TranslatedDerivable S L₂ tbl Γ := by
   have hfresh : ∀ j, Γ ≤ j → j < M → ∀ q ∈ Γ, fvSubst L₂ (freshVec j) q = shift L₂ q := by
@@ -1275,7 +1264,7 @@ lemma translated_of_le (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
       exact lt_add_one j
     exact fvSubst_eq_shift hu (fun x hx ↦ nth_freshVec_of_lt hx) (hΓ q hq)
       (le_trans (lt_of_mem hq).le hΓj)
-  exact elim_translateSet hS hT hdom hΓ hM hfresh hd
+  exact elim_translateSet hT hdom hΓ hM hfresh hd
 
 lemma derivable_translated_bound (hT : IsTable L₁ L₂ tbl) {Γ M : V}
     (hΓ : IsFormulaSet L₂ Γ) (hM : Γ ≤ M) (hd : TranslatedDerivable S L₂ tbl Γ) :
@@ -1321,10 +1310,8 @@ lemma translated_axm (hT : IsTable L₁ L₂ tbl) {Γ p : V}
   exact Derivable.wk (isFormulaSet_translated_union hT hΓ Γ)
     (by intro x hx; simp at hx ⊢; grind) hax.toDerivable
 
-lemma translated_and (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p q : V}
-    (hΓ : IsFormulaSet L₂ Γ) (hpq : p ^⋏ q ∈ Γ)
-    (h₁ : TranslatedDerivable S L₂ tbl (insert p Γ))
+lemma translated_and (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p q : V}
+    (hΓ : IsFormulaSet L₂ Γ) (hpq : p ^⋏ q ∈ Γ) (h₁ : TranslatedDerivable S L₂ tbl (insert p Γ))
     (h₂ : TranslatedDerivable S L₂ tbl (insert q Γ)) :
     TranslatedDerivable S L₂ tbl Γ := by
   have hpq' := hΓ _ hpq
@@ -1339,10 +1326,9 @@ lemma translated_and (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
       translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] (insert p Γ + insert q Γ + Γ) :=
     by simp; grind
   rw [translate_and (IsSemiformula.isUFormula hp) (IsSemiformula.isUFormula hq)] at hmem
-  exact translated_of_le hS hT hdom hΓ hΓM (Derivable.and_m hmem d₁ d₂)
+  exact translated_of_le hT hdom hΓ hΓM (Derivable.and_m hmem d₁ d₂)
 
-lemma translated_or (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p q : V}
+lemma translated_or (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p q : V}
     (hΓ : IsFormulaSet L₂ Γ) (hpq : p ^⋎ q ∈ Γ)
     (hd : TranslatedDerivable S L₂ tbl (insert p (insert q Γ))) :
     TranslatedDerivable S L₂ tbl Γ := by
@@ -1358,12 +1344,10 @@ lemma translated_or (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
       translateSet L₁ L₂ tbl Γ ∪ negDomSet L₁ tbl.[0] (insert p (insert q Γ) + Γ) := by
     rw [← translate_or (IsSemiformula.isUFormula hp) (IsSemiformula.isUFormula hq)]
     simp; grind
-  exact translated_of_le hS hT hdom hΓ hΓM (Derivable.or_m hmem hd')
+  exact translated_of_le hT hdom hΓ hΓM (Derivable.or_m hmem hd')
 
-lemma translated_cut (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p : V}
-    (hΓ : IsFormulaSet L₂ Γ) (hp : IsFormula L₂ p)
-    (h₁ : TranslatedDerivable S L₂ tbl (insert p Γ))
+lemma translated_cut (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p : V}
+    (hΓ : IsFormulaSet L₂ Γ) (hp : IsFormula L₂ p) (h₁ : TranslatedDerivable S L₂ tbl (insert p Γ))
     (h₂ : TranslatedDerivable S L₂ tbl (insert (neg L₂ p) Γ)) :
     TranslatedDerivable S L₂ tbl Γ := by
   have hnp : IsFormula L₂ (neg L₂ p) := IsSemiformula.neg hp
@@ -1375,7 +1359,7 @@ lemma translated_cut (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
   have d₁ := translated_insert hT hp hΓ hpM h₁
   have d₂ := translated_insert hT hnp hΓ hnpM h₂
   rw [translate_neg hT hp] at d₂
-  exact translated_of_le hS hT hdom hΓ hΓM (Derivable.cut (translate L₁ L₂ tbl p) d₁ d₂)
+  exact translated_of_le hT hdom hΓ hΓM (Derivable.cut (translate L₁ L₂ tbl p) d₁ d₂)
 
 lemma translated_wk (hT : IsTable L₁ L₂ tbl) {Γ Γ' : V}
     (hΓ' : IsFormulaSet L₂ Γ') (hsub : Γ ⊆ Γ')
@@ -1389,8 +1373,7 @@ lemma translated_wk (hT : IsTable L₁ L₂ tbl) {Γ Γ' : V}
       ((mem_cup_iff.mp hx).imp (translateSet_mono hsub ·) (negDomSet_mono (le_of_subset hsub) ·))
   exact Derivable.wk (isFormulaSet_translated_union hT hΓ' Γ') hU hd
 
-lemma translated_shift (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ : V}
+lemma translated_shift (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ : V}
     (hΓ : IsFormulaSet L₂ Γ) (hd : TranslatedDerivable S L₂ tbl Γ) :
     TranslatedDerivable S L₂ tbl (setShift L₂ Γ) := by
   have hΓs : IsFormulaSet L₂ (setShift L₂ Γ) := IsFormulaSet.setShift hΓ
@@ -1412,10 +1395,9 @@ lemma translated_shift (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
   have hd' : Derivable S
       (translateSet L₁ L₂ tbl (setShift L₂ Γ) ∪ negDomSet L₁ tbl.[0] (Γ + setShift L₂ Γ + 1)) :=
     Derivable.wk (isFormulaSet_translated_union hT hΓs _) hU (Derivable.shift hd)
-  exact translated_of_le hS hT hdom hΓs hM hd'
+  exact translated_of_le hT hdom hΓs hM hd'
 
-lemma translated_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p : V}
+lemma translated_all (hT : IsTable L₁ L₂ tbl) (hdom : Provable S (^∃ tbl.[0])) {Γ p : V}
     (hΓ : IsFormulaSet L₂ Γ) (hp : ^∀ p ∈ Γ)
     (hd : TranslatedDerivable S L₂ tbl (insert (free L₂ p) (setShift L₂ Γ))) :
     TranslatedDerivable S L₂ tbl Γ := by
@@ -1435,7 +1417,7 @@ lemma translated_all (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     · obtain ⟨ψ, hψ, rfl⟩ := mem_setShift_iff.mp hq
       exact fvSubst_freshVec_shift (hΓ ψ hψ) (lt_of_mem hψ).le hΓj
   have hd' := derivable_translated_bound hT hΓ₁ hM₁ hd
-  have hd'' := elim_translateSet hS hT hdom hΓ₁ hΓM hfresh hd'
+  have hd'' := elim_translateSet hT hdom hΓ₁ hΓM hfresh hd'
   rw [translateSet_insert, translate_free hT hp1, translateSet_setShift hT hΓ,
     negDomSet_succ_eq_insert_setShift (d := tbl.[0]) hT.domain Γ] at hd''
   have hd3 : Derivable S (insert (neg L₁ (substs1 L₁ (^&0) tbl.[0]))
@@ -1488,8 +1470,8 @@ end defs
 
 section value
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 omit [L₂.Eq] in
 lemma translate_substs1_all {t q : V} (ht : IsSemiterm L₂ 0 t)
@@ -1600,10 +1582,9 @@ lemma substs_rel_val {k : ℕ} (R : L₂.Rel k) {c v : V} (hc : IsSemiterm L₂ 
     simp
   · rw [substs_rel (codeIn_rel_quote R) hv.isUTerm, Semiformula.rel_val, hu]
 
-lemma derivable_iff_translate_rel (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b : V}
-    (ht : IsSemiterm L₂ 0 t)
-    {k : ℕ} (R : L₂.Rel k) {v : V} (hv : IsSemitermVec L₂ (k : V) 1 v) :
+lemma derivable_iff_translate_rel (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {t b : V} (ht : IsSemiterm L₂ 0 t) {k : ℕ} (R : L₂.Rel k) {v : V}
+    (hv : IsSemitermVec L₂ (k : V) 1 v) :
     Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b (^rel (k : V) ⌜R⌝ v))
       (substHyp L₁ L₂ tbl t b)) := by
   have hT := h.toIsTable
@@ -1615,7 +1596,7 @@ lemma derivable_iff_translate_rel (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.Is
   have hΦ (i : Fin k) : Derivable S (insert (∀¹ (h.domT 🡒
       (varEqualT hT (u₁ i) 🡘 varEqualT hT (u₂ i)))).val (substHyp L₁ L₂ tbl t b)) := by
     rw [← termSubstEquiv_eq_typed h (hu₁ i) (hu₂ i)]
-    exact derivable_termSubstEquiv hS h hL₂ ht (hv.nth (by simp))
+    exact derivable_termSubstEquiv h hL₂ ht (hv.nth (by simp))
   have hc := Derivable.conj_typed hH hΦ
   let C : Semiformula V L₁ (0 + k) :=
     (h.relT R).subst (fun i ↦ Semiterm.bvar (i.addCast 0))
@@ -1632,9 +1613,8 @@ lemma isSemiformula_translate_subst (hT : IsTable L₁ L₂ tbl) {t q : V} (ht :
   IsSemiformula.translate hT (hq.subst h)
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
-lemma derivable_all_of_quantFresh (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (hT : IsTable L₁ L₂ tbl) {t b q x : V} (ht : IsSemiterm L₂ 0 t) (hq : IsSemiformula L₂ 2 q)
-    (hx : π₂(x - 1) = q)
+lemma derivable_all_of_quantFresh (hT : IsTable L₁ L₂ tbl) {t b q x : V} (ht : IsSemiterm L₂ 0 t)
+    (hq : IsSemiformula L₂ 2 q) (hx : π₂(x - 1) = q)
     (ih : Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b
       (subst L₂ ?[^&(quantFresh L₁ L₂ tbl t b x), ^#(0 : V)] q)) (substHyp L₁ L₂ tbl t b))) :
     Derivable S (insert (^∀ iff L₁ (translate L₁ L₂ tbl (subst L₂ ?[^#(0 : V), t] q))
@@ -1663,13 +1643,11 @@ lemma derivable_all_of_quantFresh (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.Is
     unfold quantFresh
     rw [hx]
     exact le_max_right _ _
-  exact Derivable.all_of_fresh hS hsu hpu (IsSemiformula.iff.mpr ⟨hA₁, hA₂⟩)
+  exact Derivable.all_of_fresh hsu hpu (IsSemiformula.iff.mpr ⟨hA₁, hA₂⟩)
     (by rw [e]; exact ih)
 
-theorem derivable_translateSubstEquiv
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t b p : V}
-    (ht : IsSemiterm L₂ 0 t) (hp : IsSemiformula L₂ 1 p) :
+theorem derivable_translateSubstEquiv (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {t b p : V} (ht : IsSemiterm L₂ 0 t) (hp : IsSemiformula L₂ 1 p) :
     Derivable S (insert (translateSubstEquiv L₁ L₂ tbl t b p) (substHyp L₁ L₂ tbl t b)) := by
   have hT := h.toIsTable
   have hH := isFormulaSet_substHyp hT ht b
@@ -1681,10 +1659,10 @@ theorem derivable_translateSubstEquiv
   | definable => definability
   | rel k r v hR hv =>
     obtain ⟨k', R', rfl, rfl⟩ := hL₂.1 _ _ hR
-    exact derivable_iff_translate_rel hS h hL₂ ht R' hv
+    exact derivable_iff_translate_rel h hL₂ ht R' hv
   | nrel k r v hR hv =>
     obtain ⟨k', R', rfl, rfl⟩ := hL₂.1 _ _ hR
-    have hX := derivable_iff_translate_rel (b := b) hS h hL₂ ht R' hv
+    have hX := derivable_iff_translate_rel (b := b) h hL₂ ht R' hv
     have hX₁ : IsSemiformula L₁ 0 (translate L₁ L₂ tbl (substs1 L₂ t (^rel (k' : V) ⌜R'⌝ v))) :=
       IsSemiformula.translate hT (IsSemiformula.substs1 ht (IsSemiformula.rel.mpr ⟨hR, hv⟩))
     have hX₂ : IsSemiformula L₁ 0 (translate L₁ L₂ tbl (substs1 L₂ (^&b) (^rel (k' : V) ⌜R'⌝ v))) :=
@@ -1723,13 +1701,13 @@ theorem derivable_translateSubstEquiv
       (IsSemiformula.translate hT (IsSemiformula.substs1 ht hq₁))
       (IsSemiformula.translate hT (IsSemiformula.substs1 hb hq₁)) ih₁ ih₂
   | all q hq ih =>
-    have hA := derivable_all_of_quantFresh hS hT ht hq (pi2_qqAll_sub_one q) ih
+    have hA := derivable_all_of_quantFresh hT ht hq (pi2_qqAll_sub_one q) ih
     unfold translateSubstEquiv
     rw [translate_substs1_all ht hq, translate_substs1_all hb hq]
     exact derivable_all_iff_V hδ (isSemiformula_translate_subst hT ht hq)
       (isSemiformula_translate_subst hT hb hq) hA
   | exs q hq ih =>
-    have hA := derivable_all_of_quantFresh hS hT ht hq (pi2_qqExs_sub_one q) ih
+    have hA := derivable_all_of_quantFresh hT ht hq (pi2_qqExs_sub_one q) ih
     unfold translateSubstEquiv
     rw [translate_substs1_exs ht hq, translate_substs1_exs hb hq]
     exact derivable_exs_iff_V hδ (isSemiformula_translate_subst hT ht hq)
@@ -1743,8 +1721,8 @@ section Soundness
 
 open PeanoMinus ISigma0 ISigma1
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S] {tbl : V}
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S] {tbl : V}
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
 lemma derivable_insert_translate_substs (hT : IsTable L₁ L₂ tbl) {t b p Θ : V}
@@ -1814,10 +1792,8 @@ lemma derivable_exs_body (hT : IsTable L₁ L₂ tbl) {p b s : V} (hs : IsFormul
   exact Derivable.ex_m hm (by simp) h₁
 
 omit [𝗘𝗤 _ ⪯ S] [L₂.Eq] in
-lemma derivable_neg_exs_definesElement
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p) (hT : IsTable L₁ L₂ tbl)
-    {t b Θ : V} (ht : IsSemiterm L₂ 0 t) (hΘ : IsFormulaSet L₁ Θ) (hsu : Θ ≤ b)
-    (hpu : tbl.[0] ^⋏ varEqual L₁ L₂ tbl t ≤ b)
+lemma derivable_neg_exs_definesElement (hT : IsTable L₁ L₂ tbl) {t b Θ : V} (ht : IsSemiterm L₂ 0 t)
+    (hΘ : IsFormulaSet L₁ Θ) (hsu : Θ ≤ b) (hpu : tbl.[0] ^⋏ varEqual L₁ L₂ tbl t ≤ b)
     (hd : Derivable S (insert (neg L₁ (substs1 L₁ (^&b) tbl.[0]))
       (insert (neg L₁ (substs1 L₁ (^&b) (varEqual L₁ L₂ tbl t))) Θ))) :
     Derivable S (insert (neg L₁ (^∃ (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t))) Θ) := by
@@ -1841,20 +1817,17 @@ lemma derivable_neg_exs_definesElement
   have hp : IsSemiformula L₁ 1 (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t) := IsSemiformula.and.mpr ⟨hδ, hE⟩
   have h₁ := derivable_insert_or hΘ hn₁ hn₂ hd
   rw [← hneg] at h₁
-  exact Derivable.neg_exs_of_fresh hS hsu hpu hp h₁
+  exact Derivable.neg_exs_of_fresh hsu hpu hp h₁
 
-lemma derivable_exs_definesElement
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {t Θ : V}
-    (ht : IsSemiterm L₂ 0 t)
-    (hΘ : IsFormulaSet L₁ Θ) (hD : negDomSet L₁ tbl.[0] t ⊆ Θ) :
+lemma derivable_exs_definesElement (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {t Θ : V} (ht : IsSemiterm L₂ 0 t) (hΘ : IsFormulaSet L₁ Θ) (hD : negDomSet L₁ tbl.[0] t ⊆ Θ) :
     Derivable S (insert (^∃ (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t)) Θ) := by
   have hT := h.toIsTable
   have hd : tbl.[0] = h.domT.val := rfl
   have hDef : Derivable S (insert (definesElement h.domT
       (varEqualT hT (⟨t, ht⟩ : Term V L₂))).val (negDomSet L₁ tbl.[0] t)) := by
     rw [definesElement_domT_val h]
-    exact derivable_definesElement hS h hL₂ ht
+    exact derivable_definesElement h hL₂ ht
   have h₁ := Derivable.of_tprovable_imp
     (definesElement_exists (T := S) h.domT (varEqualT hT (⟨t, ht⟩ : Term V L₂))) hDef
   have hval : (∃¹ (h.domT ⋏ varEqualT hT (⟨t, ht⟩ : Term V L₂))).val =
@@ -1873,10 +1846,8 @@ lemma derivable_exs_definesElement
     have := @hD x
     grind [mem_bitInsert_iff]) h₁
 
-lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {Γ p t : V}
-    (hΓ : IsFormulaSet L₂ Γ)
-    (hp : ^∃ p ∈ Γ) (ht : IsTerm L₂ t)
+lemma translated_exs (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {Γ p t : V}
+    (hΓ : IsFormulaSet L₂ Γ) (hp : ^∃ p ∈ Γ) (ht : IsTerm L₂ t)
     (hd : TranslatedDerivable S L₂ tbl (insert (substs1 L₂ t p) Γ)) :
     TranslatedDerivable S L₂ tbl Γ := by
   have hT := h.toIsTable
@@ -1899,7 +1870,7 @@ lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     intro x hx
     exact mem_cup_iff.mpr (Or.inr (negDomSet_mono htM hx))
   have hK := derivable_insert_translate_substs hT ht hp1 hΘf hD hX
-    (derivable_translateSubstEquiv (t := t) (b := b) hS h hL₂ ht hp1)
+    (derivable_translateSubstEquiv (t := t) (b := b) h hL₂ ht hp1)
   have hm0 : translate L₁ L₂ tbl (^∃ p) ∈ translateSet L₁ L₂ tbl Γ :=
     by simp; grind
   rw [translate_exs (IsSemiformula.isUFormula hp1), domainAt_zero hT] at hm0
@@ -1909,16 +1880,15 @@ lemma translated_exs (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
     mem_bitInsert_iff.mpr (Or.inr (mem_bitInsert_iff.mpr (Or.inr (mem_cup_iff.mpr (Or.inl hm0)))))
   have hS2 := derivable_exs_body hT (IsFormulaSet.insert_iff.mp hK.isFormulaSet).2 hp1 hm
     (mem_bitInsert_iff.mpr (Or.inl rfl)) hK
-  have hS3 := derivable_neg_exs_definesElement hS hT ht hΘf hb₁ hb₂ hS2
-  have hS4 := derivable_exs_definesElement hS h hL₂ ht hΘf hD
-  exact translated_of_le hS hT h.exs_domain hΓ hΓM (Derivable.cut _ hS4 hS3)
+  have hS3 := derivable_neg_exs_definesElement hT ht hΘf hb₁ hb₂ hS2
+  have hS4 := derivable_exs_definesElement h hL₂ ht hΘf hD
+  exact translated_of_le hT h.exs_domain hΓ hΓM (Derivable.cut _ hS4 hS3)
 
 /-! ## Translated derivability of derivable sets -/
 
-theorem TranslatedDerivable.of_derivable
-    (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Δ₁]
-    (hax : ∀ p ∈ S'.Δ₁Class (V := V), IsFormula L₂ p →
+theorem TranslatedDerivable.of_derivable (h : IsTranslationTable L₂ S tbl)
+    (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Presentation 𝚺 1]
+    (hax : ∀ p ∈ S'.axiomClass (V := V), L₂.IsSentence p →
       Provable S (Bootstrapping.translate L₁ L₂ tbl p)) {s : V}
     (hs : Derivable S' s) : TranslatedDerivable S L₂ tbl s := by
   have hT := h.toIsTable
@@ -1937,44 +1907,44 @@ theorem TranslatedDerivable.of_derivable
     rw [hdp.1] at ihp
     rw [hdq.1] at ihq
     rw [fstIdx_andIntro]
-    exact translated_and hS hT hdom hs hpq ihp ihq
+    exact translated_and hT hdom hs hpq ihp ihq
   | hOr s hs p q d hpq hd ih =>
     rw [hd.1] at ih
     rw [fstIdx_orIntro]
-    exact translated_or hS hT hdom hs hpq ih
+    exact translated_or hT hdom hs hpq ih
   | hAll s hs p d hp hd ih =>
     rw [hd.1] at ih
     rw [fstIdx_allIntro]
-    exact translated_all hS hT hdom hs hp ih
+    exact translated_all hT hdom hs hp ih
   | hExs s hs p t d hp ht hd ih =>
     rw [hd.1] at ih
     rw [fstIdx_exsIntro]
-    exact translated_exs hS h hL₂ hs hp ht ih
+    exact translated_exs h hL₂ hs hp ht ih
   | hWk s hs d hsub _ ih =>
     rw [fstIdx_wkRule]
     exact translated_wk hT hs hsub ih
   | hShift s hs d hds hd' ih =>
     rw [fstIdx_shiftRule]
     subst hds
-    exact translated_shift hS hT hdom (Derivation.isFormulaSet hd') ih
+    exact translated_shift hT hdom (Derivation.isFormulaSet hd') ih
   | hCut s hs p d₁ d₂ h₁ h₂ ih₁ ih₂ =>
     rw [h₁.1] at ih₁
     rw [h₂.1] at ih₂
     rw [fstIdx_cutRule]
     have hp : IsFormula L₂ p := (IsFormulaSet.insert_iff.mp h₁.isFormulaSet).1
-    exact translated_cut hS hT hdom hs hp ih₁ ih₂
-  | hRoot s hs p hps hpT =>
+    exact translated_cut hT hdom hs hp ih₁ ih₂
+  | hRoot s hs p w hps hσ hw =>
     rw [fstIdx_axm]
-    exact translated_axm hT hs hps (hax p hpT (hs p hps))
+    exact translated_axm hT hs hps (hax p (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ)
 
 /-! ## Corollaries -/
 
 /-- A sentence code provable in `S'` has its translation provable in `S`.
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
-theorem provable_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Δ₁]
-    (hax : ∀ p ∈ S'.Δ₁Class (V := V), IsFormula L₂ p →
+theorem provable_translate (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {S' : Theory L₂} [S'.Presentation 𝚺 1]
+    (hax : ∀ p ∈ S'.axiomClass (V := V), L₂.IsSentence p →
       Provable S (Bootstrapping.translate L₁ L₂ tbl p)) {φ : V}
     (hφ : L₂.IsSentence φ) (hpr : Provable S' φ) :
     Provable S (Bootstrapping.translate L₁ L₂ tbl φ) := by
@@ -1987,22 +1957,22 @@ theorem provable_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentenc
     exact hφ.fvSubst_eq_self.trans hφ.shift_eq.symm
   have hd : Derivable S (translateSet L₁ L₂ tbl (insert φ ∅) ∪
       negDomSet L₁ tbl.[0] (insert φ ∅)) :=
-    TranslatedDerivable.of_derivable hS h hL₂ hax hpr.toDerivable
-  have h₀ := elim_translateSet hS h.toIsTable h.exs_domain hΓ zero_le hfresh hd
+    TranslatedDerivable.of_derivable h hL₂ hax hpr.toDerivable
+  have h₀ := elim_translateSet h.toIsTable h.exs_domain hΓ zero_le hfresh hd
   rw [negDomSet_zero, translateSet_insert, translateSet_empty] at h₀
   exact internal_provable_iff_internal_derivable.mpr (Derivable.ofSetEq (fun x ↦ by simp) h₀)
 
 /-- If `S` is consistent in `V`, then so is `S'`.
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
-theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V) {S' : Theory L₂} [S'.Δ₁]
-    (hax : ∀ p ∈ S'.Δ₁Class (V := V), IsFormula L₂ p →
+theorem consistent_of_translate (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
+    {S' : Theory L₂} [S'.Presentation 𝚺 1]
+    (hax : ∀ p ∈ S'.axiomClass (V := V), L₂.IsSentence p →
       Provable S (Bootstrapping.translate L₁ L₂ tbl p))
     (hcon : S.Consistent V) : S'.Consistent V := by
   intro hp
   apply hcon
-  have h₁ := provable_translate hS h hL₂ hax (φ := (⌜(⊥ : Sentence L₂)⌝ : V))
+  have h₁ := provable_translate h hL₂ hax (φ := (⌜(⊥ : Sentence L₂)⌝ : V))
     (.quote _) hp
   have h₂ : Bootstrapping.translate L₁ L₂ tbl (⌜(⊥ : Sentence L₂)⌝ : V) =
       (⌜(⊥ : Sentence L₁)⌝ : V) :=
@@ -2011,28 +1981,26 @@ theorem consistent_of_translate (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSe
 
 section finite
 
-variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq]
-  [L₂.Encodable] [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Δ₁] [𝗘𝗤 _ ⪯ S]
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable]
+  [L₂.LORDefinable] [L₂.Eq] {S : Theory L₁} [S.Presentation 𝚺 1] [𝗘𝗤 _ ⪯ S]
 
 /-- For a finite theory `S'` interpreted in `S`, provability of a sentence code from `S'` yields
-provability of its translation in `S`, without assuming the hypothesis on the axioms.
+provability of its translation in `S`.
 - [Lin97, Corollary 6.1]
 - [HP98, Lemma III.2.42] -/
-theorem provable_translate_of_finite (hS : ∀ p ∈ S.Δ₁Class (V := V), L₁.IsSentence p)
-    (l : List (Sentence L₂)) (π : S ⊳! {φ | φ ∈ l})
-    {tbl : V} (h : IsTableOf π.trln tbl) (hL₂ : L₂.SymbolsStandard V) {φ : V}
-    (hφ : L₂.IsSentence φ) :
-    letI := Theory.Δ₁.ofList l
+theorem provable_translate_of_finite (l : List (Sentence L₂)) (π : S ⊳! {φ | φ ∈ l}) {tbl : V}
+    (h : IsTableOf π.trln tbl) (hL₂ : L₂.SymbolsStandard V) {φ : V} (hφ : L₂.IsSentence φ) :
+    letI := Theory.Presentation.ofList l
     Provable ({φ | φ ∈ l} : Theory L₂) φ → Provable S (Bootstrapping.translate L₁ L₂ tbl φ) := by
-  let _ := Theory.Δ₁.ofList l
+  let _ := Theory.Presentation.ofList l
   intro hpr
-  have hax : ∀ p ∈ Theory.Δ₁Class (V := V) ({φ | φ ∈ l} : Theory L₂),
+  have hax : ∀ p ∈ Theory.axiomClass (V := V) ({φ | φ ∈ l} : Theory L₂),
       Provable S (Bootstrapping.translate L₁ L₂ tbl p) := by
     intro p hp
-    obtain ⟨σ, hσ, rfl⟩ := (Derivation.mem_deltaClass_ofList_iff l p).mp hp
+    obtain ⟨σ, hσ, rfl⟩ := (mem_axiomClass_ofList_iff l p).mp hp
     rw [h.translate_quote_sentence σ]
     exact internalize_provability (π.interpret_theory σ hσ)
-  exact provable_translate hS (h.isTranslationTable hL₂) hL₂ (fun p hp _ ↦ hax p hp) hφ hpr
+  exact provable_translate (h.isTranslationTable hL₂) hL₂ (fun p hp _ ↦ hax p hp) hφ hpr
 
 end finite
 

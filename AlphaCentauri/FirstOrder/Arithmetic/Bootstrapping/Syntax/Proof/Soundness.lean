@@ -384,7 +384,7 @@ private lemma hasWitness_aux (hE : ∀ e ∈ E, IsFalseBlock k D e) :
     rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
       ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
       ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
-      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, rfl, -, hT⟩)
+      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, w, rfl, -, -, hw⟩)
     · rw [fstIdx_axL] at hs hadm ⊢
       exact hasWitness_of_axL hE hs hp hnp hadm
     · rw [fstIdx_verumIntro] at hadm ⊢
@@ -404,7 +404,7 @@ private lemma hasWitness_aux (hE : ∀ e ∈ E, IsFalseBlock k D e) :
       exact ⟨ψ, hsub hψ, hψN, hψT⟩
     · rw [fstIdx_shiftRule] at hadm ⊢
       exact hasWitness_of_shift hd₀.isFormulaSet hadm (ih d₀ (d_lt_shiftRule _ _) · hd₀)
-    · exact absurd hT (not_mem_empty_Δ₁Class p)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- A sequent of blocks of existential quantifiers whose readable matrices have only false
 instances has no cut-free derivation in pure logic.
@@ -611,7 +611,7 @@ private lemma hasSatisfied_aux :
     rcases hd.case.2 with (⟨s, p, rfl, hp, hnp⟩ | ⟨s, rfl, hv⟩ |
       ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
       ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
-      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, rfl, -, hT⟩)
+      ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, w, rfl, -, -, hw⟩)
     · rw [fstIdx_axL] at hs hb ⊢
       exact hasSatisfied_of_axL hs hp hnp hb
     · rw [fstIdx_verumIntro] at hb ⊢
@@ -630,7 +630,7 @@ private lemma hasSatisfied_aux :
       exact ⟨r, hsub hr, hrT⟩
     · rw [fstIdx_shiftRule] at hb ⊢
       exact hasSatisfied_of_shift hd₀.isFormulaSet hb (ih d₀ (d_lt_shiftRule _ _) · hd₀)
-    · exact absurd hT (not_mem_empty_Δ₁Class p)
+    · exact absurd hw Theory.not_isAxiomWitness_empty
 
 /-- A sequent of codes of sentences of complexity at most `N` derivable in pure logic contains the
 code of a true sentence.
@@ -1002,11 +1002,13 @@ private lemma derivable_neg_prenexInductionAxiom {n : ℕ} {m b K Z : V}
 axiom of a matrix `Z` coded below it.
 - [HP98, Lemma I.2.4] -/
 theorem exists_derivable_prenexInductionAxiom {n : ℕ} {p : V}
-    (h : InductionR (IsPrenexHierarchy 𝚺 n) p) :
+    (h : InductionR (IsPrenexHierarchy 𝚺 n) p) (hσ : (ℒₒᵣ).IsSentence p) :
     ∃ m ≤ p, ∃ Z ≤ p, IsInductionMatrix n m Z ∧
       Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ (prenexInductionAxiom m Z)) ({p} : V)) := by
-  obtain ⟨m, hm, b, hb, rfl, hU, hsh, hbv, K, hK, hKs, hKS, hsub⟩ := h
-  have hbs : (ℒₒᵣ).IsSemisentence m b := .of_shift_eq (hbv ▸ hU.isSemiformula) hsh
+  obtain ⟨b, K, rfl, hU, hKs, hKS, hsub⟩ := h
+  have hbs : (ℒₒᵣ).IsSemisentence (bv ℒₒᵣ b) b :=
+    ⟨hU.isSemiformula, by simpa [hU] using hσ.freeVariables_eq⟩
+  set m := bv ℒₒᵣ b
   have hfv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
   have hsub₀ := hsub
   rw [show indBodyVal K = _ ^⋎ (_ ^⋎ ^∀ K) from rfl] at hsub
@@ -1020,8 +1022,8 @@ theorem exists_derivable_prenexInductionAxiom {n : ℕ} {p : V}
     IsPrenexHierarchy.of_subst hfv.qVec hZs.isSemiformula (hZK ▸ hKS)
   have hM : IsInductionMatrix n m Z := ⟨hZs, hZp⟩
   have hZle : Z ≤ qqAlls (b₁ ^⋎ b₃ ^⋎ ^∀ Z) m :=
-    (le_qqAll Z).trans <| (lt_or_right b₃ _).le.trans <| (lt_or_right b₁ _).le.trans hb
-  exact ⟨m, hm, Z, hZle, hM,
+    (le_qqAll Z).trans <| (lt_or_right b₃ _).le.trans <| (lt_or_right b₁ _).le.trans (le_qqAlls _ _)
+  exact ⟨m, index_le_qqAlls _ _, Z, hZle, hM,
     derivable_neg_prenexInductionAxiom hM hbs hKs hZK hsub₀⟩
 
 lemma IsInductionMatrix.isPrenexHierarchy_prenexInductionAtom (h : IsInductionMatrix n m Z)
@@ -1227,11 +1229,9 @@ end InductionAxiom
 
 section PeanoMinusAxiom
 
-lemma mem_peanoMinus_Δ₁Class_iff (p : V) :
-    p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class ↔ ∃ σ ∈ 𝗣𝗔⁻, p = (⌜σ⌝ : V) := by
-  change V ⊧/![p] (Theory.Δ₁.ofList PeanoMinus.finite.toFinset.toList).ch.val ↔ _
-  rw [satisfies_ofList_ch]
-  simp
+lemma mem_peanoMinus_axiomClass_iff (p : V) :
+    p ∈ (𝗣𝗔⁻ : ArithmeticTheory).axiomClass ↔ ∃ σ ∈ 𝗣𝗔⁻, p = (⌜σ⌝ : V) :=
+  mem_axiomClass_ofFinite_iff PeanoMinus.finite p
 
 lemma neg_quote_allClosure {m : ℕ} (θ : ArithmeticSemisentence m) :
     neg ℒₒᵣ (⌜∀¹* θ⌝ : V) = qqExss (⌜∼θ⌝ : V) (m : V) := by
@@ -1299,16 +1299,17 @@ lemma exists_bound_allClosure_closure_of_peanoMinus :
   obtain ⟨θ, e, hθ, -⟩ := (exists_allClosure_closure_of_peanoMinus hσ).choose_spec
   exact ⟨_, hf ▸ hN (Set.mem_image_of_mem f hσ), θ, e, hθ⟩
 
-lemma isFalseBlock_neg_of_mem_peanoMinus_Δ₁Class {p : V}
-    (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class) (k D : ℕ) : IsFalseBlock k D (neg ℒₒᵣ p) := by
-  obtain ⟨σ, hσ, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff p).mp hp
+lemma isFalseBlock_neg_of_mem_peanoMinus_axiomClass {p : V}
+    (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).axiomClass) (k D : ℕ) : IsFalseBlock k D (neg ℒₒᵣ p) := by
+  obtain ⟨σ, hσ, rfl⟩ := (mem_peanoMinus_axiomClass_iff p).mp hp
   obtain ⟨m, θ, rfl, hθ, hn⟩ := exists_allClosure_closure_of_peanoMinus hσ
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := 1)
   exact isFalseBlock_neg_quote_allClosure hθ hn (Semantics.ModelsSet.models _ hσ)
 
-lemma derivable_of_mem_peanoMinus_Δ₁Class {p : V} (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class) :
+lemma derivable_of_mem_peanoMinus_axiomClass {p : V}
+    (hp : p ∈ (𝗣𝗔⁻ : ArithmeticTheory).axiomClass) :
     Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ p) ({p} : V)) := by
-  obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff p).mp hp
+  obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_axiomClass_iff p).mp hp
   have hf : IsFormula ℒₒᵣ (⌜σ⌝ : V) := Sentence.quote_isSemiformula₀ σ
   exact Derivable.em (by simp [hf]) (⌜σ⌝ : V) (by simp) (by simp)
 
@@ -1346,9 +1347,8 @@ lemma isFalseBlock_substNumerals_exs {s m : ℕ} (hs : s ≤ k)
   and_intros
   · rw [substNumerals, Sentence.quote_ex, substs_ex hr.isUFormula, ← zero_add (1 : V),
       qqExss_succ, qqExss_zero]
-  · exact hr.subst hq
-  · rw [← shift_eq_self_iff (hr.subst hq).isUFormula, shift_substs hr hq,
-      Semisentence.shift_quote, termShift_qVec hw, hshift]
+  · apply Language.IsSemisentence.of_shift_eq (hr.subst hq)
+    rw [shift_substs hr hq, Semisentence.shift_quote, termShift_qVec hw, hshift]
   · intro p
     rw [ρ.val_piInv, Sentence.quote_all, substs_all (Sentence.quote_isUFormula _)]
     simp [qqAll, qqExs]
@@ -1373,7 +1373,7 @@ replacement, and an induction axiom is replaced by the prenex form of the induct
 matrix it is built from. -/
 def IsAxiomReplacement (n : ℕ) (p q : V) : Prop :=
   Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ q) ({p} : V)) ∧
-    ((p ∈ (𝗣𝗔⁻ : ArithmeticTheory).Δ₁Class ∧ q = p) ∨
+    ((p ∈ (𝗣𝗔⁻ : ArithmeticTheory).axiomClass ∧ q = p) ∨
       ∃ m ≤ p, ∃ Z ≤ p, IsInductionMatrix n m Z ∧ q = prenexInductionAxiom m Z)
 
 instance IsAxiomReplacement.definable (n : ℕ) :
@@ -1381,28 +1381,29 @@ instance IsAxiomReplacement.definable (n : ℕ) :
   unfold IsAxiomReplacement
   definability
 
-theorem exists_isAxiomReplacement {n : ℕ} {p : V} (hp : p ∈ (𝗜𝚺n).Δ₁Class) :
-    ∃ q, IsAxiomReplacement n p q := by
-  rcases InductionOnPrenexHierarchy.mem_Δ₁Class_iff.mp hp with h | h
-  · exact ⟨p, derivable_of_mem_peanoMinus_Δ₁Class h, Or.inl ⟨h, rfl⟩⟩
-  · obtain ⟨m, hm, Z, hZ, hM, hd⟩ := exists_derivable_prenexInductionAxiom h
+theorem exists_isAxiomReplacement {n : ℕ} {p : V} (hp : p ∈ (𝗜𝚺n).axiomClass)
+    (hσ : (ℒₒᵣ).IsSentence p) : ∃ q, IsAxiomReplacement n p q := by
+  rcases InductionOnPrenexHierarchy.mem_axiomClass_iff.mp hp with h | h
+  · exact ⟨p, derivable_of_mem_peanoMinus_axiomClass h, Or.inl ⟨h, rfl⟩⟩
+  · obtain ⟨m, hm, Z, hZ, hM, hd⟩ := exists_derivable_prenexInductionAxiom h hσ
     exact ⟨_, hd, Or.inr ⟨m, hm, Z, hZ, hM, rfl⟩⟩
 
 lemma IsAxiomReplacement.isSentence_neg {n : ℕ} {p q : V} (h : IsAxiomReplacement n p q) :
     (ℒₒᵣ).IsSentence (neg ℒₒᵣ q) := by
   apply Language.IsSemisentence.neg_iff.mpr
   rcases h.2 with ⟨hp, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩
-  · obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_Δ₁Class_iff _).mp hp
+  · obtain ⟨σ, -, rfl⟩ := (mem_peanoMinus_axiomClass_iff _).mp hp
     exact Language.IsSentence.quote σ
   · have hq : (ℒₒᵣ).IsSemisentence m (^∀ ^∃ prenexInductionMatrix m Z) := by
       simpa [add_assoc, one_add_one_eq_two] using isSemisentence_prenexInductionMatrix hM.1
-    apply Language.IsSemisentence.of_shift_eq (IsSemiformula.qqAlls (by simpa using hq.1))
-    rw [shift_qqAlls hq.1.isUFormula, hq.shift_eq]
+    apply Language.IsSemisentence.of_shift_eq
+      (IsSemiformula.qqAlls (by simpa using hq.isSemiformula))
+    rw [shift_qqAlls hq.isSemiformula.isUFormula, hq.shift_eq]
 
 theorem IsAxiomReplacement.isFalseBlock {n k : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(k + 1)] (hn : n ≤ k)
     {p q : V} (h : IsAxiomReplacement n p q) : IsFalseBlock k 3 (neg ℒₒᵣ q) := by
   rcases h.2 with ⟨hp, rfl⟩ | ⟨m, -, Z, -, hM, rfl⟩
-  · exact isFalseBlock_neg_of_mem_peanoMinus_Δ₁Class hp k 3
+  · exact isFalseBlock_neg_of_mem_peanoMinus_axiomClass hp k 3
   · exact hM.isFalseBlock_neg_prenexInductionAxiom hn
 
 private lemma isFalseBlock_neg_quote_expAxiom : IsFalseBlock k D (neg ℒₒᵣ (⌜expAxiom⌝ : V)) := by
@@ -1425,9 +1426,9 @@ private lemma isFalseBlock_neg_quote_expAxiom : IsFalseBlock k D (neg ℒₒᵣ 
 
 /-- Every axiom `p` of the internal `T` has a replacement `q`, chosen by a `𝚺ᴬ₁` relation, such
 that `p` follows in pure logic from the negation of `q` and the negation of `q` is a false block. -/
-def AdmitsFalseBlockReplacement (T : ArithmeticTheory) [T.Δ₁] (V : Type*) [ORingStructure V]
-    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (k : ℕ) : Prop :=
-  ∃ R : V → V → Prop, (𝚺ᴬ₁-Relation R) ∧ (∀ p ∈ T.Δ₁Class, ∃ q, R p q) ∧
+def AdmitsFalseBlockReplacement (T : ArithmeticTheory) [T.Presentation 𝚺 1] (V : Type*)
+    [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (k : ℕ) : Prop :=
+  ∃ R : V → V → Prop, (𝚺ᴬ₁-Relation R) ∧ (∀ p ∈ T.axiomClass, (ℒₒᵣ).IsSentence p → ∃ q, R p q) ∧
     ∀ p q, R p q →
       Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ q) ({p} : V)) ∧ IsFalseBlock k 3 (neg ℒₒᵣ q)
 
@@ -1436,8 +1437,8 @@ lemma admitsFalseBlockReplacement_ISigma {n : ℕ} [V↓[ℒₒᵣ] ⊧* 𝗜�
   use IsAxiomReplacement n
   and_intros
   · infer_instance
-  · intro p hp
-    exact exists_isAxiomReplacement hp
+  · intro p hp hσ
+    exact exists_isAxiomReplacement hp hσ
   · intro p q h
     exact ⟨h.1, h.isFalseBlock hn⟩
 
@@ -1446,14 +1447,14 @@ lemma admitsFalseBlockReplacement_ElementaryArithmetic [V↓[ℒₒᵣ] ⊧* �
   use fun p q ↦ IsAxiomReplacement 0 p q ∨ (p = ⌜expAxiom⌝ ∧ q = p)
   and_intros
   · definability
-  · intro p hp
-    rcases Theory.Δ₁Class.mem_union.mp hp with hp | hp
-    · obtain ⟨q, hq⟩ := exists_isAxiomReplacement hp
+  · intro p hp hσ
+    rcases Theory.mem_axiomClass_union.mp hp with hp | hp
+    · obtain ⟨q, hq⟩ := exists_isAxiomReplacement hp hσ
       use q
       exact .inl hq
     · use p
       right
-      simpa [Theory.Δ₁Class, Sentence.quote_eq_encode, numeral_eq_natCast] using hp
+      simpa using hp
   · rintro p q (h | ⟨rfl, rfl⟩)
     · exact ⟨h.1, h.isFalseBlock (Nat.zero_le k)⟩
     · have hf : IsFormula ℒₒᵣ (⌜expAxiom⌝ : V) := Sentence.quote_isSemiformula₀ expAxiom
@@ -1465,21 +1466,22 @@ end AxiomReplacement
 section ReplacementSet
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {T : ArithmeticTheory} [T.Δ₁] {R : V → V → Prop}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] {R : V → V → Prop}
 
 /-- Given a `𝚺ᴬ₁` relation `R` assigning to every axiom of the internal `T` a replacement whose
 negation is a sentence, below any code `d` there is a set of such negations, closed under the shift,
 that contains the negation of a replacement of each axiom of `T` below `d`. -/
-lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R) (hex : ∀ p ∈ T.Δ₁Class, ∃ q, R p q)
+lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R)
+    (hex : ∀ p ∈ T.axiomClass, (ℒₒᵣ).IsSentence p → ∃ q, R p q)
     (hsen : ∀ p q, R p q → (ℒₒᵣ).IsSentence (neg ℒₒᵣ q)) (d : V) :
     ∃ a : V, IsFormulaSet ℒₒᵣ a ∧ setShift ℒₒᵣ a = a ∧ (∀ e ∈ a, ∃ p q, R p q ∧ e = neg ℒₒᵣ q) ∧
-      ∀ p ≤ d, p ∈ T.Δ₁Class → ∃ q, R p q ∧ neg ℒₒᵣ q ∈ a := by
-  obtain ⟨s, hs, hsP⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun p : V ↦ p ∈ T.Δ₁Class)
-    (by definability) (d + 1)
+      ∀ p ≤ d, (ℒₒᵣ).IsSentence p → p ∈ T.axiomClass → ∃ q, R p q ∧ neg ℒₒᵣ q ∈ a := by
+  obtain ⟨s, hs, hsP⟩ := finset_comprehension₁ (Γ := 𝚺) 
+    (P := fun p : V ↦ p ∈ T.axiomClass ∧ (ℒₒᵣ).IsSentence p) (by definability) (d + 1)
   obtain ⟨F, hF, rfl, hFR⟩ := sigmaOne_skolem
     (R := fun x y : V ↦ ∃ q, y = neg ℒₒᵣ q ∧ R x q) (by definability) (s := s) fun x hx ↦ by
-      obtain ⟨q, hq⟩ := hex x <|
-        (hsP x (exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hx) hs))).mp hx
+      obtain ⟨hxT, hσ⟩ := (hsP x (exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem hx) hs))).mp hx
+      obtain ⟨q, hq⟩ := hex x hxT hσ
       exact ⟨_, q, rfl, hq⟩
   have hmem : ∀ e ∈ range F, ∃ p q, R p q ∧ e = neg ℒₒᵣ q := by
     intro e he
@@ -1500,8 +1502,8 @@ lemma exists_replacementSet (hR : 𝚺ᴬ₁-Relation R) (hex : ∀ p ∈ T.Δ�
     exact ⟨fun ⟨x, hx, hy⟩ ↦ by rwa [hy, (hs' x hx).shift_eq], fun hy ↦
       ⟨y, hy, ((hs' y hy).shift_eq).symm⟩⟩
   · exact hmem
-  · intro p hp hpT
-    obtain ⟨y, hy⟩ := mem_domain_iff.mp ((hsP p (lt_succ_iff_le.mpr hp)).mpr hpT)
+  · intro p hp hσ hpT
+    obtain ⟨y, hy⟩ := mem_domain_iff.mp ((hsP p (lt_succ_iff_le.mpr hp)).mpr ⟨hpT, hσ⟩)
     obtain ⟨q, rfl, hq⟩ := hFR p y hy
     exact ⟨q, hq, mem_range_iff.mpr ⟨p, hy⟩⟩
 
@@ -1512,27 +1514,27 @@ theorem Derivation.exists_cutFreeDerivable_ISigma {n : ℕ} {d : V} (hd : Deriva
     ∃ a : V, (∀ e ∈ a, ∃ p q, IsAxiomReplacement n p q ∧ e = neg ℒₒᵣ q) ∧
       CutFreeDerivable (∅ : Theory ℒₒᵣ) (fstIdx d ∪ a) := by
   obtain ⟨a, ha, hsa, hmem, hax⟩ := exists_replacementSet (T := 𝗜𝚺n) inferInstance
-    (fun _ hp ↦ exists_isAxiomReplacement hp) (fun _ _ h ↦ h.isSentence_neg) d
+    (fun _ hp hσ ↦ exists_isAxiomReplacement hp hσ) (fun _ _ h ↦ h.isSentence_neg) d
   use a
   and_intros
   · exact hmem
   · apply Derivable.cutFree
     apply Derivation.derivable_union_of_replacement ha hsa _ hd
-    intro p hp hpT
-    obtain ⟨q, hq, hqa⟩ := hax p hp hpT
+    intro p hp hσ hpT
+    obtain ⟨q, hq, hqa⟩ := hax p hp hσ hpT
     exact ⟨q, hqa, hq.1⟩
 
 end ReplacementSet
 
 section LocalReflection
 
-variable {k n : ℕ} {T : ArithmeticTheory} [T.Δ₁]
+variable {k n : ℕ} {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 /-- Below any code `d` there is a set of false blocks, closed under the shift, that contains the
 negation of a replacement of each axiom of `T` below `d`. -/
 private lemma exists_falseBlock_set (hT : AdmitsFalseBlockReplacement T V k) (d : V) :
     ∃ a : V, IsFormulaSet ℒₒᵣ a ∧ setShift ℒₒᵣ a = a ∧ (∀ e ∈ a, IsFalseBlock k 3 e) ∧
-      ∀ p ≤ d, p ∈ T.Δ₁Class →
+      ∀ p ≤ d, (ℒₒᵣ).IsSentence p → p ∈ T.axiomClass →
         ∃ q, neg ℒₒᵣ q ∈ a ∧ Derivable (∅ : Theory ℒₒᵣ) (insert (neg ℒₒᵣ q) ({p} : V)) := by
   obtain ⟨R, hRdef, hRex, hR⟩ := hT
   obtain ⟨a, ha, hsa, hmem, hax⟩ :=
@@ -1544,8 +1546,8 @@ private lemma exists_falseBlock_set (hT : AdmitsFalseBlockReplacement T V k) (d 
   · intro e he
     obtain ⟨p, q, hq, rfl⟩ := hmem e he
     exact (hR p q hq).2
-  · intro p hp hpT
-    obtain ⟨q, hq, hqa⟩ := hax p hp hpT
+  · intro p hp hσ hpT
+    obtain ⟨q, hq, hqa⟩ := hax p hp hσ hpT
     exact ⟨q, hqa, (hR p q hq).1⟩
 
 /-- In a model of `𝗜𝚺⁺(k + 1)`, a prenex `𝚷ᴬ_[k + 3]` formula holds of

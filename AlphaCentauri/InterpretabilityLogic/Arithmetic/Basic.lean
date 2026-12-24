@@ -151,7 +151,7 @@ section
 
 open FirstOrder FirstOrder.Arithmetic FirstOrder.ProvabilityAbstraction
 
-variable (T : ArithmeticTheory) [T.Δ₁]
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1]
 
 /-- Formalized relative interpretability over `T`, as an interpretability abstraction over the
 standard provability predicate of `T`.
@@ -171,7 +171,7 @@ def _root_.FFL.FirstOrder.ArithmeticTheory.interpretabilityLogic {α : Type*} : 
   { A | ∀ f : ProvabilityLogic.Realization α ℒₒᵣ,
     T ⊢ A.interpret f T.standardProvability T.interpretabilityAbstraction }
 
-variable [𝗣𝗔 ⪯ T] [Theory.Δ₁.Sentential T]
+variable [𝗣𝗔 ⪯ T]
 
 instance instILInterpretabilityAbstraction : T.interpretabilityAbstraction.IL where
   J1 := ArithmeticTheory.interpretability_of_provable

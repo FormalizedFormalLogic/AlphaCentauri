@@ -407,7 +407,7 @@ lemma cutRank_verumIntro (s : V) : cutRank L (verumIntro s) = 0 := by
   simp [verumIntro, cutRank_succ, nodeCutRank, tag, sndIdx]
 
 @[simp]
-lemma cutRank_axm (s p : V) : cutRank L (axm s p) = 0 := by
+lemma cutRank_axm (s p w : V) : cutRank L (axm s p w) = 0 := by
   simp [axm, cutRank_succ, nodeCutRank, tag, sndIdx]
 
 @[simp]
@@ -463,7 +463,7 @@ end Measures
 
 open InternalMeasures
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Presentation 𝚺 1]
 
 section RankedDerivation
 
@@ -555,7 +555,7 @@ lemma case (h : RankedDerivation T r d) :
       (∃ s d', d = shiftRule s d' ∧ s = setShift L (fstIdx d') ∧ RankedDerivation T r d') ∨
       (∃ s p d₁ d₂, d = cutRule s p d₁ d₂ ∧ formulaComplexity L p < r ∧
         RankedDerivationOf T r d₁ (insert p s) ∧ RankedDerivationOf T r d₂ (insert (neg L p) s)) ∨
-      (∃ s p, d = axm s p ∧ p ∈ s ∧ p ∈ T.Δ₁Class) ) := by
+      (∃ s p w, d = axm s p w ∧ p ∈ s ∧ L.IsSentence p ∧ T.IsAxiomWitness w p) ) := by
   obtain ⟨hd, hr⟩ := h
   apply And.intro hd.isFormulaSet
   rcases hd.case.2 with (h | h | ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ |
@@ -625,9 +625,9 @@ lemma toCutFreeDerivation (h : RankedDerivation T 0 d) : CutFreeDerivation T d :
   | hCut s _ p d₁ d₂ _ _ _ _ =>
     intro hr
     simp at hr
-  | hRoot s hs p hp hT =>
+  | hRoot s hs p w hp hσ hw =>
     intro _
-    exact CutFreeDerivation.axm hs hp hT
+    exact CutFreeDerivation.axm hs hp hσ hw
 
 end RankedDerivation
 
@@ -2469,16 +2469,13 @@ private lemma rewrite_cut {p d₁ d₂ : V} (ih : RewritesBelow T (cutRule s p d
   rw [h₂.1, fvSubstImage_insert, fvSubst_neg hw hpF] at he₂
   exact .cut (by rw [formulaComplexity_fvSubst hw hpF]; simp) he₁ he₂
 
-private lemma rewrite_axm {p : V} (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    (hw : IsSemitermVec L (len w) 0 w) (hsF : IsFormulaSet L s) (hp : p ∈ s)
-    (hpT : p ∈ T.Δ₁Class) :
-    RankedDerivable T (cutRank L (axm s p)) (fvSubstImage (L := L) w s) := by
-  have h : fvSubst L w p = p :=
-    (hT p hpT).fvSubst_eq_self
-  exact ⟨axm _ p, by simp, Derivation.axm (formulaSet_fvSubstImage hw hsF)
-    (h ▸ fvSubst_mem_fvSubstImage hp) hpT, by simp⟩
+private lemma rewrite_axm {p v : V} (hw : IsSemitermVec L (len w) 0 w) (hsF : IsFormulaSet L s)
+    (hp : p ∈ s) (hσ : L.IsSentence p) (hv : T.IsAxiomWitness v p) :
+    RankedDerivable T (cutRank L (axm s p v)) (fvSubstImage (L := L) w s) :=
+  ⟨axm _ p v, by simp, Derivation.axm (formulaSet_fvSubstImage hw hsF)
+    (hσ.fvSubst_eq_self (w := w) ▸ fvSubst_mem_fvSubstImage hp) hσ hv, by simp⟩
 
-private lemma rewrite_aux (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) :
+private lemma rewrite_aux :
     ∀ d w : V, Derivation T d → IsSemitermVec L (len w) 0 w →
       RankedDerivable T (cutRank L d) (fvSubstImage (L := L) w (fstIdx d)) := by
   intro d w
@@ -2492,7 +2489,7 @@ private lemma rewrite_aux (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
       ⟨s, p, q, dp, dq, rfl, hpq, hdp, hdq⟩ | ⟨s, p, q, d₀, rfl, hpq, hd₀⟩ |
       ⟨s, p, d₀, rfl, hp, hd₀⟩ | ⟨s, p, t, d₀, rfl, hp, ht, hd₀⟩ |
       ⟨s, d₀, rfl, hsub, hd₀⟩ | ⟨s, d₀, rfl, rfl, hd₀⟩ | ⟨s, p, d₁, d₂, rfl, h₁, h₂⟩ |
-      ⟨s, p, rfl, hp, hpT⟩)
+      ⟨s, p, v, rfl, hp, hσ, hv⟩)
     · rw [fstIdx_axL] at hsF ⊢
       exact RankedDerivable.sequentRules.image_axL hw hsF hp hnp
     · rw [fstIdx_verumIntro] at hsF ⊢
@@ -2512,27 +2509,26 @@ private lemma rewrite_aux (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
     · rw [fstIdx_cutRule] at hsF ⊢
       exact rewrite_cut ih hw h₁ h₂
     · rw [fstIdx_axm] at hsF ⊢
-      exact rewrite_axm hT hw hsF hp hpT
+      exact rewrite_axm hw hsF hp hσ hv
 
 end Rewriting
 
 /-- Derivability of cut rank at most `r` is closed under free-variable substitution by a vector of
-terms without bound variables, provided the axioms of the theory are free of free variables.
+terms without bound variables.
 - [HP98, Theorem I.4.9] -/
-lemma RankedDerivable.rewrite (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    {r w s : V} (hw : IsSemitermVec L (len w) 0 w) (h : RankedDerivable T r s) :
+lemma RankedDerivable.rewrite {r w s : V} (hw : IsSemitermVec L (len w) 0 w)
+    (h : RankedDerivable T r s) :
     RankedDerivable T r (fvSubstImage (L := L) w s) := by
   obtain ⟨d, rfl, hd⟩ := h
-  exact (rewrite_aux hT d w hd.1 hw).of_le hd.2
+  exact (rewrite_aux d w hd.1 hw).of_le hd.2
 
 /-- Internal derivability is closed under free-variable substitution by a vector of terms
-without bound variables, provided the axioms of the theory are free of free variables.
+without bound variables.
 - [HP98, Theorem I.4.9] -/
-theorem Derivable.rewrite (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) {w s : V}
-    (hw : IsSemitermVec L (len w) 0 w) (h : Derivable T s) :
+theorem Derivable.rewrite {w s : V} (hw : IsSemitermVec L (len w) 0 w) (h : Derivable T s) :
     Derivable T (fvSubstImage (L := L) w s) := by
   obtain ⟨d, rfl, hd⟩ := h
-  exact (rewrite_aux hT d w hd hw).toDerivable
+  exact (rewrite_aux d w hd hw).toDerivable
 
 
 lemma freshVec_exists_aux (u : V) : ∀ j, ∀ m ≤ u, j + m = u →
@@ -2625,15 +2621,13 @@ instance freshVecInverse.definable : 𝚺ᴬ₁-Function₁ (freshVecInverse : V
 
 /-- The internal `∀`-introduction rule with an arbitrary free variable as eigenvariable: `w`
 carries the sequent to its shift and sends `^&u` to `^&0`. -/
-lemma Derivable.all_of_free (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    {w u p s : V}
-    (hw : IsSemitermVec L (len w) 0 w) (hu : u < len w) (hwu : w.[u] = ^&0)
-    (hws : fvSubstImage (L := L) w s = setShift L s)
+lemma Derivable.all_of_free {w u p s : V} (hw : IsSemitermVec L (len w) 0 w) (hu : u < len w)
+    (hwu : w.[u] = ^&0) (hws : fvSubstImage (L := L) w s = setShift L s)
     (hwp : fvSubst L w p = Bootstrapping.shift L p)
     (hp : IsSemiformula L 1 p) (h : Derivable T (insert (substs1 L ^&u p) s)) :
     Derivable T (insert (^∀ p) s) := by
   have h : Derivable T (fvSubstImage (L := L) w (insert (substs1 L ^&u p) s)) :=
-    Derivable.rewrite hT hw h
+    Derivable.rewrite hw h
   rw [fvSubstImage_insert, hws,
     fvSubst_substs1 hw (show IsSemiterm L 0 ^&u from by simp) hp,
     hwp, termFvSubst_fvar, ite_eq_left hu, hwu] at h
@@ -2642,26 +2636,23 @@ lemma Derivable.all_of_free (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence 
 /-- The internal `∃`-elimination rule with an arbitrary free variable as eigenvariable: `w`
 carries the sequent to its shift and sends `^&u` to `^&0`.
 - [HP98, Theorem I.4.9] -/
-lemma Derivable.neg_exs_of_free (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    {w u p s : V}
-    (hw : IsSemitermVec L (len w) 0 w) (hu : u < len w) (hwu : w.[u] = ^&0)
-    (hws : fvSubstImage (L := L) w s = setShift L s)
+lemma Derivable.neg_exs_of_free {w u p s : V} (hw : IsSemitermVec L (len w) 0 w) (hu : u < len w)
+    (hwu : w.[u] = ^&0) (hws : fvSubstImage (L := L) w s = setShift L s)
     (hwp : fvSubst L w p = Bootstrapping.shift L p)
     (hp : IsSemiformula L 1 p) (h : Derivable T (insert (neg L (substs1 L ^&u p)) s)) :
     Derivable T (insert (neg L (^∃ p)) s) := by
   have e : substs1 L ^&u (neg L p) = neg L (substs1 L ^&u p) :=
     substs_neg hp (show IsSemitermVec L 1 0 ?[^&u] from by simp)
   rw [neg_ex hp.isUFormula]
-  apply Derivable.all_of_free hT hw hu hwu hws _ hp.neg
+  apply Derivable.all_of_free hw hu hwu hws _ hp.neg
   · rwa [e]
   · rw [fvSubst_neg (hw.weaken (by simp)) hp, hwp, shift_neg hp]
 
 /-- The internal `∀`-introduction rule with the free variable `^&u` as eigenvariable, where `u`
 bounds the codes of the sequent and of the quantified formula. -/
-lemma Derivable.all_of_fresh (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    {u p s : V} (hsu : s ≤ u) (hpu : p ≤ u) (hp : IsSemiformula L 1 p)
+lemma Derivable.all_of_fresh {u p s : V} (hsu : s ≤ u) (hpu : p ≤ u) (hp : IsSemiformula L 1 p)
     (h : Derivable T (insert (substs1 L ^&u p) s)) : Derivable T (insert (^∀ p) s) :=
-  Derivable.all_of_free hT (isSemitermVec_freshVec u) (by simp) (by simp)
+  Derivable.all_of_free (isSemitermVec_freshVec u) (by simp) (by simp)
     (fvSubstImage_eq_setShift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx)
       (IsFormulaSet.insert_iff.mp h.isFormulaSet).2 hsu)
     (fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hp hpu) hp h
@@ -2669,11 +2660,10 @@ lemma Derivable.all_of_fresh (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence
 /-- The internal `∃`-elimination rule with the free variable `^&u` as eigenvariable, where `u`
 bounds the codes of the sequent and of the quantified formula.
 - [HP98, Theorem I.4.9] -/
-lemma Derivable.neg_exs_of_fresh (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    {u p s : V} (hsu : s ≤ u) (hpu : p ≤ u)
-    (hp : IsSemiformula L 1 p) (h : Derivable T (insert (neg L (substs1 L ^&u p)) s)) :
+lemma Derivable.neg_exs_of_fresh {u p s : V} (hsu : s ≤ u) (hpu : p ≤ u) (hp : IsSemiformula L 1 p)
+    (h : Derivable T (insert (neg L (substs1 L ^&u p)) s)) :
     Derivable T (insert (neg L (^∃ p)) s) :=
-  Derivable.neg_exs_of_free hT (isSemitermVec_freshVec u) (by simp) (by simp)
+  Derivable.neg_exs_of_free (isSemitermVec_freshVec u) (by simp) (by simp)
     (fvSubstImage_eq_setShift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx)
       (IsFormulaSet.insert_iff.mp h.isFormulaSet).2 hsu)
     (fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hp hpu) hp h
@@ -2683,9 +2673,8 @@ lemma Derivable.neg_exs_of_fresh (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSent
 /-- If `T` proves `⋀ᵢ ψᵢ(uᵢ) 🡒 Y` for every assignment `u` of free variables, and each `∃¹ ψᵢ` is
 derivable under `s`, then `Y` is derivable under `s`.
 - [HP98, Theorem I.4.9] -/
-lemma Derivable.conj_exs_elim
-    (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p) {k : ℕ}
-    (ψ : Fin k → Semiformula V L 1) (Y : Formula V L) {s : V} (hs : IsFormulaSet L s)
+lemma Derivable.conj_exs_elim {k : ℕ} (ψ : Fin k → Semiformula V L 1) (Y : Formula V L) {s : V}
+    (hs : IsFormulaSet L s)
     (hY : ∀ u : Fin k → V, T.internalize V ⊢
       Matrix.conj (fun i ↦ (ψ i).subst ![Semiterm.fvar (u i)]) 🡒 Y)
     (h : ∀ i, Derivable T (insert (∃¹ ψ i).val s)) :
@@ -2713,7 +2702,7 @@ lemma Derivable.conj_exs_elim
       have h₂' := Derivable.insert_neg_of_imp h₁
       rwa [Semiformula.val_neg, Semiformula.val_subst_fvar] at h₂'
     have h₃ : Derivable T (insert (neg L (^∃ (ψ 0).val)) (insert Y.val s)) :=
-      Derivable.neg_exs_of_fresh hT hsu hpu (by simp) h₂
+      Derivable.neg_exs_of_fresh hsu hpu (by simp) h₂
     have hF : IsFormulaSet L (insert (∃¹ ψ 0).val (insert Y.val s)) := by
       simp [hs]
     have h₄ : Derivable T (insert (∃¹ ψ 0).val (insert Y.val s)) :=
@@ -2867,9 +2856,8 @@ lemma fvSubst_freshVec_free {p u j : V} (hp : IsSemiformula L 1 p) (hpu : p ≤ 
 /-- If `Δ` has a fresh eigenvariable at every `j` in `[m, m')`, then the derivability of `Δ`
 together with the negated instances `negDomSet L d m'` yields that together with
 `negDomSet L d m`, provided `d` is provable as an existential formula. -/
-lemma Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSentence p)
-    {d : V} (hd : L.IsSemisentence 1 d) (hne : Provable T (^∃ d)) {Δ m m' : V}
-    (hΔ : IsFormulaSet L Δ) (hm : m ≤ m')
+lemma Derivable.elim_negDomSet {d : V} (hd : L.IsSemisentence 1 d) (hne : Provable T (^∃ d))
+    {Δ m m' : V} (hΔ : IsFormulaSet L Δ) (hm : m ≤ m')
     (hfresh : ∀ j, m ≤ j → j < m' →
       fvSubstImage (L := L) (freshVec j) Δ = Bootstrapping.setShift L Δ)
     (h : Derivable T (Δ ∪ negDomSet L d m')) : Derivable T (Δ ∪ negDomSet L d m) := by
@@ -2900,7 +2888,7 @@ lemma Derivable.elim_negDomSet (hT : ∀ p ∈ T.Δ₁Class (V := V), L.IsSenten
         rw [hd.shift_eq]
         exact hd.fvSubst_eq_self
       have h₈ : Derivable T (insert (neg L (^∃ d)) (Δ ∪ negDomSet L d j)) :=
-        Derivable.neg_exs_of_free hT (isSemitermVec_freshVec j) (by simp) (by simp) h₆ h₇
+        Derivable.neg_exs_of_free (isSemitermVec_freshVec j) (by simp) (by simp) h₆ h₇
           hd.isSemiformula h₅
       have h₉ : IsFormulaSet L (insert (^∃ d) (Δ ∪ negDomSet L d j)) :=
         IsFormulaSet.insert_iff.mpr ⟨(IsFormulaSet.insert_iff.mp hne.toDerivable.isFormulaSet).1,

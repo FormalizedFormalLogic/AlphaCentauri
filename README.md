@@ -20,8 +20,6 @@ manifest pins. A miss compiles what is missing and is not an error.
 just cache           # Mathlib's, Foundation's and this library's prebuilt artifacts
 just build           # the above, then AlphaCentauri
 just axiom-audit     # the axiom allowlist
-just no-sorry        # sorry-freeness
-just hooks           # run the CI checks before every push (needs lefthook)
 just import-graph    # the module import graph, as import_graph.{png,pdf,html}
 ```
 

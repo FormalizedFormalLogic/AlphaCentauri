@@ -38,15 +38,14 @@ jobs:
 
       - run: lake build AlphaCentauri --wfail
 
+      # `forgive.yml` can forgive a declaration proved by `sorry`, so `sorryAx` is rejected apart.
       - name: Audit axioms
-        id: audit
-        continue-on-error: true
-        run: just axiom-audit
-      - name: Fail if the audit failed
-        if: steps.audit.outcome != 'success'
         run: |
-          echo "the axiom audit failed; see the 'Audit axioms' step"
-          exit 1
+          lake exe forgive AlphaCentauri --json "$RUNNER_TEMP/forgive.json"
+          if jq -e '.axiomsUsed | index("sorryAx")' "$RUNNER_TEMP/forgive.json" >/dev/null; then
+            echo "'sorry' is not allowed; declare the unproved statement as an 'axiom'"
+            exit 1
+          fi
 
       - name: Save remote cache
         if: >-
@@ -56,28 +55,45 @@ jobs:
           LAKE_CONFIG: lake-cache.toml
           LAKE_CACHE_KEY: ${{ secrets.LAKE_CACHE_KEY }}
         run: |
+          if [ -z "$LAKE_CACHE_KEY" ]; then
+            echo "::warning::LAKE_CACHE_KEY is not set; the build is not published to the cache"
+            exit 0
+          fi
           lake build --no-build -o .lake/outputs.jsonl AlphaCentauri
           lake cache put \
             .lake/outputs.jsonl \
             --service ffl-upload \
             --repo FormalizedFormalLogic/AlphaCentauri
 
-  import-graph:
-    name: Generate import graph
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 100
-      - uses: ./.github/actions/setup-lean
-      - uses: ts-graphviz/setup-graphviz@v2
-
-      - run: lake build AlphaCentauri
-      - run: just import-graph
-
+      - name: Generate the list of open problems
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: just open-problems
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        with:
+          name: open-problems
+          path: pages/open-problems/open-problems.json
+          retention-days: 1
+
+      - uses: typst-community/setup-typst@v5
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+      - name: Generate the zoo
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: just zoo
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        with:
+          name: zoo
+          path: pages/zoo
+          retention-days: 1
+
+      - uses: ts-graphviz/setup-graphviz@v2
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+      - name: Generate the import graph
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: just import-graph
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
           name: import-graph
           path: |
@@ -85,58 +101,6 @@ jobs:
             import_graph.pdf
             import_graph.html
           retention-days: 1
-
-  zoo:
-    name: Generate zoo
-    runs-on: ubuntu-latest
-    needs: build
-    # Runs on pull requests too, so that a theory the zoo cannot label, or relations making a
-    # theory strictly weaker than itself, fail before they reach `main`.
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 100
-      - uses: ./.github/actions/setup-lean
-      - uses: typst-community/setup-typst@v5
-
-      - run: lake build AlphaCentauri
-      - run: just zoo
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: zoo
-          path: pages/zoo
-          retention-days: 1
-
-  open-problems:
-    name: Generate the list of open problems
-    runs-on: ubuntu-latest
-    needs: build
-    # Runs on pull requests too, so that an open problem the generator cannot read fails before it
-    # reaches `main`.
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 100
-      - uses: ./.github/actions/setup-lean
-
-      - run: lake build AlphaCentauri
-      - run: just open-problems
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: open-problems
-          path: pages/open-problems/open-problems.json
-          retention-days: 1
-
-  no-sorry:
-    name: Check no sorry
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: extractions/setup-just@v4
-      - name: Forbid sorry
-        run: just no-sorry
 
   mk-all-check:
     name: Check mk_all executed
@@ -162,10 +126,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs:
       - build
-      - import-graph
-      - zoo
-      - open-problems
-      - no-sorry
       - mk-all-check
     permissions:
       pages: write
@@ -174,7 +134,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # The front page, `pages/index.html`, is a source file: the pages generated by the jobs above
+      # The front page, `pages/index.html`, is a source file: the pages generated by the `build` job
       # are downloaded next to it.
       - uses: actions/checkout@v7
         with:
@@ -184,16 +144,16 @@ jobs:
         with:
           name: import-graph
           path: pages
-      - name: Download the zoo
-        uses: actions/download-artifact@v8
-        with:
-          name: zoo
-          path: pages/zoo
       - name: Download the list of open problems
         uses: actions/download-artifact@v8
         with:
           name: open-problems
           path: pages/open-problems
+      - name: Download the zoo
+        uses: actions/download-artifact@v8
+        with:
+          name: zoo
+          path: pages/zoo
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pages

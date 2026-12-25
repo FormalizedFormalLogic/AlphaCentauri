@@ -11,8 +11,6 @@ public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
 `ℬ.PrenexHierarchy Γ s` is the `s`th level of the `Γ` side of the hierarchy of prenex formulas
 whose matrix has only quantifiers bounded by a relation in `ℬ`. Quantifiers of the same kind may
 be repeated.
-
-- [FK21]
 -/
 
 namespace FFL.FirstOrder

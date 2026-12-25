@@ -21,6 +21,3 @@ _out
 !.claude/settings.json
 !.claude/commands/
 !.claude/commands/**
-
-# lefthook per-clone overrides (see lefthook.yml)
-lefthook-local.yml

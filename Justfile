@@ -33,6 +33,3 @@ import-graph:
 
 mk-all:
     lake exe mk_all --lib AlphaCentauri --module
-
-hooks:
-    lefthook install

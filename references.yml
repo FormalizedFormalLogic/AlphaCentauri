@@ -19,6 +19,21 @@ AM18:
     volume: 169
     issue: 10
 
+FK21:
+  type: article
+  title: Prenex normal form theorems in semi-classical arithmetic
+  author: ["Fujiwara, Makoto", "Kurahashi, Taishi"]
+  date: 2021
+  page-range: 1124-1153
+  serial-number:
+    doi: 10.1017/jsl.2021.47
+    arxiv: "2009.03485"
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 86
+    issue: 3
+
 Fri78:
   type: Chapter
   title: Classically and intuitionistically provably recursive functions

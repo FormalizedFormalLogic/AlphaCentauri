@@ -49,62 +49,28 @@ noncomputable def cmpAux (a b r s : V) : V :=
   else if coefficient b < coefficient a then 2
   else s
 
-def _root_.FFL.FirstOrder.Arithmetic.cmpAuxDef : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
-  “y a b r s.
-    (a = 0 ∧ b = 0 ∧ y = 1) ∨ (a = 0 ∧ b ≠ 0 ∧ y = 0) ∨ (a ≠ 0 ∧ b = 0 ∧ y = 2) ∨
-    (a ≠ 0 ∧ b ≠ 0 ∧ ((r ≠ 1 ∧ y = r) ∨
-      (r = 1 ∧ ∃ m, !coefficientDef m a ∧ ∃ k, !coefficientDef k b ∧
-        ((m < k ∧ y = 0) ∨ (k < m ∧ y = 2) ∨ (m = k ∧ y = s)))))”
-
-instance cmpAux_defined : 𝚺ᴬ₁-Function₄ (cmpAux : V → V → V → V → V) via cmpAuxDef :=
-  .mk fun v ↦ by
-    simp only [cmpAuxDef, cmpAux]
-    by_cases ha : v 1 = 0
-    · by_cases hb : v 2 = 0 <;> simp [ha, hb]
-    by_cases hb : v 2 = 0
-    · simp [ha, hb]
-    by_cases hr : v 3 = 1
-    · rcases lt_trichotomy (coefficient (v 1)) (coefficient (v 2)) with (h | h | h)
-      · simp [ha, hb, hr, h, h.not_gt, h.ne]
-      · simp [ha, hb, hr, h]
-      · simp [ha, hb, hr, h, h.not_gt, h.ne']
-    · simp [ha, hb, hr]
-
-def cmpBlueprint : CourseOfValues.Blueprint 0 where
-  val := .mkSigma “y T p. ∃ a, !pi₁Def a p ∧ ∃ b, !pi₂Def b p ∧
-    ∃ ea, !exponentDef ea a ∧ ∃ eb, !exponentDef eb b ∧ ∃ q, !pairDef q ea eb ∧
-    ∃ r, !znthDef r T q ∧ ∃ ta, !tailDef ta a ∧ ∃ tb, !tailDef tb b ∧ ∃ q', !pairDef q' ta tb ∧
-    ∃ s, !znthDef s T q' ∧ !cmpAuxDef y a b r s”
-
-noncomputable def cmpConstruction : CourseOfValues.Construction V cmpBlueprint where
-  val _ p T := cmpAux (π₁ p) (π₂ p) (znth T ⟪exponent (π₁ p), exponent (π₂ p)⟫)
-    (znth T ⟪tail (π₁ p), tail (π₂ p)⟫)
-  val_defined := .mk fun w ↦ by simp [cmpBlueprint]
-
 /-- The code of `ONote.cmp a b`: `0`, `1` and `2` stand for less, equal and greater. -/
-noncomputable def cmp (a b : V) : V := cmpConstruction.result ![] ⟪a, b⟫
+noncomputable def cmp (a b : V) : V :=
+  (TotalFunction.courseOfValues (total% fun p T ↦ cmpAux (π₁ p) (π₂ p)
+    (znth T ⟪exponent (π₁ p), exponent (π₂ p)⟫) (znth T ⟪tail (π₁ p), tail (π₂ p)⟫))).value
+      ![⟪a, b⟫]
 
 lemma cmp_eq (a b : V) :
     cmp a b = cmpAux a b (cmp (exponent a) (exponent b)) (cmp (tail a) (tail b)) := by
-  let C : CourseOfValues.Construction V cmpBlueprint := cmpConstruction
-  change C.result ![] ⟪a, b⟫ =
-    cmpAux a b (C.result ![] ⟪exponent a, exponent b⟫) (C.result ![] ⟪tail a, tail b⟫)
-  rw [C.result_eq]
-  change cmpAux (π₁ ⟪a, b⟫) (π₂ ⟪a, b⟫) (znth (C.table ![] ⟪a, b⟫) ⟪exponent (π₁ ⟪a, b⟫),
-    exponent (π₂ ⟪a, b⟫)⟫) (znth (C.table ![] ⟪a, b⟫) ⟪tail (π₁ ⟪a, b⟫), tail (π₂ ⟪a, b⟫)⟫) = _
-  simp only [pi₁_pair, pi₂_pair]
+  rw [cmp, TotalFunction.value_courseOfValues_eq]
   by_cases ha : a = 0
   · simp [cmpAux, ha]
   by_cases hb : b = 0
   · simp [cmpAux, ha, hb]
-  rw [C.znth_table (pair_lt_pair (exponent_lt ha) (exponent_lt hb)),
-    C.znth_table (pair_lt_pair (tail_lt ha) (tail_lt hb))]
+  simp [cmpAux, cmp, ha, hb, TotalFunction.znth_courseOfValuesTable _
+    (pair_lt_pair (exponent_lt ha) (exponent_lt hb)),
+    TotalFunction.znth_courseOfValuesTable _ (pair_lt_pair (tail_lt ha) (tail_lt hb))]
+  split_ifs <;> simp_all
 
-def _root_.FFL.FirstOrder.Arithmetic.cmpDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
-  “y a b. ∃ p, !pairDef p a b ∧ !cmpBlueprint.resultDef y p”
+def _root_.FFL.FirstOrder.Arithmetic.cmpDef : 𝚺ᴬ₁.Semisentence 3 :=
+  (total% cmp : TotalFunction 2).graph
 
-instance cmp_defined : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) via cmpDef := .mk fun v ↦ by
-  simp [cmpDef, cmp, cmpConstruction.result_defined.iff, Matrix.empty_eq]
+instance cmp_defined : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) via cmpDef := by total_defined [cmp]
 
 instance cmp_definable : 𝚺ᴬ₁-Function₂ (cmp : V → V → V) := cmp_defined.to_definable
 

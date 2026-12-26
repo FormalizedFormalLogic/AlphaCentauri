@@ -75,6 +75,10 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.InterpretationInQ
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.LogarithmicCut
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction.Elab
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.TotalFunction.Registry
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree

@@ -12,11 +12,16 @@ namespace FFL.FirstOrder
 variable {L : Language} [L.Eq]
 
 @[grind .]
-lemma Theoryᵢ.equality_hasCoherentAntecedents :
-    ∀ σ ∈ 𝗘𝗤ᵢ L, σ.HasCoherentAntecedents := by
+lemma Theoryᵢ.equality_isCoherentImplication :
+    ∀ σ ∈ 𝗘𝗤ᵢ L, σ.IsCoherentImplication := by
   rintro _ (_ | _ | _ | _ | _) <;>
     simp [Theoryᵢ.Eq.refl, Theoryᵢ.Eq.symm, Theoryᵢ.Eq.trans, Theoryᵢ.Eq.funcExt,
       Theoryᵢ.Eq.relExt]
+
+@[grind .]
+lemma Theoryᵢ.equality_hasCoherentAntecedents :
+    ∀ σ ∈ 𝗘𝗤ᵢ L, σ.HasCoherentAntecedents :=
+  fun σ hσ ↦ (equality_isCoherentImplication σ hσ).hasCoherentAntecedents
 
 @[simp]
 lemma Theoryᵢ.models_toClassical_equality_iff {M : Type*} [Nonempty M] [Tarski.Structure L M] :

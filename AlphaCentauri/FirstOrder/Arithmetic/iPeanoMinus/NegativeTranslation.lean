@@ -12,16 +12,21 @@ namespace FFL.FirstOrder.Arithmetic
 open Semiformulaᵢ
 
 @[grind .]
-lemma IntuitionisticPeanoMinus.hasCoherentAntecedents :
-    ∀ π ∈ 𝗶𝗣𝗔⁻, π.HasCoherentAntecedents := by
+lemma IntuitionisticPeanoMinus.isCoherentImplication :
+    ∀ π ∈ 𝗶𝗣𝗔⁻, π.IsCoherentImplication := by
   intro π hπ
   cases hπ with
-  | equal π hπ => exact Theoryᵢ.equality_hasCoherentAntecedents π hπ
+  | equal π hπ => exact Theoryᵢ.equality_isCoherentImplication π hπ
   | _ => simp [Semiformulaᵢ.neg_def]
+
+@[grind .]
+lemma IntuitionisticPeanoMinus.hasCoherentAntecedents :
+    ∀ π ∈ 𝗶𝗣𝗔⁻, π.HasCoherentAntecedents :=
+  fun π hπ ↦ (isCoherentImplication π hπ).hasCoherentAntecedents
 
 namespace PeanoMinus
 
-variable {M : Type} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
+variable {M : Type*} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
 
 @[grind =]
 lemma models_iff_toClassical :

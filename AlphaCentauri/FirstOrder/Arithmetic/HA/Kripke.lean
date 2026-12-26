@@ -1,17 +1,18 @@
 module
 
+public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Decidable
-public import AlphaCentauri.FirstOrder.Kripke.Soundness
-public import AlphaCentauri.FirstOrder.Kripke.Truth
+public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Kripke
 
 @[expose] public section
 /-!
 # Kripke models of `𝗛𝗔`
 
 The classical structure on the domain of any world of a Kripke model of `𝗛𝗔` satisfies every `Π₂`
-theorem of `𝗣𝗔`, and a world forces a bounded formula exactly when the formula is true in the
-classical structure on its domain.
+theorem of `𝗣𝗔`. A world forces a bounded formula exactly when the formula is true in the classical
+structure on its domain, and this structure is an elementary substructure, for bounded formulas, of
+the one of every later world.
 -/
 
 namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic
@@ -54,5 +55,63 @@ theorem forces_toIntuitionistic_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : 
         (fv := Empty.elim) (by rwa [e])
       rw [LogicalConnective.HomClass.map_neg] at h₁
       exact (h₁ h).elim
+
+section
+
+attribute [local instance] Kripke.Structure.domainStructure
+
+variable {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {w v : K} (h : v ≤ w)
+
+include hK h
+
+lemma isElementary_domainEmbedding :
+    IsElementary ℬ[<, ℒₒᵣ].Closure (IntuitionisticPeanoMinus.domainEmbedding
+      (hK.of_subset Set.subset_union_left) h) := by
+  have h₁ : ∀ {k : ℕ} {δ : ArithmeticSemisentence k}, ℬ[<, ℒₒᵣ].Closure δ →
+      ∀ u : Fin k → K.Domain w, δ.Eval u Empty.elim →
+        δ.Eval (IntuitionisticPeanoMinus.domainEmbedding
+          (hK.of_subset Set.subset_union_left) h ∘ u) Empty.elim := by
+    intro k δ hδ u h₂
+    have hδ' : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 δ := .bounded _ _ _ hδ
+    apply (forces_toIntuitionistic_iff_eval hK hδ').mp
+    exact ((forces_toIntuitionistic_iff_eval hK hδ').mpr h₂).monotone
+      (fun i ↦ (u i).property) (fun x ↦ x.elim) h
+  apply IsElementary.of_rew
+  intro n k φ hφ ω u
+  constructor
+  · intro h₂
+    by_contra h₃
+    have h₄ := h₁ (hφ.rew ω).neg u (by simpa using h₃)
+    exact (by simpa using h₄ : ¬_) h₂
+  · exact h₁ (hφ.rew ω) u
+
+/-- In a Kripke model of `𝗛𝗔`, the classical structure on the domain of a world is an elementary
+substructure, for bounded formulas, of the one of every later world. -/
+def domainElementarySubstructure : K.Domain w ≼ₑ[ℒₒᵣ; ℬ[<, ℒₒᵣ].Closure] K.Domain v where
+  emb := IntuitionisticPeanoMinus.domainEmbedding (hK.of_subset Set.subset_union_left) h
+  isElementary := isElementary_domainEmbedding hK h
+
+end
+
+/-- In a Kripke model of `𝗛𝗔`, a world forces a bounded formula preceded by existential quantifiers
+if and only if the formula is true in the classical structure on the domain of the world. -/
+theorem forces_toIntuitionistic_exsItr_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {w : K}
+    {Γ : Polarity} {n k : ℕ} {δ : ArithmeticSemisentence (n + k)}
+    (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) {bv : Fin n → K.Domain w} :
+    w ⊩[fun i ↦ bv i|Empty.elim] (∃¹^[k] δ)ⁱ ↔
+      (∃¹^[k] δ).Eval (s := K.domainStructure w) bv Empty.elim := by
+  have h₁ : ∀ b : Fin (n + k) → K.Domain w, w ⊩[fun i ↦ b i|Empty.elim] δⁱ ↔
+      δ.Eval (s := K.domainStructure w) b Empty.elim :=
+    fun _ ↦ forces_toIntuitionistic_iff_eval hK hδ
+  clear hδ
+  induction k with
+  | zero => exact h₁ bv
+  | succ k ih =>
+    apply ih (δ := ∃¹ δ)
+    intro b
+    have h₂ : ∀ x : K.Domain w, (fun i : Fin (n + (k + 1)) ↦ ((x :> b) i : K.Carrier)) =
+        (x : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
+      fun _ ↦ funext <| Fin.cases rfl fun _ ↦ rfl
+    simp [← h₁, h₂]
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

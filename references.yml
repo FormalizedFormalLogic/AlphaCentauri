@@ -5,6 +5,23 @@
 # https://github.com/FormalizedFormalLogic/automation.
 # Entries are sorted by key. The first entry replaces the `{}` below.
 
+AB05:
+  type: Chapter
+  title: Provability Logic
+  author:
+  - Artemov, Sergei N.
+  - Beklemishev, Lev D.
+  page-range: 189-360
+  date: 2005
+  serial-number:
+    doi: "10.1007/1-4020-3521-7_3"
+  parent:
+    type: Anthology
+    title: Handbook of Philosophical Logic
+    editor:
+    - Gabbay, Dov M.
+    - Guenthner, Franz
+
 AM18:
   type: article
   title: The Σ1-provability logic of HA

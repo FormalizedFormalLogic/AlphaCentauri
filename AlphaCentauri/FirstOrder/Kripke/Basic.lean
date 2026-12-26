@@ -167,6 +167,20 @@ lemma all {φ : Semiformulaᵢ L ξ (n + 1)} :
 lemma ex {φ : Semiformulaᵢ L ξ (n + 1)} :
     w ⊩[bv|fv] (∃¹ φ) ↔ ∃ x ∈ K.Domain w, w ⊩[x :> bv|fv] φ := Iff.rfl
 
+@[simp, grind =]
+lemma conj' {ι} {s : Finset ι} {φ : ι → Semiformulaᵢ L ξ n} :
+    w ⊩[bv|fv] (⩕ i ∈ s, φ i) ↔ ∀ i ∈ s, w ⊩[bv|fv] φ i := by
+  have h (l : List ι) : w ⊩[bv|fv] (l.conj' φ) ↔ ∀ i ∈ l, w ⊩[bv|fv] φ i := by
+    induction l using List.induction_with_singleton' <;> simp [*]
+  simpa [Finset.conj'] using h s.toList
+
+@[simp, grind =]
+lemma disj' {ι} {s : Finset ι} {φ : ι → Semiformulaᵢ L ξ n} :
+    w ⊩[bv|fv] (⩖ i ∈ s, φ i) ↔ ∃ i ∈ s, w ⊩[bv|fv] φ i := by
+  have h (l : List ι) : w ⊩[bv|fv] (l.disj' φ) ↔ ∃ i ∈ l, w ⊩[bv|fv] φ i := by
+    induction l using List.induction_with_singleton' <;> simp [*]
+  simpa [Finset.disj'] using h s.toList
+
 /-- Forcing under an assignment into the domain persists to later worlds. -/
 lemma monotone {n} {bv : Fin n → K.Carrier} (hbv : ∀ i, bv i ∈ K.Domain w)
     (hfv : ∀ x, fv x ∈ K.Domain w) {φ : Semiformulaᵢ L ξ n} (h : w ⊩[bv|fv] φ)

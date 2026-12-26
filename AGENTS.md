@@ -28,6 +28,6 @@ file unread; never create one of them.
 
 - **Code goes only in `AlphaCentauri/` and `AlphaCentauri.lean`**, the root module. `.github/`, `lakefile.toml`, `Justfile`, `README.md` and `AGENTS.md` are human-owned.
 - **Directories**: `AlphaCentauri/InterpretabilityLogic/`, a directory Foundation used to have, and the generators are the only exceptions to mirroring Foundation's.
-- **Generic material**: what is destined for Foundation goes to the mirrored path of the file it belongs with. `AlphaCentauri/ToMathlib/` stands in for Foundation's `Vorspiel` and takes what is reusable outside the construction at hand and mentions no notion of Foundation.
+- **What is destined for Foundation** goes to the mirrored path of the file it belongs with.
 - **Search before defining**: Foundation and Mathlib.
 - **Before a pull request**, build with `lake build AlphaCentauri --wfail`.

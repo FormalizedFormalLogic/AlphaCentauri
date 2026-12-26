@@ -18,6 +18,10 @@ open Semiformulaᵢ Rewriting LawfulSyntacticRewriting
 
 variable {𝓢 : InductionCalculus} {Γ Δ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} {φ ψ : Propositionᵢ ℒₒᵣ}
 
+lemma allClosure_eq_allItr {ξ : Type*} : ∀ {k} (φ : Semiformulaᵢ ℒₒᵣ ξ (0 + k)), ∀¹* φ = ∀¹^[k] φ
+  | 0, _ => rfl
+  | _ + 1, φ => allClosure_eq_allItr (∀¹ φ)
+
 /-! ## Structural rules for derivability -/
 
 namespace Derivable
@@ -148,6 +152,55 @@ lemma subst_of_allClosure {k : ℕ} {φ : Semipropositionᵢ ℒₒᵣ k} (h : �
       · cases x using Fin.cases <;> simp [Rew.comp_app]
       · simp [Rew.comp_app]
     rwa [e] at this
+
+lemma allItr_iff [RewriteClosedᵢ 𝓢.inductionClass] {k : ℕ} {φ : Semipropositionᵢ ℒₒᵣ (0 + k)} :
+    Γ ⊢ᴵ[𝓢] some (∀¹^[k] φ) ↔
+      ∀ (f : ℕ → SyntacticTerm ℒₒᵣ) (w : Fin (0 + k) → SyntacticTerm ℒₒᵣ),
+        Γ.map (Rew.rewrite f ▹ ·) ⊢ᴵ[𝓢] some (Rew.bind w f ▹ φ) := by
+  induction k with
+  | zero =>
+    have e (f : ℕ → SyntacticTerm ℒₒᵣ) (w : Fin 0 → SyntacticTerm ℒₒᵣ) :
+        Rew.bind w f = Rew.rewrite f := by
+      ext x
+      · exact x.elim0
+      · simp
+    constructor
+    · intro h f w
+      rw [e]
+      exact h.rewrite f
+    · intro h
+      replace h := h (&·) ![]
+      rw [e] at h
+      simpa using h
+  | succ k ih =>
+    rw [allItr_succ, ih]
+    constructor
+    · intro h f w
+      replace h := h f fun i ↦ w i.succ
+      rw [Rewriting.app_all] at h
+      replace h := h.trans_lj <| LJ.Derivation.specialize (LJ.Derivation.eta _) (w 0)
+      rw [Rewriting.subst, ← TransitiveRewriting.comp_app] at h
+      have e : (Rew.subst ![w 0]).comp (Rew.bind (fun i ↦ w i.succ) f).q = Rew.bind w f := by
+        ext x
+        · cases x using Fin.cases <;> simp [Rew.comp_app]
+        · simp [Rew.comp_app]
+      exact (congrArg (fun ω : Rew ℒₒᵣ ℕ (0 + (k + 1)) ℕ 0 ↦
+        Γ.map (Rew.rewrite f ▹ ·) ⊢ᴵ[𝓢] some (ω ▹ φ)) e).mp h
+    · intro h f w
+      rw [Rewriting.app_all]
+      apply all_intro
+      have e₁ : (Rew.free.comp (Rew.bind w f).q : Rew ℒₒᵣ ℕ (0 + k + 1) ℕ 0) =
+          Rew.bind (&0 :> fun i ↦ Rew.shift (w i)) fun x ↦ Rew.shift (f x) := by
+        ext x
+        · cases x using Fin.cases <;> simp [Rew.comp_app]
+        · simp [Rew.comp_app]
+      have e₂ : Rew.shift.comp (Rew.rewrite f) = Rew.rewrite fun x ↦ Rew.shift (f x) := by
+        ext x <;> simp [Rew.comp_app]
+      replace h : Γ.map (Rew.shift.comp (Rew.rewrite f) ▹ ·) ⊢ᴵ[𝓢]
+          some ((Rew.free.comp (Rew.bind w f).q : Rew ℒₒᵣ ℕ (0 + k + 1) ℕ 0) ▹ φ) := by
+        rw [e₁, e₂]
+        exact h _ _
+      simpa [Rewriting.shifts, TransitiveRewriting.comp_app] using h
 
 /-- A universal closure of a formula without free variables is derivable from the empty sequent if
 its instance at pairwise distinct free variables is. -/
@@ -363,40 +416,34 @@ lemma provable_replace [RewriteClosedᵢ 𝓢.inductionClass] {τ₁ τ₂ : Rew
   · intro x
     simpa [provable_iff_derivable, Rew.comp_app] using hf x
 
-lemma provable_all_imply_iff [RewriteClosedᵢ 𝓢.inductionClass] {φ θ : Semisentenceᵢ ℒₒᵣ 1}
-    {t : ClosedSemiterm ℒₒᵣ 0} (h₁ : 𝓢 ⊢ φ/[t])
-    (h₂ : 𝓢 ⊢ ∀¹ (φ 🡒 ᵢ“x. x = !!(Rew.bShift t)”)) : 𝓢 ⊢ ∀¹ (φ 🡒 θ) 🡘 θ/[t] := by
-  rw [provable_iff_derivable] at h₁ h₂ ⊢
-  simp only [LogicalConnective.iff, LogicalConnective.HomClass.map_and,
-    LogicalConnective.HomClass.map_imply, Rewriting.app_all, Rew.q_emb] at h₂ ⊢
+lemma derivable_allItr_imply_iff [RewriteClosedᵢ 𝓢.inductionClass] {k : ℕ}
+    {φ θ : Semipropositionᵢ ℒₒᵣ (0 + k)} {t : Fin (0 + k) → SyntacticTerm ℒₒᵣ}
+    (h₁ : Γ ⊢ᴵ[𝓢] some (φ ⇜ t))
+    (h₂ : ∀ i, Γ ⊢ᴵ[𝓢] some (∀¹^[k] (φ 🡒 ᵢ“#i = !!(Rew.subst ![] (t i))”))) :
+    Γ ⊢ᴵ[𝓢] some (∀¹^[k] (φ 🡒 θ) 🡘 θ ⇜ t) := by
   apply Derivable.and_intro <;> apply Derivable.imply_intro
-  · rw [emb_subst_eq_subst_coe₁] at h₁ ⊢
-    have h := (Derivable.assumption (𝓢 := 𝓢) 0
-      (∀¹ (Rewriting.emb φ 🡒 Rewriting.emb θ))).all_elim (Rew.emb t)
+  · rw [← allClosure_eq_allItr]
+    have h := (Derivable.assumption (𝓢 := 𝓢) Γ (∀¹* (φ 🡒 θ))).subst_of_allClosure t
     simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply] at h
-    exact h.mp <| h₁.of_empty _
-  · have e (ψ : Semisentenceᵢ ℒₒᵣ 1) :
-        free (Rewriting.emb ψ : Semipropositionᵢ ℒₒᵣ 1) = (Rewriting.emb ψ)/[&0] := by
-      simp only [Rewriting.subst, Rewriting.emb, free, ← TransitiveRewriting.comp_app]
-      congr 2
-      ext x
-      · cases x using Fin.cases <;> simp [Rew.comp_app]
-      · exact x.elim
-    apply Derivable.all_intro
-    rw [LogicalConnective.HomClass.map_imply, e, e]
+    exact h.mp <| h₁.weaken _
+  · apply Derivable.allItr_iff.mpr
+    intro f u
+    rw [LogicalConnective.HomClass.map_imply]
     apply Derivable.imply_intro
-    set Γ : LJ.Sequent ℒₒᵣ := (0 + ⦃(Rewriting.emb (θ/[t]) : Propositionᵢ ℒₒᵣ)⦄)⁺ +
-      ⦃(Rewriting.emb φ)/[&0]⦄
-    have h₃ : Γ ⊢ᴵ[𝓢] some ᵢ“&0 = !!(Rew.emb t)” := by
-      have h := (h₂.all_elim &0).of_empty Γ
-      simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply] at h
-      have ht : Rew.subst ![&0] (Rew.emb (Rew.bShift t)) = (Rew.emb t : SyntacticTerm ℒₒᵣ) := by
-        simp [← Rew.emb_bShift_term]
-      simpa [ht] using h.mp (.assumption _ _)
-    have h₄ : Γ ⊢ᴵ[𝓢] some ((Rewriting.emb θ)/[Rew.emb t]) := by
-      rw [← emb_subst_eq_subst_coe₁]
-      exact .of_mem (by simp [Γ])
-    apply Derivable.replace hEQ _ (fun x ↦ by simp [hEQ]) _ h₄
-    simpa using h₃.eq_symm hEQ
+    set Δ := (Γ + ⦃θ ⇜ t⦄).map (Rew.rewrite f ▹ ·) + ⦃Rew.bind u f ▹ φ⦄
+    have h (i) : Δ ⊢ᴵ[𝓢] some ᵢ“!!(u i) = !!(Rew.rewrite f (t i))” := by
+      have h := (Derivable.allItr_iff.mp ((h₂ i).weaken ⦃θ ⇜ t⦄) f u).weaken ⦃Rew.bind u f ▹ φ⦄
+      rw [LogicalConnective.HomClass.map_imply] at h
+      have e : (Rew.bind u f).comp (Rew.subst ![]) = Rew.rewrite f := by
+        ext x
+        · exact x.elim0
+        · simp [Rew.comp_app]
+      simpa [Δ, ← Rew.comp_app, e] using h.mp (.assumption _ _)
+    have hθ : Δ ⊢ᴵ[𝓢] some (((Rew.rewrite f).comp (Rew.subst t)) ▹ θ) := by
+      apply Derivable.of_mem
+      simp [Δ, TransitiveRewriting.comp_app, Rewriting.subst]
+    apply Derivable.replace hEQ _ (fun x ↦ by simp [hEQ, Rew.comp_app]) _ hθ
+    intro i
+    simpa [Rew.comp_app] using (h i).eq_symm hEQ
 
 end FFL.FirstOrder.Arithmetic.InductionCalculus

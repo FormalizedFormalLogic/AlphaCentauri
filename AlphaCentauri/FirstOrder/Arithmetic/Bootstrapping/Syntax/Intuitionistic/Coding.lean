@@ -287,7 +287,7 @@ lemma IsSemiformulaᵢ.sound {n φ : ℕ} (h : IsSemiformulaᵢ L n φ) :
 
 namespace Arithmetic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k : ℕ}
 
 -- As in Foundation, the namespace `Bootstrapping.Arithmetic` re-opens `Arithmetic`.
 set_option linter.dupNamespace false
@@ -302,6 +302,30 @@ lemma substNumeralᵢ_app_quote (σ π : Semisentenceᵢ ℒₒᵣ 1) :
   rw [Sentenceᵢ.quote_def (σ/[⌜π⌝]), h, Semiformulaᵢ.quote_subst]
   simp [substNumeralᵢ, Sentenceᵢ.quote_def]
 
+noncomputable def substNumeralsᵢ (φ : V) (v : Fin k → V) : V :=
+  substᵢ ℒₒᵣ (matrixToVec fun i ↦ numeral (v i)) φ
+
+lemma substNumeralsᵢ_app_quote (σ : Semisentenceᵢ ℒₒᵣ k) (v : Fin k → ℕ) :
+    (substNumeralsᵢ ⌜σ⌝ (v ·) : V) = ⌜(σ ⇜ fun i ↦ ↑(v i) : Sentenceᵢ ℒₒᵣ)⌝ := by
+  simp [substNumeralsᵢ, Sentenceᵢ.quote_def, Rewriting.emb_subst_eq_subst_emb,
+    Semiformulaᵢ.quote_subst]
+  rfl
+
+lemma substNumeralsᵢ_app_quote_quote (σ : Semisentenceᵢ ℒₒᵣ k)
+    (π : Fin k → Semisentenceᵢ ℒₒᵣ k) :
+    substNumeralsᵢ (⌜σ⌝ : V) (fun i ↦ ⌜π i⌝) = ⌜(σ ⇜ fun i ↦ ⌜π i⌝ : Sentenceᵢ ℒₒᵣ)⌝ := by
+  simpa [Sentenceᵢ.coe_quote_eq_quote] using substNumeralsᵢ_app_quote (V := V) σ (fun i ↦ ⌜π i⌝)
+
+noncomputable def substNumeralParamsᵢ (k : ℕ) (φ x : V) : V :=
+  substᵢ ℒₒᵣ (matrixToVec (numeral x :> fun i : Fin k ↦ qqBvar i)) φ
+
+lemma substNumeralParamsᵢ_app_quote (σ π : Semisentenceᵢ ℒₒᵣ (k + 1)) :
+    (substNumeralParamsᵢ k ⌜σ⌝ ⌜π⌝ : V) =
+      ⌜(σ ⇜ (⌜π⌝ :> fun i : Fin k ↦ #i) : Semisentenceᵢ ℒₒᵣ k)⌝ := by
+  simp [substNumeralParamsᵢ, Sentenceᵢ.quote_def, Rewriting.emb_subst_eq_subst_emb,
+    Semiformulaᵢ.quote_subst, Matrix.vecHead]
+  rfl
+
 noncomputable def ssnumᵢ : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
   “y φ x. ∃ n, !numeralGraph n x ∧ ∃ v, !adjoinDef v n 0 ∧ !(substᵢGraph ℒₒᵣ) y v φ”
 
@@ -312,6 +336,67 @@ instance substNumeralᵢ.definable : 𝚺ᴬ₁-Function₂ (substNumeralᵢ : V
   substNumeralᵢ.defined.to_definable
 
 attribute [irreducible] ssnumᵢ
+
+noncomputable def ssnumsᵢ : 𝚺ᴬ₁.Semisentence (k + 2) := .mkSigma
+  “y φ. ∃ n, !lenDef ↑k n ∧
+    (⋀ i, ∃ z, !nthDef z n ↑(i : Fin k).val ∧ !numeralGraph z #i.succ.succ.succ.succ) ∧
+    !(substᵢGraph ℒₒᵣ) y n φ”
+
+instance substNumeralsᵢ.defined :
+    Bounding.HierarchySymbol.DefinedFunction
+      (fun v ↦ substNumeralsᵢ (v 0) (v ·.succ) : (Fin (k + 1) → V) → V) ssnumsᵢ := .mk fun v ↦ by
+  unfold ssnumsᵢ
+  symm
+  suffices
+      v 0 = substᵢ ℒₒᵣ (matrixToVec fun i ↦ numeral (v i.succ.succ)) (v 1) ↔
+      ∃ x, ↑k = len x ∧ (∀ i : Fin k, x.[↑↑i] = numeral (v i.succ.succ)) ∧
+        v 0 = substᵢ ℒₒᵣ x (v 1) by
+    simpa [substNumeralsᵢ, numeral_eq_natCast]
+  constructor
+  · intro h
+    use matrixToVec fun i ↦ numeral (v i.succ.succ)
+    simpa
+  · rintro ⟨x, hx, h, e⟩
+    suffices (matrixToVec fun i ↦ numeral (v i.succ.succ)) = x by simpa [this]
+    apply nth_ext' (k : V)
+    · simp
+    · simp [hx]
+    · intro i hi
+      obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+      simp [h]
+
+attribute [irreducible] ssnumsᵢ
+
+noncomputable def ssnumParamsᵢ (k : ℕ) : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “y φ x. ∃ v, !lenDef ↑(k + 1) v ∧
+    (∃ z, !nthDef z v 0 ∧ !numeralGraph z x) ∧
+    (⋀ i, ∃ z, !nthDef z v ↑(i : Fin k).val.succ ∧ !qqBvarDef z ↑i) ∧
+    !(substᵢGraph ℒₒᵣ) y v φ”
+
+instance substNumeralParamsᵢ.defined :
+    𝚺ᴬ₁-Function₂[V] substNumeralParamsᵢ k via ssnumParamsᵢ k := .mk fun v ↦ by
+  symm
+  unfold ssnumParamsᵢ
+  suffices
+      v 0 = substᵢ ℒₒᵣ (numeral (v 2) ∷ matrixToVec fun i ↦ ^#↑i) (v 1) ↔
+      ∃ x, ↑(k + 1) = len x ∧ x.[0] = numeral (v 2) ∧ (∀ (i : Fin k), x.[↑i + 1] = ^#↑i) ∧
+        v 0 = substᵢ ℒₒᵣ x (v 1) by
+    simpa [substNumeralParamsᵢ, numeral_eq_natCast]
+  constructor
+  · intro h
+    use numeral (v 2) ∷ matrixToVec fun i : Fin k ↦ ^#↑i
+    simpa
+  · rintro ⟨w, wlen, h₀, h₁, he⟩
+    suffices (numeral (v 2) ∷ matrixToVec fun i : Fin k ↦ ^#↑i) = w by simp [this, he]
+    apply nth_ext' ((k + 1 : ℕ) : V) (by simp) wlen.symm
+    intro i hi
+    obtain rfl | ⟨i, rfl⟩ := zero_or_succ i
+    · simp [h₀]
+    · have hi : i < ↑k := by simpa using hi
+      obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+      simp [h₁]
+
+attribute [irreducible] ssnumParamsᵢ
 
 end Arithmetic
 

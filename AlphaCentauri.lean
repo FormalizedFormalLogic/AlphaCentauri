@@ -26,6 +26,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sou
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Cut
+public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.FromDeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp

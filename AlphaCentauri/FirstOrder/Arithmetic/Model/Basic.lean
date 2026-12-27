@@ -365,7 +365,28 @@ def univ : ClosedCut M where
 section
 
 variable {N : Type v} [ORingStructure N] (ι : M ↪ₛ[ℒₒᵣ] N)
-  (hι : ∀ x y, y < ι x → y ∈ Set.range ι)
+
+/-- An embedding with values in a closed cut, as an embedding into the cut. -/
+def codRestrict (J : ClosedCut N) (hJ : ∀ x, ι x ∈ J.carrier) : M ↪ₛ[ℒₒᵣ] J.carrier where
+  toFun x := ⟨ι x, hJ x⟩
+  func' f w := by
+    apply Subtype.ext
+    cases f <;> exact HomClass.func ι _ w
+  rel' r w h := by
+    cases r
+    · exact Subtype.ext <| congrArg ι (show w 0 = w 1 from h)
+    · exact (EmbeddingClass.map_lt_map_iff ι).mpr h
+  toFun_inj x y h := EmbeddingClass.map_inj ι (congrArg Subtype.val h)
+  rel_inv' r w h := by
+    cases r
+    · exact EmbeddingClass.map_inj ι (congrArg Subtype.val h)
+    · exact (EmbeddingClass.map_lt_map_iff ι).mp h
+
+@[simp]
+lemma val_codRestrict (J : ClosedCut N) (hJ : ∀ x, ι x ∈ J.carrier) (x : M) :
+    (J.codRestrict ι hJ x).val = ι x := rfl
+
+variable (hι : ∀ x y, y < ι x → y ∈ Set.range ι)
 
 /-- The image of an embedding which is closed downward under `<`, as a closed cut. -/
 def ofEmbedding : ClosedCut N where
@@ -397,29 +418,47 @@ lemma carrier_ofEmbedding : (ofEmbedding ι hι).carrier = Set.range ι := rfl
 
 /-- An embedding whose image is closed downward under `<` is an isomorphism onto its image. -/
 def isoOfEmbedding : M ≃ₛ[ℒₒᵣ] (ofEmbedding ι hι).carrier where
-  toFun x := ⟨ι x, Set.mem_range_self x⟩
-  func' f w := by
-    apply Subtype.ext
-    cases f <;> exact HomClass.func ι _ w
-  rel' r w h := by
-    cases r
-    · exact Subtype.ext <| congrArg ι (show w 0 = w 1 from h)
-    · exact (EmbeddingClass.map_lt_map_iff ι).mpr h
-  toFun_inj x y h := EmbeddingClass.map_inj ι (congrArg Subtype.val h)
-  rel_inv' r w h := by
-    cases r
-    · exact EmbeddingClass.map_inj ι (congrArg Subtype.val h)
-    · exact (EmbeddingClass.map_lt_map_iff ι).mp h
+  toEmbedding := (ofEmbedding ι hι).codRestrict ι Set.mem_range_self
   toFun_bij := by
     and_intros
     · intro x y h
       exact EmbeddingClass.map_inj ι (congrArg Subtype.val h)
     · rintro ⟨_, x, rfl⟩
-      use x
+      exact ⟨x, rfl⟩
 
 @[simp]
 lemma endExtension_isoOfEmbedding (x : M) :
     (ofEmbedding ι hι).endExtension (isoOfEmbedding ι hι x) = ι x := rfl
+
+end
+
+section
+
+variable {N : Type v} [ORingStructure N] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (ι : M ↪ₛ[ℒₒᵣ] N)
+
+/-- The elements of `N` below an element of the image of an embedding, as a closed cut. -/
+def downwardClosure : ClosedCut N where
+  carrier := {y | ∃ x, y ≤ ι x}
+  succ_mem := by
+    rintro y ⟨x, hx⟩
+    use x + 1
+    simpa using hx
+  mem_of_lt := by
+    rintro y z hyz ⟨x, hx⟩
+    exact ⟨x, hyz.le.trans hx⟩
+  zero_mem := ⟨0, by simp⟩
+  one_mem := ⟨1, by simp⟩
+  add_mem := by
+    rintro y z ⟨x, hx⟩ ⟨w, hw⟩
+    use x + w
+    simpa using add_le_add hx hw
+  mul_mem := by
+    rintro y z ⟨x, hx⟩ ⟨w, hw⟩
+    use x * w
+    simpa using mul_le_mul' hx hw
+
+@[simp]
+lemma mem_downwardClosure {y : N} : y ∈ (downwardClosure ι).carrier ↔ ∃ x, y ≤ ι x := Iff.rfl
 
 end
 
@@ -504,6 +543,24 @@ theorem _root_.FFL.FirstOrder.IsElementary.models_peanoMinus {ι : S ↪ₛ[ℒ�
   have h₁ := models_theory_iff.mp (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻) σ hσ
   simpa [models_iff] using h ((PeanoMinus.prenexBlock σ hσ).rew Rew.emb) rfl ![] (fun _ ↦ 0)
     (by simpa [models_iff] using h₁)
+
+variable (S) in
+/-- Every model of `𝗣𝗔⁻` has an elementary extension with an element above all of the model. -/
+lemma exists_elementarySubstructure_forall_lt [S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] :
+    ∃ (M : Type u) (_ : ORingStructure M) (e : S ≼ₑ[ℒₒᵣ] M) (c : M), ∀ a, e a < c := by
+  let p : FirstOrder.Type ℒₒᵣ S 1 := Set.range fun a ↦ “&a < #0”
+  have hp : p.FinitelySatisfied S id := by
+    intro s hs
+    choose! f hf using fun φ (hφ : φ ∈ s) ↦ hs hφ
+    use ![∑ φ ∈ s, f φ + 1]
+    intro φ hφ
+    rw [← hf φ hφ]
+    simpa [lt_succ_iff_le] using Finset.single_le_sum (f := f) (by simp) hφ
+  obtain ⟨M, _, _, e, c, hc⟩ := hp.exists_realized
+  obtain ⟨_, rfl⟩ := exists_eq_standardModel M
+  use M, inferInstance, e, c 0
+  intro a
+  simpa using hc _ ⟨a, rfl⟩
 
 /-- If `S` embeds onto a `𝚺ᴬ_[n]`-elementary initial segment of a model `M` of `𝗣𝗔⁻`, a
 `𝚷ᴬ_[n]` formula satisfiable in `S` with the parameter `c` is satisfiable in `M`, with the image of

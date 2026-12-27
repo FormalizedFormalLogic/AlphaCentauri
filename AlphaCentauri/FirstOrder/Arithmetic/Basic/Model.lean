@@ -31,6 +31,23 @@ lemma models_iff_of_provable_allClosure {T : ArithmeticTheory} {M : Type*} [ORin
     simpa [models_iff] using models_of_provable (M := M) inferInstance h
   exact h₁ v
 
+/-- Every structure for `ℒₒᵣ` with true equality is the `standardModel` of an `ORingStructure`. -/
+lemma exists_eq_standardModel (M : Type*) [s : Tarski.Structure ℒₒᵣ M]
+    [Tarski.Structure.Eq ℒₒᵣ M] : ∃ _ : ORingStructure M, s = standardModel M := by
+  let _ : ORingStructure M := {
+    zero := (@Semiterm.Operator.Zero.zero ℒₒᵣ _).val ![]
+    one := (@Semiterm.Operator.One.one ℒₒᵣ _).val ![]
+    add x y := (@Semiterm.Operator.Add.add ℒₒᵣ _).val ![x, y]
+    mul x y := (@Semiterm.Operator.Mul.mul ℒₒᵣ _).val ![x, y]
+    lt x y := (@Semiformula.Operator.LT.lt ℒₒᵣ _).val ![x, y] }
+  use inferInstance
+  have : Tarski.Structure.Zero ℒₒᵣ M := ⟨rfl⟩
+  have : Tarski.Structure.One ℒₒᵣ M := ⟨rfl⟩
+  have : Tarski.Structure.Add ℒₒᵣ M := ⟨fun _ _ ↦ rfl⟩
+  have : Tarski.Structure.Mul ℒₒᵣ M := ⟨fun _ _ ↦ rfl⟩
+  have : Tarski.Structure.LT ℒₒᵣ M := ⟨fun _ _ ↦ iff_of_eq rfl⟩
+  exact standardModel_unique M s
+
 section exponential
 
 open Language

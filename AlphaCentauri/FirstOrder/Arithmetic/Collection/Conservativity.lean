@@ -3,9 +3,10 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 
-/-! # `𝚷ᴬ_[n + 2]`-conservativity of `𝗕𝚺 (n + 1)` over `𝗜𝚺 n`
+/-! # Prenex `𝚷ᴬ_[n + 2]`-conservativity of `𝗕𝚺 (n + 1)` over `𝗜𝚺 n`
 
-Models of `𝗜𝚺 n` have cofinal `𝚺ᴬ_[n + 1]`-elementary extensions to models of `𝗕𝚺 (n + 1)`.
+Models of `𝗜𝚺 n` have cofinal extensions to models of `𝗕𝚺 (n + 1)` which are elementary for
+prenex `𝚺ᴬ_[n + 1]` formulas.
 
 - [HP98]
 - [Kay91]
@@ -65,8 +66,8 @@ lemma ClosedCut.isElementary_downwardClosure {n : ℕ} {M : Type*} {N : Type*} [
     obtain ⟨y, hy, h₂⟩ := h₁ _ hd ⟨x, (hψ x).mpr hx⟩
     exact ⟨⟨y, b, hy.le⟩, (hψ y).mp h₂⟩
 
-/-- Every model of `𝗜𝚺 n` has a cofinal `𝚺ᴬ_[n + 1]`-elementary extension to a model of
-`𝗕𝚺 (n + 1)`.
+/-- Every model of `𝗜𝚺 n` has a cofinal extension to a model of `𝗕𝚺 (n + 1)` which is elementary
+for prenex `𝚺ᴬ_[n + 1]` formulas.
 - [HP98] -/
 theorem exists_cofinal_elementarySubstructureOn_models_BSigma (n : ℕ) (M : Type u)
     [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺n] :
@@ -91,7 +92,7 @@ theorem exists_cofinal_elementarySubstructureOn_models_BSigma (n : ℕ) (M : Typ
     change y < e (x + 1)
     simpa [lt_succ_iff_le] using hx
 
-/-- Every `𝚷ᴬ_[n + 2]` sentence provable in `𝗕𝚺 (n + 1)` is provable in `𝗜𝚺 n`.
+/-- Every prenex `𝚷ᴬ_[n + 2]` sentence provable in `𝗕𝚺 (n + 1)` is provable in `𝗜𝚺 n`.
 - [HP98]
 - [Kay91] -/
 theorem BSigma_succ_conservative_ISigma (n : ℕ) :

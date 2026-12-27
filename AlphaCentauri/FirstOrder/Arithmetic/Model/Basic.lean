@@ -294,6 +294,21 @@ structure Cut (M : Type u) [ORingStructure M] where
   succ_mem {a : M} : a ∈ carrier → a + 1 ∈ carrier
   mem_of_lt {a b : M} : a < b → b ∈ carrier → a ∈ carrier
 
+namespace Cut
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (I : Cut M) {a b : M}
+
+lemma mem_of_le (h : a ≤ b) (hb : b ∈ I.carrier) : a ∈ I.carrier := by
+  rcases h.eq_or_lt with rfl | h
+  · exact hb
+  · exact I.mem_of_lt h hb
+
+lemma lt_of_mem_of_not_mem (ha : a ∈ I.carrier) (hb : b ∉ I.carrier) : a < b := by
+  by_contra! h
+  exact hb <| I.mem_of_le h ha
+
+end Cut
+
 /-- A cut closed under the operations of `ℒₒᵣ`, hence a substructure of `M`.
 - [HP98, Definition IV.2.8(2)] -/
 structure ClosedCut (M : Type u) [ORingStructure M] extends Cut M where
@@ -475,6 +490,76 @@ lemma not_models_IDelta_of_proper_cut (I : Cut M) (n : ℕ) (hI : I.Proper)
     (by intro x; rw [h₁ x, h₂ x, not_not])
     ((h₁ 0).mpr h0) (fun x hx ↦ (h₁ (x + 1)).mpr (I.succ_mem ((h₁ x).mp hx)))
   exact hc ((h₁ c).mp (hind c))
+
+namespace Cut.Proper
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+variable {I : Cut M} {P : M → Prop}
+
+/-- Overspill: a definable predicate of the induction class holding on a proper cut holds at some
+element outside it.
+- [Kay91] -/
+lemma overspill {Γ : Polarity} {m : ℕ} [M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] (hI : I.Proper)
+    (hP : Γᴬ_[m].DefinablePred P) (h : ∀ a ∈ I.carrier, P a) : ∃ c ∉ I.carrier, P c := by
+  by_contra! hc
+  obtain ⟨c, hcI⟩ := hI.exists_not_mem
+  have h₁ (x : M) : P x := by
+    induction x using InductionOnHierarchy.succ_induction' (V := M) Γ m with
+    | definable => exact hP
+    | zero => exact h 0 hI.zero_mem
+    | succ y hy =>
+      apply h
+      apply I.succ_mem
+      by_contra hyI
+      exact hc y hyI hy
+  exact hc c hcI (h₁ c)
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ}
+
+/-- A definable predicate unbounded in a proper cut holds at elements outside the cut below any
+given one.
+- [Kay91] -/
+theorem exists_gt_of_unbounded (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ x ∈ I.carrier, ∃ y ∈ I.carrier, x ≤ y ∧ P y) {c : M} (hc : c ∉ I.carrier) :
+    ∃ b < c, b ∉ I.carrier ∧ P b := by
+  have : 𝚺ᴬ_[n + 1]-Predicate P := hP.of_lt (by simp)
+  obtain ⟨z, hz, y, hyc, hzy, hy⟩ := hI.overspill (Γ := 𝚺) (m := n + 1)
+    (P := fun z ↦ ∃ y < c, z ≤ y ∧ P y) (by definability) <| by
+      intro x hx
+      obtain ⟨y, hyI, hxy, hy⟩ := h x hx
+      exact ⟨y, I.lt_of_mem_of_not_mem hyI hc, hxy, hy⟩
+  exact ⟨y, hyc, fun hyI ↦ hz <| I.mem_of_le hzy hyI, hy⟩
+
+/-- Underspill: a definable predicate holding everywhere above a proper cut holds from some element
+of the cut on.
+- [Kay91] -/
+theorem underspill (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P) (h : ∀ c ∉ I.carrier, P c) :
+    ∃ b ∈ I.carrier, ∀ x, b ≤ x → P x := by
+  by_contra! hb
+  obtain ⟨c, hc⟩ := hI.exists_not_mem
+  have : 𝚷ᴬ_[n + 1]-Predicate P := hP.of_lt (by simp)
+  obtain ⟨b, _, hbI, hPb⟩ := hI.exists_gt_of_unbounded (n := n + 1) (P := fun x ↦ ¬P x)
+    (by definability) (by grind) hc
+  exact hPb <| h b hbI
+
+/-- A definable predicate holding at elements arbitrarily low above a proper cut is unbounded in
+the cut.
+- [Kay91] -/
+theorem unbounded_of_forall_exists_lt (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ c ∉ I.carrier, ∃ x < c, x ∉ I.carrier ∧ P x) :
+    ∀ b ∈ I.carrier, ∃ y ∈ I.carrier, b ≤ y ∧ P y := by
+  intro b hb
+  by_contra! hP'
+  have : 𝚷ᴬ_[n + 1]-Predicate P := hP.of_lt (by simp)
+  obtain ⟨c, hc, h₁⟩ := hI.overspill (Γ := 𝚺) (m := n + 1)
+    (P := fun c ↦ ∀ x < c, b ≤ x → ¬P x) (by definability) <| by
+      intro a ha x hx
+      exact hP' x (I.mem_of_lt hx ha)
+  obtain ⟨x, hxc, hxI, hx⟩ := h c hc
+  exact h₁ x hxc (I.lt_of_mem_of_not_mem hb hxI).le hx
+
+end Cut.Proper
 
 end
 

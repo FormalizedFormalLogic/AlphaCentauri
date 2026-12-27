@@ -33,19 +33,16 @@ lemma ClosedCut.isElementary_downwardClosure {n : ℕ} {M : Type*} {N : Type*} [
   · rintro m hm k φ v f ⟨x, hx⟩
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_lt hm
     have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := m + n + 1)
-    let l := k + (φ.val.fvSup + 1)
-    let ω : Rew ℒₒᵣ ℕ k Empty l :=
-      Rew.bind (fun i ↦ #(i.castAdd _)) fun i ↦ #(Fin.natAdd k ⟨min i φ.val.fvSup, by omega⟩)
-    let ψ := φ.rew ω.q
-    let w : Fin l → I.carrier := Fin.append v fun i ↦ f i
+    let l := φ.val.fvSup + k
+    let ψ := φ.rew (φ.val.paramSubst fun i ↦ #(Fin.castLE (by omega) i))
+    let w : Fin l → I.carrier := fun i ↦ if h : i < k then v ⟨i, h⟩ else f (i - k)
     have hψ (x : N) :
         N ⊧/(x :> Subtype.val ∘ w) ψ.val ↔ φ.val.Eval (x :> Subtype.val ∘ v) (Subtype.val ∘ f) := by
-      have h₁ : Function.funEqOn φ.val.FVar? (fun i ↦ (f (min i φ.val.fvSup)).val)
-          (Subtype.val ∘ f) := by
-        intro i hi
-        simp [(lt_fvSup_of_fvar? hi).le]
-      rw [← eval_iff_of_funEqOn φ.val h₁]
-      simp [ψ, eval_rew_q, ω, w, Function.comp_def, -Fin.natAdd_mk]
+      rw [Bounding.Prenex.val_rew]
+      apply eval_toSemisentence (φ := φ.val) _ (Fin.cases (by simp) fun i ↦ by simp [w])
+      intro i
+      change (x :> Subtype.val ∘ w) (Fin.succ ⟨i + k, by omega⟩) = (f i).val
+      simp [w]
     obtain ⟨d, hd⟩ : ∃ d : M, ∀ i, (w i).val < e d := by
       choose g hg using fun i ↦ (w i).property
       obtain ⟨d, hd⟩ := (Set.finite_range g).bddAbove

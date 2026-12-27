@@ -112,9 +112,58 @@ private lemma eval_of_forall_lt (h : IsElementary ℬ[<, ℒₒᵣ].Closure ι) 
     simp only [eval_ballLT, Semiterm.val_fvar] at h₁
     exact h₁ a (he 0)
 
-variable [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hι : IsCofinalEmbedding ι) (h : IsElementary ℬ[<, ℒₒᵣ].Closure ι)
+variable (hι : IsCofinalEmbedding ι) (h : IsElementary ℬ[<, ℒₒᵣ].Closure ι)
 
 include hι h
+
+lemma IsCofinalEmbedding.models_peanoMinus : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
+  have htrans {x y z : N} (hxy : x < y) (hyz : y < z) : x < z := by
+    obtain ⟨b, hb⟩ := hι z
+    let δ : ArithmeticSemiformula M 1 :=
+      ((“#0 < #2” : ArithmeticSemiformula M 3).ballLT #0).ballLT #0
+    have h₁ : δ.Eval ![z] ι := by
+      apply eval_of_forall_lt h (b := b)
+      · exact Bounding.Closure.ballLT_iff.mpr <| Bounding.Closure.ballLT_iff.mpr <|
+          .of_open (by simp)
+      · intro e _
+        simp only [δ, eval_ballLT]
+        intro y hy x hx
+        simpa using hx.trans hy
+      · simpa using hb
+    simp only [δ, eval_ballLT] at h₁
+    simpa using h₁ y hyz x hxy
+  have hbound {n : ℕ} (e : Fin n → N) : ∃ b, ∀ i, e i < ι b := by
+    choose c hc using fun i ↦ hι (e i)
+    obtain ⟨b, hb⟩ := (Set.finite_range c).bddAbove
+    use b + 1
+    intro i
+    exact htrans (hc i) <| (EmbeddingClass.map_lt_map_iff ι).mpr <|
+      lt_succ_iff_le.mpr <| hb <| Set.mem_range_self i
+  have key {Γ : Polarity} {n : ℕ} {φ : ArithmeticSemiformula M n}
+      (hφ : ℬ[<, ℒₒᵣ].PrenexBlock Γ φ) (hΓ : Γ = 𝚷) (H : ∀ e : Fin n → M, φ.Eval e id)
+      (e : Fin n → N) : φ.Eval e ι := by
+    induction hφ with
+    | bounded hφ =>
+      obtain ⟨b, hb⟩ := hbound e
+      exact eval_of_forall_lt h hφ (fun e _ ↦ H e) hb
+    | exs => simp at hΓ
+    | all _ ih =>
+      apply eval_all.mpr
+      intro x
+      apply ih hΓ
+      intro e
+      obtain ⟨a, e, rfl⟩ : ∃ a e', e = a :> e' := ⟨_, _, (Matrix.cons_head_tail e).symm⟩
+      exact eval_all.mp (H e) a
+  apply models_theory_iff.mpr
+  intro σ hσ
+  have h₁ : M↓[ℒₒᵣ] ⊧ σ := models_theory_iff.mp inferInstance σ hσ
+  have h₂ := key ((PeanoMinus.prenexBlock σ hσ).rew (Rew.emb : Rew ℒₒᵣ Empty 0 M 0)) rfl
+    (fun e ↦ by simpa [models_iff, Matrix.empty_eq] using h₁) ![]
+  simpa [models_iff] using h₂
+
+section
+
+variable [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 private lemma HasBoundedEquivalents.exs {n : ℕ} {φ : ArithmeticSemiformula M (n + 1)}
     (ih : HasBoundedEquivalents ι φ) : HasBoundedEquivalents ι (∃¹ φ) := by
@@ -184,9 +233,12 @@ private lemma hasBoundedEquivalents {n : ℕ} (φ : ArithmeticSemiformula M n) :
   | hexs φ ih => exact ih.exs hι h
   | hall φ ih => simpa using (ih.neg.exs hι h).neg
 
+end
+
 /-- A cofinal `𝚫ᴬ₀`-elementary extension of a model of `𝗣𝗔` is elementary.
 - [Kay91] -/
 theorem IsCofinalEmbedding.isElementary : IsElementary (fun _ ↦ True) ι := by
+  have := hι.models_peanoMinus h
   intro n φ _ e f
   let φ' : ArithmeticSemiformula M n := Rew.rewriteMap f ▹ φ
   obtain ⟨b, hb⟩ := (Set.finite_range e).bddAbove

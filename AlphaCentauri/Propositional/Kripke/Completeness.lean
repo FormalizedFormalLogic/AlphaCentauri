@@ -13,7 +13,7 @@ The canonical model of the prime sets of subformulas of a formula, and the finit
 namespace FFL.Propositional
 
 open FFL.Entailment
-open Kripke Kripke.Model
+open Kripke Kripke.Model Kripke.Model.World
 
 namespace Kripke
 
@@ -34,14 +34,6 @@ namespace PrimeSet
 lemma formulas_injective : Function.Injective (formulas : PrimeSet A → Finset (Formula α)) := by
   rintro ⟨_, _, _, _, _⟩ ⟨_, _, _, _, _⟩ rfl
   rfl
-
-instance : PartialOrder (PrimeSet A) where
-  le x y := y.formulas ⊆ x.formulas
-  le_refl _ := subset_rfl
-  le_trans _ _ _ hxy hyz := hyz.trans hxy
-  le_antisymm _ _ hxy hyx := formulas_injective (hyx.antisymm hxy)
-
-@[grind =] lemma le_iff {x y : PrimeSet A} : x ≤ y ↔ y.formulas ⊆ x.formulas := Iff.rfl
 
 instance : Finite (PrimeSet A) :=
   Finite.of_injective
@@ -89,16 +81,25 @@ lemma exists_extension {Γ : Finset (Formula α)} (hΓ : Γ ⊆ A.subformulas)
 
 end PrimeSet
 
-/-- The model of the prime sets of subformulas of `A`, ordered by reverse inclusion. -/
+/-- The model of the prime sets of subformulas of `A`, ordered by inclusion. -/
 def canonicalModel (A : Formula α) : Model (PrimeSet A) α where
-  Val x a := #a ∈ x.formulas
+  Rel' x y := x.formulas ⊆ y.formulas
+  Val' x a := #a ∈ x.formulas
+  rel_refl _ := subset_rfl
+  rel_trans := Finset.Subset.trans
   val_persistent h ha := h ha
 
 namespace canonicalModel
 
+instance : Std.Antisymm (canonicalModel A).Rel :=
+  ⟨fun _ _ Rxy Ryx ↦ PrimeSet.formulas_injective (Rxy.antisymm Ryx)⟩
+
 @[grind =]
-lemma truthlemma {x : PrimeSet A} (hB : B ∈ A.subformulas) :
-    x ⊩[canonicalModel A] B ↔ B ∈ x.formulas := by
+lemma rel_iff {x y : (canonicalModel A).World} : x ≼ y ↔ x.formulas ⊆ y.formulas := Iff.rfl
+
+@[grind =]
+lemma truthlemma {x : (canonicalModel A).World} (hB : B ∈ A.subformulas) :
+    x ⊩ B ↔ B ∈ x.formulas := by
   induction B generalizing x with
   | hatom a => rfl
   | hfalsum =>
@@ -138,13 +139,13 @@ lemma truthlemma {x : PrimeSet A} (hB : B ∈ A.subformulas) :
         exact hBC <| x.mem_of_provable _ hB (Context.deduct hC)
       obtain ⟨y, hy, hyC⟩ := PrimeSet.exists_extension (A := A)
         (Finset.insert_subset hsub.left x.subset_subformulas) hC
-      have hyx : y ≤ x := (Finset.subset_insert _ _).trans hy
+      have Rxy : (canonicalModel A).Rel x y := (Finset.subset_insert _ _).trans hy
       have hyB : y ⊩[canonicalModel A] B := (ihB hsub.left).mpr <| hy (Finset.mem_insert_self _ _)
-      exact hyC <| Context.by_axm <| (ihC hsub.right).mp <| h y hyx hyB
-    · intro h y hyx hyB
+      exact hyC <| Context.by_axm <| (ihC hsub.right).mp <| h y Rxy hyB
+    · intro h y Rxy hyB
       apply (ihC hsub.right).mpr
       exact y.mem_of_provable _ hsub.right <|
-        Context.mdp (Context.by_axm (hyx h)) (Context.by_axm ((ihB hsub.left).mp hyB))
+        Context.mdp (Context.by_axm (Rxy h)) (Context.by_axm ((ihB hsub.left).mp hyB))
 
 end canonicalModel
 
@@ -160,11 +161,11 @@ variable {α : Type u} {A : Formula α}
 partial orders. -/
 theorem provability_TFAE : [
     (Hilbert.Int : Hilbert α) ⊢ A,
-    ∀ {κ : Type u} [Preorder κ] (M : Kripke.Model κ α), M ⊧ A,
-    ∀ {κ : Type u} [PartialOrder κ] [Finite κ] (M : Kripke.Model κ α), M ⊧ A
+    ∀ {κ : Type u} (M : Kripke.Model κ α), M ⊧ A,
+    ∀ {κ : Type u} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A
   ].TFAE := by
-  tfae_have 1 → 2 := fun h _ _ M ↦ kripke_sound M h
-  tfae_have 2 → 3 := fun h _ _ _ M ↦ h M
+  tfae_have 1 → 2 := fun h _ M ↦ kripke_sound M h
+  tfae_have 2 → 3 := fun h _ M _ _ ↦ h M
   tfae_have 3 → 1 := by
     classical
     intro h
@@ -180,12 +181,12 @@ theorem provability_TFAE : [
 
 theorem provable_iff_forall_kripke :
     (Hilbert.Int : Hilbert α) ⊢ A ↔
-      ∀ {κ : Type u} [Preorder κ] (M : Kripke.Model κ α), M ⊧ A :=
+      ∀ {κ : Type u} (M : Kripke.Model κ α), M ⊧ A :=
   provability_TFAE.out 1 2
 
 theorem provable_iff_forall_finite_kripke :
     (Hilbert.Int : Hilbert α) ⊢ A ↔
-      ∀ {κ : Type u} [PartialOrder κ] [Finite κ] (M : Kripke.Model κ α), M ⊧ A :=
+      ∀ {κ : Type u} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A :=
   provability_TFAE.out 1 3
 
 end Hilbert.Int

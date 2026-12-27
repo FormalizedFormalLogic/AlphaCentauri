@@ -2,12 +2,12 @@ module
 
 public import Foundation.Logic.Semantics
 public import Foundation.Propositional.Hilbert.Basic
-public import Mathlib.Order.Minimal
+public import Mathlib.Order.Preorder.Finite
 
 /-!
 # Kripke semantics for intuitionistic propositional logic
 
-Worlds are preordered with later worlds smaller: `y ≤ x` says that `y` is accessible from `x`.
+Kripke models on a preorder `≼`, where `x ≼ y` says that `y` is accessible from `x`, and forcing.
 -/
 
 @[expose] public section
@@ -16,74 +16,120 @@ namespace FFL.Propositional
 
 namespace Kripke
 
-/-- A Kripke model on a preorder of worlds (later worlds are smaller), with a valuation persisting
-to later worlds. -/
-structure Model (κ : Type*) [Preorder κ] (α : Type*) where
-  Val : κ → α → Prop
-  val_persistent : ∀ {x y : κ} {a : α}, y ≤ x → Val x a → Val y a
-
-attribute [grind →] Model.val_persistent
+/-- A Kripke model: a preorder `Rel'` and a valuation persistent along it. -/
+structure Model (κ : Type*) (α : Type*) where
+  Rel' : κ → κ → Prop
+  Val' : κ → α → Prop
+  rel_refl : ∀ x, Rel' x x
+  rel_trans : ∀ {x y z}, Rel' x y → Rel' y z → Rel' x z
+  val_persistent : ∀ {x y a}, Rel' x y → Val' x a → Val' y a
 
 namespace Model
 
-variable {κ α : Type*} [Preorder κ] {M : Model κ α} {x y : κ} {a : α} {A B : Formula α}
+variable {κ α : Type*} {M : Model κ α}
 
-def Forces (M : Model κ α) (x : κ) : Formula α → Prop
-  | .atom a => M.Val x a
-  | .falsum => False
-  | .and A B => Forces M x A ∧ Forces M x B
-  | .or A B => Forces M x A ∨ Forces M x B
-  | .imp A B => ∀ y ≤ x, Forces M y A → Forces M y B
+attribute [grind .] rel_refl
+attribute [grind →] rel_trans val_persistent
 
-scoped notation:45 x:46 " ⊩[" M "] " A:46 => FFL.Propositional.Kripke.Model.Forces M x A
+abbrev World (_ : Model κ α) := κ
 
-scoped notation:45 x:46 " ⊮[" M "] " A:46 => ¬FFL.Propositional.Kripke.Model.Forces M x A
+abbrev Rel {M : Model κ α} : M.World → M.World → Prop := M.Rel'
+scoped infix:60 " ≼ " => Rel
 
-@[simp, grind =] lemma forces_atom : x ⊩[M] #a ↔ M.Val x a := Iff.rfl
+abbrev Val {M : Model κ α} : M.World → α → Prop := M.Val'
 
-@[simp, grind .] lemma not_forces_bot : x ⊮[M] ⊥ := id
+instance : CoeFun (Model κ α) (fun M ↦ M.World → α → Prop) := ⟨fun M ↦ M.Val⟩
 
-@[simp, grind .] lemma forces_top : x ⊩[M] ⊤ := fun _ _ ↦ id
+instance : Std.Refl M.Rel := ⟨M.rel_refl⟩
 
-@[simp, grind =] lemma forces_and : x ⊩[M] A ⋏ B ↔ x ⊩[M] A ∧ x ⊩[M] B := Iff.rfl
+instance : IsTrans _ M.Rel := ⟨fun _ _ _ ↦ M.rel_trans⟩
 
-@[simp, grind =] lemma forces_or : x ⊩[M] A ⋎ B ↔ x ⊩[M] A ∨ x ⊩[M] B := Iff.rfl
+end Model
+
+namespace Model.World
+
+open Model
+
+variable {κ α : Type*} {M : Model κ α} {x y : M.World} {a : α} {A B : Formula α}
+
+/-- Every world accessible from `x` accesses `x`. -/
+def IsMaximal (x : M.World) : Prop := ∀ y, x ≼ y → y ≼ x
+
+lemma exists_rel_isMaximal [Finite M.World] (x : M.World) : ∃ y, x ≼ y ∧ y.IsMaximal := by
+  let _ : Preorder M.World :=
+    { le := M.Rel, le_refl := M.rel_refl, le_trans := fun _ _ _ ↦ M.rel_trans }
+  obtain ⟨y, hxy, hy⟩ := Set.finite_univ.exists_le_maximal (Set.mem_univ x)
+  exact ⟨y, hxy, fun _ hyz ↦ hy.le_of_ge trivial hyz⟩
+
+def Forces (M : Model κ α) (x : M.World) : Formula α → Prop
+  | #a => M x a
+  | ⊥ => False
+  | A ⋏ B => Forces M x A ∧ Forces M x B
+  | A ⋎ B => Forces M x A ∨ Forces M x B
+  | A 🡒 B => ∀ y, x ≼ y → Forces M y A → Forces M y B
+
+scoped notation:55 x:56 " ⊩[" M "] " A:56 => Forces M x A
+
+scoped notation:55 x:56 " ⊮[" M "] " A:56 => ¬Forces M x A
+
+scoped notation:55 x:56 " ⊩ " A:56 => Forces _ x A
+
+scoped notation:55 x:56 " ⊮ " A:56 => ¬Forces _ x A
+
+@[simp, grind =] lemma forces_atom : x ⊩ #a ↔ M x a := Iff.rfl
+
+@[simp, grind .] lemma not_forces_bot : x ⊮ ⊥ := id
+
+@[simp, grind .] lemma forces_top : x ⊩ ⊤ := fun _ _ ↦ id
+
+@[simp, grind =] lemma forces_and : x ⊩ A ⋏ B ↔ x ⊩ A ∧ x ⊩ B := Iff.rfl
+
+@[simp, grind =] lemma forces_or : x ⊩ A ⋎ B ↔ x ⊩ A ∨ x ⊩ B := Iff.rfl
 
 @[simp, grind =]
-lemma forces_imp : x ⊩[M] A 🡒 B ↔ ∀ y ≤ x, y ⊩[M] A → y ⊩[M] B := Iff.rfl
+lemma forces_imp : x ⊩ A 🡒 B ↔ ∀ y, x ≼ y → y ⊩ A → y ⊩ B := Iff.rfl
 
-@[simp, grind =] lemma forces_neg : x ⊩[M] ∼A ↔ ∀ y ≤ x, y ⊮[M] A := Iff.rfl
+@[simp, grind =] lemma forces_neg : x ⊩ ∼A ↔ ∀ y, x ≼ y → y ⊮ A := Iff.rfl
 
 @[grind →]
-lemma Forces.mono (hyx : y ≤ x) (h : x ⊩[M] A) : y ⊩[M] A := by
+lemma Forces.mono (Rxy : x ≼ y) (h : x ⊩ A) : y ⊩ A := by
   induction A generalizing x y with
-  | hatom a => exact M.val_persistent hyx h
+  | hatom a => exact M.val_persistent Rxy h
   | hfalsum => exact h
-  | hand A B ihA ihB => exact ⟨ihA hyx h.left, ihB hyx h.right⟩
-  | hor A B ihA ihB => exact h.imp (ihA hyx) (ihB hyx)
-  | himp A B => exact fun z hzy ↦ h z (hzy.trans hyx)
+  | hand A B ihA ihB => exact ⟨ihA Rxy h.left, ihB Rxy h.right⟩
+  | hor A B ihA ihB => exact h.imp (ihA Rxy) (ihB Rxy)
+  | himp A B => exact fun z Ryz ↦ h z (M.rel_trans Rxy Ryz)
 
-/-- At a world with no properly later world, implication is read at that world alone. -/
+/-- At a maximal world, implication is read at that world alone. -/
 @[grind =]
-lemma forces_imp_of_isMin (hx : IsMin x) :
-    x ⊩[M] A 🡒 B ↔ (x ⊩[M] A → x ⊩[M] B) := by
+lemma forces_imp_of_isMaximal (hx : x.IsMaximal) :
+    x ⊩ A 🡒 B ↔ (x ⊩ A → x ⊩ B) := by
   constructor
   · intro h
-    exact h x le_rfl
-  · intro h y hyx hA
-    exact (h (hA.mono (hx hyx))).mono hyx
+    exact h x (M.rel_refl x)
+  · intro h y Rxy hA
+    exact (h (hA.mono (hx y Rxy))).mono Rxy
 
-instance : Semantics (Model κ α) (Formula α) := ⟨fun M A ↦ ∀ x, x ⊩[M] A⟩
+end Model.World
 
-@[grind =] lemma models_iff : M ⊧ A ↔ ∀ x, x ⊩[M] A := Iff.rfl
+namespace Model
+
+open World
+
+variable {κ α : Type*}
+
+instance : Semantics (Model κ α) (Formula α) := ⟨fun M A ↦ ∀ x : M.World, x ⊩ A⟩
+
+@[grind =]
+lemma models_iff {M : Model κ α} {A : Formula α} : M ⊧ A ↔ ∀ x : M.World, x ⊩ A := Iff.rfl
 
 end Model
 
 end Kripke
 
-open Kripke Kripke.Model
+open Kripke Kripke.Model Kripke.Model.World
 
-variable {κ α : Type*} [Preorder κ] {A : Formula α}
+variable {κ α : Type*} {A : Formula α}
 
 theorem Hilbert.Int.kripke_sound (M : Kripke.Model κ α) (h : (Hilbert.Int : Hilbert α) ⊢ A) :
     M ⊧ A := by
@@ -93,18 +139,19 @@ theorem Hilbert.Int.kripke_sound (M : Kripke.Model κ α) (h : (Hilbert.Int : Hi
   | axm hA =>
     obtain ⟨B, rfl⟩ := hA
     exact fun _ _ h ↦ h.elim
-  | mdp _ _ ih₁ ih₂ => exact ih₁ x x le_rfl (ih₂ x)
+  | mdp _ _ ih₁ ih₂ => exact ih₁ x x (M.rel_refl x) (ih₂ x)
   | verum => exact forces_top
   | implyS =>
-    exact fun y _ h₁ z hzy h₂ w hwz hA ↦ h₁ w (hwz.trans hzy) hA w le_rfl (h₂ w hwz hA)
-  | implyK => exact fun y _ hA z hzy _ ↦ hA.mono hzy
+    exact fun y _ h₁ z Ryz h₂ w Rzw hA ↦
+      h₁ w (M.rel_trans Ryz Rzw) hA w (M.rel_refl w) (h₂ w Rzw hA)
+  | implyK => exact fun y _ hA z Ryz _ ↦ hA.mono Ryz
   | andElimL => exact fun y _ h ↦ h.left
   | andElimR => exact fun y _ h ↦ h.right
-  | andIntro => exact fun y _ hA z hzy hB ↦ ⟨hA.mono hzy, hB⟩
+  | andIntro => exact fun y _ hA z Ryz hB ↦ ⟨hA.mono Ryz, hB⟩
   | orIntroL => exact fun y _ h ↦ .inl h
   | orIntroR => exact fun y _ h ↦ .inr h
   | orElim =>
-    exact fun y _ h₁ z hzy h₂ w hwz h ↦ h.elim (h₁ w (hwz.trans hzy)) (h₂ w hwz)
+    exact fun y _ h₁ z Ryz h₂ w Rzw h ↦ h.elim (h₁ w (M.rel_trans Ryz Rzw)) (h₂ w Rzw)
 
 end FFL.Propositional
 

@@ -24,9 +24,9 @@ open scoped FFL.FirstOrder.KripkeStructure
 
 - [Kha22]
 - [Weh96] -/
-theorem domainStructure_models_of_peano_pi2 {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) (w : K)
-    {k : ℕ} {ψ : ArithmeticSemisentence k} (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : 𝗣𝗔 ⊢ ∀¹* ψ) : (K.domainStructure w).toStruc ⊧ ∀¹* ψ := by
+theorem domainStructure_models_of_peano_pi2 {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)
+    (x : K.World) {k : ℕ} {ψ : ArithmeticSemisentence k} (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : 𝗣𝗔 ⊢ ∀¹* ψ) : (K.domainStructure x).toStruc ⊧ ∀¹* ψ := by
   apply Kripke.Structure.domainStructure_models_of_models_toIntuitionistic
   rw [Semiformula.toIntuitionistic_allClosure]
   exact Kripke.Structure.sound_theory (provable_of_peano_pi2 hψ h) hK
@@ -37,18 +37,18 @@ in the classical structure on the domain of the world.
 - [Kha22]
 - [Mar93]
 - [vDMKV86] -/
-theorem forces_toIntuitionistic_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {w : K}
-    {Γ : Polarity} {n : ℕ} {δ : ArithmeticSemisentence n} (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ)
-    {bv : Fin n → K.Domain w} :
-    w ⊩[fun i ↦ bv i|Empty.elim] δⁱ ↔ δ.Eval (s := K.domainStructure w) bv Empty.elim := by
-  have e : (fun x ↦ ((Empty.elim x : K.Domain w) : K.Carrier)) = Empty.elim :=
+theorem forces_toIntuitionistic_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)
+    {x : K.World} {Γ : Polarity} {n : ℕ} {δ : ArithmeticSemisentence n}
+    (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) {bv : Fin n → K.Domain x} :
+    x ⊩[fun i ↦ bv i|Empty.elim] δⁱ ↔ δ.Eval (s := K.domainStructure x) bv Empty.elim := by
+  have e : (fun i ↦ ((Empty.elim i : K.Domain x) : K.Carrier)) = Empty.elim :=
     Subsingleton.elim _ _
   constructor
   · intro h
     exact Kripke.Structure.Forces.eval_of_toIntuitionistic (by rwa [e])
   · intro h
     rcases Kripke.Structure.Forces.of_allClosure
-      (K.sound_theory (provable_toIntuitionistic_or_neg hδ) hK w)
+      (K.sound_theory (provable_toIntuitionistic_or_neg hδ) hK x)
       (bv := fun i ↦ bv i) (fun i ↦ (bv i).property) with h' | h'
     · exact h'
     · have h₁ := Kripke.Structure.Forces.eval_of_toIntuitionistic (φ := ∼δ) (bv := bv)
@@ -60,7 +60,7 @@ section
 
 attribute [local instance] Kripke.Structure.domainStructure
 
-variable {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {w v : K} (h : v ≤ w)
+variable {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {x y : K.World} (h : x ≼ y)
 
 include hK h
 
@@ -68,14 +68,14 @@ lemma isElementary_domainEmbedding :
     IsElementary ℬ[<, ℒₒᵣ].Closure (IntuitionisticPeanoMinus.domainEmbedding
       (hK.of_subset Set.subset_union_left) h) := by
   have h₁ : ∀ {k : ℕ} {δ : ArithmeticSemisentence k}, ℬ[<, ℒₒᵣ].Closure δ →
-      ∀ u : Fin k → K.Domain w, δ.Eval u Empty.elim →
+      ∀ u : Fin k → K.Domain x, δ.Eval u Empty.elim →
         δ.Eval (IntuitionisticPeanoMinus.domainEmbedding
           (hK.of_subset Set.subset_union_left) h ∘ u) Empty.elim := by
     intro k δ hδ u h₂
     have hδ' : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 δ := .bounded _ _ _ hδ
     apply (forces_toIntuitionistic_iff_eval hK hδ').mp
     exact ((forces_toIntuitionistic_iff_eval hK hδ').mpr h₂).monotone
-      (fun i ↦ (u i).property) (fun x ↦ x.elim) h
+      (fun i ↦ (u i).property) (fun i ↦ i.elim) h
   apply IsElementary.of_rew
   intro n k φ hφ ω u
   constructor
@@ -87,7 +87,7 @@ lemma isElementary_domainEmbedding :
 
 /-- In a Kripke model of `𝗛𝗔`, the classical structure on the domain of a world is an elementary
 substructure, for bounded formulas, of the one of every later world. -/
-def domainElementarySubstructure : K.Domain w ≼ₑ[ℒₒᵣ; ℬ[<, ℒₒᵣ].Closure] K.Domain v where
+def domainElementarySubstructure : K.Domain x ≼ₑ[ℒₒᵣ; ℬ[<, ℒₒᵣ].Closure] K.Domain y where
   emb := IntuitionisticPeanoMinus.domainEmbedding (hK.of_subset Set.subset_union_left) h
   isElementary := isElementary_domainEmbedding hK h
 
@@ -95,13 +95,13 @@ end
 
 /-- In a Kripke model of `𝗛𝗔`, a world forces a bounded formula preceded by existential quantifiers
 if and only if the formula is true in the classical structure on the domain of the world. -/
-theorem forces_toIntuitionistic_exsItr_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {w : K}
-    {Γ : Polarity} {n k : ℕ} {δ : ArithmeticSemisentence (n + k)}
-    (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) {bv : Fin n → K.Domain w} :
-    w ⊩[fun i ↦ bv i|Empty.elim] (∃¹^[k] δ)ⁱ ↔
-      (∃¹^[k] δ).Eval (s := K.domainStructure w) bv Empty.elim := by
-  have h₁ : ∀ b : Fin (n + k) → K.Domain w, w ⊩[fun i ↦ b i|Empty.elim] δⁱ ↔
-      δ.Eval (s := K.domainStructure w) b Empty.elim :=
+theorem forces_toIntuitionistic_exsItr_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)
+    {x : K.World} {Γ : Polarity} {n k : ℕ} {δ : ArithmeticSemisentence (n + k)}
+    (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) {bv : Fin n → K.Domain x} :
+    x ⊩[fun i ↦ bv i|Empty.elim] (∃¹^[k] δ)ⁱ ↔
+      (∃¹^[k] δ).Eval (s := K.domainStructure x) bv Empty.elim := by
+  have h₁ : ∀ b : Fin (n + k) → K.Domain x, x ⊩[fun i ↦ b i|Empty.elim] δⁱ ↔
+      δ.Eval (s := K.domainStructure x) b Empty.elim :=
     fun _ ↦ forces_toIntuitionistic_iff_eval hK hδ
   clear hδ
   induction k with
@@ -109,8 +109,8 @@ theorem forces_toIntuitionistic_exsItr_iff_eval {K : Kripke.Structure ℒₒᵣ}
   | succ k ih =>
     apply ih (δ := ∃¹ δ)
     intro b
-    have h₂ : ∀ x : K.Domain w, (fun i : Fin (n + (k + 1)) ↦ ((x :> b) i : K.Carrier)) =
-        (x : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
+    have h₂ : ∀ a : K.Domain x, (fun i : Fin (n + (k + 1)) ↦ ((a :> b) i : K.Carrier)) =
+        (a : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
       fun _ ↦ funext <| Fin.cases rfl fun _ ↦ rfl
     simp [← h₁, h₂]
 

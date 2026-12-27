@@ -147,19 +147,19 @@ theorem provable_toIntuitionistic_or_neg (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0
 theorem provable_toIntuitionistic_or_not (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) :
     𝗛𝗔 ⊢ ∀¹* (δⁱ ⋎ ∼δⁱ) := by
   apply Theoryᵢ.complete
-  intro K hK w
+  intro K hK x
   apply Kripke.Structure.Forces.allClosure
-  intro v _ bv hbv
+  intro y _ bv hbv
   have h := Kripke.Structure.Forces.of_allClosure
-    (K.sound_theory (provable_toIntuitionistic_or_neg hδ) hK v) hbv
+    (K.sound_theory (provable_toIntuitionistic_or_neg hδ) hK y) hbv
   rcases h with h | h
   · exact .inl h
   · right
-    intro u hu h'
+    intro z hz h'
     apply Kripke.Structure.Forces.not_toIntuitionistic_neg
-      (bv := fun i ↦ ⟨bv i, K.domain_antimonotone hu (hbv i)⟩) (fv := Empty.elim) (φ := δ)
+      (bv := fun i ↦ ⟨bv i, K.domain_monotone hz (hbv i)⟩) (fv := Empty.elim) (φ := δ)
     · convert h'
-    · convert h.monotone hbv (by simp) hu
+    · convert h.monotone hbv (by simp) hz
 
 end HeytingArithmetic
 

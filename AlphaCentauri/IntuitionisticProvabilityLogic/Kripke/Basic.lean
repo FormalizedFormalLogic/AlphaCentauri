@@ -191,7 +191,7 @@ variable {κ α β : Type*}
 def subst (M : Model κ α) (s : Substitution β α) : Model κ β where
   IRel' := M.IRel'
   MRel' := M.MRel'
-  Val' x a := x ⊩[M] s a
+  Val' x a := x ⊩ s a
   iRel_refl := M.iRel_refl
   iRel_trans := M.iRel_trans
   val_persistent h ha := Forces.mono (M := M) h ha
@@ -199,7 +199,7 @@ def subst (M : Model κ α) (s : Substitution β α) : Model κ β where
 
 variable {M : Model κ α} {s : Substitution β α}
 
-lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩[M] A⟦s⟧ := by
+lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩ A⟦s⟧ := by
   induction A generalizing x with
   | atom | falsum => rfl
   | and A B ihA ihB => exact and_congr ihA ihB

@@ -11,8 +11,7 @@ public import Mathlib.Basic.Finite.Sum
 
 namespace FFL.Propositional.Kripke
 
-/-- `P` with a new minimal element `leaf x` for each `x : P`, where `leaf x ≤ world y` iff
-`x ≤ y`. -/
+/-- `P` with a new element `leaf x` for each `x : P`. -/
 inductive WithLeaves (P : Type*)
   | world (x : P)
   | leaf (x : P)
@@ -28,84 +27,87 @@ instance [Finite P] : Finite (WithLeaves P) :=
     | world x => ⟨.inl x, rfl⟩
     | leaf x => ⟨.inr x, rfl⟩
 
-instance [LE P] : LE (WithLeaves P) where
-  le
-    | world x, world y => x ≤ y
-    | leaf x, world y => x ≤ y
-    | leaf x, leaf y => x = y
-    | world _, leaf _ => False
+/-- The extension of `R` in which `leaf y` is accessible from `world x` iff `R x y`, and from no
+other leaf. -/
+def Rel (R : P → P → Prop) : WithLeaves P → WithLeaves P → Prop
+  | world x, world y => R x y
+  | world x, leaf y => R x y
+  | leaf x, leaf y => x = y
+  | leaf _, world _ => False
 
-section LE
+variable {R : P → P → Prop} {x y : P}
 
-variable [LE P] {x y : P}
+@[simp, grind =] lemma rel_world_world : Rel R (world x) (world y) ↔ R x y := Iff.rfl
 
-@[simp, grind =] lemma world_le_world : world x ≤ world y ↔ x ≤ y := Iff.rfl
+@[simp, grind =] lemma rel_world_leaf : Rel R (world x) (leaf y) ↔ R x y := Iff.rfl
 
-@[simp, grind =] lemma leaf_le_world : leaf x ≤ world y ↔ x ≤ y := Iff.rfl
+@[simp, grind =] lemma rel_leaf_leaf : Rel R (leaf x) (leaf y) ↔ x = y := Iff.rfl
 
-@[simp, grind =] lemma leaf_le_leaf : leaf x ≤ leaf y ↔ x = y := Iff.rfl
+@[simp, grind .] lemma not_rel_leaf_world : ¬Rel R (leaf x) (world y) := id
 
-@[simp, grind .] lemma not_world_le_leaf : ¬world x ≤ leaf y := id
-
-end LE
-
-instance [Preorder P] : Preorder (WithLeaves P) where
-  le_refl
-    | world x => le_refl x
+instance [Std.Refl R] : Std.Refl (Rel R) where
+  refl
+    | world x => Std.Refl.refl (r := R) x
     | leaf _ => rfl
-  le_trans a b c hab hbc := by
-    cases a <;> cases b <;> cases c <;> grind [le_trans]
 
-instance [PartialOrder P] : PartialOrder (WithLeaves P) where
-  le_antisymm a b hab hba := by
-    cases a <;> cases b <;> grind [le_antisymm]
+instance [IsTrans P R] : IsTrans (WithLeaves P) (Rel R) where
+  trans a b c hab hbc := by
+    cases a <;> cases b <;> cases c <;> grind [IsTrans.trans (r := R)]
 
-@[simp, grind .]
-lemma isMin_leaf [Preorder P] (x : P) : IsMin (leaf x) := by
-  intro y hy
-  cases y <;> grind
+instance [Std.Antisymm R] : Std.Antisymm (Rel R) where
+  antisymm a b hab hba := by
+    cases a <;> cases b <;> grind [Std.Antisymm.antisymm (r := R)]
 
 end WithLeaves
 
 namespace Model
 
-open WithLeaves
+open WithLeaves World
 
-variable {κ α : Type*} [Preorder κ] {M : Model κ α} {m : κ → κ} {hm : ∀ x, m x ≤ x} {x : κ}
+variable {κ α : Type*} {M : Model κ α} {m : M.World → M.World} {hm : ∀ x, x ≼ m x} {x : M.World}
   {a : α} {A : Formula α}
 
-/-- `M` with a leaf below every world `x`, carrying the valuation of the later world `m x`. -/
-def addLeaves (M : Model κ α) (m : κ → κ) (hm : ∀ x, m x ≤ x) : Model (WithLeaves κ) α where
-  Val
-    | world x => M.Val x
-    | leaf x => M.Val (m x)
-  val_persistent {x y a} hyx h := by
+/-- `M` with a leaf above every world `x`, carrying the valuation of the later world `m x`. -/
+def addLeaves (M : Model κ α) (m : M.World → M.World) (hm : ∀ x, x ≼ m x) :
+    Model (WithLeaves M.World) α where
+  Rel' := WithLeaves.Rel M.Rel
+  Val'
+    | world x => M x
+    | leaf x => M (m x)
+  rel_refl := Std.Refl.refl
+  rel_trans := IsTrans.trans _ _ _
+  val_persistent {x y a} Rxy h := by
     cases x <;> cases y
-    case world.world => exact M.val_persistent hyx h
-    case world.leaf x y => exact M.val_persistent ((hm y).trans hyx) h
-    case leaf.world => exact absurd hyx not_world_le_leaf
-    case leaf.leaf => rwa [leaf_le_leaf.mp hyx]
+    case world.world => exact M.val_persistent Rxy h
+    case world.leaf x y => exact M.val_persistent (M.rel_trans Rxy (hm y)) h
+    case leaf.world => exact absurd Rxy not_rel_leaf_world
+    case leaf.leaf => rwa [← rel_leaf_leaf.mp Rxy]
 
 @[simp, grind =]
-lemma addLeaves_val_world : (M.addLeaves m hm).Val (world x) a ↔ M.Val x a := Iff.rfl
+lemma addLeaves_val_world : (M.addLeaves m hm) (world x) a ↔ M x a := Iff.rfl
 
 @[simp, grind =]
-lemma addLeaves_val_leaf : (M.addLeaves m hm).Val (leaf x) a ↔ M.Val (m x) a := Iff.rfl
+lemma addLeaves_val_leaf : (M.addLeaves m hm) (leaf x) a ↔ M (m x) a := Iff.rfl
+
+lemma isMaximal_leaf : World.IsMaximal (M := M.addLeaves m hm) (leaf x) := by
+  rintro (y | y) h
+  · exact False.elim h
+  · exact Eq.symm (a := x) h
 
 @[simp, grind =]
-lemma forces_addLeaves_leaf (hmin : IsMin (m x)) :
-    leaf x ⊩[M.addLeaves m hm] A ↔ m x ⊩[M] A := by
+lemma forces_addLeaves_leaf (hmax : (m x).IsMaximal) :
+    leaf x ⊩[M.addLeaves m hm] A ↔ m x ⊩ A := by
   induction A with
   | hatom a => rfl
   | hfalsum => rfl
   | hand A B ihA ihB => exact and_congr ihA ihB
   | hor A B ihA ihB => exact or_congr ihA ihB
   | himp A B ihA ihB =>
-    rw [forces_imp_of_isMin (isMin_leaf x), forces_imp_of_isMin hmin, ihA, ihB]
+    rw [forces_imp_of_isMaximal isMaximal_leaf, forces_imp_of_isMaximal hmax, ihA, ihB]
 
 @[simp, grind =]
-lemma forces_addLeaves_world (hmin : ∀ x, IsMin (m x)) :
-    world x ⊩[M.addLeaves m hm] A ↔ x ⊩[M] A := by
+lemma forces_addLeaves_world (hmax : ∀ x, (m x).IsMaximal) :
+    world x ⊩[M.addLeaves m hm] A ↔ x ⊩ A := by
   induction A generalizing x with
   | hatom a => rfl
   | hfalsum => rfl
@@ -113,14 +115,14 @@ lemma forces_addLeaves_world (hmin : ∀ x, IsMin (m x)) :
   | hor A B ihA ihB => exact or_congr ihA ihB
   | himp A B ihA ihB =>
     constructor
-    · intro h y hyx hA
-      exact ihB.mp <| h (world y) hyx (ihA.mpr hA)
-    · intro h z hzx hA
+    · intro h y Rxy hA
+      exact ihB.mp <| h (world y) Rxy (ihA.mpr hA)
+    · intro h z Rxz hA
       cases z with
-      | world y => exact ihB.mpr <| h y hzx (ihA.mp hA)
+      | world y => exact ihB.mpr <| h y Rxz (ihA.mp hA)
       | leaf y =>
-        apply (forces_addLeaves_leaf (hmin y)).mpr
-        exact h (m y) ((hm y).trans hzx) ((forces_addLeaves_leaf (hmin y)).mp hA)
+        apply (forces_addLeaves_leaf (hmax y)).mpr
+        exact h (m y) (M.rel_trans Rxz (hm y)) ((forces_addLeaves_leaf (hmax y)).mp hA)
 
 end Model
 

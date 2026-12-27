@@ -460,49 +460,86 @@ lemma overspill {Γ : Polarity} {m : ℕ} [M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 
       exact hc y hyI hy
   exact hc c hcI (h₁ c)
 
-variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ}
+variable {n : ℕ}
 
-/-- A definable predicate unbounded in a proper cut holds at elements outside the cut below any
-given one.
+section
+
+variable {Γ : Polarity} [M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n]
+
+/-- A definable predicate of the induction class unbounded in a proper cut holds at elements outside
+the cut below any given one.
 - [Kay91] -/
-theorem exists_gt_of_unbounded (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+theorem exists_gt_of_unbounded (hI : I.Proper) (hP : Γᴬ_[n].DefinablePred P)
     (h : ∀ x ∈ I.carrier, ∃ y ∈ I.carrier, x ≤ y ∧ P y) {c : M} (hc : c ∉ I.carrier) :
     ∃ b < c, b ∉ I.carrier ∧ P b := by
-  have : 𝚺ᴬ_[n + 1]-Predicate P := hP.of_lt (by simp)
-  obtain ⟨z, hz, y, hyc, hzy, hy⟩ := hI.overspill (Γ := 𝚺) (m := n + 1)
-    (P := fun z ↦ ∃ y < c, z ≤ y ∧ P y) (by definability) <| by
-      intro x hx
-      obtain ⟨y, hyI, hxy, hy⟩ := h x hx
-      exact ⟨y, I.lt_of_mem_of_not_mem hyI hc, hxy, hy⟩
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n)
+  have h₁ : Γᴬ_[n].DefinablePred fun z ↦ ∃ y < c, z ≤ y ∧ P y := by
+    apply Bounding.HierarchySymbol.Definable.arithmetic_bexs_blt (by simp)
+    apply Bounding.HierarchySymbol.Definable.and
+    · exact Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂ (by simp) (by simp)
+    · exact hP.retraction ![0]
+  obtain ⟨z, hz, y, hyc, hzy, hy⟩ := hI.overspill h₁ <| by
+    intro x hx
+    obtain ⟨y, hyI, hxy, hy⟩ := h x hx
+    exact ⟨y, I.lt_of_mem_of_not_mem hyI hc, hxy, hy⟩
   exact ⟨y, hyc, fun hyI ↦ hz <| I.mem_of_le hzy hyI, hy⟩
 
-/-- Underspill: a definable predicate holding everywhere above a proper cut holds from some element
-of the cut on.
+/-- Underspill: a definable predicate of the induction class holding everywhere above a proper cut
+holds from some element of the cut on.
 - [Kay91] -/
-theorem underspill (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P) (h : ∀ c ∉ I.carrier, P c) :
+theorem underspill (hI : I.Proper) (hP : Γᴬ_[n].DefinablePred P) (h : ∀ c ∉ I.carrier, P c) :
     ∃ b ∈ I.carrier, ∀ x, b ≤ x → P x := by
   by_contra! hb
   obtain ⟨c, hc⟩ := hI.exists_not_mem
-  have : 𝚷ᴬ_[n + 1]-Predicate P := hP.of_lt (by simp)
-  obtain ⟨b, _, hbI, hPb⟩ := hI.exists_gt_of_unbounded (n := n + 1) (P := fun x ↦ ¬P x)
-    (by definability) (by grind) hc
+  have h₁ : Γ.altᴬ_[n].DefinablePred fun x ↦ ¬P x := by definability
+  obtain ⟨b, _, hbI, hPb⟩ := hI.exists_gt_of_unbounded h₁ (by grind) hc
   exact hPb <| h b hbI
 
-/-- A definable predicate holding at elements arbitrarily low above a proper cut is unbounded in
-the cut.
+/-- A definable predicate of the induction class holding at elements arbitrarily low above a proper
+cut is unbounded in the cut.
 - [Kay91] -/
-theorem unbounded_of_forall_exists_lt (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+theorem unbounded_of_forall_exists_lt (hI : I.Proper) (hP : Γᴬ_[n].DefinablePred P)
     (h : ∀ c ∉ I.carrier, ∃ x < c, x ∉ I.carrier ∧ P x) :
     ∀ b ∈ I.carrier, ∃ y ∈ I.carrier, b ≤ y ∧ P y := by
   intro b hb
   by_contra! hP'
-  have : 𝚷ᴬ_[n + 1]-Predicate P := hP.of_lt (by simp)
-  obtain ⟨c, hc, h₁⟩ := hI.overspill (Γ := 𝚺) (m := n + 1)
-    (P := fun c ↦ ∀ x < c, b ≤ x → ¬P x) (by definability) <| by
-      intro a ha x hx
-      exact hP' x (I.mem_of_lt hx ha)
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n)
+  have h₁ : Γ.altᴬ_[n].DefinablePred fun x ↦ ¬P x := by definability
+  have h₂ : Γ.altᴬ_[n].DefinablePred fun c ↦ ∀ x < c, b ≤ x → ¬P x := by
+    apply Bounding.HierarchySymbol.Definable.arithmetic_ball_blt (by simp)
+    apply Bounding.HierarchySymbol.Definable.imp
+    · exact Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂ (by simp) (by simp)
+    · exact h₁.retraction ![0]
+  obtain ⟨c, hc, h₃⟩ := hI.overspill h₂ <| by
+    intro a ha x hx
+    exact hP' x (I.mem_of_lt hx ha)
   obtain ⟨x, hxc, hxI, hx⟩ := h c hc
-  exact h₁ x hxc (I.lt_of_mem_of_not_mem hb hxI).le hx
+  exact h₃ x hxc (I.lt_of_mem_of_not_mem hb hxI).le hx
+
+end
+
+section
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+
+/-- `exists_gt_of_unbounded` for models of `𝗣𝗔`. -/
+lemma exists_gt_of_unbounded_of_models_Peano (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ x ∈ I.carrier, ∃ y ∈ I.carrier, x ≤ y ∧ P y) {c : M} (hc : c ∉ I.carrier) :
+    ∃ b < c, b ∉ I.carrier ∧ P b :=
+  hI.exists_gt_of_unbounded (Γ := 𝚺) hP h hc
+
+/-- `underspill` for models of `𝗣𝗔`. -/
+lemma underspill_of_models_Peano (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ c ∉ I.carrier, P c) : ∃ b ∈ I.carrier, ∀ x, b ≤ x → P x :=
+  hI.underspill (Γ := 𝚺) hP h
+
+/-- `unbounded_of_forall_exists_lt` for models of `𝗣𝗔`. -/
+lemma unbounded_of_forall_exists_lt_of_models_Peano (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ c ∉ I.carrier, ∃ x < c, x ∉ I.carrier ∧ P x) :
+    ∀ b ∈ I.carrier, ∃ y ∈ I.carrier, b ≤ y ∧ P y :=
+  hI.unbounded_of_forall_exists_lt (Γ := 𝚺) hP h
+
+end
 
 end Cut.Proper
 

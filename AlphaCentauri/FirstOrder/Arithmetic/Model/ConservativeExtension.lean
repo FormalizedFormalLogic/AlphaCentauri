@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability.Parameter
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
@@ -584,29 +585,21 @@ end DefinableUltrapower
 
 variable {N : Type*} [ORingStructure N]
 
-/-- A conservative elementary extension of a model of `𝗣𝗔` is an end extension.
+/-- A conservative extension of a model of `𝗣𝗔` to a model of `𝗣𝗔⁻` is an end extension.
 - [Kay91] -/
-theorem _root_.FFL.FirstOrder.IsConservativeEmbedding.isInitial {e : M ≼ₑ[ℒₒᵣ] N}
-    (he : IsConservativeEmbedding e.emb) : ∀ x y, y < e x → y ∈ Set.range e := by
+theorem _root_.FFL.FirstOrder.IsConservativeEmbedding.isInitial [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {ι : M ↪ₛ[ℒₒᵣ] N}
+    (hι : IsConservativeEmbedding ι) : ∀ x y, y < ι x → y ∈ Set.range ι := by
   intro x y hy
-  have : M ≡ₑ[ℒₒᵣ] N := .of_elementarySubstructure e
-  have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔 := (ElementaryEquiv.modelsTheory (M₁ := M)).mp inferInstance
-  have hzero : e 0 = 0 := by
-    simpa using e.isElementary (φ := “#0 = 0”) trivial ![0] fun _ ↦ 0
-  have hsucc (a : M) : e (a + 1) = e a + 1 := by
-    simpa using e.isElementary (φ := “#0 = #1 + 1”) trivial ![a + 1, a] fun _ ↦ 0
   by_contra hn
-  have h : ∀ a, e a < y := by
-    apply Peano.succ_induction (P := fun a ↦ e a < y) (he (· < y) (by definability))
-    · rw [hzero]
-      apply pos_iff_ne_zero.mpr
-      rintro rfl
-      exact hn ⟨0, hzero⟩
-    · intro a ha
-      rw [hsucc]
-      apply lt_of_le_of_ne (lt_iff_succ_le.mp ha)
+  have h : ∀ a, ι a < y := by
+    apply Peano.succ_induction (P := fun a ↦ ι a < y) (hι (· < y) (by definability))
+    · apply lt_of_le_of_ne (by simp)
       intro h
-      exact hn ⟨a + 1, (hsucc a).trans h⟩
+      exact hn ⟨0, h⟩
+    · intro a ha
+      apply lt_of_le_of_ne (by simpa using lt_iff_succ_le.mp ha)
+      intro h
+      exact hn ⟨a + 1, h⟩
   exact (h x).not_gt hy
 
 /-- Every model of `𝗣𝗔` has a proper conservative elementary extension of the same cardinality.
@@ -624,7 +617,9 @@ theorem exists_proper_conservativeEmbedding (M : Type u) [ORingStructure M] [M�
 theorem exists_proper_elementary_endExtension (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     ∃ (K : Type u) (_ : ORingStructure K) (e : M ≺ₑ[ℒₒᵣ] K), ∀ x y, y < e x → y ∈ Set.range e := by
   obtain ⟨K, _, e, -, he⟩ := exists_proper_conservativeEmbedding M
-  exact ⟨K, _, e, IsConservativeEmbedding.isInitial he⟩
+  have : M ≡ₑ[ℒₒᵣ] K := .of_elementarySubstructure e.toElementarySubstructureOn
+  have : K↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := (ElementaryEquiv.modelsTheory (M₁ := M)).mp inferInstance
+  exact ⟨K, _, e, he.isInitial⟩
 
 /-- The MacDowell–Specker theorem. -/
 alias macDowell_specker := exists_proper_elementary_endExtension

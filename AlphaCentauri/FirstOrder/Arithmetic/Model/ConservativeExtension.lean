@@ -66,7 +66,7 @@ private lemma exists_branch {X : M → Prop} (hX : ℒₒᵣ-predicate X) (hX' :
   have hG : ℒₒᵣ-relation fun a s ↦ C a s ∧ ∀ b < a, (R s b ↔ U b s) := by
     clear * - hR hU' hC'
     definability
-  -- The induction: in the step, `a` is decided as unboundedly many elements above `s` decide it.
+  -- The induction: in the step, `a` is decided as unboundedly many elements agreeing with `s` do.
   have h₁ : ∀ a, ∃ s, C a s ∧ ∀ b < a, (R s b ↔ U b s) := by
     apply Peano.succ_induction (P := fun a ↦ ∃ s, C a s ∧ ∀ b < a, (R s b ↔ U b s))
       (.exs (hG.retraction ![1, 0]))

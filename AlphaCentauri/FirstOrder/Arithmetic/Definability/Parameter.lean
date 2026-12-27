@@ -16,7 +16,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k : ℕ}
 
-/-- The formula `σ` with its last `n` variables replaced by the entries of the vector `p`. -/
+/-- The relation given by `σ` with its last `n` variables read off a vector is definable. -/
 lemma definable_eval_nth {n : ℕ} (σ : ArithmeticSemisentence (k + n)) :
     (ℒₒᵣ).Definable fun w : Fin (k + 1) → M ↦
       M ⊧/(Fin.append (fun i ↦ w i.succ) fun i : Fin n ↦ (w 0).[((i : ℕ) : M)]) σ := by

@@ -238,12 +238,8 @@ private def pairRel (s : Σ n, ArithmeticSemisentence (2 + n)) (x z : M) : Prop 
 
 private lemma pairRel_definable (s : Σ n, ArithmeticSemisentence (2 + n)) :
     ℒₒᵣ-relation (pairRel s : M → M → Prop) := by
-  have h₁ : ℒₒᵣ-function₁ (pi₁ : M → M) := by
-    obtain ⟨φ, hφ⟩ := (pi₁_definable : 𝚺ᴬ₀-Function₁ (pi₁ : M → M))
-    exact ⟨φ.val, hφ⟩
-  have h₂ : ℒₒᵣ-function₁ (pi₂ : M → M) := by
-    obtain ⟨φ, hφ⟩ := (pi₂_definable : 𝚺ᴬ₀-Function₁ (pi₂ : M → M))
-    exact ⟨φ.val, hφ⟩
+  have h₁ : ℒₒᵣ-function₁ (pi₁ : M → M) := Defined.to_definable ⟨pi₁_defined.df⟩
+  have h₂ : ℒₒᵣ-function₁ (pi₂ : M → M) := Defined.to_definable ⟨pi₂_defined.df⟩
   apply ((definable_eval_nth s.2).substitution
     (f := ![fun w ↦ π₂ (w 1), fun w ↦ w 0, fun w ↦ π₁ (w 1)]) _).of_iff
   · intro w
@@ -429,7 +425,7 @@ theorem eval_mk {n : ℕ} (φ : ArithmeticSemisentence n) {f : Fin n → M → M
         ∀ᶠ t in 𝓤, ∃ x, M ⊧/(x :> (f · t)) φ := by
     apply exists_mk_iff
     · have hφ : (ℒₒᵣ).Definable fun v : Fin (n + 1) → M ↦ M ⊧/v φ :=
-        ⟨Rewriting.emb φ, fun v ↦ by simp [Semiformula.eval_emb]⟩
+        Defined.to_definable ⟨fun _ ↦ Iff.rfl⟩
       apply (hφ.substitution (f := (fun w : Fin 2 → M ↦ w 1) :> fun i w ↦ f i (w 0)) _).of_iff
       · intro w
         have h : (w 1 :> (f · (w 0))) =
@@ -563,7 +559,7 @@ lemma isConservativeEmbedding_diagonal
     simp only [h₂]
   apply Language.Definable.of_iff (h𝓤 (fun t x ↦ M ⊧/(Fin.append ![x] (f · t)) σ) _) fun _ ↦ h _
   have hσ' : (ℒₒᵣ).Definable fun v : Fin (1 + n) → M ↦ M ⊧/v σ :=
-    ⟨Rewriting.emb σ, fun v ↦ by simp [Semiformula.eval_emb]⟩
+    Defined.to_definable ⟨fun _ ↦ Iff.rfl⟩
   apply (hσ'.substitution
     (f := Fin.append ![fun w : Fin 2 → M ↦ w 1] fun i w ↦ f i (w 0)) _).of_iff
   · intro w

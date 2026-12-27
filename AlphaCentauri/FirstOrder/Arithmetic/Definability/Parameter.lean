@@ -20,11 +20,9 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k : 
 lemma definable_eval_nth {n : ℕ} (σ : ArithmeticSemisentence (k + n)) :
     (ℒₒᵣ).Definable fun w : Fin (k + 1) → M ↦
       M ⊧/(Fin.append (fun i ↦ w i.succ) fun i : Fin n ↦ (w 0).[((i : ℕ) : M)]) σ := by
-  have hnth : ℒₒᵣ-function₂ (nth : M → M → M) := by
-    obtain ⟨φ, hφ⟩ := (nth_definable : 𝚺ᴬ₁-Function₂ (nth : M → M → M))
-    exact ⟨φ.val, hφ⟩
+  have hnth : ℒₒᵣ-function₂ (nth : M → M → M) := Defined.to_definable ⟨nth_defined.df⟩
   have hσ : (ℒₒᵣ).Definable fun v : Fin (k + n) → M ↦ M ⊧/v σ :=
-    ⟨Rewriting.emb σ, fun v ↦ by simp [Semiformula.eval_emb]⟩
+    Defined.to_definable ⟨fun _ ↦ Iff.rfl⟩
   apply hσ.substitution
   intro i
   cases i using Fin.addCases with

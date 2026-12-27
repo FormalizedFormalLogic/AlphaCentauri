@@ -94,7 +94,7 @@ elementarily equivalent.
 - [Kay91] -/
 theorem exists_continuum_countable_models : ∃ S : (ℕ → Bool) → Tarski.Struc.{0, 0} ℒₒᵣ,
     (∀ f, Countable (S f)) ∧ (∀ f, Tarski.Structure.Eq ℒₒᵣ (S f)) ∧ (∀ f, S f ⊧* T) ∧
-      ∀ f g, (∀ σ : ArithmeticSentence, S f ⊧ σ ↔ S g ⊧ σ) → f = g := by
+      ∀ f g, (S f ≡ₑ[ℒₒᵣ] S g) → f = g := by
   choose! d hd using fun σ ↦ exists_independent_of_unrefutable T (σ := σ)
   have h₁ (f : ℕ → Bool) : ∃ M : Tarski.Struc.{0, 0} ℒₒᵣ, Countable M ∧
       Tarski.Structure.Eq ℒₒᵣ M ∧ M ⊧* T ∪ Set.range (branch d f) := by
@@ -120,7 +120,7 @@ theorem exists_continuum_countable_models : ∃ S : (ℕ → Bool) → Tarski.St
   have h₄ (f : ℕ → Bool) : S f ⊧ branch d f (n + 1) :=
     (hS f).models _ <| .inr ⟨n + 1, rfl⟩
   have hf := h₄ f
-  have hg := (hfg _).mpr (h₄ g)
+  have hg : S f ⊧ branch d g (n + 1) := hfg.models.mpr (h₄ g)
   rw [branch, h₃] at hf
   rw [branch] at hg
   cases h : f n <;> cases h' : g n <;> simp_all
@@ -151,6 +151,6 @@ theorem mk_completeExtensions :
       _ ≤ _ := Cardinal.mk_le_of_injective (f := fun f ↦ ⟨Semantics.theory (S f),
           fun σ hσ ↦ (hS f).models _ hσ,
           Theory.consistent_of_satisfiable (Semantics.theory_satisfiable (S f)), h₂ f, h₁ f⟩)
-        fun f g h ↦ hinj f g <| Set.ext_iff.mp <| congrArg Subtype.val h
+        fun f g h ↦ hinj f g ⟨Set.ext_iff.mp (congrArg Subtype.val h) _⟩
 
 end FFL.FirstOrder.Arithmetic

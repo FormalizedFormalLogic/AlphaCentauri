@@ -71,7 +71,7 @@ lemma func_prec_succ {k} (g : PrimrecCode k) (h : PrimrecCode (k + 2)) (x : V) (
 
 lemma succ_ne_zero (x : V) : 𝒻[PrimrecCode.succ] ![x] ≠ 𝒻[PrimrecCode.zero] ![] := by
   revert x
-  simpa [models_iff] using Theory.models V 𝗣𝗥𝗔 (.inl (.inr (.inl rfl)))
+  simpa using Theory.models V 𝗣𝗥𝗔 (.inl (.inr (.inl rfl)))
 
 section definable
 
@@ -464,34 +464,34 @@ instance models_PeanoMinus : (PrimrecORing V)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := 
   case equal σ h =>
     have : (PrimrecORing V)↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
     exact models_theory_iff.mp this σ h
-  case addZero => simp [models_iff]
-  case addAssoc => simpa [models_iff] using add_assoc'
-  case addComm => simpa [models_iff] using add_comm'
-  case mulZero => simp [models_iff]
-  case mulOne => simp [models_iff]
-  case mulAssoc => simpa [models_iff] using mul_assoc'
-  case mulComm => simpa [models_iff] using mul_comm'
-  case distr => simpa [models_iff] using mul_add'
+  case addZero => simp
+  case addAssoc => simpa using add_assoc'
+  case addComm => simpa using add_comm'
+  case mulZero => simp
+  case mulOne => simp
+  case mulAssoc => simpa using mul_assoc'
+  case mulComm => simpa using mul_comm'
+  case distr => simpa using mul_add'
   case addEqOfLt =>
     suffices ∀ x y : PrimrecORing V, x < y → ∃ z, z < y + 1 ∧ x + z = y by
-      simpa [models_iff, Semiformula.eval_bexsLTSucc]
+      simpa [Semiformula.eval_bexsLTSucc]
     intro x y h
     obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
     use d + 1
     exact ⟨lt_iff_exists_eq_add_add_one.mpr ⟨x, by ring⟩, rfl⟩
   case zeroLe =>
     suffices ∀ x : PrimrecORing V, 0 = x ∨ 0 < x by
-      simpa [models_iff, Tarski.Structure.le_iff_of_eq_of_lt]
+      simpa [Tarski.Structure.le_iff_of_eq_of_lt]
     intro x
     rcases eq_zero_or_eq_pred_add_one x with h | h
     · exact .inl h.symm
     · exact .inr (lt_iff_exists_eq_add_add_one.mpr ⟨_, by rw [h, zero_add]⟩)
   case zeroLtOne =>
-    suffices (0 : PrimrecORing V) < 1 by simpa [models_iff]
+    suffices (0 : PrimrecORing V) < 1 by simpa
     exact lt_iff_exists_eq_add_add_one.mpr ⟨0, by simp⟩
   case oneLeOfZeroLt =>
     suffices ∀ x : PrimrecORing V, 0 < x → 1 = x ∨ 1 < x by
-      simpa [models_iff, Tarski.Structure.le_iff_of_eq_of_lt]
+      simpa [Tarski.Structure.le_iff_of_eq_of_lt]
     intro x h
     obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
     rcases eq_zero_or_eq_pred_add_one d with hd | hd
@@ -499,31 +499,31 @@ instance models_PeanoMinus : (PrimrecORing V)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := 
     · rw [hd]
       exact .inr (lt_iff_exists_eq_add_add_one.mpr ⟨_, by ring⟩)
   case addLtAdd =>
-    suffices ∀ x y z : PrimrecORing V, x < y → x + z < y + z by simpa [models_iff]
+    suffices ∀ x y z : PrimrecORing V, x < y → x + z < y + z by simpa
     intro x y z h
     obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
     exact lt_iff_exists_eq_add_add_one.mpr ⟨d, by ring⟩
   case mulLtMul =>
-    suffices ∀ x y z : PrimrecORing V, x < y → 0 < z → x * z < y * z by simpa [models_iff]
+    suffices ∀ x y z : PrimrecORing V, x < y → 0 < z → x * z < y * z by simpa
     intro x y z h hz
     obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
     obtain ⟨e, rfl⟩ := lt_iff_exists_eq_add_add_one.mp hz
     exact lt_iff_exists_eq_add_add_one.mpr ⟨(d + 1) * e + d, by ring⟩
   case ltIrrefl =>
-    suffices ∀ x : PrimrecORing V, ¬x < x by simpa [models_iff]
+    suffices ∀ x : PrimrecORing V, ¬x < x by simpa
     intro x h
     obtain ⟨d, hd⟩ := lt_iff_exists_eq_add_add_one.mp h
     have := congrArg (· ∸ x) hd
     simp only [add_tsub_cancel_left'] at this
     exact add_one_ne_zero d (this.symm.trans (by simpa using add_tsub_cancel_left' x 0))
   case ltTrans =>
-    suffices ∀ x y z : PrimrecORing V, x < y → y < z → x < z by simpa [models_iff]
+    suffices ∀ x y z : PrimrecORing V, x < y → y < z → x < z by simpa
     intro x y z h h'
     obtain ⟨d, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h
     obtain ⟨e, rfl⟩ := lt_iff_exists_eq_add_add_one.mp h'
     exact lt_iff_exists_eq_add_add_one.mpr ⟨d + 1 + e, by ring⟩
   case ltTri =>
-    suffices ∀ x y : PrimrecORing V, x < y ∨ x = y ∨ y < x by simpa [models_iff]
+    suffices ∀ x y : PrimrecORing V, x < y ∨ x = y ∨ y < x by simpa
     intro x y
     rcases eq_add_tsub_or_eq_add_tsub x y with h | h
     · rcases eq_zero_or_eq_pred_add_one (y ∸ x) with h0 | h1
@@ -823,7 +823,7 @@ instance models_ISigma0 : (PrimrecORing V)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
   replace hψ : ψ.Open := by simpa [Bounding.PrenexHierarchy.zero_iff_bounded] using hψ
   suffices ∀ f : ℕ → PrimrecORing V, φ.Eval ![0] f →
       (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) → ∀ x, φ.Eval ![x] f by
-    simpa [models_iff, Semiformula.eval_univCl, succInd]
+    simpa [Semiformula.eval_univCl, succInd]
   intro f h0 hs x
   have hP (y : PrimrecORing V) : Semiformula.Eval ![y] f φ ↔ ψ.Eval (M := V) ![y] f :=
     (eval_toPrimrec (V := V) φ ![y] f).symm.trans (h V ![y] f)

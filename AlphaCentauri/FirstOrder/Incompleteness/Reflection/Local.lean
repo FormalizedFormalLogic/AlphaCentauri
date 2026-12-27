@@ -33,7 +33,7 @@ theorem exists_true_Pi1_of_provable_union_localReflection {φ : ArithmeticSenten
   use .mkPi (∼D) (by simp [D, standardProvability_def])
   and_intros
   · change ℕ↓[ℒₒᵣ] ⊧ ∼D
-    simp [D, models_standardProvability_iff]
+    simp [D, models_standardProvability_iff, -models_iff]
   · change insert (∼D) T ⊢ φ
     apply (WeakerThan.ofSubset (Set.subset_insert _ _)).pbl hsφ ⨀ _
     apply FConj_iff_forall_provable.mpr

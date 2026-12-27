@@ -128,8 +128,7 @@ lemma isSemisentence_ssnumsCode (k : V) : (ℒₒᵣ).IsSemisentence (k + 2) (ss
   exact ⟨(Language.IsSemisentence.quote (V := V) lenDef.val).subst (by simp) (by simp),
     by simpa [add_assoc, show (2 : V) + 1 = 3 by norm_num] using
       isSemisentence_qqConj_ssnumsConjuncts k,
-    (Language.IsSemisentence.quote (V := V) (substsGraph ℒₒᵣ).val).subst
-      (by simpa using lt_add_of_le_of_pos (le_add_self : (2 : V) ≤ k + 2) one_pos) (by simp)⟩
+    (Language.IsSemisentence.quote (V := V) (substsGraph ℒₒᵣ).val).subst (by simp) (by simp)⟩
 
 lemma ssnumsCode_quote (k : ℕ) : ssnumsCode (k : V) = ⌜(ssnums (k := k)).val⌝ := by
   unfold ssnums

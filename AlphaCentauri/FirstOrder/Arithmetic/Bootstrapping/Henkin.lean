@@ -1065,7 +1065,7 @@ theorem henkinRel_val {k : ℕ} (R : L.Rel k) (v : Fin k → V) :
     (henkinRel S R).val v ↔
       HenkinSet S ∅ (Semiformula.rel R (fun i ↦ Semiterm.fvar (v i)) : Formula V L).val := by
   simp [henkinRel, henkinRelDef, Semiformula.Operator.val]
-  simp only [numeral_eq_natCast, ← and_assoc, ← eq_matrixToVec_iff, exists_eq_left]
+  simp only [← and_assoc, ← eq_matrixToVec_iff, exists_eq_left]
   rfl
 
 @[simp]
@@ -1074,7 +1074,7 @@ theorem henkinFunc_val {k : ℕ} (f : L.Func k) (z : V) (v : Fin k → V) :
       HenkinSet S ∅ (Semiformula.equal (Semiterm.func f (fun i ↦ Semiterm.fvar (v i)))
         (Semiterm.fvar z) : Formula V L).val := by
   simp [henkinFunc, henkinFuncDef, Semiformula.Operator.val]
-  simp only [numeral_eq_natCast, ← and_assoc, ← eq_matrixToVec_iff, exists_eq_left]
+  simp only [← and_assoc, ← eq_matrixToVec_iff, exists_eq_left]
   rfl
 
 end operators

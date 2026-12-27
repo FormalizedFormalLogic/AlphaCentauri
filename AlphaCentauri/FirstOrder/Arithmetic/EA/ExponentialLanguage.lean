@@ -452,13 +452,13 @@ instance models_ElementaryArithmeticExp : V↓[ℒₑₓₚ] ⊧* 𝗘𝗔(exp) 
   rintro _ (((h | ⟨σ, hσ, rfl⟩) | h) | ⟨φ, hφ, rfl⟩)
   · exact Semantics.modelsSet_iff.mp inferInstance h
   · have : V↓[ℒₒᵣ] ⊧ σ := Theory.models V 𝗣𝗔⁻ hσ
-    simpa [models_iff] using this
+    simpa using this
   · rcases h with rfl | rfl
-    · simp [models_iff, expZeroAxiom, exp_zero]
-    · simp [models_iff, expSuccAxiom, exp_succ, two_mul]
+    · simp [expZeroAxiom, exp_zero]
+    · simp [expSuccAxiom, exp_succ, two_mul]
   · suffices ∀ f : ℕ → V, Eval ![0] f φ → (∀ x, Eval ![x] f φ → Eval ![x + 1] f φ) →
         ∀ x, Eval ![x] f φ by
-      simpa [models_iff, succInd, eval_substs, Matrix.constant_eq_singleton] using this
+      simpa [succInd, eval_substs, Matrix.constant_eq_singleton] using this
     intro f h0 hs x
     have hP : LocallyDelta0Pred fun x ↦ Eval ![x] f φ :=
       (LocallyDelta0.of_oRingExp_formula (PrenexHierarchy.zero_iff_bounded.mp hφ) f).of_iff
@@ -478,7 +478,7 @@ lemma succ_induction {φ : Semiformula ℒₑₓₚ ℕ 1} (hφ : ℬ[<, ℒₑ�
     Theory.models V 𝗘𝗔(exp) (Or.inr ⟨φ, PrenexHierarchy.zero_iff_bounded.mpr hφ, rfl⟩)
   replace h : ∀ f : ℕ → V, Eval ![0] f φ → (∀ x, Eval ![x] f φ → Eval ![x + 1] f φ) →
       ∀ x, Eval ![x] f φ := by
-    simpa [models_iff, succInd, eval_substs, Matrix.constant_eq_singleton] using h
+    simpa [succInd, eval_substs, Matrix.constant_eq_singleton] using h
   exact h f zero succ x
 
 instance models_ElementaryArithmetic : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
@@ -489,12 +489,12 @@ instance models_ElementaryArithmetic : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
       intro σ hσ
       have : V↓[ℒₑₓₚ] ⊧ σ.lMap Hom.oRingExp :=
         Theory.models V 𝗘𝗔(exp) (Or.inl (Or.inl (Or.inr ⟨σ, hσ, rfl⟩)))
-      simpa [models_iff] using this
+      simpa using this
     · apply Semantics.modelsSet_iff.mpr
       rintro _ ⟨φ, hφ, rfl⟩
       have h := succ_induction (V := V)
         (EA.closure_lMap_oRingExp (PrenexHierarchy.zero_iff_bounded.mp hφ))
-      simpa [models_iff, succInd, eval_substs, Matrix.constant_eq_singleton] using h
+      simpa [succInd, eval_substs, Matrix.constant_eq_singleton] using h
   apply Semantics.ModelsSet.union_iff.mpr
   use this
   apply Semantics.ModelsSet.singleton_iff.mpr

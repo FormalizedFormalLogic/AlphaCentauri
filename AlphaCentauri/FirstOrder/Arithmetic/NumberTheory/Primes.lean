@@ -29,7 +29,7 @@ variable {V : Type*} [ORingStructure V]
 @[simp]
 lemma models_infinitudeOfPrimes_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] :
     V↓[ℒₒᵣ] ⊧ infinitudeOfPrimes ↔ ∀ x : V, ∃ p, x < p ∧ IsPrime p := by
-  simp [models_iff, infinitudeOfPrimes]
+  simp [infinitudeOfPrimes]
 
 /-- - [HP98, Theorem I.1.58(2)] -/
 lemma ElementaryArithmetic.exists_prime_gt [V↓[ℒₒᵣ] ⊧* 𝗘𝗔] (x : V) : ∃ p, x < p ∧ IsPrime p := by

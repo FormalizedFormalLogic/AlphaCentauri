@@ -20,6 +20,9 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Rewriting LawfulSyntacticRewriting
 
+-- On `ℕ` it rewrites to the order of `ORingStructure ℕ`, which breaks the termination proofs.
+attribute [-simp] lt_succ_iff_le
+
 /-- Closure under substitution of terms for the free variables: what an induction class has to
 satisfy for `LKI.Derivation.rewrite` to stay inside it. -/
 class RewriteClosed {n : ℕ} (C : ArithmeticSemiformula ℕ n → Prop) : Prop where

@@ -311,12 +311,14 @@ lemma IsElementary.bounded_of_tarskiVaught [L.LT]
     intro e f
     have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ ∼θ) := .and (.of_open (by simp)) hθ.neg
     simpa [ball] using (eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
-      simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]).not
+      simpa using and_congr (eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)
+        (e₁ := x :> e) (ε₁ := f) (by simp)).symm (ih (x :> e) f).not).not
   | bex n t θ hθ ih =>
     intro e f
     have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ θ) := .and (.of_open (by simp)) hθ
     exact eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
-      simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]
+      simpa using and_congr (eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)
+        (e₁ := x :> e) (ε₁ := f) (by simp)).symm (ih (x :> e) f)
 
 end
 

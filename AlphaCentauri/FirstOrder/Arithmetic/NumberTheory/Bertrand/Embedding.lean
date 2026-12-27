@@ -230,9 +230,7 @@ lemma BandCodomain.le_bound (hm : m ≤ n) (h : BandCodomain B s m w) :
     intro x hx
     refine (Below.le_payloadBound (B := B) hx).trans ?_
     unfold payloadBound
-    apply pair_le_pair (mul_le_mul_left hm)
-    apply pair_le_pair (mul_le_mul_left hm)
-    exact add_le_add le_rfl (mul_le_mul_right (mul_le_mul_left hm))
+    gcongr
   · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Top.le_payloadBound hx hm₂
   · exact Tagged.le_pair_of_le h (by norm_cast) fun x hx ↦ Top.le_payloadBound hx hm₂
 

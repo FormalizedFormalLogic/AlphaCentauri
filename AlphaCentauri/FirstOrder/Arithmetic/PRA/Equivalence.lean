@@ -228,7 +228,7 @@ instance : PrimrecORing ((primrecTranslation T).Model V) ≡ₑ[ℒₒᵣ] V := 
     · change v₁ 0 < v₁ 1 ↔ Model.val (v₁ 0) < Model.val (v₁ 1)
       refine (Model.val_inj_iff (x := 𝒻[PrimrecCode.tsub] ![𝒻[PrimrecCode.succ] ![v₁ 0], v₁ 1])
         (y := 𝒻[PrimrecCode.zero] ![])).symm.trans ?_
-      simpa using lt_iff_succ_le.symm
+      simp
   · intro k f v₁ v₂ hv
     obtain rfl : v₂ = fun i ↦ Model.val (v₁ i) := funext fun i ↦ (hv i).symm
     cases f

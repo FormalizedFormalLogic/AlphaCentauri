@@ -350,7 +350,8 @@ theorem provable_relativizedProvability_succ_of_relativizedProvability (n : ℕ)
     {σ : ArithmeticSentence} :
     𝗜𝚺₁ ⊢ T.relativizedProvability n σ 🡒 T.relativizedProvability (n + 1) σ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_relativizedProvability_iff] using RelativizedProv.succ (T := T) (V := V)
+    simpa [models_relativizedProvability_iff, -models_iff] using
+      RelativizedProv.succ (T := T) (V := V)
 
 /-- Raising the level of the relativization to any higher one is provable.
 - [Bek99, Lemma 3.1(2)] -/

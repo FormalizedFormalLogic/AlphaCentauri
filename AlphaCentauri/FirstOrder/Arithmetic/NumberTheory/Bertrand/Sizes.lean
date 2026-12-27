@@ -92,7 +92,6 @@ lemma sqrt_growth (hn : (1024 : V) ≤ ‖n‖) :
   have hlt : 2 * n < (g + 1) * (g + 1) := sqrt_spec_lt _
   have hg1 : ‖g + 1‖ ≤ m + 1 := by
     rw [← length_two_mul_add_one]
-    apply length_monotone
     gcongr
     exact le_mul_of_one_le_left (Arithmetic.zero_le _) one_le_two
   have hℓm : ‖n‖ ≤ 2 * m + 2 := calc

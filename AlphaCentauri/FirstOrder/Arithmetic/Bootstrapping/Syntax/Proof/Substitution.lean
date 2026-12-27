@@ -286,7 +286,7 @@ noncomputable def nodeCutRankGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
 instance nodeCutRank_def :
     𝚺ᴬ₁-Function₂[V] nodeCutRank L via nodeCutRankGraph L := .mk fun v ↦ by
   simp [nodeCutRankGraph, nodeCutRank, (formulaComplexity.defined (L := L) (V := V)).iff]
-  split_ifs <;> simp_all [numeral_eq_natCast]
+  split_ifs <;> simp_all
 
 /-- The primitive-recursion blueprint for `cutRankSeq`: it grows a sequence of cut ranks, one entry
 per code, by appending `nodeCutRank` computed from the entries seen so far. -/
@@ -2588,7 +2588,7 @@ lemma nth_freshVec_self (u : V) : (freshVec u : V).[u] = ^&0 :=
 lemma isSemitermVec_freshVec (u : V) :
     IsSemitermVec L (len (freshVec u : V)) 0 (freshVec u) :=
   IsSemitermVec.iff.mpr ⟨rfl, fun i hi ↦ by
-    rcases lt_or_eq_of_le (lt_succ_iff_le.mp (by simpa using hi)) with (h | rfl)
+    rcases lt_or_eq_of_le (show i ≤ u by simpa using hi) with (h | rfl)
     · simp [nth_freshVec_of_lt h]
     · simp⟩
 

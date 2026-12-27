@@ -45,7 +45,7 @@ lemma models_codeComprehension_iff {θ : 𝚺ᴬ₀.Semisentence (k + 2)} :
     cases i using Fin.cases with
     | zero => simp
     | succ i => cases i using Fin.cases <;> simp
-  simp [codeComprehension, models_iff, Small, Mem, h]
+  simp [codeComprehension, Small, Mem, h]
 
 namespace CodedComprehension
 
@@ -143,15 +143,15 @@ lemma codedComprehension_finite : codedComprehension.Finite := by
 namespace CodedComprehension
 
 lemma models_smallZero_iff : N↓[ℒₒᵣ] ⊧ smallZero ↔ Small (0 : N) := by
-  simp [smallZero, models_iff, Small]
+  simp [smallZero, Small]
 
 lemma models_smallSucc_iff : N↓[ℒₒᵣ] ⊧ smallSucc ↔ ∀ x : N, Small x → Small (x + 1) := by
-  simp [smallSucc, models_iff, Small]
+  simp [smallSucc, Small]
 
 lemma models_leastPair_iff :
     N↓[ℒₒᵣ] ⊧ leastPair ↔ ∀ u : N, (∃ y, Mem (squarePair y 0) u) →
       ∃ y, Mem (squarePair y 0) u ∧ ∀ z < y, ¬Mem (squarePair z 0) u := by
-  simp [leastPair, models_iff, Mem, squarePair]
+  simp [leastPair, Mem, squarePair]
 
 section closure
 
@@ -280,7 +280,7 @@ lemma ISigma0.provable_of_mem_codedComprehension {σ : ArithmeticSentence}
   rcases h with (rfl | rfl | rfl) | ⟨θ, -, rfl⟩
   · apply Arithmetic.complete.{0}
     intro V _ _
-    simp [models_smallZero_iff, small_iff_exists_exponential]
+    exact models_smallZero_iff.mpr (by simp [small_iff_exists_exponential])
   · apply Arithmetic.complete.{0}
     intro V _ _
     apply models_smallSucc_iff.mpr

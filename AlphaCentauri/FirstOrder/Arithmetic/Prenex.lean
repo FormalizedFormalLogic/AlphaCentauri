@@ -351,7 +351,7 @@ lemma exists_prenexHierarchy_refutable (Γ : Polarity) (n : ℕ) :
   use .falsum;
   apply complete;
   intro (V : Type) _ _;
-  simp [models_iff, Bounding.Prenex.models_falsum]
+  simp [Bounding.Prenex.models_falsum]
 
 end ISigma1
 

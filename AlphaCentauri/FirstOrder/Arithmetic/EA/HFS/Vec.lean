@@ -40,10 +40,10 @@ lemma sndIdx_adjoin (x v : V) : sndIdx (x ∷ v) = v := by simp [adjoin_def, snd
 lemma succ_eq_adjoin (x : V) : x + 1 = π₁ x ∷ π₂ x := by simp [adjoin_def]
 
 @[simp]
-lemma lt_adjoin (x v : V) : x < x ∷ v := by simp [adjoin_def, lt_succ_iff_le]
+lemma lt_adjoin (x v : V) : x < x ∷ v := by simp [adjoin_def]
 
 @[simp]
-lemma lt_adjoin' (x v : V) : v < x ∷ v := by simp [adjoin_def, lt_succ_iff_le]
+lemma lt_adjoin' (x v : V) : v < x ∷ v := by simp [adjoin_def]
 
 @[simp]
 lemma zero_lt_adjoin (x v : V) : 0 < x ∷ v := by simp [adjoin_def]

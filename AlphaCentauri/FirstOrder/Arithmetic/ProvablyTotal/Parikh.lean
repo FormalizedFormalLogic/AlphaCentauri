@@ -96,7 +96,7 @@ theorem parikh (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Cl
   have hunbounded : ∀ (t : ClosedSemiterm ℒₒᵣ k) (y), y < t.valb (cstVal sat) →
       ¬φ.Evalb (y :> cstVal sat) := by
     intro t;
-    simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
+    simpa using (models_lift_iff sat _).mp <| modelsSet_iff.mp (ModelOfSatEq.models sat)
       <| Set.mem_iUnion_of_mem (Encodable.encode t + 1)
       <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
   -- The elements bounded by the value of a closed term form a cut, which models `𝗜𝚺₀`.

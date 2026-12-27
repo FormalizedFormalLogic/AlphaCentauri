@@ -59,7 +59,7 @@ lemma mem_sigmaDefinableElements_of_unique {k m : ℕ} (hk : 1 ≤ k)
         cases i using Fin.cases with
         | zero => simp
         | succ i => cases i using Fin.cases <;> simp [Fin.tail]
-      simp [← ha x, hv₀, hw]
+      simp [← ha x, hv₀, hw, -Matrix.comp_vecCons'']
 
 /-- The least witness of a formula with parameters is defined by a formula whose parameters are
 among those of the formula, and which is `𝚺ᴬ_[j + 1]` if the formula is `𝚷ᴬ_[j]`. -/
@@ -433,7 +433,7 @@ lemma mem_definableClosure_of_unique {n : ℕ} {ψ : ArithmeticSemiformula A (n 
         cases i using Fin.cases with
         | zero => simp
         | succ i => cases i using Fin.cases <;> simp [Fin.tail]
-      simp [← hb x, hθ, hw]
+      simp [← hb x, hθ, hw, -Matrix.comp_vecCons'']
 
 namespace definableClosure
 

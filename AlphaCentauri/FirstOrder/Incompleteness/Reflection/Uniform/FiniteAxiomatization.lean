@@ -53,7 +53,7 @@ private lemma provable_substNumerals_prenexSatisfiedPrenex {V : Type} [ORingStru
   rw [substNumerals_eq_subst] at h ⊢
   apply tprovable_iff_provable.mp
   convert h₁ ⨀ h₂ ⨀ tprovable_iff_provable.mpr h using 2
-  simp [funext_iff, Fin.forall_fin_two, c, Sentence.coe_quote_eq_quote]
+  simp [funext_iff, Fin.forall_fin_two, c]
 
 private lemma provable_uniformReflectionSchema_of_prenexSatisfiedPrenex
     (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) Empty k) :

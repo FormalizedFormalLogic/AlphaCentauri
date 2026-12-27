@@ -165,14 +165,13 @@ lemma IsUTermVec.termFvAssignVec {k v : V} (hv : IsUTermVec ℒₒᵣ k v) :
 lemma termFvAssign_numeral (x : V) : termFvAssign f (numeral x) = numeral x := by
   induction x using ISigma1.sigma1_succ_induction
   · definability
-  case zero => simp [Arithmetic.zero, Arithmetic.qqFunc_absolute, qqFuncN_eq_qqFunc]
+  case zero => simp [Arithmetic.zero]
   case succ x ih =>
     rcases zero_or_succ x with rfl | ⟨x, rfl⟩
-    · simp [Arithmetic.one, Arithmetic.qqFunc_absolute, qqFuncN_eq_qqFunc]
+    · simp [Arithmetic.one]
     · simp only [Arithmetic.numeral_add_two, Arithmetic.qqAdd]
-      rw [termFvAssign_func (by simp)
-        (by simp [Arithmetic.one, Arithmetic.qqFunc_absolute, qqFuncN_eq_qqFunc])]
-      simp [ih, Arithmetic.one, Arithmetic.qqFunc_absolute, qqFuncN_eq_qqFunc]
+      rw [termFvAssign_func (by simp) (by simp [Arithmetic.one])]
+      simp [ih, Arithmetic.one]
 
 lemma termFvAssign_termShift {b t : V} (ht : IsUTerm ℒₒᵣ t) :
     termFvAssign (b ∷ f) (termShift ℒₒᵣ t) = termFvAssign f t := by

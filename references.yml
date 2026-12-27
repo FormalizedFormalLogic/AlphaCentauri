@@ -132,6 +132,18 @@ Tro73:
     title: Lecture Notes in Mathematics
     volume: 344
 
+TS00:
+  type: book
+  title: Basic Proof Theory
+  author: ["Troelstra, Anne Sjerp", "Schwichtenberg, Helmut"]
+  date: 2000
+  edition: 2
+  publisher: Cambridge University Press
+  parent:
+    type: book
+    title: Cambridge Tracts in Theoretical Computer Science
+    volume: 43
+
 TvD88:
   type: book
   title: "Constructivism in Mathematics: An Introduction, Volume I"

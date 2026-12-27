@@ -2,7 +2,7 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.Essentially
 public import Foundation.FirstOrder.Tarski.Skolemization
-public import Mathlib.Analysis.Real.Cardinality
+public import Mathlib.SetTheory.Cardinal.Continuum
 
 /-!
 # Complete extensions of arithmetic theories

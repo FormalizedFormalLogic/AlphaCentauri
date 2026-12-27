@@ -244,6 +244,31 @@ lemma Tarski.Structure.ElementaryEquiv.existsUnique_iff [Nonempty M] [Nonempty N
 
 end
 
+/-! ## Conservative embeddings -/
+
+section
+
+/-- `ι` is conservative: every subset of `N` definable with parameters from `N` intersects `M` in a
+set definable with parameters from `M`.
+- [Kay91] -/
+def IsConservativeEmbedding (ι : M ↪ₛ[L] N) : Prop :=
+  ∀ P : N → Prop, (L-predicate P) → L-predicate fun x ↦ P (ι x)
+
+lemma isConservativeEmbedding_iff {ι : M ↪ₛ[L] N} : IsConservativeEmbedding ι ↔
+    ∀ φ : Semiformula L N 1, ∃ ψ : Semiformula L M 1, ∀ x, φ.Eval ![ι x] id ↔ ψ.Eval ![x] id := by
+  constructor
+  · intro h φ
+    obtain ⟨ψ, hψ⟩ := h (fun y ↦ φ.Eval ![y] id) ⟨φ, fun v ↦ by simp [← Matrix.fun_eq_vec_one]⟩
+    exact ⟨ψ, fun x ↦ (hψ ![x]).symm⟩
+  · rintro h P ⟨φ, hφ⟩
+    obtain ⟨ψ, hψ⟩ := h φ
+    use ψ
+    intro v
+    rw [Matrix.fun_eq_vec_one (v := v)]
+    exact (hψ (v 0)).symm.trans <| hφ ![ι (v 0)]
+
+end
+
 /-! ## The Tarski–Vaught test for prenex formulas -/
 
 section

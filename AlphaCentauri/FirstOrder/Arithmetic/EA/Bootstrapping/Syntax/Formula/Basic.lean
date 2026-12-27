@@ -190,7 +190,7 @@ instance qqRel_bounded : Bounded₃ (qqRel : V → V → V → V) := by
   apply le_trans _ (ht w)
   unfold qqRel qqFunc
   gcongr
-  exact pair_le_pair_left (by simp) _
+  simp
 
 instance qqNRel_bounded : Bounded₃ (qqNRel : V → V → V → V) := by
   obtain ⟨t, ht⟩ := (qqFunc_bounded (V := V)).bounded
@@ -199,7 +199,7 @@ instance qqNRel_bounded : Bounded₃ (qqNRel : V → V → V → V) := by
   apply le_trans _ (ht w)
   unfold qqNRel qqFunc
   gcongr
-  exact pair_le_pair_left (by simp) _
+  simp
 
 instance qqAnd_bounded : Bounded₂ (qqAnd : V → V → V) :=
   ⟨‘p q. (4 + (p + q + 1) * (p + q + 1) + 1) * (4 + (p + q + 1) * (p + q + 1) + 1) + 1’,

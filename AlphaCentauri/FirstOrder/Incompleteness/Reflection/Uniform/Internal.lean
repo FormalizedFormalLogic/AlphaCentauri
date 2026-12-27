@@ -230,8 +230,7 @@ lemma exists_exs_eq_subst_ssnumsCode (hw : IsSemitermVec ℒₒᵣ (k + 2) 0 w) 
   have hsg : IsSemiformula ℒₒᵣ 3 (⌜(substsGraph ℒₒᵣ).val⌝ : V) := by
     simpa using (Language.IsSemisentence.quote (V := V) (substsGraph ℒₒᵣ).val).isSemiformula
   have hv₂ : IsSemitermVec ℒₒᵣ 2 (k + 2 + 1) (?[numeral k, ^#0] : V) := by simp
-  have hv₃ : IsSemitermVec ℒₒᵣ 3 (k + 2 + 1) (?[^#1, ^#0, ^#2] : V) := by
-    simpa using lt_add_of_le_of_pos (le_add_self : (2 : V) ≤ k + 2) one_pos
+  have hv₃ : IsSemitermVec ℒₒᵣ 3 (k + 2 + 1) (?[^#1, ^#0, ^#2] : V) := by simp
   rw [substs_and hL.isSemiformula.isUFormula
       (IsSemiformula.and.mpr ⟨hC.isSemiformula, hS.isSemiformula⟩).isUFormula,
     substs_and hC.isSemiformula.isUFormula hS.isSemiformula.isUFormula,

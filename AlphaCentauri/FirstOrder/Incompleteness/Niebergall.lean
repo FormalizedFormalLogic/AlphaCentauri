@@ -98,7 +98,7 @@ instance models_paConTruePi1 : ℕ↓[ℒₒᵣ] ⊧* paConTruePi1 := by
   apply Semantics.ModelsSet.union_iff.mpr
   constructor
   · infer_instance
-  · simp [FefermanProvable.standard_iff]
+  · simp [FefermanProvable.standard_iff, -models_iff]
 
 /-- `paTruePi1` proves every true sentence in `Hierarchy 𝚷 1`. -/
 lemma paTruePi1_provable_of_hierarchy (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 σ) (h : ℕ↓[ℒₒᵣ] ⊧ σ) :
@@ -119,7 +119,7 @@ lemma paTruePi1_proves_con : paTruePi1 ⊢ fefermanCon paConTruePi1Representatio
       Bounding.Prenex.val_hierarchy
     simp [paConTruePi1Representation, this, -Bounding.Prenex.val_sigmaInv]
   · have : Entailment.Consistent paConTruePi1 := consistent_of_model _ ℕ
-    simp [FefermanProvable.standard_iff]
+    simp [FefermanProvable.standard_iff, -models_iff]
 
 /-- - [Nie05, §2.1] -/
 lemma paConTruePi1_proves_con : paConTruePi1 ⊢ fefermanCon paTruePi1Representation :=

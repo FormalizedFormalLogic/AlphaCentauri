@@ -44,7 +44,7 @@ variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
 private lemma Nonneg.models_addEqOfLt [DiscretelyOrdered R] :
     (Nonneg R)↓[ℒₒᵣ] ⊧ Arithmetic.PeanoMinus.Axiom.addEqOfLt := by
   suffices ∀ x y : Nonneg R, x < y → ∃ z < y + 1, x + z = y by
-    simpa [models_iff, Semiformula.eval_bexsLTSucc] using this
+    simpa [Semiformula.eval_bexsLTSucc] using this
   intro x y h
   obtain ⟨z, rfl⟩ := exists_add_of_le h.le
   use z
@@ -53,11 +53,11 @@ private lemma Nonneg.models_addEqOfLt [DiscretelyOrdered R] :
   · rfl
 
 private lemma Nonneg.models_mulLtMul : (Nonneg R)↓[ℒₒᵣ] ⊧ Arithmetic.PeanoMinus.Axiom.mulLtMul := by
-  simpa [models_iff] using fun (x y z : Nonneg R) (h : x < y) (hz : 0 < z) ↦
+  simpa using fun (x y z : Nonneg R) (h : x < y) (hz : 0 < z) ↦
     mul_lt_mul_of_pos_right h hz
 
 private lemma Nonneg.models_distr : (Nonneg R)↓[ℒₒᵣ] ⊧ Arithmetic.PeanoMinus.Axiom.distr := by
-  simpa [models_iff] using fun x y z : Nonneg R ↦ mul_add x y z
+  simpa using fun x y z : Nonneg R ↦ mul_add x y z
 
 /-- The non-negative part of a discretely ordered ring is a model of `𝗣𝗔⁻`.
 - [Kay91, §2.1] -/
@@ -66,19 +66,18 @@ instance [DiscretelyOrdered R] : (Nonneg R)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mo
   case equal h => exact models_theory_iff.mp inferInstance _ h
   case addEqOfLt => exact Nonneg.models_addEqOfLt
   case oneLeOfZeroLt =>
-    suffices ∀ x : Nonneg R, 0 < x → 1 ≤ x by simpa [models_iff] using this
+    suffices ∀ x : Nonneg R, 0 < x → 1 ≤ x by simpa using this
     intro x h
     exact DiscretelyOrdered.one_le_of_pos (x : R) h
-  case addAssoc => simpa [models_iff] using fun x y z : Nonneg R ↦ add_assoc x y z
-  case addComm => simpa [models_iff] using fun x y : Nonneg R ↦ add_comm x y
-  case mulAssoc => simpa [models_iff] using fun x y z : Nonneg R ↦ mul_assoc x y z
-  case mulComm => simpa [models_iff] using fun x y : Nonneg R ↦ mul_comm x y
+  case addAssoc => simpa using fun x y z : Nonneg R ↦ add_assoc x y z
+  case addComm => simpa using fun x y : Nonneg R ↦ add_comm x y
+  case mulAssoc => simpa using fun x y z : Nonneg R ↦ mul_assoc x y z
+  case mulComm => simpa using fun x y : Nonneg R ↦ mul_comm x y
   case mulLtMul => exact Nonneg.models_mulLtMul
   case distr => exact Nonneg.models_distr
-  case ltTrans =>
-    simpa [models_iff] using fun (x y z : Nonneg R) (h : x < y) ↦ h.trans (c := z)
-  case ltTri => simpa [models_iff] using fun x y : Nonneg R ↦ lt_trichotomy x y
-  all_goals simp [models_iff]
+  case ltTrans => simpa using fun (x y z : Nonneg R) (h : x < y) ↦ h.trans (c := z)
+  case ltTri => simpa using fun x y : Nonneg R ↦ lt_trichotomy x y
+  all_goals simp
 
 namespace Nonneg
 

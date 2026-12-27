@@ -103,7 +103,7 @@ private lemma exists_completion_of_coded {S : N → Prop} (hS : 𝚺ᴬ_[1]-Pred
     ext e
     constructor
     · rintro ⟨σ, ⟨h₁, h₂⟩, rfl⟩
-      simp [Sentence.coe_quote_eq_quote, (hSq σ).mpr h₁, (hc σ h₁).mpr h₂]
+      simp [(hSq σ).mpr h₁, (hc σ h₁).mpr h₂]
     · rintro ⟨he, hSe, hec⟩
       obtain ⟨σ, rfl⟩ := he.sound_natCast
       rw [Sentence.coe_quote_eq_quote] at hSe hec

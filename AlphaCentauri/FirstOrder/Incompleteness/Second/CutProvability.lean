@@ -356,10 +356,14 @@ lemma exists_provabilityMatrix_of_provable_cut [𝗣𝗔⁻ ⪯ U] :
     ![(⌜J⌝ : ℕ), (⌜σ⌝ : ℕ), (⌜β⌝ : ℕ)]).mp <| (evalb_cutPremise _ _ _).mpr
       ⟨by simpa using EA.Bootstrapping.isSemiformula_natCast_quote (V := ℕ) J,
         by simpa using EA.Bootstrapping.isSemiformula_natCast_quote (V := ℕ) β,
-        by simpa [natCast_quote_subst_numeral] using
-          EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJ₀,
-        by simpa [natCast_quote_subst_numeral] using
-          EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJ₁,
+        by
+          have := EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJ₀
+          rw [natCast_quote_subst_numeral] at this
+          simpa using this,
+        by
+          have := EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJ₁
+          rw [natCast_quote_subst_numeral] at this
+          simpa using this,
         by
           have := EA.Bootstrapping.provable_natCast_quote_of_provable (V := ℕ) hJs
           rw [es] at this

@@ -45,10 +45,10 @@ lemma qqFuncN_eq_qqFunc (k f v : ℕ) : qqFuncN k f v = qqFunc k f v := by
   simp [qqFunc, qqFuncN, nat_pair_eq]
 
 @[simp]
-lemma var_lt_qqBvar (z : V) : z < ^#z := by simp [qqBvar, lt_succ_iff_le]
+lemma var_lt_qqBvar (z : V) : z < ^#z := by simp [qqBvar]
 
 @[simp]
-lemma var_lt_qqFvar (x : V) : x < ^&x := by simp [qqFvar, lt_succ_iff_le]
+lemma var_lt_qqFvar (x : V) : x < ^&x := by simp [qqFvar]
 
 @[simp]
 lemma arity_lt_qqFunc (k f v : V) : k < ^func k f v := by
@@ -1364,7 +1364,7 @@ lemma IsSemitermVec.iff : IsSemitermVec L k n v ↔ (len v = k ∧ ∀ i < k, Is
   · intro ⟨hk, h⟩; exact ⟨⟨hk.symm, fun i hi ↦ h i hi |>.isUTerm⟩, fun hi ↦ h _ hi |>.bv⟩
 
 @[simp]
-lemma IsSemiterm.bvar : IsSemiterm L n ^#z ↔ z < n := by simp [IsSemiterm.def, succ_le_iff_lt]
+lemma IsSemiterm.bvar : IsSemiterm L n ^#z ↔ z < n := by simp [IsSemiterm.def]
 
 @[simp]
 lemma IsSemiterm.fvar (n x : V) :

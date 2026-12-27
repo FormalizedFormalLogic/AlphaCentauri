@@ -79,10 +79,10 @@ theorem models_peanoMinus [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : M↓[ℒₒᵣ] �
     have h₁ : M↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
     exact models_theory_iff.mp h₁ _ hσ
   case addZero | addAssoc | addComm | mulZero | mulOne | mulAssoc | mulComm | distr =>
-    simp [models_iff, ← e.emb_eq_emb, add_comm, add_left_comm, mul_comm, mul_left_comm, mul_add]
+    simp [← e.emb_eq_emb, add_comm, add_left_comm, mul_comm, mul_left_comm, mul_add]
   case addEqOfLt =>
     suffices ∀ x y : M, x < y → ∃ z < y + 1, x + z = y by
-      simpa [models_iff, Semiformula.eval_bexsLTSucc] using this
+      simpa [Semiformula.eval_bexsLTSucc] using this
     intro x y h
     obtain ⟨z, hz, hzeq⟩ :=
       Arithmetic.add_eq_of_lt_bounded (e x) (e y) (by simpa using h)
@@ -94,39 +94,39 @@ theorem models_peanoMinus [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : M↓[ℒₒᵣ] �
     · exact e.emb_lt_emb.mp (by simpa using hz)
     · exact e.emb_injective (by simpa using hzeq)
   case zeroLe =>
-    suffices ∀ x : M, 0 ≤ x by simpa [models_iff, le_iff_of_eq_of_lt, le_def] using this
+    suffices ∀ x : M, 0 ≤ x by simpa [le_iff_of_eq_of_lt, le_def] using this
     intro x
     rcases le_def.mp (Arithmetic.zero_le (e x)) with h | h
     · exact le_def.mpr <| Or.inl <| e.emb_injective (by simpa using h)
     · exact le_def.mpr <| Or.inr <| e.emb_lt_emb.mp (by simpa using h)
   case zeroLtOne =>
-    suffices (0 : M) < 1 by simpa [models_iff] using this
+    suffices (0 : M) < 1 by simpa using this
     exact e.emb_lt_emb.mp (by simp)
   case oneLeOfZeroLt =>
     suffices ∀ x : M, 0 < x → 1 ≤ x by
-      simpa [models_iff, le_iff_of_eq_of_lt, le_def] using this
+      simpa [le_iff_of_eq_of_lt, le_def] using this
     intro x h
     have h₁ : (0 : N) < e x := by simpa using e.emb_lt_emb.mpr h
     rcases le_def.mp (one_le_of_zero_lt _ h₁) with h₂ | h₂
     · exact le_def.mpr <| Or.inl <| e.emb_injective (by simpa using h₂)
     · exact le_def.mpr <| Or.inr <| e.emb_lt_emb.mp (by simpa using h₂)
   case addLtAdd =>
-    suffices ∀ x y z : M, x < y → x + z < y + z by simpa [models_iff] using this
+    suffices ∀ x y z : M, x < y → x + z < y + z by simpa using this
     intro x y z h
     exact e.emb_lt_emb.mp (by simpa using add_lt_add _ _ (e z) (e.emb_lt_emb.mpr h))
   case mulLtMul =>
-    suffices ∀ x y z : M, x < y → 0 < z → x * z < y * z by simpa [models_iff] using this
+    suffices ∀ x y z : M, x < y → 0 < z → x * z < y * z by simpa using this
     intro x y z h hz
     have h₁ : (0 : N) < e z := by simpa using e.emb_lt_emb.mpr hz
     exact e.emb_lt_emb.mp (by simpa using mul_lt_mul _ _ (e z) (e.emb_lt_emb.mpr h) h₁)
   case ltIrrefl =>
-    suffices ∀ x : M, ¬x < x by simpa [models_iff] using this
+    suffices ∀ x : M, ¬x < x by simpa using this
     intro x h
     exact Arithmetic.lt_irrefl (e x) (by grind)
   case ltTrans =>
-    simpa [models_iff] using fun x y z : M ↦ Arithmetic.lt_trans (e x) (e y) (e z)
+    simpa using fun x y z : M ↦ Arithmetic.lt_trans (e x) (e y) (e z)
   case ltTri =>
-    simpa [models_iff, e.emb_eq_emb] using fun x y : M ↦ lt_tri (e x) (e y)
+    simpa [e.emb_eq_emb] using fun x y : M ↦ lt_tri (e x) (e y)
 
 /-- A structure with an end extension modelling `𝗜𝚺₀` is itself a model of `𝗜𝚺₀`.
 - [HP98, Remark IV.1.21(2)] -/

@@ -32,13 +32,13 @@ variable {V : Type*} [Nonempty V] [Tarski.Structure L₁ V] {D D' : Semiformula.
 
 omit [L₁.Eq] in
 lemma models_domainIff_iff : V↓[L₁] ⊧ “∀ x, %D x ↔ %D' x” ↔ ∀ x : V, D.val ![x] ↔ D'.val ![x] := by
-  simp [models_iff]
+  simp
 
 omit [L₁.Eq] in
 lemma models_operatorIff_iff {k} {O O' : Semiformula.Operator L₁ k} :
     V↓[L₁] ⊧ ∀¹* “(⋀ i, %D #(i : Fin k)) → (%O ⋯ ↔ %O' ⋯)” ↔
       ∀ e : Fin k → V, (∀ i, D.val ![e i]) → (O.val e ↔ O'.val e) := by
-  simp [models_iff, Function.comp_def, Matrix.constant_eq_singleton]
+  simp [Function.comp_def, Matrix.constant_eq_singleton]
 
 omit [Nonempty V] in
 lemma id_rel_val_iff {k} {R : L₁.Rel k} {e : Fin k → V} :
@@ -82,7 +82,7 @@ variable (π : DefinitionalEquivalence T U)
 /-- The interpretations of a definitional equivalence are unrelativized. -/
 lemma provable_domain : T ⊢ “∀ x, %(π.r.trln.domain) x” :=
   Theory.Proof.complete_on_eq_models.{_, 0} _ fun V _ _ _ hT ↦ by
-    suffices ∀ x : V, π.r.trln.Dom x by simpa [models_iff] using! this
+    suffices ∀ x : V, π.r.trln.Dom x by simpa using! this
     intro x
     have h := models_domainIff_iff.mp (models_of_provable hT π.equivalent_id_left.domain) x
     obtain ⟨z, rfl⟩ := (compDirectTranslation_Dom_iff π.l.trln π.r).mp <| h.mpr <| id_Dom x
@@ -96,7 +96,7 @@ theorem provable_translate_translate {n} (φ : Semisentence L₁ n) :
     T ⊢ ∀¹* (π.r.translate (π.l.translate φ) 🡘 φ) :=
   Theory.Proof.complete_on_eq_models.{_, 0} _ fun V _ _ _ hT ↦ by
     suffices ∀ e : Fin n → V, V ⊧/e (π.r.translate (π.l.translate φ)) ↔ V ⊧/e φ by
-      simpa [models_iff] using this
+      simpa using this
     intro e
     have : (π.r.Model V)↓[L₂] ⊧* U := π.r.model_models_theory hT
     let τ := π.l.comp π.r

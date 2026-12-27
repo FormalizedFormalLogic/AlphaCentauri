@@ -17,7 +17,7 @@ omit [L.Eq] in
 lemma models_closed_iff {M : Type*} [Nonempty M] [Tarski.Structure L M] {k} (f : L.Func k) :
     M↓[L] ⊧ ∀¹* “(⋀ i, %D #(i : Fin k)) → %D !!(Semiterm.func f (#·))” ↔
       ∀ e : Fin k → M, (∀ i, D.val ![e i]) → D.val ![Tarski.Structure.func f e] := by
-  simp [models_iff, Function.comp_def, Matrix.constant_eq_singleton]
+  simp [Function.comp_def, Matrix.constant_eq_singleton]
 
 /-- A translation keeping the function symbols commutes with their values. -/
 lemma Model.val_func_of_func_eq {π : DirectTranslation T L} {M : Type*} [Nonempty M]
@@ -64,7 +64,7 @@ def restrict : DirectTranslation T L where
   preserve_eq := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}
     intro M _ _ _ _
-    simp [models_iff, id_rel_def, Operator.val, Operator.Eq.sentence_eq]
+    simp [id_rel_def, Operator.val, Operator.Eq.sentence_eq]
 
 variable {M : Type*} [Tarski.Structure L M]
 

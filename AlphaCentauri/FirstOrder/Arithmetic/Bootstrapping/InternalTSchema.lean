@@ -902,7 +902,7 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     have hts : (ℒₒᵣ).IsClosedSemiterm n t := .of_termShift_eq htn <|
       termBShift_inj htn.termShift htn <| by rw [termBShift_termShift htn, hs₁.1]
     have hq : q + 1 ≤ qqBall (termBShift ℒₒᵣ t) q := by
-      simpa [qqBall, lt_iff_succ_le] using lt_trans (lt_or_right _ q) (lt_forall _)
+      simpa [qqBall] using lt_trans (lt_or_right _ q) (lt_forall _)
     have hb : n + (q + 1) ≤ N := le_trans (by gcongr) hnp
     have ih := (tprovable_instFormula_iff hp'.2).mpr <| ihq (n + 1)
       (le_trans (by gcongr; exact le_add_self) hb)
@@ -923,7 +923,7 @@ lemma provable_iff_psat_of_isBounded (N : V) :
     have hts : (ℒₒᵣ).IsClosedSemiterm n t := .of_termShift_eq htn <|
       termBShift_inj htn.termShift htn <| by rw [termBShift_termShift htn, hs₁.1]
     have hq : q + 1 ≤ qqBex (termBShift ℒₒᵣ t) q := by
-      simpa [qqBex, lt_iff_succ_le] using lt_trans (lt_K!_right _ q) (lt_exists _)
+      simpa [qqBex] using lt_trans (lt_K!_right _ q) (lt_exists _)
     have hb : n + (q + 1) ≤ N := le_trans (by gcongr) hnp
     have ih := (tprovable_instFormula_iff hp'.2).mpr <| ihq (n + 1)
       (le_trans (by gcongr; exact le_add_self) hb)
@@ -1280,7 +1280,7 @@ lemma isPrenexHierarchy_allBallOrBall {A B : Semiformula V ℒₒᵣ 1} (hA : Is
 @[simp]
 lemma models_provabilityPred_iff (σ : ArithmeticSentence) :
     V↓[ℒₒᵣ] ⊧ provabilityPred T σ ↔ Provable T (⌜σ⌝ : V) := by
-  simp [models_iff]
+  simp
 
 variable (T) in
 noncomputable def provabilityFormula (x : V) : Formula V ℒₒᵣ :=

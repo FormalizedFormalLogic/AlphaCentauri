@@ -46,7 +46,7 @@ lemma models_fefermanProvable_iff {φ : V} :
 @[simp]
 lemma models_fefermanCon_iff :
     V↓[ℒₒᵣ] ⊧ fefermanCon τ ↔ ¬FefermanProvable τ (⌜(⊥ : ArithmeticSentence)⌝ : V) := by
-  simp [fefermanCon, models_iff]
+  simp [fefermanCon]
 
 lemma hierarchy_fefermanProvable {m : ℕ} (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) τ) :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) (fefermanProvable τ) := by
@@ -227,6 +227,6 @@ theorem provable_fefermanCon_and_iff (τ τ' : ArithmeticSemisentence 1) :
     𝗣𝗔 ⊢ fefermanCon τ ⋎ fefermanCon τ' 🡘 fefermanCon (fefermanProvable τ ⋏ fefermanProvable τ') :=
   complete 𝗣𝗔 _ fun (V : Type) _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := inferInstance
-    simp [FefermanProvable.and_iff, imp_iff_not_or]
+    simp [FefermanProvable.and_iff, imp_iff_not_or, -models_iff]
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

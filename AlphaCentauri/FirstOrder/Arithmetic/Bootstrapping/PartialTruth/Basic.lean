@@ -506,46 +506,46 @@ noncomputable def boundedSatisfiedProper : ArithmeticSentence :=
 /-! ### `𝗜𝚺₁` proves the Tarski conditions -/
 
 lemma models_boundedSatisfiedVerum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedVerum := by
-  simp [models_iff, boundedSatisfiedVerum];
+  simp [boundedSatisfiedVerum]
 
 lemma models_boundedSatisfiedFalsum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedFalsum := by
-  simp [models_iff, boundedSatisfiedFalsum];
+  simp [boundedSatisfiedFalsum]
 
 lemma models_boundedSatisfiedEq : V↓[ℒₒᵣ] ⊧ boundedSatisfiedEq := by
   suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^= u →
       vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt = vu) by
-    simpa [models_iff, boundedSatisfiedEq] using this;
+    simpa [boundedSatisfiedEq] using this
   rintro t u _ e _ _ ht hu rfl rfl rfl;
   exact BoundedSatisfied.eq_iff ht hu;
 
 lemma models_boundedSatisfiedNeq : V↓[ℒₒᵣ] ⊧ boundedSatisfiedNeq := by
   suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^≠ u →
       vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt ≠ vu) by
-    simpa [models_iff, boundedSatisfiedNeq] using this;
+    simpa [boundedSatisfiedNeq] using this
   rintro t u _ e _ _ ht hu rfl rfl rfl;
   exact BoundedSatisfied.neq_iff ht hu;
 
 lemma models_boundedSatisfiedLt : V↓[ℒₒᵣ] ⊧ boundedSatisfiedLt := by
   suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^< u →
       vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt < vu) by
-    simpa [models_iff, boundedSatisfiedLt] using this;
+    simpa [boundedSatisfiedLt] using this
   rintro t u _ e _ _ ht hu rfl rfl rfl;
   exact BoundedSatisfied.lt_iff ht hu;
 
 lemma models_boundedSatisfiedNlt : V↓[ℒₒᵣ] ⊧ boundedSatisfiedNlt := by
   suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^≮ u →
       vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ ¬(vt < vu)) by
-    simpa [models_iff, boundedSatisfiedNlt] using this;
+    simpa [boundedSatisfiedNlt] using this
   rintro t u _ e _ _ ht hu rfl rfl rfl;
   exact BoundedSatisfied.nlt_iff ht hu;
 
 lemma models_boundedSatisfiedAnd : V↓[ℒₒᵣ] ⊧ boundedSatisfiedAnd := by
-  simp [models_iff, boundedSatisfiedAnd];
+  simp [boundedSatisfiedAnd]
 
 lemma models_boundedSatisfiedOr : V↓[ℒₒᵣ] ⊧ boundedSatisfiedOr := by
   suffices ∀ p q z e : V, IsBounded p → IsUFormula ℒₒᵣ p → IsBounded q → IsUFormula ℒₒᵣ q →
       z = p ^⋎ q → (BoundedSatisfied e z ↔ BoundedSatisfied e p ∨ BoundedSatisfied e q) by
-    simpa [models_iff, boundedSatisfiedOr] using this;
+    simpa [boundedSatisfiedOr] using this
   rintro p q _ e hdp hfp hdq hfq rfl;
   exact BoundedSatisfied.or_iff hdp hfp hdq hfq;
 
@@ -553,57 +553,57 @@ lemma models_boundedSatisfiedBall : V↓[ℒₒᵣ] ⊧ boundedSatisfiedBall := 
   suffices ∀ t u q z e v : V, IsUTerm ℒₒᵣ t → IsBounded q → IsUFormula ℒₒᵣ q →
       u = termBShift ℒₒᵣ t → z = qqBall u q → v = termVal e t →
       (BoundedSatisfied e z ↔ ∀ x < v, BoundedSatisfied (x ∷ e) q) by
-    simpa [models_iff, boundedSatisfiedBall] using this;
+    simpa [boundedSatisfiedBall] using this
   rintro t _ q _ e _ ht hdq hfq rfl rfl rfl;
   exact BoundedSatisfied.ball_iff ht hdq hfq;
 
 lemma models_boundedSatisfiedBex : V↓[ℒₒᵣ] ⊧ boundedSatisfiedBex := by
   suffices ∀ t u q z e v : V, IsUTerm ℒₒᵣ t → u = termBShift ℒₒᵣ t → z = qqBex u q →
       v = termVal e t → (BoundedSatisfied e z ↔ ∃ x < v, BoundedSatisfied (x ∷ e) q) by
-    simpa [models_iff, boundedSatisfiedBex] using this;
+    simpa [boundedSatisfiedBex] using this
   rintro t _ q _ e _ ht rfl rfl rfl;
   exact BoundedSatisfied.bex_iff ht;
 
 lemma models_termValBvar : V↓[ℒₒᵣ] ⊧ termValBvar := by
-  simp [models_iff, termValBvar];
+  simp [termValBvar]
 
 lemma models_termValZero : V↓[ℒₒᵣ] ⊧ termValZero := by
-  simp [models_iff, termValZero, numeral_eq_natCast];
+  simp [termValZero]
 
 lemma models_termValOne : V↓[ℒₒᵣ] ⊧ termValOne := by
-  simp [models_iff, termValOne, numeral_eq_natCast];
+  simp [termValOne]
 
 lemma models_termValAdd : V↓[ℒₒᵣ] ⊧ termValAdd := by
   suffices ∀ e t u s vt vu v : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → s = t ^+ u →
       vt = termVal e t → vu = termVal e u → (v = termVal e s ↔ v = vt + vu) by
-    simpa [models_iff, termValAdd] using this;
+    simpa [termValAdd] using this
   rintro e t u _ _ _ v ht hu rfl rfl rfl;
   simp [termVal_add ht hu];
 
 lemma models_termValMul : V↓[ℒₒᵣ] ⊧ termValMul := by
   suffices ∀ e t u s vt vu v : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → s = t ^* u →
       vt = termVal e t → vu = termVal e u → (v = termVal e s ↔ v = vt * vu) by
-    simpa [models_iff, termValMul] using this;
+    simpa [termValMul] using this
   rintro e t u _ _ _ v ht hu rfl rfl rfl;
   simp [termVal_mul ht hu];
 
 lemma models_adjoinTotal : V↓[ℒₒᵣ] ⊧ adjoinTotal := by
-  simp [models_iff, adjoinTotal];
+  simp [adjoinTotal]
 
 lemma models_nthAdjoinZero : V↓[ℒₒᵣ] ⊧ nthAdjoinZero := by
-  simp [models_iff, nthAdjoinZero];
+  simp [nthAdjoinZero]
 
 lemma models_nthAdjoinSucc : V↓[ℒₒᵣ] ⊧ nthAdjoinSucc := by
-  simp [models_iff, nthAdjoinSucc];
+  simp [nthAdjoinSucc]
 
 lemma models_lenNil : V↓[ℒₒᵣ] ⊧ lenNil := by
-  simp [models_iff, lenNil];
+  simp [lenNil]
 
 lemma models_lenAdjoin : V↓[ℒₒᵣ] ⊧ lenAdjoin := by
-  simp [models_iff, lenAdjoin];
+  simp [lenAdjoin]
 
 lemma models_boundedSatisfiedProper : V↓[ℒₒᵣ] ⊧ boundedSatisfiedProper := by
-  simp [models_iff, boundedSatisfiedProper, BoundedSatisfied.defined.proper.iff];
+  simp [boundedSatisfiedProper, BoundedSatisfied.defined.proper.iff]
 
 end Tarski
 
@@ -721,7 +721,7 @@ include hM
 section TarskiReadings
 
 -- The readings are unfolded only here, to match them against the sentences of `tarski`.
-attribute [local simp] models_iff Reading.BoundedSatisfied Reading.PrenexSatisfied
+attribute [local simp] Reading.BoundedSatisfied Reading.PrenexSatisfied
   Reading.Bounded Reading.UFormula Reading.UTerm Reading.Adjoin Reading.Nth Reading.Len
   Reading.TermVal
 
@@ -786,10 +786,10 @@ lemma read_termValBvar : ∀ e z t v : M, M ⊧/![t, z] qqBvarDef.val →
   simpa [Tarski.termValBvar] using models_of_mem hM Tarski.termValBvar;
 
 lemma read_termValZero : ∀ e v : M, TermVal v e ((𝟎 : ℕ) : M) ↔ v = 0 := by
-  simpa [Tarski.termValZero, numeral_eq_natCast] using models_of_mem hM Tarski.termValZero;
+  simpa [Tarski.termValZero] using models_of_mem hM Tarski.termValZero
 
 lemma read_termValOne : ∀ e v : M, TermVal v e ((𝟏 : ℕ) : M) ↔ v = 1 := by
-  simpa [Tarski.termValOne, numeral_eq_natCast] using models_of_mem hM Tarski.termValOne;
+  simpa [Tarski.termValOne] using models_of_mem hM Tarski.termValOne
 
 lemma read_termValAdd : ∀ e t u s vt vu v : M, UTerm t → UTerm u →
     M ⊧/![s, t, u] Arithmetic.qqAddGraph.val → TermVal vt e t → TermVal vu e u →

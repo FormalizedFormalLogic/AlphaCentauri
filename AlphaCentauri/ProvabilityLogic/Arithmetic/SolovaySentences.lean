@@ -446,7 +446,7 @@ lemma provable_solovay_imp_consistent {i j : M.World} (h : i ≺ j) :
     apply Semantics.Imp.models_imply.mpr
     intro hi
     have := ((val_solovay (T := T) (M := M) (V := V) i).mp (models_iff.mp hi)).2 j h
-    simpa [solovay, models_elementaryProvability_iff] using this
+    simpa [solovay, models_elementaryProvability_iff, -models_iff] using this
 
 variable (T M) in
 /-- - [AB05, Lemma 34] -/
@@ -459,7 +459,7 @@ lemma provable_solovay_imp_refutation {i : M.World} (ne : M.root ≠ i) :
   complete.{0} 𝗘𝗔 _ fun V _ _ ↦ by
     apply Semantics.Imp.models_imply.mpr
     intro hi
-    simpa [solovay, models_elementaryProvability_iff] using
+    simpa [solovay, models_elementaryProvability_iff, -models_iff] using
       Solovay.refute ne ((val_solovay (T := T) (M := M) (V := V) i).mp (models_iff.mp hi))
 
 lemma provable_solovay_imp_reachSentence (i : M.World) :

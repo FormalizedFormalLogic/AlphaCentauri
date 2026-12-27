@@ -233,7 +233,7 @@ lemma bpow_monotone (hB : 0 < B) (hx : 0 < x) (hxy : x ≤ y) (hk : k * ‖y‖ 
   case zero => intro _; simp [hB]
   case succ k IH =>
     intro hk
-    have hkx : (k + 1) * ‖x‖ < ‖B‖ := lt_of_le_of_lt (mul_le_mul_left (length_monotone hxy)) hk
+    have hkx : (k + 1) * ‖x‖ < ‖B‖ := lt_of_le_of_lt (by gcongr) hk
     rw [bpow_succ hB hx hkx, bpow_succ hB hy hk]
     exact mul_le_mul (IH (lt_of_le_of_lt (mul_le_mul_right (by simp)) hk)) hxy
       (Arithmetic.zero_le _)

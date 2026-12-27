@@ -1039,7 +1039,7 @@ lemma numeral_uterm (x : V) : IsUTerm ℒₒᵣ (numeral x) := (numeral_semiterm
 lemma le_numeral_self (n : V) : n ≤ numeral n := by
   rcases zero_or_succ n with (rfl | ⟨n, rfl⟩)
   · simp
-  · simp [numeral, succ_le_iff_lt]
+  · simp [numeral]
 
 instance numeral_defined : 𝚺ᴬ₁-Function₁ (numeral : V → V) via numeralGraph := .mk fun v ↦ by
   simp [numeralGraph, numeral_eq_natCast]

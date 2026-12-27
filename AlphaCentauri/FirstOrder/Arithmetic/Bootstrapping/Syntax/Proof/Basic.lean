@@ -2258,7 +2258,7 @@ lemma tprovable_lt_add_add_one (t u : Term V ℒₒᵣ) : T.internalize V ⊢ t 
   have h : T ⊢ (“∀ x y, x < x + y + 1” : ArithmeticSentence) :=
     complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
       have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hM
-      simpa [models_iff] using fun x y : M ↦ lt_succ_iff_le.mpr (le_self_add (a := x) (b := y))
+      simp
   have h' : T.internalize V ⊢ ∀¹ ∀¹ ((Semiterm.bvar 1 : Semiterm V ℒₒᵣ 2) <'
       Semiterm.bvar 1 + Semiterm.bvar 0 + 𝕹 1) := by
     simpa using internal_provable_of_outer_provable (V := V) h
@@ -2268,7 +2268,7 @@ lemma tprovable_lt_add_add_one' (t u : Term V ℒₒᵣ) : T.internalize V ⊢ u
   have h : T ⊢ (“∀ x y, y < x + y + 1” : ArithmeticSentence) :=
     complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
       have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hM
-      simpa [models_iff] using fun x y : M ↦ lt_add_self_add_one y x
+      simp
   have h' : T.internalize V ⊢ ∀¹ ∀¹ ((Semiterm.bvar 0 : Semiterm V ℒₒᵣ 2) <'
       Semiterm.bvar 1 + Semiterm.bvar 0 + 𝕹 1) := by
     simpa using internal_provable_of_outer_provable (V := V) h

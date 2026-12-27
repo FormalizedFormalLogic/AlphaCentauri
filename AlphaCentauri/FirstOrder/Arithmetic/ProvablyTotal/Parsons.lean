@@ -176,7 +176,7 @@ private lemma models_allClosure_iff_evalb {k : ℕ} {φ ψ : ArithmeticSemisente
     {V : Type*} [ORingStructure V] :
     V↓[ℒₒᵣ] ⊧ (∀¹* (φ 🡘 ψ) : ArithmeticSentence) ↔
       ∀ v : Fin (k + 1) → V, φ.Evalb v ↔ ψ.Evalb v := by
-  simp [models_iff]
+  simp
 
 /-- An `𝗜𝚺₁`-provably total function has a strict `𝚺ᴬ₁` graph whose totality `𝗜𝚺₁` proves.
 - [HP98, Theorem I.2.5(3), Lemma I.2.9] -/

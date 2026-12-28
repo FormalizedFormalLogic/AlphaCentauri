@@ -355,5 +355,32 @@ lemma exists_prenexHierarchy_refutable (Γ : Polarity) (n : ℕ) :
 
 end ISigma1
 
+namespace PrenexDefinable
+
+variable {V : Type*} [ORingStructure V] {k s : ℕ}
+
+lemma of_lt {s' : ℕ} {P : (Fin k → V) → Prop} (h : PrenexDefinable Γ' s P) (hs : s < s') :
+    PrenexDefinable Γ s' P := by
+  obtain ⟨φ, hφ, hP⟩ := h
+  obtain ⟨ψ, hψ, H⟩ := hφ.exists_eval_iff_of_lt Γ hs
+  exact ⟨ψ, hψ, fun v ↦ (H V v id).symm.trans (hP v)⟩
+
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻]
+
+lemma and {P Q : (Fin k → V) → Prop} (hP : PrenexDefinable Γ s P) (hQ : PrenexDefinable Γ s Q) :
+    PrenexDefinable Γ s fun v ↦ P v ∧ Q v := by
+  obtain ⟨_, ⟨φ, rfl⟩, hφ⟩ := hP
+  obtain ⟨_, ⟨ψ, rfl⟩, hψ⟩ := hQ
+  exact ⟨(φ.pairAnd ψ).val, Bounding.Prenex.val_prenexHierarchy,
+    fun v ↦ (Bounding.Prenex.eval_pairAnd φ ψ v).trans (and_congr (hφ v) (hψ v))⟩
+
+lemma exs {P : (Fin (k + 1) → V) → Prop} (hP : PrenexDefinable 𝚺 (s + 1) P) :
+    PrenexDefinable 𝚺 (s + 1) fun v ↦ ∃ x, P (x :> v) := by
+  obtain ⟨_, ⟨φ, rfl⟩, hφ⟩ := hP
+  exact ⟨φ.pairExs.val, Bounding.Prenex.val_prenexHierarchy,
+    fun v ↦ (Bounding.Prenex.eval_pairExs φ v).trans (exists_congr fun x ↦ hφ (x :> v))⟩
+
+end PrenexDefinable
+
 end Arithmetic
 end FFL.FirstOrder

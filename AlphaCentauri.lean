@@ -77,6 +77,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.Finite
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.PiAxiomatization
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.UnboundedSubset
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.InterpretationInQ
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.LogarithmicCut
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening

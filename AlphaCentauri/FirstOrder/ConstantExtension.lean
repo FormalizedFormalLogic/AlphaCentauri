@@ -34,6 +34,54 @@ by the constants. -/
 def liftParameters (φ : Semiformula L ι k) : Semisentence (L.add (Language.constant ι)) k :=
   Rew.rewrite cst ▹ Semiformula.lMap (Language.Hom.add₁ L (Language.constant ι)) φ
 
+lemma rew_cst {ξ₁ ξ₂ n₁ n₂} (ω : Rew (L.add (Language.constant ι)) ξ₁ n₁ ξ₂ n₂) (i : ι) :
+    ω (cst i) = cst i :=
+  (Rew.func ω _ _).trans <| congrArg _ <| Subsingleton.elim _ _
+
+lemma liftParameters_surjective :
+    Function.Surjective (liftParameters (L := L) (ι := ι) (k := k)) := by
+  have ht {n : ℕ} (t : Semiterm (L.add (Language.constant ι)) Empty n) : ∃ u : Semiterm L ι n,
+      Rew.rewrite cst (u.lMap (Language.Hom.add₁ L (Language.constant ι))) = t := by
+    induction t with
+    | bvar i => exact ⟨#i, by simp⟩
+    | fvar x => exact x.elim
+    | func f v ih =>
+      choose u hu using ih
+      obtain rfl := funext hu
+      rcases f with f | ⟨⟨i⟩⟩
+      · exact ⟨.func f u, rfl⟩
+      · exact ⟨&i, by simp [cst, Matrix.empty_eq]⟩
+  intro φ
+  induction φ using Semiformula.rec' with
+  | hverum => exact ⟨⊤, by simp [liftParameters]⟩
+  | hfalsum => exact ⟨⊥, by simp [liftParameters]⟩
+  | hrel r v =>
+    choose u hu using fun i ↦ ht (v i)
+    obtain rfl := funext hu
+    rcases r with r | r
+    · exact ⟨.rel r u, rfl⟩
+    · exact r.elim
+  | hnrel r v =>
+    choose u hu using fun i ↦ ht (v i)
+    obtain rfl := funext hu
+    rcases r with r | r
+    · exact ⟨.nrel r u, rfl⟩
+    · exact r.elim
+  | hand φ ψ ihφ ihψ =>
+    obtain ⟨φ, rfl⟩ := ihφ
+    obtain ⟨ψ, rfl⟩ := ihψ
+    exact ⟨φ ⋏ ψ, by simp [liftParameters]⟩
+  | hor φ ψ ihφ ihψ =>
+    obtain ⟨φ, rfl⟩ := ihφ
+    obtain ⟨ψ, rfl⟩ := ihψ
+    exact ⟨φ ⋎ ψ, by simp [liftParameters]⟩
+  | hall φ ih =>
+    obtain ⟨φ, rfl⟩ := ih
+    exact ⟨∀¹ φ, by simp [liftParameters, Rew.q_rewrite, Function.comp_def, rew_cst]⟩
+  | hexs φ ih =>
+    obtain ⟨φ, rfl⟩ := ih
+    exact ⟨∃¹ φ, by simp [liftParameters, Rew.q_rewrite, Function.comp_def, rew_cst]⟩
+
 section
 
 variable (M : Type u) [Tarski.Structure L M] (a : ι → M)
@@ -65,11 +113,17 @@ lemma strucOfTuple_models_lift_iff (a : Fin k → M) (φ : Semisentence L k) :
     Tarski.Structure.eval_lMap_add₁]
   exact Iff.rfl
 
+omit [Nonempty M] in
+lemma structureOfTuple_eq [L.Eq] [Tarski.Structure.Eq L M] :
+    letI : Tarski.Structure (L.add (Language.constant ι)) M := structureOfTuple M a
+    Tarski.Structure.Eq (L.add (Language.constant ι)) M :=
+  letI : Tarski.Structure (L.add (Language.constant ι)) M := structureOfTuple M a
+  ⟨fun x y ↦ Tarski.Structure.Eq.eq (L := L) x y⟩
+
 lemma strucOfTuple_models_eq [L.Eq] [Tarski.Structure.Eq L M] :
     strucOfTuple M a ⊧* 𝗘𝗤 (L.add (Language.constant ι)) := by
   let s : Tarski.Structure (L.add (Language.constant ι)) M := structureOfTuple M a
-  have : Tarski.Structure.Eq (L.add (Language.constant ι)) M :=
-    ⟨fun x y ↦ Tarski.Structure.Eq.eq (L := L) x y⟩
+  have : Tarski.Structure.Eq (L.add (Language.constant ι)) M := structureOfTuple_eq M a
   change M↓[L.add (Language.constant ι)] ⊧* 𝗘𝗤 (L.add (Language.constant ι))
   infer_instance
 

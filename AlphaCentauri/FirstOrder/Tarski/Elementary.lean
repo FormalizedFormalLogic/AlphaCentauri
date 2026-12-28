@@ -136,6 +136,14 @@ lemma IsElementary.eval_iff_of_rewriteMap [Nonempty M] {Γ : ∀ {n : ℕ}, Semi
   exact (eval_iff_of_funEqOn φ fun x hx ↦ congrArg ι (h₁ x hx)).symm.trans <|
     h₂.trans <| eval_iff_of_funEqOn φ h₁
 
+/-- If the image of `a` is the only element of `N` satisfying a formula with parameters from `M`,
+then `a` is the only element of `M` satisfying it. -/
+lemma IsElementary.eval_iff_eq [Nonempty M] {ι : M ↪ₛ[L] N} (h : IsElementary (fun _ ↦ True) ι)
+    {ξ : Type*} {φ : Semiformula L ξ 1} {f : ξ → M} {a : M}
+    (ha : ∀ y, φ.Eval ![y] (ι ∘ f) ↔ y = ι a) (x : M) : φ.Eval ![x] f ↔ x = a := by
+  rw [← h.eval_iff_of_rewriteMap fun _ ↦ trivial, Matrix.comp_vecCons'', Matrix.empty_eq (ι ∘ ![]),
+    ha, (EmbeddingClass.map_inj ι).eq_iff]
+
 lemma IsElementary.models_iff [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
     (h : IsElementary (fun _ ↦ True) ι) (σ : Sentence L) : N↓[L] ⊧ σ ↔ M↓[L] ⊧ σ := by
   rw [FFL.FirstOrder.models_iff, FFL.FirstOrder.models_iff]
@@ -144,6 +152,18 @@ lemma IsElementary.models_iff [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
 lemma IsElementary.modelsTheory [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
     (h : IsElementary (fun _ ↦ True) ι) [N↓[L] ⊧* T] : M↓[L] ⊧* T :=
   ⟨fun σ hσ ↦ (h.models_iff σ).mp <| Semantics.ModelsSet.models _ hσ⟩
+
+/-- An elementary embedding of `M` preserves the truth of sentences with constants for a family `c`
+of elements of `M`. -/
+lemma IsElementary.strucOfTuple_models_iff [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
+    (h : IsElementary (fun _ ↦ True) ι) {ξ : Type*} (c : ξ → M)
+    (σ : Sentence (L.add (Language.constant ξ))) :
+    strucOfTuple N (ι ∘ c) ⊧ σ ↔ strucOfTuple M c ⊧ σ := by
+  obtain ⟨φ, rfl⟩ := liftParameters_surjective σ
+  have h₁ := h.eval_iff_of_rewriteMap (φ := φ) (fun _ ↦ trivial) ![] c
+  rw [Matrix.empty_eq (ι ∘ ![])] at h₁
+  exact (eval_strucOfTuple_liftParameters N _ φ _).trans <|
+    h₁.trans (eval_strucOfTuple_liftParameters M c φ _).symm
 
 /-- A `Γ`-elementary substructure: an embedding of `M` into `N` which is `Γ`-elementary.
 - [Kay91, §2.2] -/

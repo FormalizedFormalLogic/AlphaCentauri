@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
+public import AlphaCentauri.FirstOrder.Tarski.DefinableExpansion
 
 /-! # Expansions of models of `𝗣𝗔` by definable relations and functions
 
@@ -23,61 +24,11 @@ instance : Tarski.Structure.ORing (Language.add ℒₒᵣ L') M where
   eq _ _ := .rfl
   lt _ _ := .rfl
 
-variable (L' M) in
-/-- The symbols of `L'` are interpreted in `M` by relations and functions definable with
-parameters. -/
-structure IsDefinableExpansion : Prop where
-  func {k : ℕ} (f : L'.Func k) : (ℒₒᵣ).DefinableFunction (Tarski.Structure.func (M := M) f)
-  rel {k : ℕ} (r : L'.Rel k) : (ℒₒᵣ).Definable (Tarski.Structure.rel (M := M) r)
-
-namespace IsDefinableExpansion
-
-variable {ξ : Type*} (h : IsDefinableExpansion L' M)
-
-include h
-
-lemma definableFunction_val {n : ℕ} (t : Semiterm (Language.add ℒₒᵣ L') ξ n) (e : ξ → M) :
-    (ℒₒᵣ).DefinableFunction fun v : Fin n → M ↦ t.val v e := by
-  have hf {k : ℕ} (f : (Language.add ℒₒᵣ L').Func k) :
-      (ℒₒᵣ).DefinableFunction (Tarski.Structure.func (M := M) f) := by
-    rcases f with f | f
-    · have : (ℒₒᵣ).DefinableFunction (Tarski.Structure.func (M := M) f) :=
-        ⟨“y. y = !!(.func f fun i ↦ #i.succ)”, fun v ↦ by
-          simp [Semiterm.val_func, Function.comp_def]⟩
-      exact this
-    · exact h.func f
-  induction t with
-  | bvar i => exact .projection i
-  | fvar x => exact .const (e x)
-  | func f v ih => simpa [Semiterm.val_func, Function.comp_def] using (hf f).substitution ih
-
-/-- A formula with the symbols of `L'` defines in `M` a relation definable in arithmetic. -/
-lemma definable_eval {n : ℕ} (φ : Semiformula (Language.add ℒₒᵣ L') ξ n) (e : ξ → M) :
-    (ℒₒᵣ).Definable fun v : Fin n → M ↦ φ.Eval v e := by
-  have hr {k : ℕ} (r : (Language.add ℒₒᵣ L').Rel k) :
-      (ℒₒᵣ).Definable (Tarski.Structure.rel (M := M) r) := by
-    rcases r with r | r
-    · use .rel r fun i ↦ #i
-      intro v
-      rfl
-    · exact h.rel r
-  induction φ using Semiformula.rec' with
-  | hverum | hfalsum => simp
-  | hrel r v =>
-    simpa [Semiformula.eval_rel, Function.comp_def] using
-      (hr r).substitution fun i ↦ h.definableFunction_val (v i) e
-  | hnrel r v =>
-    simpa [Semiformula.eval_nrel, Function.comp_def] using
-      ((hr r).substitution fun i ↦ h.definableFunction_val (v i) e).not
-  | hand φ ψ ihφ ihψ => simpa using ihφ.and ihψ
-  | hor φ ψ ihφ ihψ => simpa using ihφ.or ihψ
-  | hall φ ih => simpa [Semiformula.eval_all] using .all (by simpa using ih)
-  | hexs φ ih => simpa [Semiformula.eval_ex] using .exs (by simpa using ih)
-
 /-- An expansion of a model of `𝗣𝗔` by definable relations and functions satisfies induction for all
 formulas of the expanded language.
 - [Kay91] -/
-theorem models_inductionScheme [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
+theorem _root_.FFL.FirstOrder.IsDefinableExpansion.models_inductionScheme [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+    (h : IsDefinableExpansion ℒₒᵣ L' M) :
     M↓[Language.add ℒₒᵣ L'] ⊧* InductionScheme (Language.add ℒₒᵣ L') fun _ ↦ True := by
   apply models_theory_iff.mpr
   rintro _ ⟨φ, -, rfl⟩
@@ -90,14 +41,12 @@ theorem models_inductionScheme [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     (h.definable_eval φ e).of_iff fun v ↦
       iff_of_eq <| congrArg (φ.Eval · e) (Matrix.fun_eq_vec_one v).symm
 
-end IsDefinableExpansion
-
 /-- If every model of `𝗣𝗔` has an expansion by definable relations and functions to a model of `T`,
 then `𝗣𝗔` together with `T` and with induction for the expanded language is conservative over `𝗣𝗔`.
 - [Kay91] -/
 theorem Peano.provable_lMap_iff_of_isDefinableExpansion {T : Theory (Language.add ℒₒᵣ L')}
     (hT : ∀ (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔],
-      ∃ _ : Tarski.Structure L' M, IsDefinableExpansion L' M ∧ M↓[Language.add ℒₒᵣ L'] ⊧* T)
+      ∃ _ : Tarski.Structure L' M, IsDefinableExpansion ℒₒᵣ L' M ∧ M↓[Language.add ℒₒᵣ L'] ⊧* T)
     {σ : ArithmeticSentence} :
     𝗘𝗤 _ ∪ Theory.lMap (.add₁ ℒₒᵣ L') 𝗣𝗔 ∪ InductionScheme _ (fun _ ↦ True) ∪ T ⊢
       Semiformula.lMap (.add₁ ℒₒᵣ L') σ ↔ 𝗣𝗔 ⊢ σ := by

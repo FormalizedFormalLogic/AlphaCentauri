@@ -210,6 +210,7 @@ public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
+public import AlphaCentauri.FirstOrder.Tarski.DefinableExpansion
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension
 public import AlphaCentauri.FirstOrder.Tarski.Naming

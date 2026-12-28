@@ -16,7 +16,7 @@ namespace FFL.FirstOrder
 open Tarski.Structure
 open scoped Cardinal
 
-universe u v
+universe u v w
 
 variable {L : Language.{u}} {k : ℕ} {φ : ℕ → Semisentence L k}
 
@@ -44,7 +44,7 @@ variable [L.Eq] [L.Encodable] {M : Type v} [Nonempty M] [Tarski.Structure L M]
 include h
 
 private lemma exists_mem_realizedSets (A : Set ℕ) :
-    ∃ N : Tarski.Struc.{max u v} L, Countable N ∧ Tarski.Structure.Eq L N ∧
+    ∃ N : Tarski.Struc.{w} L, Countable N ∧ Tarski.Structure.Eq L N ∧
       (N ≡ₑ[L] M) ∧ A ∈ realizedSets φ N := by
   classical
   let ψ (n : ℕ) : Semisentence L k := if n ∈ A then φ n else ∼φ n
@@ -59,19 +59,27 @@ private lemma exists_mem_realizedSets (A : Set ℕ) :
       have h₁ := ha n hn
       by_cases hA : n ∈ A <;> simp_all [ψ]
   have : Nonempty N := ‹Nonempty M›.map e.emb
-  refine ⟨(SkolemHull L (Set.range c))↓[L], SkolemHull.countable (Set.countable_range c),
-    SkolemHull.eq, SkolemHull.elementaryEquiv.trans (.symm (.of_elementarySubstructure e)),
-    fun i ↦ ⟨c i, SkolemHull.subset ⟨i, rfl⟩⟩, ?_⟩
+  let K := SkolemHull L (Set.range c)
+  have : Countable K := SkolemHull.countable (Set.countable_range c)
+  let g : K ≃ Shrink.{w} K := equivShrink.{w} K
+  let : Tarski.Structure L (Shrink.{w} K) := .ofEquiv g
+  have : Nonempty (Shrink.{w} K) := g.symm.nonempty
+  refine ⟨(Shrink.{w} K)↓[L], g.symm.injective.countable,
+    ⟨fun x y ↦ by simp [operator_val_ofEquiv_iff]⟩,
+    (ElementaryEquiv.ofEquiv g).symm.trans <|
+      SkolemHull.elementaryEquiv.trans (.symm (.of_elementarySubstructure e)),
+    fun i ↦ g ⟨c i, SkolemHull.subset ⟨i, rfl⟩⟩, ?_⟩
   ext n
   have h₁ : N ⊧/c (ψ n) := by simpa using hc _ ⟨n, rfl⟩
-  apply SkolemHull.str_eval.trans
-  by_cases hA : n ∈ A <;> simp_all [ψ]
+  have h₂ : N ⊧/c (φ n) ↔ n ∈ A := by by_cases hA : n ∈ A <;> simp_all [ψ]
+  apply (eval_ofEquiv_iff g).trans
+  simpa [Function.comp_def, Empty.eq_elim] using SkolemHull.str_eval.trans h₂
 
 /-- If in `M` the formulas `φ n` can be satisfied and refuted independently of each other, then
 continuum many countable models, no two of which are isomorphic, are elementarily equivalent to
 `M`. -/
 theorem exists_continuum_countable_elementaryEquiv :
-    ∃ S : Set ℕ → Tarski.Struc.{max u v} L, (∀ A, Countable (S A)) ∧
+    ∃ S : Set ℕ → Tarski.Struc.{w} L, (∀ A, Countable (S A)) ∧
       (∀ A, Tarski.Structure.Eq L (S A)) ∧ (∀ A, S A ≡ₑ[L] M) ∧
         ∀ A B, Nonempty (S A ≃ₛ[L] S B) → A = B := by
   choose N hcount heq hN hA using exists_mem_realizedSets h

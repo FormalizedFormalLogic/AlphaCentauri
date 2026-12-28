@@ -61,7 +61,8 @@ theorem exists_mul_mod_eq_one_iff (hy : 1 < y) :
     obtain ⟨z, hzy, hzx, t, -, s, hs⟩ := exists_dvd_dvd_mul_eq_mul_add y hx
     obtain rfl := h z hzx hzy
     use s % y, mod_lt s hy₀
-    calc s % y * x % y = s * x % y := by rw [mod_mul hy₀, mod_mul (a := s) hy₀]; simp [hy₀]
+    calc s % y * x % y = s * x % y := by
+          rw [mod_mul hy₀, mod_mul (a := s) hy₀, mod_eq_self_of_lt (mod_lt s hy₀)]
       _ = 1 := by simp [hs, hy₀, hy]
 
 /-- Bézout's theorem over `𝗜𝚺₀`.

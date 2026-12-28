@@ -198,6 +198,9 @@ protected lemma one : IsPreadditive (1 : V) where
   add_one_add _ := rfl
   add_right_cancel _ _ := succ_inj
 
+lemma leftLT_iff (hx : IsPreadditive x) : LeftLT x y ↔ x < y := by
+  simp only [LeftLT, Arithmetic.lt_def, Arithmetic.add_succ, hx.add_one_add]
+
 end IsPreadditive
 
 namespace IsAdditive

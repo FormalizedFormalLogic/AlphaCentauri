@@ -326,41 +326,21 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
         ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val := by
     simp only [Semiformula.substItrDisj_val]
     definability
-  have hg : 𝚺ᴬ₁-Function₁[V] fun i ↦
-      (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val := by
-    simp only [Semiformula.equal, Semiformula.rel_val, Nat.cast_ofNat, SemitermVec.val_succ,
-      Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil,
-      Bootstrapping.Arithmetic.val_numeral]
-    definability
   obtain ⟨s, hs⟩ := C.exists_mem_iff_apply_mem hf (m + 1)
-  obtain ⟨t, ht⟩ := C.exists_mem_iff_apply_mem hg m
-  have h₁ : ∀ n ≤ m, n ∈ s → ∃ i < n, i ∈ t := by
-    intro n
-    induction n using ISigma1.sigma1_succ_induction
-    · clear hs ht
-      definability
-    case zero =>
-      intro hn h
-      have h₂ := (hs 0 (by simp)).mp h
-      rw [Semiformula.substItrDisj_zero] at h₂
-      exact (C.not_mem_falsum h₂).elim
-    case succ n ih =>
-      intro hn h
-      have hn' : n < m := succ_le_iff_lt.mp hn
-      have h₂ := (hs (n + 1) (by simpa using hn')).mp h
-      rw [Semiformula.substItrDisj_succ, C.mem_or_iff] at h₂
-      rcases h₂ with h₂ | h₂
-      · use n, lt_add_one n
-        apply (ht n hn').mpr
-        have e : (Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).subst
-            (𝕹 n :> ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)]) =
-            Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 n) := by
-          simp [equal_eq_equals]
-        rwa [e] at h₂
-      · obtain ⟨i, hi, hit⟩ := ih hn'.le ((hs n (hn'.trans (lt_add_one m))).mpr h₂)
-        exact ⟨i, hi.trans (lt_add_one n), hit⟩
-  obtain ⟨i, hi, hit⟩ := h₁ m le_rfl ((hs m (lt_add_one m)).mpr h)
-  exact ⟨i, hi, (ht i hi).mp hit⟩
+  have hm : m ∈ s := (hs m (lt_add_one m)).mpr h
+  obtain ⟨n, hn, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 (P := (· ∈ s))
+    (by definability) hm
+  have hnm : n < m + 1 := lt_succ_iff_le.mpr <| not_lt.mp fun h ↦ hmin m h hm
+  replace hn := (hs n hnm).mp hn
+  rcases zero_or_succ n with rfl | ⟨i, rfl⟩
+  · rw [Semiformula.substItrDisj_zero] at hn
+    exact (C.not_mem_falsum hn).elim
+  · rw [Semiformula.substItrDisj_succ, C.mem_or_iff] at hn
+    have hi : i < m := by simpa using hnm
+    use i, hi
+    have h₁ := hn.resolve_right fun h ↦
+      hmin i (lt_add_one i) ((hs i (hi.trans (lt_add_one m))).mpr h)
+    simpa [equal_eq_equals] using h₁
 
 /-- The map sending `a` to the representative of the numeral of `a` embeds `V` onto an initial
 segment of the model built from the completion.

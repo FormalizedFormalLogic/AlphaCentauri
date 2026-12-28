@@ -62,7 +62,7 @@ private lemma exists_mem_scaledCut (ha : IsNonstandardElement a) {s t : ℝ} (hs
   have hd' : (0 : M) < q.den := by exact_mod_cast q.den_pos
   use p * a / q.den
   and_intros
-  · exact ⟨p, q.den, by rw [hpq]; gcongr, mul_div_le _ _⟩
+  · exact ⟨p, q.den, hpq ▸ mul_lt_mul_of_pos_right hqt hd, mul_div_le _ _⟩
   · rintro ⟨m, n, hmn, h⟩
     have h₁ : q.den * m + 1 ≤ n * p := by
       have : (q.den * m : ℝ) < n * p := calc
@@ -83,7 +83,7 @@ private lemma exists_mem_scaledCut (ha : IsNonstandardElement a) {s t : ℝ} (hs
         push_cast
         ring
       _ ≤ ((n * p : ℕ) : M) * a := by gcongr
-      _ = n * p * a := by push_cast; rfl
+      _ = n * p * a := by rw [Nat.cast_mul]
     exact h₂.ne (mul_assoc _ _ _).symm
 
 /-- At least continuum many cuts omit a given nonstandard element. -/

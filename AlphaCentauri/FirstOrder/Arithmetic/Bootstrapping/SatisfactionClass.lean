@@ -49,22 +49,22 @@ variable {D : M → Prop} {S : M → M → Prop} (hS : IsSatisfactionClassOn D S
 include hS
 
 /-- The restriction of a satisfaction class to the formulas with code below `a`. -/
-lemma restrict {a : M} (ha : ∀ p < a, D p) :
-    IsSatisfactionClassOn (· < a) fun p e ↦ p < a ∧ S p e where
-  dom h := ⟨(hS.dom h.2).1, h.1⟩
-  verum e h := ⟨h, hS.verum e (ha _ h)⟩
+lemma restrict (a : M) :
+    IsSatisfactionClassOn (fun p ↦ p < a ∧ D p) fun p e ↦ p < a ∧ S p e where
+  dom h := ⟨(hS.dom h.2).1, h.1, (hS.dom h.2).2⟩
+  verum e h := ⟨h.1, hS.verum e h.2⟩
   falsum e h := hS.falsum e h.2
-  eq e ht hu h := by simp [h, hS.eq e ht hu (ha _ h)]
-  neq e ht hu h := by simp [h, hS.neq e ht hu (ha _ h)]
-  lt e ht hu h := by simp [h, hS.lt e ht hu (ha _ h)]
-  nlt e ht hu h := by simp [h, hS.nlt e ht hu (ha _ h)]
+  eq e ht hu h := by simp [h.1, hS.eq e ht hu h.2]
+  neq e ht hu h := by simp [h.1, hS.neq e ht hu h.2]
+  lt e ht hu h := by simp [h.1, hS.lt e ht hu h.2]
+  nlt e ht hu h := by simp [h.1, hS.nlt e ht hu h.2]
   and {p q} e hp h := by
-    simp [h, hS.and e hp (ha _ h), (lt_K!_left p q).trans h, (lt_K!_right p q).trans h]
+    simp [h.1, hS.and e hp h.2, (lt_K!_left p q).trans h.1, (lt_K!_right p q).trans h.1]
   or {p q} e hp h := by
-    simp [h, hS.or e hp (ha _ h), (lt_or_left p q).trans h, (lt_or_right p q).trans h]
-  all {p} e hp h := by simp [h, hS.all e hp (ha _ h), (lt_forall p).trans h]
-  exs {p} e hp h := by simp [h, hS.exs e hp (ha _ h), (lt_exists p).trans h]
-  neg e hp h h' := by simp [h, h', hS.neg e hp (ha _ h) (ha _ h')]
+    simp [h.1, hS.or e hp h.2, (lt_or_left p q).trans h.1, (lt_or_right p q).trans h.1]
+  all {p} e hp h := by simp [h.1, hS.all e hp h.2, (lt_forall p).trans h.1]
+  exs {p} e hp h := by simp [h.1, hS.exs e hp h.2, (lt_exists p).trans h.1]
+  neg e hp h h' := by simp [h.1, h'.1, hS.neg e hp h.2 h'.2]
 
 variable (hD : ∀ {k : ℕ} (φ : ArithmeticSemisentence k), D ⌜φ⌝)
 
@@ -146,7 +146,7 @@ variable {S : M → M → Prop}
 
 lemma IsFullSatisfactionClass.isPartialSatisfactionClass (hS : IsFullSatisfactionClass S)
     (a : NonstandardElement M) : IsPartialSatisfactionClass fun p e ↦ p < a.val ∧ S p e :=
-  ⟨a, hS.restrict fun _ _ ↦ trivial⟩
+  ⟨a, by simpa using hS.restrict a.val⟩
 
 namespace IsPartialSatisfactionClass
 

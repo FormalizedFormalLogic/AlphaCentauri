@@ -42,6 +42,18 @@ lemma succ_induction' {motive : V → Prop} (definable : Γᴬ_[s]-Predicate mot
     (zero : motive 0) (succ : ∀ x, motive x → motive (x + 1)) (x : V) : motive x :=
   succ_induction Γ s definable zero succ x
 
+lemma greatest_number {P : V → Prop} (hP : Γᴬ_[s]-Predicate P) {b x : V} (hb : ∀ y, P y → y ≤ b)
+    (h : P x) : ∃ y, P y ∧ ∀ z > y, ¬P z := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ s›
+  obtain ⟨d, hd, hmin⟩ := least_number Γ s (P := fun d ↦ P (b - d))
+    (Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₁ (by definability)) (x := b - x)
+    (by simpa [tsub_tsub_cancel_of_le (hb x h)] using h)
+  use b - d, hd
+  intro z hz hPz
+  apply hmin (b - z)
+  · exact (tsub_lt_iff_left (hb z hPz)).mpr <| lt_add_of_tsub_lt_right hz
+  · simpa [tsub_tsub_cancel_of_le (hb z hPz)] using hPz
+
 end
 
 section

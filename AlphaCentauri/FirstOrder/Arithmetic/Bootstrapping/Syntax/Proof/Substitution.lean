@@ -2658,15 +2658,25 @@ lemma Derivable.all_of_fresh {u p s : V} (hsu : s ≤ u) (hpu : p ≤ u) (hp : I
     (fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hp hpu) hp h
 
 /-- The internal `∃`-elimination rule with the free variable `^&u` as eigenvariable, where `u`
-bounds the codes of the sequent and of the quantified formula.
+bounds the codes of the quantified formula and of the formulas of the sequent that are not
+sentences.
 - [HP98, Theorem I.4.9] -/
-lemma Derivable.neg_exs_of_fresh {u p s : V} (hsu : s ≤ u) (hpu : p ≤ u) (hp : IsSemiformula L 1 p)
-    (h : Derivable T (insert (neg L (substs1 L ^&u p)) s)) :
-    Derivable T (insert (neg L (^∃ p)) s) :=
-  Derivable.neg_exs_of_free (isSemitermVec_freshVec u) (by simp) (by simp)
-    (fvSubstImage_eq_setShift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx)
-      (IsFormulaSet.insert_iff.mp h.isFormulaSet).2 hsu)
-    (fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hp hpu) hp h
+lemma Derivable.neg_exs_of_fresh {u p s : V} (hsu : ∀ q ∈ s, q ≤ u ∨ L.IsSentence q) (hpu : p ≤ u)
+    (hp : IsSemiformula L 1 p) (h : Derivable T (insert (neg L (substs1 L ^&u p)) s)) :
+    Derivable T (insert (neg L (^∃ p)) s) := by
+  have hu {n q : V} (hq : IsSemiformula L n q) (hqu : q ≤ u) :
+      fvSubst L (freshVec u) q = Bootstrapping.shift L q :=
+    fvSubst_eq_shift (by simp) (fun _ hx ↦ nth_freshVec_of_lt hx) hq hqu
+  apply Derivable.neg_exs_of_free (isSemitermVec_freshVec u) (by simp) (by simp) _ (hu hp hpu) hp h
+  have e : ∀ q ∈ s, fvSubst L (freshVec u) q = Bootstrapping.shift L q := by
+    intro q hq
+    rcases hsu q hq with hqu | hqs
+    · exact hu (h.isFormulaSet q (by simp [hq])) hqu
+    · rw [hqs.fvSubst_eq_self, hqs.shift_eq]
+  apply mem_ext
+  intro x
+  rw [mem_fvSubstImage_iff, mem_setShift_iff]
+  exact exists_congr fun q ↦ and_congr_right fun hq ↦ by rw [e q hq]
 
 /-! ## Conjunctions of existential hypotheses -/
 
@@ -2702,7 +2712,7 @@ lemma Derivable.conj_exs_elim {k : ℕ} (ψ : Fin k → Semiformula V L 1) (Y : 
       have h₂' := Derivable.insert_neg_of_imp h₁
       rwa [Semiformula.val_neg, Semiformula.val_subst_fvar] at h₂'
     have h₃ : Derivable T (insert (neg L (^∃ (ψ 0).val)) (insert Y.val s)) :=
-      Derivable.neg_exs_of_fresh hsu hpu (by simp) h₂
+      Derivable.neg_exs_of_fresh (fun _ hq ↦ .inl <| (lt_of_mem hq).le.trans hsu) hpu (by simp) h₂
     have hF : IsFormulaSet L (insert (∃¹ ψ 0).val (insert Y.val s)) := by
       simp [hs]
     have h₄ : Derivable T (insert (∃¹ ψ 0).val (insert Y.val s)) :=

@@ -1817,7 +1817,7 @@ lemma derivable_neg_exs_definesElement (hT : IsTable L₁ L₂ tbl) {t b Θ : V}
   have hp : IsSemiformula L₁ 1 (tbl.[0] ^⋏ varEqual L₁ L₂ tbl t) := IsSemiformula.and.mpr ⟨hδ, hE⟩
   have h₁ := derivable_insert_or hΘ hn₁ hn₂ hd
   rw [← hneg] at h₁
-  exact Derivable.neg_exs_of_fresh hsu hpu hp h₁
+  exact Derivable.neg_exs_of_fresh (fun _ hq ↦ .inl <| (lt_of_mem hq).le.trans hsu) hpu hp h₁
 
 lemma derivable_exs_definesElement (h : IsTranslationTable L₂ S tbl) (hL₂ : L₂.SymbolsStandard V)
     {t Θ : V} (ht : IsSemiterm L₂ 0 t) (hΘ : IsFormulaSet L₁ Θ) (hD : negDomSet L₁ tbl.[0] t ⊆ Θ) :

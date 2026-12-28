@@ -61,32 +61,32 @@ end
 
 section
 
-variable {M : Type} [Tarski.Structure L M]
+variable {M : Type*} [Tarski.Structure L M]
 
-/-- Over no parameters, a class of formulas closed under renaming the free variables defines the
-same elements by formulas as by sentences. -/
-lemma mem_definableElementsOver_empty_iff {C : ∀ {ξ : Type}, Semiformula L ξ 1 → Prop}
-    (hC : ∀ {ξ ζ : Type} (f : ξ → ζ) {φ : Semiformula L ξ 1}, C φ → C (Rew.rewriteMap f ▹ φ))
-    {a : M} : a ∈ definableElementsOver (∅ : Set M) C ↔
-      ∃ φ : Semisentence L 1, C φ ∧ ∀ x, M ⊧/![x] φ ↔ x = a := by
+/-- Over no parameters, formulas satisfying `C` define the same elements as sentences satisfying
+`D`, if `C` and `D` correspond to each other under renaming the free variables. -/
+lemma mem_definableElementsOver_empty_iff {C : Semiformula L (∅ : Set M) 1 → Prop}
+    {D : Semisentence L 1 → Prop} (hC : ∀ φ f, C φ → D (Rew.rewriteMap f ▹ φ))
+    (hD : ∀ φ f, D φ → C (Rew.rewriteMap f ▹ φ)) {a : M} :
+    a ∈ definableElementsOver ∅ C ↔ ∃ φ, D φ ∧ ∀ x, M ⊧/![x] φ ↔ x = a := by
   constructor
   · rintro ⟨θ, hθ, h⟩
     use Rew.rewriteMap isEmptyElim ▹ θ
     and_intros
-    · exact hC _ hθ
+    · exact hC _ _ hθ
     · intro x
       rw [← h x, eval_rewriteMap]
       exact iff_of_eq (congrArg (fun f ↦ Eval ![x] f θ) (Subsingleton.elim _ _))
   · rintro ⟨φ, hφ, h⟩
     use Rew.rewriteMap Empty.elim ▹ φ
-    · exact hC _ hφ
+    · exact hD _ _ hφ
     · intro x
       rw [← h x, eval_rewriteMap]
       exact iff_of_eq (congrArg (fun f ↦ Eval ![x] f φ) (Subsingleton.elim _ _))
 
 lemma mem_definableElements_iff {a : M} :
     a ∈ definableElements L M ↔ ∃ φ : Semisentence L 1, ∀ x, M ⊧/![x] φ ↔ x = a :=
-  (mem_definableElementsOver_empty_iff (C := fun _ ↦ True) fun _ _ h ↦ h).trans (by simp)
+  (mem_definableElementsOver_empty_iff (D := fun _ ↦ True) (by simp) (by simp)).trans (by simp)
 
 end
 

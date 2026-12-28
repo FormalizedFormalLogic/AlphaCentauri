@@ -97,6 +97,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.CutCardinality
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.OmittingTypes
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.OrderType
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Saturation
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Tennenbaum
@@ -215,6 +216,7 @@ public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
+public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension

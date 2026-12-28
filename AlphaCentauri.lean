@@ -199,6 +199,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
+public import AlphaCentauri.FirstOrder.LK.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing
 public import AlphaCentauri.FirstOrder.LK.Induction.Theory
@@ -209,9 +210,11 @@ public import AlphaCentauri.FirstOrder.LK.Interpretation.DefinitionalEquivalence
 public import AlphaCentauri.FirstOrder.LK.Interpretation.LocallyFinitelySatisfiable
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Restriction
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
+public import AlphaCentauri.FirstOrder.LK.Skolemization
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
+public import AlphaCentauri.FirstOrder.Syntax.Classical.Prenex
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension

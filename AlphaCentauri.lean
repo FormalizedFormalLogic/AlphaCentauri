@@ -105,6 +105,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Position
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Sizes
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.DirectSummand
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.EuclideanDivision
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.GreatestCommonDivisor
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.IrrationalSqrtTwo
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.QuadraticResidue
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Factorial

@@ -2,7 +2,7 @@ module
 
 public meta import AlphaCentauri.Zoo.Attribute
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Model
-public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.FermatLastTheorem.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.GreatestCommonDivisor
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.LinearCombination
 
@@ -89,12 +89,6 @@ lemma false_of_mul_self_eq_two_mul_of_bezout {x y : V} (hbez : V↓[ℒₒᵣ] �
   have h₄ : (1 + t * (2 * a)) % 2 = 0 := mod_eq_zero_iff_dvd.mpr ⟨s * b, by grind⟩
   simp [mod_add_remove_right_of_dvd (b := t * (2 * a)) (m := 2) ⟨t * a, by grind⟩ (by simp)] at h₄
 
-lemma le_two_mul_of_mul_self_eq {x y : V} (h : x * x = 2 * (y * y)) : x ≤ 2 * y := by
-  apply (mul_self_le_mul_self_iff (Arithmetic.zero_le x) (Arithmetic.zero_le (2 * y))).mpr
-  calc x * x = 2 * (y * y) := h
-    _ ≤ 2 * (y * y) + 2 * (y * y) := le_self_add
-    _ = 2 * y * (2 * y) := by ring
-
 /-- `insert bezout 𝗜𝗢𝗽𝗲𝗻` proves the irrationality of `√2`.
 - [DAq05, §2]
 - [Smi92b, Theorem 1.14] -/
@@ -129,19 +123,8 @@ theorem provable_irrationalSqrtTwo_ISigma0 : 𝗜𝚺₀ ⊢ irrationalSqrtTwo :
     simpa [models_iff, irrationalSqrtTwo]
   intro x y h
   by_contra hy
-  obtain ⟨b, ⟨hb, a, -, e⟩, hmin⟩ := ISigma0.least_number
-    (P := fun b ↦ 0 < b ∧ ∃ a ≤ 2 * b, a * a = 2 * (b * b)) (by definability) (x := y)
-    ⟨pos_iff_ne_zero.mpr hy, x, le_two_mul_of_mul_self_eq h, h⟩
-  obtain ⟨c, rfl⟩ : 2 ∣ a := (two_prime (V := V)).dvd_of_dvd_pow (n := 2) ⟨b * b, by grind⟩
-  have h₁ : b * b = 2 * (c * c) := by
-    apply mul_left_cancel₀ (two_ne_zero (α := V))
-    grind
-  obtain ⟨d, rfl⟩ : 2 ∣ b := (two_prime (V := V)).dvd_of_dvd_pow (n := 2) ⟨c * c, by grind⟩
-  have h₂ : c * c = 2 * (d * d) := by
-    apply mul_left_cancel₀ (two_ne_zero (α := V))
-    grind
-  have hd : 0 < d := by simpa using hb
-  exact hmin d (lt_two_mul_self hd) ⟨hd, c, le_two_mul_of_mul_self_eq h₂, h₂⟩
+  exact false_of_mul_self_eq_two_mul_of_bezout
+    (models_of_provable inferInstance provable_bezout_ISigma0) hy h
 
 /-- `𝗜𝗢𝗽𝗲𝗻` is strictly weaker than `𝗜𝚺₀`.
 - [She64] -/

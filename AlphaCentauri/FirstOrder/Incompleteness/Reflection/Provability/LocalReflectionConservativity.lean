@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.FiniteLocalReflection
@@ -149,6 +150,20 @@ theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
     exact h.pbl <| by_axm <| Set.mem_union_right _ <|
       T.standardProvability.localReflectionOn_mono (Γ' := fun _ ↦ True) (fun _ _ ↦ trivial) hσ
 
+/-- Every `𝚷ᴬ₁` sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `𝗜𝚺₁` together with the iterated
+consistency statements of `T`.
+- [Lin97] -/
+theorem union_localReflection_conservative_ISigma1_union_Conω :
+    T ∪ 𝗥𝗳𝗻 T ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ ∪ T.Conω := by
+  intro π hπ h
+  obtain ⟨n, h⟩ := (provable_localReflection_iff_provable_iterCon hπ.hierarchy).mp h
+  have : 𝗣𝗔⁻ ⪯ T.iterCon n :=
+    ((inferInstance : 𝗣𝗔⁻ ⪯ 𝗜𝚺₁).trans inferInstance : 𝗣𝗔⁻ ⪯ T).trans (weakerThan_iterCon n)
+  have h₁ := provable_consistent_imp_of_provable hπ.hierarchy h
+  have h₂ := provable_iterCon_iff_not_iterate_standardProvability_bot (T := T) n
+  have h₃ : 𝗜𝚺₁ ⊢ T.standardProvability.conItr (n + 1) 🡒 π := by cl_prover [h₁, h₂]
+  exact WeakerThan.pbl h₃ ⨀ by_axm (Set.mem_union_right _ ⟨n + 1, rfl⟩)
+
 /-- `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔` and `⋃ₙ 𝗣𝗔ₙ` prove the same `𝚷ᴬ₁` sentences.
 - [AB05, Theorem 30] -/
 theorem Peano_provable_localReflection_iff_provable_iterCon (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
@@ -161,5 +176,33 @@ of `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔`.
 theorem Peano_iterCon_strictlyWeakerThan_localReflection :
     𝗣𝗔 ∪ Set.range (fun n ↦ (𝗣𝗔.iterCon n).consistent.val) ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
   iterCon_strictlyWeakerThan_localReflection
+
+section Peano
+
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔 ⪯ T]
+
+/-- Every `𝚷ᴬ₁` sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `𝗣𝗔` together with the iterated
+consistency statements of `T`.
+- [Lin97] -/
+theorem union_localReflection_conservative_Peano_union_Conω :
+    T ∪ 𝗥𝗳𝗻 T ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗣𝗔 ∪ T.Conω := by
+  have : 𝗜𝚺₁ ⪯ T := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
+  have : 𝗜𝚺₁ ∪ T.Conω ⪯ 𝗣𝗔 ∪ T.Conω := WeakerThan.ofAxm! <| by
+    rintro σ (hσ | hσ)
+    · exact ((inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans (WeakerThan.ofSubset Set.subset_union_left)).pbl
+        (by_axm hσ)
+    · exact by_axm (Set.mem_union_right _ hσ)
+  intro π hπ h
+  exact WeakerThan.pbl <| union_localReflection_conservative_ISigma1_union_Conω π hπ h
+
+/-- `𝗣𝗔` together with the iterated consistency statements of `T` interprets `T ∪ 𝗥𝗳𝗻 T`.
+- [Lin97] -/
+theorem Peano_union_Conω_interprets_union_localReflection : 𝗣𝗔 ∪ T.Conω ⊳ T ∪ 𝗥𝗳𝗻 T := by
+  let _ := Theory.RE.sigma1_presentation (𝗥𝗳𝗻 T)
+  have : 𝗣𝗔 ⪯ T ∪ 𝗥𝗳𝗻 T :=
+    (inferInstance : 𝗣𝗔 ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left)
+  exact interpretable_iff_conservative_pi1.mpr union_localReflection_conservative_Peano_union_Conω
+
+end Peano
 
 end FFL.FirstOrder.Arithmetic

@@ -35,6 +35,20 @@ lemma setOf_mem_standardSystem {P : M → Prop} (hP : 𝚺ᴬ_[m + 1]-Predicate 
   ext n
   exact hc n (hd n)
 
+/-- The standard system of a nonstandard model of `𝗣𝗔` consists of the sets of the standard numbers
+satisfying a predicate definable with parameters.
+- [Kay91, Theorem 11.6] -/
+theorem mem_standardSystem_iff_exists_definable :
+    S ∈ standardSystem M ↔ ∃ P : M → Prop, (ℒₒᵣ-predicate P) ∧ S = {n : ℕ | P n} := by
+  constructor
+  · rintro ⟨a, rfl⟩
+    have h : ℒₒᵣ-relation (· ∈ · : M → M → Prop) := Defined.to_definable ⟨bit_defined.df⟩
+    exact ⟨(· ∈ a), h.comp (.projection 0) (.const a), rfl⟩
+  · rintro ⟨P, ⟨φ, hφ⟩, rfl⟩
+    obtain ⟨m, hm⟩ := Bounding.Hierarchy.exists_level ℬ[<, ℒₒᵣ] φ
+    apply setOf_mem_standardSystem (m := m)
+    exact (Bounding.definable_of_hierarchy ((hm 𝚺).mono m.le_succ) id).of_iff fun v ↦ (hφ v).symm
+
 /-- [Kay91, Lemma 11.1] -/
 lemma mem_standardSystem_of_computablePred (hS : ComputablePred (· ∈ S)) :
     S ∈ standardSystem M := by
@@ -53,6 +67,67 @@ lemma mem_standardSystem_of_computablePred (hS : ComputablePred (· ∈ S)) :
     setOf_mem_standardSystem (m := 0) <|
       Bounding.definablePred_of_hierarchy (codeOfComputablePred_sigma1 (· ∈ S)) Empty.elim
   simpa [h] using h₁
+
+/-- Every recursive function is coded in every nonstandard model of `𝗣𝗔`.
+- [Kay91, Lemma 11.3] -/
+theorem exists_code_of_computable {f : ℕ → ℕ} (hf : Computable f) :
+    ∃ b : M, ∀ (n : ℕ) (y : M), ⟪(n : M), y⟫ ∈ b ↔ y = f n := by
+  obtain ⟨a, ha⟩ := mem_standardSystem_of_computablePred (M := M)
+    (S := {p | f p.unpair.1 = p.unpair.2}) <| Computable.computablePred <|
+      Primrec.eq.decide.to_comp.comp (hf.comp <| .comp .fst .unpair) (.comp .snd .unpair)
+  have h (n m : ℕ) : ⟪(n : M), (m : M)⟫ ∈ a ↔ f n = m := by
+    rw [← coe_pair_eq_pair_coe, ← mem_codedSet, ha]
+    simp
+  obtain ⟨b, hb, hab⟩ := finset_comprehension₁ (Γ := 𝚺)
+    (P := fun p ↦ p ∈ a ∧ ∀ y < π₂ p, ⟪π₁ p, y⟫ ∉ a) (by definability) a
+  use b
+  intro n y
+  constructor
+  · intro hy
+    obtain ⟨hy, hlt⟩ := (hab _ (exp_monotone.mp <| (exp_le_of_mem hy).trans_lt hb)).mp hy
+    rcases lt_trichotomy y (f n) with hyf | rfl | hyf
+    · obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hyf
+      rw [(h n y).mp hy]
+    · rfl
+    · exact (hlt (f n) (by simpa using hyf) (by simpa using (h n _).mpr rfl)).elim
+  · rintro rfl
+    apply (hab _ (lt_of_mem <| (h n _).mpr rfl)).mpr
+    and_intros
+    · exact (h n _).mpr rfl
+    · intro y hy hya
+      rw [pi₂_pair] at hy
+      rw [pi₁_pair] at hya
+      obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hy
+      exact hy.ne (congrArg _ ((h n y).mp hya).symm)
+
+/-- The image of a function coded in a nonstandard model of `𝗣𝗔` is a coded set if and only if it
+is the set of the standard values that the code takes below some element.
+- [Kay91, Lemma 11.3] -/
+theorem range_mem_standardSystem_iff {f : ℕ → ℕ} {b : M}
+    (hb : ∀ n m : ℕ, ⟪(n : M), (m : M)⟫ ∈ b ↔ f n = m) :
+    Set.range f ∈ standardSystem M ↔
+      ∃ c : M, ∀ m : ℕ, (∃ x < c, ⟪x, (m : M)⟫ ∈ b) ↔ m ∈ Set.range f := by
+  constructor
+  · rintro ⟨d, hd⟩
+    obtain ⟨c, hc, h⟩ := overspill_definablePred (natCastProperEndExtension M) 𝚺 1
+      (P := fun c ↦ ∀ x < c, ∀ y < c, ⟪x, y⟫ ∈ b → y ∈ d) (by definability) <| by
+        intro n x hx y hy hxy
+        obtain ⟨x, rfl⟩ := eq_nat_of_lt_nat hx
+        obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hy
+        exact mem_codedSet.mp <| hd ▸ ⟨x, (hb x y).mp hxy⟩
+    have hc := isNonstandardElement_iff_not_mem_range.mpr hc
+    use c
+    intro m
+    constructor
+    · rintro ⟨x, hx, hxm⟩
+      exact hd ▸ mem_codedSet.mpr (h x hx m (hc m) hxm)
+    · rintro ⟨n, hn⟩
+      exact ⟨n, hc n, (hb n m).mpr hn⟩
+  · rintro ⟨c, hc⟩
+    apply Set.mem_of_eq_of_mem _ <| setOf_mem_standardSystem (m := 0)
+      (P := fun y ↦ ∃ x < c, ⟪x, y⟫ ∈ b) (by definability)
+    ext m
+    exact (hc m).symm
 
 /-- If for every finite subset of a coded set `S` some element is related to all its members by a
 definable relation, then some element is related to all members of `S`. -/

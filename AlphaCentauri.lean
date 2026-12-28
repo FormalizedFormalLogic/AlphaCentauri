@@ -19,6 +19,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Assignment
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Diagonal
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.SatisfactionClass
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Normalization
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic

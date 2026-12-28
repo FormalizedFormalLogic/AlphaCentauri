@@ -56,20 +56,25 @@ theorem not_axiomatizable_prenexHierarchy_sigma {k : ℕ} [𝗜𝚺(k + 1) ⪯ T
     (le := (WeakerThan.ofSubset hFU).trans e.symm.le) hV
   exact Semantics.ModelsSet.insert_iff.mpr ⟨(hθ V).mpr hF, this⟩
 
+/-- `not_axiomatizable_prenexHierarchy_sigma` for every prenex class of level `s < k + 3`. -/
+theorem not_axiomatizable_prenexHierarchy_of_lt {k s : ℕ} [𝗜𝚺(k + 1) ⪯ T] (Γ) (hs : s < k + 3) :
+    ¬Axiomatizable (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s) T := by
+  rintro ⟨U, hU, e⟩
+  apply not_axiomatizable_prenexHierarchy_sigma (T := T) (k := k)
+  apply Axiomatizable.of_provable_iff ⟨U, hU, e⟩
+  intro σ hσ
+  obtain ⟨τ, hτ, h⟩ := hσ.exists_eval_iff_of_lt.{_, 0} 𝚺 hs
+  refine ⟨τ, hτ, Theory.Proof.small_complete ?_⟩
+  apply consequence_iff.mpr
+  intro M _ _ _
+  simpa [models_iff] using h M ![] Empty.elim
+
 /-- No consistent extension of `𝗣𝗔` is axiomatized by prenex `Γ s` sentences.
 - [HP98, Theorem III.2.36]
 - [Lin97, Corollary 4.1] -/
 theorem not_axiomatizable_prenexHierarchy [𝗣𝗔 ⪯ T] (Γ : Polarity) (s : ℕ) :
     ¬Axiomatizable (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s) T := by
-  rintro ⟨U, hU, e⟩
   have : 𝗜𝚺 (s + 1) ⪯ T := (inferInstance : 𝗜𝚺 (s + 1) ⪯ 𝗣𝗔).trans inferInstance
-  apply not_axiomatizable_prenexHierarchy_sigma (T := T) (k := s)
-  apply Axiomatizable.of_provable_iff ⟨U, hU, e⟩
-  intro σ hσ
-  obtain ⟨τ, hτ, h⟩ := hσ.exists_eval_iff_of_lt.{_, 0} 𝚺 (by omega : s < s + 3)
-  refine ⟨τ, hτ, Theory.Proof.small_complete ?_⟩
-  apply consequence_iff.mpr
-  intro M _ _ _
-  simpa [models_iff] using h M ![] Empty.elim
+  exact not_axiomatizable_prenexHierarchy_of_lt Γ (by omega : s < s + 3)
 
 end FFL.FirstOrder.Arithmetic

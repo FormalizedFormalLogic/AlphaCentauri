@@ -11,7 +11,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.EmbeddingCorrectness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Reflection
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Completion
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Composition
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.FiniteSubtheory
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Interpretable
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Soundness
@@ -25,6 +27,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Bas
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.SymbolRestriction
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Conservativity
@@ -170,6 +173,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.CompleteExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums

@@ -232,11 +232,8 @@ theorem ElementaryArithmetic_union_BSigma1.unprovable_consistent_of_endExtension
     constructor
     · exact h₃ J M S e (K S) (hJ M S e he) (hKsub S m₃ (by omega))
     · intro hσ
-      have : (cutProvability U J).Evalb ![e ((⌜G⌝ : ℕ) : S)] := by
-        rw [EndExtension.emb_natCast' e]
-        simpa [σ, models_iff, Semiformula.eval_substs, Arithmetic.gödelNumber'_eq_coe_encode,
-          Sentence.quote_eq_encode_nat, numeral_eq_natCast, -Sentence.coe_quote] using hσ
-      obtain ⟨v, hv, hvG⟩ := (evalb_cutProvability J _).mp this
+      obtain ⟨v, hv, hvG⟩ := (models_cutProvability_iff J G).mp hσ
+      rw [← EndExtension.emb_natCast' e] at hvG
       obtain ⟨v, hvK, rfl⟩ := (hJ M S e he v).mp hv
       use v, hvK
       rw [← EndExtension.evalb_iff e]
@@ -274,27 +271,14 @@ theorem ElementaryArithmetic_union_BSigma1.unprovable_consistent_of_endExtension
     obtain ⟨s, hs, rfl⟩ := (hJ M S e he x).mp (by simpa [Matrix.constant_eq_singleton] using hx)
     have := (hJ M S e he (e (s + 1))).mpr ⟨s + 1, (K S).succ_mem hs, rfl⟩
     simpa [Matrix.constant_eq_singleton] using this
-  have hσJ : U ⊢ ∀¹ (J 🡒 Rew.subst ![#0, ↑(⌜G⌝ : ℕ)] ▹ (provabilityMatrix U).val 🡒
-      Rew.subst ![] ▹ σ) := Arithmetic.complete.{0} U _ <| by
-    intro M _ _
-    have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* U)
-    simp only [models_iff, Semiformula.eval_all, LogicalConnective.HomClass.map_imply,
-      LogicalConnective.Prop.arrow_eq, Semiformula.eval_substs]
-    intro x h₁ h₂
-    simp only [σ, cutProvability, Semiformula.eval_substs, Semiformula.eval_ex,
-      LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq]
-    use x
-    constructor
-    · simpa [Matrix.constant_eq_singleton] using h₁
-    · simpa [Matrix.fun_eq_vec_two, Arithmetic.gödelNumber'_eq_coe_encode,
-        Sentence.quote_eq_encode_nat, numeral_eq_natCast, -Sentence.coe_quote] using h₂
   -- In every model of `𝗜𝚺₀`, no `v` in `K` satisfies `φ₀(v, ⌜G⌝)`.
   have hG (S : Type) [ORingStructure S] [S↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] :
       ¬∃ v ∈ (K S).carrier, (provabilityMatrix U).val.Evalb ![v, ((⌜G⌝ : ℕ) : S)] := by
     set K'' := ClosedCut.log^[m₄] (ClosedCut.univ S)
     set K' := ClosedCut.log^[n] K''
     rintro ⟨v, hvK, hv⟩
-    obtain ⟨y₁, hy₁, hy₁'⟩ := h₁ J G σ (hJn 0) (hJn 1) hJs hσJ S K' v
+    obtain ⟨y₁, hy₁, hy₁'⟩ := h₁ J G σ (hJn 0) (hJn 1) hJs
+      (provable_forall_imp_cutProvability J G) S K' v
       (ClosedCut.log_iterate_subset K' (by omega) hvK) hv
     obtain ⟨y₂, hy₂, hy₂'⟩ := h₂ S K' G (σ 🡒 ⊥) c v (ClosedCut.natCast_mem _ _)
       (ClosedCut.log_iterate_subset K' (by omega) hvK) (hc S) hv

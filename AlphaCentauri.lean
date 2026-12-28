@@ -196,6 +196,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Leivant
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Superexp
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.Second.DefinableCut
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability

@@ -157,6 +157,61 @@ lemma evalb_cutProvability {V : Type*} [ORingStructure V] (J : ArithmeticSemisen
       ∃ v, J.Evalb ![v] ∧ (provabilityMatrix U).val.Evalb ![v, x] := by
   simp [cutProvability, Semiformula.eval_substs, Matrix.fun_eq_vec_two]
 
+lemma models_cutProvability_iff {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+    (J : ArithmeticSemisentence 1) (σ : ArithmeticSentence) :
+    V↓[ℒₒᵣ] ⊧ (cutProvability U J)/[⌜σ⌝] ↔
+      ∃ v, J.Evalb ![v] ∧ (provabilityMatrix U).val.Evalb ![v, ((⌜σ⌝ : ℕ) : V)] := by
+  rw [← evalb_cutProvability]
+  simp [models_iff, Semiformula.eval_substs, Arithmetic.gödelNumber'_eq_coe_encode,
+    Sentence.quote_eq_encode_nat, numeral_eq_natCast, -Sentence.coe_quote]
+
+/-- `U` proves that a witness in `J` for `φ₀(·, ⌜σ⌝)` is one for provability of `σ` along `J`. -/
+lemma provable_forall_imp_cutProvability [𝗣𝗔⁻ ⪯ U] (J : ArithmeticSemisentence 1)
+    (σ : ArithmeticSentence) :
+    U ⊢ ∀¹ (J 🡒 Rew.subst ![#0, ↑(⌜σ⌝ : ℕ)] ▹ (provabilityMatrix U).val 🡒
+      Rew.subst ![] ▹ ((cutProvability U J)/[⌜σ⌝] : ArithmeticSentence)) := by
+  have : 𝗘𝗤 ℒₒᵣ ⪯ U := WeakerThan.trans (𝓣 := 𝗣𝗔⁻) inferInstance inferInstance
+  apply Arithmetic.complete.{0}
+  intro M _ _
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* U)
+  have (x : M) (h₁ : J.Evalb ![x])
+      (h₂ : (provabilityMatrix U).val.Evalb ![x, ((⌜σ⌝ : ℕ) : M)]) :
+      M↓[ℒₒᵣ] ⊧ (cutProvability U J)/[⌜σ⌝] := (models_cutProvability_iff J σ).mpr ⟨x, h₁, h₂⟩
+  simpa [models_iff, Semiformula.eval_substs, Matrix.comp_vecCons', Matrix.constant_eq_singleton,
+    Arithmetic.gödelNumber'_eq_coe_encode, Sentence.quote_eq_encode_nat, numeral_eq_natCast,
+    -Sentence.coe_quote] using this
+
+variable (U) in
+/-- For some `m`, in every model of `𝗜𝚺₀`, a witness for `φ₀(·, x)` in the `m`-th logarithm of a
+closed cut `I`, for `x` in this logarithm as well, gives a proof of `x` from `U` in `I`. -/
+lemma exists_proof_of_provabilityMatrix :
+    ∃ m : ℕ, ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] (I : ClosedCut M) (v x : M),
+      v ∈ (ClosedCut.log^[m] I).carrier → x ∈ (ClosedCut.log^[m] I).carrier →
+      (provabilityMatrix U).val.Evalb ![v, x] →
+      ∃ d ∈ I.carrier, (Bootstrapping.proof U).sigma.val.Evalb ![d, x] := by
+  obtain ⟨ψ, hψ, hψ'⟩ := (Bootstrapping.proof U).sigma.sigma_prop.exists_strictSigma1_matrix
+  set C : ℬ[<, ℒₒᵣ].Semisentence 3 :=
+    ⟨“y v x. ∃ d < y, ∃ w < y, !ψ.val w d x”, by simp [ψ.bounded.rew]⟩
+  have hC {M : Type} [ORingStructure M] (y v x : M) : C.val.Evalb ![y, v, x] ↔
+      ∃ d < y, ∃ w < y, ψ.val.Evalb ![w, d, x] := by
+    simp [C]
+  obtain ⟨m, hm⟩ := exists_mem_closedCut_of_models_ElementaryArithmetic_union_BSigma1
+    (provabilityMatrix U) C <| by
+      intro V _ hV x hx
+      have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := (Semantics.ModelsSet.union_iff.mp hV).2
+      have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁)
+      obtain ⟨v, x, rfl⟩ : ∃ v x', x = ![v, x'] := ⟨_, _, Matrix.fun_eq_vec_two x⟩
+      obtain ⟨d, hd⟩ : ∃ d, (Bootstrapping.proof U).sigma.val.Evalb ![d, x] := by
+        simpa [Bootstrapping.provable] using (provable_iff_exists_provabilityMatrix x).mpr ⟨v, hx⟩
+      obtain ⟨w, hw⟩ := hψ' V _ hd
+      use d + w + 1
+      exact (hC _ _ _).mpr ⟨d, by simp [lt_succ_iff_le], w, by simp [lt_succ_iff_le], hw⟩
+  use m
+  intro M _ _ I v x hv hx h
+  obtain ⟨y, hy, hyC⟩ := hm M I ![v, x] (by simp [Fin.forall_fin_two, hv, hx]) h
+  obtain ⟨d, hd, w, -, hw⟩ := (hC _ _ _).mp hyC
+  exact ⟨d, I.mem_of_lt hd hy, hψ M w _ hw⟩
+
 section quote
 
 open scoped EA

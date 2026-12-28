@@ -21,6 +21,9 @@ open Rewriting LawfulSyntacticRewriting
 open LK.Derivation.Canonical (StrongerThan inf_def)
 open scoped FFL.FirstOrder.Derivation.Canonical
 
+-- On `ℕ` it rewrites to the order of `ORingStructure ℕ`, which breaks the termination proofs.
+attribute [-simp] lt_succ_iff_le
+
 variable {C : ArithmeticSemiformula ℕ 1 → Prop} {D : ArithmeticProposition → Prop}
   {Ξ Γ : LK.Sequent ℒₒᵣ}
 
@@ -285,7 +288,7 @@ protected def refl : (φ : ArithmeticProposition) → ⦃φ⦄ ⊩[C, D] φᴺ
   |      ∃¹ φ => implyOf (.atom _) fun q tq f ↦
     let x := LK.Sequent.newVar (∼q + ⦃∀¹ ∼φ⦄)
     let ih : ⦃φ/[&x]⦄ ⊩[C, D] φᴺ/[&x] :=
-      cast (Forces.refl (φ/[&x])) (by simp [Semiformula.subst_doubleNegation])
+      cast (Forces.refl (φ/[&x])) (by simp)
     let b : ⦃φ/[&x]⦄ ⊓ q ⊩[C, D] ⊥ :=
       let tφ : (∼(⦃φ/[&x]⦄ : LK.Sequent ℒₒᵣ)).Traversal := .atom _
       (f.allEquiv &x).implyEquiv (⦃φ/[&x]⦄ ⊓ q)
@@ -445,7 +448,7 @@ def forcesSuccInd {ξ : ArithmeticSemiformula ℕ 1} (hξ : C ξ) (hD : ∀ t, D
   let sr' : r + ⦃ξ/[&m]⦄ ≼ r :=
     ⟨(LK.Derivation.Positive.weakening (φ := ∼(ξ/[&m])) .refl).cast rfl (by simp)⟩
   let gxy : r ⊩[C, D] (ξ/[&m] 🡒 ξ/[‘&m + 1’])ᴺ := (gstep.allEquiv &m).cast (by
-    simp [Semiformula.subst_doubleNegation, Rew.subst_subst_eq])
+    simp [Rew.subst_subst_eq])
   let gY :=
     modusPonensImply tr' (gxy.monotone sr')
       ((Forces.refl (ξ/[&m])).monotone (StrongerThan.ofSubset (.atom _) tr' (by simp)))

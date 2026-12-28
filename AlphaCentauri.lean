@@ -26,10 +26,12 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sou
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Cut
+public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.FromDeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
+public import AlphaCentauri.FirstOrder.Arithmetic.Definability.Parameter
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.D3
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.ElementaryProvable
@@ -85,6 +87,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.CodedTheory
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Cofinal
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.ConservativeExtension
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding
@@ -131,6 +134,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Arithmetic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Equivalence
@@ -157,6 +161,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
+public import AlphaCentauri.FirstOrder.Incompleteness.CompleteExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability

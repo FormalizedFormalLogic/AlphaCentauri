@@ -261,6 +261,31 @@ lemma Tarski.Structure.ElementaryEquiv.existsUnique_iff [Nonempty M] [Nonempty N
 
 end
 
+/-! ## Conservative embeddings -/
+
+section
+
+/-- `ι` is conservative: every subset of `N` definable with parameters from `N` intersects `M` in a
+set definable with parameters from `M`.
+- [Kay91] -/
+def IsConservativeEmbedding (ι : M ↪ₛ[L] N) : Prop :=
+  ∀ P : N → Prop, (L-predicate P) → L-predicate fun x ↦ P (ι x)
+
+lemma isConservativeEmbedding_iff {ι : M ↪ₛ[L] N} : IsConservativeEmbedding ι ↔
+    ∀ φ : Semiformula L N 1, ∃ ψ : Semiformula L M 1, ∀ x, φ.Eval ![ι x] id ↔ ψ.Eval ![x] id := by
+  constructor
+  · intro h φ
+    obtain ⟨ψ, hψ⟩ := h (fun y ↦ φ.Eval ![y] id) ⟨φ, fun v ↦ by simp [← Matrix.fun_eq_vec_one]⟩
+    exact ⟨ψ, fun x ↦ (hψ ![x]).symm⟩
+  · rintro h P ⟨φ, hφ⟩
+    obtain ⟨ψ, hψ⟩ := h φ
+    use ψ
+    intro v
+    rw [Matrix.fun_eq_vec_one (v := v)]
+    exact (hψ (v 0)).symm.trans <| hφ ![ι (v 0)]
+
+end
+
 /-! ## The Tarski–Vaught test for prenex formulas -/
 
 section
@@ -306,6 +331,26 @@ lemma IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
       simpa [h] using (eval_ex_iff_of_witness ι (witness m (by omega) ψ e f)
         fun x ↦ ih ψ (by omega) (x :> e) f).not
 
+/-- If `κ` is elementary for the prenex formulas of level at most `s` and `ι.trans κ` for those of
+level at most `s + 1`, then so is `ι` for those of level at most `s + 1`. -/
+lemma IsElementary.prenexHierarchyLE_succ_of_trans {K : Type w} [Tarski.Structure L K]
+    {ι : S ↪ₛ[L] M} {κ : M ↪ₛ[L] K} {s : ℕ} (hκ : IsElementary (ℬ.PrenexHierarchyLE s) κ)
+    (h : IsElementary (ℬ.PrenexHierarchyLE (s + 1)) (ι.trans κ)) :
+    IsElementary (ℬ.PrenexHierarchyLE (s + 1)) ι := by
+  have hι : IsElementary (ℬ.PrenexHierarchyLE s) ι := by
+    rintro n φ ⟨m, hm, hφ⟩ e f
+    exact (hκ ⟨m, hm, hφ⟩ _ _).symm.trans <| h ⟨m, hm.trans s.le_succ, hφ⟩ e f
+  apply IsElementary.prenexHierarchyLE_of_tarskiVaught
+  · intro n φ hφ
+    exact hι ⟨0, s.zero_le, 𝚷, Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩
+  · rintro m hm n φ e f ⟨x, hx⟩
+    have hφ : ℬ.PrenexHierarchyLE s φ.val := ⟨m, by omega, 𝚷, φ.val_prenexHierarchy⟩
+    replace hx := (hκ hφ (x :> ι ∘ e) (ι ∘ f)).mpr hx
+    rw [Matrix.comp_vecCons''] at hx
+    obtain ⟨y, hy⟩ := (φ.models_sigma e).mp <|
+      (h ⟨m + 1, hm, 𝚺, φ.sigma.val_prenexHierarchy⟩ e f).mp <| (φ.models_sigma _).mpr ⟨κ x, hx⟩
+    exact ⟨y, by simpa [Matrix.comp_vecCons''] using (hι hφ (y :> e) f).mpr hy⟩
+
 /-- The Tarski–Vaught test for bounded formulas: bounded formulas are absolute along `ι` as soon as
 every bounded formula with parameters from `S` and a witness in `M` has a witness in `S`. -/
 lemma IsElementary.bounded_of_tarskiVaught [L.LT]
@@ -328,12 +373,14 @@ lemma IsElementary.bounded_of_tarskiVaught [L.LT]
     intro e f
     have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ ∼θ) := .and (.of_open (by simp)) hθ.neg
     simpa [ball] using (eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
-      simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]).not
+      simpa using and_congr (eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)
+        (e₁ := x :> e) (ε₁ := f) (by simp)).symm (ih (x :> e) f).not).not
   | bex n t θ hθ ih =>
     intro e f
     have hχ : ℬ[<, L].Closure (“#0 < !!(Rew.bShift t)” ⋏ θ) := .and (.of_open (by simp)) hθ
     exact eval_ex_iff_of_witness ι (witness hχ e f) fun x ↦ by
-      simp [ih (x :> e) f, ← eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)]
+      simpa using and_congr (eval_hom_iff_of_open ι (φ := “#0 < !!(Rew.bShift t)”)
+        (e₁ := x :> e) (ε₁ := f) (by simp)).symm (ih (x :> e) f)
 
 end
 

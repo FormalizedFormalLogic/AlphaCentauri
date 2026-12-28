@@ -188,24 +188,25 @@ variable {T Γ n}
 lemma models_conservativity_iff {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     {σ τ : ArithmeticSentence} :
     V↓[ℒₒᵣ] ⊧ (T.conservativity Γ n) σ τ ↔ Bootstrapping.Conservative T Γ n (⌜σ⌝ : V) ⌜τ⌝ := by
-  simp [conservativity, models_iff, eval_conservativeDef]
+  simp [conservativity, eval_conservativeDef]
 
 lemma conservativity_imp_provable_imp {σ τ : ArithmeticSentence}
     (χ : ℬ[<, ℒₒᵣ].Prenex Γ n Empty 0) :
     𝗜𝚺₁ ⊢ (T.conservativity Γ n) σ τ ⋏ T.standardProvability (τ 🡒 χ.val) 🡒
       T.standardProvability (σ 🡒 χ.val) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [standardProvability_def] using fun h hτ ↦ Bootstrapping.Conservative.provable_imp h χ hτ
+    simpa [standardProvability_def, -models_iff] using
+      fun h hτ ↦ Bootstrapping.Conservative.provable_imp h χ hτ
 
 open Bootstrapping in
 instance [𝗜𝚺₁ ⪯ T] : (T.conservativity Γ n).CL where
   J1 := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [standardProvability_def] using conservative_of_provable
+    simpa [standardProvability_def, -models_iff] using conservative_of_provable
   J2 := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa using Conservative.trans
+    simpa [-models_iff] using Conservative.trans
   J3 {σ τ χ} := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have h := Conservative.or (T := T) (Γ := Γ) (n := n) (V := V) (σ := σ) (τ := τ) (χ := χ);
-    simpa using h
+    simpa [-models_iff] using h
   J4 {σ τ} := by
     obtain ⟨χ, hχ⟩ := ISigma1.exists_prenexHierarchy_refutable Γ n;
     have h₁ := conservativity_imp_provable_imp (T := T) (σ := σ) (τ := τ) χ;
@@ -229,13 +230,13 @@ instance [𝗜𝚺₁ ⪯ T] : (T.conservativity 𝚷 1).IL where
   toCL := inferInstance
   J5 {σ} := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have h := conservative_dia_pi1 (T := T) (V := V) (σ := σ);
-    simpa [ProvabilityAbstraction.Provability.dia, standardProvability_def] using h
+    simpa [ProvabilityAbstraction.Provability.dia, standardProvability_def, -models_iff] using h
 
 open Bootstrapping in
 instance [𝗜𝚺₁ ⪯ T] : (T.conservativity 𝚷 1).M where
   axiomM {σ τ χ} := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have h := Conservative.and_provabilityPred_pi1 (T := T) (V := V) (σ := σ) (τ := τ) (χ := χ);
-    simpa [standardProvability_def] using h
+    simpa [standardProvability_def, -models_iff] using h
 
 lemma hierarchy_conservativity {σ τ : ArithmeticSentence} :
     ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 ((T.conservativity Γ n) σ τ) := by
@@ -254,7 +255,7 @@ lemma conservativity_and [𝗜𝚺₁ ⪯ T] {Γ' : Polarity} {m : ℕ} [𝗕�
   obtain ⟨ψ, hχψ⟩ := exists_prenexHierarchy_provable_iff T (.mkPolarity (∼χ) Γ' hχ) hn;
   rw [Bounding.HierarchySymbol.Semiformula.val_mkPolarity] at hχψ;
   exact complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa using Conservative.and (V := V) (σ := σ) (τ := τ) hχψ
+    simpa [-models_iff] using Conservative.and (V := V) (σ := σ) (τ := τ) hχψ
 
 instance [𝗜𝚺₁ ⪯ T] : (T.conservativity Γ (n + 2)).M where
   axiomM {σ τ χ} := by

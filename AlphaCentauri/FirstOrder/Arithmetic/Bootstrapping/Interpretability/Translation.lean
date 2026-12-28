@@ -658,11 +658,11 @@ lemma natCast_arithmeticTable {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T]
   have e₁ : (fun i ↦ ((arithmeticRelationTable π i : ℕ) : V)) = arithmeticRelationTable π := by
     funext i
     unfold arithmeticRelationTable
-    split <;> simp [Sentence.coe_quote_eq_quote]
+    split <;> simp
   have e₂ : (fun i ↦ ((arithmeticFunctionTable π i : ℕ) : V)) = arithmeticFunctionTable π := by
     funext i
     unfold arithmeticFunctionTable
-    split <;> simp [Sentence.coe_quote_eq_quote]
+    split <;> simp
   rw [arithmeticTable, arithmeticTable, natCast_adjoin, natCast_adjoin, natCast_adjoin,
     natCast_matrixToVec, natCast_matrixToVec, e₁, e₂, Sentence.coe_quote_eq_quote, Nat.cast_zero]
 

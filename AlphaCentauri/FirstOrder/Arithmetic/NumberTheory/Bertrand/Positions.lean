@@ -472,7 +472,7 @@ variable {k m p T T' : V} (hB : 0 < B) (hBm : s * ‖2 * m‖ < ‖B‖)
 
 include hBm in
 lemma mul_length_lt_of_le {y : V} (h : y ≤ 2 * m) : s * ‖y‖ < ‖B‖ :=
-  lt_of_le_of_lt (mul_le_mul_left (length_monotone h)) hBm
+  lt_of_le_of_lt (by gcongr) hBm
 
 lemma divisorUpTo_succ_eq (hk : 0 < k) (hP : IsPrimePower p (T + 1)) (hd : T + 1 ∣ k) :
     divisorUpTo k (T + 1) = p * divisorUpTo k T := by
@@ -489,7 +489,7 @@ lemma length_divisorUpTo_lt_succ (hk : 0 < k) (hP : IsPrimePower p (T + 1)) (hd 
   calc
     ‖divisorUpTo k T‖ < ‖divisorUpTo k T‖ + 1 := lt_add_one _
     _ = ‖2 * divisorUpTo k T‖ := (length_two_mul_of_pos (divisorUpTo_pos hk)).symm
-    _ ≤ ‖p * divisorUpTo k T‖ := length_monotone (mul_le_mul_right h2)
+    _ ≤ ‖p * divisorUpTo k T‖ := by gcongr
 
 lemma length_divisorUpTo_lt_length (hk : 0 < k) (hP : IsPrimePower p (T + 1)) (hd : T + 1 ∣ k) :
     ‖divisorUpTo k T‖ < ‖k‖ :=

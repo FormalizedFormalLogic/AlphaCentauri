@@ -302,7 +302,7 @@ private lemma exists_isInjection_of_succ {a w : V} (h : IsInjection (a + 1) w) :
   use w'
   constructor
   · intro x hx
-    obtain ⟨y, hy, hxy⟩ := hT x (by simp [lt_succ_iff_le, hx.le])
+    obtain ⟨y, hy, hxy⟩ := hT x (by simp [hx.le])
     rcases lt_or_eq_of_le (lt_succ_iff_le.mp hy) with hy | hya
     · use y, hy, (hw' x hx y hy).2 (Or.inl hxy)
     · rw [hya] at hxy
@@ -310,16 +310,16 @@ private lemma exists_isInjection_of_succ {a w : V} (h : IsInjection (a + 1) w) :
       have hne : y' ≠ a := by
         intro hyy
         rw [hyy] at hxy'
-        have := hI x (by simp [lt_succ_iff_le, hx.le]) (a + 1) (by simp) a (by simp) hxy hxy'
+        have := hI x (by simp [hx.le]) (a + 1) (by simp) a (by simp) hxy hxy'
         exact this.not_lt hx
       have hy'' : y' < a := lt_of_le_of_ne (lt_succ_iff_le.mp hy') hne
       use y', hy'', (hw' x hx y' hy'').2 (Or.inr ⟨hxy, hxy'⟩)
   · intro x hx x' hx' y hy h h'
     rw [hw' x hx y hy] at h
     rw [hw' x' hx' y hy] at h'
-    have hx₁ : x < a + 1 + 1 := by simp [lt_succ_iff_le, hx.le]
-    have hx₁' : x' < a + 1 + 1 := by simp [lt_succ_iff_le, hx'.le]
-    have hy₁ : y < a + 1 := by simp [lt_succ_iff_le, hy.le]
+    have hx₁ : x < a + 1 + 1 := by simp [hx.le]
+    have hx₁' : x' < a + 1 + 1 := by simp [hx'.le]
+    have hy₁ : y < a + 1 := by simp [hy.le]
     have ha₁ : a < a + 1 := by simp
     have ha₂ : a + 1 < a + 1 + 1 := by simp
     rcases h with h | ⟨h₁, h₂⟩ <;> rcases h' with h' | ⟨h₁', h₂'⟩

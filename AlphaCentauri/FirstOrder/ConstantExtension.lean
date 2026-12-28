@@ -103,6 +103,14 @@ lemma Tarski.Struc.models_lift_iff (N : Tarski.Struc (L.add (Language.constant (
   simp only [lift, eval_substs, Semiformula.eval_lMap]
   exact Iff.rfl
 
+lemma Tarski.Struc.eval_liftParameters_iff (φ : Semiformula L ι k) (e : Fin k → N) :
+    (liftParameters φ).Eval e Empty.elim ↔ φ.Eval (s := N.reduct.struc) e N.cstVal := by
+  have h₁ (i : ι) : (cst (L := L) i).val e Empty.elim = N.cstVal i :=
+    congrArg (Tarski.Structure.func _) (Subsingleton.elim _ _)
+  simp only [liftParameters, eval_rew, eval_lMap, Function.comp_def, Rew.rewrite_bvar,
+    Rew.rewrite_fvar, h₁]
+  exact Iff.rfl
+
 end
 
 end

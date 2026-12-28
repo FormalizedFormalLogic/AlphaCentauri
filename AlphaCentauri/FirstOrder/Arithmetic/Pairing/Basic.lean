@@ -32,6 +32,11 @@ lemma val_subst_mkPairTerm {n : ℕ} {e : Fin n → V} {f : Empty → V}
     (Rew.subst ![t, u] mkPairTerm).val e f = mkPair (t.val e f) (u.val e f) := by
   simp [mkPairTerm, mkPair]
 
+@[simp]
+lemma val_mkPairTerm {e : Fin 2 → V} {f : Empty → V} :
+    mkPairTerm.val e f = mkPair (e 0) (e 1) := by
+  simp [mkPairTerm, mkPair]
+
 @[simp, grind =]
 lemma mkPair_inj {a b a' b' : ℕ} : mkPair a b = mkPair a' b' ↔ a = a' ∧ b = b' := by
   constructor

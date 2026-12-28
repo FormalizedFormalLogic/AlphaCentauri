@@ -170,6 +170,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.Binumeration
+public import AlphaCentauri.FirstOrder.Incompleteness.BoundedAxiomatizability
 public import AlphaCentauri.FirstOrder.Incompleteness.CompleteExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman

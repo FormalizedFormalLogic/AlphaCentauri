@@ -290,7 +290,7 @@ lemma eval_bindParams {M : Type*} [Tarski.Structure L M] (φ : Semiformula L (Fi
 
 end Semiformula
 
-/-! ## Codes under renamings of free variables -/
+/-! ## Codes under renamings of free variables and symbols -/
 
 section
 
@@ -313,6 +313,28 @@ lemma Semiformula.encode_rewriteMap [(k : ℕ) → Encodable (L.Rel k)] (φ : Se
   induction φ using rec' <;>
     simp [encode_rel, encode_nrel, encode_verum, encode_falsum, encode_and, encode_or, encode_all,
       encode_ex, ← encode_eq_toNat, Semiterm.encode_rewriteMap hf, *]
+
+end
+
+section
+
+open Encodable
+
+variable {L₁ L₂ : Language} [L₁.Encodable] [L₂.Encodable] [Encodable ξ] {Φ : L₁ →ᵥ L₂}
+  (hf : ∀ {k} (f : L₁.Func k), encode (Φ.func f) = encode f)
+include hf
+
+lemma Semiterm.encode_lMap (t : Semiterm L₁ ξ n) : encode (Semiterm.lMap Φ t) = encode t := by
+  rw [encode_eq_toNat, encode_eq_toNat]
+  induction t with
+  | bvar | fvar => simp [toNat]
+  | func g v ih => simp [Semiterm.lMap_func, toNat_func, hf, ih]
+
+lemma Semiformula.encode_lMap (hr : ∀ {k} (r : L₁.Rel k), encode (Φ.rel r) = encode r)
+    (φ : Semiformula L₁ ξ n) : encode (Semiformula.lMap Φ φ) = encode φ := by
+  induction φ using rec' <;>
+    simp [encode_rel, encode_nrel, encode_verum, encode_falsum, encode_and, encode_or, encode_all,
+      encode_ex, ← encode_eq_toNat, Semiterm.encode_lMap hf, *]
 
 end
 

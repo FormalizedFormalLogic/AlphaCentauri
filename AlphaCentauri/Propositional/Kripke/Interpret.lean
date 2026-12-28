@@ -21,15 +21,24 @@ open scoped FFL.FirstOrder.KripkeStructure
 variable {α : Type*} {L : Language} {K : FirstOrder.Kripke.Structure L} {N : Model K.World α}
   {f : Realization α L}
 
-lemma forces_interpret_iff (hR : ∀ x y, K.Rel x y ↔ N.Rel x y)
-    (h : ∀ a (x : K.World), x ⊩ f.val a ↔ N x a) {A : Formula α} {x : K.World} :
+lemma forces_interpret_iff [DecidableEq α] (hR : ∀ x y, K.Rel x y ↔ N.Rel x y) {A : Formula α}
+    (h : ∀ a, Formula.atom a ∈ A.subformulas → ∀ x : K.World, x ⊩ f.val a ↔ N x a) {x : K.World} :
     x ⊩ A.interpret f ↔ x ⊩[N] A := by
   induction A generalizing x with
-  | atom a => exact h a x
+  | atom a => exact h a Formula.subformulas.mem_self x
   | falsum => exact iff_of_false FirstOrder.Kripke.Structure.Forces.falsum not_forces_bot
-  | and A B ihA ihB => exact and_congr ihA ihB
-  | or A B ihA ihB => exact or_congr ihA ihB
-  | imp A B ihA ihB => exact forall_congr' fun y ↦ imp_congr (hR x y) <| imp_congr ihA ihB
+  | and A B ihA ihB =>
+    replace ihA := @ihA fun a ha ↦ h a <| by simp [Formula.subformulas, ha]
+    replace ihB := @ihB fun a ha ↦ h a <| by simp [Formula.subformulas, ha]
+    exact and_congr ihA ihB
+  | or A B ihA ihB =>
+    replace ihA := @ihA fun a ha ↦ h a <| by simp [Formula.subformulas, ha]
+    replace ihB := @ihB fun a ha ↦ h a <| by simp [Formula.subformulas, ha]
+    exact or_congr ihA ihB
+  | imp A B ihA ihB =>
+    replace ihA := @ihA fun a ha ↦ h a <| by simp [Formula.subformulas, ha]
+    replace ihB := @ihB fun a ha ↦ h a <| by simp [Formula.subformulas, ha]
+    exact forall_congr' fun y ↦ imp_congr (hR x y) <| imp_congr ihA ihB
 
 end FFL.Propositional.Kripke.Model
 

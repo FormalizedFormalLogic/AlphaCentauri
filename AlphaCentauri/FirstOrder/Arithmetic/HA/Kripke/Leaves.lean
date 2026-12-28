@@ -130,6 +130,30 @@ lemma forces_leaf_iff {φ : Semiformulaᵢ ℒₒᵣ ξ n} {bv : Fin n → (ofLe
       obtain ⟨c, rfl⟩ := Function.surjective_eval (β := M) x a
       exact ⟨c, trivial, by simpa [ih, hcons] using h⟩
 
+lemma forces_not_not_iff_forall_leaf {φ : Semiformulaᵢ ℒₒᵣ ξ n}
+    {bv : Fin n → (ofLeaves R M).Carrier} {fv : ξ → (ofLeaves R M).Carrier}
+    {z : (ofLeaves R M).World} :
+    z ⊩[ofLeaves R M][bv|fv] (∼∼φ) ↔ ∀ x, WithLeaves.Rel R z (WithLeaves.leaf x) →
+      WithLeaves.leaf x ⊩[ofLeaves R M][bv|fv] φ := by
+  have hle : ∀ x w, (ofLeaves R M).Rel (WithLeaves.leaf x) w → w = WithLeaves.leaf x := by
+    rintro x (y | y) h
+    · exact (not_rel_leaf_world (R := R) (x := x) (y := y) h).elim
+    · rw [(rel_leaf_leaf (R := R)).mp h]
+  rw [Forces.not]
+  constructor
+  · intro h x hx
+    by_contra hφ
+    apply h _ hx
+    apply Forces.not.mpr
+    intro w hw
+    rwa [hle x w hw]
+  · intro h w hw hφ
+    obtain ⟨x, hx⟩ : ∃ x, WithLeaves.Rel R w (WithLeaves.leaf x) := by
+      cases w with
+      | world x => exact ⟨x, Std.Refl.refl x⟩
+      | leaf x => exact ⟨x, rfl⟩
+    exact Forces.not.mp hφ _ hx <| h x <| IsTrans.trans _ _ _ hw hx
+
 @[simp]
 lemma val_numeral_assignment (z : (ofLeaves R M).World) (b : Fin n → ℕ) (f : ξ → ℕ)
     (t : ArithmeticSemiterm ξ n) :

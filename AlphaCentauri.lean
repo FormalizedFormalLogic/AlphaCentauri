@@ -204,6 +204,7 @@ public import AlphaCentauri.FirstOrder.LK.Induction.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing
 public import AlphaCentauri.FirstOrder.LK.Induction.Theory
 public import AlphaCentauri.FirstOrder.LK.Induction.Witnessing
+public import AlphaCentauri.FirstOrder.LK.InstanceDisjunction
 public import AlphaCentauri.FirstOrder.LK.Instantiation
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
 public import AlphaCentauri.FirstOrder.LK.Interpretation.DefinitionalEquivalence

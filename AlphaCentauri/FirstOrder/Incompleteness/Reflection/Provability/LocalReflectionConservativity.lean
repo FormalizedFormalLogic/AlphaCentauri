@@ -177,26 +177,26 @@ theorem Peano_iterCon_strictlyWeakerThan_localReflection :
     𝗣𝗔 ∪ Set.range (fun n ↦ (𝗣𝗔.iterCon n).consistent.val) ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
   iterCon_strictlyWeakerThan_localReflection
 
-section Peano
-
-variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔 ⪯ T]
-
 /-- Every `𝚷ᴬ₁` sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `𝗣𝗔` together with the iterated
 consistency statements of `T`.
 - [Lin97] -/
 theorem union_localReflection_conservative_Peano_union_Conω :
     T ∪ 𝗥𝗳𝗻 T ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗣𝗔 ∪ T.Conω := by
-  have : 𝗜𝚺₁ ⪯ T := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
   have : 𝗜𝚺₁ ∪ T.Conω ⪯ 𝗣𝗔 ∪ T.Conω := by
     simpa only [Set.union_comm] using
       Theory.weakerThan_union_right (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) T.Conω
   intro π hπ h
   exact WeakerThan.pbl <| union_localReflection_conservative_ISigma1_union_Conω π hπ h
 
+section Peano
+
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔 ⪯ T]
+
 /-- `𝗣𝗔` together with the iterated consistency statements of `T` interprets `T ∪ 𝗥𝗳𝗻 T`.
 - [Lin97] -/
 theorem Peano_union_Conω_interprets_union_localReflection : 𝗣𝗔 ∪ T.Conω ⊳ T ∪ 𝗥𝗳𝗻 T := by
   let _ := Theory.RE.sigma1_presentation (𝗥𝗳𝗻 T)
+  have : 𝗜𝚺₁ ⪯ T := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
   have : 𝗣𝗔 ⪯ T ∪ 𝗥𝗳𝗻 T :=
     (inferInstance : 𝗣𝗔 ⪯ T).trans (WeakerThan.ofSubset Set.subset_union_left)
   exact interpretable_iff_conservative_pi1.mpr union_localReflection_conservative_Peano_union_Conω

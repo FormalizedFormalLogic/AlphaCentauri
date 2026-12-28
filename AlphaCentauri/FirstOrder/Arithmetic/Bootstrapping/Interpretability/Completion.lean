@@ -33,10 +33,10 @@ lemma quote_mem_of_provable (hS : ∀ σ ∈ S, (⌜σ⌝ : Formula V L).val ∈
   obtain ⟨W, hW, hfin, hσ⟩ := Compact.finite_provable h
   let _ : L.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
   let l := hfin.toFinset.toList
-  have hl : ({π | π ∈ l} : Theory L) = W := by ext π; simp [l]
+  have hl : ({π | π ∈ l} : Theory L) = W := by simp [l]
   let _ := Theory.Presentation.ofList l
   have h₁ : Provable ({π | π ∈ l} : Theory L) (⌜σ⌝ : V) := internalize_provability (hl ▸ hσ)
-  refine C.mem_of_derivable (Semiformula.isSemiformula_zero _) ?_
+  apply C.mem_of_derivable (Semiformula.isSemiformula_zero _) _
     (Derivation.provable_deduction l h₁).of_empty
   intro p hp
   obtain ⟨φ, hφ, rfl⟩ := LK2.Derivation.Sequent.mem_quote_iff'.mp hp

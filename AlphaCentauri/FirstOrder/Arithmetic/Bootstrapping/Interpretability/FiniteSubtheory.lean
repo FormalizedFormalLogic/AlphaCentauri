@@ -65,7 +65,7 @@ noncomputable instance : (L.finitePart F R).LORDefinable where
     apply Iff.trans _ ((pairDef_defined _).iff (v := ![k, c])).symm
     constructor
     · rintro ⟨f, rfl⟩
-      exact ⟨(k, f.val), f.prop, by simp, by simp; rfl⟩
+      exact ⟨(k, f.val), f.prop, by simp, by simp [show Encodable.encode f = f.val from rfl]⟩
     · rintro ⟨⟨k, n⟩, h, h₁, h₂⟩
       obtain ⟨rfl, rfl⟩ : _ = k ∧ _ = n := by simpa using And.intro h₁ h₂
       exact ⟨func h, rfl⟩
@@ -73,7 +73,7 @@ noncomputable instance : (L.finitePart F R).LORDefinable where
     apply Iff.trans _ ((pairDef_defined _).iff (v := ![k, c])).symm
     constructor
     · rintro ⟨r, rfl⟩
-      exact ⟨(k, r.val), r.prop, by simp, by simp; rfl⟩
+      exact ⟨(k, r.val), r.prop, by simp, by simp [show Encodable.encode r = r.val from rfl]⟩
     · rintro ⟨⟨k, n⟩, h, h₁, h₂⟩
       obtain ⟨rfl, rfl⟩ : _ = k ∧ _ = n := by simpa using And.intro h₁ h₂
       exact ⟨rel h, rfl⟩

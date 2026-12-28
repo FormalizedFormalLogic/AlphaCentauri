@@ -314,6 +314,26 @@ lemma IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
       simpa [h] using (eval_ex_iff_of_witness ι (witness m (by omega) ψ e f)
         fun x ↦ ih ψ (by omega) (x :> e) f).not
 
+/-- If `κ` is elementary for the prenex formulas of level at most `s` and `ι.trans κ` for those of
+level at most `s + 1`, then so is `ι` for those of level at most `s + 1`. -/
+lemma IsElementary.prenexHierarchyLE_succ_of_trans {K : Type w} [Tarski.Structure L K]
+    {ι : S ↪ₛ[L] M} {κ : M ↪ₛ[L] K} {s : ℕ} (hκ : IsElementary (ℬ.PrenexHierarchyLE s) κ)
+    (h : IsElementary (ℬ.PrenexHierarchyLE (s + 1)) (ι.trans κ)) :
+    IsElementary (ℬ.PrenexHierarchyLE (s + 1)) ι := by
+  have hι : IsElementary (ℬ.PrenexHierarchyLE s) ι := by
+    rintro n φ ⟨m, hm, hφ⟩ e f
+    exact (hκ ⟨m, hm, hφ⟩ _ _).symm.trans <| h ⟨m, hm.trans s.le_succ, hφ⟩ e f
+  apply IsElementary.prenexHierarchyLE_of_tarskiVaught
+  · intro n φ hφ
+    exact hι ⟨0, s.zero_le, 𝚷, Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩
+  · rintro m hm n φ e f ⟨x, hx⟩
+    have hφ : ℬ.PrenexHierarchyLE s φ.val := ⟨m, by omega, 𝚷, φ.val_prenexHierarchy⟩
+    replace hx := (hκ hφ (x :> ι ∘ e) (ι ∘ f)).mpr hx
+    rw [Matrix.comp_vecCons''] at hx
+    obtain ⟨y, hy⟩ := (φ.models_sigma e).mp <|
+      (h ⟨m + 1, hm, 𝚺, φ.sigma.val_prenexHierarchy⟩ e f).mp <| (φ.models_sigma _).mpr ⟨κ x, hx⟩
+    exact ⟨y, by simpa [Matrix.comp_vecCons''] using (hι hφ (y :> e) f).mpr hy⟩
+
 /-- The Tarski–Vaught test for bounded formulas: bounded formulas are absolute along `ι` as soon as
 every bounded formula with parameters from `S` and a witness in `M` has a witness in `S`. -/
 lemma IsElementary.bounded_of_tarskiVaught [L.LT]

@@ -189,6 +189,56 @@ lemma isTypeOver_theory_iff_finitelySatisfied {ι : Type*} {M : Type*} [Nonempty
     · apply (strucOfTuple_models_lift_iff M a (liftParameters φ)).mpr
       simpa using ha φ (by simpa using hφ)
 
+/-- A set of formulas with parameters from `M` which is finitely satisfied in `M` is realized in an
+elementary extension of `M`. -/
+theorem FinitelySatisfied.exists_realized [L.Eq] {M : Type v} [Nonempty M] [Tarski.Structure L M]
+    [Tarski.Structure.Eq L M] {p : FirstOrder.Type L M k} (h : p.FinitelySatisfied M id) :
+    ∃ (N : Type (max u v)) (_ : Tarski.Structure L N) (_ : Tarski.Structure.Eq L N)
+      (e : M ≼ₑ[L] N), p.Realized N e := by
+  let L' := L.add (Language.constant M)
+  obtain ⟨N, _, hN, c, hc⟩ : ∃ N : Tarski.Struc.{max u v} L', Tarski.Structure.Eq L' N ∧
+      N ⊧* Semantics.theory (strucOfTuple M id) ∧
+        Realized (liftParameters '' p) N Empty.elim := by
+    obtain ⟨K, hK, c, hc⟩ := isTypeOver_iff_exists_realized.mp <|
+      isTypeOver_theory_iff_finitelySatisfied.mpr h
+    have : K.Dom↓[L'] ⊧* 𝗘𝗤 L' := Semantics.modelsSet_iff.mpr fun σ hσ ↦
+      Semantics.modelsSet_iff.mp hK <| Semantics.modelsSet_iff.mp (strucOfTuple_models_eq M id) hσ
+    refine ⟨(Eq.QuotEq L' K)↓[L'], Eq.QuotEq.structureEq,
+      (Eq.QuotEq.elementaryEquiv L' K).modelsTheory.mpr hK, (⟦c ·⟧), ?_⟩
+    intro φ hφ
+    have h₁ := Eq.QuotEq.eval_mk.mpr (hc φ hφ)
+    rw [Empty.eq_elim fun x ↦ (⟦Empty.elim x⟧ : Eq.QuotEq L' K)] at h₁
+    exact h₁
+  let _ : Tarski.Structure L N := N.reduct.struc
+  have : Tarski.Structure.Eq L N := ⟨Tarski.Structure.Eq.eq (L := L') (M := N)⟩
+  replace hN (φ : Formula L M) : φ.Eval ![] N.cstVal ↔ φ.Eval ![] id := by
+    have h₁ (φ : Formula L M) (hφ : φ.Eval ![] id) : φ.Eval ![] N.cstVal :=
+      (N.eval_liftParameters_iff φ _).mp <| Semantics.modelsSet_iff.mp hN <|
+        (eval_strucOfTuple_liftParameters M id φ _).mpr hφ
+    constructor
+    · intro hφ
+      by_contra hn
+      exact absurd hφ <| by simpa using h₁ (∼φ) (by simpa using hn)
+    · exact h₁ φ
+  have hr {l : ℕ} (r : L.Rel l) (v : Fin l → M) : rel r (N.cstVal ∘ v) ↔ rel r v := by
+    simpa [Function.comp_def] using hN (.rel r fun i ↦ &(v i))
+  use N, inferInstance, this, {
+    emb := {
+      toFun := N.cstVal
+      func' f v := by
+        simpa [Function.comp_def] using
+          (hN “&(func f v) = !!(.func f fun i ↦ &(v i))”).mpr (by simp [Function.comp_def])
+      rel' r v := (hr r v).mpr
+      toFun_inj a b h := by simpa using (hN “&a = &b”).mp (by simpa using h)
+      rel_inv' r v := (hr r v).mp }
+    isElementary {n φ} _ e f := by
+      have h₁ := hN (Rew.bind (fun i ↦ &(e i)) (fun i ↦ &(f i)) ▹ φ)
+      simp only [eval_rew, Function.comp_def, Rew.bind_bvar, Rew.bind_fvar, Semiterm.val_fvar] at h₁
+      exact h₁ }
+  use c
+  intro φ hφ
+  exact (N.eval_liftParameters_iff φ c).mp <| hc _ ⟨φ, hφ, rfl⟩
+
 end theory
 
 end «Type»

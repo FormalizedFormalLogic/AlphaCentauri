@@ -117,9 +117,7 @@ theorem henkinTranslation_term {n : ℕ} (t : ClosedSemiterm L n)
         ((t.val e Empty.elim : (henkinTranslation S T).Model V) : V)) :
         Bootstrapping.Formula V L).val :=
   have hcons : S.Consistent V := consistent_of_models_con S T
-  Completion.mem_equal_val
-    (C := .ofHenkinSet IsFormulaSet.empty (not_derivable_empty_of_consistent hcons))
-    (ρ := DirectTranslation.Model.val)
+  Completion.mem_equal_val (C := henkinCompletion S hcons) (ρ := DirectTranslation.Model.val)
     (fun f z ↦ (henkinFunc_val S f _ _).mp (DirectTranslation.Model.eval_func f z)) t h
 
 theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
@@ -129,9 +127,7 @@ theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
       HenkinSet S ∅ ((⌜β⌝ : Bootstrapping.Semiformula V L n).subst
         (fun i ↦ Bootstrapping.Semiterm.fvar (u i) : Bootstrapping.SemitermVec V L n 0)).val := by
   have hcons : S.Consistent V := consistent_of_models_con S T
-  apply Completion.eval_iff_mem
-    (C := .ofHenkinSet IsFormulaSet.empty (not_derivable_empty_of_consistent hcons))
-    (ρ := DirectTranslation.Model.val)
+  apply Completion.eval_iff_mem (C := henkinCompletion S hcons) (ρ := DirectTranslation.Model.val)
     (fun f z ↦ (henkinFunc_val S f _ _).mp (DirectTranslation.Model.eval_func f z))
     (fun R _ ↦ henkinRel_val S R _) _ β h
   intro x

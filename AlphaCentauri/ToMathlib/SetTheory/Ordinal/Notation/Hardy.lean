@@ -31,7 +31,7 @@ def hardy : ONote → ℕ → ℕ
       hardy (f n) n
   termination_by o => o
 
-private lemma eq_zero_of_fundamentalSequence_none
+lemma eq_zero_of_fundamentalSequence_none
     {o : ONote} (e : fundamentalSequence o = Sum.inl none) :
     o = 0 := by
   have hp := fundamentalSequence_has_prop o; rw [e] at hp; exact hp

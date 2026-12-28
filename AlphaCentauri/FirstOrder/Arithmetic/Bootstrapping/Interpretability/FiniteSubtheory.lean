@@ -49,26 +49,20 @@ variable (L F R) in
 /-- The constant added to a finite part of a language. -/
 def const : (L.finitePart F R).Func 0 := func (Finset.mem_insert_self _ _)
 
-lemma encode_func {k n : ℕ} (h : (k, n) ∈ insert (0, 0) F) :
-    Encodable.encode (func h : (L.finitePart F R).Func k) = n := rfl
-
-lemma encode_rel {k n : ℕ}
-    (h : (k, n) ∈ insert (2, Encodable.encode (Language.Eq.eq : L.Rel 2)) R) :
-    Encodable.encode (rel h : (L.finitePart F R).Rel k) = n := rfl
-
 /-- The formula that defines the finite set `s` of pairs. -/
 noncomputable def pairDef (s : Finset (ℕ × ℕ)) : 𝚺ᴬ₀.Semisentence 2 :=
   .mkSigma (s.disj' fun p ↦ “k n. k = ↑p.1 ∧ n = ↑p.2”) (by simp)
 
-lemma eval_pairDef {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (s : Finset (ℕ × ℕ))
-    (k n : V) : V ⊧/![k, n] (pairDef s).val ↔ ∃ p ∈ s, k = p.1 ∧ n = p.2 := by
-  simp [pairDef]
+instance pairDef_defined {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+    (s : Finset (ℕ × ℕ)) :
+    𝚺ᴬ₀-Relation[V] (fun k n ↦ ∃ p ∈ s, k = p.1 ∧ n = p.2) via pairDef s :=
+  .mk fun v ↦ by simp [pairDef]
 
 noncomputable instance : (L.finitePart F R).LORDefinable where
   func := pairDef (insert (0, 0) F)
   rel := pairDef (insert (2, Encodable.encode (Language.Eq.eq : L.Rel 2)) R)
   func_iff {k c} := by
-    rw [eval_pairDef]
+    apply Iff.trans _ ((pairDef_defined _).iff (v := ![k, c])).symm
     constructor
     · rintro ⟨f, rfl⟩
       exact ⟨(k, f.val), f.prop, by simp, by simp; rfl⟩
@@ -76,7 +70,7 @@ noncomputable instance : (L.finitePart F R).LORDefinable where
       obtain ⟨rfl, rfl⟩ : _ = k ∧ _ = n := by simpa using And.intro h₁ h₂
       exact ⟨func h, rfl⟩
   rel_iff {k c} := by
-    rw [eval_pairDef]
+    apply Iff.trans _ ((pairDef_defined _).iff (v := ![k, c])).symm
     constructor
     · rintro ⟨r, rfl⟩
       exact ⟨(k, r.val), r.prop, by simp, by simp; rfl⟩
@@ -104,10 +98,10 @@ lemma symbolsStandard {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜�
   constructor
   · intro k r h
     obtain ⟨⟨k, n⟩, h', rfl, rfl⟩ :=
-      (eval_pairDef (insert (2, Encodable.encode (Language.Eq.eq : L.Rel 2)) R) k r).mp h
+      (pairDef_defined (insert (2, Encodable.encode (Language.Eq.eq : L.Rel 2)) R)).iff.mp h
     exact ⟨k, rel h', rfl, rfl⟩
   · intro k f h
-    obtain ⟨⟨k, n⟩, h', rfl, rfl⟩ := (eval_pairDef (insert (0, 0) F) k f).mp h
+    obtain ⟨⟨k, n⟩, h', rfl, rfl⟩ := (pairDef_defined (insert (0, 0) F)).iff.mp h
     exact ⟨k, func h', rfl, rfl⟩
 
 end Language.finitePart
@@ -184,13 +178,14 @@ section translation
 
 open DirectTranslation
 
-variable {L : Language} [L.Encodable] [L.Eq] {T : ArithmeticTheory} [𝗣𝗔 ⪯ T] {F R : Finset (ℕ × ℕ)}
+variable {L : Language} [L.Encodable] [L.Eq] {T : ArithmeticTheory} [𝗣𝗔 ⪯ T]
+  {F R : Finset (ℕ × ℕ)}
 
 local instance : 𝗘𝗤 ℒₒᵣ ⪯ T := WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔) inferInstance
 
-/-- The translation of the finite part of the language that interprets every symbol as `π` interprets
-the symbol it is the code of, and the constant, if it is not such a code, by the least element of
-the domain. -/
+/-- The translation of the finite part of the language that interprets every symbol as `π`
+interprets the symbol it is the code of, and the added constant, if it is not such a code, by the
+least element of the domain. -/
 noncomputable def DirectTranslation.finitePart (π : DirectTranslation T L) (F R : Finset (ℕ × ℕ)) :
     DirectTranslation T (L.finitePart F R) where
   domain := π.domain
@@ -329,7 +324,8 @@ private lemma isRel_finitePart_iff {k : ℕ} (r : L.Rel k) :
   exact ⟨fun ⟨g, hg⟩ ↦ hg ▸ g.prop, fun h ↦ ⟨⟨_, h⟩, rfl⟩⟩
 
 private lemma termRestrictVec_quote_of {k : ℕ} {v : Fin k → SyntacticSemiterm L n}
-    (H : ∀ i, termRestrict L (Language.finitePart.const L F R) (⌜v i⌝ : V) = ⌜(v i).toFinitePart F R⌝) :
+    (H : ∀ i, termRestrict L (Language.finitePart.const L F R) (⌜v i⌝ : V) =
+      ⌜(v i).toFinitePart F R⌝) :
     termRestrictVec L (Language.finitePart.const L F R) (k : V) (matrixToVec fun i ↦ (⌜v i⌝ : V)) =
       matrixToVec fun i ↦ (⌜(v i).toFinitePart F R⌝ : V) := by
   have hv := isUTermVec_matrixToVec_quote (V := V) v
@@ -346,7 +342,8 @@ lemma termRestrict_quote (t : SyntacticSemiterm L n) :
   | fvar x => simp [Semiterm.toFinitePart]
   | func f v ih =>
     rename_i k
-    change termRestrict L (Language.finitePart.const L F R) (^func (k : V) ⌜f⌝ (matrixToVec fun i ↦ (⌜v i⌝ : V))) = _
+    change termRestrict L (Language.finitePart.const L F R)
+      (^func (k : V) ⌜f⌝ (matrixToVec fun i ↦ (⌜v i⌝ : V))) = _
     have hv := isUTermVec_matrixToVec_quote (V := V) v
     rw [Semiterm.toFinitePart]
     split
@@ -364,7 +361,8 @@ lemma restrict_quote (φ : Semiproposition L n) :
   induction φ using Semiformula.rec' with
   | hrel r v =>
     rename_i k
-    change restrict L (Language.finitePart.const L F R) (^rel (k : V) ⌜r⌝ (matrixToVec fun i ↦ (⌜v i⌝ : V))) = _
+    change restrict L (Language.finitePart.const L F R)
+      (^rel (k : V) ⌜r⌝ (matrixToVec fun i ↦ (⌜v i⌝ : V))) = _
     have hv := isUTermVec_matrixToVec_quote (V := V) v
     rw [Semiformula.toFinitePart]
     split
@@ -378,7 +376,8 @@ lemma restrict_quote (φ : Semiproposition L n) :
       simp
   | hnrel r v =>
     rename_i k
-    change restrict L (Language.finitePart.const L F R) (^nrel (k : V) ⌜r⌝ (matrixToVec fun i ↦ (⌜v i⌝ : V))) = _
+    change restrict L (Language.finitePart.const L F R)
+      (^nrel (k : V) ⌜r⌝ (matrixToVec fun i ↦ (⌜v i⌝ : V))) = _
     have hv := isUTermVec_matrixToVec_quote (V := V) v
     rw [Semiformula.toFinitePart]
     split
@@ -393,15 +392,15 @@ lemma restrict_quote (φ : Semiproposition L n) :
   | hverum => simp [Semiformula.toFinitePart]
   | hfalsum => simp [Semiformula.toFinitePart]
   | hand φ ψ ihφ ihψ =>
-    simp [Semiformula.toFinitePart, restrict_and, (Semiformula.quote_isSemiformula φ).isUFormula,
+    simp [Semiformula.toFinitePart, (Semiformula.quote_isSemiformula φ).isUFormula,
       (Semiformula.quote_isSemiformula ψ).isUFormula, ihφ, ihψ]
   | hor φ ψ ihφ ihψ =>
-    simp [Semiformula.toFinitePart, restrict_or, (Semiformula.quote_isSemiformula φ).isUFormula,
+    simp [Semiformula.toFinitePart, (Semiformula.quote_isSemiformula φ).isUFormula,
       (Semiformula.quote_isSemiformula ψ).isUFormula, ihφ, ihψ]
   | hall φ ih =>
-    simp [Semiformula.toFinitePart, restrict_all, (Semiformula.quote_isSemiformula φ).isUFormula, ih]
+    simp [Semiformula.toFinitePart, (Semiformula.quote_isSemiformula φ).isUFormula, ih]
   | hexs φ ih =>
-    simp [Semiformula.toFinitePart, restrict_exs, (Semiformula.quote_isSemiformula φ).isUFormula, ih]
+    simp [Semiformula.toFinitePart, (Semiformula.quote_isSemiformula φ).isUFormula, ih]
 
 lemma restrict_quote_sentence (σ : Semisentence L n) :
     restrict L (Language.finitePart.const L F R) (⌜σ⌝ : V) = ⌜σ.toFinitePart F R⌝ := by
@@ -461,12 +460,36 @@ end table
 
 section consistency
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] [L.Eq] {T : ArithmeticTheory} [𝗣𝗔 ⪯ T]
+variable {L : Language} [L.Encodable] [L.Eq] {T : ArithmeticTheory} [𝗣𝗔 ⪯ T]
+
+private lemma provable_consistent_of_interpretable_finitePart {F R : Finset (ℕ × ℕ)}
+    {W : Theory (L.finitePart F R)} (hW : W.Finite) (h : T ⊳ W) :
+    let _ := Theory.Presentation.ofFinite W hW
+    T ⊢ W.consistent.val := by
+  intro _
+  have : 𝗘𝗤 ℒₒᵣ ⪯ T := WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔) inferInstance
+  obtain ⟨π⟩ := h
+  obtain ⟨T₀, hT₀, hfin, _, ⟨π₀⟩⟩ := π.exists_finite_subset ⟨W, hW, .refl _⟩
+  let _ : T₀.Presentation 𝚺 1 := Theory.Presentation.ofFinite T₀ hfin
+  apply Arithmetic.complete.{0}
+  intro V _ _
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := ModelsTheory.of_provably_subtheory V 𝗣𝗔 T inferInstance
+  have h₀ : T₀.Consistent V := (consistent.defined T₀).mp <|
+    models_of_provable (M := V) inferInstance <| reflexive_of_Peano_le T₀ hT₀ hfin
+  obtain ⟨tbl, htbl⟩ := exists_isTableOf (V := V) π₀.trln
+  apply (consistent.defined W).mpr
+  apply consistent_of_translate (htbl.isTranslationTable Language.finitePart.symbolsStandard)
+    Language.finitePart.symbolsStandard _ h₀
+  intro p hp _
+  obtain ⟨σ, hσ, rfl⟩ := (mem_axiomClass_ofFinite_iff hW p).mp hp
+  rw [htbl.translate_quote_sentence σ]
+  exact internalize_provability (π₀.interpret_theory σ hσ)
 
 /-- An extension of `𝗣𝗔` proves the consistency of the finite theories it interprets.
 - [Lin97]
 - [HP98] -/
-theorem provable_consistent_of_interpretable {W : Theory L} (hW : W.Finite) (h : T ⊳ W) :
+theorem provable_consistent_of_interpretable [L.LORDefinable] {W : Theory L} (hW : W.Finite)
+    (h : T ⊳ W) :
     let _ := Theory.Presentation.ofFinite W hW
     T ⊢ W.consistent.val := by
   intro _
@@ -479,41 +502,29 @@ theorem provable_consistent_of_interpretable {W : Theory L} (hW : W.Finite) (h :
   let W' : Theory (L.finitePart F R) := Semiformula.toFinitePart F R '' W
   have hW' : W'.Finite := hW.image _
   let _ : W'.Presentation 𝚺 1 := Theory.Presentation.ofFinite W' hW'
-  let π' : T ⊳! W' := {
-    trln := π.trln.finitePart F R
-    interpret_theory := by
-      rintro _ ⟨σ, hσ, rfl⟩
-      rw [DirectTranslation.finitePart_translate]
-      · exact π.interpret_theory σ hσ
-      · intro s hs
-        exact Finset.mem_biUnion.mpr ⟨σ, by simpa using hσ,
-          Multiset.mem_toFinset.mpr <| Multiset.mem_map_of_mem _ hs⟩
-      · intro s hs
-        exact Finset.mem_biUnion.mpr ⟨σ, by simpa using hσ,
-          Multiset.mem_toFinset.mpr <| Multiset.mem_map_of_mem _ hs⟩ }
-  obtain ⟨T₀, hT₀, hfin, _, ⟨π₀⟩⟩ := π'.exists_finite_subset ⟨W', hW', .refl _⟩
-  let _ : T₀.Presentation 𝚺 1 := Theory.Presentation.ofFinite T₀ hfin
+  have h₁ : T ⊢ W'.consistent.val := by
+    apply provable_consistent_of_interpretable_finitePart hW'
+    use π.trln.finitePart F R
+    rintro _ ⟨σ, hσ, rfl⟩
+    rw [DirectTranslation.finitePart_translate]
+    · exact π.interpret_theory σ hσ
+    · intro s hs
+      exact Finset.mem_biUnion.mpr ⟨σ, by simpa using hσ,
+        Multiset.mem_toFinset.mpr <| Multiset.mem_map_of_mem _ hs⟩
+    · intro s hs
+      exact Finset.mem_biUnion.mpr ⟨σ, by simpa using hσ,
+        Multiset.mem_toFinset.mpr <| Multiset.mem_map_of_mem _ hs⟩
   apply Arithmetic.complete.{0}
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := ModelsTheory.of_provably_subtheory V 𝗣𝗔 T inferInstance
-  have h₀ : T₀.Consistent V := (consistent.defined T₀).mp <|
-    models_of_provable (M := V) inferInstance <| reflexive_of_Peano_le T₀ hT₀ hfin
-  obtain ⟨tbl, htbl⟩ := exists_isTableOf (V := V) π₀.trln
-  have h₁ : W'.Consistent V := by
-    apply consistent_of_translate (htbl.isTranslationTable Language.finitePart.symbolsStandard)
-      Language.finitePart.symbolsStandard _ h₀
-    intro p hp _
-    obtain ⟨σ, hσ, rfl⟩ := (mem_axiomClass_ofFinite_iff hW' p).mp hp
-    rw [htbl.translate_quote_sentence σ]
-    exact internalize_provability (π₀.interpret_theory σ hσ)
   apply (consistent.defined W).mpr
   intro hp
-  apply h₁
-  have h₂ := hp.restrict (c := Language.finitePart.const L F R) (T₂ := W') (by
+  apply (consistent.defined W').mp <| models_of_provable (M := V) inferInstance h₁
+  have h₂ := hp.restrict (c := Language.finitePart.const L F R) (T₂ := W') <| by
     intro p hp _
     obtain ⟨σ, hσ, rfl⟩ := (mem_axiomClass_ofFinite_iff hW p).mp hp
     rw [restrict_quote_sentence]
-    exact internalize_provability <| by_axm <| Set.mem_image_of_mem _ hσ)
+    exact internalize_provability <| by_axm <| Set.mem_image_of_mem _ hσ
   rwa [restrict_quote_sentence] at h₂
 
 end consistency

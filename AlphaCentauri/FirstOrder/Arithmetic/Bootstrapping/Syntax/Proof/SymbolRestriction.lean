@@ -119,7 +119,9 @@ lemma IsSemiterm.termRestrict (ht : IsSemiterm L₁ n t) : IsSemiterm L₂ n (te
   | func k f v hf hv ih =>
     by_cases hf' : L₂.IsFunc k f
     · rw [termRestrict_func c hf hv.isUTerm hf', IsSemiterm.func]
-      refine ⟨hf', IsSemitermVec.iff.mpr ⟨by simp [hv.isUTerm], ?_⟩⟩
+      use hf'
+      apply IsSemitermVec.iff.mpr
+      use by simp [hv.isUTerm]
       intro i hi
       rw [nth_termRestrictVec c hv.isUTerm hi]
       exact ih i hi
@@ -128,9 +130,8 @@ lemma IsSemiterm.termRestrict (ht : IsSemiterm L₁ n t) : IsSemiterm L₂ n (te
 
 lemma IsSemitermVec.termRestrictVec (hv : IsSemitermVec L₁ k n v) :
     IsSemitermVec L₂ k n (termRestrictVec L₁ c k v) :=
-  IsSemitermVec.iff.mpr ⟨by simp [hv.isUTerm], fun i hi ↦ by
-    rw [nth_termRestrictVec c hv.isUTerm hi]
-    exact (hv.nth hi).termRestrict c⟩
+  IsSemitermVec.iff.mpr ⟨by simp [hv.isUTerm], fun i hi ↦
+    nth_termRestrictVec c hv.isUTerm hi ▸ (hv.nth hi).termRestrict c⟩
 
 /-- Restriction commutes with every operation on terms that commutes with function symbols. -/
 private lemma termRestrictVec_comm {m : V} {F₁ F₂ : V → V} {G₁ G₂ : V → V → V}
@@ -476,168 +477,93 @@ end formula
 
 section derivation
 
-variable {L₁} {T₁ : Theory L₁} [T₁.Presentation 𝚺 1] {T₂ : Theory L₂} [T₂.Presentation 𝚺 1]
+variable {L₁} {T₁ : Theory L₁} [T₁.Presentation 𝚺 1] {T₂ : Theory L₂} [T₂.Presentation 𝚺 1] {c}
+  {s p : V}
 
-/-- `t` is the image of the set `s` under `restrict`. -/
-private def IsRestrictImage (t s : V) : Prop :=
-  (∀ y ∈ t, ∃ x ∈ s, y = restrict L₁ c x) ∧ ∀ x ∈ s, restrict L₁ c x ∈ t
+private instance restrictImage_definable : 𝚺ᴬ₁-Function₁[V] hfsImage (restrict L₁ c) :=
+  hfsImage.definable _ (restrictGraph L₁ c)
 
-variable {c} {s s' t t' p : V}
-
-private lemma exists_isRestrictImage (s : V) :
-    ∃ t : V, IsRestrictImage (L₁ := L₁) c t s := by
-  obtain ⟨t, ht, -⟩ := sigma₁_replacement (f := restrict L₁ c) (by definability) s
-  exact ⟨t, fun y hy ↦ (ht y).mp hy, fun x hx ↦ (ht _).mpr ⟨x, hx, rfl⟩⟩
-
-private lemma IsRestrictImage.eq (h : IsRestrictImage (L₁ := L₁) c t s)
-    (h' : IsRestrictImage (L₁ := L₁) c t' s) : t = t' := by
-  apply mem_ext
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := h.1 y hy
-    exact h'.2 x hx
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := h'.1 y hy
-    exact h.2 x hx
-
-private lemma IsRestrictImage.insert (h : IsRestrictImage (L₁ := L₁) c t s) (p : V) :
-    IsRestrictImage (L₁ := L₁) c (insert (restrict L₁ c p) t) (insert p s) := by
-  constructor
-  · intro y hy
-    rcases mem_bitInsert_iff.mp hy with rfl | hy
-    · exact ⟨p, by simp, rfl⟩
-    · obtain ⟨x, hx, rfl⟩ := h.1 y hy
-      exact ⟨x, by simp [hx], rfl⟩
-  · intro x hx
-    rcases mem_bitInsert_iff.mp hx with rfl | hx
-    · simp
-    · simp [h.2 x hx]
-
-private lemma IsRestrictImage.setShift (hs : IsFormulaSet L₁ s)
-    (h : IsRestrictImage (L₁ := L₁) c t s) :
-    IsRestrictImage (L₁ := L₁) c (setShift L₂ t) (setShift L₁ s) := by
-  constructor
-  · intro y hy
-    obtain ⟨z, hz, rfl⟩ := mem_setShift_iff.mp hy
-    obtain ⟨x, hx, rfl⟩ := h.1 z hz
-    exact ⟨_, shift_mem_setShift hx, (restrict_shift c (hs x hx)).symm⟩
-  · intro y hy
-    obtain ⟨x, hx, rfl⟩ := mem_setShift_iff.mp hy
-    rw [restrict_shift c (hs x hx)]
-    exact shift_mem_setShift (h.2 x hx)
-
-private lemma IsRestrictImage.isFormulaSet (hs : IsFormulaSet L₁ s)
-    (h : IsRestrictImage (L₁ := L₁) c t s) : IsFormulaSet L₂ t := by
+private lemma IsFormulaSet.restrictImage (hs : IsFormulaSet L₁ s) :
+    IsFormulaSet L₂ (hfsImage (restrict L₁ c) s) := by
   intro y hy
-  obtain ⟨x, hx, rfl⟩ := h.1 y hy
+  obtain ⟨x, hx, rfl⟩ := mem_hfsImage_iff.mp hy
   exact (hs x hx).restrict c
 
-/-- If `T₂` proves the restrictions of the axioms of `T₁`, then it derives the restrictions of the
-sequents derivable from `T₁`. -/
-private lemma Derivable.exists_isRestrictImage
+private lemma restrictImage_setShift (hs : IsFormulaSet L₁ s) :
+    hfsImage (restrict L₁ c) (setShift L₁ s) = setShift L₂ (hfsImage (restrict L₁ c) s) := by
+  apply mem_ext
+  intro y
+  simp only [mem_hfsImage_iff, mem_setShift_iff]
+  constructor
+  · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+    exact ⟨_, ⟨x, hx, rfl⟩, restrict_shift c (hs x hx)⟩
+  · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+    exact ⟨_, ⟨x, hx, rfl⟩, (restrict_shift c (hs x hx)).symm⟩
+
+private lemma Derivable.restrictImage
     (h : ∀ p ∈ T₁.axiomClass (V := V), L₁.IsSentence p → Provable T₂ (restrict L₁ c p))
-    (hs : Derivable T₁ s) : ∃ t, IsRestrictImage (L₁ := L₁) c t s ∧ Derivable T₂ t := by
+    (hs : Derivable T₁ s) : Derivable T₂ (hfsImage (restrict L₁ c) s) := by
   obtain ⟨d, rfl, hd⟩ := hs
   induction hd using Derivation.induction1 𝚺 with
-  | definable =>
-    unfold IsRestrictImage
-    definability
+  | definable => definability
   | hAxL s hs p hp hn =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    refine ⟨t, by simpa using ht, .em (ht.isFormulaSet hs) _ (ht.2 p hp) ?_⟩
+    rw [fstIdx_axL]
+    apply em hs.restrictImage _ (app_mem_hfsImage hp)
     rw [← restrict_neg c (hs p hp)]
-    exact ht.2 _ hn
+    exact app_mem_hfsImage hn
   | hVerumIntro s hs hv =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    exact ⟨t, by simpa using ht, .verum (ht.isFormulaSet hs) (by simpa using ht.2 _ hv)⟩
+    rw [fstIdx_verumIntro]
+    apply verum hs.restrictImage
+    simpa using app_mem_hfsImage (f := restrict L₁ c) hv
   | hAnd s hs p q dp dq hpq hdp hdq ihp ihq =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    obtain ⟨t₁, ht₁, h₁⟩ := ihp
-    obtain ⟨t₂, ht₂, h₂⟩ := ihq
-    rw [hdp.1] at ht₁
-    rw [hdq.1] at ht₂
-    obtain rfl := ht₁.eq (ht.insert p)
-    obtain rfl := ht₂.eq (ht.insert q)
     have hF : IsFormula L₁ p ∧ IsFormula L₁ q := by simpa using hs _ hpq
-    have := ht.2 _ hpq
-    rw [restrict_and c hF.1.isUFormula hF.2.isUFormula] at this
-    exact ⟨t, by simpa using ht, .and_m this h₁ h₂⟩
+    have h₁ := app_mem_hfsImage (f := restrict L₁ c) hpq
+    rw [restrict_and c hF.left.isUFormula hF.right.isUFormula] at h₁
+    rw [hdp.left, mem_hfsImage_insert] at ihp
+    rw [hdq.left, mem_hfsImage_insert] at ihq
+    simpa using and_m h₁ ihp ihq
   | hOr s hs p q d hpq hd ih =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    obtain ⟨t₁, ht₁, h₁⟩ := ih
-    rw [hd.1] at ht₁
-    obtain rfl := ht₁.eq ((ht.insert q).insert p)
     have hF : IsFormula L₁ p ∧ IsFormula L₁ q := by simpa using hs _ hpq
-    have := ht.2 _ hpq
-    rw [restrict_or c hF.1.isUFormula hF.2.isUFormula] at this
-    exact ⟨t, by simpa using ht, .or_m this h₁⟩
+    have h₁ := app_mem_hfsImage (f := restrict L₁ c) hpq
+    rw [restrict_or c hF.left.isUFormula hF.right.isUFormula] at h₁
+    rw [hd.left, mem_hfsImage_insert, mem_hfsImage_insert] at ih
+    simpa using or_m h₁ ih
   | hAll s hs p d hp hd ih =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    obtain ⟨t₁, ht₁, h₁⟩ := ih
-    rw [hd.1] at ht₁
-    obtain rfl := ht₁.eq ((ht.setShift hs).insert _)
     have hF : IsSemiformula L₁ 1 p := by simpa using hs _ hp
-    have := ht.2 _ hp
-    rw [restrict_all c hF.isUFormula] at this
-    rw [restrict_free c hF] at h₁
-    exact ⟨t, by simpa using ht, .all_m this h₁⟩
+    have h₁ := app_mem_hfsImage (f := restrict L₁ c) hp
+    rw [restrict_all c hF.isUFormula] at h₁
+    rw [hd.left, mem_hfsImage_insert, restrict_free c hF, restrictImage_setShift hs] at ih
+    simpa using all_m h₁ ih
   | hExs s hs p u d hp hu hd ih =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    obtain ⟨t₁, ht₁, h₁⟩ := ih
-    rw [hd.1] at ht₁
-    obtain rfl := ht₁.eq (ht.insert _)
     have hF : IsSemiformula L₁ 1 p := by simpa using hs _ hp
-    have := ht.2 _ hp
-    rw [restrict_exs c hF.isUFormula] at this
-    rw [restrict_substs1 c hu hF] at h₁
-    exact ⟨t, by simpa using ht, .ex_m this (hu.termRestrict c) h₁⟩
+    have h₁ := app_mem_hfsImage (f := restrict L₁ c) hp
+    rw [restrict_exs c hF.isUFormula] at h₁
+    rw [hd.left, mem_hfsImage_insert, restrict_substs1 c hu hF] at ih
+    simpa using ex_m h₁ (hu.termRestrict c) ih
   | hWk s hs d hds _ ih =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    obtain ⟨t₁, ht₁, h₁⟩ := ih
-    refine ⟨t, by simpa using ht, h₁.wk (ht.isFormulaSet hs) ?_⟩
-    intro y hy
-    obtain ⟨x, hx, rfl⟩ := ht₁.1 y hy
-    exact ht.2 x (hds hx)
+    rw [fstIdx_wkRule]
+    exact ih.wk hs.restrictImage (hfsImage_subset_of_subset hds)
   | hShift s _ d hsd hd ih =>
-    subst hsd
-    obtain ⟨t₁, ht₁, h₁⟩ := ih
-    exact ⟨_, by simpa using ht₁.setShift hd.isFormulaSet, h₁.shift⟩
+    rw [fstIdx_shiftRule, hsd, restrictImage_setShift hd.isFormulaSet]
+    exact ih.shift
   | hCut s hs p d₁ d₂ hd₁ hd₂ ih₁ ih₂ =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    obtain ⟨t₁, ht₁, h₁⟩ := ih₁
-    obtain ⟨t₂, ht₂, h₂⟩ := ih₂
-    rw [hd₁.1] at ht₁
-    rw [hd₂.1] at ht₂
-    obtain rfl := ht₁.eq (ht.insert _)
-    obtain rfl := ht₂.eq (ht.insert _)
-    rw [restrict_neg c (hd₁.isFormulaSet p (by simp))] at h₂
-    exact ⟨t, by simpa using ht, .cut _ h₁ h₂⟩
+    rw [hd₁.left, mem_hfsImage_insert] at ih₁
+    rw [hd₂.left, mem_hfsImage_insert, restrict_neg c (hd₁.isFormulaSet p (by simp))] at ih₂
+    simpa using cut _ ih₁ ih₂
   | hRoot s hs p w hps hσ hw =>
-    obtain ⟨t, ht⟩ := Bootstrapping.exists_isRestrictImage (L₁ := L₁) (c := c) s
-    refine ⟨t, by simpa using ht, ?_⟩
-    apply (h p (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ).toDerivable.wk (ht.isFormulaSet hs)
-    intro y hy
-    obtain rfl : y = restrict L₁ c p := by simpa using hy
-    exact ht.2 p hps
+    rw [fstIdx_axm]
+    apply (h p (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ).toDerivable.wk hs.restrictImage
+    simpa [subset_iff] using app_mem_hfsImage (f := restrict L₁ c) hps
 
 /-- If `T₂` proves the restrictions of the axioms of `T₁`, then it proves the restrictions of the
 theorems of `T₁`. -/
 theorem Provable.restrict
-    (h : ∀ p ∈ T₁.axiomClass (V := V), L₁.IsSentence p → Provable T₂ (Bootstrapping.restrict L₁ c p))
-    (hp : Provable T₁ p) : Provable T₂ (Bootstrapping.restrict L₁ c p) := by
-  obtain ⟨t, ht, hd⟩ := hp.toDerivable.exists_isRestrictImage h
+    (h : ∀ p ∈ T₁.axiomClass (V := V), L₁.IsSentence p →
+      Provable T₂ (Bootstrapping.restrict L₁ c p)) (hp : Provable T₁ p) :
+    Provable T₂ (Bootstrapping.restrict L₁ c p) := by
   apply Derivable.toProvable
-  apply hd.ofSetEq
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := ht.1 x hx
-    obtain rfl : y = p := by simpa using hy
-    simp
-  · intro hx
-    obtain rfl : x = Bootstrapping.restrict L₁ c p := by simpa using hx
-    exact ht.2 p (by simp)
+  apply (hp.toDerivable.restrictImage h).ofSetEq
+  simp [mem_hfsImage_iff]
 
 end derivation
 

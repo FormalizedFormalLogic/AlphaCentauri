@@ -88,6 +88,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.CodedTheory
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Cofinal
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.ConservativeExtension
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.CutCardinality
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding

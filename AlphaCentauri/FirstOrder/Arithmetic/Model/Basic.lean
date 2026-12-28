@@ -234,6 +234,7 @@ variable {M : Type u} [ORingStructure M]
 
 /-- A cut of `M`: a subset closed under successor and downward closed under `<`.
 - [HP98, Definition IV.1.14] -/
+@[ext]
 structure Cut (M : Type u) [ORingStructure M] where
   carrier : Set M
   succ_mem {a : M} : a ∈ carrier → a + 1 ∈ carrier
@@ -256,6 +257,7 @@ end Cut
 
 /-- A cut closed under the operations of `ℒₒᵣ`, hence a substructure of `M`.
 - [HP98, Definition IV.2.8(2)] -/
+@[ext]
 structure ClosedCut (M : Type u) [ORingStructure M] extends Cut M where
   zero_mem : (0 : M) ∈ carrier
   one_mem : (1 : M) ∈ carrier

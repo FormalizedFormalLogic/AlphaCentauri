@@ -19,9 +19,9 @@ open FFL.Entailment
 
 namespace FFL.FirstOrder.Arithmetic
 
-private lemma exists_liar (τ : ArithmeticSemisentence 1) :
-    ∃ σ : ArithmeticSentence, 𝗥₀ ⊢ σ 🡘 ∼τ/[⌜σ⌝] :=
-  ⟨_, by simpa using R0.diagonal (∼τ) 𝚺⟩
+private lemma exists_liar (𝕋 : ArithmeticSemisentence 1) :
+    ∃ σ : ArithmeticSentence, 𝗥₀ ⊢ σ 🡘 ∼𝕋/[⌜σ⌝] :=
+  ⟨_, by simpa using R0.diagonal (∼𝕋) 𝚺⟩
 
 section theory
 
@@ -31,12 +31,12 @@ variable (T : ArithmeticTheory) [𝗥₀ ⪯ T] [Consistent T]
 - [Lin97]
 - [HP98]
 -/
-theorem exists_unprovable_tSchema (τ : ArithmeticSemisentence 1) :
-    ∃ σ : ArithmeticSentence, T ⊬ σ 🡘 τ/[⌜σ⌝] := by
-  obtain ⟨σ, hσ⟩ := exists_liar τ
+theorem exists_unprovable_tSchema (𝕋 : ArithmeticSemisentence 1) :
+    ∃ σ : ArithmeticSentence, T ⊬ σ 🡘 𝕋/[⌜σ⌝] := by
+  obtain ⟨σ, hσ⟩ := exists_liar 𝕋
   use σ
   intro h
-  replace hσ : T ⊢ σ 🡘 ∼τ/[⌜σ⌝] := WeakerThan.pbl hσ
+  replace hσ : T ⊢ σ 🡘 ∼𝕋/[⌜σ⌝] := WeakerThan.pbl hσ
   exact Consistent.not_bot (𝓢 := T) <| by cl_prover [h, hσ]
 
 /-- Tarski's theorem on the undefinability of truth. -/
@@ -63,10 +63,10 @@ end theory
 - [Lin97]
 -/
 theorem exists_not_models_tSchema (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗥₀]
-    (τ : ArithmeticSemisentence 1) :
-    ∃ σ : ArithmeticSentence, ¬(M↓[ℒₒᵣ] ⊧ σ ↔ M↓[ℒₒᵣ] ⊧ (τ/[⌜σ⌝] : ArithmeticSentence)) := by
-  obtain ⟨σ, hσ⟩ := exists_liar τ
-  have h : M↓[ℒₒᵣ] ⊧ σ ↔ ¬M↓[ℒₒᵣ] ⊧ (τ/[⌜σ⌝] : ArithmeticSentence) := by
+    (𝕋 : ArithmeticSemisentence 1) :
+    ∃ σ : ArithmeticSentence, ¬(M↓[ℒₒᵣ] ⊧ σ ↔ M↓[ℒₒᵣ] ⊧ (𝕋/[⌜σ⌝] : ArithmeticSentence)) := by
+  obtain ⟨σ, hσ⟩ := exists_liar 𝕋
+  have h : M↓[ℒₒᵣ] ⊧ σ ↔ ¬M↓[ℒₒᵣ] ⊧ (𝕋/[⌜σ⌝] : ArithmeticSentence) := by
     simpa using models_of_provable (M := M) inferInstance hσ
   exact ⟨σ, by tauto⟩
 

@@ -119,6 +119,23 @@ lemma IsElementary.of_rew {Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop} {ι
       h hφ ω (Fin.append e fun x ↦ f x)
   rwa [eval_iff_of_funEqOn φ h₁, eval_iff_of_funEqOn φ fun x hx ↦ congrArg ι (h₁ x hx)] at h₂
 
+/-- A `Γ`-elementary embedding preserves the truth of the formulas whose free variables come from an
+arbitrary type, as soon as renaming these to numbers gives a formula of `Γ`. -/
+lemma IsElementary.eval_iff_of_rewriteMap [Nonempty M] {Γ : ∀ {n : ℕ}, Semiformula L ℕ n → Prop}
+    {ι : M ↪ₛ[L] N} (h : IsElementary Γ ι) {ξ : Type*} {n : ℕ} {φ : Semiformula L ξ n}
+    (hφ : ∀ g : ξ → ℕ, Γ (Rew.rewriteMap g ▹ φ)) (e : Fin n → M) (f : ξ → M) :
+    φ.Eval (ι ∘ e) (ι ∘ f) ↔ φ.Eval e f := by
+  classical
+  let g : ℕ → M := fun k ↦ (φ.fvarList.map f).getD k Classical.ofNonempty
+  have h₁ : Function.funEqOn φ.FVar? (fun x ↦ g (φ.idxOfFVar x)) f := by
+    intro x hx
+    have := List.idxOf_lt_length_iff.mpr <| mem_fvarList_iff_fvar?.mpr hx
+    simp [g, idxOfFVar, this]
+  have h₂ := h (hφ φ.idxOfFVar) e g
+  rw [eval_rewriteMap, eval_rewriteMap] at h₂
+  exact (eval_iff_of_funEqOn φ fun x hx ↦ congrArg ι (h₁ x hx)).symm.trans <|
+    h₂.trans <| eval_iff_of_funEqOn φ h₁
+
 lemma IsElementary.models_iff [Nonempty M] [Nonempty N] {ι : M ↪ₛ[L] N}
     (h : IsElementary (fun _ ↦ True) ι) (σ : Sentence L) : N↓[L] ⊧ σ ↔ M↓[L] ⊧ σ := by
   rw [FFL.FirstOrder.models_iff, FFL.FirstOrder.models_iff]

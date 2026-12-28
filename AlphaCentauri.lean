@@ -86,6 +86,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.AgreeUpTo
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.CodedTheory
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.Cofinal
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.ConservativeExtension
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut

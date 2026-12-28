@@ -187,11 +187,9 @@ consistency statements of `T`.
 theorem union_localReflection_conservative_Peano_union_Conω :
     T ∪ 𝗥𝗳𝗻 T ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗣𝗔 ∪ T.Conω := by
   have : 𝗜𝚺₁ ⪯ T := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
-  have : 𝗜𝚺₁ ∪ T.Conω ⪯ 𝗣𝗔 ∪ T.Conω := WeakerThan.ofAxm! <| by
-    rintro σ (hσ | hσ)
-    · exact ((inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans (WeakerThan.ofSubset Set.subset_union_left)).pbl
-        (by_axm hσ)
-    · exact by_axm (Set.mem_union_right _ hσ)
+  have : 𝗜𝚺₁ ∪ T.Conω ⪯ 𝗣𝗔 ∪ T.Conω := by
+    simpa only [Set.union_comm] using
+      Theory.weakerThan_union_right (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) T.Conω
   intro π hπ h
   exact WeakerThan.pbl <| union_localReflection_conservative_ISigma1_union_Conω π hπ h
 

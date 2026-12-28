@@ -36,6 +36,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability.Parameter
+public import AlphaCentauri.FirstOrder.Arithmetic.Definability.RecursiveIn
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.D3
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.ElementaryProvable
@@ -98,6 +99,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.OrderType
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Saturation
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.ScottSet
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Tennenbaum
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Embedding
@@ -281,6 +283,7 @@ public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
 public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
+public import AlphaCentauri.ToMathlib.Computability.ScottSet
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

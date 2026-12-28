@@ -331,6 +331,26 @@ lemma IsElementary.prenexHierarchyLE_of_tarskiVaught (s : ℕ)
       simpa [h] using (eval_ex_iff_of_witness ι (witness m (by omega) ψ e f)
         fun x ↦ ih ψ (by omega) (x :> e) f).not
 
+/-- An embedding which is elementary for the prenex formulas of level at most `s` reflects the truth
+of the prenex `𝚷 (s + 1)` formulas. -/
+lemma IsElementary.eval_of_prenexHierarchy_pi_succ {ι : S ↪ₛ[L] M} {s : ℕ}
+    (h : IsElementary (ℬ.PrenexHierarchyLE s) ι) {n : ℕ} {φ : Semiformula L ℕ n}
+    (hφ : ℬ.PrenexHierarchy 𝚷 (s + 1) φ) {e : Fin n → S} {f : ℕ → S}
+    (hM : φ.Eval (ι ∘ e) (ι ∘ f)) : φ.Eval e f := by
+  obtain ⟨ψ, hψ, rfl⟩ := Bounding.PrenexHierarchy.pi_succ_iff.mp hφ
+  apply eval_all.mpr
+  intro x
+  apply (h ⟨s, le_rfl, 𝚺, hψ⟩ (x :> e) f).mp
+  simpa [Matrix.comp_vecCons''] using eval_all.mp hM (ι x)
+
+/-- An embedding which is elementary for the prenex formulas of level at most `s` reflects the truth
+of the prenex `𝚷 (s + 1)` sentences. -/
+lemma IsElementary.models_of_prenexHierarchy_pi_succ [Nonempty S] [Nonempty M] {ι : S ↪ₛ[L] M}
+    {s : ℕ} (h : IsElementary (ℬ.PrenexHierarchyLE s) ι) {σ : Sentence L}
+    (hσ : ℬ.PrenexHierarchy 𝚷 (s + 1) σ) (hM : M↓[L] ⊧ σ) : S↓[L] ⊧ σ := by
+  simpa [models_iff] using h.eval_of_prenexHierarchy_pi_succ (hσ.rew Rew.emb) (e := ![])
+    (f := fun _ ↦ Classical.ofNonempty) (by simpa [models_iff, Matrix.empty_eq] using hM)
+
 /-- If `κ` is elementary for the prenex formulas of level at most `s` and `ι.trans κ` for those of
 level at most `s + 1`, then so is `ι` for those of level at most `s + 1`. -/
 lemma IsElementary.prenexHierarchyLE_succ_of_trans {K : Type w} [Tarski.Structure L K]

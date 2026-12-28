@@ -702,6 +702,14 @@ lemma _root_.FFL.FirstOrder.IsElementary.models_iff_of_hierarchy {ι : S ↪ₛ[
   have := hι ⟨s, le_rfl, Γ, (φ'.rew Rew.emb).val_prenexHierarchy⟩ v (fun _ ↦ 0)
   rwa [Bounding.Prenex.val_rew, eval_emb, eval_emb] at this
 
+/-- Between models of `𝗕𝚺 s`, elementarity for the prenex formulas of level at most `s` extends to
+the formulas of level `s` which are not prenex. -/
+lemma _root_.FFL.FirstOrder.IsElementary.hierarchy_of_prenexHierarchyLE {ι : S ↪ₛ[ℒₒᵣ] M} {s : ℕ}
+    (hι : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE s) ι) [S↓[ℒₒᵣ] ⊧* 𝗕𝚺s] [M↓[ℒₒᵣ] ⊧* 𝗕𝚺s]
+    (Γ : Polarity) : IsElementary (ℬ[<, ℒₒᵣ].Hierarchy Γ s) ι :=
+  IsElementary.of_rew fun hφ ω u ↦ by
+    simpa using hι.models_iff_of_hierarchy (.mkPolarity (ω ▹ _) Γ (hφ.rew ω)) u
+
 /-- A `𝚫ᴬ₀`-elementary embedding between models of `𝗜𝚺₀` preserves and reflects
 `Exponential`. -/
 lemma _root_.FFL.FirstOrder.IsElementary.exponential_iff {ι : S ↪ₛ[ℒₒᵣ] M}
@@ -768,14 +776,15 @@ end Arithmetic
 
 namespace EndExtension
 
-variable {M N : Type*} [ORingStructure M] [ORingStructure N] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-  (e : M ⊆ₑ N)
+variable {M N : Type*} [ORingStructure M] [ORingStructure N] (e : M ⊆ₑ N)
 
 @[simp]
-lemma emb_natCast (n : ℕ) : e n = n := by
+lemma emb_natCast [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (n : ℕ) : e n = n := by
   induction n with
   | zero => simp
   | succ n ih => simp [Nat.cast_succ, ih]
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 @[simp]
 lemma emb_mem_emb_iff {i a : M} : e i ∈ e a ↔ i ∈ a := by

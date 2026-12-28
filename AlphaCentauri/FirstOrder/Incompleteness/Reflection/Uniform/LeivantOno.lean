@@ -137,11 +137,11 @@ theorem Peano_equiv_uniformReflection_ElementaryArithmetic : 𝗣𝗔 ≊ 𝗘�
     · exact WeakerThan.pbl (𝓢 := 𝗜𝚺₁) (WeakerThan.pbl (𝓢 := 𝗘𝗔) (by_axm hσ))
     · exact Peano.provable_uniformReflection_ElementaryArithmetic hσ
 
-/-- The cut below the `𝚺ᴬ_[j + 1]`-definable elements of a nonstandard model of `𝗣𝗔` satisfies the
+/-- The cut below the elements `𝚺ᴬ_[j + 1]`-definable over `A` in a model of `𝗣𝗔` satisfies the
 uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas. -/
-lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStructure M]
-    [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (a : NonstandardElement M) :
-    (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 := by
+lemma definableCut.models_uniformReflectionOn_Pi2 (j : ℕ) {M : Type*} [ORingStructure M]
+    [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (A : Set M) :
+    (definableCut j A).carrier↓[ℒₒᵣ] ⊧* 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 := by
   have : M↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
     haveI : 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 ⪯ 𝗣𝗔 :=
       WeakerThan.trans (ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma le_rfl)
@@ -157,7 +157,7 @@ lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStr
     ((Rew.subst (#0 :> (↑(Encodable.encode π.val) : Semiterm ℒₒᵣ Empty (k + 1)) :>
       fun i : Fin k ↦ #i.succ) ▹ (Bootstrapping.Arithmetic.ssnums (k := k)).val) ⋏
     (Rew.subst ![#0] ▹ 𝗘𝗔.standardProvability.prov)) (by simp)
-  have hschema (V : Type) [ORingStructure V] :
+  have hschema (V : Type _) [ORingStructure V] :
       V ⊧/![] (𝗘𝗔.uniformReflectionSchema π.val) ↔
         ∀ v : Fin (k + 1) → V, V ⊧/v σ.val → V ⊧/v (π.rew Rew.bShift).val := by
     simp only [Theory.uniformReflectionSchema, Semiformula.eval_allClosure, Semiformula.eval_all,
@@ -168,7 +168,8 @@ lemma definableCut.models_uniformReflectionOn_Pi2 {j : ℕ} {M : Type} [ORingStr
   apply models_iff.mpr
   apply (hschema _).mpr
   intro v hv
-  apply definableCut.models_imply_of_models a σ (π.rew Rew.bShift) _ v hv
+  have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1) := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1))
+  apply definableCut.models_imply_of_models σ (π.rew Rew.bShift) _ v hv
   exact (hschema M).mp hM
 
 /-- `𝗘𝗔` together with the uniform reflection principle of `𝗘𝗔` for prenex `𝚷ᴬ₂` formulas is
@@ -181,9 +182,12 @@ theorem ElementaryArithmetic_union_uniformReflectionOn_Pi2_strictlyWeakerThan_IS
   constructor
   · exact ElementaryArithmetic_union_uniformReflectionOn_Pi_weakerThan_ISigma le_rfl
   · intro h
-    have : (definableCut 0 M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
+    have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁)
+    have : (definableCut 0 (∅ : Set M)).carrier↓[ℒₒᵣ] ⊧*
+        𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔 :=
       Semantics.ModelsSet.union_iff.mpr
-        ⟨definableCut.models_ElementaryArithmetic, definableCut.models_uniformReflectionOn_Pi2 a⟩
+        ⟨definableCut.models_ElementaryArithmetic 0 ∅,
+          definableCut.models_uniformReflectionOn_Pi2 0 ∅⟩
     exact definableCut.not_models_ISigma a ha <|
       models_of_subtheory (T := 𝗜𝚺₁) (U := 𝗘𝗔 ∪ 𝗥𝗙𝗡[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 2] 𝗘𝗔) this
 

@@ -42,6 +42,13 @@ instance shiftRule.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) 
 
 /-! ## Equality in the internal calculus -/
 
+lemma TProof.all_imp_subst (φ : Semiformula V L 1) (t : Term V L) :
+    T.internalize V ⊢ ∀¹ φ 🡒 φ.subst ![t] := ⟨by
+  rw [Semiformula.imp_def, Semiformula.neg_all]
+  apply TDerivation.or
+  apply TDerivation.exs t
+  simpa using TDerivation.em (φ.subst ![t])⟩
+
 section Equality
 
 variable [L.Eq]
@@ -163,17 +170,24 @@ lemma tprovable_conj {v : Fin k → Formula V L}
   | succ k ih => exact _root_.FFL.Entailment.K_intro (h 0) (ih fun i ↦ h i.succ)
 
 omit [L.Eq] in
-lemma tprovable_subst_of_allClosure :
+lemma tprovable_allClosure_imp_subst :
     ∀ {n : ℕ} {σ : Semisentence L n} (w : SemitermVec V L n 0),
-      S.internalize V ⊢ (⌜∀¹* σ⌝ : Formula V L) →
-        S.internalize V ⊢ (⌜σ⌝ : Semiformula V L n).subst w
-  | 0, σ, w, h => by simpa using h
-  | n + 1, σ, w, h => by
-    have h₁ := tprovable_subst_of_allClosure (σ := ∀¹ σ) (Matrix.vecTail w) h
+      S.internalize V ⊢ (⌜∀¹* σ⌝ : Formula V L) 🡒 (⌜σ⌝ : Semiformula V L n).subst w
+  | 0, σ, w => by simp
+  | n + 1, σ, w => by
+    have h₁ := tprovable_allClosure_imp_subst (σ := ∀¹ σ) (Matrix.vecTail w)
     simp only [LCWQIsoGödelQuote.all, Semiformula.substs_all] at h₁
-    have h₂ := TProof.specialize! h₁ (w 0)
-    rwa [Semiformula.substs_q_substs_single,
+    have h₂ := TProof.all_imp_subst (T := S)
+      ((⌜σ⌝ : Semiformula V L (n + 1)).subst (SemitermVec.q (Matrix.vecTail w))) (w 0)
+    rw [Semiformula.substs_q_substs_single,
       show (w 0 :> Matrix.vecTail w) = w from Matrix.cons_head_tail w] at h₂
+    exact _root_.FFL.Entailment.C_trans h₁ h₂
+
+omit [L.Eq] in
+lemma tprovable_subst_of_allClosure {n : ℕ} {σ : Semisentence L n} (w : SemitermVec V L n 0)
+    (h : S.internalize V ⊢ (⌜∀¹* σ⌝ : Formula V L)) :
+    S.internalize V ⊢ (⌜σ⌝ : Semiformula V L n).subst w :=
+  tprovable_allClosure_imp_subst S w ⨀ h
 
 lemma tprovable_quote_eqAxiom [𝗘𝗤 L ⪯ S] {σ : Sentence L} (h : σ ∈ 𝗘𝗤 L) :
     S.internalize V ⊢ (⌜σ⌝ : Formula V L) := by
@@ -181,34 +195,55 @@ lemma tprovable_quote_eqAxiom [𝗘𝗤 L ⪯ S] {σ : Sentence L} (h : σ ∈ �
     _root_.FFL.Entailment.WeakerThan.pbl (𝓢 := 𝗘𝗤 L) (_root_.FFL.Entailment.by_axm h)
   exact tprovable_tquote_iff_provable_quote_sentence.mpr (internalize_provability h₁)
 
-lemma tprovable_equal_refl [𝗘𝗤 L ⪯ S] (t : Semiterm V L 0) :
-    S.internalize V ⊢ Semiformula.equal t t := by
-  have h₁ := tprovable_subst_of_allClosure S (σ := (op(=).operator ![#0, #0] : Semisentence L 1))
-    ![t] (tprovable_quote_eqAxiom S Theory.IsEqAxiom.refl)
+section eqAxiom
+
+variable (s t u : Semiterm V L 0)
+
+lemma tprovable_eqRefl_imp :
+    S.internalize V ⊢ (⌜Theory.Eq.refl L⌝ : Formula V L) 🡒 Semiformula.equal t t := by
+  have h₁ : S.internalize V ⊢ (⌜Theory.Eq.refl L⌝ : Formula V L) 🡒 _ :=
+    tprovable_allClosure_imp_subst S
+      (σ := (op(=).operator ![#0, #0] : Semisentence L 1)) ![t]
   simpa using h₁
 
-lemma tprovable_equal_symm_imp [𝗘𝗤 L ⪯ S] (s t : Semiterm V L 0) :
-    S.internalize V ⊢ Semiformula.equal s t 🡒 Semiformula.equal t s := by
-  have h₁ := tprovable_subst_of_allClosure S
-    (σ := (op(=).operator ![#1, #0] 🡒 op(=).operator ![#0, #1] : Semisentence L 2))
-    ![t, s] (tprovable_quote_eqAxiom S Theory.IsEqAxiom.symm)
+lemma tprovable_equal_refl [𝗘𝗤 L ⪯ S] : S.internalize V ⊢ Semiformula.equal t t :=
+  tprovable_eqRefl_imp S t ⨀ tprovable_quote_eqAxiom S Theory.IsEqAxiom.refl
+
+lemma tprovable_eqSymm_imp : S.internalize V ⊢ (⌜Theory.Eq.symm L⌝ : Formula V L) 🡒
+    Semiformula.equal s t 🡒 Semiformula.equal t s := by
+  have h₁ : S.internalize V ⊢ (⌜Theory.Eq.symm L⌝ : Formula V L) 🡒 _ :=
+    tprovable_allClosure_imp_subst S
+      (σ := (op(=).operator ![#1, #0] 🡒 op(=).operator ![#0, #1] : Semisentence L 2)) ![t, s]
   simpa using h₁
 
-lemma tprovable_equal_trans_imp [𝗘𝗤 L ⪯ S] (s t u : Semiterm V L 0) :
-    S.internalize V ⊢ Semiformula.equal s t ⋏ Semiformula.equal t u 🡒 Semiformula.equal s u := by
-  have h₁ := tprovable_subst_of_allClosure S
-    (σ := (op(=).operator ![#2, #1] 🡒 op(=).operator ![#1, #0] 🡒 op(=).operator ![#2, #0] :
-      Semisentence L 3))
-    ![u, t, s] (tprovable_quote_eqAxiom S Theory.IsEqAxiom.trans)
-  simp only [LCWQIsoGödelQuote.imply, quote_eqop, Semiformula.substs_imp,
-    Semiformula.substs_equal] at h₁
-  simpa using _root_.FFL.Entailment.CK_of_CC h₁
+lemma tprovable_equal_symm_imp [𝗘𝗤 L ⪯ S] :
+    S.internalize V ⊢ Semiformula.equal s t 🡒 Semiformula.equal t s :=
+  tprovable_eqSymm_imp S s t ⨀ tprovable_quote_eqAxiom S Theory.IsEqAxiom.symm
 
-lemma tprovable_equal_func_imp [𝗘𝗤 L ⪯ S] (f : L.Func k) (s u : SemitermVec V L k 0) :
-    S.internalize V ⊢ Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
-      Semiformula.equal (Semiterm.func f s) (Semiterm.func f u) := by
-  have h₁ := tprovable_subst_of_allClosure S (n := k + k) (w := Fin.append s u)
-    (tprovable_quote_eqAxiom S (Theory.IsEqAxiom.funcExt f))
+lemma tprovable_eqTrans_imp : S.internalize V ⊢ (⌜Theory.Eq.trans L⌝ : Formula V L) 🡒
+    Semiformula.equal s t ⋏ Semiformula.equal t u 🡒 Semiformula.equal s u := by
+  have h₁ : S.internalize V ⊢ (⌜Theory.Eq.trans L⌝ : Formula V L) 🡒 _ :=
+    tprovable_allClosure_imp_subst S
+      (σ := (op(=).operator ![#2, #1] 🡒 op(=).operator ![#1, #0] 🡒 op(=).operator ![#2, #0] :
+        Semisentence L 3)) ![u, t, s]
+  have h₂ : S.internalize V ⊢ (⌜Theory.Eq.trans L⌝ : Formula V L) 🡒
+      Semiformula.equal s t 🡒 Semiformula.equal t u 🡒 Semiformula.equal s u := by
+    simpa using h₁
+  cl_prover [h₂]
+
+lemma tprovable_equal_trans_imp [𝗘𝗤 L ⪯ S] :
+    S.internalize V ⊢ Semiformula.equal s t ⋏ Semiformula.equal t u 🡒 Semiformula.equal s u :=
+  tprovable_eqTrans_imp S s t u ⨀ tprovable_quote_eqAxiom S Theory.IsEqAxiom.trans
+
+variable (s u : SemitermVec V L k 0)
+
+lemma tprovable_eqFuncExt_imp (f : L.Func k) :
+    S.internalize V ⊢ (⌜Theory.Eq.funcExt f⌝ : Formula V L) 🡒
+      Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
+        Semiformula.equal (Semiterm.func f s) (Semiterm.func f u) := by
+  have h₁ := tprovable_allClosure_imp_subst S (n := k + k) (w := Fin.append s u)
+    (σ := (Matrix.conj fun i : Fin k ↦ op(=).operator ![#(i.addCast k), #(i.addNat k)]) 🡒
+      op(=).operator ![.func f fun i ↦ #(i.addCast k), .func f fun i ↦ #(i.addNat k)])
   simp only [LCWQIsoGödelQuote.imply, quote_conj, quote_eqop, Semiformula.substs_imp,
     Semiformula.substs_equal, Semiformula.substs_conj] at h₁
   simp only [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Fin.append_addCast,
@@ -216,11 +251,18 @@ lemma tprovable_equal_func_imp [𝗘𝗤 L ⪯ S] (f : L.Func k) (s u : Semiterm
   rw [subst_append_addCast, subst_append_addNat] at h₁
   exact h₁
 
-lemma tprovable_rel_congr_imp [𝗘𝗤 L ⪯ S] (R : L.Rel k) (s u : SemitermVec V L k 0) :
+lemma tprovable_equal_func_imp [𝗘𝗤 L ⪯ S] (f : L.Func k) (s u : SemitermVec V L k 0) :
     S.internalize V ⊢ Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
-      (Semiformula.rel R s 🡒 Semiformula.rel R u) := by
-  have h₁ := tprovable_subst_of_allClosure S (n := k + k) (w := Fin.append s u)
-    (tprovable_quote_eqAxiom S (Theory.IsEqAxiom.relExt R))
+      Semiformula.equal (Semiterm.func f s) (Semiterm.func f u) :=
+  tprovable_eqFuncExt_imp S s u f ⨀ tprovable_quote_eqAxiom S (Theory.IsEqAxiom.funcExt f)
+
+lemma tprovable_eqRelExt_imp (R : L.Rel k) :
+    S.internalize V ⊢ (⌜Theory.Eq.relExt R⌝ : Formula V L) 🡒
+      Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
+        Semiformula.rel R s 🡒 Semiformula.rel R u := by
+  have h₁ := tprovable_allClosure_imp_subst S (n := k + k) (w := Fin.append s u)
+    (σ := (Matrix.conj fun i : Fin k ↦ op(=).operator ![#(i.addCast k), #(i.addNat k)]) 🡒
+      .rel R (fun i ↦ #(i.addCast k)) 🡒 .rel R fun i ↦ #(i.addNat k))
   simp only [LCWQIsoGödelQuote.imply, quote_conj, quote_eqop, quote_rel_sentence,
     Semiformula.substs_imp, Semiformula.substs_equal, Semiformula.substs_conj,
     Semiformula.substs_rel] at h₁
@@ -228,6 +270,13 @@ lemma tprovable_rel_congr_imp [𝗘𝗤 L ⪯ S] (R : L.Rel k) (s u : SemitermVe
     Fin.append_addNat] at h₁
   rw [subst_append_addCast, subst_append_addNat] at h₁
   exact h₁
+
+lemma tprovable_rel_congr_imp [𝗘𝗤 L ⪯ S] (R : L.Rel k) (s u : SemitermVec V L k 0) :
+    S.internalize V ⊢ Matrix.conj (fun i ↦ Semiformula.equal (s i) (u i)) 🡒
+      (Semiformula.rel R s 🡒 Semiformula.rel R u) :=
+  tprovable_eqRelExt_imp S s u R ⨀ tprovable_quote_eqAxiom S (Theory.IsEqAxiom.relExt R)
+
+end eqAxiom
 
 end Equality
 
@@ -504,13 +553,6 @@ lemma free_iff (φ ψ : Semiformula V L 1) : (φ 🡘 ψ).free = φ.free 🡘 ψ
 end Semiformula
 
 open _root_.FFL.Entailment
-
-lemma TProof.all_imp_subst (φ : Semiformula V L 1) (t : Term V L) :
-    T.internalize V ⊢ ∀¹ φ 🡒 φ.subst ![t] := ⟨by
-  rw [Semiformula.imp_def, Semiformula.neg_all]
-  apply TDerivation.or
-  apply TDerivation.exs t
-  simpa using TDerivation.em (φ.subst ![t])⟩
 
 lemma TProof.subst_imp_exs (φ : Semiformula V L 1) (t : Term V L) :
     T.internalize V ⊢ φ.subst ![t] 🡒 ∃¹ φ := ⟨by

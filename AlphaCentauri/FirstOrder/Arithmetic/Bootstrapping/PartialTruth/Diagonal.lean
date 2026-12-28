@@ -70,26 +70,24 @@ lemma not_pi_definable_diagonalSatisfied :
     ¬𝚷ᴬ_[n + 1]-Predicate (DiagonalSatisfied n : M → Prop) := fun h ↦
   not_sigma_definable_not_diagonalSatisfied <| .not h
 
-end
+variable (n)
 
-variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-
-/-- In every model of `𝗣𝗔` some parameter-free `𝚷ᴬ_[n + 1]` formula is not equivalent to any
-`𝚺ᴬ_[n + 1]` formula with parameters.
+/-- In every model of `𝗜𝚺₁` and `𝗕𝚺(n + 1)` some parameter-free `𝚷ᴬ_[n + 1]` formula is not
+equivalent to any `𝚺ᴬ_[n + 1]` formula with parameters.
 - [Kay91, Theorem 9.15, Exercise 9.11] -/
-theorem exists_pi_not_sigma_definable (n : ℕ) :
+theorem exists_pi_not_sigma_definable :
     ∃ φ : 𝚷ᴬ_[n + 1].Semisentence 1, ¬𝚺ᴬ_[n + 1]-Predicate fun x : M ↦ M ⊧/![x] φ.val := by
-  have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗣𝗔)
   use .mkPi (∼(diagonalSatisfied n).val)
   simpa using not_sigma_definable_not_diagonalSatisfied (M := M)
 
-/-- In every model of `𝗣𝗔` some parameter-free `𝚺ᴬ_[n + 1]` formula is not equivalent to any
-`𝚷ᴬ_[n + 1]` formula with parameters.
+/-- In every model of `𝗜𝚺₁` and `𝗕𝚺(n + 1)` some parameter-free `𝚺ᴬ_[n + 1]` formula is not
+equivalent to any `𝚷ᴬ_[n + 1]` formula with parameters.
 - [Kay91, Theorem 9.15, Exercise 9.11] -/
-theorem exists_sigma_not_pi_definable (n : ℕ) :
+theorem exists_sigma_not_pi_definable :
     ∃ φ : 𝚺ᴬ_[n + 1].Semisentence 1, ¬𝚷ᴬ_[n + 1]-Predicate fun x : M ↦ M ⊧/![x] φ.val := by
-  have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗣𝗔)
   use diagonalSatisfied n
   simpa using not_pi_definable_diagonalSatisfied (M := M)
+
+end
 
 end FFL.FirstOrder.Arithmetic

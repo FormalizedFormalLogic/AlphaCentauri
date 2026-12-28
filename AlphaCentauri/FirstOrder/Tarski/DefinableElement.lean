@@ -88,6 +88,30 @@ lemma mem_definableElements_iff {a : M} :
     a ∈ definableElements L M ↔ ∃ φ : Semisentence L 1, ∀ x, M ⊧/![x] φ ↔ x = a :=
   (mem_definableElementsOver_empty_iff (D := fun _ ↦ True) (by simp) (by simp)).trans (by simp)
 
+/-- An elementary embedding maps the elements definable without parameters onto those of the
+extension. -/
+lemma image_definableElements {N : Type*} [Tarski.Structure L N] [Nonempty M] [Nonempty N] [L.Eq]
+    [Tarski.Structure.Eq L M] [Tarski.Structure.Eq L N] (e : M ≼ₑ[L] N) :
+    e '' definableElements L M = definableElements L N := by
+  have : M ≡ₑ[L] N := .of_elementarySubstructure e
+  have he (θ : Semisentence L 1) (a : M) : N ⊧/![e a] θ ↔ M ⊧/![a] θ := by
+    simpa [eval_emb, Matrix.comp_vecCons'', Matrix.empty_eq] using
+      e.isElementary (φ := Rewriting.emb θ) trivial ![a] fun _ ↦ a
+  ext b
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    obtain ⟨θ, hθ⟩ := mem_definableElements_iff.mp ha
+    have h₁ := (ElementaryEquiv.existsUnique_iff (N := N) θ).mp
+      ⟨a, (hθ a).mpr rfl, fun x ↦ (hθ x).mp⟩
+    have h₂ := (he θ a).mpr ((hθ a).mpr rfl)
+    exact mem_definableElements_iff.mpr ⟨θ, fun x ↦ ⟨(h₁.unique · h₂), (· ▸ h₂)⟩⟩
+  · intro hb
+    obtain ⟨θ, hθ⟩ := mem_definableElements_iff.mp hb
+    obtain ⟨a, ha, h₁⟩ := (ElementaryEquiv.existsUnique_iff (M := M) θ).mpr
+      ⟨b, (hθ b).mpr rfl, fun x ↦ (hθ x).mp⟩
+    exact ⟨a, mem_definableElements_iff.mpr ⟨θ, fun x ↦ ⟨h₁ x, (· ▸ ha)⟩⟩,
+      (hθ _).mp ((he θ a).mpr ha)⟩
+
 end
 
 end FFL.FirstOrder

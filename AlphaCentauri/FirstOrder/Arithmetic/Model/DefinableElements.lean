@@ -683,17 +683,6 @@ noncomputable instance : Unique (definableElements ℒₒᵣ M ≼ₑ[ℒₒᵣ]
     exact h₂.mpr (h₁.mp hθ)
 
 omit [M ≡ₑ[ℒₒᵣ] N] in
-/-- An elementary embedding maps the elements definable without parameters onto those of the
-extension. -/
-lemma image_eq (e : M ≼ₑ[ℒₒᵣ] N) :
-    e '' definableElements ℒₒᵣ M = definableElements ℒₒᵣ N := by
-  have : M ≡ₑ[ℒₒᵣ] N := .of_elementarySubstructure e
-  rw [← range_primeModelEmbedding (M := M) (N := N),
-    Subsingleton.elim (primeModelEmbedding M N) ((elementarySubstructure ∅).trans e)]
-  ext
-  simp [elementarySubstructure]
-
-omit [M ≡ₑ[ℒₒᵣ] N] in
 /-- The elements of `M` definable without parameters have no proper elementary substructures.
 - [Kay91, Corollary 8.3] -/
 theorem surjective_of_elementarySubstructure [Nonempty N]

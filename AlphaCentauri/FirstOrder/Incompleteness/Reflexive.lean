@@ -70,6 +70,16 @@ theorem Peano.essentiallyReflexive : 𝗣𝗔.EssentiallyReflexive := by
 - [HP98, Theorem III.2.35] -/
 theorem Peano.reflexive : 𝗣𝗔.Reflexive := Peano.essentiallyReflexive.reflexive
 
+/-- Every extension of `𝗣𝗔` is reflexive. -/
+lemma reflexive_of_Peano_le [𝗣𝗔 ⪯ T] : T.Reflexive := by
+  intro W hW hfin
+  have h : 𝗣𝗔 ∪ T ⪯ T := WeakerThan.ofAxm! <| by
+    rintro σ (hσ | hσ)
+    · exact ‹𝗣𝗔 ⪯ T›.wk <| by_axm hσ
+    · exact by_axm hσ
+  exact h.pbl <| Peano.essentiallyReflexive _ Set.subset_union_left W
+    (hW.trans Set.subset_union_right) hfin
+
 /-- `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1]
 - [HP98, Corollary III.2.24] -/
@@ -79,16 +89,8 @@ theorem Peano.not_finiteAxiomatizable : ¬FiniteAxiomatizable 𝗣𝗔 :=
 /-- Every consistent extension of `𝗣𝗔` is not finitely axiomatizable.
 - [Lin97, Corollary 2.1] -/
 theorem not_finiteAxiomatizable_of_Peano_le [𝗣𝗔 ⪯ T] [Consistent T] : ¬FiniteAxiomatizable T := by
-  have hR : (𝗣𝗔 ∪ T).Reflexive := Peano.essentiallyReflexive _ Set.subset_union_left
-  have hUT : 𝗣𝗔 ∪ T ⪯ T := WeakerThan.ofAxm! <| by
-    intro σ hσ
-    rcases hσ with hσ | hσ
-    · exact ‹𝗣𝗔 ⪯ T›.wk <| Axiomatized.by_axm hσ
-    · exact Axiomatized.by_axm hσ
-  have hequiv : T ≊ 𝗣𝗔 ∪ T := Equiv.antisymm_iff.mpr ⟨inferInstance, hUT⟩
-  have : 𝗜𝚺₁ ⪯ 𝗣𝗔 ∪ T := WeakerThan.trans (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) inferInstance
-  have : Consistent (𝗣𝗔 ∪ T) := Consistent.of_le ‹Consistent T› hUT
-  exact mt (FiniteAxiomatizable.of_equiv hequiv) <| not_finiteAxiomatizable_of_reflexive hR
+  have : 𝗜𝚺₁ ⪯ T := WeakerThan.trans (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔) inferInstance
+  exact not_finiteAxiomatizable_of_reflexive reflexive_of_Peano_le
 
 end Arithmetic
 end FFL.FirstOrder

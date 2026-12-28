@@ -36,6 +36,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability.Parameter
+public import AlphaCentauri.FirstOrder.Arithmetic.Definability.PrenexDefinable
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bit
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.D3
 public import AlphaCentauri.FirstOrder.Arithmetic.EA.Bootstrapping.ElementaryProvable
@@ -80,6 +81,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ISigma.PiAxiomatization
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.InterpretationInQ
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.LogarithmicCut
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma0.Shortening
+public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.Limit
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded

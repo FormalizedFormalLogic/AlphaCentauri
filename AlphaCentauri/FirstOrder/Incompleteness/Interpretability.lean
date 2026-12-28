@@ -5,11 +5,14 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
+public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
 
 /-!
 # Interpretability in extensions of `𝗣𝗔`
 
 An r.e. theory is interpretable in an extension of `𝗣𝗔` if and only if its finite subtheories are.
+For extensions of `𝗣𝗔`, interpretability is `𝚷ᴬ₁`-conservativity.
 
 - [Lin97]
 - [HP98]
@@ -233,5 +236,32 @@ theorem interpretable_tfae :
 
 /-- The Orey–Hájek characterization of interpretability. -/
 alias orey_hajek := interpretable_tfae
+
+/-- An extension `B` of `𝗣𝗔` interprets an r.e. extension `A` of `𝗣𝗔` if and only if every `𝚷ᴬ₁`
+sentence provable in `A` is provable in `B`.
+- [Lin97]
+- [HP98] -/
+theorem interpretable_iff_conservative_pi1 {A B : ArithmeticTheory} [A.Presentation 𝚺 1]
+    [𝗣𝗔 ⪯ A] [𝗣𝗔 ⪯ B] : B ⊳ A ↔ A ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] B := by
+  constructor
+  · rintro ⟨τ⟩ π hπ h
+    have hf : (insert π 𝗣𝗔⁻ : ArithmeticTheory).Finite := PeanoMinus.finite.insert π
+    let _ := Theory.Presentation.ofFinite _ hf
+    have : insert π 𝗣𝗔⁻ ⪯ A := WeakerThan.ofAxm! <| by
+      rintro σ (rfl | hσ)
+      · exact h
+      · exact ((inferInstance : 𝗣𝗔⁻ ⪯ 𝗣𝗔).trans inferInstance : 𝗣𝗔⁻ ⪯ A).pbl (by_axm hσ)
+    have : 𝗣𝗔⁻ ⪯ insert π 𝗣𝗔⁻ := WeakerThan.ofSubset (Set.subset_insert _ _)
+    have : 𝗜𝚺₁ ⪯ B := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
+    have h₁ : 𝗜𝚺₁ ⊢ (insert π 𝗣𝗔⁻ : ArithmeticTheory).consistent.val 🡒 π :=
+      provable_consistent_imp_of_provable hπ.hierarchy <| by_axm <| Set.mem_insert _ _
+    exact WeakerThan.pbl h₁ ⨀ provable_consistent_of_interpretable hf ⟨τ.ofWeakerThanRight⟩
+  · intro h
+    apply interpretable_of_forall_provable_consistent
+    intro W hW hf _
+    obtain ⟨π, hπ, e⟩ := exists_prenexHierarchy_of_hierarchy 𝗣𝗔 W.consistent.pi_prop
+    have hA : A ⊢ W.consistent.val 🡘 π := WeakerThan.pbl (𝓢 := 𝗣𝗔) e
+    have hB : B ⊢ W.consistent.val 🡘 π := WeakerThan.pbl (𝓢 := 𝗣𝗔) e
+    exact C_of_E_mpr hB ⨀ h π hπ (C_of_E_mp hA ⨀ reflexive_of_Peano_le W hW hf)
 
 end FFL.FirstOrder.Arithmetic

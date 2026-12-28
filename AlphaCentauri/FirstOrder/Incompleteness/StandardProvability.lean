@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
+public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Reflection
 
 /-!
 # Standard provability predicates of the fragments of arithmetic
@@ -275,5 +276,17 @@ theorem ISigma.provable_standardProvability_imp_of_le {m n : ℕ} (h : m ≤ n)
   induction h with
   | refl => cl_prover
   | step _ ih => exact C_trans ih (ISigma.provable_standardProvability_imp_succ _ σ)
+
+/-- `𝗜𝚺₁` proves that the consistency of `T` implies each `𝚷ᴬ₁` sentence provable in `T`. The class
+is the broad one, closed under bounded quantifiers and Boolean combinations. -/
+lemma provable_consistent_imp_of_provable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔⁻ ⪯ T]
+    {π : ArithmeticSentence} (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) (h : T ⊢ π) :
+    𝗜𝚺₁ ⊢ T.consistent.val 🡒 π := by
+  have : T.standardProvability.FormalizedCompleteOn (∼π) :=
+    ⟨provable_sigma_one_complete (by simpa using hπ.neg)⟩
+  have h₁ : 𝗜𝚺₁ ⊢ T.consistent.val 🡒 T.standardProvability π 🡒 π :=
+    T.standardProvability.localReflection_of_con
+  have h₂ : 𝗜𝚺₁ ⊢ T.standardProvability π := T.standardProvability.D1 h
+  cl_prover [h₁, h₂]
 
 end FFL.FirstOrder.Arithmetic

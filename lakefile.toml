@@ -36,7 +36,7 @@ rev = "master"
 [[require]]
 name = "Forgive"
 git = "https://github.com/FormalizedFormalLogic/forgive"
-rev = "v4.37.0"
+rev = "v4.37.1"
 
 # The command `open_problem`, and `lake exe open_problems` (`just open-problems`), which writes what
 # it declares to a JSON file. Pinned to the tag naming our toolchain, as Forgive is.

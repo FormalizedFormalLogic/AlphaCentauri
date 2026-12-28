@@ -173,6 +173,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.CompleteExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.First
 public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic

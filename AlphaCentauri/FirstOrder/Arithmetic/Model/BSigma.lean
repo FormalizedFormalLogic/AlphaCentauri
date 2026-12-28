@@ -1,7 +1,7 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
 import OpenProblem
 /-! # Models of `𝗕𝚺 n`
 
@@ -12,7 +12,9 @@ Models of `𝗕𝚺 n` obtained from cuts and end extensions.
 
 namespace FFL.FirstOrder.Arithmetic
 
-open Semiformula
+open Semiformula Tarski.Structure
+
+universe u
 
 /-! ## Elementary cuts -/
 
@@ -95,7 +97,77 @@ theorem models_BSigma_succ (hI : ∃ c, c ∉ I.carrier)
     obtain ⟨φ, rfl⟩ := hφ
     simpa using I.exists_bound_of_isElementary hI hj φ.sigmaInv
 
+omit [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] in
+/-- A cut of a model of `𝗕𝚺 (j + 1)` which is closed under the operations and
+`𝚺ᴬ_[j]`-elementary satisfies `𝗕𝚺 (j + 1)`. -/
+lemma models_BSigma_succ_of_models [M↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1)]
+    (hj : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j) I.endExtension.emb) :
+    I.carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺j := models_IBroadSigma_of_models_BSigma_succ
+  by_cases hI : ∃ c, c ∉ I.carrier
+  · exact I.models_BSigma_succ hI hj
+  · push Not at hI
+    let f : I.carrier ≃ₛ[ℒₒᵣ] M := { I.endExtension.emb with
+      toFun_bij := ⟨Subtype.val_injective, fun x ↦ ⟨⟨x, hI x⟩, rfl⟩⟩ }
+    exact IsElementary.modelsTheory f.toElementarySubstructure.isElementary
+
 end ClosedCut
+
+/-- Finitely many elements of the downward closure have a common strict bound in the image. -/
+lemma ClosedCut.exists_forall_lt_of_downwardClosure {S : Type*} [ORingStructure S]
+    [S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {ι : S ↪ₛ[ℒₒᵣ] M} {k : ℕ}
+    (w : Fin k → (downwardClosure ι).carrier) : ∃ d, ∀ i, (w i).val < ι d := by
+  choose g hg using fun i ↦ (w i).property
+  obtain ⟨d, hd⟩ := (Set.finite_range g).bddAbove
+  use d + 1
+  intro i
+  exact (hg i).trans_lt <| (EmbeddingClass.map_lt_map_iff ι).mpr <|
+    lt_succ_iff_le.mpr <| hd <| Set.mem_range_self i
+
+/-- The downward closure of a `𝚺ᴬ_[n]`-elementary substructure is a `𝚺ᴬ_[n]`-elementary cut if both
+structures are models of `𝗜𝚺 n`. -/
+lemma ClosedCut.isElementary_downwardClosure {n : ℕ} {S : Type*} [ORingStructure S]
+    [S↓[ℒₒᵣ] ⊧* 𝗜𝚺n] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺n] {ι : S ↪ₛ[ℒₒᵣ] M}
+    (h : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE n) ι) :
+    IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE n) (downwardClosure ι).endExtension.emb := by
+  let I := downwardClosure ι
+  apply IsElementary.prenexHierarchyLE_of_tarskiVaught
+  · intro k φ hφ v f
+    exact (Bounding.bounded_absolute I.endExtension.emb hφ v f).symm
+  · rintro m hm k φ v f ⟨x, hx⟩
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_lt hm
+    have : S↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := m + n + 1)
+    have : S↓[ℒₒᵣ] ⊧* 𝗕𝚺(m + n + 1) :=
+      models_of_subtheory (inferInstance : S↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + n + 1))
+    have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺(m + n + 1) :=
+      models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺(m + n + 1))
+    let l := φ.val.fvSup + k
+    let ψ := φ.rew (φ.val.paramSubst fun i ↦ #(Fin.castLE (by omega) i))
+    let w : Fin l → I.carrier := fun i ↦ if h : i < k then v ⟨i, h⟩ else f (i - k)
+    have hψ (x : M) :
+        M ⊧/(x :> Subtype.val ∘ w) ψ.val ↔ φ.val.Eval (x :> Subtype.val ∘ v) (Subtype.val ∘ f) := by
+      rw [Bounding.Prenex.val_rew]
+      apply eval_toSemisentence (φ := φ.val) _ (Fin.cases (by simp) fun i ↦ by simp [w])
+      intro i
+      change (x :> Subtype.val ∘ w) (Fin.succ ⟨i + k, by omega⟩) = (f i).val
+      simp [w]
+    obtain ⟨d, hd⟩ := exists_forall_lt_of_downwardClosure w
+    obtain ⟨b, hb⟩ := strong_collection_tuple (n := m + n) (V := S)
+      (R := fun w y ↦ S ⊧/(y :> w) ψ.val)
+      ((Bounding.definable_of_hierarchy ((ψ.val_hierarchy.accum 𝚺).mono (by omega))
+        Empty.elim).of_iff (by simp)) d
+    let χ : ArithmeticSemiformula ℕ l :=
+      (Matrix.conj fun i ↦ “#i < &0”) 🡒 (∃¹ Rew.emb ▹ ψ.val) 🡒 (Rew.emb ▹ ψ.val).bexsLT &1
+    have hχ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + n + 1) (∀¹* χ) := by
+      apply Bounding.Hierarchy.allClosure_iff.mpr
+      simp [χ, (ψ.val_hierarchy.accum 𝚺).mono (show m + 1 ≤ m + n + 1 by omega),
+        ψ.val_hierarchy.mono (show m ≤ m + n + 1 by omega)]
+    have h₁ : ∀ w : Fin l → M, (∀ i, w i < ι d) → (∃ y, M ⊧/(y :> w) ψ.val) →
+        ∃ y < ι b, M ⊧/(y :> w) ψ.val := by
+      simpa [χ, eval_emb] using (h.hierarchy_of_prenexHierarchyLE 𝚷 hχ ![] (d :>ₙ fun _ ↦ b)).mpr <|
+        by simpa [χ, eval_emb] using hb
+    obtain ⟨y, hy, h₂⟩ := h₁ _ hd ⟨x, (hψ x).mpr hx⟩
+    exact ⟨⟨y, b, hy.le⟩, (hψ y).mp h₂⟩
 
 end
 
@@ -105,184 +177,75 @@ section
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
-variable {j : ℕ} {M : Type} [ORingStructure M]
+variable {j : ℕ} {M : Type u} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {A : Set M}
 
-/-- The elements of `M` below a `𝚺ᴬ_[j + 1]`-definable element.
+/-- The elements of `M` below an element which is `𝚺ᴬ_[j + 1]`-definable over `A`.
 - [HP98, Definition IV.1.32] -/
-def definableCut (j : ℕ) (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : ClosedCut M where
-  carrier := {a | ∃ c ∈ sigmaDefinableElements (j + 1) M, a < c}
-  succ_mem := by
-    rintro a ⟨c, hc, hac⟩
-    use c + 1
-    and_intros
-    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + 1).property
-    · simpa using hac
-  mem_of_lt := by
-    rintro a b hab ⟨c, hc, hbc⟩
-    use c
-    and_intros
-    · exact hc
-    · exact hab.trans hbc
-  zero_mem := ⟨1, (1 : sigmaDefinableElements (j + 1) M).property, zero_lt_one⟩
-  one_mem := ⟨1 + 1, (1 + 1 : sigmaDefinableElements (j + 1) M).property, lt_add_one 1⟩
-  add_mem := by
-    rintro a b ⟨c, hc, hac⟩ ⟨d, hd, hbd⟩
-    use c + d
-    and_intros
-    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).property
-    · exact _root_.add_lt_add hac hbd
-  mul_mem := by
-    rintro a b ⟨c, hc, hac⟩ ⟨d, hd, hbd⟩
-    use c * d
-    and_intros
-    · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) * ⟨d, hd⟩).property
-    · exact mul_lt_mul'' hac hbd _root_.zero_le _root_.zero_le
+def definableCut (j : ℕ) (A : Set M) : ClosedCut M :=
+  .downwardClosure (sigmaDefinableClosure.emb j A)
 
 namespace definableCut
 
-variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-
 @[simp]
 lemma mem_iff {a : M} :
-    a ∈ (definableCut j M).carrier ↔ ∃ c ∈ sigmaDefinableElements (j + 1) M, a < c := Iff.rfl
+    a ∈ (definableCut j A).carrier ↔ ∃ c ∈ sigmaDefinableClosure (j + 1) A, a ≤ c :=
+  ⟨fun ⟨c, h⟩ ↦ ⟨c.val, c.property, h⟩, fun ⟨c, hc, h⟩ ↦ ⟨⟨c, hc⟩, h⟩⟩
 
-open Bootstrapping in
-/-- A prenex `𝚷ᴬ_[m]` formula, `m < j`, with parameters from the cut and a witness in `M` has a
-witness in the cut. -/
-private lemma exists_witness {m : ℕ} (hm : m < j) {n : ℕ}
-    (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 m ℕ (n + 1)) (e : Fin n → (definableCut j M).carrier)
-    (f : ℕ → (definableCut j M).carrier)
-    (h : ∃ x : M, φ.val.Eval (x :> Subtype.val ∘ e) (Subtype.val ∘ f)) :
-    ∃ x ∈ (definableCut j M).carrier, φ.val.Eval (x :> Subtype.val ∘ e) (Subtype.val ∘ f) := by
-  let ψ := φ.rew (φ.val.paramSubst fun i ↦ #(Fin.castLE (by omega) i))
-  let w : Fin (φ.val.fvSup + n) → (definableCut j M).carrier :=
-    fun i ↦ if h : (i : ℕ) < n then e ⟨i, h⟩ else f (i - n)
-  let q : ℕ := ⌜ψ.matrix.val⌝
-  have hP (x : M) : PrenexSatisfied 𝚷 m (x ∷ matrixToVec (Subtype.val ∘ w)) (q : M) ↔
-      φ.val.Eval (x :> Subtype.val ∘ e) (Subtype.val ∘ f) := by
-    rw [Sentence.coe_quote_eq_quote, show x ∷ matrixToVec (Subtype.val ∘ w) =
-      matrixToVec (x :> Subtype.val ∘ w) by simp, prenexSatisfied_quote_iff,
-      Bounding.Prenex.val_rew]
-    apply eval_toSemisentence (φ := φ.val) _
-      (by intro i; cases i using Fin.cases <;> simp [w])
-    intro i
-    change (x :> Subtype.val ∘ w) (Fin.succ ⟨i + n, by omega⟩) = (f i).val
-    simp [w]
-  have hcode {N : ℕ} (v : Fin N → (definableCut j M).carrier) :
-      matrixToVec (Subtype.val ∘ v) ∈ (definableCut j M).carrier := by
-    induction N with
-    | zero => exact (definableCut j M).zero_mem
-    | succ N ih =>
-      rw [matrixToVec_succ, adjoin_def]
-      apply Cut.succ_mem
-      have h₁ := (Matrix.vecHead v).property
-      have h₂ := ih (Matrix.vecTail v)
-      unfold pair
-      split_ifs <;> apply_rules [ClosedCut.add_mem, ClosedCut.mul_mem]
-  obtain ⟨c, hc, hyc⟩ := hcode w
-  obtain ⟨θ, hθP⟩ : ∃ θ : 𝚷ᴬ_[m + 1].Semisentence 2,
-      ∀ e p : M, M ⊧/![e, p] θ.val ↔ PrenexSatisfied 𝚷 m e p := by
-    cases m with
-    | zero =>
-      use boundedSatisfied.pi
-      simp
-    | succ m =>
-      use .mkPi (prenexSatisfied 𝚷 m).val ((prenexSatisfied 𝚷 m).pi_prop.mono (by omega))
-      intro e p
-      simp [(PrenexSatisfied.pi_defined m).df]
-  let σ := (prenexSatisfied 𝚺 m).val
-  let ρ : ArithmeticSemiformula ℕ 2 := “y x. !σ y ↑q → ∀ p, !adjoinDef p x y → !θ.val p ↑q”
-  let C : ArithmeticSemiformula ℕ 2 :=
-    “d c. ∀ y < c, !σ y ↑q → ∃ x < d, ∀ p, !adjoinDef p x y → !θ.val p ↑q”
-  have hρ (y x : M) : ρ.Eval ![y, x] (fun _ ↦ 0) ↔
-      (PrenexSatisfied 𝚺 (m + 1) y q → PrenexSatisfied 𝚷 m (x ∷ y) q) := by
-    simp [ρ, σ, hθP, (PrenexSatisfied.sigma_defined m).df, numeral_eq_natCast]
-  have hC (d : M) : C.Eval ![d, c] (fun _ ↦ 0) ↔
-      ∀ y < c, PrenexSatisfied 𝚺 (m + 1) y q → ∃ x < d, PrenexSatisfied 𝚷 m (x ∷ y) q := by
-    simp [C, σ, hθP, (PrenexSatisfied.sigma_defined m).df, numeral_eq_natCast]
-  have hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) σ := (prenexSatisfied 𝚺 m).sigma_prop
-  have hρ' : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) ρ := by simp [ρ, hσ]
-  obtain ⟨d₀, hd₀⟩ := IBroadSigma.collection (n := m + 1)
-    (Bounding.definableRel_of_hierarchy (hρ'.accum 𝚺) fun _ ↦ 0) c <| by
-      intro y _
-      by_cases hy : PrenexSatisfied 𝚺 (m + 1) y q
-      · obtain ⟨x, hx⟩ := hy
-        use x
-        exact (hρ y x).mpr fun _ ↦ hx
-      · use 0
-        simp [hρ, hy]
-  obtain ⟨d, hd, hCd, -⟩ := exists_least_mem_sigmaDefinableElements
-    (.mkPi C ((by simp [C, hσ] : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (m + 1) C).mono hm)) (e := ![c])
-    (f := fun _ ↦ 0) (Fin.forall_fin_one.mpr hc)
-    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).property) <| by
-      use d₀
-      apply (hC d₀).mpr
-      intro y hy hS
-      obtain ⟨x, hx, hR⟩ := hd₀ y hy
-      use x
-      and_intros
-      · exact hx
-      · exact (hρ y x).mp hR hS
-  obtain ⟨x, hx, hPx⟩ := (hC d).mp hCd _ hyc <| by
-    obtain ⟨x, hx⟩ := h
-    use x
-    exact (hP x).mpr hx
-  use x
-  and_intros
-  · use d
-  · exact (hP x).mp hPx
+variable (j A) in
+lemma sigmaDefinableClosure_subset : sigmaDefinableClosure (j + 1) A ⊆ (definableCut j A).carrier :=
+  fun c hc ↦ mem_iff.mpr ⟨c, hc, le_rfl⟩
 
-/-- [HP98, Lemma IV.1.42] -/
-theorem sigmaElementary : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j)
-    (definableCut j M).endExtension.emb := by
-  apply IsElementary.prenexHierarchyLE_of_tarskiVaught
-  · intro n φ hφ e f
-    exact (Bounding.bounded_absolute (definableCut j M).endExtension.emb hφ e f).symm
-  · intro m hm n φ e f h
-    obtain ⟨x, hx, hφx⟩ := exists_witness hm φ e f h
-    use ⟨x, hx⟩
-    exact hφx
+variable (j A) in
+/-- The cut below the elements `𝚺ᴬ_[j + 1]`-definable over `A` is a `𝚺ᴬ_[j]`-elementary substructure
+of a model of `𝗜𝚺 j`.
+- [HP98, Lemma IV.1.42] -/
+theorem sigmaElementary [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE j)
+    (definableCut j A).endExtension.emb :=
+  have : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := sigmaDefinableClosure.models_ISigma j A
+  ClosedCut.isElementary_downwardClosure fun ⟨m, hm, hφ⟩ ↦
+    sigmaDefinableClosure.sigmaElementary j A ⟨m, hm.trans j.le_succ, hφ⟩
 
+variable (j A) in
 /-- [HP98, Theorem IV.1.33(1)(ii)] -/
-theorem models_ElementaryArithmetic : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
-  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := (definableCut j M).endExtension.models_ISigma0
+theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] :
+    (definableCut j A).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
+  have : (definableCut j A).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := (definableCut j A).endExtension.models_ISigma0
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact this
   · apply Semantics.ModelsSet.singleton_iff.mpr
     apply models_expAxiom_iff.mpr
-    rintro ⟨x, c, hc, hxc⟩
-    use ⟨Exp.exp x, Exp.exp c, sigmaDefinableElements.exp_mem hc,
-      Exponential.monotone (exponential_exp x) (exponential_exp c) hxc⟩
-    apply (IsElementary.exponential_iff (ι := (definableCut j M).endExtension.emb)
-      (fun hφ ↦ sigmaElementary ⟨0, Nat.zero_le _, 𝚷,
-        Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩) _ _).mp
-    exact exponential_exp x
+    rintro ⟨x, hx⟩
+    obtain ⟨c, hc, hxc⟩ := mem_iff.mp hx
+    use ⟨Exp.exp x, mem_iff.mpr ⟨Exp.exp c, sigmaDefinableClosure.exp_mem hc,
+      Exponential.monotone_le (exponential_exp x) (exponential_exp c) hxc⟩⟩
+    exact ((definableCut j A).exponential_val_iff _ _).mp (exponential_exp x)
 
-/-- If a bounded formula has a witness in `M` for every tuple, then the tuples below a
-`𝚺ᴬ_[j + 1]`-definable element have witnesses below a `𝚺ᴬ_[j + 1]`-definable element. -/
-private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : ℬ[<, ℒₒᵣ].Semiformula ℕ (k + 1))
-    {f : ℕ → M} (hf : ∀ i, f i ∈ sigmaDefinableElements (j + 1) M)
+section
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1)]
+
+/-- If a `𝚷ᴬ_[j]` formula has a witness in `M` for every tuple, then the tuples below an element
+which is `𝚺ᴬ_[j + 1]`-definable over `A` have witnesses below such an element. -/
+private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : 𝚷ᴬ_[j].Semiformula ℕ (k + 1))
+    {f : ℕ → M} (hf : ∀ i, f i ∈ sigmaDefinableClosure (j + 1) A)
     (h : ∀ w : Fin k → M, ∃ z, ψ.val.Eval (z :> w) f) {c : M}
-    (hc : c ∈ sigmaDefinableElements (j + 1) M) :
-    ∃ t ∈ sigmaDefinableElements (j + 1) M,
+    (hc : c ∈ sigmaDefinableClosure (j + 1) A) :
+    ∃ t ∈ sigmaDefinableClosure (j + 1) A,
       ∀ w : Fin k → M, (∀ i, w i < c) → ∃ z < t, ψ.val.Eval (z :> w) f := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺j := models_IBroadSigma_of_models_BSigma_succ
   induction k generalizing f with
   | zero =>
-    obtain ⟨z, hz, hψz, -⟩ := exists_least_mem_sigmaDefinableElements
-      (.mkPi ψ.val (.bounded 𝚷 j _ ψ.bounded)) (e := ![]) (fun i ↦ i.elim0) hf (h ![])
-    use z + 1
-    and_intros
-    · exact ((⟨z, hz⟩ : sigmaDefinableElements (j + 1) M) + 1).property
-    · intro w _
-      use z
-      and_intros
-      · exact lt_add_one z
-      · simpa [Matrix.empty_eq] using hψz
+    obtain ⟨z, hz, hψz, -⟩ :=
+      exists_least_mem_sigmaDefinableClosure ψ (e := ![]) (fun i ↦ i.elim0) hf (h ![])
+    use (⟨z, hz⟩ + 1 : sigmaDefinableClosure (j + 1) A).val, Subtype.property _
+    intro w _
+    exact ⟨z, lt_add_one z, by simpa [Matrix.empty_eq] using hψz⟩
   | succ k ih =>
-    let ψ' : ℬ[<, ℒₒᵣ].Semiformula ℕ (k + 1) :=
-      ⟨(((Rew.rewriteMap Nat.succ ▹ ψ.val) ⇜ (#0 :> #1 :> fun i ↦ #i.succ.succ.succ)).bexsLT
-        #1).ballLT &0, by simp [ψ.bounded]⟩
+    let ψ' : 𝚷ᴬ_[j].Semiformula ℕ (k + 1) :=
+      .mkPi ((((Rew.rewriteMap Nat.succ ▹ ψ.val) ⇜
+        (#0 :> #1 :> fun i ↦ #i.succ.succ.succ)).bexsLT #1).ballLT &0) (by simp)
     have hψ' (u : M) (w : Fin k → M) :
         ψ'.val.Eval (u :> w) (c :>ₙ f) ↔ ∀ x < c, ∃ z < u, ψ.val.Eval (z :> x :> w) f := by
       have hv (z x : M) : Semiterm.val (z :> x :> u :> w) (c :>ₙ f) ∘
@@ -296,9 +259,9 @@ private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : ℬ[<, ℒₒᵣ].Se
     obtain ⟨t, ht, htw⟩ := ih ψ' (f := c :>ₙ f)
       (by intro i; cases i <;> simp [hc, hf]) <| by
         intro w
-        obtain ⟨u, hu⟩ := IBroadSigma.collection (n := 0)
-          (R := fun x z ↦ ψ.val.Eval (z :> x :> w) f)
-          (((Bounding.definable_of_hierarchy (.bounded 𝚺 1 _ ψ.bounded) f).retractiont
+        obtain ⟨u, hu⟩ := CollectionOnPrenexHierarchy.collection_of_definable
+          (Γ := 𝚺) (n := j + 1) (R := fun x z ↦ ψ.val.Eval (z :> x :> w) f)
+          (((Bounding.definable_of_hierarchy (ψ.pi_prop.accum 𝚺) f).retractiont
             (#1 :> #0 :> fun i ↦ &(w i))).of_iff fun v ↦ by
               congr! 2
               ext i
@@ -307,167 +270,235 @@ private lemma exists_bound_of_forall_exists {k : ℕ} (ψ : ℬ[<, ℒₒᵣ].Se
               | succ i => cases i using Fin.cases <;> simp) c (fun x _ ↦ h (x :> w))
         use u
         exact (hψ' u w).mpr hu
-    use t
-    and_intros
-    · exact ht
-    · intro w hw
-      obtain ⟨u, hut, hu⟩ := htw (Matrix.vecTail w) (fun i ↦ hw i.succ)
-      obtain ⟨z, hzu, hz⟩ := (hψ' u _).mp hu (w 0) (hw 0)
-      use z
-      and_intros
-      · exact hzu.trans hut
-      · rw [← Matrix.cons_head_tail w]
-        exact hz
+    use t, ht
+    intro w hw
+    obtain ⟨u, hut, hu⟩ := htw (Matrix.vecTail w) (fun i ↦ hw i.succ)
+    obtain ⟨z, hzu, hz⟩ := (hψ' u _).mp hu (w 0) (hw 0)
+    use z, hzu.trans hut
+    rw [← Matrix.cons_head_tail w]
+    exact hz
 
-variable (a : NonstandardElement M) (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M)
-include a
-
-/-- The cut below the definable elements satisfies `𝗕𝚺 (j + 1)` once `M` is
-nonstandard.
+variable (j A) in
+/-- The cut below the elements `𝚺ᴬ_[j + 1]`-definable over `A` in a model of `𝗕𝚺 (j + 1)`
+satisfies `𝗕𝚺 (j + 1)`.
 - [HP98, Lemma IV.1.44(1)] -/
-theorem models_BSigma : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := by
-  obtain ⟨b, hb⟩ := exists_bound_sigmaDefinableElements (j := j) a
-  have hI : ∃ c, c ∉ (definableCut j M).carrier := by
-    use b
-    rintro ⟨c, hc, hbc⟩
-    exact lt_asymm hbc (hb c hc)
-  exact (definableCut j M).models_BSigma_succ hI sigmaElementary
+theorem models_BSigma : (definableCut j A).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) :=
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺j := models_IBroadSigma_of_models_BSigma_succ
+  (definableCut j A).models_BSigma_succ_of_models (sigmaElementary j A)
 
-/-- An implication from a `𝚺ᴬ₁` formula to a prenex `𝚷ᴬ₂` formula that holds in `M` for all
-parameters holds in the cut below the definable elements once `M` is nonstandard.
-- [HP98, Lemma IV.1.43] -/
-lemma models_imply_of_models {n : ℕ} (σ : 𝚺ᴬ₁.Semisentence n) (π : ℬ[<, ℒₒᵣ].Prenex 𝚷 2 Empty n)
-    (h : ∀ v : Fin n → M, M ⊧/v σ.val → M ⊧/v π.val) (v : Fin n → (definableCut j M).carrier)
-    (hv : (definableCut j M).carrier ⊧/v σ.val) : (definableCut j M).carrier ⊧/v π.val := by
-  have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ :=
-    haveI : 𝗕𝚺₁ ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
-    models_of_subtheory (U := 𝗣𝗔) inferInstance
-  have := models_BSigma (j := j) a
-  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ :=
-    models_CollectionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
-  obtain ⟨σ', hσ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) σ.sigma_prop
-  let φ := σ'.sigmaInv.val
-  let ψ := π.piInv.sigmaInv.val
-  let χ : ℬ[<, ℒₒᵣ].Semisentence (n + 3) :=
-    ⟨(Rew.subst (fun i ↦ #i.succ.succ) ▹ φ) 🡒
-      (Rew.subst (#0 :> #1 :> fun i ↦ #i.succ.succ.succ) ▹ ψ), by
-        simp [φ, ψ,
-          Bounding.PrenexHierarchy.zero_iff_bounded.mp σ'.sigmaInv.val_prenexHierarchy,
-          Bounding.PrenexHierarchy.zero_iff_bounded.mp π.piInv.sigmaInv.val_prenexHierarchy]⟩
-  have hχ (V : Type) [ORingStructure V] (z x d : V) (u : Fin n → V) :
-      V ⊧/(z :> x :> d :> u) χ.val ↔ (V ⊧/(d :> u) φ → V ⊧/(z :> x :> u) ψ) := by
-    have hu : Semiterm.val (z :> x :> d :> u) Empty.elim ∘
-        (#0 :> #1 :> fun i ↦ #i.succ.succ.succ : Fin (n + 2) → ArithmeticSemiterm Empty (n + 3)) =
-          z :> x :> u := by
-      funext i
-      cases i using Fin.cases with
-      | zero => simp
-      | succ i => cases i using Fin.cases <;> simp
-    simp [χ, Semiformula.eval_rew, hu, Function.comp_def]
-  have hM (w : Fin (n + 2) → M) : ∃ z, M ⊧/(z :> w) χ.val := by
-    rw [← Matrix.cons_head_tail w, ← Matrix.cons_head_tail (Matrix.vecTail w)]
-    by_cases hφ : M ⊧/(Matrix.vecHead (Matrix.vecTail w) :> Matrix.vecTail (Matrix.vecTail w)) φ
-    · obtain ⟨z, hz⟩ := (π.piInv.models_sigmaInv _).mp <| (π.models_piInv _).mp
-        (h _ ((hσ' M _ Empty.elim).mpr ((σ'.models_sigmaInv _).mpr ⟨_, hφ⟩))) (Matrix.vecHead w)
-      use z
-      exact (hχ M _ _ _ _).mpr fun _ ↦ hz
-    · use 0
-      exact (hχ M _ _ _ _).mpr fun h ↦ absurd h hφ
-  have hbound {m : ℕ} (w : Fin m → (definableCut j M).carrier) :
-      ∃ c ∈ sigmaDefinableElements (j + 1) M, ∀ i, (w i).val < c := by
-    induction m with
-    | zero =>
-      use 0
-      and_intros
-      · exact (0 : sigmaDefinableElements (j + 1) M).property
-      · intro i
-        exact i.elim0
-    | succ m ih =>
-      obtain ⟨c, hc, hwc⟩ := ih (Matrix.vecTail w)
-      obtain ⟨d, hd, hwd⟩ := (w 0).property
-      use c + d
-      and_intros
-      · exact ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + ⟨d, hd⟩).property
-      · intro i
-        cases i using Fin.cases with
-        | zero => exact lt_of_lt_of_le hwd (by simp)
-        | succ i => exact lt_of_lt_of_le (hwc i) (by simp)
-  obtain ⟨d, hd⟩ := (σ'.models_sigmaInv v).mp ((hσ' _ v Empty.elim).mp hv)
+/-- A prenex `𝚷ᴬ_[j + 2]` formula which holds in `M` for all values of its variables holds in the
+cut for all values of its variables. -/
+lemma models_of_forall_models {n : ℕ} (π : ℬ[<, ℒₒᵣ].Prenex 𝚷 (j + 2) Empty n)
+    (h : ∀ v : Fin n → M, M ⊧/v π.val) (v : Fin n → (definableCut j A).carrier) :
+    (definableCut j A).carrier ⊧/v π.val := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺j := models_IBroadSigma_of_models_BSigma_succ
+  have : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := sigmaDefinableClosure.models_ISigma j A
+  have : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := j)
+  let ψ := π.piInv.sigmaInv.rew (Rew.emb : Rew ℒₒᵣ Empty (n + 2) ℕ (n + 2))
   apply (π.models_piInv v).mpr
   intro x
   apply (π.piInv.models_sigmaInv _).mpr
-  obtain ⟨c, hc, hwc⟩ := hbound (x :> d :> v)
-  obtain ⟨t, ht, htw⟩ := exists_bound_of_forall_exists (χ.rew Rew.emb) (f := fun _ ↦ 0)
-    (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).property)
-    (by intro w; simpa [Semiformula.eval_emb] using hM w) hc
-  obtain ⟨z, hzt, hz⟩ := htw (Subtype.val ∘ (x :> d :> v)) hwc
-  use ⟨z, t, ht, hzt⟩
-  apply (hχ _ _ _ _ _).mp _ hd
-  apply (Bounding.bounded_absolute (definableCut j M).endExtension.emb χ.bounded _ Empty.elim).mpr
-  rw [Subsingleton.elim (_ ∘ Empty.elim) Empty.elim, Matrix.comp_vecCons'']
-  simp only [Bounding.Semiformula.val_rew, Semiformula.eval_emb] at hz
-  exact hz
+  obtain ⟨⟨c, hc⟩, hvc⟩ := ClosedCut.exists_forall_lt_of_downwardClosure (x :> v)
+  obtain ⟨t, ht, h₁⟩ := exists_bound_of_forall_exists (.mkPi ψ.val ψ.val_hierarchy)
+    (f := fun _ ↦ 0) (fun _ ↦ (0 : sigmaDefinableClosure (j + 1) A).property) (by
+      intro w
+      obtain ⟨z, hz⟩ := (π.piInv.models_sigmaInv _).mp <|
+        (π.models_piInv _).mp (h (Matrix.vecTail w)) (Matrix.vecHead w)
+      use z
+      simpa [ψ, eval_emb] using hz) hc
+  obtain ⟨z, hzt, hz⟩ := h₁ (Subtype.val ∘ (x :> v)) hvc
+  let z' : (definableCut j A).carrier := ⟨z, mem_iff.mpr ⟨t, ht, hzt.le⟩⟩
+  use z'
+  have h₂ := sigmaElementary j A ⟨j, le_rfl, 𝚷, ψ.val_prenexHierarchy⟩ (z' :> x :> v) fun _ ↦ 0
+  rw [Matrix.comp_vecCons''] at h₂
+  simpa [ψ, eval_emb] using h₂.mp hz
 
-include ha in
-/-- The cut below the definable elements refutes `𝗜𝚺 (j + 1)` once one of them is
-nonstandard.
+/-- In a model of `𝗕𝚺 (j + 1)` the cut satisfies the prenex `𝚷ᴬ_[j + 2]` sentences which are true in
+the model.
+- [HP98, Lemma IV.1.43] -/
+theorem models_of_prenexHierarchy_pi {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (j + 2) σ) (h : M↓[ℒₒᵣ] ⊧ σ) :
+    (definableCut j A).carrier↓[ℒₒᵣ] ⊧ σ := by
+  obtain ⟨π, rfl⟩ := hσ
+  apply models_iff.mpr
+  apply models_of_forall_models
+  intro v
+  simpa [Matrix.empty_eq] using models_iff.mp h
+
+/-- An implication from a `𝚺ᴬ₁` formula to a prenex `𝚷ᴬ₂` formula that holds in `M` for all
+parameters holds in the cut below the definable elements. -/
+lemma models_imply_of_models {n : ℕ} (σ : 𝚺ᴬ₁.Semisentence n) (π : ℬ[<, ℒₒᵣ].Prenex 𝚷 2 Empty n)
+    (h : ∀ v : Fin n → M, M ⊧/v σ.val → M ⊧/v π.val) (v : Fin n → (definableCut j A).carrier)
+    (hv : (definableCut j A).carrier ⊧/v σ.val) : (definableCut j A).carrier ⊧/v π.val := by
+  have : (definableCut j A).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1) := models_BSigma j A
+  obtain ⟨σ', hσ'⟩ := Bounding.Prenex.models_exists_prenex (Γ' := 𝚺)
+    (σ.sigma_prop.mono (Nat.le_add_left 1 j))
+  let ρ : ArithmeticSemisentence (n + 2) :=
+    (σ'.sigmaInv.val ⇜ (#1 :> fun i ↦ #i.succ.succ)) 🡒 (π.piInv.val ⇜ (#0 :> fun i ↦ #i.succ.succ))
+  have hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (j + 1) π.piInv.val :=
+    π.piInv.val_hierarchy.mono (Nat.le_add_left 1 j)
+  obtain ⟨ρ', hρ'⟩ := Bounding.Prenex.models_exists_prenex.{_, u} (Γ := 𝚺) (s := j + 1) (φ := ρ)
+    (Γ' := 𝚺) (by simp [ρ, hπ, σ'.sigmaInv.val_hierarchy.accum, -Bounding.Prenex.val_sigmaInv])
+  have hρ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1)] (d : V) (u : Fin n → V) :
+      V ⊧/(d :> u) ρ'.pi.val ↔ (V ⊧/(d :> u) σ'.sigmaInv.val → V ⊧/u π.val) := by
+    have h₁ (x : V) : Semiterm.val (x :> d :> u) Empty.elim ∘
+        (#1 :> fun i ↦ #i.succ.succ : Fin (n + 1) → ArithmeticSemiterm Empty (n + 2)) = d :> u := by
+      ext i
+      cases i using Fin.cases <;> simp
+    have h₂ (x : V) : Semiterm.val (x :> d :> u) Empty.elim ∘
+        (#0 :> fun i ↦ #i.succ.succ : Fin (n + 1) → ArithmeticSemiterm Empty (n + 2)) = x :> u := by
+      ext i
+      cases i using Fin.cases <;> simp
+    simp only [Bounding.Prenex.models_pi, ← hρ' V, ρ, LogicalConnective.HomClass.map_imply,
+      eval_substs, h₁, h₂, Bounding.Prenex.models_piInv π]
+    exact forall_comm
+  obtain ⟨d, hd⟩ := (σ'.models_sigmaInv v).mp ((hσ' _ v Empty.elim).mp hv)
+  apply (hρ _ d v).mp _ hd
+  apply models_of_forall_models
+  intro w
+  rw [← Matrix.cons_head_tail w]
+  apply (hρ M _ _).mpr
+  intro hw
+  exact h _ <| (hσ' M _ Empty.elim).mpr <| (σ'.models_sigmaInv _).mpr ⟨_, hw⟩
+
+end
+
+/-- The cut below the definable elements refutes `𝗜𝚺 (j + 1)` once one of them is nonstandard.
 - [HP98, Lemma IV.1.44(3)] -/
-theorem not_models_ISigma : ¬(definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺 (j + 1) := by
+theorem not_models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1)] (a : NonstandardElement M)
+    (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M) :
+    ¬(definableCut j (∅ : Set M)).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺 (j + 1) := by
   intro hI
-  have hK {x : M} (hx : x ∈ sigmaDefinableElements (j + 1) M)
-      (hxI : x ∈ (definableCut j M).carrier) :
-      ⟨x, hxI⟩ ∈ sigmaDefinableElements (j + 1) (definableCut j M).carrier := by
+  let I := definableCut j (∅ : Set M)
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺j := models_IBroadSigma_of_models_BSigma_succ
+  have : I.carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
+  have : I.carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1) := models_BSigma j ∅
+  have hsub := sigmaDefinableClosure_subset j (∅ : Set M)
+  have hK {x : M} (hx : x ∈ sigmaDefinableElements (j + 1) M) :
+      ⟨x, hsub hx⟩ ∈ sigmaDefinableElements (j + 1) I.carrier := by
     obtain ⟨φ, hφx⟩ := mem_sigmaDefinableElements_iff.mp hx
-    obtain ⟨φ', hφ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) φ.sigma_prop
-    have := models_BSigma (j := j) a
-    have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺 j :=
-      haveI : 𝗕𝚺 j ⪯ 𝗣𝗔 := BSigma_weakerThan_Peano
-      models_of_subtheory (U := 𝗣𝗔) inferInstance
-    have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 j :=
-      models_CollectionOnPrenexHierarchy_of_le (Nat.le_succ j)
-    have transfer (v : Fin 2 → (definableCut j M).carrier) :
-        M ⊧/(Subtype.val ∘ v) φ'.sigmaInv.val ↔ _ ⊧/v φ'.sigmaInv.val :=
-      IsElementary.models_iff_of_hierarchy (Γ := 𝚷) sigmaElementary
-        (.mkPi φ'.sigmaInv.val φ'.sigmaInv.val_hierarchy) v
+    obtain ⟨φ', hφ'⟩ := Bounding.Prenex.models_exists_prenex.{_, u} (Γ' := 𝚺) φ.sigma_prop
+    have transfer (w z : I.carrier) :
+        M ⊧/![w.val, z.val] φ'.sigmaInv.val ↔ I.carrier ⊧/![w, z] φ'.sigmaInv.val := by
+      simpa [Matrix.comp_vecCons'', eval_emb] using sigmaElementary j (∅ : Set M)
+        ⟨j, le_rfl, 𝚷, (φ'.sigmaInv.rew Rew.emb).val_prenexHierarchy⟩ ![w, z] fun _ ↦ 0
+    have h₁ (y : M) : (∃ w, M ⊧/![w, y] φ'.sigmaInv.val) ↔ y = x :=
+      (φ'.models_sigmaInv ![y]).symm.trans <| (hφ' M ![y] Empty.elim).symm.trans (hφx y)
     apply mem_sigmaDefinableElements_iff.mpr
     use .mkSigma φ'.val φ'.val_hierarchy
     intro z
-    have h₁ (y : M) : M ⊧/![y] φ.val ↔ ∃ w, M ⊧/![w, y] φ'.sigmaInv.val :=
-      (hφ' M ![y] Empty.elim).trans <| φ'.models_sigmaInv ![y]
-    rw [Bounding.HierarchySymbol.Semiformula.val_mkSigma, Bounding.Prenex.models_sigmaInv]
+    apply (φ'.models_sigmaInv ![z]).trans
     constructor
     · rintro ⟨w, hw⟩
-      apply Subtype.ext
-      apply (hφx z.val).mp
-      apply (h₁ z.val).mpr
-      use w.val
-      simpa [Matrix.comp_vecCons''] using (transfer ![w, z]).mpr hw
+      exact Subtype.ext <| (h₁ z.val).mp ⟨w.val, (transfer w z).mpr hw⟩
     · rintro rfl
-      obtain ⟨w, hw, hχ, -⟩ := exists_least_mem_sigmaDefinableElements
+      obtain ⟨w, hw, hχ, -⟩ := exists_least_mem_sigmaDefinableClosure (A := ∅)
         (.mkPi (φ'.sigmaInv.rew Rew.emb).val Bounding.Prenex.val_hierarchy) (e := ![x])
         (f := fun _ ↦ 0) (Fin.forall_fin_one.mpr hx)
-        (fun _ ↦ (0 : sigmaDefinableElements (j + 1) M).property) <| by
-          simpa [eval_emb] using (h₁ x).mp ((hφx x).mpr rfl)
-      use ⟨w, w + 1, ((⟨w, hw⟩ : sigmaDefinableElements (j + 1) M) + 1).property, lt_add_one w⟩
-      apply (transfer _).mp
-      simpa [Matrix.comp_vecCons'', eval_emb] using hχ
-  have : (definableCut j M).carrier↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ :=
-    models_InductionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
-  have hcast (c : ℕ) : ((c : (definableCut j M).carrier) : M) = c := by
-    induction c with
-    | zero => rfl
-    | succ c ih => simp [Nat.cast_succ, ← ih]; rfl
-  have hI' {c : M} (hc : c ∈ sigmaDefinableElements (j + 1) M) : c ∈ (definableCut j M).carrier :=
-    ⟨c + 1, ((⟨c, hc⟩ : sigmaDefinableElements (j + 1) M) + 1).property, lt_add_one c⟩
-  obtain ⟨b, hb⟩ := exists_bound_sigmaDefinableElements (V := (definableCut j M).carrier) (j := j)
-    ⟨⟨a, hI' ha⟩, fun m ↦ by
-      change ((m : (definableCut j M).carrier) : M) < a
-      rw [hcast]
+        (fun _ ↦ (0 : sigmaDefinableClosure (j + 1) (∅ : Set M)).property) <| by
+          simpa [eval_emb] using (h₁ x).mpr rfl
+      use ⟨w, hsub hw⟩
+      exact (transfer _ _).mp <| by simpa [eval_emb] using hχ
+  obtain ⟨b, hb⟩ := exists_bound_sigmaDefinableElements (V := I.carrier) (j := j)
+    ⟨⟨a, hsub ha⟩, fun m ↦ by
+      apply I.endExtension.emb_lt_emb.mp
+      rw [I.endExtension.emb_natCast]
       exact a.natCast_lt m⟩
-  obtain ⟨c, hc, hbc⟩ := b.property
-  exact lt_asymm hbc (hb ⟨c, hI' hc⟩ (hK hc (hI' hc)) : c < b.val)
+  obtain ⟨c, hc, hbc⟩ := mem_iff.mp b.property
+  exact (hb ⟨c, hsub hc⟩ (hK hc)).not_ge hbc
 
 end definableCut
+
+/-! ### The closure under definability and initial segments -/
+
+variable (j M) in
+/-- The cuts obtained by iterating `definableCut j`: each is generated by the elements definable
+over the previous one, and the first by those definable without parameters.
+- [HP98, Definition IV.1.32] -/
+def iteratedDefinableCut : ℕ → ClosedCut M
+  | 0 => definableCut j ∅
+  | n + 1 => definableCut j (iteratedDefinableCut n).carrier
+
+lemma iteratedDefinableCut_monotone : Monotone fun n ↦ (iteratedDefinableCut j M n).carrier :=
+  monotone_nat_of_le_succ fun _ ↦
+    (subset_sigmaDefinableClosure _ (j + 1)).trans (definableCut.sigmaDefinableClosure_subset j _)
+
+variable (j M) in
+/-- The union of the cuts `iteratedDefinableCut j M n`.
+- [HP98, Definition IV.1.32] -/
+def iteratedDefinableCutUnion : ClosedCut M where
+  carrier := ⋃ n, (iteratedDefinableCut j M n).carrier
+  succ_mem := by
+    simp only [Set.mem_iUnion]
+    exact fun ⟨n, hn⟩ ↦ ⟨n, Cut.succ_mem _ hn⟩
+  mem_of_lt h := by
+    simp only [Set.mem_iUnion]
+    exact fun ⟨n, hn⟩ ↦ ⟨n, Cut.mem_of_lt _ h hn⟩
+  zero_mem := Set.mem_iUnion.mpr ⟨0, ClosedCut.zero_mem _⟩
+  one_mem := Set.mem_iUnion.mpr ⟨0, ClosedCut.one_mem _⟩
+  add_mem := by
+    simp only [Set.mem_iUnion]
+    exact fun ⟨n, hn⟩ ⟨m, hm⟩ ↦ ⟨max n m, ClosedCut.add_mem _
+      (iteratedDefinableCut_monotone (le_max_left n m) hn)
+      (iteratedDefinableCut_monotone (le_max_right n m) hm)⟩
+  mul_mem := by
+    simp only [Set.mem_iUnion]
+    exact fun ⟨n, hn⟩ ⟨m, hm⟩ ↦ ⟨max n m, ClosedCut.mul_mem _
+      (iteratedDefinableCut_monotone (le_max_left n m) hn)
+      (iteratedDefinableCut_monotone (le_max_right n m) hm)⟩
+
+namespace iteratedDefinableCutUnion
+
+@[simp]
+lemma mem_iff {a : M} : a ∈ (iteratedDefinableCutUnion j M).carrier ↔
+    ∃ n, a ∈ (iteratedDefinableCut j M n).carrier := Set.mem_iUnion
+
+variable (j M) in
+/-- The elements `𝚺ᴬ_[j + 1]`-definable over the union are its own elements. -/
+lemma sigmaDefinableClosure_carrier :
+    sigmaDefinableClosure (j + 1) (iteratedDefinableCutUnion j M).carrier =
+      (iteratedDefinableCutUnion j M).carrier := by
+  apply subset_antisymm _ (subset_sigmaDefinableClosure _ _)
+  calc
+    _ = ⋃ n, sigmaDefinableClosure (j + 1) (iteratedDefinableCut j M n).carrier :=
+      sigmaDefinableClosure_iUnion _ iteratedDefinableCut_monotone.directed_le
+    _ ⊆ _ := Set.iUnion_subset fun n ↦ (definableCut.sigmaDefinableClosure_subset j _).trans <|
+      Set.subset_iUnion (fun n ↦ (iteratedDefinableCut j M n).carrier) (n + 1)
+
+variable (j M) in
+/-- In a model of `𝗜𝚺 j` the union is a `𝚺ᴬ_[j + 1]`-elementary substructure.
+- [HP98, Lemma IV.1.45(2)] -/
+theorem sigmaElementary [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE (j + 1))
+    (iteratedDefinableCutUnion j M).endExtension.emb :=
+  isElementary_of_range_eq_sigmaDefinableClosure (A := (iteratedDefinableCutUnion j M).carrier) <|
+    (ClosedCut.range_endExtension_emb _).trans (sigmaDefinableClosure_carrier j M).symm
+
+/-- In a model of `𝗜𝚺 j` the union satisfies the prenex `𝚷ᴬ_[j + 2]` sentences which are true in the
+model.
+- [HP98, Theorem IV.1.33(1)(iii)] -/
+theorem models_of_prenexHierarchy_pi [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (j + 2) σ) (h : M↓[ℒₒᵣ] ⊧ σ) :
+    (iteratedDefinableCutUnion j M).carrier↓[ℒₒᵣ] ⊧ σ :=
+  IsElementary.models_of_prenexHierarchy_pi_succ (sigmaElementary j M) hσ h
+
+/-- If the union is a proper cut of a model of `𝗜𝚺 (j + 1)`, it satisfies `𝗕𝚺 (j + 2)`.
+- [HP98, Lemma IV.1.45(1), Remark IV.1.46(1)] -/
+theorem models_BSigma_of_proper [M↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)]
+    (h : ∃ c, c ∉ (iteratedDefinableCutUnion j M).carrier) :
+    (iteratedDefinableCutUnion j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 2) :=
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := models_InductionOnPrenexHierarchy_of_le (Nat.le_succ j)
+  ClosedCut.models_BSigma_succ _ h (sigmaElementary j M)
+
+variable (j M) in
+/-- In a model of `𝗕𝚺 (j + 2)` the union satisfies `𝗕𝚺 (j + 2)`.
+- [HP98, Lemma IV.1.45(1)] -/
+theorem models_BSigma [M↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 2)] :
+    (iteratedDefinableCutUnion j M).carrier↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 2) :=
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(j + 1) := models_IBroadSigma_of_models_BSigma_succ
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := models_InductionOnPrenexHierarchy_of_le (Nat.le_succ j)
+  ClosedCut.models_BSigma_succ_of_models _ (sigmaElementary j M)
+
+end iteratedDefinableCutUnion
 
 end
 

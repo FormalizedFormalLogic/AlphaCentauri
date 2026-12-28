@@ -7,6 +7,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 public import Foundation.FirstOrder.Incompleteness.Second
+public import Mathlib.Data.Finset.Order
 
 /-! # Definable elements
 
@@ -24,48 +25,76 @@ namespace FFL.FirstOrder.Arithmetic
 open Semiformula
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
+/-- The elements of `M` defined by a `𝚺ᴬ_[k]` formula with parameters from `A`.
+- [HP98, Definition IV.1.32] -/
+abbrev sigmaDefinableClosure {M : Type*} [ORingStructure M] (k : ℕ) (A : Set M) : Set M :=
+  definableElementsOver A (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
+
 /-- The elements of `M` defined by a `𝚺ᴬ_[k]` formula without parameters.
 - [HP98, Definition IV.1.32] -/
 abbrev sigmaDefinableElements (k : ℕ) (M : Type*) [ORingStructure M] : Set M :=
-  definableElementsOver (∅ : Set M) (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
+  sigmaDefinableClosure k (∅ : Set M)
 
-variable {j : ℕ} {M : Type} [ORingStructure M]
+variable {j : ℕ} {M : Type*} [ORingStructure M] {A : Set M}
 
 lemma mem_sigmaDefinableElements_iff {k : ℕ} {a : M} : a ∈ sigmaDefinableElements k M ↔
     ∃ φ : 𝚺ᴬ_[k].Semisentence 1, ∀ x, M ⊧/![x] φ.val ↔ x = a :=
-  (mem_definableElementsOver_empty_iff (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
-    fun _ _ h ↦ h.rew _).trans
+  (mem_definableElementsOver_empty_iff (D := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
+    (fun _ _ h ↦ h.rew _) fun _ _ h ↦ h.rew _).trans
     ⟨fun ⟨φ, hφ, h⟩ ↦ ⟨.mkSigma φ hφ, h⟩, fun ⟨φ, h⟩ ↦ ⟨φ.val, φ.sigma_prop, h⟩⟩
 
-/-- An element defined uniquely from definable elements by a `𝚺ᴬ_[k]` formula is definable. -/
-lemma mem_sigmaDefinableElements_of_unique {k m : ℕ} (hk : 1 ≤ k)
-    (ψ : 𝚺ᴬ_[k].Semisentence (m + 1)) {v : Fin m → M} (hv : ∀ i, v i ∈ sigmaDefinableElements k M)
-    {a : M} (ha : ∀ x, M ⊧/(x :> v) ψ.val ↔ x = a) :
-    a ∈ sigmaDefinableElements k M := by
-  induction m with
-  | zero => exact mem_sigmaDefinableElements_iff.mpr ⟨ψ, by simpa [Matrix.empty_eq] using ha⟩
-  | succ m ih =>
-    obtain ⟨δ, hv₀⟩ := mem_sigmaDefinableElements_iff.mp (hv 0)
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
-    apply ih (.mkSigma (∃¹ (δ.val ⇜ ![#0] ⋏ ψ.val ⇜ (#1 :> #0 :> fun i ↦ #i.succ.succ))))
-      (v := Fin.tail v)
-    · intro i
-      exact hv i.succ
-    · intro x
-      have hw : Semiterm.val (v 0 :> x :> Fin.tail v) Empty.elim ∘
-          (#1 :> #0 :> fun i ↦ #i.succ.succ : Fin (m + 2) → ArithmeticSemiterm Empty (m + 2)) =
-            x :> v := by
-        ext i
-        cases i using Fin.cases with
-        | zero => simp
-        | succ i => cases i using Fin.cases <;> simp [Fin.tail]
-      simp [← ha x, hv₀, hw, -Matrix.comp_vecCons'']
+variable (A) in
+lemma subset_sigmaDefinableClosure (k : ℕ) : A ⊆ sigmaDefinableClosure k A := by
+  intro b hb
+  exact ⟨⟨“#0 = &(⟨b, hb⟩ : A)”, by simp, fun x ↦ by simp⟩⟩
+
+lemma sigmaDefinableClosure_mono (k : ℕ) {A B : Set M} (h : A ⊆ B) :
+    sigmaDefinableClosure k A ⊆ sigmaDefinableClosure k B := by
+  rintro a ⟨φ, hφ, ha⟩
+  use Rew.rewriteMap (Set.inclusion h) ▹ φ, hφ.rew _
+  intro x
+  simpa [eval_rewriteMap] using ha x
+
+/-- Each definition uses finitely many parameters: definability over the union of a directed family
+is definability over one of its members. -/
+lemma sigmaDefinableClosure_iUnion (k : ℕ) {ι : Type*} [Nonempty ι] {s : ι → Set M}
+    (hs : Directed (· ⊆ ·) s) :
+    sigmaDefinableClosure k (⋃ i, s i) = ⋃ i, sigmaDefinableClosure k (s i) := by
+  classical
+  apply subset_antisymm
+  · rintro a ⟨φ, hφ, ha⟩
+    choose g hg using fun x : ↥(⋃ i, s i) ↦ Set.mem_iUnion.mp x.property
+    obtain ⟨i, hi⟩ := hs.finset_le (φ.fvarList.toFinset.image g)
+    apply Set.mem_iUnion.mpr
+    use i
+    let ω : Rew ℒₒᵣ (⋃ i, s i) 1 (s i) 1 :=
+      Rew.bind (fun i ↦ #i) fun x ↦ if h : x.val ∈ s i then &⟨x, h⟩ else ‘0’
+    use ω ▹ φ, hφ.rew ω
+    intro x
+    rw [← ha x, eval_rew]
+    suffices Function.funEqOn φ.FVar? (Semiterm.val ![x] Subtype.val ∘ ω ∘ Semiterm.fvar)
+        Subtype.val by
+      rw [eval_iff_of_funEqOn φ this]
+      simp [ω, Function.comp_def, Matrix.constant_eq_singleton]
+    intro y hy
+    have hyi : y.val ∈ s i :=
+      hi (g y) (Finset.mem_image_of_mem g <| by simpa [mem_fvarList_iff_fvar?] using hy) (hg y)
+    simp [ω, hyi]
+  · exact Set.iUnion_subset fun i ↦ sigmaDefinableClosure_mono k (Set.subset_iUnion s i)
+
+/-- An element defined uniquely from elements definable over `A` by a `𝚺ᴬ_[j + 1]` formula with
+parameters from `A` is definable over `A`. -/
+lemma mem_sigmaDefinableClosure_of_unique {n : ℕ} (ψ : 𝚺ᴬ_[j + 1].Semiformula A (n + 1))
+    {v : Fin n → M} (hv : ∀ i, v i ∈ sigmaDefinableClosure (j + 1) A) {a : M}
+    (ha : ∀ x, ψ.val.Eval (x :> v) Subtype.val ↔ x = a) : a ∈ sigmaDefinableClosure (j + 1) A :=
+  mem_definableElementsOver_of_unique (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (j + 1)) (fun ω _ h ↦ h.rew ω)
+    (fun h₁ h₂ ↦ by simp [h₁, h₂]) (fun h ↦ by simp [h]) ψ.sigma_prop hv ha
 
 /-- The least witness of a formula with parameters is defined by a formula whose parameters are
 among those of the formula, and which is `𝚺ᴬ_[j + 1]` if the formula is `𝚷ᴬ_[j]`. -/
-lemma exists_defining_formula_of_least [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ} {φ : ArithmeticSemiformula ℕ (n + 1)}
-    {e : Fin n → M} {f : ℕ → M} {x : M} (hx : φ.Eval (x :> e) f)
-    (hmin : ∀ y < x, ¬φ.Eval (y :> e) f) :
+lemma exists_defining_formula_of_least [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {n : ℕ}
+    {φ : ArithmeticSemiformula ℕ (n + 1)} {e : Fin n → M} {f : ℕ → M} {x : M}
+    (hx : φ.Eval (x :> e) f) (hmin : ∀ y < x, ¬φ.Eval (y :> e) f) :
     ∃ (m : ℕ) (ψ : ArithmeticSemisentence (m + 1)) (w : Fin m → M),
       (∀ j, ℬ[<, ℒₒᵣ].Hierarchy 𝚷 j φ → ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (j + 1) ψ) ∧
       (∀ i, (∃ k, w i = e k) ∨ ∃ k, w i = f k) ∧ ∀ y, ψ.Eval (y :> w) Empty.elim ↔ y = x := by
@@ -103,14 +132,15 @@ lemma exists_defining_formula_of_least [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ}
     · rintro rfl
       exact ⟨hx, hmin⟩
 
-/-- A `𝚷ᴬ_[j]` formula with parameters among the `𝚺ᴬ_[j + 1]`-definable elements and a witness
-has a least witness, and it is `𝚺ᴬ_[j + 1]`-definable. -/
-lemma exists_least_mem_sigmaDefinableElements [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ}
+/-- A `𝚷ᴬ_[j]` formula with a witness and with parameters which are `𝚺ᴬ_[j + 1]`-definable over
+`A` has a least witness, and it is `𝚺ᴬ_[j + 1]`-definable over `A`. -/
+lemma exists_least_mem_sigmaDefinableClosure [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] {n : ℕ}
     (φ : 𝚷ᴬ_[j].Semiformula ℕ (n + 1)) {e : Fin n → M} {f : ℕ → M}
-    (he : ∀ i, e i ∈ sigmaDefinableElements (j + 1) M)
-    (hf : ∀ i, f i ∈ sigmaDefinableElements (j + 1) M) (h : ∃ x, φ.val.Eval (x :> e) f) :
-    ∃ x ∈ sigmaDefinableElements (j + 1) M,
+    (he : ∀ i, e i ∈ sigmaDefinableClosure (j + 1) A)
+    (hf : ∀ i, f i ∈ sigmaDefinableClosure (j + 1) A) (h : ∃ x, φ.val.Eval (x :> e) f) :
+    ∃ x ∈ sigmaDefinableClosure (j + 1) A,
       φ.val.Eval (x :> e) f ∧ ∀ y < x, ¬φ.val.Eval (y :> e) f := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := j)
   obtain ⟨x₀, hx₀⟩ := h
   obtain ⟨x, hx, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚷 j
     (P := fun x ↦ φ.val.Eval (x :> e) f)
@@ -122,55 +152,29 @@ lemma exists_least_mem_sigmaDefinableElements [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n
   obtain ⟨m, ψ, w, hψ, hw, hdef⟩ := exists_defining_formula_of_least hx hmin
   use x
   and_intros
-  · apply mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
-      (.mkSigma ψ (hψ j φ.pi_prop)) (v := w)
+  · apply mem_sigmaDefinableClosure_of_unique
+      (.mkSigma (Rewriting.emb ψ) ((hψ j φ.pi_prop).rew _)) (v := w)
     · intro i
       rcases hw i with ⟨k, hk⟩ | ⟨k, hk⟩
       exacts [hk ▸ he k, hk ▸ hf k]
-    · exact hdef
+    · simpa using hdef
   · exact hx
   · exact hmin
 
-namespace sigmaDefinableElements
-
-variable (j M) in
-instance oringStructure : ORingStructure (sigmaDefinableElements (j + 1) M) where
-  zero := ⟨0, mem_sigmaDefinableElements_iff.mpr ⟨.mkSigma “#0 = 0”, by simp⟩⟩
-  one := ⟨1, mem_sigmaDefinableElements_iff.mpr ⟨.mkSigma “#0 = 1”, by simp⟩⟩
-  add a b := ⟨a.val + b.val, mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
-    (.mkSigma “#0 = #1 + #2”) (v := ![a.val, b.val])
-    (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩)
-    fun x ↦ by simp⟩
-  mul a b := ⟨a.val * b.val, mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j)
-    (.mkSigma “#0 = #1 * #2”) (v := ![a.val, b.val])
-    (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩)
-    fun x ↦ by simp⟩
-  lt a b := a.val < b.val
-
-variable (j M) in
-/-- The inclusion of the definable elements into `M`. -/
-def emb : sigmaDefinableElements (j + 1) M ↪ₛ[ℒₒᵣ] M where
-  toFun := Subtype.val
-  func' f v := by cases f <;> rfl
-  rel' r _ := by cases r; exacts [congrArg Subtype.val, id]
-  toFun_inj := Subtype.val_injective
-  rel_inv' r _ := by cases r; exacts [Subtype.ext, id]
-
-@[simp]
-lemma emb_apply (x : sigmaDefinableElements (j + 1) M) : emb j M x = x.val := rfl
-
-variable (j) in
-/-- [HP98, Lemma IV.1.39] -/
-theorem sigmaElementary [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
-    IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE (j + 1)) (emb j M) := by
-  have witness {n : ℕ} (φ : 𝚷ᴬ_[j].Semiformula ℕ (n + 1))
-      (e : Fin n → sigmaDefinableElements (j + 1) M) (f : ℕ → sigmaDefinableElements (j + 1) M)
-      (h : ∃ x : M, φ.val.Eval (x :> emb j M ∘ e) (emb j M ∘ f)) :
-      ∃ x, φ.val.Eval (emb j M x :> emb j M ∘ e) (emb j M ∘ f) := by
+/-- In a model of `𝗜𝚺 j`, an embedding onto the elements `𝚺ᴬ_[j + 1]`-definable over `A` is
+`𝚺ᴬ_[j + 1]`-elementary.
+- [HP98, Lemma IV.1.39] -/
+theorem isElementary_of_range_eq_sigmaDefinableClosure [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] {N : Type*}
+    [ORingStructure N] {ι : N ↪ₛ[ℒₒᵣ] M} (hι : Set.range ι = sigmaDefinableClosure (j + 1) A) :
+    IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE (j + 1)) ι := by
+  have mem (x : N) : ι x ∈ sigmaDefinableClosure (j + 1) A := hι ▸ Set.mem_range_self x
+  have witness {n : ℕ} (φ : 𝚷ᴬ_[j].Semiformula ℕ (n + 1)) (e : Fin n → N) (f : ℕ → N)
+      (h : ∃ x : M, φ.val.Eval (x :> ι ∘ e) (ι ∘ f)) :
+      ∃ x, φ.val.Eval (ι x :> ι ∘ e) (ι ∘ f) := by
     obtain ⟨x, hx, h, -⟩ :=
-      exists_least_mem_sigmaDefinableElements φ (fun i ↦ (e i).property) (fun i ↦ (f i).property) h
-    use ⟨x, hx⟩
-    exact h
+      exists_least_mem_sigmaDefinableClosure φ (fun i ↦ mem (e i)) (fun i ↦ mem (f i)) h
+    obtain ⟨x, rfl⟩ := hι ▸ hx
+    exact ⟨x, h⟩
   apply IsElementary.prenexHierarchyLE_of_tarskiVaught
   · apply IsElementary.bounded_of_tarskiVaught
     intro n φ hφ
@@ -178,12 +182,59 @@ theorem sigmaElementary [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
   · intro m hm n φ
     exact witness (.mkPi φ.val (φ.val_hierarchy.mono (by omega)))
 
-variable (j) in
-/-- [HP98, Corollary IV.1.40] -/
-theorem models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := by
-  have hK : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE (j + 1))
-      (emb j M) := sigmaElementary j
-  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
+namespace sigmaDefinableClosure
+
+variable (j A) in
+instance oringStructure : ORingStructure (sigmaDefinableClosure (j + 1) A) where
+  zero := ⟨0, mem_sigmaDefinableClosure_of_unique (.mkSigma “#0 = 0”) (v := ![])
+    (fun i ↦ i.elim0) fun x ↦ by simp⟩
+  one := ⟨1, mem_sigmaDefinableClosure_of_unique (.mkSigma “#0 = 1”) (v := ![])
+    (fun i ↦ i.elim0) fun x ↦ by simp⟩
+  add a b := ⟨a.val + b.val, mem_sigmaDefinableClosure_of_unique
+    (.mkSigma “#0 = #1 + #2”) (v := ![a.val, b.val])
+    (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩)
+    fun x ↦ by simp⟩
+  mul a b := ⟨a.val * b.val, mem_sigmaDefinableClosure_of_unique
+    (.mkSigma “#0 = #1 * #2”) (v := ![a.val, b.val])
+    (Fin.forall_fin_two.mpr ⟨a.property, b.property⟩)
+    fun x ↦ by simp⟩
+  lt a b := a.val < b.val
+
+variable (j A) in
+/-- The inclusion of the definable elements into `M`. -/
+def emb : sigmaDefinableClosure (j + 1) A ↪ₛ[ℒₒᵣ] M where
+  toFun := Subtype.val
+  func' f v := by cases f <;> rfl
+  rel' r _ := by cases r; exacts [congrArg Subtype.val, id]
+  toFun_inj := Subtype.val_injective
+  rel_inv' r _ := by cases r; exacts [Subtype.ext, id]
+
+@[simp]
+lemma emb_apply (x : sigmaDefinableClosure (j + 1) A) : emb j A x = x.val := rfl
+
+variable (j A) in
+/-- The elements `𝚺ᴬ_[j + 1]`-definable over `A` form a `𝚺ᴬ_[j + 1]`-elementary substructure of a
+model of `𝗜𝚺 j`.
+- [HP98, Theorem IV.1.33(1)(i)] -/
+theorem sigmaElementary [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] :
+    IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE (j + 1)) (emb j A) :=
+  isElementary_of_range_eq_sigmaDefinableClosure Subtype.range_coe
+
+/-- The elements `𝚺ᴬ_[j + 1]`-definable over `A` in a model of `𝗜𝚺 j` satisfy the prenex
+`𝚷ᴬ_[j + 2]` sentences which are true in the model.
+- [HP98, Theorem IV.1.33(1)(i)] -/
+theorem models_of_prenexHierarchy_pi [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (j + 2) σ) (h : M↓[ℒₒᵣ] ⊧ σ) :
+    (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧ σ :=
+  IsElementary.models_of_prenexHierarchy_pi_succ (sigmaElementary j A) hσ h
+
+variable (j A) in
+/-- The elements `𝚺ᴬ_[j + 1]`-definable over `A` in a model of `𝗜𝚺 j` form a model of `𝗜𝚺 j`.
+- [HP98, Corollary IV.1.40] -/
+theorem models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗜𝚺j] : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := j)
+  have hK : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE (j + 1)) (emb j A) := sigmaElementary j A
+  have : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
     IsElementary.models_peanoMinus fun hφ ↦
       hK ⟨0, Nat.zero_le _, 𝚷, Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩
   apply Semantics.ModelsSet.union_iff.mpr
@@ -191,17 +242,17 @@ theorem models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : (sigmaDefinableElements 
   · exact this
   · apply Semantics.ModelsSet.setOf_iff.mpr
     rintro _ ⟨φ, hφ, rfl⟩
-    suffices ∀ v : ℕ → sigmaDefinableElements (j + 1) M, φ.Eval ![0] v →
+    suffices ∀ v : ℕ → sigmaDefinableClosure (j + 1) A, φ.Eval ![0] v →
         (∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) → ∀ x, φ.Eval ![x] v by
       simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
         Matrix.constant_eq_singleton] using this
     intro v h₀ hs a
-    have hM (x : sigmaDefinableElements (j + 1) M) : φ.Eval ![x.val] (emb j M ∘ v) ↔
+    have hM (x : sigmaDefinableClosure (j + 1) A) : φ.Eval ![x.val] (emb j A ∘ v) ↔
         φ.Eval ![x] v := by
       simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using hK ⟨_, by omega, _, hφ⟩ ![x] v
     by_contra ha
-    obtain ⟨x₀, hx₀, h₁, h₂⟩ := exists_least_mem_sigmaDefinableElements
-      (.mkPi (∼φ) (by simpa using hφ.hierarchy)) (e := ![]) (f := emb j M ∘ v) (fun i ↦ i.elim0)
+    obtain ⟨x₀, hx₀, h₁, h₂⟩ := exists_least_mem_sigmaDefinableClosure
+      (.mkPi (∼φ) (by simpa using hφ.hierarchy)) (e := ![]) (f := emb j A ∘ v) (fun i ↦ i.elim0)
       (fun i ↦ (v i).property) <| by
         use a.val
         simpa using (hM a).not.mpr ha
@@ -209,23 +260,26 @@ theorem models_ISigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : (sigmaDefinableElements 
     obtain ⟨y, rfl⟩ : ∃ y, x₀ = y + 1 := eq_succ_of_pos <| pos_iff_ne_zero.mpr <| by
       rintro rfl
       exact h₃ h₀
-    have hy : y ∈ sigmaDefinableElements (j + 1) M :=
-      mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j) (.mkSigma “#0 + 1 = #1”)
+    have hy : y ∈ sigmaDefinableClosure (j + 1) A :=
+      mem_sigmaDefinableClosure_of_unique (.mkSigma “#0 + 1 = #1”)
         (v := ![y + 1]) (Fin.forall_fin_one.mpr hx₀) fun x ↦ by simp
     exact h₃ <| hs ⟨y, hy⟩ <| (hM ⟨y, hy⟩).mp <| by simpa using h₂ y (lt_add_one y)
 
-lemma exp_mem [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {x : M} (hx : x ∈ sigmaDefinableElements (j + 1) M) :
-    Exp.exp x ∈ sigmaDefinableElements (j + 1) M :=
-  mem_sigmaDefinableElements_of_unique (Nat.le_add_left 1 j) (.mkSigma “y x. !exponentialDef x y”)
+lemma exp_mem [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {x : M} (hx : x ∈ sigmaDefinableClosure (j + 1) A) :
+    Exp.exp x ∈ sigmaDefinableClosure (j + 1) A :=
+  mem_sigmaDefinableClosure_of_unique
+    (.mkSigma (Rewriting.emb (“y x. !exponentialDef x y” : ArithmeticSemisentence 2)))
     (v := ![x]) (Fin.forall_fin_one.mpr hx) fun y ↦ by
       simp [Exponential.defined.df, exponential_graph]
 
-variable (j) in
+variable (j A) in
 /-- [HP98, Theorem IV.1.33(1)(i)] -/
-theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
-    (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
-  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺j := models_ISigma j
-  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
+theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] :
+    (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗘𝗔 := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := models_InductionOnPrenexHierarchy_of_le (Nat.le_succ j)
+  have : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗜𝚺j := models_ISigma j A
+  have : (sigmaDefinableClosure (j + 1) A)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
     models_InductionOnPrenexHierarchy_of_le (Nat.zero_le j)
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
@@ -234,18 +288,18 @@ theorem models_ElementaryArithmetic [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     apply models_expAxiom_iff.mpr
     intro x
     use ⟨Exp.exp x.val, exp_mem x.property⟩
-    apply (IsElementary.exponential_iff (ι := emb j M)
-      (fun hφ ↦ sigmaElementary j ⟨0, Nat.zero_le _, 𝚷,
+    apply (IsElementary.exponential_iff (ι := emb j A)
+      (fun hφ ↦ sigmaElementary j A ⟨0, Nat.zero_le _, 𝚷,
         Bounding.PrenexHierarchy.zero_iff_bounded.mpr hφ⟩) _ _).mp
     exact exponential_exp x.val
 
-end sigmaDefinableElements
+end sigmaDefinableClosure
 
 section code
 
 open Bootstrapping
 
-variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `x` is the element defined by the code `c`: `c` codes the matrix of a prenex `𝚷ᴬ_[j]` formula
 in one variable, and `x` is the first component of the least element satisfying it. -/
@@ -290,11 +344,11 @@ lemma exists_definesElement [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] {x : V}
   obtain ⟨φ, hφx⟩ := mem_sigmaDefinableElements_iff.mp hx
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1))
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 j := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1))
-  obtain ⟨φ', hφ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) φ.sigma_prop
+  obtain ⟨φ', hφ'⟩ := Bounding.Prenex.models_exists_prenex (Γ' := 𝚺) φ.sigma_prop
   let χ := φ'.sigmaInv
   let θ : ArithmeticSemisentence 1 := “p. ∃ y <⁺ p, ∃ w <⁺ p, !pairDef p y w ∧ !χ.val w y”
   have hθ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 j θ := by simp [θ]
-  obtain ⟨χ', hχ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) hθ
+  obtain ⟨χ', hχ'⟩ := Bounding.Prenex.models_exists_prenex (Γ' := 𝚺) hθ
   have hS (p : V) : PrenexSatisfied 𝚷 j (p ∷ 0) ((⌜χ'.matrix.val⌝ : ℕ) : V) ↔ V ⊧/![p] χ'.val := by
     rw [Sentence.coe_quote_eq_quote, show p ∷ 0 = matrixToVec ![p] by simp,
       prenexSatisfied_quote_iff]
@@ -343,15 +397,20 @@ end code
 
 /-- The definable elements refute `𝗕𝚺 (j + 1)` once one of them is nonstandard.
 - [HP98, Lemma IV.1.41] -/
-theorem sigmaDefinableElements.not_models_BSigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (a : NonstandardElement M)
-    (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M) :
+theorem sigmaDefinableElements.not_models_BSigma [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)]
+    (a : NonstandardElement M) (ha : (a : M) ∈ sigmaDefinableElements (j + 1) M) :
     ¬(sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := by
   intro hK
-  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-    models_of_subtheory (sigmaDefinableElements.models_ISigma j (M := M))
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (Nat.le_add_left 1 j)
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺 j := models_InductionOnPrenexHierarchy_of_le (Nat.le_succ j)
+  have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺(j + 1) := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1))
+  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺 j :=
+    sigmaDefinableClosure.models_ISigma j ∅
+  have : (sigmaDefinableElements (j + 1) M)↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := j)
   have transfer {n : ℕ} (φ : 𝚺ᴬ_[j + 1].Semisentence n)
       (v : Fin n → sigmaDefinableElements (j + 1) M) : M ⊧/(Subtype.val ∘ v) φ.val ↔ _ ⊧/v φ.val :=
-    IsElementary.models_iff_of_hierarchy (Γ := 𝚺) (sigmaElementary j (M := M)) φ v
+    IsElementary.models_iff_of_hierarchy (Γ := 𝚺)
+      (sigmaDefinableClosure.sigmaElementary j ∅) φ v
   have hcast (c : ℕ) : ((c : sigmaDefinableElements (j + 1) M) : M) = c := by
     induction c with
     | zero => rfl
@@ -390,7 +449,7 @@ theorem exists_model_nonstandard_sigmaDefinableElement :
   by_contra hM
   have h₁ : ∃ x : M, φ.sigmaInv.val.Eval ![x] Empty.elim :=
     (φ.models_sigmaInv ![]).mp <| (hφ M ![] Empty.elim).mp <| by simpa [models_iff] using hM
-  obtain ⟨x, hx, h₂, -⟩ := exists_least_mem_sigmaDefinableElements (j := 0)
+  obtain ⟨x, hx, h₂, -⟩ := exists_least_mem_sigmaDefinableClosure (A := ∅) (j := 0)
     (.mkPi (φ.sigmaInv.rew Rew.emb).val Bounding.Prenex.val_hierarchy) (e := ![]) (f := fun _ ↦ 0)
     (fun i ↦ i.elim0) (fun _ ↦ (0 : sigmaDefinableElements (0 + 1) M).property) (by simpa using h₁)
   have h₀ : ¬IsNonstandardElement x := fun hns ↦ h M _ inferInstance ⟨x, hns⟩ hx
@@ -407,33 +466,16 @@ theorem exists_model_nonstandard_sigmaDefinableElement :
 
 section over
 
-variable {A : Set M}
-
-lemma subset_definableClosure (A : Set M) : A ⊆ definableClosure ℒₒᵣ A := by
-  intro b hb
-  exact ⟨⟨“#0 = &(⟨b, hb⟩ : A)”, trivial, fun x ↦ by simp⟩⟩
+lemma subset_definableClosure (A : Set M) : A ⊆ definableClosure ℒₒᵣ A :=
+  (subset_sigmaDefinableClosure A 0).trans <| definableElementsOver_mono fun _ _ ↦ trivial
 
 /-- An element defined uniquely by a formula with parameters from `A` and from
 `definableClosure ℒₒᵣ A` is definable over `A`. -/
 lemma mem_definableClosure_of_unique {n : ℕ} {ψ : ArithmeticSemiformula A (n + 1)}
     {v : Fin n → M} (hv : ∀ i, v i ∈ definableClosure ℒₒᵣ A) {b : M}
-    (hb : ∀ x, ψ.Eval (x :> v) Subtype.val ↔ x = b) : b ∈ definableClosure ℒₒᵣ A := by
-  induction n with
-  | zero => exact ⟨⟨ψ, trivial, by simpa [Matrix.empty_eq] using hb⟩⟩
-  | succ n ih =>
-    obtain ⟨θ, -, hθ⟩ := hv 0
-    apply ih (ψ := ∃¹ (θ ⇜ ![#0] ⋏ ψ ⇜ (#1 :> #0 :> fun i ↦ #i.succ.succ))) (v := Fin.tail v)
-    · intro i
-      exact hv i.succ
-    · intro x
-      have hw : Semiterm.val (v 0 :> x :> Fin.tail v) Subtype.val ∘
-          (#1 :> #0 :> fun i ↦ #i.succ.succ : Fin (n + 2) → ArithmeticSemiterm A (n + 2)) =
-            x :> v := by
-        ext i
-        cases i using Fin.cases with
-        | zero => simp
-        | succ i => cases i using Fin.cases <;> simp [Fin.tail]
-      simp [← hb x, hθ, hw, -Matrix.comp_vecCons'']
+    (hb : ∀ x, ψ.Eval (x :> v) Subtype.val ↔ x = b) : b ∈ definableClosure ℒₒᵣ A :=
+  mem_definableElementsOver_of_unique (C := fun _ ↦ True) (fun _ _ _ ↦ trivial)
+    (fun _ _ ↦ trivial) (fun _ ↦ trivial) trivial hv hb
 
 namespace definableClosure
 
@@ -468,7 +510,7 @@ lemma exists_mem_of_exists [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ} (φ : Arith
     (hf : ∀ i, f i ∈ definableClosure ℒₒᵣ A) (h : ∃ x, φ.Eval (x :> e) f) :
     ∃ x ∈ definableClosure ℒₒᵣ A, φ.Eval (x :> e) f := by
   obtain ⟨x₀, hx₀⟩ := h
-  obtain ⟨s, hs⟩ := Bounding.exists_prenexHierarchy_eval_iff.{0} (ℬ := ℬ[<, ℒₒᵣ]) φ
+  obtain ⟨s, hs⟩ := Bounding.exists_prenexHierarchy_eval_iff (ℬ := ℬ[<, ℒₒᵣ]) φ
   obtain ⟨ψ, hφψ⟩ := hs 𝚺 s le_rfl
   obtain ⟨x, hx, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 s
     (P := fun x ↦ φ.Eval (x :> e) f)
@@ -524,7 +566,7 @@ section
 
 open Tarski.Structure
 
-variable {N : Type} [ORingStructure N] [M ≡ₑ[ℒₒᵣ] N]
+variable {N : Type*} [ORingStructure N] [M ≡ₑ[ℒₒᵣ] N]
 
 namespace definableElements
 

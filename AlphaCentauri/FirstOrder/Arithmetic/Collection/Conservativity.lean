@@ -1,6 +1,5 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
 
 /-! # Prenex `𝚷ᴬ_[n + 2]`-conservativity of `𝗕𝚺 (n + 1)` over `𝗜𝚺 n`
@@ -21,48 +20,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 universe u
 
-/-- The downward closure of a model `M` of `𝗜𝚺 n` in an elementary extension of `M` is a
-`𝚺ᴬ_[n]`-elementary cut of the extension. -/
-lemma ClosedCut.isElementary_downwardClosure {n : ℕ} {M : Type*} {N : Type*} [ORingStructure M]
-    [ORingStructure N] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺n] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (e : M ≼ₑ[ℒₒᵣ] N) :
-    IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE n) (downwardClosure e.emb).endExtension.emb := by
-  let I := downwardClosure e.emb
-  apply IsElementary.prenexHierarchyLE_of_tarskiVaught
-  · intro k φ hφ v f
-    exact (Bounding.bounded_absolute I.endExtension.emb hφ v f).symm
-  · rintro m hm k φ v f ⟨x, hx⟩
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_lt hm
-    have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := m + n + 1)
-    let l := φ.val.fvSup + k
-    let ψ := φ.rew (φ.val.paramSubst fun i ↦ #(Fin.castLE (by omega) i))
-    let w : Fin l → I.carrier := fun i ↦ if h : i < k then v ⟨i, h⟩ else f (i - k)
-    have hψ (x : N) :
-        N ⊧/(x :> Subtype.val ∘ w) ψ.val ↔ φ.val.Eval (x :> Subtype.val ∘ v) (Subtype.val ∘ f) := by
-      rw [Bounding.Prenex.val_rew]
-      apply eval_toSemisentence (φ := φ.val) _ (Fin.cases (by simp) fun i ↦ by simp [w])
-      intro i
-      change (x :> Subtype.val ∘ w) (Fin.succ ⟨i + k, by omega⟩) = (f i).val
-      simp [w]
-    obtain ⟨d, hd⟩ : ∃ d : M, ∀ i, (w i).val < e d := by
-      choose g hg using fun i ↦ (w i).property
-      obtain ⟨d, hd⟩ := (Set.finite_range g).bddAbove
-      use d + 1
-      intro i
-      exact (hg i).trans_lt <| (EmbeddingClass.map_lt_map_iff e.emb).mpr <|
-        lt_succ_iff_le.mpr <| hd <| Set.mem_range_self i
-    obtain ⟨b, hb⟩ := strong_collection_tuple (n := m + n) (V := M)
-      (R := fun w y ↦ M ⊧/(y :> w) ψ.val)
-      ((Bounding.definable_of_hierarchy ((ψ.val_hierarchy.accum 𝚺).mono (by omega))
-        Empty.elim).of_iff (by simp)) d
-    let χ : ArithmeticSemiformula ℕ l :=
-      (Matrix.conj fun i ↦ “#i < &0”) 🡒 (∃¹ Rew.emb ▹ ψ.val) 🡒 (Rew.emb ▹ ψ.val).bexsLT &1
-    have h₁ : ∀ w : Fin l → N, (∀ i, w i < e d) → (∃ y, N ⊧/(y :> w) ψ.val) →
-        ∃ y < e b, N ⊧/(y :> w) ψ.val := by
-      simpa [χ, eval_emb] using (e.isElementary (φ := ∀¹* χ) trivial ![] (d :>ₙ fun _ ↦ b)).mpr <|
-        by simpa [χ, eval_emb] using hb
-    obtain ⟨y, hy, h₂⟩ := h₁ _ hd ⟨x, (hψ x).mpr hx⟩
-    exact ⟨⟨y, b, hy.le⟩, (hψ y).mp h₂⟩
-
 /-- Every model of `𝗜𝚺 n` has a cofinal extension to a model of `𝗕𝚺 (n + 1)` which is elementary
 for prenex `𝚺ᴬ_[n + 1]` formulas.
 - [HP98] -/
@@ -78,7 +35,7 @@ theorem exists_cofinal_elementarySubstructureOn_models_BSigma (n : ℕ) (M : Typ
   have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := n)
   let I := ClosedCut.downwardClosure e.emb
   have hI : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE n) I.endExtension.emb :=
-    ClosedCut.isElementary_downwardClosure e
+    ClosedCut.isElementary_downwardClosure fun _ ↦ e.isElementary trivial
   use I.carrier, inferInstance, {
     emb := I.codRestrict e.emb fun x ↦ ⟨x, le_rfl⟩
     isElementary := IsElementary.prenexHierarchyLE_succ_of_trans hI fun _ ↦ e.isElementary trivial }
@@ -98,12 +55,7 @@ theorem BSigma_succ_conservative_ISigma (n : ℕ) :
   apply complete.{0}
   intro M _ _
   obtain ⟨K, _, e, hK, -⟩ := exists_cofinal_elementarySubstructureOn_models_BSigma n M
-  apply (σ.models_piInv ![]).mpr
-  intro a
-  have h₁ := (σ.models_piInv ![]).mp (models_of_provable hK hσ) (e a)
-  have h₂ := e.isElementary ⟨n + 1, le_rfl, 𝚺, (σ.piInv.rew Rew.emb).val_prenexHierarchy⟩ ![a]
-    fun _ ↦ a
-  rw [Bounding.Prenex.val_rew, eval_emb, eval_emb, Matrix.comp_vecCons''] at h₂
-  exact h₂.mp <| by simpa [Matrix.empty_eq] using h₁
+  exact IsElementary.models_of_prenexHierarchy_pi_succ e.isElementary σ.val_prenexHierarchy
+    (models_of_provable hK hσ)
 
 end FFL.FirstOrder.Arithmetic

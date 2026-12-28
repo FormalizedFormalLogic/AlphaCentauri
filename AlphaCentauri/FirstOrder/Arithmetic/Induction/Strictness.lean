@@ -18,7 +18,7 @@ open FFL.Entailment
 -/
 theorem ISigma_strictlyWeakerThan_BSigma_succ (n : ℕ) : 𝗜𝚺 n ⪱ 𝗕𝚺 (n + 1) := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
-  have : (sigmaDefinableElements (n + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺 n := sigmaDefinableElements.models_ISigma n
+  have : (sigmaDefinableElements (n + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺 n := sigmaDefinableClosure.models_ISigma n ∅
   constructor
   · exact ISigma_weakerThan_BSigma_succ
   · intro h
@@ -40,10 +40,11 @@ theorem BSigma_strictlyWeakerThan_ISigma (n : ℕ) : 𝗕𝚺 (n + 1) ⪱ 𝗜�
   · exact BSigma_weakerThan_ISigma
   · have ha' : (a : M) ∈ sigmaDefinableElements (n + 1) M :=
       definableElementsOver_mono (fun _ hφ ↦ hφ.mono (by omega)) ha
+    have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺(n + 1))
     intro h
     exact definableCut.not_models_ISigma a ha'
       (models_of_subtheory (T := 𝗜𝚺 (n + 1)) (U := 𝗕𝚺 (n + 1)) <|
-        definableCut.models_BSigma (j := n) a)
+        definableCut.models_BSigma n ∅)
 
 @[zoo]
 instance : 𝗕𝚺 2 ⪱ 𝗜𝚺 2 := BSigma_strictlyWeakerThan_ISigma 1
@@ -57,7 +58,7 @@ theorem ElementaryArithmetic_strictlyWeakerThan_ElementaryArithmetic_union_BSigm
     𝗘𝗔 ⪱ 𝗘𝗔 ∪ 𝗕𝚺₁ := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
   have : (sigmaDefinableElements 1 M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
-    sigmaDefinableElements.models_ElementaryArithmetic 0
+    sigmaDefinableClosure.models_ElementaryArithmetic 0 ∅
   constructor
   · exact WeakerThan.ofSubset Set.subset_union_left
   · intro h
@@ -92,9 +93,10 @@ theorem ElementaryArithmetic_union_BSigma1_strictlyWeakerThan_ISigma1 : 𝗘𝗔
     · exact (inferInstance : 𝗘𝗔 ⪯ 𝗜𝚺₁).pbl (by_axm hφ)
     · exact (BSigma_weakerThan_ISigma (n := 0)).pbl (by_axm hφ)
   · intro h
-    have : (definableCut 0 M).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁ :=
+    have : M↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁)
+    have : (definableCut 0 (∅ : Set M)).carrier↓[ℒₒᵣ] ⊧* 𝗘𝗔 ∪ 𝗕𝚺₁ :=
       Semantics.ModelsSet.union_iff.mpr
-        ⟨definableCut.models_ElementaryArithmetic, definableCut.models_BSigma a⟩
+        ⟨definableCut.models_ElementaryArithmetic 0 ∅, definableCut.models_BSigma 0 ∅⟩
     exact definableCut.not_models_ISigma a ha <|
       models_of_subtheory (T := 𝗜𝚺₁) (U := 𝗘𝗔 ∪ 𝗕𝚺₁) this
 
@@ -106,7 +108,7 @@ theorem ElementaryArithmetic_union_BSigma1_strictlyWeakerThan_ISigma1 : 𝗘𝗔
 theorem ISigma0_strictlyWeakerThan_IDelta1 : 𝗜𝚺₀ ⪱ 𝗜𝚫₁ := by
   obtain ⟨M, _, _, a, ha⟩ := exists_model_nonstandard_sigmaDefinableElement
   have hEA : (sigmaDefinableElements 1 M)↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
-    sigmaDefinableElements.models_ElementaryArithmetic 0
+    sigmaDefinableClosure.models_ElementaryArithmetic 0 ∅
   constructor
   · infer_instance
   · intro h

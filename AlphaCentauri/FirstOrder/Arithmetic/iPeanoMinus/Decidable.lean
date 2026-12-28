@@ -310,7 +310,7 @@ private lemma derivable_of_provable_open {k : ℕ} {φ : ArithmeticSemisentence 
 @[simp, grind .]
 theorem provable_not_lt_zero : 𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x, ¬x < 0” := by
   have h : 𝗣𝗔⁻ ⊢ ∀¹* (“x. ¬x < 0” : ArithmeticSemisentence 1) :=
-    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by simp [models_iff]
+    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by simp
   simpa [allClosure_succ, Semiformula.Operator.lt_def]
     using provable_toIntuitionistic_of_open (by simp) h
 
@@ -320,7 +320,7 @@ theorem provable_not_lt_zero : 𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x, ¬x < 0” := by
 @[simp, grind .]
 theorem provable_lt_succ_self : 𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x, x < x + 1” := by
   have h : 𝗣𝗔⁻ ⊢ ∀¹* (“x. x < x + 1” : ArithmeticSemisentence 1) :=
-    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by simp [models_iff]
+    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by simp
   simpa [allClosure_succ, Semiformula.Operator.lt_def]
     using provable_toIntuitionistic_of_open (by simp) h
 
@@ -330,10 +330,7 @@ theorem provable_lt_succ_self : 𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x, x < x + 1” :=
 @[simp, grind .]
 theorem provable_lt_succ_of_lt : 𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x u, x < u → x < u + 1” := by
   have h : 𝗣𝗔⁻ ⊢ ∀¹* (“u x. x < u → x < u + 1” : ArithmeticSemisentence 2) :=
-    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by
-      simp only [models_iff, Semiformula.eval_allClosure]
-      intro e
-      simpa using fun hx : e 1 < e 0 ↦ lt_trans hx (lt_add_one (e 0))
+    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by simpa using fun _ ↦ le_of_lt
   have d := derivable_of_provable_open (by simp) h ![&0, &1]
   have i : Derivable Γ₀ ((ᵢ“&1 < &0” : Propositionᵢ ℒₒᵣ) 🡒 ᵢ“&1 < &0 + 1”) := by
     apply Derivable.deduct
@@ -356,10 +353,7 @@ theorem provable_lt_succ_of_lt : 𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x u, x < u → x 
 theorem provable_lt_or_eq_of_lt_succ :
     𝗶𝗣𝗔⁻ ⊢ ᵢ“∀ x u, x < u + 1 → x < u ∨ x = u” := by
   have h : 𝗣𝗔⁻ ⊢ ∀¹* (“u x. x < u + 1 → x < u ∨ x = u” : ArithmeticSemisentence 2) :=
-    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by
-      simp only [models_iff, Semiformula.eval_allClosure]
-      intro e
-      simpa [lt_succ_iff_le] using fun hx : e 1 ≤ e 0 ↦ lt_or_eq_of_le hx
+    complete.{0} 𝗣𝗔⁻ _ fun M _ _ ↦ by simpa using fun _ ↦ lt_or_eq_of_le
   have d := derivable_of_provable_open (by simp) h ![&0, &1]
   have i : Derivable Γ₀ ((ᵢ“&1 < &0 + 1” : Propositionᵢ ℒₒᵣ) 🡒 ᵢ“&1 < &0 ∨ &1 = &0”) := by
     apply Derivable.deduct

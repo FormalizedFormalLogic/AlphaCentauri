@@ -1,7 +1,7 @@
 module
 
 public import Foundation.Logic.Disjunctive
-public import Foundation.Propositional.Hilbert.Basic
+public import Foundation.Propositional.Logic.Basic
 
 /-!
 # Sequent calculus of intuitionistic propositional logic
@@ -224,9 +224,9 @@ instance : Entailment.Int (𝐋𝐉⁰ : LJ α) where
         ((eta (B 🡒 C)).modusPonens (eta B))⟩
   efq := ⟨positiveImply (eta ⊥).falsumElim⟩
 
-/-- A sequent is derivable if and only if its succedent is provable in the Hilbert system from its
-antecedent. -/
-theorem derivable_iff : Γ ⊢ᴸᴶ⁰ A ↔ {B | B ∈ Γ} *⊢[(Hilbert.Int : Hilbert α)] A := by
+/-- A sequent is derivable if and only if its succedent is provable in intuitionistic propositional
+logic from its antecedent. -/
+theorem derivable_iff : Γ ⊢ᴸᴶ⁰ A ↔ {B | B ∈ Γ} *⊢[(𝐈𝐧𝐭 : Logic α)] A := by
   constructor
   · rintro ⟨d⟩
     induction d with
@@ -247,10 +247,9 @@ theorem derivable_iff : Γ ⊢ᴸᴶ⁰ A ↔ {B | B ∈ Γ} *⊢[(Hilbert.Int :
   · rintro ⟨Δ, hΔ, h⟩
     induction Δ generalizing A with
     | nil =>
-      obtain ⟨p⟩ := FiniteContext.emptyPrf h
+      replace h := FiniteContext.emptyPrf h
       suffices (𝐋𝐉⁰ : LJ α) ⊢ A from Derivable.weakening this (by simp)
-      clear h
-      induction p with
+      induction (h : Logic.MinimalOf _ A) with
       | axm h =>
         obtain ⟨B, rfl⟩ := h
         exact efq
@@ -260,12 +259,12 @@ theorem derivable_iff : Γ ⊢ᴸᴶ⁰ A ↔ {B | B ∈ Γ} *⊢[(Hilbert.Int :
       exact (ih (by grind) (FiniteContext.deduct h)).modusPonens <| .eta <| hΔ B <| by simp
 
 /-- The sequent calculus proves exactly the theorems of intuitionistic propositional logic. -/
-theorem provable_iff_provable_int : (𝐋𝐉⁰ : LJ α) ⊢ A ↔ (Hilbert.Int : Hilbert α) ⊢ A := by
+theorem provable_iff_provable_int : (𝐋𝐉⁰ : LJ α) ⊢ A ↔ 𝐈𝐧𝐭 ⊢ A := by
   have h : {B : Formula α | B ∈ (0 : Sequent α)} = ∅ := by simp
-  rw [Context.provable_iff_provable (𝓢 := (Hilbert.Int : Hilbert α)), ← h]
+  rw [Context.provable_iff_provable (𝓢 := (𝐈𝐧𝐭 : Logic α)), ← h]
   exact derivable_iff
 
-instance : (𝐋𝐉⁰ : LJ α) ≊ (Hilbert.Int : Hilbert α) :=
+instance : (𝐋𝐉⁰ : LJ α) ≊ (𝐈𝐧𝐭 : Logic α) :=
   Equiv.iff.mpr fun _ ↦ provable_iff_provable_int
 
 instance : Disjunctive (𝐋𝐉⁰ : LJ α) where
@@ -279,7 +278,7 @@ instance : Disjunctive (𝐋𝐉⁰ : LJ α) where
 end LJ
 
 /-- The disjunction property of intuitionistic propositional logic. -/
-instance : Entailment.Disjunctive (Hilbert.Int : Hilbert α) where
+instance : Entailment.Disjunctive (𝐈𝐧𝐭 : Logic α) where
   disjunctive h :=
     (Entailment.disjunctive <| LJ.provable_iff_provable_int.mpr h).imp
       LJ.provable_iff_provable_int.mp LJ.provable_iff_provable_int.mp

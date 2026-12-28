@@ -98,22 +98,22 @@ lemma isMaximal_leaf : World.IsMaximal (M := M.addLeaves m hm) (leaf x) := by
 lemma forces_addLeaves_leaf (hmax : (m x).IsMaximal) :
     leaf x ⊩[M.addLeaves m hm] A ↔ m x ⊩ A := by
   induction A with
-  | hatom a => rfl
-  | hfalsum => rfl
-  | hand A B ihA ihB => exact and_congr ihA ihB
-  | hor A B ihA ihB => exact or_congr ihA ihB
-  | himp A B ihA ihB =>
+  | atom a => rfl
+  | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB =>
     rw [forces_imp_of_isMaximal isMaximal_leaf, forces_imp_of_isMaximal hmax, ihA, ihB]
 
 @[simp, grind =]
 lemma forces_addLeaves_world (hmax : ∀ x, (m x).IsMaximal) :
     world x ⊩[M.addLeaves m hm] A ↔ x ⊩ A := by
   induction A generalizing x with
-  | hatom a => rfl
-  | hfalsum => rfl
-  | hand A B ihA ihB => exact and_congr ihA ihB
-  | hor A B ihA ihB => exact or_congr ihA ihB
-  | himp A B ihA ihB =>
+  | atom a => rfl
+  | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB =>
     constructor
     · intro h y Rxy hA
       exact ihB.mp <| h (world y) Rxy (ihA.mpr hA)

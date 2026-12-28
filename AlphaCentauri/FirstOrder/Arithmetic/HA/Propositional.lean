@@ -22,7 +22,7 @@ propositional logic of `𝗛𝗔` is intuitionistic propositional logic.
 namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic
 
 open FFL.Entailment ProvabilityAbstraction
-open Propositional (Hilbert Realization)
+open Propositional (Realization)
 open Propositional.Kripke (WithLeaves)
 open Propositional.Kripke.WithLeaves Propositional.Kripke.Model Propositional.Kripke.Model.World
 open Kripke.Structure Kripke.Structure.ofLeaves
@@ -91,11 +91,11 @@ interpretation under every realization.
 - [AB05]
 - [Tro73] -/
 theorem forall_provable_interpret_iff {α : Type*} {A : Propositional.Formula α} :
-    (∀ f : Realization α ℒₒᵣ, 𝗛𝗔 ⊢ A.interpret f) ↔ (Hilbert.Int : Hilbert α) ⊢ A := by
+    (∀ f : Realization α ℒₒᵣ, 𝗛𝗔 ⊢ A.interpret f) ↔ 𝐈𝐧𝐭 ⊢ A := by
   constructor
   · intro h
     by_contra hA
-    rw [Propositional.Hilbert.Int.provable_iff_forall_finite_kripke] at hA
+    rw [Propositional.Logic.Int.provable_iff_forall_finite_kripke] at hA
     push Not at hA
     obtain ⟨κ, N, _, _, hN⟩ := hA
     obtain ⟨x₀, hx₀⟩ := not_forall.mp hN
@@ -107,7 +107,7 @@ theorem forall_provable_interpret_iff {α : Type*} {A : Propositional.Formula α
         (𝗣𝗔.standardProvability.exactHeight (i x))ⁱ ↔ x = y := by
       intro x y
       rw [forces_leaf_iff, Semiformula.eval_toClassical_toIntuitionistic]
-      simpa [models_iff, Matrix.empty_eq, Empty.eq_elim, hi.eq_iff] using hM y (i x)
+      simpa [Matrix.empty_eq, Empty.eq_elim, hi.eq_iff] using hM y (i x)
     choose m hm hmax using exists_rel_isMaximal (M := N)
     let f : Realization α ℒₒᵣ := ⟨fun a ↦
       upperSetSentence (fun x ↦ (𝗣𝗔.standardProvability.exactHeight (i x))ⁱ) N.Rel
@@ -124,7 +124,7 @@ theorem forall_provable_interpret_iff {α : Type*} {A : Propositional.Formula α
       sound_theory (h f) (models_ofLeaves (R := N.Rel) (M := M)) (WithLeaves.world x₀)
     exact hx₀ <| (forces_addLeaves_world hmax).mp hK
   · intro h f
-    exact Propositional.Hilbert.Int.provable_interpret h
+    exact Propositional.Logic.Int.provable_interpret h
 
 /-- de Jongh's theorem. -/
 alias deJongh := forall_provable_interpret_iff

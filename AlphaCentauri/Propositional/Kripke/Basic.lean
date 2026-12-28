@@ -1,7 +1,7 @@
 module
 
 public import Foundation.Logic.Semantics
-public import Foundation.Propositional.Hilbert.Basic
+public import Foundation.Propositional.Logic.Basic
 public import Mathlib.Order.Preorder.Finite
 
 /-!
@@ -94,11 +94,11 @@ lemma forces_imp : x ⊩ A 🡒 B ↔ ∀ y, x ≼ y → y ⊩ A → y ⊩ B := 
 @[grind →]
 lemma Forces.mono (Rxy : x ≼ y) (h : x ⊩ A) : y ⊩ A := by
   induction A generalizing x y with
-  | hatom a => exact M.val_persistent Rxy h
-  | hfalsum => exact h
-  | hand A B ihA ihB => exact ⟨ihA Rxy h.left, ihB Rxy h.right⟩
-  | hor A B ihA ihB => exact h.imp (ihA Rxy) (ihB Rxy)
-  | himp A B => exact fun z Ryz ↦ h z (M.rel_trans Rxy Ryz)
+  | atom a => exact M.val_persistent Rxy h
+  | falsum => exact h
+  | and A B ihA ihB => exact ⟨ihA Rxy h.left, ihB Rxy h.right⟩
+  | or A B ihA ihB => exact h.imp (ihA Rxy) (ihB Rxy)
+  | imp A B => exact fun z Ryz ↦ h z (M.rel_trans Rxy Ryz)
 
 /-- At a maximal world, implication is read at that world alone. -/
 @[grind =]
@@ -131,11 +131,9 @@ open Kripke Kripke.Model Kripke.Model.World
 
 variable {κ α : Type*} {A : Formula α}
 
-theorem Hilbert.Int.kripke_sound (M : Kripke.Model κ α) (h : (Hilbert.Int : Hilbert α) ⊢ A) :
-    M ⊧ A := by
+theorem Logic.Int.kripke_sound (M : Kripke.Model κ α) (h : 𝐈𝐧𝐭 ⊢ A) : M ⊧ A := by
   intro x
-  obtain ⟨p⟩ := h
-  induction p generalizing x with
+  induction (h : Logic.MinimalOf _ A) generalizing x with
   | axm hA =>
     obtain ⟨B, rfl⟩ := hA
     exact fun _ _ h ↦ h.elim

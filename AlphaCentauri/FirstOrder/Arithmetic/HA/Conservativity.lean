@@ -170,9 +170,8 @@ private lemma derivable_dn_of_friedman_rew {n : ℕ} {φ : ArithmeticSemiproposi
     have h := derivable_dn_of_friedman_ball (θ := (ω.q ▹ φ)ⁱ)
       (X := (ω.q ▹ φ)ᴺ^[Rew.bShift ▹ A]) (A := A) (s := ω t) <| by
         simpa [free, ← TransitiveRewriting.comp_app, free_friedmanTranslation,
-          Semiformula.rew_doubleNegation, Semiformula.toIntuitionistic_rew,
-          Rew.bShift_free_eq_shift, Semiformulaᵢ.rew_friedmanTranslation]
-          using ih (Rew.free.comp ω.q) (shift A)
+          Semiformula.toIntuitionistic_rew, Rew.bShift_free_eq_shift,
+          Semiformulaᵢ.rew_friedmanTranslation] using ih (Rew.free.comp ω.q) (shift A)
     simpa [Semiformula.ball_eq, Semiformula.imp_eq, Semiformula.Operator.lt_def,
       Semiformula.rew_rel, Semiformula.rew_nrel, Matrix.fun_eq_vec_two, neg_def] using h
   | exs n φ _ ih =>
@@ -180,9 +179,8 @@ private lemma derivable_dn_of_friedman_rew {n : ℕ} {φ : ArithmeticSemiproposi
     have h := derivable_dn_of_friedman_exs (φ := (ω.q ▹ φ)ⁱ)
       (X := (ω.q ▹ φ)ᴺ^[Rew.bShift ▹ A]) (A := A) <| by
         simpa [free, ← TransitiveRewriting.comp_app, free_friedmanTranslation,
-          Semiformula.rew_doubleNegation, Semiformula.toIntuitionistic_rew,
-          Rew.bShift_free_eq_shift, Semiformulaᵢ.rew_friedmanTranslation]
-          using ih (Rew.free.comp ω.q) (shift A)
+          Semiformula.toIntuitionistic_rew, Rew.bShift_free_eq_shift,
+          Semiformulaᵢ.rew_friedmanTranslation] using ih (Rew.free.comp ω.q) (shift A)
     simpa [neg_def] using h
   | operator R hR n t =>
     intro ω A
@@ -257,7 +255,7 @@ theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
     apply Theory.Proof.small_complete
     apply consequence_iff.mpr
     intro M _ _ hM
-    simpa [models_iff] using models_of_provable hM h
+    simpa using models_of_provable hM h
   have himp := derivable_of_provable_allClosure_heyting
     (provable_imp_of_peano hψ h') fun i ↦ &(i : ℕ)
   simp only [LogicalConnective.HomClass.map_imply, Semiformula.toIntuitionistic_verum,
@@ -278,7 +276,7 @@ theorem provable_of_provable_dneg {k : ℕ} {ψ : ArithmeticSemisentence k}
   apply Theory.Proof.small_complete
   apply consequence_iff.mpr
   intro M _ _ hM
-  simpa [models_iff, Semiformulaᵢ.neg_def] using models_toClassical_of_provable h hM
+  simpa [Semiformulaᵢ.neg_def] using models_toClassical_of_provable h hM
 
 instance : 𝗛𝗔.HierarchyClassicalDNERuleOn 𝚺 1 where
   dne h hσ := provable_of_provable_dneg (k := 0) hσ h

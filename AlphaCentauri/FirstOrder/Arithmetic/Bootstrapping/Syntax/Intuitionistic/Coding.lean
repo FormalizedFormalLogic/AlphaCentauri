@@ -226,7 +226,7 @@ lemma quote_inj_iff {σ π : Semisentenceᵢ L n} : (⌜σ⌝ : V) = ⌜π⌝ �
 @[simp, grind =]
 lemma val_quote {m ξ} {bv : Fin m → V} {fv : ξ → V} (σ : Semisentenceᵢ L n) :
     (⌜σ⌝ : ArithmeticSemiterm ξ m).val bv fv = ⌜σ⌝ := by
-  simp [gödelNumber'_def, quote_eq_encode, numeral_eq_natCast]
+  simp [gödelNumber'_def, quote_eq_encode]
 
 @[simp, grind =]
 lemma coe_quote {ξ m} (σ : Semisentenceᵢ L n) :
@@ -351,7 +351,7 @@ instance substNumeralsᵢ.defined :
       v 0 = substᵢ ℒₒᵣ (matrixToVec fun i ↦ numeral (v i.succ.succ)) (v 1) ↔
       ∃ x, ↑k = len x ∧ (∀ i : Fin k, x.[↑↑i] = numeral (v i.succ.succ)) ∧
         v 0 = substᵢ ℒₒᵣ x (v 1) by
-    simpa [substNumeralsᵢ, numeral_eq_natCast]
+    simpa [substNumeralsᵢ]
   constructor
   · intro h
     use matrixToVec fun i ↦ numeral (v i.succ.succ)
@@ -381,7 +381,7 @@ instance substNumeralParamsᵢ.defined :
       v 0 = substᵢ ℒₒᵣ (numeral (v 2) ∷ matrixToVec fun i ↦ ^#↑i) (v 1) ↔
       ∃ x, ↑(k + 1) = len x ∧ x.[0] = numeral (v 2) ∧ (∀ (i : Fin k), x.[↑i + 1] = ^#↑i) ∧
         v 0 = substᵢ ℒₒᵣ x (v 1) by
-    simpa [substNumeralParamsᵢ, numeral_eq_natCast]
+    simpa [substNumeralParamsᵢ]
   constructor
   · intro h
     use numeral (v 2) ∷ matrixToVec fun i : Fin k ↦ ^#↑i

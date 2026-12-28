@@ -129,10 +129,10 @@ theorem sound {M : Type*} [Nonempty M] [Tarski.Structure ℒₒᵣ M]
     {Γ Ξ} : (d : Γ ⊢ᴵ[𝓢]! Ξ) → (f : ℕ → M) → (∀ φ ∈ Γ, φᶜ.Eval ![] f) →
       Ξ.elim False (·ᶜ.Eval ![] f)
   | axm h, f, _ => by
-      simpa [models_iff, Matrix.empty_eq] using Theoryᵢ.models_toClassical_iff.mp hT _ h
+      simpa [Matrix.empty_eq] using Theoryᵢ.models_toClassical_iff.mp hT _ h
   | ind (Γ := Γ) φ hφ t d₀ d, f, hΓ => by
       have key := by
-        simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
+        simpa [Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
           Matrix.constant_eq_singleton] using hD φ hφ
       suffices ∀ x, φᶜ.Eval ![x] f by
         simpa [Matrix.constant_eq_singleton] using this (t.val ![] f)

@@ -24,8 +24,8 @@ subformulas of `A`, and contains a disjunct of each of its disjunctions. -/
 structure PrimeSet (A : Formula α) where
   formulas : Finset (Formula α)
   subset_subformulas : formulas ⊆ A.subformulas
-  mem_of_provable : ∀ B ∈ A.subformulas, ↑formulas *⊢[(Hilbert.Int : Hilbert α)] B → B ∈ formulas
-  unprovable_bot : ↑formulas *⊬[(Hilbert.Int : Hilbert α)] ⊥
+  mem_of_provable : ∀ B ∈ A.subformulas, ↑formulas *⊢[(𝐈𝐧𝐭 : Logic α)] B → B ∈ formulas
+  unprovable_bot : ↑formulas *⊬[(𝐈𝐧𝐭 : Logic α)] ⊥
   mem_or_mem : ∀ {B C}, B ⋎ C ∈ formulas → B ∈ formulas ∨ C ∈ formulas
 
 namespace PrimeSet
@@ -42,17 +42,17 @@ instance : Finite (PrimeSet A) :=
     (fun _ _ h ↦ formulas_injective (congrArg Subtype.val h))
 
 lemma exists_extension {Γ : Finset (Formula α)} (hΓ : Γ ⊆ A.subformulas)
-    (h : ↑Γ *⊬[(Hilbert.Int : Hilbert α)] C) :
-    ∃ x : PrimeSet A, Γ ⊆ x.formulas ∧ ↑x.formulas *⊬[(Hilbert.Int : Hilbert α)] C := by
+    (h : ↑Γ *⊬[(𝐈𝐧𝐭 : Logic α)] C) :
+    ∃ x : PrimeSet A, Γ ⊆ x.formulas ∧ ↑x.formulas *⊬[(𝐈𝐧𝐭 : Logic α)] C := by
   classical
   let s := A.subformulas.powerset.filter
-    fun Δ : Finset (Formula α) ↦ ↑Δ *⊬[(Hilbert.Int : Hilbert α)] C
+    fun Δ : Finset (Formula α) ↦ ↑Δ *⊬[(𝐈𝐧𝐭 : Logic α)] C
   obtain ⟨Δ, hΓΔ, hΔ⟩ := s.exists_le_maximal <|
     Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hΓ, h⟩
   obtain ⟨hΔsub, hΔC⟩ := Finset.mem_filter.mp hΔ.prop
   rw [Finset.mem_powerset] at hΔsub
   have insert_provable : ∀ D ∈ A.subformulas, D ∉ Δ →
-      insert D (Δ : Set (Formula α)) *⊢[(Hilbert.Int : Hilbert α)] C := by
+      insert D (Δ : Set (Formula α)) *⊢[(𝐈𝐧𝐭 : Logic α)] C := by
     intro D hD hDΔ
     by_contra hC
     have : insert D Δ ∈ s := by
@@ -62,11 +62,11 @@ lemma exists_extension {Γ : Finset (Formula α)} (hΓ : Γ ⊆ A.subformulas)
       · rwa [Finset.coe_insert]
     exact hDΔ <| hΔ.le_of_ge this (Finset.subset_insert _ _) (Finset.mem_insert_self _ _)
   have mem_of_provable :
-      ∀ D ∈ A.subformulas, ↑Δ *⊢[(Hilbert.Int : Hilbert α)] D → D ∈ Δ := by
+      ∀ D ∈ A.subformulas, ↑Δ *⊢[(𝐈𝐧𝐭 : Logic α)] D → D ∈ Δ := by
     intro D hD hΔD
     by_contra hDΔ
     exact hΔC <| Context.mdp (Context.deduct (insert_provable D hD hDΔ)) hΔD
-  have unprovable_bot : ↑Δ *⊬[(Hilbert.Int : Hilbert α)] ⊥ :=
+  have unprovable_bot : ↑Δ *⊬[(𝐈𝐧𝐭 : Logic α)] ⊥ :=
     fun hbot ↦ hΔC <| Context.mdp (Context.of efq) hbot
   have mem_or_mem : ∀ {D E}, D ⋎ E ∈ Δ → D ∈ Δ ∨ E ∈ Δ := by
     intro D E hDE
@@ -101,12 +101,12 @@ lemma rel_iff {x y : (canonicalModel A).World} : x ≼ y ↔ x.formulas ⊆ y.fo
 lemma truthlemma {x : (canonicalModel A).World} (hB : B ∈ A.subformulas) :
     x ⊩ B ↔ B ∈ x.formulas := by
   induction B generalizing x with
-  | hatom a => rfl
-  | hfalsum =>
+  | atom a => rfl
+  | falsum =>
     constructor
     · exact False.elim
     · exact fun h ↦ x.unprovable_bot (Context.by_axm h)
-  | hand B C ihB ihC =>
+  | and B C ihB ihC =>
     have hsub := Formula.subformulas.mem_and hB
     rw [forces_and, ihB hsub.left, ihC hsub.right]
     constructor
@@ -120,7 +120,7 @@ lemma truthlemma {x : (canonicalModel A).World} (hB : B ∈ A.subformulas) :
           Context.mdp (Context.of and₁) (Context.by_axm h)
       · exact x.mem_of_provable _ hsub.right <|
           Context.mdp (Context.of and₂) (Context.by_axm h)
-  | hor B C ihB ihC =>
+  | or B C ihB ihC =>
     have hsub := Formula.subformulas.mem_or hB
     rw [forces_or, ihB hsub.left, ihC hsub.right]
     constructor
@@ -128,12 +128,12 @@ lemma truthlemma {x : (canonicalModel A).World} (hB : B ∈ A.subformulas) :
       · exact x.mem_of_provable _ hB <| Context.mdp (Context.of or₁) (Context.by_axm h)
       · exact x.mem_of_provable _ hB <| Context.mdp (Context.of or₂) (Context.by_axm h)
     · exact x.mem_or_mem
-  | himp B C ihB ihC =>
+  | imp B C ihB ihC =>
     have hsub := Formula.subformulas.mem_imp hB
     constructor
     · intro h
       by_contra hBC
-      have hC : ↑(insert B x.formulas) *⊬[(Hilbert.Int : Hilbert α)] C := by
+      have hC : ↑(insert B x.formulas) *⊬[(𝐈𝐧𝐭 : Logic α)] C := by
         rw [Finset.coe_insert]
         by_contra hC
         exact hBC <| x.mem_of_provable _ hB (Context.deduct hC)
@@ -151,7 +151,7 @@ end canonicalModel
 
 end Kripke
 
-namespace Hilbert.Int
+namespace Logic.Int
 
 universe u
 
@@ -160,7 +160,7 @@ variable {α : Type u} {A : Formula α}
 /-- Intuitionistic propositional logic is complete for Kripke models, already for those on finite
 partial orders. -/
 theorem provability_TFAE : [
-    (Hilbert.Int : Hilbert α) ⊢ A,
+    𝐈𝐧𝐭 ⊢ A,
     ∀ {κ : Type u} (M : Kripke.Model κ α), M ⊧ A,
     ∀ {κ : Type u} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A
   ].TFAE := by
@@ -170,7 +170,7 @@ theorem provability_TFAE : [
     classical
     intro h
     by_contra hA
-    have hempty : ↑(∅ : Finset (Formula α)) *⊬[(Hilbert.Int : Hilbert α)] A := by
+    have hempty : ↑(∅ : Finset (Formula α)) *⊬[(𝐈𝐧𝐭 : Logic α)] A := by
       rw [Finset.coe_empty]
       by_contra hA'
       exact hA (Context.emptyPrf hA')
@@ -180,16 +180,15 @@ theorem provability_TFAE : [
   tfae_finish
 
 theorem provable_iff_forall_kripke :
-    (Hilbert.Int : Hilbert α) ⊢ A ↔
-      ∀ {κ : Type u} (M : Kripke.Model κ α), M ⊧ A :=
+    𝐈𝐧𝐭 ⊢ A ↔ ∀ {κ : Type u} (M : Kripke.Model κ α), M ⊧ A :=
   provability_TFAE.out 1 2
 
 theorem provable_iff_forall_finite_kripke :
-    (Hilbert.Int : Hilbert α) ⊢ A ↔
+    𝐈𝐧𝐭 ⊢ A ↔
       ∀ {κ : Type u} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A :=
   provability_TFAE.out 1 3
 
-end Hilbert.Int
+end Logic.Int
 
 end FFL.Propositional
 

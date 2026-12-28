@@ -155,7 +155,7 @@ lemma models_nat_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝐋𝐉𝐈[𝗶
   obtain ⟨d⟩ := h
   have := d.sound (M := ℕ) (PeanoMinus.models_iff_toClassical.mp inferInstance)
     (fun φ _ ↦ models_succInd φᶜ) (fun _ ↦ 0) (by simp)
-  simpa [models_iff] using this
+  simpa using this
 
 /-- An instance of an open formula is provable if and only if the classical reading of the
 formula is true in `ℕ`. -/
@@ -342,8 +342,7 @@ lemma slash_of_mem_iPeanoMinus {σ : Sentenceᵢ ℒₒᵣ} (hσ : σ ∈ 𝗶�
       have hlt : c 1 < c 0 := by simpa using (slash_iff_eval_of_open (by simp)).mp hlt
       use c 0 - c 1
       apply (slash_iff_eval_of_open (by simp)).mpr
-      simp
-      omega
+      simpa [-lt_succ_iff_le, Nat.add_sub_of_le hlt.le] using Nat.lt_succ_of_le (Nat.sub_le _ _)
     · exact h
   | zeroLtOne => exact slash_of_provable_of_open (by simp) hp
   | addZero | zeroLe | oneLeOfZeroLt | mulZero | mulOne | ltIrrefl =>
@@ -485,7 +484,7 @@ namespace HeytingArithmetic
 
 instance (F : ArithmeticSentence → Prop) : 𝗛𝗔.ClassicalSoundOn F where
   sound h _ := by
-    simpa [models_iff] using InductionCalculus.models_nat_of_provable (provable_iff.mp h)
+    simpa using InductionCalculus.models_nat_of_provable (provable_iff.mp h)
 
 /-- The disjunction property of `𝗛𝗔`.
 - [TvD88] -/

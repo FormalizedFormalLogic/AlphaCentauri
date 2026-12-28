@@ -33,14 +33,14 @@ lemma models_iff_toClassical :
     | equal π hπ =>
       exact Theoryᵢ.models_toClassical_iff.mp (Theoryᵢ.models_toClassical_equality_iff.mpr <|
         models_theory_iff.mpr fun σ hσ ↦ models_theory_iff.mp h σ (.equal σ hσ)) π hπ
-    | succNeZero => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.succNeZero
-    | succInj => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.succInj
-    | zeroOrSucc => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.zeroOrSucc
-    | addZero => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.addZero
-    | addSucc => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.addSucc
-    | mulZero => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.mulZero
-    | mulSucc => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.mulSucc
-    | ltDef => simpa [models_iff] using models_theory_iff.mp h _ IsRobinsonQAxiom.ltDef
+    | succNeZero => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.succNeZero
+    | succInj => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.succInj
+    | zeroOrSucc => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.zeroOrSucc
+    | addZero => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.addZero
+    | addSucc => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.addSucc
+    | mulZero => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.mulZero
+    | mulSucc => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.mulSucc
+    | ltDef => simpa using models_theory_iff.mp h _ IsRobinsonQAxiom.ltDef
   · intro h
     apply models_theory_iff.mpr
     intro σ hσ
@@ -49,14 +49,14 @@ lemma models_iff_toClassical :
       exact models_theory_iff.mp
         (Theoryᵢ.models_toClassical_equality_iff.mp <|
           Theoryᵢ.models_toClassical_iff.mpr fun π hπ ↦ h π (.equal π hπ)) σ hσ
-    | succNeZero => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.succNeZero
-    | succInj => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.succInj
-    | zeroOrSucc => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.zeroOrSucc
-    | addZero => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.addZero
-    | addSucc => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.addSucc
-    | mulZero => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.mulZero
-    | mulSucc => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.mulSucc
-    | ltDef => simpa [models_iff] using h _ IsIntuitionisticRobinsonQAxiom.ltDef
+    | succNeZero => simpa using h _ IsIntuitionisticRobinsonQAxiom.succNeZero
+    | succInj => simpa using h _ IsIntuitionisticRobinsonQAxiom.succInj
+    | zeroOrSucc => simpa using h _ IsIntuitionisticRobinsonQAxiom.zeroOrSucc
+    | addZero => simpa using h _ IsIntuitionisticRobinsonQAxiom.addZero
+    | addSucc => simpa using h _ IsIntuitionisticRobinsonQAxiom.addSucc
+    | mulZero => simpa using h _ IsIntuitionisticRobinsonQAxiom.mulZero
+    | mulSucc => simpa using h _ IsIntuitionisticRobinsonQAxiom.mulSucc
+    | ltDef => simpa using h _ IsIntuitionisticRobinsonQAxiom.ltDef
 
 variable {σ : Sentence ℒₒᵣ}
 

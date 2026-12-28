@@ -38,74 +38,29 @@ lemma models_iff_toClassical :
     | equal π hπ =>
       exact Theoryᵢ.models_toClassical_iff.mp (Theoryᵢ.models_toClassical_equality_iff.mpr <|
         models_theory_iff.mpr fun σ hσ ↦ models_theory_iff.mp h σ (.equal σ hσ)) π hπ
-    | addZero =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.addZero
-    | addAssoc =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.addAssoc
-    | addComm =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.addComm
+    | addZero => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.addZero
+    | addAssoc => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.addAssoc
+    | addComm => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.addComm
     | addEqOfLt =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
+      simpa [Semiformula.bexsLTSucc, Semiformula.bexsLT]
         using models_theory_iff.mp h _ IsPeanoMinusAxiom.addEqOfLt
     | zeroLe =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
+      simpa [Semiformula.Operator.LE.def_of_Eq_of_LT]
         using models_theory_iff.mp h _ IsPeanoMinusAxiom.zeroLe
-    | zeroLtOne =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.zeroLtOne
+    | zeroLtOne => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.zeroLtOne
     | oneLeOfZeroLt =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
+      simpa [Semiformula.Operator.LE.def_of_Eq_of_LT]
         using models_theory_iff.mp h _ IsPeanoMinusAxiom.oneLeOfZeroLt
-    | addLtAdd =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.addLtAdd
-    | mulZero =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulZero
-    | mulOne =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulOne
-    | mulAssoc =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulAssoc
-    | mulComm =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulComm
-    | mulLtMul =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulLtMul
-    | distr =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.distr
-    | ltIrrefl =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.ltIrrefl
-    | ltTrans =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.ltTrans
-    | ltTri =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using models_theory_iff.mp h _ IsPeanoMinusAxiom.ltTri
+    | addLtAdd => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.addLtAdd
+    | mulZero => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulZero
+    | mulOne => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulOne
+    | mulAssoc => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulAssoc
+    | mulComm => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulComm
+    | mulLtMul => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.mulLtMul
+    | distr => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.distr
+    | ltIrrefl => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.ltIrrefl
+    | ltTrans => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.ltTrans
+    | ltTri => simpa using models_theory_iff.mp h _ IsPeanoMinusAxiom.ltTri
   · intro h
     apply models_theory_iff.mpr
     intro σ hσ
@@ -114,74 +69,29 @@ lemma models_iff_toClassical :
       exact models_theory_iff.mp
         (Theoryᵢ.models_toClassical_equality_iff.mp <|
           Theoryᵢ.models_toClassical_iff.mpr fun π hπ ↦ h π (.equal π hπ)) σ hσ
-    | addZero =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.addZero
-    | addAssoc =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.addAssoc
-    | addComm =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.addComm
+    | addZero => simpa using h _ IsIntuitionisticPeanoMinusAxiom.addZero
+    | addAssoc => simpa using h _ IsIntuitionisticPeanoMinusAxiom.addAssoc
+    | addComm => simpa using h _ IsIntuitionisticPeanoMinusAxiom.addComm
     | addEqOfLt =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
+      simpa [Semiformula.bexsLTSucc, Semiformula.bexsLT]
         using h _ IsIntuitionisticPeanoMinusAxiom.addEqOfLt
     | zeroLe =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
+      simpa [Semiformula.Operator.LE.def_of_Eq_of_LT]
         using h _ IsIntuitionisticPeanoMinusAxiom.zeroLe
-    | zeroLtOne =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.zeroLtOne
+    | zeroLtOne => simpa using h _ IsIntuitionisticPeanoMinusAxiom.zeroLtOne
     | oneLeOfZeroLt =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
+      simpa [Semiformula.Operator.LE.def_of_Eq_of_LT]
         using h _ IsIntuitionisticPeanoMinusAxiom.oneLeOfZeroLt
-    | addLtAdd =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.addLtAdd
-    | mulZero =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.mulZero
-    | mulOne =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.mulOne
-    | mulAssoc =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.mulAssoc
-    | mulComm =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.mulComm
-    | mulLtMul =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.mulLtMul
-    | distr =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.distr
-    | ltIrrefl =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.ltIrrefl
-    | ltTrans =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.ltTrans
-    | ltTri =>
-      simpa [models_iff, Semiformula.bexsLTSucc, Semiformula.bexsLT,
-        Semiformula.Operator.LE.def_of_Eq_of_LT]
-        using h _ IsIntuitionisticPeanoMinusAxiom.ltTri
+    | addLtAdd => simpa using h _ IsIntuitionisticPeanoMinusAxiom.addLtAdd
+    | mulZero => simpa using h _ IsIntuitionisticPeanoMinusAxiom.mulZero
+    | mulOne => simpa using h _ IsIntuitionisticPeanoMinusAxiom.mulOne
+    | mulAssoc => simpa using h _ IsIntuitionisticPeanoMinusAxiom.mulAssoc
+    | mulComm => simpa using h _ IsIntuitionisticPeanoMinusAxiom.mulComm
+    | mulLtMul => simpa using h _ IsIntuitionisticPeanoMinusAxiom.mulLtMul
+    | distr => simpa using h _ IsIntuitionisticPeanoMinusAxiom.distr
+    | ltIrrefl => simpa using h _ IsIntuitionisticPeanoMinusAxiom.ltIrrefl
+    | ltTrans => simpa using h _ IsIntuitionisticPeanoMinusAxiom.ltTrans
+    | ltTri => simpa using h _ IsIntuitionisticPeanoMinusAxiom.ltTri
 
 variable {σ : Sentence ℒₒᵣ}
 

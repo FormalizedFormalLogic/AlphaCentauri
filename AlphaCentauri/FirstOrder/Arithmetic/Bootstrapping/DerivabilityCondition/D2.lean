@@ -21,7 +21,7 @@ lemma provable_fefermanProvabilityPredᵢ_imp (τ : ArithmeticSemisentence 1)
     𝗜𝚺₁ ⊢ fefermanProvabilityPredᵢ τ (σ 🡒 π) 🡒 fefermanProvabilityPredᵢ τ σ 🡒
       fefermanProvabilityPredᵢ τ π :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using fun h₁ h₂ ↦ FefermanProvableᵢ.mp (V := V) (τ := τ) h₁ h₂
+    simpa using fun h₁ h₂ ↦ FefermanProvableᵢ.mp (V := V) (τ := τ) h₁ h₂
 
 open FFL.Entailment HeytingArithmetic Kripke.Structure ProvabilityAbstraction Theoryᵢ
 
@@ -153,7 +153,7 @@ lemma provable_fefermanProvableᵢ_imp :
         apply Derivableᵢ.mp (p := ⌜σ⌝)
         · exact .weakening hf (fun a ha ↦ mem_cup_iff.mpr <| .inl ha) d₁
         · exact .weakening hf (fun a ha ↦ mem_cup_iff.mpr <| .inr ha) d₂
-    simpa [models_iff, ψ, bmem, derFrom, allClosure_succ] using key
+    simpa [ψ, bmem, derFrom, allClosure_succ] using key
   apply Theoryᵢ.complete
   intro K hK x y hy h₁ z hz h₂
   rw [forces_subst_quote hy, forces_fefermanProvableᵢ] at h₁

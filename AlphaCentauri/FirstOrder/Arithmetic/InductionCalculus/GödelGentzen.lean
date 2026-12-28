@@ -51,8 +51,7 @@ theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
   | axm h =>
     rename_i σ
     obtain ⟨e⟩ := hT σ h
-    have e : 0 ⊢ᴵ[𝓢]! some (σ : ArithmeticProposition)ᴺ :=
-      e.cast rfl (by simp [Semiformula.emb_doubleNegation])
+    have e : 0 ⊢ᴵ[𝓢]! some (σ : ArithmeticProposition)ᴺ := e.cast rfl (by simp)
     have n := (ofLJ (𝓢 := 𝓢) (negDoubleNegation (σ : ArithmeticProposition)).2).cutOne
       (e.negativeNeg.cast (by simp) rfl)
     exact ⟨n.weakeningRight.cast (by simp [LK.Sequent.doubleNegation]) rfl⟩
@@ -61,18 +60,13 @@ theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
     obtain ⟨ih⟩ := ih
     obtain ⟨base⟩ : Nonempty ((∼Γ)ᴺ + ⦃(φ/[‘0’])ᴺ⦄ ⊢ᴸᴶ¹ some (φ/[‘0’])ᴺ) :=
       (eta _).nonempty_of_subset fun _ h ↦ Multiset.mem_add.mpr (.inr h)
-    have hshift : (∼Γ⁺)ᴺ = ((∼Γ)ᴺ)⁺ := by
-      rw [← Rewriting.shifts_neg, LK.Sequent.shift_doubleNegation]
     have step : ((∼Γ)ᴺ)⁺ + ⦃free φᴺ⦄ ⊢ᴵ[𝓢]! some ((shift φᴺ)/[‘&0 + 1’]) :=
       (deduct (Γ := Γ⁺ + ⦃∼(free φ)⦄) (φ := (shift φ)/[‘&0 + 1’])
-        (ih.cast (by simp [add_assoc]) rfl)).cast
-        (by simp [hshift, Semiformula.rew_doubleNegation])
-        (by simp [← Semiformula.rew_doubleNegation])
+        (ih.cast (by simp [add_assoc]) rfl)).cast (by simp) (by simp)
     have concl : (∼Γ)ᴺ + ⦃(φ/[‘0’])ᴺ⦄ ⊢ᴵ[𝓢]! some (φ/[t])ᴺ :=
-      (ind φᴺ (hC φ hφ) t ((ofLJ base).cast rfl (by simp [← Semiformula.rew_doubleNegation])) <|
+      (ind φᴺ (hC φ hφ) t ((ofLJ base).cast rfl (by simp)) <|
         (step.weakening (φ := shift (φ/[‘0’])ᴺ)).cast
-          (by simp [Rewriting.shifts, add_right_comm]) rfl).cast rfl
-        (by simp [← Semiformula.rew_doubleNegation])
+          (by simp [Rewriting.shifts, add_right_comm]) rfl).cast rfl (by simp)
     have n := (ofLJ (𝓢 := 𝓢) (negDoubleNegation (φ/[t])).2).cut concl.negativeNeg
     exact ⟨n.weakeningRight.cast
       (by simp [LK.Sequent.doubleNegation]; abel) rfl⟩
@@ -94,18 +88,14 @@ theorem derivable_doubleNegation {C : ArithmeticSemiformula ℕ 1 → Prop}
   | all _ ih =>
     rename_i Γ φ _
     obtain ⟨d⟩ := ih
-    have hshift : (∼Γ⁺)ᴺ = ((∼Γ)ᴺ)⁺ := by
-      rw [← Rewriting.shifts_neg, LK.Sequent.shift_doubleNegation]
     have dFree : ((∼Γ)ᴺ)⁺ ⊢ᴵ[𝓢]! some (∼free ((∼φ)ᴺ) : Propositionᵢ ℒₒᵣ) :=
-      d.deductNeg.cast (by simp [hshift]) (by simp [Semiformula.rew_doubleNegation])
-    have dAll := positiveForall (Γ := (∼Γ)ᴺ) (φ := ∼(∼φ)ᴺ)
-      (dFree.cast rfl (by simp [Semiformula.rew_doubleNegation]))
+      d.deductNeg.cast (by simp) (by simp)
+    have dAll := positiveForall (Γ := (∼Γ)ᴺ) (φ := ∼(∼φ)ᴺ) (dFree.cast rfl (by simp))
     exact ⟨(dAll.negativeNeg.cast (by simp [LK.Sequent.doubleNegation]) rfl).weakeningRight⟩
   | exs _ ih =>
     rename_i Γ φ t _
     obtain ⟨d⟩ := ih
-    exact ⟨(negativeForall (Γ := (∼Γ)ᴺ) (φ := (∼φ)ᴺ) (t := t)
-      (d.cast (by simp [Semiformula.rew_doubleNegation]) rfl)).cast
+    exact ⟨(negativeForall (Γ := (∼Γ)ᴺ) (φ := (∼φ)ᴺ) (t := t) (d.cast (by simp) rfl)).cast
       (by simp [LK.Sequent.doubleNegation]) rfl⟩
   | cut _ _ ih ihn =>
     rename_i Γ Δ φ _ _
@@ -139,7 +129,7 @@ lemma models_toClassical_of_provable {σ : Sentenceᵢ ℒₒᵣ} (h : 𝗛𝗔 
   have := d.sound (PeanoMinus.models_iff_toClassical.mp hPA)
     (fun _ _ ↦ models_theory_iff.mp hM _ (Or.inr ⟨_, trivial, rfl⟩))
     (fun _ ↦ Classical.arbitrary M) (by simp)
-  simpa [models_iff, Matrix.empty_eq] using this
+  simpa [Matrix.empty_eq] using this
 
 end HeytingArithmetic
 
@@ -159,15 +149,14 @@ theorem provable_iff_doubleNegation_heytingArithmetic : 𝗣𝗔 ⊢ σ ↔ 𝗛
       (LKI.derivable_of_provable_induction (C := fun _ ↦ True) h)
     have d : (∼((0 : LK.Sequent ℒₒᵣ) + ⦃(σ : ArithmeticProposition)⦄))ᴺ
         ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]! some ⊥ := d.cast (by simp) rfl
-    exact ⟨d.deduct.cast (by simp [LK.Sequent.doubleNegation])
-      (by simp [Semiformula.emb_doubleNegation])⟩
+    exact ⟨d.deduct.cast (by simp [LK.Sequent.doubleNegation]) (by simp)⟩
   · intro h
     apply Theory.Proof.small_complete
     apply consequence_iff.mpr
     intro M _ _ hM
     have :=
       HeytingArithmetic.models_toClassical_of_provable (HeytingArithmetic.provable_iff.mpr h) hM
-    simpa [models_iff] using this
+    simpa using this
 
 /-- `𝗣𝗔` is consistent if and only if Heyting arithmetic is. -/
 @[grind =]

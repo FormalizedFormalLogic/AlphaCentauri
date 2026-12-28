@@ -116,8 +116,7 @@ def ofCoherent : (φ : Propositionᵢ L) → φ.IsCoherent →
     let e₂ : ⦃(∼free φ : Propositionᵢ L)⦄ ⊢ᴸᴶ¹ (∼((free φ)ᶜ)ᴺ : Propositionᵢ L) :=
       cutOne (dni (eta _)) (contrapose (ofCoherent (free φ) hφ))
     let e : ⦃(∼(∃¹ φ) : Propositionᵢ L)⦄ ⊢ᴸᴶ¹ ∀¹ ∼(φᶜ)ᴺ :=
-      positiveForall <| cast (cutOne e₁ e₂) (by simp [neg_def])
-        (by simp [neg_def, Semiformula.rew_doubleNegation])
+      positiveForall <| cast (cutOne e₁ e₂) (by simp [neg_def]) (by simp [neg_def])
     cast (contrapose e) (by simp [neg_def])
   | ∀¹ _, h => False.elim (IsCoherent.not_all h)
   termination_by φ => φ.complexity
@@ -147,12 +146,10 @@ def ofHasCoherentAntecedents : (φ : Propositionᵢ L) → φ.HasCoherentAnteced
       (by simp [χ, Semiformula.doubleNegation_imply])
   | ∀¹ φ, h =>
     cast (allMap (ψ := (φᶜ)ᴺ)
-      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl
-      (by simp [Semiformula.rew_doubleNegation]))) rfl (by simp)
+      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl (by simp))) rfl (by simp)
   | ∃¹ φ, h =>
     cast (cutOne (exsMap (ψ := (φᶜ)ᴺ)
-      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl
-      (by simp [Semiformula.rew_doubleNegation])))
+      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl (by simp)))
       (exsToNeg (φ := (φᶜ)ᴺ))) rfl (by simp)
   termination_by φ => φ.complexity
 

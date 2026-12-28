@@ -32,7 +32,7 @@ def _root_.FFL.FirstOrder.Arithmetic.qqImpDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “r p q. ∃ r' < r, !pair₃Def r' 8 p q ∧ r = r' + 1”
 
 instance qqImp_defined : 𝚺ᴬ₀-Function₂ (qqImp : V → V → V) via qqImpDef :=
-  .mk fun v ↦ by simp_all [qqImpDef, numeral_eq_natCast, qqImp]
+  .mk fun v ↦ by simp_all [qqImpDef, qqImp]
 
 instance (ℌ : HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ-Function₂ (qqImp : V → V → V) :=
@@ -612,16 +612,13 @@ instance : (c.construction L).Finite where
     · exact ⟨0, param, _, _, rfl, hp, by disj 2; exact h⟩
     · exact ⟨Max.max ⟪param, p₁, y₁⟫ ⟪param, p₂, y₂⟫ + 1, param, _, _, rfl, hp, by
         disj 3;
-        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁, lt_succ_iff_le], by simp [h₂, lt_succ_iff_le], rfl,
-          rfl⟩⟩
+        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁], by simp [h₂], rfl, rfl⟩⟩
     · exact ⟨Max.max ⟪param, p₁, y₁⟫ ⟪param, p₂, y₂⟫ + 1, param, _, _, rfl, hp, by
         disj 4;
-        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁, lt_succ_iff_le], by simp [h₂, lt_succ_iff_le], rfl,
-          rfl⟩⟩
+        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁], by simp [h₂], rfl, rfl⟩⟩
     · exact ⟨Max.max ⟪param, p₁, y₁⟫ ⟪param, p₂, y₂⟫ + 1, param, _, _, rfl, hp, by
         disj 5;
-        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁, lt_succ_iff_le], by simp [h₂, lt_succ_iff_le], rfl,
-          rfl⟩⟩
+        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁], by simp [h₂], rfl, rfl⟩⟩
     · exact ⟨⟪c.allChanges param (c.allSize param p₁), p₁, ys⟫ + 1, param, _, _, rfl, hp, by
         disj 6;
         exact ⟨p₁, ys, ⟨hl, fun i hi ↦ ⟨hys i hi, hlt (c.allChanges_monotone hi.le)⟩⟩, rfl, rfl⟩⟩

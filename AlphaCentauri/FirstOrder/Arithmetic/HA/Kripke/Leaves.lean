@@ -263,7 +263,7 @@ lemma IntuitionisticPeanoMinus.models_ofLeaves [∀ x, (M x)↓[ℒₒᵣ] ⊧* 
     apply forces_leaf_iff.mpr
     have h := Theoryᵢ.models_toClassical_iff.mp
       (PeanoMinus.models_iff_toClassical (M := M y).mp inferInstance) σ hσ
-    simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using h
+    simpa [Matrix.empty_eq, Empty.eq_elim] using h
   constructor
   intro σ hσ z
   cases z with
@@ -280,7 +280,7 @@ lemma IntuitionisticPeanoMinus.models_ofLeaves [∀ x, (M x)↓[ℒₒᵣ] ⊧* 
     apply (forces_world_iff_of_isCoherentImplication
       (IntuitionisticPeanoMinus.isCoherentImplication σ hσ)).mpr
     constructor
-    · simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using hℕ
+    · simpa [Matrix.empty_eq, Empty.eq_elim] using hℕ
     · intro y _
       rw [← e, ← e']
       exact hleaf σ hσ y

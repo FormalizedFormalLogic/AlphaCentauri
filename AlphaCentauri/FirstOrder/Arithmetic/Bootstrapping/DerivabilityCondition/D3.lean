@@ -260,7 +260,7 @@ private lemma provableAtᵢ_of_peano {ψ : ArithmeticSemisentence k}
     (v : Fin k → V) : ProvableAtᵢ τ ψⁱ v := by
   apply provableAtᵢ_of_provable_allClosure H
   apply provable_of_peano_pi2 hψ
-  exact complete 𝗣𝗔 _ fun (M : Type) _ _ ↦ by simpa [models_iff] using h M
+  exact complete 𝗣𝗔 _ fun (M : Type) _ _ ↦ by simpa using h M
 
 private lemma provableAtᵢ_of_peano_imp {φ ψ : ArithmeticSemisentence k}
     (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
@@ -268,7 +268,7 @@ private lemma provableAtᵢ_of_peano_imp {φ ψ : ArithmeticSemisentence k}
     {v : Fin k → V} (hφ : ProvableAtᵢ τ φⁱ v) : ProvableAtᵢ τ ψⁱ v := by
   have hHA : 𝗛𝗔 ⊢ ∀¹* (φⁱ 🡒 ψⁱ) :=
     provable_imp_of_peano hψ <|
-      complete 𝗣𝗔 _ fun (M : Type) _ _ ↦ by simpa [models_iff] using h M
+      complete 𝗣𝗔 _ fun (M : Type) _ _ ↦ by simpa using h M
   exact provableAtᵢ_imp (provableAtᵢ_of_provable_allClosure H hHA v) hφ
 
 omit H in
@@ -753,7 +753,7 @@ private lemma provableAtᵢ_of_models_sigma1 {φ : ArithmeticSemisentence n}
 lemma FefermanProvableᵢ.of_models_sigma1 {σ : ArithmeticSentence}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (h : V↓[ℒₒᵣ] ⊧ σ) :
     FefermanProvableᵢ τ.val (⌜σⁱ⌝ : V) := by
-  have h₁ := provableAtᵢ_of_models_sigma1 H hσ ![] (by simpa [models_iff] using h)
+  have h₁ := provableAtᵢ_of_models_sigma1 H hσ ![] (by simpa using h)
   have e : substᵢ ℒₒᵣ (numVec (![] : Fin 0 → V)) (⌜σⁱ⌝ : V) = ⌜σⁱ⌝ :=
     substᵢ_eq_self (n := 0) (by simp) (by simpa using isSemitermVec_numVec (![] : Fin 0 → V) 0)
       (by simp)
@@ -775,12 +775,12 @@ lemma provable_imp_fefermanProvabilityPredᵢ [T.Presentation 𝚺 1]
       intro π hπ
       have h := nat_extention_sigmaOne V (σ := (Presentation.formula T).val/[⌜π⌝])
         ((Presentation.formula T).sigma_prop.rew _) <| by
-        simpa [models_iff] using (Presentation.mem_iff π).mpr hπ
-      simpa [models_iff] using h
+        simpa using (Presentation.mem_iff π).mpr hπ
+      simpa using h
     have H : ∀ ρ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ ρ →
         FefermanProvableᵢ (Presentation.formula T).val (⌜ρ⌝ : V) :=
       fun _ h ↦ .of_provable hV (WeakerThan.pbl h)
-    simpa [models_iff] using FefermanProvableᵢ.of_models_sigma1 H hσ
+    simpa using FefermanProvableᵢ.of_models_sigma1 H hσ
 
 /-- Formalized `𝚺ᴬ₁`-completeness in `𝗛𝗔`. The class is that of `Hierarchy`, which contains the
 formulas with bounded quantifiers. -/

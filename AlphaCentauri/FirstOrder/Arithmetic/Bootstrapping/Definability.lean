@@ -42,7 +42,7 @@ noncomputable def Bootstrapping.qqSuccIndᵢGraphOf (z s : ℕ) : 𝚺ᴬ₁.Sem
 lemma Bootstrapping.qqSuccIndᵢGraphOf_defined (z s : ℕ) :
     𝚺ᴬ₁-Function₁ (fun q : V ↦ (substs1ᵢ ℒₒᵣ ↑z q ^⋏ ^∀ (q ^🡒 substs1ᵢ ℒₒᵣ ↑s q)) ^🡒 ^∀ q)
       via qqSuccIndᵢGraphOf z s :=
-  .mk fun v ↦ by simp [qqSuccIndᵢGraphOf, numeral_eq_natCast]
+  .mk fun v ↦ by simp [qqSuccIndᵢGraphOf]
 
 noncomputable def Bootstrapping.qqSuccIndᵢGraph : 𝚺ᴬ₁.Semisentence 2 :=
   qqSuccIndᵢGraphOf ⌜(‘0’ : ArithmeticSemiterm ℕ 0)⌝ ⌜(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)⌝
@@ -155,7 +155,7 @@ noncomputable def isAxiom : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
     isInductionAxiomᵢ.val)
 
 instance IsAxiom.defined : 𝚺ᴬ₁-Predicate (IsAxiom : V → Prop) via isAxiom := .mk fun v ↦ by
-  simp [isAxiom, IsAxiom, Sentenceᵢ.quote_eq_encode, numeral_eq_natCast]
+  simp [isAxiom, IsAxiom, Sentenceᵢ.quote_eq_encode]
 
 instance IsAxiom.definable : 𝚺ᴬ₁-Predicate (IsAxiom : V → Prop) := IsAxiom.defined.to_definable
 

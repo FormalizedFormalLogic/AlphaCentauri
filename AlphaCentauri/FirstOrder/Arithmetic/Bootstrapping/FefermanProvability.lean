@@ -187,7 +187,7 @@ instance (τ : T.Presentation 𝚺 1) [U.HierarchyClassicalSoundOn 𝚺 1] :
   refl {σ} h := by
     rw [fefermanProvability_apply] at h
     apply fefermanProvableᵢ_formula_iff.mp
-    simpa [models_iff] using
+    simpa using
       ArithmeticTheoryᵢ.ClassicalSoundOn.sound h (hierarchy_fefermanProvabilityPredᵢ T σ)
 
 instance (τ : T.Presentation 𝚺 1) [U.HierarchyClassicalDNERuleOn 𝚺 1] :

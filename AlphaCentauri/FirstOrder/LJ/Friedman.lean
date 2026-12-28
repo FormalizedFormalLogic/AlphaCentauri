@@ -187,14 +187,12 @@ def friedmanOfToIntuitionistic : (φ : Proposition L) → (A : Propositionᵢ L)
   | ∀¹ φ, A =>
     allMap (φ := φⁱ) (ψ := φᴺ^[Rew.bShift ▹ A])
       ((friedmanOfToIntuitionistic (free φ) (shift A)).cast
-        (by simp)
-        (by simp [Semiformulaᵢ.free_friedmanTranslation, Semiformula.rew_doubleNegation]))
+        (by simp) (by simp [Semiformulaᵢ.free_friedmanTranslation]))
   | ∃¹ φ, A =>
     cutOne
       (exsMap (φ := φⁱ) (ψ := φᴺ^[Rew.bShift ▹ A])
         ((friedmanOfToIntuitionistic (free φ) (shift A)).cast
-          (by simp)
-          (by simp [Semiformulaᵢ.free_friedmanTranslation, Semiformula.rew_doubleNegation])))
+          (by simp) (by simp [Semiformulaᵢ.free_friedmanTranslation])))
       (exsImp (φᴺ^[Rew.bShift ▹ A]) A)
   termination_by φ _ => φ.complexity
 

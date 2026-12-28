@@ -39,10 +39,8 @@ def Theory.Proof.doubleNegation (b : T.Proof σ) : T.doubleNegation.Proof σᴺ 
     have d : (b.axioms.map Semiformula.doubleNegation).map Rewriting.emb +
         ⦃(∼(Rewriting.emb σ : Proposition L))ᴺ⦄ ⊢ᴸᴶ¹ (⊥ : Propositionᵢ L) :=
       d.cast (by
-        simp [LK.Sequent.doubleNegation, Multiset.tilde_def, Multiset.map_map,
-          Semiformula.emb_doubleNegation, add_comm])
-    exact (cutOne (positiveNeg d) (negDoubleNegation' _).1).cast rfl
-      (by simp [Semiformula.emb_doubleNegation])
+        simp [LK.Sequent.doubleNegation, Multiset.tilde_def, Multiset.map_map, add_comm])
+    exact (cutOne (positiveNeg d) (negDoubleNegation' _).1).cast rfl (by simp)
 
 @[grind →]
 lemma Theory.provable_doubleNegation (h : T ⊢ σ) : T.doubleNegation ⊢ σᴺ :=
@@ -58,8 +56,8 @@ lemma Theory.provable_of_doubleNegation (h : T.doubleNegation ⊢ σᴺ) : T ⊢
   have := LJ.Derivation.sound_tarski b.derivation (fun _ ↦ Classical.arbitrary M) fun φ hφ ↦ by
     obtain ⟨π', hπ', rfl⟩ := Multiset.mem_map.mp hφ
     obtain ⟨π, hπ, rfl⟩ := b.axioms_mem π' hπ'
-    simpa [Matrix.empty_eq, models_iff] using models_theory_iff.mp hT π hπ
-  simpa [Matrix.empty_eq, models_iff] using this
+    simpa [Matrix.empty_eq] using models_theory_iff.mp hT π hπ
+  simpa [Matrix.empty_eq] using this
 
 @[grind =]
 theorem Theory.provable_iff_doubleNegation : T ⊢ σ ↔ T.doubleNegation ⊢ σᴺ :=
@@ -96,7 +94,7 @@ lemma Theoryᵢ.provable_doubleNegation_toClassical {U : Theoryᵢ L} {π : Sent
     (h : π.HasCoherentAntecedents) : U ⊢ (πᶜ)ᴺ := by
   exact ⟨⦃π⦄, by simpa using hπ,
     (LJ.Derivation.ofHasCoherentAntecedents (Rewriting.emb π) (by simpa using h)).cast
-      (by simp) (by simp [Semiformula.emb_doubleNegation])⟩
+      (by simp) (by simp)⟩
 
 /-- An intuitionistic theory `U` which proves the negative translation of the classical reading of
 each of its axioms, and whose classical reading has the same models as a classical theory `T`,
@@ -112,7 +110,7 @@ theorem provable_iff_doubleNegation_of_models {L : Language.{u}} [L.DecidableEq]
       apply Theory.Proof.small_complete
       apply consequence_iff.mpr
       intro M _ _ hU'
-      simpa [models_iff] using Theory.Proof.sound_proposition h ((hT M).mpr hU')
+      simpa using Theory.Proof.sound_proposition h ((hT M).mpr hU')
     apply Theoryᵢ.Proof.cut _ (Theory.provable_doubleNegation h')
     rintro _ ⟨_, ⟨π, hπ, rfl⟩, rfl⟩
     exact hU π hπ
@@ -124,8 +122,8 @@ theorem provable_iff_doubleNegation_of_models {L : Language.{u}} [L.DecidableEq]
     have := LJ.Derivation.sound_tarski b.derivation (fun _ ↦ Classical.arbitrary M)
       fun φ hφ ↦ by
         obtain ⟨π, hπ, rfl⟩ := Multiset.mem_map.mp hφ
-        simpa [models_iff, Matrix.empty_eq] using hU' π (b.axioms_mem π hπ)
-    simpa [Matrix.empty_eq, models_iff] using this
+        simpa [Matrix.empty_eq] using hU' π (b.axioms_mem π hπ)
+    simpa [Matrix.empty_eq] using this
 
 theorem unprovable_falsum_iff_of_models {L : Language.{u}} [L.DecidableEq] {T : Theory L}
     {U : Theoryᵢ L} (hU : ∀ π ∈ U, U ⊢ (πᶜ)ᴺ)

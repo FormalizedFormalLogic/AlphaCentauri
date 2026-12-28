@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.LJ.Entailment
 public import Foundation.Meta.IntProver
-public import Foundation.Propositional.Hilbert.Basic
+public import Foundation.Propositional.Logic.Basic
 
 /-!
 # Interpretations of propositional formulas in first-order sentences
@@ -32,11 +32,10 @@ def Formula.interpret (f : Realization α L) : Formula α → Sentenceᵢ L
   | A ⋎ B => A.interpret f ⋎ B.interpret f
   | A 🡒 B => A.interpret f 🡒 B.interpret f
 
-lemma Hilbert.Int.provable_interpret {T : Theoryᵢ L} {f : Realization α L} {A : Formula α}
-    (h : (Hilbert.Int : Hilbert α) ⊢ A) : T ⊢ A.interpret f := by
+lemma Logic.Int.provable_interpret {T : Theoryᵢ L} {f : Realization α L} {A : Formula α}
+    (h : 𝐈𝐧𝐭 ⊢ A) : T ⊢ A.interpret f := by
   classical
-  obtain ⟨p⟩ := h
-  induction p with
+  induction (h : Logic.MinimalOf _ A) with
   | axm hA =>
     obtain ⟨B, rfl⟩ := hA
     exact efq

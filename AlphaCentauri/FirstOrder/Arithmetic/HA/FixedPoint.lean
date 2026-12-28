@@ -28,7 +28,7 @@ private lemma derivable_allItr_imply_iff_of_sigma1 {γ : ArithmeticSemisentence 
   have hEQ : 𝗘𝗤ᵢ ℒₒᵣ ⊆ (𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]).theory := fun σ h ↦ .equal σ h
   apply InductionCalculus.derivable_allItr_imply_iff hEQ
   · have h₁ : 𝗛𝗔 ⊢ (γ ⇜ t)ⁱ :=
-      provable_of_models_sigma1 (by simpa using hγ) <| by simp [models_iff, h, Function.comp_def]
+      provable_of_models_sigma1 (by simpa using hγ) <| by simp [h, Function.comp_def]
     rw [provable_iff, InductionCalculus.provable_iff_derivable] at h₁
     simpa [Semiformula.toIntuitionistic_rew, Rewriting.emb_subst_eq_subst_emb,
       Rewriting.subst] using h₁
@@ -37,7 +37,7 @@ private lemma derivable_allItr_imply_iff_of_sigma1 {γ : ArithmeticSemisentence 
       complete 𝗣𝗔 _ fun (V : Type) _ _ ↦ by
         have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ 𝗣𝗔 inferInstance
         suffices ∀ y : Fin (0 + k) → V, (∀ i, y i = (t i).val ![] Empty.elim) →
-            y i = (Rew.subst ![] (t i)).val y Empty.elim by simpa [models_iff, h]
+            y i = (Rew.subst ![] (t i)).val y Empty.elim by simpa [h]
         intro y hy
         simp [hy, Semiterm.val_rew, Function.comp_def, Matrix.empty_eq]
     have h₂ := provable_imp_of_peano (by simp) h₁

@@ -109,19 +109,19 @@ end parameterizedFixedpoint
 
 section numeralwiseFixedpoint
 
-/-- The function `(e + x) * (e + x) + x ↦ ⌜σ(x)⌝`, where `e = ⌜σ⌝`. -/
+/-- The function `(e + x) * (e + x) + (e + x) + x ↦ ⌜σ(x)⌝`, where `e = ⌜σ⌝`. -/
 noncomputable def unpairedSubstNumeral (n : ℕ) : ℕ :=
-  substNumeral (n.sqrt - (n - n.sqrt * n.sqrt)) (n - n.sqrt * n.sqrt)
+  substNumeral (n.unpair.1 - n.unpair.2) n.unpair.2
 
 lemma unpairedSubstNumeral_apply (e x : ℕ) :
-    unpairedSubstNumeral ((e + x) * (e + x) + x) = substNumeral e x := by
-  simp [unpairedSubstNumeral, Nat.sqrt_add_eq (e + x) (show x ≤ (e + x) + (e + x) by omega)]
+    unpairedSubstNumeral ((e + x) * (e + x) + (e + x) + x) = substNumeral e x := by
+  have h : (e + x) * (e + x) + (e + x) + x = Nat.pair (e + x) x := by simp [Nat.pair]
+  simp [unpairedSubstNumeral, h]
 
 lemma computable_unpairedSubstNumeral : Computable unpairedSubstNumeral := by
-  have h : Primrec fun n : ℕ ↦ n - n.sqrt * n.sqrt :=
-    Primrec.nat_sub.comp .id <| Primrec.nat_mul.comp .nat_sqrt .nat_sqrt
+  have h : Primrec fun n : ℕ ↦ n.unpair.2 := Primrec.snd.comp .unpair
   exact (computable₂_iff_sigma1.mpr <| by definability).comp
-    (Primrec.nat_sub.comp .nat_sqrt h).to_comp h.to_comp
+    (Primrec.nat_sub.comp (Primrec.fst.comp .unpair) h).to_comp h.to_comp
 
 variable {θ : ArithmeticSemisentence 2}
 
@@ -130,7 +130,7 @@ For `1 ≤ n` it is `ℬ[<, ℒₒᵣ].Hierarchy Γ n` if `θ` is. -/
 noncomputable def numeralwiseFixedpoint (θ : ArithmeticSemisentence 2) (Γ : Polarity) :
     ArithmeticSemisentence 1 :=
   let ψ := computableSubst unpairedSubstNumeral “z x. !θ x z” Γ
-  parameterizedFixedpoint “e x. !ψ ((e + x) * (e + x) + x) x” Γ
+  parameterizedFixedpoint “e x. !ψ ((e + x) * (e + x) + (e + x) + x) x” Γ
 
 lemma numeralwiseFixedpoint_hierarchy (hθ : ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) θ) :
     ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) (numeralwiseFixedpoint θ Γ) := by
@@ -153,7 +153,8 @@ theorem numeralwise_diagonal (θ : ArithmeticSemisentence 2) (Γ : Polarity) (k 
   have h₂ : V ⊧/![ORingStructure.numeral k] ξ ↔ V ⊧/![ORingStructure.numeral k,
       ORingStructure.numeral (⌜(ξ/[k] : ArithmeticSentence)⌝ : ℕ)] θ := by
     have h₃ := eval_computableSubst (V := V) (θ := “z x. !θ x z”) (Γ := Γ)
-      computable_unpairedSubstNumeral ((⌜ξ⌝ + k) * (⌜ξ⌝ + k) + k) ![ORingStructure.numeral k]
+      computable_unpairedSubstNumeral ((⌜ξ⌝ + k) * (⌜ξ⌝ + k) + (⌜ξ⌝ + k) + k)
+      ![ORingStructure.numeral k]
     rw [unpairedSubstNumeral_apply, h₁] at h₃
     apply (eval_parameterizedFixedpoint _).trans
     simpa [ξ, numeralwiseFixedpoint, numeral_add_numeral, numeral_mul_numeral] using h₃

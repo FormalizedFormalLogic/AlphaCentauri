@@ -46,11 +46,10 @@ private lemma provable_iff_exists_list {T : Theory L} {σ : Sentence L} :
       cl_prover [h₁, h₂]
 
 /-- The theorems of the members of an r.e. family of theories form an r.e. relation. -/
-lemma rePred_provable [L.Encodable] [L.Primcodable] [L.LORDefinable] [L.DecidableEq]
-    {ι : Type*} [Primcodable ι] {T : ι → Theory L}
-    (hT : REPred fun x : ι × Sentence L ↦ x.2 ∈ T x.1) :
+lemma rePred_provable [L.Encodable] [L.Primcodable] [L.LORDefinable] {ι : Type*} [Primcodable ι]
+    {T : ι → Theory L} (hT : REPred fun x : ι × Sentence L ↦ x.2 ∈ T x.1) :
     REPred fun x : ι × Sentence L ↦ T x.1 ⊢ x.2 := by
-  have : (∅ : Theory L).RE := .ofFinite Set.finite_empty
+  have : (∅ : Theory L).RE := ⟨.const False⟩
   have h₁ : REPred fun x : (ι × Sentence L) × List (Sentence L) ↦ ∀ π ∈ x.2, ∼π ∈ T x.1.1 :=
     ((hT.comp <| Computable.fst.pair <| Sentence.computable_neg.comp .snd).forall_mem_list.comp <|
       (Primrec.list_map (f := fun x : (ι × Sentence L) × List (Sentence L) ↦ x.2)

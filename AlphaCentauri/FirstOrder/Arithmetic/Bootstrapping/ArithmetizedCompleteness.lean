@@ -321,7 +321,6 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
     (h : ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
       ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val ∈ C) :
     ∃ i < m, (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C := by
-  have hMem : 𝚺ᴬ₃-Predicate[V] C.Mem := C.definable.of_lt (by simp)
   have hf : 𝚺ᴬ₁-Function₁[V] fun m ↦
       ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
         ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val := by
@@ -333,41 +332,35 @@ lemma exists_lt_of_mem_substItrDisj (y m : V)
       Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil,
       Bootstrapping.Arithmetic.val_numeral]
     definability
-  have hP : 𝚷ᴬ₃-Predicate[V] fun m ↦
-      ((Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).substItrDisj
-        ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)] m).val ∈ C :=
-    (C.definable.of_lt (by simp) : 𝚷ᴬ₃-Predicate[V] C.Mem).comp₁ (hf.of_lt (by simp))
-  have hQ : 𝚺ᴬ₃-Predicate[V] fun i ↦
-      (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C :=
-    hMem.comp₁ (hg.of_lt (by simp))
-  revert h
-  induction m using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 3 with
-  | definable =>
-    have h₁ : 𝚺ᴬ₃-Predicate[V] fun m ↦
-        ∃ i < m, (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C :=
-      Bounding.HierarchySymbol.Definable.arithmetic_bexs_blt
-        (P := fun _ i ↦ (Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 i)).val ∈ C)
-        (f := fun v ↦ v 0) (.var 0) (hQ.retraction fun _ ↦ 0)
-    exact Bounding.HierarchySymbol.Definable.imp (Γ := 𝚺) hP h₁
-  | zero =>
-    intro h
-    rw [Semiformula.substItrDisj_zero] at h
-    exact (C.not_mem_falsum h).elim
-  | succ m ih =>
-    intro h
-    rw [Semiformula.substItrDisj_succ, C.mem_or_iff] at h
-    rcases h with h | h
-    · use m
-      and_intros
-      · exact lt_add_one m
-      · have e : (Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).subst
-            (𝕹 m :> ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)]) =
-            Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 m) := by
+  obtain ⟨s, hs⟩ := C.exists_mem_iff_apply_mem hf (m + 1)
+  obtain ⟨t, ht⟩ := C.exists_mem_iff_apply_mem hg m
+  have h₁ : ∀ n ≤ m, n ∈ s → ∃ i < n, i ∈ t := by
+    intro n
+    induction n using ISigma1.sigma1_succ_induction
+    · clear hs ht
+      definability
+    case zero =>
+      intro hn h
+      have h₂ := (hs 0 (by simp)).mp h
+      rw [Semiformula.substItrDisj_zero] at h₂
+      exact (C.not_mem_falsum h₂).elim
+    case succ n ih =>
+      intro hn h
+      have hn' : n < m := succ_le_iff_lt.mp hn
+      have h₂ := (hs (n + 1) (by simpa using hn')).mp h
+      rw [Semiformula.substItrDisj_succ, C.mem_or_iff] at h₂
+      rcases h₂ with h₂ | h₂
+      · use n, lt_add_one n
+        apply (ht n hn').mpr
+        have e : (Semiterm.bvar 1 ≐ Semiterm.bvar 0 : Semiformula V ℒₒᵣ 2).subst
+            (𝕹 n :> ![(Semiterm.fvar y : Semiterm V ℒₒᵣ 0)]) =
+            Semiformula.equal (Semiterm.fvar y : Semiterm V ℒₒᵣ 0) (𝕹 n) := by
           simp [equal_eq_equals]
-        rwa [e] at h
-    · obtain ⟨i, hi, hQ⟩ := ih h
-      use i
-      exact ⟨hi.trans (lt_add_one m), hQ⟩
+        rwa [e] at h₂
+      · obtain ⟨i, hi, hit⟩ := ih hn'.le ((hs n (hn'.trans (lt_add_one m))).mpr h₂)
+        exact ⟨i, hi.trans (lt_add_one n), hit⟩
+  obtain ⟨i, hi, hit⟩ := h₁ m le_rfl ((hs m (lt_add_one m)).mpr h)
+  exact ⟨i, hi, (ht i hi).mp hit⟩
 
 /-- The map sending `a` to the representative of the numeral of `a` embeds `V` onto an initial
 segment of the model built from the completion.
@@ -415,8 +408,13 @@ the negations of its formulas hold.
 
 - [Kay91, Theorem 13.13] -/
 theorem exists_completion (hc : IsFormulaSet L c) (hcons : ¬Derivable T c) :
-    ∃ C : Completion T V, ∀ x ∈ c, neg L x ∈ C :=
-  ⟨.ofHenkinSet hc hcons, fun _ hx ↦ HenkinSet.neg_of_mem hc hcons hx⟩
+    ∃ C : Completion T V, (𝚺ᴬ₂-Predicate[V] C.Mem) ∧ ∀ x ∈ c, neg L x ∈ C := by
+  have := henkinSet_definable (V := V) T
+  use .ofHenkinSet hc hcons
+  and_intros
+  · change 𝚺ᴬ₂-Predicate[V] HenkinSet T c
+    definability
+  · exact fun _ hx ↦ HenkinSet.neg_of_mem hc hcons hx
 
 end existence
 

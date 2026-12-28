@@ -439,13 +439,14 @@ private lemma not_derivable_insert_neg_henkinFormula {Γ : V} (hΓ : IsFormulaSe
 
 end derivable
 
-/-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ₂`-definable with parameters.
+/-- A complete extension of `T` in `V` with Henkin witnesses, every initial segment of which is
+coded in `V`.
 
 - [Kay91, Theorem 13.13] -/
 structure Completion {L : Language} [L.Encodable] [L.LORDefinable] (T : Theory L)
     [T.Presentation 𝚺 1] (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
-  definable : 𝚺ᴬ₂-Predicate[V] Mem
+  coded : ∀ a : V, ∃ s : V, ∀ x < a, x ∈ s ↔ Mem x
   isFormula : ∀ x : V, Mem x → IsFormula L x
   complete : ∀ x : V, IsFormula L x → Mem x ∨ Mem (neg L x)
   consistent : ∀ s : V, (∀ x ∈ s, Mem (neg L x)) → ¬Derivable T s
@@ -460,6 +461,17 @@ instance : Membership V (Completion T V) := ⟨fun C x ↦ C.Mem x⟩
 
 @[simp, grind =]
 lemma mem_def {x : V} : x ∈ C ↔ C.Mem x := Iff.rfl
+
+/-- The arguments below `a` at which a `𝚺ᴬ₁` function takes its value in the completion are
+coded. -/
+lemma exists_mem_iff_apply_mem {f : V → V} (hf : 𝚺ᴬ₁-Function₁ f) (a : V) :
+    ∃ s : V, ∀ i < a, i ∈ s ↔ f i ∈ C := by
+  obtain ⟨t, ht, -⟩ := sigma₁_replacement hf (under a)
+  obtain ⟨s, hs⟩ := C.coded t
+  obtain ⟨s', -, hs'⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun i ↦ f i ∈ s) (by definability) a
+  use s'
+  intro i hi
+  exact (hs' i hi).trans <| hs _ <| lt_of_mem <| (ht _).mpr ⟨i, mem_under_iff.mpr hi, rfl⟩
 
 section closure
 
@@ -628,22 +640,21 @@ lemma Equal.symm (h : C.Equal u v) : C.Equal v u := C.mem_equal_symm h
 lemma Equal.trans (h₁ : C.Equal u v) (h₂ : C.Equal v w) : C.Equal u w :=
   C.mem_equal_trans h₁ h₂
 
-omit [C.HasEqAxioms] in
 variable (C) in
-private lemma equal_definable (u : V) : 𝚺ᴬ₂-Predicate[V] fun a ↦ C.Equal a u := by
+lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
   have hf : 𝚺ᴬ₁-Function₁[V] fun a ↦
       (Semiformula.equal (Semiterm.fvar a) (Semiterm.fvar u) : Formula V L).val := by
     simp only [Semiformula.equal, Semiformula.rel_val, Nat.cast_ofNat, SemitermVec.val_succ,
       Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil]
     definability
-  exact C.definable.comp₁ (hf.of_lt (by simp))
-
-variable (C) in
-lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
-  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 2
-    (P := fun a ↦ C.Equal a u) (C.equal_definable u) (x := u) (Equal.refl C u)
+  obtain ⟨s, hs⟩ := C.exists_mem_iff_apply_mem hf (u + 1)
+  have hu : u ∈ s := (hs u (lt_add_one u)).mpr (Equal.refl C u)
+  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 (P := (· ∈ s))
+    (by definability) hu
+  have hau : a < u + 1 := lt_succ_iff_le.mpr <| not_lt.mp fun h ↦ hmin u h hu
+  replace ha : C.Equal a u := (hs a hau).mp ha
   use a
-  exact ⟨fun y hy hya ↦ hmin y hy (hya.trans ha), ha⟩
+  exact ⟨fun y hy hya ↦ hmin y hy <| (hs y (hy.trans hau)).mpr (hya.trans ha), ha⟩
 
 lemma IsRepresentative.eq_of_equal (ha : C.IsRepresentative a)
     (hb : C.IsRepresentative b) (h : C.Equal a b) : a = b := by
@@ -1076,9 +1087,12 @@ variable {S} {c₀ : V}
 def Completion.ofHenkinSet (hc₀ : IsFormulaSet L c₀) (hcons : ¬Derivable S c₀) :
     Completion S V where
   Mem := HenkinSet S c₀
-  definable := by
+  coded a := by
+    have : Fact (1 ≤ 2) := ⟨one_le_two⟩
     have := henkinSet_definable (V := V) S
-    definability
+    obtain ⟨s, -, hs⟩ := finset_comprehension (Γ := 𝚺) (m := 2) (P := HenkinSet S c₀)
+      (by definability) a
+    exact ⟨s, hs⟩
   isFormula _ h := h.isFormula
   complete x hx := by
     by_cases h : HenkinSet S c₀ x

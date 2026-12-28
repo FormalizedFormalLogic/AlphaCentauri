@@ -1,7 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InternalTSchema
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Composition
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Interpretable
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
@@ -116,49 +115,12 @@ theorem henkinTranslation_term {n : ℕ} (t : ClosedSemiterm L n)
         (fun i ↦ Bootstrapping.Semiterm.fvar (u i) : Bootstrapping.SemitermVec V L n 0))
       (Bootstrapping.Semiterm.fvar
         ((t.val e Empty.elim : (henkinTranslation S T).Model V) : V)) :
-        Bootstrapping.Formula V L).val := by
+        Bootstrapping.Formula V L).val :=
   have hcons : S.Consistent V := consistent_of_models_con S T
-  induction t with
-  | bvar i =>
-    rw [Semiterm.empty_typed_quote_bvar, Semiterm.substs_bvar, Semiterm.val_bvar]
-    exact HenkinEq.symm S hcons (h i)
-  | fvar x => exact x.elim
-  | func f v ih =>
-    have h₁ := DirectTranslation.Model.eval_func (π := henkinTranslation S T) (M := V) f
-      fun i ↦ (v i).val e Empty.elim
-    have h₂ := (henkinFunc_val S f _ _).mp h₁
-    rw [Semiterm.empty_typed_quote_func, Semiterm.substs_func, Semiterm.val_func]
-    exact henkinSet_equal_trans S hcons (henkinSet_equal_func S hcons f ih) h₂
-
-section quote
-
-omit [L.Eq]
-
-variable {n : ℕ}
-
-private lemma subst_fvar_cons (x : V) (u : Fin n → V) (φ : Bootstrapping.Semiformula V L (n + 1)) :
-    (φ.subst (Bootstrapping.SemitermVec.q fun i ↦ Bootstrapping.Semiterm.fvar (u i) :
-        Bootstrapping.SemitermVec V L (n + 1) 1)).subst ![Bootstrapping.Semiterm.fvar x] =
-      φ.subst (fun i ↦ Bootstrapping.Semiterm.fvar ((x :> u) i) :
-        Bootstrapping.SemitermVec V L (n + 1) 0) := by
-  rw [Bootstrapping.Semiformula.substs_q_substs_single]
-  congr 1
-  funext i
-  cases i using Fin.cases <;> rfl
-
-end quote
-
-omit [V↓[ℒₒᵣ] ⊧* T ∪ S.Con] in
-private lemma exists_model_henkinEq (hcons : S.Consistent V) (x : V) :
-    ∃ a : (henkinTranslation S T).Model V, HenkinEq S (a : V) x := by
-  obtain ⟨r, hr, hrx⟩ := exists_isRepresentative S hcons x
-  exact ⟨⟨r, (henkinDomain_val S r).mpr hr⟩, hrx⟩
-
-omit [V↓[ℒₒᵣ] ⊧* T ∪ S.Con] in
-private lemma henkinEq_cons {n : ℕ} {e : Fin n → (henkinTranslation S T).Model V} {u : Fin n → V}
-    {a : (henkinTranslation S T).Model V} {x : V} (ha : HenkinEq S (a : V) x)
-    (h : ∀ i, HenkinEq S (e i : V) (u i)) : ∀ i, HenkinEq S ((a :> e) i : V) ((x :> u) i) :=
-  Fin.cases ha h
+  Completion.mem_equal_val
+    (C := .ofHenkinSet IsFormulaSet.empty (not_derivable_empty_of_consistent hcons))
+    (ρ := DirectTranslation.Model.val)
+    (fun f z ↦ (henkinFunc_val S f _ _).mp (DirectTranslation.Model.eval_func f z)) t h
 
 theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
     {e : Fin n → (henkinTranslation S T).Model V} {u : Fin n → V}
@@ -167,54 +129,14 @@ theorem henkinTranslation_truth {n : ℕ} (β : Semisentence L n)
       HenkinSet S ∅ ((⌜β⌝ : Bootstrapping.Semiformula V L n).subst
         (fun i ↦ Bootstrapping.Semiterm.fvar (u i) : Bootstrapping.SemitermVec V L n 0)).val := by
   have hcons : S.Consistent V := consistent_of_models_con S T
-  induction β using Semiformula.rec' with
-  | hrel R v =>
-    rw [quote_rel_sentence, Bootstrapping.Semiformula.substs_rel, Semiformula.eval_rel]
-    exact (henkinRel_val S R _).trans
-      (henkinSet_rel_iff S hcons R fun i ↦ henkinTranslation_term S T (v i) h).symm
-  | hnrel R v =>
-    rw [quote_nrel_sentence, Bootstrapping.Semiformula.substs_nrel, Semiformula.eval_nrel,
-      ← Bootstrapping.Semiformula.neg_rel, henkinSet_neg_iff S hcons]
-    exact not_congr <| (henkinRel_val S R _).trans
-      (henkinSet_rel_iff S hcons R fun i ↦ henkinTranslation_term S T (v i) h).symm
-  | hverum =>
-    simp only [LogicalConnective.HomClass.map_top, «Prop».top_eq_true, LCWQIsoGödelQuote.top,
-      Bootstrapping.Semiformula.substs_verum, true_iff]
-    exact henkinSet_of_tprovable S (φ := (⊤ : Bootstrapping.Formula V L)) (by simp)
-  | hfalsum =>
-    simp only [LogicalConnective.HomClass.map_bot, «Prop».bot_eq_false, LCWQIsoGödelQuote.bot,
-      Bootstrapping.Semiformula.substs_falsum, false_iff]
-    exact henkinSet_not_falsum S hcons
-  | hand φ ψ ihφ ihψ =>
-    rw [LCWQIsoGödelQuote.and, Bootstrapping.Semiformula.substs_and,
-      henkinSet_and_iff S hcons, LogicalConnective.HomClass.map_and,
-      LogicalConnective.Prop.and_eq]
-    exact and_congr (ihφ h) (ihψ h)
-  | hor φ ψ ihφ ihψ =>
-    rw [LCWQIsoGödelQuote.or, Bootstrapping.Semiformula.substs_or,
-      henkinSet_or_iff S hcons, LogicalConnective.HomClass.map_or,
-      LogicalConnective.Prop.or_eq]
-    exact or_congr (ihφ h) (ihψ h)
-  | hall φ ih =>
-    rw [LCWQIsoGödelQuote.all, Bootstrapping.Semiformula.substs_all,
-      henkinSet_all_iff S hcons, Semiformula.eval_all]
-    simp only [subst_fvar_cons]
-    constructor
-    · intro hφ x
-      obtain ⟨a, ha⟩ := exists_model_henkinEq S T hcons x
-      exact (ih (henkinEq_cons S T ha h)).mp (hφ a)
-    · intro hφ a
-      exact (ih (henkinEq_cons S T (HenkinEq.refl S _) h)).mpr (hφ a)
-  | hexs φ ih =>
-    rw [LCWQIsoGödelQuote.exs, Bootstrapping.Semiformula.substs_ex,
-      henkinSet_exs_iff S hcons, Semiformula.eval_ex]
-    simp only [subst_fvar_cons]
-    constructor
-    · rintro ⟨a, hφ⟩
-      exact ⟨a, (ih (henkinEq_cons S T (HenkinEq.refl S _) h)).mp hφ⟩
-    · rintro ⟨x, hφ⟩
-      obtain ⟨a, ha⟩ := exists_model_henkinEq S T hcons x
-      exact ⟨a, (ih (henkinEq_cons S T ha h)).mpr hφ⟩
+  apply Completion.eval_iff_mem
+    (C := .ofHenkinSet IsFormulaSet.empty (not_derivable_empty_of_consistent hcons))
+    (ρ := DirectTranslation.Model.val)
+    (fun f z ↦ (henkinFunc_val S f _ _).mp (DirectTranslation.Model.eval_func f z))
+    (fun R _ ↦ henkinRel_val S R _) _ β h
+  intro x
+  obtain ⟨r, hr, hrx⟩ := exists_isRepresentative S hcons x
+  exact ⟨⟨r, (henkinDomain_val S r).mpr hr⟩, hrx⟩
 
 end truth
 

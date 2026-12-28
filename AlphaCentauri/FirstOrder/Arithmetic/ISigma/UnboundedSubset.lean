@@ -58,10 +58,7 @@ theorem exists_unbounded_delta_subset [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] {P : V �
         E v w ∧ v ≤ π₁ w ∧ ∀ w' < w, T w' → π₁ w' < v := by
       definability
     have h₂ : 𝚷ᴬ_[n].DefinableRel fun w _ : V ↦ T w := hT.retraction ![0]
-    replace h₁ := prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚺) h₁
-    replace h₂ := prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚷) h₂
-    exact ((h₁.of_lt n.lt_succ_self).and (h₂.of_lt n.lt_succ_self)).exs.of_iff
-      fun v ↦ by simp [hM, and_assoc]
+    exact (PrenexDefinable.exists_and_of_definable h₁ h₂).of_iff fun v ↦ by simp [hM, and_assoc]
   have hMex : ∀ v, ∃ w, M v w := by
     intro v
     obtain ⟨x, hx, hPx⟩ := h v
@@ -72,12 +69,9 @@ theorem exists_unbounded_delta_subset [V↓[ℒₒᵣ] ⊧* 𝗜𝚺n] {P : V �
   use fun v ↦ ∃ w, π₁ w = v ∧ M v w
   and_intros
   · exact hMdef _ hE
-  · obtain ⟨φ, hφ, hQ⟩ := hMdef (fun v w ↦ π₁ w ≠ v) (Definable.not (Γ := 𝚺) hE.of_zero)
-    use ∼φ, hφ.neg
+  · apply (hMdef (fun v w ↦ π₁ w ≠ v) (Definable.not (Γ := 𝚺) hE.of_zero)).not.of_iff
     intro v
     obtain ⟨w, hw⟩ := hMex (v 0)
-    suffices (∀ w, M (v 0) w → π₁ w = v 0) ↔ ∃ w, π₁ w = v 0 ∧ M (v 0) w by
-      simpa [hQ v, not_imp_not] using this
     grind
   · intro a
     obtain ⟨w, hw⟩ := hMex (a + 1)

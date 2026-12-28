@@ -6,7 +6,8 @@ public import Foundation.FirstOrder.Arithmetic.ISigma1.Prenex
 /-!
 # Prenex sentences of arithmetic
 
-Prenex normal forms of arithmetic sentences in models of fragments of arithmetic.
+Prenex normal forms of arithmetic sentences in models of fragments of arithmetic, and the closure
+of `PrenexDefinable` under the logical operations.
 -/
 
 @[expose] public section
@@ -324,6 +325,79 @@ end Bounding.Hierarchy
 
 namespace Arithmetic
 
+namespace PrenexDefinable
+
+variable {V : Type*} [ORingStructure V] {Γ : Polarity} {s k : ℕ} {P Q : (Fin k → V) → Prop}
+
+lemma of_lt {t : ℕ} (hP : PrenexDefinable Γ s P) (h : s < t) (Γ' : Polarity) :
+    PrenexDefinable Γ' t P := by
+  obtain ⟨φ, hφ, hP⟩ := hP
+  obtain ⟨ψ, hψ, H⟩ := hφ.exists_eval_iff_of_lt Γ' h
+  exact ⟨ψ, hψ, fun v ↦ (H V v id).symm.trans (hP v)⟩
+
+lemma of_definable_zero (hP : 𝚺ᴬ₀.Definable P) : PrenexDefinable Γ s P := by
+  obtain ⟨φ, hφ⟩ := hP
+  obtain ⟨ψ, hψ, H⟩ :=
+    Bounding.PrenexHierarchy.exists_eval_iff_of_deltaZero φ.sigma_prop Γ s
+  exact ⟨ψ, hψ, fun v ↦ (H V v id).symm.trans hφ.iff⟩
+
+lemma not (hP : PrenexDefinable Γ s P) : PrenexDefinable Γ.alt s fun v ↦ ¬P v := by
+  obtain ⟨φ, hφ, hP⟩ := hP
+  exact ⟨∼φ, hφ.neg, fun v ↦ by simpa using not_congr (hP v)⟩
+
+lemma retraction {l : ℕ} (hP : PrenexDefinable Γ s P) (f : Fin k → Fin l) :
+    PrenexDefinable Γ s fun v : Fin l → V ↦ P (v ∘ f) := by
+  obtain ⟨φ, hφ, hP⟩ := hP
+  exact ⟨φ ⇜ fun i ↦ #(f i), hφ.rew _, fun v ↦ by simpa [Function.comp_def] using hP (v ∘ f)⟩
+
+section
+
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻]
+
+lemma and (hP : PrenexDefinable Γ s P) (hQ : PrenexDefinable Γ s Q) :
+    PrenexDefinable Γ s fun v ↦ P v ∧ Q v := by
+  obtain ⟨_, ⟨φ, rfl⟩, hP⟩ := hP
+  obtain ⟨_, ⟨ψ, rfl⟩, hQ⟩ := hQ
+  exact ⟨(φ.pairAnd ψ).val, Bounding.Prenex.val_prenexHierarchy,
+    fun v ↦ (Bounding.Prenex.eval_pairAnd φ ψ v).trans (and_congr (hP v) (hQ v))⟩
+
+lemma or (hP : PrenexDefinable Γ s P) (hQ : PrenexDefinable Γ s Q) :
+    PrenexDefinable Γ s fun v ↦ P v ∨ Q v := by
+  obtain ⟨_, ⟨φ, rfl⟩, hP⟩ := hP
+  obtain ⟨_, ⟨ψ, rfl⟩, hQ⟩ := hQ
+  exact ⟨(φ.pairOr ψ).val, Bounding.Prenex.val_prenexHierarchy,
+    fun v ↦ (Bounding.Prenex.eval_pairOr φ ψ v).trans (or_congr (hP v) (hQ v))⟩
+
+lemma exs {P : (Fin (k + 1) → V) → Prop} (hP : PrenexDefinable 𝚺 (s + 1) P) :
+    PrenexDefinable 𝚺 (s + 1) fun v : Fin k → V ↦ ∃ x, P (x :> v) := by
+  obtain ⟨_, ⟨φ, rfl⟩, hP⟩ := hP
+  exact ⟨φ.pairExs.val, Bounding.Prenex.val_prenexHierarchy,
+    fun v ↦ (Bounding.Prenex.eval_pairExs φ v).trans (exists_congr fun x ↦ hP (x :> v))⟩
+
+end
+
+section
+
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s]
+
+lemma of_definable_of_models_IBroadSigma (hP : Γᴬ_[s].Definable P) : PrenexDefinable Γ s P := by
+  rcases s with _ | s
+  · exact of_definable_zero hP.of_zero
+  · have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(s + 1) := IBroadSigma.models_BSigma_succ
+    exact .of_definable (Γ' := 𝚺) hP
+
+lemma exists_and_of_definable {P Q : (Fin (k + 1) → V) → Prop} (hP : 𝚺ᴬ_[s].Definable P)
+    (hQ : 𝚷ᴬ_[s].Definable Q) :
+    PrenexDefinable 𝚺 (s + 1) fun v : Fin k → V ↦ ∃ x, P (x :> v) ∧ Q (x :> v) := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s)
+  have hP' : PrenexDefinable 𝚺 s P := of_definable_of_models_IBroadSigma hP
+  have hQ' : PrenexDefinable 𝚷 s Q := of_definable_of_models_IBroadSigma hQ
+  exact ((hP'.of_lt s.lt_succ_self 𝚺).and <| hQ'.of_lt s.lt_succ_self 𝚺).exs
+
+end
+
+end PrenexDefinable
+
 variable {Γ Γ' : Polarity} {m n : ℕ} (T : ArithmeticTheory) [𝗕𝚺m ⪯ T]
 
 /-- Over `𝗕𝚺 m`, every `Γ'ᴬ_[m]` sentence is equivalent to a prenex `Γ n`
@@ -354,33 +428,6 @@ lemma exists_prenexHierarchy_refutable (Γ : Polarity) (n : ℕ) :
   simp [Bounding.Prenex.models_falsum]
 
 end ISigma1
-
-namespace PrenexDefinable
-
-variable {V : Type*} [ORingStructure V] {k s : ℕ}
-
-lemma of_lt {s' : ℕ} {P : (Fin k → V) → Prop} (h : PrenexDefinable Γ' s P) (hs : s < s') :
-    PrenexDefinable Γ s' P := by
-  obtain ⟨φ, hφ, hP⟩ := h
-  obtain ⟨ψ, hψ, H⟩ := hφ.exists_eval_iff_of_lt Γ hs
-  exact ⟨ψ, hψ, fun v ↦ (H V v id).symm.trans (hP v)⟩
-
-variable [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻]
-
-lemma and {P Q : (Fin k → V) → Prop} (hP : PrenexDefinable Γ s P) (hQ : PrenexDefinable Γ s Q) :
-    PrenexDefinable Γ s fun v ↦ P v ∧ Q v := by
-  obtain ⟨_, ⟨φ, rfl⟩, hφ⟩ := hP
-  obtain ⟨_, ⟨ψ, rfl⟩, hψ⟩ := hQ
-  exact ⟨(φ.pairAnd ψ).val, Bounding.Prenex.val_prenexHierarchy,
-    fun v ↦ (Bounding.Prenex.eval_pairAnd φ ψ v).trans (and_congr (hφ v) (hψ v))⟩
-
-lemma exs {P : (Fin (k + 1) → V) → Prop} (hP : PrenexDefinable 𝚺 (s + 1) P) :
-    PrenexDefinable 𝚺 (s + 1) fun v ↦ ∃ x, P (x :> v) := by
-  obtain ⟨_, ⟨φ, rfl⟩, hφ⟩ := hP
-  exact ⟨φ.pairExs.val, Bounding.Prenex.val_prenexHierarchy,
-    fun v ↦ (Bounding.Prenex.eval_pairExs φ v).trans (exists_congr fun x ↦ hφ (x :> v))⟩
-
-end PrenexDefinable
 
 end Arithmetic
 end FFL.FirstOrder

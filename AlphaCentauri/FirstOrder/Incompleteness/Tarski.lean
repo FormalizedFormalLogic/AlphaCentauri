@@ -59,7 +59,7 @@ theorem isEmpty_binumeration_theory : IsEmpty (T.Binumeration T.theory) := by
 
 end theory
 
-/-- No formula defines in a model of `𝗥₀` the set of the sentences true in it.
+/-- No formula without parameters defines in a model of `𝗥₀` the set of the sentences true in it.
 - [Lin97]
 -/
 theorem exists_not_models_tSchema (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗥₀]

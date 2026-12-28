@@ -38,6 +38,9 @@ instance DiagonalSatisfied.defined (n : ℕ) :
     𝚺ᴬ_[n + 1]-Predicate (DiagonalSatisfied n : M → Prop) via diagonalSatisfied n := .mk fun v ↦ by
   simp [diagonalSatisfied, DiagonalSatisfied, (PrenexSatisfied.sigma_defined n).df]
 
+instance DiagonalSatisfied.definable (n : ℕ) :
+    𝚺ᴬ_[n + 1]-Predicate (DiagonalSatisfied n : M → Prop) := (defined n).to_definable
+
 lemma not_prenexDefinablePred_not_diagonalSatisfied :
     ¬PrenexDefinablePred 𝚺 (n + 1) fun x : M ↦ ¬DiagonalSatisfied n x := by
   intro h

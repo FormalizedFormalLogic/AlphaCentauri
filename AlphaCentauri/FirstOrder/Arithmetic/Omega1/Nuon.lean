@@ -113,6 +113,11 @@ lemma length_add_length_le (hu : 0 < u) (hv : 0 < v) : ‖u‖ + ‖v‖ ≤ ‖
   rw [length_of_pos hu, length_of_pos hv, length_of_pos (mul_pos hu hv)]
   simpa [add_assoc, add_left_comm, add_comm] using this
 
+lemma exists_length_eq_of_le (h : x ≤ ‖a‖) : ∃ y ≤ a, ‖y‖ = x := by
+  rcases zero_or_succ x with rfl | ⟨x, rfl⟩
+  · exact ⟨0, by simp⟩
+  · exact ⟨bexp a x, bexp_le_self a x, len_bexp (succ_le_iff_lt.mp h)⟩
+
 lemma exists_natCast_of_length_le (j : ℕ) (h : ‖x‖ ≤ j) : ∃ k : ℕ, x = k := by
   induction j generalizing x with
   | zero =>

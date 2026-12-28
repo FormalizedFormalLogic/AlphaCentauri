@@ -18,8 +18,8 @@ total in `𝗣𝗔`.
 theorem Peano.not_isProvablyTotalFunction_goodsteinLength :
     ¬𝗣𝗔.IsProvablyTotalFunction₁ Goodstein.goodsteinLength := by
   intro h
-  obtain ⟨o, ho, N₁, h₁⟩ := exists_eventually_le_fastGrowing_of_isProvablyTotalFunction₁ h
-  obtain ⟨N₂, h₂⟩ := Goodstein.eventually_fastGrowing_lt_goodsteinLength ho
+  obtain ⟨o, -, N₁, h₁⟩ := exists_eventually_le_fastGrowing_of_isProvablyTotalFunction₁ h
+  obtain ⟨N₂, h₂⟩ := Goodstein.eventually_fastGrowing_lt_goodsteinLength o
   exact (h₁ (max N₁ N₂) (le_max_left _ _)).not_gt <| h₂ _ (le_max_right _ _)
 
 end FFL.FirstOrder.Arithmetic

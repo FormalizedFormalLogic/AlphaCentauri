@@ -584,33 +584,39 @@ lemma hardy_le_goodsteinLength_add_two {m k : ℕ} (hk : k ≤ goodsteinLength m
       apply ih (f (k + 1)) (fundamentalSequence_lt_of_limit e _) hk
       rwa [eval_of_fundamentalSequence_eq_inr e]
 
-/-- `goodsteinLength` eventually exceeds `fastGrowing o` for every `o` in normal form. -/
-theorem eventually_fastGrowing_lt_goodsteinLength {o : ONote} (ho : o.NF) :
+/-- `goodsteinLength` eventually exceeds `fastGrowing o` for every `o : ONote`. -/
+theorem eventually_fastGrowing_lt_goodsteinLength (o : ONote) :
     ∃ N, ∀ m ≥ N, fastGrowing o m < goodsteinLength m := by
-  set c := 2 ^ eval 2 (osucc o)
-  use 2 * c + 3
-  intro m hm
-  obtain ⟨j, hj⟩ : ∃ j, m = c + j + 2 := ⟨m - c - 2, by omega⟩
-  have h₁ : hardy (oadd (osucc o) 1 (ofNat (j + 3))) 1 ≤ goodsteinLength m + 2 := by
-    apply hardy_le_goodsteinLength_add_two (Nat.zero_le _)
-    have : eval 2 (oadd (osucc o) 1 (ofNat (j + 3))) = c + (j + 3) := by simp [c]
-    change eval 2 _ ≤ m + 1
+  wlog ho : o ≠ 0 generalizing o
+  · obtain rfl := not_not.mp ho
+    obtain ⟨N, hN⟩ := this 1 (by decide)
+    use N + 1
+    intro m hm
+    have h₁ := hN m (by omega)
+    have h₂ := two_mul_le_fastGrowing (o := 1) (by decide) m
+    rw [fastGrowing_zero]
     omega
-  have h₂ : m ≤ (fastGrowing o)^[j] (j + 4) :=
-    le_trans (by omega) (add_le_fastGrowing_iterate o (by omega) j)
-  have h₃ := add_le_fastGrowing_iterate o (x := fastGrowing o m)
-    (le_trans (by omega) (le_fastGrowing o m)) 3
-  have h₄ : (fastGrowing o)^[4] m ≤ goodsteinLength m + 2 := by
+  set c := 2 ^ eval 2 o * 5 with hc
+  use 2 * c + 1
+  intro m hm
+  obtain ⟨j, rfl⟩ : ∃ j, m = c + j := ⟨m - c, by omega⟩
+  have h₁ : hardy (oadd o (Nat.succPNat 4) (ofNat j)) 1 ≤ goodsteinLength (c + j) + 2 := by
+    apply hardy_le_goodsteinLength_add_two (Nat.zero_le _)
+    have : eval 2 (oadd o (Nat.succPNat 4) (ofNat j)) = c + j := by simp [hc]
+    change eval 2 _ ≤ c + j + 1
+    omega
+  rw [hardy_oadd_tail, hardy_ofNat] at h₁
+  have h₂ : c + j ≤ fastGrowing o (1 + j) :=
+    le_trans (by omega) (two_mul_le_fastGrowing ho (1 + j))
+  have h₃ := add_le_fastGrowing_iterate o (x := fastGrowing o (c + j))
+    (le_trans (by omega) (le_fastGrowing o (c + j))) 3
+  have h₄ : (fastGrowing o)^[4] (c + j) ≤ goodsteinLength (c + j) + 2 := by
     calc
-      (fastGrowing o)^[4] m ≤ (fastGrowing o)^[4] ((fastGrowing o)^[j] (j + 4)) :=
+      (fastGrowing o)^[4] (c + j) ≤ (fastGrowing o)^[4] (fastGrowing o (1 + j)) :=
         (fastGrowing_monotone o).iterate 4 h₂
-      _ = fastGrowing (osucc o) (j + 4) := by
-        rw [fastGrowing_succ _ (fundamentalSequence_osucc ho), ← Function.iterate_add_apply,
-          add_comm 4]
-      _ ≤ hardy (oadd (osucc o) 1 0) (j + 4) := fastGrowing_le_hardy_omega_pow _ _
-      _ = hardy (oadd (osucc o) 1 (ofNat (j + 3))) 1 := by
-        rw [hardy_oadd_tail _ _ (ofNat _), hardy_ofNat, show 1 + (j + 3) = j + 4 by omega]
-      _ ≤ goodsteinLength m + 2 := h₁
+      _ = (fastGrowing o)^[5] (1 + j) := (Function.iterate_succ_apply _ _ _).symm
+      _ ≤ hardy (oadd o (Nat.succPNat 4) 0) (1 + j) := fastGrowing_iterate_le_hardy_coeff o ho 4 _
+      _ ≤ goodsteinLength (c + j) + 2 := h₁
   rw [Function.iterate_succ_apply] at h₄
   omega
 

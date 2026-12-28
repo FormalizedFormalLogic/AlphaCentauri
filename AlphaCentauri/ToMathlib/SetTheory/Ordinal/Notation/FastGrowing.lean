@@ -691,6 +691,25 @@ lemma add_le_fastGrowing_iterate (o : ONote) (hx : 1 ≤ x) (c : ℕ) :
     have := lt_fastGrowing o (n := (fastGrowing o)^[c] x) (by omega)
     omega
 
+lemma two_mul_le_fastGrowing {o : ONote} (ho : o ≠ 0) (n : ℕ) : 2 * n ≤ fastGrowing o n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  have hp := fundamentalSequence_has_prop o
+  rcases e : fundamentalSequence o with (_ | a) | g <;> rw [e] at hp
+  · exact absurd hp ho
+  · rw [fastGrowing_succ o e, two_mul]
+    exact add_le_fastGrowing_iterate a hn n
+  · have hlt : g n < o := fundamentalSequence_lt_of_limit e n
+    have h₁ : g n ≠ 0 := by
+      intro h₀
+      have h₂ := (hp.2.1 (n - 1)).1
+      rw [Nat.sub_add_cancel hn, h₀, lt_def, repr_zero] at h₂
+      exact absurd h₂ not_lt_zero
+    rw [fastGrowing_limit o e]
+    exact two_mul_le_fastGrowing h₁ n
+termination_by o
+decreasing_by exact hlt
+
 lemma fastGrowing_iterate_le_osucc (ho : o.NF) (hm : m ≤ x) :
     (fastGrowing o)^[m] x ≤ fastGrowing (osucc o) x := by
   rw [fastGrowing_succ _ (fundamentalSequence_osucc ho)]

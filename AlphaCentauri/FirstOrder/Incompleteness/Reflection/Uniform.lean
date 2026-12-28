@@ -119,6 +119,20 @@ lemma provable_uniformReflectionSchema_of_models {U : ArithmeticTheory} [𝗜�
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hV
   exact (models_uniformReflectionSchema_iff T φ).mpr (h V hV)
 
+omit [𝗜𝚺₁ ⪯ T] in
+/-- Uniform reflection for `φ` implies local reflection for the instances of `φ` by numerals. -/
+lemma provable_uniformReflectionSchema_imp_refl {k : ℕ} (φ : ArithmeticSemisentence k)
+    (v : Fin k → ℕ) : 𝗜𝚺₁ ⊢ T.uniformReflectionSchema φ 🡒
+      T.standardProvability.refl (Rew.subst (fun i ↦ ↑(v i)) ▹ φ) := by
+  apply Arithmetic.complete.{0}
+  intro V _ _
+  apply Semantics.Imp.models_imply.mpr
+  intro h
+  have := (models_uniformReflectionSchema_iff T φ).mp h fun i ↦ v i
+  rw [substNumerals_app_quote] at this
+  simpa [models_iff, standardProvability_def, Semiformula.eval_substs, Function.comp_def,
+    Matrix.empty_eq] using this
+
 lemma weakerThan_union_uniformReflectionOn {U : ArithmeticTheory} (hTU : T ⪯ U)
     {Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop}
     (h : ∀ {k : ℕ} (φ : ArithmeticSemisentence k), Γ φ →

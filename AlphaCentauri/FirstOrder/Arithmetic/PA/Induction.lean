@@ -34,4 +34,17 @@ lemma least_number (hP : ℒₒᵣ-predicate P) (h : ∃ x, P x) : ∃ x, P x �
   obtain ⟨x, hx⟩ := h
   exact h₁ (x + 1) x (lt_add_one x) hx
 
+lemma greatest_number (hP : ℒₒᵣ-predicate P) (h : ∃ x, P x) {b : V} (hb : ∀ x, P x → x ≤ b) :
+    ∃ x, P x ∧ ∀ y, P y → y ≤ x := by
+  obtain ⟨x, hx, hx'⟩ := least_number (P := fun x ↦ ∀ y, P y → y ≤ x) (by definability) ⟨b, hb⟩
+  refine ⟨x, ?_, hx⟩
+  by_contra hPx
+  have h₁ : ∀ y, P y → y < x := by
+    intro y hy
+    exact (hx y hy).lt_of_ne fun h ↦ hPx <| h ▸ hy
+  rcases zero_or_succ x with rfl | ⟨c, rfl⟩
+  · obtain ⟨y, hy⟩ := h
+    simpa using h₁ y hy
+  · exact hx' c (by simp) fun y hy ↦ le_iff_lt_succ.mpr <| h₁ y hy
+
 end FFL.FirstOrder.Arithmetic.Peano

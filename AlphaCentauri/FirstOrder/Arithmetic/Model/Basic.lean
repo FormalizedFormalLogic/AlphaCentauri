@@ -215,47 +215,6 @@ end
 
 section
 
-variable {M : Type u} {N : Type v} [ORingStructure M] [ORingStructure N] (e : M ⊂ₑ N)
-
-/-- Overspill: a definable predicate of the induction class holding at every element of the base
-model holds at some element outside it.
-- [HP98, Corollary IV.1.16] -/
-lemma overspill_definablePred (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] {P : N → Prop}
-    (hP : Γᴬ_[m].DefinablePred P) (h : ∀ a : M, P (e a)) : ∃ c : N, c ∉ Set.range e.emb ∧ P c := by
-  have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m)
-  by_contra! hc
-  have hall (x : N) : P x := by
-    induction x using InductionOnHierarchy.succ_induction' (V := N) Γ m with
-    | definable => exact hP
-    | zero => simpa using h 0
-    | succ y hy =>
-      obtain ⟨a, rfl⟩ : y ∈ Set.range e.emb := by grind
-      simpa using h (a + 1)
-  apply e.not_surjective
-  intro x
-  by_contra hx
-  exact hc x hx (hall x)
-
-/-- Overspill: a formula of the induction class holding at every element of the base model holds
-below some element outside it.
-- [HP98, Corollary IV.1.16]
-- [vO99, Lemma 3.2, Corollary 3.3] -/
-theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] (φ : Γᴬ_[m].Semiformula ℕ 1)
-    (f : ℕ → N) (h : ∀ a : M, φ.val.Eval ![e a] f) :
-    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.val.Eval ![x] f := by
-  obtain ⟨c, hc, h⟩ := overspill_definablePred e Γ m (P := fun c ↦ ∀ x < c, φ.val.Eval ![x] f)
-    ((Bounding.definablePred_of_hierarchy (φ := (φ.val/[#0]).ballLT #0) (by simp) f).of_iff <| by
-      intro x
-      simp [eval_ballLT]) <| by
-      intro a x hx
-      obtain ⟨y, rfl⟩ := e.mem_range_of_lt hx
-      exact h y
-  use c
-
-end
-
-section
-
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 variable (M) in
@@ -266,20 +225,6 @@ def Delta0Overspill : Prop :=
     ∃ c : NonstandardElement M, ∀ x ≤ (c : M), P x
 
 end
-
-/-- Every nonstandard model of `𝗜𝚺₀` satisfies overspill for `𝚺ᴬ₀` formulas and the standard cut.
-- [Kay91, Theorem 11.8] -/
-lemma delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
-    Delta0Overspill M := by
-  intro P hP h
-  have : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚺 0 :=
-    InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺 ▸ inferInstance
-  obtain ⟨c, hc, hP⟩ := overspill_definablePred (natCastProperEndExtension M) 𝚺 0
-    (P := fun c ↦ ∀ x ≤ c, P x) (by definability) <| by
-      intro n x hx
-      obtain ⟨m, rfl⟩ := eq_nat_of_le_nat hx
-      exact h m
-  use ⟨c, isNonstandardElement_iff_not_mem_range.mpr hc⟩
 
 /-! ## Cuts -/
 
@@ -293,6 +238,21 @@ structure Cut (M : Type u) [ORingStructure M] where
   carrier : Set M
   succ_mem {a : M} : a ∈ carrier → a + 1 ∈ carrier
   mem_of_lt {a b : M} : a < b → b ∈ carrier → a ∈ carrier
+
+namespace Cut
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (I : Cut M) {a b : M}
+
+lemma mem_of_le (h : a ≤ b) (hb : b ∈ I.carrier) : a ∈ I.carrier := by
+  rcases h.eq_or_lt with rfl | h
+  · exact hb
+  · exact I.mem_of_lt h hb
+
+lemma lt_of_mem_of_not_mem (ha : a ∈ I.carrier) (hb : b ∉ I.carrier) : a < b := by
+  by_contra! h
+  exact hb <| I.mem_of_le h ha
+
+end Cut
 
 /-- A cut closed under the operations of `ℒₒᵣ`, hence a substructure of `M`.
 - [HP98, Definition IV.2.8(2)] -/
@@ -475,6 +435,154 @@ lemma not_models_IDelta_of_proper_cut (I : Cut M) (n : ℕ) (hI : I.Proper)
     (by intro x; rw [h₁ x, h₂ x, not_not])
     ((h₁ 0).mpr h0) (fun x hx ↦ (h₁ (x + 1)).mpr (I.succ_mem ((h₁ x).mp hx)))
   exact hc ((h₁ c).mp (hind c))
+
+namespace Cut.Proper
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+variable {I : Cut M} {P : M → Prop}
+
+/-- Overspill: a definable predicate of the induction class holding on a proper cut holds at some
+element outside it.
+- [Kay91] -/
+lemma overspill {Γ : Polarity} {m : ℕ} [M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] (hI : I.Proper)
+    (hP : Γᴬ_[m].DefinablePred P) (h : ∀ a ∈ I.carrier, P a) : ∃ c ∉ I.carrier, P c := by
+  by_contra! hc
+  obtain ⟨c, hcI⟩ := hI.exists_not_mem
+  have h₁ (x : M) : P x := by
+    induction x using InductionOnHierarchy.succ_induction' (V := M) Γ m with
+    | definable => exact hP
+    | zero => exact h 0 hI.zero_mem
+    | succ y hy =>
+      apply h
+      apply I.succ_mem
+      by_contra hyI
+      exact hc y hyI hy
+  exact hc c hcI (h₁ c)
+
+variable {n : ℕ}
+
+section
+
+variable {Γ : Polarity} [M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n]
+
+/-- A definable predicate of the induction class unbounded in a proper cut holds at elements outside
+the cut below any given one.
+- [Kay91] -/
+theorem exists_gt_of_unbounded (hI : I.Proper) (hP : Γᴬ_[n].DefinablePred P)
+    (h : ∀ x ∈ I.carrier, ∃ y ∈ I.carrier, x ≤ y ∧ P y) {c : M} (hc : c ∉ I.carrier) :
+    ∃ b < c, b ∉ I.carrier ∧ P b := by
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n)
+  have h₁ : Γᴬ_[n].DefinablePred fun z ↦ ∃ y < c, z ≤ y ∧ P y := by
+    apply Bounding.HierarchySymbol.Definable.arithmetic_bexs_blt (by simp)
+    apply Bounding.HierarchySymbol.Definable.and
+    · exact Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂ (by simp) (by simp)
+    · exact hP.retraction ![0]
+  obtain ⟨z, hz, y, hyc, hzy, hy⟩ := hI.overspill h₁ <| by
+    intro x hx
+    obtain ⟨y, hyI, hxy, hy⟩ := h x hx
+    exact ⟨y, I.lt_of_mem_of_not_mem hyI hc, hxy, hy⟩
+  exact ⟨y, hyc, fun hyI ↦ hz <| I.mem_of_le hzy hyI, hy⟩
+
+/-- Underspill: a definable predicate of the induction class holding everywhere above a proper cut
+holds from some element of the cut on.
+- [Kay91] -/
+theorem underspill (hI : I.Proper) (hP : Γᴬ_[n].DefinablePred P) (h : ∀ c ∉ I.carrier, P c) :
+    ∃ b ∈ I.carrier, ∀ x, b ≤ x → P x := by
+  by_contra! hb
+  obtain ⟨c, hc⟩ := hI.exists_not_mem
+  have h₁ : Γ.altᴬ_[n].DefinablePred fun x ↦ ¬P x := by definability
+  obtain ⟨b, _, hbI, hPb⟩ := hI.exists_gt_of_unbounded h₁ (by grind) hc
+  exact hPb <| h b hbI
+
+/-- A definable predicate of the induction class holding at elements arbitrarily low above a proper
+cut is unbounded in the cut.
+- [Kay91] -/
+theorem unbounded_of_forall_exists_lt (hI : I.Proper) (hP : Γᴬ_[n].DefinablePred P)
+    (h : ∀ c ∉ I.carrier, ∃ x < c, x ∉ I.carrier ∧ P x) :
+    ∀ b ∈ I.carrier, ∃ y ∈ I.carrier, b ≤ y ∧ P y := by
+  intro b hb
+  by_contra! hP'
+  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n)
+  have h₁ : Γ.altᴬ_[n].DefinablePred fun x ↦ ¬P x := by definability
+  have h₂ : Γ.altᴬ_[n].DefinablePred fun c ↦ ∀ x < c, b ≤ x → ¬P x := by
+    apply Bounding.HierarchySymbol.Definable.arithmetic_ball_blt (by simp)
+    apply Bounding.HierarchySymbol.Definable.imp
+    · exact Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂ (by simp) (by simp)
+    · exact h₁.retraction ![0]
+  obtain ⟨c, hc, h₃⟩ := hI.overspill h₂ <| by
+    intro a ha x hx
+    exact hP' x (I.mem_of_lt hx ha)
+  obtain ⟨x, hxc, hxI, hx⟩ := h c hc
+  exact h₃ x hxc (I.lt_of_mem_of_not_mem hb hxI).le hx
+
+end
+
+section
+
+variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+
+/-- `exists_gt_of_unbounded` for models of `𝗣𝗔`. -/
+lemma exists_gt_of_unbounded_of_models_Peano (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ x ∈ I.carrier, ∃ y ∈ I.carrier, x ≤ y ∧ P y) {c : M} (hc : c ∉ I.carrier) :
+    ∃ b < c, b ∉ I.carrier ∧ P b :=
+  hI.exists_gt_of_unbounded (Γ := 𝚺) hP h hc
+
+/-- `underspill` for models of `𝗣𝗔`. -/
+lemma underspill_of_models_Peano (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ c ∉ I.carrier, P c) : ∃ b ∈ I.carrier, ∀ x, b ≤ x → P x :=
+  hI.underspill (Γ := 𝚺) hP h
+
+/-- `unbounded_of_forall_exists_lt` for models of `𝗣𝗔`. -/
+lemma unbounded_of_forall_exists_lt_of_models_Peano (hI : I.Proper) (hP : 𝚺ᴬ_[n]-Predicate P)
+    (h : ∀ c ∉ I.carrier, ∃ x < c, x ∉ I.carrier ∧ P x) :
+    ∀ b ∈ I.carrier, ∃ y ∈ I.carrier, b ≤ y ∧ P y :=
+  hI.unbounded_of_forall_exists_lt (Γ := 𝚺) hP h
+
+end
+
+end Cut.Proper
+
+variable {N : Type v} [ORingStructure N] (e : M ⊂ₑ N)
+
+/-- Overspill: a definable predicate of the induction class holding at every element of the base
+model holds at some element outside it.
+- [HP98, Corollary IV.1.16] -/
+lemma overspill_definablePred (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] {P : N → Prop}
+    (hP : Γᴬ_[m].DefinablePred P) (h : ∀ a : M, P (e a)) : ∃ c : N, c ∉ Set.range e.emb ∧ P c := by
+  let I := ClosedCut.ofEmbedding e.emb fun _ _ ↦ e.mem_range_of_lt
+  have hI : I.toCut.Proper := ⟨I.zero_mem, not_forall.mp e.not_surjective⟩
+  exact hI.overspill hP <| Set.forall_mem_range.mpr h
+
+/-- Overspill: a formula of the induction class holding at every element of the base model holds
+below some element outside it.
+- [HP98, Corollary IV.1.16]
+- [vO99, Lemma 3.2, Corollary 3.3] -/
+theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] (φ : Γᴬ_[m].Semiformula ℕ 1)
+    (f : ℕ → N) (h : ∀ a : M, φ.val.Eval ![e a] f) :
+    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.val.Eval ![x] f := by
+  obtain ⟨c, hc, h⟩ := overspill_definablePred e Γ m (P := fun c ↦ ∀ x < c, φ.val.Eval ![x] f)
+    ((Bounding.definablePred_of_hierarchy (φ := (φ.val/[#0]).ballLT #0) (by simp) f).of_iff <| by
+      intro x
+      simp [eval_ballLT]) <| by
+      intro a x hx
+      obtain ⟨y, rfl⟩ := e.mem_range_of_lt hx
+      exact h y
+  use c
+
+/-- Every nonstandard model of `𝗜𝚺₀` satisfies overspill for `𝚺ᴬ₀` formulas and the standard cut.
+- [Kay91, Theorem 11.8] -/
+lemma delta0Overspill {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] [IsNonstandard M] :
+    Delta0Overspill M := by
+  intro P hP h
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚺 0 :=
+    InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺 ▸ inferInstance
+  obtain ⟨c, hc, hP⟩ := overspill_definablePred (natCastProperEndExtension M) 𝚺 0
+    (P := fun c ↦ ∀ x ≤ c, P x) (by definability) <| by
+      intro n x hx
+      obtain ⟨m, rfl⟩ := eq_nat_of_le_nat hx
+      exact h m
+  use ⟨c, isNonstandardElement_iff_not_mem_range.mpr hc⟩
 
 end
 

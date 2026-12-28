@@ -3,11 +3,13 @@ module
 public import Mathlib.SetTheory.Ordinal.Exponential
 public import Mathlib.Tactic.Ring
 public import Mathlib.Data.Nat.Log
+public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.Hardy
 
 /-!
 # Goodstein's theorem
 
-Goodstein's theorem, proved by mapping Goodstein sequences to a decreasing sequence of ordinals.
+Goodstein's theorem, proved by mapping Goodstein sequences to a decreasing sequence of ordinals, and
+the growth of the length of Goodstein sequences.
 -/
 
 @[expose] public section
@@ -280,6 +282,9 @@ private theorem bump_strictMono_and_bound (hb : 2 ≤ b) (n : ℕ) :
         _ ≤ (b + 1) * (b + 1) ^ bump b (Nat.log b n) := Nat.mul_le_mul_right _ (by omega)
         _ = (b + 1) ^ (bump b (Nat.log b n) + 1) := by rw [pow_succ]; ring
 
+theorem bump_strictMono (hb : 2 ≤ b) : StrictMono (bump b) :=
+  fun m n hmn ↦ (bump_strictMono_and_bound b hb n).1 m hmn
+
 private lemma bump_lt_pow (hb : 2 ≤ b) {r e : ℕ} (h : r < b ^ e) :
     bump b r < (b + 1) ^ bump b e := by
   rcases eq_or_ne r 0 with rfl | hr0
@@ -381,5 +386,238 @@ lemma goodsteinLength_le {m N : ℕ} (h : goodsteinSeq m N = 0) : goodsteinLengt
 lemma goodsteinSeq_ne_zero_of_lt {m N : ℕ} (h : N < goodsteinLength m) : goodsteinSeq m N ≠ 0 :=
   Nat.find_min (goodstein_terminates m) h
 
+/-! ### Growth of the length -/
+
+section
+
+variable {b : ℕ}
+
+private lemma bump_mul_pow_add (hb : 2 ≤ b) {c r e : ℕ} (hc : c < b) (hr : r < b ^ e) :
+    bump b (c * b ^ e + r) = c * (b + 1) ^ bump b e + bump b r := by
+  rcases Nat.eq_zero_or_pos c with rfl | hc0
+  · simp
+  have hle : b ^ e ≤ c * b ^ e := Nat.le_mul_of_pos_left _ hc0
+  have hlog : Nat.log b (c * b ^ e + r) = e := by
+    apply Nat.log_eq_of_pow_le_of_lt_pow (by omega)
+    calc
+      c * b ^ e + r < (c + 1) * b ^ e := by
+        rw [add_one_mul]
+        omega
+      _ ≤ b ^ (e + 1) := pow_succ' b e ▸ Nat.mul_le_mul_right _ hc
+  have hpos : 0 < b ^ e := Nat.pow_pos (by omega)
+  rw [bump_pos b (by omega), hlog, mul_comm c, Nat.mul_add_div hpos, Nat.div_eq_of_lt hr,
+    Nat.mul_add_mod, Nat.mod_eq_of_lt hr, add_zero]
+
+private lemma le_bump_mul_pow_add (hb : 2 ≤ b) {c r e : ℕ} (hc : c ≤ b) (hr : r < b ^ e) :
+    c * (b + 1) ^ bump b e + bump b r ≤ bump b (c * b ^ e + r) := by
+  rcases hc.lt_or_eq with hc | rfl
+  · exact (bump_mul_pow_add hb hc hr).ge
+  have h₁ : bump c e + 1 ≤ bump c (e + 1) := bump_strictMono c hb (Nat.lt_succ_self e)
+  have h₂ : r < c ^ (e + 1) := hr.trans_le <| Nat.pow_le_pow_right (by omega) (Nat.le_succ e)
+  calc
+    c * (c + 1) ^ bump c e + bump c r
+      ≤ (c + 1) ^ (bump c e + 1) + bump c r := by
+      rw [pow_succ']
+      gcongr
+      omega
+    _ ≤ (c + 1) ^ bump c (e + 1) + bump c r := by
+      gcongr
+      omega
+    _ = bump c (c * c ^ e + r) := by
+      rw [← pow_succ']
+      simpa using (bump_mul_pow_add hb (c := 1) (by omega) h₂).symm
+
+private lemma pow_add_bump_le (hb : 2 ≤ b) (e r : ℕ) :
+    (b + 1) ^ bump b e + bump b r ≤ bump b (b ^ e + r) := by
+  induction r using Nat.strong_induction_on with
+  | _ r ih =>
+    rcases lt_or_ge r (b ^ e) with hr | hr
+    · simpa using le_bump_mul_pow_add hb (c := 1) (by omega) hr
+    have hr0 : r ≠ 0 := (hr.trans_lt' (Nat.pow_pos (by omega))).ne'
+    set l := Nat.log b r
+    have hl : 0 < b ^ l := Nat.pow_pos (by omega)
+    set q := r / b ^ l
+    set s := r % b ^ l
+    have hrq : r = q * b ^ l + s := (Nat.div_add_mod' r (b ^ l)).symm
+    have hs : s < b ^ l := Nat.mod_lt _ hl
+    have hq : q < b := by
+      rw [Nat.div_lt_iff_lt_mul hl, ← pow_succ']
+      exact Nat.lt_pow_succ_log_self (by omega) r
+    have hsr : s < r := hs.trans_le (Nat.pow_log_le_self b hr0)
+    have hbr : bump b r = q * (b + 1) ^ bump b l + bump b s := by
+      rw [hrq]
+      exact bump_mul_pow_add hb hq hs
+    have hcarry : ∀ t < b ^ l, (q + 1) * (b + 1) ^ bump b l + bump b t ≤
+        bump b ((q + 1) * b ^ l + t) := fun t ht ↦ le_bump_mul_pow_add hb hq ht
+    rcases (show e ≤ l from Nat.le_log_of_pow_le (by omega) hr).eq_or_lt with hel | hel
+    · have h₁ := hcarry s hs
+      rw [add_one_mul, add_one_mul] at h₁
+      rw [hel, hbr, show b ^ l + r = q * b ^ l + b ^ l + s by omega]
+      omega
+    · have h₁ := ih s hsr
+      rcases lt_or_ge (b ^ e + s) (b ^ l) with ht | ht
+      · have h₂ := bump_mul_pow_add hb hq ht
+        rw [show b ^ e + r = q * b ^ l + (b ^ e + s) by omega]
+        omega
+      · obtain ⟨t, ht'⟩ := Nat.exists_eq_add_of_le ht
+        have hel' : b ^ e < b ^ l := Nat.pow_lt_pow_right (by omega) hel
+        have h₂ := bump_mul_pow_add hb (c := 1) (e := l) (r := t) (by omega) (by omega)
+        have h₃ := hcarry t (by omega)
+        rw [one_mul, one_mul, ← ht'] at h₂
+        rw [add_one_mul, add_one_mul] at h₃
+        rw [show b ^ e + r = q * b ^ l + b ^ l + t by omega]
+        omega
+
+end
+
+open ONote
+
+/-- The value of an ordinal notation with `b` in place of `ω`. -/
+def eval (b : ℕ) : ONote → ℕ
+  | .zero => 0
+  | .oadd e n a => b ^ eval b e * n + eval b a
+
+@[simp]
+lemma eval_zero (b : ℕ) : eval b 0 = 0 := rfl
+
+@[simp]
+lemma eval_oadd (b : ℕ) (e : ONote) (n : ℕ+) (a : ONote) :
+    eval b (oadd e n a) = b ^ eval b e * n + eval b a := rfl
+
+@[simp]
+lemma eval_ofNat (b n : ℕ) : eval b (ofNat n) = n := by
+  cases n <;> simp
+
+lemma eval_succ_le_bump {b : ℕ} (hb : 2 ≤ b) (o : ONote) :
+    eval (b + 1) o ≤ bump b (eval b o) := by
+  induction o with
+  | zero => exact Nat.zero_le _
+  | oadd e n a ihe iha =>
+    have h : ∀ c, c * (b + 1) ^ bump b (eval b e) + bump b (eval b a) ≤
+        bump b (c * b ^ eval b e + eval b a) := by
+      intro c
+      induction c with
+      | zero => simp
+      | succ c ih =>
+        have := pow_add_bump_le hb (eval b e) (c * b ^ eval b e + eval b a)
+        rw [add_one_mul, add_one_mul, add_right_comm _ (b ^ _), add_comm _ (b ^ _)]
+        omega
+    calc
+      eval (b + 1) (oadd e n a)
+        = n * (b + 1) ^ eval (b + 1) e + eval (b + 1) a := by rw [eval_oadd, mul_comm]
+      _ ≤ n * (b + 1) ^ bump b (eval b e) + bump b (eval b a) := by
+        gcongr
+        omega
+      _ ≤ bump b (eval b (oadd e n a)) := by simpa only [eval_oadd, mul_comm (b ^ _)] using h n
+
+lemma eval_of_fundamentalSequence_eq_some {o a : ONote} (b : ℕ)
+    (h : fundamentalSequence o = Sum.inl (some a)) : eval b o = eval b a + 1 := by
+  induction o generalizing a with
+  | zero => simp [fundamentalSequence] at h
+  | oadd e n c _ ihc =>
+    rw [fundamentalSequence] at h
+    split at h
+    · simp at h
+    · rename_i c' hc
+      obtain rfl : oadd e n c' = a := by simpa using h
+      rw [eval_oadd, eval_oadd, ihc hc, add_assoc]
+    · rename_i hc
+      obtain rfl := eq_zero_of_fundamentalSequence_none hc
+      have hn := PNat.natPred_add_one n
+      split at h <;> simp only [Sum.inl.injEq, Option.some.injEq, reduceCtorEq] at h
+      all_goals
+        rename_i he hn'
+        obtain rfl := eq_zero_of_fundamentalSequence_none he
+        subst h
+        simp [eval, ← hn, hn']
+
+lemma eval_of_fundamentalSequence_eq_inr {o : ONote} {f : ℕ → ONote}
+    (h : fundamentalSequence o = Sum.inr f) (n : ℕ) : eval (n + 1) (f n) = eval (n + 1) o := by
+  induction o generalizing f with
+  | zero => simp [fundamentalSequence] at h
+  | oadd e m c ihe ihc =>
+    rw [fundamentalSequence] at h
+    split at h
+    · rename_i g hc
+      obtain rfl : (fun i ↦ oadd e m (g i)) = f := by simpa using h
+      rw [eval_oadd, eval_oadd, ihc hc]
+    · simp at h
+    · rename_i hc
+      obtain rfl := eq_zero_of_fundamentalSequence_none hc
+      have hm := PNat.natPred_add_one m
+      split at h <;> simp only [Sum.inr.injEq, reduceCtorEq] at h
+      all_goals
+        rename_i he hm'
+        subst h
+      · simp [eval, ← hm, hm', eval_of_fundamentalSequence_eq_some _ he, pow_succ]
+      · simp [eval, ← hm, hm', eval_of_fundamentalSequence_eq_some _ he, pow_succ, mul_add]
+      · simp [eval, ← hm, hm', ihe he]
+      · simp [eval, ← hm, hm', ihe he, mul_add]
+
+/-- If the value of `o` in base `k + 2` exceeds the `k`-th Goodstein term by at most one, then
+`hardy o (k + 1)` exceeds the Goodstein length by at most two. -/
+lemma hardy_le_goodsteinLength_add_two {m k : ℕ} (hk : k ≤ goodsteinLength m) (o : ONote)
+    (h : eval (k + 2) o ≤ goodsteinSeq m k + 1) : hardy o (k + 1) ≤ goodsteinLength m + 2 := by
+  induction o using WellFoundedLT.induction generalizing k with
+  | _ o ih =>
+    rcases e : fundamentalSequence o with (_ | a) | f
+    · rw [hardy_zero' o e, id]
+      omega
+    · rw [hardy_succ o e]
+      rw [eval_of_fundamentalSequence_eq_some _ e] at h
+      have hlt := lt_of_fundamentalSequence_succ e
+      rcases hk.eq_or_lt with rfl | hk
+      · rw [goodsteinSeq_goodsteinLength] at h
+        obtain rfl : a = 0 := by
+          cases a with
+          | zero => rfl
+          | oadd e n c => simp at h
+        simp
+      · apply ih a hlt (k := k + 1) hk
+        have h₁ := eval_succ_le_bump (b := k + 2) (by omega) a
+        have h₂ : bump (k + 2) (eval (k + 2) a) ≤ bump (k + 2) (goodsteinSeq m k) :=
+          (bump_strictMono (k + 2) (by omega)).monotone (by omega)
+        have h₃ : goodsteinSeq m (k + 1) = bump (k + 2) (goodsteinSeq m k) - 1 := rfl
+        rw [show k + 1 + 2 = k + 2 + 1 by omega]
+        omega
+    · rw [hardy_limit o e]
+      apply ih (f (k + 1)) (fundamentalSequence_lt_of_limit e _) hk
+      rwa [eval_of_fundamentalSequence_eq_inr e]
+
+/-- `goodsteinLength` eventually exceeds `fastGrowing o` for every `o : ONote`. -/
+theorem eventually_fastGrowing_lt_goodsteinLength (o : ONote) :
+    ∃ N, ∀ m ≥ N, fastGrowing o m < goodsteinLength m := by
+  wlog ho : o ≠ 0 generalizing o
+  · obtain rfl := not_not.mp ho
+    obtain ⟨N, hN⟩ := this 1 (by decide)
+    use N + 1
+    intro m hm
+    have h₁ := hN m (by omega)
+    have h₂ := two_mul_le_fastGrowing (o := 1) (by decide) m
+    rw [fastGrowing_zero]
+    omega
+  set c := 2 ^ eval 2 o * 5 with hc
+  use 2 * c + 1
+  intro m hm
+  obtain ⟨j, rfl⟩ : ∃ j, m = c + j := ⟨m - c, by omega⟩
+  have h₁ : hardy (oadd o (Nat.succPNat 4) (ofNat j)) 1 ≤ goodsteinLength (c + j) + 2 := by
+    apply hardy_le_goodsteinLength_add_two (Nat.zero_le _)
+    have : eval 2 (oadd o (Nat.succPNat 4) (ofNat j)) = c + j := by simp [hc]
+    change eval 2 _ ≤ c + j + 1
+    omega
+  rw [hardy_oadd_tail, hardy_ofNat] at h₁
+  have h₂ : c + j ≤ fastGrowing o (1 + j) :=
+    le_trans (by omega) (two_mul_le_fastGrowing ho (1 + j))
+  have h₃ := add_le_fastGrowing_iterate o (x := fastGrowing o (c + j))
+    (le_trans (by omega) (le_fastGrowing o (c + j))) 3
+  have h₄ : (fastGrowing o)^[4] (c + j) ≤ goodsteinLength (c + j) + 2 := by
+    calc
+      (fastGrowing o)^[4] (c + j) ≤ (fastGrowing o)^[4] (fastGrowing o (1 + j)) :=
+        (fastGrowing_monotone o).iterate 4 h₂
+      _ = (fastGrowing o)^[5] (1 + j) := (Function.iterate_succ_apply _ _ _).symm
+      _ ≤ hardy (oadd o (Nat.succPNat 4) 0) (1 + j) := fastGrowing_iterate_le_hardy_coeff o ho 4 _
+      _ ≤ goodsteinLength (c + j) + 2 := h₁
+  rw [Function.iterate_succ_apply] at h₄
+  omega
 
 end Goodstein

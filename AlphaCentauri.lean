@@ -146,6 +146,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.FastGrowing
+public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Goodstein
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Growth
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parikh
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parsons

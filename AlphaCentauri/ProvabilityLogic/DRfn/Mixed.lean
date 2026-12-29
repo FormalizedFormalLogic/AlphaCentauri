@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.ProvabilityLogic.DRfn.Order
-public import AlphaCentauri.ProvabilityLogic.Truth
 public import Foundation.ProvabilityLogic.Classification.DS
 public import Mathlib.Tactic.FinCases
 
@@ -20,7 +19,7 @@ open Entailment Filter Formula Kripke Kripke.Model Kripke.Model.World
 
 universe u
 
-variable {α : Type u} {A B C D : Formula α}
+variable {α : Type u} {A B : Formula α}
 
 namespace Formula
 
@@ -28,26 +27,26 @@ namespace Formula
 each atom agrees with one of them, the boxed formulas having the same values throughout. -/
 def MixedEntails (C D : Formula α) : Prop :=
   ∀ (v : Bool → α → Prop) (w : α → Prop) (b : Formula α → Prop),
-    (∀ a, ∃ i, w a ↔ v i a) → (∀ i, C.Truth (v i) b) → D.Truth w b
+    (∀ a, ∃ i, w a ↔ v i a) → (∀ i, C.IsTrue (v i) b) → D.IsTrue w b
 
 variable [DecidableEq α]
 
 open Classical in
-/-- The instances of `□C 🡒 D`, where `C` entails `D` for mixtures, for the conjunctions `C` of
-disjunctions, and the disjunctions `D`, of boxed subformulas of `A`, atoms of `A` and their
-negations. -/
+/-- The instances of `□C 🡒 D` with `C.MixedEntails D` for the conjunctions `C` of disjunctions, and
+the disjunctions `D`, of boxed subformulas of `A`, atoms of `A` and their negations. -/
 noncomputable def mixedRfl (A : Formula α) : FormulaFinset α :=
   letI Δ := A.subfmls.prebox.box ∪ (A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷)
   ((Δ.powerset.powerset ×ˢ Δ.powerset).filter fun p ↦
     (p.1.image Finset.disj).conj.MixedEntails p.2.disj).image fun p ↦
       □(p.1.image Finset.disj).conj 🡒 p.2.disj
 
-lemma exists_mixedEntails_of_mem_mixedRfl (h : B ∈ A.mixedRfl) :
-    ∃ C D : Formula α, C.MixedEntails D ∧ B = □C 🡒 D := by
-  classical
-  simp only [mixedRfl, Finset.mem_image, Finset.mem_filter] at h
-  obtain ⟨p, ⟨-, hp⟩, rfl⟩ := h
-  exact ⟨_, _, hp, rfl⟩
+lemma forall_mem_mixedRfl {P : Formula α → Prop} : (∀ B ∈ A.mixedRfl, P B) ↔
+    letI Δ := A.subfmls.prebox.box ∪ (A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷)
+    ∀ X ⊆ Δ.powerset, ∀ Δ' ⊆ Δ, (X.image Finset.disj).conj.MixedEntails Δ'.disj →
+      P (□(X.image Finset.disj).conj 🡒 Δ'.disj) := by
+  simp only [mixedRfl, Finset.forall_mem_image, Finset.mem_filter, Finset.mem_product,
+    Finset.mem_powerset, and_imp, Prod.forall]
+  grind
 
 end Formula
 
@@ -66,13 +65,18 @@ lemma Formula.subst_negOn_empty : A⟦.negOn ∅⟧ = A := by
 
 variable {κ : Type*} [Nonempty κ] {e : Set α}
 
+lemma Formula.MixedEntails.subst_negOn (h : A.MixedEntails B) :
+    (A⟦.negOn e⟧).MixedEntails (B⟦.negOn e⟧) := by
+  intro v w b hw hA
+  apply IsTrue.subst_iff.mpr <| h _ _ _ _ fun i ↦ IsTrue.subst_iff.mp (hA i)
+  intro a
+  apply (hw a).imp
+  intro i hi
+  by_cases ha : a ∈ e <;> simp [Substitution.negOn, ha, hi]
+
 lemma Kripke.Model.World.forces_negOn_iff {M : Model κ α} {x : M.World} {a : α} :
     x ⊩ Substitution.negOn e a ↔ (a ∉ e ↔ M x a) := by
   by_cases h : a ∈ e <;> simp [Substitution.negOn, h, forces_neg, forces_atom]
-
-@[simp]
-lemma Kripke.Model.toFreeTail.val_inr {M : Model κ α} {V : ℕ∞ → α → Prop} {i : ℕ∞} :
-    (M.toFreeTail V).toModel (Sum.inr i) = V i := rfl
 
 lemma Kripke.Model.World.forces_subst_negOn_subst_negOn_iff {M : Model κ α} {x : M.World} :
     x ⊩ A⟦.negOn e⟧⟦.negOn e⟧ ↔ x ⊩ A := by
@@ -82,8 +86,9 @@ lemma Kripke.Model.World.forces_subst_negOn_subst_negOn_iff {M : Model κ α} {x
   | imp A B ihA ihB => exact imp_congr ihA ihB
   | box A ih => exact forall₂_congr fun _ _ ↦ ih
 
-/-- `RootedModel.forces_root_of_forall_toFreeTail` for the formula and the valuations in which the
-atoms in `e` are negated. -/
+/-- Let the root of `M` be reflexive for the boxed subformulas of `A` once it carries any of the
+countably many valuations `v i`. If `A` with the atoms in `e` negated is true at the limit of the
+tails in which these valuations, negated in `e`, recur, then the root forces `A`. -/
 lemma Kripke.RootedModel.forces_root_of_forall_toFreeTail_negOn [DecidableEq α]
     {M : RootedModel κ α} [M.IsGL] {ι : Type*} [Nonempty ι] [Countable ι] {v : ι → α → Prop}
     (hv : ∀ i, (M.withRoot (v i)).root.IsReflexiveOf A.subfmls.prebox)
@@ -95,67 +100,54 @@ lemma Kripke.RootedModel.forces_root_of_forall_toFreeTail_negOn [DecidableEq α]
   apply (forces_subst_negOn_subst_negOn_iff (e := e)).mp
   apply toFreeTail.forces_subst_iff.mp <| h _ _ _ _
   · simp [forces_negOn_iff, h₁]
-  · exact fun i ↦ (h₂ i).mono fun n hn a ↦ by simp [forces_negOn_iff, hn]
+  · intro i
+    apply (h₂ i).mono
+    intro n hn
+    simp [forces_negOn_iff, hn]
 
 end
-
-lemma Kripke.Model.toFreeTail.forces_axiomT_of_modalizedIn {κ : Type*} [Nonempty κ] {M : Model κ α}
-    {V : ℕ∞ → α → Prop} {a : α} (hV : ∃ᶠ n : ℕ in atTop, (V n a ↔ V ⊤ a))
-    (hA : ∀ b ≠ a, A.ModalizedIn b) : Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] □A 🡒 A := by
-  classical
-  intro h
-  obtain ⟨n, hn, hb⟩ := (hV.and_eventually <| (eventually_all_finset A.subfmls.prebox).mpr
-    fun B _ ↦ eventually_forces_box_iff (M := M) (V := V) B).exists
-  have h₁ (b) : A.ModalizedIn b ∨ (V n b ↔ V ⊤ b) := by
-    by_cases hb : b = a
-    · exact .inr <| hb ▸ hn
-    · exact .inl <| hA b hb
-  exact forces_iff_truth.mpr <| (Truth.congr_atom h₁).mp <|
-    (Truth.congr_box <| by simpa using hb).mp <| forces_iff_truth.mp <| h (.inr n) <|
-      rel_inr_inr.mpr <| by simp
 
 section
 
 variable [DecidableEq α] {κ : Type*} [Nonempty κ] {M : RootedModel κ α}
 
-/-- If the root forces the instances `A.mixedRfl`, then there are truth values that make no more
-formulas true than the root, for a valuation which at each atom agrees with one of two others, for
-which they make no fewer formulas true than some point above the root. -/
-private lemma Kripke.RootedModel.exists_truth_of_forces_mixedRfl (h : M.root ⊩ A.mixedRfl.conj) :
-    letI Δ := A.subfmls.prebox.box ∪ (A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷)
-    ∃ (v : Bool → α → Prop) (w : α → Prop) (b : Formula α → Prop), (∀ a, ∃ i, w a ↔ v i a) ∧
-      (∀ B ∈ Δ, B.Truth w b → M.root ⊩ B) ∧
-        ∀ i, ∃ x, M.root ≺ x ∧ ∀ B ∈ Δ, x ⊩ B → B.Truth (v i) b := by
+/-- If the root forces the instances `A.mixedRfl`, then there are two points above it that force no
+other boxed subformulas of `A`, and one of which agrees with it at each atom of `A`. -/
+lemma Kripke.RootedModel.exists_rel_of_forces_mixedRfl (h : M.root ⊩ A.mixedRfl.conj) :
+    ∃ x : Bool → M.World, (∀ i, M.root ≺ x i) ∧
+      (∀ i, ∀ B, □B ∈ A.subfmls → x i ⊩ □B → M.root ⊩ □B) ∧
+        ∀ a ∈ A.atoms, ∃ i, M M.root a ↔ M (x i) a := by
   classical
   let Δ := A.subfmls.prebox.box ∪ (A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷)
   let X := Δ.powerset.filter fun Δ' ↦ M.root ⊩ □Δ'.disj
   let Δ₀ := Δ.filter (M.root ⊮ ·)
   have h₁ : ¬(X.image Finset.disj).conj.MixedEntails Δ₀.disj := by
     intro h₁
-    have h₂ : M.root ⊩ □(X.image Finset.disj).conj 🡒 Δ₀.disj := by
-      apply forces_conj.mp h
-      simp only [mixedRfl, Finset.mem_image, Finset.mem_filter]
-      exact ⟨(X, Δ₀), ⟨by simp [X, Δ₀, Δ], h₁⟩, rfl⟩
-    have h₃ : M.root ⊩ □(X.image Finset.disj).conj := by
-      intro x Rx
-      simp only [forces_conj, Finset.forall_mem_image]
-      exact fun Δ' hΔ' ↦ (Finset.mem_filter.mp hΔ').2 x Rx
-    obtain ⟨B, hB, h₄⟩ := forces_disj.mp <| h₂ h₃
-    exact (Finset.mem_filter.mp hB).2 h₄
+    have h₂ := forall_mem_mixedRfl.mp (forces_conj.mp h) X (Finset.filter_subset _ _) Δ₀
+      (Finset.filter_subset _ _) h₁ fun x Rx ↦ forces_conj.mpr <| Finset.forall_mem_image.mpr
+        fun Δ' hΔ' ↦ (Finset.mem_filter.mp hΔ').2 x Rx
+    grind
   simp only [MixedEntails, not_forall] at h₁
   obtain ⟨v, w, b, hv, h₁, h₂⟩ := h₁
-  replace h₂ : ∀ B ∈ Δ, B.Truth w b → M.root ⊩ B := by simpa [Δ₀, not_imp_not] using h₂
-  use v, w, b, hv, h₂
-  intro i
-  by_contra! h₃
-  have h₄ : Δ.filter (¬·.Truth (v i) b) ∈ X := by
-    simp only [X, Finset.mem_filter, Finset.mem_powerset, Finset.filter_subset, true_and]
-    intro x Rx
-    obtain ⟨B, hB, hx, h₅⟩ := h₃ x Rx
-    exact forces_disj.mpr ⟨B, by simp [Δ, hB, h₅], hx⟩
-  obtain ⟨B, hB, h₅⟩ := Truth.disj_iff.mp <| Truth.conj_iff.mp (h₁ i) _ <|
-    Finset.mem_image_of_mem _ h₄
-  exact (Finset.mem_filter.mp hB).2 h₅
+  replace h₂ : ∀ B ∈ Δ, B.IsTrue w b → M.root ⊩ B := by simpa [Δ₀, not_imp_not] using h₂
+  have h₃ (i) : ∃ x, M.root ≺ x ∧ ∀ B ∈ Δ, x ⊩ B → B.IsTrue (v i) b := by
+    by_contra! h₃
+    have h₄ : Δ.filter (¬·.IsTrue (v i) b) ∈ X := by
+      simp only [X, Finset.mem_filter, Finset.mem_powerset, Finset.filter_subset, true_and]
+      intro x Rx
+      grind [h₃ x Rx]
+    obtain ⟨B, hB, h₅⟩ := IsTrue.disj_iff.mp <| IsTrue.conj_iff.mp (h₁ i) _ <|
+      Finset.mem_image_of_mem _ h₄
+    grind
+  choose x Rx hx using h₃
+  use x, Rx
+  constructor
+  · exact fun i B hB h ↦ h₂ (□B) (by simp [Δ, hB]) <| hx i (□B) (by simp [Δ, hB]) h
+  · intro a ha
+    have h₄ : #a ∈ Δ ∧ ∼#a ∈ Δ := by simpa [Δ, ha] using ⟨a, ha, rfl⟩
+    apply (hv a).imp
+    intro i hi
+    grind [IsTrue.atom_iff, IsTrue.neg_iff, h₂ _ h₄.1, h₂ _ h₄.2, hx i _ h₄.1, hx i _ h₄.2]
 
 /-- If the root forces the instances `A.mixedRfl`, then it is reflexive for the boxed subformulas of
 `A` once it carries either of some two valuations, one of which agrees with its own at each atom. -/
@@ -163,29 +155,13 @@ lemma Kripke.RootedModel.exists_isReflexiveOf_of_forces_mixedRfl [IsTrans _ M.Re
     [Std.Irrefl M.Rel] (h : M.root ⊩ A.mixedRfl.conj) :
     ∃ v : Bool → α → Prop, (∀ a, ∃ i, M M.root a ↔ v i a) ∧
       ∀ i, (M.withRoot (v i)).root.IsReflexiveOf A.subfmls.prebox := by
-  classical
-  obtain ⟨v, w, b, hv, h₁, h₂⟩ := exists_truth_of_forces_mixedRfl h
-  choose x Rx hx using h₂
+  obtain ⟨x, Rx, hb, ha⟩ := exists_rel_of_forces_mixedRfl h
   use fun i a ↦ if a ∈ A.atoms then M (x i) a else M M.root a
   constructor
   · intro a
-    by_cases ha : a ∈ A.atoms
-    · obtain ⟨i, hi⟩ := hv a
-      use i
-      have h : ∼#a ∈ A.polarizedAtoms 𝚷 := mem_polarizedAtoms_pi.mpr ⟨a, ha, rfl⟩
-      have h₂ := h₁ #a (by simp [ha])
-      have h₃ := h₁ (∼#a) (by grind)
-      have h₄ := hx i #a (by simp [ha])
-      have h₅ := hx i (∼#a) (by grind)
-      simp only [forces_atom, forces_neg, Truth.atom_iff, Truth.neg_iff] at h₂ h₃ h₄ h₅
-      simp only [ha, ↓reduceIte]
-      tauto
-    · simp [ha]
-  · intro i
-    apply isReflexiveOf_withRoot_of_rel (Rx i) (by simp +contextual)
-    intro B hB
-    exact ⟨fun h ↦ h₁ (□B) (by simp [hB]) <| hx i (□B) (by simp [hB]) h,
-      fun h y Ry ↦ h y <| IsTrans.trans _ _ _ (Rx i) Ry⟩
+    by_cases h₁ : a ∈ A.atoms <;> simp [h₁, ha]
+  · exact fun i ↦ isReflexiveOf_withRoot_of_rel (Rx i) (by simp +contextual) fun B hB ↦
+      ⟨hb i B hB, fun h y Ry ↦ h y <| IsTrans.trans _ _ _ (Rx i) Ry⟩
 
 end
 
@@ -193,8 +169,8 @@ namespace Logic
 
 variable {κ : Type*} [Nonempty κ]
 
-/-- `𝐃` with `□A 🡒 B` for the formulas `A` and `B` such that `A` entails `B` for mixtures, closed
-under modus ponens. -/
+/-- `𝐃` with `□A 🡒 B` for the formulas `A` and `B` with `A.MixedEntails B`, closed under modus
+ponens. -/
 abbrev DRfnMixed : Logic α :=
   𝐃.sumMdp {□A 🡒 B | (A : Formula α) (B : Formula α) (_ : A.MixedEntails B)}
 
@@ -207,6 +183,14 @@ lemma provable_of_mixedEntails (h : A.MixedEntails B) : 𝐃𝐑± ⊢ □A 🡒
 
 instance : (𝐃 : Logic α) ⪯ 𝐃𝐑± := ⟨fun _ ↦ sumMdp.mem₁⟩
 
+lemma provable_subst_negOn {e : Set α} (h : 𝐃𝐑± ⊢ A) : 𝐃𝐑± ⊢ A⟦.negOn e⟧ := by
+  induction (h : SumMdp _ _ A) with
+  | mem₁ h => exact sumMdp.mem₁ <| D.provable_subst h
+  | mem₂ h =>
+    obtain ⟨A, B, h, rfl⟩ := h
+    exact provable_of_mixedEntails h.subst_negOn
+  | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+
 lemma sound_freeTail (h : 𝐃𝐑± ⊢ A) (M : Model κ α) [M.IsGL] {V : ℕ∞ → α → Prop}
     (hV : ∃ᶠ n : ℕ in atTop, ∃ᶠ m : ℕ in atTop, ∀ a, (V ⊤ a ↔ V n a) ∨ (V ⊤ a ↔ V m a)) :
     Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] A := by
@@ -214,16 +198,18 @@ lemma sound_freeTail (h : 𝐃𝐑± ⊢ A) (M : Model κ α) [M.IsGL] {V : ℕ�
   apply sumMdp.forces (fun _ h ↦ D.sound_freeTail h M V) _ h
   rintro _ ⟨C, D, hC, rfl⟩ h
   let b (B : Formula α) : Prop := Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] □B
-  have h₁ : ∀ᶠ n : ℕ in atTop, C.Truth (V n) b := by
+  have h₁ : ∀ᶠ n : ℕ in atTop, C.IsTrue (V n) b := by
     filter_upwards [(eventually_all_finset C.subfmls.prebox).mpr fun B _ ↦
       toFreeTail.eventually_forces_box_iff (M := M) (V := V) B] with n hn
-    apply (Truth.congr_box _).mp <| forces_iff_truth.mp <| h (.inr n) <|
+    apply (IsTrue.congr (by simp) _).mp <| forces_iff_isTrue.mp <| h (.inr n) <|
       toFreeTail.rel_inr_inr.mpr <| by simp
     simpa using hn
   obtain ⟨n, hn, h₂⟩ := (hV.and_eventually h₁).exists
   obtain ⟨m, hm, h₃⟩ := (hn.and_eventually h₁).exists
-  apply forces_iff_truth.mpr <| hC (fun i ↦ V <| cond i n m) _ b _ <| by simp [h₂, h₃]
+  apply forces_iff_isTrue.mpr <| hC (fun i ↦ V <| cond i n m) _ b _ <| by simp [h₂, h₃]
   exact fun a ↦ (hm a).elim (fun h ↦ ⟨true, h⟩) fun h ↦ ⟨false, h⟩
+
+section
 
 variable [DecidableEq α]
 
@@ -256,12 +242,8 @@ theorem provability_TFAE : [
     intro _ _ M _ h₁
     obtain ⟨v, hv, hr⟩ := RootedModel.exists_isReflexiveOf_of_forces_mixedRfl h₁
     exact h M v hv hr
-  tfae_have 3 → 1 := by
-    intro h
-    apply sumMdp.mem₁ (D.of_GL h) ⨀ FConj_iff_forall_provable.mpr _
-    intro B hB
-    obtain ⟨C, D, hC, rfl⟩ := exists_mixedEntails_of_mem_mixedRfl hB
-    exact provable_of_mixedEntails hC
+  tfae_have 3 → 1 := fun h ↦ sumMdp.mem₁ (D.of_GL h) ⨀ (FConj_iff_forall_provable.mpr <|
+    forall_mem_mixedRfl.mpr fun _ _ _ _ ↦ provable_of_mixedEntails)
   tfae_finish
 
 lemma iff_forces_root : 𝐃𝐑± ⊢ A ↔
@@ -274,145 +256,205 @@ lemma iff_provable_GL : 𝐃𝐑± ⊢ A ↔ 𝐆𝐋 ⊢ A.mixedRfl.conj 🡒 A
 
 omit [DecidableEq α]
 
+end
+
+instance : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑𝚫 := by
+  classical
+  constructor
+  intro A h
+  apply DRfnDelta.iff_forces_root.mpr
+  intro _ _ M _ v hv hr
+  apply forces_root h M (v := fun i ↦ v (cond i 𝚺 𝚷)) _ fun _ ↦ hr _
+  intro a
+  have h₁ : v 𝚺 a → M M.root a := hv 𝚺 a
+  have h₂ : M M.root a → v 𝚷 a := hv 𝚷 a
+  simp only [Bool.exists_bool, Bool.cond_true, Bool.cond_false]
+  tauto
+
 /-- `𝐃𝐑±` consists of the formulas which stay in `𝐃𝐑𝚫` when any atoms are replaced by their
 negations. -/
 theorem provable_iff_forall_subst : 𝐃𝐑± ⊢ A ↔ ∀ e : Set α, 𝐃𝐑𝚫 ⊢ A⟦.negOn e⟧ := by
   classical
-  constructor
-  · intro h e
-    apply DRfnDelta.iff_forces_root.mpr
-    intro _ _ M _ v hv hr
-    apply RootedModel.forces_root_of_forall_toFreeTail (v := fun b ↦ v (cond b 𝚺 𝚷)) fun _ ↦ hr _
-    intro V h₁ h₂
-    apply toFreeTail.forces_subst_iff.mp <| sound_freeTail h _ _
-    apply (h₂ true).mono
-    intro n hn
-    apply (h₂ false).mono
-    intro m hm a
-    have h₃ : V n a → V ⊤ a := by simpa [hn, h₁] using hv 𝚺 a
-    have h₄ : V ⊤ a → V m a := by simpa [hm, h₁] using hv 𝚷 a
-    simp only [forces_negOn_iff, toFreeTail.val_inr]
-    tauto
-  · intro h
-    apply iff_forces_root.mpr
-    intro _ _ M _ v hv hr
-    let e : Set α := {a | ¬((v true a → M M.root a) ∧ (M M.root a → v false a))}
-    apply RootedModel.forces_root_of_forall_toFreeTail_negOn (e := e) hr
-    intro N _ V h₁ h₂
-    have h₃ (a) : (M M.root a ↔ v false a) ∨ (M M.root a ↔ v true a) := by simpa using hv a
-    apply DRfnDelta.sound_freeTail (h e) N
-    rintro (_ | _)
-    · apply (h₂ true).mono
-      intro n hn a
-      have := h₃ a
-      simp only [hn, h₁, e, Set.mem_ofPred_eq]
-      tauto
-    · apply (h₂ false).mono
-      intro n hn a
-      have := h₃ a
-      simp only [hn, h₁, e, Set.mem_ofPred_eq]
-      tauto
+  apply Iff.intro fun h _ ↦ WeakerThan.pbl <| provable_subst_negOn h
+  intro h
+  apply iff_forces_root.mpr
+  intro _ _ M _ v hv hr
+  let e : Set α := {a | ¬((v true a → M M.root a) ∧ (M M.root a → v false a))}
+  apply RootedModel.forces_root_of_forall_toFreeTail_negOn (e := e) hr
+  intro N _ V h₁ h₂
+  apply DRfnDelta.sound_freeTail (h e) N
+  have h₃ (a) : (M M.root a ↔ v false a) ∨ (M M.root a ↔ v true a) := by simpa using hv a
+  intro Γ
+  apply (h₂ (Γ = 𝚺)).mono
+  intro n hn
+  cases Γ <;> intro a <;> have := h₃ a <;> simp [hn, h₁, e] <;> tauto
+
+end DRfnMixed
 
 /-- For a logic `L` between `𝐃` and `𝐃𝐑 Γ`, `𝐃` consists of the formulas which stay in `L` when any
 atoms are replaced by their negations. -/
-theorem _root_.FFL.ProvabilityLogic.Logic.D.provable_iff_forall_subst {L : Logic α} {Γ : Polarity}
-    (h₁ : 𝐃 ⪯ L) (h₂ : L ⪯ 𝐃𝐑 Γ) : 𝐃 ⊢ A ↔ ∀ e : Set α, L ⊢ A⟦.negOn e⟧ := by
+theorem D.provable_iff_forall_subst {L : Logic α} {Γ : Polarity} (h₁ : 𝐃 ⪯ L) (h₂ : L ⪯ 𝐃𝐑 Γ) :
+    𝐃 ⊢ A ↔ ∀ e : Set α, L ⊢ A⟦.negOn e⟧ := by
   classical
-  constructor
-  · exact fun h _ ↦ h₁.pbl <| D.provable_subst h
-  · intro h
-    apply D.iff_forces_root.mpr
-    intro _ _ M _ v hr
-    let e : Set α := {a | PolarizedLE Γ (fun _ : Unit ↦ v a) fun _ ↦ M M.root a}ᶜ
-    apply RootedModel.forces_root_of_forall_toFreeTail_negOn (e := e) fun _ : Unit ↦ hr
-    intro N _ V h₁ h₃
-    apply DRfn.sound_freeTail (h₂.pbl <| h e) N
-    apply (h₃ ()).mono
-    intro n hn
-    cases Γ <;> intro a <;> simp [hn, h₁, e, Pi.le_def] <;> tauto
+  apply Iff.intro fun h _ ↦ h₁.pbl <| D.provable_subst h
+  intro h
+  apply D.iff_forces_root.mpr
+  intro _ _ M _ v hr
+  let e : Set α := {a | PolarizedLE Γ (fun _ : Unit ↦ v a) fun _ ↦ M M.root a}ᶜ
+  apply RootedModel.forces_root_of_forall_toFreeTail_negOn (e := e) fun _ : Unit ↦ hr
+  intro N _ V h₃ h₄
+  apply DRfn.sound_freeTail (h₂.pbl <| h e) N
+  apply (h₄ ()).mono
+  intro n hn
+  cases Γ <;> intro a <;> simp [hn, h₃, e, Pi.le_def] <;> tauto
+
+/-! ### The formulas which stay in a logic when atoms are replaced by their negations -/
+
+/-- The formulas which stay in `L` when any atoms are replaced by their negations. -/
+def negCore (L : Logic α) : Logic α := {A | ∀ e : Set α, L ⊢ A⟦.negOn e⟧}
+
+section
+
+variable {L L' : Logic α}
+
+lemma negCore_weakerThan : L.negCore ⪯ L := ⟨fun A h ↦ subst_negOn_empty (A := A) ▸ h ∅⟩
+
+lemma negCore_eq_self (hL : ∀ {A} {s : Substitution α α}, L ⊢ A → L ⊢ A⟦s⟧) : L.negCore = L :=
+  negCore_weakerThan.subset.antisymm fun _ h _ ↦ hL h
+
+@[simp]
+lemma negCore_sumQuasiNormal : (L +ᴸ L').negCore = (L +ᴸ L') := negCore_eq_self sumQuasiNormal.subst
+
+@[simp]
+lemma negCore_inter : (L ∩ L').negCore = L.negCore ∩ L'.negCore := Set.ext fun _ ↦ forall_and
+
+@[simp]
+lemma negCore_D : (𝐃 : Logic α).negCore = 𝐃 := negCore_eq_self D.provable_subst
+
+@[simp]
+lemma negCore_DRfnDelta : (𝐃𝐑𝚫 : Logic α).negCore = 𝐃𝐑± :=
+  Set.ext fun _ ↦ DRfnMixed.provable_iff_forall_subst.symm
+
+lemma negCore_eq_D {Γ : Polarity} (h₁ : 𝐃 ⪯ L) (h₂ : L ⪯ 𝐃𝐑 Γ) : L.negCore = 𝐃 :=
+  Set.ext fun _ ↦ (D.provable_iff_forall_subst h₁ h₂).symm
+
+lemma negCore_mem (hL : L ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α))) :
+    L.negCore ∈ ({𝐃, 𝐃𝐑±, 𝐒} : Set (Logic α)) := by
+  rcases hL with rfl | rfl | rfl | rfl | rfl | rfl
+  · simp
+  · exact .inl <| negCore_eq_D (Γ := 𝚺) inferInstance inferInstance
+  · exact .inl <| negCore_eq_D inferInstance (.refl _)
+  · exact .inl <| negCore_eq_D inferInstance (.refl _)
+  · simp
+  · simp
+
+end
 
 /-! ### Order -/
 
-variable {a b c : α}
+namespace DRfnMixed
+
+variable {Γ : Polarity} {a b c : α}
 
 lemma axiomT (h : ∀ b ≠ a, A.ModalizedIn b) : 𝐃𝐑± ⊢ □A 🡒 A := by
+  classical
   apply provable_of_mixedEntails
   intro v w b hw hv
   obtain ⟨i, hi⟩ := hw a
-  exact (Truth.congr_atom (by grind)).mpr (hv i)
+  exact (IsTrue.congr (by grind) (by simp)).mpr (hv i)
 
-lemma provable_box_majority_imp : 𝐃𝐑± ⊢ □((#a ⋏ #b) ⋎ (#b ⋏ #c) ⋎ (#c ⋏ #a)) 🡒 #a ⋎ #b ⋎ #c := by
-  apply provable_of_mixedEntails
-  intro v w _ hw hv
-  have h₁ (i) : v i a ∧ v i b ∨ v i b ∧ v i c ∨ v i c ∧ v i a := by simpa using hv i
-  suffices w a ∨ w b ∨ w c by simpa
-  simp only [Bool.exists_bool] at hw
-  grind [hw a, hw b, hw c, h₁ true, h₁ false]
-
-instance : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑𝚫 := by
+theorem weakerThan_DRfn_iff : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑 Γ ↔ IsEmpty α := by
   constructor
-  intro A hA
-  have h₁ := provable_iff_forall_subst.mp hA ∅
-  rwa [subst_negOn_empty] at h₁
+  · intro h
+    by_contra! h₁
+    obtain ⟨a⟩ := h₁
+    cases Γ with
+    | sigma =>
+      exact DRfn.unprovable_axiomT_neg_atom (a := a) <| h.pbl <| axiomT fun _ h ↦ ⟨h.symm, trivial⟩
+    | pi => exact DRfn.unprovable_axiomT_atom (a := a) <| h.pbl <| axiomT fun _ h ↦ h.symm
+  · intro h
+    exact (inferInstance : 𝐃𝐑± ⪯ 𝐃𝐑𝚫).trans <| (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒).trans <|
+      D.eq_S_iff.mpr h ▸ inferInstance
 
-lemma unprovable_axiomT_or (hab : a ≠ b) : 𝐃𝐑± ⊬ □(#a ⋎ #b) 🡒 #a ⋎ #b := by
+instance [Nonempty α] : (𝐃 : Logic α) ⪱ 𝐃𝐑± := ⟨inferInstance, fun h ↦
+  not_isEmpty_of_nonempty α <| (weakerThan_DRfn_iff (Γ := 𝚺)).mp <| h.trans inferInstance⟩
+
+theorem _root_.FFL.ProvabilityLogic.Logic.DRfn.weakerThan_DRfnMixed_iff :
+    (𝐃𝐑 Γ : Logic α) ⪯ 𝐃𝐑± ↔ Subsingleton α := by
   classical
-  intro h
-  have h₁ (c : α) : ∃ i, False ↔ c = cond i a b := by simpa using by grind
-  have h₂ := forces_root h (.point fun _ ↦ False) h₁ fun i ↦
-    RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
-      cases i <;> simp [subfmls, forces_or, Val]
-  grind
-
-lemma unprovable_axiomT_neg_or_neg (hab : a ≠ b) : 𝐃𝐑± ⊬ □(∼#a ⋎ ∼#b) 🡒 ∼#a ⋎ ∼#b := by
-  classical
-  intro h
-  have h₁ (c : α) : ∃ i, True ↔ c ≠ cond i a b := by simpa using by grind
-  have h₂ := forces_root h (.point fun _ ↦ True) h₁ fun i ↦
-    RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
-      cases i <;> simp [subfmls, forces_or, forces_neg, Val]
-  grind
-
-theorem not_weakerThan_DRfn [Nonempty α] {Γ : Polarity} : ¬(𝐃𝐑± : Logic α) ⪯ 𝐃𝐑 Γ := by
-  intro h
-  obtain ⟨a⟩ := ‹Nonempty α›
-  cases Γ with
-  | sigma =>
-    exact DRfn.unprovable_axiomT_neg_atom (a := a) <| h.pbl <| axiomT fun _ h ↦ ⟨h.symm, trivial⟩
-  | pi => exact DRfn.unprovable_axiomT_atom (a := a) <| h.pbl <| axiomT fun _ h ↦ h.symm
-
-theorem _root_.FFL.ProvabilityLogic.Logic.DRfn.not_weakerThan_DRfnMixed [Nontrivial α]
-    {Γ : Polarity} : ¬(𝐃𝐑 Γ : Logic α) ⪯ 𝐃𝐑± := by
-  classical
-  intro h
-  obtain ⟨a, b, hab⟩ := exists_pair_ne α
-  cases Γ with
-  | sigma => exact unprovable_axiomT_or hab <| h.pbl <| DRfn.axiomT (by simp)
-  | pi => exact unprovable_axiomT_neg_or_neg hab <| h.pbl <| DRfn.axiomT (by simp)
-
-instance [Nonempty α] : (𝐃 : Logic α) ⪱ 𝐃𝐑± :=
-  ⟨inferInstance, fun h ↦ not_weakerThan_DRfn (Γ := 𝚺) <| h.trans inferInstance⟩
-
-instance [Nontrivial α] : (𝐃𝐑± : Logic α) ⪱ 𝐃𝐑𝚫 :=
-  ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_DRfnMixed (Γ := 𝚺) <|
-    (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚫).trans h⟩
+  constructor
+  · intro h
+    by_contra! h₁
+    obtain ⟨a, b, hab⟩ := exists_pair_ne α
+    let l (c : α) : Formula α := if Γ = 𝚺 then #c else ∼#c
+    have h₂ (c : α) : ∃ i, Γ = 𝚷 ↔ (c = cond i a b ↔ Γ = 𝚺) := by
+      cases Γ <;> simpa using by grind
+    have h₃ := forces_root (A := □(l a ⋎ l b) 🡒 l a ⋎ l b)
+      (h.pbl <| DRfn.axiomT (by cases Γ <;> simp [l])) (.point fun _ ↦ Γ = 𝚷) h₂ fun i ↦
+        RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
+          cases Γ <;> cases i <;> simp [l, subfmls, forces_or, forces_neg, Val]
+    cases Γ <;> simp [l, forces_box, forces_neg, forces_or, forces_imp, Val] at h₃
+  · intro _
+    rcases isEmpty_or_nonempty α with h | ⟨⟨a⟩⟩
+    · exact (inferInstance : 𝐃𝐑 Γ ⪯ 𝐃𝐑𝚫).trans <| (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒).trans <|
+        D.eq_S_iff.mpr h ▸ inferInstance
+    · exact DRfn.weakerThan_iff.mpr ⟨inferInstance,
+        fun _ _ ↦ axiomT (a := a) fun b h ↦ (h <| Subsingleton.elim b a).elim⟩
 
 theorem eq_DRfnDelta_iff : (𝐃𝐑± : Logic α) = 𝐃𝐑𝚫 ↔ Subsingleton α := by
   constructor
   · intro h
+    exact DRfn.weakerThan_DRfnMixed_iff.mp <| h ▸ (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚫)
+  · intro h
+    exact weakerThan_antisymm inferInstance <| DRfnDelta.weakerThan_iff.mpr fun _ ↦
+      DRfn.weakerThan_DRfnMixed_iff.mpr h
+
+instance [Nontrivial α] : (𝐃𝐑± : Logic α) ⪱ 𝐃𝐑𝚫 := ⟨inferInstance, fun h ↦ not_subsingleton α <|
+  eq_DRfnDelta_iff.mp <| weakerThan_antisymm inferInstance h⟩
+
+theorem eq_S_iff : (𝐃𝐑± : Logic α) = 𝐒 ↔ Subsingleton α := by
+  constructor
+  · intro h
+    exact DRfn.weakerThan_DRfnMixed_iff.mp <| h ▸
+      (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚫).trans (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒)
+  · exact fun h ↦ (eq_DRfnDelta_iff.mpr h).trans <| DRfnDelta.eq_S_iff.mpr h
+
+/-- `𝐃𝐑∨` is contained in `𝐃𝐑±` if and only if there are at most three atoms. -/
+theorem _root_.FFL.ProvabilityLogic.Logic.DRfnOr.weakerThan_DRfnMixed_iff :
+    (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑± ↔ IsEmpty (Fin 4 ↪ α) := by
+  classical
+  constructor
+  · intro h
     by_contra! h₁
-    exact (inferInstance : (𝐃𝐑± : Logic α) ⪱ 𝐃𝐑𝚫).notWT ⟨h.ge⟩
-  · intro _
-    apply weakerThan_antisymm inferInstance
-    rcases isEmpty_or_nonempty α with _ | ⟨⟨a⟩⟩
-    · exact (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒).trans <| D.eq_S (α := α) ▸ inferInstance
-    · exact DRfnDelta.weakerThan_iff.mpr fun Γ ↦ DRfn.weakerThan_iff.mpr ⟨inferInstance,
-        fun _ _ ↦ axiomT (a := a) fun b h ↦ (h <| Subsingleton.elim b a).elim⟩
+    obtain ⟨f⟩ := h₁
+    have h₂ (a : α) : ∃ i, (a = f 2 ∨ a = f 3) ↔ (a = f (cond i 0 1) ∨ a = f (cond i 2 3)) := by
+      simpa using by grind
+    have h₃ := forces_root (h.pbl <| DRfnOr.axiomT (A := #(f 0) ⋎ #(f 1))
+      (B := ∼#(f 2) ⋎ ∼#(f 3)) (by simp) (by simp)) (.point fun a ↦ a = f 2 ∨ a = f 3) h₂ fun i ↦
+        RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
+          cases i <;> simp [subfmls, forces_or, forces_neg, Val]
+    simp [forces_box, forces_neg, forces_or, forces_imp, Val] at h₃
+  · intro h
+    constructor
+    intro A hA
+    apply iff_forces_root.mpr
+    intro _ _ M _ v hv hr
+    obtain ⟨Γ, i, h₁⟩ : ∃ Γ i, PolarizedLE Γ (v i) (M M.root) := by
+      by_contra! h₁
+      choose f hf using fun i : Bool ↦ (by simpa [Pi.le_def] using h₁ 𝚺 i :
+        ∃ a, v i a ∧ ¬M M.root a)
+      choose g hg using fun i : Bool ↦ (by simpa [Pi.le_def] using h₁ 𝚷 i :
+        ∃ a, M M.root a ∧ ¬v i a)
+      simp only [Bool.exists_bool] at hv
+      apply h.false ⟨![f true, f false, g true, g false], _⟩
+      intro i j
+      fin_cases i <;> fin_cases j <;> simp <;> grind [hf true, hf false, hg true, hg false]
+    exact DRfn.forces_root (DRfnOr.provable_iff.mp hA Γ) M h₁ (hr i)
 
 private lemma forces_root_of_sumMdp_modalizedIn [DecidableEq α] {ι : Type*} [Nonempty ι]
-    [Countable ι]
+    [Countable ι] {v : ι → α → Prop} (M : RootedModel κ α) [M.IsGL]
     (h : 𝐃.sumMdp {□A 🡒 A | (a : α) (A : Formula α) (_ : ∀ b ≠ a, A.ModalizedIn b)} ⊢ B)
-    (M : RootedModel κ α) [M.IsGL] {v : ι → α → Prop} (hv : ∀ a, ∃ i, v i a ↔ M M.root a)
+    (hv : ∀ a, ∃ i, v i a ↔ M M.root a)
     (hr : ∀ i, (M.withRoot (v i)).root.IsReflexiveOf B.subfmls.prebox) : M.root ⊩ B := by
   apply RootedModel.forces_root_of_forall_toFreeTail hr
   intro V h₁ h₂
@@ -421,20 +463,30 @@ private lemma forces_root_of_sumMdp_modalizedIn [DecidableEq α] {ι : Type*} [N
   obtain ⟨i, hi⟩ := hv a
   exact toFreeTail.forces_axiomT_of_modalizedIn ((h₂ i).mono fun _ hn ↦ hn ▸ h₁ ▸ hi) hA
 
-/-- Reflection for the formulas with at most one atom outside the boxes does not axiomatize `𝐃𝐑±`,
-as `provable_box_majority_imp` shows. -/
-theorem unprovable_box_majority_imp (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a) :
-    𝐃.sumMdp {□A 🡒 A | (d : α) (A : Formula α) (_ : ∀ b ≠ d, A.ModalizedIn b)} ⊬
-      □((#a ⋏ #b) ⋎ (#b ⋏ #c) ⋎ (#c ⋏ #a)) 🡒 #a ⋎ #b ⋎ #c := by
+/-- `𝐃𝐑±` is not axiomatized by reflection for the formulas with at most one atom outside the
+boxes. -/
+theorem sumMdp_modalizedIn_strictlyWeakerThan (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a) :
+    𝐃.sumMdp {□A 🡒 A | (d : α) (A : Formula α) (_ : ∀ e ≠ d, A.ModalizedIn e)} ⪱ 𝐃𝐑± := by
   classical
-  intro h
-  let v (i : Fin 3) (d : α) : Prop := (d = a ∨ d = b ∨ d = c) ∧ d ≠ ![a, b, c] i
-  have h₁ (d) : ∃ i, v i d ↔ False := by
-    simpa [v, Fin.exists_fin_succ] using by grind
-  have h₂ := forces_root_of_sumMdp_modalizedIn h (.point fun _ ↦ False) h₁ fun i ↦
-    RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
-      fin_cases i <;> simp [subfmls, forces_or, forces_and, Val, v] <;> grind
-  grind
+  have : 𝐃.sumMdp {□A 🡒 A | (d : α) (A : Formula α) (_ : ∀ e ≠ d, A.ModalizedIn e)} ⪯ 𝐃𝐑± := by
+    apply sumMdp.weakerThan_iff.mpr ⟨inferInstance, _⟩
+    rintro _ ⟨d, A, hA, rfl⟩
+    exact axiomT hA
+  apply StrictlyWeakerThan.of_unprovable_provable
+    (φ := □((#a ⋏ #b) ⋎ (#b ⋏ #c) ⋎ (#c ⋏ #a)) 🡒 #a ⋎ #b ⋎ #c)
+  · intro h
+    let v (i : Fin 3) (d : α) : Prop := (d = a ∨ d = b ∨ d = c) ∧ d ≠ ![a, b, c] i
+    have h₁ (d) : ∃ i, v i d ↔ False := by simpa [v, Fin.exists_fin_succ] using by grind
+    have h₂ := forces_root_of_sumMdp_modalizedIn (.point fun _ ↦ False) h h₁ fun i ↦
+      RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
+        fin_cases i <;> simp [subfmls, forces_or, forces_and, Val, v] <;> grind
+    grind
+  · apply provable_of_mixedEntails
+    intro v w _ hw hv
+    have h₁ (i) : v i a ∧ v i b ∨ v i b ∧ v i c ∨ v i c ∧ v i a := by simpa using hv i
+    suffices w a ∨ w b ∨ w c by simpa
+    simp only [Bool.exists_bool] at hw
+    grind [hw a, hw b, hw c, h₁ true, h₁ false]
 
 end DRfnMixed
 

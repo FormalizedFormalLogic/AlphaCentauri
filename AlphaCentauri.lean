@@ -170,6 +170,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.R0.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
+public import AlphaCentauri.FirstOrder.Arithmetic.TA.CountableModels
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
@@ -221,6 +222,7 @@ public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
+public import AlphaCentauri.FirstOrder.Tarski.CountableModels
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension

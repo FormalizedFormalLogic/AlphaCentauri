@@ -294,6 +294,8 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.General
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Reduction
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
+public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
+public import AlphaCentauri.ProvabilityLogic.DRfn.Order
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Arithmetic
@@ -303,6 +305,7 @@ public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Kripke
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Letterless
 public import AlphaCentauri.ProvabilityLogic.GLV.Trace
 public import AlphaCentauri.ProvabilityLogic.Kripke.Linearity
+public import AlphaCentauri.ProvabilityLogic.Kripke.WithRoot
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.Orderability
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences

@@ -93,8 +93,8 @@ theorem prenexDefinable_iff_exists_limit {G : V → V} :
     exact iff_exists_forall_ge (P := fun s ↦ F (v 1) s = v 0)
       ⟨s₀, fun s hs ↦ by rw [hs₀ s hs, eq_comm]⟩
 
-/-- The limit lemma for sets: a set is `𝚫ᴬ₂` iff its characteristic function is the limit of a
-`𝚺ᴬ₁` function with values `0` and `1`.
+/-- The limit lemma for sets: a set is both prenex `𝚺ᴬ₂` and prenex `𝚷ᴬ₂` iff its characteristic
+function is the limit of a `𝚺ᴬ₁` function with values `0` and `1`.
 - [HP98] -/
 theorem prenexDefinablePred_iff_exists_limit {P : V → Prop} :
     PrenexDefinablePred 𝚺 2 P ∧ PrenexDefinablePred 𝚷 2 P ↔

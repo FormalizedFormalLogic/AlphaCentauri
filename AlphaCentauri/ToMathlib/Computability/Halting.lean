@@ -8,8 +8,8 @@ public import Mathlib.Data.Nat.PrimeFin
 /-!
 # Computable and recursively enumerable predicates
 
-Existential projections, stages of an enumeration, recursively inseparable sets, and a decision
-criterion through an iterated computable function.
+Existential projections, stages of an enumeration, partial recursive choice, recursively inseparable
+sets, and a decision criterion through an iterated computable function.
 -/
 
 @[expose] public section
@@ -172,7 +172,9 @@ end ComputablePred
 
 namespace REPred
 
-variable {α : Type*} [Primcodable α] {p : α → Prop}
+open Encodable
+
+variable {α β : Type*} [Primcodable α] [Primcodable β] {p : α → Prop}
 
 lemma forall_mem_list (hp : REPred p) : REPred fun l : List α ↦ ∀ a ∈ l, p a := by
   obtain ⟨R, hR, hmono, h⟩ := hp.exists_primrecRel
@@ -189,5 +191,34 @@ lemma forall_mem_list (hp : REPred p) : REPred fun l : List α ↦ ∀ a ∈ l, 
       exact ⟨⟨n, h₁⟩, n, h₂⟩
     · rintro ⟨⟨m, h₁⟩, n, h₂⟩
       exact ⟨max m n, hmono a (le_max_left m n) h₁, fun b hb ↦ hmono b (le_max_right m n) (h₂ b hb)⟩
+
+lemma exists_partrec {p : α × β → Prop} (hp : REPred p) : ∃ c : α →. β, Partrec c ∧
+    (∀ a, ∀ b ∈ c a, p (a, b)) ∧ ∀ a, (c a).Dom ↔ ∃ b, p (a, b) := by
+  classical
+  obtain ⟨R, hR, -, h⟩ := hp.exists_primrecRel
+  let f (a : α) (n : ℕ) : Option β := (decode (α := β) n.unpair.1).bind fun b ↦
+    if R (a, b) n.unpair.2 then some b else none
+  have hf : Primrec₂ f := by
+    have h₁ : Primrec fun x : α × ℕ ↦ x.2.unpair := .comp .unpair .snd
+    exact Primrec.option_bind (Primrec.decode.comp <| Primrec.fst.comp h₁) <| Primrec.ite
+      (hR.comp ((Primrec.fst.comp .fst).pair .snd) (Primrec.snd.comp <| h₁.comp .fst))
+      (Primrec.option_some.comp .snd) (.const none)
+  have hf₁ (a : α) (n : ℕ) (b : β) (hb : b ∈ f a n) : p (a, b) := by
+    obtain ⟨b, -, hb⟩ := Option.bind_eq_some_iff.mp hb
+    grind
+  use fun a ↦ Nat.rfindOpt (f a), Partrec.rfindOpt hf.to_comp
+  and_intros
+  · intro a b hb
+    obtain ⟨n, hn⟩ := Nat.rfindOpt_spec hb
+    exact hf₁ a n b hn
+  · intro a
+    apply Nat.rfindOpt_dom.trans
+    constructor
+    · rintro ⟨n, b, hb⟩
+      exact ⟨b, hf₁ a n b hb⟩
+    · rintro ⟨b, hb⟩
+      obtain ⟨n, hn⟩ := (h _).mp hb
+      use Nat.pair (encode b) n, b
+      simp [f, hn]
 
 end REPred

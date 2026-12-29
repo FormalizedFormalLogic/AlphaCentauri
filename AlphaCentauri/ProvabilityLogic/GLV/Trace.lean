@@ -1,8 +1,8 @@
 module
 
-public import Foundation.ProvabilityLogic.GLV.Arithmetic
-public import Foundation.ProvabilityLogic.SV.Basic
-public import Foundation.ProvabilityLogic.Trace
+public import AlphaCentauri.ProvabilityLogic.GLBeta.Basic
+public import AlphaCentauri.ProvabilityLogic.Logic
+public import Foundation.ProvabilityLogic.SV.Arithmetic
 
 /-!
 # Traces over persistent models
@@ -197,6 +197,10 @@ abbrev AV {α : Type*} : Logic α := 𝐆𝐋𝐕α Set.univ
         sumMdp.mem₂ ⟨n, hX (hfin.mem_toFinset.mp hn), rfl⟩
     exact sumMdp.mem₁ h₁ ⨀ h₂
 
+private lemma provable_GLV_beta_imp {hX : Xᶜ.Finite} (h : A.persistentTrace ⊆ X) :
+    𝐆𝐋𝐕 ⊢ beta X hX 🡒 A :=
+  GLV.imp_of_height_not_mem_persistentTrace fun _ _ _ hM hn ↦ forces_beta_iff.mp hM <| h hn
+
 @[simp, grind =] theorem GLVBeta.mem_iff {hX : Xᶜ.Finite} :
     A ∈ 𝐆𝐋𝐕β X hX ↔ A.persistentTrace ⊆ X := by
   constructor
@@ -205,12 +209,10 @@ abbrev AV {α : Type*} : Logic α := 𝐆𝐋𝐕α Set.univ
     | mem₁ h => simp [GLV.iff_persistentTrace_eq_empty.mp h]
     | mem₂ h => simp [h ▸ persistentTrace_beta]
     | mdp _ _ ih₁ ih₂ => exact persistentTrace_subset_union.trans (Set.union_subset ih₁ ih₂)
-  · intro h
-    have : 𝐆𝐋𝐕 ⊢ beta X hX 🡒 A :=
-      GLV.imp_of_height_not_mem_persistentTrace fun M _ _ hM hn ↦ absurd (h hn) <| by
-        simpa [RootedModel.height] using
-          LetterlessFormula.forces_lift_iff (A := beta X hX) |>.mp (by simpa using hM)
-    exact sumMdp.mem₁ this ⨀ sumMdp.mem₂ rfl
+  · exact fun h ↦ sumMdp.mem₁ (provable_GLV_beta_imp h) ⨀ sumMdp.mem₂ rfl
+
+lemma GLVBeta.iff_provable_GLV {hX : Xᶜ.Finite} : 𝐆𝐋𝐕β X hX ⊢ A ↔ 𝐆𝐋𝐕 ⊢ beta X hX 🡒 A :=
+  ⟨fun h ↦ provable_GLV_beta_imp <| mem_iff.mp h, fun h ↦ sumMdp.mem₁ h ⨀ sumMdp.mem₂ rfl⟩
 
 instance GLAlpha.weakerThan_GLVAlpha : (𝐆𝐋α X : Logic α) ⪯ 𝐆𝐋𝐕α X :=
   ⟨fun _ hA ↦
@@ -229,6 +231,10 @@ def persistentTrace (L : Logic α) : Set ℕ := ⋃ A ∈ L, A.persistentTrace
 
 lemma persistentTrace_subset_of_mem (h : A ∈ L) : A.persistentTrace ⊆ L.persistentTrace :=
   Set.subset_biUnion_of_mem h
+
+lemma persistentTrace_mono {L₁ L₂ : Logic α} (h : L₁ ⪯ L₂) :
+    L₁.persistentTrace ⊆ L₂.persistentTrace :=
+  Set.biUnion_subset_biUnion_left h.subset
 
 theorem weakerThan_GLVAlpha_persistentTrace (hL : L.persistentTraceᶜ.Infinite) :
     L ⪯ 𝐆𝐋𝐕α L.persistentTrace := by
@@ -250,12 +256,9 @@ lemma provable_alpha {n : ℕ} : 𝐒𝐕 ⊢ alpha n (α := α) := by
   simpa [alpha] using axiomT
 
 instance : (𝐆𝐋𝐕α X : Logic α) ⪯ 𝐒𝐕 := by
-  apply weakerThan_iff.mpr
-  intro A hA
-  induction (hA : SumMdp _ _ A) with
-  | mem₁ h => exact of_GLV h
-  | mem₂ h => obtain ⟨n, -, rfl⟩ := h; exact provable_alpha
-  | mdp _ _ ih₁ ih₂ => exact SumMdp.mdp ih₁ ih₂
+  apply sumMdp.weakerThan_iff.mpr ⟨inferInstance, _⟩
+  rintro _ ⟨n, -, rfl⟩
+  exact provable_alpha
 
 instance [Nonempty α] : (𝐆𝐋𝐕α X : Logic α) ⪱ 𝐒𝐕 :=
   .of_unprovable_provable (φ := □#(Classical.arbitrary α) 🡒 #(Classical.arbitrary α))
@@ -270,6 +273,20 @@ lemma exists_countermodel [DecidableEq α] (h : 𝐒𝐕 ⊬ A) :
   obtain ⟨h₁, h₂⟩ := not_forces_imp.mp hA
   exact ⟨κ, inferInstance, M, inferInstance, inferInstance, hM, h₂, fun B hB ↦
     forces_conj.mp h₁ _ (Finset.mem_image.mpr ⟨B, FormulaFinset.mem_prebox.mpr hB, rfl⟩)⟩
+
+instance : Consistent (𝐒𝐕 : Logic α) := by
+  apply consistent_iff_exists_unprovable.mpr ⟨⊥, _⟩
+  intro h
+  simpa [standardInterpret] using
+    Logic.SV.arithmetical_soundness (T := 𝗜𝚺₁) h ⟨⟨fun _ ↦ ⊥⟩, by simp⟩
+
+lemma unprovable_lift_neg_conj_alpha {s : Finset ℕ} :
+    𝐒𝐕 ⊬ LetterlessFormula.lift (∼⩕ n ∈ s, alpha n) (α := α) := by
+  intro h
+  rw [LetterlessFormula.lift_neg, LetterlessFormula.lift_conj'] at h
+  apply unprovable_bot <| h ⨀ FConj'_iff_forall_provable.mpr _
+  intro n _
+  simpa using provable_alpha
 
 end SV
 

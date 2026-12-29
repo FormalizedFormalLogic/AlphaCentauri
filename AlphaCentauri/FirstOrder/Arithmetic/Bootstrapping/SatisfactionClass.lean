@@ -9,6 +9,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Bounde
 Truth for formulas in the sense of a model of arithmetic, given from outside the model.
 
 - [Kay91]
+- [HP98]
 -/
 
 @[expose] public section
@@ -18,6 +19,30 @@ namespace FFL.FirstOrder.Arithmetic
 open Bootstrapping Bootstrapping.Arithmetic
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+/-- A relation definable with parameters disagrees with truth on some standard formula.
+- [HP98] -/
+theorem exists_not_quote_iff_of_definable {S : M → M → Prop} (h : ℒₒᵣ-relation S) :
+    ∃ (k : ℕ) (φ : ArithmeticSemisentence k) (v : Fin k → M),
+      ¬(S ⌜φ⌝ (matrixToVec v) ↔ M ⊧/v φ) := by
+  classical
+  have : Inhabited M := ⟨0⟩
+  have h₁ : ℒₒᵣ-function₁ (pi₁ : M → M) := Defined.to_definable ⟨pi₁_defined.df⟩
+  have h₂ : ℒₒᵣ-function₁ (pi₂ : M → M) := Defined.to_definable ⟨pi₂_defined.df⟩
+  have h₃ : ℒₒᵣ-function₂ (adjoin : M → M → M) := Defined.to_definable ⟨adjoin_defined.df⟩
+  obtain ⟨φ, hφ⟩ : ℒₒᵣ-predicate fun x ↦ ¬S (π₁ x) (x ∷ π₂ x) :=
+    (h.comp h₁ <| h₃.comp (.projection 0) h₂).not
+  let ψ := Rew.rewriteMap φ.idxOfFVar ▹ φ
+  let f := φ.enumerateFVar
+  have h₄ (x : M) : ψ.Eval ![x] f ↔ ¬S (π₁ x) (x ∷ π₂ x) := by
+    simp [ψ, f, Semiformula.eval_rewriteMap, hφ.iff]
+  let v := fun i : Fin ψ.fvSup ↦ f i
+  let x : M := ⟪⌜ψ.toSemisentence ![#0]⌝, matrixToVec v⟫
+  have h₅ : S (π₁ x) (x ∷ π₂ x) ↔ S ⌜ψ.toSemisentence ![#0]⌝ (matrixToVec (x :> v)) := by
+    simp [x]
+  have h₆ : M ⊧/(x :> v) (ψ.toSemisentence ![#0]) ↔ ψ.Eval ![x] f :=
+    Semiformula.eval_toSemisentence_one ψ x f
+  exact ⟨_, ψ.toSemisentence ![#0], x :> v, by rw [← h₅, h₆, h₄]; tauto⟩
 
 /-- `S` is a relation between formulas in `D` and assignments which satisfies the clauses of
 Tarski's definition of truth for the formulas in `D`. The formulas are those in the sense of `M`,
@@ -111,25 +136,9 @@ theorem quote_iff {k : ℕ} (φ : ArithmeticSemisentence k) (v : Fin k → M) :
 even with parameters.
 - [Kay91] -/
 theorem not_definable : ¬ℒₒᵣ-relation S := by
-  classical
   intro h
-  have : Inhabited M := ⟨0⟩
-  have h₁ : ℒₒᵣ-function₁ (pi₁ : M → M) := Defined.to_definable ⟨pi₁_defined.df⟩
-  have h₂ : ℒₒᵣ-function₁ (pi₂ : M → M) := Defined.to_definable ⟨pi₂_defined.df⟩
-  have h₃ : ℒₒᵣ-function₂ (adjoin : M → M → M) := Defined.to_definable ⟨adjoin_defined.df⟩
-  obtain ⟨φ, hφ⟩ : ℒₒᵣ-predicate fun x ↦ ¬S (π₁ x) (x ∷ π₂ x) :=
-    (h.comp h₁ <| h₃.comp (.projection 0) h₂).not
-  let ψ := Rew.rewriteMap φ.idxOfFVar ▹ φ
-  let f := φ.enumerateFVar
-  have h₄ (x : M) : ψ.Eval ![x] f ↔ ¬S (π₁ x) (x ∷ π₂ x) := by
-    simp [ψ, f, Semiformula.eval_rewriteMap, hφ.iff]
-  let v : M := matrixToVec fun i : Fin ψ.fvSup ↦ f i
-  let x : M := ⟪⌜ψ.toSemisentence ![#0]⌝, v⟫
-  have h₅ : S (π₁ x) (x ∷ π₂ x) ↔ ψ.Eval ![x] f := by
-    rw [pi₁_pair, pi₂_pair, show x ∷ v = matrixToVec (x :> fun i : Fin ψ.fvSup ↦ f i) by simp [v],
-      hS.quote_iff hD]
-    exact Semiformula.eval_toSemisentence_one ψ x f
-  grind
+  obtain ⟨k, φ, v, hφ⟩ := exists_not_quote_iff_of_definable h
+  exact hφ <| hS.quote_iff hD φ v
 
 end IsSatisfactionClassOn
 
@@ -147,6 +156,11 @@ variable {S : M → M → Prop}
 lemma IsFullSatisfactionClass.isPartialSatisfactionClass (hS : IsFullSatisfactionClass S)
     (a : NonstandardElement M) : IsPartialSatisfactionClass fun p e ↦ p < a.val ∧ S p e :=
   ⟨a, by simpa using hS.restrict a.val⟩
+
+/-- A full satisfaction class is not definable, even with parameters.
+- [HP98] -/
+theorem IsFullSatisfactionClass.not_definable (hS : IsFullSatisfactionClass S) : ¬ℒₒᵣ-relation S :=
+  IsSatisfactionClassOn.not_definable hS fun _ ↦ trivial
 
 namespace IsPartialSatisfactionClass
 

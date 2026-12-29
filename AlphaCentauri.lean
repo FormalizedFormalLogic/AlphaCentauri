@@ -169,6 +169,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Goodstein
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Growth
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parikh
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Parsons
+public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.EndExtension
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.InterpretationOfPeanoMinus

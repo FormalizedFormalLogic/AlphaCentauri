@@ -6,8 +6,8 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
 # Reduction of provability logics to provability logics of `𝚺ᴬ₁` realizations
 
 A formula belongs to the provability logic of `T` if and only if all its substitution instances
-belong to the provability logic of `T` under `𝚺ᴬ₁` realizations. This does not extend to the
-provability logic of `T` relative to another theory.
+over infinitely many propositional variables belong to the provability logic of `T` under `𝚺ᴬ₁`
+realizations. This does not extend to the provability logic of `T` relative to another theory.
 
 - [AM15]
 -/
@@ -93,9 +93,9 @@ lemma trace_subset_of_forall_subst_mem [𝗜𝚺₁ ⪯ U] [Infinite β]
   apply LetterlessFormula.lift_mem_provabilityLogic ⟨fun _ ↦ ⊥⟩
   simpa only [standardInterpret, LetterlessFormula.interpret_lift] using h₂
 
-/-- A formula belongs to the provability logic of `T` if and only if all its substitution instances
-belong to the provability logic of `T` under `𝚺ᴬ₁` realizations. This answers the question asked
-after Theorem 4.1 of [AM15]. -/
+/-- For infinite `β`, a formula belongs to the provability logic of `T` if and only if all its
+substitution instances in `Formula β` belong to the provability logic of `T` under `𝚺ᴬ₁`
+realizations. -/
 theorem mem_provabilityLogic_iff_forall_subst_mem [Infinite β] :
     A ∈ T.provabilityLogic ↔
       ∀ s : Substitution α β, A⟦s⟧ ∈ T.provabilityLogicOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) := by
@@ -121,7 +121,7 @@ theorem mem_provabilityLogic_iff_forall_subst_mem [Infinite β] :
   · exact (provabilityLogic_eq_GLBeta hS).symm.subset (Logic.GLBeta.mem_iff.mpr hA)
 
 /-- The equivalence `mem_provabilityLogic_iff_forall_subst_mem` fails for the provability logic of
-`T` relative to `T` with local `𝚺ᴬ₁` reflection. -/
+`T` relative to `T` with local `𝚺ᴬ₁` reflection, if the latter theory is consistent. -/
 theorem exists_forall_subst_mem_and_not_mem_provabilityLogicRelativeTo [Nonempty α]
     (hC : Consistent (T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T)) :
     ∃ A : Formula α,

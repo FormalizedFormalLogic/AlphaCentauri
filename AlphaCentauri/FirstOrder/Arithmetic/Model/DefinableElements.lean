@@ -511,8 +511,23 @@ def elementarySubstructure : definableClosure ℒₒᵣ A ≼ₑ[ℒₒᵣ] M wh
 variable (A) in
 /-- The elements definable over `A` in a model of `𝗣𝗔` form a model of `𝗣𝗔`.
 - [Kay91, Theorem 8.1] -/
+@[instance]
 theorem models_PA : (definableClosure ℒₒᵣ A)↓[ℒₒᵣ] ⊧* 𝗣𝗔 :=
   IsElementary.modelsTheory (isElementary A)
+
+lemma evalb_iff {n : ℕ} (φ : ArithmeticSemisentence n) (v : Fin n → definableClosure ℒₒᵣ A) :
+    (definableClosure ℒₒᵣ A) ⊧/v φ ↔ M ⊧/(Subtype.val ∘ v) φ := by
+  have h := IsElementary.eval_iff_of_rewriteMap (isElementary A) (φ := φ) (by simp) v Empty.elim
+  rw [Empty.eq_elim (_ ∘ _)] at h
+  exact h.symm
+
+@[simp]
+lemma val_natCast (n : ℕ) : ((n : definableClosure ℒₒᵣ A) : M) = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Nat.cast_succ, Nat.cast_succ, ← ih]
+    rfl
 
 end definableClosure
 

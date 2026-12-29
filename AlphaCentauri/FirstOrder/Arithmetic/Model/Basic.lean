@@ -209,6 +209,16 @@ def natCastProperEndExtension [IsNonstandard M] : ℕ ⊂ₑ M where
     obtain ⟨c, hc⟩ := Classical.arbitrary (NonstandardElement M)
     exact isNonstandardElement_iff_not_mem_range.mp hc (h c)
 
+/-- A model of `𝗣𝗔⁻` not elementarily equivalent to `ℕ` is nonstandard. -/
+lemma isNonstandard_of_not_elementaryEquiv_nat (h : ¬M ≡ₑ[ℒₒᵣ] ℕ) : IsNonstandard M := by
+  by_contra hn
+  have h₁ : Function.Surjective (Nat.cast : ℕ → M) := by
+    intro x
+    by_contra hx
+    exact hn ⟨x, isNonstandardElement_iff_not_mem_range.mpr hx⟩
+  let f : ℕ ≃ₛ[ℒₒᵣ] M := { natCastEmbedding M with toFun_bij := ⟨Nat.cast_injective, h₁⟩ }
+  exact h (ElementaryEquiv.of_elementarySubstructure f.toElementarySubstructure).symm
+
 end
 
 /-! ## Overspill -/

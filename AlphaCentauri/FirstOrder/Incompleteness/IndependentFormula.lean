@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
-public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
+public import AlphaCentauri.FirstOrder.Incompleteness.Monoconsistent
 
 /-!
 # Independent formulas of consistent r.e. theories
@@ -24,21 +24,13 @@ theorem exists_independent_of_family {ι : Type*} [Primcodable ι] {T : ι → A
     (hT : REPred fun x : ι × ArithmeticSentence ↦ x.2 ∈ T x.1) [∀ i, 𝗥₀ ⪯ T i]
     [∀ i, Consistent (T i)] :
     ∃ π : ArithmeticSentence, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 π ∧ ∀ i, Independent (T i) π := by
-  have h {f : ArithmeticSemisentence 1 × ℕ → ArithmeticSentence} (hf : Computable f) :
-      REPred fun x ↦ ∃ i, T i ⊢ f x :=
-    ((Theory.rePred_provable hT).comp <| Computable.snd.pair <| hf.comp .fst).projection
-  have hs := Sentence.computable₂_subst_numeral
-  obtain ⟨ξ, hξ, H⟩ := R0.exists_sigma1_of_rePred (P := fun ξ k ↦ ∃ i, T i ⊢ ∼ξ/[k])
-    (Q := fun ξ k ↦ ∃ i, T i ⊢ ξ/[k]) (h <| Sentence.computable_neg.comp hs) (h hs)
-  have h₁ (i : ι) : ¬(T i ⊢ ξ/[(0 : ℕ)] ∧ T i ⊢ ∼ξ/[(0 : ℕ)]) := by
-    rintro ⟨h₂, h₃⟩
-    exact Consistent.not_bot (𝓢 := T i) <| by cl_prover [h₂, h₃]
-  have h₂ : ¬((∃ i, T i ⊢ ∼ξ/[(0 : ℕ)]) ∨ ∃ i, T i ⊢ ξ/[(0 : ℕ)]) := by
-    intro h
-    rcases H 0 h with ⟨⟨i, hi⟩, h⟩ | ⟨⟨i, hi⟩, h⟩
-    · exact h₁ i ⟨WeakerThan.pbl h, hi⟩
-    · exact h₁ i ⟨hi, WeakerThan.pbl h⟩
-  push Not at h₂
-  exact ⟨∼ξ/[(0 : ℕ)], by simpa using hξ, fun i ↦ ⟨h₂.1 i, by simpa using h₂.2 i⟩⟩
+  have h : Theory.RE (⋃ i, (T i).theory) :=
+    ⟨((Theory.rePred_provable hT).comp <| Computable.snd.pair .fst).projection.of_eq <| by
+      simp [Theory.theory]⟩
+  obtain ⟨π, hπ, h₁, h₂⟩ := exists_pi1_notMem_of_monoconsistent (X := ⋃ i, (T i).theory) <|
+    Theory.monoconsistent_iUnion.mpr fun i ↦
+      (Theory.monoconsistent_theory_iff.mpr inferInstance).of_le inferInstance
+  exact ⟨π, hπ, fun i ↦ ⟨fun h ↦ h₁ <| Set.mem_iUnion_of_mem i h,
+    fun h ↦ h₂ <| Set.mem_iUnion_of_mem i h⟩⟩
 
 end FFL.FirstOrder.Arithmetic

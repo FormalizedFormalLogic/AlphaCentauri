@@ -194,6 +194,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.FefermanInterpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.IndependentFormula
 public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
+public import AlphaCentauri.FirstOrder.Incompleteness.Monoconsistent
 public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.SSNums

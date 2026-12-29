@@ -138,7 +138,7 @@ namespace Model.toFreeTail
 variable {M : Model κ α} {V : ℕ∞ → α → Prop}
 
 /-- Every large point of the chain forces the same formulas `□B`, `B ∈ X`, as the root. -/
-lemma eventually_forces_box_iff [IsTrans _ M.Rel] (X : FormulaFinset α) : ∀ᶠ n : ℕ in atTop,
+lemma eventually_forces_box_iff (X : FormulaFinset α) : ∀ᶠ n : ℕ in atTop,
     ∀ B ∈ X, (Sum.inr (n : ℕ∞) ⊩[(M.toFreeTail V).toModel] □B ↔
       Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] □B) := by
   rw [eventually_all_finset]

@@ -17,6 +17,9 @@ open FFL.Entailment
 
 variable {L : Language}
 
+instance [L.Encodable] [L.Primcodable] [L.LORDefinable] {T : Theory L} [T.RE] : T.theory.RE :=
+  ⟨rePred_theory⟩
+
 private lemma provable_iff_exists_list {T : Theory L} {σ : Sentence L} :
     T ⊢ σ ↔ ∃ l : List (Sentence L), (∀ π ∈ l, ∼π ∈ T) ∧ (∅ : Theory L) ⊢ l.foldr (· ⋎ ·) σ := by
   constructor

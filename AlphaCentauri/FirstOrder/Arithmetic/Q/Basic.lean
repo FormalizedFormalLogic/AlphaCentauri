@@ -16,6 +16,8 @@ namespace RobinsonQ
 noncomputable instance sigma1_presentation : 𝗤.Presentation 𝚺 1 :=
   Theory.Presentation.ofFinite _ finite
 
+instance re : 𝗤.RE := .ofFinite finite
+
 /--
 `𝗤` has no finite models.
 - [Hor11, §3, Proposition 3.2]

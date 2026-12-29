@@ -156,6 +156,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex
+public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Ackermann
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.FastGrowing
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Goodstein
 public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Growth
@@ -289,6 +290,7 @@ public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
 public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey
+public import AlphaCentauri.ToMathlib.Computability.Ackermann
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic

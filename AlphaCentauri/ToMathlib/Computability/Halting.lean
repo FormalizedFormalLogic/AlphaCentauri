@@ -1,8 +1,9 @@
 module
 
+public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
 public import Mathlib.Computability.Halting
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Nat.Prime.Infinite
+public import Mathlib.Data.Nat.PrimeFin
 
 /-!
 # Computable and recursively enumerable predicates
@@ -12,14 +13,6 @@ criterion through an iterated computable function.
 -/
 
 @[expose] public section
-
-lemma Primrec.nat_prime : PrimrecPred Nat.Prime := by
-  have h : PrimrecRel fun m p : ℕ ↦ p % m ≠ 0 ∨ m = 1 :=
-    (Primrec.eq.comp (Primrec.nat_mod.comp .snd .fst) (.const 0)).not.or
-      (Primrec.eq.comp .fst (.const 1))
-  apply ((Primrec.nat_le.comp (.const 2) .id).and ((PrimrecRel.forall_lt h).comp .id .id)).of_eq
-  intro p
-  simp [Nat.prime_def_lt, Nat.dvd_iff_mod_eq_zero, imp_iff_not_or]
 
 lemma Primrec.vecCons {α : Type*} [Primcodable α] {n : ℕ} :
     Primrec₂ fun (a : α) (v : Fin n → α) ↦ Matrix.vecCons a v := by
@@ -140,25 +133,15 @@ lemma _root_.RecursivelyInseparable.image {A B : Set ℕ} (h : RecursivelyInsepa
 lemma exists_recursivelyInseparable_prime : ∃ A B : Set ℕ, REPred (· ∈ A) ∧ REPred (· ∈ B) ∧
     Disjoint A B ∧ RecursivelyInseparable A B ∧ ∀ p ∈ A ∪ B, p.Prime := by
   obtain ⟨A, B, hA, hB, hAB, hC⟩ := exists_recursivelyInseparable
-  let g (n : ℕ) : ℕ := Nat.rec 2 (fun _ q ↦ Nat.find (Nat.exists_infinite_primes (q + 1))) n
-  have hg : Computable g := by
-    have h : ComputablePred fun x : ℕ × ℕ ↦ x.1 + 1 ≤ x.2 ∧ x.2.Prime :=
-      ((Primrec.nat_le.comp (Primrec.succ.comp .fst) .snd).and
-        (Primrec.nat_prime.comp .snd)).computablePred
-    have h₁ := Computable.find h fun q ↦ Nat.exists_infinite_primes (q + 1)
-    exact Computable.nat_rec .id (.const 2) (h₁.comp (Computable.snd.comp .snd)).to₂
-  have hmono : StrictMono g :=
-    strictMono_nat_of_lt_succ fun n ↦ (Nat.find_spec (Nat.exists_infinite_primes (g n + 1))).1
-  have hprime (n : ℕ) : (g n).Prime := by
-    cases n
-    exacts [Nat.prime_two, (Nat.find_spec (Nat.exists_infinite_primes _)).2]
-  use g '' A, g '' B
+  have hg : Computable (Nat.nth Nat.Prime) := Primrec.nth_prime.to_comp
+  use Nat.nth Nat.Prime '' A, Nat.nth Nat.Prime '' B
   and_intros
   · exact hA.image hg
   · exact hB.image hg
-  · exact (Set.disjoint_image_iff hmono.injective).mpr hAB
+  · exact (Set.disjoint_image_iff (Nat.nth_injective Nat.infinite_setOfPred_prime)).mpr hAB
   · exact hC.image hg
-  · rintro _ (⟨n, -, rfl⟩ | ⟨n, -, rfl⟩) <;> exact hprime n
+  · rintro _ (⟨n, -, rfl⟩ | ⟨n, -, rfl⟩) <;>
+      exact Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime n
 
 lemma of_iterate {f : β → α → β} (hf : Computable₂ f) {z c c' : β}
     (h : ∀ p, p.Prime → ((¬∃ t, c = (f · t)^[p] z) ↔ ∃ t, c' = (f · t)^[p] z)) :

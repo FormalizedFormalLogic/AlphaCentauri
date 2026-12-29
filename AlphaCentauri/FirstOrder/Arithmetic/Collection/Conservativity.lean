@@ -63,6 +63,17 @@ lemma ClosedCut.isElementary_downwardClosure {n : ℕ} {M : Type*} {N : Type*} [
     obtain ⟨y, hy, h₂⟩ := h₁ _ hd ⟨x, (hψ x).mpr hx⟩
     exact ⟨⟨y, b, hy.le⟩, (hψ y).mp h₂⟩
 
+/-- The downward closure of a model of `𝗣𝗔` in an elementary extension is an elementary cut of the
+extension. -/
+lemma ClosedCut.isElementary_downwardClosure_of_peano {M N : Type*} [ORingStructure M]
+    [ORingStructure N] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] (e : M ≼ₑ[ℒₒᵣ] N) :
+    IsElementary (fun _ ↦ True) (downwardClosure e.emb).endExtension.emb := by
+  intro n φ _ v f
+  obtain ⟨s, hs⟩ := ℬ[<, ℒₒᵣ].exists_prenexHierarchy_eval_iff φ
+  obtain ⟨ψ, hψ⟩ := hs 𝚺 s le_rfl
+  rw [hψ N, hψ (downwardClosure e.emb).carrier]
+  exact isElementary_downwardClosure e ⟨s, le_rfl, 𝚺, ψ.val_prenexHierarchy⟩ v f
+
 /-- Every model of `𝗜𝚺 n` has a cofinal extension to a model of `𝗕𝚺 (n + 1)` which is elementary
 for prenex `𝚺ᴬ_[n + 1]` formulas.
 - [HP98] -/

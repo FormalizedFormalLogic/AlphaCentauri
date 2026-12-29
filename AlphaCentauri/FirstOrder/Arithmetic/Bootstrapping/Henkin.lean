@@ -4,6 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
+public import AlphaCentauri.FirstOrder.Arithmetic.PA.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 public import Foundation.FirstOrder.Incompleteness.Consistency
@@ -714,130 +715,34 @@ instance henkinStepDef_defined {D : V → Prop} {δ : ArithmeticSemisentence 1}
     by_cases h : D (insert (neg L (henkinFormula L (v 1) (v 1 + v 2)))
       (insert (formulaOfCode L (v 1)) (v 2))) <;> simp [henkinStepDef, henkinStep, h]
 
-/-- The `𝚺ᴬ₂` graph of `henkinStep L (Derivable S)`. -/
-noncomputable def henkinStepGraph : 𝚺ᴬ₂.Semisentence 3 :=
-  .mkSigma (henkinStepDef L (derivable S)) (by simp [henkinStepDef])
-
-instance henkinStep.defined : 𝚺ᴬ₂-Function₂[V] henkinStep L (Derivable S) via henkinStepGraph S :=
-  .mk fun v ↦ by
-    have : ℒₒᵣ-predicate[V] Derivable S via derivable S := ⟨Derivable.defined.df⟩
-    simp [henkinStepGraph]
-
-instance henkinStep.graphDelta_defined :
-    𝚫ᴬ₂-Function₂[V] henkinStep L (Derivable S) via (henkinStepGraph S).graphDelta :=
-  (henkinStep.defined S).graph_delta
-
-instance henkinStep.definable : 𝚫ᴬ₂-Function₂ (henkinStep L (V := V) (Derivable S)) :=
-  (henkinStep.graphDelta_defined S).to_definable
-
-/-- `y` is the sequence of the first `n + 1` contexts of the decision sequence of the Henkin
-completion of `S` starting from the context `c₀`. -/
-def IsHenkinSeq (c₀ n y : V) : Prop :=
-  Seq y ∧ lh y = n + 1 ∧ znth y 0 = c₀ ∧
-    ∀ i < n, znth y (i + 1) = henkinStep L (Derivable S) i (znth y i)
-
-/-- The `𝚫ᴬ₂` formula saying that `y` is a decision sequence of length `n + 1` starting from
-`c₀`. -/
-noncomputable def isHenkinSeq : 𝚫ᴬ₂.Semisentence 3 := .mkDelta
-  (.mkSigma “c₀ n y. !seqDef y ∧ !lhDef (n + 1) y ∧ !znthDef c₀ y 0 ∧
-    ∀ i < n, ∃ a, !znthDef a y (i + 1) ∧ ∃ b, !znthDef b y i ∧ !(henkinStepGraph S).val a i b”)
-  (.mkPi “c₀ n y. !seqDef y ∧ !lhDef (n + 1) y ∧ !znthDef c₀ y 0 ∧
-    ∀ i < n, ∀ a, !znthDef a y (i + 1) → ∀ b, !znthDef b y i →
-      !(henkinStepGraph S).graphDelta.pi.val a i b”)
-
-instance IsHenkinSeq.defined : 𝚫ᴬ₂-Relation₃[V] IsHenkinSeq S via isHenkinSeq S := .mk
-  ⟨by intro v; simp [isHenkinSeq], by
-    intro v
-    simp [isHenkinSeq, IsHenkinSeq, eq_comm (a := lh (v 2)), eq_comm (a := znth (v 2) 0)]⟩
-
-instance IsHenkinSeq.definable : 𝚫ᴬ₂-Relation₃ (IsHenkinSeq (V := V) S) :=
-  (IsHenkinSeq.defined S).to_definable
-
-lemma exists_isHenkinSeq (c₀ n : V) : ∃ y, IsHenkinSeq S c₀ n y := by
-  induction n using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 2 with
-  | definable => definability
-  | zero =>
-    exact ⟨∅ ⁀' c₀, seq_empty.seqCons c₀, by simp,
-      (seq_empty.seqCons c₀).znth_eq_of_mem (by simp), by simp⟩
-  | succ n ih =>
-    obtain ⟨y, hy, hlh, h0, hstep⟩ := ih
-    let b := henkinStep L (Derivable S) n (znth y n)
-    have hcons := hy.seqCons b
-    have hlt : ∀ {i}, i ≤ n → znth (y ⁀' b) i = znth y i := by
-      intro i hi
-      exact hcons.znth_eq_of_mem <| Seq.subset_seqCons _ _ <| hy.znth <| by
-        rw [hlh]; exact lt_succ_iff_le.mpr hi
-    have hlast : znth (y ⁀' b) (n + 1) = b := by
-      simpa [hlh] using hcons.znth_eq_of_mem (Seq.mem_seqCons y b)
-    have hstep' : ∀ i < n + 1, znth (y ⁀' b) (i + 1) =
-        henkinStep L (Derivable S) i (znth (y ⁀' b) i) := by
-      intro i hi
-      rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with (hi | rfl)
-      · rw [hlt (succ_le_iff_lt.mpr hi), hlt hi.le, hstep i hi]
-      · rw [hlast, hlt le_rfl]
-    exact ⟨y ⁀' b, hcons, by simp [hy, hlh], by rw [hlt zero_le, h0],
-      hstep'⟩
-
-variable {S} in
-private lemma IsHenkinSeq.znth_eq {c₀ n m y y' : V} (hy : IsHenkinSeq S c₀ n y)
-    (hy' : IsHenkinSeq S c₀ m y')
-    {i : V} (hn : i ≤ n) (hm : i ≤ m) : znth y i = znth y' i := by
-  revert hn hm
-  induction i using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => intro _ _; rw [hy.2.2.1, hy'.2.2.1]
-  case succ i ih =>
-    intro hn hm
-    have hn' : i < n := succ_le_iff_lt.mp hn
-    have hm' : i < m := succ_le_iff_lt.mp hm
-    rw [hy.2.2.2 i hn', hy'.2.2.2 i hm', ih hn'.le hm'.le]
+lemma exists_henkinContext :
+    ∃ f : V → V → V, (ℒₒᵣ-function₂[V] f via Peano.recursionDef (henkinStepDef L (derivable S))) ∧
+      (∀ c₀, f c₀ 0 = c₀) ∧ ∀ c₀ n, f c₀ (n + 1) = henkinStep L (Derivable S) n (f c₀ n) :=
+  have : ℒₒᵣ-predicate[V] Derivable S via derivable S := ⟨Derivable.defined.df⟩
+  Peano.exists_recursion
 
 /-- The contexts of the decision sequence of the Henkin completion of `S` starting from the
 context `c₀`. -/
-noncomputable def henkinContext (c₀ n : V) : V :=
-  znth (Classical.choose (exists_isHenkinSeq S c₀ n)) n
-
-variable {S} in
-private lemma IsHenkinSeq.znth_eq_henkinContext {c₀ n y : V} (hy : IsHenkinSeq S c₀ n y) :
-    znth y n = henkinContext S c₀ n :=
-  hy.znth_eq (Classical.choose_spec (exists_isHenkinSeq S c₀ n)) le_rfl le_rfl
+noncomputable def henkinContext (c₀ n : V) : V := Classical.choose (exists_henkinContext S) c₀ n
 
 @[simp]
-lemma henkinContext_zero (c₀ : V) : henkinContext S c₀ 0 = c₀ := by
-  obtain ⟨y, hy⟩ := exists_isHenkinSeq S c₀ (0 : V)
-  rw [← hy.znth_eq_henkinContext, hy.2.2.1]
+lemma henkinContext_zero (c₀ : V) : henkinContext S c₀ 0 = c₀ :=
+  (Classical.choose_spec (exists_henkinContext S)).2.1 c₀
 
 lemma henkinContext_succ (c₀ n : V) :
-    henkinContext S c₀ (n + 1) = henkinStep L (Derivable S) n (henkinContext S c₀ n) := by
-  obtain ⟨y, hy⟩ := exists_isHenkinSeq S c₀ (n + 1)
-  rw [← hy.znth_eq_henkinContext, hy.2.2.2 n (lt_add_one n)]
-  exact congrArg (henkinStep L (Derivable S) n) <|
-    hy.znth_eq (Classical.choose_spec (exists_isHenkinSeq S c₀ n)) le_self_add le_rfl
+    henkinContext S c₀ (n + 1) = henkinStep L (Derivable S) n (henkinContext S c₀ n) :=
+  (Classical.choose_spec (exists_henkinContext S)).2.2 c₀ n
 
 /-- The `𝚫ᴬ₂` graph of `henkinContext S`. -/
-noncomputable def henkinContextGraph : 𝚫ᴬ₂.Semisentence 3 := .mkDelta
-  (.mkSigma “c c₀ n. ∃ y, !(isHenkinSeq S).sigma.val c₀ n y ∧ !znthDef c y n”)
-  (.mkPi “c c₀ n. ∀ y, !(isHenkinSeq S).sigma.val c₀ n y → !znthDef c y n”)
-
-variable {S} in
-private lemma eq_henkinContext_iff_exists {c c₀ n : V} :
-    c = henkinContext S c₀ n ↔ ∃ y, IsHenkinSeq S c₀ n y ∧ c = znth y n :=
-  ⟨fun h ↦ let ⟨y, hy⟩ := exists_isHenkinSeq S c₀ n; ⟨y, hy, h.trans hy.znth_eq_henkinContext.symm⟩,
-    by rintro ⟨y, hy, rfl⟩; exact hy.znth_eq_henkinContext⟩
-
-variable {S} in
-private lemma eq_henkinContext_iff_forall {c c₀ n : V} :
-    c = henkinContext S c₀ n ↔ ∀ y, IsHenkinSeq S c₀ n y → c = znth y n :=
-  ⟨by rintro rfl y hy; exact hy.znth_eq_henkinContext.symm,
-    fun h ↦ let ⟨y, hy⟩ := exists_isHenkinSeq S c₀ n; (h y hy).trans hy.znth_eq_henkinContext⟩
+noncomputable def henkinContextGraph : 𝚫ᴬ₂.Semisentence 3 :=
+  HierarchySymbol.Semiformula.graphDelta <|
+    .mkSigma (Peano.recursionDef (henkinStepDef L (derivable S)))
+      (by simp [Peano.recursionDef, henkinStepDef])
 
 instance henkinContext.defined :
-    𝚫ᴬ₂-Function₂[V] henkinContext S via henkinContextGraph S := .mk
-  ⟨fun v ↦ by
-    simpa [henkinContextGraph] using
-      eq_henkinContext_iff_exists.symm.trans
-        (eq_henkinContext_iff_forall (c := v 0) (c₀ := v 1) (n := v 2)),
-  fun v ↦ by simpa [henkinContextGraph] using (eq_henkinContext_iff_exists (S := S)).symm⟩
+    𝚫ᴬ₂-Function₂[V] henkinContext S via henkinContextGraph S :=
+  HierarchySymbol.DefinedFunction.graph_delta <| .mk
+    (Classical.choose_spec (exists_henkinContext S)).1.iff
 
 instance henkinContext.definable : 𝚫ᴬ₂-Function₂ (henkinContext (V := V) S) :=
   (henkinContext.defined S).to_definable

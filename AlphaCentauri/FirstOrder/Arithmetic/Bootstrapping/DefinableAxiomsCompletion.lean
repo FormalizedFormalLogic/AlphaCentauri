@@ -1,7 +1,6 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
-public import AlphaCentauri.FirstOrder.Arithmetic.PA.Recursion
 
 /-!
 # Completions containing a definable set of sentences

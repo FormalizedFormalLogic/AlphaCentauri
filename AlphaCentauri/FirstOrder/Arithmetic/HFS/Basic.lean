@@ -199,6 +199,34 @@ lemma vecAppend_singleton (x r : V) : vecAppend ?[x] r = x ∷ r := by
 lemma vecAppend_eq_zero_iff {v r : V} : vecAppend v r = 0 ↔ v = 0 ∧ r = 0 := by
   rcases nil_or_adjoin v with (rfl | ⟨x, v, rfl⟩) <;> simp
 
+/-! ## The codes of standard lists -/
+
+section
+
+open Encodable
+
+variable {α : Type*} [Encodable α]
+
+lemma natCast_encode_cons (a : α) (l : List α) :
+    (encode (a :: l) : V) = (encode a : V) ∷ (encode l : V) := by
+  simp [encode_list_cons, coe_pair_eq_pair_coe, adjoin_def]
+
+@[simp]
+lemma len_natCast_encode : ∀ l : List α, len (encode l : V) = l.length
+  | [] => by simp
+  | a :: l => by
+    rw [natCast_encode_cons, len_adjoin, len_natCast_encode l, List.length_cons, Nat.cast_succ]
+
+lemma nth_natCast_encode : ∀ (l : List α) {i : ℕ} (hi : i < l.length),
+    (encode l : V).[(i : V)] = encode l[i]
+  | a :: l, 0, _ => by
+    rw [natCast_encode_cons, Nat.cast_zero, nth_adjoin_zero, List.getElem_cons_zero]
+  | a :: l, i + 1, hi => by
+    rw [natCast_encode_cons, Nat.cast_succ, nth_adjoin_succ, List.getElem_cons_succ,
+      nth_natCast_encode l (Nat.lt_of_succ_lt_succ hi)]
+
+end
+
 lemma two_mul_add_two_le_pair {a : V} (ha : 2 ≤ a) (b : V) : 2 * b + 2 ≤ ⟪a, b⟫ := by
   unfold pair
   split_ifs with h

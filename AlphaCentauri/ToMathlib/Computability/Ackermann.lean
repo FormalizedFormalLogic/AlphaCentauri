@@ -1,8 +1,8 @@
 module
 
 public import AlphaCentauri.ToMathlib.SetTheory.Ordinal.Notation.FastGrowing
+public import Foundation.Vorspiel.Computability.Primrec
 public import Mathlib.Computability.Ackermann
-public import Mathlib.Computability.Primrec.List
 
 /-!
 # Bounded computation of the Ackermann function
@@ -19,18 +19,13 @@ def ackRow (b : ℕ) : ℕ → List ℕ
   | m + 1 => (List.range b).map fun n ↦ (fun x ↦ (ackRow b m).getD x 0)^[n + 1] 1
 
 lemma primrec₂_ackRow : Primrec₂ ackRow := by
-  have hs : Primrec fun p : (ℕ × ℕ × List ℕ) × ℕ ↦
-      (fun x ↦ p.1.2.2.getD x 0)^[p.2 + 1] 1 :=
-    Primrec.nat_iterate (Primrec.succ.comp .snd) (.const 1)
-      ((Primrec.list_getD 0).comp
-        (Primrec.snd.comp (Primrec.snd.comp (Primrec.fst.comp .fst))) .snd).to₂
-  apply (Primrec.nat_rec (Primrec.list_map Primrec.list_range (Primrec.succ.comp .snd).to₂)
-    (Primrec.list_map (Primrec.list_range.comp .fst) hs.to₂).to₂).of_eq
+  apply (Primrec.nat_rec (f := fun b ↦ (List.range b).map Nat.succ)
+    (g := fun b (p : ℕ × List ℕ) ↦ (List.range b).map fun n ↦ (fun x ↦ p.2.getD x 0)^[n + 1] 1)
+    (by primrec) (by primrec)).of_eq
   intro b m
   induction m with
   | zero => rfl
-  | succ m ih => exact congrArg (fun l : List ℕ ↦
-      (List.range b).map fun n ↦ (fun x ↦ l.getD x 0)^[n + 1] 1) ih
+  | succ m ih => simp_all [ackRow]
 
 lemma ackRow_getD {b m n : ℕ} (h : ack m n < b) : (ackRow b m).getD n 0 = ack m n := by
   have hn : n < b := (lt_ack_right m n).trans h

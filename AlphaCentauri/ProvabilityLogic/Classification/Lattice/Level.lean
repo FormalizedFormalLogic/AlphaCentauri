@@ -133,6 +133,7 @@ lemma provabilityLogicRelativeToOn_Sigma_eq_ite (h : U ⊢* 𝗥𝗳𝗻[IsDisjS
 
 omit hU [𝗜𝚺₁ ⪯ U]
 
+omit [𝗜𝚺₁ ⪯ T] in
 /-- If the height of `T` is infinite, then every level `n + 2` and each of the five logics occur
 together. -/
 theorem exists_provabilityLogicRelativeToOn_Sigma_eq_ite_of_mem [𝗕𝚺(n + 2) ⪯ T]
@@ -140,6 +141,7 @@ theorem exists_provabilityLogicRelativeToOn_Sigma_eq_ite_of_mem [𝗕𝚺(n + 2)
     ∃ U : ArithmeticTheory, T ⪯ U ∧ Consistent U ∧ U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T ∧
       ∀ m, T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 2)) =
         if m < n then 𝐒 else if m = n then L else 𝐃 := by
+  have : 𝗜𝚺₁ ⪯ T := (ISigma1_weakerThan_BSigma_add_two n).trans inferInstance
   obtain ⟨U, h₁, h₂, rfl⟩ := exists_provabilityLogicRelativeToOn_Sigma_eq_of_mem (n := n) hT hL
   have hTU : T ⪯ U := (inferInstance : T ⪯ _).trans h₁
   have : 𝗜𝚺₁ ⪯ U := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hTU

@@ -218,6 +218,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
+public import AlphaCentauri.FirstOrder.Incompleteness.SelfNumeration
 public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Tarski
 public import AlphaCentauri.FirstOrder.LK.Induction.Basic
@@ -304,6 +305,7 @@ public import AlphaCentauri.ToMathlib.Computability.Ackermann
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
+public import AlphaCentauri.ToMathlib.Computability.Primrec.List
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
 public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
 public import AlphaCentauri.ToMathlib.Computability.RE

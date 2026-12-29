@@ -68,37 +68,50 @@ lemma mem_standardSystem_of_computablePred (hS : ComputablePred (· ∈ S)) :
       Bounding.definablePred_of_hierarchy (codeOfComputablePred_sigma1 (· ∈ S)) Empty.elim
   simpa [h] using h₁
 
+omit [IsNonstandard M] in
+/-- A function is coded in a model of `𝗣𝗔` if and only if its graph is in the standard system. -/
+theorem exists_code_iff_graph_mem_standardSystem {f : ℕ → ℕ} :
+    (∃ b : M, ∀ (n : ℕ) (y : M), ⟪(n : M), y⟫ ∈ b ↔ y = f n) ↔
+      {p : ℕ | f p.unpair.1 = p.unpair.2} ∈ standardSystem M := by
+  constructor
+  · rintro ⟨b, hb⟩
+    use b
+    ext p
+    rw [mem_codedSet, ← Nat.pair_unpair p, coe_pair_eq_pair_coe, hb]
+    simp [eq_comm]
+  · rintro ⟨a, ha⟩
+    have h (n m : ℕ) : ⟪(n : M), (m : M)⟫ ∈ a ↔ f n = m := by
+      rw [← coe_pair_eq_pair_coe, ← mem_codedSet, ha]
+      simp
+    obtain ⟨b, hb, hab⟩ := finset_comprehension₁ (Γ := 𝚺)
+      (P := fun p ↦ p ∈ a ∧ ∀ y < π₂ p, ⟪π₁ p, y⟫ ∉ a) (by definability) a
+    use b
+    intro n y
+    constructor
+    · intro hy
+      obtain ⟨hy, hlt⟩ := (hab _ (exp_monotone.mp <| (exp_le_of_mem hy).trans_lt hb)).mp hy
+      rcases lt_trichotomy y (f n) with hyf | rfl | hyf
+      · obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hyf
+        rw [(h n y).mp hy]
+      · rfl
+      · exact (hlt (f n) (by simpa using hyf) (by simpa using (h n _).mpr rfl)).elim
+    · rintro rfl
+      apply (hab _ (lt_of_mem <| (h n _).mpr rfl)).mpr
+      and_intros
+      · exact (h n _).mpr rfl
+      · intro y hy hya
+        rw [pi₂_pair] at hy
+        rw [pi₁_pair] at hya
+        obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hy
+        exact hy.ne (congrArg _ ((h n y).mp hya).symm)
+
 /-- Every recursive function is coded in every nonstandard model of `𝗣𝗔`.
 - [Kay91, Lemma 11.3] -/
-theorem exists_code_of_computable {f : ℕ → ℕ} (hf : Computable f) :
-    ∃ b : M, ∀ (n : ℕ) (y : M), ⟪(n : M), y⟫ ∈ b ↔ y = f n := by
-  obtain ⟨a, ha⟩ := mem_standardSystem_of_computablePred (M := M)
-    (S := {p | f p.unpair.1 = p.unpair.2}) <| Computable.computablePred <|
+lemma exists_code_of_computable {f : ℕ → ℕ} (hf : Computable f) :
+    ∃ b : M, ∀ (n : ℕ) (y : M), ⟪(n : M), y⟫ ∈ b ↔ y = f n :=
+  exists_code_iff_graph_mem_standardSystem.mpr <| mem_standardSystem_of_computablePred <|
+    Computable.computablePred <|
       Primrec.eq.decide.to_comp.comp (hf.comp <| .comp .fst .unpair) (.comp .snd .unpair)
-  have h (n m : ℕ) : ⟪(n : M), (m : M)⟫ ∈ a ↔ f n = m := by
-    rw [← coe_pair_eq_pair_coe, ← mem_codedSet, ha]
-    simp
-  obtain ⟨b, hb, hab⟩ := finset_comprehension₁ (Γ := 𝚺)
-    (P := fun p ↦ p ∈ a ∧ ∀ y < π₂ p, ⟪π₁ p, y⟫ ∉ a) (by definability) a
-  use b
-  intro n y
-  constructor
-  · intro hy
-    obtain ⟨hy, hlt⟩ := (hab _ (exp_monotone.mp <| (exp_le_of_mem hy).trans_lt hb)).mp hy
-    rcases lt_trichotomy y (f n) with hyf | rfl | hyf
-    · obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hyf
-      rw [(h n y).mp hy]
-    · rfl
-    · exact (hlt (f n) (by simpa using hyf) (by simpa using (h n _).mpr rfl)).elim
-  · rintro rfl
-    apply (hab _ (lt_of_mem <| (h n _).mpr rfl)).mpr
-    and_intros
-    · exact (h n _).mpr rfl
-    · intro y hy hya
-      rw [pi₂_pair] at hy
-      rw [pi₁_pair] at hya
-      obtain ⟨y, rfl⟩ := eq_nat_of_lt_nat hy
-      exact hy.ne (congrArg _ ((h n y).mp hya).symm)
 
 /-- The image of a function coded in a nonstandard model of `𝗣𝗔` is a coded set if and only if it
 is the set of the standard values that the code takes below some element.

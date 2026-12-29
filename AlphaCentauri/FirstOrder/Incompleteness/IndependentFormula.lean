@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Incompleteness.Monoconsistent
+public import AlphaCentauri.Propositional.Boolean.Interpret
 
 /-!
 # Independent formulas of consistent r.e. theories
@@ -45,5 +46,29 @@ theorem exists_independent_formula {T : ArithmeticTheory} [T.RE] [𝗥₀ ⪯ T]
   obtain ⟨ξ, hξ, -, h⟩ := exists_monoconsistent_union_range (p := fun _ ↦ False) (Y := T.theory)
     (.const False) ((Theory.monoconsistent_theory_iff.mpr ‹_›).union_of_le inferInstance) Γ
   exact ⟨ξ, hξ, fun f ↦ (h f <| by simp).consistent ⟨⊤, by simp [Theory.theory]⟩⟩
+
+/-- For an r.e. set `X` of sentences monoconsistent with `𝗥₀` there are a `𝚷ᴬ₁` and a `𝚺ᴬ₁` formula
+`ξ(x)` such that every propositional combination of the sentences `ξ(k)` that belongs to `X` is a
+tautology.
+- [Lin97] -/
+theorem exists_valid_of_interpret_mem {X : Set ArithmeticSentence} [Theory.RE X]
+    (hX : Theory.Monoconsistent 𝗥₀ X) (Γ : Polarity) :
+    ∃ ξ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 1 ξ ∧
+      ∀ φ : Propositional.Formula ℕ, φ.interpret (fun k : ℕ ↦ (ξ/[k] : ArithmeticSentence)) ∈ X →
+        Semantics.Valid (Propositional.Tarski.Valuation ℕ) φ := by
+  have : Theory.RE (∅ : ArithmeticTheory) := .ofFinite Set.finite_empty
+  obtain ⟨ξ, hξ, -, h⟩ := exists_monoconsistent_union_range (T := ∅) (p := fun _ ↦ False)
+    (.const False) (by simpa using hX) Γ
+  use ξ, hξ
+  intro φ hφ v
+  classical
+  by_contra hv
+  apply Theory.monoconsistent_iff_unprovable_neg.mp (h (fun k ↦ decide (v k)) (by simp)) _ hφ
+  apply ((Propositional.Formula.provable_interpret_or_provable_neg (v := v) _ φ).resolve_left
+    fun h ↦ hv h.left).right
+  intro k
+  by_cases hk : v k
+  · exact .inl ⟨hk, by_axm <| Set.mem_union_right _ ⟨k, by simp [hk]⟩⟩
+  · exact .inr ⟨hk, by_axm <| Set.mem_union_right _ ⟨k, by simp [hk]⟩⟩
 
 end FFL.FirstOrder.Arithmetic

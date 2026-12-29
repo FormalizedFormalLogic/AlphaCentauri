@@ -35,6 +35,13 @@ variable (L) in
 def parameterFreeInductionOn (C : Semisentence L 1 → Prop) : Set (Sentence L) :=
   parameterFreeSuccInd L '' {φ | C φ}
 
+variable (L) in
+/-- The parameter-free least number schema restricted to the formulas satisfying `C`:
+`{ (∃ x, φ(x)) → ∃ x, φ(x) ∧ ∀ y < x, ¬φ(y) | C φ }`.
+- [Kay91, Exercise 8.3] -/
+def parameterFreeLeastNumberOn (C : Semisentence L 1 → Prop) : Set (Sentence L) :=
+  leastNumber '' {φ | C φ}
+
 /-- `𝗜ᶠ Γ s` is `𝗘𝗔` together with the parameter-free induction schema for
 `ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s`.
 - [Bek99, §1] -/

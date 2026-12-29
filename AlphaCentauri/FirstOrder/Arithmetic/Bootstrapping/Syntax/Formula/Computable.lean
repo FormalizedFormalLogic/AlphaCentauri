@@ -4,16 +4,23 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
 /-!
-# Computability of the substitution of a numeral
+# Computability of negation and of the substitution of a numeral
 -/
 
 @[expose] public section
 
 open scoped FFL.FirstOrder.Arithmetic
 
-namespace FFL.FirstOrder.Sentence
+namespace FFL.FirstOrder
 
 open Arithmetic Bootstrapping Bootstrapping.Arithmetic
+
+lemma Semisentence.computable_neg {L : Language} [L.Encodable] [L.LORDefinable] [L.Primcodable]
+    {n : ℕ} : Computable fun σ : Semisentence L n ↦ ∼σ :=
+  computable_iff_sigma1_simulate (f := neg (V := ℕ) L) (by definability) fun σ ↦ by
+    simp [← Sentence.quote_eq_encode_nat, Sentence.quote_def, Semiformula.quote_def]
+
+namespace Sentence
 
 lemma computable₂_subst_numeral_params {k : ℕ} :
     Computable₂ fun (σ : ArithmeticSemisentence (k + 1)) (x : ℕ) ↦
@@ -35,4 +42,6 @@ lemma computable₂_subst_numeral :
     Computable₂ fun (σ : ArithmeticSemisentence 1) (x : ℕ) ↦ (σ/[x] : ArithmeticSentence) :=
   computable₂_subst_numeral_params.of_eq <| by simp [Matrix.empty_eq]
 
-end FFL.FirstOrder.Sentence
+end Sentence
+
+end FFL.FirstOrder

@@ -96,6 +96,18 @@ lemma exists_sigma1_of_partrec {F : ArithmeticSemisentence 1 → ℕ →. Bool} 
     intro V _ _
     simpa [Matrix.constant_eq_singleton] using h₁ hk
 
+lemma exists_of_partrec {F : ArithmeticSemisentence 1 → ℕ →. Bool} (hF : Partrec₂ F)
+    (Γ : Polarity) : ∃ ξ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ 1 ξ ∧
+      ∀ k : ℕ, (true ∈ F ξ k → 𝗥₀ ⊢ ξ/[k]) ∧ (false ∈ F ξ k → 𝗥₀ ⊢ ∼ξ/[k]) := by
+  match Γ with
+  | 𝚺 => exact exists_sigma1_of_partrec hF
+  | 𝚷 =>
+    obtain ⟨ξ, hξ, h⟩ := exists_sigma1_of_partrec (F := fun ξ k ↦ (F (∼ξ) k).map not) <|
+      (hF.comp (Semisentence.computable_neg.comp .fst) .snd).map (Primrec.not.to_comp.comp .snd).to₂
+    use ∼ξ, by simpa using hξ
+    intro k
+    simpa [and_comm] using h k
+
 /-- If `P` and `Q` are r.e., there is a `𝚺ᴬ₁` formula `ξ(x)` such that, whenever `P ξ k` or `Q ξ k`
 holds, `𝗥₀` proves `ξ(k)` and `P ξ k` holds, or `𝗥₀` refutes `ξ(k)` and `Q ξ k` holds. -/
 lemma exists_sigma1_of_rePred {P Q : ArithmeticSemisentence 1 → ℕ → Prop}

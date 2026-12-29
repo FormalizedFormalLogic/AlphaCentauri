@@ -59,20 +59,12 @@ theorem iff_forall_GL_subst_letterless :
 /-- - [VS83] -/
 theorem iff_provable_GL_of_letterless {A : LetterlessFormula} :
     𝐆𝐋.𝟑 ⊢ (A : Formula α) ↔ 𝐆𝐋 ⊢ (A : Formula α) := by
-  constructor
-  swap
-  · exact of_GL
+  apply Iff.intro _ of_GL
   intro h
   apply GL.lift_mem_iff.mpr
-  apply GL.mem_iff_spectrum_eq_univ.mp
-  have hA : ∀ B : LetterlessFormula, (B : Formula α)⟦fun _ ↦ (⊥ : LetterlessFormula)⟧ = B := by
-    intro B
-    induction B with
-    | atom a => exact a.elim
-    | falsum => rfl
-    | imp B C ihB ihC => exact congrArg₂ (· 🡒 ·) ihB ihC
-    | box B ih => exact congrArg (□·) ih
-  exact hA A ▸ GL_subst_letterless h fun _ ↦ ⊥
+  apply Set.eq_univ_of_forall
+  intro n
+  simpa using forces_lift_iff.mp <| sound (finiteLineModel n α) h (Fin.last n)
 
 end Logic.GLPoint3
 

@@ -106,8 +106,8 @@ theorem eq_inter : (𝐃𝐑∨ : Logic α) = 𝐃𝐑 {𝚺} ∩ 𝐃𝐑 {𝚷
   apply subset_antisymm (Set.subset_inter (weakerThan_iff.mp inferInstance)
     (weakerThan_iff.mp inferInstance))
   rintro A ⟨h₁, h₂⟩
-  replace h₁ := of_D (D.of_GL ((DRfn.provability_TFAE.out 1 4).mp h₁))
-  replace h₂ := of_D (D.of_GL ((DRfn.provability_TFAE.out 1 4).mp h₂))
+  replace h₁ := of_D (D.of_GL (DRfn.iff_provable_GL.mp h₁))
+  replace h₂ := of_D (D.of_GL (DRfn.iff_provable_GL.mp h₂))
   have hD {Γ Γ' : Polarity} (h : Γ ≠ Γ') : 𝐃𝐑∨ ⊢ (A.polarizedRfl {Γ} Γ').conj := by
     refine FConj_iff_forall_provable.mpr fun B hB ↦ of_D ?_
     have := DRfn.provable_of_mem_polarizedRfl (P := ∅) (Γ := Γ') (B := B) (A := A) <| by

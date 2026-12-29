@@ -4,6 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Misc
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ArithmetizedCompleteness
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.DefinableAxiomsCompletion
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.InfinitaryProof.Correctness
@@ -143,6 +144,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
+public import AlphaCentauri.FirstOrder.Arithmetic.PA.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Arithmetic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Equivalence
@@ -176,6 +178,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.BoundedAxiomatizability
 public import AlphaCentauri.FirstOrder.Incompleteness.CompleteExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
+public import AlphaCentauri.FirstOrder.Incompleteness.FefermanInterpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall

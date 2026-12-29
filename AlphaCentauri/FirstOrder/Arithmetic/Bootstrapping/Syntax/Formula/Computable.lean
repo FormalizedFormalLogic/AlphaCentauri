@@ -1,0 +1,38 @@
+module
+
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
+public import Foundation.FirstOrder.Arithmetic.R0.Representation
+
+/-!
+# Computability of the substitution of a numeral
+-/
+
+@[expose] public section
+
+open scoped FFL.FirstOrder.Arithmetic
+
+namespace FFL.FirstOrder.Sentence
+
+open Arithmetic Bootstrapping Bootstrapping.Arithmetic
+
+lemma computable₂_subst_numeral_params {k : ℕ} :
+    Computable₂ fun (σ : ArithmeticSemisentence (k + 1)) (x : ℕ) ↦
+      ((Rew.subst (↑x :> fun i ↦ #i)) ▹ σ : ArithmeticSemisentence k) := by
+  apply computable₂_iff_sigma1_simulate (f := substNumeralParams k)
+    ssnumParams.defined.to_definable
+  intro σ x
+  have h : (matrixToVec fun i : Fin k ↦ (qqBvar i : ℕ)) = SemitermVec.val fun i ↦
+      (⌜(Rew.emb (#i : ArithmeticSemiterm Empty k) : ArithmeticSemiterm ℕ k)⌝ :
+        Bootstrapping.Semiterm ℕ ℒₒᵣ k) := by
+    congr
+    funext i
+    simp
+  simp [substNumeralParams, ← Sentence.quote_eq_encode_nat, Sentence.quote_def,
+    Semiformula.quote_def, Rewriting.emb_subst_eq_subst_emb, Matrix.vecHead, h]
+  rfl
+
+lemma computable₂_subst_numeral :
+    Computable₂ fun (σ : ArithmeticSemisentence 1) (x : ℕ) ↦ (σ/[x] : ArithmeticSentence) :=
+  computable₂_subst_numeral_params.of_eq <| by simp [Matrix.empty_eq]
+
+end FFL.FirstOrder.Sentence

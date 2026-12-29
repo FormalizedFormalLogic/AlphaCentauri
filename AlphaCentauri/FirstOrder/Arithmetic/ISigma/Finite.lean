@@ -136,7 +136,40 @@ section models
 
 open Reading
 
-variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* finiteAxiomatization n]
+variable {M : Type*} [ORingStructure M]
+
+private lemma exists_assignment_eval_collFormula [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+    (hM : ∀ σ ∈ tarski, M↓[ℒₒᵣ] ⊧ σ) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2) (f : ℕ → M) :
+    ∃ g : ℕ → M, ∀ x y : M, (collFormula n).Eval ![x, y] g ↔ φ.val.Eval ![x, y] f := by
+  set ψ := φ.rew (φ.val.paramSubst ![#1, #0])
+  obtain ⟨e₀, he₀⟩ := exists_codes hM (fun i : Fin φ.val.fvSup ↦ f i)
+  use ((⌜ψ.matrix.val⌝ : ℕ) : M) :>ₙ fun _ ↦ e₀
+  intro x y
+  have hψ : M ⊧/(y :> x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x, y] f :=
+    (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_two φ.val x y f
+  have H {ev₀ ev : M} (hadj₀ : Adjoin ev₀ x e₀) (hadj : Adjoin ev y ev₀) :=
+    (prenexSatisfied_quote_reading hM (Γ := 𝚺) ψ.matrix.bounded _ ev
+      (codes_cons hM (codes_cons hM he₀ hadj₀) hadj)).trans hψ
+  apply (eval_collFormula x y _).trans
+  constructor
+  · rintro ⟨ev₀, hadj₀, ev, hadj, hsat⟩
+    exact (H hadj₀ hadj).mp hsat
+  · intro h
+    obtain ⟨ev₀, hadj₀⟩ := read_adjoinTotal hM x e₀
+    obtain ⟨ev, hadj⟩ := read_adjoinTotal hM y ev₀
+    exact ⟨ev₀, hadj₀, ev, hadj, (H hadj₀ hadj).mpr h⟩
+
+/-- A model of `𝗣𝗔⁻`, `tarski` and `collSentence n` satisfies collection for `𝚺ᴬ_[n + 1]` prenex
+formulas.
+- [HP98, Theorem I.2.52] -/
+lemma collection_prenex [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hM : ∀ σ ∈ tarski, M↓[ℒₒᵣ] ⊧ σ)
+    (hColl : M↓[ℒₒᵣ] ⊧ collSentence n) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2) (f : ℕ → M) (a : M)
+    (h : ∀ x < a, ∃ y, φ.val.Eval ![x, y] f) : ∃ b, ∀ x < a, ∃ y < b, φ.val.Eval ![x, y] f := by
+  obtain ⟨g, hg⟩ := exists_assignment_eval_collFormula hM φ f
+  simpa only [hg] using (models_collectionAxiom_iff (collFormula n)).mp hColl g a
+    (by simpa only [hg] using h)
+
+variable [M↓[ℒₒᵣ] ⊧* finiteAxiomatization n]
 
 include n in
 lemma models_peanoMinus : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
@@ -168,29 +201,6 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
     obtain ⟨ev, hadj⟩ := read_adjoinTotal hM x e₀;
     exact ⟨ev, hadj, (H hadj).mpr h⟩;
 
-private lemma exists_assignment_eval_collFormula (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2)
-    (f : ℕ → M) :
-    ∃ g : ℕ → M, ∀ x y : M, (collFormula n).Eval ![x, y] g ↔ φ.val.Eval ![x, y] f := by
-  have := models_peanoMinus (n := n) (M := M);
-  have hM := models_tarski (n := n) (M := M);
-  set ψ := φ.rew (φ.val.paramSubst ![#1, #0]);
-  obtain ⟨e₀, he₀⟩ := exists_codes hM (fun i : Fin φ.val.fvSup ↦ f i);
-  use ((⌜ψ.matrix.val⌝ : ℕ) : M) :>ₙ fun _ ↦ e₀;
-  intro x y;
-  have hψ : M ⊧/(y :> x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x, y] f :=
-    (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_two φ.val x y f;
-  have H {ev₀ ev : M} (hadj₀ : Adjoin ev₀ x e₀) (hadj : Adjoin ev y ev₀) :=
-    (prenexSatisfied_quote_reading hM (Γ := 𝚺) ψ.matrix.bounded _ ev
-      (codes_cons hM (codes_cons hM he₀ hadj₀) hadj)).trans hψ;
-  apply (eval_collFormula x y _).trans;
-  constructor;
-  · rintro ⟨ev₀, hadj₀, ev, hadj, hsat⟩;
-    exact (H hadj₀ hadj).mp hsat;
-  · intro h;
-    obtain ⟨ev₀, hadj₀⟩ := read_adjoinTotal hM x e₀;
-    obtain ⟨ev, hadj⟩ := read_adjoinTotal hM y ev₀;
-    exact ⟨ev₀, hadj₀, ev, hadj, (H hadj₀ hadj).mpr h⟩;
-
 /-- A model of the finite theory satisfies induction for `𝚺ᴬ_[n + 1]` prenex formulas.
 - [HP98, Theorem I.2.52] -/
 @[elab_as_elim]
@@ -204,20 +214,6 @@ lemma succ_induction_prenex {motive : M → Prop}
   obtain ⟨g, hg⟩ := exists_assignment_eval_indFormula φ f
   exact (hφ x).mpr <| (hg x).mp <| (models_succInd_iff _).mp hInd g ((hg 0).mpr ((hφ 0).mp zero))
     (fun y hy ↦ (hg (y + 1)).mpr ((hφ (y + 1)).mp (succ y ((hφ y).mpr ((hg y).mp hy))))) x
-
-/-- A model of the finite theory satisfies collection for `𝚺ᴬ_[n + 1]` prenex formulas.
-- [HP98, Theorem I.2.52] -/
-lemma collection_prenex (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2) (f : ℕ → M) (a : M)
-    (h : ∀ x < a, ∃ y, φ.val.Eval ![x, y] f) : ∃ b, ∀ x < a, ∃ y < b, φ.val.Eval ![x, y] f := by
-  have hColl : M↓[ℒₒᵣ] ⊧ collSentence n :=
-    Semantics.ModelsSet.models _ collSentence_mem_finiteAxiomatization;
-  obtain ⟨g, hg⟩ := exists_assignment_eval_collFormula φ f;
-  obtain ⟨b, hb⟩ := (models_collectionAxiom_iff (collFormula n)).mp hColl g a
-    fun x hx ↦ (h x hx).imp fun y hy ↦ (hg x y).mpr hy;
-  use b;
-  intro x hx;
-  obtain ⟨y, hyb, hy⟩ := hb x hx;
-  exact ⟨y, hyb, (hg x y).mp hy⟩;
 
 private lemma models_IBroadSigma_of {s : ℕ}
     (H : ∀ φ : 𝚺ᴬ_[s].Semiformula ℕ 1, ∃ φ' : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1,
@@ -241,16 +237,18 @@ private lemma models_CollectionOnHierarchy_of [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
     (H : ∀ φ : Γᴬ_[s].Semiformula ℕ 2, ∃ φ' : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 2,
       ∀ (e : Fin 2 → M) (f : ℕ → M), φ'.val.Eval e f ↔ φ.val.Eval e f) :
     M↓[ℒₒᵣ] ⊧* 𝗕⁺ Γ s := by
-  apply Semantics.ModelsSet.union_iff.mpr;
-  and_intros;
-  · assumption;
-  · apply Semantics.ModelsSet.setOf_iff.mpr;
-    rintro _ ⟨φ, hφ, rfl⟩;
-    apply (models_collectionAxiom_iff φ).mpr;
-    intro f;
-    obtain ⟨φ', hφ'⟩ := H (.mkPolarity φ Γ hφ);
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · assumption
+  · apply Semantics.ModelsSet.setOf_iff.mpr
+    rintro _ ⟨φ, hφ, rfl⟩
+    apply (models_collectionAxiom_iff φ).mpr
+    intro f
+    obtain ⟨φ', hφ'⟩ := H (.mkPolarity φ Γ hφ)
+    have := models_peanoMinus (n := n) (M := M)
     simpa only [hφ', Bounding.HierarchySymbol.Semiformula.val_mkPolarity] using
-      collection_prenex φ' f;
+      collection_prenex (models_tarski (n := n))
+        (Semantics.ModelsSet.models _ (collSentence_mem_finiteAxiomatization (n := n))) φ' f
 
 omit [M↓[ℒₒᵣ] ⊧* finiteAxiomatization n] in
 private lemma exists_prenex_of_zero {k : ℕ} {Γ : Polarity} (φ : Γᴬ_[0].Semiformula ℕ k) :

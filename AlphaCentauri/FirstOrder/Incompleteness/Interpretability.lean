@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Henkin
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
+public import AlphaCentauri.FirstOrder.Arithmetic.Q.EndExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
 public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
 
@@ -237,6 +238,20 @@ theorem interpretable_tfae :
 /-- The Orey–Hájek characterization of interpretability. -/
 alias orey_hajek := interpretable_tfae
 
+/-- An extension of `𝗣𝗔` proves every `𝚷ᴬ₁` sentence that it interprets together with `𝗤`.
+- [Lin97] -/
+theorem provable_of_interpretable {π : ArithmeticSentence}
+    (hπ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 π) (h : T ⊳ insert π 𝗤) : T ⊢ π := by
+  obtain ⟨τ⟩ := h
+  have hf : (insert π 𝗣𝗔⁻ : ArithmeticTheory).Finite := PeanoMinus.finite.insert π
+  let _ := Theory.Presentation.ofFinite _ hf
+  have : 𝗣𝗔⁻ ⪯ insert π 𝗣𝗔⁻ := WeakerThan.ofSubset (Set.subset_insert _ _)
+  have : 𝗜𝚺₁ ⪯ T := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
+  have h₁ : 𝗜𝚺₁ ⊢ (insert π 𝗣𝗔⁻ : ArithmeticTheory).consistent.val 🡒 π :=
+    provable_consistent_imp_of_provable hπ.hierarchy <| by_axm <| Set.mem_insert _ _
+  exact WeakerThan.pbl h₁ ⨀ provable_consistent_of_interpretable hf
+    ⟨(PeanoMinus.interpretationInQOfPi1 hπ.hierarchy).comp τ⟩
+
 /-- An extension `B` of `𝗣𝗔` interprets an r.e. extension `A` of `𝗣𝗔` if and only if every `𝚷ᴬ₁`
 sentence provable in `A` is provable in `B`.
 - [Lin97]
@@ -245,17 +260,12 @@ theorem interpretable_iff_conservative_pi1 {A B : ArithmeticTheory} [A.Presentat
     [𝗣𝗔 ⪯ A] [𝗣𝗔 ⪯ B] : B ⊳ A ↔ A ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] B := by
   constructor
   · rintro ⟨τ⟩ π hπ h
-    have hf : (insert π 𝗣𝗔⁻ : ArithmeticTheory).Finite := PeanoMinus.finite.insert π
-    let _ := Theory.Presentation.ofFinite _ hf
-    have : insert π 𝗣𝗔⁻ ⪯ A := WeakerThan.ofAxm! <| by
+    have : 𝗤 ⪯ 𝗣𝗔 := (inferInstance : 𝗤 ⪯ 𝗣𝗔⁻).trans inferInstance
+    have : insert π 𝗤 ⪯ A := WeakerThan.ofAxm! <| by
       rintro σ (rfl | hσ)
       · exact h
-      · exact ((inferInstance : 𝗣𝗔⁻ ⪯ 𝗣𝗔).trans inferInstance : 𝗣𝗔⁻ ⪯ A).pbl (by_axm hσ)
-    have : 𝗣𝗔⁻ ⪯ insert π 𝗣𝗔⁻ := WeakerThan.ofSubset (Set.subset_insert _ _)
-    have : 𝗜𝚺₁ ⪯ B := (inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans inferInstance
-    have h₁ : 𝗜𝚺₁ ⊢ (insert π 𝗣𝗔⁻ : ArithmeticTheory).consistent.val 🡒 π :=
-      provable_consistent_imp_of_provable hπ.hierarchy <| by_axm <| Set.mem_insert _ _
-    exact WeakerThan.pbl h₁ ⨀ provable_consistent_of_interpretable hf ⟨τ.ofWeakerThanRight⟩
+      · exact (this.trans ‹𝗣𝗔 ⪯ A›).pbl (by_axm hσ)
+    exact provable_of_interpretable hπ ⟨τ.ofWeakerThanRight⟩
   · intro h
     apply interpretable_of_forall_provable_consistent
     intro W hW hf _

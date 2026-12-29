@@ -436,7 +436,8 @@ theorem exists_initialSegmentEmbedding_iff (n : ℕ) :
   · rintro ⟨ι, hι, hel⟩
     use standardSystem_eq_of_initialSegmentEmbedding hι
     intro σ hσ
-    simpa [models_iff, Matrix.empty_eq] using hel.models_of_sigma_succ σ (models_iff.mp hσ)
+    simpa [models_iff, Matrix.empty_eq] using
+      IsElementary.models_of_sigma_succ hel.prenexHierarchyLE σ (models_iff.mp hσ)
   · rintro ⟨hSSy, h⟩
     obtain ⟨ι, hι, -, hel, -⟩ := exists_properInitialSegmentEmbedding n (0 : N) (0 : M) hSSy <| by
       intro θ hθ
@@ -463,7 +464,8 @@ theorem forall_exists_initialSegmentEmbedding_iff (n : ℕ) :
     intro a
     obtain ⟨ι, -, hel, c, rfl⟩ := h a
     simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
-      hel.models_of_sigma_succ (.mkSigma ψ.piInv.val ψ.piInv.val_hierarchy) (hσ c)
+      IsElementary.models_of_sigma_succ hel.prenexHierarchyLE
+        (.mkSigma ψ.piInv.val ψ.piInv.val_hierarchy) (hσ c)
   · rintro ⟨hSSy, h⟩ a
     obtain ⟨c, hc⟩ : ∃ c : M, ∀ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 1) Empty 1,
         N ⊧/![a] φ.val → M ⊧/![c] φ.val := by

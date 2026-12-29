@@ -702,17 +702,23 @@ lemma _root_.FFL.FirstOrder.IsElementary.models_iff_of_hierarchy {ι : S ↪ₛ[
   have := hι ⟨s, le_rfl, Γ, (φ'.rew Rew.emb).val_prenexHierarchy⟩ v (fun _ ↦ 0)
   rwa [Bounding.Prenex.val_rew, eval_emb, eval_emb] at this
 
+lemma _root_.FFL.FirstOrder.IsElementary.prenexHierarchyLE {ι : S ↪ₛ[ℒₒᵣ] M} {s : ℕ}
+    (hι : IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 s) ι) :
+    IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE s) ι := by
+  rintro n _ ⟨m, hm, _ | _, φ, rfl⟩ e f
+  · exact hι (φ.val_hierarchy.mono hm) e f
+  · simpa using (hι (φ.val_hierarchy.neg.mono hm) e f).not
+
 lemma _root_.FFL.FirstOrder.IsElementary.models_of_sigma_succ {ι : S ↪ₛ[ℒₒᵣ] M} {s : ℕ}
-    (hι : IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 s) ι)
+    (hι : IsElementary (ℬ[<, ℒₒᵣ].PrenexHierarchyLE s) ι)
     [S↓[ℒₒᵣ] ⊧* 𝗕𝚺(s + 1)] [M↓[ℒₒᵣ] ⊧* 𝗕𝚺(s + 1)] {n : ℕ} (φ : 𝚺ᴬ_[s + 1].Semisentence n)
     {v : Fin n → S} (h : S ⊧/v φ.val) : M ⊧/(ι ∘ v) φ.val := by
   obtain ⟨φ', hφ'⟩ := exists_prenex_of_hierarchy 𝗕𝚺(s + 1) φ.sigma_prop
   rw [models_iff_of_provable_allClosure hφ', φ'.models_sigmaInv] at h ⊢
   obtain ⟨x, hx⟩ := h
   use ι x
-  have h₁ := hι (φ := Rewriting.emb (∼φ'.sigmaInv.val))
-    (φ'.sigmaInv.val_hierarchy.neg.rew Rew.emb) (x :> v) (fun _ ↦ x)
-  simpa [Matrix.comp_vecCons''] using h₁.not.mpr (by simpa using hx)
+  have h₁ := hι ⟨s, le_rfl, 𝚷, (φ'.sigmaInv.rew Rew.emb).val_prenexHierarchy⟩ (x :> v) (fun _ ↦ x)
+  simpa [Matrix.comp_vecCons'', eval_emb, hx] using h₁
 
 /-- A `𝚫ᴬ₀`-elementary embedding between models of `𝗜𝚺₀` preserves and reflects
 `Exponential`. -/

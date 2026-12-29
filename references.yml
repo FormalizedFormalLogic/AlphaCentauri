@@ -38,6 +38,22 @@ Ada87:
     title: Journal of Symbolic Logic
     volume: 52
 
+AM15:
+  type: Article
+  title: Reduction of provability logics to Σ₁-provability logics
+  author:
+  - Ardeshir, Mohammad
+  - Mojtahedi, S. Mojtaba
+  page-range: 842-847
+  date: 2015
+  serial-number:
+    doi: "10.1093/jigpal/jzv031"
+  parent:
+    type: Periodical
+    title: Logic Journal of the IGPL
+    volume: 23
+    issue: 5
+
 BCR98:
   type: Book
   title: Real Algebraic Geometry

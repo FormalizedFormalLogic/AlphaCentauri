@@ -292,12 +292,14 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Sigma
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Trace
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.General
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Reduction
+public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Trace
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
 public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Order

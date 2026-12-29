@@ -172,6 +172,15 @@ private lemma consistent_union (hC : Consistent (T ∪ 𝗥𝗳𝗻 T)) (hR : R 
     Consistent (T ∪ R) :=
   hC.of_le <| WeakerThan.ofSubset <| Set.union_subset_union_right T hR
 
+omit [𝗜𝚺₁ ⪯ T] [𝗕𝚺(n + 2) ⪯ T] in
+lemma consistent_turingOmega (hC : Consistent (T ∪ 𝗥𝗳𝗻 T)) : Consistent (T ∪ T.Conω) := by
+  apply hC.of_le
+  apply WeakerThan.ofAxm!
+  rintro σ (hσ | ⟨n, rfl⟩)
+  · exact by_axm (Set.mem_union_left _ hσ)
+  · exact provable_neg_iterate_standardProvability_bot (fun hσ ↦ by_axm <| Set.mem_union_right _ <|
+      T.standardProvability.localReflectionOn_mono (fun _ _ ↦ trivial) hσ) n
+
 /-- The provability logics of trace `ω` for realizations by `𝚺ᴬ_[n]` sentences, when `2 ≤ n`, of `T`
 relative to its consistent extensions are exactly seven. -/
 theorem exists_provabilityLogicRelativeToOn_Sigma_eq_iff [Nonempty α]
@@ -200,13 +209,7 @@ theorem exists_provabilityLogicRelativeToOn_Sigma_eq_iff [Nonempty α]
     have hR (Γ) := consistent_union hC (hsub (ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 2)))
     have hle {R : ArithmeticTheory} : T ⪯ T ∪ R := WeakerThan.ofSubset Set.subset_union_left
     rcases hL with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · have h : Consistent (T ∪ T.Conω) := by
-        apply hC.of_le
-        apply WeakerThan.ofAxm!
-        rintro σ (hσ | ⟨n, rfl⟩)
-        · exact by_axm (Set.mem_union_left _ hσ)
-        · exact provable_neg_iterate_standardProvability_bot
-            (fun hσ ↦ by_axm <| Set.mem_union_right _ <| hsub _ hσ) n
+    · have h := consistent_turingOmega hC
       exact ⟨_, hle, h, hT, provabilityLogicRelativeToOn_turingOmega_eq_A h⟩
     · have : 𝗕𝚺(n + 1) ⪯ T :=
         (CollectionOnPrenexHierarchy_weakerThan_of_le (Nat.le_succ _)).trans ‹𝗕𝚺(n + 2) ⪯ T›

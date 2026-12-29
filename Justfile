@@ -2,7 +2,7 @@ default:
     @just --list
 
 cache:
-    lake exe cache get --lake-cache
+    lake exe cache get --lake-cache || lake exe cache get --lake-cache=false
     LAKE_CONFIG=lake-cache.toml lake cache get --service ffl --max-revs=100 \
       --repo FormalizedFormalLogic/Foundation --package Foundation \
       || echo "cache miss: Foundation"

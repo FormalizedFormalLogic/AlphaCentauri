@@ -14,9 +14,10 @@ open Encodable Nat.Partrec
 
 variable {α : Type*} [Primcodable α]
 
-lemma Computable.rePred_range {f : ℕ → α} (hf : Computable f) : REPred (· ∈ Set.range f) := by
+lemma Computable.rePred_range {β : Type*} [Primcodable β] {f : β → α} (hf : Computable f) :
+    REPred (· ∈ Set.range f) := by
   classical
-  exact ComputablePred.rePred_exists (p := fun a n ↦ f n = a) <| Computable.computablePred <|
+  exact ComputablePred.rePred_exists (p := fun a b ↦ f b = a) <| Computable.computablePred <|
     Primrec.eq.decide.to_comp.comp (hf.comp .snd) .fst
 
 lemma REPred.exists_primrec_range {A : Set α} (hA : REPred (· ∈ A)) (hA' : A.Nonempty) :

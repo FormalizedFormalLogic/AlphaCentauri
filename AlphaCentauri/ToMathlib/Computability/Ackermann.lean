@@ -66,13 +66,13 @@ lemma ack_add_two_le_fastGrowing_ofNat (m n : ℕ) :
     apply (h n).trans
     change _ ≤ (fastGrowing (ofNat m))^[n + 1] (fastGrowing (ofNat m) (n + 2))
     apply (fastGrowing_monotone _).iterate
-    exact le_trans (by have := lt_ack_right m n; omega) (ih n)
+    exact le_trans (Nat.add_le_add_right (ack_pos m n) 2) (ih n)
 
 /-- `ack` is bounded by the level `ω` of the fast-growing hierarchy. -/
 lemma ack_lt_fastGrowing_omega (m n : ℕ) : ack m n < fastGrowing omega (m + n + 2) := by
   have h : fastGrowing (ofNat m) (m + n + 2) ≤ fastGrowing omega (m + n + 2) := by
     apply fastGrowing_le_of_le (nf_ofNat m) (by decide) _ (by omega)
-    · cases m <;> simp [ofNat]; omega
+    · cases m <;> simp [ofNat, add_assoc]
     · rw [le_def, repr_ofNat]
       simpa [omega] using (Ordinal.natCast_lt_omega0 m).le
   have h₁ := ack_add_two_le_fastGrowing_ofNat m n

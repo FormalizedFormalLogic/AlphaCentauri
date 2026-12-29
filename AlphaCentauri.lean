@@ -114,6 +114,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Embedding
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Positions
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Sizes
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.ChineseRemainder
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.DirectSummand
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.EuclideanDivision
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.GreatestCommonDivisor

@@ -29,12 +29,12 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 abbrev sigmaDefinableElements (k : ℕ) (M : Type*) [ORingStructure M] : Set M :=
   definableElementsOver (∅ : Set M) (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
 
-variable {j : ℕ} {M : Type} [ORingStructure M]
+variable {j : ℕ} {M : Type*} [ORingStructure M]
 
 lemma mem_sigmaDefinableElements_iff {k : ℕ} {a : M} : a ∈ sigmaDefinableElements k M ↔
     ∃ φ : 𝚺ᴬ_[k].Semisentence 1, ∀ x, M ⊧/![x] φ.val ↔ x = a :=
-  (mem_definableElementsOver_empty_iff (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
-    fun _ _ h ↦ h.rew _).trans
+  (mem_definableElementsOver_empty_iff (D := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 k)
+    (fun _ _ h ↦ h.rew _) fun _ _ h ↦ h.rew _).trans
     ⟨fun ⟨φ, hφ, h⟩ ↦ ⟨.mkSigma φ hφ, h⟩, fun ⟨φ, h⟩ ↦ ⟨φ.val, φ.sigma_prop, h⟩⟩
 
 /-- An element defined uniquely from definable elements by a `𝚺ᴬ_[k]` formula is definable. -/
@@ -245,7 +245,7 @@ section code
 
 open Bootstrapping
 
-variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `x` is the element defined by the code `c`: `c` codes the matrix of a prenex `𝚷ᴬ_[j]` formula
 in one variable, and `x` is the first component of the least element satisfying it. -/
@@ -290,11 +290,11 @@ lemma exists_definesElement [V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1)] {x : V}
   obtain ⟨φ, hφx⟩ := mem_sigmaDefinableElements_iff.mp hx
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (j + 1) := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1))
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 j := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗜𝚺(j + 1))
-  obtain ⟨φ', hφ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) φ.sigma_prop
+  obtain ⟨φ', hφ'⟩ := Bounding.Prenex.models_exists_prenex (Γ' := 𝚺) φ.sigma_prop
   let χ := φ'.sigmaInv
   let θ : ArithmeticSemisentence 1 := “p. ∃ y <⁺ p, ∃ w <⁺ p, !pairDef p y w ∧ !χ.val w y”
   have hθ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 j θ := by simp [θ]
-  obtain ⟨χ', hχ'⟩ := Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) hθ
+  obtain ⟨χ', hχ'⟩ := Bounding.Prenex.models_exists_prenex (Γ' := 𝚺) hθ
   have hS (p : V) : PrenexSatisfied 𝚷 j (p ∷ 0) ((⌜χ'.matrix.val⌝ : ℕ) : V) ↔ V ⊧/![p] χ'.val := by
     rw [Sentence.coe_quote_eq_quote, show p ∷ 0 = matrixToVec ![p] by simp,
       prenexSatisfied_quote_iff]
@@ -468,7 +468,7 @@ lemma exists_mem_of_exists [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] {n : ℕ} (φ : Arith
     (hf : ∀ i, f i ∈ definableClosure ℒₒᵣ A) (h : ∃ x, φ.Eval (x :> e) f) :
     ∃ x ∈ definableClosure ℒₒᵣ A, φ.Eval (x :> e) f := by
   obtain ⟨x₀, hx₀⟩ := h
-  obtain ⟨s, hs⟩ := Bounding.exists_prenexHierarchy_eval_iff.{0} (ℬ := ℬ[<, ℒₒᵣ]) φ
+  obtain ⟨s, hs⟩ := Bounding.exists_prenexHierarchy_eval_iff (ℬ := ℬ[<, ℒₒᵣ]) φ
   obtain ⟨ψ, hφψ⟩ := hs 𝚺 s le_rfl
   obtain ⟨x, hx, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 s
     (P := fun x ↦ φ.Eval (x :> e) f)
@@ -524,7 +524,7 @@ section
 
 open Tarski.Structure
 
-variable {N : Type} [ORingStructure N] [M ≡ₑ[ℒₒᵣ] N]
+variable {N : Type*} [ORingStructure N] [M ≡ₑ[ℒₒᵣ] N]
 
 namespace definableElements
 

@@ -408,56 +408,6 @@ lemma restrict_quote_sentence (σ : Semisentence L n) :
 
 end quote
 
-section table
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {L₁ L₂ : Language} [L₁.Encodable]
-  [L₁.LORDefinable] [L₁.Eq] [L₂.Encodable] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
-  {F R : Finset (ℕ × ℕ)}
-
-/-- The translations of the finite part of a language have tables. -/
-lemma exists_isTableOf (π : DirectTranslation T (L₂.finitePart F R)) :
-    ∃ tbl : V, IsTableOf π tbl := by
-  let R' := insert (2, Encodable.encode (Language.Eq.eq : L₂.Rel 2)) R
-  let F' := insert (0, 0) F
-  let N := (F' ∪ R').sup (fun p ↦ Nat.pair p.1 p.2) + 1
-  have hN {p : ℕ × ℕ} (hp : p ∈ F' ∪ R') : Nat.pair p.1 p.2 < N :=
-    Nat.lt_succ_of_le <| Finset.le_sup (f := fun p : ℕ × ℕ ↦ Nat.pair p.1 p.2) hp
-  let r (i : Fin N) : V := if h : ((i : ℕ).unpair.1, (i : ℕ).unpair.2) ∈ R' then
-    ⌜(π.rel (Language.finitePart.rel h)).sentence⌝ else 0
-  let f (i : Fin N) : V := if h : ((i : ℕ).unpair.1, (i : ℕ).unpair.2) ∈ F' then
-    ⌜(π.func (Language.finitePart.func h)).sentence⌝ else 0
-  have hr : (?[⌜π.domain.sentence⌝, matrixToVec r, matrixToVec f] : V).[1] = matrixToVec r := by
-    simp
-  have hf : (?[⌜π.domain.sentence⌝, matrixToVec r, matrixToVec f] : V).[2] = matrixToVec f := by
-    simp [← one_add_one_eq_two]
-  use ?[⌜π.domain.sentence⌝, matrixToVec r, matrixToVec f]
-  constructor
-  · simp [tableDomain]
-  · rintro k ⟨n, h⟩
-    have h₁ := matrixToVec_nth r ⟨Nat.pair k n, hN (Finset.mem_union_right _ h)⟩
-    have h₂ : ∀ p : ℕ × ℕ, p = (k, n) →
-        (if h : (p.1, p.2) ∈ R' then ⌜(π.rel (Language.finitePart.rel h)).sentence⌝ else 0 : V) =
-          ⌜(π.rel ⟨n, h⟩).sentence⌝ := by
-      rintro _ rfl
-      exact dite_eq_left h
-    rw [tableRel, hr]
-    change _.[⟪(k : V), (n : V)⟫] = _
-    rw [← coe_pair_eq_pair_coe]
-    exact h₁.trans <| h₂ _ <| Nat.unpair_pair k n
-  · rintro k ⟨n, h⟩
-    have h₁ := matrixToVec_nth f ⟨Nat.pair k n, hN (Finset.mem_union_left _ h)⟩
-    have h₂ : ∀ p : ℕ × ℕ, p = (k, n) →
-        (if h : (p.1, p.2) ∈ F' then ⌜(π.func (Language.finitePart.func h)).sentence⌝ else 0 : V) =
-          ⌜(π.func ⟨n, h⟩).sentence⌝ := by
-      rintro _ rfl
-      exact dite_eq_left h
-    rw [tableFunc, hf]
-    change _.[⟪(k : V), (n : V)⟫] = _
-    rw [← coe_pair_eq_pair_coe]
-    exact h₁.trans <| h₂ _ <| Nat.unpair_pair k n
-
-end table
-
 section consistency
 
 variable {L : Language} [L.Encodable] [L.Eq] {T : ArithmeticTheory} [𝗣𝗔 ⪯ T]

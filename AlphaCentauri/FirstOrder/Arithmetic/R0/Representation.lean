@@ -34,7 +34,7 @@ private lemma exists_sigma1_separation {F : ℕ → ℕ →. Bool} (hF : Partrec
   have hf : Partrec f :=
     (hF.comp (Primrec.to_comp (by primrec)) (Primrec.to_comp (by primrec))).map
       (Computable.encode.comp .snd).to₂
-  have h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (codeOfPartrec' f) := by simp [codeOfPartrec']
+  have h := codeOfPartrec'_sigma1 f
   let θ := h.prenex.sigmaInv.val
   have hθ (e x : ℕ) (b : Bool) : b ∈ F e x ↔ ∃ w, ℕ ⊧/![w, encode b, e, x] θ := by
     have h₁ := codeOfPartrec'_spec (Nat.Partrec'.of_part hf) (y := encode b) (v := ![e, x])

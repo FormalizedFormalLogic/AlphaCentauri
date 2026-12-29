@@ -47,6 +47,21 @@ theorem exists_true_Pi1_of_provable_union_localReflection {φ : ArithmeticSenten
       have h₂ : insert (∼D) T ⊢ ∼D := Axiomatized.adjoin _ _
       cl_prover [h₁, h₂]
 
+/-- If `T` together with `π` extends `𝗜𝚺₁` and proves the reflection of `T` for `∼π`, then it is
+inconsistent. -/
+lemma inconsistent_insert_of_provable_refl_neg {π : ArithmeticSentence} [𝗜𝚺₁ ⪯ insert π T]
+    (h : insert π T ⊢ T.standardProvability.refl (∼π)) : Inconsistent (insert π T) := by
+  have : 𝗜𝚺₁ ⪯ T ∪ {π} := by simpa using ‹𝗜𝚺₁ ⪯ insert π T›
+  have : 𝗣𝗔⁻ ⪯ T ∪ {π} := (inferInstance : 𝗣𝗔⁻ ⪯ 𝗜𝚺₁).trans inferInstance
+  rw [← Set.union_singleton] at h ⊢
+  have h₁ : 𝗜𝚺₁ ⊢ (T ∪ {π}).standardProvability ⊥ 🡒 T.standardProvability (∼π) :=
+    C_trans (K_left (provable_standardProvability_union_singleton_iff π ⊥)) <|
+      T.standardProvability.mono (by cl_prover)
+  have h₂ : T ∪ {π} ⊢ π := by_axm (by simp)
+  apply inconsistent_iff_provable_bot.mpr
+  apply ProvabilityAbstraction.löb_theorem (𝔅 := (T ∪ {π}).standardProvability)
+  exact C_trans (WeakerThan.pbl h₁) (by cl_prover [h, h₂])
+
 variable [𝗜𝚺₁ ⪯ T] {Γ : Polarity} {s s' : ℕ}
 
 theorem union_localReflectionOn_weakerThan_of_le (h : s ≤ s') :

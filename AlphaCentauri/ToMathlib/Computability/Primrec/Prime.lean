@@ -1,7 +1,8 @@
 module
 
-public import AlphaCentauri.ToMathlib.Computability.Halting
+public import Mathlib.Computability.Primrec.List
 public import Mathlib.Data.Nat.Nth
+public import Mathlib.Data.Nat.Prime.Basic
 
 /-!
 # Primitive recursiveness of the `n`-th prime
@@ -12,6 +13,14 @@ public import Mathlib.Data.Nat.Nth
 @[expose] public section
 
 namespace Primrec
+
+lemma nat_prime : PrimrecPred Nat.Prime := by
+  have h : PrimrecRel fun m p : ℕ ↦ p % m ≠ 0 ∨ m = 1 :=
+    (Primrec.eq.comp (nat_mod.comp .snd .fst) (.const 0)).not.or
+      (Primrec.eq.comp .fst (.const 1))
+  apply ((nat_le.comp (.const 2) .id).and (h.forall_lt.comp .id .id)).of_eq
+  intro p
+  simp [Nat.prime_def_lt, Nat.dvd_iff_mod_eq_zero, imp_iff_not_or]
 
 theorem nat_factorial : Primrec Nat.factorial := by
   apply (nat_rec₁ 1 (nat_mul.comp (succ.comp .fst) .snd).to₂).of_eq

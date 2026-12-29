@@ -3,224 +3,195 @@ module
 public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
 
 /-!
-# The order of the logics between `𝐃` and `𝐒`
+# The order of the logics between `𝐃` and `𝐒` with reflection for polarized formulas
 
-The logics `𝐃𝐑 P` and `𝐃𝐑∨` are pairwise different, and `𝐒` is axiomatized over `𝐃` by reflection
-for disjunctions of polarized formulas.
+If there is an atom, then `𝐃𝐑∨ ⪱ 𝐃𝐑 Γ ⪱ 𝐃𝐑𝚫`, where `𝐃𝐑𝚺` and `𝐃𝐑𝚷` are incomparable. If there are
+at least two atoms, then `𝐃 ⪱ 𝐃𝐑∨` and `𝐃𝐑𝚫 ⪱ 𝐒`, and otherwise `𝐃𝐑∨` is `𝐃` and `𝐃𝐑𝚫` is `𝐒`.
 -/
 
 @[expose] public section
 
-namespace FFL.ProvabilityLogic
+namespace FFL.ProvabilityLogic.Logic
 
-open Entailment Filter Formula Kripke Kripke.Model Kripke.Model.World
+open Entailment Formula Kripke Kripke.Model Kripke.Model.World Kripke.RootedModel
 
-universe u
+variable {α : Type*} {A : Formula α} {Γ : Polarity}
 
-variable {α : Type u} {A : Formula α} {Γ : Polarity} {P P' : Set Polarity}
+/-! ### Inclusions -/
 
-/-! ### Different polarities -/
+namespace DRfnOr
 
-namespace Logic.DRfn
+theorem eq_inter : (𝐃𝐑∨ : Logic α) = 𝐃𝐑𝚺 ∩ 𝐃𝐑𝚷 := by
+  rw [DRfn, DRfn, sumMdp.inter_eq, DRfnOr]
+  congr
+  grind
 
-lemma weakerThan_iff_subset [Nonempty α] : (𝐃𝐑 P : Logic α) ⪯ 𝐃𝐑 P' ↔ P ⊆ P' := by
-  refine ⟨fun h Γ hΓ ↦ ?_, weakerThan_of_subset⟩
-  let a : α := Classical.arbitrary α
-  by_contra hΓ'
-  rcases Γ with _ | _
-  · have h₁ := sound_freeTail (h.pbl (axiomT (A := #a) hΓ rfl)) (pointModel fun _ ↦ True)
-      (V := fun i _ ↦ i ≠ ⊤) <| by
-        rintro (_ | _) h
-        exacts [(hΓ' h).elim, .of_forall fun n b h ↦ by simp]
-    refine h₁ ?_ rfl
-    rintro (x | i) R
-    exacts [trivial, ne_top_of_lt R]
-  · have h₁ := sound_freeTail (h.pbl (axiomT (A := ∼#a) hΓ (by simp))) (pointModel fun _ ↦ False)
-      (V := fun i _ ↦ i = ⊤) <| by
-        rintro (_ | _) h
-        exacts [.of_forall fun n b h ↦ by simp at h, (hΓ' h).elim]
-    refine h₁ ?_ rfl
-    rintro (x | i) R
-    exacts [id, ne_top_of_lt R]
+lemma provable_iff : 𝐃𝐑∨ ⊢ A ↔ ∀ Γ, 𝐃𝐑 Γ ⊢ A := by
+  rw [eq_inter]
+  exact ⟨fun h ↦ (Polarity.rec h.1 h.2 ·), fun h ↦ ⟨h 𝚺, h 𝚷⟩⟩
 
-lemma strictlyWeakerThan_iff_ssubset [Nonempty α] : (𝐃𝐑 P : Logic α) ⪱ 𝐃𝐑 P' ↔ P ⊂ P' := by
-  rw [Logic.strictlyWeakerThan_iff, ssubset_iff_subset_not_subset, ssubset_iff_subset_not_subset,
-    ← Logic.weakerThan_iff, ← Logic.weakerThan_iff, weakerThan_iff_subset, weakerThan_iff_subset]
+instance : (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑 Γ := ⟨fun _ h ↦ provable_iff.mp h Γ⟩
 
-/-- The logics `𝐃𝐑 P` for the four sets `P` of polarities are different. -/
-theorem injective [Nonempty α] : Function.Injective (Logic.DRfn (α := α)) := fun P P' h ↦
-  subset_antisymm (weakerThan_iff_subset.mp (h ▸ inferInstance : (𝐃𝐑 P : Logic α) ⪯ 𝐃𝐑 P'))
-    (weakerThan_iff_subset.mp (h ▸ inferInstance : (𝐃𝐑 P' : Logic α) ⪯ 𝐃𝐑 P))
+end DRfnOr
 
-theorem univ_strictlyWeakerThan_S [Nontrivial α] : (𝐃𝐑 .univ : Logic α) ⪱ 𝐒 := by
-  obtain ⟨a, b, hab⟩ := exists_pair_ne α
-  refine .of_unprovable_provable (φ := □(#a ⋎ ∼#b) 🡒 #a ⋎ ∼#b) (fun h ↦ ?_) S.axiomT
-  have h₁ := sound_freeTail h (pointModel fun _ ↦ True)
-    (V := fun i c ↦ (i = ⊤ ∧ c ≠ a) ∨ (i ≠ ⊤ ∧ Odd i.toNat)) <| by
-      rintro (_ | _) -
-      · exact Nat.frequently_even.mono fun n hn c h ↦ by
-          simp [Nat.not_odd_iff_even.mpr hn] at h
-      · exact Nat.frequently_odd.mono fun n hn c h ↦ by simp [hn]
-  refine (forces_or.mp (h₁ ?_)).elim (fun h ↦ ?_) (fun h ↦ h ?_)
-  · rintro (x | i) R
-    · exact forces_or.mpr (.inl trivial)
-    · by_cases hi : Odd i.toNat
-      · exact forces_or.mpr (.inl (.inr ⟨ne_top_of_lt R, hi⟩))
-      · refine forces_or.mpr (.inr ?_)
-        rintro (h | h)
-        exacts [ne_top_of_lt R h.1, hi h.2]
-  · rcases h with h | h
-    exacts [h.2 rfl, h.1 rfl]
-  · exact .inl ⟨rfl, hab.symm⟩
+namespace DRfnDelta
 
-end Logic.DRfn
+instance : (𝐃𝐑𝚫 : Logic α) ⪯ 𝐒 := weakerThan_iff.mpr fun _ ↦
+  DRfn.weakerThan_iff.mpr ⟨inferInstance, fun _ _ ↦ S.axiomT⟩
 
-/-! ### Reflection for one of the polarities -/
+theorem eq_sumMdp : (𝐃𝐑𝚫 : Logic α) = 𝐃𝐑𝚺.sumMdp 𝐃𝐑𝚷 := by
+  apply weakerThan_antisymm
+  · apply weakerThan_iff.mpr
+    rintro (_ | _)
+    exacts [⟨fun _ ↦ sumMdp.mem₁⟩, ⟨fun _ ↦ sumMdp.mem₂⟩]
+  · exact sumMdp.weakerThan_iff.mpr ⟨inferInstance, fun _ hA ↦ WeakerThan.pbl (𝓢 := 𝐃𝐑𝚷) hA⟩
 
-namespace Logic.DRfnOr
+end DRfnDelta
 
-lemma of_D (h : 𝐃 ⊢ A) : 𝐃𝐑∨ ⊢ A := sumMdp.mem₁ h
+/-! ### Strictness -/
 
-lemma axiomT {B : Formula α} (hA : A.Polarized 𝚺) (hB : B.Polarized 𝚷) :
-    𝐃𝐑∨ ⊢ (□A 🡒 A) ⋎ (□B 🡒 B) := sumMdp.mem₂ ⟨A, B, hA, hB, rfl⟩
+namespace DRfn
 
-instance : Entailment.Cl (𝐃𝐑∨ : Logic α) := inferInstanceAs (Entailment.Cl (Logic.sumMdp _ _))
-
-instance : (𝐃 : Logic α) ⪯ 𝐃𝐑∨ := ⟨fun _ ↦ of_D⟩
-
-/-- A logic closed under modus ponens contains `𝐃𝐑∨` if it contains the axioms. -/
-lemma weakerThan_of {L : Logic α} [ModusPonens L] (hD : 𝐃 ⪯ L)
-    (h : ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ (□A 🡒 A) ⋎ (□B 🡒 B)) :
-    𝐃𝐑∨ ⪯ L := by
-  refine ⟨fun A hA ↦ ?_⟩
-  induction (hA : SumMdp _ _ A) with
-  | mem₁ hA => exact hD.pbl hA
-  | mem₂ hA =>
-    obtain ⟨A, B, hA, hB, rfl⟩ := hA
-    exact h A B hA hB
-  | mdp _ _ ih₁ ih₂ => exact (show L ⊢ _ 🡒 _ from ih₁) ⨀ (show L ⊢ _ from ih₂)
-
-instance : (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑 {Γ} := weakerThan_of inferInstance fun A B hA hB ↦ by
-  rcases Γ with _ | _
-  · exact or₁ ⨀ DRfn.axiomT rfl hA
-  · exact or₂ ⨀ DRfn.axiomT rfl hB
-
-theorem eq_inter : (𝐃𝐑∨ : Logic α) = 𝐃𝐑 {𝚺} ∩ 𝐃𝐑 {𝚷} := by
+lemma unprovable_axiomT_atom {a : α} : 𝐃𝐑𝚷 ⊬ □#a 🡒 #a := by
   classical
-  apply subset_antisymm (Set.subset_inter (weakerThan_iff.mp inferInstance)
-    (weakerThan_iff.mp inferInstance))
-  rintro A ⟨h₁, h₂⟩
-  replace h₁ := of_D (D.of_GL ((DRfn.provability_TFAE.out 1 4).mp h₁))
-  replace h₂ := of_D (D.of_GL ((DRfn.provability_TFAE.out 1 4).mp h₂))
-  have hD {Γ Γ' : Polarity} (h : Γ ≠ Γ') : 𝐃𝐑∨ ⊢ (A.polarizedRfl {Γ} Γ').conj := by
-    refine FConj_iff_forall_provable.mpr fun B hB ↦ of_D ?_
-    have := DRfn.provable_of_mem_polarizedRfl (P := ∅) (Γ := Γ') (B := B) (A := A) <| by
-      simpa [polarizedRfl, h.symm] using hB
-    simpa using this
-  have h₃ : 𝐃𝐑∨ ⊢ ∼(A.polarizedRfl {𝚺} 𝚺).conj 🡒 (A.polarizedRfl {𝚷} 𝚷).conj := by
-    refine right_Fconj_intro _ _ fun C hC ↦ ?_
-    suffices 𝐃𝐑∨ ⊢ ∼C 🡒 (A.polarizedRfl {𝚺} 𝚺).conj by cl_prover [this]
-    refine right_Fconj_intro _ _ fun B hB ↦ ?_
-    obtain ⟨Δ, hΔ, rfl⟩ := Finset.mem_image.mp hB
-    obtain ⟨Δ', hΔ', rfl⟩ := Finset.mem_image.mp hC
-    have h {Γ : Polarity} {Δ : FormulaFinset α}
-        (hΔ : Δ ∈ (A.subfmls.prebox.box ∪ if Γ ∈ ({Γ} : Set Polarity) then A.polarizedAtoms Γ
-          else ∅).powerset) : Δ.disj.Polarized Γ := Polarized.disj fun B hB ↦ by
-      rcases Finset.mem_union.mp (Finset.mem_powerset.mp hΔ hB) with hB | hB
-      · obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hB
-        simp
-      · exact polarized_of_mem_polarizedAtoms (by simpa using hB)
-    have := axiomT (h hΔ) (h hΔ')
-    cl_prover [this]
-  have h₄ := hD (Γ := 𝚺) (Γ' := 𝚷) (by rintro ⟨⟩)
-  have h₅ := hD (Γ := 𝚷) (Γ' := 𝚺) (by rintro ⟨⟩)
-  have : 𝐃𝐑∨ ⊢ A := by cl_prover [h₁, h₂, h₃, h₄, h₅]
-  exact this
+  intro h
+  exact forces_root h (.point fun _ ↦ False) (v := fun _ ↦ True) (fun _ ↦ nofun)
+    (isReflexiveOf_withRoot_point_iff.mpr <| by simp [subfmls, Val]) nofun
 
-theorem strictlyWeakerThan_DRfn [Nonempty α] : (𝐃𝐑∨ : Logic α) ⪱ 𝐃𝐑 {Γ} := by
-  refine ⟨inferInstance, fun h ↦ ?_⟩
-  have := DRfn.weakerThan_iff_subset.mp (h.trans (inferInstance : (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑 {Γ.alt}))
-  rcases Γ with _ | _ <;> simp at this
-
-theorem D_strictlyWeakerThan [Nontrivial α] : (𝐃 : Logic α) ⪱ 𝐃𝐑∨ := by
-  obtain ⟨a, b, hab⟩ := exists_pair_ne α
-  refine .of_unprovable_provable (φ := (□#a 🡒 #a) ⋎ (□(∼#b) 🡒 ∼#b)) (fun h ↦ ?_)
-    (axiomT (by simp) (by simp))
-  have h₁ := D.sound_freeTail h (pointModel (· = a)) fun i c ↦ (i ≠ ⊤ ↔ c = a)
-  rcases forces_or.mp h₁ with h | h
-  · refine absurd ((h ?_ : _ ↔ _).mpr rfl) (by simp)
-    rintro (x | i) R
-    exacts [rfl, iff_of_true (ne_top_of_lt R) rfl]
-  · refine h ?_ (iff_of_false (by simp) hab.symm)
-    rintro (x | i) R
-    exacts [hab.symm, fun h ↦ hab.symm ((h : _ ↔ _).mp (ne_top_of_lt R))]
-
-end Logic.DRfnOr
-
-/-! ### Reflection for disjunctions -/
-
-/-- A classical logic closed under modus ponens contains `𝐒` if it contains `𝐃` and reflection for
-the disjunctions of a formula polarized for `𝚺` and one polarized for `𝚷`. -/
-theorem Logic.S_weakerThan_of {L : Logic α} [Entailment.Cl L] (hD : 𝐃 ⪯ L)
-    (h : ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ □(A ⋎ B) 🡒 A ⋎ B) : 𝐒 ⪯ L := by
+lemma unprovable_axiomT_neg_atom {a : α} : 𝐃𝐑𝚺 ⊬ □(∼#a) 🡒 ∼#a := by
   classical
-  refine ⟨fun A hA ↦ ?_⟩
-  have hGL {B : Formula α} (h : 𝐆𝐋 ⊢ B) : L ⊢ B := hD.pbl (D.of_GL h)
-  set X := A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷
-  have h₁ : 𝐆𝐋 ⊢ (A.rflDisj X).conj 🡒 A := by
+  intro h
+  exact forces_root h (.point fun _ ↦ True) (v := fun _ ↦ False) (fun _ ↦ nofun)
+    (isReflexiveOf_withRoot_point_iff.mpr <| by simp [subfmls, forces_neg, Val]) nofun trivial
+
+theorem weakerThan_DRfn_iff [Nonempty α] {Γ' : Polarity} :
+    (𝐃𝐑 Γ : Logic α) ⪯ 𝐃𝐑 Γ' ↔ Γ = Γ' := by
+  constructor
+  · intro h
+    let a : α := Classical.arbitrary α
+    match Γ, Γ' with
+    | 𝚺, 𝚺 | 𝚷, 𝚷 => rfl
+    | 𝚺, 𝚷 => exact (unprovable_axiomT_atom <| h.pbl <| axiomT (A := #a) (by simp)).elim
+    | 𝚷, 𝚺 => exact (unprovable_axiomT_neg_atom <| h.pbl <| axiomT (A := ∼#a) (by simp)).elim
+  · rintro rfl
+    exact .refl _
+
+lemma not_weakerThan_alt [Nonempty α] : ¬(𝐃𝐑 Γ : Logic α) ⪯ 𝐃𝐑 Γ.alt := by
+  rw [weakerThan_DRfn_iff]
+  cases Γ <;> simp
+
+end DRfn
+
+instance [Nonempty α] : (𝐃 : Logic α) ⪱ 𝐃𝐑 Γ :=
+  ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_alt <| h.trans inferInstance⟩
+
+instance [Nonempty α] : (𝐃𝐑 Γ : Logic α) ⪱ 𝐃𝐑𝚫 :=
+  ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_alt (Γ := Γ.alt) <| by
+    simpa using (inferInstance : 𝐃𝐑 Γ.alt ⪯ 𝐃𝐑𝚫).trans h⟩
+
+instance [Nonempty α] : (𝐃𝐑∨ : Logic α) ⪱ 𝐃𝐑 Γ :=
+  ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_alt <|
+    h.trans (inferInstance : 𝐃𝐑∨ ⪯ 𝐃𝐑 Γ.alt)⟩
+
+instance [Nonempty α] : (𝐃𝐑 Γ : Logic α) ⪱ 𝐒 :=
+  swt_of_swt_of_wt (inferInstance : 𝐃𝐑 Γ ⪱ 𝐃𝐑𝚫) inferInstance
+
+instance [Nontrivial α] : (𝐃 : Logic α) ⪱ 𝐃𝐑∨ := by
+  classical
+  obtain ⟨a, b, hab⟩ := exists_pair_ne α
+  apply StrictlyWeakerThan.of_unprovable_provable (φ := (□#a 🡒 #a) ⋎ (□(∼#b) 🡒 ∼#b)) _ <|
+    DRfnOr.axiomT (by simp) (by simp)
+  intro h
+  have h₁ := D.forces_root h (.point (· = b)) (v := (· = a)) <|
+    isReflexiveOf_withRoot_point_iff.mpr <| by simp [subfmls, forces_neg, Val, hab.symm]
+  grind
+
+instance [Nontrivial α] : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐒 := by
+  classical
+  obtain ⟨a, b, hab⟩ := exists_pair_ne α
+  apply StrictlyWeakerThan.of_unprovable_provable (φ := □(#a ⋎ ∼#b) 🡒 #a ⋎ ∼#b) _ S.axiomT
+  intro h
+  have h₁ := DRfnDelta.forces_root h (.point (· = b)) (v := fun Γ _ ↦ Γ = 𝚷)
+    (by rintro (_ | _) c <;> simp)
+    fun Γ ↦ isReflexiveOf_withRoot_point_iff.mpr <| by
+      simp [subfmls, forces_neg, forces_or, Val, em]
+  grind
+
+/-! ### At most one atom -/
+
+theorem DRfnOr.eq_D_iff : (𝐃𝐑∨ : Logic α) = 𝐃 ↔ Subsingleton α := by
+  classical
+  constructor
+  · intro h
+    by_contra! h₁
+    exact (inferInstance : (𝐃 : Logic α) ⪱ 𝐃𝐑∨).notWT ⟨h.le⟩
+  · intro
+    apply weakerThan_antisymm _ inferInstance
+    constructor
+    intro A hA
+    apply D.iff_forces_root.mpr
+    intro _ _ M _ v hr
+    obtain ⟨Γ, hΓ⟩ := PolarizedLE.exists_of_subsingleton (fun _ ↦ v) (M M.root)
+    exact DRfn.forces_root (provable_iff.mp hA Γ.alt) M (by simpa) hr
+
+theorem DRfnDelta.eq_S_iff : (𝐃𝐑𝚫 : Logic α) = 𝐒 ↔ Subsingleton α := by
+  classical
+  constructor
+  · intro h
+    by_contra! h₁
+    exact (inferInstance : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐒).notWT ⟨h.ge⟩
+  · intro
+    apply weakerThan_antisymm inferInstance
+    constructor
+    intro A hA
+    apply iff_forces_root.mpr
+    intro _ _ M _ v hv hr
+    obtain ⟨Γ, hΓ⟩ := PolarizedLE.exists_of_subsingleton v (M M.root)
+    replace hr := hr Γ
+    rw [(hv Γ).antisymm hΓ, withRoot_self] at hr
+    exact S.iff_forces_root.mp hA M hr
+
+/-! ### `𝐒` in terms of polarized formulas -/
+
+namespace S
+
+/-- `𝐒` is `𝐃` with `□(A ⋎ B) 🡒 A ⋎ B` for `A` polarized for `𝚺` and `B` polarized for `𝚷`, closed
+under modus ponens. -/
+theorem eq_sumMdp : (𝐒 : Logic α) = 𝐃.sumMdp {□(A ⋎ B) 🡒 A ⋎ B |
+    (A : Formula α) (B : Formula α) (_ : A.Polarized 𝚺) (_ : B.Polarized 𝚷)} := by
+  classical
+  apply weakerThan_antisymm _ <| sumMdp.weakerThan_iff.mpr ⟨inferInstance, by grind [S.axiomT]⟩
+  constructor
+  intro A hA
+  have h₁ : 𝐆𝐋 ⊢ (A.rflDisj (A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷)).conj 🡒 A := by
     apply GL.iff_root_forces.mpr
-    intro κ _ M _ h₁
-    obtain ⟨x, Rx, hb, hx⟩ := RootedModel.exists_rel_of_forces_rflDisj h₁
-    have h₂ {B : Formula α} (hB : B ∈ A.subfmls) : M.root ⊩ B ↔ x ⊩ B := by
-      have := RootedModel.forces_root_withRoot_iff_of_forall_box (M := M) (N := M.toModel)
-        (x := x) (v := M M.root) (A := A) (fun a ha ↦
-          ⟨fun h ↦ hx (#a) (Finset.mem_union_left _ (Finset.mem_image_of_mem _ ha)) h,
-          fun h ↦ by_contra fun h' ↦
-            hx (∼#a) (Finset.mem_union_right _ (Finset.mem_image_of_mem _ ha)) h' h⟩) hb hB
-      rwa [RootedModel.withRoot.eq_self] at this
-    refine GL.iff_root_forces.mp (S.iff_provable_GL.mp hA) M <| forces_conj.mpr fun B hB ↦ ?_
-    obtain ⟨B, hB', rfl⟩ := Finset.mem_image.mp hB
-    exact fun h ↦ (h₂ <| subfmls_trans (FormulaFinset.mem_prebox.mp hB') mem_subfmls_box).mpr
-      (h x Rx)
-  refine hGL h₁ ⨀ FConj_iff_forall_provable.mpr fun B hB ↦ ?_
-  obtain ⟨Δ, hΔ, rfl⟩ := Finset.mem_image.mp hB
-  set Δ₁ := Δ.filter (·.Polarized 𝚺)
-  set Δ₂ := Δ.filter (·.Polarized 𝚷)
-  have h₂ : L ⊢ □(Δ₁.disj ⋎ Δ₂.disj) 🡒 Δ₁.disj ⋎ Δ₂.disj :=
-    h _ _ (Polarized.disj fun B hB ↦ (Finset.mem_filter.mp hB).2)
-      (Polarized.disj fun B hB ↦ (Finset.mem_filter.mp hB).2)
-  have h₃ : 𝐆𝐋 ⊢ Δ.disj 🡒 Δ₁.disj ⋎ Δ₂.disj := left_Fdisj_intro _ fun B hB ↦ by
-    have : B.Polarized 𝚺 ∨ B.Polarized 𝚷 := by
-      rcases Finset.mem_union.mp (Finset.mem_powerset.mp hΔ hB) with hB | hB
-      · obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hB
-        simp
-      · exact (Finset.mem_union.mp hB).imp polarized_of_mem_polarizedAtoms
-          polarized_of_mem_polarizedAtoms
-    rcases this with h | h
-    · exact C_trans (right_Fdisj_intro _ (Finset.mem_filter.mpr ⟨hB, h⟩)) or₁
-    · exact C_trans (right_Fdisj_intro _ (Finset.mem_filter.mpr ⟨hB, h⟩)) or₂
-  have h₄ : 𝐆𝐋 ⊢ Δ₁.disj ⋎ Δ₂.disj 🡒 Δ.disj :=
-    left_A_intro (CFDisjFDisj_of_subset (Finset.filter_subset _ _))
-      (CFDisjFDisj_of_subset (Finset.filter_subset _ _))
-  have h₅ := hGL h₄
-  have h₆ := hGL (normalOf.box_mono h₃)
-  cl_prover [h₂, h₅, h₆]
+    intro _ _ M _ h
+    obtain ⟨x, Rx, hb, hx⟩ := exists_rel_of_forces_rflDisj h
+    simp only [polarizedAtoms, Finset.forall_mem_union, Finset.forall_mem_image] at hx
+    have h₂ : ∀ a ∈ A.atoms, M M.root a ↔ M x a :=
+      fun _ ha ↦ ⟨not_imp_not.mp <| hx.2 ha, hx.1 ha⟩
+    have h₃ := isReflexiveOf_withRoot_of_rel Rx h₂ hb
+    rw [withRoot_self] at h₃
+    exact iff_forces_root.mp hA M h₃
+  apply sumMdp.mem₁ (D.of_GL h₁) ⨀ FConj_iff_forall_provable.mpr (forall_mem_rflDisj.mpr _)
+  intro Δ hΔ
+  let Δ' (Γ : Polarity) : FormulaFinset α := Δ.filter (·.Polarized Γ)
+  have h₂ : 𝐆𝐋 ⊢ (□((Δ' 𝚺).disj ⋎ (Δ' 𝚷).disj) 🡒 (Δ' 𝚺).disj ⋎ (Δ' 𝚷).disj) 🡒
+      □Δ.disj 🡒 Δ.disj := by
+    apply GL.iff_root_forces.mpr
+    intro _ _ M _ h h'
+    have h₃ : ∀ B ∈ Δ, B.Polarized 𝚺 ∨ B.Polarized 𝚷 := by
+      grind [Polarized.box, polarized_of_mem_polarizedAtoms]
+    have h₄ (x : M.World) : x ⊩ Δ.disj ↔ x ⊩ (Δ' 𝚺).disj ⋎ (Δ' 𝚷).disj := by grind
+    exact (h₄ _).mpr <| h fun y R ↦ (h₄ y).mp <| h' y R
+  exact sumMdp.mem₁ (D.of_GL h₂) ⨀
+    sumMdp.mem₂ ⟨(Δ' 𝚺).disj, (Δ' 𝚷).disj, by simp [Δ'], by simp [Δ'], rfl⟩
 
-/-- `𝐒` is `𝐃` with reflection for the disjunctions of a formula polarized for `𝚺` and one
-polarized for `𝚷`. -/
-theorem Logic.S_eq_sumMdp : (𝐒 : Logic α) = Logic.sumMdp 𝐃
-    {C | ∃ A B : Formula α, A.Polarized 𝚺 ∧ B.Polarized 𝚷 ∧ C = □(A ⋎ B) 🡒 A ⋎ B} := by
-  apply Logic.weakerThan_antisymm
-  · exact Logic.S_weakerThan_of ⟨fun _ ↦ sumMdp.mem₁⟩ fun A B hA hB ↦
-      sumMdp.mem₂ ⟨A, B, hA, hB, rfl⟩
-  · refine ⟨fun A hA ↦ ?_⟩
-    induction (hA : SumMdp _ _ A) with
-    | mem₁ hA => exact (inferInstance : (𝐃 : Logic α) ⪯ 𝐒).pbl hA
-    | mem₂ hA =>
-      obtain ⟨A, B, -, -, rfl⟩ := hA
-      exact S.axiomT
-    | mdp _ _ ih₁ ih₂ => exact (show 𝐒 ⊢ _ 🡒 _ from ih₁) ⨀ (show 𝐒 ⊢ _ from ih₂)
+lemma weakerThan_iff {L : Logic α} [ModusPonens L] : 𝐒 ⪯ L ↔ 𝐃 ⪯ L ∧
+    ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ □(A ⋎ B) 🡒 A ⋎ B := by
+  rw [eq_sumMdp, sumMdp.weakerThan_iff]
+  aesop
 
-end FFL.ProvabilityLogic
+end S
 
-end
+end FFL.ProvabilityLogic.Logic

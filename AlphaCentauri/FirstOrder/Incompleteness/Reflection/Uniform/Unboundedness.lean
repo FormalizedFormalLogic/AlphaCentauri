@@ -51,11 +51,7 @@ theorem inconsistent_of_provable_uniformReflection_union
       simpa [models_iff, Semantics.modelsSet_iff, Bounding.Prenex.models_succ] using hθ V
     cl_prover [h, ISigma1.provable_partialTrue_iff θ.succ]
   have e : φ/[⌜θ.succ.val⌝] = ι 🡒 ∼(partialTrue Γ n).val/[⌜θ.succ.val⌝] := by
-    have h : (Rew.subst ![(⌜θ.succ.val⌝ : ClosedSemiterm ℒₒᵣ 0)]).comp Rew.bShift = Rew.id := by
-      ext x
-      · exact x.elim0
-      · exact x.elim
-    simp [φ, ← TransitiveRewriting.comp_app, h]
+    simp [φ, ← TransitiveRewriting.comp_app]
   have h₂ : S ⊢ ∼F.conj 🡒 φ/[⌜θ.succ.val⌝] := by
     have hιS : 𝗜𝚺₁ ⪯ insert ι S :=
       eι.le.trans <| WeakerThan.ofSubset <| Set.singleton_subset_iff.mpr <| Set.mem_insert ι S

@@ -19,6 +19,14 @@ open FFL.Entailment
 
 variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
+/-- `𝗧𝗔` proves local reflection of `T` for a class of sentences if and only if `T` is sound for the
+class. -/
+lemma TA_provable_localReflectionOn_iff {Γ : Polarity} {k : ℕ} :
+    𝗧𝗔 ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ k] T ↔ T.SoundOnHierarchy Γ k := by
+  simp only [provable_localReflectionOn_iff, TA.provable_iff, Semantics.Imp.models_imply,
+    models_standardProvability_iff]
+  exact ⟨fun h ↦ ⟨fun hT hσ ↦ h _ hσ hT⟩, fun h _ hσ hT ↦ h.sound hT hσ⟩
+
 /-- A sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `T` together with a single `𝚷ᴬ₁` sentence
 true in `ℕ`.
 - [Bek05, proof of Corollary 2.19]

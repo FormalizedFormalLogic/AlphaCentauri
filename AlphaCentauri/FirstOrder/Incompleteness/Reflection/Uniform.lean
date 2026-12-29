@@ -73,18 +73,56 @@ instance [ℕ↓[ℒₒᵣ] ⊧* T] (C : ∀ {k : ℕ}, ArithmeticSemisentence k
     simp [Matrix.empty_eq]
   simpa [models_iff, Semiformula.eval_substs, Function.comp_def, e] using this
 
+omit [𝗜𝚺₁ ⪯ T] in
+lemma provable_localReflectionOn_iff {C : ArithmeticSentence → Prop} :
+    S ⊢* 𝗥𝗳𝗻[C] T ↔ ∀ σ, C σ → S ⊢ T.standardProvability.refl σ :=
+  ⟨fun h σ hσ ↦ h ⟨σ, hσ, rfl⟩, fun h _ ⟨σ, hσ, e⟩ ↦ e ▸ h σ hσ⟩
+
+section
+
+omit [𝗜𝚺₁ ⪯ T]
+
+variable [𝗜𝚺₁ ⪯ S] {σ π : ArithmeticSentence}
+
+lemma provable_refl_iff_refl (h₁ : T ⊢ σ 🡘 π) (h₂ : S ⊢ σ 🡘 π) :
+    S ⊢ T.standardProvability.refl σ 🡘 T.standardProvability.refl π := by
+  have h₃ : S ⊢ T.standardProvability σ 🡘 T.standardProvability π :=
+    WeakerThan.pbl <| T.standardProvability.ext h₁
+  cl_prover [h₂, h₃]
+
+lemma provable_refl_congr [𝗜𝚺₁ ⪯ T] (e : 𝗜𝚺₁ ⊢ σ 🡘 π) (h : S ⊢ T.standardProvability.refl σ) :
+    S ⊢ T.standardProvability.refl π :=
+  K_left (provable_refl_iff_refl (WeakerThan.pbl e) (WeakerThan.pbl e)) ⨀ h
+
+lemma provable_refl_and (h₁ : S ⊢ T.standardProvability.refl σ)
+    (h₂ : S ⊢ T.standardProvability.refl π) : S ⊢ T.standardProvability.refl (σ ⋏ π) :=
+  CK_of_C_of_C (C_trans (WeakerThan.pbl <| T.standardProvability.mono and₁) h₁)
+    (C_trans (WeakerThan.pbl <| T.standardProvability.mono and₂) h₂)
+
+/-- Local reflection for `𝚺ᴬ₁` sentences yields local reflection for the implications between
+them. -/
+lemma provable_refl_imp_of_sigma1 [𝗜𝚺₁ ⪯ T] (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T)
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π) :
+    S ⊢ T.standardProvability.refl (σ 🡒 π) := by
+  have h₁ : S ⊢ σ 🡒 T.standardProvability σ :=
+    WeakerThan.pbl <| provable_sigma_one_complete (T := T) hσ
+  have h₂ : S ⊢ T.standardProvability (σ 🡒 π) 🡒 T.standardProvability σ 🡒
+      T.standardProvability π := WeakerThan.pbl T.standardProvability.D2
+  have h₃ : S ⊢ T.standardProvability π 🡒 π := h ⟨π, hπ, rfl⟩
+  dsimp only [Provability.refl]
+  generalize T.standardProvability (σ 🡒 π) = ρ, T.standardProvability σ = σ',
+    T.standardProvability π = π' at h₁ h₂ h₃ ⊢
+  cl_prover [h₁, h₂, h₃]
+
+end
+
 lemma provable_localReflectionOn_of_provable_iff {C C' : ArithmeticSentence → Prop} (hTS : T ⪯ S)
     (h : S ⊢* 𝗥𝗳𝗻[C'] T) (hC : ∀ σ, C σ → ∃ σ', C' σ' ∧ T ⊢ σ 🡘 σ') :
     S ⊢* 𝗥𝗳𝗻[C] T := by
   have : 𝗜𝚺₁ ⪯ S := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hTS
-  rintro φ ⟨σ, hσ, rfl⟩
-  obtain ⟨σ', hσ', he⟩ := hC σ hσ
-  have hinst : S ⊢ T.standardProvability.refl σ' :=
-    h ((Provability.mem_localReflectionOn_iff _).mpr ⟨σ', hσ', rfl⟩)
-  have hext : S ⊢ T.standardProvability σ 🡘 T.standardProvability σ' :=
-    WeakerThan.pbl (Provability.ext (𝔅 := T.standardProvability) he)
-  have he' : S ⊢ σ 🡘 σ' := hTS.pbl he
-  cl_prover [hinst, hext, he']
+  rintro _ ⟨σ, hσ, rfl⟩
+  obtain ⟨π, hπ, e⟩ := hC σ hσ
+  exact K_right (provable_refl_iff_refl e (hTS.pbl e)) ⨀ h ⟨π, hπ, rfl⟩
 
 lemma provable_localReflectionOn_prenexHierarchy_of_le (hTS : T ⪯ S) (hs : s ≤ s')
     (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s'] T) :

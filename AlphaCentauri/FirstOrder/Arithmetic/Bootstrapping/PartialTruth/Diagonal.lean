@@ -116,22 +116,26 @@ theorem exists_sigma_not_pi_definable :
 
 end
 
-/-- In a consistent extension of `𝗜𝚺₁` satisfaction for `𝚺ᴬ₀` formulas is not equivalent to any
-`𝚺ᴬ₀` formula.
-- [Kay91] -/
-theorem unprovable_boundedSatisfied_iff_delta0 {T : ArithmeticTheory} [𝗜𝚺₁ ⪯ T] [Consistent T]
-    (θ : 𝚺ᴬ₀.Semisentence 2) :
-    T ⊬ “∀ e z, !θ.val e z ↔ !boundedSatisfied.sigma.val e z” := by
+/-- `𝗜𝚺₁` refutes that satisfaction for `𝚺ᴬ₀` formulas is equivalent to a given `𝚺ᴬ₀` formula. -/
+theorem provable_not_boundedSatisfied_iff_delta0 (θ : 𝚺ᴬ₀.Semisentence 2) :
+    𝗜𝚺₁ ⊢ ∼“∀ e z, !θ.val e z ↔ !boundedSatisfied.sigma.val e z” := by
+  apply complete.{0}
+  intro M _ _
+  apply Semantics.Not.models_not.mpr
   intro h
-  have : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans ‹_›
-  apply Consistent.not_bot (𝓢 := T)
-  apply complete.{0} T ⊥
-  intro M _ hM
-  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hM
   have h₁ : ∀ e z : M, M ⊧/![e, z] θ.val ↔ BoundedSatisfied e z := by
-    simpa [models_iff] using models_of_provable hM h
+    simpa [models_iff] using h
   have h₂ : 𝚺ᴬ₀-Relation (BoundedSatisfied : M → M → Prop) via θ := .mk fun v ↦ by
     rw [← h₁, ← Matrix.fun_eq_vec_two v]
   exact not_delta0_definable_boundedSatisfied h₂.to_definable
+
+/-- In a consistent extension of `𝗜𝚺₁` satisfaction for `𝚺ᴬ₀` formulas is not equivalent to any
+`𝚺ᴬ₀` formula.
+- [Kay91] -/
+lemma unprovable_boundedSatisfied_iff_delta0 {T : ArithmeticTheory} [𝗜𝚺₁ ⪯ T] [Consistent T]
+    (θ : 𝚺ᴬ₀.Semisentence 2) :
+    T ⊬ “∀ e z, !θ.val e z ↔ !boundedSatisfied.sigma.val e z” := fun h ↦
+  Consistent.not_inc inferInstance <| inconsistent_of_provable_of_unprovable h <|
+    WeakerThan.pbl <| provable_not_boundedSatisfied_iff_delta0 θ
 
 end FFL.FirstOrder.Arithmetic

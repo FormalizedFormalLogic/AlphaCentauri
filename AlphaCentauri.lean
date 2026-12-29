@@ -297,6 +297,7 @@ public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.SV.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.SV.Basic
 public import AlphaCentauri.Syntax.Predicate.Language
+public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.Orderability
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
 public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey

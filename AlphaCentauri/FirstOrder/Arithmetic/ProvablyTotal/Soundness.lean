@@ -34,13 +34,19 @@ private lemma rePred_provable_totality [T.RE] : REPred fun φ : ArithmeticSemise
 
 /-- Some recursive function is not provably total in a `𝚺ᴬ₁`-sound r.e. theory.
 - [Lin97] -/
-theorem exists_computable_not_isProvablyTotalFunction₁ [𝗘𝗤 ℒₒᵣ ⪯ T] [T.RE]
+theorem exists_computable_not_isProvablyTotalFunction₁ [T.RE]
     [T.SoundOnHierarchy 𝚺 1] : ∃ f : ℕ → ℕ, Computable f ∧ ¬T.IsProvablyTotalFunction₁ f := by
   let Y : Set (ArithmeticSemisentence 2) := {φ | ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ ∧ T ⊢ ∀¹ ∃¹ φ}
   have hY {f : ℕ → ℕ} : T.IsProvablyTotalFunction₁ f → ∃ φ ∈ Y, ∀ m n : ℕ,
       ℕ ⊧/![m, n] φ → m = f n := by
     rintro ⟨φ, h⟩
-    use φ.val, ⟨φ.sigma_prop, h.provable_totality⟩
+    have h₁ : T ⊢ ∀¹ ∃¹ φ.val := by
+      apply Theory.Proof.complete <| consequence_iff'.{0, 0}.mpr _
+      intro M _ _ _
+      have h₂ := by simpa [functionality, Semiformula.existsUnique, Matrix.constant_eq_singleton]
+        using models_of_provable (M := M) inferInstance h.provable_functionality
+      simpa using fun x ↦ (h₂ ![x]).imp fun _ ↦ And.left
+    use φ.val, ⟨φ.sigma_prop, h₁⟩
     intro m n hm
     simpa using h.graph_iff.mp hm
   rcases Y.eq_empty_or_nonempty with hY' | hY'
@@ -57,13 +63,9 @@ theorem exists_computable_not_isProvablyTotalFunction₁ [𝗘𝗤 ℒₒᵣ ⪯
       (Sentence.computable₂_subst_numeral_params.comp (he.comp .fst) .snd) .fst
   have hdom (n : ℕ) : (c n).Dom := by
     apply (H.2 n).mpr
-    have h₁ : T ⊢ “∃ y, !(e n) y ↑n” := by
-      apply complete.{0}
-      intro V _ _
-      have h₂ : ∀ x : V, ∃ y, V ⊧/![y, x] (e n) := by
-        simpa using models_of_provable (M := V) inferInstance (heY n).2
-      simpa using h₂ (numeral n)
-    simpa [hσ] using T.soundOnHierarchy 𝚺 1 h₁ (by simp [(heY n).1])
+    have h₁ : T ⊢ (∃¹ e n)/[n] := Theory.Proof.specialize _ _ ⨀ (heY n).2
+    simpa [hσ, -Rewriting.app_exs, Matrix.constant_eq_singleton] using
+      T.soundOnHierarchy 𝚺 1 h₁ (by simp [(heY n).1])
   use fun n ↦ (c n).get (hdom n) + 1
   constructor
   · exact Computable.succ.comp <| hc.of_eq_tot fun n ↦ Part.get_mem (hdom n)

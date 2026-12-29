@@ -344,6 +344,21 @@ lemma exists_prenexHierarchy_provable_iff (σ : Γ'ᴬ_[m].Sentence)
   have := models_of_provable (M := V) inferInstance hφ;
   simpa [models_iff, hφψ, -Bounding.Prenex.val_sigmaInv] using this
 
+/-- In models of `𝗜𝗢𝗽𝗲𝗻`, a finite set of prenex `Γ n` sentences is equivalent to a single one. -/
+lemma exists_prenex_models_iff_of_finite {F : ArithmeticTheory} (hF : F.Finite)
+    (h : ∀ σ ∈ F, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n σ) :
+    ∃ θ : ℬ[<, ℒₒᵣ].Prenex Γ n Empty 0, ∀ (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻],
+      V↓[ℒₒᵣ] ⊧ θ.val ↔ V↓[ℒₒᵣ] ⊧* F := by
+  induction F, hF using Set.Finite.induction_on with
+  | empty => exact ⟨.ofΔ₀ ⟨⊤, .verum _⟩ Γ n, by simp [models_iff, Bounding.Prenex.models_ofΔ₀]⟩
+  | @insert σ F _ _ ih =>
+    obtain ⟨θ, hθ⟩ := ih fun τ hτ ↦ h τ (Set.mem_insert_of_mem σ hτ)
+    obtain ⟨φ, rfl⟩ := h σ (Set.mem_insert σ F)
+    use φ.pairAnd θ
+    intro V _ _
+    rw [Semantics.ModelsSet.insert_iff, ← hθ V]
+    exact Bounding.Prenex.eval_pairAnd φ θ _
+
 namespace ISigma1
 
 lemma exists_prenexHierarchy_refutable (Γ : Polarity) (n : ℕ) :

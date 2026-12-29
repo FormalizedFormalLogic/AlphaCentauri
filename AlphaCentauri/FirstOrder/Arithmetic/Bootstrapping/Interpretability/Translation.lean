@@ -632,6 +632,42 @@ lemma of_ofWeakerThan {T' : Theory L₁} [𝗘𝗤 _ ⪯ T'] [T ⪯ T']
 
 end IsTableOf
 
+/-! ## Tables of translations of finite languages -/
+
+lemma exists_nth_pair_encode_eq {ι : ℕ → Type*} [∀ k, Encodable (ι k)] [Finite ((k : ℕ) × ι k)]
+    (g : (k : ℕ) → ι k → V) :
+    ∃ w : V, ∀ k (i : ι k), w.[⟪(k : V), (Encodable.encode i : V)⟫] = g k i := by
+  let c : (k : ℕ) × ι k → ℕ := fun x ↦ Nat.pair x.1 (Encodable.encode x.2)
+  have hc : Function.Injective c := by
+    rintro ⟨k, i⟩ ⟨l, j⟩ h
+    obtain ⟨rfl, h⟩ := Nat.pair_eq_pair.mp h
+    simpa using h
+  obtain ⟨N, hN⟩ := (Set.finite_range c).bddAbove
+  let u : Fin (N + 1) → V := fun j ↦ Function.extend c (fun x ↦ g x.1 x.2) 0 j
+  use matrixToVec u
+  intro k i
+  have h : c ⟨k, i⟩ < N + 1 := Nat.lt_succ_of_le <| hN <| Set.mem_range_self _
+  rw [← coe_pair_eq_pair_coe]
+  exact (matrixToVec_nth u ⟨c ⟨k, i⟩, h⟩).trans <| hc.extend_apply (fun x ↦ g x.1 x.2) 0 ⟨k, i⟩
+
+omit [L₂.LORDefinable] in
+lemma exists_isTableOf [L₂.Finite] (π : DirectTranslation T L₂) : ∃ tbl : V, IsTableOf π tbl := by
+  have : Fintype ((k : ℕ) × L₂.Func k) := Language.Finite.func
+  have : Fintype ((k : ℕ) × L₂.Rel k) := Language.Finite.rel
+  obtain ⟨r, hr⟩ := exists_nth_pair_encode_eq fun k (R : L₂.Rel k) ↦ (⌜(π.rel R).sentence⌝ : V)
+  obtain ⟨f, hf⟩ := exists_nth_pair_encode_eq fun k (f : L₂.Func k) ↦ (⌜(π.func f).sentence⌝ : V)
+  have h₁ : (?[⌜π.domain.sentence⌝, r, f] : V).[1] = r := by simp
+  have h₂ : (?[⌜π.domain.sentence⌝, r, f] : V).[2] = f := by simp [← one_add_one_eq_two]
+  use ?[⌜π.domain.sentence⌝, r, f]
+  constructor
+  · simp [tableDomain]
+  · intro k R
+    rw [tableRel, h₁]
+    exact hr k R
+  · intro k F
+    rw [tableFunc, h₂]
+    exact hf k F
+
 /-! ## Tables of translations of arithmetic -/
 
 /-- The entries of `arithmeticTable π` for relation symbols, indexed by the codes `⟪k, r⟫`. -/

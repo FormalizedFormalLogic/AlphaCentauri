@@ -17,13 +17,39 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 namespace FFL.FirstOrder.Arithmetic
 
-open Bootstrapping
+open Bootstrapping FFL.Entailment
 
 variable {M : Type*} [ORingStructure M] {n : ℕ}
 
 namespace Bootstrapping
 
 variable [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+/-- In a model of `𝗜𝚺₁` satisfaction for `𝚺ᴬ₀` formulas is not `𝚺ᴬ₀`-definable, even with
+parameters. -/
+theorem not_delta0_definable_boundedSatisfied :
+    ¬𝚺ᴬ₀-Relation (BoundedSatisfied : M → M → Prop) := by
+  classical
+  intro h
+  have : Inhabited M := ⟨0⟩
+  have : Bounded₂ (adjoin : M → M → M) :=
+    ⟨‘x y. (x + y + 1) * (x + y + 1) + 1’, fun v ↦ by
+      simpa [adjoin_def, sq] using pair_polybound (v 0) (v 1)⟩
+  obtain ⟨φ, hφ⟩ : 𝚺ᴬ₀-Predicate fun x : M ↦ ¬BoundedSatisfied (x ∷ π₂ x) (π₁ x) := by
+    definability
+  let ψ := Rew.rewriteMap φ.val.idxOfFVar ▹ φ.val
+  let f := φ.val.enumerateFVar
+  let v := fun i : Fin ψ.fvSup ↦ f i
+  let x : M := ⟪⌜ψ.toSemisentence ![#0]⌝, matrixToVec v⟫
+  have h₁ : ψ.Eval ![x] f ↔ ¬BoundedSatisfied (x ∷ π₂ x) (π₁ x) := by
+    simp [ψ, f, Semiformula.eval_rewriteMap, hφ.iff]
+  have h₂ : ℬ[<, ℒₒᵣ].Closure (ψ.toSemisentence ![#0]) :=
+    Bounding.Hierarchy.zero_iff_bounded.mp <| .rew _ <| .rew _ φ.sigma_prop
+  have h₃ : BoundedSatisfied (x ∷ π₂ x) (π₁ x) ↔ ψ.Eval ![x] f := by
+    rw [pi₁_pair, pi₂_pair, show x ∷ matrixToVec v = matrixToVec (x :> v) by simp,
+      boundedSatisfied_quote_iff h₂]
+    exact Semiformula.eval_toSemisentence_one ψ x f
+  tauto
 
 /-- The prenex `𝚺ᴬ_[n + 1]` formula whose matrix is coded by `π₁ x` is satisfied by `x` followed by
 the parameters `π₂ x`. -/
@@ -89,5 +115,23 @@ theorem exists_sigma_not_pi_definable :
   simpa using not_pi_definable_diagonalSatisfied (M := M)
 
 end
+
+/-- In a consistent extension of `𝗜𝚺₁` satisfaction for `𝚺ᴬ₀` formulas is not equivalent to any
+`𝚺ᴬ₀` formula.
+- [Kay91] -/
+theorem unprovable_boundedSatisfied_iff_delta0 {T : ArithmeticTheory} [𝗜𝚺₁ ⪯ T] [Consistent T]
+    (θ : 𝚺ᴬ₀.Semisentence 2) :
+    T ⊬ “∀ e z, !θ.val e z ↔ !boundedSatisfied.sigma.val e z” := by
+  intro h
+  have : 𝗘𝗤 ℒₒᵣ ⪯ T := (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₁).trans ‹_›
+  apply Consistent.not_bot (𝓢 := T)
+  apply complete.{0} T ⊥
+  intro M _ hM
+  have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hM
+  have h₁ : ∀ e z : M, M ⊧/![e, z] θ.val ↔ BoundedSatisfied e z := by
+    simpa [models_iff] using models_of_provable hM h
+  have h₂ : 𝚺ᴬ₀-Relation (BoundedSatisfied : M → M → Prop) via θ := .mk fun v ↦ by
+    rw [← h₁, ← Matrix.fun_eq_vec_two v]
+  exact not_delta0_definable_boundedSatisfied h₂.to_definable
 
 end FFL.FirstOrder.Arithmetic

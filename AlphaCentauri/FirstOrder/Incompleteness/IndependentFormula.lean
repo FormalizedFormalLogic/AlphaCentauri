@@ -106,22 +106,14 @@ theorem exists_independent_formula [T.RE] [𝗥₀ ⪯ T] [Consistent T] (Γ : P
       Consistent (T ∪ Set.range fun k : ℕ ↦ bif f k then ξ/[k] else ∼ξ/[k]) := by
     apply consistent_iff_unprovable_bot.mpr
     intro hb
-    obtain ⟨U, hU, hfin, hUb⟩ := Compact.finite_provable hb
-    have h₂ (σ : ArithmeticSentence) (hσ : σ ∈ U) :
-        ∃ k : ℕ, σ ∈ T ∨ (bif f k then ξ/[k] else ∼ξ/[k]) = σ := by
-      rcases hU hσ with hσ | ⟨k, hk⟩
-      · exact ⟨0, .inl hσ⟩
-      · exact ⟨k, .inr hk⟩
-    choose! g hg using h₂
-    obtain ⟨N, hN⟩ := (((Set.adjunctiveSet_finite_iff U).mp hfin).image g).bddAbove
-    apply h ((List.range (N + 1)).map f)
-    apply Axiomatized.weakening _ hUb
+    obtain ⟨⟨s, hs⟩, hsb⟩ := Theory.compact_add_right hb
+    choose! g hg using fun σ (hσ : σ ∈ s) ↦ hs hσ
+    apply h ((List.range (s.sup g + 1)).map f)
+    apply (Axiomatized.le_of_subset Set.subset_union_left).pbl hsb ⨀
+      FConj_iff_forall_provable.mpr _
     intro σ hσ
-    rcases hg σ hσ with h₃ | h₃
-    · exact .inl h₃
-    · refine .inr ⟨g σ, ?_⟩
-      have h₄ : g σ < N + 1 := Nat.lt_succ_of_le <| hN ⟨σ, hσ, rfl⟩
-      simpa [h₄] using h₃
+    have h₂ : g σ < s.sup g + 1 := Nat.lt_succ_of_le <| Finset.le_sup hσ
+    exact by_axm <| Set.mem_union_right _ ⟨g σ, by simpa [h₂] using hg σ hσ⟩
   match Γ with
   | 𝚺 => exact ⟨ξ, hξ, h₁⟩
   | 𝚷 =>

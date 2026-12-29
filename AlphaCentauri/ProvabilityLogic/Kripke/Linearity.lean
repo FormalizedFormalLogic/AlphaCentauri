@@ -28,6 +28,8 @@ variable {κ α : Type*} [Nonempty κ] {M : Model κ α} {x y : M.World} {A B : 
 
 namespace Model
 
+/-- Any two worlds accessible from the same world are comparable. Two worlds with no common
+predecessor may be incomparable, so that only the cones of `M` are chains. -/
 class IsLinear (M : Model κ α) : Prop where
   linear {x y z : M.World} : x ≺ y → x ≺ z → y ≺ z ∨ y = z ∨ z ≺ y
 

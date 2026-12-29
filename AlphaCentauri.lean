@@ -285,6 +285,7 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
+public import AlphaCentauri.Propositional.Boolean.Interpret
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency

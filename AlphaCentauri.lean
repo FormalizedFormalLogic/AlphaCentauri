@@ -188,6 +188,7 @@ public import AlphaCentauri.FirstOrder.ConstantExtension
 public import AlphaCentauri.FirstOrder.Incompleteness.Binumeration
 public import AlphaCentauri.FirstOrder.Incompleteness.BoundedAxiomatizability
 public import AlphaCentauri.FirstOrder.Incompleteness.CompleteExtension
+public import AlphaCentauri.FirstOrder.Incompleteness.DecidableFormula
 public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanInterpretability

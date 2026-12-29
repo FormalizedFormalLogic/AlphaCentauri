@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Axiomatizability
 public import AlphaCentauri.FirstOrder.ConstantExtension
@@ -83,7 +84,8 @@ section theory
 
 open _root_.FFL.Entailment
 
-variable {L : Language.{u}}
+variable {L : Language.{u}} {T : Theory L} {p : FirstOrder.Type L Empty k}
+  {N : Tarski.Struc.{w} L}
 
 /-- `T + p(c̄)`: `T` together with the formulas of `p`, their variables filled by new constants.
 - [Kay91, §8.1] -/
@@ -107,10 +109,19 @@ over `T`.
 def IsPrincipalOver (p : FirstOrder.Type L Empty k) (T : Theory L) : Prop :=
   ∃ ψ : Semisentence L k, T.addType p ⊢ lift ψ ∧ ∀ φ ∈ p, T ⊢ ∀¹* (ψ 🡒 φ)
 
+lemma strucOfTuple_models_addType_iff {a : Fin k → N} :
+    strucOfTuple N a ⊧* T.addType p ↔ N ⊧* T ∧ p.RealizedBy Empty.elim a := by
+  have h₁ (σ : Sentence L) : strucOfTuple N a ⊧
+      Semiformula.lMap (Language.Hom.add₁ L (Language.constant (Fin k))) σ ↔ N ⊧ σ :=
+    Semiformula.models_lMap
+  simp only [Theory.addType, Theory.lMap, Semantics.modelsSet_iff, Set.mem_union, Set.mem_image,
+    or_imp, forall_and, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, h₁,
+    strucOfTuple_models_lift_iff, RealizedBy]
+
 /-- A type over `T` is realized in some model of `T`, and a set of formulas realized in a model of
 `T` is a type over `T`.
 - [Kay91, §8.1] -/
-lemma isTypeOver_iff_exists_realized {T : Theory L} {p : FirstOrder.Type L Empty k} :
+lemma isTypeOver_iff_exists_realized :
     p.IsTypeOver T ↔ ∃ N : Tarski.Struc.{u} L, N ⊧* T ∧ p.Realized N Empty.elim := by
   constructor
   · intro h
@@ -125,11 +136,50 @@ lemma isTypeOver_iff_exists_realized {T : Theory L} {p : FirstOrder.Type L Empty
       exact (N.models_lift_iff φ).mp <| Semantics.modelsSet_iff.mp hN <| Or.inr ⟨φ, hφ, rfl⟩
   · rintro ⟨N, hN, a, ha⟩
     apply Theory.consistent_of_satisfiable
-    use strucOfTuple N a
-    apply Semantics.modelsSet_iff.mpr
-    rintro σ (hσ | ⟨φ, hφ, rfl⟩)
-    · exact Semantics.modelsSet_iff.mp (strucOfTuple_models_lMap_image N a hN) hσ
-    · exact (strucOfTuple_models_lift_iff N a φ).mpr <| ha φ hφ
+    exact ⟨strucOfTuple N a, strucOfTuple_models_addType_iff.mpr ⟨hN, ha⟩⟩
+
+/-- A principal type over a complete theory is realized in all models of the theory.
+- [Kay91, §8.1] -/
+lemma IsPrincipalOver.realized [Entailment.Complete T] (h : p.IsPrincipalOver T)
+    (hp : p.IsTypeOver T) (hN : N ⊧* T) : p.Realized N Empty.elim := by
+  obtain ⟨ψ, hψ, h⟩ := h
+  obtain ⟨K, hK, a, ha⟩ := isTypeOver_iff_exists_realized.mp hp
+  have h₁ : K ⊧ ∃¹* ψ := (models_iff (M := K)).mpr <| eval_exsClosure.mpr
+    ⟨a, (strucOfTuple_models_lift_iff K a ψ).mp <|
+      Theory.Proof.sound hψ <| strucOfTuple_models_addType_iff.mpr ⟨hK, ha⟩⟩
+  obtain ⟨b, hb⟩ : ∃ b, ψ.Evalb b := eval_exsClosure.mp <| (models_iff (M := N)).mp <|
+    (Theory.provable_iff_models hN).mp <| (Theory.provable_iff_models hK).mpr h₁
+  use b
+  intro φ hφ
+  have h₂ := eval_allClosure.mp ((models_iff (M := N)).mp <| Theory.Proof.sound (h φ hφ) hN) b
+  simpa [hb] using h₂
+
+/-- A complete type over a complete theory is principal if it is realized in a model of the theory
+by a tuple of definable elements. -/
+lemma RealizedBy.isPrincipalOver [Entailment.Complete T] {a : Fin k → N}
+    (ha : p.RealizedBy Empty.elim a)
+    (hdef : ∀ i, ∃ θ : Semisentence L 1, ∀ x, N ⊧/![x] θ ↔ x = a i)
+    (hN : N ⊧* T) (hp : p.IsCompleteOver T) : p.IsPrincipalOver T := by
+  have := hp.2
+  choose θ hθ using hdef
+  let ψ : Semisentence L k := Matrix.conj fun i ↦ θ i ⇜ ![#i]
+  have hψ (x : Fin k → N) : ψ.Evalb x ↔ x = a := by simp [ψ, hθ, funext_iff]
+  use ψ
+  and_intros
+  · apply (Theory.provable_iff_models (strucOfTuple_models_addType_iff.mpr ⟨hN, ha⟩)).mpr
+    exact (strucOfTuple_models_lift_iff N a ψ).mpr <| (hψ a).mpr rfl
+  · intro φ hφ
+    apply (Theory.provable_iff_models hN).mpr <| (models_iff (M := N)).mpr _
+    simpa [hψ] using ha φ hφ
+
+/-- A model of a complete theory in which every element is definable realizes exactly the principal
+ones among the complete types over the theory.
+- [Kay91] -/
+theorem realized_iff_isPrincipalOver [Entailment.Complete T]
+    (hdef : ∀ a : N, ∃ θ : Semisentence L 1, ∀ x, N ⊧/![x] θ ↔ x = a)
+    (hN : N ⊧* T) (hp : p.IsCompleteOver T) :
+    p.Realized N Empty.elim ↔ p.IsPrincipalOver T :=
+  ⟨fun ⟨_, ha⟩ ↦ ha.isPrincipalOver (fun _ ↦ hdef _) hN hp, fun h ↦ h.realized hp.1 hN⟩
 
 /-- A set of formulas with parameters `b` is finitely satisfied in `M` if and only if, with the
 parameters read as constants, it is a type over the theory of `(M, b)`.

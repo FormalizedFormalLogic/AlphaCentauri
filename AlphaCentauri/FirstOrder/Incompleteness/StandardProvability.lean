@@ -278,7 +278,7 @@ theorem ISigma.provable_standardProvability_imp_of_le {m n : ℕ} (h : m ≤ n)
   | step _ ih => exact C_trans ih (ISigma.provable_standardProvability_imp_succ _ σ)
 
 /-- `𝗜𝚺₁` proves that the consistency of `T` implies each `𝚷ᴬ₁` sentence provable in `T`. The class
-is the broad one, closed under bounded quantifiers and Boolean combinations. -/
+is the broad one, closed under bounded quantifiers, `⋏` and `⋎`. -/
 lemma provable_consistent_imp_of_provable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗣𝗔⁻ ⪯ T]
     {π : ArithmeticSentence} (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) (h : T ⊢ π) :
     𝗜𝚺₁ ⊢ T.consistent.val 🡒 π := by

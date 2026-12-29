@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
 public import Foundation.FirstOrder.Incompleteness.Essentially
 public import Foundation.FirstOrder.Tarski.Skolemization
 public import Mathlib.SetTheory.Cardinal.Continuum
@@ -138,19 +139,12 @@ theorem mk_completeExtensions :
         rw [Cardinal.mk_set, ← Cardinal.two_power_aleph0]
         exact Cardinal.power_le_power_left two_ne_zero Cardinal.mk_le_aleph0
   · obtain ⟨S, -, -, hS, hinj⟩ := exists_continuum_countable_models T
-    have h₁ (f : ℕ → Bool) (σ : ArithmeticSentence) (h : Semantics.theory (S f) ⊢ σ) : S f ⊧ σ :=
-      models_of_provable (M := S f) (Semantics.modelsTheory_theory (S f)) h
-    have h₂ (f : ℕ → Bool) : Entailment.Complete (Semantics.theory (S f) : ArithmeticTheory) := by
-      apply complete_def.mpr
-      intro σ
-      by_cases h : S f ⊧ σ
-      · exact .inl <| by_axm h
-      · exact .inr <| by_axm <| by simpa [Semantics.theory] using h
     calc
       𝔠 = #(ℕ → Bool) := by simp
       _ ≤ _ := Cardinal.mk_le_of_injective (f := fun f ↦ ⟨Semantics.theory (S f),
           fun σ hσ ↦ (hS f).models _ hσ,
-          Theory.consistent_of_satisfiable (Semantics.theory_satisfiable (S f)), h₂ f, h₁ f⟩)
+          Theory.consistent_of_satisfiable (Semantics.theory_satisfiable (S f)), inferInstance,
+          fun _ ↦ (Theory.provable_iff_models (Semantics.modelsTheory_theory (S f))).mp⟩)
         fun f g h ↦ hinj f g ⟨Set.ext_iff.mp (congrArg Subtype.val h) _⟩
 
 end FFL.FirstOrder.Arithmetic

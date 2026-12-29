@@ -155,63 +155,67 @@ end Logic.DRfnOr
 
 /-! ### Reflection for disjunctions -/
 
-/-- A classical logic closed under modus ponens contains `𝐒` if it contains `𝐃` and reflection for
-the disjunctions of a formula polarized for `𝚺` and one polarized for `𝚷`. -/
-theorem Logic.S_weakerThan_of {L : Logic α} [Entailment.Cl L] (hD : 𝐃 ⪯ L)
-    (h : ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ □(A ⋎ B) 🡒 A ⋎ B) : 𝐒 ⪯ L := by
-  classical
-  refine ⟨fun A hA ↦ ?_⟩
-  have hGL {B : Formula α} (h : 𝐆𝐋 ⊢ B) : L ⊢ B := hD.pbl (D.of_GL h)
-  set X := A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷
-  have h₁ : 𝐆𝐋 ⊢ (A.rflDisj X).conj 🡒 A := by
-    apply GL.iff_root_forces.mpr
-    intro κ _ M _ h₁
-    obtain ⟨x, Rx, hb, hx⟩ := RootedModel.exists_rel_of_forces_rflDisj h₁
-    have h₂ {B : Formula α} (hB : B ∈ A.subfmls) : M.root ⊩ B ↔ x ⊩ B := by
-      have := RootedModel.forces_root_withRoot_iff_of_forall_box (M := M) (N := M.toModel)
-        (x := x) (v := M M.root) (A := A) (fun a ha ↦
-          ⟨fun h ↦ hx (#a) (Finset.mem_union_left _ (Finset.mem_image_of_mem _ ha)) h,
-          fun h ↦ by_contra fun h' ↦
-            hx (∼#a) (Finset.mem_union_right _ (Finset.mem_image_of_mem _ ha)) h' h⟩) hb hB
-      rwa [RootedModel.withRoot.eq_self] at this
-    refine GL.iff_root_forces.mp (S.iff_provable_GL.mp hA) M <| forces_conj.mpr fun B hB ↦ ?_
-    obtain ⟨B, hB', rfl⟩ := Finset.mem_image.mp hB
-    exact fun h ↦ (h₂ <| subfmls_trans (FormulaFinset.mem_prebox.mp hB') mem_subfmls_box).mpr
-      (h x Rx)
-  refine hGL h₁ ⨀ FConj_iff_forall_provable.mpr fun B hB ↦ ?_
-  obtain ⟨Δ, hΔ, rfl⟩ := Finset.mem_image.mp hB
-  set Δ₁ := Δ.filter (·.Polarized 𝚺)
-  set Δ₂ := Δ.filter (·.Polarized 𝚷)
-  have h₂ : L ⊢ □(Δ₁.disj ⋎ Δ₂.disj) 🡒 Δ₁.disj ⋎ Δ₂.disj :=
-    h _ _ (Polarized.disj fun B hB ↦ (Finset.mem_filter.mp hB).2)
-      (Polarized.disj fun B hB ↦ (Finset.mem_filter.mp hB).2)
-  have h₃ : 𝐆𝐋 ⊢ Δ.disj 🡒 Δ₁.disj ⋎ Δ₂.disj := left_Fdisj_intro _ fun B hB ↦ by
-    have : B.Polarized 𝚺 ∨ B.Polarized 𝚷 := by
-      rcases Finset.mem_union.mp (Finset.mem_powerset.mp hΔ hB) with hB | hB
-      · obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hB
-        simp
-      · exact (Finset.mem_union.mp hB).imp polarized_of_mem_polarizedAtoms
-          polarized_of_mem_polarizedAtoms
-    rcases this with h | h
-    · exact C_trans (right_Fdisj_intro _ (Finset.mem_filter.mpr ⟨hB, h⟩)) or₁
-    · exact C_trans (right_Fdisj_intro _ (Finset.mem_filter.mpr ⟨hB, h⟩)) or₂
-  have h₄ : 𝐆𝐋 ⊢ Δ₁.disj ⋎ Δ₂.disj 🡒 Δ.disj :=
-    left_A_intro (CFDisjFDisj_of_subset (Finset.filter_subset _ _))
-      (CFDisjFDisj_of_subset (Finset.filter_subset _ _))
-  have h₅ := hGL h₄
-  have h₆ := hGL (normalOf.box_mono h₃)
-  cl_prover [h₂, h₅, h₆]
-
 /-- `𝐒` is `𝐃` with reflection for the disjunctions of a formula polarized for `𝚺` and one
 polarized for `𝚷`. -/
 theorem Logic.S_eq_sumMdp : (𝐒 : Logic α) = Logic.sumMdp 𝐃
     {C | ∃ A B : Formula α, A.Polarized 𝚺 ∧ B.Polarized 𝚷 ∧ C = □(A ⋎ B) 🡒 A ⋎ B} := by
+  classical
+  set L : Logic α := Logic.sumMdp 𝐃 _
   apply Logic.weakerThan_antisymm
-  · exact Logic.S_weakerThan_of ⟨fun _ ↦ sumMdp.mem₁⟩ fun A B hA hB ↦
-      sumMdp.mem₂ ⟨A, B, hA, hB, rfl⟩
+  · constructor
+    intro A hA
+    have hGL {B : Formula α} (h : 𝐆𝐋 ⊢ B) : L ⊢ B := sumMdp.mem₁ (D.of_GL h)
+    set X := A.polarizedAtoms 𝚺 ∪ A.polarizedAtoms 𝚷
+    have h₁ : 𝐆𝐋 ⊢ (A.rflDisj X).conj 🡒 A := by
+      apply GL.iff_root_forces.mpr
+      intro κ _ M _ h₁
+      obtain ⟨x, Rx, hb, hx⟩ := RootedModel.exists_rel_of_forces_rflDisj h₁
+      have h₂ {B : Formula α} (hB : B ∈ A.subfmls) : M.root ⊩ B ↔ x ⊩ B := by
+        have := RootedModel.forces_root_withRoot_iff_of_forall_box (M := M) (N := M.toModel)
+          (x := x) (v := M M.root) (A := A) (fun a ha ↦
+            ⟨fun h ↦ hx (#a) (Finset.mem_union_left _ (Finset.mem_image_of_mem _ ha)) h,
+            fun h ↦ by_contra fun h' ↦
+              hx (∼#a) (Finset.mem_union_right _ (Finset.mem_image_of_mem _ ha)) h' h⟩) hb hB
+        rwa [RootedModel.withRoot.eq_self] at this
+      refine GL.iff_root_forces.mp (S.iff_provable_GL.mp hA) M <| forces_conj.mpr fun B hB ↦ ?_
+      obtain ⟨B, hB', rfl⟩ := Finset.mem_image.mp hB
+      exact fun h ↦ (h₂ <| subfmls_trans (FormulaFinset.mem_prebox.mp hB') mem_subfmls_box).mpr
+        (h x Rx)
+    refine hGL h₁ ⨀ FConj_iff_forall_provable.mpr fun B hB ↦ ?_
+    obtain ⟨Δ, hΔ, rfl⟩ := Finset.mem_image.mp hB
+    set Δ₁ := Δ.filter (·.Polarized 𝚺)
+    set Δ₂ := Δ.filter (·.Polarized 𝚷)
+    have h₂ : L ⊢ □(Δ₁.disj ⋎ Δ₂.disj) 🡒 Δ₁.disj ⋎ Δ₂.disj :=
+      sumMdp.mem₂ ⟨_, _, Polarized.disj fun B hB ↦ (Finset.mem_filter.mp hB).2,
+        Polarized.disj fun B hB ↦ (Finset.mem_filter.mp hB).2, rfl⟩
+    have h₃ : 𝐆𝐋 ⊢ Δ.disj 🡒 Δ₁.disj ⋎ Δ₂.disj := left_Fdisj_intro _ fun B hB ↦ by
+      have : B.Polarized 𝚺 ∨ B.Polarized 𝚷 := by
+        rcases Finset.mem_union.mp (Finset.mem_powerset.mp hΔ hB) with hB | hB
+        · obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hB
+          simp
+        · exact (Finset.mem_union.mp hB).imp polarized_of_mem_polarizedAtoms
+            polarized_of_mem_polarizedAtoms
+      rcases this with h | h
+      · exact C_trans (right_Fdisj_intro _ (Finset.mem_filter.mpr ⟨hB, h⟩)) or₁
+      · exact C_trans (right_Fdisj_intro _ (Finset.mem_filter.mpr ⟨hB, h⟩)) or₂
+    have h₄ : 𝐆𝐋 ⊢ Δ₁.disj ⋎ Δ₂.disj 🡒 Δ.disj :=
+      left_A_intro (CFDisjFDisj_of_subset (Finset.filter_subset _ _))
+        (CFDisjFDisj_of_subset (Finset.filter_subset _ _))
+    have h₅ := hGL h₄
+    have h₆ := hGL (normalOf.box_mono h₃)
+    cl_prover [h₂, h₅, h₆]
   · apply sumMdp.weakerThan_of inferInstance
     rintro _ ⟨A, B, -, -, rfl⟩
     exact S.axiomT
+
+/-- A logic closed under modus ponens contains `𝐒` if it contains `𝐃` and reflection for the
+disjunctions of a formula polarized for `𝚺` and one polarized for `𝚷`. -/
+theorem Logic.S_weakerThan_of {L : Logic α} [ModusPonens L] (hD : 𝐃 ⪯ L)
+    (h : ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ □(A ⋎ B) 🡒 A ⋎ B) : 𝐒 ⪯ L := by
+  rw [S_eq_sumMdp]
+  apply sumMdp.weakerThan_of hD
+  rintro _ ⟨A, B, hA, hB, rfl⟩
+  exact h A B hA hB
 
 end FFL.ProvabilityLogic
 

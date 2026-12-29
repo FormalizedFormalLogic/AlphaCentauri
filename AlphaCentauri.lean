@@ -215,6 +215,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Iterate
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.LeivantOno
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform.Superexp
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
+public import AlphaCentauri.FirstOrder.Incompleteness.ScottSet
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
@@ -307,6 +308,7 @@ public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
 public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
 public import AlphaCentauri.ToMathlib.Computability.RE
+public import AlphaCentauri.ToMathlib.Computability.RecursiveIn
 public import AlphaCentauri.ToMathlib.Computability.ScottSet
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree

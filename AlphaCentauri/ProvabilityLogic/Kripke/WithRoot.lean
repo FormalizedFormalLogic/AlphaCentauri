@@ -1,8 +1,10 @@
 module
 
+public import AlphaCentauri.ProvabilityLogic.Kripke.Basic
+public import Foundation.ProvabilityLogic.Kripke.Rank
 public import Foundation.ProvabilityLogic.Kripke.Tail
+public import Mathlib.Basic.Countable.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Mathlib.Order.Filter.Finite
 
 /-!
 # Replacing the valuation of the root
@@ -20,14 +22,24 @@ variable {κ α : Type*} [Nonempty κ]
 
 namespace RootedModel
 
+open Classical in
 /-- `M` in which the root carries the valuation `v`. -/
-def withRoot (M : RootedModel κ α) (v : α → Prop) : RootedModel κ α where
-  Rel' := M.Rel'
-  Val' x a := (x = M.root ∧ v a) ∨ (x ≠ M.root ∧ M x a)
+noncomputable def withRoot (M : RootedModel κ α) (v : α → Prop) : RootedModel κ α where
+  toModel := M.overwrite (Function.update M.Val' M.root v)
   root := M.root
   root_rel := M.root_rel
 
 variable {M : RootedModel κ α} {v w : α → Prop} {A B : Formula α}
+
+lemma ne_root_of_rel [IsTrans _ M.Rel] [Std.Irrefl M.Rel] {x y : M.World} (R : x ≺ y) :
+    y ≠ M.root := by
+  rintro rfl
+  exact not_rel_root R
+
+@[simp]
+lemma withRoot_self : M.withRoot (M M.root) = M := by
+  rcases M
+  simp [withRoot, overwrite, Val]
 
 namespace withRoot
 
@@ -38,120 +50,111 @@ instance [Std.Irrefl M.Rel] : Std.Irrefl (M.withRoot v).Rel := inferInstanceAs (
 instance [M.IsGL] : (M.withRoot v).IsGL where
   toIsConverseWellFounded := inferInstanceAs (IsConverseWellFounded _ M.Rel)
 
-instance [M.IsFiniteGL] : (M.withRoot v).IsFiniteGL where
-  finite := IsFiniteGL.finite (M := M.toModel)
+@[simp]
+lemma val_root : (M.withRoot v) (M.withRoot v).root = v := by simp [withRoot, overwrite, Val]
 
-@[simp] lemma root_eq : (M.withRoot v).root = M.root := rfl
+lemma val_of_ne_root {x : M.World} (hx : x ≠ M.root) : (M.withRoot v) x = M x := by
+  simp [withRoot, overwrite, Val, hx]
 
-@[simp] lemma val_root {a : α} : (M.withRoot v) (M.withRoot v).root a ↔ v a := by
-  simp [withRoot, Val]
+@[simp]
+lemma forces_root_atom {a : α} : (M.withRoot v).root ⊩ #a ↔ v a := iff_of_eq <| congrFun val_root a
 
-@[simp] lemma forces_root_atom {a : α} : (M.withRoot v).root ⊩ #a ↔ v a := val_root
-
-@[simp] lemma eq_self : M.withRoot (M M.root) = M := by
-  have : (fun x a ↦ (x = M.root ∧ M M.root a) ∨ (x ≠ M.root ∧ M x a)) = M.Val' := by
-    funext x a
-    by_cases h : x = M.root
-    · simp [h, Val]
-    · simp [h, Val]
-  exact congrArg (fun V ↦ (⟨⟨M.Rel', V⟩, M.root, M.root_rel⟩ : RootedModel κ α)) this
-
-@[simp] lemma withRoot_withRoot : (M.withRoot v).withRoot w = M.withRoot w := by
-  have : (fun x a ↦ (x = M.root ∧ w a) ∨ (x ≠ M.root ∧ (M.withRoot v) x a)) =
-      (M.withRoot w).Val' := by
-    funext x a
-    by_cases h : x = M.root <;> simp [h, Val, withRoot]
-  exact congrArg (fun V ↦ (⟨⟨M.Rel', V⟩, M.root, M.root_rel⟩ : RootedModel κ α)) this
+@[simp]
+lemma forces_root_self : (M.withRoot (M M.root)).root ⊩ A ↔ M.root ⊩ A := by
+  rw [withRoot_self]
 
 variable [IsTrans _ M.Rel] [Std.Irrefl M.Rel]
 
 lemma forces_iff_of_ne_root {x : M.World} (hx : x ≠ M.root) :
     x ⊩[(M.withRoot v).toModel] A ↔ x ⊩[M.toModel] A := by
   induction A generalizing x with
-  | atom a =>
-    simp [withRoot, Val, hx]
+  | atom a => exact iff_of_eq <| congrFun (val_of_ne_root hx) a
   | falsum => rfl
   | imp A B ihA ihB => exact imp_congr (ihA hx) (ihB hx)
-  | box A ih =>
-    exact forall_congr' fun y ↦ imp_congr_right fun R ↦ ih <| by
-      rintro rfl
-      exact not_rel_root R
+  | box A ih => exact forall₂_congr fun y R ↦ ih <| ne_root_of_rel R
 
-@[simp] lemma forces_root_box_iff : (M.withRoot v).root ⊩ □A ↔ M.root ⊩ □A :=
-  forall_congr' fun y ↦ imp_congr_right fun R ↦ forces_iff_of_ne_root <| by
-    rintro rfl
-    exact not_rel_root R
+@[simp]
+lemma forces_root_box_iff : (M.withRoot v).root ⊩ □A ↔ M.root ⊩ □A :=
+  forall₂_congr fun _ R ↦ forces_iff_of_ne_root <| ne_root_of_rel R
 
 end withRoot
 
-/-- With the valuation `v` at the root of `M`, the root forces `B` for every subformula `□B` of `A`
-that it forces. -/
-def Reflects (M : RootedModel κ α) (v : α → Prop) (A : Formula α) [DecidableEq α] : Prop :=
-  ∀ B, □B ∈ A.subfmls → M.root ⊩ □B → (M.withRoot v).root ⊩ B
+/-- `pointModel v` as a rooted model. -/
+abbrev point (v : α → Prop) : RootedModel (Fin 1) α where
+  toModel := pointModel v
+  root := 0
+  root_rel _ h := absurd (Subsingleton.elim _ _) h
+
+@[simp]
+lemma withRoot_point : (point w).withRoot v = point v := by
+  simp [withRoot, overwrite, point, pointModel, funext_iff]
+
+lemma isReflexiveOf_withRoot_point_iff {Δ : FormulaFinset α} :
+    ((point w).withRoot v).root.IsReflexiveOf Δ ↔ ∀ B ∈ Δ, 0 ⊩[pointModel v] B := by
+  rw [withRoot_point]
+  simp [World.IsReflexiveOf, forces_imp, forces_box]
 
 variable [DecidableEq α]
 
-lemma forces_root_withRoot_iff_of_forall_box [IsTrans _ M.Rel] [Std.Irrefl M.Rel] {κ' : Type*}
-    [Nonempty κ'] {N : Model κ' α} {x : N.World}
-    (hv : ∀ a ∈ A.atoms, N x a ↔ v a)
-    (hb : ∀ B, □B ∈ A.subfmls → (x ⊩ □B ↔ M.root ⊩ □B)) (hB : B ∈ A.subfmls) :
-    (M.withRoot v).root ⊩ B ↔ x ⊩ B := by
-  induction B with
-  | atom a =>
-    exact withRoot.val_root.trans (hv a <| atoms_subset_of_mem_subfmls hB (by simp)).symm
-  | falsum => rfl
-  | imp B C ihB ihC =>
-    exact imp_congr (ihB (subfmls_trans hB (by grind))) (ihC (subfmls_trans hB (by grind)))
-  | box B => exact withRoot.forces_root_box_iff.trans (hb B hB).symm
+variable [IsTrans _ M.Rel] [Std.Irrefl M.Rel]
 
-/-- The point of the tail with the valuation `V i` forces the same subformulas of `A` as the root
-of `M` with this valuation. -/
-lemma forces_toFreeTail_iff_of_reflects [IsTrans _ M.Rel] [Std.Irrefl M.Rel] {V : ℕ∞ → α → Prop}
-    (h : ∀ n : ℕ, M.Reflects (V n) A) (hB : B ∈ A.subfmls) (i : ℕ∞) :
-    Sum.inr i ⊩[((M.withRoot (V 0)).toModel.toFreeTail V).toModel] B ↔
+/-- If a point above the root agrees with it on the boxed subformulas of `A`, then the root is
+reflexive for them once it carries the valuation of this point. -/
+lemma isReflexiveOf_withRoot_of_rel {x : M.World} (Rx : M.root ≺ x)
+    (ha : ∀ a ∈ A.atoms, v a ↔ M x a) (hb : ∀ B, □B ∈ A.subfmls → (x ⊩ □B ↔ M.root ⊩ □B)) :
+    (M.withRoot v).root.IsReflexiveOf A.subfmls.prebox := by
+  intro B hB h
+  replace hB := FormulaFinset.mem_prebox.mp hB
+  have h₁ : B ∈ A.subfmls := subfmls_trans hB mem_subfmls_box
+  have h₂ : (M.withRoot v).root ⊩ B ↔ x ⊩ B := forces_congr_of_atoms_of_box
+    (by simpa using fun a h ↦ ha a (atoms_subset_of_mem_subfmls h₁ h))
+    (by simpa using fun C h ↦ (hb C (subfmls_trans h₁ h)).symm)
+  exact h₂.mpr <| withRoot.forces_root_box_iff.mp h x Rx
+
+/-- If the root of `M.withRoot (V n)` is reflexive for the boxed subformulas of `A` for every
+`n : ℕ`, then the point `i` of the chain with the valuations `V` forces the same subformulas of `A`
+as the root of `M.withRoot (V i)`. -/
+lemma forces_toFreeTail_iff_of_isReflexiveOf {V : ℕ∞ → α → Prop}
+    (h : ∀ n : ℕ, (M.withRoot (V n)).root.IsReflexiveOf A.subfmls.prebox) (hB : B ∈ A.subfmls)
+    (i : ℕ∞) : Sum.inr i ⊩[((M.withRoot (V 0)).toModel.toFreeTail V).toModel] B ↔
       (M.withRoot (V i)).root ⊩ B := by
   induction B generalizing i with
-  | atom a => exact (withRoot.val_root (M := M)).symm
+  | atom a => exact (withRoot.forces_root_atom (M := M)).symm
   | falsum => rfl
-  | imp B C ihB ihC =>
-    exact imp_congr (ihB (subfmls_trans hB (by grind)) i) (ihC (subfmls_trans hB (by grind)) i)
+  | imp B C ihB ihC => exact imp_congr (ihB (by grind) i) (ihC (by grind) i)
   | box B ih =>
+    have h₁ (n : ℕ) (hr : M.root ⊩ □B) : (M.withRoot (V n)).root ⊩ B :=
+      h n B (by simpa) <| withRoot.forces_root_box_iff.mpr hr
     rw [withRoot.forces_root_box_iff]
     constructor
-    · intro hi x Rx
-      exact (withRoot.forces_iff_of_ne_root (by rintro rfl; exact not_rel_root Rx)).mp <|
+    · intro hi x R
+      exact (withRoot.forces_iff_of_ne_root <| ne_root_of_rel R).mp <|
         toFreeTail.forces_inl.mp <| hi (.inl x) trivial
     · rintro hr (x | j) R
       · apply toFreeTail.forces_inl.mpr
         by_cases hx : x = M.root
-        · exact hx ▸ h 0 B hB hr
+        · exact hx ▸ h₁ 0 hr
         · exact (withRoot.forces_iff_of_ne_root hx).mpr <| hr x (M.root_rel x hx)
       · obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.mp (ne_top_of_lt (toFreeTail.rel_inr_inr.mp R))
-        exact (ih (subfmls_trans hB (by grind)) m).mpr <| h m B hB hr
+        exact (ih (subfmls_trans hB mem_subfmls_box) m).mpr <| h₁ m hr
+
+/-- If the root is reflexive for the boxed subformulas of `A` once it carries any of the valuations
+`v i`, then it forces `A` as soon as `A` holds at the top of the chains in which the top carries the
+valuation of the root and each `v i` occurs infinitely often. -/
+lemma forces_root_of_forall_toFreeTail {ι : Type*} [Nonempty ι] [Countable ι] {v : ι → α → Prop}
+    (hv : ∀ i, (M.withRoot (v i)).root.IsReflexiveOf A.subfmls.prebox)
+    (h : ∀ V : ℕ∞ → α → Prop, V ⊤ = M M.root → (∀ i, ∃ᶠ n : ℕ in atTop, V n = v i) →
+      Sum.inr ⊤ ⊩[((M.withRoot (V 0)).toModel.toFreeTail V).toModel] A) : M.root ⊩ A := by
+  obtain ⟨e, he⟩ := exists_surjective_nat ι
+  let V (i : ℕ∞) : α → Prop := if i = ⊤ then M M.root else v (e i.toNat.unpair.1)
+  apply (withRoot.forces_root_self (M := M)).mp
+  apply (forces_toFreeTail_iff_of_isReflexiveOf (V := V) (by simp [V, hv]) mem_subfmls_self ⊤).mp
+  apply h V rfl
+  intro i
+  obtain ⟨k, rfl⟩ := he i
+  apply frequently_atTop.mpr
+  intro n
+  exact ⟨k.pair n, k.right_le_pair n, by simp [V]⟩
 
 end RootedModel
-
-/-! ### Chains below a point -/
-
-namespace Model.toFreeTail
-
-variable {M : Model κ α} {V : ℕ∞ → α → Prop}
-
-/-- Every large point of the chain forces the same formulas `□B`, `B ∈ X`, as the root. -/
-lemma eventually_forces_box_iff (X : FormulaFinset α) : ∀ᶠ n : ℕ in atTop,
-    ∀ B ∈ X, (Sum.inr (n : ℕ∞) ⊩[(M.toFreeTail V).toModel] □B ↔
-      Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] □B) := by
-  rw [eventually_all_finset]
-  intro B _
-  by_cases h : Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] □B
-  · exact .of_forall fun n ↦ iff_of_true (forces_box_of_root h _) h
-  · obtain ⟨y, Ry, hy⟩ := not_forces_box.mp h
-    obtain ⟨k, hk⟩ := eventually_rel Ry
-    filter_upwards [eventually_ge_atTop k] with n hn
-    exact iff_of_false (fun h' ↦ hy (h' y (hk n hn))) h
-
-end Model.toFreeTail
-
 end FFL.ProvabilityLogic.Kripke
-
-end

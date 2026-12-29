@@ -303,6 +303,7 @@ public import AlphaCentauri.ToMathlib.Computability.Halting
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
 public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
+public import AlphaCentauri.ToMathlib.Computability.RE
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

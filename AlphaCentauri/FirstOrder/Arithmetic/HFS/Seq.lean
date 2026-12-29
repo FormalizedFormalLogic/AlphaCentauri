@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.HFS.Seq
+public import Foundation.FirstOrder.Arithmetic.HFS.PRF
 
 /-!
 # Coded sequences in models of `𝗜𝚺₁`
@@ -79,5 +79,91 @@ theorem exists_not_seq (a : V) : ∃ s, a < s ∧ ¬Seq s := by
     have h₁ : a + 1 < lh {⟪a + 1, 0⟫} := h.lt_lh_of_mem (x := 0) (by simp)
     obtain ⟨y, hy⟩ := h.exists <| pos_of_gt h₁
     simp at hy
+
+/-! ## The product of a sequence -/
+
+namespace SeqProdBelow
+
+def blueprint : PR.Blueprint 1 where
+  zero := .mkSigma “y s. y = 1”
+  succ := .mkSigma “y ih n s. ∃ x, !znthDef x s n ∧ y = ih * x”
+
+noncomputable def construction : PR.Construction V blueprint where
+  zero _ := 1
+  succ v n ih := ih * znth (v 0) n
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [blueprint]
+
+end SeqProdBelow
+
+open SeqProdBelow
+
+/-- The product of the first `n` entries of the coded sequence `s`. -/
+noncomputable def seqProdBelow (s n : V) : V := construction.result ![s] n
+
+@[simp]
+lemma seqProdBelow_zero (s : V) : seqProdBelow s 0 = 1 := by
+  simp [seqProdBelow, construction]
+
+lemma seqProdBelow_succ (s n : V) : seqProdBelow s (n + 1) = seqProdBelow s n * znth s n := by
+  simp [seqProdBelow, construction]
+
+/-- The product of the entries of the coded sequence `s`.
+- [HP98] -/
+noncomputable def seqProd (s : V) : V := seqProdBelow s (lh s)
+
+def seqProdBelowDef : 𝚺ᴬ₁.Semisentence 3 := blueprint.resultDef |>.rew (Rew.subst ![#0, #2, #1])
+
+instance seqProdBelow_defined : 𝚺ᴬ₁-Function₂ (seqProdBelow : V → V → V) via seqProdBelowDef :=
+  .mk fun v ↦ by simp [construction.result_defined_iff, seqProdBelowDef]; rfl
+
+instance seqProdBelow_definable : 𝚺ᴬ₁-Function₂ (seqProdBelow : V → V → V) :=
+  seqProdBelow_defined.to_definable
+
+instance seqProdBelow_definable' (Γ m) : Γᴬ_[m + 1]-Function₂ (seqProdBelow : V → V → V) :=
+  seqProdBelow_definable.of_sigmaOne
+
+def seqProdDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
+  “y s. ∃ l, !lhDef l s ∧ !seqProdBelowDef y s l”
+
+instance seqProd_defined : 𝚺ᴬ₁-Function₁ (seqProd : V → V) via seqProdDef := .mk fun v ↦ by
+  simp [seqProdDef, seqProd]
+
+instance seqProd_definable : 𝚺ᴬ₁-Function₁ (seqProd : V → V) := seqProd_defined.to_definable
+
+instance seqProd_definable' (Γ m) : Γᴬ_[m + 1]-Function₁ (seqProd : V → V) :=
+  seqProd_definable.of_sigmaOne
+
+lemma seqProd_of_not_seq (hs : ¬Seq s) : seqProd s = 1 := by
+  simp [seqProd, lh_prop_of_not_seq hs]
+
+@[simp]
+lemma seqProd_empty : seqProd (∅ : V) = 1 := by
+  simp [seqProd]
+
+lemma Seq.seqProd_seqCons (hs : Seq s) (x : V) : seqProd (s ⁀' x) = seqProd s * x := by
+  have h : ∀ n ≤ lh s, seqProdBelow (s ⁀' x) n = seqProdBelow s n := by
+    intro n
+    induction n using ISigma1.sigma1_succ_induction
+    · definability
+    case zero => simp
+    case succ n ih =>
+      intro hn
+      replace hn : n < lh s := succ_le_iff_lt.mp hn
+      rw [seqProdBelow_succ, seqProdBelow_succ, ih hn.le, hs.znth_seqCons_of_lt hn]
+  rw [seqProd, hs.lh_seqCons, seqProdBelow_succ, h _ le_rfl, hs.znth_seqCons_lh, seqProd]
+
+lemma znth_dvd_seqProd (hi : i < lh s) : znth s i ∣ seqProd s := by
+  suffices ∀ n, i < n → znth s i ∣ seqProdBelow s n from this _ hi
+  intro n
+  induction n using ISigma1.sigma1_succ_induction
+  · definability
+  case zero => simp
+  case succ n ih =>
+    intro hi
+    rw [seqProdBelow_succ]
+    rcases (lt_succ_iff_le.mp hi).lt_or_eq with hi | rfl
+    · exact (ih hi).mul_right _
+    · exact dvd_mul_left _ _
 
 end FFL.FirstOrder.Arithmetic

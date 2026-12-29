@@ -297,6 +297,7 @@ public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Basic
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Level
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Mixed
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Sigma
@@ -311,6 +312,7 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Trace
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
 public import AlphaCentauri.ProvabilityLogic.D.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
+public import AlphaCentauri.ProvabilityLogic.DRfn.Mixed
 public import AlphaCentauri.ProvabilityLogic.DRfn.Order
 public import AlphaCentauri.ProvabilityLogic.Formula
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
@@ -329,6 +331,7 @@ public import AlphaCentauri.ProvabilityLogic.Kripke.WithRoot
 public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.S.Basic
 public import AlphaCentauri.ProvabilityLogic.Trace
+public import AlphaCentauri.ProvabilityLogic.Truth
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.Syntax.Predicate.Quantifier
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.Orderability

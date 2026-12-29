@@ -22,6 +22,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Assignment
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Diagonal
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Computable
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Normalization
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
@@ -169,6 +170,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
+public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.TA.CountableModels

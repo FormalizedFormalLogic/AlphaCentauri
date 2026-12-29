@@ -69,6 +69,56 @@ lemma setOf_cutClosureFormula :
     {x : V | V ⊧/![x] (cutClosureFormula φ)} = cutClosure {x | V ⊧/![x] φ} := by
   simp [cutClosureFormula, cutClosure]
 
+section image
+
+open Tarski.Structure (HomClass EmbeddingClass)
+
+variable {W : Type*} [ORingStructure W] (ι : V ↪ₛ[ℒₒᵣ] W) (I : Set V)
+
+lemma addCore_image : addCore (ι '' I) = ι '' addCore I := by
+  have h₁ (x y : V) : ι x = ι y ↔ x = y := (EmbeddingClass.map_inj ι).eq_iff
+  ext y
+  constructor
+  · rintro ⟨⟨x, hx, rfl⟩, h⟩
+    simp_all [addCore, ← HomClass.map_add]
+  · rintro ⟨x, ⟨hx, h⟩, rfl⟩
+    simp_all [addCore, ← HomClass.map_add]
+
+lemma mulCore_image : mulCore (ι '' I) = ι '' mulCore I := by
+  have h₁ (x y : V) : ι x = ι y ↔ x = y := (EmbeddingClass.map_inj ι).eq_iff
+  ext y
+  constructor
+  · rintro ⟨⟨x, hx, rfl⟩, h⟩
+    simp_all [mulCore, ← HomClass.map_mul]
+  · rintro ⟨x, ⟨hx, h⟩, rfl⟩
+    simp_all [mulCore, ← HomClass.map_mul]
+
+variable {ι I}
+
+lemma downCore_image (hI : ∀ x ∈ I, ∀ y < ι x, y ∈ Set.range ι) :
+    downCore (ι '' I) = ι '' downCore I := by
+  have h₁ (x y : V) : ι x = ι y ↔ x = y := (EmbeddingClass.map_inj ι).eq_iff
+  ext y
+  constructor
+  · intro h
+    obtain ⟨x, hx, rfl⟩ := h y (Or.inl rfl)
+    apply Set.mem_image_of_mem ι
+    rintro y (rfl | hy)
+    · exact hx
+    · simpa [h₁] using h (ι y) (Or.inr (by simpa using hy))
+  · rintro ⟨x, h, rfl⟩ y (rfl | hy)
+    · exact Set.mem_image_of_mem ι <| h x (Or.inl rfl)
+    · obtain ⟨y, rfl⟩ := hI x (h x (Or.inl rfl)) y hy
+      exact Set.mem_image_of_mem ι <| h y (Or.inr (by simpa using hy))
+
+/-- An embedding commutes with `cutClosure` on a set whose image has only elements of the range of
+the embedding below it. -/
+lemma cutClosure_image (hI : ∀ x ∈ I, ∀ y < ι x, y ∈ Set.range ι) :
+    cutClosure (ι '' I) = ι '' cutClosure I := by
+  simp only [cutClosure, downCore_image hI, addCore_image, mulCore_image]
+
+end image
+
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {I : Set V} {x y z : V}
 
 lemma IsInductive.downCore (hI : IsInductive I) : IsInductive (downCore I) := by

@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Incompleteness.Reflexive
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.FiniteSubtheory
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Interpretability.Interpretable
 public import AlphaCentauri.FirstOrder.LK.Interpretation.Basic
@@ -62,8 +62,20 @@ theorem ISigma1_not_interprets_ISigma2 : 𝗜𝚺₁ ⋫ 𝗜𝚺₂ := by
   have : 𝗜𝚺₁ ∪ 𝗜𝚺₁.Con ⪯ 𝗜𝚺₂ := ISigma_union_con_weakerThan_ISigma (by decide)
   exact not_interprets_ISigma1_union_con.of_right (DirectInterpretation.ofWeakerThan _ _)
 
-theorem RobinsonQ_not_interprets_Peano : 𝗤 ⋫ 𝗣𝗔 := by
-  have : 𝗜𝚺₁ ∪ 𝗤.Con ⪯ 𝗣𝗔 := ISigma1_union_con_RobinsonQ_equiv_ISigma1.le.trans inferInstance
+/-- A finite theory `W` weaker than a consistent extension `T` of `𝗣𝗔` does not interpret `T`.
+- [Lin97] -/
+theorem not_interprets_of_finite {T W : ArithmeticTheory} [𝗣𝗔 ⪯ T] [Entailment.Consistent T]
+    [𝗘𝗤 ℒₒᵣ ⪯ W] [W ⪯ T] (hW : W.Finite) : W ⋫ T := by
+  let _ := Theory.Presentation.ofFinite W hW
+  have : Entailment.Consistent W := .of_le ‹_› ‹W ⪯ T›
+  have : 𝗜𝚺₁ ∪ W.Con ⪯ T := Entailment.WeakerThan.ofAxm! <| by
+    rintro σ (hσ | rfl)
+    · exact ((inferInstance : 𝗜𝚺₁ ⪯ 𝗣𝗔).trans ‹_›).pbl <| Entailment.by_axm hσ
+    · exact provable_consistent_of_interpretable hW ⟨DirectInterpretation.ofWeakerThan _ _⟩
   exact not_interprets_ISigma1_union_con.of_right (DirectInterpretation.ofWeakerThan _ _)
+
+theorem RobinsonQ_not_interprets_Peano : 𝗤 ⋫ 𝗣𝗔 := by
+  have : 𝗤 ⪯ 𝗣𝗔 := (inferInstance : 𝗤 ⪯ 𝗣𝗔⁻).trans inferInstance
+  exact not_interprets_of_finite RobinsonQ.finite
 
 end FFL.FirstOrder.Arithmetic

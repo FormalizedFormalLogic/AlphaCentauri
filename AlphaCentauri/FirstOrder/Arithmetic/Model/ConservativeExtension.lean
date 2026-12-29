@@ -1,9 +1,8 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.Definability.Parameter
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
-public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import Mathlib.Order.Filter.FilterProduct
 public import Mathlib.SetTheory.Cardinal.Arithmetic
 
@@ -619,5 +618,40 @@ theorem exists_proper_elementary_endExtension (M : Type u) [ORingStructure M] [M
 
 /-- The MacDowell–Specker theorem. -/
 alias macDowell_specker := exists_proper_elementary_endExtension
+
+/-- The standard model has an elementary extension which is not conservative. Like every elementary
+extension of the standard model, it is an end extension.
+- [Kay91, Exercise 8.8] -/
+theorem exists_not_isConservativeEmbedding_nat :
+    ∃ (K : Type) (_ : ORingStructure K) (e : ℕ ≺ₑ[ℒₒᵣ] K), ¬IsConservativeEmbedding e.emb := by
+  obtain ⟨S, hS⟩ : ∃ S : Set ℕ, ¬ℒₒᵣ-predicate (· ∈ S) := by
+    by_contra h
+    rw [not_exists_not] at h
+    choose φ hφ using fun S ↦ (h S).definable
+    apply Function.cantor_injective (Encodable.encode ∘ φ)
+    intro S T hST
+    replace hST : φ S = φ T := Encodable.encode_injective hST
+    ext n
+    exact (hφ S ![n]).symm.trans <| hST ▸ hφ T ![n]
+  obtain ⟨K, _, _, e, a, rfl⟩ := exists_elementarySubstructure_mem_standardSystem ℕ S
+  have h₁ {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (b : M) : ℒₒᵣ-predicate (· ∈ b) := by
+    have h : ℒₒᵣ-relation[M] (· ∈ ·) := Defined.to_definable ⟨bit_defined.df⟩
+    exact h.comp (.projection 0) (.const b)
+  have h₂ (n : ℕ) : e n = n := by
+    induction n with
+    | zero => simp
+    | succ n ih => simp [ih]
+  let e' : ℕ ⊆ₑ K := .ofInitial e.emb <| by
+    intro n y hy
+    obtain ⟨m, rfl⟩ := eq_nat_of_lt_nat (hy.trans_eq (h₂ n))
+    exact ⟨m, h₂ m⟩
+  use K, inferInstance, ⟨e, ?_⟩
+  · intro h
+    exact hS <| (h _ (h₁ a)).of_iff fun n ↦ by simp [h₂]
+  · intro h
+    obtain ⟨b, rfl⟩ := h a
+    apply hS
+    rw [show e b = e' b from rfl, e'.codedSet_emb]
+    simpa using h₁ b
 
 end FFL.FirstOrder.Arithmetic

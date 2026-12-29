@@ -279,6 +279,28 @@ lemma Tarski.Structure.ElementaryEquiv.existsUnique_iff [Nonempty M] [Nonempty N
   simpa [existsUnique, models_iff, ExistsUnique, Matrix.constant_eq_singleton] using
     ElementaryEquiv.models (L := L) (M₁ := M) (M₂ := N) (φ := ∃¹! θ)
 
+/-- Let `e` be an elementary extension of ordered structures such that some element of `N` is above
+every element of `M`. Such an element satisfying `θ`, a formula with parameters from `M`, exists if
+and only if the elements of `M` satisfying `θ` are unbounded in `M`.
+- [Kay91, Exercise 8.6] -/
+theorem ElementarySubstructureOn.exists_above_eval_iff_unbounded [Nonempty M] [L.LT] [LT M]
+    [Preorder N] [Tarski.Structure.LT L M] [Tarski.Structure.LT L N] {e : M ≼ₑ[L] N}
+    (h : ∃ d, ∀ b, e b < d) {ξ : Type*} (θ : Semiformula L ξ 1) (f : ξ → M) :
+    (∃ c, (∀ b, e b < c) ∧ θ.Eval ![c] (e ∘ f)) ↔ ∀ b, ∃ x, b < x ∧ θ.Eval ![x] f := by
+  constructor
+  · rintro ⟨c, hc, hθ⟩ b
+    have h₁ : (∃ x, e b < x ∧ θ.Eval ![x] (e ∘ f)) ↔ ∃ x, b < x ∧ θ.Eval ![x] f := by
+      simpa using IsElementary.eval_iff_of_rewriteMap e.isElementary (φ := “y. ∃ x, y < x ∧ !θ x”)
+        (fun _ ↦ trivial) ![b] f
+    exact h₁.mp ⟨c, hc b, hθ⟩
+  · intro hθ
+    obtain ⟨d, hd⟩ := h
+    have h₁ : (∀ y, ∃ x, y < x ∧ θ.Eval ![x] (e ∘ f)) ↔ ∀ y, ∃ x, y < x ∧ θ.Eval ![x] f := by
+      simpa using IsElementary.eval_iff_of_rewriteMap e.isElementary (φ := “∀ y, ∃ x, y < x ∧ !θ x”)
+        (fun _ ↦ trivial) ![] f
+    obtain ⟨c, hc, hθc⟩ := h₁.mpr hθ d
+    exact ⟨c, fun b ↦ (hd b).trans hc, hθc⟩
+
 end
 
 /-! ## Conservative embeddings -/

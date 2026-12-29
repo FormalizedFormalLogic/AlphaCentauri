@@ -287,6 +287,9 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentThe
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano

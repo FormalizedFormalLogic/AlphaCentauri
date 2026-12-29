@@ -39,16 +39,13 @@ lemma nat_nth {P : ℕ → Prop} (hP : PrimrecPred P) {f : ℕ → ℕ} (hf : Pr
   | zero => rfl
   | succ n ih =>
     have h₃ : Nat.nth P n < Nat.nth P (n + 1) := (Nat.nth_lt_nth hP').mpr n.lt_succ_self
-    have h₄ {x : ℕ} (hx : Nat.nth P n < x) (hPx : P x) : Nat.nth P (n + 1) ≤ x := by
-      by_contra! h
-      exact hx.not_ge <| Nat.le_nth_of_lt_nth_succ h hPx
     obtain ⟨x, hx, hxf, hPx⟩ := h (Nat.nth P n)
     simp only [ih]
     apply Nat.findGreatest_eq_iff.mpr
     and_intros
-    · exact (h₄ hx hPx).trans hxf
+    · exact ((Nat.nth_add_one_le_iff hP' hPx).mpr hx).trans hxf
     · intro _ y hy h
-      exact hy.not_ge <| h₄ h.1 h.2
+      exact hy.not_ge <| (Nat.nth_add_one_le_iff hP' h.2).mpr h.1
     · intro y hy _ h
       exact h _ hy ⟨h₃, Nat.nth_mem_of_infinite hP' _⟩
 

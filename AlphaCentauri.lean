@@ -31,6 +31,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sym
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Conservativity
+public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Finite
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.FromDeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Strong
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.WithoutExp
@@ -96,6 +97,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.CutCardinality
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableElements
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.OmittingTypes
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.OrderType
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Saturation
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Tennenbaum
@@ -105,6 +107,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Position
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Bertrand.Sizes
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.DirectSummand
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.EuclideanDivision
+public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.GreatestCommonDivisor
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.IrrationalSqrtTwo
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.ElementaryNumberTheory.QuadraticResidue
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Factorial
@@ -200,6 +203,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Second.CutProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.ElementaryArithmetic
 public import AlphaCentauri.FirstOrder.Incompleteness.Second.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.StandardProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.Tarski
 public import AlphaCentauri.FirstOrder.LK.Induction.Basic
 public import AlphaCentauri.FirstOrder.LK.Induction.Forcing
 public import AlphaCentauri.FirstOrder.LK.Induction.Theory
@@ -213,6 +217,7 @@ public import AlphaCentauri.FirstOrder.LK.Interpretation.Undecidability
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
+public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
 public import AlphaCentauri.FirstOrder.Tarski.CountableModels
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
 public import AlphaCentauri.FirstOrder.Tarski.Elementary

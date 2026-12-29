@@ -19,7 +19,24 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment ProvabilityAbstraction
 
-variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {π : ArithmeticSentence}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
+
+lemma union_Conω_weakerThan_union_localReflection : T ∪ T.Conω ⪯ T ∪ 𝗥𝗳𝗻 T := by
+  apply WeakerThan.ofAxm!
+  rintro σ (hσ | ⟨n, rfl⟩)
+  · exact by_axm <| Set.mem_union_left _ hσ
+  · apply provable_neg_iterate_standardProvability_bot _ n
+    rintro _ ⟨σ, -, rfl⟩
+    exact by_axm <| Set.mem_union_right _ ⟨σ, trivial, rfl⟩
+
+private lemma height_eq_top_of_consistent_union_Conω (h : Consistent (T ∪ T.Conω)) :
+    T.height = ⊤ := by
+  apply Provability.height_eq_top_iff.mpr
+  intro n hn
+  have h₁ : T ∪ T.Conω ⊢ ∼T.standardProvability^[n] ⊥ := by_axm <| Set.mem_union_right _ ⟨n, rfl⟩
+  exact h.not_bot <| neg_mdp h₁ <| WeakerThan.pbl hn
+
+variable [𝗜𝚺₁ ⪯ T] {π : ArithmeticSentence}
 
 lemma provable_standardProvability_imp_or_iterate (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π)
     {ρ : ArithmeticSentence} {i : ℕ} (h : T ⊢ ρ 🡒 π ⋎ T.standardProvability^[i] ⊥) :
@@ -130,25 +147,22 @@ lemma union_range_iterCon_consistent_equiv_Conω :
     · exact C_of_E_mp (h n (WeakerThan.ofSubset Set.subset_union_left))
         ⨀ by_axm (Set.mem_union_right _ ⟨n, rfl⟩)
 
-/-- For a `𝚺ᴬ₁`-sound `T`, the extension of `T` by all iterated consistency statements
-`Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻 T`.
-- [Lin97, §4.1, Theorem 4(a)] -/
-theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
-    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻 T := by
-  have h₁ : T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪯ T ∪ 𝗥𝗳𝗻 T := by
-    apply WeakerThan.ofAxm!
-    rintro φ (hφ | ⟨n, rfl⟩)
-    · exact by_axm (Set.mem_union_left _ hφ)
-    · exact (iterCon_weakerThan_localReflection (n + 1)).pbl (by_axm (Set.mem_union_right _ rfl))
-  obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_turingOmega (T := T)
+/-- The `𝚷ᴬ₁` sentences provable in `T ∪ 𝗥𝗳𝗻 T` are those which follow in `𝗜𝚺₁` from an iterated
+consistency statement of `T`. -/
+lemma provable_localReflection_iff_provable_conItr_imp (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) :
+    T ∪ 𝗥𝗳𝗻 T ⊢ π ↔ ∃ n, 𝗜𝚺₁ ⊢ T.standardProvability.conItr n 🡒 π := by
   constructor
-  · exact h₁
   · intro h
-    apply not_provable_localReflectionOn_union (n := 0) (Γ := 𝚷) hU
-      (union_range_iterCon_consistent_equiv_Conω.trans e) (Consistent.of_le inferInstance h₁)
-    intro σ hσ
-    exact h.pbl <| by_axm <| Set.mem_union_right _ <|
-      T.standardProvability.localReflectionOn_mono (Γ' := fun _ ↦ True) (fun _ _ ↦ trivial) hσ
+    obtain ⟨n, h⟩ := (provable_localReflection_iff_provable_iterCon hπ).mp h
+    have : 𝗣𝗔⁻ ⪯ T.iterCon n :=
+      ((inferInstance : 𝗣𝗔⁻ ⪯ 𝗜𝚺₁).trans inferInstance : 𝗣𝗔⁻ ⪯ T).trans (weakerThan_iterCon n)
+    use n + 1
+    cl_prover [provable_consistent_imp_of_provable hπ h,
+      provable_iterCon_iff_not_iterate_standardProvability_bot (T := T) n]
+  · rintro ⟨n, h⟩
+    have : 𝗜𝚺₁ ⪯ T ∪ 𝗥𝗳𝗻 T := (inferInstance : 𝗜𝚺₁ ⪯ T).trans inferInstance
+    exact WeakerThan.pbl h ⨀ union_Conω_weakerThan_union_localReflection.pbl
+      (by_axm <| Set.mem_union_right _ ⟨n, rfl⟩)
 
 /-- Every `𝚷ᴬ₁` sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `𝗜𝚺₁` together with the iterated
 consistency statements of `T`.
@@ -156,13 +170,56 @@ consistency statements of `T`.
 theorem union_localReflection_conservative_ISigma1_union_Conω :
     T ∪ 𝗥𝗳𝗻 T ⪯[ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1] 𝗜𝚺₁ ∪ T.Conω := by
   intro π hπ h
-  obtain ⟨n, h⟩ := (provable_localReflection_iff_provable_iterCon hπ.hierarchy).mp h
-  have : 𝗣𝗔⁻ ⪯ T.iterCon n :=
-    ((inferInstance : 𝗣𝗔⁻ ⪯ 𝗜𝚺₁).trans inferInstance : 𝗣𝗔⁻ ⪯ T).trans (weakerThan_iterCon n)
-  have h₁ := provable_consistent_imp_of_provable hπ.hierarchy h
-  have h₂ := provable_iterCon_iff_not_iterate_standardProvability_bot (T := T) n
-  have h₃ : 𝗜𝚺₁ ⊢ T.standardProvability.conItr (n + 1) 🡒 π := by cl_prover [h₁, h₂]
-  exact WeakerThan.pbl h₃ ⨀ by_axm (Set.mem_union_right _ ⟨n + 1, rfl⟩)
+  obtain ⟨n, h⟩ := (provable_localReflection_iff_provable_conItr_imp hπ.hierarchy).mp h
+  exact WeakerThan.pbl h ⨀ by_axm (Set.mem_union_right _ ⟨n, rfl⟩)
+
+/-- `T` is consistent with local reflection for all sentences if and only if it does not prove its
+own `n`-times iterated inconsistency for any `n`. -/
+theorem consistent_union_localReflection_iff : Consistent (T ∪ 𝗥𝗳𝗻 T) ↔ T.height = ⊤ := by
+  constructor
+  · intro h
+    exact height_eq_top_of_consistent_union_Conω <|
+      h.of_le union_Conω_weakerThan_union_localReflection
+  · intro h
+    by_contra hC
+    obtain ⟨n, hn⟩ := (provable_localReflection_iff_provable_conItr_imp (T := T) (π := ⊥)
+      (by simp)).mp <| not_consistent_iff_inconsistent.mp hC _
+    apply Provability.height_eq_top_iff.mp h n
+    unfold Provability.conItr at hn
+    exact WeakerThan.pbl (𝓢 := 𝗜𝚺₁) <| by cl_prover [hn]
+
+theorem consistent_union_Conω_iff : Consistent (T ∪ T.Conω) ↔ T.height = ⊤ :=
+  ⟨height_eq_top_of_consistent_union_Conω, fun h ↦
+    (consistent_union_localReflection_iff.mpr h).of_le union_Conω_weakerThan_union_localReflection⟩
+
+lemma consistent_union_localReflectionOn_of_height_eq_top (hT : T.height = ⊤)
+    (C : ArithmeticSentence → Prop) : Consistent (T ∪ 𝗥𝗳𝗻[C] T) :=
+  (consistent_union_localReflection_iff.mpr hT).of_le <|
+    union_localReflectionOn_weakerThan_union_localReflection C
+
+lemma consistent_union_localReflectionOn_union_of_height_eq_top (hT : T.height = ⊤)
+    (C₁ C₂ : ArithmeticSentence → Prop) : Consistent (T ∪ (𝗥𝗳𝗻[C₁] T ∪ 𝗥𝗳𝗻[C₂] T)) :=
+  Set.image_union .. ▸ consistent_union_localReflectionOn_of_height_eq_top hT _
+
+/-- The iterated consistency statements of `T` do not yield local reflection for `𝚺ᴬ₁` sentences. -/
+lemma not_provable_localReflectionOn_Sigma1_union_Conω (hC : Consistent (T ∪ T.Conω)) :
+    ¬T ∪ T.Conω ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
+  obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_turingOmega (T := T)
+  exact not_provable_localReflectionOn_union (n := 0) (Γ := 𝚷) hU e hC
+
+/-- For a `𝚺ᴬ₁`-sound `T`, the extension of `T` by all iterated consistency statements
+`Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻 T`.
+- [Lin97, §4.1, Theorem 4(a)] -/
+theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻 T := by
+  apply swt_of_wt_of_swt union_range_iterCon_consistent_equiv_Conω.le
+  constructor
+  · exact union_Conω_weakerThan_union_localReflection
+  · intro h
+    apply not_provable_localReflectionOn_Sigma1_union_Conω (T := T) <|
+      consistent_union_Conω_iff.mpr <| height_eq_top_of_sigma1_sound T
+    exact provable_localReflectionOn_iff.mpr fun σ _ ↦
+      h.pbl <| by_axm <| Set.mem_union_right _ ⟨σ, trivial, rfl⟩
 
 /-- `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔` and `⋃ₙ 𝗣𝗔ₙ` prove the same `𝚷ᴬ₁` sentences.
 - [AB05, Theorem 30] -/

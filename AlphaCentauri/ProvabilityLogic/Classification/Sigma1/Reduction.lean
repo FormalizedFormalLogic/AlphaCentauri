@@ -16,7 +16,7 @@ realizations. This does not extend to the provability logic of `T` relative to a
 
 namespace FFL.ProvabilityLogic
 
-open Entailment FirstOrder FirstOrder.Arithmetic ProvabilityAbstraction Formula
+open Entailment FirstOrder Formula
 open Kripke Kripke.Model Kripke.Model.World
 
 universe u
@@ -85,13 +85,9 @@ lemma trace_subset_of_forall_subst_mem [𝗜𝚺₁ ⪯ U] [Infinite β]
     A.trace ⊆ (T.provabilityLogicRelativeTo U (α := α)).trace := by
   intro n hn
   obtain ⟨s, hs⟩ := Set.mem_iUnion.mp (trace_subset_iUnion_persistentTrace_subst (β := β) hn)
-  have h₁ := alpha_mem_provabilityLogicOn_Sigma1_of_mem_persistentTrace
-    (Logic.persistentTrace_subset_of_mem (h s) hs)
-  apply mem_trace_provabilityLogic_iff.mpr
-  have h₂ := h₁ ⟨⟨fun _ ↦ ⊥⟩, by simp⟩
-  rw [← LetterlessFormula.lift_alpha] at h₂ ⊢
-  apply LetterlessFormula.lift_mem_provabilityLogic ⟨fun _ ↦ ⊥⟩
-  simpa only [standardInterpret, LetterlessFormula.interpret_lift] using h₂
+  have h₁ := Logic.persistentTrace_subset_of_mem (h s) hs
+  rwa [persistentTrace_provabilityLogicOn_Sigma1_eq,
+    ← trace_provabilityLogicRelativeTo_eq (α := α)] at h₁
 
 /-- For infinite `β`, a formula belongs to the provability logic of `T` if and only if all its
 substitution instances in `Formula β` belong to the provability logic of `T` under `𝚺ᴬ₁`

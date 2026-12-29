@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.General
 public import Foundation.ProvabilityLogic.Classification.Truth
 
@@ -15,7 +16,7 @@ height `n`. In particular it does not distinguish the sound theories from the `�
 
 namespace FFL.ProvabilityLogic
 
-open Entailment FirstOrder FirstOrder.Arithmetic ProvabilityAbstraction Formula
+open Entailment FirstOrder FirstOrder.Arithmetic Formula
 
 universe u
 
@@ -24,16 +25,17 @@ variable {α : Type u} {T U : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜�
 /-! ### Relative to a consistent theory with local reflection -/
 
 theorem provabilityLogicOn_Sigma1_eq_SV_of_reflection [𝗜𝚺₁ ⪯ U] (hU : Consistent U)
-    (h : U ⊢* T.standardProvability.reflOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1)) :
+    (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :
     T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) = 𝐒𝐕 := by
   have h₁ := SV_weakerThan_provabilityLogicOn_Sigma1 (α := α) h
-  exact Logic.weakerThan_antisymm (provabilityLogicOn_Sigma1_weakerThan_SV hU <|
-    Set.eq_univ_of_forall fun _ ↦ mem_persistentTrace_provabilityLogicOn_Sigma1_iff.mpr <|
-      h₁.subset Logic.SV.provable_alpha) h₁
+  have h₂ := Set.eq_univ_of_forall fun _ ↦ mem_persistentTrace_provabilityLogicOn_Sigma1_iff.mpr <|
+    h₁.subset Logic.SV.provable_alpha
+  exact Logic.weakerThan_antisymm
+    ((provabilityLogicOn_Sigma1_weakerThan_SV_iff_consistent h₂).mpr hU) h₁
 
 theorem provabilityLogicOn_Sigma1_eq_SV_iff [𝗜𝚺₁ ⪯ U] [Nonempty α] (hU : Consistent U) :
     T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) = 𝐒𝐕 ↔
-      U ⊢* T.standardProvability.reflOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) := by
+      U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
   apply Iff.intro _ <| provabilityLogicOn_Sigma1_eq_SV_of_reflection hU
   rintro h _ ⟨σ, hσ, rfl⟩
   inhabit α
@@ -54,70 +56,38 @@ theorem provabilityLogicOn_Sigma1_add_localReflectionOn_Sigma1_eq_SV
 
 /-! ### Relative to `𝗧𝗔` -/
 
-lemma mem_persistentTrace_provabilityLogicOn_Sigma1_TA_iff :
-    n ∈ (T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α)).persistentTrace ↔
-      T.height ≠ n :=
-  mem_persistentTrace_provabilityLogicOn_Sigma1_iff.trans
-    ⟨fun h ↦ (models_alpha_iff _).mp <| TA.provable_iff.mp <| h ⟨⟨fun _ ↦ ⊥⟩, by simp⟩,
-      fun h f ↦ TA.provable_iff.mpr <| (models_alpha_iff f.toRealization).mpr h⟩
-
 theorem provabilityLogicOn_Sigma1_TA_eq_GLVBeta_iff :
     T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) =
       𝐆𝐋𝐕β {n}ᶜ (by simp) ↔ T.height = n := by
   constructor
   · intro h
     by_contra hn
-    have h₁ := mem_persistentTrace_provabilityLogicOn_Sigma1_iff.mp <|
-      mem_persistentTrace_provabilityLogicOn_Sigma1_TA_iff (α := α) |>.mpr hn
+    have h₁ : alpha n ∈ T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) :=
+      (alpha_mem_provabilityLogicRelativeToOn_iff (σ := ⊥) (by simp)).mpr <|
+        TA_provable_letterlessInterpret_alpha_iff.mpr hn
     rw [h] at h₁
     simpa using Logic.GLVBeta.mem_iff.mp h₁
   · intro hn
-    have h : ∼alpha n ∈
-        T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) := fun f ↦
-      TA.provable_iff.mpr <| by simp [standardInterpret, models_alpha_iff f.toRealization, hn]
-    have hS : ¬T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) ⪯ 𝐒𝐕 :=
-      fun hS ↦ unprovable_bot <| hS.wk h ⨀ Logic.SV.provable_alpha
-    apply (provabilityLogicOn_Sigma1_eq_GLVBeta hS).trans
+    apply (provabilityLogicOn_Sigma1_eq_GLVBeta <|
+      not_provabilityLogicRelativeToOn_weakerThan_SV_of_height_ne_top <| by simp [hn]).trans
     congr 1
     ext m
-    rw [mem_persistentTrace_provabilityLogicOn_Sigma1_TA_iff, hn]
-    simp [eq_comm]
+    simp [persistentTrace_provabilityLogicOn_Sigma1_eq, TA_provable_letterlessInterpret_alpha_iff,
+      hn, eq_comm]
 
 variable [Nonempty α]
 
 theorem provabilityLogicOn_Sigma1_TA_eq_SV_iff :
     T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) = 𝐒𝐕 ↔
-      T.SoundOnHierarchy 𝚺 1 := by
-  rw [Arithmetic.soundOnHierarchy_iff_models_reflection]
-  constructor
-  · intro h σ hσ
-    exact TA.provable_iff.mp <|
-      (provabilityLogicOn_Sigma1_eq_SV_iff inferInstance).mp h ⟨σ, hσ, rfl⟩
-  · intro h
-    apply provabilityLogicOn_Sigma1_eq_SV_of_reflection inferInstance
-    rintro _ ⟨σ, hσ, rfl⟩
-    exact TA.provable_iff.mpr (h σ hσ)
+      T.SoundOnHierarchy 𝚺 1 :=
+  (provabilityLogicOn_Sigma1_eq_SV_iff inferInstance).trans TA_provable_localReflectionOn_iff
 
 theorem provabilityLogicOn_Sigma1_TA_eq_AV_iff :
     T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) = 𝐀𝐕 ↔
       ¬T.SoundOnHierarchy 𝚺 1 ∧ T.height = ⊤ := by
-  rw [← provabilityLogicOn_Sigma1_TA_eq_SV_iff (α := α)]
-  constructor
-  · intro h
-    use fun h' ↦ (Logic.strictlyWeakerThan_iff.mp inferInstance).ne (h.symm.trans h')
-    apply ENat.eq_top_iff_forall_ne.mpr
-    intro n
-    symm
-    apply mem_persistentTrace_provabilityLogicOn_Sigma1_TA_iff (α := α) |>.mp
-    rw [h]
-    exact Logic.persistentTrace_subset_of_mem (A := alpha n)
-      (Logic.GLVAlpha.mem_iff.mpr (by simp)) (by simp)
-  · rintro ⟨h, hT⟩
-    have h₁ := Set.eq_univ_of_forall fun n ↦
-      mem_persistentTrace_provabilityLogicOn_Sigma1_TA_iff (T := T) (α := α) (n := n) |>.mpr <| by
-        simp [hT]
-    exact provabilityLogicOn_Sigma1_eq_AV_or_eq_SV h₁
-      (provabilityLogicOn_Sigma1_weakerThan_SV inferInstance h₁) |>.resolve_right h
+  rw [provabilityLogicOn_Sigma1_eq_AV_iff, TA_provable_localReflectionOn_iff, and_comm]
+  simp only [TA_provable_letterlessInterpret_alpha_iff, ENat.eq_top_iff_forall_ne,
+    ne_comm (a := T.height)]
 
 /-- Exactly one of the following holds.
 
@@ -135,11 +105,14 @@ theorem provabilityLogicOn_Sigma1_TA_classification :
     fun _ ↦ Arithmetic.height_eq_top_of_sigma1_sound T
   oaoo_split
   · by_cases hs : T.SoundOnHierarchy 𝚺 1
-    · disj 1; exact ⟨hs, provabilityLogicOn_Sigma1_TA_eq_SV_iff.mpr hs⟩
+    · disj 1
+      exact ⟨hs, provabilityLogicOn_Sigma1_TA_eq_SV_iff.mpr hs⟩
     by_cases ht : T.height = ⊤
-    · disj 2; exact ⟨hs, ht, provabilityLogicOn_Sigma1_TA_eq_AV_iff.mpr ⟨hs, ht⟩⟩
+    · disj 2
+      exact ⟨hs, ht, provabilityLogicOn_Sigma1_TA_eq_AV_iff.mpr ⟨hs, ht⟩⟩
     · obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp ht
-      disj 3; exact ⟨n, hn.symm, provabilityLogicOn_Sigma1_TA_eq_GLVBeta_iff.mpr hn.symm⟩
+      disj 3
+      exact ⟨n, hn.symm, provabilityLogicOn_Sigma1_TA_eq_GLVBeta_iff.mpr hn.symm⟩
   all_goals simp +contextual [h]
 
 end FFL.ProvabilityLogic

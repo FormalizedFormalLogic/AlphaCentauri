@@ -30,6 +30,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.SymbolRestriction
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.CodedComprehension.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.Collection.Conservativity
@@ -188,6 +189,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.ElementaryProvability
 public import AlphaCentauri.FirstOrder.Incompleteness.Feferman
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanInterpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.FefermanProvability
+public import AlphaCentauri.FirstOrder.Incompleteness.IndependentFormula
 public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic

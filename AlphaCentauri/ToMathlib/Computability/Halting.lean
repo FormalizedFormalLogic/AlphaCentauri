@@ -8,8 +8,8 @@ public import Mathlib.Data.Nat.PrimeFin
 /-!
 # Computable and recursively enumerable predicates
 
-Existential projections, recursively inseparable sets, and a decision criterion through an iterated
-computable function.
+Existential projections, stages of an enumeration, recursively inseparable sets, and a decision
+criterion through an iterated computable function.
 -/
 
 @[expose] public section
@@ -93,31 +93,32 @@ lemma exists_recursivelyInseparable : ∃ A B : Set ℕ, REPred (· ∈ A) ∧ R
     · apply h₁ (hA _)
       simp [hc, h₁]
 
+lemma _root_.REPred.exists_primrecRel {p : α → Prop} (hp : REPred p) :
+    ∃ R : α → ℕ → Prop, PrimrecRel R ∧ (∀ a, Monotone (R a)) ∧ ∀ a, p a ↔ ∃ n, R a n := by
+  obtain ⟨c, hc⟩ := Code.exists_code.mp hp
+  use fun a n ↦ (Code.evaln n c (encode a)).isSome
+  and_intros
+  · exact Primrec.primrecPred <| Primrec.option_isSome.comp <| Code.primrec_evaln.comp <|
+      (Primrec.snd.pair (.const c)).pair (Primrec.encode.comp .fst)
+  · intro a m n hmn h
+    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp h
+    exact Option.isSome_iff_exists.mpr ⟨x, Code.evaln_mono hmn hx⟩
+  · intro a
+    have h : p a ↔ (Code.eval c (encode a)).Dom := by simp [hc, Part.assert]
+    rw [h, Part.dom_iff_mem]
+    simpa [Code.evaln_complete, Option.isSome_iff_exists] using exists_comm
+
 lemma _root_.REPred.image {A : Set ℕ} (hA : REPred (· ∈ A)) {g : ℕ → ℕ} (hg : Computable g) :
     REPred (· ∈ g '' A) := by
-  obtain ⟨c, hc⟩ := Code.exists_code.mp hA
-  have h (n : ℕ) : n ∈ A ↔ ∃ k, (Code.evaln k c n).isSome := by
-    have h₁ : n ∈ A ↔ (Code.eval c n).Dom := by simp [hc, Part.assert]
-    rw [h₁, Part.dom_iff_mem]
-    simpa [Code.evaln_complete, Option.isSome_iff_exists] using exists_comm
-  apply (rePred_exists
-    (p := fun u w : ℕ ↦ g w.unpair.1 = u ∧ (Code.evaln w.unpair.2 c w.unpair.1).isSome) _).of_eq
+  obtain ⟨R, hR, -, h⟩ := hA.exists_primrecRel
+  apply (rePred_exists (p := fun u (w : ℕ × ℕ) ↦ g w.1 = u ∧ R w.1 w.2) _).of_eq
   · intro u
-    constructor
-    · rintro ⟨w, rfl, hw⟩
-      use w.unpair.1
-      exact ⟨(h _).mpr ⟨_, hw⟩, rfl⟩
-    · rintro ⟨n, hn, rfl⟩
-      obtain ⟨k, hk⟩ := (h n).mp hn
-      use Nat.pair n k
-      simpa using hk
-  · have h₁ : Primrec fun w : ℕ ↦ (Code.evaln w.unpair.2 c w.unpair.1).isSome :=
-      Primrec.option_isSome.comp <| Code.primrec_evaln.comp <|
-        ((Primrec.snd.comp .unpair).pair (.const c)).pair (Primrec.fst.comp .unpair)
+    simp only [Set.mem_image, h, Prod.exists]
+    grind
+  · obtain ⟨_, hR⟩ := hR
     apply Computable.computablePred
     apply (Primrec.and.to_comp.comp (Primrec.eq.decide.to_comp.comp
-      (hg.comp (Computable.fst.comp (Primrec.unpair.to_comp.comp .snd))) .fst)
-      (h₁.to_comp.comp .snd)).of_eq
+      (hg.comp (Computable.fst.comp .snd)) .fst) (hR.to_comp.comp .snd)).of_eq
     simp
 
 lemma _root_.RecursivelyInseparable.image {A B : Set ℕ} (h : RecursivelyInseparable A B)
@@ -168,3 +169,25 @@ lemma of_iterate {f : β → α → β} (hf : Computable₂ f) {z c c' : β}
     · simp [hp]
 
 end ComputablePred
+
+namespace REPred
+
+variable {α : Type*} [Primcodable α] {p : α → Prop}
+
+lemma forall_mem_list (hp : REPred p) : REPred fun l : List α ↦ ∀ a ∈ l, p a := by
+  obtain ⟨R, hR, hmono, h⟩ := hp.exists_primrecRel
+  apply (ComputablePred.rePred_exists (p := fun l n ↦ ∀ a ∈ l, R a n)
+    hR.forall_mem_list.computablePred).of_eq
+  intro l
+  suffices (∃ n, ∀ a ∈ l, R a n) ↔ ∀ a ∈ l, ∃ n, R a n by simpa [h] using this
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.forall_mem_cons, ← ih]
+    constructor
+    · rintro ⟨n, h₁, h₂⟩
+      exact ⟨⟨n, h₁⟩, n, h₂⟩
+    · rintro ⟨⟨m, h₁⟩, n, h₂⟩
+      exact ⟨max m n, hmono a (le_max_left m n) h₁, fun b hb ↦ hmono b (le_max_right m n) (h₂ b hb)⟩
+
+end REPred

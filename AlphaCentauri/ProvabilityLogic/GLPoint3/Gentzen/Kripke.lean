@@ -110,7 +110,7 @@ end SaturatedSequent
 
 open SaturatedSequent
 
-/-- The model whose linear restrictions are the countermodels of `BS`. -/
+/-- The canonical model of `BS`. Its restriction to a suitable chain is a countermodel of `BS`. -/
 def canonicalModel (BS : Sequent α) [Fact (⊬ᴳ[𝐆𝐋.𝟑] BS)] :
     Kripke.Model (SaturatedSequent BS) α where
   Val' x a := #a ∈ x.ant

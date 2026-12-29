@@ -88,7 +88,7 @@ private lemma provable_localReflectionOn_Sigma1_of_hierarchy {R : ArithmeticTheo
   by_axm <| Set.mem_union_right _ <| h <|
     T.standardProvability.localReflectionOn_mono (fun _ h ↦ h.strict_mono _ (by omega)) hσ
 
-private lemma provable_localReflectionOn_Sigma1_of_isSigmaOrPi :
+lemma provable_localReflectionOn_Sigma1_of_isSigmaOrPi :
     T ∪ 𝗥𝗳𝗻[IsSigmaOrPi (n + 1)] T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T :=
   provable_localReflectionOn_of_provable_iff (WeakerThan.ofSubset Set.subset_union_left)
     (fun hσ ↦ by_axm (Set.mem_union_right _ hσ))

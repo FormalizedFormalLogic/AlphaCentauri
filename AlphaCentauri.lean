@@ -203,6 +203,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.Un
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.ArithmetizedCompleteness
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Pair
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity
@@ -290,6 +291,7 @@ public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Sigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano

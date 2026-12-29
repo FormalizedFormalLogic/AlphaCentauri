@@ -291,8 +291,14 @@ public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
+public import AlphaCentauri.ProvabilityLogic.GLPoint3.Arithmetic
+public import AlphaCentauri.ProvabilityLogic.GLPoint3.Basic
+public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Basic
+public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Kripke
+public import AlphaCentauri.ProvabilityLogic.GLPoint3.Letterless
 public import AlphaCentauri.ProvabilityLogic.GLV.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GLV.Basic
+public import AlphaCentauri.ProvabilityLogic.Kripke.Linearity
 public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.SV.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.SV.Basic

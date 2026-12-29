@@ -1,6 +1,5 @@
 module
 
-public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Letterless
 public import Foundation.ProvabilityLogic.GL.Arithmetic
 

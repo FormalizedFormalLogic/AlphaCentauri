@@ -31,6 +31,17 @@ theorem provabilityLogicOn_Sigma1_eq_SV_of_reflection [𝗜𝚺₁ ⪯ U] (hU : 
     Set.eq_univ_of_forall fun _ ↦ mem_persistentTrace_provabilityLogicOn_Sigma1_iff.mpr <|
       h₁.subset Logic.SV.provable_alpha) h₁
 
+theorem provabilityLogicOn_Sigma1_eq_SV_iff [𝗜𝚺₁ ⪯ U] [Nonempty α] (hU : Consistent U) :
+    T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) = 𝐒𝐕 ↔
+      U ⊢* T.standardProvability.reflOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) := by
+  apply Iff.intro _ <| provabilityLogicOn_Sigma1_eq_SV_of_reflection hU
+  rintro h _ ⟨σ, hσ, rfl⟩
+  inhabit α
+  have h₁ : □(.atom default) 🡒 .atom default ∈
+      T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) :=
+    h ▸ Logic.SV.axiomT
+  exact h₁ ⟨⟨fun _ ↦ σ⟩, fun _ ↦ hσ⟩
+
 /-- For `𝚺ᴬ₁` realizations, local `𝚺ᴬ₁` reflection already yields `𝐒𝐕`, while the unrestricted
 provability logic of the same theories is `𝐃`. -/
 theorem provabilityLogicOn_Sigma1_add_localReflectionOn_Sigma1_eq_SV
@@ -80,11 +91,8 @@ theorem provabilityLogicOn_Sigma1_TA_eq_SV_iff :
   rw [Arithmetic.soundOnHierarchy_iff_models_reflection]
   constructor
   · intro h σ hσ
-    inhabit α
-    have h₁ : □(.atom default) 🡒 .atom default ∈
-        T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) :=
-      h ▸ Logic.SV.axiomT
-    exact TA.provable_iff.mp <| h₁ ⟨⟨fun _ ↦ σ⟩, fun _ ↦ hσ⟩
+    exact TA.provable_iff.mp <|
+      (provabilityLogicOn_Sigma1_eq_SV_iff inferInstance).mp h ⟨σ, hσ, rfl⟩
   · intro h
     apply provabilityLogicOn_Sigma1_eq_SV_of_reflection inferInstance
     rintro _ ⟨σ, hσ, rfl⟩

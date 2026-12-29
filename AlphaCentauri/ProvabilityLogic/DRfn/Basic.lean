@@ -238,15 +238,9 @@ lemma provable_of_mem_polarizedRfl [DecidableEq α] (h : B ∈ A.polarizedRfl P 
     · obtain ⟨B, -, rfl⟩ := Finset.mem_image.mp hB
       simp
     · exact polarized_of_mem_polarizedAtoms (by simpa [hΓ] using hB)
-  · have : Δ = Δ.prebox.box := by
-      ext B
-      constructor
-      · intro hB
-        have h : B ∈ A.subfmls.prebox.box := by simpa [hΓ] using hΔ hB
-        obtain ⟨C, -, rfl⟩ := Finset.mem_image.mp h
-        exact Finset.mem_image.mpr ⟨C, FormulaFinset.mem_prebox.mpr hB, rfl⟩
-      · exact fun hB ↦ FormulaFinset.box_prebox_subset hB
-    exact of_D (this ▸ D.axiomD_disj)
+  · replace hΔ : Δ ⊆ A.subfmls.prebox.box := by simpa [hΓ] using hΔ
+    obtain ⟨Δ, -, rfl⟩ := Finset.subset_image_iff.mp hΔ
+    exact of_D D.axiomD_disj
 
 variable {α : Type u} {A : Formula α}
 

@@ -116,6 +116,16 @@ lemma Kripke.Model.World.forces_of_polarized [DecidableEq α] {κ κ' : Type*} [
 
 /-! ### The logics -/
 
+/-- A logic closed under modus ponens contains `L₁.sumMdp L₂` if it contains `L₁` and `L₂`. -/
+lemma Logic.sumMdp.weakerThan_of {L₁ L₂ L : Logic α} [ModusPonens L] (h₁ : L₁ ⪯ L)
+    (h₂ : ∀ A ∈ L₂, L ⊢ A) : L₁.sumMdp L₂ ⪯ L := by
+  constructor
+  intro A hA
+  induction (hA : SumMdp _ _ A) with
+  | mem₁ hA => exact h₁.pbl hA
+  | mem₂ hA => exact h₂ _ hA
+  | mdp _ _ ih₁ ih₂ => exact (show L ⊢ _ 🡒 _ from ih₁) ⨀ (show L ⊢ _ from ih₂)
+
 /-- `𝐃` with `□A 🡒 A` for the formulas `A` polarized for some `Γ ∈ P`, closed under modus
 ponens. -/
 def Logic.DRfn (P : Set Polarity) : Logic α :=
@@ -175,13 +185,9 @@ instance : (𝐃 : Logic α) ⪯ 𝐃𝐑 P := ⟨fun _ ↦ of_D⟩
 /-- A logic closed under modus ponens contains `𝐃𝐑 P` if it contains the axioms. -/
 lemma weakerThan_of {L : Logic α} [ModusPonens L] (hD : 𝐃 ⪯ L)
     (h : ∀ Γ ∈ P, ∀ A : Formula α, A.Polarized Γ → L ⊢ □A 🡒 A) : 𝐃𝐑 P ⪯ L := by
-  refine ⟨fun A hA ↦ ?_⟩
-  induction (hA : SumMdp _ _ A) with
-  | mem₁ hA => exact hD.pbl hA
-  | mem₂ hA =>
-    obtain ⟨Γ, hΓ, A, hA, rfl⟩ := hA
-    exact h Γ hΓ A hA
-  | mdp _ _ ih₁ ih₂ => exact (show L ⊢ _ 🡒 _ from ih₁) ⨀ (show L ⊢ _ from ih₂)
+  apply sumMdp.weakerThan_of hD
+  rintro _ ⟨Γ, hΓ, A, hA, rfl⟩
+  exact h Γ hΓ A hA
 
 lemma weakerThan_of_subset (h : P ⊆ P') : (𝐃𝐑 P : Logic α) ⪯ 𝐃𝐑 P' :=
   weakerThan_of inferInstance fun _ hΓ _ ↦ axiomT (h hΓ)

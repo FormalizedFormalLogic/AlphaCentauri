@@ -92,13 +92,9 @@ instance : (𝐃 : Logic α) ⪯ 𝐃𝐑∨ := ⟨fun _ ↦ of_D⟩
 lemma weakerThan_of {L : Logic α} [ModusPonens L] (hD : 𝐃 ⪯ L)
     (h : ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ (□A 🡒 A) ⋎ (□B 🡒 B)) :
     𝐃𝐑∨ ⪯ L := by
-  refine ⟨fun A hA ↦ ?_⟩
-  induction (hA : SumMdp _ _ A) with
-  | mem₁ hA => exact hD.pbl hA
-  | mem₂ hA =>
-    obtain ⟨A, B, hA, hB, rfl⟩ := hA
-    exact h A B hA hB
-  | mdp _ _ ih₁ ih₂ => exact (show L ⊢ _ 🡒 _ from ih₁) ⨀ (show L ⊢ _ from ih₂)
+  apply sumMdp.weakerThan_of hD
+  rintro _ ⟨A, B, hA, hB, rfl⟩
+  exact h A B hA hB
 
 instance : (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑 {Γ} := weakerThan_of inferInstance fun A B hA hB ↦ by
   rcases Γ with _ | _
@@ -213,13 +209,9 @@ theorem Logic.S_eq_sumMdp : (𝐒 : Logic α) = Logic.sumMdp 𝐃
   apply Logic.weakerThan_antisymm
   · exact Logic.S_weakerThan_of ⟨fun _ ↦ sumMdp.mem₁⟩ fun A B hA hB ↦
       sumMdp.mem₂ ⟨A, B, hA, hB, rfl⟩
-  · refine ⟨fun A hA ↦ ?_⟩
-    induction (hA : SumMdp _ _ A) with
-    | mem₁ hA => exact (inferInstance : (𝐃 : Logic α) ⪯ 𝐒).pbl hA
-    | mem₂ hA =>
-      obtain ⟨A, B, -, -, rfl⟩ := hA
-      exact S.axiomT
-    | mdp _ _ ih₁ ih₂ => exact (show 𝐒 ⊢ _ 🡒 _ from ih₁) ⨀ (show 𝐒 ⊢ _ from ih₂)
+  · apply sumMdp.weakerThan_of inferInstance
+    rintro _ ⟨A, B, -, -, rfl⟩
+    exact S.axiomT
 
 end FFL.ProvabilityLogic
 

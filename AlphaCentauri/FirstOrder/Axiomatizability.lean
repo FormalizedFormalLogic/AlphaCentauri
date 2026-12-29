@@ -29,6 +29,25 @@ exactly the theorems of `T`. The axioms of `T` itself need not satisfy `C`.
 def Axiomatizable (C : Sentence L → Prop) (T : Theory L) : Prop :=
   ∃ U : Theory L, AxiomatizableBy C T U
 
+/-- A theory axiomatized by sentences satisfying `C` is axiomatized by sentences satisfying `C'` if
+every sentence of the first kind is logically equivalent to one of the second. -/
+lemma Axiomatizable.of_provable_iff {C C' : Sentence L → Prop} (hT : Axiomatizable C T)
+    (h : ∀ σ, C σ → ∃ τ, C' τ ∧ (∅ : Theory L) ⊢ σ 🡘 τ) : Axiomatizable C' T := by
+  obtain ⟨U, hU, e⟩ := hT
+  use {τ | C' τ ∧ T ⊢ τ}, fun _ hτ ↦ hτ.1
+  apply Equiv.antisymm_iff.mpr
+  constructor
+  · apply e.le.trans
+    apply WeakerThan.ofAxm!
+    intro σ hσ
+    obtain ⟨τ, hτ, hστ⟩ := h σ (hU σ hσ)
+    have h₁ : T ⊢ σ := e.symm.le.pbl (by_axm hσ)
+    have h₂ : T ⊢ σ 🡘 τ := Axiomatized.weakening (Set.empty_subset _) hστ
+    have h₃ : {τ | C' τ ∧ T ⊢ τ} ⊢ σ 🡘 τ := Axiomatized.weakening (Set.empty_subset _) hστ
+    exact K_right h₃ ⨀ by_axm (Set.mem_ofPred.mpr ⟨hτ, K_left h₂ ⨀ h₁⟩)
+  · apply WeakerThan.ofAxm!
+    exact fun hτ ↦ hτ.2
+
 /-- `T` is finitely axiomatized by `U`: `U` is finite and proves exactly the theorems of `T`.
 - [Lin97, Ch. 4 §1] -/
 structure FiniteAxiomatizableBy (T U : Theory L) : Prop where

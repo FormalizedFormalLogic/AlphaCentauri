@@ -35,6 +35,26 @@ noncomputable abbrev _root_.FFL.FirstOrder.Theory.fullUniformReflection (T : Ari
 @[inherit_doc]
 notation "𝗥𝗙𝗡 " T:max => Theory.fullUniformReflection T
 
+open Bootstrapping in
+instance (T : ArithmeticTheory) [T.Presentation 𝚺 1] : Theory.RE (𝗥𝗳𝗻 T) := ⟨by
+  have h₁ : REPred fun x : ℕ ↦ ∃ p, (ℒₒᵣ).IsSentence p ∧
+      imp ℒₒᵣ (subst ℒₒᵣ ?[Arithmetic.numeral p] ⌜(provable T).val⌝) p = x :=
+    rePred_iff_sigma1.mpr (by definability)
+  have h₂ (σ : ArithmeticSentence) :
+      imp ℒₒᵣ (subst ℒₒᵣ ?[Arithmetic.numeral (⌜σ⌝ : ℕ)] ⌜(provable T).val⌝) ⌜σ⌝ =
+        ⌜T.standardProvability.refl σ⌝ := by
+    simp [Provability.refl, standardProvability_def, provabilityPred, Sentence.quote_def,
+      Semiformula.quote_def, Rewriting.emb_subst_eq_subst_coe₁]
+  apply (h₁.comp Computable.encode).of_eq
+  intro φ
+  rw [← Sentence.quote_eq_encode_nat]
+  constructor
+  · rintro ⟨p, hp, h⟩
+    obtain ⟨σ, rfl⟩ := hp.sound
+    exact ⟨σ, trivial, by simpa [h₂] using h⟩
+  · rintro ⟨σ, -, rfl⟩
+    exact ⟨⌜σ⌝, by simp, h₂ σ⟩⟩
+
 variable {T S : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {Γ Γ' : Polarity} {s s' : ℕ}
 
 omit [𝗜𝚺₁ ⪯ T] in

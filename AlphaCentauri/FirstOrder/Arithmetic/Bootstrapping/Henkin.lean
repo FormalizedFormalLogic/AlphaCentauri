@@ -4,6 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
+public import AlphaCentauri.FirstOrder.Arithmetic.PA.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 public import Foundation.FirstOrder.Incompleteness.Consistency
@@ -419,33 +420,35 @@ lemma Derivable.of_and {s p q c : V} (hc : c = p ∨ c = q) (h : Derivable S (in
   rw [neg_and hp.isUFormula hq.isUFormula]
   rcases hc with rfl | rfl <;> exact .or (.em (by simp [hp, hq, hs]) c (by simp) (by simp))
 
-private lemma not_derivable_insert_neg_henkinFormula {Γ : V} (hΓ : IsFormulaSet L Γ) (n : V)
-    (h : ¬Derivable S Γ) :
-    ¬Derivable S (insert (neg L (henkinFormula L n (n + Γ))) Γ) := by
+/-- The negation of a Henkin formula whose witness is fresh for the formulas of a sequent that are
+not sentences can be added to the sequent. -/
+lemma not_derivable_insert_neg_henkinFormula {Γ n u : V} (hn : n ≤ u)
+    (hΓ : ∀ q ∈ Γ, q ≤ u ∨ L.IsSentence q) (h : ¬Derivable S Γ) :
+    ¬Derivable S (insert (neg L (henkinFormula L n u)) Γ) := by
   intro hd
-  by_cases hn : IsFormula L n ∧ ∃ p < n, n = ^∃ p
-  · obtain ⟨hn, α, hαn, rfl⟩ := hn
-    have hα : IsSemiformula L 1 α := by simpa using hn
-    have hβ : IsFormula L (substs1 L ^&((^∃ α) + Γ) α) := IsSemiformula.substs1 (by simp) hα
-    rw [henkinFormula_exs hα, imp, neg_or hn.isUFormula.neg hβ.isUFormula,
-      IsUFormula.neg_neg hn.isUFormula] at hd
+  by_cases hn' : IsFormula L n ∧ ∃ p < n, n = ^∃ p
+  · obtain ⟨hn', α, hαn, rfl⟩ := hn'
+    have hα : IsSemiformula L 1 α := by simpa using hn'
+    have hβ : IsFormula L (substs1 L ^&u α) := IsSemiformula.substs1 (by simp) hα
+    rw [henkinFormula_exs hα, imp, neg_or hn'.isUFormula.neg hβ.isUFormula,
+      IsUFormula.neg_neg hn'.isUFormula] at hd
     have h₁ : Derivable S (insert (^∃ α) Γ) := hd.of_and (.inl rfl)
-    have h₂ : Derivable S (insert (neg L (^∃ α)) Γ) :=
-      Derivable.neg_exs_of_fresh le_add_self
-        (le_trans hαn.le le_self_add) hα (hd.of_and (.inr rfl))
-    exact h (h₁.cut _ h₂)
-  · rw [henkinFormula, ite_eq_right hn, neg_verum] at hd
-    exact h (.cut ^⊤ (.verum (by simp [hΓ]) (by simp)) (by rwa [neg_verum]))
+    exact h <| h₁.cut _ <|
+      Derivable.neg_exs_of_fresh hΓ (hαn.le.trans hn) hα (hd.of_and (.inr rfl))
+  · have hΓ' := (IsFormulaSet.insert_iff.mp hd.isFormulaSet).2
+    rw [henkinFormula, ite_eq_right hn', neg_verum] at hd
+    exact h (.cut ^⊤ (.verum (by simp [hΓ']) (by simp)) (by rwa [neg_verum]))
 
 end derivable
 
-/-- A complete extension of `T` in `V` with Henkin witnesses, `𝚺ᴬ₂`-definable with parameters.
+/-- A complete extension of `T` in `V` with Henkin witnesses, every initial segment of which is
+coded in `V`.
 
 - [Kay91, Theorem 13.13] -/
 structure Completion {L : Language} [L.Encodable] [L.LORDefinable] (T : Theory L)
     [T.Presentation 𝚺 1] (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] where
   Mem : V → Prop
-  definable : 𝚺ᴬ₂-Predicate[V] Mem
+  coded : ∀ a : V, ∃ s : V, ∀ x < a, x ∈ s ↔ Mem x
   isFormula : ∀ x : V, Mem x → IsFormula L x
   complete : ∀ x : V, IsFormula L x → Mem x ∨ Mem (neg L x)
   consistent : ∀ s : V, (∀ x ∈ s, Mem (neg L x)) → ¬Derivable T s
@@ -460,6 +463,17 @@ instance : Membership V (Completion T V) := ⟨fun C x ↦ C.Mem x⟩
 
 @[simp, grind =]
 lemma mem_def {x : V} : x ∈ C ↔ C.Mem x := Iff.rfl
+
+/-- The arguments below `a` at which a `𝚺ᴬ₁` function takes its value in the completion are
+coded. -/
+lemma exists_mem_iff_apply_mem {f : V → V} (hf : 𝚺ᴬ₁-Function₁ f) (a : V) :
+    ∃ s : V, ∀ i < a, i ∈ s ↔ f i ∈ C := by
+  obtain ⟨t, ht, -⟩ := sigma₁_replacement hf (under a)
+  obtain ⟨s, hs⟩ := C.coded t
+  obtain ⟨s', -, hs'⟩ := finset_comprehension₁ (Γ := 𝚺) (P := fun i ↦ f i ∈ s) (by definability) a
+  use s'
+  intro i hi
+  exact (hs' i hi).trans <| hs _ <| lt_of_mem <| (ht _).mpr ⟨i, mem_under_iff.mpr hi, rfl⟩
 
 section closure
 
@@ -628,22 +642,21 @@ lemma Equal.symm (h : C.Equal u v) : C.Equal v u := C.mem_equal_symm h
 lemma Equal.trans (h₁ : C.Equal u v) (h₂ : C.Equal v w) : C.Equal u w :=
   C.mem_equal_trans h₁ h₂
 
-omit [C.HasEqAxioms] in
 variable (C) in
-private lemma equal_definable (u : V) : 𝚺ᴬ₂-Predicate[V] fun a ↦ C.Equal a u := by
+lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
   have hf : 𝚺ᴬ₁-Function₁[V] fun a ↦
       (Semiformula.equal (Semiterm.fvar a) (Semiterm.fvar u) : Formula V L).val := by
     simp only [Semiformula.equal, Semiformula.rel_val, Nat.cast_ofNat, SemitermVec.val_succ,
       Matrix.head_cons, Semiterm.fvar_val, Matrix.tail_cons, SemitermVec.val_nil]
     definability
-  exact C.definable.comp₁ (hf.of_lt (by simp))
-
-variable (C) in
-lemma exists_isRepresentative (u : V) : ∃ a, C.IsRepresentative a ∧ C.Equal a u := by
-  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 2
-    (P := fun a ↦ C.Equal a u) (C.equal_definable u) (x := u) (Equal.refl C u)
+  obtain ⟨s, hs⟩ := C.exists_mem_iff_apply_mem hf (u + 1)
+  have hu : u ∈ s := (hs u (lt_add_one u)).mpr (Equal.refl C u)
+  obtain ⟨a, ha, hmin⟩ := InductionOnHierarchy.least_number_sigma 𝚺 1 (P := (· ∈ s))
+    (by definability) hu
+  have hau : a < u + 1 := lt_succ_iff_le.mpr <| not_lt.mp fun h ↦ hmin u h hu
+  replace ha : C.Equal a u := (hs a hau).mp ha
   use a
-  exact ⟨fun y hy hya ↦ hmin y hy (hya.trans ha), ha⟩
+  exact ⟨fun y hy hya ↦ hmin y hy <| (hs y (hy.trans hau)).mpr (hya.trans ha), ha⟩
 
 lemma IsRepresentative.eq_of_equal (ha : C.IsRepresentative a)
     (hb : C.IsRepresentative b) (h : C.Equal a b) : a = b := by
@@ -677,142 +690,59 @@ section HenkinSet
 
 variable {L : Language} [L.Encodable] [L.LORDefinable] (S : Theory L) [S.Presentation 𝚺 1]
 
+variable (L) in
 open Classical in
 /-- The context after the `n`-th decision, given the context `s` before it. It extends `s` by the
 negation of the Henkin formula of `n` with the witness `^&(n + s)`, and by the negation of the
 formula with code `n` if the sequent of `s`, that negated Henkin formula and the formula is
-derivable, and by the formula itself otherwise. -/
-noncomputable def henkinStep (n s : V) : V :=
+derivable in the sense of `D`, and by the formula itself otherwise. -/
+noncomputable def henkinStep (D : V → Prop) (n s : V) : V :=
   insert (neg L (henkinFormula L n (n + s)))
-    (insert (if Derivable S (insert (neg L (henkinFormula L n (n + s)))
+    (insert (if D (insert (neg L (henkinFormula L n (n + s)))
         (insert (formulaOfCode L n) s)) then neg L (formulaOfCode L n) else formulaOfCode L n) s)
 
-/-- The `𝚺ᴬ₂` graph of `henkinStep S`. -/
-noncomputable def henkinStepGraph : 𝚺ᴬ₂.Semisentence 3 := .mkSigma
+variable (L) in
+/-- The formula defining `henkinStep L D` for the predicate `D` that `δ` defines. -/
+noncomputable def henkinStepDef (δ : ArithmeticSemisentence 1) : ArithmeticSemisentence 3 :=
   “y n s. ∃ h, !(henkinFormulaGraph L) h n (n + s) ∧ ∃ nh, !(negGraph L) nh h ∧
     ∃ f, !(formulaOfCodeGraph L) f n ∧ ∃ a, !insertDef a f s ∧ ∃ b, !insertDef b nh a ∧
-    ((!(derivable S) b ∧ ∃ nf, !(negGraph L) nf f ∧ ∃ c, !insertDef c nf s ∧ !insertDef y nh c) ∨
-      (¬!(derivable S) b ∧ !insertDef y nh a))”
-  (by simp)
+    ((!δ b ∧ ∃ nf, !(negGraph L) nf f ∧ ∃ c, !insertDef c nf s ∧ !insertDef y nh c) ∨
+      (¬!δ b ∧ !insertDef y nh a))”
 
-instance henkinStep.defined : 𝚺ᴬ₂-Function₂[V] henkinStep S via henkinStepGraph S :=
+instance henkinStepDef_defined {D : V → Prop} {δ : ArithmeticSemisentence 1}
+    [ℒₒᵣ-predicate[V] D via δ] : ℒₒᵣ-function₂[V] (henkinStep L D) via henkinStepDef L δ :=
   .mk fun v ↦ by
-    by_cases h : Derivable S (insert (neg L (henkinFormula L (v 1) (v 1 + v 2)))
-      (insert (formulaOfCode L (v 1)) (v 2))) <;> simp [henkinStepGraph, henkinStep, h]
+    by_cases h : D (insert (neg L (henkinFormula L (v 1) (v 1 + v 2)))
+      (insert (formulaOfCode L (v 1)) (v 2))) <;> simp [henkinStepDef, henkinStep, h]
 
-instance henkinStep.graphDelta_defined :
-    𝚫ᴬ₂-Function₂[V] henkinStep S via (henkinStepGraph S).graphDelta :=
-  (henkinStep.defined S).graph_delta
-
-instance henkinStep.definable : 𝚫ᴬ₂-Function₂ (henkinStep (V := V) S) :=
-  (henkinStep.graphDelta_defined S).to_definable
-
-/-- `y` is the sequence of the first `n + 1` contexts of the decision sequence of the Henkin
-completion of `S` starting from the context `c₀`. -/
-def IsHenkinSeq (c₀ n y : V) : Prop :=
-  Seq y ∧ lh y = n + 1 ∧ znth y 0 = c₀ ∧ ∀ i < n, znth y (i + 1) = henkinStep S i (znth y i)
-
-/-- The `𝚫ᴬ₂` formula saying that `y` is a decision sequence of length `n + 1` starting from
-`c₀`. -/
-noncomputable def isHenkinSeq : 𝚫ᴬ₂.Semisentence 3 := .mkDelta
-  (.mkSigma “c₀ n y. !seqDef y ∧ !lhDef (n + 1) y ∧ !znthDef c₀ y 0 ∧
-    ∀ i < n, ∃ a, !znthDef a y (i + 1) ∧ ∃ b, !znthDef b y i ∧ !(henkinStepGraph S).val a i b”)
-  (.mkPi “c₀ n y. !seqDef y ∧ !lhDef (n + 1) y ∧ !znthDef c₀ y 0 ∧
-    ∀ i < n, ∀ a, !znthDef a y (i + 1) → ∀ b, !znthDef b y i →
-      !(henkinStepGraph S).graphDelta.pi.val a i b”)
-
-instance IsHenkinSeq.defined : 𝚫ᴬ₂-Relation₃[V] IsHenkinSeq S via isHenkinSeq S := .mk
-  ⟨by intro v; simp [isHenkinSeq], by
-    intro v
-    simp [isHenkinSeq, IsHenkinSeq, eq_comm (a := lh (v 2)), eq_comm (a := znth (v 2) 0)]⟩
-
-instance IsHenkinSeq.definable : 𝚫ᴬ₂-Relation₃ (IsHenkinSeq (V := V) S) :=
-  (IsHenkinSeq.defined S).to_definable
-
-lemma exists_isHenkinSeq (c₀ n : V) : ∃ y, IsHenkinSeq S c₀ n y := by
-  induction n using InductionOnHierarchy.succ_induction_sigma' (V := V) 𝚺 2 with
-  | definable => definability
-  | zero =>
-    exact ⟨∅ ⁀' c₀, seq_empty.seqCons c₀, by simp,
-      (seq_empty.seqCons c₀).znth_eq_of_mem (by simp), by simp⟩
-  | succ n ih =>
-    obtain ⟨y, hy, hlh, h0, hstep⟩ := ih
-    have hcons := hy.seqCons (henkinStep S n (znth y n))
-    have hlt : ∀ {i}, i ≤ n → znth (y ⁀' henkinStep S n (znth y n)) i = znth y i := by
-      intro i hi
-      exact hcons.znth_eq_of_mem <| Seq.subset_seqCons _ _ <| hy.znth <| by
-        rw [hlh]; exact lt_succ_iff_le.mpr hi
-    have hlast : znth (y ⁀' henkinStep S n (znth y n)) (n + 1) = henkinStep S n (znth y n) := by
-      simpa [hlh] using hcons.znth_eq_of_mem (Seq.mem_seqCons y (henkinStep S n (znth y n)))
-    have hstep' : ∀ i < n + 1, znth (y ⁀' henkinStep S n (znth y n)) (i + 1) =
-        henkinStep S i (znth (y ⁀' henkinStep S n (znth y n)) i) := by
-      intro i hi
-      rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with (hi | rfl)
-      · rw [hlt (succ_le_iff_lt.mpr hi), hlt hi.le, hstep i hi]
-      · rw [hlast, hlt le_rfl]
-    exact ⟨y ⁀' henkinStep S n (znth y n), hcons, by simp [hy, hlh], by rw [hlt zero_le, h0],
-      hstep'⟩
-
-variable {S} in
-private lemma IsHenkinSeq.znth_eq {c₀ n m y y' : V} (hy : IsHenkinSeq S c₀ n y)
-    (hy' : IsHenkinSeq S c₀ m y')
-    {i : V} (hn : i ≤ n) (hm : i ≤ m) : znth y i = znth y' i := by
-  revert hn hm
-  induction i using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => intro _ _; rw [hy.2.2.1, hy'.2.2.1]
-  case succ i ih =>
-    intro hn hm
-    have hn' : i < n := succ_le_iff_lt.mp hn
-    have hm' : i < m := succ_le_iff_lt.mp hm
-    rw [hy.2.2.2 i hn', hy'.2.2.2 i hm', ih hn'.le hm'.le]
+lemma exists_henkinContext :
+    ∃ f : V → V → V, (ℒₒᵣ-function₂[V] f via Peano.recursionDef (henkinStepDef L (derivable S))) ∧
+      (∀ c₀, f c₀ 0 = c₀) ∧ ∀ c₀ n, f c₀ (n + 1) = henkinStep L (Derivable S) n (f c₀ n) :=
+  have : ℒₒᵣ-predicate[V] Derivable S via derivable S := ⟨Derivable.defined.df⟩
+  Peano.exists_recursion
 
 /-- The contexts of the decision sequence of the Henkin completion of `S` starting from the
 context `c₀`. -/
-noncomputable def henkinContext (c₀ n : V) : V :=
-  znth (Classical.choose (exists_isHenkinSeq S c₀ n)) n
-
-variable {S} in
-private lemma IsHenkinSeq.znth_eq_henkinContext {c₀ n y : V} (hy : IsHenkinSeq S c₀ n y) :
-    znth y n = henkinContext S c₀ n :=
-  hy.znth_eq (Classical.choose_spec (exists_isHenkinSeq S c₀ n)) le_rfl le_rfl
+noncomputable def henkinContext (c₀ n : V) : V := Classical.choose (exists_henkinContext S) c₀ n
 
 @[simp]
-lemma henkinContext_zero (c₀ : V) : henkinContext S c₀ 0 = c₀ := by
-  obtain ⟨y, hy⟩ := exists_isHenkinSeq S c₀ (0 : V)
-  rw [← hy.znth_eq_henkinContext, hy.2.2.1]
+lemma henkinContext_zero (c₀ : V) : henkinContext S c₀ 0 = c₀ :=
+  (Classical.choose_spec (exists_henkinContext S)).2.1 c₀
 
 lemma henkinContext_succ (c₀ n : V) :
-    henkinContext S c₀ (n + 1) = henkinStep S n (henkinContext S c₀ n) := by
-  obtain ⟨y, hy⟩ := exists_isHenkinSeq S c₀ (n + 1)
-  rw [← hy.znth_eq_henkinContext, hy.2.2.2 n (lt_add_one n)]
-  exact congrArg (henkinStep S n) <|
-    hy.znth_eq (Classical.choose_spec (exists_isHenkinSeq S c₀ n)) le_self_add le_rfl
+    henkinContext S c₀ (n + 1) = henkinStep L (Derivable S) n (henkinContext S c₀ n) :=
+  (Classical.choose_spec (exists_henkinContext S)).2.2 c₀ n
 
 /-- The `𝚫ᴬ₂` graph of `henkinContext S`. -/
-noncomputable def henkinContextGraph : 𝚫ᴬ₂.Semisentence 3 := .mkDelta
-  (.mkSigma “c c₀ n. ∃ y, !(isHenkinSeq S).sigma.val c₀ n y ∧ !znthDef c y n”)
-  (.mkPi “c c₀ n. ∀ y, !(isHenkinSeq S).sigma.val c₀ n y → !znthDef c y n”)
-
-variable {S} in
-private lemma eq_henkinContext_iff_exists {c c₀ n : V} :
-    c = henkinContext S c₀ n ↔ ∃ y, IsHenkinSeq S c₀ n y ∧ c = znth y n :=
-  ⟨fun h ↦ let ⟨y, hy⟩ := exists_isHenkinSeq S c₀ n; ⟨y, hy, h.trans hy.znth_eq_henkinContext.symm⟩,
-    by rintro ⟨y, hy, rfl⟩; exact hy.znth_eq_henkinContext⟩
-
-variable {S} in
-private lemma eq_henkinContext_iff_forall {c c₀ n : V} :
-    c = henkinContext S c₀ n ↔ ∀ y, IsHenkinSeq S c₀ n y → c = znth y n :=
-  ⟨by rintro rfl y hy; exact hy.znth_eq_henkinContext.symm,
-    fun h ↦ let ⟨y, hy⟩ := exists_isHenkinSeq S c₀ n; (h y hy).trans hy.znth_eq_henkinContext⟩
+noncomputable def henkinContextGraph : 𝚫ᴬ₂.Semisentence 3 :=
+  HierarchySymbol.Semiformula.graphDelta <|
+    .mkSigma (Peano.recursionDef (henkinStepDef L (derivable S)))
+      (by simp [Peano.recursionDef, henkinStepDef])
 
 instance henkinContext.defined :
-    𝚫ᴬ₂-Function₂[V] henkinContext S via henkinContextGraph S := .mk
-  ⟨fun v ↦ by
-    simpa [henkinContextGraph] using
-      eq_henkinContext_iff_exists.symm.trans
-        (eq_henkinContext_iff_forall (c := v 0) (c₀ := v 1) (n := v 2)),
-  fun v ↦ by simpa [henkinContextGraph] using (eq_henkinContext_iff_exists (S := S)).symm⟩
+    𝚫ᴬ₂-Function₂[V] henkinContext S via henkinContextGraph S :=
+  HierarchySymbol.DefinedFunction.graph_delta <| .mk
+    (Classical.choose_spec (exists_henkinContext S)).1.iff
 
 instance henkinContext.definable : 𝚫ᴬ₂-Function₂ (henkinContext (V := V) S) :=
   (henkinContext.defined S).to_definable
@@ -951,6 +881,7 @@ theorem HenkinSet.of_provable {φ : V} (hφ : IsFormula L φ) (h : Provable S φ
 variable {S} (hcons : ¬Derivable S c₀)
 include hc₀ hcons
 
+omit hc₀ in
 /-- No context of the decision sequence is derivable when `c₀` is not. -/
 theorem not_derivable_henkinContext (n : V) : ¬Derivable S (henkinContext S c₀ n) := by
   have : 𝚫ᴬ₂-Predicate[V] Derivable S :=
@@ -964,7 +895,8 @@ theorem not_derivable_henkinContext (n : V) : ¬Derivable S (henkinContext S c�
     by_cases hD : Derivable S (insert (neg L (henkinFormula L n (n + henkinContext S c₀ n)))
         (insert (formulaOfCode L n) (henkinContext S c₀ n)))
     · rw [ite_eq_left hD] at h
-      exact not_derivable_insert_neg_henkinFormula (isFormulaSet_henkinContext hc₀ n) n ih
+      exact not_derivable_insert_neg_henkinFormula le_self_add
+        (fun _ hq ↦ .inl <| (lt_of_mem hq).le.trans le_add_self) ih
         (.cut (formulaOfCode L n) hD.exchange h.exchange)
     · rw [ite_eq_right hD] at h
       exact hD h
@@ -979,7 +911,7 @@ private lemma henkinSet_of_forall_mem {s ψ : V} (hψ : IsFormula L ψ)
     rcases mem_bitInsert_iff.mp hx with rfl | hx
     · exact mem_henkinContext_of_le (le_max_right _ _) (mem_henkinContext_of_not_henkinSet hψ hM)
     · exact mem_henkinContext_of_le (le_max_left _ _) (hm x hx)
-  exact not_derivable_henkinContext hc₀ hcons (max m (ψ + 1))
+  exact not_derivable_henkinContext hcons (max m (ψ + 1))
     (h.wk (isFormulaSet_henkinContext hc₀ _) h₁)
 
 /-- If `ψ` is derivable from the negations of formulas in the Henkin set, then `ψ` is in the
@@ -1014,7 +946,7 @@ theorem HenkinSet.neg_iff {φ : V} (hφ : IsFormula L φ) :
     have e₁ := neg_mem_henkinContext_of_henkinSet h₂
     have e₂ := neg_mem_henkinContext_of_henkinSet h₁
     rw [IsUFormula.neg_neg hφ.isUFormula] at e₂
-    exact not_derivable_henkinContext hc₀ hcons (max (φ + 1) (neg L φ + 1))
+    exact not_derivable_henkinContext hcons (max (φ + 1) (neg L φ + 1))
       (.em (isFormulaSet_henkinContext hc₀ _) φ (mem_henkinContext_of_le (le_max_right _ _) e₂)
         (mem_henkinContext_of_le (le_max_left _ _) e₁))
   · intro h
@@ -1076,9 +1008,12 @@ variable {S} {c₀ : V}
 def Completion.ofHenkinSet (hc₀ : IsFormulaSet L c₀) (hcons : ¬Derivable S c₀) :
     Completion S V where
   Mem := HenkinSet S c₀
-  definable := by
+  coded a := by
+    have : Fact (1 ≤ 2) := ⟨one_le_two⟩
     have := henkinSet_definable (V := V) S
-    definability
+    obtain ⟨s, -, hs⟩ := finset_comprehension (Γ := 𝚺) (m := 2) (P := HenkinSet S c₀)
+      (by definability) a
+    exact ⟨s, hs⟩
   isFormula _ h := h.isFormula
   complete x hx := by
     by_cases h : HenkinSet S c₀ x

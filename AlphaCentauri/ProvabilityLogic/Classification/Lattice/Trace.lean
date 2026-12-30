@@ -92,7 +92,7 @@ theorem exists_provabilityLogicRelativeToOn_Sigma_eq_iff_of_height_eq_top [𝗕�
     (∃ U : ArithmeticTheory, T ⪯ U ∧
       T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) = L) ↔
       (∃ X, L = 𝐆𝐋α X) ∨ ∃ X, ∃ hX : Xᶜ.Finite, L = 𝐆𝐋β X hX ∨
-        ∃ L' ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α)), L = L' ∩ 𝐆𝐋β X hX := by
+        ∃ L' ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α)), L = L' ∩ 𝐆𝐋β X hX := by
   constructor
   · rintro ⟨U, hTU, rfl⟩
     have : 𝗜𝚺₁ ⪯ U := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hTU
@@ -102,7 +102,7 @@ theorem exists_provabilityLogicRelativeToOn_Sigma_eq_iff_of_height_eq_top [𝗕�
     have h₁ {X : Set ℕ} (hX : Xᶜ.Finite) :=
       provabilityLogicRelativeToOn_union_eq_GLBeta hX <| h₀.trans_subset <| Set.empty_subset X
     have h₂ {X} (hX : Xᶜ.Finite) {L' : Logic α}
-        (h : L' ∈ ({𝐀, 𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α))) :
+        (h : L' ∈ ({𝐀, 𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α))) :
         ∃ U : ArithmeticTheory, T ⪯ U ∧
           T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) = L' ∩ 𝐆𝐋β X hX := by
       obtain ⟨-, U, hTU, -, rfl⟩ :=

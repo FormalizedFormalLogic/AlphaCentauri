@@ -84,14 +84,14 @@ theorem provabilityLogicRelativeToOn_hierarchy_eq_DRfn {Γ : Polarity} :
   · exact not_provable_localReflectionOn_alt <|
       consistent_union_localReflectionOn_of_height_eq_top hT _
 
-/-- For realizations by `𝚺ᴬ_[n + 2]` sentences, `𝐃𝐑𝚫` is the provability logic relative to local
+/-- For realizations by `𝚺ᴬ_[n + 2]` sentences, `𝐃𝐑𝚺𝚷` is the provability logic relative to local
 reflection for the `𝚺ᴬ_[n + 2]` and for the `𝚷ᴬ_[n + 2]` sentences. -/
-theorem provabilityLogicRelativeToOn_hierarchy_eq_DRfnDelta :
+theorem provabilityLogicRelativeToOn_hierarchy_eq_DRfnSigmaPi :
     T.provabilityLogicRelativeToOn (T ∪ (𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)] T ∪
       𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (n + 2)] T)) (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) (α := α) =
-        𝐃𝐑𝚫 := by
+        𝐃𝐑𝚺𝚷 := by
   have : 𝗜𝚺₁ ⪯ T := (ISigma1_weakerThan_BSigma_add_two n).trans inferInstance
-  apply provabilityLogicRelativeToOn_eq_DRfnDelta
+  apply provabilityLogicRelativeToOn_eq_DRfnSigmaPi
   · rintro (_ | _)
     all_goals rw [polarClass_hierarchy]
     · exact provable_of_subset <| Set.subset_union_left.trans Set.subset_union_right
@@ -100,13 +100,13 @@ theorem provabilityLogicRelativeToOn_hierarchy_eq_DRfnDelta :
     exact not_provable_localReflectionOn_isDisjSigmaPi <|
       consistent_union_localReflectionOn_union_of_height_eq_top hT _ _
 
-/-- For realizations by `𝚺ᴬ_[n + 2]` sentences, `𝐃𝐑∨` is the provability logic relative to the
+/-- For realizations by `𝚺ᴬ_[n + 2]` sentences, `𝐃𝐑𝚫` is the provability logic relative to the
 disjunctions of local reflection for a `𝚺ᴬ_[n + 2]` and for a `𝚷ᴬ_[n + 2]` sentence. -/
-theorem provabilityLogicRelativeToOn_disjLocalReflectionOn_eq_DRfnOr :
+theorem provabilityLogicRelativeToOn_disjLocalReflectionOn_eq_DRfnDelta :
     T.provabilityLogicRelativeToOn (T ∪ T.disjLocalReflectionOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2))
-      (ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (n + 2))) (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) (α := α) = 𝐃𝐑∨ := by
+      (ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (n + 2))) (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) (α := α) = 𝐃𝐑𝚫 := by
   have : 𝗜𝚺₁ ⪯ T := (ISigma1_weakerThan_BSigma_add_two n).trans inferInstance
-  apply provabilityLogicRelativeToOn_eq_DRfnOr
+  apply provabilityLogicRelativeToOn_eq_DRfnDelta
   · rw [polarClass_hierarchy]
     exact provable_of_subset Set.subset_union_right
   · intro Γ h₁
@@ -121,7 +121,7 @@ theorem provabilityLogicRelativeToOn_disjLocalReflectionOn_eq_DRfnOr :
 between `T` with local reflection for the disjunctions of a `𝚺ᴬ_[n + 1]` and a `𝚷ᴬ_[n + 1]` sentence
 and `T` with local reflection for `𝚺ᴬ_[n + 2]` and for `𝚷ᴬ_[n + 2]` sentences. -/
 lemma exists_provabilityLogicRelativeToOn_Sigma_eq_of_mem
-    (hL : L ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫} : Set (Logic α))) :
+    (hL : L ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷} : Set (Logic α))) :
     ∃ U : ArithmeticTheory, T ∪ 𝗥𝗳𝗻[IsDisjSigmaPi (n + 1)] T ⪯ U ∧
       U ⪯ T ∪ (𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)] T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (n + 2)] T) ∧
       T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) = L := by
@@ -144,17 +144,18 @@ lemma exists_provabilityLogicRelativeToOn_Sigma_eq_of_mem
   rcases hL with rfl | rfl | rfl | rfl | rfl
   · exact ⟨_, .refl _, (h₂ 𝚺).trans (h₃ 𝚺), provabilityLogicRelativeToOn_isDisjSigmaPi_eq_D hT⟩
   · exact ⟨_, h₁, (union_disjLocalReflectionOn_weakerThan 𝚺).trans (h₃ 𝚺),
-      provabilityLogicRelativeToOn_disjLocalReflectionOn_eq_DRfnOr hT⟩
+      provabilityLogicRelativeToOn_disjLocalReflectionOn_eq_DRfnDelta hT⟩
   · exact ⟨_, h₂ 𝚺, h₃ 𝚺, provabilityLogicRelativeToOn_hierarchy_eq_DRfn hT⟩
   · exact ⟨_, h₂ 𝚷, h₃ 𝚷, provabilityLogicRelativeToOn_hierarchy_eq_DRfn hT⟩
-  · exact ⟨_, (h₂ 𝚺).trans (h₃ 𝚺), .refl _, provabilityLogicRelativeToOn_hierarchy_eq_DRfnDelta hT⟩
+  · exact ⟨_, (h₂ 𝚺).trans (h₃ 𝚺), .refl _,
+      provabilityLogicRelativeToOn_hierarchy_eq_DRfnSigmaPi hT⟩
 
 /-- The provability logics of trace `ω` for realizations by `𝚺ᴬ_[n + 2]` sentences of `T` relative
-to its consistent extensions are `𝐀`, `𝐃`, `𝐃𝐑∨`, `𝐃𝐑𝚺`, `𝐃𝐑𝚷`, `𝐃𝐑𝚫` and `𝐒`. -/
+to its consistent extensions are `𝐀`, `𝐃`, `𝐃𝐑𝚫`, `𝐃𝐑𝚺`, `𝐃𝐑𝚷`, `𝐃𝐑𝚺𝚷` and `𝐒`. -/
 theorem exists_provabilityLogicRelativeToOn_Sigma_eq_iff_of_trace :
     (L.trace = .univ ∧ ∃ U : ArithmeticTheory, T ⪯ U ∧ Consistent U ∧
       T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) = L) ↔
-      L ∈ ({𝐀, 𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α)) := by
+      L ∈ ({𝐀, 𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α)) := by
   have : 𝗜𝚺₁ ⪯ T := (ISigma1_weakerThan_BSigma_add_two n).trans inferInstance
   constructor
   · rintro ⟨hL, U, hTU, hU, rfl⟩
@@ -167,7 +168,7 @@ theorem exists_provabilityLogicRelativeToOn_Sigma_eq_iff_of_trace :
       have (L : Logic α) [𝐃 ⪯ L] : 𝐀 ⪯ L := (inferInstance : 𝐀 ⪯ 𝐃).trans inferInstance
       rcases hL with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> infer_instance
     · obtain rfl | rfl | hL : L = 𝐀 ∨ L = 𝐒 ∨
-        L ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫} : Set (Logic α)) := by grind
+        L ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷} : Set (Logic α)) := by grind
       · have hC := consistent_union_Conω_iff.mpr hT
         exact ⟨_, inferInstance, hC,
           provabilityLogicRelativeToOn_eq_A_iff_provabilityLogicRelativeTo_eq_A.mpr <|

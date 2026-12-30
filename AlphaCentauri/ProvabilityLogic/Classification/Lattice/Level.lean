@@ -89,7 +89,7 @@ theorem provabilityLogicRelativeToOn_Sigma_eq_S_iff [Nonempty α] :
 `𝐃` for `m < n`, and one of five logics for `n = m`. -/
 theorem exists_provabilityLogicRelativeToOn_Sigma_eq_ite
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) (h₁ : ¬U ⊢* 𝗥𝗳𝗻 T) :
-    ∃ m, ∃ L ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫} : Set (Logic α)), ∀ n,
+    ∃ m, ∃ L ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷} : Set (Logic α)), ∀ n,
       T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) =
         if n < m then 𝐒 else if n = m then L else 𝐃 := by
   classical
@@ -133,13 +133,15 @@ lemma provabilityLogicRelativeToOn_Sigma_eq_ite (h : U ⊢* 𝗥𝗳𝗻[IsDisjS
 
 omit hU [𝗜𝚺₁ ⪯ U]
 
+omit [𝗜𝚺₁ ⪯ T] in
 /-- If the height of `T` is infinite, then every level `n + 2` and each of the five logics occur
 together. -/
 theorem exists_provabilityLogicRelativeToOn_Sigma_eq_ite_of_mem [𝗕𝚺(n + 2) ⪯ T]
-    (hT : T.height = ⊤) (hL : L ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫} : Set (Logic α))) :
+    (hT : T.height = ⊤) (hL : L ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷} : Set (Logic α))) :
     ∃ U : ArithmeticTheory, T ⪯ U ∧ Consistent U ∧ U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T ∧
       ∀ m, T.provabilityLogicRelativeToOn U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 2)) =
         if m < n then 𝐒 else if m = n then L else 𝐃 := by
+  have : 𝗜𝚺₁ ⪯ T := (ISigma1_weakerThan_BSigma_add_two n).trans inferInstance
   obtain ⟨U, h₁, h₂, rfl⟩ := exists_provabilityLogicRelativeToOn_Sigma_eq_of_mem (n := n) hT hL
   have hTU : T ⪯ U := (inferInstance : T ⪯ _).trans h₁
   have : 𝗜𝚺₁ ⪯ U := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hTU

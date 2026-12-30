@@ -181,6 +181,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
+public import AlphaCentauri.FirstOrder.Arithmetic.R0.SoundOnHierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.TA.CountableModels
@@ -295,6 +296,7 @@ public import AlphaCentauri.ProvabilityLogic.Arithmetic.Letterless
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Basic
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Level
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Sigma

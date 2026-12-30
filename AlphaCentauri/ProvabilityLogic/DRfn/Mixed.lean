@@ -7,7 +7,7 @@ public import Mathlib.Tactic.FinCases
 /-!
 # `𝐃` with reflection for mixtures of two valuations
 
-The logic between `𝐃` and `𝐃𝐑𝚫` whose formulas stay in `𝐃𝐑𝚫` when atoms are replaced by their
+The logic between `𝐃` and `𝐃𝐑𝚺𝚷` whose formulas stay in `𝐃𝐑𝚺𝚷` when atoms are replaced by their
 negations.
 -/
 
@@ -258,11 +258,11 @@ omit [DecidableEq α]
 
 end
 
-instance : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑𝚫 := by
+instance : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑𝚺𝚷 := by
   classical
   constructor
   intro A h
-  apply DRfnDelta.iff_forces_root.mpr
+  apply DRfnSigmaPi.iff_forces_root.mpr
   intro _ _ M _ v hv hr
   apply forces_root h M (v := fun i ↦ v (cond i 𝚺 𝚷)) _ fun _ ↦ hr _
   intro a
@@ -271,9 +271,9 @@ instance : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑𝚫 := by
   simp only [Bool.exists_bool, Bool.cond_true, Bool.cond_false]
   tauto
 
-/-- `𝐃𝐑±` consists of the formulas which stay in `𝐃𝐑𝚫` when any atoms are replaced by their
+/-- `𝐃𝐑±` consists of the formulas which stay in `𝐃𝐑𝚺𝚷` when any atoms are replaced by their
 negations. -/
-theorem provable_iff_forall_subst : 𝐃𝐑± ⊢ A ↔ ∀ e : Set α, 𝐃𝐑𝚫 ⊢ A⟦.negOn e⟧ := by
+theorem provable_iff_forall_subst : 𝐃𝐑± ⊢ A ↔ ∀ e : Set α, 𝐃𝐑𝚺𝚷 ⊢ A⟦.negOn e⟧ := by
   classical
   apply Iff.intro fun h _ ↦ WeakerThan.pbl <| provable_subst_negOn h
   intro h
@@ -282,7 +282,7 @@ theorem provable_iff_forall_subst : 𝐃𝐑± ⊢ A ↔ ∀ e : Set α, 𝐃�
   let e : Set α := {a | ¬((v true a → M M.root a) ∧ (M M.root a → v false a))}
   apply RootedModel.forces_root_of_forall_toFreeTail_negOn (e := e) hr
   intro N _ V h₁ h₂
-  apply DRfnDelta.sound_freeTail (h e) N
+  apply DRfnSigmaPi.sound_freeTail (h e) N
   have h₃ (a) : (M M.root a ↔ v false a) ∨ (M M.root a ↔ v true a) := by simpa using hv a
   intro Γ
   apply (h₂ (Γ = 𝚺)).mono
@@ -332,13 +332,13 @@ lemma negCore_inter : (L ∩ L').negCore = L.negCore ∩ L'.negCore := Set.ext f
 lemma negCore_D : (𝐃 : Logic α).negCore = 𝐃 := negCore_eq_self D.provable_subst
 
 @[simp]
-lemma negCore_DRfnDelta : (𝐃𝐑𝚫 : Logic α).negCore = 𝐃𝐑± :=
+lemma negCore_DRfnSigmaPi : (𝐃𝐑𝚺𝚷 : Logic α).negCore = 𝐃𝐑± :=
   Set.ext fun _ ↦ DRfnMixed.provable_iff_forall_subst.symm
 
 lemma negCore_eq_D {Γ : Polarity} (h₁ : 𝐃 ⪯ L) (h₂ : L ⪯ 𝐃𝐑 Γ) : L.negCore = 𝐃 :=
   Set.ext fun _ ↦ (D.provable_iff_forall_subst h₁ h₂).symm
 
-lemma negCore_mem (hL : L ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α))) :
+lemma negCore_mem (hL : L ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α))) :
     L.negCore ∈ ({𝐃, 𝐃𝐑±, 𝐒} : Set (Logic α)) := by
   rcases hL with rfl | rfl | rfl | rfl | rfl | rfl
   · simp
@@ -373,7 +373,7 @@ theorem weakerThan_DRfn_iff : (𝐃𝐑± : Logic α) ⪯ 𝐃𝐑 Γ ↔ IsEmpt
       exact DRfn.unprovable_axiomT_neg_atom (a := a) <| h.pbl <| axiomT fun _ h ↦ ⟨h.symm, trivial⟩
     | pi => exact DRfn.unprovable_axiomT_atom (a := a) <| h.pbl <| axiomT fun _ h ↦ h.symm
   · intro h
-    exact (inferInstance : 𝐃𝐑± ⪯ 𝐃𝐑𝚫).trans <| (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒).trans <|
+    exact (inferInstance : 𝐃𝐑± ⪯ 𝐃𝐑𝚺𝚷).trans <| (inferInstance : 𝐃𝐑𝚺𝚷 ⪯ 𝐒).trans <|
       D.eq_S_iff.mpr h ▸ inferInstance
 
 instance [Nonempty α] : (𝐃 : Logic α) ⪱ 𝐃𝐑± := ⟨inferInstance, fun h ↦
@@ -396,32 +396,32 @@ theorem _root_.FFL.ProvabilityLogic.Logic.DRfn.weakerThan_DRfnMixed_iff :
     cases Γ <;> simp [l, forces_box, forces_neg, forces_or, forces_imp, Val] at h₃
   · intro _
     rcases isEmpty_or_nonempty α with h | ⟨⟨a⟩⟩
-    · exact (inferInstance : 𝐃𝐑 Γ ⪯ 𝐃𝐑𝚫).trans <| (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒).trans <|
+    · exact (inferInstance : 𝐃𝐑 Γ ⪯ 𝐃𝐑𝚺𝚷).trans <| (inferInstance : 𝐃𝐑𝚺𝚷 ⪯ 𝐒).trans <|
         D.eq_S_iff.mpr h ▸ inferInstance
     · exact DRfn.weakerThan_iff.mpr ⟨inferInstance,
         fun _ _ ↦ axiomT (a := a) fun b h ↦ (h <| Subsingleton.elim b a).elim⟩
 
-theorem eq_DRfnDelta_iff : (𝐃𝐑± : Logic α) = 𝐃𝐑𝚫 ↔ Subsingleton α := by
+theorem eq_DRfnSigmaPi_iff : (𝐃𝐑± : Logic α) = 𝐃𝐑𝚺𝚷 ↔ Subsingleton α := by
   constructor
   · intro h
-    exact DRfn.weakerThan_DRfnMixed_iff.mp <| h ▸ (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚫)
+    exact DRfn.weakerThan_DRfnMixed_iff.mp <| h ▸ (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚺𝚷)
   · intro h
-    exact weakerThan_antisymm inferInstance <| DRfnDelta.weakerThan_iff.mpr fun _ ↦
+    exact weakerThan_antisymm inferInstance <| DRfnSigmaPi.weakerThan_iff.mpr fun _ ↦
       DRfn.weakerThan_DRfnMixed_iff.mpr h
 
-instance [Nontrivial α] : (𝐃𝐑± : Logic α) ⪱ 𝐃𝐑𝚫 := ⟨inferInstance, fun h ↦ not_subsingleton α <|
-  eq_DRfnDelta_iff.mp <| weakerThan_antisymm inferInstance h⟩
+instance [Nontrivial α] : (𝐃𝐑± : Logic α) ⪱ 𝐃𝐑𝚺𝚷 := ⟨inferInstance, fun h ↦ not_subsingleton α <|
+  eq_DRfnSigmaPi_iff.mp <| weakerThan_antisymm inferInstance h⟩
 
 theorem eq_S_iff : (𝐃𝐑± : Logic α) = 𝐒 ↔ Subsingleton α := by
   constructor
   · intro h
     exact DRfn.weakerThan_DRfnMixed_iff.mp <| h ▸
-      (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚫).trans (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐒)
-  · exact fun h ↦ (eq_DRfnDelta_iff.mpr h).trans <| DRfnDelta.eq_S_iff.mpr h
+      (inferInstance : 𝐃𝐑𝚺 ⪯ 𝐃𝐑𝚺𝚷).trans (inferInstance : 𝐃𝐑𝚺𝚷 ⪯ 𝐒)
+  · exact fun h ↦ (eq_DRfnSigmaPi_iff.mpr h).trans <| DRfnSigmaPi.eq_S_iff.mpr h
 
-/-- `𝐃𝐑∨` is contained in `𝐃𝐑±` if and only if there are at most three atoms. -/
-theorem _root_.FFL.ProvabilityLogic.Logic.DRfnOr.weakerThan_DRfnMixed_iff :
-    (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑± ↔ IsEmpty (Fin 4 ↪ α) := by
+/-- `𝐃𝐑𝚫` is contained in `𝐃𝐑±` if and only if there are at most three atoms. -/
+theorem _root_.FFL.ProvabilityLogic.Logic.DRfnDelta.weakerThan_DRfnMixed_iff :
+    (𝐃𝐑𝚫 : Logic α) ⪯ 𝐃𝐑± ↔ IsEmpty (Fin 4 ↪ α) := by
   classical
   constructor
   · intro h
@@ -429,7 +429,7 @@ theorem _root_.FFL.ProvabilityLogic.Logic.DRfnOr.weakerThan_DRfnMixed_iff :
     obtain ⟨f⟩ := h₁
     have h₂ (a : α) : ∃ i, (a = f 2 ∨ a = f 3) ↔ (a = f (cond i 0 1) ∨ a = f (cond i 2 3)) := by
       simpa using by grind
-    have h₃ := forces_root (h.pbl <| DRfnOr.axiomT (A := #(f 0) ⋎ #(f 1))
+    have h₃ := forces_root (h.pbl <| DRfnDelta.axiomT (A := #(f 0) ⋎ #(f 1))
       (B := ∼#(f 2) ⋎ ∼#(f 3)) (by simp) (by simp)) (.point fun a ↦ a = f 2 ∨ a = f 3) h₂ fun i ↦
         RootedModel.isReflexiveOf_withRoot_point_iff.mpr <| by
           cases i <;> simp [subfmls, forces_or, forces_neg, Val]
@@ -449,7 +449,7 @@ theorem _root_.FFL.ProvabilityLogic.Logic.DRfnOr.weakerThan_DRfnMixed_iff :
       apply h.false ⟨![f true, f false, g true, g false], _⟩
       intro i j
       fin_cases i <;> fin_cases j <;> simp <;> grind [hf true, hf false, hg true, hg false]
-    exact DRfn.forces_root (DRfnOr.provable_iff.mp hA Γ) M h₁ (hr i)
+    exact DRfn.forces_root (DRfnDelta.provable_iff.mp hA Γ) M h₁ (hr i)
 
 private lemma forces_root_of_sumMdp_modalizedIn [DecidableEq α] {ι : Type*} [Nonempty ι]
     [Countable ι] {v : ι → α → Prop} (M : RootedModel κ α) [M.IsGL]

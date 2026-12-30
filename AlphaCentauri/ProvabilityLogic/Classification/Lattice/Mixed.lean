@@ -77,7 +77,7 @@ theorem provabilityLogicRelativeToOn_sup_eq_DRfnMixed (h₁ : ∀ Γ, U ⊢* �
     (h₂ : ¬U ⊢* 𝗥𝗳𝗻[IsDisj C (PolarClass C 𝚷)] T) :
     T.provabilityLogicRelativeToOn U (C ⊔ PolarClass C 𝚷) (α := α) = 𝐃𝐑± := by
   simp [provabilityLogicRelativeToOn_sup_eq_negCore,
-    provabilityLogicRelativeToOn_eq_DRfnDelta h₁ h₂]
+    provabilityLogicRelativeToOn_eq_DRfnSigmaPi h₁ h₂]
 
 theorem provabilityLogicRelativeToOn_sup_eq_S (hU : Consistent U)
     (h : U ⊢* 𝗥𝗳𝗻[IsDisj C (PolarClass C 𝚷)] T) :
@@ -130,7 +130,7 @@ theorem exists_provabilityLogicRelativeToOn_sup_eq_iff_of_height_eq_top {L : Log
     have : 𝗜𝚺₁ ⪯ U := (inferInstance : 𝗜𝚺₁ ⪯ T).trans hTU
     exact provabilityLogicRelativeToOn_sup_classification.imp (⟨_, ·⟩) (⟨_, ·⟩)
   · have key {L : Logic α} (hL : (∃ X, L = 𝐆𝐋α X) ∨ ∃ X, ∃ hX : Xᶜ.Finite, L = 𝐆𝐋β X hX ∨
-        ∃ L' ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α)), L = L' ∩ 𝐆𝐋β X hX) :
+        ∃ L' ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α)), L = L' ∩ 𝐆𝐋β X hX) :
         ∃ U : ArithmeticTheory, T ⪯ U ∧ T.provabilityLogicRelativeToOn U
           (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2) ⊔ PolarClass (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 2)) 𝚷) =
             L.negCore := by
@@ -142,7 +142,7 @@ theorem exists_provabilityLogicRelativeToOn_sup_eq_iff_of_height_eq_top {L : Log
     · simpa using key <| .inl ⟨X, rfl⟩
     · simpa using key <| .inr ⟨X, hX, .inl rfl⟩
     · simpa using key <| .inr ⟨X, hX, .inr ⟨𝐃, by simp, rfl⟩⟩
-    · simpa using key <| .inr ⟨X, hX, .inr ⟨𝐃𝐑𝚫, by simp, rfl⟩⟩
+    · simpa using key <| .inr ⟨X, hX, .inr ⟨𝐃𝐑𝚺𝚷, by simp, rfl⟩⟩
     · simpa using key <| .inr ⟨X, hX, .inr ⟨𝐒, by simp, rfl⟩⟩
 
 end FFL.ProvabilityLogic

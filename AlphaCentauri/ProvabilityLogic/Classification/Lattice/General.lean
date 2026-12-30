@@ -25,7 +25,7 @@ logics between `𝐃` and `𝐒`. -/
 theorem provabilityLogicRelativeToOn_mem_of_trace (hU : Consistent U)
     (hT : (T.provabilityLogicRelativeToOn U C (α := α)).trace = .univ) :
     T.provabilityLogicRelativeToOn U C (α := α) ∈
-      ({𝐀, 𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α)) := by
+      ({𝐀, 𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α)) := by
   by_cases h : T.provabilityLogicRelativeToOn U C (α := α) = 𝐀
   · exact .inl h
   · exact .inr <| provabilityLogicRelativeToOn_mem_of_localReflectionOn_Sigma1
@@ -36,7 +36,7 @@ theorem provabilityLogicRelativeToOn_mem_of_trace (hU : Consistent U)
 theorem provabilityLogicRelativeToOn_classification :
     letI L := T.provabilityLogicRelativeToOn U C (α := α)
     L = 𝐆𝐋α L.trace ∨ ∃ hL : L.traceᶜ.Finite, L = 𝐆𝐋β _ hL ∨
-      ∃ L' ∈ ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α)), L = L' ∩ 𝐆𝐋β _ hL := by
+      ∃ L' ∈ ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α)), L = L' ∩ 𝐆𝐋β _ hL := by
   set L := T.provabilityLogicRelativeToOn U C (α := α)
   by_cases hL : L.traceᶜ.Finite
   · by_cases hS : L ⪯ 𝐒

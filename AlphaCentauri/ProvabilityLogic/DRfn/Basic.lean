@@ -88,19 +88,20 @@ notation "𝐃𝐑𝚷" => Logic.DRfn 𝚷
 
 /-- `𝐃` with `□A 🡒 A` for the formulas `A` polarized for `𝚺` or for `𝚷`, closed under modus
 ponens. -/
-abbrev DRfnDelta : Logic α :=
+abbrev DRfnSigmaPi : Logic α :=
   𝐃.sumMdp {□A 🡒 A | (Γ : Polarity) (A : Formula α) (_ : A.Polarized Γ)}
 
 @[inherit_doc]
-notation "𝐃𝐑𝚫" => Logic.DRfnDelta
+notation "𝐃𝐑𝚺𝚷" => Logic.DRfnSigmaPi
 
 /-- `𝐃` with `(□A 🡒 A) ⋎ (□B 🡒 B)` for `A` polarized for `𝚺` and `B` polarized for `𝚷`, closed
-under modus ponens. -/
-abbrev DRfnOr : Logic α := 𝐃.sumMdp
+under modus ponens. It is the intersection of `𝐃𝐑𝚺` and `𝐃𝐑𝚷`, while `□A 🡒 A` for the `A` polarized
+for both is in `𝐃` already. -/
+abbrev DRfnDelta : Logic α := 𝐃.sumMdp
   {(□A 🡒 A) ⋎ (□B 🡒 B) | (A : Formula α) (B : Formula α) (_ : A.Polarized 𝚺) (_ : B.Polarized 𝚷)}
 
 @[inherit_doc]
-notation "𝐃𝐑∨" => Logic.DRfnOr
+notation "𝐃𝐑𝚫" => Logic.DRfnDelta
 
 lemma D.axiomT_of_modalized (h : A.Modalized) : 𝐃 ⊢ □A 🡒 A := by
   classical
@@ -174,18 +175,18 @@ lemma exists_countermodel (h : 𝐃𝐑 Γ ⊬ A) : ∃ (κ : Type u) (_ : Nonem
 
 end DRfn
 
-namespace DRfnDelta
+namespace DRfnSigmaPi
 
-lemma axiomT (hA : A.Polarized Γ) : 𝐃𝐑𝚫 ⊢ □A 🡒 A := sumMdp.mem₂ ⟨Γ, A, hA, rfl⟩
+lemma axiomT (hA : A.Polarized Γ) : 𝐃𝐑𝚺𝚷 ⊢ □A 🡒 A := sumMdp.mem₂ ⟨Γ, A, hA, rfl⟩
 
-instance : (𝐃 : Logic α) ⪯ 𝐃𝐑𝚫 := ⟨fun _ ↦ sumMdp.mem₁⟩
+instance : (𝐃 : Logic α) ⪯ 𝐃𝐑𝚺𝚷 := ⟨fun _ ↦ sumMdp.mem₁⟩
 
-instance : (𝐃𝐑 Γ : Logic α) ⪯ 𝐃𝐑𝚫 := DRfn.weakerThan_iff.mpr ⟨inferInstance, fun _ ↦ axiomT⟩
+instance : (𝐃𝐑 Γ : Logic α) ⪯ 𝐃𝐑𝚺𝚷 := DRfn.weakerThan_iff.mpr ⟨inferInstance, fun _ ↦ axiomT⟩
 
-lemma weakerThan_iff [ModusPonens L] : 𝐃𝐑𝚫 ⪯ L ↔ ∀ Γ, 𝐃𝐑 Γ ⪯ L := by
-  simp [DRfnDelta, sumMdp.weakerThan_iff, forall_and]
+lemma weakerThan_iff [ModusPonens L] : 𝐃𝐑𝚺𝚷 ⪯ L ↔ ∀ Γ, 𝐃𝐑 Γ ⪯ L := by
+  simp [DRfnSigmaPi, sumMdp.weakerThan_iff, forall_and]
 
-lemma sound_freeTail (h : 𝐃𝐑𝚫 ⊢ A) (M : Model κ α) [M.IsGL] {V : ℕ∞ → α → Prop}
+lemma sound_freeTail (h : 𝐃𝐑𝚺𝚷 ⊢ A) (M : Model κ α) [M.IsGL] {V : ℕ∞ → α → Prop}
     (hV : ∀ Γ, ∃ᶠ n : ℕ in atTop, PolarizedLE Γ (V n) (V ⊤)) :
     Sum.inr ⊤ ⊩[(M.toFreeTail V).toModel] A := by
   apply sumMdp.forces (fun _ h ↦ D.sound_freeTail h M V) _ h
@@ -194,17 +195,17 @@ lemma sound_freeTail (h : 𝐃𝐑𝚫 ⊢ A) (M : Model κ α) [M.IsGL] {V : �
 
 variable [DecidableEq α]
 
-lemma forces_root (h : 𝐃𝐑𝚫 ⊢ A) (M : RootedModel κ α) [M.IsGL] {v : Polarity → α → Prop}
+lemma forces_root (h : 𝐃𝐑𝚺𝚷 ⊢ A) (M : RootedModel κ α) [M.IsGL] {v : Polarity → α → Prop}
     (hv : ∀ Γ, PolarizedLE Γ (v Γ) (M M.root))
     (hr : ∀ Γ, (M.withRoot (v Γ)).root.IsReflexiveOf A.subfmls.prebox) : M.root ⊩ A :=
   RootedModel.forces_root_of_forall_toFreeTail hr fun _ h₁ h₂ ↦
     sound_freeTail h _ fun Γ ↦ (h₂ Γ).mono fun _ h₃ ↦ h₁ ▸ h₃ ▸ hv Γ
 
-/-- `𝐃𝐑𝚫` in terms of finite rooted models whose root is reflexive for the boxed subformulas of the
+/-- `𝐃𝐑𝚺𝚷` in terms of finite rooted models whose root is reflexive for the boxed subformulas of the
 formula once it carries some valuation below its own and once it carries some one above, and of
 `𝐆𝐋`. -/
 theorem provability_TFAE : [
-    𝐃𝐑𝚫 ⊢ A,
+    𝐃𝐑𝚺𝚷 ⊢ A,
     ∀ {κ : Type u} [Nonempty κ] (M : RootedModel κ α) [M.IsFiniteGL] (v : Polarity → α → Prop),
       (∀ Γ, PolarizedLE Γ (v Γ) (M M.root)) →
         (∀ Γ, (M.withRoot (v Γ)).root.IsReflexiveOf A.subfmls.prebox) → M.root ⊩ A,
@@ -223,36 +224,36 @@ theorem provability_TFAE : [
     WeakerThan.pbl DRfn.provable_conj_polarizedRfl ⨀ WeakerThan.pbl DRfn.provable_conj_polarizedRfl
   tfae_finish
 
-lemma iff_forces_root : 𝐃𝐑𝚫 ⊢ A ↔
+lemma iff_forces_root : 𝐃𝐑𝚺𝚷 ⊢ A ↔
     ∀ {κ : Type u} [Nonempty κ] (M : RootedModel κ α) [M.IsFiniteGL] (v : Polarity → α → Prop),
       (∀ Γ, PolarizedLE Γ (v Γ) (M M.root)) →
         (∀ Γ, (M.withRoot (v Γ)).root.IsReflexiveOf A.subfmls.prebox) → M.root ⊩ A :=
   provability_TFAE.out 1 2
 
 lemma iff_provable_GL :
-    𝐃𝐑𝚫 ⊢ A ↔ 𝐆𝐋 ⊢ (A.polarizedRfl 𝚺).conj 🡒 (A.polarizedRfl 𝚷).conj 🡒 A :=
+    𝐃𝐑𝚺𝚷 ⊢ A ↔ 𝐆𝐋 ⊢ (A.polarizedRfl 𝚺).conj 🡒 (A.polarizedRfl 𝚷).conj 🡒 A :=
   provability_TFAE.out 1 3
 
-lemma exists_countermodel (h : 𝐃𝐑𝚫 ⊬ A) : ∃ (κ : Type u) (_ : Nonempty κ) (M : RootedModel κ α)
+lemma exists_countermodel (h : 𝐃𝐑𝚺𝚷 ⊬ A) : ∃ (κ : Type u) (_ : Nonempty κ) (M : RootedModel κ α)
     (_ : M.IsFiniteGL) (v : Polarity → α → Prop), (∀ Γ, PolarizedLE Γ (v Γ) (M M.root)) ∧
       (∀ Γ, (M.withRoot (v Γ)).root.IsReflexiveOf A.subfmls.prebox) ∧ M.root ⊮ A := by
   simpa using iff_forces_root.not.mp h
 
-end DRfnDelta
+end DRfnSigmaPi
 
-namespace DRfnOr
+namespace DRfnDelta
 
-lemma axiomT (hA : A.Polarized 𝚺) (hB : B.Polarized 𝚷) : 𝐃𝐑∨ ⊢ (□A 🡒 A) ⋎ (□B 🡒 B) :=
+lemma axiomT (hA : A.Polarized 𝚺) (hB : B.Polarized 𝚷) : 𝐃𝐑𝚫 ⊢ (□A 🡒 A) ⋎ (□B 🡒 B) :=
   sumMdp.mem₂ ⟨A, B, hA, hB, rfl⟩
 
-instance : (𝐃 : Logic α) ⪯ 𝐃𝐑∨ := ⟨fun _ ↦ sumMdp.mem₁⟩
+instance : (𝐃 : Logic α) ⪯ 𝐃𝐑𝚫 := ⟨fun _ ↦ sumMdp.mem₁⟩
 
-lemma weakerThan_iff [ModusPonens L] : 𝐃𝐑∨ ⪯ L ↔ 𝐃 ⪯ L ∧
+lemma weakerThan_iff [ModusPonens L] : 𝐃𝐑𝚫 ⪯ L ↔ 𝐃 ⪯ L ∧
     ∀ A B : Formula α, A.Polarized 𝚺 → B.Polarized 𝚷 → L ⊢ (□A 🡒 A) ⋎ (□B 🡒 B) := by
-  rw [DRfnOr, sumMdp.weakerThan_iff]
+  rw [DRfnDelta, sumMdp.weakerThan_iff]
   aesop
 
-end DRfnOr
+end DRfnDelta
 
 end Logic
 

@@ -5,8 +5,8 @@ public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
 /-!
 # The order of the logics between `𝐃` and `𝐒` with reflection for polarized formulas
 
-If there is an atom, then `𝐃𝐑∨ ⪱ 𝐃𝐑 Γ ⪱ 𝐃𝐑𝚫`, where `𝐃𝐑𝚺` and `𝐃𝐑𝚷` are incomparable. If there are
-at least two atoms, then `𝐃 ⪱ 𝐃𝐑∨` and `𝐃𝐑𝚫 ⪱ 𝐒`, and otherwise `𝐃𝐑∨` is `𝐃` and `𝐃𝐑𝚫` is `𝐒`.
+If there is an atom, then `𝐃𝐑𝚫 ⪱ 𝐃𝐑 Γ ⪱ 𝐃𝐑𝚺𝚷`, where `𝐃𝐑𝚺` and `𝐃𝐑𝚷` are incomparable. If there are
+at least two atoms, then `𝐃 ⪱ 𝐃𝐑𝚫` and `𝐃𝐑𝚺𝚷 ⪱ 𝐒`, and otherwise `𝐃𝐑𝚫` is `𝐃` and `𝐃𝐑𝚺𝚷` is `𝐒`.
 -/
 
 @[expose] public section
@@ -19,34 +19,34 @@ variable {α : Type*} {A : Formula α} {Γ : Polarity}
 
 /-! ### Inclusions -/
 
-namespace DRfnOr
+namespace DRfnDelta
 
-theorem eq_inter : (𝐃𝐑∨ : Logic α) = 𝐃𝐑𝚺 ∩ 𝐃𝐑𝚷 := by
-  rw [DRfn, DRfn, sumMdp.inter_eq, DRfnOr]
+theorem eq_inter : (𝐃𝐑𝚫 : Logic α) = 𝐃𝐑𝚺 ∩ 𝐃𝐑𝚷 := by
+  rw [DRfn, DRfn, sumMdp.inter_eq, DRfnDelta]
   congr
   grind
 
-lemma provable_iff : 𝐃𝐑∨ ⊢ A ↔ ∀ Γ, 𝐃𝐑 Γ ⊢ A := by
+lemma provable_iff : 𝐃𝐑𝚫 ⊢ A ↔ ∀ Γ, 𝐃𝐑 Γ ⊢ A := by
   rw [eq_inter]
   exact ⟨fun h ↦ (Polarity.rec h.1 h.2 ·), fun h ↦ ⟨h 𝚺, h 𝚷⟩⟩
 
-instance : (𝐃𝐑∨ : Logic α) ⪯ 𝐃𝐑 Γ := ⟨fun _ h ↦ provable_iff.mp h Γ⟩
+instance : (𝐃𝐑𝚫 : Logic α) ⪯ 𝐃𝐑 Γ := ⟨fun _ h ↦ provable_iff.mp h Γ⟩
 
-end DRfnOr
+end DRfnDelta
 
-namespace DRfnDelta
+namespace DRfnSigmaPi
 
-instance : (𝐃𝐑𝚫 : Logic α) ⪯ 𝐒 := weakerThan_iff.mpr fun _ ↦
+instance : (𝐃𝐑𝚺𝚷 : Logic α) ⪯ 𝐒 := weakerThan_iff.mpr fun _ ↦
   DRfn.weakerThan_iff.mpr ⟨inferInstance, fun _ _ ↦ S.axiomT⟩
 
-theorem eq_sumMdp : (𝐃𝐑𝚫 : Logic α) = 𝐃𝐑𝚺.sumMdp 𝐃𝐑𝚷 := by
+theorem eq_sumMdp : (𝐃𝐑𝚺𝚷 : Logic α) = 𝐃𝐑𝚺.sumMdp 𝐃𝐑𝚷 := by
   apply weakerThan_antisymm
   · apply weakerThan_iff.mpr
     rintro (_ | _)
     exacts [⟨fun _ ↦ sumMdp.mem₁⟩, ⟨fun _ ↦ sumMdp.mem₂⟩]
   · exact sumMdp.weakerThan_iff.mpr ⟨inferInstance, fun _ hA ↦ WeakerThan.pbl (𝓢 := 𝐃𝐑𝚷) hA⟩
 
-end DRfnDelta
+end DRfnSigmaPi
 
 /-! ### Strictness -/
 
@@ -85,33 +85,33 @@ end DRfn
 instance [Nonempty α] : (𝐃 : Logic α) ⪱ 𝐃𝐑 Γ :=
   ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_alt <| h.trans inferInstance⟩
 
-instance [Nonempty α] : (𝐃𝐑 Γ : Logic α) ⪱ 𝐃𝐑𝚫 :=
+instance [Nonempty α] : (𝐃𝐑 Γ : Logic α) ⪱ 𝐃𝐑𝚺𝚷 :=
   ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_alt (Γ := Γ.alt) <| by
-    simpa using (inferInstance : 𝐃𝐑 Γ.alt ⪯ 𝐃𝐑𝚫).trans h⟩
+    simpa using (inferInstance : 𝐃𝐑 Γ.alt ⪯ 𝐃𝐑𝚺𝚷).trans h⟩
 
-instance [Nonempty α] : (𝐃𝐑∨ : Logic α) ⪱ 𝐃𝐑 Γ :=
+instance [Nonempty α] : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐃𝐑 Γ :=
   ⟨inferInstance, fun h ↦ DRfn.not_weakerThan_alt <|
-    h.trans (inferInstance : 𝐃𝐑∨ ⪯ 𝐃𝐑 Γ.alt)⟩
+    h.trans (inferInstance : 𝐃𝐑𝚫 ⪯ 𝐃𝐑 Γ.alt)⟩
 
 instance [Nonempty α] : (𝐃𝐑 Γ : Logic α) ⪱ 𝐒 :=
-  swt_of_swt_of_wt (inferInstance : 𝐃𝐑 Γ ⪱ 𝐃𝐑𝚫) inferInstance
+  swt_of_swt_of_wt (inferInstance : 𝐃𝐑 Γ ⪱ 𝐃𝐑𝚺𝚷) inferInstance
 
-instance [Nontrivial α] : (𝐃 : Logic α) ⪱ 𝐃𝐑∨ := by
+instance [Nontrivial α] : (𝐃 : Logic α) ⪱ 𝐃𝐑𝚫 := by
   classical
   obtain ⟨a, b, hab⟩ := exists_pair_ne α
   apply StrictlyWeakerThan.of_unprovable_provable (φ := (□#a 🡒 #a) ⋎ (□(∼#b) 🡒 ∼#b)) _ <|
-    DRfnOr.axiomT (by simp) (by simp)
+    DRfnDelta.axiomT (by simp) (by simp)
   intro h
   have h₁ := D.forces_root h (.point (· = b)) (v := (· = a)) <|
     isReflexiveOf_withRoot_point_iff.mpr <| by simp [subfmls, forces_neg, Val, hab.symm]
   grind
 
-instance [Nontrivial α] : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐒 := by
+instance [Nontrivial α] : (𝐃𝐑𝚺𝚷 : Logic α) ⪱ 𝐒 := by
   classical
   obtain ⟨a, b, hab⟩ := exists_pair_ne α
   apply StrictlyWeakerThan.of_unprovable_provable (φ := □(#a ⋎ ∼#b) 🡒 #a ⋎ ∼#b) _ S.axiomT
   intro h
-  have h₁ := DRfnDelta.forces_root h (.point (· = b)) (v := fun Γ _ ↦ Γ = 𝚷)
+  have h₁ := DRfnSigmaPi.forces_root h (.point (· = b)) (v := fun Γ _ ↦ Γ = 𝚷)
     (by rintro (_ | _) c <;> simp)
     fun Γ ↦ isReflexiveOf_withRoot_point_iff.mpr <| by
       simp [subfmls, forces_neg, forces_or, Val, em]
@@ -119,12 +119,12 @@ instance [Nontrivial α] : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐒 := by
 
 /-! ### At most one atom -/
 
-theorem DRfnOr.eq_D_iff : (𝐃𝐑∨ : Logic α) = 𝐃 ↔ Subsingleton α := by
+theorem DRfnDelta.eq_D_iff : (𝐃𝐑𝚫 : Logic α) = 𝐃 ↔ Subsingleton α := by
   classical
   constructor
   · intro h
     by_contra! h₁
-    exact (inferInstance : (𝐃 : Logic α) ⪱ 𝐃𝐑∨).notWT ⟨h.le⟩
+    exact (inferInstance : (𝐃 : Logic α) ⪱ 𝐃𝐑𝚫).notWT ⟨h.le⟩
   · intro
     apply weakerThan_antisymm _ inferInstance
     constructor
@@ -134,12 +134,12 @@ theorem DRfnOr.eq_D_iff : (𝐃𝐑∨ : Logic α) = 𝐃 ↔ Subsingleton α :=
     obtain ⟨Γ, hΓ⟩ := PolarizedLE.exists_of_subsingleton (fun _ ↦ v) (M M.root)
     exact DRfn.forces_root (provable_iff.mp hA Γ.alt) M (by simpa) hr
 
-theorem DRfnDelta.eq_S_iff : (𝐃𝐑𝚫 : Logic α) = 𝐒 ↔ Subsingleton α := by
+theorem DRfnSigmaPi.eq_S_iff : (𝐃𝐑𝚺𝚷 : Logic α) = 𝐒 ↔ Subsingleton α := by
   classical
   constructor
   · intro h
     by_contra! h₁
-    exact (inferInstance : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐒).notWT ⟨h.ge⟩
+    exact (inferInstance : (𝐃𝐑𝚺𝚷 : Logic α) ⪱ 𝐒).notWT ⟨h.ge⟩
   · intro
     apply weakerThan_antisymm inferInstance
     constructor

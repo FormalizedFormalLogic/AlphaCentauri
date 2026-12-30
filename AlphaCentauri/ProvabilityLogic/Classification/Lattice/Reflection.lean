@@ -109,16 +109,16 @@ lemma provabilityLogicRelativeToOn_weakerThan_DRfn (h : ¬U ⊢* 𝗥𝗳𝗻[Po
     apply provable_refl_or_refl_of_isReflexiveOf hU hA hM hr <;> cases Γ <;> simp_all
   cl_prover [h₁]
 
-lemma provabilityLogicRelativeToOn_weakerThan_DRfnDelta
+lemma provabilityLogicRelativeToOn_weakerThan_DRfnSigmaPi
     (h : ¬U ⊢* 𝗥𝗳𝗻[IsDisj C (PolarClass C 𝚷)] T) :
-    T.provabilityLogicRelativeToOn U C (α := α) ⪯ 𝐃𝐑𝚫 := by
+    T.provabilityLogicRelativeToOn U C (α := α) ⪯ 𝐃𝐑𝚺𝚷 := by
   classical
   contrapose h
   apply provable_localReflectionOn_isDisj_iff.mpr
   intro σ π hσ hπ
   replace hπ : C (∼π) := hπ
   obtain ⟨A, hA, hAD⟩ := not_weakerThan_iff.mp h
-  obtain ⟨κ, _, M, _, w, hw, hr, hM⟩ := Logic.DRfnDelta.exists_countermodel hAD
+  obtain ⟨κ, _, M, _, w, hw, hr, hM⟩ := Logic.DRfnSigmaPi.exists_countermodel hAD
   have hw₁ : w 𝚺 ≤ M M.root := hw 𝚺
   have hw₂ : M M.root ≤ w 𝚷 := hw 𝚷
   let θ (a : α) : ArithmeticSentence :=
@@ -156,10 +156,10 @@ theorem DRfn_weakerThan_provabilityLogicRelativeToOn (h : U ⊢* 𝗥𝗳𝗻[Po
     provable_localReflectionOn_Sigma1_of_isLatticeClass h, fun _ hA f ↦
       h ⟨_, polarClass_interpret T f hA, rfl⟩⟩
 
-theorem DRfnOr_weakerThan_provabilityLogicRelativeToOn
+theorem DRfnDelta_weakerThan_provabilityLogicRelativeToOn
     (h : U ⊢* T.disjLocalReflectionOn C (PolarClass C 𝚷)) :
-    𝐃𝐑∨ ⪯ T.provabilityLogicRelativeToOn U C (α := α) := by
-  apply Logic.DRfnOr.weakerThan_iff.mpr ⟨D_weakerThan_provabilityLogicRelativeToOn <|
+    𝐃𝐑𝚫 ⪯ T.provabilityLogicRelativeToOn U C (α := α) := by
+  apply Logic.DRfnDelta.weakerThan_iff.mpr ⟨D_weakerThan_provabilityLogicRelativeToOn <|
     provable_localReflectionOn_Sigma1_of_disjLocalReflectionOn h, _⟩
   intro A B hA hB f
   have h₁ := provable_disjLocalReflectionOn_iff.mp h _ _ (polarClass_interpret T f hA)
@@ -189,15 +189,15 @@ theorem DRfn_weakerThan_provabilityLogicRelativeToOn_iff [Nonempty α] :
   exact Logic.DRfn.not_weakerThan_alt <| h.trans <|
     provabilityLogicRelativeToOn_weakerThan_DRfn h₁ h₂
 
-theorem DRfnOr_weakerThan_provabilityLogicRelativeToOn_iff [Nontrivial α] :
-    𝐃𝐑∨ ⪯ T.provabilityLogicRelativeToOn U C (α := α) ↔
+theorem DRfnDelta_weakerThan_provabilityLogicRelativeToOn_iff [Nontrivial α] :
+    𝐃𝐑𝚫 ⪯ T.provabilityLogicRelativeToOn U C (α := α) ↔
       U ⊢* T.disjLocalReflectionOn C (PolarClass C 𝚷) := by
-  apply Iff.intro _ DRfnOr_weakerThan_provabilityLogicRelativeToOn
+  apply Iff.intro _ DRfnDelta_weakerThan_provabilityLogicRelativeToOn
   intro h
   have h₁ := provable_neg_iterate_standardProvability_bot <|
-    D_weakerThan_provabilityLogicRelativeToOn_iff.mp <| (inferInstance : 𝐃 ⪯ 𝐃𝐑∨).trans h
+    D_weakerThan_provabilityLogicRelativeToOn_iff.mp <| (inferInstance : 𝐃 ⪯ 𝐃𝐑𝚫).trans h
   by_contra h₂
-  exact (inferInstance : (𝐃 : Logic α) ⪱ 𝐃𝐑∨).notWT <| h.trans <|
+  exact (inferInstance : (𝐃 : Logic α) ⪱ 𝐃𝐑𝚫).notWT <| h.trans <|
     provabilityLogicRelativeToOn_weakerThan_D h₁ h₂
 
 theorem S_weakerThan_provabilityLogicRelativeToOn_iff [Nontrivial α] :
@@ -207,8 +207,8 @@ theorem S_weakerThan_provabilityLogicRelativeToOn_iff [Nontrivial α] :
   have h₁ := provable_neg_iterate_standardProvability_bot <|
     D_weakerThan_provabilityLogicRelativeToOn_iff.mp <| (inferInstance : 𝐃 ⪯ 𝐒).trans h
   by_contra h₂
-  exact (inferInstance : (𝐃𝐑𝚫 : Logic α) ⪱ 𝐒).notWT <| h.trans <|
-    provabilityLogicRelativeToOn_weakerThan_DRfnDelta h₁ h₂
+  exact (inferInstance : (𝐃𝐑𝚺𝚷 : Logic α) ⪱ 𝐒).notWT <| h.trans <|
+    provabilityLogicRelativeToOn_weakerThan_DRfnSigmaPi h₁ h₂
 
 /-! ### The six logics -/
 
@@ -219,15 +219,15 @@ theorem provabilityLogicRelativeToOn_eq_D (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒ
     (provabilityLogicRelativeToOn_weakerThan_D (provable_neg_iterate_standardProvability_bot h) h₁)
     (D_weakerThan_provabilityLogicRelativeToOn h)
 
-theorem provabilityLogicRelativeToOn_eq_DRfnOr
+theorem provabilityLogicRelativeToOn_eq_DRfnDelta
     (h₁ : U ⊢* T.disjLocalReflectionOn C (PolarClass C 𝚷)) (h₂ : ∀ Γ, ¬U ⊢* 𝗥𝗳𝗻[PolarClass C Γ] T) :
-    T.provabilityLogicRelativeToOn U C (α := α) = 𝐃𝐑∨ := by
+    T.provabilityLogicRelativeToOn U C (α := α) = 𝐃𝐑𝚫 := by
   have h := provable_neg_iterate_standardProvability_bot <|
     provable_localReflectionOn_Sigma1_of_disjLocalReflectionOn h₁
-  apply Logic.weakerThan_antisymm _ <| DRfnOr_weakerThan_provabilityLogicRelativeToOn h₁
+  apply Logic.weakerThan_antisymm _ <| DRfnDelta_weakerThan_provabilityLogicRelativeToOn h₁
   constructor
   intro A hA
-  apply Logic.DRfnOr.provable_iff.mpr
+  apply Logic.DRfnDelta.provable_iff.mpr
   exact fun Γ ↦ (provabilityLogicRelativeToOn_weakerThan_DRfn h (h₂ _)).pbl hA
 
 theorem provabilityLogicRelativeToOn_eq_DRfn (h₁ : U ⊢* 𝗥𝗳𝗻[PolarClass C Γ] T)
@@ -238,13 +238,13 @@ theorem provabilityLogicRelativeToOn_eq_DRfn (h₁ : U ⊢* 𝗥𝗳𝗻[PolarCl
       provable_localReflectionOn_Sigma1_of_isLatticeClass h₁) h₂)
     (DRfn_weakerThan_provabilityLogicRelativeToOn h₁)
 
-theorem provabilityLogicRelativeToOn_eq_DRfnDelta (h₁ : ∀ Γ, U ⊢* 𝗥𝗳𝗻[PolarClass C Γ] T)
+theorem provabilityLogicRelativeToOn_eq_DRfnSigmaPi (h₁ : ∀ Γ, U ⊢* 𝗥𝗳𝗻[PolarClass C Γ] T)
     (h₂ : ¬U ⊢* 𝗥𝗳𝗻[IsDisj C (PolarClass C 𝚷)] T) :
-    T.provabilityLogicRelativeToOn U C (α := α) = 𝐃𝐑𝚫 :=
-  Logic.weakerThan_antisymm (provabilityLogicRelativeToOn_weakerThan_DRfnDelta
+    T.provabilityLogicRelativeToOn U C (α := α) = 𝐃𝐑𝚺𝚷 :=
+  Logic.weakerThan_antisymm (provabilityLogicRelativeToOn_weakerThan_DRfnSigmaPi
     (provable_neg_iterate_standardProvability_bot <|
       provable_localReflectionOn_Sigma1_of_isLatticeClass <| h₁ 𝚺) h₂)
-    (Logic.DRfnDelta.weakerThan_iff.mpr fun Γ ↦
+    (Logic.DRfnSigmaPi.weakerThan_iff.mpr fun Γ ↦
       DRfn_weakerThan_provabilityLogicRelativeToOn (h₁ Γ))
 
 theorem provabilityLogicRelativeToOn_eq_S (hU : Consistent U)
@@ -261,15 +261,15 @@ logics. -/
 theorem provabilityLogicRelativeToOn_mem_of_localReflectionOn_Sigma1
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) (hU : Consistent U) :
     T.provabilityLogicRelativeToOn U C (α := α) ∈
-      ({𝐃, 𝐃𝐑∨, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚫, 𝐒} : Set (Logic α)) := by
+      ({𝐃, 𝐃𝐑𝚫, 𝐃𝐑𝚺, 𝐃𝐑𝚷, 𝐃𝐑𝚺𝚷, 𝐒} : Set (Logic α)) := by
   by_cases h₁ : U ⊢* 𝗥𝗳𝗻[PolarClass C 𝚺] T <;> by_cases h₂ : U ⊢* 𝗥𝗳𝗻[PolarClass C 𝚷] T
   · by_cases h₃ : U ⊢* 𝗥𝗳𝗻[IsDisj C (PolarClass C 𝚷)] T
     · simp [provabilityLogicRelativeToOn_eq_S hU h₃]
-    · simp [provabilityLogicRelativeToOn_eq_DRfnDelta (Polarity.rec h₁ h₂ ·) h₃]
+    · simp [provabilityLogicRelativeToOn_eq_DRfnSigmaPi (Polarity.rec h₁ h₂ ·) h₃]
   · simp [provabilityLogicRelativeToOn_eq_DRfn (Γ := 𝚺) h₁ h₂]
   · simp [provabilityLogicRelativeToOn_eq_DRfn (Γ := 𝚷) h₂ h₁]
   · by_cases h₃ : U ⊢* T.disjLocalReflectionOn C (PolarClass C 𝚷)
-    · simp [provabilityLogicRelativeToOn_eq_DRfnOr h₃ (Polarity.rec h₁ h₂ ·)]
+    · simp [provabilityLogicRelativeToOn_eq_DRfnDelta h₃ (Polarity.rec h₁ h₂ ·)]
     · simp [provabilityLogicRelativeToOn_eq_D h h₃]
 
 /-! ### Classes closed under negation -/

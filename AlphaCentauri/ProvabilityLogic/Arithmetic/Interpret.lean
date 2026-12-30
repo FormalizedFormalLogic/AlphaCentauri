@@ -13,7 +13,7 @@ namespace FFL.ProvabilityLogic
 
 open Entailment FirstOrder Formula
 
-variable {T U U' : ArithmeticTheory} [T.Presentation 𝚺 1] {C : ArithmeticSentence → Prop}
+variable {T U U' : ArithmeticTheory} [T.Presentation 𝚺 1] {C C' : ArithmeticSentence → Prop}
   {α : Type*} {B : Formula α}
 
 instance : ModusPonens (T.provabilityLogicRelativeToOn U C (α := α)) := ⟨fun h₁ h₂ f ↦ h₁ f ⨀ h₂ f⟩
@@ -51,6 +51,10 @@ instance : Entailment.Cl (T.provabilityLogicRelativeToOn U C (α := α)) where
 lemma provabilityLogicRelativeToOn_weakerThan_of_weakerThan [U ⪯ U'] :
     T.provabilityLogicRelativeToOn U C (α := α) ⪯ T.provabilityLogicRelativeToOn U' C :=
   ⟨fun _ hA f ↦ WeakerThan.pbl (hA f)⟩
+
+lemma provabilityLogicRelativeToOn_weakerThan_of_le (h : C ≤ C') :
+    T.provabilityLogicRelativeToOn U C' (α := α) ⪯ T.provabilityLogicRelativeToOn U C :=
+  ⟨fun _ hA f ↦ hA ⟨f.toRealization, fun a ↦ h _ (f.mem a)⟩⟩
 
 lemma provabilityLogicRelativeTo_weakerThan_provabilityLogicRelativeToOn :
     T.provabilityLogicRelativeTo U (α := α) ⪯ T.provabilityLogicRelativeToOn U C :=

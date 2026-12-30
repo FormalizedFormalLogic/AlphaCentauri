@@ -201,6 +201,13 @@ lemma trace_provabilityLogicRelativeToOn_eq_trace :
       (T.provabilityLogicRelativeTo U (α := α)).trace :=
   trace_provabilityLogicRelativeToOn_eq.trans trace_provabilityLogicRelativeTo_eq.symm
 
+lemma trace_provabilityLogicRelativeToOn_eq_of_le {C' : ArithmeticSentence → Prop} (h : C ≤ C') :
+    (T.provabilityLogicRelativeToOn U C' (α := α)).trace =
+      (T.provabilityLogicRelativeToOn U C (α := α)).trace := by
+  apply (Logic.trace_mono <| provabilityLogicRelativeToOn_weakerThan_of_le h).antisymm
+  rw [trace_provabilityLogicRelativeToOn_eq_trace]
+  exact Logic.trace_mono provabilityLogicRelativeTo_weakerThan_provabilityLogicRelativeToOn
+
 theorem mem_trace_provabilityLogicRelativeToOn_iff :
     n ∈ (T.provabilityLogicRelativeToOn U C (α := α)).trace ↔
       alpha n ∈ T.provabilityLogicRelativeToOn U C (α := α) := by

@@ -163,28 +163,6 @@ theorem Derivableᵢ.substPredicate (hx : IsSemiformulaᵢ L ↑k x) (hsh : shif
 
 /-! ### Induction axioms -/
 
-/-- The shape of a sentence that is an induction axiom of `L`. -/
-lemma _root_.FFL.FirstOrder.Arithmetic.IsInductionAxiomInᵢ.exists_eq_qqAlls [L.ORing] {c : V}
-    (h : IsInductionAxiomInᵢ L c) (hc : IsSentenceᵢ L c) :
-    ∃ n r p, c = qqAlls r n ∧ IsSemiformulaᵢ L n r ∧ shiftᵢ L r = r ∧
-      IsSemiformulaᵢ L (n + 1) p ∧ shiftᵢ L p = p ∧
-      substᵢ L (fvarVec n) r = qqSuccIndInᵢ L (substᵢ L (qVec L (fvarVec n)) p) := by
-  obtain ⟨r, q, rfl, hr, -, e⟩ := h
-  have hr' : IsSemiformulaᵢ L (bvᵢ L r + 1) r := ⟨hr, le_self_add⟩
-  have hsr : shiftᵢ L r = r := by
-    apply (shiftᵢ_eq_self_iff hr).mpr
-    rw [← freeVariablesᵢ_qqAlls hr, hc.freeVariablesᵢ_eq]
-  obtain ⟨r₁, r₂, rfl, -, e'⟩ := exists_eq_imp_of_substᵢ_eq hr e
-  obtain ⟨hr₁, hr₂⟩ := IsSemiformulaᵢ.imp.mp hr'
-  obtain ⟨p, rfl, rfl⟩ := exists_eq_all_of_substᵢ_eq hr₂.isUFormulaᵢ e'
-  have hp := IsSemiformulaᵢ.all.mp hr₂
-  have hsp : shiftᵢ L p = p := by
-    have h := hsr
-    rw [shiftᵢ_imp hr₁.isUFormulaᵢ hr₂.isUFormulaᵢ, shiftᵢ_all hp.isUFormulaᵢ, qqImp_inj,
-      qqAll_inj] at h
-    exact h.2
-  exact ⟨_, _, p, rfl, hr', hsr, hp, hsp, e⟩
-
 private lemma substPredicateᵢ_qqSuccIndInᵢ {q : V} (hx : IsSemiformulaᵢ ℒₒᵣ ↑k x)
     (hq : IsSemiformulaᵢ (Language.add ℒₒᵣ (predicate k)) 1 q) :
     substPredicateᵢ ℒₒᵣ k x (qqSuccIndInᵢ (Language.add ℒₒᵣ (predicate k)) q) =

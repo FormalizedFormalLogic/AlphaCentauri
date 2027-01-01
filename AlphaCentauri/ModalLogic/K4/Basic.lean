@@ -21,7 +21,7 @@ protected abbrev Logic.K4 {α : Type*} : Logic α := normalOf {□A 🡒 □□A
 notation "𝐊𝟒" => Logic.K4
 
 /-- The sequent calculus of `𝐊𝟒`. -/
-protected abbrev Gentzen.K4 {α : Type*} : Gentzen α := [.ruleK4]
+protected abbrev Gentzen.K4 {α : Type*} : Gentzen α := {.ruleK4}
 
 @[inherit_doc] notation "𝒢𝐊𝟒" => Gentzen.K4
 

@@ -25,10 +25,11 @@ variable {α : Type*}
 inductive Gentzen.Rule
   | ruleK4
   | ruleT
+  deriving DecidableEq
 
 /-- A cut-free sequent calculus for formulas with atoms in the given type, given by its rules for
 `□` besides that of `𝐊`. -/
-abbrev Gentzen (_ : Type*) := List Gentzen.Rule
+abbrev Gentzen (_ : Type*) := Finset Gentzen.Rule
 
 namespace Gentzen
 

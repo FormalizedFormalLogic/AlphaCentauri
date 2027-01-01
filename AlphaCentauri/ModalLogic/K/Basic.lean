@@ -22,7 +22,7 @@ protected abbrev Logic.K {α : Type*} : Logic α := normalOf ∅
 @[inherit_doc] notation "𝐊" => Logic.K
 
 /-- The sequent calculus of `𝐊`. -/
-protected abbrev Gentzen.K {α : Type*} : Gentzen α := []
+protected abbrev Gentzen.K {α : Type*} : Gentzen α := ∅
 
 @[inherit_doc] notation "𝒢𝐊" => Gentzen.K
 

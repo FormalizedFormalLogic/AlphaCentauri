@@ -6,8 +6,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 # Coded finite sets and lists
 
 The graph of the image of a coded finite set, from which its definability follows also when the
-function has parameters, a bound for the length of a coded finite set, and the length and the entries
-of the concatenation `vecAppend v w` of coded lists.
+function has parameters, a bound for the length of a coded finite set, and the length and the
+entries of the concatenation `vecAppend v w` of coded lists.
 -/
 
 @[expose] public section

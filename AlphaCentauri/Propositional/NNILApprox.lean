@@ -912,7 +912,7 @@ lemma provable_conj₂_map_conjuncts_imp :
 
 - [Vis02]
 -/
-theorem nnil_nnilApprox (A : Formula α) : (nnilApprox A).NNIL := by
+theorem isNNIL_nnilApprox (A : Formula α) : (nnilApprox A).IsNNIL := by
   fun_induction nnilApprox A <;> simp_all
 
 /-- Every atom of the result of the NNIL algorithm occurs in the formula.

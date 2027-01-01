@@ -4,7 +4,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.ProvabilityModel
 
 /-!
-# Soundness of `iGL` for provability models
+# Soundness of `𝐢𝐆𝐋` for provability models
 
 - [Moj22]
 -/

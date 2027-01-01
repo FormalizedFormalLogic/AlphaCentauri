@@ -170,6 +170,13 @@ lemma or_mem_selfComplete : A ⋎ B ∈ selfComplete ↔ A ∈ selfComplete ∧ 
   · rintro ⟨⟨A, rfl⟩, ⟨B, rfl⟩⟩
     exact ⟨A ⋎ B, rfl⟩
 
+@[grind ←]
+lemma boxdot_imp_mem_selfComplete (hA : A ∈ selfComplete) (hB : B ∈ selfComplete) :
+    ⊡(A 🡒 B) ∈ selfComplete := by
+  obtain ⟨A, rfl⟩ := hA
+  obtain ⟨B, rfl⟩ := hB
+  exact ⟨A 🡒 B, rfl⟩
+
 @[simp, grind .]
 lemma imp_notMem_selfComplete : A 🡒 B ∉ selfComplete := by
   rintro ⟨C, h⟩

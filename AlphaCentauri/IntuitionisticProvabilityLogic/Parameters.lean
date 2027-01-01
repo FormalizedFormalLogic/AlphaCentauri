@@ -87,6 +87,8 @@ lemma substOuter_and : (A ⋏ B).substOuter θ = A.substOuter θ ⋏ B.substOute
 lemma substOuter_or : (A ⋎ B).substOuter θ = A.substOuter θ ⋎ B.substOuter θ := rfl
 @[simp, grind =]
 lemma substOuter_imp : (A 🡒 B).substOuter θ = A.substOuter θ 🡒 B.substOuter θ := rfl
+@[simp, grind =]
+lemma substOuter_iff : (A 🡘 B).substOuter θ = A.substOuter θ 🡘 B.substOuter θ := rfl
 @[simp, grind =] lemma substOuter_neg : (∼A).substOuter θ = ∼A.substOuter θ := rfl
 @[simp, grind =] lemma substOuter_box : (□A).substOuter θ = □A := rfl
 
@@ -113,6 +115,31 @@ theorem substOuter_substInner : (A.substInner θ).substOuter θ = A.substVar θ 
   | falsum => rfl
   | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [substVar, ihA, ihB]
   | box A => rfl
+
+@[simp, grind =]
+lemma substOuter_atom : A.substOuter (fun x ↦ atom (.inl x)) = A := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | _ => simp_all
+
+@[grind =]
+lemma substOuter_substOuter {γ : VarSubstitution ν π} :
+    (A.substOuter θ).substOuter γ = A.substOuter fun x ↦ (θ x).substOuter γ := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | _ => simp_all
+
+@[simp, grind =]
+lemma substOuter_conj₂ :
+    ∀ Γ : List (Formula (ν ⊕ π)), (⋀Γ).substOuter θ = ⋀(Γ.map fun A ↦ A.substOuter θ)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.substOuter θ ⋏ ·) <| substOuter_conj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma substOuter_conj' {ι : Type*} {s : Finset ι} {A : ι → Formula (ν ⊕ π)} :
+    (⩕ i ∈ s, A i).substOuter θ = ⩕ i ∈ s, (A i).substOuter θ := by
+  simp [Finset.conj', List.conj', Function.comp_def]
 
 /-! ### Formulas without parameters -/
 
@@ -156,6 +183,16 @@ lemma outerClosed_or : (A ⋎ B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed
 lemma outerClosed_imp : (A 🡒 B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed := Iff.rfl
 @[simp, grind =] lemma outerClosed_neg : (∼A).OuterClosed ↔ A.OuterClosed := and_iff_left trivial
 @[simp, grind .] lemma outerClosed_box : (□A).OuterClosed := trivial
+
+@[simp, grind =]
+lemma outerClosed_conj₂ {l : List (Formula (ν ⊕ π))} :
+    (⋀l).OuterClosed ↔ ∀ A ∈ l, A.OuterClosed := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
+lemma outerClosed_conj' {ι : Type*} {s : Finset ι} {A : ι → Formula (ν ⊕ π)} :
+    (⩕ i ∈ s, A i).OuterClosed ↔ ∀ i ∈ s, (A i).OuterClosed := by
+  simp [Finset.conj', List.conj']
 
 lemma outerClosed_iff_forall_modalizedIn : A.OuterClosed ↔ ∀ x, A.ModalizedIn (.inl x) := by
   induction A with
@@ -400,6 +437,10 @@ lemma minimal : Entailment.Minimal L where
   or₁ := hL.of_provable_IPC Entailment.or₁
   or₂ := hL.of_provable_IPC Entailment.or₂
   or₃ := hL.of_provable_IPC Entailment.or₃
+
+lemma int : Entailment.Int L where
+  toMinimal := hL.minimal
+  efq := hL.of_provable_IPC Entailment.efq
 
 /-- Finitely many theorems of `L` follow in `Logic.IPC` from one theorem of `L` in which no variable
 occurs outside of boxes. -/

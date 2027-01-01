@@ -37,9 +37,9 @@ lemma provable_imp_box_of_impModalized (hA : A.ImpModalized) : normalOf 𝔸 ⊢
   | box A => exact h4 A
 
 lemma provable_imp_boxdot_leivant_of_impModalized (hA : A.ImpModalized) :
-    normalOf 𝔸 ⊢ A 🡒 A.leivant ⋏ □A.leivant := by
+    normalOf 𝔸 ⊢ A 🡒 ⊡A.leivant := by
   have h {B : Formula α} (hB : B.ImpModalized) (h : normalOf 𝔸 ⊢ B 🡒 B.leivant) :
-      normalOf 𝔸 ⊢ B 🡒 B.leivant ⋏ □B.leivant :=
+      normalOf 𝔸 ⊢ B 🡒 ⊡B.leivant :=
     CK_of_C_of_C h <| C_trans (provable_imp_box_of_impModalized h4 hCPa hB) <| box_mono h
   induction A with
   | atom | falsum | box => exact h hA C_id
@@ -54,17 +54,17 @@ namespace LLePlus
 
 @[grind ←]
 lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.TNNIL) :
-    𝐋𝐋𝐞⁺ ⊢ A.leivant ⋏ □A.leivant 🡘 A.boxTranslation := by
+    𝐋𝐋𝐞⁺ ⊢ ⊡A.leivant 🡘 A.boxTranslation := by
   have h4 (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □□B := axiom4
   have hCPa (a : α) : 𝐋𝐋𝐞⁺ ⊢ atom a 🡒 □(atom a) := axiomCPa
-  have hbox (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □(B ⋏ □B) :=
+  have hbox (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □⊡B :=
     C_trans (CK_of_C_of_C C_id axiom4) box_and
   induction A with
   | atom a => exact E_id
   | falsum => exact E_intro and₁ normalOf.efq
   | and A B ihA ihB =>
     have h : 𝐋𝐋𝐞⁺ ⊢ (A ⋏ B).leivant ⋏ □(A ⋏ B).leivant 🡘
-        (A.leivant ⋏ □A.leivant) ⋏ (B.leivant ⋏ □B.leivant) :=
+        ⊡A.leivant ⋏ ⊡B.leivant :=
       E_intro (CK_of_C_of_C (CKK_of_C_of_C and₁ <| box_mono and₁)
           (CKK_of_C_of_C and₂ <| box_mono and₂))
         (CK_of_C_of_C (CKK_of_C_of_C and₁ and₁) <| C_trans (CKK_of_C_of_C and₂ and₂) box_and)
@@ -82,7 +82,7 @@ lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.TNNIL) :
       C_trans (K_right <| ihA hA') <| C_trans and₁ provable_leivant_imp
     have h₃ : 𝐋𝐋𝐞⁺ ⊢ A 🡒 □A := provable_imp_box_of_impModalized h4 hCPa hA
     have h₄ : 𝐋𝐋𝐞⁺ ⊢ □(A 🡒 B.leivant) 🡒 □A 🡒 □B.leivant := axiomK
-    have h₅ : 𝐋𝐋𝐞⁺ ⊢ (A 🡒 B.leivant) ⋏ □(A 🡒 B.leivant) 🡒 A 🡒 B.leivant ⋏ □B.leivant := by
+    have h₅ : 𝐋𝐋𝐞⁺ ⊢ ⊡(A 🡒 B.leivant) 🡒 A 🡒 ⊡B.leivant := by
       classical int_prover [h₃, h₄]
     have h₆ := C_trans h₅ <| C_trans (CCC_of_C_left h₂) <| CCC_of_C_right <| K_left <| ihB hB
     have h₇ := C_trans (CCC_of_C_left h₁) <| CCC_of_C_right <| C_trans (K_right <| ihB hB) and₁

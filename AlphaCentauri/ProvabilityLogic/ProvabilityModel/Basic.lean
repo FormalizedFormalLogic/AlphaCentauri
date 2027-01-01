@@ -161,6 +161,20 @@ class ClosedUnderNec (P : ProvabilityModel κ α) : Prop where
 class ClosedUnderLöb (P : ProvabilityModel κ α) : Prop where
   löb {x : P.World} {A : Formula α} : IsAccessible x → P.theory x ⊢ □A 🡒 A → P.theory x ⊢ A
 
+lemma forces_of_forces_box [P.IsLocallySound] (h : x ⊩[P] □A) (Rxy : x ≺ y) : y ⊩[P] A :=
+  IsLocallySound.forces_of_provable (isAccessible_of_rel Rxy) (h y Rxy)
+
+lemma forces_axiomK [P.IsClassical] : x ⊩[P] □(A 🡒 B) 🡒 □A 🡒 □B := by
+  intro h₁ h₂ y Rxy
+  have := IsClassical.cl (isAccessible_of_rel Rxy)
+  exact h₁ y Rxy ⨀ h₂ y Rxy
+
+lemma forces_axiomFour [P.ClosedUnderNec] : x ⊩[P] □A 🡒 □□A :=
+  fun h y Rxy ↦ ClosedUnderNec.nec (isAccessible_of_rel Rxy) (h y Rxy)
+
+lemma forces_axiomL [P.ClosedUnderLöb] : x ⊩[P] □(□A 🡒 A) 🡒 □A :=
+  fun h y Rxy ↦ ClosedUnderLöb.löb (isAccessible_of_rel Rxy) (h y Rxy)
+
 /-! ### Soundness -/
 
 /-- Every theorem of `L` is forced at every world and belongs to the set of every accessible

@@ -130,6 +130,20 @@ lemma forces_leaf_iff {φ : Semiformulaᵢ ℒₒᵣ ξ n} {bv : Fin n → (ofLe
       obtain ⟨c, rfl⟩ := Function.surjective_eval (β := M) x a
       exact ⟨c, trivial, by simpa [ih, hcons] using h⟩
 
+lemma forces_not_iff_forall_leaf {σ : Sentenceᵢ ℒₒᵣ} {z : (ofLeaves R M).World} :
+    z ⊩ (∼σ) ↔ ∀ x, WithLeaves.Rel R z (WithLeaves.leaf x) → ¬(M x)↓[ℒₒᵣ] ⊧ σᶜ := by
+  have hleaf : ∀ x, WithLeaves.leaf x ⊩[ofLeaves R M] σ ↔ (M x)↓[ℒₒᵣ] ⊧ σᶜ := by
+    intro x
+    simp [forces_leaf_iff, models_iff, Matrix.empty_eq, Empty.eq_elim]
+  rw [Forces.not]
+  constructor
+  · intro h x hx hσ
+    exact h _ hx <| (hleaf x).mpr hσ
+  · intro h w hw hσ
+    obtain ⟨x, hx⟩ := exists_rel_leaf (R := R) w
+    exact h x (IsTrans.trans _ _ _ hw hx) <| (hleaf x).mp <|
+      Forces.monotone (K := ofLeaves R M) (fun i ↦ i.elim0) (fun i ↦ i.elim) hσ hx
+
 lemma forces_not_not_iff_forall_leaf {φ : Semiformulaᵢ ℒₒᵣ ξ n}
     {bv : Fin n → (ofLeaves R M).Carrier} {fv : ξ → (ofLeaves R M).Carrier}
     {z : (ofLeaves R M).World} :
@@ -148,10 +162,7 @@ lemma forces_not_not_iff_forall_leaf {φ : Semiformulaᵢ ℒₒᵣ ξ n}
     intro w hw
     rwa [hle x w hw]
   · intro h w hw hφ
-    obtain ⟨x, hx⟩ : ∃ x, WithLeaves.Rel R w (WithLeaves.leaf x) := by
-      cases w with
-      | world x => exact ⟨x, Std.Refl.refl x⟩
-      | leaf x => exact ⟨x, rfl⟩
+    obtain ⟨x, hx⟩ := exists_rel_leaf (R := R) w
     exact Forces.not.mp hφ _ hx <| h x <| IsTrans.trans _ _ _ hw hx
 
 @[simp]

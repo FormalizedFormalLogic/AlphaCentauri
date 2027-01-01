@@ -145,6 +145,18 @@ lemma imp_boxdot_of_and_imp (hA : normalOf 𝔸 ⊢ A 🡒 □A) (h : normalOf �
     normalOf 𝔸 ⊢ A 🡒 ⊡(B 🡒 C) :=
   CK_of_C_of_C (CK_iff_CC.mp h) <| C_trans hA <| box_mono <| CK_iff_CC.mp h
 
+/-- If `A` is derivable from formulas whose boxes are derivable from `X`, then `□A` is derivable
+from `X`. -/
+lemma context_box {X Y : Set (Formula α)} (h : Y *⊢[normalOf 𝔸] A)
+    (hY : ∀ B ∈ Y, X *⊢[normalOf 𝔸] □B) : X *⊢[normalOf 𝔸] □A := by
+  obtain ⟨l, hl, h⟩ := h
+  induction l generalizing A with
+  | nil => exact Context.of <| nec <| FiniteContext.emptyPrf h
+  | cons B l ih =>
+    have h₁ : X *⊢[normalOf 𝔸] □(B 🡒 A) :=
+      ih (fun C hC ↦ hl C <| List.mem_cons_of_mem _ hC) (FiniteContext.deduct h)
+    exact Context.of axiomK ⨀ h₁ ⨀ hY B (hl B List.mem_cons_self)
+
 /-- Additional axioms internalize: `A` is provable from them iff it follows from finitely many of
 the formulas `B ⋏ □B` for additional axioms `B`.
 

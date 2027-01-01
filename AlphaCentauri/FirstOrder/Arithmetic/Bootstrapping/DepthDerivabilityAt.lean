@@ -40,6 +40,10 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k n 
 lemma mp (h₁ : DepthDerivableAtᵢ σ d (φ 🡒 ψ) v) (h₂ : DepthDerivableAtᵢ σ d φ v) :
     DepthDerivableAtᵢ σ d ψ v := ProvableAtᵢ.mp .mp h₁ h₂
 
+@[grind →]
+lemma mono {d' : V} (hd : d ≤ d') (h : DepthDerivableAtᵢ σ d φ v) :
+    DepthDerivableAtᵢ σ d' φ v := DepthDerivableᵢ.mono hd h
+
 @[simp, grind =]
 lemma and_iff : DepthDerivableAtᵢ σ d (φ ⋏ ψ) v ↔
     DepthDerivableAtᵢ σ d φ v ∧ DepthDerivableAtᵢ σ d ψ v := by
@@ -290,6 +294,17 @@ section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n : ℕ} {σ : Sentenceᵢ ℒₒᵣ}
   {φ : Semisentenceᵢ ℒₒᵣ n}
 
+/-- Provability in `𝗛𝗔` is derivability of some bounded depth. -/
+lemma fefermanProvableAtᵢ_iff_exists_depthDerivableAtᵢ {v : Fin n → V} :
+    FefermanProvableAtᵢ isAxiom.val φ v ↔ ∃ d, DepthDerivableAtᵢ ⊤ d φ v := by
+  apply fefermanProvableᵢ_iff_exists_depthDerivableᵢ.trans
+  constructor
+  · rintro ⟨d, h⟩
+    exact ⟨max d 1, (DepthDerivableᵢ.singleton_quote_verum_iff (by simp)).mpr <| h.mono (by simp)⟩
+  · rintro ⟨d, h⟩
+    exact ⟨max d 1, (DepthDerivableᵢ.singleton_quote_verum_iff (by simp)).mp <|
+      DepthDerivableᵢ.mono (by simp) h⟩
+
 @[simp, grind =]
 lemma models_depthDerivableAtᵢ_iff {v : Fin (n + 1) → V} :
     V ⊧/v (depthDerivableAtᵢ σ φ) ↔
@@ -326,8 +341,8 @@ noncomputable def depthDerivabilityAt {n : ℕ} (σ : Sentenceᵢ ℒₒᵣ) (φ
 
 variable {n : ℕ} {σ : Sentenceᵢ ℒₒᵣ} {φ ψ : Semisentenceᵢ ℒₒᵣ n}
 
-private lemma toIntuitionistic_natCast_le (m : ℕ) (i : Fin n) :
-    (“↑m ≤ #i” : ArithmeticSemisentence n)ⁱ = ᵢ“↑m ≤ #i” := by
+private lemma toIntuitionistic_le (t u : ClosedSemiterm ℒₒᵣ n) :
+    (“!!t ≤ !!u” : ArithmeticSemisentence n)ⁱ = ᵢ“!!t ≤ !!u” := by
   simp [Semiformula.Operator.le_def]
 
 /-- In a Kripke model of `𝗛𝗔`, what lies above the larger of two standard numbers lies above
@@ -339,7 +354,7 @@ lemma forces_natCast_le_of_max {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* �
     x ⊩[bv|Empty.elim] ᵢ“↑m₁ ≤ #i” ∧ x ⊩[bv|Empty.elim] ᵢ“↑m₂ ≤ #i” := by
   have h' := provable_imp_of_models.{0} (φ := “↑(max m₁ m₂) ≤ #i”) (ψ := “↑m₁ ≤ #i” ⋏ “↑m₂ ≤ #i”)
     (by simp) fun M _ _ v ↦ by simp
-  simp only [Semiformula.toIntuitionistic_and, toIntuitionistic_natCast_le] at h'
+  simp only [Semiformula.toIntuitionistic_and, toIntuitionistic_le] at h'
   exact (K.sound_theory h' hK x).of_allClosure hbv x (K.rel_refl x) h
 
 lemma exists_provable_imp_of_models {φ ψ : ArithmeticSemisentence (n + 1)}
@@ -349,18 +364,43 @@ lemma exists_provable_imp_of_models {φ ψ : ArithmeticSemisentence (n + 1)}
     𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last n)” ⋏ φⁱ 🡒 ψⁱ) := by
   have h := provable_imp_of_models.{0} (φ := “↑m ≤ #(Fin.last n)” ⋏ φ) hψ fun M _ _ v ↦ by
     simpa using h M v
-  rwa [Semiformula.toIntuitionistic_and, toIntuitionistic_natCast_le] at h
+  rwa [Semiformula.toIntuitionistic_and, toIntuitionistic_le] at h
 
-lemma _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.FefermanProvableAtᵢ.mp_of_natCast_le
-    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {m : ℕ} {φ ψ : Semisentenceᵢ ℒₒᵣ (n + 1)}
-    {v : Fin (n + 1) → V} (h : 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last n)” ⋏ φ 🡒 ψ))
-    (hm : ↑m ≤ v (Fin.last n)) (hφ : FefermanProvableAtᵢ isAxiom.val φ v) :
-    FefermanProvableAtᵢ isAxiom.val ψ v := by
-  have H := fefermanProvableᵢ_of_provable_heyting (T := 𝗛𝗔) (V := V)
-  have h₁ := FefermanProvableAtᵢ.of_models_sigma1 H (φ := “↑m ≤ #(Fin.last n)”) (by simp) v
-    (by simpa using hm)
-  rw [toIntuitionistic_natCast_le] at h₁
-  exact (FefermanProvableAtᵢ.of_allClosure (H _ h) v).mp (h₁.and hφ)
+lemma provable_depthDerivabilityAt_mono (σ : Sentenceᵢ ℒₒᵣ) (φ : Semisentenceᵢ ℒₒᵣ n) :
+    𝗛𝗔 ⊢ ∀¹* ((depthDerivabilityAt σ φ ⇜ fun i ↦ #i.castSucc) ⋏
+      ᵢ“#(Fin.last n).castSucc ≤ #(Fin.last (n + 1))” 🡒
+        depthDerivabilityAt σ φ ⇜ ((fun i ↦ #i.castSucc.castSucc) <: #(Fin.last (n + 1)))) := by
+  have h := provable_imp_of_models.{0}
+    (φ := (depthDerivableAtᵢ σ φ ⇜ fun i ↦ #i.castSucc) ⋏
+      “#(Fin.last n).castSucc ≤ #(Fin.last (n + 1))”)
+    (ψ := depthDerivableAtᵢ σ φ ⇜ ((fun i ↦ #i.castSucc.castSucc) <: #(Fin.last (n + 1))))
+    (hierarchy_depthDerivableAtᵢ.rew _) fun M _ _ v h ↦ by
+      obtain ⟨h, h'⟩ : DepthDerivableAtᵢ σ (v (Fin.last n).castSucc) φ
+          (fun i ↦ v i.castSucc.castSucc) ∧ v (Fin.last n).castSucc ≤ v (Fin.last (n + 1)) := by
+        simpa [Semiformula.eval_substs, Function.comp_def, Matrix.comp_vecCons',
+          Matrix.constant_eq_singleton] using h
+      simpa [Semiformula.eval_substs, Function.comp_def] using h.mono h'
+  rwa [Semiformula.toIntuitionistic_and, toIntuitionistic_le, Rewriting.subst, Rewriting.subst,
+    Semiformula.toIntuitionistic_rew, Semiformula.toIntuitionistic_rew] at h
+
+/-- `𝗛𝗔` proves that provability in `𝗛𝗔` is derivability of some bounded depth, with free
+variables. -/
+theorem provable_standardProvabilityAt_iff_exs_depthDerivabilityAt (φ : Semisentenceᵢ ℒₒᵣ n) :
+    𝗛𝗔 ⊢ ∀¹* (𝗛𝗔.standardProvabilityAt φ 🡘
+      ∃¹ (depthDerivabilityAt ⊤ φ ⇜ ((fun i ↦ #i.succ) <: #0))) := by
+  have h (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M) :
+      M ⊧/v (fefermanProvableAtᵢ isAxiom.val φ) ↔
+        M ⊧/v (∃¹ (depthDerivableAtᵢ ⊤ φ ⇜ ((fun i ↦ #i.succ) <: #0))) := by
+    simp [fefermanProvableAtᵢ_iff_exists_depthDerivableAtᵢ, Semiformula.eval_substs,
+      Function.comp_def]
+  apply provable_allClosure_and_iff.mpr
+  constructor
+  · have h := provable_imp_of_models.{0} (hierarchy_depthDerivableAtᵢ.rew _).exs fun M _ _ v ↦
+      (h M v).mp
+    rwa [Semiformula.toIntuitionistic_exs, Semiformula.toIntuitionistic_rew] at h
+  · have h := provable_imp_of_models.{0} (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop φ)
+      fun M _ _ v ↦ (h M v).mpr
+    rwa [Semiformula.toIntuitionistic_exs, Semiformula.toIntuitionistic_rew] at h
 
 /-- For sentences `depthDerivabilityAt` agrees with `depthDerivabilityᵢ`. -/
 lemma provable_depthDerivabilityAt_iff_depthDerivabilityᵢ (σ π : Sentenceᵢ ℒₒᵣ) :
@@ -370,8 +410,19 @@ lemma provable_depthDerivabilityAt_iff_depthDerivabilityᵢ (σ π : Sentenceᵢ
     rw [models_depthDerivableAtᵢ_iff, DepthDerivableAtᵢ.zero_iff]
     simp [(depthDerivabilityᵢ.defined σ π).df]
   apply provable_allClosure_and_iff (n := 1).mpr
-  exact ⟨provable_imp_of_models (by simp) fun M _ _ v ↦ (h M v).mp,
-    provable_imp_of_models (by simp) fun M _ _ v ↦ (h M v).mpr⟩
+  exact ⟨provable_imp_of_models.{0} (by simp) fun M _ _ v ↦ (h M v).mp,
+    provable_imp_of_models.{0} (by simp) fun M _ _ v ↦ (h M v).mpr⟩
+
+lemma _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.FefermanProvableAtᵢ.mp_of_natCast_le
+    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {m : ℕ} {φ ψ : Semisentenceᵢ ℒₒᵣ (n + 1)}
+    {v : Fin (n + 1) → V} (h : 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last n)” ⋏ φ 🡒 ψ))
+    (hm : ↑m ≤ v (Fin.last n)) (hφ : FefermanProvableAtᵢ isAxiom.val φ v) :
+    FefermanProvableAtᵢ isAxiom.val ψ v := by
+  have H := fefermanProvableᵢ_of_provable_heyting (T := 𝗛𝗔) (V := V)
+  have h₁ := FefermanProvableAtᵢ.of_models_sigma1 H (φ := “↑m ≤ #(Fin.last n)”) (by simp) v
+    (by simpa using hm)
+  rw [toIntuitionistic_le] at h₁
+  exact (FefermanProvableAtᵢ.of_allClosure (H _ h) v).mp (h₁.and hφ)
 
 lemma exists_provable_depthDerivabilityAt_of_provable (σ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ∀¹* φ) :
     ∃ m : ℕ, 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last n)” 🡒 depthDerivabilityAt σ φ) := by
@@ -380,7 +431,7 @@ lemma exists_provable_depthDerivabilityAt_of_provable (σ : Sentenceᵢ ℒₒ�
   have h := provable_imp_of_models.{0} (φ := “↑m ≤ #(Fin.last n)”)
     (hierarchy_depthDerivableAtᵢ (σ := σ) (φ := φ)) fun M _ _ v hv ↦ by
       simpa using hm M _ (by simpa using hv) _
-  rwa [toIntuitionistic_natCast_le] at h
+  rwa [toIntuitionistic_le] at h
 
 lemma provable_depthDerivabilityAt_imp (σ : Sentenceᵢ ℒₒᵣ) (φ ψ : Semisentenceᵢ ℒₒᵣ n) :
     𝗛𝗔 ⊢ ∀¹* (depthDerivabilityAt σ (φ 🡒 ψ) 🡒 depthDerivabilityAt σ φ 🡒

@@ -45,6 +45,20 @@ lemma or_mem_disjClosure (hφ : φ ∈ disjClosure Γ) (hψ : ψ ∈ disjClosure
 
 variable [LogicalNeutral F]
 
+/-- If a property of a disjunction passes to one of the disjuncts, then a formula in `disjClosure Γ`
+with this property is implied by one in `Γ` with it. -/
+lemma exists_mem_of_mem_disjClosure [Entailment S F] (𝓢 : S) [Entailment.Minimal 𝓢] {P : F → Prop}
+    (hP : ∀ {φ ψ}, P (φ ⋎ ψ) → P φ ∨ P ψ) (hφ : φ ∈ disjClosure Γ) (h : P φ) :
+    ∃ ψ ∈ Γ, P ψ ∧ 𝓢 ⊢ ψ 🡒 φ := by
+  induction hφ with
+  | of_mem hφ => exact ⟨_, hφ, h, C_id⟩
+  | or _ _ ih₁ ih₂ =>
+    rcases hP h with h | h
+    · obtain ⟨ψ, hψ, h₁, h₂⟩ := ih₁ h
+      exact ⟨ψ, hψ, h₁, C_trans h₂ or₁⟩
+    · obtain ⟨ψ, hψ, h₁, h₂⟩ := ih₂ h
+      exact ⟨ψ, hψ, h₁, C_trans h₂ or₂⟩
+
 lemma disj₂_mem_disjClosure : ∀ {l : List F}, l ≠ [] → (∀ φ ∈ l, φ ∈ Γ) → ⋁l ∈ disjClosure Γ
   | [φ], _, h => .of_mem <| h φ (by simp)
   | φ :: ψ :: l, _, h =>

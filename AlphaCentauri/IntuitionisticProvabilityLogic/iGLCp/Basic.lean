@@ -82,6 +82,10 @@ lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A := of_subset 
 @[grind →]
 lemma of_iK4Cp (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A := of_subset (by grind) h
 
+/-- Without parameters `𝐢𝐆𝐋𝐂𝐩` is `𝐢𝐆𝐋`. -/
+@[simp]
+lemma eq_iGL [IsEmpty π] : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)) = 𝐢𝐆𝐋 := by simp [iGLCp, iGL]
+
 /-- `𝐢𝐆𝐋𝐂𝐩` is conservative over `𝐢𝐆𝐋`.
 
 - [Moj22] -/

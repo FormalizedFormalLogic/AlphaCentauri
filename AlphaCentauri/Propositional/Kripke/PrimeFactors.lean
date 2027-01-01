@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Propositional.Entailment.PrimeFactorization
 public import AlphaCentauri.Propositional.Formula.NNIL
 public import AlphaCentauri.Propositional.Kripke.Completeness
 public import AlphaCentauri.Propositional.Kripke.Pointed
@@ -99,6 +100,22 @@ lemma provable_conj_imp_or_iff :
 end PrimeSet
 
 end Kripke
+
+/-- An atom implies a disjunction only if it implies one of the disjuncts. -/
+@[simp, grind .]
+lemma Logic.Int.isPrime_atom {α : Type u} (a : α) : IsPrime (𝐈𝐧𝐭 : Logic α) #a := by
+  intro B C h
+  by_contra! hc
+  have h₁ {E : Formula α} (hE : 𝐈𝐧𝐭 ⊬ #a 🡒 E) : ∃ P : PointedModel.{u} α, P ⊧ #a ∧ ¬P ⊧ E := by
+    by_contra! h
+    exact hE <| Logic.Int.provable_iff_forall_kripke.mpr fun M _ y _ ↦ h ⟨M, y⟩
+  obtain ⟨P, hP, hPB⟩ := h₁ hc.left
+  obtain ⟨P', hP', hPC⟩ := h₁ hc.right
+  let P₀ := PointedModel.glue ![P, P'] {a} (by simp [Fin.forall_fin_two, hP, hP'])
+  have h₂ : P₀.Extends ![P, P'] := PointedModel.extends_glue
+  rcases PointedModel.models_of_provable_imp (P := P₀) h (Set.mem_singleton a) with h₃ | h₃
+  · exact hPB <| h₂.models_of_models h₃ 0
+  · exact hPC <| h₂.models_of_models h₃ 1
 
 namespace Formula
 

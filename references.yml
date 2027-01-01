@@ -48,6 +48,20 @@ AM18:
     volume: 169
     issue: 10
 
+AM19:
+  type: article
+  title: The Σ1-provability logic of HA*
+  author: ["Ardeshir, Mohammad", "Mojtahedi, Mojtaba"]
+  date: 2019
+  page-range: 1118-1135
+  serial-number:
+    doi: 10.1017/jsl.2019.44
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 84
+    issue: 3
+
 Fef60:
   type: article
   title: Arithmetization of metamathematics in a general setting

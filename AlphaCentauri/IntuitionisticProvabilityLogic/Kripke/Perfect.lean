@@ -60,6 +60,17 @@ instance (v : α → Prop) : (pointModel v).IsPerfect where
   cwf := ⟨fun _ ↦ ⟨_, fun _ ↦ False.elim⟩⟩
   iRel_of_mRel := False.elim
 
+lemma wellFounded_iRel_ne [Finite K.World] [Std.Antisymm K.IRel] :
+    WellFounded fun y x : K.World ↦ x ≼ y ∧ x ≠ y := by
+  have : IsTrans K.World fun y x ↦ x ≼ y ∧ x ≠ y := by
+    constructor
+    rintro z y x ⟨h₁, h₂⟩ ⟨h₃, h₄⟩
+    use K.iRel_trans h₃ h₁
+    rintro rfl
+    exact h₄ <| Std.Antisymm.antisymm (r := K.IRel) _ _ h₃ h₁
+  have : Std.Irrefl fun y x : K.World ↦ x ≼ y ∧ x ≠ y := ⟨fun _ h ↦ h.2 rfl⟩
+  exact Finite.wellFounded_of_trans_of_irrefl _
+
 /-! ### The root -/
 
 section root

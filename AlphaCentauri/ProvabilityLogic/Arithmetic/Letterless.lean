@@ -57,8 +57,8 @@ lemma TA_provable_letterlessInterpret_alpha_iff :
     𝗧𝗔 ⊢ T.letterlessInterpret (alpha n) ↔ T.height ≠ n :=
   TA.provable_iff.trans (models_alpha_iff _)
 
-/-- Adding the interpretations of the formulas in `Y` to `U` makes that of `alpha n` provable
-exactly for the elements `n` of the trace of `Y`. -/
+/-- After adding the interpretations of the formulas in `Y` to `U`, that of `alpha n` is provable
+exactly if `U` already proves it or `n` is in the trace of `Y`. -/
 lemma provable_union_letterlessInterpret_alpha_iff [𝗜𝚺₁ ⪯ U] :
     U ∪ T.letterlessInterpret '' Y ⊢ T.letterlessInterpret (alpha n) ↔
       U ⊢ T.letterlessInterpret (alpha n) ∨ n ∈ Y.trace := by

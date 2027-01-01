@@ -161,6 +161,29 @@ lemma provable_subst_of_provable_all {φ : Semisentenceᵢ L 1} (h : T ⊢ ∀¹
 lemma provable_exs_of_provable_subst {φ : Semisentenceᵢ L 1} (t : ClosedSemiterm L 0)
     (h : T ⊢ φ/[t]) : T ⊢ ∃¹ φ := provable_imply_exs φ t ⨀ h
 
+@[grind <=]
+lemma provable_all_imply_all {φ ψ : Semisentenceᵢ L 1} (h : T ⊢ ∀¹ (φ 🡒 ψ)) :
+    T ⊢ ∀¹ φ 🡒 ∀¹ ψ := by
+  apply provable_imply_of_derivable
+  rw [← derivable_zero_iff] at h
+  simp only [Rewriting.app_all, LogicalConnective.HomClass.map_imply] at h ⊢
+  apply Derivable.all_intro
+  replace h := h.all_free.of_empty ⦃∀¹ (Rew.emb.q ▹ φ : Semipropositionᵢ L 1)⦄⁺
+  rw [LogicalConnective.HomClass.map_imply] at h
+  exact h.mp (Derivable.of_mem (by simp)).all_free
+
+@[simp, grind .]
+lemma provable_all_and_all_imply_all (φ ψ : Semisentenceᵢ L 1) :
+    T ⊢ (∀¹ φ) ⋏ (∀¹ ψ) 🡒 ∀¹ (φ ⋏ ψ) := by
+  apply provable_imply_of_derivable
+  simp only [Rewriting.app_all, LogicalConnective.HomClass.map_and]
+  apply Derivable.all_intro
+  rw [LogicalConnective.HomClass.map_and]
+  have h := Derivable.assumption (T := T) 0
+    ((∀¹ (Rew.emb.q ▹ φ) : Propositionᵢ L) ⋏ (∀¹ (Rew.emb.q ▹ ψ)))
+  rw [zero_add] at h
+  exact h.and_left.all_free.and_intro h.and_right.all_free
+
 /-- The instances of a universal closure at closed terms are provable. -/
 @[grind .]
 lemma provable_subst_of_provable_allClosure {k : ℕ} {φ : Semisentenceᵢ L k} (h : T ⊢ ∀¹* φ)

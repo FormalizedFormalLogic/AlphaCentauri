@@ -36,8 +36,14 @@ an implication.
 - [Moj22] -/
 def IsNNIL (A : Formula (ν ⊕ π)) : Prop := A.outer.IsNNIL
 
+/-- The class `NNIL` of modal formulas.
+
+- [Moj22] -/
+abbrev NNIL (ν π : Type*) := {A : Formula (ν ⊕ π) // A.IsNNIL}
+
 @[simp, grind .]
-lemma isNNIL_atom {a : ν ⊕ π} : (atom a).IsNNIL := by cases a <;> exact Propositional.Formula.isNNIL_atom
+lemma isNNIL_atom {a : ν ⊕ π} : (atom a).IsNNIL := by
+  cases a <;> exact Propositional.Formula.isNNIL_atom
 @[simp, grind .]
 lemma isNNIL_bot : (⊥ : Formula (ν ⊕ π)).IsNNIL := Propositional.Formula.isNNIL_bot
 @[simp, grind .]
@@ -141,7 +147,8 @@ theorem IPC.gödelTranslation_imp_self_of_isNNIL (hA : A.IsNNIL) (hA' : A.OuterC
     (fun x h ↦ (h <| outerClosed_iff_forall_modalizedIn.mp hA' x).elim) hA
 
 /-- - [Moj22] -/
-theorem iK4Ca.gödelTranslation_imp_self_of_isNNIL (hA : A.IsNNIL) : 𝐢𝐊𝟒𝐂𝐚 ⊢ A.gödelTranslation 🡒 A :=
+theorem iK4Ca.gödelTranslation_imp_self_of_isNNIL (hA : A.IsNNIL) :
+    𝐢𝐊𝟒𝐂𝐚 ⊢ A.gödelTranslation 🡒 A :=
   Logic.gödelTranslation_imp_self_of_isNNIL (fun _ _ ↦ axiomCPa) hA
 
 end Logic

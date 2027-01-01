@@ -204,8 +204,9 @@ depth at most `n`.
 -/
 theorem provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply :
     𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) :=
-  provable_of_models_pi2.{0} (k := 1) (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
-    models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
+  provable_of_models_pi2.{0} (k := 1) (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _)
+    fun _ _ _ v ↦ models_fefermanProvableAtᵢ_iff.mpr <|
+      fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
 
 /-- The graph of `depthReflectionBound π`. -/
 noncomputable def depthReflectionBoundGraph : 𝚺ᴬ₁.Semisentence 2 := minimalGraph <| .mkSigma

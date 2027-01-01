@@ -49,7 +49,7 @@ noncomputable def _root_.FFL.FirstOrder.Theoryᵢ.standardProvabilityAt (T : Ari
     [T.Presentation 𝚺 1] (φ : Semisentenceᵢ ℒₒᵣ n) : Semisentenceᵢ ℒₒᵣ n :=
   (fefermanProvableAtᵢ (Presentation.formula T).val φ)ⁱ
 
-private lemma provable_of_models {ψ : ArithmeticSemisentence k}
+lemma provable_of_models {ψ : ArithmeticSemisentence k}
     (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M), M ⊧/v ψ) :
     𝗛𝗔 ⊢ ∀¹* ψⁱ :=

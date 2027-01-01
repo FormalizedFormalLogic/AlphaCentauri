@@ -66,6 +66,19 @@ theorem fefermanProvableᵢ_iff_exists_depthDerivableᵢ :
   rw [← exists_derivableᵢ_iff_exists_depthDerivableᵢ]
   simp [FefermanProvableᵢ]
 
+lemma fefermanProvableᵢ_imp_iff_exists_depthDerivableᵢ :
+    FefermanProvableᵢ isAxiom.val (p ^🡒 q) ↔ ∃ n, DepthDerivableᵢ n {p} q := by
+  have e (a : V) : {p} ∪ a = insert p a := mem_ext <| by simp
+  simp only [← exists_derivableᵢ_iff_exists_depthDerivableᵢ, e]
+  constructor
+  · rintro ⟨a, ha, h⟩
+    have hp : IsFormulaᵢ ℒₒᵣ p ∧ IsFormulaᵢ ℒₒᵣ q := by simpa using h.isFormulaᵢ
+    have hs : IsFormulaSetᵢ ℒₒᵣ (insert p a) := by simp [hp, h.isFormulaSetᵢ]
+    use a, by simpa using ha
+    exact (h.weakening hs fun x hx ↦ by simp [hx]).mp <| .initial hs (by simp)
+  · rintro ⟨a, ha, h⟩
+    exact ⟨a, by simpa using ha, h.impRight⟩
+
 namespace DepthDerivableᵢ
 
 lemma isFormulaSetᵢ (h : DepthDerivableᵢ n s r) : IsFormulaSetᵢ ℒₒᵣ s := by

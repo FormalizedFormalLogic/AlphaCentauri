@@ -157,23 +157,21 @@ private lemma exists_nnil_erase [DecidableEq α] (a : α) (hA : A.NNIL)
         rw [← LindenbaumAlgebra.himp_def]
         exact (h₁ _ hx).antisymm (h₁ _ hx.symm)
 
-/-- An `NNIL` formula with atoms in `X` is provable or equivalent to an `NNIL` formula with atoms in
-`X` and implication depth at most `X.card`.
+/-- An `NNIL` formula with atoms in `X` is equivalent to an `NNIL` formula with atoms in `X` and
+implication depth at most `X.card`, or at most `1` if `X` is empty.
 
 - [Moj25v3]
 -/
 theorem exists_nnil_impDepth_le_card (hA : A.NNIL) (hX : ∀ a ∈ A.atoms, a ∈ X) :
-    𝐈𝐧𝐭 ⊢ A ∨ ∃ B : Formula α, B.NNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ X.card ∧
+    ∃ B : Formula α, B.NNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ max 1 X.card ∧
       𝐈𝐧𝐭 ⊢ A 🡘 B := by
   classical
   suffices h : (⟦A⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) = ⊤ ∨ ∃ B : Formula α, B.NNIL ∧
       (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ X.card ∧
         (⟦A⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) = ⟦B⟧ by
     rcases h with h | ⟨B, hB, hBX, hBd, h⟩
-    · left
-      exact LindenbaumAlgebra.provable_iff_eq_top.mpr h
-    · right
-      exact ⟨B, hB, hBX, hBd, (LindenbaumAlgebra.of_eq_of _).mp h⟩
+    · exact ⟨⊤, by simp, by simp, by simp, (LindenbaumAlgebra.of_eq_of _).mp h⟩
+    · exact ⟨B, hB, hBX, hBd.trans (le_max_right _ _), (LindenbaumAlgebra.of_eq_of _).mp h⟩
   induction X using Finset.strongInduction generalizing A with
   | H X ih =>
     apply nnil_induction (X := X) (P := fun x ↦ x = ⊤ ∨ ∃ B : Formula α, B.NNIL ∧
@@ -230,13 +228,10 @@ theorem exists_finset_nnil (X : Finset α) :
       ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A 🡘 B := by
   have h : ((⟦·⟧ : Formula α → LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) ''
       {A | A.NNIL ∧ ∀ a ∈ A.atoms, a ∈ X}).Finite := by
-    apply ((finite_image_impDepth_le X X.card).insert ⊤).subset
+    apply (finite_image_impDepth_le X (max 1 X.card)).subset
     rintro _ ⟨A, ⟨hA, hX⟩, rfl⟩
-    rcases exists_nnil_impDepth_le_card hA hX with h | ⟨B, -, hBX, hB, h⟩
-    · left
-      exact LindenbaumAlgebra.provable_iff_eq_top.mp h
-    · right
-      exact ⟨B, ⟨hBX, hB⟩, ((LindenbaumAlgebra.of_eq_of _).mpr h).symm⟩
+    obtain ⟨B, -, hBX, hB, h⟩ := exists_nnil_impDepth_le_card hA hX
+    exact ⟨B, ⟨hBX, hB⟩, ((LindenbaumAlgebra.of_eq_of _).mpr h).symm⟩
   obtain ⟨Δ, h₁, h₂⟩ := exists_finset_of_finite_image h
   exact ⟨Δ, h₁, fun A hA hX ↦ h₂ A ⟨hA, hX⟩⟩
 

@@ -53,7 +53,7 @@ end normalOf
 namespace LLePlus
 
 @[grind ←]
-lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.TNNIL) :
+lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.IsTNNIL) :
     𝐋𝐋𝐞⁺ ⊢ ⊡A.leivant 🡘 A.boxTranslation := by
   have h4 (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □□B := axiom4
   have hCPa (a : α) : 𝐋𝐋𝐞⁺ ⊢ atom a 🡒 □(atom a) := axiomCPa
@@ -95,7 +95,7 @@ lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.TNNIL) :
       (CK_of_C_of_C h <| C_trans h axiom4)
 
 /-- - [AM18] -/
-theorem of_iGLC_of_tnnil (hA : A.TNNIL) (h : 𝐢𝐆𝐋𝐂 ⊢ A) : 𝐋𝐋𝐞⁺ ⊢ A :=
+theorem of_iGLC_of_isTNNIL (hA : A.IsTNNIL) (h : 𝐢𝐆𝐋𝐂 ⊢ A) : 𝐋𝐋𝐞⁺ ⊢ A :=
   C_trans and₁ provable_leivant_imp ⨀
     (K_right (provable_boxdot_leivant_iff_boxTranslation hA) ⨀
       of_iGL (iGL.provable_axiomCP_iff.mp h))
@@ -103,8 +103,8 @@ theorem of_iGLC_of_tnnil (hA : A.TNNIL) (h : 𝐢𝐆𝐋𝐂 ⊢ A) : 𝐋𝐋�
 end LLePlus
 
 /-- - [AM18] -/
-theorem iGLC.provable_iff_LLePlus_of_tnnil (hA : A.TNNIL) : 𝐢𝐆𝐋𝐂 ⊢ A ↔ 𝐋𝐋𝐞⁺ ⊢ A :=
-  ⟨LLePlus.of_iGLC_of_tnnil hA, of_LLePlus⟩
+theorem iGLC.provable_iff_LLePlus_of_isTNNIL (hA : A.IsTNNIL) : 𝐢𝐆𝐋𝐂 ⊢ A ↔ 𝐋𝐋𝐞⁺ ⊢ A :=
+  ⟨LLePlus.of_iGLC_of_isTNNIL hA, of_LLePlus⟩
 
 end FFL.IntuitionisticProvabilityLogic.Logic
 

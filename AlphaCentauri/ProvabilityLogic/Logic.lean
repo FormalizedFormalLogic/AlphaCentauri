@@ -2,51 +2,55 @@ module
 
 public import Foundation.ProvabilityLogic.Logic
 
-/-! # Sums closed under modus ponens -/
+/-!
+# Sums of logics closed under modus ponens
+-/
 
 @[expose] public section
 
-namespace FFL.ProvabilityLogic
+namespace FFL.ProvabilityLogic.Logic
 
 open Entailment
 
-variable {α : Type*}
+variable {α : Type*} {L L₁ L₂ X Y : Logic α}
 
-/-- The derivability predicate of `Logic.sumMdp`. -/
-inductive Logic.SumMdp (L₁ L₂ : Logic α) : Formula α → Prop
-  | mem₁ {A}   : A ∈ L₁ → SumMdp L₁ L₂ A
-  | mem₂ {A}   : A ∈ L₂ → SumMdp L₁ L₂ A
-  | mdp  {A B} : SumMdp L₁ L₂ (A 🡒 B) → SumMdp L₁ L₂ A → SumMdp L₁ L₂ B
+namespace sumMdp
 
-/-- The smallest logic containing `L₁` and `L₂` and closed under modus ponens. -/
-def Logic.sumMdp (L₁ L₂ : Logic α) : Logic α := Set.ofPred (Logic.SumMdp L₁ L₂)
+lemma weakerThan_iff [ModusPonens L] : L₁.sumMdp X ⪯ L ↔ L₁ ⪯ L ∧ ∀ A ∈ X, L ⊢ A := by
+  constructor
+  · exact fun h ↦ ⟨⟨fun _ hA ↦ h.pbl <| mem₁ hA⟩, fun _ hA ↦ h.pbl <| mem₂ hA⟩
+  · rintro ⟨h₁, h₂⟩
+    constructor
+    intro A hA
+    induction (hA : SumMdp _ _ A) with
+    | mem₁ hA => exact h₁.pbl hA
+    | mem₂ hA => exact h₂ _ hA
+    | mdp _ _ ih₁ ih₂ => exact (show L ⊢ _ 🡒 _ from ih₁) ⨀ (show L ⊢ _ from ih₂)
 
-namespace Logic.sumMdp
+lemma inter_eq [Entailment.Cl L] :
+    L.sumMdp X ∩ L.sumMdp Y = L.sumMdp {A ⋎ B | (A ∈ X) (B ∈ Y)} := by
+  set L' := L.sumMdp {A ⋎ B | (A ∈ X) (B ∈ Y)}
+  apply weakerThan_antisymm
+  · have h₁ {Z : Logic α} {A B} (h : ∀ A ∈ Z, L' ⊢ A ⋎ B) (hA : L.sumMdp Z ⊢ A) : L' ⊢ A ⋎ B := by
+      induction (hA : SumMdp _ _ A) with
+      | mem₁ hA => exact A_intro_left <| mem₁ hA
+      | mem₂ hA => exact h _ hA
+      | mdp _ _ ih₁ ih₂ => cl_prover [ih₁, ih₂]
+    constructor
+    rintro A ⟨hA, hB⟩
+    have h₂ : ∀ B ∈ X, L' ⊢ B ⋎ A :=
+      fun B hB' ↦ A_symm <| h₁ (fun C hC ↦ A_symm <| mem₂ ⟨B, hB', C, hC, rfl⟩) hB
+    exact A_cases C_id C_id <| h₁ h₂ hA
+  · have h₁ : L' ⪯ L.sumMdp X := by
+      apply weakerThan_iff.mpr ⟨⟨fun _ ↦ mem₁⟩, _⟩
+      rintro _ ⟨A, hA, B, -, rfl⟩
+      exact A_intro_left <| mem₂ hA
+    have h₂ : L' ⪯ L.sumMdp Y := by
+      apply weakerThan_iff.mpr ⟨⟨fun _ ↦ mem₁⟩, _⟩
+      rintro _ ⟨A, -, B, hB, rfl⟩
+      exact A_intro_right <| mem₂ hB
+    exact ⟨Set.subset_inter h₁.subset h₂.subset⟩
 
-variable {L₁ L₂ : Logic α} {A : Formula α}
+end sumMdp
 
-lemma mem₁ (h : L₁ ⊢ A) : L₁.sumMdp L₂ ⊢ A := SumMdp.mem₁ h
-
-lemma mem₂ (h : A ∈ L₂) : L₁.sumMdp L₂ ⊢ A := SumMdp.mem₂ h
-
-instance : ModusPonens (L₁.sumMdp L₂) := ⟨SumMdp.mdp⟩
-instance [HasAxiomImplyK L₁] : HasAxiomImplyK (L₁.sumMdp L₂) := ⟨mem₁ implyK⟩
-instance [HasAxiomImplyS L₁] : HasAxiomImplyS (L₁.sumMdp L₂) := ⟨mem₁ implyS⟩
-instance [HasAxiomAndInst L₁] : HasAxiomAndInst (L₁.sumMdp L₂) := ⟨mem₁ and₃⟩
-
-instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁.sumMdp L₂) where
-  verum := mem₁ verum
-  and₁ := mem₁ and₁
-  and₂ := mem₁ and₂
-  or₁ := mem₁ or₁
-  or₂ := mem₁ or₂
-  or₃ := mem₁ or₃
-
-instance [Entailment.Cl L₁] : Entailment.Cl (L₁.sumMdp L₂) where
-  dne := mem₁ dne
-
-end Logic.sumMdp
-
-end FFL.ProvabilityLogic
-
-end
+end FFL.ProvabilityLogic.Logic

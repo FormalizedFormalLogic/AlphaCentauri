@@ -38,6 +38,22 @@ Ada87:
     title: Journal of Symbolic Logic
     volume: 52
 
+AM15:
+  type: Article
+  title: Reduction of provability logics to Σ₁-provability logics
+  author:
+  - Ardeshir, Mohammad
+  - Mojtahedi, S. Mojtaba
+  page-range: 842-847
+  date: 2015
+  serial-number:
+    doi: "10.1093/jigpal/jzv031"
+  parent:
+    type: Periodical
+    title: Logic Journal of the IGPL
+    volume: 23
+    issue: 5
+
 BCR98:
   type: Book
   title: Real Algebraic Geometry
@@ -1078,6 +1094,22 @@ vO99:
   note: >-
     Notes of a course in the 1998-1999 Master Class Program in Mathematical
     Logic of the Mathematical Research Institute, Utrecht
+
+VS83:
+  type: Article
+  title: The modal logic of consistency assertions of Peano arithmetic
+  author:
+  - Valentini, Silvio
+  - Solitro, U.
+  page-range: 25-32
+  date: 1983
+  serial-number:
+    doi: "10.1002/malq.19830290105"
+  parent:
+    type: Periodical
+    title: Zeitschrift für mathematische Logik und Grundlagen der Mathematik
+    volume: 29
+    issue: 1
 
 Wil78:
   type: Article

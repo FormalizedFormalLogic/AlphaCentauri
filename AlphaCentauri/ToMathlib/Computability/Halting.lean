@@ -1,8 +1,8 @@
 module
 
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
-public import Mathlib.Computability.Halting
-public import Mathlib.Data.Fin.VecNotation
+public import Foundation.Vorspiel.Computability
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Nat.PrimeFin
 
 /-!
@@ -191,6 +191,14 @@ lemma forall_mem_list (hp : REPred p) : REPred fun l : List α ↦ ∀ a ∈ l, 
       exact ⟨⟨n, h₁⟩, n, h₂⟩
     · rintro ⟨⟨m, h₁⟩, n, h₂⟩
       exact ⟨max m n, hmono a (le_max_left m n) h₁, fun b hb ↦ hmono b (le_max_right m n) (h₂ b hb)⟩
+
+lemma exists_finite {ι : Type*} [Finite ι] {p : ι → α → Prop} (hp : ∀ i, REPred (p i)) :
+    REPred fun a ↦ ∃ i, p i a := by
+  induction ι using Finite.induction_empty_option with
+  | of_equiv e ih => exact (ih fun i ↦ hp (e i)).of_eq fun a ↦ e.exists_congr_right (q := (p · a))
+  | h_empty => exact (REPred.const False).of_eq <| by simp
+  | h_option ih => exact (REPred.or (hp none) <| ih fun i ↦ hp (some i)).of_eq fun a ↦
+      (Option.exists (p := (p · a))).symm
 
 lemma exists_partrec {p : α × β → Prop} (hp : REPred p) : ∃ c : α →. β, Partrec c ∧
     (∀ a, ∀ b ∈ c a, p (a, b)) ∧ ∀ a, (c a).Dom ↔ ∃ b, p (a, b) := by

@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
-public import AlphaCentauri.FirstOrder.Incompleteness.Monoconsistent
+public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
 
 /-!
 # Independent formulas of consistent r.e. theories
@@ -25,14 +25,10 @@ theorem exists_independent_of_family {ι : Type*} [Primcodable ι] {T : ι → A
     (hT : REPred fun x : ι × ArithmeticSentence ↦ x.2 ∈ T x.1) [∀ i, 𝗥₀ ⪯ T i]
     [∀ i, Consistent (T i)] :
     ∃ π : ArithmeticSentence, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 π ∧ ∀ i, Independent (T i) π := by
-  have h : Theory.RE (⋃ i, (T i).theory) :=
-    ⟨((Theory.rePred_provable hT).comp <| Computable.snd.pair .fst).projection.of_eq <| by
-      simp [Theory.theory]⟩
-  obtain ⟨π, hπ, h₁, h₂⟩ := exists_pi1_notMem_of_monoconsistent (X := ⋃ i, (T i).theory) <|
-    Theory.monoconsistent_iUnion.mpr fun i ↦
-      (Theory.monoconsistent_theory_iff.mpr inferInstance).of_le inferInstance
-  exact ⟨π, hπ, fun i ↦ ⟨fun h ↦ h₁ <| Set.mem_iUnion_of_mem i h,
-    fun h ↦ h₂ <| Set.mem_iUnion_of_mem i h⟩⟩
+  obtain ⟨ξ, hξ, H⟩ := exists_simultaneous_numeration (T := T) ((Theory.rePred_provable hT).comp <|
+    Computable.snd.pair .fst).projection (.const False) (.const False) (by simp)
+  have h₁ (i : ι) : T i ⊬ ξ/[(0 : ℕ)] ∧ T i ⊬ ∼ξ/[(0 : ℕ)] := by simpa using (H 0).2 i
+  exact ⟨∼ξ/[(0 : ℕ)], by simpa using hξ, fun i ↦ ⟨(h₁ i).2, by simpa using (h₁ i).1⟩⟩
 
 section
 

@@ -128,6 +128,12 @@ lemma and_mem_outerClosedSelfCompleteNNIL (hA : A ∈ outerClosedSelfCompleteNNI
 lemma or_mem_outerClosedSelfCompleteNNIL : A ⋎ B ∈ outerClosedSelfCompleteNNIL ↔
     A ∈ outerClosedSelfCompleteNNIL ∧ B ∈ outerClosedSelfCompleteNNIL := by grind
 
+lemma conj₂_mem_outerClosedSelfCompleteNNIL : ∀ {l : List (Formula (ν ⊕ π))}, l ≠ [] →
+    (∀ A ∈ l, A ∈ outerClosedSelfCompleteNNIL) → ⋀l ∈ outerClosedSelfCompleteNNIL
+  | [A], _, h => h A (by simp)
+  | A :: B :: l, _, h => and_mem_outerClosedSelfCompleteNNIL (h A (by simp)) <|
+    conj₂_mem_outerClosedSelfCompleteNNIL (by simp) fun C hC ↦ h C (.tail _ hC)
+
 lemma boxdot_top_mem_outerClosedSelfCompleteNNIL :
     (⊡⊤ : Formula (ν ⊕ π)) ∈ outerClosedSelfCompleteNNIL := by simp
 

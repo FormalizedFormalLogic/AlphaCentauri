@@ -123,10 +123,11 @@ lemma not_provabilityLogicRelativeToOn_weakerThan_SV_of_height_ne_top [𝗜𝚺�
   have h₂ : 𝐀 ⪯ (𝐒𝐕 : Logic α) := (inferInstance : 𝐀 ⪯ 𝐒).trans inferInstance
   exact unprovable_bot <| h₂.pbl Logic.A.neg_boxItr_bot ⨀ h.pbl h₁
 
-/-- Let the provability logic of `T` relative to `U` be contained in `𝐒𝐕` and in `L`, and contain
-`alpha n` for all `n ∈ X`, where `X` is cofinite. If it contains `beta X hX 🡒 A` for all `A ∈ L`,
-then it is the intersection of `L` with the provability logic relative to a consistent extension of
-`U`, which contains `alpha n` for all `n`. -/
+/-- Let the provability logic of `T` relative to `U` under realizations in `C` be contained in `𝐒𝐕`
+and in `L`, and contain `alpha n` for all `n ∈ X`, where `X` is cofinite. If it contains
+`beta X hX 🡒 A` for all `A ∈ L`, then it is the intersection of `L` with the provability logic
+under realizations in `C` relative to a consistent extension of `U`, and the latter logic contains
+`alpha n` for all `n`. -/
 lemma exists_consistent_provabilityLogicRelativeToOn_eq_inter {X : Set ℕ} {L : Logic α}
     (hX : Xᶜ.Finite) (hS : T.provabilityLogicRelativeToOn U C (α := α) ⪯ 𝐒𝐕)
     (h₁ : ∀ n ∈ X, alpha n ∈ T.provabilityLogicRelativeToOn U C (α := α))

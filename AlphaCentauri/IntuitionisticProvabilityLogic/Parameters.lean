@@ -9,7 +9,8 @@ The formulas with variables `ν` and parameters `π` are the modal formulas over
 substitution for variables fixes the parameters, and it splits into an outer substitution, which
 acts outside of boxes, and an inner one, which acts inside. Reading the boxed formulas outside of
 boxes as atoms identifies the modal formulas with propositional formulas, through which `𝐈𝐧𝐭` gives
-intuitionistic propositional logic over the modal language.
+intuitionistic propositional logic over the modal language. A logic that is axiomatized over it by
+formulas whose variables are inside boxes is closed under outer substitutions.
 
 - [Moj22]
 -/
@@ -164,6 +165,12 @@ lemma outerClosed_iff_forall_substOuter_eq :
   | or A B ihA ihB => simp [ihA, ihB, forall_and]
   | imp A B ihA ihB => simp [ihA, ihB, forall_and]
   | box A => simp
+
+lemma OuterClosed.substOuter_eq (h : A.OuterClosed) : A.substOuter θ = A :=
+  outerClosed_iff_forall_substOuter_eq.mp h θ
+
+lemma OuterClosed.substInner_eq (h : A.OuterClosed) : A.substInner θ = A.substVar θ := by
+  induction A <;> grind
 
 /-! ### Outer reading -/
 
@@ -330,6 +337,65 @@ lemma substVar (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution
   exact substOuter (substInner h θ) θ
 
 end Logic.IPC
+
+/-! ### Logics axiomatized by formulas whose variables are inside boxes -/
+
+namespace Logic
+
+variable {θ : VarSubstitution ν π} {A B : Formula (ν ⊕ π)} {L : Logic (ν ⊕ π)}
+
+/-- The theorems of `L` are the consequences in `Logic.IPC` of the theorems of `L` in which no
+variable occurs outside of boxes.
+
+- [Moj22] -/
+def OuterClosedAxiomatizable (L : Logic (ν ⊕ π)) : Prop :=
+  ∀ A, L ⊢ A ↔ {B | B.OuterClosed ∧ L ⊢ B} *⊢[(Logic.IPC : Logic (ν ⊕ π))] A
+
+namespace OuterClosedAxiomatizable
+
+variable (hL : L.OuterClosedAxiomatizable)
+
+include hL
+
+lemma of_provable_IPC (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) : L ⊢ A := (hL A).mpr <| Context.of h
+
+lemma mdp (h₁ : L ⊢ A 🡒 B) (h₂ : L ⊢ A) : L ⊢ B := (hL B).mpr <| (hL _).mp h₁ ⨀ (hL A).mp h₂
+
+/-- - [Moj22] -/
+theorem substOuter (h : L ⊢ A) (θ : VarSubstitution ν π) : L ⊢ A.substOuter θ := by
+  apply Context.provable_map (fun _ _ ↦ hL.mdp)
+    (fun _ h ↦ hL.of_provable_IPC <| IPC.substOuter h θ) _ ((hL A).mp h)
+  intro B hB
+  rw [hB.1.substOuter_eq]
+  exact hB.2
+
+/-- - [Moj22] -/
+theorem substInner (hs : ∀ B, L ⊢ B → L ⊢ B.substVar θ) (h : L ⊢ A) : L ⊢ A.substInner θ := by
+  apply Context.provable_map (fun _ _ ↦ hL.mdp)
+    (fun _ h ↦ hL.of_provable_IPC <| IPC.substInner h θ) _ ((hL A).mp h)
+  intro B hB
+  rw [hB.1.substInner_eq]
+  exact hs B hB.2
+
+end OuterClosedAxiomatizable
+
+/-- - [Moj22] -/
+theorem normalOf.outerClosedAxiomatizable {𝔸 : Set (Formula (ν ⊕ π))}
+    (h𝔸 : ∀ B ∈ 𝔸, B.OuterClosed) : (normalOf 𝔸).OuterClosedAxiomatizable := by
+  intro A
+  constructor
+  · intro h
+    induction h with
+    | axm hA => exact Context.by_axm ⟨h𝔸 _ hA, axm hA⟩
+    | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+    | nec h => exact Context.by_axm ⟨trivial, nec h⟩
+    | axiomK => exact Context.by_axm ⟨by simp, axiomK⟩
+    | efq => exact Context.of Entailment.efq
+    | _ => simp
+  · exact Context.provable_map (f := id) (fun _ _ ↦ normalOf.mdp)
+      (fun _ h ↦ IPC.subset_normalOf 𝔸 h) fun _ hB ↦ hB.2
+
+end Logic
 
 end FFL.IntuitionisticProvabilityLogic
 

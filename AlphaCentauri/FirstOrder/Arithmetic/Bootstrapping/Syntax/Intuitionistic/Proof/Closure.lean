@@ -57,21 +57,6 @@ lemma shiftᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
 
 /-! ### Vectors of terms -/
 
-/-- Instantiating the outermost bound variable with a closed term `t` after a substitution of
-closed terms. -/
-lemma termSubstVec_singleton_qVec {k u : V} (hu : IsSemitermVec L k 0 u) (t : V) :
-    termSubstVec L (k + 1) ?[t] (qVec L u) = t ∷ u := by
-  have hq : IsSemitermVec L (k + 1) (0 + 1) (qVec L u) := hu.qVec
-  apply nth_ext' (k + 1) (by rw [len_termSubstVec hq.isUTerm]) (by simp [hu.lh])
-  intro i hi
-  rw [nth_termSubstVec hq.isUTerm hi]
-  rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
-  · simp [qVec]
-  · have hi : i < k := by simpa using hi
-    simp only [qVec, nth_adjoin_succ]
-    rw [nth_termBShiftVec (by simpa [hu.lh] using hu.isUTerm) (by simp [hu.lh, hi]),
-      substs_cons_bShift (hu.nth hi), substs_nil (hu.nth hi)]
-
 private lemma adjoin_fvar_termShiftVec_fvarVec (m : V) :
     (^&0 : V) ∷ termShiftVec L m (fvarVec m) = fvarVec (m + 1) := by
   have h := isSemitermVec_fvarVec (L := L) m 0
@@ -82,18 +67,6 @@ private lemma adjoin_fvar_termShiftVec_fvarVec (m : V) :
   · simp
   · have hi : i < m := by simpa using hi
     rw [nth_adjoin_succ, nth_termShiftVec h.isUTerm hi, nth_fvarVec _ i hi, termShift_fvar]
-
-/-- `free` after a substitution of closed terms under a quantifier. -/
-lemma freeᵢ_substᵢ_qVec {n w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
-    (hw : IsSemitermVec L n 0 w) :
-    freeᵢ L (substᵢ L (qVec L w) p) =
-      substᵢ L (^&0 ∷ termShiftVec L n w) (shiftᵢ L p) := by
-  have hw' : IsSemitermVec L n 0 (termShiftVec L n w) := hw.termShiftVec
-  have h₀ : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
-  have hq : IsSemitermVec L (n + 1) 1 (qVec L (termShiftVec L n w)) := by
-    simpa using hw'.qVec
-  rw [freeᵢ, substs1ᵢ, shiftᵢ_substᵢ hp hw.qVec, termShift_qVec hw,
-    substᵢ_substᵢ hp.shift h₀ hq, termSubstVec_singleton_qVec hw']
 
 /-! ### Rules for universal closures -/
 

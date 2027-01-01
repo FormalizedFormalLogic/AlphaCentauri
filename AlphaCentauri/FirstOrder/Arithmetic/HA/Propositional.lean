@@ -148,7 +148,7 @@ theorem forall_provable_interpret_iff {α : Type*} {A : Propositional.Formula α
   constructor
   · intro h
     by_contra hA
-    rw [Propositional.Logic.Int.provable_iff_forall_finite_kripke] at hA
+    rw [Propositional.Logic.Int.provable_iff_forall_finite_kripke.{_, 0}] at hA
     push Not at hA
     obtain ⟨κ, N, _, _, hN⟩ := hA
     obtain ⟨x₀, hx₀⟩ := not_forall.mp hN
@@ -244,7 +244,7 @@ theorem provable_interpret_uniformRealization_iff {A : Propositional.Formula α}
   apply Iff.intro (mpr := Propositional.Logic.Int.provable_interpret)
   intro h
   by_contra hA
-  rw [Propositional.Logic.Int.provable_iff_forall_finite_kripke] at hA
+  rw [Propositional.Logic.Int.provable_iff_forall_finite_kripke.{_, 0}] at hA
   push Not at hA
   obtain ⟨κ, N, _, _, hN⟩ := hA
   obtain ⟨x₀, hx₀⟩ := not_forall.mp hN
@@ -301,7 +301,7 @@ private lemma exists_unprovable_interpret_disj
     ∃ f : Realization α ℒₒᵣ, 𝗛𝗔 ⊬ A.interpret f ∧
       ∀ a, ∃ s : List ArithmeticSentence, s ≠ [] ∧ (∀ σ ∈ s, Q σ) ∧ f.val a = ⋁(s.map g) := by
   classical
-  replace hA := (not_congr Propositional.Logic.Int.provable_iff_forall_finite_kripke).mp hA
+  replace hA := (not_congr Propositional.Logic.Int.provable_iff_forall_finite_kripke.{_, u}).mp hA
   push Not at hA
   obtain ⟨κ, N, _, _, hN⟩ := hA
   obtain ⟨x₀, hx₀⟩ := not_forall.mp hN

@@ -96,6 +96,11 @@ private instance fefermanProvableᵢ_definable :
       .mk fun v ↦ by simp [← Matrix.fun_eq_vec_one]
   exact h.of_iff (by simp)
 
+private lemma substNumeralsᵢ_quote_subst (ψ : Semisentenceᵢ ℒₒᵣ k)
+    (s : Fin k → ClosedSemiterm ℒₒᵣ m) (w : Fin m → V) : substNumeralsᵢ ⌜ψ ⇜ s⌝ w =
+      substᵢ ℒₒᵣ (matrixToVec fun i ↦ termSubst ℒₒᵣ (numVec w) ⌜s i⌝) ⌜ψ⌝ :=
+  substᵢ_matrixToVec_quote_subst ψ s fun i ↦ numeral_semiterm 0 (w i)
+
 private lemma provableAtᵢ_subst_of_numeral {P : V → Prop} (ψ : Semisentenceᵢ ℒₒᵣ k)
     (s : Fin k → ClosedSemiterm ℒₒᵣ m) {w : Fin m → V} {v : Fin k → V}
     (h : ∀ i, termSubst ℒₒᵣ (numVec w) ⌜s i⌝ = numeral (v i)) :
@@ -108,17 +113,9 @@ private lemma provableAtᵢ_subst_of_numeral {P : V → Prop} (ψ : Semisentence
 private lemma substs1ᵢ_numeral_substᵢ_qVec (ψ : Semisentenceᵢ ℒₒᵣ (k + 1)) (a : V)
     (v : Fin k → V) :
     substs1ᵢ ℒₒᵣ (numeral a) (substᵢ ℒₒᵣ (qVec ℒₒᵣ (numVec v)) ⌜ψ⌝) =
-      substᵢ ℒₒᵣ (numVec (a :> v)) ⌜ψ⌝ := by
-  have hq : IsSemitermVec ℒₒᵣ ((k + 1 : ℕ) : V) 1 (qVec ℒₒᵣ (numVec v)) := by
-    simpa using (isSemitermVec_numVec v 0).qVec
-  have ha : IsSemitermVec ℒₒᵣ (1 : V) 0 ?[numeral a] := by simp
-  have h : termSubstVec ℒₒᵣ ((k + 1 : ℕ) : V) ?[numeral a] (qVec ℒₒᵣ (numVec v)) =
-      numVec (a :> v) := by
-    rw [qVec_numVec, Nat.cast_add, Nat.cast_one,
-      termSubstVec_cons (by simp) (isSemitermVec_numVec v 0).isUTerm,
-      termSubstVec_numVec ha, numVec_cons]
-    simp
-  rw [substs1ᵢ, substᵢ_substᵢ (Sentenceᵢ.quote_isSemiformulaᵢ ψ) ha hq, h]
+      substᵢ ℒₒᵣ (numVec (a :> v)) ⌜ψ⌝ :=
+  substs1ᵢ_substᵢ_qVec (by simpa using Sentenceᵢ.quote_isSemiformulaᵢ (V := V) ψ)
+    (isSemitermVec_numVec v 0) (by simp)
 
 namespace ProvableAtᵢ
 
@@ -154,6 +151,35 @@ lemma of_allClosure (hP : ∀ {p t : V}, P (^∀ p) → IsTerm ℒₒᵣ t → P
     rw [← Matrix.cons_head_tail v]
     apply of_all hP
     exact ih (by simpa [allClosure_succ] using h) _
+
+/-- If `P` contains the universal closure of `ψ`, then it contains the instances at numerals of
+every substitution instance of `ψ`. -/
+lemma subst_of_allClosure (hP : ∀ {p t : V}, P (^∀ p) → IsTerm ℒₒᵣ t → P (substs1ᵢ ℒₒᵣ t p))
+    (h : P ⌜∀¹* ψ⌝) (s : Fin k → ClosedSemiterm ℒₒᵣ m) (w : Fin m → V) :
+    ProvableAtᵢ P (ψ ⇜ s) w := by
+  suffices ∀ u : Fin k → V, IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec u) →
+      P (substᵢ ℒₒᵣ (matrixToVec u) ⌜ψ⌝) by
+    rw [ProvableAtᵢ, substNumeralsᵢ_quote_subst]
+    exact this _ <| SemitermVec.isSemitermVec fun i ↦
+      (⌜s i⌝ : Bootstrapping.Semiterm V ℒₒᵣ m).subst fun i ↦ typedNumeral (n := 0) (w i)
+  clear s w
+  induction k with
+  | zero =>
+    intro u hu
+    rwa [substᵢ_eq_self (n := 0) (by simp) (by simp) (by simp)]
+  | succ k ih =>
+    intro u hu
+    have e : matrixToVec u = u 0 ∷ matrixToVec (Matrix.vecTail u) := by
+      rw [← Matrix.cons_head_tail u]
+      rfl
+    have hu : IsTerm ℒₒᵣ (u 0) ∧
+        IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec (Matrix.vecTail u)) := by
+      simpa [e, Matrix.vecHead] using hu
+    have h := ih (ψ := ∀¹ ψ) (by simpa [allClosure_succ] using h) _ hu.2
+    rw [Sentenceᵢ.quote_all, substᵢ_all (Sentenceᵢ.quote_isUFormulaᵢ ψ)] at h
+    rw [e, ← substs1ᵢ_substᵢ_qVec (by simpa using Sentenceᵢ.quote_isSemiformulaᵢ (V := V) ψ)
+      hu.2 hu.1]
+    exact hP h hu.1
 
 end ProvableAtᵢ
 
@@ -206,7 +232,7 @@ lemma of_allClosure (h : FefermanProvableᵢ τ (⌜∀¹* ψ⌝ : V)) (v : Fin 
 
 end FefermanProvableAtᵢ
 
-private lemma provableAtᵢ_rename_iff {P : V → Prop} (ψ : Semisentenceᵢ ℒₒᵣ k)
+lemma provableAtᵢ_rename_iff {P : V → Prop} (ψ : Semisentenceᵢ ℒₒᵣ k)
     (f : Fin k → Fin m) {w : Fin m → V} {v : Fin k → V} (h : ∀ i, w (f i) = v i) :
     ProvableAtᵢ P (ψ ⇜ fun i ↦ #(f i)) w ↔ ProvableAtᵢ P ψ v := by
   apply provableAtᵢ_subst_of_numeral

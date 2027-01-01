@@ -440,6 +440,22 @@ namespace Derivableᵢ
 
 variable {s t r p q u : V}
 
+/-- Induction on coded derivations. -/
+lemma induction {Γ : Polarity} {P : V → V → Prop} (hP : Γᴬ_[1]-Relation P)
+    (H : ∀ s r p q d₁ d₂, IsFormulaSetᵢ L s → IsFormulaᵢ L r →
+      Stepᵢ L (fun _ s r ↦ Derivableᵢ L s r ∧ P s r) s r p q d₁ d₂ → P s r)
+    (h : Derivableᵢ L s r) : P s r := by
+  have key : ∀ d, Derivationᵢ L d → P (π₁ (fstIdx d)) (π₂ (fstIdx d)) := by
+    apply (construction L).induction (Γ := Γ) (v := ![])
+      (P := fun d ↦ P (π₁ (fstIdx d)) (π₂ (fstIdx d)))
+    · definability
+    · rintro C hC _ ⟨s, r, p, q, d₁, d₂, rfl, hs, hr, h⟩
+      have premise (d s r : V) (hd : fstIdx d = ⟪s, r⟫ ∧ d ∈ C) : Derivableᵢ L s r ∧ P s r :=
+        ⟨⟨d, hd.1, (hC d hd.2).1⟩, by simpa [hd.1] using (hC d hd.2).2⟩
+      simpa using H s r p q d₁ d₂ hs hr <| h.mono (premise d₁) (premise d₂)
+  obtain ⟨d, e, hd⟩ := h
+  simpa [e] using key d hd
+
 @[grind →]
 lemma isFormulaSetᵢ (h : Derivableᵢ L s r) : IsFormulaSetᵢ L s := by
   obtain ⟨d, hd⟩ := h
@@ -486,6 +502,41 @@ lemma cut (h₁ : Derivableᵢ L s p) (h₂ : Derivableᵢ L (insert p s) r) : D
   obtain ⟨d₂, h₂⟩ := h₂
   exact of_step (q := 0) hs hr (.cut h₁ h₂)
 
+/-- If every formula in `s` is derivable from finitely many formulas satisfying `P`, then so is
+every formula derivable from `s`. -/
+lemma cut_all {P : V → Prop} (hP : 𝚺ᴬ₁-Predicate P)
+    (hs : ∀ x ∈ s, ∃ u, (∀ y ∈ u, P y) ∧ Derivableᵢ L u x) (h : Derivableᵢ L s r) :
+    ∃ u, (∀ y ∈ u, P y) ∧ Derivableᵢ L u r := by
+  have key : ∀ t ⊆ s, ∃ u, (∀ y ∈ u, P y ∨ (y ∈ s ∧ y ∉ t)) ∧ Derivableᵢ L u r := by
+    intro t
+    induction t using insert_induction_sigmaOne with
+    | hP => definability
+    | hempty => exact fun _ ↦ ⟨s, by simp +contextual, h⟩
+    | hinsert a t _ ih =>
+      intro ht
+      obtain ⟨u, hu, d⟩ := ih fun x hx ↦ ht (by simp [hx])
+      obtain ⟨v, hv, d'⟩ := hs a (ht (by simp))
+      have hf : IsFormulaSetᵢ L (v ∪ bitRemove a u) := by
+        intro x hx
+        rcases mem_cup_iff.mp hx with hx | hx
+        · exact d'.isFormulaSetᵢ x hx
+        · exact d.isFormulaSetᵢ x (mem_bitRemove_iff.mp hx).2
+      use v ∪ bitRemove a u
+      and_intros
+      · intro x hx
+        rcases mem_cup_iff.mp hx with hx | hx
+        · exact .inl <| hv x hx
+        · obtain ⟨hne, hx⟩ := mem_bitRemove_iff.mp hx
+          simpa [hne] using hu x hx
+      · apply cut (p := a)
+        · exact .weakening hf (fun x hx ↦ mem_cup_iff.mpr <| .inl hx) d'
+        · apply weakening (by simp [hf, d'.isFormulaᵢ]) _ d
+          intro x hx
+          simp only [mem_bitInsert_iff, mem_cup_iff, mem_bitRemove_iff]
+          tauto
+  obtain ⟨u, hu, d⟩ := key s (by rfl)
+  exact ⟨u, fun x hx ↦ (hu x hx).resolve_right (by simp), d⟩
+
 @[grind .]
 lemma andRight (h₁ : Derivableᵢ L s p) (h₂ : Derivableᵢ L s q) : Derivableᵢ L s (p ^⋏ q) := by
   have hs := h₁.isFormulaSetᵢ
@@ -528,6 +579,16 @@ lemma orLeft (h : p ^⋎ q ∈ s) (h₁ : Derivableᵢ L (insert p s) r)
   obtain ⟨d₁, h₁⟩ := h₁
   obtain ⟨d₂, h₂⟩ := h₂
   exact of_step hs hr (.orLeft h h₁ h₂)
+
+@[grind →]
+lemma orElim (h : Derivableᵢ L s (p ^⋎ q)) (h₁ : Derivableᵢ L (insert p s) r)
+    (h₂ : Derivableᵢ L (insert q s) r) : Derivableᵢ L s r := by
+  have hpq : IsFormulaᵢ L p ∧ IsFormulaᵢ L q := by simpa using h.isFormulaᵢ
+  have hs := h.isFormulaSetᵢ
+  apply h.cut
+  apply orLeft (p := p) (q := q) (by simp)
+  · exact .weakening (by simp [hpq, hs]) (insert_subset_insert_of_subset _ (by simp)) h₁
+  · exact .weakening (by simp [hpq, hs]) (insert_subset_insert_of_subset _ (by simp)) h₂
 
 @[grind .]
 lemma impRight (h : Derivableᵢ L (insert p s) q) : Derivableᵢ L s (p ^🡒 q) := by
@@ -593,6 +654,11 @@ lemma specialize (h : Derivableᵢ L s (^∀ p)) (ht : IsTerm L u) :
   have hf : IsFormulaSetᵢ L (insert (substs1ᵢ L u p) (insert (^∀ p) s)) := by
     simp [IsSemiformulaᵢ.substs1 ht hp, hp, h.isFormulaSetᵢ]
   exact h.cut <| .allLeft (p := p) (by simp) ht (.initial hf (by simp))
+
+/-- Instantiating a shifted quantifier with `&0` undoes the shift. -/
+lemma free_of_mem (hs : IsFormulaSetᵢ L s) (h : ^∀ (shiftᵢ L p) ∈ s) :
+    Derivableᵢ L s (freeᵢ L p) :=
+  (initial hs h).specialize (by simp)
 
 @[grind →]
 lemma mp (h₁ : Derivableᵢ L s (p ^🡒 q)) (h₂ : Derivableᵢ L s p) : Derivableᵢ L s q := by

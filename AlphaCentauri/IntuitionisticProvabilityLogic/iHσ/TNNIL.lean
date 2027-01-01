@@ -5,7 +5,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Basic
 public import Foundation.Meta.IntProver
 
 /-!
-# The TNNIL algorithm in `iHσ`
+# The TNNIL algorithm in `𝐢𝐇𝛔`
 
 Every modal formula is related by `▶` to its TNNIL approximation in both directions, and `𝐢𝐇𝛔`
 proves the corresponding equivalences.
@@ -76,7 +76,7 @@ theorem tnnilApprox_sigmaRel (A : Formula α) : A.tnnilApprox ▶ A :=
 
 end Formula
 
-/-! ### Equivalences in `iHσ` -/
+/-! ### Equivalences in `𝐢𝐇𝛔` -/
 
 namespace Logic.iHσ
 

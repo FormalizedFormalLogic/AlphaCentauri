@@ -12,6 +12,12 @@ namespace FFL.FirstOrder
 
 variable {L : Language} [L.Eq]
 
+@[simp, grind =]
+lemma Semiformulaᵢ.rew_eq {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} (ω : Rew L ξ₁ n₁ ξ₂ n₂)
+    (t u : Semiterm L ξ₁ n₁) :
+    ω ▹ (ᵢ“!!t = !!u” : Semiformulaᵢ L ξ₁ n₁) = ᵢ“!!(ω t) = !!(ω u)” := by
+  simp [rew_rel, Matrix.fun_eq_vec_two]
+
 namespace Theoryᵢ.Eq
 
 variable (L)

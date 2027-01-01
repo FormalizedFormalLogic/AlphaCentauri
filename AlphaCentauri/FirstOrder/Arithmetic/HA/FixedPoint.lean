@@ -15,7 +15,7 @@ family of formulas simultaneously, and every formula with further variables as p
 namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic
 
 open ProvabilityAbstraction Bootstrapping Bootstrapping.Arithmetic
-open InductionCalculus (allClosure_eq_allItr)
+open Semiformulaᵢ (allClosure_eq_allItr)
 
 variable {k : ℕ}
 
@@ -23,13 +23,13 @@ private lemma derivable_allItr_imply_iff_of_sigma1 {γ : ArithmeticSemisentence 
     {t : Fin (0 + k) → ClosedSemiterm ℒₒᵣ 0} (hγ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 γ)
     (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (y : Fin (0 + k) → V),
       V ⊧/y γ ↔ ∀ i, y i = (t i).val ![] Empty.elim) (θ : Semipropositionᵢ ℒₒᵣ (0 + k)) :
-    0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]
+    0 ⊢ᴵ[𝗛𝗔]
       some (∀¹^[k] (Rewriting.emb γⁱ 🡒 θ) 🡘 θ ⇜ fun i ↦ Rew.emb (t i)) := by
-  have hEQ : 𝗘𝗤ᵢ ℒₒᵣ ⊆ (𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]).theory := fun σ h ↦ .equal σ h
-  apply InductionCalculus.derivable_allItr_imply_iff hEQ
+  have hEQ : 𝗘𝗤ᵢ ℒₒᵣ ⊆ 𝗛𝗔 := fun σ h ↦ .inl (.equal σ h)
+  apply Theoryᵢ.derivable_allItr_imply_iff hEQ
   · have h₁ : 𝗛𝗔 ⊢ (γ ⇜ t)ⁱ :=
       provable_of_models_sigma1 (by simpa using hγ) <| by simp [h, Function.comp_def]
-    rw [provable_iff, InductionCalculus.provable_iff_derivable] at h₁
+    rw [← Theoryᵢ.derivable_zero_iff] at h₁
     simpa [Semiformula.toIntuitionistic_rew, Rewriting.emb_subst_eq_subst_emb,
       Rewriting.subst] using h₁
   · intro i
@@ -41,7 +41,7 @@ private lemma derivable_allItr_imply_iff_of_sigma1 {γ : ArithmeticSemisentence 
         intro y hy
         simp [hy, Semiterm.val_rew, Function.comp_def, Matrix.empty_eq]
     have h₂ := provable_imp_of_peano (by simp) h₁
-    rw [allClosure_eq_allItr, provable_iff, InductionCalculus.provable_iff_derivable] at h₂
+    rw [allClosure_eq_allItr, ← Theoryᵢ.derivable_zero_iff] at h₂
     have e : (Rew.emb : Rew ℒₒᵣ Empty (0 + k) ℕ (0 + k)).comp (Rew.subst ![]) =
         (Rew.subst ![]).comp Rew.emb := by
       ext x
@@ -93,7 +93,7 @@ theorem diagonal (θ : Semisentenceᵢ ℒₒᵣ 1) : 𝗛𝗔 ⊢ fixedpoint θ
     (by simp [γ]) (fun V _ _ y ↦ by simp [γ, fixedpoint, substNumeralᵢ_app_quote])
     (Rewriting.emb θ)
   nth_rewrite 1 [e]
-  rw [provable_iff, InductionCalculus.provable_iff_derivable]
+  rw [← Theoryᵢ.derivable_zero_iff]
   simpa [Rewriting.emb_subst_eq_subst_emb, Matrix.constant_eq_singleton] using h
 
 noncomputable instance : Diagonalizationᵢ 𝗛𝗔 where
@@ -199,7 +199,7 @@ theorem multidiagonal (θ : Fin k → Semisentenceᵢ ℒₒᵣ k) (i : Fin k) :
     simp only [Rewriting.subst, Rewriting.emb, ← TransitiveRewriting.comp_app, h]
   rw [h₂ fun j ↦ ⌜multifixedpoint θ j⌝] at h₁
   nth_rewrite 1 [multifixedpoint_eq]
-  rw [provable_iff, InductionCalculus.provable_iff_derivable]
+  rw [← Theoryᵢ.derivable_zero_iff]
   simpa using h₁
 
 /-! ## Formulas with parameters -/
@@ -253,8 +253,8 @@ theorem parameterized_diagonal (θ : Semisentenceᵢ ℒₒᵣ (k + 1)) :
     (Rewriting.emb θ ⇜ (#0 :> fun j ↦ &(j : ℕ)))
   rw [e₂ (h₀ _), allItr_one, ← e₁ (h₀ _), ← parameterizedDiag, ← hω, ← hω,
     ← parameterizedFixedpoint] at h
-  rw [provable_iff, InductionCalculus.provable_iff_derivable]
-  replace h := InductionCalculus.Derivable.allClosure_of_subst_fvar
+  rw [← Theoryᵢ.derivable_zero_iff]
+  replace h := Theoryᵢ.Derivable.allClosure_of_subst_fvar
     (φ := parameterizedFixedpoint θ 🡘 θ ⇜ (⌜parameterizedFixedpoint θ⌝ :> fun j ↦ #j))
     (by simpa [Rewriting.subst] using h)
   simpa using h

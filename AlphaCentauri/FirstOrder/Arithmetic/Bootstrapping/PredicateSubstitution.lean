@@ -370,4 +370,17 @@ lemma FefermanProvableᵢ.substPredicate_numeral_of_provable_all (hx : IsSemifor
       (substs1ᵢ ℒₒᵣ (numeral n) (substPredicateᵢ ℒₒᵣ k x ⌜φ⌝)) :=
   substPredicate_of_provable_allClosure (φ := φ) hx hsh h (by simp)
 
+/-- Modus ponens with an implication that is a theorem of `𝗛𝗔ˣ[k]`, at a numeral. -/
+lemma FefermanProvableᵢ.substPredicate_numeral_mp (hx : IsSemiformulaᵢ ℒₒᵣ ↑k x)
+    (hsh : shiftᵢ ℒₒᵣ x = x) {φ ψ : Semisentenceᵢ (Language.add ℒₒᵣ (predicate k)) 1}
+    (h : 𝗛𝗔ˣ[k] ⊢ ∀¹ (φ 🡒 ψ)) {n : V}
+    (hφ : FefermanProvableᵢ HeytingArithmetic.isAxiom.val
+      (substs1ᵢ ℒₒᵣ (numeral n) (substPredicateᵢ ℒₒᵣ k x ⌜φ⌝))) :
+    FefermanProvableᵢ HeytingArithmetic.isAxiom.val
+      (substs1ᵢ ℒₒᵣ (numeral n) (substPredicateᵢ ℒₒᵣ k x ⌜ψ⌝)) := by
+  have d := substPredicate_numeral_of_provable_all hx hsh h n
+  rw [Sentenceᵢ.quote_imp, substPredicateᵢ_imp (by simp) (by simp), substs1ᵢ,
+    substᵢ_imp (.substPredicate (by simp) hx) (.substPredicate (by simp) hx)] at d
+  exact d.mp hφ
+
 end FFL.FirstOrder.Arithmetic.Bootstrapping

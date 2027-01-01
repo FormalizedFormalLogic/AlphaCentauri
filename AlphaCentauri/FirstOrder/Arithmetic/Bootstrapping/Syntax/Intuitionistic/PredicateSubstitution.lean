@@ -661,19 +661,37 @@ lemma Sentenceᵢ.substPredicateᵢ_quote_lMap (x : V) (σ : Semisentenceᵢ L n
   rw [Sentenceᵢ.quote_def, ← substRel_emb, Semiformulaᵢ.substPredicateᵢ_quote_lMap,
     Sentenceᵢ.quote_def]
 
+private lemma quote_emb_eq_termDropPredicate (t : ClosedSemiterm L n) :
+    (⌜(Rew.emb t : SyntacticSemiterm L n)⌝ : V) = termDropPredicate L k
+      ⌜(Rew.emb (t.lMap (Hom.add₁ L (predicate k))) : SyntacticSemiterm _ n)⌝ := by
+  rw [← Semiterm.mapFunc_eq_lMap, ← Rew.mapFunc_emb (Hom.add₁ L (predicate k)).func,
+    ← Semiterm.mapFunc_rew, Semiterm.mapFunc_eq_lMap, Semiterm.termDropPredicate_quote_lMap]
+
 /-- The atomic formulas of the predicate symbol go to the instances of the substituted code. -/
 lemma Sentenceᵢ.substPredicateᵢ_quote_rel_pred (x : V) (v : Fin k → ClosedSemiterm L n) :
     substPredicateᵢ L k x ⌜(rel ((Hom.add₂ L (predicate k)).rel .pred) fun i ↦
       (v i).lMap (Hom.add₁ L (predicate k)) : Semisentenceᵢ (L.add (predicate k)) n)⌝ =
       substᵢ L (matrixToVec fun i ↦ ⌜v i⌝) x := by
-  have h := termDropPredicateVec_val (V := V)
-    (v := fun i ↦ Rew.emb ((v i).lMap (Hom.add₁ L (predicate k)))) (w := fun i ↦ Rew.emb (v i))
-    fun i ↦ by
-      rw [← Semiterm.mapFunc_eq_lMap, ← Rew.mapFunc_emb (Hom.add₁ L (predicate k)).func,
-        ← Semiterm.mapFunc_rew, Semiterm.mapFunc_eq_lMap, Semiterm.termDropPredicate_quote_lMap]
   rw [Sentenceᵢ.quote_def, Rewriting.emb, rew_rel, Semiformulaᵢ.quote_rel, quote_rel_pred,
-    substPredicateᵢ_rel_predicate (by simp)]
-  exact congrArg (substᵢ L · x) h.symm
+    substPredicateᵢ_rel_predicate (by simp),
+    ← termDropPredicateVec_val fun i ↦ quote_emb_eq_termDropPredicate (v i)]
+  rfl
+
+lemma Sentenceᵢ.substPredicateᵢ_quote_subst {x : V} (hx : IsSemiformulaᵢ L ↑k x)
+    (σ : Semisentenceᵢ (L.add (predicate k)) m) (v : Fin m → ClosedSemiterm L n) :
+    substPredicateᵢ L k x ⌜σ ⇜ fun i ↦ (v i).lMap (Hom.add₁ L (predicate k))⌝ =
+      substᵢ L (matrixToVec fun i ↦ ⌜v i⌝) (substPredicateᵢ L k x ⌜σ⌝) := by
+  rw [Sentenceᵢ.quote_def, Rewriting.emb_subst_eq_subst_emb, Semiformulaᵢ.quote_subst,
+    ← substᵢ_substPredicateᵢ (n := (m : V)) (m := (n : V)) hx (by simp) (by simp),
+    ← Sentenceᵢ.quote_def,
+    ← termDropPredicateVec_val fun i ↦ quote_emb_eq_termDropPredicate (v i)]
+  rfl
+
+lemma Sentenceᵢ.substPredicateᵢ_quote_subst₁ {x : V} (hx : IsSemiformulaᵢ L ↑k x)
+    (σ : Semisentenceᵢ (L.add (predicate k)) 1) (t : ClosedSemiterm L n) :
+    substPredicateᵢ L k x ⌜σ/[t.lMap (Hom.add₁ L (predicate k))]⌝ =
+      substs1ᵢ L ⌜t⌝ (substPredicateᵢ L k x ⌜σ⌝) := by
+  simpa [substs1ᵢ, Matrix.constant_eq_singleton] using substPredicateᵢ_quote_subst hx σ fun _ ↦ t
 
 /-- Substituting `Ξ` for a predicate symbol and then the formula with code `x` for the predicate
 symbol of `Ξ` is substituting the image of `Ξ`. -/

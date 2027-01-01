@@ -59,6 +59,25 @@ theorem forces_toIntuitionistic_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : 
       rw [LogicalConnective.HomClass.map_neg] at h₁
       exact (h₁ h).elim
 
+/-- In a Kripke model of `𝗛𝗔`, a world forces `∀¹ ∼δ` with `δ` bounded if and only if it forces
+the negation of `∃¹ δ`. -/
+lemma forces_toIntuitionistic_all_neg_iff {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)
+    {x : K.World} {Γ : Polarity} {δ : ArithmeticSemisentence 1} (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) :
+    x ⊩ (∀¹ ∼δ)ⁱ ↔ x ⊩ ∼(∃¹ δ)ⁱ := by
+  have h : ∀ y : K.World, ∀ a ∈ K.Domain y,
+      y ⊩[![a]|Empty.elim] (∼δ)ⁱ ↔ y ⊮[![a]|Empty.elim] δⁱ := by
+    intro y a ha
+    have e : (fun i ↦ ((![⟨a, ha⟩] : Fin 1 → K.Domain y) i : K.Carrier)) = ![a] := by
+      simp [Matrix.constant_eq_singleton]
+    rw [← e, forces_toIntuitionistic_iff_eval hK (by simpa using hδ),
+      forces_toIntuitionistic_iff_eval hK hδ, LogicalConnective.HomClass.map_neg]
+    rfl
+  rw [Semiformula.toIntuitionistic_all, Semiformula.toIntuitionistic_exs,
+    Kripke.Structure.Forces.not]
+  simp only [Kripke.Structure.Forces.all, Kripke.Structure.Forces.ex, not_exists, not_and]
+  exact forall₂_congr fun y _ ↦ forall₂_congr fun a ha ↦ by
+    simpa [Matrix.empty_eq, Matrix.constant_eq_singleton] using h y a ha
+
 section
 
 attribute [local instance] Kripke.Structure.domainStructure

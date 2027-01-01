@@ -196,6 +196,47 @@ lemma provable_replace {τ₁ τ₂ : Rew L ξ n Empty 0}
   · intro x
     simpa [← derivable_zero_iff, Rew.comp_app] using hf x
 
+omit [L.Eq] hEQ in
+private lemma derivable_of_conj {k : ℕ} {χ : Fin k → Propositionᵢ L}
+    (h : Γ ⊢ᴵ[T] some (Matrix.conj χ)) (i : Fin k) : Γ ⊢ᴵ[T] some (χ i) := by
+  induction k with
+  | zero => exact i.elim0
+  | succ k ih =>
+    cases i using Fin.cases with
+    | zero => exact h.and_left
+    | succ i => exact ih (χ := Matrix.vecTail χ) h.and_right i
+
+/-- Replacement of equals as a single sentence: instances of a formula at terms which are equal are
+equivalent. -/
+lemma provable_allClosure_eq_imp_subst_iff {m : ℕ}
+    (φ : Semisentenceᵢ L n) (s t : Fin n → ClosedSemiterm L m) :
+    T ⊢ ∀¹* ((Matrix.conj fun i ↦ (ᵢ“!!(s i) = !!(t i)” : Semisentenceᵢ L m)) 🡒
+      (φ ⇜ s 🡘 φ ⇜ t)) := by
+  rw [provable_allClosure_iff]
+  set ω : Rew L Empty m ℕ 0 := (Rew.subst fun i : Fin m ↦ &(i : ℕ)).comp Rew.emb
+  have e (χ : Semisentenceᵢ L m) :
+      (Rewriting.emb χ : Semipropositionᵢ L m) ⇜ (fun i : Fin m ↦ &(i : ℕ)) = ω ▹ χ :=
+    (TransitiveRewriting.comp_app ..).symm
+  have eq (Δ : LJ.Sequent L)
+      (h : Δ ⊢ᴵ[T] some (ω ▹ Matrix.conj fun i ↦ (ᵢ“!!(s i) = !!(t i)” : Semisentenceᵢ L m)))
+      (i : Fin n) : Δ ⊢ᴵ[T] some ᵢ“!!(ω (s i)) = !!(ω (t i))” := by
+    rw [Matrix.hom_conj₂] at h
+    simpa using derivable_of_conj h i
+  have eω (u : Fin n → ClosedSemiterm L m) : ω ▹ (φ ⇜ u) = (ω.comp (Rew.subst u)) ▹ φ :=
+    (TransitiveRewriting.comp_app ..).symm
+  rw [e]
+  simp only [LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_iff, eω]
+  apply Derivable.imply_intro
+  apply Derivable.and_intro <;> apply Derivable.imply_intro
+  · apply Derivable.replace hEQ (ω₁ := ω.comp (Rew.subst s)) _ (fun x ↦ x.elim) φ
+      (.assumption _ _)
+    intro i
+    simpa [Rew.comp_app] using eq _ (.of_mem (by simp)) i
+  · apply Derivable.replace hEQ (ω₁ := ω.comp (Rew.subst t)) _ (fun x ↦ x.elim) φ
+      (.assumption _ _)
+    intro i
+    simpa [Rew.comp_app] using (eq _ (.of_mem (by simp)) i).eq_symm hEQ
+
 lemma derivable_allItr_imply_iff {k : ℕ}
     {φ θ : Semipropositionᵢ L (0 + k)} {t : Fin (0 + k) → SyntacticTerm L}
     (h₁ : Γ ⊢ᴵ[T] some (φ ⇜ t))

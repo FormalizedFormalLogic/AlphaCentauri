@@ -58,6 +58,10 @@ instance [Std.Antisymm R] : Std.Antisymm (Rel R) where
   antisymm a b hab hba := by
     cases a <;> cases b <;> grind [Std.Antisymm.antisymm (r := R)]
 
+lemma exists_rel_leaf [Std.Refl R] : ∀ z : WithLeaves P, ∃ x, Rel R z (leaf x)
+  | world x => ⟨x, Std.Refl.refl x⟩
+  | leaf x => ⟨x, rfl⟩
+
 lemma exists_mem_forall_rel_leaf_iff [Std.Refl R] {S : Set (WithLeaves P)}
     (hS : ∀ {x y}, Rel R x y → x ∈ S → y ∈ S)
     (hS' : ∀ x, (∀ y, R x y → x = y) → leaf x ∈ S → world x ∈ S) {z : WithLeaves P} :

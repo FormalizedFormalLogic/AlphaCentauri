@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.NegativeTranslation
-public import AlphaCentauri.FirstOrder.Kripke.Basic
+public import AlphaCentauri.FirstOrder.Kripke.Represents
 public import AlphaCentauri.Propositional.Kripke.Leaves
 public import Foundation.FirstOrder.Arithmetic.R0.Basic
 public import Foundation.FirstOrder.Arithmetic.Schemata
@@ -130,6 +130,20 @@ lemma forces_leaf_iff {φ : Semiformulaᵢ ℒₒᵣ ξ n} {bv : Fin n → (ofLe
       obtain ⟨c, rfl⟩ := Function.surjective_eval (β := M) x a
       exact ⟨c, trivial, by simpa [ih, hcons] using h⟩
 
+lemma forces_not_iff_forall_leaf {σ : Sentenceᵢ ℒₒᵣ} {z : (ofLeaves R M).World} :
+    z ⊩ (∼σ) ↔ ∀ x, WithLeaves.Rel R z (WithLeaves.leaf x) → ¬(M x)↓[ℒₒᵣ] ⊧ σᶜ := by
+  have hleaf : ∀ x, WithLeaves.leaf x ⊩[ofLeaves R M] σ ↔ (M x)↓[ℒₒᵣ] ⊧ σᶜ := by
+    intro x
+    simp [forces_leaf_iff, models_iff, Matrix.empty_eq, Empty.eq_elim]
+  rw [Forces.not]
+  constructor
+  · intro h x hx hσ
+    exact h _ hx <| (hleaf x).mpr hσ
+  · intro h w hw hσ
+    obtain ⟨x, hx⟩ := exists_rel_leaf (R := R) w
+    exact h x (IsTrans.trans _ _ _ hw hx) <| (hleaf x).mp <|
+      Forces.monotone (K := ofLeaves R M) (fun i ↦ i.elim0) (fun i ↦ i.elim) hσ hx
+
 lemma forces_not_not_iff_forall_leaf {φ : Semiformulaᵢ ℒₒᵣ ξ n}
     {bv : Fin n → (ofLeaves R M).Carrier} {fv : ξ → (ofLeaves R M).Carrier}
     {z : (ofLeaves R M).World} :
@@ -148,10 +162,7 @@ lemma forces_not_not_iff_forall_leaf {φ : Semiformulaᵢ ℒₒᵣ ξ n}
     intro w hw
     rwa [hle x w hw]
   · intro h w hw hφ
-    obtain ⟨x, hx⟩ : ∃ x, WithLeaves.Rel R w (WithLeaves.leaf x) := by
-      cases w with
-      | world x => exact ⟨x, Std.Refl.refl x⟩
-      | leaf x => exact ⟨x, rfl⟩
+    obtain ⟨x, hx⟩ := exists_rel_leaf (R := R) w
     exact Forces.not.mp hφ _ hx <| h x <| IsTrans.trans _ _ _ hw hx
 
 @[simp]
@@ -161,102 +172,46 @@ lemma val_numeral_assignment (z : (ofLeaves R M).World) (b : Fin n → ℕ) (f :
       fun _ ↦ numeral (t.val b f) :=
   funext fun y ↦ (val_apply _ _ _ _ _).trans (val_numeral (M := M y) b f t)
 
-omit [Nonempty P] [∀ x, (M x)↓[ℒₒᵣ] ⊧* 𝗥₀] in
-private lemma cons_numeral {m} (a : ℕ) (b : Fin m → ℕ) :
-    ((fun _ ↦ numeral a) :> fun i _ ↦ numeral (b i) : Fin (m + 1) → ∀ x, M x) =
-      fun i _ ↦ numeral ((a :> b) i) :=
-  (Matrix.comp_vecCons' (fun (k : ℕ) (x : P) ↦ (numeral k : M x)) a b).symm
-
-lemma forces_world_iff_of_isCoherent {φ : Semiformulaᵢ ℒₒᵣ ξ n} (hφ : φ.IsCoherent)
-    {b : Fin n → ℕ} {f : ξ → ℕ} :
-    WithLeaves.world x ⊩[ofLeaves R M][fun i _ ↦ numeral (b i)|fun j _ ↦ numeral (f j)] φ ↔
-      φᶜ.Eval (M := ℕ) b f := by
-  induction hφ with
-  | falsum => simp
-  | verum => exact iff_of_true Forces.verum (by simp)
-  | rel r t =>
-    have h : ∀ y, (inferInstance : Tarski.Structure ℒₒᵣ (M y)).rel r
-        (fun i ↦ numeral ((t i).val b f)) ↔
-        (inferInstance : Tarski.Structure ℒₒᵣ ℕ).rel r fun i ↦ (t i).val b f := by
+lemma represents_world (x : P) :
+    (ofLeaves R M).Represents (WithLeaves.world x) (fun n _ ↦ numeral n) (id : ℕ → ℕ) where
+  surjective := Function.surjective_id
+  domain_eq := rfl
+  func f c := by
+    use (inferInstance : Tarski.Structure ℒₒᵣ ℕ).func f c
+    and_intros
+    swap
+    · rfl
+    funext y
+    let t : ArithmeticSemiterm Empty _ := .func f fun i ↦ #i
+    have h := val_numeral (M := M y) c Empty.elim t
+    rw [Subsingleton.elim (numeral ∘ Empty.elim : Empty → M y) Empty.elim] at h
+    have h' : (inferInstance : Tarski.Structure ℒₒᵣ (M y)).func f (fun i ↦ numeral (c i)) =
+        numeral ((inferInstance : Tarski.Structure ℒₒᵣ ℕ).func f c) := by
+      simpa [t, Semiterm.val_func, Function.comp_def] using h
+    exact h'
+  rel r c := by
+    have h : ∀ y, (inferInstance : Tarski.Structure ℒₒᵣ (M y)).rel r (fun i ↦ numeral (c i)) ↔
+        (inferInstance : Tarski.Structure ℒₒᵣ ℕ).rel r c := by
       intro y
       simpa [Semiformula.eval_rel, Function.comp_def] using
-        R0.models_iff_of_Sigma0 (M := M y) (σ := .rel r fun i ↦ #i) (by simp)
-          (bv := fun i ↦ (t i).val b f)
-    simp only [Forces.rel, val_numeral_assignment, Semiformulaᵢ.toClassical_rel,
-      Semiformula.eval_rel, Function.comp_def]
-    constructor
-    · intro hR
-      exact (h x).mp (hR x (Std.Refl.refl x))
-    · intro hR y _
-      exact (h y).mpr hR
-  | and _ _ ihφ ihψ => simp [ihφ, ihψ]
-  | or _ _ ihφ ihψ => simp [ihφ, ihψ]
-  | exs _ ih =>
-    rw [Forces.ex, Semiformulaᵢ.toClassical_exs, Semiformula.eval_ex]
-    constructor
-    · rintro ⟨_, ⟨a, rfl⟩, h⟩
-      rw [cons_numeral] at h
-      exact ⟨a, ih.mp h⟩
-    · rintro ⟨a, h⟩
-      use fun _ ↦ numeral a, ⟨a, rfl⟩
-      rw [cons_numeral]
-      exact ih.mpr h
+        R0.models_iff_of_Sigma0 (M := M y) (σ := .rel r fun i ↦ #i) (by simp) (bv := c)
+    exact ⟨fun hR ↦ (h x).mp (hR x (Std.Refl.refl x)), fun hR y _ ↦ (h y).mpr hR⟩
 
 lemma forces_world_iff_of_isCoherentImplication {φ : Semiformulaᵢ ℒₒᵣ ξ n}
     (hφ : φ.IsCoherentImplication) {b : Fin n → ℕ} {f : ξ → ℕ} :
     WithLeaves.world x ⊩[ofLeaves R M][fun i _ ↦ numeral (b i)|fun j _ ↦ numeral (f j)] φ ↔
       φᶜ.Eval (M := ℕ) b f ∧ ∀ y, R x y →
         WithLeaves.leaf y ⊩[ofLeaves R M][fun i _ ↦ numeral (b i)|fun j _ ↦ numeral (f j)] φ := by
+  apply (Represents.forces_iff_eval_and_forall (K := ofLeaves R M)
+    (P := fun z ↦ ∃ y, z = WithLeaves.world y) (e := fun n _ ↦ numeral n) (v := (id : ℕ → ℕ))
+    (by rintro _ ⟨y, rfl⟩; exact represents_world y) ⟨x, rfl⟩ hφ (a := b) (g := f)).trans
+  apply and_congr_right'
   constructor
-  · intro h
-    constructor
-    · induction hφ with
-      | of_isCoherent hφ => exact (forces_world_iff_of_isCoherent hφ).mp h
-      | and _ _ ihφ ihψ =>
-        rw [Semiformulaᵢ.toClassical_and, LogicalConnective.HomClass.map_and]
-        exact ⟨ihφ h.1, ihψ h.2⟩
-      | imply hφ _ ih =>
-        apply Semiformula.eval_toClassical_imp.mpr
-        intro h'
-        exact ih <| h _ ((ofLeaves R M).rel_refl _) <| (forces_world_iff_of_isCoherent hφ).mpr h'
-      | all _ ih =>
-        rw [Semiformulaᵢ.toClassical_all, Semiformula.eval_all]
-        intro a
-        apply ih
-        rw [← cons_numeral]
-        exact h _ ((ofLeaves R M).rel_refl _) _ ⟨a, rfl⟩
-    · intro y hy
-      exact Forces.monotone (K := ofLeaves R M) (x := WithLeaves.world x)
-        (fun i ↦ ⟨_, rfl⟩) (fun j ↦ ⟨_, rfl⟩) h hy
-  rintro ⟨hℕ, hleaf⟩
-  induction hφ generalizing x with
-  | of_isCoherent h => exact (forces_world_iff_of_isCoherent h).mpr hℕ
-  | and _ _ ihφ ihψ =>
-    rw [Semiformulaᵢ.toClassical_and, LogicalConnective.HomClass.map_and] at hℕ
-    exact ⟨ihφ hℕ.1 fun y hy ↦ (hleaf y hy).1, ihψ hℕ.2 fun y hy ↦ (hleaf y hy).2⟩
-  | imply hφ _ ih =>
-    intro z hz h
-    cases z with
-    | leaf y => exact hleaf y hz _ ((ofLeaves R M).rel_refl _) h
-    | world x' =>
-      apply ih (Semiformula.eval_toClassical_imp.mp hℕ <|
-        (forces_world_iff_of_isCoherent hφ).mp h)
-      intro y hy
-      exact hleaf y (IsTrans.trans _ _ _ hz hy) _ ((ofLeaves R M).rel_refl _) <|
-        Forces.monotone (K := ofLeaves R M) (x := WithLeaves.world x')
-          (fun i ↦ ⟨_, rfl⟩) (fun j ↦ ⟨_, rfl⟩) h hy
-  | all _ ih =>
-    rw [Semiformulaᵢ.toClassical_all, Semiformula.eval_all] at hℕ
-    intro z hz c hc
-    cases z with
-    | leaf y => exact hleaf y hz _ ((ofLeaves R M).rel_refl _) c hc
-    | world x' =>
-      obtain ⟨a, rfl⟩ := hc
-      rw [cons_numeral]
-      apply ih (hℕ a)
-      intro y hy
-      rw [← cons_numeral]
-      exact hleaf y (IsTrans.trans _ _ _ hz hy) _ ((ofLeaves R M).rel_refl _) _ trivial
+  · intro h y hy
+    exact h _ hy (by simp)
+  · rintro h (y | y) hy hy'
+    · exact (hy' ⟨y, rfl⟩).elim
+    · exact h y hy
 
 private lemma forces_leaf_succIndᵢ [(M x)↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ fun _ ↦ True]
     (φ : Semiformulaᵢ ℒₒᵣ ℕ 1) (fv : ℕ → (ofLeaves R M).Carrier) :

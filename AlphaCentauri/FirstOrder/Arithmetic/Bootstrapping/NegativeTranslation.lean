@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvabil
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.GödelGentzen
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Closure
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.NegativeTranslation
+public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import Foundation.FirstOrder.Incompleteness.StandardProvability
 
 /-!
@@ -134,11 +135,6 @@ private lemma opposite_all {a c : V} (ha : IsSemiformulaᵢ L 1 a) (hc : IsSemif
   have hsall : shiftᵢ L (^∀ a) = ^∀ (shiftᵢ L a) := shiftᵢ_all ha.isUFormulaᵢ
   have hsq : shiftᵢ L ((^∀ (c ^🡒 ^⊥)) ^🡒 ^⊥) = (^∀ (shiftᵢ L c ^🡒 ^⊥)) ^🡒 ^⊥ := by
     simp [hc.isUFormulaᵢ]
-  -- Instantiating the shifted quantifiers with `&0` undoes the shift.
-  have inst (s : V) (hs : IsFormulaSetᵢ L s) (b : V) (hb : IsSemiformulaᵢ L 1 b)
-      (h : ^∀ (shiftᵢ L b) ∈ s) : Derivableᵢ L s (freeᵢ L b) := by
-    have d : Derivableᵢ L s (^∀ (shiftᵢ L b)) := .initial hs h
-    exact d.specialize (u := ^&0) (by simp)
   constructor
   · apply Derivableᵢ.negLeft (p := ^∀ (c ^🡒 ^⊥)) (by simp)
     apply Derivableᵢ.allRight hnc
@@ -148,7 +144,7 @@ private lemma opposite_all {a c : V} (ha : IsSemiformulaᵢ L 1 a) (hc : IsSemif
         (setShiftᵢ L (insert (^∀ a) (insert ((^∀ (c ^🡒 ^⊥)) ^🡒 ^⊥) ∅) : V))) := by
       simp [hfc, ha, hc]
     apply Derivableᵢ.cut (p := freeᵢ L a)
-    · exact inst _ hs a ha (by simp [hsall])
+    · exact .free_of_mem hs (by simp [hsall])
     · have hs' : IsFormulaSetᵢ L (insert (freeᵢ L a) (insert (freeᵢ L c)
           (setShiftᵢ L (insert (^∀ a) (insert ((^∀ (c ^🡒 ^⊥)) ^🡒 ^⊥) ∅)))) : V) :=
         IsFormulaSetᵢ.insert_iff.mpr ⟨hfa, hs⟩
@@ -161,7 +157,7 @@ private lemma opposite_all {a c : V} (ha : IsSemiformulaᵢ L 1 a) (hc : IsSemif
       simp [ha, hc]
     apply Derivableᵢ.cut (p := freeᵢ L c ^🡒 ^⊥)
     · rw [← hfnc]
-      exact inst _ hs _ hnc (by simp [hsnc, hc.isUFormulaᵢ])
+      exact .free_of_mem hs (by simp [hsnc, hc.isUFormulaᵢ])
     · exact h.right_of_mem (by simp only [IsFormulaSetᵢ.insert_iff]; exact ⟨by simp [hfc], hs⟩)
         (by simp)
   · apply Derivableᵢ.allRight ha
@@ -179,7 +175,7 @@ private lemma opposite_all {a c : V} (ha : IsSemiformulaᵢ L 1 a) (hc : IsSemif
         exact ⟨by simp [hsc], hfc, hs⟩
       apply Derivableᵢ.mp (p := freeᵢ L c)
       · rw [← hfnc]
-        exact inst _ hs' _ hnc (by simp [hsnc])
+        exact .free_of_mem hs' (by simp [hsnc])
       · exact .initial hs' (by simp)
     · exact h.right_of_mem (by simp only [IsFormulaSetᵢ.insert_iff]; exact ⟨by simp [hfc], hs⟩)
         (by simp)
@@ -188,130 +184,10 @@ end opposite
 
 /-! ### Non-contradiction and stability of the translation -/
 
-section shiftIter
-
-noncomputable def shiftIter.blueprint (L : Language) [L.Encodable] [L.LORDefinable] :
-    PR.Blueprint 1 where
-  zero := .mkSigma “y x. y = x”
-  succ := .mkSigma “y ih n x. !(shiftGraph L) y ih”
-
-noncomputable def shiftIter.construction (L : Language) [L.Encodable] [L.LORDefinable] :
-    PR.Construction V (shiftIter.blueprint L) where
-  zero := fun x ↦ x 0
-  succ := fun _ _ ih ↦ shift L ih
-  zero_defined := .mk fun v ↦ by simp [blueprint]
-  -- Letting `simp` apply `Semiformula.eval_substs` here overflows memory.
-  succ_defined := .mk fun v ↦ by
-    simp only [shiftIter.blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    rw [Semiformula.eval_substs]
-    simp [shift.defined.df]
-
-variable (L) in
-/-- The `m`-fold shift of the code of a classical formula. -/
-private noncomputable def shiftIter (p m : V) : V := (shiftIter.construction L).result ![p] m
-
-private lemma shiftIter_zero (p : V) : shiftIter L p 0 = p := by
-  simp [shiftIter, shiftIter.construction]
-
-private lemma shiftIter_succ (p m : V) : shiftIter L p (m + 1) = shift L (shiftIter L p m) := by
-  simp [shiftIter, shiftIter.construction]
-
-private noncomputable def shiftIterGraph (L : Language) [L.Encodable] [L.LORDefinable] :
-    𝚺ᴬ₁.Semisentence 3 :=
-  (shiftIter.blueprint L).resultDef |>.rew (Rew.subst ![#0, #2, #1])
-
-private instance shiftIter.defined :
-    𝚺ᴬ₁-Function₂[V] shiftIter L via shiftIterGraph L := .mk fun v ↦ by
-  simp [(shiftIter.construction L).result_defined_iff, shiftIterGraph]
-  rfl
-
-private instance shiftIter.definable : 𝚺ᴬ₁-Function₂[V] shiftIter L :=
-  shiftIter.defined.to_definable
-
-private lemma isSemiformula_shiftIter {n p : V} (hp : IsSemiformula L n p) (m : V) :
-    IsSemiformula L n (shiftIter L p m) := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simpa [shiftIter_zero]
-  | succ m ih => simpa [shiftIter_succ] using ih.shift
-
-private lemma shiftIter_rel {n k R v : V} (hR : L.IsRel k R) (hv : IsSemitermVec L k n v)
-    (m : V) : ∃ v', IsSemitermVec L k n v' ∧ shiftIter L (^rel k R v) m = ^rel k R v' := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => exact ⟨v, hv, by simp [shiftIter_zero]⟩
-  | succ m ih =>
-    obtain ⟨v', hv', e⟩ := ih
-    exact ⟨_, hv'.termShiftVec, by rw [shiftIter_succ, e, shift_rel hR hv'.isUTerm]⟩
-
-private lemma shiftIter_nrel {n k R v : V} (hR : L.IsRel k R) (hv : IsSemitermVec L k n v)
-    (m : V) : ∃ v', IsSemitermVec L k n v' ∧ shiftIter L (^nrel k R v) m = ^nrel k R v' := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => exact ⟨v, hv, by simp [shiftIter_zero]⟩
-  | succ m ih =>
-    obtain ⟨v', hv', e⟩ := ih
-    exact ⟨_, hv'.termShiftVec, by rw [shiftIter_succ, e, shift_nrel hR hv'.isUTerm]⟩
-
-private lemma shiftIter_verum (m : V) : shiftIter L ^⊤ m = ^⊤ := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp [shiftIter_zero]
-  | succ m ih => simp [shiftIter_succ, ih]
-
-private lemma shiftIter_falsum (m : V) : shiftIter L ^⊥ m = ^⊥ := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp [shiftIter_zero]
-  | succ m ih => simp [shiftIter_succ, ih]
-
-private lemma shiftIter_and {n p q : V} (hp : IsSemiformula L n p) (hq : IsSemiformula L n q)
-    (m : V) : shiftIter L (p ^⋏ q) m = shiftIter L p m ^⋏ shiftIter L q m := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp [shiftIter_zero]
-  | succ m ih =>
-    simp [shiftIter_succ, ih, (isSemiformula_shiftIter hp m).isUFormula,
-      (isSemiformula_shiftIter hq m).isUFormula]
-
-private lemma shiftIter_or {n p q : V} (hp : IsSemiformula L n p) (hq : IsSemiformula L n q)
-    (m : V) : shiftIter L (p ^⋎ q) m = shiftIter L p m ^⋎ shiftIter L q m := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp [shiftIter_zero]
-  | succ m ih =>
-    simp [shiftIter_succ, ih, (isSemiformula_shiftIter hp m).isUFormula,
-      (isSemiformula_shiftIter hq m).isUFormula]
-
-private lemma shiftIter_all {n p : V} (hp : IsSemiformula L n p) (m : V) :
-    shiftIter L (^∀ p) m = ^∀ (shiftIter L p m) := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp [shiftIter_zero]
-  | succ m ih => simp [shiftIter_succ, ih, (isSemiformula_shiftIter hp m).isUFormula]
-
-private lemma shiftIter_exs {n p : V} (hp : IsSemiformula L n p) (m : V) :
-    shiftIter L (^∃ p) m = ^∃ (shiftIter L p m) := by
-  induction m using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp [shiftIter_zero]
-  | succ m ih => simp [shiftIter_succ, ih, (isSemiformula_shiftIter hp m).isUFormula]
-
-end shiftIter
-
 private lemma free_neg {p : V} (hp : IsSemiformula L 1 p) :
     free L (neg L p) = neg L (free L p) := by
   have h : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
   rw [free, free, shift_neg hp, substs1, substs1, substs_neg hp.shift h]
-
-private lemma free_subst_qVec {n w p : V} (hp : IsSemiformula L (n + 1) p)
-    (hw : IsSemitermVec L n 0 w) :
-    free L (subst L (qVec L w) p) = subst L (^&0 ∷ termShiftVec L n w) (shift L p) := by
-  have hw' : IsSemitermVec L n 0 (termShiftVec L n w) := hw.termShiftVec
-  have h₀ : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
-  have hq : IsSemitermVec L (n + 1) 1 (qVec L (termShiftVec L n w)) := by simpa using hw'.qVec
-  rw [free, substs1, shift_substs hp hw.qVec, termShift_qVec hw, substs_substs hp.shift h₀ hq,
-    termSubstVec_singleton_qVec hw']
 
 private instance (L : Language) [L.Encodable] [L.LORDefinable] :
     𝚺ᴬ₁-Relation[V] Opposite L := by
@@ -326,10 +202,10 @@ private instance (L : Language) [L.Encodable] [L.LORDefinable] :
 private lemma opposite_doubleNegationᵢ {p : V} (hp : IsFormula L p) :
     Opposite L (doubleNegationᵢ L p) (doubleNegationᵢ L (neg L p)) := by
   -- Going under a quantifier shifts the free variables, so the statement is about all the
-  -- shifted substitution instances of `p`.
+  -- substitution instances of the shifts of the translations.
   have key : ∀ p w n m : V, IsSemiformula L n p → IsSemitermVec L n 0 w →
-      Opposite L (doubleNegationᵢ L (subst L w (shiftIter L p m)))
-        (doubleNegationᵢ L (neg L (subst L w (shiftIter L p m)))) := by
+      Opposite L (substᵢ L w (shiftIterᵢ L (doubleNegationᵢ L p) m))
+        (substᵢ L w (shiftIterᵢ L (doubleNegationᵢ L (neg L p)) m)) := by
     intro p w n m
     let fw : V → V → V → V → V := fun _ w n _ ↦ Max.max w (^&0 ∷ termShiftVec L n w)
     have hfw : 𝚺ᴬ₁-Function₄ fw := by definability
@@ -340,65 +216,45 @@ private lemma opposite_doubleNegationᵢ {p : V} (hp : IsFormula L p) :
     apply bounded_all_sigma1_order_induction₃ hfw hfn hfm _ _ p w n m
     · definability
     intro p w n m ih hp hw
-    have hs {q : V} (hq : IsSemiformula L n q) :
-        IsSemiformula L 0 (subst L w (shiftIter L q m)) :=
-      (isSemiformula_shiftIter hq m).subst hw
+    have hN {n q : V} (hq : IsSemiformula L n q) :
+        IsUFormulaᵢ L (shiftIterᵢ L (doubleNegationᵢ L q) m) :=
+      hq.isUFormula.doubleNegationᵢ.shiftIter m
+    have ih' {q : V} (hlt : q < p) (hq : IsSemiformula L n q) :=
+      ih q hlt w (by simp [fw]) n (by simp [fn]) m (by simp [fm]) hq hw
+    have hs {q : V} (hq : IsSemiformula L (n + 1) q) :
+        IsSemiformulaᵢ L 1 (substᵢ L (qVec L w) (shiftIterᵢ L (doubleNegationᵢ L q) m)) := by
+      simpa using (hq.doubleNegationᵢ.shiftIter m).subst hw.qVec
     have instances {q : V} (hlt : q < p) (hq : IsSemiformula L (n + 1) q) :
-        IsSemiformula L 1 (subst L (qVec L w) (shiftIter L q m)) ∧
-        Opposite L (freeᵢ L (doubleNegationᵢ L (subst L (qVec L w) (shiftIter L q m))))
-          (freeᵢ L (doubleNegationᵢ L (neg L (subst L (qVec L w) (shiftIter L q m))))) := by
-      have hr : IsSemiformula L 1 (subst L (qVec L w) (shiftIter L q m)) := by
-        simpa using (isSemiformula_shiftIter hq m).subst hw.qVec
-      have hw' : IsSemitermVec L (n + 1) 0 (^&0 ∷ termShiftVec L n w) :=
-        hw.termShiftVec.adjoin (by simp)
+        Opposite L (freeᵢ L (substᵢ L (qVec L w) (shiftIterᵢ L (doubleNegationᵢ L q) m)))
+          (freeᵢ L (substᵢ L (qVec L w) (shiftIterᵢ L (doubleNegationᵢ L (neg L q)) m))) := by
       have h := ih q hlt (^&0 ∷ termShiftVec L n w) (by simp [fw]) (n + 1) (by simp [fn]) (m + 1)
-        (by simp [fm]) hq hw'
-      rw [shiftIter_succ, ← free_subst_qVec (isSemiformula_shiftIter hq m) hw, ← free_neg hr,
-        ← freeᵢ_doubleNegationᵢ hr, ← freeᵢ_doubleNegationᵢ hr.neg] at h
-      exact ⟨hr, h⟩
+        (by simp [fm]) hq (hw.termShiftVec.adjoin (by simp))
+      rwa [shiftIterᵢ_succ, shiftIterᵢ_succ,
+        ← freeᵢ_substᵢ_qVec (hq.doubleNegationᵢ.shiftIter m) hw,
+        ← freeᵢ_substᵢ_qVec (hq.neg.doubleNegationᵢ.shiftIter m) hw] at h
+    have atomic {k R v : V} (hR : L.IsRel k R) (hv : IsSemitermVec L k n v) :
+        Opposite L (substᵢ L w (shiftIterᵢ L (((^rel k R v) ^🡒 ^⊥) ^🡒 ^⊥) m))
+          (substᵢ L w (shiftIterᵢ L ((^rel k R v) ^🡒 ^⊥) m)) := by
+      have hr := IsSemiformulaᵢ.rel.mpr ⟨hR, hv⟩
+      simpa [hr.isUFormulaᵢ] using opposite_rel ((hr.shiftIter m).subst hw)
     rcases IsSemiformula.case_iff.mp hp with
       (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩ | rfl | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
         ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-    · obtain ⟨v', hv', e⟩ := shiftIter_rel hR hv m
-      have hu := hw.termSubstVec hv'
-      rw [e, substs_rel hR hv'.isUTerm, neg_rel hR hu.isUTerm, doubleNegationᵢ_rel hR hu.isUTerm,
-        doubleNegationᵢ_nrel hR hu.isUTerm]
-      exact opposite_rel (IsSemiformulaᵢ.rel.mpr ⟨hR, hu⟩)
-    · obtain ⟨v', hv', e⟩ := shiftIter_nrel hR hv m
-      have hu := hw.termSubstVec hv'
-      rw [e, substs_nrel hR hv'.isUTerm, neg_nrel hR hu.isUTerm, doubleNegationᵢ_rel hR hu.isUTerm,
-        doubleNegationᵢ_nrel hR hu.isUTerm]
-      exact (opposite_rel (IsSemiformulaᵢ.rel.mpr ⟨hR, hu⟩)).symm
-    · simpa [shiftIter_verum] using opposite_verum
-    · simpa [shiftIter_falsum] using opposite_verum.symm
-    · have ih₁ := ih p₁ (by simp) w (by simp [fw]) n (by simp [fn]) m (by simp [fm]) h₁ hw
-      have ih₂ := ih p₂ (by simp) w (by simp [fw]) n (by simp [fn]) m (by simp [fm]) h₂ hw
-      have u₁ := (hs h₁).isUFormula
-      have u₂ := (hs h₂).isUFormula
-      rw [shiftIter_and h₁ h₂, substs_and (isSemiformula_shiftIter h₁ m).isUFormula
-        (isSemiformula_shiftIter h₂ m).isUFormula, neg_and u₁ u₂, doubleNegationᵢ_and u₁ u₂,
-        doubleNegationᵢ_or u₁.neg u₂.neg]
-      exact opposite_and ih₁ ih₂
-    · have ih₁ := ih p₁ (by simp) w (by simp [fw]) n (by simp [fn]) m (by simp [fm]) h₁ hw
-      have ih₂ := ih p₂ (by simp) w (by simp [fw]) n (by simp [fn]) m (by simp [fm]) h₂ hw
-      have u₁ := (hs h₁).isUFormula
-      have u₂ := (hs h₂).isUFormula
-      rw [shiftIter_or h₁ h₂, substs_or (isSemiformula_shiftIter h₁ m).isUFormula
-        (isSemiformula_shiftIter h₂ m).isUFormula, neg_or u₁ u₂, doubleNegationᵢ_or u₁ u₂,
-        doubleNegationᵢ_and u₁.neg u₂.neg]
-      exact (opposite_and ih₁.symm ih₂.symm).symm
-    · obtain ⟨hr, h⟩ := instances (by simp) h₁
-      rw [shiftIter_all h₁, substs_all (isSemiformula_shiftIter h₁ m).isUFormula,
-        neg_all hr.isUFormula, doubleNegationᵢ_all hr.isUFormula,
-        doubleNegationᵢ_exs hr.neg.isUFormula]
-      exact opposite_all hr.doubleNegationᵢ hr.neg.doubleNegationᵢ h
-    · obtain ⟨hr, h⟩ := instances (by simp) h₁
-      rw [shiftIter_exs h₁, substs_ex (isSemiformula_shiftIter h₁ m).isUFormula,
-        neg_ex hr.isUFormula, doubleNegationᵢ_exs hr.isUFormula,
-        doubleNegationᵢ_all hr.neg.isUFormula]
-      exact (opposite_all hr.neg.doubleNegationᵢ hr.doubleNegationᵢ h.symm).symm
-  have e : subst L 0 p = p := subst_eq_self hp (by simp) (by simp)
-  simpa [shiftIter_zero, e] using key p 0 0 0 hp (by simp)
+    · simpa [hR, hv.isUTerm] using atomic hR hv
+    · simpa [hR, hv.isUTerm] using (atomic hR hv).symm
+    · simpa using opposite_verum
+    · simpa using opposite_verum.symm
+    · simpa [h₁.isUFormula, h₂.isUFormula, hN h₁, hN h₂, hN h₁.neg, hN h₂.neg] using
+        opposite_and (ih' (by simp) h₁) (ih' (by simp) h₂)
+    · simpa [h₁.isUFormula, h₂.isUFormula, hN h₁, hN h₂, hN h₁.neg, hN h₂.neg] using
+        (opposite_and (ih' (by simp) h₁).symm (ih' (by simp) h₂).symm).symm
+    · simpa [h₁.isUFormula, hN h₁, hN h₁.neg] using
+        opposite_all (hs h₁) (hs h₁.neg) (instances (by simp) h₁)
+    · simpa [h₁.isUFormula, hN h₁, hN h₁.neg] using
+        (opposite_all (hs h₁.neg) (hs h₁) (instances (by simp) h₁).symm).symm
+  have e {q : V} (hq : IsFormula L q) : substᵢ L 0 (doubleNegationᵢ L q) = doubleNegationᵢ L q :=
+    substᵢ_eq_self₀ hq.doubleNegationᵢ (.empty (L := L) 0)
+  simpa [e hp, e hp.neg] using key p 0 0 0 hp (by simp)
 
 /-! ### The induction axioms -/
 
@@ -512,14 +368,10 @@ private lemma derivableᵢ_doubleNegationᵢ_indBody {s K z t : V} (hK : IsSemif
     simp only [IsFormulaSetᵢ.insert_iff]
     exact ⟨hsFf, hfC, hΔ⟩
   have d : Derivableᵢ ℒₒᵣ (insert (shiftᵢ ℒₒᵣ F) (insert (freeᵢ ℒₒᵣ C₁) Δ))
-      (^∀ (shiftᵢ ℒₒᵣ ((A ^⋏ C₁) ^🡒 ^⊥))) := by
-    rw [← esF]
-    exact .initial hΔ₁ (by simp)
-  have d' : Derivableᵢ ℒₒᵣ (insert (shiftᵢ ℒₒᵣ F) (insert (freeᵢ ℒₒᵣ C₁) Δ))
-      (freeᵢ ℒₒᵣ ((A ^⋏ C₁) ^🡒 ^⊥)) := d.specialize (u := ^&0) (by simp)
+      (freeᵢ ℒₒᵣ ((A ^⋏ C₁) ^🡒 ^⊥)) := .free_of_mem hΔ₁ (by simp [← esF])
   rw [freeᵢ_imp (by simp [hA.isUFormulaᵢ, hC₁.isUFormulaᵢ]) (by simp), freeᵢ_falsum,
-    freeᵢ_and hA.isUFormulaᵢ hC₁.isUFormulaᵢ] at d'
-  apply d'.mp
+    freeᵢ_and hA.isUFormulaᵢ hC₁.isUFormulaᵢ] at d
+  apply d.mp
   apply Derivableᵢ.andRight
   · exact .initial hΔ₁ (by simp [hΔ'])
   · exact .initial hΔ₁ (by simp)
@@ -537,17 +389,8 @@ private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ 
   have hf : IsSemitermVec ℒₒᵣ m 0 (fvarVec m) := isSemitermVec_fvarVec m 0
   set z : V := ⌜(‘0’ : ArithmeticSemiterm ℕ 0)⌝ with hz'
   set t : V := ⌜(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)⌝ with ht'
-  have hz : IsSemitermVec ℒₒᵣ 1 0 (?[z] : V) := by
-    have : IsSemiterm ℒₒᵣ 0 z := by
-      rw [hz', Semiterm.quote_def]
-      simp
-    simp [this]
-  have ht : IsSemitermVec ℒₒᵣ 1 1 (?[t] : V) := by
-    have : IsSemiterm ℒₒᵣ 1 t := by
-      rw [ht', Semiterm.quote_def]
-      simpa using (⌜(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)⌝ :
-        Bootstrapping.Semiterm V ℒₒᵣ 1).isSemiterm
-    simp [this]
+  have hz : IsSemitermVec ℒₒᵣ 1 0 (?[z] : V) := by simp [hz']
+  have ht : IsSemitermVec ℒₒᵣ 1 1 (?[t] : V) := by simp [ht']
   have hK₀ : IsFormula ℒₒᵣ (subst ℒₒᵣ ?[z] K) := hK.subst hz
   have hK₁ : IsSemiformula ℒₒᵣ 1 (subst ℒₒᵣ ?[t] K) := hK.subst ht
   -- The shape of `b` is the one of the body of an induction axiom.
@@ -644,7 +487,7 @@ private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ 
   and_intros
   · intro y hy
     obtain rfl : y = x := by simpa using hy
-    exact ⟨hx, (HeytingArithmetic.IsAxiom.defined.iff (v := ![x])).mpr hax⟩
+    exact ⟨hx, by simpa using hax⟩
   have dH : Derivableᵢ ℒₒᵣ ({x} : V) (qqSuccIndᵢ (doubleNegationᵢ ℒₒᵣ K)) := by
     rw [← eHk]
     exact .of_qqAlls hHk₁ hfk (.initial hu (by simp [← hx']))
@@ -671,48 +514,29 @@ private lemma fefermanProvableᵢ_of_mem_axiomClass {p : V} (hp : p ∈ 𝗣𝗔
     rw [← Sentence.quote_doubleNegation]
     apply FefermanProvableᵢ.of_provable (T := 𝗶𝗣𝗔⁻)
     · intro π hπ
-      exact (HeytingArithmetic.IsAxiom.defined.iff (v := ![(⌜π⌝ : V)])).mpr (.inl ⟨π, hπ, rfl⟩)
+      simp [HeytingArithmetic.IsAxiom, hπ]
     · exact PeanoMinus.provable_iff_doubleNegation.mp (Entailment.by_axm hm)
   · exact fefermanProvableᵢ_of_inductionR h hσ
 
 /-! ### Derivations -/
 
+private instance : 𝚺ᴬ₁-Function₁[V] fun q ↦ doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q) := by definability
+
 private noncomputable def negImage (s : V) : V :=
-  Classical.choose! (sigma₁_replacement (f := fun q ↦ doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q))
-    (by definability) s)
+  hfsImage (fun q ↦ doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q)) s
 
 private lemma mem_negImage_iff {s x : V} :
-    x ∈ negImage s ↔ ∃ q ∈ s, x = doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q) :=
-  Classical.choose!_spec (sigma₁_replacement (f := fun q ↦ doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q))
-    (by definability) s) x
+    x ∈ negImage s ↔ ∃ q ∈ s, x = doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q) := mem_hfsImage_iff
 
-private noncomputable def negImageGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “t s. (∀ y ∈' t, ∃ x ∈' s, ∃ n, !(negGraph ℒₒᵣ) n x ∧ !(doubleNegationᵢGraph ℒₒᵣ) y n) ∧
-    (∀ x ∈' s, ∃ n, !(negGraph ℒₒᵣ) n x ∧ ∃ y, !(doubleNegationᵢGraph ℒₒᵣ) y n ∧ y ∈ t)”
-
-private lemma negImage_graph (t s : V) :
-    t = negImage s ↔ (∀ y ∈ t, ∃ x ∈ s, y = doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ x)) ∧
-      (∀ x ∈ s, doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ x) ∈ t) := by
-  constructor
-  · rintro rfl
-    exact ⟨fun _ ↦ mem_negImage_iff.mp, fun x hx ↦ mem_negImage_iff.mpr ⟨x, hx, rfl⟩⟩
-  · rintro ⟨h₁, h₂⟩
-    apply mem_ext
-    intro y
-    rw [mem_negImage_iff]
-    constructor
-    · exact h₁ y
-    · rintro ⟨x, hx, rfl⟩
-      exact h₂ x hx
-
-private instance negImage.defined : 𝚺ᴬ₁-Function₁[V] negImage via negImageGraph :=
-  .mk fun v ↦ by simp [negImageGraph, negImage_graph]
-
-private instance negImage.definable : 𝚺ᴬ₁-Function₁[V] negImage := negImage.defined.to_definable
+private instance negImage.definable : 𝚺ᴬ₁-Function₁[V] negImage := by
+  have h : 𝚺ᴬ₁-Relation[V] fun t s ↦ (∀ y ∈ t, ∃ x ∈ s, y = doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ x)) ∧
+      ∀ x ∈ s, doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ x) ∈ t := by
+    definability
+  exact h.of_iff fun _ ↦ eq_hfsImage_iff
 
 private lemma negImage_insert (q s : V) :
     negImage (insert q s) = insert (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q)) (negImage s) :=
-  mem_ext fun x ↦ by simp [mem_negImage_iff]
+  mem_hfsImage_insert
 
 private lemma negImage_setShift {s : V} (hs : IsFormulaSet ℒₒᵣ s) :
     negImage (setShift ℒₒᵣ s) = setShiftᵢ ℒₒᵣ (negImage s) := mem_ext fun x ↦ by
@@ -914,7 +738,7 @@ private lemma refutable_of_derivation {d : V} (hd : Derivation 𝗣𝗔 d) : Ref
     obtain ⟨u, hu, e⟩ := fefermanProvableᵢ_of_mem_axiomClass
       (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ
     have hu' : ∀ x ∈ u, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x := fun x hx ↦
-      ⟨(hu x hx).1, (HeytingArithmetic.IsAxiom.defined.iff (v := ![x])).mp (hu x hx).2⟩
+      ⟨(hu x hx).1, by simpa using (hu x hx).2⟩
     use u, hu'
     rw [fstIdx_axm]
     have hΓ := isFormulaSetᵢ_union_negImage hs hu'
@@ -940,7 +764,7 @@ theorem fefermanProvableᵢ_doubleNegationᵢ_of_provable_peano {p : V} (h : Pro
   have hA : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ p) := hp.doubleNegationᵢ
   have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hp.neg.doubleNegationᵢ
   use u, fun x hx ↦
-    ⟨(hu x hx).1, (HeytingArithmetic.IsAxiom.defined.iff (v := ![x])).mpr (hu x hx).2⟩
+    ⟨(hu x hx).1, by simpa using (hu x hx).2⟩
   apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p) ^🡒 ^⊥)
   · apply Derivableᵢ.impRight
     apply Derivableᵢ.weakening (by simp [hC, hu']) _ e

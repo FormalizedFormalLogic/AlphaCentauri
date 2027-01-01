@@ -16,7 +16,7 @@ Bézout's theorem and inverses modulo a coprime number, over `𝗜𝚺₀`.
 
 namespace FFL.FirstOrder.Arithmetic
 
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {x y : V}
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {a b c d x y : V}
 
 /-- Any `x` and nonzero `y` have a common divisor `z` with `s * y = t * x + z`, where `t < y`.
 - [HP98] -/
@@ -64,6 +64,18 @@ theorem exists_mul_mod_eq_one_iff (hy : 1 < y) :
     calc s % y * x % y = s * x % y := by
           rw [mod_mul hy₀, mod_mul (a := s) hy₀, mod_eq_self_of_lt (mod_lt s hy₀)]
       _ = 1 := by simp [hs, hy₀, hy]
+
+lemma eq_one_of_dvd_mul_of_dvd (ha : ∀ d, d ∣ a → d ∣ c → d = 1) (hb : ∀ d, d ∣ b → d ∣ c → d = 1)
+    (hd : d ∣ a * b) (hc : d ∣ c) : d = 1 := by
+  rcases eq_zero_or_pos d with rfl | hpos
+  · rcases mul_eq_zero.mp (zero_dvd_iff.mp hd) with rfl | rfl
+    · exact ha 0 dvd_rfl hc
+    · exact hb 0 dvd_rfl hc
+  by_contra! h
+  obtain ⟨p, hp, hpd⟩ := exists_isPrime_dvd <| (one_le_of_zero_lt d hpos).lt_of_ne' h
+  rcases hp.dvd_mul (hpd.trans hd) with h | h
+  · exact hp.1.ne' <| ha p h (hpd.trans hc)
+  · exact hp.1.ne' <| hb p h (hpd.trans hc)
 
 /-- Bézout's theorem over `𝗜𝚺₀`.
 - [HP98] -/

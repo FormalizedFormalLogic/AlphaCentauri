@@ -2,8 +2,10 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Computable
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham
+public import AlphaCentauri.ToMathlib.Computability.Halting
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.CraigTrick
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Computable
+public import Foundation.Meta.ClProver
 
 /-!
 # Representation of recursively enumerable sets in consistent theories
@@ -116,7 +118,80 @@ lemma exists_sigma1_of_rePred {P Q : ArithmeticSemisentence 1 → ℕ → Prop}
 
 end R0
 
-variable {T : ArithmeticTheory} [T.RE] [𝗥₀ ⪯ T] [Consistent T] {p q : ℕ → Prop}
+variable {p q : ℕ → Prop}
+
+section family
+
+variable {ι : Type*} {T : ι → ArithmeticTheory} [∀ i, 𝗥₀ ⪯ T i] [∀ i, Consistent (T i)]
+
+/-- Let `T` be a family of consistent extensions of `𝗥₀` such that the sentences provable in some
+`T i` form an r.e. set. Disjoint r.e. sets are numerated by a `𝚺ᴬ₁` formula and its negation in all
+`T i` at once, and the formula defines the first set in `ℕ`.
+- [HP98]
+- [Lin97]
+-/
+theorem exists_simultaneous_numeration (hT : REPred fun σ ↦ ∃ i, T i ⊢ σ) (hp : REPred p)
+    (hq : REPred q) (h : ∀ k, ¬(p k ∧ q k)) :
+    ∃ ξ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1 ξ ∧ ∀ k : ℕ,
+      (ℕ ⊧/![k] ξ ↔ p k) ∧ ∀ i, (T i ⊢ ξ/[k] ↔ p k) ∧ (T i ⊢ ∼ξ/[k] ↔ q k) := by
+  have : 𝗤.RE := .ofFinite RobinsonQ.finite
+  have hQ : REPred fun σ ↦ 𝗤 ⊢ σ := Theory.rePred_theory
+  have hs := Sentence.computable₂_subst_numeral
+  obtain ⟨ξ, hξ, H⟩ := R0.exists_sigma1_of_rePred
+    (P := fun ξ k ↦ p k ∨ ∃ i, T i ⊢ ∼ξ/[k]) (Q := fun ξ k ↦ q k ∨ 𝗤 ⊢ ξ/[k] ∨ ∃ i, T i ⊢ ξ/[k])
+    ((hp.comp .snd).or <| hT.comp <| Sentence.computable_neg.comp hs)
+    ((hq.comp .snd).or <| (hQ.comp hs).or <| hT.comp hs)
+  use ξ, hξ
+  intro k
+  have h₁ : ℕ ⊧/![k] ξ ↔ 𝗤 ⊢ ξ/[k] := by
+    simpa [Matrix.constant_eq_singleton] using
+      sigma_one_completeness_iff (T := 𝗤) (σ := ξ/[k]) (by simpa using hξ.hierarchy)
+  have h₂ (U : ArithmeticTheory) [𝗥₀ ⪯ U] [Consistent U] :
+      (𝗥₀ ⊢ ξ/[k] → U ⊢ ξ/[k] ∧ U ⊬ ∼ξ/[k]) ∧ (𝗥₀ ⊢ ∼ξ/[k] → U ⊢ ∼ξ/[k] ∧ U ⊬ ξ/[k]) := by
+    have h₃ : ¬(U ⊢ ξ/[k] ∧ U ⊢ ∼ξ/[k]) := by
+      rintro ⟨h, h'⟩
+      exact Consistent.not_bot (𝓢 := U) <| by cl_prover [h, h']
+    have h₄ : 𝗥₀ ⊢ ξ/[k] → U ⊢ ξ/[k] := WeakerThan.pbl
+    have h₅ : 𝗥₀ ⊢ ∼ξ/[k] → U ⊢ ∼ξ/[k] := WeakerThan.pbl
+    tauto
+  have h₃ := h₂ 𝗤
+  replace h₂ (i : ι) := h₂ (T i)
+  have := H k
+  have := h k
+  rw [h₁]
+  constructor
+  · grind
+  · intro i
+    have : T i ⊢ ξ/[k] → ∃ i, T i ⊢ ξ/[k] := fun h ↦ ⟨i, h⟩
+    have : T i ⊢ ∼ξ/[k] → ∃ i, T i ⊢ ∼ξ/[k] := fun h ↦ ⟨i, h⟩
+    grind
+
+/-- Disjoint r.e. sets are numerated by a `𝚺ᴬ₁` formula and its negation in finitely many consistent
+r.e. extensions of `𝗥₀` at once, and the formula defines the first set in `ℕ`.
+- [HP98]
+- [Lin97]
+-/
+theorem exists_simultaneous_numeration_of_finite [Finite ι] [∀ i, (T i).RE] (hp : REPred p)
+    (hq : REPred q) (h : ∀ k, ¬(p k ∧ q k)) :
+    ∃ ξ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1 ξ ∧ ∀ k : ℕ,
+      (ℕ ⊧/![k] ξ ↔ p k) ∧ ∀ i, (T i ⊢ ξ/[k] ↔ p k) ∧ (T i ⊢ ∼ξ/[k] ↔ q k) :=
+  exists_simultaneous_numeration (.exists_finite fun _ ↦ Theory.rePred_theory) hp hq h
+
+end family
+
+variable {T : ArithmeticTheory} [T.RE] [𝗥₀ ⪯ T] [Consistent T]
+
+/-- Every r.e. set is numerated in a consistent r.e. extension of `𝗥₀` by a `𝚺ᴬ₁` formula which
+defines it in `ℕ`.
+- [HP98]
+- [Lin97]
+-/
+theorem exists_correct_numeration (hp : REPred p) :
+    ∃ ξ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1 ξ ∧
+      ∀ k : ℕ, (T ⊢ ξ/[k] ↔ p k) ∧ (ℕ ⊧/![k] ξ ↔ p k) := by
+  obtain ⟨ξ, hξ, h⟩ := exists_simultaneous_numeration_of_finite (T := fun _ : Unit ↦ T) hp
+    (.const False) (by simp)
+  exact ⟨ξ, hξ, fun k ↦ ⟨((h k).2 ()).1, (h k).1⟩⟩
 
 /-- Disjoint r.e. sets are numerated in a consistent r.e. extension of `𝗥₀` by a `𝚺ᴬ₁` formula and
 its negation.
@@ -126,21 +201,8 @@ its negation.
 theorem exists_numeration_pair (hp : REPred p) (hq : REPred q) (h : ∀ k, ¬(p k ∧ q k)) :
     ∃ ξ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1 ξ ∧
       ∀ k : ℕ, (T ⊢ ξ/[k] ↔ p k) ∧ (T ⊢ ∼ξ/[k] ↔ q k) := by
-  have hT : REPred fun σ ↦ T ⊢ σ := Theory.rePred_theory
-  have hs := Sentence.computable₂_subst_numeral
-  obtain ⟨ξ, hξ, H⟩ := R0.exists_sigma1_of_rePred
-    (P := fun ξ k ↦ p k ∨ T ⊢ ∼ξ/[k]) (Q := fun ξ k ↦ q k ∨ T ⊢ ξ/[k])
-    ((hp.comp .snd).or <| hT.comp <| Sentence.computable_neg.comp hs)
-    ((hq.comp .snd).or <| hT.comp hs)
-  use ξ, hξ
-  intro k
-  have h₁ : 𝗥₀ ⊢ ξ/[k] → T ⊢ ξ/[k] := WeakerThan.pbl
-  have h₂ : 𝗥₀ ⊢ ∼ξ/[k] → T ⊢ ∼ξ/[k] := WeakerThan.pbl
-  have h₃ : ¬(T ⊢ ξ/[k] ∧ T ⊢ ∼ξ/[k]) := fun h ↦ not_consistent_iff_inconsistent.mpr
-    (inconsistent_of_provable_of_unprovable h.1 (by simpa using h.2)) inferInstance
-  have := H k
-  have := h k
-  tauto
+  obtain ⟨ξ, hξ, H⟩ := exists_simultaneous_numeration_of_finite (T := fun _ : Unit ↦ T) hp hq h
+  exact ⟨ξ, hξ, fun k ↦ (H k).2 ()⟩
 
 /-- Every r.e. set is numerated in a consistent r.e. extension of `𝗥₀` by a `𝚺ᴬ₁` formula and by a
 `𝚷ᴬ₁` formula.

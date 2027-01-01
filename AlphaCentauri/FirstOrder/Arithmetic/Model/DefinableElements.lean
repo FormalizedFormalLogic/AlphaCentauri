@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.NumberTheory.Pigeonhole
+public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
 public import AlphaCentauri.FirstOrder.Syntax
 public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
@@ -514,7 +515,31 @@ variable (A) in
 theorem models_PA : (definableClosure ℒₒᵣ A)↓[ℒₒᵣ] ⊧* 𝗣𝗔 :=
   IsElementary.modelsTheory (isElementary A)
 
+/-- In a model of `𝗣𝗔` the set of the elements definable over `A` is definable, with arbitrary
+parameters, if and only if it is the whole model. -/
+theorem definablePred_mem_iff_eq_univ :
+    (ℒₒᵣ-predicate[M] (· ∈ definableClosure ℒₒᵣ A)) ↔ definableClosure ℒₒᵣ A = Set.univ := by
+  constructor
+  · intro h
+    exact Set.eq_univ_iff_forall.mpr <| Peano.succ_induction h
+      (0 : definableClosure ℒₒᵣ A).property
+      fun x hx ↦ (⟨x, hx⟩ + 1 : definableClosure ℒₒᵣ A).property
+  · intro h
+    exact ⟨⊤, fun v ↦ by simp [h]⟩
+
 end definableClosure
+
+/-- In a model of `𝗣𝗔` the set of the elements definable without parameters is itself definable
+without parameters if and only if every element is.
+- [Kay91, Exercise 8.1] -/
+theorem definableElements.exists_definedPred_mem_iff_eq_univ [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
+    (∃ φ : ArithmeticSemisentence 1, ℒₒᵣ-predicate[M] (· ∈ definableElements ℒₒᵣ M) via φ) ↔
+      definableElements ℒₒᵣ M = Set.univ := by
+  constructor
+  · rintro ⟨φ, hφ⟩
+    exact definableClosure.definablePred_mem_iff_eq_univ.mp hφ.to_definable
+  · intro h
+    exact ⟨⊤, ⟨fun v ↦ by simp [h]⟩⟩
 
 end over
 

@@ -81,6 +81,17 @@ Fri78:
       title: Lecture Notes in Mathematics
       volume: 669
 
+Gli29:
+  type: article
+  title: Sur quelques points de la logique de M. Brouwer
+  author: Glivenko, Valery
+  date: 1929
+  page-range: 183-188
+  parent:
+    type: periodical
+    title: Bulletin de la Classe des Sciences, Académie Royale de Belgique
+    volume: 15
+
 IdJZ05:
   type: article
   title: Properties of intuitionistic provability and preservativity logics

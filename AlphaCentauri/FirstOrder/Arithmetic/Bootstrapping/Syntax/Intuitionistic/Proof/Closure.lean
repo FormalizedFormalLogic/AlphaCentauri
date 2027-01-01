@@ -57,10 +57,6 @@ lemma shiftᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
 
 /-! ### Vectors of terms -/
 
-@[simp, grind .]
-lemma isSemitermVec_fvarVec (k : V) : IsSemitermVec L k 0 (fvarVec k) :=
-  IsSemitermVec.iff.mpr ⟨by simp, fun i hi ↦ by simp [nth_fvarVec k i hi]⟩
-
 /-- Instantiating the outermost bound variable with a closed term `t` after a substitution of
 closed terms. -/
 lemma termSubstVec_singleton_qVec {k u : V} (hu : IsSemitermVec L k 0 u) (t : V) :
@@ -78,7 +74,7 @@ lemma termSubstVec_singleton_qVec {k u : V} (hu : IsSemitermVec L k 0 u) (t : V)
 
 private lemma adjoin_fvar_termShiftVec_fvarVec (m : V) :
     (^&0 : V) ∷ termShiftVec L m (fvarVec m) = fvarVec (m + 1) := by
-  have h := isSemitermVec_fvarVec (L := L) m
+  have h := isSemitermVec_fvarVec (L := L) m 0
   apply nth_ext' (m + 1) (by simp [h.termShiftVec.lh]) (by simp)
   intro i hi
   rw [nth_fvarVec _ i hi]
@@ -164,7 +160,7 @@ lemma qqAlls_of_fvarVec {q : V} (hq : IsSemiformulaᵢ L n q) (hsh : shiftᵢ L 
       have hr : IsSemiformulaᵢ L (n - (j + 1) + 1) (qqAlls q j) := by
         apply IsSemiformulaᵢ.qqAlls
         rwa [← en, sub_add_self_of_le hjn.le]
-      have hv := isSemitermVec_fvarVec (L := L) (n - (j + 1))
+      have hv := isSemitermVec_fvarVec (L := L) (n - (j + 1)) 0
       have hv' : IsSemitermVec L (n - (j + 1) + 1) 1 (qVec L (fvarVec (n - (j + 1)))) := by
         simpa using hv.qVec
       rw [qqAlls_succ, substᵢ_all hr.isUFormulaᵢ]

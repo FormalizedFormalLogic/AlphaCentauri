@@ -91,6 +91,11 @@ lemma IsFormulaSetᵢ.setShiftᵢ_iff {s : V} :
 lemma setShiftᵢ_insert {x s : V} :
     setShiftᵢ L (insert x s) = insert (shiftᵢ L x) (setShiftᵢ L s) := mem_ext <| by simp
 
+@[grind =]
+lemma setShiftᵢ_union {s t : V} :
+    setShiftᵢ L (s ∪ t) = setShiftᵢ L s ∪ setShiftᵢ L t := mem_ext <| by
+  simp [or_and_right, exists_or]
+
 private lemma setShiftᵢ_graph (t s : V) :
     t = setShiftᵢ L s ↔ (∀ y ∈ t, ∃ x ∈ s, y = shiftᵢ L x) ∧ (∀ x ∈ s, shiftᵢ L x ∈ t) := by
   constructor

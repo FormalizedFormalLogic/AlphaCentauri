@@ -524,105 +524,6 @@ private lemma derivableᵢ_doubleNegationᵢ_indBody {s K z t : V} (hK : IsSemif
   · exact .initial hΔ₁ (by simp [hΔ'])
   · exact .initial hΔ₁ (by simp)
 
-private lemma subst_eq_or {n w b x y : V} (hb : IsSemiformula L n b)
-    (h : subst L w b = x ^⋎ y) :
-    ∃ b₁ b₂, IsSemiformula L n b₁ ∧ IsSemiformula L n b₂ ∧ b = b₁ ^⋎ b₂ ∧
-      subst L w b₁ = x ∧ subst L w b₂ = y := by
-  rcases IsSemiformula.case_iff.mp hb with
-    (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩ | rfl | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
-      ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-  · rw [substs_rel hR hv.isUTerm] at h
-    simp [qqRel, qqOr] at h
-  · rw [substs_nrel hR hv.isUTerm] at h
-    simp [qqNRel, qqOr] at h
-  · rw [substs_verum] at h
-    simp [qqVerum, qqOr] at h
-  · rw [substs_falsum] at h
-    simp [qqFalsum, qqOr] at h
-  · rw [substs_and h₁.isUFormula h₂.isUFormula] at h
-    simp [qqAnd, qqOr] at h
-  · rw [substs_or h₁.isUFormula h₂.isUFormula, qqOr_inj] at h
-    exact ⟨p₁, p₂, h₁, h₂, rfl, h⟩
-  · rw [substs_all h₁.isUFormula] at h
-    simp [qqAll, qqOr] at h
-  · rw [substs_ex h₁.isUFormula] at h
-    simp [qqExs, qqOr] at h
-
-private lemma subst_eq_and {n w b x y : V} (hb : IsSemiformula L n b)
-    (h : subst L w b = x ^⋏ y) :
-    ∃ b₁ b₂, IsSemiformula L n b₁ ∧ IsSemiformula L n b₂ ∧ b = b₁ ^⋏ b₂ ∧
-      subst L w b₁ = x ∧ subst L w b₂ = y := by
-  rcases IsSemiformula.case_iff.mp hb with
-    (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩ | rfl | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
-      ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-  · rw [substs_rel hR hv.isUTerm] at h
-    simp [qqRel, qqAnd] at h
-  · rw [substs_nrel hR hv.isUTerm] at h
-    simp [qqNRel, qqAnd] at h
-  · rw [substs_verum] at h
-    simp [qqVerum, qqAnd] at h
-  · rw [substs_falsum] at h
-    simp [qqFalsum, qqAnd] at h
-  · rw [substs_and h₁.isUFormula h₂.isUFormula, qqAnd_inj] at h
-    exact ⟨p₁, p₂, h₁, h₂, rfl, h⟩
-  · rw [substs_or h₁.isUFormula h₂.isUFormula] at h
-    simp [qqOr, qqAnd] at h
-  · rw [substs_all h₁.isUFormula] at h
-    simp [qqAll, qqAnd] at h
-  · rw [substs_ex h₁.isUFormula] at h
-    simp [qqExs, qqAnd] at h
-
-private lemma subst_eq_all {n w b x : V} (hb : IsSemiformula L n b) (h : subst L w b = ^∀ x) :
-    ∃ c, IsSemiformula L (n + 1) c ∧ b = ^∀ c ∧ subst L (qVec L w) c = x := by
-  rcases IsSemiformula.case_iff.mp hb with
-    (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩ | rfl | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
-      ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-  · rw [substs_rel hR hv.isUTerm] at h
-    simp [qqRel, qqAll] at h
-  · rw [substs_nrel hR hv.isUTerm] at h
-    simp [qqNRel, qqAll] at h
-  · rw [substs_verum] at h
-    simp [qqVerum, qqAll] at h
-  · rw [substs_falsum] at h
-    simp [qqFalsum, qqAll] at h
-  · rw [substs_and h₁.isUFormula h₂.isUFormula] at h
-    simp [qqAnd, qqAll] at h
-  · rw [substs_or h₁.isUFormula h₂.isUFormula] at h
-    simp [qqOr, qqAll] at h
-  · rw [substs_all h₁.isUFormula, qqAll_inj] at h
-    exact ⟨p₁, h₁, rfl, h⟩
-  · rw [substs_ex h₁.isUFormula] at h
-    simp [qqExs, qqAll] at h
-
-private lemma subst_eq_exs {n w b x : V} (hb : IsSemiformula L n b) (h : subst L w b = ^∃ x) :
-    ∃ c, IsSemiformula L (n + 1) c ∧ b = ^∃ c ∧ subst L (qVec L w) c = x := by
-  rcases IsSemiformula.case_iff.mp hb with
-    (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩ | rfl | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
-      ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-  · rw [substs_rel hR hv.isUTerm] at h
-    simp [qqRel, qqExs] at h
-  · rw [substs_nrel hR hv.isUTerm] at h
-    simp [qqNRel, qqExs] at h
-  · rw [substs_verum] at h
-    simp [qqVerum, qqExs] at h
-  · rw [substs_falsum] at h
-    simp [qqFalsum, qqExs] at h
-  · rw [substs_and h₁.isUFormula h₂.isUFormula] at h
-    simp [qqAnd, qqExs] at h
-  · rw [substs_or h₁.isUFormula h₂.isUFormula] at h
-    simp [qqOr, qqExs] at h
-  · rw [substs_all h₁.isUFormula] at h
-    simp [qqAll, qqExs] at h
-  · rw [substs_ex h₁.isUFormula, qqExs_inj] at h
-    exact ⟨p₁, h₁, rfl, h⟩
-
-private lemma freeVariables_qqAlls {p : V} (hp : IsUFormula L p) (k : V) :
-    freeVariables L (qqAlls p k) = freeVariables L p := by
-  induction k using ISigma1.sigma1_succ_induction with
-  | hP => definability
-  | zero => simp
-  | succ k ih => simp [hp, ih]
-
 private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ ↦ True) p)
     (hσ : Language.IsSentence ℒₒᵣ p) :
     FefermanProvableᵢ HeytingArithmetic.isAxiom.val (doubleNegationᵢ ℒₒᵣ p) := by
@@ -633,7 +534,7 @@ private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ 
     apply (shift_eq_self_iff hb).mpr
     rw [← freeVariables_qqAlls hb m]
     exact hσ.freeVariables_eq
-  have hf : IsSemitermVec ℒₒᵣ m 0 (fvarVec m) := isSemitermVec_fvarVec m
+  have hf : IsSemitermVec ℒₒᵣ m 0 (fvarVec m) := isSemitermVec_fvarVec m 0
   set z : V := ⌜(‘0’ : ArithmeticSemiterm ℕ 0)⌝ with hz'
   set t : V := ⌜(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)⌝ with ht'
   have hz : IsSemitermVec ℒₒᵣ 1 0 (?[z] : V) := by
@@ -658,11 +559,16 @@ private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ 
     simp only [imp]
     rw [neg_all h.isUFormula, neg_or hK.neg.isUFormula hK₁.isUFormula,
       IsUFormula.neg_neg hK.isUFormula]
-  obtain ⟨b₀, b', hb₀, hb', eb, e₀, e'⟩ := subst_eq_or hbm eK
-  obtain ⟨b₁, b₂, hb₁, hb₂, eb', e₁, e₂⟩ := subst_eq_or hb' e'
-  obtain ⟨b₃, hb₃, eb₁, e₃⟩ := subst_eq_exs hb₁ e₁
-  obtain ⟨c, d, -, hd, eb₃, -, ed⟩ := subst_eq_and hb₃ e₃
-  obtain ⟨a, ha, eb₂, ea⟩ := subst_eq_all hb₂ e₂
+  obtain ⟨b₀, b', eb, e₀, e'⟩ := exists_eq_or_of_subst_eq hbm.isUFormula eK
+  obtain ⟨hb₀, hb'⟩ := IsSemiformula.or.mp (eb ▸ hbm)
+  obtain ⟨b₁, b₂, eb', e₁, e₂⟩ := exists_eq_or_of_subst_eq hb'.isUFormula e'
+  obtain ⟨hb₁, hb₂⟩ := IsSemiformula.or.mp (eb' ▸ hb')
+  obtain ⟨b₃, eb₁, e₃⟩ := exists_eq_exs_of_subst_eq hb₁.isUFormula e₁
+  have hb₃ := IsSemiformula.exs.mp (eb₁ ▸ hb₁)
+  obtain ⟨c, d, eb₃, -, ed⟩ := exists_eq_and_of_subst_eq hb₃.isUFormula e₃
+  obtain ⟨-, hd⟩ := IsSemiformula.and.mp (eb₃ ▸ hb₃)
+  obtain ⟨a, eb₂, ea⟩ := exists_eq_all_of_subst_eq hb₂.isUFormula e₂
+  have ha := IsSemiformula.all.mp (eb₂ ▸ hb₂)
   have hshift : shift ℒₒᵣ b₀ = b₀ ∧ shift ℒₒᵣ d = d ∧ shift ℒₒᵣ a = a := by
     have := hbs
     have hc : IsUFormula ℒₒᵣ c := by
@@ -718,7 +624,7 @@ private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ 
   set k := bvᵢ ℒₒᵣ H with hk
   have hHk : IsSemiformulaᵢ ℒₒᵣ k H := hH.isUFormulaᵢ.isSemiformulaᵢ
   have hkm : k ≤ m := hH.bv_le
-  have hfk : IsSemitermVec ℒₒᵣ (k + 1) 0 (fvarVec (k + 1)) := isSemitermVec_fvarVec (k + 1)
+  have hfk : IsSemitermVec ℒₒᵣ (k + 1) 0 (fvarVec (k + 1)) := isSemitermVec_fvarVec (k + 1) 0
   have eHk : substᵢ ℒₒᵣ (fvarVec (k + 1)) H = qqSuccIndᵢ (doubleNegationᵢ ℒₒᵣ K) := by
     rw [← eH]
     apply substᵢ_congr hHk hfk hf le_self_add hkm
@@ -757,35 +663,11 @@ end induction
 
 /-! ### Axioms of `𝗣𝗔` -/
 
-private lemma eq_quote_of_mem_axiomClass_ofList {p : V} :
-    ∀ l : List ArithmeticSentence,
-      let := Theory.Presentation.ofList l
-      p ∈ Theory.axiomClass {σ | σ ∈ l} → ∃ σ ∈ l, p = ⌜σ⌝
-  | [] => by
-    let := Theory.Presentation.ofList (L := ℒₒᵣ) []
-    intro _ h
-    have h' : p ∈ (∅ : ArithmeticTheory).axiomClass := h
-    simp at h'
-  | σ :: l => by
-    let := Theory.Presentation.singleton (L := ℒₒᵣ) σ
-    let := Theory.Presentation.ofList l
-    intro _ h
-    have h' : p ∈ (({σ} : ArithmeticTheory) ∪ {τ | τ ∈ l}).axiomClass := h
-    rcases Theory.mem_axiomClass_union.mp h' with h | h
-    · use σ, by simp
-      change V ⊧/![p] (Bounding.Prenex.ofΔ₀ _ 𝚺 1).val at h
-      simpa [Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode,
-        -Bounding.Prenex.val_sigmaInv] using h
-    · obtain ⟨τ, hτ, e⟩ := eq_quote_of_mem_axiomClass_ofList l h
-      exact ⟨τ, by simp [hτ], e⟩
-
 private lemma fefermanProvableᵢ_of_mem_axiomClass {p : V} (hp : p ∈ 𝗣𝗔.axiomClass)
     (hσ : Language.IsSentence ℒₒᵣ p) :
     FefermanProvableᵢ HeytingArithmetic.isAxiom.val (doubleNegationᵢ ℒₒᵣ p) := by
   rcases Peano.mem_axiomClass_iff.mp hp with h | h
-  · obtain ⟨σ, hm, rfl⟩ := eq_quote_of_mem_axiomClass_ofList
-      PeanoMinus.finite.toFinset.toList h
-    have hm : σ ∈ 𝗣𝗔⁻ := PeanoMinus.finite.mem_toFinset.mp (Finset.mem_toList.mp hm)
+  · obtain ⟨σ, hm, rfl⟩ := (mem_axiomClass_ofFinite_iff PeanoMinus.finite p).mp h
     rw [← Sentence.quote_doubleNegation]
     apply FefermanProvableᵢ.of_provable (T := 𝗶𝗣𝗔⁻)
     · intro π hπ
@@ -864,202 +746,184 @@ private lemma isFormulaSetᵢ_union_negImage {s u : V} (hs : IsFormulaSet ℒₒ
     exact (hs q hq).neg.doubleNegationᵢ
 
 private lemma refutable_of_derivation {d : V} (hd : Derivation 𝗣𝗔 d) : Refutable (fstIdx d) := by
-  have key : ∀ h : Derivation 𝗣𝗔 d, Refutable (fstIdx d) := by
-    induction hd using Bootstrapping.Derivation.induction1 𝚺 with
-    | definable => definability
-    | hAxL s hs p hp hn =>
-      intro _
-      have hp' := hs p hp
-      use ∅, by simp
-      rw [fstIdx_axL]
-      apply (opposite_doubleNegationᵢ hp').contra_of_mem
-        (isFormulaSetᵢ_union_negImage hs (by simp))
-      · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr
-          ⟨_, hn, by rw [IsUFormula.neg_neg hp'.isUFormula]⟩
-      · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hp, rfl⟩
-    | hVerumIntro s hs hv =>
-      intro _
-      use ∅, by simp
-      rw [fstIdx_verumIntro]
-      have hΓ := isFormulaSetᵢ_union_negImage hs (u := ∅) (by simp)
-      exact .falsum hΓ (by simp) <| mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr
-        ⟨_, hv, by simp⟩
-    | hAnd s hs p q dp dq hpq hdp hdq ihp ihq =>
-      intro _
-      obtain ⟨u₁, hu₁, d₁⟩ := ihp hdp.2
-      obtain ⟨u₂, hu₂, d₂⟩ := ihq hdq.2
-      rw [hdp.1, negImage_insert] at d₁
-      rw [hdq.1, negImage_insert] at d₂
-      have hu : ∀ x ∈ u₁ ∪ u₂, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x :=
-        fun x hx ↦ (mem_cup_iff.mp hx).elim (hu₁ x) (hu₂ x)
-      have hf : IsSemiformula ℒₒᵣ 0 p ∧ IsSemiformula ℒₒᵣ 0 q :=
-        IsSemiformula.and.mp (hs _ hpq)
-      use u₁ ∪ u₂, hu
-      rw [fstIdx_andIntro]
-      have hΓ := isFormulaSetᵢ_union_negImage hs hu
-      have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hf.1.neg.doubleNegationᵢ
-      have hD : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q)) := hf.2.neg.doubleNegationᵢ
-      apply Derivableᵢ.negLeft
-        (p := (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p) ^🡒 ^⊥) ^⋏
-          (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q) ^🡒 ^⊥))
-      · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hpq, by
-          rw [neg_and hf.1.isUFormula hf.2.isUFormula,
-            doubleNegationᵢ_or hf.1.neg.isUFormula hf.2.neg.isUFormula]⟩
-      apply Derivableᵢ.andRight
-      · apply Derivableᵢ.impRight
-        apply Derivableᵢ.weakening (by simp [hC, hΓ]) _ d₁
-        intro x hx
-        simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
-        tauto
-      · apply Derivableᵢ.impRight
-        apply Derivableᵢ.weakening (by simp [hD, hΓ]) _ d₂
-        intro x hx
-        simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
-        tauto
-    | hOr s hs p q d hpq hd ih =>
-      intro _
-      obtain ⟨u, hu, d₁⟩ := ih hd.2
-      rw [hd.1, negImage_insert, negImage_insert] at d₁
-      have hf : IsSemiformula ℒₒᵣ 0 p ∧ IsSemiformula ℒₒᵣ 0 q :=
-        IsSemiformula.or.mp (hs _ hpq)
-      use u, hu
-      rw [fstIdx_orIntro]
-      have hΓ := isFormulaSetᵢ_union_negImage hs hu
-      have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hf.1.neg.doubleNegationᵢ
-      have hD : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q)) := hf.2.neg.doubleNegationᵢ
-      apply Derivableᵢ.andLeft (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p))
-        (q := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q))
-      · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hpq, by
-          rw [neg_or hf.1.isUFormula hf.2.isUFormula,
-            doubleNegationᵢ_and hf.1.neg.isUFormula hf.2.neg.isUFormula]⟩
-      apply Derivableᵢ.weakening (by simp [hC, hD, hΓ]) _ d₁
+  induction hd using Bootstrapping.Derivation.induction1 𝚺 with
+  | definable => definability
+  | hAxL s hs p hp hn =>
+    have hp' := hs p hp
+    use ∅, by simp
+    rw [fstIdx_axL]
+    apply (opposite_doubleNegationᵢ hp').contra_of_mem
+      (isFormulaSetᵢ_union_negImage hs (by simp))
+    · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr
+        ⟨_, hn, by rw [IsUFormula.neg_neg hp'.isUFormula]⟩
+    · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hp, rfl⟩
+  | hVerumIntro s hs hv =>
+    use ∅, by simp
+    rw [fstIdx_verumIntro]
+    have hΓ := isFormulaSetᵢ_union_negImage hs (u := ∅) (by simp)
+    exact .falsum hΓ (by simp) <| mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr
+      ⟨_, hv, by simp⟩
+  | hAnd s hs p q dp dq hpq hdp hdq ihp ihq =>
+    obtain ⟨u₁, hu₁, d₁⟩ := ihp
+    obtain ⟨u₂, hu₂, d₂⟩ := ihq
+    rw [hdp.1, negImage_insert] at d₁
+    rw [hdq.1, negImage_insert] at d₂
+    have hu : ∀ x ∈ u₁ ∪ u₂, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x :=
+      fun x hx ↦ (mem_cup_iff.mp hx).elim (hu₁ x) (hu₂ x)
+    have hf : IsSemiformula ℒₒᵣ 0 p ∧ IsSemiformula ℒₒᵣ 0 q :=
+      IsSemiformula.and.mp (hs _ hpq)
+    use u₁ ∪ u₂, hu
+    rw [fstIdx_andIntro]
+    have hΓ := isFormulaSetᵢ_union_negImage hs hu
+    have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hf.1.neg.doubleNegationᵢ
+    have hD : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q)) := hf.2.neg.doubleNegationᵢ
+    apply Derivableᵢ.negLeft
+      (p := (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p) ^🡒 ^⊥) ^⋏
+        (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q) ^🡒 ^⊥))
+    · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hpq, by
+        rw [neg_and hf.1.isUFormula hf.2.isUFormula,
+          doubleNegationᵢ_or hf.1.neg.isUFormula hf.2.neg.isUFormula]⟩
+    apply Derivableᵢ.andRight
+    · apply Derivableᵢ.impRight
+      apply Derivableᵢ.weakening (by simp [hC, hΓ]) _ d₁
       intro x hx
       simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
       tauto
-    | hAll s hs p d hp hd ih =>
-      intro _
-      obtain ⟨u, hu, d₁⟩ := ih hd.2
-      have hf : IsSemiformula ℒₒᵣ 1 p := by simpa using hs _ hp
-      rw [hd.1, negImage_insert, negImage_setShift hs] at d₁
-      use u, hu
-      rw [fstIdx_allIntro]
-      have hΓ := isFormulaSetᵢ_union_negImage hs hu
-      have hC : IsSemiformulaᵢ ℒₒᵣ 1 (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) :=
-        hf.neg.doubleNegationᵢ
-      have eC : doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ (free ℒₒᵣ p)) =
-          freeᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := by
-        rw [freeᵢ_doubleNegationᵢ hf.neg, free_neg hf]
-      have eu : setShiftᵢ ℒₒᵣ (u ∪ negImage s) = u ∪ setShiftᵢ ℒₒᵣ (negImage s) := by
-        have h : setShiftᵢ ℒₒᵣ u = u := setShiftᵢ_eq_self fun x hx ↦ (hu x hx).1.shift_eq
-        conv_rhs => rw [← h]
-        exact mem_ext fun x ↦ by
-          simp only [mem_cup_iff, mem_setShiftᵢ_iff, or_and_right, exists_or]
-      apply Derivableᵢ.negLeft
-        (p := ^∀ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p) ^🡒 ^⊥))
-      · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hp, by
-          rw [neg_all hf.isUFormula, doubleNegationᵢ_exs hf.neg.isUFormula]⟩
-      apply Derivableᵢ.allRight (by simp [hC])
-      rw [freeᵢ_imp hC.isUFormulaᵢ (by simp), freeᵢ_falsum, eu]
-      apply Derivableᵢ.impRight
-      rw [eC] at d₁
-      have hfC : IsFormulaᵢ ℒₒᵣ (freeᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p))) := hC.free
-      have hΓ' : IsFormulaSetᵢ ℒₒᵣ (u ∪ setShiftᵢ ℒₒᵣ (negImage s)) := by
-        rw [← eu, IsFormulaSetᵢ.setShiftᵢ_iff]
-        exact hΓ
-      apply Derivableᵢ.weakening (by simp [hfC, hΓ']) _ d₁
+    · apply Derivableᵢ.impRight
+      apply Derivableᵢ.weakening (by simp [hD, hΓ]) _ d₂
       intro x hx
       simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
       tauto
-    | hExs s hs p t d hp ht hd ih =>
-      intro _
-      obtain ⟨u, hu, d₁⟩ := ih hd.2
-      have hf : IsSemiformula ℒₒᵣ 1 p := by simpa using hs _ hp
-      rw [hd.1, negImage_insert] at d₁
-      use u, hu
-      rw [fstIdx_exsIntro]
-      have hΓ := isFormulaSetᵢ_union_negImage hs hu
-      have htv : IsSemitermVec ℒₒᵣ 1 0 (?[t] : V) := by simp [ht]
-      have eC : doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ (substs1 ℒₒᵣ t p)) =
-          substs1ᵢ ℒₒᵣ t (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := by
-        rw [substs1ᵢ_doubleNegationᵢ ht hf.neg, substs1, substs1, substs_neg hf htv]
-      apply Derivableᵢ.allLeft (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) (u := t) _ ht
-      · rw [← eC]
-        have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ (substs1 ℒₒᵣ t p))) :=
-          (IsSemiformula.substs1 ht hf).neg.doubleNegationᵢ
-        apply Derivableᵢ.weakening (by simp [hC, hΓ]) _ d₁
-        intro x hx
-        simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
-        tauto
-      · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hp, by
-          rw [neg_ex hf.isUFormula, doubleNegationᵢ_all hf.neg.isUFormula]⟩
-    | hWk s hs d h _ ih =>
-      intro _
-      obtain ⟨u, hu, d₁⟩ := ih (by assumption)
-      use u, hu
-      rw [fstIdx_wkRule]
-      apply Derivableᵢ.weakening (isFormulaSetᵢ_union_negImage hs hu) _ d₁
+  | hOr s hs p q d hpq hd ih =>
+    obtain ⟨u, hu, d₁⟩ := ih
+    rw [hd.1, negImage_insert, negImage_insert] at d₁
+    have hf : IsSemiformula ℒₒᵣ 0 p ∧ IsSemiformula ℒₒᵣ 0 q :=
+      IsSemiformula.or.mp (hs _ hpq)
+    use u, hu
+    rw [fstIdx_orIntro]
+    have hΓ := isFormulaSetᵢ_union_negImage hs hu
+    have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hf.1.neg.doubleNegationᵢ
+    have hD : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q)) := hf.2.neg.doubleNegationᵢ
+    apply Derivableᵢ.andLeft (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p))
+      (q := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ q))
+    · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hpq, by
+        rw [neg_or hf.1.isUFormula hf.2.isUFormula,
+          doubleNegationᵢ_and hf.1.neg.isUFormula hf.2.neg.isUFormula]⟩
+    apply Derivableᵢ.weakening (by simp [hC, hD, hΓ]) _ d₁
+    intro x hx
+    simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
+    tauto
+  | hAll s hs p d hp hd ih =>
+    obtain ⟨u, hu, d₁⟩ := ih
+    have hf : IsSemiformula ℒₒᵣ 1 p := by simpa using hs _ hp
+    rw [hd.1, negImage_insert, negImage_setShift hs] at d₁
+    use u, hu
+    rw [fstIdx_allIntro]
+    have hΓ := isFormulaSetᵢ_union_negImage hs hu
+    have hC : IsSemiformulaᵢ ℒₒᵣ 1 (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) :=
+      hf.neg.doubleNegationᵢ
+    have eC : doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ (free ℒₒᵣ p)) =
+        freeᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := by
+      rw [freeᵢ_doubleNegationᵢ hf.neg, free_neg hf]
+    have eu : setShiftᵢ ℒₒᵣ (u ∪ negImage s) = u ∪ setShiftᵢ ℒₒᵣ (negImage s) := by
+      rw [setShiftᵢ_union, setShiftᵢ_eq_self fun x hx ↦ (hu x hx).1.shift_eq]
+    apply Derivableᵢ.negLeft
+      (p := ^∀ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p) ^🡒 ^⊥))
+    · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hp, by
+        rw [neg_all hf.isUFormula, doubleNegationᵢ_exs hf.neg.isUFormula]⟩
+    apply Derivableᵢ.allRight (by simp [hC])
+    rw [freeᵢ_imp hC.isUFormulaᵢ (by simp), freeᵢ_falsum, eu]
+    apply Derivableᵢ.impRight
+    rw [eC] at d₁
+    have hfC : IsFormulaᵢ ℒₒᵣ (freeᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p))) := hC.free
+    have hΓ' : IsFormulaSetᵢ ℒₒᵣ (u ∪ setShiftᵢ ℒₒᵣ (negImage s)) := by
+      rw [← eu, IsFormulaSetᵢ.setShiftᵢ_iff]
+      exact hΓ
+    apply Derivableᵢ.weakening (by simp [hfC, hΓ']) _ d₁
+    intro x hx
+    simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
+    tauto
+  | hExs s hs p t d hp ht hd ih =>
+    obtain ⟨u, hu, d₁⟩ := ih
+    have hf : IsSemiformula ℒₒᵣ 1 p := by simpa using hs _ hp
+    rw [hd.1, negImage_insert] at d₁
+    use u, hu
+    rw [fstIdx_exsIntro]
+    have hΓ := isFormulaSetᵢ_union_negImage hs hu
+    have htv : IsSemitermVec ℒₒᵣ 1 0 (?[t] : V) := by simp [ht]
+    have eC : doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ (substs1 ℒₒᵣ t p)) =
+        substs1ᵢ ℒₒᵣ t (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := by
+      rw [substs1ᵢ_doubleNegationᵢ ht hf.neg, substs1, substs1, substs_neg hf htv]
+    apply Derivableᵢ.allLeft (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) (u := t) _ ht
+    · rw [← eC]
+      have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ (substs1 ℒₒᵣ t p))) :=
+        (IsSemiformula.substs1 ht hf).neg.doubleNegationᵢ
+      apply Derivableᵢ.weakening (by simp [hC, hΓ]) _ d₁
       intro x hx
-      rcases mem_cup_iff.mp hx with hx | hx
-      · exact mem_cup_iff.mpr <| .inl hx
-      · obtain ⟨q, hq, rfl⟩ := mem_negImage_iff.mp hx
-        exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨q, h hq, rfl⟩
-    | hShift s hs d h hd ih =>
-      intro _
-      obtain ⟨u, hu, d₁⟩ := ih hd
-      have hs' : IsFormulaSet ℒₒᵣ (fstIdx d) := Derivation.isFormulaSet hd
-      use u, hu
-      rw [fstIdx_shiftRule, h, negImage_setShift hs']
-      have eu : setShiftᵢ ℒₒᵣ (u ∪ negImage (fstIdx d)) =
-          u ∪ setShiftᵢ ℒₒᵣ (negImage (fstIdx d)) := by
-        have h : setShiftᵢ ℒₒᵣ u = u := setShiftᵢ_eq_self fun x hx ↦ (hu x hx).1.shift_eq
-        conv_rhs => rw [← h]
-        exact mem_ext fun x ↦ by
-          simp only [mem_cup_iff, mem_setShiftᵢ_iff, or_and_right, exists_or]
-      simpa [eu] using d₁.shift
-    | hCut s hs p d₁ d₂ h₁ h₂ ih₁ ih₂ =>
-      intro _
-      obtain ⟨u₁, hu₁, e₁⟩ := ih₁ h₁.2
-      obtain ⟨u₂, hu₂, e₂⟩ := ih₂ h₂.2
-      have hp : IsFormula ℒₒᵣ p :=
-        (show IsFormulaSet ℒₒᵣ (insert p s) from h₁.isFormulaSet) p (by simp)
-      rw [h₁.1, negImage_insert] at e₁
-      rw [h₂.1, negImage_insert, IsUFormula.neg_neg hp.isUFormula] at e₂
-      have hu : ∀ x ∈ u₁ ∪ u₂, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x :=
-        fun x hx ↦ (mem_cup_iff.mp hx).elim (hu₁ x) (hu₂ x)
-      use u₁ ∪ u₂, hu
-      rw [fstIdx_cutRule]
-      have hΓ := isFormulaSetᵢ_union_negImage hs hu
-      have hA : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ p) := hp.doubleNegationᵢ
-      have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hp.neg.doubleNegationᵢ
-      apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p))
-      · apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ p ^🡒 ^⊥)
-        · apply Derivableᵢ.impRight
-          apply Derivableᵢ.weakening (by simp [hA, hΓ]) _ e₂
-          intro x hx
-          simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
-          tauto
-        · exact (opposite_doubleNegationᵢ hp).left_of_mem (by simp [hA, hΓ]) (by simp)
-      · apply Derivableᵢ.weakening (by simp [hC, hΓ]) _ e₁
+      simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
+      tauto
+    · exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨_, hp, by
+        rw [neg_ex hf.isUFormula, doubleNegationᵢ_all hf.neg.isUFormula]⟩
+  | hWk s hs d h _ ih =>
+    obtain ⟨u, hu, d₁⟩ := ih
+    use u, hu
+    rw [fstIdx_wkRule]
+    apply Derivableᵢ.weakening (isFormulaSetᵢ_union_negImage hs hu) _ d₁
+    intro x hx
+    rcases mem_cup_iff.mp hx with hx | hx
+    · exact mem_cup_iff.mpr <| .inl hx
+    · obtain ⟨q, hq, rfl⟩ := mem_negImage_iff.mp hx
+      exact mem_cup_iff.mpr <| .inr <| mem_negImage_iff.mpr ⟨q, h hq, rfl⟩
+  | hShift s hs d h hd ih =>
+    obtain ⟨u, hu, d₁⟩ := ih
+    have hs' : IsFormulaSet ℒₒᵣ (fstIdx d) := Derivation.isFormulaSet hd
+    use u, hu
+    rw [fstIdx_shiftRule, h, negImage_setShift hs']
+    have eu : setShiftᵢ ℒₒᵣ (u ∪ negImage (fstIdx d)) =
+        u ∪ setShiftᵢ ℒₒᵣ (negImage (fstIdx d)) := by
+      rw [setShiftᵢ_union, setShiftᵢ_eq_self fun x hx ↦ (hu x hx).1.shift_eq]
+    simpa [eu] using d₁.shift
+  | hCut s hs p d₁ d₂ h₁ h₂ ih₁ ih₂ =>
+    obtain ⟨u₁, hu₁, e₁⟩ := ih₁
+    obtain ⟨u₂, hu₂, e₂⟩ := ih₂
+    have hp : IsFormula ℒₒᵣ p :=
+      (show IsFormulaSet ℒₒᵣ (insert p s) from h₁.isFormulaSet) p (by simp)
+    rw [h₁.1, negImage_insert] at e₁
+    rw [h₂.1, negImage_insert, IsUFormula.neg_neg hp.isUFormula] at e₂
+    have hu : ∀ x ∈ u₁ ∪ u₂, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x :=
+      fun x hx ↦ (mem_cup_iff.mp hx).elim (hu₁ x) (hu₂ x)
+    use u₁ ∪ u₂, hu
+    rw [fstIdx_cutRule]
+    have hΓ := isFormulaSetᵢ_union_negImage hs hu
+    have hA : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ p) := hp.doubleNegationᵢ
+    have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hp.neg.doubleNegationᵢ
+    apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p))
+    · apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ p ^🡒 ^⊥)
+      · apply Derivableᵢ.impRight
+        apply Derivableᵢ.weakening (by simp [hA, hΓ]) _ e₂
         intro x hx
         simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
         tauto
-    | hRoot s hs p w hps hσ hw =>
-      intro _
-      have hp := hs p hps
-      obtain ⟨u, hu, e⟩ := fefermanProvableᵢ_of_mem_axiomClass
-        (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ
-      have hu' : ∀ x ∈ u, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x := fun x hx ↦
-        ⟨(hu x hx).1, (HeytingArithmetic.IsAxiom.defined.iff (v := ![x])).mp (hu x hx).2⟩
-      use u, hu'
-      rw [fstIdx_axm]
-      have hΓ := isFormulaSetᵢ_union_negImage hs hu'
-      have hA : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ p) := hp.doubleNegationᵢ
-      apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ p)
-      · exact .weakening hΓ (fun x hx ↦ mem_cup_iff.mpr <| .inl hx) e
-      · apply (opposite_doubleNegationᵢ hp).contra_of_mem (by simp [hA, hΓ]) (by simp)
-        exact mem_bitInsert_iff.mpr <| .inr <| mem_cup_iff.mpr <| .inr <|
-          mem_negImage_iff.mpr ⟨p, hps, rfl⟩
-  exact key hd
+      · exact (opposite_doubleNegationᵢ hp).left_of_mem (by simp [hA, hΓ]) (by simp)
+    · apply Derivableᵢ.weakening (by simp [hC, hΓ]) _ e₁
+      intro x hx
+      simp only [mem_cup_iff, mem_bitInsert_iff] at hx ⊢
+      tauto
+  | hRoot s hs p w hps hσ hw =>
+    have hp := hs p hps
+    obtain ⟨u, hu, e⟩ := fefermanProvableᵢ_of_mem_axiomClass
+      (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ
+    have hu' : ∀ x ∈ u, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x := fun x hx ↦
+      ⟨(hu x hx).1, (HeytingArithmetic.IsAxiom.defined.iff (v := ![x])).mp (hu x hx).2⟩
+    use u, hu'
+    rw [fstIdx_axm]
+    have hΓ := isFormulaSetᵢ_union_negImage hs hu'
+    have hA : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ p) := hp.doubleNegationᵢ
+    apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ p)
+    · exact .weakening hΓ (fun x hx ↦ mem_cup_iff.mpr <| .inl hx) e
+    · apply (opposite_doubleNegationᵢ hp).contra_of_mem (by simp [hA, hΓ]) (by simp)
+      exact mem_bitInsert_iff.mpr <| .inr <| mem_cup_iff.mpr <| .inr <|
+        mem_negImage_iff.mpr ⟨p, hps, rfl⟩
 
 /-- The Gödel–Gentzen translation of a theorem of `𝗣𝗔`, inside a model of `𝗜𝚺₁`, is a theorem of
 `𝗛𝗔`.

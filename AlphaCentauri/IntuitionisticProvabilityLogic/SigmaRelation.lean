@@ -56,6 +56,16 @@ lemma ofPropositional_bracket :
   | falsum | imp => rfl
   | and D₁ D₂ ih₁ ih₂ | or D₁ D₂ ih₁ ih₂ => simp [ih₁, ih₂]
 
+@[simp, grind =]
+lemma bracket_of_impModalized (h : E.ImpModalized) : B.bracket E = E := by
+  induction E <;> simp_all
+
+@[simp, grind =]
+lemma bracket_disj₂ : ∀ Γ : List (Formula α), B.bracket (⋁Γ) = ⋁(Γ.map B.bracket)
+  | [] => rfl
+  | [_] => rfl
+  | A :: C :: Γ => congrArg (B.bracket A ⋎ ·) <| bracket_disj₂ (C :: Γ)
+
 /-- The least σ-relation `▶` on modal formulas: the least relation containing provable implication
 in `𝐢𝐊𝟒` and closed under the rules below. In `disjBracket`, each pair `(E, F)` of `X` stands for
 the implication `E 🡒 F`.
@@ -107,6 +117,12 @@ lemma of_toPropositional
 end SigmaRel
 
 end Formula
+
+@[simp, grind .]
+lemma Logic.normalOf.provable_bracket_imp {α : Type*} {𝔸 : Set (Formula α)} {A B : Formula α} :
+    normalOf 𝔸 ⊢ B.bracket A 🡒 B 🡒 A := by
+  apply of_toPropositional
+  simpa using Propositional.Formula.provable_bracket_imp
 
 end FFL.IntuitionisticProvabilityLogic
 

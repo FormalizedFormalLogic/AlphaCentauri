@@ -98,6 +98,47 @@ lemma shiftᵢ_qqAtNumeralsᵢ (hu : IsSemitermVec ℒₒᵣ k n u) (hg : IsSemi
       | zero => exact numeral_shift p
       | succ i => exact numeral_shift (c i)
 
+lemma fvSubstᵢ_qqAtNumeralsᵢ (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) (hu : IsSemitermVec ℒₒᵣ k n u)
+    (hg : IsSemitermVec ℒₒᵣ l n g) :
+    fvSubstᵢ ℒₒᵣ w (qqAtNumeralsᵢ τ c u g p) =
+      qqAtNumeralsᵢ τ c (termFvSubstVec ℒₒᵣ k w u) (termFvSubstVec ℒₒᵣ l w g) p := by
+  have h := isSemiterm_args (p := p) (c := c) hu hg
+  rw [qqAtNumeralsᵢ, fvSubstᵢ_substᵢ hw (Sentenceᵢ.quote_isSemiformulaᵢ _)
+    (IsSemitermVec.matrixToVec h), termFvSubstVec_matrixToVec fun i ↦ (h i).isUTerm,
+    fvSubstᵢ_eq_self (Sentenceᵢ.quote_isUFormulaᵢ _) (by simp), qqAtNumeralsᵢ]
+  congr 2
+  funext i
+  cases i using Fin.cases with
+  | zero => exact termFvSubst_vecTerm hu
+  | succ i =>
+    cases i using Fin.cases with
+    | zero => exact termFvSubst_vecTerm hg
+    | succ i =>
+      cases i using Fin.cases with
+      | zero => exact termFvSubst_numeral w p
+      | succ i => exact termFvSubst_numeral w (c i)
+
+lemma mem_freeVariablesᵢ_qqAtNumeralsᵢ {x : V} (hu : IsSemitermVec ℒₒᵣ k n u)
+    (hg : IsSemitermVec ℒₒᵣ l n g) (hx : x ∈ freeVariablesᵢ ℒₒᵣ (qqAtNumeralsᵢ τ c u g p)) :
+    (∃ i < k, x ∈ termFreeVariables ℒₒᵣ u.[i]) ∨ ∃ i < l, x ∈ termFreeVariables ℒₒᵣ g.[i] := by
+  have h := isSemiterm_args (p := p) (c := c) hu hg
+  have hx := (mem_freeVariablesᵢ_substᵢ (Sentenceᵢ.quote_isSemiformulaᵢ _)
+    (IsSemitermVec.matrixToVec h) x hx).resolve_left (by simp)
+  obtain ⟨i, hi, hx⟩ := hx
+  obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+  rw [matrixToVec_nth] at hx
+  have h₀ (a : V) : x ∉ termFreeVariables ℒₒᵣ (numeral a) := by
+    simp [(Language.IsClosedSemiterm.numeral 0 a).termFreeVariables_eq]
+  cases i using Fin.cases with
+  | zero => exact .inl <| (mem_termFreeVariables_vecTerm_iff hu).mp hx
+  | succ i =>
+    cases i using Fin.cases with
+    | zero => exact .inr <| (mem_termFreeVariables_vecTerm_iff hg).mp hx
+    | succ i =>
+      cases i using Fin.cases with
+      | zero => exact absurd hx (h₀ p)
+      | succ i => exact absurd hx (h₀ (c i))
+
 end
 
 /-! ### Provability -/
@@ -171,6 +212,17 @@ lemma shiftᵢ_qqProvableAtᵢ {k l : V} (hu : IsSemitermVec ℒₒᵣ k n u)
     shiftᵢ ℒₒᵣ (qqProvableAtᵢ T u g p) =
       qqProvableAtᵢ T (termShiftVec ℒₒᵣ k u) (termShiftVec ℒₒᵣ l g) p :=
   shiftᵢ_qqAtNumeralsᵢ hu hg
+
+lemma fvSubstᵢ_qqProvableAtᵢ {k l : V} (hw : IsSemitermVec ℒₒᵣ (len w) 0 w)
+    (hu : IsSemitermVec ℒₒᵣ k n u) (hg : IsSemitermVec ℒₒᵣ l n g) :
+    fvSubstᵢ ℒₒᵣ w (qqProvableAtᵢ T u g p) =
+      qqProvableAtᵢ T (termFvSubstVec ℒₒᵣ k w u) (termFvSubstVec ℒₒᵣ l w g) p :=
+  fvSubstᵢ_qqAtNumeralsᵢ hw hu hg
+
+lemma mem_freeVariablesᵢ_qqProvableAtᵢ {k l x : V} (hu : IsSemitermVec ℒₒᵣ k n u)
+    (hg : IsSemitermVec ℒₒᵣ l n g) (hx : x ∈ freeVariablesᵢ ℒₒᵣ (qqProvableAtᵢ T u g p)) :
+    (∃ i < k, x ∈ termFreeVariables ℒₒᵣ u.[i]) ∨ ∃ i < l, x ∈ termFreeVariables ℒₒᵣ g.[i] :=
+  mem_freeVariablesᵢ_qqAtNumeralsᵢ hu hg hx
 
 /-! ### Derivability conditions -/
 

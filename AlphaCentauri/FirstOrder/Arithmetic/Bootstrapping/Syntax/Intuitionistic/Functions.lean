@@ -681,6 +681,13 @@ lemma substs1ᵢ_substᵢ_qVec {m n t w p : V} (hp : IsSemiformulaᵢ L (n + 1) 
   have h : IsSemitermVec L 1 m (?[t] : V) := by simp [ht]
   rw [substs1ᵢ, substᵢ_substᵢ hp h (by simpa using hw.qVec), termSubstVec_singleton_qVec hw]
 
+/-- Instantiating the outermost bound variable after a substitution of closed terms. -/
+lemma substs1ᵢ_substᵢ_qVec {m n t w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
+    (hw : IsSemitermVec L n 0 w) (ht : IsSemiterm L m t) :
+    substs1ᵢ L t (substᵢ L (qVec L w) p) = substᵢ L (t ∷ w) p := by
+  have h : IsSemitermVec L 1 m (?[t] : V) := by simp [ht]
+  rw [substs1ᵢ, substᵢ_substᵢ hp h (by simpa using hw.qVec), termSubstVec_singleton_qVec hw]
+
 /-- `free` after a substitution of closed terms under a quantifier. -/
 lemma freeᵢ_substᵢ_qVec {n w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
     (hw : IsSemitermVec L n 0 w) :

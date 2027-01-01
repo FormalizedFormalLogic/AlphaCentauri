@@ -202,6 +202,15 @@ Moj25v3:
     volume: 91
     issue: 1
 
+MP24v2:
+  type: article
+  title: "Projectivity meets uniform post-interpolant: Classical and intuitionistic logic"
+  author: ["Mojtahedi, Mojtaba", "Papafilippou, Konstantinos"]
+  date: 2024
+  url: https://arxiv.org/abs/2403.19525v2
+  serial-number:
+    arxiv: "2403.19525v2"
+
 Myh73:
   type: article
   title: A note on indicator-functions
@@ -302,6 +311,19 @@ Vis82:
     title: Annals of Mathematical Logic
     volume: 22
     issue: 3
+
+VZ19:
+  type: article
+  title: Provability logic and the completeness principle
+  author: ["Visser, Albert", "Zoethout, Jetze"]
+  date: 2019
+  page-range: 718-753
+  serial-number:
+    doi: 10.1016/j.apal.2019.02.001
+  parent:
+    type: periodical
+    title: Annals of Pure and Applied Logic
+    volume: 170
 
 Weh96:
   type: article

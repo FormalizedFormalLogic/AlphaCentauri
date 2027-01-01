@@ -392,4 +392,31 @@ lemma isSigma1_standardProvability (T : ArithmeticTheoryᵢ) [T.Presentation �
   rw [fefermanProvability_apply]
   exact isSigma1_toIntuitionistic <| hierarchy_fefermanProvabilityPredᵢ T σ
 
+namespace IsSigma1
+
+variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] [𝗛𝗔 ⪯ T] {ρ σ τ : Sentenceᵢ ℒₒᵣ}
+
+@[grind <=]
+lemma provable_imp_standardProvability (hσ : IsSigma1 σ) : 𝗛𝗔 ⊢ σ 🡒 T.standardProvability σ := by
+  obtain ⟨ρ, hρ, h⟩ := hσ
+  have h₁ : 𝗛𝗔 ⊢ T.standardProvability ρⁱ 🡒 T.standardProvability σ :=
+    Provabilityᵢ.mono <| WeakerThan.pbl <| K_right h
+  exact C_trans (K_left h) <| C_trans (provable_imp_fefermanProvability _ hρ) h₁
+
+@[grind <=]
+lemma provable_sigma1Preservativity_imp_imp (hρ : IsSigma1 ρ) :
+    𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 T.sigma1Preservativity (ρ 🡒 σ) (ρ 🡒 τ) := by
+  obtain ⟨ρ', hρ', h⟩ := hρ
+  have h₁ : 𝗛𝗔 ⊢ T.sigma1Preservativity (ρ 🡒 σ) (ρ'ⁱ 🡒 σ) :=
+    of_provable_imp <| WeakerThan.pbl <| CCC_of_C_left <| K_right h
+  have h₂ : 𝗛𝗔 ⊢ T.sigma1Preservativity (ρ'ⁱ 🡒 τ) (ρ 🡒 τ) :=
+    of_provable_imp <| WeakerThan.pbl <| CCC_of_C_left <| K_left h
+  have h₃ : 𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 T.sigma1Preservativity (ρ'ⁱ 🡒 σ) (ρ'ⁱ 🡒 τ) :=
+    Theoryᵢ.provable_sigma1Preservativity_imp_imp hρ'
+  have h₄ : 𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 T.sigma1Preservativity (ρ 🡒 σ) (ρ'ⁱ 🡒 τ) :=
+    C_trans (CK_of_C_of_C (C_of_conseq h₁) h₃) cut
+  exact C_trans (CK_of_C_of_C h₄ <| C_of_conseq h₂) cut
+
+end IsSigma1
+
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

@@ -191,13 +191,6 @@ private lemma derivable_dn_of_friedman_rew {n : ℕ} {φ : ArithmeticSemiproposi
 
 /-! ## Theorems of `𝗛𝗔` -/
 
-private lemma derivable_of_provable_allClosure_heyting {k : ℕ} {χ : Semisentenceᵢ ℒₒᵣ k}
-    (h : 𝗛𝗔 ⊢ ∀¹* χ) (w : Fin k → SyntacticTerm ℒₒᵣ) :
-    0 ⊢ᴵ[𝗛𝗔] some ((Rewriting.emb χ : Semipropositionᵢ ℒₒᵣ k) ⇜ w) := by
-  replace h := derivable_zero_iff.mpr h
-  rw [Rewriting.emb_allClosure] at h
-  exact h.subst_of_allClosure w
-
 /-! ## Conservativity of `𝗣𝗔` -/
 
 private lemma derivable_toIntuitionistic_of_doubleNegation_imp {k : ℕ}
@@ -234,10 +227,10 @@ theorem provable_imp_of_peano {k : ℕ} {φ ψ : ArithmeticSemisentence k}
     (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ) (h : 𝗣𝗔 ⊢ ∀¹* (φ 🡒 ψ)) : 𝗛𝗔 ⊢ ∀¹* (φⁱ 🡒 ψⁱ) := by
   have hN := Peano.provable_iff_doubleNegation_heytingArithmetic.mp h
   rw [Semiformula.doubleNegation_allClosure] at hN
-  have hs := derivable_of_provable_allClosure_heyting hN fun i ↦ &(i : ℕ)
+  have hs := provable_allClosure_iff.mp hN
   rw [Semiformula.emb_doubleNegation, Rewriting.subst, Semiformula.rew_doubleNegation] at hs
   simp only [LogicalConnective.HomClass.map_imply] at hs
-  apply provable_allClosure_of_derivable
+  apply provable_allClosure_iff.mpr
   simp only [LogicalConnective.HomClass.map_imply]
   apply Derivable.imply_intro
   rw [zero_add]
@@ -254,11 +247,10 @@ theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
     apply consequence_iff.mpr
     intro M _ _ hM
     simpa using models_of_provable hM h
-  have himp := derivable_of_provable_allClosure_heyting
-    (provable_imp_of_peano hψ h') fun i ↦ &(i : ℕ)
+  have himp := provable_allClosure_iff.mp (provable_imp_of_peano hψ h')
   simp only [LogicalConnective.HomClass.map_imply, Semiformula.toIntuitionistic_verum,
     LogicalConnective.HomClass.map_top] at himp
-  apply provable_allClosure_of_derivable
+  apply provable_allClosure_iff.mpr
   exact himp.mp (.of_lj .verum)
 
 /-- `𝗛𝗔` proves every true `Σ₁` sentence. -/

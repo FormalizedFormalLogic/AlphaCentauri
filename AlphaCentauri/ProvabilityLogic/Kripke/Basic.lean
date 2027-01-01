@@ -28,6 +28,26 @@ lemma Logic.sumMdp.forces {L X : Logic α} (h₁ : ∀ B, L ⊢ B → x ⊩ B) (
 
 namespace Kripke
 
+namespace Model
+
+variable {x y : M.World}
+
+/-- `y` is reachable from `x` by `≺`. -/
+abbrev ReflTransRel {M : Model κ α} : M.World → M.World → Prop := Relation.ReflTransGen M.Rel
+scoped infix:60 " ≺^* " => ReflTransRel
+
+/-- `y` is reachable from `x` by `≺` in at least one step. -/
+abbrev TransRel {M : Model κ α} : M.World → M.World → Prop := Relation.TransGen M.Rel
+scoped infix:60 " ≺^+ " => TransRel
+
+lemma transRel_iff [IsTrans _ M.Rel] : x ≺^+ y ↔ x ≺ y := by
+  rw [TransRel, Relation.transGen_eq_self]
+
+lemma reflTransRel_iff [IsTrans _ M.Rel] : x ≺^* y ↔ y = x ∨ x ≺ y :=
+  Relation.reflTransGen_iff_eq_or_transGen.trans <| or_congr_right transRel_iff
+
+end Model
+
 variable {v w : α → Prop} {Γ : Polarity}
 
 /-- The pointwise order of valuations for `𝚺`, and the reverse order for `𝚷`. -/

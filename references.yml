@@ -720,6 +720,21 @@ Mas20:
   organization: Universitat de Barcelona
   url: http://hdl.handle.net/2445/173054
 
+MBS25:
+  type: Article
+  title: Provability models
+  author:
+  - Mojtahedi, Mojtaba
+  - Sierra Miranda, Borja
+  date: 2025
+  serial-number:
+    arxiv: "2510.06696"
+  url: https://arxiv.org/abs/2510.06696v3
+  note: "Theorem numbers follow version 3"
+  parent:
+    type: Repository
+    title: arXiv
+
 MM89:
   type: Article
   title: Primes and their residue rings in models of open induction

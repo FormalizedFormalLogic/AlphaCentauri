@@ -583,6 +583,12 @@ lemma nnilMeasure_or_left : A.nnilMeasure < (A ⋎ B).nnilMeasure :=
 lemma nnilMeasure_or_right : B.nnilMeasure < (A ⋎ B).nnilMeasure :=
   nnilMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_right) (by simp; omega)
 
+lemma nnilMeasure_antecedent : B.nnilMeasure < (B 🡒 C).nnilMeasure := by
+  apply nnilMeasure_lt_of_le_of_lt
+  · apply impIndex_mono
+    exact Finset.subset_union_left.trans (Finset.subset_insert _ _)
+  · simp; omega
+
 lemma nnilMeasure_consequent : C.nnilMeasure < (B 🡒 C).nnilMeasure := by
   apply nnilMeasure_lt_of_le_of_lt
   · apply impIndex_mono
@@ -833,6 +839,30 @@ lemma forces_bracketReplace_iff_forces_bracket :
     · intro h y Rxy hy
       exact h y Rxy ((forces_replaceImp_iff hy.left).mp hy.right) y (K.rel_refl y) hy.left
 
+lemma forces_imp_of_forces_disj₂_bracketReplace
+    (h₁ : ∀ q ∈ B.conjuncts.filterMap imp?,
+      x ⊩ ⋀(B.conjuncts.map fun G ↦ if G = q.1 🡒 q.2 then q.2 else G) 🡒 C)
+    (h₂ : x ⊩ ⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map B.bracketReplace)) :
+    x ⊩ B 🡒 C := by
+  intro y Rxy hy
+  have hB := forces_iff_forces_conjuncts.mp hy
+  obtain ⟨_, hD, hQ⟩ := forces_disj₂.mp (h₂.mono Rxy)
+  obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
+  replace hQ := (forces_bracket_iff hy).mp <| forces_bracketReplace_iff_forces_bracket.mp hQ
+  rcases List.mem_append.mp hE with hE | hE
+  · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hE
+    have hq' : q.1 🡒 q.2 ∈ B.conjuncts := by simpa using hq
+    have hF : y ⊩ q.2 := hB _ hq' y (K.rel_refl y) hQ
+    apply h₁ q hq y Rxy
+    apply forces_conj₂.mpr
+    intro _ hK
+    obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hK
+    split
+    · exact hF
+    · exact hB G hG
+  · obtain rfl := List.mem_singleton.mp hE
+    exact hQ
+
 end Kripke
 
 lemma provable_bracketReplace_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B.bracketReplace E 🡘 B.bracket E := by
@@ -909,6 +939,43 @@ lemma provable_conj₂_map_conjuncts_imp :
     subst h
     exact fun z Ryz _ ↦ this.mono Ryz
   · exact this
+
+omit [DecidableEq α] in
+@[simp, grind .]
+lemma provable_iff_conj₂_conjuncts : (𝐈𝐧𝐭 : Logic α) ⊢ A 🡘 ⋀A.conjuncts := by
+  classical
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
+  intro n K _ _ x
+  and_intros
+  all_goals
+    intro y _
+    rw [forces_conj₂, ← forces_iff_forces_conjuncts]
+    exact id
+
+lemma provable_disj₂_bracket_conjuncts_imp :
+    (𝐈𝐧𝐭 : Logic α) ⊢ ⋁(l.map (bracket (⋀B.conjuncts))) 🡒 ⋁(l.map B.bracketReplace) := by
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
+  intro n K _ _ x y _ h
+  obtain ⟨_, hD, h⟩ := forces_disj₂.mp h
+  obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
+  apply forces_disj₂.mpr
+  use B.bracketReplace E
+  and_intros
+  · exact List.mem_map_of_mem hE
+  have hB : ∀ {w : K.World}, w ⊩ ⋀B.conjuncts ↔ w ⊩ B := by
+    intro w
+    rw [forces_conj₂, ← forces_iff_forces_conjuncts]
+  exact forces_bracketReplace_iff_forces_bracket.mpr <| (forces_bracket_congr hB).mp h
+
+lemma provable_conj₂_and_disj₂_bracketReplace_imp :
+    (𝐈𝐧𝐭 : Logic α) ⊢
+      ⋀((B.conjuncts.filterMap imp?).map fun q ↦
+        ⋀(B.conjuncts.map fun G ↦ if G = q.1 🡒 q.2 then q.2 else G) 🡒 C) ⋏
+      ⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map B.bracketReplace) 🡒 B 🡒 C := by
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
+  intro n K _ _ x y _ h
+  exact forces_imp_of_forces_disj₂_bracketReplace
+    (fun q hq ↦ forces_conj₂.mp h.left _ <| List.mem_map_of_mem hq) h.right
 
 /-! ### Properties of the result -/
 
@@ -1016,26 +1083,10 @@ lemma forces_of_forces_nnilApprox {κ : Type*} {K : Kripke.Model κ α} {x : K.W
     have := (forces_iff_forces_and_filter_conjuncts hG).mp hy
     exact ih (h y Rxy this.left) y (K.rel_refl y) (forces_conj₂.mpr this.right)
   | case10 B C _ _ _ _ ih₁ ih₂ =>
-    intro y Rxy hy
-    have hB := forces_iff_forces_conjuncts.mp hy
-    obtain ⟨_, hD, hQ⟩ := forces_disj₂.mp (ih₂ (h.right.mono Rxy))
-    obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
-    replace hQ := (forces_bracket_iff hy).mp <| forces_bracketReplace_iff_forces_bracket.mp hQ
-    rcases List.mem_append.mp hE with hE | hE
-    · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hE
-      have hq' : q.1 🡒 q.2 ∈ B.conjuncts := by simpa using hq
-      have hF : y ⊩ q.2 := hB _ hq' y (K.rel_refl y) hQ
-      have hD := forces_conj₂.mp (h.left.mono Rxy) _ <|
-        List.mem_map.mpr ⟨⟨q, hq⟩, List.mem_attach _ _, rfl⟩
-      apply ih₁ q hq hD y (K.rel_refl y)
-      apply forces_conj₂.mpr
-      intro _ hK
-      obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hK
-      split
-      · exact hF
-      · exact hB G hG
-    · obtain rfl := List.mem_singleton.mp hE
-      exact hQ
+    apply forces_imp_of_forces_disj₂_bracketReplace _ (ih₂ h.right)
+    intro q hq
+    exact ih₁ q hq <| forces_conj₂.mp h.left _ <|
+      List.mem_map.mpr ⟨⟨q, hq⟩, List.mem_attach _ _, rfl⟩
 
 /-- The result of the NNIL algorithm implies the formula.
 
@@ -1073,40 +1124,18 @@ theorem sigmaRel_nnilApprox (A : Formula α) : A ▶ nnilApprox A := by
     obtain rfl := atom?_eq_some.mp e
     exact .trans (.ofProvable (K_left (provable_imp_iff_of_mem_conjuncts hG))) (.atomImp p ih)
   | case10 B C _ hor hbot hatom ih₁ ih₂ =>
-    set X := B.conjuncts.filterMap imp? with hX
+    set X := B.conjuncts.filterMap imp?
     have e : X.map (fun q ↦ q.1 🡒 q.2) = B.conjuncts :=
       map_filterMap_imp?_conjuncts hor hbot hatom
     apply SigmaRel.andIntro
     · apply SigmaRel.conj₂Intro
       intro _ hD
       obtain ⟨⟨q, hq⟩, _, rfl⟩ := List.mem_map.mp hD
-      apply SigmaRel.trans _ (ih₁ q hq)
-      apply SigmaRel.ofProvable
-      have h₁ := provable_conj₂_map_conjuncts_imp (B := B) (E := q.1) (F := q.2)
-      apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
-      intro n K _ _ x y _ h z Ryz hz
-      exact h z Ryz <| Logic.Int.kripke_sound K h₁ z z (K.rel_refl z) hz
-    · have h₁ : (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡒 ((⋀(X.map fun q ↦ q.1 🡒 q.2)) 🡒 C) := by
-        apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
-        intro n K _ _ x y _ h z Ryz hz
-        rw [forces_conj₂, e, ← forces_iff_forces_conjuncts] at hz
-        exact h z Ryz hz
-      have h₂ : (𝐈𝐧𝐭 : Logic α) ⊢
-          ⋁((X.map Prod.fst ++ [C]).map (bracket (⋀(X.map fun q ↦ q.1 🡒 q.2)))) 🡒
-            ⋁((X.map Prod.fst ++ [C]).map B.bracketReplace) := by
-        apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
-        intro n K _ _ x y _ h
-        obtain ⟨_, hD, h⟩ := forces_disj₂.mp h
-        obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
-        apply forces_disj₂.mpr
-        use B.bracketReplace E
-        and_intros
-        · exact List.mem_map_of_mem hE
-        have hX' : ∀ {w : K.World}, w ⊩ ⋀(X.map fun q ↦ q.1 🡒 q.2) ↔ w ⊩ B := by
-          intro w
-          rw [forces_conj₂, e, ← forces_iff_forces_conjuncts]
-        exact forces_bracketReplace_iff_forces_bracket.mpr <| (forces_bracket_congr hX').mp h
-      exact .trans (.ofProvable h₁) <| .trans (.disjBracket X C) <| .trans (.ofProvable h₂) ih₂
+      exact .trans (.ofProvable <| CCC_of_C_left provable_conj₂_map_conjuncts_imp) (ih₁ q hq)
+    · have h := SigmaRel.disjBracket X C
+      rw [e] at h
+      exact .trans (.ofProvable <| CCC_of_C_left <| K_right provable_iff_conj₂_conjuncts) <|
+        .trans h <| .trans (.ofProvable provable_disj₂_bracket_conjuncts_imp) ih₂
 
 end Formula
 

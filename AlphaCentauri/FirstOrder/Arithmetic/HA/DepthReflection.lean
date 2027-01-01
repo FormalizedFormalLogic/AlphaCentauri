@@ -130,7 +130,7 @@ axioms in which every formula has depth at most `n`.
 theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_imply (σ π : Sentenceᵢ ℒₒᵣ) :
     𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt
       ((depthDerivabilityᵢ σ π).valⁱ 🡒 Rew.bShift ▹ (σ 🡒 π)) :=
-  provable_of_models (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
+  provable_of_models_pi2.{0} (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
     models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
       (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ σ π) v
 

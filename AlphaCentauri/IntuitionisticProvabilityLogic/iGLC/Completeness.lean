@@ -5,9 +5,9 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 public import AlphaCentauri.Propositional.Kripke.Completeness
 
 /-!
-# Kripke completeness of `iGLC`
+# Kripke completeness of `𝐢𝐆𝐋𝐂`
 
-`iGLC` is sound for perfect Kripke models and complete for the neat ones on finite rooted trees, and
+`𝐢𝐆𝐋𝐂` is sound for perfect Kripke models and complete for the neat ones on finite rooted trees, and
 its extension by `□⊥` is conservative over intuitionistic propositional logic.
 
 - [AM18]
@@ -162,7 +162,7 @@ end canonicalModel
 
 variable {α : Type*} {A : Formula α}
 
-/-- A formula that `iGLC` does not prove fails at the root of a neat perfect finite rooted tree with
+/-- A formula that `𝐢𝐆𝐋𝐂` does not prove fails at the root of a neat perfect finite rooted tree with
 worlds `Fin n`.
 
 - [AM18]
@@ -195,7 +195,7 @@ lemma provable_of_forall_forces_root
   exact hK <| forces_root_iff.mpr <| (models_comap Equiv.ulift.surjective).mp <|
     forces_root_iff.mp <| h K'
 
-/-- `iGLC` is sound and complete for perfect Kripke models, and already for the neat ones on finite
+/-- `𝐢𝐆𝐋𝐂` is sound and complete for perfect Kripke models, and already for the neat ones on finite
 rooted trees.
 
 - [AM18]
@@ -221,7 +221,7 @@ theorem iff_forces_root :
 
 /-! ### Conservativity over intuitionistic propositional logic -/
 
-/-- The extension of `iGLC` by `□⊥` is conservative over `𝐈𝐧𝐭`.
+/-- The extension of `𝐢𝐆𝐋𝐂` by `□⊥` is conservative over `𝐈𝐧𝐭`.
 
 - [AM18]
 -/

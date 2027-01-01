@@ -51,6 +51,10 @@ instance : FFL.NegAbbrev (Formula α) := by tauto
 
 instance : Box (Formula α) := ⟨box⟩
 
+abbrev boxdot (A : Formula α) : Formula α := A ⋏ □A
+
+prefix:76 "⊡" => Formula.boxdot
+
 @[simp, grind =]
 lemma and_inj : A₁ ⋏ A₂ = B₁ ⋏ B₂ ↔ A₁ = B₁ ∧ A₂ = B₂ := Iff.of_eq <| and.injEq _ _ _ _
 
@@ -265,6 +269,18 @@ variable {s : Substitution α β}
 @[simp, grind =] lemma subst_neg : (∼A)⟦s⟧ = ∼A⟦s⟧ := rfl
 @[simp, grind =] lemma subst_iff : (A 🡘 B)⟦s⟧ = A⟦s⟧ 🡘 B⟦s⟧ := rfl
 @[simp, grind =] lemma subst_box : (□A)⟦s⟧ = □A⟦s⟧ := rfl
+
+@[simp, grind =]
+lemma subst_conj₂ : ∀ Γ : List (Formula α), (⋀Γ)⟦s⟧ = ⋀(Γ.map fun A ↦ A⟦s⟧)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A⟦s⟧ ⋏ ·) <| subst_conj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma subst_disj₂ : ∀ Γ : List (Formula α), (⋁Γ)⟦s⟧ = ⋁(Γ.map fun A ↦ A⟦s⟧)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A⟦s⟧ ⋎ ·) <| subst_disj₂ (B :: Γ)
 
 @[grind =]
 lemma subst_subst {γ : Type*} {t : Substitution β γ} : A⟦s⟧⟦t⟧ = A⟦fun a ↦ (s a)⟦t⟧⟧ := by

@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Formula
+public import AlphaCentauri.Propositional.Entailment.Minimal
 public import Foundation.Propositional.Entailment.Int
 
 /-!
@@ -89,8 +90,8 @@ lemma efq : normalOf 𝔸 ⊢ Axioms.EFQ A := NormalOf.efq
 @[simp, grind .]
 lemma axiomK : normalOf 𝔸 ⊢ □(A 🡒 B) 🡒 □A 🡒 □B := NormalOf.axiomK
 
-lemma of_forall_axm {𝔹 : Set (Formula α)} (h𝔸 : ∀ B ∈ 𝔸, normalOf 𝔹 ⊢ B) (h : normalOf 𝔸 ⊢ A) :
-    normalOf 𝔹 ⊢ A := by
+lemma subst {β : Type*} {𝔹 : Set (Formula β)} {s : Substitution α β}
+    (h𝔸 : ∀ B ∈ 𝔸, normalOf 𝔹 ⊢ B⟦s⟧) (h : normalOf 𝔸 ⊢ A) : normalOf 𝔹 ⊢ A⟦s⟧ := by
   induction h with
   | axm hA => exact h𝔸 _ hA
   | mdp _ _ ih₁ ih₂ => exact mdp ih₁ ih₂
@@ -107,8 +108,12 @@ lemma of_forall_axm {𝔹 : Set (Formula α)} (h𝔸 : ∀ B ∈ 𝔸, normalOf 
   | efq => exact efq
   | axiomK => exact axiomK
 
-lemma of_subset {𝔹 : Set (Formula α)} (h𝔸 : 𝔸 ⊆ 𝔹) (h : normalOf 𝔸 ⊢ A) : normalOf 𝔹 ⊢ A :=
-  of_forall_axm (fun _ hB ↦ axm (h𝔸 hB)) h
+lemma of_forall_axm {𝔹 : Set (Formula α)} (h𝔸 : ∀ B ∈ 𝔸, normalOf 𝔹 ⊢ B) (h : normalOf 𝔸 ⊢ A) :
+    normalOf 𝔹 ⊢ A := by
+  simpa using subst (s := atom) (by simpa using h𝔸) h
+
+lemma of_subset {𝔹 : Set (Formula α)} (h𝔸 : 𝔸 ⊆ 𝔹) (h : normalOf 𝔸 ⊢ A) : normalOf 𝔹 ⊢ A := by
+  simpa using subst (s := atom) (fun B hB ↦ by simpa using axm (h𝔸 hB)) h
 
 instance : ModusPonens (normalOf 𝔸) := ⟨mdp⟩
 instance : HasAxiomImplyK (normalOf 𝔸) := ⟨implyK⟩
@@ -126,6 +131,9 @@ instance : Entailment.Minimal (normalOf 𝔸) where
 instance : Entailment.Int (normalOf 𝔸) where
   efq := efq
 
+@[simp, grind .]
+lemma imp_box_verum : normalOf 𝔸 ⊢ A 🡒 □⊤ := C_of_conseq <| nec verum
+
 lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 □B := axiomK ⨀ nec h
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
@@ -141,6 +149,33 @@ lemma context_box {X Y : Set (Formula α)} (h : Y *⊢[normalOf 𝔸] A)
     have h₁ : X *⊢[normalOf 𝔸] □(B 🡒 A) :=
       ih (fun C hC ↦ hl C <| List.mem_cons_of_mem _ hC) (FiniteContext.deduct h)
     exact Context.of axiomK ⨀ h₁ ⨀ hY B (hl B List.mem_cons_self)
+
+/-- Additional axioms internalize: `A` is provable from them iff it follows from finitely many of
+the formulas `B ⋏ □B` for additional axioms `B`.
+
+- [Moj22] -/
+theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B) :
+    normalOf (𝔸 ∪ 𝔹) ⊢ A ↔ ((fun B ↦ B ⋏ □B) '' 𝔹) *⊢[normalOf 𝔸] A := by
+  constructor
+  · intro h
+    induction h with
+    | axm hA =>
+      rcases hA with hA | hA
+      · exact Context.of <| axm hA
+      · exact K_left <| Context.by_axm <| Set.mem_image_of_mem _ hA
+    | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+    | nec _ ih =>
+      apply Context.provable_map (f := (□·)) _ (fun _ h ↦ Context.of <| nec h) _ ih
+      · exact fun _ _ h₁ h₂ ↦ Context.of axiomK ⨀ h₁ ⨀ h₂
+      · rintro _ ⟨B, hB, rfl⟩
+        have h : normalOf 𝔸 ⊢ B ⋏ □B 🡒 □(B ⋏ □B) :=
+          C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
+        exact Context.of h ⨀ (Context.by_axm <| Set.mem_image_of_mem _ hB)
+    | _ => exact Context.of (by simp)
+  · apply Context.provable_map (fun _ _ ↦ mdp) fun _ ↦ of_subset Set.subset_union_left
+    rintro _ ⟨B, hB, rfl⟩
+    have h : normalOf (𝔸 ∪ 𝔹) ⊢ B := axm <| .inr hB
+    exact K_intro h <| nec h
 
 variable [DecidableEq α]
 

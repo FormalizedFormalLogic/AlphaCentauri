@@ -28,9 +28,6 @@ private lemma quote_subst₁ (φ : Semipropositionᵢ L 1) (t : SyntacticTerm L)
   rw [quote_subst]
   simp [substs1ᵢ, Matrix.constant_eq_singleton, Semiterm.quote_def]
 
-private lemma isTerm_quote (t : SyntacticTerm L) : IsTerm L (⌜t⌝ : V) := by
-  simp [Semiterm.quote_def]
-
 namespace Derivableᵢ
 
 lemma of_derivation {Δ : LJ.Sequent L} {Ξ : LJ.Head L} (d : Δ ⊢ᴸᴶ¹ Ξ) {s : V}
@@ -99,11 +96,11 @@ lemma of_derivation {Δ : LJ.Sequent L} {Ξ : LJ.Head L} (d : Δ ⊢ᴸᴶ¹ Ξ)
     obtain ⟨χ, hχ, rfl⟩ := Multiset.mem_map.mp hψ
     exact mem_setShiftᵢ_iff.mpr ⟨_, hΔ χ hχ, quote_shift χ⟩
   | @negativeForall Γ Ξ φ t _ ih =>
-    apply allLeft (p := ⌜φ⌝) (u := ⌜t⌝) (hΔ (∀¹ φ) (by simp [Multiset.mem_add])) (isTerm_quote t)
+    apply allLeft (p := ⌜φ⌝) (u := ⌜t⌝) (hΔ (∀¹ φ) (by simp [Multiset.mem_add])) (by simp)
     rw [← quote_subst₁]
     exact ih (hf' _ hs) <| hmem fun χ hχ ↦ hΔ χ (Multiset.mem_add.mpr (.inl hχ))
   | @positiveExists Γ φ t _ ih =>
-    apply exsRight (hf₁ φ) (isTerm_quote t)
+    apply exsRight (hf₁ φ) (Semiterm.quote_isSemiterm₀ t)
     rw [← quote_subst₁]
     exact ih hs hΔ
   | @negativeExists Γ Ξ φ _ ih =>

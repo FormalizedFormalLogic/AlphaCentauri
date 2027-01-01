@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.FreeVariables
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
@@ -50,6 +51,14 @@ lemma IsSemiformulaᵢ.qqAlls {n k p : V} (h : IsSemiformulaᵢ L (n + k) p) :
 @[grind =]
 lemma shiftᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
     shiftᵢ L (qqAlls p k) = qqAlls (shiftᵢ L p) k := by
+  induction k using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ k ih => simp [hp, ih]
+
+@[simp, grind =]
+lemma freeVariablesᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
+    freeVariablesᵢ L (qqAlls p k) = freeVariablesᵢ L p := by
   induction k using ISigma1.sigma1_succ_induction with
   | hP => definability
   | zero => simp

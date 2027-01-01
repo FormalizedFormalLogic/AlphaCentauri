@@ -50,6 +50,14 @@ lemma mapFunc_id (t : Semiterm L ξ n) : t.mapFunc (fun f ↦ f) = t := by
   | fvar x => rfl
   | func g v ih => exact congrArg _ (funext ih)
 
+@[simp, grind =]
+lemma mapFunc_mapFunc (f : {k : ℕ} → L₁.Func k → L₂.Func k) (g : {k : ℕ} → L₂.Func k → M.Func k)
+    (t : Semiterm L₁ ξ n) : (t.mapFunc f).mapFunc g = t.mapFunc fun h ↦ g (f h) := by
+  induction t with
+  | bvar x => rfl
+  | fvar x => rfl
+  | func h v ih => exact congrArg _ (funext ih)
+
 end Semiterm
 
 namespace Rew

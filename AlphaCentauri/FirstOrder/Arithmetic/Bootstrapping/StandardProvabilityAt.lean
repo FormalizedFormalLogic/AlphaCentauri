@@ -57,7 +57,7 @@ private lemma provable_of_models {ψ : ArithmeticSemisentence k}
     have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
     simpa using h M
 
-private lemma provable_imp_of_models {φ ψ : ArithmeticSemisentence k}
+lemma provable_imp_of_models {φ ψ : ArithmeticSemisentence k}
     (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M),
       M ⊧/v φ → M ⊧/v ψ) :
@@ -197,7 +197,7 @@ lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_or (φ ψ :
 
 variable [𝗛𝗔 ⪯ T]
 
-private lemma fefermanProvableᵢ_of_provable_heyting (ρ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ρ) :
+lemma fefermanProvableᵢ_of_provable_heyting (ρ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ρ) :
     FefermanProvableᵢ (Presentation.formula T).val (⌜ρ⌝ : V) :=
   .of_presentation (WeakerThan.pbl h)
 

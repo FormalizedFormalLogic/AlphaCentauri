@@ -586,6 +586,20 @@ lemma IsSemiformulaᵢ.substs1 {n t p : V} (ht : IsSemiterm L n t) (hp : IsSemif
     IsSemiformulaᵢ L n (substs1ᵢ L t p) :=
   IsSemiformulaᵢ.subst hp (by simp [ht])
 
+lemma substs1ᵢ_substᵢ_qVec {n t w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
+    (hw : IsSemitermVec L n 0 w) (ht : IsTerm L t) :
+    substs1ᵢ L t (substᵢ L (qVec L w) p) = substᵢ L (t ∷ w) p := by
+  rw [substs1ᵢ, substᵢ_substᵢ (m := 0) hp (by simp [ht]) hw.qVec]
+  congr 1
+  rw [qVec, hw.lh, termSubstVec_cons (by simp) hw.termBShiftVec.isUTerm]
+  congr 1
+  · simp
+  · apply nth_ext' n (len_termSubstVec hw.termBShiftVec.isUTerm) hw.lh
+    intro i hi
+    rw [nth_termSubstVec hw.termBShiftVec.isUTerm hi, nth_termBShiftVec hw.isUTerm hi,
+      substs_cons_bShift (hw.nth hi)]
+    exact termSubst_eq_self (hw.nth hi) (by simp)
+
 end substs1
 
 /-! ### Free function -/

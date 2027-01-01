@@ -57,7 +57,7 @@ private lemma provable_of_models {ψ : ArithmeticSemisentence k}
     have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
     simpa using h M
 
-private lemma provable_imp_of_models {φ ψ : ArithmeticSemisentence k}
+lemma provable_imp_of_models {φ ψ : ArithmeticSemisentence k}
     (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M),
       M ⊧/v φ → M ⊧/v ψ) :

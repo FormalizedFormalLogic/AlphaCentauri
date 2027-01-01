@@ -30,7 +30,7 @@ variable {α : Type u} {A B C N : Formula α} {a : α}
 - [Vis02]
 -/
 def NNILPreserves (A B : Formula α) : Prop :=
-  ∀ N : Formula α, N.NNIL → 𝐈𝐧𝐭 ⊢ N 🡒 A → 𝐈𝐧𝐭 ⊢ N 🡒 B
+  ∀ N : Formula α, N.IsNNIL → 𝐈𝐧𝐭 ⊢ N 🡒 A → 𝐈𝐧𝐭 ⊢ N 🡒 B
 
 namespace NNILPreserves
 
@@ -57,7 +57,7 @@ lemma or_elim (h₁ : A.NNILPreserves C) (h₂ : B.NNILPreserves C) : (A ⋎ B).
 
 lemma atom_imp (h : A.NNILPreserves B) : (#a 🡒 A).NNILPreserves (#a 🡒 B) := by
   intro N hN hA
-  have h₁ := h (N ⋏ #a) ⟨hN, nnil_atom⟩ <| CK_iff_CC.mpr hA
+  have h₁ := h (N ⋏ #a) ⟨hN, isNNIL_atom⟩ <| CK_iff_CC.mpr hA
   exact CK_iff_CC.mp h₁
 
 lemma disj_bracket (X : List (Formula α × Formula α)) (C : Formula α) :
@@ -94,7 +94,7 @@ lemma disj_bracket (X : List (Formula α × Formula α)) (C : Formula α) :
     · have h₃ := forces_conj₂.mp ((hs (y := ⟨y, .inr hyB⟩) hyB).mpr hyB) _ hD
       exact h₃ _ ((M.submodel s).rel_refl _) hy
   have h₃ := Logic.Int.kripke_sound (M.submodel s) h x' x' ((M.submodel s).rel_refl x')
-    (forces_submodel_of_nnil hN hx)
+    (forces_submodel_of_isNNIL hN hx)
   exact hc C (by simp) <| h₁ C <| h₃ x' ((M.submodel s).rel_refl x') h₂
 
 end NNILPreserves
@@ -119,7 +119,7 @@ are equivalent.
 theorem sigmaRel_TFAE (A B : Formula α) :
     [A ▶ B, A.NNILPreserves B, 𝐈𝐧𝐭 ⊢ nnilApprox A 🡒 B].TFAE := by
   tfae_have 1 → 2 := SigmaRel.nnilPreserves
-  tfae_have 2 → 3 := fun h ↦ h _ (nnil_nnilApprox A) (provable_nnilApprox_imp A)
+  tfae_have 2 → 3 := fun h ↦ h _ (isNNIL_nnilApprox A) (provable_nnilApprox_imp A)
   tfae_have 3 → 1 := fun h ↦ (sigmaRel_nnilApprox A).trans (.ofProvable h)
   tfae_finish
 
@@ -135,7 +135,7 @@ theorem sigmaRel_iff_provable_nnilApprox_imp : A ▶ B ↔ 𝐈𝐧𝐭 ⊢ nnil
 
 - [AM18]
 -/
-theorem NNIL.provable_imp_nnilApprox_iff (hN : N.NNIL) :
+theorem IsNNIL.provable_imp_nnilApprox_iff (hN : N.IsNNIL) :
     𝐈𝐧𝐭 ⊢ N 🡒 nnilApprox A ↔ 𝐈𝐧𝐭 ⊢ N 🡒 A :=
   ⟨fun h ↦ C_trans h (provable_nnilApprox_imp A), (sigmaRel_nnilApprox A).nnilPreserves N hN⟩
 
@@ -145,7 +145,7 @@ theorem NNIL.provable_imp_nnilApprox_iff (hN : N.NNIL) :
 -/
 theorem provable_nnilApprox_imp_nnilApprox (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) :
     𝐈𝐧𝐭 ⊢ nnilApprox A 🡒 nnilApprox B :=
-  (nnil_nnilApprox A).provable_imp_nnilApprox_iff.mpr <| C_trans (provable_nnilApprox_imp A) h
+  (isNNIL_nnilApprox A).provable_imp_nnilApprox_iff.mpr <| C_trans (provable_nnilApprox_imp A) h
 
 /-- The NNIL algorithm respects equivalence in `𝐈𝐧𝐭`.
 
@@ -160,7 +160,7 @@ theorem provable_nnilApprox_iff_nnilApprox (h : 𝐈𝐧𝐭 ⊢ A 🡘 B) :
 
 - [AM18]
 -/
-theorem NNIL.provable_iff_nnilApprox (hA : A.NNIL) : 𝐈𝐧𝐭 ⊢ A 🡘 nnilApprox A :=
+theorem IsNNIL.provable_iff_nnilApprox (hA : A.IsNNIL) : 𝐈𝐧𝐭 ⊢ A 🡘 nnilApprox A :=
   K_intro (hA.provable_imp_nnilApprox_iff.mpr C_id) (provable_nnilApprox_imp A)
 
 end FFL.Propositional.Formula

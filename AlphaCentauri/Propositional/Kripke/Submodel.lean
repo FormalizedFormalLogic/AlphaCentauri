@@ -45,7 +45,7 @@ lemma forces_submodel_iff_of_impFree (hA : A.ImpFree) :
 
 - [Vis02]
 -/
-theorem forces_submodel_of_nnil (hA : A.NNIL) (h : x.val ⊩[M] A) : x ⊩[M.submodel s] A := by
+theorem forces_submodel_of_isNNIL (hA : A.IsNNIL) (h : x.val ⊩[M] A) : x ⊩[M.submodel s] A := by
   induction A generalizing x with
   | atom | falsum => exact h
   | and A B ihA ihB => exact ⟨ihA hA.left h.left, ihB hA.right h.right⟩

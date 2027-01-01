@@ -128,7 +128,7 @@ the substitution is the identity on the variables which do not occur in `A`. -/
 theorem exists_atoms_mem (h : A.ProjectsTo s E) :
     ∃ t F, A.ProjectsTo t F ∧ 𝐈𝐧𝐭 ⊢ E 🡘 F ∧ (∀ a ∈ F.atoms, .inr a ∈ A.atoms) ∧
       (∀ p, .inl p ∈ A.atoms → ∀ a ∈ (t (.inl p)).atoms, a ∈ A.atoms) ∧
-        (∀ p, .inl p ∉ A.atoms → t (.inl p) = #(.inl p)) ∧ (E.NNIL → F.NNIL) := by
+        (∀ p, .inl p ∉ A.atoms → t (.inl p) = #(.inl p)) ∧ (E.IsNNIL → F.IsNNIL) := by
   classical
   let r : Substitution (ν ⊕ π) (ν ⊕ π) := fun a ↦ if a ∈ A.atoms then #a else ⊥
   let t : Substitution (ν ⊕ π) (ν ⊕ π) := fun a ↦ if a ∈ A.atoms then (s a)⟦r⟧ else #a

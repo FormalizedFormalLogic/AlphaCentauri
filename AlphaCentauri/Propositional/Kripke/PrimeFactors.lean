@@ -165,9 +165,9 @@ lemma provable_imp_iff_forall_primeFactors :
     exact C_trans (K_left (provable_iff_disj_primeFactors A)) (left_Fdisj_intro _ h)
 
 @[grind →]
-lemma NNIL.of_mem_primeFactors (hA : A.NNIL) (hB : B ∈ A.primeFactors) : B.NNIL := by
+lemma IsNNIL.of_mem_primeFactors (hA : A.IsNNIL) (hB : B ∈ A.primeFactors) : B.IsNNIL := by
   obtain ⟨x, -, rfl⟩ := mem_primeFactors.mp hB
-  apply nnil_conj₂.mpr
+  apply isNNIL_conj₂.mpr
   intro C hC
   exact hA.of_mem_subformulas <| x.subset_subformulas (Finset.mem_toList.mp hC)
 

@@ -203,6 +203,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Definability.Un
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.ArithmetizedCompleteness
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.Disjunction
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity
@@ -286,9 +287,14 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
+public import AlphaCentauri.Logic.LogicSymbol
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Letterless
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Basic
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano
@@ -315,6 +321,7 @@ public import AlphaCentauri.ProvabilityLogic.Kripke.Tail
 public import AlphaCentauri.ProvabilityLogic.Kripke.WithRoot
 public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.S.Basic
+public import AlphaCentauri.ProvabilityLogic.Trace
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.Syntax.Predicate.Quantifier
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.Orderability

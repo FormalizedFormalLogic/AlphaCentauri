@@ -33,7 +33,7 @@ def leivant : Formula α → Formula α
   | #a       => #a
   | ⊥        => ⊥
   | .and A B => A.leivant ⋏ B.leivant
-  | .or A B  => (A.leivant ⋏ □A.leivant) ⋎ (B.leivant ⋏ □B.leivant)
+  | .or A B  => (⊡A.leivant) ⋎ (⊡B.leivant)
   | .imp A B => if A.ImpModalized then A 🡒 B.leivant else A 🡒 B
   | .box A   => □A
 
@@ -41,7 +41,7 @@ def leivant : Formula α → Formula α
 @[simp, grind =] lemma leivant_bot : (⊥ : Formula α).leivant = ⊥ := rfl
 @[simp, grind =] lemma leivant_and : (A ⋏ B).leivant = A.leivant ⋏ B.leivant := rfl
 @[simp, grind =]
-lemma leivant_or : (A ⋎ B).leivant = (A.leivant ⋏ □A.leivant) ⋎ (B.leivant ⋏ □B.leivant) := rfl
+lemma leivant_or : (A ⋎ B).leivant = (⊡A.leivant) ⋎ (⊡B.leivant) := rfl
 @[simp, grind =]
 lemma leivant_imp_of_impModalized (h : A.ImpModalized) : (A 🡒 B).leivant = A 🡒 B.leivant :=
   ite_eq_left h

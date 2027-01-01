@@ -228,6 +228,23 @@ Car16:
   serial-number:
     arxiv: "1605.09222"
 
+CZ97:
+  type: Book
+  title: Modal Logic
+  author:
+  - Chagrov, Alexander
+  - Zakharyaschev, Michael
+  date: 1997
+  publisher:
+    name: Clarendon Press
+    location: Oxford
+  serial-number:
+    isbn: "978-0-19-853779-3"
+  parent:
+    type: Book
+    title: Oxford Logic Guides
+    volume: 35
+
 DAq05:
   type: Chapter
   title: Weak fragments of Peano arithmetic
@@ -798,6 +815,19 @@ Nie05:
       type: Anthology
       title: Lecture Notes in Logic
       volume: 20
+
+NvP11:
+  type: Book
+  title: "Proof Analysis: A Contribution to Hilbert's Last Problem"
+  author:
+  - Negri, Sara
+  - von Plato, Jan
+  date: 2011
+  publisher:
+    name: Cambridge University Press
+    location: Cambridge
+  serial-number:
+    doi: "10.1017/CBO9781139003513"
 
 PWW88:
   type: Article

@@ -3,6 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
 public import AlphaCentauri.ToMathlib.Computability.Halting
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
+public import Foundation.FirstOrder.Incompleteness.Halting
 public import Foundation.Meta.ClProver
 
 /-!
@@ -137,11 +138,11 @@ theorem exists_computablePred_not_delta1_binumerated [T.SoundOnHierarchy 𝚺 1]
         have ⟨hσ, hπ, h⟩ := (h₁ x.1).mpr ⟨_, h⟩
         unprovable_neg_iff_provable hσ.hierarchy hπ.hierarchy h _
       grind
-  refine ⟨_, hP.exists_encode_eq, ?_⟩
+  refine ⟨_, ComputablePred.iff_decoded_pred.mp hP, ?_⟩
   intro σ π hσ hπ h h₂
   obtain ⟨n, hn⟩ := (h₁ (σ, π)).mp ⟨hσ, hπ, h⟩
   let k := Encodable.encode ((σ, π), n)
-  have h₃ : (∃ x, Encodable.encode x = k ∧ P x) ↔ T ⊢ ∼π/[k] := by simp [k, P, hn]
+  have h₃ : (Encodable.decode k).elim False P ↔ T ⊢ ∼π/[k] := by simp [k, P, hn]
   replace h := provable_iff_numeral h k
   apply Consistent.not_bot (𝓢 := T)
   by_cases hk : T ⊢ ∼π/[k]

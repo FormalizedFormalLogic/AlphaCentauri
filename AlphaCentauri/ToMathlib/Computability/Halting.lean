@@ -93,24 +93,6 @@ lemma exists_recursivelyInseparable : ∃ A B : Set ℕ, REPred (· ∈ A) ∧ R
     · apply h₁ (hA _)
       simp [hc, h₁]
 
-lemma exists_encode_eq {p : α → Prop} (hp : ComputablePred p) :
-    ComputablePred fun n : ℕ ↦ ∃ a, encode a = n ∧ p a := by
-  classical
-  apply Computable.computablePred
-  apply (Computable.option_casesOn (Computable.decode (α := α)) (.const false) <|
-    (Primrec.and.to_comp.comp (Primrec.eq.decide.to_comp.comp (Computable.encode.comp .snd) .fst)
-      (hp.decide.comp .snd)).to₂).of_eq
-  intro n
-  rcases h : decode (α := α) n with - | a
-  · have : ∀ a : α, encode a ≠ n := by
-      rintro a rfl
-      simp at h
-    simp [this]
-  · have : ∀ b : α, encode b = n → b = a := by
-      rintro b rfl
-      simpa using h
-    grind
-
 lemma _root_.REPred.exists_primrecRel {p : α → Prop} (hp : REPred p) :
     ∃ R : α → ℕ → Prop, PrimrecRel R ∧ (∀ a, Monotone (R a)) ∧ ∀ a, p a ↔ ∃ n, R a n := by
   obtain ⟨c, hc⟩ := Code.exists_code.mp hp

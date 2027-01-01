@@ -4,9 +4,9 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.LLePlus.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.SigmaRelation
 
 /-!
-# The logic `iHσ`
+# The logic `𝐢𝐇𝛔`
 
-The extension of `LLe⁺` by the axioms `□A 🡒 □B` for `A ▶ B`.
+The extension of `𝐋𝐋𝐞⁺` by the axioms `□A 🡒 □B` for `A ▶ B`.
 
 - [AM18]
 -/

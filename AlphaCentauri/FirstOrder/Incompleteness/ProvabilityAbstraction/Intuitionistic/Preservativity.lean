@@ -70,6 +70,16 @@ lemma cut' (h₁ : T₀ ⊢ 𝔓 σ τ) (h₂ : T₀ ⊢ 𝔓 τ χ) : T₀ ⊢ 
 lemma conj' (h₁ : T₀ ⊢ 𝔓 χ σ) (h₂ : T₀ ⊢ 𝔓 χ τ) : T₀ ⊢ 𝔓 χ (σ ⋏ τ) :=
   conj ⨀ K_intro h₁ h₂
 
+/-- Provability is preservation by `⊤`.
+
+- [Iem01A]
+-/
+@[simp]
+theorem top_left_iff [𝔅.HBL1] [𝔅.HBL2] : T₀ ⊢ 𝔓 ⊤ σ 🡘 𝔅 σ := by
+  apply E_intro
+  · exact mdp₁ box_imp <| C_of_conseq <| 𝔅.D1 verum
+  · exact C_trans (𝔅.mono implyK) of_box_imp
+
 end Basic
 
 @[grind <=]

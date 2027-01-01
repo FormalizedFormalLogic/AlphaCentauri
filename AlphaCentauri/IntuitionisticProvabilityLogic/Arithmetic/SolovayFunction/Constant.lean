@@ -1,8 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.DepthReflection
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction
-public import AlphaCentauri.IntuitionisticProvabilityLogic.TNNIL
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction.Boxed
 
 /-!
 # The Solovay function is constant
@@ -104,7 +103,7 @@ theorem fefermanProvableᵢ_neg_world_of_not_mRel (hn : walk K Γ n = x) (hxy : 
   have h₁ : 𝗛𝗔 ⊢ ∀¹* ((walkEq K Γ x).valⁱ ⋏
       (Rew.bShift ▹ limit K Γ y : ArithmeticSemisentence 1)ⁱ 🡒
         depthDerivabilityAt ⊤ (∼(world K Γ y)ⁱ)) :=
-    provable_imp_of_models (k := 1) (φ := (walkEq K Γ x).val ⋏ Rew.bShift ▹ limit K Γ y)
+    provable_imp_of_models.{0} (k := 1) (φ := (walkEq K Γ x).val ⋏ Rew.bShift ▹ limit K Γ y)
       hierarchy_depthDerivableAtᵢ fun M _ _ v h' ↦ by
         have h' : walk K Γ (v 0) = x ∧ IsLimit Γ M y := by
           simpa [Semiformula.eval_rew, Function.comp_def, Matrix.empty_eq] using h'
@@ -130,7 +129,7 @@ end walk
 section visit
 
 private lemma provable_limit_imp_visit (x : K.World) : 𝗛𝗔 ⊢ (limit K Γ x)ⁱ 🡒 (visit K Γ x)ⁱ :=
-  provable_imp_of_models (k := 0) (by simp [visitOf]) fun _ _ _ _ h ↦
+  provable_imp_of_models.{0} (k := 0) (by simp [visitOf]) fun _ _ _ _ h ↦
     (models_visit_iff K Γ).mpr ((models_limit_iff K Γ).mp h).exists_walk_eq
 
 private lemma provable_visit_imp_standardProvability_visit (x : K.World) :
@@ -143,7 +142,7 @@ private lemma provable_visit_imp_standardProvability_visit (x : K.World) :
 theorem provable_visit_imp_standardProvability_neg_world (hx : x ≠ K.root) :
     𝗛𝗔 ⊢ (visit K Γ x)ⁱ 🡒 𝗛𝗔.standardProvability (∼(world K Γ x)ⁱ) := by
   rw [fefermanProvability_apply]
-  exact provable_imp_of_models (k := 0) (ψ := fefermanProvabilityPredᵢ isAxiom.val _)
+  exact provable_imp_of_models.{0} (k := 0) (ψ := fefermanProvabilityPredᵢ isAxiom.val _)
     (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _) fun M _ _ v h ↦ by
       obtain ⟨n, hn⟩ := (models_visit_iff K Γ).mp h
       simpa using fefermanProvableᵢ_neg_world_of_walk_eq hx hn
@@ -156,7 +155,7 @@ variable [K.IsPerfect]
 theorem provable_visit_imp_standardProvability_neg_world_of_not_mRel (hxy : x ≠ y)
     (h : ¬x ⊏ y) : 𝗛𝗔 ⊢ (visit K Γ x)ⁱ 🡒 𝗛𝗔.standardProvability (∼(world K Γ y)ⁱ) := by
   rw [fefermanProvability_apply]
-  exact provable_imp_of_models (k := 0) (ψ := fefermanProvabilityPredᵢ isAxiom.val _)
+  exact provable_imp_of_models.{0} (k := 0) (ψ := fefermanProvabilityPredᵢ isAxiom.val _)
     (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _) fun M _ _ v h' ↦ by
       obtain ⟨n, hn⟩ := (models_visit_iff K Γ).mp h'
       simpa using fefermanProvableᵢ_neg_world_of_not_mRel hn hxy h
@@ -289,14 +288,8 @@ end visit
 
 section main
 
-variable [K.IsPerfect] [K.IsNeat]
-  (h₁ : ∀ {x : K.World} {B : Formula α}, B ∈ Γ.subfmls → B.IsTNNIL → ¬World.Forces K x (□B) →
-    𝗛𝗔 ⊢ (limit K Γ x)ⁱ 🡒 ∼𝗛𝗔.standardProvability
-      (B.interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability))
+variable [K.IsPerfect]
 
-include h₁
-
-omit [K.IsNeat] in
 /-- If all implications of `A` are inside boxes and `x` does not force `A`, then `𝗛𝗔` refutes the
 interpretation of `A` from `limit K Γ x`.
 
@@ -308,7 +301,7 @@ theorem provable_limit_imp_not_interpret {A : Formula α} (hA : A ∈ Γ.subfmls
   classical
   induction A with
   | atom a =>
-    exact CK_iff_CC.mp <| provable_imp_of_models (k := 0) (φ := limit K Γ x ⋏
+    exact CK_iff_CC.mp <| provable_imp_of_models.{0} (k := 0) (φ := limit K Γ x ⋏
       ⩖ y ∈ (Set.toFinite {y : K.World | K y a}).toFinset, visit K Γ y) (ψ := ⊥) (by simp)
         fun M _ _ v h' ↦ by
           obtain ⟨⟨n, hn⟩, y, hy, m, rfl⟩ :
@@ -329,7 +322,11 @@ theorem provable_limit_imp_not_interpret {A : Formula α} (hA : A ∈ Γ.subfmls
     exact mdp₁ (C_trans (ihA h₂ hT.1 hm.1 fun h' ↦ h <| .inl h') or₃)
       (ihB h₃ hT.2 hm.2 fun h' ↦ h <| .inr h')
   | imp A B => exact (Formula.not_impModalized_imp hm).elim
-  | box A => exact h₁ (FormulaFinset.mem_subfmls_subfmls hA Formula.mem_subfmls_box) hT h
+  | box A =>
+    exact provable_limit_imp_not_standardProvability_interpret
+      (FormulaFinset.mem_subfmls_subfmls hA Formula.mem_subfmls_box) hT h
+
+variable [K.IsNeat]
 
 private lemma provable_visit_imp_interpret_of_forall
     (h : ∀ y, x ≼ y → ∀ z, y ⊏ z → 𝗛𝗔 ⊢ (visit K Γ z)ⁱ 🡒
@@ -342,7 +339,7 @@ private lemma provable_visit_imp_interpret_of_forall
   | h x ihx =>
   induction A with
   | atom a =>
-    exact provable_imp_of_models (k := 0) (φ := visit K Γ x) (by simp [visitOf])
+    exact provable_imp_of_models.{0} (k := 0) (φ := visit K Γ x) (by simp [visitOf])
       fun M _ _ v h' ↦ by
         obtain ⟨n, hn⟩ := (models_visit_iff K Γ).mp h'
         suffices ∃ y, K y a ∧ ∃ n : M, walk K Γ n = y by simpa
@@ -364,7 +361,7 @@ private lemma provable_visit_imp_interpret_of_forall
     by_cases h' : World.Forces K x A
     · exact C_trans (ihB h₃ hT.2.2 (hf x (K.iRel_refl x) h')) implyK
     · obtain ⟨σ, -, e⟩ := Formula.exists_sigma1_interpret_eq (T := 𝗛𝗔) (realization K Γ) hT.1
-      have h₄ := provable_limit_imp_not_interpret h₁ h₂ hT.2.1 hT.1 h'
+      have h₄ := provable_limit_imp_not_interpret h₂ hT.2.1 hT.1 h'
       change 𝗛𝗔 ⊢ _ 🡒 A.interpret _ _ 🡒 _
       rw [e] at h₄ ⊢
       apply provable_visit_imp_imp_of_limit_imp_neg h₄
@@ -398,7 +395,7 @@ private lemma provable_visit_imp_interpret_boxConj_of_mRel (hxy : x ⊏ y) :
     intro B hB
     simp only [Finset.mem_filter, FormulaFinset.mem_prebox] at hB
     obtain ⟨A, hA, hBA⟩ := Finset.mem_biUnion.mp hB.1
-    apply provable_visit_imp_interpret_of_forall h₁ (fun z hz _ ↦ ih z ⟨K.iRel_trans h₂ hz, h₃ hz⟩)
+    apply provable_visit_imp_interpret_of_forall (fun z hz _ ↦ ih z ⟨K.iRel_trans h₂ hz, h₃ hz⟩)
       _ (FormulaFinset.mem_subfmls_subfmls hB.1 Formula.mem_subfmls_box)
       ((hΓ A hA).of_mem_subfmls hBA) (hB.2 y hxy)
     rintro rfl
@@ -414,7 +411,7 @@ theorem provable_disj_visit_imp_interpret_boxConj (x : K.World) :
       (boxConj K Γ x).interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability := by
   rw [Semiformula.toIntuitionistic_disj']
   exact left_Fdisj'_intro _ _ fun y hy ↦
-    provable_visit_imp_interpret_boxConj_of_mRel h₁ hΓ (by simpa using hy)
+    provable_visit_imp_interpret_boxConj_of_mRel hΓ (by simpa using hy)
 
 /-- If `x` is not the root, then `𝗛𝗔` proves from `visit K Γ x` that the interpretation of
 `boxConj K Γ x` is provable in `𝗛𝗔`.
@@ -424,7 +421,7 @@ theorem provable_visit_imp_standardProvability_boxConj (hx : x ≠ K.root) :
     𝗛𝗔 ⊢ (visit K Γ x)ⁱ 🡒 𝗛𝗔.standardProvability
       ((boxConj K Γ x).interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability) :=
   provable_visit_imp_standardProvability_boxConj_of_forall
-    (fun _ _ _ ↦ provable_visit_imp_interpret_boxConj_of_mRel h₁ hΓ) hx
+    (fun _ _ _ ↦ provable_visit_imp_interpret_boxConj_of_mRel hΓ) hx
 
 /-- If `x` is not the root and forces `B`, then `𝗛𝗔` proves the interpretation of `B` from
 `visit K Γ x`.
@@ -434,8 +431,8 @@ theorem provable_visit_imp_interpret (hx : x ≠ K.root) {B : Formula α} (hB : 
     (hT : B.IsTNNIL) (h : World.Forces K x B) :
     𝗛𝗔 ⊢ (visit K Γ x)ⁱ 🡒
       B.interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability :=
-  provable_visit_imp_interpret_of_forall h₁
-    (fun _ _ _ ↦ provable_visit_imp_interpret_boxConj_of_mRel h₁ hΓ) hx hB hT h
+  provable_visit_imp_interpret_of_forall
+    (fun _ _ _ ↦ provable_visit_imp_interpret_boxConj_of_mRel hΓ) hx hB hT h
 
 /-- In the standard model the Solovay function never leaves the root.
 
@@ -449,7 +446,7 @@ theorem walk_eq_root (n : ℕ) : walk K Γ n = K.root := by
     provable_of_models_sigma1 (by simp [visitOf]) <| (models_visit_iff K Γ).mpr ⟨m, hm⟩
   have h₃ : 𝗛𝗔 ⊢ ∼(world K Γ x)ⁱ :=
     fefermanProvableᵢ_formula_iff.mp <| fefermanProvableᵢ_neg_world_of_walk_eq hx hm
-  have h₄ := provable_visit_imp_standardProvability_boxConj h₁ hΓ hx ⨀ h₂
+  have h₄ := provable_visit_imp_standardProvability_boxConj hΓ hx ⨀ h₂
   have h₅ : 𝗛𝗔 ⊢ ∼(limit K Γ x)ⁱ := by
     rw [world, toIntuitionistic_worldOf] at h₃
     exact C_trans (CK_of_C_of_C C_id (dhyp h₄)) h₃

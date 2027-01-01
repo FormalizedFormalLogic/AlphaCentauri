@@ -24,10 +24,15 @@ lemma provable_of_subset (h : Y ⊆ X) : X ⊢* Y := fun hφ ↦ by_axm <| h hφ
 
 variable [StrongCut (Set F) (Set F)]
 
-lemma union_weakerThan (h₁ : X ⪯ Z) (h₂ : Z ⊢* Y) : X ∪ Y ⪯ Z := by
-  apply WeakerThan.ofAxm!
-  rintro _ (h | h)
-  exacts [h₁.pbl <| by_axm h, h₂ h]
+lemma union_weakerThan_iff : X ∪ Y ⪯ Z ↔ X ⪯ Z ∧ Z ⊢* Y := by
+  constructor
+  · intro h
+    exact ⟨(WeakerThan.ofSubset Set.subset_union_left).trans h,
+      fun hφ ↦ h.pbl <| by_axm <| Set.mem_union_right _ hφ⟩
+  · rintro ⟨h₁, h₂⟩
+    apply WeakerThan.ofAxm!
+    rintro _ (h | h)
+    exacts [h₁.pbl <| by_axm h, h₂ h]
 
 lemma provable_theory_inter_iff : theory X ∩ theory Y ⊢ φ ↔ X ⊢ φ ∧ Y ⊢ φ :=
   ⟨fun h ↦ ⟨(WeakerThan.ofAxm! And.left).pbl h, (WeakerThan.ofAxm! And.right).pbl h⟩,

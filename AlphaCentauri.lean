@@ -91,6 +91,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.Limit
 public import AlphaCentauri.FirstOrder.Arithmetic.ISigma1.PrimrecCode
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
+public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Equiv
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Strictness
 public import AlphaCentauri.FirstOrder.Arithmetic.LeastNumber.RingOfDifferences
@@ -204,6 +205,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.ISigma
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.ArithmetizedCompleteness
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.Disjunction
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Local.Polarity
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.FiniteLocalReflection
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.IteratedConsistency
 public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Provability.LocalReflectionConservativity
@@ -295,6 +297,7 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Basic
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.General
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Reflection
+public import AlphaCentauri.ProvabilityLogic.Classification.Lattice.Sigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToPeano

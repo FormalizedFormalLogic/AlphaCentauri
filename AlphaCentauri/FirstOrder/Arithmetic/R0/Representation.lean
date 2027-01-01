@@ -72,6 +72,18 @@ private lemma exists_sigma1_separation {F : ℕ → ℕ →. Bool} (hF : Partrec
     obtain ⟨i, rfl⟩ := lt_numeral_iff.mp hu
     simpa using h₂ false i (by simpa using h₃)
 
+/-- A computable binary relation is defined on the numerals of every model of `𝗥₀` by one `𝚺ᴬ₁`
+formula. -/
+lemma exists_sigma1_of_computablePred {R : ℕ → ℕ → Prop}
+    (hR : ComputablePred fun x : ℕ × ℕ ↦ R x.1 x.2) :
+    ∃ σ : ArithmeticSemisentence 2, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 1 σ ∧
+      ∀ {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗥₀] {m n : ℕ},
+        V ⊧/![numeral m, numeral n] σ ↔ R m n := by
+  classical
+  obtain ⟨σ, hσ, h⟩ := exists_sigma1_separation (F := fun m n ↦ Part.some (decide (R m n)))
+    hR.decide.partrec
+  exact ⟨σ, hσ, fun {_} _ _ {m n} ↦ by simpa using h (Part.mem_some (decide (R m n)))⟩
+
 /-- For every partial recursive `F` there is a `𝚺ᴬ₁` formula `ξ(x)` such that `𝗥₀` proves `ξ(k)` if
 `F ξ k` is `true`, and refutes `ξ(k)` if `F ξ k` is `false`. -/
 lemma exists_sigma1_of_partrec {F : ArithmeticSemisentence 1 → ℕ →. Bool} (hF : Partrec₂ F) :

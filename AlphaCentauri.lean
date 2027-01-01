@@ -289,6 +289,11 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
+public import AlphaCentauri.ModalLogic.Gentzen.Basic
+public import AlphaCentauri.ModalLogic.Gentzen.Kripke
+public import AlphaCentauri.ModalLogic.K.Basic
+public import AlphaCentauri.ModalLogic.K4.Basic
+public import AlphaCentauri.ModalLogic.S4.Basic
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Letterless
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences

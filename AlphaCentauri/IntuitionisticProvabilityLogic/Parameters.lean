@@ -48,6 +48,12 @@ lemma VarSubstitution.toSubstitution_inr : θ.toSubstitution (.inr p) = atom (.i
 abbrev substVar (θ : VarSubstitution ν π) (A : Formula (ν ⊕ π)) : Formula (ν ⊕ π) :=
   A⟦θ.toSubstitution⟧
 
+@[simp]
+lemma substVar_atom : A.substVar (fun x ↦ atom (.inl x)) = A := by
+  have h : VarSubstitution.toSubstitution (fun x : ν ↦ atom (.inl x)) = (atom : ν ⊕ π → _) :=
+    funext <| Sum.rec (fun _ ↦ rfl) fun _ ↦ rfl
+  rw [substVar, h, subst_id]
+
 /-- The outer substitution, which replaces the variables outside of boxes.
 
 - [Moj22] -/

@@ -51,6 +51,10 @@ instance : FFL.NegAbbrev (Formula α) := by tauto
 
 instance : Box (Formula α) := ⟨box⟩
 
+abbrev boxdot (A : Formula α) : Formula α := A ⋏ □A
+
+prefix:76 "⊡" => Formula.boxdot
+
 @[simp, grind =]
 lemma and_inj : A₁ ⋏ A₂ = B₁ ⋏ B₂ ↔ A₁ = B₁ ∧ A₂ = B₂ := Iff.of_eq <| and.injEq _ _ _ _
 

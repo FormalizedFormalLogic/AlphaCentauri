@@ -57,9 +57,8 @@ private lemma derivable_of_fvarVecFrom (hp : IsSemiformulaᵢ ℒₒᵣ n p) (hq
     FefermanDerivableᵢ τ s (substᵢ ℒₒᵣ v q) := by
   replace h := h.fvSubst (isSemitermVec_vecAppend_fvarVec (m := m) hv)
   have e (x w : V) : fvSubstImageᵢ ℒₒᵣ w {x} = ({fvSubstᵢ ℒₒᵣ w x} : V) := mem_ext <| by simp
-  rw [e, fvSubstᵢ_substᵢ_fvarVecFrom hp hmp hv, fvSubstᵢ_substᵢ_fvarVecFrom hq hmq hv,
-    singleton_eq_insert] at h
-  exact h.cut_of_subset (fun x hx ↦ by simp at hx) hs
+  rw [e, fvSubstᵢ_substᵢ_fvarVecFrom hp hmp hv, fvSubstᵢ_substᵢ_fvarVecFrom hq hmq hv] at h
+  exact h.cut_singleton hs
 
 /-- Equivalent formulas are derivable from the same formulas at all terms. -/
 theorem derivable_iff (h : FefermanEquivᵢ τ n p q) (hv : IsSemitermVec ℒₒᵣ n 0 v) :
@@ -161,6 +160,13 @@ lemma imp (h₁ : FefermanEquivᵢ τ n p₁ q₁) (h₂ : FefermanEquivᵢ τ n
     FefermanEquivᵢ τ n (p₁ ^🡒 p₂) (q₁ ^🡒 q₂) :=
   .intro (by simp [h₁.1, h₂.1]) (by simp [h₁.2.1, h₂.2.1]) fun _ _ hv _ ↦
     ⟨imp_mp h₁ h₂ hv, imp_mp h₁.symm h₂.symm hv⟩
+
+@[grind .]
+lemma subst {w : V} (h : FefermanEquivᵢ τ n p q) (hw : IsSemitermVec ℒₒᵣ n m w) :
+    FefermanEquivᵢ τ m (substᵢ ℒₒᵣ w p) (substᵢ ℒₒᵣ w q) :=
+  .intro (h.1.subst hw) (h.2.1.subst hw) fun v s hv _ ↦ by
+    rw [substᵢ_substᵢ h.1 hv hw, substᵢ_substᵢ h.2.1 hv hw]
+    exact h.derivable_iff (hv.termSubstVec hw)
 
 private lemma shift_mp (h : FefermanEquivᵢ τ n p q) (m : V) :
     FefermanDerivableᵢ τ {substᵢ ℒₒᵣ (fvarVecFrom (m + 1) n) (shiftᵢ ℒₒᵣ p)}

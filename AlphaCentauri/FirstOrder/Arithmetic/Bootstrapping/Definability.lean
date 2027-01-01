@@ -159,6 +159,10 @@ instance IsAxiom.defined : 𝚺ᴬ₁-Predicate (IsAxiom : V → Prop) via isAxi
 
 instance IsAxiom.definable : 𝚺ᴬ₁-Predicate (IsAxiom : V → Prop) := IsAxiom.defined.to_definable
 
+@[grind =]
+lemma models_isAxiom_iff {p : V} : V ⊧/![p] isAxiom.val ↔ IsAxiom p :=
+  IsAxiom.defined.iff (v := ![p])
+
 @[simp, grind =]
 lemma isAxiom_quote_iff {σ : Sentenceᵢ ℒₒᵣ} : IsAxiom (⌜σ⌝ : ℕ) ↔ σ ∈ 𝗛𝗔 := by
   simp [IsAxiom, HeytingArithmetic]

@@ -194,6 +194,24 @@ lemma mem_subfmls_box : A ∈ (□A).subfmls := by
   change A ∈ insert _ A.subfmls
   simp
 
+variable {C : Formula α}
+
+@[simp, grind =]
+lemma box_mem_subfmls_and : □C ∈ (A ⋏ B).subfmls ↔ □C ∈ A.subfmls ∨ □C ∈ B.subfmls := by
+  simp [subfmls]
+
+@[simp, grind =]
+lemma box_mem_subfmls_or : □C ∈ (A ⋎ B).subfmls ↔ □C ∈ A.subfmls ∨ □C ∈ B.subfmls := by
+  simp [subfmls]
+
+@[simp, grind =]
+lemma box_mem_subfmls_imp : □C ∈ (A 🡒 B).subfmls ↔ □C ∈ A.subfmls ∨ □C ∈ B.subfmls := by
+  simp [subfmls]
+
+@[simp, grind =]
+lemma box_mem_subfmls_box : □C ∈ (□A).subfmls ↔ C = A ∨ □C ∈ A.subfmls := by
+  simp [subfmls]
+
 @[grind →]
 lemma subfmls_trans : A ∈ B.subfmls → A.subfmls ⊆ B.subfmls := by
   induction B with

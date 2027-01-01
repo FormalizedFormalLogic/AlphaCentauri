@@ -179,6 +179,28 @@ theorem empty_iff_provable_imp [Entailment.Minimal T] :
     | mont _ _ ih => exact CCC_of_C_right ih
   · exact imp
 
+lemma disj₂ [Entailment.Int T] {l : List (Formula α)}
+    (h : ∀ A ∈ l, T.PreservativityDerivable Δ 𝔸 A B) : T.PreservativityDerivable Δ 𝔸 (⋁l) B := by
+  induction l using List.induction_with_singleton with
+  | hnil => exact imp efq
+  | hsingle => simpa using h
+  | hcons A l hl ih =>
+    rw [List.disj₂_cons_nonempty hl]
+    exact disj (h A List.mem_cons_self) (ih fun C hC ↦ h C <| List.mem_cons_of_mem _ hC)
+
+lemma mont_of_impModalized [Entailment.Minimal T] {C : Formula α} (hΔ : atomsOrBoxes ⊆ Δ)
+    (hC : C.ImpModalized) (h : T.PreservativityDerivable Δ 𝔸 A B) :
+    T.PreservativityDerivable Δ 𝔸 (C 🡒 A) (C 🡒 B) := by
+  induction C generalizing A B with
+  | atom | falsum | box => exact mont (hΔ <| by simp) h
+  | and C D ihC ihD =>
+    exact cut (imp <| K_left ECKCC) <| cut (ihC hC.1 <| ihD hC.2 h) <| imp <| K_right ECKCC
+  | or C D ihC ihD =>
+    have h₁ : T ⊢ (C 🡒 B) ⋏ (D 🡒 B) 🡒 C ⋎ D 🡒 B := CK_iff_CC.mpr or₃
+    exact cut (conj (cut (imp <| CCC_of_C_left or₁) <| ihC hC.1 h)
+      (cut (imp <| CCC_of_C_left or₂) <| ihD hC.2 h)) (imp h₁)
+  | imp => exact hC.elim
+
 end
 
 section

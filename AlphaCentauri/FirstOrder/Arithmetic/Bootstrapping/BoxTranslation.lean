@@ -68,6 +68,23 @@ lemma boxTranslation_exs (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
 
 variable [𝗛𝗔 ⪯ T]
 
+private lemma provable_allClosure_and_standardProvabilityAt_iff :
+    𝗛𝗔 ⊢ ∀¹* (φ ⋏ T.standardProvabilityAt φ) ↔ 𝗛𝗔 ⊢ ∀¹* φ :=
+  provable_allClosure_and_iff.trans <| and_iff_left_of_imp fun h ↦
+    T.provable_standardProvabilityAt (WeakerThan.pbl h)
+
+@[grind =]
+lemma provable_allClosure_boxTranslation_imp_iff :
+    𝗛𝗔 ⊢ ∀¹* T.boxTranslation (φ 🡒 ψ) ↔ 𝗛𝗔 ⊢ ∀¹* (T.boxTranslation φ 🡒 T.boxTranslation ψ) :=
+  provable_allClosure_and_standardProvabilityAt_iff
+
+@[simp, grind =]
+lemma provable_boxTranslation_allClosure_iff :
+    𝗛𝗔 ⊢ T.boxTranslation (∀¹* φ) ↔ 𝗛𝗔 ⊢ ∀¹* T.boxTranslation φ := by
+  induction n with
+  | zero => exact Iff.rfl
+  | succ n ih => exact ih.trans provable_allClosure_and_standardProvabilityAt_iff
+
 private lemma provable_standardProvabilityAt_imp_and_self (φ : Semisentenceᵢ ℒₒᵣ n) :
     𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ 🡒
       T.standardProvabilityAt (φ ⋏ T.standardProvabilityAt φ)) := by

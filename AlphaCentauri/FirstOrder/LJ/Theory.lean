@@ -341,6 +341,13 @@ lemma provable_iff_derivable :
     T ⊢ σ ↔ LJ.Derivable (Rewriting.emb '' T) (σ : Propositionᵢ L) :=
   derivable_zero_iff.symm.trans lj_derivable_image_iff.symm
 
+instance : Entailment.StrongCut (Theoryᵢ L) (Theoryᵢ L) where
+  cut hT h := by
+    rw [provable_iff_derivable] at h ⊢
+    apply h.trans
+    rintro _ ⟨σ, hσ, rfl⟩
+    exact provable_iff_derivable.mp (hT hσ)
+
 /-- If a sequent is derivable and the instances of its antecedent at closed terms are provable, then
 so is the instance of its succedent. -/
 @[grind .]

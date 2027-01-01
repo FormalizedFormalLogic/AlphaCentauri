@@ -170,7 +170,7 @@ lemma imp_of_box (h : □C ▶* A) : A 🡒 B ▶* □C 🡒 B :=
   trans (ofProvable implyK) <| boxImp_of_and <| imp_and h
 
 lemma atom_and_box_imp (a : α) (h : A ▶* B) :
-    atom a ⋏ □(atom a) 🡒 A ▶* atom a ⋏ □(atom a) 🡒 B :=
+    ⊡(atom a) 🡒 A ▶* ⊡(atom a) 🡒 B :=
   trans (ofProvable <| K_left ECKCC) <|
     trans (atomImp a <| boxImp (atom a) h) <| ofProvable <| K_right ECKCC
 

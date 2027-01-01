@@ -55,6 +55,10 @@ lemma rename_iff (φ : Semisentenceᵢ ℒₒᵣ n) (f : Fin n → Fin k) {w : F
     DepthDerivableAtᵢ σ d (φ ⇜ fun i ↦ #(f i)) w ↔ DepthDerivableAtᵢ σ d φ v :=
   provableAtᵢ_rename_iff φ f h
 
+@[simp, grind =]
+lemma zero_iff {π : Sentenceᵢ ℒₒᵣ} {v : Fin 0 → V} :
+    DepthDerivableAtᵢ σ d π v ↔ DepthDerivableᵢ d {⌜σ⌝} ⌜π⌝ := ProvableAtᵢ.zero_iff
+
 end
 
 universe u
@@ -346,6 +350,28 @@ lemma exists_provable_imp_of_models {φ ψ : ArithmeticSemisentence (n + 1)}
   have h := provable_imp_of_models.{0} (φ := “↑m ≤ #(Fin.last n)” ⋏ φ) hψ fun M _ _ v ↦ by
     simpa using h M v
   rwa [Semiformula.toIntuitionistic_and, toIntuitionistic_natCast_le] at h
+
+lemma _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.FefermanProvableAtᵢ.mp_of_natCast_le
+    {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {m : ℕ} {φ ψ : Semisentenceᵢ ℒₒᵣ (n + 1)}
+    {v : Fin (n + 1) → V} (h : 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last n)” ⋏ φ 🡒 ψ))
+    (hm : ↑m ≤ v (Fin.last n)) (hφ : FefermanProvableAtᵢ isAxiom.val φ v) :
+    FefermanProvableAtᵢ isAxiom.val ψ v := by
+  have H := fefermanProvableᵢ_of_provable_heyting (T := 𝗛𝗔) (V := V)
+  have h₁ := FefermanProvableAtᵢ.of_models_sigma1 H (φ := “↑m ≤ #(Fin.last n)”) (by simp) v
+    (by simpa using hm)
+  rw [toIntuitionistic_natCast_le] at h₁
+  exact (FefermanProvableAtᵢ.of_allClosure (H _ h) v).mp (h₁.and hφ)
+
+/-- For sentences `depthDerivabilityAt` agrees with `depthDerivabilityᵢ`. -/
+lemma provable_depthDerivabilityAt_iff_depthDerivabilityᵢ (σ π : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔 ⊢ ∀¹ (depthDerivabilityAt σ π 🡘 (depthDerivabilityᵢ σ π).valⁱ) := by
+  have h (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin 1 → M) :
+      M ⊧/v (depthDerivableAtᵢ σ π) ↔ M ⊧/v (depthDerivabilityᵢ σ π).val := by
+    rw [models_depthDerivableAtᵢ_iff, DepthDerivableAtᵢ.zero_iff]
+    simp [(depthDerivabilityᵢ.defined σ π).df]
+  apply provable_allClosure_and_iff (n := 1).mpr
+  exact ⟨provable_imp_of_models (by simp) fun M _ _ v ↦ (h M v).mp,
+    provable_imp_of_models (by simp) fun M _ _ v ↦ (h M v).mpr⟩
 
 lemma exists_provable_depthDerivabilityAt_of_provable (σ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ∀¹* φ) :
     ∃ m : ℕ, 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last n)” 🡒 depthDerivabilityAt σ φ) := by

@@ -253,6 +253,31 @@ theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
   apply provable_allClosure_iff.mpr
   exact himp.mp (.of_lj .verum)
 
+section
+
+universe u
+
+variable {k : ℕ} {φ ψ : ArithmeticSemisentence k}
+
+/-- If `φ` implies the `𝚺ᴬ₁` formula `ψ` in all models of `𝗜𝚺₁`, then `𝗛𝗔` proves
+`∀ x, φⁱ x 🡒 ψⁱ x`. -/
+theorem provable_imp_of_models (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M),
+      M ⊧/v φ → M ⊧/v ψ) : 𝗛𝗔 ⊢ ∀¹* (φⁱ 🡒 ψⁱ) :=
+  provable_imp_of_peano hψ <| complete.{u} 𝗣𝗔 _ fun M _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
+    simpa using h M
+
+/-- If the `𝚺ᴬ₁` formula `ψ` holds in all models of `𝗜𝚺₁`, then `𝗛𝗔` proves `∀ x, ψⁱ x`. -/
+theorem provable_of_models_pi2 (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M), M ⊧/v ψ) :
+    𝗛𝗔 ⊢ ∀¹* ψⁱ :=
+  provable_of_peano_pi2 hψ <| complete.{u} 𝗣𝗔 _ fun M _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
+    simpa using h M
+
+end
+
 /-- `𝗛𝗔` proves every true `Σ₁` sentence. -/
 theorem provable_of_models_sigma1 {σ : ArithmeticSentence}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (h : ℕ↓[ℒₒᵣ] ⊧ σ) : 𝗛𝗔 ⊢ σⁱ :=

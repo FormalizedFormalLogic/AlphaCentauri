@@ -207,19 +207,34 @@ lemma not_provable_localReflectionOn_Sigma1_union_Conω (hC : Consistent (T ∪ 
   obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_turingOmega (T := T)
   exact not_provable_localReflectionOn_union (n := 0) (Γ := 𝚷) hU e hC
 
+/-- The extension of `T` by all iterated consistency statements `Con(Tₙ)` is a proper subtheory of
+`T ∪ 𝗥𝗳𝗻 T` if and only if `T` does not prove its own `n`-times iterated inconsistency for any
+`n`. -/
+theorem iterCon_strictlyWeakerThan_localReflection_iff :
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻 T ↔ T.height = ⊤ := by
+  constructor
+  · intro h
+    apply consistent_union_Conω_iff.mp
+    by_contra hC
+    apply h.notWT
+    have h₁ : T ∪ 𝗥𝗳𝗻 T ⪯ T ∪ T.Conω := ⟨fun φ _ ↦ not_consistent_iff_inconsistent.mp hC φ⟩
+    exact h₁.trans union_range_iterCon_consistent_equiv_Conω.symm.le
+  · intro hT
+    apply swt_of_wt_of_swt union_range_iterCon_consistent_equiv_Conω.le
+    constructor
+    · exact union_Conω_weakerThan_union_localReflection
+    · intro h
+      apply not_provable_localReflectionOn_Sigma1_union_Conω (T := T) <|
+        consistent_union_Conω_iff.mpr hT
+      exact provable_localReflectionOn_iff.mpr fun σ _ ↦
+        h.pbl <| by_axm <| Set.mem_union_right _ ⟨σ, trivial, rfl⟩
+
 /-- For a `𝚺ᴬ₁`-sound `T`, the extension of `T` by all iterated consistency statements
 `Con(Tₙ)` is a proper subtheory of `T ∪ 𝗥𝗳𝗻 T`.
 - [Lin97, §4.1, Theorem 4(a)] -/
-theorem iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
-    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻 T := by
-  apply swt_of_wt_of_swt union_range_iterCon_consistent_equiv_Conω.le
-  constructor
-  · exact union_Conω_weakerThan_union_localReflection
-  · intro h
-    apply not_provable_localReflectionOn_Sigma1_union_Conω (T := T) <|
-      consistent_union_Conω_iff.mpr <| height_eq_top_of_sigma1_sound T
-    exact provable_localReflectionOn_iff.mpr fun σ _ ↦
-      h.pbl <| by_axm <| Set.mem_union_right _ ⟨σ, trivial, rfl⟩
+lemma iterCon_strictlyWeakerThan_localReflection [T.SoundOnHierarchy 𝚺 1] :
+    T ∪ Set.range (fun n ↦ (T.iterCon n).consistent.val) ⪱ T ∪ 𝗥𝗳𝗻 T :=
+  iterCon_strictlyWeakerThan_localReflection_iff.mpr <| height_eq_top_of_sigma1_sound T
 
 /-- `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔` and `⋃ₙ 𝗣𝗔ₙ` prove the same `𝚷ᴬ₁` sentences.
 - [AB05, Theorem 30] -/
@@ -232,7 +247,7 @@ of `𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔`.
 - [Lin97, §4.1, Theorem 4(a)] -/
 theorem Peano_iterCon_strictlyWeakerThan_localReflection :
     𝗣𝗔 ∪ Set.range (fun n ↦ (𝗣𝗔.iterCon n).consistent.val) ⪱ 𝗣𝗔 ∪ 𝗥𝗳𝗻 𝗣𝗔 :=
-  iterCon_strictlyWeakerThan_localReflection
+  iterCon_strictlyWeakerThan_localReflection_iff.mpr Peano_height_eq_top
 
 /-- Every `𝚷ᴬ₁` sentence provable in `T ∪ 𝗥𝗳𝗻 T` is provable in `𝗣𝗔` together with the iterated
 consistency statements of `T`.

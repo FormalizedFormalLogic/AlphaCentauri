@@ -68,6 +68,14 @@ lemma provable_ofParam_iff {E : Formula π} :
     exact (subst_id (φ := E)) ▸ h₁
   · exact Logic.Int.provable_subst
 
+lemma projectsTo_ofParam (E : Formula π) :
+    (E.ofParam : Formula (ν ⊕ π)).ProjectsTo Substitution.id E := by
+  constructor
+  · exact fun _ ↦ rfl
+  · exact fun _ ↦ C_of_conseq E_id
+  · rw [subst_id]
+    exact E_id
+
 namespace ProjectsTo
 
 variable {A B : Formula (ν ⊕ π)} {s t : Substitution (ν ⊕ π) (ν ⊕ π)} {E F : Formula π}

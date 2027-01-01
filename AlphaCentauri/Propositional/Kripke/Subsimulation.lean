@@ -133,6 +133,11 @@ namespace SubsimulatedBy
 lemma refl (X : Finset α) (P : PointedModel α) : P.SubsimulatedBy X P :=
   subsimulatedBy_iff.mpr fun _ _ ↦ id
 
+@[grind →]
+lemma trans {P'' : PointedModel α} (h : P''.SubsimulatedBy X P') (h' : P'.SubsimulatedBy X P) :
+    P''.SubsimulatedBy X P := by
+  grind [subsimulatedBy_iff]
+
 lemma models_atom {a : α} (h : P'.SubsimulatedBy X P) (ha : a ∈ X) (hP : P ⊧ #a) : P' ⊧ #a :=
   subsimulatedBy_iff.mp h ⟨#a, by simp⟩ (by simpa using ha) hP
 
@@ -144,6 +149,23 @@ lemma exists_rel (h : P'.SubsimulatedBy X P) :
   exact ⟨x, Rx, hR _ _ hx, R, ⟨x, P.model.rel_refl x, hx⟩, hR, hR'⟩
 
 end SubsimulatedBy
+
+lemma subsimulatedBy_subst_iff {ν μ π : Type*} {X : Finset π} {P : PointedModel (μ ⊕ π)}
+    {P' : PointedModel (μ ⊕ π)} {s : Substitution (ν ⊕ π) (μ ⊕ π)}
+    (hs : ∀ a ∈ X, s (.inr a) = #(.inr a)) :
+    (P'.subst s).SubsimulatedBy (X.map .inr) (P.subst s) ↔ P'.SubsimulatedBy (X.map .inr) P := by
+  apply exists_congr
+  intro R
+  apply and_congr_right'
+  apply and_congr_left'
+  apply forall₃_congr
+  intro x' x _
+  simp only [Finset.forall_mem_map]
+  apply forall₂_congr
+  intro a ha
+  change (x' ⊩[P'.model] s (.inr a) ↔ x ⊩[P.model] s (.inr a)) ↔ _
+  rw [hs a ha]
+  rfl
 
 /-- An extension of a family of models which are subsimulated by `P` is subsimulated by `P` if its
 point forces the same atoms in `X`. -/
@@ -189,13 +211,13 @@ lemma exists_nnil_models_iff (X : Finset α) (A : Formula α) :
     obtain ⟨B, hBX, hP'B, h₄⟩ := exists_weakest_not_models X P'
     by_contra! h₅
     have hAB : 𝐈𝐧𝐭 ⊢ A 🡒 B.val := by
-      apply Logic.Int.provable_iff_forall_finite_kripke.{_, w}.mpr
-      intro κ M _ _ x y _ hA
-      have h₆ := h₅ ⟨M, y⟩ (Set.toFinite _) hA
+      apply provable_imp_iff_forall_isFinite.{w}.mpr
+      intro P hP hA
+      have h₆ := h₅ P hP hA
       rw [subsimulatedBy_iff] at h₆
       push Not at h₆
-      obtain ⟨C, hCX, hyC, hP'C⟩ := h₆
-      exact models_of_provable_imp (P := ⟨M, y⟩) (h₄ C hCX hP'C) hyC
+      obtain ⟨C, hCX, hPC, hP'C⟩ := h₆
+      exact models_of_provable_imp (h₄ C hCX hP'C) hPC
     obtain ⟨C, hC, hBC⟩ := h B hBX
     have hCΓ : C.val ∈ Γ := Finset.mem_image_of_mem _ <|
       Finset.mem_filter.mpr ⟨hC, C_trans hAB (K_left hBC)⟩

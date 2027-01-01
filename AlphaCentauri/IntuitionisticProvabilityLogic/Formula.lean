@@ -270,6 +270,9 @@ variable {s : Substitution α β}
 lemma subst_subst {γ : Type*} {t : Substitution β γ} : A⟦s⟧⟦t⟧ = A⟦fun a ↦ (s a)⟦t⟧⟧ := by
   induction A <;> simp_all
 
+@[simp, grind =]
+lemma subst_id : A⟦atom⟧ = A := by induction A <;> simp_all
+
 lemma subst_congr [DecidableEq α] {t : Substitution α β} (h : ∀ a ∈ A.atoms, s a = t a) :
     A⟦s⟧ = A⟦t⟧ := by
   induction A <;> simp_all

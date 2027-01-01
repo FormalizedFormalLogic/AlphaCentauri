@@ -233,6 +233,46 @@ instance [M.IsGL] : (M.subst s).IsGL where
 
 end Model
 
+/-! ### Pullback -/
+
+namespace Model
+
+open World
+
+variable {κ κ' α : Type*} {M : Model κ α} {f : κ' → κ} {A : Formula α}
+
+/-- The model on `κ'` whose relations and valuation are those of `M` at the images under `f`. -/
+def comap (M : Model κ α) (f : κ' → κ) : Model κ' α where
+  IRel' x y := M.IRel' (f x) (f y)
+  MRel' x y := M.MRel' (f x) (f y)
+  Val' x := M.Val' (f x)
+  iRel_refl x := M.iRel_refl (f x)
+  iRel_trans := M.iRel_trans
+  val_persistent := M.val_persistent
+  mRel_of_iRel_mRel := M.mRel_of_iRel_mRel
+
+@[grind =] lemma comap_iRel {x y : (M.comap f).World} : x ≼ y ↔ IRel (M := M) (f x) (f y) := Iff.rfl
+
+@[grind =] lemma comap_mRel {x y : (M.comap f).World} : x ⊏ y ↔ MRel (M := M) (f x) (f y) := Iff.rfl
+
+lemma forces_comap (hf : f.Surjective) {x : κ'} : x ⊩[M.comap f] A ↔ f x ⊩[M] A := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB =>
+    apply Iff.trans _ hf.forall.symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
+  | box A ih =>
+    apply Iff.trans _ hf.forall.symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih
+
+lemma models_comap (hf : f.Surjective) : M.comap f ⊧ A ↔ M ⊧ A := by
+  apply Iff.trans _ hf.forall.symm
+  exact forall_congr' fun _ ↦ forces_comap hf
+
+end Model
+
 end Kripke
 
 /-! ### Kripke soundness of normal logics -/

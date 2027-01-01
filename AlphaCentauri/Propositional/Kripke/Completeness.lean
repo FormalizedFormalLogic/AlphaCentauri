@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Propositional.Entailment.PrimeSet
 public import AlphaCentauri.Propositional.Kripke.Basic
 
 /-!
@@ -17,72 +18,10 @@ open Kripke Kripke.Model Kripke.Model.World
 
 namespace Kripke
 
-variable {α : Type*} [DecidableEq α] {A B C : Formula α}
-
-/-- A set of subformulas of `A` which is consistent, closed under derivability among the
-subformulas of `A`, and contains a disjunct of each of its disjunctions. -/
-structure PrimeSet (A : Formula α) where
-  formulas : Finset (Formula α)
-  subset_subformulas : formulas ⊆ A.subformulas
-  mem_of_provable : ∀ B ∈ A.subformulas, ↑formulas *⊢[(𝐈𝐧𝐭 : Logic α)] B → B ∈ formulas
-  unprovable_bot : ↑formulas *⊬[(𝐈𝐧𝐭 : Logic α)] ⊥
-  mem_or_mem : ∀ {B C}, B ⋎ C ∈ formulas → B ∈ formulas ∨ C ∈ formulas
-
-namespace PrimeSet
-
-@[grind inj]
-lemma formulas_injective : Function.Injective (formulas : PrimeSet A → Finset (Formula α)) := by
-  rintro ⟨_, _, _, _, _⟩ ⟨_, _, _, _, _⟩ rfl
-  rfl
-
-instance : Finite (PrimeSet A) :=
-  Finite.of_injective
-    (β := A.subformulas.powerset)
-    (fun x ↦ ⟨x.formulas, Finset.mem_powerset.mpr x.subset_subformulas⟩)
-    (fun _ _ h ↦ formulas_injective (congrArg Subtype.val h))
-
-lemma exists_extension {Γ : Finset (Formula α)} (hΓ : Γ ⊆ A.subformulas)
-    (h : ↑Γ *⊬[(𝐈𝐧𝐭 : Logic α)] C) :
-    ∃ x : PrimeSet A, Γ ⊆ x.formulas ∧ ↑x.formulas *⊬[(𝐈𝐧𝐭 : Logic α)] C := by
-  classical
-  let s := A.subformulas.powerset.filter
-    fun Δ : Finset (Formula α) ↦ ↑Δ *⊬[(𝐈𝐧𝐭 : Logic α)] C
-  obtain ⟨Δ, hΓΔ, hΔ⟩ := s.exists_le_maximal <|
-    Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hΓ, h⟩
-  obtain ⟨hΔsub, hΔC⟩ := Finset.mem_filter.mp hΔ.prop
-  rw [Finset.mem_powerset] at hΔsub
-  have insert_provable : ∀ D ∈ A.subformulas, D ∉ Δ →
-      insert D (Δ : Set (Formula α)) *⊢[(𝐈𝐧𝐭 : Logic α)] C := by
-    intro D hD hDΔ
-    by_contra hC
-    have : insert D Δ ∈ s := by
-      apply Finset.mem_filter.mpr
-      and_intros
-      · exact Finset.mem_powerset.mpr (Finset.insert_subset hD hΔsub)
-      · rwa [Finset.coe_insert]
-    exact hDΔ <| hΔ.le_of_ge this (Finset.subset_insert _ _) (Finset.mem_insert_self _ _)
-  have mem_of_provable :
-      ∀ D ∈ A.subformulas, ↑Δ *⊢[(𝐈𝐧𝐭 : Logic α)] D → D ∈ Δ := by
-    intro D hD hΔD
-    by_contra hDΔ
-    exact hΔC <| Context.mdp (Context.deduct (insert_provable D hD hDΔ)) hΔD
-  have unprovable_bot : ↑Δ *⊬[(𝐈𝐧𝐭 : Logic α)] ⊥ :=
-    fun hbot ↦ hΔC <| Context.mdp (Context.of efq) hbot
-  have mem_or_mem : ∀ {D E}, D ⋎ E ∈ Δ → D ∈ Δ ∨ E ∈ Δ := by
-    intro D E hDE
-    have hsub := Formula.subformulas.mem_or (hΔsub hDE)
-    by_contra! hc
-    exact hΔC <| Context.mdp
-      (Context.mdp
-        (Context.mdp (Context.of or₃) (Context.deduct (insert_provable D hsub.left hc.left)))
-        (Context.deduct (insert_provable E hsub.right hc.right)))
-      (Context.by_axm hDE)
-  exact ⟨⟨Δ, hΔsub, mem_of_provable, unprovable_bot, mem_or_mem⟩, hΓΔ, hΔC⟩
-
-end PrimeSet
+variable {α : Type*} [DecidableEq α] {A B : Formula α}
 
 /-- The model of the prime sets of subformulas of `A`, ordered by inclusion. -/
-def canonicalModel (A : Formula α) : Model (PrimeSet A) α where
+def canonicalModel (A : Formula α) : Model (PrimeSet (𝐈𝐧𝐭 : Logic α) A.subformulas) α where
   Rel' x y := x.formulas ⊆ y.formulas
   Val' x a := #a ∈ x.formulas
   rel_refl _ := subset_rfl
@@ -102,50 +41,17 @@ lemma truthlemma {x : (canonicalModel A).World} (hB : B ∈ A.subformulas) :
     x ⊩ B ↔ B ∈ x.formulas := by
   induction B generalizing x with
   | atom a => rfl
-  | falsum =>
-    constructor
-    · exact False.elim
-    · exact fun h ↦ x.unprovable_bot (Context.by_axm h)
+  | falsum => exact iff_of_false id PrimeSet.bot_notMem
   | and B C ihB ihC =>
-    have hsub := Formula.subformulas.mem_and hB
-    rw [forces_and, ihB hsub.left, ihC hsub.right]
-    constructor
-    · intro h
-      exact x.mem_of_provable _ hB <|
-        Context.mdp (Context.mdp (Context.of and₃) (Context.by_axm h.left))
-          (Context.by_axm h.right)
-    · intro h
-      constructor
-      · exact x.mem_of_provable _ hsub.left <|
-          Context.mdp (Context.of and₁) (Context.by_axm h)
-      · exact x.mem_of_provable _ hsub.right <|
-          Context.mdp (Context.of and₂) (Context.by_axm h)
+    obtain ⟨hB', hC'⟩ := Formula.subformulas.mem_and hB
+    rw [forces_and, ihB hB', ihC hC', ← PrimeSet.and_mem_iff hB hB' hC']
   | or B C ihB ihC =>
-    have hsub := Formula.subformulas.mem_or hB
-    rw [forces_or, ihB hsub.left, ihC hsub.right]
-    constructor
-    · rintro (h | h)
-      · exact x.mem_of_provable _ hB <| Context.mdp (Context.of or₁) (Context.by_axm h)
-      · exact x.mem_of_provable _ hB <| Context.mdp (Context.of or₂) (Context.by_axm h)
-    · exact x.mem_or_mem
+    obtain ⟨hB', hC'⟩ := Formula.subformulas.mem_or hB
+    rw [forces_or, ihB hB', ihC hC', ← PrimeSet.or_mem_iff hB hB' hC']
   | imp B C ihB ihC =>
-    have hsub := Formula.subformulas.mem_imp hB
-    constructor
-    · intro h
-      by_contra hBC
-      have hC : ↑(insert B x.formulas) *⊬[(𝐈𝐧𝐭 : Logic α)] C := by
-        rw [Finset.coe_insert]
-        by_contra hC
-        exact hBC <| x.mem_of_provable _ hB (Context.deduct hC)
-      obtain ⟨y, hy, hyC⟩ := PrimeSet.exists_extension (A := A)
-        (Finset.insert_subset hsub.left x.subset_subformulas) hC
-      have Rxy : (canonicalModel A).Rel x y := (Finset.subset_insert _ _).trans hy
-      have hyB : y ⊩[canonicalModel A] B := (ihB hsub.left).mpr <| hy (Finset.mem_insert_self _ _)
-      exact hyC <| Context.by_axm <| (ihC hsub.right).mp <| h y Rxy hyB
-    · intro h y Rxy hyB
-      apply (ihC hsub.right).mpr
-      exact y.mem_of_provable _ hsub.right <|
-        Context.mdp (Context.by_axm (Rxy h)) (Context.by_axm ((ihB hsub.left).mp hyB))
+    obtain ⟨hB', hC'⟩ := Formula.subformulas.mem_imp hB
+    apply Iff.trans _ (PrimeSet.imp_mem_iff Formula.subformulas.mem_or hB hB' hC').symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr (ihB hB') (ihC hC')
 
 end canonicalModel
 
@@ -170,13 +76,9 @@ theorem provability_TFAE : [
     classical
     intro h
     by_contra hA
-    have hempty : ↑(∅ : Finset (Formula α)) *⊬[(𝐈𝐧𝐭 : Logic α)] A := by
-      rw [Finset.coe_empty]
-      by_contra hA'
-      exact hA (Context.emptyPrf hA')
-    obtain ⟨x, -, hx⟩ := PrimeSet.exists_extension (A := A) (Finset.empty_subset _) hempty
-    exact hx <| Context.by_axm <|
-      (canonicalModel.truthlemma Formula.subformulas.mem_self).mp (h (canonicalModel A) x)
+    obtain ⟨x, hx⟩ := PrimeSet.exists_notMem Formula.subformulas.mem_or hA
+    exact hx <| (canonicalModel.truthlemma Formula.subformulas.mem_self).mp <|
+      h (canonicalModel A) x
   tfae_finish
 
 theorem provable_iff_forall_kripke :

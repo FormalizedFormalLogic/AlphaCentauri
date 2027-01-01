@@ -133,6 +133,11 @@ scoped notation:55 x:56 " ⊮ " A:56 => ¬Forces _ x A
 @[grind =] lemma forces_box : x ⊩ □A ↔ ∀ y, x ⊏ y → y ⊩ A := Iff.rfl
 
 @[grind =]
+lemma forces_iff : x ⊩ A 🡘 B ↔ ∀ y, x ≼ y → (y ⊩ A ↔ y ⊩ B) :=
+  ⟨fun h y Rxy ↦ ⟨h.1 y Rxy, h.2 y Rxy⟩,
+    fun h ↦ ⟨fun y Rxy ↦ (h y Rxy).mp, fun y Rxy ↦ (h y Rxy).mpr⟩⟩
+
+@[grind =]
 lemma not_forces_box : x ⊮ □A ↔ ∃ y, x ⊏ y ∧ y ⊮ A := by simp [forces_box]
 
 @[grind →]
@@ -206,6 +211,21 @@ lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩
   | or A B ihA ihB => exact or_congr ihA ihB
   | imp A B ihA ihB => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
   | box A ih => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih
+
+lemma forces_subst_congr [IsTrans _ M.MRel] {t : Substitution β α} {A : Formula β} {x : M.World}
+    (h₁ : ∀ b, A.ModalizedIn b ∨ x ⊩ s b 🡘 t b) (h₂ : ∀ b, x ⊩ □(s b 🡘 t b)) :
+    x ⊩ A⟦s⟧ ↔ x ⊩ A⟦t⟧ := by
+  induction A generalizing x with
+  | atom b => exact forces_iff.mp ((h₁ b).resolve_left (· rfl)) x (M.iRel_refl x)
+  | falsum => rfl
+  | and A B ihA ihB => exact and_congr (ihA (by grind) h₂) (ihB (by grind) h₂)
+  | or A B ihA ihB => exact or_congr (ihA (by grind) h₂) (ihB (by grind) h₂)
+  | imp A B ihA ihB =>
+    exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦ imp_congr
+      (ihA (by grind) fun b ↦ (h₂ b).mono Rxy) (ihB (by grind) fun b ↦ (h₂ b).mono Rxy)
+  | box A ih =>
+    exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦
+      ih (fun b ↦ .inr <| h₂ b y Rxy) fun b z Ryz ↦ h₂ b z (IsTrans.trans _ _ _ Rxy Ryz)
 
 instance [M.IsGL] : (M.subst s).IsGL where
   toIsTrans := inferInstanceAs (IsTrans _ M.MRel)

@@ -310,31 +310,4 @@ end Derivable
 
 end LJ
 
-variable {L : Language}
-
-/-- A theory proves a sentence if and only if the sentence is derivable in `LJ` from the axioms of
-the theory. -/
-@[grind =]
-lemma Theoryᵢ.provable_iff_derivable {T : Theoryᵢ L} {σ : Sentenceᵢ L} :
-    T ⊢ σ ↔ LJ.Derivable (Rewriting.emb '' T) (σ : Propositionᵢ L) := by
-  constructor
-  · rintro ⟨⟨Γ, hΓ, d⟩⟩
-    use Γ.map Rewriting.emb
-    and_intros
-    · intro ψ hψ
-      obtain ⟨τ, hτ, rfl⟩ := Multiset.mem_map.mp hψ
-      exact Set.mem_image_of_mem _ (hΓ τ hτ)
-    · exact ⟨d⟩
-  · rintro ⟨Δ, hΔ, ⟨d⟩⟩
-    obtain ⟨Γ, hΓ, rfl⟩ : ∃ Γ : Multiset (Sentenceᵢ L),
-        (∀ τ ∈ Γ, τ ∈ T) ∧ Γ.map Rewriting.emb = Δ := by
-      clear d
-      induction Δ using Multiset.induction_on with
-      | empty => exact ⟨0, by simp, by simp⟩
-      | cons ψ Δ ih =>
-        obtain ⟨Γ, hΓ, rfl⟩ := ih fun θ hθ ↦ hΔ θ (Multiset.mem_cons_of_mem hθ)
-        obtain ⟨τ, hτ, rfl⟩ := hΔ ψ (Multiset.mem_cons_self ψ _)
-        exact ⟨τ ::ₘ Γ, by simpa using ⟨hτ, hΓ⟩, by simp⟩
-    exact ⟨⟨Γ, hΓ, d⟩⟩
-
 end FFL.FirstOrder

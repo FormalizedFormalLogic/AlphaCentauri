@@ -4,7 +4,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FefermanProvabil
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.GödelGentzen
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Closure
-public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.GödelGentzen
+public import AlphaCentauri.FirstOrder.Arithmetic.HA.NegativeTranslation
 public import Foundation.FirstOrder.Incompleteness.StandardProvability
 
 /-!

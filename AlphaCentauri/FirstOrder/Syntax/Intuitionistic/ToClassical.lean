@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import Foundation.FirstOrder.LJ.Basic
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
 public import Foundation.FirstOrder.Syntax.Classical.Rew
@@ -299,6 +300,13 @@ lemma allClosure_iff {k : ℕ} {φ : Semiformulaᵢ L ξ k} :
 end IsCoherentImplication
 
 end Semiformulaᵢ
+
+@[simp, grind .]
+lemma Semiformula.hasCoherentAntecedents_toIntuitionistic {n : ℕ} (φ : Semiformula L ξ n) :
+    φⁱ.HasCoherentAntecedents := by
+  induction φ using Semiformula.rec' with
+  | hverum => exact Semiformulaᵢ.IsCoherent.verum.hasCoherentAntecedents
+  | _ => simp [Semiformulaᵢ.neg_def, *]
 
 /-- The theory of the classical readings of the axioms of `T`. -/
 def Theoryᵢ.toClassical (T : Theoryᵢ L) : Theory L := Semiformulaᵢ.toClassical '' T

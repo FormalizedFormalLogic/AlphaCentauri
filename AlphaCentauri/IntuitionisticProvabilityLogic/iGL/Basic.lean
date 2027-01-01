@@ -13,7 +13,7 @@ calculus and with validity in (finite) Kripke models.
 
 namespace FFL.IntuitionisticProvabilityLogic
 
-open Entailment iGL Kripke Kripke.Model Kripke.Model.World
+open Entailment Formula iGL Kripke Kripke.Model Kripke.Model.World
 
 /-- The normal intuitionistic modal logic with the axioms `□A 🡒 □□A` and `□(□A 🡒 A) 🡒 □A`.
 
@@ -128,6 +128,10 @@ theorem iff_valid_finite :
     𝐢𝐆𝐋 ⊢ A ↔ ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → M ⊧ A := by
   classical
   exact provability_TFAE.out 1 4
+
+lemma subst {α : Type*} {β : Type u} {A : Formula α} (h : 𝐢𝐆𝐋 ⊢ A) (s : Substitution α β) :
+    𝐢𝐆𝐋 ⊢ A⟦s⟧ :=
+  iff_valid.mpr fun M _ _ ↦ forces_subst.mp <| sound (M.subst s) h _
 
 end Logic.iGL
 

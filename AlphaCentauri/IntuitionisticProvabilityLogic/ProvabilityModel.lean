@@ -1,0 +1,192 @@
+module
+
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
+
+/-!
+# Provability models for intuitionistic modal logic
+
+Kripke models in which every world carries a set of formulas, and `□A` is forced at a world if `A`
+belongs to the sets of all accessible worlds.
+
+- [Moj22]
+-/
+
+@[expose] public section
+
+namespace FFL.IntuitionisticProvabilityLogic
+
+open Entailment Kripke.Model
+
+/-- A provability model: a Kripke model with a set `theory x` of formulas for every world `x`.
+
+- [Moj22]
+-/
+structure ProvabilityModel (κ α : Type*) extends Kripke.Model κ α where
+  theory : κ → Logic α
+
+namespace ProvabilityModel
+
+variable {κ α : Type*} {P : ProvabilityModel κ α} {x y : P.World} {a : α} {A B : Formula α}
+  {Γ Δ : Set (Formula α)}
+
+/-- Some world sees `x`. -/
+def IsAccessible (x : P.World) : Prop := ∃ u : P.World, u ⊏ x
+
+@[grind →]
+lemma isAccessible_of_mRel (h : x ⊏ y) : IsAccessible y := ⟨x, h⟩
+
+/-! ### Forcing -/
+
+/-- Forcing in a provability model: as in the Kripke model, except that `□A` is forced at `x` if
+`A` belongs to `P.theory y` for every `y` with `x ⊏ y`. -/
+@[grind]
+def Forces (P : ProvabilityModel κ α) (x : P.World) : Formula α → Prop
+  | #a       => P.Val' x a
+  | ⊥        => False
+  | .and A B => Forces P x A ∧ Forces P x B
+  | .or A B  => Forces P x A ∨ Forces P x B
+  | .imp A B => ∀ y : P.World, x ≼ y → Forces P y A → Forces P y B
+  | .box A   => ∀ y : P.World, x ⊏ y → P.theory y ⊢ A
+
+scoped notation:55 x:56 " ⊩[" P "] " A:56 => Forces P x A
+
+scoped notation:55 x:56 " ⊮[" P "] " A:56 => ¬Forces P x A
+
+@[simp, grind =] lemma forces_atom : x ⊩[P] #a ↔ P.Val' x a := Iff.rfl
+
+@[simp, grind .] lemma not_forces_bot : x ⊮[P] ⊥ := id
+
+@[simp, grind .] lemma forces_top : x ⊩[P] ⊤ := fun _ _ ↦ id
+
+@[grind =] lemma forces_and : x ⊩[P] A ⋏ B ↔ x ⊩[P] A ∧ x ⊩[P] B := Iff.rfl
+
+@[grind =] lemma forces_or : x ⊩[P] A ⋎ B ↔ x ⊩[P] A ∨ x ⊩[P] B := Iff.rfl
+
+@[grind =]
+lemma forces_imp : x ⊩[P] A 🡒 B ↔ ∀ y : P.World, x ≼ y → y ⊩[P] A → y ⊩[P] B := Iff.rfl
+
+@[grind =] lemma forces_neg : x ⊩[P] ∼A ↔ ∀ y : P.World, x ≼ y → y ⊮[P] A := Iff.rfl
+
+@[grind =] lemma forces_box : x ⊩[P] □A ↔ ∀ y : P.World, x ⊏ y → P.theory y ⊢ A := Iff.rfl
+
+@[grind =]
+lemma not_forces_box : x ⊮[P] □A ↔ ∃ y : P.World, x ⊏ y ∧ P.theory y ⊬ A := by
+  simp [forces_box, Unprovable]
+
+@[grind →]
+lemma Forces.mono (Rxy : x ≼ y) (h : x ⊩[P] A) : y ⊩[P] A := by
+  induction A generalizing x y with
+  | atom a => exact P.val_persistent Rxy h
+  | falsum => exact h
+  | and A B ihA ihB => exact ⟨ihA Rxy h.1, ihB Rxy h.2⟩
+  | or A B ihA ihB => exact h.imp (ihA Rxy) (ihB Rxy)
+  | imp A B => exact fun z Ryz ↦ h z (P.iRel_trans Rxy Ryz)
+  | box A => exact fun z Ryz ↦ h z (P.mRel_of_iRel_mRel Rxy Ryz)
+
+instance : Semantics (ProvabilityModel κ α) (Formula α) :=
+  ⟨fun P A ↦ ∀ x : P.World, x ⊩[P] A⟩
+
+@[grind =] lemma models_iff : P ⊧ A ↔ ∀ x : P.World, x ⊩[P] A := Iff.rfl
+
+/-! ### Strong forcing -/
+
+/-- `A` is forced at every world reachable from `x` by `⊏`, `x` included. -/
+def StronglyForces (P : ProvabilityModel κ α) (x : P.World) (A : Formula α) : Prop :=
+  ∀ y : P.World, Relation.ReflTransGen P.MRel' x y → y ⊩[P] A
+
+/-- For some `u ⊏ x`, `A` is forced at every world reachable from `u` by `⊏` in at least one
+step. -/
+def PlusForces (P : ProvabilityModel κ α) (x : P.World) (A : Formula α) : Prop :=
+  ∃ u : P.World, u ⊏ x ∧ ∀ v : P.World, Relation.TransGen P.MRel' u v → v ⊩[P] A
+
+scoped notation:55 x:56 " ⊩*[" P "] " A:56 => StronglyForces P x A
+
+scoped notation:55 x:56 " ⊩⁺[" P "] " A:56 => PlusForces P x A
+
+@[grind →]
+lemma PlusForces.isAccessible (h : x ⊩⁺[P] A) : IsAccessible x :=
+  let ⟨u, Rux, _⟩ := h
+  ⟨u, Rux⟩
+
+@[grind →]
+lemma StronglyForces.forces (h : x ⊩*[P] A) : x ⊩[P] A := h x .refl
+
+@[grind →]
+lemma PlusForces.stronglyForces (h : x ⊩⁺[P] A) : x ⊩*[P] A := by
+  obtain ⟨u, Rux, h⟩ := h
+  intro y Rxy
+  exact h y <| .head' Rux Rxy
+
+@[grind →]
+lemma StronglyForces.mono (Rxy : x ≼ y) (h : x ⊩*[P] A) : y ⊩*[P] A := by
+  intro z Ryz
+  rcases Relation.ReflTransGen.cases_head Ryz with rfl | ⟨w, Ryw, Rwz⟩
+  · exact h.forces.mono Rxy
+  · exact h z <| .head (P.mRel_of_iRel_mRel Rxy Ryw) Rwz
+
+/-- In a transitive model, if `u` is an immediate predecessor of `x`, then `x ⊩⁺[P] A` means that
+`A` is forced at every world seen by `u`. -/
+lemma plusForces_iff_of_immediate_predecessor [IsTrans κ P.MRel'] {u : P.World} (Rux : u ⊏ x)
+    (h : ∀ v : P.World, v ⊏ x → v ≼ u ∨ ∃ w : P.World, v ⊏ w ∧ w ≼ u) :
+    x ⊩⁺[P] A ↔ ∀ v : P.World, u ⊏ v → v ⊩[P] A := by
+  constructor
+  · rintro ⟨w, Rwx, hw⟩ v Ruv
+    apply hw v <| .single _
+    rcases h w Rwx with Rwu | ⟨z, Rwz, Rzu⟩
+    · exact P.mRel_of_iRel_mRel Rwu Ruv
+    · exact _root_.trans Rwz <| P.mRel_of_iRel_mRel Rzu Ruv
+  · intro hu
+    use u, Rux
+    intro v Ruv
+    rw [Relation.transGen_eq_self] at Ruv
+    exact hu v Ruv
+
+/-! ### Fullness -/
+
+/-- Every `A` in `Γ` with `x ⊩⁺[P] A` belongs to `P.theory x`. -/
+def IsFull (P : ProvabilityModel κ α) (Γ : Set (Formula α)) : Prop :=
+  ∀ A ∈ Γ, ∀ x : P.World, x ⊩⁺[P] A → P.theory x ⊢ A
+
+/-- Every `A` in `Γ` with `x ⊩*[P] A` belongs to `P.theory x`, for accessible `x`. -/
+def IsStronglyFull (P : ProvabilityModel κ α) (Γ : Set (Formula α)) : Prop :=
+  ∀ A ∈ Γ, ∀ x : P.World, IsAccessible x → x ⊩*[P] A → P.theory x ⊢ A
+
+lemma IsFull.of_subset (h : Γ ⊆ Δ) (hΔ : P.IsFull Δ) : P.IsFull Γ :=
+  fun A hA ↦ hΔ A (h hA)
+
+lemma IsStronglyFull.of_subset (h : Γ ⊆ Δ) (hΔ : P.IsStronglyFull Δ) : P.IsStronglyFull Γ :=
+  fun A hA ↦ hΔ A (h hA)
+
+@[grind →]
+lemma IsStronglyFull.isFull (hΓ : P.IsStronglyFull Γ) : P.IsFull Γ :=
+  fun A hA x h ↦ hΓ A hA x h.isAccessible h.stronglyForces
+
+/-! ### Properties of the sets of formulas -/
+
+/-- The set of an accessible world contains only formulas forced there. -/
+def IsLocallySound (P : ProvabilityModel κ α) : Prop :=
+  ∀ x : P.World, IsAccessible x → ∀ A, P.theory x ⊢ A → x ⊩[P] A
+
+/-- The set of every accessible world contains the theorems of intuitionistic logic and is closed
+under modus ponens. -/
+def IsIntuitionistic (P : ProvabilityModel κ α) : Prop :=
+  ∀ x : P.World, IsAccessible x → Entailment.Int (P.theory x)
+
+def ClosedUnderNec (P : ProvabilityModel κ α) : Prop :=
+  ∀ x : P.World, IsAccessible x → ∀ A, P.theory x ⊢ A → P.theory x ⊢ □A
+
+/-! ### Soundness -/
+
+/-- Every theorem of `L` is forced at every world and belongs to the set of every accessible
+world. -/
+def StronglySound (P : ProvabilityModel κ α) (L : Logic α) : Prop :=
+  ∀ A, L ⊢ A → P ⊧ A ∧ ∀ x : P.World, IsAccessible x → P.theory x ⊢ A
+
+lemma StronglySound.sound {L : Logic α} (h : P.StronglySound L) : Sound L P :=
+  ⟨fun hA ↦ (h _ hA).1⟩
+
+end ProvabilityModel
+
+end FFL.IntuitionisticProvabilityLogic
+
+end

@@ -292,19 +292,6 @@ lemma derivable_all_not_lt_or {Γ : LJ.Sequent ℒₒᵣ} {θ : Semiproposition�
   rw [subst_ballMatrix, app_subst_fbar_zero_comp_shift_eq_free] at hb'
   exact hb'.mp (.assumption _ _)
 
-/-! ## Universal closures -/
-
-/-- `𝗛𝗔` proves a universal closure if its instance at pairwise distinct free variables is
-derivable. -/
-@[grind →]
-lemma provable_allClosure_of_derivable {k : ℕ} {χ : Semisentenceᵢ ℒₒᵣ k}
-    (h : 0 ⊢ᴵ[𝗛𝗔]
-      some ((Rewriting.emb χ : Semipropositionᵢ ℒₒᵣ k) ⇜ fun i ↦ &(i : ℕ))) :
-    𝗛𝗔 ⊢ ∀¹* χ := by
-  apply derivable_zero_iff.mp
-  rw [Rewriting.emb_allClosure]
-  exact h.allClosure_of_subst_fvar
-
 end HeytingArithmetic
 
 end FFL.FirstOrder.Arithmetic

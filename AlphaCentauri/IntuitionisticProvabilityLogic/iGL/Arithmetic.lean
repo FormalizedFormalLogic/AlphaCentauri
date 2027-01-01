@@ -56,6 +56,16 @@ theorem subset_provabilityLogicRelativeTo {α : Type*} {T₀ T U : ArithmeticThe
     {𝔅 : Provabilityᵢ T₀ T} [𝔅.HBL] : (𝐢𝐆𝐋 : Logic α) ⊆ T.provabilityLogicRelativeTo 𝔅 U :=
   fun _ h _ ↦ WeakerThan.pbl (arithmetical_soundness h)
 
+/-- `𝐢𝐆𝐋` is contained in the provability logic of `T` for `𝔅` relative to `U` under the
+realizations in any class `Γ`.
+
+- [AM18]
+-/
+theorem subset_provabilityLogicRelativeToOn {α : Type*} {T₀ T U : ArithmeticTheoryᵢ}
+    [Diagonalizationᵢ T₀] [T₀ ⪯ T] [T₀ ⪯ U] {𝔅 : Provabilityᵢ T₀ T} [𝔅.HBL]
+    {Γ : ArithmeticSentence → Prop} : (𝐢𝐆𝐋 : Logic α) ⊆ T.provabilityLogicRelativeToOn 𝔅 U Γ :=
+  fun _ h _ ↦ WeakerThan.pbl (arithmetical_soundness h)
+
 /-- `𝐢𝐆𝐋` is contained in the provability logic of `𝗛𝗔`.
 
 - [Vis82]

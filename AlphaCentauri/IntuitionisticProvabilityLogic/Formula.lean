@@ -7,8 +7,9 @@ public import Mathlib.Data.Finset.Sum
 /-!
 # Intuitionistic modal formulas
 
-Formulas with the connectives `⊥`, `⋏`, `⋎`, `🡒` and `□`, their subformulas and atoms, the
-substitution of formulas for atoms, and the action of `□` on finite sets of formulas.
+Formulas with the connectives `⊥`, `⋏`, `⋎`, `🡒` and `□`, the formulas whose implications are all
+inside boxes, subformulas and atoms, the substitution of formulas for atoms, and the action of `□`
+on finite sets of formulas.
 -/
 
 @[expose] public section
@@ -96,6 +97,27 @@ def cases' {C : Formula α → Sort*}
   | .or A B  => or A B
   | .imp A B => imp A B
   | .box A   => box A
+
+/-! ### Implications inside boxes -/
+
+/-- Every implication in `A`, including those of negations and of `⊤`, is inside a box. -/
+@[grind]
+def ImpModalized : Formula α → Prop
+  | #_       => True
+  | ⊥        => True
+  | .and A B => A.ImpModalized ∧ B.ImpModalized
+  | .or A B  => A.ImpModalized ∧ B.ImpModalized
+  | .imp _ _ => False
+  | .box _   => True
+
+@[simp, grind .] lemma impModalized_atom {a : α} : (#a).ImpModalized := trivial
+@[simp, grind .] lemma impModalized_bot : (⊥ : Formula α).ImpModalized := trivial
+@[simp, grind =]
+lemma impModalized_and : (A ⋏ B).ImpModalized ↔ A.ImpModalized ∧ B.ImpModalized := Iff.rfl
+@[simp, grind =]
+lemma impModalized_or : (A ⋎ B).ImpModalized ↔ A.ImpModalized ∧ B.ImpModalized := Iff.rfl
+@[simp, grind .] lemma not_impModalized_imp : ¬(A 🡒 B).ImpModalized := id
+@[simp, grind .] lemma impModalized_box : (□A).ImpModalized := trivial
 
 variable [DecidableEq α]
 

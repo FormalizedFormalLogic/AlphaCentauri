@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Coding
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Depth
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import Foundation.FirstOrder.LJ.GoedelGentzen
 
@@ -137,6 +137,40 @@ lemma bvᵢ_doubleNegationᵢ {p : V} (h : IsUFormula L p) :
 lemma IsSemiformula.doubleNegationᵢ {n p : V} (h : IsSemiformula L n p) :
     IsSemiformulaᵢ L n (Bootstrapping.doubleNegationᵢ L p) :=
   ⟨h.isUFormula.doubleNegationᵢ, by simpa [h.isUFormula] using h.bv_le⟩
+
+@[grind .]
+lemma depthᵢ_doubleNegationᵢ_le {p : V} (h : IsUFormula L p) :
+    depthᵢ L (doubleNegationᵢ L p) ≤ 3 * formulaComplexity L p + 2 := by
+  have h₁ {a b : V} (h : a ≤ b) : 3 * a + 2 ≤ 3 * b + 2 := by gcongr
+  have h₂ {a b c d : V} (h : a ≤ 3 * b + 2) (h' : c ≤ 3 * d + 2) : max a c ≤ 3 * max b d + 2 :=
+    max_le (h.trans <| h₁ <| le_max_left b d) (h'.trans <| h₁ <| le_max_right b d)
+  have e (a : V) : 3 * (a + 1) + 2 = 3 * a + 2 + 1 + 1 + 1 := by
+    rw [mul_add, mul_one, ← two_add_one_eq_three, ← one_add_one_eq_two]
+    abel
+  induction h using IsUFormula.ISigma1.sigma1_succ_induction with
+  | definable => definability
+  | rel k R v hR hv => simp [hR, hv, one_add_one_eq_two]
+  | nrel k R v hR hv => simp [hR, hv]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq =>
+    rw [doubleNegationᵢ_and hp hq, depthᵢ_and hp.doubleNegationᵢ hq.doubleNegationᵢ,
+      formulaComplexity_and hp hq, e]
+    exact (h₂ ihp ihq).trans <| by simp [add_assoc]
+  | or p q hp hq ihp ihq =>
+    have e' : depthᵢ L (doubleNegationᵢ L (p ^⋎ q)) =
+        max (depthᵢ L (doubleNegationᵢ L p)) (depthᵢ L (doubleNegationᵢ L q)) + 1 + 1 := by
+      simp [hp, hq, max_add_add_right]
+    rw [e', formulaComplexity_or hp hq, e]
+    exact (add_le_add_left (add_le_add_left (h₂ ihp ihq) 1) 1).trans <| by simp
+  | all p hp ih =>
+    rw [doubleNegationᵢ_all hp, depthᵢ_all hp.doubleNegationᵢ, formulaComplexity_all hp, e]
+    exact (add_le_add_left ih 1).trans <| by simp [add_assoc]
+  | exs p hp ih =>
+    have e' : depthᵢ L (doubleNegationᵢ L (^∃ p)) = depthᵢ L (doubleNegationᵢ L p) + 1 + 1 + 1 := by
+      simp [hp]
+    rw [e', formulaComplexity_ex hp, e]
+    gcongr
 
 @[grind =]
 lemma shiftᵢ_doubleNegationᵢ {p : V} (h : IsUFormula L p) :

@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.ToClassical
 public import Foundation.FirstOrder.LJ.GoedelGentzen
 
@@ -57,6 +58,23 @@ def exsToNeg {φ : Semipropositionᵢ L 1} :
       cast (specialize (eta (∀¹ ∼shift φ)) &0) rfl (by simp [neg_def])
   cast (negativeExists (Γ := 0) (Ξ := (∼(∀¹ ∼φ) : Propositionᵢ L)) (φ := φ) <|
     cast d (by simp) (by simp [neg_def])) (by simp) rfl
+
+/-- The intuitionistic reading of a classical proposition derives its negative translation. -/
+def doubleNegationOfToIntuitionistic : (φ : Proposition L) → ⦃φⁱ⦄ ⊢ᴸᴶ¹ φᴺ
+  | ⊤ => positiveImply ((eta ⊥).weakening (φ := ⊤)).cast
+  | ⊥ => eta _
+  | .rel r v => dni (eta _)
+  | .nrel r v => eta _
+  | φ ⋏ ψ => andMap (doubleNegationOfToIntuitionistic φ) (doubleNegationOfToIntuitionistic ψ)
+  | φ ⋎ ψ =>
+    cutOne (orMap (doubleNegationOfToIntuitionistic φ) (doubleNegationOfToIntuitionistic ψ)) orToNeg
+  | ∀¹ φ =>
+    allMap (φ := φⁱ) (ψ := φᴺ)
+      ((doubleNegationOfToIntuitionistic (free φ)).cast (by simp) (by simp))
+  | ∃¹ φ =>
+    cutOne (exsMap (φ := φⁱ) (ψ := φᴺ)
+      ((doubleNegationOfToIntuitionistic (free φ)).cast (by simp) (by simp))) exsToNeg
+  termination_by φ => φ.complexity
 
 def dnAnd {φ ψ : Propositionᵢ L} :
     ⦃∼∼φ ⋏ ∼∼ψ⦄ ⊢ᴸᴶ¹ (∼∼(φ ⋏ ψ) : Propositionᵢ L) :=

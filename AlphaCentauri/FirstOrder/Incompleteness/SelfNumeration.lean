@@ -122,9 +122,12 @@ private lemma exists_forall_mem_codes (b : U.Binumeration U) : ∃ α : Arithmet
 
 /-- If a formula binumerates the axioms of `U` in `U`, then the provable and the refutable sentences
 are separated in `U` by a formula. -/
-lemma exists_separation_of_binumeration [Consistent U] (b : U.Binumeration U) :
+lemma exists_separation_of_binumeration (b : U.Binumeration U) :
     ∃ θ : ArithmeticSemisentence 1, ∀ σ : ArithmeticSentence,
       (U ⊢ σ → U ⊢ θ/[⌜σ⌝]) ∧ (U ⊢ ∼σ → U ⊢ ∼θ/[⌜σ⌝]) := by
+  by_cases hU : Inconsistent U
+  · exact ⟨⊤, fun _ ↦ ⟨fun _ ↦ hU _, fun _ ↦ hU _⟩⟩
+  replace hU : Consistent U := not_inconsistent_iff_consistent.mp hU
   obtain ⟨R, hR, h₁⟩ := exists_computablePred_ofCodes .id
   obtain ⟨S, hS, h₂⟩ := exists_computablePred_ofCodes Sentence.computable_neg
   obtain ⟨ρ, -, hρ⟩ := R0.exists_sigma1_of_computablePred hR

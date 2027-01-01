@@ -149,6 +149,24 @@ private lemma derivable_friedman_imp_or_of_rew {n : ℕ} {φ : ArithmeticSemipro
     obtain rfl := Set.mem_singleton_iff.mp hR
     exact .of_mem (by simp [Semiformula.Operator.lt_def])
 
+/-- For a `𝚺ᴬ₁` formula `φ`, `𝗛𝗔` proves that the Friedman translation of `φⁱ` by `A` is equivalent
+to `φⁱ ⋎ A`, where `φ` and `A` may share free variables.
+
+- [Vis82] -/
+theorem provable_allClosure_friedmanTranslation_toIntuitionistic_iff {n : ℕ}
+    {φ : ArithmeticSemisentence n} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (A : Semisentenceᵢ ℒₒᵣ n) :
+    𝗛𝗔 ⊢ ∀¹* (φⁱ^[A] 🡘 φⁱ ⋎ A) := by
+  rw [provable_allClosure_iff]
+  simp only [Rewriting.emb, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_or, LogicalConnective.iff,
+    Semiformulaᵢ.rew_friedmanTranslation, ← Semiformula.toIntuitionistic_rew]
+  apply Derivable.and_intro <;> apply Derivable.imply_intro <;> rw [zero_add]
+  · exact derivable_friedman_imp_or_of_rew (φ := Rewriting.emb φ) (by simpa using hφ) _ _
+  · apply Derivable.or_elim (.of_mem (Multiset.mem_singleton_self _))
+    · exact (Derivable.assumption _ _).trans_lj
+        (LJ.Derivation.friedmanTranslationOfHasCoherentAntecedents _ _ (by simp))
+    · exact (Derivable.assumption _ _).trans_lj (LJ.Derivation.friedmanTranslationIntro _ _)
+
 variable {σ : ArithmeticSentence}
 
 /-- For a `Σ₁` sentence `σ`, `𝗛𝗔` proves that the Friedman translation of `σⁱ` by `A` is equivalent
@@ -157,19 +175,43 @@ to `σⁱ ⋎ A`.
 - [Vis82] -/
 @[grind .]
 theorem provable_friedmanTranslation_toIntuitionistic_iff (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
-    (A : Sentenceᵢ ℒₒᵣ) : 𝗛𝗔 ⊢ (σⁱ)^[A] 🡘 σⁱ ⋎ A := by
-  apply derivable_zero_iff.mp
-  simp only [Rewriting.emb, LogicalConnective.HomClass.map_imply,
-    LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_or, LogicalConnective.iff,
-    Semiformulaᵢ.rew_friedmanTranslation,
-    ← Semiformula.toIntuitionistic_rew]
-  apply Derivable.and_intro <;> apply Derivable.imply_intro <;> rw [zero_add]
-  · simpa using derivable_friedman_imp_or_of_rew
-      (φ := (Rewriting.emb σ : ArithmeticProposition)) (by simpa using hσ) Rew.id _
-  · apply Derivable.or_elim (.of_mem (Multiset.mem_singleton_self _))
-    · exact (Derivable.assumption _ _).trans_lj
-        (LJ.Derivation.friedmanTranslationOfHasCoherentAntecedents _ _ (by simp))
-    · exact (Derivable.assumption _ _).trans_lj (LJ.Derivation.friedmanTranslationIntro _ _)
+    (A : Sentenceᵢ ℒₒᵣ) : 𝗛𝗔 ⊢ (σⁱ)^[A] 🡘 σⁱ ⋎ A :=
+  provable_allClosure_friedmanTranslation_toIntuitionistic_iff hσ A
+
+/-- `σ` is equivalent in `𝗛𝗔` to the intuitionistic reading of a `𝚺ᴬ₁` sentence. The class is that
+of `Hierarchy`, which contains the sentences with bounded quantifiers. -/
+def IsSigma1 (σ : Sentenceᵢ ℒₒᵣ) : Prop :=
+  ∃ ρ : ArithmeticSentence, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ρ ∧ 𝗛𝗔 ⊢ σ 🡘 ρⁱ
+
+@[simp, grind .]
+lemma isSigma1_toIntuitionistic (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) : IsSigma1 σⁱ :=
+  ⟨σ, hσ, Entailment.E_id⟩
+
+@[simp, grind .]
+lemma isSigma1_bot : IsSigma1 ⊥ := isSigma1_toIntuitionistic (σ := ⊥) (by simp)
+
+namespace IsSigma1
+
+variable {σ τ : Sentenceᵢ ℒₒᵣ}
+
+@[grind →]
+lemma of_provable_iff (h : 𝗛𝗔 ⊢ σ 🡘 τ) (hτ : IsSigma1 τ) : IsSigma1 σ :=
+  have ⟨ρ, hρ, hτ⟩ := hτ
+  ⟨ρ, hρ, Entailment.E_trans h hτ⟩
+
+@[simp, grind .]
+lemma and (hσ : IsSigma1 σ) (hτ : IsSigma1 τ) : IsSigma1 (σ ⋏ τ) :=
+  have ⟨ρ₁, h₁, hσ⟩ := hσ
+  have ⟨ρ₂, h₂, hτ⟩ := hτ
+  ⟨ρ₁ ⋏ ρ₂, by simp [h₁, h₂], Entailment.EKK_of_E_of_E hσ hτ⟩
+
+@[simp, grind .]
+lemma or (hσ : IsSigma1 σ) (hτ : IsSigma1 τ) : IsSigma1 (σ ⋎ τ) :=
+  have ⟨ρ₁, h₁, hσ⟩ := hσ
+  have ⟨ρ₂, h₂, hτ⟩ := hτ
+  ⟨ρ₁ ⋎ ρ₂, by simp [h₁, h₂], Entailment.EAA_of_E_of_E hσ hτ⟩
+
+end IsSigma1
 
 lemma provable_lem_of_provable_dne_sigma1 (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
     (h : 𝗛𝗔 ⊢ ∼∼σⁱ 🡒 σⁱ) : 𝗛𝗔 ⊢ σⁱ ⋎ ∼σⁱ := by

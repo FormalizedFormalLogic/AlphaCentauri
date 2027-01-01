@@ -52,6 +52,66 @@ class Montagna where
   montagna {σ τ χ : Sentenceᵢ L} : T₀ ⊢ 𝔓 σ τ 🡒 𝔓 (𝔅 χ 🡒 σ) (𝔅 χ 🡒 τ)
 export Montagna (montagna)
 
+/-- `IsWeakening Δ β ε φ` says that `φ` is a weakening of `ε` by `β`: each of the sentences of which
+`ε` is composed by `⋏` and `⋎` is replaced by its implication from `β`, except that members of `Δ`
+may be left as they are.
+
+- [Vis02]
+-/
+inductive IsWeakening {L : Language} (Δ : Set (Sentenceᵢ L)) (β : Sentenceᵢ L) :
+    Sentenceᵢ L → Sentenceᵢ L → Prop
+  | imp (ε : Sentenceᵢ L) : IsWeakening Δ β ε (β 🡒 ε)
+  | of_mem {ε : Sentenceᵢ L} : ε ∈ Δ → IsWeakening Δ β ε ε
+  | and {ε ε' φ φ' : Sentenceᵢ L} :
+    IsWeakening Δ β ε φ → IsWeakening Δ β ε' φ' → IsWeakening Δ β (ε ⋏ ε') (φ ⋏ φ')
+  | or {ε ε' φ φ' : Sentenceᵢ L} :
+    IsWeakening Δ β ε φ → IsWeakening Δ β ε' φ' → IsWeakening Δ β (ε ⋎ ε') (φ ⋎ φ')
+
+attribute [simp, grind .] IsWeakening.imp
+attribute [grind <=] IsWeakening.of_mem IsWeakening.and IsWeakening.or
+
+section
+
+variable {L : Language} {Δ : Set (Sentenceᵢ L)} {β : Sentenceᵢ L}
+
+lemma IsWeakening.disj' {ι : Type*} {s : Finset ι} {ε φ : ι → Sentenceᵢ L} (hΔ : ⊥ ∈ Δ)
+    (h : ∀ i ∈ s, IsWeakening Δ β (ε i) (φ i)) :
+    IsWeakening Δ β (⩖ i ∈ s, ε i) (⩖ i ∈ s, φ i) := by
+  simp only [← Finset.mem_toList] at h
+  rw [Finset.disj', Finset.disj']
+  generalize s.toList = l at h ⊢
+  induction l using List.induction_with_singleton' with
+  | hnil => exact .of_mem hΔ
+  | hsingle i => exact h i (by simp)
+  | hcons i j l ih => exact .or (h i (by simp)) <| ih fun i hi ↦ h i (by simp [hi])
+
+open Classical in
+/-- `ε` itself if `ε ∈ Δ`, and `β 🡒 ε` otherwise. -/
+noncomputable def guard (Δ : Set (Sentenceᵢ L)) (β ε : Sentenceᵢ L) : Sentenceᵢ L :=
+  if ε ∈ Δ then ε else β 🡒 ε
+
+@[simp, grind .]
+lemma isWeakening_guard (Δ : Set (Sentenceᵢ L)) (β ε : Sentenceᵢ L) :
+    IsWeakening Δ β ε (guard Δ β ε) := by
+  rw [guard]
+  split_ifs with h
+  · exact .of_mem h
+  · exact .imp ε
+
+end
+
+open Classical in
+/-- Visser's scheme for the sentences in `Δ`.
+
+- [Vis02]
+- [Moj22]
+-/
+class Visser (Δ : Set (Sentenceᵢ L)) where
+  visser (s : Finset (Sentenceᵢ L × Sentenceᵢ L)) (t : Finset (Sentenceᵢ L)) :
+    T₀ ⊢ 𝔓 ((⩕ p ∈ s, p.1 🡒 p.2) 🡒 ⩖ ε ∈ t, ε)
+      (⩖ ε ∈ s.image Prod.fst ∪ t, guard Δ (⩕ p ∈ s, p.1 🡒 p.2) ε)
+export Visser (visser)
+
 variable {𝔓} {σ τ χ : Sentenceᵢ L}
 
 section Basic

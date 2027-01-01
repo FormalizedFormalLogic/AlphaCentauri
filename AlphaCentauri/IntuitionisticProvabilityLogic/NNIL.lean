@@ -109,8 +109,8 @@ lemma and_mem_outerClosedSelfCompleteNNIL (hA : A ∈ outerClosedSelfCompleteNNI
 lemma or_mem_outerClosedSelfCompleteNNIL : A ⋎ B ∈ outerClosedSelfCompleteNNIL ↔
     A ∈ outerClosedSelfCompleteNNIL ∧ B ∈ outerClosedSelfCompleteNNIL := by grind
 
-lemma top_and_box_top_mem_outerClosedSelfCompleteNNIL :
-    (⊤ ⋏ □⊤ : Formula (ν ⊕ π)) ∈ outerClosedSelfCompleteNNIL := by simp
+lemma boxdot_top_mem_outerClosedSelfCompleteNNIL :
+    (⊡⊤ : Formula (ν ⊕ π)) ∈ outerClosedSelfCompleteNNIL := by simp
 
 end Formula
 

@@ -29,13 +29,12 @@ translation, it does not translate inside boxes.
 
 - [Moj22] -/
 def gödelTranslation : Formula (ν ⊕ π) → Formula (ν ⊕ π)
-  | .atom (.inl x) => atom (.inl x) ⋏ □(atom (.inl x))
+  | .atom (.inl x) => ⊡(atom (.inl x))
   | .atom (.inr p) => atom (.inr p)
   | .falsum        => ⊥
   | .and A B       => A.gödelTranslation ⋏ B.gödelTranslation
   | .or A B        => A.gödelTranslation ⋎ B.gödelTranslation
-  | .imp A B       =>
-    (A.gödelTranslation 🡒 B.gödelTranslation) ⋏ □(A.gödelTranslation 🡒 B.gödelTranslation)
+  | .imp A B       => ⊡(A.gödelTranslation 🡒 B.gödelTranslation)
   | .box A         => □A
 
 /-- The variant of `Formula.gödelTranslation` that leaves the variables unchanged.
@@ -46,19 +45,18 @@ def gödelTranslationImp : Formula (ν ⊕ π) → Formula (ν ⊕ π)
   | .falsum  => ⊥
   | .and A B => A.gödelTranslationImp ⋏ B.gödelTranslationImp
   | .or A B  => A.gödelTranslationImp ⋎ B.gödelTranslationImp
-  | .imp A B => (A.gödelTranslationImp 🡒 B.gödelTranslationImp) ⋏
-      □(A.gödelTranslationImp 🡒 B.gödelTranslationImp)
+  | .imp A B => ⊡(A.gödelTranslationImp 🡒 B.gödelTranslationImp)
   | .box A   => □A
 
 @[simp, grind =]
-lemma gödelTranslation_atom_inl : (atom (.inl x) : Formula (ν ⊕ π)).gödelTranslation =
-    atom (.inl x) ⋏ □(atom (.inl x)) := rfl
+lemma gödelTranslation_atom_inl :
+    (atom (.inl x) : Formula (ν ⊕ π)).gödelTranslation = ⊡(atom (.inl x)) := rfl
 @[simp, grind =]
 lemma gödelTranslation_atom_inr :
     (atom (.inr p) : Formula (ν ⊕ π)).gödelTranslation = atom (.inr p) := rfl
 @[simp, grind =] lemma gödelTranslation_bot : (⊥ : Formula (ν ⊕ π)).gödelTranslation = ⊥ := rfl
 @[simp, grind =]
-lemma gödelTranslation_top : (⊤ : Formula (ν ⊕ π)).gödelTranslation = ⊤ ⋏ □⊤ := rfl
+lemma gödelTranslation_top : (⊤ : Formula (ν ⊕ π)).gödelTranslation = ⊡⊤ := rfl
 @[simp, grind =]
 lemma gödelTranslation_and :
     (A ⋏ B).gödelTranslation = A.gödelTranslation ⋏ B.gödelTranslation := rfl
@@ -66,11 +64,11 @@ lemma gödelTranslation_and :
 lemma gödelTranslation_or :
     (A ⋎ B).gödelTranslation = A.gödelTranslation ⋎ B.gödelTranslation := rfl
 @[simp, grind =]
-lemma gödelTranslation_imp : (A 🡒 B).gödelTranslation =
-    (A.gödelTranslation 🡒 B.gödelTranslation) ⋏ □(A.gödelTranslation 🡒 B.gödelTranslation) := rfl
+lemma gödelTranslation_imp :
+    (A 🡒 B).gödelTranslation = ⊡(A.gödelTranslation 🡒 B.gödelTranslation) := rfl
 @[simp, grind =]
 lemma gödelTranslation_neg :
-    (∼A).gödelTranslation = ∼A.gödelTranslation ⋏ □(∼A.gödelTranslation) := rfl
+    (∼A).gödelTranslation = ⊡(∼A.gödelTranslation) := rfl
 @[simp, grind =] lemma gödelTranslation_box : (□A).gödelTranslation = □A := rfl
 
 @[simp, grind =]
@@ -78,7 +76,7 @@ lemma gödelTranslationImp_atom {a : ν ⊕ π} : (atom a).gödelTranslationImp 
 @[simp, grind =]
 lemma gödelTranslationImp_bot : (⊥ : Formula (ν ⊕ π)).gödelTranslationImp = ⊥ := rfl
 @[simp, grind =]
-lemma gödelTranslationImp_top : (⊤ : Formula (ν ⊕ π)).gödelTranslationImp = ⊤ ⋏ □⊤ := rfl
+lemma gödelTranslationImp_top : (⊤ : Formula (ν ⊕ π)).gödelTranslationImp = ⊡⊤ := rfl
 @[simp, grind =]
 lemma gödelTranslationImp_and :
     (A ⋏ B).gödelTranslationImp = A.gödelTranslationImp ⋏ B.gödelTranslationImp := rfl
@@ -86,12 +84,11 @@ lemma gödelTranslationImp_and :
 lemma gödelTranslationImp_or :
     (A ⋎ B).gödelTranslationImp = A.gödelTranslationImp ⋎ B.gödelTranslationImp := rfl
 @[simp, grind =]
-lemma gödelTranslationImp_imp : (A 🡒 B).gödelTranslationImp =
-    (A.gödelTranslationImp 🡒 B.gödelTranslationImp) ⋏
-      □(A.gödelTranslationImp 🡒 B.gödelTranslationImp) := rfl
+lemma gödelTranslationImp_imp :
+    (A 🡒 B).gödelTranslationImp = ⊡(A.gödelTranslationImp 🡒 B.gödelTranslationImp) := rfl
 @[simp, grind =]
 lemma gödelTranslationImp_neg :
-    (∼A).gödelTranslationImp = ∼A.gödelTranslationImp ⋏ □(∼A.gödelTranslationImp) := rfl
+    (∼A).gödelTranslationImp = ⊡(∼A.gödelTranslationImp) := rfl
 @[simp, grind =] lemma gödelTranslationImp_box : (□A).gödelTranslationImp = □A := rfl
 
 @[simp, grind =]
@@ -139,8 +136,8 @@ lemma atom_inl_notMem_selfComplete : (atom (.inl x) : Formula (ν ⊕ π)) ∉ s
   | _ => simp at h
 
 @[simp, grind .]
-lemma atom_inl_and_box_mem_selfComplete :
-    (atom (.inl x) ⋏ □(atom (.inl x)) : Formula (ν ⊕ π)) ∈ selfComplete := ⟨atom (.inl x), rfl⟩
+lemma boxdot_atom_inl_mem_selfComplete :
+    (⊡(atom (.inl x)) : Formula (ν ⊕ π)) ∈ selfComplete := ⟨atom (.inl x), rfl⟩
 
 @[simp, grind .]
 lemma atom_inr_mem_selfComplete : (atom (.inr p) : Formula (ν ⊕ π)) ∈ selfComplete :=
@@ -150,7 +147,7 @@ lemma atom_inr_mem_selfComplete : (atom (.inr p) : Formula (ν ⊕ π)) ∈ self
 lemma bot_mem_selfComplete : (⊥ : Formula (ν ⊕ π)) ∈ selfComplete := ⟨⊥, rfl⟩
 
 @[simp, grind .]
-lemma top_and_box_top_mem_selfComplete : (⊤ ⋏ □⊤ : Formula (ν ⊕ π)) ∈ selfComplete := ⟨⊤, rfl⟩
+lemma boxdot_top_mem_selfComplete : (⊡⊤ : Formula (ν ⊕ π)) ∈ selfComplete := ⟨⊤, rfl⟩
 
 @[simp, grind .]
 lemma box_mem_selfComplete : □A ∈ selfComplete := ⟨□A, rfl⟩
@@ -219,18 +216,18 @@ lemma gödelTranslation_imp_box (A : Formula (ν ⊕ π)) :
   induction A with
   | atom a =>
     rcases a with x | p
-    · exact and_box_imp_box (h4 _)
+    · exact boxdot_imp_box_boxdot (h4 _)
     · exact hCPp p
   | falsum => exact efq
   | and A B ihA ihB => exact C_trans (CKK_of_C_of_C ihA ihB) box_and
   | or A B ihA ihB => exact left_A_intro (C_trans ihA <| box_mono or₁) (C_trans ihB <| box_mono or₂)
-  | imp A B => exact and_box_imp_box (h4 _)
+  | imp A B => exact boxdot_imp_box_boxdot (h4 _)
   | box A => exact h4 A
 
 lemma gödelTranslation_curry {C : Formula (ν ⊕ π)}
     (h : normalOf 𝔸 ⊢ (A ⋏ B).gödelTranslation 🡒 C.gödelTranslation) :
     normalOf 𝔸 ⊢ A.gödelTranslation 🡒 (B 🡒 C).gödelTranslation :=
-  imp_and_box_of_and_imp (gödelTranslation_imp_box h4 hCPp A) h
+  imp_boxdot_of_and_imp (gödelTranslation_imp_box h4 hCPp A) h
 
 end
 

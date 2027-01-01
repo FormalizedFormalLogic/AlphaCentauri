@@ -57,34 +57,34 @@ private lemma models_of_subsimulatedBy {P P' : PointedModel α} (hA : A.IsNNIL)
       · intro h y Rxy hy
         exact (ihD (by grind) y).mpr <| h _ Rxy.left <| (ihC (by grind) y).mp hy
   exact (h₂ B (by simp) _).mp <| models_of_provable_imp h <|
-    subsimulatedBy_iff.mp h₁ A hA (by simp) hPA
+    subsimulatedBy_iff.mp h₁ ⟨A, hA⟩ (by simp) hPA
 
 namespace Logic.Int
 
 /-- For an `NNIL` formula `A` and a finite set `X` of atoms there is an `NNIL` formula with atoms in
 `X` which implies the same formulas as `A`, among those which have only atoms in `X` in common with
 `A`. -/
-theorem exists_nnil_uniform_interpolant (X : Finset α) (hA : A.IsNNIL) :
-    ∃ C : Formula α, C.IsNNIL ∧ (∀ a ∈ C.atoms, a ∈ X) ∧
-      ∀ B : Formula α, (∀ a ∈ A.atoms, a ∈ B.atoms → a ∈ X) → (𝐈𝐧𝐭 ⊢ A 🡒 B ↔ 𝐈𝐧𝐭 ⊢ C 🡒 B) := by
-  obtain ⟨C, hC, hCX, hAC, h⟩ := exists_nnil_models_iff.{0} X A
-  use C, hC, hCX
+theorem exists_nnil_uniform_interpolant (X : Finset α) (A : Formula.NNIL α) :
+    ∃ C : Formula.NNIL α, (∀ a ∈ C.val.atoms, a ∈ X) ∧ ∀ B : Formula α,
+      (∀ a ∈ A.val.atoms, a ∈ B.atoms → a ∈ X) → (𝐈𝐧𝐭 ⊢ A.val 🡒 B ↔ 𝐈𝐧𝐭 ⊢ C.val 🡒 B) := by
+  obtain ⟨C, hCX, hAC, h⟩ := exists_nnil_models_iff.{0} X A.val
+  use C, hCX
   intro B hX
   constructor
   · intro hAB
     apply provable_iff_forall_kripke.mpr
     intro κ M x y _ hy
     obtain ⟨P, -, hPA, hP⟩ := (h ⟨M, y⟩).mp hy
-    exact models_of_subsimulatedBy hA hAB hX hPA hP
+    exact models_of_subsimulatedBy A.prop hAB hX hPA hP
   · exact C_trans hAC
 
 /-- If an `NNIL` formula `A` implies `B`, then there is an interpolant in `NNIL`, with atoms in any
 given finite set that contains the common atoms. -/
-theorem exists_nnil_interpolant (hA : A.IsNNIL) (h : 𝐈𝐧𝐭 ⊢ A 🡒 B)
-    (hX : ∀ a ∈ A.atoms, a ∈ B.atoms → a ∈ X) :
-    ∃ C : Formula α, C.IsNNIL ∧ (∀ a ∈ C.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A 🡒 C ∧ 𝐈𝐧𝐭 ⊢ C 🡒 B := by
-  obtain ⟨C, hC, hCX, h₁⟩ := exists_nnil_uniform_interpolant X hA
-  exact ⟨C, hC, hCX, (h₁ C fun a _ ↦ hCX a).mpr C_id, (h₁ B hX).mp h⟩
+theorem exists_nnil_interpolant (A : Formula.NNIL α) (h : 𝐈𝐧𝐭 ⊢ A.val 🡒 B)
+    (hX : ∀ a ∈ A.val.atoms, a ∈ B.atoms → a ∈ X) :
+    ∃ C : Formula.NNIL α, (∀ a ∈ C.val.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A.val 🡒 C.val ∧ 𝐈𝐧𝐭 ⊢ C.val 🡒 B := by
+  obtain ⟨C, hCX, h₁⟩ := exists_nnil_uniform_interpolant X A
+  exact ⟨C, hCX, (h₁ C.val fun a _ ↦ hCX a).mpr C_id, (h₁ B hX).mp h⟩
 
 end Logic.Int
 

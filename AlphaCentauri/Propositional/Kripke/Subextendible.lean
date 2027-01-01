@@ -49,7 +49,7 @@ theorem projectiveIn_nnil_iff_subextendible (hX : ∀ a, .inr a ∈ A.atoms → 
     have hN : ∀ a ∈ X.map .inr, N ⊧ #a ↔ P ⊧ #a := fun a ha ↦ and_iff_right ha
     have hNF : N ⊧ F.ofParam := by
       apply subsimulatedBy_iff.mp (extends_glue.subsimulatedBy hQP hN)
-      · exact (hFE hE).subst (by simp)
+        ⟨F.ofParam, (hFE hE).subst (by simp)⟩
       · simpa using fun a ha ↦ hX a (hF a ha)
       · exact models_of_provable_imp ht.provable_imp_ofParam hPA
     obtain ⟨P', hP', hP'Q, hP'A, h⟩ := (exists_projectsTo_iff_extends.mp ⟨t, ht⟩).right Q N hQ
@@ -60,7 +60,7 @@ theorem projectiveIn_nnil_iff_subextendible (hX : ∀ a, .inr a ∈ A.atoms → 
     obtain ⟨a, -, rfl⟩ := Finset.mem_map.mp ha
     exact h a
   · intro h
-    obtain ⟨C, hC, hCX, hAC, hCA⟩ := exists_nnil_models_iff.{w, w} (X.map .inr) A
+    obtain ⟨⟨C, hC⟩, hCX, hAC, hCA⟩ := exists_nnil_models_iff.{w, w} (X.map .inr) A
     let E : Formula π := C⟦Sum.elim (fun _ ↦ ⊥) atom⟧
     have hEC : E.ofParam = C := by
       rw [ofParam, ← subst_comp]
@@ -81,8 +81,8 @@ theorem projectiveIn_nnil_iff_subextendible (hX : ∀ a, .inr a ∈ A.atoms → 
       ⟨hK.subset fun y Rxy ↦ K.model.rel_trans Rx Rxy, hKA.mono Rx⟩ <| by
         intro i
         apply subsimulatedBy_iff.mpr
-        intro B hB hBX hxB
-        exact hPQ.models_of_models (subsimulatedBy_iff.mp hPx B hB hBX hxB) i
+        intro B hBX hxB
+        exact hPQ.models_of_models (subsimulatedBy_iff.mp hPx B hBX hxB) i
     let N := glue Q {a | if a ∈ A.atoms then P₁ ⊧ #a else P ⊧ #a} <| by
       intro i a ha
       by_cases haA : a ∈ A.atoms

@@ -29,21 +29,21 @@ translates inside boxes.
 - [AM19]
 -/
 def boxTranslation : Formula α → Formula α
-  | #a       => #a ⋏ □#a
+  | #a       => ⊡#a
   | ⊥        => ⊥
   | .and A B => A.boxTranslation ⋏ B.boxTranslation
   | .or A B  => A.boxTranslation ⋎ B.boxTranslation
-  | .imp A B => (A.boxTranslation 🡒 B.boxTranslation) ⋏ □(A.boxTranslation 🡒 B.boxTranslation)
+  | .imp A B => ⊡(A.boxTranslation 🡒 B.boxTranslation)
   | .box A   => □A.boxTranslation
 
 @[simp, grind =]
-lemma boxTranslation_atom {a : α} : (#a).boxTranslation = #a ⋏ □#a := rfl
+lemma boxTranslation_atom {a : α} : (#a).boxTranslation = ⊡#a := rfl
 
 @[simp, grind =]
 lemma boxTranslation_bot : (⊥ : Formula α).boxTranslation = ⊥ := rfl
 
 @[simp, grind =]
-lemma boxTranslation_top : (⊤ : Formula α).boxTranslation = ⊤ ⋏ □⊤ := rfl
+lemma boxTranslation_top : (⊤ : Formula α).boxTranslation = ⊡⊤ := rfl
 
 @[simp, grind =]
 lemma boxTranslation_and :
@@ -54,12 +54,11 @@ lemma boxTranslation_or :
     (A ⋎ B).boxTranslation = A.boxTranslation ⋎ B.boxTranslation := rfl
 
 @[simp, grind =]
-lemma boxTranslation_imp : (A 🡒 B).boxTranslation =
-    (A.boxTranslation 🡒 B.boxTranslation) ⋏ □(A.boxTranslation 🡒 B.boxTranslation) := rfl
+lemma boxTranslation_imp :
+    (A 🡒 B).boxTranslation = ⊡(A.boxTranslation 🡒 B.boxTranslation) := rfl
 
 @[simp, grind =]
-lemma boxTranslation_neg :
-    (∼A).boxTranslation = ∼A.boxTranslation ⋏ □(∼A.boxTranslation) := rfl
+lemma boxTranslation_neg : (∼A).boxTranslation = ⊡(∼A.boxTranslation) := rfl
 
 @[simp, grind =]
 lemma boxTranslation_box : (□A).boxTranslation = □A.boxTranslation := rfl
@@ -85,7 +84,7 @@ include h4
 /-- - [AM18] -/
 theorem boxTranslation_imp_box (A : Formula α) :
     normalOf 𝔸 ⊢ A.boxTranslation 🡒 □A.boxTranslation := by
-  have h (B) : normalOf 𝔸 ⊢ B ⋏ □B 🡒 □(B ⋏ □B) :=
+  have h (B) : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
     C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
   induction A with
   | atom a => exact h #a
@@ -98,7 +97,7 @@ theorem boxTranslation_imp_box (A : Formula α) :
   | box A => exact h4 _
 
 lemma boxTranslation_and_box_iff (A : Formula α) :
-    normalOf 𝔸 ⊢ A.boxTranslation ⋏ □A.boxTranslation 🡘 A.boxTranslation :=
+    normalOf 𝔸 ⊢ ⊡A.boxTranslation 🡘 A.boxTranslation :=
   E_intro and₁ <| CK_of_C_of_C C_id (boxTranslation_imp_box h4 A)
 
 lemma boxTranslation_curry (h : normalOf 𝔸 ⊢ (A ⋏ B).boxTranslation 🡒 C.boxTranslation) :

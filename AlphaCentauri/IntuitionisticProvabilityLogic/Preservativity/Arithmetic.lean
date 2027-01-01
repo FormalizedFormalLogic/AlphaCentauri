@@ -25,57 +25,64 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 section
 
-variable {α : Type*} {f : Realization α ℒₒᵣ} {Δ : Set (Formula α)} {A B : Formula α}
+variable {F : Type*} [LogicalConnective F] [LogicalNeutral F] {g : F →ˡᶜ Sentenceᵢ ℒₒᵣ} {Δ : Set F}
+  {A B : F}
 
-private lemma isWeakening_interpret_impUnlessMem
-    (hΔ : ∀ C ∈ Δ, IsSigma1 (C.interpret f 𝗛𝗔.standardProvability)) (A B : Formula α) :
-    IsWeakening {σ | IsSigma1 σ} (A.interpret f 𝗛𝗔.standardProvability)
-      (B.interpret f 𝗛𝗔.standardProvability)
-      ((impUnlessMem Δ A B).interpret f 𝗛𝗔.standardProvability) := by
+private lemma isWeakening_map_impUnlessMem (hΔ : ∀ C ∈ Δ, IsSigma1 (g C)) (A B : F) :
+    IsWeakening {σ | IsSigma1 σ} (g A) (g B) (g (impUnlessMem Δ A B)) := by
   by_cases hB : B ∈ Δ
   · simpa [hB] using .of_mem <| hΔ B hB
   · simp [hB]
 
-private lemma provable_sigma1Preservativity_of_mem_visserAxioms
-    (hΔ : ∀ C ∈ Δ, IsSigma1 (C.interpret f 𝗛𝗔.standardProvability))
-    (h : (A, B) ∈ visserAxioms Δ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝗛𝗔.standardProvability)
-      (B.interpret f 𝗛𝗔.standardProvability) := by
+/-- Visser's scheme for `Δ` is sound for `𝚺ᴬ₁`-preservativity under every map to sentences that
+commutes with the connectives and sends the members of `Δ` to `𝚺ᴬ₁` sentences.
+
+- [Vis02]
+- [Moj22] -/
+theorem provable_sigma1Preservativity_of_mem_visserAxioms (g : F →ˡᶜ Sentenceᵢ ℒₒᵣ)
+    (hΔ : ∀ C ∈ Δ, IsSigma1 (g C)) (h : (A, B) ∈ visserAxioms Δ) :
+    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (g A) (g B) := by
   classical
   obtain ⟨X, Y, h⟩ := h
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-  have hw := isWeakening_interpret_impUnlessMem hΔ (⋀(X.map fun p ↦ p.1 🡒 p.2))
+  have hw := isWeakening_map_impUnlessMem hΔ (⋀(X.map fun p ↦ p.1 🡒 p.2))
   have hχ : ∀ B ∈ X.map Prod.fst ++ Y,
-      𝗛𝗔 ⊢ (impUnlessMem Δ (⋀(X.map fun p ↦ p.1 🡒 p.2)) B).interpret f 𝗛𝗔.standardProvability 🡒
-        (⋁((X.map Prod.fst ++ Y).map (impUnlessMem Δ (⋀(X.map fun p ↦ p.1 🡒 p.2))))).interpret f
-          𝗛𝗔.standardProvability := by
+      𝗛𝗔 ⊢ g (impUnlessMem Δ (⋀(X.map fun p ↦ p.1 🡒 p.2)) B) 🡒
+        g (⋁((X.map Prod.fst ++ Y).map (impUnlessMem Δ (⋀(X.map fun p ↦ p.1 🡒 p.2))))) := by
     intro B hB
-    rw [interpret_disj₂]
+    rw [List.map_disj₂]
     exact right_Disj₂_intro _ <| List.mem_map_of_mem <| List.mem_map_of_mem hB
-  apply provable_sigma1Preservativity_of_isWeakening (s := X.toFinset)
-    (ε := fun p ↦ p.1.interpret f 𝗛𝗔.standardProvability)
-    (φ := fun p ↦ p.2.interpret f 𝗛𝗔.standardProvability)
-  · rw [interpret_conj₂]
+  rw [LogicalConnective.HomClass.map_imply]
+  apply provable_sigma1Preservativity_of_isWeakening (s := X.toFinset) (ε := fun p ↦ g p.1)
+    (φ := fun p ↦ g p.2)
+  · rw [List.map_conj₂]
     apply E_intro
     · apply right_Fconj'_intro
       intro p hp
-      exact left_Conj₂_intro <| List.mem_map_of_mem (f := interpret f 𝗛𝗔.standardProvability) <|
+      rw [← LogicalConnective.HomClass.map_imply]
+      exact left_Conj₂_intro <| List.mem_map_of_mem <|
         List.mem_map_of_mem (f := fun p ↦ p.1 🡒 p.2) <| List.mem_toFinset.mp hp
     · apply right_Conj₂_intro
       intro σ hσ
       obtain ⟨_, h, rfl⟩ := List.mem_map.mp hσ
       obtain ⟨p, hp, rfl⟩ := List.mem_map.mp h
-      exact left_Fconj'_intro (fun p : Formula α × Formula α ↦ (p.1 🡒 p.2).interpret f _) <|
-        List.mem_toFinset.mpr hp
+      rw [LogicalConnective.HomClass.map_imply]
+      exact left_Fconj'_intro (fun p : F × F ↦ g p.1 🡒 g p.2) <| List.mem_toFinset.mpr hp
   · exact fun p hp ↦ ⟨_, hw p.1, hχ p.1 <| List.mem_append_left _ <| List.mem_map_of_mem <|
       List.mem_toFinset.mp hp⟩
-  · rw [interpret_disj₂]
+  · rw [List.map_disj₂]
     apply Exists.intro
     apply And.intro <| .disj₂ isSigma1_bot fun B _ ↦ hw B
     apply left_Disj₂_intro
     intro σ hσ
     obtain ⟨B, hB, rfl⟩ := List.mem_map.mp hσ
     exact hχ B <| by simp [hB]
+
+end
+
+section
+
+variable {α : Type*} {f : Realization α ℒₒᵣ} {Δ : Set (Formula α)} {A B : Formula α}
 
 /-- If the theorems of `T` are provable in `𝗛𝗔` under `f`, and `f` sends the formulas in `Δ` to
 `𝚺ᴬ₁` sentences, then the calculus for `T` and `Δ` is sound for `𝚺ᴬ₁`-preservativity under `f`.
@@ -91,7 +98,9 @@ theorem PreservativityDerivable.arithmetical_soundness {T : Logic α}
   | imp h => exact of_provable_imp <| hT _ h
   | axm h =>
     rcases h with h | h
-    · exact provable_sigma1Preservativity_of_mem_visserAxioms hΔ h
+    · exact provable_sigma1Preservativity_of_mem_visserAxioms
+        ⟨interpret f 𝗛𝗔.standardProvability, rfl, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl,
+          fun _ _ ↦ rfl⟩ hΔ h
     · obtain rfl := mem_leAxioms_iff.mp h
       exact Preservativityᵢ.preserves_box
   | conj _ _ ih₁ ih₂ => exact conj' ih₁ ih₂

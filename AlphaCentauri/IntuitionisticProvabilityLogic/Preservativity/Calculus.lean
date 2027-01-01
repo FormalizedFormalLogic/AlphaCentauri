@@ -74,13 +74,12 @@ end
 
 open scoped Classical in
 /-- The implication `B 🡒 E`, replaced by `E` if `E ∈ Δ`. -/
-noncomputable def impUnlessMem (Δ : Set (Formula α)) (B E : Formula α) : Formula α :=
+noncomputable def impUnlessMem {F : Type*} [LogicalConnective F] (Δ : Set F) (B E : F) : F :=
   if E ∈ Δ then E else B 🡒 E
 
 section
 
-variable {Δ : Set (Formula α)} {Δ' : Set (Formula β)} {B E : Formula α} {s : Substitution α β}
-  {T : Logic β}
+variable {F G S : Type*} [LogicalConnective F] {Δ : Set F} {B E : F}
 
 @[simp, grind =]
 lemma impUnlessMem_of_mem (h : E ∈ Δ) : impUnlessMem Δ B E = E := ite_eq_left h
@@ -88,11 +87,12 @@ lemma impUnlessMem_of_mem (h : E ∈ Δ) : impUnlessMem Δ B E = E := ite_eq_lef
 @[simp, grind =]
 lemma impUnlessMem_of_notMem (h : E ∉ Δ) : impUnlessMem Δ B E = B 🡒 E := ite_eq_right h
 
-lemma provable_impUnlessMem_subst [Entailment.Minimal T] (h : E ∈ Δ → E⟦s⟧ ∈ Δ') :
-    T ⊢ impUnlessMem Δ' (B⟦s⟧) (E⟦s⟧) 🡒 (impUnlessMem Δ B E)⟦s⟧ := by
+lemma provable_impUnlessMem_map [LogicalNeutral F] [LogicalConnective G] [LogicalNeutral G]
+    [Entailment S G] {T : S} [Entailment.Minimal T] {Δ' : Set G} {g : F →ˡᶜ G}
+    (h : E ∈ Δ → g E ∈ Δ') : T ⊢ impUnlessMem Δ' (g B) (g E) 🡒 g (impUnlessMem Δ B E) := by
   by_cases hE : E ∈ Δ
   · simp [hE, h hE]
-  · by_cases hE' : E⟦s⟧ ∈ Δ' <;> simp [hE, hE']
+  · by_cases hE' : g E ∈ Δ' <;> simp [hE, hE']
 
 end
 
@@ -105,17 +105,45 @@ namespace Logic
 /-- Visser's scheme for `Δ`. Each pair `(E, F)` of `X` stands for the implication `E 🡒 F`.
 
 - [Moj22] -/
-def visserAxioms (Δ : Set (Formula α)) : Set (Formula α × Formula α) :=
-  {P | ∃ (X : List (Formula α × Formula α)) (Y : List (Formula α)),
+def visserAxioms {F : Type*} [LogicalConnective F] [LogicalNeutral F] (Δ : Set F) : Set (F × F) :=
+  {P | ∃ (X : List (F × F)) (Y : List F),
     P = ((⋀(X.map fun p ↦ p.1 🡒 p.2)) 🡒 ⋁Y,
       ⋁((X.map Prod.fst ++ Y).map (impUnlessMem Δ (⋀(X.map fun p ↦ p.1 🡒 p.2)))))}
 
+section
+
+variable {F G S : Type*} [LogicalConnective F] [LogicalNeutral F] {Δ : Set F}
+
 @[simp, grind .]
-lemma mem_visserAxioms {Δ : Set (Formula α)} (X : List (Formula α × Formula α))
-    (Y : List (Formula α)) :
+lemma mem_visserAxioms (X : List (F × F)) (Y : List F) :
     ((⋀(X.map fun p ↦ p.1 🡒 p.2)) 🡒 ⋁Y,
       ⋁((X.map Prod.fst ++ Y).map (impUnlessMem Δ (⋀(X.map fun p ↦ p.1 🡒 p.2))))) ∈
       visserAxioms Δ := ⟨X, Y, rfl⟩
+
+lemma exists_mem_visserAxioms_map [LogicalConnective G] [LogicalNeutral G] [Entailment S G] {T : S}
+    [Entailment.Int T] {Δ' : Set G} {A B : F} (g : F →ˡᶜ G) (hΔ : ∀ C ∈ Δ, g C ∈ Δ')
+    (h : (A, B) ∈ visserAxioms Δ) : ∃ C, (g A, C) ∈ visserAxioms Δ' ∧ T ⊢ C 🡒 g B := by
+  obtain ⟨X, Y, h⟩ := h
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+  have h₁ := mem_visserAxioms (Δ := Δ') (X.map fun p ↦ (g p.1, g p.2)) (Y.map g)
+  have h₂ : ⋀((X.map fun p ↦ (g p.1, g p.2)).map fun p ↦ p.1 🡒 p.2) =
+      g (⋀(X.map fun p ↦ p.1 🡒 p.2)) := by
+    simp [List.map_conj₂, Function.comp_def]
+  have h₃ : (X.map fun p ↦ (g p.1, g p.2)).map Prod.fst ++ Y.map g =
+      (X.map Prod.fst ++ Y).map g := by
+    simp [Function.comp_def]
+  rw [h₂, h₃] at h₁
+  rw [LogicalConnective.HomClass.map_imply, List.map_disj₂, List.map_disj₂]
+  constructor
+  use h₁
+  apply left_Disj₂_intro
+  intro C hC
+  obtain ⟨_, h₄, rfl⟩ := List.mem_map.mp hC
+  obtain ⟨E, hE, rfl⟩ := List.mem_map.mp h₄
+  apply C_trans <| provable_impUnlessMem_map <| hΔ E
+  exact right_Disj₂_intro _ <| List.mem_map_of_mem <| List.mem_map_of_mem hE
+
+end
 
 /-- The pairs of `A` and `□A`, the axiom `Le` of the literature. -/
 def leAxioms : Set (Formula α × Formula α) := {P | P.2 = □P.1}
@@ -221,26 +249,9 @@ lemma subst (hT : ∀ A, T ⊢ A → T' ⊢ A⟦s⟧) (hΔ : ∀ C ∈ Δ, C⟦s
   | mont hC _ ih => exact mont (hΔ _ hC) ih
 
 lemma exists_mem_visserAxioms_subst [Entailment.Int T'] (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')
-    (h : (A, B) ∈ visserAxioms Δ) : ∃ C, (A⟦s⟧, C) ∈ visserAxioms Δ' ∧ T' ⊢ C 🡒 B⟦s⟧ := by
-  obtain ⟨X, Y, h⟩ := h
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-  have h₁ := mem_visserAxioms (Δ := Δ') (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)) (Y.map fun A ↦ A⟦s⟧)
-  have h₂ : ⋀((X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map fun p ↦ p.1 🡒 p.2) =
-      (⋀(X.map fun p ↦ p.1 🡒 p.2))⟦s⟧ := by
-    simp [Function.comp_def]
-  have h₃ : (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map Prod.fst ++ Y.map (fun A ↦ A⟦s⟧) =
-      (X.map Prod.fst ++ Y).map fun A ↦ A⟦s⟧ := by
-    simp [Function.comp_def]
-  rw [h₂, h₃] at h₁
-  rw [subst_imp, subst_disj₂, subst_disj₂]
-  constructor
-  use h₁
-  apply left_Disj₂_intro
-  intro C hC
-  obtain ⟨_, h₄, rfl⟩ := List.mem_map.mp hC
-  obtain ⟨E, hE, rfl⟩ := List.mem_map.mp h₄
-  apply C_trans <| provable_impUnlessMem_subst <| hΔ E
-  exact right_Disj₂_intro _ <| List.mem_map_of_mem <| List.mem_map_of_mem hE
+    (h : (A, B) ∈ visserAxioms Δ) : ∃ C, (A⟦s⟧, C) ∈ visserAxioms Δ' ∧ T' ⊢ C 🡒 B⟦s⟧ :=
+  exists_mem_visserAxioms_map
+    ⟨Formula.subst s, rfl, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩ hΔ h
 
 lemma subst_visserAxioms [Entailment.Int T'] (hT : ∀ A, T ⊢ A → T' ⊢ A⟦s⟧)
     (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')

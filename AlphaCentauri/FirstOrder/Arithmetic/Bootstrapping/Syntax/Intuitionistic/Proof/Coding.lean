@@ -156,6 +156,14 @@ lemma sound {s : ℕ} {φ : Propositionᵢ L} (h : Derivableᵢ L s ⌜φ⌝) :
   | initial h => exact .of_mem h
   | falsum h => exact .of_falsum <| .of_mem (φ := ⊥) (by simpa using h)
   | weakening h hd => exact (ih₁ hd).mono fun ψ hψ ↦ h hψ
+  | shift e e' hd =>
+    obtain ⟨Q, rfl⟩ := quoted (formula hd)
+    obtain rfl : φ = Rewriting.shift Q :=
+      (quote_inj_iff (V := ℕ)).mp <| e'.trans (quote_shift Q).symm
+    have hp : IsFormulaSetᵢ L p :=
+      (show Derivableᵢ L p (⌜Q⌝ : ℕ) from ⟨d₁, hd⟩).isFormulaSetᵢ
+    rw [e, setOf_quote_mem_setShiftᵢ hp]
+    exact (ih₁ hd).shift
   | cut hd₁ hd₂ =>
     obtain ⟨P, rfl⟩ := quoted (formula hd₁)
     have h₂ := ih₂ hd₂

@@ -323,6 +323,7 @@ variable {a p : α}
 
 @[simp, grind =] lemma modalizedIn_atom : (#a).ModalizedIn p ↔ a ≠ p := Iff.rfl
 @[simp, grind .] lemma modalizedIn_bot : (⊥ : Formula α).ModalizedIn p := trivial
+@[simp, grind .] lemma modalizedIn_top : (⊤ : Formula α).ModalizedIn p := ⟨trivial, trivial⟩
 @[simp, grind =]
 lemma modalizedIn_and : (A ⋏ B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.ModalizedIn p := Iff.rfl
 @[simp, grind =]
@@ -330,6 +331,11 @@ lemma modalizedIn_or : (A ⋎ B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.Modaliz
 @[simp, grind =]
 lemma modalizedIn_imp : (A 🡒 B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.ModalizedIn p := Iff.rfl
 @[simp, grind .] lemma modalizedIn_box : (□A).ModalizedIn p := trivial
+
+@[simp, grind =]
+lemma impModalized_subst {s : Substitution α β} :
+    A⟦s⟧.ImpModalized ↔ A.ImpModalized ∧ ∀ a, ¬A.ModalizedIn a → (s a).ImpModalized := by
+  induction A <;> simp_all [-not_and, not_and_or, or_imp, forall_and, and_and_and_comm]
 
 end Formula
 

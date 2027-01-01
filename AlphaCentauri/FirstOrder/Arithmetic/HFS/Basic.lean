@@ -5,8 +5,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 /-!
 # Coded finite sets and lists
 
-A bound for the length of a coded finite set, and the length and the entries of the concatenation
-`vecAppend v w` of coded lists.
+The graph of the image of a coded finite set, from which its definability follows also when the
+function has parameters, a bound for the length of a coded finite set, and the length and the entries
+of the concatenation `vecAppend v w` of coded lists.
 -/
 
 @[expose] public section
@@ -52,5 +53,11 @@ lemma nth_vecAppend_of_lt (hi : i < len v) : (vecAppend v w).[i] = v.[i] := by
     rcases zero_or_succ i with rfl | ⟨i, rfl⟩
     · simp
     · simpa using ih (by simpa using hi)
+
+lemma eq_hfsImage_iff {f : V → V} [𝚺ᴬ₁-Function₁ f] {s t : V} :
+    t = hfsImage f s ↔ (∀ y ∈ t, ∃ x ∈ s, y = f x) ∧ ∀ x ∈ s, f x ∈ t := by
+  rw [mem_ext_iff]
+  simp only [mem_hfsImage_iff]
+  grind
 
 end FFL.FirstOrder.Arithmetic

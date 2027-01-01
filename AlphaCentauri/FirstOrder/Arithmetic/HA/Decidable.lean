@@ -134,7 +134,7 @@ variable {Γ : Polarity} {k : ℕ} {δ : ArithmeticSemisentence k}
 @[grind .]
 theorem provable_toIntuitionistic_or_neg (hδ : ℬ[<, ℒₒᵣ].Hierarchy Γ 0 δ) :
     𝗛𝗔 ⊢ ∀¹* (δⁱ ⋎ (∼δ)ⁱ) := by
-  apply provable_allClosure_of_derivable
+  apply provable_allClosure_iff.mpr
   have h := derivable_or_neg_of_rew (φ := (Rewriting.emb δ : ArithmeticSemiproposition k))
     (Bounding.Closure.rew _ (Bounding.Hierarchy.zero_iff_bounded.mp hδ))
     (Rew.subst fun i ↦ &(i : ℕ))

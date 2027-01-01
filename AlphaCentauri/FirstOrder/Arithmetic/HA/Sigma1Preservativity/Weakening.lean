@@ -180,7 +180,7 @@ private lemma exists_isBound_of_isWeakening (h : IsWeakening {σ | IsSigma1 σ} 
     obtain ⟨m, hm⟩ := exists_provable_depthSlashTranslation_imp β' ε
     use depthDerivableAtᵢ (n := 0) β' ε, m, hierarchy_depthDerivableAtᵢ, hm
     have h : UniformlyImplies (depthDerivableAtᵢ (n := 0) β' ε) (β' 🡒 ε) :=
-      fun V _ _ ↦ fefermanProvableAtᵢ_depthDerivabilityAt_imply ε β'
+      fun V _ _ ↦ fefermanProvableAtᵢ_depthDerivabilityAt_imply β' ε
     exact h.trans <| CCC_of_C_left <| K_left hβ
   | @of_mem ε hε =>
     obtain ⟨ρ, hρ, hε⟩ := hε

@@ -48,6 +48,20 @@ AM18:
     volume: 169
     issue: 10
 
+Fef60:
+  type: article
+  title: Arithmetization of metamathematics in a general setting
+  author: Feferman, Solomon
+  date: 1960
+  page-range: 35-92
+  serial-number:
+    doi: 10.4064/fm-49-1-35-92
+  parent:
+    type: periodical
+    title: Fundamenta Mathematicae
+    volume: 49
+    issue: 1
+
 Fri75:
   type: article
   title: The disjunction property implies the numerical existence property
@@ -158,6 +172,30 @@ Moj22:
   url: https://arxiv.org/abs/2206.00445
   serial-number:
     arxiv: "2206.00445"
+
+Moj25v3:
+  type: article
+  title: "Relative unification in intuitionistic logic: Towards the provability logic of HA"
+  author: Mojtahedi, Mojtaba
+  date: 2025
+  page-range: 27-67
+  serial-number:
+    doi: 10.1017/jsl.2025.10150
+    arxiv: "2206.00446v3"
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 91
+    issue: 1
+
+MP24v2:
+  type: article
+  title: "Projectivity meets uniform post-interpolant: Classical and intuitionistic logic"
+  author: ["Mojtahedi, Mojtaba", "Papafilippou, Konstantinos"]
+  date: 2024
+  url: https://arxiv.org/abs/2403.19525v2
+  serial-number:
+    arxiv: "2403.19525v2"
 
 Myh73:
   type: article

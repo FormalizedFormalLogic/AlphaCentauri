@@ -21,7 +21,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-variable {E : SlashConjunctᵢ V ℒₒᵣ} {τ : 𝚺ᴬ₁.Semisentence 1} {N : V} {g m p s u : V}
+variable {E : SlashConjunctᵢ V ℒₒᵣ} {τ : 𝚺ᴬ₁.Semisentence 1} {N : V} {g l m p s u : V}
 
 private lemma equiv_nil_of_equiv_adjoin {Φ : V → V} (hΦ : 𝚺ᴬ₁-Function₁ Φ)
     (h₀ : IsFormulaᵢ ℒₒᵣ (Φ 0)) (hg : IsSemitermVec ℒₒᵣ (len g) 0 g)
@@ -36,10 +36,12 @@ private lemma equiv_nil_of_equiv_adjoin {Φ : V → V} (hΦ : 𝚺ᴬ₁-Functio
     obtain ⟨hx, hg⟩ : IsTerm ℒₒᵣ x ∧ IsSemitermVec ℒₒᵣ (len g) 0 g := by simpa using hg
     exact (h x g hx hg).trans (ih hg)
 
-private lemma termSubstVec_termFvSubstVec_fvarVec (m : V) :
-    termSubstVec ℒₒᵣ m 0 (termFvSubstVec ℒₒᵣ m (fvarVec m) (fvarVec m)) = fvarVec m := by
-  have h := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
-  rw [termFvSubstVec_fvarVec h.isUTerm, termSubstVec_eq_self h]
+private lemma lt_of_mem_termFreeVariables_nth_fvarVec (m : V) :
+    ∀ i < m, ∀ x ∈ termFreeVariables ℒₒᵣ (fvarVec m).[i], x < m := by
+  intro i hi x hx
+  rw [nth_fvarVec _ i hi] at hx
+  obtain rfl : x = i := by simpa using hx
+  exact hi
 
 private lemma isSemiterm_zero : IsTerm ℒₒᵣ (⌜(‘0’ : ArithmeticSemiterm ℕ 0)⌝ : V) :=
   Semiterm.quote_isSemiterm₀ _
@@ -111,26 +113,36 @@ lemma conjunct_nil (hu : IsSemitermVec ℒₒᵣ (len u) 0 u) (hg : IsSemitermVe
   intro x g hx hg
   simpa [hs] using hE.equiv_shiftᵢ hu hg hx hp (by simp [hf]) hN
 
-lemma slashᵢ_substᵢ_fvarVec (hp : IsSemiformulaᵢ ℒₒᵣ m p) (hs : shiftᵢ ℒₒᵣ p = p)
-    (hN : depthᵢ ℒₒᵣ p ≤ N) :
-    FefermanEquivᵢ τ.val 0 (slashᵢ E 0 (fvarVec m) (substᵢ ℒₒᵣ (fvarVec m) p))
-      (slashᵢ E (fvarVec m) 0 p) := by
-  have hf : freeVariablesᵢ ℒₒᵣ p = ∅ := (shiftᵢ_eq_self_iff hp.isUFormulaᵢ).mp hs
-  have hv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
-  have h := hE.slashᵢ_substᵢ (u := 0) (g := fvarVec m) (by simp) (by simpa using hv)
-    (by simpa using hv) (fun i hi x hx ↦ by simp_all [nth_fvarVec _ i hi]) hp (by simp [hf]) hN
-  rw [termSubstVec_termFvSubstVec_fvarVec] at h
-  exact h.trans <| hE.slashᵢ_nil (by simpa using hv) (by simpa using hv) (by simpa using hp) hs hN
+section
 
-lemma conjunct_substᵢ_fvarVec (hp : IsSemiformulaᵢ ℒₒᵣ m p) (hs : shiftᵢ ℒₒᵣ p = p)
-    (hN : depthᵢ ℒₒᵣ p ≤ N) :
-    FefermanEquivᵢ τ.val 0 (E 0 (fvarVec m) (substᵢ ℒₒᵣ (fvarVec m) p)) (E (fvarVec m) 0 p) := by
+variable (hu : IsSemitermVec ℒₒᵣ m 0 u) (hl : ∀ i < m, ∀ x ∈ termFreeVariables ℒₒᵣ u.[i], x < l)
+  (hp : IsSemiformulaᵢ ℒₒᵣ m p) (hs : shiftᵢ ℒₒᵣ p = p) (hN : depthᵢ ℒₒᵣ p ≤ N)
+
+include hu hl hp hs hN
+
+lemma slashᵢ_fvarVec_substᵢ :
+    FefermanEquivᵢ τ.val 0 (slashᵢ E 0 (fvarVec l) (substᵢ ℒₒᵣ u p)) (slashᵢ E u 0 p) := by
+  obtain rfl := hu.lh
   have hf : freeVariablesᵢ ℒₒᵣ p = ∅ := (shiftᵢ_eq_self_iff hp.isUFormulaᵢ).mp hs
-  have hv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
-  have h := hE.equiv_substᵢ (u := 0) (g := fvarVec m) (by simp) (by simpa using hv)
-    (by simpa using hv) (fun i hi x hx ↦ by simp_all [nth_fvarVec _ i hi]) hp (by simp [hf]) hN
-  rw [termSubstVec_termFvSubstVec_fvarVec] at h
-  exact h.trans <| hE.conjunct_nil (by simpa using hv) (by simpa using hv) (by simpa using hp) hs hN
+  have hv : IsSemitermVec ℒₒᵣ (len (fvarVec l : V)) 0 (fvarVec l) := by
+    simpa using isSemitermVec_fvarVec l 0
+  have h := hE.slashᵢ_substᵢ (u := 0) (by simp) hv (by simpa using hu) (by simpa using hl) hp
+    (by simp [hf]) hN
+  rw [termFvSubstVec_fvarVec hu.isUTerm, termSubstVec_eq_self hu] at h
+  exact h.trans <| hE.slashᵢ_nil hu hv hp hs hN
+
+lemma conjunct_fvarVec_substᵢ :
+    FefermanEquivᵢ τ.val 0 (E 0 (fvarVec l) (substᵢ ℒₒᵣ u p)) (E u 0 p) := by
+  obtain rfl := hu.lh
+  have hf : freeVariablesᵢ ℒₒᵣ p = ∅ := (shiftᵢ_eq_self_iff hp.isUFormulaᵢ).mp hs
+  have hv : IsSemitermVec ℒₒᵣ (len (fvarVec l : V)) 0 (fvarVec l) := by
+    simpa using isSemitermVec_fvarVec l 0
+  have h := hE.equiv_substᵢ (u := 0) (by simp) hv (by simpa using hu) (by simpa using hl) hp
+    (by simp [hf]) hN
+  rw [termFvSubstVec_fvarVec hu.isUTerm, termSubstVec_eq_self hu] at h
+  exact h.trans <| hE.conjunct_nil hu hv hp hs hN
+
+end
 
 /-! ### Universal closures -/
 
@@ -142,7 +154,8 @@ private lemma conjunct_of_qqAlls (hp : IsSemiformulaᵢ ℒₒᵣ m p) (hs : shi
     rw [depthᵢ_qqAlls hp.isUFormulaᵢ] at hN
     exact le_self_add.trans hN
   have hv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
-  apply (hE.conjunct_substᵢ_fvarVec hp hs hpN).derivable_iff_zero.mp
+  apply (hE.conjunct_fvarVec_substᵢ hv (lt_of_mem_termFreeVariables_nth_fvarVec m) hp hs
+    hpN).derivable_iff_zero.mp
   apply hE.of_boundedDerivableᵢ (t := insert (qqAlls p m) ∅) (by simp) (by simpa using hv)
     (.of_qqAlls hp hv <| .initial (by simp [hx]) (by simpa using hN) (by simp))
   intro q hq
@@ -340,6 +353,7 @@ theorem slash_of_isInductionAxiomᵢ (hE : E.IsSound HeytingArithmetic.isAxiom N
   have hv := isSemitermVec_fvarVec (L := ℒₒᵣ) m 0
   have hg : IsSemitermVec ℒₒᵣ (len (fvarVec m : V)) 0 (fvarVec m) := by simpa using hv
   have hqv : IsSemitermVec ℒₒᵣ (m + 1) 1 (qVec ℒₒᵣ (fvarVec m)) := by simpa using hv.qVec
+  have hl := lt_of_mem_termFreeVariables_nth_fvarVec m
   have hrN : depthᵢ ℒₒᵣ r ≤ N := by
     rw [depthᵢ_qqAlls hr.isUFormulaᵢ] at hN
     exact le_self_add.trans hN
@@ -350,8 +364,8 @@ theorem slash_of_isInductionAxiomᵢ (hE : E.IsSound HeytingArithmetic.isAxiom N
     rw [depthᵢ_substᵢ hp hqv, ← e, depthᵢ_substᵢ hr hv] at h
     exact h.trans hrN
   apply hE.slashᵢ_qqAlls hr hsr hN hc
-  apply (hE.slashᵢ_substᵢ_fvarVec hr hsr hrN).derivable_iff_zero.mp
-  have hc := (hE.conjunct_substᵢ_fvarVec hr hsr hrN).derivable_iff_zero.mpr <|
+  apply (hE.slashᵢ_fvarVec_substᵢ hv hl hr hsr hrN).derivable_iff_zero.mp
+  have hc := (hE.conjunct_fvarVec_substᵢ hv hl hr hsr hrN).derivable_iff_zero.mpr <|
     hE.conjunct_of_qqAlls hr hsr hN hc
   rw [e] at hc ⊢
   have hfq : ∀ x ∈ freeVariablesᵢ ℒₒᵣ (substᵢ ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) p),

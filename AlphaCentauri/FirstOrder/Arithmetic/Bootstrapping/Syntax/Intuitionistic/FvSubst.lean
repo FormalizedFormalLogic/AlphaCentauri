@@ -754,6 +754,28 @@ lemma IsSemitermVec.vecAppend (hv : IsSemitermVec L (len v) n v)
     rw [nth_vecAppend_len_add]
     exact hw.nth (by simpa using hi)
 
+@[simp, grind .]
+lemma IsSemitermVec.concat {t : V} (hv : IsSemitermVec L k n v) (ht : IsSemiterm L n t) :
+    IsSemitermVec L (k + 1) n (Arithmetic.concat v t) := by
+  apply IsSemitermVec.iff.mpr
+  use by simp [hv.lh]
+  intro i hi
+  rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hi | rfl
+  · rw [concat_nth_lt v t (by rwa [hv.lh])]
+    exact hv.nth hi
+  · rwa [concat_nth_len' v t hv.lh]
+
+lemma termShiftVec_concat {t : V} (hv : IsSemitermVec L k n v) (ht : IsSemiterm L n t) :
+    termShiftVec L (k + 1) (concat v t) = concat (termShiftVec L k v) (termShift L t) := by
+  have hvt := (hv.concat ht).isUTerm
+  apply nth_ext' (k + 1) (by simp [hvt]) (by simp [hv.isUTerm])
+  intro i hi
+  rw [nth_termShiftVec hvt hi]
+  rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hi | rfl
+  · rw [concat_nth_lt v t (by rwa [hv.lh]), concat_nth_lt _ _ (by simpa [hv.isUTerm] using hi),
+      nth_termShiftVec hv.isUTerm hi]
+  · rw [concat_nth_len' v t hv.lh, concat_nth_len' _ _ (by simp [hv.isUTerm])]
+
 lemma isSemitermVec_vecAppend_fvarVec (hv : IsSemitermVec L n 0 v) :
     IsSemitermVec L (len (vecAppend (fvarVec m) v)) 0 (vecAppend (fvarVec m) v) :=
   .vecAppend (by simpa using isSemitermVec_fvarVec m 0) (by simpa [hv.lh] using hv)

@@ -156,6 +156,23 @@ variable (hg : IsSemitermVec L (len g) 0 g)
 
 include hg
 
+lemma slashᵢ_rel_eq (hR : L.IsRel k R) (hv : IsSemitermVec L k n v) :
+    slashᵢ E u g (^rel k R v) = substᵢ L u (fvSubstᵢ L g (^rel k R v)) := by
+  rw [slashᵢ_rel hR hv.isUTerm, fvSubstᵢ_rel hR hv.isUTerm,
+    substᵢ_rel hR ((hg.weaken zero_le).termFvSubstVec hv).isUTerm]
+
+lemma slashᵢ_quote_rel {k n : ℕ} (r : L.Rel k) (v : Fin k → ClosedSemiterm L n) :
+    slashᵢ E u g ⌜(.rel r v : Semisentenceᵢ L n)⌝ =
+      substᵢ L u ⌜(.rel r v : Semisentenceᵢ L n)⌝ := by
+  have h := Sentenceᵢ.quote_isSemiformulaᵢ (V := V) (.rel r v : Semisentenceᵢ L n)
+  have e : fvSubstᵢ L g ⌜(.rel r v : Semisentenceᵢ L n)⌝ = ⌜(.rel r v : Semisentenceᵢ L n)⌝ :=
+    fvSubstᵢ_eq_self h.isUFormulaᵢ fun x hx ↦ by
+      rw [freeVariablesᵢ_quote] at hx
+      simp at hx
+  rw [Sentenceᵢ.quote_rel] at h e ⊢
+  obtain ⟨hR, hv⟩ := IsSemiformulaᵢ.rel.mp h
+  rw [slashᵢ_rel_eq hg hR hv, e]
+
 @[simp, grind .]
 lemma IsSemiformulaᵢ.slash (hp : IsSemiformulaᵢ L k p) (hu : IsSemitermVec L k n u) :
     IsSemiformulaᵢ L n (slashᵢ E u g p) := by

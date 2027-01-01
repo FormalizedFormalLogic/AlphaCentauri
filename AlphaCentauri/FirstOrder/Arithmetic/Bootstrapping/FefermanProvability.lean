@@ -97,6 +97,24 @@ lemma and (h₁ : FefermanProvableᵢ τ p) (h₂ : FefermanProvableᵢ τ q) :
   · exact .weakening hf (fun a ha ↦ mem_cup_iff.mpr <| .inl ha) d₁
   · exact .weakening hf (fun a ha ↦ mem_cup_iff.mpr <| .inr ha) d₂
 
+@[grind →]
+lemma of_and_left (h : FefermanProvableᵢ τ (p ^⋏ q)) : FefermanProvableᵢ τ p := by
+  obtain ⟨s, hs, d⟩ := h
+  have hpq : IsFormulaᵢ ℒₒᵣ p ∧ IsFormulaᵢ ℒₒᵣ q := by simpa using d.isFormulaᵢ
+  use s, hs
+  apply d.cut
+  apply Derivableᵢ.andLeft (p := p) (q := q) (by simp)
+  exact .initial (by simp [hpq, d.isFormulaSetᵢ]) (by simp)
+
+@[grind →]
+lemma of_and_right (h : FefermanProvableᵢ τ (p ^⋏ q)) : FefermanProvableᵢ τ q := by
+  obtain ⟨s, hs, d⟩ := h
+  have hpq : IsFormulaᵢ ℒₒᵣ p ∧ IsFormulaᵢ ℒₒᵣ q := by simpa using d.isFormulaᵢ
+  use s, hs
+  apply d.cut
+  apply Derivableᵢ.andLeft (p := p) (q := q) (by simp)
+  exact .initial (by simp [hpq, d.isFormulaSetᵢ]) (by simp)
+
 lemma specialize {t : V} (h : FefermanProvableᵢ τ (^∀ p)) (ht : IsTerm ℒₒᵣ t) :
     FefermanProvableᵢ τ (substs1ᵢ ℒₒᵣ t p) := by
   obtain ⟨s, hs, d⟩ := h
@@ -173,6 +191,15 @@ noncomputable def fefermanProvability (τ : T.Presentation Γ k) : Provability�
 lemma fefermanProvability_apply (τ : T.Presentation Γ k) :
     fefermanProvability τ σ = (fefermanProvabilityPredᵢ (Presentation.formula T).val σ)ⁱ :=
   (Semiformula.toIntuitionistic_rew _ _).symm
+
+lemma FefermanProvableᵢ.of_presentation [T.Presentation 𝚺 1] (h : T ⊢ σ) :
+    FefermanProvableᵢ (Presentation.formula T).val (⌜σ⌝ : V) := by
+  apply FefermanProvableᵢ.of_provable _ h
+  intro π hπ
+  have h := nat_extention_sigmaOne V (σ := (Presentation.formula T).val/[⌜π⌝])
+    ((Presentation.formula T).sigma_prop.rew _) <| by
+    simpa using (Presentation.mem_iff π).mpr hπ
+  simpa using h
 
 variable (T σ) in
 @[simp, grind .]

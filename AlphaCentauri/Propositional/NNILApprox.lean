@@ -829,7 +829,7 @@ lemma forces_bracketReplace_iff_forces_bracket :
 end Kripke
 
 lemma provable_bracketReplace_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B.bracketReplace E 🡘 B.bracket E := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x
   exact ⟨fun _ _ ↦ forces_bracketReplace_iff_forces_bracket.mp,
     fun _ _ ↦ forces_bracketReplace_iff_forces_bracket.mpr⟩
@@ -837,7 +837,7 @@ lemma provable_bracketReplace_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B.bracketRepla
 omit [DecidableEq α] in
 lemma provable_imp_iff_of_splitAnd? (h : C.splitAnd? = some (C₁, C₂)) :
     (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡘 (B 🡒 C₁) ⋏ (B 🡒 C₂) := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x
   and_intros
   all_goals
@@ -848,7 +848,7 @@ lemma provable_imp_iff_of_splitAnd? (h : C.splitAnd? = some (C₁, C₂)) :
 omit [DecidableEq α] in
 lemma provable_imp_iff_of_splitOr? (h : B.splitOr? = some (B₁, B₂)) :
     (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡘 (B₁ 🡒 C) ⋏ (B₂ 🡒 C) := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x
   and_intros
   all_goals
@@ -859,13 +859,13 @@ lemma provable_imp_iff_of_splitOr? (h : B.splitOr? = some (B₁, B₂)) :
 omit [DecidableEq α] in
 lemma provable_imp_of_bot_mem_conjuncts (h : ⊥ ∈ B.conjuncts) :
     (𝐈𝐧𝐭 : Logic α) ⊢ B 🡒 C := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x y _ hy
   exact (forces_iff_forces_conjuncts.mp hy _ h).elim
 
 lemma provable_imp_iff_of_mem_conjuncts (h : D ∈ B.conjuncts) :
     (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡘 (D 🡒 (⋀(B.conjuncts.filter (· ≠ D)) 🡒 C)) := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x
   and_intros
   · intro y _ hBC z _ hD w Rzw hw
@@ -878,7 +878,7 @@ lemma provable_imp_iff_of_mem_conjuncts (h : D ∈ B.conjuncts) :
 lemma provable_imp_iff_of_mem_conjuncts_of_filter_eq_nil (h : D ∈ B.conjuncts)
     (hD : B.conjuncts.filter (· ≠ D) = []) :
     (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡘 (D 🡒 C) := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x
   have hB : ∀ {w : K.World}, w ⊩ B ↔ w ⊩ D := by
     intro w
@@ -892,7 +892,7 @@ lemma provable_imp_iff_of_mem_conjuncts_of_filter_eq_nil (h : D ∈ B.conjuncts)
 
 lemma provable_conj₂_map_conjuncts_imp :
     (𝐈𝐧𝐭 : Logic α) ⊢ (⋀(B.conjuncts.map fun G ↦ if G = E 🡒 F then F else G)) 🡒 B := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x y _ hy
   apply forces_iff_forces_conjuncts.mpr
   intro G hG
@@ -1035,7 +1035,7 @@ lemma forces_of_forces_nnilApprox {κ : Type*} {K : Kripke.Model κ α} {x : K.W
 - [Vis02]
 -/
 theorem provable_nnilApprox_imp (A : Formula α) : (𝐈𝐧𝐭 : Logic α) ⊢ nnilApprox A 🡒 A := by
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x y _ h
   exact forces_of_forces_nnilApprox h
 
@@ -1076,18 +1076,18 @@ theorem sigmaRel_nnilApprox (A : Formula α) : A ▶ nnilApprox A := by
       apply SigmaRel.trans _ (ih₁ q hq)
       apply SigmaRel.ofProvable
       have h₁ := provable_conj₂_map_conjuncts_imp (B := B) (E := q.1) (F := q.2)
-      apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+      apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
       intro n K _ _ x y _ h z Ryz hz
       exact h z Ryz <| Logic.Int.kripke_sound K h₁ z z (K.rel_refl z) hz
     · have h₁ : (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡒 ((⋀(X.map fun q ↦ q.1 🡒 q.2)) 🡒 C) := by
-        apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+        apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
         intro n K _ _ x y _ h z Ryz hz
         rw [forces_conj₂, e, ← forces_iff_forces_conjuncts] at hz
         exact h z Ryz hz
       have h₂ : (𝐈𝐧𝐭 : Logic α) ⊢
           ⋁((X.map Prod.fst ++ [C]).map (bracket (⋀(X.map fun q ↦ q.1 🡒 q.2)))) 🡒
             ⋁((X.map Prod.fst ++ [C]).map B.bracketReplace) := by
-        apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+        apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
         intro n K _ _ x y _ h
         obtain ⟨_, hD, h⟩ := forces_disj₂.mp h
         obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD

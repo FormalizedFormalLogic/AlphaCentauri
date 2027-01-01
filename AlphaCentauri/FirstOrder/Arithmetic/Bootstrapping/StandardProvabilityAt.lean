@@ -33,8 +33,8 @@ noncomputable def fefermanProvableAtᵢ (τ : ArithmeticSemisentence 1) (φ : Se
 @[simp, grind =]
 lemma models_fefermanProvableAtᵢ_iff {φ : Semisentenceᵢ ℒₒᵣ n} {v : Fin n → V} :
     V ⊧/v (fefermanProvableAtᵢ τ φ) ↔ FefermanProvableAtᵢ τ φ v := by
-  simp [fefermanProvableAtᵢ, FefermanProvableAtᵢ, Semiformula.eval_substs, Function.comp_def,
-    Matrix.comp_vecCons', Matrix.constant_eq_singleton]
+  simp [fefermanProvableAtᵢ, FefermanProvableAtᵢ, ProvableAtᵢ, Semiformula.eval_substs,
+    Function.comp_def, Matrix.comp_vecCons', Matrix.constant_eq_singleton]
 
 @[simp, grind .]
 lemma hierarchy_fefermanProvableAtᵢ (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 τ)

@@ -46,6 +46,15 @@ def impRank : Formula α → ℕ
   | A ⋎ B => max A.impRank B.impRank
   | A 🡒 B => max (A.impRank + 1) B.impRank
 
+/-- The maximal number of nested implications of a formula, including those of negations and of
+`⊤`. -/
+def impDepth : Formula α → ℕ
+  | #_ => 0
+  | ⊥ => 0
+  | A ⋏ B => max A.impDepth B.impDepth
+  | A ⋎ B => max A.impDepth B.impDepth
+  | A 🡒 B => max A.impDepth B.impDepth + 1
+
 @[simp, grind .] lemma impFree_atom : (#a).ImpFree := trivial
 @[simp, grind .] lemma impFree_bot : (⊥ : Formula α).ImpFree := trivial
 @[simp, grind =] lemma impFree_and : (A ⋏ B).ImpFree ↔ A.ImpFree ∧ B.ImpFree := Iff.rfl
@@ -101,6 +110,22 @@ lemma nnil_iff_impRank_le_one : A.NNIL ↔ A.impRank ≤ 1 := by
   | and => simp [*]
   | or => simp [*]
   | imp => simp [*]
+
+@[simp, grind =] lemma impDepth_atom : (#a).impDepth = 0 := rfl
+@[simp, grind =] lemma impDepth_bot : (⊥ : Formula α).impDepth = 0 := rfl
+@[simp, grind =] lemma impDepth_top : (⊤ : Formula α).impDepth = 1 := rfl
+@[simp, grind =] lemma impDepth_and : (A ⋏ B).impDepth = max A.impDepth B.impDepth := rfl
+@[simp, grind =] lemma impDepth_or : (A ⋎ B).impDepth = max A.impDepth B.impDepth := rfl
+@[simp, grind =] lemma impDepth_imp : (A 🡒 B).impDepth = max A.impDepth B.impDepth + 1 := rfl
+@[simp, grind =] lemma impDepth_neg : (∼A).impDepth = A.impDepth + 1 := by simp [NegAbbrev.neg]
+
+@[simp, grind =]
+lemma impDepth_eq_zero_iff : A.impDepth = 0 ↔ A.ImpFree := by
+  induction A <;> simp [*]
+
+@[grind .]
+lemma impRank_le_impDepth : A.impRank ≤ A.impDepth := by
+  induction A <;> grind
 
 instance : DecidablePred (ImpFree (α := α)) := fun _ ↦
   decidable_of_iff _ impRank_eq_zero_iff

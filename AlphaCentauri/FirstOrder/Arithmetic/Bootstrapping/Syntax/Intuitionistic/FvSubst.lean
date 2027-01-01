@@ -1,14 +1,16 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Depth
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.FreeVariables
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Basic
 
 /-!
-# Substitution for the free variables of coded intuitionistic formulas
+# Substitution of free variables on codes of intuitionistic formulas
 
-The function `fvSubstᵢ L w p` on codes inside a model of `𝗜𝚺₁`, which replaces the free variables
-below the length of `w` by the entries of `w`. On terms it is `termFvSubst`.
+The simultaneous substitution of terms for free variables on codes of intuitionistic formulas and
+on finite sets of them, and how it commutes with the other operations on codes.
 -/
 
 @[expose] public section
@@ -179,9 +181,7 @@ lemma mem_termFreeVariables_termSubst (hw : IsSemitermVec L n m w) (ht : IsSemit
 
 end term
 
-/-! ### Formulas -/
-
-section formula
+/-! ### Substitution in a formula -/
 
 namespace FvSubstᵢ
 
@@ -218,23 +218,26 @@ open FvSubstᵢ
 
 variable (L)
 
-/-- `p` with its free variables `^&x` for `x < len w` replaced by `w.[x]`. -/
+/-- The formula with code `p` with the entries of `w` substituted for the free variables `&x` with
+`x < len w`, the intuitionistic counterpart of `fvSubst`. -/
 noncomputable def fvSubstᵢ (w p : V) : V := (FvSubstᵢ.construction L).result L w p
 
-noncomputable def fvSubstᵢGraph : 𝚺ᴬ₁.Semisentence 3 := (FvSubstᵢ.blueprint L).result L
+noncomputable def fvSubstᵢGraph : 𝚺ᴬ₁.Semisentence 3 := (blueprint L).result L
 
-variable {L} {n m k p q v w w' : V}
+variable {L}
 
 instance fvSubstᵢ.defined : 𝚺ᴬ₁-Function₂[V] fvSubstᵢ L via fvSubstᵢGraph L :=
   (FvSubstᵢ.construction L).result_defined
 
 instance fvSubstᵢ.definable : 𝚺ᴬ₁-Function₂[V] fvSubstᵢ L := fvSubstᵢ.defined.to_definable
 
-instance fvSubstᵢ.definable' (Γ m) : Γᴬ_[m + 1]-Function₂[V] fvSubstᵢ L :=
+instance fvSubstᵢ.definable' {Γ : Polarity} {m : ℕ} : Γᴬ_[m + 1]-Function₂[V] fvSubstᵢ L :=
   fvSubstᵢ.definable.of_sigmaOne
 
+variable {n m k w w' p q s t v x : V}
+
 @[simp, grind =]
-lemma fvSubstᵢ_rel {R : V} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
+lemma fvSubstᵢ_rel {R v : V} (hR : L.IsRel k R) (hv : IsUTermVec L k v) :
     fvSubstᵢ L w (^rel k R v) = ^rel k R (termFvSubstVec L k w v) := by
   simp [fvSubstᵢ, hR, hv, FvSubstᵢ.construction]
 
@@ -303,6 +306,29 @@ lemma mem_freeVariablesᵢ_rel_iff {R x : V} (hR : L.IsRel k R) (hv : IsUTermVec
     x ∈ freeVariablesᵢ L (^rel k R v) ↔ ∃ i < k, x ∈ termFreeVariables L v.[i] := by
   grind
 
+@[simp, grind =>]
+lemma IsSemiformulaᵢ.fvSubst (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p) :
+    IsSemiformulaᵢ L n (fvSubstᵢ L w p) := by
+  induction hp using IsSemiformulaᵢ.sigma1_structural_induction with
+  | definable => definability
+  | rel n k R v hR hv => simp [hR, hv.isUTerm, (hw.weaken zero_le).termFvSubstVec hv]
+  | falsum => simp
+  | and n p q hp hq ihp ihq | or n p q hp hq ihp ihq | imp n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp, ihq]
+  | all n p hp ih | exs n p hp ih => simp [hp.isUFormulaᵢ, ih]
+
+@[grind =>]
+lemma depthᵢ_fvSubstᵢ (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p) :
+    depthᵢ L (fvSubstᵢ L w p) = depthᵢ L p := by
+  induction hp using IsSemiformulaᵢ.sigma1_structural_induction with
+  | definable => definability
+  | rel n k R v hR hv => simp [hR, hv.isUTerm, hw.isUTerm.termFvSubstVec hv.isUTerm]
+  | falsum => simp
+  | and n p q hp hq ihp ihq | or n p q hp hq ihp ihq | imp n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, (hq.fvSubst hw).isUFormulaᵢ,
+      ihp, ihq]
+  | all n p hp ih | exs n p hp ih => simp [hp.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih]
+
 lemma fvSubstᵢ_congr (hp : IsUFormulaᵢ L p)
     (h : ∀ x ∈ freeVariablesᵢ L p, termFvSubst L w ^&x = termFvSubst L w' ^&x) :
     fvSubstᵢ L w p = fvSubstᵢ L w' p := by
@@ -350,25 +376,14 @@ lemma fvSubstᵢ_fvarVec (hp : IsUFormulaᵢ L p) : fvSubstᵢ L (fvarVec k) p =
   fvSubstᵢ_eq_self hp (by simp)
 
 @[grind =]
-lemma IsSentenceᵢ.fvSubstᵢ_eq_self (h : IsSentenceᵢ L p) : fvSubstᵢ L w p = p :=
-  Bootstrapping.fvSubstᵢ_eq_self h.isFormulaᵢ.isUFormulaᵢ (by simp [h.freeVariablesᵢ_eq])
+lemma IsSentenceᵢ.fvSubstᵢ_eq_self (hp : IsSentenceᵢ L p) : fvSubstᵢ L w p = p :=
+  Bootstrapping.fvSubstᵢ_eq_self hp.isFormulaᵢ.isUFormulaᵢ (by simp [hp.freeVariablesᵢ_eq])
 
-@[simp, grind .]
-lemma IsSemiformulaᵢ.fvSubst (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L (len w) 0 w) :
-    IsSemiformulaᵢ L n (fvSubstᵢ L w p) := by
-  induction hp using IsSemiformulaᵢ.sigma1_structural_induction with
-  | definable => definability
-  | rel n k R v hR hv => simp [hR, hv.isUTerm, (hw.weaken (zero_le (a := n))).termFvSubstVec hv]
-  | falsum => simp
-  | and n p q hp hq ihp ihq => simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp, ihq]
-  | or n p q hp hq ihp ihq => simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp, ihq]
-  | imp n p q hp hq ihp ihq => simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp, ihq]
-  | all n p hp ih => simp [hp.isUFormulaᵢ, ih]
-  | exs n p hp ih => simp [hp.isUFormulaᵢ, ih]
-
-lemma fvSubstᵢ_shiftᵢ_eq (hp : IsUFormulaᵢ L p)
-    (h : ∀ x ∈ freeVariablesᵢ L p, termFvSubst L w ^&(x + 1) = termFvSubst L w' ^&x) :
-    fvSubstᵢ L w (shiftᵢ L p) = fvSubstᵢ L w' p := by
+/-- If `v` sends each free variable `&x` of `p` where `w` sends `&(x + 1)`, then substituting `w`
+after the shift of free variables is substituting `v`. -/
+lemma fvSubstᵢ_shiftᵢ (hp : IsUFormulaᵢ L p)
+    (h : ∀ x ∈ freeVariablesᵢ L p, termFvSubst L w ^&(x + 1) = termFvSubst L v ^&x) :
+    fvSubstᵢ L w (shiftᵢ L p) = fvSubstᵢ L v p := by
   revert h
   induction hp using IsUFormulaᵢ.ISigma1.sigma1_succ_induction with
   | definable => definability
@@ -424,32 +439,22 @@ lemma fvSubstᵢ_fvSubstᵢ (hv : IsSemitermVec L (len v) 0 v) (hp : IsUFormula�
 
 lemma shiftᵢ_fvSubstᵢ (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p) :
     shiftᵢ L (fvSubstᵢ L w p) = fvSubstᵢ L (^&0 ∷ termShiftVec L (len w) w) (shiftᵢ L p) := by
-  induction hp using IsSemiformulaᵢ.pi1_structural_induction with
+  induction hp using IsSemiformulaᵢ.sigma1_structural_induction with
   | definable => definability
   | rel n k R v hR hv =>
-    have hw' := hw.weaken (zero_le (a := n))
-    rw [fvSubstᵢ_rel hR hv.isUTerm, shiftᵢ_rel hR (hw'.termFvSubstVec hv).isUTerm,
-      shiftᵢ_rel hR hv.isUTerm, fvSubstᵢ_rel hR hv.termShiftVec.isUTerm]
-    congr 1
-    apply nth_ext' k (by simp [(hw'.termFvSubstVec hv).isUTerm])
-      (by simp [hv.termShiftVec.isUTerm])
+    have hv' := hw.isUTerm.termFvSubstVec hv.isUTerm
+    rw [fvSubstᵢ_rel hR hv.isUTerm, shiftᵢ_rel hR hv', shiftᵢ_rel hR hv.isUTerm,
+      fvSubstᵢ_rel hR hv.isUTerm.termShiftVec]
+    apply congrArg _ <| nth_ext' k (by simp [hv']) (by simp [hv.isUTerm]) _
     intro i hi
-    rw [nth_termShiftVec (hw'.termFvSubstVec hv).isUTerm hi,
-      nth_termFvSubstVec hv.termShiftVec.isUTerm hi, nth_termShiftVec hv.isUTerm hi,
-      nth_termFvSubstVec hv.isUTerm hi]
-    exact termShift_termFvSubst hw' (hv.nth hi)
+    rw [nth_termShiftVec hv' hi, nth_termFvSubstVec hv.isUTerm.termShiftVec hi,
+      nth_termShiftVec hv.isUTerm hi, nth_termFvSubstVec hv.isUTerm hi]
+    exact termShift_termFvSubst (hw.weaken zero_le) (hv.nth hi)
   | falsum => simp
-  | and n p q hp hq ihp ihq =>
-    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ,
-      (hq.fvSubst hw).isUFormulaᵢ, ihp, ihq]
-  | or n p q hp hq ihp ihq =>
-    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ,
-      (hq.fvSubst hw).isUFormulaᵢ, ihp, ihq]
-  | imp n p q hp hq ihp ihq =>
-    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ,
-      (hq.fvSubst hw).isUFormulaᵢ, ihp, ihq]
-  | all n p hp ih => simp [hp.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih]
-  | exs n p hp ih => simp [hp.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih]
+  | and n p q hp hq ihp ihq | or n p q hp hq ihp ihq | imp n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, (hq.fvSubst hw).isUFormulaᵢ,
+      ihp, ihq]
+  | all n p hp ih | exs n p hp ih => simp [hp.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih]
 
 /-- Substituting closed terms for all free variables of a formula leaves no free variable. -/
 lemma shiftᵢ_fvSubstᵢ_eq_self (hw : IsSemitermVec L (len w) 0 w)
@@ -457,63 +462,47 @@ lemma shiftᵢ_fvSubstᵢ_eq_self (hw : IsSemitermVec L (len w) 0 w)
     (h : ∀ x ∈ freeVariablesᵢ L p, x < len w) :
     shiftᵢ L (fvSubstᵢ L w p) = fvSubstᵢ L w p := by
   rw [shiftᵢ_fvSubstᵢ hw hp]
-  apply fvSubstᵢ_shiftᵢ_eq hp.isUFormulaᵢ
+  apply fvSubstᵢ_shiftᵢ hp.isUFormulaᵢ
   intro x hx
   simp [termFvSubst_fvar, h x hx, len_termShiftVec hw.isUTerm,
     nth_termShiftVec hw.isUTerm (h x hx), hc x (h x hx)]
 
-lemma fvSubstᵢ_substᵢ (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p)
+lemma fvSubstᵢ_substᵢ {v : V} (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p)
     (hv : IsSemitermVec L n m v) :
     fvSubstᵢ L w (substᵢ L v p) = substᵢ L (termFvSubstVec L n w v) (fvSubstᵢ L w p) := by
-  revert m v
-  induction hp using IsSemiformulaᵢ.pi1_structural_induction with
+  induction hp using IsSemiformulaᵢ.pi1_structural_induction generalizing m v with
   | definable => definability
-  | rel n k R ts hR hts =>
-    intro m v hv
-    have hw' := hw.weaken (zero_le (a := n))
-    rw [substᵢ_rel hR hts.isUTerm, fvSubstᵢ_rel hR (hv.termSubstVec hts).isUTerm,
-      fvSubstᵢ_rel hR hts.isUTerm, substᵢ_rel hR (hw'.termFvSubstVec hts).isUTerm]
-    congr 1
-    apply nth_ext' k (by simp [(hv.termSubstVec hts).isUTerm])
-      (by simp [(hw'.termFvSubstVec hts).isUTerm])
+  | rel n k R u hR hu =>
+    have hu' : IsSemitermVec L k n (termFvSubstVec L k w u) :=
+      (hw.weaken zero_le).termFvSubstVec hu
+    have hvu := (hv.termSubstVec hu).isUTerm
+    rw [substᵢ_rel hR hu.isUTerm, fvSubstᵢ_rel hR hvu, fvSubstᵢ_rel hR hu.isUTerm,
+      substᵢ_rel hR hu'.isUTerm]
+    apply congrArg _ <| nth_ext' k (by simp [hvu]) (by simp [hu'.isUTerm]) _
     intro i hi
-    rw [nth_termFvSubstVec (hv.termSubstVec hts).isUTerm hi, nth_termSubstVec hts.isUTerm hi,
-      nth_termSubstVec (hw'.termFvSubstVec hts).isUTerm hi, nth_termFvSubstVec hts.isUTerm hi]
-    exact termFvSubst_termSubst hw hv (hts.nth hi)
+    rw [nth_termFvSubstVec hvu hi, nth_termSubstVec hu'.isUTerm hi,
+      nth_termFvSubstVec hu.isUTerm hi, nth_termSubstVec hu.isUTerm hi]
+    exact termFvSubst_termSubst hw hv (hu.nth hi)
   | falsum => simp
-  | and n p q hp hq ihp ihq =>
-    intro m v hv
-    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.subst hv).isUFormulaᵢ, (hq.subst hv).isUFormulaᵢ,
-      (hp.fvSubst hw).isUFormulaᵢ, (hq.fvSubst hw).isUFormulaᵢ, ihp hv, ihq hv]
-  | or n p q hp hq ihp ihq =>
-    intro m v hv
-    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.subst hv).isUFormulaᵢ, (hq.subst hv).isUFormulaᵢ,
-      (hp.fvSubst hw).isUFormulaᵢ, (hq.fvSubst hw).isUFormulaᵢ, ihp hv, ihq hv]
-  | imp n p q hp hq ihp ihq =>
-    intro m v hv
-    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.subst hv).isUFormulaᵢ, (hq.subst hv).isUFormulaᵢ,
-      (hp.fvSubst hw).isUFormulaᵢ, (hq.fvSubst hw).isUFormulaᵢ, ihp hv, ihq hv]
-  | all n p hp ih =>
-    intro m v hv
-    simp [hp.isUFormulaᵢ, (hp.subst hv.qVec).isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih hv.qVec,
-      termFvSubstVec_qVec_closed hw hv]
-  | exs n p hp ih =>
-    intro m v hv
-    simp [hp.isUFormulaᵢ, (hp.subst hv.qVec).isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih hv.qVec,
+  | and n p q hp hq ihp ihq | or n p q hp hq ihp ihq | imp n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, (hq.fvSubst hw).isUFormulaᵢ,
+      (hp.subst hv).isUFormulaᵢ, (hq.subst hv).isUFormulaᵢ, ihp hv, ihq hv]
+  | all n p hp ih | exs n p hp ih =>
+    simp [hp.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, (hp.subst hv.qVec).isUFormulaᵢ, ih hv.qVec,
       termFvSubstVec_qVec_closed hw hv]
 
-lemma fvSubstᵢ_substs1ᵢ {t : V} (hw : IsSemitermVec L (len w) 0 w) (ht : IsTerm L t)
+lemma fvSubstᵢ_substs1ᵢ (hw : IsSemitermVec L (len w) 0 w) (ht : IsSemiterm L n t)
     (hp : IsSemiformulaᵢ L 1 p) :
     fvSubstᵢ L w (substs1ᵢ L t p) = substs1ᵢ L (termFvSubst L w t) (fvSubstᵢ L w p) := by
-  rw [substs1ᵢ, fvSubstᵢ_substᵢ hw hp (m := 0) (by simp [ht]), substs1ᵢ]
-  have e : termFvSubstVec L (0 + 1) w (t ∷ 0) = termFvSubst L w t ∷ 0 := by
-    rw [termFvSubstVec_cons ht.isUTerm (by simp), termFvSubstVec_nil]
-  rw [← zero_add (1 : V), e]
+  have h : termFvSubstVec L 1 w ?[t] = ?[termFvSubst L w t] := by
+    simpa using termFvSubstVec_cons (k := 0) (w := w) (v := 0) ht.isUTerm (by simp)
+  rw [substs1ᵢ, fvSubstᵢ_substᵢ hw hp (m := n) (by simp [ht]), h, substs1ᵢ]
 
 lemma freeᵢ_fvSubstᵢ (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L 1 p) :
-    freeᵢ L (fvSubstᵢ L w p) = fvSubstᵢ L (^&0 ∷ termShiftVec L (len w) w) (freeᵢ L p) := by
-  rw [freeᵢ, freeᵢ, fvSubstᵢ_substs1ᵢ hw.fvar_cons_termShiftVec (by simp) hp.shift,
-    shiftᵢ_fvSubstᵢ hw hp]
+    freeᵢ L (fvSubstᵢ L w p) =
+      fvSubstᵢ L (^&0 ∷ termShiftVec L (len w) w) (freeᵢ L p) := by
+  rw [freeᵢ, freeᵢ, fvSubstᵢ_substs1ᵢ (n := 0) hw.fvar_cons_termShiftVec (by simp) hp.shift,
+    ← shiftᵢ_fvSubstᵢ hw hp]
   simp [termFvSubst_fvar]
 
 lemma mem_freeVariablesᵢ_substᵢ (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n m w) :
@@ -551,7 +540,89 @@ lemma mem_freeVariablesᵢ_substᵢ (hp : IsSemiformulaᵢ L n p) (hw : IsSemite
       rw [nth_qVec_succ hw.isUTerm hi, termFreeVariables_termBShift (hw.nth hi).isUTerm] at hx
       exact ⟨i, hi, hx⟩
 
-end formula
+/-! ### Substitution in a finite set of formulas -/
+
+variable (L) in
+lemma fvSubstImageᵢ_existsUnique (w s : V) :
+    ∃! t : V, ∀ y, y ∈ t ↔ ∃ x ∈ s, y = fvSubstᵢ L w x :=
+  sigma₁_replacement (by definability) s
+
+variable (L) in
+noncomputable def fvSubstImageᵢ (w s : V) : V :=
+  Classical.choose! (fvSubstImageᵢ_existsUnique L w s)
+
+variable (L) in
+noncomputable def fvSubstImageᵢGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “t w s. (∀ y ∈' t, ∃ x ∈' s, !(fvSubstᵢGraph L) y w x) ∧
+    (∀ x ∈' s, ∃ y, !(fvSubstᵢGraph L) y w x ∧ y ∈ t)”
+
+@[simp, grind =]
+lemma mem_fvSubstImageᵢ_iff : q ∈ fvSubstImageᵢ L w s ↔ ∃ p ∈ s, q = fvSubstᵢ L w p :=
+  Classical.choose!_spec (fvSubstImageᵢ_existsUnique L w s) q
+
+instance fvSubstImageᵢ.defined :
+    𝚺ᴬ₁-Function₂[V] fvSubstImageᵢ L via fvSubstImageᵢGraph L := .mk fun v ↦ by
+  have h (t w s : V) : t = fvSubstImageᵢ L w s ↔
+      (∀ y ∈ t, ∃ x ∈ s, y = fvSubstᵢ L w x) ∧ ∀ x ∈ s, fvSubstᵢ L w x ∈ t := by
+    constructor
+    · rintro rfl
+      grind
+    · rintro ⟨h₁, h₂⟩
+      apply mem_ext
+      grind
+  simp [fvSubstImageᵢGraph, h]
+
+instance fvSubstImageᵢ.definable : 𝚺ᴬ₁-Function₂[V] fvSubstImageᵢ L :=
+  fvSubstImageᵢ.defined.to_definable
+
+instance fvSubstImageᵢ.definable' {Γ : Polarity} {m : ℕ} :
+    Γᴬ_[m + 1]-Function₂[V] fvSubstImageᵢ L := fvSubstImageᵢ.definable.of_sigmaOne
+
+@[simp, grind =]
+lemma fvSubstImageᵢ_insert :
+    fvSubstImageᵢ L w (insert p s) = insert (fvSubstᵢ L w p) (fvSubstImageᵢ L w s) :=
+  mem_ext <| by simp
+
+@[simp, grind =]
+lemma fvSubstImageᵢ_union :
+    fvSubstImageᵢ L w (s ∪ t) = fvSubstImageᵢ L w s ∪ fvSubstImageᵢ L w t :=
+  mem_ext <| by simp [or_and_right, exists_or]
+
+lemma fvSubstImageᵢ_eq_self (h : ∀ p ∈ s, IsSentenceᵢ L p) : fvSubstImageᵢ L w s = s := by
+  apply mem_ext
+  intro y
+  rw [mem_fvSubstImageᵢ_iff]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rwa [(h x hx).fvSubstᵢ_eq_self]
+  · intro hy
+    exact ⟨y, hy, (h y hy).fvSubstᵢ_eq_self.symm⟩
+
+lemma IsFormulaSetᵢ.fvSubstImage (hw : IsSemitermVec L (len w) 0 w) (hs : IsFormulaSetᵢ L s) :
+    IsFormulaSetᵢ L (fvSubstImageᵢ L w s) := by
+  intro q hq
+  obtain ⟨p, hp, rfl⟩ := mem_fvSubstImageᵢ_iff.mp hq
+  exact (hs p hp).fvSubst hw
+
+lemma setShiftᵢ_fvSubstImageᵢ (hw : IsSemitermVec L (len w) 0 w) (hs : IsFormulaSetᵢ L s) :
+    setShiftᵢ L (fvSubstImageᵢ L w s) =
+      fvSubstImageᵢ L (^&0 ∷ termShiftVec L (len w) w) (setShiftᵢ L s) := by
+  have h : ∀ p ∈ s, shiftᵢ L (fvSubstᵢ L w p) =
+      fvSubstᵢ L (^&0 ∷ termShiftVec L (len w) w) (shiftᵢ L p) :=
+    fun p hp ↦ shiftᵢ_fvSubstᵢ hw (hs p hp)
+  apply mem_ext
+  grind
+
+lemma fvSubstImageᵢ_setShiftᵢ {u v : V}
+    (hv : ∀ x < u, x < len v ∧ v.[x] = termFvSubst L w ^&(x + 1)) (hs : IsFormulaSetᵢ L s)
+    (hsu : s ≤ u) : fvSubstImageᵢ L w (setShiftᵢ L s) = fvSubstImageᵢ L v s := by
+  have h : ∀ p ∈ s, fvSubstᵢ L w (shiftᵢ L p) = fvSubstᵢ L v p := fun p hp ↦
+    fvSubstᵢ_shiftᵢ (hs p hp).isUFormulaᵢ fun x hx ↦ by
+      have hxp := lt_of_mem_freeVariablesᵢ (hs p hp).isUFormulaᵢ x hx
+      obtain ⟨h₁, h₂⟩ := hv x <| hxp.trans_le <| (lt_of_mem hp).le.trans hsu
+      rw [termFvSubst_fvar v, ite_eq_left h₁, h₂]
+  apply mem_ext
+  grind
 
 /-! ### Vectors of terms -/
 
@@ -652,7 +723,7 @@ lemma fvSubstᵢ_substᵢ_fvarVecFrom (hp : IsSemiformulaᵢ L n p)
 /-- Renaming the free variables to the next ones is the shift. -/
 lemma fvSubstᵢ_fvarVecFrom_one (hp : IsUFormulaᵢ L p) (hm : ∀ x ∈ freeVariablesᵢ L p, x < m) :
     fvSubstᵢ L (fvarVecFrom 1 m) p = shiftᵢ L p := by
-  rw [← fvSubstᵢ_shiftᵢ_eq (w := fvarVec 0) hp, fvSubstᵢ_fvarVec hp.shift]
+  rw [← fvSubstᵢ_shiftᵢ (w := fvarVec 0) hp, fvSubstᵢ_fvarVec hp.shift]
   intro x hx
   rw [termFvSubst_fvarVec_fvar, termFvSubst_fvar, ite_eq_left (by simpa using hm x hx),
     nth_fvarVecFrom (hm x hx), add_comm]

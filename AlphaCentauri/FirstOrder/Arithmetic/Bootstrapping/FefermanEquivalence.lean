@@ -56,7 +56,7 @@ private lemma derivable_of_fvarVecFrom (hp : IsSemiformulaᵢ ℒₒᵣ n p) (hq
     (hs : FefermanDerivableᵢ τ s (substᵢ ℒₒᵣ v p)) :
     FefermanDerivableᵢ τ s (substᵢ ℒₒᵣ v q) := by
   replace h := h.fvSubst (isSemitermVec_vecAppend_fvarVec (m := m) hv)
-  have e (x w : V) : setFvSubstᵢ ℒₒᵣ w {x} = ({fvSubstᵢ ℒₒᵣ w x} : V) := mem_ext <| by simp
+  have e (x w : V) : fvSubstImageᵢ ℒₒᵣ w {x} = ({fvSubstᵢ ℒₒᵣ w x} : V) := mem_ext <| by simp
   rw [e, fvSubstᵢ_substᵢ_fvarVecFrom hp hmp hv, fvSubstᵢ_substᵢ_fvarVecFrom hq hmq hv,
     singleton_eq_insert] at h
   exact h.cut_of_subset (fun x hx ↦ by simp at hx) hs

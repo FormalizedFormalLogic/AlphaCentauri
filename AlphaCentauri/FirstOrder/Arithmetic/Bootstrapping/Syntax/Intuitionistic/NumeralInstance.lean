@@ -345,7 +345,7 @@ lemma numeralInstanceᵢ_shiftᵢ (hp : IsSemiformulaᵢ ℒₒᵣ n p)
   rw [numeralInstanceᵢ_eq (m := shiftᵢ ℒₒᵣ p + (p + 1)) hp.shift
       fun x hx ↦ lt_of_lt_of_le (h' x hx) le_self_add, numeralInstanceᵢ_eq hp h]
   congr 1
-  apply fvSubstᵢ_shiftᵢ_eq hp.isUFormulaᵢ
+  apply fvSubstᵢ_shiftᵢ hp.isUFormulaᵢ
   intro x hx
   have : x + 1 < shiftᵢ ℒₒᵣ p + (p + 1) := lt_of_lt_of_le (by simpa using h x hx) le_add_self
   simp [termFvSubst_fvar, h x hx, hz x hx, this]

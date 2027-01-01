@@ -134,6 +134,13 @@ lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 �
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
 
+lemma boxdot_imp_box_boxdot (h : normalOf 𝔸 ⊢ □A 🡒 □□A) : normalOf 𝔸 ⊢ ⊡A 🡒 □⊡A :=
+  C_trans (C_trans and₂ <| CK_of_C_of_C C_id h) box_and
+
+lemma imp_boxdot_of_and_imp (hA : normalOf 𝔸 ⊢ A 🡒 □A) (h : normalOf 𝔸 ⊢ A ⋏ B 🡒 C) :
+    normalOf 𝔸 ⊢ A 🡒 ⊡(B 🡒 C) :=
+  CK_of_C_of_C (CK_iff_CC.mp h) <| C_trans hA <| box_mono <| CK_iff_CC.mp h
+
 /-- Additional axioms internalize: `A` is provable from them iff it follows from finitely many of
 the formulas `B ⋏ □B` for additional axioms `B`.
 

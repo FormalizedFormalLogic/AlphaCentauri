@@ -48,6 +48,12 @@ lemma VarSubstitution.toSubstitution_inr : θ.toSubstitution (.inr p) = atom (.i
 abbrev substVar (θ : VarSubstitution ν π) (A : Formula (ν ⊕ π)) : Formula (ν ⊕ π) :=
   A⟦θ.toSubstitution⟧
 
+@[simp]
+lemma substVar_atom : A.substVar (fun x ↦ atom (.inl x)) = A := by
+  have h : VarSubstitution.toSubstitution (fun x : ν ↦ atom (.inl x)) = (atom : ν ⊕ π → _) :=
+    funext <| Sum.rec (fun _ ↦ rfl) fun _ ↦ rfl
+  rw [substVar, h, subst_id]
+
 /-- The outer substitution, which replaces the variables outside of boxes.
 
 - [Moj22] -/
@@ -150,6 +156,11 @@ lemma outerClosed_or : (A ⋎ B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed
 lemma outerClosed_imp : (A 🡒 B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed := Iff.rfl
 @[simp, grind =] lemma outerClosed_neg : (∼A).OuterClosed ↔ A.OuterClosed := and_iff_left trivial
 @[simp, grind .] lemma outerClosed_box : (□A).OuterClosed := trivial
+
+lemma outerClosed_iff_forall_modalizedIn : A.OuterClosed ↔ ∀ x, A.ModalizedIn (.inl x) := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all [forall_and]
 
 lemma outerClosed_iff_forall_substOuter_eq :
     A.OuterClosed ↔ ∀ θ : VarSubstitution ν π, A.substOuter θ = A := by

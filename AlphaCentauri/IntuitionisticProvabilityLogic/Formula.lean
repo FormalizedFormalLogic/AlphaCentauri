@@ -194,6 +194,24 @@ lemma mem_subfmls_box : A ∈ (□A).subfmls := by
   change A ∈ insert _ A.subfmls
   simp
 
+variable {C : Formula α}
+
+@[simp, grind =]
+lemma box_mem_subfmls_and : □C ∈ (A ⋏ B).subfmls ↔ □C ∈ A.subfmls ∨ □C ∈ B.subfmls := by
+  simp [subfmls]
+
+@[simp, grind =]
+lemma box_mem_subfmls_or : □C ∈ (A ⋎ B).subfmls ↔ □C ∈ A.subfmls ∨ □C ∈ B.subfmls := by
+  simp [subfmls]
+
+@[simp, grind =]
+lemma box_mem_subfmls_imp : □C ∈ (A 🡒 B).subfmls ↔ □C ∈ A.subfmls ∨ □C ∈ B.subfmls := by
+  simp [subfmls]
+
+@[simp, grind =]
+lemma box_mem_subfmls_box : □C ∈ (□A).subfmls ↔ C = A ∨ □C ∈ A.subfmls := by
+  simp [subfmls]
+
 @[grind →]
 lemma subfmls_trans : A ∈ B.subfmls → A.subfmls ⊆ B.subfmls := by
   induction B with
@@ -323,6 +341,7 @@ variable {a p : α}
 
 @[simp, grind =] lemma modalizedIn_atom : (#a).ModalizedIn p ↔ a ≠ p := Iff.rfl
 @[simp, grind .] lemma modalizedIn_bot : (⊥ : Formula α).ModalizedIn p := trivial
+@[simp, grind .] lemma modalizedIn_top : (⊤ : Formula α).ModalizedIn p := ⟨trivial, trivial⟩
 @[simp, grind =]
 lemma modalizedIn_and : (A ⋏ B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.ModalizedIn p := Iff.rfl
 @[simp, grind =]
@@ -330,6 +349,11 @@ lemma modalizedIn_or : (A ⋎ B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.Modaliz
 @[simp, grind =]
 lemma modalizedIn_imp : (A 🡒 B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.ModalizedIn p := Iff.rfl
 @[simp, grind .] lemma modalizedIn_box : (□A).ModalizedIn p := trivial
+
+@[simp, grind =]
+lemma impModalized_subst {s : Substitution α β} :
+    A⟦s⟧.ImpModalized ↔ A.ImpModalized ∧ ∀ a, ¬A.ModalizedIn a → (s a).ImpModalized := by
+  induction A <;> simp_all [-not_and, not_and_or, or_imp, forall_and, and_and_and_comm]
 
 end Formula
 

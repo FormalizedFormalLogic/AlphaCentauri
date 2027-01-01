@@ -15,19 +15,19 @@ proves `σ` or `∼σ`.
 
 namespace FFL.FirstOrder.Arithmetic
 
-open Semiformulaᵢ Rewriting LawfulSyntacticRewriting InductionCalculus
+open Semiformulaᵢ Rewriting LawfulSyntacticRewriting Theoryᵢ
 
 namespace HeytingArithmetic
 
 private lemma derivable_friedman_ball_imp_or {θ X : Semipropositionᵢ ℒₒᵣ 1}
     {A : Propositionᵢ ℒₒᵣ} {s : SyntacticTerm ℒₒᵣ}
-    (h : ⦃(free X)⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (free θ ⋎ shift A)) :
+    (h : ⦃(free X)⦄ ⊢ᴵ[𝗛𝗔] some (free θ ⋎ shift A)) :
     ⦃∀¹ (((ᵢ“x. x < !!(Rew.bShift s)” ⋎ Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) ⋎ X)⦄
-      ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ)) ⋎ A) := by
+      ⊢ᴵ[𝗛𝗔] some ((∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ)) ⋎ A) := by
   set χ : Propositionᵢ ℒₒᵣ :=
     ∀¹ (((ᵢ“x. x < !!(Rew.bShift s)” ⋎ Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) ⋎ X) with hχ
   set B : Propositionᵢ ℒₒᵣ := ∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ) with hB
-  have hH : ⦃χ⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (ballDNHyp θ (B ⋎ A) s) := by
+  have hH : ⦃χ⦄ ⊢ᴵ[𝗛𝗔] some (ballDNHyp θ (B ⋎ A) s) := by
     apply Derivable.all_intro
     rw [free_ballMatrix]
     simp only [LogicalConnective.HomClass.map_imply, free_bShift]
@@ -35,7 +35,7 @@ private lemma derivable_friedman_ball_imp_or {θ X : Semipropositionᵢ ℒₒ�
     apply Derivable.imply_intro
     set Δ : LJ.Sequent ℒₒᵣ :=
       ⦃χ⦄⁺ + ⦃ᵢ“&0 < !!(Rew.shift s)”⦄ + ⦃free θ 🡒 shift (B ⋎ A)⦄ with hΔ
-    have hχ' : Δ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (shift χ) :=
+    have hχ' : Δ ⊢ᴵ[𝗛𝗔] some (shift χ) :=
       .of_mem (Multiset.mem_add.mpr (.inl (Multiset.mem_add.mpr (.inl
         (Multiset.mem_map_of_mem _ (by simp))))))
     rw [hχ, Rewriting.app_all, Rew.q_shift] at hχ'
@@ -62,9 +62,9 @@ private lemma derivable_friedman_ball_imp_or {θ X : Semipropositionᵢ ℒₒ�
 
 private lemma derivable_friedman_exs_imp_or {θ X : Semipropositionᵢ ℒₒᵣ 1}
     {A : Propositionᵢ ℒₒᵣ}
-    (h : ⦃(free X)⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (free θ ⋎ shift A)) :
-    ⦃∃¹ X⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((∃¹ θ) ⋎ A) := by
-  have hE : ⦃∃¹ X⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (∃¹ X) := .of_mem (by simp)
+    (h : ⦃(free X)⦄ ⊢ᴵ[𝗛𝗔] some (free θ ⋎ shift A)) :
+    ⦃∃¹ X⦄ ⊢ᴵ[𝗛𝗔] some ((∃¹ θ) ⋎ A) := by
+  have hE : ⦃∃¹ X⦄ ⊢ᴵ[𝗛𝗔] some (∃¹ X) := .of_mem (by simp)
   apply (hE.trans_lj (LJ.Derivation.exsImp X ((∃¹ θ) ⋎ A))).mp
   apply Derivable.all_intro
   simp only [LogicalConnective.HomClass.map_imply, free_bShift]
@@ -81,7 +81,7 @@ private lemma derivable_friedman_exs_imp_or {θ X : Semipropositionᵢ ℒₒᵣ
 
 private lemma derivable_friedman_imp_or_of_rew {n : ℕ} {φ : ArithmeticSemiproposition n}
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (ω : Rew ℒₒᵣ ℕ n ℕ 0) (A : Propositionᵢ ℒₒᵣ) :
-    ⦃((ω ▹ φ)ⁱ)^[A]⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((ω ▹ φ)ⁱ ⋎ A) := by
+    ⦃((ω ▹ φ)ⁱ)^[A]⦄ ⊢ᴵ[𝗛𝗔] some ((ω ▹ φ)ⁱ ⋎ A) := by
   revert ω A
   induction hφ using Bounding.Hierarchy.sigma₁_induction with
   | verum n =>
@@ -108,9 +108,9 @@ private lemma derivable_friedman_imp_or_of_rew {n : ℕ} {φ : ArithmeticSemipro
     intro ω A
     simp only [LogicalConnective.HomClass.map_and, Semiformula.toIntuitionistic_and,
       friedmanTranslation_and]
-    have h : ⦃((ω ▹ φ)ⁱ)^[A] ⋏ ((ω ▹ ψ)ⁱ)^[A]⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]
+    have h : ⦃((ω ▹ φ)ⁱ)^[A] ⋏ ((ω ▹ ψ)ⁱ)^[A]⦄ ⊢ᴵ[𝗛𝗔]
         some (((ω ▹ φ)ⁱ ⋎ A) ⋏ ((ω ▹ ψ)ⁱ ⋎ A)) :=
-      have hX : ⦃((ω ▹ φ)ⁱ)^[A] ⋏ ((ω ▹ ψ)ⁱ)^[A]⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]
+      have hX : ⦃((ω ▹ φ)ⁱ)^[A] ⋏ ((ω ▹ ψ)ⁱ)^[A]⦄ ⊢ᴵ[𝗛𝗔]
           some (((ω ▹ φ)ⁱ)^[A] ⋏ ((ω ▹ ψ)ⁱ)^[A]) := .of_mem (by simp)
       .and_intro (hX.and_left.cutOne (ihφ ω A)) (hX.and_right.cutOne (ihψ ω A))
     exact h.trans_lj (LJ.Derivation.andOrDistrib _ _ _)
@@ -118,7 +118,7 @@ private lemma derivable_friedman_imp_or_of_rew {n : ℕ} {φ : ArithmeticSemipro
     intro ω A
     simp only [LogicalConnective.HomClass.map_or, Semiformula.toIntuitionistic_or,
       friedmanTranslation_or]
-    have h : ⦃((ω ▹ φ)ⁱ)^[A] ⋎ ((ω ▹ ψ)ⁱ)^[A]⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]
+    have h : ⦃((ω ▹ φ)ⁱ)^[A] ⋎ ((ω ▹ ψ)ⁱ)^[A]⦄ ⊢ᴵ[𝗛𝗔]
         some (((ω ▹ φ)ⁱ ⋎ A) ⋎ ((ω ▹ ψ)ⁱ ⋎ A)) := by
       apply Derivable.or_elim (φ := ((ω ▹ φ)ⁱ)^[A]) (ψ := ((ω ▹ ψ)ⁱ)^[A]) (.of_mem (by simp))
       · exact .or_intro_left ((Derivable.assumption _ _).cutOne (ihφ ω A))
@@ -158,8 +158,7 @@ to `σⁱ ⋎ A`.
 @[grind .]
 theorem provable_friedmanTranslation_toIntuitionistic_iff (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
     (A : Sentenceᵢ ℒₒᵣ) : 𝗛𝗔 ⊢ (σⁱ)^[A] 🡘 σⁱ ⋎ A := by
-  apply provable_iff.mpr
-  rw [InductionCalculus.provable_iff_derivable]
+  apply derivable_zero_iff.mp
   simp only [Rewriting.emb, LogicalConnective.HomClass.map_imply,
     LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_or, LogicalConnective.iff,
     Semiformulaᵢ.rew_friedmanTranslation,

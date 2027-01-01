@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Decidable
-public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.GödelGentzen
+public import AlphaCentauri.FirstOrder.Arithmetic.HA.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Kripke
 public import AlphaCentauri.FirstOrder.Kripke.WeaklyClassical
 

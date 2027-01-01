@@ -89,9 +89,10 @@ lemma efq : normalOf 𝔸 ⊢ Axioms.EFQ A := NormalOf.efq
 @[simp, grind .]
 lemma axiomK : normalOf 𝔸 ⊢ □(A 🡒 B) 🡒 □A 🡒 □B := NormalOf.axiomK
 
-lemma of_subset {𝔹 : Set (Formula α)} (h𝔸 : 𝔸 ⊆ 𝔹) (h : normalOf 𝔸 ⊢ A) : normalOf 𝔹 ⊢ A := by
+lemma of_forall_axm {𝔹 : Set (Formula α)} (h𝔸 : ∀ B ∈ 𝔸, normalOf 𝔹 ⊢ B) (h : normalOf 𝔸 ⊢ A) :
+    normalOf 𝔹 ⊢ A := by
   induction h with
-  | axm hA => exact axm (h𝔸 hA)
+  | axm hA => exact h𝔸 _ hA
   | mdp _ _ ih₁ ih₂ => exact mdp ih₁ ih₂
   | nec _ ih => exact nec ih
   | verum => exact verum
@@ -105,6 +106,9 @@ lemma of_subset {𝔹 : Set (Formula α)} (h𝔸 : 𝔸 ⊆ 𝔹) (h : normalOf 
   | orElim => exact orElim
   | efq => exact efq
   | axiomK => exact axiomK
+
+lemma of_subset {𝔹 : Set (Formula α)} (h𝔸 : 𝔸 ⊆ 𝔹) (h : normalOf 𝔸 ⊢ A) : normalOf 𝔹 ⊢ A :=
+  of_forall_axm (fun _ hB ↦ axm (h𝔸 hB)) h
 
 instance : ModusPonens (normalOf 𝔸) := ⟨mdp⟩
 instance : HasAxiomImplyK (normalOf 𝔸) := ⟨implyK⟩

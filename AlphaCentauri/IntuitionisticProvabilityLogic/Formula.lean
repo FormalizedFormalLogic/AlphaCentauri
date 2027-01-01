@@ -139,7 +139,13 @@ lemma impModalized_and : (A ⋏ B).ImpModalized ↔ A.ImpModalized ∧ B.ImpModa
 @[simp, grind =]
 lemma impModalized_or : (A ⋎ B).ImpModalized ↔ A.ImpModalized ∧ B.ImpModalized := Iff.rfl
 @[simp, grind .] lemma not_impModalized_imp : ¬(A 🡒 B).ImpModalized := id
+@[simp, grind .] lemma not_impModalized_neg : ¬(∼A).ImpModalized := id
+@[simp, grind .] lemma not_impModalized_top : ¬(⊤ : Formula α).ImpModalized := id
 @[simp, grind .] lemma impModalized_box : (□A).ImpModalized := trivial
+
+lemma impDepth_eq_zero_iff : A.impDepth = 0 ↔ A.ImpModalized := by induction A <;> simp_all
+
+instance : DecidablePred (ImpModalized (α := α)) := fun _ ↦ decidable_of_iff _ impDepth_eq_zero_iff
 
 variable [DecidableEq α]
 

@@ -236,6 +236,7 @@ lemma outer_atom_inr : (atom (.inr p) : Formula (ν ⊕ π)).outer = .atom (.inr
 @[simp, grind =] lemma outer_and : (A ⋏ B).outer = A.outer ⋏ B.outer := rfl
 @[simp, grind =] lemma outer_or : (A ⋎ B).outer = A.outer ⋎ B.outer := rfl
 @[simp, grind =] lemma outer_imp : (A 🡒 B).outer = A.outer 🡒 B.outer := rfl
+@[simp, grind =] lemma outer_iff : (A 🡘 B).outer = A.outer 🡘 B.outer := rfl
 @[simp, grind =] lemma outer_neg : (∼A).outer = ∼A.outer := rfl
 @[simp, grind =] lemma outer_box : (□A).outer = .atom (.inr (.inr A)) := rfl
 

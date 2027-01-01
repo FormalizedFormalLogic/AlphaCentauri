@@ -646,17 +646,8 @@ variable (Γ V) in
 def IsLimit (x : K.World) : Prop := ∃ n : V, ∀ m, n ≤ m → walk K Γ m = x
 
 lemma exists_isLimit [K.IsPerfect] (n : V) : ∃ x, walk K Γ n ≼ x ∧ IsLimit Γ V x := by
-  have hwf : WellFounded fun y x : K.World ↦ x ≼ y ∧ x ≠ y := by
-    have : IsTrans K.World fun y x ↦ x ≼ y ∧ x ≠ y := by
-      constructor
-      rintro z y x ⟨h₁, h₂⟩ ⟨h₃, h₄⟩
-      use K.iRel_trans h₃ h₁
-      rintro rfl
-      exact h₄ <| Std.Antisymm.antisymm (r := K.IRel) _ _ h₃ h₁
-    have : Std.Irrefl fun y x : K.World ↦ x ≼ y ∧ x ≠ y := ⟨fun _ h ↦ h.2 rfl⟩
-    exact Finite.wellFounded_of_trans_of_irrefl _
   generalize hx : walk K Γ n = x
-  induction x using hwf.induction generalizing n with
+  induction x using (wellFounded_iRel_ne (K := K)).induction generalizing n with
   | h x ih =>
     by_cases h : ∀ m, n ≤ m → walk K Γ m = x
     · exact ⟨x, K.iRel_refl x, n, h⟩
@@ -785,7 +776,7 @@ variable {κ α : Type*} {K : Model κ α} [K.IsFiniteTree] [DecidableEq α] {Γ
 
 - [AM18] -/
 theorem provable_walk_zero : 𝗛𝗔 ⊢ ((walkEq K Γ K.root).val ⇜ ![‘0’] : ArithmeticSentence)ⁱ :=
-  provable_of_models (k := 0) ((walkEq K Γ K.root).sigma_prop.rew _) fun M _ _ v ↦ by
+  provable_of_models_pi2.{0} (k := 0) ((walkEq K Γ K.root).sigma_prop.rew _) fun M _ _ v ↦ by
     simp [Semiformula.eval_substs]
 
 open Classical in
@@ -794,21 +785,21 @@ open Classical in
 - [AM18] -/
 theorem provable_all_disj_walkEq :
     𝗛𝗔 ⊢ ∀¹ (⩖ x ∈ (Set.toFinite (Set.univ : Set K.World)).toFinset, (walkEq K Γ x).val)ⁱ :=
-  provable_of_models (k := 1) (by simp) fun M _ _ v ↦ by simp
+  provable_of_models_pi2.{0} (k := 1) (by simp) fun M _ _ v ↦ by simp
 
 /-- `𝗛𝗔` proves that the Solovay function is single-valued.
 
 - [AM18] -/
 theorem provable_walkGraph_unique : 𝗛𝗔 ⊢ ∀¹* (((walkGraph K Γ).val ⇜ ![#0, #2] ⋏
     (walkGraph K Γ).val ⇜ ![#1, #2] : ArithmeticSemisentence 3)ⁱ 🡒 “#0 = #1”ⁱ) :=
-  provable_imp_of_models (k := 3) (by simp) fun M _ _ v ↦ by
+  provable_imp_of_models.{0} (k := 3) (by simp) fun M _ _ v ↦ by
     simp [(walk_defined K Γ).df, Semiformula.eval_substs]
     grind
 
 lemma provable_all_not_walkEq_and_walkEq {x y : K.World} (h : x ≠ y) :
     𝗛𝗔 ⊢ ∀¹ ((walkEq K Γ x).valⁱ ⋏ (walkEq K Γ y).valⁱ 🡒 ⊥) :=
-  provable_imp_of_models (k := 1) (φ := (walkEq K Γ x).val ⋏ (walkEq K Γ y).val) (ψ := ⊥) (by simp)
-    fun M _ _ v ↦ by
+  provable_imp_of_models.{0} (k := 1) (φ := (walkEq K Γ x).val ⋏ (walkEq K Γ y).val) (ψ := ⊥)
+    (by simp) fun M _ _ v ↦ by
       simp
       grind
 
@@ -819,7 +810,7 @@ clauses holds.
 theorem provable_all_walk_succ_of_move (x y : K.World) :
     𝗛𝗔 ⊢ ∀¹ ((walkEq K Γ x).valⁱ ⋏ (moveDef K Γ x y).valⁱ 🡒
       ((walkEq K Γ y).val ⇜ ![‘#0 + 1’])ⁱ) :=
-  provable_imp_of_models (k := 1) (φ := (walkEq K Γ x).val ⋏ (moveDef K Γ x y).val)
+  provable_imp_of_models.{0} (k := 1) (φ := (walkEq K Γ x).val ⋏ (moveDef K Γ x y).val)
     (ψ := (walkEq K Γ y).val ⇜ ![‘#0 + 1’]) ((walkEq K Γ y).sigma_prop.rew _) fun M _ _ v h ↦ by
       have h : walk K Γ (v 0) = x ∧ M ⊧/v (moveDef K Γ x y).val := by simpa using h
       simpa [Semiformula.eval_substs] using walk_succ_of_movesTo <|
@@ -833,7 +824,7 @@ clauses holds for some world.
 theorem provable_all_walk_succ_eq_or_move (x : K.World) :
     𝗛𝗔 ⊢ ∀¹ ((walkEq K Γ x).valⁱ 🡒 ((walkEq K Γ x).val ⇜ ![‘#0 + 1’] ⋎
       ⩖ y ∈ (Set.toFinite (Set.univ : Set K.World)).toFinset, (moveDef K Γ x y).val)ⁱ) :=
-  provable_imp_of_models (k := 1) (φ := (walkEq K Γ x).val) (by simp) fun M _ _ v h ↦ by
+  provable_imp_of_models.{0} (k := 1) (φ := (walkEq K Γ x).val) (by simp) fun M _ _ v h ↦ by
     have h : walk K Γ (v 0) = x := by simpa using h
     suffices walk K Γ (v 0 + 1) = x ∨ ∃ y, M ⊧/v (moveDef K Γ x y).val by
       simpa [Semiformula.eval_substs]
@@ -849,7 +840,7 @@ theorem provable_all_walk_iRel_walk_add :
     𝗛𝗔 ⊢ ∀¹* (⩖ p ∈ (Set.toFinite {p : K.World × K.World | p.1 ≼ p.2}).toFinset,
       (walkEq K Γ p.1).val ⇜ ![#0] ⋏ (walkEq K Γ p.2).val ⇜ ![‘#0 + #1’] :
         ArithmeticSemisentence 2)ⁱ :=
-  provable_of_models (k := 2) (by simp) fun M _ _ v ↦ by
+  provable_of_models_pi2.{0} (k := 2) (by simp) fun M _ _ v ↦ by
     simp [Semiformula.eval_substs]
 
 open Classical in
@@ -874,7 +865,7 @@ theorem provable_limit_imp_not_standardProvability {x y : K.World} (h : x ⊏ y)
     𝗛𝗔 ⊢ (limit K Γ x)ⁱ 🡒 ∼𝗛𝗔.standardProvability (∼(world K Γ y)ⁱ) := by
   rw [Theoryᵢ.standardProvability, fefermanProvability_apply]
   apply provable_imp_neg_of_and
-  exact provable_imp_of_models (k := 0)
+  exact provable_imp_of_models.{0} (k := 0)
     (φ := limit K Γ x ⋏ fefermanProvabilityPredᵢ isAxiom.val (∼(world K Γ y)ⁱ)) (ψ := ⊥) (by simp)
     fun M _ _ v h' ↦ by
       have h' : IsLimit Γ M x ∧ FefermanProvableᵢ isAxiom.val (⌜∼(world K Γ y)ⁱ⌝ : M) := by
@@ -902,10 +893,11 @@ theorem provable_world_imp_interpret {x : K.World} {A : Formula α} (hA : A ∈ 
   | atom a =>
     rw [world, toIntuitionistic_worldOf]
     apply C_trans and₁
-    exact provable_imp_of_models (k := 0) (φ := limit K Γ x) (by simp [visitOf]) fun M _ _ v h' ↦ by
-      obtain ⟨n, hn⟩ := (models_limit_iff K Γ).mp h'
-      suffices ∃ y, K y a ∧ ∃ n : M, walk K Γ n = y by simpa
-      exact ⟨x, h, n, hn n le_rfl⟩
+    exact provable_imp_of_models.{0} (k := 0) (φ := limit K Γ x) (by simp [visitOf])
+      fun M _ _ v h' ↦ by
+        obtain ⟨n, hn⟩ := (models_limit_iff K Γ).mp h'
+        suffices ∃ y, K y a ∧ ∃ n : M, walk K Γ n = y by simpa
+        exact ⟨x, h, n, hn n le_rfl⟩
   | falsum => exact (World.not_forces_bot h).elim
   | and A B ihA ihB =>
     have h₁ := FormulaFinset.mem_subfmls_subfmls hA Formula.mem_subfmls_and_left

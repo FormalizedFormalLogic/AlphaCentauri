@@ -266,6 +266,100 @@ lemma union (ht : IsFormulaSetᵢ L t) (htn : ∀ p ∈ t, depthᵢ L p ≤ n)
   · exact fun p hp ↦ (mem_cup_iff.mp hp).elim (h.depthᵢ_antecedent_le p) (htn p)
   · exact fun p hp ↦ mem_cup_iff.mpr <| .inl hp
 
+lemma initial (hs : IsFormulaSetᵢ L s) (hsn : ∀ p ∈ s, depthᵢ L p ≤ n) (h : r ∈ s) :
+    BoundedDerivableᵢ L n s r :=
+  of_step (p := 0) (q := 0) (d₁ := 0) (d₂ := 0) hs (hs r h) hsn (hsn r h) (.initial h)
+
+lemma andRight (h₁ : BoundedDerivableᵢ L n s p) (h₂ : BoundedDerivableᵢ L n s q) :
+    BoundedDerivableᵢ L n s (p ^⋏ q) := by
+  have hp := h₁.derivableᵢ.isFormulaᵢ
+  have hq := h₂.derivableᵢ.isFormulaᵢ
+  exact of_step (d₁ := 0) (d₂ := 0) h₁.derivableᵢ.isFormulaSetᵢ (by simp [hp, hq])
+    h₁.depthᵢ_antecedent_le
+    (by simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, h₁.depthᵢ_succedent_le, h₂.depthᵢ_succedent_le])
+    (.andRight rfl h₁ h₂)
+
+private lemma of_and (h : BoundedDerivableᵢ L n s (p ^⋏ q)) (hr : r = p ∨ r = q) :
+    BoundedDerivableᵢ L n s r := by
+  have hs := h.derivableᵢ.isFormulaSetᵢ
+  have hsn := h.depthᵢ_antecedent_le
+  have hpq : IsFormulaᵢ L p ∧ IsFormulaᵢ L q := by simpa using h.derivableᵢ.isFormulaᵢ
+  have hn : depthᵢ L p ≤ n ∧ depthᵢ L q ≤ n := by
+    simpa [hpq.1.isUFormulaᵢ, hpq.2.isUFormulaᵢ] using h.depthᵢ_succedent_le
+  have hsn' : ∀ x ∈ insert (p ^⋏ q) s, depthᵢ L x ≤ n := by
+    simpa [hpq.1.isUFormulaᵢ, hpq.2.isUFormulaᵢ, hn] using hsn
+  have hr' : IsFormulaᵢ L r ∧ depthᵢ L r ≤ n := by
+    rcases hr with rfl | rfl
+    · exact ⟨hpq.1, hn.1⟩
+    · exact ⟨hpq.2, hn.2⟩
+  apply of_step (q := 0) (d₁ := 0) (d₂ := 0) hs hr'.1 hsn hr'.2 (.cut h _)
+  apply of_step (d₁ := 0) (d₂ := 0) (by simp [hpq, hs]) hr'.1 hsn' hr'.2
+  apply Stepᵢ.andLeft (p := p) (q := q) (by simp)
+  exact initial (by simp [hpq, hs]) (by simpa [hn] using hsn')
+    (by simpa [← or_assoc] using .inl (.inl hr))
+
+lemma and_left (h : BoundedDerivableᵢ L n s (p ^⋏ q)) : BoundedDerivableᵢ L n s p :=
+  h.of_and (.inl rfl)
+
+lemma and_right (h : BoundedDerivableᵢ L n s (p ^⋏ q)) : BoundedDerivableᵢ L n s q :=
+  h.of_and (.inr rfl)
+
+lemma orRight₁ (hq : IsFormulaᵢ L q) (hqn : depthᵢ L q ≤ n) (h : BoundedDerivableᵢ L n s p) :
+    BoundedDerivableᵢ L n s (p ^⋎ q) := by
+  have hp := h.derivableᵢ.isFormulaᵢ
+  exact of_step (d₁ := 0) (d₂ := 0) h.derivableᵢ.isFormulaSetᵢ (by simp [hp, hq])
+    h.depthᵢ_antecedent_le
+    (by simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, h.depthᵢ_succedent_le, hqn]) (.orRight₁ rfl h)
+
+lemma orRight₂ (hp : IsFormulaᵢ L p) (hpn : depthᵢ L p ≤ n) (h : BoundedDerivableᵢ L n s q) :
+    BoundedDerivableᵢ L n s (p ^⋎ q) := by
+  have hq := h.derivableᵢ.isFormulaᵢ
+  exact of_step (d₁ := 0) (d₂ := 0) h.derivableᵢ.isFormulaSetᵢ (by simp [hp, hq])
+    h.depthᵢ_antecedent_le
+    (by simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, h.depthᵢ_succedent_le, hpn]) (.orRight₂ rfl h)
+
+lemma exsRight (hp : IsSemiformulaᵢ L 1 p) (hpn : depthᵢ L (^∃ p) ≤ n) (hu : IsTerm L u)
+    (h : BoundedDerivableᵢ L n s (substs1ᵢ L u p)) : BoundedDerivableᵢ L n s (^∃ p) :=
+  of_step (d₁ := 0) (d₂ := 0) h.derivableᵢ.isFormulaSetᵢ (by simp [hp]) h.depthᵢ_antecedent_le
+    hpn (.exsRight rfl hu h)
+
+lemma mp (h₁ : BoundedDerivableᵢ L n s (p ^🡒 q)) (h₂ : BoundedDerivableᵢ L n s p) :
+    BoundedDerivableᵢ L n s q := by
+  have hs := h₁.derivableᵢ.isFormulaSetᵢ
+  have hsn := h₁.depthᵢ_antecedent_le
+  have hpq : IsFormulaᵢ L p ∧ IsFormulaᵢ L q := by simpa using h₁.derivableᵢ.isFormulaᵢ
+  have hpqn := h₁.depthᵢ_succedent_le
+  have hqn : depthᵢ L q ≤ n := by
+    have h : depthᵢ L p < n ∧ depthᵢ L q < n := by
+      simpa [hpq.1.isUFormulaᵢ, hpq.2.isUFormulaᵢ] using hpqn
+    exact h.2.le
+  have hs' : IsFormulaSetᵢ L (insert (p ^🡒 q) s) := by simp [hpq, hs]
+  have hsn' : ∀ x ∈ insert (p ^🡒 q) s, depthᵢ L x ≤ n := by
+    intro x hx
+    rcases mem_bitInsert_iff.mp hx with rfl | hx
+    · exact hpqn
+    · exact hsn x hx
+  apply of_step (q := 0) (d₁ := 0) (d₂ := 0) hs hpq.2 hsn hqn (.cut h₁ _)
+  have h₂ := h₂.weakening hs' hsn' fun _ h ↦ by simp [h]
+  apply of_step (d₁ := 0) (d₂ := 0) hs' hpq.2 hsn' hqn
+  apply Stepᵢ.impLeft (D := fun _ ↦ BoundedDerivableᵢ L n) (p := p) (q := q) (by simp) h₂
+  exact initial (by simp [hpq, hs]) (by simpa [hqn] using hsn') (by simp)
+
+lemma specialize (h : BoundedDerivableᵢ L n s (^∀ p)) (hu : IsTerm L u) :
+    BoundedDerivableᵢ L n s (substs1ᵢ L u p) := by
+  have hs := h.derivableᵢ.isFormulaSetᵢ
+  have hsn := h.depthᵢ_antecedent_le
+  have hp : IsSemiformulaᵢ L 1 p := by simpa using h.derivableᵢ.isFormulaᵢ
+  have hpn : depthᵢ L (^∀ p) ≤ n := h.depthᵢ_succedent_le
+  have hq := IsSemiformulaᵢ.substs1 hu hp
+  have hqn : depthᵢ L (substs1ᵢ L u p) ≤ n := by
+    rw [depthᵢ_substs1ᵢ hu hp]
+    exact le_of_lt <| by simpa [hp.isUFormulaᵢ] using hpn
+  apply of_step (q := 0) (d₁ := 0) (d₂ := 0) hs hq hsn hqn (.cut h _)
+  apply of_step (d₁ := 0) (d₂ := 0) (by simp [hp, hs]) hq (by simpa [hpn] using hsn) hqn
+  apply Stepᵢ.allLeft (p := p) (by simp) hu
+  exact initial (by simp [hp, hs, hq]) (by simpa [hpn, hqn] using hsn) (by simp)
+
 end BoundedDerivableᵢ
 
 /-! ### Substitution of free variables -/

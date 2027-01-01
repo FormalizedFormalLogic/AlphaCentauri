@@ -650,20 +650,29 @@ lemma freeᵢ_imp {p q : V} (hp : IsUFormulaᵢ L p) (hq : IsUFormulaᵢ L q) :
     freeᵢ L (p ^🡒 q) = freeᵢ L p ^🡒 freeᵢ L q := by
   simp [freeᵢ, substs1ᵢ, hp, hq, hp.shift, hq.shift]
 
-/-- Instantiating the outermost bound variable with a closed term `t` after a substitution of
-closed terms. -/
-lemma termSubstVec_singleton_qVec {k u : V} (hu : IsSemitermVec L k 0 u) (t : V) :
-    termSubstVec L (k + 1) ?[t] (qVec L u) = t ∷ u := by
-  have hq : IsSemitermVec L (k + 1) (0 + 1) (qVec L u) := hu.qVec
-  apply nth_ext' (k + 1) (by rw [len_termSubstVec hq.isUTerm]) (by simp [hu.lh])
+/-- Instantiating the outermost bound variable with `t` after a substitution under a quantifier. -/
+lemma termSubstVec_cons_qVec {k n t u w : V} (hw : IsSemitermVec L k n w) :
+    termSubstVec L (k + 1) (t ∷ u) (qVec L w) = t ∷ termSubstVec L k u w := by
+  have hq : IsSemitermVec L (k + 1) (n + 1) (qVec L w) := hw.qVec
+  apply nth_ext' (k + 1) (by rw [len_termSubstVec hq.isUTerm]) (by simp [hw.isUTerm])
   intro i hi
   rw [nth_termSubstVec hq.isUTerm hi]
   rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
   · simp [qVec]
   · have hi : i < k := by simpa using hi
     simp only [qVec, nth_adjoin_succ]
-    rw [nth_termBShiftVec (by simpa [hu.lh] using hu.isUTerm) (by simp [hu.lh, hi]),
-      substs_cons_bShift (hu.nth hi), substs_nil (hu.nth hi)]
+    rw [nth_termBShiftVec (by simpa [hw.lh] using hw.isUTerm) (by simp [hw.lh, hi]),
+      substs_cons_bShift (hw.nth hi), nth_termSubstVec hw.isUTerm hi]
+
+/-- Instantiating the outermost bound variable with a closed term `t` after a substitution of
+closed terms. -/
+lemma termSubstVec_singleton_qVec {k u : V} (hu : IsSemitermVec L k 0 u) (t : V) :
+    termSubstVec L (k + 1) ?[t] (qVec L u) = t ∷ u := by
+  rw [termSubstVec_cons_qVec hu]
+  congr 1
+  apply nth_ext' k (by simp [hu.isUTerm]) hu.lh
+  intro i hi
+  rw [nth_termSubstVec hu.isUTerm hi, substs_nil (hu.nth hi)]
 
 /-- Instantiating the outermost bound variable after a substitution of closed terms. -/
 lemma substs1ᵢ_substᵢ_qVec {m n t w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
@@ -803,6 +812,83 @@ end shiftIter
 /-! ### Induction through free variables -/
 
 /-- Induction on a coded formula in which the body of a quantifier is replaced by its instance with
+a fresh free variable, for a statement with a parameter that changes under the quantifiers. -/
+@[elab_as_elim]
+lemma IsFormulaᵢ.sigma1_free_induction₂ {f : V → V} (hf : 𝚺ᴬ₁-Function₁ f)
+    {motive : V → (p : V) → IsFormulaᵢ L p → Prop}
+    (definable : 𝚺ᴬ₁-Relation fun a p ↦ ∀ h : IsFormulaᵢ L p, motive a p h)
+    (rel : ∀ a k R v (hR : L.IsRel k R) (hv : IsSemitermVec L k 0 v),
+      motive a (^rel k R v) (by simp [hR, hv]))
+    (falsum : ∀ a, motive a ^⊥ (by simp))
+    (and : ∀ a p q (hp : IsFormulaᵢ L p) (hq : IsFormulaᵢ L q),
+      motive a p hp → motive a q hq → motive a (p ^⋏ q) (by simp [hp, hq]))
+    (or : ∀ a p q (hp : IsFormulaᵢ L p) (hq : IsFormulaᵢ L q),
+      motive a p hp → motive a q hq → motive a (p ^⋎ q) (by simp [hp, hq]))
+    (imp : ∀ a p q (hp : IsFormulaᵢ L p) (hq : IsFormulaᵢ L q),
+      motive a p hp → motive a q hq → motive a (p ^🡒 q) (by simp [hp, hq]))
+    (all : ∀ a p (hp : IsSemiformulaᵢ L 1 p),
+      motive (f a) (freeᵢ L p) hp.free → motive a (^∀ p) (by simp [hp]))
+    (exs : ∀ a p (hp : IsSemiformulaᵢ L 1 p),
+      motive (f a) (freeᵢ L p) hp.free → motive a (^∃ p) (by simp [hp]))
+    (a : V) {p : V} (hp : IsFormulaᵢ L p) : motive a p hp := by
+  let P : V → V → Prop := fun a p ↦ ∀ h, motive a p h
+  have hP : 𝚺ᴬ₁-Relation P := definable
+  -- Going under a quantifier shifts the free variables, so the statement is about all the
+  -- substitution instances of the shifts of `p`. The number of shifts is paired with the parameter.
+  have key : ∀ p w n z : V, IsSemiformulaᵢ L n p → IsSemitermVec L n 0 w →
+      P (π₂ z) (substᵢ L w (shiftIterᵢ L p (π₁ z))) := by
+    intro p w n z
+    let fw : V → V → V → V → V := fun _ w n _ ↦ Max.max w (^&0 ∷ termShiftVec L n w)
+    have hfw : 𝚺ᴬ₁-Function₄ fw := by definability
+    let fn : V → V → V → V → V := fun _ _ n _ ↦ n + 1
+    have hfn : 𝚺ᴬ₁-Function₄ fn := by definability
+    let fz : V → V → V → V → V := fun _ _ _ z ↦ Max.max z ⟪π₁ z + 1, f (π₂ z)⟫
+    have hfz : 𝚺ᴬ₁-Function₄ fz := by definability
+    apply bounded_all_sigma1_order_induction₃ hfw hfn hfz _ _ p w n z
+    · open Bounding.HierarchySymbol in
+      exact .imp (by definability) <| .imp (by definability) <|
+        hP.comp (by definability) (by definability)
+    intro p w n z ih hp hw
+    have hs {q : V} (hq : IsSemiformulaᵢ L n q) :
+        IsFormulaᵢ L (substᵢ L w (shiftIterᵢ L q (π₁ z))) :=
+      (hq.shiftIter _).subst hw
+    have ih' {q : V} (hlt : q < p) (hq : IsSemiformulaᵢ L n q) :
+        P (π₂ z) (substᵢ L w (shiftIterᵢ L q (π₁ z))) :=
+      ih q hlt w (by simp [fw]) n (by simp [fn]) z (by simp [fz]) hq hw
+    have instances {q : V} (hlt : q < p) (hq : IsSemiformulaᵢ L (n + 1) q) :
+        IsSemiformulaᵢ L 1 (substᵢ L (qVec L w) (shiftIterᵢ L q (π₁ z))) ∧
+          P (f (π₂ z)) (freeᵢ L (substᵢ L (qVec L w) (shiftIterᵢ L q (π₁ z)))) := by
+      have h := ih q hlt (^&0 ∷ termShiftVec L n w) (by simp [fw]) (n + 1) (by simp [fn])
+        ⟪π₁ z + 1, f (π₂ z)⟫ (by simp [fz]) hq (hw.termShiftVec.adjoin (by simp))
+      rw [pi₁_pair, pi₂_pair, shiftIterᵢ_succ, ← freeᵢ_substᵢ_qVec (hq.shiftIter _) hw] at h
+      exact ⟨by simpa using (hq.shiftIter _).subst hw.qVec, h⟩
+    rcases IsSemiformulaᵢ.case_iff.mp hp with
+      (⟨k, R, v, hR, hv, rfl⟩ | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
+        ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
+    · obtain ⟨v', hv', e⟩ := shiftIterᵢ_rel hR hv (π₁ z)
+      rw [e, substᵢ_rel hR hv'.isUTerm]
+      exact fun _ ↦ rel _ _ _ _ hR (hw.termSubstVec hv')
+    · simpa [P] using falsum _
+    · rw [shiftIterᵢ_and h₁.isUFormulaᵢ h₂.isUFormulaᵢ,
+        substᵢ_and (h₁.isUFormulaᵢ.shiftIter _) (h₂.isUFormulaᵢ.shiftIter _)]
+      exact fun _ ↦ and _ _ _ (hs h₁) (hs h₂) (ih' (by simp) h₁ _) (ih' (by simp) h₂ _)
+    · rw [shiftIterᵢ_or h₁.isUFormulaᵢ h₂.isUFormulaᵢ,
+        substᵢ_or (h₁.isUFormulaᵢ.shiftIter _) (h₂.isUFormulaᵢ.shiftIter _)]
+      exact fun _ ↦ or _ _ _ (hs h₁) (hs h₂) (ih' (by simp) h₁ _) (ih' (by simp) h₂ _)
+    · rw [shiftIterᵢ_imp h₁.isUFormulaᵢ h₂.isUFormulaᵢ,
+        substᵢ_imp (h₁.isUFormulaᵢ.shiftIter _) (h₂.isUFormulaᵢ.shiftIter _)]
+      exact fun _ ↦ imp _ _ _ (hs h₁) (hs h₂) (ih' (by simp) h₁ _) (ih' (by simp) h₂ _)
+    · obtain ⟨hr, h⟩ := instances (by simp) h₁
+      rw [shiftIterᵢ_all h₁.isUFormulaᵢ, substᵢ_all (h₁.isUFormulaᵢ.shiftIter _)]
+      exact fun _ ↦ all _ _ hr (h _)
+    · obtain ⟨hr, h⟩ := instances (by simp) h₁
+      rw [shiftIterᵢ_exs h₁.isUFormulaᵢ, substᵢ_exs (h₁.isUFormulaᵢ.shiftIter _)]
+      exact fun _ ↦ exs _ _ hr (h _)
+  have h := key p 0 0 ⟪0, a⟫ hp (by simp)
+  rw [pi₁_pair, pi₂_pair, shiftIterᵢ_zero, substᵢ_eq_self₀ hp (.empty (L := L) 0)] at h
+  exact h hp
+
+/-- Induction on a coded formula in which the body of a quantifier is replaced by its instance with
 a fresh free variable. -/
 @[elab_as_elim]
 lemma IsFormulaᵢ.sigma1_free_induction {motive : (p : V) → IsFormulaᵢ L p → Prop}
@@ -820,60 +906,9 @@ lemma IsFormulaᵢ.sigma1_free_induction {motive : (p : V) → IsFormulaᵢ L p 
       motive (freeᵢ L p) hp.free → motive (^∀ p) (by simp [hp]))
     (exs : ∀ p (hp : IsSemiformulaᵢ L 1 p),
       motive (freeᵢ L p) hp.free → motive (^∃ p) (by simp [hp]))
-    {p : V} (hp : IsFormulaᵢ L p) : motive p hp := by
-  let P : V → Prop := fun p ↦ ∀ h, motive p h
-  have hP : 𝚺ᴬ₁-Predicate P := definable
-  -- Going under a quantifier shifts the free variables, so the statement is about all the
-  -- substitution instances of the shifts of `p`.
-  have key : ∀ p w n m : V, IsSemiformulaᵢ L n p → IsSemitermVec L n 0 w →
-      P (substᵢ L w (shiftIterᵢ L p m)) := by
-    intro p w n m
-    let fw : V → V → V → V → V := fun _ w n _ ↦ Max.max w (^&0 ∷ termShiftVec L n w)
-    have hfw : 𝚺ᴬ₁-Function₄ fw := by definability
-    let fn : V → V → V → V → V := fun _ _ n _ ↦ n + 1
-    have hfn : 𝚺ᴬ₁-Function₄ fn := by definability
-    let fm : V → V → V → V → V := fun _ _ _ m ↦ m + 1
-    have hfm : 𝚺ᴬ₁-Function₄ fm := by definability
-    apply bounded_all_sigma1_order_induction₃ hfw hfn hfm _ _ p w n m
-    · open Bounding.HierarchySymbol in
-      exact .imp (by definability) <| .imp (by definability) <| hP.comp (by definability)
-    intro p w n m ih hp hw
-    have hs {q : V} (hq : IsSemiformulaᵢ L n q) : IsFormulaᵢ L (substᵢ L w (shiftIterᵢ L q m)) :=
-      (hq.shiftIter m).subst hw
-    have ih' {q : V} (hlt : q < p) (hq : IsSemiformulaᵢ L n q) :
-        P (substᵢ L w (shiftIterᵢ L q m)) :=
-      ih q hlt w (by simp [fw]) n (by simp [fn]) m (by simp [fm]) hq hw
-    have instances {q : V} (hlt : q < p) (hq : IsSemiformulaᵢ L (n + 1) q) :
-        IsSemiformulaᵢ L 1 (substᵢ L (qVec L w) (shiftIterᵢ L q m)) ∧
-          P (freeᵢ L (substᵢ L (qVec L w) (shiftIterᵢ L q m))) := by
-      have h := ih q hlt (^&0 ∷ termShiftVec L n w) (by simp [fw]) (n + 1) (by simp [fn]) (m + 1)
-        (by simp [fm]) hq (hw.termShiftVec.adjoin (by simp))
-      rw [shiftIterᵢ_succ, ← freeᵢ_substᵢ_qVec (hq.shiftIter m) hw] at h
-      exact ⟨by simpa using (hq.shiftIter m).subst hw.qVec, h⟩
-    rcases IsSemiformulaᵢ.case_iff.mp hp with
-      (⟨k, R, v, hR, hv, rfl⟩ | rfl | ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, p₂, h₁, h₂, rfl⟩ |
-        ⟨p₁, p₂, h₁, h₂, rfl⟩ | ⟨p₁, h₁, rfl⟩ | ⟨p₁, h₁, rfl⟩)
-    · obtain ⟨v', hv', e⟩ := shiftIterᵢ_rel hR hv m
-      rw [e, substᵢ_rel hR hv'.isUTerm]
-      exact fun _ ↦ rel _ _ _ hR (hw.termSubstVec hv')
-    · simpa [P] using falsum
-    · rw [shiftIterᵢ_and h₁.isUFormulaᵢ h₂.isUFormulaᵢ,
-        substᵢ_and (h₁.isUFormulaᵢ.shiftIter m) (h₂.isUFormulaᵢ.shiftIter m)]
-      exact fun _ ↦ and _ _ (hs h₁) (hs h₂) (ih' (by simp) h₁ _) (ih' (by simp) h₂ _)
-    · rw [shiftIterᵢ_or h₁.isUFormulaᵢ h₂.isUFormulaᵢ,
-        substᵢ_or (h₁.isUFormulaᵢ.shiftIter m) (h₂.isUFormulaᵢ.shiftIter m)]
-      exact fun _ ↦ or _ _ (hs h₁) (hs h₂) (ih' (by simp) h₁ _) (ih' (by simp) h₂ _)
-    · rw [shiftIterᵢ_imp h₁.isUFormulaᵢ h₂.isUFormulaᵢ,
-        substᵢ_imp (h₁.isUFormulaᵢ.shiftIter m) (h₂.isUFormulaᵢ.shiftIter m)]
-      exact fun _ ↦ imp _ _ (hs h₁) (hs h₂) (ih' (by simp) h₁ _) (ih' (by simp) h₂ _)
-    · obtain ⟨hr, h⟩ := instances (by simp) h₁
-      rw [shiftIterᵢ_all h₁.isUFormulaᵢ, substᵢ_all (h₁.isUFormulaᵢ.shiftIter m)]
-      exact fun _ ↦ all _ hr (h _)
-    · obtain ⟨hr, h⟩ := instances (by simp) h₁
-      rw [shiftIterᵢ_exs h₁.isUFormulaᵢ, substᵢ_exs (h₁.isUFormulaᵢ.shiftIter m)]
-      exact fun _ ↦ exs _ hr (h _)
-  have h := key p 0 0 0 hp (by simp)
-  rw [shiftIterᵢ_zero, substᵢ_eq_self₀ hp (.empty (L := L) 0)] at h
-  exact h hp
+    {p : V} (hp : IsFormulaᵢ L p) : motive p hp :=
+  sigma1_free_induction₂ (f := id) (by definability) (motive := fun _ ↦ motive)
+    (definable.comp (.var _)) (fun _ ↦ rel) (fun _ ↦ falsum) (fun _ ↦ and) (fun _ ↦ or)
+    (fun _ ↦ imp) (fun _ ↦ all) (fun _ ↦ exs) 0 hp
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

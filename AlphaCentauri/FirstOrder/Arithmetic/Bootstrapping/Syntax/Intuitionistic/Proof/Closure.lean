@@ -1,8 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.FreeVariables
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Depth
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Depth
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
 
@@ -79,6 +78,13 @@ lemma freeVariablesᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
   | hP => definability
   | zero => simp
   | succ k ih => simp [hp, ih]
+
+@[simp, grind =]
+lemma qqAlls_qqAlls (p k j : V) : qqAlls (qqAlls p k) j = qqAlls p (k + j) := by
+  induction j using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ j ih => simp [ih, ← add_assoc]
 
 /-! ### Vectors of terms -/
 
@@ -178,9 +184,13 @@ lemma substᵢ_of_qqAlls (hP : 𝚺ᴬ₁-Predicate P)
 
 end
 
-namespace Derivableᵢ
+variable {s p w n m : V}
 
-variable {s p w n : V}
+lemma BoundedDerivableᵢ.of_qqAlls (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n 0 w)
+    (h : BoundedDerivableᵢ L m s (qqAlls p n)) : BoundedDerivableᵢ L m s (substᵢ L w p) :=
+  substᵢ_of_qqAlls (by definability) (fun _ _ _ ht d ↦ d.specialize ht) hp hw h
+
+namespace Derivableᵢ
 
 lemma of_qqAlls (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n 0 w)
     (h : Derivableᵢ L s (qqAlls p n)) : Derivableᵢ L s (substᵢ L w p) :=

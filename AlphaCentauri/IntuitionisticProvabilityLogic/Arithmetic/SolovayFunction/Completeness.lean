@@ -3,8 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.DepthReflection
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Kripke
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Kripke.Consistency
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction
-public import AlphaCentauri.IntuitionisticProvabilityLogic.TNNIL
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction.Constant
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
 
 /-!
@@ -104,7 +103,7 @@ lemma models_interpret_of_forces (hA : A ∈ Γ.subfmls) (hm : A.ImpModalized)
 lemma val_of_models_realization {a : α} (h : V↓[ℒₒᵣ] ⊧ ((realization K Γ).val a)ᶜ) : K x a := by
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory hV
   obtain ⟨y, hy, n, rfl⟩ : ∃ y : K.World, K y a ∧ ∃ n : V, walk K Γ n = y := by
-    simpa [FirstOrder.models_iff, realizationOf] using h
+    simpa [FirstOrder.models_iff, realizationOf, -Semiformula.toIntuitionistic_disj'] using h
   obtain ⟨m, hm⟩ := (models_limit_iff K Γ).mp (Semantics.And.models_and.mp hx).1
   have h₁ := walk_iRel_walk (Γ := Γ) (K := K) (le_max_left n m)
   rw [hm _ (le_max_right n m)] at h₁
@@ -116,12 +115,7 @@ section
 
 variable {κ : Type u} {α : Type*} {K₀ : Model κ α} [K₀.IsPerfect] [K₀.IsFiniteTree] [DecidableEq α]
   {Γ : FormulaFinset α}
-  (h₁ : ∀ {x : K₀.extendRoot.World} {B : Formula α}, B ∈ Γ.subfmls → B.IsTNNIL →
-    ¬World.Forces K₀.extendRoot x (□B) →
-      𝗛𝗔 ⊢ (limit K₀.extendRoot Γ x)ⁱ 🡒 ∼𝗛𝗔.standardProvability
-        (B.interpret (realization K₀.extendRoot Γ).toRealization 𝗛𝗔.standardProvability))
 
-include h₁ in
 private lemma forces_iff_forces_interpret {M : Kripke.Structure ℒₒᵣ} (e : K₀.IRel ≃r M.Rel)
     {N : K₀.World → Type*} [∀ x, ORingStructure (N x)] (hN : ∀ x, (N x)↓[ℒₒᵣ] ⊧* 𝗣𝗔)
     (hw : ∀ x, (N x)↓[ℒₒᵣ] ⊧ world K₀.extendRoot Γ (some x))
@@ -166,26 +160,24 @@ private lemma forces_iff_forces_interpret {M : Kripke.Structure ℒₒᵣ} (e : 
     · intro h
       by_contra hB
       have h₃ := models_toClassical_of_provable
-        (h₁ (x := some x) (FormulaFinset.mem_subfmls_subfmls hA Formula.mem_subfmls_box) hT
+        (provable_limit_imp_not_standardProvability_interpret (x := some x)
+          (FormulaFinset.mem_subfmls_subfmls hA Formula.mem_subfmls_box) hT
           (mt extendRoot.forces_some.mp hB)) (hN x)
       exact Semantics.Bot.models_falsum _ <| Semantics.Imp.models_imply.mp
         (Semantics.Imp.models_imply.mp h₃ <| models_toClassical_toIntuitionistic.mpr
           (Semantics.And.models_and.mp (hw x)).1) h
 
-variable (h₂ : ∀ n : ℕ, walk K₀.extendRoot Γ n = K₀.extendRoot.root)
-
-include h₁ h₂ in
 /-- Let `K₀` be a perfect model on a finite rooted tree and `Γ` a finite set of `TNNIL□` formulas.
 Under some `𝚺ᴬ₁`-realization, a Kripke model of `𝗛𝗔` with the worlds and the order of `K₀` forces
-the same formulas of `Γ` as `K₀`, provided that in the model `K₀.extendRoot` the sentence
-`limit K₀.extendRoot Γ x` refutes the interpretations of the boxed formulas not forced at `x`, and
-that the Solovay function is constant on the standard numbers.
+the same formulas of `Γ` as `K₀`.
 
 - [AM18] -/
-theorem exists_models_forall_forces_iff_forces_interpret (hΓ : ∀ A ∈ Γ, A.IsTNNILBox) :
+theorem exists_models_forall_forces_iff_forces_interpret [K₀.IsNeat]
+    (hΓ : ∀ A ∈ Γ, A.IsTNNILBox) :
     ∃ (f : Sigma1Realization α) (K₁ : Kripke.Structure.{u, u} ℒₒᵣ) (e : K₀.IRel ≃r K₁.Rel),
       K₁ ⊧* 𝗛𝗔 ∧ ∀ A ∈ Γ, ∀ x : K₀.World,
         World.Forces K₀ x A ↔ e x ⊩[K₁] A.interpret f.toRealization 𝗛𝗔.standardProvability := by
+  have h₂ := walk_eq_root (K := K₀.extendRoot) hΓ
   let _ : PartialOrder K₀.extendRoot.World :=
     { le := K₀.extendRoot.IRel
       le_refl := K₀.extendRoot.iRel_refl
@@ -228,7 +220,7 @@ theorem exists_models_forall_forces_iff_forces_interpret (hΓ : ∀ A ∈ Γ, A.
     Semantics.ModelsSet.insert_iff.mp <| hN (some x)
   use realization K₀.extendRoot Γ, K₁, e₁, Kripke.Structure.models_restrict hM _
   intro A hA x
-  apply forces_iff_forces_interpret h₁ e₁ (N := fun x ↦ N (some x)) (fun x ↦ (hN' x).2)
+  apply forces_iff_forces_interpret e₁ (N := fun x ↦ N (some x)) (fun x ↦ (hN' x).2)
     (fun x ↦ (hN' x).1) _ (FormulaFinset.subset_subfmls hA) (hΓ A hA)
   intro x σ hσ
   exact Kripke.Structure.forces_restrict_iff.trans <|
@@ -241,25 +233,17 @@ end SolovayFunction
 open SolovayFunction
 
 /-- A `TNNIL□` formula that `𝐢𝐆𝐋𝐂` does not prove has a `𝚺ᴬ₁`-realization under which `𝗛𝗔` does not
-prove it, provided that the two facts on the Solovay function assumed in
-`exists_models_forall_forces_iff_forces_interpret` hold for the models on finite rooted trees.
+prove it.
 
 - [AM18] -/
-theorem Logic.iGLC.exists_sigma1Realization_unprovable_interpret {α : Type*} [DecidableEq α]
-    (h₁ : ∀ {n : ℕ} (K₀ : Model (Fin n) α) [K₀.IsPerfect] [K₀.IsNeat] [K₀.IsFiniteTree]
-      {Γ : FormulaFinset α}, (∀ A ∈ Γ, A.IsTNNILBox) → ∀ {x : K₀.extendRoot.World} {B : Formula α},
-        B ∈ Γ.subfmls → B.IsTNNIL → ¬World.Forces K₀.extendRoot x (□B) →
-          𝗛𝗔 ⊢ (limit K₀.extendRoot Γ x)ⁱ 🡒 ∼𝗛𝗔.standardProvability
-            (B.interpret (realization K₀.extendRoot Γ).toRealization 𝗛𝗔.standardProvability))
-    (h₂ : ∀ {n : ℕ} (K₀ : Model (Fin n) α) [K₀.IsPerfect] [K₀.IsNeat] [K₀.IsFiniteTree]
-      {Γ : FormulaFinset α}, (∀ A ∈ Γ, A.IsTNNILBox) →
-        ∀ m : ℕ, walk K₀.extendRoot Γ m = K₀.extendRoot.root)
+theorem Logic.iGLC.exists_sigma1Realization_unprovable_interpret {α : Type*}
     {A : Formula α} (hA : A.IsTNNILBox) (h : 𝐢𝐆𝐋𝐂 ⊬ A) :
     ∃ f : Sigma1Realization α, 𝗛𝗔 ⊬ A.interpret f.toRealization 𝗛𝗔.standardProvability := by
+  classical
   obtain ⟨n, K₀, _, _, _, hK₀⟩ := exists_fin_root_not_forces h
   have hΓ : ∀ B ∈ ({A} : FormulaFinset α), B.IsTNNILBox := by simpa using hA
   obtain ⟨f, K₁, e, hK₁, hf⟩ :=
-    exists_models_forall_forces_iff_forces_interpret (h₁ K₀ hΓ) (h₂ K₀ hΓ) hΓ
+    exists_models_forall_forces_iff_forces_interpret (K₀ := K₀) hΓ
   use f
   by_contra h'
   exact hK₀ <| (hf A (by simp) _).mpr <| K₁.sound_theory h' hK₁ _

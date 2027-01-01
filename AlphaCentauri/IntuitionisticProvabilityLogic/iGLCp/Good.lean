@@ -16,7 +16,7 @@ open Entailment Formula normalOf Kripke Kripke.Model Kripke.Model.World
 
 universe u v
 
-/-- `iGL` with the axioms `#a 🡒 □#a` for the atoms `a` in `P` is sound and complete for the good
+/-- `𝐢𝐆𝐋` with the axioms `#a 🡒 □#a` for the atoms `a` in `P` is sound and complete for the good
 models in which these atoms persist along `⊏`.
 
 - [Moj22] -/

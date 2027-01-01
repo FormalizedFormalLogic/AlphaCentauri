@@ -641,11 +641,11 @@ theorem qqProvableAtᵢ_quote_iff {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) (
   · intro h
     apply of_models₃ H id ![2] _ ![0, 1, 2] ht hφ _ h₁ h₂ h
     intro M _ _ v h₁ h₂ h
-    simpa [key M v h₁ h₂, FefermanProvableAtᵢ, Function.comp_def] using h
+    simpa [key M v h₁ h₂, FefermanProvableAtᵢ, ProvableAtᵢ, Function.comp_def] using h
   · intro h
     apply of_models₃ H id ![2] ![0, 1, 2] _ ht (by simp) _ h₁ h₂ h
     intro M _ _ v h₁ h₂ h
-    simpa [key M v h₁ h₂, FefermanProvableAtᵢ, Function.comp_def] using h
+    simpa [key M v h₁ h₂, FefermanProvableAtᵢ, ProvableAtᵢ, Function.comp_def] using h
 
 omit hu hg
 

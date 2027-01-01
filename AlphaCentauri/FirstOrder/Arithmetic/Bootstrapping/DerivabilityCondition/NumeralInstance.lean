@@ -164,7 +164,7 @@ lemma numeralInstanceᵢ_of_derivable (h : FefermanDerivableᵢ τ.val s p)
   apply fefermanDerivableᵢ_empty_iff.mp
   apply FefermanDerivableᵢ.cut_set (by simp) _ (h.fvSubst (by simp))
   intro x hx
-  obtain ⟨q, hq, rfl⟩ := mem_setFvSubstᵢ_iff.mp hx
+  obtain ⟨q, hq, rfl⟩ := mem_fvSubstImageᵢ_iff.mp hx
   apply fefermanDerivableᵢ_empty_iff.mpr
   rw [← hm (h.isFormulaSetᵢ q hq) (le_trans (lt_of_mem hq).le le_self_add)]
   exact hs q hq

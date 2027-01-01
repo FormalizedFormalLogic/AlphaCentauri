@@ -1,7 +1,8 @@
 module
 
+public import AlphaCentauri.FirstOrder.Incompleteness.Reflection.Uniform
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.GLV.Trace
-public import Foundation.ProvabilityLogic.SV.Arithmetic
 public import Foundation.ProvabilityLogic.Classification.AD
 
 /-!
@@ -21,31 +22,11 @@ open Kripke Kripke.Model Kripke.Model.World
 
 variable {T U : ArithmeticTheory} [T.Presentation 𝚺 1]
 
-/-! ### Provability logics of realizations in a class of sentences -/
+/-! ### Soundness of `𝐆𝐋𝐕` -/
 
 section
 
-variable {α : Type*} {Γ : ArithmeticSentence → Prop} {A B : Formula α}
-
-lemma provabilityLogicRelativeToOn_mdp (h₁ : A 🡒 B ∈ T.provabilityLogicRelativeToOn U Γ)
-    (h₂ : A ∈ T.provabilityLogicRelativeToOn U Γ) : B ∈ T.provabilityLogicRelativeToOn U Γ :=
-  fun f ↦ h₁ f ⨀ h₂ f
-
-lemma lift_mem_provabilityLogicRelativeToOn {A : LetterlessFormula} (f : Realization α ℒₒᵣ)
-    (h : U ⊢ f T A.lift) : A.lift ∈ T.provabilityLogicRelativeToOn U Γ (α := α) :=
-  fun g ↦ by simpa only [Formula.standardInterpret, LetterlessFormula.interpret_lift] using h
-
-/-- Adding the interpretation of a letterless formula `C` to `U` amounts to assuming `C`. -/
-lemma mem_provabilityLogicRelativeToOn_insert_iff {C : LetterlessFormula}
-    (f : Realization α ℒₒᵣ) :
-    A ∈ T.provabilityLogicRelativeToOn (insert (f T C.lift) U) Γ ↔
-      C.lift 🡒 A ∈ T.provabilityLogicRelativeToOn U Γ := by
-  apply forall_congr'
-  intro g
-  apply deduction_iff.trans
-  rw [show f T C.lift = g.toRealization T C.lift by
-    simp only [Formula.standardInterpret, LetterlessFormula.interpret_lift]]
-  exact .rfl
+variable {α : Type*} {A : Formula α}
 
 /-- `𝐆𝐋𝐕` is sound for `𝚺ᴬ₁` realizations already over `𝗜𝚺₁`, for the provability of any `T`. -/
 lemma Logic.GLV.provable_ISigma1_of_provable [𝗜𝚺₁ ⪯ T] (h : 𝐆𝐋𝐕 ⊢ A)
@@ -59,11 +40,6 @@ lemma Logic.GLV.provable_ISigma1_of_provable [𝗜𝚺₁ ⪯ T] (h : 𝐆𝐋�
   | nec _ ih => exact T.standardProvability.D1 (WeakerThan.pbl ih)
   | axiomK => exact T.standardProvability.D2
   | _ => dsimp [Formula.standardInterpret, Formula.interpret]; cl_prover
-
-instance : Consistent (𝐒𝐕 : Logic α) :=
-  consistent_iff_exists_unprovable.mpr ⟨⊥, fun h ↦ by
-    simpa [Formula.standardInterpret] using
-      Logic.SV.arithmetical_soundness (T := 𝗜𝚺₁) h ⟨⟨fun _ ↦ ⊥⟩, by simp⟩⟩
 
 end
 
@@ -117,6 +93,32 @@ lemma provable_solovayRealization_neg [DecidableEq α] (hA : M.root ⊮ A)
         exact h₃ _ (rank_lt_height (M.root_rel x hx)) rfl
   cl_prover [left_Udisj_intro _ h, provable_disjunction_solovay T M.extendRoot]
 
+section
+
+variable {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {f : Realization α ℒₒᵣ} (hM : M.root ⊮ A)
+  (hf : 𝗜𝚺₁ ⊢ f T A 🡘 T.solovayRealization M.extendRoot T A) (hA : U ⊢ f T A)
+
+include hM hf hA
+
+lemma provable_letterlessInterpret_alpha_of_solovay :
+    U ⊢ T.letterlessInterpret (alpha M.height) := by
+  have h₁ := provable_solovayRealization_imp_alpha (T := T) M hM
+  rw [← lift_alpha] at h₁
+  rw [← standardInterpret_lift (T.solovayRealization M.extendRoot)]
+  exact (WeakerThan.pbl h₁ : U ⊢ T.solovayRealization M.extendRoot T (A 🡒 lift (alpha M.height))) ⨀
+    (WeakerThan.pbl (K_left hf) ⨀ hA)
+
+lemma provable_letterlessInterpret_neg_conj_alpha_of_solovay [DecidableEq α]
+    (hr : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B) :
+    U ⊢ T.letterlessInterpret (∼⩕ i ∈ Finset.range M.height, alpha i) := by
+  have h₁ : U ⊢ _ := WeakerThan.pbl <| provable_solovayRealization_neg (T := T) M hM hr
+  have h₂ : U ⊢ T.solovayRealization M.extendRoot T A := WeakerThan.pbl (K_left hf) ⨀ hA
+  rw [← standardInterpret_lift (T.solovayRealization M.extendRoot)]
+  dsimp only [standardInterpret, interpret, lift_neg] at h₁ h₂ ⊢
+  cl_prover [h₁, h₂]
+
+end
+
 variable {M}
 
 lemma exists_sigma1Realization_provable_iff (hM : M.toModel.IsPersistent) (A : Formula α) :
@@ -169,6 +171,16 @@ lemma exists_sigma1Realization_provable_iff_modifiedSolovay (hθ : 𝗜𝚺₁ �
   · rintro ⟨i, hi, hS⟩
     exact ⟨i, hi, hS.1⟩
 
+lemma provable_refl_of_modifiedSolovay {U : ArithmeticTheory} [𝗜𝚺₁ ⪯ U] {f : Realization α ℒₒᵣ}
+    (hθ : 𝗜𝚺₁ ⊢ σ 🡘 ∃¹ θ.val) (hf : 𝗜𝚺₁ ⊢ f T A 🡘 T.modifiedSolovayRealization M σ θ T A)
+    (hA : U ⊢ f T A) (hU : U ⊢ ∼T.standardProvability^[M.height] ⊥) :
+    U ⊢ T.standardProvability.refl σ := by
+  have h₁ : U ⊢ T.modifiedSolovayRealization M σ θ T A := WeakerThan.pbl (K_left hf) ⨀ hA
+  have h₂ : U ⊢ T.standardProvability.conItr M.height 🡒 _ :=
+    WeakerThan.pbl <| Bootstrapping.ModifiedSolovaySentences.reflection T (M := M) hθ
+  dsimp only [Provability.conItr] at h₂
+  cl_prover [hU, h₁, h₂]
+
 end
 
 /-! ### Reflection for Boolean combinations of `𝚺ᴬ₁` sentences -/
@@ -177,67 +189,42 @@ section
 
 variable [𝗜𝚺₁ ⪯ T] [𝗜𝚺₁ ⪯ U]
 
-lemma provable_refl_congr {φ ψ : ArithmeticSentence} (e : 𝗜𝚺₁ ⊢ φ 🡘 ψ)
-    (h : U ⊢ T.standardProvability.refl φ) : U ⊢ T.standardProvability.refl ψ := by
-  have h₁ : U ⊢ T.standardProvability ψ 🡒 T.standardProvability φ :=
-    WeakerThan.pbl <| T.standardProvability.mono' <| K_right e
-  exact C_trans h₁ <| C_trans h <| WeakerThan.pbl <| K_left e
-
-lemma provable_refl_and {φ ψ : ArithmeticSentence} (h₁ : U ⊢ T.standardProvability.refl φ)
-    (h₂ : U ⊢ T.standardProvability.refl ψ) : U ⊢ T.standardProvability.refl (φ ⋏ ψ) := by
-  have h₃ : U ⊢ T.standardProvability (φ ⋏ ψ) 🡒 T.standardProvability φ :=
-    WeakerThan.pbl <| T.standardProvability.mono' and₁
-  have h₄ : U ⊢ T.standardProvability (φ ⋏ ψ) 🡒 T.standardProvability ψ :=
-    WeakerThan.pbl <| T.standardProvability.mono' and₂
-  exact CK_of_C_of_C (C_trans h₃ h₁) (C_trans h₄ h₂)
-
-/-- Local reflection for `𝚺ᴬ₁` sentences yields local reflection for the implications between
-them. -/
-lemma provable_refl_imp_of_sigma1
-    (h : U ⊢* T.standardProvability.reflOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1)) {σ π : ArithmeticSentence}
-    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π) :
-    U ⊢ T.standardProvability.refl (σ 🡒 π) := by
-  have h₁ : U ⊢ σ 🡒 T.standardProvability σ :=
-    WeakerThan.pbl <| provable_sigma_one_complete (T := T) hσ
-  have h₂ : U ⊢ T.standardProvability (σ 🡒 π) 🡒 T.standardProvability σ 🡒
-      T.standardProvability π := WeakerThan.pbl T.standardProvability.D2
-  have h₃ : U ⊢ T.standardProvability π 🡒 π := h ⟨π, hπ, rfl⟩
-  change U ⊢ T.standardProvability (σ 🡒 π) 🡒 σ 🡒 π
-  generalize T.standardProvability (σ 🡒 π) = φ, T.standardProvability σ = ψ,
-    T.standardProvability π = χ at h₁ h₂ h₃ ⊢
-  cl_prover [h₁, h₂, h₃]
-
 /-- Local reflection for `𝚺ᴬ₁` sentences yields local reflection for the interpretations of all
 formulas by `𝚺ᴬ₁` realizations. -/
-theorem provable_refl_sigma1Realization {α : Type*}
-    (h : U ⊢* T.standardProvability.reflOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1))
+theorem provable_refl_sigma1Realization {α : Type*} (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T)
     (f : Sigma1Realization α) (A : Formula α) :
     U ⊢ T.standardProvability.refl (f.toRealization T A) := by
-  let K (χ : ArithmeticSentence) : Prop :=
+  let K (ρ : ArithmeticSentence) : Prop :=
     ∀ σ π, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ → ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π →
-      U ⊢ T.standardProvability.refl (σ 🡒 χ ⋎ π)
-  have sigma1 {φ : ArithmeticSentence} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (χ) (hχ : K χ) :
-      K (φ ⋎ χ) ∧ K (∼φ ⋎ χ) :=
-    ⟨fun σ π hσ hπ ↦ provable_refl_congr (by cl_prover) (hχ σ (φ ⋎ π) hσ (by simp [hφ, hπ])),
-      fun σ π hσ hπ ↦ provable_refl_congr (by cl_prover) (hχ (σ ⋏ φ) π (by simp [hφ, hσ]) hπ)⟩
-  have imp {φ ψ : ArithmeticSentence} (hφ : ∀ χ, K χ → K (φ ⋎ χ) ∧ K (∼φ ⋎ χ))
-      (hψ : ∀ χ, K χ → K (ψ ⋎ χ) ∧ K (∼ψ ⋎ χ)) (χ) (hχ : K χ) :
-      K ((φ 🡒 ψ) ⋎ χ) ∧ K (∼(φ 🡒 ψ) ⋎ χ) :=
-    ⟨fun σ π hσ hπ ↦ provable_refl_congr (complete _ _ fun (V : Type) _ _ ↦ by
-        simp [FirstOrder.models_iff]; tauto)
-        ((hφ _ (hψ χ hχ).1).2 σ π hσ hπ),
-      fun σ π hσ hπ ↦ provable_refl_congr (complete _ _ fun (V : Type) _ _ ↦ by
-        simp [FirstOrder.models_iff]; tauto)
-        (provable_refl_and ((hφ χ hχ).1 σ π hσ hπ) ((hψ χ hχ).2 σ π hσ hπ))⟩
-  have main : ∀ χ, K χ → K (f.toRealization T A ⋎ χ) ∧ K (∼f.toRealization T A ⋎ χ) := by
+      U ⊢ T.standardProvability.refl (σ 🡒 ρ ⋎ π)
+  have h₁ {τ : ArithmeticSentence} (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 τ) (ρ) (hρ : K ρ) :
+      K (τ ⋎ ρ) ∧ K (∼τ ⋎ ρ) := by
+    constructor
+    · intro σ π hσ hπ
+      exact provable_refl_congr (by cl_prover) <| hρ σ (τ ⋎ π) hσ (by simp [hτ, hπ])
+    · intro σ π hσ hπ
+      exact provable_refl_congr (by cl_prover) <| hρ (σ ⋏ τ) π (by simp [hτ, hσ]) hπ
+  have h₂ : ∀ ρ, K ρ → K (f.toRealization T A ⋎ ρ) ∧ K (∼f.toRealization T A ⋎ ρ) := by
     induction A with
-    | atom a => exact sigma1 (f.mem a)
-    | falsum => exact sigma1 (by simp [standardInterpret])
-    | box A => exact sigma1 (by simp [standardInterpret, standardProvability_def])
-    | imp A B ihA ihB => exact imp ihA ihB
-  have base : K ⊥ := fun σ π hσ hπ ↦
-    provable_refl_congr (by cl_prover) (provable_refl_imp_of_sigma1 h hσ hπ)
-  exact provable_refl_congr (by cl_prover) ((main ⊥ base).1 ⊤ ⊥ (by simp) (by simp))
+    | atom a => exact h₁ (f.mem a)
+    | falsum => exact h₁ (by simp [standardInterpret])
+    | box A => exact h₁ (by simp [standardInterpret, standardProvability_def])
+    | imp A B ihA ihB =>
+      intro ρ hρ
+      change K ((f.toRealization T A 🡒 f.toRealization T B) ⋎ ρ) ∧
+        K (∼(f.toRealization T A 🡒 f.toRealization T B) ⋎ ρ)
+      generalize f.toRealization T A = τ₁, f.toRealization T B = τ₂ at ihA ihB ⊢
+      constructor
+      · intro σ π hσ hπ
+        apply provable_refl_congr _ <| (ihA _ (ihB ρ hρ).1).2 σ π hσ hπ
+        cl_prover
+      · intro σ π hσ hπ
+        apply provable_refl_congr _ <|
+          provable_refl_and ((ihA ρ hρ).1 σ π hσ hπ) ((ihB ρ hρ).2 σ π hσ hπ)
+        cl_prover 64
+  have h₃ : K ⊥ := fun σ π hσ hπ ↦
+    provable_refl_congr (by cl_prover) (provable_refl_imp_of_sigma1 hσ (h ⟨π, hπ, rfl⟩))
+  exact provable_refl_congr (by cl_prover) <| (h₂ ⊥ h₃).1 ⊤ ⊥ (by simp) (by simp)
 
 end
 

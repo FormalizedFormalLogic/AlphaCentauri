@@ -289,6 +289,8 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
+public import AlphaCentauri.ProvabilityLogic.Arithmetic.Letterless
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToConsistency
 public import AlphaCentauri.ProvabilityLogic.Classification.RelativeToISigma
@@ -303,6 +305,7 @@ public import AlphaCentauri.ProvabilityLogic.DRfn.Order
 public import AlphaCentauri.ProvabilityLogic.Formula
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
+public import AlphaCentauri.ProvabilityLogic.GLBeta.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Basic

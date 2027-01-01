@@ -3,7 +3,7 @@ module
 public import Foundation.Meta.ClProver
 
 /-!
-# Consistency and conjunctions of vectors
+# Entailment
 -/
 
 @[expose] public section
@@ -15,6 +15,33 @@ variable {F : Type*} {S : Type*} [Entailment S F]
 @[simp]
 lemma consistent_eq_true (𝓢 : S) [h : Consistent 𝓢] : Consistent 𝓢 = True :=
   eq_true h
+
+section
+
+variable [Entailment (Set F) F] [Axiomatized (Set F)] {X Y Z : Set F} {φ : F}
+
+lemma provable_of_subset (h : Y ⊆ X) : X ⊢* Y := fun hφ ↦ by_axm <| h hφ
+
+variable [StrongCut (Set F) (Set F)]
+
+lemma union_weakerThan_iff : X ∪ Y ⪯ Z ↔ X ⪯ Z ∧ Z ⊢* Y := by
+  constructor
+  · intro h
+    exact ⟨(WeakerThan.ofSubset Set.subset_union_left).trans h,
+      fun hφ ↦ h.pbl <| by_axm <| Set.mem_union_right _ hφ⟩
+  · rintro ⟨h₁, h₂⟩
+    apply WeakerThan.ofAxm!
+    rintro _ (h | h)
+    exacts [h₁.pbl <| by_axm h, h₂ h]
+
+lemma provable_theory_inter_iff : theory X ∩ theory Y ⊢ φ ↔ X ⊢ φ ∧ Y ⊢ φ :=
+  ⟨fun h ↦ ⟨(WeakerThan.ofAxm! And.left).pbl h, (WeakerThan.ofAxm! And.right).pbl h⟩,
+    fun h ↦ by_axm h⟩
+
+lemma weakerThan_theory_inter_iff {𝓢 : S} : 𝓢 ⪯ theory X ∩ theory Y ↔ 𝓢 ⪯ X ∧ 𝓢 ⪯ Y := by
+  simp only [weakerThan_iff, provable_theory_inter_iff, imp_and, forall_and]
+
+end
 
 variable [LogicalConnective F] [LogicalNeutral F] {𝓢 : S}
 

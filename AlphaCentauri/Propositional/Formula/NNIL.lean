@@ -26,7 +26,7 @@ def ImpFree : Formula α → Prop
   | A ⋎ B => A.ImpFree ∧ B.ImpFree
   | _ 🡒 _ => False
 
-/-- The class `NNIL`: every antecedent of an implication is free of implications.
+/-- Every antecedent of an implication in the formula is free of implications.
 
 - [AM18]
 - [Vis02]
@@ -37,6 +37,9 @@ def IsNNIL : Formula α → Prop
   | A ⋏ B => A.IsNNIL ∧ B.IsNNIL
   | A ⋎ B => A.IsNNIL ∧ B.IsNNIL
   | A 🡒 B => A.ImpFree ∧ B.IsNNIL
+
+/-- The class `NNIL` of formulas. -/
+abbrev NNIL (α : Type*) := {A : Formula α // A.IsNNIL}
 
 /-- The depth of the nesting of implications to the left, written `ρ` in the literature. -/
 def impRank : Formula α → ℕ

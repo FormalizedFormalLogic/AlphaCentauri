@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
+public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Open
 public import Foundation.FirstOrder.Syntax.Classical.Rew
 
 @[expose] public section
@@ -86,6 +86,10 @@ lemma toIntuitionistic_shift (φ : Semiproposition L n) :
 lemma toIntuitionistic_emb (φ : Semisentence L n) :
     (Rewriting.emb φ : Semiproposition L n)ⁱ = Rewriting.emb φⁱ :=
   toIntuitionistic_rew _ _
+
+@[simp, grind =]
+lemma open_toIntuitionistic : φⁱ.Open ↔ φ.Open := by
+  induction φ using rec' <;> simp [*]
 
 end toIntuitionistic
 

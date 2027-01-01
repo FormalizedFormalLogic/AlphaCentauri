@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Kripke
 public import AlphaCentauri.FirstOrder.LJ.Theory
 
 /-!
@@ -32,8 +33,8 @@ noncomputable def fefermanProvableAtᵢ (τ : ArithmeticSemisentence 1) (φ : Se
 @[simp, grind =]
 lemma models_fefermanProvableAtᵢ_iff {φ : Semisentenceᵢ ℒₒᵣ n} {v : Fin n → V} :
     V ⊧/v (fefermanProvableAtᵢ τ φ) ↔ FefermanProvableAtᵢ τ φ v := by
-  simp [fefermanProvableAtᵢ, FefermanProvableAtᵢ, Semiformula.eval_substs, Function.comp_def,
-    Matrix.comp_vecCons', Matrix.constant_eq_singleton]
+  simp [fefermanProvableAtᵢ, FefermanProvableAtᵢ, ProvableAtᵢ, Semiformula.eval_substs,
+    Function.comp_def, Matrix.comp_vecCons', Matrix.constant_eq_singleton]
 
 @[simp, grind .]
 lemma hierarchy_fefermanProvableAtᵢ (hτ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 τ)
@@ -101,6 +102,19 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_imp
   rw [Semiformula.toIntuitionistic_and] at h
   exact h
 
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_and_imp
+    {χ : Semisentenceᵢ ℒₒᵣ n} (h : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ)) :
+    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ ⋏ T.standardProvabilityAt ψ 🡒
+      T.standardProvabilityAt χ) := by
+  apply provable_allClosure_imp_imp_iff.mpr
+  have h₁ := T.provable_standardProvabilityAt (provable_allClosure_imp_imp_iff.mp h)
+  have h₂ := T.provable_standardProvabilityAt_imp φ (ψ 🡒 χ)
+  have h₃ := T.provable_standardProvabilityAt_imp ψ χ
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply]
+    at h₁ h₂ h₃ ⊢
+  apply Derivable.imply_intro
+  exact (h₃.of_empty _).mp <| ((h₂.mp h₁).of_empty _).mp <| .assumption _ _
+
 theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_all
     (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
     𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (∀¹ φ) 🡒 ∀¹ T.standardProvabilityAt φ) := by
@@ -129,6 +143,58 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_exs
   rw [Semiformula.toIntuitionistic_exs] at h
   exact h
 
+@[grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_mono (h : T ⊢ ∀¹* (φ 🡒 ψ)) :
+    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ 🡒 T.standardProvabilityAt ψ) := by
+  apply provable_allClosure_imp_iff_kripke.mpr
+  intro K hK x bv hbv
+  exact provable_allClosure_imp_iff_kripke.mp (T.provable_standardProvabilityAt_imp φ ψ) K hK x bv
+    hbv (provable_allClosure_iff_kripke.mp (T.provable_standardProvabilityAt h) K hK x bv hbv)
+    x (K.rel_refl x)
+
+@[grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_congr (h : T ⊢ ∀¹* (φ 🡘 ψ)) :
+    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ 🡘 T.standardProvabilityAt ψ) :=
+  have h := provable_allClosure_and_iff.mp h
+  provable_allClosure_and_iff.mpr
+    ⟨T.provable_standardProvabilityAt_mono h.1, T.provable_standardProvabilityAt_mono h.2⟩
+
+@[simp, grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_and_iff
+    (φ ψ : Semisentenceᵢ ℒₒᵣ n) :
+    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (φ ⋏ ψ) 🡘
+      T.standardProvabilityAt φ ⋏ T.standardProvabilityAt ψ) := by
+  have h₁ : 𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (φ ⋏ ψ) 🡒 T.standardProvabilityAt φ) :=
+    T.provable_standardProvabilityAt_mono <|
+      provable_allClosure_imp_iff_kripke.mpr fun _ _ _ _ _ h ↦ h.1
+  have h₂ : 𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (φ ⋏ ψ) 🡒 T.standardProvabilityAt ψ) :=
+    T.provable_standardProvabilityAt_mono <|
+      provable_allClosure_imp_iff_kripke.mpr fun _ _ _ _ _ h ↦ h.2
+  have h₃ : 𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ 🡒 T.standardProvabilityAt (ψ 🡒 φ ⋏ ψ)) := by
+    apply T.provable_standardProvabilityAt_mono
+    apply provable_allClosure_imp_iff_kripke.mpr
+    intro K _ x bv hbv h y hy h'
+    exact ⟨h.monotone hbv (by simp) hy, h'⟩
+  have h₄ := T.provable_standardProvabilityAt_imp ψ (φ ⋏ ψ)
+  rw [provable_allClosure_imp_iff_kripke] at h₁ h₂ h₃ h₄
+  apply provable_allClosure_iff_iff_kripke.mpr
+  intro K hK x bv hbv
+  exact ⟨fun h ↦ ⟨h₁ K hK x bv hbv h, h₂ K hK x bv hbv h⟩,
+    fun h ↦ h₄ K hK x bv hbv (h₃ K hK x bv hbv h.1) x (K.rel_refl x) h.2⟩
+
+@[simp, grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_or (φ ψ : Semisentenceᵢ ℒₒᵣ n) :
+    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ ⋎ T.standardProvabilityAt ψ 🡒
+      T.standardProvabilityAt (φ ⋎ ψ)) := by
+  have h₁ : 𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ 🡒 T.standardProvabilityAt (φ ⋎ ψ)) :=
+    T.provable_standardProvabilityAt_mono <|
+      provable_allClosure_imp_iff_kripke.mpr fun _ _ _ _ _ ↦ .inl
+  have h₂ : 𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt ψ 🡒 T.standardProvabilityAt (φ ⋎ ψ)) :=
+    T.provable_standardProvabilityAt_mono <|
+      provable_allClosure_imp_iff_kripke.mpr fun _ _ _ _ _ ↦ .inr
+  rw [provable_allClosure_imp_iff_kripke] at h₁ h₂ ⊢
+  grind
+
 variable [𝗛𝗔 ⪯ T]
 
 private lemma fefermanProvableᵢ_of_provable_heyting (ρ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ρ) :
@@ -146,6 +212,17 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_imp_standardProvabilityAt
     fun M _ _ v h ↦ by
       have H := fefermanProvableᵢ_of_provable_heyting (T := T) (V := M)
       simpa using FefermanProvableAtᵢ.of_models_sigma1 H hφ v h
+
+@[grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_imp_standardProvabilityAt_of_open (hφ : φ.Open) :
+    𝗛𝗔 ⊢ ∀¹* (φ 🡒 T.standardProvabilityAt φ) := by
+  have h₁ : 𝗛𝗔 ⊢ ∀¹* (φ 🡘 φᶜⁱ) :=
+    WeakerThan.pbl <| IntuitionisticPeanoMinus.provable_iff_toIntuitionistic_toClassical_of_open hφ
+  have h₂ := T.provable_imp_standardProvabilityAt (φ := φᶜ) <| .of_open (by simpa using hφ)
+  have h₃ := T.provable_standardProvabilityAt_congr (WeakerThan.pbl h₁)
+  rw [provable_allClosure_imp_iff_kripke] at h₂ ⊢
+  rw [provable_allClosure_iff_iff_kripke] at h₁ h₃
+  grind
 
 /-- Derivability condition D3 with free variables. -/
 theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_standardProvabilityAt
@@ -183,5 +260,21 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_subst
       fun M _ _ v h ↦ by simpa using (e M v).mp h
     rw [Rewriting.subst, Semiformula.toIntuitionistic_rew] at h
     exact h
+
+@[simp, grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_subst_closed
+    (φ : Semisentenceᵢ ℒₒᵣ n) (w : Fin n → ClosedSemiterm ℒₒᵣ 0) :
+    𝗛𝗔 ⊢ T.standardProvabilityAt φ ⇜ w 🡘 T.standardProvability (φ ⇜ w) :=
+  E_trans (E_symm (T.provable_standardProvabilityAt_subst φ w))
+    (T.provable_standardProvabilityAt_zero _)
+
+@[simp, grind =]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.eval_toClassical_standardProvabilityAt {v : Fin n → ℕ} :
+    ℕ ⊧/v (T.standardProvabilityAt φ)ᶜ ↔
+      T ⊢ φ ⇜ fun i ↦ (v i : ClosedSemiterm ℒₒᵣ 0) := by
+  have H := fefermanProvableᵢ_of_provable_heyting (T := T) (V := ℕ)
+  have h := FefermanProvableAtᵢ.subst_iff H φ (fun i ↦ (v i : ClosedSemiterm ℒₒᵣ 0)) ![]
+  exact Iff.trans (by simp [Theoryᵢ.standardProvabilityAt]) <| h.symm.trans <|
+    FefermanProvableAtᵢ.zero_iff.trans fefermanProvableᵢ_formula_iff
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

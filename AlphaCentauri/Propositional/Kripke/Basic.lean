@@ -101,6 +101,14 @@ lemma Forces.mono (Rxy : x ≼ y) (h : x ⊩ A) : y ⊩ A := by
   | or A B ihA ihB => exact h.imp (ihA Rxy) (ihB Rxy)
   | imp A B => exact fun z Ryz ↦ h z (M.rel_trans Rxy Ryz)
 
+@[simp, grind =]
+lemma forces_conj₂ {l : List (Formula α)} : x ⊩ ⋀l ↔ ∀ A ∈ l, x ⊩ A := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
+lemma forces_disj₂ {l : List (Formula α)} : x ⊩ ⋁l ↔ ∃ A ∈ l, x ⊩ A := by
+  induction l using List.induction_with_singleton <;> simp_all
+
 /-- At a maximal world, implication is read at that world alone. -/
 @[grind =]
 lemma forces_imp_of_isMaximal (hx : x.IsMaximal) :

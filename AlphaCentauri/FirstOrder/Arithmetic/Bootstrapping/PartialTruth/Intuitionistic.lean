@@ -91,7 +91,7 @@ lemma substPredicate_liftᵢ (φ : ArithmeticSemisentence n) :
   rw [liftᵢ, liftᵢ, Language.ORing.embedding_add, Language.ORing.embedding_oRing,
     substPredicate_lMap_add₁]
 
-private lemma substPredicate_subst_bvar {i j : Fin n} :
+lemma substPredicate_subst_bvar {i j : Fin n} :
     substPredicate (.id ℒₒᵣ) Ξ (Θ ⇜ ![#i, #j]) =
       substPredicate (.id ℒₒᵣ) Ξ Θ ⇜ ![#i, #j] := by
   rw [substRel_subst]

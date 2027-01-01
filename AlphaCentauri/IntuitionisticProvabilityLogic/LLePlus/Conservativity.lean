@@ -57,14 +57,12 @@ lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.TNNIL) :
     𝐋𝐋𝐞⁺ ⊢ ⊡A.leivant 🡘 A.boxTranslation := by
   have h4 (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □□B := axiom4
   have hCPa (a : α) : 𝐋𝐋𝐞⁺ ⊢ atom a 🡒 □(atom a) := axiomCPa
-  have hbox (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □⊡B :=
-    C_trans (CK_of_C_of_C C_id axiom4) box_and
+  have hbox (B : Formula α) : 𝐋𝐋𝐞⁺ ⊢ □B 🡒 □⊡B := C_trans (CK_of_C_of_C C_id axiom4) box_and
   induction A with
   | atom a => exact E_id
   | falsum => exact E_intro and₁ normalOf.efq
   | and A B ihA ihB =>
-    have h : 𝐋𝐋𝐞⁺ ⊢ (A ⋏ B).leivant ⋏ □(A ⋏ B).leivant 🡘
-        ⊡A.leivant ⋏ ⊡B.leivant :=
+    have h : 𝐋𝐋𝐞⁺ ⊢ ⊡(A ⋏ B).leivant 🡘 ⊡A.leivant ⋏ ⊡B.leivant :=
       E_intro (CK_of_C_of_C (CKK_of_C_of_C and₁ <| box_mono and₁)
           (CKK_of_C_of_C and₂ <| box_mono and₂))
         (CK_of_C_of_C (CKK_of_C_of_C and₁ and₁) <| C_trans (CKK_of_C_of_C and₂ and₂) box_and)

@@ -28,6 +28,13 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 /-! ### Codes of universal closures -/
 
 @[simp, grind =]
+lemma qqAlls_inj {p q k : V} : qqAlls p k = qqAlls q k ↔ p = q := by
+  induction k using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ k ih => simp [ih]
+
+@[simp, grind =]
 lemma isUFormulaᵢ_qqAlls {p k : V} : IsUFormulaᵢ L (qqAlls p k) ↔ IsUFormulaᵢ L p := by
   induction k using ISigma1.sigma1_succ_induction with
   | hP => definability

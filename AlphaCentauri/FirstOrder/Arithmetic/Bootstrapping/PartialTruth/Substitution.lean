@@ -43,28 +43,30 @@ structure PreservesTruth (R : V → V → V → V → Prop) : Prop where
     ∀ x, R (consBound x e) p (consBound x e') q₁
 
 /-- `q` arises from `p` by the substitution of terms whose values under `e'` are those of the
-variables of `p` under `e`. -/
+variables of `p` under `e`. The free variables have the same values under `e` and `e'` unless `p`
+has none. -/
 def SubstRel (e p e' q : V) : Prop :=
-  ∃ n m w, IsSemiformulaᵢ ℒₒᵣ n p ∧ IsSemitermVec ℒₒᵣ n m w ∧ q = substᵢ ℒₒᵣ w p ∧ π₂ e = π₂ e' ∧
-    ∀ i < n, (π₁ e).[i] = evalTerm e' w.[i]
+  ∃ n m w, IsSemiformulaᵢ ℒₒᵣ n p ∧ IsSemitermVec ℒₒᵣ n m w ∧ q = substᵢ ℒₒᵣ w p ∧
+    (π₂ e = π₂ e' ∨ shiftᵢ ℒₒᵣ p = p) ∧ ∀ i < n, (π₁ e).[i] = evalTerm e' w.[i]
 
 /-- `q` arises from `p` by the shift of the free variables, as `e'` does from `e`. -/
 def ShiftRel (e p e' q : V) : Prop :=
-  IsUFormulaᵢ ℒₒᵣ p ∧ q = shiftᵢ ℒₒᵣ p ∧ ∃ x, e' = consFree x e
+  IsUFormulaᵢ ℒₒᵣ p ∧ q = shiftᵢ ℒₒᵣ p ∧ π₁ e = π₁ e' ∧ π₂ e = sndIdx (π₂ e')
 
 noncomputable def _root_.FFL.FirstOrder.Arithmetic.substRelᵢ : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
   “e p e' q. ∃ n m w, !(isSemiformulaᵢ ℒₒᵣ).sigma n p ∧ !(isSemitermVec ℒₒᵣ).sigma n m w ∧
-    !(substᵢGraph ℒₒᵣ) q w p ∧ (∃ f, !pi₂Def f e ∧ !pi₂Def f e') ∧
+    !(substᵢGraph ℒₒᵣ) q w p ∧ ((∃ f, !pi₂Def f e ∧ !pi₂Def f e') ∨ !(shiftᵢGraph ℒₒᵣ) p p) ∧
       ∃ b, !pi₁Def b e ∧ ∀ i < n, ∃ x, !nthDef x b i ∧ ∃ t, !nthDef t w i ∧ !evalTermDef x e' t”
 
 noncomputable def _root_.FFL.FirstOrder.Arithmetic.shiftRelᵢ : 𝚺ᴬ₁.Semisentence 4 := .mkSigma
-  “e p e' q. !(isUFormulaᵢ ℒₒᵣ).sigma p ∧ !(shiftᵢGraph ℒₒᵣ) q p ∧ ∃ x, !consFreeDef e' x e”
+  “e p e' q. !(isUFormulaᵢ ℒₒᵣ).sigma p ∧ !(shiftᵢGraph ℒₒᵣ) q p ∧
+    (∃ b, !pi₁Def b e ∧ !pi₁Def b e') ∧ ∃ f, !pi₂Def f e' ∧ ∃ f', !sndIdxDef f' f ∧ !pi₂Def f' e”
 
 instance SubstRel.defined : 𝚺ᴬ₁-Relation₄ (SubstRel : V → V → V → V → Prop) via substRelᵢ :=
-  .mk fun v ↦ by simp [substRelᵢ, SubstRel]
+  .mk fun v ↦ by simp [substRelᵢ, SubstRel, eq_comm (b := shiftᵢ ℒₒᵣ _)]
 
 instance ShiftRel.defined : 𝚺ᴬ₁-Relation₄ (ShiftRel : V → V → V → V → Prop) via shiftRelᵢ :=
-  .mk fun v ↦ by simp [shiftRelᵢ, ShiftRel]
+  .mk fun v ↦ by simp [shiftRelᵢ, ShiftRel, eq_comm (b := sndIdx _)]
 
 private lemma consBound_qVec {n m w e e' : V} (hw : IsSemitermVec ℒₒᵣ n m w)
     (h : ∀ i < n, (π₁ e).[i] = evalTerm e' w.[i]) (x : V) :
@@ -86,41 +88,56 @@ lemma preservesTruth_substRel : PreservesTruth (SubstRel : V → V → V → V �
   eq := by
     rintro e t u e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp : IsSemiterm ℒₒᵣ n t ∧ IsSemiterm ℒₒᵣ n u := by simpa [qqEQ] using hp
+    replace hf : π₂ e = π₂ e' ∨ termShift ℒₒᵣ t = t ∧ termShift ℒₒᵣ u = u := by
+      simpa [qqEQ, hp.1.isUTerm, hp.2.isUTerm] using hf
     exact ⟨_, _, by simp [qqEQ, hp.1.isUTerm, hp.2.isUTerm],
-      (evalTerm_termSubst hw hp.1 hf hb).symm, (evalTerm_termSubst hw hp.2 hf hb).symm⟩
+      (evalTerm_termSubst hw hp.1 (hf.imp_right And.left) hb).symm,
+      (evalTerm_termSubst hw hp.2 (hf.imp_right And.right) hb).symm⟩
   lt := by
     rintro e t u e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp : IsSemiterm ℒₒᵣ n t ∧ IsSemiterm ℒₒᵣ n u := by simpa [qqLT] using hp
+    replace hf : π₂ e = π₂ e' ∨ termShift ℒₒᵣ t = t ∧ termShift ℒₒᵣ u = u := by
+      simpa [qqLT, hp.1.isUTerm, hp.2.isUTerm] using hf
     exact ⟨_, _, by simp [qqLT, hp.1.isUTerm, hp.2.isUTerm],
-      (evalTerm_termSubst hw hp.1 hf hb).symm, (evalTerm_termSubst hw hp.2 hf hb).symm⟩
+      (evalTerm_termSubst hw hp.1 (hf.imp_right And.left) hb).symm,
+      (evalTerm_termSubst hw hp.2 (hf.imp_right And.right) hb).symm⟩
   falsum := by
     rintro e e' q ⟨n, m, w, hp, hw, rfl, _⟩
     simp
   and := by
-    rintro e p₁ p₂ e' q ⟨n, m, w, hp, hw, rfl, h⟩
+    rintro e p₁ p₂ e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp := IsSemiformulaᵢ.and.mp hp
-    exact ⟨_, _, substᵢ_and hp.1.isUFormulaᵢ hp.2.isUFormulaᵢ, ⟨n, m, w, hp.1, hw, rfl, h⟩,
-      ⟨n, m, w, hp.2, hw, rfl, h⟩⟩
+    replace hf : π₂ e = π₂ e' ∨ shiftᵢ ℒₒᵣ p₁ = p₁ ∧ shiftᵢ ℒₒᵣ p₂ = p₂ := by
+      simpa [hp.1.isUFormulaᵢ, hp.2.isUFormulaᵢ] using hf
+    exact ⟨_, _, substᵢ_and hp.1.isUFormulaᵢ hp.2.isUFormulaᵢ,
+      ⟨n, m, w, hp.1, hw, rfl, hf.imp_right And.left, hb⟩,
+      ⟨n, m, w, hp.2, hw, rfl, hf.imp_right And.right, hb⟩⟩
   or := by
-    rintro e p₁ p₂ e' q ⟨n, m, w, hp, hw, rfl, h⟩
+    rintro e p₁ p₂ e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp := IsSemiformulaᵢ.or.mp hp
-    exact ⟨_, _, substᵢ_or hp.1.isUFormulaᵢ hp.2.isUFormulaᵢ, ⟨n, m, w, hp.1, hw, rfl, h⟩,
-      ⟨n, m, w, hp.2, hw, rfl, h⟩⟩
+    replace hf : π₂ e = π₂ e' ∨ shiftᵢ ℒₒᵣ p₁ = p₁ ∧ shiftᵢ ℒₒᵣ p₂ = p₂ := by
+      simpa [hp.1.isUFormulaᵢ, hp.2.isUFormulaᵢ] using hf
+    exact ⟨_, _, substᵢ_or hp.1.isUFormulaᵢ hp.2.isUFormulaᵢ,
+      ⟨n, m, w, hp.1, hw, rfl, hf.imp_right And.left, hb⟩,
+      ⟨n, m, w, hp.2, hw, rfl, hf.imp_right And.right, hb⟩⟩
   imp := by
-    rintro e p₁ p₂ e' q ⟨n, m, w, hp, hw, rfl, h⟩
+    rintro e p₁ p₂ e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp := IsSemiformulaᵢ.imp.mp hp
-    exact ⟨_, _, substᵢ_imp hp.1.isUFormulaᵢ hp.2.isUFormulaᵢ, ⟨n, m, w, hp.1, hw, rfl, h⟩,
-      ⟨n, m, w, hp.2, hw, rfl, h⟩⟩
+    replace hf : π₂ e = π₂ e' ∨ shiftᵢ ℒₒᵣ p₁ = p₁ ∧ shiftᵢ ℒₒᵣ p₂ = p₂ := by
+      simpa [hp.1.isUFormulaᵢ, hp.2.isUFormulaᵢ] using hf
+    exact ⟨_, _, substᵢ_imp hp.1.isUFormulaᵢ hp.2.isUFormulaᵢ,
+      ⟨n, m, w, hp.1, hw, rfl, hf.imp_right And.left, hb⟩,
+      ⟨n, m, w, hp.2, hw, rfl, hf.imp_right And.right, hb⟩⟩
   all := by
     rintro e p e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp := IsSemiformulaᵢ.all.mp hp
     exact ⟨_, substᵢ_all hp.isUFormulaᵢ, fun x ↦ ⟨n + 1, m + 1, qVec ℒₒᵣ w, hp, hw.qVec, rfl,
-      by simpa using hf, consBound_qVec hw hb x⟩⟩
+      by simpa [hp.isUFormulaᵢ] using hf, consBound_qVec hw hb x⟩⟩
   exs := by
     rintro e p e' q ⟨n, m, w, hp, hw, rfl, hf, hb⟩
     have hp := IsSemiformulaᵢ.exs.mp hp
     exact ⟨_, substᵢ_exs hp.isUFormulaᵢ, fun x ↦ ⟨n + 1, m + 1, qVec ℒₒᵣ w, hp, hw.qVec, rfl,
-      by simpa using hf, consBound_qVec hw hb x⟩⟩
+      by simpa [hp.isUFormulaᵢ] using hf, consBound_qVec hw hb x⟩⟩
 
 lemma preservesTruth_shiftRel : PreservesTruth (ShiftRel : V → V → V → V → Prop) where
   isUFormulaᵢ := by
@@ -130,15 +147,17 @@ lemma preservesTruth_shiftRel : PreservesTruth (ShiftRel : V → V → V → V �
     rintro e p e' q ⟨_, rfl, _⟩
     exact depthᵢ_shiftᵢ p
   eq := by
-    rintro e t u e' q ⟨hp, rfl, x, rfl⟩
+    rintro e t u e' q ⟨hp, rfl, hb, hf⟩
     have hp := isUFormulaᵢ_qqEQ.mp hp
-    exact ⟨termShift ℒₒᵣ t, termShift ℒₒᵣ u, by simp [qqEQ, hp.1, hp.2], by simp [hp.1],
-      by simp [hp.2]⟩
+    exact ⟨termShift ℒₒᵣ t, termShift ℒₒᵣ u, by simp [qqEQ, hp.1, hp.2],
+      (evalTerm_termShift_of_sndIdx hp.1 hb hf).symm,
+      (evalTerm_termShift_of_sndIdx hp.2 hb hf).symm⟩
   lt := by
-    rintro e t u e' q ⟨hp, rfl, x, rfl⟩
+    rintro e t u e' q ⟨hp, rfl, hb, hf⟩
     have hp := isUFormulaᵢ_qqLT.mp hp
-    exact ⟨termShift ℒₒᵣ t, termShift ℒₒᵣ u, by simp [qqLT, hp.1, hp.2], by simp [hp.1],
-      by simp [hp.2]⟩
+    exact ⟨termShift ℒₒᵣ t, termShift ℒₒᵣ u, by simp [qqLT, hp.1, hp.2],
+      (evalTerm_termShift_of_sndIdx hp.1 hb hf).symm,
+      (evalTerm_termShift_of_sndIdx hp.2 hb hf).symm⟩
   falsum := by
     rintro e e' q ⟨_, rfl, _⟩
     simp
@@ -155,13 +174,13 @@ lemma preservesTruth_shiftRel : PreservesTruth (ShiftRel : V → V → V → V �
     have hp := IsUFormulaᵢ.imp.mp hp
     exact ⟨_, _, shiftᵢ_imp hp.1 hp.2, ⟨hp.1, rfl, h⟩, ⟨hp.2, rfl, h⟩⟩
   all := by
-    rintro e p e' q ⟨hp, rfl, x, rfl⟩
+    rintro e p e' q ⟨hp, rfl, hb, hf⟩
     have hp := IsUFormulaᵢ.all.mp hp
-    exact ⟨_, shiftᵢ_all hp, fun y ↦ ⟨hp, rfl, x, by simp [consBound, consFree]⟩⟩
+    exact ⟨_, shiftᵢ_all hp, fun x ↦ ⟨hp, rfl, by simp [hb], by simp [hf]⟩⟩
   exs := by
-    rintro e p e' q ⟨hp, rfl, x, rfl⟩
+    rintro e p e' q ⟨hp, rfl, hb, hf⟩
     have hp := IsUFormulaᵢ.exs.mp hp
-    exact ⟨_, shiftᵢ_exs hp, fun y ↦ ⟨hp, rfl, x, by simp [consBound, consFree]⟩⟩
+    exact ⟨_, shiftᵢ_exs hp, fun x ↦ ⟨hp, rfl, by simp [hb], by simp [hf]⟩⟩
 
 end
 
@@ -359,6 +378,16 @@ lemma IsTruthAt.forces_iff_of_preservesTruth (h : IsTruthAt P Ξ x k)
     exact r₁ _
 
 /-- A formula satisfying the clauses of truth respects substitution. -/
+lemma IsTruthAt.forces_substᵢ_iff (h : IsTruthAt P Ξ x k) {y : K.World} (hy : x ≼ y)
+    {e p e' q : K.Carrier} (he : e ∈ K.Domain y) (hp : p ∈ K.Domain y) (he' : e' ∈ K.Domain y)
+    (hq : q ∈ K.Domain y)
+    (h' : SubstRel (P.toModel y e) (P.toModel y p) (P.toModel y e') (P.toModel y q))
+    (hd : depthᵢ ℒₒᵣ (P.toModel y p) ≤ P.toModel y k) :
+    y ⊩[![e, p]|Empty.elim] Ξ ↔ y ⊩[![e', q]|Empty.elim] Ξ :=
+  h.forces_iff_of_preservesTruth hInd hk substRelᵢ.sigma_prop (fun _ _ _ _ _ ↦ by simp)
+    (fun _ ↦ preservesTruth_substRel) y hy e he p hp e' he' q hq ⟨h', hd⟩
+
+/-- A formula satisfying the clauses of truth respects the substitution of one term. -/
 lemma IsTruthAt.forces_substs1ᵢ_iff (h : IsTruthAt P Ξ x k) {y : K.World} (hy : x ≼ y)
     {e p t q e' : K.Carrier} (he : e ∈ K.Domain y) (hp : p ∈ K.Domain y) (hq : q ∈ K.Domain y)
     (he' : e' ∈ K.Domain y) (hp' : IsSemiformulaᵢ ℒₒᵣ 1 (P.toModel y p))
@@ -367,25 +396,19 @@ lemma IsTruthAt.forces_substs1ᵢ_iff (h : IsTruthAt P Ξ x k) {y : K.World} (hy
     (hee' : P.toModel y e' =
       consBound (evalTerm (P.toModel y e) (P.toModel y t)) (P.toModel y e))
     (hd : depthᵢ ℒₒᵣ (P.toModel y p) ≤ P.toModel y k) :
-    y ⊩[![e, q]|Empty.elim] Ξ ↔ y ⊩[![e', p]|Empty.elim] Ξ := by
-  symm
-  apply h.forces_iff_of_preservesTruth hInd hk substRelᵢ.sigma_prop (fun _ _ _ _ _ ↦ by simp)
-    (fun _ ↦ preservesTruth_substRel) y hy e' he' p hp e he q hq
-  exact ⟨⟨1, _, ?[P.toModel y t], hp', by simpa using ht'.isSemiterm, hq', by simp [hee'], by
-    simp [hee']⟩, hd⟩
+    y ⊩[![e, q]|Empty.elim] Ξ ↔ y ⊩[![e', p]|Empty.elim] Ξ :=
+  (h.forces_substᵢ_iff hInd hk hy he' hp he hq ⟨1, _, ?[P.toModel y t], hp',
+    by simpa using ht'.isSemiterm, hq', by simp [hee'], by simp [hee']⟩ hd).symm
 
 /-- A formula satisfying the clauses of truth respects the shift of the free variables. -/
 lemma IsTruthAt.forces_shiftᵢ_iff (h : IsTruthAt P Ξ x k) {y : K.World} (hy : x ≼ y)
-    {e p a q e' : K.Carrier} (he : e ∈ K.Domain y) (hp : p ∈ K.Domain y) (hq : q ∈ K.Domain y)
-    (he' : e' ∈ K.Domain y) (hp' : IsUFormulaᵢ ℒₒᵣ (P.toModel y p))
-    (hq' : P.toModel y q = shiftᵢ ℒₒᵣ (P.toModel y p))
-    (hee' : P.toModel y e' = consFree (P.toModel y a) (P.toModel y e))
+    {e p e' q : K.Carrier} (he : e ∈ K.Domain y) (hp : p ∈ K.Domain y) (he' : e' ∈ K.Domain y)
+    (hq : q ∈ K.Domain y)
+    (h' : ShiftRel (P.toModel y e) (P.toModel y p) (P.toModel y e') (P.toModel y q))
     (hd : depthᵢ ℒₒᵣ (P.toModel y p) ≤ P.toModel y k) :
-    y ⊩[![e', q]|Empty.elim] Ξ ↔ y ⊩[![e, p]|Empty.elim] Ξ := by
-  symm
-  apply h.forces_iff_of_preservesTruth hInd hk shiftRelᵢ.sigma_prop (fun _ _ _ _ _ ↦ by simp)
-    (fun _ ↦ preservesTruth_shiftRel) y hy e he p hp e' he' q hq
-  exact ⟨⟨hp', hq', _, hee'⟩, hd⟩
+    y ⊩[![e, p]|Empty.elim] Ξ ↔ y ⊩[![e', q]|Empty.elim] Ξ :=
+  h.forces_iff_of_preservesTruth hInd hk shiftRelᵢ.sigma_prop (fun _ _ _ _ _ ↦ by simp)
+    (fun _ ↦ preservesTruth_shiftRel) y hy e he p hp e' he' q hq ⟨h', hd⟩
 
 end
 

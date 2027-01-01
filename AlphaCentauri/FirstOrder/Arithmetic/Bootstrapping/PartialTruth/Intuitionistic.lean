@@ -100,7 +100,7 @@ lemma substPredicate_add₁_liftᵢ (φ : ArithmeticSemisentence n) :
   rw [liftᵢ, liftᵢ, Language.ORing.embedding_add, Language.ORing.embedding_add,
     substPredicate_lMap_add₁]
 
-private lemma substPredicate_subst_bvar {M : Language} (Φ : ℒₒᵣ →ᵥ M) (Ξ : Semisentenceᵢ M m)
+lemma substPredicate_subst_bvar {M : Language} (Φ : ℒₒᵣ →ᵥ M) (Ξ : Semisentenceᵢ M m)
     {i j : Fin n} :
     substPredicate Φ Ξ (Θ ⇜ ![#i, #j]) = substPredicate Φ Ξ Θ ⇜ ![#i, #j] := by
   rw [substRel_subst]

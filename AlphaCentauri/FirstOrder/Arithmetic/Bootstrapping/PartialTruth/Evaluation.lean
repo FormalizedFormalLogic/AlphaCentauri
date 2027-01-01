@@ -90,6 +90,22 @@ lemma evalTerm_bvar (e z : V) : evalTerm e ^#z = (π₁ e).[z] := by simp [evalT
 @[simp, grind =]
 lemma evalTerm_fvar (e x : V) : evalTerm e ^&x = (π₂ e).[x] := by simp [evalTerm]
 
+@[simp, grind =]
+lemma evalTerm_zero (e : V) : evalTerm e Arithmetic.zero = 0 := by
+  rw [evalTerm, ← Arithmetic.numeral_zero, termFvAssign_numeral, termVal_numeral]
+
+@[simp, grind =]
+lemma evalTerm_one (e : V) : evalTerm e Arithmetic.one = 1 := by
+  rw [evalTerm, ← Arithmetic.numeral_one, termFvAssign_numeral, termVal_numeral]
+
+@[simp, grind =]
+lemma evalTerm_add (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) :
+    evalTerm e (t ^+ u) = evalTerm e t + evalTerm e u := by
+  rw [evalTerm, Arithmetic.qqAdd, termFvAssign_func (by simp) (by simp [ht, hu]),
+    termFvAssignVec_cons₂ ht hu, ← Arithmetic.qqAdd, termVal_add
+      ht.isSemiterm.termFvAssign.isUTerm hu.isSemiterm.termFvAssign.isUTerm]
+  rfl
+
 lemma evalTerm_func_congr {e' v' : V} (hf : (ℒₒᵣ).IsFunc k f) (hv : IsUTermVec ℒₒᵣ k v)
     (hv' : IsUTermVec ℒₒᵣ k v') (h : ∀ i < k, evalTerm e v.[i] = evalTerm e' v'.[i]) :
     evalTerm e (^func k f v) = evalTerm e' (^func k f v') := by
@@ -105,25 +121,45 @@ lemma evalTerm_termBShift (ht : IsUTerm ℒₒᵣ t) (x e : V) :
   simp [evalTerm, termFvAssign_termBShift ht,
     termVal_termBShift ht.isSemiterm.termFvAssign.isUTerm]
 
+lemma evalTerm_termShift_of_sndIdx {e' : V} (ht : IsUTerm ℒₒᵣ t) (hb : π₁ e = π₁ e')
+    (hf : π₂ e = sndIdx (π₂ e')) : evalTerm e' (termShift ℒₒᵣ t) = evalTerm e t := by
+  induction ht using IsUTerm.induction 𝚺 with
+  | definable => definability
+  | bvar z => simp [hb]
+  | fvar x => simp [hf, nth_succ]
+  | func k f v hk hv ih =>
+    rw [termShift_func hk hv]
+    apply evalTerm_func_congr hk hv.termShiftVec hv
+    intro i hi
+    rw [nth_termShiftVec hv hi, ih i hi]
+
 @[simp, grind =]
 lemma evalTerm_termShift (ht : IsUTerm ℒₒᵣ t) (x e : V) :
-    evalTerm (consFree x e) (termShift ℒₒᵣ t) = evalTerm e t := by
-  simp [evalTerm, termFvAssign_termShift ht]
+    evalTerm (consFree x e) (termShift ℒₒᵣ t) = evalTerm e t :=
+  evalTerm_termShift_of_sndIdx ht (by simp) (by simp)
 
 /-- The value of a term after a substitution is its value under an assignment giving to the bound
-variables the values of the substituted terms. -/
+variables the values of the substituted terms. If the term has no free variables, the values of the
+free variables are arbitrary. -/
 lemma evalTerm_termSubst {e' : V} (hw : IsSemitermVec ℒₒᵣ n m w) (ht : IsSemiterm ℒₒᵣ n t)
-    (hf : π₂ e' = π₂ e) (hb : ∀ i < n, (π₁ e').[i] = evalTerm e w.[i]) :
+    (hf : π₂ e' = π₂ e ∨ termShift ℒₒᵣ t = t) (hb : ∀ i < n, (π₁ e').[i] = evalTerm e w.[i]) :
     evalTerm e (termSubst ℒₒᵣ w t) = evalTerm e' t := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
   | bvar z hz => simp [hb z hz]
-  | fvar x => simp [hf]
+  | fvar x =>
+    have hf : π₂ e' = π₂ e := by simpa using hf
+    simp [hf]
   | func k f v hk hv ih =>
     rw [termSubst_func hk hv.isUTerm]
     apply evalTerm_func_congr hk (hw.termSubstVec hv).isUTerm hv.isUTerm
     intro i hi
-    rw [nth_termSubstVec hv.isUTerm hi, ih i hi]
+    rw [nth_termSubstVec hv.isUTerm hi]
+    apply ih i hi
+    apply hf.imp_right
+    intro h
+    rw [termShift_func hk hv.isUTerm, qqFunc_inj] at h
+    exact (termShiftVec_eq_self_iff_forall hv.isUTerm).mp h.2.2 i hi
 
 /-- The assignment of `v` to the bound variables and of `0` to the free ones. -/
 noncomputable def assignmentOf {k : ℕ} (v : Fin k → V) : V := ⟪matrixToVec v, 0⟫

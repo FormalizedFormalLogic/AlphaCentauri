@@ -188,7 +188,7 @@ lemma boxTranslation_union (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B)
   of_subset Set.subset_union_left <| (provable_union_axiomCP_iff h4 h).mp <|
     of_subset (Set.union_subset_union_right _ h𝔹) hA
 
-/-! ### Extensions of `iK4` -/
+/-! ### Extensions of `𝐢𝐊𝟒` -/
 
 /-- - [AM19] -/
 theorem boxTranslation_iK4 (h : normalOf {□B 🡒 □□B | B} ⊢ A) :
@@ -220,7 +220,7 @@ theorem iK4_axiomCP_iff_boxTranslation (A : Formula α) :
 
 end Logic.normalOf
 
-/-! ### Extensions of `iGL` -/
+/-! ### Extensions of `𝐢𝐆𝐋` -/
 
 namespace Logic.iGL
 

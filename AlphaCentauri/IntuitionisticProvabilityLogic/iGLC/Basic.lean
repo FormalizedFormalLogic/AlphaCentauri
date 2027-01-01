@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 
 /-!
-# The logic `iGLC`
+# The logic `𝐢𝐆𝐋𝐂`
 
-The extension of `iGL` by the completeness principle `A 🡒 □A`.
+The extension of `𝐢𝐆𝐋` by the completeness principle `A 🡒 □A`.
 
 - [AM18]
 -/

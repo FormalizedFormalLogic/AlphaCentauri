@@ -5,7 +5,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.LLePlus.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.TNNIL
 
 /-!
-# TNNIL-conservativity of `iGLC` over `LLe⁺`
+# TNNIL-conservativity of `𝐢𝐆𝐋𝐂` over `𝐋𝐋𝐞⁺`
 
 - [AM18]
 -/

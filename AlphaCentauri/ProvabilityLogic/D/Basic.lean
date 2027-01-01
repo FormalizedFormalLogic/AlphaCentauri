@@ -35,17 +35,16 @@ lemma forall_mem_rflDisj {P : Formula α → Prop} : (∀ B ∈ A.rflDisj Δ, P 
 
 end Formula
 
-/-- If `x` forces the instances `A.rflDisj Δ`, then some point above it forces the same boxed
+/-- If `x` forces the instances `A.rflDisj Δ`, then some point above it forces no more boxed
 subformulas of `A` and no more elements of `Δ`. -/
 lemma Kripke.Model.World.exists_rel_of_forces_rflDisj {κ : Type*} [Nonempty κ] {M : Model κ α}
-    [IsTrans _ M.Rel] {x : M.World} (h : x ⊩ (A.rflDisj Δ).conj) :
-    ∃ y, x ≺ y ∧ (∀ B, □B ∈ A.subfmls → (y ⊩ □B ↔ x ⊩ □B)) ∧ ∀ B ∈ Δ, y ⊩ B → x ⊩ B := by
+    {x : M.World} (h : x ⊩ (A.rflDisj Δ).conj) :
+    ∃ y, x ≺ y ∧ (∀ B, □B ∈ A.subfmls → y ⊩ □B → x ⊩ □B) ∧ ∀ B ∈ Δ, y ⊩ B → x ⊩ B := by
   classical
   have h₁ := forall_mem_rflDisj.mp (forces_conj.mp h) _ <|
     Finset.filter_subset (x ⊮ ·) (A.subfmls.prebox.box ∪ Δ)
   obtain ⟨y, Rx, hx⟩ : ∃ y, x ≺ y ∧ ∀ B ∈ A.subfmls.prebox.box ∪ Δ, y ⊩ B → x ⊩ B := by grind
-  exact ⟨y, Rx, fun B hB ↦ ⟨hx _ (by grind), fun h y Ry ↦ h y <| IsTrans.trans _ _ _ Rx Ry⟩,
-    by grind⟩
+  exact ⟨y, Rx, by grind, by grind⟩
 
 namespace Logic.D
 

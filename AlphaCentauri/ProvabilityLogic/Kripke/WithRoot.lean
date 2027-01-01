@@ -98,17 +98,18 @@ variable [DecidableEq α]
 
 variable [IsTrans _ M.Rel] [Std.Irrefl M.Rel]
 
-/-- If a point above the root agrees with it on the boxed subformulas of `A`, then the root is
+/-- If a point above the root forces no more boxed subformulas of `A` than it, then the root is
 reflexive for them once it carries the valuation of this point. -/
 lemma isReflexiveOf_withRoot_of_rel {x : M.World} (Rx : M.root ≺ x)
-    (ha : ∀ a ∈ A.atoms, v a ↔ M x a) (hb : ∀ B, □B ∈ A.subfmls → (x ⊩ □B ↔ M.root ⊩ □B)) :
+    (ha : ∀ a ∈ A.atoms, v a ↔ M x a) (hb : ∀ B, □B ∈ A.subfmls → x ⊩ □B → M.root ⊩ □B) :
     (M.withRoot v).root.IsReflexiveOf A.subfmls.prebox := by
   intro B hB h
   replace hB := FormulaFinset.mem_prebox.mp hB
   have h₁ : B ∈ A.subfmls := subfmls_trans hB mem_subfmls_box
   have h₂ : (M.withRoot v).root ⊩ B ↔ x ⊩ B := forces_congr_of_atoms_of_box
     (by simpa using fun a h ↦ ha a (atoms_subset_of_mem_subfmls h₁ h))
-    (by simpa using fun C h ↦ (hb C (subfmls_trans h₁ h)).symm)
+    fun C h ↦ withRoot.forces_root_box_iff.trans
+      ⟨fun h y Ry ↦ h y <| IsTrans.trans _ _ _ Rx Ry, hb C (subfmls_trans h₁ h)⟩
   exact h₂.mpr <| withRoot.forces_root_box_iff.mp h x Rx
 
 /-- If the root of `M.withRoot (V n)` is reflexive for the boxed subformulas of `A` for every

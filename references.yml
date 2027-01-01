@@ -48,7 +48,6 @@ AM18:
     volume: 169
     issue: 10
 
-<<<<<<< HEAD
 AM19:
   type: article
   title: The Σ1-provability logic of HA*
@@ -62,7 +61,7 @@ AM19:
     title: The Journal of Symbolic Logic
     volume: 84
     issue: 3
-=======
+
 Fef60:
   type: article
   title: Arithmetization of metamathematics in a general setting
@@ -76,7 +75,6 @@ Fef60:
     title: Fundamenta Mathematicae
     volume: 49
     issue: 1
->>>>>>> origin/main
 
 Fri75:
   type: article

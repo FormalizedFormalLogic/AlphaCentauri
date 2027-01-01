@@ -107,6 +107,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Model.EnumerationCut
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.InitialSegmentEmbedding
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.OmittingTypes
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.OrderType
+public import AlphaCentauri.FirstOrder.Arithmetic.Model.PrimeModel
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Saturation
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.ScottSet
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Tennenbaum

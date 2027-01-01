@@ -79,10 +79,15 @@ def FefermanProvableAtᵢ (τ : ArithmeticSemisentence 1) (ψ : Semisentenceᵢ 
     (v : Fin k → V) : Prop :=
   ProvableAtᵢ (FefermanProvableᵢ τ) ψ v
 
+/-- The instance of the formula `ψ` at the coded terms `t` satisfies `P`. -/
+abbrev ProvableAtTermsᵢ (P : V → Prop) (ψ : Semisentenceᵢ ℒₒᵣ k) (t : Fin k → V) : Prop :=
+  P (substᵢ ℒₒᵣ (matrixToVec t) ⌜ψ⌝)
+
 /-- `P` is a `𝚺ᴬ₁`-definable set of codes of formulas that contains the theorems of `𝗛𝗔` and is
 closed under modus ponens and instantiation. -/
 structure IsHeytingTheoryᵢ (P : V → Prop) : Prop where
   definable : 𝚺ᴬ₁-Predicate P
+  isFormulaᵢ {p : V} : P p → IsFormulaᵢ ℒₒᵣ p
   mp {p q : V} : P (p ^🡒 q) → P p → P q
   specialize {p t : V} : P (^∀ p) → IsTerm ℒₒᵣ t → P (substs1ᵢ ℒₒᵣ t p)
   of_provable {σ : Sentenceᵢ ℒₒᵣ} : 𝗛𝗔 ⊢ σ → P ⌜σ⌝
@@ -152,36 +157,38 @@ lemma of_allClosure (hP : ∀ {p t : V}, P (^∀ p) → IsTerm ℒₒᵣ t → P
     apply of_all hP
     exact ih (by simpa [allClosure_succ] using h) _
 
+end ProvableAtᵢ
+
+/-- If `P` contains the universal closure of `ψ`, then it contains the instances of `ψ` at coded
+closed terms. -/
+lemma ProvableAtTermsᵢ.of_allClosure {P : V → Prop} {ψ : Semisentenceᵢ ℒₒᵣ k}
+    (hP : ∀ {p t : V}, P (^∀ p) → IsTerm ℒₒᵣ t → P (substs1ᵢ ℒₒᵣ t p)) {t : Fin k → V}
+    (ht : IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec t)) (h : P ⌜∀¹* ψ⌝) :
+    ProvableAtTermsᵢ P ψ t := by
+  induction k with
+  | zero => rwa [ProvableAtTermsᵢ, substᵢ_eq_self (n := 0) (by simp) (by simp) (by simp)]
+  | succ k ih =>
+    have e : matrixToVec t = t 0 ∷ matrixToVec (Matrix.vecTail t) := by
+      rw [← Matrix.cons_head_tail t]
+      rfl
+    have ht : IsTerm ℒₒᵣ (t 0) ∧
+        IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec (Matrix.vecTail t)) := by
+      simpa [e, Matrix.vecHead] using ht
+    have h := ih (ψ := ∀¹ ψ) ht.2 (by simpa [allClosure_succ] using h)
+    rw [ProvableAtTermsᵢ, Sentenceᵢ.quote_all, substᵢ_all (Sentenceᵢ.quote_isUFormulaᵢ ψ)] at h
+    rw [ProvableAtTermsᵢ, e, ← substs1ᵢ_substᵢ_qVec
+      (by simpa using Sentenceᵢ.quote_isSemiformulaᵢ (V := V) ψ) ht.2 ht.1]
+    exact hP h ht.1
+
 /-- If `P` contains the universal closure of `ψ`, then it contains the instances at numerals of
 every substitution instance of `ψ`. -/
-lemma subst_of_allClosure (hP : ∀ {p t : V}, P (^∀ p) → IsTerm ℒₒᵣ t → P (substs1ᵢ ℒₒᵣ t p))
+lemma ProvableAtᵢ.subst_of_allClosure {P : V → Prop} {ψ : Semisentenceᵢ ℒₒᵣ k}
+    (hP : ∀ {p t : V}, P (^∀ p) → IsTerm ℒₒᵣ t → P (substs1ᵢ ℒₒᵣ t p))
     (h : P ⌜∀¹* ψ⌝) (s : Fin k → ClosedSemiterm ℒₒᵣ m) (w : Fin m → V) :
     ProvableAtᵢ P (ψ ⇜ s) w := by
-  suffices ∀ u : Fin k → V, IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec u) →
-      P (substᵢ ℒₒᵣ (matrixToVec u) ⌜ψ⌝) by
-    rw [ProvableAtᵢ, substNumeralsᵢ_quote_subst]
-    exact this _ <| SemitermVec.isSemitermVec fun i ↦
-      (⌜s i⌝ : Bootstrapping.Semiterm V ℒₒᵣ m).subst fun i ↦ typedNumeral (n := 0) (w i)
-  clear s w
-  induction k with
-  | zero =>
-    intro u hu
-    rwa [substᵢ_eq_self (n := 0) (by simp) (by simp) (by simp)]
-  | succ k ih =>
-    intro u hu
-    have e : matrixToVec u = u 0 ∷ matrixToVec (Matrix.vecTail u) := by
-      rw [← Matrix.cons_head_tail u]
-      rfl
-    have hu : IsTerm ℒₒᵣ (u 0) ∧
-        IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec (Matrix.vecTail u)) := by
-      simpa [e, Matrix.vecHead] using hu
-    have h := ih (ψ := ∀¹ ψ) (by simpa [allClosure_succ] using h) _ hu.2
-    rw [Sentenceᵢ.quote_all, substᵢ_all (Sentenceᵢ.quote_isUFormulaᵢ ψ)] at h
-    rw [e, ← substs1ᵢ_substᵢ_qVec (by simpa using Sentenceᵢ.quote_isSemiformulaᵢ (V := V) ψ)
-      hu.2 hu.1]
-    exact hP h hu.1
-
-end ProvableAtᵢ
+  rw [ProvableAtᵢ, substNumeralsᵢ_quote_subst]
+  exact ProvableAtTermsᵢ.of_allClosure hP (SemitermVec.isSemitermVec fun i ↦
+    (⌜s i⌝ : Bootstrapping.Semiterm V ℒₒᵣ m).subst fun i ↦ typedNumeral (n := 0) (w i)) h
 
 namespace FefermanProvableAtᵢ
 
@@ -932,7 +939,7 @@ variable (H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvab
 include H
 
 lemma FefermanProvableᵢ.isHeytingTheoryᵢ : IsHeytingTheoryᵢ (V := V) (FefermanProvableᵢ τ.val) :=
-  ⟨fefermanProvableᵢ_definable, .mp, .specialize, H _⟩
+  ⟨fefermanProvableᵢ_definable, fun h ↦ h.isFormulaᵢ, .mp, .specialize, H _⟩
 
 lemma FefermanProvableAtᵢ.of_models_sigma1 {φ : ArithmeticSemisentence n}
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (v : Fin n → V) (h : V ⊧/v φ) :

@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.DerivabilityRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvabilityAt
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Closure
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.FvSubst
@@ -17,6 +18,8 @@ finitely many sentences represented by an arithmetical formula. With no assumpti
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+open HeytingArithmetic Theoryᵢ
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -216,32 +219,66 @@ lemma fvSubst (hu : IsSemitermVec ℒₒᵣ (len u) 0 u) (h : FefermanDerivable�
   of_premise (fun a ha d ↦ by
     simpa [fvSubstImageᵢ_union, fvSubstImageᵢ_eq_self fun x hx ↦ (ha x hx).1] using d.fvSubst hu) h
 
+private lemma of_step (hs : IsFormulaSetᵢ ℒₒᵣ s) (hr : IsFormulaᵢ ℒₒᵣ r)
+    (h : Stepᵢ ℒₒᵣ (fun _ ↦ FefermanDerivableᵢ τ) s r p q 0 0) : FefermanDerivableᵢ τ s r := by
+  let ι := {a : V // ∀ x ∈ a, IsSentenceᵢ ℒₒᵣ x ∧ V ⊧/![x] τ}
+  let D (a : ι) (_ s r : V) : Prop := Derivableᵢ ℒₒᵣ (s ∪ a) r
+  have : Nonempty ι := ⟨∅, by simp⟩
+  have hD : Directed (· ≤ ·) D := by
+    rintro ⟨a, ha⟩ ⟨b, hb⟩
+    have hab : ∀ x ∈ a ∪ b, IsSentenceᵢ ℒₒᵣ x ∧ V ⊧/![x] τ := fun x hx ↦
+      (mem_cup_iff.mp hx).elim (ha x) (hb x)
+    have key {c s r : V} (hc : c ⊆ a ∪ b) (d : Derivableᵢ ℒₒᵣ (s ∪ c) r) :
+        Derivableᵢ ℒₒᵣ (s ∪ (a ∪ b)) r := by
+      apply d.weakening
+      · intro x hx
+        exact (mem_cup_iff.mp hx).elim (fun hx ↦ d.isFormulaSetᵢ x <| by simp [hx])
+          fun hx ↦ (hab x hx).1.isFormulaᵢ
+      · exact fun x hx ↦ mem_cup_iff.mpr <| (mem_cup_iff.mp hx).imp id (hc ·)
+    exact ⟨⟨a ∪ b, hab⟩, fun _ _ _ ↦ key fun x hx ↦ mem_cup_iff.mpr <| .inl hx,
+      fun _ _ _ ↦ key fun x hx ↦ mem_cup_iff.mpr <| .inr hx⟩
+  have hB (s r : V) : FefermanDerivableᵢ τ s r → ∃ a d, D a d s r := by
+    rintro ⟨a, ha, h⟩
+    rw [union_comm] at h
+    exact ⟨⟨a, ha⟩, 0, h⟩
+  obtain ⟨⟨a, ha⟩, _, _, h⟩ := Stepᵢ.exists_of_directed hD <|
+    Stepᵢ.mono (D' := fun _ s r ↦ ∃ a d, D a d s r) hB hB h
+  obtain ⟨_, _, h⟩ := h.union (D := fun _ ↦ Derivableᵢ ℒₒᵣ) <|
+    setShiftᵢ_eq_self fun x hx ↦ (ha x hx).1.shift_eq
+  obtain ⟨_, _, _, h⟩ := Stepᵢ.exists_of_directed (ι := Unit)
+    (D := fun _ ↦ DerivationOfᵢ ℒₒᵣ) (directed_of_isDirected_le fun _ _ _ ↦ le_rfl) <|
+    Stepᵢ.mono (D' := fun _ s r ↦ ∃ (_ : Unit) (d : V), DerivationOfᵢ ℒₒᵣ d s r)
+      (fun _ _ ⟨d, hd⟩ ↦ ⟨(), d, hd⟩) (fun _ _ ⟨d, hd⟩ ↦ ⟨(), d, hd⟩) h
+  rw [union_comm] at h
+  exact ⟨a, ha, _, derivationOfᵢ_iff.mpr ⟨_, _, _, _, rfl, isFormulaSetᵢ_union ha hs, hr, h⟩⟩
+
+lemma isDerivabilityᵢ (τ : 𝚺ᴬ₁.Semisentence 1) (n : V) :
+    IsDerivabilityᵢ n (FefermanDerivableᵢ τ.val) where
+  definable := FefermanDerivableᵢ.definable τ
+  isFormulaSetᵢ := isFormulaSetᵢ
+  isFormulaᵢ := isFormulaᵢ
+  of_step hs hr _ _ := of_step hs hr
+  fvSubst := fvSubst
+
 /-- Cut for a coded finite set of formulas. -/
 lemma cut_set {τ : 𝚺ᴬ₁.Semisentence 1} (hs : IsFormulaSetᵢ ℒₒᵣ s)
     (h : ∀ x ∈ t, FefermanDerivableᵢ τ.val s x) (hp : FefermanDerivableᵢ τ.val t p) :
-    FefermanDerivableᵢ τ.val s p := by
-  have key : ∀ t', t' ⊆ t →
-      ∃ u, (∀ x ∈ u, x ∈ t ∧ x ∉ t') ∧ FefermanDerivableᵢ τ.val (s ∪ u) p := by
-    intro t'
-    induction t' using insert_induction_sigmaOne with
-    | hP => definability
-    | hempty =>
-      have ht := hp.isFormulaSetᵢ
-      exact fun _ ↦ ⟨t, by simp, hp.weakening
-        (fun x hx ↦ (mem_cup_iff.mp hx).elim (hs x) (ht x)) fun x hx ↦ mem_cup_iff.mpr <| .inr hx⟩
-    | hinsert x t' _ ih =>
-      intro hsub
-      obtain ⟨u, hu, d⟩ := ih fun y hy ↦ hsub (by simp [hy])
-      have hx : x ∈ t := hsub (by simp)
-      have hx' := (h x hx).isFormulaᵢ
-      have hu' : IsFormulaSetᵢ ℒₒᵣ (s ∪ bitRemove x u) := fun y hy ↦
-        d.isFormulaSetᵢ y <| by grind [mem_cup_iff, mem_bitRemove_iff]
-      use bitRemove x u, by grind [mem_bitRemove_iff, mem_bitInsert_iff]
-      apply cut ((h x hx).weakening hu' fun y hy ↦ mem_cup_iff.mpr <| .inl hy)
-      exact d.weakening (by simp [hx', hu']) fun y hy ↦ by
-        grind [mem_cup_iff, mem_bitRemove_iff, mem_bitInsert_iff]
-  obtain ⟨u, hu, d⟩ := key t fun _ h ↦ h
-  exact d.weakening hs fun x hx ↦ by grind [mem_cup_iff]
+    FefermanDerivableᵢ τ.val s p :=
+  (isDerivabilityᵢ τ (s + t + p)).cut_set hs
+    (fun x hx ↦ (depthᵢ_le_self x).trans <| (lt_of_mem hx).le.trans <|
+      le_self_add.trans le_self_add)
+    (fun x hx ↦ (depthᵢ_le_self x).trans <| (lt_of_mem hx).le.trans <|
+      le_add_self.trans le_self_add)
+    ((depthᵢ_le_self p).trans le_add_self) h hp
+
+lemma isHeytingTheoryᵢ {τ : 𝚺ᴬ₁.Semisentence 1}
+    (H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvableᵢ τ.val (⌜σ⌝ : V))
+    (hs : IsFormulaSetᵢ ℒₒᵣ s) : IsHeytingTheoryᵢ (FefermanDerivableᵢ τ.val s) where
+  definable := by definability
+  isFormulaᵢ := isFormulaᵢ
+  mp := mp
+  specialize := specialize
+  of_provable h := of_provable hs (H _ h)
 
 end FefermanDerivableᵢ
 
@@ -249,138 +286,131 @@ end FefermanDerivableᵢ
 
 section
 
-variable {k l m n : ℕ}
+variable {k l m n : ℕ} {ι : Type*} {P : V → Prop}
 
-/-- The instance of `φ` at the coded terms `t` is derivable from `s` and sentences satisfying
-`τ`. -/
-def FefermanDerivableAtᵢ (τ : ArithmeticSemisentence 1) (s : V) (φ : Semisentenceᵢ ℒₒᵣ k)
-    (t : Fin k → V) : Prop :=
-  FefermanDerivableᵢ τ s (substᵢ ℒₒᵣ (matrixToVec t) ⌜φ⌝)
-
-namespace FefermanDerivableAtᵢ
-
-variable {τ : 𝚺ᴬ₁.Semisentence 1} {s : V} {t : Fin n → V}
-
-lemma of_allClosure {φ : Semisentenceᵢ ℒₒᵣ n} (ht : ∀ i, IsTerm ℒₒᵣ (t i))
-    (h : FefermanDerivableᵢ τ.val s ⌜∀¹* φ⌝) : FefermanDerivableAtᵢ τ.val s φ t := by
-  obtain ⟨a, ha, d⟩ := h
-  use a, ha
-  apply Derivableᵢ.of_qqAlls (Sentenceᵢ.quote_isSemiformulaᵢ φ) (IsSemitermVec.matrixToVec ht)
-  have e : (Rewriting.emb (∀¹* φ) : Propositionᵢ ℒₒᵣ) = ∀¹* (Rewriting.emb φ) := by simp
-  rwa [Sentenceᵢ.quote_def, e, Semiformulaᵢ.quote_allClosure] at d
-
-variable (H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvableᵢ τ.val (⌜σ⌝ : V))
-
-include H
-
-lemma of_models_sigma1 (hs : IsFormulaSetᵢ ℒₒᵣ s) {φ : ArithmeticSemisentence n}
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {v : Fin n → V} (h : V ⊧/v φ) :
-    FefermanDerivableAtᵢ τ.val s φⁱ fun i ↦ Arithmetic.numeral (v i) :=
-  .of_provable hs <| FefermanProvableAtᵢ.of_models_sigma1 H hφ v h
-
-/-- A consequence of `𝗜𝚺₁` between instances, when the conclusion is `𝚺ᴬ₁`. -/
-lemma of_models (ht : ∀ i, IsTerm ℒₒᵣ (t i)) {φ ψ : ArithmeticSemisentence n}
-    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M), M ⊧/v φ → M ⊧/v ψ)
-    (hφ : FefermanDerivableAtᵢ τ.val s φⁱ t) : FefermanDerivableAtᵢ τ.val s ψⁱ t := by
-  have h₁ : FefermanDerivableAtᵢ τ.val s (φⁱ 🡒 ψⁱ) t := by
-    apply of_allClosure ht
-    exact .of_provable (FefermanDerivableᵢ.isFormulaSetᵢ hφ) <| H _ <| provable_imp_of_models hψ h
-  rw [FefermanDerivableAtᵢ, Sentenceᵢ.quote_imp,
-    substᵢ_imp (Sentenceᵢ.quote_isUFormulaᵢ _) (Sentenceᵢ.quote_isUFormulaᵢ _)] at h₁
-  exact h₁.mp hφ
-
-omit H in
-lemma rename_iff (ht : ∀ i, IsTerm ℒₒᵣ (t i)) {φ : ArithmeticSemisentence k} (f : Fin k → Fin n) :
-    FefermanDerivableAtᵢ τ.val s (φ ⇜ fun i ↦ #(f i))ⁱ t ↔
-      FefermanDerivableAtᵢ τ.val s φⁱ (t ∘ f) := by
-  rw [FefermanDerivableAtᵢ, Rewriting.subst, Semiformula.toIntuitionistic_rew, ← Rewriting.subst,
+lemma ProvableAtTermsᵢ.rename_iff {t : Fin n → V} (ht : ∀ i, IsTerm ℒₒᵣ (t i))
+    {φ : ArithmeticSemisentence k} (f : Fin k → Fin n) :
+    ProvableAtTermsᵢ P (φ ⇜ fun i ↦ #(f i))ⁱ t ↔ ProvableAtTermsᵢ P φⁱ (t ∘ f) := by
+  rw [ProvableAtTermsᵢ, Rewriting.subst, Semiformula.toIntuitionistic_rew, ← Rewriting.subst,
     substᵢ_matrixToVec_quote_rename _ _ ht]
   rfl
 
-omit H in
-lemma and {φ ψ : ArithmeticSemisentence n} (h₁ : FefermanDerivableAtᵢ τ.val s φⁱ t)
-    (h₂ : FefermanDerivableAtᵢ τ.val s ψⁱ t) : FefermanDerivableAtᵢ τ.val s (φ ⋏ ψ)ⁱ t := by
-  rw [FefermanDerivableAtᵢ, Semiformula.toIntuitionistic_and, Sentenceᵢ.quote_and,
-    substᵢ_and (Sentenceᵢ.quote_isUFormulaᵢ _) (Sentenceᵢ.quote_isUFormulaᵢ _)]
-  exact FefermanDerivableᵢ.andRight h₁ h₂
+namespace IsHeytingTheoryᵢ
 
-variable {φ : ArithmeticSemisentence k} {φ₁ : ArithmeticSemisentence l}
-  {ψ : ArithmeticSemisentence m} (f : Fin k → Fin n) (f₁ : Fin l → Fin n) (g : Fin m → Fin n)
+variable (H : IsHeytingTheoryᵢ P)
+
+include H
+
+lemma of_models_sigma1 {φ : ArithmeticSemisentence n} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ)
+    {v : Fin n → V} (h : V ⊧/v φ) :
+    ProvableAtTermsᵢ P φⁱ fun i ↦ Arithmetic.numeral (v i) :=
+  ProvableAtᵢ.of_models_sigma1 H hφ v h
+
+private lemma at_mp {t : Fin n → V} (ht : ∀ i, IsTerm ℒₒᵣ (t i)) {φ ψ : Semisentenceᵢ ℒₒᵣ n}
+    (h : 𝗛𝗔 ⊢ ∀¹* (φ 🡒 ψ)) (hφ : ProvableAtTermsᵢ P φ t) : ProvableAtTermsᵢ P ψ t := by
+  have h := ProvableAtTermsᵢ.of_allClosure H.specialize (IsSemitermVec.matrixToVec ht)
+    (H.of_provable h)
+  rw [ProvableAtTermsᵢ, Sentenceᵢ.quote_imp,
+    substᵢ_imp (Sentenceᵢ.quote_isUFormulaᵢ _) (Sentenceᵢ.quote_isUFormulaᵢ _)] at h
+  exact H.mp h hφ
+
+private lemma at_and {t : Fin n → V} (ht : ∀ i, IsTerm ℒₒᵣ (t i)) {φ ψ : Semisentenceᵢ ℒₒᵣ n}
+    (h₁ : ProvableAtTermsᵢ P φ t) (h₂ : ProvableAtTermsᵢ P ψ t) :
+    ProvableAtTermsᵢ P (φ ⋏ ψ) t := by
+  have h := H.at_mp ht (φ := φ) (ψ := ψ 🡒 φ ⋏ ψ) (provable_allClosure_imp_imp_iff.mp <|
+    provable_allClosure_imp_iff_kripke.mpr fun _ _ _ _ _ h ↦ h) h₁
+  rw [ProvableAtTermsᵢ, Sentenceᵢ.quote_imp,
+    substᵢ_imp (Sentenceᵢ.quote_isUFormulaᵢ _) (Sentenceᵢ.quote_isUFormulaᵢ _)] at h
+  exact H.mp h h₂
+
+variable [Finite ι] {t : ι → V}
+  {φ : ArithmeticSemisentence k} {φ₁ : ArithmeticSemisentence l} {ψ : ArithmeticSemisentence m}
+  (f : Fin k → ι) (f₁ : Fin l → ι) (g : Fin m → ι)
+
+/-- A consequence of `𝗜𝚺₁` between instances at some of the terms `t`, when the conclusion is
+`𝚺ᴬ₁`. -/
+lemma of_models₁ (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : ι → M),
+      M ⊧/(v ∘ f) φ → M ⊧/(v ∘ g) ψ)
+    (hφ : ProvableAtTermsᵢ P φⁱ (t ∘ f)) : ProvableAtTermsᵢ P ψⁱ (t ∘ g) := by
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
+  obtain ⟨t, rfl⟩ : ∃ t' : Fin n → V, t = t' ∘ e := ⟨t ∘ e.symm, by simp [Function.comp_assoc]⟩
+  replace ht : ∀ i, IsTerm ℒₒᵣ (t i) := fun i ↦ by simpa using ht (e.symm i)
+  apply (ProvableAtTermsᵢ.rename_iff ht (e ∘ g)).mp
+  apply H.at_mp ht _ <| (ProvableAtTermsᵢ.rename_iff ht (e ∘ f)).mpr hφ
+  apply provable_imp_of_models (hψ.rew _)
+  intro M _ _ v
+  simpa [Semiformula.eval_substs, Function.comp_def] using h M (v ∘ e)
 
 omit f f₁ in
 /-- A theorem of `𝗜𝚺₁` at some of the terms `t`. -/
-lemma of_models₀ (hs : IsFormulaSetᵢ ℒₒᵣ s) (ht : ∀ i, IsTerm ℒₒᵣ (t i))
-    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M), M ⊧/(v ∘ g) ψ) :
-    FefermanDerivableAtᵢ τ.val s ψⁱ (t ∘ g) := by
-  apply (rename_iff ht g).mp
-  apply of_models H ht (hψ.rew _) (φ := ⊤)
-  · intro M _ _ v _
-    simpa [Semiformula.eval_substs, Function.comp_def] using h M v
-  · rw [FefermanDerivableAtᵢ, Semiformula.toIntuitionistic_verum, Sentenceᵢ.quote_verum,
-      substᵢ_imp (by simp) (by simp), substᵢ_falsum]
-    exact .impRight <| .initial (by simp [hs]) (by simp)
+lemma of_models₀ (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : ι → M), M ⊧/(v ∘ g) ψ) :
+    ProvableAtTermsᵢ P ψⁱ (t ∘ g) :=
+  H.of_models₁ (φ := (⊤ : ArithmeticSemisentence 0)) (fun i ↦ i.elim0) g ht hψ
+    (fun M _ _ v _ ↦ h M v) (H.of_models_sigma1 (v := ![]) (by simp) (by simp))
 
-/-- A consequence of `𝗜𝚺₁` between instances at some of the terms `t`. -/
-lemma of_models₁ (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M),
-      M ⊧/(v ∘ f) φ → M ⊧/(v ∘ g) ψ)
-    (hφ : FefermanDerivableAtᵢ τ.val s φⁱ (t ∘ f)) :
-    FefermanDerivableAtᵢ τ.val s ψⁱ (t ∘ g) := by
-  apply (rename_iff ht g).mp
-  apply of_models H ht (hψ.rew _) (φ := φ ⇜ fun i ↦ #(f i)) _ ((rename_iff ht f).mpr hφ)
-  intro M _ _ v
-  simpa [Semiformula.eval_substs, Function.comp_def] using h M v
+omit [Finite ι] in
+private lemma and_rename (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hφ : ProvableAtTermsᵢ P φⁱ (t ∘ f))
+    (hφ₁ : ProvableAtTermsᵢ P φ₁ⁱ (t ∘ f₁)) :
+    ProvableAtTermsᵢ P ((φ ⇜ fun i ↦ #(Fin.castAdd l i)) ⋏ (φ₁ ⇜ fun i ↦ #(Fin.natAdd k i)))ⁱ
+      (t ∘ Fin.addCases f f₁) := by
+  have h (i) : IsTerm ℒₒᵣ ((t ∘ Fin.addCases f f₁ : Fin (k + l) → V) i) := ht _
+  rw [Semiformula.toIntuitionistic_and]
+  apply H.at_and h
+  · apply (ProvableAtTermsᵢ.rename_iff h _).mpr
+    simpa [Function.comp_def] using hφ
+  · apply (ProvableAtTermsᵢ.rename_iff h _).mpr
+    simpa [Function.comp_def] using hφ₁
 
 lemma of_models₂ (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M),
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : ι → M),
       M ⊧/(v ∘ f) φ → M ⊧/(v ∘ f₁) φ₁ → M ⊧/(v ∘ g) ψ)
-    (hφ : FefermanDerivableAtᵢ τ.val s φⁱ (t ∘ f))
-    (hφ₁ : FefermanDerivableAtᵢ τ.val s φ₁ⁱ (t ∘ f₁)) :
-    FefermanDerivableAtᵢ τ.val s ψⁱ (t ∘ g) := by
-  apply (rename_iff ht g).mp
-  apply of_models H ht (hψ.rew _) (φ := (φ ⇜ fun i ↦ #(f i)) ⋏ (φ₁ ⇜ fun i ↦ #(f₁ i))) _
-    (((rename_iff ht f).mpr hφ).and ((rename_iff ht f₁).mpr hφ₁))
+    (hφ : ProvableAtTermsᵢ P φⁱ (t ∘ f)) (hφ₁ : ProvableAtTermsᵢ P φ₁ⁱ (t ∘ f₁)) :
+    ProvableAtTermsᵢ P ψⁱ (t ∘ g) := by
+  apply H.of_models₁ _ g ht hψ _ (H.and_rename f f₁ ht hφ hφ₁)
   intro M _ _ v
   simpa [Semiformula.eval_substs, Function.comp_def] using h M v
 
-lemma of_models₃ {l₂ : ℕ} {φ₂ : ArithmeticSemisentence l₂} (f₂ : Fin l₂ → Fin n)
+lemma of_models₃ {l₂ : ℕ} {φ₂ : ArithmeticSemisentence l₂} (f₂ : Fin l₂ → ι)
     (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M),
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : ι → M),
       M ⊧/(v ∘ f) φ → M ⊧/(v ∘ f₁) φ₁ → M ⊧/(v ∘ f₂) φ₂ → M ⊧/(v ∘ g) ψ)
-    (hφ : FefermanDerivableAtᵢ τ.val s φⁱ (t ∘ f))
-    (hφ₁ : FefermanDerivableAtᵢ τ.val s φ₁ⁱ (t ∘ f₁))
-    (hφ₂ : FefermanDerivableAtᵢ τ.val s φ₂ⁱ (t ∘ f₂)) :
-    FefermanDerivableAtᵢ τ.val s ψⁱ (t ∘ g) := by
-  apply of_models₂ H id f₂ g ht hψ _
-    (((rename_iff ht f).mpr hφ).and ((rename_iff ht f₁).mpr hφ₁)) hφ₂
+    (hφ : ProvableAtTermsᵢ P φⁱ (t ∘ f)) (hφ₁ : ProvableAtTermsᵢ P φ₁ⁱ (t ∘ f₁))
+    (hφ₂ : ProvableAtTermsᵢ P φ₂ⁱ (t ∘ f₂)) : ProvableAtTermsᵢ P ψⁱ (t ∘ g) := by
+  apply H.of_models₂ _ f₂ g ht hψ _ (H.and_rename f f₁ ht hφ hφ₁) hφ₂
   intro M _ _ v
   simpa [Semiformula.eval_substs, Function.comp_def] using h M v
 
 lemma of_models₄ {l₂ l₃ : ℕ} {φ₂ : ArithmeticSemisentence l₂} {φ₃ : ArithmeticSemisentence l₃}
-    (f₂ : Fin l₂ → Fin n) (f₃ : Fin l₃ → Fin n)
+    (f₂ : Fin l₂ → ι) (f₃ : Fin l₃ → ι)
     (ht : ∀ i, IsTerm ℒₒᵣ (t i)) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
-    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin n → M),
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : ι → M),
       M ⊧/(v ∘ f) φ → M ⊧/(v ∘ f₁) φ₁ → M ⊧/(v ∘ f₂) φ₂ → M ⊧/(v ∘ f₃) φ₃ → M ⊧/(v ∘ g) ψ)
-    (hφ : FefermanDerivableAtᵢ τ.val s φⁱ (t ∘ f))
-    (hφ₁ : FefermanDerivableAtᵢ τ.val s φ₁ⁱ (t ∘ f₁))
-    (hφ₂ : FefermanDerivableAtᵢ τ.val s φ₂ⁱ (t ∘ f₂))
-    (hφ₃ : FefermanDerivableAtᵢ τ.val s φ₃ⁱ (t ∘ f₃)) :
-    FefermanDerivableAtᵢ τ.val s ψⁱ (t ∘ g) := by
-  apply of_models₃ H id f₂ g f₃ ht hψ _
-    (((rename_iff ht f).mpr hφ).and ((rename_iff ht f₁).mpr hφ₁)) hφ₂ hφ₃
+    (hφ : ProvableAtTermsᵢ P φⁱ (t ∘ f)) (hφ₁ : ProvableAtTermsᵢ P φ₁ⁱ (t ∘ f₁))
+    (hφ₂ : ProvableAtTermsᵢ P φ₂ⁱ (t ∘ f₂)) (hφ₃ : ProvableAtTermsᵢ P φ₃ⁱ (t ∘ f₃)) :
+    ProvableAtTermsᵢ P ψⁱ (t ∘ g) := by
+  apply H.of_models₃ _ f₂ g f₃ ht hψ _ (H.and_rename f f₁ ht hφ hφ₁) hφ₂ hφ₃
   intro M _ _ v
   simpa [Semiformula.eval_substs, Function.comp_def] using h M v
 
-lemma conj (hs : IsFormulaSetᵢ ℒₒᵣ s) (ht : ∀ i, IsTerm ℒₒᵣ (t i)) {k : ℕ}
-    {φ : Fin k → ArithmeticSemisentence n} (h : ∀ i, FefermanDerivableAtᵢ τ.val s (φ i)ⁱ t) :
-    FefermanDerivableAtᵢ τ.val s (Matrix.conj φ)ⁱ t := by
+omit [Finite ι] in
+lemma conj {t : Fin n → V} (ht : ∀ i, IsTerm ℒₒᵣ (t i)) {k : ℕ}
+    {φ : Fin k → ArithmeticSemisentence n} (h : ∀ i, ProvableAtTermsᵢ P (φ i)ⁱ t) :
+    ProvableAtTermsᵢ P (Matrix.conj φ)ⁱ t := by
   induction k with
-  | zero => exact of_models₀ H (ψ := ⊤) id hs ht (by simp) (by simp)
-  | succ k ih => exact (h 0).and (ih (φ := Matrix.vecTail φ) fun i ↦ h i.succ)
+  | zero => exact H.of_models₀ (ψ := ⊤) id ht (by simp) (by simp)
+  | succ k ih =>
+    have h := H.at_and ht (h 0) (ih (φ := Matrix.vecTail φ) fun i ↦ h i.succ)
+    rwa [← Semiformula.toIntuitionistic_and] at h
 
-end FefermanDerivableAtᵢ
+end IsHeytingTheoryᵢ
+
+/-- The instance of `φ` at the coded terms `t` is derivable from `s` and sentences satisfying
+`τ`. -/
+abbrev FefermanDerivableAtᵢ (τ : ArithmeticSemisentence 1) (s : V) (φ : Semisentenceᵢ ℒₒᵣ k)
+    (t : Fin k → V) : Prop :=
+  ProvableAtTermsᵢ (FefermanDerivableᵢ τ s) φ t
 
 end
 

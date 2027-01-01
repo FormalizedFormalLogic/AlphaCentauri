@@ -44,6 +44,17 @@ lemma mono (h : Derivable Γ φ) (hs : Γ ⊆ Γ') : Derivable Γ' φ :=
   have ⟨Δ, hΔ, d⟩ := h
   ⟨Δ, fun ψ hψ ↦ hs (hΔ ψ hψ), d⟩
 
+@[grind →]
+lemma shift (h : Derivable Γ φ) :
+    Derivable (Rewriting.shift '' Γ) (Rewriting.shift φ) := by
+  obtain ⟨Δ, hΔ, ⟨d⟩⟩ := h
+  use Δ⁺
+  and_intros
+  · intro ψ hψ
+    obtain ⟨χ, hχ, rfl⟩ := Multiset.mem_map.mp hψ
+    exact ⟨χ, hΔ χ hχ, rfl⟩
+  · exact ⟨d.shift⟩
+
 @[grind .]
 lemma of_mem (h : φ ∈ Γ) : Derivable Γ φ :=
   ⟨⦃φ⦄, by simpa using h, ⟨Derivation.eta φ⟩⟩

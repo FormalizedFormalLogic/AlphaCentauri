@@ -25,55 +25,18 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open HeytingArithmetic Bootstrapping.Arithmetic Theoryᵢ
 
-/-- There is a standard number such that, inside every model of `𝗜𝚺₁`, if the instance of `φ` at
-the numeral of `a` is derivable from the axioms of `𝗛𝗔` with depth at most `n`, then the instance of
-de Jongh's translation of `φ` with the bound `n` is provable in `𝗛𝗔`, for all `n` from this number
-on.
-
-- [Vis02] -/
-theorem exists_forall_fefermanProvableAtᵢ_depthSlashTranslation (σ : Sentenceᵢ ℒₒᵣ)
+private lemma exists_forall_fefermanProvableAtᵢ_of_depthDerivableAtᵢ (σ : Sentenceᵢ ℒₒᵣ)
     (φ : Semisentenceᵢ ℒₒᵣ 1) :
     ∃ m : ℕ, ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (n a : V), ↑m ≤ n →
       DepthDerivableAtᵢ ⊤ n φ ![a] →
         FefermanProvableAtᵢ isAxiom.val (depthSlashTranslation σ φ) ![a, n] := by
-  obtain ⟨m₁, h₁⟩ := exists_forall_isSound_depthSlashConjunctᵢ.{u}
-  obtain ⟨m₂, h₂⟩ := exists_forall_slashᵢ_of_depthDerivableᵢ.{u}
-  use max (max m₁ m₂) (max 1 (Rewriting.emb σ : Propositionᵢ ℒₒᵣ).depth)
+  obtain ⟨m, hm⟩ := exists_forall_fefermanProvableAtᵢ_depthSlashTranslation.{u} σ φ
+  use max m 1
   intro V _ _ n a hn h
   simp only [Nat.cast_max, max_le_iff, Nat.cast_one] at hn
-  have H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvableᵢ isAxiom.val (⌜σ⌝ : V) :=
-    fefermanProvableᵢ_of_provable_heyting (T := 𝗛𝗔)
-  have hσ : depthᵢ ℒₒᵣ (⌜σ⌝ : V) ≤ n := by simpa [Sentenceᵢ.quote_def] using hn.2.2
-  have hφ : IsSemiformulaᵢ ℒₒᵣ 1 (⌜φ⌝ : V) := by simp
-  have hw : IsSemitermVec ℒₒᵣ 1 0 (?[numeral a] : V) := by simp
-  have h₀ (x : V) : x ∉ termFreeVariables ℒₒᵣ (numeral a) := by
-    simp [(Language.IsClosedSemiterm.numeral 0 a).termFreeVariables_eq]
-  have e : matrixToVec (fun i ↦ numeral (![a] i)) = (?[numeral a] : V) := by simp
-  have d : DepthDerivableᵢ n ∅ (substᵢ ℒₒᵣ ?[numeral a] ⌜φ⌝) := by
-    rw [DepthDerivableAtᵢ, ProvableAtᵢ, substNumeralsᵢ, e] at h
-    exact (DepthDerivableᵢ.singleton_quote_verum_iff hn.2.1).mp h
-  have hs : IsSentenceᵢ ℒₒᵣ (substᵢ ℒₒᵣ ?[numeral a] (⌜φ⌝ : V)) := by
-    use hφ.subst hw
-    apply isempty_iff.mpr
-    intro x hx
-    simpa [h₀] using mem_freeVariablesᵢ_substᵢ hφ hw x hx
-  have h₃ := h₂ V hn.1.2 (.quote σ) hσ (by simp) hs d
-  rw [show setSlashᵢ (depthSlashConjunctᵢ n ⌜σ⌝) 0 (∅ : V) = ∅ from
-    mem_ext fun x ↦ by simp [mem_setSlashᵢ_iff]] at h₃
-  have h₄ := (h₁ V hn.1.1 (.quote σ) hσ H).slashᵢ_substᵢ (u := 0) (g := 0) (n := 1)
-    (w := ?[numeral a]) (p := ⌜φ⌝) (by simp) (by simp) (by simp) (by simp [h₀]) hφ (by simp)
-    (depthᵢ_substᵢ hφ hw ▸ d.depthᵢ_succedent_le)
-  have h₅ := slashᵢ_depthSlashConjunctᵢ_quote (n := n) H σ φ (u := ?[numeral a]) (g := 0)
-    (by simp) (by simp)
-  have h₆ := h₄.derivable_iff_zero.mp h₃
-  have e' : termFvSubstVec ℒₒᵣ 1 0 ?[numeral a] = (?[numeral a] : V) := by
-    simpa using termFvSubstVec_matrixToVec (L := ℒₒᵣ) (w := 0) (t := ![numeral a]) (by simp)
-  rw [e', termSubstVec_eq_self hw] at h₆
-  have h₇ := fefermanDerivableᵢ_empty_iff.mp <| h₅.derivable_iff_zero.mp h₆
-  have e₂ : matrixToVec (fun i ↦ numeral (![a, n] i)) = (?[numeral a, numeral n] : V) := by
-    simp [Matrix.vecHead, Matrix.vecTail]
-  rw [FefermanProvableAtᵢ, ProvableAtᵢ, substNumeralsᵢ, e₂]
-  simpa using h₇
+  have h := hm V hn.1 <| (DepthDerivableᵢ.singleton_quote_verum_iff hn.2).mp h
+  have e : ![a, n] = ![a] <: n := funext <| Fin.forall_fin_two.mpr ⟨rfl, rfl⟩
+  rwa [← e] at h
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -201,7 +164,7 @@ lemma exists_forall_fefermanProvableAtᵢ_depthSlashReflection (s : Finset (Sent
     ∃ k : ℕ, ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], ∀ σ ∈ s, ∀ n : V,
       FefermanProvableAtᵢ isAxiom.val
         (depthSlashReflection (depthBoundGraph k s depthReflection) σ) ![n] := by
-  choose m₁ h₁ using exists_forall_fefermanProvableAtᵢ_depthSlashTranslation.{u} ⊤
+  choose m₁ h₁ using exists_forall_fefermanProvableAtᵢ_of_depthDerivableAtᵢ.{u} ⊤
   choose m₂ h₂ using fun σ : Sentenceᵢ ℒₒᵣ ↦
     exists_provable_depthSlashTranslation_imp_bShift
       (hierarchy_depthDerivableAtᵢ (σ := ⊤) (φ := σ)) σ

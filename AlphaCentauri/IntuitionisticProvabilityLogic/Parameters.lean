@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
+public import AlphaCentauri.Propositional.Formula.Atoms
 public import Foundation.Propositional.Logic.Basic
 
 /-!
@@ -103,6 +104,18 @@ lemma substInner_imp : (A 🡒 B).substInner θ = A.substInner θ 🡒 B.substIn
 @[simp, grind =] lemma substInner_neg : (∼A).substInner θ = ∼A.substInner θ := rfl
 @[simp, grind =] lemma substInner_box : (□A).substInner θ = □(A.substVar θ) := rfl
 
+/-- The outer substitution as a homomorphism of the propositional connectives. -/
+def substOuterHom (θ : VarSubstitution ν π) : Formula (ν ⊕ π) →ˡᶜ Formula (ν ⊕ π) where
+  toTr A := A.substOuter θ
+  map_top' := rfl
+  map_bot' := rfl
+  map_neg' _ := rfl
+  map_imply' _ _ := rfl
+  map_and' _ _ := rfl
+  map_or' _ _ := rfl
+
+@[simp, grind =] lemma substOuterHom_apply : substOuterHom θ A = A.substOuter θ := rfl
+
 /-- The outer substitution after the inner one is the substitution.
 
 - [Moj22] -/
@@ -156,6 +169,11 @@ lemma outerClosed_or : (A ⋎ B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed
 lemma outerClosed_imp : (A 🡒 B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed := Iff.rfl
 @[simp, grind =] lemma outerClosed_neg : (∼A).OuterClosed ↔ A.OuterClosed := and_iff_left trivial
 @[simp, grind .] lemma outerClosed_box : (□A).OuterClosed := trivial
+
+@[simp, grind =]
+lemma outerClosed_conj₂ {l : List (Formula (ν ⊕ π))} :
+    (⋀l).OuterClosed ↔ ∀ A ∈ l, A.OuterClosed := by
+  induction l using List.induction_with_singleton <;> simp_all
 
 lemma outerClosed_iff_forall_modalizedIn : A.OuterClosed ↔ ∀ x, A.ModalizedIn (.inl x) := by
   induction A with
@@ -243,6 +261,19 @@ lemma outer_ofOuter (B : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ �
 
 theorem outer_bijective : Function.Bijective (outer : Formula (ν ⊕ π) → _) :=
   Function.bijective_iff_has_inverse.mpr ⟨ofOuter, fun _ ↦ ofOuter_outer, outer_ofOuter⟩
+
+lemma outerClosed_iff_forall_notMem_atoms_outer : A.OuterClosed ↔ ∀ x, .inl x ∉ A.outer.atoms := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all [forall_and]
+
+lemma mem_atoms_iff_exists_mem_atoms_outer [DecidableEq ν] [DecidableEq π] {a : ν ⊕ π} :
+    a ∈ A.atoms ↔ ∃ b ∈ A.outer.atoms, a ∈ (ofOuter (.atom b)).atoms := by
+  induction A with
+  | atom a => rcases a with x | p <;> simp [ofOuter]
+  | falsum => simp
+  | box A => simp [ofOuter]
+  | _ => simp_all [or_and_right, exists_or]
 
 lemma outer_substOuter :
     (A.substOuter θ).outer = A.outer⟦Sum.elim (fun x ↦ (θ x).outer) fun a ↦ .atom (.inr a)⟧ := by

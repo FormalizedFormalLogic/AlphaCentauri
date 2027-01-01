@@ -5,7 +5,8 @@ public import AlphaCentauri.Propositional.Kripke.Subsimulation
 /-!
 # Interpolation for `NNIL` formulas
 
-What an `NNIL` formula implies in `𝐈𝐧𝐭` follows from an `NNIL` formula in the common atoms.
+What an `NNIL` formula implies in `𝐈𝐧𝐭` follows from an `NNIL` formula in the common atoms. So every
+formula has a greatest lower bound among the `NNIL` formulas that share with it only given atoms.
 -/
 
 @[expose] public section
@@ -87,6 +88,48 @@ theorem exists_nnil_interpolant (A : Formula.NNIL α) (h : 𝐈𝐧𝐭 ⊢ A.va
   exact ⟨C, hCX, (h₁ C.val fun a _ ↦ hCX a).mpr C_id, (h₁ B hX).mp h⟩
 
 end Logic.Int
+
+namespace Formula
+
+open scoped Classical in
+/-- The disjunction of the representatives, up to equivalence in `𝐈𝐧𝐭`, of the `NNIL` formulas with
+atoms in `X` which imply `A`. -/
+noncomputable def nnilApproxIn (X : Finset α) (A : Formula α) : Formula α :=
+  ⋁(((Logic.Int.exists_finset_nnil X).choose.toList.map Subtype.val).filter (𝐈𝐧𝐭 ⊢ · 🡒 A))
+
+@[simp, grind .]
+lemma isNNIL_nnilApproxIn : (A.nnilApproxIn X).IsNNIL := by
+  simp +contextual [nnilApproxIn]
+
+@[grind →]
+lemma mem_of_mem_atoms_nnilApproxIn {a : α} (h : a ∈ (A.nnilApproxIn X).atoms) : a ∈ X := by
+  have h₁ := (Logic.Int.exists_finset_nnil X).choose_spec.1
+  obtain ⟨B, hB, ha⟩ := mem_atoms_disj₂.mp h
+  obtain ⟨C, hC, rfl⟩ := List.mem_map.mp (List.mem_filter.mp hB).1
+  exact h₁ C (Finset.mem_toList.mp hC) a ha
+
+@[simp, grind .]
+lemma provable_nnilApproxIn_imp : 𝐈𝐧𝐭 ⊢ A.nnilApproxIn X 🡒 A := by
+  apply left_Disj₂_intro
+  intro B hB
+  simpa using (List.mem_filter.mp hB).2
+
+/-- An `NNIL` formula that has only atoms in `X` in common with `A` implies `A` iff it implies
+`A.nnilApproxIn X`. -/
+theorem IsNNIL.provable_imp_nnilApproxIn_iff (hB : B.IsNNIL)
+    (hX : ∀ a ∈ B.atoms, a ∈ A.atoms → a ∈ X) : 𝐈𝐧𝐭 ⊢ B 🡒 A.nnilApproxIn X ↔ 𝐈𝐧𝐭 ⊢ B 🡒 A := by
+  constructor
+  · exact (C_trans · provable_nnilApproxIn_imp)
+  · intro h
+    obtain ⟨C, hCX, hBC, hCA⟩ := Logic.Int.exists_nnil_interpolant ⟨B, hB⟩ h hX
+    obtain ⟨D, hD, hCD⟩ := (Logic.Int.exists_finset_nnil X).choose_spec.2 C hCX
+    apply C_trans hBC <| C_trans (K_left hCD) <| right_Disj₂_intro _ _
+    apply List.mem_filter.mpr
+    constructor
+    · exact List.mem_map_of_mem <| Finset.mem_toList.mpr hD
+    · simpa using C_trans (K_right hCD) hCA
+
+end Formula
 
 end FFL.Propositional
 

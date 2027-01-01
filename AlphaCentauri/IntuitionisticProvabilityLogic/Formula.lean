@@ -294,6 +294,18 @@ lemma subst_disj₂ : ∀ Γ : List (Formula α), (⋁Γ)⟦s⟧ = ⋁(Γ.map fu
   | [_] => rfl
   | A :: B :: Γ => congrArg (A⟦s⟧ ⋎ ·) <| subst_disj₂ (B :: Γ)
 
+/-- The substitution `s` as a homomorphism of the propositional connectives. -/
+def substHom (s : Substitution α β) : Formula α →ˡᶜ Formula β where
+  toTr A := A⟦s⟧
+  map_top' := rfl
+  map_bot' := rfl
+  map_neg' _ := rfl
+  map_imply' _ _ := rfl
+  map_and' _ _ := rfl
+  map_or' _ _ := rfl
+
+@[simp, grind =] lemma substHom_apply : substHom s A = A⟦s⟧ := rfl
+
 @[grind =]
 lemma subst_subst {γ : Type*} {t : Substitution β γ} : A⟦s⟧⟦t⟧ = A⟦fun a ↦ (s a)⟦t⟧⟧ := by
   induction A <;> simp_all

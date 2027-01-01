@@ -1,9 +1,8 @@
 module
 
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.NNIL
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Basic
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Calculus
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.PrimeFactorization
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.SelfCompleteNNIL
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Projective
 
 /-!
 # Soundness of the calculi for preservativity
@@ -172,6 +171,46 @@ theorem PreservativityDerivable.admissible [Entailment.Int T]
     rintro _ ⟨E, hE, rfl⟩
     obtain ⟨E', hE', h₁, h₂⟩ := hΔ E hE.1 hE.2 _ hC
     exact ⟨_, Set.mem_image_of_mem _ ⟨hE', h₁⟩, hT _ h₂ θ⟩
+
+/-! ### Self-complete `NNIL` formulas -/
+
+namespace GoodCompleteCp
+
+variable (hT : T.GoodCompleteCp 𝓜)
+
+include hT
+
+/-- The calculus with Visser's scheme for the parameters, the boxed formulas and `⊥` and the axioms
+from `A` to `□A` is sound for admissibility relative to the self-complete `NNIL` formulas.
+
+- [Moj22] -/
+theorem admissible_of_preservativityDerivable
+    (h : T.PreservativityDerivable parametersOrBoxes
+      (visserAxioms parametersOrBoxes ∪ leAxioms) A B) : T.Admissible selfCompleteNNIL A B := by
+  have h₁ := hT.extensiblyComplete
+  have := hT.isCharacterizedBy.int
+  apply h.admissible (fun _ ↦ hT.substVar)
+    h₁.hasSubstitutionalPrimeFactorization_outerClosedSelfCompleteNNIL
+  · intro E hE hE' C hC
+    obtain ⟨hC, hC'⟩ := mem_parametersOrBoxes_iff.mp hC
+    replace hC := impModalized_of_mem_atomsOrBoxes hC
+    have h₂ : C ∈ selfComplete := ⟨C, gödelTranslation_eq_self_iff.mpr ⟨hC, hC'⟩⟩
+    exact ⟨E ⋏ C, and_mem_selfCompleteNNIL hE ⟨h₂, hC.isNNIL⟩, ⟨hE', hC'⟩, E_id⟩
+  · rintro C D (hC | hC)
+    · exact hT.isCharacterizedBy.admissible_of_mem_visserAxioms hT.isGood
+        hT.hasIntuitionisticSubmodelProperty (fun _ hE _ ↦ hE.2) subset_rfl hC
+    · obtain rfl := mem_leAxioms_iff.mp hC
+      exact admissible_box hT.isCharacterizedBy.box_mono (fun _ ↦ hT.substVar)
+        fun _ hE _ ↦ selfComplete_subset_selfProvable h₁.iK4Cp_subset hE.1
+
+/-- - [Moj22] -/
+theorem preserves_relativelyProjective_of_admissible (h : T.Admissible Γ A B) :
+    Preserves T (T.relativelyProjective Γ) A B :=
+  have := hT.isCharacterizedBy.int
+  h.preserves_relativelyProjective hT.extensiblyComplete.iK4Cp_subset
+    (fun _ ↦ hT.isCharacterizedBy.nec) fun _ ↦ hT.substVar
+
+end GoodCompleteCp
 
 end
 

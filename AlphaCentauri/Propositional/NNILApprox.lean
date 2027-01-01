@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.Propositional.Formula.Basic
+public import AlphaCentauri.Propositional.Formula.Atoms
 public import AlphaCentauri.Propositional.SigmaRelation
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Group.Nat
@@ -338,17 +338,10 @@ lemma mem_impSubformulas_conjuncts :
   | or => simp
   | imp => simp
 
-lemma mem_subformulas_conjuncts (h : B ∈ A.conjuncts) (ha : #a ∈ B.subformulas) :
-    #a ∈ A.subformulas := by
-  induction A with
-  | and A C ihA ihC =>
-    rcases List.mem_append.mp h with h | h
-    · simp [ihA h]
-    · simp [ihC h]
-  | atom => simp_all
-  | falsum => simp_all
-  | or => simp_all
-  | imp => simp_all
+omit [DecidableEq α] in
+lemma atoms_subset_of_mem_conjuncts (h : B ∈ A.conjuncts) : B.atoms ⊆ A.atoms := by
+  intro a ha
+  induction A <;> grind
 
 /-! ### Properties of splitting -/
 
@@ -418,51 +411,45 @@ lemma connectiveCount_lt_of_splitOr? (h : A.splitOr? = some (B₁, B₂)) :
       grind
   | imp => simp at h
 
-lemma mem_subformulas_of_splitAnd? (h : A.splitAnd? = some (C₁, C₂))
-    (ha : #a ∈ C₁.subformulas ∨ #a ∈ C₂.subformulas) : #a ∈ A.subformulas := by
+omit [DecidableEq α] in
+lemma atoms_subset_of_splitAnd? (h : A.splitAnd? = some (C₁, C₂)) :
+    C₁.atoms ⊆ A.atoms ∧ C₂.atoms ⊆ A.atoms := by
   induction A generalizing C₁ C₂ with
   | atom => simp at h
   | falsum => simp at h
-  | and => simp_all
+  | and => simp_all [Multiset.subset_iff]
   | or A B ihA ihB =>
     rw [splitAnd?_or] at h
+    simp only [Multiset.subset_iff] at *
     split at h
     · grind
     · obtain ⟨p, hp, h⟩ := Option.map_eq_some_iff.mp h
       grind
   | imp => simp at h
 
-lemma mem_subformulas_of_splitOr? (h : A.splitOr? = some (B₁, B₂))
-    (ha : #a ∈ B₁.subformulas ∨ #a ∈ B₂.subformulas) : #a ∈ A.subformulas := by
+omit [DecidableEq α] in
+lemma atoms_subset_of_splitOr? (h : A.splitOr? = some (B₁, B₂)) :
+    B₁.atoms ⊆ A.atoms ∧ B₂.atoms ⊆ A.atoms := by
   induction A generalizing B₁ B₂ with
   | atom => simp at h
   | falsum => simp at h
-  | or => simp_all
+  | or => simp_all [Multiset.subset_iff]
   | and A B ihA ihB =>
     rw [splitOr?_and] at h
+    simp only [Multiset.subset_iff] at *
     split at h
     · grind
     · obtain ⟨p, hp, h⟩ := Option.map_eq_some_iff.mp h
       grind
   | imp => simp at h
 
-lemma mem_subformulas_replaceImp (h : #a ∈ (B.replaceImp G H).subformulas) :
-    #a ∈ B.subformulas ∨ #a ∈ H.subformulas := by
-  induction B with
-  | atom => exact .inl h
-  | falsum => exact .inl h
-  | and => grind
-  | or => grind
-  | imp => grind
+lemma atoms_replaceImp_subset : (B.replaceImp G H).atoms ⊆ B.atoms + H.atoms := by
+  intro a ha
+  induction B <;> grind
 
-lemma mem_subformulas_bracketReplace (h : #a ∈ (B.bracketReplace E).subformulas) :
-    #a ∈ B.subformulas ∨ #a ∈ E.subformulas := by
-  induction E with
-  | atom => exact .inr h
-  | falsum => exact .inr h
-  | and => grind
-  | or => grind
-  | imp => grind [mem_subformulas_replaceImp]
+lemma atoms_bracketReplace_subset : (B.bracketReplace E).atoms ⊆ B.atoms + E.atoms := by
+  intro a ha
+  induction E <;> grind [atoms_replaceImp_subset, Multiset.mem_of_subset]
 
 /-! ### The decrease of the measure -/
 
@@ -925,56 +912,39 @@ theorem nnil_nnilApprox (A : Formula α) : (nnilApprox A).NNIL := by
 
 - [Vis02]
 -/
-theorem mem_subformulas_of_atom_mem_nnilApprox (h : #a ∈ (nnilApprox A).subformulas) :
-    #a ∈ A.subformulas := by
+theorem atoms_nnilApprox_subset (A : Formula α) : (nnilApprox A).atoms ⊆ A.atoms := by
   fun_induction nnilApprox A with
-  | case1 => exact h
-  | case2 => exact h
-  | case3 B C ihB ihC =>
-    exact atom_mem_subformulas_and.mpr <| (atom_mem_subformulas_and.mp h).imp ihB ihC
-  | case4 B C ihB ihC =>
-    exact atom_mem_subformulas_or.mpr <| (atom_mem_subformulas_or.mp h).imp ihB ihC
+  | case1 => simp
+  | case2 => simp
+  | case3 | case4 => grind [atoms, Multiset.subset_iff]
   | case5 B C C₁ C₂ hC ih₁ ih₂ =>
-    rw [atom_mem_subformulas_and] at h
-    apply atom_mem_subformulas_imp.mpr
-    rcases h with h | h
-    · rcases atom_mem_subformulas_imp.mp (ih₁ h) with h | h
-      · exact .inl h
-      · exact .inr <| mem_subformulas_of_splitAnd? hC (.inl h)
-    · rcases atom_mem_subformulas_imp.mp (ih₂ h) with h | h
-      · exact .inl h
-      · exact .inr <| mem_subformulas_of_splitAnd? hC (.inr h)
+    have := atoms_subset_of_splitAnd? hC
+    simp only [atoms, Multiset.subset_iff, Multiset.mem_add] at *
+    grind
   | case6 B C _ B₁ B₂ hB ih₁ ih₂ =>
-    rw [atom_mem_subformulas_and] at h
-    apply atom_mem_subformulas_imp.mpr
-    rcases h with h | h
-    · rcases atom_mem_subformulas_imp.mp (ih₁ h) with h | h
-      · exact .inl <| mem_subformulas_of_splitOr? hB (.inl h)
-      · exact .inr h
-    · rcases atom_mem_subformulas_imp.mp (ih₂ h) with h | h
-      · exact .inl <| mem_subformulas_of_splitOr? hB (.inr h)
-      · exact .inr h
-  | case7 =>
-    rcases atom_mem_subformulas_imp.mp h with h | h
-    all_goals exact absurd h atom_notMem_subformulas_bot
+    have := atoms_subset_of_splitOr? hB
+    simp only [atoms, Multiset.subset_iff, Multiset.mem_add] at *
+    grind
+  | case7 => simp
   | case8 B C _ _ _ p hp _ ih =>
     obtain ⟨_, hG, e⟩ := List.exists_of_findSome?_eq_some hp
     obtain rfl := atom?_eq_some.mp e
-    rw [atom_mem_subformulas_imp] at h
-    apply atom_mem_subformulas_imp.mpr
-    rcases h with h | h
-    · exact .inl <| mem_subformulas_conjuncts hG h
-    · exact .inr <| ih h
+    intro a h
+    rcases Multiset.mem_add.mp h with h | h
+    · exact Multiset.mem_add.mpr <| .inl <|
+        Multiset.mem_of_subset (atoms_subset_of_mem_conjuncts hG) h
+    · exact Multiset.mem_add.mpr <| .inr <| ih h
   | case9 B C _ _ _ p hp _ ih =>
     obtain ⟨_, hG, e⟩ := List.exists_of_findSome?_eq_some hp
     obtain rfl := atom?_eq_some.mp e
-    rw [atom_mem_subformulas_imp] at h
-    apply atom_mem_subformulas_imp.mpr
-    rcases h with h | h
-    · exact .inl <| mem_subformulas_conjuncts hG h
-    rcases atom_mem_subformulas_imp.mp (ih h) with h | h
-    · obtain ⟨D, hD, h⟩ := exists_mem_of_atom_mem_subformulas_conj₂ h
-      exact .inl <| mem_subformulas_conjuncts (List.mem_of_mem_filter hD) h
+    intro a h
+    apply Multiset.mem_add.mpr
+    rcases Multiset.mem_add.mp h with h | h
+    · exact .inl <| Multiset.mem_of_subset (atoms_subset_of_mem_conjuncts hG) h
+    rcases Multiset.mem_add.mp (ih h) with h | h
+    · obtain ⟨D, hD, h⟩ := mem_atoms_conj₂.mp h
+      exact .inl <|
+        Multiset.mem_of_subset (atoms_subset_of_mem_conjuncts (List.mem_of_mem_filter hD)) h
     · exact .inr h
   | case10 B C _ _ _ _ ih₁ ih₂ =>
     have hX : ∀ q ∈ B.conjuncts.filterMap imp?, q.1 🡒 q.2 ∈ B.conjuncts := by
@@ -982,25 +952,27 @@ theorem mem_subformulas_of_atom_mem_nnilApprox (h : #a ∈ (nnilApprox A).subfor
       obtain ⟨G, hG, e⟩ := List.mem_filterMap.mp hq
       obtain rfl := imp?_eq_some.mp e
       exact hG
-    rw [atom_mem_subformulas_and] at h
-    apply atom_mem_subformulas_imp.mpr
-    rcases h with h | h
-    · obtain ⟨_, hD, h⟩ := exists_mem_of_atom_mem_subformulas_conj₂ h
+    have hB : ∀ G ∈ B.conjuncts, ∀ a ∈ G.atoms, a ∈ B.atoms :=
+      fun G hG a ha ↦ Multiset.mem_of_subset (atoms_subset_of_mem_conjuncts hG) ha
+    intro a h
+    apply Multiset.mem_add.mpr
+    rcases Multiset.mem_add.mp h with h | h
+    · obtain ⟨_, hD, h⟩ := mem_atoms_conj₂.mp h
       obtain ⟨⟨q, hq⟩, _, rfl⟩ := List.mem_map.mp hD
-      rcases atom_mem_subformulas_imp.mp (ih₁ q hq h) with h | h
-      · obtain ⟨_, hK, h⟩ := exists_mem_of_atom_mem_subformulas_conj₂ h
+      rcases Multiset.mem_add.mp (Multiset.mem_of_subset (ih₁ q hq) h) with h | h
+      · obtain ⟨_, hK, h⟩ := mem_atoms_conj₂.mp h
         obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hK
         split at h
-        · exact .inl <| mem_subformulas_conjuncts (hX q hq) (by simp [h])
-        · exact .inl <| mem_subformulas_conjuncts hG h
+        · exact .inl <| hB _ (hX q hq) a (by simp [h])
+        · exact .inl <| hB G hG a h
       · exact .inr h
-    · obtain ⟨_, hD, h⟩ := exists_mem_of_atom_mem_subformulas_disj₂ (ih₂ h)
+    · obtain ⟨_, hD, h⟩ := mem_atoms_disj₂.mp (Multiset.mem_of_subset ih₂ h)
       obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
-      rcases mem_subformulas_bracketReplace h with h | h
+      rcases Multiset.mem_add.mp (Multiset.mem_of_subset atoms_bracketReplace_subset h) with h | h
       · exact .inl h
       rcases List.mem_append.mp hE with hE | hE
       · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hE
-        exact .inl <| mem_subformulas_conjuncts (hX q hq) (by simp [h])
+        exact .inl <| hB _ (hX q hq) a (by simp [h])
       · exact .inr (List.mem_singleton.mp hE ▸ h)
 
 lemma forces_of_forces_nnilApprox {κ : Type*} {K : Kripke.Model κ α} {x : K.World}

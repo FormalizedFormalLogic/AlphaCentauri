@@ -99,20 +99,17 @@ lemma provable_refl_and (h₁ : S ⊢ T.standardProvability.refl σ)
   CK_of_C_of_C (C_trans (WeakerThan.pbl <| T.standardProvability.mono and₁) h₁)
     (C_trans (WeakerThan.pbl <| T.standardProvability.mono and₂) h₂)
 
-/-- Local reflection for `𝚺ᴬ₁` sentences yields local reflection for the implications between
-them. -/
-lemma provable_refl_imp_of_sigma1 [𝗜𝚺₁ ⪯ T] (h : S ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T)
-    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π) :
-    S ⊢ T.standardProvability.refl (σ 🡒 π) := by
+/-- Local reflection for `π` yields local reflection for `σ 🡒 π` if `σ` is a `𝚺ᴬ₁` sentence. -/
+lemma provable_refl_imp_of_sigma1 [𝗜𝚺₁ ⪯ T] (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
+    (hπ : S ⊢ T.standardProvability.refl π) : S ⊢ T.standardProvability.refl (σ 🡒 π) := by
   have h₁ : S ⊢ σ 🡒 T.standardProvability σ :=
     WeakerThan.pbl <| provable_sigma_one_complete (T := T) hσ
   have h₂ : S ⊢ T.standardProvability (σ 🡒 π) 🡒 T.standardProvability σ 🡒
       T.standardProvability π := WeakerThan.pbl T.standardProvability.D2
-  have h₃ : S ⊢ T.standardProvability π 🡒 π := h ⟨π, hπ, rfl⟩
-  dsimp only [Provability.refl]
+  dsimp only [Provability.refl] at hπ ⊢
   generalize T.standardProvability (σ 🡒 π) = ρ, T.standardProvability σ = σ',
-    T.standardProvability π = π' at h₁ h₂ h₃ ⊢
-  cl_prover [h₁, h₂, h₃]
+    T.standardProvability π = π' at h₁ h₂ hπ ⊢
+  cl_prover [h₁, h₂, hπ]
 
 end
 

@@ -223,7 +223,7 @@ theorem provable_refl_sigma1Realization {α : Type*} (h : U ⊢* 𝗥𝗳𝗻[�
           provable_refl_and ((ihA ρ hρ).1 σ π hσ hπ) ((ihB ρ hρ).2 σ π hσ hπ)
         cl_prover 64
   have h₃ : K ⊥ := fun σ π hσ hπ ↦
-    provable_refl_congr (by cl_prover) (provable_refl_imp_of_sigma1 h hσ hπ)
+    provable_refl_congr (by cl_prover) (provable_refl_imp_of_sigma1 hσ (h ⟨π, hπ, rfl⟩))
   exact provable_refl_congr (by cl_prover) <| (h₂ ⊥ h₃).1 ⊤ ⊥ (by simp) (by simp)
 
 end

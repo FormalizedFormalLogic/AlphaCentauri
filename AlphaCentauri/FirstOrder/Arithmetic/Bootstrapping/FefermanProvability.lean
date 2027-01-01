@@ -130,6 +130,14 @@ lemma exs {t : V} (hp : IsSemiformulaᵢ ℒₒᵣ 1 p) (ht : IsTerm ℒₒᵣ t
   obtain ⟨s, hs, d⟩ := h
   exact ⟨s, hs, d.exsRight hp ht⟩
 
+/-- A formula derivable from provable formulas is provable. -/
+lemma of_derivableᵢ {τ : 𝚺ᴬ₁.Semisentence 1} {s : V} (hs : ∀ x ∈ s, FefermanProvableᵢ τ.val x)
+    (h : Derivableᵢ ℒₒᵣ s p) : FefermanProvableᵢ τ.val p := by
+  have hτ : 𝚺ᴬ₁-Predicate[V] fun x ↦ V ⊧/![x] τ.val :=
+    (show 𝚺ᴬ₁-Predicate[V] (fun x ↦ V ⊧/![x] τ.val) via τ from
+      .mk fun v ↦ by conv_lhs => rw [Matrix.fun_eq_vec_one v]).to_definable
+  exact h.cut_all (.and (by definability) hτ) hs
+
 lemma of_provable {T : ArithmeticTheoryᵢ} {σ : Sentenceᵢ ℒₒᵣ}
     (hT : ∀ π ∈ T, V ⊧/![(⌜π⌝ : V)] τ) (h : T ⊢ σ) : FefermanProvableᵢ τ (⌜σ⌝ : V) := by
   obtain ⟨⟨Γ, hΓ, d⟩⟩ := h

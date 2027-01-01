@@ -89,7 +89,7 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_imp
     (φ ψ : Semisentenceᵢ ℒₒᵣ n) :
     𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (φ 🡒 ψ) 🡒 T.standardProvabilityAt φ 🡒
       T.standardProvabilityAt ψ) := by
-  apply provable_allClosure_imp_imp
+  apply provable_allClosure_imp_imp_iff.mp
   have h := provable_imp_of_models
     (φ := fefermanProvableAtᵢ (Presentation.formula T).val (φ 🡒 ψ) ⋏
       fefermanProvableAtᵢ (Presentation.formula T).val φ)
@@ -104,7 +104,7 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_imp
 theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_all
     (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
     𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (∀¹ φ) 🡒 ∀¹ T.standardProvabilityAt φ) := by
-  apply provable_allClosure_imp_all
+  apply provable_allClosure_imp_all_iff.mp
   have h := provable_imp_of_models
     (φ := fefermanProvableAtᵢ (Presentation.formula T).val (∀¹ φ) ⇜ fun i ↦ #i.succ)
     (hierarchy_fefermanProvableAtᵢ (Presentation.formula T).sigma_prop φ)
@@ -167,7 +167,8 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_subst
     have H := fefermanProvableᵢ_of_provable_heyting (T := T) (V := M)
     have h := FefermanProvableAtᵢ.subst_iff H φ s v
     exact Iff.trans (by simp [Semiformula.eval_substs, Function.comp_def]) h.symm
-  apply provable_allClosure_and
+  apply provable_allClosure_and_iff.mpr
+  constructor
   · have h := provable_imp_of_models
       (φ := fefermanProvableAtᵢ (Presentation.formula T).val (φ ⇜ s))
       (ψ := fefermanProvableAtᵢ (Presentation.formula T).val φ ⇜ s)

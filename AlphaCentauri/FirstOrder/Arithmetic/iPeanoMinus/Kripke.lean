@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Decidable
-public import AlphaCentauri.FirstOrder.Kripke.Soundness
+public import AlphaCentauri.FirstOrder.Kripke.Completeness
 public import AlphaCentauri.FirstOrder.Kripke.Truth
 public import Foundation.FirstOrder.Tarski.Elementary
 
@@ -10,7 +10,8 @@ public import Foundation.FirstOrder.Tarski.Elementary
 # Kripke models of `𝗶𝗣𝗔⁻`
 
 In a Kripke model of `𝗶𝗣𝗔⁻`, the classical structure on the domain of a world is a substructure of
-the one of every later world.
+the one of every later world. Every open formula is equivalent in `𝗶𝗣𝗔⁻` to the intuitionistic
+reading of its classical reading.
 -/
 
 namespace FFL.FirstOrder.Arithmetic.IntuitionisticPeanoMinus
@@ -85,5 +86,39 @@ def domainEmbedding (h : x ≼ y) : K.Domain x ↪ₛ[ℒₒᵣ] K.Domain y wher
 @[simp, grind =]
 lemma coe_domainEmbedding (h : x ≼ y) (a : K.Domain x) :
     (domainEmbedding hK h a : K.Carrier) = a := rfl
+
+/-- In a Kripke model of `𝗶𝗣𝗔⁻`, a world forces an open formula if and only if the classical
+reading of the formula is true in the classical structure on the domain of the world. -/
+theorem forces_iff_eval_toClassical_of_open {ξ : Type*} {n : ℕ} {φ : Semiformulaᵢ ℒₒᵣ ξ n}
+    (hφ : φ.Open) {bv : Fin n → K.Domain x} {fv : ξ → K.Domain x} :
+    x ⊩[fun i ↦ bv i|fun i ↦ fv i] φ ↔ φᶜ.Eval bv fv := by
+  induction φ using Semiformulaᵢ.rec' generalizing x with
+  | hRel | hFalsum => simp
+  | hAnd | hOr => simp_all
+  | hImp φ ψ ihφ ihψ =>
+    rw [Semiformula.eval_toClassical_imp, ← ihφ hφ.1, ← ihψ hφ.2]
+    constructor
+    · exact fun h ↦ h x (K.rel_refl x)
+    · intro h y hy h'
+      have e {χ : Semiformulaᵢ ℒₒᵣ ξ _} (hχ : χ.Open) :
+          χᶜ.Eval bv fv ↔
+            χᶜ.Eval (domainEmbedding hK hy ∘ bv) (domainEmbedding hK hy ∘ fv) :=
+        Semiformula.eval_hom_iff_of_open (domainEmbedding hK hy) (by simpa using hχ)
+      have hψ := h <| (ihφ hφ.1).mpr <| (e hφ.1).mpr <| (ihφ hφ.1).mp h'
+      exact (ihψ hφ.2).mpr <| (e hφ.2).mp <| (ihψ hφ.2).mp hψ
+  | hAll | hExs => simp at hφ
+
+omit hK in
+/-- `𝗶𝗣𝗔⁻` proves that an open formula is equivalent to the intuitionistic reading of its classical
+reading. -/
+@[grind .]
+theorem provable_iff_toIntuitionistic_toClassical_of_open {k : ℕ} {φ : Semisentenceᵢ ℒₒᵣ k}
+    (hφ : φ.Open) : 𝗶𝗣𝗔⁻ ⊢ ∀¹* (φ 🡘 φᶜⁱ) := by
+  apply Theoryᵢ.provable_allClosure_iff_iff_kripke.mpr
+  intro K hK x bv hbv
+  have h := (forces_iff_eval_toClassical_of_open hK (bv := fun i ↦ ⟨bv i, hbv i⟩)
+    (fv := Empty.elim) hφ).trans
+    (forces_toIntuitionistic_iff_eval_of_open hK (by simpa using hφ)).symm
+  rwa [Subsingleton.elim (fun i : Empty ↦ ((i.elim : K.Domain x) : K.Carrier)) Empty.elim] at h
 
 end FFL.FirstOrder.Arithmetic.IntuitionisticPeanoMinus

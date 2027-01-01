@@ -30,41 +30,41 @@ variable {α : Type u} {A B C N : Formula α} {a : α}
 - [Vis02]
 -/
 def NNILPreserves (A B : Formula α) : Prop :=
-  ∀ N : Formula α, N.IsNNIL → 𝐈𝐧𝐭 ⊢ N 🡒 A → 𝐈𝐧𝐭 ⊢ N 🡒 B
+  ∀ N : Formula.NNIL α, 𝐈𝐧𝐭 ⊢ N.val 🡒 A → 𝐈𝐧𝐭 ⊢ N.val 🡒 B
 
 namespace NNILPreserves
 
-lemma of_provable (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) : A.NNILPreserves B := fun _ _ hA ↦ C_trans hA h
+lemma of_provable (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) : A.NNILPreserves B := fun _ hA ↦ C_trans hA h
 
 @[refl, simp, grind .]
-protected lemma refl (A : Formula α) : A.NNILPreserves A := fun _ _ ↦ id
+protected lemma refl (A : Formula α) : A.NNILPreserves A := fun _ ↦ id
 
 @[trans]
 lemma trans (h₁ : A.NNILPreserves B) (h₂ : B.NNILPreserves C) : A.NNILPreserves C :=
-  fun N hN ↦ h₂ N hN ∘ h₁ N hN
+  fun N ↦ h₂ N ∘ h₁ N
 
 lemma and_intro (h₁ : C.NNILPreserves A) (h₂ : C.NNILPreserves B) : C.NNILPreserves (A ⋏ B) :=
-  fun N hN h ↦ CK_of_C_of_C (h₁ N hN h) (h₂ N hN h)
+  fun N h ↦ CK_of_C_of_C (h₁ N h) (h₂ N h)
 
 lemma or_elim (h₁ : A.NNILPreserves C) (h₂ : B.NNILPreserves C) : (A ⋎ B).NNILPreserves C := by
   classical
-  intro N hN h
+  intro ⟨N, hN⟩ h
   apply provable_imp_iff_forall_primeFactors.mpr
   intro D hD
   have h₃ : 𝐈𝐧𝐭 ⊢ D 🡒 A ⋎ B := provable_imp_iff_forall_primeFactors.mp h D hD
   exact ((provable_imp_or_iff_of_mem_primeFactors hD).mp h₃).elim
-    (h₁ D (hN.of_mem_primeFactors hD)) (h₂ D (hN.of_mem_primeFactors hD))
+    (h₁ ⟨D, hN.of_mem_primeFactors hD⟩) (h₂ ⟨D, hN.of_mem_primeFactors hD⟩)
 
 lemma atom_imp (h : A.NNILPreserves B) : (#a 🡒 A).NNILPreserves (#a 🡒 B) := by
-  intro N hN hA
-  have h₁ := h (N ⋏ #a) ⟨hN, isNNIL_atom⟩ <| CK_iff_CC.mpr hA
+  intro ⟨N, hN⟩ hA
+  have h₁ := h ⟨N ⋏ #a, hN, isNNIL_atom⟩ <| CK_iff_CC.mpr hA
   exact CK_iff_CC.mp h₁
 
 lemma disj_bracket (X : List (Formula α × Formula α)) (C : Formula α) :
     NNILPreserves ((⋀(X.map fun p ↦ p.1 🡒 p.2)) 🡒 C)
       (⋁((X.map Prod.fst ++ [C]).map (bracket (⋀(X.map fun p ↦ p.1 🡒 p.2))))) := by
   set B := ⋀(X.map fun p ↦ p.1 🡒 p.2)
-  intro N hN h
+  intro ⟨N, hN⟩ h
   apply Logic.Int.provable_iff_forall_kripke.mpr
   intro κ M _ x _ hx
   by_contra hc
@@ -119,7 +119,7 @@ are equivalent.
 theorem sigmaRel_TFAE (A B : Formula α) :
     [A ▶ B, A.NNILPreserves B, 𝐈𝐧𝐭 ⊢ nnilApprox A 🡒 B].TFAE := by
   tfae_have 1 → 2 := SigmaRel.nnilPreserves
-  tfae_have 2 → 3 := fun h ↦ h _ (isNNIL_nnilApprox A) (provable_nnilApprox_imp A)
+  tfae_have 2 → 3 := fun h ↦ h ⟨_, isNNIL_nnilApprox A⟩ (provable_nnilApprox_imp A)
   tfae_have 3 → 1 := fun h ↦ (sigmaRel_nnilApprox A).trans (.ofProvable h)
   tfae_finish
 
@@ -137,7 +137,7 @@ theorem sigmaRel_iff_provable_nnilApprox_imp : A ▶ B ↔ 𝐈𝐧𝐭 ⊢ nnil
 -/
 theorem IsNNIL.provable_imp_nnilApprox_iff (hN : N.IsNNIL) :
     𝐈𝐧𝐭 ⊢ N 🡒 nnilApprox A ↔ 𝐈𝐧𝐭 ⊢ N 🡒 A :=
-  ⟨fun h ↦ C_trans h (provable_nnilApprox_imp A), (sigmaRel_nnilApprox A).nnilPreserves N hN⟩
+  ⟨fun h ↦ C_trans h (provable_nnilApprox_imp A), (sigmaRel_nnilApprox A).nnilPreserves ⟨N, hN⟩⟩
 
 /-- The NNIL algorithm is monotone.
 

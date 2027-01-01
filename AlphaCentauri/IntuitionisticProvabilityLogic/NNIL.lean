@@ -64,6 +64,21 @@ lemma isNNIL_gödelTranslation : A.gödelTranslation.IsNNIL ↔ A.IsNNIL := by
   | atom a => cases a <;> simp
   | _ => simp_all
 
+@[grind =>]
+lemma OuterClosed.impModalized_substVar {θ : VarSubstitution ν π} (h : A.OuterClosed) :
+    (A.substVar θ).ImpModalized ↔ A.ImpModalized := by
+  induction A with
+  | atom a => cases a <;> simp_all
+  | _ => simp_all
+
+@[grind =>]
+lemma OuterClosed.isNNIL_substVar {θ : VarSubstitution ν π} (h : A.OuterClosed) :
+    (A.substVar θ).IsNNIL ↔ A.IsNNIL := by
+  induction A with
+  | atom a => cases a <;> simp_all
+  | imp A B _ ihB => simp [h.1.impModalized_substVar, ihB h.2]
+  | _ => simp_all
+
 /-! ### Self-complete NNIL formulas -/
 
 /-- The self-complete `NNIL` formulas, written `SN` in the literature.

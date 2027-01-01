@@ -127,6 +127,32 @@ lemma mem_submodelWorlds_of_mRel [IsTrans _ K.MRel] (hX : ∀ y ∈ X, x ≼ y)
   · exact .inr <| .inl ⟨z, _root_.trans Rxw (K.mRel_of_iRel_mRel Rwy h), K.iRel_refl z⟩
   · exact .inr <| .inr ⟨w, hw, reaches_of_mRel <| mRel_of_reaches_mRel Rwy h⟩
 
+lemma mem_submodelWorlds_of_mRel_reaches [IsTrans _ K.MRel] (hy : y ∈ K.submodelWorlds x X)
+    (h₁ : y ⊏ z) {w : K.World} (h₂ : z ◀ w) : w ∈ K.submodelWorlds x X := by
+  obtain ⟨u, hzu, Ruw⟩ := h₂
+  have Ryu : y ⊏ u := hzu.casesOn h₁ (_root_.trans h₁)
+  rcases hy with rfl | ⟨v, Rxv, Rvy⟩ | ⟨v, hv, Rvy⟩
+  · exact .inr <| .inl ⟨u, Ryu, Ruw⟩
+  · exact .inr <| .inl ⟨u, _root_.trans Rxv <| K.mRel_of_iRel_mRel Rvy Ryu, Ruw⟩
+  · exact .inr <| .inr ⟨v, hv, reaches_iff.mpr <| .inr ⟨u, mRel_of_reaches_mRel Rvy Ryu, Ruw⟩⟩
+
+lemma forces_intuitionisticSubmodel_of_mem [IsTrans _ K.MRel] {A : Formula α} (hy : y ∈ X) :
+    ⟨y, .inr <| .inr ⟨y, hy, reaches_refl y⟩⟩ ⊩[K.intuitionisticSubmodel x X] A ↔ y ⊩ A :=
+  forces_restrict (X := K.submodelWorlds x X) fun _ Ryz ↦ .inr <| .inr ⟨y, hy, Ryz⟩
+
+/-- In a good model, the worlds of `K[x, X]` strictly `≼`-above `x` are `≼`-above a world in `X`. -/
+lemma eq_or_exists_iRel_of_mem_submodelWorlds [K.IsGood] (hX : ∀ y ∈ X, x ≼ y)
+    (hz : z ∈ K.submodelWorlds x X) (h : x ≼ z) : z = x ∨ ∃ y ∈ X, y ≼ z := by
+  have h₁ {u : K.World} (Rxu : x ⊏ u) (Ruz : u ≼ z) : False := by
+    obtain rfl := (IsGood.iRel_iff.mp h).2 u ⟨x, Rxu⟩ (reaches_of_mRel Rxu) (reaches_of_iRel Ruz)
+    exact Std.Irrefl.irrefl u Rxu
+  rcases hz with rfl | ⟨u, Rxu, Ruz⟩ | ⟨y, hy, Ryz⟩
+  · exact .inl rfl
+  · exact (h₁ Rxu Ruz).elim
+  · rcases reaches_iff.mp Ryz with Ryz | ⟨u, Ryu, Ruz⟩
+    · exact .inr ⟨y, hy, Ryz⟩
+    · exact (h₁ (K.mRel_of_iRel_mRel (hX y hy) Ryu) Ruz).elim
+
 @[grind =>]
 lemma reaches_intuitionisticSubmodel [IsTrans _ K.MRel] (hX : ∀ y ∈ X, x ≼ y)
     {y z : (K.intuitionisticSubmodel x X).World} : y ◀ z ↔ y.val ◀ z.val :=
@@ -498,6 +524,25 @@ lemma mdp (h₁ : L ⊢ A 🡒 B) (h₂ : L ⊢ A) : L ⊢ B :=
   (hL B).mpr fun _ K hK x ↦ (hL _).mp h₁ K hK x x (K.iRel_refl x) <| (hL A).mp h₂ K hK x
 
 lemma nec (h : L ⊢ A) : L ⊢ □A := (hL _).mpr fun _ K hK _ y _ ↦ (hL A).mp h K hK y
+
+lemma box_mono (h : L ⊢ A 🡒 B) : L ⊢ □A 🡒 □B :=
+  (hL _).mpr fun _ K hK _ _ _ hA y Ryz ↦ (hL _).mp h K hK y y (K.iRel_refl y) (hA y Ryz)
+
+/-- A logic characterized by a class of models contains intuitionistic logic. -/
+theorem int : Entailment.Int L :=
+  have h {A} (h : normalOf ∅ ⊢ A) : L ⊢ A := (hL A).mpr fun _ _ _ ↦ normalOf.sound (by simp) h
+  { mdp := hL.mdp
+    verum := h normalOf.verum
+    neg_equiv := h Entailment.neg_equiv
+    implyK := h normalOf.implyK
+    implyS := h normalOf.implyS
+    and₁ := h normalOf.andElimL
+    and₂ := h normalOf.andElimR
+    and₃ := h normalOf.andIntro
+    or₁ := h normalOf.orIntroL
+    or₂ := h normalOf.orIntroR
+    or₃ := h normalOf.orElim
+    efq := h normalOf.efq }
 
 end IsCharacterizedBy
 

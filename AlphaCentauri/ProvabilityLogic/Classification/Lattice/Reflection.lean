@@ -52,10 +52,11 @@ lemma provable_neg_box_and_of_isReflexiveOf [DecidableEq α] {κ : Type*} [Nonem
   have h₃ : U ⊢ solovayRealizationWithRoot T M θ T A := WeakerThan.pbl (K_left (hf A)) ⨀ hA f
   cl_prover [h₁, h₂, h₃]
 
-/-- Let the root of `M` refute `A`, which the provability logic contains, and let the root of
-`M.withRoot v` be reflexive for the boxed subformulas of `A`. Then `U` proves local reflection for
-`σ` or for `π`, provided that `σ` is in `C` unless `v` is below the valuation of the root of `M`,
-and `∼π` is in `C` unless it is above. -/
+/-- Let `U` refute every iterated provability of `⊥`, let the root of `M` refute `A`, which the
+provability logic contains, and let the root of `M.withRoot v` be reflexive for the boxed
+subformulas of `A`. Then `U` proves the disjunction of local reflection for `σ` and for `π`,
+provided that `σ` is in `C` unless `v` is below the valuation of the root of `M`, and `∼π` is in `C`
+unless it is above. -/
 lemma provable_refl_or_refl_of_isReflexiveOf [DecidableEq α] {κ : Type*} [Nonempty κ]
     {M : RootedModel κ α} [Finite M.World] [M.IsGL] {v : α → Prop} {σ π : ArithmeticSentence}
     (hA : A ∈ T.provabilityLogicRelativeToOn U C) (hM : M.root ⊮ A)

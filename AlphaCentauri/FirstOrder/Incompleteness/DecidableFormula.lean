@@ -63,11 +63,8 @@ theorem exists_computablePred_not_binumerated [T.RE] [Consistent T]
     have := H k
     tauto
 
-/-- A formula which a `𝚺ᴬ₁`-sound theory `U` proves equivalent both to a
-`ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1` formula and to a `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1` formula is decidable in every
-common extension of `U` and `𝗥₀`.
-- [Lin97] -/
-theorem decidableFormula_of_delta1 [𝗥₀ ⪯ T] [U ⪯ T] [U.SoundOnHierarchy 𝚺 1]
+private lemma decidableFormula_of_sigma1_complete [U ⪯ T] [U.SoundOnHierarchy 𝚺 1]
+    (hT : ∀ σ : ArithmeticSentence, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ → ℕ↓[ℒₒᵣ] ⊧ σ → T ⊢ σ)
     {ξ σ π : ArithmeticSemisentence 1} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
     (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) (h₁ : U ⊢ “∀ x, !ξ x ↔ !σ x”) (h₂ : U ⊢ “∀ x, !ξ x ↔ !π x”) :
     T.DecidableFormula ξ := by
@@ -80,20 +77,30 @@ theorem decidableFormula_of_delta1 [𝗥₀ ⪯ T] [U ⪯ T] [U.SoundOnHierarchy
     simpa using h₅
   rcases h₆ with h | h
   · left
-    have h₇ : T ⊢ σ/[k] := sigma_one_completeness (by simpa) h
+    have h₇ : T ⊢ σ/[k] := hT _ (by simpa) h
     have h₈ : T ⊢ ξ/[k] 🡘 σ/[k] := WeakerThan.pbl h₃
     cl_prover [h₇, h₈]
   · right
-    have h₇ : T ⊢ ∼π/[k] := sigma_one_completeness (by simpa) h
+    have h₇ : T ⊢ ∼π/[k] := hT _ (by simpa) h
     have h₈ : T ⊢ ξ/[k] 🡘 π/[k] := WeakerThan.pbl h₄
     cl_prover [h₇, h₈]
 
-/-- If a consistent r.e. theory `T` extends `𝗥₀` and a `𝚺ᴬ₁`-sound r.e. theory `U`, there is a
+/-- A formula which a `𝚺ᴬ₁`-sound theory `U` proves equivalent both to a
+`ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1` formula and to a `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1` formula is decidable in every
+common extension of `U` and `𝗥₀`.
+- [Lin97] -/
+theorem decidableFormula_of_delta1 [𝗥₀ ⪯ T] [U ⪯ T] [U.SoundOnHierarchy 𝚺 1]
+    {ξ σ π : ArithmeticSemisentence 1} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
+    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π) (h₁ : U ⊢ “∀ x, !ξ x ↔ !σ x”) (h₂ : U ⊢ “∀ x, !ξ x ↔ !π x”) :
+    T.DecidableFormula ξ :=
+  decidableFormula_of_sigma1_complete (fun _ ↦ sigma_one_completeness) hσ hπ h₁ h₂
+
+/-- If a consistent theory `T` extends `𝗥₀` and a `𝚺ᴬ₁`-sound r.e. theory `U`, there is a
 recursive set which is not binumerated in `T` by any formula that `U` proves equivalent both to a
 `ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1` formula and to a `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1` formula.
 - [Lin97] -/
-theorem exists_computablePred_not_binumerated_of_delta1 [𝗥₀ ⪯ T] [U ⪯ T] [T.RE] [Consistent T]
-    [U.RE] [U.SoundOnHierarchy 𝚺 1] :
+theorem exists_computablePred_not_binumerated_of_delta1 [𝗥₀ ⪯ T] [U ⪯ T] [Consistent T] [U.RE]
+    [U.SoundOnHierarchy 𝚺 1] :
     ∃ p : ℕ → Prop, ComputablePred p ∧ ∀ ξ σ π : ArithmeticSemisentence 1,
       ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ → ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π →
       U ⊢ “∀ x, !ξ x ↔ !σ x” → U ⊢ “∀ x, !ξ x ↔ !π x” →
@@ -102,13 +109,36 @@ theorem exists_computablePred_not_binumerated_of_delta1 [𝗥₀ ⪯ T] [U ⪯ T
       ∃ σ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].Hierarchy Γ 1 σ ∧ U ⊢ “∀ x, !ξ x ↔ !σ x” :=
     (((Sentence.computablePred_hierarchy Γ 1).to_re.comp .snd).and
       (Theory.rePred_theory.comp <| Sentence.computable₂_all_iff.comp .fst .snd)).projection
-  obtain ⟨p, hp, H⟩ := exists_computablePred_not_binumerated (T := T)
+  let T₀ : ArithmeticTheory := U ∪ {σ | ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ ∧ 𝗣𝗔 ⊢ σ}
+  have : T₀.RE := Theory.RE.add inferInstance
+    ⟨(Sentence.computablePred_hierarchy 𝚺 1).to_re.and Theory.rePred_theory⟩
+  have : U ⪯ T₀ := Axiomatized.le_of_subset Set.subset_union_left
+  have hT : T₀ ⪯ T := by
+    apply WeakerThan.ofAxm!
+    rintro σ (hσ | ⟨hσ, h₁⟩)
+    · exact WeakerThan.pbl (by_axm hσ : U ⊢ σ)
+    · exact sigma_one_completeness hσ <| (sigma_one_completeness_iff hσ).mpr h₁
+  have : Consistent T₀ := Consistent.of_le inferInstance hT
+  have h₀ (σ : ArithmeticSentence) (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (h : ℕ↓[ℒₒᵣ] ⊧ σ) : T₀ ⊢ σ :=
+    by_axm <| Set.mem_union_right _ ⟨hσ, (sigma_one_completeness_iff hσ).mp h⟩
+  obtain ⟨p, hp, H⟩ := exists_computablePred_not_binumerated (T := T₀)
     (Y := {ξ | (∃ σ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ ∧
       U ⊢ “∀ x, !ξ x ↔ !σ x”) ∧ ∃ π : ArithmeticSemisentence 1,
       ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 π ∧ U ⊢ “∀ x, !ξ x ↔ !π x”}) ((h 𝚺).and (h 𝚷)) <| by
     rintro ξ ⟨⟨σ, hσ, h₁⟩, π, hπ, h₂⟩
-    exact decidableFormula_of_delta1 hσ hπ h₁ h₂
-  exact ⟨p, hp, fun ξ σ π hσ hπ h₁ h₂ ↦ H ξ ⟨⟨σ, hσ, h₁⟩, π, hπ, h₂⟩⟩
+    exact decidableFormula_of_sigma1_complete h₀ hσ hπ h₁ h₂
+  use p, hp
+  intro ξ σ π hσ hπ h₁ h₂ h₃
+  apply H ξ ⟨⟨σ, hσ, h₁⟩, π, hπ, h₂⟩
+  intro k
+  have h₄ : ¬(T ⊢ ξ/[k] ∧ T ⊢ ∼ξ/[k]) := by
+    rintro ⟨h₄, h₅⟩
+    exact Consistent.not_bot (𝓢 := T) <| by cl_prover [h₄, h₅]
+  have h₅ : T₀ ⊢ ξ/[k] → T ⊢ ξ/[k] := hT.pbl
+  have h₆ : T₀ ⊢ ∼ξ/[k] → T ⊢ ∼ξ/[k] := hT.pbl
+  have := h₃ k
+  have := decidableFormula_of_sigma1_complete h₀ hσ hπ h₁ h₂ k
+  tauto
 
 end Arithmetic
 

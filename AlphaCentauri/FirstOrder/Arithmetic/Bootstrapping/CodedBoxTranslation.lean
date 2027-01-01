@@ -293,7 +293,7 @@ private lemma fefermanProvableᵢ_numeralInstanceᵢ_qqStandardProvabilityAtᵢ
   have hfp (x : V) : x ∈ freeVariablesᵢ ℒₒᵣ p → x < ‖freeVariablesᵢ ℒₒᵣ p‖ := lt_length_of_mem
   have h₁ : FefermanDerivableᵢ τ.val ∅ (substNumeralᵢ
       ⌜(fefermanProvableᵢ (Presentation.formula T).val)ⁱ⌝ (numeralInstanceᵢ y z p)) :=
-    FefermanDerivableAtᵢ.of_models_sigma1 H hs (v := ![numeralInstanceᵢ y z p])
+    (FefermanDerivableᵢ.isHeytingTheoryᵢ H hs).of_models_sigma1 (v := ![numeralInstanceᵢ y z p])
       (hierarchy_fefermanProvableᵢ (m := 0) (Presentation.formula T).sigma_prop) (by simpa using h)
   have h₂ := (qqProvableAtᵢ_iff_of_isSentenceᵢ H hs h₀ h₀
     (numeralInstanceᵢ_isSentenceᵢ hp.isUFormulaᵢ)).mpr h₁
@@ -313,13 +313,14 @@ theorem qqProvableAtᵢ_qqStandardProvabilityAtᵢ (hs : IsFormulaSetᵢ ℒₒ�
     (hu : IsSemitermVec ℒₒᵣ (len u) 0 u) (hg : IsSemitermVec ℒₒᵣ (len g) 0 g)
     (hp : IsSemiformulaᵢ ℒₒᵣ n p) (h : FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T u g p)) :
     FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T u g (qqStandardProvabilityAtᵢ T n p)) := by
+  have HP := FefermanDerivableᵢ.isHeytingTheoryᵢ H hs
   have h₁ : FefermanDerivableAtᵢ τ.val s
       (“q n p. !(qqStandardProvabilityAtᵢGraph T) q n p ∧ !(isSemiformulaᵢ ℒₒᵣ).sigma n p” :
         ArithmeticSemisentence 3)ⁱ
       ![numeral (qqStandardProvabilityAtᵢ T n p), numeral n, numeral p] :=
-    .of_models_sigma1 H hs (v := ![qqStandardProvabilityAtᵢ T n p, n, p]) (by simp)
+    HP.of_models_sigma1 (v := ![qqStandardProvabilityAtᵢ T n p, n, p]) (by simp)
       (by simpa [qqStandardProvabilityAtᵢ.defined.iff] using hp)
-  apply FefermanDerivableAtᵢ.of_models₂ H (t := ![vecTerm u, vecTerm g, numeral p, numeral n,
+  apply HP.of_models₂ (t := ![vecTerm u, vecTerm g, numeral p, numeral n,
       numeral (qqStandardProvabilityAtᵢ T n p)]) (φ := provableAtNumeralsᵢ T)
     (ψ := provableAtNumeralsᵢ T) ![0, 1, 2] ![4, 3, 2] ![0, 1, 4]
     (by simp [Fin.forall_fin_succ, hu.isSemiterm_vecTerm, hg.isSemiterm_vecTerm]) (by simp) _ h h₁

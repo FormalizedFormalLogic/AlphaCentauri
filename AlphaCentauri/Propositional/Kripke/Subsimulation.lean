@@ -37,8 +37,8 @@ def SubsimulatedBy (X : Finset α) (P' : PointedModel.{w'} α) (P : PointedModel
 
 /-- Among the `NNIL` formulas in finitely many atoms which are not forced there is a weakest one. -/
 private lemma exists_weakest_not_models (X : Finset α) (P : PointedModel.{w} α) :
-    ∃ B : Formula α, B.NNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ ¬P ⊧ B ∧
-      ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → ¬P ⊧ A → 𝐈𝐧𝐭 ⊢ A 🡒 B := by
+    ∃ B : Formula α, B.IsNNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ ¬P ⊧ B ∧
+      ∀ A : Formula α, A.IsNNIL → (∀ a ∈ A.atoms, a ∈ X) → ¬P ⊧ A → 𝐈𝐧𝐭 ⊢ A 🡒 B := by
   classical
   obtain ⟨Δ, hΔ, h⟩ := Logic.Int.exists_finset_nnil X
   use (Δ.filter (¬P ⊧ ·)).disj
@@ -58,12 +58,12 @@ private lemma exists_weakest_not_models (X : Finset α) (P : PointedModel.{w} α
 `x` which forces the same atoms in `X`. -/
 private lemma exists_rel_of_forces_nnil {κ κ' : Type*} {M : Model κ α} {M' : Model κ' α}
     {x : M.World} {x' : M'.World}
-    (h : ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → x ⊩ A → x' ⊩ A) :
+    (h : ∀ A : Formula α, A.IsNNIL → (∀ a ∈ A.atoms, a ∈ X) → x ⊩ A → x' ⊩ A) :
     ∃ y, x ≼ y ∧ (∀ a ∈ X, x' ⊩ #a ↔ y ⊩ #a) ∧
-      ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → y ⊩ A → x' ⊩ A := by
+      ∀ A : Formula α, A.IsNNIL → (∀ a ∈ A.atoms, a ∈ X) → y ⊩ A → x' ⊩ A := by
   classical
   suffices h₁ : ∀ V ⊆ X, (∀ a ∈ V, x' ⊩ #a) → ∃ y, x ≼ y ∧ (∀ a ∈ V, y ⊩ #a) ∧
-      ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → y ⊩ A → x' ⊩ A by
+      ∀ A : Formula α, A.IsNNIL → (∀ a ∈ A.atoms, a ∈ X) → y ⊩ A → x' ⊩ A by
     obtain ⟨y, Rxy, hy, hA⟩ := h₁ (X.filter (x' ⊩ #·)) (X.filter_subset _) (by simp)
     use y, Rxy
     constructor
@@ -99,7 +99,7 @@ in these atoms which `P` forces.
 
 - [Moj25v3] -/
 theorem subsimulatedBy_iff : P'.SubsimulatedBy X P ↔
-    ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → P ⊧ A → P' ⊧ A := by
+    ∀ A : Formula α, A.IsNNIL → (∀ a ∈ A.atoms, a ∈ X) → P ⊧ A → P' ⊧ A := by
   constructor
   · rintro ⟨R, ⟨x, Rx, hx⟩, hR, hR'⟩ A hA hX h
     suffices h₁ : ∀ {x' x}, R x' x → x ⊩ A → x' ⊩ A from h₁ hx <| Forces.mono Rx h
@@ -117,7 +117,7 @@ theorem subsimulatedBy_iff : P'.SubsimulatedBy X P ↔
       exact ihC (by grind) (by grind) hy <| h y Rxy <| h₁.mp hB
   · intro h
     use fun x' x ↦ (∀ a ∈ X, x' ⊩ #a ↔ x ⊩ #a) ∧
-      ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → x ⊩ A → x' ⊩ A
+      ∀ A : Formula α, A.IsNNIL → (∀ a ∈ A.atoms, a ∈ X) → x ⊩ A → x' ⊩ A
     and_intros
     · exact exists_rel_of_forces_nnil h
     · exact fun _ _ h ↦ h.left
@@ -165,13 +165,13 @@ lemma Extends.subsimulatedBy {ι : Type*} {Q : ι → PointedModel α} (h : P'.E
 
 /-- The models subsimulated by finite models of `A` are those of an `NNIL` formula. -/
 lemma exists_nnil_models_iff (X : Finset α) (A : Formula α) :
-    ∃ B : Formula α, B.NNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A 🡒 B ∧
+    ∃ B : Formula α, B.IsNNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A 🡒 B ∧
       ∀ P' : PointedModel.{w'} α, P' ⊧ B ↔
         ∃ P : PointedModel.{w} α, P.IsFinite ∧ P ⊧ A ∧ P'.SubsimulatedBy X P := by
   classical
   obtain ⟨Δ, hΔ, h⟩ := Logic.Int.exists_finset_nnil X
   let Γ := Δ.filter (𝐈𝐧𝐭 ⊢ A 🡒 ·)
-  have h₁ : Γ.conj.NNIL := by simp +contextual [Finset.conj, Γ, hΔ]
+  have h₁ : Γ.conj.IsNNIL := by simp +contextual [Finset.conj, Γ, hΔ]
   have h₂ : ∀ a ∈ Γ.conj.atoms, a ∈ X := by
     simpa [Finset.conj, Γ] using fun a B hB _ ↦ (hΔ B hB).right a
   have h₃ : 𝐈𝐧𝐭 ⊢ A 🡒 Γ.conj :=

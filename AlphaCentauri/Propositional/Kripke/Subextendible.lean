@@ -39,7 +39,7 @@ with respect to the parameters in any given finite set that contains those of `A
 
 - [Moj25v3] -/
 theorem projectiveIn_nnil_iff_subextendible (hX : ∀ a, .inr a ∈ A.atoms → a ∈ X) :
-    A.ProjectiveIn {E | E.NNIL} ↔
+    A.ProjectiveIn {E | E.IsNNIL} ↔
       Subextendible (X.map .inr) {P : PointedModel.{w} (ν ⊕ π) | P.IsFinite ∧ P ⊧ A} := by
   classical
   constructor

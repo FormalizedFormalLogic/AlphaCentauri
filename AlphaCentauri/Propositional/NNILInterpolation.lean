@@ -18,7 +18,7 @@ variable {α : Type*} {A B : Formula α} {X : Finset α}
 
 /-- If `P'` is subsimulated by a model of the `NNIL` formula `A`, then it forces what `A` implies,
 as long as the atoms common to both formulas are in `X`. -/
-private lemma models_of_subsimulatedBy {P P' : PointedModel α} (hA : A.NNIL)
+private lemma models_of_subsimulatedBy {P P' : PointedModel α} (hA : A.IsNNIL)
     (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) (hX : ∀ a ∈ A.atoms, a ∈ B.atoms → a ∈ X) (hPA : P ⊧ A)
     (hP : P'.SubsimulatedBy X P) : P' ⊧ B := by
   classical
@@ -64,8 +64,8 @@ namespace Logic.Int
 /-- For an `NNIL` formula `A` and a finite set `X` of atoms there is an `NNIL` formula with atoms in
 `X` which implies the same formulas as `A`, among those which have only atoms in `X` in common with
 `A`. -/
-theorem exists_nnil_uniform_interpolant (X : Finset α) (hA : A.NNIL) :
-    ∃ C : Formula α, C.NNIL ∧ (∀ a ∈ C.atoms, a ∈ X) ∧
+theorem exists_nnil_uniform_interpolant (X : Finset α) (hA : A.IsNNIL) :
+    ∃ C : Formula α, C.IsNNIL ∧ (∀ a ∈ C.atoms, a ∈ X) ∧
       ∀ B : Formula α, (∀ a ∈ A.atoms, a ∈ B.atoms → a ∈ X) → (𝐈𝐧𝐭 ⊢ A 🡒 B ↔ 𝐈𝐧𝐭 ⊢ C 🡒 B) := by
   obtain ⟨C, hC, hCX, hAC, h⟩ := exists_nnil_models_iff.{0} X A
   use C, hC, hCX
@@ -80,9 +80,9 @@ theorem exists_nnil_uniform_interpolant (X : Finset α) (hA : A.NNIL) :
 
 /-- If an `NNIL` formula `A` implies `B`, then there is an interpolant in `NNIL`, with atoms in any
 given finite set that contains the common atoms. -/
-theorem exists_nnil_interpolant (hA : A.NNIL) (h : 𝐈𝐧𝐭 ⊢ A 🡒 B)
+theorem exists_nnil_interpolant (hA : A.IsNNIL) (h : 𝐈𝐧𝐭 ⊢ A 🡒 B)
     (hX : ∀ a ∈ A.atoms, a ∈ B.atoms → a ∈ X) :
-    ∃ C : Formula α, C.NNIL ∧ (∀ a ∈ C.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A 🡒 C ∧ 𝐈𝐧𝐭 ⊢ C 🡒 B := by
+    ∃ C : Formula α, C.IsNNIL ∧ (∀ a ∈ C.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A 🡒 C ∧ 𝐈𝐧𝐭 ⊢ C 🡒 B := by
   obtain ⟨C, hC, hCX, h₁⟩ := exists_nnil_uniform_interpolant X hA
   exact ⟨C, hC, hCX, (h₁ C fun a _ ↦ hCX a).mpr C_id, (h₁ B hX).mp h⟩
 

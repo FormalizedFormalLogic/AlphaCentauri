@@ -48,6 +48,20 @@ AM18:
     volume: 169
     issue: 10
 
+AM19:
+  type: article
+  title: The Σ1-provability logic of HA*
+  author: ["Ardeshir, Mohammad", "Mojtahedi, Mojtaba"]
+  date: 2019
+  page-range: 1118-1135
+  serial-number:
+    doi: 10.1017/jsl.2019.44
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 84
+    issue: 3
+
 Fef60:
   type: article
   title: Arithmetization of metamathematics in a general setting
@@ -172,6 +186,30 @@ Moj22:
   url: https://arxiv.org/abs/2206.00445
   serial-number:
     arxiv: "2206.00445"
+
+Moj25v3:
+  type: article
+  title: "Relative unification in intuitionistic logic: Towards the provability logic of HA"
+  author: Mojtahedi, Mojtaba
+  date: 2025
+  page-range: 27-67
+  serial-number:
+    doi: 10.1017/jsl.2025.10150
+    arxiv: "2206.00446v3"
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 91
+    issue: 1
+
+MP24v2:
+  type: article
+  title: "Projectivity meets uniform post-interpolant: Classical and intuitionistic logic"
+  author: ["Mojtahedi, Mojtaba", "Papafilippou, Konstantinos"]
+  date: 2024
+  url: https://arxiv.org/abs/2403.19525v2
+  serial-number:
+    arxiv: "2403.19525v2"
 
 Myh73:
   type: article

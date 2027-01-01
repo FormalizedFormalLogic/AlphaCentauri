@@ -49,11 +49,24 @@ def IsTNNILBox : Formula α → Prop
   | .imp A B => A.IsTNNILBox ∧ B.IsTNNILBox
   | .box A   => A.IsTNNIL
 
+/-- The class `TNNIL` of formulas.
+
+- [AM18]
+-/
+abbrev TNNIL (α : Type*) := {A : Formula α // A.IsTNNIL}
+
+/-- The class `TNNIL□` of formulas.
+
+- [AM18]
+-/
+abbrev TNNILBox (α : Type*) := {A : Formula α // A.IsTNNILBox}
+
 @[simp, grind .] lemma isTNNIL_atom : (atom a).IsTNNIL := trivial
 @[simp, grind .] lemma isTNNIL_bot : (⊥ : Formula α).IsTNNIL := trivial
 @[simp, grind =] lemma isTNNIL_and : (A ⋏ B).IsTNNIL ↔ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
 @[simp, grind =] lemma isTNNIL_or : (A ⋎ B).IsTNNIL ↔ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
-@[simp, grind =] lemma isTNNIL_imp : (A 🡒 B).IsTNNIL ↔ A.ImpModalized ∧ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
+@[simp, grind =] lemma isTNNIL_imp : (A 🡒 B).IsTNNIL ↔ A.ImpModalized ∧ A.IsTNNIL ∧ B.IsTNNIL :=
+  Iff.rfl
 @[simp, grind =]
 lemma isTNNIL_neg : (∼A).IsTNNIL ↔ A.ImpModalized ∧ A.IsTNNIL := by simp [FFL.NegAbbrev.neg]
 @[simp, grind .] lemma isTNNIL_top : (⊤ : Formula α).IsTNNIL := ⟨trivial, trivial, trivial⟩
@@ -91,7 +104,8 @@ lemma isTNNIL_iff_isNNIL_toPropositional : A.IsTNNIL ↔ A.toPropositional.IsNNI
   | _ => simp
 
 @[grind →]
-lemma IsTNNIL.isTNNILBox (h : A.IsTNNIL) : A.IsTNNILBox := (isTNNIL_iff_isNNIL_toPropositional.mp h).right
+lemma IsTNNIL.isTNNILBox (h : A.IsTNNIL) : A.IsTNNILBox :=
+  (isTNNIL_iff_isNNIL_toPropositional.mp h).right
 
 lemma IsTNNIL.of_mem_subfmls [DecidableEq α] (h : A.IsTNNIL) (hB : B ∈ A.subfmls) : B.IsTNNIL := by
   induction A with

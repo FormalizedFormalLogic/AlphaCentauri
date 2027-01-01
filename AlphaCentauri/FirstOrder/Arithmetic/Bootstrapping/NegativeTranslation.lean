@@ -184,7 +184,7 @@ end opposite
 
 /-! ### Non-contradiction and stability of the translation -/
 
-private lemma free_neg {p : V} (hp : IsSemiformula L 1 p) :
+lemma free_neg {p : V} (hp : IsSemiformula L 1 p) :
     free L (neg L p) = neg L (free L p) := by
   have h : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
   rw [free, free, shift_neg hp, substs1, substs1, substs_neg hp.shift h]
@@ -260,7 +260,7 @@ private lemma opposite_doubleNegationᵢ {p : V} (hp : IsFormula L p) :
 
 section induction
 
-private lemma coe_substCode {k : ℕ} (t : ArithmeticSemiterm ℕ k) :
+lemma coe_substCode {k : ℕ} (t : ArithmeticSemiterm ℕ k) :
     (substCode t : V) = (?[⌜t⌝] : V) := by
   have h : substCode t = adjoin (Encodable.encode t) (0 : ℕ) := by
     simp [substCode, Matrix.vecToNat, Matrix.foldr, adjoin, nat_pair_eq]

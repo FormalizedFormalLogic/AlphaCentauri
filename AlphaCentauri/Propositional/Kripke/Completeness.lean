@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.Propositional.Kripke.Basic
+public import Mathlib.Basic.Countable.Small
 
 /-!
 # Kripke completeness of intuitionistic propositional logic
@@ -153,7 +154,9 @@ end Kripke
 
 namespace Logic.Int
 
-universe u
+open scoped Formula
+
+universe u w
 
 variable {α : Type u} {A : Formula α}
 
@@ -187,6 +190,43 @@ theorem provable_iff_forall_finite_kripke :
     𝐈𝐧𝐭 ⊢ A ↔
       ∀ {κ : Type u} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A :=
   provability_TFAE.out 1 3
+
+lemma provable_of_forall_finite_kripke
+    (h : ∀ {κ : Type w} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A) :
+    𝐈𝐧𝐭 ⊢ A := by
+  apply provable_iff_forall_finite_kripke.mpr
+  intro κ M _ _ x
+  let e := equivShrink.{w} κ
+  let N : Kripke.Model (Shrink.{w} κ) α :=
+    { Rel' := fun y z ↦ M.Rel (e.symm y) (e.symm z)
+      Val' := fun y ↦ M (e.symm y)
+      rel_refl := fun _ ↦ M.rel_refl _
+      rel_trans := M.rel_trans
+      val_persistent := M.val_persistent }
+  have h₁ : ∀ (B : Formula α) (y : κ), e y ⊩[N] B ↔ y ⊩[M] B := by
+    intro B
+    induction B with
+    | atom a => simp [N, Val]
+    | falsum => simp
+    | and B C ihB ihC => simp [ihB, ihC]
+    | or B C ihB ihC => simp [ihB, ihC]
+    | imp B C ihB ihC => simp [e.forall_congr_left, ← ihB, ← ihC, N, Rel]
+  have : Finite N.World := .of_equiv κ e
+  have : Std.Antisymm N.Rel :=
+    ⟨fun y z h₂ h₃ ↦ e.symm.injective (Std.Antisymm.antisymm (r := M.Rel) _ _ h₂ h₃)⟩
+  exact (h₁ A x).mp (h N (e x))
+
+lemma provable_subst {β : Type*} {s : Formula.Substitution α β} (h : 𝐈𝐧𝐭 ⊢ A) : 𝐈𝐧𝐭 ⊢ A⟦s⟧ :=
+  provable_iff_forall_kripke.mpr fun M x ↦ forces_subst.mp (kripke_sound (M.subst s) h x)
+
+lemma provable_imp_iff_subst {B : Formula α} {s : Formula.Substitution α α}
+    (h : ∀ a, 𝐈𝐧𝐭 ⊢ B 🡒 (#a 🡘 s a)) : 𝐈𝐧𝐭 ⊢ B 🡒 (A 🡘 A⟦s⟧) := by
+  apply provable_iff_forall_kripke.mpr
+  intro κ M x y Rxy hB
+  have h₁ : ∀ z, y ≼ z → (z ⊩ A⟦.id⟧ ↔ z ⊩ A⟦s⟧) := fun z Ryz ↦
+    forces_subst_congr fun a ↦ kripke_sound M (h a) x z (M.rel_trans Rxy Ryz) (hB.mono Ryz)
+  simp only [Formula.subst_id] at h₁
+  exact ⟨fun z Ryz ↦ (h₁ z Ryz).mp, fun z Ryz ↦ (h₁ z Ryz).mpr⟩
 
 end Logic.Int
 

@@ -7,7 +7,8 @@ public import Mathlib.Order.Preorder.Finite
 /-!
 # Kripke semantics for intuitionistic propositional logic
 
-Kripke models on a preorder `≼`, where `x ≼ y` says that `y` is accessible from `x`, and forcing.
+Kripke models on a preorder `≼`, where `x ≼ y` says that `y` is accessible from `x`, forcing, and
+substitution in models.
 -/
 
 @[expose] public section
@@ -122,6 +123,44 @@ instance : Semantics (Model κ α) (Formula α) := ⟨fun M A ↦ ∀ x : M.Worl
 
 @[grind =]
 lemma models_iff {M : Model κ α} {A : Formula α} : M ⊧ A ↔ ∀ x : M.World, x ⊩ A := Iff.rfl
+
+end Model
+
+/-! ### Substitution -/
+
+namespace Model
+
+open Formula World
+
+variable {κ α β : Type*}
+
+/-- The model on the frame of `M` in which an atom `a` holds where `s a` is forced in `M`. -/
+def subst (M : Model κ α) (s : Substitution β α) : Model κ β where
+  Rel' := M.Rel'
+  Val' x a := x ⊩ s a
+  rel_refl := M.rel_refl
+  rel_trans := M.rel_trans
+  val_persistent h ha := Forces.mono (M := M) h ha
+
+variable {M : Model κ α} {s t : Substitution β α} {x : M.World} {A : Formula β}
+
+@[simp, grind =]
+lemma forces_subst : x ⊩[M.subst s] A ↔ x ⊩ A⟦s⟧ := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
+
+lemma forces_subst_congr (h : ∀ b, x ⊩ s b 🡘 t b) : x ⊩ A⟦s⟧ ↔ x ⊩ A⟦t⟧ := by
+  induction A generalizing x with
+  | atom b => exact ⟨(h b).left x (M.rel_refl x), (h b).right x (M.rel_refl x)⟩
+  | falsum => rfl
+  | and A B ihA ihB => exact and_congr (ihA h) (ihB h)
+  | or A B ihA ihB => exact or_congr (ihA h) (ihB h)
+  | imp A B ihA ihB =>
+    exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦
+      imp_congr (ihA fun b ↦ (h b).mono Rxy) (ihB fun b ↦ (h b).mono Rxy)
 
 end Model
 

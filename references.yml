@@ -81,6 +81,18 @@ Fri78:
       title: Lecture Notes in Mathematics
       volume: 669
 
+IdJZ05:
+  type: article
+  title: Properties of intuitionistic provability and preservativity logics
+  author: ["Iemhoff, Rosalie", "de Jongh, Dick", "Zhou, Chunlai"]
+  date: 2005
+  page-range: 615-636
+  parent:
+    type: periodical
+    title: Logic Journal of the IGPL
+    volume: 13
+    issue: 6
+
 Iem01:
   type: chapter
   title: A modal analysis of some principles of the provability logic of Heyting arithmetic
@@ -264,3 +276,15 @@ vDMKV86:
     title: Notre Dame Journal of Formal Logic
     volume: 27
     issue: 4
+
+vdGI21:
+  type: article
+  title: Sequent calculi for intuitionistic Gödel–Löb logic
+  author: ["van der Giessen, Iris", "Iemhoff, Rosalie"]
+  date: 2021
+  page-range: 221-246
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 62
+    issue: 2

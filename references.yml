@@ -202,6 +202,15 @@ Moj25v3:
     volume: 91
     issue: 1
 
+MP24v2:
+  type: article
+  title: "Projectivity meets uniform post-interpolant: Classical and intuitionistic logic"
+  author: ["Mojtahedi, Mojtaba", "Papafilippou, Konstantinos"]
+  date: 2024
+  url: https://arxiv.org/abs/2403.19525v2
+  serial-number:
+    arxiv: "2403.19525v2"
+
 Myh73:
   type: article
   title: A note on indicator-functions

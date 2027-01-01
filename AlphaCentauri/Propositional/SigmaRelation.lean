@@ -76,7 +76,7 @@ lemma forces_bracket_congr {κ : Type*} {M : Kripke.Model κ α} {x : M.World}
 
 lemma provable_imp_bracket_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B 🡒 (B.bracket E 🡘 E) := by
   classical
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n M _ _ x y _ hB
   and_intros
   · intro z Ryz
@@ -86,7 +86,7 @@ lemma provable_imp_bracket_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B 🡒 (B.bracket
 
 lemma provable_bracket_imp : (𝐈𝐧𝐭 : Logic α) ⊢ B.bracket E 🡒 (B 🡒 E) := by
   classical
-  apply Logic.Int.provable_iff_forall_finite_kripke.mpr
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n M _ _ x y _ h z Ryz hB
   exact (forces_bracket_iff hB).mp (h.mono Ryz)
 

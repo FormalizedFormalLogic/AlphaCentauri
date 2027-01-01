@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import Foundation.FirstOrder.LJ.Basic
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
-public import Foundation.FirstOrder.Syntax.Classical.Rew
+public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
 
 @[expose] public section
 /-!
@@ -100,6 +100,10 @@ lemma toClassical_emb (φ : Semisentenceᵢ L n) :
     (Rewriting.emb φ : Semipropositionᵢ L n)ᶜ = Rewriting.emb φᶜ :=
   toClassical_rew _ _
 
+@[simp, grind =]
+lemma open_toClassical : φᶜ.Open ↔ φ.Open := by
+  induction φ using rec' <;> simp [*]
+
 end toClassical
 
 /-- A formula built from atomic formulas, `⊥` and `⊤` by `⋏`, `⋎` and `∃`. -/
@@ -178,6 +182,24 @@ lemma rew_iff {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ�
       obtain ⟨rfl, rfl⟩ := eq_verum_of_imp h
       exact .verum
   | _ => simp [rew_rel, *]
+
+lemma exists_toIntuitionistic_eq (ℬ : Bounding L) (hφ : φ.IsCoherent) :
+    ∃ ψ : Semiformula L ξ n, ℬ.Hierarchy 𝚺 1 ψ ∧ ψⁱ = φ := by
+  induction hφ with
+  | falsum => exact ⟨⊥, by simp⟩
+  | verum => exact ⟨⊤, by simp⟩
+  | rel r v => exact ⟨.rel r v, by simp⟩
+  | and _ _ ihφ ihψ =>
+    obtain ⟨φ, hφ, rfl⟩ := ihφ
+    obtain ⟨ψ, hψ, rfl⟩ := ihψ
+    exact ⟨φ ⋏ ψ, by simp [hφ, hψ]⟩
+  | or _ _ ihφ ihψ =>
+    obtain ⟨φ, hφ, rfl⟩ := ihφ
+    obtain ⟨ψ, hψ, rfl⟩ := ihψ
+    exact ⟨φ ⋎ ψ, by simp [hφ, hψ]⟩
+  | exs _ ih =>
+    obtain ⟨φ, hφ, rfl⟩ := ih
+    exact ⟨∃¹ φ, hφ.exs, by simp⟩
 
 end IsCoherent
 

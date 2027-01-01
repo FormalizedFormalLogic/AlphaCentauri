@@ -51,6 +51,10 @@ instance : FFL.NegAbbrev (Formula α) := by tauto
 
 instance : Box (Formula α) := ⟨box⟩
 
+abbrev boxdot (A : Formula α) : Formula α := A ⋏ □A
+
+prefix:76 "⊡" => Formula.boxdot
+
 @[simp, grind =]
 lemma and_inj : A₁ ⋏ A₂ = B₁ ⋏ B₂ ↔ A₁ = B₁ ∧ A₂ = B₂ := Iff.of_eq <| and.injEq _ _ _ _
 
@@ -269,6 +273,9 @@ variable {s : Substitution α β}
 @[grind =]
 lemma subst_subst {γ : Type*} {t : Substitution β γ} : A⟦s⟧⟦t⟧ = A⟦fun a ↦ (s a)⟦t⟧⟧ := by
   induction A <;> simp_all
+
+@[simp, grind =]
+lemma subst_id : A⟦atom⟧ = A := by induction A <;> simp_all
 
 lemma subst_congr [DecidableEq α] {t : Substitution α β} (h : ∀ a ∈ A.atoms, s a = t a) :
     A⟦s⟧ = A⟦t⟧ := by

@@ -60,7 +60,8 @@ end
 
 namespace FFL.FirstOrder.Arithmetic
 
-/-- `𝗣𝗔⁻` does not prove that `2` is prime.
+/-- `𝗣𝗔⁻` does not prove that `2` divides a factor of every product it divides, although it proves
+`isPrime 2`.
 - [Kay91, Exercise 5.3] -/
 theorem not_provable_twoDvdMul_PeanoMinus :
     𝗣𝗔⁻ ⊬ (“∀ a b, 2 ∣ a * b → 2 ∣ a ∨ 2 ∣ b” : ArithmeticSentence) := by
@@ -71,7 +72,8 @@ theorem not_provable_twoDvdMul_PeanoMinus :
   obtain ⟨z, hz⟩ := or_self_iff.mp <| h x x ⟨y, hxy.trans (two_mul y).symm⟩
   exact hx z <| hz.trans (two_mul z)
 
-/-- `𝗣𝗔⁻` does not prove that every irreducible element is prime.
+/-- `𝗣𝗔⁻` does not prove Euclid's lemma: an element satisfying `isPrime`, that is, an irreducible
+one, need not divide a factor of every product it divides.
 - [Kay91, Exercise 2.8] -/
 theorem not_provable_primeDvdMul_PeanoMinus : 𝗣𝗔⁻ ⊬ primeDvdMul := by
   intro h

@@ -37,6 +37,18 @@ lemma toModal_atom {a : α} :
 
 @[simp, grind =] lemma toModal_neg : (∼A).toModal = ∼A.toModal := rfl
 
+@[simp, grind =]
+lemma toModal_conj₂ : ∀ Γ : List (Formula α), (⋀Γ).toModal = ⋀(Γ.map toModal)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.toModal ⋏ ·) <| toModal_conj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma toModal_disj₂ : ∀ Γ : List (Formula α), (⋁Γ).toModal = ⋁(Γ.map toModal)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.toModal ⋎ ·) <| toModal_disj₂ (B :: Γ)
+
 end FFL.Propositional.Formula
 
 namespace FFL.IntuitionisticProvabilityLogic

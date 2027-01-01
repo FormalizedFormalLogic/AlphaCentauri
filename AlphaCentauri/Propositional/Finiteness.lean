@@ -1,10 +1,9 @@
 module
 
+public import AlphaCentauri.Propositional.Entailment.FiniteModulo
 public import AlphaCentauri.Propositional.Formula.Atoms
 public import AlphaCentauri.Propositional.Formula.NNIL
-public import Foundation.Logic.LindenbaumAlgebra
 public import Foundation.Propositional.Logic.Basic
-public import Mathlib.Order.SupClosed
 
 /-!
 # Finiteness of formulas of bounded implication depth and of `NNIL` formulas
@@ -22,20 +21,6 @@ open FFL.Entailment
 variable {α : Type*} {A : Formula α} {X : Finset α}
 
 namespace Logic.Int
-
-/-- A set of formulas with finitely many classes in the Lindenbaum algebra has finitely many
-representatives in itself. -/
-private lemma exists_finset_of_finite_image {S : Set (Formula α)}
-    (h : ((⟦·⟧ : Formula α → LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) '' S).Finite) :
-    ∃ Δ : FormulaFinset α, ↑Δ ⊆ S ∧ ∀ A ∈ S, ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A 🡘 B := by
-  classical
-  obtain ⟨Δ, hΔ, e⟩ := Finset.subset_set_image_iff.mp h.coe_toFinset.subset
-  use Δ, hΔ
-  intro A hA
-  have h₁ := h.mem_toFinset.mpr <| Set.mem_image_of_mem _ hA
-  rw [← e] at h₁
-  obtain ⟨B, hB, h₂⟩ := Finset.mem_image.mp h₁
-  exact ⟨B, hB, (LindenbaumAlgebra.of_eq_of _).mp h₂.symm⟩
 
 private lemma finite_image_impDepth_le (X : Finset α) (n : ℕ) :
     ((⟦·⟧ : Formula α → LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) ''
@@ -81,7 +66,7 @@ implication depth.
 theorem exists_finset_impDepth_le (X : Finset α) (n : ℕ) :
     ∃ Δ : FormulaFinset α, (∀ B ∈ Δ, (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ n) ∧
       ∀ A : Formula α, (∀ a ∈ A.atoms, a ∈ X) → A.impDepth ≤ n → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A 🡘 B := by
-  obtain ⟨Δ, h₁, h₂⟩ := exists_finset_of_finite_image <| finite_image_impDepth_le X n
+  obtain ⟨Δ, h₁, h₂⟩ := finiteModulo_iff_finite_image.mpr <| finite_image_impDepth_le X n
   exact ⟨Δ, h₁, fun A hX hA ↦ h₂ A ⟨hX, hA⟩⟩
 
 /-- Up to equivalence, `NNIL` formulas are built from `⊥`, `⊤` and atoms by `⋏`, `⋎` and
@@ -220,6 +205,14 @@ theorem exists_nnil_impDepth_le_card (A : Formula.NNIL α) (hX : ∀ a ∈ A.val
         · grind
         · rfl
 
+lemma finiteModulo_nnil (X : Finset α) :
+    FiniteModulo (𝐈𝐧𝐭 : Logic α) {A : Formula α | A.IsNNIL ∧ ∀ a ∈ A.atoms, a ∈ X} := by
+  apply finiteModulo_iff_finite_image.mpr
+  apply (finite_image_impDepth_le X (max 1 X.card)).subset
+  rintro _ ⟨A, ⟨hA, hX⟩, rfl⟩
+  obtain ⟨B, hBX, hB, h⟩ := exists_nnil_impDepth_le_card ⟨A, hA⟩ hX
+  exact ⟨B, ⟨hBX, hB⟩, ((LindenbaumAlgebra.of_eq_of _).mpr h).symm⟩
+
 /-- Over finitely many atoms there are, up to equivalence, only finitely many `NNIL` formulas.
 
 - [Moj22]
@@ -227,13 +220,7 @@ theorem exists_nnil_impDepth_le_card (A : Formula.NNIL α) (hX : ∀ a ∈ A.val
 theorem exists_finset_nnil (X : Finset α) :
     ∃ Δ : Finset (Formula.NNIL α), (∀ B ∈ Δ, ∀ a ∈ B.val.atoms, a ∈ X) ∧
       ∀ A : Formula.NNIL α, (∀ a ∈ A.val.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
-  have h : ((⟦·⟧ : Formula α → LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) ''
-      {A | A.IsNNIL ∧ ∀ a ∈ A.atoms, a ∈ X}).Finite := by
-    apply (finite_image_impDepth_le X (max 1 X.card)).subset
-    rintro _ ⟨A, ⟨hA, hX⟩, rfl⟩
-    obtain ⟨B, hBX, hB, h⟩ := exists_nnil_impDepth_le_card ⟨A, hA⟩ hX
-    exact ⟨B, ⟨hBX, hB⟩, ((LindenbaumAlgebra.of_eq_of _).mpr h).symm⟩
-  obtain ⟨Δ, h₁, h₂⟩ := exists_finset_of_finite_image h
+  obtain ⟨Δ, h₁, h₂⟩ := finiteModulo_nnil X
   use Δ.subtype Formula.IsNNIL
   constructor
   · simpa using fun B hB hBΔ ↦ (h₁ hBΔ).right

@@ -30,28 +30,45 @@ namespace Formula
 
 variable [DecidableEq ν] [DecidableEq π] {A B : Formula (ν ⊕ π)}
 
-lemma box_mem_subfmls_or_of_mem_subfmls_gödelTranslation (hA : A.IsNNIL)
+lemma box_mem_subfmls_or_exists_gödelTranslation_eq_boxdot (hA : A.IsNNIL)
     (h : □B ∈ A.gödelTranslation.subfmls) :
-    □B ∈ A.subfmls ∨ ⊡B ∈ selfCompleteNNIL ∧ (A.OuterClosed → B.OuterClosed) := by
+    □B ∈ A.subfmls ∨ ∃ C : Formula (ν ⊕ π),
+      C.IsNNIL ∧ (∀ a ∈ C.outer.atoms, a ∈ A.outer.atoms) ∧ C.gödelTranslation = ⊡B := by
   induction A with
-  | atom a => rcases a with x | p <;> simp_all [subfmls]
+  | atom a =>
+    rcases a with x | p
+    · right
+      use atom (.inl x)
+      simp_all [subfmls]
+    · simp_all [subfmls]
   | falsum => simp_all [subfmls]
   | and A₁ A₂ ih₁ ih₂ | or A₁ A₂ ih₁ ih₂ => grind
   | imp A₁ A₂ ih₁ ih₂ =>
-    have h₁ : ⊡(A₁.gödelTranslation 🡒 A₂.gödelTranslation) ∈ selfCompleteNNIL :=
-      gödelTranslation_mem_selfCompleteNNIL.mpr hA
-    have h₂ : A₁.OuterClosed ∧ A₂.OuterClosed →
-      (A₁.gödelTranslation 🡒 A₂.gödelTranslation).OuterClosed := by simp
-    have h₃ := isNNIL_imp.mp hA
-    have h₄ := ih₁ h₃.1.isNNIL
-    have h₅ := ih₂ h₃.2
+    have h₁ := isNNIL_imp.mp hA
+    have h₂ := ih₁ h₁.1.isNNIL
+    have h₃ := ih₂ h₁.2
     simp only [gödelTranslation_imp, box_mem_subfmls_and, box_mem_subfmls_imp,
       box_mem_subfmls_box] at h
     rcases h with h | rfl | h
     · grind
-    · exact .inr ⟨h₁, h₂⟩
+    · exact .inr ⟨A₁ 🡒 A₂, hA, fun _ ↦ id, rfl⟩
     · grind
   | box A _ => exact .inl h
+
+lemma box_mem_subfmls_or_of_mem_subfmls_gödelTranslation (hA : A.IsNNIL)
+    (h : □B ∈ A.gödelTranslation.subfmls) :
+    □B ∈ A.subfmls ∨ ⊡B ∈ selfCompleteNNIL ∧ (A.OuterClosed → B.OuterClosed) := by
+  apply (box_mem_subfmls_or_exists_gödelTranslation_eq_boxdot hA h).imp id
+  rintro ⟨C, hC, h₁, h₂⟩
+  rw [← h₂]
+  use gödelTranslation_mem_selfCompleteNNIL.mpr hC
+  intro hA
+  have h₃ : C.gödelTranslation.OuterClosed := by
+    rw [outerClosed_gödelTranslation]
+    rw [outerClosed_iff_forall_notMem_atoms_outer] at hA ⊢
+    exact fun x hx ↦ hA x <| h₁ _ hx
+  rw [h₂] at h₃
+  exact h₃.1
 
 lemma box_mem_subfmls_iff_exists_mem_atoms_outer :
     □B ∈ A.subfmls ↔ ∃ C, .inr (.inr C) ∈ A.outer.atoms ∧ □B ∈ (□C).subfmls := by

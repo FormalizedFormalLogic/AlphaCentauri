@@ -62,6 +62,32 @@ lemma exists_provable_iff_disj₂_of_mem_disjClosure [Entailment S F] (𝓢 : S)
 
 end
 
+/-! ### Closure under conjunctions -/
+
+/-- The membership predicate of `conjClosure`. -/
+inductive ConjClosure (Γ : Set F) : F → Prop
+  | of_mem {φ} : φ ∈ Γ → ConjClosure Γ φ
+  | and {φ ψ} : ConjClosure Γ φ → ConjClosure Γ ψ → ConjClosure Γ (φ ⋏ ψ)
+
+/-- The closure of `Γ` under conjunctions: the non-empty finite conjunctions, with any bracketing,
+of formulas in `Γ`. -/
+def conjClosure (Γ : Set F) : Set F := {φ | ConjClosure Γ φ}
+
+section
+
+variable {Γ : Set F} {φ ψ : F}
+
+lemma subset_conjClosure : Γ ⊆ conjClosure Γ := fun _ ↦ .of_mem
+
+@[grind ←]
+lemma mem_conjClosure_of_mem (h : φ ∈ Γ) : φ ∈ conjClosure Γ := .of_mem h
+
+@[grind ←]
+lemma and_mem_conjClosure (hφ : φ ∈ conjClosure Γ) (hψ : ψ ∈ conjClosure Γ) :
+    φ ⋏ ψ ∈ conjClosure Γ := .and hφ hψ
+
+end
+
 variable [Entailment S F]
 
 /-! ### Preservativity -/
@@ -173,6 +199,14 @@ lemma mono (h₁ : IsGreatestLowerBound 𝓢 Γ φ₁ ψ₁) (h₂ : IsGreatestL
 
 lemma unique (h₁ : IsGreatestLowerBound 𝓢 Γ φ ψ₁) (h₂ : IsGreatestLowerBound 𝓢 Γ φ ψ₂) :
     𝓢 ⊢ ψ₁ 🡘 ψ₂ := E_intro (h₁.mono h₂ C_id) (h₂.mono h₁ C_id)
+
+/-- - [Moj22] -/
+theorem and (h₁ : IsGreatestLowerBound 𝓢 Γ φ₁ ψ₁) (h₂ : IsGreatestLowerBound 𝓢 Γ φ₂ ψ₂)
+    (hψ : ψ₁ ⋏ ψ₂ ∈ Γ) : IsGreatestLowerBound 𝓢 Γ (φ₁ ⋏ φ₂) (ψ₁ ⋏ ψ₂) where
+  mem := hψ
+  provable_imp := CKK_of_C_of_C h₁.provable_imp h₂.provable_imp
+  greatest χ hχ h := CK_of_C_of_C (h₁.greatest χ hχ <| C_trans h and₁)
+    (h₂.greatest χ hχ <| C_trans h and₂)
 
 /-- - [Moj22] -/
 theorem or (h₁ : IsGreatestLowerBound 𝓢 Γ φ₁ ψ₁) (h₂ : IsGreatestLowerBound 𝓢 Γ φ₂ ψ₂)

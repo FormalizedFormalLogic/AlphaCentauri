@@ -387,6 +387,20 @@ lemma provable_allClosure_iff :
   rw [← derivable_zero_iff, Rewriting.emb_allClosure]
   exact ⟨fun h ↦ h.subst_of_allClosure _, .allClosure_of_subst_fvar⟩
 
+/-- A theory which proves the universal closure of `φ` proves the closure of `φ` under every
+assignment of variables and terms to its free variables. -/
+lemma provable_allClosure_of_univCl {φ : Propositionᵢ L} (h : T ⊢ φ.univCl)
+    (ω : Rew L ℕ 0 Empty n) : T ⊢ ∀¹* (ω ▹ φ) := by
+  rw [← derivable_zero_iff, univCl_iff] at h
+  rw [provable_allClosure_iff]
+  let ω' : Rew L ℕ 0 ℕ 0 := (Rew.subst fun i : Fin n ↦ &(i : ℕ)).comp (Rew.emb.comp ω)
+  have e : Rew.rewrite (fun x ↦ ω' &x) = ω' := by
+    ext x
+    · exact x.elim0
+    · simp
+  have h' : 0 ⊢ᴵ[T] some (Rew.rewrite (fun x ↦ ω' &x) ▹ φ) := h.rewrite _
+  simpa only [e, ω', Rewriting.subst, Rewriting.emb, TransitiveRewriting.comp_app] using h'
+
 lemma provable_allClosure_and_iff : T ⊢ ∀¹* (φ ⋏ ψ) ↔ T ⊢ ∀¹* φ ∧ T ⊢ ∀¹* ψ := by
   simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_and]
   exact ⟨fun h ↦ ⟨h.and_left, h.and_right⟩, fun ⟨h₁, h₂⟩ ↦ h₁.and_intro h₂⟩

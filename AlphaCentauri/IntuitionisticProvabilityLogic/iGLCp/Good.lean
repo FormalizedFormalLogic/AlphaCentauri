@@ -33,7 +33,7 @@ theorem normalOf.isCharacterizedBy_good {α : Type u} (P : Set α) :
     · exact ascendingOn_iff_models.mp hK a ha
   · intro h
     have h₁ : 𝐢𝐆𝐋 ⊢ (⩕ a ∈ A.atoms.filter (· ∈ P),
-        (atom a 🡒 □(atom a)) ⋏ □(atom a 🡒 □(atom a))) 🡒 A := by
+        ⊡(atom a 🡒 □(atom a))) 🡒 A := by
       apply iGL.iff_valid_good.mpr
       intro κ K _ x y _ hy
       let s : Substitution α α := fun a ↦ if a ∈ A.atoms then atom a else ⊥

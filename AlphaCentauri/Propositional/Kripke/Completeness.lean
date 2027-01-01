@@ -186,15 +186,13 @@ theorem provable_iff_forall_kripke :
     𝐈𝐧𝐭 ⊢ A ↔ ∀ {κ : Type u} (M : Kripke.Model κ α), M ⊧ A :=
   provability_TFAE.out 1 2
 
+/-- Completeness for finite partial orders, with worlds in any universe. -/
 theorem provable_iff_forall_finite_kripke :
     𝐈𝐧𝐭 ⊢ A ↔
-      ∀ {κ : Type u} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A :=
-  provability_TFAE.out 1 3
-
-lemma provable_of_forall_finite_kripke
-    (h : ∀ {κ : Type w} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A) :
-    𝐈𝐧𝐭 ⊢ A := by
-  apply provable_iff_forall_finite_kripke.mpr
+      ∀ {κ : Type w} (M : Kripke.Model κ α), [Finite M.World] → [Std.Antisymm M.Rel] → M ⊧ A := by
+  use fun h _ M _ _ ↦ kripke_sound M h
+  intro h
+  apply (provability_TFAE.out 1 3).mpr
   intro κ M _ _ x
   let e := equivShrink.{w} κ
   let N : Kripke.Model (Shrink.{w} κ) α :=

@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 
@@ -524,6 +525,33 @@ lemma substᵢ_eq_self {n w p : V} (hp : IsSemiformulaᵢ L n p) (hw : IsSemiter
     simp [*, hp.isUFormulaᵢ, ih hw.qVec (qVec_eq n w hw H)]
   | _ => simp_all
 
+/-- Substitution into a formula with `n` bound variables depends only on the first `n` entries. -/
+lemma substᵢ_congr {n l l' m m' w w' p : V} (hp : IsSemiformulaᵢ L n p)
+    (hw : IsSemitermVec L l m w) (hw' : IsSemitermVec L l' m' w') (hl : n ≤ l) (hl' : n ≤ l')
+    (H : ∀ i < n, w.[i] = w'.[i]) :
+    substᵢ L w p = substᵢ L w' p := by
+  induction hp using IsSemiformulaᵢ.pi1_structural_induction generalizing l l' m m' w w' with
+  | definable => definability
+  | rel n k R v hR hv =>
+    simp only [substᵢ_rel, qqRel_inj, true_and, hR, hv.isUTerm]
+    apply nth_ext' k (by simp [*, hv.isUTerm]) (by simp [hv.isUTerm])
+    intro i hi
+    rw [nth_termSubstVec hv.isUTerm hi, nth_termSubstVec hv.isUTerm hi,
+      termSubst_congr (hv.nth hi) H]
+  | falsum => simp
+  | and n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp hw hw' hl hl' H, ihq hw hw' hl hl' H]
+  | or n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp hw hw' hl hl' H, ihq hw hw' hl hl' H]
+  | imp n p q hp hq ihp ihq =>
+    simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, ihp hw hw' hl hl' H, ihq hw hw' hl hl' H]
+  | all n p hp ih =>
+    simp [hp.isUFormulaᵢ, ih hw.qVec hw'.qVec (by simpa using hl) (by simpa using hl')
+      (qVec_congr hw.isUTerm hw'.isUTerm hl hl' H)]
+  | exs n p hp ih =>
+    simp [hp.isUFormulaᵢ, ih hw.qVec hw'.qVec (by simpa using hl) (by simpa using hl')
+      (qVec_congr hw.isUTerm hw'.isUTerm hl hl' H)]
+
 lemma substᵢ_eq_self₁ {p : V} (hp : IsSemiformulaᵢ L 1 p) :
     substᵢ L (^#0 ∷ 0) p = p := substᵢ_eq_self hp (by simp) (by simp)
 
@@ -587,6 +615,19 @@ end
 @[simp, grind .]
 lemma IsSemiformulaᵢ.free {p : V} (hp : IsSemiformulaᵢ L 1 p) : IsFormulaᵢ L (freeᵢ L p) :=
   IsSemiformulaᵢ.substs1 (by simp) hp.shift
+
+@[simp, grind =]
+lemma freeᵢ_falsum : freeᵢ L (^⊥ : V) = ^⊥ := by simp [freeᵢ, substs1ᵢ]
+
+@[simp, grind =]
+lemma freeᵢ_and {p q : V} (hp : IsUFormulaᵢ L p) (hq : IsUFormulaᵢ L q) :
+    freeᵢ L (p ^⋏ q) = freeᵢ L p ^⋏ freeᵢ L q := by
+  simp [freeᵢ, substs1ᵢ, hp, hq, hp.shift, hq.shift]
+
+@[simp, grind =]
+lemma freeᵢ_imp {p q : V} (hp : IsUFormulaᵢ L p) (hq : IsUFormulaᵢ L q) :
+    freeᵢ L (p ^🡒 q) = freeᵢ L p ^🡒 freeᵢ L q := by
+  simp [freeᵢ, substs1ᵢ, hp, hq, hp.shift, hq.shift]
 
 end free
 

@@ -7,6 +7,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuition
 
 Derivations of pure `LJ` on codes inside a model of `𝗜𝚺₁`. A sequent is a finite set `s` of codes
 of formulas, the antecedent, together with one code `r`, the succedent; an empty succedent is `^⊥`.
+The shift of the free variables is a rule: codes have no renaming of free variables from which it
+could be derived.
 -/
 
 @[expose] public section
@@ -89,6 +91,11 @@ lemma IsFormulaSetᵢ.setShiftᵢ_iff {s : V} :
 lemma setShiftᵢ_insert {x s : V} :
     setShiftᵢ L (insert x s) = insert (shiftᵢ L x) (setShiftᵢ L s) := mem_ext <| by simp
 
+@[grind =]
+lemma setShiftᵢ_union {s t : V} :
+    setShiftᵢ L (s ∪ t) = setShiftᵢ L s ∪ setShiftᵢ L t := mem_ext <| by
+  simp [or_and_right, exists_or]
+
 private lemma setShiftᵢ_graph (t s : V) :
     t = setShiftᵢ L s ↔ (∀ y ∈ t, ∃ x ∈ s, y = shiftᵢ L x) ∧ (∀ x ∈ s, shiftᵢ L x ∈ t) := by
   constructor
@@ -107,6 +114,16 @@ instance setShiftᵢ.defined : 𝚺ᴬ₁-Function₁[V] setShiftᵢ L via setSh
   .mk fun v ↦ by simp [setShiftᵢGraph, setShiftᵢ_graph]
 
 instance setShiftᵢ.definable : 𝚺ᴬ₁-Function₁[V] setShiftᵢ L := setShiftᵢ.defined.to_definable
+
+@[grind =]
+lemma setShiftᵢ_eq_self {s : V} (h : ∀ x ∈ s, shiftᵢ L x = x) : setShiftᵢ L s = s := by
+  apply mem_ext
+  intro y
+  rw [mem_setShiftᵢ_iff]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rwa [h x hx]
+  · exact fun hy ↦ ⟨y, hy, (h y hy).symm⟩
 
 end setShiftᵢ
 
@@ -164,6 +181,7 @@ inductive Stepᵢ (D : V → V → V → Prop) (s r : V) : V → V → V → V �
   | initial {p q d₁ d₂} : r ∈ s → Stepᵢ D s r p q d₁ d₂
   | falsum {p q d₁ d₂} : ^⊥ ∈ s → Stepᵢ D s r p q d₁ d₂
   | weakening {t q d₁ d₂} : t ⊆ s → D d₁ t r → Stepᵢ D s r t q d₁ d₂
+  | shift {t q d₁ d₂} : s = setShiftᵢ L t → r = shiftᵢ L q → D d₁ t q → Stepᵢ D s r t q d₁ d₂
   | cut {p q d₁ d₂} : D d₁ s p → D d₂ (insert p s) r → Stepᵢ D s r p q d₁ d₂
   | andRight {p q d₁ d₂} : r = p ^⋏ q → D d₁ s p → D d₂ s q → Stepᵢ D s r p q d₁ d₂
   | andLeft {p q d₁ d₂} : p ^⋏ q ∈ s → D d₁ (insert p (insert q s)) r → Stepᵢ D s r p q d₁ d₂
@@ -188,6 +206,7 @@ lemma Stepᵢ.mono {D D' : V → V → V → Prop} {s r p q d₁ d₂ : V} (h₁
   | initial h => exact .initial h
   | falsum h => exact .falsum h
   | weakening h hd => exact .weakening h (h₁ _ _ hd)
+  | shift e e' hd => exact .shift e e' (h₁ _ _ hd)
   | cut hd hd' => exact .cut (h₁ _ _ hd) (h₂ _ _ hd')
   | andRight h hd hd' => exact .andRight h (h₁ _ _ hd) (h₂ _ _ hd')
   | andLeft h hd => exact .andLeft h (h₁ _ _ hd)
@@ -206,6 +225,7 @@ private lemma stepᵢ_iff {D : V → V → V → Prop} {s r p q d₁ d₂ : V} :
       r ∈ s ∨
       ^⊥ ∈ s ∨
       (p ⊆ s ∧ D d₁ p r) ∨
+      (s = setShiftᵢ L p ∧ r = shiftᵢ L q ∧ D d₁ p q) ∨
       (D d₁ s p ∧ D d₂ (insert p s) r) ∨
       (r = p ^⋏ q ∧ D d₁ s p ∧ D d₂ s q) ∨
       (p ^⋏ q ∈ s ∧ D d₁ (insert p (insert q s)) r) ∨
@@ -220,11 +240,12 @@ private lemma stepᵢ_iff {D : V → V → V → Prop} {s r p q d₁ d₂ : V} :
       (^∃ p ∈ s ∧ D d₁ (insert (freeᵢ L p) (setShiftᵢ L s)) (shiftᵢ L r)) := by
   constructor
   · rintro (_ | _) <;> simp [*]
-  · rintro (h | h | ⟨h, hd⟩ | ⟨hd, hd'⟩ | ⟨h, hd, hd'⟩ | ⟨h, hd⟩ | ⟨h, hd⟩ | ⟨h, hd⟩ |
+  · rintro (h | h | ⟨h, hd⟩ | ⟨e, e', hd⟩ | ⟨hd, hd'⟩ | ⟨h, hd, hd'⟩ | ⟨h, hd⟩ | ⟨h, hd⟩ | ⟨h, hd⟩ |
       ⟨h, hd, hd'⟩ | ⟨h, hd⟩ | ⟨h, hd, hd'⟩ | ⟨h, hd⟩ | ⟨h, ht, hd⟩ | ⟨h, ht, hd⟩ | ⟨h, hd⟩)
     · exact .initial h
     · exact .falsum h
     · exact .weakening h hd
+    · exact .shift e e' hd
     · exact .cut hd hd'
     · exact .andRight h hd hd'
     · exact .andLeft h hd
@@ -280,6 +301,7 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
     ( r ∈ s ∨
       (∃ f, !qqFalsumDef f ∧ f ∈ s) ∨
       (!bitSubsetDef p s ∧ !premiseDef C d₁ p r) ∨
+      (!(setShiftᵢGraph L) s p ∧ !(shiftᵢGraph L) r q ∧ !premiseDef C d₁ p q) ∨
       (!premiseDef C d₁ s p ∧ ∃ sp, !insertDef sp p s ∧ !premiseDef C d₂ sp r) ∨
       (!qqAndDef r p q ∧ !premiseDef C d₁ s p ∧ !premiseDef C d₂ s q) ∨
       ((∃ a, !qqAndDef a p q ∧ a ∈ s) ∧
@@ -307,6 +329,8 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
     ( r ∈ s ∨
       (∀ f, !qqFalsumDef f → f ∈ s) ∨
       (!bitSubsetDef p s ∧ !premiseDef C d₁ p r) ∨
+      ((∀ ss, !(setShiftᵢGraph L) ss p → s = ss) ∧ (∀ sr, !(shiftᵢGraph L) sr q → r = sr) ∧
+        !premiseDef C d₁ p q) ∨
       (!premiseDef C d₁ s p ∧ ∀ sp, !insertDef sp p s → !premiseDef C d₂ sp r) ∨
       (!qqAndDef r p q ∧ !premiseDef C d₁ s p ∧ !premiseDef C d₂ s q) ∨
       ((∀ a, !qqAndDef a p q → a ∈ s) ∧
@@ -448,6 +472,13 @@ lemma weakening (hs : IsFormulaSetᵢ L s) (h : t ⊆ s) (hd : Derivableᵢ L t 
   exact of_step (q := 0) (d₂ := 0) hs hr (.weakening h hd)
 
 @[grind →]
+lemma shift (hd : Derivableᵢ L s r) : Derivableᵢ L (setShiftᵢ L s) (shiftᵢ L r) := by
+  have hs : IsFormulaSetᵢ L (setShiftᵢ L s) := IsFormulaSetᵢ.setShiftᵢ_iff.mpr hd.isFormulaSetᵢ
+  have hr : IsFormulaᵢ L (shiftᵢ L r) := hd.isFormulaᵢ.shift
+  obtain ⟨d, hd⟩ := hd
+  exact of_step (d₂ := 0) hs hr (.shift rfl rfl hd)
+
+@[grind →]
 lemma cut (h₁ : Derivableᵢ L s p) (h₂ : Derivableᵢ L (insert p s) r) : Derivableᵢ L s r := by
   have hs := h₁.isFormulaSetᵢ
   have hr := h₂.isFormulaᵢ
@@ -549,6 +580,19 @@ lemma exsLeft (h : ^∃ p ∈ s)
   have hr : IsFormulaᵢ L r := IsSemiformulaᵢ.shift_iff.mp hd.isFormulaᵢ
   obtain ⟨d, hd⟩ := hd
   exact of_step (q := 0) (d₂ := 0) hs hr (.exsLeft h hd)
+
+@[grind →]
+lemma negLeft (h : p ^🡒 ^⊥ ∈ s) (hp : Derivableᵢ L s p) : Derivableᵢ L s ^⊥ :=
+  have hs : IsFormulaSetᵢ L (insert ^⊥ s) := by simp [hp.isFormulaSetᵢ]
+  impLeft h hp (initial hs (by simp))
+
+@[grind .]
+lemma specialize (h : Derivableᵢ L s (^∀ p)) (ht : IsTerm L u) :
+    Derivableᵢ L s (substs1ᵢ L u p) := by
+  have hp : IsSemiformulaᵢ L 1 p := by simpa using h.isFormulaᵢ
+  have hf : IsFormulaSetᵢ L (insert (substs1ᵢ L u p) (insert (^∀ p) s)) := by
+    simp [IsSemiformulaᵢ.substs1 ht hp, hp, h.isFormulaSetᵢ]
+  exact h.cut <| .allLeft (p := p) (by simp) ht (.initial hf (by simp))
 
 @[grind →]
 lemma mp (h₁ : Derivableᵢ L s (p ^🡒 q)) (h₂ : Derivableᵢ L s p) : Derivableᵢ L s q := by

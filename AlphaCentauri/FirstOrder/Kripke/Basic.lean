@@ -223,6 +223,17 @@ lemma disj' {ι} {s : Finset ι} {φ : ι → Semiformulaᵢ L ξ n} :
     induction l using List.induction_with_singleton' <;> simp [*]
   simpa [Finset.disj'] using h s.toList
 
+@[simp, grind =]
+lemma matrixConj {k} {φ : Fin k → Semiformulaᵢ L ξ n} :
+    x ⊩[bv|fv] (Matrix.conj φ) ↔ ∀ i, x ⊩[bv|fv] φ i := by
+  induction k with
+  | zero => simp [Matrix.conj]
+  | succ k ih => simp [Matrix.conj, Matrix.vecTail, Fin.forall_fin_succ, ih]
+
+@[simp, grind =]
+lemma disj₂ {l : List (Semiformulaᵢ L ξ n)} : x ⊩[bv|fv] (⋁l) ↔ ∃ φ ∈ l, x ⊩[bv|fv] φ := by
+  induction l using List.induction_with_singleton' <;> simp [*]
+
 /-- Forcing under an assignment into the domain persists to later worlds. -/
 lemma monotone {n} {bv : Fin n → K.Carrier} (hbv : ∀ i, bv i ∈ K.Domain x)
     (hfv : ∀ i, fv i ∈ K.Domain x) {φ : Semiformulaᵢ L ξ n} (h : x ⊩[bv|fv] φ)

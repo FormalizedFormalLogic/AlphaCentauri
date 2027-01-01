@@ -64,6 +64,16 @@ lemma forces_bracket_iff {κ : Type*} {M : Kripke.Model κ α} {x : M.World}
     · intro hE y Rxy _
       exact hE.mono Rxy
 
+lemma forces_bracket_congr {κ : Type*} {M : Kripke.Model κ α} {x : M.World}
+    (h : ∀ {y : M.World}, y ⊩ B ↔ y ⊩ B') :
+    x ⊩ B.bracket E ↔ x ⊩ B'.bracket E := by
+  induction E with
+  | atom => rfl
+  | falsum => rfl
+  | and _ _ ih₁ ih₂ => exact and_congr ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact or_congr ih₁ ih₂
+  | imp => simp only [bracket_imp, forces_imp (A := B), forces_imp (A := B'), h]
+
 lemma provable_imp_bracket_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B 🡒 (B.bracket E 🡘 E) := by
   classical
   apply Logic.Int.provable_iff_forall_finite_kripke.mpr
@@ -111,6 +121,14 @@ lemma and_and (h₁ : A ▶ A') (h₂ : B ▶ B') : A ⋏ B ▶ A' ⋏ B' :=
 
 lemma or_or (h₁ : A ▶ A') (h₂ : B ▶ B') : A ⋎ B ▶ A' ⋎ B' :=
   orElim (trans h₁ (ofProvable or₁)) (trans h₂ (ofProvable or₂))
+
+lemma conj₂Intro {l : List (Formula α)} (h : ∀ B ∈ l, A ▶ B) : A ▶ ⋀l := by
+  induction l using List.induction_with_singleton with
+  | hnil => exact ofProvable (C_of_conseq Entailment.verum)
+  | hsingle => simpa using h
+  | hcons B l hl ih =>
+    rw [List.conj₂_cons_nonempty hl]
+    exact andIntro (h B List.mem_cons_self) (ih fun C hC ↦ h C (List.mem_cons_of_mem _ hC))
 
 /-- The rule `atomImp` holds for `⊥` as well, even without its premise. -/
 lemma bot_imp : ⊥ 🡒 A ▶ ⊥ 🡒 B := ofProvable (C_of_conseq efq)

@@ -29,14 +29,10 @@ open Bootstrapping
 
 /-- In `𝗛𝗔`, every `𝚺ᴬ₁` sentence is equivalent to an instance of the truth predicate for `𝚺ᴬ₁`
 sentences at a numeral. -/
-lemma HeytingArithmetic.exists_provable_partialTrue_iff {ρ : ArithmeticSentence}
+lemma HeytingArithmetic.provable_partialTrue_iff_of_hierarchy {ρ : ArithmeticSentence}
     (hρ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ρ) :
-    ∃ n : ℕ, 𝗛𝗔 ⊢ (partialTrue 𝚺 0).valⁱ/[n] 🡘 ρⁱ := by
-  obtain ⟨n, h⟩ : ∃ n : ℕ, 𝗣𝗔 ⊢ (partialTrue 𝚺 0).val/[n] 🡘 ρ := by
-    use ⌜hρ.prenex.val⌝
-    rw [Sentence.coe_quote]
-    exact Peano.provable_partialTrue_iff_of_hierarchy hρ
-  use n
+    𝗛𝗔 ⊢ (partialTrue 𝚺 0).valⁱ/[⌜hρ.prenex.val⌝] 🡘 ρⁱ := by
+  have h := Peano.provable_partialTrue_iff_of_hierarchy hρ
   rw [Rewriting.subst, ← Semiformula.toIntuitionistic_rew]
   exact E_intro (provable_imp_of_peano (k := 0) hρ (K_left h))
     (provable_imp_of_peano (k := 0) ((partialTrue 𝚺 0).sigma_prop.rew _) (K_right h))
@@ -89,9 +85,9 @@ theorem models_sigma1Preservativity_iff :
   simp only [imp_bShift_subst]
   constructor
   · intro h ρ hρ hσ
-    obtain ⟨n, hn⟩ := HeytingArithmetic.exists_provable_partialTrue_iff hρ
-    replace hn : T ⊢ (partialTrue 𝚺 0).valⁱ/[n] 🡘 ρⁱ := WeakerThan.pbl hn
-    exact C_trans (K_right hn) <| h n <| C_trans (K_left hn) hσ
+    have hn : T ⊢ _ := WeakerThan.pbl <| HeytingArithmetic.provable_partialTrue_iff_of_hierarchy hρ
+    rw [← Sentence.coe_quote] at hn
+    exact C_trans (K_right hn) <| h _ <| C_trans (K_left hn) hσ
   · intro h n
     replace h := h ((partialTrue 𝚺 0).val/[n]) ((partialTrue 𝚺 0).sigma_prop.rew _)
     rwa [Rewriting.subst, Semiformula.toIntuitionistic_rew] at h
@@ -103,8 +99,8 @@ theorem provable_sigma1Preservativity_imp {ρ : ArithmeticSentence}
     (hρ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ρ) :
     𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 T.standardProvability (ρⁱ 🡒 σ) 🡒
       T.standardProvability (ρⁱ 🡒 τ) := by
-  obtain ⟨n, hn⟩ := HeytingArithmetic.exists_provable_partialTrue_iff hρ
-  generalize (n : ClosedSemiterm ℒₒᵣ 0) = t at hn
+  have hn := HeytingArithmetic.provable_partialTrue_iff_of_hierarchy hρ
+  generalize (⌜hρ.prenex.val⌝ : ClosedSemiterm ℒₒᵣ 0) = t at hn
   replace hn : T ⊢ (partialTrue 𝚺 0).valⁱ/[t] 🡘 ρⁱ := WeakerThan.pbl hn
   have h₁ (π : Sentenceᵢ ℒₒᵣ) :
       𝗛𝗔 ⊢ T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ π) ⇜ ![t] 🡘

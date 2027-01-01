@@ -1,5 +1,7 @@
 module
 
+public import AlphaCentauri.FirstOrder.Incompleteness.IndependentFormula
+public import AlphaCentauri.FirstOrder.Arithmetic.HA.Kripke
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Kripke.Leaves
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.ExactHeight
 public import AlphaCentauri.FirstOrder.Kripke.Soundness
@@ -15,7 +17,8 @@ public import AlphaCentauri.ProvabilityLogic.Arithmetic.UniformSolovaySentences
 A propositional formula is provable in intuitionistic propositional logic if and only if `𝗛𝗔`
 proves its interpretation under every realization (de Jongh's theorem). So the
 propositional logic of `𝗛𝗔` is intuitionistic propositional logic. Over countably many variables a
-single realization does this for all formulas at once.
+single realization does this for all formulas at once. The realizations can be restricted to
+disjunctions of `Π₁` sentences, or of double negations of `Σ₁` sentences.
 
 - [AB05]
 - [Tro73]
@@ -54,19 +57,11 @@ lemma forces_upperSetSentence_iff
     z ⊩ (upperSetSentence A R S) ↔ z ∈ S := by
   have hneg : ∀ y, z ⊩ ∼A y ↔ ¬WithLeaves.Rel R z (WithLeaves.leaf y) := by
     intro y
-    rw [Forces.not]
-    constructor
-    · intro h
-      by_contra hy
-      exact h _ hy ((hA y y).mpr rfl)
-    · intro hy z' hz hA'
-      obtain ⟨x, hx⟩ : ∃ x, WithLeaves.Rel R z' (WithLeaves.leaf x) := by
-        cases z' with
-        | world x => exact ⟨x, Std.Refl.refl x⟩
-        | leaf x => exact ⟨x, rfl⟩
-      obtain rfl := (hA y x).mp <|
-        Forces.monotone (K := ofLeaves R M) (fun i ↦ i.elim0) (fun i ↦ i.elim) hA' hx
-      exact hy (IsTrans.trans _ _ _ hz hx)
+    have h₁ : ∀ x, (M x)↓[ℒₒᵣ] ⊧ (A y)ᶜ ↔ y = x := by
+      intro x
+      simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using hA y x
+    rw [forces_not_iff_forall_leaf]
+    simp [h₁, imp_not_comm]
   simp only [upperSetSentence, Forces.disj', Forces.conj', Set.Finite.mem_toFinset,
     Set.mem_ofPred_eq, hneg, not_imp_not]
   exact exists_mem_forall_rel_leaf_iff hS hS'
@@ -126,6 +121,21 @@ lemma forces_exs_not_not_iff_mem {c : WithLeaves P → ℕ} (hc : Function.Injec
 
 end
 
+/-- A realization which, on the variables of `A`, agrees with a finite countermodel of `A` with
+leaves added refutes `A` in `𝗛𝗔`. -/
+lemma unprovable_interpret_of_forces_iff {α : Type*} [DecidableEq α] {κ : Type*}
+    {A : Propositional.Formula α} {N : Propositional.Kripke.Model κ α} [Nonempty N.World]
+    {m : N.World → N.World} (hm : ∀ x, x ≼ m x) (hmax : ∀ x, (m x).IsMaximal) {x₀ : N.World}
+    (hx₀ : x₀ ⊮[N] A) {M : N.World → Type*} [∀ x, ORingStructure (M x)]
+    [∀ x, (M x)↓[ℒₒᵣ] ⊧* 𝗣𝗔] {f : Realization α ℒₒᵣ}
+    (hf : ∀ a, Propositional.Formula.atom a ∈ A.subformulas →
+      ∀ w : (ofLeaves N.Rel M).World, w ⊩ f.val a ↔ (N.addLeaves m hm) w a) :
+    𝗛𝗔 ⊬ A.interpret f := by
+  by_contra h
+  have hK := (forces_interpret_iff (N := N.addLeaves m hm) (fun _ _ ↦ Iff.rfl) hf).mp <|
+    sound_theory h (models_ofLeaves (R := N.Rel) (M := M)) (WithLeaves.world x₀)
+  exact hx₀ <| (forces_addLeaves_world hmax).mp hK
+
 /-- Realizations by arithmetic sentences jointly embed intuitionistic propositional logic
 faithfully into `𝗛𝗔`: a formula is provable in the logic if and only if `𝗛𝗔` proves its
 interpretation under every realization.
@@ -163,10 +173,7 @@ theorem forall_provable_interpret_iff {α : Type*} {A : Propositional.Formula α
         exact (N.addLeaves m hm).val_persistent Rxy hx
       · intro x hx ha
         simpa [← hx _ (hm x)] using ha
-    have hK := (forces_interpret_iff (N := N.addLeaves m hm) (fun _ _ ↦ Iff.rfl)
-      fun a _ ↦ hf a).mp <|
-      sound_theory (h f) (models_ofLeaves (R := N.Rel) (M := M)) (WithLeaves.world x₀)
-    exact hx₀ <| (forces_addLeaves_world hmax).mp hK
+    exact unprovable_interpret_of_forces_iff hm hmax hx₀ (fun a _ ↦ hf a) (h f)
   · intro h f
     exact Propositional.Logic.Int.provable_interpret h
 
@@ -265,9 +272,7 @@ theorem provable_interpret_uniformRealization_iff {A : Propositional.Formula α}
       exact V.val_persistent Rxy hx
     · intro x hx hxa
       simpa [V, ← hx _ (hm x)] using hxa
-  have hK := (forces_interpret_iff (N := V) (fun _ _ ↦ Iff.rfl) hf).mp <|
-    sound_theory h (models_ofLeaves (R := N.Rel) (M := M)) (WithLeaves.world x₀)
-  exact hx₀ <| (forces_addLeaves_world hmax).mp hK
+  exact unprovable_interpret_of_forces_iff hm hmax hx₀ hf h
 
 end
 
@@ -276,6 +281,136 @@ theorem exists_forall_provable_interpret_iff (α : Type*) [Countable α] :
       𝗛𝗔 ⊢ A.interpret f ↔ 𝐈𝐧𝐭 ⊢ A := by
   have := Encodable.ofCountable α
   exact ⟨uniformRealization, fun _ ↦ provable_interpret_uniformRealization_iff⟩
+
+section
+
+universe u
+
+variable {α : Type u} {g : ArithmeticSentence → Sentenceᵢ ℒₒᵣ} {Q : ArithmeticSentence → Prop}
+
+/-- Suppose that, for any family of `Σ₁` sentences separating the leaves, every set of leaves can be
+avoided by a sentence `g σ` with `Q σ`. Then a formula unprovable in intuitionistic propositional
+logic has an unprovable interpretation by disjunctions of such sentences. -/
+private lemma exists_unprovable_interpret_disj
+    (H : ∀ (P : Type u) [Finite P] [Nonempty P] (R : P → P → Prop) [Std.Refl R] [IsTrans P R]
+      (M : P → Type) [∀ x, ORingStructure (M x)] [∀ x, (M x)↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+      (θ : P → ArithmeticSentence), (∀ x, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θ x)) →
+      (∀ x y, (M y)↓[ℒₒᵣ] ⊧ θ x ↔ x = y) → ∀ I : Set P, ∃ σ, Q σ ∧
+        ∀ w : (ofLeaves R M).World, w ⊩ g σ ↔ ∀ y, WithLeaves.Rel R w (WithLeaves.leaf y) → y ∉ I)
+    {A : Propositional.Formula α} (hA : 𝐈𝐧𝐭 ⊬ A) :
+    ∃ f : Realization α ℒₒᵣ, 𝗛𝗔 ⊬ A.interpret f ∧
+      ∀ a, ∃ s : List ArithmeticSentence, s ≠ [] ∧ (∀ σ ∈ s, Q σ) ∧ f.val a = ⋁(s.map g) := by
+  classical
+  replace hA := (not_congr Propositional.Logic.Int.provable_iff_forall_finite_kripke).mp hA
+  push Not at hA
+  obtain ⟨κ, N, _, _, hN⟩ := hA
+  obtain ⟨x₀, hx₀⟩ := not_forall.mp hN
+  have : Nonempty N.World := ⟨x₀⟩
+  choose m hm hmax using exists_rel_isMaximal (M := N)
+  let V := N.addLeaves m hm
+  obtain ⟨c, hc⟩ := exists_injective_nat N.World
+  obtain ⟨ξ, hξ, h⟩ := exists_independent_formula (T := 𝗣𝗔) 𝚺
+  have h₁ (x) : ∃ (M : Type) (_ : ORingStructure M), M↓[ℒₒᵣ] ⊧* 𝗣𝗔 ∧
+      ∀ k : ℕ, M↓[ℒₒᵣ] ⊧ ξ/[k] ↔ k = c x := by
+    by_contra! h₂
+    let U : ArithmeticTheory := 𝗣𝗔 ∪ .range fun k : ℕ ↦ bif k = c x then ξ/[k] else ∼ξ/[k]
+    have h₃ : 𝗣𝗔 ⊆ U := Set.subset_union_left
+    have : 𝗘𝗤 ℒₒᵣ ⪯ U := .trans (𝓣 := 𝗣𝗔) inferInstance <| Axiomatized.le_of_subset h₃
+    apply (consistent_iff_unprovable_bot (𝓢 := U)).mp (h (· = c x)) <| complete.{0} _ _ _
+    intro M _ hM
+    obtain ⟨k, hk⟩ := h₂ M inferInstance <| hM.of_subset h₃
+    have := hM.models_set <| .inr ⟨k, rfl⟩
+    by_cases e : k = c x <;> simp_all
+  choose M _ hPA hM using h₁
+  have : ∀ x, (M x)↓[ℒₒᵣ] ⊧* 𝗣𝗔 := hPA
+  choose σ hQ hσ using H N.World N.Rel M (fun x ↦ ξ/[↑(c x)])
+    (fun _ ↦ by simp [hξ.hierarchy]) (fun x y ↦ by simp [hM, hc.eq_iff])
+  let s (a : α) : List ArithmeticSentence :=
+    σ Set.univ :: {z | V z a}.toFinite.toFinset.toList.map
+      fun z ↦ σ {y | ¬WithLeaves.Rel N.Rel z (WithLeaves.leaf y)}
+  let f : Realization α ℒₒᵣ := ⟨fun a ↦ ⋁((s a).map g)⟩
+  have hf : ∀ a (w : (ofLeaves N.Rel M).World), w ⊩ f.val a ↔ V w a := by
+    intro a w
+    have huniv : ¬w ⊩ g (σ Set.univ) := by
+      rw [hσ]
+      intro h
+      obtain ⟨y, hy⟩ := exists_rel_leaf (R := N.Rel) w
+      exact h y hy trivial
+    have hmem : w ⊩ f.val a ↔ ∃ z ∈ {z | V z a}, ∀ y, WithLeaves.Rel N.Rel w (WithLeaves.leaf y) →
+        WithLeaves.Rel N.Rel z (WithLeaves.leaf y) := by
+      simp [f, s, Forces.disj₂, huniv, hσ]
+    apply hmem.trans
+    apply exists_mem_forall_rel_leaf_iff
+    · intro x y Rxy hx
+      exact V.val_persistent Rxy hx
+    · intro x hx ha
+      simpa [V, ← hx _ (hm x)] using ha
+  use f, unprovable_interpret_of_forces_iff hm hmax hx₀ (fun a _ ↦ hf a)
+  intro a
+  have hs : ∀ τ ∈ s a, Q τ := by
+    intro τ hτ
+    rcases List.mem_cons.mp hτ with rfl | hτ
+    · exact hQ _
+    · obtain ⟨z, -, rfl⟩ := List.mem_map.mp hτ
+      exact hQ _
+  exact ⟨s a, List.cons_ne_nil _ _, hs, rfl⟩
+
+/-- A formula unprovable in intuitionistic propositional logic has an interpretation unprovable in
+`𝗛𝗔` by disjunctions of `Π₁` sentences `∀¹ ∼δ` with `δ` bounded.
+
+- [Tro73] -/
+theorem exists_unprovable_interpret_disj_pi1 {A : Propositional.Formula α} (h : 𝐈𝐧𝐭 ⊬ A) :
+    ∃ f : Realization α ℒₒᵣ, 𝗛𝗔 ⊬ A.interpret f ∧ ∀ a, ∃ s : List ArithmeticSentence, s ≠ [] ∧
+      (∀ π ∈ s, ∃ δ : ArithmeticSemisentence 1, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 δ ∧ π = ∀¹ ∼δ) ∧
+      f.val a = ⋁(s.map fun π ↦ πⁱ) := by
+  apply exists_unprovable_interpret_disj (hA := h)
+  intro P _ _ R _ _ M _ _ θ hθ hM I
+  classical
+  let σ : ArithmeticSentence := ⩖ x ∈ I.toFinite.toFinset, θ x
+  obtain ⟨δ, hδ⟩ := ISigma1.exists_matrix_provable_of_sentence (σ := σ) (by simp [σ, hθ])
+  have hb : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 δ.val := .bounded _ _ _ δ.bounded
+  use ∀¹ ∼δ.val, ⟨δ.val, hb, rfl⟩
+  intro w
+  rw [forces_toIntuitionistic_all_neg_iff models_ofLeaves hb, forces_not_iff_forall_leaf]
+  apply forall₂_congr
+  intro y _
+  apply not_congr
+  have : (M y)↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (U := 𝗣𝗔) inferInstance
+  have e : (M y)↓[ℒₒᵣ] ⊧ σ ↔ (M y)↓[ℒₒᵣ] ⊧ (∃¹ δ.val : ArithmeticSentence) := by
+    simpa [models_iff] using
+      consequence_iff.mp (Theory.Proof.sound hδ) (M y) inferInstance
+  rw [show (M y)↓[ℒₒᵣ] ⊧ (∃¹ δ.val : ArithmeticSentence)ⁱᶜ ↔ (M y)↓[ℒₒᵣ] ⊧ σ by
+    simpa [models_iff, Semiformula.eval_toClassical_toIntuitionistic] using e.symm]
+  have hM' : ∀ x, (M y)↓[ℒₒᵣ] ⊧ θ x ↔ x = y := fun x ↦ hM x y
+  simp only [models_iff] at hM' ⊢
+  simp [σ, hM']
+
+/-- A formula unprovable in intuitionistic propositional logic has an interpretation unprovable in
+`𝗛𝗔` by disjunctions of double negations of `Σ₁` sentences.
+
+- [Tro73] -/
+theorem exists_unprovable_interpret_disj_not_not_sigma1 {A : Propositional.Formula α}
+    (h : 𝐈𝐧𝐭 ⊬ A) :
+    ∃ f : Realization α ℒₒᵣ, 𝗛𝗔 ⊬ A.interpret f ∧ ∀ a, ∃ s : List ArithmeticSentence, s ≠ [] ∧
+      (∀ σ ∈ s, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) ∧ f.val a = ⋁(s.map fun σ ↦ ∼∼σⁱ) := by
+  apply exists_unprovable_interpret_disj (hA := h)
+  intro P _ _ R _ _ M _ _ θ hθ hM I
+  classical
+  have := Fintype.ofFinite P
+  let σ : ArithmeticSentence :=
+    ⩕ x ∈ I.toFinite.toFinset, ⩖ y ∈ ({y | y ≠ x} : Set P).toFinite.toFinset, θ y
+  use σ, by simp [σ, hθ]
+  intro w
+  rw [forces_not_not_iff_forall_leaf]
+  apply forall₂_congr
+  intro y _
+  have hM' : ∀ x, (M y)↓[ℒₒᵣ] ⊧ θ x ↔ x = y := fun x ↦ hM x y
+  simp only [models_iff] at hM'
+  rw [forces_leaf_iff, Semiformula.eval_toClassical_toIntuitionistic]
+  simp [σ, Matrix.empty_eq, Empty.eq_elim, hM']
+  grind
+
+end
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic
 

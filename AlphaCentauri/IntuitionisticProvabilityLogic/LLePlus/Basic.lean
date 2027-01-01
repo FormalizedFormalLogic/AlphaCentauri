@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 
 /-!
-# The logic `LLe⁺`
+# The logic `𝐋𝐋𝐞⁺`
 
-Leivant's translation, and the extension of `iGL` by the completeness principle for atoms and by
+Leivant's translation, and the extension of `𝐢𝐆𝐋` by the completeness principle for atoms and by
 Leivant's principle in the form given by the translation.
 
 - [AM18]

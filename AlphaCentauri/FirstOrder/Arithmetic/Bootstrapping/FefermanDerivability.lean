@@ -212,9 +212,9 @@ lemma exsLeft (hp : IsSemiformulaᵢ ℒₒᵣ 1 p)
   rwa [← e]
 
 lemma fvSubst (hu : IsSemitermVec ℒₒᵣ (len u) 0 u) (h : FefermanDerivableᵢ τ s p) :
-    FefermanDerivableᵢ τ (setFvSubstᵢ ℒₒᵣ u s) (fvSubstᵢ ℒₒᵣ u p) :=
+    FefermanDerivableᵢ τ (fvSubstImageᵢ ℒₒᵣ u s) (fvSubstᵢ ℒₒᵣ u p) :=
   of_premise (fun a ha d ↦ by
-    simpa [setFvSubstᵢ_union, setFvSubstᵢ_eq_self fun x hx ↦ (ha x hx).1] using d.fvSubst hu) h
+    simpa [fvSubstImageᵢ_union, fvSubstImageᵢ_eq_self fun x hx ↦ (ha x hx).1] using d.fvSubst hu) h
 
 /-- Cut for a coded finite set of formulas. -/
 lemma cut_set {τ : 𝚺ᴬ₁.Semisentence 1} (hs : IsFormulaSetᵢ ℒₒᵣ s)

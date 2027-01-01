@@ -91,6 +91,56 @@ noncomputable def terminalOf (M : Model κ α) [IsConverseWellFounded _ M.MRel] 
   have h := ConverseWellFounded.iff_has_max.mp IsConverseWellFounded.cwf X hX
   ⟨h.choose, h.choose_spec⟩
 
+/-! ### Reachability -/
+
+section Reaches
+
+variable {x y z : M.World}
+
+/-- Some world sees `x`. -/
+def IsAccessible (x : M.World) : Prop := ∃ y : M.World, y ⊏ x
+
+@[grind →]
+lemma isAccessible_of_mRel (h : x ⊏ y) : IsAccessible y := ⟨x, h⟩
+
+/-- `x ◀ y` if `z ≼ y` for some `z` with `z = x` or `x ⊏ z`. -/
+def Reaches : M.World → M.World → Prop := Relation.Comp (Relation.ReflGen M.MRel) M.IRel
+
+@[inherit_doc]
+scoped infix:60 " ◀ " => Reaches
+
+@[grind =]
+lemma reaches_iff : x ◀ y ↔ x ≼ y ∨ ∃ z : M.World, x ⊏ z ∧ z ≼ y := by
+  simp [Reaches, Relation.Comp, Relation.reflGen_iff, or_and_right, exists_or]
+
+@[grind →] lemma reaches_of_iRel (h : x ≼ y) : x ◀ y := reaches_iff.mpr <| .inl h
+
+@[grind →]
+lemma reaches_of_mRel (h : x ⊏ y) : x ◀ y := reaches_iff.mpr <| .inr ⟨y, h, M.iRel_refl y⟩
+
+@[simp, grind .] lemma reaches_refl (x : M.World) : x ◀ x := reaches_of_iRel <| M.iRel_refl x
+
+instance : Std.Refl (Reaches (M := M)) := ⟨reaches_refl⟩
+
+@[grind →]
+lemma mRel_of_reaches_mRel [IsTrans _ M.MRel] (h₁ : x ◀ y) (h₂ : y ⊏ z) : x ⊏ z := by
+  rcases reaches_iff.mp h₁ with h₁ | ⟨w, Rxw, Rwy⟩
+  · exact M.mRel_of_iRel_mRel h₁ h₂
+  · exact _root_.trans Rxw <| M.mRel_of_iRel_mRel Rwy h₂
+
+instance [IsTrans _ M.MRel] : IsTrans _ (Reaches (M := M)) where
+  trans x y z h₁ h₂ := by
+    rcases reaches_iff.mp h₂ with h₂ | ⟨w, Ryw, Rwz⟩
+    · grind
+    · exact reaches_iff.mpr <| .inr ⟨w, mRel_of_reaches_mRel h₁ Ryw, Rwz⟩
+
+/-- `y` sees `x`, and every world that sees `x` reaches `y`. -/
+structure IsImmediatePredecessor (y x : M.World) : Prop where
+  mRel : y ⊏ x
+  reaches {z : M.World} : z ⊏ x → z ◀ y
+
+end Reaches
+
 end Model
 
 namespace Model.World

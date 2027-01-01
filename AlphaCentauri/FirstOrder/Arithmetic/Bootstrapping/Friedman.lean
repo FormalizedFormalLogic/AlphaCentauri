@@ -309,7 +309,7 @@ lemma isInductionAxiomᵢ_friedmanTranslationᵢ (ha : IsFormulaᵢ ℒₒᵣ a)
 private lemma fefermanProvableᵢ_friedmanTranslationᵢ_of_isAxiom (ha : IsSentenceᵢ ℒₒᵣ a)
     (hp : IsSentenceᵢ ℒₒᵣ p) (h : HeytingArithmetic.IsAxiom p) :
     FefermanProvableᵢ HeytingArithmetic.isAxiom.val (friedmanTranslationᵢ ℒₒᵣ a p) := by
-  have h' := HeytingArithmetic.models_isAxiom_iff.mpr h
+  have h' : V ⊧/![p] HeytingArithmetic.isAxiom.val := by simpa using h
   rcases h with ⟨σ, hσ, rfl⟩ | h
   · use {⌜σ⌝}
     and_intros
@@ -319,8 +319,8 @@ private lemma fefermanProvableᵢ_friedmanTranslationᵢ_of_isAxiom (ha : IsSent
     · rw [Sentenceᵢ.quote_def]
       exact .friedmanTranslation_of_hasCoherentAntecedents ha (by simp) _
         (by simpa using IntuitionisticPeanoMinus.hasCoherentAntecedents σ hσ) (by simp)
-  · exact .of_axiom (hp.friedmanTranslation ha) <| HeytingArithmetic.models_isAxiom_iff.mpr <|
-      .inr <| isInductionAxiomᵢ_friedmanTranslationᵢ ha.isFormulaᵢ h
+  · exact .of_axiom (hp.friedmanTranslation ha) <| by
+      simp [HeytingArithmetic.IsAxiom, isInductionAxiomᵢ_friedmanTranslationᵢ ha.isFormulaᵢ h]
 
 /-- Inside a model of `𝗜𝚺₁`, the theorems of `𝗛𝗔` are closed under the Friedman translation by the
 code of a sentence.
@@ -334,7 +334,7 @@ theorem FefermanProvableᵢ.friedmanTranslation_heytingArithmetic (ha : IsSenten
   intro x hx
   obtain ⟨q, hq, rfl⟩ := mem_setFriedmanTranslationᵢ_iff.mp hx
   exact fefermanProvableᵢ_friedmanTranslationᵢ_of_isAxiom ha (hs q hq).1 <|
-    HeytingArithmetic.models_isAxiom_iff.mp (hs q hq).2
+    (by simpa using (hs q hq).2)
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 

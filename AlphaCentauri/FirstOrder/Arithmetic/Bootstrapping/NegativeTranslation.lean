@@ -487,7 +487,7 @@ private lemma fefermanProvableᵢ_of_inductionR {p : V} (hp : InductionR (fun _ 
   and_intros
   · intro y hy
     obtain rfl : y = x := by simpa using hy
-    exact ⟨hx, HeytingArithmetic.models_isAxiom_iff.mpr hax⟩
+    exact ⟨hx, by simpa using hax⟩
   have dH : Derivableᵢ ℒₒᵣ ({x} : V) (qqSuccIndᵢ (doubleNegationᵢ ℒₒᵣ K)) := by
     rw [← eHk]
     exact .of_qqAlls hHk₁ hfk (.initial hu (by simp [← hx']))
@@ -514,7 +514,7 @@ private lemma fefermanProvableᵢ_of_mem_axiomClass {p : V} (hp : p ∈ 𝗣𝗔
     rw [← Sentence.quote_doubleNegation]
     apply FefermanProvableᵢ.of_provable (T := 𝗶𝗣𝗔⁻)
     · intro π hπ
-      exact HeytingArithmetic.models_isAxiom_iff.mpr (.inl ⟨π, hπ, rfl⟩)
+      simp [HeytingArithmetic.IsAxiom, hπ]
     · exact PeanoMinus.provable_iff_doubleNegation.mp (Entailment.by_axm hm)
   · exact fefermanProvableᵢ_of_inductionR h hσ
 
@@ -738,7 +738,7 @@ private lemma refutable_of_derivation {d : V} (hd : Derivation 𝗣𝗔 d) : Ref
     obtain ⟨u, hu, e⟩ := fefermanProvableᵢ_of_mem_axiomClass
       (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩) hσ
     have hu' : ∀ x ∈ u, IsSentenceᵢ ℒₒᵣ x ∧ HeytingArithmetic.IsAxiom x := fun x hx ↦
-      ⟨(hu x hx).1, HeytingArithmetic.models_isAxiom_iff.mp (hu x hx).2⟩
+      ⟨(hu x hx).1, by simpa using (hu x hx).2⟩
     use u, hu'
     rw [fstIdx_axm]
     have hΓ := isFormulaSetᵢ_union_negImage hs hu'
@@ -764,7 +764,7 @@ theorem fefermanProvableᵢ_doubleNegationᵢ_of_provable_peano {p : V} (h : Pro
   have hA : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ p) := hp.doubleNegationᵢ
   have hC : IsFormulaᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p)) := hp.neg.doubleNegationᵢ
   use u, fun x hx ↦
-    ⟨(hu x hx).1, HeytingArithmetic.models_isAxiom_iff.mpr (hu x hx).2⟩
+    ⟨(hu x hx).1, by simpa using (hu x hx).2⟩
   apply Derivableᵢ.cut (p := doubleNegationᵢ ℒₒᵣ (neg ℒₒᵣ p) ^🡒 ^⊥)
   · apply Derivableᵢ.impRight
     apply Derivableᵢ.weakening (by simp [hC, hu']) _ e

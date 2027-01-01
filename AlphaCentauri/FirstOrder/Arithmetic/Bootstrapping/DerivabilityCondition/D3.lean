@@ -842,12 +842,11 @@ lemma FefermanProvableAtᵢ.subst_iff (ψ : Semisentenceᵢ ℒₒᵣ n)
       (provableAtᵢ_termGraph H (s i) w)
     intro j
     cases j using Fin.cases <;> simp [f, u, x]
-  have hEQ : 𝗘𝗤ᵢ ℒₒᵣ ⊆ (𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]).theory := fun σ h ↦ .equal σ h
+  have hEQ : 𝗘𝗤ᵢ ℒₒᵣ ⊆ 𝗛𝗔 := fun σ h ↦ .inl (.equal σ h)
   have hR : 𝗛𝗔 ⊢ ∀¹* ((Matrix.conj fun i ↦
         (ᵢ“#(Fin.castAdd m i) = !!(t i)” : Semisentenceᵢ ℒₒᵣ (n + m))) 🡒
       (ψ ⇜ (fun i ↦ #(Fin.castAdd m i)) 🡘 ψ ⇜ t)) :=
-    HeytingArithmetic.provable_iff.mpr <|
-      InductionCalculus.provable_allClosure_eq_imp_subst_iff hEQ ψ _ t
+    Theoryᵢ.provable_allClosure_eq_imp_subst_iff hEQ ψ _ t
   have h := FefermanProvableAtᵢ.mp (.of_allClosure (H _ hR) u) hC
   have e₁ : FefermanProvableAtᵢ τ.val (ψ ⇜ fun i ↦ #(Fin.castAdd m i)) u ↔
       FefermanProvableAtᵢ τ.val ψ x :=

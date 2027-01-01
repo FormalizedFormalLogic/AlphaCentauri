@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.LJ.Theory
 public import AlphaCentauri.FirstOrder.Kripke.Completeness.CanonicalModel
 public import AlphaCentauri.FirstOrder.Kripke.Soundness
 

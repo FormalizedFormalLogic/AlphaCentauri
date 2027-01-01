@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.NegativeTranslation
-public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Friedman
+public import AlphaCentauri.FirstOrder.LJ.Friedman
 
 @[expose] public section
 /-!
@@ -11,19 +11,39 @@ public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Friedman
 
 namespace FFL.FirstOrder.Arithmetic
 
+open Semiformulaᵢ Rewriting Theoryᵢ
+
 namespace HeytingArithmetic
+
+private lemma friedmanTranslation_succIndᵢ (φ : Semipropositionᵢ ℒₒᵣ 1) (A : Propositionᵢ ℒₒᵣ) :
+    (succIndᵢ φ)^[A] = succIndᵢ (φ^[Rew.bShift ▹ A]) := by
+  have e : (Rew.subst ![(‘#0 + 1’ : SyntacticSemiterm ℒₒᵣ 1)]).comp Rew.bShift =
+      (Rew.bShift : Rew ℒₒᵣ ℕ 0 ℕ 1) := by
+    ext x
+    · exact x.elim0
+    · simp [Rew.comp_app]
+  simp [succIndᵢ_eq, Semiformulaᵢ.subst_friedmanTranslation]
+  simp [Rewriting.subst, Semiformulaᵢ.rew_friedmanTranslation,
+    ← TransitiveRewriting.comp_app, e]
+
+private lemma derivable_friedmanTranslation_of_mem (A : Propositionᵢ ℒₒᵣ) {σ : Sentenceᵢ ℒₒᵣ}
+    (hσ : σ ∈ 𝗛𝗔) : 0 ⊢ᴵ[𝗛𝗔] some ((σ : Propositionᵢ ℒₒᵣ)^[A]) := by
+  rcases hσ with hσ | ⟨φ, _, rfl⟩
+  · exact (Derivable.axm (T := 𝗛𝗔) (.inl hσ)).trans_lj <|
+      LJ.Derivation.friedmanTranslationOfHasCoherentAntecedents A _
+        (by simpa using IntuitionisticPeanoMinus.hasCoherentAntecedents σ hσ)
+  · rw [emb_univCl]
+    apply Derivable.friedmanTranslation_allClosure
+    intro w f A
+    rw [← TransitiveRewriting.comp_app, rew_succIndᵢ, friedmanTranslation_succIndᵢ]
+    exact derivable_succInd (D := fun _ ↦ True) Set.subset_union_right trivial
 
 /-- The Friedman translation by `A` of a sequent derivable in Heyting arithmetic is derivable, where
 an empty succedent becomes `A`. -/
 @[grind .]
-lemma derivable_friedmanTranslation {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ}
-    (h : Γ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] Ξ) (A : Propositionᵢ ℒₒᵣ) :
-    Γ.map (·^[A]) ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (Ξ.elim A (·^[A])) :=
-  InductionCalculus.Derivable.friedmanTranslation (fun A σ hσ ↦
-    ⟨(InductionCalculus.Derivation.axm hσ).cutOne <| .ofLJ <|
-      LJ.Derivation.friedmanTranslationOfHasCoherentAntecedents A _
-        (by simpa using IntuitionisticPeanoMinus.hasCoherentAntecedents σ hσ)⟩)
-    (fun _ _ _ ↦ trivial) h A
+lemma derivable_friedmanTranslation {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head ℒₒᵣ} (h : Γ ⊢ᴵ[𝗛𝗔] Ξ)
+    (A : Propositionᵢ ℒₒᵣ) : Γ.map (·^[A]) ⊢ᴵ[𝗛𝗔] some (Ξ.elim A (·^[A])) :=
+  h.friedmanTranslation (fun A _ hσ ↦ derivable_friedmanTranslation_of_mem A hσ) A
 
 /-- If `𝗛𝗔` proves `σ`, then it proves the Friedman translation of `σ` by `A`.
 
@@ -31,9 +51,9 @@ lemma derivable_friedmanTranslation {Γ : LJ.Sequent ℒₒᵣ} {Ξ : LJ.Head �
 - [TvD88] -/
 theorem provable_friedmanTranslation (A : Sentenceᵢ ℒₒᵣ) {σ : Sentenceᵢ ℒₒᵣ}
     (h : 𝗛𝗔 ⊢ σ) : 𝗛𝗔 ⊢ σ^[A] := by
-  apply provable_iff.mpr
-  rw [InductionCalculus.provable_iff_derivable, Rewriting.emb, Semiformulaᵢ.rew_friedmanTranslation]
-  simpa using derivable_friedmanTranslation (provable_iff.mp h) (A : Propositionᵢ ℒₒᵣ)
+  apply derivable_zero_iff.mp
+  rw [Rewriting.emb, Semiformulaᵢ.rew_friedmanTranslation]
+  simpa using derivable_friedmanTranslation (derivable_zero_iff.mpr h) (A : Propositionᵢ ℒₒᵣ)
 
 end HeytingArithmetic
 

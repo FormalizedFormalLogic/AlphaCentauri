@@ -16,17 +16,17 @@ and `δⁱ ⋎ ∼δⁱ`, where `∼δⁱ` is the intuitionistic negation of `δ
 
 namespace FFL.FirstOrder.Arithmetic
 
-open Semiformulaᵢ Rewriting LawfulSyntacticRewriting InductionCalculus
+open Semiformulaᵢ Rewriting LawfulSyntacticRewriting Theoryᵢ
 
 namespace HeytingArithmetic
 
 private lemma derivable_ball_or_bexs {θ θ' : Semipropositionᵢ ℒₒᵣ 1} {s : SyntacticTerm ℒₒᵣ}
-    (h : 0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (free θ ⋎ free θ')) :
-    0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ)) ⋎
+    (h : 0 ⊢ᴵ[𝗛𝗔] some (free θ ⋎ free θ')) :
+    0 ⊢ᴵ[𝗛𝗔] some ((∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ)) ⋎
       (∃¹ (ᵢ“x. x < !!(Rew.bShift s)” ⋏ θ'))) := by
   set D : Propositionᵢ ℒₒᵣ := (∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ)) ⋎
     (∃¹ (ᵢ“x. x < !!(Rew.bShift s)” ⋏ θ')) with hD
-  have h₁ : 0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (ballDNHyp θ D s) := by
+  have h₁ : 0 ⊢ᴵ[𝗛𝗔] some (ballDNHyp θ D s) := by
     apply Derivable.all_intro
     rw [free_ballMatrix]
     simp only [LogicalConnective.HomClass.map_imply, free_bShift]
@@ -56,20 +56,20 @@ private lemma toIntuitionistic_rew_free_comp {n : ℕ} (ω : Rew ℒₒᵣ ℕ n
 
 private lemma derivable_or_neg_of_rew {n : ℕ} {φ : ArithmeticSemiproposition n}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) (ω : Rew ℒₒᵣ ℕ n ℕ 0) :
-    0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((ω ▹ φ)ⁱ ⋎ (ω ▹ ∼φ)ⁱ) := by
+    0 ⊢ᴵ[𝗛𝗔] some ((ω ▹ φ)ⁱ ⋎ (ω ▹ ∼φ)ⁱ) := by
   revert ω
   induction hφ with
   | verum n =>
     intro ω
     apply Derivable.or_intro_left
     simp only [LogicalConnective.HomClass.map_top, Semiformula.toIntuitionistic_verum]
-    exact ⟨.verum⟩
+    exact .of_lj .verum
   | falsum n =>
     intro ω
     apply Derivable.or_intro_right
     simp only [LogicalNeutral.DeMorgan.falsum, LogicalConnective.HomClass.map_top,
       Semiformula.toIntuitionistic_verum]
-    exact ⟨.verum⟩
+    exact .of_lj .verum
   | rel r v =>
     intro ω
     simp
@@ -114,7 +114,7 @@ private lemma derivable_or_neg_of_rew {n : ℕ} {φ : ArithmeticSemiproposition 
     obtain rfl := Set.mem_singleton_iff.mp hR
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht
     have h := derivable_ball_or_bexs (θ := (ω.q ▹ ∼φ)ⁱ) (θ' := (ω.q ▹ φ)ⁱ) (s := ω t) <| by
-      have h : 0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]
+      have h : 0 ⊢ᴵ[𝗛𝗔]
           some (free (ω.q ▹ φ)ⁱ ⋎ free (ω.q ▹ ∼φ)ⁱ) := by
         simpa only [toIntuitionistic_rew_free_comp] using ih (Rew.free.comp ω.q)
       apply Derivable.or_elim h

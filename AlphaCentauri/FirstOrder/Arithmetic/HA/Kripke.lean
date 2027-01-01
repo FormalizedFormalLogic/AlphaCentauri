@@ -3,7 +3,9 @@ module
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Decidable
+public import AlphaCentauri.FirstOrder.Arithmetic.HA.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Kripke
+public import AlphaCentauri.FirstOrder.Kripke.WeaklyClassical
 
 @[expose] public section
 /-!
@@ -12,7 +14,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Kripke
 The classical structure on the domain of any world of a Kripke model of `𝗛𝗔` satisfies every `Π₂`
 theorem of `𝗣𝗔`. A world forces a bounded formula exactly when the formula is true in the classical
 structure on its domain, and this structure is an elementary substructure, for bounded formulas, of
-the one of every later world.
+the one of every later world. The classical structure of a weakly classical world is a model of
+`𝗣𝗔`.
 -/
 
 namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic
@@ -113,5 +116,19 @@ theorem forces_toIntuitionistic_exsItr_iff_eval {K : Kripke.Structure ℒₒᵣ}
         (a : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
       fun _ ↦ funext <| Fin.cases rfl fun _ ↦ rfl
     simp [← h₁, h₂]
+
+/-- In a Kripke model of `𝗛𝗔`, the classical structure on the domain of a weakly classical world is
+a model of `𝗣𝗔`.
+
+- [AH02] -/
+theorem domainStructure_models_peano_of_isWeaklyClassical {K : Kripke.Structure ℒₒᵣ}
+    (hK : K ⊧* 𝗛𝗔) {x : K.World} (hx : K.IsWeaklyClassical x) :
+    (K.domainStructure x).toStruc ⊧* 𝗣𝗔 := by
+  constructor
+  intro σ hσ
+  have h : x ⊩ σᴺ := K.sound_theory
+    (Peano.provable_iff_doubleNegation_heytingArithmetic.mp (Entailment.by_axm hσ)) hK x
+  apply (hx.forces_doubleNegation_iff_eval σ ![]).mp
+  rwa [Matrix.empty_eq fun i : Fin 0 ↦ ((![] : Fin 0 → K.Domain x) i : K.Carrier)]
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

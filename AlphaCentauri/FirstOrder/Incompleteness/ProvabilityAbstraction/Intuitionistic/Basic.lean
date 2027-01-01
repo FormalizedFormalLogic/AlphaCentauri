@@ -218,6 +218,29 @@ theorem formalized_unprovable_unprovability : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 (�
   have h₃ : T₀ ⊢ 𝔅 (∼𝔅 σ) 🡒 𝔅 (𝔅 σ) 🡒 𝔅 ⊥ := D2
   exact contra <| mdp₁ h₃ h₂
 
+/-- If `T ⊬ 𝔅 ⊥`, the formalized disjunction property of `σ` and `τ` is unprovable in `T`, provided
+that `T₀` proves that each of them implies its own provability and that of the other, that they
+exclude each other, and that `𝔅 σ ⋎ 𝔅 τ` implies `σ ⋎ τ`. -/
+theorem unprovable_formalized_disjunction {σ τ : Sentenceᵢ L}
+    [𝔅.FormalizedCompleteOn σ] [𝔅.FormalizedCompleteOn τ]
+    (hστ : T₀ ⊢ σ 🡒 𝔅 τ) (hτσ : T₀ ⊢ τ 🡒 𝔅 σ) (hn : T₀ ⊢ ∼(σ ⋏ τ))
+    (hor : T₀ ⊢ 𝔅 σ ⋎ 𝔅 τ 🡒 σ ⋎ τ) (h : T ⊬ 𝔅 ⊥) : T ⊬ 𝔅 (σ ⋎ τ) 🡒 𝔅 σ ⋎ 𝔅 τ := by
+  by_contra H
+  have h₁ : T₀ ⊢ 𝔅 σ 🡒 𝔅 τ := C_trans (C_trans or₁ hor) <|
+    CA_of_C_of_C hστ (formalized_complete_on (𝔅 := 𝔅))
+  have h₂ : T₀ ⊢ 𝔅 τ 🡒 𝔅 σ := C_trans (C_trans or₂ hor) <|
+    CA_of_C_of_C (formalized_complete_on (𝔅 := 𝔅)) hτσ
+  have h₃ : T₀ ⊢ 𝔅 σ 🡒 𝔅 τ 🡒 𝔅 ⊥ :=
+    C_trans (mono <| WeakerThan.pbl <| CC_of_CK hn) D2
+  have h₄ : T₀ ⊢ 𝔅 σ 🡒 𝔅 ⊥ := mdp₁ h₃ h₁
+  have h₅ : T₀ ⊢ 𝔅 τ 🡒 𝔅 ⊥ := C_trans h₂ h₄
+  have h₆ : T₀ ⊢ 𝔅 ⊥ 🡒 σ ⋎ τ := C_trans (C_trans (mono efq) or₁) hor
+  have h₇ : T₀ ⊢ 𝔅 (𝔅 ⊥) 🡒 𝔅 (σ ⋎ τ) := mono <| WeakerThan.pbl h₆
+  apply h
+  apply löb_theorem (𝔅 := 𝔅)
+  exact C_trans (WeakerThan.pbl h₇) <|
+    C_trans H <| CA_of_C_of_C (WeakerThan.pbl h₄) (WeakerThan.pbl h₅)
+
 end Löb
 
 section Unrefutability

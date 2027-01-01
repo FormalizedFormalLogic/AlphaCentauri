@@ -157,7 +157,7 @@ private lemma provable_imp_subst_of_extends {E : Formula α}
           ∀ a ∈ A.atoms, a ∉ X → (P' ⊧ #a ↔ P ⊧ #a)) :
     𝐈𝐧𝐭 ⊢ E 🡒 A⟦iterSubstitution A X L⟧ := by
   classical
-  apply Logic.Int.provable_of_forall_finite_kripke.{_, w}
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, w}.mpr
   intro κ M _ _ x y Rxy hE
   let _ : PartialOrder κ :=
     { le := M.Rel

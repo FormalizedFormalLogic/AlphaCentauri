@@ -174,15 +174,15 @@ theorem exists_atoms_mem (h : A.ProjectsTo s E) :
 
 end ProjectsTo
 
-/-- Projectivity is projectivity relative to `⊤` in the absence of parameters. -/
-lemma projective_iff_projectiveIn_top [IsEmpty π] {A : Formula α} :
+/-- For a formula without parameters, projectivity is projectivity relative to `⊤`. -/
+lemma projective_iff_projectiveIn_top {A : Formula α} :
     A.Projective ↔ (A⟦fun a ↦ #(.inl a)⟧ : Formula (α ⊕ π)).ProjectiveIn {⊤} := by
-  let q : Substitution (α ⊕ π) α := Sum.elim atom isEmptyElim
+  let q : Substitution (α ⊕ π) α := Sum.elim atom fun _ ↦ ⊥
   constructor
   · rintro ⟨s, hs, h⟩
-    use Sum.elim (fun a ↦ (s a)⟦fun a ↦ #(.inl a)⟧) isEmptyElim, ⊤, rfl
+    use Sum.elim (fun a ↦ (s a)⟦fun a ↦ #(.inl a)⟧) fun a ↦ #(.inr a), ⊤, rfl
     constructor
-    · exact isEmptyElim
+    · exact fun _ ↦ rfl
     · exact fun p ↦ Logic.Int.provable_subst (h p)
     · rw [← subst_comp]
       have h₁ : 𝐈𝐧𝐭 ⊢ (A⟦s⟧⟦fun a ↦ #(.inl a)⟧ : Formula (α ⊕ π)) := Logic.Int.provable_subst hs

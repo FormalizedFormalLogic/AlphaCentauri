@@ -63,6 +63,13 @@ lemma boxTranslation_neg : (∼A).boxTranslation = ⊡(∼A.boxTranslation) := r
 @[simp, grind =]
 lemma boxTranslation_box : (□A).boxTranslation = □A.boxTranslation := rfl
 
+@[simp, grind =]
+lemma boxTranslation_disj₂ :
+    ∀ Γ : List (Formula α), (⋁Γ).boxTranslation = ⋁(Γ.map boxTranslation)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.boxTranslation ⋎ ·) <| boxTranslation_disj₂ (B :: Γ)
+
 end Formula
 
 open Entailment Formula

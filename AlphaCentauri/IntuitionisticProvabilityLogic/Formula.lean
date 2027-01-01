@@ -6,8 +6,8 @@ public import Mathlib.Data.Finset.Preimage
 /-!
 # Intuitionistic modal formulas
 
-Formulas with the connectives `⊥`, `⋏`, `⋎`, `🡒` and `□`, their subformulas, the substitution of
-formulas for atoms, and the action of `□` on finite sets of formulas.
+Formulas with the connectives `⊥`, `⋏`, `⋎`, `🡒` and `□`, their implication depth and subformulas,
+the substitution of formulas for atoms, and the action of `□` on finite sets of formulas.
 -/
 
 @[expose] public section
@@ -60,6 +60,28 @@ lemma imp_inj : A₁ 🡒 A₂ = B₁ 🡒 B₂ ↔ A₁ = B₁ ∧ A₂ = B₂ 
 
 @[simp, grind =]
 lemma box_inj : □A = □B ↔ A = B := Iff.of_eq <| box.injEq _ _
+
+/-! ### Implication depth -/
+
+/-- The maximal number of nested implications of `A` outside of boxes, including those of negations
+and of `⊤`. -/
+@[grind]
+def impDepth : Formula α → ℕ
+  | .atom _  => 0
+  | .falsum  => 0
+  | .and A B => max A.impDepth B.impDepth
+  | .or A B  => max A.impDepth B.impDepth
+  | .imp A B => max A.impDepth B.impDepth + 1
+  | .box _   => 0
+
+@[simp, grind =] lemma impDepth_atom {a : α} : (#a).impDepth = 0 := rfl
+@[simp, grind =] lemma impDepth_bot : (⊥ : Formula α).impDepth = 0 := rfl
+@[simp, grind =] lemma impDepth_top : (⊤ : Formula α).impDepth = 1 := rfl
+@[simp, grind =] lemma impDepth_and : (A ⋏ B).impDepth = max A.impDepth B.impDepth := rfl
+@[simp, grind =] lemma impDepth_or : (A ⋎ B).impDepth = max A.impDepth B.impDepth := rfl
+@[simp, grind =] lemma impDepth_imp : (A 🡒 B).impDepth = max A.impDepth B.impDepth + 1 := rfl
+@[simp, grind =] lemma impDepth_neg : (∼A).impDepth = A.impDepth + 1 := by simp [impDepth]
+@[simp, grind =] lemma impDepth_box : (□A).impDepth = 0 := rfl
 
 @[elab_as_elim, induction_eliminator]
 def rec' {C : Formula α → Sort*}

@@ -29,47 +29,47 @@ implications are inside boxes.
 
 - [AM18]
 -/
-def TNNIL : Formula α → Prop
+def IsTNNIL : Formula α → Prop
   | #_       => True
   | ⊥        => True
-  | .and A B => A.TNNIL ∧ B.TNNIL
-  | .or A B  => A.TNNIL ∧ B.TNNIL
-  | .imp A B => A.ImpModalized ∧ A.TNNIL ∧ B.TNNIL
-  | .box A   => A.TNNIL
+  | .and A B => A.IsTNNIL ∧ B.IsTNNIL
+  | .or A B  => A.IsTNNIL ∧ B.IsTNNIL
+  | .imp A B => A.ImpModalized ∧ A.IsTNNIL ∧ B.IsTNNIL
+  | .box A   => A.IsTNNIL
 
 /-- The class `TNNIL□`: `B` is in `TNNIL` for every `□B` in the formula that is not inside a box.
 
 - [AM18]
 -/
-def TNNILBox : Formula α → Prop
+def IsTNNILBox : Formula α → Prop
   | #_       => True
   | ⊥        => True
-  | .and A B => A.TNNILBox ∧ B.TNNILBox
-  | .or A B  => A.TNNILBox ∧ B.TNNILBox
-  | .imp A B => A.TNNILBox ∧ B.TNNILBox
-  | .box A   => A.TNNIL
+  | .and A B => A.IsTNNILBox ∧ B.IsTNNILBox
+  | .or A B  => A.IsTNNILBox ∧ B.IsTNNILBox
+  | .imp A B => A.IsTNNILBox ∧ B.IsTNNILBox
+  | .box A   => A.IsTNNIL
 
-@[simp, grind .] lemma tnnil_atom : (atom a).TNNIL := trivial
-@[simp, grind .] lemma tnnil_bot : (⊥ : Formula α).TNNIL := trivial
-@[simp, grind =] lemma tnnil_and : (A ⋏ B).TNNIL ↔ A.TNNIL ∧ B.TNNIL := Iff.rfl
-@[simp, grind =] lemma tnnil_or : (A ⋎ B).TNNIL ↔ A.TNNIL ∧ B.TNNIL := Iff.rfl
-@[simp, grind =] lemma tnnil_imp : (A 🡒 B).TNNIL ↔ A.ImpModalized ∧ A.TNNIL ∧ B.TNNIL := Iff.rfl
+@[simp, grind .] lemma isTNNIL_atom : (atom a).IsTNNIL := trivial
+@[simp, grind .] lemma isTNNIL_bot : (⊥ : Formula α).IsTNNIL := trivial
+@[simp, grind =] lemma isTNNIL_and : (A ⋏ B).IsTNNIL ↔ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
+@[simp, grind =] lemma isTNNIL_or : (A ⋎ B).IsTNNIL ↔ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
+@[simp, grind =] lemma isTNNIL_imp : (A 🡒 B).IsTNNIL ↔ A.ImpModalized ∧ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
 @[simp, grind =]
-lemma tnnil_neg : (∼A).TNNIL ↔ A.ImpModalized ∧ A.TNNIL := by simp [FFL.NegAbbrev.neg]
-@[simp, grind .] lemma tnnil_top : (⊤ : Formula α).TNNIL := ⟨trivial, trivial, trivial⟩
-@[simp, grind =] lemma tnnil_box : (□A).TNNIL ↔ A.TNNIL := Iff.rfl
+lemma isTNNIL_neg : (∼A).IsTNNIL ↔ A.ImpModalized ∧ A.IsTNNIL := by simp [FFL.NegAbbrev.neg]
+@[simp, grind .] lemma isTNNIL_top : (⊤ : Formula α).IsTNNIL := ⟨trivial, trivial, trivial⟩
+@[simp, grind =] lemma isTNNIL_box : (□A).IsTNNIL ↔ A.IsTNNIL := Iff.rfl
 
-@[simp, grind .] lemma tnnilBox_atom : (atom a).TNNILBox := trivial
-@[simp, grind .] lemma tnnilBox_bot : (⊥ : Formula α).TNNILBox := trivial
-@[simp, grind =] lemma tnnilBox_and : (A ⋏ B).TNNILBox ↔ A.TNNILBox ∧ B.TNNILBox := Iff.rfl
-@[simp, grind =] lemma tnnilBox_or : (A ⋎ B).TNNILBox ↔ A.TNNILBox ∧ B.TNNILBox := Iff.rfl
-@[simp, grind =] lemma tnnilBox_imp : (A 🡒 B).TNNILBox ↔ A.TNNILBox ∧ B.TNNILBox := Iff.rfl
-@[simp, grind =] lemma tnnilBox_neg : (∼A).TNNILBox ↔ A.TNNILBox := and_iff_left trivial
-@[simp, grind .] lemma tnnilBox_top : (⊤ : Formula α).TNNILBox := ⟨trivial, trivial⟩
-@[simp, grind =] lemma tnnilBox_box : (□A).TNNILBox ↔ A.TNNIL := Iff.rfl
+@[simp, grind .] lemma isTNNILBox_atom : (atom a).IsTNNILBox := trivial
+@[simp, grind .] lemma isTNNILBox_bot : (⊥ : Formula α).IsTNNILBox := trivial
+@[simp, grind =] lemma isTNNILBox_and : (A ⋏ B).IsTNNILBox ↔ A.IsTNNILBox ∧ B.IsTNNILBox := Iff.rfl
+@[simp, grind =] lemma isTNNILBox_or : (A ⋎ B).IsTNNILBox ↔ A.IsTNNILBox ∧ B.IsTNNILBox := Iff.rfl
+@[simp, grind =] lemma isTNNILBox_imp : (A 🡒 B).IsTNNILBox ↔ A.IsTNNILBox ∧ B.IsTNNILBox := Iff.rfl
+@[simp, grind =] lemma isTNNILBox_neg : (∼A).IsTNNILBox ↔ A.IsTNNILBox := and_iff_left trivial
+@[simp, grind .] lemma isTNNILBox_top : (⊤ : Formula α).IsTNNILBox := ⟨trivial, trivial⟩
+@[simp, grind =] lemma isTNNILBox_box : (□A).IsTNNILBox ↔ A.IsTNNIL := Iff.rfl
 
-lemma tnnilBox_iff_forall_mem_atoms :
-    A.TNNILBox ↔ ∀ B, .inr B ∈ A.toPropositional.atoms → B.TNNIL := by
+lemma isTNNILBox_iff_forall_mem_atoms :
+    A.IsTNNILBox ↔ ∀ B, .inr B ∈ A.toPropositional.atoms → B.IsTNNIL := by
   induction A with
   | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB =>
     simp [ihA, ihB, or_imp, forall_and]
@@ -79,28 +79,28 @@ lemma tnnilBox_iff_forall_mem_atoms :
 lemma impFree_toPropositional : A.toPropositional.ImpFree ↔ A.ImpModalized := by
   induction A <;> simp_all
 
-lemma tnnil_iff_nnil_toPropositional : A.TNNIL ↔ A.toPropositional.NNIL ∧ A.TNNILBox := by
+lemma isTNNIL_iff_isNNIL_toPropositional : A.IsTNNIL ↔ A.toPropositional.IsNNIL ∧ A.IsTNNILBox := by
   induction A with
   | and A B ihA ihB | or A B ihA ihB =>
     simp [ihA, ihB, and_and_and_comm]
   | imp A B ihA ihB =>
     have := impFree_toPropositional (A := A)
-    have := Propositional.Formula.ImpFree.nnil (A := A.toPropositional)
-    simp only [tnnil_imp, toPropositional_imp, Propositional.Formula.nnil_imp, tnnilBox_imp]
+    have := Propositional.Formula.ImpFree.isNNIL (A := A.toPropositional)
+    simp only [isTNNIL_imp, toPropositional_imp, Propositional.Formula.isNNIL_imp, isTNNILBox_imp]
     tauto
   | _ => simp
 
 @[grind →]
-lemma TNNIL.tnnilBox (h : A.TNNIL) : A.TNNILBox := (tnnil_iff_nnil_toPropositional.mp h).right
+lemma IsTNNIL.isTNNILBox (h : A.IsTNNIL) : A.IsTNNILBox := (isTNNIL_iff_isNNIL_toPropositional.mp h).right
 
-lemma TNNIL.of_mem_subfmls [DecidableEq α] (h : A.TNNIL) (hB : B ∈ A.subfmls) : B.TNNIL := by
+lemma IsTNNIL.of_mem_subfmls [DecidableEq α] (h : A.IsTNNIL) (hB : B ∈ A.subfmls) : B.IsTNNIL := by
   induction A with
   | atom | falsum => simp_all [subfmls]
   | and | or | imp | box =>
     simp only [subfmls, Finset.mem_insert, Finset.mem_union] at hB
     grind
 
-lemma exists_impModalized_and_not_tnnil : ∃ A : Formula α, A.ImpModalized ∧ ¬A.TNNIL :=
+lemma exists_impModalized_and_not_isTNNIL : ∃ A : Formula α, A.ImpModalized ∧ ¬A.IsTNNIL :=
   ⟨□(∼⊤), by simp⟩
 
 /-! ### The approximations -/
@@ -157,28 +157,28 @@ lemma toPropositional_tnnilApprox :
     A.tnnilApprox.toPropositional = nnilApprox A.tnnilBoxApprox.toPropositional :=
   toPropositional_ofPropositional
 
-private lemma tnnil_tnnilApprox_of_tnnilBox (h : A.tnnilBoxApprox.TNNILBox) :
-    A.tnnilApprox.TNNIL := by
-  apply tnnil_iff_nnil_toPropositional.mpr
-  rw [tnnilBox_iff_forall_mem_atoms, toPropositional_tnnilApprox]
+private lemma isTNNIL_tnnilApprox_of_tnnilBox (h : A.tnnilBoxApprox.IsTNNILBox) :
+    A.tnnilApprox.IsTNNIL := by
+  apply isTNNIL_iff_isNNIL_toPropositional.mpr
+  rw [isTNNILBox_iff_forall_mem_atoms, toPropositional_tnnilApprox]
   and_intros
-  · exact Propositional.Formula.nnil_nnilApprox _
+  · exact Propositional.Formula.isNNIL_nnilApprox _
   · intro B hB
-    exact tnnilBox_iff_forall_mem_atoms.mp h B <|
+    exact isTNNILBox_iff_forall_mem_atoms.mp h B <|
       Multiset.mem_of_subset (Propositional.Formula.atoms_nnilApprox_subset _) hB
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem tnnilBox_tnnilBoxApprox (A : Formula α) : A.tnnilBoxApprox.TNNILBox := by
+theorem isTNNILBox_tnnilBoxApprox (A : Formula α) : A.tnnilBoxApprox.IsTNNILBox := by
   induction A with
   | atom | falsum => simp
   | and | or | imp => simp_all
-  | box A ih => exact tnnil_tnnilApprox_of_tnnilBox ih
+  | box A ih => exact isTNNIL_tnnilApprox_of_tnnilBox ih
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem tnnil_tnnilApprox (A : Formula α) : A.tnnilApprox.TNNIL :=
-  tnnil_tnnilApprox_of_tnnilBox (tnnilBox_tnnilBoxApprox A)
+theorem isTNNIL_tnnilApprox (A : Formula α) : A.tnnilApprox.IsTNNIL :=
+  isTNNIL_tnnilApprox_of_tnnilBox (isTNNILBox_tnnilBoxApprox A)
 
 end Formula
 

@@ -388,6 +388,43 @@ theorem substInner (hs : ∀ B, L ⊢ B → L ⊢ B.substVar θ) (h : L ⊢ A) :
   rw [hB.1.substInner_eq]
   exact hs B hB.2
 
+lemma minimal : Entailment.Minimal L where
+  mdp := hL.mdp
+  neg_equiv := hL.of_provable_IPC Entailment.neg_equiv
+  verum := hL.of_provable_IPC Entailment.verum
+  implyK := hL.of_provable_IPC Entailment.implyK
+  implyS := hL.of_provable_IPC Entailment.implyS
+  and₁ := hL.of_provable_IPC Entailment.and₁
+  and₂ := hL.of_provable_IPC Entailment.and₂
+  and₃ := hL.of_provable_IPC Entailment.and₃
+  or₁ := hL.of_provable_IPC Entailment.or₁
+  or₂ := hL.of_provable_IPC Entailment.or₂
+  or₃ := hL.of_provable_IPC Entailment.or₃
+
+/-- Finitely many theorems of `L` follow in `Logic.IPC` from one theorem of `L` in which no variable
+occurs outside of boxes. -/
+lemma exists_outerClosed_imp {X : Set (Formula (ν ⊕ π))} (hX : X.Finite) (h : ∀ A ∈ X, L ⊢ A) :
+    ∃ E, E.OuterClosed ∧ L ⊢ E ∧ ∀ A ∈ X, Logic.IPC ⊢ E 🡒 A := by
+  have := hL.minimal
+  have h₁ {A} (hA : L ⊢ A) : ∃ E, E.OuterClosed ∧ L ⊢ E ∧ Logic.IPC ⊢ E 🡒 A := by
+    obtain ⟨Δ, hΔ, h⟩ := (hL A).mp hA
+    clear hA
+    induction Δ generalizing A with
+    | nil => exact ⟨⊤, outerClosed_top, Entailment.verum, C_of_conseq <| FiniteContext.emptyPrf h⟩
+    | cons B Δ ih =>
+      obtain ⟨E, hE, h₁, h₂⟩ := ih (fun C hC ↦ hΔ C <| .tail _ hC) <| FiniteContext.deduct h
+      have hB := hΔ B <| .head _
+      exact ⟨E ⋏ B, ⟨hE, hB.1⟩, K_intro h₁ hB.2, CK_iff_CC.mpr h₂⟩
+  induction X, hX using Set.Finite.induction_on with
+  | empty => exact ⟨⊤, outerClosed_top, Entailment.verum, by simp⟩
+  | @insert A X _ _ ih =>
+    obtain ⟨E, hE, h₂, h₃⟩ := h₁ <| h A <| .inl rfl
+    obtain ⟨F, hF, h₄, h₅⟩ := ih fun B hB ↦ h B <| .inr hB
+    use E ⋏ F, ⟨hE, hF⟩, K_intro h₂ h₄
+    rintro B (rfl | hB)
+    · exact C_trans and₁ h₃
+    · exact C_trans and₂ <| h₅ B hB
+
 end OuterClosedAxiomatizable
 
 /-- - [Moj22] -/

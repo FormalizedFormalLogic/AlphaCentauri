@@ -101,6 +101,22 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_imp
   rw [Semiformula.toIntuitionistic_and] at h
   exact h
 
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_and_imp
+    {χ : Semisentenceᵢ ℒₒᵣ n} (h : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ)) :
+    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ ⋏ T.standardProvabilityAt ψ 🡒
+      T.standardProvabilityAt χ) := by
+  have h := provable_imp_of_models
+    (φ := fefermanProvableAtᵢ (Presentation.formula T).val φ ⋏
+      fefermanProvableAtᵢ (Presentation.formula T).val ψ)
+    (hierarchy_fefermanProvableAtᵢ (Presentation.formula T).sigma_prop χ)
+    fun M _ _ v h' ↦ by
+      obtain ⟨h₁, h₂⟩ : FefermanProvableAtᵢ (Presentation.formula T).val φ v ∧
+          FefermanProvableAtᵢ (Presentation.formula T).val ψ v := by simpa using h'
+      have h₃ := FefermanProvableAtᵢ.of_allClosure (.of_presentation h) v
+      simpa using h₃.mp (h₁.and h₂)
+  rw [Semiformula.toIntuitionistic_and] at h
+  exact h
+
 theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_all
     (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
     𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt (∀¹ φ) 🡒 ∀¹ T.standardProvabilityAt φ) := by
@@ -183,5 +199,21 @@ theorem _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_subst
       fun M _ _ v h ↦ by simpa using (e M v).mp h
     rw [Rewriting.subst, Semiformula.toIntuitionistic_rew] at h
     exact h
+
+@[simp, grind .]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_subst_closed
+    (φ : Semisentenceᵢ ℒₒᵣ n) (w : Fin n → ClosedSemiterm ℒₒᵣ 0) :
+    𝗛𝗔 ⊢ T.standardProvabilityAt φ ⇜ w 🡘 T.standardProvability (φ ⇜ w) :=
+  E_trans (E_symm (T.provable_standardProvabilityAt_subst φ w))
+    (T.provable_standardProvabilityAt_zero _)
+
+@[simp, grind =]
+lemma _root_.FFL.FirstOrder.Theoryᵢ.eval_toClassical_standardProvabilityAt {v : Fin n → ℕ} :
+    ℕ ⊧/v (T.standardProvabilityAt φ)ᶜ ↔
+      T ⊢ φ ⇜ fun i ↦ (v i : ClosedSemiterm ℒₒᵣ 0) := by
+  have H := fefermanProvableᵢ_of_provable_heyting (T := T) (V := ℕ)
+  have h := FefermanProvableAtᵢ.subst_iff H φ (fun i ↦ (v i : ClosedSemiterm ℒₒᵣ 0)) ![]
+  exact Iff.trans (by simp [Theoryᵢ.standardProvabilityAt]) <| h.symm.trans <|
+    FefermanProvableAtᵢ.zero_iff.trans fefermanProvableᵢ_formula_iff
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
-public import AlphaCentauri.FirstOrder.Kripke.Completeness
+public import AlphaCentauri.FirstOrder.LJ.Theory
 
 /-!
 # Provability of formulas with free variables

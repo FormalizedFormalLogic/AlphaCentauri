@@ -212,8 +212,7 @@ lemma provable_allClosure_eq_imp_subst_iff {m : ℕ}
     (φ : Semisentenceᵢ L n) (s t : Fin n → ClosedSemiterm L m) :
     T ⊢ ∀¹* ((Matrix.conj fun i ↦ (ᵢ“!!(s i) = !!(t i)” : Semisentenceᵢ L m)) 🡒
       (φ ⇜ s 🡘 φ ⇜ t)) := by
-  rw [← derivable_zero_iff, Rewriting.emb_allClosure]
-  apply Derivable.allClosure_of_subst_fvar
+  rw [provable_allClosure_iff]
   set ω : Rew L Empty m ℕ 0 := (Rew.subst fun i : Fin m ↦ &(i : ℕ)).comp Rew.emb
   have e (χ : Semisentenceᵢ L m) :
       (Rewriting.emb χ : Semipropositionᵢ L m) ⇜ (fun i : Fin m ↦ &(i : ℕ)) = ω ▹ χ :=

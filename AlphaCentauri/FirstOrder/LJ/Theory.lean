@@ -375,6 +375,55 @@ lemma univCl_iff : 0 ⊢ᴵ[T] some (φ.univCl : Propositionᵢ L) ↔ 0 ⊢ᴵ[
     rw [Semiformulaᵢ.emb_univCl]
     exact Derivable.derivable_allClosure_fixitr h _
 
+/-! ### Rules under universal closures -/
+
+section
+
+variable {n : ℕ} {φ ψ χ : Semisentenceᵢ L n}
+
+lemma provable_allClosure_iff :
+    T ⊢ ∀¹* φ ↔
+      0 ⊢ᴵ[T] some ((Rewriting.emb φ : Semipropositionᵢ L n) ⇜ fun i : Fin n ↦ &(i : ℕ)) := by
+  rw [← derivable_zero_iff, Rewriting.emb_allClosure]
+  exact ⟨fun h ↦ h.subst_of_allClosure _, .allClosure_of_subst_fvar⟩
+
+lemma provable_allClosure_and (h₁ : T ⊢ ∀¹* φ) (h₂ : T ⊢ ∀¹* ψ) : T ⊢ ∀¹* (φ ⋏ ψ) := by
+  rw [provable_allClosure_iff] at h₁ h₂ ⊢
+  simpa [Rewriting.subst] using h₁.and_intro h₂
+
+lemma provable_allClosure_imp_imp (h : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ)) : T ⊢ ∀¹* (φ 🡒 ψ 🡒 χ) := by
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    LogicalConnective.HomClass.map_and] at h ⊢
+  apply Derivable.imply_intro
+  apply Derivable.imply_intro
+  exact (h.of_empty _).mp <| .and_intro (.of_mem (by simp)) (.of_mem (by simp))
+
+lemma provable_allClosure_imp_all {ψ : Semisentenceᵢ L (n + 1)}
+    (h : T ⊢ ∀¹* ((φ ⇜ fun i ↦ #i.succ) 🡒 ψ)) : T ⊢ ∀¹* (φ 🡒 ∀¹ ψ) := by
+  rw [← derivable_zero_iff, Rewriting.emb_allClosure] at h
+  replace h := h.subst_of_allClosure (&0 :> fun i ↦ &(i + 1))
+  rw [provable_allClosure_iff]
+  simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply, Rewriting.app_all] at h ⊢
+  apply Derivable.imply_intro
+  apply Derivable.all_intro
+  convert (h.of_empty _).mp (.of_mem ?_) using 2
+  · simp only [← TransitiveRewriting.comp_app]
+    congr 2
+    ext x
+    · cases x using Fin.cases <;> simp [Rew.comp_app]
+    · exact x.elim
+  · apply Multiset.mem_map.mpr
+    use (Rew.subst fun i : Fin n ↦ &(i : ℕ)) ▹ (Rewriting.emb φ : Semipropositionᵢ L n)
+    constructor
+    · simp
+    simp only [Rewriting.shift, ← TransitiveRewriting.comp_app]
+    congr 2
+    ext x
+    · simp [Rew.comp_app]
+    · exact x.elim
+
+end
+
 end Theoryᵢ
 
 end FFL.FirstOrder

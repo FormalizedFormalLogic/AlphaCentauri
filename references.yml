@@ -22,6 +22,18 @@ AB05:
     - Gabbay, Dov M.
     - Guenthner, Franz
 
+AH02:
+  type: article
+  title: Every rooted narrow tree Kripke model of HA is locally PA
+  author: ["Ardeshir, Mohammad", "Hesaam, Bardyaa"]
+  date: 2002
+  page-range: 391-395
+  parent:
+    type: periodical
+    title: Mathematical Logic Quarterly
+    volume: 48
+    issue: 3
+
 AM18:
   type: article
   title: The Σ1-provability logic of HA

@@ -120,6 +120,15 @@ lemma nnil_iff_impRank_le_one : A.NNIL ↔ A.impRank ≤ 1 := by
 @[simp, grind =] lemma impDepth_neg : (∼A).impDepth = A.impDepth + 1 := by simp [NegAbbrev.neg]
 
 @[simp, grind =]
+lemma impDepth_conj₂_le_iff {n : ℕ} :
+    (⋀l).impDepth ≤ n ↔ (l = [] → 1 ≤ n) ∧ ∀ A ∈ l, A.impDepth ≤ n := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
+lemma impDepth_disj₂_le_iff {n : ℕ} : (⋁l).impDepth ≤ n ↔ ∀ A ∈ l, A.impDepth ≤ n := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
 lemma impDepth_eq_zero_iff : A.impDepth = 0 ↔ A.ImpFree := by
   induction A <;> simp [*]
 

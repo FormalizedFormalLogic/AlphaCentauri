@@ -7,8 +7,8 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Codi
 /-!
 # Gödel quotes of intuitionistic formulas
 
-The code of an intuitionistic formula inside a model of `𝗜𝚺₁`, its commutation with rewritings, its
-agreement with the external Gödel number, and substitution of numerals into codes.
+The code of an intuitionistic formula and of its terms inside a model of `𝗜𝚺₁`, its commutation with
+rewritings, its agreement with the external Gödel number, and substitution of numerals into codes.
 -/
 
 @[expose] public section
@@ -16,6 +16,26 @@ agreement with the external Gödel number, and substitution of numerals into cod
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open Encodable FFL FirstOrder Arithmetic Bootstrapping
+
+namespace FFL.FirstOrder.Semiterm
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+variable {L : Language} [L.Encodable] [L.LORDefinable]
+
+@[simp, grind .]
+lemma quote_isSemiterm {n : ℕ} (t : SyntacticSemiterm L n) : IsSemiterm L ↑n (⌜t⌝ : V) := by
+  simp [quote_def]
+
+@[simp, grind .]
+lemma quote_isSemiterm₀ (t : SyntacticTerm L) : IsTerm L (⌜t⌝ : V) := by
+  simpa using quote_isSemiterm (V := V) t
+
+@[simp, grind .]
+lemma quote_isSemiterm₁ (t : SyntacticSemiterm L 1) : IsSemiterm L 1 (⌜t⌝ : V) := by
+  simpa using quote_isSemiterm (V := V) t
+
+end FFL.FirstOrder.Semiterm
 
 namespace FFL.FirstOrder.Semiformulaᵢ
 

@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Definability
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FefermanProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FefermanEquivalence
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.FvSubst
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Closure
 
@@ -116,4 +116,43 @@ theorem fefermanProvableᵢ_qqSuccIndᵢ (hp : IsSemiformulaᵢ ℒₒᵣ (m + 1
   rw [← er, ← er']
   exact .of_qqAlls hk hfk d
 
+/-- Equivalent formulas have equivalent induction axioms. -/
+@[grind .]
+lemma FefermanEquivᵢ.qqSuccIndᵢ {τ : ArithmeticSemisentence 1} {q : V}
+    (h : FefermanEquivᵢ τ 1 p q) : FefermanEquivᵢ τ 0 (qqSuccIndᵢ p) (qqSuccIndᵢ q) := by
+  have h₀ := h.subst (w := ?[zeroCode]) (by simpa using isSemiterm_zeroCode (0 : V))
+  have h₁ := h.subst (w := ?[succCode]) (by simpa using isSemiterm_succCode (0 : V))
+  have h₂ : FefermanEquivᵢ τ 0 (^∀ (p ^🡒 substᵢ ℒₒᵣ ?[succCode] p))
+      (^∀ (q ^🡒 substᵢ ℒₒᵣ ?[succCode] q)) := .all (by simpa using h.imp h₁)
+  exact (h₀.and h₂).imp (.all (by simpa using h))
+
 end FFL.FirstOrder.Arithmetic.Bootstrapping
+
+namespace FFL.FirstOrder.Arithmetic
+
+open Bootstrapping
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {c : V}
+
+/-- The shape of a sentence that is an induction axiom. -/
+lemma IsInductionAxiomᵢ.exists_eq_qqAlls (h : IsInductionAxiomᵢ c) (hc : IsSentenceᵢ ℒₒᵣ c) :
+    ∃ m r p, c = qqAlls r m ∧ IsSemiformulaᵢ ℒₒᵣ m r ∧ shiftᵢ ℒₒᵣ r = r ∧
+      IsSemiformulaᵢ ℒₒᵣ (m + 1) p ∧ shiftᵢ ℒₒᵣ p = p ∧
+      substᵢ ℒₒᵣ (fvarVec m) r = qqSuccIndᵢ (substᵢ ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) p) := by
+  obtain ⟨r, q, rfl, hr, -, e⟩ := h
+  have hr' : IsSemiformulaᵢ ℒₒᵣ (bvᵢ ℒₒᵣ r + 1) r := ⟨hr, le_self_add⟩
+  have hsr : shiftᵢ ℒₒᵣ r = r := by
+    apply (shiftᵢ_eq_self_iff hr).mpr
+    rw [← freeVariablesᵢ_qqAlls hr, hc.freeVariablesᵢ_eq]
+  obtain ⟨r₁, r₂, rfl, -, e'⟩ := exists_eq_imp_of_substᵢ_eq hr e
+  obtain ⟨hr₁, hr₂⟩ := IsSemiformulaᵢ.imp.mp hr'
+  obtain ⟨p, rfl, rfl⟩ := exists_eq_all_of_substᵢ_eq hr₂.isUFormulaᵢ e'
+  have hp := IsSemiformulaᵢ.all.mp hr₂
+  have hsp : shiftᵢ ℒₒᵣ p = p := by
+    have h := hsr
+    rw [shiftᵢ_imp hr₁.isUFormulaᵢ hr₂.isUFormulaᵢ, shiftᵢ_all hp.isUFormulaᵢ, qqImp_inj,
+      qqAll_inj] at h
+    exact h.2
+  exact ⟨_, _, p, rfl, hr', hsr, hp, hsp, e⟩
+
+end FFL.FirstOrder.Arithmetic

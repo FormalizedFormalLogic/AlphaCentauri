@@ -70,4 +70,20 @@ theorem exists_provable_allClosure_of_isNonstandardElement {φ : ArithmeticSemis
   rwa [show (cstVal sat 0 :> fun i : Fin k ↦ cstVal sat i.succ) = cstVal sat from
     Matrix.cons_head_tail (cstVal sat)] at this
 
+universe u
+
+/-- What holds at all nonstandard elements holds, in all models of `T`, from some standard number
+on. -/
+lemma exists_forall_of_isNonstandardElement {φ : ArithmeticSemisentence (k + 1)}
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [M↓[ℒₒᵣ] ⊧* T] (a : M) (v : Fin k → M),
+      IsNonstandardElement a → M ⊧/(a :> v) φ) :
+    ∃ m : ℕ, ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] [V↓[ℒₒᵣ] ⊧* T] (a : V)
+      (v : Fin k → V), ↑m ≤ a → V ⊧/(a :> v) φ := by
+  obtain ⟨m, hm⟩ := exists_provable_allClosure_of_isNonstandardElement h
+  use m + 1
+  intro V _ _ _ a v ha
+  have h : ∀ b : Fin (k + 1) → V, ↑m < b 0 → V ⊧/b φ := by
+    simpa [models_iff, eval_allClosure] using models_of_provable (M := V) inferInstance hm
+  exact h (a :> v) <| lt_iff_succ_le.mpr <| by simpa using ha
+
 end FFL.FirstOrder.Arithmetic

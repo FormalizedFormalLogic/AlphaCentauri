@@ -159,6 +159,21 @@ Moj22:
   serial-number:
     arxiv: "2206.00445"
 
+Moj25v3:
+  type: article
+  title: "Relative unification in intuitionistic logic: Towards the provability logic of HA"
+  author: Mojtahedi, Mojtaba
+  date: 2025
+  page-range: 27-67
+  serial-number:
+    doi: 10.1017/jsl.2025.10150
+    arxiv: "2206.00446v3"
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 91
+    issue: 1
+
 Myh73:
   type: article
   title: A note on indicator-functions

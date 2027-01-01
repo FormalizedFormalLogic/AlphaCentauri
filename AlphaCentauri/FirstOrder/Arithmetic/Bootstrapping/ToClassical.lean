@@ -307,7 +307,7 @@ theorem provable_peano_toClassicalᵢ_of_fefermanProvableᵢ {p : V}
   obtain ⟨s, hs, d⟩ := h
   apply Provable.toClassical_of_derivableᵢ _ d
   intro x hx
-  exact provable_toClassical_of_isAxiom (HeytingArithmetic.models_isAxiom_iff.mp (hs x hx).2)
+  exact provable_toClassical_of_isAxiom (by simpa using (hs x hx).2)
     (hs x hx).1
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

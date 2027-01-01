@@ -242,6 +242,41 @@ lemma monotone {n} {bv : Fin n → K.Carrier} (hbv : ∀ i, bv i ∈ K.Domain x)
     exact ⟨a, K.domain_monotone hy ha,
       monotone (Fin.cases (by simpa using ha) (by simpa using hbv)) hfv h hy⟩
 
+/-- A negative formula is stable under double negation. -/
+lemma not_not_iff {n} {bv : Fin n → K.Carrier} {φ : Semiformulaᵢ L ξ n} (hφ : φ.IsNegative)
+    (hbv : ∀ i, bv i ∈ K.Domain x) (hfv : ∀ i, fv i ∈ K.Domain x) :
+    x ⊩[bv|fv] (∼∼φ) ↔ x ⊩[bv|fv] φ := by
+  constructor
+  swap
+  · intro h y hy hn
+    exact hn y (K.rel_refl y) <| h.monotone hbv hfv hy
+  intro h
+  induction hφ generalizing x with
+  | falsum => exact h x (K.rel_refl x) fun _ _ ↦ by rintro ⟨⟩
+  | and _ _ ihφ ihψ =>
+    constructor
+    · exact ihφ hbv hfv fun y hy hφ ↦ h y hy fun z hz hc ↦ hφ z hz hc.1
+    · exact ihψ hbv hfv fun y hy hψ ↦ h y hy fun z hz hc ↦ hψ z hz hc.2
+  | imply _ ih =>
+    intro y hy hφ
+    have hbvy := fun i ↦ K.domain_monotone hy (hbv i)
+    have hfvy := fun i ↦ K.domain_monotone hy (hfv i)
+    apply ih hbvy hfvy
+    intro z hz hψ
+    apply h z (K.rel_trans hy hz)
+    intro w hw himp
+    exact hψ w hw <| himp w (K.rel_refl w) <| monotone hbvy hfvy hφ (K.rel_trans hz hw)
+  | all _ ih =>
+    intro y hy a ha
+    have hbvy : ∀ i, (a :> bv) i ∈ K.Domain y :=
+      Fin.cases (by simpa using ha) fun i ↦ by simpa using K.domain_monotone hy (hbv i)
+    have hfvy := fun i ↦ K.domain_monotone hy (hfv i)
+    apply ih hbvy hfvy
+    intro z hz hψ
+    apply h z (K.rel_trans hy hz)
+    intro w hw hall
+    exact hψ w hw <| hall w (K.rel_refl w) a <| K.domain_monotone (K.rel_trans hz hw) ha
+
 /-- Forcing commutes with rewriting, provided the values of the substituted terms are stable. -/
 lemma rew {n₁ n₂ : ℕ} {ξ₁ ξ₂ : Type*} {x : K.World} {bv : Fin n₂ → K.Carrier}
     {fv : ξ₂ → K.Carrier} {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, K.Stable x bv fv (ω #i))

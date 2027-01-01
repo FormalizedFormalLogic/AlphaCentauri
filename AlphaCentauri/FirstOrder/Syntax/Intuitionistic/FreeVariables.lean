@@ -315,6 +315,10 @@ lemma lt_fvSup_of_mem {φ : Semipropositionᵢ L n} {x : ℕ} (h : x ∈ φ.free
     x < φ.fvSup :=
   Multiset.le_sup <| Multiset.mem_map_of_mem Nat.succ h
 
+lemma allClosure_eq_allItr : ∀ {k} (φ : Semiformulaᵢ L ξ (0 + k)), ∀¹* φ = ∀¹^[k] φ
+  | 0, _ => rfl
+  | _ + 1, φ => allClosure_eq_allItr (∀¹ φ)
+
 /-- The universal closure of a proposition, binding the free variables below `φ.fvSup` and one
 further, possibly vacuous, variable. -/
 def univCl (φ : Propositionᵢ L) : Sentenceᵢ L :=

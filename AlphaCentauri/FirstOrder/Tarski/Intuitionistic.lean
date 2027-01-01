@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Tarski.Operator
+public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.FreeVariables
 public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.ToClassical
 public import Foundation.FirstOrder.LJ.Basic
@@ -122,5 +123,42 @@ theorem sound_tarski {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
       | some ψ => simpa [LJ.Head.shift] using hd
 
 end LJ.Derivation
+
+/-- The classical readings of the theorems of `T` are true in the structures satisfying the
+classical readings of the axioms of `T`. -/
+@[grind →]
+lemma Theoryᵢ.models_toClassical_of_provable [Nonempty M] {T : Theoryᵢ L} {σ : Sentenceᵢ L}
+    (h : T ⊢ σ) (hM : M↓[L] ⊧* T.toClassical) : M↓[L] ⊧ σᶜ := by
+  obtain ⟨b⟩ := h
+  have := LJ.Derivation.sound_tarski b.derivation (fun _ ↦ Classical.arbitrary M) fun φ hφ ↦ by
+    obtain ⟨π, hπ, rfl⟩ := Multiset.mem_map.mp hφ
+    simpa [Matrix.empty_eq] using Theoryᵢ.models_toClassical_iff.mp hM π (b.axioms_mem π hπ)
+  simpa [Matrix.empty_eq] using this
+
+/-- The classical reading of the universal closure of a proposition is true if and only if the
+universal closure of its classical reading is. -/
+@[grind =]
+lemma Semiformulaᵢ.models_toClassical_univCl [Nonempty M] (φ : Propositionᵢ L) :
+    M↓[L] ⊧ φ.univClᶜ ↔ M↓[L] ⊧ φᶜ.univCl := by
+  have e (f : ℕ → M) : φ.univClᶜ.Eval (M := M) ![] Empty.elim ↔
+      ∀ e : Fin (0 + (φ.fvSup + 1)) → M, (Rew.fixitr 0 (φ.fvSup + 1) ▹ φᶜ).Eval e f := by
+    rw [← Semiformula.eval_emb (f := f), ← Semiformulaᵢ.toClassical_emb,
+      Semiformulaᵢ.emb_univCl, Semiformulaᵢ.toClassical_allClosure,
+      Semiformulaᵢ.toClassical_rew, Semiformula.eval_allClosure]
+  have hφ : (Rew.fixitr 0 (φ.fvSup + 1) ▹ φᶜ) ⇜ (fun i ↦ &(i : ℕ)) = φᶜ := by
+    rw [← Semiformulaᵢ.toClassical_rew, ← Semiformulaᵢ.toClassical_subst,
+      Semiformulaᵢ.subst_fixitr_fvar φ (Nat.le_succ _)]
+  apply Iff.trans _ (Semiformula.eval_univCl φᶜ).symm
+  change φ.univClᶜ.Eval (M := M) ![] Empty.elim ↔ _
+  constructor
+  · intro h g
+    have := (e g).mp h fun i ↦ g i
+    rw [← hφ, Semiformula.eval_substs]
+    exact this
+  · intro h
+    apply (e fun _ ↦ Classical.arbitrary M).mpr
+    intro e'
+    rw [Semiformula.eval_rew]
+    convert h _
 
 end FFL.FirstOrder

@@ -5,9 +5,9 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
 /-!
 # Completeness axioms for all atoms
 
-The logics `iK4` and `iGL` with the axioms `#a 🡒 □#a` for all atoms `a`, their reduction to the
+The logics `𝐢𝐊𝟒` and `𝐢𝐆𝐋` with the axioms `#a 🡒 □#a` for all atoms `a`, their reduction to the
 logics with these axioms for parameters only, Kripke soundness, and a theorem of the extension of
-`iGL` with an unprovable substitution instance.
+`𝐢𝐆𝐋` with an unprovable substitution instance.
 -/
 
 @[expose] public section
@@ -168,7 +168,7 @@ lemma unprovable_neg_imp_box_neg : 𝐢𝐆𝐋𝐂𝐚 ⊬ ∼(atom a) 🡒 □
     exact Fin.zero_lt_one.ne
   exact sound boxNegModel (by grind) h 0 0 rfl h₁ 1 Fin.zero_lt_one 1 rfl rfl
 
-/-- `iGLCa` is not closed under substitutions for variables.
+/-- `𝐢𝐆𝐋𝐂𝐚` is not closed under substitutions for variables.
 
 - [Moj22] -/
 theorem exists_unprovable_substVar [Nonempty ν] :

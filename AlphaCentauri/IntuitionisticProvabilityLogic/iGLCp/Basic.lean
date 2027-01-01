@@ -6,8 +6,8 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
 /-!
 # Completeness axioms for parameters
 
-The logics `iK4` and `iGL` with the axioms `#a 🡒 □#a` for the parameters `a`, the conservativity of
-the latter over `iGL`, and their closure under substitutions for variables.
+The logics `𝐢𝐊𝟒` and `𝐢𝐆𝐋` with the axioms `#a 🡒 □#a` for the parameters `a`, the conservativity of
+the latter over `𝐢𝐆𝐋`, and their closure under substitutions for variables.
 -/
 
 @[expose] public section
@@ -82,7 +82,7 @@ lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A := of_subset 
 @[grind →]
 lemma of_iK4Cp (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A := of_subset (by grind) h
 
-/-- `iGLCp` is conservative over `iGL`.
+/-- `𝐢𝐆𝐋𝐂𝐩` is conservative over `𝐢𝐆𝐋`.
 
 - [Moj22] -/
 @[simp, grind =]

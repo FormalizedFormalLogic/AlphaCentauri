@@ -1,15 +1,13 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.Schema
+public import AlphaCentauri.FirstOrder.Arithmetic.Schemata.Intuitionistic
 
 @[expose] public section
 /-!
 # Heyting arithmetic
 
 Heyting arithmetic `𝗛𝗔` is the theory `𝗶𝗣𝗔⁻` together with the induction scheme for every formula.
-It proves the same sentences as the system `𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]`, that is, as `𝗶𝗣𝗔⁻` with the
-induction rule for every formula.
 -/
 
 namespace FFL.FirstOrder.Arithmetic
@@ -20,13 +18,6 @@ def HeytingArithmetic : ArithmeticTheoryᵢ := 𝗶𝗣𝗔⁻ ∪ InductionSche
 @[inherit_doc]
 notation "𝗛𝗔" => HeytingArithmetic
 
-namespace HeytingArithmetic
-
-/-- `𝗛𝗔` proves the same sentences as `𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]`. -/
-@[grind =]
-lemma provable_iff {σ : Sentenceᵢ ℒₒᵣ} : 𝗛𝗔 ⊢ σ ↔ 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True] ⊢ σ :=
-  (InductionCalculus.provable_iff_inductionScheme 𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]).symm
-
-end HeytingArithmetic
+instance : 𝗶𝗣𝗔⁻ ⪯ 𝗛𝗔 := Entailment.WeakerThan.ofSubset Set.subset_union_left
 
 end FFL.FirstOrder.Arithmetic

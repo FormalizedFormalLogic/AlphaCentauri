@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.BoundedQuantifier
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Friedman
-public import AlphaCentauri.FirstOrder.Arithmetic.InductionCalculus.GödelGentzen
+public import AlphaCentauri.FirstOrder.Arithmetic.HA.NegativeTranslation
 public import AlphaCentauri.FirstOrder.LJ.GödelGentzen
 public import Foundation.FirstOrder.Arithmetic.R0.Basic
 public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
@@ -21,7 +21,7 @@ reading of it. Hence `𝗣𝗔` is `Π₂`-conservative over `𝗛𝗔`, `𝗛�
 
 namespace FFL.FirstOrder.Arithmetic
 
-open Semiformulaᵢ Rewriting LawfulSyntacticRewriting InductionCalculus
+open Semiformulaᵢ Rewriting LawfulSyntacticRewriting Theoryᵢ
 
 namespace HeytingArithmetic
 
@@ -29,7 +29,7 @@ namespace HeytingArithmetic
 
 private lemma derivable_dn_of_friedman_rel {k : ℕ} (r : (ℒₒᵣ).Rel k)
     (v : Fin k → SyntacticTerm ℒₒᵣ) (A : Propositionᵢ ℒₒᵣ) :
-    ⦃((rel r v ⋎ A) 🡒 A) 🡒 A⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((rel r v 🡒 A) 🡒 A) := by
+    ⦃((rel r v ⋎ A) 🡒 A) 🡒 A⦄ ⊢ᴵ[𝗛𝗔] some ((rel r v 🡒 A) 🡒 A) := by
   apply Derivable.imply_intro
   apply Derivable.mp (φ := (rel r v ⋎ A) 🡒 A) (.of_mem (Multiset.mem_add.mpr (.inl (by simp))))
   apply Derivable.imply_intro
@@ -39,18 +39,18 @@ private lemma derivable_dn_of_friedman_rel {k : ℕ} (r : (ℒₒᵣ).Rel k)
 
 private lemma derivable_dn_of_friedman_nrel {k : ℕ} (r : (ℒₒᵣ).Rel k)
     (v : Fin k → SyntacticTerm ℒₒᵣ) (A : Propositionᵢ ℒₒᵣ) :
-    ⦃(rel r v ⋎ A) 🡒 A⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((∼rel r v 🡒 A) 🡒 A) := by
+    ⦃(rel r v ⋎ A) 🡒 A⦄ ⊢ᴵ[𝗛𝗔] some ((∼rel r v 🡒 A) 🡒 A) := by
   apply Derivable.imply_intro
   apply Derivable.or_elim (derivable_rel_or_not_rel r v _)
   · exact .mp (φ := rel r v ⋎ A) (.of_mem (by simp)) (.or_intro_left (.assumption _ _))
   · exact .mp (φ := ∼rel r v) (.of_mem (by simp)) (.assumption _ _)
 
 private lemma derivable_dn_of_friedman_and {X Y φ ψ A : Propositionᵢ ℒₒᵣ}
-    (hφ : ⦃X⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((φ 🡒 A) 🡒 A))
-    (hψ : ⦃Y⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((ψ 🡒 A) 🡒 A)) :
-    ⦃X ⋏ Y⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((φ ⋏ ψ 🡒 A) 🡒 A) := by
+    (hφ : ⦃X⦄ ⊢ᴵ[𝗛𝗔] some ((φ 🡒 A) 🡒 A))
+    (hψ : ⦃Y⦄ ⊢ᴵ[𝗛𝗔] some ((ψ 🡒 A) 🡒 A)) :
+    ⦃X ⋏ Y⦄ ⊢ᴵ[𝗛𝗔] some ((φ ⋏ ψ 🡒 A) 🡒 A) := by
   apply Derivable.imply_intro
-  have hX : ⦃X ⋏ Y⦄ + ⦃φ ⋏ ψ 🡒 A⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (X ⋏ Y) :=
+  have hX : ⦃X ⋏ Y⦄ + ⦃φ ⋏ ψ 🡒 A⦄ ⊢ᴵ[𝗛𝗔] some (X ⋏ Y) :=
     .of_mem (Multiset.mem_add.mpr (.inl (by simp)))
   apply Derivable.mp (hX.and_left.cutOne hφ)
   apply Derivable.imply_intro
@@ -59,9 +59,9 @@ private lemma derivable_dn_of_friedman_and {X Y φ ψ A : Propositionᵢ ℒₒ�
   exact .mp (φ := φ ⋏ ψ) (.of_mem (by simp)) <| .and_intro (.of_mem (by simp)) (.assumption _ _)
 
 private lemma derivable_dn_of_friedman_or {X Y φ ψ A : Propositionᵢ ℒₒᵣ}
-    (hφ : ⦃X⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((φ 🡒 A) 🡒 A))
-    (hψ : ⦃Y⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((ψ 🡒 A) 🡒 A)) :
-    ⦃(X 🡒 A) ⋏ (Y 🡒 A) 🡒 A⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((φ ⋎ ψ 🡒 A) 🡒 A) := by
+    (hφ : ⦃X⦄ ⊢ᴵ[𝗛𝗔] some ((φ 🡒 A) 🡒 A))
+    (hψ : ⦃Y⦄ ⊢ᴵ[𝗛𝗔] some ((ψ 🡒 A) 🡒 A)) :
+    ⦃(X 🡒 A) ⋏ (Y 🡒 A) 🡒 A⦄ ⊢ᴵ[𝗛𝗔] some ((φ ⋎ ψ 🡒 A) 🡒 A) := by
   apply Derivable.imply_intro
   apply Derivable.mp (φ := (X 🡒 A) ⋏ (Y 🡒 A)) (.of_mem (Multiset.mem_add.mpr (.inl (by simp))))
   apply Derivable.and_intro
@@ -76,8 +76,8 @@ private lemma derivable_dn_of_friedman_or {X Y φ ψ A : Propositionᵢ ℒₒ�
 
 private lemma derivable_dn_of_friedman_exs {φ : Semipropositionᵢ ℒₒᵣ 1}
     {X : Semipropositionᵢ ℒₒᵣ 1} {A : Propositionᵢ ℒₒᵣ}
-    (h : ⦃(free X)⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((free φ 🡒 shift A) 🡒 shift A)) :
-    ⦃∀¹ (X 🡒 Rew.bShift ▹ A) 🡒 A⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((∃¹ φ 🡒 A) 🡒 A) := by
+    (h : ⦃(free X)⦄ ⊢ᴵ[𝗛𝗔] some ((free φ 🡒 shift A) 🡒 shift A)) :
+    ⦃∀¹ (X 🡒 Rew.bShift ▹ A) 🡒 A⦄ ⊢ᴵ[𝗛𝗔] some ((∃¹ φ 🡒 A) 🡒 A) := by
   apply Derivable.imply_intro
   apply Derivable.mp (φ := ∀¹ (X 🡒 Rew.bShift ▹ A))
     (.of_mem (Multiset.mem_add.mpr (.inl (by simp))))
@@ -96,16 +96,16 @@ private lemma derivable_dn_of_friedman_exs {φ : Semipropositionᵢ ℒₒᵣ 1}
 
 private lemma derivable_dn_of_friedman_ball {θ X : Semipropositionᵢ ℒₒᵣ 1}
     {A : Propositionᵢ ℒₒᵣ} {s : SyntacticTerm ℒₒᵣ}
-    (h : ⦃(free X)⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((free θ 🡒 shift A) 🡒 shift A)) :
+    (h : ⦃(free X)⦄ ⊢ᴵ[𝗛𝗔] some ((free θ 🡒 shift A) 🡒 shift A)) :
     ⦃∀¹ ((((ᵢ“x. x < !!(Rew.bShift s)” ⋎ Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) ⋏
-      (X 🡒 Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A)⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]]
+      (X 🡒 Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A)⦄ ⊢ᴵ[𝗛𝗔]
         some ((∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ) 🡒 A) 🡒 A) := by
   set χ : Propositionᵢ ℒₒᵣ :=
     ∀¹ ((((ᵢ“x. x < !!(Rew.bShift s)” ⋎ Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) ⋏
       (X 🡒 Rew.bShift ▹ A) 🡒 Rew.bShift ▹ A) with hχ
   apply Derivable.imply_intro
   set Γ : LJ.Sequent ℒₒᵣ := ⦃χ⦄ + ⦃∀¹ (∼ᵢ“x. x < !!(Rew.bShift s)” ⋎ θ) 🡒 A⦄ with hΓ
-  have hH : Γ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (ballDNHyp θ A s) := by
+  have hH : Γ ⊢ᴵ[𝗛𝗔] some (ballDNHyp θ A s) := by
     apply Derivable.all_intro
     rw [free_ballMatrix]
     simp only [LogicalConnective.HomClass.map_imply, free_bShift]
@@ -113,7 +113,7 @@ private lemma derivable_dn_of_friedman_ball {θ X : Semipropositionᵢ ℒₒᵣ
     apply Derivable.imply_intro
     set Δ : LJ.Sequent ℒₒᵣ :=
       Γ⁺ + ⦃ᵢ“&0 < !!(Rew.shift s)”⦄ + ⦃free θ 🡒 shift A⦄ with hΔ
-    have hχ' : Δ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (shift χ) :=
+    have hχ' : Δ ⊢ᴵ[𝗛𝗔] some (shift χ) :=
       .of_mem (Multiset.mem_add.mpr (.inl (Multiset.mem_add.mpr (.inl
         (Multiset.mem_map_of_mem _ (by simp [hΓ]))))))
     rw [hχ, Rewriting.app_all, Rew.q_shift] at hχ'
@@ -131,7 +131,7 @@ private lemma derivable_dn_of_friedman_ball {θ X : Semipropositionᵢ ℒₒᵣ
       simp [hΔ, rew_rel, Matrix.fun_eq_vec_two, e]
     · apply Derivable.mp ((Derivable.assumption _ _).cutOne h)
       exact .of_mem (by simp [hΔ])
-  have hL : Γ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((∀¹ ballMatrix s θ 🡒 A) 🡒 A) :=
+  have hL : Γ ⊢ᴵ[𝗛𝗔] some ((∀¹ ballMatrix s θ 🡒 A) 🡒 A) :=
     hH.cutOne (derivable_ball_dn θ A s)
   apply hL.mp
   apply Derivable.imply_intro
@@ -141,13 +141,13 @@ private lemma derivable_dn_of_friedman_ball {θ X : Semipropositionᵢ ℒₒᵣ
 
 private lemma derivable_dn_of_friedman_rew {n : ℕ} {φ : ArithmeticSemiproposition n}
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (ω : Rew ℒₒᵣ ℕ n ℕ 0) (A : Propositionᵢ ℒₒᵣ) :
-    ⦃(ω ▹ φ)ᴺ^[A]⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (((ω ▹ φ)ⁱ 🡒 A) 🡒 A) := by
+    ⦃(ω ▹ φ)ᴺ^[A]⦄ ⊢ᴵ[𝗛𝗔] some (((ω ▹ φ)ⁱ 🡒 A) 🡒 A) := by
   revert ω A
   induction hφ using Bounding.Hierarchy.sigma₁_induction with
   | verum n =>
     intro ω A
     exact .imply_intro <| .mp (φ := ⊤) (.of_mem (Multiset.mem_add.mpr (.inr (by simp))))
-      (.of_empty ⟨.verum⟩ _)
+      ((Derivable.of_lj .verum).of_empty _)
   | falsum n =>
     intro ω A
     exact .imply_intro <| .of_mem (Multiset.mem_add.mpr (.inl (by simp)))
@@ -193,8 +193,8 @@ private lemma derivable_dn_of_friedman_rew {n : ℕ} {φ : ArithmeticSemiproposi
 
 private lemma derivable_of_provable_allClosure_heyting {k : ℕ} {χ : Semisentenceᵢ ℒₒᵣ k}
     (h : 𝗛𝗔 ⊢ ∀¹* χ) (w : Fin k → SyntacticTerm ℒₒᵣ) :
-    0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((Rewriting.emb χ : Semipropositionᵢ ℒₒᵣ k) ⇜ w) := by
-  have h := InductionCalculus.provable_iff_derivable.mp (provable_iff.mp h)
+    0 ⊢ᴵ[𝗛𝗔] some ((Rewriting.emb χ : Semipropositionᵢ ℒₒᵣ k) ⇜ w) := by
+  replace h := derivable_zero_iff.mpr h
   rw [Rewriting.emb_allClosure] at h
   exact h.subst_of_allClosure w
 
@@ -203,15 +203,13 @@ private lemma derivable_of_provable_allClosure_heyting {k : ℕ} {χ : Semisente
 private lemma derivable_toIntuitionistic_of_doubleNegation_imp {k : ℕ}
     {φ ψ : ArithmeticProposition} {χ : ArithmeticSemiproposition k}
     (hχ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 χ) (ω : Rew ℒₒᵣ ℕ k ℕ 0) (e : ω ▹ χ = ψ)
-    (h : 0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ((φ 🡒 ψ)ᴺ)) :
-    ⦃φⁱ⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ψⁱ := by
-  have hneg : ⦃φᴺ⦄ + ⦃∼ψᴺ⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ⊥ := by
-    rw [Semiformula.doubleNegation_imply] at h
-    apply Derivable.mp (h.of_empty _)
-    apply Derivable.and_intro _ (.assumption _ _)
-    exact (Derivable.of_mem (Multiset.mem_add.mpr (.inl (by simp)))).trans_lj
-      (LJ.Derivation.negDoubleNegation' φ).2
-  have hψ : 0 ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (ψᴺ^[ψⁱ] 🡒 ψⁱ) := by
+    (h : 0 ⊢ᴵ[𝗛𝗔] some ((φ 🡒 ψ)ᴺ)) :
+    ⦃φⁱ⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := by
+  have hneg : ⦃φᴺ⦄ + ⦃∼ψᴺ⦄ ⊢ᴵ[𝗛𝗔] some ⊥ := by
+    replace h := (Derivable.doubleNegation_imply_iff (L := ℒₒᵣ)).mp h
+    exact .mp (φ := ψᴺ) (.of_mem (Multiset.mem_add.mpr (.inr (by simp [neg_def])))) <|
+      .mp (h.of_empty _) (.of_mem (by simp))
+  have hψ : 0 ⊢ᴵ[𝗛𝗔] some (ψᴺ^[ψⁱ] 🡒 ψⁱ) := by
     apply Derivable.imply_intro
     rw [zero_add]
     have h := derivable_dn_of_friedman_rew hχ ω ψⁱ
@@ -219,11 +217,11 @@ private lemma derivable_toIntuitionistic_of_doubleNegation_imp {k : ℕ}
     apply h.mp
     apply Derivable.imply_intro
     exact .assumption _ _
-  have hF : ⦃φᴺ^[ψⁱ]⦄ + ⦃ψᴺ^[ψⁱ] 🡒 ψⁱ⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ψⁱ := by
+  have hF : ⦃φᴺ^[ψⁱ]⦄ + ⦃ψᴺ^[ψⁱ] 🡒 ψⁱ⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := by
     simpa [neg_def] using derivable_friedmanTranslation hneg ψⁱ
-  have hφ : ⦃φᴺ^[ψⁱ]⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some ψⁱ := (hψ.of_empty _).cut hF
-  have hi : ⦃φⁱ⦄ ⊢ᴵ[𝐋𝐉𝐈[𝗶𝗣𝗔⁻, fun _ ↦ True]] some (φᴺ^[ψⁱ]) :=
-    ⟨.ofLJ (LJ.Derivation.friedmanOfToIntuitionistic φ ψⁱ)⟩
+  have hφ : ⦃φᴺ^[ψⁱ]⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := (hψ.of_empty _).cut hF
+  have hi : ⦃φⁱ⦄ ⊢ᴵ[𝗛𝗔] some (φᴺ^[ψⁱ]) :=
+    .of_lj (LJ.Derivation.friedmanOfToIntuitionistic φ ψⁱ)
   exact hi.cutOne hφ
 
 /-- If `𝗣𝗔` proves `∀ x, φ x → ψ x` for a `Σ₁` formula `ψ`, then `𝗛𝗔` proves
@@ -261,7 +259,7 @@ theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
   simp only [LogicalConnective.HomClass.map_imply, Semiformula.toIntuitionistic_verum,
     LogicalConnective.HomClass.map_top] at himp
   apply provable_allClosure_of_derivable
-  exact himp.mp ⟨.ofLJ LJ.Derivation.verum⟩
+  exact himp.mp (.of_lj .verum)
 
 /-- `𝗛𝗔` proves every true `Σ₁` sentence. -/
 theorem provable_of_models_sigma1 {σ : ArithmeticSentence}

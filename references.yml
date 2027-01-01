@@ -22,6 +22,18 @@ AB05:
     - Gabbay, Dov M.
     - Guenthner, Franz
 
+AH02:
+  type: article
+  title: Every rooted narrow tree Kripke model of HA is locally PA
+  author: ["Ardeshir, Mohammad", "Hesaam, Bardyaa"]
+  date: 2002
+  page-range: 391-395
+  parent:
+    type: periodical
+    title: Mathematical Logic Quarterly
+    volume: 48
+    issue: 3
+
 AM18:
   type: article
   title: The Σ1-provability logic of HA
@@ -35,6 +47,20 @@ AM18:
     title: Annals of Pure and Applied Logic
     volume: 169
     issue: 10
+
+Fri75:
+  type: article
+  title: The disjunction property implies the numerical existence property
+  author: Friedman, Harvey
+  date: 1975
+  page-range: 2877-2878
+  serial-number:
+    doi: 10.1073/pnas.72.8.2877
+  parent:
+    type: periodical
+    title: Proceedings of the National Academy of Sciences of the United States of America
+    volume: 72
+    issue: 8
 
 Fri78:
   type: Chapter
@@ -54,6 +80,29 @@ Fri78:
       type: Anthology
       title: Lecture Notes in Mathematics
       volume: 669
+
+Gli29:
+  type: article
+  title: Sur quelques points de la logique de M. Brouwer
+  author: Glivenko, Valery
+  date: 1929
+  page-range: 183-188
+  parent:
+    type: periodical
+    title: Bulletin de la Classe des Sciences, Académie Royale de Belgique
+    volume: 15
+
+IdJZ05:
+  type: article
+  title: Properties of intuitionistic provability and preservativity logics
+  author: ["Iemhoff, Rosalie", "de Jongh, Dick", "Zhou, Chunlai"]
+  date: 2005
+  page-range: 615-636
+  parent:
+    type: periodical
+    title: Logic Journal of the IGPL
+    volume: 13
+    issue: 6
 
 Iem01:
   type: chapter
@@ -109,6 +158,20 @@ Moj22:
   url: https://arxiv.org/abs/2206.00445
   serial-number:
     arxiv: "2206.00445"
+
+Myh73:
+  type: article
+  title: A note on indicator-functions
+  author: Myhill, John
+  date: 1973
+  page-range: 181-183
+  serial-number:
+    doi: 10.1090/S0002-9939-1973-0432406-2
+  parent:
+    type: periodical
+    title: Proceedings of the American Mathematical Society
+    volume: 39
+    issue: 1
 
 Sat26:
   type: article
@@ -224,3 +287,15 @@ vDMKV86:
     title: Notre Dame Journal of Formal Logic
     volume: 27
     issue: 4
+
+vdGI21:
+  type: article
+  title: Sequent calculi for intuitionistic Gödel–Löb logic
+  author: ["van der Giessen, Iris", "Iemhoff, Rosalie"]
+  date: 2021
+  page-range: 221-246
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 62
+    issue: 2

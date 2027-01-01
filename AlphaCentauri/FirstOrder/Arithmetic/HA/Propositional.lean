@@ -5,6 +5,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Exa
 public import AlphaCentauri.FirstOrder.Kripke.Soundness
 public import AlphaCentauri.Propositional.Kripke.Completeness
 public import AlphaCentauri.Propositional.Kripke.Interpret
+public import AlphaCentauri.Propositional.Kripke.Unprovable
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.UniformSolovaySentences
 
 /-!
@@ -169,6 +170,20 @@ theorem forall_provable_interpret_iff {α : Type*} {A : Propositional.Formula α
 
 /-- de Jongh's theorem. -/
 alias deJongh := forall_provable_interpret_iff
+
+/-- `𝗛𝗔` does not prove every instance of the distribution of an implication with a negated
+antecedent over disjunction.
+
+- [Tro73] -/
+theorem exists_unprovable_neg_imp_or_distrib : ∃ A B C : Sentenceᵢ ℒₒᵣ,
+    𝗛𝗔 ⊬ (∼A 🡒 B ⋎ C) 🡒 (∼A 🡒 B) ⋎ (∼A 🡒 C) := by
+  obtain ⟨f, hf⟩ := not_forall.mp <| forall_provable_interpret_iff.not.mpr <|
+    Propositional.Logic.Int.unprovable_neg_imp_or_distrib (α := Fin 3) (a := 0) (b := 1) (c := 2)
+      (by decide) (by decide) (by decide)
+  exact ⟨f.val 0, f.val 1, f.val 2, hf⟩
+
+/-- An instance of the Kreisel–Putnam implication unprovable in `𝗛𝗔`. -/
+alias exists_unprovable_kreiselPutnam := exists_unprovable_neg_imp_or_distrib
 
 section
 

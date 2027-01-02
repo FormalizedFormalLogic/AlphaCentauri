@@ -49,18 +49,6 @@ def IsTNNILBox : Formula α → Prop
   | .imp A B => A.IsTNNILBox ∧ B.IsTNNILBox
   | .box A   => A.IsTNNIL
 
-/-- The class `TNNIL` of formulas.
-
-- [AM18]
--/
-abbrev TNNIL (α : Type*) := {A : Formula α // A.IsTNNIL}
-
-/-- The class `TNNIL□` of formulas.
-
-- [AM18]
--/
-abbrev TNNILBox (α : Type*) := {A : Formula α // A.IsTNNILBox}
-
 @[simp, grind .] lemma isTNNIL_atom : (atom a).IsTNNIL := trivial
 @[simp, grind .] lemma isTNNIL_bot : (⊥ : Formula α).IsTNNIL := trivial
 @[simp, grind =] lemma isTNNIL_and : (A ⋏ B).IsTNNIL ↔ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
@@ -195,6 +183,18 @@ theorem isTNNIL_tnnilApprox (A : Formula α) : A.tnnilApprox.IsTNNIL :=
   isTNNIL_tnnilApprox_of_tnnilBox (isTNNILBox_tnnilBoxApprox A)
 
 end Formula
+
+/-- The class `TNNIL` of formulas.
+
+- [AM18]
+-/
+abbrev TNNILFormula (α : Type*) := {A : Formula α // A.IsTNNIL}
+
+/-- The class `TNNIL□` of formulas.
+
+- [AM18]
+-/
+abbrev TNNILBoxFormula (α : Type*) := {A : Formula α // A.IsTNNILBox}
 
 end FFL.IntuitionisticProvabilityLogic
 

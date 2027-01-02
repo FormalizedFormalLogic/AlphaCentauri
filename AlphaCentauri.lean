@@ -423,6 +423,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.GödelTranslation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.ModelClass
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.NNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Perfect
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Unravelling
@@ -434,6 +435,8 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Calculus
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.PrimeFactorization
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Soundness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.ProvabilityModel
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Sequent
 public import AlphaCentauri.IntuitionisticProvabilityLogic.SigmaRelation
@@ -482,6 +485,7 @@ public import AlphaCentauri.ModalLogic.S4.Basic
 public import AlphaCentauri.Propositional.Admissible
 public import AlphaCentauri.Propositional.Entailment.Minimal
 public import AlphaCentauri.Propositional.Entailment.Preservativity
+public import AlphaCentauri.Propositional.Entailment.PrimeFactorization
 public import AlphaCentauri.Propositional.Entailment.PrimeSet
 public import AlphaCentauri.Propositional.Finiteness
 public import AlphaCentauri.Propositional.Formula.Atoms

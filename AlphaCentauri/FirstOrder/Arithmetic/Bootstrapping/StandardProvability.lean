@@ -17,4 +17,7 @@ open ProvabilityAbstraction
 noncomputable abbrev _root_.FFL.FirstOrder.Theoryᵢ.standardProvability (T : ArithmeticTheoryᵢ)
     [τ : T.Presentation 𝚺 1] : Provabilityᵢ 𝗛𝗔 T := fefermanProvability τ
 
+@[inherit_doc Theoryᵢ.standardProvability]
+scoped[FFL.FirstOrder.Arithmetic] notation:max "𝔅[" T "]" => Theoryᵢ.standardProvability T
+
 end FFL.FirstOrder.Arithmetic.Bootstrapping

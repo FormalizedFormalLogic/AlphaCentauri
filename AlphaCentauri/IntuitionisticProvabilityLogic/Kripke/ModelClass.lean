@@ -70,33 +70,6 @@ section Restrict
 
 variable {κ α : Type*} {K : Model κ α} {X : Set K.World}
 
-/-- In a restriction to a set of worlds closed under `⊏`, reachability is that of the model. -/
-lemma reaches_restrict (hX : ∀ {y z : K.World}, y ∈ X → y ⊏ z → z ∈ X)
-    {y z : (K.restrict X).World} : y ◀ z ↔ y.val ◀ z.val := by
-  constructor
-  · intro h
-    rcases reaches_iff.mp h with h | ⟨w, Ryw, Rwz⟩
-    · exact reaches_of_iRel h
-    · exact reaches_iff.mpr <| .inr ⟨w, Ryw, Rwz⟩
-  · intro h
-    rcases reaches_iff.mp h with h | ⟨w, Ryw, Rwz⟩
-    · exact reaches_of_iRel h
-    · exact reaches_iff.mpr <| .inr ⟨⟨w, hX y.prop Ryw⟩, Ryw, Rwz⟩
-
-lemma isGood_restrict [K.IsGood] (hX : ∀ {y z : K.World}, y ∈ X → y ⊏ z → z ∈ X)
-    (hr : ∃ x ∈ X, ∀ y ∈ X, x ◀ y) : (K.restrict X).IsGood where
-  trans _ _ _ h₁ h₂ := IsTrans.trans (r := K.MRel) _ _ _ h₁ h₂
-  irrefl y := Std.Irrefl.irrefl (r := K.MRel) y.val
-  finite := Subtype.finite
-  antisymm _ _ h₁ h₂ := Subtype.ext <| Std.Antisymm.antisymm (r := K.IRel) _ _ h₁ h₂
-  exists_isRoot :=
-    have ⟨x, hx, h⟩ := hr
-    ⟨⟨x, hx⟩, fun y ↦ (reaches_restrict hX).mpr <| h y y.prop⟩
-  iRel_total := IsGood.iRel_total (K := K)
-  reaches_total_of_mRel h₁ h₂ := by
-    simpa [reaches_restrict hX] using IsGood.reaches_total_of_mRel (K := K) h₁ h₂
-  eq_of_mRel_of_iRel h₁ h₂ := Subtype.ext <| IsGood.eq_of_mRel_of_iRel (K := K) h₁ h₂
-
 /-- `x`, the worlds reached from `x` with a step along `⊏`, and the worlds reached from some world
 in `X`. -/
 def submodelWorlds (K : Model κ α) (x : K.World) (X : Set K.World) : Set K.World :=
@@ -120,8 +93,8 @@ lemma submodelWorlds_singleton : K.submodelWorlds x {x} = {z | x ◀ z} := by
   ext z
   grind
 
-lemma mem_submodelWorlds_of_mRel [IsTrans _ K.MRel] (hX : ∀ y ∈ X, x ≼ y)
-    (hy : y ∈ K.submodelWorlds x X) (h : y ⊏ z) : z ∈ K.submodelWorlds x X := by
+lemma mem_submodelWorlds_of_mRel [IsTrans _ K.MRel] (hy : y ∈ K.submodelWorlds x X) (h : y ⊏ z) :
+    z ∈ K.submodelWorlds x X := by
   rcases hy with rfl | ⟨w, Rxw, Rwy⟩ | ⟨w, hw, Rwy⟩
   · exact .inr <| .inl ⟨z, h, K.iRel_refl z⟩
   · exact .inr <| .inl ⟨z, _root_.trans Rxw (K.mRel_of_iRel_mRel Rwy h), K.iRel_refl z⟩
@@ -153,15 +126,15 @@ lemma eq_or_exists_iRel_of_mem_submodelWorlds [K.IsGood] (hX : ∀ y ∈ X, x �
     · exact .inr ⟨y, hy, Ryz⟩
     · exact (h₁ (K.mRel_of_iRel_mRel (hX y hy) Ryu) Ruz).elim
 
-@[grind =>]
-lemma reaches_intuitionisticSubmodel [IsTrans _ K.MRel] (hX : ∀ y ∈ X, x ≼ y)
+@[simp, grind =]
+lemma reaches_intuitionisticSubmodel [IsTrans _ K.MRel]
     {y z : (K.intuitionisticSubmodel x X).World} : y ◀ z ↔ y.val ◀ z.val :=
-  reaches_restrict (mem_submodelWorlds_of_mRel hX)
+  reaches_restrict mem_submodelWorlds_of_mRel
 
 lemma isRoot_intuitionisticSubmodel [IsTrans _ K.MRel] (hX : ∀ y ∈ X, x ≼ y) :
     IsRoot (K := K.intuitionisticSubmodel x X) ⟨x, .inl rfl⟩ := by
   rintro ⟨y, hy⟩
-  apply (reaches_intuitionisticSubmodel hX).mpr
+  apply reaches_intuitionisticSubmodel.mpr
   rcases hy with rfl | ⟨w, Rxw, Rwy⟩ | ⟨w, hw, Rwy⟩
   · exact reaches_refl y
   · exact reaches_iff.mpr <| .inr ⟨w, Rxw, Rwy⟩
@@ -170,8 +143,8 @@ lemma isRoot_intuitionisticSubmodel [IsTrans _ K.MRel] (hX : ∀ y ∈ X, x ≼ 
 /-- - [Moj22] -/
 theorem isGood_intuitionisticSubmodel [K.IsGood] (hX : ∀ y ∈ X, x ≼ y) :
     (K.intuitionisticSubmodel x X).IsGood :=
-  isGood_restrict (mem_submodelWorlds_of_mRel hX) ⟨x, .inl rfl, fun y hy ↦
-    (reaches_intuitionisticSubmodel hX).mp <| isRoot_intuitionisticSubmodel hX ⟨y, hy⟩⟩
+  isGood_restrict mem_submodelWorlds_of_mRel ⟨x, .inl rfl, fun y hy ↦
+    reaches_intuitionisticSubmodel.mp <| isRoot_intuitionisticSubmodel hX ⟨y, hy⟩⟩
 
 end Restrict
 
@@ -331,15 +304,13 @@ lemma isRoot_root (hr : ∀ i, IsRoot (r i)) (hr' : ∀ j, IsRoot (r' j)) :
   · obtain ⟨y, h, h'⟩ := hr' j x
     exact reaches_iff.mpr <| .inr ⟨inr j y, rootedSum.MRel.rootRight h, rootedSum.IRel.right h'⟩
 
-lemma reaches_inl (h : x ◀ y) : (inl i x : (rootedSum K r K' r' v hv).World) ◀ inl i y := by
-  rcases reaches_iff.mp h with h | ⟨z, h, h'⟩
-  · exact reaches_of_iRel <| rootedSum.IRel.left h
-  · exact reaches_iff.mpr <| .inr ⟨inl i z, rootedSum.MRel.left h, rootedSum.IRel.left h'⟩
+@[simp, grind =]
+lemma reaches_inl : (inl i x : (rootedSum K r K' r' v hv).World) ◀ inl i y ↔ x ◀ y := by
+  simp [reaches_iff, inl_iRel_iff, inl_mRel_iff]
 
-lemma reaches_inr (h : x' ◀ y') : (inr j x' : (rootedSum K r K' r' v hv).World) ◀ inr j y' := by
-  rcases reaches_iff.mp h with h | ⟨z, h, h'⟩
-  · exact reaches_of_iRel <| rootedSum.IRel.right h
-  · exact reaches_iff.mpr <| .inr ⟨inr j z, rootedSum.MRel.right h, rootedSum.IRel.right h'⟩
+@[simp, grind =]
+lemma reaches_inr : (inr j x' : (rootedSum K r K' r' v hv).World) ◀ inr j y' ↔ x' ◀ y' := by
+  simp [reaches_iff, inr_iRel_iff, inr_mRel_iff]
 
 @[simp, grind =]
 lemma forces_inl : inl i x ⊩[rootedSum K r K' r' v hv] A ↔ x ⊩ A := by
@@ -404,10 +375,10 @@ theorem isGood [Finite ι] [Finite ι'] [∀ i, (K i).IsGood] [∀ j, (K' j).IsG
     · exact .inl <| isRoot_root hr hr' _
     · rcases h₂ with _ | _ | h₂
       · exact .inr <| isRoot_root hr hr' _
-      · exact (IsGood.reaches_total_of_mRel h₁ h₂).imp reaches_inl reaches_inl
+      · exact (IsGood.reaches_total_of_mRel h₁ h₂).imp reaches_inl.mpr reaches_inl.mpr
     · rcases h₂ with _ | _ | _ | h₂
       · exact .inr <| isRoot_root hr hr' _
-      · exact (IsGood.reaches_total_of_mRel h₁ h₂).imp reaches_inr reaches_inr
+      · exact (IsGood.reaches_total_of_mRel h₁ h₂).imp reaches_inr.mpr reaches_inr.mpr
   eq_of_mRel_of_iRel := by
     rintro _ _ _ (h₁ | h₁ | h₁ | h₁) (_ | h₂ | h₂ | h₂)
     · exact (Std.Irrefl.irrefl _ <| IsGood.eq_of_mRel_of_iRel h₁ h₂ ▸ h₁).elim

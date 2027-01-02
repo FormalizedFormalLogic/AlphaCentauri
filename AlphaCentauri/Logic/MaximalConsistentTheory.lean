@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Propositional.Entailment.Int
+public import AlphaCentauri.Logic.Valuation
 public import Mathlib.Data.Set.Finite.Lattice
 public import Mathlib.Order.Zorn
 
@@ -69,6 +69,10 @@ lemma imp_mem_iff [Entailment.Int 𝓢] : φ 🡒 ψ ∈ Γ ↔ (φ ∈ Γ → �
     · exact mem_of_imp implyK (h hA)
     · exact mem_of_imp CNC (neg_mem_iff.mpr hA)
 
+omit [Entailment.Minimal 𝓢] in
+lemma isClassicalValuation [Entailment.Int 𝓢] : IsClassicalValuation (· ∈ Γ) :=
+  ⟨bot_not_mem, imp_mem_iff⟩
+
 /-! ### Lindenbaum's lemma -/
 
 /-- Every consistent set is contained in a maximal consistent set. -/
@@ -96,6 +100,20 @@ lemma exists_superset (h : X *⊬[𝓢] ⊥) : ∃ Γ : MaximalConsistentTheory 
   exact neg_mdp h₂ h₁
 
 end
+
+/-- A formula not derivable from `X` is missing from a maximal consistent set containing `X`. -/
+lemma exists_not_mem_of_unprovable [Entailment.Cl 𝓢] (h : X *⊬[𝓢] φ) :
+    ∃ Γ : MaximalConsistentTheory 𝓢, X ⊆ Γ.set ∧ φ ∉ Γ := by
+  have h₁ : (insert (∼φ) X) *⊬[𝓢] ⊥ := fun h₁ ↦ h <| of_NN <| N_of_CO <| Context.deduct h₁
+  obtain ⟨Γ, hΓ⟩ := exists_superset h₁
+  exact ⟨Γ, (Set.subset_insert _ _).trans hΓ, not_mem_of_neg_mem <| hΓ <| Set.mem_insert _ _⟩
+
+instance [Entailment.Int 𝓢] [h : Consistent 𝓢] : Nonempty (MaximalConsistentTheory 𝓢) := by
+  have h₁ : ∅ *⊬[𝓢] ⊥ := by
+    intro h₁
+    exact h.not_inconsistent fun _ ↦ efq ⨀ Context.provable_iff_provable.mpr h₁
+  obtain ⟨Γ, _⟩ := exists_superset h₁
+  exact ⟨Γ⟩
 
 end MaximalConsistentTheory
 

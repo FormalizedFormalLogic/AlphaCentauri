@@ -63,6 +63,13 @@ lemma boxTranslation_neg : (∼A).boxTranslation = ⊡(∼A.boxTranslation) := r
 @[simp, grind =]
 lemma boxTranslation_box : (□A).boxTranslation = □A.boxTranslation := rfl
 
+@[simp, grind =]
+lemma boxTranslation_disj₂ :
+    ∀ Γ : List (Formula α), (⋁Γ).boxTranslation = ⋁(Γ.map boxTranslation)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.boxTranslation ⋎ ·) <| boxTranslation_disj₂ (B :: Γ)
+
 end Formula
 
 open Entailment Formula
@@ -95,6 +102,10 @@ theorem boxTranslation_imp_box (A : Formula α) :
     exact left_A_intro (C_trans ihA <| box_mono or₁) (C_trans ihB <| box_mono or₂)
   | imp A B => exact h (A.boxTranslation 🡒 B.boxTranslation)
   | box A => exact h4 _
+
+lemma boxTranslation_and_box_iff (A : Formula α) :
+    normalOf 𝔸 ⊢ ⊡A.boxTranslation 🡘 A.boxTranslation :=
+  E_intro and₁ <| CK_of_C_of_C C_id (boxTranslation_imp_box h4 A)
 
 lemma boxTranslation_curry (h : normalOf 𝔸 ⊢ (A ⋏ B).boxTranslation 🡒 C.boxTranslation) :
     normalOf 𝔸 ⊢ A.boxTranslation 🡒 (B 🡒 C).boxTranslation :=

@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.WitnessComparison
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.WitnessComparison
 public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.Second
 
 @[expose] public section

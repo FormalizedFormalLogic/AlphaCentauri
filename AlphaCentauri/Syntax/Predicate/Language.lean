@@ -161,12 +161,10 @@ section add
 variable (L S : Language)
 
 instance [L.DecidableEq] [S.DecidableEq] : (L.add S).DecidableEq :=
-  ⟨fun k ↦ inferInstanceAs (_root_.DecidableEq (L.Func k ⊕ S.Func k)),
-    fun k ↦ inferInstanceAs (_root_.DecidableEq (L.Rel k ⊕ S.Rel k))⟩
+  ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
 
 instance [L.Encodable] [S.Encodable] : (L.add S).Encodable :=
-  ⟨fun k ↦ inferInstanceAs (_root_.Encodable (L.Func k ⊕ S.Func k)),
-    fun k ↦ inferInstanceAs (_root_.Encodable (L.Rel k ⊕ S.Rel k))⟩
+  ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
 
 instance [L.Finite] [S.Finite] : (L.add S).Finite where
   func :=

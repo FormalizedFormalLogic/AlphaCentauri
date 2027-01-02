@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Propositional.Entailment.Preservativity
 public import AlphaCentauri.Propositional.Kripke.PrimeFactors
 public import AlphaCentauri.Propositional.Kripke.Submodel
 public import AlphaCentauri.Propositional.NNILApprox
@@ -31,6 +32,9 @@ variable {α : Type u} {A B C N : Formula α} {a : α}
 -/
 def NNILPreserves (A B : Formula α) : Prop :=
   ∀ N : NNILFormula α, 𝐈𝐧𝐭 ⊢ N.val 🡒 A → 𝐈𝐧𝐭 ⊢ N.val 🡒 B
+
+lemma NNILPreserves_iff_preserves : A.NNILPreserves B ↔ Preserves 𝐈𝐧𝐭 {N | N.IsNNIL} A B :=
+  Subtype.forall
 
 namespace NNILPreserves
 
@@ -138,6 +142,10 @@ theorem sigmaRel_iff_provable_NNILApprox_imp : A ▶ B ↔ 𝐈𝐧𝐭 ⊢ NNIL
 theorem IsNNIL.provable_imp_NNILApprox_iff (hN : N.IsNNIL) :
     𝐈𝐧𝐭 ⊢ N 🡒 NNILApprox A ↔ 𝐈𝐧𝐭 ⊢ N 🡒 A :=
   ⟨fun h ↦ C_trans h (provable_NNILApprox_imp A), (sigmaRel_NNILApprox A).NNILPreserves ⟨N, hN⟩⟩
+
+lemma isGreatestLowerBound_NNILApprox (A : Formula α) :
+    IsGreatestLowerBound 𝐈𝐧𝐭 {N | N.IsNNIL} A (NNILApprox A) :=
+  ⟨isNNIL_NNILApprox A, provable_NNILApprox_imp A, fun _ hN ↦ hN.provable_imp_NNILApprox_iff.mpr⟩
 
 /-- The NNIL algorithm is monotone.
 

@@ -441,6 +441,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Inconsistency
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SelfCompletion

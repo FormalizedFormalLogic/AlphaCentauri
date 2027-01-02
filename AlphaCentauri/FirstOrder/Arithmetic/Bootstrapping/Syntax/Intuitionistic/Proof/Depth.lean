@@ -320,7 +320,10 @@ private lemma Stepᵢ.fvSubst {D : V → V → V → Prop} {D' : V → V → Pro
     use fvSubstImageᵢ L w s, 0
     apply Stepᵢ.weakening (by simp)
     rw [e, e', fvSubstImageᵢ_setShiftᵢ nth_unshiftVec hps hp,
-      fvSubstᵢ_shiftᵢ nth_unshiftVec hqf.isUFormulaᵢ hq]
+      fvSubstᵢ_shiftᵢ (v := unshiftVec L u w) hqf.isUFormulaᵢ fun x hx ↦ by
+        obtain ⟨h₁, h₂⟩ := nth_unshiftVec (L := L) (w := w) x <|
+          lt_of_lt_of_le (lt_of_mem_freeVariablesᵢ hqf.isUFormulaᵢ x hx) hq
+        rw [termFvSubst_fvar (unshiftVec L u w), ite_eq_left h₁, h₂]]
     exact h₂ _ _ _ hd
   | cut hd hd' =>
     exact ⟨fvSubstᵢ L w p, 0, .cut (h₀ _ _ _ hd) (by simpa using h₀ _ _ _ hd')⟩

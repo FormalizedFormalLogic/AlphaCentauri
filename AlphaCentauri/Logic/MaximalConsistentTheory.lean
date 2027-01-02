@@ -117,6 +117,13 @@ instance [Entailment.Int 𝓢] [h : Consistent 𝓢] : Nonempty (MaximalConsiste
 
 end MaximalConsistentTheory
 
+lemma Entailment.provable_of_tautology [ŁukasiewiczAbbrev F] {𝓢 : S} [Entailment.Cl 𝓢] {φ : F}
+    (h : φ ∈ tautologies F) : 𝓢 ⊢ φ := by
+  by_contra hφ
+  have h₁ : ∅ *⊬[𝓢] φ := mt Context.provable_iff_provable.mpr hφ
+  obtain ⟨Γ, -, hΓ⟩ := MaximalConsistentTheory.exists_not_mem_of_unprovable h₁
+  exact hΓ <| h _ MaximalConsistentTheory.isClassicalValuation
+
 end FFL
 
 end

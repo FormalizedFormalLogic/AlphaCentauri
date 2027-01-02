@@ -225,6 +225,20 @@ Myh73:
     volume: 39
     issue: 1
 
+Ros36:
+  type: article
+  title: Extensions of some theorems of Gödel and Church
+  author: Rosser, Barkley
+  date: 1936
+  page-range: 87-91
+  serial-number:
+    doi: 10.2307/2269028
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 1
+    issue: 3
+
 Sat26:
   type: article
   title: Intuitionistic and constructive modal logics for classical modal logicians

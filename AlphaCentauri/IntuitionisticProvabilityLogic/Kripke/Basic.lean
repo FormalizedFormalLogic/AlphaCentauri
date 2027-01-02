@@ -223,6 +223,27 @@ lemma forces_disj₂ : {l : List (Formula α)} → (x ⊩ ⋁l ↔ ∃ B ∈ l, 
 lemma forces_disj {Γ : FormulaFinset α} : x ⊩ Γ.disj ↔ ∃ B ∈ Γ, x ⊩ B := by
   simp [Finset.disj, forces_disj₂]
 
+/-- Worlds related by a bisimulation with respect to the atoms of `A` force `A` or both do not. -/
+lemma forces_iff_of_bisimulation [DecidableEq α] {κ' : Type*} {M' : Model κ' α}
+    {R : M.World → M'.World → Prop} (hV : ∀ {x x'}, R x x' → ∀ a ∈ A.atoms, M x a ↔ M' x' a)
+    (hI : ∀ {x x' y}, R x x' → x ≼ y → ∃ y', x' ≼ y' ∧ R y y')
+    (hI' : ∀ {x x' y'}, R x x' → x' ≼ y' → ∃ y, x ≼ y ∧ R y y')
+    (hM : ∀ {x x' y}, R x x' → x ⊏ y → ∃ y', x' ⊏ y' ∧ R y y')
+    (hM' : ∀ {x x' y'}, R x x' → x' ⊏ y' → ∃ y, x ⊏ y ∧ R y y')
+    {x : M.World} {x' : M'.World} (h : R x x') : x ⊩ A ↔ x' ⊩ A := by
+  induction A generalizing x x' with
+  | atom a => exact hV h a (by simp)
+  | falsum => rfl
+  | and A B ihA ihB => exact and_congr (ihA (by grind) h) (ihB (by grind) h)
+  | or A B ihA ihB => exact or_congr (ihA (by grind) h) (ihB (by grind) h)
+  | imp A B ihA ihB =>
+    have ihA {x x'} (h : R x x') := ihA (by grind) h
+    have ihB {x x'} (h : R x x') := ihB (by grind) h
+    grind
+  | box A ih =>
+    have ih {x x'} (h : R x x') := ih (by grind) h
+    grind
+
 end Model.World
 
 namespace Model

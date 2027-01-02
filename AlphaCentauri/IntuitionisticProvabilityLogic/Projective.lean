@@ -448,6 +448,18 @@ theorem mem_outerProjective_iff :
       cases a <;> simp [h.param]
     exact ⟨_, _, hE, outerProjectsTo_iff.mpr <| h₁ ▸ h⟩
 
+/-- Admissibility for outer substitutions in `Logic.IPC` is relative admissibility of the outer
+readings in `𝐈𝐧𝐭`, where the boxed formulas are further parameters. -/
+theorem outerAdmissible_iff : Logic.IPC.OuterAdmissible Γ A B ↔
+    Propositional.Formula.AdmissibleIn {E | ofOuter E.ofParam ∈ Γ} A.outer B.outer := by
+  constructor
+  · intro h θ E hE
+    simpa [outer_substOuter, OuterClosed.substOuter_eq, outerClosed_iff_exists_ofOuter_ofParam]
+      using h (fun x ↦ ofOuter (θ x)) _ hE (outerClosed_iff_exists_ofOuter_ofParam.mpr ⟨E, rfl⟩)
+  · intro h θ C hC hC'
+    obtain ⟨E, rfl⟩ := outerClosed_iff_exists_ofOuter_ofParam.mp hC'
+    simpa [outer_substOuter, hC'.substOuter_eq] using h (fun x ↦ (θ x).outer) E hC
+
 end IPC
 
 end Logic

@@ -67,6 +67,13 @@ lemma imp_inj : A₁ 🡒 A₂ = B₁ 🡒 B₂ ↔ A₁ = B₁ ∧ A₂ = B₂ 
 @[simp, grind =]
 lemma box_inj : □A = □B ↔ A = B := Iff.of_eq <| box.injEq _ _
 
+instance : Infinite (Formula α) := by
+  apply not_finite_iff_infinite.mp
+  intro _
+  obtain ⟨A, hA⟩ := Finite.surjective_of_injective (f := (□· : Formula α → Formula α))
+    (fun _ _ ↦ box_inj.mp) ⊥
+  cases hA
+
 /-! ### Implication depth -/
 
 /-- The maximal number of nested implications of `A` outside of boxes, including those of negations
@@ -253,6 +260,7 @@ def atoms : Formula α → Finset α
 @[simp, grind =] lemma atoms_and : (A ⋏ B).atoms = A.atoms ∪ B.atoms := rfl
 @[simp, grind =] lemma atoms_or : (A ⋎ B).atoms = A.atoms ∪ B.atoms := rfl
 @[simp, grind =] lemma atoms_imp : (A 🡒 B).atoms = A.atoms ∪ B.atoms := rfl
+@[simp, grind =] lemma atoms_neg : (∼A).atoms = A.atoms := Finset.union_empty _
 @[simp, grind =]
 lemma atoms_iff : (A 🡘 B).atoms = A.atoms ∪ B.atoms := by grind [LogicalConnective.iff]
 @[simp, grind =] lemma atoms_box : (□A).atoms = A.atoms := rfl

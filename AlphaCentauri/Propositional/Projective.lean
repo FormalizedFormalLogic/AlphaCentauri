@@ -203,6 +203,20 @@ lemma projective_iff_projectiveIn_top {A : Formula α} :
       have h₃ := Logic.Int.provable_subst (s := q) (h.var a)
       rwa [subst_imp, h₁] at h₃
 
+/-! ### Relative admissibility -/
+
+/-- For every substitution `θ` for the variables and every `C` in `X`, `C 🡒 θ(B)` is provable if
+`C 🡒 θ(A)` is.
+
+- [Moj25v3] -/
+def AdmissibleIn (X : Set (Formula π)) (A B : Formula (ν ⊕ π)) : Prop :=
+  ∀ θ : ν → Formula (ν ⊕ π), ∀ C ∈ X,
+    𝐈𝐧𝐭 ⊢ C.ofParam 🡒 A⟦Sum.elim θ fun a ↦ #(.inr a)⟧ →
+      𝐈𝐧𝐭 ⊢ C.ofParam 🡒 B⟦Sum.elim θ fun a ↦ #(.inr a)⟧
+
+lemma AdmissibleIn.mono {X Y : Set (Formula π)} {A B : Formula (ν ⊕ π)} (h : AdmissibleIn Y A B)
+    (hXY : X ⊆ Y) : AdmissibleIn X A B := fun θ C hC ↦ h θ C (hXY hC)
+
 end Formula
 
 end FFL.Propositional

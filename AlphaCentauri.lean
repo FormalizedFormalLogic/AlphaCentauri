@@ -431,6 +431,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.LLePlus.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.LLePlus.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.NNIL
+public import AlphaCentauri.IntuitionisticProvabilityLogic.NoProjectiveResolution
 public import AlphaCentauri.IntuitionisticProvabilityLogic.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Axiomatization
@@ -515,6 +516,7 @@ public import AlphaCentauri.Propositional.NNILApprox
 public import AlphaCentauri.Propositional.NNILInterpolation
 public import AlphaCentauri.Propositional.NNILPreservativity
 public import AlphaCentauri.Propositional.NegativeTranslation
+public import AlphaCentauri.Propositional.NoProjectiveResolution
 public import AlphaCentauri.Propositional.Projective
 public import AlphaCentauri.Propositional.SigmaRelation
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret

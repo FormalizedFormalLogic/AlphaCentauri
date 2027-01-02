@@ -62,6 +62,13 @@ theorem normalOf.isCharacterizedBy_good {α : Type u} (P : Set α) :
       (fun a ↦ atom a 🡒 □(atom a)) '' P) <| .inr ⟨a, (Finset.mem_filter.mp ha).2, rfl⟩
     exact K_intro h₂ <| nec h₂
 
+lemma iGLCp.sound {ν π κ : Type*} {A : Formula (ν ⊕ π)} (K : Model κ (ν ⊕ π)) [K.IsGL]
+    (hK : K.AscendingOn (Set.range Sum.inr)) (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) : K ⊧ A := by
+  apply normalOf.sound _ h
+  rintro _ (hB | ⟨a, rfl⟩)
+  · exact iGL.sound K <| axm hB
+  · exact ascendingOn_iff_models.mp hK _ (Set.mem_range_self a)
+
 /-- - [Moj22] -/
 theorem iGLCp.isCharacterizedBy_good {ν : Type u} {π : Type v} :
     (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)).IsCharacterizedBy (ModelClass.good.{max u v} (Set.range Sum.inr)) := by

@@ -18,7 +18,7 @@ namespace FFL.IntuitionisticProvabilityLogic
 
 namespace Formula
 
-open Propositional.Formula (nnilApprox)
+open Propositional.Formula (NNILApprox)
 
 variable {α : Type*} {A B : Formula α} {a : α}
 
@@ -110,77 +110,77 @@ lemma exists_impModalized_and_not_isTNNIL : ∃ A : Formula α, A.ImpModalized �
 variable [DecidableEq α]
 
 /-- The formula obtained from `A` by replacing every `□B` that is not inside a box by
-`□B.tnnilApprox`, written `A⁻` in the literature.
+`□B.TNNILApprox`, written `A⁻` in the literature.
 
 - [AM18]
 -/
-def tnnilBoxApprox : Formula α → Formula α
+def TNNILBoxApprox : Formula α → Formula α
   | #a       => #a
   | ⊥        => ⊥
-  | .and A B => A.tnnilBoxApprox ⋏ B.tnnilBoxApprox
-  | .or A B  => A.tnnilBoxApprox ⋎ B.tnnilBoxApprox
-  | .imp A B => A.tnnilBoxApprox 🡒 B.tnnilBoxApprox
-  | .box A   => □(ofPropositional (nnilApprox A.tnnilBoxApprox.toPropositional))
+  | .and A B => A.TNNILBoxApprox ⋏ B.TNNILBoxApprox
+  | .or A B  => A.TNNILBoxApprox ⋎ B.TNNILBoxApprox
+  | .imp A B => A.TNNILBoxApprox 🡒 B.TNNILBoxApprox
+  | .box A   => □(ofPropositional (NNILApprox A.TNNILBoxApprox.toPropositional))
 
 /-- The TNNIL algorithm, written `A⁺` in the literature: the NNIL algorithm applied to
-`A.tnnilBoxApprox` with the boxed formulas outside of boxes read as atoms.
+`A.TNNILBoxApprox` with the boxed formulas outside of boxes read as atoms.
 
 - [AM18]
 -/
-def tnnilApprox (A : Formula α) : Formula α :=
-  ofPropositional (nnilApprox A.tnnilBoxApprox.toPropositional)
+def TNNILApprox (A : Formula α) : Formula α :=
+  ofPropositional (NNILApprox A.TNNILBoxApprox.toPropositional)
 
-@[simp, grind =] lemma tnnilBoxApprox_atom : (atom a).tnnilBoxApprox = atom a := rfl
-@[simp, grind =] lemma tnnilBoxApprox_bot : (⊥ : Formula α).tnnilBoxApprox = ⊥ := rfl
-@[simp, grind =] lemma tnnilBoxApprox_top : (⊤ : Formula α).tnnilBoxApprox = ⊤ := rfl
+@[simp, grind =] lemma TNNILBoxApprox_atom : (atom a).TNNILBoxApprox = atom a := rfl
+@[simp, grind =] lemma TNNILBoxApprox_bot : (⊥ : Formula α).TNNILBoxApprox = ⊥ := rfl
+@[simp, grind =] lemma TNNILBoxApprox_top : (⊤ : Formula α).TNNILBoxApprox = ⊤ := rfl
 @[simp, grind =]
-lemma tnnilBoxApprox_and : (A ⋏ B).tnnilBoxApprox = A.tnnilBoxApprox ⋏ B.tnnilBoxApprox := rfl
+lemma TNNILBoxApprox_and : (A ⋏ B).TNNILBoxApprox = A.TNNILBoxApprox ⋏ B.TNNILBoxApprox := rfl
 @[simp, grind =]
-lemma tnnilBoxApprox_or : (A ⋎ B).tnnilBoxApprox = A.tnnilBoxApprox ⋎ B.tnnilBoxApprox := rfl
+lemma TNNILBoxApprox_or : (A ⋎ B).TNNILBoxApprox = A.TNNILBoxApprox ⋎ B.TNNILBoxApprox := rfl
 @[simp, grind =]
-lemma tnnilBoxApprox_imp : (A 🡒 B).tnnilBoxApprox = A.tnnilBoxApprox 🡒 B.tnnilBoxApprox := rfl
-@[simp, grind =] lemma tnnilBoxApprox_neg : (∼A).tnnilBoxApprox = ∼A.tnnilBoxApprox := rfl
-@[simp, grind =] lemma tnnilBoxApprox_box : (□A).tnnilBoxApprox = □A.tnnilApprox := rfl
+lemma TNNILBoxApprox_imp : (A 🡒 B).TNNILBoxApprox = A.TNNILBoxApprox 🡒 B.TNNILBoxApprox := rfl
+@[simp, grind =] lemma TNNILBoxApprox_neg : (∼A).TNNILBoxApprox = ∼A.TNNILBoxApprox := rfl
+@[simp, grind =] lemma TNNILBoxApprox_box : (□A).TNNILBoxApprox = □A.TNNILApprox := rfl
 
-@[simp, grind =] lemma tnnilApprox_atom : (atom a).tnnilApprox = atom a := by simp [tnnilApprox]
-@[simp, grind =] lemma tnnilApprox_bot : (⊥ : Formula α).tnnilApprox = ⊥ := by simp [tnnilApprox]
+@[simp, grind =] lemma TNNILApprox_atom : (atom a).TNNILApprox = atom a := by simp [TNNILApprox]
+@[simp, grind =] lemma TNNILApprox_bot : (⊥ : Formula α).TNNILApprox = ⊥ := by simp [TNNILApprox]
 @[simp, grind =]
-lemma tnnilApprox_and : (A ⋏ B).tnnilApprox = A.tnnilApprox ⋏ B.tnnilApprox := by
-  simp [tnnilApprox]
+lemma TNNILApprox_and : (A ⋏ B).TNNILApprox = A.TNNILApprox ⋏ B.TNNILApprox := by
+  simp [TNNILApprox]
 @[simp, grind =]
-lemma tnnilApprox_or : (A ⋎ B).tnnilApprox = A.tnnilApprox ⋎ B.tnnilApprox := by
-  simp [tnnilApprox]
+lemma TNNILApprox_or : (A ⋎ B).TNNILApprox = A.TNNILApprox ⋎ B.TNNILApprox := by
+  simp [TNNILApprox]
 @[simp, grind =]
-lemma tnnilApprox_box : (□A).tnnilApprox = □A.tnnilApprox := by
-  simp [tnnilApprox]
+lemma TNNILApprox_box : (□A).TNNILApprox = □A.TNNILApprox := by
+  simp [TNNILApprox]
 
 @[simp, grind =]
-lemma toPropositional_tnnilApprox :
-    A.tnnilApprox.toPropositional = nnilApprox A.tnnilBoxApprox.toPropositional :=
+lemma toPropositional_TNNILApprox :
+    A.TNNILApprox.toPropositional = NNILApprox A.TNNILBoxApprox.toPropositional :=
   toPropositional_ofPropositional
 
-private lemma isTNNIL_tnnilApprox_of_tnnilBox (h : A.tnnilBoxApprox.IsTNNILBox) :
-    A.tnnilApprox.IsTNNIL := by
+private lemma isTNNIL_TNNILApprox_of_TNNILBox (h : A.TNNILBoxApprox.IsTNNILBox) :
+    A.TNNILApprox.IsTNNIL := by
   apply isTNNIL_iff_isNNIL_toPropositional.mpr
-  rw [isTNNILBox_iff_forall_mem_atoms, toPropositional_tnnilApprox]
+  rw [isTNNILBox_iff_forall_mem_atoms, toPropositional_TNNILApprox]
   and_intros
-  · exact Propositional.Formula.isNNIL_nnilApprox _
+  · exact Propositional.Formula.isNNIL_NNILApprox _
   · intro B hB
     exact isTNNILBox_iff_forall_mem_atoms.mp h B <|
-      Multiset.mem_of_subset (Propositional.Formula.atoms_nnilApprox_subset _) hB
+      Multiset.mem_of_subset (Propositional.Formula.atoms_NNILApprox_subset _) hB
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem isTNNILBox_tnnilBoxApprox (A : Formula α) : A.tnnilBoxApprox.IsTNNILBox := by
+theorem isTNNILBox_TNNILBoxApprox (A : Formula α) : A.TNNILBoxApprox.IsTNNILBox := by
   induction A with
   | atom | falsum => simp
   | and | or | imp => simp_all
-  | box A ih => exact isTNNIL_tnnilApprox_of_tnnilBox ih
+  | box A ih => exact isTNNIL_TNNILApprox_of_TNNILBox ih
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem isTNNIL_tnnilApprox (A : Formula α) : A.tnnilApprox.IsTNNIL :=
-  isTNNIL_tnnilApprox_of_tnnilBox (isTNNILBox_tnnilBoxApprox A)
+theorem isTNNIL_TNNILApprox (A : Formula α) : A.TNNILApprox.IsTNNIL :=
+  isTNNIL_TNNILApprox_of_TNNILBox (isTNNILBox_TNNILBoxApprox A)
 
 end Formula
 

@@ -794,7 +794,7 @@ private lemma provable_provabilityPred_imp (σ : ArithmeticSentence) :
 - [Iem01A]
 - [Fri78] -/
 theorem provable_standardProvability_doubleNegation (σ : ArithmeticSentence) :
-    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability σ)ⁱ 🡒 𝗛𝗔.standardProvability σᴺ := by
+    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability σ)ⁱ 🡒 𝔅[𝗛𝗔] σᴺ := by
   have h : 𝗣𝗔 ⊢ provabilityPred 𝗣𝗔 σ 🡒 fefermanProvabilityPredᵢ isAxiom.val σᴺ :=
     Entailment.weakening inferInstance (provable_provabilityPred_imp σ)
   rw [Theoryᵢ.standardProvability, fefermanProvability_apply]
@@ -803,7 +803,7 @@ theorem provable_standardProvability_doubleNegation (σ : ArithmeticSentence) :
 
 /-- `𝗛𝗔` proves that the consistency of `𝗛𝗔` implies that of `𝗣𝗔`. -/
 theorem provable_consistent_imp_consistent_peano_heyting :
-    𝗛𝗔 ⊢ ∼𝗛𝗔.standardProvability ⊥ 🡒 ∼(𝗣𝗔.standardProvability ⊥)ⁱ := by
+    𝗛𝗔 ⊢ ∼𝔅[𝗛𝗔] ⊥ 🡒 ∼(𝗣𝗔.standardProvability ⊥)ⁱ := by
   have h := provable_standardProvability_doubleNegation ⊥
   simp only [Semiformula.doubleNegation_falsum] at h
   exact Entailment.contra h

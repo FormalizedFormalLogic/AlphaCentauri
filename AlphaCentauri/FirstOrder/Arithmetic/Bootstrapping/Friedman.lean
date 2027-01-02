@@ -347,7 +347,7 @@ open Bootstrapping ProvabilityAbstraction
 
 - [Vis82] -/
 theorem provable_standardProvability_friedmanTranslation (A σ : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability σ 🡒 𝗛𝗔.standardProvability (σ^[A]) := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] σ 🡒 𝔅[𝗛𝗔] (σ^[A]) := by
   have h : 𝗜𝚺₁ ⊢ fefermanProvabilityPredᵢ isAxiom.val σ 🡒
       fefermanProvabilityPredᵢ isAxiom.val (σ^[A]) :=
     complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by

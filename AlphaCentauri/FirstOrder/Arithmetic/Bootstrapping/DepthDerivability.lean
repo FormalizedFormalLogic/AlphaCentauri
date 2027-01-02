@@ -133,11 +133,85 @@ lemma initial (hs : IsFormulaSetᵢ ℒₒᵣ s) (hsn : ∀ x ∈ s, depthᵢ �
     DepthDerivableᵢ n s r :=
   of_step (p := 0) (q := 0) hs (hs r h) hsn (hsn r h) (.initial h)
 
+lemma of_isAxiom (hr : IsSentenceᵢ ℒₒᵣ r) (h : IsAxiom r) (hrn : depthᵢ ℒₒᵣ r ≤ n) :
+    DepthDerivableᵢ n ∅ r := by
+  have e (x : V) (hx : x ∈ ({r} : V)) : x = r := by simpa using hx
+  use {r}, fun x hx ↦ e x hx ▸ ⟨hr, h⟩
+  have hs : IsFormulaSetᵢ ℒₒᵣ (∅ ∪ {r} : V) := by simpa using hr.isFormulaᵢ
+  have hsn : ∀ x ∈ (∅ ∪ {r} : V), depthᵢ ℒₒᵣ x ≤ n := by simpa
+  exact .of_step (p := 0) (q := 0) (d₁ := 0) (d₂ := 0) hs hr.isFormulaᵢ hsn hrn
+    (.initial (by simp))
+
+lemma falsum (hs : IsFormulaSetᵢ ℒₒᵣ s) (hsn : ∀ x ∈ s, depthᵢ ℒₒᵣ x ≤ n)
+    (hr : IsFormulaᵢ ℒₒᵣ r) (hrn : depthᵢ ℒₒᵣ r ≤ n) (h : ^⊥ ∈ s) : DepthDerivableᵢ n s r :=
+  of_step (p := 0) (q := 0) hs hr hsn hrn (.falsum h)
+
+@[grind →]
+lemma shift (h : DepthDerivableᵢ n s r) :
+    DepthDerivableᵢ n (setShiftᵢ ℒₒᵣ s) (shiftᵢ ℒₒᵣ r) := by
+  apply of_step (IsFormulaSetᵢ.setShiftᵢ_iff.mpr h.isFormulaSetᵢ) h.isFormulaᵢ.shift _ _
+    (.shift rfl rfl h)
+  · intro x hx
+    obtain ⟨y, hy, rfl⟩ := mem_setShiftᵢ_iff.mp hx
+    simpa using h.depthᵢ_antecedent_le y hy
+  · simpa using h.depthᵢ_succedent_le
+
 /-- The cut rule for derivability of bounded depth. -/
 theorem cut (h₁ : DepthDerivableᵢ n s p) (h₂ : DepthDerivableᵢ n (insert p s) r) :
     DepthDerivableᵢ n s r :=
   of_step (q := 0) h₁.isFormulaSetᵢ h₂.isFormulaᵢ h₁.depthᵢ_antecedent_le h₂.depthᵢ_succedent_le
     (.cut h₁ h₂)
+
+@[grind .]
+lemma andRight (h₁ : DepthDerivableᵢ n s p) (h₂ : DepthDerivableᵢ n s q) :
+    DepthDerivableᵢ n s (p ^⋏ q) := by
+  apply of_step h₁.isFormulaSetᵢ (by simp [h₁.isFormulaᵢ, h₂.isFormulaᵢ])
+    h₁.depthᵢ_antecedent_le _ (.andRight rfl h₁ h₂)
+  simp [h₁.isFormulaᵢ.isUFormulaᵢ, h₂.isFormulaᵢ.isUFormulaᵢ, h₁.depthᵢ_succedent_le,
+    h₂.depthᵢ_succedent_le]
+
+@[grind →]
+lemma andLeft (h : p ^⋏ q ∈ s) (hd : DepthDerivableᵢ n (insert p (insert q s)) r) :
+    DepthDerivableᵢ n s r := by
+  have hs := hd.isFormulaSetᵢ
+  have hsn := hd.depthᵢ_antecedent_le
+  simp only [mem_bitInsert_iff, forall_eq_or_imp, IsFormulaSetᵢ.insert_iff] at hs hsn
+  exact of_step hs.2.2 hd.isFormulaᵢ hsn.2.2 hd.depthᵢ_succedent_le (.andLeft h hd)
+
+@[grind .]
+lemma impRight (hn : depthᵢ ℒₒᵣ (p ^🡒 q) ≤ n) (h : DepthDerivableᵢ n (insert p s) q) :
+    DepthDerivableᵢ n s (p ^🡒 q) := by
+  have hs := h.isFormulaSetᵢ
+  have hsn := h.depthᵢ_antecedent_le
+  simp only [mem_bitInsert_iff, forall_eq_or_imp, IsFormulaSetᵢ.insert_iff] at hs hsn
+  exact of_step hs.2 (by simp [hs.1, h.isFormulaᵢ]) hsn.2 hn (.impRight rfl h)
+
+@[grind →]
+lemma impLeft (h : p ^🡒 q ∈ s) (h₁ : DepthDerivableᵢ n s p)
+    (h₂ : DepthDerivableᵢ n (insert q s) r) : DepthDerivableᵢ n s r :=
+  of_step h₁.isFormulaSetᵢ h₂.isFormulaᵢ h₁.depthᵢ_antecedent_le h₂.depthᵢ_succedent_le
+    (.impLeft h h₁ h₂)
+
+@[grind →]
+lemma negLeft (h : p ^🡒 ^⊥ ∈ s) (hp : DepthDerivableᵢ n s p) : DepthDerivableᵢ n s ^⊥ := by
+  apply impLeft h hp
+  exact initial (by simp [hp.isFormulaSetᵢ]) (by simpa using hp.depthᵢ_antecedent_le) (by simp)
+
+@[grind .]
+lemma allRight (hp : IsSemiformulaᵢ ℒₒᵣ 1 p) (hn : depthᵢ ℒₒᵣ (^∀ p) ≤ n)
+    (h : DepthDerivableᵢ n (setShiftᵢ ℒₒᵣ s) (freeᵢ ℒₒᵣ p)) : DepthDerivableᵢ n s (^∀ p) := by
+  apply of_step (q := 0) (IsFormulaSetᵢ.setShiftᵢ_iff.mp h.isFormulaSetᵢ) (by simpa using hp) _ hn
+    (.allRight rfl h)
+  intro x hx
+  simpa using h.depthᵢ_antecedent_le _ <| mem_setShiftᵢ_iff.mpr ⟨x, hx, rfl⟩
+
+@[grind →]
+lemma allLeft (h : ^∀ p ∈ s) (ht : IsTerm ℒₒᵣ t)
+    (hd : DepthDerivableᵢ n (insert (substs1ᵢ ℒₒᵣ t p) s) r) : DepthDerivableᵢ n s r := by
+  have hs := hd.isFormulaSetᵢ
+  have hsn := hd.depthᵢ_antecedent_le
+  simp only [mem_bitInsert_iff, forall_eq_or_imp, IsFormulaSetᵢ.insert_iff] at hs hsn
+  exact of_step hs.2 hd.isFormulaᵢ hsn.2 hd.depthᵢ_succedent_le (.allLeft h ht hd)
 
 lemma mp (h₁ : DepthDerivableᵢ n s (p ^🡒 q)) (h₂ : DepthDerivableᵢ n s p) :
     DepthDerivableᵢ n s q := by
@@ -166,6 +240,32 @@ lemma specialize (h : DepthDerivableᵢ n s (^∀ p)) (ht : IsTerm ℒₒᵣ t) 
     simpa [hd] using h.depthᵢ_antecedent_le
   apply h.cut <| of_step hs (hp.substs1 ht) hsn hpn <| .allLeft (p := p) (by simp) ht _
   exact initial (by simp [hp, hp.substs1 ht, h.isFormulaSetᵢ]) (by simpa [hpn] using hsn) (by simp)
+
+@[simp, grind =]
+lemma and_iff : DepthDerivableᵢ n s (p ^⋏ q) ↔ DepthDerivableᵢ n s p ∧ DepthDerivableᵢ n s q := by
+  constructor
+  · intro h
+    have hpq : IsFormulaᵢ ℒₒᵣ p ∧ IsFormulaᵢ ℒₒᵣ q := by simpa using h.isFormulaᵢ
+    have hd := h.depthᵢ_succedent_le
+    have hd' : depthᵢ ℒₒᵣ p ≤ n ∧ depthᵢ ℒₒᵣ q ≤ n := by
+      rwa [depthᵢ_and hpq.1.isUFormulaᵢ hpq.2.isUFormulaᵢ, max_le_iff] at hd
+    have hs := h.isFormulaSetᵢ
+    have hsn := h.depthᵢ_antecedent_le
+    have h' (r : V) (hr : r = p ∨ r = q) :
+        DepthDerivableᵢ n (insert p (insert q (insert (p ^⋏ q) s))) r :=
+      initial (by simp [hpq, hs]) (by simpa [hd, hd'] using hsn) (by simp; tauto)
+    constructor
+    · exact h.cut <| of_step (by simp [hpq, hs]) hpq.1 (by simpa [hd] using hsn) hd'.1 <|
+        .andLeft (by simp) <| h' p <| .inl rfl
+    · exact h.cut <| of_step (by simp [hpq, hs]) hpq.2 (by simpa [hd] using hsn) hd'.2 <|
+        .andLeft (by simp) <| h' q <| .inr rfl
+  · intro ⟨h₁, h₂⟩
+    have hp := h₁.isFormulaᵢ
+    have hq := h₂.isFormulaᵢ
+    apply of_step h₁.isFormulaSetᵢ (by simp [hp, hq]) h₁.depthᵢ_antecedent_le _
+      (.andRight rfl h₁ h₂)
+    rw [depthᵢ_and hp.isUFormulaᵢ hq.isUFormulaᵢ]
+    exact max_le h₁.depthᵢ_succedent_le h₂.depthᵢ_succedent_le
 
 /-- Derivability of bounded depth is closed under the substitution of terms for free variables. -/
 theorem fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) (h : DepthDerivableᵢ n s r) :

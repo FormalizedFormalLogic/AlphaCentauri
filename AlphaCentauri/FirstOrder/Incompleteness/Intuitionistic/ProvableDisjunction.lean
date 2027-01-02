@@ -25,7 +25,7 @@ variable {σ τ : Sentenceᵢ ℒₒᵣ}
 
 private lemma provable_slashTranslation_or_imp :
     𝗛𝗔 ⊢ 𝗛𝗔.slashTranslation (σ ⋎ τ) 🡒
-      (σ ⋏ 𝗛𝗔.standardProvability σ) ⋎ (τ ⋏ 𝗛𝗔.standardProvability τ) :=
+      (σ ⋏ 𝔅[𝗛𝗔] σ) ⋎ (τ ⋏ 𝔅[𝗛𝗔] τ) :=
   CAA_of_C_of_C (𝗛𝗔.provable_slashTranslation_imp_zero σ) (𝗛𝗔.provable_slashTranslation_imp_zero τ)
 
 /-- `𝗛𝗔` proves that, if `σ ⋎ τ` is provable, then it is provable that one of `σ` and `τ` is true
@@ -35,8 +35,8 @@ and provable.
 - [Vis82] -/
 @[simp, grind .]
 theorem provable_standardProvability_or_and :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (σ ⋎ τ) 🡒
-      𝗛𝗔.standardProvability ((σ ⋏ 𝗛𝗔.standardProvability σ) ⋎ (τ ⋏ 𝗛𝗔.standardProvability τ)) :=
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (σ ⋎ τ) 🡒
+      𝔅[𝗛𝗔] ((σ ⋏ 𝔅[𝗛𝗔] σ) ⋎ (τ ⋏ 𝔅[𝗛𝗔] τ)) :=
   C_trans (provable_standardProvability_slashTranslation (σ ⋎ τ)) <|
     Provabilityᵢ.mono provable_slashTranslation_or_imp
 
@@ -46,7 +46,7 @@ theorem provable_standardProvability_or_and :
 - [Vis02] -/
 @[simp, grind .]
 theorem provable_standardProvability_or :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (σ ⋎ τ) 🡒 𝗛𝗔.standardProvability (σ ⋎ 𝗛𝗔.standardProvability τ) :=
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (σ ⋎ τ) 🡒 𝔅[𝗛𝗔] (σ ⋎ 𝔅[𝗛𝗔] τ) :=
   C_trans provable_standardProvability_or_and <| Provabilityᵢ.mono <| CAA_of_C_of_C and₁ and₂
 
 /-- Leivant's principle. -/
@@ -60,9 +60,9 @@ quantifiers.
 @[grind .]
 theorem provable_standardProvability_imp_or {ρ : ArithmeticSentence}
     (hρ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ρ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (ρⁱ 🡒 σ ⋎ τ) 🡒
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (ρⁱ 🡒 σ ⋎ τ) 🡒
       𝗛𝗔.standardProvability
-        (ρⁱ 🡒 (σ ⋏ 𝗛𝗔.standardProvability σ) ⋎ (τ ⋏ 𝗛𝗔.standardProvability τ)) := by
+        (ρⁱ 🡒 (σ ⋏ 𝔅[𝗛𝗔] σ) ⋎ (τ ⋏ 𝔅[𝗛𝗔] τ)) := by
   have h : 𝗛𝗔 ⊢ ρⁱ 🡒 𝗛𝗔.slashTranslation ρⁱ := 𝗛𝗔.provable_imp_slashTranslation (n := 0) hρ
   exact C_trans (provable_standardProvability_slashTranslation (ρⁱ 🡒 σ ⋎ τ)) <|
     Provabilityᵢ.mono <| C_trans and₁ <|
@@ -72,8 +72,8 @@ theorem provable_standardProvability_imp_or {ρ : ArithmeticSentence}
 whose numeral it is provable. -/
 @[simp, grind .]
 theorem provable_standardProvability_exs (φ : Semisentenceᵢ ℒₒᵣ 1) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (∃¹ φ) 🡒
-      𝗛𝗔.standardProvability (∃¹ (φ ⋏ 𝗛𝗔.standardProvabilityAt φ)) := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (∃¹ φ) 🡒
+      𝔅[𝗛𝗔] (∃¹ (φ ⋏ 𝔅[𝗛𝗔] φ)) := by
   apply C_trans (provable_standardProvability_slashTranslation (∃¹ φ))
   apply Provabilityᵢ.mono
   apply provable_allClosure_imp_iff_kripke (n := 0).mpr
@@ -84,8 +84,8 @@ theorem provable_standardProvability_exs (φ : Semisentenceᵢ ℒₒᵣ 1) :
 /-- `𝗛𝗔 ⊢ □ (σ ⋎ ∼□ τ) 🡒 □ σ` for the provability predicate `□` of `𝗛𝗔`. -/
 @[simp, grind .]
 theorem provable_standardProvability_or_neg_standardProvability :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (σ ⋎ ∼𝗛𝗔.standardProvability τ) 🡒 𝗛𝗔.standardProvability σ := by
-  have h : 𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (∼𝗛𝗔.standardProvability τ) 🡒 𝗛𝗔.standardProvability τ :=
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (σ ⋎ ∼𝔅[𝗛𝗔] τ) 🡒 𝔅[𝗛𝗔] σ := by
+  have h : 𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (∼𝔅[𝗛𝗔] τ) 🡒 𝔅[𝗛𝗔] τ :=
     C_trans (Provabilityᵢ.mono <| CCC_of_C_right efq) Provabilityᵢ.formalized_löb_theorem
   exact C_trans provable_standardProvability_or_and <| Provabilityᵢ.mono <| CA_of_C_of_C and₁ <|
     C_trans (CK_of_C_of_C (C_trans and₂ h) and₁) <| C_trans inner_mdp efq

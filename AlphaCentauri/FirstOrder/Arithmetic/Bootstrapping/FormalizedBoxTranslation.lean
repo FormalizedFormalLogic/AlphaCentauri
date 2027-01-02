@@ -416,7 +416,7 @@ private lemma fefermanProvableᵢ_boxTranslationᵢ_of_isAxiom (hp : IsSentence�
         (qqSuccIndᵢ (substᵢ ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) (boxTranslationᵢ 𝗛𝗔 (m + 1) q))) :=
       fefermanProvableᵢ_qqSuccIndᵢ hb hsb
     have h₂ := (fefermanEquivᵢ_boxTranslationᵢ_substᵢ (T := 𝗛𝗔) H hq hw).qqSuccIndᵢ
-    apply qqAlls_of_fvarVec (P := fun x ↦ FefermanProvableᵢ (Presentation.formula 𝗛𝗔).val
+    apply qqAlls_of_substᵢ_fvarVec (P := fun x ↦ FefermanProvableᵢ (Presentation.formula 𝗛𝗔).val
       (boxTranslationᵢ 𝗛𝗔 0 x)) _ (fun _ ↦ boxTranslationᵢ_all_of_freeᵢ) hr hsr
     · rw [e]
       apply boxTranslationᵢ_qqSuccIndᵢ (hq.subst hw)

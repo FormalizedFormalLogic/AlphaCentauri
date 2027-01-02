@@ -49,7 +49,7 @@ theorem Logic.iGLLei.subset_provabilityLogic_heytingArithmetic :
 
 @[simp, grind .]
 theorem _root_.FFL.FirstOrder.Arithmetic.HeytingArithmetic.provabilityLogic_provable_box_lem_box_imp
-    (A : Formula α) : 𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability ⊢ □(□A ⋎ ∼□A) 🡒 □□A :=
+    (A : Formula α) : 𝗛𝗔.provabilityLogic 𝔅[𝗛𝗔] ⊢ □(□A ⋎ ∼□A) 🡒 □□A :=
   fun _ ↦ HeytingArithmetic.provable_standardProvability_or_neg_standardProvability
 
 /-- The provability logic of `𝗛𝗔` is not contained in `𝐆𝐋` under the classical reading.

@@ -187,10 +187,7 @@ lemma provable_all_and_all_imply_all (φ ψ : Semisentenceᵢ L 1) :
 /-- The instances of a universal closure at closed terms are provable. -/
 @[grind .]
 lemma provable_subst_of_provable_allClosure {k : ℕ} {φ : Semisentenceᵢ L k} (h : T ⊢ ∀¹* φ)
-    (w : Fin k → ClosedSemiterm L 0) : T ⊢ φ ⇜ w := by
-  rw [← derivable_zero_iff, Rewriting.emb_allClosure] at h
-  rw [← derivable_zero_iff, Rewriting.emb_subst_eq_subst_emb]
-  exact h.subst_of_allClosure _
+    (w : Fin k → ClosedSemiterm L 0) : T ⊢ φ ⇜ w := provable_allClosure_subst h w
 
 end Theoryᵢ
 

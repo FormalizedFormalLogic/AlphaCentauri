@@ -30,7 +30,10 @@ noncomputable def construction : Language.TermRec.Construction V blueprint where
   bvar param z := (param 0).[z]
   fvar _ x := ^&x
   func _ k f _ v' := ^func k f v'
-  bvar_defined := .mk fun v ↦ by simp [blueprint]
+  bvar_defined := .mk fun v ↦ by
+    -- The proof found by a single `simp` takes the kernel gigabytes of memory to check.
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+    simp
   fvar_defined := .mk fun v ↦ by simp [blueprint]
   func_defined := .mk fun v ↦ by simp [blueprint]
   bvar_locallyDelta0 := nth_locallyDelta0.comp₂ (LocallyDelta0Function.var 1)

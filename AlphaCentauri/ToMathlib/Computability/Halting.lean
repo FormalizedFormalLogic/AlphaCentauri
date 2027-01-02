@@ -24,14 +24,23 @@ lemma Primrec.vecCons {α : Type*} [Primcodable α] {n : ℕ} :
   | zero => exact Primrec.fst
   | succ j => simpa using Primrec.fin_app.comp (Primrec.snd (α := α) (β := Fin n → α)) (.const j)
 
-lemma Computable₂.iterate {α β : Type*} [Primcodable α] [Primcodable β] {f : β → α → β}
-    (hf : Computable₂ f) (z : β) : Computable₂ fun m x ↦ (f · x)^[m] z := by
-  apply (Computable.nat_rec Computable.fst (Computable.const z)
-    (hf.comp (Computable.snd.comp Computable.snd) (Computable.snd.comp Computable.fst)).to₂).of_eq
-  rintro ⟨m, x⟩
-  induction m with
+section
+
+variable {α β : Type*} [Primcodable α] [Primcodable β]
+
+lemma Computable.nat_iterate {f : α → ℕ} {g : α → β} {h : α → β → β} (hf : Computable f)
+    (hg : Computable g) (hh : Computable₂ h) : Computable fun a ↦ (h a)^[f a] (g a) := by
+  apply (Computable.nat_rec hf hg (hh.comp .fst (Computable.snd.comp .snd)).to₂).of_eq
+  intro a
+  induction f a with
   | zero => rfl
-  | succ m ih => simp_all [Function.iterate_succ_apply']
+  | succ k ih => rw [Function.iterate_succ_apply', ← ih]
+
+lemma Computable₂.iterate {f : β → α → β}
+    (hf : Computable₂ f) (z : β) : Computable₂ fun m x ↦ (f · x)^[m] z :=
+  Computable.nat_iterate .fst (.const z) (hf.comp .snd (Computable.snd.comp .fst)).to₂
+
+end
 
 /-- No computable set contains `A` and is disjoint from `B`.
 - [Kay91, §11.3] -/

@@ -37,7 +37,9 @@ noncomputable def ssnumsConjunctGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
 
 instance ssnumsConjunct.defined :
     𝚺ᴬ₁-Function₁ (ssnumsConjunct : V → V) via ssnumsConjunctGraph := .mk fun v ↦ by
-  simp [ssnumsConjunctGraph, ssnumsConjunct]
+  -- The proof found by a single `simp` takes the kernel gigabytes of memory to check.
+  simp only [ssnumsConjunctGraph, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+  simp [ssnumsConjunct]
 
 noncomputable def ssnumsConjuncts.blueprint : PR.Blueprint 0 where
   zero := .mkSigma “y. y = 0”

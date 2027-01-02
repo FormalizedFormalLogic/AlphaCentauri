@@ -113,19 +113,19 @@ variable {ν π : Type*}
 outside of boxes, `θ(C 🡒 B)` is in `T` if `θ(C 🡒 A)` is.
 
 - [Moj22] -/
-def Admissible (T : Logic (ν ⊕ π)) (Γ : Set (Formula (ν ⊕ π))) (A B : Formula (ν ⊕ π)) : Prop :=
+def Admissible (T : Logicₚ ν π) (Γ : Set (Formulaₚ ν π)) (A B : Formulaₚ ν π) : Prop :=
   ∀ θ : VarSubstitution ν π, ∀ C ∈ Γ, C.OuterClosed →
     T ⊢ (C 🡒 A).substVar θ → T ⊢ (C 🡒 B).substVar θ
 
 /-- The variant of `Logic.Admissible` for substitutions outside of boxes.
 
 - [Moj22] -/
-def OuterAdmissible (T : Logic (ν ⊕ π)) (Γ : Set (Formula (ν ⊕ π))) (A B : Formula (ν ⊕ π)) :
+def OuterAdmissible (T : Logicₚ ν π) (Γ : Set (Formulaₚ ν π)) (A B : Formulaₚ ν π) :
     Prop :=
   ∀ θ : VarSubstitution ν π, ∀ C ∈ Γ, C.OuterClosed →
     T ⊢ (C 🡒 A).substOuter θ → T ⊢ (C 🡒 B).substOuter θ
 
-variable {T : Logic (ν ⊕ π)} {Γ Δ : Set (Formula (ν ⊕ π))} {A B C : Formula (ν ⊕ π)}
+variable {T : Logicₚ ν π} {Γ Δ : Set (Formulaₚ ν π)} {A B C : Formulaₚ ν π}
 
 lemma admissible_iff_forall_preserves : T.Admissible Γ A B ↔ ∀ θ : VarSubstitution ν π,
     Preserves T (substVar θ '' {C ∈ Γ | C.OuterClosed}) (A.substVar θ) (B.substVar θ) := by
@@ -139,7 +139,7 @@ lemma outerAdmissible_iff_forall_preserves : T.OuterAdmissible Γ A B ↔
 namespace Admissible
 
 @[refl, simp, grind .]
-protected lemma refl (A : Formula (ν ⊕ π)) : T.Admissible Γ A A := fun _ _ _ _ ↦ id
+protected lemma refl (A : Formulaₚ ν π) : T.Admissible Γ A A := fun _ _ _ _ ↦ id
 
 @[trans]
 protected lemma trans (h₁ : T.Admissible Γ A B) (h₂ : T.Admissible Γ B C) : T.Admissible Γ A C :=
@@ -167,7 +167,7 @@ variable [Entailment.Minimal T]
 
 lemma admissible_singleton_top_iff : T.Admissible {⊤} A B ↔
     ∀ θ : VarSubstitution ν π, T ⊢ A.substVar θ → T ⊢ B.substVar θ := by
-  have h (A : Formula (ν ⊕ π)) : T ⊢ ⊤ 🡒 A ↔ T ⊢ A := ⟨(· ⨀ verum), C_of_conseq⟩
+  have h (A : Formulaₚ ν π) : T ⊢ ⊤ 🡒 A ↔ T ⊢ A := ⟨(· ⨀ verum), C_of_conseq⟩
   simp [Admissible, h]
 
 /-- - [Moj22] -/
@@ -249,23 +249,23 @@ end
 
 end Logic
 
-/-- The extension of `𝐢𝐆𝐋𝐂𝐩` by the axioms `□A 🡒 □B` where `A` preserves `B` relative to the
+/-- The extension of `𝐢𝐆𝐋𝐂ₚ` by the axioms `□A 🡒 □B` where `A` preserves `B` relative to the
 self-complete `NNIL` formulas in which no variable occurs outside of boxes.
 
 - [Moj22] -/
-abbrev Logic.iGLHBox {ν π : Type*} : Logic (ν ⊕ π) :=
-  𝐢𝐆𝐋𝐂𝐩.preservativityExtension outerClosedSelfCompleteNNIL
+abbrev Logic.iGLHBox {ν π : Type*} : Logicₚ ν π :=
+  𝐢𝐆𝐋𝐂ₚ.preservativityExtension outerClosedSelfCompleteNNIL
 
 notation "𝐢𝐆𝐋𝐇□" => Logic.iGLHBox
 
-/-- The extension of `𝐢𝐆𝐋𝐂𝐚` by the axioms `□A 🡒 □B` where `A` preserves `B` relative to the
+/-- The extension of `𝐢𝐆𝐋𝐂ₐ` by the axioms `□A 🡒 □B` where `A` preserves `B` relative to the
 self-complete `NNIL` formulas.
 
 - [Moj22] -/
-abbrev Logic.iGLCaHσ {ν π : Type*} : Logic (ν ⊕ π) :=
-  𝐢𝐆𝐋𝐂𝐚.preservativityExtension selfCompleteNNIL
+abbrev Logic.iGLCaHσ {ν π : Type*} : Logicₚ ν π :=
+  𝐢𝐆𝐋𝐂ₐ.preservativityExtension selfCompleteNNIL
 
-notation "𝐢𝐆𝐋𝐂𝐚𝐇𝛔" => Logic.iGLCaHσ
+notation "𝐢𝐆𝐋𝐂ₐ𝐇𝛔" => Logic.iGLCaHσ
 
 end FFL.IntuitionisticProvabilityLogic
 

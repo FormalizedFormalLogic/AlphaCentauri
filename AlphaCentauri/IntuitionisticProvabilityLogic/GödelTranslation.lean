@@ -22,13 +22,13 @@ variable {ν π : Type*}
 
 namespace Formula
 
-variable {A B : Formula (ν ⊕ π)} {x : ν} {p : π}
+variable {A B : Formulaₚ ν π} {x : ν} {p : π}
 
 /-- Every variable and every implication outside of boxes is joined with its own box. Unlike the box
 translation, it does not translate inside boxes.
 
 - [Moj22] -/
-def gödelTranslation : Formula (ν ⊕ π) → Formula (ν ⊕ π)
+def gödelTranslation : Formulaₚ ν π → Formulaₚ ν π
   | .atom (.inl x) => ⊡(atom (.inl x))
   | .atom (.inr p) => atom (.inr p)
   | .falsum        => ⊥
@@ -40,7 +40,7 @@ def gödelTranslation : Formula (ν ⊕ π) → Formula (ν ⊕ π)
 /-- The variant of `Formula.gödelTranslation` that leaves the variables unchanged.
 
 - [Moj22] -/
-def gödelTranslationImp : Formula (ν ⊕ π) → Formula (ν ⊕ π)
+def gödelTranslationImp : Formulaₚ ν π → Formulaₚ ν π
   | .atom a  => atom a
   | .falsum  => ⊥
   | .and A B => A.gödelTranslationImp ⋏ B.gödelTranslationImp
@@ -50,13 +50,13 @@ def gödelTranslationImp : Formula (ν ⊕ π) → Formula (ν ⊕ π)
 
 @[simp, grind =]
 lemma gödelTranslation_atom_inl :
-    (atom (.inl x) : Formula (ν ⊕ π)).gödelTranslation = ⊡(atom (.inl x)) := rfl
+    (atom (.inl x) : Formulaₚ ν π).gödelTranslation = ⊡(atom (.inl x)) := rfl
 @[simp, grind =]
 lemma gödelTranslation_atom_inr :
-    (atom (.inr p) : Formula (ν ⊕ π)).gödelTranslation = atom (.inr p) := rfl
-@[simp, grind =] lemma gödelTranslation_bot : (⊥ : Formula (ν ⊕ π)).gödelTranslation = ⊥ := rfl
+    (atom (.inr p) : Formulaₚ ν π).gödelTranslation = atom (.inr p) := rfl
+@[simp, grind =] lemma gödelTranslation_bot : (⊥ : Formulaₚ ν π).gödelTranslation = ⊥ := rfl
 @[simp, grind =]
-lemma gödelTranslation_top : (⊤ : Formula (ν ⊕ π)).gödelTranslation = ⊡⊤ := rfl
+lemma gödelTranslation_top : (⊤ : Formulaₚ ν π).gödelTranslation = ⊡⊤ := rfl
 @[simp, grind =]
 lemma gödelTranslation_and :
     (A ⋏ B).gödelTranslation = A.gödelTranslation ⋏ B.gödelTranslation := rfl
@@ -74,9 +74,9 @@ lemma gödelTranslation_neg :
 @[simp, grind =]
 lemma gödelTranslationImp_atom {a : ν ⊕ π} : (atom a).gödelTranslationImp = atom a := rfl
 @[simp, grind =]
-lemma gödelTranslationImp_bot : (⊥ : Formula (ν ⊕ π)).gödelTranslationImp = ⊥ := rfl
+lemma gödelTranslationImp_bot : (⊥ : Formulaₚ ν π).gödelTranslationImp = ⊥ := rfl
 @[simp, grind =]
-lemma gödelTranslationImp_top : (⊤ : Formula (ν ⊕ π)).gödelTranslationImp = ⊡⊤ := rfl
+lemma gödelTranslationImp_top : (⊤ : Formulaₚ ν π).gödelTranslationImp = ⊡⊤ := rfl
 @[simp, grind =]
 lemma gödelTranslationImp_and :
     (A ⋏ B).gödelTranslationImp = A.gödelTranslationImp ⋏ B.gödelTranslationImp := rfl
@@ -123,13 +123,13 @@ lemma impModalized_gödelTranslation : A.gödelTranslation.ImpModalized ↔ A.Im
 /-- The self-complete formulas: the values of `Formula.gödelTranslation`.
 
 - [Moj22] -/
-def selfComplete : Set (Formula (ν ⊕ π)) := Set.range gödelTranslation
+def selfComplete : Set (Formulaₚ ν π) := Set.range gödelTranslation
 
 @[simp↓, grind .]
 lemma gödelTranslation_mem_selfComplete : A.gödelTranslation ∈ selfComplete := Set.mem_range_self A
 
 @[simp, grind .]
-lemma atom_inl_notMem_selfComplete : (atom (.inl x) : Formula (ν ⊕ π)) ∉ selfComplete := by
+lemma atom_inl_notMem_selfComplete : (atom (.inl x) : Formulaₚ ν π) ∉ selfComplete := by
   rintro ⟨A, h⟩
   cases A with
   | atom a => cases a <;> simp at h
@@ -137,17 +137,17 @@ lemma atom_inl_notMem_selfComplete : (atom (.inl x) : Formula (ν ⊕ π)) ∉ s
 
 @[simp, grind .]
 lemma boxdot_atom_inl_mem_selfComplete :
-    (⊡(atom (.inl x)) : Formula (ν ⊕ π)) ∈ selfComplete := ⟨atom (.inl x), rfl⟩
+    (⊡(atom (.inl x)) : Formulaₚ ν π) ∈ selfComplete := ⟨atom (.inl x), rfl⟩
 
 @[simp, grind .]
-lemma atom_inr_mem_selfComplete : (atom (.inr p) : Formula (ν ⊕ π)) ∈ selfComplete :=
+lemma atom_inr_mem_selfComplete : (atom (.inr p) : Formulaₚ ν π) ∈ selfComplete :=
   ⟨atom (.inr p), rfl⟩
 
 @[simp, grind .]
-lemma bot_mem_selfComplete : (⊥ : Formula (ν ⊕ π)) ∈ selfComplete := ⟨⊥, rfl⟩
+lemma bot_mem_selfComplete : (⊥ : Formulaₚ ν π) ∈ selfComplete := ⟨⊥, rfl⟩
 
 @[simp, grind .]
-lemma boxdot_top_mem_selfComplete : (⊡⊤ : Formula (ν ⊕ π)) ∈ selfComplete := ⟨⊤, rfl⟩
+lemma boxdot_top_mem_selfComplete : (⊡⊤ : Formulaₚ ν π) ∈ selfComplete := ⟨⊤, rfl⟩
 
 @[simp, grind .]
 lemma box_mem_selfComplete : □A ∈ selfComplete := ⟨□A, rfl⟩
@@ -183,9 +183,9 @@ open Formula
 
 namespace Logic
 
-variable {A B : Formula (ν ⊕ π)}
+variable {A B : Formulaₚ ν π}
 
-lemma iff_gödelTranslation_of_impModalized {T : Logic (ν ⊕ π)} [Entailment.Minimal T]
+lemma iff_gödelTranslation_of_impModalized {T : Logicₚ ν π} [Entailment.Minimal T]
     (hT : ∀ x, ¬A.ModalizedIn (.inl x) → T ⊢ atom (.inl x) 🡒 □(atom (.inl x)))
     (hA : A.ImpModalized) : T ⊢ A 🡘 A.gödelTranslation := by
   induction A with
@@ -200,7 +200,7 @@ lemma iff_gödelTranslation_of_impModalized {T : Logic (ν ⊕ π)} [Entailment.
 
 namespace normalOf
 
-variable {𝔸 : Set (Formula (ν ⊕ π))}
+variable {𝔸 : Set (Formulaₚ ν π)}
 
 /-! ### Closure of logics under the translation -/
 
@@ -211,7 +211,7 @@ variable (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B)
 
 include h4 hCPp
 
-lemma gödelTranslation_imp_box (A : Formula (ν ⊕ π)) :
+lemma gödelTranslation_imp_box (A : Formulaₚ ν π) :
     normalOf 𝔸 ⊢ A.gödelTranslation 🡒 □A.gödelTranslation := by
   induction A with
   | atom a =>
@@ -224,7 +224,7 @@ lemma gödelTranslation_imp_box (A : Formula (ν ⊕ π)) :
   | imp A B => exact boxdot_imp_box_boxdot (h4 _)
   | box A => exact h4 A
 
-lemma gödelTranslation_curry {C : Formula (ν ⊕ π)}
+lemma gödelTranslation_curry {C : Formulaₚ ν π}
     (h : normalOf 𝔸 ⊢ (A ⋏ B).gödelTranslation 🡒 C.gödelTranslation) :
     normalOf 𝔸 ⊢ A.gödelTranslation 🡒 (B 🡒 C).gödelTranslation :=
   imp_boxdot_of_and_imp (gödelTranslation_imp_box h4 hCPp A) h
@@ -241,7 +241,7 @@ theorem gödelTranslation (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B)
     (h𝔸 : ∀ B ∈ 𝔸, normalOf 𝔸 ⊢ B.gödelTranslation) (h : normalOf 𝔸 ⊢ A) :
     normalOf 𝔸 ⊢ A.gödelTranslation := by
   classical
-  have curry {A B C : Formula (ν ⊕ π)} := gödelTranslation_curry (A := A) (B := B) (C := C) h4 hCPp
+  have curry {A B C : Formulaₚ ν π} := gödelTranslation_curry (A := A) (B := B) (C := C) h4 hCPp
   induction h with
   | axm hA => exact h𝔸 _ hA
   | mdp _ _ ih₁ ih₂ => exact K_left ih₁ ⨀ ih₂
@@ -292,17 +292,17 @@ namespace iK4Cp
 open normalOf
 
 /-- - [Moj22] -/
-theorem gödelTranslation (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) : 𝐢𝐊𝟒𝐂𝐩 ⊢ A.gödelTranslation := by
+theorem gödelTranslation (h : 𝐢𝐊𝟒𝐂ₚ ⊢ A) : 𝐢𝐊𝟒𝐂ₚ ⊢ A.gödelTranslation := by
   apply normalOf.gödelTranslation (fun _ ↦ axiom4) (fun _ ↦ axiomCPp) _ h
   rintro _ (⟨B, rfl⟩ | ⟨p, rfl⟩)
   · exact gödelTranslation_imp_of_imp axiom4
   · exact gödelTranslation_imp_of_imp axiomCPp
 
 /-- - [Moj22] -/
-theorem gödelTranslation_of_IPC (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) :
-    𝐢𝐊𝟒𝐂𝐩 ⊢ A.gödelTranslation := gödelTranslation <| IPC.subset_normalOf _ h
+theorem gödelTranslation_of_IPC (h : (Logic.IPC : Logicₚ ν π) ⊢ A) :
+    𝐢𝐊𝟒𝐂ₚ ⊢ A.gödelTranslation := gödelTranslation <| IPC.subset_normalOf _ h
 
-lemma gödelTranslation_imp_box : 𝐢𝐊𝟒𝐂𝐩 ⊢ A.gödelTranslation 🡒 □A.gödelTranslation :=
+lemma gödelTranslation_imp_box : 𝐢𝐊𝟒𝐂ₚ ⊢ A.gödelTranslation 🡒 □A.gödelTranslation :=
   normalOf.gödelTranslation_imp_box (fun _ ↦ axiom4) (fun _ ↦ axiomCPp) A
 
 end iK4Cp
@@ -317,14 +317,14 @@ lemma mem_selfProvable {α : Type*} {T : Logic α} {A : Formula α} :
     A ∈ T.selfProvable ↔ T ⊢ A 🡒 □A := Iff.rfl
 
 /-- - [Moj22] -/
-theorem selfComplete_subset_selfProvable {T : Logic (ν ⊕ π)} (hT : 𝐢𝐊𝟒𝐂𝐩 ⊆ T) :
+theorem selfComplete_subset_selfProvable {T : Logicₚ ν π} (hT : 𝐢𝐊𝟒𝐂ₚ ⊆ T) :
     selfComplete ⊆ T.selfProvable := by
   rintro _ ⟨A, rfl⟩
   exact hT iK4Cp.gödelTranslation_imp_box
 
 open normalOf in
 /-- - [Moj22] -/
-theorem iGLCp.gödelTranslation (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A.gödelTranslation := by
+theorem iGLCp.gödelTranslation (h : 𝐢𝐆𝐋𝐂ₚ ⊢ A) : 𝐢𝐆𝐋𝐂ₚ ⊢ A.gödelTranslation := by
   apply normalOf.gödelTranslation (fun _ ↦ axiom4) (fun _ ↦ axiomCPp) _ h
   rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨p, rfl⟩)
   · exact gödelTranslation_imp_of_imp axiom4
@@ -333,7 +333,7 @@ theorem iGLCp.gödelTranslation (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) : 𝐢𝐆𝐋�
 
 open normalOf in
 /-- - [Moj22] -/
-theorem iGLCa.gödelTranslation (h : 𝐢𝐆𝐋𝐂𝐚 ⊢ A) : 𝐢𝐆𝐋𝐂𝐚 ⊢ A.gödelTranslation := by
+theorem iGLCa.gödelTranslation (h : 𝐢𝐆𝐋𝐂ₐ ⊢ A) : 𝐢𝐆𝐋𝐂ₐ ⊢ A.gödelTranslation := by
   apply normalOf.gödelTranslation (fun _ ↦ axiom4) (fun _ ↦ axiomCPa) _ h
   rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨x | p, rfl⟩)
   · exact gödelTranslation_imp_of_imp axiom4
@@ -344,11 +344,11 @@ theorem iGLCa.gödelTranslation (h : 𝐢𝐆𝐋𝐂𝐚 ⊢ A) : 𝐢𝐆𝐋�
 namespace iK4Ca
 
 lemma gödelTranslationImp_iff_gödelTranslation :
-    𝐢𝐊𝟒𝐂𝐚 ⊢ A.gödelTranslationImp 🡘 A.gödelTranslation :=
+    𝐢𝐊𝟒𝐂ₐ ⊢ A.gödelTranslationImp 🡘 A.gödelTranslation :=
   normalOf.gödelTranslationImp_iff_gödelTranslation fun _ ↦ axiomCPa
 
 lemma iff_gödelTranslation_of_impModalized (hA : A.ImpModalized) :
-    𝐢𝐊𝟒𝐂𝐚 ⊢ A 🡘 A.gödelTranslation :=
+    𝐢𝐊𝟒𝐂ₐ ⊢ A 🡘 A.gödelTranslation :=
   Logic.iff_gödelTranslation_of_impModalized (fun _ _ ↦ axiomCPa) hA
 
 end iK4Ca

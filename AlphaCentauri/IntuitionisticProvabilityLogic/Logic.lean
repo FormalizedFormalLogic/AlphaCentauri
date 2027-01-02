@@ -134,6 +134,27 @@ instance : Entailment.Int (normalOf 𝔸) where
 @[simp, grind .]
 lemma imp_box_verum : normalOf 𝔸 ⊢ A 🡒 □⊤ := C_of_conseq <| nec verum
 
+/-- `normalOf 𝔸` is contained in every `T` that contains `𝔸`, the axiom `K` and the theorems of
+intuitionistic propositional logic, and is closed under modus ponens and necessitation. -/
+lemma minimal {T : Logic α} [Entailment.Int T] (h𝔸 : ∀ A ∈ 𝔸, T ⊢ A)
+    (hK : ∀ A B, T ⊢ □(A 🡒 B) 🡒 □A 🡒 □B) (hN : ∀ A, normalOf 𝔸 ⊢ A → T ⊢ A → T ⊢ □A)
+    (h : normalOf 𝔸 ⊢ A) : T ⊢ A := by
+  induction h with
+  | axm hA => exact h𝔸 _ hA
+  | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+  | nec hA ih => exact hN _ hA ih
+  | verum => exact Entailment.verum
+  | implyK => exact Entailment.implyK
+  | implyS => exact Entailment.implyS
+  | andElimL => exact and₁
+  | andElimR => exact and₂
+  | andIntro => exact and₃
+  | orIntroL => exact or₁
+  | orIntroR => exact or₂
+  | orElim => exact or₃
+  | efq => exact Entailment.efq
+  | axiomK => exact hK _ _
+
 lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 □B := axiomK ⨀ nec h
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
@@ -145,17 +166,21 @@ lemma imp_boxdot_of_and_imp (hA : normalOf 𝔸 ⊢ A 🡒 □A) (h : normalOf �
     normalOf 𝔸 ⊢ A 🡒 ⊡(B 🡒 C) :=
   CK_of_C_of_C (CK_iff_CC.mp h) <| C_trans hA <| box_mono <| CK_iff_CC.mp h
 
+private lemma imp_box_and_box_imp : normalOf 𝔸 ⊢ A 🡒 □(A ⋏ □A) 🡒 A ⋏ □A :=
+  C_swap <| CK_iff_CC.mp <| CK_of_C_of_C and₂ <| C_trans and₁ <| box_mono and₁
+
+lemma axiom4_of_axiomL (h : ∀ B, normalOf 𝔸 ⊢ □(□B 🡒 B) 🡒 □B) : normalOf 𝔸 ⊢ □A 🡒 □□A :=
+  C_trans (box_mono imp_box_and_box_imp) <| C_trans (h _) <| box_mono and₂
+
+lemma axiomCP_of_axiomSL (h : ∀ B, normalOf 𝔸 ⊢ (□B 🡒 B) 🡒 B) : normalOf 𝔸 ⊢ A 🡒 □A :=
+  C_trans imp_box_and_box_imp <| C_trans (h _) and₂
+
 /-- If `A` is derivable from formulas whose boxes are derivable from `X`, then `□A` is derivable
 from `X`. -/
 lemma context_box {X Y : Set (Formula α)} (h : Y *⊢[normalOf 𝔸] A)
-    (hY : ∀ B ∈ Y, X *⊢[normalOf 𝔸] □B) : X *⊢[normalOf 𝔸] □A := by
-  obtain ⟨l, hl, h⟩ := h
-  induction l generalizing A with
-  | nil => exact Context.of <| nec <| FiniteContext.emptyPrf h
-  | cons B l ih =>
-    have h₁ : X *⊢[normalOf 𝔸] □(B 🡒 A) :=
-      ih (fun C hC ↦ hl C <| List.mem_cons_of_mem _ hC) (FiniteContext.deduct h)
-    exact Context.of axiomK ⨀ h₁ ⨀ hY B (hl B List.mem_cons_self)
+    (hY : ∀ B ∈ Y, X *⊢[normalOf 𝔸] □B) : X *⊢[normalOf 𝔸] □A :=
+  Context.provable_map (f := (□·)) (fun _ _ h₁ h₂ ↦ Context.of axiomK ⨀ h₁ ⨀ h₂)
+    (fun _ h ↦ Context.of <| nec h) hY h
 
 /-- Additional axioms internalize: `A` is provable from them iff it follows from finitely many of
 the formulas `⊡B` for additional axioms `B`.
@@ -172,12 +197,10 @@ theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 
       · exact K_left <| Context.by_axm <| Set.mem_image_of_mem _ hA
     | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
     | nec _ ih =>
-      apply Context.provable_map (f := (□·)) _ (fun _ h ↦ Context.of <| nec h) _ ih
-      · exact fun _ _ h₁ h₂ ↦ Context.of axiomK ⨀ h₁ ⨀ h₂
-      · rintro _ ⟨B, hB, rfl⟩
-        have h : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
-          C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
-        exact Context.of h ⨀ (Context.by_axm <| Set.mem_image_of_mem _ hB)
+      exact context_box ih <| by
+        rintro _ ⟨B, hB, rfl⟩
+        exact Context.of (boxdot_imp_box_boxdot <| h4 B) ⨀
+          (Context.by_axm <| Set.mem_image_of_mem _ hB)
     | _ => exact Context.of (by simp)
   · apply Context.provable_map (fun _ _ ↦ mdp) fun _ ↦ of_subset Set.subset_union_left
     rintro _ ⟨B, hB, rfl⟩
@@ -199,6 +222,17 @@ lemma box_conj {Γ : FormulaFinset α} : normalOf 𝔸 ⊢ Γ.box.conj 🡒 □�
     have h₃ : normalOf 𝔸 ⊢ □(A ⋏ Γ.conj) 🡒 □(insert A Γ).conj := box_mono CKFConjinsertFConj
     rw [FormulaFinset.box_insert]
     exact C_trans h₁ <| C_trans (CK_of_C_of_C and₁ (C_trans and₂ ih)) <| C_trans h₂ h₃
+
+lemma box_conj_union {Γ : FormulaFinset α} (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B) :
+    normalOf 𝔸 ⊢ Γ.box.conj 🡒 □(Γ ∪ Γ.box).conj := by
+  have h₁ : normalOf 𝔸 ⊢ Γ.box.conj 🡒 Γ.box.box.conj := by
+    apply right_Fconj_intro
+    intro B hB
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
+    obtain ⟨D, -, rfl⟩ := Finset.mem_image.mp hC
+    exact C_trans (left_Fconj_intro hC) (h4 D)
+  exact C_trans (CK_of_C_of_C box_conj <| C_trans h₁ box_conj) <|
+    C_trans box_and <| box_mono CKFconjFconjUnion
 
 /-! ### Sequent rules as implications from a conjunction to a disjunction -/
 
@@ -268,6 +302,47 @@ lemma conj_imp_disj_impR (h : normalOf 𝔸 ⊢ (insert A Γ).conj 🡒 B) :
   C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj h
 
 end Logic.normalOf
+
+/-! ### Axiomatizing sets -/
+
+/-- `Δ` is `L`-axiomatizing: `L` is the closure, under modus ponens and necessitation, of the
+theorems of intuitionistic propositional logic and some `X ⊆ Δ`.
+
+- [Moj22]
+-/
+def Logic.IsAxiomatizing (L : Logic α) (Δ : Set (Formula α)) : Prop :=
+  ∃ X ⊆ Δ, IsLeast {T : Logic α | X ⊆ T ∧ Entailment.Int T ∧ ∀ A, T ⊢ A → T ⊢ □A} L
+
+namespace Logic
+
+variable {L T : Logic α} {𝔸 Γ Δ : Set (Formula α)} {A : Formula α}
+
+lemma IsAxiomatizing.of_subset (h : Γ ⊆ Δ) (hΓ : L.IsAxiomatizing Γ) : L.IsAxiomatizing Δ :=
+  let ⟨X, hX, hL⟩ := hΓ
+  ⟨X, hX.trans h, hL⟩
+
+lemma IsAxiomatizing.provable_of [Entailment.Int T] (hΔ : L.IsAxiomatizing Δ)
+    (hT : ∀ A ∈ Δ, L ⊢ A → T ⊢ A) (hN : ∀ A, T ⊢ A → T ⊢ □A) (h : L ⊢ A) : T ⊢ A := by
+  obtain ⟨X, hX, hL⟩ := hΔ
+  exact hL.2 ⟨fun B hB ↦ hT B (hX hB) (hL.1.1 hB), inferInstance, hN⟩ h
+
+lemma isAxiomatizing_normalOf (h𝔸 : 𝔸 ⊆ Δ) (hK : ∀ A B, □(A 🡒 B) 🡒 □A 🡒 □B ∈ Δ) :
+    (normalOf 𝔸).IsAxiomatizing Δ := by
+  use 𝔸 ∪ {□(A 🡒 B) 🡒 □A 🡒 □B | (A) (B)}
+  and_intros
+  · rintro _ (hA | ⟨A, B, rfl⟩)
+    · exact h𝔸 hA
+    · exact hK A B
+  · rintro _ (hA | ⟨A, B, rfl⟩)
+    · exact normalOf.axm hA
+    · exact normalOf.axiomK
+  · infer_instance
+  · exact fun _ ↦ normalOf.nec
+  · rintro T ⟨hT, _, hN⟩ A hA
+    exact normalOf.minimal (fun _ hB ↦ hT <| .inl hB) (fun A B ↦ hT <| .inr ⟨A, B, rfl⟩)
+      (fun A _ ↦ hN A) hA
+
+end Logic
 
 end FFL.IntuitionisticProvabilityLogic
 

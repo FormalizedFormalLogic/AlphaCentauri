@@ -93,18 +93,21 @@ theorem exists_sigma1_reduction {k : ℕ} {φ ψ : ArithmeticSemisentence k}
     rw [models_iff_of_provable_iff hθ, models_iff_of_provable_iff hχ] at h
     simpa [hα, hβ] using witnessLE_or_witnessLT (hP θ V x) (hP χ V x) <| by simpa using h
 
-/-- The reduction principle for `𝔅[T] τ` and `𝔅[T] σ`, uniformly in the codes of `σ` and `τ`. -/
-lemma exists_sigma1_comparison (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1] :
+/-- The reduction principle for `𝔅[T] τ ⋎ πⁱ` and `𝔅[T] σ`, uniformly in the codes of `σ` and `τ`,
+where `π` is a `𝚺ᴬ₁` sentence. -/
+lemma exists_sigma1_comparison_or (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1]
+    {π : ArithmeticSentence} (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π) :
     ∃ α β : 𝚺ᴬ₁.Semisentence 2, ∀ σ τ : Sentenceᵢ ℒₒᵣ,
-      𝗛𝗔 ⊢ (α.val/[⌜σ⌝, ⌜τ⌝])ⁱ 🡒 𝔅[T] τ ∧
+      𝗛𝗔 ⊢ (α.val/[⌜σ⌝, ⌜τ⌝])ⁱ 🡒 𝔅[T] τ ⋎ πⁱ ∧
       𝗛𝗔 ⊢ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ 🡒 𝔅[T] σ ∧
       𝗛𝗔 ⊢ ∼((α.val/[⌜σ⌝, ⌜τ⌝])ⁱ ⋏ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ) ∧
-      𝗛𝗔 ⊢ 𝔅[T] τ ⋎ 𝔅[T] σ 🡒 (α.val/[⌜σ⌝, ⌜τ⌝])ⁱ ⋎ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ := by
+      𝗛𝗔 ⊢ (𝔅[T] τ ⋎ πⁱ) ⋎ 𝔅[T] σ 🡒
+        (α.val/[⌜σ⌝, ⌜τ⌝])ⁱ ⋎ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ := by
   let θ : ArithmeticSemisentence 1 := fefermanProvableᵢ (Theoryᵢ.Presentation.formula T).val
   have hθ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 θ :=
     hierarchy_fefermanProvableᵢ (Theoryᵢ.Presentation.formula T).sigma_prop
   obtain ⟨α, β, h₁, h₂, h₃, h₄⟩ := exists_sigma1_reduction (k := 2)
-    (φ := θ/[#1]) (ψ := θ/[#0]) (by simp [hθ]) (by simp [hθ])
+    (φ := θ/[#1] ⋎ π/[]) (ψ := θ/[#0]) (by simp [hθ, hπ]) (by simp [hθ])
   use α, β
   intro σ τ
   have eσ : (θ/[#0])ⁱ/[⌜σ⌝, ⌜τ⌝] = 𝔅[T] σ := by
@@ -113,15 +116,34 @@ lemma exists_sigma1_comparison (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1]
   have eτ : (θ/[#1])ⁱ/[⌜σ⌝, ⌜τ⌝] = 𝔅[T] τ := by
     simp [θ, fefermanProvability, Provabilityᵢ.pr, Rewriting.subst,
       Semiformula.toIntuitionistic_rew, ← TransitiveRewriting.comp_app, Rew.subst_comp_subst]
+  have eπ : (π/[])ⁱ/[⌜σ⌝, ⌜τ⌝] = πⁱ := by
+    simp [Rewriting.subst, Semiformula.toIntuitionistic_rew, ← TransitiveRewriting.comp_app,
+      Rew.subst_comp_subst]
   have e (χ : ArithmeticSemisentence 2) :
       (χ/[⌜σ⌝, ⌜τ⌝] : ArithmeticSentence)ⁱ = χⁱ/[⌜σ⌝, ⌜τ⌝] :=
     Semiformula.toIntuitionistic_rew _ _
   have h {φ : Semisentenceᵢ ℒₒᵣ 2} (h : 𝗛𝗔 ⊢ ∀¹* φ) : 𝗛𝗔 ⊢ φ/[⌜σ⌝, ⌜τ⌝] :=
     Theoryᵢ.provable_subst_of_provable_allClosure h _
   and_intros
-  · simpa [e, eτ] using h h₁
-  · simpa [e, eσ] using h h₂
+  · simpa [e, eσ, eτ, eπ] using h h₁
+  · simpa [e, eσ, eτ, eπ] using h h₂
   · simpa [e, Semiformulaᵢ.neg_def] using h h₃
-  · simpa [e, eσ, eτ] using h h₄
+  · simpa [e, eσ, eτ, eπ] using h h₄
+
+open FFL.Entailment in
+/-- The reduction principle for `𝔅[T] τ` and `𝔅[T] σ`, uniformly in the codes of `σ` and `τ`. -/
+lemma exists_sigma1_comparison (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1] :
+    ∃ α β : 𝚺ᴬ₁.Semisentence 2, ∀ σ τ : Sentenceᵢ ℒₒᵣ,
+      𝗛𝗔 ⊢ (α.val/[⌜σ⌝, ⌜τ⌝])ⁱ 🡒 𝔅[T] τ ∧
+      𝗛𝗔 ⊢ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ 🡒 𝔅[T] σ ∧
+      𝗛𝗔 ⊢ ∼((α.val/[⌜σ⌝, ⌜τ⌝])ⁱ ⋏ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ) ∧
+      𝗛𝗔 ⊢ 𝔅[T] τ ⋎ 𝔅[T] σ 🡒 (α.val/[⌜σ⌝, ⌜τ⌝])ⁱ ⋎ (β.val/[⌜σ⌝, ⌜τ⌝])ⁱ := by
+  obtain ⟨α, β, h⟩ := exists_sigma1_comparison_or T (π := ⊥) (by simp)
+  use α, β
+  intro σ τ
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := h σ τ
+  simp only [Semiformula.toIntuitionistic_falsum] at h₁ h₄
+  exact ⟨C_trans h₁ <| CA_of_C_of_C C_id efq, h₂, h₃,
+    C_trans (CA_of_C_of_C (C_trans or₁ or₁) or₂) h₄⟩
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

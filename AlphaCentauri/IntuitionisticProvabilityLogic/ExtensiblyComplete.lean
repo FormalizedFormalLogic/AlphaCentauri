@@ -6,7 +6,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
 # Logics complete for an extensible class of Kripke models
 
 Three conditions on a logic and a class of rooted Kripke models for which it is complete, and the
-logics `𝐢𝐆𝐋𝐂𝐩` and `𝐢𝐆𝐋𝐂𝐚` as instances.
+logics `𝐢𝐆𝐋𝐂ₚ` and `𝐢𝐆𝐋𝐂ₐ` as instances.
 
 - [Moj22]
 -/
@@ -23,12 +23,12 @@ section
 
 variable {ν π : Type*}
 
-/-- `L` contains `𝐢𝐊𝟒𝐂𝐩` and is complete for the class `𝓜` of rooted transitive models, which is
+/-- `L` contains `𝐢𝐊𝟒𝐂ₚ` and is complete for the class `𝓜` of rooted transitive models, which is
 closed under generated submodels and has the extension property. [Moj22] calls this TYPE-0.
 
 - [Moj22] -/
-structure ExtensiblyComplete (L : Logic (ν ⊕ π)) (𝓜 : ModelClass.{w} (ν ⊕ π)) : Prop where
-  iK4Cp_subset : 𝐢𝐊𝟒𝐂𝐩 ⊆ L
+structure ExtensiblyComplete (L : Logicₚ ν π) (𝓜 : ModelClass.{w} (ν ⊕ π)) : Prop where
+  iK4Cp_subset : 𝐢𝐊𝟒𝐂ₚ ⊆ L
   isCharacterizedBy : L.IsCharacterizedBy 𝓜
   exists_isRoot {κ} {K : Model κ (ν ⊕ π)} : 𝓜 K → ∃ x : K.World, IsRoot x
   isTrans {κ} {K : Model κ (ν ⊕ π)} : 𝓜 K → IsTrans _ K.MRel
@@ -45,30 +45,30 @@ structure GoodComplete {α : Type*} (L : Logic α) (𝓜 : ModelClass.{w} α) : 
   hasExtensionProperty : 𝓜.HasExtensionProperty
   hasIntuitionisticSubmodelProperty : 𝓜.HasIntuitionisticSubmodelProperty
 
-/-- `L` contains `𝐢𝐆𝐋𝐂𝐩`, is closed under substitutions for variables, is axiomatized by formulas
+/-- `L` contains `𝐢𝐆𝐋𝐂ₚ`, is closed under substitutions for variables, is axiomatized by formulas
 whose variables are inside boxes, and is complete for the class `𝓜` of good models as in
 `GoodComplete`. [Moj22] calls this TYPE-α.
 
 - [Moj22] -/
-structure GoodCompleteCp {ν π : Type*} (L : Logic (ν ⊕ π)) (𝓜 : ModelClass.{w} (ν ⊕ π)) : Prop
+structure GoodCompleteCp {ν π : Type*} (L : Logicₚ ν π) (𝓜 : ModelClass.{w} (ν ⊕ π)) : Prop
     extends L.GoodComplete 𝓜 where
-  iGLCp_subset : 𝐢𝐆𝐋𝐂𝐩 ⊆ L
-  substVar {A : Formula (ν ⊕ π)} : L ⊢ A → ∀ θ : Formula.VarSubstitution ν π, L ⊢ A.substVar θ
+  iGLCp_subset : 𝐢𝐆𝐋𝐂ₚ ⊆ L
+  substVar {A : Formulaₚ ν π} : L ⊢ A → ∀ θ : Formula.VarSubstitution ν π, L ⊢ A.substVar θ
   outerClosedAxiomatizable : L.OuterClosedAxiomatizable
 
-/-- `L` contains `𝐢𝐆𝐋𝐂𝐚` and is complete for the class `𝓜` of good models as in `GoodComplete`.
+/-- `L` contains `𝐢𝐆𝐋𝐂ₐ` and is complete for the class `𝓜` of good models as in `GoodComplete`.
 [Moj22] calls this TYPE-σ.
 
 - [Moj22] -/
 structure GoodCompleteCa {α : Type*} (L : Logic α) (𝓜 : ModelClass.{w} α) : Prop
     extends L.GoodComplete 𝓜 where
-  iGLCa_subset : 𝐢𝐆𝐋𝐂𝐚 ⊆ L
+  iGLCa_subset : 𝐢𝐆𝐋𝐂ₐ ⊆ L
 
 section
 
-variable {ν π : Type*} {L : Logic (ν ⊕ π)} {𝓜 : ModelClass.{w} (ν ⊕ π)}
+variable {ν π : Type*} {L : Logicₚ ν π} {𝓜 : ModelClass.{w} (ν ⊕ π)}
 
-lemma GoodComplete.extensiblyComplete (h : L.GoodComplete 𝓜) (hL : 𝐢𝐊𝟒𝐂𝐩 ⊆ L) :
+lemma GoodComplete.extensiblyComplete (h : L.GoodComplete 𝓜) (hL : 𝐢𝐊𝟒𝐂ₚ ⊆ L) :
     L.ExtensiblyComplete 𝓜 where
   iK4Cp_subset := hL
   isCharacterizedBy := h.isCharacterizedBy
@@ -88,7 +88,7 @@ end
 
 /-- - [Moj22] -/
 theorem iGLCp.goodCompleteCp {ν : Type u} {π : Type v} :
-    (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)).GoodCompleteCp (ModelClass.good.{max u v} (Set.range Sum.inr)) where
+    (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π).GoodCompleteCp (ModelClass.good.{max u v} (Set.range Sum.inr)) where
   isCharacterizedBy := isCharacterizedBy_good
   isGood hK := hK.1
   hasExtensionProperty := ModelClass.good_hasExtensionProperty
@@ -99,7 +99,7 @@ theorem iGLCp.goodCompleteCp {ν : Type u} {π : Type v} :
 
 /-- - [Moj22] -/
 theorem iGLCa.goodCompleteCa {α : Type u} :
-    (𝐢𝐆𝐋𝐂𝐚 : Logic α).GoodCompleteCa (ModelClass.good.{u} Set.univ) where
+    (𝐢𝐆𝐋𝐂ₐ : Logic α).GoodCompleteCa (ModelClass.good.{u} Set.univ) where
   isCharacterizedBy := isCharacterizedBy_good
   isGood hK := hK.1
   hasExtensionProperty := ModelClass.good_hasExtensionProperty

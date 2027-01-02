@@ -59,6 +59,23 @@ theorem forces_toIntuitionistic_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : 
       rw [LogicalConnective.HomClass.map_neg] at h₁
       exact (h₁ h).elim
 
+/-- Induction in a Kripke model of `𝗛𝗔`. -/
+lemma forces_of_induction {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔) {x : K.World}
+    {fv : ℕ → K.Carrier} (hfv : ∀ i, fv i ∈ K.Domain x) {φ : Semipropositionᵢ ℒₒᵣ 1}
+    (h₀ : x ⊩[![K.val x ![] fv ‘0’]|fv] φ)
+    (h₁ : ∀ y, x ≼ y → ∀ a ∈ K.Domain y, y ⊩[![a]|fv] φ →
+      y ⊩[![K.val y ![a] fv ‘#0 + 1’]|fv] φ) :
+    ∀ y, x ≼ y → ∀ a ∈ K.Domain y, y ⊩[![a]|fv] φ := by
+  have h := Kripke.Structure.Forces.of_univCl (hK.models_set (.inr ⟨φ, trivial, rfl⟩)) x hfv
+  rw [succIndᵢ_eq] at h
+  apply h x (K.rel_refl x) ⟨(Kripke.Structure.Forces.subst₁
+    (Kripke.Structure.stable_of_mem (fun i ↦ i.elim0) hfv _)).mpr h₀, _⟩
+  intro y hy a ha z hz h
+  have ha := K.domain_monotone hz ha
+  have hy := K.rel_trans hy hz
+  exact (Kripke.Structure.Forces.subst₁ (Kripke.Structure.stable_of_mem (by simpa using ha)
+    (fun i ↦ K.domain_monotone hy (hfv i)) _)).mpr <| h₁ z hy a ha h
+
 /-- In a Kripke model of `𝗛𝗔`, a world forces `∀¹ ∼δ` with `δ` bounded if and only if it forces
 the negation of `∃¹ δ`. -/
 lemma forces_toIntuitionistic_all_neg_iff {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)

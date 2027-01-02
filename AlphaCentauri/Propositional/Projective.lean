@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Propositional.Entailment.Preservativity
 public import AlphaCentauri.Propositional.Formula.Atoms
 public import AlphaCentauri.Propositional.Formula.NNIL
 public import AlphaCentauri.Propositional.Kripke.Completeness
@@ -115,6 +116,14 @@ theorem provable_imp_ofParam_iff (h : A.ProjectsTo s E) :
 
 lemma provable_imp_ofParam (h : A.ProjectsTo s E) : 𝐈𝐧𝐭 ⊢ A 🡒 E.ofParam :=
   h.provable_imp_ofParam_iff.mpr (by simp)
+
+lemma isLeastUpperBound (h : A.ProjectsTo s E) :
+    IsLeastUpperBound 𝐈𝐧𝐭 (Set.range ofParam) A E.ofParam where
+  mem := ⟨E, rfl⟩
+  provable_imp := h.provable_imp_ofParam
+  least := by
+    rintro _ ⟨F, rfl⟩ hF
+    exact Logic.Int.provable_subst <| h.provable_imp_ofParam_iff.mp hF
 
 /-- The projection of `A` is unique up to equivalence.
 

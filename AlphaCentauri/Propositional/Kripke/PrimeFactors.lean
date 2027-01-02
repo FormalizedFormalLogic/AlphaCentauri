@@ -30,33 +30,6 @@ namespace PrimeSet
 
 variable {x : PrimeSet (𝐈𝐧𝐭 : Logic α) A.subformulas}
 
-/-- The push down lemma: a model that extends a family forces the same subformulas of `A` as `x` if
-it does so for atoms, and `x` consists of the subformulas of `A` forced in the whole family. -/
-lemma models_iff_mem_of_extends {ι : Type*} {P : PointedModel α} {Q : ι → PointedModel α}
-    (h : P.Extends Q) (hQ : ∀ B ∈ A.subformulas, (∀ i, Q i ⊧ B) ↔ B ∈ x.formulas)
-    (ha : ∀ a, P ⊧ #a ↔ #a ∈ x.formulas) (hB : B ∈ A.subformulas) :
-    P ⊧ B ↔ B ∈ x.formulas := by
-  let y : (canonicalModel A).World := x
-  induction B with
-  | atom a => exact ha a
-  | falsum => exact canonicalModel.truthlemma (x := y) hB
-  | and B C ihB ihC =>
-    have h₁ := Formula.subformulas.mem_and hB
-    rw [← canonicalModel.truthlemma (x := y) hB, forces_and,
-      canonicalModel.truthlemma h₁.left, canonicalModel.truthlemma h₁.right]
-    exact and_congr (ihB h₁.left) (ihC h₁.right)
-  | or B C ihB ihC =>
-    have h₁ := Formula.subformulas.mem_or hB
-    rw [← canonicalModel.truthlemma (x := y) hB, forces_or,
-      canonicalModel.truthlemma h₁.left, canonicalModel.truthlemma h₁.right]
-    exact or_congr (ihB h₁.left) (ihC h₁.right)
-  | imp B C ihB ihC =>
-    have h₁ := Formula.subformulas.mem_imp hB
-    rw [h.models_imp_iff, hQ _ hB, and_iff_right_iff_imp]
-    intro h₂ h₃
-    exact (ihC h₁.right).mpr <| x.mem_of_provable h₁.right <|
-      Context.mdp (Context.by_axm h₂) (Context.by_axm ((ihB h₁.left).mp h₃))
-
 lemma provable_conj_imp_or_iff :
     𝐈𝐧𝐭 ⊢ x.formulas.conj 🡒 C ⋎ D ↔
       𝐈𝐧𝐭 ⊢ x.formulas.conj 🡒 C ∨ 𝐈𝐧𝐭 ⊢ x.formulas.conj 🡒 D := by
@@ -87,11 +60,16 @@ lemma provable_conj_imp_or_iff :
         | 2 => exact hP' B h
     have h₂ := PointedModel.extends_glue (Q := Q) (V := {a | #a ∈ x.formulas})
       (hV := fun i a ha ↦ (hQ _ (x.subset ha)).mpr ha i)
-    have h₃ := PointedModel.models_of_provable_imp h <| forces_finset_conj.mpr fun B hB ↦
-      (models_iff_mem_of_extends h₂ hQ (fun _ ↦ Iff.rfl) (x.subset hB)).mpr hB
-    rcases h₃ with h₃ | h₃
-    · exact hPC <| h₂.models_of_models h₃ 1
-    · exact hPD <| h₂.models_of_models h₃ 2
+    have h₃ : (Q 0).Extends fun _ : Unit ↦ Q 0 :=
+      ⟨fun _ ↦ x, fun _ ↦ subset_rfl, fun _ _ ↦ Iff.rfl, fun _ hz ↦ .inr ⟨(), hz⟩⟩
+    have h₄ : ∀ B ∈ A.subformulas, Q 0 ⊧ B ↔ B ∈ x.formulas :=
+      fun _ ↦ canonicalModel.truthlemma
+    have h₅ := PointedModel.models_of_provable_imp h <| forces_finset_conj.mpr fun B hB ↦
+      (h₂.models_iff_of_mem_subformulas h₃ (fun B hB ↦ by simp [hQ B hB, h₄ B hB])
+        (fun a ha ↦ (h₄ _ ha).symm) (x.subset hB)).mpr <| (h₄ B <| x.subset hB).mpr hB
+    rcases h₅ with h₅ | h₅
+    · exact hPC <| h₂.models_of_models h₅ 1
+    · exact hPD <| h₂.models_of_models h₅ 2
   · rintro (h | h)
     · exact C_trans h or₁
     · exact C_trans h or₂

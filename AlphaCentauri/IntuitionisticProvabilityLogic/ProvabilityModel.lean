@@ -27,7 +27,7 @@ structure ProvabilityModel (κ α : Type*) extends Kripke.Model κ α where
 namespace ProvabilityModel
 
 variable {κ α : Type*} {P : ProvabilityModel κ α} {x y : P.World} {a : α} {A B : Formula α}
-  {Γ Δ : Set (Formula α)}
+  {𝔸 Γ Δ : Set (Formula α)}
 
 /-! ### Forcing -/
 
@@ -175,6 +175,46 @@ def StronglySound (P : ProvabilityModel κ α) (L : Logic α) : Prop :=
 
 lemma StronglySound.sound {L : Logic α} (h : P.StronglySound L) : Sound L P :=
   ⟨fun hA ↦ (h _ hA).1⟩
+
+lemma forces_of_normalOf (hP : P.IsIntuitionistic) (h𝔸 : ∀ A ∈ 𝔸, x ⊩[P] A)
+    (hT : ∀ y : P.World, x ⊏ y → ∀ A, Logic.normalOf 𝔸 ⊢ A → P.theory y ⊢ A)
+    (h : Logic.normalOf 𝔸 ⊢ A) : x ⊩[P] A := by
+  have := Logic.int_setOf_forces (F := Forces P) P.iRel_refl P.iRel_trans Forces.mono not_forces_bot
+    forces_and forces_or forces_imp {x}
+  have h₁ : ({A | ∀ y ∈ ({x} : Set κ), y ⊩[P] A} : Logic α) ⊢ A := by
+    apply Logic.normalOf.minimal _ _ _ h
+    · rintro B hB _ rfl
+      exact h𝔸 B hB
+    · intro B C _ _ y _ h₁ z Ryz h₂ w Rzw
+      have := hP w ⟨z, Rzw⟩
+      exact h₁ w (P.mRel_of_iRel_mRel Ryz Rzw) ⨀ h₂ w Rzw
+    · rintro B hB _ _ rfl y Rxy
+      exact hT y Rxy B hB
+  exact h₁ x rfl
+
+/-- Let `P` be conversely well-founded, intuitionistic, closed under necessitation, and full for a
+set axiomatizing `Logic.normalOf 𝔸`. Then `Logic.normalOf 𝔸` is strongly sound if the formulas in
+`𝔸` are forced at every world `x` for which the sets of all worlds `y` with `x ⊏ y` contain
+`Logic.normalOf 𝔸`. -/
+theorem stronglySound_normalOf [IsConverseWellFounded κ P.MRel'] (hP : P.IsIntuitionistic)
+    (hN : P.ClosedUnderNec) (hΔ : (Logic.normalOf 𝔸).IsAxiomatizing Δ) (hF : P.IsFull Δ)
+    (h𝔸 : ∀ x : P.World, (∀ y : P.World, x ⊏ y → ∀ A, Logic.normalOf 𝔸 ⊢ A → P.theory y ⊢ A) →
+      ∀ A ∈ 𝔸, x ⊩[P] A) :
+    P.StronglySound (Logic.normalOf 𝔸) := by
+  have h₁ (x y : P.World) (Rxy : x ⊏ y) (A) (hA : Logic.normalOf 𝔸 ⊢ A) : P.theory y ⊢ A := by
+    induction x using (IsConverseWellFounded.cwf (rel := P.MRel')).transGen.induction
+      generalizing y A with
+    | _ x ih =>
+      have := hP y ⟨x, Rxy⟩
+      apply hΔ.provable_of _ (hN y ⟨x, Rxy⟩) hA
+      intro B hB hLB
+      apply hF B hB y
+      use x, Rxy
+      intro z Rxz
+      replace ih := ih z (Relation.transGen_swap.mpr Rxz)
+      exact forces_of_normalOf hP (h𝔸 z ih) ih hLB
+  exact fun A hA ↦ ⟨fun x ↦ forces_of_normalOf hP (h𝔸 x (h₁ x)) (h₁ x) hA,
+    fun y ⟨x, Rxy⟩ ↦ h₁ x y Rxy A hA⟩
 
 end ProvabilityModel
 

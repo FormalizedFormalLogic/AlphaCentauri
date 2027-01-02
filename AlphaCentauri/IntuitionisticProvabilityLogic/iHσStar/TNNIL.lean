@@ -37,13 +37,6 @@ open Propositional.Formula hiding Substitution atom
 
 variable {s : Substitution β α} {D E : Propositional.Formula β}
 
-private lemma toModal_bracket_subst (hs : ∀ b, (∃ a, s b = atom a) ∨ ∃ A, s b = □A) :
-    (D.bracket E).toModal⟦s⟧ = D.toModal⟦s⟧.bracket (E.toModal⟦s⟧) := by
-  induction E with
-  | atom b => rcases hs b with ⟨a, h⟩ | ⟨A, h⟩ <;> simp [h]
-  | falsum | imp => rfl
-  | and E₁ E₂ ih₁ ih₂ | or E₁ E₂ ih₁ ih₂ => simp [ih₁, ih₂]
-
 private lemma sigmaRelStar_disj₂_bracketReplace [DecidableEq β]
     (hs : ∀ b, (∃ a, s b = atom a) ∨ ∃ A, s b = □A)
     {X : List (Propositional.Formula β × Propositional.Formula β)}
@@ -65,7 +58,7 @@ private lemma sigmaRelStar_disj₂_bracketReplace [DecidableEq β]
     provable_toModal_subst provable_iff_conj₂_conjuncts s
   exact .trans (.and_and (.ofProvable <| CCC_of_C_left <| K_right h₃)
     (.box <| .ofProvable <| K_left h₃)) <| .trans h <|
-    .ofProvable <| provable_toModal_subst provable_disj₂_bracket_conjuncts_imp s
+    .ofProvable <| provable_toModal_subst (K_left provable_disj₂_bracket_conjuncts_iff) s
 
 end
 
@@ -161,7 +154,7 @@ private lemma imp_of_conjuncts [DecidableEq β]
 private lemma toModal_subst (hs : ∀ b, (∃ a, s b = .atom a) ∨ ∃ A, s b = □A ∧ A.HasNormalForm)
     (C : Propositional.Formula β) : C.toModal⟦s⟧.HasNormalForm := by
   classical
-  apply (InvImage.wf nnilMeasure wellFounded_lt).induction C
+  apply (InvImage.wf NNILMeasure wellFounded_lt).induction C
   intro C ih
   cases C with
   | atom b =>
@@ -169,17 +162,17 @@ private lemma toModal_subst (hs : ∀ b, (∃ a, s b = .atom a) ∨ ∃ A, s b =
     · simpa [h] using atom a
     · simpa [h] using box hA
   | falsum => exact bot
-  | and C D => exact and (ih C nnilMeasure_and_left) (ih D nnilMeasure_and_right)
-  | or C D => exact or (ih C nnilMeasure_or_left) (ih D nnilMeasure_or_right)
+  | and C D => exact and (ih C NNILMeasure_and_left) (ih D NNILMeasure_and_right)
+  | or C D => exact or (ih C NNILMeasure_or_left) (ih D NNILMeasure_or_right)
   | imp C D =>
     cases h₁ : D.splitAnd? with
     | some p =>
-      have h := nnilMeasure_splitAnd? (B := C) h₁
+      have h := NNILMeasure_splitAnd? (B := C) h₁
       exact of_provable_iff (provable_imp_iff_of_splitAnd? h₁) <| and (ih _ h.left) (ih _ h.right)
     | none =>
     cases h₂ : C.splitOr? with
     | some p =>
-      have h := nnilMeasure_splitOr? (C := D) h₂
+      have h := NNILMeasure_splitOr? (C := D) h₂
       exact of_provable_iff (provable_imp_iff_of_splitOr? h₂) <| and (ih _ h.left) (ih _ h.right)
     | none =>
     by_cases h₃ : ⊥ ∈ C.conjuncts
@@ -197,14 +190,14 @@ private lemma toModal_subst (hs : ∀ b, (∃ a, s b = .atom a) ∨ ∃ A, s b =
         · simpa [h] using box_imp hA hE
       by_cases h₅ : C.conjuncts.filter (· ≠ .atom b) = []
       · exact of_provable_iff (provable_imp_iff_of_mem_conjuncts_of_filter_eq_nil hb h₅) <|
-          h _ <| ih _ nnilMeasure_consequent
+          h _ <| ih _ NNILMeasure_consequent
       · exact of_provable_iff (provable_imp_iff_of_mem_conjuncts hb) <|
-          h _ <| ih _ <| nnilMeasure_filter_conjuncts hb h₅
+          h _ <| ih _ <| NNILMeasure_filter_conjuncts hb h₅
     | none =>
       apply imp_of_conjuncts (fun b ↦ (hs b).imp_right fun ⟨A, h, _⟩ ↦ ⟨A, h⟩) h₂ h₃ h₄
-        (ih _ nnilMeasure_antecedent) _ (ih _ nnilMeasure_disj₂_bracketReplace_conjuncts)
+        (ih _ NNILMeasure_antecedent) _ (ih _ NNILMeasure_disj₂_bracketReplace_conjuncts)
       intro q hq
-      exact ih _ <| nnilMeasure_map_conjuncts (by simpa using hq)
+      exact ih _ <| NNILMeasure_map_conjuncts (by simpa using hq)
 
 end
 
@@ -237,11 +230,11 @@ end HasNormalForm
 
 - [AM19]
 -/
-theorem exists_tnnil_sigmaRelStar (A : Formula α) :
+theorem exists_TNNIL_sigmaRelStar (A : Formula α) :
     ∃ B : TNNILFormula α, A.boxTranslation ▶* B ∧ B ▶* A.boxTranslation :=
   HasNormalForm.of_formula A
 
-private lemma exists_tnnilBox_provable_boxTranslation_iff (A : Formula α) :
+private lemma exists_TNNILBox_provable_boxTranslation_iff (A : Formula α) :
     ∃ B : TNNILBoxFormula α, ∀ {𝔸 : Set (Formula α)}, (∀ C, normalOf 𝔸 ⊢ □C 🡒 □□C) →
       (∀ {C D}, C ▶* D → normalOf 𝔸 ⊢ □C 🡒 □D) → normalOf 𝔸 ⊢ A.boxTranslation 🡘 B := by
   induction A with
@@ -255,7 +248,7 @@ private lemma exists_tnnilBox_provable_boxTranslation_iff (A : Formula α) :
     exact ⟨⟨C ⋎ D, hC, hD⟩, fun h4 h ↦ EAA_of_E_of_E (h₁ h4 h) (h₂ h4 h)⟩
   | imp A B ihA ihB =>
     obtain ⟨⟨⟨C, hC⟩, h₁⟩, ⟨⟨D, hD⟩, h₂⟩⟩ := ihA, ihB
-    obtain ⟨⟨E, hE⟩, h₃, h₄⟩ := exists_tnnil_sigmaRelStar (A 🡒 B)
+    obtain ⟨⟨E, hE⟩, h₃, h₄⟩ := exists_TNNIL_sigmaRelStar (A 🡒 B)
     use ⟨(C 🡒 D) ⋏ □E, ⟨hC, hD⟩, hE⟩
     intro 𝔸 h4 h
     have h₅ (F : Formula α) : normalOf 𝔸 ⊢ □F 🡘 □⊡F :=
@@ -263,7 +256,7 @@ private lemma exists_tnnilBox_provable_boxTranslation_iff (A : Formula α) :
     exact EKK_of_E_of_E (ECC_of_E_of_E (h₁ h4 h) (h₂ h4 h)) <|
       E_trans (h₅ _) <| E_intro (h h₃) (h h₄)
   | box A =>
-    obtain ⟨⟨B, hB⟩, h₁, h₂⟩ := exists_tnnil_sigmaRelStar A
+    obtain ⟨⟨B, hB⟩, h₁, h₂⟩ := exists_TNNIL_sigmaRelStar A
     exact ⟨⟨□B, hB⟩, fun _ h ↦ E_intro (h h₁) (h h₂)⟩
 
 /-- Every formula is equivalent in `𝐢𝐇𝛔*` to a formula in `TNNIL□`, which is equivalent in `𝐢𝐇𝛔` to
@@ -271,12 +264,12 @@ its box translation.
 
 - [AM19]
 -/
-theorem exists_tnnilBox_provable_iff (A : Formula α) :
+theorem exists_TNNILBox_provable_iff (A : Formula α) :
     ∃ B : TNNILBoxFormula α, 𝐢𝐇𝛔* ⊢ A 🡘 B ∧ 𝐢𝐇𝛔 ⊢ A.boxTranslation 🡘 B := by
-  obtain ⟨B, h⟩ := exists_tnnilBox_provable_boxTranslation_iff A
+  obtain ⟨B, h⟩ := exists_TNNILBox_provable_boxTranslation_iff A
   use B
   and_intros
-  · exact E_trans (iff_boxTranslation (fun _ ↦ iHσStar.of_iGLC iGLC.axiomCP) A) <|
+  · exact E_trans (iff_boxTranslation (fun _ ↦ iHσStar.of_iSL iSL.axiomCP) A) <|
       h (fun _ ↦ iHσStar.of_iGL iGL.axiom4) iHσStar.box_imp_box_of_sigmaRelStar
   · exact h (fun _ ↦ iHσ.of_iGL iGL.axiom4) fun h ↦ iHσ.box_imp_box_of_sigmaRel h.sigmaRel
 

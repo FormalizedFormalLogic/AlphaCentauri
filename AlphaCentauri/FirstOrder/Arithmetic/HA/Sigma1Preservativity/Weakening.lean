@@ -268,7 +268,7 @@ private lemma provable_sigma1Preservativity_of_isBound (hG : ℬ[<, ℒₒᵣ].H
     (hβ : 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last 0)” 🡒 (depthSlashTranslation β β)^[Gⁱ]))
     (hτ : IsBound β τ G m) (hχ : UniformlyImplies G χ) :
     𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (β 🡒 τ) χ := by
-  apply provable_imp_of_models.{0} (k := 1)
+  apply provable_imp_of_models (k := 1)
     (hierarchy_fefermanProvableAtᵢ (Presentation.formula 𝗛𝗔).sigma_prop _)
   intro V _ _ v hv
   rw [models_fefermanProvableAtᵢ_iff] at hv ⊢
@@ -388,7 +388,7 @@ instance : 𝗛𝗔.sigma1Preservativity.Visser {σ | IsSigma1 σ} where
 
 @[simp, grind .]
 lemma isSigma1_standardProvability (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1]
-    (σ : Sentenceᵢ ℒₒᵣ) : IsSigma1 (T.standardProvability σ) := by
+    (σ : Sentenceᵢ ℒₒᵣ) : IsSigma1 (𝔅[T] σ) := by
   rw [fefermanProvability_apply]
   exact isSigma1_toIntuitionistic <| hierarchy_fefermanProvabilityPredᵢ T σ
 

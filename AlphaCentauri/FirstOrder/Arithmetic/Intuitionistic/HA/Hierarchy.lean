@@ -16,7 +16,7 @@ namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic
 open Kripke.Structure
 open scoped FFL.FirstOrder.KripkeStructure
 
-variable {Γ : Polarity} {s n : ℕ} {K : Kripke.Structure ℒₒᵣ} {w : K} {bv : Fin n → K.Carrier}
+variable {Γ : Polarity} {s n : ℕ} {K : Kripke.Structure ℒₒᵣ} {w : K.World} {bv : Fin n → K.Carrier}
 
 private lemma cons_mem {x : K.Carrier} (hx : x ∈ K.Domain w) (hbv : ∀ i, bv i ∈ K.Domain w) :
     ∀ i, (x :> bv) i ∈ K.Domain w :=
@@ -29,12 +29,12 @@ private lemma forces_imp_iff (hK : K ⊧* 𝗛𝗔) {δ : ArithmeticSemisentence
   · intro h
     rcases Forces.of_allClosure (K.sound_theory (provable_toIntuitionistic_or_neg (Γ := 𝚺)
       (Bounding.Hierarchy.zero_iff_bounded.mpr hδ)) hK w) hbv with h₁ | h₁
-    · exact .inr <| h w le_rfl h₁
+    · exact .inr <| h w (refl w) h₁
     · exact .inl h₁
   · intro h v hv h₁
     rcases h.monotone hbv (by simp) hv with h₂ | h₂
-    · have h₃ := Forces.not_toIntuitionistic_neg (w := v) (φ := δ) (fv := Empty.elim)
-        (bv := fun i ↦ ⟨bv i, K.domain_antimonotone hv (hbv i)⟩) (by convert h₁)
+    · have h₃ := Forces.not_toIntuitionistic_neg (x := v) (φ := δ) (fv := Empty.elim)
+        (bv := fun i ↦ ⟨bv i, K.domain_monotone hv (hbv i)⟩) (by convert h₁)
       exact (h₃ (by convert h₂)).elim
     · exact h₂
 
@@ -50,16 +50,16 @@ lemma forces_toClassical_iff_of_closure (hK : K ⊧* 𝗛𝗔) {δ : Semisentenc
     apply (forces_imp_iff hK h₁.toClassical hbv).symm.trans
     apply forall₂_congr
     intro v hv
-    have hbv' i := K.domain_antimonotone hv (hbv i)
+    have hbv' i := K.domain_monotone hv (hbv i)
     exact imp_congr (ih₁ hbv') (ih₂ hbv')
   | @ball _ R t φ _ _ ih =>
     apply forall₄_congr
     intro v hv x hx
-    have hbv' := cons_mem hx fun i ↦ K.domain_antimonotone hv (hbv i)
+    have hbv' := cons_mem hx fun i ↦ K.domain_monotone hv (hbv i)
     apply (forces_imp_iff hK (.rel R ![#0, Rew.bShift t]) hbv').symm.trans
     apply forall₂_congr
     intro u hu
-    exact imp_congr Iff.rfl <| ih fun i ↦ K.domain_antimonotone hu (hbv' i)
+    exact imp_congr Iff.rfl <| ih fun i ↦ K.domain_monotone hu (hbv' i)
   | bexs _ _ _ ih =>
     exact exists_congr fun x ↦ and_congr_right fun hx ↦ and_congr Iff.rfl <| ih (cons_mem hx hbv)
 
@@ -74,17 +74,17 @@ lemma forces_toClassical_iff (hK : K ⊧* 𝗛𝗔) {φ : Semisentenceᵢ ℒₒ
     exact exists_congr fun x ↦ and_congr_right fun hx ↦ ih (cons_mem hx hbv)
   | pi _ ih | all _ ih =>
     exact forall₄_congr fun v hv x hx ↦
-      ih <| cons_mem hx fun i ↦ K.domain_antimonotone hv (hbv i)
+      ih <| cons_mem hx fun i ↦ K.domain_monotone hv (hbv i)
 
 private lemma provable_iff_of_forces {φ ψ : Semisentenceᵢ ℒₒᵣ n}
-    (h : ∀ (K : Kripke.Structure.{0, 0} ℒₒᵣ), K ⊧* 𝗛𝗔 → ∀ (w : K) (bv : Fin n → K.Carrier),
+    (h : ∀ (K : Kripke.Structure.{0, 0} ℒₒᵣ), K ⊧* 𝗛𝗔 → ∀ (w : K.World) (bv : Fin n → K.Carrier),
       (∀ i, bv i ∈ K.Domain w) → (w ⊩[bv|Empty.elim] φ ↔ w ⊩[bv|Empty.elim] ψ)) :
     𝗛𝗔 ⊢ ∀¹* (φ 🡘 ψ) := by
   apply Theoryᵢ.complete
   intro K hK w
   apply Forces.allClosure
   intro v _ bv hbv
-  exact Forces.iff.mpr fun u hu ↦ h K hK u bv fun i ↦ K.domain_antimonotone hu (hbv i)
+  exact Forces.iff.mpr fun u hu ↦ h K hK u bv fun i ↦ K.domain_monotone hu (hbv i)
 
 /-- `𝗛𝗔` proves that a prenex formula is equivalent to the intuitionistic reading of its classical
 reading. -/
@@ -106,12 +106,12 @@ theorem provable_or_not {δ : Semisentenceᵢ ℒₒᵣ n} (hδ : ℬᵢ[<, ℒ�
   apply h.imp (forces_toClassical_iff_of_closure hK hδ hbv).mp
   intro h₁ u hu h₂
   exact h₁ u hu <| (forces_toClassical_iff_of_closure hK hδ
-    fun i ↦ K.domain_antimonotone hu (hbv i)).mpr h₂
+    fun i ↦ K.domain_monotone hu (hbv i)).mpr h₂
 
 private lemma exists_closure_forces_iff {δ : ArithmeticSemisentence n}
     (hδ : ℬ[<, ℒₒᵣ].Closure δ) :
     ∃ φ, ℬᵢ[<, ℒₒᵣ].Closure φ ∧ ∀ (K : Kripke.Structure.{0, 0} ℒₒᵣ), K ⊧* 𝗛𝗔 →
-      ∀ (w : K) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain w) →
+      ∀ (w : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain w) →
         (w ⊩[bv|Empty.elim] φ ↔ w ⊩[bv|Empty.elim] δⁱ) := by
   induction hδ with
   | verum => exact ⟨⊤, .verum, fun _ _ _ _ _ ↦ Iff.rfl⟩
@@ -138,7 +138,7 @@ private lemma exists_closure_forces_iff {δ : ArithmeticSemisentence n}
       Semiformula.toIntuitionistic_all, Semiformula.toIntuitionistic_or]
     apply forall₄_congr
     intro v hv x hx
-    have hbv' := cons_mem hx fun i ↦ K.domain_antimonotone hv (hbv i)
+    have hbv' := cons_mem hx fun i ↦ K.domain_monotone hv (hbv i)
     apply (forces_imp_iff hK (.rel Language.LT.lt ![#0, Rew.bShift t]) hbv').trans
     exact or_congr Iff.rfl <| H K hK v _ hbv'
   | bexs hR ht _ ih =>
@@ -155,7 +155,7 @@ private lemma exists_closure_forces_iff {δ : ArithmeticSemisentence n}
 private lemma exists_prenexHierarchy_forces_iff {ψ : ArithmeticSemisentence n}
     (hψ : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ) :
     ∃ φ, ℬᵢ[<, ℒₒᵣ].PrenexHierarchy Γ s φ ∧ ∀ (K : Kripke.Structure.{0, 0} ℒₒᵣ), K ⊧* 𝗛𝗔 →
-      ∀ (w : K) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain w) →
+      ∀ (w : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain w) →
         (w ⊩[bv|Empty.elim] φ ↔ w ⊩[bv|Empty.elim] ψⁱ) := by
   induction s generalizing Γ n with
   | zero =>
@@ -171,7 +171,7 @@ private lemma exists_prenexHierarchy_forces_iff {ψ : ArithmeticSemisentence n}
     · obtain ⟨ψ, h, rfl⟩ := Bounding.PrenexHierarchy.pi_succ_iff.mp hψ
       obtain ⟨φ, hφ, H⟩ := ih h
       exact ⟨∀¹ φ, .pi hφ, fun K hK w bv hbv ↦ forall₄_congr fun v hv x hx ↦
-        H K hK v _ <| cons_mem hx fun i ↦ K.domain_antimonotone hv (hbv i)⟩
+        H K hK v _ <| cons_mem hx fun i ↦ K.domain_monotone hv (hbv i)⟩
 
 /-- The intuitionistic reading of a classical prenex formula is equivalent in `𝗛𝗔` to an
 intuitionistic prenex formula of the same level. -/

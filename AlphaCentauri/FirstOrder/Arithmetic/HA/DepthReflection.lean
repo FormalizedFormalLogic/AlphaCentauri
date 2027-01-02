@@ -160,8 +160,8 @@ theorem provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ (σ π :
         M ⊧/v (∃¹ (depthDerivabilityᵢ σ π).val) := by
     simp [(depthDerivabilityᵢ.defined σ π).df, fefermanProvableᵢ_imp_iff_exists_depthDerivableᵢ]
   apply Entailment.E_intro
-  · exact provable_imp_of_models (k := 0) (by simp) fun M _ _ v ↦ (h M v).mp
-  · exact provable_imp_of_models (k := 0) (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _)
+  · exact provable_imp_of_models.{0} (k := 0) (by simp) fun M _ _ v ↦ (h M v).mp
+  · exact provable_imp_of_models.{0} (k := 0) (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _)
       fun M _ _ v ↦ (h M v).mpr
 
 /-- `𝗛𝗔` proves that provability in `𝗛𝗔` is derivability of some bounded depth. -/
@@ -228,39 +228,7 @@ theorem provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply :
     fun _ _ _ v ↦ models_fefermanProvableAtᵢ_iff.mpr <|
       fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
 
-end
-
 /-! ## A bound for the depth of the reflection principle -/
-
-section
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (π : Sentenceᵢ ℒₒᵣ)
-
-lemma fefermanProvableAtᵢ_depthDerivabilityAt_top_imply (v : Fin 1 → V) :
-    FefermanProvableAtᵢ isAxiom.val (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) v := by
-  have h₁ : 𝗛𝗔 ⊢ ∀¹* (((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ (⊤ 🡒 π)) 🡒
-      (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π)) := by
-    have h := provable_depthDerivabilityAt_iff_depthDerivabilityᵢ ⊤ π
-    apply Theoryᵢ.provable_allClosure_imp_iff_kripke.mpr
-    intro K hK x v hv h' y hy hd
-    have hd := (Theoryᵢ.provable_allClosure_iff_iff_kripke (n := 1).mp h K hK y v
-      fun i ↦ K.domain_monotone hy (hv i)).mp hd
-    have h' := h' y hy hd
-    rw [LogicalConnective.HomClass.map_imply] at h'
-    exact h' y (K.rel_refl y) Forces.verum
-  exact (FefermanProvableAtᵢ.of_allClosure (.of_presentation h₁) v).mp <|
-    fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
-      (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ ⊤ π) v
-
-/-- `𝗛𝗔` proves that for every `n` it proves `π` from the assumption that `π` is derivable with
-depth at most `n`.
-
-- [AM18]
--/
-theorem provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply :
-    𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) :=
-  provable_of_models (k := 1) (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
-    models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
 
 /-- The graph of `depthReflectionBound π`. -/
 noncomputable def depthReflectionBoundGraph : 𝚺ᴬ₁.Semisentence 2 := minimalGraph <| .mkSigma
@@ -317,14 +285,14 @@ theorem depthDerivableAtᵢ_depthReflectionBound (n : V) :
 /-- `𝗛𝗔` proves that `depthReflectionBound π` is total. -/
 lemma provable_all_exs_depthReflectionBoundGraph :
     𝗛𝗔 ⊢ ∀¹ ∃¹ (depthReflectionBoundGraph π).valⁱ :=
-  provable_of_models (k := 1) (ψ := ∃¹ (depthReflectionBoundGraph π).val) (by simp)
+  provable_of_models_pi2.{0} (k := 1) (ψ := ∃¹ (depthReflectionBoundGraph π).val) (by simp)
     fun M _ _ v ↦ by simp [(depthReflectionBound.defined π).df]
 
 /-- `𝗛𝗔` proves that `depthReflectionBound π` is single-valued. -/
 lemma provable_depthReflectionBoundGraph_unique :
     𝗛𝗔 ⊢ ∀¹* ((depthReflectionBoundGraph π).valⁱ ⇜ ![#0, #2] ⋏
       (depthReflectionBoundGraph π).valⁱ ⇜ ![#1, #2] 🡒 ᵢ“#0 = #1” : Semisentenceᵢ ℒₒᵣ 3) := by
-  have h := provable_imp_of_models (k := 3)
+  have h := provable_imp_of_models.{0} (k := 3)
     (φ := (depthReflectionBoundGraph π).val ⇜ ![#0, #2] ⋏
       (depthReflectionBoundGraph π).val ⇜ ![#1, #2])
     (ψ := “#0 = #1”) (by simp) fun M _ _ v ↦ by
@@ -341,7 +309,7 @@ most `m`.
 theorem provable_depthReflectionBoundGraph_imp :
     𝗛𝗔 ⊢ ∀¹* ((depthReflectionBoundGraph π).valⁱ 🡒 ᵢ“#1 ≤ #0” ⋏
       depthDerivabilityAt ⊤ (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ⇜ ![#1, #0]) := by
-  have h := provable_imp_of_models (k := 2) (φ := (depthReflectionBoundGraph π).val)
+  have h := provable_imp_of_models.{0} (k := 2) (φ := (depthReflectionBoundGraph π).val)
     (ψ := “#1 ≤ #0” ⋏
       depthDerivableAtᵢ ⊤ (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ⇜ ![#1, #0])
     (by simp [hierarchy_depthDerivableAtᵢ.rew]) fun M _ _ v h ↦ by

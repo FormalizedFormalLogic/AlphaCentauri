@@ -13,7 +13,7 @@ public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.GL
 
 namespace FFL
 
-open Entailment ProvabilityLogic Formula Kripke Kripke.Model ModalLogic
+open Entailment ProvabilityLogic Formula Kripke Kripke.Model ModalLogic FFL.ProvabilityModel
 
 /-! ### Soundness -/
 
@@ -59,8 +59,7 @@ instance [P.ClosedUnderNec] [Std.Refl P.Rel'] : P.IsClassical where
     (fun _ ↦ ⟨id, Iff.rfl⟩) fun _ ↦ provable_iff_stronglyForces.trans <| by simp [StronglyForces]
 
 /-- - [MBS25] -/
-theorem stronglySound_S4 [P.ClosedUnderNec] [Std.Refl P.Rel'] :
-    P.StronglySound 𝐒𝟒 := by
+theorem stronglySound_S4 [P.ClosedUnderNec] [Std.Refl P.Rel'] : P.StronglySound 𝐒𝟒 := by
   apply stronglySound_normalOf
   rintro _ (⟨A, rfl⟩ | ⟨A, rfl⟩)
   · have h : P ⊧ □A 🡒 □□A := fun _ ↦ forces_axiomFour
@@ -93,7 +92,7 @@ end ProvabilityLogic.ProvabilityModel
 
 namespace ModalLogic.Logic
 
-open ProvabilityModel
+open FFL.ProvabilityModel FFL.ProvabilityLogic.ProvabilityModel
 
 universe u
 
@@ -101,8 +100,8 @@ variable {α : Type u} {A : Formula α}
 
 /-- - [MBS25] -/
 theorem K.iff_valid_finite_provabilityModel : 𝐊 ⊢ A ↔
-    ∀ {κ : Type u} [Nonempty κ] [Finite κ] (P : ProvabilityModel κ α) [P.IsClassical]
-      [P.IsFull Set.univ], P ⊧ A := by
+    ∀ {κ : Type u} [Nonempty κ] [Finite κ] (P : ProvabilityLogic.ProvabilityModel κ α)
+      [P.IsClassical] [P.IsFull Set.univ], P ⊧ A := by
   constructor
   · exact fun h κ _ _ P _ _ ↦ (stronglySound_K A h).1
   · intro h
@@ -112,8 +111,8 @@ theorem K.iff_valid_finite_provabilityModel : 𝐊 ⊢ A ↔
 
 /-- - [MBS25] -/
 theorem K4.iff_valid_finite_provabilityModel : 𝐊𝟒 ⊢ A ↔
-    ∀ {κ : Type u} [Nonempty κ] [Finite κ] (P : ProvabilityModel κ α) [IsTrans _ P.Rel']
-      [P.IsClassical] [P.IsFull Set.univ] [P.ClosedUnderNec], P ⊧ A := by
+    ∀ {κ : Type u} [Nonempty κ] [Finite κ] (P : ProvabilityLogic.ProvabilityModel κ α)
+      [IsTrans _ P.Rel'] [P.IsClassical] [P.IsFull Set.univ] [P.ClosedUnderNec], P ⊧ A := by
   constructor
   · exact fun h κ _ _ P _ _ _ _ ↦ (stronglySound_K4 A h).1
   · intro h
@@ -124,8 +123,8 @@ theorem K4.iff_valid_finite_provabilityModel : 𝐊𝟒 ⊢ A ↔
 
 /-- - [MBS25] -/
 theorem S4.iff_valid_finite_provabilityModel : 𝐒𝟒 ⊢ A ↔
-    ∀ {κ : Type u} [Nonempty κ] [Finite κ] (P : ProvabilityModel κ α) [Std.Refl P.Rel']
-      [IsTrans _ P.Rel'] [P.IsFull Set.univ] [P.IsLocallySound]
+    ∀ {κ : Type u} [Nonempty κ] [Finite κ] (P : ProvabilityLogic.ProvabilityModel κ α)
+      [Std.Refl P.Rel'] [IsTrans _ P.Rel'] [P.IsFull Set.univ] [P.IsLocallySound]
       [P.ClosedUnderNec], P ⊧ A := by
   constructor
   · exact fun h κ _ _ P _ _ _ _ _ ↦ (stronglySound_S4 A h).1

@@ -291,6 +291,7 @@ public import AlphaCentauri.Logic.BooleanCombination
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
 public import AlphaCentauri.Logic.MaximalConsistentTheory
+public import AlphaCentauri.Logic.ProvabilityModel.Basic
 public import AlphaCentauri.Logic.Valuation
 public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke

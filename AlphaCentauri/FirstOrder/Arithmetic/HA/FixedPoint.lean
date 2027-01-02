@@ -202,6 +202,13 @@ theorem multidiagonal (θ : Fin k → Semisentenceᵢ ℒₒᵣ k) (i : Fin k) :
   rw [← Theoryᵢ.derivable_zero_iff]
   simpa using h₁
 
+lemma exists_fixedpoint_pair (φ ψ : Semisentenceᵢ ℒₒᵣ 2) :
+    ∃ σ τ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ 🡘 φ/[⌜σ⌝, ⌜τ⌝] ∧ 𝗛𝗔 ⊢ τ 🡘 ψ/[⌜σ⌝, ⌜τ⌝] := by
+  have e : (fun j ↦ (⌜multifixedpoint ![φ, ψ] j⌝ : ClosedSemiterm ℒₒᵣ 0)) =
+      ![⌜multifixedpoint ![φ, ψ] 0⌝, ⌜multifixedpoint ![φ, ψ] 1⌝] := Matrix.fun_eq_vec_two _
+  use multifixedpoint ![φ, ψ] 0, multifixedpoint ![φ, ψ] 1
+  constructor <;> rw [← e] <;> exact multidiagonal ![φ, ψ] _
+
 /-! ## Formulas with parameters -/
 
 noncomputable def parameterizedDiag (θ : Semisentenceᵢ ℒₒᵣ (k + 1)) : Semisentenceᵢ ℒₒᵣ (k + 1) :=

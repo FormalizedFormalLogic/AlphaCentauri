@@ -338,7 +338,7 @@ lemma forces_natCast_le_of_max {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* �
   simp only [Semiformula.toIntuitionistic_and, toIntuitionistic_natCast_le] at h'
   exact (K.sound_theory h' hK x).of_allClosure hbv x (K.rel_refl x) h
 
-private lemma provable_natCast_le_and_imp_of_models {φ ψ : ArithmeticSemisentence (n + 1)}
+lemma provable_natCast_le_and_imp_of_models {φ ψ : ArithmeticSemisentence (n + 1)}
     (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ) (m : ℕ)
     (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin (n + 1) → M),
       ↑m ≤ v (Fin.last n) → M ⊧/v φ → M ⊧/v ψ) :

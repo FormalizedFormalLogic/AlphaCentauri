@@ -279,6 +279,31 @@ lemma andRight (h₁ : BoundedDerivableᵢ L n s p) (h₂ : BoundedDerivableᵢ 
     (by simp [hp.isUFormulaᵢ, hq.isUFormulaᵢ, h₁.depthᵢ_succedent_le, h₂.depthᵢ_succedent_le])
     (.andRight rfl h₁ h₂)
 
+private lemma of_and (h : BoundedDerivableᵢ L n s (p ^⋏ q)) (hr : r = p ∨ r = q) :
+    BoundedDerivableᵢ L n s r := by
+  have hs := h.derivableᵢ.isFormulaSetᵢ
+  have hsn := h.depthᵢ_antecedent_le
+  have hpq : IsFormulaᵢ L p ∧ IsFormulaᵢ L q := by simpa using h.derivableᵢ.isFormulaᵢ
+  have hn : depthᵢ L p ≤ n ∧ depthᵢ L q ≤ n := by
+    simpa [hpq.1.isUFormulaᵢ, hpq.2.isUFormulaᵢ] using h.depthᵢ_succedent_le
+  have hsn' : ∀ x ∈ insert (p ^⋏ q) s, depthᵢ L x ≤ n := by
+    simpa [hpq.1.isUFormulaᵢ, hpq.2.isUFormulaᵢ, hn] using hsn
+  have hr' : IsFormulaᵢ L r ∧ depthᵢ L r ≤ n := by
+    rcases hr with rfl | rfl
+    · exact ⟨hpq.1, hn.1⟩
+    · exact ⟨hpq.2, hn.2⟩
+  apply of_step (q := 0) (d₁ := 0) (d₂ := 0) hs hr'.1 hsn hr'.2 (.cut h _)
+  apply of_step (d₁ := 0) (d₂ := 0) (by simp [hpq, hs]) hr'.1 hsn' hr'.2
+  apply Stepᵢ.andLeft (p := p) (q := q) (by simp)
+  exact initial (by simp [hpq, hs]) (by simpa [hn] using hsn')
+    (by simpa [← or_assoc] using .inl (.inl hr))
+
+lemma and_left (h : BoundedDerivableᵢ L n s (p ^⋏ q)) : BoundedDerivableᵢ L n s p :=
+  h.of_and (.inl rfl)
+
+lemma and_right (h : BoundedDerivableᵢ L n s (p ^⋏ q)) : BoundedDerivableᵢ L n s q :=
+  h.of_and (.inr rfl)
+
 lemma orRight₁ (hq : IsFormulaᵢ L q) (hqn : depthᵢ L q ≤ n) (h : BoundedDerivableᵢ L n s p) :
     BoundedDerivableᵢ L n s (p ^⋎ q) := by
   have hp := h.derivableᵢ.isFormulaᵢ

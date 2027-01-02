@@ -1,14 +1,15 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Depth
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
 
 /-!
-# Universal closures in coded derivations of `LJ`
+# Universal closures on codes of intuitionistic formulas
 
-The elimination and the introduction of the block of universal quantifiers `qqAlls p n` in coded
-derivations.
+The elimination and the introduction of the block of universal quantifiers `qqAlls p n` for
+predicates on codes closed under the rules for one quantifier, such as derivability.
 -/
 
 @[expose] public section
@@ -47,6 +48,14 @@ lemma IsSemiformulaᵢ.qqAlls {n k p : V} (h : IsSemiformulaᵢ L (n + k) p) :
     rw [bvᵢ_qqAlls h.isUFormulaᵢ]
     exact tsub_le_iff_right.mpr h.bv_le⟩
 
+@[simp, grind =]
+lemma depthᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
+    depthᵢ L (qqAlls p k) = depthᵢ L p + k := by
+  induction k using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ k ih => simp [hp, ih, add_assoc]
+
 @[grind =]
 lemma shiftᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
     shiftᵢ L (qqAlls p k) = qqAlls (shiftᵢ L p) k := by
@@ -70,20 +79,23 @@ private lemma adjoin_fvar_termShiftVec_fvarVec (m : V) :
 
 /-! ### Rules for universal closures -/
 
-namespace Derivableᵢ
+section
 
-variable {s p w n : V}
+variable {s p w n : V} {P : V → Prop}
 
-lemma of_qqAlls (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n 0 w)
-    (h : Derivableᵢ L s (qqAlls p n)) : Derivableᵢ L s (substᵢ L w p) := by
+/-- A predicate closed under specialization holds at the instances of a universal closure. -/
+lemma substᵢ_of_qqAlls (hP : 𝚺ᴬ₁-Predicate P)
+    (H : ∀ p t, IsSemiformulaᵢ L 1 p → IsTerm L t → P (^∀ p) → P (substs1ᵢ L t p))
+    (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n 0 w) (h : P (qqAlls p n)) :
+    P (substᵢ L w p) := by
   have key : ∀ j ≤ n, IsSemitermVec L j 0 (takeLast w j) ∧
-      Derivableᵢ L s (substᵢ L (takeLast w j) (qqAlls p (n - j))) := by
+      P (substᵢ L (takeLast w j) (qqAlls p (n - j))) := by
     intro j
     induction j using ISigma1.sigma1_succ_induction with
     | hP => definability
     | zero =>
       intro _
-      have hq : IsSemiformulaᵢ L 0 (qqAlls p n) := h.isFormulaᵢ
+      have hq : IsSemiformulaᵢ L 0 (qqAlls p n) := IsSemiformulaᵢ.qqAlls (by simpa using hp)
       have e : substᵢ L 0 (qqAlls p n) = qqAlls p n := substᵢ_eq_self hq (by simp) (by simp)
       simpa [e] using h
     | succ j ih =>
@@ -107,16 +119,19 @@ lemma of_qqAlls (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n 0 w)
       rw [en, qqAlls_succ, substᵢ_all hr.isUFormulaᵢ] at d
       have hq : IsSemitermVec L (j + 1) 1 (qVec L (takeLast w j)) := by simpa using hu.qVec
       have h₀ : IsSemitermVec L 1 0 (?[w.[n - (j + 1)]] : V) := by simp [ht]
-      have := d.specialize ht
+      have := H _ _ (hr.subst hq) ht d
       rwa [substs1ᵢ, substᵢ_substᵢ hr h₀ hq, termSubstVec_singleton_qVec hu, ← etake] at this
   have := (key n le_rfl).2
   rwa [← show len w = n from hw.lh, takeLast_len_self, hw.lh, Arithmetic.sub_self,
     qqAlls_zero] at this
 
-lemma qqAlls_of_fvarVec {q : V} (hq : IsSemiformulaᵢ L n q) (hsh : shiftᵢ L q = q)
-    (hs : setShiftᵢ L s = s) (h : Derivableᵢ L s (substᵢ L (fvarVec n) q)) :
-    Derivableᵢ L s (qqAlls q n) := by
-  have key : ∀ j ≤ n, Derivableᵢ L s (substᵢ L (fvarVec (n - j)) (qqAlls q j)) := by
+/-- A predicate closed under generalization holds at the universal closure of a formula without
+free variables if it holds at the formula with free variables for the bound ones. -/
+lemma qqAlls_of_substᵢ_fvarVec (hP : 𝚺ᴬ₁-Predicate P)
+    (H : ∀ p, IsSemiformulaᵢ L 1 p → P (freeᵢ L p) → P (^∀ p))
+    (hp : IsSemiformulaᵢ L n p) (hsh : shiftᵢ L p = p) (h : P (substᵢ L (fvarVec n) p)) :
+    P (qqAlls p n) := by
+  have key : ∀ j ≤ n, P (substᵢ L (fvarVec (n - j)) (qqAlls p j)) := by
     intro j
     induction j using ISigma1.sigma1_succ_induction with
     | hP => definability
@@ -130,21 +145,20 @@ lemma qqAlls_of_fvarVec {q : V} (hq : IsSemiformulaᵢ L n q) (hsh : shiftᵢ L 
       have en : n - j = n - (j + 1) + 1 := by
         rw [← Arithmetic.sub_sub, sub_add_self_of_le]
         exact pos_iff_one_le.mp (pos_sub_iff_lt.mpr hjn)
-      have hr : IsSemiformulaᵢ L (n - (j + 1) + 1) (qqAlls q j) := by
+      have hr : IsSemiformulaᵢ L (n - (j + 1) + 1) (qqAlls p j) := by
         apply IsSemiformulaᵢ.qqAlls
         rwa [← en, sub_add_self_of_le hjn.le]
       have hv := isSemitermVec_fvarVec (L := L) (n - (j + 1)) 0
       have hv' : IsSemitermVec L (n - (j + 1) + 1) 1 (qVec L (fvarVec (n - (j + 1)))) := by
         simpa using hv.qVec
       rw [qqAlls_succ, substᵢ_all hr.isUFormulaᵢ]
-      apply allRight (hr.subst hv')
-      rw [hs, freeᵢ_substᵢ_qVec hr hv, shiftᵢ_qqAlls hq.isUFormulaᵢ, hsh,
+      apply H _ (hr.subst hv')
+      rwa [freeᵢ_substᵢ_qVec hr hv, shiftᵢ_qqAlls hp.isUFormulaᵢ, hsh,
         adjoin_fvar_termShiftVec_fvarVec, ← en]
-      exact d
-  have hf : IsSemiformulaᵢ L 0 (qqAlls q n) := IsSemiformulaᵢ.qqAlls (by simpa using hq)
+  have hf : IsSemiformulaᵢ L 0 (qqAlls p n) := IsSemiformulaᵢ.qqAlls (by simpa using hp)
   have := key n le_rfl
   rwa [Arithmetic.sub_self, fvarVec_zero, substᵢ_eq_self hf (by simp) (by simp)] at this
 
-end Derivableᵢ
+end
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

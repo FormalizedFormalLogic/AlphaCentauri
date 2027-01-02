@@ -1,8 +1,8 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.DepthReflection
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Kripke
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Kripke.Consistency
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.DepthReflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke.Consistency
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction.Constant
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
 

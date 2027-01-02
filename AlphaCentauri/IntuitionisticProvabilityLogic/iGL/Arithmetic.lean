@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
 public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.FormalizedMarkovRule
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Unprovable

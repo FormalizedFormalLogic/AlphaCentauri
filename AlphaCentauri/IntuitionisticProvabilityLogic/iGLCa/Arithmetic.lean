@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Sigma1Preservativity.Weakening
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1Preservativity.Weakening
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 

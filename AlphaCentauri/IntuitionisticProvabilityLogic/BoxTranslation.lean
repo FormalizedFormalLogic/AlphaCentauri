@@ -103,6 +103,10 @@ theorem boxTranslation_imp_box (A : Formula α) :
   | imp A B => exact h (A.boxTranslation 🡒 B.boxTranslation)
   | box A => exact h4 _
 
+lemma boxTranslation_and_box_iff (A : Formula α) :
+    normalOf 𝔸 ⊢ ⊡A.boxTranslation 🡘 A.boxTranslation :=
+  E_intro and₁ <| CK_of_C_of_C C_id (boxTranslation_imp_box h4 A)
+
 lemma boxTranslation_curry (h : normalOf 𝔸 ⊢ (A ⋏ B).boxTranslation 🡒 C.boxTranslation) :
     normalOf 𝔸 ⊢ A.boxTranslation 🡒 (B 🡒 C).boxTranslation :=
   CK_of_C_of_C (CK_iff_CC.mp h) <|

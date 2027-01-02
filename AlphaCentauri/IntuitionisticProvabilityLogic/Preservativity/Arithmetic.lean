@@ -89,11 +89,11 @@ variable {α : Type*} {f : Realization α ℒₒᵣ} {Δ : Set (Formula α)} {A 
 
 - [Moj22] -/
 theorem PreservativityDerivable.arithmetical_soundness {T : Logic α}
-    (hT : ∀ A, T ⊢ A → 𝗛𝗔 ⊢ A.interpret f 𝗛𝗔.standardProvability)
-    (hΔ : ∀ C ∈ Δ, IsSigma1 (C.interpret f 𝗛𝗔.standardProvability))
+    (hT : ∀ A, T ⊢ A → 𝗛𝗔 ⊢ A.interpret f 𝔅[𝗛𝗔])
+    (hΔ : ∀ C ∈ Δ, IsSigma1 (C.interpret f 𝔅[𝗛𝗔]))
     (h : T.PreservativityDerivable Δ (visserAxioms Δ ∪ leAxioms) A B) :
-    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝗛𝗔.standardProvability)
-      (B.interpret f 𝗛𝗔.standardProvability) := by
+    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝔅[𝗛𝗔])
+      (B.interpret f 𝔅[𝗛𝗔]) := by
   induction h with
   | imp h => exact of_provable_imp <| hT _ h
   | axm h =>
@@ -115,8 +115,8 @@ atoms to `𝚺ᴬ₁` sentences.
 theorem iGLCa.provable_sigma1Preservativity_of_preservativityDerivable
     (hf : ∀ a, IsSigma1 (f.val a))
     (h : 𝐢𝐆𝐋𝐂𝐚.PreservativityDerivable atomsOrBoxes (visserAxioms atomsOrBoxes ∪ leAxioms) A B) :
-    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝗛𝗔.standardProvability)
-      (B.interpret f 𝗛𝗔.standardProvability) := by
+    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝔅[𝗛𝗔])
+      (B.interpret f 𝔅[𝗛𝗔]) := by
   apply h.arithmetical_soundness fun _ ↦ arithmetical_soundness hf
   rintro _ (rfl | ⟨a, rfl⟩ | ⟨C, rfl⟩)
   · exact isSigma1_bot
@@ -137,8 +137,8 @@ theorem iGLCp.provable_sigma1Preservativity_of_preservativityDerivable
     (hf : ∀ a, IsSigma1 (f.val (.inr a)))
     (h : 𝐢𝐆𝐋𝐂𝐩.PreservativityDerivable parametersOrBoxes
       (visserAxioms parametersOrBoxes ∪ leAxioms) A B) :
-    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝗛𝗔.standardProvability)
-      (B.interpret f 𝗛𝗔.standardProvability) := by
+    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (A.interpret f 𝔅[𝗛𝗔])
+      (B.interpret f 𝔅[𝗛𝗔]) := by
   apply h.arithmetical_soundness fun _ ↦ arithmetical_soundness hf
   rintro _ (rfl | ⟨a, rfl⟩ | ⟨C, rfl⟩)
   · exact isSigma1_bot
@@ -162,7 +162,7 @@ theorem iGLCaHσ.arithmetical_soundness (hf : ∀ a, IsSigma1 (f.val a)) (h : �
 - [Moj22] -/
 theorem iGLCaHσ.subset_provabilityLogicOn_sigma1 :
     (𝐢𝐆𝐋𝐂𝐚𝐇𝛔 : Logic (ν ⊕ π)) ⊆
-      𝗛𝗔.provabilityLogicOn 𝗛𝗔.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) :=
+      𝗛𝗔.provabilityLogicOn 𝔅[𝗛𝗔] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) :=
   fun _ h f ↦ arithmetical_soundness (fun _ ↦ isSigma1_interpret (T := 𝗛𝗔) f impModalized_atom) h
 
 end

@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Basic
 
 /-!
-# Kripke completeness of `iGL + Lei`
+# Kripke completeness of `𝐢𝐆𝐋𝐋𝐞𝐢`
 
-`iGL + Lei` proves exactly the formulas derivable in its sequent calculus, which are those valid in
+`𝐢𝐆𝐋𝐋𝐞𝐢` proves exactly the formulas derivable in its sequent calculus, which are those valid in
 all gathering Kripke models whose modal relation is
 transitive and conversely well-founded, and in all finite ones whose modal relation is transitive
 and irreflexive.

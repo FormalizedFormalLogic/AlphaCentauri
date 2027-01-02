@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Sequent
 
 /-!
-# The sequent calculus of `iGL + Lei`
+# The sequent calculus of `𝐢𝐆𝐋𝐋𝐞𝐢`
 
 A multi-succedent sequent calculus on sequents of level `0` (free) and level `1` (gathered).
 -/
@@ -16,7 +16,7 @@ namespace iGLLei
 
 variable {α : Type*} [DecidableEq α]
 
-/-- The cut-free multi-succedent sequent calculus of `iGL + Lei`, on sequents of level `0` (free)
+/-- The cut-free multi-succedent sequent calculus of `𝐢𝐆𝐋𝐋𝐞𝐢`, on sequents of level `0` (free)
 and level `1` (gathered). -/
 inductive Gentzen : LayeredSequent 2 α → Prop
   | axm (ℓ) (A) : Gentzen ({A} ⟹[ℓ] {A})

@@ -64,8 +64,8 @@ namespace Logic.Int
 /-- For an `NNIL` formula `A` and a finite set `X` of atoms there is an `NNIL` formula with atoms in
 `X` which implies the same formulas as `A`, among those which have only atoms in `X` in common with
 `A`. -/
-theorem exists_nnil_uniform_interpolant (X : Finset α) (A : Formula.NNIL α) :
-    ∃ C : Formula.NNIL α, (∀ a ∈ C.val.atoms, a ∈ X) ∧ ∀ B : Formula α,
+theorem exists_nnil_uniform_interpolant (X : Finset α) (A : NNILFormula α) :
+    ∃ C : NNILFormula α, (∀ a ∈ C.val.atoms, a ∈ X) ∧ ∀ B : Formula α,
       (∀ a ∈ A.val.atoms, a ∈ B.atoms → a ∈ X) → (𝐈𝐧𝐭 ⊢ A.val 🡒 B ↔ 𝐈𝐧𝐭 ⊢ C.val 🡒 B) := by
   obtain ⟨C, hCX, hAC, h⟩ := exists_nnil_models_iff.{0} X A.val
   use C, hCX
@@ -80,9 +80,9 @@ theorem exists_nnil_uniform_interpolant (X : Finset α) (A : Formula.NNIL α) :
 
 /-- If an `NNIL` formula `A` implies `B`, then there is an interpolant in `NNIL`, with atoms in any
 given finite set that contains the common atoms. -/
-theorem exists_nnil_interpolant (A : Formula.NNIL α) (h : 𝐈𝐧𝐭 ⊢ A.val 🡒 B)
+theorem exists_nnil_interpolant (A : NNILFormula α) (h : 𝐈𝐧𝐭 ⊢ A.val 🡒 B)
     (hX : ∀ a ∈ A.val.atoms, a ∈ B.atoms → a ∈ X) :
-    ∃ C : Formula.NNIL α, (∀ a ∈ C.val.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A.val 🡒 C.val ∧ 𝐈𝐧𝐭 ⊢ C.val 🡒 B := by
+    ∃ C : NNILFormula α, (∀ a ∈ C.val.atoms, a ∈ X) ∧ 𝐈𝐧𝐭 ⊢ A.val 🡒 C.val ∧ 𝐈𝐧𝐭 ⊢ C.val 🡒 B := by
   obtain ⟨C, hCX, h₁⟩ := exists_nnil_uniform_interpolant X A
   exact ⟨C, hCX, (h₁ C.val fun a _ ↦ hCX a).mpr C_id, (h₁ B hX).mp h⟩
 

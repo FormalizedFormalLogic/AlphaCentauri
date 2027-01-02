@@ -93,6 +93,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Bounded
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Strictness
+public import AlphaCentauri.FirstOrder.Arithmetic.LeastNumber.Delta
 public import AlphaCentauri.FirstOrder.Arithmetic.LeastNumber.RingOfDifferences
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.AgreeUpTo
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.BSigma
@@ -182,6 +183,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.R0.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaLeastNumber
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata
 public import AlphaCentauri.FirstOrder.Arithmetic.TA.CountableModels
 public import AlphaCentauri.FirstOrder.Arithmetic.ZRing

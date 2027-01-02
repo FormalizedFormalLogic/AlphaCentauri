@@ -1206,7 +1206,10 @@ noncomputable def construction : Language.TermRec.Construction V blueprint where
   func _ _ _ _ v' := listMax v'
   bvar_defined := .mk fun v ↦ by simp [blueprint]
   fvar_defined := .mk fun v ↦ by simp [blueprint]
-  func_defined := .mk fun v ↦ by simp [blueprint]
+  func_defined := .mk fun v ↦ by
+    -- The proof found by a single `simp` takes the kernel gigabytes of memory to check.
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+    simp
   bvar_locallyDelta0 := LocallyDelta0Function.add_one (LocallyDelta0Function.var 0)
   fvar_locallyDelta0 := LocallyDelta0Function.const 0
   func_locallyDelta0 := listMax_locallyDelta0.comp₁ (LocallyDelta0Function.var 3)

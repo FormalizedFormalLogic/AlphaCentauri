@@ -323,6 +323,7 @@ public import AlphaCentauri.ProvabilityLogic.Kripke.Tail
 public import AlphaCentauri.ProvabilityLogic.Kripke.WithRoot
 public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Basic
+public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.GL
 public import AlphaCentauri.ProvabilityLogic.S.Basic
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.Syntax.Predicate.Quantifier

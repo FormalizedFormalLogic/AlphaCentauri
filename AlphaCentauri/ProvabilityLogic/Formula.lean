@@ -13,6 +13,18 @@ namespace FFL.ProvabilityLogic.Formula
 
 variable {α : Type*} {A B : Formula α} {Γ : Polarity}
 
+namespace Modalized
+
+lemma falsum : (⊥ : Formula α).Modalized := fun _ ↦ trivial
+
+lemma box : (□A).Modalized := fun _ ↦ trivial
+
+lemma imp_iff : (A 🡒 B).Modalized ↔ A.Modalized ∧ B.Modalized := forall_and
+
+lemma imp (hA : A.Modalized) (hB : B.Modalized) : (A 🡒 B).Modalized := imp_iff.mpr ⟨hA, hB⟩
+
+end Modalized
+
 /-- Every occurrence of an atom outside the boxes is positive for `𝚺`, and negative for `𝚷`. -/
 def Polarized : Polarity → Formula α → Prop
   | Γ, #_    => Γ = 𝚺
@@ -66,8 +78,7 @@ lemma forall_polarized_iff : (∀ Γ, A.Polarized Γ) ↔ A.Modalized := by
   induction A with
   | atom a => exact iff_of_false (fun h ↦ nomatch h 𝚷) fun h ↦ h a rfl
   | imp A B ihA ihB =>
-    have h₁ : (A 🡒 B).Modalized ↔ A.Modalized ∧ B.Modalized := forall_and
-    rw [h₁, ← ihA, ← ihB]
+    rw [Modalized.imp_iff, ← ihA, ← ihB]
     exact ⟨fun h ↦ ⟨fun Γ ↦ by simpa using (h Γ.alt).1, fun Γ ↦ (h Γ).2⟩,
       fun h Γ ↦ ⟨h.1 _, h.2 _⟩⟩
   | _ => exact iff_of_true (fun _ ↦ trivial) fun _ ↦ trivial

@@ -96,7 +96,7 @@ private lemma provable_standardProvabilityAt_imp_of_or {φ ψ ψ' : Semisentence
       h.1.and <| .and ((e _ 1).mpr h.2.1) ((e _ 1).mpr h.2.2)
   generalize (φ/[#0] 🡒 (ψ ⋎ ψ')/[#1] : Semisentenceᵢ ℒₒᵣ 2) = θ₁,
     ψ 🡒 Rew.bShift ▹ χ = θ₂, ψ' 🡒 Rew.bShift ▹ χ = θ₃, φ 🡒 Rew.bShift ▹ χ = θ₄ at h₂ ⊢
-  have h := provable_imp_of_models.{0} (k := 2)
+  have h := provable_imp_of_models (k := 2)
     (φ := fefermanProvableAtᵢ isAxiom.val θ₁ ⇜ ![#1, #0] ⋏
       fefermanProvableAtᵢ isAxiom.val θ₂ ⇜ ![#0] ⋏ fefermanProvableAtᵢ isAxiom.val θ₃ ⇜ ![#0])
     (ψ := fefermanProvableAtᵢ isAxiom.val θ₄ ⇜ ![#1])
@@ -142,7 +142,7 @@ private lemma provable_all_standardProvabilityAt_imp_exs :
     𝗛𝗔 ⊢ ∀¹ (𝔅[𝗛𝗔] (φⁱ 🡒 Rew.bShift ▹ (σ ⋎ τ)) 🡒
       ∃¹ 𝗛𝗔.standardProvabilityAt
         (φⁱ/[#0] 🡒 (depthDerivabilityAt ⊤ σ ⋎ depthDerivabilityAt ⊤ τ)/[#1]) ⇜ ![#1, #0]) := by
-  have h := provable_imp_of_models.{0} (k := 1)
+  have h := provable_imp_of_models (k := 1)
     (φ := fefermanProvableAtᵢ isAxiom.val (φⁱ 🡒 Rew.bShift ▹ (σ ⋎ τ)))
     (ψ := ∃¹ fefermanProvableAtᵢ isAxiom.val
       (φⁱ/[#0] 🡒 (depthDerivabilityAt ⊤ σ ⋎ depthDerivabilityAt ⊤ τ)/[#1]) ⇜ ![#1, #0])

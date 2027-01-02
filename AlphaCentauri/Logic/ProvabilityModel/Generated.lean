@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.Logic.MaximalConsistentTheory
 public import AlphaCentauri.Logic.ProvabilityModel.Basic
-public import Foundation.Vorspiel.Rel.CWF
+public import AlphaCentauri.Vorspiel.Rel.CWF
 
 /-!
 # Generated provability models
@@ -228,6 +228,8 @@ instance : (P.generated Φ).IsClassical where
     fun _ h ↦ ProvabilityForcing.provable_iff_mem.mpr <|
       mem_theory_of_mem_generators <| .inl <| .inr h
 
+section
+
 variable [P'.IsClassical] [P'.IsFull Φ] [P'.ClosedUnderNec] (hM : P'.toModel = P.toModel)
 
 include hM
@@ -277,6 +279,134 @@ theorem theory_eq_of_subset (h : ∀ x : P.World, IsAccessible x → P.theory x 
   | _ x ih =>
     exact (h' x hx).antisymm <| theory_subset_of_dependsOn hM (h x hx) hx
       fun y hy ↦ ih y hy hy.exists_rel
+
+end
+
+/-! ### Decidability -/
+
+instance [DecidableRel P.Rel'] : DecidableRel (P.generated Φ).Rel' :=
+  inferInstanceAs (DecidableRel P.Rel')
+
+instance {a : α} [Decidable (P.Val' x a)] : Decidable ((P.generated Φ).Val' x a) :=
+  inferInstanceAs (Decidable (P.Val' x a))
+
+section
+
+variable [IsBoxImpClosed Φ] {I : F → F} (hI : IsPreInterpolant Φ I)
+
+include hI
+
+private lemma plusForces_of_provable {Γ : List F} (hΓ : ∀ φ, P.theory x ⊢ φ ↔ φ ∈ Γ)
+    (hx : IsAccessible x) (h : (P.generated Φ).theory x ⊢ φ) :
+    x ⊩⁺[P.generated Φ] I (⋀(Γ.map fun ψ ↦ ψ ⋏ □ψ) 🡒 φ) := by
+  set G := P.generated Φ
+  set θ := ⋀(Γ.map fun ψ ↦ ψ ⋏ □ψ)
+  have hθ {v : F → Prop} (hv : IsClassicalValuation v) : v θ ↔ ∀ ψ ∈ Γ, v ψ ∧ v (□ψ) := by
+    simp [θ, hv.conj₂_iff, hv.and_iff]
+  obtain ⟨p, hp⟩ := exists_immediatePred hx.choose_spec
+  have hc {y : P.World} : IsClassicalValuation (y ⊩[G] ·) := isClassicalValuation
+  have h₁ {ψ χ : F} (hψ : ψ ∈ Φ) (h₁ : ψ 🡒 θ 🡒 χ ∈ tautologies F)
+      (h₂ : ∀ y : P.World, p ≺^+ y → y ⊩[G] ψ) : ∀ y : P.World, p ≺^+ y → y ⊩[G] I (θ 🡒 χ) :=
+    fun y hy ↦ hc.imp_iff.mp (hI.imp_of_imp hψ h₁ _ hc) (h₂ y hy)
+  have h₂ {χ : F} (h : θ 🡒 χ ∈ tautologies F) :
+      ∀ y : P.World, p ≺^+ y → y ⊩[G] I (θ 🡒 χ) := by
+    apply h₁ <| IsBoxImpClosed.imp_mem (IsBoxImpClosed.box_mem χ) (IsBoxImpClosed.box_mem χ)
+    · exact fun v hv ↦ hv.imp_iff.mpr fun _ ↦ h v hv
+    · exact fun y _ ↦ hc.imp_iff.mpr id
+  have h₃ {χ : F} (hχ : χ ∈ Φ) (h : ∀ y : P.World, p ≺^+ y → y ⊩[G] χ) :
+      ∀ y : P.World, p ≺^+ y → y ⊩[G] I (θ 🡒 χ) :=
+    h₁ hχ (fun v hv ↦ hv.imp_iff.mpr fun h ↦ hv.imp_iff.mpr fun _ ↦ h) h
+  apply (plusForces_iff (P := G) hp).mpr
+  replace h := mem_theory_iff.mp <| ProvabilityForcing.provable_iff_mem.mp h
+  induction h with
+  | mem h =>
+    rcases h with ((h | h) | ⟨hφ, h⟩) | ⟨ψ, (h | h) | ⟨hψ, h⟩, rfl⟩
+    · replace h := (hΓ _).mp <| ProvabilityForcing.provable_iff_mem.mpr h
+      exact h₂ fun v hv ↦ hv.imp_iff.mpr fun h' ↦ ((hθ hv).mp h' _ h).1
+    · exact h₂ fun v hv ↦ hv.imp_iff.mpr fun _ ↦ h v hv
+    · exact h₃ hφ <| (plusForces_iff (P := G) hp).mp h
+    · replace h := (hΓ _).mp <| ProvabilityForcing.provable_iff_mem.mpr h
+      exact h₂ fun v hv ↦ hv.imp_iff.mpr fun h' ↦ ((hθ hv).mp h' _ h).2
+    · apply h₃ <| IsBoxImpClosed.box_mem _
+      intro y _
+      apply forces_box.mpr
+      intro z hz
+      have := IsClassical.cl (P := G) ⟨y, hz⟩
+      exact provable_of_tautology h
+    · apply h₃ <| IsBoxImpClosed.box_mem _
+      intro y hy
+      apply forces_box.mpr
+      intro z hz
+      apply IsFull.provable_of_plusForces hψ
+      use y, hz
+      exact fun w hw ↦ (plusForces_iff (P := G) hp).mp h w <| hy.trans hw
+  | @mdp φ ψ _ _ ih₁ ih₂ =>
+    apply h₁ (ψ := (I (θ 🡒 φ 🡒 ψ) 🡒 I (θ 🡒 φ) 🡒 I (θ 🡒 ψ)) 🡒 I (θ 🡒 ψ))
+    · exact IsBoxImpClosed.imp_mem (IsBoxImpClosed.imp_mem (hI.mem _) <|
+        IsBoxImpClosed.imp_mem (hI.mem _) (hI.mem _)) (hI.mem _)
+    · intro v hv
+      have e₁ := hI.imp_mem (θ 🡒 φ 🡒 ψ) v hv
+      have e₂ := hI.imp_mem (θ 🡒 φ) v hv
+      have e₃ := hI.imp_mem (θ 🡒 ψ) v hv
+      simp only [hv.imp_iff] at e₁ e₂ e₃ ⊢
+      tauto
+    · intro y hy
+      have := ih₁ y hy
+      have := ih₂ y hy
+      simp only [hc.imp_iff]
+      tauto
+
+/-- If `P.theory x` is finite, membership in the set of `x` in the generated model reduces to
+forcing of a member of `Φ`.
+
+- [MBS25]
+-/
+theorem provable_iff_plusForces {Γ : List F} (hΓ : ∀ φ, P.theory x ⊢ φ ↔ φ ∈ Γ)
+    (hx : IsAccessible x) : (P.generated Φ).theory x ⊢ φ ↔
+      x ⊩⁺[P.generated Φ] I (⋀(Γ.map fun ψ ↦ ψ ⋏ □ψ) 🡒 φ) := by
+  constructor
+  · exact plusForces_of_provable hI hΓ hx
+  · intro h
+    have : Entailment.Cl ((P.generated Φ).theory x) := IsClassical.cl (P := P.generated Φ) hx
+    replace h := IsFull.provable_of_plusForces (hI.mem _) h
+    apply (provable_of_tautology (hI.imp_mem _) ⨀ h) ⨀ Conj₂_intro _
+    intro ψ hψ
+    obtain ⟨χ, hχ, rfl⟩ := List.mem_map.mp hψ
+    have h₁ : (P.generated Φ).theory x ⊢ χ := ProvabilityForcing.provable_iff_mem.mpr <|
+      theory_subset <| ProvabilityForcing.provable_iff_mem.mp <| (hΓ χ).mpr hχ
+    exact K_intro h₁ <| ClosedUnderNec.nec hx h₁
+
+/-- If all given sets are finite, membership in the sets of the generated model is decidable as soon
+as forcing at a world is decidable relative to membership in the sets of the worlds that it
+sees. -/
+@[instance_reducible]
+def decidableProvable [Fintype κ] [DecidableEq κ] [DecidableRel P.Rel'] {Γ : P.World → List F}
+    (hΓ : ∀ x : P.World, IsAccessible x → ∀ φ, P.theory x ⊢ φ ↔ φ ∈ Γ x)
+    (hd : ∀ x : P.World, (∀ y, x ≺ y → DecidablePred ((P.generated Φ).theory y ⊢ ·)) →
+      DecidablePred (x ⊩[P.generated Φ] ·))
+    (x : P.World) (hx : IsAccessible x) : DecidablePred ((P.generated Φ).theory x ⊢ ·) := fun φ ↦
+  have : DecidableRel (TransGen P.Rel') := decidableTransGen
+  have : DecidablePred (ImmediatePred P.Rel' · x) := fun p ↦
+    inferInstanceAs (Decidable (P.Rel' p x ∧ ∀ y, TransGen P.Rel' p y → ¬TransGen P.Rel' y x))
+  have (p : P.World) : Decidable (∃ _ : ImmediatePred P.Rel' p x, ∀ y : P.World, ∀ _ : p ≺^+ y,
+      y ⊩[P.generated Φ] I (⋀((Γ x).map fun ψ ↦ ψ ⋏ □ψ) 🡒 φ)) :=
+    @exists_prop_decidable _ _ _ fun hp ↦
+      have (y : P.World) := @forall_prop_decidable (p ≺^+ y) _ _ fun hy ↦
+        hd y (fun z hz ↦ decidableProvable hΓ hd z ⟨y, hz⟩) (I (⋀((Γ x).map fun ψ ↦ ψ ⋏ □ψ) 🡒 φ))
+      Fintype.decidableForallFintype
+  decidable_of_iff (∃ p, ∃ _ : ImmediatePred P.Rel' p x, ∀ y : P.World, ∀ _ : p ≺^+ y,
+      y ⊩[P.generated Φ] I (⋀((Γ x).map fun ψ ↦ ψ ⋏ □ψ) 🡒 φ)) <| by
+    apply Iff.trans _ (provable_iff_plusForces hI (hΓ x hx) hx).symm
+    constructor
+    · rintro ⟨p, hp, h⟩
+      exact (plusForces_iff (P := P.generated Φ) hp).mpr h
+    · intro h
+      obtain ⟨p, hp⟩ := exists_immediatePred hx.choose_spec
+      exact ⟨p, hp, (plusForces_iff (P := P.generated Φ) hp).mp h⟩
+termination_by (dependsOn_converseWellFounded (r := P.Rel')).wrap x
+decreasing_by exact ⟨p, y, hp, hy, hz⟩
+
+end
 
 end generated
 

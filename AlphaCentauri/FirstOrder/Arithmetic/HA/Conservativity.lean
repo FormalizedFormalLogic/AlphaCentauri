@@ -193,29 +193,52 @@ private lemma derivable_dn_of_friedman_rew {n : ℕ} {φ : ArithmeticSemiproposi
 
 /-! ## Conservativity of `𝗣𝗔` -/
 
-private lemma derivable_toIntuitionistic_of_doubleNegation_imp {k : ℕ}
-    {φ ψ : ArithmeticProposition} {χ : ArithmeticSemiproposition k}
-    (hχ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 χ) (ω : Rew ℒₒᵣ ℕ k ℕ 0) (e : ω ▹ χ = ψ)
-    (h : 0 ⊢ᴵ[𝗛𝗔] some ((φ 🡒 ψ)ᴺ)) :
-    ⦃φⁱ⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := by
-  have hneg : ⦃φᴺ⦄ + ⦃∼ψᴺ⦄ ⊢ᴵ[𝗛𝗔] some ⊥ := by
-    replace h := (Derivable.doubleNegation_imply_iff (L := ℒₒᵣ)).mp h
-    exact .mp (φ := ψᴺ) (.of_mem (Multiset.mem_add.mpr (.inr (by simp [neg_def])))) <|
-      .mp (h.of_empty _) (.of_mem (by simp))
-  have hψ : 0 ⊢ᴵ[𝗛𝗔] some (ψᴺ^[ψⁱ] 🡒 ψⁱ) := by
-    apply Derivable.imply_intro
-    rw [zero_add]
-    have h := derivable_dn_of_friedman_rew hχ ω ψⁱ
-    rw [e] at h
-    apply h.mp
-    apply Derivable.imply_intro
-    exact .assumption _ _
-  have hF : ⦃φᴺ^[ψⁱ]⦄ + ⦃ψᴺ^[ψⁱ] 🡒 ψⁱ⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := by
-    simpa [neg_def] using derivable_friedmanTranslation hneg ψⁱ
-  have hφ : ⦃φᴺ^[ψⁱ]⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := (hψ.of_empty _).cut hF
-  have hi : ⦃φⁱ⦄ ⊢ᴵ[𝗛𝗔] some (φᴺ^[ψⁱ]) :=
+private lemma derivable_toIntuitionistic_of_friedmanTranslation {ψ : ArithmeticProposition}
+    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ) : 0 ⊢ᴵ[𝗛𝗔] some (ψᴺ^[ψⁱ] 🡒 ψⁱ) := by
+  apply Derivable.imply_intro
+  rw [zero_add]
+  have h := derivable_dn_of_friedman_rew hψ Rew.id ψⁱ
+  rw [ReflectiveRewriting.id_app] at h
+  apply h.mp
+  apply Derivable.imply_intro
+  exact .assumption _ _
+
+private lemma derivable_toIntuitionistic_imp_of_friedmanTranslation {φ ψ : ArithmeticProposition}
+    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ) :
+    0 ⊢ᴵ[𝗛𝗔] some ((φ 🡒 ψ)ᴺ^[ψⁱ] 🡒 φⁱ 🡒 ψⁱ) := by
+  have h₁ : ⦃(φ 🡒 ψ)ᴺ⦄ + ⦃φᴺ⦄ + ⦃∼ψᴺ⦄ ⊢ᴵ[𝗛𝗔] some ⊥ := by
+    have h := (Derivable.doubleNegation_imply_iff (L := ℒₒᵣ)).mp
+      (.assumption (T := 𝗛𝗔) 0 (φ 🡒 ψ)ᴺ)
+    apply Derivable.mp (φ := ψᴺ) (.of_mem (by simp [neg_def]))
+    exact (h.of_subset (by simp)).mp (.of_mem (by simp))
+  have h₂ : ⦃(φ 🡒 ψ)ᴺ^[ψⁱ]⦄ + ⦃φᴺ^[ψⁱ]⦄ + ⦃ψᴺ^[ψⁱ] 🡒 ψⁱ⦄ ⊢ᴵ[𝗛𝗔] some ψⁱ := by
+    simpa [neg_def] using derivable_friedmanTranslation h₁ ψⁱ
+  have h₃ : ⦃φⁱ⦄ ⊢ᴵ[𝗛𝗔] some (φᴺ^[ψⁱ]) :=
     .of_lj (LJ.Derivation.friedmanOfToIntuitionistic φ ψⁱ)
-  exact hi.cutOne hφ
+  have h₄ : ⦃(φ 🡒 ψ)ᴺ^[ψⁱ]⦄ ⊢ᴵ[𝗛𝗔] some (φᴺ^[ψⁱ] 🡒 ψⁱ) :=
+    .imply_intro <| h₂.imply_intro.mp <|
+      (derivable_toIntuitionistic_of_friedmanTranslation hψ).of_empty _
+  apply Derivable.imply_intro
+  apply Derivable.imply_intro
+  rw [zero_add]
+  exact (h₄.weaken _).mp <| h₃.of_subset (by simp)
+
+@[grind .]
+lemma provable_toIntuitionistic_of_friedmanTranslation {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) : 𝗛𝗔 ⊢ σᴺ^[σⁱ] 🡒 σⁱ := by
+  apply derivable_zero_iff.mp
+  simpa [Rewriting.emb, Semiformulaᵢ.rew_friedmanTranslation, Semiformula.rew_doubleNegation,
+    Semiformula.toIntuitionistic_rew] using
+    derivable_toIntuitionistic_of_friedmanTranslation (ψ := Rewriting.emb σ) (by simpa using hσ)
+
+@[grind .]
+lemma provable_toIntuitionistic_imp_of_friedmanTranslation {φ ψ : ArithmeticSentence}
+    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ) : 𝗛𝗔 ⊢ (φ 🡒 ψ)ᴺ^[ψⁱ] 🡒 φⁱ 🡒 ψⁱ := by
+  apply derivable_zero_iff.mp
+  simpa [Rewriting.emb, Semiformulaᵢ.rew_friedmanTranslation, Semiformula.rew_doubleNegation,
+    Semiformula.toIntuitionistic_rew] using
+    derivable_toIntuitionistic_imp_of_friedmanTranslation (φ := Rewriting.emb φ)
+      (ψ := Rewriting.emb ψ) (by simpa using hψ)
 
 /-- If `𝗣𝗔` proves `∀ x, φ x → ψ x` for a `Σ₁` formula `ψ`, then `𝗛𝗔` proves
 `∀ x, φⁱ x 🡒 ψⁱ x`.
@@ -232,12 +255,9 @@ theorem provable_imp_of_peano {k : ℕ} {φ ψ : ArithmeticSemisentence k}
   simp only [LogicalConnective.HomClass.map_imply] at hs
   apply provable_allClosure_iff.mpr
   simp only [LogicalConnective.HomClass.map_imply]
-  apply Derivable.imply_intro
-  rw [zero_add]
   simpa [Rewriting.subst, Semiformula.toIntuitionistic_rew] using
-    derivable_toIntuitionistic_of_doubleNegation_imp
-      (χ := (Rewriting.emb ψ : ArithmeticSemiproposition k)) (by simpa using hψ)
-      (Rew.subst fun i ↦ &(i : ℕ)) rfl hs
+    (derivable_toIntuitionistic_imp_of_friedmanTranslation (by simpa using hψ)).mp
+      (derivable_friedmanTranslation hs _)
 
 /-- `𝗣𝗔` is `Π₂`-conservative over `𝗛𝗔`. -/
 theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
@@ -252,6 +272,31 @@ theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
     LogicalConnective.HomClass.map_top] at himp
   apply provable_allClosure_iff.mpr
   exact himp.mp (.of_lj .verum)
+
+section
+
+universe u
+
+variable {k : ℕ} {φ ψ : ArithmeticSemisentence k}
+
+/-- If `φ` implies the `𝚺ᴬ₁` formula `ψ` in all models of `𝗜𝚺₁`, then `𝗛𝗔` proves
+`∀ x, φⁱ x 🡒 ψⁱ x`. -/
+theorem provable_imp_of_models (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M),
+      M ⊧/v φ → M ⊧/v ψ) : 𝗛𝗔 ⊢ ∀¹* (φⁱ 🡒 ψⁱ) :=
+  provable_imp_of_peano hψ <| complete.{u} 𝗣𝗔 _ fun M _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
+    simpa using h M
+
+/-- If the `𝚺ᴬ₁` formula `ψ` holds in all models of `𝗜𝚺₁`, then `𝗛𝗔` proves `∀ x, ψⁱ x`. -/
+theorem provable_of_models_pi2 (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type u) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M), M ⊧/v ψ) :
+    𝗛𝗔 ⊢ ∀¹* ψⁱ :=
+  provable_of_peano_pi2 hψ <| complete.{u} 𝗣𝗔 _ fun M _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
+    simpa using h M
+
+end
 
 /-- `𝗛𝗔` proves every true `Σ₁` sentence. -/
 theorem provable_of_models_sigma1 {σ : ArithmeticSentence}

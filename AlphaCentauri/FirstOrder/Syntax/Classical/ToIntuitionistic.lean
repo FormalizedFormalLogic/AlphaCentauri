@@ -58,6 +58,15 @@ lemma toIntuitionistic_and : (φ ⋏ ψ)ⁱ = φⁱ ⋏ ψⁱ := rfl
 lemma toIntuitionistic_or : (φ ⋎ ψ)ⁱ = φⁱ ⋎ ψⁱ := rfl
 
 @[simp, grind =]
+lemma toIntuitionistic_disj' {ι : Type*} (s : Finset ι) (φ : ι → Semiformula L ξ n) :
+    (⩖ i ∈ s, φ i)ⁱ = ⩖ i ∈ s, (φ i)ⁱ := by
+  have h (l : List ι) : (l.disj' φ)ⁱ = l.disj' fun i ↦ (φ i)ⁱ := by
+    induction l with
+    | nil => simp
+    | cons i l ih => cases l <;> simp_all
+  exact h _
+
+@[simp, grind =]
 lemma toIntuitionistic_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ)ⁱ = ∀¹ φⁱ := rfl
 
 @[simp, grind =]

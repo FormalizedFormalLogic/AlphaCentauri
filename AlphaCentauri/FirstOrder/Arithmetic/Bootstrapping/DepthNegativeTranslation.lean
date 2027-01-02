@@ -255,9 +255,9 @@ end opposite
 
 /-! ### Non-contradiction and stability of the translation -/
 
-private lemma free_neg {p : V} (hp : IsSemiformula ℒₒᵣ 1 p) :
-    free ℒₒᵣ (neg ℒₒᵣ p) = neg ℒₒᵣ (free ℒₒᵣ p) := by
-  have h : IsSemitermVec ℒₒᵣ 1 0 (?[^&0] : V) := by simp
+lemma free_neg {L : Language} [L.Encodable] [L.LORDefinable] {p : V} (hp : IsSemiformula L 1 p) :
+    free L (neg L p) = neg L (free L p) := by
+  have h : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
   rw [free, free, shift_neg hp, substs1, substs1, substs_neg hp.shift h]
 
 private instance : 𝚺ᴬ₁-Relation₃[V] Opposite := by
@@ -371,7 +371,7 @@ private lemma opposite_doubleNegationᵢ (hp : IsFormula ℒₒᵣ p)
 
 section induction
 
-private lemma coe_substCode {k : ℕ} (t : ArithmeticSemiterm ℕ k) :
+lemma coe_substCode {k : ℕ} (t : ArithmeticSemiterm ℕ k) :
     (substCode t : V) = (?[⌜t⌝] : V) := by
   have h : substCode t = adjoin (Encodable.encode t) (0 : ℕ) := by
     simp [substCode, Matrix.vecToNat, Matrix.foldr, adjoin, nat_pair_eq]
@@ -628,7 +628,7 @@ private lemma depthDerivableᵢ_of_inductionR (hp : InductionR (fun _ ↦ True) 
           exact_mod_cast (show 1 + 1 + 1 + 1 ≤ 7 by simp)
         _ ≤ depthᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ b) + m := by gcongr
         _ ≤ N := hdN
-  apply qqAlls_of_substᵢ_fvarVec (P := fun r ↦ depthᵢ ℒₒᵣ r ≤ N → DepthDerivableᵢ N ∅ r)
+  apply qqAlls_of_fvarVec (P := fun r ↦ depthᵢ ℒₒᵣ r ≤ N → DepthDerivableᵢ N ∅ r)
     (by definability) _ hbN _ _ f.depth_le
   · intro p hp h hn
     apply DepthDerivableᵢ.allRight hp hn
@@ -876,7 +876,7 @@ theorem exists_forall_depthDerivableᵢ_neg_of_boundedProvable_insert (θ : Arit
   suffices DepthDerivableᵢ N (insert ⌜θᴺ⌝ ∅) (doubleNegationᵢ ℒₒᵣ ^⊥) by simpa using this
   apply depthDerivableᵢ_doubleNegationᵢ fs _ hN _ h
   · apply setShiftᵢ_eq_self
-    simpa using (IsSentenceᵢ.quote θᴺ).shift_eq
+    simp
   intro p hp hσ hn
   rcases Theory.mem_axiomClass_union.mp
     (show p ∈ (𝗣𝗔 ∪ {θ} : ArithmeticTheory).axiomClass from hp) with hp | hp

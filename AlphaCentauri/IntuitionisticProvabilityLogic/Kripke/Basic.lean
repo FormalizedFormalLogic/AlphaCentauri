@@ -209,6 +209,11 @@ lemma forces_conj₂ : {l : List (Formula α)} → (x ⊩ ⋀l ↔ ∀ B ∈ l, 
 lemma forces_conj {Γ : FormulaFinset α} : x ⊩ Γ.conj ↔ ∀ B ∈ Γ, x ⊩ B := by
   simp [Finset.conj, forces_conj₂]
 
+@[simp, grind =]
+lemma forces_conj' {ι : Type*} {s : Finset ι} {f : ι → Formula α} :
+    (x ⊩ ⩕ i ∈ s, f i) ↔ ∀ i ∈ s, x ⊩ f i := by
+  simp [Finset.conj', List.conj', forces_conj₂]
+
 lemma forces_disj₂ : {l : List (Formula α)} → (x ⊩ ⋁l ↔ ∃ B ∈ l, x ⊩ B)
   | [] => by simp
   | [B] => by simp

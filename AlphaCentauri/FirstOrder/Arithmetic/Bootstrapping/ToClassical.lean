@@ -325,7 +325,7 @@ private lemma provable_fefermanProvabilityPredᵢ_imp (σ : Sentenceᵢ ℒₒ�
 /-- `𝗛𝗔` proves that a sentence provable in `𝗛𝗔` has its classical reading provable in `𝗣𝗔`. -/
 @[grind .]
 theorem provable_standardProvability_toClassical (σ : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability σ 🡒 (𝗣𝗔.standardProvability σᶜ)ⁱ := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] σ 🡒 (𝗣𝗔.standardProvability σᶜ)ⁱ := by
   have h : 𝗣𝗔 ⊢ fefermanProvabilityPredᵢ isAxiom.val σ 🡒 𝗣𝗔.standardProvability σᶜ :=
     weakening inferInstance (provable_fefermanProvabilityPredᵢ_imp σ)
   rw [Theoryᵢ.standardProvability, fefermanProvability_apply]
@@ -341,7 +341,7 @@ theorem provable_consistent_peano_iff_consistent :
 @[grind .]
 theorem provable_standardProvability_peano_iff_sigma1 {σ : ArithmeticSentence}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
-    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability σ)ⁱ 🡘 𝗛𝗔.standardProvability σⁱ := by
+    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability σ)ⁱ 🡘 𝔅[𝗛𝗔] σⁱ := by
   have h₁ : 𝗣𝗔 ⊢ σⁱᶜ 🡒 σ := by
     apply Theory.Proof.small_complete
     apply consequence_iff.mpr
@@ -358,10 +358,10 @@ theorem provable_standardProvability_peano_iff_sigma1 {σ : ArithmeticSentence}
 refutable in `𝗛𝗔`. -/
 @[grind .]
 theorem provable_standardProvability_peano_neg_iff (σ : ArithmeticSentence) :
-    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability (∼σ))ⁱ 🡘 𝗛𝗔.standardProvability (∼σⁱ) := by
+    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability (∼σ))ⁱ 🡘 𝔅[𝗛𝗔] (∼σⁱ) := by
   apply E_intro
   · apply C_trans (provable_standardProvability_doubleNegation (∼σ))
-    apply 𝗛𝗔.standardProvability.mono
+    apply 𝔅[𝗛𝗔].mono
     apply Theoryᵢ.provable_allClosure_imp_iff_kripke (n := 0).mpr
     intro K _ x bv hbv h y hy hσ
     exact hσ.not_doubleNegation_neg (fun i ↦ i.elim0) (fun i ↦ i.elim)

@@ -59,10 +59,10 @@ lemma stronglySound_normalOf {𝔸 : Set (Formula α)}
       cl_prover
 
 instance [P.ClosedUnderLöb] : P.ClosedUnderNec :=
-  .of_closedUnderLöb (Φ := {A | A.Modalized}) inferInstance
+  .of_closedUnderLöb (Φ := {A | A.Modalized}) fun _ _ ↦ .imp .box .box
 
 instance [P.ClosedUnderNec] [IsConverseWellFounded _ P.Rel'] : P.ClosedUnderLöb :=
-  .of_closedUnderNec (Φ := {A | A.Modalized}) inferInstance
+  .of_closedUnderNec (Φ := {A | A.Modalized}) fun _ _ ↦ .imp .box .box
 
 /-- - [MBS25] -/
 theorem stronglySound_GL [P.ClosedUnderLöb] : P.StronglySound 𝐆𝐋 := by

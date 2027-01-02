@@ -54,10 +54,6 @@ instance : ProvabilityForcing α (Formula α) where
 @[simp, grind =]
 lemma forces_atom : x ⊩[P] #a ↔ P.Val' x a := Iff.rfl
 
-instance : IsModalizedSet {A : Formula α | A.Modalized} where
-  box_mem _ := Formula.Modalized.box
-  imp_mem := Formula.Modalized.imp
-
 end ProvabilityModel
 
 end FFL.ProvabilityLogic

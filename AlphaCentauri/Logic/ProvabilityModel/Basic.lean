@@ -46,12 +46,6 @@ class ProvabilityForcing.{w, u, v} (α : outParam (Type u)) (F : Type v) [Logica
     {T T' : M.World → Set F} {x : M.World} :
     (∀ y, x ≺ y → T y = T' y) → Forces ⟨M, T⟩ x = Forces ⟨M, T'⟩ x
 
-/-- `Φ` contains all boxed formulas and is closed under `🡒`, as the set of the formulas without
-atoms outside the boxes. -/
-class IsModalizedSet {F : Type*} [LogicalConnective F] [Box F] (Φ : Set F) : Prop where
-  box_mem (φ : F) : □φ ∈ Φ
-  imp_mem {φ ψ : F} : φ ∈ Φ → ψ ∈ Φ → φ 🡒 ψ ∈ Φ
-
 namespace ProvabilityModel
 
 section
@@ -220,17 +214,16 @@ lemma IsFull.provable_of_models [P.IsFull Φ] (hφ : φ ∈ Φ) (h : P ⊧ φ) (
 
 section
 
-variable [IsModalizedSet Φ] [P.IsClassical]
+variable [P.IsClassical]
 
-/-- Löb's rule gives necessitation in a model that is full for a set such as that of the formulas
-without atoms outside the boxes. -/
-lemma ClosedUnderNec.of_closedUnderLöb (hF : P.IsFull Φ) [P.ClosedUnderLöb] :
+/-- Löb's rule gives necessitation in a model that is full for the implications between boxed
+formulas. -/
+lemma ClosedUnderNec.of_closedUnderLöb [P.IsFull Φ] (hΦ : ∀ φ ψ, □φ 🡒 □ψ ∈ Φ) [P.ClosedUnderLöb] :
     P.ClosedUnderNec where
   nec {x φ} hx h := by
     have := IsClassical.cl hx
     have h₁ : P.theory x ⊢ □(φ ⋏ □φ) 🡒 □φ := by
-      apply hF.provable_of_models
-        (IsModalizedSet.imp_mem (IsModalizedSet.box_mem _) <| IsModalizedSet.box_mem _) _ hx
+      apply IsFull.provable_of_models (hΦ _ _) _ hx
       intro y
       simp only [isClassicalValuation.imp_iff, forces_box]
       intro hy z Ryz
@@ -239,13 +232,11 @@ lemma ClosedUnderNec.of_closedUnderLöb (hF : P.IsFull Φ) [P.ClosedUnderLöb] :
     have h₂ : P.theory x ⊢ φ ⋏ □φ := ClosedUnderLöb.löb hx <| by cl_prover [h, h₁]
     exact K_right h₂
 
-/-- Necessitation gives Löb's rule in a conversely well-founded model that is full for a set such as
-that of the formulas without atoms outside the boxes. -/
-lemma ClosedUnderLöb.of_closedUnderNec (hF : P.IsFull Φ) [P.ClosedUnderNec]
+/-- Necessitation gives Löb's rule in a conversely well-founded model that is full for the
+implications between boxed formulas. -/
+lemma ClosedUnderLöb.of_closedUnderNec [P.IsFull Φ] (hΦ : ∀ φ ψ, □φ 🡒 □ψ ∈ Φ) [P.ClosedUnderNec]
     [IsConverseWellFounded _ P.Rel'] : P.ClosedUnderLöb where
   löb {x φ} hx h := by
-    have hΦ : □(□φ 🡒 φ) 🡒 □φ ∈ Φ :=
-      IsModalizedSet.imp_mem (IsModalizedSet.box_mem _) <| IsModalizedSet.box_mem _
     have h₁ : P ⊧ □(□φ 🡒 φ) 🡒 □φ := by
       intro x
       induction x using (IsConverseWellFounded.cwf (rel := P.Rel')).transGen.induction with
@@ -254,11 +245,11 @@ lemma ClosedUnderLöb.of_closedUnderNec (hF : P.IsFull Φ) [P.ClosedUnderNec]
         intro h y Rxy
         have := IsClassical.cl (P := P) ⟨x, Rxy⟩
         have e₁ : P.theory y ⊢ □φ 🡒 φ := h y Rxy
-        have e₂ : P.theory y ⊢ □(□φ 🡒 φ) 🡒 □φ := hF.provable_of_plusForces hΦ
+        have e₂ : P.theory y ⊢ □(□φ 🡒 φ) 🡒 □φ := IsFull.provable_of_plusForces (hΦ _ _)
           ⟨x, Rxy, fun z Rxz ↦ ih z <| Relation.transGen_swap.mpr Rxz⟩
         exact e₁ ⨀ (e₂ ⨀ ClosedUnderNec.nec ⟨x, Rxy⟩ e₁)
     have := IsClassical.cl hx
-    exact h ⨀ (hF.provable_of_models hΦ h₁ hx ⨀ ClosedUnderNec.nec hx h)
+    exact h ⨀ (IsFull.provable_of_models (hΦ _ _) h₁ hx ⨀ ClosedUnderNec.nec hx h)
 
 end
 

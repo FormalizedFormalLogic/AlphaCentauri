@@ -132,6 +132,30 @@ lemma depth_dia : (◇A).depth = A.depth + 1 := by simp [Formula.depth]
 @[simp, grind =]
 lemma depth_rhd : (A ▷ B).depth = max A.depth B.depth + 1 := rfl
 
+/-- Every atom occurs only in the scope of `□` or `▷`. -/
+def Modalized : Formula α → Prop
+  | #_    => False
+  | ⊥     => True
+  | A 🡒 B => A.Modalized ∧ B.Modalized
+  | □_    => True
+  | _ ▷ _ => True
+
+namespace Modalized
+
+lemma falsum : (⊥ : Formula α).Modalized := trivial
+
+lemma box : (□A).Modalized := trivial
+
+lemma rhd : (A ▷ B).Modalized := trivial
+
+lemma imp (hA : A.Modalized) (hB : B.Modalized) : (A 🡒 B).Modalized := ⟨hA, hB⟩
+
+lemma neg (hA : A.Modalized) : (∼A).Modalized := ⟨hA, trivial⟩
+
+lemma and (hA : A.Modalized) (hB : B.Modalized) : (A ⋏ B).Modalized := .neg <| .imp hA <| .neg hB
+
+end Modalized
+
 end Formula
 
 /-! ### Subformulas -/

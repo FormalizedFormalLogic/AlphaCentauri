@@ -123,7 +123,7 @@ private lemma derivable_quote_of_quote_slashTranslation {n : ℕ} (φ : Semisent
     obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
     rw [matrixToVec_nth]
   have d : FefermanDerivableAtᵢ τ.val s
-      (T.slashTranslation φ 🡒 φ ⋏ T.standardProvabilityAt φ) t :=
+      (T.slashTranslation φ 🡒 φ ⋏ 𝔅[T] φ) t :=
     .of_allClosure .specialize (.matrixToVec ht) <| .of_provable h.isFormulaSetᵢ <| H _ <|
       T.provable_slashTranslation_imp φ
   rw [FefermanDerivableAtᵢ, ProvableAtTermsᵢ, e, Sentenceᵢ.quote_imp, Sentenceᵢ.quote_and,
@@ -138,7 +138,7 @@ lemma slashᵢ_quote {n : ℕ} (φ : Semisentenceᵢ ℒₒᵣ n) (hu : IsSemite
     fvSubstᵢ_eq_self (Sentenceᵢ.quote_isUFormulaᵢ _) (by simp)
   have hP {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) {u g : V} (hu : IsSemitermVec ℒₒᵣ (k : V) 0 u)
       (hg : IsSemitermVec ℒₒᵣ (len g) 0 g) : FefermanEquivᵢ τ.val 0 (qqProvableAtᵢ T u g ⌜φ⌝)
-        (substᵢ ℒₒᵣ u ⌜T.standardProvabilityAt φ⌝) := by
+        (substᵢ ℒₒᵣ u ⌜𝔅[T] φ⌝) := by
     have hu' : IsSemitermVec ℒₒᵣ (len u) 0 u := by rwa [hu.lh]
     apply FefermanEquivᵢ.intro_zero (isSemiformulaᵢ_qqProvableAtᵢ hu' hg)
       ((Sentenceᵢ.quote_isSemiformulaᵢ _).subst hu)
@@ -189,7 +189,7 @@ lemma slashᵢ_quote {n : ℕ} (φ : Semisentenceᵢ ℒₒᵣ n) (hu : IsSemite
         ← Sentenceᵢ.quote_all, eg]
     have e' : substᵢ ℒₒᵣ u ⌜T.slashTranslation (∀¹ φ)⌝ =
         (^∀ (substᵢ ℒₒᵣ (qVec ℒₒᵣ u) ⌜T.slashTranslation φ⌝)) ^⋏
-        substᵢ ℒₒᵣ u ⌜T.standardProvabilityAt (∀¹ φ)⌝ := by
+        substᵢ ℒₒᵣ u ⌜𝔅[T] (∀¹ φ)⌝ := by
       rw [T.slashTranslation_all, Sentenceᵢ.quote_and, substᵢ_and (by simp) (by simp),
         Sentenceᵢ.quote_all, substᵢ_all (by simp)]
     have hE := (FefermanEquivᵢ.all (by simpa using body ih hu hg)).and
@@ -279,7 +279,7 @@ open Bootstrapping ProvabilityAbstraction
 
 - [Vis02] -/
 theorem provable_standardProvability_slashTranslation (σ : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability σ 🡒 𝗛𝗔.standardProvability (𝗛𝗔.slashTranslation σ) := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] σ 🡒 𝔅[𝗛𝗔] (𝗛𝗔.slashTranslation σ) := by
   have h : 𝗜𝚺₁ ⊢ fefermanProvabilityPredᵢ (Theoryᵢ.Presentation.formula 𝗛𝗔).val σ 🡒
       fefermanProvabilityPredᵢ (Theoryᵢ.Presentation.formula 𝗛𝗔).val (𝗛𝗔.slashTranslation σ) :=
     complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by

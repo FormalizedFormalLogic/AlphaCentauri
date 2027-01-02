@@ -60,7 +60,7 @@ lemma or_mem_iff [Entailment.Minimal 𝓢] (h : φ ⋎ ψ ∈ X) (hφ : φ ∈ X
   · simp only [mem_iff_provable, h, hφ, hψ]
     exact fun h ↦ h.elim A_intro_left A_intro_right
 
-variable [Entailment.Int 𝓢] [DecidableEq F]
+variable [Entailment.Int 𝓢]
 
 lemma exists_extension (hX : ∀ {φ ψ}, φ ⋎ ψ ∈ X → φ ∈ X ∧ ψ ∈ X) (hΓ : Γ ⊆ X)
     (h : ↑Γ *⊬[𝓢] φ) : ∃ x : PrimeSet 𝓢 X, Γ ⊆ x.formulas ∧ ↑x.formulas *⊬[𝓢] φ := by
@@ -103,6 +103,7 @@ lemma imp_mem_iff (hX : ∀ {φ ψ}, φ ⋎ ψ ∈ X → φ ∈ X ∧ ψ ∈ X) 
     (hψ : ψ ∈ X) :
     φ 🡒 ψ ∈ x.formulas ↔
       ∀ y : PrimeSet 𝓢 X, x.formulas ⊆ y.formulas → φ ∈ y.formulas → ψ ∈ y.formulas := by
+  classical
   constructor
   · intro h y hxy hφ
     exact y.mem_of_provable hψ <| Context.by_axm (hxy h) ⨀ Context.by_axm hφ

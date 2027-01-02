@@ -311,6 +311,17 @@ theorem exists_kleeneApp_kleeneRecursionIndex_iff :
   simp [coe_kleeneRecursionIndex, kleeneApp_kleeneSmn_iff, exists_kleeneApp_kleeneIndex_iff,
     models_kleeneDiagonal_iff]
 
+lemma kleeneApp_kleeneRecursionIndex_iff
+    (h : ∀ u u', V ⊧/![(kleeneRecursionIndex θ : V), x, u] θ.val →
+      V ⊧/![(kleeneRecursionIndex θ : V), x, u'] θ.val → u = u') :
+    KleeneApp (kleeneRecursionIndex θ : V) x u ↔
+      V ⊧/![(kleeneRecursionIndex θ : V), x, u] θ.val := by
+  constructor
+  · exact KleeneApp.of_kleeneRecursionIndex
+  · intro hu
+    obtain ⟨u', hu'⟩ := exists_kleeneApp_kleeneRecursionIndex_iff.mpr ⟨u, hu⟩
+    rwa [h u u' hu hu'.of_kleeneRecursionIndex]
+
 end
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

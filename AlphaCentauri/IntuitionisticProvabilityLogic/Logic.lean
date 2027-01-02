@@ -148,14 +148,9 @@ lemma imp_boxdot_of_and_imp (hA : normalOf 𝔸 ⊢ A 🡒 □A) (h : normalOf �
 /-- If `A` is derivable from formulas whose boxes are derivable from `X`, then `□A` is derivable
 from `X`. -/
 lemma context_box {X Y : Set (Formula α)} (h : Y *⊢[normalOf 𝔸] A)
-    (hY : ∀ B ∈ Y, X *⊢[normalOf 𝔸] □B) : X *⊢[normalOf 𝔸] □A := by
-  obtain ⟨l, hl, h⟩ := h
-  induction l generalizing A with
-  | nil => exact Context.of <| nec <| FiniteContext.emptyPrf h
-  | cons B l ih =>
-    have h₁ : X *⊢[normalOf 𝔸] □(B 🡒 A) :=
-      ih (fun C hC ↦ hl C <| List.mem_cons_of_mem _ hC) (FiniteContext.deduct h)
-    exact Context.of axiomK ⨀ h₁ ⨀ hY B (hl B List.mem_cons_self)
+    (hY : ∀ B ∈ Y, X *⊢[normalOf 𝔸] □B) : X *⊢[normalOf 𝔸] □A :=
+  Context.provable_map (f := (□·)) (fun _ _ h₁ h₂ ↦ Context.of axiomK ⨀ h₁ ⨀ h₂)
+    (fun _ h ↦ Context.of <| nec h) hY h
 
 /-- Additional axioms internalize: `A` is provable from them iff it follows from finitely many of
 the formulas `⊡B` for additional axioms `B`.
@@ -172,9 +167,8 @@ theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 
       · exact K_left <| Context.by_axm <| Set.mem_image_of_mem _ hA
     | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
     | nec _ ih =>
-      apply Context.provable_map (f := (□·)) _ (fun _ h ↦ Context.of <| nec h) _ ih
-      · exact fun _ _ h₁ h₂ ↦ Context.of axiomK ⨀ h₁ ⨀ h₂
-      · rintro _ ⟨B, hB, rfl⟩
+      exact context_box ih <| by
+        rintro _ ⟨B, hB, rfl⟩
         have h : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
           C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
         exact Context.of h ⨀ (Context.by_axm <| Set.mem_image_of_mem _ hB)

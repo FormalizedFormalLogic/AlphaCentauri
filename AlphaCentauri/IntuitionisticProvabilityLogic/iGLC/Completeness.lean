@@ -51,12 +51,6 @@ lemma mem_closure_of_mem_subfmls (hB : B ∈ closure A) (hC : C ∈ B.subfmls) :
     · exact Finset.mem_union_right _ hB
     · exact Finset.mem_union_left _ <| subfmls_trans hD hC
 
-lemma mem_subfmls_of_box_mem_closure (h : □B ∈ closure A) : B ∈ A.subfmls := by
-  rcases Finset.mem_union.mp h with h | h
-  · exact subfmls_trans h mem_subfmls_box
-  · obtain ⟨C, hC, h⟩ := Finset.mem_image.mp h
-    exact box_inj.mp h ▸ hC
-
 lemma mem_closure_or (h : B ⋎ C ∈ closure A) : B ∈ closure A ∧ C ∈ closure A :=
   ⟨mem_closure_of_mem_subfmls h mem_subfmls_or_left,
     mem_closure_of_mem_subfmls h mem_subfmls_or_right⟩

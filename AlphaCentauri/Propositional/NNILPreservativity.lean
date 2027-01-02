@@ -7,7 +7,7 @@ public import AlphaCentauri.Propositional.NNILApprox
 /-!
 # NNIL-preservativity
 
-The relation `▶` is preservativity for `NNIL` formulas in `𝐈𝐧𝐭`, and `nnilApprox A` is the greatest
+The relation `▶` is preservativity for `NNIL` formulas in `𝐈𝐧𝐭`, and `NNILApprox A` is the greatest
 `NNIL` formula below `A`.
 
 - [AM18]
@@ -99,7 +99,7 @@ lemma disj_bracket (X : List (Formula α × Formula α)) (C : Formula α) :
 
 end NNILPreserves
 
-lemma SigmaRel.nnilPreserves (h : A ▶ B) : A.NNILPreserves B := by
+lemma SigmaRel.NNILPreserves (h : A ▶ B) : A.NNILPreserves B := by
   induction h with
   | ofProvable h => exact .of_provable h
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
@@ -110,58 +110,58 @@ lemma SigmaRel.nnilPreserves (h : A ▶ B) : A.NNILPreserves B := by
 
 variable [DecidableEq α]
 
-/-- The relation `A ▶ B`, `NNIL`-preservativity and the provability of `nnilApprox A 🡒 B` in `𝐈𝐧𝐭`
+/-- The relation `A ▶ B`, `NNIL`-preservativity and the provability of `NNILApprox A 🡒 B` in `𝐈𝐧𝐭`
 are equivalent.
 
 - [Vis02]
 - [Moj22]
 -/
 theorem sigmaRel_TFAE (A B : Formula α) :
-    [A ▶ B, A.NNILPreserves B, 𝐈𝐧𝐭 ⊢ nnilApprox A 🡒 B].TFAE := by
-  tfae_have 1 → 2 := SigmaRel.nnilPreserves
-  tfae_have 2 → 3 := fun h ↦ h ⟨_, isNNIL_nnilApprox A⟩ (provable_nnilApprox_imp A)
-  tfae_have 3 → 1 := fun h ↦ (sigmaRel_nnilApprox A).trans (.ofProvable h)
+    [A ▶ B, A.NNILPreserves B, 𝐈𝐧𝐭 ⊢ NNILApprox A 🡒 B].TFAE := by
+  tfae_have 1 → 2 := SigmaRel.NNILPreserves
+  tfae_have 2 → 3 := fun h ↦ h ⟨_, isNNIL_NNILApprox A⟩ (provable_NNILApprox_imp A)
+  tfae_have 3 → 1 := fun h ↦ (sigmaRel_NNILApprox A).trans (.ofProvable h)
   tfae_finish
 
 omit [DecidableEq α] in
-theorem sigmaRel_iff_nnilPreserves : A ▶ B ↔ A.NNILPreserves B := by
+theorem sigmaRel_iff_NNILPreserves : A ▶ B ↔ A.NNILPreserves B := by
   classical
   exact (sigmaRel_TFAE A B).out 1 2
 
-theorem sigmaRel_iff_provable_nnilApprox_imp : A ▶ B ↔ 𝐈𝐧𝐭 ⊢ nnilApprox A 🡒 B :=
+theorem sigmaRel_iff_provable_NNILApprox_imp : A ▶ B ↔ 𝐈𝐧𝐭 ⊢ NNILApprox A 🡒 B :=
   (sigmaRel_TFAE A B).out 1 3
 
-/-- An `NNIL` formula implies `A` iff it implies `nnilApprox A`.
+/-- An `NNIL` formula implies `A` iff it implies `NNILApprox A`.
 
 - [AM18]
 -/
-theorem IsNNIL.provable_imp_nnilApprox_iff (hN : N.IsNNIL) :
-    𝐈𝐧𝐭 ⊢ N 🡒 nnilApprox A ↔ 𝐈𝐧𝐭 ⊢ N 🡒 A :=
-  ⟨fun h ↦ C_trans h (provable_nnilApprox_imp A), (sigmaRel_nnilApprox A).nnilPreserves ⟨N, hN⟩⟩
+theorem IsNNIL.provable_imp_NNILApprox_iff (hN : N.IsNNIL) :
+    𝐈𝐧𝐭 ⊢ N 🡒 NNILApprox A ↔ 𝐈𝐧𝐭 ⊢ N 🡒 A :=
+  ⟨fun h ↦ C_trans h (provable_NNILApprox_imp A), (sigmaRel_NNILApprox A).NNILPreserves ⟨N, hN⟩⟩
 
 /-- The NNIL algorithm is monotone.
 
 - [AM18]
 -/
-theorem provable_nnilApprox_imp_nnilApprox (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) :
-    𝐈𝐧𝐭 ⊢ nnilApprox A 🡒 nnilApprox B :=
-  (isNNIL_nnilApprox A).provable_imp_nnilApprox_iff.mpr <| C_trans (provable_nnilApprox_imp A) h
+theorem provable_NNILApprox_imp_NNILApprox (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) :
+    𝐈𝐧𝐭 ⊢ NNILApprox A 🡒 NNILApprox B :=
+  (isNNIL_NNILApprox A).provable_imp_NNILApprox_iff.mpr <| C_trans (provable_NNILApprox_imp A) h
 
 /-- The NNIL algorithm respects equivalence in `𝐈𝐧𝐭`.
 
 - [AM18]
 -/
-theorem provable_nnilApprox_iff_nnilApprox (h : 𝐈𝐧𝐭 ⊢ A 🡘 B) :
-    𝐈𝐧𝐭 ⊢ nnilApprox A 🡘 nnilApprox B :=
-  K_intro (provable_nnilApprox_imp_nnilApprox (K_left h))
-    (provable_nnilApprox_imp_nnilApprox (K_right h))
+theorem provable_NNILApprox_iff_NNILApprox (h : 𝐈𝐧𝐭 ⊢ A 🡘 B) :
+    𝐈𝐧𝐭 ⊢ NNILApprox A 🡘 NNILApprox B :=
+  K_intro (provable_NNILApprox_imp_NNILApprox (K_left h))
+    (provable_NNILApprox_imp_NNILApprox (K_right h))
 
 /-- An `NNIL` formula is equivalent to the result of the NNIL algorithm.
 
 - [AM18]
 -/
-theorem IsNNIL.provable_iff_nnilApprox (hA : A.IsNNIL) : 𝐈𝐧𝐭 ⊢ A 🡘 nnilApprox A :=
-  K_intro (hA.provable_imp_nnilApprox_iff.mpr C_id) (provable_nnilApprox_imp A)
+theorem IsNNIL.provable_iff_NNILApprox (hA : A.IsNNIL) : 𝐈𝐧𝐭 ⊢ A 🡘 NNILApprox A :=
+  K_intro (hA.provable_imp_NNILApprox_iff.mpr C_id) (provable_NNILApprox_imp A)
 
 end FFL.Propositional.Formula
 

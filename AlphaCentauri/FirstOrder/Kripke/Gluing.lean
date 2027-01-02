@@ -128,6 +128,10 @@ namespace glueOver
 
 variable {hr : ∀ i x, r i ≼ x} {S : GlueDomain K r N} {ξ : Type*} {n : ℕ} {i : ι}
 
+lemma eq_none_or_exists_rel : ∀ z : (glueOver hr S).World, z = none ∨ ∃ i, some ⟨i, r i⟩ ≼ z
+  | none => .inl rfl
+  | some ⟨i, x⟩ => .inr ⟨i, .lift (hr i x)⟩
+
 @[simp]
 lemma func_some_apply (x : (K i).World) {k : ℕ} (f : L.Func k)
     (v : Fin k → (glueOver hr S).Carrier) :

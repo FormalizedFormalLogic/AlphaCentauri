@@ -296,6 +296,7 @@ public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke
 public import AlphaCentauri.ModalLogic.K.Basic
 public import AlphaCentauri.ModalLogic.K4.Basic
+public import AlphaCentauri.ModalLogic.ProvabilityModel
 public import AlphaCentauri.ModalLogic.S4.Basic
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Letterless

@@ -255,9 +255,9 @@ end opposite
 
 /-! ### Non-contradiction and stability of the translation -/
 
-lemma free_neg {p : V} (hp : IsSemiformula ℒₒᵣ 1 p) :
-    free ℒₒᵣ (neg ℒₒᵣ p) = neg ℒₒᵣ (free ℒₒᵣ p) := by
-  have h : IsSemitermVec ℒₒᵣ 1 0 (?[^&0] : V) := by simp
+lemma free_neg {L : Language} [L.Encodable] [L.LORDefinable] {p : V} (hp : IsSemiformula L 1 p) :
+    free L (neg L p) = neg L (free L p) := by
+  have h : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
   rw [free, free, shift_neg hp, substs1, substs1, substs_neg hp.shift h]
 
 private instance : 𝚺ᴬ₁-Relation₃[V] Opposite := by

@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Gentzen.Basic
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Perfect
 public import Mathlib.Basic.Finite.Prod
 
 /-!
@@ -21,7 +21,8 @@ open Formula Kripke Kripke.Model Kripke.Model.World
 namespace Gentzen
 
 theorem sound {κ α : Type*} [DecidableEq α] {R : Gentzen α} {S : Sequent α} (M : Model κ α)
-    (h4 : .ruleK4 ∈ R → IsTrans _ M.MRel) (hGL : .ruleGL ∈ R → M.IsGL) (h : R ⊢ S) : M ⊧ S := by
+    (h4 : .ruleK4 ∈ R → IsTrans _ M.MRel) (hGL : .ruleGL ∈ R → M.IsGL)
+    (hSL : .ruleSL ∈ R → M.IsPerfect) (h : R ⊢ S) : M ⊧ S := by
   induction (h : Derivable R S) with
   | boxK _ ih => exact fun _ ↦ forcesSequent_boxK fun y _ ↦ ih y
   | boxK4 hR _ ih =>
@@ -30,6 +31,9 @@ theorem sound {κ α : Type*} [DecidableEq α] {R : Gentzen α} {S : Sequent α}
   | boxGL hR _ ih =>
     have := hGL hR
     exact fun _ ↦ forcesSequent_boxGL fun y _ ↦ ih y
+  | boxSL hR _ ih =>
+    have := hSL hR
+    exact fun _ ↦ forcesSequent_boxSL fun y _ ↦ ih y
   | _ => grind
 
 variable {α : Type*} [DecidableEq α] {R : Gentzen α} {BS : Sequent α} {A B : Formula α}
@@ -38,7 +42,7 @@ variable {α : Type*} [DecidableEq α] {R : Gentzen α} {BS : Sequent α} {A B :
 lemma not_provable_empty : R ⊬ ∅ ⟹ ∅ := by
   by_contra h
   simpa [ForcesSequent] using sound (pointModel fun _ ↦ False) (fun _ ↦ inferInstance)
-    (fun _ ↦ inferInstance) h 0
+    (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) h 0
 
 /-! ### Completeness -/
 
@@ -83,7 +87,8 @@ open SaturatedSequent
 def countermodel (R : Gentzen α) (BS : Sequent α) : Model (SaturatedSequent R BS) α where
   IRel' x y := x.ant ⊆ y.ant
   MRel' x y := x.ant.prebox ⊆ y.ant ∧
-    (.ruleK4 ∈ R → x.ant.prebox ⊆ y.ant.prebox) ∧ (.ruleGL ∈ R → x.ant.prebox ⊂ y.ant.prebox)
+    (.ruleK4 ∈ R → x.ant.prebox ⊆ y.ant.prebox) ∧ (.ruleGL ∈ R → x.ant.prebox ⊂ y.ant.prebox) ∧
+    (.ruleSL ∈ R → x.ant ⊆ y.ant ∧ x.ant.prebox ⊂ y.ant.prebox)
   Val' x a := #a ∈ x.ant
   iRel_refl _ := subset_rfl
   iRel_trans := Finset.Subset.trans
@@ -91,7 +96,8 @@ def countermodel (R : Gentzen α) (BS : Sequent α) : Model (SaturatedSequent R 
   mRel_of_iRel_mRel {x y z} h Ryz := by
     have h₁ : x.ant.prebox ⊆ y.ant.prebox := by grind
     exact ⟨h₁.trans Ryz.1, fun hR ↦ h₁.trans (Ryz.2.1 hR),
-      fun hR ↦ h₁.trans_ssubset (Ryz.2.2 hR)⟩
+      fun hR ↦ h₁.trans_ssubset (Ryz.2.2.1 hR),
+      fun hR ↦ ⟨h.trans (Ryz.2.2.2 hR).1, h₁.trans_ssubset (Ryz.2.2.2 hR).2⟩⟩
 
 namespace countermodel
 
@@ -99,15 +105,33 @@ variable {x : (countermodel R BS).World}
 
 lemma isTrans (hR : .ruleK4 ∈ R ∨ .ruleGL ∈ R) : IsTrans _ (countermodel R BS).MRel where
   trans x y z Rxy Ryz := by
-    have h₁ : x.ant.prebox ⊆ y.ant.prebox := hR.elim Rxy.2.1 fun hR ↦ (Rxy.2.2 hR).subset
+    have h₁ : x.ant.prebox ⊆ y.ant.prebox := hR.elim Rxy.2.1 fun hR ↦ (Rxy.2.2.1 hR).subset
     exact ⟨h₁.trans Ryz.1, fun hR ↦ h₁.trans (Ryz.2.1 hR),
-      fun hR ↦ h₁.trans_ssubset (Ryz.2.2 hR)⟩
+      fun hR ↦ h₁.trans_ssubset (Ryz.2.2.1 hR),
+      fun hR ↦ ⟨(Rxy.2.2.2 hR).1.trans (Ryz.2.2.2 hR).1, h₁.trans_ssubset (Ryz.2.2.2 hR).2⟩⟩
 
 lemma isGL (hR : .ruleGL ∈ R) : (countermodel R BS).IsGL := by
   have := isTrans (BS := BS) (.inr hR)
-  have : Std.Irrefl (countermodel R BS).MRel := ⟨fun _ h ↦ (h.2.2 hR).ne rfl⟩
+  have : Std.Irrefl (countermodel R BS).MRel := ⟨fun _ h ↦ (h.2.2.1 hR).ne rfl⟩
   have : Finite (countermodel R BS).World := inferInstanceAs (Finite (SaturatedSequent R BS))
   exact { }
+
+lemma isPerfect (hR : .ruleSL ∈ R) : (countermodel R BS).IsPerfect := by
+  have h₁ : ∀ {x y : (countermodel R BS).World}, x ⊏ y → x ≼ y := fun h ↦ (h.2.2.2 hR).1
+  have : IsTrans _ (countermodel R BS).MRel :=
+    ⟨fun _ _ _ Rxy Ryz ↦ (countermodel R BS).mRel_of_iRel_mRel (h₁ Rxy) Ryz⟩
+  have : Std.Irrefl (countermodel R BS).MRel := ⟨fun _ h ↦ (h.2.2.2 hR).2.ne rfl⟩
+  have : Finite (countermodel R BS).World := inferInstanceAs (Finite (SaturatedSequent R BS))
+  exact {
+    mRel_of_mRel_iRel := by
+      intro x y z Rxy Ryz
+      have h₂ : y.ant ⊆ z.ant := Ryz
+      have h₃ : y.ant.prebox ⊆ z.ant.prebox := by grind
+      exact ⟨Rxy.1.trans Ryz, fun hR ↦ (Rxy.2.1 hR).trans h₃,
+        fun hR ↦ (Rxy.2.2.1 hR).trans_subset h₃,
+        fun hR ↦ ⟨(Rxy.2.2.2 hR).1.trans Ryz, (Rxy.2.2.2 hR).2.trans_subset h₃⟩⟩
+    cwf := Finite.converseWellFounded_of_trans_of_irrefl
+    iRel_of_mRel := h₁ }
 
 lemma exists_iRel_of_imp_mem_suc (h : A 🡒 B ∈ x.suc) : ∃ y, x ≼ y ∧ A ∈ y.ant ∧ B ∈ y.suc := by
   have h₀ : R ⊬ insert A x.ant ⟹ {B} := fun hp ↦ x.unprovable <| .wkR (.impR hp) (by simpa)
@@ -131,20 +155,34 @@ lemma exists_mRel_of_box_mem_suc (h : □A ∈ x.suc) : ∃ y, x ⊏ y ∧ A ∈
   have h₁ {y : SaturatedSequent R BS} (hy : x.ant.prebox ∪ x.ant.prebox.box ⊆ y.ant) :
       x.ant.prebox ⊆ y.ant.prebox := fun B hB ↦
     FormulaFinset.mem_prebox.mpr <| hy <| Finset.mem_union_right _ <| Finset.mem_image_of_mem _ hB
+  have h₆ {y : SaturatedSequent R BS} (h₁ : x.ant.prebox ⊆ y.ant.prebox) (h₂ : □A ∈ y.ant) :
+      x.ant.prebox ⊂ y.ant.prebox := by
+    apply Finset.ssubset_iff_subset_ne.mpr ∘ And.intro h₁
+    intro h₃
+    have h₄ : A ∈ x.ant.prebox := h₃ ▸ FormulaFinset.mem_prebox.mpr h₂
+    exact not_mem_both (S := x) ⟨FormulaFinset.mem_prebox.mp h₄, h⟩
+  by_cases hSL : .ruleSL ∈ R
+  · have h₂ : insert (□A) (x.ant ∪ x.ant.prebox) ∪ {A} ⊆ BS.subfmls := by grind
+    obtain ⟨y, hy⟩ := lindenbaum (BS := BS)
+      (fun hp ↦ x.unprovable <| .wkR (.boxSL hSL hp) (by simpa)) h₂
+    have h₃ : x.ant ∪ x.ant.prebox ⊆ y.ant := (Finset.subset_insert _ _).trans hy.ant
+    have h₄ : x.ant ⊆ y.ant := Finset.subset_union_left.trans h₃
+    have h₅ : x.ant.prebox ⊂ y.ant.prebox := h₆ (by grind) (hy.ant (by simp))
+    use y, ⟨Finset.subset_union_right.trans h₃, fun _ ↦ h₅.subset, fun _ ↦ h₅, fun _ ↦ ⟨h₄, h₅⟩⟩
+    exact hy.suc (by simp)
   by_cases hGL : .ruleGL ∈ R
   · obtain ⟨y, hy⟩ := lindenbaum (BS := BS) (fun hp ↦ h₀ (.boxGL hGL hp)) (by grind)
     have h₂ : x.ant.prebox ∪ x.ant.prebox.box ⊆ y.ant := (Finset.subset_insert _ _).trans hy.ant
-    have h₃ : x.ant.prebox ⊂ y.ant.prebox := Finset.ssubset_iff_subset_ne.mpr ⟨h₁ h₂, by
-      intro h₄
-      have h₅ : A ∈ y.ant.prebox := FormulaFinset.mem_prebox.mpr <| hy.ant (by simp)
-      exact not_mem_both (S := x) ⟨FormulaFinset.mem_prebox.mp (h₄ ▸ h₅), h⟩⟩
-    exact ⟨y, ⟨Finset.subset_union_left.trans h₂, fun _ ↦ h₁ h₂, fun _ ↦ h₃⟩, hy.suc (by simp)⟩
+    have h₃ : x.ant.prebox ⊂ y.ant.prebox := h₆ (h₁ h₂) (hy.ant (by simp))
+    exact ⟨y, ⟨Finset.subset_union_left.trans h₂, fun _ ↦ h₁ h₂, fun _ ↦ h₃, (absurd · hSL)⟩,
+      hy.suc (by simp)⟩
   by_cases hK4 : .ruleK4 ∈ R
   · obtain ⟨y, hy⟩ := lindenbaum (BS := BS) (fun hp ↦ h₀ (.boxK4 hK4 hp)) (by grind)
-    exact ⟨y, ⟨Finset.subset_union_left.trans hy.ant, fun _ ↦ h₁ hy.ant, (absurd · hGL)⟩,
-      hy.suc (by simp)⟩
+    have h₂ : x.ant.prebox ⊆ y.ant := Finset.subset_union_left.trans hy.ant
+    use y, ⟨h₂, fun _ ↦ h₁ hy.ant, (absurd · hGL), (absurd · hSL)⟩
+    exact hy.suc (by simp)
   · obtain ⟨y, hy⟩ := lindenbaum (BS := BS) (fun hp ↦ h₀ (.boxK hp)) (by grind)
-    exact ⟨y, ⟨hy.ant, (absurd · hK4), (absurd · hGL)⟩, hy.suc (by simp)⟩
+    exact ⟨y, ⟨hy.ant, (absurd · hK4), (absurd · hGL), (absurd · hSL)⟩, hy.suc (by simp)⟩
 
 lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
   induction A generalizing x with
@@ -186,30 +224,30 @@ variable {α : Type u} [DecidableEq α] {R : Gentzen α} {S : Sequent α}
 
 theorem complete
     (h : ∀ {κ : Type u} [Finite κ] (M : Model κ α), (.ruleK4 ∈ R → IsTrans _ M.MRel) →
-      (.ruleGL ∈ R → M.IsGL) → M ⊧ S) :
+      (.ruleGL ∈ R → M.IsGL) → (.ruleSL ∈ R → M.IsPerfect) → M ⊧ S) :
     R ⊢ S := by
   by_contra hS
   obtain ⟨x, hS₀⟩ := lindenbaum (BS := S) hS Sequent.subset_subfmls
   obtain ⟨D, hD, hxD⟩ := h (countermodel R S) (fun hR ↦ countermodel.isTrans (.inl hR))
-    countermodel.isGL x fun C hC ↦ countermodel.truthlemma.1 (hS₀.ant hC)
+    countermodel.isGL countermodel.isPerfect x fun C hC ↦ countermodel.truthlemma.1 (hS₀.ant hC)
   exact countermodel.truthlemma.2 (hS₀.suc hD) hxD
 
 lemma iff_valid : R ⊢ S ↔
     ∀ {κ : Type u} [Finite κ] (M : Model κ α), (.ruleK4 ∈ R → IsTrans _ M.MRel) →
-      (.ruleGL ∈ R → M.IsGL) → M ⊧ S :=
-  ⟨fun h _ _ M h4 hGL ↦ sound M h4 hGL h, complete⟩
+      (.ruleGL ∈ R → M.IsGL) → (.ruleSL ∈ R → M.IsPerfect) → M ⊧ S :=
+  ⟨fun h _ _ M h4 hGL hSL ↦ sound M h4 hGL hSL h, complete⟩
 
 theorem cut (h₁ : R ⊢ Γ₁ ⟹ insert A Δ₁) (h₂ : R ⊢ insert A Γ₂ ⟹ Δ₂) :
     R ⊢ Γ₁ ∪ Γ₂ ⟹ Δ₁ ∪ Δ₂ :=
-  complete fun M h4 hGL x ↦
-    forcesSequent_cut (sound M h4 hGL h₁ x) (sound M h4 hGL h₂ x)
+  complete fun M h4 hGL hSL x ↦
+    forcesSequent_cut (sound M h4 hGL hSL h₁ x) (sound M h4 hGL hSL h₂ x)
 
 lemma subst (s : Substitution α α) (h : R ⊢ Γ ⟹ Δ) :
     R ⊢ Γ.image (·⟦s⟧) ⟹ Δ.image (·⟦s⟧) := by
   apply complete
-  intro _ _ M h4 hGL x hx
+  intro _ _ M h4 hGL hSL x hx
   obtain ⟨D, hD, hxD⟩ := sound (M.subst s) h4
-    (fun hR ↦ have := hGL hR; inferInstance) h x fun C hC ↦
+    (fun hR ↦ have := hGL hR; inferInstance) (fun hR ↦ have := hSL hR; inferInstance) h x fun C hC ↦
       forces_subst.mpr (hx _ (Finset.mem_image_of_mem _ hC))
   exact ⟨_, Finset.mem_image_of_mem _ hD, forces_subst.mp hxD⟩
 

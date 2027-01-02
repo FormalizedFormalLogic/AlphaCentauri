@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Basic
 
 /-!
 # The logic `𝐋𝐋𝐞⁺`
@@ -73,7 +73,7 @@ theorem normalOf.provable_leivant_imp : normalOf 𝔸 ⊢ A.leivant 🡒 A := by
     · simp [h]
 
 @[simp, grind .]
-lemma iGLC.provable_imp_leivant : 𝐢𝐆𝐋𝐂 ⊢ A 🡒 A.leivant := by
+lemma iSL.provable_imp_leivant : 𝐢𝐒𝐋 ⊢ A 🡒 A.leivant := by
   induction A with
   | atom | falsum | box => exact C_id
   | and A B ihA ihB => exact CKK_of_C_of_C ihA ihB
@@ -110,7 +110,7 @@ lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐋𝐋𝐞⁺ ⊢ A := of_subset (by g
 end LLePlus
 
 /-- - [AM18] -/
-theorem iGLC.of_LLePlus (h : 𝐋𝐋𝐞⁺ ⊢ A) : 𝐢𝐆𝐋𝐂 ⊢ A := by
+theorem iSL.of_LLePlus (h : 𝐋𝐋𝐞⁺ ⊢ A) : 𝐢𝐒𝐋 ⊢ A := by
   apply of_forall_axm _ h
   rintro _ (((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨a, rfl⟩) | ⟨B, rfl⟩)
   · exact axiom4

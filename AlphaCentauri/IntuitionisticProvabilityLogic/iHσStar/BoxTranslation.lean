@@ -115,9 +115,8 @@ open normalOf
 theorem boxTranslation_of_iHσStar (h : 𝐢𝐇𝛔* ⊢ A) : 𝐢𝐇𝛔 ⊢ A.boxTranslation := by
   have h4 (B : Formula α) : 𝐢𝐇𝛔 ⊢ □B 🡒 □□B := of_iGL iGL.axiom4
   apply boxTranslation h4 _ h
-  rintro _ ((hB | ⟨B, rfl⟩) | ⟨B, C, hBC, rfl⟩)
-  · exact of_iGL <| iGL.boxTranslation <| axm hB
-  · exact provable_boxTranslation_axiomCP h4
+  rintro _ (hB | ⟨B, C, hBC, rfl⟩)
+  · exact of_iGL <| iSL.provable_iff_boxTranslation.mp <| axm hB
   · exact boxTranslation_imp_of_imp <| box_imp_box_of_sigmaRel hBC.boxTranslation.sigmaRel
 
 end Logic.iHσ

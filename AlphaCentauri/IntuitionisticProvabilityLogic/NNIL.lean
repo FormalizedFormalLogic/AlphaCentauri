@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.IntuitionisticProvabilityLogic.GödelTranslation
-public import AlphaCentauri.Propositional.Formula.NNIL
+public import AlphaCentauri.IntuitionisticProvabilityLogic.TNNIL
 
 /-!
 # NNIL modal formulas
@@ -22,27 +22,19 @@ variable {ν π : Type*}
 
 namespace Formula
 
-variable {A B : Formula (ν ⊕ π)}
+section
 
-@[simp, grind =]
-lemma impFree_outer : A.outer.ImpFree ↔ A.ImpModalized := by
-  induction A with
-  | atom a => cases a <;> simp
-  | _ => simp_all
+variable {α : Type*} {a : α} {A B : Formula α}
 
 /-- The class `NNIL` of modal formulas: outside of boxes, no implication occurs in the antecedent of
 an implication.
 
 - [Moj22] -/
-def IsNNIL (A : Formula (ν ⊕ π)) : Prop := A.outer.IsNNIL
+def IsNNIL (A : Formula α) : Prop := A.toPropositional.IsNNIL
 
-@[simp, grind .]
-lemma isNNIL_atom {a : ν ⊕ π} : (atom a).IsNNIL := by
-  cases a <;> exact Propositional.Formula.isNNIL_atom
-@[simp, grind .]
-lemma isNNIL_bot : (⊥ : Formula (ν ⊕ π)).IsNNIL := Propositional.Formula.isNNIL_bot
-@[simp, grind .]
-lemma isNNIL_top : (⊤ : Formula (ν ⊕ π)).IsNNIL := Propositional.Formula.isNNIL_top
+@[simp, grind .] lemma isNNIL_atom : (atom a).IsNNIL := Propositional.Formula.isNNIL_atom
+@[simp, grind .] lemma isNNIL_bot : (⊥ : Formula α).IsNNIL := Propositional.Formula.isNNIL_bot
+@[simp, grind .] lemma isNNIL_top : (⊤ : Formula α).IsNNIL := Propositional.Formula.isNNIL_top
 @[simp, grind =] lemma isNNIL_and : (A ⋏ B).IsNNIL ↔ A.IsNNIL ∧ B.IsNNIL := Iff.rfl
 @[simp, grind =] lemma isNNIL_or : (A ⋎ B).IsNNIL ↔ A.IsNNIL ∧ B.IsNNIL := Iff.rfl
 @[simp, grind =]
@@ -51,7 +43,23 @@ lemma isNNIL_imp : (A 🡒 B).IsNNIL ↔ A.ImpModalized ∧ B.IsNNIL := by simp 
 @[simp, grind .] lemma isNNIL_box : (□A).IsNNIL := Propositional.Formula.isNNIL_atom
 
 @[grind →]
-lemma ImpModalized.isNNIL (h : A.ImpModalized) : A.IsNNIL := (impFree_outer.mpr h).isNNIL
+lemma ImpModalized.isNNIL (h : A.ImpModalized) : A.IsNNIL := (impFree_toPropositional.mpr h).isNNIL
+
+lemma isTNNIL_iff_isNNIL : A.IsTNNIL ↔ A.IsNNIL ∧ A.IsTNNILBox := isTNNIL_iff_isNNIL_toPropositional
+
+end
+
+variable {A B : Formula (ν ⊕ π)}
+
+@[simp, grind =]
+lemma isNNIL_outer : A.outer.IsNNIL ↔ A.IsNNIL := by
+  have h {B : Formula (ν ⊕ π)} : B.outer.ImpFree ↔ B.ImpModalized := by
+    induction B with
+    | atom a => cases a <;> simp
+    | _ => simp_all
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all
 
 @[simp, grind =]
 lemma isNNIL_gödelTranslation : A.gödelTranslation.IsNNIL ↔ A.IsNNIL := by
@@ -118,7 +126,7 @@ end Formula
 /-- The class `NNIL` of modal formulas.
 
 - [Moj22] -/
-abbrev NNILFormula (ν π : Type*) := {A : Formula (ν ⊕ π) // A.IsNNIL}
+abbrev NNILFormula (α : Type*) := {A : Formula α // A.IsNNIL}
 
 open Formula
 

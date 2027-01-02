@@ -460,8 +460,6 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.GL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
@@ -475,6 +473,8 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.BoxTranslation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iK4.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Completeness
 public import AlphaCentauri.Logic.BooleanCombination
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
@@ -558,14 +558,19 @@ public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.RingOfDifferences
 public import AlphaCentauri.ToMathlib.Algebra.Polynomial.LeadingCoeffOrder
 public import AlphaCentauri.ToMathlib.Combinatorics.Ramsey
 public import AlphaCentauri.ToMathlib.Computability.Ackermann
+public import AlphaCentauri.ToMathlib.Computability.ComputableIsomorphism
+public import AlphaCentauri.ToMathlib.Computability.Creative
 public import AlphaCentauri.ToMathlib.Computability.ElementaryClosure
 public import AlphaCentauri.ToMathlib.Computability.Halting
+public import AlphaCentauri.ToMathlib.Computability.InjectiveChoice
+public import AlphaCentauri.ToMathlib.Computability.PartrecCode
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
 public import AlphaCentauri.ToMathlib.Computability.Primrec.List
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
 public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
 public import AlphaCentauri.ToMathlib.Computability.RE
 public import AlphaCentauri.ToMathlib.Computability.ScottSet
+public import AlphaCentauri.ToMathlib.Data.List.Basic
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

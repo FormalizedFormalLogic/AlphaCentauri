@@ -303,6 +303,38 @@ lemma conj_imp_disj_impR (h : normalOf 𝔸 ⊢ (insert A Γ).conj 🡒 B) :
 
 end Logic.normalOf
 
+/-! ### Logics containing intuitionistic propositional logic -/
+
+lemma Logic.int_of_forall_iff {S : Type*} [Entailment S (Formula α)] {𝓢 : S} [Entailment.Int 𝓢]
+    {L : Logic α} (h : ∀ A, L ⊢ A ↔ 𝓢 ⊢ A) : Entailment.Int L where
+  mdp h₁ h₂ := (h _).mpr <| (h _).mp h₁ ⨀ (h _).mp h₂
+  verum := (h _).mpr verum
+  implyK := (h _).mpr implyK
+  implyS := (h _).mpr implyS
+  and₁ := (h _).mpr and₁
+  and₂ := (h _).mpr and₂
+  and₃ := (h _).mpr and₃
+  or₁ := (h _).mpr or₁
+  or₂ := (h _).mpr or₂
+  or₃ := (h _).mpr or₃
+  efq := (h _).mpr efq
+  neg_equiv := (h _).mpr neg_equiv
+
+instance {L T : Logic α} [Entailment.Int L] [Entailment.Int T] :
+    Entailment.Int (L ∩ T : Logic α) where
+  mdp h₁ h₂ := ⟨(show L ⊢ _ from h₁.1) ⨀ h₂.1, (show T ⊢ _ from h₁.2) ⨀ h₂.2⟩
+  verum := ⟨verum (𝓢 := L), verum (𝓢 := T)⟩
+  implyK := ⟨implyK (𝓢 := L), implyK (𝓢 := T)⟩
+  implyS := ⟨implyS (𝓢 := L), implyS (𝓢 := T)⟩
+  and₁ := ⟨and₁ (𝓢 := L), and₁ (𝓢 := T)⟩
+  and₂ := ⟨and₂ (𝓢 := L), and₂ (𝓢 := T)⟩
+  and₃ := ⟨and₃ (𝓢 := L), and₃ (𝓢 := T)⟩
+  or₁ := ⟨or₁ (𝓢 := L), or₁ (𝓢 := T)⟩
+  or₂ := ⟨or₂ (𝓢 := L), or₂ (𝓢 := T)⟩
+  or₃ := ⟨or₃ (𝓢 := L), or₃ (𝓢 := T)⟩
+  efq := ⟨efq (𝓢 := L), efq (𝓢 := T)⟩
+  neg_equiv := ⟨neg_equiv (𝓢 := L), neg_equiv (𝓢 := T)⟩
+
 /-! ### Axiomatizing sets -/
 
 /-- `Δ` is `L`-axiomatizing: `L` is the closure, under modus ponens and necessitation, of the

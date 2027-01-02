@@ -55,26 +55,31 @@ namespace FFL.IntuitionisticProvabilityLogic
 
 open Entailment Formula
 
-/-- Every substitution of modal formulas into a theorem of `𝐈𝐧𝐭` is a theorem of every normal
-logic. -/
-@[grind ←]
-lemma Logic.normalOf.provable_toModal_subst {α β : Type*} {𝔸 : Set (Formula β)}
+/-- Every substitution of modal formulas into a theorem of `𝐈𝐧𝐭` is a theorem of every set of
+formulas that contains the theorems of intuitionistic propositional logic and is closed under modus
+ponens. -/
+protected lemma Logic.provable_toModal_subst {α β : Type*} {L : Logic β} [Entailment.Int L]
     {A : Propositional.Formula α} (h : (𝐈𝐧𝐭 : Propositional.Logic α) ⊢ A) (s : Substitution α β) :
-    normalOf 𝔸 ⊢ A.toModal⟦s⟧ := by
+    L ⊢ A.toModal⟦s⟧ := by
   induction (h : Propositional.Logic.MinimalOf _ A) with
   | axm h =>
     obtain ⟨B, rfl⟩ := h
-    exact efq
-  | mdp _ _ ih₁ ih₂ => exact mdp ih₁ ih₂
-  | verum => exact verum
-  | implyK => exact implyK
-  | implyS => exact implyS
-  | andElimL => exact andElimL
-  | andElimR => exact andElimR
-  | andIntro => exact andIntro
-  | orIntroL => exact orIntroL
-  | orIntroR => exact orIntroR
-  | orElim => exact orElim
+    exact Entailment.efq
+  | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+  | verum => exact Entailment.verum
+  | implyK => exact Entailment.implyK
+  | implyS => exact Entailment.implyS
+  | andElimL => exact and₁
+  | andElimR => exact and₂
+  | andIntro => exact and₃
+  | orIntroL => exact or₁
+  | orIntroR => exact or₂
+  | orElim => exact or₃
+
+@[grind ←]
+lemma Logic.normalOf.provable_toModal_subst {α β : Type*} {𝔸 : Set (Formula β)}
+    {A : Propositional.Formula α} (h : (𝐈𝐧𝐭 : Propositional.Logic α) ⊢ A) (s : Substitution α β) :
+    normalOf 𝔸 ⊢ A.toModal⟦s⟧ := Logic.provable_toModal_subst h s
 
 end FFL.IntuitionisticProvabilityLogic
 

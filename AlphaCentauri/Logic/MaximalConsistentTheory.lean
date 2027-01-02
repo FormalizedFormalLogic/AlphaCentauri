@@ -1,7 +1,6 @@
 module
 
-public import Foundation.Meta.ClProver
-public import Foundation.Propositional.Entailment.Cl
+public import Foundation.Propositional.Entailment.Int
 public import Mathlib.Data.Set.Finite.Lattice
 public import Mathlib.Order.Zorn
 
@@ -35,15 +34,14 @@ lemma mem_def : φ ∈ Γ ↔ φ ∈ Γ.set := Iff.rfl
 
 section
 
-variable [Entailment.Cl 𝓢]
+variable [Entailment.Minimal 𝓢]
 
 lemma mem_of_provable (h : Γ.set *⊢[𝓢] φ) : φ ∈ Γ := by
   rcases Γ.mem_or_neg_mem φ with hA | hA
   · exact hA
   · exfalso
     apply Γ.consistent
-    have h₁ : Γ.set *⊢[𝓢] ∼φ := Context.by_axm hA
-    cl_prover [h, h₁]
+    exact neg_mdp (Context.by_axm hA) h
 
 lemma mem_of_theorem (h : 𝓢 ⊢ φ) : φ ∈ Γ := mem_of_provable <| Context.of h
 
@@ -61,14 +59,15 @@ lemma neg_mem_iff : ∼φ ∈ Γ ↔ φ ∉ Γ :=
 
 lemma bot_not_mem : ⊥ ∉ Γ := fun h ↦ Γ.consistent <| Context.by_axm h
 
-lemma imp_mem_iff : φ 🡒 ψ ∈ Γ ↔ (φ ∈ Γ → ψ ∈ Γ) := by
+omit [Entailment.Minimal 𝓢] in
+lemma imp_mem_iff [Entailment.Int 𝓢] : φ 🡒 ψ ∈ Γ ↔ (φ ∈ Γ → ψ ∈ Γ) := by
   constructor
   · intro h hA
     exact mem_of_imp₂ C_id h hA
   · intro h
     by_cases hA : φ ∈ Γ
-    · exact mem_of_imp (show 𝓢 ⊢ ψ 🡒 φ 🡒 ψ by cl_prover) (h hA)
-    · exact mem_of_imp (show 𝓢 ⊢ ∼φ 🡒 φ 🡒 ψ by cl_prover) (neg_mem_iff.mpr hA)
+    · exact mem_of_imp implyK (h hA)
+    · exact mem_of_imp CNC (neg_mem_iff.mpr hA)
 
 /-! ### Lindenbaum's lemma -/
 

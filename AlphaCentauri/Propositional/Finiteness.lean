@@ -89,9 +89,9 @@ implications whose antecedent is an atom. -/
 private lemma nnil_induction [DecidableEq α] {P : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α) → Prop}
     (hbot : P ⊥) (htop : P ⊤) (hatom : ∀ a ∈ X, P ⟦#a⟧)
     (hinf : ∀ x y, P x → P y → P (x ⊓ y)) (hsup : ∀ x y, P x → P y → P (x ⊔ y))
-    (himp : ∀ a ∈ X, ∀ B : Formula α, B.NNIL → (∀ c ∈ B.atoms, c ∈ X) → P ⟦B⟧ → P (⟦#a⟧ ⇨ ⟦B⟧))
-    (hA : A.NNIL) (hX : ∀ c ∈ A.atoms, c ∈ X) : P ⟦A⟧ := by
-  have key {B C : Formula α} (hB : B.ImpFree) (hBX : ∀ c ∈ B.atoms, c ∈ X) (hC : C.NNIL)
+    (himp : ∀ a ∈ X, ∀ B : Formula α, B.IsNNIL → (∀ c ∈ B.atoms, c ∈ X) → P ⟦B⟧ → P (⟦#a⟧ ⇨ ⟦B⟧))
+    (hA : A.IsNNIL) (hX : ∀ c ∈ A.atoms, c ∈ X) : P ⟦A⟧ := by
+  have key {B C : Formula α} (hB : B.ImpFree) (hBX : ∀ c ∈ B.atoms, c ∈ X) (hC : C.IsNNIL)
       (hCX : ∀ c ∈ C.atoms, c ∈ X) (h : P ⟦C⟧) : P (⟦B⟧ ⇨ ⟦C⟧) := by
     induction B generalizing C with
     | atom a => exact himp a (hBX a <| by simp) C hC hCX h
@@ -122,11 +122,11 @@ private lemma nnil_induction [DecidableEq α] {P : LindenbaumAlgebra (𝐈𝐧�
     exact key hA.left hX.left hA.right hX.right (ihB hA.right hX.right)
 
 /-- Under the assumption `#a`, the atom `a` can be removed from an `NNIL` formula. -/
-private lemma exists_nnil_erase [DecidableEq α] (a : α) (hA : A.NNIL)
+private lemma exists_nnil_erase [DecidableEq α] (a : α) (hA : A.IsNNIL)
     (hX : ∀ c ∈ A.atoms, c ∈ X) :
-    ∃ B : Formula α, B.NNIL ∧ (∀ c ∈ B.atoms, c ∈ X.erase a) ∧
+    ∃ B : Formula α, B.IsNNIL ∧ (∀ c ∈ B.atoms, c ∈ X.erase a) ∧
       (⟦#a⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) ⊓ ⟦A⟧ = ⟦#a⟧ ⊓ ⟦B⟧ := by
-  apply nnil_induction (X := X) (P := fun x ↦ ∃ B : Formula α, B.NNIL ∧
+  apply nnil_induction (X := X) (P := fun x ↦ ∃ B : Formula α, B.IsNNIL ∧
     (∀ c ∈ B.atoms, c ∈ X.erase a) ∧ ⟦#a⟧ ⊓ x = ⟦#a⟧ ⊓ ⟦B⟧) (hA := hA) (hX := hX)
   · exact ⟨⊥, by simp, by simp, rfl⟩
   · exact ⟨⊤, by simp, by simp, rfl⟩
@@ -162,19 +162,20 @@ implication depth at most `X.card`, or at most `1` if `X` is empty.
 
 - [Moj25v3]
 -/
-theorem exists_nnil_impDepth_le_card (hA : A.NNIL) (hX : ∀ a ∈ A.atoms, a ∈ X) :
-    ∃ B : Formula α, B.NNIL ∧ (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ max 1 X.card ∧
-      𝐈𝐧𝐭 ⊢ A 🡘 B := by
+theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
+    ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
+      𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   classical
-  suffices h : (⟦A⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) = ⊤ ∨ ∃ B : Formula α, B.NNIL ∧
+  obtain ⟨A, hA⟩ := A
+  suffices h : (⟦A⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) = ⊤ ∨ ∃ B : Formula α, B.IsNNIL ∧
       (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ X.card ∧
         (⟦A⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) = ⟦B⟧ by
     rcases h with h | ⟨B, hB, hBX, hBd, h⟩
-    · exact ⟨⊤, by simp, by simp, by simp, (LindenbaumAlgebra.of_eq_of _).mp h⟩
-    · exact ⟨B, hB, hBX, hBd.trans (le_max_right _ _), (LindenbaumAlgebra.of_eq_of _).mp h⟩
+    · exact ⟨⟨⊤, by simp⟩, by simp, by simp, (LindenbaumAlgebra.of_eq_of _).mp h⟩
+    · exact ⟨⟨B, hB⟩, hBX, hBd.trans (le_max_right _ _), (LindenbaumAlgebra.of_eq_of _).mp h⟩
   induction X using Finset.strongInduction generalizing A with
   | H X ih =>
-    apply nnil_induction (X := X) (P := fun x ↦ x = ⊤ ∨ ∃ B : Formula α, B.NNIL ∧
+    apply nnil_induction (X := X) (P := fun x ↦ x = ⊤ ∨ ∃ B : Formula α, B.IsNNIL ∧
       (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ X.card ∧ x = ⟦B⟧) (hA := hA) (hX := hX)
     · right
       exact ⟨⊥, by simp, by simp, by simp, rfl⟩
@@ -204,7 +205,7 @@ theorem exists_nnil_impDepth_le_card (hA : A.NNIL) (hX : ∀ a ∈ A.atoms, a �
           rw [himp_inf_distrib, himp_self, top_inf_eq]
         rw [h, h₁, ← h]
       rw [h₂]
-      rcases ih _ (Finset.erase_ssubset ha) hB hBX with h | ⟨D, hD, hDX, hDd, h⟩
+      rcases ih _ (Finset.erase_ssubset ha) B hB hBX with h | ⟨D, hD, hDX, hDd, h⟩
       · left
         simp [h]
       · right
@@ -224,16 +225,21 @@ theorem exists_nnil_impDepth_le_card (hA : A.NNIL) (hX : ∀ a ∈ A.atoms, a �
 - [Moj22]
 -/
 theorem exists_finset_nnil (X : Finset α) :
-    ∃ Δ : FormulaFinset α, (∀ B ∈ Δ, B.NNIL ∧ ∀ a ∈ B.atoms, a ∈ X) ∧
-      ∀ A : Formula α, A.NNIL → (∀ a ∈ A.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A 🡘 B := by
+    ∃ Δ : Finset (NNILFormula α), (∀ B ∈ Δ, ∀ a ∈ B.val.atoms, a ∈ X) ∧
+      ∀ A : NNILFormula α, (∀ a ∈ A.val.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   have h : ((⟦·⟧ : Formula α → LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) ''
-      {A | A.NNIL ∧ ∀ a ∈ A.atoms, a ∈ X}).Finite := by
+      {A | A.IsNNIL ∧ ∀ a ∈ A.atoms, a ∈ X}).Finite := by
     apply (finite_image_impDepth_le X (max 1 X.card)).subset
     rintro _ ⟨A, ⟨hA, hX⟩, rfl⟩
-    obtain ⟨B, -, hBX, hB, h⟩ := exists_nnil_impDepth_le_card hA hX
+    obtain ⟨B, hBX, hB, h⟩ := exists_nnil_impDepth_le_card ⟨A, hA⟩ hX
     exact ⟨B, ⟨hBX, hB⟩, ((LindenbaumAlgebra.of_eq_of _).mpr h).symm⟩
   obtain ⟨Δ, h₁, h₂⟩ := exists_finset_of_finite_image h
-  exact ⟨Δ, h₁, fun A hA hX ↦ h₂ A ⟨hA, hX⟩⟩
+  use Δ.subtype Formula.IsNNIL
+  constructor
+  · simpa using fun B hB hBΔ ↦ (h₁ hBΔ).right
+  · intro A hX
+    obtain ⟨B, hB, h⟩ := h₂ A ⟨A.prop, hX⟩
+    exact ⟨⟨B, (h₁ hB).left⟩, by simpa using hB, h⟩
 
 end Logic.Int
 

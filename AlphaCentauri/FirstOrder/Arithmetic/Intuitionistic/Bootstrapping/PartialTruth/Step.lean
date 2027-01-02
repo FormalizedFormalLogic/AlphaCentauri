@@ -161,7 +161,7 @@ private lemma not_forces_blockTruthᵢ_falsum (he : e ∈ K.Domain x) (hr : r �
 variable (hEq : K ⊧* 𝗘𝗤ᵢ L)
 
 include hEq in
-private lemma forces_congr_right (he : e ∈ K.Domain x) (hp : p ∈ K.Domain x)
+lemma forces_congr_right (he : e ∈ K.Domain x) (hp : p ∈ K.Domain x)
     (hq : q ∈ K.Domain x) (h : P.toModel x p = P.toModel x q) {φ : Semisentenceᵢ L 2} :
     x ⊩[![e, p]|Empty.elim] φ ↔ x ⊩[![e, q]|Empty.elim] φ :=
   P.forces_congr hEq (Fin.forall_fin_two.mpr ⟨he, hp⟩) (Fin.forall_fin_two.mpr ⟨he, hq⟩)

@@ -269,6 +269,21 @@ lemma exists_forall_toModel_eq {φ : ArithmeticSemisentence (n + 1)}
   rw [Matrix.comp_vecCons''] at h
   exact (hF y _ _).mp h
 
+lemma exists_forall_toModel_eq₁ {φ : ArithmeticSemisentence 2} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ)
+    {f : ∀ y, P.Model y → P.Model y} (hf : ∀ y c d, (P.Model y) ⊧/![c, d] φ ↔ c = f y d)
+    (ha : a ∈ K.Domain x) : ∃ c ∈ K.Domain x, ∀ y, x ≼ y → P.toModel y c = f y (P.toModel y a) :=
+  P.exists_forall_toModel_eq hφ (v := ![a]) (F := fun y w ↦ f y (w 0))
+    (fun y c w ↦ by simpa [← Matrix.fun_eq_vec_one] using hf y c (w 0)) (by simpa using ha)
+
+lemma exists_forall_toModel_eq₂ {φ : ArithmeticSemisentence 3} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ)
+    {f : ∀ y, P.Model y → P.Model y → P.Model y}
+    (hf : ∀ y c d e, (P.Model y) ⊧/![c, d, e] φ ↔ c = f y d e) (ha : a ∈ K.Domain x)
+    (hb : b ∈ K.Domain x) :
+    ∃ c ∈ K.Domain x, ∀ y, x ≼ y → P.toModel y c = f y (P.toModel y a) (P.toModel y b) :=
+  P.exists_forall_toModel_eq hφ (v := ![a, b]) (F := fun y w ↦ f y (w 0) (w 1))
+    (fun y c w ↦ by simpa [← Matrix.fun_eq_vec_two] using hf y c (w 0) (w 1))
+    (Fin.forall_fin_two.mpr ⟨ha, hb⟩)
+
 lemma rel_eq_iff (ha : a ∈ K.Domain x) (hb : b ∈ K.Domain x) :
     (K.str x).rel Language.Eq.eq ![a, b] ↔ P.toModel x a = P.toModel x b := by
   have h := P.forces_iff (φ := .rel Language.Eq.eq ![#0, #1]) (v := ![a, b]) (x := x)

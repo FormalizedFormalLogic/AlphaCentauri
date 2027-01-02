@@ -66,7 +66,7 @@ local notation "ℒₒᵣˣ[" k "]" => Language.add ℒₒᵣ (Language.predicat
 models of `𝗣𝗔`. -/
 lemma provable_predicate_of_peanoExtension {k : ℕ} {σ : Sentenceᵢ ℒₒᵣˣ[k]}
     (h : ∀ (K : Kripke.Structure.{0, 0} ℒₒᵣˣ[k]) (_ : PeanoExtension K),
-      K ⊧* 𝗘𝗤ᵢ ℒₒᵣˣ[k] →
+      K.lMap (ORing.embedding ℒₒᵣˣ[k]) ⊧* 𝗛𝗔 → K ⊧* 𝗘𝗤ᵢ ℒₒᵣˣ[k] →
       K ⊧* InductionSchemeᵢ ℒₒᵣˣ[k] (fun _ ↦ True) → K ⊧ σ) : 𝗛𝗔ˣ[k] ⊢ σ := by
   apply Theoryᵢ.complete.{0}
   intro K hK
@@ -76,7 +76,7 @@ lemma provable_predicate_of_peanoExtension {k : ℕ} {σ : Sentenceᵢ ℒₒᵣ
     rw [← models_lMap, ORing.embedding_add]
     exact K.sound_theory (provable_lMap_add₁_iff.mpr <| Entailment.by_axm hτ) hK
   obtain ⟨P⟩ := PeanoExtension.exists_of_models hHA
-  exact h K P (hK.of_subset <| Set.subset_union_right.trans Set.subset_union_left)
+  exact h K P hHA (hK.of_subset <| Set.subset_union_right.trans Set.subset_union_left)
     (hK.of_subset Set.subset_union_right)
 
 section
@@ -91,7 +91,7 @@ private lemma forces_truthClausesᵢ_subst {bv : Fin n → K.Carrier} (hbv : ∀
     forces_truthClausesᵢ_iff P <| val_mem hbv (fun i ↦ i.elim) t
 
 include P in
-private lemma forces_all_truthClausesᵢ_imply {φ : Semisentenceᵢ L 1}
+lemma forces_all_truthClausesᵢ_imply {φ : Semisentenceᵢ L 1}
     (h : ∀ y k, k ∈ K.Domain y → IsTruthAt P Ξ y k → y ⊩[![k]|Empty.elim] φ) :
     x ⊩ ∀¹ (truthClausesᵢ Ξ 🡒 φ) := by
   apply Forces.all.mpr
@@ -145,7 +145,7 @@ end
 /-- `truthStepᵢ X` satisfies the clauses of truth at the formulas of depth `0`. -/
 theorem provable_truthClausesᵢ_zero : 𝗛𝗔ˣ[2] ⊢ (truthClausesᵢ (truthStepᵢ 𝗫))/[‘0’] := by
   apply provable_predicate_of_peanoExtension
-  intro K P hEq hInd x
+  intro K P _ hEq hInd x
   have h : ∀ i, (![] : Fin 0 → K.Carrier) i ∈ K.Domain x := fun i ↦ i.elim0
   apply (forces_truthClausesᵢ_subst P h _).mpr
   exact isTruthAt_truthStepᵢ_zero hEq (val_mem h (fun i ↦ i.elim) _) <|
@@ -156,7 +156,7 @@ satisfies them at the formulas of depth at most `k + 1`. -/
 theorem provable_truthClausesᵢ_succ :
     𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClausesᵢ 𝗫 🡒 (truthClausesᵢ (truthStepᵢ 𝗫))/[‘#0 + 1’]) := by
   apply provable_predicate_of_peanoExtension
-  intro K P hEq hInd x
+  intro K P _ hEq hInd x
   apply forces_all_truthClausesᵢ_imply P
   intro y k hk h
   have hk : ∀ i, ![k] i ∈ K.Domain y := by simpa using hk
@@ -171,7 +171,7 @@ theorem provable_truthClausesᵢ_subst : 𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClauses�
         ∃ d, !(depthᵢGraph ℒₒᵣ) d p ∧ d ≤ k” 🡒
       (𝗫 ⇜ ![#4, #1] 🡘 𝗫 ⇜ ![#0, #3]))) := by
   apply provable_predicate_of_peanoExtension
-  intro K P hEq hInd x
+  intro K P _ hEq hInd x
   apply forces_all_truthClausesᵢ_imply P
   intro y k hk h
   have hk : ∀ i, ![k] i ∈ K.Domain y := by simpa using hk
@@ -196,7 +196,7 @@ theorem provable_truthClausesᵢ_shift : 𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClauses�
       !consFreeDef e' a e ∧ ∃ d, !(depthᵢGraph ℒₒᵣ) d p ∧ d ≤ k” 🡒
       (𝗫 ⇜ ![#0, #1] 🡘 𝗫 ⇜ ![#4, #3]))) := by
   apply provable_predicate_of_peanoExtension
-  intro K P hEq hInd x
+  intro K P _ hEq hInd x
   apply forces_all_truthClausesᵢ_imply P
   intro y k hk h
   have hk : ∀ i, ![k] i ∈ K.Domain y := by simpa using hk
@@ -211,7 +211,8 @@ theorem provable_truthClausesᵢ_shift : 𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClauses�
       forces_lift_imp_iff P h (by simp) (by intro z; simp) fun y hy ↦ Forces.iff.trans <|
         forall₂_congr fun z hz ↦ iff_congr forces_subst_iff forces_subst_iff).mpr this
   intro y hy e he p hp a _ q hq e' he' ⟨hp', hq', hee', hd⟩
-  exact h.forces_shiftᵢ_iff hInd (hk 0) hy he hp hq he' hp' hq' hee' hd
+  exact (h.forces_shiftᵢ_iff hInd (hk 0) hy he hp he' hq ⟨hp', hq', by simp [hee'], by simp [hee']⟩
+    hd).symm
 
 /-- A predicate satisfying the clauses of truth at the formulas of depth at most `k` satisfies the
 equivalence `X(⟨v⟩, ⌜A⌝) 🡘 A(v)` for every formula `A` of depth at most `k`, where `k` is the last
@@ -221,7 +222,7 @@ theorem provable_truthClausesᵢ_quote {n : ℕ} (A : Semisentenceᵢ ℒₒᵣ 
       (liftᵢ ℒₒᵣˣ[2] “k. ∃ d, !(depthᵢGraph ℒₒᵣ) d ⌜A⌝ ∧ d ≤ k”)/[#(Fin.last n)] 🡒
         (truthOfᵢ 𝗫 A 🡘 A.lMap (ORing.embedding ℒₒᵣˣ[2])) ⇜ fun i ↦ #(Fin.castSucc i)) := by
   apply provable_predicate_of_peanoExtension
-  intro K P hEq hInd x
+  intro K P _ hEq hInd x
   apply Forces.allClosure
   intro y _ v hv
   have hlast (z) (hz : y ≼ z) := stable_of_mem (x := z) (bv := v) (fv := Empty.elim)
@@ -272,14 +273,16 @@ private lemma mapFunc_ofPredicate_add_one :
 
 variable {K : Kripke.Structure.{0, 0} ℒₒᵣ}
 
-private lemma exists_peanoExtension (hK : K ⊧* 𝗛𝗔) : Nonempty (PeanoExtension K) := by
-  apply PeanoExtension.exists_of_models
+lemma models_lMap_embedding (hK : K ⊧* 𝗛𝗔) : K.lMap (ORing.embedding ℒₒᵣ) ⊧* 𝗛𝗔 := by
   apply Semantics.modelsSet_iff.mpr
   intro τ hτ
   rw [← models_lMap, ORing.embedding_oRing, lMap_id]
   exact hK.models_set hτ
 
-private lemma models_eqᵢ (hK : K ⊧* 𝗛𝗔) : K ⊧* 𝗘𝗤ᵢ ℒₒᵣ :=
+lemma exists_peanoExtension (hK : K ⊧* 𝗛𝗔) : Nonempty (PeanoExtension K) :=
+  PeanoExtension.exists_of_models <| models_lMap_embedding hK
+
+lemma models_eqᵢ (hK : K ⊧* 𝗛𝗔) : K ⊧* 𝗘𝗤ᵢ ℒₒᵣ :=
   hK.of_subset fun σ h ↦ Set.mem_union_left _ <| IsIntuitionisticPeanoMinusAxiom.equal σ h
 
 private lemma toModel_val_numeral (P : PeanoExtension K) {x : K.World} {v : Fin n → K.Carrier}
@@ -325,6 +328,15 @@ theorem provable_truthClausesᵢ_partialTrueᵢ (k : ℕ) :
     rw [P.toModel_val_add_one hc' (fun i ↦ i.elim) (K.rel_refl x), toModel_val_numeral P hv]
     exact (congrArg (· + 1) (toModel_val_numeral P hv)).trans (by simp)
 
+lemma exists_isTruthAt_partialTrueᵢ {K : Kripke.Structure.{0, 0} ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)
+    (P : PeanoExtension K) (x : K.World) (k : ℕ) :
+    ∃ c ∈ K.Domain x, P.toModel x c = ↑k ∧ IsTruthAt P (partialTrueᵢ k) x c := by
+  have hv : ∀ i, (![] : Fin 0 → K.Carrier) i ∈ K.Domain x := fun i ↦ i.elim0
+  have hc := val_mem (fv := Empty.elim) hv (fun i ↦ i.elim) (↑k : ClosedSemiterm ℒₒᵣ 0)
+  use K.val x ![] Empty.elim (↑k : ClosedSemiterm ℒₒᵣ 0), hc, toModel_val_numeral P hv
+  exact (forces_truthClausesᵢ_subst P hv _).mp <|
+    K.sound_theory (provable_truthClausesᵢ_partialTrueᵢ k) hK x
+
 /-- `partialTrueᵢ k` is a truth predicate for the formulas of depth at most `k`.
 
 - [Vis02]
@@ -345,20 +357,11 @@ theorem provable_truthOfᵢ_partialTrueᵢ_iff {k n : ℕ} {A : Semisentenceᵢ 
   obtain ⟨P⟩ := exists_peanoExtension hK
   apply Forces.allClosure
   intro y _ v hv
-  let c := K.val y v Empty.elim (↑k : ClosedSemiterm ℒₒᵣ n)
-  have hc : c ∈ K.Domain y := val_mem hv (fun i ↦ i.elim) _
-  have hc' : P.toModel y c = ↑k := toModel_val_numeral P hv
+  obtain ⟨c, hc, hc', hcl⟩ := exists_isTruthAt_partialTrueᵢ hK P y k
   have hvc : ∀ i, (v <: c) i ∈ K.Domain y := Fin.lastCases (by simpa using hc) (by simpa using hv)
   have hlast : K.val y (v <: c) Empty.elim #(Fin.last n) = c := by simp [val]
   have hs := stable_of_mem (fv := Empty.elim) hvc (fun i ↦ i.elim) #(Fin.last n)
-  have hv₀ : ∀ i, (![] : Fin 0 → K.Carrier) i ∈ K.Domain y := fun i ↦ i.elim0
-  have hcl : y ⊩[![c]|Empty.elim] (truthClausesᵢ (partialTrueᵢ k)) := by
-    apply (P.forces_congr (models_eqᵢ hK) (Fin.forall_fin_one.mpr <| val_mem hv₀ (fun i ↦ i.elim) _)
-      (Fin.forall_fin_one.mpr hc) _).mp <|
-        (Forces.subst₁ <| stable_of_mem hv₀ (fun i ↦ i.elim) _).mp <|
-          K.sound_theory (provable_truthClausesᵢ_partialTrueᵢ k) hK y
-    simp only [Matrix.cons_val_fin_one]
-    exact fun _ ↦ (toModel_val_numeral P hv₀).trans (toModel_val_numeral P hv).symm
+  replace hcl := (forces_truthClausesᵢ_iff P hc).mpr hcl
   have hd : y ⊩[![c]|Empty.elim] (liftᵢ ℒₒᵣ “k. ∃ d, !(depthᵢGraph ℒₒᵣ) d ⌜A⌝ ∧ d ≤ k”) :=
     (P.forces_iff (by simp) (by simpa using hc)).mpr <| by
       simpa [hc'] using hA

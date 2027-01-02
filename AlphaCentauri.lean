@@ -132,6 +132,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.P
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Coded
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Evaluation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Numerals
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Reflection
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Step
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PredicateSubstitution
@@ -160,6 +161,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.BoundedQuantifier
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Decidable
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.DepthReflection
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Friedman
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.KleeneApplication

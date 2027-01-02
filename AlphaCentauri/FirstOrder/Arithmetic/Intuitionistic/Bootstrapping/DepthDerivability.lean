@@ -43,6 +43,17 @@ instance DepthDerivableᵢ.defined :
 instance DepthDerivableᵢ.definable : 𝚺ᴬ₁-Relation₃ (DepthDerivableᵢ : V → V → V → Prop) :=
   DepthDerivableᵢ.defined.to_definable
 
+/-- The formula saying of `n` that `π` is derivable from `σ` and axioms of `𝗛𝗔` by a derivation in
+which every formula has depth at most `n`. -/
+noncomputable def depthDerivabilityᵢ (σ π : Sentenceᵢ ℒₒᵣ) : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
+  “n. ∃ s, !insertDef s ↑(Encodable.encode σ) 0 ∧ !depthDerivableᵢ n s ↑(Encodable.encode π)”
+
+instance depthDerivabilityᵢ.defined (σ π : Sentenceᵢ ℒₒᵣ) :
+    𝚺ᴬ₁-Predicate (fun n : V ↦ DepthDerivableᵢ n {⌜σ⌝} ⌜π⌝) via depthDerivabilityᵢ σ π :=
+  .mk fun v ↦ by
+    simp [depthDerivabilityᵢ, DepthDerivableᵢ.defined.df, Sentenceᵢ.quote_eq_encode,
+      singleton_eq_insert, emptyset_def]
+
 /-- Derivability from finitely many axioms of `𝗛𝗔` is derivability of some bounded depth. -/
 theorem exists_derivableᵢ_iff_exists_depthDerivableᵢ :
     (∃ a, (∀ x ∈ a, IsSentenceᵢ ℒₒᵣ x ∧ IsAxiom x) ∧ Derivableᵢ ℒₒᵣ (s ∪ a) r) ↔

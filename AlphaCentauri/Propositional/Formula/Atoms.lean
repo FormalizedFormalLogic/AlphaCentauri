@@ -47,6 +47,9 @@ lemma mem_atoms_disj₂ : a ∈ (⋁l).atoms ↔ ∃ A ∈ l, a ∈ A.atoms := b
   | hsingle => simp
   | hcons A l h ih => simp [List.disj₂_cons_nonempty h, ih]
 
+lemma atom_mem_subformulas [DecidableEq α] : #a ∈ A.subformulas ↔ a ∈ A.atoms := by
+  induction A <;> simp_all [subformulas]
+
 section
 
 variable {β : Type*} {s t : Substitution α β}

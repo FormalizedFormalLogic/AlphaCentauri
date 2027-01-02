@@ -16,7 +16,7 @@ namespace FFL.ProvabilityLogic
 
 namespace ProvabilityModel
 
-open Entailment Formula Kripke.Model
+open Entailment Formula Kripke.Model FFL.ProvabilityModel
 
 variable {κ α : Type*} [Nonempty κ] {P : ProvabilityModel κ α} {x : P.World} {A B : Formula α}
 
@@ -24,7 +24,7 @@ variable {κ α : Type*} [Nonempty κ] {P : ProvabilityModel κ α} {x : P.World
 
 lemma provable_of_modalized [P.IsFull {A | A.Modalized}] (hA : A.Modalized) (h : P ⊧ A)
     (hx : IsAccessible x) : P.theory x ⊢ A :=
-  IsFull.provable_of_plusForces (X := {A | A.Modalized}) hA <| plusForces_of_models hx h
+  IsFull.provable_of_models (Φ := {A | A.Modalized}) hA h hx
 
 section
 
@@ -58,32 +58,11 @@ lemma stronglySound_normalOf {𝔸 : Set (Formula α)}
       have := IsClassical.cl hx
       cl_prover
 
-instance [P.ClosedUnderLöb] : P.ClosedUnderNec where
-  nec {x A} hx h := by
-    have := IsClassical.cl hx
-    have h₁ : P.theory x ⊢ □(A ⋏ □A) 🡒 □A := by
-      apply provable_of_modalized (.imp .box .box) _ hx
-      intro y hy z Ryz
-      have := IsClassical.cl (P := P) ⟨y, Ryz⟩
-      exact K_left <| hy z Ryz
-    have h₂ : P.theory x ⊢ A ⋏ □A := ClosedUnderLöb.löb hx <| by cl_prover [h, h₁]
-    exact K_right h₂
+instance [P.ClosedUnderLöb] : P.ClosedUnderNec :=
+  .of_closedUnderLöb (Φ := {A | A.Modalized}) fun _ _ ↦ .imp .box .box
 
-instance [P.ClosedUnderNec] [IsConverseWellFounded _ P.Rel'] : P.ClosedUnderLöb where
-  löb {x A} hx h := by
-    have h₁ : P ⊧ □(□A 🡒 A) 🡒 □A := by
-      intro x
-      induction x using (IsConverseWellFounded.cwf (rel := P.Rel')).transGen.induction with
-      | _ x ih =>
-        intro h y Rxy
-        have := IsClassical.cl (P := P) ⟨x, Rxy⟩
-        have e₁ : P.theory y ⊢ □A 🡒 A := h y Rxy
-        have e₂ : P.theory y ⊢ □(□A 🡒 A) 🡒 □A :=
-          IsFull.provable_of_plusForces (X := {A | A.Modalized}) (.imp .box .box)
-            ⟨x, Rxy, fun z Rxz ↦ ih z <| Relation.transGen_swap.mpr Rxz⟩
-        exact e₁ ⨀ (e₂ ⨀ ClosedUnderNec.nec ⟨x, Rxy⟩ e₁)
-    have := IsClassical.cl hx
-    exact h ⨀ (provable_of_modalized (.imp .box .box) h₁ hx ⨀ ClosedUnderNec.nec hx h)
+instance [P.ClosedUnderNec] [IsConverseWellFounded _ P.Rel'] : P.ClosedUnderLöb :=
+  .of_closedUnderNec (Φ := {A | A.Modalized}) fun _ _ ↦ .imp .box .box
 
 /-- - [MBS25] -/
 theorem stronglySound_GL [P.ClosedUnderLöb] : P.StronglySound 𝐆𝐋 := by
@@ -102,7 +81,7 @@ end ProvabilityModel
 
 namespace Logic.GL
 
-open Kripke Kripke.Model ProvabilityModel
+open Kripke Kripke.Model FFL.ProvabilityModel FFL.ProvabilityLogic.ProvabilityModel
 
 universe u
 
@@ -137,7 +116,7 @@ end Logic.GL
 
 /-! ### Strong completeness -/
 
-open MaximalConsistentTheory
+open MaximalConsistentTheory FFL.ProvabilityModel
 
 namespace ProvabilityModel
 
@@ -187,7 +166,7 @@ end canonicalModel
 
 end ProvabilityModel
 
-open ProvabilityModel
+open FFL.ProvabilityModel FFL.ProvabilityLogic.ProvabilityModel
 
 universe u
 

@@ -42,6 +42,11 @@ lemma and_iff : v (φ ⋏ ψ) ↔ v φ ∧ v ψ := by
   rw [ŁukasiewiczAbbrev.and, hv.neg_iff, hv.imp_iff, hv.neg_iff]
   tauto
 
+lemma conj₂_iff : {Γ : List F} → (v (⋀Γ) ↔ ∀ φ ∈ Γ, v φ)
+  | [] => by simpa using hv.top
+  | [φ] => by simp
+  | φ :: ψ :: Γ => by simp [hv.and_iff, conj₂_iff (Γ := ψ :: Γ)]
+
 end IsClassicalValuation
 
 variable (F) in

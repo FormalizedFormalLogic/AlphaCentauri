@@ -20,7 +20,7 @@ lemma Kripke.Model.World.isClassicalValuation {κ α : Type*} [Nonempty κ] {M :
 
 namespace ProvabilityModel
 
-open Entailment Formula Kripke Kripke.Model Kripke.Model.World
+open Entailment Formula Kripke Kripke.Model Kripke.Model.World FFL.ProvabilityModel
 
 variable {κ α : Type*} [Nonempty κ]
 

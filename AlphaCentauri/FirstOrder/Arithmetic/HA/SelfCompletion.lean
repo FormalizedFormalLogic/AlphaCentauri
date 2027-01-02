@@ -140,10 +140,10 @@ theorem provable_standardProvabilityAt_iff {n : ℕ} (φ : Semisentenceᵢ ℒ�
     𝗛𝗔 ⊢ ∀¹* (𝗛𝗔⋆.standardProvabilityAt φ 🡘 𝔅[𝗛𝗔] (𝗛𝗔.boxTranslation φ)) := by
   apply provable_allClosure_and_iff.mpr
   constructor
-  · exact provable_imp_of_models.{0}
+  · exact provable_imp_of_models
       (hierarchy_fefermanProvableAtᵢ (Presentation.formula 𝗛𝗔).sigma_prop _)
       fun M _ _ v ↦ by simpa using (FefermanProvableAtᵢ.boxTranslation_iff φ v).mp
-  · exact provable_imp_of_models.{0}
+  · exact provable_imp_of_models
       (hierarchy_fefermanProvableAtᵢ (Presentation.formula 𝗛𝗔⋆).sigma_prop _)
       fun M _ _ v ↦ by simpa using (FefermanProvableAtᵢ.boxTranslation_iff φ v).mpr
 

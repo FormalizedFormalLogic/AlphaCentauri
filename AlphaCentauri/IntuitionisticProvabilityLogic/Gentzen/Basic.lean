@@ -113,9 +113,9 @@ open Logic Logic.normalOf in
 /-- A normal logic that proves the axioms corresponding to the rules in `R` proves what the sequent
 calculus `R` derives. -/
 lemma provable_normalOf {𝔸 : Set (Formula α)} {S : Sequent α}
-    (h4 : .ruleK4 ∈ R ∨ .ruleGL ∈ R → ∀ A, normalOf 𝔸 ⊢ □A 🡒 □□A)
-    (hL : .ruleGL ∈ R ∨ .ruleSL ∈ R → ∀ A, normalOf 𝔸 ⊢ □(□A 🡒 A) 🡒 □A)
-    (hCP : .ruleSL ∈ R → ∀ A, normalOf 𝔸 ⊢ A 🡒 □A) (h : R ⊢ S) :
+    (h4 : .ruleK4 ∈ R → ∀ A, normalOf 𝔸 ⊢ □A 🡒 □□A)
+    (hL : .ruleGL ∈ R → ∀ A, normalOf 𝔸 ⊢ □(□A 🡒 A) 🡒 □A)
+    (hSL : .ruleSL ∈ R → ∀ A, normalOf 𝔸 ⊢ (□A 🡒 A) 🡒 A) (h : R ⊢ S) :
     normalOf 𝔸 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction (h : Derivable R S) with
   | axm => simp
@@ -135,21 +135,21 @@ lemma provable_normalOf {𝔸 : Set (Formula α)} {S : Sequent α}
     exact C_trans box_conj (box_mono ih)
   | boxK4 hR _ ih =>
     rw [Finset.disj_singleton] at ih ⊢
-    exact C_trans (box_conj_union <| h4 <| .inl hR) (box_mono ih)
+    exact C_trans (box_conj_union <| h4 hR) (box_mono ih)
   | @boxGL Γ A hR _ ih =>
     rw [Finset.disj_singleton] at ih ⊢
     have h₁ : normalOf 𝔸 ⊢ (Γ ∪ Γ.box).conj 🡒 □A 🡒 A :=
       C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj ih
-    exact C_trans (box_conj_union <| h4 <| .inr hR) <| C_trans (box_mono h₁) (hL (.inl hR) A)
+    exact C_trans (box_conj_union fun _ ↦ axiom4_of_axiomL <| hL hR) <|
+      C_trans (box_mono h₁) (hL hR A)
   | @boxSL Γ A hR _ ih =>
     rw [Finset.disj_singleton] at ih ⊢
-    have h₁ : normalOf 𝔸 ⊢ (Γ ∪ Γ.prebox).conj 🡒 □A 🡒 A :=
-      C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj ih
+    have h₁ : normalOf 𝔸 ⊢ (Γ ∪ Γ.prebox).conj 🡒 A :=
+      C_trans (C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj ih) (hSL hR A)
     have h₂ : normalOf 𝔸 ⊢ Γ.conj 🡒 □Γ.prebox.conj :=
       C_trans (CFConjFConj_of_subset FormulaFinset.box_prebox_subset) box_conj
-    have h₃ : normalOf 𝔸 ⊢ Γ.conj 🡒 □(Γ ∪ Γ.prebox).conj :=
-      C_trans (CK_of_C_of_C (hCP hR _) h₂) <| C_trans box_and <| box_mono CKFconjFconjUnion
-    exact C_trans h₃ <| C_trans (box_mono h₁) (hL (.inr hR) A)
+    exact C_trans (CK_of_C_of_C (axiomCP_of_axiomSL <| hSL hR) h₂) <| C_trans box_and <|
+      box_mono <| C_trans CKFconjFconjUnion h₁
 
 end Gentzen
 

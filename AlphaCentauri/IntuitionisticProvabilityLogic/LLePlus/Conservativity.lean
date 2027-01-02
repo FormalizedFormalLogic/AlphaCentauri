@@ -5,7 +5,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.LLePlus.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.TNNIL
 
 /-!
-# TNNIL-conservativity of `𝐢𝐆𝐋𝐂` over `𝐋𝐋𝐞⁺`
+# TNNIL-conservativity of `𝐢𝐒𝐋` over `𝐋𝐋𝐞⁺`
 
 - [AM18]
 -/
@@ -95,16 +95,16 @@ lemma provable_boxdot_leivant_iff_boxTranslation (hA : A.IsTNNIL) :
       (CK_of_C_of_C h <| C_trans h axiom4)
 
 /-- - [AM18] -/
-theorem of_iGLC_of_isTNNIL (hA : A.IsTNNIL) (h : 𝐢𝐆𝐋𝐂 ⊢ A) : 𝐋𝐋𝐞⁺ ⊢ A :=
+theorem of_iSL_of_isTNNIL (hA : A.IsTNNIL) (h : 𝐢𝐒𝐋 ⊢ A) : 𝐋𝐋𝐞⁺ ⊢ A :=
   C_trans and₁ provable_leivant_imp ⨀
     (K_right (provable_boxdot_leivant_iff_boxTranslation hA) ⨀
-      of_iGL (iGL.provable_axiomCP_iff.mp h))
+      of_iGL (iSL.provable_iff_boxTranslation.mp h))
 
 end LLePlus
 
 /-- - [AM18] -/
-theorem iGLC.provable_iff_LLePlus_of_isTNNIL (hA : A.IsTNNIL) : 𝐢𝐆𝐋𝐂 ⊢ A ↔ 𝐋𝐋𝐞⁺ ⊢ A :=
-  ⟨LLePlus.of_iGLC_of_isTNNIL hA, of_LLePlus⟩
+theorem iSL.provable_iff_LLePlus_of_isTNNIL (hA : A.IsTNNIL) : 𝐢𝐒𝐋 ⊢ A ↔ 𝐋𝐋𝐞⁺ ⊢ A :=
+  ⟨LLePlus.of_iSL_of_isTNNIL hA, of_LLePlus⟩
 
 end FFL.IntuitionisticProvabilityLogic.Logic
 

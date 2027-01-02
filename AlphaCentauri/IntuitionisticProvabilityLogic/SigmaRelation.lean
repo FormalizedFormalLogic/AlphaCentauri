@@ -49,13 +49,18 @@ lemma toPropositional_bracket :
     (B.bracket E).toPropositional = B.toPropositional.bracket E.toPropositional := by
   induction E <;> simp_all
 
+lemma toModal_bracket_subst {β : Type*} {s : Substitution β α} {C D : Propositional.Formula β}
+    (hs : ∀ b, (∃ a, s b = atom a) ∨ ∃ A, s b = □A) :
+    (C.bracket D).toModal⟦s⟧ = C.toModal⟦s⟧.bracket (D.toModal⟦s⟧) := by
+  induction D with
+  | atom b => grind [hs b]
+  | _ => simp_all
+
 @[simp, grind =]
 lemma ofPropositional_bracket :
     ofPropositional (C.bracket D) = (ofPropositional C).bracket (ofPropositional D) := by
-  induction D with
-  | atom a => cases a <;> rfl
-  | falsum | imp => rfl
-  | and D₁ D₂ ih₁ ih₂ | or D₁ D₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  apply toModal_bracket_subst
+  rintro (a | A) <;> tauto
 
 @[simp, grind .]
 lemma provable_bracket_congr {𝔸 : Set (Formula α)} :

@@ -1,14 +1,14 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
-public import Foundation.Meta.IntProver
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 
 /-!
 # Intuitionistic strong Löb logic
 
-The logic `𝐢𝐒𝐋`, which is `𝐢𝐆𝐋𝐂`, its sequent calculus, and their equivalence with validity in
-(finite) perfect Kripke models.
+The logic `𝐢𝐒𝐋`, which is `𝐢𝐆𝐋` with the completeness principle `A 🡒 □A`, its sequent calculus, and
+its Kripke soundness.
 
+- [AM18]
 - [SvdGGI23]
 -/
 
@@ -62,30 +62,27 @@ variable {α : Type*} {A : Formula α}
 
 @[simp, grind .] lemma axiomSL : 𝐢𝐒𝐋 ⊢ (□A 🡒 A) 🡒 A := axm (by simp)
 
-@[simp, grind .]
-lemma axiomCP : 𝐢𝐒𝐋 ⊢ A 🡒 □A := by
-  have h₁ : 𝐢𝐒𝐋 ⊢ □(A ⋏ □A) 🡒 □A := box_mono and₁
-  have h₂ : 𝐢𝐒𝐋 ⊢ (□(A ⋏ □A) 🡒 A ⋏ □A) 🡒 A ⋏ □A := axiomSL
-  classical int_prover [h₁, h₂]
+@[simp, grind .] lemma axiomCP : 𝐢𝐒𝐋 ⊢ A 🡒 □A := axiomCP_of_axiomSL fun _ ↦ axiomSL
 
 @[simp, grind .] lemma axiom4 : 𝐢𝐒𝐋 ⊢ □A 🡒 □□A := axiomCP
 
 @[simp, grind .] lemma axiomL : 𝐢𝐒𝐋 ⊢ □(□A 🡒 A) 🡒 □A := box_mono axiomSL
 
-end Logic.iSL
+lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐒𝐋 ⊢ A := by
+  apply of_forall_axm _ h
+  rintro _ (⟨B, rfl⟩ | ⟨B, rfl⟩) <;> simp
 
-theorem Logic.iSL_eq_iGLC {α : Type*} : (𝐢𝐒𝐋 : Logic α) = 𝐢𝐆𝐋𝐂 := by
+/-- - [AM18], under the name `iGLC` -/
+theorem eq_normalOf_axiomCP :
+    (𝐢𝐒𝐋 : Logic α) = normalOf ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {A 🡒 □A | A}) := by
   apply Set.Subset.antisymm
   · intro _ h
-    apply normalOf.of_forall_axm _ h
+    apply of_forall_axm _ h
     rintro _ ⟨A, rfl⟩
-    have h₁ : 𝐢𝐆𝐋𝐂 ⊢ (□A 🡒 A) 🡒 □A := C_trans iGLC.axiomCP iGLC.axiomL
-    classical int_prover [h₁]
+    exact C_id ⨀₁ C_trans (axm <| .inr ⟨_, rfl⟩) (axm <| .inl <| .inr ⟨A, rfl⟩)
   · intro _ h
-    apply normalOf.of_forall_axm _ h
+    apply of_forall_axm _ h
     rintro _ ((⟨A, rfl⟩ | ⟨A, rfl⟩) | ⟨A, rfl⟩) <;> simp
-
-namespace Logic.iSL
 
 /-! ### Kripke soundness -/
 
@@ -103,38 +100,7 @@ instance {α : Type*} : Consistent (𝐢𝐒𝐋 : Logic α) :=
 
 lemma of_gentzen {α : Type*} [DecidableEq α] {S : Sequent α} (h : 𝒢𝐢𝐒𝐋 ⊢ S) :
     𝐢𝐒𝐋 ⊢ S.ant.conj 🡒 S.suc.disj :=
-  Gentzen.provable_normalOf (by simp) (fun _ _ ↦ axiomL) (fun _ _ ↦ axiomCP) h
-
-/-! ### Completeness -/
-
-universe u
-
-variable {α : Type u} [DecidableEq α] {A : Formula α}
-
-theorem provability_TFAE : [
-    𝐢𝐒𝐋 ⊢ A,
-    𝒢𝐢𝐒𝐋 ⊢ ∅ ⟹ {A},
-    ∀ {κ : Type u} (M : Model κ α), [M.IsPerfect] → M ⊧ A,
-    ∀ {κ : Type u} [Finite κ] (M : Model κ α), [M.IsPerfect] → M ⊧ A
-  ].TFAE := by
-  tfae_have 1 → 3 := fun h _ M _ ↦ sound M h
-  tfae_have 3 → 4 := fun h _ _ M _ ↦ h M
-  tfae_have 4 → 2 := fun h ↦ Gentzen.iSL.complete fun M _ x _ ↦ ⟨A, by simp, h M x⟩
-  tfae_have 2 → 1 := fun h ↦ by simpa using of_gentzen h ⨀ (by simp [Finset.conj])
-  tfae_finish
-
-lemma iff_provable_gentzen : 𝐢𝐒𝐋 ⊢ A ↔ 𝒢𝐢𝐒𝐋 ⊢ ∅ ⟹ {A} := provability_TFAE.out 1 2
-
-omit [DecidableEq α] in
-theorem iff_valid : 𝐢𝐒𝐋 ⊢ A ↔ ∀ {κ : Type u} (M : Model κ α), [M.IsPerfect] → M ⊧ A := by
-  classical
-  exact provability_TFAE.out 1 3
-
-omit [DecidableEq α] in
-theorem iff_valid_finite :
-    𝐢𝐒𝐋 ⊢ A ↔ ∀ {κ : Type u} [Finite κ] (M : Model κ α), [M.IsPerfect] → M ⊧ A := by
-  classical
-  exact provability_TFAE.out 1 4
+  Gentzen.provable_normalOf (by simp) (by simp) (fun _ _ ↦ axiomSL) h
 
 end Logic.iSL
 

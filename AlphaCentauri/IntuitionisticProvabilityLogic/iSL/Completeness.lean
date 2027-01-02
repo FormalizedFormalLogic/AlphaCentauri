@@ -5,9 +5,9 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Basic
 public import AlphaCentauri.Propositional.Kripke.Completeness
 
 /-!
-# Kripke completeness of `𝐢𝐆𝐋𝐂`
+# Kripke completeness of `𝐢𝐒𝐋`
 
-`𝐢𝐆𝐋𝐂` is sound for perfect Kripke models and complete for the neat ones on finite rooted trees, and
+`𝐢𝐒𝐋` is sound for perfect Kripke models and complete for the neat ones on finite rooted trees, and
 its extension by `□⊥` is conservative over intuitionistic propositional logic.
 
 - [AM18]
@@ -19,31 +19,42 @@ namespace FFL.IntuitionisticProvabilityLogic
 
 open Entailment Formula Kripke Kripke.Model Kripke.Model.World
 
-namespace Logic.iGLC
-
-/-! ### Soundness -/
-
-theorem sound {κ α : Type*} {A : Formula α} (K : Model κ α) [K.IsPerfect] (h : 𝐢𝐆𝐋𝐂 ⊢ A) :
-    K ⊧ A :=
-  iSL.sound K <| iSL_eq_iGLC ▸ h
-
-instance {α : Type*} : Consistent (𝐢𝐆𝐋𝐂 : Logic α) :=
-  .of_unprovable (φ := ⊥) fun h ↦ sound (pointModel fun _ ↦ False) h 0
+namespace Logic.iSL
 
 /-! ### Completeness -/
 
+section
+
+universe u
+
+variable {α : Type u} {A : Formula α}
+
+lemma iff_provable_gentzen [DecidableEq α] : 𝐢𝐒𝐋 ⊢ A ↔ 𝒢𝐢𝐒𝐋 ⊢ ∅ ⟹ {A} := by
+  constructor
+  · exact fun h ↦ Gentzen.iSL.complete fun M _ x _ ↦ ⟨A, by simp, sound M h x⟩
+  · exact fun h ↦ by simpa using of_gentzen h ⨀ (by simp [Finset.conj])
+
+theorem iff_valid_finite :
+    𝐢𝐒𝐋 ⊢ A ↔ ∀ {κ : Type u} [Finite κ] (M : Model κ α), [M.IsPerfect] → M ⊧ A := by
+  classical
+  constructor
+  · exact fun h _ _ M _ ↦ sound M h
+  · exact fun h ↦ iff_provable_gentzen.mpr <| Gentzen.iSL.complete fun M _ x _ ↦
+      ⟨A, by simp, h M x⟩
+
+end
+
 variable {α : Type*} {A : Formula α}
 
-/-- A formula that `𝐢𝐆𝐋𝐂` does not prove fails at the root of a neat perfect finite rooted tree with
+/-- A formula that `𝐢𝐒𝐋` does not prove fails at the root of a neat perfect finite rooted tree with
 worlds `Fin n`.
 
 - [AM18]
 -/
-theorem exists_fin_root_not_forces (h : 𝐢𝐆𝐋𝐂 ⊬ A) :
+theorem exists_fin_root_not_forces (h : 𝐢𝐒𝐋 ⊬ A) :
     ∃ (n : ℕ) (K : Model (Fin n) α) (_ : K.IsPerfect) (_ : K.IsNeat) (_ : K.IsFiniteTree),
       K.root ⊮ A := by
-  rw [← iSL_eq_iGLC] at h
-  have h₁ := mt iSL.iff_valid_finite.mpr h
+  have h₁ := mt iff_valid_finite.mpr h
   push Not at h₁
   obtain ⟨κ, _, M, _, hM⟩ := h₁
   obtain ⟨x, hx⟩ := not_forall.mp hM
@@ -59,7 +70,7 @@ universe v w
 
 lemma provable_of_forall_forces_root
     (h : ∀ {κ : Type v} (K : Model κ α) [K.IsPerfect] [K.IsNeat] [K.IsFiniteTree], K.root ⊩ A) :
-    𝐢𝐆𝐋𝐂 ⊢ A := by
+    𝐢𝐒𝐋 ⊢ A := by
   by_contra hA
   obtain ⟨n, K, _, _, _, hK⟩ := exists_fin_root_not_forces hA
   let K' : Model (ULift.{v} (Fin n)) α := K.comap Equiv.ulift
@@ -69,13 +80,13 @@ lemma provable_of_forall_forces_root
   exact hK <| forces_root_iff.mpr <| (models_comap Equiv.ulift.surjective).mp <|
     forces_root_iff.mp <| h K'
 
-/-- `𝐢𝐆𝐋𝐂` is sound and complete for perfect Kripke models, and already for the neat ones on finite
+/-- `𝐢𝐒𝐋` is sound and complete for perfect Kripke models, and already for the neat ones on finite
 rooted trees.
 
 - [AM18]
 -/
 theorem provability_TFAE : [
-    𝐢𝐆𝐋𝐂 ⊢ A,
+    𝐢𝐒𝐋 ⊢ A,
     ∀ {κ : Type v} (K : Model κ α) [K.IsPerfect], K ⊧ A,
     ∀ {κ : Type w} (K : Model κ α) [K.IsPerfect] [K.IsNeat] [K.IsFiniteTree], K.root ⊩ A
   ].TFAE := by
@@ -85,22 +96,22 @@ theorem provability_TFAE : [
   tfae_have 3 → 1 := provable_of_forall_forces_root
   tfae_finish
 
-theorem iff_valid : 𝐢𝐆𝐋𝐂 ⊢ A ↔ ∀ {κ : Type v} (K : Model κ α) [K.IsPerfect], K ⊧ A :=
+theorem iff_valid : 𝐢𝐒𝐋 ⊢ A ↔ ∀ {κ : Type v} (K : Model κ α) [K.IsPerfect], K ⊧ A :=
   provability_TFAE.{v, v}.out 1 2
 
 theorem iff_forces_root :
-    𝐢𝐆𝐋𝐂 ⊢ A ↔
+    𝐢𝐒𝐋 ⊢ A ↔
       ∀ {κ : Type w} (K : Model κ α) [K.IsPerfect] [K.IsNeat] [K.IsFiniteTree], K.root ⊩ A :=
   provability_TFAE.{w, w}.out 1 3
 
 /-! ### Conservativity over intuitionistic propositional logic -/
 
-/-- The extension of `𝐢𝐆𝐋𝐂` by `□⊥` is conservative over `𝐈𝐧𝐭`.
+/-- The extension of `𝐢𝐒𝐋` by `□⊥` is conservative over `𝐈𝐧𝐭`.
 
 - [AM18]
 -/
 theorem provable_boxBot_imp_toModal_iff {A : Propositional.Formula α} :
-    𝐢𝐆𝐋𝐂 ⊢ □⊥ 🡒 A.toModal ↔ 𝐈𝐧𝐭 ⊢ A := by
+    𝐢𝐒𝐋 ⊢ □⊥ 🡒 A.toModal ↔ 𝐈𝐧𝐭 ⊢ A := by
   constructor
   · intro h
     apply Propositional.Logic.Int.provable_iff_forall_kripke.mpr
@@ -109,7 +120,7 @@ theorem provable_boxBot_imp_toModal_iff {A : Propositional.Formula α} :
   · intro h
     simpa using C_of_conseq (normalOf.provable_toModal_subst h atom)
 
-end Logic.iGLC
+end Logic.iSL
 
 end FFL.IntuitionisticProvabilityLogic
 

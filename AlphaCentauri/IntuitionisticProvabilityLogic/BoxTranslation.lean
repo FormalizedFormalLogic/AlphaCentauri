@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Basic
 public import Foundation.Meta.IntProver
 
 /-!
@@ -248,19 +248,27 @@ theorem boxTranslation_axiomCPa
     normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {#a 🡒 □#a | a}) ⊢ A.boxTranslation :=
   boxTranslation_union (fun _ ↦ axiom4) (fun _ hB ↦ iGL.boxTranslation <| axm hB) (by grind) h
 
+end Logic.iGL
+
+namespace Logic.iSL
+
+open normalOf
+
+variable {A : Formula α}
+
 /-- - [AM19] -/
-theorem boxTranslation_axiomCP
-    (h : normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {B 🡒 □B | B}) ⊢ A) :
-    normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {B 🡒 □B | B}) ⊢ A.boxTranslation :=
-  boxTranslation_union (fun _ ↦ axiom4) (fun _ hB ↦ iGL.boxTranslation <| axm hB) subset_rfl h
+theorem boxTranslation (h : 𝐢𝐒𝐋 ⊢ A) :
+    𝐢𝐒𝐋 ⊢ A.boxTranslation := by
+  rw [eq_normalOf_axiomCP] at h ⊢
+  exact boxTranslation_union (fun _ ↦ iGL.axiom4) (fun _ hB ↦ iGL.boxTranslation <| axm hB)
+    subset_rfl h
 
 /-- - [AM18] -/
-theorem provable_axiomCP_iff :
-    normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {B 🡒 □B | B}) ⊢ A ↔
-      𝐢𝐆𝐋 ⊢ A.boxTranslation :=
-  provable_union_axiomCP_iff (fun _ ↦ axiom4) fun _ hB ↦ iGL.boxTranslation <| axm hB
+theorem provable_iff_boxTranslation : 𝐢𝐒𝐋 ⊢ A ↔ 𝐢𝐆𝐋 ⊢ A.boxTranslation := by
+  rw [eq_normalOf_axiomCP]
+  exact provable_union_axiomCP_iff (fun _ ↦ iGL.axiom4) fun _ hB ↦ iGL.boxTranslation <| axm hB
 
-end Logic.iGL
+end Logic.iSL
 
 end FFL.IntuitionisticProvabilityLogic
 

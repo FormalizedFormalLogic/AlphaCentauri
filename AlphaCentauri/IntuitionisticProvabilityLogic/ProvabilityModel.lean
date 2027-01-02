@@ -29,12 +29,6 @@ namespace ProvabilityModel
 variable {κ α : Type*} {P : ProvabilityModel κ α} {x y : P.World} {a : α} {A B : Formula α}
   {𝔸 Γ Δ : Set (Formula α)}
 
-/-- Some world sees `x`. -/
-def IsAccessible (x : P.World) : Prop := ∃ u : P.World, u ⊏ x
-
-@[grind →]
-lemma isAccessible_of_mRel (h : x ⊏ y) : IsAccessible y := ⟨x, h⟩
-
 /-! ### Forcing -/
 
 /-- Forcing in a provability model: as in the Kripke model, except that `□A` is forced at `x` if
@@ -126,17 +120,14 @@ lemma StronglyForces.mono (Rxy : x ≼ y) (h : x ⊩*[P] A) : y ⊩*[P] A := by
 
 /-- In a transitive model, if `u` is an immediate predecessor of `x`, then `x ⊩⁺[P] A` means that
 `A` is forced at every world seen by `u`. -/
-lemma plusForces_iff_of_immediate_predecessor [IsTrans κ P.MRel'] {u : P.World} (Rux : u ⊏ x)
-    (h : ∀ v : P.World, v ⊏ x → v ≼ u ∨ ∃ w : P.World, v ⊏ w ∧ w ≼ u) :
+lemma plusForces_iff_of_isImmediatePredecessor [IsTrans κ P.MRel'] {u : P.World}
+    (h : IsImmediatePredecessor u x) :
     x ⊩⁺[P] A ↔ ∀ v : P.World, u ⊏ v → v ⊩[P] A := by
   constructor
   · rintro ⟨w, Rwx, hw⟩ v Ruv
-    apply hw v <| .single _
-    rcases h w Rwx with Rwu | ⟨z, Rwz, Rzu⟩
-    · exact P.mRel_of_iRel_mRel Rwu Ruv
-    · exact _root_.trans Rwz <| P.mRel_of_iRel_mRel Rzu Ruv
+    exact hw v <| .single <| mRel_of_reaches_mRel (h.reaches Rwx) Ruv
   · intro hu
-    use u, Rux
+    use u, h.mRel
     intro v Ruv
     rw [Relation.transGen_eq_self] at Ruv
     exact hu v Ruv

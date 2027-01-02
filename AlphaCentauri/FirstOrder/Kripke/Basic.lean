@@ -224,6 +224,17 @@ lemma disj' {ι} {s : Finset ι} {φ : ι → Semiformulaᵢ L ξ n} :
   simpa [Finset.disj'] using h s.toList
 
 @[simp, grind =]
+lemma matrixConj {k} {φ : Fin k → Semiformulaᵢ L ξ n} :
+    x ⊩[bv|fv] (Matrix.conj φ) ↔ ∀ i, x ⊩[bv|fv] φ i := by
+  induction k with
+  | zero => simp [Matrix.conj]
+  | succ k ih => simp [Matrix.conj, Matrix.vecTail, Fin.forall_fin_succ, ih]
+
+@[simp, grind =]
+lemma conj₂ {l : List (Semiformulaᵢ L ξ n)} : x ⊩[bv|fv] (⋀l) ↔ ∀ φ ∈ l, x ⊩[bv|fv] φ := by
+  induction l using List.induction_with_singleton' <;> simp [*]
+
+@[simp, grind =]
 lemma disj₂ {l : List (Semiformulaᵢ L ξ n)} : x ⊩[bv|fv] (⋁l) ↔ ∃ φ ∈ l, x ⊩[bv|fv] φ := by
   induction l using List.induction_with_singleton' <;> simp [*]
 
@@ -365,6 +376,13 @@ lemma bShift {A : Semiformulaᵢ L ξ n} {a : K.Carrier} :
   apply iff_of_eq
   congr 1
 
+@[simp]
+lemma rename {m : ℕ} {φ : Semiformulaᵢ L ξ m} {f : Fin m → Fin n} :
+    x ⊩[bv|fv] (φ ⇜ fun i ↦ #(f i)) ↔ x ⊩[fun i ↦ bv (f i)|fv] φ := by
+  apply (rew (fun i ↦ by simp) fun j ↦ by simp).trans
+  apply iff_of_eq
+  congr 1
+
 @[simp, grind =]
 lemma subst_nil {F : Semiformulaᵢ L ξ 0} :
     x ⊩[bv|fv] (Rew.subst ![] ▹ F) ↔ x ⊩[![]|fv] F := by
@@ -380,6 +398,15 @@ lemma subst₁ {φ : Semiformulaᵢ L ξ 1} {t : Semiterm L ξ n} (ht : K.Stable
   apply iff_of_eq
   congr 1
   funext i; simp [val]
+
+lemma subst {k : ℕ} {φ : Semiformulaᵢ L ξ k} {t : Fin k → Semiterm L ξ n} {bv' : Fin k → K.Carrier}
+    (ht : ∀ i, K.Stable x bv fv (t i)) (h : ∀ i, K.val x bv fv (t i) = bv' i) :
+    x ⊩[bv|fv] (φ ⇜ t) ↔ x ⊩[bv'|fv] φ := by
+  apply (rew (fun i ↦ by simpa using ht i) fun i ↦ by simp).trans
+  apply iff_of_eq
+  congr 1
+  funext i
+  simpa using h i
 
 /-- A forced universal closure is forced under every assignment into the domain. -/
 lemma of_allClosure {k} {φ : Semiformulaᵢ L ξ k} (h : x ⊩[![]|fv] (∀¹* φ))

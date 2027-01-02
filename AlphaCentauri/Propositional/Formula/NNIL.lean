@@ -13,7 +13,9 @@ Propositional formulas with no nesting of implications to the left.
 
 @[expose] public section
 
-namespace FFL.Propositional.Formula
+namespace FFL.Propositional
+
+namespace Formula
 
 variable {α β : Type*} {A B : Formula α} {a : α} {l : List (Formula α)}
   {s : Substitution α β}
@@ -26,17 +28,17 @@ def ImpFree : Formula α → Prop
   | A ⋎ B => A.ImpFree ∧ B.ImpFree
   | _ 🡒 _ => False
 
-/-- The class `NNIL`: every antecedent of an implication is free of implications.
+/-- Every antecedent of an implication in the formula is free of implications.
 
 - [AM18]
 - [Vis02]
 -/
-def NNIL : Formula α → Prop
+def IsNNIL : Formula α → Prop
   | #_ => True
   | ⊥ => True
-  | A ⋏ B => A.NNIL ∧ B.NNIL
-  | A ⋎ B => A.NNIL ∧ B.NNIL
-  | A 🡒 B => A.ImpFree ∧ B.NNIL
+  | A ⋏ B => A.IsNNIL ∧ B.IsNNIL
+  | A ⋎ B => A.IsNNIL ∧ B.IsNNIL
+  | A 🡒 B => A.ImpFree ∧ B.IsNNIL
 
 /-- The depth of the nesting of implications to the left, written `ρ` in the literature. -/
 def impRank : Formula α → ℕ
@@ -46,6 +48,15 @@ def impRank : Formula α → ℕ
   | A ⋎ B => max A.impRank B.impRank
   | A 🡒 B => max (A.impRank + 1) B.impRank
 
+/-- The maximal number of nested implications of a formula, including those of negations and of
+`⊤`. -/
+def impDepth : Formula α → ℕ
+  | #_ => 0
+  | ⊥ => 0
+  | A ⋏ B => max A.impDepth B.impDepth
+  | A ⋎ B => max A.impDepth B.impDepth
+  | A 🡒 B => max A.impDepth B.impDepth + 1
+
 @[simp, grind .] lemma impFree_atom : (#a).ImpFree := trivial
 @[simp, grind .] lemma impFree_bot : (⊥ : Formula α).ImpFree := trivial
 @[simp, grind =] lemma impFree_and : (A ⋏ B).ImpFree ↔ A.ImpFree ∧ B.ImpFree := Iff.rfl
@@ -54,16 +65,16 @@ def impRank : Formula α → ℕ
 @[simp, grind .] lemma not_impFree_neg : ¬(∼A).ImpFree := id
 @[simp, grind .] lemma not_impFree_top : ¬(⊤ : Formula α).ImpFree := id
 
-@[simp, grind .] lemma nnil_atom : (#a).NNIL := trivial
-@[simp, grind .] lemma nnil_bot : (⊥ : Formula α).NNIL := trivial
-@[simp, grind =] lemma nnil_and : (A ⋏ B).NNIL ↔ A.NNIL ∧ B.NNIL := Iff.rfl
-@[simp, grind =] lemma nnil_or : (A ⋎ B).NNIL ↔ A.NNIL ∧ B.NNIL := Iff.rfl
-@[simp, grind =] lemma nnil_imp : (A 🡒 B).NNIL ↔ A.ImpFree ∧ B.NNIL := Iff.rfl
-@[simp, grind =] lemma nnil_neg : (∼A).NNIL ↔ A.ImpFree := and_iff_left nnil_bot
-@[simp, grind .] lemma nnil_top : (⊤ : Formula α).NNIL := ⟨impFree_bot, nnil_bot⟩
+@[simp, grind .] lemma isNNIL_atom : (#a).IsNNIL := trivial
+@[simp, grind .] lemma isNNIL_bot : (⊥ : Formula α).IsNNIL := trivial
+@[simp, grind =] lemma isNNIL_and : (A ⋏ B).IsNNIL ↔ A.IsNNIL ∧ B.IsNNIL := Iff.rfl
+@[simp, grind =] lemma isNNIL_or : (A ⋎ B).IsNNIL ↔ A.IsNNIL ∧ B.IsNNIL := Iff.rfl
+@[simp, grind =] lemma isNNIL_imp : (A 🡒 B).IsNNIL ↔ A.ImpFree ∧ B.IsNNIL := Iff.rfl
+@[simp, grind =] lemma isNNIL_neg : (∼A).IsNNIL ↔ A.ImpFree := and_iff_left isNNIL_bot
+@[simp, grind .] lemma isNNIL_top : (⊤ : Formula α).IsNNIL := ⟨impFree_bot, isNNIL_bot⟩
 
 @[grind →]
-lemma ImpFree.nnil (h : A.ImpFree) : A.NNIL := by
+lemma ImpFree.isNNIL (h : A.ImpFree) : A.IsNNIL := by
   induction A with
   | atom => simp
   | falsum => simp
@@ -72,11 +83,11 @@ lemma ImpFree.nnil (h : A.ImpFree) : A.NNIL := by
   | imp => simp at h
 
 @[simp, grind =]
-lemma nnil_conj₂ : (⋀l).NNIL ↔ ∀ A ∈ l, A.NNIL := by
+lemma isNNIL_conj₂ : (⋀l).IsNNIL ↔ ∀ A ∈ l, A.IsNNIL := by
   induction l using List.induction_with_singleton <;> simp_all
 
 @[simp, grind =]
-lemma nnil_disj₂ : (⋁l).NNIL ↔ ∀ A ∈ l, A.NNIL := by
+lemma isNNIL_disj₂ : (⋁l).IsNNIL ↔ ∀ A ∈ l, A.IsNNIL := by
   induction l using List.induction_with_singleton <;> simp_all
 
 @[simp, grind =] lemma impRank_atom : (#a).impRank = 0 := rfl
@@ -94,7 +105,7 @@ lemma impRank_eq_zero_iff : A.impRank = 0 ↔ A.ImpFree := by
   | or => simp [*]
   | imp => simp
 
-lemma nnil_iff_impRank_le_one : A.NNIL ↔ A.impRank ≤ 1 := by
+lemma isNNIL_iff_impRank_le_one : A.IsNNIL ↔ A.impRank ≤ 1 := by
   induction A with
   | atom => simp
   | falsum => simp
@@ -102,11 +113,36 @@ lemma nnil_iff_impRank_le_one : A.NNIL ↔ A.impRank ≤ 1 := by
   | or => simp [*]
   | imp => simp [*]
 
+@[simp, grind =] lemma impDepth_atom : (#a).impDepth = 0 := rfl
+@[simp, grind =] lemma impDepth_bot : (⊥ : Formula α).impDepth = 0 := rfl
+@[simp, grind =] lemma impDepth_top : (⊤ : Formula α).impDepth = 1 := rfl
+@[simp, grind =] lemma impDepth_and : (A ⋏ B).impDepth = max A.impDepth B.impDepth := rfl
+@[simp, grind =] lemma impDepth_or : (A ⋎ B).impDepth = max A.impDepth B.impDepth := rfl
+@[simp, grind =] lemma impDepth_imp : (A 🡒 B).impDepth = max A.impDepth B.impDepth + 1 := rfl
+@[simp, grind =] lemma impDepth_neg : (∼A).impDepth = A.impDepth + 1 := by simp [NegAbbrev.neg]
+
+@[simp, grind =]
+lemma impDepth_conj₂_le_iff {n : ℕ} :
+    (⋀l).impDepth ≤ n ↔ (l = [] → 1 ≤ n) ∧ ∀ A ∈ l, A.impDepth ≤ n := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
+lemma impDepth_disj₂_le_iff {n : ℕ} : (⋁l).impDepth ≤ n ↔ ∀ A ∈ l, A.impDepth ≤ n := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
+lemma impDepth_eq_zero_iff : A.impDepth = 0 ↔ A.ImpFree := by
+  induction A <;> simp [*]
+
+@[grind .]
+lemma impRank_le_impDepth : A.impRank ≤ A.impDepth := by
+  induction A <;> grind
+
 instance : DecidablePred (ImpFree (α := α)) := fun _ ↦
   decidable_of_iff _ impRank_eq_zero_iff
 
-instance : DecidablePred (NNIL (α := α)) := fun _ ↦
-  decidable_of_iff _ nnil_iff_impRank_le_one.symm
+instance : DecidablePred (IsNNIL (α := α)) := fun _ ↦
+  decidable_of_iff _ isNNIL_iff_impRank_le_one.symm
 
 lemma ImpFree.subst (h : A.ImpFree) (hs : ∀ a, (s a).ImpFree) : (A⟦s⟧).ImpFree := by
   induction A with
@@ -116,16 +152,16 @@ lemma ImpFree.subst (h : A.ImpFree) (hs : ∀ a, (s a).ImpFree) : (A⟦s⟧).Imp
   | or _ _ ih₁ ih₂ => exact ⟨ih₁ h.left, ih₂ h.right⟩
   | imp => simp at h
 
-lemma NNIL.subst (h : A.NNIL) (hs : ∀ a, (s a).ImpFree) : (A⟦s⟧).NNIL := by
+lemma IsNNIL.subst (h : A.IsNNIL) (hs : ∀ a, (s a).ImpFree) : (A⟦s⟧).IsNNIL := by
   induction A with
-  | atom a => exact (hs a).nnil
+  | atom a => exact (hs a).isNNIL
   | falsum => simp
   | and _ _ ih₁ ih₂ => exact ⟨ih₁ h.left, ih₂ h.right⟩
   | or _ _ ih₁ ih₂ => exact ⟨ih₁ h.left, ih₂ h.right⟩
   | imp _ _ _ ih => exact ⟨h.left.subst hs, ih h.right⟩
 
-lemma NNIL.of_mem_subformulas [DecidableEq α] (h : A.NNIL) (hB : B ∈ A.subformulas) :
-    B.NNIL := by
+lemma IsNNIL.of_mem_subformulas [DecidableEq α] (h : A.IsNNIL) (hB : B ∈ A.subformulas) :
+    B.IsNNIL := by
   induction A with
   | atom => simp_all [subformulas]
   | falsum => simp_all [subformulas]
@@ -137,8 +173,13 @@ lemma NNIL.of_mem_subformulas [DecidableEq α] (h : A.NNIL) (hB : B ∈ A.subfor
     grind
   | imp =>
     simp only [subformulas, Finset.mem_insert, Finset.mem_union] at hB
-    grind [ImpFree.nnil]
+    grind [ImpFree.isNNIL]
 
-end FFL.Propositional.Formula
+end Formula
+
+/-- `NNIL` formulas. -/
+abbrev NNILFormula (α : Type*) := {A : Formula α // A.IsNNIL}
+
+end FFL.Propositional
 
 end

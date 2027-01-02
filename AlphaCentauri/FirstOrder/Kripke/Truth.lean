@@ -89,6 +89,12 @@ lemma Forces.toIntuitionistic_subst {m : ℕ} {φ : Semisentence L m} {bv : Fin 
   apply iff_of_eq
   congr 1
 
+lemma Forces.toIntuitionistic_subst_of_val_eq {m : ℕ} {φ : Semisentence L m}
+    {bv : Fin n → K.Carrier} {bv' : Fin m → K.Carrier} {t : Fin m → ClosedSemiterm L n}
+    (ht : ∀ i, K.Stable x bv Empty.elim (t i)) (h : ∀ i, K.val x bv Empty.elim (t i) = bv' i) :
+    x ⊩[bv|Empty.elim] (φ ⇜ t)ⁱ ↔ x ⊩[bv'|Empty.elim] φⁱ := by
+  rw [toIntuitionistic_subst ht, funext h]
+
 /-- If the intuitionistic reading of `σ` holds in a Kripke model, then `σ` is true in the classical
 structure on the domain of every world. -/
 lemma domainStructure_models_of_models_toIntuitionistic {σ : Sentence L} (h : K ⊧ σⁱ)

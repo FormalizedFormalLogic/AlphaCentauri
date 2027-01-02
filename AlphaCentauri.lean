@@ -480,13 +480,15 @@ public import AlphaCentauri.Logic.MaximalConsistentTheory
 public import AlphaCentauri.Logic.ProvabilityModel.Basic
 public import AlphaCentauri.Logic.ProvabilityModel.Generated
 public import AlphaCentauri.Logic.Valuation
-public import AlphaCentauri.ModalLogic.Decidability
 public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke
 public import AlphaCentauri.ModalLogic.K.Basic
+public import AlphaCentauri.ModalLogic.K.Decidability
 public import AlphaCentauri.ModalLogic.K4.Basic
+public import AlphaCentauri.ModalLogic.K4.Decidability
 public import AlphaCentauri.ModalLogic.ProvabilityModel
 public import AlphaCentauri.ModalLogic.S4.Basic
+public import AlphaCentauri.ModalLogic.S4.Decidability
 public import AlphaCentauri.Propositional.Admissible
 public import AlphaCentauri.Propositional.Entailment.Minimal
 public import AlphaCentauri.Propositional.Entailment.PrimeSet

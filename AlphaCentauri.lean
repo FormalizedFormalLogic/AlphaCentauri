@@ -494,6 +494,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Kripke
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Unprovable
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.TNNIL

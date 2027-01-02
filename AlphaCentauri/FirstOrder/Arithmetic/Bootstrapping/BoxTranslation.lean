@@ -31,8 +31,8 @@ noncomputable def boxTranslation (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 
   | _, .and φ ψ => boxTranslation T φ ⋏ boxTranslation T ψ
   | _, .or φ ψ => boxTranslation T φ ⋎ boxTranslation T ψ
   | _, .imp φ ψ => (boxTranslation T φ 🡒 boxTranslation T ψ) ⋏
-      T.standardProvabilityAt (boxTranslation T φ 🡒 boxTranslation T ψ)
-  | _, .all φ => (∀¹ boxTranslation T φ) ⋏ T.standardProvabilityAt (∀¹ boxTranslation T φ)
+      𝔅[T] (boxTranslation T φ 🡒 boxTranslation T ψ)
+  | _, .all φ => (∀¹ boxTranslation T φ) ⋏ 𝔅[T] (∀¹ boxTranslation T φ)
   | _, .exs φ => ∃¹ boxTranslation T φ
 
 variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] {n m : ℕ} {φ ψ : Semisentenceᵢ ℒₒᵣ n}
@@ -55,12 +55,12 @@ lemma boxTranslation_or :
 @[simp, grind =]
 lemma boxTranslation_imp :
     T.boxTranslation (φ 🡒 ψ) = (T.boxTranslation φ 🡒 T.boxTranslation ψ) ⋏
-      T.standardProvabilityAt (T.boxTranslation φ 🡒 T.boxTranslation ψ) := rfl
+      𝔅[T] (T.boxTranslation φ 🡒 T.boxTranslation ψ) := rfl
 
 @[simp, grind =]
 lemma boxTranslation_all (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
     T.boxTranslation (∀¹ φ) =
-      (∀¹ T.boxTranslation φ) ⋏ T.standardProvabilityAt (∀¹ T.boxTranslation φ) := rfl
+      (∀¹ T.boxTranslation φ) ⋏ 𝔅[T] (∀¹ T.boxTranslation φ) := rfl
 
 @[simp, grind =]
 lemma boxTranslation_exs (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
@@ -69,9 +69,8 @@ lemma boxTranslation_exs (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
 variable [𝗛𝗔 ⪯ T]
 
 private lemma provable_standardProvabilityAt_imp_and_self (φ : Semisentenceᵢ ℒₒᵣ n) :
-    𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt φ 🡒
-      T.standardProvabilityAt (φ ⋏ T.standardProvabilityAt φ)) := by
-  have h₁ := T.provable_standardProvabilityAt_and_iff φ (T.standardProvabilityAt φ)
+    𝗛𝗔 ⊢ ∀¹* (𝔅[T] φ 🡒 𝔅[T] (φ ⋏ 𝔅[T] φ)) := by
+  have h₁ := T.provable_standardProvabilityAt_and_iff φ (𝔅[T] φ)
   have h₂ := T.provable_standardProvabilityAt_standardProvabilityAt φ
   rw [provable_allClosure_iff_iff_kripke] at h₁
   rw [provable_allClosure_imp_iff_kripke] at h₂ ⊢
@@ -83,7 +82,7 @@ private lemma provable_standardProvabilityAt_imp_and_self (φ : Semisentenceᵢ 
 - [VZ19] -/
 @[simp, grind .]
 theorem provable_boxTranslation_imp_standardProvabilityAt (φ : Semisentenceᵢ ℒₒᵣ n) :
-    𝗛𝗔 ⊢ ∀¹* (T.boxTranslation φ 🡒 T.standardProvabilityAt (T.boxTranslation φ)) := by
+    𝗛𝗔 ⊢ ∀¹* (T.boxTranslation φ 🡒 𝔅[T] (T.boxTranslation φ)) := by
   induction φ using Semiformulaᵢ.rec' with
   | hRel | hFalsum => exact T.provable_imp_standardProvabilityAt_of_open (by simp)
   | hAnd φ ψ ihφ ihψ =>
@@ -113,8 +112,7 @@ theorem provable_boxTranslation_imp_standardProvabilityAt (φ : Semisentenceᵢ 
     exact h K hK x bv hbv ⟨a, ha, ih K hK x (a :> bv) (Fin.cases ha hbv) h'⟩
 
 private lemma provable_and_standardProvabilityAt_iff (h₁ : 𝗛𝗔 ⊢ ∀¹* (φ 🡘 ψ))
-    (h₂ : 𝗛𝗔 ⊢ ∀¹* (ψ 🡒 T.standardProvabilityAt ψ)) :
-    𝗛𝗔 ⊢ ∀¹* (φ ⋏ T.standardProvabilityAt φ 🡘 ψ) := by
+    (h₂ : 𝗛𝗔 ⊢ ∀¹* (ψ 🡒 𝔅[T] ψ)) : 𝗛𝗔 ⊢ ∀¹* (φ ⋏ 𝔅[T] φ 🡘 ψ) := by
   have h₃ := T.provable_standardProvabilityAt_congr (WeakerThan.pbl h₁)
   rw [provable_allClosure_iff_iff_kripke] at h₁ h₃ ⊢
   rw [provable_allClosure_imp_iff_kripke] at h₂
@@ -200,7 +198,7 @@ theorem provable_boxTranslation_subst (φ : Semisentenceᵢ ℒₒᵣ n)
     𝗛𝗔 ⊢ ∀¹* (T.boxTranslation (φ ⇜ s) 🡘 T.boxTranslation φ ⇜ s) := by
   have hbox {n m} {φ : Semisentenceᵢ ℒₒᵣ n} {ψ : Semisentenceᵢ ℒₒᵣ m}
       {s : Fin n → ClosedSemiterm ℒₒᵣ m} (h : 𝗛𝗔 ⊢ ∀¹* (ψ 🡘 φ ⇜ s)) :
-      𝗛𝗔 ⊢ ∀¹* (ψ ⋏ T.standardProvabilityAt ψ 🡘 (φ ⋏ T.standardProvabilityAt φ) ⇜ s) := by
+      𝗛𝗔 ⊢ ∀¹* (ψ ⋏ 𝔅[T] ψ 🡘 (φ ⋏ 𝔅[T] φ) ⇜ s) := by
     have h₁ := T.provable_standardProvabilityAt_congr (WeakerThan.pbl h)
     have h₂ := T.provable_standardProvabilityAt_subst φ s
     simp only [Rewriting.subst, LogicalConnective.HomClass.map_and] at h h₁ h₂ ⊢
@@ -254,10 +252,9 @@ theorem provable_boxTranslation_subst (φ : Semisentenceᵢ ℒₒᵣ n)
     exact and_congr_right fun ha ↦ ih K hK x (a :> bv) <| Fin.cases ha hbv
 
 private lemma provable_and_imp_boxTranslation (hφ : φ.IsCoherentImplication) :
-    𝗛𝗔 ⊢ ∀¹* (φ ⋏ T.standardProvabilityAt φ 🡒 T.boxTranslation φ) := by
+    𝗛𝗔 ⊢ ∀¹* (φ ⋏ 𝔅[T] φ 🡒 T.boxTranslation φ) := by
   have hbox {n} {φ ψ : Semisentenceᵢ ℒₒᵣ n}
-      (h : 𝗛𝗔 ⊢ ∀¹* (φ ⋏ T.standardProvabilityAt φ 🡒 ψ)) :
-      𝗛𝗔 ⊢ ∀¹* (φ ⋏ T.standardProvabilityAt φ 🡒 ψ ⋏ T.standardProvabilityAt ψ) := by
+      (h : 𝗛𝗔 ⊢ ∀¹* (φ ⋏ 𝔅[T] φ 🡒 ψ)) : 𝗛𝗔 ⊢ ∀¹* (φ ⋏ 𝔅[T] φ 🡒 ψ ⋏ 𝔅[T] ψ) := by
     have h₁ := provable_standardProvabilityAt_imp_and_self (T := T) φ
     have h₂ := T.provable_standardProvabilityAt_mono (WeakerThan.pbl h)
     rw [provable_allClosure_imp_iff_kripke] at h h₁ h₂ ⊢

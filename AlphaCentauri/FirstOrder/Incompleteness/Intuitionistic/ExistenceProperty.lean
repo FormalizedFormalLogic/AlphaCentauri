@@ -1,9 +1,9 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Decidable
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
-public import AlphaCentauri.FirstOrder.Arithmetic.WitnessComparison
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Decidable
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.WitnessComparison
 public import AlphaCentauri.FirstOrder.Kripke.Completeness
 
 @[expose] public section

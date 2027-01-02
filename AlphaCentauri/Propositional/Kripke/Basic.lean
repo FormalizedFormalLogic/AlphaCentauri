@@ -109,6 +109,14 @@ lemma forces_conj₂ {l : List (Formula α)} : x ⊩ ⋀l ↔ ∀ A ∈ l, x ⊩
 lemma forces_disj₂ {l : List (Formula α)} : x ⊩ ⋁l ↔ ∃ A ∈ l, x ⊩ A := by
   induction l using List.induction_with_singleton <;> simp_all
 
+@[simp, grind =]
+lemma forces_finset_conj {Γ : Finset (Formula α)} : x ⊩ Γ.conj ↔ ∀ A ∈ Γ, x ⊩ A := by
+  simp [Finset.conj]
+
+@[simp, grind =]
+lemma forces_finset_disj {Γ : Finset (Formula α)} : x ⊩ Γ.disj ↔ ∃ A ∈ Γ, x ⊩ A := by
+  simp [Finset.disj]
+
 /-- At a maximal world, implication is read at that world alone. -/
 @[grind =]
 lemma forces_imp_of_isMaximal (hx : x.IsMaximal) :

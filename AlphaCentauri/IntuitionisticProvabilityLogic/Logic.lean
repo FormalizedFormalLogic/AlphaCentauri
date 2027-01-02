@@ -108,6 +108,10 @@ lemma subst {β : Type*} {𝔹 : Set (Formula β)} {s : Substitution α β}
   | efq => exact efq
   | axiomK => exact axiomK
 
+lemma of_forall_axm {𝔹 : Set (Formula α)} (h𝔸 : ∀ B ∈ 𝔸, normalOf 𝔹 ⊢ B) (h : normalOf 𝔸 ⊢ A) :
+    normalOf 𝔹 ⊢ A := by
+  simpa using subst (s := atom) (by simpa using h𝔸) h
+
 lemma of_subset {𝔹 : Set (Formula α)} (h𝔸 : 𝔸 ⊆ 𝔹) (h : normalOf 𝔸 ⊢ A) : normalOf 𝔹 ⊢ A := by
   simpa using subst (s := atom) (fun B hB ↦ by simpa using axm (h𝔸 hB)) h
 

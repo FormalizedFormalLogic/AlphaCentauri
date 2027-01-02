@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Formula
-public import Foundation.Propositional.Formula.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
+public import Foundation.Propositional.Logic.Basic
 
 /-!
 # Propositional formulas as intuitionistic modal formulas
@@ -38,5 +38,32 @@ lemma toModal_atom {a : α} :
 @[simp, grind =] lemma toModal_neg : (∼A).toModal = ∼A.toModal := rfl
 
 end FFL.Propositional.Formula
+
+namespace FFL.IntuitionisticProvabilityLogic
+
+open Entailment Formula
+
+/-- Every substitution of modal formulas into a theorem of `𝐈𝐧𝐭` is a theorem of every normal
+logic. -/
+@[grind ←]
+lemma Logic.normalOf.provable_toModal_subst {α β : Type*} {𝔸 : Set (Formula β)}
+    {A : Propositional.Formula α} (h : (𝐈𝐧𝐭 : Propositional.Logic α) ⊢ A) (s : Substitution α β) :
+    normalOf 𝔸 ⊢ A.toModal⟦s⟧ := by
+  induction (h : Propositional.Logic.MinimalOf _ A) with
+  | axm h =>
+    obtain ⟨B, rfl⟩ := h
+    exact efq
+  | mdp _ _ ih₁ ih₂ => exact mdp ih₁ ih₂
+  | verum => exact verum
+  | implyK => exact implyK
+  | implyS => exact implyS
+  | andElimL => exact andElimL
+  | andElimR => exact andElimR
+  | andIntro => exact andIntro
+  | orIntroL => exact orIntroL
+  | orIntroR => exact orIntroR
+  | orElim => exact orElim
+
+end FFL.IntuitionisticProvabilityLogic
 
 end

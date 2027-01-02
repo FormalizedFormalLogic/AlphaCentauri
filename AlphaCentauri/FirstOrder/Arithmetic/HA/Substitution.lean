@@ -66,16 +66,16 @@ variable (heq : s.rel (Language.Eq.eq : L₁.Rel 2) = .rel Language.Eq.eq (#·))
 
 include heq
 
-private lemma substRel_eq {ξ : Type*} {n : ℕ} (t u : Semiterm L₁ ξ n) :
+lemma substRel_eq {ξ : Type*} {n : ℕ} (t u : Semiterm L₁ ξ n) :
     substRel s (ᵢ“!!t = !!u” : Semiformulaᵢ L₁ ξ n) =
       ᵢ“!!(t.mapFunc s.func) = !!(u.mapFunc s.func)” := by
   simp [substRel_rel, heq, rew_rel, Matrix.fun_eq_vec_two]
 
-private lemma substRel_funcExt {m : ℕ} (f : L₁.Func m) :
+lemma substRel_funcExt {m : ℕ} (f : L₁.Func m) :
     substRel s (Theoryᵢ.Eq.funcExt f) = Theoryᵢ.Eq.funcExt (s.func f) := by
   simp [Theoryᵢ.Eq.funcExt, substRel_eq s heq, Function.comp_def]
 
-private lemma substRel_relExt {m : ℕ} (R : L₁.Rel m) :
+lemma substRel_relExt {m : ℕ} (R : L₁.Rel m) :
     substRel s (Theoryᵢ.Eq.relExt R) =
       ∀¹* ((Matrix.conj fun i : Fin m ↦ ᵢ“#(i.addCast m) = #(i.addNat m)”) 🡒
         (Rew.embSubsts (fun i ↦ #(i.addCast m)) ▹ s.rel R) 🡒

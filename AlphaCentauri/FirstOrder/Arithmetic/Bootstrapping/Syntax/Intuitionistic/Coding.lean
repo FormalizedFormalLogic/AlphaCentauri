@@ -315,6 +315,76 @@ lemma IsSemiformulaᵢ.sound {n φ : ℕ} (h : IsSemiformulaᵢ L n φ) :
     · obtain ⟨F, rfl⟩ := ih φ (by simp) hp
       exact ⟨∃¹ F, by simp⟩
 
+/-! ### Substitution of coded terms into quotes -/
+
+section
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k m : ℕ} {x : V}
+
+lemma IsSemitermVec.matrixToVec {t : Fin k → V} (ht : ∀ i, IsSemiterm L x (t i)) :
+    IsSemitermVec L (k : V) x (matrixToVec t) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.cast_add, Nat.cast_one]
+    exact (ih (t := Matrix.vecTail t) fun i ↦ ht i.succ).adjoin (ht 0)
+
+lemma isUTermVec_matrixToVec {t : Fin k → V} (ht : ∀ i, IsUTerm L (t i)) :
+    IsUTermVec L (k : V) (matrixToVec t) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← Matrix.cons_head_tail t, Nat.cast_add, Nat.cast_one]
+    exact (ih fun i ↦ ht i.succ).adjoin (ht 0)
+
+lemma termSubstVec_matrixToVec (w : V) {t : Fin k → V} (ht : ∀ i, IsUTerm L (t i)) :
+    termSubstVec L (k : V) w (matrixToVec t) = matrixToVec fun i ↦ termSubst L w (t i) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have h := termSubstVec_cons (w := w) (ht 0) (isUTermVec_matrixToVec fun i ↦ ht i.succ)
+    simpa [Matrix.vecHead, Matrix.vecTail, Function.comp_def, ih fun i ↦ ht i.succ] using h
+
+lemma termShiftVec_matrixToVec {t : Fin k → V} (ht : ∀ i, IsUTerm L (t i)) :
+    termShiftVec L (k : V) (matrixToVec t) = matrixToVec fun i ↦ termShift L (t i) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have h := termShiftVec_cons (ht 0) (isUTermVec_matrixToVec fun i ↦ ht i.succ)
+    simpa [Matrix.vecHead, Matrix.vecTail, Function.comp_def, ih fun i ↦ ht i.succ] using h
+
+/-- Substitution of coded terms into the quote of a substitution of standard terms. -/
+lemma substᵢ_matrixToVec_quote_subst (φ : Semisentenceᵢ L k) (s : Fin k → ClosedSemiterm L m)
+    {t : Fin m → V} (ht : ∀ i, IsSemiterm L x (t i)) :
+    substᵢ L (matrixToVec t) ⌜φ ⇜ s⌝ =
+      substᵢ L (matrixToVec fun i ↦ termSubst L (matrixToVec t) ⌜s i⌝) ⌜φ⌝ := by
+  have h₁ : (⌜φ ⇜ s⌝ : V) = substᵢ L (matrixToVec fun i ↦ (⌜s i⌝ : V)) ⌜φ⌝ := by
+    have e : (Rewriting.emb (φ ⇜ s) : Semipropositionᵢ L m) =
+        (Rewriting.emb φ : Semipropositionᵢ L k) ⇜ fun i ↦ Rew.emb (s i) := by
+      simp only [← TransitiveRewriting.comp_app]
+      congr 2
+      ext x
+      · simp [Rew.comp_app]
+      · exact x.elim
+    rw [Sentenceᵢ.quote_def, Sentenceᵢ.quote_def, e, Semiformulaᵢ.quote_subst]
+    rfl
+  have h₂ : IsSemitermVec L (k : V) (m : V) (matrixToVec fun i ↦ (⌜s i⌝ : V)) :=
+    SemitermVec.isSemitermVec fun i ↦ (⌜s i⌝ : Bootstrapping.Semiterm V L m)
+  rw [h₁, substᵢ_substᵢ (Sentenceᵢ.quote_isSemiformulaᵢ φ) (IsSemitermVec.matrixToVec ht) h₂,
+    termSubstVec_matrixToVec _ fun i ↦ FirstOrder.Semiterm.empty_quote_isUTerm _]
+
+lemma substᵢ_matrixToVec_quote_rename (φ : Semisentenceᵢ L k) (f : Fin k → Fin m)
+    {t : Fin m → V} (ht : ∀ i, IsSemiterm L x (t i)) :
+    substᵢ L (matrixToVec t) ⌜φ ⇜ fun i ↦ #(f i)⌝ =
+      substᵢ L (matrixToVec fun i ↦ t (f i)) ⌜φ⌝ := by
+  rw [substᵢ_matrixToVec_quote_subst _ _ ht]
+  congr 2
+  funext i
+  have e : (⌜(#(f i) : ClosedSemiterm L m)⌝ : V) = ^#((f i : ℕ) : V) := rfl
+  rw [e, termSubst_bvar, matrixToVec_nth]
+
+end
+
 namespace Arithmetic
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k : ℕ}

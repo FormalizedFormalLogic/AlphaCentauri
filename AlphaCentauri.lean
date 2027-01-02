@@ -509,6 +509,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.BoxTranslation
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iK4.Basic
 public import AlphaCentauri.Logic.BooleanCombination

@@ -5,8 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FefermanDerivabi
 /-!
 # Equality in coded derivations of intuitionistic arithmetic
 
-Equal terms can be replaced in every coded formula, standard or not, and a coded closed term is
-equal to the numeral of its value.
+Equal terms can be replaced in every coded formula without free variables, standard or not.
 -/
 
 @[expose] public section

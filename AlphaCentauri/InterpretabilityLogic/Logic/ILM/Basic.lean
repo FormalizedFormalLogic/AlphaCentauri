@@ -127,15 +127,6 @@ lemma conj_imp_box_conj (hX : ∀ B ∈ X, ∃ C, B = □C) : L ⊢ X.conj 🡒 
   obtain ⟨C, rfl⟩ := hX B hB;
   exact C_trans (left_Fconj_intro hB) axiom4;
 
-omit [DecidableEq α] in
-lemma box_neg_iff_of_box (h : L ⊢ □A 🡒 (B 🡘 H)) : L ⊢ □A 🡒 (□(∼B) 🡘 □(∼H)) := by
-  have h₁ : L ⊢ □□A 🡒 □(∼B 🡒 ∼H) := box_mono <| by cl_prover [h];
-  have h₂ : L ⊢ □□A 🡒 □(∼H 🡒 ∼B) := box_mono <| by cl_prover [h];
-  have h₃ : L ⊢ □(∼B 🡒 ∼H) 🡒 □(∼B) 🡒 □(∼H) := ExtendsGL.axiomK;
-  have h₄ : L ⊢ □(∼H 🡒 ∼B) 🡒 □(∼H) 🡒 □(∼B) := ExtendsGL.axiomK;
-  have h₅ : L ⊢ □A 🡒 □□A := axiom4;
-  cl_prover [h₁, h₂, h₃, h₄, h₅];
-
 omit [L.ExtendsGL] in
 lemma exists_conj_iff (h : ∀ B ∈ X, L ⊢ H 🡒 B ∨ ∃ C ∈ Y, L ⊢ H 🡒 (B 🡘 C)) :
     ∃ X' ⊆ Y, L ⊢ H 🡒 (X.conj 🡘 X'.conj) := by
@@ -260,7 +251,7 @@ private lemma imp_or_iff_of_subset {X : Finset (Formula α)}
     rcases hO D hD with h | ⟨D', hD', h⟩;
     · exact .inl <| Logic.box_mono <| by cl_prover [h];
     · exact .inr ⟨□(∼D'), Finset.mem_union_right _ (Finset.mem_image_of_mem _ hD'),
-        Logic.box_neg_iff_of_box h⟩
+        C_trans Logic.axiom4 <| Logic.box_iff_box <| by cl_prover [h]⟩
 
 lemma exists_tree_erase (hA : A ∈ tree Φ O) :
     𝐈𝐋 ⊢ A 🡒 B ∨ ∃ A' ∈ tree Φ (O.erase B), 𝐈𝐋 ⊢ □(∼B) 🡒 (A 🡘 A') := by

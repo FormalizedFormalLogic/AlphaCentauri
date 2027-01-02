@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Sigma1Preservativity
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Sigma1Preservativity.Weakening
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1Preservativity
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1Preservativity.Weakening
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Sigma1
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.TNNIL

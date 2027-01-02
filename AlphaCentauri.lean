@@ -281,6 +281,7 @@ public import AlphaCentauri.InterpretabilityLogic.MaximalConsistentSet
 public import AlphaCentauri.InterpretabilityLogic.MaximalConsistentTheory
 public import AlphaCentauri.InterpretabilityLogic.ProvabilityModel.Basic
 public import AlphaCentauri.InterpretabilityLogic.ProvabilityModel.ILM
+public import AlphaCentauri.InterpretabilityLogic.ProvabilityModel.Veltman
 public import AlphaCentauri.InterpretabilityLogic.Veltman.Basic
 public import AlphaCentauri.InterpretabilityLogic.Veltman.FrameConditions
 public import AlphaCentauri.InterpretabilityLogic.Veltman.IndexedSetModel

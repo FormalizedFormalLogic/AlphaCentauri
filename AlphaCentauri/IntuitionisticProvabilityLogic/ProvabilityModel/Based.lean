@@ -1,8 +1,7 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.ModelClass
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.ProvabilityModel
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
+public import AlphaCentauri.IntuitionisticProvabilityLogic.ProvabilityModel.Basic
 
 /-!
 # Provability models based on a Kripke model and a set of formulas
@@ -214,42 +213,6 @@ def IsBased (P : ProvabilityModel κ (ν ⊕ π)) (Δ Γ : Set (Formula (ν ⊕ 
 
 lemma isBased_verum (h : ⊤ ∈ Γ) : (based K Δ fun _ ↦ ⊤).IsBased Δ Γ :=
   ⟨K, inferInstance, _, rfl, fun _ _ _ _ ↦ Entailment.verum, fun _ ↦ ⟨⊤, h, E_id⟩⟩
-
-/-! ### Soundness -/
-
-/-- Strong soundness of `𝐢𝐆𝐋` with the axioms `#a 🡒 □#a` for the atoms `a` in `S`.
-
-- [Moj22]
--/
-theorem IsBased.stronglySound_union_atoms {P : ProvabilityModel κ (ν ⊕ π)} {S : Set (ν ⊕ π)}
-    (hP : P.IsBased Δ Γ)
-    (hΔ : (Logic.normalOf
-      ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {atom a 🡒 □(atom a) | a ∈ S})).IsAxiomatizing Δ)
-    (hb : ∀ A, □A ∈ Δ) (hSΔ : ∀ a ∈ S, atom a ∈ Δ) (hS : P.toModel.AscendingOn S) :
-    P.StronglySound (Logic.normalOf
-      ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {atom a 🡒 □(atom a) | a ∈ S})) := by
-  obtain ⟨K, _, Φ, rfl, hΦ, _⟩ := hP
-  have : IsConverseWellFounded κ (based K Δ Φ).MRel' := ‹IsConverseWellFounded κ K.MRel'›
-  exact Logic.iGL.stronglySound_union_atoms based.isIntuitionistic (based.closedUnderNec hb hΦ) hΔ
-    based.isStronglyFull.isFull hSΔ fun a ha x y Rxy ↦ hS ha Rxy
-
-/-- - [Moj22] -/
-theorem IsBased.stronglySound_iGLCp {P : ProvabilityModel κ (ν ⊕ π)} (hP : P.IsBased Δ Γ)
-    (hΔ : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)).IsAxiomatizing Δ) (hb : ∀ A, □A ∈ Δ)
-    (hp : ∀ a, atom (.inr a) ∈ Δ) (hS : P.toModel.AscendingOn (Set.range Sum.inr)) :
-    P.StronglySound 𝐢𝐆𝐋𝐂𝐩 := by
-  have := hP.stronglySound_union_atoms (S := Set.range Sum.inr)
-  simp only [Set.exists_range_iff, Set.forall_mem_range] at this
-  exact this hΔ hb hp hS
-
-/-- - [Moj22] -/
-theorem IsBased.stronglySound_iGLCa {P : ProvabilityModel κ (ν ⊕ π)} (hP : P.IsBased Δ Γ)
-    (hΔ : (𝐢𝐆𝐋𝐂𝐚 : Logic (ν ⊕ π)).IsAxiomatizing Δ) (hb : ∀ A, □A ∈ Δ)
-    (ha : ∀ a, atom a ∈ Δ) (hS : P.toModel.AscendingOn Set.univ) :
-    P.StronglySound 𝐢𝐆𝐋𝐂𝐚 := by
-  have := hP.stronglySound_union_atoms (S := Set.univ)
-  simp only [Set.mem_univ, true_and, forall_const] at this
-  exact this hΔ hb ha hS
 
 end ProvabilityModel
 

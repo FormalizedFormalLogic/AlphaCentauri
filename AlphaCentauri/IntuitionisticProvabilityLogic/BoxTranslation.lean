@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Basic
 public import Foundation.Meta.IntProver
 
 /-!
@@ -91,16 +91,14 @@ include h4
 /-- - [AM18] -/
 theorem boxTranslation_imp_box (A : Formula α) :
     normalOf 𝔸 ⊢ A.boxTranslation 🡒 □A.boxTranslation := by
-  have h (B) : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
-    C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
   induction A with
-  | atom a => exact h #a
+  | atom a => exact boxdot_imp_box_boxdot (h4 _)
   | falsum => exact efq
   | and A B ihA ihB =>
     exact C_trans (CK_of_C_of_C (C_trans and₁ ihA) (C_trans and₂ ihB)) box_and
   | or A B ihA ihB =>
     exact left_A_intro (C_trans ihA <| box_mono or₁) (C_trans ihB <| box_mono or₂)
-  | imp A B => exact h (A.boxTranslation 🡒 B.boxTranslation)
+  | imp A B => exact boxdot_imp_box_boxdot (h4 _)
   | box A => exact h4 _
 
 lemma boxTranslation_and_box_iff (A : Formula α) :
@@ -109,8 +107,7 @@ lemma boxTranslation_and_box_iff (A : Formula α) :
 
 lemma boxTranslation_curry (h : normalOf 𝔸 ⊢ (A ⋏ B).boxTranslation 🡒 C.boxTranslation) :
     normalOf 𝔸 ⊢ A.boxTranslation 🡒 (B 🡒 C).boxTranslation :=
-  CK_of_C_of_C (CK_iff_CC.mp h) <|
-    C_trans (boxTranslation_imp_box h4 A) <| box_mono <| CK_iff_CC.mp h
+  imp_boxdot_of_and_imp (boxTranslation_imp_box h4 A) h
 
 lemma provable_boxTranslation_axiom4 : normalOf 𝔸 ⊢ (□A 🡒 □□A).boxTranslation :=
   boxTranslation_imp_of_imp <| h4 _
@@ -248,19 +245,24 @@ theorem boxTranslation_axiomCPa
     normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {#a 🡒 □#a | a}) ⊢ A.boxTranslation :=
   boxTranslation_union (fun _ ↦ axiom4) (fun _ hB ↦ iGL.boxTranslation <| axm hB) (by grind) h
 
+end Logic.iGL
+
+namespace Logic.iSL
+
+open normalOf
+
+variable {A : Formula α}
+
 /-- - [AM19] -/
-theorem boxTranslation_axiomCP
-    (h : normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {B 🡒 □B | B}) ⊢ A) :
-    normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {B 🡒 □B | B}) ⊢ A.boxTranslation :=
-  boxTranslation_union (fun _ ↦ axiom4) (fun _ hB ↦ iGL.boxTranslation <| axm hB) subset_rfl h
+theorem boxTranslation (h : 𝐢𝐒𝐋 ⊢ A) : 𝐢𝐒𝐋 ⊢ A.boxTranslation :=
+  K_left (iff_boxTranslation (fun _ ↦ axiomCP) A) ⨀ h
 
 /-- - [AM18] -/
-theorem provable_axiomCP_iff :
-    normalOf ({□B 🡒 □□B | B} ∪ {□(□B 🡒 B) 🡒 □B | B} ∪ {B 🡒 □B | B}) ⊢ A ↔
-      𝐢𝐆𝐋 ⊢ A.boxTranslation :=
-  provable_union_axiomCP_iff (fun _ ↦ axiom4) fun _ hB ↦ iGL.boxTranslation <| axm hB
+theorem provable_iff_boxTranslation : 𝐢𝐒𝐋 ⊢ A ↔ 𝐢𝐆𝐋 ⊢ A.boxTranslation := by
+  rw [eq_normalOf_axiomCP]
+  exact provable_union_axiomCP_iff (fun _ ↦ iGL.axiom4) fun _ hB ↦ iGL.boxTranslation <| axm hB
 
-end Logic.iGL
+end Logic.iSL
 
 end FFL.IntuitionisticProvabilityLogic
 

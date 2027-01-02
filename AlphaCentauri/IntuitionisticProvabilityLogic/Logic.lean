@@ -159,6 +159,22 @@ lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 �
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
 
+lemma boxdot_imp_box_boxdot (h : normalOf 𝔸 ⊢ □A 🡒 □□A) : normalOf 𝔸 ⊢ ⊡A 🡒 □⊡A :=
+  C_trans (C_trans and₂ <| CK_of_C_of_C C_id h) box_and
+
+lemma imp_boxdot_of_and_imp (hA : normalOf 𝔸 ⊢ A 🡒 □A) (h : normalOf 𝔸 ⊢ A ⋏ B 🡒 C) :
+    normalOf 𝔸 ⊢ A 🡒 ⊡(B 🡒 C) :=
+  CK_of_C_of_C (CK_iff_CC.mp h) <| C_trans hA <| box_mono <| CK_iff_CC.mp h
+
+private lemma imp_box_and_box_imp : normalOf 𝔸 ⊢ A 🡒 □(A ⋏ □A) 🡒 A ⋏ □A :=
+  C_swap <| CK_iff_CC.mp <| CK_of_C_of_C and₂ <| C_trans and₁ <| box_mono and₁
+
+lemma axiom4_of_axiomL (h : ∀ B, normalOf 𝔸 ⊢ □(□B 🡒 B) 🡒 □B) : normalOf 𝔸 ⊢ □A 🡒 □□A :=
+  C_trans (box_mono imp_box_and_box_imp) <| C_trans (h _) <| box_mono and₂
+
+lemma axiomCP_of_axiomSL (h : ∀ B, normalOf 𝔸 ⊢ (□B 🡒 B) 🡒 B) : normalOf 𝔸 ⊢ A 🡒 □A :=
+  C_trans imp_box_and_box_imp <| C_trans (h _) and₂
+
 /-- If `A` is derivable from formulas whose boxes are derivable from `X`, then `□A` is derivable
 from `X`. -/
 lemma context_box {X Y : Set (Formula α)} (h : Y *⊢[normalOf 𝔸] A)
@@ -183,9 +199,8 @@ theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 
     | nec _ ih =>
       exact context_box ih <| by
         rintro _ ⟨B, hB, rfl⟩
-        have h : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
-          C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
-        exact Context.of h ⨀ (Context.by_axm <| Set.mem_image_of_mem _ hB)
+        exact Context.of (boxdot_imp_box_boxdot <| h4 B) ⨀
+          (Context.by_axm <| Set.mem_image_of_mem _ hB)
     | _ => exact Context.of (by simp)
   · apply Context.provable_map (fun _ _ ↦ mdp) fun _ ↦ of_subset Set.subset_union_left
     rintro _ ⟨B, hB, rfl⟩

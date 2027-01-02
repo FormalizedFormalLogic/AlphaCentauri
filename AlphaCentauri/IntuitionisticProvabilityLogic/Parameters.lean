@@ -150,6 +150,11 @@ lemma outerClosed_imp : (A 🡒 B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClos
 @[simp, grind =] lemma outerClosed_neg : (∼A).OuterClosed ↔ A.OuterClosed := and_iff_left trivial
 @[simp, grind .] lemma outerClosed_box : (□A).OuterClosed := trivial
 
+lemma outerClosed_iff_forall_modalizedIn : A.OuterClosed ↔ ∀ x, A.ModalizedIn (.inl x) := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all [forall_and]
+
 lemma outerClosed_iff_forall_substOuter_eq :
     A.OuterClosed ↔ ∀ θ : VarSubstitution ν π, A.substOuter θ = A := by
   induction A with

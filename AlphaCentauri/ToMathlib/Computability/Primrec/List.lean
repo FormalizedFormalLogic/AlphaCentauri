@@ -24,3 +24,7 @@ lemma Encodable.encode_lt_encode_of_mem {α : Type*} [Encodable α] {a : α} :
 lemma PrimrecRel.list_mem {α : Type*} [Primcodable α] :
     PrimrecRel fun (a : α) (l : List α) ↦ a ∈ l :=
   (PrimrecRel.exists_mem_list Primrec.eq).swap.of_eq <| by simp
+
+lemma Primrec.list_map_prodSwap {α β : Type*} [Primcodable α] [Primcodable β] :
+    Primrec (List.map (Prod.swap : α × β → β × α)) :=
+  Primrec.list_map .id (Primrec.pair (Primrec.snd.comp .snd) (Primrec.fst.comp .snd)).to₂

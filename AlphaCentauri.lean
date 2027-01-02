@@ -287,6 +287,7 @@ public import AlphaCentauri.InterpretabilityLogic.Veltman.StepByStepModel
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Basic
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
+public import AlphaCentauri.Logic.BooleanCombination
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
 public import AlphaCentauri.Logic.MaximalConsistentTheory
@@ -313,6 +314,7 @@ public import AlphaCentauri.ProvabilityLogic.Formula
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
 public import AlphaCentauri.ProvabilityLogic.GLBeta.Basic
+public import AlphaCentauri.ProvabilityLogic.GLPlusBoxBot.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Basic

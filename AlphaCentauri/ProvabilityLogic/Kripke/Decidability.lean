@@ -8,7 +8,7 @@ public import Foundation.ProvabilityLogic.Kripke.Bisimulation
 # Decidability from finite Kripke models
 
 A recursively enumerable modal logic is decidable if the formulas it does not prove are those that
-fail in a finite model satisfying a primitive recursive condition.
+fail in a finite model satisfying a recursively enumerable condition.
 
 - [CZ97]
 -/
@@ -168,18 +168,17 @@ end ModelCode
 end Kripke
 
 /-- A recursively enumerable logic is decidable if it is sound and complete for the finite models
-with a primitive recursive property.
+with a recursively enumerable property.
 
 - [CZ97] -/
 theorem Logic.computablePred_provable {α : Type*} [Denumerable α] {L : Logic α}
-    (hL : REPred (L ⊢ ·)) {P : ModelCode α → Prop} (hP : PrimrecPred P)
+    (hL : REPred (L ⊢ ·)) {P : ModelCode α → Prop} (hP : REPred P)
     (h : ∀ A, L ⊢ A ↔ ∀ c, P c → c.model ⊧ A) : ComputablePred (L ⊢ ·) := by
   apply ComputablePred.computable_iff_re_compl_re'.mpr
   use hL
-  have h₁ : PrimrecRel fun (A : Formula α) (c : ModelCode α) ↦ P c ∧ ¬c.model ⊧ A :=
-    (hP.comp .snd).and (ModelCode.primrecRel_models.comp .snd .fst).not
-  apply (ComputablePred.rePred_exists h₁.computablePred
-    (p := fun (A : Formula α) c ↦ P c ∧ ¬c.model ⊧ A)).of_eq
+  have h₁ : PrimrecRel fun (A : Formula α) (c : ModelCode α) ↦ ¬c.model ⊧ A :=
+    (ModelCode.primrecRel_models.comp .snd .fst).not
+  apply ((hP.comp Computable.snd).and h₁.computablePred.to_re).projection.of_eq
   intro A
   simp only [h, not_forall, exists_prop]
 

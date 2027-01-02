@@ -32,14 +32,7 @@ theorem rePred_provable (h𝔸 : REPred (· ∈ 𝔸)) : REPred (normalOf 𝔸 �
   have h₁ : PrimrecPred fun x : (List (Formula α) × Formula α) × Formula α × Formula α × Formula α ↦
       r₁ x.1.1 x.1.2 x.2.1 := by primrec
   have h₂ : PrimrecPred fun x : Formula α × Formula α × Formula α × Formula α ↦
-      r₂ x.1 x.2.1 x.2.2.1 x.2.2.2 := by
-    have h₃ : Primrec fun x : Formula α × Formula α × Formula α × Formula α ↦
-        ([⊤, Axioms.ImplyK x.2.1 x.2.2.1, Axioms.ImplyS x.2.1 x.2.2.1 x.2.2.2,
-          Axioms.AndElim₁ x.2.1 x.2.2.1, Axioms.AndElim₂ x.2.1 x.2.2.1,
-          Axioms.AndInst x.2.1 x.2.2.1, Axioms.OrInst₁ x.2.1 x.2.2.1, Axioms.OrInst₂ x.2.1 x.2.2.1,
-          Axioms.OrElim x.2.1 x.2.2.1 x.2.2.2, Axioms.DNE x.2.1,
-          □(x.2.1 🡒 x.2.2.1) 🡒 □x.2.1 🡒 □x.2.2.1] : List (Formula α)) := by primrec
-    exact PrimrecRel.list_mem.comp .fst h₃
+      r₂ x.1 x.2.1 x.2.2.1 x.2.2.2 := by primrec
   have hr : REPred fun x : List (Formula α) × Formula α ↦ r x.1 x.2 := by
     have h₃ : PrimrecPred fun x : List (Formula α) × Formula α ↦ x.1 = [] := by primrec
     exact (h₃.computablePred.to_re.and <| h𝔸.comp Computable.snd).or <|

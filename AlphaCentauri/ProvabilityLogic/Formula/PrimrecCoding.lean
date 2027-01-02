@@ -209,9 +209,8 @@ lemma primrec_boxdotTranslate : Primrec (boxdotTranslate (α := α)) := by
     apply primrec₂_of_rec (g₁ := fun _ x ↦ x.2.1 🡒 x.2.2) (g₂ := fun _ x ↦ x.2 ⋏ □x.2)
     · exact primrec_atom .snd
     · exact .const ⊥
-    · exact primrec_imp (Primrec.fst.comp <| Primrec.snd.comp .snd)
-        (Primrec.snd.comp <| Primrec.snd.comp .snd)
-    · exact primrec_and (Primrec.snd.comp .snd) (primrec_box <| Primrec.snd.comp .snd)
+    · primrec
+    · primrec
     all_goals intros; rfl
   exact h.comp (.const ()) .id
 
@@ -233,9 +232,8 @@ lemma primrec_boxedSubfmls : Primrec (boxedSubfmls (α := α)) := by
     apply primrec₂_of_rec (g₁ := fun _ x ↦ x.2.1 ++ x.2.2) (g₂ := fun _ x ↦ x.1 :: x.2)
     · exact .const []
     · exact .const []
-    · exact Primrec.list_append.comp (Primrec.fst.comp <| Primrec.snd.comp .snd)
-        (Primrec.snd.comp <| Primrec.snd.comp .snd)
-    · exact Primrec.list_cons.comp (Primrec.fst.comp .snd) (Primrec.snd.comp .snd)
+    · primrec
+    · primrec
     all_goals intros; rfl
   exact h.comp (.const ()) .id
 

@@ -24,7 +24,7 @@ lemma S.iff_provable_GL_boxedSubfmls :
   classical
   apply S.iff_provable_GL.trans
   apply GL.provable_congr
-  intro _ _ M x
+  intro _ _ M _ x
   simp [forces_imp, forces_conj₂, rflSubfmls]
 
 /-- `𝐒` is decidable.

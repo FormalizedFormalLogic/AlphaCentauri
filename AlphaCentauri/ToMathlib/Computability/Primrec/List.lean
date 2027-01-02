@@ -43,9 +43,8 @@ lemma Primrec.list_filter_range {α : Type*} [Primcodable α] {n : α → ℕ} {
 
 lemma Primrec.list_sublists' {α : Type*} [Primcodable α] :
     Primrec (List.sublists' : List α → List (List α)) := by
-  have h₁ : Primrec₂ fun (_ : List α) (x : α × List (List α)) ↦ x.2 ++ x.2.map (x.1 :: ·) :=
-    Primrec.list_append.comp (Primrec.snd.comp .snd) <| Primrec.list_map (Primrec.snd.comp .snd) <|
-      Primrec.list_cons.comp (Primrec.fst.comp <| Primrec.snd.comp .fst) .snd
+  have h₁ : Primrec₂ fun (_ : List α) (x : α × List (List α)) ↦ x.2 ++ x.2.map (x.1 :: ·) := by
+    primrec
   have h := Primrec.list_foldr .id (.const [[]]) h₁
   apply h.of_eq
   intro l

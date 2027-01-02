@@ -22,7 +22,7 @@ lemma D.iff_provable_GL_boxedSubfmls :
   classical
   apply D.iff_provable_GL.trans
   apply GL.provable_congr
-  intro _ _ M x
+  intro _ _ M _ x
   have h₁ {l : List (Formula α)} {Γ : FormulaFinset α} (h : ∀ B, B ∈ l ↔ B ∈ Γ) :
       x ⊩ □⋁(l.map (□·)) 🡒 ⋁(l.map (□·)) ↔ x ⊩ □Γ.box.disj 🡒 Γ.box.disj := by
     simp [forces_imp, forces_box, forces_disj₂, h]

@@ -56,9 +56,9 @@ lemma computablePred_provable_of_iff {L : Logic α} {f : Formula α → Formula 
 
 open Kripke.Model.World in
 lemma provable_congr.{u} {α : Type u} {A B : Formula α}
-    (h : ∀ {κ : Type u} [Nonempty κ] (M : Model κ α) (x : M.World), x ⊩ A ↔ x ⊩ B) :
-    𝐆𝐋 ⊢ A ↔ 𝐆𝐋 ⊢ B := by
-  simp [iff_valid_finite, Model.models_iff, h]
+    (h : ∀ {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFiniteGL] (x : M.World),
+      x ⊩ A ↔ x ⊩ B) : 𝐆𝐋 ⊢ A ↔ 𝐆𝐋 ⊢ B := by
+  simp +contextual [iff_valid_finite, Model.models_iff, h]
 
 end FFL.ProvabilityLogic.Logic.GL
 

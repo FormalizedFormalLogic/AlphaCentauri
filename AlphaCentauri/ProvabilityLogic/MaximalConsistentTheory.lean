@@ -30,17 +30,6 @@ lemma box_mem_of_provable (hX : ∀ B ∈ X, □B ∈ Γ) (h : X *⊢[normalOf �
   obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
   exact Context.by_axm <| hX C <| hΘ hC
 
-/-- Every formula not derivable from `X` is missing from a maximal consistent set containing
-`X`. -/
-lemma exists_not_mem_of_unprovable (h : X *⊬[normalOf 𝔸] A) :
-    ∃ Γ : MaximalConsistentTheory (normalOf 𝔸), X ⊆ Γ.set ∧ A ∉ Γ := by
-  have h₁ : (insert (∼A) X) *⊬[normalOf 𝔸] ⊥ := by
-    intro h₁
-    have h₂ : X *⊢[normalOf 𝔸] ∼A 🡒 ⊥ := Context.deduct h₁
-    exact h <| by cl_prover [h₂]
-  obtain ⟨Γ, hΓ⟩ := exists_superset h₁
-  exact ⟨Γ, (Set.subset_insert _ _).trans hΓ, not_mem_of_neg_mem <| hΓ <| Set.mem_insert _ _⟩
-
 lemma box_mem_iff : □A ∈ Γ ↔ ∀ Δ, Successor Γ Δ → A ∈ Δ := by
   constructor
   · exact fun h Δ hΔ ↦ hΔ A h

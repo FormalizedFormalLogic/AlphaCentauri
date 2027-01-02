@@ -101,6 +101,13 @@ lemma exists_superset (h : X *⊬[𝓢] ⊥) : ∃ Γ : MaximalConsistentTheory 
 
 end
 
+/-- A formula not derivable from `X` is missing from a maximal consistent set containing `X`. -/
+lemma exists_not_mem_of_unprovable [Entailment.Cl 𝓢] (h : X *⊬[𝓢] φ) :
+    ∃ Γ : MaximalConsistentTheory 𝓢, X ⊆ Γ.set ∧ φ ∉ Γ := by
+  have h₁ : (insert (∼φ) X) *⊬[𝓢] ⊥ := fun h₁ ↦ h <| of_NN <| N_of_CO <| Context.deduct h₁
+  obtain ⟨Γ, hΓ⟩ := exists_superset h₁
+  exact ⟨Γ, (Set.subset_insert _ _).trans hΓ, not_mem_of_neg_mem <| hΓ <| Set.mem_insert _ _⟩
+
 instance [Entailment.Int 𝓢] [h : Consistent 𝓢] : Nonempty (MaximalConsistentTheory 𝓢) := by
   have h₁ : ∅ *⊬[𝓢] ⊥ := by
     intro h₁

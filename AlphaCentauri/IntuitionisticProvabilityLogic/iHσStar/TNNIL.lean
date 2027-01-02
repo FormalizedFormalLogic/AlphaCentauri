@@ -71,7 +71,7 @@ end
 
 /-- The box translation of `A` is equivalent with respect to `▶*` to a formula in `TNNIL`. -/
 private def HasNormalForm (A : Formula α) : Prop :=
-  ∃ T : TNNIL α, A.boxTranslation ▶* T ∧ T ▶* A.boxTranslation
+  ∃ T : TNNILFormula α, A.boxTranslation ▶* T ∧ T ▶* A.boxTranslation
 
 namespace HasNormalForm
 
@@ -238,10 +238,10 @@ end HasNormalForm
 - [AM19]
 -/
 theorem exists_tnnil_sigmaRelStar (A : Formula α) :
-    ∃ B : TNNIL α, A.boxTranslation ▶* B ∧ B ▶* A.boxTranslation := HasNormalForm.of_formula A
+    ∃ B : TNNILFormula α, A.boxTranslation ▶* B ∧ B ▶* A.boxTranslation := HasNormalForm.of_formula A
 
 private lemma exists_tnnilBox_provable_boxTranslation_iff (A : Formula α) :
-    ∃ B : TNNILBox α, ∀ {𝔸 : Set (Formula α)}, (∀ C, normalOf 𝔸 ⊢ □C 🡒 □□C) →
+    ∃ B : TNNILBoxFormula α, ∀ {𝔸 : Set (Formula α)}, (∀ C, normalOf 𝔸 ⊢ □C 🡒 □□C) →
       (∀ {C D}, C ▶* D → normalOf 𝔸 ⊢ □C 🡒 □D) → normalOf 𝔸 ⊢ A.boxTranslation 🡘 B := by
   induction A with
   | atom a => exact ⟨⟨⊡(.atom a), by simp⟩, fun _ _ ↦ E_id⟩
@@ -271,7 +271,7 @@ its box translation.
 - [AM19]
 -/
 theorem exists_tnnilBox_provable_iff (A : Formula α) :
-    ∃ B : TNNILBox α, 𝐢𝐇𝛔* ⊢ A 🡘 B ∧ 𝐢𝐇𝛔 ⊢ A.boxTranslation 🡘 B := by
+    ∃ B : TNNILBoxFormula α, 𝐢𝐇𝛔* ⊢ A 🡘 B ∧ 𝐢𝐇𝛔 ⊢ A.boxTranslation 🡘 B := by
   obtain ⟨B, h⟩ := exists_tnnilBox_provable_boxTranslation_iff A
   use B
   and_intros

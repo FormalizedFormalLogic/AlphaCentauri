@@ -265,7 +265,9 @@ lemma of_allClosure {φ : Semisentenceᵢ ℒₒᵣ n} (ht : ∀ i, IsTerm ℒ�
     (h : FefermanDerivableᵢ τ.val s ⌜∀¹* φ⌝) : FefermanDerivableAtᵢ τ.val s φ t := by
   obtain ⟨a, ha, d⟩ := h
   use a, ha
-  apply Derivableᵢ.of_qqAlls (Sentenceᵢ.quote_isSemiformulaᵢ φ) (IsSemitermVec.matrixToVec ht)
+  apply substᵢ_of_qqAlls (P := Derivableᵢ ℒₒᵣ _) (by definability)
+    (fun _ _ _ ht d ↦ d.specialize ht) (Sentenceᵢ.quote_isSemiformulaᵢ φ)
+    (IsSemitermVec.matrixToVec ht)
   have e : (Rewriting.emb (∀¹* φ) : Propositionᵢ ℒₒᵣ) = ∀¹* (Rewriting.emb φ) := by simp
   rwa [Sentenceᵢ.quote_def, e, Semiformulaᵢ.quote_allClosure] at d
 

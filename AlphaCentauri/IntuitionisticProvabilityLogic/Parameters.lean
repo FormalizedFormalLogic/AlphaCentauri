@@ -22,7 +22,31 @@ namespace FFL.IntuitionisticProvabilityLogic
 open Entailment
 open scoped FFL.Propositional.Formula
 
+/-- The modal formulas with variables `ν` and parameters `π`. -/
+abbrev Formulaₚ (ν π : Type*) := Formula (ν ⊕ π)
+
+/-- The logics over the modal formulas with variables `ν` and parameters `π`. -/
+abbrev Logicₚ (ν π : Type*) := Logic (ν ⊕ π)
+
 variable {ν π : Type*}
+
+namespace Formulaₚ
+
+-- `induction` and `cases` look up eliminators by the name of the type, without unfolding it.
+
+@[elab_as_elim, induction_eliminator]
+abbrev rec' {C : Formulaₚ ν π → Sort*} (atom : ∀ a, C (#a)) (falsum : C ⊥)
+    (and : ∀ A B, C A → C B → C (A ⋏ B)) (or : ∀ A B, C A → C B → C (A ⋎ B))
+    (imp : ∀ A B, C A → C B → C (A 🡒 B)) (box : ∀ A, C A → C (□A)) (A : Formulaₚ ν π) : C A :=
+  Formula.rec' atom falsum and or imp box A
+
+@[elab_as_elim, cases_eliminator]
+abbrev cases' {C : Formulaₚ ν π → Sort*} (atom : ∀ a, C (#a)) (falsum : C ⊥)
+    (and : ∀ A B, C (A ⋏ B)) (or : ∀ A B, C (A ⋎ B)) (imp : ∀ A B, C (A 🡒 B))
+    (box : ∀ A, C (□A)) (A : Formulaₚ ν π) : C A :=
+  Formula.cases' atom falsum and or imp box A
+
+end Formulaₚ
 
 namespace Formula
 
@@ -31,26 +55,26 @@ namespace Formula
 /-- A substitution of formulas for the variables; the parameters are fixed.
 
 - [Moj22] -/
-abbrev VarSubstitution (ν π : Type*) := ν → Formula (ν ⊕ π)
+abbrev VarSubstitution (ν π : Type*) := ν → Formulaₚ ν π
 
 /-- The substitution for all atoms which is `θ` on variables and the identity on parameters. -/
 def VarSubstitution.toSubstitution (θ : VarSubstitution ν π) : Substitution (ν ⊕ π) (ν ⊕ π) :=
   Sum.elim θ fun p ↦ atom (.inr p)
 
-variable {θ : VarSubstitution ν π} {x : ν} {p : π} {A B : Formula (ν ⊕ π)}
+variable {θ : VarSubstitution ν π} {x : ν} {p : π} {A B : Formulaₚ ν π}
 
 @[simp, grind =] lemma VarSubstitution.toSubstitution_inl : θ.toSubstitution (.inl x) = θ x := rfl
 @[simp, grind =]
 lemma VarSubstitution.toSubstitution_inr : θ.toSubstitution (.inr p) = atom (.inr p) := rfl
 
 /-- The substitution `θ(A)` for the variables of `A`. -/
-abbrev substVar (θ : VarSubstitution ν π) (A : Formula (ν ⊕ π)) : Formula (ν ⊕ π) :=
+abbrev substVar (θ : VarSubstitution ν π) (A : Formulaₚ ν π) : Formulaₚ ν π :=
   A⟦θ.toSubstitution⟧
 
 /-- The outer substitution, which replaces the variables outside of boxes.
 
 - [Moj22] -/
-def substOuter (θ : VarSubstitution ν π) : Formula (ν ⊕ π) → Formula (ν ⊕ π)
+def substOuter (θ : VarSubstitution ν π) : Formulaₚ ν π → Formulaₚ ν π
   | .atom (.inl x) => θ x
   | .atom (.inr p) => atom (.inr p)
   | .falsum        => ⊥
@@ -62,7 +86,7 @@ def substOuter (θ : VarSubstitution ν π) : Formula (ν ⊕ π) → Formula (�
 /-- The inner substitution, which replaces the variables inside of boxes.
 
 - [Moj22] -/
-def substInner (θ : VarSubstitution ν π) : Formula (ν ⊕ π) → Formula (ν ⊕ π)
+def substInner (θ : VarSubstitution ν π) : Formulaₚ ν π → Formulaₚ ν π
   | .atom a  => atom a
   | .falsum  => ⊥
   | .and A B => A.substInner θ ⋏ B.substInner θ
@@ -72,8 +96,8 @@ def substInner (θ : VarSubstitution ν π) : Formula (ν ⊕ π) → Formula (�
 
 @[simp, grind =] lemma substOuter_atom_inl : (atom (.inl x)).substOuter θ = θ x := rfl
 @[simp, grind =] lemma substOuter_atom_inr : (atom (.inr p)).substOuter θ = atom (.inr p) := rfl
-@[simp, grind =] lemma substOuter_bot : (⊥ : Formula (ν ⊕ π)).substOuter θ = ⊥ := rfl
-@[simp, grind =] lemma substOuter_top : (⊤ : Formula (ν ⊕ π)).substOuter θ = ⊤ := rfl
+@[simp, grind =] lemma substOuter_bot : (⊥ : Formulaₚ ν π).substOuter θ = ⊥ := rfl
+@[simp, grind =] lemma substOuter_top : (⊤ : Formulaₚ ν π).substOuter θ = ⊤ := rfl
 @[simp, grind =]
 lemma substOuter_and : (A ⋏ B).substOuter θ = A.substOuter θ ⋏ B.substOuter θ := rfl
 @[simp, grind =]
@@ -84,9 +108,9 @@ lemma substOuter_imp : (A 🡒 B).substOuter θ = A.substOuter θ 🡒 B.substOu
 @[simp, grind =] lemma substOuter_box : (□A).substOuter θ = □A := rfl
 
 @[simp, grind =]
-lemma substInner_atom {a : ν ⊕ π} : (atom a : Formula (ν ⊕ π)).substInner θ = atom a := rfl
-@[simp, grind =] lemma substInner_bot : (⊥ : Formula (ν ⊕ π)).substInner θ = ⊥ := rfl
-@[simp, grind =] lemma substInner_top : (⊤ : Formula (ν ⊕ π)).substInner θ = ⊤ := rfl
+lemma substInner_atom {a : ν ⊕ π} : (atom a : Formulaₚ ν π).substInner θ = atom a := rfl
+@[simp, grind =] lemma substInner_bot : (⊥ : Formulaₚ ν π).substInner θ = ⊥ := rfl
+@[simp, grind =] lemma substInner_top : (⊤ : Formulaₚ ν π).substInner θ = ⊤ := rfl
 @[simp, grind =]
 lemma substInner_and : (A ⋏ B).substInner θ = A.substInner θ ⋏ B.substInner θ := rfl
 @[simp, grind =]
@@ -110,7 +134,7 @@ theorem substOuter_substInner : (A.substInner θ).substOuter θ = A.substVar θ 
 /-! ### Formulas without parameters -/
 
 /-- A formula without parameters as a formula with variables and parameters. -/
-abbrev ofVar (A : Formula ν) : Formula (ν ⊕ π) := A⟦fun x ↦ atom (.inl x)⟧
+abbrev ofVar (A : Formula ν) : Formulaₚ ν π := A⟦fun x ↦ atom (.inl x)⟧
 
 @[simp, grind =]
 lemma substVar_ofVar {A : Formula ν} : (ofVar A).substVar θ = A⟦θ⟧ := by
@@ -126,7 +150,7 @@ lemma substVar_ofVar {A : Formula ν} : (ofVar A).substVar θ = A⟦θ⟧ := by
 
 - [Moj22] -/
 @[grind]
-def OuterClosed : Formula (ν ⊕ π) → Prop
+def OuterClosed : Formulaₚ ν π → Prop
   | .atom (.inl _) => False
   | .atom (.inr _) => True
   | .falsum        => True
@@ -136,11 +160,11 @@ def OuterClosed : Formula (ν ⊕ π) → Prop
   | .box _         => True
 
 @[simp, grind .]
-lemma not_outerClosed_atom_inl : ¬(atom (.inl x) : Formula (ν ⊕ π)).OuterClosed := id
+lemma not_outerClosed_atom_inl : ¬(atom (.inl x) : Formulaₚ ν π).OuterClosed := id
 @[simp, grind .]
-lemma outerClosed_atom_inr : (atom (.inr p) : Formula (ν ⊕ π)).OuterClosed := trivial
-@[simp, grind .] lemma outerClosed_bot : (⊥ : Formula (ν ⊕ π)).OuterClosed := trivial
-@[simp, grind .] lemma outerClosed_top : (⊤ : Formula (ν ⊕ π)).OuterClosed := ⟨trivial, trivial⟩
+lemma outerClosed_atom_inr : (atom (.inr p) : Formulaₚ ν π).OuterClosed := trivial
+@[simp, grind .] lemma outerClosed_bot : (⊥ : Formulaₚ ν π).OuterClosed := trivial
+@[simp, grind .] lemma outerClosed_top : (⊤ : Formulaₚ ν π).OuterClosed := ⟨trivial, trivial⟩
 @[simp, grind =]
 lemma outerClosed_and : (A ⋏ B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClosed := Iff.rfl
 @[simp, grind =]
@@ -183,7 +207,7 @@ lemma OuterClosed.substInner_eq (h : A.OuterClosed) : A.substInner θ = A.substV
 the atom `B` of the third sort.
 
 - [Moj22] -/
-def outer : Formula (ν ⊕ π) → Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ π)))
+def outer : Formulaₚ ν π → Propositional.Formula (ν ⊕ (π ⊕ Formulaₚ ν π))
   | .atom (.inl x) => .atom (.inl x)
   | .atom (.inr p) => .atom (.inr (.inl p))
   | .falsum        => ⊥
@@ -193,7 +217,7 @@ def outer : Formula (ν ⊕ π) → Propositional.Formula (ν ⊕ (π ⊕ Formul
   | .box A         => .atom (.inr (.inr A))
 
 /-- The inverse of `Formula.outer`. -/
-def ofOuter : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ π))) → Formula (ν ⊕ π)
+def ofOuter : Propositional.Formula (ν ⊕ (π ⊕ Formulaₚ ν π)) → Formulaₚ ν π
   | .atom (.inl x)        => atom (.inl x)
   | .atom (.inr (.inl p)) => atom (.inr p)
   | .atom (.inr (.inr A)) => □A
@@ -203,11 +227,11 @@ def ofOuter : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ π))) → Fo
   | .imp B C              => ofOuter B 🡒 ofOuter C
 
 @[simp, grind =]
-lemma outer_atom_inl : (atom (.inl x) : Formula (ν ⊕ π)).outer = .atom (.inl x) := rfl
+lemma outer_atom_inl : (atom (.inl x) : Formulaₚ ν π).outer = .atom (.inl x) := rfl
 @[simp, grind =]
-lemma outer_atom_inr : (atom (.inr p) : Formula (ν ⊕ π)).outer = .atom (.inr (.inl p)) := rfl
-@[simp, grind =] lemma outer_bot : (⊥ : Formula (ν ⊕ π)).outer = ⊥ := rfl
-@[simp, grind =] lemma outer_top : (⊤ : Formula (ν ⊕ π)).outer = ⊤ := rfl
+lemma outer_atom_inr : (atom (.inr p) : Formulaₚ ν π).outer = .atom (.inr (.inl p)) := rfl
+@[simp, grind =] lemma outer_bot : (⊥ : Formulaₚ ν π).outer = ⊥ := rfl
+@[simp, grind =] lemma outer_top : (⊤ : Formulaₚ ν π).outer = ⊤ := rfl
 @[simp, grind =] lemma outer_and : (A ⋏ B).outer = A.outer ⋏ B.outer := rfl
 @[simp, grind =] lemma outer_or : (A ⋎ B).outer = A.outer ⋎ B.outer := rfl
 @[simp, grind =] lemma outer_imp : (A 🡒 B).outer = A.outer 🡒 B.outer := rfl
@@ -225,7 +249,7 @@ lemma ofOuter_outer : ofOuter A.outer = A := by
   | box A => rfl
 
 @[simp, grind =]
-lemma outer_ofOuter (B : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ π)))) :
+lemma outer_ofOuter (B : Propositional.Formula (ν ⊕ (π ⊕ Formulaₚ ν π))) :
     (ofOuter B).outer = B := by
   induction B with
   | atom a => rcases a with x | p | A <;> rfl
@@ -234,7 +258,7 @@ lemma outer_ofOuter (B : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ �
   | or B C ihB ihC => exact congrArg₂ (· ⋎ ·) ihB ihC
   | imp B C ihB ihC => exact congrArg₂ (· 🡒 ·) ihB ihC
 
-theorem outer_bijective : Function.Bijective (outer : Formula (ν ⊕ π) → _) :=
+theorem outer_bijective : Function.Bijective (outer : Formulaₚ ν π → _) :=
   Function.bijective_iff_has_inverse.mpr ⟨ofOuter, fun _ ↦ ofOuter_outer, outer_ofOuter⟩
 
 lemma outer_eq_toPropositional_subst :
@@ -283,33 +307,33 @@ open Formula
 in `𝐈𝐧𝐭`.
 
 - [Moj22] -/
-def Logic.IPC : Logic (ν ⊕ π) := {A | (𝐈𝐧𝐭 : Propositional.Logic _) ⊢ A.outer}
+def Logic.IPC : Logicₚ ν π := {A | (𝐈𝐧𝐭 : Propositional.Logic _) ⊢ A.outer}
 
 namespace Logic.IPC
 
-variable {θ : VarSubstitution ν π} {A B : Formula (ν ⊕ π)}
+variable {θ : VarSubstitution ν π} {A B : Formulaₚ ν π}
 
 @[simp, grind =]
 lemma provable_iff :
-    (Logic.IPC : Logic (ν ⊕ π)) ⊢ A ↔ (𝐈𝐧𝐭 : Propositional.Logic _) ⊢ A.outer := Iff.rfl
+    (Logic.IPC : Logicₚ ν π) ⊢ A ↔ (𝐈𝐧𝐭 : Propositional.Logic _) ⊢ A.outer := Iff.rfl
 
 @[grind →]
-lemma mdp (h₁ : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A 🡒 B) (h₂ : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) :
-    (Logic.IPC : Logic (ν ⊕ π)) ⊢ B :=
+lemma mdp (h₁ : (Logic.IPC : Logicₚ ν π) ⊢ A 🡒 B) (h₂ : (Logic.IPC : Logicₚ ν π) ⊢ A) :
+    (Logic.IPC : Logicₚ ν π) ⊢ B :=
   Propositional.Logic.minimalOf.mdp h₁ h₂
 
-instance : ModusPonens (Logic.IPC : Logic (ν ⊕ π)) := ⟨mdp⟩
+instance : ModusPonens (Logic.IPC : Logicₚ ν π) := ⟨mdp⟩
 
-instance : HasAxiomImplyK (Logic.IPC : Logic (ν ⊕ π)) :=
+instance : HasAxiomImplyK (Logic.IPC : Logicₚ ν π) :=
   ⟨Entailment.implyK (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))⟩
 
-instance : HasAxiomImplyS (Logic.IPC : Logic (ν ⊕ π)) :=
+instance : HasAxiomImplyS (Logic.IPC : Logicₚ ν π) :=
   ⟨Entailment.implyS (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))⟩
 
-instance : HasAxiomAndInst (Logic.IPC : Logic (ν ⊕ π)) :=
+instance : HasAxiomAndInst (Logic.IPC : Logicₚ ν π) :=
   ⟨Entailment.and₃ (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))⟩
 
-instance : Entailment.Minimal (Logic.IPC : Logic (ν ⊕ π)) where
+instance : Entailment.Minimal (Logic.IPC : Logicₚ ν π) where
   verum := Entailment.verum (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
   and₁ := Entailment.and₁ (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
   and₂ := Entailment.and₂ (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
@@ -318,26 +342,26 @@ instance : Entailment.Minimal (Logic.IPC : Logic (ν ⊕ π)) where
   or₂ := Entailment.or₂ (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
   or₃ := Entailment.or₃ (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
 
-instance : Entailment.Int (Logic.IPC : Logic (ν ⊕ π)) where
+instance : Entailment.Int (Logic.IPC : Logicₚ ν π) where
   efq := Entailment.efq (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
 
-lemma subset_normalOf (𝔸 : Set (Formula (ν ⊕ π))) : Logic.IPC ⊆ Logic.normalOf 𝔸 := by
+lemma subset_normalOf (𝔸 : Set (Formulaₚ ν π)) : Logic.IPC ⊆ Logic.normalOf 𝔸 := by
   intro A hA
   rw [← toModal_outer_subst (A := A)]
   exact normalOf.provable_toModal_subst hA _
 
-lemma substOuter (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution ν π) :
-    (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.substOuter θ := by
+lemma substOuter (h : (Logic.IPC : Logicₚ ν π) ⊢ A) (θ : VarSubstitution ν π) :
+    (Logic.IPC : Logicₚ ν π) ⊢ A.substOuter θ := by
   rw [provable_iff, outer_substOuter]
   exact Propositional.Logic.minimalOf.subst h _
 
-lemma substInner (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution ν π) :
-    (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.substInner θ := by
+lemma substInner (h : (Logic.IPC : Logicₚ ν π) ⊢ A) (θ : VarSubstitution ν π) :
+    (Logic.IPC : Logicₚ ν π) ⊢ A.substInner θ := by
   rw [provable_iff, outer_substInner]
   exact Propositional.Logic.minimalOf.subst h _
 
-lemma substVar (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution ν π) :
-    (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.substVar θ := by
+lemma substVar (h : (Logic.IPC : Logicₚ ν π) ⊢ A) (θ : VarSubstitution ν π) :
+    (Logic.IPC : Logicₚ ν π) ⊢ A.substVar θ := by
   rw [← substOuter_substInner]
   exact substOuter (substInner h θ) θ
 
@@ -347,14 +371,14 @@ end Logic.IPC
 
 namespace Logic
 
-variable {θ : VarSubstitution ν π} {A B : Formula (ν ⊕ π)} {L : Logic (ν ⊕ π)}
+variable {θ : VarSubstitution ν π} {A B : Formulaₚ ν π} {L : Logicₚ ν π}
 
 /-- The theorems of `L` are the consequences in `Logic.IPC` of the theorems of `L` in which no
 variable occurs outside of boxes.
 
 - [Moj22] -/
-def OuterClosedAxiomatizable (L : Logic (ν ⊕ π)) : Prop :=
-  ∀ A, L ⊢ A ↔ {B | B.OuterClosed ∧ L ⊢ B} *⊢[(Logic.IPC : Logic (ν ⊕ π))] A
+def OuterClosedAxiomatizable (L : Logicₚ ν π) : Prop :=
+  ∀ A, L ⊢ A ↔ {B | B.OuterClosed ∧ L ⊢ B} *⊢[(Logic.IPC : Logicₚ ν π)] A
 
 namespace OuterClosedAxiomatizable
 
@@ -362,7 +386,7 @@ variable (hL : L.OuterClosedAxiomatizable)
 
 include hL
 
-lemma of_provable_IPC (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) : L ⊢ A := (hL A).mpr <| Context.of h
+lemma of_provable_IPC (h : (Logic.IPC : Logicₚ ν π) ⊢ A) : L ⊢ A := (hL A).mpr <| Context.of h
 
 lemma mdp (h₁ : L ⊢ A 🡒 B) (h₂ : L ⊢ A) : L ⊢ B := (hL B).mpr <| (hL _).mp h₁ ⨀ (hL A).mp h₂
 
@@ -385,7 +409,7 @@ theorem substInner (hs : ∀ B, L ⊢ B → L ⊢ B.substVar θ) (h : L ⊢ A) :
 end OuterClosedAxiomatizable
 
 /-- - [Moj22] -/
-theorem normalOf.outerClosedAxiomatizable {𝔸 : Set (Formula (ν ⊕ π))}
+theorem normalOf.outerClosedAxiomatizable {𝔸 : Set (Formulaₚ ν π)}
     (h𝔸 : ∀ B ∈ 𝔸, B.OuterClosed) : (normalOf 𝔸).OuterClosedAxiomatizable := by
   intro A
   constructor

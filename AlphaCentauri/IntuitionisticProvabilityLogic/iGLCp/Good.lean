@@ -5,7 +5,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
 
 /-!
-# Completeness of `𝐢𝐆𝐋𝐂𝐩` for good Kripke models
+# Completeness of `𝐢𝐆𝐋𝐂ₚ` for good Kripke models
 -/
 
 @[expose] public section
@@ -64,7 +64,7 @@ theorem normalOf.isCharacterizedBy_good {α : Type u} (P : Set α) :
 
 /-- - [Moj22] -/
 theorem iGLCp.isCharacterizedBy_good {ν : Type u} {π : Type v} :
-    (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)).IsCharacterizedBy (ModelClass.good.{max u v} (Set.range Sum.inr)) := by
+    (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π).IsCharacterizedBy (ModelClass.good.{max u v} (Set.range Sum.inr)) := by
   have h := normalOf.isCharacterizedBy_good (Set.range (Sum.inr : π → ν ⊕ π))
   rwa [← Set.range_comp] at h
 

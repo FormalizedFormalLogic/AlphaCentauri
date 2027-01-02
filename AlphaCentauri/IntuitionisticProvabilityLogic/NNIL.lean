@@ -49,11 +49,11 @@ lemma isTNNIL_iff_isNNIL : A.IsTNNIL ↔ A.IsNNIL ∧ A.IsTNNILBox := isTNNIL_if
 
 end
 
-variable {A B : Formula (ν ⊕ π)}
+variable {A B : Formulaₚ ν π}
 
 @[simp, grind =]
 lemma isNNIL_outer : A.outer.IsNNIL ↔ A.IsNNIL := by
-  have h {B : Formula (ν ⊕ π)} : B.outer.ImpFree ↔ B.ImpModalized := by
+  have h {B : Formulaₚ ν π} : B.outer.ImpFree ↔ B.ImpModalized := by
     induction B with
     | atom a => cases a <;> simp
     | _ => simp_all
@@ -72,13 +72,13 @@ lemma isNNIL_gödelTranslation : A.gödelTranslation.IsNNIL ↔ A.IsNNIL := by
 /-- The self-complete `NNIL` formulas, written `SN` in the literature.
 
 - [Moj22] -/
-def selfCompleteNNIL : Set (Formula (ν ⊕ π)) := {A ∈ selfComplete | A.IsNNIL}
+def selfCompleteNNIL : Set (Formulaₚ ν π) := {A ∈ selfComplete | A.IsNNIL}
 
 /-- The self-complete `NNIL` formulas in which no variable occurs outside of boxes, written `SN(pb)`
 in the literature.
 
 - [Moj22] -/
-def outerClosedSelfCompleteNNIL : Set (Formula (ν ⊕ π)) := {A ∈ selfCompleteNNIL | A.OuterClosed}
+def outerClosedSelfCompleteNNIL : Set (Formulaₚ ν π) := {A ∈ selfCompleteNNIL | A.OuterClosed}
 
 @[simp, grind =]
 lemma mem_selfCompleteNNIL : A ∈ selfCompleteNNIL ↔ A ∈ selfComplete ∧ A.IsNNIL := Iff.rfl
@@ -96,12 +96,12 @@ lemma gödelTranslation_mem_outerClosedSelfCompleteNNIL :
     A.gödelTranslation ∈ outerClosedSelfCompleteNNIL ↔ A.IsNNIL ∧ A.OuterClosed := by grind
 
 lemma selfCompleteNNIL_eq_image :
-    (selfCompleteNNIL : Set (Formula (ν ⊕ π))) = gödelTranslation '' {A | A.IsNNIL} := by
+    (selfCompleteNNIL : Set (Formulaₚ ν π)) = gödelTranslation '' {A | A.IsNNIL} := by
   ext A
   grind [selfComplete]
 
 lemma outerClosedSelfCompleteNNIL_eq_image :
-    (outerClosedSelfCompleteNNIL : Set (Formula (ν ⊕ π))) =
+    (outerClosedSelfCompleteNNIL : Set (Formulaₚ ν π)) =
       gödelTranslation '' {A | A.IsNNIL ∧ A.OuterClosed} := by
   ext A
   grind [selfComplete]
@@ -119,7 +119,7 @@ lemma or_mem_outerClosedSelfCompleteNNIL : A ⋎ B ∈ outerClosedSelfCompleteNN
     A ∈ outerClosedSelfCompleteNNIL ∧ B ∈ outerClosedSelfCompleteNNIL := by grind
 
 lemma boxdot_top_mem_outerClosedSelfCompleteNNIL :
-    (⊡⊤ : Formula (ν ⊕ π)) ∈ outerClosedSelfCompleteNNIL := by simp
+    (⊡⊤ : Formulaₚ ν π) ∈ outerClosedSelfCompleteNNIL := by simp
 
 end Formula
 
@@ -132,9 +132,9 @@ open Formula
 
 namespace Logic
 
-variable {A : Formula (ν ⊕ π)}
+variable {A : Formulaₚ ν π}
 
-lemma gödelTranslation_imp_self_of_isNNIL {T : Logic (ν ⊕ π)} [Entailment.Minimal T]
+lemma gödelTranslation_imp_self_of_isNNIL {T : Logicₚ ν π} [Entailment.Minimal T]
     (hT : ∀ x, ¬A.ModalizedIn (.inl x) → T ⊢ atom (.inl x) 🡒 □(atom (.inl x))) (hA : A.IsNNIL) :
     T ⊢ A.gödelTranslation 🡒 A := by
   induction A with
@@ -150,13 +150,13 @@ lemma gödelTranslation_imp_self_of_isNNIL {T : Logic (ν ⊕ π)} [Entailment.M
 
 /-- - [Moj22] -/
 theorem IPC.gödelTranslation_imp_self_of_isNNIL (hA : A.IsNNIL) (hA' : A.OuterClosed) :
-    (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.gödelTranslation 🡒 A :=
+    (Logic.IPC : Logicₚ ν π) ⊢ A.gödelTranslation 🡒 A :=
   Logic.gödelTranslation_imp_self_of_isNNIL
     (fun x h ↦ (h <| outerClosed_iff_forall_modalizedIn.mp hA' x).elim) hA
 
 /-- - [Moj22] -/
 theorem iK4Ca.gödelTranslation_imp_self_of_isNNIL (hA : A.IsNNIL) :
-    𝐢𝐊𝟒𝐂𝐚 ⊢ A.gödelTranslation 🡒 A :=
+    𝐢𝐊𝟒𝐂ₐ ⊢ A.gödelTranslation 🡒 A :=
   Logic.gödelTranslation_imp_self_of_isNNIL (fun _ _ ↦ axiomCPa) hA
 
 end Logic

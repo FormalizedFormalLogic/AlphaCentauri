@@ -16,30 +16,6 @@ only homomorphism definable in `M`.
 
 namespace FFL.FirstOrder
 
-/-- A structure for `ℒₒᵣ` with true equality is the structure of an `ORingStructure`. -/
-lemma Arithmetic.exists_standardModel_eq {N : Type*} (s : Tarski.Structure ℒₒᵣ N)
-    [Tarski.Structure.Eq ℒₒᵣ N] : ∃ o : ORingStructure N, s = @Arithmetic.standardModel N o := by
-  let o : ORingStructure N :=
-    { zero := s.func Language.Zero.zero ![]
-      one := s.func Language.One.one ![]
-      add := fun a b ↦ s.func Language.Add.add ![a, b]
-      mul := fun a b ↦ s.func Language.Mul.mul ![a, b]
-      lt := fun a b ↦ s.rel Language.LT.lt ![a, b] }
-  use o
-  apply Tarski.Structure.ext
-  · funext k f v
-    cases f
-    · exact congrArg _ (Matrix.empty_eq v)
-    · exact congrArg _ (Matrix.empty_eq v)
-    · exact congrArg _ (Matrix.fun_eq_vec_two v)
-    · exact congrArg _ (Matrix.fun_eq_vec_two v)
-  · funext k R v
-    cases R
-    · apply propext
-      change Tarski.Structure.rel (Language.Eq.eq : (ℒₒᵣ).Rel 2) v ↔ v 0 = v 1
-      simp
-    · exact congrArg _ (Matrix.fun_eq_vec_two v)
-
 namespace DefinableNaming
 
 open Arithmetic

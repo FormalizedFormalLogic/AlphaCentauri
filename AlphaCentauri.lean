@@ -272,6 +272,7 @@ public import AlphaCentauri.InterpretabilityLogic.Logic.ILRStar.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILRW.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILW.Basic
 public import AlphaCentauri.InterpretabilityLogic.Logic.ILWStar.Basic
+public import AlphaCentauri.InterpretabilityLogic.Logic.LocalTabularity
 public import AlphaCentauri.InterpretabilityLogic.Logic.OpenProblems
 public import AlphaCentauri.InterpretabilityLogic.Logic.SCL.Arithmetic
 public import AlphaCentauri.InterpretabilityLogic.Logic.SCL.Basic

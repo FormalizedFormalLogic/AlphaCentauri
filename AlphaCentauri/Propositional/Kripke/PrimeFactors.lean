@@ -29,7 +29,7 @@ variable {α : Type u} [DecidableEq α] {A B C D : Formula α}
 
 namespace PrimeSet
 
-variable {x : PrimeSet A}
+variable {x : PrimeSet (𝐈𝐧𝐭 : Logic α) A.subformulas}
 
 /-- The push down lemma: a model that extends a family forces the same subformulas of `A` as `x` if
 it does so for atoms, and `x` consists of the subformulas of `A` forced in the whole family. -/
@@ -55,7 +55,7 @@ lemma models_iff_mem_of_extends {ι : Type*} {P : PointedModel α} {Q : ι → P
     have h₁ := Formula.subformulas.mem_imp hB
     rw [h.models_imp_iff, hQ _ hB, and_iff_right_iff_imp]
     intro h₂ h₃
-    exact (ihC h₁.right).mpr <| x.mem_of_provable _ h₁.right <|
+    exact (ihC h₁.right).mpr <| x.mem_of_provable h₁.right <|
       Context.mdp (Context.by_axm h₂) (Context.by_axm ((ihB h₁.left).mp h₃))
 
 lemma provable_conj_imp_or_iff :
@@ -87,9 +87,9 @@ lemma provable_conj_imp_or_iff :
         | 1 => exact hP B h
         | 2 => exact hP' B h
     have h₂ := PointedModel.extends_glue (Q := Q) (V := {a | #a ∈ x.formulas})
-      (hV := fun i a ha ↦ (hQ _ (x.subset_subformulas ha)).mpr ha i)
+      (hV := fun i a ha ↦ (hQ _ (x.subset ha)).mpr ha i)
     have h₃ := PointedModel.models_of_provable_imp h <| forces_finset_conj.mpr fun B hB ↦
-      (models_iff_mem_of_extends h₂ hQ (fun _ ↦ Iff.rfl) (x.subset_subformulas hB)).mpr hB
+      (models_iff_mem_of_extends h₂ hQ (fun _ ↦ Iff.rfl) (x.subset hB)).mpr hB
     rcases h₃ with h₃ | h₃
     · exact hPC <| h₂.models_of_models h₃ 1
     · exact hPD <| h₂.models_of_models h₃ 2
@@ -126,10 +126,12 @@ variable {α : Type u} [DecidableEq α] {A B C D : Formula α}
 - [Vis02]
 -/
 noncomputable def primeFactors (A : Formula α) : Finset (Formula α) :=
-  (Set.toFinite {x : PrimeSet A | A ∈ x.formulas}).toFinset.image fun x ↦ x.formulas.conj
+  (Set.toFinite {x : PrimeSet (𝐈𝐧𝐭 : Logic α) A.subformulas | A ∈ x.formulas}).toFinset.image
+    fun x ↦ x.formulas.conj
 
 lemma mem_primeFactors :
-    B ∈ A.primeFactors ↔ ∃ x : PrimeSet A, A ∈ x.formulas ∧ x.formulas.conj = B := by
+    B ∈ A.primeFactors ↔ ∃ x : PrimeSet (𝐈𝐧𝐭 : Logic α) A.subformulas,
+      A ∈ x.formulas ∧ x.formulas.conj = B := by
   simp [primeFactors]
 
 @[grind →]
@@ -152,10 +154,10 @@ theorem provable_iff_disj_primeFactors (A : Formula α) : 𝐈𝐧𝐭 ⊢ A �
     have hy : y ⊩ Γ.conj := forces_finset_conj.mpr fun B hB ↦ ((hΓ B).mp hB).right
     have h₁ : ∀ {B}, ↑Γ *⊢[(𝐈𝐧𝐭 : Logic α)] B → y ⊩ B :=
       fun h ↦ Logic.Int.kripke_sound M (FConj_DT.mpr h) y y (M.rel_refl y) hy
-    let x : PrimeSet A :=
+    let x : PrimeSet (𝐈𝐧𝐭 : Logic α) A.subformulas :=
       { formulas := Γ
-        subset_subformulas := Finset.filter_subset _ _
-        mem_of_provable B hB h := (hΓ B).mpr ⟨hB, h₁ h⟩
+        subset := Finset.filter_subset _ _
+        mem_of_provable {B} hB h := (hΓ B).mpr ⟨hB, h₁ h⟩
         unprovable_bot h := h₁ h
         mem_or_mem h := by grind [Formula.subformulas.mem_or] }
     apply forces_finset_disj.mpr
@@ -186,7 +188,7 @@ lemma IsNNIL.of_mem_primeFactors (hA : A.IsNNIL) (hB : B ∈ A.primeFactors) : B
   obtain ⟨x, -, rfl⟩ := mem_primeFactors.mp hB
   apply isNNIL_conj₂.mpr
   intro C hC
-  exact hA.of_mem_subformulas <| x.subset_subformulas (Finset.mem_toList.mp hC)
+  exact hA.of_mem_subformulas <| x.subset (Finset.mem_toList.mp hC)
 
 end Formula
 

@@ -1,7 +1,6 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
-public import Foundation.Propositional.Logic.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.ToPropositional
 
 /-!
 # Modal formulas with variables and parameters
@@ -47,6 +46,12 @@ lemma VarSubstitution.toSubstitution_inr : θ.toSubstitution (.inr p) = atom (.i
 /-- The substitution `θ(A)` for the variables of `A`. -/
 abbrev substVar (θ : VarSubstitution ν π) (A : Formula (ν ⊕ π)) : Formula (ν ⊕ π) :=
   A⟦θ.toSubstitution⟧
+
+@[simp]
+lemma substVar_atom : A.substVar (fun x ↦ atom (.inl x)) = A := by
+  have h : VarSubstitution.toSubstitution (fun x : ν ↦ atom (.inl x)) = (atom : ν ⊕ π → _) :=
+    funext <| Sum.rec (fun _ ↦ rfl) fun _ ↦ rfl
+  rw [substVar, h, subst_id]
 
 /-- The outer substitution, which replaces the variables outside of boxes.
 
@@ -151,6 +156,11 @@ lemma outerClosed_imp : (A 🡒 B).OuterClosed ↔ A.OuterClosed ∧ B.OuterClos
 @[simp, grind =] lemma outerClosed_neg : (∼A).OuterClosed ↔ A.OuterClosed := and_iff_left trivial
 @[simp, grind .] lemma outerClosed_box : (□A).OuterClosed := trivial
 
+lemma outerClosed_iff_forall_modalizedIn : A.OuterClosed ↔ ∀ x, A.ModalizedIn (.inl x) := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all [forall_and]
+
 lemma outerClosed_iff_forall_substOuter_eq :
     A.OuterClosed ↔ ∀ θ : VarSubstitution ν π, A.substOuter θ = A := by
   induction A with
@@ -233,6 +243,25 @@ lemma outer_ofOuter (B : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ �
 theorem outer_bijective : Function.Bijective (outer : Formula (ν ⊕ π) → _) :=
   Function.bijective_iff_has_inverse.mpr ⟨ofOuter, fun _ ↦ ofOuter_outer, outer_ofOuter⟩
 
+lemma outer_eq_toPropositional_subst :
+    A.outer = A.toPropositional⟦Sum.elim
+      (Sum.elim (fun x ↦ .atom (.inl x)) fun p ↦ .atom (.inr (.inl p)))
+      fun B ↦ .atom (.inr (.inr B))⟧ := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | falsum => rfl
+  | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [ihA, ihB]
+  | box A => rfl
+
+lemma toModal_outer_subst :
+    A.outer.toModal⟦Sum.elim (fun x ↦ atom (.inl x))
+      (Sum.elim (fun p ↦ atom (.inr p)) fun B ↦ □B)⟧ = A := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | falsum => rfl
+  | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [ihA, ihB]
+  | box A => rfl
+
 lemma outer_substOuter :
     (A.substOuter θ).outer = A.outer⟦Sum.elim (fun x ↦ (θ x).outer) fun a ↦ .atom (.inr a)⟧ := by
   induction A with
@@ -300,25 +329,8 @@ instance : Entailment.Int (Logic.IPC : Logic (ν ⊕ π)) where
 
 lemma subset_normalOf (𝔸 : Set (Formula (ν ⊕ π))) : Logic.IPC ⊆ Logic.normalOf 𝔸 := by
   intro A hA
-  suffices ∀ C : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ π))),
-      (𝐈𝐧𝐭 : Propositional.Logic _) ⊢ C → Logic.normalOf 𝔸 ⊢ ofOuter C by
-    have h := this _ hA
-    rwa [ofOuter_outer] at h
-  intro C h
-  induction (h : Propositional.Logic.MinimalOf _ C) with
-  | axm h =>
-    obtain ⟨D, rfl⟩ := h
-    exact normalOf.efq
-  | mdp _ _ ih₁ ih₂ => exact normalOf.mdp ih₁ ih₂
-  | verum => exact normalOf.verum
-  | implyK => exact normalOf.implyK
-  | implyS => exact normalOf.implyS
-  | andElimL => exact normalOf.andElimL
-  | andElimR => exact normalOf.andElimR
-  | andIntro => exact normalOf.andIntro
-  | orIntroL => exact normalOf.orIntroL
-  | orIntroR => exact normalOf.orIntroR
-  | orElim => exact normalOf.orElim
+  rw [← toModal_outer_subst (A := A)]
+  exact normalOf.provable_toModal_subst hA _
 
 lemma substOuter (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution ν π) :
     (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.substOuter θ := by

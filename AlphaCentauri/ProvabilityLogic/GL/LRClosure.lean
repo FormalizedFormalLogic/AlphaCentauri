@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.Logic.BooleanCombination
 public import Foundation.ProvabilityLogic.GL.Basic
 
 /-!
@@ -229,81 +230,28 @@ lemma exists_of_forall_exists (hST : ∀ A ∈ S, ∃ B, BooleanCombination T B 
     use A' 🡒 B', imp hA' hB', imp_congr' h₁ h₂
 
 open Logic.GL in
-/-- A Boolean combination of a finite set of formulas is `𝐆𝐋`-equivalent to a disjunction
-of the formulas fixing which members of the set hold. -/
-private lemma exists_finset_powerset_of_finset [DecidableEq α] (h : BooleanCombination ↑F A) :
-    ∃ 𝒯 ⊆ F.powerset, 𝐆𝐋 ⊢ A 🡘 (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj := by
-  classical
-  have key {κ : Type u} [Nonempty κ] {M : Model κ α} (x : M.World) {𝒯 : Finset (Finset (Formula α))}
-      (h𝒯 : 𝒯 ⊆ F.powerset) :
-      x ⊩ (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj ↔
-        F.filter (Forces M x) ∈ 𝒯 := by
-    rw [forces_disj]
-    constructor
-    · rintro ⟨C, hC, hx⟩
-      obtain ⟨T, hT, rfl⟩ := Finset.mem_image.mp hC
-      obtain ⟨h₁, h₂⟩ := forces_and.mp hx
-      convert hT
-      ext B
-      rw [Finset.mem_filter]
-      constructor
-      · rintro ⟨hB, hx⟩
-        by_contra hn
-        exact forces_conj.mp h₂ (∼B)
-          (Finset.mem_image_of_mem _ (Finset.mem_sdiff.mpr ⟨hB, hn⟩)) hx
-      · intro hB
-        exact ⟨Finset.mem_powerset.mp (h𝒯 hT) hB, forces_conj.mp h₁ B hB⟩
-    · intro h
-      let T := F.filter (Forces M x)
-      use T.conj ⋏ ((F \ T).image (∼·)).conj, Finset.mem_image_of_mem _ h
-      apply forces_and.mpr
-      and_intros
-      · apply forces_conj.mpr
-        intro B hB
-        exact (Finset.mem_filter.mp hB).2
-      · apply forces_conj.mpr
-        intro C hC
-        obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-        obtain ⟨hB, hn⟩ := Finset.mem_sdiff.mp hB
-        intro hx
-        exact hn (Finset.mem_filter.mpr ⟨hB, hx⟩)
+lemma exists_mem_booleanCombinations_iff {Γ : List (Formula α)}
+    (h : BooleanCombination {B | B ∈ Γ} A) : ∃ B ∈ booleanCombinations Γ, 𝐆𝐋 ⊢ A 🡘 B := by
   induction h with
-  | @mem A hA =>
-    use F.powerset.filter (A ∈ ·), Finset.filter_subset _ _
-    apply iff_of_forces
-    intro _ _ M _ x
-    rw [key x (Finset.filter_subset _ _)]
-    simpa [Finset.mem_filter] using fun _ ↦ hA
-  | falsum =>
-    use ∅, Finset.empty_subset _
-    apply iff_of_forces
-    intro _ _ M _ x
-    rw [key x (Finset.empty_subset _)]
-    simp
-  | @imp A B _ _ ihA ihB =>
-    obtain ⟨𝒜, h𝒜, hA⟩ := ihA
-    obtain ⟨ℬ, hℬ, hB⟩ := ihB
-    use (F.powerset \ 𝒜) ∪ ℬ, Finset.union_subset Finset.sdiff_subset hℬ
-    apply iff_of_forces
-    intro _ _ M _ x
-    rw [key x (Finset.union_subset Finset.sdiff_subset hℬ), forces_imp,
-      forces_iff_of hA x, forces_iff_of hB x, key x h𝒜, key x hℬ]
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_powerset, Finset.filter_subset,
-      true_and]
+  | mem hA => exact booleanCombinations.exists_iff_of_mem _ hA
+  | falsum => exact booleanCombinations.exists_iff_bot _ _
+  | imp _ _ ihA ihB =>
+    obtain ⟨A', hA', h₁⟩ := ihA
+    obtain ⟨B', hB', h₂⟩ := ihB
+    obtain ⟨C, hC, h₃⟩ := booleanCombinations.exists_iff_imp 𝐆𝐋 hA' hB'
+    exact ⟨C, hC, E_trans (imp_congr' h₁ h₂) h₃⟩
 
 open Logic.GL in
 lemma finiteUpToEquiv (h : FiniteUpToEquiv S) :
     FiniteUpToEquiv {A | BooleanCombination S A} := by
   classical
   obtain ⟨F, hF⟩ := h
-  use F.powerset.powerset.image fun 𝒯 ↦
-    (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj
+  use (booleanCombinations F.toList).toFinset
   intro A hA
-  obtain ⟨B, hB, hAB⟩ := exists_of_forall_exists (T := ↑F)
-    (fun A hA ↦ (hF A hA).imp fun B hB ↦ ⟨mem hB.1, hB.2⟩) hA
-  obtain ⟨𝒯, h𝒯, h⟩ := exists_finset_powerset_of_finset hB
-  use (𝒯.image fun T ↦ T.conj ⋏ ((F \ T).image (∼·)).conj).disj,
-    Finset.mem_image.mpr ⟨𝒯, Finset.mem_powerset.mpr h𝒯, rfl⟩, E_trans hAB h
+  obtain ⟨B, hB, h₁⟩ := exists_of_forall_exists (T := {B | B ∈ F.toList})
+    (fun A hA ↦ (hF A hA).imp fun B hB ↦ ⟨mem <| Finset.mem_toList.mpr hB.1, hB.2⟩) hA
+  obtain ⟨C, hC, h₂⟩ := exists_mem_booleanCombinations_iff hB
+  exact ⟨C, List.mem_toFinset.mpr hC, E_trans h₁ h₂⟩
 
 end BooleanCombination
 

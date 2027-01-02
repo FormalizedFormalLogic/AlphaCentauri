@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Interpret
 
 /-!
@@ -18,7 +19,7 @@ that it implies its own provability.
 namespace FFL.IntuitionisticProvabilityLogic
 
 open Entailment FirstOrder FirstOrder.ProvabilityAbstraction FirstOrder.Arithmetic.Bootstrapping
-  Formula
+  FirstOrder.Arithmetic.HeytingArithmetic Formula
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {α : Type*} {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] {A : Formula α}
@@ -42,6 +43,12 @@ theorem exists_sigma1_interpret_eq (f : Sigma1Realization α) (hA : A.ImpModaliz
     exact ⟨σ ⋎ π, by simp [hσ, hπ], by simp [eσ, eπ]⟩
   | imp => exact (not_impModalized_imp hA).elim
   | box A => exact ⟨_, hierarchy_fefermanProvabilityPredᵢ T _, fefermanProvability_apply _⟩
+
+@[simp, grind .]
+lemma isSigma1_interpret (f : Sigma1Realization α) (hA : A.ImpModalized) :
+    IsSigma1 (A.interpret f.toRealization 𝔅[T]) := by
+  obtain ⟨σ, hσ, e⟩ := exists_sigma1_interpret_eq (T := T) f hA
+  exact e ▸ isSigma1_toIntuitionistic hσ
 
 /-- - [AM18] -/
 theorem provable_interpret_imp_standardProvability [𝗛𝗔 ⪯ T] (f : Sigma1Realization α)

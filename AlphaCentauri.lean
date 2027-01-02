@@ -460,6 +460,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.NNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Axiomatization
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Calculus
@@ -484,9 +485,11 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCaHσ.Conservativity
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Basic

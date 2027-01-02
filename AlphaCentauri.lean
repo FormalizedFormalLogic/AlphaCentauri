@@ -454,6 +454,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Gentzen.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Gentzen.Kripke
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Projective
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness

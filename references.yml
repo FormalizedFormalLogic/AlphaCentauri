@@ -38,6 +38,18 @@ Ada87:
     title: Journal of Symbolic Logic
     volume: 52
 
+AH02:
+  type: article
+  title: Every rooted narrow tree Kripke model of HA is locally PA
+  author: ["Ardeshir, Mohammad", "Hesaam, Bardyaa"]
+  date: 2002
+  page-range: 391-395
+  parent:
+    type: periodical
+    title: Mathematical Logic Quarterly
+    volume: 48
+    issue: 3
+
 AM15:
   type: Article
   title: Reduction of provability logics to Σ₁-provability logics
@@ -53,6 +65,34 @@ AM15:
     title: Logic Journal of the IGPL
     volume: 23
     issue: 5
+
+AM18:
+  type: article
+  title: The Σ1-provability logic of HA
+  author: ["Ardeshir, Mohammad", "Mojtahedi, Mojtaba"]
+  date: 2018
+  page-range: 997-1043
+  serial-number:
+    doi: 10.1016/j.apal.2018.05.001
+  parent:
+    type: periodical
+    title: Annals of Pure and Applied Logic
+    volume: 169
+    issue: 10
+
+AM19:
+  type: article
+  title: The Σ1-provability logic of HA*
+  author: ["Ardeshir, Mohammad", "Mojtahedi, Mojtaba"]
+  date: 2019
+  page-range: 1118-1135
+  serial-number:
+    doi: 10.1017/jsl.2019.44
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 84
+    issue: 3
 
 BCR98:
   type: Book
@@ -351,6 +391,20 @@ EW12:
     type: Repository
     title: arXiv
 
+Fef60:
+  type: article
+  title: Arithmetization of metamathematics in a general setting
+  author: Feferman, Solomon
+  date: 1960
+  page-range: 35-92
+  serial-number:
+    doi: 10.4064/fm-49-1-35-92
+  parent:
+    type: periodical
+    title: Fundamenta Mathematicae
+    volume: 49
+    issue: 1
+
 Fre15:
   type: Article
   title: A uniform characterization of Σ₁-reflection over the fragments of Peano arithmetic
@@ -360,6 +414,39 @@ Fre15:
   serial-number:
     arxiv: "1512.05122"
   note: "Published in K. Mainzer, P. Schuster, H. Schwichtenberg (eds.), Proof and Computation II, World Scientific 2021, pp. 189-253, doi:10.1142/9789811236488_0005; theorem numbers follow the arXiv version"
+
+Fri75:
+  type: article
+  title: The disjunction property implies the numerical existence property
+  author: Friedman, Harvey
+  date: 1975
+  page-range: 2877-2878
+  serial-number:
+    doi: 10.1073/pnas.72.8.2877
+  parent:
+    type: periodical
+    title: Proceedings of the National Academy of Sciences of the United States of America
+    volume: 72
+    issue: 8
+
+Fri78:
+  type: Chapter
+  title: Classically and intuitionistically provably recursive functions
+  author: Friedman, Harvey
+  page-range: 21-27
+  date: 1978
+  serial-number:
+    doi: 10.1007/BFb0103100
+  parent:
+    type: Anthology
+    title: Higher Set Theory
+    editor: ["Müller, Gert H.", "Scott, Dana S."]
+    date: 1978
+    publisher: Springer
+    parent:
+      type: Anthology
+      title: Lecture Notes in Mathematics
+      volume: 669
 
 FRW13:
   type: Article
@@ -435,6 +522,17 @@ GJ11:
     issue: 1
   serial-number:
     doi: "10.1093/jigpal/jzp082"
+
+Gli29:
+  type: article
+  title: Sur quelques points de la logique de M. Brouwer
+  author: Glivenko, Valery
+  date: 1929
+  page-range: 183-188
+  parent:
+    type: periodical
+    title: Bulletin de la Classe des Sciences, Académie Royale de Belgique
+    volume: 15
 
 HM90:
   type: Article
@@ -527,6 +625,36 @@ Hor12:
     volume: 53
     issue: 2
 
+IdJZ05:
+  type: article
+  title: Properties of intuitionistic provability and preservativity logics
+  author: ["Iemhoff, Rosalie", "de Jongh, Dick", "Zhou, Chunlai"]
+  date: 2005
+  page-range: 615-636
+  parent:
+    type: periodical
+    title: Logic Journal of the IGPL
+    volume: 13
+    issue: 6
+
+Iem01:
+  type: chapter
+  title: A modal analysis of some principles of the provability logic of Heyting arithmetic
+  author: Iemhoff, Rosalie
+  date: 2001
+  parent:
+    type: book
+    title: Advances in Modal Logic, Volume 2
+    publisher: CSLI Publications
+
+Iem01A:
+  type: thesis
+  title: Provability Logic and Admissible Rules
+  author: Iemhoff, Rosalie
+  date: 2001
+  genre: PhD thesis
+  publisher: University of Amsterdam
+
 Ign91:
   type: Report
   title: Partial conservativity and modal logics
@@ -602,6 +730,20 @@ Kat26b:
   date: 2026
   serial-number:
     arxiv: "2610.24976"
+
+Kha22:
+  type: article
+  title: Not all Kripke models of HA are locally PA
+  author: Khaniki, Erfan
+  date: 2022
+  page-range: "108126"
+  serial-number:
+    doi: 10.1016/j.aim.2021.108126
+    arxiv: "2006.11910"
+  parent:
+    type: periodical
+    title: Advances in Mathematics
+    volume: 397
 
 KK00:
   type: Article
@@ -711,6 +853,20 @@ Lin97:
     title: Lecture Notes in Logic
     volume: 10
 
+Mar93:
+  type: article
+  title: On the structure of Kripke models of Heyting arithmetic
+  author: Marković, Zoran
+  date: 1993
+  page-range: 531-538
+  serial-number:
+    doi: 10.1002/malq.19930390154
+  parent:
+    type: periodical
+    title: Mathematical Logic Quarterly
+    volume: 39
+    issue: 1
+
 Mas20:
   type: Thesis
   title: Interpretability logics and generalized {Veltman} semantics in {Agda}
@@ -767,6 +923,39 @@ Moh11:
       name: Cambridge University Press
       location: Cambridge
 
+Moj22:
+  type: article
+  title: On provability logic of HA
+  author: Mojtahedi, Mojtaba
+  date: 2022
+  url: https://arxiv.org/abs/2206.00445
+  serial-number:
+    arxiv: "2206.00445"
+
+Moj25v3:
+  type: article
+  title: "Relative unification in intuitionistic logic: Towards the provability logic of HA"
+  author: Mojtahedi, Mojtaba
+  date: 2025
+  page-range: 27-67
+  serial-number:
+    doi: 10.1017/jsl.2025.10150
+    arxiv: "2206.00446v3"
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 91
+    issue: 1
+
+MP24v2:
+  type: article
+  title: "Projectivity meets uniform post-interpolant: Classical and intuitionistic logic"
+  author: ["Mojtahedi, Mojtaba", "Papafilippou, Konstantinos"]
+  date: 2024
+  url: https://arxiv.org/abs/2403.19525v2
+  serial-number:
+    arxiv: "2403.19525v2"
+
 Mur24:
   type: Article
   title: Weak essentially undecidable theories of concatenation, part II
@@ -808,6 +997,20 @@ MV20:
   parent:
     type: Repository
     title: arXiv
+
+Myh73:
+  type: article
+  title: A note on indicator-functions
+  author: Myhill, John
+  date: 1973
+  page-range: 181-183
+  serial-number:
+    doi: 10.1090/S0002-9939-1973-0432406-2
+  parent:
+    type: periodical
+    title: Proceedings of the American Mathematical Society
+    volume: 39
+    issue: 1
 
 Nie05:
   type: Chapter
@@ -896,6 +1099,20 @@ Raf10:
   serial-number:
     arxiv: "1010.3798"
 
+Ros36:
+  type: article
+  title: Extensions of some theorems of Gödel and Church
+  author: Rosser, Barkley
+  date: 1936
+  page-range: 87-91
+  serial-number:
+    doi: 10.2307/2269028
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 1
+    issue: 3
+
 Ros84:
   type: Book
   title: "Subrecursion: Functions and Hierarchies"
@@ -908,6 +1125,15 @@ Ros84:
     type: Anthology
     title: Oxford Logic Guides
     volume: 9
+
+Sat26:
+  type: article
+  title: Intuitionistic and constructive modal logics for classical modal logicians
+  author: Sato, Yuta
+  date: 2026
+  serial-number:
+    arxiv: "2608.29708"
+  url: https://arxiv.org/abs/2608.29708
 
 She64:
   type: Article
@@ -1056,12 +1282,102 @@ Tow20:
   url: https://www.sas.upenn.edu/~htowsner/GoodsteinsTheorem.pdf
   note: Undated; the PDF is dated 2020
 
+Tro73:
+  type: book
+  title: Metamathematical Investigation of Intuitionistic Arithmetic and Analysis
+  editor: Troelstra, Anne Sjerp
+  date: 1973
+  publisher: Springer
+  serial-number:
+    doi: 10.1007/BFb0066739
+  parent:
+    type: book
+    title: Lecture Notes in Mathematics
+    volume: 344
+
+TS00:
+  type: book
+  title: Basic Proof Theory
+  author: ["Troelstra, Anne Sjerp", "Schwichtenberg, Helmut"]
+  date: 2000
+  edition: 2
+  publisher: Cambridge University Press
+  parent:
+    type: book
+    title: Cambridge Tracts in Theoretical Computer Science
+    volume: 43
+
+TvD88:
+  type: book
+  title: "Constructivism in Mathematics: An Introduction, Volume I"
+  author: ["Troelstra, Anne Sjerp", "van Dalen, Dirk"]
+  date: 1988
+  publisher: North-Holland
+  parent:
+    type: book
+    title: Studies in Logic and the Foundations of Mathematics
+    volume: 121
+
+Urs79:
+  type: article
+  title: A modal calculus analogous to K4W, based on intuitionistic propositional logic, Iℴ
+  author: Ursini, Aldo
+  date: 1979
+  page-range: 297-311
+  serial-number:
+    doi: 10.1007/BF00405387
+  parent:
+    type: periodical
+    title: Studia Logica
+    volume: 38
+    issue: 3
+
+vdGI21:
+  type: article
+  title: Sequent calculi for intuitionistic Gödel–Löb logic
+  author: ["van der Giessen, Iris", "Iemhoff, Rosalie"]
+  date: 2021
+  page-range: 221-246
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 62
+    issue: 2
+
+vDMKV86:
+  type: article
+  title: Finite Kripke models of HA are locally PA
+  author: ["van Dalen, Dirk", "Mulder, Henk", "Krabbe, Erik C. W.", "Visser, Albert"]
+  date: 1986
+  page-range: 528-532
+  serial-number:
+    doi: 10.1305/ndjfl/1093636765
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 27
+    issue: 4
+
 Ver92:
   type: Misc
   title: "Verzamelingen-{Veltman} frames en modellen (Set {Veltman} frames and models)"
   author: Verbrugge, Rineke
   date: 1992
   note: Unpublished manuscript
+
+Vis02:
+  type: article
+  title: "Substitutions of Σ⁰₁-sentences: explorations between intuitionistic propositional logic and intuitionistic arithmetic"
+  author: Visser, Albert
+  date: 2002
+  page-range: 227-271
+  serial-number:
+    doi: 10.1016/S0168-0072(01)00081-1
+  parent:
+    type: periodical
+    title: Annals of Pure and Applied Logic
+    volume: 114
+    issue: 1-3
 
 Vis14a:
   type: Chapter
@@ -1095,6 +1411,20 @@ Vis81:
   date: 1981
   note: PhD thesis
   organization: Department of Philosophy, Utrecht University
+
+Vis82:
+  type: article
+  title: "On the completeness principle: A study of provability in Heyting's arithmetic and extensions"
+  author: Visser, Albert
+  date: 1982
+  page-range: 263-295
+  serial-number:
+    doi: 10.1016/0003-4843(82)90024-9
+  parent:
+    type: periodical
+    title: Annals of Mathematical Logic
+    volume: 22
+    issue: 3
 
 Vis88:
   type: Report
@@ -1155,6 +1485,33 @@ VS83:
     title: Zeitschrift für mathematische Logik und Grundlagen der Mathematik
     volume: 29
     issue: 1
+
+VZ19:
+  type: article
+  title: Provability logic and the completeness principle
+  author: ["Visser, Albert", "Zoethout, Jetze"]
+  date: 2019
+  page-range: 718-753
+  serial-number:
+    doi: 10.1016/j.apal.2019.02.001
+  parent:
+    type: periodical
+    title: Annals of Pure and Applied Logic
+    volume: 170
+
+Weh96:
+  type: article
+  title: Classical and intuitionistic models of arithmetic
+  author: Wehmeier, Kai F.
+  date: 1996
+  page-range: 452-461
+  serial-number:
+    doi: 10.1305/ndjfl/1039886521
+  parent:
+    type: periodical
+    title: Notre Dame Journal of Formal Logic
+    volume: 37
+    issue: 3
 
 Wil78:
   type: Article

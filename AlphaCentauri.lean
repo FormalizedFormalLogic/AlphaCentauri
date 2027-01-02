@@ -450,8 +450,10 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFun
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction.Constant
 public import AlphaCentauri.IntuitionisticProvabilityLogic.BoxTranslation
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Enumerability
 public import AlphaCentauri.IntuitionisticProvabilityLogic.ExtensiblyComplete
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Formula
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Formula.PrimrecCoding
 public import AlphaCentauri.IntuitionisticProvabilityLogic.GödelTranslation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Good
@@ -490,6 +492,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Decidability
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCaHσ.Completeness
@@ -505,6 +508,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Conservativity
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Decidability
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.BoxTranslation

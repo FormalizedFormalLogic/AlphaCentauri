@@ -109,7 +109,7 @@ open Logic Logic.normalOf in
 /-- A normal logic that proves the axioms corresponding to the rules in `R` proves what the sequent
 calculus `R` derives. -/
 lemma provable_normalOf {𝔸 : Set (Formula α)} {S : Sequent α}
-    (h4 : .ruleK4 ∈ R ∨ .ruleGL ∈ R → ∀ A, normalOf 𝔸 ⊢ □A 🡒 □□A)
+    (h4 : .ruleK4 ∈ R → ∀ A, normalOf 𝔸 ⊢ □A 🡒 □□A)
     (hL : .ruleGL ∈ R → ∀ A, normalOf 𝔸 ⊢ □(□A 🡒 A) 🡒 □A) (h : R ⊢ S) :
     normalOf 𝔸 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction (h : Derivable R S) with
@@ -130,12 +130,16 @@ lemma provable_normalOf {𝔸 : Set (Formula α)} {S : Sequent α}
     exact C_trans box_conj (box_mono ih)
   | boxK4 hR _ ih =>
     rw [Finset.disj_singleton] at ih ⊢
-    exact C_trans (box_conj_union <| h4 <| .inl hR) (box_mono ih)
+    exact C_trans (box_conj_union <| h4 hR) (box_mono ih)
   | @boxGL Γ A hR _ ih =>
     rw [Finset.disj_singleton] at ih ⊢
     have h₁ : normalOf 𝔸 ⊢ (Γ ∪ Γ.box).conj 🡒 □A 🡒 A :=
       C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj ih
-    exact C_trans (box_conj_union <| h4 <| .inr hR) <| C_trans (box_mono h₁) (hL hR A)
+    have h₂ (B : Formula α) : normalOf 𝔸 ⊢ □B 🡒 □□B := by
+      have h₃ : normalOf 𝔸 ⊢ □(B ⋏ □B) 🡒 B 🡒 B ⋏ □B :=
+        CK_iff_CC.mp <| CK_of_C_of_C and₂ <| C_trans and₁ <| box_mono and₁
+      exact C_trans (box_mono <| C_swap h₃) <| C_trans (hL hR _) <| box_mono and₂
+    exact C_trans (box_conj_union h₂) <| C_trans (box_mono h₁) (hL hR A)
 
 end Gentzen
 

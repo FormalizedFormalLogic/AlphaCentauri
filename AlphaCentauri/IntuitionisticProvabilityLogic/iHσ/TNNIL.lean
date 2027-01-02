@@ -35,30 +35,30 @@ end Formula.SigmaRel
 variable [DecidableEq α]
 
 @[simp, grind .]
-lemma Logic.normalOf.provable_tnnilApprox_imp_tnnilBoxApprox {𝔸 : Set (Formula α)} :
-    normalOf 𝔸 ⊢ A.tnnilApprox 🡒 A.tnnilBoxApprox := by
+lemma Logic.normalOf.provable_TNNILApprox_imp_TNNILBoxApprox {𝔸 : Set (Formula α)} :
+    normalOf 𝔸 ⊢ A.TNNILApprox 🡒 A.TNNILBoxApprox := by
   apply of_toPropositional
-  simpa using Propositional.Formula.provable_nnilApprox_imp _
+  simpa using Propositional.Formula.provable_NNILApprox_imp _
 
 namespace Formula
 
 /-! ### The relation `▶` -/
 
-private lemma sigmaRel_of_top_sigmaRel_iff (h : ⊤ ▶ A 🡘 A.tnnilBoxApprox) :
-    A ▶ A.tnnilApprox ∧ A.tnnilApprox ▶ A := by
+private lemma sigmaRel_of_top_sigmaRel_iff (h : ⊤ ▶ A 🡘 A.TNNILBoxApprox) :
+    A ▶ A.TNNILApprox ∧ A.TNNILApprox ▶ A := by
   constructor
   · apply (SigmaRel.of_top_imp <| h.trans <| .ofProvable and₁).trans
     apply SigmaRel.of_toPropositional
-    simpa using Propositional.Formula.sigmaRel_nnilApprox _
-  · exact .trans (.ofProvable Logic.normalOf.provable_tnnilApprox_imp_tnnilBoxApprox) <|
+    simpa using Propositional.Formula.sigmaRel_NNILApprox _
+  · exact .trans (.ofProvable Logic.normalOf.provable_TNNILApprox_imp_TNNILBoxApprox) <|
       .of_top_imp <| h.trans <| .ofProvable and₂
 
-lemma top_sigmaRel_iff_tnnilBoxApprox (A : Formula α) : ⊤ ▶ A 🡘 A.tnnilBoxApprox := by
+lemma top_sigmaRel_iff_TNNILBoxApprox (A : Formula α) : ⊤ ▶ A 🡘 A.TNNILBoxApprox := by
   induction A with
   | atom | falsum => exact .ofProvable <| C_of_conseq E_id
   | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB =>
     apply (ihA.andIntro ihB).trans <| .ofProvable _
-    simp only [tnnilBoxApprox_and, tnnilBoxApprox_or, tnnilBoxApprox_imp]
+    simp only [TNNILBoxApprox_and, TNNILBoxApprox_or, TNNILBoxApprox_imp]
     int_prover
   | box A ih =>
     obtain ⟨h₁, h₂⟩ := sigmaRel_of_top_sigmaRel_iff ih
@@ -66,13 +66,13 @@ lemma top_sigmaRel_iff_tnnilBoxApprox (A : Formula α) : ⊤ ▶ A 🡘 A.tnnilB
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem sigmaRel_tnnilApprox (A : Formula α) : A ▶ A.tnnilApprox :=
-  (sigmaRel_of_top_sigmaRel_iff <| top_sigmaRel_iff_tnnilBoxApprox A).left
+theorem sigmaRel_TNNILApprox (A : Formula α) : A ▶ A.TNNILApprox :=
+  (sigmaRel_of_top_sigmaRel_iff <| top_sigmaRel_iff_TNNILBoxApprox A).left
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem tnnilApprox_sigmaRel (A : Formula α) : A.tnnilApprox ▶ A :=
-  (sigmaRel_of_top_sigmaRel_iff <| top_sigmaRel_iff_tnnilBoxApprox A).right
+theorem TNNILApprox_sigmaRel (A : Formula α) : A.TNNILApprox ▶ A :=
+  (sigmaRel_of_top_sigmaRel_iff <| top_sigmaRel_iff_TNNILBoxApprox A).right
 
 end Formula
 
@@ -82,23 +82,23 @@ namespace Logic.iHσ
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem provable_box_iff_box_tnnilApprox : 𝐢𝐇𝛔 ⊢ □A 🡘 □A.tnnilApprox :=
-  E_intro (box_imp_box_of_sigmaRel <| sigmaRel_tnnilApprox A)
-    (box_imp_box_of_sigmaRel <| tnnilApprox_sigmaRel A)
+theorem provable_box_iff_box_TNNILApprox : 𝐢𝐇𝛔 ⊢ □A 🡘 □A.TNNILApprox :=
+  E_intro (box_imp_box_of_sigmaRel <| sigmaRel_TNNILApprox A)
+    (box_imp_box_of_sigmaRel <| TNNILApprox_sigmaRel A)
 
 /-- - [AM18] -/
 @[simp, grind .]
-theorem provable_iff_tnnilBoxApprox : 𝐢𝐇𝛔 ⊢ A 🡘 A.tnnilBoxApprox := by
+theorem provable_iff_TNNILBoxApprox : 𝐢𝐇𝛔 ⊢ A 🡘 A.TNNILBoxApprox := by
   induction A with
   | atom | falsum => exact E_id
   | and A B ihA ihB => exact EKK_of_E_of_E ihA ihB
   | or A B ihA ihB => exact EAA_of_E_of_E ihA ihB
   | imp A B ihA ihB => exact ECC_of_E_of_E ihA ihB
-  | box A => exact provable_box_iff_box_tnnilApprox
+  | box A => exact provable_box_iff_box_TNNILApprox
 
 @[simp, grind .]
-theorem provable_tnnilApprox_imp : 𝐢𝐇𝛔 ⊢ A.tnnilApprox 🡒 A :=
-  C_trans normalOf.provable_tnnilApprox_imp_tnnilBoxApprox <| K_right provable_iff_tnnilBoxApprox
+theorem provable_TNNILApprox_imp : 𝐢𝐇𝛔 ⊢ A.TNNILApprox 🡒 A :=
+  C_trans normalOf.provable_TNNILApprox_imp_TNNILBoxApprox <| K_right provable_iff_TNNILBoxApprox
 
 end Logic.iHσ
 

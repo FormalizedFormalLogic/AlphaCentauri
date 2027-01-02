@@ -289,6 +289,7 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
+public import AlphaCentauri.Logic.Valuation
 public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke
 public import AlphaCentauri.ModalLogic.K.Basic
@@ -324,6 +325,7 @@ public import AlphaCentauri.ProvabilityLogic.Kripke.WithRoot
 public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Basic
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.GL
+public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Kripke
 public import AlphaCentauri.ProvabilityLogic.S.Basic
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.Syntax.Predicate.Quantifier

@@ -1,8 +1,7 @@
 module
 
 public import AlphaCentauri.ProvabilityLogic.Formula
-public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Basic
-public import Foundation.ProvabilityLogic.GL.Basic
+public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Kripke
 
 /-!
 # Provability models of `𝐆𝐋`
@@ -12,7 +11,9 @@ public import Foundation.ProvabilityLogic.GL.Basic
 
 @[expose] public section
 
-namespace FFL.ProvabilityLogic.ProvabilityModel
+namespace FFL.ProvabilityLogic
+
+namespace ProvabilityModel
 
 open Entailment Formula Kripke.Model
 
@@ -94,6 +95,45 @@ theorem stronglySound_GL [P.ClosedUnderLöb] : P.StronglySound 𝐆𝐋 := by
 
 end
 
-end FFL.ProvabilityLogic.ProvabilityModel
+end ProvabilityModel
+
+/-! ### Completeness -/
+
+namespace Logic.GL
+
+open Kripke Kripke.Model ProvabilityModel
+
+universe u
+
+variable {α : Type u} {A : Formula α}
+
+/-- - [MBS25] -/
+theorem iff_root_forces_provabilityModel : 𝐆𝐋 ⊢ A ↔
+    ∀ {κ : Type u} [Nonempty κ] (P : ProvabilityModel κ α), [P.toModel.IsFiniteGL] →
+      [P.toModel.IsTree] → [P.IsClassical] → [P.IsFull Set.univ] → [P.IsLocallySound] →
+      [P.ClosedUnderLöb] → ∀ r : P.World, (∀ x : P.World, x ≠ r → r ≺ x) → r ⊩[P] A := by
+  constructor
+  · exact fun h κ _ P _ _ _ _ _ _ r _ ↦ (stronglySound_GL A h).1 r
+  · intro h
+    apply iff_tree_root_forces.mpr
+    intro κ _ M _ _
+    have : (ofKripkeBoxdot M.toModel).toModel.IsFiniteGL := ‹_›
+    have : (ofKripkeBoxdot M.toModel).toModel.IsTree := ‹_›
+    exact ofKripkeBoxdot.forces_iff.mp <| h (ofKripkeBoxdot M.toModel) M.root M.root_rel
+
+/-- - [MBS25] -/
+theorem iff_valid_provabilityModel : 𝐆𝐋 ⊢ A ↔
+    ∀ {κ : Type u} [Nonempty κ] (P : ProvabilityModel κ α) [P.IsClassical]
+      [P.IsFull {A | A.Modalized}] [P.ClosedUnderLöb], P ⊧ A := by
+  constructor
+  · exact fun h κ _ P _ _ _ ↦ (stronglySound_GL A h).1
+  · intro h
+    apply iff_root_forces_provabilityModel.mpr
+    intro κ _ P _ _ _ _ _ _ r _
+    exact h P r
+
+end Logic.GL
+
+end FFL.ProvabilityLogic
 
 end

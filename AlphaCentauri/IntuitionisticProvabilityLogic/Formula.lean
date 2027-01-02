@@ -381,6 +381,13 @@ lemma impModalized_subst {s : Substitution α β} :
     A⟦s⟧.ImpModalized ↔ A.ImpModalized ∧ ∀ a, ¬A.ModalizedIn a → (s a).ImpModalized := by
   induction A <;> simp_all [-not_and, not_and_or, or_imp, forall_and, and_and_and_comm]
 
+@[simp, grind =]
+lemma modalizedIn_subst {p : β} :
+    A⟦s⟧.ModalizedIn p ↔ ∀ a, A.ModalizedIn a ∨ (s a).ModalizedIn p := by
+  induction A with
+  | atom => grind
+  | _ => simp_all [and_or_right, forall_and]
+
 end Formula
 
 namespace FormulaFinset

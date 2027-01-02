@@ -137,7 +137,7 @@ variable {σ : Sentenceᵢ ℒₒᵣ}
 - [Vis82]
 - [VZ19] -/
 theorem provable_standardProvabilityAt_iff {n : ℕ} (φ : Semisentenceᵢ ℒₒᵣ n) :
-    𝗛𝗔 ⊢ ∀¹* (𝗛𝗔⋆.standardProvabilityAt φ 🡘 𝗛𝗔.standardProvabilityAt (𝗛𝗔.boxTranslation φ)) := by
+    𝗛𝗔 ⊢ ∀¹* (𝗛𝗔⋆.standardProvabilityAt φ 🡘 𝔅[𝗛𝗔] (𝗛𝗔.boxTranslation φ)) := by
   apply provable_allClosure_and_iff.mpr
   constructor
   · exact provable_imp_of_models.{0}
@@ -152,7 +152,7 @@ theorem provable_standardProvabilityAt_iff {n : ℕ} (φ : Semisentenceᵢ ℒ�
 - [Vis82]
 - [VZ19] -/
 theorem provable_standardProvability_iff (σ : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ 𝗛𝗔⋆.standardProvability σ 🡘 𝗛𝗔.standardProvability (𝗛𝗔.boxTranslation σ) :=
+    𝗛𝗔 ⊢ 𝗛𝗔⋆.standardProvability σ 🡘 𝔅[𝗛𝗔] (𝗛𝗔.boxTranslation σ) :=
   E_trans (E_symm (𝗛𝗔⋆.provable_standardProvabilityAt_zero σ)) <|
     E_trans (provable_standardProvabilityAt_iff (n := 0) σ)
       (𝗛𝗔.provable_standardProvabilityAt_zero _)

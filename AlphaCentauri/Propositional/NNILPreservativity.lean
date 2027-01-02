@@ -30,7 +30,7 @@ variable {α : Type u} {A B C N : Formula α} {a : α}
 - [Vis02]
 -/
 def NNILPreserves (A B : Formula α) : Prop :=
-  ∀ N : Formula.NNIL α, 𝐈𝐧𝐭 ⊢ N.val 🡒 A → 𝐈𝐧𝐭 ⊢ N.val 🡒 B
+  ∀ N : NNILFormula α, 𝐈𝐧𝐭 ⊢ N.val 🡒 A → 𝐈𝐧𝐭 ⊢ N.val 🡒 B
 
 namespace NNILPreserves
 

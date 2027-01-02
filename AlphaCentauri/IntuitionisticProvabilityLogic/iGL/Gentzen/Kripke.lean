@@ -5,7 +5,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
 public import Mathlib.Basic.Finite.Prod
 
 /-!
-# Kripke completeness of the sequent calculus of `iGL`
+# Kripke completeness of the sequent calculus of `𝐢𝐆𝐋`
 
 Soundness, completeness for finite models, and the admissibility of cut and substitution.
 -/

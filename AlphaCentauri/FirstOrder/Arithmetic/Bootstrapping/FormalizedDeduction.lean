@@ -54,8 +54,7 @@ variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1]
 
 - [Fef60] -/
 theorem provable_standardProvability_insert_iff (σ φ : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ (Insert.insert σ T : ArithmeticTheoryᵢ).standardProvability φ 🡘
-      T.standardProvability (σ 🡒 φ) := by
+    𝗛𝗔 ⊢ 𝔅[Insert.insert σ T] φ 🡘 𝔅[T] (σ 🡒 φ) := by
   let A := fefermanProvabilityPredᵢ (formula (Insert.insert σ T : ArithmeticTheoryᵢ)).val φ
   let B := fefermanProvabilityPredᵢ (formula T).val (σ 🡒 φ)
   have h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔], V↓[ℒₒᵣ] ⊧ A ↔ V↓[ℒₒᵣ] ⊧ B := by

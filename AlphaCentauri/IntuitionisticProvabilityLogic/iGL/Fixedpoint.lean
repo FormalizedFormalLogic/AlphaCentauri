@@ -169,15 +169,6 @@ theorem exists_simultaneous_fixpoint {ι : Type*} [DecidableEq ι] [Finite ι]
     funext a
     cases a <;> simp
 
-/-- Fixed-point theorem of `𝐢𝐆𝐋`, with the designated atom as a separate sort.
-
-- [IdJZ05]
--/
-theorem exists_fixpoint_sumElim {A : Formula (α ⊕ Unit)} (hA : A.ModalizedIn (.inr ())) :
-    ∃ D : Formula α, D.atoms ⊆ A.atoms.toLeft ∧ 𝐢𝐆𝐋 ⊢ D 🡘 A⟦Sum.elim atom fun _ ↦ D⟧ := by
-  obtain ⟨D, hD, h⟩ := exists_simultaneous_fixpoint (E := fun _ ↦ A) fun _ _ ↦ hA
-  exact ⟨D (), fun a ha ↦ by simpa using hD () a ha, h ()⟩
-
 end Logic.iGL
 
 end FFL.IntuitionisticProvabilityLogic

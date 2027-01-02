@@ -63,7 +63,7 @@ inductive Derivable (R : LayeredGentzen α) : LayeredSequent 2 α → Prop
     B ∈ Γ → Derivable R (insert (□B) Γ ⟹[1] Δ) → Derivable R (Γ ⟹[1] Δ)
 
 -- Without `default_instance`, the search for `DecidableEq α` is stuck on a closed term, as in
--- `ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S`.
+-- `𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S`.
 @[default_instance]
 instance : Entailment (LayeredGentzen α) (LayeredSequent 2 α) := ⟨Derivable⟩
 

@@ -26,7 +26,7 @@ notation "𝐢𝐆𝐋𝐋𝐞𝐢" => Logic.iGLLei
 /-- The layered sequent calculus of `𝐢𝐆𝐋𝐋𝐞𝐢`. -/
 protected abbrev LayeredGentzen.iGLLei {α : Type*} : LayeredGentzen α := {.ruleGL}
 
-@[inherit_doc] notation "ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢" => LayeredGentzen.iGLLei
+@[inherit_doc] notation "𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢" => LayeredGentzen.iGLLei
 
 /-! ### The sequent calculus -/
 
@@ -37,19 +37,19 @@ universe u
 variable {α : Type u} [DecidableEq α] {Γ Δ : FormulaFinset α}
 
 theorem sound {κ : Type*} (M : Model κ α) [M.IsGL] [M.IsGathering]
-    (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ) : M ⊧ (Γ ⟹ Δ) :=
+    (h : 𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ) : M ⊧ (Γ ⟹ Δ) :=
   LayeredGentzen.sound M (by simp) (fun _ ↦ inferInstance) h
 
 theorem complete
     (h : ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → [M.IsGathering] → M ⊧ (Γ ⟹ Δ)) :
-    ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ := by
+    𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ := by
   apply LayeredGentzen.complete
   intro _ _ M _ _ hGL
   have := hGL (by simp)
   have := IsGL.isFiniteGL (M := M)
   exact h M
 
-lemma iff_valid : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ ↔
+lemma iff_valid : 𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ ↔
     ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → [M.IsGathering] → M ⊧ (Γ ⟹ Δ) :=
   ⟨fun h _ M _ _ ↦ sound M h, complete⟩
 
@@ -121,7 +121,7 @@ private lemma aux_mono (hΓ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ'.conj 🡒 Γ.conj
   ⟨fun hℓ ↦ C_trans hΓ <| C_trans (h.1 hℓ) hΔ,
     fun hℓ E ↦ C_trans (box_or_mono hΓ) <| C_trans (h.2 hℓ E) (box_or_mono hΔ)⟩
 
-private lemma aux_of_gentzen {S : LayeredSequent 2 α} (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S) :
+private lemma aux_of_gentzen {S : LayeredSequent 2 α} (h : 𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S) :
     (S.level = 0 → 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S.ant.conj 🡒 S.suc.disj) ∧
       (S.level = 1 → ∀ E, 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ S.ant.conj) 🡒 □(E ⋎ S.suc.disj)) := by
   induction (h : LayeredGentzen.Derivable _ S) with
@@ -239,10 +239,10 @@ private lemma aux_of_gentzen {S : LayeredSequent 2 α} (h : ℒ𝒢𝐢𝐆𝐋�
       exact C_trans (CK_of_C_of_C C_id h₂) <| C_trans box_and <| C_trans (box_mono h₃) (ih.2 rfl E)
 
 /-- A derivable sequent of level `0` is provable as an implication. -/
-lemma of_gentzen (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ) : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 Δ.disj :=
+lemma of_gentzen (h : 𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ) : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 Δ.disj :=
   (aux_of_gentzen h).1 rfl
 
-lemma of_gentzen_gathered (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[1] Δ) (E : Formula α) :
+lemma of_gentzen_gathered (h : 𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[1] Δ) (E : Formula α) :
     𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ Γ.conj) 🡒 □(E ⋎ Δ.disj) :=
   (aux_of_gentzen h).2 rfl E
 

@@ -26,7 +26,7 @@ variable {α : Type u} [DecidableEq α] {A : Formula α}
 /-- - [Iem01] -/
 theorem provability_TFAE : [
     𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A,
-    ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ ∅ ⟹[0] {A},
+    𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ ∅ ⟹[0] {A},
     ∀ {κ : Type u} (M : Model κ α), [M.IsGL] → [M.IsGathering] → M ⊧ A,
     ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → [M.IsGathering] → M ⊧ A
   ].TFAE := by
@@ -36,7 +36,7 @@ theorem provability_TFAE : [
   tfae_have 2 → 1 := fun h ↦ by simpa using of_gentzen h ⨀ (by simp [Finset.conj])
   tfae_finish
 
-lemma iff_provable_gentzen : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A ↔ ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ ∅ ⟹[0] {A} := provability_TFAE.out 1 2
+lemma iff_provable_gentzen : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A ↔ 𝓁𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ ∅ ⟹[0] {A} := provability_TFAE.out 1 2
 
 omit [DecidableEq α] in
 theorem iff_valid :

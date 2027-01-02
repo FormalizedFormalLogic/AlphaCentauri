@@ -162,7 +162,7 @@ the formulas `⊡B` for additional axioms `B`.
 
 - [Moj22] -/
 theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B) :
-    normalOf (𝔸 ∪ 𝔹) ⊢ A ↔ ((fun B ↦ ⊡B) '' 𝔹) *⊢[normalOf 𝔸] A := by
+    normalOf (𝔸 ∪ 𝔹) ⊢ A ↔ ((⊡·) '' 𝔹) *⊢[normalOf 𝔸] A := by
   constructor
   · intro h
     induction h with

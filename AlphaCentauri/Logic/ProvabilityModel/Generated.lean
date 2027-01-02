@@ -282,6 +282,33 @@ theorem theory_eq_of_subset (h : ∀ x : P.World, IsAccessible x → P.theory x 
 
 end
 
+/-- If the members of `P.theory x` and their boxes are strongly forced at `x` in the generated
+model, then so is every formula in the set of `x` in that model. -/
+lemma stronglyForces_of_provable
+    (h : ∀ ψ, P.theory x ⊢ ψ → x ⊩*[P.generated Φ] ψ ∧ x ⊩*[P.generated Φ] □ψ)
+    (hφ : (P.generated Φ).theory x ⊢ φ) : x ⊩*[P.generated Φ] φ := by
+  replace hφ := mem_theory_iff.mp <| ProvabilityForcing.provable_iff_mem.mp hφ
+  induction hφ with
+  | mem hφ =>
+    rcases hφ with ((hφ | hφ) | ⟨_, hφ⟩) | ⟨ψ, (hψ | hψ) | ⟨hψ, h₁⟩, rfl⟩
+    · exact (h _ <| ProvabilityForcing.provable_iff_mem.mpr hφ).1
+    · exact fun y _ ↦ hφ _ isClassicalValuation
+    · exact PlusForces.stronglyForces hφ
+    · exact (h _ <| ProvabilityForcing.provable_iff_mem.mpr hψ).2
+    · intro y _
+      apply forces_box.mpr
+      intro z Ryz
+      have := IsClassical.cl (P := P.generated Φ) ⟨y, Ryz⟩
+      exact provable_of_tautology hψ
+    · obtain ⟨u, Rux, h₁⟩ := h₁
+      intro y Rxy
+      apply forces_box.mpr
+      intro z Ryz
+      apply IsFull.provable_of_plusForces hψ
+      use y, Ryz
+      exact fun w Ryw ↦ h₁ w <| (TransGen.head' Rux Rxy).trans Ryw
+  | mdp _ _ ih₁ ih₂ => exact fun y Rxy ↦ isClassicalValuation.imp_iff.mp (ih₁ y Rxy) <| ih₂ y Rxy
+
 /-! ### Decidability -/
 
 instance [DecidableRel P.Rel'] : DecidableRel (P.generated Φ).Rel' :=

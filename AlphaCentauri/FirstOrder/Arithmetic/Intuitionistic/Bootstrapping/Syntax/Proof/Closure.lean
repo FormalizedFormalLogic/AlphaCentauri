@@ -50,6 +50,13 @@ lemma IsSemiformulaᵢ.qqAlls {n k p : V} (h : IsSemiformulaᵢ L (n + k) p) :
     exact tsub_le_iff_right.mpr h.bv_le⟩
 
 @[simp, grind =]
+lemma qqAlls_qqAlls (p k j : V) : qqAlls (qqAlls p k) j = qqAlls p (k + j) := by
+  induction j using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ j ih => simp [ih, ← add_assoc]
+
+@[simp, grind =]
 lemma depthᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
     depthᵢ L (qqAlls p k) = depthᵢ L p + k := by
   induction k using ISigma1.sigma1_succ_induction with

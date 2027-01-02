@@ -118,6 +118,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.F
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedBoxTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedDeduction
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedSlash.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedSlash.HeytingArithmetic
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedSlash.InductionAxiom
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Friedman
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.InductionAxiom
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.NegativeTranslation
@@ -144,6 +147,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.S
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Coding
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Depth
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.FvSubst
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.SlashTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.BoundedQuantifier

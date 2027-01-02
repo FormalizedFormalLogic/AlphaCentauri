@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Gentzen.Kripke
 
 /-!
-# The logic `iGL`
+# The logic `𝐢𝐆𝐋`
 
-The logic `iGL`, its Kripke soundness, its consistency, and its equivalence with the sequent
+The logic `𝐢𝐆𝐋`, its Kripke soundness, its consistency, and its equivalence with the sequent
 calculus and with validity in (finite) Kripke models.
 -/
 

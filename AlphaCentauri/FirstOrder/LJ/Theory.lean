@@ -405,6 +405,21 @@ lemma provable_allClosure_and_iff : T ⊢ ∀¹* (φ ⋏ ψ) ↔ T ⊢ ∀¹* φ
   simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_and]
   exact ⟨fun h ↦ ⟨h.and_left, h.and_right⟩, fun ⟨h₁, h₂⟩ ↦ h₁.and_intro h₂⟩
 
+@[grind →]
+lemma provable_allClosure_imp_trans (h₁ : T ⊢ ∀¹* (φ 🡒 ψ)) (h₂ : T ⊢ ∀¹* (ψ 🡒 χ)) :
+    T ⊢ ∀¹* (φ 🡒 χ) := by
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply]
+    at h₁ h₂ ⊢
+  exact .imply_intro <| (h₂.of_empty _).mp <| (h₁.of_empty _).mp <| .assumption 0 _
+
+lemma provable_allClosure_subst {m : ℕ} (h : T ⊢ ∀¹* φ) (w : Fin n → ClosedSemiterm L m) :
+    T ⊢ ∀¹* (φ ⇜ w) := by
+  rw [← derivable_zero_iff, Rewriting.emb_allClosure] at h
+  rw [provable_allClosure_iff]
+  convert h.subst_of_allClosure fun i ↦ Rew.subst (fun i : Fin m ↦ &(i : ℕ)) (Rew.emb (w i)) using 2
+  simp only [Rewriting.subst, Rewriting.emb, ← TransitiveRewriting.comp_app]
+  exact congrArg (· ▹ φ) <| Rew.ext _ _ (fun i ↦ by simp [Rew.comp_app]) fun x ↦ x.elim
+
 lemma provable_allClosure_imp_imp_iff : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ) ↔ T ⊢ ∀¹* (φ 🡒 ψ 🡒 χ) := by
   simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
     LogicalConnective.HomClass.map_and]
@@ -418,6 +433,18 @@ lemma provable_allClosure_imp_imp_iff : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ) ↔ T �
     apply ((h.of_empty _).mp _).mp _
     · exact (Derivable.assumption _ _).and_left
     · exact (Derivable.assumption _ _).and_right
+
+lemma provable_allClosure_imp_and_iff :
+    T ⊢ ∀¹* (φ 🡒 ψ ⋏ χ) ↔ T ⊢ ∀¹* (φ 🡒 ψ) ∧ T ⊢ ∀¹* (φ 🡒 χ) := by
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    LogicalConnective.HomClass.map_and]
+  constructor
+  · intro h
+    have h' := (h.of_empty _).mp (.assumption 0 _)
+    exact ⟨h'.and_left.imply_intro, h'.and_right.imply_intro⟩
+  · rintro ⟨h₁, h₂⟩
+    exact (((h₁.of_empty _).mp (.assumption 0 _)).and_intro
+      ((h₂.of_empty _).mp (.assumption 0 _))).imply_intro
 
 lemma provable_allClosure_imp_all_iff {ψ : Semisentenceᵢ L (n + 1)} :
     T ⊢ ∀¹* ((φ ⇜ fun i ↦ #i.succ) 🡒 ψ) ↔ T ⊢ ∀¹* (φ 🡒 ∀¹ ψ) := by

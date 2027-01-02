@@ -760,6 +760,33 @@ lemma standardSystem_nat : standardSystem ℕ = {S | S.Finite} := by
     exact lt_of_mem (by simpa using hn)
   · apply mem_standardSystem_of_finite
 
+open Classical in
+/-- Every set of natural numbers is in the standard system of some elementary extension of a given
+model of `𝗜𝚺₁`. -/
+lemma exists_elementarySubstructure_mem_standardSystem (M : Type u) [ORingStructure M]
+    [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (S : Set ℕ) :
+    ∃ (K : Type u) (_ : ORingStructure K) (_ : K↓[ℒₒᵣ] ⊧* 𝗜𝚺₁) (_ : M ≼ₑ[ℒₒᵣ] K),
+      S ∈ standardSystem K := by
+  let φ (n : ℕ) : ArithmeticSemiformula M 1 := if n ∈ S then “↑n ∈ #0” else “↑n ∉ #0”
+  have hφ {K : Type u} [ORingStructure K] [K↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n : ℕ} {v : Fin 1 → K} {f : M → K} :
+      (φ n).Eval v f ↔ (n ∈ codedSet (v 0) ↔ n ∈ S) := by
+    by_cases hn : n ∈ S <;>
+      simp [φ, hn, Semiformula.Operator.operator, Matrix.fun_eq_vec_two, operator_mem_def,
+        numeral_eq_natCast]
+  obtain ⟨K, _, _, e, c, hc⟩ := «Type».FinitelySatisfied.exists_realized (M := M)
+    (p := Set.range φ) <| by
+      intro s hs
+      obtain ⟨t, -, rfl⟩ := Finset.subset_set_image_iff.mp (Set.image_univ ▸ hs)
+      obtain ⟨a, ha⟩ := mem_standardSystem_of_finite (V := M) (t.finite_toSet.inter_of_left S)
+      use ![a]
+      intro χ hχ
+      obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hχ
+      exact hφ.mpr (by simpa [ha] using fun _ ↦ hn)
+  obtain ⟨_, rfl⟩ := exists_eq_standardModel K
+  have hK : K↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ :=
+    (ElementaryEquiv.of_elementarySubstructure e).modelsTheory.mp inferInstance
+  exact ⟨K, inferInstance, hK, e, c 0, Set.ext fun n ↦ hφ.mp <| hc _ ⟨n, rfl⟩⟩
+
 end
 
 end Arithmetic

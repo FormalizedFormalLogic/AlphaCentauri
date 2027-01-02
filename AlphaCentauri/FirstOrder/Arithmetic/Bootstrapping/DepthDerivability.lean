@@ -2,7 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D3
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Proof.Depth
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.DerivabilityRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.Compactness
 
 /-!
@@ -191,12 +191,45 @@ lemma specialize (h : DepthDerivableᵢ n s (^∀ p)) (ht : IsTerm ℒₒᵣ t) 
   apply h.cut <| of_step hs (hp.substs1 ht) hsn hpn <| .allLeft (p := p) (by simp) ht _
   exact initial (by simp [hp, hp.substs1 ht, h.isFormulaSetᵢ]) (by simpa [hpn] using hsn) (by simp)
 
+@[simp, grind =]
+lemma and_iff : DepthDerivableᵢ n s (p ^⋏ q) ↔ DepthDerivableᵢ n s p ∧ DepthDerivableᵢ n s q := by
+  constructor
+  · intro h
+    have hpq : IsFormulaᵢ ℒₒᵣ p ∧ IsFormulaᵢ ℒₒᵣ q := by simpa using h.isFormulaᵢ
+    have hd := h.depthᵢ_succedent_le
+    have hd' : depthᵢ ℒₒᵣ p ≤ n ∧ depthᵢ ℒₒᵣ q ≤ n := by
+      rwa [depthᵢ_and hpq.1.isUFormulaᵢ hpq.2.isUFormulaᵢ, max_le_iff] at hd
+    have hs := h.isFormulaSetᵢ
+    have hsn := h.depthᵢ_antecedent_le
+    have h' (r : V) (hr : r = p ∨ r = q) :
+        DepthDerivableᵢ n (insert p (insert q (insert (p ^⋏ q) s))) r :=
+      initial (by simp [hpq, hs]) (by simpa [hd, hd'] using hsn) (by simp; tauto)
+    constructor
+    · exact h.cut <| of_step (by simp [hpq, hs]) hpq.1 (by simpa [hd] using hsn) hd'.1 <|
+        .andLeft (by simp) <| h' p <| .inl rfl
+    · exact h.cut <| of_step (by simp [hpq, hs]) hpq.2 (by simpa [hd] using hsn) hd'.2 <|
+        .andLeft (by simp) <| h' q <| .inr rfl
+  · intro ⟨h₁, h₂⟩
+    have hp := h₁.isFormulaᵢ
+    have hq := h₂.isFormulaᵢ
+    apply of_step h₁.isFormulaSetᵢ (by simp [hp, hq]) h₁.depthᵢ_antecedent_le _
+      (.andRight rfl h₁ h₂)
+    rw [depthᵢ_and hp.isUFormulaᵢ hq.isUFormulaᵢ]
+    exact max_le h₁.depthᵢ_succedent_le h₂.depthᵢ_succedent_le
+
 /-- Derivability of bounded depth is closed under the substitution of terms for free variables. -/
 theorem fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) (h : DepthDerivableᵢ n s r) :
     DepthDerivableᵢ n (fvSubstImageᵢ ℒₒᵣ w s) (fvSubstᵢ ℒₒᵣ w r) := by
   obtain ⟨a, ha, h⟩ := h
   use a, ha
   simpa [fvSubstImageᵢ_eq_self fun x hx ↦ (ha x hx).1] using h.fvSubst hw
+
+lemma isDerivabilityᵢ (n : V) : IsDerivabilityᵢ n (DepthDerivableᵢ n) where
+  definable := by definability
+  isFormulaSetᵢ := isFormulaSetᵢ
+  isFormulaᵢ := isFormulaᵢ
+  of_step := of_step
+  fvSubst := fvSubst
 
 end DepthDerivableᵢ
 
@@ -219,14 +252,16 @@ lemma exists_forall_depthDerivableᵢ_of_provable {σ : Sentenceᵢ ℒₒᵣ} (
     simpa [Semiformula.eval_substs, emptyset_def] using hm
   exact .mono hn <| by simpa [Semiformula.eval_substs, emptyset_def] using h
 
-private lemma isHeytingTheoryᵢ_depthDerivableᵢ (hn : IsNonstandardElement n) :
-    IsHeytingTheoryᵢ (DepthDerivableᵢ n ∅) where
+/-- A nonstandard bound on the depth suffices for all theorems of `𝗛𝗔`. -/
+lemma DepthDerivableᵢ.isHeytingTheoryᵢ (hn : IsNonstandardElement n) (hs : IsFormulaSetᵢ ℒₒᵣ s)
+    (hsn : ∀ x ∈ s, depthᵢ ℒₒᵣ x ≤ n) : IsHeytingTheoryᵢ (DepthDerivableᵢ n s) where
   definable := by definability
+  isFormulaᵢ h := h.isFormulaᵢ
   mp := .mp
   specialize := .specialize
   of_provable h := by
     obtain ⟨m, hm⟩ := exists_forall_depthDerivableᵢ_of_provable h
-    exact hm V n (hn m).le
+    exact (hm V n (hn m).le).weakening le_rfl hs hsn (by simp)
 
 /-- The formula saying of `n :> v` that `φ` is derivable at the numerals of `v` by derivations of
 depth at most `n` if it is true at `v`. -/
@@ -248,14 +283,9 @@ theorem exists_forall_depthDerivableᵢ_of_models_sigma1 {k : ℕ} {φ : Arithme
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ m : ℕ, ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (n : V) (v : Fin k → V),
       ↑m ≤ n → V ⊧/v φ → DepthDerivableᵢ n ∅ (substNumeralsᵢ ⌜φⁱ⌝ v) := by
-  obtain ⟨m, hm⟩ := exists_provable_allClosure_of_isNonstandardElement (T := 𝗜𝚺₁)
+  obtain ⟨m, hm⟩ := exists_forall_of_isNonstandardElement.{u} (T := 𝗜𝚺₁)
     (φ := sigma1Completeness φ) fun M _ _ _ n v hn ↦ models_sigma1Completeness_iff.mpr <|
-      ProvableAtᵢ.of_models_sigma1 (isHeytingTheoryᵢ_depthDerivableᵢ hn) hφ v
-  use m + 1
-  intro V _ _ n v hn
-  have h : ∀ a : Fin (k + 1) → V, ↑m < a 0 → V ⊧/a (sigma1Completeness φ) := by
-    simpa [models_iff, Semiformula.eval_allClosure] using
-      models_of_provable (M := V) inferInstance hm
-  exact models_sigma1Completeness_iff.mp <| h (n :> v) <| lt_iff_succ_le.mpr <| by simpa using hn
+      ProvableAtᵢ.of_models_sigma1 (DepthDerivableᵢ.isHeytingTheoryᵢ hn (by simp) (by simp)) hφ v
+  exact ⟨m, fun V _ _ n v hn ↦ models_sigma1Completeness_iff.mp <| hm V n v hn⟩
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -185,14 +185,7 @@ theorem exists_isGood_iff {I R : κ → κ → Prop} :
 /-! ### Generated submodels -/
 
 /-- The restriction of `K` to a set of worlds. -/
-def restrict (K : Model κ α) (X : Set K.World) : Model X α where
-  IRel' x y := x.val ≼ y.val
-  MRel' x y := x.val ⊏ y.val
-  Val' x a := K x.val a
-  iRel_refl x := K.iRel_refl x.val
-  iRel_trans := K.iRel_trans
-  val_persistent := K.val_persistent
-  mRel_of_iRel_mRel := K.mRel_of_iRel_mRel
+def restrict (K : Model κ α) (X : Set K.World) : Model X α := K.comap Subtype.val
 
 section restrict
 

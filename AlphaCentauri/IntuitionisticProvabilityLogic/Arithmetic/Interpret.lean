@@ -47,15 +47,6 @@ lemma interpret_neg : (∼A).interpret f 𝔅 = ∼A.interpret f 𝔅 := rfl
 lemma interpret_top : (⊤ : Formula α).interpret f 𝔅 = ⊤ := rfl
 
 @[simp, grind =]
-lemma interpret_conj {Γ : FormulaFinset α} :
-    Γ.conj.interpret f 𝔅 = ⩕ A ∈ Γ, A.interpret f 𝔅 := by
-  have h (l : List (Formula α)) : (⋀l).interpret f 𝔅 = l.conj' (·.interpret f 𝔅) := by
-    induction l with
-    | nil => simp
-    | cons A l ih => cases l <;> simp_all
-  exact h _
-
-@[simp, grind =]
 lemma interpret_conj₂ : ∀ Γ : List (Formula α),
     (⋀Γ).interpret f 𝔅 = ⋀(Γ.map fun A ↦ A.interpret f 𝔅)
   | [] => rfl
@@ -68,6 +59,15 @@ lemma interpret_disj₂ : ∀ Γ : List (Formula α),
   | [] => rfl
   | [_] => rfl
   | A :: B :: Γ => congrArg (A.interpret f 𝔅 ⋎ ·) <| interpret_disj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma interpret_conj {Γ : FormulaFinset α} :
+    Γ.conj.interpret f 𝔅 = ⩕ A ∈ Γ, A.interpret f 𝔅 := by
+  have h (l : List (Formula α)) : (⋀l).interpret f 𝔅 = l.conj' (·.interpret f 𝔅) := by
+    induction l with
+    | nil => simp
+    | cons A l ih => cases l <;> simp_all
+  exact h _
 
 lemma interpret_subst {β : Type*} {s : Substitution β α} {A : Formula β} :
     (A⟦s⟧).interpret f 𝔅 = A.interpret ⟨fun a ↦ (s a).interpret f 𝔅⟩ 𝔅 := by

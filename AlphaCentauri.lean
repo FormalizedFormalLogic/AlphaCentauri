@@ -492,6 +492,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCaHσ.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCaHσ.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Good
@@ -502,6 +503,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Kripke
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Basic

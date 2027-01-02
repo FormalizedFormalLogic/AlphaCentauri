@@ -1,0 +1,81 @@
+module
+
+public import AlphaCentauri.FirstOrder.LK.Induction.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
+/-! # What `LKI[C]` proves
+
+The derivable instances of the induction scheme of `LKI[C]`, and what a theory whose axioms are
+`LKI[C]`-derivable proves.
+
+- [Bus98A, Section 1.4.2]
+-/
+
+@[expose] public section
+
+namespace FFL.FirstOrder.Arithmetic
+namespace LKI
+
+open Rewriting LawfulSyntacticRewriting
+
+variable {C : ArithmeticSemiformula ℕ 1 → Prop}
+         {φ : ArithmeticProposition} {ξ : ArithmeticSemiformula ℕ 1}
+         {T : ArithmeticTheory} {σ : ArithmeticSentence}
+         {Γ Δ : LK.Sequent ℒₒᵣ}
+
+/-- A theory whose axioms are all derivable in `LKI[C]` proves only `LKI[C]`-derivable sentences. -/
+theorem derivable_of_provable (hT : ∀ σ ∈ T, ⊢ᴸᴷᴵ[C] ⦃σ⦄) (h : T ⊢ σ) : ⊢ᴸᴷᴵ[C] ⦃σ⦄ := by
+  obtain ⟨Δ, hΔ, hd⟩ := Theory.Proof.provable_iff.mp h
+  apply Derivable.cutAll ?_ (Derivable.ofLK hd)
+  · rintro δ hδ;
+    obtain ⟨ψ, hψ, rfl⟩ := Multiset.mem_map.mp (by simpa [LK.Sequent.embed] using hδ)
+    exact hT ψ (hΔ ψ hψ)
+
+variable [RewriteClosed C]
+
+/-- The induction axiom for a formula of `C` is derivable: the induction rule, with its side
+formulas, is as strong as the induction scheme for `C`.
+
+- [Bus98A, Section 1.4.2] -/
+theorem derivable_succInd (hξ : C ξ) : ⊢ᴸᴷᴵ[C] ⦃succInd ξ⦄ := by
+  have step : ∀ η : ArithmeticSemiformula ℕ 1,
+      ⊢ᴸᴷᴵ[C] ⦃∼(η/[&0]), η/[‘(&0 + 1)’]⦄ + ⦃∃¹ (η ⋏ ∼(η/[‘(#0 + 1)’]))⦄ := by
+    intro η
+    apply Derivable.exs &0
+    rw [show (η ⋏ ∼(η/[‘(#0 + 1)’]))/[&0] = η/[&0] ⋏ ∼(η/[‘(&0 + 1)’])
+        from by simp [Rew.subst_subst_eq]]
+    apply Derivable.and
+    · exact (Derivable.weakening (η/[‘(&0 + 1)’]) (Derivable.lem (η/[&0]))).cast (by abel)
+    · exact (Derivable.weakening (∼(η/[&0])) (Derivable.lem (η/[‘(&0 + 1)’]))).cast (by abel)
+  have key : ⊢ᴸᴷᴵ[C] ⦃∼(ξ/[‘0’]), ∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’])), ∀¹ ξ⦄ := by
+    apply Derivable.all
+    have h := Derivable.ind (ξ := shift ξ) (RewriteClosed.shift hξ) &0
+      (Γ := ⦃shift (∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’])))⦄)
+      ((step (shift (shift ξ))).cast (by simp [Rewriting.shifts, Rew.shift_subst_eq]; abel))
+    exact h.cast (by simp [Rewriting.shifts, Rew.shift_subst_eq]; abel)
+  rw [show (succInd ξ : ArithmeticProposition)
+      = ∼(ξ/[‘0’]) ⋎ ((∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’]))) ⋎ (∀¹ ξ))
+      from by simp [succInd, Semiformula.imp_eq]]
+  have h₁ : ⊢ᴸᴷᴵ[C] ⦃∼(ξ/[‘0’])⦄ + ⦃∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’])), ∀¹ ξ⦄ := key.cast (by abel)
+  have h₂ : ⊢ᴸᴷᴵ[C] (0 : LK.Sequent ℒₒᵣ)
+      + ⦃∼(ξ/[‘0’]), (∃¹ (ξ ⋏ ∼(ξ/[‘(#0 + 1)’]))) ⋎ (∀¹ ξ)⦄ := (Derivable.or h₁).cast (by abel)
+  exact (Derivable.or h₂).cast (by simp)
+
+/-- `LKI[C]` derives everything that `𝗣𝗔⁻` with `C`-induction proves.
+
+- [Bus98A, Section 1.4.2] -/
+theorem derivable_of_provable_induction (h : 𝗣𝗔⁻ ∪ InductionScheme ℒₒᵣ C ⊢ σ) : ⊢ᴸᴷᴵ[C] ⦃σ⦄ := by
+  refine derivable_of_provable ?_ h
+  rintro σ (hσ | hσ)
+  · exact ⟨.axm hσ⟩
+  · obtain ⟨ξ, hξ, rfl⟩ := by simpa [InductionScheme] using hσ
+    simpa using (derivable_succInd hξ).univCl'
+
+/-- `LKI` over the prenex `𝚺ᴬ₁` formulas derives everything `𝗜𝚺₁` proves: the induction
+scheme of `𝗜𝚺₁` is the one its induction rule is as strong as.
+
+- [Bus98A, Section 1.4.2] -/
+theorem derivable_of_provable_inductionOnHierarchy {b : Polarity} {s : ℕ}
+    (h : 𝗜𝗡𝗗 b s ⊢ σ) : ⊢ᴸᴷᴵ[ℬ[<, ℒₒᵣ].PrenexHierarchy b s] ⦃σ⦄ := derivable_of_provable_induction h
+
+end LKI
+end FFL.FirstOrder.Arithmetic

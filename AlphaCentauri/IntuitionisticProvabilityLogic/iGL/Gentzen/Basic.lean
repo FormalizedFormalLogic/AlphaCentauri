@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Sequent
 
 /-!
-# The sequent calculus of `iGL`
+# The sequent calculus of `𝐢𝐆𝐋`
 -/
 
 @[expose] public section
@@ -14,7 +14,7 @@ namespace iGL
 
 variable {α : Type*} [DecidableEq α]
 
-/-- The cut-free multi-succedent sequent calculus of `iGL`. -/
+/-- The cut-free multi-succedent sequent calculus of `𝐢𝐆𝐋`. -/
 inductive Gentzen : Sequent α → Prop
   | axm (A) : Gentzen ({A} ⟹ {A})
   | botL : Gentzen ({⊥} ⟹ ∅)

@@ -182,6 +182,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Propositiona
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.SelfCompletion
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1Preservativity
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1Preservativity.Weakening
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Slash
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Schemata

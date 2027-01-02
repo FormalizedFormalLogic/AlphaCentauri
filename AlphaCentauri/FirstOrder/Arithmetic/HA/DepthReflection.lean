@@ -139,7 +139,7 @@ theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_imply (σ π : S
 /-- `𝗛𝗔` proves that for every `n` it proves `π` from the assumption that `π` has a derivation from
 the axioms of `𝗛𝗔` in which every formula has depth at most `n`. -/
 theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_top_imply (π : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt ((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ π) := by
+    𝗛𝗔 ⊢ ∀¹ 𝔅[𝗛𝗔] ((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ π) := by
   have h : 𝗛𝗔 ⊢ ∀¹* (((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ (⊤ 🡒 π)) 🡒
       ((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ π)) := by
     apply Theoryᵢ.provable_allClosure_imp_iff_kripke.mpr
@@ -153,7 +153,7 @@ theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_top_imply (π : 
 /-- `𝗛𝗔` proves that provability in `𝗛𝗔` of an implication is derivability of the succedent from
 the antecedent by derivations of some bounded depth. -/
 theorem provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ (σ π : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (σ 🡒 π) 🡘 ∃¹ (depthDerivabilityᵢ σ π).valⁱ := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (σ 🡒 π) 🡘 ∃¹ (depthDerivabilityᵢ σ π).valⁱ := by
   rw [fefermanProvability_apply, ← Semiformula.toIntuitionistic_exs]
   have h (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin 0 → M) :
       M ⊧/v (fefermanProvabilityPredᵢ isAxiom.val (σ 🡒 π)) ↔
@@ -166,7 +166,7 @@ theorem provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ (σ π :
 
 /-- `𝗛𝗔` proves that provability in `𝗛𝗔` is derivability of some bounded depth. -/
 theorem provable_standardProvability_iff_exs_depthDerivabilityᵢ (π : Sentenceᵢ ℒₒᵣ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability π 🡘 ∃¹ (depthDerivabilityᵢ ⊤ π).valⁱ := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] π 🡘 ∃¹ (depthDerivabilityᵢ ⊤ π).valⁱ := by
   have h : 𝗛𝗔 ⊢ π 🡘 (⊤ 🡒 π) := by
     apply Theoryᵢ.provable_allClosure_iff_iff_kripke (n := 0) |>.mpr
     intro K _ x v hv
@@ -203,7 +203,7 @@ depth at most `n`.
 - [AM18]
 -/
 theorem provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply :
-    𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) :=
+    𝗛𝗔 ⊢ ∀¹ 𝔅[𝗛𝗔] (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) :=
   provable_of_models (k := 1) (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
     models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
 

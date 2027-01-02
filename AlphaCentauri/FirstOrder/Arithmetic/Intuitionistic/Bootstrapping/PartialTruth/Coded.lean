@@ -18,7 +18,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open Bootstrapping.Arithmetic HeytingArithmetic Semiformulaᵢ
 
-open _root_.FFL.FirstOrder.Language (Hom predicate)
+open _root_.FFL.FirstOrder.Language (Hom ORing.embedding ORing.embedding_add predicate)
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -147,5 +147,17 @@ theorem fefermanProvableᵢ_truthClausesᵢ_qqPartialTrueᵢ (n : V) :
     have h := ih.substPredicate_numeral_mp hx (by simp) provable_truthClausesᵢ_succ
     rwa [substs1ᵢ_numeral_quote_subst_add_one (by simp) hx, e,
       Sentenceᵢ.substPredicateᵢ_quote_substPredicate hx, ← qqPartialTrueᵢ_succ] at h
+
+/-- What `𝗛𝗔ˣ[2]` derives about `k` from the clauses of truth at the formulas of depth at most `k`,
+without mentioning the predicate symbol, is provable in `𝗛𝗔` at the numeral of every number of a
+model of `𝗜𝚺₁`. -/
+lemma fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply {φ : Semisentenceᵢ ℒₒᵣ 1}
+    (h : 𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClausesᵢ 𝗫 🡒 φ.lMap (ORing.embedding _))) (v : Fin 1 → V) :
+    FefermanProvableAtᵢ HeytingArithmetic.isAxiom.val φ v := by
+  replace h := FefermanProvableᵢ.substPredicate_numeral_mp (by simp) (by simp) h
+    (fefermanProvableᵢ_truthClausesᵢ_qqPartialTrueᵢ (v 0))
+  rw [ORing.embedding_add, Sentenceᵢ.substPredicateᵢ_quote_lMap] at h
+  simpa [FefermanProvableAtᵢ, ProvableAtᵢ, substNumeralsᵢ, substs1ᵢ,
+    Matrix.constant_eq_singleton] using h
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

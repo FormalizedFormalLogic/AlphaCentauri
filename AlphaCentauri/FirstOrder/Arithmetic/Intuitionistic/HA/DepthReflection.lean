@@ -1,13 +1,14 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Coded
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Reflection
-public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.PartialTruth
 
 /-!
 # Reflection for derivations of bounded depth in `𝗛𝗔`
 
 `𝗛𝗔` proves of a derivation from its axioms in which every formula has depth at most `n` that it
-preserves truth, and hence the reflection principle for these derivations.
+preserves truth, and hence the reflection principle for these derivations. It also proves that for
+every `n` it proves this principle.
 
 - [Vis02]
 -/
@@ -48,6 +49,58 @@ theorem provable_sequentTruthᵢ_of_depthDerivableᵢ : 𝗛𝗔ˣ[2] ⊢ ∀¹ 
   exact (h.mono hk hz).forces_of_depthDerivableᵢ hEq hInd (K.domain_monotone hz hk)
     (hHA.of_subset Set.subset_union_left) hs hr he hsr H
 
+/-- If `X` satisfies the clauses of truth at the formulas of depth at most `k`, then the reflection
+principle holds for the derivations from the axioms of `𝗛𝗔` in which every formula has depth at most
+`k`. -/
+theorem provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ (σ π : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClausesᵢ 𝗫 🡒 ((depthDerivabilityᵢ σ π).valⁱ 🡒 Rew.bShift ▹ (σ 🡒 π)).lMap
+      (ORing.embedding ℒₒᵣˣ[2])) := by
+  apply provable_predicate_of_peanoExtension
+  intro K P hHA hEq hInd x
+  apply forces_all_truthClausesᵢ_imply P
+  intro y k hk h
+  rw [LogicalConnective.HomClass.map_imply]
+  apply Forces.imply.mpr
+  intro z hz hd
+  rw [LogicalConnective.HomClass.map_imply, LogicalConnective.HomClass.map_imply]
+  apply Forces.imply.mpr
+  intro w hw hσ
+  have hv : ∀ i, (![] : Fin 0 → K.Carrier) i ∈ K.Domain w := fun i ↦ i.elim0
+  have hkw := K.domain_monotone (K.rel_trans hz hw) hk
+  replace h := h.mono hk (K.rel_trans hz hw)
+  have hd : DepthDerivableᵢ (P.toModel w k) {⌜σ⌝} ⌜π⌝ := by
+    have hkz := K.domain_monotone hz hk
+    simpa [(depthDerivabilityᵢ.defined σ π).df] using
+      P.models_mono hw (by simp) (by simpa using hkz) <|
+        (P.forces_iff (by simp) (by simpa using hkz)).mp hd
+  have hσk : depthᵢ ℒₒᵣ (⌜σ⌝ : P.Model w) ≤ P.toModel w k := hd.depthᵢ_antecedent_le _ (by simp)
+  have hπk : depthᵢ ℒₒᵣ (⌜π⌝ : P.Model w) ≤ P.toModel w k := hd.depthᵢ_succedent_le
+  have hquote (τ : Sentenceᵢ ℒₒᵣ) : ∃ p ∈ K.Domain w, P.toModel w p = ⌜τ⌝ := by
+    simpa [Sentenceᵢ.quote_eq_encode] using P.exists_models (φ := “p. p = ↑(Encodable.encode τ)”)
+      (by simp) hv (by simp)
+  obtain ⟨p, hp, hpσ⟩ := hquote σ
+  obtain ⟨r, hr, hrπ⟩ := hquote π
+  obtain ⟨s, hs, hsp⟩ := P.exists_forall_toModel_eq₁ (φ := “s p. !insertDef s p 0”)
+    (f := fun _ p ↦ {p}) (by simp) (by simp [singleton_eq_insert, emptyset_def]) hp
+  obtain ⟨e, he, he'⟩ := P.exists_models (φ := (assignmentOfDef 0).val) (by simp) hv
+    ⟨assignmentOf ![], by simp [Matrix.empty_eq]⟩
+  replace he' : P.toModel w e = assignmentOf (P.toModel w ∘ ![]) := by
+    simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using he'
+  have hw := K.rel_refl w
+  have hσ : w ⊩[![e, p]|Empty.elim] 𝗫 :=
+    (h.forces_quote_iff hkw σ hw hv he hp he' hpσ (by rwa [hpσ])).mpr <|
+      (Forces.lMap _).mpr <| Forces.bShift.mp <| (Forces.lMap _).mp hσ
+  apply (Forces.lMap _).mpr
+  apply Forces.bShift.mpr
+  apply (Forces.lMap _).mp
+  apply (h.forces_quote_iff hkw π hw hv he hr he' hrπ (by rwa [hrπ])).mp
+  apply h.forces_of_depthDerivableᵢ hEq hInd hkw (hHA.of_subset Set.subset_union_left) hs hr he
+    (by rwa [hsp w hw, hpσ, hrπ])
+  intro u hu q hq hqs
+  exact (forces_congr_right hEq (K.domain_monotone hu he) hq (K.domain_monotone hu hp)
+    (by simpa [hsp u hu] using hqs)).mpr <|
+      hσ.monotone (Fin.forall_fin_two.mpr ⟨he, hp⟩) (fun i ↦ i.elim) hu
+
 /-- `𝗛𝗔` proves the reflection principle for the derivations from its axioms in which every formula
 has depth at most `n`.
 
@@ -55,46 +108,69 @@ has depth at most `n`.
 -/
 theorem provable_depthDerivabilityᵢ_imply (n : ℕ) (σ π : Sentenceᵢ ℒₒᵣ) :
     𝗛𝗔 ⊢ ((depthDerivabilityᵢ σ π).val/[↑n])ⁱ 🡒 σ 🡒 π := by
-  apply Theoryᵢ.complete.{0}
-  intro K hK x
-  obtain ⟨P⟩ := exists_peanoExtension hK
-  apply Forces.imply.mpr
-  intro y _ hd
-  apply Forces.imply.mpr
-  intro z hz hσ
-  have hbv : ∀ i, (![] : Fin 0 → K.Carrier) i ∈ K.Domain z := fun i ↦ i.elim0
-  have hd : DepthDerivableᵢ (↑n : P.Model z) {⌜σ⌝} ⌜π⌝ := by
-    have := (P.forces_iff (φ := (depthDerivabilityᵢ σ π).val/[↑n]) (by simp) hbv).mp <| by
-      simpa only [ORing.embedding_oRing, lMap_id] using
-        hd.monotone (fun i ↦ i.elim0) (fun i ↦ i.elim) hz
-    simpa [(depthDerivabilityᵢ.defined σ π).df] using this
-  obtain ⟨c, hc, hcn, h⟩ := exists_isTruthAt_partialTrueᵢ hK P z n
-  have hσn : depthᵢ ℒₒᵣ (⌜σ⌝ : P.Model z) ≤ ↑n := hd.depthᵢ_antecedent_le _ (by simp)
-  have hπn : depthᵢ ℒₒᵣ (⌜π⌝ : P.Model z) ≤ ↑n := hd.depthᵢ_succedent_le
-  rw [← hcn] at hd hσn hπn
-  have hquote (τ : Sentenceᵢ ℒₒᵣ) : ∃ p ∈ K.Domain z, P.toModel z p = ⌜τ⌝ := by
-    simpa [Sentenceᵢ.quote_eq_encode] using P.exists_models (φ := “p. p = ↑(Encodable.encode τ)”)
-      (by simp) hbv (by simp)
-  obtain ⟨p, hp, hpσ⟩ := hquote σ
-  obtain ⟨r, hr, hrπ⟩ := hquote π
-  obtain ⟨s, hs, hsp⟩ := P.exists_forall_toModel_eq₁ (φ := “s p. !insertDef s p 0”)
-    (f := fun _ p ↦ {p}) (by simp) (by simp [singleton_eq_insert, emptyset_def]) hp
-  obtain ⟨e, he, he'⟩ := P.exists_models (φ := (assignmentOfDef 0).val) (by simp) hbv
-    ⟨assignmentOf ![], by simp [Matrix.empty_eq]⟩
-  replace he' : P.toModel z e = assignmentOf (P.toModel z ∘ ![]) := by
-    simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using he'
-  have hEq := models_eqᵢ hK
-  have hInd : K ⊧* InductionSchemeᵢ ℒₒᵣ fun _ ↦ True := hK.of_subset Set.subset_union_right
-  have hPA := (models_lMap_embedding hK).of_subset Set.subset_union_left
-  have hσ : z ⊩[![e, p]|Empty.elim] (partialTrueᵢ n) := by
-    apply (h.forces_quote_iff hc σ (K.rel_refl z) hbv he hp he' hpσ (by rwa [hpσ])).mpr
-    simpa only [ORing.embedding_oRing, lMap_id] using hσ
-  have hπ := (h.forces_quote_iff hc π (K.rel_refl z) hbv he hr he' hrπ (by rwa [hrπ])).mp <|
-    h.forces_of_depthDerivableᵢ hEq hInd hc hPA hs hr he
-      (by rwa [hsp z (K.rel_refl z), hpσ, hrπ]) fun w hw q hq hqs ↦
-        (forces_congr_right hEq (K.domain_monotone hw he) hq (K.domain_monotone hw hp)
-          (by simpa [hsp w hw] using hqs)).mpr <|
-            hσ.monotone (Fin.forall_fin_two.mpr ⟨he, hp⟩) (fun i ↦ i.elim) hw
-  simpa only [ORing.embedding_oRing, lMap_id] using hπ
+  have h := provable_substPredicate (partialTrueᵢ n)
+    (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ σ π)
+  rw [substRel_all, LogicalConnective.HomClass.map_imply, ORing.embedding_add,
+    substPredicate_lMap_add₁, lMap_id, substPredicate_truthClausesᵢ,
+    substPredicate_predicateAtom] at h
+  replace h := Theoryᵢ.provable_subst_of_provable_all h ↑n
+  simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    ← TransitiveRewriting.comp_app, Rew.subst_comp_bShift_eq_id, ReflectiveRewriting.id_app] at h
+  rw [Rewriting.subst, Semiformula.toIntuitionistic_rew]
+  exact h ⨀ provable_truthClausesᵢ_partialTrueᵢ n
+
+/-! ## Uniformity in the depth -/
+
+/-- `𝗛𝗔` proves that for every `n` it proves the reflection principle for the derivations from its
+axioms in which every formula has depth at most `n`.
+
+- [Vis02]
+- [AM18]
+-/
+theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_imply (σ π : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt
+      ((depthDerivabilityᵢ σ π).valⁱ 🡒 Rew.bShift ▹ (σ 🡒 π)) :=
+  provable_of_models (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
+    models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
+      (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ σ π) v
+
+/-- `𝗛𝗔` proves that for every `n` it proves `π` from the assumption that `π` has a derivation from
+the axioms of `𝗛𝗔` in which every formula has depth at most `n`. -/
+theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_top_imply (π : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔 ⊢ ∀¹ 𝔅[𝗛𝗔] ((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ π) := by
+  have h : 𝗛𝗔 ⊢ ∀¹* (((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ (⊤ 🡒 π)) 🡒
+      ((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ π)) := by
+    apply Theoryᵢ.provable_allClosure_imp_iff_kripke.mpr
+    intro K _ x v _ h y hy hd
+    replace h := h y hy hd
+    rw [LogicalConnective.HomClass.map_imply] at h
+    exact h y (K.rel_refl y) Forces.verum
+  exact Theoryᵢ.provable_all_imply_all (Theoryᵢ.provable_standardProvabilityAt_mono h) ⨀
+    provable_all_standardProvabilityAt_depthDerivabilityᵢ_imply ⊤ π
+
+/-- `𝗛𝗔` proves that provability in `𝗛𝗔` of an implication is derivability of the succedent from
+the antecedent by derivations of some bounded depth. -/
+theorem provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ (σ π : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (σ 🡒 π) 🡘 ∃¹ (depthDerivabilityᵢ σ π).valⁱ := by
+  rw [fefermanProvability_apply, ← Semiformula.toIntuitionistic_exs]
+  have h (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin 0 → M) :
+      M ⊧/v (fefermanProvabilityPredᵢ isAxiom.val (σ 🡒 π)) ↔
+        M ⊧/v (∃¹ (depthDerivabilityᵢ σ π).val) := by
+    simp [(depthDerivabilityᵢ.defined σ π).df, fefermanProvableᵢ_imp_iff_exists_depthDerivableᵢ]
+  apply Entailment.E_intro
+  · exact provable_imp_of_models (k := 0) (by simp) fun M _ _ v ↦ (h M v).mp
+  · exact provable_imp_of_models (k := 0) (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _)
+      fun M _ _ v ↦ (h M v).mpr
+
+/-- `𝗛𝗔` proves that provability in `𝗛𝗔` is derivability of some bounded depth. -/
+theorem provable_standardProvability_iff_exs_depthDerivabilityᵢ (π : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] π 🡘 ∃¹ (depthDerivabilityᵢ ⊤ π).valⁱ := by
+  have h : 𝗛𝗔 ⊢ π 🡘 (⊤ 🡒 π) := by
+    apply Theoryᵢ.provable_allClosure_iff_iff_kripke (n := 0) |>.mpr
+    intro K _ x v hv
+    exact ⟨fun h ↦ Forces.imply.mpr fun _ hy _ ↦ h.monotone hv (fun i ↦ i.elim) hy,
+      fun h ↦ h x (K.rel_refl x) Forces.verum⟩
+  exact Entailment.E_trans (ProvabilityAbstraction.Provabilityᵢ.ext h) <|
+    provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ ⊤ π
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

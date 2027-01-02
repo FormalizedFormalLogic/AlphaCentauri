@@ -180,6 +180,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cut
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Interpretability
+public import AlphaCentauri.FirstOrder.Arithmetic.R0.RepresentableFunction
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Representation
 public import AlphaCentauri.FirstOrder.Arithmetic.Schema.DeltaInduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Schemata

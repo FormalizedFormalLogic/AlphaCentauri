@@ -290,6 +290,7 @@ public import AlphaCentauri.FirstOrder.Incompleteness.Interpretability
 public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.First
 public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.FormalizedDisjunction
 public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.FormalizedMarkovRule
+public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.ProvableDisjunction
 public import AlphaCentauri.FirstOrder.Incompleteness.Intuitionistic.Second
 public import AlphaCentauri.FirstOrder.Incompleteness.Monoconsistent
 public import AlphaCentauri.FirstOrder.Incompleteness.Niebergall
@@ -476,6 +477,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCaHσ.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Good
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Basic

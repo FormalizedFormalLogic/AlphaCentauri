@@ -101,6 +101,12 @@ theorem provable_slashTranslation_imp (φ : Semisentenceᵢ ℒₒᵣ n) :
     have h := ih K hK x (a :> bv) (Fin.cases ha hbv) h
     exact ⟨⟨a, ha, h.1⟩, h₁ K hK x bv hbv ⟨a, ha, h.2⟩⟩
 
+@[simp, grind .]
+lemma provable_slashTranslation_imp_zero (σ : Sentenceᵢ ℒₒᵣ) :
+    𝗛𝗔 ⊢ T.slashTranslation σ 🡒 σ ⋏ 𝔅[T] σ :=
+  C_trans (T.provable_slashTranslation_imp (n := 0) σ) <|
+    CKK_of_C' <| K_left <| T.provable_standardProvabilityAt_zero σ
+
 /-- An open formula implies its slash translation. -/
 @[grind .]
 theorem provable_imp_slashTranslation_of_open (hφ : φ.Open) :

@@ -20,45 +20,45 @@ open Entailment Formula
 parameters `a`.
 
 - [Moj22], under the name `iK4` -/
-abbrev Logic.iK4Cp {ν π : Type*} : Logic (ν ⊕ π) :=
+abbrev Logic.iK4Cp {ν π : Type*} : Logicₚ ν π :=
   normalOf ({□A 🡒 □□A | A} ∪ {atom (.inr a) 🡒 □atom (.inr a) | a})
 
-notation "𝐢𝐊𝟒𝐂𝐩" => Logic.iK4Cp
+notation "𝐢𝐊𝟒𝐂ₚ" => Logic.iK4Cp
 
 /-- The normal intuitionistic modal logic with the axioms `□A 🡒 □□A`, `□(□A 🡒 A) 🡒 □A`, and
 `#a 🡒 □#a` for the parameters `a`.
 
 - [Moj22], under the name `iGL` -/
-abbrev Logic.iGLCp {ν π : Type*} : Logic (ν ⊕ π) :=
+abbrev Logic.iGLCp {ν π : Type*} : Logicₚ ν π :=
   normalOf ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {atom (.inr a) 🡒 □atom (.inr a) | a})
 
-notation "𝐢𝐆𝐋𝐂𝐩" => Logic.iGLCp
+notation "𝐢𝐆𝐋𝐂ₚ" => Logic.iGLCp
 
-variable {ν π : Type*} {A : Formula (ν ⊕ π)} {a : π} {θ : VarSubstitution ν π}
+variable {ν π : Type*} {A : Formulaₚ ν π} {a : π} {θ : VarSubstitution ν π}
 
 namespace Logic.iK4Cp
 
 open normalOf
 
 @[simp, grind .]
-lemma axiom4 : (𝐢𝐊𝟒𝐂𝐩 : Logic (ν ⊕ π)) ⊢ □A 🡒 □□A := axm (by simp)
+lemma axiom4 : (𝐢𝐊𝟒𝐂ₚ : Logicₚ ν π) ⊢ □A 🡒 □□A := axm (by simp)
 
 @[simp, grind .]
-lemma axiomCPp : (𝐢𝐊𝟒𝐂𝐩 : Logic (ν ⊕ π)) ⊢ atom (.inr a) 🡒 □(atom (.inr a)) := axm (by simp)
+lemma axiomCPp : (𝐢𝐊𝟒𝐂ₚ : Logicₚ ν π) ⊢ atom (.inr a) 🡒 □(atom (.inr a)) := axm (by simp)
 
 /-- - [Moj22] -/
-theorem outerClosedAxiomatizable : (𝐢𝐊𝟒𝐂𝐩 : Logic (ν ⊕ π)).OuterClosedAxiomatizable := by
+theorem outerClosedAxiomatizable : (𝐢𝐊𝟒𝐂ₚ : Logicₚ ν π).OuterClosedAxiomatizable := by
   apply normalOf.outerClosedAxiomatizable
   rintro _ (⟨B, rfl⟩ | ⟨a, rfl⟩) <;> simp
 
-lemma substVar (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐊𝟒𝐂𝐩 ⊢ A.substVar θ := by
+lemma substVar (h : 𝐢𝐊𝟒𝐂ₚ ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐊𝟒𝐂ₚ ⊢ A.substVar θ := by
   apply normalOf.subst _ h
   rintro _ (⟨B, rfl⟩ | ⟨a, rfl⟩) <;> simp
 
-lemma substInner (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐊𝟒𝐂𝐩 ⊢ A.substInner θ :=
+lemma substInner (h : 𝐢𝐊𝟒𝐂ₚ ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐊𝟒𝐂ₚ ⊢ A.substInner θ :=
   outerClosedAxiomatizable.substInner (fun _ h ↦ substVar h θ) h
 
-lemma substOuter (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐊𝟒𝐂𝐩 ⊢ A.substOuter θ :=
+lemma substOuter (h : 𝐢𝐊𝟒𝐂ₚ ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐊𝟒𝐂ₚ ⊢ A.substOuter θ :=
   outerClosedAxiomatizable.substOuter h θ
 
 end Logic.iK4Cp
@@ -68,28 +68,28 @@ namespace Logic.iGLCp
 open normalOf
 
 @[simp, grind .]
-lemma axiom4 : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)) ⊢ □A 🡒 □□A := axm (by simp)
+lemma axiom4 : (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π) ⊢ □A 🡒 □□A := axm (by simp)
 
 @[simp, grind .]
-lemma axiomL : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)) ⊢ □(□A 🡒 A) 🡒 □A := axm (by simp)
+lemma axiomL : (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π) ⊢ □(□A 🡒 A) 🡒 □A := axm (by simp)
 
 @[simp, grind .]
-lemma axiomCPp : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)) ⊢ atom (.inr a) 🡒 □(atom (.inr a)) := axm (by simp)
+lemma axiomCPp : (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π) ⊢ atom (.inr a) 🡒 □(atom (.inr a)) := axm (by simp)
 
 @[grind →]
-lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A := of_subset Set.subset_union_left h
+lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐆𝐋𝐂ₚ ⊢ A := of_subset Set.subset_union_left h
 
 @[grind →]
-lemma of_iK4Cp (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A := of_subset (by grind) h
+lemma of_iK4Cp (h : 𝐢𝐊𝟒𝐂ₚ ⊢ A) : 𝐢𝐆𝐋𝐂ₚ ⊢ A := of_subset (by grind) h
 
-/-- `𝐢𝐆𝐋𝐂𝐩` is conservative over `𝐢𝐆𝐋`.
+/-- `𝐢𝐆𝐋𝐂ₚ` is conservative over `𝐢𝐆𝐋`.
 
 - [Moj22] -/
 @[simp, grind =]
-theorem provable_ofVar_iff {A : Formula ν} : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)) ⊢ A.ofVar ↔ 𝐢𝐆𝐋 ⊢ A := by
+theorem provable_ofVar_iff {A : Formula ν} : (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π) ⊢ A.ofVar ↔ 𝐢𝐆𝐋 ⊢ A := by
   constructor
   · intro h
-    have h₁ : (𝐢𝐆𝐋 : Logic ν) ⊢ (A.ofVar : Formula (ν ⊕ π))⟦Sum.elim atom fun _ ↦ ⊤⟧ := by
+    have h₁ : (𝐢𝐆𝐋 : Logic ν) ⊢ (A.ofVar : Formulaₚ ν π)⟦Sum.elim atom fun _ ↦ ⊤⟧ := by
       apply normalOf.subst _ h
       rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨a, rfl⟩) <;> simp
     simpa [ofVar, subst_subst] using h₁
@@ -98,18 +98,18 @@ theorem provable_ofVar_iff {A : Formula ν} : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν 
     rintro _ (⟨B, rfl⟩ | ⟨B, rfl⟩) <;> simp
 
 /-- - [Moj22] -/
-theorem outerClosedAxiomatizable : (𝐢𝐆𝐋𝐂𝐩 : Logic (ν ⊕ π)).OuterClosedAxiomatizable := by
+theorem outerClosedAxiomatizable : (𝐢𝐆𝐋𝐂ₚ : Logicₚ ν π).OuterClosedAxiomatizable := by
   apply normalOf.outerClosedAxiomatizable
   rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨a, rfl⟩) <;> simp
 
-lemma substVar (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A.substVar θ := by
+lemma substVar (h : 𝐢𝐆𝐋𝐂ₚ ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐆𝐋𝐂ₚ ⊢ A.substVar θ := by
   apply normalOf.subst _ h
   rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨a, rfl⟩) <;> simp
 
-lemma substInner (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A.substInner θ :=
+lemma substInner (h : 𝐢𝐆𝐋𝐂ₚ ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐆𝐋𝐂ₚ ⊢ A.substInner θ :=
   outerClosedAxiomatizable.substInner (fun _ h ↦ substVar h θ) h
 
-lemma substOuter (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐆𝐋𝐂𝐩 ⊢ A.substOuter θ :=
+lemma substOuter (h : 𝐢𝐆𝐋𝐂ₚ ⊢ A) (θ : VarSubstitution ν π) : 𝐢𝐆𝐋𝐂ₚ ⊢ A.substOuter θ :=
   outerClosedAxiomatizable.substOuter h θ
 
 end Logic.iGLCp

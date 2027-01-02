@@ -135,11 +135,11 @@ lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 �
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
 
 /-- Additional axioms internalize: `A` is provable from them iff it follows from finitely many of
-the formulas `B ⋏ □B` for additional axioms `B`.
+the formulas `⊡B` for additional axioms `B`.
 
 - [Moj22] -/
 theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B) :
-    normalOf (𝔸 ∪ 𝔹) ⊢ A ↔ ((fun B ↦ B ⋏ □B) '' 𝔹) *⊢[normalOf 𝔸] A := by
+    normalOf (𝔸 ∪ 𝔹) ⊢ A ↔ ((⊡·) '' 𝔹) *⊢[normalOf 𝔸] A := by
   constructor
   · intro h
     induction h with
@@ -152,7 +152,7 @@ theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 
       apply Context.provable_map (f := (□·)) _ (fun _ h ↦ Context.of <| nec h) _ ih
       · exact fun _ _ h₁ h₂ ↦ Context.of axiomK ⨀ h₁ ⨀ h₂
       · rintro _ ⟨B, hB, rfl⟩
-        have h : normalOf 𝔸 ⊢ B ⋏ □B 🡒 □(B ⋏ □B) :=
+        have h : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
           C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
         exact Context.of h ⨀ (Context.by_axm <| Set.mem_image_of_mem _ hB)
     | _ => exact Context.of (by simp)

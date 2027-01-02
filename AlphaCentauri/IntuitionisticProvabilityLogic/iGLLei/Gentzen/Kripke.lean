@@ -5,7 +5,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
 public import Mathlib.Basic.Finite.Prod
 
 /-!
-# Kripke completeness of the sequent calculus of `iGL + Lei`
+# Kripke completeness of the sequent calculus of `𝐢𝐆𝐋𝐋𝐞𝐢`
 
 Soundness for gathering models, and completeness for finite gathering models.
 -/

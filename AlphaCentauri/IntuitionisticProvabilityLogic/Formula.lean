@@ -257,6 +257,10 @@ def atoms : Formula α → Finset α
 lemma atoms_iff : (A 🡘 B).atoms = A.atoms ∪ B.atoms := by grind [LogicalConnective.iff]
 @[simp, grind =] lemma atoms_box : (□A).atoms = A.atoms := rfl
 
+@[grind →]
+lemma atoms_subset_of_mem_subfmls : A ∈ B.subfmls → A.atoms ⊆ B.atoms := by
+  induction B <;> simp_all [subfmls] <;> grind
+
 /-! ### Substitution -/
 
 variable {β : Type*}

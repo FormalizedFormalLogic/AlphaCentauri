@@ -433,6 +433,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.NNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Adequate
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Axiomatization
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Calculus
@@ -487,6 +488,7 @@ public import AlphaCentauri.ModalLogic.K4.Basic
 public import AlphaCentauri.ModalLogic.ProvabilityModel
 public import AlphaCentauri.ModalLogic.S4.Basic
 public import AlphaCentauri.Propositional.Admissible
+public import AlphaCentauri.Propositional.Entailment.FiniteModulo
 public import AlphaCentauri.Propositional.Entailment.Minimal
 public import AlphaCentauri.Propositional.Entailment.Preservativity
 public import AlphaCentauri.Propositional.Entailment.PrimeFactorization

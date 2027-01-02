@@ -161,6 +161,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Interpretation
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Translation
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pairing.Square
+public import AlphaCentauri.FirstOrder.Arithmetic.PeanoMinus.Unprovable
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Pigeonhole.Weak
 public import AlphaCentauri.FirstOrder.Arithmetic.Prenex

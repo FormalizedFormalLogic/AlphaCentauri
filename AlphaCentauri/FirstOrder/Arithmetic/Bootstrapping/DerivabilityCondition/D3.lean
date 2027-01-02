@@ -27,31 +27,9 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k m 
 
 private noncomputable def numVec (v : Fin k → V) : V := matrixToVec fun i ↦ numeral (v i)
 
-private lemma numVec_cons (a : V) (v : Fin k → V) : numVec (a :> v) = numeral a ∷ numVec v := rfl
-
 private lemma isSemitermVec_numVec (v : Fin k → V) (m : V) :
-    IsSemitermVec ℒₒᵣ (k : V) m (numVec v) := by
-  induction k with
-  | zero => simp [numVec]
-  | succ k ih =>
-    rw [← Matrix.cons_head_tail v, numVec_cons, Nat.cast_add, Nat.cast_one]
-    exact (ih _).adjoin (numeral_semiterm m _)
-
-private lemma termSubstVec_matrixToVec (w : V) (u : Fin k → V) (hu : ∀ i, IsUTerm ℒₒᵣ (u i)) :
-    termSubstVec ℒₒᵣ (k : V) w (matrixToVec u) = matrixToVec fun i ↦ termSubst ℒₒᵣ w (u i) := by
-  have hvec : ∀ {k : ℕ} (u : Fin k → V), (∀ i, IsUTerm ℒₒᵣ (u i)) →
-      IsUTermVec ℒₒᵣ (k : V) (matrixToVec u) := by
-    intro k u hu
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [← Matrix.cons_head_tail u, Nat.cast_add, Nat.cast_one]
-      exact (ih _ fun i ↦ hu i.succ).adjoin (hu 0)
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h := termSubstVec_cons (w := w) (hu 0) (hvec _ fun i ↦ hu i.succ)
-    simpa [Matrix.vecHead, Matrix.vecTail, Function.comp_def, ih _ fun i ↦ hu i.succ] using h
+    IsSemitermVec ℒₒᵣ (k : V) m (numVec v) :=
+  .matrixToVec fun _ ↦ numeral_semiterm m _
 
 private lemma termSubst_quote_natCast (w : Fin m → V) (i : ℕ) :
     termSubst ℒₒᵣ (numVec w) (⌜(↑i : ClosedSemiterm ℒₒᵣ m)⌝ : V) = numeral (i : V) := by
@@ -97,22 +75,8 @@ private instance fefermanProvableᵢ_definable :
 
 private lemma substNumeralsᵢ_quote_subst (ψ : Semisentenceᵢ ℒₒᵣ k)
     (s : Fin k → ClosedSemiterm ℒₒᵣ m) (w : Fin m → V) : substNumeralsᵢ ⌜ψ ⇜ s⌝ w =
-      substᵢ ℒₒᵣ (matrixToVec fun i ↦ termSubst ℒₒᵣ (numVec w) ⌜s i⌝) ⌜ψ⌝ := by
-  have h₁ : (⌜ψ ⇜ s⌝ : V) = substᵢ ℒₒᵣ (matrixToVec fun i ↦ (⌜s i⌝ : V)) ⌜ψ⌝ := by
-    have e : (Rewriting.emb (ψ ⇜ s) : Semipropositionᵢ ℒₒᵣ m) =
-        (Rewriting.emb ψ : Semipropositionᵢ ℒₒᵣ k) ⇜ fun i ↦ Rew.emb (s i) := by
-      simp only [← TransitiveRewriting.comp_app]
-      congr 2
-      ext x
-      · simp [Rew.comp_app]
-      · exact x.elim
-    rw [Sentenceᵢ.quote_def, Sentenceᵢ.quote_def, e, Semiformulaᵢ.quote_subst]
-    rfl
-  have h₂ : IsSemitermVec ℒₒᵣ (k : V) (m : V) (matrixToVec fun i ↦ (⌜s i⌝ : V)) :=
-    SemitermVec.isSemitermVec fun i ↦ (⌜s i⌝ : Bootstrapping.Semiterm V ℒₒᵣ m)
-  change substᵢ ℒₒᵣ (numVec w) ⌜ψ ⇜ s⌝ = _
-  rw [h₁, substᵢ_substᵢ (Sentenceᵢ.quote_isSemiformulaᵢ ψ) (isSemitermVec_numVec w 0) h₂,
-    termSubstVec_matrixToVec _ _ fun i ↦ FirstOrder.Semiterm.empty_quote_isUTerm _]
+      substᵢ ℒₒᵣ (matrixToVec fun i ↦ termSubst ℒₒᵣ (numVec w) ⌜s i⌝) ⌜ψ⌝ :=
+  substᵢ_matrixToVec_quote_subst ψ s fun i ↦ numeral_semiterm 0 (w i)
 
 private lemma provableAtᵢ_subst_of_numeral {P : V → Prop} (ψ : Semisentenceᵢ ℒₒᵣ k)
     (s : Fin k → ClosedSemiterm ℒₒᵣ m) {w : Fin m → V} {v : Fin k → V}
@@ -282,10 +246,10 @@ end
 private abbrev termGraph (t : ClosedSemiterm ℒₒᵣ n) : ArithmeticSemisentence (n + 1) :=
   “#0 = !!(Rew.bShift t)”
 
-private abbrev ballGraph (φ : ArithmeticSemisentence (n + 1)) : ArithmeticSemisentence (n + 1) :=
+abbrev ballGraph (φ : ArithmeticSemisentence (n + 1)) : ArithmeticSemisentence (n + 1) :=
   ∀¹ (“#0 < #1” 🡒 φ ⇜ (#0 :> fun j ↦ #j.succ.succ))
 
-private lemma hierarchy_ballGraph {φ : ArithmeticSemisentence (n + 1)}
+lemma hierarchy_ballGraph {φ : ArithmeticSemisentence (n + 1)}
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (ballGraph φ) :=
   .ball (R := Semiformula.Operator.LT.lt) (t := #1) (Set.mem_singleton _)
     (Rew.positive_iff.mpr ⟨#0, rfl⟩) (hφ.rew _)
@@ -303,7 +267,7 @@ private lemma eval_ball {M : Type*} [ORingStructure M] (t : ClosedSemiterm ℒ�
     M ⊧/e (∀¹ (“#0 < !!(Rew.bShift t)” 🡒 φ)) ↔ ∀ x < t.valb e, M ⊧/(x :> e) φ := by
   simp [FirstOrder.Semiterm.val_bShift']
 
-private lemma eval_ballGraph {M : Type*} [ORingStructure M] (φ : ArithmeticSemisentence (n + 1))
+lemma eval_ballGraph {M : Type*} [ORingStructure M] (φ : ArithmeticSemisentence (n + 1))
     (e : Fin (n + 1) → M) :
     M ⊧/e (ballGraph φ) ↔ ∀ x < e 0, M ⊧/(x :> fun j ↦ e j.succ) φ := by
   simp [Semiformula.eval_substs, Function.comp_def, Matrix.comp_vecCons']

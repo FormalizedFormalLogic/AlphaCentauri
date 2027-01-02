@@ -228,7 +228,7 @@ theorem FefermanEquivᵢ.qqStandardProvabilityAtᵢ
 omit [𝗛𝗔 ⪯ T] in
 theorem fefermanEquivᵢ_qqStandardProvabilityAtᵢ_quote {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) :
     FefermanEquivᵢ τ.val (k : V) (qqStandardProvabilityAtᵢ T k ⌜φ⌝)
-      ⌜T.standardProvabilityAt φ⌝ := by
+      ⌜𝔅[T] φ⌝ := by
   apply FefermanEquivᵢ.intro (by simp) (by simp)
   intro v s hv hs
   rw [substᵢ_qqStandardProvabilityAtᵢ hv]
@@ -597,7 +597,7 @@ theorem fefermanEquivᵢ_boxTranslationᵢ_quote
       (h₁ : FefermanEquivᵢ τ.val (k : V) p ⌜φ⌝)
       (h₂ : FefermanEquivᵢ (Presentation.formula T).val (k : V) p ⌜φ⌝) :
       FefermanEquivᵢ τ.val (k : V) (p ^⋏ qqStandardProvabilityAtᵢ T k p)
-        ⌜φ ⋏ T.standardProvabilityAt φ⌝ := by
+        ⌜φ ⋏ 𝔅[T] φ⌝ := by
     rw [Sentenceᵢ.quote_and]
     exact h₁.and <| (h₂.qqStandardProvabilityAtᵢ H).trans <|
       fefermanEquivᵢ_qqStandardProvabilityAtᵢ_quote H φ

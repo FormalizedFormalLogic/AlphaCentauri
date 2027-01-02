@@ -62,9 +62,7 @@ lemma isNNIL_gödelTranslation : A.gödelTranslation.IsNNIL ↔ A.IsNNIL := by
 @[grind =>]
 lemma OuterClosed.impModalized_substVar {θ : VarSubstitution ν π} (h : A.OuterClosed) :
     (A.substVar θ).ImpModalized ↔ A.ImpModalized := by
-  induction A with
-  | atom a => cases a <;> simp_all
-  | _ => simp_all
+  simp [outerClosed_iff_forall_modalizedIn.mp h]
 
 @[grind =>]
 lemma OuterClosed.isNNIL_substVar {θ : VarSubstitution ν π} (h : A.OuterClosed) :

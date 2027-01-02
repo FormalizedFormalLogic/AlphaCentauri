@@ -31,7 +31,7 @@ lemma K4.rePred_provable : REPred ((𝐊𝟒 : Logic α) ⊢ ·) := by
 - [CZ97] -/
 theorem K4.computablePred_provable : ComputablePred ((𝐊𝟒 : Logic α) ⊢ ·) := by
   apply ProvabilityLogic.Logic.computablePred_provable K4.rePred_provable
-    ModelCode.primrecPred_isTrans
+    ModelCode.primrecPred_isTrans.computablePred.to_re
   intro A
   constructor
   · exact fun h c _ ↦ K4.sound c.model h

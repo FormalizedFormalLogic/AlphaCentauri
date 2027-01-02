@@ -26,7 +26,8 @@ lemma K.rePred_provable : REPred ((𝐊 : Logic α) ⊢ ·) :=
 
 - [CZ97] -/
 theorem K.computablePred_provable : ComputablePred ((𝐊 : Logic α) ⊢ ·) := by
-  apply ProvabilityLogic.Logic.computablePred_provable K.rePred_provable (.const True)
+  apply ProvabilityLogic.Logic.computablePred_provable K.rePred_provable
+    (ComputablePred.const True).to_re
   intro A
   constructor
   · exact fun h c _ ↦ K.sound c.model h

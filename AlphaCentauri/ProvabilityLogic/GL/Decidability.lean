@@ -34,7 +34,7 @@ lemma rePred_provable : REPred ((𝐆𝐋 : Logic α) ⊢ ·) := by
 - [CZ97] -/
 theorem computablePred_provable : ComputablePred ((𝐆𝐋 : Logic α) ⊢ ·) := by
   apply Logic.computablePred_provable rePred_provable
-    (ModelCode.primrecPred_isTrans.and ModelCode.primrecPred_irrefl)
+    (ModelCode.primrecPred_isTrans.and ModelCode.primrecPred_irrefl).computablePred.to_re
   intro A
   constructor
   · rintro h c ⟨_, _⟩

@@ -23,3 +23,16 @@ lemma append_addNat {α : Type*} {k : ℕ} (s u : Fin k → α) (i : Fin k) :
   rw [this, Fin.append_right]
 
 end Fin
+
+namespace List.Vector
+
+variable {α : Type*} {n : ℕ}
+
+@[simp, grind =]
+lemma get_ofFn' (f : Fin n → α) : (ofFn f).get = f := funext <| get_ofFn f
+
+lemma get_cons (a : α) (v : List.Vector α n) : (a ::ᵥ v).get = a :> v.get := by
+  funext i
+  cases i using Fin.cases <;> simp
+
+end List.Vector

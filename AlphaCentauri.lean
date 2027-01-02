@@ -568,10 +568,12 @@ public import AlphaCentauri.ToMathlib.Computability.PartrecCode
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Basic
 public import AlphaCentauri.ToMathlib.Computability.Primrec.List
 public import AlphaCentauri.ToMathlib.Computability.Primrec.Prime
-public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode.Arithmetic
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode.Basic
 public import AlphaCentauri.ToMathlib.Computability.RE
 public import AlphaCentauri.ToMathlib.Computability.ScottSet
 public import AlphaCentauri.ToMathlib.Data.List.Basic
+public import AlphaCentauri.ToMathlib.Data.Nat.Sqrt
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
 public import AlphaCentauri.ToMathlib.FieldTheory.Galois.PrimePowerDegree
 public import AlphaCentauri.ToMathlib.FieldTheory.IsRealClosed.Basic

@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Basic
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode.Arithmetic
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 meta import Lean.PrettyPrinter.Delaborator.SubExpr
 

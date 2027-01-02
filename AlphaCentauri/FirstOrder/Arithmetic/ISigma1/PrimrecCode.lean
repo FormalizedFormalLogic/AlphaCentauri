@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode.Arithmetic
 public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import Foundation.FirstOrder.Arithmetic.HFS.PRF
 
@@ -133,6 +133,18 @@ lemma value_prec_eq_of_definable {f : (Fin (k + 1) → V) → V} (hf : 𝚺ᴬ�
   case succ n ih => simp [succ, ih]
 
 end prec
+
+/-- In the standard model, the function coded by `e` is `e.eval`. -/
+lemma value_nat : {k : ℕ} → (e : PrimrecCode k) → (v : Fin k → ℕ) → value ℕ e v = e.eval v
+  | _, zero, _ => by simp
+  | _, succ, _ => by simp
+  | _, proj _, _ => by simp
+  | _, comp g h, v => by simp [value_nat g, value_nat (h _)]
+  | _, prec g h, v => by
+    rw [← Matrix.cons_head_tail v]
+    induction Matrix.vecHead v with
+    | zero => simp [value_nat g]
+    | succ n ih => simp [value_nat h, ih]
 
 private lemma value_comp_swap (g : PrimrecCode 2) (v : Fin 2 → V) :
     value V (comp g ![proj 1, proj 0]) v = value V g ![v 1, v 0] := by

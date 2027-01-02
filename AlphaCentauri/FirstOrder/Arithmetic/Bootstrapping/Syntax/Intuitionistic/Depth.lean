@@ -49,6 +49,11 @@ lemma depth_all (φ : Semiformulaᵢ L ξ (n + 1)) : (∀¹ φ).depth = φ.depth
 @[simp, grind =]
 lemma depth_exs (φ : Semiformulaᵢ L ξ (n + 1)) : (∃¹ φ).depth = φ.depth + 1 := rfl
 
+@[simp, grind =]
+lemma depth_rew {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformulaᵢ L ξ₁ n₁) :
+    (ω ▹ φ).depth = φ.depth := by
+  induction φ using rec' generalizing n₂ <;> simp_all [rew_rel]
+
 end Semiformulaᵢ
 
 namespace Arithmetic.Bootstrapping
@@ -175,6 +180,13 @@ lemma depthᵢ_shiftᵢ (p : V) : depthᵢ L (shiftᵢ L p) = depthᵢ L p := by
   · rw [shiftᵢ_not_uformula hp]
     simp [depthᵢ_eq_zero_of_not_isUFormulaᵢ, hp]
 
+@[simp, grind =]
+lemma depthᵢ_shiftIterᵢ (p m : V) : depthᵢ L (shiftIterᵢ L p m) = depthᵢ L p := by
+  induction m using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ m ih => simp [shiftIterᵢ_succ, ih]
+
 lemma depthᵢ_substᵢ {n m w : V} (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n m w) :
     depthᵢ L (substᵢ L w p) = depthᵢ L p := by
   induction hp using IsSemiformulaᵢ.pi1_structural_induction generalizing m w with
@@ -200,6 +212,10 @@ lemma depthᵢ_freeᵢ (hp : IsSemiformulaᵢ L 1 p) : depthᵢ L (freeᵢ L p) 
 lemma _root_.FFL.FirstOrder.Semiformulaᵢ.depthᵢ_quote {n : ℕ} (φ : Semipropositionᵢ L n) :
     depthᵢ L (⌜φ⌝ : V) = φ.depth := by
   induction φ using Semiformulaᵢ.rec' <;> simp_all [Semiformulaᵢ.quote_rel]
+
+@[simp, grind =]
+lemma _root_.FFL.FirstOrder.Sentenceᵢ.depthᵢ_quote {n : ℕ} (σ : Semisentenceᵢ L n) :
+    depthᵢ L (⌜σ⌝ : V) = σ.depth := by simp [Sentenceᵢ.quote_def, Rewriting.emb]
 
 end Arithmetic.Bootstrapping
 

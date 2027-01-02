@@ -36,6 +36,9 @@ instance : Semantics (PointedModel α) (Formula α) := ⟨fun P A ↦ P.point �
 lemma models_of_provable_imp (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) (hA : P ⊧ A) : P ⊧ B :=
   Logic.Int.kripke_sound P.model h _ _ (P.model.rel_refl _) hA
 
+lemma models_congr_of_provable_iff (h : 𝐈𝐧𝐭 ⊢ A 🡘 B) : P ⊧ A ↔ P ⊧ B :=
+  ⟨models_of_provable_imp (Entailment.K_left h), models_of_provable_imp (Entailment.K_right h)⟩
+
 /-- The point has finitely many worlds above it. -/
 def IsFinite (P : PointedModel α) : Prop := {x : P.model.World | P.point ≼ x}.Finite
 

@@ -36,11 +36,6 @@ an implication.
 - [Moj22] -/
 def IsNNIL (A : Formula (ν ⊕ π)) : Prop := A.outer.IsNNIL
 
-/-- The class `NNIL` of modal formulas.
-
-- [Moj22] -/
-abbrev NNIL (ν π : Type*) := {A : Formula (ν ⊕ π) // A.IsNNIL}
-
 @[simp, grind .]
 lemma isNNIL_atom {a : ν ⊕ π} : (atom a).IsNNIL := by
   cases a <;> exact Propositional.Formula.isNNIL_atom
@@ -62,6 +57,19 @@ lemma ImpModalized.isNNIL (h : A.ImpModalized) : A.IsNNIL := (impFree_outer.mpr 
 lemma isNNIL_gödelTranslation : A.gödelTranslation.IsNNIL ↔ A.IsNNIL := by
   induction A with
   | atom a => cases a <;> simp
+  | _ => simp_all
+
+@[grind =>]
+lemma OuterClosed.impModalized_substVar {θ : VarSubstitution ν π} (h : A.OuterClosed) :
+    (A.substVar θ).ImpModalized ↔ A.ImpModalized := by
+  simp [outerClosed_iff_forall_modalizedIn.mp h]
+
+@[grind =>]
+lemma OuterClosed.isNNIL_substVar {θ : VarSubstitution ν π} (h : A.OuterClosed) :
+    (A.substVar θ).IsNNIL ↔ A.IsNNIL := by
+  induction A with
+  | atom a => cases a <;> simp_all
+  | imp A B _ ihB => simp [h.1.impModalized_substVar, ihB h.2]
   | _ => simp_all
 
 /-! ### Self-complete NNIL formulas -/
@@ -129,6 +137,11 @@ lemma boxdot_top_mem_outerClosedSelfCompleteNNIL :
     (⊡⊤ : Formula (ν ⊕ π)) ∈ outerClosedSelfCompleteNNIL := by simp
 
 end Formula
+
+/-- The class `NNIL` of modal formulas.
+
+- [Moj22] -/
+abbrev NNILFormula (ν π : Type*) := {A : Formula (ν ⊕ π) // A.IsNNIL}
 
 open Formula
 

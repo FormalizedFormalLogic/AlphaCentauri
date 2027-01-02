@@ -118,6 +118,13 @@ lemma impModalized_gödelTranslation : A.gödelTranslation.ImpModalized ↔ A.Im
   | atom a => cases a <;> simp
   | _ => simp_all
 
+@[simp, grind =]
+lemma modalizedIn_gödelTranslation {a : ν ⊕ π} :
+    A.gödelTranslation.ModalizedIn a ↔ A.ModalizedIn a := by
+  induction A with
+  | atom b => cases b <;> simp
+  | _ => simp_all
+
 /-! ### Self-complete formulas -/
 
 /-- The self-complete formulas: the values of `Formula.gödelTranslation`.

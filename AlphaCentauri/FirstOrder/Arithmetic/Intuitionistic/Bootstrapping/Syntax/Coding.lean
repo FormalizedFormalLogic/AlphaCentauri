@@ -329,7 +329,7 @@ lemma IsSemitermVec.matrixToVec {t : Fin k → V} (ht : ∀ i, IsSemiterm L x (t
     rw [Nat.cast_add, Nat.cast_one]
     exact (ih (t := Matrix.vecTail t) fun i ↦ ht i.succ).adjoin (ht 0)
 
-private lemma isUTermVec_matrixToVec {t : Fin k → V} (ht : ∀ i, IsUTerm L (t i)) :
+lemma isUTermVec_matrixToVec {t : Fin k → V} (ht : ∀ i, IsUTerm L (t i)) :
     IsUTermVec L (k : V) (matrixToVec t) := by
   induction k with
   | zero => simp

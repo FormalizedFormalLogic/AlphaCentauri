@@ -99,6 +99,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Strictness
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.BoxTranslation
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.CodedBoxTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.CodedProvabilityAt
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Definability
@@ -113,6 +114,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.D
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.NumeralInstance
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.VecTerm
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanDerivability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanEquivalence
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedDeduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Friedman
@@ -160,6 +162,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Markov
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.PartialTruth
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Propositional
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.SelfCompletion
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Sigma1
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Slash
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Substitution

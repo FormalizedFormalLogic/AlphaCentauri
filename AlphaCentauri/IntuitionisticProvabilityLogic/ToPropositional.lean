@@ -51,6 +51,20 @@ lemma toPropositional_imp : (A 🡒 B).toPropositional = A.toPropositional 🡒 
 @[simp, grind =] lemma toPropositional_box : (□A).toPropositional = .atom (.inr A) := rfl
 
 @[simp, grind =]
+lemma toPropositional_conj₂ : ∀ Γ : List (Formula α),
+    (⋀Γ).toPropositional = ⋀(Γ.map toPropositional)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.toPropositional ⋏ ·) <| toPropositional_conj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma toPropositional_disj₂ : ∀ Γ : List (Formula α),
+    (⋁Γ).toPropositional = ⋁(Γ.map toPropositional)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.toPropositional ⋎ ·) <| toPropositional_disj₂ (B :: Γ)
+
+@[simp, grind =]
 lemma ofPropositional_atom_inl {a : α} : ofPropositional (.atom (.inl a)) = atom a := rfl
 @[simp, grind =] lemma ofPropositional_atom_inr : ofPropositional (.atom (.inr A)) = □A := rfl
 @[simp, grind =]

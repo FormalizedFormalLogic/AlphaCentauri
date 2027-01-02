@@ -45,6 +45,10 @@ lemma or_notMem_atomsOrBoxes : A ⋎ B ∉ atomsOrBoxes := by simp [atomsOrBoxes
 @[simp, grind .]
 lemma imp_notMem_atomsOrBoxes : A 🡒 B ∉ atomsOrBoxes := by simp [atomsOrBoxes]
 
+@[grind →]
+lemma impModalized_of_mem_atomsOrBoxes (h : A ∈ atomsOrBoxes) : A.ImpModalized := by
+  cases A <;> simp_all
+
 end
 
 section
@@ -175,6 +179,28 @@ theorem empty_iff_provable_imp [Entailment.Minimal T] :
     | mont _ _ ih => exact CCC_of_C_right ih
   · exact imp
 
+lemma disj₂ [Entailment.Int T] {l : List (Formula α)}
+    (h : ∀ A ∈ l, T.PreservativityDerivable Δ 𝔸 A B) : T.PreservativityDerivable Δ 𝔸 (⋁l) B := by
+  induction l using List.induction_with_singleton with
+  | hnil => exact imp efq
+  | hsingle => simpa using h
+  | hcons A l hl ih =>
+    rw [List.disj₂_cons_nonempty hl]
+    exact disj (h A List.mem_cons_self) (ih fun C hC ↦ h C <| List.mem_cons_of_mem _ hC)
+
+lemma mont_of_impModalized [Entailment.Minimal T] {C : Formula α} (hΔ : atomsOrBoxes ⊆ Δ)
+    (hC : C.ImpModalized) (h : T.PreservativityDerivable Δ 𝔸 A B) :
+    T.PreservativityDerivable Δ 𝔸 (C 🡒 A) (C 🡒 B) := by
+  induction C generalizing A B with
+  | atom | falsum | box => exact mont (hΔ <| by simp) h
+  | and C D ihC ihD =>
+    exact cut (imp <| K_left ECKCC) <| cut (ihC hC.1 <| ihD hC.2 h) <| imp <| K_right ECKCC
+  | or C D ihC ihD =>
+    have h₁ : T ⊢ (C 🡒 B) ⋏ (D 🡒 B) 🡒 C ⋎ D 🡒 B := CK_iff_CC.mpr or₃
+    exact cut (conj (cut (imp <| CCC_of_C_left or₁) <| ihC hC.1 h)
+      (cut (imp <| CCC_of_C_left or₂) <| ihD hC.2 h)) (imp h₁)
+  | imp => exact hC.elim
+
 end
 
 section
@@ -194,6 +220,28 @@ lemma subst (hT : ∀ A, T ⊢ A → T' ⊢ A⟦s⟧) (hΔ : ∀ C ∈ Δ, C⟦s
   | disj _ _ ih₁ ih₂ => exact disj ih₁ ih₂
   | mont hC _ ih => exact mont (hΔ _ hC) ih
 
+lemma exists_mem_visserAxioms_subst [Entailment.Int T'] (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')
+    (h : (A, B) ∈ visserAxioms Δ) : ∃ C, (A⟦s⟧, C) ∈ visserAxioms Δ' ∧ T' ⊢ C 🡒 B⟦s⟧ := by
+  obtain ⟨X, Y, h⟩ := h
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+  have h₁ := mem_visserAxioms (Δ := Δ') (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)) (Y.map fun A ↦ A⟦s⟧)
+  have h₂ : ⋀((X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map fun p ↦ p.1 🡒 p.2) =
+      (⋀(X.map fun p ↦ p.1 🡒 p.2))⟦s⟧ := by
+    simp [Function.comp_def]
+  have h₃ : (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map Prod.fst ++ Y.map (fun A ↦ A⟦s⟧) =
+      (X.map Prod.fst ++ Y).map fun A ↦ A⟦s⟧ := by
+    simp [Function.comp_def]
+  rw [h₂, h₃] at h₁
+  rw [subst_imp, subst_disj₂, subst_disj₂]
+  constructor
+  use h₁
+  apply left_Disj₂_intro
+  intro C hC
+  obtain ⟨_, h₄, rfl⟩ := List.mem_map.mp hC
+  obtain ⟨E, hE, rfl⟩ := List.mem_map.mp h₄
+  apply C_trans <| provable_impUnlessMem_subst <| hΔ E
+  exact right_Disj₂_intro _ <| List.mem_map_of_mem <| List.mem_map_of_mem hE
+
 lemma subst_visserAxioms [Entailment.Int T'] (hT : ∀ A, T ⊢ A → T' ⊢ A⟦s⟧)
     (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')
     (h𝔸 : ∀ A B, (A, B) ∈ 𝔸 →
@@ -201,24 +249,9 @@ lemma subst_visserAxioms [Entailment.Int T'] (hT : ∀ A, T ⊢ A → T' ⊢ A�
     (h : T.PreservativityDerivable Δ (visserAxioms Δ ∪ 𝔸) A B) :
     T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸') (A⟦s⟧) (B⟦s⟧) := by
   apply subst hT hΔ _ h
-  rintro _ _ (⟨X, Y, h⟩ | h)
-  · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-    have h₁ : T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸') _ _ :=
-      axm <| .inl <| mem_visserAxioms (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)) (Y.map fun A ↦ A⟦s⟧)
-    have h₂ : ⋀((X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map fun p ↦ p.1 🡒 p.2) =
-        (⋀(X.map fun p ↦ p.1 🡒 p.2))⟦s⟧ := by
-      simp [Function.comp_def]
-    have h₃ : (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map Prod.fst ++ Y.map (fun A ↦ A⟦s⟧) =
-        (X.map Prod.fst ++ Y).map fun A ↦ A⟦s⟧ := by
-      simp [Function.comp_def]
-    rw [h₂, h₃] at h₁
-    rw [subst_imp, subst_disj₂, subst_disj₂]
-    apply cut h₁ <| imp <| left_Disj₂_intro _ _
-    intro C hC
-    obtain ⟨_, h₄, rfl⟩ := List.mem_map.mp hC
-    obtain ⟨E, hE, rfl⟩ := List.mem_map.mp h₄
-    apply C_trans <| provable_impUnlessMem_subst <| hΔ E
-    exact right_Disj₂_intro _ <| List.mem_map_of_mem <| List.mem_map_of_mem hE
+  rintro _ _ (h | h)
+  · obtain ⟨C, h₁, h₂⟩ := exists_mem_visserAxioms_subst (T' := T') hΔ h
+    exact cut (axm <| .inl h₁) (imp h₂)
   · exact h𝔸 _ _ h
 
 end

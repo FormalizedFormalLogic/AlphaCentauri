@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.HA.Propositional
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Propositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.IntuitionisticProvabilityLogic.OfPropositional
 

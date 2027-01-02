@@ -27,7 +27,7 @@ file unread; never create one of them.
 ## Particular to AlphaCentauri
 
 - **Code goes only in `AlphaCentauri/` and `AlphaCentauri.lean`**, the root module. `.github/`, `lakefile.toml`, `Justfile`, `README.md` and `AGENTS.md` are human-owned.
-- **Directories**: `AlphaCentauri/InterpretabilityLogic/`, a directory Foundation used to have, `AlphaCentauri/IntuitionisticProvabilityLogic/`, `AlphaCentauri/FirstOrder/IntuitionisticArithmetic/` and the generators are the only exceptions to mirroring Foundation's.
+- **Directories**: `AlphaCentauri/InterpretabilityLogic/`, a directory Foundation used to have, `AlphaCentauri/IntuitionisticProvabilityLogic/` and the generators are the only exceptions to mirroring Foundation's.
 - **The Mathlib supplement** is `AlphaCentauri/ToMathlib/`.
 - **Search before defining**: Foundation and Mathlib.
 - **Before a pull request**, build with `lake build AlphaCentauri --wfail`.

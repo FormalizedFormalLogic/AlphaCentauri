@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.Basic
-public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.Bootstrapping.Syntax.Coding
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Coding
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Intuitionistic.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
 

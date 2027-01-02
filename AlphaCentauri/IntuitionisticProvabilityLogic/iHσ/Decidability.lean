@@ -222,7 +222,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 - [AM18] -/
 theorem computablePred_provabilityLogicOn_sigma1 : ComputablePred fun A : Formula α ↦
-    𝗛𝗔.provabilityLogicOn 𝗛𝗔.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ A := by
+    𝗛𝗔.provabilityLogicOn 𝔅[𝗛𝗔] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ A := by
   rw [provabilityLogicOn_sigma1_eq]
   exact computablePred_provable
 

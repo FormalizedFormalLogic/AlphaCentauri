@@ -140,30 +140,53 @@ lemma domainStructure_models_iff {σ : Sentence L} :
   apply (eval_domainStructure_iff (e := e)).trans
   simp [models_iff, Matrix.empty_eq, Empty.eq_elim]
 
-end ofDirectedSystem
-
-end
-
-section
-
-variable {L : Language} {P : Type*} [PartialOrder P] [WellFoundedGT P] [Nonempty P] {M : P → Type*}
-  [∀ x, Tarski.Structure L (M x)] [∀ x, Nonempty (M x)] {e : ∀ x y, x ≤ y → M x →ₛ[L] M y}
-  [DirectedSystem M (e · · ·)]
-
 /-- An implication between coherent formulas that is true in every `M x` holds in the Kripke
 structure of the directed system. -/
-lemma ofDirectedSystem.models_of_isCoherentImplication {σ : Sentenceᵢ L}
-    (hσ : σ.IsCoherentImplication) (h : ∀ x, (M x)↓[L] ⊧ σᶜ) : ofDirectedSystem e ⊧ σ := by
+lemma models_of_isCoherentImplication {σ : Sentenceᵢ L} (hσ : σ.IsCoherentImplication)
+    (h : ∀ x, (M x)↓[L] ⊧ σᶜ) : ofDirectedSystem e ⊧ σ := by
+  have hmono {n : ℕ} {x y : P} {bv : Fin n → (ofDirectedSystem e).Carrier} (hxy : x ≤ y)
+      (hbv : ∀ i, bv i ∈ (ofDirectedSystem e).Domain x) (i : Fin n) :
+      bv i ∈ (ofDirectedSystem e).Domain y :=
+    (ofDirectedSystem e).domain_monotone hxy (hbv i)
+  have h₁ {n : ℕ} {φ : Semiformulaᵢ L Empty n} (hφ : φ.IsCoherent) {x : P}
+      {bv : Fin n → (ofDirectedSystem e).Carrier}
+      (hbv : ∀ i, bv i ∈ (ofDirectedSystem e).Domain x) :
+      x ⊩[ofDirectedSystem e][bv|Empty.elim] φ ↔
+        φᶜ.Eval (M := M x) (fun i ↦ bv i x) Empty.elim := by
+    have h₂ := (represents (e := e) x).forces_iff_eval hφ (a := fun i ↦ ⟨bv i, hbv i⟩)
+      (g := Empty.elim)
+    rwa [Empty.eq_elim (Subtype.val ∘ Empty.elim), Empty.eq_elim (_ ∘ Empty.elim)] at h₂
+  have h₂ {n : ℕ} {φ : Semiformulaᵢ L Empty n} (hφ : φ.IsCoherentImplication) :
+      ∀ (x : P) (bv : Fin n → (ofDirectedSystem e).Carrier),
+        (∀ i, bv i ∈ (ofDirectedSystem e).Domain x) →
+        (∀ y, x ≤ y → φᶜ.Eval (M := M y) (fun i ↦ bv i y) Empty.elim) →
+        x ⊩[ofDirectedSystem e][bv|Empty.elim] φ := by
+    induction hφ with
+    | of_isCoherent hφ => exact fun x bv hbv hM ↦ (h₁ hφ hbv).mpr (hM x le_rfl)
+    | and _ _ ihφ ihψ =>
+      intro x bv hbv hM
+      simp only [Semiformulaᵢ.toClassical_and, LogicalConnective.HomClass.map_and] at hM
+      exact ⟨ihφ x bv hbv fun y hy ↦ (hM y hy).1, ihψ x bv hbv fun y hy ↦ (hM y hy).2⟩
+    | imply hφ _ ih =>
+      intro x bv hbv hM z hz hf
+      apply ih z bv (hmono hz hbv)
+      intro y hy
+      apply Semiformula.eval_toClassical_imp.mp <| hM y (hz.trans hy)
+      exact (h₁ hφ (hmono (hz.trans hy) hbv)).mp <| hf.monotone (hmono hz hbv) (·.elim) hy
+    | all _ ih =>
+      intro x bv hbv hM z hz c hc
+      apply ih z (c :> bv) <| Fin.cases hc (hmono hz hbv)
+      intro y hy
+      have h₃ := hM y (hz.trans hy)
+      rw [Semiformulaᵢ.toClassical_all, Semiformula.eval_all] at h₃
+      rw [Matrix.comp_vecCons' (fun c : (ofDirectedSystem e).Carrier ↦ c y) c bv]
+      exact h₃ (c y)
   intro x
-  induction x using WellFoundedGT.induction with | _ x ih
-  have h₁ := Represents.forces_iff_eval_and_forall (K := ofDirectedSystem e) (P := (· = x))
-    (by rintro _ rfl; exact represents _) rfl hσ (a := ![]) (g := Empty.elim)
-  rw [Matrix.empty_eq ((Subtype.val : (ofDirectedSystem e).Domain x → _) ∘ ![]),
-    Empty.eq_elim ((Subtype.val : (ofDirectedSystem e).Domain x → _) ∘ Empty.elim)] at h₁
-  apply h₁.mpr
-  constructor
-  · simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using h x
-  · exact fun y hy hy' ↦ ih y <| lt_of_le_of_ne hy (Ne.symm hy')
+  apply h₂ hσ x ![] finZeroElim
+  intro y _
+  simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using h y
+
+end ofDirectedSystem
 
 end
 

@@ -34,11 +34,8 @@ def lMap (K : Kripke.Structure L₂) : Kripke.Structure L₁ where
 
 @[simp]
 lemma val_lMap (t : Semiterm L₁ ξ n) :
-    K.val x bv fv (t.lMap Φ) = (K.lMap Φ).val x bv fv t := by
-  induction t with
-  | bvar i => rfl
-  | fvar i => rfl
-  | func f v ih => exact congrArg _ (funext ih)
+    K.val x bv fv (t.lMap Φ) = (K.lMap Φ).val x bv fv t :=
+  Semiterm.val_lMap Φ (K.str x) bv fv
 
 /-- A world forces the renaming of a formula if and only if it forces the formula in the reduct. -/
 @[simp, grind =]

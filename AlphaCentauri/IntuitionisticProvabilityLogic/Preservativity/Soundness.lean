@@ -137,7 +137,8 @@ theorem IsCharacterizedBy.admissible_of_mem_visserAxioms (hT : T.IsCharacterized
   have := hT.int
   apply admissible_iff_forall_preserves.mpr
   intro θ
-  obtain ⟨C, hC, h₁⟩ := PreservativityDerivable.exists_mem_visserAxioms_subst (T' := T)
+  obtain ⟨C, hC, h₁⟩ := PreservativityDerivable.exists_mem_visserAxioms_map (T' := T)
+    (f := substHom _)
     (fun C hC ↦ substVar_mem_parametersOrBoxes (θ := θ) <| hΔ hC) h
   have h₂ : Preserves T (substVar θ '' {E ∈ Γ | E.OuterClosed}) (A.substVar θ) C := by
     apply hT.preserves_of_mem_visserAxioms h𝓜 h𝓜' _

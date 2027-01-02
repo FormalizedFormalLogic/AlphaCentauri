@@ -125,6 +125,13 @@ lemma modalizedIn_gödelTranslation {a : ν ⊕ π} :
   | atom b => cases b <;> simp
   | _ => simp_all
 
+@[simp, grind =]
+lemma atoms_gödelTranslation [DecidableEq ν] [DecidableEq π] :
+    A.gödelTranslation.atoms = A.atoms := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all
+
 /-! ### Self-complete formulas -/
 
 /-- The self-complete formulas: the values of `Formula.gödelTranslation`.

@@ -50,6 +50,12 @@ lemma isNNIL_imp : (A 🡒 B).IsNNIL ↔ A.ImpModalized ∧ B.IsNNIL := by simp 
 @[simp, grind =] lemma isNNIL_neg : (∼A).IsNNIL ↔ A.ImpModalized := by simp [IsNNIL]
 @[simp, grind .] lemma isNNIL_box : (□A).IsNNIL := Propositional.Formula.isNNIL_atom
 
+@[simp, grind =]
+lemma isNNIL_toPropositional : A.toPropositional.IsNNIL ↔ A.IsNNIL := by
+  have h {B : Formula (ν ⊕ π)} : B.toPropositional.ImpFree ↔ B.ImpModalized := by
+    induction B <;> simp_all
+  induction A <;> simp_all
+
 @[grind →]
 lemma ImpModalized.isNNIL (h : A.ImpModalized) : A.IsNNIL := (impFree_outer.mpr h).isNNIL
 

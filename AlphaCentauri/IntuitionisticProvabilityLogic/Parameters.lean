@@ -253,6 +253,15 @@ lemma outer_eq_toPropositional_subst :
   | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [ihA, ihB]
   | box A => rfl
 
+lemma toPropositional_eq_outer_subst :
+    A.toPropositional = A.outer⟦Sum.elim (fun x ↦ .atom (.inl (.inl x)))
+      (Sum.elim (fun p ↦ .atom (.inl (.inr p))) fun B ↦ .atom (.inr B))⟧ := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | falsum => rfl
+  | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [← ihA, ← ihB]
+  | box A => rfl
+
 lemma toModal_outer_subst :
     A.outer.toModal⟦Sum.elim (fun x ↦ atom (.inl x))
       (Sum.elim (fun p ↦ atom (.inr p)) fun B ↦ □B)⟧ = A := by

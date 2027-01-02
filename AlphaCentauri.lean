@@ -439,6 +439,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Calcul
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.PrimeFactorization
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.SelfCompleteNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Soundness
+public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.ProvabilityModel
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Sequent
 public import AlphaCentauri.IntuitionisticProvabilityLogic.SigmaRelation
@@ -458,6 +459,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCaHσ.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Basic
@@ -466,6 +468,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Kripke
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Conservativity
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.BoxTranslation

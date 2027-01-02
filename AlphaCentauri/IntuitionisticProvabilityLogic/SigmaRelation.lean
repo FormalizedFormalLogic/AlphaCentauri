@@ -57,6 +57,16 @@ lemma ofPropositional_bracket :
   | falsum | imp => rfl
   | and D₁ D₂ ih₁ ih₂ | or D₁ D₂ ih₁ ih₂ => simp [ih₁, ih₂]
 
+@[simp, grind =]
+lemma bracket_of_impModalized (h : E.ImpModalized) : B.bracket E = E := by
+  induction E <;> simp_all
+
+@[simp, grind =]
+lemma bracket_disj₂ : ∀ Γ : List (Formula α), B.bracket (⋁Γ) = ⋁(Γ.map B.bracket)
+  | [] => rfl
+  | [_] => rfl
+  | A :: C :: Γ => congrArg (B.bracket A ⋎ ·) <| bracket_disj₂ (C :: Γ)
+
 @[simp, grind .]
 lemma provable_bracket_congr {𝔸 : Set (Formula α)} :
     Logic.normalOf 𝔸 ⊢ (B 🡘 B') 🡒 (B.bracket E 🡘 B'.bracket E) := by
@@ -186,6 +196,12 @@ lemma atom_and_box_imp (a : α) (h : A ▶* B) :
 end SigmaRelStar
 
 end Formula
+
+@[simp, grind .]
+lemma Logic.normalOf.provable_bracket_imp {α : Type*} {𝔸 : Set (Formula α)} {A B : Formula α} :
+    normalOf 𝔸 ⊢ B.bracket A 🡒 B 🡒 A := by
+  apply of_toPropositional
+  simpa using Propositional.Formula.provable_bracket_imp
 
 end FFL.IntuitionisticProvabilityLogic
 

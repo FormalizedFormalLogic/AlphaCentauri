@@ -1,17 +1,42 @@
 module
 
 public import Mathlib.Order.DirectedInverseSystem
+public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.SuccPred.Basic
 
 /-!
 # Recursion along trees
 
-In a partial order with a predecessor function, everything below `y` is at most the predecessor of
-`y`. If the order is well-founded, functions and inverse systems on it are given by recursion along
-`x ⋖ y`.
+A finite partial order in which the elements below any element form a chain has a predecessor
+function. In a partial order with a predecessor function, everything below `y` is at most the
+predecessor of `y`. If the order is well-founded, functions and inverse systems on it are given by
+recursion along `x ⋖ y`.
 -/
 
 @[expose] public section
+
+open Classical in
+/-- A finite partial order in which the elements below any element form a chain has a predecessor
+function. -/
+noncomputable abbrev PredOrder.ofFiniteTree {P : Type*} [PartialOrder P] [Finite P]
+    (h : ∀ {x y z : P}, y ≤ x → z ≤ x → y ≤ z ∨ z ≤ y) : PredOrder P :=
+  have h₁ (x : P) (hx : ∃ y, y < x) : ∃ y, y < x ∧ ∀ z, z < x → z ≤ y := by
+    obtain ⟨y, hy, hm⟩ := (Set.toFinite {y | y < x}).exists_maximal hx
+    exact ⟨y, hy, fun z hz ↦ (h (le_of_lt hz) (le_of_lt hy)).elim id fun h ↦ hm hz h⟩
+  { pred x := if hx : ∃ y, y < x then (h₁ x hx).choose else x
+    pred_le x := by
+      split_ifs with hx
+      · exact (h₁ x hx).choose_spec.1.le
+      · exact le_rfl
+    min_of_le_pred := by
+      intro x h₂
+      split_ifs at h₂ with hx
+      · exact (h₂.not_gt (h₁ x hx).choose_spec.1).elim
+      · exact isMin_iff_forall_not_lt.mpr fun y hy ↦ hx ⟨y, hy⟩
+    le_pred_of_lt := by
+      intro y x hy
+      have hx : ∃ y, y < x := ⟨y, hy⟩
+      simpa [hx] using (h₁ x hx).choose_spec.2 y hy }
 
 open Classical in
 /-- A function on a tree is built up from its value at the root, each value being chosen in

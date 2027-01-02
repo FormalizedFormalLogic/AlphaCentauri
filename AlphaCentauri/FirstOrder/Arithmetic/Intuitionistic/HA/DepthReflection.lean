@@ -121,6 +121,19 @@ theorem provable_depthDerivabilityᵢ_imply (n : ℕ) (σ π : Sentenceᵢ ℒ�
   rw [Rewriting.subst, Semiformula.toIntuitionistic_rew]
   exact h ⨀ provable_truthClausesᵢ_partialTrueᵢ n
 
+/-- In a model of `𝗣𝗔`, derivations from the axioms of `𝗛𝗔` in which every formula has depth at most
+a standard number preserve the truth of the classical readings. -/
+@[grind →]
+lemma models_toClassical_of_depthDerivableᵢ {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    (hV : V↓[ℒₒᵣ] ⊧* 𝗣𝗔) {σ π : Sentenceᵢ ℒₒᵣ} {n : ℕ} (h : DepthDerivableᵢ (n : V) {⌜σ⌝} ⌜π⌝)
+    (hσ : V↓[ℒₒᵣ] ⊧ σᶜ) : V↓[ℒₒᵣ] ⊧ πᶜ := by
+  have h₁ := models_toClassical_of_provable (provable_depthDerivabilityᵢ_imply n σ π) hV
+  have h₂ : V↓[ℒₒᵣ] ⊧ ((depthDerivabilityᵢ σ π).val/[↑n] : ArithmeticSentence) := by
+    simpa [models_iff, Semiformula.eval_substs, Matrix.constant_eq_singleton,
+      (depthDerivabilityᵢ.defined σ π).df] using h
+  exact Semantics.Imp.models_imply.mp
+    (Semantics.Imp.models_imply.mp h₁ <| models_toClassical_toIntuitionistic.mpr h₂) hσ
+
 /-! ## Uniformity in the depth -/
 
 /-- `𝗛𝗔` proves that for every `n` it proves the reflection principle for the derivations from its

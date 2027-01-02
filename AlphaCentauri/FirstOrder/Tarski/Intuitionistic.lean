@@ -51,6 +51,10 @@ lemma eval_toClassical_toIntuitionistic (φ : Semiformula L ξ n) :
 
 end Semiformula
 
+@[simp, grind =]
+lemma models_toClassical_toIntuitionistic [Nonempty M] {σ : Sentence L} : M↓[L] ⊧ σⁱᶜ ↔ M↓[L] ⊧ σ :=
+  Semiformula.eval_toClassical_toIntuitionistic σ
+
 @[grind =]
 lemma Theoryᵢ.models_toClassical_iff [Nonempty M] {T : Theoryᵢ L} :
     M↓[L] ⊧* T.toClassical ↔ ∀ σ ∈ T, M↓[L] ⊧ σᶜ := by

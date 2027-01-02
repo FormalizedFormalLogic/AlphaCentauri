@@ -148,8 +148,8 @@ theorem provable_truthClausesᵢ_zero : 𝗛𝗔ˣ[2] ⊢ (truthClausesᵢ (trut
   intro K P _ hEq hInd x
   have h : ∀ i, (![] : Fin 0 → K.Carrier) i ∈ K.Domain x := fun i ↦ i.elim0
   apply (forces_truthClausesᵢ_subst P h _).mpr
-  exact isTruthAt_truthStepᵢ_zero hEq (val_mem h (fun i ↦ i.elim) _) fun y hy ↦
-    P.toModel_val_zero h (fun i ↦ i.elim) hy
+  exact isTruthAt_truthStepᵢ_zero hEq (val_mem h (fun i ↦ i.elim) _) <|
+    P.toModel_val_zero h (fun i ↦ i.elim) (K.rel_refl x)
 
 /-- If `X` satisfies the clauses of truth at the formulas of depth at most `k`, then `truthStepᵢ X`
 satisfies them at the formulas of depth at most `k + 1`. -/
@@ -162,8 +162,7 @@ theorem provable_truthClausesᵢ_succ :
   have hk : ∀ i, ![k] i ∈ K.Domain y := by simpa using hk
   apply (forces_truthClausesᵢ_subst P hk _).mpr
   apply h.truthStepᵢ_succ hEq hInd (hk 0) (val_mem hk (fun i ↦ i.elim) _)
-  intro w hw
-  exact P.toModel_val_add_one hk (fun i ↦ i.elim) hw #0
+  exact P.toModel_val_add_one hk (fun i ↦ i.elim) (K.rel_refl y) #0
 
 /-- A predicate satisfying the clauses of truth respects substitution. -/
 theorem provable_truthClausesᵢ_subst : 𝗛𝗔ˣ[2] ⊢ ∀¹ (truthClausesᵢ 𝗫 🡒 ∀¹ ∀¹ ∀¹ ∀¹ ∀¹ (

@@ -6,8 +6,8 @@ public import Mathlib.Order.Ideal
 
 /-! # Initial segment embeddings
 
-The embedding theorem for countable nonstandard models of `𝗣𝗔`, and Friedman's self-embedding
-theorem.
+The embedding theorem for countable nonstandard models of `𝗣𝗔`, Friedman's self-embedding theorem,
+and the conditions for one model to be isomorphic to initial segments of another.
 -/
 
 @[expose] public section
@@ -176,6 +176,30 @@ lemma exists_back {y : N} {i : Fin l} (hy : y ≤ v i) :
   simp [hw] at h₁
 
 end PiWitnessBelow
+
+variable (n) in
+/-- In a nonstandard model of `𝗣𝗔` a single element bounds witnesses for all the `𝚷ᴬ_[n]` formulas
+satisfiable with given parameters. -/
+lemma exists_piWitnessBelow [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] [IsNonstandard N] (v : Fin l → N) :
+    ∃ b, PiWitnessBelow n b v v := by
+  have hv (z : N) (ψ : ℬ[<, ℒₒᵣ].Prenex 𝚷 n Empty (l + 1)) :
+      PrenexFormulaSatisfied 𝚷 n (z ∷ matrixToVec v) ⌜ψ.val⌝ ↔ N ⊧/(z :> v) ψ.val := by
+    simpa using PrenexFormulaSatisfied.quote_iff ψ (z :> v)
+  obtain ⟨b, hb⟩ := exists_forall_of_setOf_mem_standardSystem (m := n + 1)
+    (setOf_prenexHierarchy_mem_standardSystem 𝚷 n (l + 1) (m := n + 1)
+      (P := fun e : N ↦ ∃ z, PrenexFormulaSatisfied 𝚷 n (z ∷ matrixToVec v) e) (by definability))
+    (R := fun b e ↦ ∃ z < b, PrenexFormulaSatisfied 𝚷 n (z ∷ matrixToVec v) e)
+    (by definability) <| by
+      intro s hs
+      choose! z hz using hs
+      use ∑ φ ∈ s, z φ + 1
+      intro φ hφ
+      exact ⟨z φ, lt_succ_iff_le.mpr (Finset.single_le_sum (by simp) hφ), hz φ hφ⟩
+  use b
+  rintro θ ⟨x, hx⟩
+  obtain ⟨ψ, hθψ⟩ := exists_prenex_of_hierarchy 𝗣𝗔 θ.pi_prop
+  simp only [models_iff_of_provable_allClosure hθψ, ← hv] at hx ⊢
+  exact hb ψ ⟨x, hx⟩
 
 /-! ## The embedding -/
 
@@ -357,44 +381,28 @@ theorem exists_initialSegmentEmbedding (n : ℕ) (a b : N) (c : M)
     obtain rfl : y = f x := by simpa using h₁
     exact lt_irrefl _ hy
 
+/-- Let `M` and `N` be countable nonstandard models of `𝗣𝗔` with the same standard system. If every
+`𝚷ᴬ_[n]` formula satisfiable in `M` with the parameter `c` is satisfiable in `N` with the parameter
+`a`, then `M` embeds onto a proper `𝚺ᴬ_[n]`-elementary initial segment of `N`, with `c` sent to
+`a`. -/
+lemma exists_properInitialSegmentEmbedding (n : ℕ) (a : N) (c : M)
+    (hSSy : standardSystem M = standardSystem N) (h : ∀ θ : 𝚷ᴬ_[n].Semisentence 2,
+      (∃ x : M, M ⊧/![x, c] θ.val) → ∃ x : N, N ⊧/![x, a] θ.val) :
+    ∃ ι : M ↪ₛ[ℒₒᵣ] N, (∀ x y, y < ι x → y ∈ Set.range ι) ∧ ¬Function.Surjective ι ∧
+      IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι ∧ ι c = a := by
+  obtain ⟨b, hb⟩ := exists_piWitnessBelow n ![a]
+  obtain ⟨ι, hι, hel, hc, hιb⟩ := exists_initialSegmentEmbedding n a b c hSSy fun θ hθ ↦
+    hb θ (h θ hθ)
+  exact ⟨ι, hι, fun hs ↦ hιb (hs b), hel, hc⟩
+
 /-- Friedman's theorem: every countable nonstandard model of `𝗣𝗔` embeds onto a proper
 `𝚺ᴬ_[n]`-elementary initial segment of itself containing a given element.
 - [Kay91, Theorem 12.4] -/
 theorem exists_selfEmbedding_onto_properInitialSegment (n : ℕ) (a : M) :
     ∃ ι : M ↪ₛ[ℒₒᵣ] M, (∀ x y, y < ι x → y ∈ Set.range ι) ∧ ¬Function.Surjective ι ∧
       IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι ∧ a ∈ Set.range ι := by
-  have hQ := setOf_prenexHierarchy_mem_standardSystem 𝚷 n 2 (m := n + 1)
-    (P := fun e : M ↦ ∃ z, PrenexFormulaSatisfied 𝚷 n (z ∷ a ∷ matrixToVec ![]) e) (by definability)
-  obtain ⟨b, hb⟩ := exists_forall_of_setOf_mem_standardSystem (m := n + 1) hQ
-    (R := fun b e ↦ ∃ z < b, PrenexFormulaSatisfied 𝚷 n (z ∷ a ∷ matrixToVec ![]) e)
-    (by definability) <| by
-      intro s hs
-      choose! z hz using hs
-      use ∑ φ ∈ s, z φ + 1
-      intro φ hφ
-      use z φ
-      and_intros
-      · exact lt_succ_iff_le.mpr (Finset.single_le_sum (by simp) hφ)
-      · exact hz φ hφ
-  obtain ⟨ι, hι, hel, hιa, hιb⟩ := exists_initialSegmentEmbedding n a b a rfl <| by
-    rintro θ ⟨x, hx⟩
-    obtain ⟨ψ, hθψ⟩ := exists_prenex_of_hierarchy 𝗣𝗔 θ.pi_prop
-    obtain ⟨z, hz, h⟩ := hb ψ <| by
-      use x
-      exact (prenexFormulaSatisfied_adjoin_iff ψ _ _ _).mpr <|
-        (models_iff_of_provable_allClosure hθψ _).mp hx
-    use z
-    and_intros
-    · exact hz
-    · exact (models_iff_of_provable_allClosure hθψ _).mpr <|
-        (prenexFormulaSatisfied_adjoin_iff ψ _ _ _).mp h
-  use ι
-  and_intros
-  · exact hι
-  · intro h
-    exact hιb (h b)
-  · exact hel
-  · use a
+  obtain ⟨ι, hι, hs, hel, ha⟩ := exists_properInitialSegmentEmbedding n a a rfl fun _ ↦ id
+  exact ⟨ι, hι, hs, hel, a, ha⟩
 
 /-- Friedman's theorem for cuts: every countable nonstandard model of `𝗣𝗔` is isomorphic to a proper
 closed cut of itself which contains a given element and is a `𝚺ᴬ_[n]`-elementary substructure.
@@ -412,5 +420,79 @@ theorem exists_proper_closedCut_iso (n : ℕ) (a : M) : ∃ I : ClosedCut M, I.P
   · exact hel.of_comp_iso (ClosedCut.isoOfEmbedding ι hι) <|
       ClosedCut.endExtension_isoOfEmbedding ι hι
   · exact ⟨ClosedCut.isoOfEmbedding ι hι⟩
+
+/-! ## Isomorphism with initial segments of another model -/
+
+/-- A countable nonstandard model `M` of `𝗣𝗔` is isomorphic to a `𝚺ᴬ_[n]`-elementary initial
+segment of another, `N`, if and only if they have the same standard system and `N` satisfies every
+`𝚺ᴬ_[n + 1]` sentence true in `M`.
+- [Kay91] -/
+theorem exists_initialSegmentEmbedding_iff (n : ℕ) :
+    (∃ ι : M ↪ₛ[ℒₒᵣ] N, (∀ x y, y < ι x → y ∈ Set.range ι) ∧
+      IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι) ↔
+    standardSystem M = standardSystem N ∧
+      ∀ σ : 𝚺ᴬ_[n + 1].Sentence, M↓[ℒₒᵣ] ⊧ σ.val → N↓[ℒₒᵣ] ⊧ σ.val := by
+  constructor
+  · rintro ⟨ι, hι, hel⟩
+    use standardSystem_eq_of_initialSegmentEmbedding hι
+    intro σ hσ
+    simpa [models_iff, Matrix.empty_eq] using
+      IsElementary.models_of_sigma_succ hel.prenexHierarchyLE σ (models_iff.mp hσ)
+  · rintro ⟨hSSy, h⟩
+    obtain ⟨ι, hι, -, hel, -⟩ := exists_properInitialSegmentEmbedding n (0 : N) (0 : M) hSSy <| by
+      intro θ hθ
+      simpa [models_iff] using h (.mkSigma “∃ x, !θ.val x 0” (by simp [θ.pi_prop.accum 𝚺])) <| by
+        simpa [models_iff] using hθ
+    use ι
+
+/-- A countable nonstandard model `M` of `𝗣𝗔` is isomorphic to `𝚺ᴬ_[n]`-elementary initial segments
+of another, `N`, containing any given element of `N`, if and only if they have the same standard
+system and `N` satisfies every `𝚷ᴬ_[n + 2]` sentence true in `M`.
+- [Kay91] -/
+theorem forall_exists_initialSegmentEmbedding_iff (n : ℕ) :
+    (∀ a : N, ∃ ι : M ↪ₛ[ℒₒᵣ] N, (∀ x y, y < ι x → y ∈ Set.range ι) ∧
+      IsElementary (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n) ι ∧ a ∈ Set.range ι) ↔
+    standardSystem M = standardSystem N ∧
+      ∀ σ : 𝚷ᴬ_[n + 2].Sentence, M↓[ℒₒᵣ] ⊧ σ.val → N↓[ℒₒᵣ] ⊧ σ.val := by
+  constructor
+  · intro h
+    obtain ⟨ι, hι, -⟩ := h 0
+    use standardSystem_eq_of_initialSegmentEmbedding hι
+    intro σ hσ
+    obtain ⟨ψ, hψ⟩ := exists_prenex_of_hierarchy 𝗣𝗔 σ.pi_prop
+    rw [models_iff, models_iff_of_provable_allClosure hψ, ψ.models_piInv] at hσ ⊢
+    intro a
+    obtain ⟨ι, -, hel, c, rfl⟩ := h a
+    simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
+      IsElementary.models_of_sigma_succ hel.prenexHierarchyLE
+        (.mkSigma ψ.piInv.val ψ.piInv.val_hierarchy) (hσ c)
+  · rintro ⟨hSSy, h⟩ a
+    obtain ⟨c, hc⟩ : ∃ c : M, ∀ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 1) Empty 1,
+        N ⊧/![a] φ.val → M ⊧/![c] φ.val := by
+      have hR (c : M) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 1) Empty 1) :
+          PrenexFormulaSatisfied 𝚷 (n + 1) (c ∷ (0 : M)) ⌜φ.val⌝ ↔ M ⊧/![c] φ.val := by
+        simpa [-Bounding.Prenex.val_piInv] using PrenexFormulaSatisfied.quote_iff φ ![c]
+      simp only [← hR]
+      apply exists_forall_of_setOf_mem_standardSystem (m := n + 2)
+        (hSSy ▸ mem_standardSystem_hierarchyType 𝚷 (n + 1) ![a])
+        (R := fun c e ↦ PrenexFormulaSatisfied 𝚷 (n + 1) (c ∷ (0 : M)) e) (by definability)
+      intro s hs
+      simp only [hR]
+      by_contra! hM
+      have h₁ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (n + 2) (∀¹ ⩖ φ ∈ s, ∼φ.val) := by
+        simpa [-Bounding.Prenex.val_piInv] using fun φ _ ↦ φ.val_hierarchy.accum 𝚺
+      have h₂ : ∀ x : N, ∃ φ ∈ s, ¬N ⊧/![x] φ.val := by
+        simpa [models_iff] using h (.mkPi _ h₁) (by simpa [models_iff] using hM)
+      obtain ⟨φ, hφ, hφa⟩ := h₂ a
+      exact hφa (hs φ hφ)
+    obtain ⟨ι, hι, -, hel, hca⟩ := exists_properInitialSegmentEmbedding n a c hSSy <| by
+      intro θ
+      contrapose!
+      intro hθ
+      obtain ⟨ψ, hψ⟩ := exists_prenex_of_hierarchy (Γ := 𝚷) (s := n + 1) 𝗣𝗔
+        (φ := “y. ∀ x, ¬!θ.val x y”) (by simp [θ.pi_prop.accum 𝚺])
+      simpa using (models_iff_of_provable_allClosure hψ _).mpr <| hc ψ <|
+        (models_iff_of_provable_allClosure hψ _).mp <| by simpa using hθ
+    exact ⟨ι, hι, hel, c, hca⟩
 
 end FFL.FirstOrder.Arithmetic

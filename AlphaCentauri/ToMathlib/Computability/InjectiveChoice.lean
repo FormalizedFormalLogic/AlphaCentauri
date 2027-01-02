@@ -17,7 +17,9 @@ public import Mathlib.Computability.Reduce
 
 @[expose] public section
 
-private lemma exists_injective_of_forall_notMem {next : ℕ → List ℕ → ℕ}
+/-- Distinct numbers can be chosen computably by following a computable rule which always gives a
+number outside the given list. -/
+lemma Computable₂.exists_injective_of_forall_notMem {next : ℕ → List ℕ → ℕ}
     (hnextc : Computable₂ next) (hnext : ∀ n L, next n L ∉ L) :
     ∃ u : ℕ → ℕ, Computable u ∧ u.Injective ∧ ∀ n, ∃ L : List ℕ, L.length = n ∧ u n = next n L := by
   -- the values taken before `n`
@@ -64,7 +66,7 @@ lemma Computable₂.exists_injective_choice {v : ℕ → ℕ → ℕ} (hvc : Com
     exact (ComputablePred.computable_of_manyOneReducible
       (p := fun a : (ℕ × List ℕ) × ℕ ↦ cand a.1.1 a.2 ∈ a.1.2)
       ⟨_, h, fun _ ↦ Iff.rfl⟩ PrimrecRel.list_mem.computablePred).not
-  obtain ⟨u, huc, hui, hu⟩ := exists_injective_of_forall_notMem
+  obtain ⟨u, huc, hui, hu⟩ := Computable₂.exists_injective_of_forall_notMem
     (next := fun n L ↦ cand n (Nat.find (hfresh n L)))
     (hcandc.comp .fst <| Computable.find h₁ fun a : ℕ × List ℕ ↦ hfresh a.1 a.2)
     fun n L ↦ Nat.find_spec (hfresh n L)

@@ -65,19 +65,20 @@ lemma IsProductive.of_manyOneReducible (hP : P.IsProductive) (h : (· ∈ P) ≤
   rw [hs] at h₃
   exact ⟨(hr _).mp h₂, h₃⟩
 
+lemma IsCreative.preimage (hC : C.IsCreative) {r : β → α} {s : α → β} (hr : Computable r)
+    (hs : Computable s) (h : Function.LeftInverse r s) : (r ⁻¹' C).IsCreative := by
+  refine ⟨hC.1.comp hr, hC.2.of_manyOneReducible ⟨s, hs, ?_⟩⟩
+  intro a
+  simp [h a]
+
 end Primcodable
 
-private def halting : Set ℕ := {n | ((ofNat Code n).eval n).Dom}
-
-private lemma rePred_halting : REPred (· ∈ halting) :=
-  (eval_part.comp (Computable.ofNat Code) .id).dom_re
-
-private lemma isProductive_compl_halting : haltingᶜ.IsProductive := by
-  refine ⟨encode, Computable.encode, ?_⟩
+lemma exists_isCreative : ∃ C : Set ℕ, C.IsCreative := by
+  refine ⟨{n | ((ofNat Code n).eval n).Dom}, (eval_part.comp (Computable.ofNat Code) .id).dom_re,
+    encode, Computable.encode, ?_⟩
   intro c hc
-  have h₁ : encode c ∈ halting ↔ encode c ∈ c.domain := by simp [halting]
-  have h₂ : encode c ∉ c.domain := fun h ↦ hc h (h₁.mpr h)
-  exact ⟨fun h ↦ h₂ (h₁.mp h), h₂⟩
+  have h : encode c ∉ c.domain := fun h ↦ hc h (by simpa using h)
+  exact ⟨by simpa using h, h⟩
 
 section Nat
 
@@ -89,7 +90,7 @@ variable (hP : P.IsProductive)
 
 include hP
 
-private lemma IsProductive.exists_computable₂_injective :
+lemma IsProductive.exists_computable₂_injective :
     ∃ u : Code → ℕ → ℕ, Computable₂ u ∧
       ∀ c, c.domain ⊆ P → Function.Injective (u c) ∧ ∀ k, u c k ∈ P \ c.domain := by
   obtain ⟨f, hfc, hf⟩ := hP
@@ -124,7 +125,7 @@ private lemma IsProductive.exists_computable₂_injective :
   · intro k
     exact ⟨(hf _ (h₂ k)).1, fun h ↦ (hf _ (h₂ k)).2 (h₁ (Nat.zero_le k) h)⟩
 
-private lemma IsProductive.exists_injective :
+lemma IsProductive.exists_injective :
     ∃ g : Code → ℕ, Computable g ∧ g.Injective ∧ ∀ c, c.domain ⊆ P → g c ∈ P \ c.domain := by
   obtain ⟨u, huc, hu⟩ := hP.exists_computable₂_injective
   obtain ⟨w, hwc, hwi, hw⟩ := Computable₂.exists_injective_choice
@@ -137,10 +138,16 @@ private lemma IsProductive.exists_injective :
 
 end
 
-/-- Every r.e. set is one-one reducible to a creative set of natural numbers. -/
-private lemma IsCreative.oneOneReducible_of_rePred (hC : C.IsCreative) (hp : REPred p) :
-    p ≤₁ (· ∈ C) := by
-  obtain ⟨g, hgc, hgi, hg⟩ := hC.2.exists_injective
+end Nat
+
+section Denumerable
+
+variable {α β : Type*} [Denumerable α] [Denumerable β] {C : Set α} {D : Set β}
+
+/-- Every r.e. predicate is one-one reducible to a creative set. -/
+lemma IsCreative.oneOne_complete (hC : C.IsCreative) (hp : REPred p) : p ≤₁ (· ∈ C) := by
+  obtain ⟨g, hgc, hgi, hg⟩ :=
+    (hC.preimage (Computable.ofNat α) Computable.encode ofNat_encode).2.exists_injective
   obtain ⟨v, hv⟩ := rePred_mem_iff_exists_domain_eq
       (W := {z : (Code × ℕ) × ℕ | z.2 = g (curry z.1.1 (encode z.1)) ∧ p z.1.2}) |>.mp <|
     REPred.and
@@ -156,9 +163,10 @@ private lemma IsCreative.oneOneReducible_of_rePred (hC : C.IsCreative) (hp : REP
   have hsc : Computable s := primrec₂_curry.to_comp.comp (.const v) <|
     Computable.encode.comp <| (Computable.const v).pair .id
   have hsi : s.Injective := fun a b h ↦ (Prod.mk.inj <| encode_injective (curry_inj h).2).2
-  refine ⟨fun a ↦ g (s a), hgc.comp hsc, hgi.comp hsi, ?_⟩
+  refine ⟨fun a ↦ ofNat α (g (s a)), (Computable.ofNat α).comp (hgc.comp hsc),
+    (Denumerable.eqv α).symm.injective.comp (hgi.comp hsi), ?_⟩
   intro a
-  have h₁ (h : g (s a) ∈ C → ¬p a) : (s a).domain ⊆ Cᶜ := by
+  have h₁ (h : ofNat α (g (s a)) ∈ C → ¬p a) : (s a).domain ⊆ (ofNat α ⁻¹' C)ᶜ := by
     rw [hs]
     rintro x ⟨rfl, ha⟩ hx
     exact h hx ha
@@ -172,36 +180,11 @@ private lemma IsCreative.oneOneReducible_of_rePred (hC : C.IsCreative) (hp : REP
     by_contra ha
     exact (hg _ <| h₁ fun _ ↦ ha).1 h
 
-end Nat
+variable (hC : C.IsCreative) (hD : D.IsCreative)
 
-section Denumerable
+include hC hD
 
-variable {α β : Type*} [Denumerable α] [Denumerable β] {C : Set α} {D : Set β}
-
-private lemma isCreative_of_manyOne_complete (hre : REPred (· ∈ C))
-    (h : ∀ p : ℕ → Prop, REPred p → p ≤₀ (· ∈ C)) : C.IsCreative := by
-  obtain ⟨r, hrc, hr⟩ := h _ rePred_halting
-  exact ⟨hre, isProductive_compl_halting.of_manyOneReducible ⟨r, hrc, fun n ↦ (hr n).not⟩⟩
-
-section
-
-variable (hC : C.IsCreative)
-
-include hC
-
-private lemma IsCreative.preimage_ofNat : {n | ofNat α n ∈ C}.IsCreative := by
-  refine ⟨hC.1.comp (Computable.ofNat α), hC.2.of_manyOneReducible ?_⟩
-  exact ⟨encode, Computable.encode, fun a ↦ by simp⟩
-
-private lemma IsCreative.oneOne_complete (hp : REPred p) : p ≤₁ (· ∈ C) :=
-  (hC.preimage_ofNat.oneOneReducible_of_rePred hp).trans
-    (OneOneEquiv.of_equiv (Computable.eqv α).symm).1
-
-variable (hD : D.IsCreative)
-
-include hD
-
-private lemma IsCreative.oneOneReducible : (· ∈ C) ≤₁ (· ∈ D) :=
+lemma IsCreative.oneOneReducible : (· ∈ C) ≤₁ (· ∈ D) :=
   (OneOneEquiv.of_equiv (Computable.eqv α).symm).2.trans <|
     hD.oneOne_complete <| hC.1.comp (Computable.ofNat α)
 
@@ -214,7 +197,26 @@ theorem IsCreative.exists_computable_equiv :
   oneOneEquiv_iff_exists_computable_equiv.mp
     ⟨hC.oneOneReducible hD, hD.oneOneReducible hC⟩
 
-end
+end Denumerable
+
+section Primcodable
+
+variable {α : Type*} [Primcodable α] {C : Set α}
+
+lemma IsCreative.manyOne_complete (hC : C.IsCreative) (hp : REPred p) : p ≤₀ (· ∈ C) := by
+  obtain ⟨f, -, hf⟩ := hC.2
+  obtain ⟨c, hc⟩ := rePred_mem_iff_exists_domain_eq (W := (∅ : Set α)) |>.mp (REPred.const False)
+  -- `f c` lies outside `C`, so it serves as the value off the range of `encode`
+  let r (n : ℕ) : α := (decode n).getD (f c)
+  have hr : Computable r := Computable.option_getD Computable.decode (.const _)
+  have h : (r ⁻¹' C).IsCreative := hC.preimage hr Computable.encode fun a ↦ by simp [r]
+  exact (h.oneOne_complete hp).to_many_one.trans ⟨r, hr, fun _ ↦ Iff.rfl⟩
+
+lemma isCreative_of_manyOne_complete (hre : REPred (· ∈ C))
+    (h : ∀ p : ℕ → Prop, REPred p → p ≤₀ (· ∈ C)) : C.IsCreative := by
+  obtain ⟨K, hK⟩ := exists_isCreative
+  obtain ⟨r, hrc, hr⟩ := h _ hK.1
+  exact ⟨hre, hK.2.of_manyOneReducible ⟨r, hrc, fun n ↦ (hr n).not⟩⟩
 
 /-- An r.e. set is creative if and only if it is many-one complete.
 
@@ -222,8 +224,13 @@ end
 -/
 theorem isCreative_iff_manyOne_complete :
     C.IsCreative ↔ REPred (· ∈ C) ∧ ∀ p : ℕ → Prop, REPred p → p ≤₀ (· ∈ C) :=
-  ⟨fun h ↦ ⟨h.1, fun _ hp ↦ (h.oneOne_complete hp).to_many_one⟩,
-    fun h ↦ isCreative_of_manyOne_complete h.1 h.2⟩
+  ⟨fun h ↦ ⟨h.1, fun _ ↦ h.manyOne_complete⟩, fun h ↦ isCreative_of_manyOne_complete h.1 h.2⟩
+
+end Primcodable
+
+section Denumerable
+
+variable {α : Type*} [Denumerable α] {C : Set α}
 
 /-- An r.e. set is creative if and only if it is one-one complete.
 

@@ -12,7 +12,7 @@ public import Mathlib.Order.Prod.Lex.Basic
 A computable function `nnilApprox` from propositional formulas to `NNIL` formulas, such that
 `nnilApprox A` implies `A` in `𝐈𝐧𝐭` and `A ▶ nnilApprox A`.
 
-The recursion is on `nnilMeasure`, the lexicographic product of `impIndex` and `length`.
+The recursion is on `nnilMeasure`, the lexicographic product of `impIndex` and `connectiveCount`.
 
 - [Vis02]
 - [AM18]
@@ -177,18 +177,18 @@ written `i(A)`. -/
 def impIndex (A : Formula α) : ℕ := A.impSubformulas.sup fun B ↦ B.impSubformulas.card
 
 /-- The number of occurrences of connectives, written `c(A)`. -/
-def length : Formula α → ℕ
+def connectiveCount : Formula α → ℕ
   | #_ => 0
   | ⊥ => 0
-  | A ⋏ B => A.length + B.length + 1
-  | A ⋎ B => A.length + B.length + 1
-  | A 🡒 B => A.length + B.length + 1
+  | A ⋏ B => A.connectiveCount + B.connectiveCount + 1
+  | A ⋎ B => A.connectiveCount + B.connectiveCount + 1
+  | A 🡒 B => A.connectiveCount + B.connectiveCount + 1
 
 /-- The measure of the recursion of the NNIL algorithm.
 
 - [Vis02]
 -/
-def nnilMeasure (A : Formula α) : ℕ ×ₗ ℕ := toLex (A.impIndex, A.length)
+def nnilMeasure (A : Formula α) : ℕ ×ₗ ℕ := toLex (A.impIndex, A.connectiveCount)
 
 @[simp, grind =] lemma replaceImp_atom : (#a).replaceImp G H = #a := rfl
 @[simp, grind =] lemma replaceImp_bot : (⊥ : Formula α).replaceImp G H = ⊥ := rfl
@@ -223,19 +223,19 @@ lemma impSubformulas_imp :
 
 omit [DecidableEq α] in
 @[simp, grind =]
-lemma length_and :
-    (A ⋏ B).length = A.length + B.length + 1 := rfl
+lemma connectiveCount_and :
+    (A ⋏ B).connectiveCount = A.connectiveCount + B.connectiveCount + 1 := rfl
 omit [DecidableEq α] in
 @[simp, grind =]
-lemma length_or :
-    (A ⋎ B).length = A.length + B.length + 1 := rfl
+lemma connectiveCount_or :
+    (A ⋎ B).connectiveCount = A.connectiveCount + B.connectiveCount + 1 := rfl
 omit [DecidableEq α] in
 @[simp, grind =]
-lemma length_imp :
-    (A 🡒 B).length = A.length + B.length + 1 := rfl
+lemma connectiveCount_imp :
+    (A 🡒 B).connectiveCount = A.connectiveCount + B.connectiveCount + 1 := rfl
 
 lemma nnilMeasure_lt_of_le_of_lt (h₁ : A.impIndex ≤ B.impIndex)
-    (h₂ : A.length < B.length) : A.nnilMeasure < B.nnilMeasure := by
+    (h₂ : A.connectiveCount < B.connectiveCount) : A.nnilMeasure < B.nnilMeasure := by
   rcases h₁.lt_or_eq with h | h
   · exact Prod.Lex.toLex_lt_toLex.mpr (.inl h)
   · exact Prod.Lex.toLex_lt_toLex.mpr (.inr ⟨h, h₂⟩)
@@ -310,23 +310,23 @@ lemma mem_impSubformulas_disj₂ :
   | hcons A l h ih => simp [List.disj₂_cons_nonempty h, ih]
 
 omit [DecidableEq α] in
-lemma length_conj₂ (hl : l ≠ []) :
-    (⋀l).length + 1 = (l.map length).sum + l.length := by
+lemma connectiveCount_conj₂ (hl : l ≠ []) :
+    (⋀l).connectiveCount + 1 = (l.map connectiveCount).sum + l.length := by
   induction l using List.induction_with_singleton with
   | hnil => contradiction
   | hsingle => simp
   | hcons A l h ih =>
     rw [List.conj₂_cons_nonempty h]
-    simp only [length_and, List.map_cons, List.sum_cons, List.length_cons]
+    simp only [connectiveCount_and, List.map_cons, List.sum_cons, List.length_cons]
     have := ih h
     omega
 
 omit [DecidableEq α] in
-lemma length_conjuncts :
-    A.length + 1 = (A.conjuncts.map length).sum + A.conjuncts.length := by
+lemma connectiveCount_conjuncts :
+    A.connectiveCount + 1 = (A.conjuncts.map connectiveCount).sum + A.conjuncts.length := by
   induction A with
   | and A B ihA ihB =>
-    simp only [conjuncts_and, length_and, List.map_append, List.sum_append,
+    simp only [conjuncts_and, connectiveCount_and, List.map_append, List.sum_append,
       List.length_append]
     omega
   | atom => rfl
@@ -381,15 +381,15 @@ lemma impSubformulas_subset_of_splitOr? (h : A.splitOr? = some (B₁, B₂)) :
   | imp => simp at h
 
 omit [DecidableEq α] in
-lemma length_lt_of_splitAnd? (h : A.splitAnd? = some (C₁, C₂)) :
-    C₁.length < A.length ∧ C₂.length < A.length := by
+lemma connectiveCount_lt_of_splitAnd? (h : A.splitAnd? = some (C₁, C₂)) :
+    C₁.connectiveCount < A.connectiveCount ∧ C₂.connectiveCount < A.connectiveCount := by
   induction A generalizing C₁ C₂ with
   | atom => simp at h
   | falsum => simp at h
   | and A B =>
     simp only [splitAnd?_and, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
-    simp only [length_and]
+    simp only [connectiveCount_and]
     omega
   | or A B ihA ihB =>
     rw [splitAnd?_or] at h
@@ -400,15 +400,15 @@ lemma length_lt_of_splitAnd? (h : A.splitAnd? = some (C₁, C₂)) :
   | imp => simp at h
 
 omit [DecidableEq α] in
-lemma length_lt_of_splitOr? (h : A.splitOr? = some (B₁, B₂)) :
-    B₁.length < A.length ∧ B₂.length < A.length := by
+lemma connectiveCount_lt_of_splitOr? (h : A.splitOr? = some (B₁, B₂)) :
+    B₁.connectiveCount < A.connectiveCount ∧ B₂.connectiveCount < A.connectiveCount := by
   induction A generalizing B₁ B₂ with
   | atom => simp at h
   | falsum => simp at h
   | or A B =>
     simp only [splitOr?_or, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
-    simp only [length_or]
+    simp only [connectiveCount_or]
     omega
   | and A B ihA ihB =>
     rw [splitOr?_and] at h
@@ -599,7 +599,7 @@ lemma nnilMeasure_splitAnd? (h : C.splitAnd? = some (C₁, C₂)) :
     (B 🡒 C₁).nnilMeasure < (B 🡒 C).nnilMeasure ∧
       (B 🡒 C₂).nnilMeasure < (B 🡒 C).nnilMeasure := by
   have h₁ := impSubformulas_subset_of_splitAnd? h
-  have h₂ := length_lt_of_splitAnd? h
+  have h₂ := connectiveCount_lt_of_splitAnd? h
   and_intros
   · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono subset_rfl h₁.left) (by simp; omega)
   · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono subset_rfl h₁.right) (by simp; omega)
@@ -608,7 +608,7 @@ lemma nnilMeasure_splitOr? (h : B.splitOr? = some (B₁, B₂)) :
     (B₁ 🡒 C).nnilMeasure < (B 🡒 C).nnilMeasure ∧
       (B₂ 🡒 C).nnilMeasure < (B 🡒 C).nnilMeasure := by
   have h₁ := impSubformulas_subset_of_splitOr? h
-  have h₂ := length_lt_of_splitOr? h
+  have h₂ := connectiveCount_lt_of_splitOr? h
   and_intros
   · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono h₁.left subset_rfl) (by simp; omega)
   · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono h₁.right subset_rfl) (by simp; omega)
@@ -621,14 +621,14 @@ lemma nnilMeasure_filter_conjuncts (hD : D ∈ B.conjuncts)
     intro M hM
     obtain ⟨G, hG, hM⟩ := (mem_impSubformulas_conj₂ h).mp hM
     exact mem_impSubformulas_conjuncts.mpr ⟨G, List.mem_of_mem_filter hG, hM⟩
-  · have h₁ := length_conj₂ h
-    have h₂ := length_conjuncts (A := B)
-    have h₃ : ((B.conjuncts.filter (· ≠ D)).map length).sum ≤
-        (B.conjuncts.map length).sum :=
+  · have h₁ := connectiveCount_conj₂ h
+    have h₂ := connectiveCount_conjuncts (A := B)
+    have h₃ : ((B.conjuncts.filter (· ≠ D)).map connectiveCount).sum ≤
+        (B.conjuncts.map connectiveCount).sum :=
       (List.filter_sublist.map _).sum_le_sum (by simp)
     have h₄ : (B.conjuncts.filter (· ≠ D)).length < B.conjuncts.length :=
       List.length_filter_lt_length_iff_exists.mpr ⟨D, hD, by simp⟩
-    simp only [length_imp]
+    simp only [connectiveCount_imp]
     omega
 
 lemma nnilMeasure_map_conjuncts (h : E 🡒 F ∈ B.conjuncts) :
@@ -643,10 +643,10 @@ lemma nnilMeasure_map_conjuncts (h : E 🡒 F ∈ B.conjuncts) :
     split at hM
     · exact mem_impSubformulas_conjuncts.mpr ⟨E 🡒 F, h, by simp [hM]⟩
     · exact mem_impSubformulas_conjuncts.mpr ⟨G, hG, hM⟩
-  · have h₁ := length_conj₂ hne
-    have h₂ := length_conjuncts (A := B)
-    have h₃ : ((B.conjuncts.map fun G ↦ if G = E 🡒 F then F else G).map length).sum <
-        (B.conjuncts.map length).sum := by
+  · have h₁ := connectiveCount_conj₂ hne
+    have h₂ := connectiveCount_conjuncts (A := B)
+    have h₃ : ((B.conjuncts.map fun G ↦ if G = E 🡒 F then F else G).map connectiveCount).sum <
+        (B.conjuncts.map connectiveCount).sum := by
       rw [List.map_map]
       apply List.sum_lt_sum
       · intro G _
@@ -659,7 +659,7 @@ lemma nnilMeasure_map_conjuncts (h : E 🡒 F ∈ B.conjuncts) :
         · exact h
         · simp; omega
     rw [List.length_map] at h₁
-    simp only [length_imp]
+    simp only [connectiveCount_imp]
     omega
 
 lemma nnilMeasure_disj₂_bracketReplace {Z : List (Formula α)}

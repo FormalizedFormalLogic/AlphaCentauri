@@ -1,8 +1,7 @@
 module
 
-public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.ToPropositional
 public import AlphaCentauri.Propositional.Formula.Atoms
-public import Foundation.Propositional.Logic.Basic
 
 /-!
 # Modal formulas with variables and parameters
@@ -236,6 +235,7 @@ lemma outer_atom_inr : (atom (.inr p) : Formula (ν ⊕ π)).outer = .atom (.inr
 @[simp, grind =] lemma outer_and : (A ⋏ B).outer = A.outer ⋏ B.outer := rfl
 @[simp, grind =] lemma outer_or : (A ⋎ B).outer = A.outer ⋎ B.outer := rfl
 @[simp, grind =] lemma outer_imp : (A 🡒 B).outer = A.outer 🡒 B.outer := rfl
+@[simp, grind =] lemma outer_iff : (A 🡘 B).outer = A.outer 🡘 B.outer := rfl
 @[simp, grind =] lemma outer_neg : (∼A).outer = ∼A.outer := rfl
 @[simp, grind =] lemma outer_box : (□A).outer = .atom (.inr (.inr A)) := rfl
 
@@ -274,6 +274,25 @@ lemma mem_atoms_iff_exists_mem_atoms_outer [DecidableEq ν] [DecidableEq π] {a 
   | falsum => simp
   | box A => simp [ofOuter]
   | _ => simp_all [or_and_right, exists_or]
+
+lemma outer_eq_toPropositional_subst :
+    A.outer = A.toPropositional⟦Sum.elim
+      (Sum.elim (fun x ↦ .atom (.inl x)) fun p ↦ .atom (.inr (.inl p)))
+      fun B ↦ .atom (.inr (.inr B))⟧ := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | falsum => rfl
+  | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [ihA, ihB]
+  | box A => rfl
+
+lemma toModal_outer_subst :
+    A.outer.toModal⟦Sum.elim (fun x ↦ atom (.inl x))
+      (Sum.elim (fun p ↦ atom (.inr p)) fun B ↦ □B)⟧ = A := by
+  induction A with
+  | atom a => cases a <;> rfl
+  | falsum => rfl
+  | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB => simp [ihA, ihB]
+  | box A => rfl
 
 lemma outer_substOuter :
     (A.substOuter θ).outer = A.outer⟦Sum.elim (fun x ↦ (θ x).outer) fun a ↦ .atom (.inr a)⟧ := by
@@ -342,25 +361,8 @@ instance : Entailment.Int (Logic.IPC : Logic (ν ⊕ π)) where
 
 lemma subset_normalOf (𝔸 : Set (Formula (ν ⊕ π))) : Logic.IPC ⊆ Logic.normalOf 𝔸 := by
   intro A hA
-  suffices ∀ C : Propositional.Formula (ν ⊕ (π ⊕ Formula (ν ⊕ π))),
-      (𝐈𝐧𝐭 : Propositional.Logic _) ⊢ C → Logic.normalOf 𝔸 ⊢ ofOuter C by
-    have h := this _ hA
-    rwa [ofOuter_outer] at h
-  intro C h
-  induction (h : Propositional.Logic.MinimalOf _ C) with
-  | axm h =>
-    obtain ⟨D, rfl⟩ := h
-    exact normalOf.efq
-  | mdp _ _ ih₁ ih₂ => exact normalOf.mdp ih₁ ih₂
-  | verum => exact normalOf.verum
-  | implyK => exact normalOf.implyK
-  | implyS => exact normalOf.implyS
-  | andElimL => exact normalOf.andElimL
-  | andElimR => exact normalOf.andElimR
-  | andIntro => exact normalOf.andIntro
-  | orIntroL => exact normalOf.orIntroL
-  | orIntroR => exact normalOf.orIntroR
-  | orElim => exact normalOf.orElim
+  rw [← toModal_outer_subst (A := A)]
+  exact normalOf.provable_toModal_subst hA _
 
 lemma substOuter (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution ν π) :
     (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.substOuter θ := by

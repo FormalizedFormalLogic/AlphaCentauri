@@ -209,6 +209,11 @@ lemma forces_conj₂ : {l : List (Formula α)} → (x ⊩ ⋀l ↔ ∀ B ∈ l, 
 lemma forces_conj {Γ : FormulaFinset α} : x ⊩ Γ.conj ↔ ∀ B ∈ Γ, x ⊩ B := by
   simp [Finset.conj, forces_conj₂]
 
+@[simp, grind =]
+lemma forces_conj' {ι : Type*} {s : Finset ι} {f : ι → Formula α} :
+    (x ⊩ ⩕ i ∈ s, f i) ↔ ∀ i ∈ s, x ⊩ f i := by
+  simp [Finset.conj', List.conj', forces_conj₂]
+
 lemma forces_disj₂ : {l : List (Formula α)} → (x ⊩ ⋁l ↔ ∃ B ∈ l, x ⊩ B)
   | [] => by simp
   | [B] => by simp
@@ -280,6 +285,46 @@ lemma forces_subst_congr [IsTrans _ M.MRel] {t : Substitution β α} {A : Formul
 instance [M.IsGL] : (M.subst s).IsGL where
   toIsTrans := inferInstanceAs (IsTrans _ M.MRel)
   toIsConverseWellFounded := inferInstanceAs (IsConverseWellFounded _ M.MRel)
+
+end Model
+
+/-! ### Pullback -/
+
+namespace Model
+
+open World
+
+variable {κ κ' α : Type*} {M : Model κ α} {f : κ' → κ} {A : Formula α}
+
+/-- The model on `κ'` whose relations and valuation are those of `M` at the images under `f`. -/
+def comap (M : Model κ α) (f : κ' → κ) : Model κ' α where
+  IRel' x y := M.IRel' (f x) (f y)
+  MRel' x y := M.MRel' (f x) (f y)
+  Val' x := M.Val' (f x)
+  iRel_refl x := M.iRel_refl (f x)
+  iRel_trans := M.iRel_trans
+  val_persistent := M.val_persistent
+  mRel_of_iRel_mRel := M.mRel_of_iRel_mRel
+
+@[grind =] lemma comap_iRel {x y : (M.comap f).World} : x ≼ y ↔ IRel (M := M) (f x) (f y) := Iff.rfl
+
+@[grind =] lemma comap_mRel {x y : (M.comap f).World} : x ⊏ y ↔ MRel (M := M) (f x) (f y) := Iff.rfl
+
+lemma forces_comap (hf : f.Surjective) {x : κ'} : x ⊩[M.comap f] A ↔ f x ⊩[M] A := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB =>
+    apply Iff.trans _ hf.forall.symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
+  | box A ih =>
+    apply Iff.trans _ hf.forall.symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih
+
+lemma models_comap (hf : f.Surjective) : M.comap f ⊧ A ↔ M ⊧ A := by
+  apply Iff.trans _ hf.forall.symm
+  exact forall_congr' fun _ ↦ forces_comap hf
 
 end Model
 

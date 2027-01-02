@@ -20,7 +20,7 @@ open Model Model.World
 
 namespace Model
 
-variable {κ κ' α : Type*} {K : Model κ α} {x y : K.World} {A : Formula α}
+variable {κ κ' α β : Type*} {K : Model κ α} {x y : K.World} {A : Formula α}
 
 /-- `x ⊏ y ≼ z` implies `x ⊏ z`. -/
 class IsBrilliant (K : Model κ α) : Prop where
@@ -55,10 +55,31 @@ instance [K.IsFiniteTree] : Finite K.World := IsFiniteTree.finite
 instance [K.IsPerfect] : K.IsGL where
   trans _ _ _ Rxy Ryz := K.mRel_of_iRel_mRel (IsPerfect.iRel_of_mRel Rxy) Ryz
 
+instance {s : Formula.Substitution α β} {K : Model κ β} [K.IsPerfect] : (K.subst s).IsPerfect where
+  mRel_of_mRel_iRel := IsBrilliant.mRel_of_mRel_iRel (K := K)
+  cwf := IsConverseWellFounded.cwf (rel := K.MRel)
+  iRel_of_mRel := IsPerfect.iRel_of_mRel (K := K)
+
 instance (v : α → Prop) : (pointModel v).IsPerfect where
   mRel_of_mRel_iRel := False.elim
   cwf := ⟨fun _ ↦ ⟨_, fun _ ↦ False.elim⟩⟩
   iRel_of_mRel := False.elim
+
+lemma World.forcesSequent_boxSL [DecidableEq α] [K.IsPerfect] {Γ : FormulaFinset α}
+    (h : ∀ y, x ⊏ y → y ⊩ (insert (□A) (Γ ∪ Γ.prebox) ⟹ {A})) : x ⊩ (Γ ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  by_contra hA
+  obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA
+  obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := K.terminalOf {y | x ⊏ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩
+  have h₁ : t ⊩ □A := fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz
+  have h₂ : ∀ C ∈ Γ ∪ Γ.prebox, t ⊩ C := by
+    intro C hC
+    rcases Finset.mem_union.mp hC with hC | hC
+    · exact (hx C hC).mono <| IsPerfect.iRel_of_mRel Rxt
+    · exact hx _ (FormulaFinset.mem_prebox.mp hC) t Rxt
+  apply ht
+  simpa using h t Rxt <| (Finset.forall_mem_insert _ _ _).mpr ⟨h₁, h₂⟩
 
 /-! ### The root -/
 

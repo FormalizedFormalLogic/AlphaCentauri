@@ -37,12 +37,12 @@ universe u
 variable {α : Type u} [DecidableEq α] {S : Sequent α}
 
 theorem sound {κ : Type*} (M : Model κ α) [IsTrans _ M.MRel] (h : 𝒢𝐢𝐊𝟒 ⊢ S) : M ⊧ S :=
-  Gentzen.sound M (fun _ ↦ inferInstance) (by simp) h
+  Gentzen.sound M (fun _ ↦ inferInstance) (by simp) (by simp) h
 
 theorem complete (h : ∀ {κ : Type u} [Finite κ] (M : Model κ α), [IsTrans _ M.MRel] → M ⊧ S) :
     𝒢𝐢𝐊𝟒 ⊢ S := by
   apply Gentzen.complete
-  intro _ _ M h4 _
+  intro _ _ M h4 _ _
   have := h4 (by simp)
   exact h M
 
@@ -70,7 +70,7 @@ instance : Consistent (𝐢𝐊𝟒 : Logic α) :=
 
 lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : 𝒢𝐢𝐊𝟒 ⊢ S) :
     𝐢𝐊𝟒 ⊢ S.ant.conj 🡒 S.suc.disj :=
-  Gentzen.provable_normalOf (fun _ _ ↦ axiom4) (by simp) h
+  Gentzen.provable_normalOf (fun _ _ ↦ axiom4) (by simp) (by simp) h
 
 /-! ### Completeness -/
 

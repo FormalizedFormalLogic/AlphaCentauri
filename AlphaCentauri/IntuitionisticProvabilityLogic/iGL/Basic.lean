@@ -37,11 +37,11 @@ universe u
 variable {α : Type u} [DecidableEq α] {S : Sequent α}
 
 theorem sound {κ : Type*} (M : Model κ α) [M.IsGL] (h : 𝒢𝐢𝐆𝐋 ⊢ S) : M ⊧ S :=
-  Gentzen.sound M (by simp) (fun _ ↦ inferInstance) h
+  Gentzen.sound M (by simp) (fun _ ↦ inferInstance) (by simp) h
 
 theorem complete (h : ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → M ⊧ S) : 𝒢𝐢𝐆𝐋 ⊢ S := by
   apply Gentzen.complete
-  intro _ _ M _ hGL
+  intro _ _ M _ hGL _
   have := hGL (by simp)
   have := IsGL.isFiniteGL (M := M)
   exact h M
@@ -90,7 +90,7 @@ instance : Consistent (𝐢𝐆𝐋 : Logic α) :=
 
 lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : 𝒢𝐢𝐆𝐋 ⊢ S) :
     𝐢𝐆𝐋 ⊢ S.ant.conj 🡒 S.suc.disj :=
-  Gentzen.provable_normalOf (fun _ _ ↦ axiom4) (fun _ _ ↦ axiomL) h
+  Gentzen.provable_normalOf (fun _ _ ↦ axiom4) (fun _ _ ↦ axiomL) (by simp) h
 
 /-! ### Completeness -/
 

@@ -22,6 +22,7 @@ variable {α : Type*}
 inductive Gentzen.Rule
   | ruleK4
   | ruleGL
+  | ruleSL
   deriving DecidableEq
 
 /-- A cut-free multi-succedent sequent calculus for formulas with atoms in the given type, given by
@@ -58,6 +59,8 @@ inductive Derivable (R : Gentzen α) : Sequent α → Prop
     .ruleK4 ∈ R → Derivable R (Γ ∪ Γ.box ⟹ {A}) → Derivable R (Γ.box ⟹ {□A})
   | boxGL {Γ A} :
     .ruleGL ∈ R → Derivable R (insert (□A) (Γ ∪ Γ.box) ⟹ {A}) → Derivable R (Γ.box ⟹ {□A})
+  | boxSL {Γ A} :
+    .ruleSL ∈ R → Derivable R (insert (□A) (Γ ∪ Γ.prebox) ⟹ {A}) → Derivable R (Γ ⟹ {□A})
 
 -- Without `default_instance`, the search for `DecidableEq α` is stuck on a closed term, as in
 -- `𝒢𝐢𝐆𝐋 ⊢ S`.
@@ -104,13 +107,15 @@ lemma weakerThan_of_subset (hR : R ⊆ R') : R ⪯ R' := by
   | boxK _ ih => exact .boxK ih
   | boxK4 h _ ih => exact .boxK4 (hR h) ih
   | boxGL h _ ih => exact .boxGL (hR h) ih
+  | boxSL h _ ih => exact .boxSL (hR h) ih
 
 open Logic Logic.normalOf in
 /-- A normal logic that proves the axioms corresponding to the rules in `R` proves what the sequent
 calculus `R` derives. -/
 lemma provable_normalOf {𝔸 : Set (Formula α)} {S : Sequent α}
     (h4 : .ruleK4 ∈ R ∨ .ruleGL ∈ R → ∀ A, normalOf 𝔸 ⊢ □A 🡒 □□A)
-    (hL : .ruleGL ∈ R → ∀ A, normalOf 𝔸 ⊢ □(□A 🡒 A) 🡒 □A) (h : R ⊢ S) :
+    (hL : .ruleGL ∈ R ∨ .ruleSL ∈ R → ∀ A, normalOf 𝔸 ⊢ □(□A 🡒 A) 🡒 □A)
+    (hCP : .ruleSL ∈ R → ∀ A, normalOf 𝔸 ⊢ A 🡒 □A) (h : R ⊢ S) :
     normalOf 𝔸 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction (h : Derivable R S) with
   | axm => simp
@@ -135,7 +140,16 @@ lemma provable_normalOf {𝔸 : Set (Formula α)} {S : Sequent α}
     rw [Finset.disj_singleton] at ih ⊢
     have h₁ : normalOf 𝔸 ⊢ (Γ ∪ Γ.box).conj 🡒 □A 🡒 A :=
       C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj ih
-    exact C_trans (box_conj_union <| h4 <| .inr hR) <| C_trans (box_mono h₁) (hL hR A)
+    exact C_trans (box_conj_union <| h4 <| .inr hR) <| C_trans (box_mono h₁) (hL (.inl hR) A)
+  | @boxSL Γ A hR _ ih =>
+    rw [Finset.disj_singleton] at ih ⊢
+    have h₁ : normalOf 𝔸 ⊢ (Γ ∪ Γ.prebox).conj 🡒 □A 🡒 A :=
+      C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj ih
+    have h₂ : normalOf 𝔸 ⊢ Γ.conj 🡒 □Γ.prebox.conj :=
+      C_trans (CFConjFConj_of_subset FormulaFinset.box_prebox_subset) box_conj
+    have h₃ : normalOf 𝔸 ⊢ Γ.conj 🡒 □(Γ ∪ Γ.prebox).conj :=
+      C_trans (CK_of_C_of_C (hCP hR _) h₂) <| C_trans box_and <| box_mono CKFconjFconjUnion
+    exact C_trans h₃ <| C_trans (box_mono h₁) (hL (.inr hR) A)
 
 end Gentzen
 

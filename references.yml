@@ -248,6 +248,16 @@ Sat26:
     arxiv: "2608.29708"
   url: https://arxiv.org/abs/2608.29708
 
+SvdGGI23:
+  type: chapter
+  title: "A new calculus for intuitionistic strong Löb logic: strong termination and cut-elimination, formalised"
+  author: ["Shillito, Ian", "van der Giessen, Iris", "Goré, Rajeev", "Iemhoff, Rosalie"]
+  date: 2023
+  parent:
+    type: proceedings
+    title: Automated Reasoning with Analytic Tableaux and Related Methods (TABLEAUX 2023)
+    publisher: Springer
+
 Tro73:
   type: book
   title: Metamathematical Investigation of Intuitionistic Arithmetic and Analysis

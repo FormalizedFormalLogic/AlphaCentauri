@@ -110,6 +110,17 @@ lemma models_weakPigeonholeAxiom_iff (φ : ArithmeticSemiformula ℕ 2) :
 
 end models
 
+lemma PigeonholeOnPrenexHierarchy.pigeonhole {V : Type*} [ORingStructure V] {Γ : Polarity} {s : ℕ}
+    [V↓[ℒₒᵣ] ⊧* 𝗣𝗛𝗣 Γ s] {R : V → V → Prop} (hR : PrenexDefinableRel Γ s R) (a : V)
+    (total : ∀ x < a + 1, ∃ y < a, R x y) :
+    ∃ x < a + 1, ∃ x' < a + 1, ∃ y < a, x ≠ x' ∧ R x y ∧ R x' y := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗣𝗛𝗣 Γ s)
+  obtain ⟨e, φ, hφ, hiff⟩ := hR.exists_eval_iff
+  have h := (models_pigeonholeAxiom_iff (V := V) φ).mp <|
+    models_of_mem (T := 𝗣𝗛𝗣 Γ s) <| Set.mem_union_right _ ⟨φ, hφ, rfl⟩
+  have h₁ : ∀ x y, R x y ↔ φ.Eval ![x, y] e := fun x y ↦ by simpa using hiff ![x, y]
+  simpa [h₁] using h e a (by simpa [h₁] using total)
+
 
 instance models_PigeonholeOnPrenexHierarchy (Γ : Polarity) (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗛𝗣 Γ s := by
   apply Semantics.ModelsSet.union_iff.mpr ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩

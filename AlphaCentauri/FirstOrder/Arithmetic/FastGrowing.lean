@@ -56,57 +56,31 @@ lemma step_of_limit (h : fundamentalSequence x α = ⟪2, d⟫) :
     step ⟪⟪α, k + 1⟫ ∷ r, x⟫ = ⟪⟪d, 1⟫ ∷ ⟪α, k⟫ ∷ r, x⟫ := by
   simp [step, stepAdjoin, h]
 
-def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
-  “t s. ∃ st, !pi₁Def st s ∧ ∃ x, !pi₂Def x s ∧
-    ((st = 0 ∧ t = s) ∨
-     (st ≠ 0 ∧ ∃ e, !fstIdxDef e st ∧ ∃ r, !sndIdxDef r st ∧ ∃ α, !pi₁Def α e ∧ ∃ k, !pi₂Def k e ∧
-      ((k = 0 ∧ !pairDef t r x) ∨
-       (k ≠ 0 ∧ ∃ f, !fundamentalSequenceDef f x α ∧ ∃ j, !pi₁Def j f ∧ ∃ d, !pi₂Def d f ∧
-        ∃ k', !subDef k' k 1 ∧ ∃ p, !pairDef p α k' ∧ ∃ b, !adjoinDef b p r ∧
-        ((j = 0 ∧ !pairDef t b (x + 1)) ∨
-         (j = 1 ∧ ∃ q, !pairDef q d x ∧ ∃ c, !adjoinDef c q b ∧ !pairDef t c x) ∨
-         (j ≠ 0 ∧ j ≠ 1 ∧ ∃ q, !pairDef q d 1 ∧ ∃ c, !adjoinDef c q b ∧ !pairDef t c x))))))”
+def _root_.FFL.FirstOrder.Arithmetic.fastGrowingStepDef : 𝚺ᴬ₁.Semisentence 2 :=
+  (total% step : TotalFunction 1).graph
 
-instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef := .mk fun v ↦ by
-  unfold fastGrowingStepDef step stepAdjoin
-  by_cases h₀ : π₁ (v 1) = 0
-  · simp [h₀]
-  by_cases hk : π₂ (fstIdx (π₁ (v 1))) = 0
-  · simp [h₀, hk]
-  by_cases hj₀ : π₁ (fundamentalSequence (π₂ (v 1)) (π₁ (fstIdx (π₁ (v 1))))) = 0
-  · simp [h₀, hk, hj₀]
-  by_cases hj₁ : π₁ (fundamentalSequence (π₂ (v 1)) (π₁ (fstIdx (π₁ (v 1))))) = 1
-  · simp [h₀, hk, hj₁]
-  · simp [h₀, hk, hj₀, hj₁]
+instance step_defined : 𝚺ᴬ₁-Function₁ (step : V → V) via fastGrowingStepDef := by
+  total_defined [step, stepAdjoin]
+
+total_function step_defined
 
 instance step_definable : 𝚺ᴬ₁-Function₁ (step : V → V) := step_defined.to_definable
 
-def runBlueprint : PR.Blueprint 1 where
-  zero := .mkSigma “t s. t = s”
-  succ := .mkSigma “t u n s. !fastGrowingStepDef t u”
-
-noncomputable def runConstruction : PR.Construction V runBlueprint where
-  zero v := v 0
-  succ _ _ u := step u
-  zero_defined := .mk fun v ↦ by simp [runBlueprint]
-  succ_defined := .mk fun v ↦ by
-    simp only [runBlueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    simp [Semiformula.eval_substs, step_defined.iff]
-
 /-- The state after `n` steps from `s`. -/
-noncomputable def run (s n : V) : V := runConstruction.result ![s] n
+noncomputable def run (s n : V) : V :=
+  (TotalFunction.prec (total% fun s ↦ s) (total% fun _ z _ ↦ step z)).value ![n, s]
 
 @[simp]
-lemma run_zero (s : V) : run s 0 = s := runConstruction.result_zero ![s]
+lemma run_zero (s : V) : run s 0 = s := by simp [run]
 
 @[simp]
-lemma run_succ (s n : V) : run s (n + 1) = step (run s n) := runConstruction.result_succ ![s] n
+lemma run_succ (s n : V) : run s (n + 1) = step (run s n) := by simp [run]
 
 def _root_.FFL.FirstOrder.Arithmetic.fastGrowingRunDef : 𝚺ᴬ₁.Semisentence 3 :=
-  runBlueprint.resultDef.rew (Rew.subst ![#0, #2, #1])
+  (total% run : TotalFunction 2).graph
 
-instance run_defined : 𝚺ᴬ₁-Function₂ (run : V → V → V) via fastGrowingRunDef := .mk fun v ↦ by
-  simp [fastGrowingRunDef, run, runConstruction.result_defined.iff, Matrix.fun_eq_vec_one]
+instance run_defined : 𝚺ᴬ₁-Function₂ (run : V → V → V) via fastGrowingRunDef := by
+  total_defined [run]
 
 instance run_definable : 𝚺ᴬ₁-Function₂ (run : V → V → V) := run_defined.to_definable
 

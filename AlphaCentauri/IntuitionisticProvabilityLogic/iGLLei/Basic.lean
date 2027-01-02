@@ -4,10 +4,10 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Kripke
 
 /-!
-# The logic `iGL + Lei`
+# The logic `𝐢𝐆𝐋𝐋𝐞𝐢`
 
-The extension of `iGL` by Leivant's principle `□(A ⋎ B) 🡒 □(A ⋎ □B)`, its Kripke soundness, its
-strict inclusion of `iGL`, and the interpretation of the sequent calculus in it.
+The extension of `𝐢𝐆𝐋` by Leivant's principle `□(A ⋎ B) 🡒 □(A ⋎ □B)`, its Kripke soundness, its
+strict inclusion of `𝐢𝐆𝐋`, and the interpretation of the sequent calculus in it.
 -/
 
 @[expose] public section

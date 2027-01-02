@@ -5,9 +5,9 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.ToClassical
 public import Foundation.ProvabilityLogic.GL.Basic
 
 /-!
-# `iGL` is strictly included in `GL`
+# `𝐢𝐆𝐋` is strictly included in `𝐆𝐋`
 
-The classical reading of every theorem of `iGL` is a theorem of `GL`, and the converse fails.
+The classical reading of every theorem of `𝐢𝐆𝐋` is a theorem of `𝐆𝐋`, and the converse fails.
 -/
 
 @[expose] public section
@@ -40,7 +40,7 @@ theorem toClassical (h : 𝐢𝐆𝐋 ⊢ A) : 𝐆𝐋 ⊢ Aᶜ := by
   | efq => exact Entailment.efq
   | axiomK => exact ProvabilityLogic.Logic.normalOf.axiomK
 
-/-! ### Classical readings provable in `GL` -/
+/-! ### Classical readings provable in `𝐆𝐋` -/
 
 lemma provable_toClassical_lem (A : Formula α) : 𝐆𝐋 ⊢ (A ⋎ ∼A)ᶜ := by
   simp only [Formula.toClassical_or, Formula.toClassical_neg]

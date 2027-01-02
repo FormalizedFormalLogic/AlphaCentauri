@@ -139,8 +139,12 @@ lemma IsSemiformula.doubleNegationᵢ {n p : V} (h : IsSemiformula L n p) :
   ⟨h.isUFormula.doubleNegationᵢ, by simpa [h.isUFormula] using h.bv_le⟩
 
 @[grind .]
-lemma depthᵢ_doubleNegationᵢ_le {p : V} (h : IsUFormula L p) :
+lemma depthᵢ_doubleNegationᵢ_le (p : V) :
     depthᵢ L (doubleNegationᵢ L p) ≤ 3 * formulaComplexity L p + 2 := by
+  by_cases h : IsUFormula L p
+  swap
+  · have e : doubleNegationᵢ L p = 0 := DoubleNegationᵢ.construction.result_prop_not _ h
+    simp [e, depthᵢ_eq_zero_of_not_isUFormulaᵢ]
   have h₁ {a b : V} (h : a ≤ b) : 3 * a + 2 ≤ 3 * b + 2 := by gcongr
   have h₂ {a b c d : V} (h : a ≤ 3 * b + 2) (h' : c ≤ 3 * d + 2) : max a c ≤ 3 * max b d + 2 :=
     max_le (h.trans <| h₁ <| le_max_left b d) (h'.trans <| h₁ <| le_max_right b d)

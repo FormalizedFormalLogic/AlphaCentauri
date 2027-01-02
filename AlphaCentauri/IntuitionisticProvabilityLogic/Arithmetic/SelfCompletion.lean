@@ -36,7 +36,7 @@ theorem provable_boxTranslation_interpret_iff (f : Sigma1Realization α)
   | atom a =>
     obtain ⟨σ, hσ, e⟩ := f.mem a
     have h₁ : 𝗛𝗔 ⊢ 𝗛𝗔.boxTranslation σⁱ 🡘 σⁱ := 𝗛𝗔.provable_boxTranslation_iff hσ
-    have h₂ : 𝗛𝗔 ⊢ σⁱ 🡒 𝗛𝗔.standardProvability σⁱ := provable_imp_fefermanProvability _ hσ
+    have h₂ : 𝗛𝗔 ⊢ σⁱ 🡒 𝔅[𝗛𝗔] σⁱ := provable_imp_fefermanProvability _ hσ
     simpa [e] using E_trans h₁ <| E_intro (CK_of_C_of_C C_id h₂) and₁
   | falsum => exact E_id
   | and A B ihA ihB => exact EKK_of_E_of_E ihA ihB
@@ -67,7 +67,7 @@ theorem provable_interpret_iff :
 @[grind =]
 theorem provable_provabilityLogicOn_sigma1_iff :
     𝗛𝗔⋆.provabilityLogicOn 𝗛𝗔⋆.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ A ↔
-      𝗛𝗔.provabilityLogicOn 𝗛𝗔.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ A.boxTranslation :=
+      𝗛𝗔.provabilityLogicOn 𝔅[𝗛𝗔] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ A.boxTranslation :=
   forall_congr' fun _ ↦ provable_interpret_iff
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmeticStar

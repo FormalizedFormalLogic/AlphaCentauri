@@ -231,6 +231,110 @@ private lemma fefermanProvableAtᵢ_depthSlashTranslation_imp {σ π ρ : Senten
   obtain rfl : x = slashᵢ (depthSlashConjunctᵢ n ⌜σ⌝) 0 0 ⌜π⌝ := by simpa using hx
   exact (e π).derivable_iff_zero.mpr <| .initial hs (by simp)
 
+/-! ### Instances at numerals -/
+
+private lemma matrixToVec_numeral_vecConsLast {k : ℕ} (v : Fin k → V) :
+    matrixToVec (fun i ↦ numeral ((v <: n) i)) =
+      concat (matrixToVec fun i ↦ numeral (v i)) (numeral n) := by
+  have hv : IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) :=
+    .matrixToVec fun i ↦ by simp
+  apply nth_ext' ((k + 1 : ℕ) : V) (by simp) (by simp [hv.lh])
+  intro i hi
+  obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+  rw [matrixToVec_nth]
+  cases i using Fin.lastCases with
+  | last =>
+    simpa [hv.lh] using (concat_nth_len (matrixToVec fun i ↦ numeral (v i)) (numeral n)).symm
+  | cast i =>
+    simp [concat_nth_lt (matrixToVec fun i ↦ numeral (v i)) (numeral n) (i := ((i : ℕ) : V))
+      (by simp [hv.lh])]
+
+private lemma slashᵢ_depthSlashConjunctᵢ_substNumeralsᵢ {σ : Sentenceᵢ ℒₒᵣ}
+    (hE : (depthSlashConjunctᵢ n ⌜σ⌝).IsSound isAxiom n) {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k)
+    (hφ : depthᵢ ℒₒᵣ (⌜φ⌝ : V) ≤ n) (v : Fin k → V) :
+    FefermanEquivᵢ isAxiom.val 0 (slashᵢ (depthSlashConjunctᵢ n ⌜σ⌝) 0 0 (substNumeralsᵢ ⌜φ⌝ v))
+      (substNumeralsᵢ ⌜depthSlashTranslation σ φ⌝ (v <: n)) := by
+  have hv : IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) :=
+    .matrixToVec fun i ↦ by simp
+  have h₁ := hE.slashᵢ_substᵢ (u := 0) (g := 0) (by simp) (by simp) (by simpa using hv)
+    (fun i hi x hx ↦ by
+      obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+      simp [(Language.IsClosedSemiterm.numeral 0 (v i)).termFreeVariables_eq] at hx)
+    (Sentenceᵢ.quote_isSemiformulaᵢ φ) (by simp) hφ
+  have h₂ := slashᵢ_depthSlashConjunctᵢ_quote (n := n) (g := 0)
+    (fefermanProvableᵢ_of_provable_heyting (T := 𝗛𝗔)) σ φ hv (by simp)
+  rw [substNumeralsᵢ, substNumeralsᵢ, matrixToVec_numeral_vecConsLast]
+  have e : (termSubstVec ℒₒᵣ k 0 (termFvSubstVec ℒₒᵣ k 0 (matrixToVec fun i ↦ numeral (v i))) : V) =
+      matrixToVec fun i ↦ numeral (v i) := by
+    rw [termFvSubstVec_matrixToVec (by simp), termSubstVec_matrixToVec _ (by simp)]
+    simp
+  rw [e] at h₁
+  exact h₁.trans h₂
+
+/-- There is a standard number such that, inside every model of `𝗜𝚺₁`, de Jongh's translation of `φ`
+with the bound `n` is provable in `𝗛𝗔` wherever `φ` is derivable by derivations of depth at most
+`n`, for all `n` from this number on.
+
+- [Vis02] -/
+theorem exists_forall_fefermanProvableAtᵢ_depthSlashTranslation (σ : Sentenceᵢ ℒₒᵣ) {k : ℕ}
+    (φ : Semisentenceᵢ ℒₒᵣ k) :
+    ∃ m : ℕ, ∀ (V : Type u) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n : V} {v : Fin k → V}, ↑m ≤ n →
+      DepthDerivableᵢ n ∅ (substNumeralsᵢ ⌜φ⌝ v) →
+        FefermanProvableAtᵢ isAxiom.val (depthSlashTranslation σ φ) (v <: n) := by
+  obtain ⟨m₁, h₁⟩ := exists_forall_isSound_depthSlashConjunctᵢ.{u}
+  obtain ⟨m₂, h₂⟩ := exists_forall_slashᵢ_of_depthDerivableᵢ.{u}
+  use max (max m₁ m₂) (max σ.depth φ.depth)
+  intro V _ _ n v hn h
+  simp only [Nat.cast_max, max_le_iff] at hn
+  have hσ : depthᵢ ℒₒᵣ (⌜σ⌝ : V) ≤ n := by simpa using hn.2.1
+  have hE := h₁ V hn.1.1 (.quote σ) hσ (fefermanProvableᵢ_of_provable_heyting (T := 𝗛𝗔))
+  have h := h₂ V hn.1.2 (.quote σ) hσ (by simp) (isSentenceᵢ_substNumeralsᵢ φ v) h
+  have e : setSlashᵢ (depthSlashConjunctᵢ n ⌜σ⌝) 0 (∅ : V) = ∅ := hfsImage_empty
+  rw [e] at h
+  rw [FefermanProvableAtᵢ, ProvableAtᵢ, ← fefermanDerivableᵢ_empty_iff]
+  apply (slashᵢ_depthSlashConjunctᵢ_substNumeralsᵢ hE φ _ v).derivable_iff_zero.mp
+  · simpa using h
+  · simpa using hn.2.2
+
+open scoped FFL.FirstOrder.KripkeStructure in
+/-- If `𝗛𝗔` proves that a `𝚺ᴬ₁` formula at `x` implies `π`, then for arbitrarily large `n` it proves
+that the formula at `x` implies de Jongh's translation of `π` with the bound `n`.
+
+- [Vis02] -/
+theorem exists_fefermanProvableAtᵢ_imp_depthSlashTranslation (σ π : Sentenceᵢ ℒₒᵣ)
+    {φ : ArithmeticSemisentence 1} (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (m : ℕ) {x : V}
+    (h : FefermanProvableAtᵢ isAxiom.val (φⁱ 🡒 Rew.bShift ▹ π) ![x]) :
+    ∃ n, ↑m ≤ n ∧
+      FefermanProvableAtᵢ isAxiom.val (φⁱ/[#0] 🡒 (depthSlashTranslation σ π)/[#1]) ![x, n] := by
+  obtain ⟨m₁, h₁⟩ :=
+    exists_forall_fefermanProvableAtᵢ_depthSlashTranslation σ (φⁱ 🡒 Rew.bShift ▹ π)
+  obtain ⟨m₂, h₂⟩ := exists_provable_iff_depthSlashTranslation σ hφ
+  obtain ⟨m₃, h₃⟩ := exists_provable_depthSlashTranslation_subst σ π
+  have h₄ : 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑(max m₂ m₃) ≤ #(Fin.last 1)” ⋏
+      depthSlashTranslation σ (φⁱ 🡒 Rew.bShift ▹ π) 🡒
+        φⁱ/[#0] 🡒 (depthSlashTranslation σ π)/[#1]) := by
+    have e₁ : Rew.bShift ▹ π = π ⇜ (![] : Fin 0 → ClosedSemiterm ℒₒᵣ 1) :=
+      congrArg (· ▹ π) <| Rew.ext _ _ (fun x ↦ x.elim0) fun x ↦ x.elim
+    have e₂ : (fun i : Fin 1 ↦ (#i.castSucc : ClosedSemiterm ℒₒᵣ 2)) = ![#0] :=
+      Matrix.fun_eq_vec_one _
+    replace h₃ := h₃ (![] : Fin 0 → ClosedSemiterm ℒₒᵣ 1)
+    rw [Matrix.fun_eq_vec_one (_ <: _), ← e₁] at h₃
+    rw [e₂] at h₂
+    rw [provable_allClosure_imp_iff_iff_kripke] at h₂ h₃
+    apply provable_allClosure_imp_iff_kripke.mpr
+    intro K hK z bv hbv ⟨hm, h, _⟩ y hy hy'
+    have hbv' i := K.domain_monotone hy (hbv i)
+    have hm := forces_natCast_le_of_max hK hbv' (hm.monotone hbv (by simp) hy)
+    exact (h₃ K hK y bv hbv' hm.2).mp <| h y hy <| (h₂ K hK y bv hbv' hm.1).mp hy'
+  obtain ⟨n, hn⟩ := fefermanProvableᵢ_iff_exists_depthDerivableᵢ.mp h
+  use max n (max m (max m₁ (max m₂ m₃)) : ℕ)
+  constructor
+  · simp
+  apply FefermanProvableAtᵢ.mp_of_natCast_le h₄ (by simp)
+  have e (n : V) : ![x, n] = ![x] <: n := funext <| Fin.forall_fin_two.mpr ⟨rfl, rfl⟩
+  rw [e]
+  exact h₁ V (by simp) (hn.mono (by simp))
+
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 
 namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic

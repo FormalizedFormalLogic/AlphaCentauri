@@ -161,34 +161,47 @@ private lemma provable_imp_all_imp (σ τ : Sentenceᵢ L) :
   exact (Derivable.of_mem (φ := b 🡒 c) (by simp)).mp <|
     (Derivable.of_mem (φ := a 🡒 b) (by simp)).mp <| .assumption _ _
 
-private lemma provable_allClosure_and_imp_of_iff_and {n : ℕ} {ρ φ ψ χ θ : Semisentenceᵢ L n}
-    (h : U ⊢ ∀¹* (ρ 🡒 (φ 🡘 ψ ⋏ χ))) : U ⊢ ∀¹* (ρ ⋏ (ψ 🡒 χ 🡒 θ) 🡒 φ 🡒 θ) := by
+private lemma provable_allClosure_and_imp_imp {n : ℕ} {ρ φ ψ χ : Semisentenceᵢ L n}
+    (h : U ⊢ ∀¹* (ρ 🡒 φ 🡒 ψ)) : U ⊢ ∀¹* (ρ ⋏ (ψ 🡒 χ) 🡒 φ 🡒 χ) := by
   simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
-    LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_iff] at h ⊢
+    LogicalConnective.HomClass.map_and] at h ⊢
   generalize Rew.subst _ ▹ Rewriting.emb ρ = r, Rew.subst _ ▹ Rewriting.emb φ = a,
-    Rew.subst _ ▹ Rewriting.emb ψ = b, Rew.subst _ ▹ Rewriting.emb χ = c,
-    Rew.subst _ ▹ Rewriting.emb θ = d at h ⊢
+    Rew.subst _ ▹ Rewriting.emb ψ = b, Rew.subst _ ▹ Rewriting.emb χ = c at h ⊢
   apply Derivable.imply_intro
   apply Derivable.imply_intro
-  have h₁ : 0 + ⦃r ⋏ (b 🡒 c 🡒 d)⦄ + ⦃a⦄ ⊢ᴵ[U] some (r ⋏ (b 🡒 c 🡒 d)) := .of_mem (by simp)
-  have h₂ := ((h.of_empty _).mp h₁.and_left).and_left.mp (.assumption _ _)
-  exact (h₁.and_right.mp h₂.and_left).mp h₂.and_right
+  have h₁ : 0 + ⦃r ⋏ (b 🡒 c)⦄ + ⦃a⦄ ⊢ᴵ[U] some (r ⋏ (b 🡒 c)) := .of_mem (by simp)
+  exact h₁.and_right.mp <| ((h.of_empty _).mp h₁.and_left).mp <| .assumption _ _
 
-private lemma provable_allClosure_and_imp_imp_of_iff_and {n : ℕ}
-    {ρ φ ψ χ θ : Semisentenceᵢ L n} (h : U ⊢ ∀¹* (ρ 🡒 (φ 🡘 ψ ⋏ χ))) :
-    U ⊢ ∀¹* (ρ ⋏ (φ 🡒 θ) 🡒 ψ 🡒 χ 🡒 θ) := by
-  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
-    LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_iff] at h ⊢
-  generalize Rew.subst _ ▹ Rewriting.emb ρ = r, Rew.subst _ ▹ Rewriting.emb φ = a,
-    Rew.subst _ ▹ Rewriting.emb ψ = b, Rew.subst _ ▹ Rewriting.emb χ = c,
-    Rew.subst _ ▹ Rewriting.emb θ = d at h ⊢
+private lemma provable_allClosure_and_imp_iff {n : ℕ} {φ ψ χ : Semisentenceᵢ L n} :
+    U ⊢ ∀¹* ((φ ⋏ ψ 🡒 χ) 🡘 (φ 🡒 ψ 🡒 χ)) := by
+  apply provable_allClosure_and_iff.mpr
+  constructor
+  all_goals
+    simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+      LogicalConnective.HomClass.map_and]
+    generalize Rew.subst _ ▹ Rewriting.emb φ = a, Rew.subst _ ▹ Rewriting.emb ψ = b,
+      Rew.subst _ ▹ Rewriting.emb χ = c
+    apply Derivable.imply_intro
+    apply Derivable.imply_intro
+  · apply Derivable.imply_intro
+    exact (Derivable.of_mem (φ := a ⋏ b 🡒 c) (by simp)).mp <|
+      .and_intro (.of_mem (by simp)) (.of_mem (by simp))
+  · have h := Derivable.assumption (T := U) (0 + ⦃a 🡒 b 🡒 c⦄) (a ⋏ b)
+    exact ((Derivable.of_mem (φ := a 🡒 b 🡒 c) (by simp)).mp h.and_left).mp h.and_right
+
+private lemma provable_all_imp_all_of_imp (h₁ : U ⊢ ∀¹* (ψ 🡒 φ)) (h₂ : U ⊢ ∀¹* (χ 🡒 θ)) :
+    U ⊢ ∀¹ (φ 🡒 χ) 🡒 ∀¹ (ψ 🡒 θ) := by
+  apply provable_all_imply_all
+  apply provable_allClosure_iff (n := 1).mpr
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply]
+    at h₁ h₂ ⊢
+  generalize Rew.subst _ ▹ Rewriting.emb φ = a, Rew.subst _ ▹ Rewriting.emb ψ = b,
+    Rew.subst _ ▹ Rewriting.emb χ = c, Rew.subst _ ▹ Rewriting.emb θ = d at h₁ h₂ ⊢
   apply Derivable.imply_intro
   apply Derivable.imply_intro
-  apply Derivable.imply_intro
-  have h₁ : 0 + ⦃r ⋏ (a 🡒 d)⦄ + ⦃b⦄ + ⦃c⦄ ⊢ᴵ[U] some (r ⋏ (a 🡒 d)) := .of_mem (by simp)
-  apply h₁.and_right.mp
-  apply ((h.of_empty _).mp h₁.and_left).and_right.mp
-  exact .and_intro (.of_mem (by simp)) (.of_mem (by simp))
+  apply (h₂.of_empty _).mp
+  apply (Derivable.of_mem (φ := a 🡒 c) (by simp)).mp
+  exact (h₁.of_empty _).mp (.assumption _ _)
 
 private lemma provable_all_imp_all_of_provable_exs {ρ : Semisentenceᵢ L 2}
     {φ' ψ' : Semisentenceᵢ L 1} (hρ : U ⊢ ∀¹ ∃¹ ρ) (h₁ : U ⊢ ∀¹* (ρ ⋏ φ'/[#1] 🡒 φ/[#0]))
@@ -290,6 +303,36 @@ instance : T.sigma1Preservativity.PreservesBox where
     exact T.provable_sigma1_imp_standardProvabilityAt
       (hierarchy_fefermanProvableAtᵢ (Presentation.formula T).sigma_prop _) (WeakerThan.pbl h₂)
 
+/-- `𝗛𝗔` proves for every `𝚺ᴬ₁` formula `φ` that, if `σ` preserves `τ`, then for all `x` for which
+`T` proves `φⁱ x 🡒 σ` it proves `φⁱ x 🡒 τ`. -/
+@[grind .]
+theorem provable_sigma1Preservativity_imp_all {φ : ArithmeticSemisentence 1}
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
+    𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 ∀¹ (𝔅[T] (φⁱ 🡒 Rew.bShift ▹ σ) 🡒
+      𝔅[T] (φⁱ 🡒 Rew.bShift ▹ τ)) := by
+  have h₁ := HeytingArithmetic.provable_exs_prenexNumerals hφ
+  have h₂ : T ⊢ _ :=
+    WeakerThan.pbl <| HeytingArithmetic.provable_prenexNumerals_imp_partialTrue_iff hφ
+  have h₃ := (prenexNumeralsDef hφ).sigma_prop
+  generalize (prenexNumeralsDef hφ).val = ψ at h₁ h₂ h₃
+  have e₁ : (fun i : Fin 1 ↦ (#i.succ : ClosedSemiterm ℒₒᵣ 2)) = ![#1] := by
+    ext i
+    simp
+  have e₂ (π : Sentenceᵢ ℒₒᵣ) :
+      (Rew.bShift ▹ π : Semisentenceᵢ ℒₒᵣ 1)/[(#1 : ClosedSemiterm ℒₒᵣ 2)] =
+        (Rew.bShift ▹ π : Semisentenceᵢ ℒₒᵣ 1)/[#0] := by
+    simp only [Rewriting.subst, ← TransitiveRewriting.comp_app]
+    exact congrArg (· ▹ π) <| Rew.ext _ _ (fun x ↦ x.elim0) fun x ↦ x.elim
+  simp only [Rewriting.subst] at e₂
+  rw [e₁] at h₂
+  obtain ⟨h₂, h₂'⟩ := provable_allClosure_imp_and_iff.mp h₂
+  apply provable_all_imp_all_of_provable_exs h₁
+  all_goals
+    apply T.provable_sigma1_and_standardProvabilityAt_subst_imp h₃
+    simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply, e₂]
+  · exact provable_allClosure_and_imp_imp h₂
+  · exact provable_allClosure_and_imp_imp h₂'
+
 /-- `𝗛𝗔` proves for every `𝚺ᴬ₁` sentence `ρ` that, if `σ` preserves `τ`, then `ρⁱ 🡒 σ` preserves
 `ρⁱ 🡒 τ`.
 
@@ -300,30 +343,17 @@ instance : T.sigma1Preservativity.PreservesBox where
 theorem provable_sigma1Preservativity_imp_imp {ρ : ArithmeticSentence}
     (hρ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ρ) :
     𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 T.sigma1Preservativity (ρⁱ 🡒 σ) (ρⁱ 🡒 τ) := by
-  have hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ((partialTrue 𝚺 0).val ⋏ Rew.bShift ▹ ρ) := by
-    simp [hρ, (partialTrue 𝚺 0).sigma_prop]
-  have h₁ := HeytingArithmetic.provable_exs_prenexNumerals hφ
-  have h₂ : T ⊢ _ :=
-    WeakerThan.pbl <| HeytingArithmetic.provable_prenexNumerals_imp_partialTrue_iff hφ
-  have h₃ := (prenexNumeralsDef hφ).sigma_prop
-  generalize (prenexNumeralsDef hφ).val = φ at h₁ h₂ h₃
-  have e₁ : (fun i : Fin 1 ↦ (#i.succ : ClosedSemiterm ℒₒᵣ 2)) = ![#1] := by
-    ext i
-    simp
-  have e₂ (π : Sentenceᵢ ℒₒᵣ) :
-      (Rew.bShift ▹ π : Semisentenceᵢ ℒₒᵣ 1)/[(#1 : ClosedSemiterm ℒₒᵣ 2)] =
-        (Rew.bShift ▹ π : Semisentenceᵢ ℒₒᵣ 1)/[#0] := by
-    simp only [Rewriting.subst, ← TransitiveRewriting.comp_app]
-    exact congrArg (· ▹ π) <| Rew.ext _ _ (fun x ↦ x.elim0) fun x ↦ x.elim
-  simp only [Rewriting.subst] at e₂
-  simp only [Semiformula.toIntuitionistic_and, Semiformula.toIntuitionistic_rew, e₁, e₂,
-    Rewriting.subst, LogicalConnective.HomClass.map_and] at h₂
-  apply provable_all_imp_all_of_provable_exs h₁
-  all_goals
-    apply T.provable_sigma1_and_standardProvabilityAt_subst_imp h₃
-    simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply, e₂]
-  · exact provable_allClosure_and_imp_of_iff_and h₂
-  · exact provable_allClosure_and_imp_imp_of_iff_and h₂
+  have h₁ := provable_sigma1Preservativity_imp_all (T := T) (σ := σ) (τ := τ)
+    (φ := (partialTrue 𝚺 0).val ⋏ Rew.bShift ▹ ρ) (by simp [hρ, (partialTrue 𝚺 0).sigma_prop])
+  have h₂ (π : Sentenceᵢ ℒₒᵣ) : 𝗛𝗔 ⊢ ∀¹* (
+      𝔅[T] (((partialTrue 𝚺 0).val ⋏ Rew.bShift ▹ ρ)ⁱ 🡒 Rew.bShift ▹ π) 🡘
+        𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ (ρⁱ 🡒 π))) := by
+    apply T.provable_standardProvabilityAt_congr
+    rw [Semiformula.toIntuitionistic_and, Semiformula.toIntuitionistic_rew,
+      LogicalConnective.HomClass.map_imply]
+    exact provable_allClosure_and_imp_iff
+  exact C_trans h₁ <| provable_all_imp_all_of_imp (provable_allClosure_and_iff.mp (h₂ σ)).2
+    (provable_allClosure_and_iff.mp (h₂ τ)).1
 
 /-- Montagna's principle for `𝚺ᴬ₁`-preservativity.
 

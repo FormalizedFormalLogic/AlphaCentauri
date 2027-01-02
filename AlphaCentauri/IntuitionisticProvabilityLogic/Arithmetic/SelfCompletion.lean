@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.SelfCompletion
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.SelfCompletion
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Sigma1
 public import AlphaCentauri.IntuitionisticProvabilityLogic.BoxTranslation
 

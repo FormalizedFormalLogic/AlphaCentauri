@@ -43,7 +43,7 @@ private lemma provable_all_imp_imp_all {φ ψ : Semisentenceᵢ ℒₒᵣ 1} (h 
 
 private lemma provable_sigma1Preservativity_imp_all_depthDerivabilityAt :
     𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity σ χ 🡒
-      ∀¹ 𝗛𝗔.standardProvabilityAt (depthDerivabilityAt ⊤ σ 🡒 Rew.bShift ▹ χ) :=
+      ∀¹ 𝔅[𝗛𝗔] (depthDerivabilityAt ⊤ σ 🡒 Rew.bShift ▹ χ) :=
   C_trans (provable_sigma1Preservativity_imp_all hierarchy_depthDerivableAtᵢ) <|
     provable_all_imp_imp_all <|
       provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply σ
@@ -68,10 +68,10 @@ private lemma provable_and_imp_all_imp {ρ ρ' : Sentenceᵢ ℒₒᵣ} {α β �
   exact e a ▸ (forces_subst 1).mp h
 
 private lemma provable_standardProvabilityAt_imp_of_or {φ ψ ψ' : Semisentenceᵢ ℒₒᵣ 1} :
-    𝗛𝗔 ⊢ ∀¹* ((𝗛𝗔.standardProvabilityAt (φ/[#0] 🡒 (ψ ⋎ ψ')/[#1]) ⇜ ![#1, #0] ⋏
-      𝗛𝗔.standardProvabilityAt (ψ 🡒 Rew.bShift ▹ χ) ⇜ ![#0] ⋏
-      𝗛𝗔.standardProvabilityAt (ψ' 🡒 Rew.bShift ▹ χ) ⇜ ![#0] 🡒
-        𝗛𝗔.standardProvabilityAt (φ 🡒 Rew.bShift ▹ χ) ⇜ ![#1] : Semisentenceᵢ ℒₒᵣ 2)) := by
+    𝗛𝗔 ⊢ ∀¹* ((𝔅[𝗛𝗔] (φ/[#0] 🡒 (ψ ⋎ ψ')/[#1]) ⇜ ![#1, #0] ⋏
+      𝔅[𝗛𝗔] (ψ 🡒 Rew.bShift ▹ χ) ⇜ ![#0] ⋏
+      𝔅[𝗛𝗔] (ψ' 🡒 Rew.bShift ▹ χ) ⇜ ![#0] 🡒
+        𝔅[𝗛𝗔] (φ 🡒 Rew.bShift ▹ χ) ⇜ ![#1] : Semisentenceᵢ ℒₒᵣ 2)) := by
   have h₁ : 𝗛𝗔 ⊢ ∀¹* ((φ/[#0] 🡒 (ψ ⋎ ψ')/[#1]) ⋏ (ψ 🡒 Rew.bShift ▹ χ) ⇜ (fun _ ↦ #1) ⋏
       (ψ' 🡒 Rew.bShift ▹ χ) ⇜ (fun _ ↦ #1) 🡒
         (φ 🡒 Rew.bShift ▹ χ) ⇜ (fun _ ↦ #0) : Semisentenceᵢ ℒₒᵣ 2) := by
@@ -139,7 +139,7 @@ private lemma exists_fefermanProvableAtᵢ_imp_depthDerivabilityAt_or {V : Type*
   exact ⟨n, .mp_of_natCast_le h₃ hn h⟩
 
 private lemma provable_all_standardProvabilityAt_imp_exs :
-    𝗛𝗔 ⊢ ∀¹ (𝗛𝗔.standardProvabilityAt (φⁱ 🡒 Rew.bShift ▹ (σ ⋎ τ)) 🡒
+    𝗛𝗔 ⊢ ∀¹ (𝔅[𝗛𝗔] (φⁱ 🡒 Rew.bShift ▹ (σ ⋎ τ)) 🡒
       ∃¹ 𝗛𝗔.standardProvabilityAt
         (φⁱ/[#0] 🡒 (depthDerivabilityAt ⊤ σ ⋎ depthDerivabilityAt ⊤ τ)/[#1]) ⇜ ![#1, #0]) := by
   have h := provable_imp_of_models.{0} (k := 1)
@@ -159,8 +159,8 @@ private lemma provable_all_standardProvabilityAt_imp_exs :
 
 private lemma provable_sigma1Preservativity_and_imp_all :
     𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity σ χ ⋏ 𝗛𝗔.sigma1Preservativity τ χ 🡒
-      ∀¹ (𝗛𝗔.standardProvabilityAt (φⁱ 🡒 Rew.bShift ▹ (σ ⋎ τ)) 🡒
-        𝗛𝗔.standardProvabilityAt (φⁱ 🡒 Rew.bShift ▹ χ)) :=
+      ∀¹ (𝔅[𝗛𝗔] (φⁱ 🡒 Rew.bShift ▹ (σ ⋎ τ)) 🡒
+        𝔅[𝗛𝗔] (φⁱ 🡒 Rew.bShift ▹ χ)) :=
   provable_and_imp_all_imp (provable_all_standardProvabilityAt_imp_exs hφ)
     provable_standardProvabilityAt_imp_of_or
     provable_sigma1Preservativity_imp_all_depthDerivabilityAt
@@ -177,19 +177,19 @@ both preserve `χ`, then so does `σ ⋎ τ`.
 instance : (sigma1Preservativity 𝗛𝗔).Disjunctive where
   disj := provable_sigma1Preservativity_and_imp_all (partialTrue 𝚺 0).sigma_prop
 
-/-- `𝗛𝗔` proves that `σ ⋎ τ` preserves `σ ⋎ 𝗛𝗔.standardProvability τ`.
+/-- `𝗛𝗔` proves that `σ ⋎ τ` preserves `σ ⋎ 𝔅[𝗛𝗔] τ`.
 
 - [Iem01A]
 -/
 @[simp, grind .]
 theorem provable_sigma1Preservativity_or_box :
-    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (σ ⋎ τ) (σ ⋎ 𝗛𝗔.standardProvability τ) :=
+    𝗛𝗔 ⊢ 𝗛𝗔.sigma1Preservativity (σ ⋎ τ) (σ ⋎ 𝔅[𝗛𝗔] τ) :=
   Preservativityᵢ.disj' (Preservativityᵢ.of_provable_imp or₁) <|
     Preservativityᵢ.cut' (Preservativityᵢ.preserves_box (𝔓 := 𝗛𝗔.sigma1Preservativity)) <|
       Preservativityᵢ.of_provable_imp or₂
 
-example : 𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (σ ⋎ τ) 🡒
-    𝗛𝗔.standardProvability (σ ⋎ 𝗛𝗔.standardProvability τ) :=
+example : 𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (σ ⋎ τ) 🡒
+    𝔅[𝗛𝗔] (σ ⋎ 𝔅[𝗛𝗔] τ) :=
   Preservativityᵢ.leivant (𝔓 := 𝗛𝗔.sigma1Preservativity)
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

@@ -405,18 +405,6 @@ lemma provable_allClosure_and_iff : T ⊢ ∀¹* (φ ⋏ ψ) ↔ T ⊢ ∀¹* φ
   simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_and]
   exact ⟨fun h ↦ ⟨h.and_left, h.and_right⟩, fun ⟨h₁, h₂⟩ ↦ h₁.and_intro h₂⟩
 
-lemma provable_allClosure_imp_and_iff :
-    T ⊢ ∀¹* (φ 🡒 ψ ⋏ χ) ↔ T ⊢ ∀¹* (φ 🡒 ψ) ∧ T ⊢ ∀¹* (φ 🡒 χ) := by
-  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
-    LogicalConnective.HomClass.map_and]
-  constructor
-  · intro h
-    replace h := (h.of_empty _).mp (.assumption 0 _)
-    exact ⟨.imply_intro h.and_left, .imply_intro h.and_right⟩
-  · rintro ⟨h₁, h₂⟩
-    exact .imply_intro <| ((h₁.of_empty _).mp (.assumption 0 _)).and_intro <|
-      (h₂.of_empty _).mp (.assumption 0 _)
-
 @[grind →]
 lemma provable_allClosure_imp_trans (h₁ : T ⊢ ∀¹* (φ 🡒 ψ)) (h₂ : T ⊢ ∀¹* (ψ 🡒 χ)) :
     T ⊢ ∀¹* (φ 🡒 χ) := by
@@ -445,6 +433,18 @@ lemma provable_allClosure_imp_imp_iff : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ) ↔ T �
     apply ((h.of_empty _).mp _).mp _
     · exact (Derivable.assumption _ _).and_left
     · exact (Derivable.assumption _ _).and_right
+
+lemma provable_allClosure_imp_and_iff :
+    T ⊢ ∀¹* (φ 🡒 ψ ⋏ χ) ↔ T ⊢ ∀¹* (φ 🡒 ψ) ∧ T ⊢ ∀¹* (φ 🡒 χ) := by
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    LogicalConnective.HomClass.map_and]
+  constructor
+  · intro h
+    have h' := (h.of_empty _).mp (.assumption 0 _)
+    exact ⟨h'.and_left.imply_intro, h'.and_right.imply_intro⟩
+  · rintro ⟨h₁, h₂⟩
+    exact (((h₁.of_empty _).mp (.assumption 0 _)).and_intro
+      ((h₂.of_empty _).mp (.assumption 0 _))).imply_intro
 
 lemma provable_allClosure_imp_all_iff {ψ : Semisentenceᵢ L (n + 1)} :
     T ⊢ ∀¹* ((φ ⇜ fun i ↦ #i.succ) 🡒 ψ) ↔ T ⊢ ∀¹* (φ 🡒 ∀¹ ψ) := by

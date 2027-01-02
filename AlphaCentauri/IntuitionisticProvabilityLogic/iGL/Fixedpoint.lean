@@ -3,11 +3,13 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
 
 /-!
-# The fixed-point theorem of `iGL`
+# The fixed-point theorem of `𝐢𝐆𝐋`
 
-A formula in which an atom occurs only inside boxes has a fixed point for this atom in `iGL`.
+A formula in which an atom occurs only inside boxes has a fixed point for this atom in `𝐢𝐆𝐋`, and
+finitely many formulas have simultaneous fixed points for finitely many such atoms.
 
 - [IdJZ05]
+- [Moj22]
 -/
 
 @[expose] public section
@@ -51,7 +53,7 @@ universe u
 
 variable {α : Type u} [DecidableEq α]
 
-/-- Fixed-point theorem of `iGL`: a formula in which `p` occurs only inside boxes has a fixed
+/-- Fixed-point theorem of `𝐢𝐆𝐋`: a formula in which `p` occurs only inside boxes has a fixed
 point for `p`.
 
 - [IdJZ05]
@@ -108,23 +110,64 @@ theorem exists_fixpoint {A : Formula α} {p : α} (hA : A.ModalizedIn p) :
       CK_of_C_of_C (C_swap h₄) <| C_swap <| CK_iff_CC.mp h₃
     exact h₇ ⨀ (axiomL ⨀ normalOf.nec h₇)
 
-/-- Fixed-point theorem of `iGL`, with the designated atom as a separate sort.
+/-- Simultaneous fixed-point theorem of `𝐢𝐆𝐋`: finitely many formulas in which the designated atoms,
+which form a separate sort, occur only inside boxes have simultaneous fixed points for them.
 
-- [IdJZ05]
+- [Moj22]
 -/
-theorem exists_fixpoint_sumElim {A : Formula (α ⊕ Unit)} (hA : A.ModalizedIn (.inr ())) :
-    ∃ D : Formula α, D.atoms ⊆ A.atoms.toLeft ∧ 𝐢𝐆𝐋 ⊢ D 🡘 A⟦Sum.elim atom fun _ ↦ D⟧ := by
-  obtain ⟨D, hD, h⟩ := exists_fixpoint hA
-  use D⟦Sum.elim atom fun _ ↦ ⊥⟧
+theorem exists_simultaneous_fixpoint {ι : Type*} [DecidableEq ι] [Finite ι]
+    {E : ι → Formula (α ⊕ ι)} (hE : ∀ i j, (E i).ModalizedIn (.inr j)) :
+    ∃ D : ι → Formula α, (∀ i, ∀ a ∈ (D i).atoms, ∃ j, .inl a ∈ (E j).atoms) ∧
+      ∀ i, 𝐢𝐆𝐋 ⊢ D i 🡘 (E i)⟦Sum.elim atom D⟧ := by
+  have h₁ (s : Finset ι) : ∃ t : ι → Formula (α ⊕ ι), (∀ i ∉ s, t i = #(.inr i)) ∧
+      (∀ i, ∀ a, .inl a ∈ (t i).atoms → ∃ j, .inl a ∈ (E j).atoms) ∧
+        ∀ i ∈ s, 𝐢𝐆𝐋 ⊢ t i 🡘 (E i)⟦Sum.elim (fun a ↦ #(.inl a)) t⟧ := by
+    induction s using Finset.induction_on with
+    | empty => exact ⟨fun i ↦ #(.inr i), by simp⟩
+    | insert k s hk ih =>
+      obtain ⟨t, h₁, h₂, h₃⟩ := ih
+      obtain ⟨D, hD, h₄⟩ := exists_fixpoint (A := (E k)⟦Sum.elim (fun a ↦ #(.inl a)) t⟧)
+        (p := .inr k) <| modalizedIn_subst.mpr <| Sum.rec (by simp) fun j ↦ .inl <| hE k j
+      let u := Function.update atom (.inr k) D
+      have h₅ : (t k)⟦u⟧ = D := by simp [h₁ k hk, u]
+      have h₆ (i) : (E i)⟦Sum.elim (fun a ↦ #(.inl a)) t⟧⟦u⟧ =
+          (E i)⟦Sum.elim (fun a ↦ #(.inl a)) fun j ↦ (t j)⟦u⟧⟧ := by
+        rw [subst_subst]
+        congr 1
+        funext a
+        cases a <;> simp [u]
+      use fun i ↦ (t i)⟦u⟧
+      and_intros
+      · grind
+      · have h₇ : ∀ a, .inl a ∈ D.atoms → ∃ j, .inl a ∈ (E j).atoms := by
+          intro a ha
+          have h₇ := Finset.mem_of_mem_erase <| hD ha
+          rw [atoms_subst] at h₇
+          obtain ⟨b | j, hb, hab⟩ := Finset.mem_biUnion.mp h₇
+          · exact ⟨k, by simp_all⟩
+          · exact h₂ j a hab
+        intro i a ha
+        rw [atoms_subst] at ha
+        obtain ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp ha
+        by_cases h : b = .inr k
+        · simp_all [u]
+        · exact h₂ i a <| by simp_all [u]
+      · intro i hi
+        simp only [← h₆]
+        rcases Finset.mem_insert.mp hi with rfl | hi
+        · rwa [h₅]
+        · exact subst (h₃ i hi) u
+  have := Fintype.ofFinite ι
+  obtain ⟨t, -, h₂, h₃⟩ := h₁ .univ
+  use fun i ↦ (t i)⟦Sum.elim atom fun _ ↦ ⊥⟧
   constructor
-  · rw [atoms_subst_sumElim_bot]
-    intro a ha
-    exact Finset.mem_toLeft.mpr <| Finset.mem_of_mem_erase <| hD <| Finset.mem_toLeft.mp ha
-  · have h₁ := subst h (Sum.elim atom fun _ ↦ ⊥)
-    rw [subst_iff, subst_subst] at h₁
-    convert h₁ using 3
+  · simpa using h₂
+  · intro i
+    have h₄ := subst (h₃ i <| Finset.mem_univ i) (Sum.elim atom fun _ ↦ ⊥)
+    rw [subst_iff, subst_subst] at h₄
+    convert h₄ using 3
     funext a
-    rcases a with a | _ <;> simp
+    cases a <;> simp
 
 end Logic.iGL
 

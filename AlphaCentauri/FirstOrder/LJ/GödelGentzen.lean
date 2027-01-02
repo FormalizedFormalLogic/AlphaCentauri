@@ -88,6 +88,17 @@ lemma Theoryᵢ.Derivable.doubleNegation_imply_iff {Γ : LJ.Sequent L} {φ ψ : 
     exact hA.and_right.mp <| (h.weaken _).mp <| hA.and_left.trans_lj (negDoubleNegation' φ).1
 
 omit [L.DecidableEq] in
+@[simp, grind .]
+lemma Theoryᵢ.provable_toIntuitionistic_imp_doubleNegation (σ : Sentence L) :
+    T' ⊢ σⁱ 🡒 σᴺ := by
+  have d := LJ.Derivation.doubleNegationOfToIntuitionistic (Rewriting.emb σ : Proposition L)
+  rw [← Semiformula.emb_doubleNegation, Semiformula.toIntuitionistic_emb] at d
+  apply derivable_zero_iff.mp
+  rw [LogicalConnective.HomClass.map_imply]
+  apply Derivable.imply_intro
+  exact .of_lj <| d.cast (by simp) rfl
+
+omit [L.DecidableEq] in
 /-- A theory proves every theorem of a theory whose axioms it proves. -/
 lemma Theoryᵢ.Proof.cut {T U : Theoryᵢ L} {σ : Sentenceᵢ L} (h : ∀ π ∈ U, T ⊢ π) :
     U ⊢ σ → T ⊢ σ := by

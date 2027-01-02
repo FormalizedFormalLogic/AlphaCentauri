@@ -24,26 +24,25 @@ variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] {σ : Sentenceᵢ ℒ
 /-- `𝗛𝗔` proves Markov's principle for the sentence saying that `T` proves `σ` if and only if `T`
 proves `σ`. -/
 @[grind =]
-theorem provable_dne_standardProvability_iff [𝗛𝗔 ⪯ T] :
-    𝗛𝗔 ⊢ ∼∼T.standardProvability σ 🡒 T.standardProvability σ ↔ T ⊢ σ := by
+theorem provable_dne_standardProvability_iff [𝗛𝗔 ⪯ T] : 𝗛𝗔 ⊢ ∼∼𝔅[T] σ 🡒 𝔅[T] σ ↔ T ⊢ σ := by
   constructor
   · intro h
     have hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1
         (fefermanProvabilityPredᵢ (Theoryᵢ.Presentation.formula T).val σ) :=
       hierarchy_fefermanProvabilityPredᵢ T σ
-    have e : T.standardProvability σ =
+    have e : 𝔅[T] σ =
         (fefermanProvabilityPredᵢ (Theoryᵢ.Presentation.formula T).val σ)ⁱ :=
       fefermanProvability_apply _
-    have hd : 𝗛𝗔 ⊢ T.standardProvability σ ⋎ ∼T.standardProvability σ := by
+    have hd : 𝗛𝗔 ⊢ 𝔅[T] σ ⋎ ∼𝔅[T] σ := by
       rw [e] at h ⊢
       exact provable_lem_of_provable_dne_sigma1 hσ h
     rcases Entailment.Disjunctive.disjunctive hd with h | h
-    · exact Provabilityᵢ.Reflection.refl (𝔅 := T.standardProvability) h
-    · apply Provabilityᵢ.löb_theorem (𝔅 := T.standardProvability)
-      have h' : T ⊢ ∼T.standardProvability σ := WeakerThan.pbl h
+    · exact Provabilityᵢ.Reflection.refl (𝔅 := 𝔅[T]) h
+    · apply Provabilityᵢ.löb_theorem (𝔅 := 𝔅[T])
+      have h' : T ⊢ ∼𝔅[T] σ := WeakerThan.pbl h
       int_prover [h']
   · intro h
-    have h' : 𝗛𝗔 ⊢ T.standardProvability σ := Provabilityᵢ.D1 h
+    have h' : 𝗛𝗔 ⊢ 𝔅[T] σ := Provabilityᵢ.D1 h
     int_prover [h']
 
 /-- Markov's principle fails in `𝗛𝗔`: there is a bounded formula `δ` such that `𝗛𝗔` does not prove
@@ -66,7 +65,7 @@ theorem exists_unprovable_dne_exs_bounded :
   have h₂ : 𝗛𝗔 ⊢ (∃¹ δ.val)ⁱ 🡒 πⁱ :=
     provable_imp_of_peano (k := 0) hπ₁ (Entailment.K_right hPA)
   by_contra h
-  have e : 𝗛𝗔.standardProvability ⊥ = πⁱ := fefermanProvability_apply _
+  have e : 𝔅[𝗛𝗔] ⊥ = πⁱ := fefermanProvability_apply _
   have hM : 𝗛𝗔 ⊢ ∼∼πⁱ 🡒 πⁱ := by
     generalize πⁱ = p at h₁ h₂ ⊢
     generalize (∃¹ δ.val)ⁱ = q at h h₁ h₂

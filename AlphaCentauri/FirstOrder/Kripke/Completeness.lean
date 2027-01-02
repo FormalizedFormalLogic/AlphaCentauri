@@ -52,7 +52,7 @@ lemma Theoryᵢ.provable_iff_kripke {L : Language.{u}} [∀ k, Countable (L.Func
 section
 
 variable {L : Language.{u}} [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel k)]
-  {T : Theoryᵢ L} {n : ℕ} {φ ψ : Semisentenceᵢ L n}
+  {T : Theoryᵢ L} {n : ℕ} {φ ψ χ : Semisentenceᵢ L n}
 
 lemma Theoryᵢ.provable_allClosure_iff_kripke :
     T ⊢ ∀¹* φ ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T → ∀ (x : K.World) (bv : Fin n → K.Carrier),
@@ -76,6 +76,17 @@ lemma Theoryᵢ.provable_allClosure_iff_iff_kripke :
   rw [LogicalConnective.iff, provable_allClosure_and_iff, provable_allClosure_imp_iff_kripke,
     provable_allClosure_imp_iff_kripke]
   grind
+
+lemma Theoryᵢ.provable_allClosure_imp_iff_iff_kripke :
+    T ⊢ ∀¹* (χ 🡒 (φ 🡘 ψ)) ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T →
+      ∀ (x : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain x) →
+        x ⊩[bv|Empty.elim] χ → (x ⊩[bv|Empty.elim] φ ↔ x ⊩[bv|Empty.elim] ψ) := by
+  simp only [provable_allClosure_imp_iff_kripke, Kripke.Structure.Forces.iff]
+  constructor
+  · intro h K hK x bv hbv hχ
+    exact h K hK x bv hbv hχ x (K.rel_refl x)
+  · intro h K hK x bv hbv hχ y hy
+    exact h K hK y bv (fun i ↦ K.domain_monotone hy (hbv i)) (hχ.monotone hbv (by simp) hy)
 
 end
 

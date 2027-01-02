@@ -146,7 +146,7 @@ theorem arithmetical_soundness (h : 𝐢𝐇𝛔 ⊢ A) : 𝗛𝗔 ⊢ A.interpr
 -/
 theorem subset_provabilityLogicRelativeToOn_sigma1 {U : ArithmeticTheoryᵢ} [𝗛𝗔 ⪯ U] :
     (𝐢𝐇𝛔 : Logic α) ⊆
-      𝗛𝗔.provabilityLogicRelativeToOn 𝗛𝗔.standardProvability U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) :=
+      𝗛𝗔.provabilityLogicRelativeToOn 𝔅[𝗛𝗔] U (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) :=
   fun _ h _ ↦ WeakerThan.pbl (arithmetical_soundness h)
 
 /-- `𝐢𝐇𝛔` is contained in the `𝚺ᴬ₁`-provability logic of `𝗛𝗔`.
@@ -155,7 +155,7 @@ theorem subset_provabilityLogicRelativeToOn_sigma1 {U : ArithmeticTheoryᵢ} [�
 -/
 theorem subset_provabilityLogicOn_sigma1 :
     (𝐢𝐇𝛔 : Logic α) ⊆
-      𝗛𝗔.provabilityLogicOn 𝗛𝗔.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) :=
+      𝗛𝗔.provabilityLogicOn 𝔅[𝗛𝗔] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) :=
   subset_provabilityLogicRelativeToOn_sigma1
 
 end Logic.iHσ

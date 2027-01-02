@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Basic.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Model.DefinableEmbedding
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.NegativeTranslation
@@ -128,8 +129,7 @@ lemma exists_definable_embedding_domain [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (hK : K 
     Tarski.Structure.Eq.QuotEq.funk_mk f v
   have hrel {k : ℕ} (R : Language.Rel ℒₒᵣ k) (v : Fin k → K.Domain x) :=
     Tarski.Structure.Eq.QuotEq.rel_mk R v
-  obtain ⟨o, ho⟩ := exists_standardModel_eq (Tarski.Structure.Eq.QuotEq.struc (L := ℒₒᵣ)
-    (M := K.Domain x))
+  obtain ⟨o, ho⟩ := exists_eq_standardModel (Tarski.Structure.Eq.QuotEq ℒₒᵣ (K.Domain x))
   rw [ho] at hκ h₂ hfunc hrel
   have : (Tarski.Structure.Eq.QuotEq ℒₒᵣ (K.Domain x))↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
     PeanoMinus.models_iff_toClassical.mpr <| Theoryᵢ.models_toClassical_iff.mpr h₂

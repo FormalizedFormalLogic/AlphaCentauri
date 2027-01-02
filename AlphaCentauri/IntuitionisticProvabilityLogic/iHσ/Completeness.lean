@@ -50,7 +50,7 @@ theorem sigma1_arithmetical_completeness_iff : 𝐢𝐇𝛔 ⊢ A ↔
 
 - [AM18] -/
 theorem provabilityLogicOn_sigma1_eq :
-    𝗛𝗔.provabilityLogicOn 𝗛𝗔.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) = (𝐢𝐇𝛔 : Logic α) :=
+    𝗛𝗔.provabilityLogicOn 𝔅[𝗛𝗔] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) = (𝐢𝐇𝛔 : Logic α) :=
   Set.ext fun _ ↦ sigma1_arithmetical_completeness_iff.symm
 
 end FFL.IntuitionisticProvabilityLogic.Logic.iHσ

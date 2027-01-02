@@ -3,7 +3,7 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 
 /-!
-# Formulas unprovable in `iGL`
+# Formulas unprovable in `𝐢𝐆𝐋`
 
 Finite Kripke countermodels to the excluded middle, double negation elimination for `□⊥`, their
 boxed forms, `∼□A 🡒 ∼□∼∼A`, Leivant's principle and the formalized disjunction property

@@ -46,7 +46,7 @@ lemma normalOf.provable_union_axiomCPa_iff [DecidableEq α] {ι : Type*} {𝔸 :
     (h𝔸 : ∀ B ∈ 𝔸, ∀ s : Substitution α α, (∀ a, s a = atom a ∨ s a = ⊤) → normalOf 𝔸 ⊢ B⟦s⟧)
     (hΓ : ∀ a ∈ A.atoms, (∃ i ∈ Γ, f i = a) ∨ normalOf 𝔸 ⊢ atom a 🡒 □(atom a)) :
     normalOf (𝔸 ∪ {atom a 🡒 □(atom a) | a}) ⊢ A ↔
-      normalOf 𝔸 ⊢ (⩕ i ∈ Γ, (atom (f i) 🡒 □(atom (f i))) ⋏ □(atom (f i) 🡒 □(atom (f i)))) 🡒 A := by
+      normalOf 𝔸 ⊢ (⩕ i ∈ Γ, ⊡(atom (f i) 🡒 □(atom (f i)))) 🡒 A := by
   constructor
   · intro h
     have h₁ : normalOf (𝔸 ∪ {atom (f i) 🡒 □(atom (f i)) | i ∈ Γ}) ⊢
@@ -83,9 +83,7 @@ lemma of_iK4Cp {A : Formula (ν ⊕ π)} (h : 𝐢𝐊𝟒𝐂𝐩 ⊢ A) : 𝐢
 
 /-- - [Moj22] -/
 theorem provable_iff_iK4Cp [DecidableEq ν] [DecidableEq π] {A : Formula (ν ⊕ π)} :
-    𝐢𝐊𝟒𝐂𝐚 ⊢ A ↔
-      𝐢𝐊𝟒𝐂𝐩 ⊢ (⩕ p ∈ A.atoms.toLeft,
-        (atom (.inl p) 🡒 □(atom (.inl p))) ⋏ □(atom (.inl p) 🡒 □(atom (.inl p)))) 🡒 A := by
+    𝐢𝐊𝟒𝐂𝐚 ⊢ A ↔ 𝐢𝐊𝟒𝐂𝐩 ⊢ (⩕ p ∈ A.atoms.toLeft, ⊡(atom (.inl p) 🡒 □(atom (.inl p)))) 🡒 A := by
   apply Iff.trans ⟨of_subset (by grind), of_subset (by grind)⟩ <|
     provable_union_axiomCPa_iff (fun _ ↦ iK4Cp.axiom4) _ _
   · rintro _ (⟨B, rfl⟩ | ⟨a, rfl⟩) s hs
@@ -116,16 +114,14 @@ lemma of_iGLCp {A : Formula (ν ⊕ π)} (h : 𝐢𝐆𝐋𝐂𝐩 ⊢ A) : 𝐢
 
 /-- - [Moj22] -/
 theorem provable_iff_iGL [DecidableEq α] :
-    𝐢𝐆𝐋𝐂𝐚 ⊢ A ↔ 𝐢𝐆𝐋 ⊢ (⩕ a ∈ A.atoms, (atom a 🡒 □(atom a)) ⋏ □(atom a 🡒 □(atom a))) 🡒 A := by
+    𝐢𝐆𝐋𝐂𝐚 ⊢ A ↔ 𝐢𝐆𝐋 ⊢ (⩕ a ∈ A.atoms, ⊡(atom a 🡒 □(atom a))) 🡒 A := by
   apply provable_union_axiomCPa_iff (f := id) (fun _ ↦ iGL.axiom4)
   · rintro _ (⟨B, rfl⟩ | ⟨B, rfl⟩) s _ <;> simp
   · exact fun a ha ↦ .inl ⟨a, ha, rfl⟩
 
 /-- - [Moj22] -/
 theorem provable_iff_iGLCp [DecidableEq ν] [DecidableEq π] {A : Formula (ν ⊕ π)} :
-    𝐢𝐆𝐋𝐂𝐚 ⊢ A ↔
-      𝐢𝐆𝐋𝐂𝐩 ⊢ (⩕ p ∈ A.atoms.toLeft,
-        (atom (.inl p) 🡒 □(atom (.inl p))) ⋏ □(atom (.inl p) 🡒 □(atom (.inl p)))) 🡒 A := by
+    𝐢𝐆𝐋𝐂𝐚 ⊢ A ↔ 𝐢𝐆𝐋𝐂𝐩 ⊢ (⩕ p ∈ A.atoms.toLeft, ⊡(atom (.inl p) 🡒 □(atom (.inl p)))) 🡒 A := by
   apply Iff.trans ⟨of_subset (by grind), of_subset (by grind)⟩ <|
     provable_union_axiomCPa_iff (fun _ ↦ iGLCp.axiom4) _ _
   · rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨a, rfl⟩) s hs

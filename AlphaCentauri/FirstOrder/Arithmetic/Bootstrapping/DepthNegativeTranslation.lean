@@ -255,9 +255,9 @@ end opposite
 
 /-! ### Non-contradiction and stability of the translation -/
 
-lemma free_neg {L : Language} [L.Encodable] [L.LORDefinable] {p : V} (hp : IsSemiformula L 1 p) :
-    free L (neg L p) = neg L (free L p) := by
-  have h : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
+lemma free_neg {p : V} (hp : IsSemiformula ℒₒᵣ 1 p) :
+    free ℒₒᵣ (neg ℒₒᵣ p) = neg ℒₒᵣ (free ℒₒᵣ p) := by
+  have h : IsSemitermVec ℒₒᵣ 1 0 (?[^&0] : V) := by simp
   rw [free, free, shift_neg hp, substs1, substs1, substs_neg hp.shift h]
 
 private instance : 𝚺ᴬ₁-Relation₃[V] Opposite := by
@@ -274,7 +274,7 @@ private lemma fits_doubleNegationᵢ (hp : IsSemiformula ℒₒᵣ k p)
   use hp.doubleNegationᵢ
   apply le_trans _ h
   rw [Nat.cast_one, ← two_add_one_eq_three, ← add_assoc, two_add_one_eq_three]
-  exact add_le_add_left (depthᵢ_doubleNegationᵢ_le hp.isUFormula) 1
+  exact add_le_add_left (depthᵢ_doubleNegationᵢ_le p) 1
 
 /-- The translations of a formula and of its negation are opposite also after shifts and a
 substitution. The shifts come from going under a quantifier in the induction. -/
@@ -628,7 +628,7 @@ private lemma depthDerivableᵢ_of_inductionR (hp : InductionR (fun _ ↦ True) 
           exact_mod_cast (show 1 + 1 + 1 + 1 ≤ 7 by simp)
         _ ≤ depthᵢ ℒₒᵣ (doubleNegationᵢ ℒₒᵣ b) + m := by gcongr
         _ ≤ N := hdN
-  apply qqAlls_of_fvarVec (P := fun r ↦ depthᵢ ℒₒᵣ r ≤ N → DepthDerivableᵢ N ∅ r)
+  apply qqAlls_of_substᵢ_fvarVec (P := fun r ↦ depthᵢ ℒₒᵣ r ≤ N → DepthDerivableᵢ N ∅ r)
     (by definability) _ hbN _ _ f.depth_le
   · intro p hp h hn
     apply DepthDerivableᵢ.allRight hp hn

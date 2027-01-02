@@ -205,6 +205,23 @@ theorem isGreatestLowerBound_outerClosedSelfCompleteNNILApprox (A : Formula (ν 
     exact C_trans h₂ <| K_left <|
       hT.extensiblyComplete.iK4Cp_subset <| iK4Cp.gödelTranslation_of_IPC h₃
 
+lemma preservativityDerivable_outerClosedSelfCompleteNNILApprox (hA : A.OuterClosed) :
+    T.PreservativityDerivable parametersOrBoxes (visserAxioms parametersOrBoxes ∪ leAxioms)
+      A A.outerClosedSelfCompleteNNILApprox := by
+  have := hT.isCharacterizedBy.int
+  have h₁ : A.nnilApprox.gödelTranslation ∈ outerClosedSelfCompleteNNIL :=
+    gödelTranslation_mem_outerClosedSelfCompleteNNIL.mpr ⟨isNNIL_nnilApprox, hA.nnilApprox⟩
+  have h₂ : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.nnilApprox.gödelTranslation 🡒 A :=
+    C_trans (IPC.gödelTranslation_imp_self_of_isNNIL isNNIL_nnilApprox hA.nnilApprox)
+      IPC.nnilApprox_imp
+  have h₃ := (hT.isGreatestLowerBound_outerClosedSelfCompleteNNILApprox A).greatest _ h₁ <|
+    hT.outerClosedAxiomatizable.of_provable_IPC h₂
+  apply PreservativityDerivable.cut
+  · exact PreservativityDerivable.mono (fun _ ↦ hT.outerClosedAxiomatizable.of_provable_IPC)
+      subset_rfl Set.subset_union_left <| .nnilApprox_of_outerClosed hA
+  · exact .cut (.mono subset_rfl subset_rfl Set.subset_union_right <|
+      .gödelTranslation_of_isNNIL_of_outerClosed isNNIL_nnilApprox hA.nnilApprox) <| .imp h₃
+
 /-- - [Moj22] -/
 theorem outerClosedSelfCompleteNNILApprox_mem_of_provable {Δ : Set (Formula (ν ⊕ π))}
     (h₁ : Δ ⊆ outerClosedSelfCompleteNNIL)

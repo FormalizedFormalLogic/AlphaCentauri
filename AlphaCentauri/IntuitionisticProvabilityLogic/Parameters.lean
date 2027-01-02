@@ -54,6 +54,13 @@ lemma substVar_atom : A.substVar (fun x ↦ atom (.inl x)) = A := by
     funext <| Sum.rec (fun _ ↦ rfl) fun _ ↦ rfl
   rw [substVar, h, subst_id]
 
+lemma substVar_substVar {γ : VarSubstitution ν π} :
+    (A.substVar γ).substVar θ = A.substVar fun x ↦ (γ x).substVar θ := by
+  rw [substVar, substVar, substVar, subst_subst]
+  congr 1
+  funext a
+  cases a <;> rfl
+
 /-- The outer substitution, which replaces the variables outside of boxes.
 
 - [Moj22] -/
@@ -200,6 +207,60 @@ lemma OuterClosed.substOuter_eq (h : A.OuterClosed) : A.substOuter θ = A :=
 
 lemma OuterClosed.substInner_eq (h : A.OuterClosed) : A.substInner θ = A.substVar θ := by
   induction A <;> grind
+
+/-! ### Formulas without variables -/
+
+/-- No variable occurs in `A`. -/
+@[grind]
+def Closed : Formula (ν ⊕ π) → Prop
+  | .atom (.inl _) => False
+  | .atom (.inr _) => True
+  | .falsum        => True
+  | .and A B       => A.Closed ∧ B.Closed
+  | .or A B        => A.Closed ∧ B.Closed
+  | .imp A B       => A.Closed ∧ B.Closed
+  | .box A         => A.Closed
+
+@[simp, grind .]
+lemma not_closed_atom_inl : ¬(atom (.inl x) : Formula (ν ⊕ π)).Closed := id
+@[simp, grind .] lemma closed_atom_inr : (atom (.inr p) : Formula (ν ⊕ π)).Closed := trivial
+@[simp, grind .] lemma closed_bot : (⊥ : Formula (ν ⊕ π)).Closed := trivial
+@[simp, grind .] lemma closed_top : (⊤ : Formula (ν ⊕ π)).Closed := ⟨trivial, trivial⟩
+@[simp, grind =] lemma closed_and : (A ⋏ B).Closed ↔ A.Closed ∧ B.Closed := Iff.rfl
+@[simp, grind =] lemma closed_or : (A ⋎ B).Closed ↔ A.Closed ∧ B.Closed := Iff.rfl
+@[simp, grind =] lemma closed_imp : (A 🡒 B).Closed ↔ A.Closed ∧ B.Closed := Iff.rfl
+@[simp, grind =] lemma closed_neg : (∼A).Closed ↔ A.Closed := and_iff_left trivial
+@[simp, grind =] lemma closed_box : (□A).Closed ↔ A.Closed := Iff.rfl
+
+@[simp, grind =]
+lemma closed_conj₂ {l : List (Formula (ν ⊕ π))} : (⋀l).Closed ↔ ∀ A ∈ l, A.Closed := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+@[simp, grind =]
+lemma closed_disj₂ {l : List (Formula (ν ⊕ π))} : (⋁l).Closed ↔ ∀ A ∈ l, A.Closed := by
+  induction l using List.induction_with_singleton <;> simp_all
+
+lemma closed_iff_forall_notMem_atoms [DecidableEq ν] [DecidableEq π] :
+    A.Closed ↔ ∀ x, .inl x ∉ A.atoms := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all [forall_and]
+
+@[grind →]
+lemma Closed.outerClosed (h : A.Closed) : A.OuterClosed := by
+  induction A <;> grind
+
+lemma Closed.substVar_eq (h : A.Closed) : A.substVar θ = A := by
+  induction A with
+  | atom a => cases a <;> simp_all
+  | _ => simp_all
+
+@[simp, grind =]
+lemma closed_substVar_iff [DecidableEq ν] [DecidableEq π] :
+    (A.substVar θ).Closed ↔ ∀ x, .inl x ∈ A.atoms → (θ x).Closed := by
+  induction A with
+  | atom a => cases a <;> simp
+  | _ => simp_all [or_imp, forall_and]
 
 /-! ### Outer reading -/
 

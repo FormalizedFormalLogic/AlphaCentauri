@@ -289,6 +289,7 @@ public import AlphaCentauri.InterpretabilityLogic.Verbrugge.Bisimulation
 public import AlphaCentauri.InterpretabilityLogic.Verbrugge.MaximalConsistentTheoryModel
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
+public import AlphaCentauri.Logic.MaximalConsistentTheory
 public import AlphaCentauri.Logic.Valuation
 public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke

@@ -1,104 +1,21 @@
 module
 
 public import AlphaCentauri.InterpretabilityLogic.Logic.Basic
-public import Mathlib.Data.Set.Finite.Lattice
-public import Mathlib.Order.Zorn
+public import AlphaCentauri.Logic.MaximalConsistentTheory
 
 /-!
-# Maximal consistent sets of all formulas
+# Assuring successors
 
-Maximal consistent sets of all formulas relative to a logic.
+Assuring successors of maximal consistent sets of formulas with `▷`.
 -/
 
 @[expose] public section
 
-namespace FFL.InterpretabilityLogic
+namespace FFL.MaximalConsistentTheory
 
-open Entailment Formula
+open Entailment InterpretabilityLogic Formula Logic
 
-variable {α : Type*}
-
-/-- A set of formulas consistent in `L` that contains `A` or `∼A` for every formula `A`. -/
-structure MaximalConsistentTheory (L : Logic α) where
-  set : FormulaSet α
-  consistent : set *⊬[L] ⊥
-  mem_or_neg_mem (A : Formula α) : A ∈ set ∨ ∼A ∈ set
-
-namespace MaximalConsistentTheory
-
-open Logic
-
-variable {L : Logic α} {Γ Δ Θ Λ : MaximalConsistentTheory L} {X : FormulaSet α}
-  {A B C : Formula α}
-
-instance : Membership (Formula α) (MaximalConsistentTheory L) := ⟨fun Γ A ↦ A ∈ Γ.set⟩
-
-lemma mem_def : A ∈ Γ ↔ A ∈ Γ.set := Iff.rfl
-
-section
-
-variable [Entailment.Cl L]
-
-lemma mem_of_provable (h : Γ.set *⊢[L] A) : A ∈ Γ := by
-  rcases Γ.mem_or_neg_mem A with hA | hA;
-  · exact hA;
-  · exfalso;
-    apply Γ.consistent;
-    have h₁ : Γ.set *⊢[L] ∼A := Context.by_axm hA;
-    cl_prover [h, h₁];
-
-lemma mem_of_theorem (h : L ⊢ A) : A ∈ Γ := mem_of_provable <| Context.of h
-
-lemma mem_of_imp (h : L ⊢ A 🡒 B) (hA : A ∈ Γ) : B ∈ Γ :=
-  mem_of_provable <| Context.of h ⨀ Context.by_axm hA
-
-lemma mem_of_imp₂ (h : L ⊢ A 🡒 B 🡒 C) (hA : A ∈ Γ) (hB : B ∈ Γ) : C ∈ Γ :=
-  mem_of_provable <| Context.of h ⨀ Context.by_axm hA ⨀ Context.by_axm hB
-
-lemma not_mem_of_neg_mem (h : ∼A ∈ Γ) : A ∉ Γ := fun hA ↦
-  Γ.consistent <| Context.bot_of_mem_neg hA h
-
-lemma neg_mem_iff : ∼A ∈ Γ ↔ A ∉ Γ :=
-  ⟨not_mem_of_neg_mem, fun h ↦ (Γ.mem_or_neg_mem A).resolve_left h⟩
-
-lemma bot_not_mem : ⊥ ∉ Γ := fun h ↦ Γ.consistent <| Context.by_axm h
-
-lemma imp_mem_iff : A 🡒 B ∈ Γ ↔ (A ∈ Γ → B ∈ Γ) := by
-  constructor;
-  · intro h hA;
-    exact mem_of_imp₂ C_id h hA;
-  · intro h;
-    by_cases hA : A ∈ Γ;
-    · exact mem_of_imp (show L ⊢ B 🡒 A 🡒 B by cl_prover) (h hA);
-    · exact mem_of_imp (show L ⊢ ∼A 🡒 A 🡒 B by cl_prover) (neg_mem_iff.mpr hA);
-
-/-! ### Lindenbaum's lemma -/
-
-/-- Every consistent set is contained in a maximal consistent set. -/
-lemma exists_superset (h : X *⊬[L] ⊥) : ∃ Γ : MaximalConsistentTheory L, X ⊆ Γ.set := by
-  obtain ⟨M, hXM, hM⟩ := zorn_subset_nonempty {Y | Y *⊬[L] ⊥} (by
-    intro c hc hchain hne;
-    use ⋃₀ c;
-    and_intros;
-    · intro hb;
-      obtain ⟨Δ, hΔ, hb⟩ := Context.provable_iff_finset.mp hb;
-      obtain ⟨Y, hY, hΔY⟩ := hchain.directedOn.exists_mem_subset_of_finset_subset_biUnion
-        (f := id) hne (by simpa [Set.sUnion_eq_biUnion] using hΔ);
-      exact hc hY <| Context.weakening hΔY hb;
-    · intro Y hY;
-      exact Set.subset_sUnion_of_mem hY) X h;
-  have hmax {A} (h : (insert A M) *⊬[L] ⊥) : A ∈ M :=
-    hM.2 (y := insert A M) h (Set.subset_insert _ _) (Set.mem_insert _ _);
-  use ⟨M, hM.1, ?_⟩;
-  intro A;
-  by_contra hn;
-  rw [not_or] at hn;
-  apply hM.1;
-  have h₁ : M *⊢[L] ∼A := Context.deduct <| by_contra fun h ↦ hn.1 (hmax h);
-  have h₂ : M *⊢[L] ∼∼A := Context.deduct <| by_contra fun h ↦ hn.2 (hmax h);
-  exact h₂ ⨀ h₁;
-
-end
+variable {α : Type*} {L : Logic α} {Γ Δ Θ Λ : MaximalConsistentTheory L} {A B C : Formula α}
 
 /-! ### Assuring successors -/
 
@@ -450,8 +367,6 @@ lemma AssuringSuccessor.exists_of_rhd_mem_of_axiomW
 
 end
 
-end MaximalConsistentTheory
-
-end FFL.InterpretabilityLogic
+end FFL.MaximalConsistentTheory
 
 end

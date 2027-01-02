@@ -316,10 +316,12 @@ instance : Entailment.Minimal (Logic.IPC : Logic (ν ⊕ π)) where
 instance : Entailment.Int (Logic.IPC : Logic (ν ⊕ π)) where
   efq := Entailment.efq (𝓢 := (𝐈𝐧𝐭 : Propositional.Logic _))
 
-lemma subset_normalOf (𝔸 : Set (Formula (ν ⊕ π))) : Logic.IPC ⊆ Logic.normalOf 𝔸 := by
+lemma subset_of_int {L : Logic (ν ⊕ π)} [Entailment.Int L] : Logic.IPC ⊆ L := by
   intro A hA
   rw [← toModal_outer_subst (A := A)]
-  exact normalOf.provable_toModal_subst hA _
+  exact Logic.provable_toModal_subst hA _
+
+lemma subset_normalOf (𝔸 : Set (Formula (ν ⊕ π))) : Logic.IPC ⊆ Logic.normalOf 𝔸 := subset_of_int
 
 lemma substOuter (h : (Logic.IPC : Logic (ν ⊕ π)) ⊢ A) (θ : VarSubstitution ν π) :
     (Logic.IPC : Logic (ν ⊕ π)) ⊢ A.substOuter θ := by

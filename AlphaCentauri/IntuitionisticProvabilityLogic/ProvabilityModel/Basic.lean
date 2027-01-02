@@ -77,6 +77,25 @@ lemma Forces.mono (Rxy : x ≼ y) (h : x ⊩[P] A) : y ⊩[P] A := by
   | imp A B => exact fun z Ryz ↦ h z (P.iRel_trans Rxy Ryz)
   | box A => exact fun z Ryz ↦ h z (P.mRel_of_iRel_mRel Rxy Ryz)
 
+/-- Only the sets of the worlds that `x` sees matter for forcing at `x`. -/
+lemma forces_congr {K : Kripke.Model κ α} {T T' : κ → Logic α} {x : κ}
+    (h : ∀ y, K.MRel' x y → T y = T' y) : x ⊩[⟨K, T⟩] A ↔ x ⊩[⟨K, T'⟩] A := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr (ihA h) (ihB h)
+  | or A B ihA ihB => exact or_congr (ihA h) (ihB h)
+  | imp A B ihA ihB =>
+    apply forall₂_congr
+    intro y Rxy
+    have h₁ : ∀ z, K.MRel' y z → T z = T' z := fun z Ryz ↦ h z <| K.mRel_of_iRel_mRel Rxy Ryz
+    exact imp_congr (ihA h₁) (ihB h₁)
+  | box A => exact forall₂_congr fun y Rxy ↦ iff_of_eq <| congrArg (· ⊢ A) <| h y Rxy
+
+lemma int_setOf_forces (P : ProvabilityModel κ α) (X : Set P.World) :
+    Entailment.Int ({A | ∀ x ∈ X, x ⊩[P] A} : Logic α) :=
+  Logic.int_setOf_forces (F := Forces P) P.iRel_refl P.iRel_trans Forces.mono not_forces_bot
+    forces_and forces_or forces_imp X
+
 instance : Semantics (ProvabilityModel κ α) (Formula α) :=
   ⟨fun P A ↦ ∀ x : P.World, x ⊩[P] A⟩
 
@@ -117,6 +136,14 @@ lemma StronglyForces.mono (Rxy : x ≼ y) (h : x ⊩*[P] A) : y ⊩*[P] A := by
   rcases Relation.ReflTransGen.cases_head Ryz with rfl | ⟨w, Ryw, Rwz⟩
   · exact h.forces.mono Rxy
   · exact h z <| .head (P.mRel_of_iRel_mRel Rxy Ryw) Rwz
+
+lemma StronglyForces.of_reflTransGen (Rxy : Relation.ReflTransGen P.MRel' x y) (h : x ⊩*[P] A) :
+    y ⊩*[P] A := fun z Ryz ↦ h z <| Rxy.trans Ryz
+
+lemma stronglyForces_congr {K : Kripke.Model κ α} {T T' : κ → Logic α} {x : κ}
+    (h : ∀ y, Relation.TransGen K.MRel' x y → T y = T' y) :
+    x ⊩*[⟨K, T⟩] A ↔ x ⊩*[⟨K, T'⟩] A :=
+  forall₂_congr fun _ Rxy ↦ forces_congr fun z Ryz ↦ h z <| .tail' Rxy Ryz
 
 /-- In a transitive model, if `u` is an immediate predecessor of `x`, then `x ⊩⁺[P] A` means that
 `A` is forced at every world seen by `u`. -/
@@ -166,6 +193,21 @@ def IsIntuitionistic (P : ProvabilityModel κ α) : Prop :=
 def ClosedUnderNec (P : ProvabilityModel κ α) : Prop :=
   ∀ x : P.World, IsAccessible x → ∀ A, P.theory x ⊢ A → P.theory x ⊢ □A
 
+/-- - [Moj22] -/
+theorem IsLocallySound.forces_iff_stronglyForces (hP : P.IsLocallySound) (h : P ⊧ A 🡒 □A) :
+    x ⊩[P] A ↔ x ⊩*[P] A := by
+  constructor
+  · intro hA y Rxy
+    induction Rxy with
+    | refl => exact hA
+    | tail _ Ryz ih => exact hP _ ⟨_, Ryz⟩ A <| h _ _ (P.iRel_refl _) ih _ Ryz
+  · exact StronglyForces.forces
+
+/-- - [Moj22] -/
+theorem IsLocallySound.provable_iff_forces (hP : P.IsLocallySound) (hΔ : P.IsStronglyFull Δ)
+    (hA : A ∈ Δ) (h : P ⊧ A 🡒 □A) (hx : IsAccessible x) : P.theory x ⊢ A ↔ x ⊩[P] A :=
+  ⟨hP x hx A, fun h₁ ↦ hΔ A hA x hx <| (hP.forces_iff_stronglyForces h).mp h₁⟩
+
 /-! ### Soundness -/
 
 /-- Every theorem of `L` is forced at every world and belongs to the set of every accessible
@@ -179,8 +221,7 @@ lemma StronglySound.sound {L : Logic α} (h : P.StronglySound L) : Sound L P :=
 lemma forces_of_normalOf (hP : P.IsIntuitionistic) (h𝔸 : ∀ A ∈ 𝔸, x ⊩[P] A)
     (hT : ∀ y : P.World, x ⊏ y → ∀ A, Logic.normalOf 𝔸 ⊢ A → P.theory y ⊢ A)
     (h : Logic.normalOf 𝔸 ⊢ A) : x ⊩[P] A := by
-  have := Logic.int_setOf_forces (F := Forces P) P.iRel_refl P.iRel_trans Forces.mono not_forces_bot
-    forces_and forces_or forces_imp {x}
+  have := P.int_setOf_forces {x}
   have h₁ : ({A | ∀ y ∈ ({x} : Set κ), y ⊩[P] A} : Logic α) ⊢ A := by
     apply Logic.normalOf.minimal _ _ _ h
     · rintro B hB _ rfl

@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
-public import AlphaCentauri.IntuitionisticProvabilityLogic.ProvabilityModel
+public import AlphaCentauri.IntuitionisticProvabilityLogic.ProvabilityModel.Basic
 
 /-!
 # Soundness of `𝐢𝐆𝐋` for provability models

@@ -30,7 +30,7 @@ variable {β ε φ χ τ : Sentenceᵢ ℒₒᵣ} {G H : ArithmeticSemisentence 
 private lemma exists_provable_depthDerivabilityAt_self (σ : Sentenceᵢ ℒₒᵣ) :
     ∃ m : ℕ, 𝗛𝗔 ⊢ ∀¹* (ᵢ“↑m ≤ #(Fin.last 0)” 🡒 depthDerivabilityAt (n := 0) σ σ) := by
   use (Rewriting.emb σ : Propositionᵢ ℒₒᵣ).depth
-  have h := exists_provable_imp_of_models (φ := ⊤) (ψ := depthDerivableAtᵢ (n := 0) σ σ)
+  have h := provable_natCast_le_and_imp_of_models (φ := ⊤) (ψ := depthDerivableAtᵢ (n := 0) σ σ)
     hierarchy_depthDerivableAtᵢ (Rewriting.emb σ : Propositionᵢ ℒₒᵣ).depth fun M _ _ v hv _ ↦ by
       have h : DepthDerivableᵢ (v (Fin.last 0)) {(⌜σ⌝ : M)} ⌜σ⌝ :=
         .initial (by simp) (by simpa [Sentenceᵢ.quote_def] using hv) (by simp)

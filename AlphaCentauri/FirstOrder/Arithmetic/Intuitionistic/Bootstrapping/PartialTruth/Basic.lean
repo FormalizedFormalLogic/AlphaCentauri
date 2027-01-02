@@ -81,7 +81,8 @@ end
 
 section
 
-variable {n m : ℕ} (Ξ : Semisentenceᵢ ℒₒᵣ m)
+variable {j n m : ℕ} (Ξ : Semisentenceᵢ ℒₒᵣ m)
+  (Ξ' : Semisentenceᵢ (Language.add ℒₒᵣ (Language.predicate j)) m)
   {Θ : Semisentenceᵢ (Language.add ℒₒᵣ (Language.predicate m)) 2}
 
 @[simp, grind =]
@@ -91,9 +92,17 @@ lemma substPredicate_liftᵢ (φ : ArithmeticSemisentence n) :
   rw [liftᵢ, liftᵢ, Language.ORing.embedding_add, Language.ORing.embedding_oRing,
     substPredicate_lMap_add₁]
 
-private lemma substPredicate_subst_bvar {i j : Fin n} :
-    substPredicate (.id ℒₒᵣ) Ξ (Θ ⇜ ![#i, #j]) =
-      substPredicate (.id ℒₒᵣ) Ξ Θ ⇜ ![#i, #j] := by
+@[simp, grind =]
+lemma substPredicate_add₁_liftᵢ (φ : ArithmeticSemisentence n) :
+    substPredicate (Language.Hom.add₁ ℒₒᵣ (Language.predicate j)) Ξ'
+      (liftᵢ (Language.add ℒₒᵣ (Language.predicate m)) φ) =
+      liftᵢ (Language.add ℒₒᵣ (Language.predicate j)) φ := by
+  rw [liftᵢ, liftᵢ, Language.ORing.embedding_add, Language.ORing.embedding_add,
+    substPredicate_lMap_add₁]
+
+private lemma substPredicate_subst_bvar {M : Language} (Φ : ℒₒᵣ →ᵥ M) (Ξ : Semisentenceᵢ M m)
+    {i j : Fin n} :
+    substPredicate Φ Ξ (Θ ⇜ ![#i, #j]) = substPredicate Φ Ξ Θ ⇜ ![#i, #j] := by
   rw [substRel_subst]
   congr 2
   funext i
@@ -106,6 +115,15 @@ lemma substPredicate_truthClausesᵢ : substPredicate (.id ℒₒᵣ) Ξ (truthC
     LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_imply,
     LogicalConnective.HomClass.map_iff, LogicalConnective.HomClass.map_neg, substPredicate_liftᵢ,
     substPredicate_subst_bvar]
+
+@[simp, grind =]
+lemma substPredicate_add₁_truthClausesᵢ :
+    substPredicate (Language.Hom.add₁ ℒₒᵣ (Language.predicate j)) Ξ' (truthClausesᵢ Θ) =
+      truthClausesᵢ (substPredicate (Language.Hom.add₁ ℒₒᵣ (Language.predicate j)) Ξ' Θ) := by
+  simp only [truthClausesᵢ, substRel_all, substRel_exs, LogicalConnective.HomClass.map_and,
+    LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_imply,
+    LogicalConnective.HomClass.map_iff, LogicalConnective.HomClass.map_neg,
+    substPredicate_add₁_liftᵢ, substPredicate_subst_bvar]
 
 private lemma substPredicate_blockTruthᵢ : substPredicate (.id ℒₒᵣ) Ξ (blockTruthᵢ Θ) =
     blockTruthᵢ (substPredicate (.id ℒₒᵣ) Ξ Θ) := by

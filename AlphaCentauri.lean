@@ -129,6 +129,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.F
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.InductionAxiom
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Coded
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Evaluation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Numerals
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Step

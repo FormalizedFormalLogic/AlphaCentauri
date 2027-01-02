@@ -52,12 +52,6 @@ noncomputable def provabilitySlashConjunctᵢ : SlashConjunctᵢ V ℒₒᵣ whe
 lemma provabilitySlashConjunctᵢ_apply (u g p : V) : provabilitySlashConjunctᵢ V T u g p =
     substᵢ ℒₒᵣ u (fvSubstᵢ ℒₒᵣ g p) ^⋏ qqProvableAtᵢ T u g p := rfl
 
-private lemma slashᵢ_rel_eq {E : SlashConjunctᵢ V ℒₒᵣ} {R v : V}
-    (hg : IsSemitermVec ℒₒᵣ (len g) 0 g) (hR : (ℒₒᵣ).IsRel k R) (hv : IsSemitermVec ℒₒᵣ k n v) :
-    slashᵢ E u g (^rel k R v) = substᵢ ℒₒᵣ u (fvSubstᵢ ℒₒᵣ g (^rel k R v)) := by
-  rw [slashᵢ_rel hR hv.isUTerm, fvSubstᵢ_rel hR hv.isUTerm,
-    substᵢ_rel hR ((hg.weaken zero_le).termFvSubstVec hv).isUTerm]
-
 variable {τ : 𝚺ᴬ₁.Semisentence 1}
 
 section
@@ -130,8 +124,9 @@ private lemma derivable_quote_of_quote_slashTranslation {n : ℕ} (φ : Semisent
     rw [matrixToVec_nth]
   have d : FefermanDerivableAtᵢ τ.val s
       (T.slashTranslation φ 🡒 φ ⋏ T.standardProvabilityAt φ) t :=
-    .of_allClosure ht <| .of_provable h.isFormulaSetᵢ <| H _ <| T.provable_slashTranslation_imp φ
-  rw [FefermanDerivableAtᵢ, e, Sentenceᵢ.quote_imp, Sentenceᵢ.quote_and,
+    .of_allClosure .specialize (.matrixToVec ht) <| .of_provable h.isFormulaSetᵢ <| H _ <|
+      T.provable_slashTranslation_imp φ
+  rw [FefermanDerivableAtᵢ, ProvableAtTermsᵢ, e, Sentenceᵢ.quote_imp, Sentenceᵢ.quote_and,
     substᵢ_imp (by simp) (by simp), substᵢ_and (by simp) (by simp)] at d
   exact (d.mp h).and_left
 
@@ -166,16 +161,8 @@ lemma slashᵢ_quote {n : ℕ} (φ : Semisentenceᵢ ℒₒᵣ n) (hu : IsSemite
     exact ih (by simp) (by simp [hg.isUTerm])
   induction φ using Semiformulaᵢ.rec' generalizing u g with
   | @hRel n k r v =>
-    have h := Sentenceᵢ.quote_isSemiformulaᵢ (V := V) (.rel r v : Semisentenceᵢ ℒₒᵣ n)
-    have e : slashᵢ (provabilitySlashConjunctᵢ V T) u g ⌜(.rel r v : Semisentenceᵢ ℒₒᵣ n)⌝ =
-        substᵢ ℒₒᵣ u ⌜(.rel r v : Semisentenceᵢ ℒₒᵣ n)⌝ := by
-      rw [Sentenceᵢ.quote_rel] at h
-      obtain ⟨hR, hv⟩ := IsSemiformulaᵢ.rel.mp h
-      conv_rhs => rw [← eg _ g]
-      rw [Sentenceᵢ.quote_rel]
-      exact slashᵢ_rel_eq hg hR hv
-    rw [e, T.slashTranslation_rel]
-    exact .refl (h.subst hu)
+    rw [slashᵢ_quote_rel hg, T.slashTranslation_rel]
+    exact .refl ((Sentenceᵢ.quote_isSemiformulaᵢ (.rel r v)).subst hu)
   | hFalsum => simpa using FefermanEquivᵢ.refl (by simp)
   | hAnd φ ψ ihφ ihψ => simpa using (ihφ hu hg).and (ihψ hu hg)
   | hOr φ ψ ihφ ihψ => simpa using (ihφ hu hg).or (ihψ hu hg)

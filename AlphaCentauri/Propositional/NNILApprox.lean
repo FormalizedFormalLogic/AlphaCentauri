@@ -9,10 +9,10 @@ public import Mathlib.Order.Prod.Lex.Basic
 /-!
 # The NNIL algorithm
 
-A computable function `nnilApprox` from propositional formulas to `NNIL` formulas, such that
-`nnilApprox A` implies `A` in `𝐈𝐧𝐭` and `A ▶ nnilApprox A`.
+A computable function `NNILApprox` from propositional formulas to `NNIL` formulas, such that
+`NNILApprox A` implies `A` in `𝐈𝐧𝐭` and `A ▶ NNILApprox A`.
 
-The recursion is on `nnilMeasure`, the lexicographic product of `impIndex` and `connectiveCount`.
+The recursion is on `NNILMeasure`, the lexicographic product of `impIndex` and `connectiveCount`.
 
 - [Vis02]
 - [AM18]
@@ -188,7 +188,7 @@ def connectiveCount : Formula α → ℕ
 
 - [Vis02]
 -/
-def nnilMeasure (A : Formula α) : ℕ ×ₗ ℕ := toLex (A.impIndex, A.connectiveCount)
+def NNILMeasure (A : Formula α) : ℕ ×ₗ ℕ := toLex (A.impIndex, A.connectiveCount)
 
 @[simp, grind =] lemma replaceImp_atom : (#a).replaceImp G H = #a := rfl
 @[simp, grind =] lemma replaceImp_bot : (⊥ : Formula α).replaceImp G H = ⊥ := rfl
@@ -234,14 +234,14 @@ omit [DecidableEq α] in
 lemma connectiveCount_imp :
     (A 🡒 B).connectiveCount = A.connectiveCount + B.connectiveCount + 1 := rfl
 
-lemma nnilMeasure_lt_of_le_of_lt (h₁ : A.impIndex ≤ B.impIndex)
-    (h₂ : A.connectiveCount < B.connectiveCount) : A.nnilMeasure < B.nnilMeasure := by
+lemma NNILMeasure_lt_of_le_of_lt (h₁ : A.impIndex ≤ B.impIndex)
+    (h₂ : A.connectiveCount < B.connectiveCount) : A.NNILMeasure < B.NNILMeasure := by
   rcases h₁.lt_or_eq with h | h
   · exact Prod.Lex.toLex_lt_toLex.mpr (.inl h)
   · exact Prod.Lex.toLex_lt_toLex.mpr (.inr ⟨h, h₂⟩)
 
-lemma nnilMeasure_lt_of_impIndex_lt (h : A.impIndex < B.impIndex) :
-    A.nnilMeasure < B.nnilMeasure := Prod.Lex.toLex_lt_toLex.mpr (.inl h)
+lemma NNILMeasure_lt_of_impIndex_lt (h : A.impIndex < B.impIndex) :
+    A.NNILMeasure < B.NNILMeasure := Prod.Lex.toLex_lt_toLex.mpr (.inl h)
 
 lemma impSubformulas_eq_filter :
     A.impSubformulas = A.subformulas.filter fun B ↦ B.imp?.isSome := by
@@ -571,46 +571,52 @@ lemma card_impSubformulas_lt_of_mem_bracketReplace
     exact (Finset.card_le_card (impSubformulas_subset_of_mem h)).trans_lt <|
       card_impSubformulas_replaceImp_lt <| hE (Finset.mem_insert_self _ _)
 
-lemma nnilMeasure_and_left : A.nnilMeasure < (A ⋏ B).nnilMeasure :=
-  nnilMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_left) (by simp; omega)
+lemma NNILMeasure_and_left : A.NNILMeasure < (A ⋏ B).NNILMeasure :=
+  NNILMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_left) (by simp; omega)
 
-lemma nnilMeasure_and_right : B.nnilMeasure < (A ⋏ B).nnilMeasure :=
-  nnilMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_right) (by simp; omega)
+lemma NNILMeasure_and_right : B.NNILMeasure < (A ⋏ B).NNILMeasure :=
+  NNILMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_right) (by simp; omega)
 
-lemma nnilMeasure_or_left : A.nnilMeasure < (A ⋎ B).nnilMeasure :=
-  nnilMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_left) (by simp; omega)
+lemma NNILMeasure_or_left : A.NNILMeasure < (A ⋎ B).NNILMeasure :=
+  NNILMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_left) (by simp; omega)
 
-lemma nnilMeasure_or_right : B.nnilMeasure < (A ⋎ B).nnilMeasure :=
-  nnilMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_right) (by simp; omega)
+lemma NNILMeasure_or_right : B.NNILMeasure < (A ⋎ B).NNILMeasure :=
+  NNILMeasure_lt_of_le_of_lt (impIndex_mono Finset.subset_union_right) (by simp; omega)
 
-lemma nnilMeasure_consequent : C.nnilMeasure < (B 🡒 C).nnilMeasure := by
-  apply nnilMeasure_lt_of_le_of_lt
+lemma NNILMeasure_antecedent : B.NNILMeasure < (B 🡒 C).NNILMeasure := by
+  apply NNILMeasure_lt_of_le_of_lt
+  · apply impIndex_mono
+    exact Finset.subset_union_left.trans (Finset.subset_insert _ _)
+  · simp; omega
+
+lemma NNILMeasure_consequent : C.NNILMeasure < (B 🡒 C).NNILMeasure := by
+  apply NNILMeasure_lt_of_le_of_lt
   · apply impIndex_mono
     exact Finset.subset_union_right.trans (Finset.subset_insert _ _)
   · simp; omega
 
-lemma nnilMeasure_splitAnd? (h : C.splitAnd? = some (C₁, C₂)) :
-    (B 🡒 C₁).nnilMeasure < (B 🡒 C).nnilMeasure ∧
-      (B 🡒 C₂).nnilMeasure < (B 🡒 C).nnilMeasure := by
+lemma NNILMeasure_splitAnd? (h : C.splitAnd? = some (C₁, C₂)) :
+    (B 🡒 C₁).NNILMeasure < (B 🡒 C).NNILMeasure ∧
+      (B 🡒 C₂).NNILMeasure < (B 🡒 C).NNILMeasure := by
   have h₁ := impSubformulas_subset_of_splitAnd? h
   have h₂ := connectiveCount_lt_of_splitAnd? h
   and_intros
-  · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono subset_rfl h₁.left) (by simp; omega)
-  · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono subset_rfl h₁.right) (by simp; omega)
+  · exact NNILMeasure_lt_of_le_of_lt (impIndex_imp_mono subset_rfl h₁.left) (by simp; omega)
+  · exact NNILMeasure_lt_of_le_of_lt (impIndex_imp_mono subset_rfl h₁.right) (by simp; omega)
 
-lemma nnilMeasure_splitOr? (h : B.splitOr? = some (B₁, B₂)) :
-    (B₁ 🡒 C).nnilMeasure < (B 🡒 C).nnilMeasure ∧
-      (B₂ 🡒 C).nnilMeasure < (B 🡒 C).nnilMeasure := by
+lemma NNILMeasure_splitOr? (h : B.splitOr? = some (B₁, B₂)) :
+    (B₁ 🡒 C).NNILMeasure < (B 🡒 C).NNILMeasure ∧
+      (B₂ 🡒 C).NNILMeasure < (B 🡒 C).NNILMeasure := by
   have h₁ := impSubformulas_subset_of_splitOr? h
   have h₂ := connectiveCount_lt_of_splitOr? h
   and_intros
-  · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono h₁.left subset_rfl) (by simp; omega)
-  · exact nnilMeasure_lt_of_le_of_lt (impIndex_imp_mono h₁.right subset_rfl) (by simp; omega)
+  · exact NNILMeasure_lt_of_le_of_lt (impIndex_imp_mono h₁.left subset_rfl) (by simp; omega)
+  · exact NNILMeasure_lt_of_le_of_lt (impIndex_imp_mono h₁.right subset_rfl) (by simp; omega)
 
-lemma nnilMeasure_filter_conjuncts (hD : D ∈ B.conjuncts)
+lemma NNILMeasure_filter_conjuncts (hD : D ∈ B.conjuncts)
     (h : B.conjuncts.filter (· ≠ D) ≠ []) :
-    (⋀(B.conjuncts.filter (· ≠ D)) 🡒 C).nnilMeasure < (B 🡒 C).nnilMeasure := by
-  apply nnilMeasure_lt_of_le_of_lt
+    (⋀(B.conjuncts.filter (· ≠ D)) 🡒 C).NNILMeasure < (B 🡒 C).NNILMeasure := by
+  apply NNILMeasure_lt_of_le_of_lt
   · apply impIndex_imp_mono _ subset_rfl
     intro M hM
     obtain ⟨G, hG, hM⟩ := (mem_impSubformulas_conj₂ h).mp hM
@@ -625,11 +631,11 @@ lemma nnilMeasure_filter_conjuncts (hD : D ∈ B.conjuncts)
     simp only [connectiveCount_imp]
     omega
 
-lemma nnilMeasure_map_conjuncts (h : E 🡒 F ∈ B.conjuncts) :
-    (⋀(B.conjuncts.map fun G ↦ if G = E 🡒 F then F else G) 🡒 C).nnilMeasure <
-      (B 🡒 C).nnilMeasure := by
+lemma NNILMeasure_map_conjuncts (h : E 🡒 F ∈ B.conjuncts) :
+    (⋀(B.conjuncts.map fun G ↦ if G = E 🡒 F then F else G) 🡒 C).NNILMeasure <
+      (B 🡒 C).NNILMeasure := by
   have hne : (B.conjuncts.map fun G ↦ if G = E 🡒 F then F else G) ≠ [] := by simp
-  apply nnilMeasure_lt_of_le_of_lt
+  apply NNILMeasure_lt_of_le_of_lt
   · apply impIndex_imp_mono _ subset_rfl
     intro M hM
     obtain ⟨K, hK, hM⟩ := (mem_impSubformulas_conj₂ hne).mp hM
@@ -656,20 +662,20 @@ lemma nnilMeasure_map_conjuncts (h : E 🡒 F ∈ B.conjuncts) :
     simp only [connectiveCount_imp]
     omega
 
-lemma nnilMeasure_disj₂_bracketReplace {Z : List (Formula α)}
+lemma NNILMeasure_disj₂_bracketReplace {Z : List (Formula α)}
     (hZ : ∀ E ∈ Z, E.impSubformulas ⊆ B.impSubformulas ∪ C.impSubformulas) :
-    (⋁(Z.map B.bracketReplace)).nnilMeasure < (B 🡒 C).nnilMeasure := by
-  apply nnilMeasure_lt_of_impIndex_lt
+    (⋁(Z.map B.bracketReplace)).NNILMeasure < (B 🡒 C).NNILMeasure := by
+  apply NNILMeasure_lt_of_impIndex_lt
   apply (Finset.sup_lt_iff (by rw [impIndex_imp]; simp)).mpr
   intro M hM
   obtain ⟨K, hK, hM⟩ := mem_impSubformulas_disj₂.mp hM
   obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hK
   exact card_impSubformulas_lt_of_mem_bracketReplace (hZ E hE) hM
 
-lemma nnilMeasure_disj₂_bracketReplace_conjuncts :
-    (⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map B.bracketReplace)).nnilMeasure <
-      (B 🡒 C).nnilMeasure := by
-  apply nnilMeasure_disj₂_bracketReplace
+lemma NNILMeasure_disj₂_bracketReplace_conjuncts :
+    (⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map B.bracketReplace)).NNILMeasure <
+      (B 🡒 C).NNILMeasure := by
+  apply NNILMeasure_disj₂_bracketReplace
   intro E hE
   rcases List.mem_append.mp hE with hE | hE
   · obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hE
@@ -687,52 +693,52 @@ lemma nnilMeasure_disj₂_bracketReplace_conjuncts :
 - [Vis02]
 - [AM18]
 -/
-def nnilApprox : Formula α → Formula α
+def NNILApprox : Formula α → Formula α
   | #a => #a
   | ⊥ => ⊥
-  | A ⋏ B => nnilApprox A ⋏ nnilApprox B
-  | A ⋎ B => nnilApprox A ⋎ nnilApprox B
+  | A ⋏ B => NNILApprox A ⋏ NNILApprox B
+  | A ⋎ B => NNILApprox A ⋎ NNILApprox B
   | B 🡒 C =>
     match _hC : C.splitAnd? with
-    | some (C₁, C₂) => nnilApprox (B 🡒 C₁) ⋏ nnilApprox (B 🡒 C₂)
+    | some (C₁, C₂) => NNILApprox (B 🡒 C₁) ⋏ NNILApprox (B 🡒 C₂)
     | none =>
       match _hB : B.splitOr? with
-      | some (B₁, B₂) => nnilApprox (B₁ 🡒 C) ⋏ nnilApprox (B₂ 🡒 C)
+      | some (B₁, B₂) => NNILApprox (B₁ 🡒 C) ⋏ NNILApprox (B₂ 🡒 C)
       | none =>
         if ⊥ ∈ B.conjuncts then ⊤
         else
           match _hp : B.conjuncts.findSome? atom? with
           | some p =>
-            if _h : B.conjuncts.filter (· ≠ #p) = [] then #p 🡒 nnilApprox C
-            else #p 🡒 nnilApprox (⋀(B.conjuncts.filter (· ≠ #p)) 🡒 C)
+            if _h : B.conjuncts.filter (· ≠ #p) = [] then #p 🡒 NNILApprox C
+            else #p 🡒 NNILApprox (⋀(B.conjuncts.filter (· ≠ #p)) 🡒 C)
           | none =>
             ⋀((B.conjuncts.filterMap imp?).attach.map fun ⟨q, _hq⟩ ↦
-                nnilApprox (⋀(B.conjuncts.map fun G ↦ if G = q.1 🡒 q.2 then q.2 else G) 🡒 C)) ⋏
-              nnilApprox (⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map
+                NNILApprox (⋀(B.conjuncts.map fun G ↦ if G = q.1 🡒 q.2 then q.2 else G) 🡒 C)) ⋏
+              NNILApprox (⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map
                 B.bracketReplace))
-  termination_by A => A.nnilMeasure
+  termination_by A => A.NNILMeasure
   decreasing_by
-    · exact nnilMeasure_and_left
-    · exact nnilMeasure_and_right
-    · exact nnilMeasure_or_left
-    · exact nnilMeasure_or_right
-    · exact (nnilMeasure_splitAnd? _hC).left
-    · exact (nnilMeasure_splitAnd? _hC).right
-    · exact (nnilMeasure_splitOr? _hB).left
-    · exact (nnilMeasure_splitOr? _hB).right
-    · exact nnilMeasure_consequent
+    · exact NNILMeasure_and_left
+    · exact NNILMeasure_and_right
+    · exact NNILMeasure_or_left
+    · exact NNILMeasure_or_right
+    · exact (NNILMeasure_splitAnd? _hC).left
+    · exact (NNILMeasure_splitAnd? _hC).right
+    · exact (NNILMeasure_splitOr? _hB).left
+    · exact (NNILMeasure_splitOr? _hB).right
+    · exact NNILMeasure_consequent
     · obtain ⟨_, hG, h⟩ := List.exists_of_findSome?_eq_some _hp
       obtain rfl := atom?_eq_some.mp h
-      exact nnilMeasure_filter_conjuncts hG _h
-    · exact nnilMeasure_map_conjuncts (by simpa using _hq)
-    · exact nnilMeasure_disj₂_bracketReplace_conjuncts
+      exact NNILMeasure_filter_conjuncts hG _h
+    · exact NNILMeasure_map_conjuncts (by simpa using _hq)
+    · exact NNILMeasure_disj₂_bracketReplace_conjuncts
 
-@[simp, grind =] lemma nnilApprox_atom : nnilApprox #a = #a := nnilApprox.eq_def _
-@[simp, grind =] lemma nnilApprox_bot : nnilApprox (⊥ : Formula α) = ⊥ := nnilApprox.eq_def _
+@[simp, grind =] lemma NNILApprox_atom : NNILApprox #a = #a := NNILApprox.eq_def _
+@[simp, grind =] lemma NNILApprox_bot : NNILApprox (⊥ : Formula α) = ⊥ := NNILApprox.eq_def _
 @[simp, grind =]
-lemma nnilApprox_and : nnilApprox (A ⋏ B) = nnilApprox A ⋏ nnilApprox B := nnilApprox.eq_def _
+lemma NNILApprox_and : NNILApprox (A ⋏ B) = NNILApprox A ⋏ NNILApprox B := NNILApprox.eq_def _
 @[simp, grind =]
-lemma nnilApprox_or : nnilApprox (A ⋎ B) = nnilApprox A ⋎ nnilApprox B := nnilApprox.eq_def _
+lemma NNILApprox_or : NNILApprox (A ⋎ B) = NNILApprox A ⋎ NNILApprox B := NNILApprox.eq_def _
 
 /-! ### The steps of the recursion in Kripke models -/
 
@@ -833,6 +839,30 @@ lemma forces_bracketReplace_iff_forces_bracket :
     · intro h y Rxy hy
       exact h y Rxy ((forces_replaceImp_iff hy.left).mp hy.right) y (K.rel_refl y) hy.left
 
+lemma forces_imp_of_forces_disj₂_bracketReplace
+    (h₁ : ∀ q ∈ B.conjuncts.filterMap imp?,
+      x ⊩ ⋀(B.conjuncts.map fun G ↦ if G = q.1 🡒 q.2 then q.2 else G) 🡒 C)
+    (h₂ : x ⊩ ⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map B.bracketReplace)) :
+    x ⊩ B 🡒 C := by
+  intro y Rxy hy
+  have hB := forces_iff_forces_conjuncts.mp hy
+  obtain ⟨_, hD, hQ⟩ := forces_disj₂.mp (h₂.mono Rxy)
+  obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
+  replace hQ := (forces_bracket_iff hy).mp <| forces_bracketReplace_iff_forces_bracket.mp hQ
+  rcases List.mem_append.mp hE with hE | hE
+  · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hE
+    have hq' : q.1 🡒 q.2 ∈ B.conjuncts := by simpa using hq
+    have hF : y ⊩ q.2 := hB _ hq' y (K.rel_refl y) hQ
+    apply h₁ q hq y Rxy
+    apply forces_conj₂.mpr
+    intro _ hK
+    obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hK
+    split
+    · exact hF
+    · exact hB G hG
+  · obtain rfl := List.mem_singleton.mp hE
+    exact hQ
+
 end Kripke
 
 lemma provable_bracketReplace_iff : (𝐈𝐧𝐭 : Logic α) ⊢ B.bracketReplace E 🡘 B.bracket E := by
@@ -910,21 +940,53 @@ lemma provable_conj₂_map_conjuncts_imp :
     exact fun z Ryz _ ↦ this.mono Ryz
   · exact this
 
+omit [DecidableEq α] in
+@[simp, grind .]
+lemma provable_iff_conj₂_conjuncts : (𝐈𝐧𝐭 : Logic α) ⊢ A 🡘 ⋀A.conjuncts := by
+  classical
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
+  intro n K _ _ x
+  and_intros
+  all_goals
+    intro y _
+    rw [forces_conj₂, ← forces_iff_forces_conjuncts]
+    exact id
+
+lemma provable_disj₂_bracket_conjuncts_iff :
+    (𝐈𝐧𝐭 : Logic α) ⊢ ⋁(l.map (bracket (⋀B.conjuncts))) 🡘 ⋁(l.map B.bracketReplace) := by
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
+  intro n K _ _ x
+  have hB : ∀ {w : K.World}, w ⊩ ⋀B.conjuncts ↔ w ⊩ B := by
+    intro w
+    rw [forces_conj₂, ← forces_iff_forces_conjuncts]
+  constructor <;> intro y _ <;>
+    simp [forces_disj₂, forces_bracketReplace_iff_forces_bracket, forces_bracket_congr hB]
+
+lemma provable_conj₂_and_disj₂_bracketReplace_imp :
+    (𝐈𝐧𝐭 : Logic α) ⊢
+      ⋀((B.conjuncts.filterMap imp?).map fun q ↦
+        ⋀(B.conjuncts.map fun G ↦ if G = q.1 🡒 q.2 then q.2 else G) 🡒 C) ⋏
+      ⋁(((B.conjuncts.filterMap imp?).map Prod.fst ++ [C]).map B.bracketReplace) 🡒 B 🡒 C := by
+  apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
+  intro n K _ _ x y _ h
+  exact forces_imp_of_forces_disj₂_bracketReplace
+    (fun q hq ↦ forces_conj₂.mp h.left _ <| List.mem_map_of_mem hq) h.right
+
 /-! ### Properties of the result -/
 
 /-- The result of the NNIL algorithm is in `NNIL`.
 
 - [Vis02]
 -/
-theorem isNNIL_nnilApprox (A : Formula α) : (nnilApprox A).IsNNIL := by
-  fun_induction nnilApprox A <;> simp_all
+theorem isNNIL_NNILApprox (A : Formula α) : (NNILApprox A).IsNNIL := by
+  fun_induction NNILApprox A <;> simp_all
 
 /-- Every atom of the result of the NNIL algorithm occurs in the formula.
 
 - [Vis02]
 -/
-theorem atoms_nnilApprox_subset (A : Formula α) : (nnilApprox A).atoms ⊆ A.atoms := by
-  fun_induction nnilApprox A with
+theorem atoms_NNILApprox_subset (A : Formula α) : (NNILApprox A).atoms ⊆ A.atoms := by
+  fun_induction NNILApprox A with
   | case1 => simp
   | case2 => simp
   | case3 | case4 => grind [atoms, Multiset.subset_iff]
@@ -984,9 +1046,9 @@ theorem atoms_nnilApprox_subset (A : Formula α) : (nnilApprox A).atoms ⊆ A.at
         exact .inl <| hB _ (hX q hq) a (by simp [h])
       · exact .inr (List.mem_singleton.mp hE ▸ h)
 
-lemma forces_of_forces_nnilApprox {κ : Type*} {K : Kripke.Model κ α} {x : K.World}
-    (h : x ⊩ nnilApprox A) : x ⊩ A := by
-  fun_induction nnilApprox A generalizing x with
+lemma forces_of_forces_NNILApprox {κ : Type*} {K : Kripke.Model κ α} {x : K.World}
+    (h : x ⊩ NNILApprox A) : x ⊩ A := by
+  fun_induction NNILApprox A generalizing x with
   | case1 => exact h
   | case2 => exact h
   | case3 B C ihB ihC => exact ⟨ihB h.left, ihC h.right⟩
@@ -1016,42 +1078,26 @@ lemma forces_of_forces_nnilApprox {κ : Type*} {K : Kripke.Model κ α} {x : K.W
     have := (forces_iff_forces_and_filter_conjuncts hG).mp hy
     exact ih (h y Rxy this.left) y (K.rel_refl y) (forces_conj₂.mpr this.right)
   | case10 B C _ _ _ _ ih₁ ih₂ =>
-    intro y Rxy hy
-    have hB := forces_iff_forces_conjuncts.mp hy
-    obtain ⟨_, hD, hQ⟩ := forces_disj₂.mp (ih₂ (h.right.mono Rxy))
-    obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
-    replace hQ := (forces_bracket_iff hy).mp <| forces_bracketReplace_iff_forces_bracket.mp hQ
-    rcases List.mem_append.mp hE with hE | hE
-    · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hE
-      have hq' : q.1 🡒 q.2 ∈ B.conjuncts := by simpa using hq
-      have hF : y ⊩ q.2 := hB _ hq' y (K.rel_refl y) hQ
-      have hD := forces_conj₂.mp (h.left.mono Rxy) _ <|
-        List.mem_map.mpr ⟨⟨q, hq⟩, List.mem_attach _ _, rfl⟩
-      apply ih₁ q hq hD y (K.rel_refl y)
-      apply forces_conj₂.mpr
-      intro _ hK
-      obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hK
-      split
-      · exact hF
-      · exact hB G hG
-    · obtain rfl := List.mem_singleton.mp hE
-      exact hQ
+    apply forces_imp_of_forces_disj₂_bracketReplace _ (ih₂ h.right)
+    intro q hq
+    exact ih₁ q hq <| forces_conj₂.mp h.left _ <|
+      List.mem_map.mpr ⟨⟨q, hq⟩, List.mem_attach _ _, rfl⟩
 
 /-- The result of the NNIL algorithm implies the formula.
 
 - [Vis02]
 -/
-theorem provable_nnilApprox_imp (A : Formula α) : (𝐈𝐧𝐭 : Logic α) ⊢ nnilApprox A 🡒 A := by
+theorem provable_NNILApprox_imp (A : Formula α) : (𝐈𝐧𝐭 : Logic α) ⊢ NNILApprox A 🡒 A := by
   apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
   intro n K _ _ x y _ h
-  exact forces_of_forces_nnilApprox h
+  exact forces_of_forces_NNILApprox h
 
 /-- The formula stands in the relation `▶` to the result of the NNIL algorithm.
 
 - [Vis02]
 -/
-theorem sigmaRel_nnilApprox (A : Formula α) : A ▶ nnilApprox A := by
-  fun_induction nnilApprox A with
+theorem sigmaRel_NNILApprox (A : Formula α) : A ▶ NNILApprox A := by
+  fun_induction NNILApprox A with
   | case1 => exact .refl _
   | case2 => exact .refl _
   | case3 B C ihB ihC => exact SigmaRel.and_and ihB ihC
@@ -1073,40 +1119,18 @@ theorem sigmaRel_nnilApprox (A : Formula α) : A ▶ nnilApprox A := by
     obtain rfl := atom?_eq_some.mp e
     exact .trans (.ofProvable (K_left (provable_imp_iff_of_mem_conjuncts hG))) (.atomImp p ih)
   | case10 B C _ hor hbot hatom ih₁ ih₂ =>
-    set X := B.conjuncts.filterMap imp? with hX
+    set X := B.conjuncts.filterMap imp?
     have e : X.map (fun q ↦ q.1 🡒 q.2) = B.conjuncts :=
       map_filterMap_imp?_conjuncts hor hbot hatom
     apply SigmaRel.andIntro
     · apply SigmaRel.conj₂Intro
       intro _ hD
       obtain ⟨⟨q, hq⟩, _, rfl⟩ := List.mem_map.mp hD
-      apply SigmaRel.trans _ (ih₁ q hq)
-      apply SigmaRel.ofProvable
-      have h₁ := provable_conj₂_map_conjuncts_imp (B := B) (E := q.1) (F := q.2)
-      apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
-      intro n K _ _ x y _ h z Ryz hz
-      exact h z Ryz <| Logic.Int.kripke_sound K h₁ z z (K.rel_refl z) hz
-    · have h₁ : (𝐈𝐧𝐭 : Logic α) ⊢ (B 🡒 C) 🡒 ((⋀(X.map fun q ↦ q.1 🡒 q.2)) 🡒 C) := by
-        apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
-        intro n K _ _ x y _ h z Ryz hz
-        rw [forces_conj₂, e, ← forces_iff_forces_conjuncts] at hz
-        exact h z Ryz hz
-      have h₂ : (𝐈𝐧𝐭 : Logic α) ⊢
-          ⋁((X.map Prod.fst ++ [C]).map (bracket (⋀(X.map fun q ↦ q.1 🡒 q.2)))) 🡒
-            ⋁((X.map Prod.fst ++ [C]).map B.bracketReplace) := by
-        apply Logic.Int.provable_iff_forall_finite_kripke.{_, 0}.mpr
-        intro n K _ _ x y _ h
-        obtain ⟨_, hD, h⟩ := forces_disj₂.mp h
-        obtain ⟨E, hE, rfl⟩ := List.mem_map.mp hD
-        apply forces_disj₂.mpr
-        use B.bracketReplace E
-        and_intros
-        · exact List.mem_map_of_mem hE
-        have hX' : ∀ {w : K.World}, w ⊩ ⋀(X.map fun q ↦ q.1 🡒 q.2) ↔ w ⊩ B := by
-          intro w
-          rw [forces_conj₂, e, ← forces_iff_forces_conjuncts]
-        exact forces_bracketReplace_iff_forces_bracket.mpr <| (forces_bracket_congr hX').mp h
-      exact .trans (.ofProvable h₁) <| .trans (.disjBracket X C) <| .trans (.ofProvable h₂) ih₂
+      exact .trans (.ofProvable <| CCC_of_C_left provable_conj₂_map_conjuncts_imp) (ih₁ q hq)
+    · have h := SigmaRel.disjBracket X C
+      rw [e] at h
+      exact .trans (.ofProvable <| CCC_of_C_left <| K_right provable_iff_conj₂_conjuncts) <|
+        .trans h <| .trans (.ofProvable <| K_left provable_disj₂_bracket_conjuncts_iff) ih₂
 
 end Formula
 

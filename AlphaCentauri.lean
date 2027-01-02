@@ -79,6 +79,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Function.Elementary
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
+public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Seq
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Model
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.NotFinitelyAxiomatizable
 public import AlphaCentauri.FirstOrder.Arithmetic.IOpen.Unprovable

@@ -66,6 +66,9 @@ instance [M.IsFiniteGL] : Finite M.World := IsFiniteGL.finite
 
 instance [M.IsFiniteGL] : M.IsGL where
 
+lemma IsGL.isFiniteGL [Finite M.World] [M.IsGL] : M.IsFiniteGL where
+  irrefl := (ConverseWellFounded.irrefl (r := M.MRel)).irrefl
+
 /-- `x ⊏ y ⊏ z` implies `y ≼ z`. -/
 class IsGathering (M : Model κ α) : Prop where
   gathering {x y z : M.World} : x ⊏ y → y ⊏ z → y ≼ z
@@ -286,6 +289,9 @@ instance [M.IsGL] : (M.subst s).IsGL where
   toIsTrans := inferInstanceAs (IsTrans _ M.MRel)
   toIsConverseWellFounded := inferInstanceAs (IsConverseWellFounded _ M.MRel)
 
+instance [M.IsGathering] : (M.subst s).IsGathering where
+  gathering := IsGathering.gathering (M := M)
+
 end Model
 
 /-! ### Pullback -/
@@ -454,6 +460,37 @@ lemma forcesSequent_impL (h₁ : x ⊩ (Γ ⟹ insert A Δ)) (h₂ : x ⊩ (inse
   rcases Finset.mem_insert.mp hC with rfl | hC
   · exact h₂ <| (Finset.forall_mem_insert _ _ _).mpr ⟨hAB x (M.iRel_refl x) hxC, hΓ⟩
   · exact ⟨C, hC, hxC⟩
+
+lemma forcesSequent_boxK (h : ∀ y, x ⊏ y → y ⊩ (Γ ⟹ {A})) : x ⊩ (Γ.box ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  intro y Rxy
+  simpa using h y Rxy fun C hC ↦ hx _ (Finset.mem_image_of_mem _ hC) y Rxy
+
+private lemma forces_union_box [IsTrans _ M.MRel] {y : M.World} (hx : ∀ C ∈ Γ.box, x ⊩ C)
+    (Rxy : x ⊏ y) : ∀ C ∈ Γ ∪ Γ.box, y ⊩ C := by
+  simp only [Finset.mem_union, Finset.mem_image]
+  rintro C (hC | ⟨C, hC, rfl⟩)
+  · exact hx _ (Finset.mem_image_of_mem _ hC) y Rxy
+  · exact fun z Ryz ↦ hx _ (Finset.mem_image_of_mem _ hC) z (IsTrans.trans _ _ _ Rxy Ryz)
+
+lemma forcesSequent_boxK4 [IsTrans _ M.MRel] (h : ∀ y, x ⊏ y → y ⊩ (Γ ∪ Γ.box ⟹ {A})) :
+    x ⊩ (Γ.box ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  intro y Rxy
+  simpa using h y Rxy <| forces_union_box hx Rxy
+
+lemma forcesSequent_boxGL [M.IsGL] (h : ∀ y, x ⊏ y → y ⊩ (insert (□A) (Γ ∪ Γ.box) ⟹ {A})) :
+    x ⊩ (Γ.box ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  by_contra hA
+  obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA
+  obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := M.terminalOf {y | x ⊏ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩
+  have h₁ : t ⊩ □A := fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz
+  apply ht
+  simpa using h t Rxt <| (Finset.forall_mem_insert _ _ _).mpr ⟨h₁, forces_union_box hx Rxt⟩
 
 @[grind →]
 lemma forcesSequent_cut {Γ₁ Γ₂ Δ₁ Δ₂ : FormulaFinset α}

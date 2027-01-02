@@ -1,7 +1,7 @@
 module
 
+public import AlphaCentauri.IntuitionisticProvabilityLogic.LayeredGentzen.Kripke
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLLei.Gentzen.Kripke
 
 /-!
 # The logic `𝐢𝐆𝐋𝐋𝐞𝐢`
@@ -14,7 +14,7 @@ strict inclusion of `𝐢𝐆𝐋`, and the interpretation of the sequent calcul
 
 namespace FFL.IntuitionisticProvabilityLogic
 
-open Entailment iGLLei Kripke Kripke.Model Kripke.Model.World
+open Entailment Kripke Kripke.Model Kripke.Model.World
 
 /-- The normal intuitionistic modal logic with the axioms `□A 🡒 □□A`, `□(□A 🡒 A) 🡒 □A` and
 `□(A ⋎ B) 🡒 □(A ⋎ □B)`. -/
@@ -22,6 +22,38 @@ abbrev Logic.iGLLei {α : Type*} : Logic α :=
   normalOf ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {□(A ⋎ B) 🡒 □(A ⋎ □B) | (A) (B)})
 
 notation "𝐢𝐆𝐋𝐋𝐞𝐢" => Logic.iGLLei
+
+/-- The layered sequent calculus of `𝐢𝐆𝐋𝐋𝐞𝐢`. -/
+protected abbrev LayeredGentzen.iGLLei {α : Type*} : LayeredGentzen α := {.ruleGL}
+
+@[inherit_doc] notation "ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢" => LayeredGentzen.iGLLei
+
+/-! ### The sequent calculus -/
+
+namespace LayeredGentzen.iGLLei
+
+universe u
+
+variable {α : Type u} [DecidableEq α] {Γ Δ : FormulaFinset α}
+
+theorem sound {κ : Type*} (M : Model κ α) [M.IsGL] [M.IsGathering]
+    (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ) : M ⊧ (Γ ⟹ Δ) :=
+  LayeredGentzen.sound M (by simp) (fun _ ↦ inferInstance) h
+
+theorem complete
+    (h : ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → [M.IsGathering] → M ⊧ (Γ ⟹ Δ)) :
+    ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ := by
+  apply LayeredGentzen.complete
+  intro _ _ M _ _ hGL
+  have := hGL (by simp)
+  have := IsGL.isFiniteGL (M := M)
+  exact h M
+
+lemma iff_valid : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ ↔
+    ∀ {κ : Type u} (M : Model κ α), [M.IsFiniteGL] → [M.IsGathering] → M ⊧ (Γ ⟹ Δ) :=
+  ⟨fun h _ M _ _ ↦ sound M h, complete⟩
+
+end LayeredGentzen.iGLLei
 
 namespace Logic.iGLLei
 
@@ -41,12 +73,12 @@ lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A := of_sub
 
 section
 
-variable {κ : Type*} {M : Kripke.Model κ α}
+variable {κ : Type*} {M : Model κ α}
 
 lemma forces_axiomLei [M.IsGathering] {x : M.World} : x ⊩ □(A ⋎ B) 🡒 □(A ⋎ □B) :=
   fun _ _ h y Rxy ↦ (h y Rxy).imp_right fun hB _ Ryz ↦ hB.mono (IsGathering.gathering Rxy Ryz)
 
-theorem sound (M : Kripke.Model κ α) [M.IsGL] [M.IsGathering] (h : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A) : M ⊧ A := by
+theorem sound (M : Model κ α) [M.IsGL] [M.IsGathering] (h : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A) : M ⊧ A := by
   apply normalOf.sound _ h
   rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨B, C, rfl⟩) x
   · exact fun y _ h z Ryz w Rzw ↦ h w (IsTrans.trans _ _ _ Ryz Rzw)
@@ -66,7 +98,7 @@ variable {α : Type u} [DecidableEq α] {A C D E : Formula α} {Γ Γ' Δ Δ' : 
 
 omit [DecidableEq α] in
 private lemma of_forces
-    (h : ∀ {κ : Type u} (M : Kripke.Model κ α), [M.IsGL] → ∀ x : M.World, x ⊩ A) :
+    (h : ∀ {κ : Type u} (M : Model κ α), [M.IsGL] → ∀ x : M.World, x ⊩ A) :
     𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ A :=
   of_iGL <| iGL.iff_valid.mpr fun M _ x ↦ h M x
 
@@ -89,10 +121,10 @@ private lemma aux_mono (hΓ : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ'.conj 🡒 Γ.conj
   ⟨fun hℓ ↦ C_trans hΓ <| C_trans (h.1 hℓ) hΔ,
     fun hℓ E ↦ C_trans (box_or_mono hΓ) <| C_trans (h.2 hℓ E) (box_or_mono hΔ)⟩
 
-private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋𝐋𝐞𝐢] T) :
-    (T.level = 0 → 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ T.ant.conj 🡒 T.suc.disj) ∧
-      (T.level = 1 → ∀ E, 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ T.ant.conj) 🡒 □(E ⋎ T.suc.disj)) := by
-  induction h with
+private lemma aux_of_gentzen {S : LayeredSequent 2 α} (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S) :
+    (S.level = 0 → 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ S.ant.conj 🡒 S.suc.disj) ∧
+      (S.level = 1 → ∀ E, 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ S.ant.conj) 🡒 □(E ⋎ S.suc.disj)) := by
+  induction (h : LayeredGentzen.Derivable _ S) with
   | axm => exact aux_of_provable (by simp)
   | botL => exact aux_of_provable (by simp)
   | wkL _ hΓ ih => exact aux_mono (CFConjFConj_of_subset hΓ) C_id ih
@@ -164,7 +196,15 @@ private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋�
   | impR _ ih =>
     apply aux_of_provable
     simpa using conj_imp_disj_impR (by simpa using ih.1 rfl)
-  | @boxGL _ Γ A _ ih =>
+  | @boxK _ Γ A _ ih =>
+    apply aux_of_provable
+    rw [Finset.disj_singleton]
+    have h := ih.2 rfl A
+    rw [Finset.disj_singleton] at h
+    exact C_trans (C_trans box_conj <| box_mono or₂) <| C_trans h <|
+      box_mono <| left_A_intro C_id C_id
+  | boxK4 h => simp at h
+  | @boxGL _ Γ A _ _ ih =>
     apply aux_of_provable
     rw [Finset.disj_singleton]
     let F := A ⋎ (insert (□A) (Γ ∪ Γ.box)).conj
@@ -199,10 +239,10 @@ private lemma aux_of_gentzen {T : LayeredSequent 2 α} (h : ⊢ᴳ[𝐢𝐆𝐋�
       exact C_trans (CK_of_C_of_C C_id h₂) <| C_trans box_and <| C_trans (box_mono h₃) (ih.2 rfl E)
 
 /-- A derivable sequent of level `0` is provable as an implication. -/
-lemma of_gentzen (h : ⊢ᴳ[𝐢𝐆𝐋𝐋𝐞𝐢] Γ ⟹[0] Δ) : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 Δ.disj :=
+lemma of_gentzen (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[0] Δ) : 𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ.conj 🡒 Δ.disj :=
   (aux_of_gentzen h).1 rfl
 
-lemma of_gentzen_gathered (h : ⊢ᴳ[𝐢𝐆𝐋𝐋𝐞𝐢] Γ ⟹[1] Δ) (E : Formula α) :
+lemma of_gentzen_gathered (h : ℒ𝒢𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ Γ ⟹[1] Δ) (E : Formula α) :
     𝐢𝐆𝐋𝐋𝐞𝐢 ⊢ □(E ⋎ Γ.conj) 🡒 □(E ⋎ Δ.disj) :=
   (aux_of_gentzen h).2 rfl E
 

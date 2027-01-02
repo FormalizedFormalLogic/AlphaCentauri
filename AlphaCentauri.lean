@@ -292,6 +292,7 @@ public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment
 public import AlphaCentauri.Logic.MaximalConsistentTheory
 public import AlphaCentauri.Logic.ProvabilityModel.Basic
+public import AlphaCentauri.Logic.ProvabilityModel.Generated
 public import AlphaCentauri.Logic.Valuation
 public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke
@@ -331,6 +332,7 @@ public import AlphaCentauri.ProvabilityLogic.Logic
 public import AlphaCentauri.ProvabilityLogic.MaximalConsistentTheory
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Basic
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.GL
+public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Generated
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Kripke
 public import AlphaCentauri.ProvabilityLogic.S.Basic
 public import AlphaCentauri.Syntax.Predicate.Language

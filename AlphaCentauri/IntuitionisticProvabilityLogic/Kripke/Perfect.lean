@@ -68,18 +68,16 @@ instance (v : α → Prop) : (pointModel v).IsPerfect where
 lemma World.forcesSequent_boxSL [DecidableEq α] [K.IsPerfect] {Γ : FormulaFinset α}
     (h : ∀ y, x ⊏ y → y ⊩ (insert (□A) (Γ ∪ Γ.prebox) ⟹ {A})) : x ⊩ (Γ ⟹ {□A}) := by
   intro hx
-  use □A, Finset.mem_singleton_self _
-  by_contra hA
-  obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA
-  obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := K.terminalOf {y | x ⊏ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩
-  have h₁ : t ⊩ □A := fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz
-  have h₂ : ∀ C ∈ Γ ∪ Γ.prebox, t ⊩ C := by
+  apply forcesSequent_boxGL (Γ := ∅)
+  · intro y Rxy hy
+    apply h y Rxy
     intro C hC
+    rcases Finset.mem_insert.mp hC with rfl | hC
+    · exact hy _ (by simp)
     rcases Finset.mem_union.mp hC with hC | hC
-    · exact (hx C hC).mono <| IsPerfect.iRel_of_mRel Rxt
-    · exact hx _ (FormulaFinset.mem_prebox.mp hC) t Rxt
-  apply ht
-  simpa using h t Rxt <| (Finset.forall_mem_insert _ _ _).mpr ⟨h₁, h₂⟩
+    · exact (hx C hC).mono <| IsPerfect.iRel_of_mRel Rxy
+    · exact hx _ (FormulaFinset.mem_prebox.mp hC) y Rxy
+  · simp
 
 /-! ### The root -/
 

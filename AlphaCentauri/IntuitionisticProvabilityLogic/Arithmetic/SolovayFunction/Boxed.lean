@@ -89,7 +89,7 @@ private lemma refutation_of_le (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
       M ⊧/![b] ψ → M ⊧/![a] ψ)
     (ht : t₁ ≤ t) (h₁ : FefermanProvableAtᵢ isAxiom.val (refutation θ ψⁱ τ) ![n, t₁]) :
     FefermanProvableAtᵢ isAxiom.val (refutation θ ψⁱ τ) ![n, t] := by
-  have h₂ := provable_imp_of_models.{0} (k := 2) (φ := “#0 ≤ #1” ⋏ ψ ⇜ ![#1])
+  have h₂ := provable_imp_of_models (k := 2) (φ := “#0 ≤ #1” ⋏ ψ ⇜ ![#1])
     (ψ := ψ ⇜ ![#0]) (hψ.rew _) fun M _ _ v hv ↦ by
       have hv : v 0 ≤ v 1 ∧ M ⊧/![v 1] ψ := by
         simpa [Semiformula.eval_substs, Matrix.constant_eq_singleton] using hv
@@ -179,7 +179,7 @@ private lemma refutation_of_reflection {φ : ArithmeticSemisentence 2} {π : Ari
         DepthDerivableᵢ t {⌜(⊤ : Sentenceᵢ ℒₒᵣ)⌝} (⌜∼πⁱ⌝ : M))
     (h₂ : 𝗛𝗔 ⊢ ∀¹ (θ 🡒 depthDerivabilityAt ⊤ σ)) (h : V ⊧/![n, t] φ) :
     FefermanProvableAtᵢ isAxiom.val (refutation θ ψⁱ πⁱ) ![n, t] := by
-  have h₃ := provable_imp_of_models.{0} (k := 2)
+  have h₃ := provable_imp_of_models (k := 2)
     (φ := φ ⋏ depthDerivableAtᵢ ⊤ σ ⇜ ![#0] ⋏ ψ ⇜ ![#1] ⋏ π ⇜ ![])
     (ψ := depthDerivableAtᵢ ⊤ (∼πⁱ) ⇜ ![#1]) (hierarchy_depthDerivableAtᵢ.rew _) fun M _ _ v hv ↦ by
       obtain ⟨a, b, rfl⟩ : ∃ a b, v = ![a, b] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩
@@ -367,10 +367,10 @@ private lemma Refutes.of_iRel [K.IsPerfect] (h : Refutes K Γ (depthDerivability
 
 private lemma Refutes.provable_limit_imp_not_standardProvability [K.IsPerfect]
     (h : Refutes K Γ (depthDerivabilityAt ⊤ σ) y) (hxy : x ⊏ y) :
-    𝗛𝗔 ⊢ (limit K Γ x)ⁱ 🡒 ∼𝗛𝗔.standardProvability σ := by
+    𝗛𝗔 ⊢ (limit K Γ x)ⁱ 🡒 ∼𝔅[𝗛𝗔] σ := by
   obtain ⟨φ, -, h⟩ := h.exists_sigma1
   rw [Theoryᵢ.standardProvability, fefermanProvability_apply]
-  have h₁ := provable_imp_of_models.{0} (k := 0)
+  have h₁ := provable_imp_of_models (k := 0)
     (φ := limit K Γ x ⋏ fefermanProvabilityPredᵢ isAxiom.val σ) (ψ := ⊥) (by simp)
     fun M _ _ v h' ↦ by
       obtain ⟨hx, hσ⟩ : IsLimit Γ M x ∧ FefermanProvableᵢ isAxiom.val (⌜σ⌝ : M) := by simpa using h'
@@ -404,7 +404,7 @@ private lemma provable_world_imp_neg_interpret_atom [K.IsPerfect] {a : α} (h : 
   rw [world, toIntuitionistic_worldOf]
   apply C_trans and₁
   apply CK_iff_CC.mp
-  exact provable_imp_of_models.{0} (k := 0) (φ := limit K Γ x ⋏
+  exact provable_imp_of_models (k := 0) (φ := limit K Γ x ⋏
     ⩖ y ∈ (Set.toFinite {y : K.World | K y a}).toFinset, visit K Γ y) (ψ := ⊥) (by simp)
     fun M _ _ v h' ↦ by
       obtain ⟨hx, y, hy, n, rfl⟩ : IsLimit Γ M x ∧ ∃ y, K y a ∧ ∃ n : M, walk K Γ n = y := by
@@ -414,7 +414,7 @@ private lemma provable_world_imp_neg_interpret_atom [K.IsPerfect] {a : α} (h : 
 private lemma exists_refutes_interpret [K.IsPerfect] {B : Formula α} (hB : B ∈ Γ.subfmls)
     (hT : B.IsTNNIL) (h : ¬World.Forces K x B) : ∃ m : ℕ, Refutes K Γ (ᵢ“↑m ≤ #0” ⋏
       depthSlashTranslation ⊤
-        (B.interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability)) x := by
+        (B.interpret (realization K Γ).toRealization 𝔅[𝗛𝗔])) x := by
   induction B generalizing x with
   | atom a =>
     obtain ⟨ρ, hρ, e⟩ := Formula.exists_sigma1_interpret_eq (T := 𝗛𝗔) (realization K Γ)
@@ -485,7 +485,7 @@ interpretation of `B`.
 theorem provable_limit_imp_not_standardProvability_interpret [K.IsPerfect] {x : K.World}
     {B : Formula α} (hB : B ∈ Γ.subfmls) (hT : B.IsTNNIL) (h : ¬World.Forces K x (□B)) :
     𝗛𝗔 ⊢ (limit K Γ x)ⁱ 🡒 ∼𝗛𝗔.standardProvability
-      (B.interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability) := by
+      (B.interpret (realization K Γ).toRealization 𝔅[𝗛𝗔]) := by
   obtain ⟨y, hxy, h⟩ := World.not_forces_box.mp h
   obtain ⟨m, hm⟩ := exists_refutes_interpret hB hT h
   exact hm.of_depthSlashTranslation.provable_limit_imp_not_standardProvability hxy

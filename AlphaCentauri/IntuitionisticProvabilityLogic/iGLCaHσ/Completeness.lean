@@ -30,7 +30,7 @@ theorem sigma1_arithmetical_completeness_iff : 𝐢𝐆𝐋𝐂𝐚𝐇𝛔 ⊢ 
 
 - [Moj22] -/
 theorem provabilityLogicOn_sigma1_eq :
-    𝗛𝗔.provabilityLogicOn 𝗛𝗔.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) =
+    𝗛𝗔.provabilityLogicOn 𝔅[𝗛𝗔] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) =
       (𝐢𝐆𝐋𝐂𝐚𝐇𝛔 : Logic (ν ⊕ π)) :=
   Set.ext fun _ ↦ sigma1_arithmetical_completeness_iff.symm
 

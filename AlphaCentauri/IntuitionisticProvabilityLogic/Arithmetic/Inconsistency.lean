@@ -6,7 +6,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσ.Completeness
 /-!
 # De Jongh property of `𝗛𝗔` with its own inconsistency
 
-The propositional formulas that `𝗛𝗔` with the sentence `𝗛𝗔.standardProvability ⊥` proves under every
+The propositional formulas that `𝗛𝗔` with the sentence `𝔅[𝗛𝗔] ⊥` proves under every
 realization, or under every `𝚺ᴬ₁`-realization, are the theorems of `𝐈𝐧𝐭`.
 
 - [AM18]
@@ -30,9 +30,9 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 theorem provable_interpret_of_inconsistency_tfae {α : Type*} {A : Propositional.Formula α} : [
     𝐈𝐧𝐭 ⊢ A,
     ∀ f : Propositional.Realization α ℒₒᵣ,
-      (insert (𝗛𝗔.standardProvability ⊥) 𝗛𝗔 : ArithmeticTheoryᵢ) ⊢ A.interpret f,
+      (insert (𝔅[𝗛𝗔] ⊥) 𝗛𝗔 : ArithmeticTheoryᵢ) ⊢ A.interpret f,
     ∀ f : Sigma1Realization α,
-      (insert (𝗛𝗔.standardProvability ⊥) 𝗛𝗔 : ArithmeticTheoryᵢ) ⊢ A.interpret ⟨f.val⟩].TFAE := by
+      (insert (𝔅[𝗛𝗔] ⊥) 𝗛𝗔 : ArithmeticTheoryᵢ) ⊢ A.interpret ⟨f.val⟩].TFAE := by
   classical
   tfae_have 1 → 2 := fun h f ↦
     Deduction.inv <| C_of_conseq <| HeytingArithmetic.forall_provable_interpret_iff.mpr h f

@@ -96,7 +96,7 @@ include hV hx
 omit [K.IsPerfect] in
 lemma models_interpret_of_forces (hA : A ∈ Γ.subfmls) (hm : A.ImpModalized)
     (h : World.Forces K x A) :
-    V↓[ℒₒᵣ] ⊧ (A.interpret (realization K Γ).toRealization 𝗛𝗔.standardProvability)ᶜ := by
+    V↓[ℒₒᵣ] ⊧ (A.interpret (realization K Γ).toRealization 𝔅[𝗛𝗔])ᶜ := by
   have h₁ := models_toClassical_of_provable (provable_world_imp_interpret hA hm h) hV
   exact Semantics.Imp.models_imply.mp h₁ <| models_toClassical_toIntuitionistic.mpr hx
 
@@ -125,9 +125,9 @@ private lemma forces_iff_forces_interpret {M : Kripke.Structure ℒₒᵣ} (e : 
     World.Forces K₀ x A ↔ e x ⊩[M]
       A.interpret (realization K₀.extendRoot Γ).toRealization 𝗛𝗔.standardProvability := by
   have h₂ {x : K₀.World} {A : Formula α} (hm : A.ImpModalized) : e x ⊩[M]
-      A.interpret (realization K₀.extendRoot Γ).toRealization 𝗛𝗔.standardProvability ↔
+      A.interpret (realization K₀.extendRoot Γ).toRealization 𝔅[𝗛𝗔] ↔
       (N x)↓[ℒₒᵣ] ⊧
-        (A.interpret (realization K₀.extendRoot Γ).toRealization 𝗛𝗔.standardProvability)ᶜ := by
+        (A.interpret (realization K₀.extendRoot Γ).toRealization 𝔅[𝗛𝗔])ᶜ := by
     obtain ⟨σ, hσ, h⟩ :=
       Formula.exists_sigma1_interpret_eq (T := 𝗛𝗔) (realization K₀.extendRoot Γ) hm
     rw [h, hM x σ hσ, models_toClassical_toIntuitionistic]

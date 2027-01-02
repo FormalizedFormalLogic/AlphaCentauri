@@ -448,6 +448,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.ToClassical
 public import AlphaCentauri.IntuitionisticProvabilityLogic.ToPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Arithmetic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.CaseDistinction
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Fixedpoint
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.GL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Gentzen.Basic
@@ -487,6 +488,7 @@ public import AlphaCentauri.ModalLogic.K4.Basic
 public import AlphaCentauri.ModalLogic.ProvabilityModel
 public import AlphaCentauri.ModalLogic.S4.Basic
 public import AlphaCentauri.Propositional.Admissible
+public import AlphaCentauri.Propositional.Entailment.Int
 public import AlphaCentauri.Propositional.Entailment.Minimal
 public import AlphaCentauri.Propositional.Entailment.Preservativity
 public import AlphaCentauri.Propositional.Entailment.PrimeFactorization

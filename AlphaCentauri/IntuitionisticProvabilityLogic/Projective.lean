@@ -129,18 +129,22 @@ variable [Entailment.Minimal T]
 
 /-! ### Substitutions that are the identity under a formula -/
 
-lemma imp_iff_substOuter (hθ : ∀ x, T ⊢ C 🡒 (θ x 🡘 atom (.inl x))) (E : Formula (ν ⊕ π)) :
-    T ⊢ C 🡒 (E 🡘 E.substOuter θ) := by
+lemma imp_substOuter_iff_substOuter {γ : VarSubstitution ν π} (h : ∀ x, T ⊢ C 🡒 (θ x 🡘 γ x))
+    (E : Formula (ν ⊕ π)) : T ⊢ C 🡒 (E.substOuter θ 🡘 E.substOuter γ) := by
   apply deduct'
   induction E with
   | atom a =>
     rcases a with x | p
-    · exact E_symm <| deductInv' <| hθ x
+    · exact deductInv' <| h x
     · exact E_id
   | falsum | box => exact E_id
   | and E F ihE ihF => exact EKK_of_E_of_E ihE ihF
   | or E F ihE ihF => exact EAA_of_E_of_E ihE ihF
   | imp E F ihE ihF => exact ECC_of_E_of_E ihE ihF
+
+lemma imp_iff_substOuter (hθ : ∀ x, T ⊢ C 🡒 (θ x 🡘 atom (.inl x))) (E : Formula (ν ⊕ π)) :
+    T ⊢ C 🡒 (E 🡘 E.substOuter θ) := by
+  simpa using imp_substOuter_iff_substOuter (fun x ↦ C_trans (hθ x) CEE) E
 
 section
 
@@ -231,6 +235,19 @@ theorem isLeastUpperBound (hT : ∀ C, T ⊢ C → T ⊢ C.substOuter θ) :
     have h₁ := hT _ hAC
     rw [substOuter_imp, OuterClosed.substOuter_eq hC] at h₁
     exact C_trans (K_right h.subst) h₁
+
+lemma and_outerClosed (hE : E.OuterClosed) : T.OuterProjectsTo θ (A ⋏ E) (B ⋏ E) where
+  outerClosed := ⟨h.outerClosed, hE⟩
+  var x := C_trans and₁ <| h.var x
+  subst := by
+    rw [substOuter_and, hE.substOuter_eq]
+    exact EKK_of_E_of_E h.subst E_id
+
+lemma of_iff (hT : ∀ C, T ⊢ C → T ⊢ C.substOuter θ) {A' B' : Formula (ν ⊕ π)} (hA : T ⊢ A' 🡘 A)
+    (hB : T ⊢ B 🡘 B') (hB' : B'.OuterClosed) : T.OuterProjectsTo θ A' B' where
+  outerClosed := hB'
+  var x := C_trans (K_left hA) <| h.var x
+  subst := E_trans (hT _ hA) <| E_trans h.subst hB
 
 end OuterProjectsTo
 

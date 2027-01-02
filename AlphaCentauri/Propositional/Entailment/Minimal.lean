@@ -3,7 +3,7 @@ module
 public import Foundation.Propositional.Entailment.Minimal
 
 /-!
-# Derivability from a set of formulas
+# Derivability from a set of formulas and finite conjunctions
 -/
 
 @[expose] public section
@@ -25,5 +25,24 @@ lemma provable_map (hf : ∀ φ ψ, 𝓣 ⊢ f (φ 🡒 ψ) → 𝓣 ⊢ f φ �
       hΓ ψ <| hΔ ψ <| .head _
 
 end FFL.Entailment.Context
+
+namespace FFL.Entailment
+
+variable {F S ι : Type*} [LogicalConnective F] [LogicalNeutral F] [Entailment S F] {𝓢 : S}
+  [Entailment.Minimal 𝓢] {s : Finset ι} {φ ψ : ι → F}
+
+lemma CFconj'Fconj'_of_C (h : ∀ i ∈ s, 𝓢 ⊢ φ i 🡒 ψ i) :
+    𝓢 ⊢ (⩕ i ∈ s, φ i) 🡒 ⩕ i ∈ s, ψ i :=
+  right_Fconj'_intro _ _ _ fun i hi ↦ C_trans (left_Fconj'_intro φ hi) (h i hi)
+
+@[simp]
+lemma EFconj'KKFconj'Fconj' :
+    𝓢 ⊢ (⩕ i ∈ s, φ i ⋏ ψ i) 🡘 (⩕ i ∈ s, φ i) ⋏ ⩕ i ∈ s, ψ i :=
+  E_intro
+    (CK_of_C_of_C (CFconj'Fconj'_of_C fun _ _ ↦ and₁) (CFconj'Fconj'_of_C fun _ _ ↦ and₂))
+    (right_Fconj'_intro _ _ _ fun _ hi ↦
+      CKK_of_C_of_C (left_Fconj'_intro φ hi) (left_Fconj'_intro ψ hi))
+
+end FFL.Entailment
 
 end

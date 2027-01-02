@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Propositional.Entailment.Int
+public import AlphaCentauri.Propositional.Entailment.PrimeFactorization
 
 /-!
 # Preservativity and greatest lower bounds
@@ -91,6 +91,22 @@ lemma of_provable (h : 𝓢 ⊢ φ 🡒 ψ) : Preserves 𝓢 Γ φ ψ := fun _ _
 
 lemma and_intro (h₁ : Preserves 𝓢 Γ χ φ) (h₂ : Preserves 𝓢 Γ χ ψ) : Preserves 𝓢 Γ χ (φ ⋏ ψ) :=
   fun _ hΓ h ↦ CK_of_C_of_C (h₁ _ hΓ h) (h₂ _ hΓ h)
+
+lemma imp_imp (hΓ : ∀ ξ ∈ Γ, ∃ ζ ∈ Γ, 𝓢 ⊢ ζ 🡘 ξ ⋏ χ) (h : Preserves 𝓢 Γ φ ψ) :
+    Preserves 𝓢 Γ (χ 🡒 φ) (χ 🡒 ψ) := by
+  intro ξ hξ hφ
+  obtain ⟨ζ, hζ, h₁⟩ := hΓ ξ hξ
+  exact CK_iff_CC.mp <| C_trans (K_right h₁) <| h ζ hζ <| C_trans (K_left h₁) <| CK_iff_CC.mpr hφ
+
+lemma or_elim {𝓢 : S} [Entailment.Int 𝓢] (hΓ : HasPrimeFactorization 𝓢 Γ)
+    (h₁ : Preserves 𝓢 Γ φ χ) (h₂ : Preserves 𝓢 Γ ψ χ) : Preserves 𝓢 Γ (φ ⋎ ψ) χ := by
+  intro ξ hξ h
+  obtain ⟨l, hl, h₃⟩ := hΓ ξ hξ
+  apply C_trans (K_left h₃) <| left_Disj₂_intro _ _
+  intro ζ hζ
+  obtain ⟨hζΓ, hp⟩ := hl ζ hζ
+  exact (hp <| C_trans (right_Disj₂_intro _ hζ) <| C_trans (K_right h₃) h).elim
+    (h₁ ζ hζΓ) (h₂ ζ hζΓ)
 
 end Preserves
 

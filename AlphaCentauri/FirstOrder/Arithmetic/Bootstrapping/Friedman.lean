@@ -3,6 +3,7 @@ module
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FefermanProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Friedman
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.NumeralInstance
 public import AlphaCentauri.FirstOrder.Arithmetic.iPeanoMinus.NegativeTranslation
 
 /-!
@@ -335,6 +336,17 @@ theorem FefermanProvableᵢ.friedmanTranslation_heytingArithmetic (ha : IsSenten
   obtain ⟨q, hq, rfl⟩ := mem_setFriedmanTranslationᵢ_iff.mp hx
   exact fefermanProvableᵢ_friedmanTranslationᵢ_of_isAxiom ha (hs q hq).1 <|
     (by simpa using (hs q hq).2)
+
+/-- Inside a model of `𝗜𝚺₁`, and at the numerals of any of its elements, provability in `𝗛𝗔` is
+closed under Friedman's translation. The translating formula may share free variables with the
+translated one.
+
+- [Vis82] -/
+theorem FefermanProvableAtᵢ.friedmanTranslation {k : ℕ} {φ : Semisentenceᵢ ℒₒᵣ k} {v : Fin k → V}
+    (h : FefermanProvableAtᵢ HeytingArithmetic.isAxiom.val φ v) (A : Semisentenceᵢ ℒₒᵣ k) :
+    FefermanProvableAtᵢ HeytingArithmetic.isAxiom.val (φ^[A]) v := by
+  rw [FefermanProvableAtᵢ, ProvableAtᵢ, Sentenceᵢ.substNumeralsᵢ_quote_friedmanTranslation]
+  exact FefermanProvableᵢ.friedmanTranslation_heytingArithmetic (isSentenceᵢ_substNumeralsᵢ A v) h
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 

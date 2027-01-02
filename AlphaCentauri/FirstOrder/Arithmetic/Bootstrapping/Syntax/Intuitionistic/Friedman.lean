@@ -302,4 +302,71 @@ lemma Sentenceᵢ.quote_friedmanTranslation (A σ : Sentenceᵢ L) :
   rw [Sentenceᵢ.quote_def, Rewriting.emb, rew_friedmanTranslation,
     Semiformulaᵢ.quote_friedmanTranslation, Sentenceᵢ.quote_def, Sentenceᵢ.quote_def]
 
+section
+
+open Bootstrapping.Arithmetic
+
+private lemma qVec_matrixToVec {k : ℕ} {m : V} {t : Fin k → V} (ht : ∀ i, IsSemiterm ℒₒᵣ m (t i)) :
+    qVec ℒₒᵣ (matrixToVec t) = matrixToVec (^#0 :> fun i ↦ termBShift ℒₒᵣ (t i)) := by
+  have h {k : ℕ} {t : Fin k → V} (ht : ∀ i, IsUTerm ℒₒᵣ (t i)) :
+      termBShiftVec ℒₒᵣ (k : V) (matrixToVec t) = matrixToVec fun i ↦ termBShift ℒₒᵣ (t i) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have h := termBShiftVec_cons (ht 0) (isUTermVec_matrixToVec fun i ↦ ht i.succ)
+      simpa [Matrix.vecHead, Matrix.vecTail, Function.comp_def, ih fun i ↦ ht i.succ] using h
+  rw [qVec, (IsSemitermVec.matrixToVec ht).lh, h fun i ↦ (ht i).isUTerm]
+  rfl
+
+private lemma substᵢ_matrixToVec_quote_friedmanTranslation {k : ℕ} (A : Semisentenceᵢ ℒₒᵣ k)
+    (v : Fin k → V) {n : ℕ} (φ : Semisentenceᵢ ℒₒᵣ n) {m : V} {t : Fin n → V}
+    (ht : ∀ i, IsSemiterm ℒₒᵣ m (t i)) (f : Fin k → Fin n) (hf : ∀ i, t (f i) = numeral (v i)) :
+    substᵢ ℒₒᵣ (matrixToVec t) ⌜φ^[A ⇜ fun i ↦ #(f i)]⌝ =
+      friedmanTranslationᵢ ℒₒᵣ (substNumeralsᵢ ⌜A⌝ v) (substᵢ ℒₒᵣ (matrixToVec t) ⌜φ⌝) := by
+  have hA {n : ℕ} {m : V} {t : Fin n → V} (ht : ∀ i, IsSemiterm ℒₒᵣ m (t i)) (f : Fin k → Fin n)
+      (hf : ∀ i, t (f i) = numeral (v i)) :
+      substᵢ ℒₒᵣ (matrixToVec t) ⌜A ⇜ fun i ↦ #(f i)⌝ = substNumeralsᵢ ⌜A⌝ v := by
+    rw [substᵢ_matrixToVec_quote_rename A f ht, substNumeralsᵢ]
+    simp [hf]
+  have hS {n : ℕ} {m : V} {t : Fin n → V} (ht : ∀ i, IsSemiterm ℒₒᵣ m (t i))
+      (φ : Semisentenceᵢ ℒₒᵣ n) : IsUFormulaᵢ ℒₒᵣ (substᵢ ℒₒᵣ (matrixToVec t) ⌜φ⌝) :=
+    ((Sentenceᵢ.quote_isSemiformulaᵢ φ).subst (.matrixToVec ht)).isUFormulaᵢ
+  have hB {n : ℕ} (f : Fin k → Fin n) : Rew.bShift ▹ (A ⇜ fun i ↦ (#(f i) : ClosedSemiterm ℒₒᵣ n)) =
+      A ⇜ fun i ↦ #((f i).succ) := by
+    simp only [Rewriting.subst, ← TransitiveRewriting.comp_app]
+    exact congrArg (· ▹ A) <| Rew.ext _ _ (by simp [Rew.comp_app]) fun x ↦ x.elim
+  have hq {n : ℕ} {m : V} {t : Fin n → V} (ht : ∀ i, IsSemiterm ℒₒᵣ m (t i)) (i) :
+      IsSemiterm ℒₒᵣ (m + 1) ((^#0 :> fun i ↦ termBShift ℒₒᵣ (t i) : Fin (n + 1) → V) i) := by
+    cases i using Fin.cases with
+    | zero => simp
+    | succ i => simp [(ht i).termBShift]
+  induction φ using Semiformulaᵢ.rec' generalizing m with
+  | @hRel n l R w =>
+    have h₁ : IsSemiformulaᵢ ℒₒᵣ (n : V) ⌜(.rel R w : Semisentenceᵢ ℒₒᵣ n)⌝ :=
+      Sentenceᵢ.quote_isSemiformulaᵢ _
+    rw [friedmanTranslation_rel, Sentenceᵢ.quote_or, substᵢ_or h₁.isUFormulaᵢ (by simp), hA ht f hf]
+    rw [Sentenceᵢ.quote_rel] at h₁ ⊢
+    obtain ⟨hR, hw⟩ := IsSemiformulaᵢ.rel.mp h₁
+    rw [substᵢ_rel hR hw.isUTerm, friedmanTranslationᵢ_rel hR
+      ((IsSemitermVec.matrixToVec ht).termSubstVec hw).isUTerm]
+  | hFalsum => simp [hA ht f hf]
+  | hAnd φ ψ ihφ ihψ => simp [ihφ ht f hf, ihψ ht f hf, hS ht]
+  | hOr φ ψ ihφ ihψ => simp [ihφ ht f hf, ihψ ht f hf, hS ht]
+  | hImp φ ψ ihφ ihψ => simp [ihφ ht f hf, ihψ ht f hf, hS ht]
+  | hAll φ ih | hExs φ ih =>
+    have h := ih (hq ht) (fun i ↦ (f i).succ) fun i ↦ by simp [hf]
+    have h' := hS (hq ht) φ
+    rw [← qVec_matrixToVec ht] at h h'
+    simp [hB, h, h']
+
+@[grind =]
+lemma Sentenceᵢ.substNumeralsᵢ_quote_friedmanTranslation {k : ℕ} (A φ : Semisentenceᵢ ℒₒᵣ k)
+    (v : Fin k → V) : substNumeralsᵢ ⌜φ^[A]⌝ v =
+      friedmanTranslationᵢ ℒₒᵣ (substNumeralsᵢ ⌜A⌝ v) (substNumeralsᵢ ⌜φ⌝ v) := by
+  simpa [substNumeralsᵢ, Rewriting.subst] using
+    substᵢ_matrixToVec_quote_friedmanTranslation A v φ (t := fun i ↦ numeral (v i)) (m := 0)
+      (by simp) id fun _ ↦ rfl
+
+end
+
 end FFL.FirstOrder

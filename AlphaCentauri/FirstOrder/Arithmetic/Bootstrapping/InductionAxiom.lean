@@ -114,7 +114,7 @@ theorem fefermanProvableᵢ_qqSuccIndᵢ (hp : IsSemiformulaᵢ ℒₒᵣ (m + 1
     simpa using h
   use a, ha
   rw [← er, ← er']
-  exact .of_qqAlls hk hfk d
+  exact substᵢ_of_qqAlls (by definability) (fun _ _ _ ht d ↦ d.specialize ht) hk hfk d
 
 /-- Equivalent formulas have equivalent induction axioms. -/
 @[grind .]

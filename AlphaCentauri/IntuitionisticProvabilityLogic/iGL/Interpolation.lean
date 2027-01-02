@@ -3,9 +3,9 @@ module
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Basic
 
 /-!
-# Interpolation of `iGL`
+# Interpolation of `𝐢𝐆𝐋`
 
-Maehara's method on the cut-free multi-succedent sequent calculus of `iGL`.
+Maehara's method on the cut-free multi-succedent sequent calculus of `𝐢𝐆𝐋`.
 
 - [vdGI21]
 -/

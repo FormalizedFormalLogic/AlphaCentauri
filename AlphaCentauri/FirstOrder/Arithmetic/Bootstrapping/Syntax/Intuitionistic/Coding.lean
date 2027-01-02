@@ -230,6 +230,16 @@ lemma quote_isSemiformulaᵢ₁ (σ : Semisentenceᵢ L 1) : IsSemiformulaᵢ L 
 lemma quote_isUFormulaᵢ (σ : Semisentenceᵢ L n) : IsUFormulaᵢ L (⌜σ⌝ : V) :=
   (quote_isSemiformulaᵢ σ).isUFormulaᵢ
 
+@[simp, grind =]
+lemma quote_equals (t u : ClosedSemiterm ℒₒᵣ n) :
+    (⌜(Semiformulaᵢ.rel Language.Eq.eq ![t, u] : Semisentenceᵢ ℒₒᵣ n)⌝ : V) =
+      Arithmetic.qqEQ ⌜t⌝ ⌜u⌝ := rfl
+
+@[simp, grind =]
+lemma quote_lessThan (t u : ClosedSemiterm ℒₒᵣ n) :
+    (⌜(Semiformulaᵢ.rel Language.LT.lt ![t, u] : Semisentenceᵢ ℒₒᵣ n)⌝ : V) =
+      Arithmetic.qqLT ⌜t⌝ ⌜u⌝ := rfl
+
 lemma quote_eq_encode (σ : Semisentenceᵢ L n) : (⌜σ⌝ : V) = ↑(encode σ) := by
   simp [quote_def, Semiformulaᵢ.quote_eq_encode]
 

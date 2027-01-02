@@ -1,6 +1,7 @@
 # AlphaCentauri
 
-AlphaCentauri aims to formalize results on arithmetic in first-order logic, built on
+AlphaCentauri aims to formalize results on arithmetic in first-order logic, classical and
+intuitionistic, built on
 [Foundation](https://github.com/FormalizedFormalLogic/Foundation), the Lean 4 library of
 mathematical logic of the [Formalized Formal Logic](https://github.com/FormalizedFormalLogic)
 organization. It is also an experiment in autonomous AI formalization.

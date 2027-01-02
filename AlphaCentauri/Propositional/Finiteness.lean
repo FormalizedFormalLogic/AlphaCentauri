@@ -157,9 +157,9 @@ private lemma exists_nnil_erase [DecidableEq α] (a : α) (hA : A.IsNNIL)
         rw [← LindenbaumAlgebra.himp_def]
         exact (h₁ _ hx).antisymm (h₁ _ hx.symm)
 
-lemma provable_or_exists_nnil_impDepth_le_card (A : Formula.NNIL α)
+lemma provable_or_exists_nnil_impDepth_le_card (A : NNILFormula α)
     (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
-    𝐈𝐧𝐭 ⊢ A.val ∨ ∃ B : Formula.NNIL α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ X.card ∧
+    𝐈𝐧𝐭 ⊢ A.val ∨ ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ X.card ∧
       𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   classical
   obtain ⟨A, hA⟩ := A
@@ -221,8 +221,8 @@ implication depth at most `X.card`, or at most `1` if `X` is empty.
 
 - [Moj25v3]
 -/
-theorem exists_nnil_impDepth_le_card (A : Formula.NNIL α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
-    ∃ B : Formula.NNIL α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
+theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
+    ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
       𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   rcases provable_or_exists_nnil_impDepth_le_card A hX with h | ⟨B, hBX, hB, h⟩
   · exact ⟨⟨⊤, by simp⟩, by simp, by simp, E_intro (by simp) (C_of_conseq h)⟩
@@ -233,8 +233,8 @@ theorem exists_nnil_impDepth_le_card (A : Formula.NNIL α) (hX : ∀ a ∈ A.val
 - [Moj22]
 -/
 theorem exists_finset_nnil (X : Finset α) :
-    ∃ Δ : Finset (Formula.NNIL α), (∀ B ∈ Δ, ∀ a ∈ B.val.atoms, a ∈ X) ∧
-      ∀ A : Formula.NNIL α, (∀ a ∈ A.val.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
+    ∃ Δ : Finset (NNILFormula α), (∀ B ∈ Δ, ∀ a ∈ B.val.atoms, a ∈ X) ∧
+      ∀ A : NNILFormula α, (∀ a ∈ A.val.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   have h : ((⟦·⟧ : Formula α → LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) ''
       {A | A.IsNNIL ∧ ∀ a ∈ A.atoms, a ∈ X}).Finite := by
     apply (finite_image_impDepth_le X (max 1 X.card)).subset

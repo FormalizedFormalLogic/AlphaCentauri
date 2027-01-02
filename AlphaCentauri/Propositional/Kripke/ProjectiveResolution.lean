@@ -99,7 +99,7 @@ theorem exists_finset_projectiveIn_nnil {ν π : Type*} [Fintype π] (A : Formul
       (∀ B ∈ Δ, B.ProjectiveIn {E | E.IsNNIL} ∧ 𝐈𝐧𝐭 ⊢ B 🡒 A ∧
         B.impDepth ≤ max A.impDepth (1 + Fintype.card π)) ∧
       ∀ {μ : Type w} (s : Substitution (ν ⊕ π) (μ ⊕ π)), (∀ a, s (.inr a) = #(.inr a)) →
-        ∀ E : Formula.NNIL π, 𝐈𝐧𝐭 ⊢ E.val.ofParam 🡒 A⟦s⟧ →
+        ∀ E : NNILFormula π, 𝐈𝐧𝐭 ⊢ E.val.ofParam 🡒 A⟦s⟧ →
           ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ E.val.ofParam 🡘 B⟦s⟧ := by
   classical
   let X : Finset (ν ⊕ π) := Finset.univ.map .inr

@@ -74,4 +74,41 @@ instance [L.ORing] : (L.add S).ORing where
 
 end add
 
+section embedding
+
+variable (L : Language) [L.ORing]
+
+@[simp, grind =]
+lemma ORing.embedding_func_zero :
+    (ORing.embedding L).func Zero.zero = (Zero.zero : L.Func 0) := rfl
+
+@[simp, grind =]
+lemma ORing.embedding_func_one :
+    (ORing.embedding L).func One.one = (One.one : L.Func 0) := rfl
+
+@[simp, grind =]
+lemma ORing.embedding_func_add :
+    (ORing.embedding L).func Add.add = (Add.add : L.Func 2) := rfl
+
+@[simp, grind =]
+lemma ORing.embedding_func_mul :
+    (ORing.embedding L).func Mul.mul = (Mul.mul : L.Func 2) := rfl
+
+@[simp, grind =]
+lemma ORing.embedding_rel_eq : (ORing.embedding L).rel Eq.eq = (Eq.eq : L.Rel 2) := rfl
+
+@[simp, grind =]
+lemma ORing.embedding_rel_lt : (ORing.embedding L).rel LT.lt = (LT.lt : L.Rel 2) := rfl
+
+@[simp, grind =]
+lemma ORing.embedding_oRing : ORing.embedding ℒₒᵣ = .id ℒₒᵣ := by
+  ext k s <;> cases s <;> rfl
+
+@[simp, grind =]
+lemma ORing.embedding_add (S : Language) :
+    ORing.embedding (Language.add ℒₒᵣ S) = Hom.add₁ ℒₒᵣ S := by
+  ext k s <;> cases s <;> rfl
+
+end embedding
+
 end FFL.FirstOrder.Language

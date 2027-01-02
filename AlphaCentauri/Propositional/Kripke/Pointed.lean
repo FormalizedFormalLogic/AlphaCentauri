@@ -1,7 +1,7 @@
 module
 
 public import AlphaCentauri.Propositional.Formula.Atoms
-public import AlphaCentauri.Propositional.Kripke.Basic
+public import AlphaCentauri.Propositional.Kripke.Completeness
 public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
@@ -44,6 +44,14 @@ def IsFinite (P : PointedModel α) : Prop := {x : P.model.World | P.point ≼ x}
 
 @[simp, grind .]
 lemma isFinite_of_finite [Finite P.World] : P.IsFinite := Set.toFinite _
+
+lemma provable_imp_iff_forall_isFinite :
+    𝐈𝐧𝐭 ⊢ A 🡒 B ↔ ∀ P : PointedModel.{w} α, P.IsFinite → P ⊧ A → P ⊧ B := by
+  constructor
+  · exact fun h _ _ ↦ models_of_provable_imp h
+  · intro h
+    apply Logic.Int.provable_iff_forall_finite_kripke.{_, w}.mpr
+    exact fun M _ _ _ y _ ↦ h ⟨M, y⟩ (Set.toFinite _)
 
 /-! ### Extensions -/
 
@@ -127,6 +135,11 @@ lemma Extends.subst {s : Formula.Substitution α α} (h : P.Extends Q)
       _ ↔ Q i ⊧ A := by rw [Formula.subst_id, hQ]
   · exact hz
 
+lemma Extends.subst_subst {Q : ι → PointedModel α} (h : P.Extends Q)
+    (s : Formula.Substitution β α) : (P.subst s).Extends fun i ↦ (Q i).subst s := by
+  obtain ⟨y, hy, hQ, hz⟩ := h
+  exact ⟨y, hy, fun i _ ↦ forces_subst.trans <| (hQ i _).trans models_subst.symm, hz⟩
+
 /-! ### Gluing -/
 
 section glue
@@ -188,6 +201,16 @@ lemma extends_glue : (glue Q V hV).Extends Q := by
   · rintro _ (_ | h | _)
     · exact .inl (.refl _)
     · exact .inr ⟨_, .lift h⟩
+
+lemma extends_glue_above : (glue Q V hV).Extends
+    fun z : Σ i, {x : (Q i).model.World // (Q i).point ≼ x} ↦ ⟨(Q z.1).model, z.2.val⟩ := by
+  use fun z ↦ some ⟨z.1, z.2.val⟩
+  and_intros
+  · exact fun z ↦ .root z.2.prop
+  · exact fun z A ↦ forces_glue_some
+  · rintro _ (_ | Rx | _)
+    · exact .inl (.refl _)
+    · exact .inr ⟨⟨_, _, Rx⟩, .refl _⟩
 
 lemma IsFinite.glue [Finite ι] (h : ∀ i, (Q i).IsFinite) : (glue Q V hV).IsFinite := by
   have h₁ := Set.finite_iUnion fun i ↦ Set.Finite.image (fun x ↦ some (Sigma.mk i x)) (h i)

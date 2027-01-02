@@ -28,9 +28,46 @@ equivalent is not proved here.
 
 - [Moj25v3] -/
 def Kripke.Subextendible {α : Type*} (X : Finset α) (𝒦 : Set (PointedModel.{w} α)) : Prop :=
-  ∀ {n : ℕ} (Q : Fin n → PointedModel.{w} α), (∀ i, Q i ∈ 𝒦) →
+  ∀ ⦃n : ℕ⦄ (Q : Fin n → PointedModel.{w} α), (∀ i, Q i ∈ 𝒦) →
     ∀ P ∈ 𝒦, (∀ i, (Q i).SubsimulatedBy X P) →
       ∃ P' ∈ 𝒦, P'.Extends Q ∧ ∀ a ∈ X, P' ⊧ #a ↔ P ⊧ #a
+
+namespace Kripke.Subextendible
+
+variable {α : Type*} {X : Finset α} {𝒦 : Set (PointedModel.{w} α)}
+
+lemma exists_extends {ι : Type*} [Finite ι] (h : Subextendible X 𝒦) {Q : ι → PointedModel.{w} α}
+    (hQ : ∀ i, Q i ∈ 𝒦) {P : PointedModel.{w} α} (hP : P ∈ 𝒦)
+    (hQP : ∀ i, (Q i).SubsimulatedBy X P) :
+    ∃ P' ∈ 𝒦, P'.Extends Q ∧ ∀ a ∈ X, P' ⊧ #a ↔ P ⊧ #a := by
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
+  obtain ⟨P', hP', ⟨y, hy, hQ', hz⟩, hX⟩ := h (Q ∘ e.symm) (fun i ↦ hQ _) P hP fun i ↦ hQP _
+  use P', hP'
+  constructor
+  · use y ∘ e
+    and_intros
+    · exact fun i ↦ hy _
+    · exact fun i A ↦ by simpa using hQ' (e i) A
+    · intro z Rz
+      apply (hz z Rz).imp_right
+      rintro ⟨i, hi⟩
+      exact ⟨e.symm i, by simpa using hi⟩
+  · exact hX
+
+lemma image_subst {ν μ π : Type*} {X : Finset π} {𝒦 : Set (PointedModel.{w} (μ ⊕ π))}
+    (h : Subextendible (X.map .inr) 𝒦) {s : Substitution (ν ⊕ π) (μ ⊕ π)}
+    (hs : ∀ a ∈ X, s (.inr a) = #(.inr a)) :
+    Subextendible (X.map .inr) ((·.subst s) '' 𝒦) := by
+  rintro n Q hQ _ ⟨P, hP, rfl⟩ hQP
+  choose N hN hNQ using hQ
+  obtain rfl : (fun i ↦ (N i).subst s) = Q := funext hNQ
+  obtain ⟨P', hP', hP'N, hP'P⟩ := h N hN P hP fun i ↦ (subsimulatedBy_subst_iff hs).mp (hQP i)
+  use P'.subst s, Set.mem_image_of_mem _ hP', hP'N.subst_subst s
+  simp only [Finset.forall_mem_map] at hP'P ⊢
+  intro a ha
+  simpa [hs a ha] using hP'P a ha
+
+end Kripke.Subextendible
 
 variable {ν π : Type*} {A : Formula (ν ⊕ π)} {X : Finset π}
 

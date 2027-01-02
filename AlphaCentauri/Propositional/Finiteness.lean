@@ -157,13 +157,9 @@ private lemma exists_nnil_erase [DecidableEq α] (a : α) (hA : A.IsNNIL)
         rw [← LindenbaumAlgebra.himp_def]
         exact (h₁ _ hx).antisymm (h₁ _ hx.symm)
 
-/-- An `NNIL` formula with atoms in `X` is equivalent to an `NNIL` formula with atoms in `X` and
-implication depth at most `X.card`, or at most `1` if `X` is empty.
-
-- [Moj25v3]
--/
-theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
-    ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
+lemma provable_or_exists_nnil_impDepth_le_card (A : NNILFormula α)
+    (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
+    𝐈𝐧𝐭 ⊢ A.val ∨ ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ X.card ∧
       𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   classical
   obtain ⟨A, hA⟩ := A
@@ -171,8 +167,8 @@ theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.
       (∀ a ∈ B.atoms, a ∈ X) ∧ B.impDepth ≤ X.card ∧
         (⟦A⟧ : LindenbaumAlgebra (𝐈𝐧𝐭 : Logic α)) = ⟦B⟧ by
     rcases h with h | ⟨B, hB, hBX, hBd, h⟩
-    · exact ⟨⟨⊤, by simp⟩, by simp, by simp, (LindenbaumAlgebra.of_eq_of _).mp h⟩
-    · exact ⟨⟨B, hB⟩, hBX, hBd.trans (le_max_right _ _), (LindenbaumAlgebra.of_eq_of _).mp h⟩
+    · exact .inl <| LindenbaumAlgebra.provable_iff_eq_top.mpr h
+    · exact .inr ⟨⟨B, hB⟩, hBX, hBd, (LindenbaumAlgebra.of_eq_of _).mp h⟩
   induction X using Finset.strongInduction generalizing A with
   | H X ih =>
     apply nnil_induction (X := X) (P := fun x ↦ x = ⊤ ∨ ∃ B : Formula α, B.IsNNIL ∧
@@ -219,6 +215,18 @@ theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.
           simpa [or_imp, forall_and, ha] using h₄
         · grind
         · rfl
+
+/-- An `NNIL` formula with atoms in `X` is equivalent to an `NNIL` formula with atoms in `X` and
+implication depth at most `X.card`, or at most `1` if `X` is empty.
+
+- [Moj25v3]
+-/
+theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
+    ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
+      𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
+  rcases provable_or_exists_nnil_impDepth_le_card A hX with h | ⟨B, hBX, hB, h⟩
+  · exact ⟨⟨⊤, by simp⟩, by simp, by simp, E_intro (by simp) (C_of_conseq h)⟩
+  · exact ⟨B, hBX, hB.trans (le_max_right _ _), h⟩
 
 /-- Over finitely many atoms there are, up to equivalence, only finitely many `NNIL` formulas.
 

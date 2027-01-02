@@ -502,6 +502,7 @@ public import AlphaCentauri.Propositional.Kripke.Leaves
 public import AlphaCentauri.Propositional.Kripke.Pointed
 public import AlphaCentauri.Propositional.Kripke.PrimeFactors
 public import AlphaCentauri.Propositional.Kripke.Projective
+public import AlphaCentauri.Propositional.Kripke.ProjectiveResolution
 public import AlphaCentauri.Propositional.Kripke.Subextendible
 public import AlphaCentauri.Propositional.Kripke.Submodel
 public import AlphaCentauri.Propositional.Kripke.Subsimulation

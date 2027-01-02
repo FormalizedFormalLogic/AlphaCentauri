@@ -97,7 +97,8 @@ private lemma conjunct_mp {k : ℕ} {φ ψ : Semisentenceᵢ ℒₒᵣ k}
     simp [hp.subst hu, hφ.subst hu, -Sentenceᵢ.quote_imp]
   have htN : ∀ x ∈ insert (substᵢ ℒₒᵣ u ⌜φ 🡒 ψ⌝) (insert (substᵢ ℒₒᵣ u ⌜φ⌝) (∅ : V)),
       depthᵢ ℒₒᵣ x ≤ N := by
-    simp [depthᵢ_substᵢ hp hu, depthᵢ_substᵢ hφ hu, hN, hφN, -Sentenceᵢ.quote_imp]
+    simp [depthᵢ_substᵢ hp hu, depthᵢ_substᵢ hφ hu, hN, hφN, -Sentenceᵢ.quote_imp,
+      -Sentenceᵢ.depthᵢ_quote]
   have d := BoundedDerivableᵢ.initial (r := substᵢ ℒₒᵣ u ⌜φ 🡒 ψ⌝) ht htN (by simp)
   rw (occs := .pos [2]) [Sentenceᵢ.quote_imp] at d
   rw [substᵢ_imp (by simp) (by simp)] at d
@@ -165,10 +166,10 @@ lemma slashᵢ_quote_of_isCoherent {k : ℕ} {φ : Semisentenceᵢ ℒₒᵣ k} 
     rw [slashᵢ_quote_rel (by simp)]
     exact .refl ((Sentenceᵢ.quote_isSemiformulaᵢ (.rel r v)).subst hu)
   | and _ _ ihφ ihψ =>
-    have hN := by simpa using hN
+    have hN := by simpa [-Sentenceᵢ.depthᵢ_quote] using hN
     simpa using (ihφ hu hN.1).and (ihψ hu hN.2)
   | or _ _ ihφ ihψ =>
-    have hN := by simpa using hN
+    have hN := by simpa [-Sentenceᵢ.depthᵢ_quote] using hN
     simpa using (ihφ hu hN.1).or (ihψ hu hN.2)
   | @exs k φ _ ih =>
     have hφ : IsSemiformulaᵢ ℒₒᵣ ((k : V) + 1) ⌜φ⌝ := by

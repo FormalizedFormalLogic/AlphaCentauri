@@ -527,6 +527,7 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
 public import AlphaCentauri.ProvabilityLogic.D.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Order
+public import AlphaCentauri.ProvabilityLogic.Decidability
 public import AlphaCentauri.ProvabilityLogic.Enumerability
 public import AlphaCentauri.ProvabilityLogic.Formula
 public import AlphaCentauri.ProvabilityLogic.Formula.PrimrecCoding

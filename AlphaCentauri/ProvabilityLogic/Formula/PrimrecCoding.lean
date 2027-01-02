@@ -113,6 +113,35 @@ lemma primrec_and (hf : Primrec f) (hg : Primrec g) : Primrec fun x ↦ f x ⋏ 
 lemma primrec_or (hf : Primrec f) (hg : Primrec g) : Primrec fun x ↦ f x ⋎ g x :=
   primrec_imp (primrec_neg hf) hg
 
+private lemma primrec_list_rec {s : Formula α} {c : Formula α → Formula α → Formula α}
+    (hc : Primrec₂ c) : Primrec fun l : List (Formula α) ↦
+      (l.rec s fun A l' ih ↦ l'.casesOn A fun _ _ ↦ c A ih : Formula α) := by
+  apply Primrec.list_rec (h := fun _ x ↦ x.2.1.casesOn x.1 fun _ _ ↦ c x.1 x.2.2)
+    .id (.const s)
+  have h : Primrec fun x : List (Formula α) × Formula α × List (Formula α) × Formula α ↦ x.2.1 :=
+    Primrec.fst.comp .snd
+  exact Primrec.list_casesOn (h := fun x _ ↦ c x.2.1 x.2.2.2) (Primrec.fst.comp <|
+    Primrec.snd.comp .snd) h
+    ((hc.comp h (Primrec.snd.comp <| Primrec.snd.comp .snd)).comp .fst).to₂
+
+lemma primrec_conj₂ : Primrec fun l : List (Formula α) ↦ ⋀l := by
+  apply (primrec_list_rec (s := ⊤) (primrec_and .fst .snd)).of_eq
+  intro l
+  induction l with
+  | nil => rfl
+  | cons A l ih => cases l <;> simp_all
+
+lemma primrec_disj₂ : Primrec fun l : List (Formula α) ↦ ⋁l := by
+  apply (primrec_list_rec (s := ⊥) (primrec_or .fst .snd)).of_eq
+  intro l
+  induction l with
+  | nil => rfl
+  | cons A l ih => cases l <;> simp_all
+
+lemma primrec_boxItr {γ : Type*} [Primcodable γ] {n : γ → ℕ} {f : γ → Formula α} (hn : Primrec n)
+    (hf : Primrec f) : Primrec fun x ↦ □^[n x](f x) :=
+  Primrec.nat_iterate hn hf (h := fun _ A ↦ □A) (primrec_box .snd)
+
 end
 
 /-! ### Recursion -/
@@ -174,6 +203,41 @@ theorem primrec₂_of_rec {f : γ → Formula α → σ} {g₁ : γ → (Formula
   exact (h.comp .fst (Primrec.encode.comp .snd)).of_eq fun x ↦ by simp [F]
 
 end
+
+lemma primrec_boxdotTranslate : Primrec (boxdotTranslate (α := α)) := by
+  have h : Primrec₂ fun (_ : Unit) (A : Formula α) ↦ Aᵇ := by
+    apply primrec₂_of_rec (g₁ := fun _ x ↦ x.2.1 🡒 x.2.2) (g₂ := fun _ x ↦ x.2 ⋏ □x.2)
+    · exact primrec_atom .snd
+    · exact .const ⊥
+    · exact primrec_imp (Primrec.fst.comp <| Primrec.snd.comp .snd)
+        (Primrec.snd.comp <| Primrec.snd.comp .snd)
+    · exact primrec_and (Primrec.snd.comp .snd) (primrec_box <| Primrec.snd.comp .snd)
+    all_goals intros; rfl
+  exact h.comp (.const ()) .id
+
+/-- The formulas `B` such that `□B` is a subformula, with repetitions. -/
+def boxedSubfmls : Formula α → List (Formula α)
+  | #_    => []
+  | ⊥     => []
+  | A 🡒 B => A.boxedSubfmls ++ B.boxedSubfmls
+  | □A    => A :: A.boxedSubfmls
+
+omit [Denumerable α] in
+@[simp, grind =]
+lemma mem_boxedSubfmls [DecidableEq α] {A B : Formula α} :
+    B ∈ A.boxedSubfmls ↔ □B ∈ A.subfmls := by
+  induction A <;> simp_all [boxedSubfmls, subfmls]
+
+lemma primrec_boxedSubfmls : Primrec (boxedSubfmls (α := α)) := by
+  have h : Primrec₂ fun (_ : Unit) (A : Formula α) ↦ A.boxedSubfmls := by
+    apply primrec₂_of_rec (g₁ := fun _ x ↦ x.2.1 ++ x.2.2) (g₂ := fun _ x ↦ x.1 :: x.2)
+    · exact .const []
+    · exact .const []
+    · exact Primrec.list_append.comp (Primrec.fst.comp <| Primrec.snd.comp .snd)
+        (Primrec.snd.comp <| Primrec.snd.comp .snd)
+    · exact Primrec.list_cons.comp (Primrec.fst.comp .snd) (Primrec.snd.comp .snd)
+    all_goals intros; rfl
+  exact h.comp (.const ()) .id
 
 end FFL.ProvabilityLogic.Formula
 

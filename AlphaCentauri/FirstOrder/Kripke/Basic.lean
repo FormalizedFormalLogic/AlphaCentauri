@@ -372,6 +372,13 @@ lemma bShift {A : Semiformulaᵢ L ξ n} {a : K.Carrier} :
   apply iff_of_eq
   congr 1
 
+@[simp]
+lemma rename {m : ℕ} {φ : Semiformulaᵢ L ξ m} {f : Fin m → Fin n} :
+    x ⊩[bv|fv] (φ ⇜ fun i ↦ #(f i)) ↔ x ⊩[fun i ↦ bv (f i)|fv] φ := by
+  apply (rew (fun i ↦ by simp) fun j ↦ by simp).trans
+  apply iff_of_eq
+  congr 1
+
 @[simp, grind =]
 lemma subst_nil {F : Semiformulaᵢ L ξ 0} :
     x ⊩[bv|fv] (Rew.subst ![] ▹ F) ↔ x ⊩[![]|fv] F := by

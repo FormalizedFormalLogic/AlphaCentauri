@@ -32,6 +32,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Bounded
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutElimination
+public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.CutFree
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Substitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.SymbolRestriction
@@ -168,6 +169,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Friedman
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.KleeneApplication
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke.Consistency
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke.Definable
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke.DefinableTree
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke.FiniteDepth

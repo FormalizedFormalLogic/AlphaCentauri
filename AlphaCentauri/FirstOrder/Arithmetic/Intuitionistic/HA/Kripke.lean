@@ -5,7 +5,9 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Conservativi
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Decidable
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.iPeanoMinus.Kripke
+public import AlphaCentauri.FirstOrder.Kripke.DirectedSystem
 public import AlphaCentauri.FirstOrder.Kripke.WeaklyClassical
+public import Foundation.FirstOrder.Arithmetic.Prenex
 
 @[expose] public section
 /-!
@@ -135,6 +137,52 @@ theorem forces_toIntuitionistic_exsItr_iff_eval {K : Kripke.Structure ℒₒᵣ}
         (a : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
       fun _ ↦ funext <| Fin.cases rfl fun _ ↦ rfl
     simp [← h₁, h₂]
+
+/-- In a Kripke model of `𝗛𝗔`, a world whose classical structure is a model of `𝗣𝗔` forces a
+`𝚺ᴬ₁` formula if and only if the formula is true in this structure. -/
+theorem forces_toIntuitionistic_sigma1_iff_eval {K : Kripke.Structure ℒₒᵣ} (hK : K ⊧* 𝗛𝗔)
+    {x : K.World} (hx : (K.domainStructure x).toStruc ⊧* 𝗣𝗔) {n : ℕ} {φ : ArithmeticSemisentence n}
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {bv : Fin n → K.Domain x} :
+    x ⊩[fun i ↦ bv i|Empty.elim] φⁱ ↔ φ.Eval (s := K.domainStructure x) bv Empty.elim := by
+  constructor
+  · intro h
+    apply Kripke.Structure.Forces.eval_of_toIntuitionistic
+    rwa [Subsingleton.elim (fun i ↦ ((Empty.elim i : K.Domain x) : K.Carrier)) Empty.elim]
+  · intro h
+    obtain ⟨ψ, hψ, e⟩ := exists_prenexHierarchy_of_hierarchy 𝗣𝗔 hφ
+    obtain ⟨δ, hδ, rfl⟩ := Bounding.PrenexHierarchy.sigma_succ_iff.mp hψ
+    have h₁ : 𝗣𝗔 ⊢ ∀¹* ((∃¹ δ) 🡒 φ) := by
+      apply Theory.Proof.small_complete
+      apply consequence_iff.mpr
+      intro M _ _ hM
+      have h₂ := models_of_provable hM e
+      simp only [models_iff, Semiformula.eval_allClosure] at h₂ ⊢
+      intro v
+      exact (h₂ v).2
+    have h₂ : (∃¹ δ).Eval (s := K.domainStructure x) bv Empty.elim := by
+      let _ := K.domainStructure x
+      have h₃ := Semiformula.eval_allClosure.mp (models_of_provable hx e) bv
+      rw [LogicalConnective.HomClass.map_iff] at h₃
+      exact h₃.1 h
+    have h₃ := Kripke.Structure.Forces.of_allClosure
+      (K.sound_theory (provable_imp_of_peano hφ h₁) hK x)
+      (bv := fun i ↦ bv i) (fun i ↦ (bv i).property)
+    apply Kripke.Structure.Forces.imply.mp h₃ x (K.rel_refl x)
+    exact (forces_toIntuitionistic_exsItr_iff_eval (k := 1) hK hδ.hierarchy).mpr h₂
+
+/-- In a Kripke model of `𝗛𝗔` given by a directed system of structures, the world of a model of `𝗣𝗔`
+forces a `𝚺ᴬ₁` sentence if and only if the sentence is true in this model. -/
+theorem forces_ofDirectedSystem_sigma1_iff {P : Type*} [Preorder P] [Nonempty P] {M : P → Type*}
+    [∀ x, ORingStructure (M x)] {e : ∀ x y, x ≤ y → M x →ₛ[ℒₒᵣ] M y} [DirectedSystem M (e · · ·)]
+    (h : Kripke.Structure.ofDirectedSystem e ⊧* 𝗛𝗔)
+    {x : (Kripke.Structure.ofDirectedSystem e).World} (hx : (M x)↓[ℒₒᵣ] ⊧* 𝗣𝗔)
+    {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) : x ⊩ σⁱ ↔ (M x)↓[ℒₒᵣ] ⊧ σ := by
+  have h₁ {π : ArithmeticSentence} := Kripke.Structure.ofDirectedSystem.domainStructure_models_iff
+    (e := e) (x := x) (σ := π)
+  have h₂ := forces_toIntuitionistic_sigma1_iff_eval h (x := x) (bv := ![])
+    ⟨fun π hπ ↦ h₁.mpr <| hx.models_set hπ⟩ hσ
+  rw [Matrix.empty_eq fun i : Fin 0 ↦ _] at h₂
+  exact h₂.trans h₁
 
 /-- In a Kripke model of `𝗛𝗔`, the classical structure on the domain of a weakly classical world is
 a model of `𝗣𝗔`.

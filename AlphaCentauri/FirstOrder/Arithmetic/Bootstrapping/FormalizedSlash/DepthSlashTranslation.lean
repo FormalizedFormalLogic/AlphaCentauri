@@ -244,10 +244,10 @@ of `π` with the bound `n` implies that of `ρ`.
 - [Vis02] -/
 theorem exists_provable_depthDerivabilityAt_imp_standardProvabilityAt (σ π ρ : Sentenceᵢ ℒₒᵣ) :
     ∃ m : ℕ, 𝗛𝗔 ⊢ ∀¹ (ᵢ“↑m ≤ #0” ⋏ depthDerivabilityAt π ρ 🡒
-      𝗛𝗔.standardProvabilityAt (depthSlashTranslation σ π 🡒 depthSlashTranslation σ ρ)) := by
+      𝔅[𝗛𝗔] (depthSlashTranslation σ π 🡒 depthSlashTranslation σ ρ)) := by
   obtain ⟨m, hm⟩ := exists_forall_slashᵢ_of_depthDerivableᵢ.{0}
   use max m (Rewriting.emb σ : Propositionᵢ ℒₒᵣ).depth
-  apply exists_provable_imp_of_models (n := 0) (φ := depthDerivableAtᵢ π ρ)
+  apply provable_natCast_le_and_imp_of_models (n := 0) (φ := depthDerivableAtᵢ π ρ)
     (hierarchy_fefermanProvableAtᵢ (Presentation.formula 𝗛𝗔).sigma_prop _)
   intro M _ _ v hv h
   simp only [Nat.cast_max, max_le_iff] at hv

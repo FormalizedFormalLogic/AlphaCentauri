@@ -53,6 +53,12 @@ variable (F) in
 /-- The formulas true under all classical valuations. -/
 def tautologies : Set F := {φ | ∀ v, IsClassicalValuation v → v φ}
 
+/-- `I φ` is the weakest formula in `Φ` that implies `φ` in classical logic. -/
+structure IsPreInterpolant (Φ : Set F) (I : F → F) : Prop where
+  mem (φ : F) : I φ ∈ Φ
+  imp_mem (φ : F) : I φ 🡒 φ ∈ tautologies F
+  imp_of_imp {φ ψ : F} : ψ ∈ Φ → ψ 🡒 φ ∈ tautologies F → ψ 🡒 I φ ∈ tautologies F
+
 namespace Entailment.Cl
 
 variable [Entailment S F] {𝓢 : S}

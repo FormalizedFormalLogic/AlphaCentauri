@@ -23,6 +23,13 @@ lemma imp_iff : (A 🡒 B).Modalized ↔ A.Modalized ∧ B.Modalized := forall_a
 
 lemma imp (hA : A.Modalized) (hB : B.Modalized) : (A 🡒 B).Modalized := imp_iff.mpr ⟨hA, hB⟩
 
+lemma conj₂ : {Δ : List (Formula α)} → (∀ A ∈ Δ, A.Modalized) → (⋀Δ).Modalized
+  | [], _ => .imp .falsum .falsum
+  | [A], h => h A <| by simp
+  | A :: B :: Δ, h =>
+    have ih := conj₂ (Δ := B :: Δ) fun C hC ↦ h C <| by simp [hC]
+    .imp (.imp (h A <| by simp) <| .imp ih .falsum) .falsum
+
 end Modalized
 
 /-- Every occurrence of an atom outside the boxes is positive for `𝚺`, and negative for `𝚷`. -/

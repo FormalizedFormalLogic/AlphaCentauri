@@ -147,6 +147,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.S
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Theory
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.BoundedQuantifier
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.CompletenessPrinciple
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Decidable
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint

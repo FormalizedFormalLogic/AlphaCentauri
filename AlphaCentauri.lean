@@ -99,6 +99,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Induction.ParameterFree
 public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Strictness
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.BoxTranslation
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.CodedProvabilityAt
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Definability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DepthDerivability
@@ -109,6 +110,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.D
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.D2
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.D3
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.EquationalTheory
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.NumeralInstance
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.VecTerm
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanDerivability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanProvability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedDeduction
@@ -131,6 +134,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.S
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Functions
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.FvSubst
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.GödelGentzen
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.NumeralInstance
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Closure
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Coding

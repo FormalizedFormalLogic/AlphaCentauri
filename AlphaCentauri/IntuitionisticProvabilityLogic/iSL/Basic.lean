@@ -18,8 +18,9 @@ namespace FFL.IntuitionisticProvabilityLogic
 
 open Entailment Formula Kripke Kripke.Model Kripke.Model.World
 
-/-- The normal intuitionistic modal logic with the axioms `(□A 🡒 A) 🡒 A`.
+/-- The normal intuitionistic modal logic with the axioms `(□A 🡒 A) 🡒 A`, also called `iGLC`.
 
+- [AM19]
 - [SvdGGI23]
 -/
 abbrev Logic.iSL {α : Type*} : Logic α := normalOf {(□A 🡒 A) 🡒 A | A}
@@ -72,7 +73,10 @@ lemma of_iGL (h : 𝐢𝐆𝐋 ⊢ A) : 𝐢𝐒𝐋 ⊢ A := by
   apply of_forall_axm _ h
   rintro _ (⟨B, rfl⟩ | ⟨B, rfl⟩) <;> simp
 
-/-- - [AM18], under the name `iGLC` -/
+/-- `𝐢𝐒𝐋` is `𝐢𝐆𝐋` with the completeness principle `A 🡒 □A`.
+
+- [SvdGGI23]
+-/
 theorem eq_normalOf_axiomCP :
     (𝐢𝐒𝐋 : Logic α) = normalOf ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {A 🡒 □A | A}) := by
   apply Set.Subset.antisymm

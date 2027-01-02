@@ -998,6 +998,17 @@ MV20:
     type: Repository
     title: arXiv
 
+Myh55:
+  type: Article
+  title: Creative sets
+  author: Myhill, John
+  page-range: 97-108
+  date: 1955
+  parent:
+    type: Periodical
+    title: Zeitschrift für mathematische Logik und Grundlagen der Mathematik
+    volume: 1
+
 Myh73:
   type: article
   title: A note on indicator-functions
@@ -1091,6 +1102,18 @@ Poh09:
     type: Anthology
     title: Universitext
 
+Pos44:
+  type: Article
+  title: Recursively enumerable sets of positive integers and their decision problems
+  author: Post, Emil L.
+  page-range: 284-316
+  date: 1944
+  parent:
+    type: Periodical
+    title: Bulletin of the American Mathematical Society
+    volume: 50
+    issue: 5
+
 Raf10:
   type: Article
   title: Diophantine correct open induction
@@ -1098,6 +1121,15 @@ Raf10:
   date: 2010
   serial-number:
     arxiv: "1010.3798"
+
+Rog67:
+  type: Book
+  title: Theory of Recursive Functions and Effective Computability
+  author: Rogers, Hartley
+  date: 1967
+  publisher:
+    name: McGraw-Hill
+    location: New York
 
 Ros36:
   type: article

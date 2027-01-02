@@ -459,6 +459,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Fixedpoint
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.GL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.ProvabilityModel
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good

@@ -90,7 +90,7 @@ private lemma substs1ᵢ_numeral_substᵢ_qVec (ψ : Semisentenceᵢ ℒₒᵣ (
     (v : Fin k → V) :
     substs1ᵢ ℒₒᵣ (numeral a) (substᵢ ℒₒᵣ (qVec ℒₒᵣ (numVec v)) ⌜ψ⌝) =
       substᵢ ℒₒᵣ (numVec (a :> v)) ⌜ψ⌝ :=
-  substs1ᵢ_substᵢ_qVec (by simpa using Sentenceᵢ.quote_isSemiformulaᵢ (V := V) ψ)
+  substs1ᵢ_substᵢ_qVec (m := 0) (by simpa using Sentenceᵢ.quote_isSemiformulaᵢ (V := V) ψ)
     (isSemitermVec_numVec v 0) (by simp)
 
 namespace ProvableAtᵢ

@@ -561,6 +561,21 @@ lemma substᵢ_eq_self₀ {n m w p : V} (hp : IsSemiformulaᵢ L 0 p) (hw : IsSe
 lemma substᵢ_eq_self₁ {p : V} (hp : IsSemiformulaᵢ L 1 p) :
     substᵢ L (^#0 ∷ 0) p = p := substᵢ_eq_self hp (by simp) (by simp)
 
+lemma exists_eq_imp_of_substᵢ_eq {w p q₁ q₂ : V} (hp : IsUFormulaᵢ L p)
+    (h : substᵢ L w p = q₁ ^🡒 q₂) :
+    ∃ p₁ p₂, p = p₁ ^🡒 p₂ ∧ substᵢ L w p₁ = q₁ ∧ substᵢ L w p₂ = q₂ := by
+  rcases hp.case with (⟨_, _, _, _, _, rfl⟩ | rfl | ⟨_, _, _, _, rfl⟩ | ⟨_, _, _, _, rfl⟩ |
+    ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) <;>
+  simp_all <;>
+  simp_all [qqRel, qqFalsum, qqAnd, qqOr, qqImp, qqAll, qqExs]
+
+lemma exists_eq_all_of_substᵢ_eq {w p q : V} (hp : IsUFormulaᵢ L p)
+    (h : substᵢ L w p = ^∀ q) : ∃ p₁, p = ^∀ p₁ ∧ substᵢ L (qVec L w) p₁ = q := by
+  rcases hp.case with (⟨_, _, _, _, _, rfl⟩ | rfl | ⟨_, _, _, _, rfl⟩ | ⟨_, _, _, _, rfl⟩ |
+    ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) <;>
+  simp_all <;>
+  simp_all [qqRel, qqFalsum, qqAnd, qqOr, qqImp, qqAll, qqExs]
+
 end subst
 
 /-! ### Substitution of a single term -/
@@ -591,20 +606,6 @@ end
 lemma IsSemiformulaᵢ.substs1 {n t p : V} (ht : IsSemiterm L n t) (hp : IsSemiformulaᵢ L 1 p) :
     IsSemiformulaᵢ L n (substs1ᵢ L t p) :=
   IsSemiformulaᵢ.subst hp (by simp [ht])
-
-lemma substs1ᵢ_substᵢ_qVec {n t w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
-    (hw : IsSemitermVec L n 0 w) (ht : IsTerm L t) :
-    substs1ᵢ L t (substᵢ L (qVec L w) p) = substᵢ L (t ∷ w) p := by
-  rw [substs1ᵢ, substᵢ_substᵢ (m := 0) hp (by simp [ht]) hw.qVec]
-  congr 1
-  rw [qVec, hw.lh, termSubstVec_cons (by simp) hw.termBShiftVec.isUTerm]
-  congr 1
-  · simp
-  · apply nth_ext' n (len_termSubstVec hw.termBShiftVec.isUTerm) hw.lh
-    intro i hi
-    rw [nth_termSubstVec hw.termBShiftVec.isUTerm hi, nth_termBShiftVec hw.isUTerm hi,
-      substs_cons_bShift (hw.nth hi)]
-    exact termSubst_eq_self (hw.nth hi) (by simp)
 
 end substs1
 
@@ -664,17 +665,20 @@ lemma termSubstVec_singleton_qVec {k u : V} (hu : IsSemitermVec L k 0 u) (t : V)
     rw [nth_termBShiftVec (by simpa [hu.lh] using hu.isUTerm) (by simp [hu.lh, hi]),
       substs_cons_bShift (hu.nth hi), substs_nil (hu.nth hi)]
 
+/-- Instantiating the outermost bound variable after a substitution of closed terms. -/
+lemma substs1ᵢ_substᵢ_qVec {m n t w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
+    (hw : IsSemitermVec L n 0 w) (ht : IsSemiterm L m t) :
+    substs1ᵢ L t (substᵢ L (qVec L w) p) = substᵢ L (t ∷ w) p := by
+  have h : IsSemitermVec L 1 m (?[t] : V) := by simp [ht]
+  rw [substs1ᵢ, substᵢ_substᵢ hp h (by simpa using hw.qVec), termSubstVec_singleton_qVec hw]
+
 /-- `free` after a substitution of closed terms under a quantifier. -/
 lemma freeᵢ_substᵢ_qVec {n w p : V} (hp : IsSemiformulaᵢ L (n + 1) p)
     (hw : IsSemitermVec L n 0 w) :
     freeᵢ L (substᵢ L (qVec L w) p) =
       substᵢ L (^&0 ∷ termShiftVec L n w) (shiftᵢ L p) := by
-  have hw' : IsSemitermVec L n 0 (termShiftVec L n w) := hw.termShiftVec
-  have h₀ : IsSemitermVec L 1 0 (?[^&0] : V) := by simp
-  have hq : IsSemitermVec L (n + 1) 1 (qVec L (termShiftVec L n w)) := by
-    simpa using hw'.qVec
-  rw [freeᵢ, substs1ᵢ, shiftᵢ_substᵢ hp hw.qVec, termShift_qVec hw,
-    substᵢ_substᵢ hp.shift h₀ hq, termSubstVec_singleton_qVec hw']
+  rw [freeᵢ, shiftᵢ_substᵢ hp hw.qVec, termShift_qVec hw,
+    substs1ᵢ_substᵢ_qVec (m := 0) hp.shift hw.termShiftVec (by simp)]
 
 end free
 

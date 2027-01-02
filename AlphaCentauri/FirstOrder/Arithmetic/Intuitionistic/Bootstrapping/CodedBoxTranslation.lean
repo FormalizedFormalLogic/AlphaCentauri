@@ -25,7 +25,7 @@ open Bounding FFL.Entailment HeytingArithmetic Bootstrapping.Arithmetic Theory�
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] {τ : 𝚺ᴬ₁.Semisentence 1}
-  {f g k m n p q s u v w x : V}
+  {f g k m n p q s t u v w x y z : V}
 
 /-! ### The provability of a coded formula at its own variables -/
 
@@ -116,6 +116,28 @@ private lemma exists_bound (hp : IsSemiformulaᵢ ℒₒᵣ n p) (hw : IsSemiter
     rintro ⟨i, hi⟩
     have h : i < f := lt_of_lt_of_le (var_lt_qqFvar i) <| hi ▸ nth_le f x
     exact ⟨i, lt_of_lt_of_le h (by simp), hi⟩
+
+private lemma numeralInstanceᵢ_qqStandardProvabilityAtᵢ (y z n p : V) :
+    numeralInstanceᵢ y z (qqStandardProvabilityAtᵢ T n p) =
+      qqProvableAtᵢ T (numeralVec n y) (numeralVec ‖freeVariablesᵢ ℒₒᵣ p‖ z) p := by
+  have h := isSemitermVec_fvarVec (L := ℒₒᵣ) ‖freeVariablesᵢ ℒₒᵣ p‖ 0
+  have h₁ := isSemitermVec_numeralVec ‖freeVariablesᵢ ℒₒᵣ p‖ z 0
+  have h₂ := isSemitermVec_numeralVec n y 0
+  have e : termFvSubstVec ℒₒᵣ ‖freeVariablesᵢ ℒₒᵣ p‖ (numeralVec ‖freeVariablesᵢ ℒₒᵣ p‖ z)
+      (fvarVec ‖freeVariablesᵢ ℒₒᵣ p‖) = numeralVec ‖freeVariablesᵢ ℒₒᵣ p‖ z := by
+    apply nth_ext' ‖freeVariablesᵢ ℒₒᵣ p‖ (by simp [h.isUTerm]) (by simp)
+    intro i hi
+    rw [nth_termFvSubstVec h.isUTerm hi, nth_fvarVec _ i hi, termFvSubst_fvar,
+      ite_eq_left (by simpa using hi)]
+  rw [numeralInstanceᵢ_eq (n := n) (m := ‖freeVariablesᵢ ℒₒᵣ p‖) (by simp),
+    qqStandardProvabilityAtᵢ,
+    fvSubstᵢ_qqProvableAtᵢ (by simp) (isSemitermVec_bvarVec_zero n) (isSemitermVec_fvarVec _ n),
+    termFvSubstVec_bvarVec, e,
+    substᵢ_qqProvableAtᵢ h₂ (isSemitermVec_bvarVec_zero n) (h₁.weaken zero_le),
+    termSubstVec_bvarVec_zero h₂, termSubstVec_eq_self h₁]
+  intro x hx
+  obtain ⟨y, hy, hxy⟩ := exists_le_of_mem_freeVariablesᵢ_qqStandardProvabilityAtᵢ hx
+  exact lt_of_le_of_lt hxy (lt_length_of_mem hy)
 
 /-! ### Equivalence -/
 
@@ -259,6 +281,114 @@ theorem fefermanEquivᵢ_qqStandardProvabilityAtᵢ_substᵢ_fvSubstᵢ (hp : Is
       h₃.lh.ge h₃.lh.ge h₂.lh.ge hl h₄ fun x hx ↦ by
         rw [hi x hx]
         exact h₅ x hx
+
+private lemma fefermanProvableᵢ_numeralInstanceᵢ_qqStandardProvabilityAtᵢ
+    (hp : IsSemiformulaᵢ ℒₒᵣ n p)
+    (h : FefermanProvableᵢ (Presentation.formula T).val (numeralInstanceᵢ y z p)) :
+    FefermanProvableᵢ τ.val (numeralInstanceᵢ y z (qqStandardProvabilityAtᵢ T n p)) := by
+  have hs : IsFormulaSetᵢ ℒₒᵣ (∅ : V) := by simp
+  have h₀ : IsSemitermVec ℒₒᵣ (len (0 : V)) 0 0 := by simp
+  have hy := isSemitermVec_numeralVec n y 0
+  have hz := isSemitermVec_numeralVec ‖freeVariablesᵢ ℒₒᵣ p‖ z 0
+  have hfp (x : V) : x ∈ freeVariablesᵢ ℒₒᵣ p → x < ‖freeVariablesᵢ ℒₒᵣ p‖ := lt_length_of_mem
+  have h₁ : FefermanDerivableᵢ τ.val ∅ (substNumeralᵢ
+      ⌜(fefermanProvableᵢ (Presentation.formula T).val)ⁱ⌝ (numeralInstanceᵢ y z p)) :=
+    FefermanDerivableAtᵢ.of_models_sigma1 H hs (v := ![numeralInstanceᵢ y z p])
+      (hierarchy_fefermanProvableᵢ (m := 0) (Presentation.formula T).sigma_prop) (by simpa using h)
+  have h₂ := (qqProvableAtᵢ_iff_of_isSentenceᵢ H hs h₀ h₀
+    (numeralInstanceᵢ_isSentenceᵢ hp.isUFormulaᵢ)).mpr h₁
+  rw [numeralInstanceᵢ_eq hp hfp, qqProvableAtᵢ_substᵢ_iff H hs h₀ h₀ (hp.fvSubst (by simp))
+      (by simp) (fun i hi ↦ by
+        rw [nth_numeralVec y hi, (Language.IsClosedSemiterm.numeral 0 _).termFreeVariables_eq]
+        simp)] at h₂
+  have h₃ := hy.isUTerm
+  rw [← fvarVec_zero, termFvSubstVec_fvarVec h₃, fvarVec_zero, termSubstVec_eq_self hy,
+    qqProvableAtᵢ_fvSubstᵢ_iff H hs (by simp) h₀ hp (by simp) (by simpa using hfp)
+      (fun x hx ↦ .inr ⟨_, nth_numeralVec z (by simpa using hx)⟩), len_numeralVec,
+    ← fvarVec_zero, termFvSubstVec_fvarVec hz.isUTerm] at h₂
+  rwa [numeralInstanceᵢ_qqStandardProvabilityAtᵢ, ← fefermanDerivableᵢ_empty_iff]
+
+/-- Provability with parameters implies its own provability. -/
+theorem qqProvableAtᵢ_qqStandardProvabilityAtᵢ (hs : IsFormulaSetᵢ ℒₒᵣ s)
+    (hu : IsSemitermVec ℒₒᵣ (len u) 0 u) (hg : IsSemitermVec ℒₒᵣ (len g) 0 g)
+    (hp : IsSemiformulaᵢ ℒₒᵣ n p) (h : FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T u g p)) :
+    FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T u g (qqStandardProvabilityAtᵢ T n p)) := by
+  have h₁ : FefermanDerivableAtᵢ τ.val s
+      (“q n p. !(qqStandardProvabilityAtᵢGraph T) q n p ∧ !(isSemiformulaᵢ ℒₒᵣ).sigma n p” :
+        ArithmeticSemisentence 3)ⁱ
+      ![numeral (qqStandardProvabilityAtᵢ T n p), numeral n, numeral p] :=
+    .of_models_sigma1 H hs (v := ![qqStandardProvabilityAtᵢ T n p, n, p]) (by simp)
+      (by simpa [qqStandardProvabilityAtᵢ.defined.iff] using hp)
+  apply FefermanDerivableAtᵢ.of_models₂ H (t := ![vecTerm u, vecTerm g, numeral p, numeral n,
+      numeral (qqStandardProvabilityAtᵢ T n p)]) (φ := provableAtNumeralsᵢ T)
+    (ψ := provableAtNumeralsᵢ T) ![0, 1, 2] ![4, 3, 2] ![0, 1, 4]
+    (by simp [Fin.forall_fin_succ, hu.isSemiterm_vecTerm, hg.isSemiterm_vecTerm]) (by simp) _ h h₁
+  intro M _ _ v h h₁
+  have h₁ : v 4 = qqStandardProvabilityAtᵢ T (v 3) (v 2) ∧ IsSemiformulaᵢ ℒₒᵣ (v 3) (v 2) := by
+    simpa [qqStandardProvabilityAtᵢ.defined.iff] using h₁
+  simp only [models_provableAtNumeralsᵢ_iff] at h ⊢
+  simpa [h₁.1] using fefermanProvableᵢ_numeralInstanceᵢ_qqStandardProvabilityAtᵢ
+    fefermanProvableᵢ_of_provable_heyting h₁.2 h
+
+/-! ### Provability of formulas without bound variables -/
+
+omit [𝗛𝗔 ⪯ T] in
+private lemma qqStandardProvabilityAtᵢ_zero_iff (hs : IsFormulaSetᵢ ℒₒᵣ s)
+    (hp : IsFormulaᵢ ℒₒᵣ p) (hf : ∀ x ∈ freeVariablesᵢ ℒₒᵣ p, x < m) :
+    FefermanDerivableᵢ τ.val s (qqStandardProvabilityAtᵢ T 0 p) ↔
+      FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T 0 (fvarVec m) p) := by
+  have h := qqStandardProvabilityAtᵢ_iff (T := T) H hs (v := 0) (by simp) hp hf
+  rwa [substᵢ_eq_self isSemiformulaᵢ_qqStandardProvabilityAtᵢ (by simp) (by simp)] at h
+
+omit [𝗛𝗔 ⪯ T] in
+/-- Provability is closed under derivability over the axioms of `T`. -/
+theorem qqStandardProvabilityAtᵢ_of_derivable (hs : IsFormulaSetᵢ ℒₒᵣ s)
+    (h : FefermanDerivableᵢ (Presentation.formula T).val t p)
+    (ht : ∀ q ∈ t, FefermanDerivableᵢ τ.val s (qqStandardProvabilityAtᵢ T 0 q)) :
+    FefermanDerivableᵢ τ.val s (qqStandardProvabilityAtᵢ T 0 p) := by
+  have hf {q : V} (hq : IsFormulaᵢ ℒₒᵣ q) (hm : q ≤ t + p) :
+      ∀ x ∈ freeVariablesᵢ ℒₒᵣ q, x < t + p := fun x hx ↦
+    (lt_of_mem_freeVariablesᵢ hq.isUFormulaᵢ x hx).trans_le hm
+  apply (qqStandardProvabilityAtᵢ_zero_iff H hs h.isFormulaᵢ (hf h.isFormulaᵢ (by simp))).mpr
+  apply qqProvableAtᵢ_of_derivable H hs (by simp) (by simpa using isSemitermVec_fvarVec _ 0) h
+  intro q hq
+  have hq' := h.isFormulaSetᵢ q hq
+  exact (qqStandardProvabilityAtᵢ_zero_iff H hs hq' (hf hq' <|
+    (lt_of_mem hq).le.trans (by simp))).mp (ht q hq)
+
+/-- Provability implies its own provability. -/
+theorem qqStandardProvabilityAtᵢ_qqStandardProvabilityAtᵢ (hs : IsFormulaSetᵢ ℒₒᵣ s)
+    (hp : IsFormulaᵢ ℒₒᵣ p) (h : FefermanDerivableᵢ τ.val s (qqStandardProvabilityAtᵢ T 0 p)) :
+    FefermanDerivableᵢ τ.val s
+      (qqStandardProvabilityAtᵢ T 0 (qqStandardProvabilityAtᵢ T 0 p)) := by
+  have hf (x : V) (hx : x ∈ freeVariablesᵢ ℒₒᵣ p) : x < ‖freeVariablesᵢ ℒₒᵣ p‖ :=
+    lt_length_of_mem hx
+  apply (qqStandardProvabilityAtᵢ_zero_iff H hs isSemiformulaᵢ_qqStandardProvabilityAtᵢ
+    (m := ‖freeVariablesᵢ ℒₒᵣ p‖) fun x hx ↦ _).mpr
+  · exact qqProvableAtᵢ_qqStandardProvabilityAtᵢ H hs (by simp)
+      (by simpa using isSemitermVec_fvarVec _ 0) hp
+      ((qqStandardProvabilityAtᵢ_zero_iff H hs hp hf).mp h)
+  · intro x hx
+    obtain ⟨y, hy, hxy⟩ := exists_le_of_mem_freeVariablesᵢ_qqStandardProvabilityAtᵢ hx
+    exact hxy.trans_lt (hf y hy)
+
+/-- Provability at the variables commutes with the shift. -/
+theorem fefermanEquivᵢ_qqStandardProvabilityAtᵢ_shiftᵢ (hp : IsSemiformulaᵢ ℒₒᵣ n p) :
+    FefermanEquivᵢ τ.val n (qqStandardProvabilityAtᵢ T n (shiftᵢ ℒₒᵣ p))
+      (shiftᵢ ℒₒᵣ (qqStandardProvabilityAtᵢ T n p)) := by
+  have hw := isSemitermVec_bvarVec_zero n
+  have h := fefermanEquivᵢ_qqStandardProvabilityAtᵢ_substᵢ_fvSubstᵢ (T := T) H hp hw
+    (isSemitermVec_len <| isSemitermVec_fvarVecFrom 1 ‖freeVariablesᵢ ℒₒᵣ p‖ 0)
+    (by simpa using fun x ↦ lt_length_of_mem)
+    (by simpa using fun x hx ↦ .inl ⟨1 + x, nth_fvarVecFrom hx⟩)
+  have e {q : V} (hq : IsSemiformulaᵢ ℒₒᵣ n q) : substᵢ ℒₒᵣ (bvarVec 0 n) q = q :=
+    substᵢ_eq_self hq hw fun i hi ↦ by simp [nth_bvarVec _ _ _ hi]
+  have hq := isSemiformulaᵢ_qqStandardProvabilityAtᵢ (T := T) (n := n) (p := p)
+  rwa [fvSubstᵢ_fvarVecFrom_one hp.isUFormulaᵢ fun x ↦ lt_length_of_mem,
+    fvSubstᵢ_fvarVecFrom_one hq.isUFormulaᵢ, e hp.shift, e hq.shift] at h
+  intro x hx
+  obtain ⟨y, hy, hxy⟩ := exists_le_of_mem_freeVariablesᵢ_qqStandardProvabilityAtᵢ hx
+  exact hxy.trans_lt (lt_length_of_mem hy)
 
 end
 

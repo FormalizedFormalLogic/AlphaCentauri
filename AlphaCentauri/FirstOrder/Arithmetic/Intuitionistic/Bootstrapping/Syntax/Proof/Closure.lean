@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Depth
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.FreeVariables
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
@@ -59,6 +60,14 @@ lemma depthᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
 @[grind =]
 lemma shiftᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
     shiftᵢ L (qqAlls p k) = qqAlls (shiftᵢ L p) k := by
+  induction k using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ k ih => simp [hp, ih]
+
+@[simp, grind =]
+lemma freeVariablesᵢ_qqAlls {p : V} (hp : IsUFormulaᵢ L p) (k : V) :
+    freeVariablesᵢ L (qqAlls p k) = freeVariablesᵢ L p := by
   induction k using ISigma1.sigma1_succ_induction with
   | hP => definability
   | zero => simp

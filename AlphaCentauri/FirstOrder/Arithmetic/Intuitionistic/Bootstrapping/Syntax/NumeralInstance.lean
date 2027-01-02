@@ -414,6 +414,23 @@ lemma numeralInstanceᵢ_quote {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) :
   obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
   simp
 
+@[simp, grind .]
+lemma isSentenceᵢ_substNumeralsᵢ {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) (v : Fin k → V) :
+    IsSentenceᵢ ℒₒᵣ (substNumeralsᵢ ⌜φ⌝ v) := by
+  have hφ := Sentenceᵢ.quote_isSemiformulaᵢ (V := V) φ
+  have hv : IsSemitermVec ℒₒᵣ (k : V) 0 (matrixToVec fun i ↦ numeral (v i)) :=
+    .matrixToVec fun i ↦ by simp
+  apply isSentenceᵢ_iff.mpr
+  use hφ.subst hv
+  apply mem_ext
+  intro x
+  suffices x ∉ freeVariablesᵢ ℒₒᵣ (substNumeralsᵢ ⌜φ⌝ v) by simpa
+  intro hx
+  obtain ⟨i, hi, hx⟩ := (mem_freeVariablesᵢ_substᵢ hφ hv x hx).resolve_left (by simp)
+  obtain ⟨i, rfl⟩ := eq_fin_of_lt_nat hi
+  rw [matrixToVec_nth, (Language.IsClosedSemiterm.numeral 0 _).termFreeVariables_eq] at hx
+  simp at hx
+
 end
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

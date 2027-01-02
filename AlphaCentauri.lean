@@ -116,8 +116,10 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.D
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanDerivability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanEquivalence
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedBoxTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedDeduction
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Friedman
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.InductionAxiom
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.NegativeTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Evaluation

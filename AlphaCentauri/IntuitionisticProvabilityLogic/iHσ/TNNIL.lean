@@ -34,12 +34,6 @@ end Formula.SigmaRel
 
 variable [DecidableEq α]
 
-@[simp, grind .]
-lemma Logic.normalOf.provable_tnnilApprox_imp_tnnilBoxApprox {𝔸 : Set (Formula α)} :
-    normalOf 𝔸 ⊢ A.tnnilApprox 🡒 A.tnnilBoxApprox := by
-  apply of_toPropositional
-  simpa using Propositional.Formula.provable_nnilApprox_imp _
-
 namespace Formula
 
 /-! ### The relation `▶` -/

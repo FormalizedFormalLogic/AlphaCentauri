@@ -13,7 +13,9 @@ Propositional formulas with no nesting of implications to the left.
 
 @[expose] public section
 
-namespace FFL.Propositional.Formula
+namespace FFL.Propositional
+
+namespace Formula
 
 variable {α β : Type*} {A B : Formula α} {a : α} {l : List (Formula α)}
   {s : Substitution α β}
@@ -37,9 +39,6 @@ def IsNNIL : Formula α → Prop
   | A ⋏ B => A.IsNNIL ∧ B.IsNNIL
   | A ⋎ B => A.IsNNIL ∧ B.IsNNIL
   | A 🡒 B => A.ImpFree ∧ B.IsNNIL
-
-/-- The class `NNIL` of formulas. -/
-abbrev NNIL (α : Type*) := {A : Formula α // A.IsNNIL}
 
 /-- The depth of the nesting of implications to the left, written `ρ` in the literature. -/
 def impRank : Formula α → ℕ
@@ -167,6 +166,11 @@ lemma IsNNIL.of_mem_subformulas [DecidableEq α] (h : A.IsNNIL) (hB : B ∈ A.su
     simp only [subformulas, Finset.mem_insert, Finset.mem_union] at hB
     grind [ImpFree.isNNIL]
 
-end FFL.Propositional.Formula
+end Formula
+
+/-- `NNIL` formulas. -/
+abbrev NNILFormula (α : Type*) := {A : Formula α // A.IsNNIL}
+
+end FFL.Propositional
 
 end

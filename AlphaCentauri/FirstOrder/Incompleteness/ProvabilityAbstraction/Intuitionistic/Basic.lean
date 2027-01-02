@@ -76,6 +76,30 @@ instance [𝔅.HBL1] [𝔅.HBL2] : 𝔅.Mono := ⟨fun h ↦ D2 ⨀ (D1 h)⟩
 instance [𝔅.HBL1] [𝔅.HBL2] : 𝔅.Ext :=
   ⟨fun h ↦ E_intro (mono <| K_left h) (mono <| K_right h)⟩
 
+section
+
+variable [𝔅.HBL1] [𝔅.HBL2] {ρ : Sentenceᵢ L₀}
+
+@[grind ←]
+lemma provable_imp_pr_neg_or {σ τ : Sentenceᵢ L} (h₁ : T₀ ⊢ ρ 🡒 𝔅 (∼σ)) (h₂ : T₀ ⊢ ρ 🡒 𝔅 (∼τ)) :
+    T₀ ⊢ ρ 🡒 𝔅 (∼(σ ⋎ τ)) :=
+  mdp₁ (C_trans h₁ <| C_trans (𝔅.mono or₃) 𝔅.D2) h₂
+
+lemma provable_imp_pr_neg_disj' {ι : Type*} {s : Finset ι} {σ : ι → Sentenceᵢ L}
+    (h : ∀ i ∈ s, T₀ ⊢ ρ 🡒 𝔅 (∼σ i)) : T₀ ⊢ ρ 🡒 𝔅 (∼⩖ i ∈ s, σ i) := by
+  have h' (l : List ι) (h : ∀ i ∈ l, T₀ ⊢ ρ 🡒 𝔅 (∼σ i)) : T₀ ⊢ ρ 🡒 𝔅 (∼l.disj' σ) := by
+    induction l with
+    | nil => exact dhyp <| 𝔅.D1 C_id
+    | cons i l ih =>
+      cases l with
+      | nil => exact h i (by simp)
+      | cons j l =>
+        rw [List.disj'_cons]
+        exact provable_imp_pr_neg_or (h i (by simp)) <| ih fun k hk ↦ h k (by simp [hk])
+  exact h' _ fun i hi ↦ h i (by simpa using hi)
+
+end
+
 end
 
 section
@@ -209,6 +233,12 @@ theorem formalized_löb_theorem : T₀ ⊢ 𝔅 (𝔅 σ 🡒 σ) 🡒 𝔅 σ :
   have h₂ : T ⊢ (𝔅 σ 🡒 σ) 🡒 𝔅.kreisel σ :=
     WeakerThan.pbl <| C_trans (CCC_of_C_left h₁) (K_right kreisel_spec)
   exact C_trans (mono h₂) h₁
+
+/-- Formalized Löb's theorem with a sentence `σ` that implies its own provability as a further
+assumption. -/
+theorem formalized_löb_theorem_of_imp_pr {σ τ : Sentenceᵢ L} (h : T₀ ⊢ σ 🡒 𝔅 σ) :
+    T₀ ⊢ 𝔅 (σ 🡒 𝔅 τ 🡒 τ) 🡒 σ 🡒 𝔅 τ :=
+  C_trans D2 <| C_trans (CCC_of_C_left h) (CCC_of_C_right formalized_löb_theorem)
 
 /-- `T₀` proves that a consistent system does not prove any unprovability statement. -/
 theorem formalized_unprovable_unprovability : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 (∼𝔅 σ) := by

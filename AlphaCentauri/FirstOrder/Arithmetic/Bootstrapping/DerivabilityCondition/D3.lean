@@ -247,6 +247,15 @@ lemma provableAtᵢ_rename_iff {P : V → Prop} (ψ : Semisentenceᵢ ℒₒᵣ 
   have e : (⌜(#(f i) : ClosedSemiterm ℒₒᵣ m)⌝ : V) = ^#((f i : ℕ) : V) := rfl
   rw [e, termSubst_bvar, numVec, matrixToVec_nth, h]
 
+@[simp, grind =]
+lemma FefermanProvableAtᵢ.bShift_iff {τ : ArithmeticSemisentence 1} {σ : Sentenceᵢ ℒₒᵣ}
+    {v : Fin 1 → V} :
+    FefermanProvableAtᵢ τ (Rew.bShift ▹ σ) v ↔ FefermanProvableᵢ τ (⌜σ⌝ : V) := by
+  have e : (Rew.bShift : Rew ℒₒᵣ Empty 0 Empty 1) = Rew.subst fun i ↦ #(Fin.elim0 i) :=
+    Rew.ext _ _ (fun i ↦ i.elim0) fun i ↦ i.elim
+  rw [e]
+  exact (provableAtᵢ_rename_iff σ _ fun i ↦ i.elim0).trans <| zero_iff (v := ![])
+
 /-! ## Values of terms -/
 
 section

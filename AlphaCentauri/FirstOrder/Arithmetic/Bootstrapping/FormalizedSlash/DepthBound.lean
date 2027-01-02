@@ -311,7 +311,7 @@ theorem exists_forall_depthDerivableAtᵢ_slashBound (hσ : σ ∈ s) {m : ℕ}
   have hγ : 𝗛𝗔 ⊢ ∀¹* ((slashLevelGraph s).valⁱ ⋏ ᵢ“↑m ≤ #1” 🡒 ᵢ“↑m ≤ #0”) := by
     rw [← toIntuitionistic_natCast_le, ← toIntuitionistic_natCast_le,
       ← Semiformula.toIntuitionistic_and]
-    apply provable_imp_of_models.{0} (by simp)
+    apply provable_imp_of_models (by simp)
     intro M _ _ v hv
     have hv : v 0 = slashLevel s (v 1) ∧ ↑m ≤ v 1 := by
       simpa [(slashLevel.defined s).df] using hv
@@ -340,7 +340,7 @@ lemma exists_provable_depthDerivabilityAt_atSlashLevel (hσ : σ ∈ s) {m : ℕ
       depthDerivabilityAt ⊤ (atSlashLevel s χ) ⇜ ![#1, #0]) := by
   obtain ⟨m, hm⟩ := exists_forall_depthDerivableAtᵢ_slashBound.{0} hσ h
   use m
-  have h := provable_imp_of_models.{0} (k := 2)
+  have h := provable_imp_of_models (k := 2)
     (φ := “↑m ≤ #1” ⋏ (slashBoundGraph s).val ⋏ depthDerivableAtᵢ ⊤ σ ⇜ ![#1])
     (ψ := depthDerivableAtᵢ ⊤ (atSlashLevel s χ) ⇜ ![#1, #0])
     (hierarchy_depthDerivableAtᵢ.rew _) fun M _ _ v hv ↦ by

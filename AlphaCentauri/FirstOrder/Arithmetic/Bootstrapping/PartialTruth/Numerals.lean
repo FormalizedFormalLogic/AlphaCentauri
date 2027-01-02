@@ -74,7 +74,7 @@ variable {Γ : Polarity} {s k : ℕ} {φ : ArithmeticSemisentence k}
 @[grind .]
 lemma provable_exs_prenexNumerals (hφ : ℬ[<, ℒₒᵣ].Hierarchy Γ (s + 1) φ) :
     𝗛𝗔 ⊢ ∀¹* ∃¹ (prenexNumeralsDef hφ).valⁱ :=
-  provable_of_models_pi2.{0} (ψ := ∃¹ (prenexNumeralsDef hφ).val) (by simp) fun M _ _ v ↦ by simp
+  provable_of_models (ψ := ∃¹ (prenexNumeralsDef hφ).val) (by simp) fun M _ _ v ↦ by simp
 
 /-- `𝗛𝗔` proves for every `𝚺ᴬ₁` formula `φ` that `φⁱ x` is equivalent to the truth of the sentence
 with the code `prenexNumerals hφ x`. -/
@@ -90,12 +90,12 @@ theorem provable_prenexNumerals_imp_partialTrue_iff (hφ : ℬ[<, ℒₒᵣ].Hie
     rw [← h₁] at h₂
     simpa [Semiformula.eval_substs, Function.comp_def, Matrix.constant_eq_singleton,
       (PartialTrue.sigma_defined 0).df] using h₂
-  have h₁ := provable_imp_of_models.{0}
+  have h₁ := provable_imp_of_models
     (φ := (prenexNumeralsDef hφ).val ⋏ (partialTrue 𝚺 0).val/[#0])
     (ψ := φ ⇜ fun i ↦ #i.succ) (hφ.rew _) fun M _ _ v h ↦ by
       rw [LogicalConnective.HomClass.map_and] at h
       exact (e M v h.1).mp h.2
-  have h₂ := provable_imp_of_models.{0}
+  have h₂ := provable_imp_of_models
     (φ := (prenexNumeralsDef hφ).val ⋏ φ ⇜ fun i ↦ #i.succ)
     (ψ := (partialTrue 𝚺 0).val/[#0]) ((partialTrue 𝚺 0).sigma_prop.rew _) fun M _ _ v h ↦ by
       rw [LogicalConnective.HomClass.map_and] at h

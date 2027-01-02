@@ -192,8 +192,10 @@ lemma forces_of_normalOf (hP : P.IsIntuitionistic) (h𝔸 : ∀ A ∈ 𝔸, x �
       exact hT y Rxy B hB
   exact h₁ x rfl
 
-/-- `Logic.normalOf 𝔸` is strongly sound if the formulas in `𝔸` are forced at every world `x` for
-which the sets of all worlds `y` with `x ⊏ y` contain `Logic.normalOf 𝔸`. -/
+/-- Let `P` be conversely well-founded, intuitionistic, closed under necessitation, and full for a
+set axiomatizing `Logic.normalOf 𝔸`. Then `Logic.normalOf 𝔸` is strongly sound if the formulas in
+`𝔸` are forced at every world `x` for which the sets of all worlds `y` with `x ⊏ y` contain
+`Logic.normalOf 𝔸`. -/
 theorem stronglySound_normalOf [IsConverseWellFounded κ P.MRel'] (hP : P.IsIntuitionistic)
     (hN : P.ClosedUnderNec) (hΔ : (Logic.normalOf 𝔸).IsAxiomatizing Δ) (hF : P.IsFull Δ)
     (h𝔸 : ∀ x : P.World, (∀ y : P.World, x ⊏ y → ∀ A, Logic.normalOf 𝔸 ⊢ A → P.theory y ⊢ A) →

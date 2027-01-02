@@ -157,6 +157,8 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.S
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.FvSubst
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.SlashTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Theory
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.ToClassical
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.ToClassical
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.BoundedQuantifier
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Conservativity

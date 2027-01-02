@@ -145,6 +145,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Conservativi
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Decidable
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Friedman
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Hierarchy
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.KleeneApplication
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.Kripke.Definable
@@ -357,6 +358,7 @@ public import AlphaCentauri.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.BinderNotation
+public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.BoundingHierarchy
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Coding
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Eq
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.FreeVariables
@@ -364,6 +366,7 @@ public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Friedman
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Harrop
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Open
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.RelSubst
+public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Rew
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.ToClassical
 public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
 public import AlphaCentauri.FirstOrder.Tarski.CountableModels

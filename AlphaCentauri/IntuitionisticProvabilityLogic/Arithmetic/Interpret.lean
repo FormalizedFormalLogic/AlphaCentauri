@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Basic
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Syntax.Intuitionistic.Coding
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Basic
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Coding
 public import AlphaCentauri.FirstOrder.Incompleteness.ProvabilityAbstraction.Intuitionistic.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
 
@@ -17,7 +17,8 @@ of the formulas all of whose interpretations it proves.
 
 namespace FFL.IntuitionisticProvabilityLogic
 
-open FirstOrder FirstOrder.ProvabilityAbstraction Formula
+open Entailment FirstOrder FirstOrder.ProvabilityAbstraction Formula
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {α : Type*} {L : Language} [L.ReferenceableByᵢ L] {T₀ T : Theoryᵢ L}
 
@@ -61,5 +62,50 @@ def _root_.FFL.FirstOrder.ArithmeticTheoryᵢ.provabilityLogicRelativeTo (T : Ar
 abbrev _root_.FFL.FirstOrder.ArithmeticTheoryᵢ.provabilityLogic (T : ArithmeticTheoryᵢ)
     {T₀ : ArithmeticTheoryᵢ} (𝔅 : Provabilityᵢ T₀ T) : Logic α :=
   T.provabilityLogicRelativeTo 𝔅 T
+
+/-! ### Realizations in a class of sentences -/
+
+/-- A realization sending every atom to the intuitionistic reading of a sentence in `Γ`. -/
+structure RealizationOn (α : Type*) (Γ : ArithmeticSentence → Prop) extends Realization α ℒₒᵣ where
+  mem : ∀ a, ∃ σ, Γ σ ∧ val a = σⁱ
+
+/-- - [AM18] -/
+abbrev Sigma1Realization (α : Type*) := RealizationOn α (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1)
+
+/-- The formulas whose interpretations by realizations in `Γ` are all provable in `U`. -/
+def _root_.FFL.FirstOrder.ArithmeticTheoryᵢ.provabilityLogicRelativeToOn (T : ArithmeticTheoryᵢ)
+    {T₀ : ArithmeticTheoryᵢ} (𝔅 : Provabilityᵢ T₀ T) (U : ArithmeticTheoryᵢ)
+    (Γ : ArithmeticSentence → Prop) : Logic α :=
+  {A | ∀ f : RealizationOn α Γ, U ⊢ A.interpret f.toRealization 𝔅}
+
+/-- For `Γ` the class of `𝚺ᴬ₁` sentences, this is the `𝚺ᴬ₁`-provability logic of `T`.
+
+- [AM18] -/
+abbrev _root_.FFL.FirstOrder.ArithmeticTheoryᵢ.provabilityLogicOn (T : ArithmeticTheoryᵢ)
+    {T₀ : ArithmeticTheoryᵢ} (𝔅 : Provabilityᵢ T₀ T) (Γ : ArithmeticSentence → Prop) : Logic α :=
+  T.provabilityLogicRelativeToOn 𝔅 T Γ
+
+section
+
+variable {T₀ T U : ArithmeticTheoryᵢ} {𝔅 : Provabilityᵢ T₀ T} {Γ Γ₁ Γ₂ : ArithmeticSentence → Prop}
+  {A : Formula α}
+
+lemma provabilityLogicRelativeTo_weakerThan_provabilityLogicRelativeToOn :
+    T.provabilityLogicRelativeTo 𝔅 U (α := α) ⪯ T.provabilityLogicRelativeToOn 𝔅 U Γ :=
+  ⟨fun _ hA f ↦ hA f.toRealization⟩
+
+lemma provabilityLogicRelativeToOn_weakerThan_of_imp (h : ∀ σ, Γ₁ σ → Γ₂ σ) :
+    T.provabilityLogicRelativeToOn 𝔅 U Γ₂ (α := α) ⪯ T.provabilityLogicRelativeToOn 𝔅 U Γ₁ :=
+  ⟨fun _ hA f ↦ hA ⟨f.toRealization, fun a ↦ (f.mem a).imp fun _ ↦ .imp_left (h _)⟩⟩
+
+instance : ModusPonens (T.provabilityLogicRelativeToOn 𝔅 U Γ (α := α)) :=
+  ⟨fun h₁ h₂ f ↦ h₁ f ⨀ h₂ f⟩
+
+@[grind ←]
+lemma provabilityLogicOn_nec [𝔅.HBL1] [T₀ ⪯ T] (h : T.provabilityLogicOn 𝔅 Γ ⊢ A) :
+    T.provabilityLogicOn 𝔅 Γ ⊢ □A :=
+  fun f ↦ WeakerThan.pbl (𝔅.D1 (h f))
+
+end
 
 end FFL.IntuitionisticProvabilityLogic

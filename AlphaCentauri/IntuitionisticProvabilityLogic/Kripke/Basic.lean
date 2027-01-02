@@ -66,6 +66,9 @@ instance [M.IsFiniteGL] : Finite M.World := IsFiniteGL.finite
 
 instance [M.IsFiniteGL] : M.IsGL where
 
+lemma IsGL.isFiniteGL [Finite M.World] [M.IsGL] : M.IsFiniteGL where
+  irrefl := (ConverseWellFounded.irrefl (r := M.MRel)).irrefl
+
 /-- `x ⊏ y ⊏ z` implies `y ≼ z`. -/
 class IsGathering (M : Model κ α) : Prop where
   gathering {x y z : M.World} : x ⊏ y → y ⊏ z → y ≼ z
@@ -90,6 +93,56 @@ noncomputable def terminalOf (M : Model κ α) [IsConverseWellFounded _ M.MRel] 
     { t // t ∈ X ∧ ∀ x ∈ X, ¬t ⊏ x } :=
   have h := ConverseWellFounded.iff_has_max.mp IsConverseWellFounded.cwf X hX
   ⟨h.choose, h.choose_spec⟩
+
+/-! ### Reachability -/
+
+section Reaches
+
+variable {x y z : M.World}
+
+/-- Some world sees `x`. -/
+def IsAccessible (x : M.World) : Prop := ∃ y : M.World, y ⊏ x
+
+@[grind →]
+lemma isAccessible_of_mRel (h : x ⊏ y) : IsAccessible y := ⟨x, h⟩
+
+/-- `x ◀ y` if `z ≼ y` for some `z` with `z = x` or `x ⊏ z`. -/
+def Reaches : M.World → M.World → Prop := Relation.Comp (Relation.ReflGen M.MRel) M.IRel
+
+@[inherit_doc]
+scoped infix:60 " ◀ " => Reaches
+
+@[grind =]
+lemma reaches_iff : x ◀ y ↔ x ≼ y ∨ ∃ z : M.World, x ⊏ z ∧ z ≼ y := by
+  simp [Reaches, Relation.Comp, Relation.reflGen_iff, or_and_right, exists_or]
+
+@[grind →] lemma reaches_of_iRel (h : x ≼ y) : x ◀ y := reaches_iff.mpr <| .inl h
+
+@[grind →]
+lemma reaches_of_mRel (h : x ⊏ y) : x ◀ y := reaches_iff.mpr <| .inr ⟨y, h, M.iRel_refl y⟩
+
+@[simp, grind .] lemma reaches_refl (x : M.World) : x ◀ x := reaches_of_iRel <| M.iRel_refl x
+
+instance : Std.Refl (Reaches (M := M)) := ⟨reaches_refl⟩
+
+@[grind →]
+lemma mRel_of_reaches_mRel [IsTrans _ M.MRel] (h₁ : x ◀ y) (h₂ : y ⊏ z) : x ⊏ z := by
+  rcases reaches_iff.mp h₁ with h₁ | ⟨w, Rxw, Rwy⟩
+  · exact M.mRel_of_iRel_mRel h₁ h₂
+  · exact _root_.trans Rxw <| M.mRel_of_iRel_mRel Rwy h₂
+
+instance [IsTrans _ M.MRel] : IsTrans _ (Reaches (M := M)) where
+  trans x y z h₁ h₂ := by
+    rcases reaches_iff.mp h₂ with h₂ | ⟨w, Ryw, Rwz⟩
+    · grind
+    · exact reaches_iff.mpr <| .inr ⟨w, mRel_of_reaches_mRel h₁ Ryw, Rwz⟩
+
+/-- `y` sees `x`, and every world that sees `x` reaches `y`. -/
+structure IsImmediatePredecessor (y x : M.World) : Prop where
+  mRel : y ⊏ x
+  reaches {z : M.World} : z ⊏ x → z ◀ y
+
+end Reaches
 
 end Model
 
@@ -133,6 +186,11 @@ scoped notation:55 x:56 " ⊮ " A:56 => ¬Forces _ x A
 @[grind =] lemma forces_box : x ⊩ □A ↔ ∀ y, x ⊏ y → y ⊩ A := Iff.rfl
 
 @[grind =]
+lemma forces_iff : x ⊩ A 🡘 B ↔ ∀ y, x ≼ y → (y ⊩ A ↔ y ⊩ B) :=
+  ⟨fun h y Rxy ↦ ⟨h.1 y Rxy, h.2 y Rxy⟩,
+    fun h ↦ ⟨fun y Rxy ↦ (h y Rxy).mp, fun y Rxy ↦ (h y Rxy).mpr⟩⟩
+
+@[grind =]
 lemma not_forces_box : x ⊮ □A ↔ ∃ y, x ⊏ y ∧ y ⊮ A := by simp [forces_box]
 
 @[grind →]
@@ -153,6 +211,11 @@ lemma forces_conj₂ : {l : List (Formula α)} → (x ⊩ ⋀l ↔ ∀ B ∈ l, 
 @[simp, grind =]
 lemma forces_conj {Γ : FormulaFinset α} : x ⊩ Γ.conj ↔ ∀ B ∈ Γ, x ⊩ B := by
   simp [Finset.conj, forces_conj₂]
+
+@[simp, grind =]
+lemma forces_conj' {ι : Type*} {s : Finset ι} {f : ι → Formula α} :
+    (x ⊩ ⩕ i ∈ s, f i) ↔ ∀ i ∈ s, x ⊩ f i := by
+  simp [Finset.conj', List.conj', forces_conj₂]
 
 lemma forces_disj₂ : {l : List (Formula α)} → (x ⊩ ⋁l ↔ ∃ B ∈ l, x ⊩ B)
   | [] => by simp
@@ -191,7 +254,7 @@ variable {κ α β : Type*}
 def subst (M : Model κ α) (s : Substitution β α) : Model κ β where
   IRel' := M.IRel'
   MRel' := M.MRel'
-  Val' x a := x ⊩[M] s a
+  Val' x a := x ⊩ s a
   iRel_refl := M.iRel_refl
   iRel_trans := M.iRel_trans
   val_persistent h ha := Forces.mono (M := M) h ha
@@ -199,7 +262,7 @@ def subst (M : Model κ α) (s : Substitution β α) : Model κ β where
 
 variable {M : Model κ α} {s : Substitution β α}
 
-lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩[M] A⟦s⟧ := by
+lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩ A⟦s⟧ := by
   induction A generalizing x with
   | atom | falsum => rfl
   | and A B ihA ihB => exact and_congr ihA ihB
@@ -207,9 +270,67 @@ lemma forces_subst {x : M.World} {A : Formula β} : x ⊩[M.subst s] A ↔ x ⊩
   | imp A B ihA ihB => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
   | box A ih => exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih
 
+lemma forces_subst_congr [IsTrans _ M.MRel] {t : Substitution β α} {A : Formula β} {x : M.World}
+    (h₁ : ∀ b, A.ModalizedIn b ∨ x ⊩ s b 🡘 t b) (h₂ : ∀ b, x ⊩ □(s b 🡘 t b)) :
+    x ⊩ A⟦s⟧ ↔ x ⊩ A⟦t⟧ := by
+  induction A generalizing x with
+  | atom b => exact forces_iff.mp ((h₁ b).resolve_left (· rfl)) x (M.iRel_refl x)
+  | falsum => rfl
+  | and A B ihA ihB => exact and_congr (ihA (by grind) h₂) (ihB (by grind) h₂)
+  | or A B ihA ihB => exact or_congr (ihA (by grind) h₂) (ihB (by grind) h₂)
+  | imp A B ihA ihB =>
+    exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦ imp_congr
+      (ihA (by grind) fun b ↦ (h₂ b).mono Rxy) (ihB (by grind) fun b ↦ (h₂ b).mono Rxy)
+  | box A ih =>
+    exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦
+      ih (fun b ↦ .inr <| h₂ b y Rxy) fun b z Ryz ↦ h₂ b z (IsTrans.trans _ _ _ Rxy Ryz)
+
 instance [M.IsGL] : (M.subst s).IsGL where
   toIsTrans := inferInstanceAs (IsTrans _ M.MRel)
   toIsConverseWellFounded := inferInstanceAs (IsConverseWellFounded _ M.MRel)
+
+instance [M.IsGathering] : (M.subst s).IsGathering where
+  gathering := IsGathering.gathering (M := M)
+
+end Model
+
+/-! ### Pullback -/
+
+namespace Model
+
+open World
+
+variable {κ κ' α : Type*} {M : Model κ α} {f : κ' → κ} {A : Formula α}
+
+/-- The model on `κ'` whose relations and valuation are those of `M` at the images under `f`. -/
+def comap (M : Model κ α) (f : κ' → κ) : Model κ' α where
+  IRel' x y := M.IRel' (f x) (f y)
+  MRel' x y := M.MRel' (f x) (f y)
+  Val' x := M.Val' (f x)
+  iRel_refl x := M.iRel_refl (f x)
+  iRel_trans := M.iRel_trans
+  val_persistent := M.val_persistent
+  mRel_of_iRel_mRel := M.mRel_of_iRel_mRel
+
+@[grind =] lemma comap_iRel {x y : (M.comap f).World} : x ≼ y ↔ IRel (M := M) (f x) (f y) := Iff.rfl
+
+@[grind =] lemma comap_mRel {x y : (M.comap f).World} : x ⊏ y ↔ MRel (M := M) (f x) (f y) := Iff.rfl
+
+lemma forces_comap (hf : f.Surjective) {x : κ'} : x ⊩[M.comap f] A ↔ f x ⊩[M] A := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB =>
+    apply Iff.trans _ hf.forall.symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ imp_congr ihA ihB
+  | box A ih =>
+    apply Iff.trans _ hf.forall.symm
+    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih
+
+lemma models_comap (hf : f.Surjective) : M.comap f ⊧ A ↔ M ⊧ A := by
+  apply Iff.trans _ hf.forall.symm
+  exact forall_congr' fun _ ↦ forces_comap hf
 
 end Model
 
@@ -339,6 +460,37 @@ lemma forcesSequent_impL (h₁ : x ⊩ (Γ ⟹ insert A Δ)) (h₂ : x ⊩ (inse
   rcases Finset.mem_insert.mp hC with rfl | hC
   · exact h₂ <| (Finset.forall_mem_insert _ _ _).mpr ⟨hAB x (M.iRel_refl x) hxC, hΓ⟩
   · exact ⟨C, hC, hxC⟩
+
+lemma forcesSequent_boxK (h : ∀ y, x ⊏ y → y ⊩ (Γ ⟹ {A})) : x ⊩ (Γ.box ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  intro y Rxy
+  simpa using h y Rxy fun C hC ↦ hx _ (Finset.mem_image_of_mem _ hC) y Rxy
+
+private lemma forces_union_box [IsTrans _ M.MRel] {y : M.World} (hx : ∀ C ∈ Γ.box, x ⊩ C)
+    (Rxy : x ⊏ y) : ∀ C ∈ Γ ∪ Γ.box, y ⊩ C := by
+  simp only [Finset.mem_union, Finset.mem_image]
+  rintro C (hC | ⟨C, hC, rfl⟩)
+  · exact hx _ (Finset.mem_image_of_mem _ hC) y Rxy
+  · exact fun z Ryz ↦ hx _ (Finset.mem_image_of_mem _ hC) z (IsTrans.trans _ _ _ Rxy Ryz)
+
+lemma forcesSequent_boxK4 [IsTrans _ M.MRel] (h : ∀ y, x ⊏ y → y ⊩ (Γ ∪ Γ.box ⟹ {A})) :
+    x ⊩ (Γ.box ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  intro y Rxy
+  simpa using h y Rxy <| forces_union_box hx Rxy
+
+lemma forcesSequent_boxGL [M.IsGL] (h : ∀ y, x ⊏ y → y ⊩ (insert (□A) (Γ ∪ Γ.box) ⟹ {A})) :
+    x ⊩ (Γ.box ⟹ {□A}) := by
+  intro hx
+  use □A, Finset.mem_singleton_self _
+  by_contra hA
+  obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA
+  obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := M.terminalOf {y | x ⊏ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩
+  have h₁ : t ⊩ □A := fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz
+  apply ht
+  simpa using h t Rxt <| (Finset.forall_mem_insert _ _ _).mpr ⟨h₁, forces_union_box hx Rxt⟩
 
 @[grind →]
 lemma forcesSequent_cut {Γ₁ Γ₂ Δ₁ Δ₂ : FormulaFinset α}

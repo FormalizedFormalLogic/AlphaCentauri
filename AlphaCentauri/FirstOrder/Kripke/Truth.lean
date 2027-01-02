@@ -7,8 +7,8 @@ public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 /-!
 # The classical structure on the domain of a world
 
-Each world `w` of a Kripke model carries a classical structure on its domain `K.Domain w`. A
-classical formula `φ` is true there if `w` forces its intuitionistic reading `φⁱ`.
+Each world `x` of a Kripke model carries a classical structure on its domain `K.Domain x`. A
+classical formula `φ` is true there if `x` forces its intuitionistic reading `φⁱ`.
 -/
 
 namespace FFL.FirstOrder.Kripke.Structure
@@ -17,84 +17,91 @@ open scoped FFL.FirstOrder.KripkeStructure
 
 variable {L : Language} {K : Kripke.Structure L} {ξ : Type*} {n : ℕ}
 
-instance (w : K) : Nonempty (K.Domain w) := (K.domain_nonempty w).to_subtype
+instance (x : K.World) : Nonempty (K.Domain x) := (K.domain_nonempty x).to_subtype
 
-/-- The classical structure of the world `w` on its domain. -/
+/-- The classical structure of the world `x` on its domain. -/
 @[instance_reducible]
-def domainStructure (w : K) : Tarski.Structure L (K.Domain w) where
-  func _ f x := ⟨(K.str w).func f fun i ↦ x i, K.func_mem w f fun i ↦ (x i).property⟩
-  rel _ R x := (K.str w).rel R fun i ↦ x i
+def domainStructure (x : K.World) : Tarski.Structure L (K.Domain x) where
+  func _ f a := ⟨(K.str x).func f fun i ↦ a i, K.func_mem x f fun i ↦ (a i).property⟩
+  rel _ R a := (K.str x).rel R fun i ↦ a i
 
-variable {w : K} {bv : Fin n → K.Domain w} {fv : ξ → K.Domain w}
-
-@[simp, grind =]
-lemma coe_domainStructure_func {k} (f : L.Func k) (x : Fin k → K.Domain w) :
-    ((K.domainStructure w).func f x : K.Carrier) = (K.str w).func f fun i ↦ x i := rfl
+variable {x : K.World} {bv : Fin n → K.Domain x} {fv : ξ → K.Domain x}
 
 @[simp, grind =]
-lemma domainStructure_rel {k} (R : L.Rel k) (x : Fin k → K.Domain w) :
-    (K.domainStructure w).rel R x ↔ (K.str w).rel R fun i ↦ x i := Iff.rfl
+lemma coe_domainStructure_func {k} (f : L.Func k) (a : Fin k → K.Domain x) :
+    ((K.domainStructure x).func f a : K.Carrier) = (K.str x).func f fun i ↦ a i := rfl
+
+@[simp, grind =]
+lemma domainStructure_rel {k} (R : L.Rel k) (a : Fin k → K.Domain x) :
+    (K.domainStructure x).rel R a ↔ (K.str x).rel R fun i ↦ a i := Iff.rfl
 
 @[simp, grind =]
 lemma coe_val_domainStructure (t : Semiterm L ξ n) :
-    ((t.val (s := K.domainStructure w) bv fv : K.Domain w) : K.Carrier) =
-      K.val w (fun i ↦ bv i) (fun x ↦ fv x) t := by
+    ((t.val (s := K.domainStructure x) bv fv : K.Domain x) : K.Carrier) =
+      K.val x (fun i ↦ bv i) (fun i ↦ fv i) t := by
   induction t with
-  | bvar x => rfl
-  | fvar x => rfl
-  | func f u ih => exact congrArg ((K.str w).func f) (funext ih)
+  | bvar i => rfl
+  | fvar i => rfl
+  | func f u ih => exact congrArg ((K.str x).func f) (funext ih)
 
-/-- If the world `w` forces the intuitionistic reading `φⁱ`, then `φ` is true in the classical
-structure on the domain of `w`. -/
+/-- If the world `x` forces the intuitionistic reading `φⁱ`, then `φ` is true in the classical
+structure on the domain of `x`. -/
 theorem Forces.eval_of_toIntuitionistic {φ : Semiformula L ξ n}
-    (h : w ⊩[fun i ↦ bv i|fun x ↦ fv x] φⁱ) : φ.Eval (s := K.domainStructure w) bv fv := by
-  have hcons : ∀ {m} (x : K.Domain w) (b : Fin m → K.Domain w),
-      (fun i ↦ ((x :> b) i : K.Carrier)) = (x : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
+    (h : x ⊩[fun i ↦ bv i|fun i ↦ fv i] φⁱ) : φ.Eval (s := K.domainStructure x) bv fv := by
+  have hcons : ∀ {m} (a : K.Domain x) (b : Fin m → K.Domain x),
+      (fun i ↦ ((a :> b) i : K.Carrier)) = (a : K.Carrier) :> fun i ↦ (b i : K.Carrier) :=
     fun _ _ ↦ funext <| Fin.cases rfl fun _ ↦ rfl
   induction φ using Semiformula.rec' with
   | hverum => trivial
   | hfalsum => exact (Forces.falsum h).elim
   | hrel R t => simpa [Semiformula.eval_rel', Forces.rel] using h
   | hnrel R t =>
-    simpa [Semiformula.eval_nrel', Forces.rel] using Forces.not.mp h w le_rfl
+    simpa [Semiformula.eval_nrel', Forces.rel] using Forces.not.mp h x (K.rel_refl x)
   | hand φ ψ ihφ ihψ => simpa using ⟨ihφ h.1, ihψ h.2⟩
   | hor φ ψ ihφ ihψ => simpa using h.imp ihφ ihψ
   | hall φ ih =>
     rw [Semiformula.eval_all]
-    intro x
+    intro a
     apply ih
     rw [hcons]
-    exact h w le_rfl x x.property
+    exact h x (K.rel_refl x) a a.property
   | hexs φ ih =>
-    obtain ⟨x, hx, h⟩ := h
+    obtain ⟨a, ha, h⟩ := h
     rw [Semiformula.eval_ex]
-    use ⟨x, hx⟩
+    use ⟨a, ha⟩
     apply ih
     rwa [hcons]
 
 /-- No world forces the intuitionistic readings of both `φ` and `∼φ`. -/
 lemma Forces.not_toIntuitionistic_neg {φ : Semiformula L ξ n}
-    (h : w ⊩[fun i ↦ bv i|fun x ↦ fv x] φⁱ) : w ⊮[fun i ↦ bv i|fun x ↦ fv x] (∼φ)ⁱ := fun h' ↦ by
+    (h : x ⊩[fun i ↦ bv i|fun i ↦ fv i] φⁱ) :
+    x ⊮[fun i ↦ bv i|fun i ↦ fv i] (∼φ)ⁱ := fun h' ↦ by
   have h₁ := h'.eval_of_toIntuitionistic
   rw [LogicalConnective.HomClass.map_neg] at h₁
   exact h₁ h.eval_of_toIntuitionistic
 
 lemma Forces.toIntuitionistic_subst {m : ℕ} {φ : Semisentence L m} {bv : Fin n → K.Carrier}
-    {t : Fin m → ClosedSemiterm L n} (ht : ∀ i, K.Stable w bv Empty.elim (t i)) :
-    w ⊩[bv|Empty.elim] (φ ⇜ t)ⁱ ↔
-      w ⊩[fun i ↦ K.val w bv Empty.elim (t i)|Empty.elim] φⁱ := by
+    {t : Fin m → ClosedSemiterm L n} (ht : ∀ i, K.Stable x bv Empty.elim (t i)) :
+    x ⊩[bv|Empty.elim] (φ ⇜ t)ⁱ ↔
+      x ⊩[fun i ↦ K.val x bv Empty.elim (t i)|Empty.elim] φⁱ := by
   rw [Rewriting.subst, Semiformula.toIntuitionistic_rew]
-  apply (Forces.rew (by simpa using ht) fun x ↦ x.elim).trans
+  apply (Forces.rew (by simpa using ht) fun i ↦ i.elim).trans
   apply iff_of_eq
   congr 1
 
+lemma Forces.toIntuitionistic_subst_of_val_eq {m : ℕ} {φ : Semisentence L m}
+    {bv : Fin n → K.Carrier} {bv' : Fin m → K.Carrier} {t : Fin m → ClosedSemiterm L n}
+    (ht : ∀ i, K.Stable x bv Empty.elim (t i)) (h : ∀ i, K.val x bv Empty.elim (t i) = bv' i) :
+    x ⊩[bv|Empty.elim] (φ ⇜ t)ⁱ ↔ x ⊩[bv'|Empty.elim] φⁱ := by
+  rw [toIntuitionistic_subst ht, funext h]
+
 /-- If the intuitionistic reading of `σ` holds in a Kripke model, then `σ` is true in the classical
 structure on the domain of every world. -/
-lemma domainStructure_models_of_models_toIntuitionistic {σ : Sentence L} (h : K ⊧ σⁱ) (w : K) :
-    (K.domainStructure w).toStruc ⊧ σ := by
+lemma domainStructure_models_of_models_toIntuitionistic {σ : Sentence L} (h : K ⊧ σⁱ)
+    (x : K.World) : (K.domainStructure x).toStruc ⊧ σ := by
   apply Forces.eval_of_toIntuitionistic
-  rw [Matrix.empty_eq fun i : Fin 0 ↦ ((![] : Fin 0 → K.Domain w) i : K.Carrier),
-    Subsingleton.elim (fun x : Empty ↦ ((x.elim : K.Domain w) : K.Carrier)) Empty.elim]
-  exact h w
+  rw [Matrix.empty_eq fun i : Fin 0 ↦ ((![] : Fin 0 → K.Domain x) i : K.Carrier),
+    Subsingleton.elim (fun i : Empty ↦ ((i.elim : K.Domain x) : K.Carrier)) Empty.elim]
+  exact h x
 
 end FFL.FirstOrder.Kripke.Structure

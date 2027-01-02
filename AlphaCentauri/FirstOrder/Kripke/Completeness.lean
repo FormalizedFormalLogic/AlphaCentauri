@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.LJ.Theory
 public import AlphaCentauri.FirstOrder.Kripke.Completeness.CanonicalModel
 public import AlphaCentauri.FirstOrder.Kripke.Soundness
 
@@ -26,17 +27,17 @@ theorem Theoryᵢ.complete {L : Language.{u}} [∀ k, Countable (L.Func k)] [∀
   intro h
   by_contra hσ
   rw [Theoryᵢ.provable_iff_derivable] at hσ
-  have hfv : ∀ τ : Sentenceᵢ L, ∀ x ∈ (τ : Propositionᵢ L).freeVariables, x ∈ (∅ : Set ℕ) := by
+  have hfv : ∀ τ : Sentenceᵢ L, ∀ i ∈ (τ : Propositionᵢ L).freeVariables, i ∈ (∅ : Set ℕ) := by
     simp
-  obtain ⟨w₀, -, -, hw₀⟩ := exists_world (T := T) (C := ∅)
+  obtain ⟨x₀, -, -, hx₀⟩ := exists_world (T := T) (C := ∅)
     (by simpa using Set.infinite_univ) (Γ := Rewriting.emb '' T)
     (by rintro _ ⟨τ, -, rfl⟩; exact hfv τ) (fun τ hτ ↦ Set.mem_image_of_mem _ hτ) (hfv σ) hσ
-  have : Nonempty (World T) := ⟨w₀⟩
-  have key : ∀ (w : (model T).World) (τ : Sentenceᵢ L),
-      w ⊩[![]|Empty.elim] τ ↔ (τ : Propositionᵢ L) ∈ w.theory := fun w τ ↦
-    Kripke.Structure.Forces.emb.symm.trans <| truth w fun x hx ↦ (hfv τ x hx).elim
-  have hT : model T ⊧* T := ⟨fun τ hτ w ↦ (key w τ).mpr (w.subset τ hτ)⟩
-  exact hw₀ <| (key w₀ σ).mp <| h (model T) hT w₀
+  have : Nonempty (World T) := ⟨x₀⟩
+  have key : ∀ (x : (model T).World) (τ : Sentenceᵢ L),
+      x ⊩ τ ↔ (τ : Propositionᵢ L) ∈ x.theory := fun x τ ↦
+    Kripke.Structure.Forces.emb.symm.trans <| truth x fun i hi ↦ (hfv τ i hi).elim
+  have hT : model T ⊧* T := ⟨fun τ hτ x ↦ (key x τ).mpr (x.subset τ hτ)⟩
+  exact hx₀ <| (key x₀ σ).mp <| h (model T) hT x₀
 
 /-- A theory over a countable language proves a sentence if and only if every Kripke model of the
 theory satisfies it. -/
@@ -45,5 +46,48 @@ lemma Theoryᵢ.provable_iff_kripke {L : Language.{u}} [∀ k, Countable (L.Func
     [∀ k, Countable (L.Rel k)] {T : Theoryᵢ L} {σ : Sentenceᵢ L} :
     T ⊢ σ ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T → K ⊧ σ :=
   ⟨fun b K h ↦ K.sound_theory b h, Theoryᵢ.complete⟩
+
+/-! ### Universal closures -/
+
+section
+
+variable {L : Language.{u}} [∀ k, Countable (L.Func k)] [∀ k, Countable (L.Rel k)]
+  {T : Theoryᵢ L} {n : ℕ} {φ ψ χ : Semisentenceᵢ L n}
+
+lemma Theoryᵢ.provable_allClosure_iff_kripke :
+    T ⊢ ∀¹* φ ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T → ∀ (x : K.World) (bv : Fin n → K.Carrier),
+      (∀ i, bv i ∈ K.Domain x) → x ⊩[bv|Empty.elim] φ := by
+  rw [provable_iff_kripke]
+  exact ⟨fun h K hK x _ hbv ↦ (h K hK x).of_allClosure hbv,
+    fun h K hK _ ↦ .allClosure fun y _ bv hbv ↦ h K hK y bv hbv⟩
+
+lemma Theoryᵢ.provable_allClosure_imp_iff_kripke :
+    T ⊢ ∀¹* (φ 🡒 ψ) ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T →
+      ∀ (x : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain x) →
+        x ⊩[bv|Empty.elim] φ → x ⊩[bv|Empty.elim] ψ := by
+  rw [provable_allClosure_iff_kripke]
+  exact ⟨fun h K hK x bv hbv ↦ h K hK x bv hbv x (K.rel_refl x),
+    fun h K hK _ bv hbv y hy ↦ h K hK y bv fun i ↦ K.domain_monotone hy (hbv i)⟩
+
+lemma Theoryᵢ.provable_allClosure_iff_iff_kripke :
+    T ⊢ ∀¹* (φ 🡘 ψ) ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T →
+      ∀ (x : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain x) →
+        (x ⊩[bv|Empty.elim] φ ↔ x ⊩[bv|Empty.elim] ψ) := by
+  rw [LogicalConnective.iff, provable_allClosure_and_iff, provable_allClosure_imp_iff_kripke,
+    provable_allClosure_imp_iff_kripke]
+  grind
+
+lemma Theoryᵢ.provable_allClosure_imp_iff_iff_kripke :
+    T ⊢ ∀¹* (χ 🡒 (φ 🡘 ψ)) ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T →
+      ∀ (x : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain x) →
+        x ⊩[bv|Empty.elim] χ → (x ⊩[bv|Empty.elim] φ ↔ x ⊩[bv|Empty.elim] ψ) := by
+  simp only [provable_allClosure_imp_iff_kripke, Kripke.Structure.Forces.iff]
+  constructor
+  · intro h K hK x bv hbv hχ
+    exact h K hK x bv hbv hχ x (K.rel_refl x)
+  · intro h K hK x bv hbv hχ y hy
+    exact h K hK y bv (fun i ↦ K.domain_monotone hy (hbv i)) (hχ.monotone hbv (by simp) hy)
+
+end
 
 end FFL.FirstOrder

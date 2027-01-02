@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.LJ.Theory
 public import AlphaCentauri.FirstOrder.LJ.ToClassical
 public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.Friedman
@@ -187,14 +188,12 @@ def friedmanOfToIntuitionistic : (φ : Proposition L) → (A : Propositionᵢ L)
   | ∀¹ φ, A =>
     allMap (φ := φⁱ) (ψ := φᴺ^[Rew.bShift ▹ A])
       ((friedmanOfToIntuitionistic (free φ) (shift A)).cast
-        (by simp)
-        (by simp [Semiformulaᵢ.free_friedmanTranslation, Semiformula.rew_doubleNegation]))
+        (by simp) (by simp [Semiformulaᵢ.free_friedmanTranslation]))
   | ∃¹ φ, A =>
     cutOne
       (exsMap (φ := φⁱ) (ψ := φᴺ^[Rew.bShift ▹ A])
         ((friedmanOfToIntuitionistic (free φ) (shift A)).cast
-          (by simp)
-          (by simp [Semiformulaᵢ.free_friedmanTranslation, Semiformula.rew_doubleNegation])))
+          (by simp) (by simp [Semiformulaᵢ.free_friedmanTranslation])))
       (exsImp (φᴺ^[Rew.bShift ▹ A]) A)
   termination_by φ _ => φ.complexity
 
@@ -263,5 +262,52 @@ def friedmanTranslation {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
         (by cases Ξ <;> simp [Head.shift, Semiformulaᵢ.shift_friedmanTranslation]))).cast (by simp)
 
 end LJ.Derivation
+
+namespace Theoryᵢ.Derivable
+
+open Rewriting LawfulSyntacticRewriting Semiformulaᵢ
+
+variable {T : Theoryᵢ L} {Γ : LJ.Sequent L} {Ξ : LJ.Head L}
+
+/-- If the Friedman translation of every axiom of `T` is derivable from `T`, then the Friedman
+translation of a derivable sequent is derivable, where an empty succedent becomes `A`. -/
+lemma friedmanTranslation
+    (hT : ∀ (A : Propositionᵢ L), ∀ σ ∈ T, 0 ⊢ᴵ[T] some ((σ : Propositionᵢ L)^[A]))
+    (h : Γ ⊢ᴵ[T] Ξ) (A : Propositionᵢ L) : Γ.map (·^[A]) ⊢ᴵ[T] some (Ξ.elim A (·^[A])) := by
+  obtain ⟨Δ, hΔ, ⟨d⟩⟩ := h
+  apply cut_derivable (Δ := (Δ.map Rewriting.emb).map (·^[A]))
+  · intro ψ hψ
+    rw [Multiset.map_map] at hψ
+    obtain ⟨σ, hσ, rfl⟩ := Multiset.mem_map.mp hψ
+    exact hT A σ (hΔ σ hσ)
+  · exact of_lj <| (d.friedmanTranslation A).cast (by rw [Multiset.map_add])
+
+/-- The Friedman translation of a universal closure is derivable if the Friedman translations of all
+its instances are. -/
+lemma friedmanTranslation_allClosure {k : ℕ} {χ : Semipropositionᵢ L k}
+    (h : ∀ (w : Fin k → SyntacticTerm L) (f : ℕ → SyntacticTerm L) (A : Propositionᵢ L),
+      0 ⊢ᴵ[T] some ((Rew.bind w f ▹ χ)^[A])) (A : Propositionᵢ L) :
+    0 ⊢ᴵ[T] some ((∀¹* χ)^[A]) := by
+  induction k with
+  | zero =>
+    have e : Rew.bind ![] (&·) = (Rew.id : Rew L ℕ 0 ℕ 0) := by
+      ext x
+      · exact x.elim0
+      · simp
+    simpa [e] using h ![] (&·) A
+  | succ k ih =>
+    apply ih (χ := ∀¹ χ)
+    intro w f A
+    rw [Rewriting.app_all, friedmanTranslation_all]
+    apply all_intro
+    have e : (Rew.free.comp (Rew.bind w f).q : Rew L ℕ (k + 1) ℕ 0) =
+        Rew.bind (&0 :> fun i ↦ Rew.shift (w i)) fun x ↦ Rew.shift (f x) := by
+      ext x
+      · cases x using Fin.cases <;> simp [Rew.comp_app]
+      · simp [Rew.comp_app]
+    rw [free_friedmanTranslation, ← TransitiveRewriting.comp_app, e]
+    exact h _ _ _
+
+end Theoryᵢ.Derivable
 
 end FFL.FirstOrder

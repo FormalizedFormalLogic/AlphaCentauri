@@ -1,5 +1,6 @@
 module
 
+public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
 public import AlphaCentauri.FirstOrder.Syntax.Intuitionistic.ToClassical
 public import Foundation.FirstOrder.LJ.GoedelGentzen
 
@@ -57,6 +58,23 @@ def exsToNeg {φ : Semipropositionᵢ L 1} :
       cast (specialize (eta (∀¹ ∼shift φ)) &0) rfl (by simp [neg_def])
   cast (negativeExists (Γ := 0) (Ξ := (∼(∀¹ ∼φ) : Propositionᵢ L)) (φ := φ) <|
     cast d (by simp) (by simp [neg_def])) (by simp) rfl
+
+/-- The intuitionistic reading of a classical proposition derives its negative translation. -/
+def doubleNegationOfToIntuitionistic : (φ : Proposition L) → ⦃φⁱ⦄ ⊢ᴸᴶ¹ φᴺ
+  | ⊤ => positiveImply ((eta ⊥).weakening (φ := ⊤)).cast
+  | ⊥ => eta _
+  | .rel r v => dni (eta _)
+  | .nrel r v => eta _
+  | φ ⋏ ψ => andMap (doubleNegationOfToIntuitionistic φ) (doubleNegationOfToIntuitionistic ψ)
+  | φ ⋎ ψ =>
+    cutOne (orMap (doubleNegationOfToIntuitionistic φ) (doubleNegationOfToIntuitionistic ψ)) orToNeg
+  | ∀¹ φ =>
+    allMap (φ := φⁱ) (ψ := φᴺ)
+      ((doubleNegationOfToIntuitionistic (free φ)).cast (by simp) (by simp))
+  | ∃¹ φ =>
+    cutOne (exsMap (φ := φⁱ) (ψ := φᴺ)
+      ((doubleNegationOfToIntuitionistic (free φ)).cast (by simp) (by simp))) exsToNeg
+  termination_by φ => φ.complexity
 
 def dnAnd {φ ψ : Propositionᵢ L} :
     ⦃∼∼φ ⋏ ∼∼ψ⦄ ⊢ᴸᴶ¹ (∼∼(φ ⋏ ψ) : Propositionᵢ L) :=
@@ -116,8 +134,7 @@ def ofCoherent : (φ : Propositionᵢ L) → φ.IsCoherent →
     let e₂ : ⦃(∼free φ : Propositionᵢ L)⦄ ⊢ᴸᴶ¹ (∼((free φ)ᶜ)ᴺ : Propositionᵢ L) :=
       cutOne (dni (eta _)) (contrapose (ofCoherent (free φ) hφ))
     let e : ⦃(∼(∃¹ φ) : Propositionᵢ L)⦄ ⊢ᴸᴶ¹ ∀¹ ∼(φᶜ)ᴺ :=
-      positiveForall <| cast (cutOne e₁ e₂) (by simp [neg_def])
-        (by simp [neg_def, Semiformula.rew_doubleNegation])
+      positiveForall <| cast (cutOne e₁ e₂) (by simp [neg_def]) (by simp [neg_def])
     cast (contrapose e) (by simp [neg_def])
   | ∀¹ _, h => False.elim (IsCoherent.not_all h)
   termination_by φ => φ.complexity
@@ -147,12 +164,10 @@ def ofHasCoherentAntecedents : (φ : Propositionᵢ L) → φ.HasCoherentAnteced
       (by simp [χ, Semiformula.doubleNegation_imply])
   | ∀¹ φ, h =>
     cast (allMap (ψ := (φᶜ)ᴺ)
-      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl
-      (by simp [Semiformula.rew_doubleNegation]))) rfl (by simp)
+      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl (by simp))) rfl (by simp)
   | ∃¹ φ, h =>
     cast (cutOne (exsMap (ψ := (φᶜ)ᴺ)
-      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl
-      (by simp [Semiformula.rew_doubleNegation])))
+      (cast (ofHasCoherentAntecedents (free φ) (by simp_all)) rfl (by simp)))
       (exsToNeg (φ := (φᶜ)ᴺ))) rfl (by simp)
   termination_by φ => φ.complexity
 

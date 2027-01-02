@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
 
 @[expose] public section
 /-!
@@ -17,27 +17,26 @@ namespace Theoryᵢ
 variable (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1]
 
 /-- Gödel's second incompleteness theorem. -/
-theorem consistent_unprovable [𝗛𝗔 ⪯ T] [Consistent T] : T ⊬ T.standardProvability.con :=
+theorem consistent_unprovable [𝗛𝗔 ⪯ T] [Consistent T] : T ⊬ 𝔅[T].con :=
   Provabilityᵢ.con_unprovable
 
 /-- The consistency of `T` is irrefutable in `T`. -/
 theorem inconsistent_unprovable [T.HierarchyClassicalSoundOn 𝚺 1]
-    [T.HierarchyClassicalDNERuleOn 𝚺 1] : T ⊬ ∼T.standardProvability.con :=
+    [T.HierarchyClassicalDNERuleOn 𝚺 1] : T ⊬ ∼𝔅[T].con :=
   Provabilityᵢ.con_unrefutable
 
 /-- The consistency of `T` is irrefutable in `𝗛𝗔`. -/
-theorem inconsistent_unprovable_heytingArithmetic [Consistent T] :
-    𝗛𝗔 ⊬ ∼T.standardProvability.con :=
+theorem inconsistent_unprovable_heytingArithmetic [Consistent T] : 𝗛𝗔 ⊬ ∼𝔅[T].con :=
   Provabilityᵢ.con_unrefutable
 
 end Theoryᵢ
 
 namespace Arithmetic.HeytingArithmetic
 
-theorem consistent_unprovable : 𝗛𝗔 ⊬ 𝗛𝗔.standardProvability.con :=
+theorem consistent_unprovable : 𝗛𝗔 ⊬ 𝔅[𝗛𝗔].con :=
   Theoryᵢ.consistent_unprovable 𝗛𝗔
 
-theorem inconsistent_unprovable : 𝗛𝗔 ⊬ ∼𝗛𝗔.standardProvability.con :=
+theorem inconsistent_unprovable : 𝗛𝗔 ⊬ ∼𝔅[𝗛𝗔].con :=
   Theoryᵢ.inconsistent_unprovable_heytingArithmetic 𝗛𝗔
 
 end Arithmetic.HeytingArithmetic

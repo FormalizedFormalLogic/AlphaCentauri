@@ -19,7 +19,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open Arithmetic FFL.Entailment HeytingArithmetic Kripke.Structure
 
 /-- The slash translation of a formula: the Kleene–Aczel slash with the provability predicate
-`T.standardProvabilityAt` in place of provability in `T`.
+`𝔅[T]` in place of provability in `T`.
 
 - [Vis02] -/
 noncomputable def slashTranslation (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1] :
@@ -29,8 +29,8 @@ noncomputable def slashTranslation (T : ArithmeticTheoryᵢ) [T.Presentation �
   | _, .and φ ψ => slashTranslation T φ ⋏ slashTranslation T ψ
   | _, .or φ ψ => slashTranslation T φ ⋎ slashTranslation T ψ
   | _, .imp φ ψ =>
-    (slashTranslation T φ 🡒 slashTranslation T ψ) ⋏ (φ 🡒 ψ) ⋏ T.standardProvabilityAt (φ 🡒 ψ)
-  | _, .all φ => (∀¹ slashTranslation T φ) ⋏ T.standardProvabilityAt (∀¹ φ)
+    (slashTranslation T φ 🡒 slashTranslation T ψ) ⋏ (φ 🡒 ψ) ⋏ 𝔅[T] (φ 🡒 ψ)
+  | _, .all φ => (∀¹ slashTranslation T φ) ⋏ 𝔅[T] (∀¹ φ)
   | _, .exs φ => ∃¹ slashTranslation T φ
 
 variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] {n m : ℕ} {φ ψ : Semisentenceᵢ ℒₒᵣ n}
@@ -53,12 +53,12 @@ lemma slashTranslation_or :
 @[simp, grind =]
 lemma slashTranslation_imp :
     T.slashTranslation (φ 🡒 ψ) = (T.slashTranslation φ 🡒 T.slashTranslation ψ) ⋏ (φ 🡒 ψ) ⋏
-      T.standardProvabilityAt (φ 🡒 ψ) := rfl
+      𝔅[T] (φ 🡒 ψ) := rfl
 
 @[simp, grind =]
 lemma slashTranslation_all (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
     T.slashTranslation (∀¹ φ) =
-      (∀¹ T.slashTranslation φ) ⋏ T.standardProvabilityAt (∀¹ φ) := rfl
+      (∀¹ T.slashTranslation φ) ⋏ 𝔅[T] (∀¹ φ) := rfl
 
 @[simp, grind =]
 lemma slashTranslation_exs (φ : Semisentenceᵢ ℒₒᵣ (n + 1)) :
@@ -69,7 +69,7 @@ variable [𝗛𝗔 ⪯ T]
 /-- The slash translation of a formula implies the formula and its provability. -/
 @[simp, grind .]
 theorem provable_slashTranslation_imp (φ : Semisentenceᵢ ℒₒᵣ n) :
-    𝗛𝗔 ⊢ ∀¹* (T.slashTranslation φ 🡒 φ ⋏ T.standardProvabilityAt φ) := by
+    𝗛𝗔 ⊢ ∀¹* (T.slashTranslation φ 🡒 φ ⋏ 𝔅[T] φ) := by
   induction φ using Semiformulaᵢ.rec' with
   | hRel r v =>
     have h := T.provable_imp_standardProvabilityAt_of_open (φ := .rel r v) (by simp)
@@ -206,7 +206,7 @@ theorem provable_slashTranslation_subst (φ : Semisentenceᵢ ℒₒᵣ n)
     exact ih _ x (a :> bv) <| Fin.cases ha hbv
 
 private lemma provable_and_imp_slashTranslation (hφ : φ.IsCoherentImplication) :
-    𝗛𝗔 ⊢ ∀¹* (φ ⋏ T.standardProvabilityAt φ 🡒 T.slashTranslation φ) := by
+    𝗛𝗔 ⊢ ∀¹* (φ ⋏ 𝔅[T] φ 🡒 T.slashTranslation φ) := by
   induction hφ with
   | of_isCoherent hφ =>
     obtain ⟨ψ, hψ, rfl⟩ := hφ.exists_toIntuitionistic_eq ℬ[<, ℒₒᵣ]

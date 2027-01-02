@@ -6,8 +6,8 @@ public import AlphaCentauri.Propositional.Kripke.Pointed
 /-!
 # Bounded bisimulation of Kripke models
 
-The classes of pointed models of the formulas in finitely many atoms whose implication depth is at
-most `n` are those closed under the `n`-th bounded simulation.
+For `1 ≤ n`, the classes of pointed models of the formulas in finitely many atoms whose implication
+depth is at most `n` are those closed under the `n`-th bounded simulation.
 
 - [MP24v2]
 - [Moj25v3]
@@ -245,29 +245,38 @@ theorem exists_models_iff_boundedSim (X : Finset α) (hn : 1 ≤ n) (𝒦 : Set 
   · rintro ⟨P, hP, hP'⟩
     exact boundedSim_iff.mp hP' _ h₁.left h₁.right <| forces_conj₂.mpr (by grind)
 
-/-- For `1 ≤ n`, the finite members of a class of pointed models are the finite models of a formula
-of implication depth at most `n` iff they are closed under simulation up to `n` steps.
-
-- [MP24v2]
-- [Moj25v3] -/
-theorem exists_mem_iff_models_iff (hn : 1 ≤ n) {𝒦 : Set (PointedModel.{w} α)} :
-    (∃ A : Formula α, (∀ a ∈ A.atoms, a ∈ X) ∧ A.impDepth ≤ n ∧
-      ∀ P : PointedModel.{w} α, P.IsFinite → (P ∈ 𝒦 ↔ P ⊧ A)) ↔
-    ∀ P' P : PointedModel.{w} α, P'.IsFinite → P.IsFinite → P'.BoundedSim X n P → P ∈ 𝒦 →
-      P' ∈ 𝒦 := by
+/-- For `1 ≤ n`, the members of a class `𝒦` of pointed models in a class `𝒞` are the models in `𝒞`
+of a formula of implication depth at most `n` iff they are closed in `𝒞` under simulation up to `n`
+steps. -/
+theorem exists_mem_iff_models_iff (hn : 1 ≤ n) {𝒞 𝒦 : Set (PointedModel.{w} α)} :
+    (∃ A : Formula α, (∀ a ∈ A.atoms, a ∈ X) ∧ A.impDepth ≤ n ∧ ∀ P ∈ 𝒞, (P ∈ 𝒦 ↔ P ⊧ A)) ↔
+    ∀ P' ∈ 𝒞, ∀ P ∈ 𝒞, P'.BoundedSim X n P → P ∈ 𝒦 → P' ∈ 𝒦 := by
   constructor
-  · rintro ⟨A, hX, hA, h⟩ P' P hP' hP hPP'
+  · rintro ⟨A, hX, hA, h⟩ P' hP' P hP hPP'
     rw [h P' hP', h P hP]
     exact boundedSim_iff.mp hPP' A hX hA
   · intro h
-    obtain ⟨A, hX, hA, h₁⟩ := exists_models_iff_boundedSim X hn {P ∈ 𝒦 | P.IsFinite}
+    obtain ⟨A, hX, hA, h₁⟩ := exists_models_iff_boundedSim X hn {P ∈ 𝒦 | P ∈ 𝒞}
     use A, hX, hA
     intro P hP
     rw [h₁]
     constructor
     · exact fun h₂ ↦ ⟨P, ⟨h₂, hP⟩, .refl X n P⟩
     · rintro ⟨P', ⟨hP', h₂⟩, h₃⟩
-      exact h P P' hP h₂ h₃ hP'
+      exact h P hP P' h₂ h₃ hP'
+
+/-- For `1 ≤ n`, the finite members of a class of pointed models are the finite models of a formula
+of implication depth at most `n` iff they are closed under simulation up to `n` steps.
+
+- [MP24v2]
+- [Moj25v3] -/
+lemma exists_mem_iff_models_iff_of_isFinite (hn : 1 ≤ n) {𝒦 : Set (PointedModel.{w} α)} :
+    (∃ A : Formula α, (∀ a ∈ A.atoms, a ∈ X) ∧ A.impDepth ≤ n ∧
+      ∀ P : PointedModel.{w} α, P.IsFinite → (P ∈ 𝒦 ↔ P ⊧ A)) ↔
+    ∀ P' P : PointedModel.{w} α, P'.IsFinite → P.IsFinite → P'.BoundedSim X n P → P ∈ 𝒦 →
+      P' ∈ 𝒦 :=
+  (exists_mem_iff_models_iff hn (𝒞 := {P | P.IsFinite})).trans <|
+    forall_congr' fun _ ↦ forall_comm
 
 end FFL.Propositional.Kripke.PointedModel
 

@@ -225,6 +225,20 @@ Myh73:
     volume: 39
     issue: 1
 
+Ros36:
+  type: article
+  title: Extensions of some theorems of Gödel and Church
+  author: Rosser, Barkley
+  date: 1936
+  page-range: 87-91
+  serial-number:
+    doi: 10.2307/2269028
+  parent:
+    type: periodical
+    title: The Journal of Symbolic Logic
+    volume: 1
+    issue: 3
+
 Sat26:
   type: article
   title: Intuitionistic and constructive modal logics for classical modal logicians
@@ -311,6 +325,19 @@ Vis82:
     title: Annals of Mathematical Logic
     volume: 22
     issue: 3
+
+VZ19:
+  type: article
+  title: Provability logic and the completeness principle
+  author: ["Visser, Albert", "Zoethout, Jetze"]
+  date: 2019
+  page-range: 718-753
+  serial-number:
+    doi: 10.1016/j.apal.2019.02.001
+  parent:
+    type: periodical
+    title: Annals of Pure and Applied Logic
+    volume: 170
 
 Weh96:
   type: article

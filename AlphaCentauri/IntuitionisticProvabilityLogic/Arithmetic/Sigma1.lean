@@ -28,7 +28,7 @@ namespace Formula
 /-- - [AM18] -/
 theorem exists_sigma1_interpret_eq (f : Sigma1Realization α) (hA : A.ImpModalized) :
     ∃ σ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ ∧
-      A.interpret f.toRealization T.standardProvability = σⁱ := by
+      A.interpret f.toRealization 𝔅[T] = σⁱ := by
   induction A with
   | atom a => exact f.mem a
   | falsum => exact ⟨⊥, by simp, by simp⟩
@@ -46,8 +46,7 @@ theorem exists_sigma1_interpret_eq (f : Sigma1Realization α) (hA : A.ImpModaliz
 /-- - [AM18] -/
 theorem provable_interpret_imp_standardProvability [𝗛𝗔 ⪯ T] (f : Sigma1Realization α)
     (hA : A.ImpModalized) :
-    𝗛𝗔 ⊢ A.interpret f.toRealization T.standardProvability 🡒
-      T.standardProvability (A.interpret f.toRealization T.standardProvability) := by
+    𝗛𝗔 ⊢ A.interpret f.toRealization 𝔅[T] 🡒 𝔅[T] (A.interpret f.toRealization 𝔅[T]) := by
   obtain ⟨σ, hσ, e⟩ := exists_sigma1_interpret_eq (T := T) f hA
   rw [e]
   exact provable_imp_fefermanProvability _ hσ
@@ -56,7 +55,7 @@ end Formula
 
 /-- - [AM18] -/
 theorem provabilityLogicOn_sigma1_provable_atom_imp_box [𝗛𝗔 ⪯ T] {a : α} :
-    T.provabilityLogicOn T.standardProvability (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ #a 🡒 □#a :=
+    T.provabilityLogicOn 𝔅[T] (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) ⊢ #a 🡒 □#a :=
   fun f ↦ WeakerThan.pbl (provable_interpret_imp_standardProvability f impModalized_atom)
 
 end FFL.IntuitionisticProvabilityLogic

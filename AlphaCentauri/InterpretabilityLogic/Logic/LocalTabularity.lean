@@ -32,6 +32,10 @@ lemma boxItr_zero {A : Formula α} : □^[0]A = A := rfl
 lemma boxItr_succ {n : ℕ} {A : Formula α} : □^[n + 1]A = □(□^[n]A) :=
   Function.iterate_succ_apply' _ _ _
 
+lemma Modalized.boxItr_succ (n : ℕ) (A : Formula α) : (□^[n + 1]A).Modalized := by
+  rw [Formula.boxItr_succ]
+  exact box (A := □^[n]A)
+
 end Formula
 
 /-- Representatives of the formulas with atoms in `Q`, up to provable equivalence in the extensions

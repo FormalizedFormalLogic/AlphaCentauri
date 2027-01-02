@@ -154,6 +154,11 @@ lemma neg (hA : A.Modalized) : (∼A).Modalized := ⟨hA, trivial⟩
 
 lemma and (hA : A.Modalized) (hB : B.Modalized) : (A ⋏ B).Modalized := .neg <| .imp hA <| .neg hB
 
+lemma conj₂ : {Γ : List (Formula α)} → (∀ A ∈ Γ, A.Modalized) → (⋀Γ).Modalized
+  | [], _ => .neg .falsum
+  | [A], h => h A <| by simp
+  | A :: B :: Γ, h => .and (h A <| by simp) <| conj₂ (Γ := B :: Γ) fun C hC ↦ h C <| by simp [hC]
+
 end Modalized
 
 end Formula

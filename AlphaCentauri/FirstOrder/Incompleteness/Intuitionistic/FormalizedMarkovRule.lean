@@ -28,7 +28,7 @@ variable {σ π : ArithmeticSentence}
 - [Vis82] -/
 @[grind .]
 theorem provable_standardProvability_dne (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (∼∼σⁱ) 🡒 𝗛𝗔.standardProvability σⁱ := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (∼∼σⁱ) 🡒 𝔅[𝗛𝗔] σⁱ := by
   have h : 𝗛𝗔 ⊢ (σⁱ)^[σⁱ] 🡒 σⁱ := by
     int_prover [provable_friedmanTranslation_toIntuitionistic_iff hσ σⁱ]
   apply C_trans (provable_standardProvability_friedmanTranslation σⁱ _)
@@ -42,7 +42,7 @@ then so is the excluded middle for `σⁱ`.
 - [Vis82] -/
 @[grind .]
 theorem provable_standardProvability_lem_of_dne (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (∼∼σⁱ 🡒 σⁱ) 🡒 𝗛𝗔.standardProvability (σⁱ ⋎ ∼σⁱ) := by
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (∼∼σⁱ 🡒 σⁱ) 🡒 𝔅[𝗛𝗔] (σⁱ ⋎ ∼σⁱ) := by
   have h₁ := provable_friedmanTranslation_toIntuitionistic_iff hσ (∼σⁱ)
   have h₂ : 𝗛𝗔 ⊢ ((σⁱ)^[∼σⁱ] 🡒 ∼σⁱ) 🡒 ∼σⁱ := by int_prover [h₁]
   apply C_trans (provable_standardProvability_friedmanTranslation (∼σⁱ) _)
@@ -53,8 +53,7 @@ theorem provable_standardProvability_lem_of_dne (hσ : ℬ[<, ℒₒᵣ].Hierarc
 so is `σⁱ 🡒 πⁱ`. -/
 @[grind .]
 theorem provable_standardProvability_dne_imp (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ)
-    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π) :
-    𝗛𝗔 ⊢ 𝗛𝗔.standardProvability (∼∼(σⁱ 🡒 πⁱ)) 🡒 𝗛𝗔.standardProvability (σⁱ 🡒 πⁱ) := by
+    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 π) : 𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (∼∼(σⁱ 🡒 πⁱ)) 🡒 𝔅[𝗛𝗔] (σⁱ 🡒 πⁱ) := by
   have h₁ : 𝗛𝗔 ⊢ σⁱ 🡒 (σⁱ)^[πⁱ] := by
     int_prover [provable_friedmanTranslation_toIntuitionistic_iff hσ πⁱ]
   have h₂ : 𝗛𝗔 ⊢ (πⁱ)^[πⁱ] 🡒 πⁱ := by

@@ -22,6 +22,8 @@ namespace FFL.IntuitionisticProvabilityLogic
 
 open Entailment FirstOrder FirstOrder.ProvabilityAbstraction
 
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
 namespace Logic.iGL
 
 section
@@ -73,7 +75,7 @@ theorem subset_provabilityLogicRelativeToOn {α : Type*} {T₀ T U : ArithmeticT
 - [Vis82]
 -/
 theorem subset_provabilityLogic_heytingArithmetic {α : Type*} :
-    (𝐢𝐆𝐋 : Logic α) ⊆ 𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability :=
+    (𝐢𝐆𝐋 : Logic α) ⊆ 𝗛𝗔.provabilityLogic 𝔅[𝗛𝗔] :=
   subset_provabilityLogicRelativeTo
 
 end Logic.iGL
@@ -83,30 +85,29 @@ end Logic.iGL
 section
 
 open FirstOrder.Arithmetic FirstOrder.Arithmetic.Bootstrapping HeytingArithmetic
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {α : Type*} {A : Formula α}
 
 private lemma exists_sigma1_interpret_disj_box_eq (f : Realization α ℒₒᵣ) :
     (Γ : List (Formula α)) → ∃ σ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ ∧
-      (⋁Γ.map (□·)).interpret f 𝗛𝗔.standardProvability = σⁱ
+      (⋁Γ.map (□·)).interpret f 𝔅[𝗛𝗔] = σⁱ
   | [] => ⟨⊥, by simp, by simp⟩
   | [A] => ⟨_, hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _, fefermanProvability_apply _⟩
   | A :: B :: Γ => by
     obtain ⟨σ, hσ, e⟩ := exists_sigma1_interpret_disj_box_eq f (B :: Γ)
-    exact ⟨_, .or (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 (A.interpret f 𝗛𝗔.standardProvability)) hσ,
+    exact ⟨_, .or (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 (A.interpret f 𝔅[𝗛𝗔])) hσ,
       by simp_all [fefermanProvability_apply]⟩
 
 /-- - [Vis82] -/
 theorem provabilityLogic_heytingArithmetic_provable_box_dne_box :
-    𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability ⊢ □(∼∼□A) 🡒 □□A := by
+    𝗛𝗔.provabilityLogic 𝔅[𝗛𝗔] ⊢ □(∼∼□A) 🡒 □□A := by
   intro f
   simp only [Formula.interpret, fefermanProvability_apply (σ := A.interpret _ _)]
   exact provable_standardProvability_dne (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _)
 
 /-- - [Vis82] -/
 theorem provabilityLogic_heytingArithmetic_provable_box_lem_box_of_dne :
-    𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability ⊢ □(∼∼□A 🡒 □A) 🡒 □(□A ⋎ ∼□A) := by
+    𝗛𝗔.provabilityLogic 𝔅[𝗛𝗔] ⊢ □(∼∼□A 🡒 □A) 🡒 □(□A ⋎ ∼□A) := by
   intro f
   simp only [Formula.interpret, fefermanProvability_apply (σ := A.interpret _ _)]
   exact provable_standardProvability_lem_of_dne (hierarchy_fefermanProvabilityPredᵢ 𝗛𝗔 _)
@@ -116,8 +117,7 @@ theorem provabilityLogic_heytingArithmetic_provable_box_lem_box_of_dne :
 - [Iem01A] -/
 theorem provabilityLogic_heytingArithmetic_provable_box_dne_box_imp_disj_box
     {Γ : List (Formula α)} :
-    𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability ⊢
-      □(∼∼(□A 🡒 ⋁Γ.map (□·))) 🡒 □(□A 🡒 ⋁Γ.map (□·)) := by
+    𝗛𝗔.provabilityLogic 𝔅[𝗛𝗔] ⊢ □(∼∼(□A 🡒 ⋁Γ.map (□·))) 🡒 □(□A 🡒 ⋁Γ.map (□·)) := by
   intro f
   obtain ⟨σ, hσ, e⟩ := exists_sigma1_interpret_disj_box_eq f Γ
   simp only [Formula.interpret, fefermanProvability_apply (σ := A.interpret _ _), e]
@@ -125,7 +125,7 @@ theorem provabilityLogic_heytingArithmetic_provable_box_dne_box_imp_disj_box
 
 /-- `𝐢𝐆𝐋` is strictly contained in the provability logic of `𝗛𝗔`. -/
 theorem Logic.iGL.ssubset_provabilityLogic_heytingArithmetic :
-    (𝐢𝐆𝐋 : Logic α) ⊂ 𝗛𝗔.provabilityLogic 𝗛𝗔.standardProvability :=
+    (𝐢𝐆𝐋 : Logic α) ⊂ 𝗛𝗔.provabilityLogic 𝔅[𝗛𝗔] :=
   Set.ssubset_iff_of_subset subset_provabilityLogic_heytingArithmetic |>.mpr
     ⟨_, provabilityLogic_heytingArithmetic_provable_box_dne_box (A := ⊥),
       fun h ↦ iGLLei.unprovable_box_dne_box_bot <| iGLLei.of_iGL h⟩

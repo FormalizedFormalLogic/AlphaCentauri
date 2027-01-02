@@ -130,8 +130,9 @@ private lemma derivable_quote_of_quote_slashTranslation {n : ℕ} (φ : Semisent
     rw [matrixToVec_nth]
   have d : FefermanDerivableAtᵢ τ.val s
       (T.slashTranslation φ 🡒 φ ⋏ 𝔅[T] φ) t :=
-    .of_allClosure ht <| .of_provable h.isFormulaSetᵢ <| H _ <| T.provable_slashTranslation_imp φ
-  rw [FefermanDerivableAtᵢ, e, Sentenceᵢ.quote_imp, Sentenceᵢ.quote_and,
+    .of_allClosure .specialize (.matrixToVec ht) <| .of_provable h.isFormulaSetᵢ <| H _ <|
+      T.provable_slashTranslation_imp φ
+  rw [FefermanDerivableAtᵢ, ProvableAtTermsᵢ, e, Sentenceᵢ.quote_imp, Sentenceᵢ.quote_and,
     substᵢ_imp (by simp) (by simp), substᵢ_and (by simp) (by simp)] at d
   exact (d.mp h).and_left
 

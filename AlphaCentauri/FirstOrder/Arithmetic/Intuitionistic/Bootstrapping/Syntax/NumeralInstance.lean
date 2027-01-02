@@ -337,6 +337,14 @@ lemma numeralInstanceᵢ_isSentenceᵢ (hp : IsUFormulaᵢ ℒₒᵣ p) :
   rw [nth_termShiftVec (isSemitermVec_numeralVec _ _ 0).isUTerm hi]
   simp [hi]
 
+@[simp, grind =]
+lemma depthᵢ_numeralInstanceᵢ (hp : IsUFormulaᵢ ℒₒᵣ p) :
+    depthᵢ ℒₒᵣ (numeralInstanceᵢ y z p) = depthᵢ ℒₒᵣ p := by
+  have hp := hp.isSemiformulaᵢ
+  rw [numeralInstanceᵢ_eq hp (lt_of_mem_freeVariablesᵢ hp.isUFormulaᵢ),
+    depthᵢ_substᵢ (hp.fvSubst (by simp)) (isSemitermVec_numeralVec _ y 0),
+    depthᵢ_fvSubstᵢ (by simp) hp]
+
 lemma numeralInstanceᵢ_shiftᵢ (hp : IsSemiformulaᵢ ℒₒᵣ n p)
     (hz : ∀ x ∈ freeVariablesᵢ ℒₒᵣ p, polyNth z' (x + 1) = polyNth z x) :
     numeralInstanceᵢ y z' (shiftᵢ ℒₒᵣ p) = numeralInstanceᵢ y z p := by

@@ -100,6 +100,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Induction.Strictness
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.BoxTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.CodedBoxTranslation
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.CodedDepthDerivabilityAt
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.CodedProvabilityAt
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Conservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Definability
@@ -113,6 +114,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.D
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.EquationalTheory
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.NumeralInstance
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityCondition.VecTerm
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DerivabilityRelation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanDerivability
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanEquivalence
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FefermanProvability

@@ -81,8 +81,7 @@ end
 
 section
 
-variable {n m p q s t u w y y' z : V} {τ : 𝚺ᴬ₁.Semisentence 1}
-  (H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvableᵢ τ.val (⌜σ⌝ : V))
+variable {n m p q s t u w y y' z : V}
 
 private lemma exists_boundsᵢ (p t u : V) : ∃ n m : V,
     (bvᵢ ℒₒᵣ p ≤ n ∧ termBV ℒₒᵣ t ≤ n ∧ termBV ℒₒᵣ u ≤ n) ∧ p ≤ m ∧ t ≤ m ∧ u ≤ m :=
@@ -113,103 +112,139 @@ lemma numeralInstanceᵢ_qqLT (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ
     fvSubstᵢ_qqLT ht hu, substᵢ_qqLT (isUTerm_termFvSubst_numeralVec ht)
       (isUTerm_termFvSubst_numeralVec hu)]
 
+/-- `p` is an atomic formula that is true if the values of the variables are the entries of `y` and
+`z`. -/
+def IsTrueAtomᵢ (y z p : V) : Prop :=
+  ∃ t u, IsUTerm ℒₒᵣ t ∧ IsUTerm ℒₒᵣ u ∧
+    (p = t ^= u ∧ termValueAt y z t = termValueAt y z u ∨
+      p = t ^< u ∧ termValueAt y z t < termValueAt y z u)
+
+noncomputable def isTrueAtomᵢ : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
+  “y z p. ∃ t u, !(isUTerm ℒₒᵣ).sigma t ∧ !(isUTerm ℒₒᵣ).sigma u ∧
+    ∃ a b, !termValueAtDef a y z t ∧ !termValueAtDef b y z u ∧
+      ((!qqEQDef p t u ∧ a = b) ∨ (!qqLTDef p t u ∧ a < b))”
+
+instance IsTrueAtomᵢ.defined : 𝚺ᴬ₁-Relation₃[V] IsTrueAtomᵢ via isTrueAtomᵢ := .mk fun v ↦ by
+  simp [isTrueAtomᵢ, IsTrueAtomᵢ, termValueAt.defined.iff]
+
+/-- `q` is obtained from `p` by substituting terms for the bound variables, and the values of these
+terms are the entries of `y'` if the values of the variables are the entries of `y` and `z`. -/
+def IsSubstAtᵢ (y z y' p q : V) : Prop :=
+  ∃ n m w, IsSemiformulaᵢ ℒₒᵣ n p ∧ IsSemitermVec ℒₒᵣ n m w ∧ q = substᵢ ℒₒᵣ w p ∧
+    ∀ i < n, polyNth y' i = termValueAt y z w.[i]
+
+noncomputable def isSubstAtᵢ : 𝚺ᴬ₁.Semisentence 5 := .mkSigma
+  “y z y' p q. ∃ n m w, !(isSemiformulaᵢ ℒₒᵣ).sigma n p ∧ !(isSemitermVec ℒₒᵣ).sigma n m w ∧
+    !(substᵢGraph ℒₒᵣ) q w p ∧ ∀ i < n, ∃ t, !nthDef t w i ∧ ∃ x, !polyNthDef x y' i ∧
+      !termValueAtDef x y z t”
+
+lemma models_isSubstAtᵢ_iff {v : Fin 5 → V} :
+    V ⊧/v isSubstAtᵢ.val ↔ IsSubstAtᵢ (v 0) (v 1) (v 2) (v 3) (v 4) := by
+  simp [isSubstAtᵢ, IsSubstAtᵢ, termValueAt.defined.iff, polyNth.defined.iff]
+
+end
+
+namespace IsHeytingTheoryᵢ
+
+variable {t u y z : V} {P : V → Prop} (H : IsHeytingTheoryᵢ P)
+
 include H
 
 /-- The instance of a term is provably equal to the numeral of its value. -/
 lemma numeralInstanceTerm_eq_termValueAt (ht : IsUTerm ℒₒᵣ t) :
-    FefermanDerivableᵢ τ.val ∅
-      (numeralInstanceTerm y z t ^= Arithmetic.numeral (termValueAt y z t)) := by
-  have hs : IsFormulaSetᵢ ℒₒᵣ (∅ : V) := by simp
+    P (numeralInstanceTerm y z t ^= Arithmetic.numeral (termValueAt y z t)) := by
+  have : 𝚺ᴬ_[0 + 1]-Predicate P := H.definable
   replace ht := ht.isSemiterm
   generalize termBV ℒₒᵣ t = n at ht
   induction ht using isSemiterm_arithmetic_induction with
   | definable => simp only [numeralInstanceTerm]; definability
-  | bvar i hi => simpa using FefermanDerivableᵢ.eq_refl H hs (by simp)
-  | fvar x => simpa using FefermanDerivableᵢ.eq_refl H hs (by simp)
-  | zero =>
+  | bvar i hi => simpa using H.eq_refl (by simp)
+  | fvar x => simpa using H.eq_refl (by simp)
+  | zero | one =>
     rw [numeralInstanceTerm_numeral, termValueAt_numeral]
-    exact FefermanDerivableᵢ.eq_refl H hs (by simp)
-  | one =>
-    rw [numeralInstanceTerm_numeral, termValueAt_numeral]
-    exact FefermanDerivableᵢ.eq_refl H hs (by simp)
+    exact H.eq_refl (by simp)
   | add t u ht hu iht ihu =>
     rw [numeralInstanceTerm_qqAdd ht.isUTerm hu.isUTerm, termValueAt_qqAdd ht.isUTerm hu.isUTerm]
-    apply FefermanDerivableᵢ.eq_trans H (FefermanDerivableᵢ.add_congr H iht ihu)
-    apply FefermanDerivableᵢ.eq_symm H
-    apply fefermanDerivableAtᵢ_add_iff.mp
-    exact FefermanDerivableAtᵢ.of_models_sigma1 H hs (φ := “z x y. z = x + y”) (by simp)
+    apply H.eq_trans (H.add_congr iht ihu)
+    apply H.eq_symm
+    apply provableAtTermsᵢ_add_iff.mp
+    exact H.of_models_sigma1 (φ := “z x y. z = x + y”) (by simp)
       (v := ![termValueAt y z t + termValueAt y z u, termValueAt y z t, termValueAt y z u])
       (by simp)
   | mul t u ht hu iht ihu =>
     rw [numeralInstanceTerm_qqMul ht.isUTerm hu.isUTerm, termValueAt_qqMul ht.isUTerm hu.isUTerm]
-    apply FefermanDerivableᵢ.eq_trans H (FefermanDerivableᵢ.mul_congr H iht ihu)
-    apply FefermanDerivableᵢ.eq_symm H
-    apply fefermanDerivableAtᵢ_mul_iff.mp
-    exact FefermanDerivableAtᵢ.of_models_sigma1 H hs (φ := “z x y. z = x * y”) (by simp)
+    apply H.eq_trans (H.mul_congr iht ihu)
+    apply H.eq_symm
+    apply provableAtTermsᵢ_mul_iff.mp
+    exact H.of_models_sigma1 (φ := “z x y. z = x * y”) (by simp)
       (v := ![termValueAt y z t * termValueAt y z u, termValueAt y z t, termValueAt y z u])
       (by simp)
 
-namespace FefermanProvableᵢ
+lemma numeralInstanceᵢ_of_isTrueAtomᵢ {p : V} (h : IsTrueAtomᵢ y z p) :
+    P (numeralInstanceᵢ y z p) := by
+  obtain ⟨t, u, ht, hu, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := h
+  · rw [numeralInstanceᵢ_qqEQ ht hu]
+    apply H.eq_trans (H.numeralInstanceTerm_eq_termValueAt ht)
+    rw [h]
+    exact H.eq_symm (H.numeralInstanceTerm_eq_termValueAt hu)
+  · rw [numeralInstanceᵢ_qqLT ht hu]
+    apply H.lt_congr (H.eq_symm (H.numeralInstanceTerm_eq_termValueAt ht))
+      (H.eq_symm (H.numeralInstanceTerm_eq_termValueAt hu))
+    apply provableAtTermsᵢ_lt_iff.mp
+    exact H.of_models_sigma1 (φ := “x y. x < y”) (by simp)
+      (v := ![termValueAt y z t, termValueAt y z u]) (by simpa using h)
 
-omit H in
-/-- The provability of numeral instances is closed under derivability. -/
-lemma numeralInstanceᵢ_of_derivable (h : FefermanDerivableᵢ τ.val s p)
-    (hs : ∀ q ∈ s, FefermanProvableᵢ τ.val (numeralInstanceᵢ y z q)) :
-    FefermanProvableᵢ τ.val (numeralInstanceᵢ y z p) := by
-  have hm {q : V} (hq : IsFormulaᵢ ℒₒᵣ q) (hqm : q ≤ s + p) :
-      numeralInstanceᵢ y z q = fvSubstᵢ ℒₒᵣ (numeralVec (s + p) z) q :=
+end IsHeytingTheoryᵢ
+
+namespace IsDerivabilityᵢ
+
+variable {k p q s t y y' z : V} {D : V → V → Prop} (hD : IsDerivabilityᵢ k D)
+
+include hD
+
+/-- The derivability of numeral instances is closed under derivability. -/
+lemma numeralInstanceᵢ_of_derivable (hs : IsFormulaSetᵢ ℒₒᵣ s) (hsk : ∀ x ∈ s, depthᵢ ℒₒᵣ x ≤ k)
+    (htk : ∀ x ∈ t, depthᵢ ℒₒᵣ x ≤ k) (hpk : depthᵢ ℒₒᵣ p ≤ k) (h : D t p)
+    (hts : ∀ q ∈ t, D s (numeralInstanceᵢ y z q)) : D s (numeralInstanceᵢ y z p) := by
+  have ht := hD.isFormulaSetᵢ h
+  have hp := hD.isFormulaᵢ h
+  have hv : IsSemitermVec ℒₒᵣ (len (numeralVec (t + p) z)) 0 (numeralVec (t + p) z) := by simp
+  have hm {q : V} (hq : IsFormulaᵢ ℒₒᵣ q) (hqm : q ≤ t + p) :
+      numeralInstanceᵢ y z q = fvSubstᵢ ℒₒᵣ (numeralVec (t + p) z) q :=
     numeralInstanceᵢ_eq_fvSubstᵢ hq fun x hx ↦
       lt_of_lt_of_le (lt_of_mem_freeVariablesᵢ hq.isUFormulaᵢ x hx) hqm
-  rw [hm h.isFormulaᵢ le_add_self]
-  apply fefermanDerivableᵢ_empty_iff.mp
-  apply FefermanDerivableᵢ.cut_set (by simp) _ (h.fvSubst (by simp))
-  intro x hx
-  obtain ⟨q, hq, rfl⟩ := mem_fvSubstImageᵢ_iff.mp hx
-  apply fefermanDerivableᵢ_empty_iff.mpr
-  rw [← hm (h.isFormulaSetᵢ q hq) (le_trans (lt_of_mem hq).le le_self_add)]
-  exact hs q hq
-
-lemma numeralInstanceᵢ_qqEQ (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u)
-    (h : termValueAt y z t = termValueAt y z u) :
-    FefermanProvableᵢ τ.val (numeralInstanceᵢ y z (t ^= u)) := by
-  rw [Bootstrapping.numeralInstanceᵢ_qqEQ ht hu]
-  apply fefermanDerivableᵢ_empty_iff.mp
-  apply FefermanDerivableᵢ.eq_trans H (numeralInstanceTerm_eq_termValueAt H ht)
-  rw [h]
-  exact FefermanDerivableᵢ.eq_symm H (numeralInstanceTerm_eq_termValueAt H hu)
-
-lemma numeralInstanceᵢ_qqLT (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u)
-    (h : termValueAt y z t < termValueAt y z u) :
-    FefermanProvableᵢ τ.val (numeralInstanceᵢ y z (t ^< u)) := by
-  rw [Bootstrapping.numeralInstanceᵢ_qqLT ht hu]
-  apply fefermanDerivableᵢ_empty_iff.mp
-  apply FefermanDerivableᵢ.lt_congr H
-    (FefermanDerivableᵢ.eq_symm H (numeralInstanceTerm_eq_termValueAt H ht))
-    (FefermanDerivableᵢ.eq_symm H (numeralInstanceTerm_eq_termValueAt H hu))
-  apply fefermanDerivableAtᵢ_lt_iff.mp
-  exact FefermanDerivableAtᵢ.of_models_sigma1 H (by simp) (φ := “x y. x < y”) (by simp)
-    (v := ![termValueAt y z t, termValueAt y z u]) (by simpa using h)
+  rw [hm hp le_add_self]
+  apply hD.cut_set hs hsk _ (by rwa [depthᵢ_fvSubstᵢ hv hp]) _ (hD.fvSubst hv h)
+  · intro x hx
+    obtain ⟨q, hq, rfl⟩ := mem_fvSubstImageᵢ_iff.mp hx
+    rw [depthᵢ_fvSubstᵢ hv (ht q hq)]
+    exact htk q hq
+  · intro x hx
+    obtain ⟨q, hq, rfl⟩ := mem_fvSubstImageᵢ_iff.mp hx
+    rw [← hm (ht q hq) (le_trans (lt_of_mem hq).le le_self_add)]
+    exact hts q hq
 
 /-- Substituting terms agrees with changing the values of the bound variables. -/
-lemma numeralInstanceᵢ_substᵢ_iff (hp : IsSemiformulaᵢ ℒₒᵣ n p) (hw : IsSemitermVec ℒₒᵣ n m w)
-    (h : ∀ i < n, polyNth y' i = termValueAt y z w.[i]) :
-    FefermanProvableᵢ τ.val (numeralInstanceᵢ y z (substᵢ ℒₒᵣ w p)) ↔
-      FefermanProvableᵢ τ.val (numeralInstanceᵢ y' z p) := by
+lemma numeralInstanceᵢ_iff_of_isSubstAtᵢ
+    (H : ∀ {s}, IsFormulaSetᵢ ℒₒᵣ s → (∀ x ∈ s, depthᵢ ℒₒᵣ x ≤ k) → IsHeytingTheoryᵢ (D s))
+    (hs : IsFormulaSetᵢ ℒₒᵣ s) (hsk : ∀ x ∈ s, depthᵢ ℒₒᵣ x ≤ k) (hpk : depthᵢ ℒₒᵣ p ≤ k)
+    (h : IsSubstAtᵢ y z y' p q) :
+    D s (numeralInstanceᵢ y z q) ↔ D s (numeralInstanceᵢ y' z p) := by
+  obtain ⟨n, m, w, hp, hw, rfl, h⟩ := h
   obtain ⟨w', p', hw', e, hp', hc, e₁, e₂⟩ := numeralInstanceᵢ_substᵢ (y := y) (z := z) hp hw
-  have heq : ∀ i < n, FefermanDerivableᵢ τ.val ∅ (w'.[i] ^= (numeralVec n y').[i]) := by
+  have heq : ∀ i < n, D s (w'.[i] ^= (numeralVec n y').[i]) := by
     intro i hi
     rw [e i hi, nth_numeralVec _ hi, h i hi]
-    exact numeralInstanceTerm_eq_termValueAt H (hw.nth hi).isUTerm
+    exact (H hs hsk).numeralInstanceTerm_eq_termValueAt (hw.nth hi).isUTerm
   have hn := isSemitermVec_numeralVec n y' 0
-  rw [e₁, e₂, ← fefermanDerivableᵢ_empty_iff, ← fefermanDerivableᵢ_empty_iff]
+  have hpk' : depthᵢ ℒₒᵣ p' ≤ k := by
+    rwa [← depthᵢ_substᵢ hp' hn, ← e₂, depthᵢ_numeralInstanceᵢ hp.isUFormulaᵢ]
+  rw [e₁, e₂]
   constructor
-  · exact FefermanDerivableᵢ.substᵢ_congr H hw' hn heq hp' hc
-  · exact FefermanDerivableᵢ.substᵢ_congr H hn hw'
-      (fun i hi ↦ FefermanDerivableᵢ.eq_symm H (heq i hi)) hp' hc
+  · exact hD.substᵢ_congr H hsk hpk' hw' hn heq hp' hc
+  · exact hD.substᵢ_congr H hsk hpk' hn hw' (fun i hi ↦ (H hs hsk).eq_symm (heq i hi)) hp' hc
 
-end FefermanProvableᵢ
-
-end
+end IsDerivabilityᵢ
 
 /-! ### The formula -/
 

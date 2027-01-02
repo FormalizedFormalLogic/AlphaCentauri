@@ -72,6 +72,25 @@ lemma termShift_qqPolyCons (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u)
     numeral_shift, qqPolyCons] <;>
     simp only [isUTerm_add_iff, isUTerm_mul_iff, ht, hu, h, and_self]
 
+lemma termFvSubst_qqPolyCons (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) :
+    termFvSubst ℒₒᵣ w (qqPolyCons t u) =
+      qqPolyCons (termFvSubst ℒₒᵣ w t) (termFvSubst ℒₒᵣ w u) := by
+  have h : IsUTerm ℒₒᵣ (numeral (1 : V)) := (numeral_semiterm 0 1).isUTerm
+  rw [qqPolyCons, termFvSubst_qqAdd, termFvSubst_qqAdd, termFvSubst_qqMul, termFvSubst_qqAdd,
+    termFvSubst_numeral, qqPolyCons] <;>
+    simp only [isUTerm_add_iff, isUTerm_mul_iff, ht, hu, h, and_self]
+
+lemma mem_termFreeVariables_qqPolyCons {x : V} (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u) :
+    x ∈ termFreeVariables ℒₒᵣ (qqPolyCons t u) ↔
+      x ∈ termFreeVariables ℒₒᵣ t ∨ x ∈ termFreeVariables ℒₒᵣ u := by
+  have h : IsUTerm ℒₒᵣ (numeral (1 : V)) := (numeral_semiterm 0 1).isUTerm
+  rw [qqPolyCons, mem_termFreeVariables_qqAdd, mem_termFreeVariables_qqAdd,
+    mem_termFreeVariables_qqMul, mem_termFreeVariables_qqAdd,
+    (Language.IsClosedSemiterm.numeral 0 (1 : V)).termFreeVariables_eq]
+  · simp
+    tauto
+  all_goals simp only [isUTerm_add_iff, isUTerm_mul_iff, ht, hu, h, and_self]
+
 end
 
 namespace VecTerm
@@ -149,6 +168,41 @@ lemma termShift_vecTerm (hu : IsSemitermVec ℒₒᵣ k n u) :
     have h : IsSemiterm ℒₒᵣ n t ∧ IsSemitermVec ℒₒᵣ (len u) n u := by simpa using hu
     rw [vecTerm_adjoin, termShift_qqPolyCons h.1.isUTerm h.2.isSemiterm_vecTerm.isUTerm, ih h.2,
       termShiftVec_cons h.1.isUTerm h.2.isUTerm, vecTerm_adjoin]
+
+lemma termFvSubst_vecTerm (hu : IsSemitermVec ℒₒᵣ k n u) :
+    termFvSubst ℒₒᵣ w (vecTerm u) = vecTerm (termFvSubstVec ℒₒᵣ k w u) := by
+  induction u using adjoin_ISigma1.pi1_succ_induction generalizing k with
+  | hP => definability
+  | nil =>
+    obtain rfl : 0 = k := by simpa using hu.lh
+    rw [vecTerm_nil, termFvSubst_numeral, termFvSubstVec_nil, vecTerm_nil]
+  | adjoin t u ih =>
+    obtain rfl : len u + 1 = k := by simpa using hu.lh
+    have h : IsSemiterm ℒₒᵣ n t ∧ IsSemitermVec ℒₒᵣ (len u) n u := by simpa using hu
+    rw [vecTerm_adjoin, termFvSubst_qqPolyCons h.1.isUTerm h.2.isSemiterm_vecTerm.isUTerm, ih h.2,
+      termFvSubstVec_cons h.1.isUTerm h.2.isUTerm, vecTerm_adjoin]
+
+lemma mem_termFreeVariables_vecTerm_iff {x : V} (hu : IsSemitermVec ℒₒᵣ k n u) :
+    x ∈ termFreeVariables ℒₒᵣ (vecTerm u) ↔ ∃ i < k, x ∈ termFreeVariables ℒₒᵣ u.[i] := by
+  induction u using adjoin_ISigma1.pi1_succ_induction generalizing k with
+  | hP => definability
+  | nil =>
+    obtain rfl : 0 = k := by simpa using hu.lh
+    rw [vecTerm_nil, (Language.IsClosedSemiterm.numeral 0 0).termFreeVariables_eq]
+    simp
+  | adjoin t u ih =>
+    obtain rfl : len u + 1 = k := by simpa using hu.lh
+    have h : IsSemiterm ℒₒᵣ n t ∧ IsSemitermVec ℒₒᵣ (len u) n u := by simpa using hu
+    rw [vecTerm_adjoin, mem_termFreeVariables_qqPolyCons h.1.isUTerm h.2.isSemiterm_vecTerm.isUTerm,
+      ih h.2]
+    constructor
+    · rintro (hx | ⟨i, hi, hx⟩)
+      · exact ⟨0, by simp, by simpa using hx⟩
+      · exact ⟨i + 1, by simpa using hi, by simpa using hx⟩
+    · rintro ⟨i, hi, hx⟩
+      rcases zero_or_succ i with rfl | ⟨i, rfl⟩
+      · exact .inl (by simpa using hx)
+      · exact .inr ⟨i, by simpa using hi, by simpa using hx⟩
 
 end
 

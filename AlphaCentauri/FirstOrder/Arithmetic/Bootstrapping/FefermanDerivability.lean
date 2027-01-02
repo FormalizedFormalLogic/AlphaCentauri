@@ -139,6 +139,10 @@ lemma cut_of_subset (h : FefermanDerivableᵢ τ (insert p s) r) (hst : s ⊆ t)
     · simp
     · simp [hst hx]
 
+lemma cut_singleton (h : FefermanDerivableᵢ τ {p} r) (hp : FefermanDerivableᵢ τ s p) :
+    FefermanDerivableᵢ τ s r :=
+  cut_of_subset (by rwa [singleton_eq_insert] at h) (fun x hx ↦ by simp at hx) hp
+
 lemma shift (h : FefermanDerivableᵢ τ s p) :
     FefermanDerivableᵢ τ (setShiftᵢ ℒₒᵣ s) (shiftᵢ ℒₒᵣ p) :=
   of_premise (fun a ha d ↦ by rw [← setShiftᵢ_union_eq ha]; exact d.shift) h

@@ -1,8 +1,8 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
-public import AlphaCentauri.FirstOrder.Arithmetic.WitnessComparison
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.HA.FixedPoint
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.WitnessComparison
 public import Foundation.Meta.IntProver
 
 @[expose] public section

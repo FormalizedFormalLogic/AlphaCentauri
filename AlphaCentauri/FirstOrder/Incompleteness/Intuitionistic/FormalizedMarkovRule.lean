@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.Friedman
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.Sigma1
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.Bootstrapping.Friedman
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.HA.Sigma1
 
 /-!
 # Formalized Markov's rule for `𝗛𝗔`

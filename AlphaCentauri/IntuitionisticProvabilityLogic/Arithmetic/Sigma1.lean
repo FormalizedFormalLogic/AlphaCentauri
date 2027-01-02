@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.Bootstrapping.StandardProvability
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Interpret
 
 /-!

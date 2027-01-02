@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvability
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.Bootstrapping.StandardProvability
+public import AlphaCentauri.FirstOrder.IntuitionisticArithmetic.HA.FixedPoint
 
 @[expose] public section
 /-!

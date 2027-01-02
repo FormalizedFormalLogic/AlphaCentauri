@@ -486,9 +486,12 @@ public import AlphaCentauri.Logic.Valuation
 public import AlphaCentauri.ModalLogic.Gentzen.Basic
 public import AlphaCentauri.ModalLogic.Gentzen.Kripke
 public import AlphaCentauri.ModalLogic.K.Basic
+public import AlphaCentauri.ModalLogic.K.Decidability
 public import AlphaCentauri.ModalLogic.K4.Basic
+public import AlphaCentauri.ModalLogic.K4.Decidability
 public import AlphaCentauri.ModalLogic.ProvabilityModel
 public import AlphaCentauri.ModalLogic.S4.Basic
+public import AlphaCentauri.ModalLogic.S4.Decidability
 public import AlphaCentauri.Propositional.Admissible
 public import AlphaCentauri.Propositional.Entailment.Minimal
 public import AlphaCentauri.Propositional.Entailment.PrimeSet
@@ -529,8 +532,11 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
 public import AlphaCentauri.ProvabilityLogic.D.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Order
+public import AlphaCentauri.ProvabilityLogic.Enumerability
 public import AlphaCentauri.ProvabilityLogic.Formula
+public import AlphaCentauri.ProvabilityLogic.Formula.PrimrecCoding
 public import AlphaCentauri.ProvabilityLogic.GL.Arithmetic
+public import AlphaCentauri.ProvabilityLogic.GL.Decidability
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
 public import AlphaCentauri.ProvabilityLogic.GLBeta.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPlusBoxBot.Basic
@@ -541,6 +547,7 @@ public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Kripke
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Letterless
 public import AlphaCentauri.ProvabilityLogic.GLV.Trace
 public import AlphaCentauri.ProvabilityLogic.Kripke.Basic
+public import AlphaCentauri.ProvabilityLogic.Kripke.Decidability
 public import AlphaCentauri.ProvabilityLogic.Kripke.Linearity
 public import AlphaCentauri.ProvabilityLogic.Kripke.Tail
 public import AlphaCentauri.ProvabilityLogic.Kripke.WithRoot

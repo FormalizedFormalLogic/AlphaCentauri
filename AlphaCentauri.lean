@@ -152,6 +152,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.Order
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.StepDown
 public import AlphaCentauri.FirstOrder.Arithmetic.OrdinalNotation.TransfiniteInduction
+public import AlphaCentauri.FirstOrder.Arithmetic.PA.DefinableExpansion
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Induction
 public import AlphaCentauri.FirstOrder.Arithmetic.PA.Recursion
 public import AlphaCentauri.FirstOrder.Arithmetic.PRA.Arithmetic
@@ -241,6 +242,7 @@ public import AlphaCentauri.FirstOrder.Syntax.Classical.Coding
 public import AlphaCentauri.FirstOrder.Tarski.CompleteTheory
 public import AlphaCentauri.FirstOrder.Tarski.CountableModels
 public import AlphaCentauri.FirstOrder.Tarski.DefinableElement
+public import AlphaCentauri.FirstOrder.Tarski.DefinableExpansion
 public import AlphaCentauri.FirstOrder.Tarski.Elementary
 public import AlphaCentauri.FirstOrder.Tarski.EndExtension
 public import AlphaCentauri.FirstOrder.Tarski.Naming

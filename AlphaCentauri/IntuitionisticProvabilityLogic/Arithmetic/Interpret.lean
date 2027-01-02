@@ -46,11 +46,45 @@ lemma interpret_neg : (∼A).interpret f 𝔅 = ∼A.interpret f 𝔅 := rfl
 @[simp, grind =]
 lemma interpret_top : (⊤ : Formula α).interpret f 𝔅 = ⊤ := rfl
 
+@[simp, grind =]
+lemma interpret_conj₂ : ∀ Γ : List (Formula α),
+    (⋀Γ).interpret f 𝔅 = ⋀(Γ.map fun A ↦ A.interpret f 𝔅)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.interpret f 𝔅 ⋏ ·) <| interpret_conj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma interpret_disj₂ : ∀ Γ : List (Formula α),
+    (⋁Γ).interpret f 𝔅 = ⋁(Γ.map fun A ↦ A.interpret f 𝔅)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.interpret f 𝔅 ⋎ ·) <| interpret_disj₂ (B :: Γ)
+
 lemma interpret_subst {β : Type*} {s : Substitution β α} {A : Formula β} :
     (A⟦s⟧).interpret f 𝔅 = A.interpret ⟨fun a ↦ (s a).interpret f 𝔅⟩ 𝔅 := by
   induction A <;> simp_all
 
 end Formula
+
+/-- The theorems of `normalOf 𝔸` are provable in `T₀` under `f` if the formulas in `𝔸` are. -/
+theorem Logic.normalOf.arithmetical_soundness [T₀ ⪯ T] {𝔅 : Provabilityᵢ T₀ T} [𝔅.HBL1] [𝔅.HBL2]
+    {f : Realization α L} {𝔸 : Set (Formula α)} {A : Formula α}
+    (h𝔸 : ∀ B ∈ 𝔸, T₀ ⊢ B.interpret f 𝔅) (h : Logic.normalOf 𝔸 ⊢ A) : T₀ ⊢ A.interpret f 𝔅 := by
+  induction h with
+  | axm hA => exact h𝔸 _ hA
+  | nec _ ih => exact 𝔅.D1 <| WeakerThan.pbl ih
+  | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+  | axiomK => exact 𝔅.D2
+  | verum => exact Entailment.verum
+  | implyK => exact Entailment.implyK
+  | implyS => exact Entailment.implyS
+  | andElimL => exact and₁
+  | andElimR => exact and₂
+  | andIntro => exact and₃
+  | orIntroL => exact or₁
+  | orIntroR => exact or₂
+  | orElim => exact or₃
+  | efq => exact Entailment.efq
 
 /-- The provability logic of `T` for `𝔅` relative to `U`: the formulas whose interpretation under
 every realization is provable in `U`. -/

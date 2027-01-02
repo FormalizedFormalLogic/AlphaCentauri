@@ -50,6 +50,24 @@ lemma mem_termFreeVariables_func_iff {f : V} (hf : L.IsFunc k f) (hv : IsUTermVe
     x ∈ termFreeVariables L (^func k f v) ↔ ∃ i < k, x ∈ termFreeVariables L v.[i] := by
   grind
 
+@[grind =]
+lemma mem_termFreeVariables_termShift_iff (ht : IsUTerm L t) :
+    x ∈ termFreeVariables L (termShift L t) ↔ ∃ y ∈ termFreeVariables L t, x = y + 1 := by
+  induction ht using IsUTerm.induction 𝚺 with
+  | definable => definability
+  | bvar z => simp
+  | fvar y => simp
+  | func k f v hf hv ih =>
+    rw [termShift_func hf hv, mem_termFreeVariables_func_iff hf hv.termShiftVec]
+    simp only [mem_termFreeVariables_func_iff hf hv]
+    constructor
+    · rintro ⟨i, hi, h⟩
+      rw [nth_termShiftVec hv hi, ih i hi] at h
+      obtain ⟨y, hy, rfl⟩ := h
+      exact ⟨y, ⟨i, hi, hy⟩, rfl⟩
+    · rintro ⟨y, ⟨i, hi, hy⟩, rfl⟩
+      exact ⟨i, hi, by rw [nth_termShiftVec hv hi, ih i hi]; exact ⟨y, hy, rfl⟩⟩
+
 lemma termFvSubst_congr (ht : IsUTerm L t)
     (h : ∀ x ∈ termFreeVariables L t, termFvSubst L w ^&x = termFvSubst L w' ^&x) :
     termFvSubst L w t = termFvSubst L w' t := by
@@ -113,6 +131,14 @@ lemma termFvSubst_termShift_eq (ht : IsUTerm L t)
     intro i hi
     rw [nth_termFvSubstVec hv.termShiftVec hi, nth_termShiftVec hv hi, nth_termFvSubstVec hv hi]
     exact ih i hi fun x hx ↦ h x <| (mem_termFreeVariables_func_iff hf hv).mpr ⟨i, hi, hx⟩
+
+lemma termShift_termFvSubst_of_lt {n : V} (hw : IsSemitermVec L (len w) 0 w)
+    (ht : IsSemiterm L n t) (h : ∀ x ∈ termFreeVariables L t, x < len w) :
+    termShift L (termFvSubst L w t) = termFvSubst L (termShiftVec L (len w) w) t := by
+  rw [termShift_termFvSubst (hw.weaken zero_le) ht]
+  apply termFvSubst_termShift_eq ht.isUTerm
+  intro x hx
+  simp [termFvSubst_fvar, h x hx, hw.isUTerm]
 
 lemma termFvSubst_termFvSubst (hv : IsSemitermVec L (len v) 0 v) (ht : IsUTerm L t)
     (h : ∀ x ∈ termFreeVariables L t,
@@ -329,6 +355,28 @@ lemma depthᵢ_fvSubstᵢ (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformula
       ihp, ihq]
   | all n p hp ih | exs n p hp ih => simp [hp.isUFormulaᵢ, (hp.fvSubst hw).isUFormulaᵢ, ih]
 
+@[grind =]
+lemma mem_freeVariablesᵢ_shiftᵢ_iff {x : V} (hp : IsUFormulaᵢ L p) :
+    x ∈ freeVariablesᵢ L (shiftᵢ L p) ↔ ∃ y ∈ freeVariablesᵢ L p, x = y + 1 := by
+  induction hp using IsUFormulaᵢ.ISigma1.sigma1_succ_induction with
+  | definable => definability
+  | rel k R v hR hv =>
+    rw [shiftᵢ_rel hR hv, mem_freeVariablesᵢ_rel_iff hR hv.termShiftVec]
+    simp only [mem_freeVariablesᵢ_rel_iff hR hv]
+    constructor
+    · rintro ⟨i, hi, h⟩
+      rw [nth_termShiftVec hv hi, mem_termFreeVariables_termShift_iff (hv.nth hi)] at h
+      obtain ⟨y, hy, rfl⟩ := h
+      exact ⟨y, ⟨i, hi, hy⟩, rfl⟩
+    · rintro ⟨y, ⟨i, hi, hy⟩, rfl⟩
+      use i, hi
+      rw [nth_termShiftVec hv hi, mem_termFreeVariables_termShift_iff (hv.nth hi)]
+      exact ⟨y, hy, rfl⟩
+  | falsum => simp
+  | and p q hp hq ihp ihq | or p q hp hq ihp ihq | imp p q hp hq ihp ihq =>
+    simp [hp, hq, ihp, ihq, or_and_right, exists_or]
+  | all p hp ih | exs p hp ih => simp [hp, ih]
+
 lemma fvSubstᵢ_congr (hp : IsUFormulaᵢ L p)
     (h : ∀ x ∈ freeVariablesᵢ L p, termFvSubst L w ^&x = termFvSubst L w' ^&x) :
     fvSubstᵢ L w p = fvSubstᵢ L w' p := by
@@ -466,6 +514,14 @@ lemma shiftᵢ_fvSubstᵢ_eq_self (hw : IsSemitermVec L (len w) 0 w)
   intro x hx
   simp [termFvSubst_fvar, h x hx, len_termShiftVec hw.isUTerm,
     nth_termShiftVec hw.isUTerm (h x hx), hc x (h x hx)]
+
+lemma shiftᵢ_fvSubstᵢ_of_lt (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p)
+    (h : ∀ x ∈ freeVariablesᵢ L p, x < len w) :
+    shiftᵢ L (fvSubstᵢ L w p) = fvSubstᵢ L (termShiftVec L (len w) w) p := by
+  rw [shiftᵢ_fvSubstᵢ hw hp]
+  apply fvSubstᵢ_shiftᵢ hp.isUFormulaᵢ
+  intro x hx
+  simp [termFvSubst_fvar, h x hx, hw.isUTerm]
 
 lemma fvSubstᵢ_substᵢ {v : V} (hw : IsSemitermVec L (len w) 0 w) (hp : IsSemiformulaᵢ L n p)
     (hv : IsSemitermVec L n m v) :
@@ -697,6 +753,28 @@ lemma IsSemitermVec.vecAppend (hv : IsSemitermVec L (len v) n v)
   · obtain ⟨i, rfl⟩ := exists_add_of_le h
     rw [nth_vecAppend_len_add]
     exact hw.nth (by simpa using hi)
+
+@[simp, grind .]
+lemma IsSemitermVec.concat {t : V} (hv : IsSemitermVec L k n v) (ht : IsSemiterm L n t) :
+    IsSemitermVec L (k + 1) n (Arithmetic.concat v t) := by
+  apply IsSemitermVec.iff.mpr
+  use by simp [hv.lh]
+  intro i hi
+  rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hi | rfl
+  · rw [concat_nth_lt v t (by rwa [hv.lh])]
+    exact hv.nth hi
+  · rwa [concat_nth_len' v t hv.lh]
+
+lemma termShiftVec_concat {t : V} (hv : IsSemitermVec L k n v) (ht : IsSemiterm L n t) :
+    termShiftVec L (k + 1) (concat v t) = concat (termShiftVec L k v) (termShift L t) := by
+  have hvt := (hv.concat ht).isUTerm
+  apply nth_ext' (k + 1) (by simp [hvt]) (by simp [hv.isUTerm])
+  intro i hi
+  rw [nth_termShiftVec hvt hi]
+  rcases lt_or_eq_of_le (lt_succ_iff_le.mp hi) with hi | rfl
+  · rw [concat_nth_lt v t (by rwa [hv.lh]), concat_nth_lt _ _ (by simpa [hv.isUTerm] using hi),
+      nth_termShiftVec hv.isUTerm hi]
+  · rw [concat_nth_len' v t hv.lh, concat_nth_len' _ _ (by simp [hv.isUTerm])]
 
 lemma isSemitermVec_vecAppend_fvarVec (hv : IsSemitermVec L n 0 v) :
     IsSemitermVec L (len (vecAppend (fvarVec m) v)) 0 (vecAppend (fvarVec m) v) :=

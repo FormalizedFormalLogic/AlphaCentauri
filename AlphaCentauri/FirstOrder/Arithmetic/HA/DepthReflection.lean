@@ -132,7 +132,7 @@ axioms in which every formula has depth at most `n`.
 theorem provable_all_standardProvabilityAt_depthDerivabilityᵢ_imply (σ π : Sentenceᵢ ℒₒᵣ) :
     𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt
       ((depthDerivabilityᵢ σ π).valⁱ 🡒 Rew.bShift ▹ (σ 🡒 π)) :=
-  provable_of_models (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
+  provable_of_models_pi2.{0} (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
     models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
       (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ σ π) v
 
@@ -174,6 +174,61 @@ theorem provable_standardProvability_iff_exs_depthDerivabilityᵢ (π : Sentence
       fun h ↦ h x (K.rel_refl x) Forces.verum⟩
   exact Entailment.E_trans (ProvabilityAbstraction.Provabilityᵢ.ext h) <|
     provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ ⊤ π
+
+/-! ## Reflection inside a model -/
+
+section
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+/-- Inside a model of `𝗜𝚺₁`, and for every number `n` of it, `𝗛𝗔` proves the reflection principle
+for the derivations from its axioms in which every formula has depth at most `n`.
+
+- [Vis02]
+-/
+theorem fefermanProvableAtᵢ_depthDerivabilityAt_imply (σ π : Sentenceᵢ ℒₒᵣ) (v : Fin 1 → V) :
+    FefermanProvableAtᵢ isAxiom.val (depthDerivabilityAt σ π 🡒 Rew.bShift ▹ (σ 🡒 π)) v := by
+  have h₁ : 𝗛𝗔 ⊢ ∀¹* (((depthDerivabilityᵢ σ π).valⁱ 🡒 Rew.bShift ▹ (σ 🡒 π)) 🡒
+      (depthDerivabilityAt σ π 🡒 Rew.bShift ▹ (σ 🡒 π))) := by
+    have h := provable_depthDerivabilityAt_iff_depthDerivabilityᵢ σ π
+    apply Theoryᵢ.provable_allClosure_imp_iff_kripke.mpr
+    intro K hK x v hv h' y hy hd
+    exact h' y hy <| (Theoryᵢ.provable_allClosure_iff_iff_kripke (n := 1).mp h K hK y v
+      fun i ↦ K.domain_monotone hy (hv i)).mp hd
+  exact (FefermanProvableAtᵢ.of_allClosure (.of_presentation h₁) v).mp <|
+    fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
+      (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ σ π) v
+
+variable (π : Sentenceᵢ ℒₒᵣ)
+
+lemma fefermanProvableAtᵢ_depthDerivabilityAt_top_imply (v : Fin 1 → V) :
+    FefermanProvableAtᵢ isAxiom.val (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) v := by
+  have h₁ : 𝗛𝗔 ⊢ ∀¹* (((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ (⊤ 🡒 π)) 🡒
+      (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π)) := by
+    have h := provable_depthDerivabilityAt_iff_depthDerivabilityᵢ ⊤ π
+    apply Theoryᵢ.provable_allClosure_imp_iff_kripke.mpr
+    intro K hK x v hv h' y hy hd
+    have hd := (Theoryᵢ.provable_allClosure_iff_iff_kripke (n := 1).mp h K hK y v
+      fun i ↦ K.domain_monotone hy (hv i)).mp hd
+    have h' := h' y hy hd
+    rw [LogicalConnective.HomClass.map_imply] at h'
+    exact h' y (K.rel_refl y) Forces.verum
+  exact (FefermanProvableAtᵢ.of_allClosure (.of_presentation h₁) v).mp <|
+    fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
+      (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ ⊤ π) v
+
+/-- `𝗛𝗔` proves that for every `n` it proves `π` from the assumption that `π` is derivable with
+depth at most `n`.
+
+- [AM18]
+-/
+theorem provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply :
+    𝗛𝗔 ⊢ ∀¹ 𝗛𝗔.standardProvabilityAt (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) :=
+  provable_of_models_pi2.{0} (k := 1) (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _)
+    fun _ _ _ v ↦ models_fefermanProvableAtᵢ_iff.mpr <|
+      fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
+
+end
 
 /-! ## A bound for the depth of the reflection principle -/
 

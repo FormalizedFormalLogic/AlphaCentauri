@@ -49,18 +49,6 @@ def IsTNNILBox : Formula α → Prop
   | .imp A B => A.IsTNNILBox ∧ B.IsTNNILBox
   | .box A   => A.IsTNNIL
 
-/-- The class `TNNIL` of formulas.
-
-- [AM18]
--/
-abbrev TNNIL (α : Type*) := {A : Formula α // A.IsTNNIL}
-
-/-- The class `TNNIL□` of formulas.
-
-- [AM18]
--/
-abbrev TNNILBox (α : Type*) := {A : Formula α // A.IsTNNILBox}
-
 @[simp, grind .] lemma isTNNIL_atom : (atom a).IsTNNIL := trivial
 @[simp, grind .] lemma isTNNIL_bot : (⊥ : Formula α).IsTNNIL := trivial
 @[simp, grind =] lemma isTNNIL_and : (A ⋏ B).IsTNNIL ↔ A.IsTNNIL ∧ B.IsTNNIL := Iff.rfl
@@ -154,6 +142,24 @@ lemma tnnilBoxApprox_imp : (A 🡒 B).tnnilBoxApprox = A.tnnilBoxApprox 🡒 B.t
 @[simp, grind =] lemma tnnilBoxApprox_neg : (∼A).tnnilBoxApprox = ∼A.tnnilBoxApprox := rfl
 @[simp, grind =] lemma tnnilBoxApprox_box : (□A).tnnilBoxApprox = □A.tnnilApprox := rfl
 
+@[simp, grind =]
+lemma impModalized_tnnilBoxApprox : A.tnnilBoxApprox.ImpModalized ↔ A.ImpModalized := by
+  induction A <;> simp_all
+
+@[simp, grind =]
+lemma tnnilBoxApprox_conj₂ : ∀ Γ : List (Formula α),
+    (⋀Γ).tnnilBoxApprox = ⋀(Γ.map tnnilBoxApprox)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.tnnilBoxApprox ⋏ ·) <| tnnilBoxApprox_conj₂ (B :: Γ)
+
+@[simp, grind =]
+lemma tnnilBoxApprox_disj₂ : ∀ Γ : List (Formula α),
+    (⋁Γ).tnnilBoxApprox = ⋁(Γ.map tnnilBoxApprox)
+  | [] => rfl
+  | [_] => rfl
+  | A :: B :: Γ => congrArg (A.tnnilBoxApprox ⋎ ·) <| tnnilBoxApprox_disj₂ (B :: Γ)
+
 @[simp, grind =] lemma tnnilApprox_atom : (atom a).tnnilApprox = atom a := by simp [tnnilApprox]
 @[simp, grind =] lemma tnnilApprox_bot : (⊥ : Formula α).tnnilApprox = ⊥ := by simp [tnnilApprox]
 @[simp, grind =]
@@ -195,6 +201,27 @@ theorem isTNNIL_tnnilApprox (A : Formula α) : A.tnnilApprox.IsTNNIL :=
   isTNNIL_tnnilApprox_of_tnnilBox (isTNNILBox_tnnilBoxApprox A)
 
 end Formula
+
+open Entailment
+
+@[simp, grind .]
+lemma Logic.normalOf.provable_tnnilApprox_imp_tnnilBoxApprox {α : Type*} [DecidableEq α]
+    {𝔸 : Set (Formula α)} {A : Formula α} :
+    normalOf 𝔸 ⊢ A.tnnilApprox 🡒 A.tnnilBoxApprox := by
+  apply of_toPropositional
+  simpa using Propositional.Formula.provable_nnilApprox_imp _
+
+/-- The class `TNNIL` of formulas.
+
+- [AM18]
+-/
+abbrev TNNILFormula (α : Type*) := {A : Formula α // A.IsTNNIL}
+
+/-- The class `TNNIL□` of formulas.
+
+- [AM18]
+-/
+abbrev TNNILBoxFormula (α : Type*) := {A : Formula α // A.IsTNNILBox}
 
 end FFL.IntuitionisticProvabilityLogic
 

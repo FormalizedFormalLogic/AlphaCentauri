@@ -215,7 +215,7 @@ variable {n m s t u g w p : V} {τ : 𝚺ᴬ₁.Semisentence 1}
 private lemma definable_fefermanDerivableAtᵢ {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) {f : V → Fin k → V}
     (hf : 𝚺ᴬ₁-Function₁ fun x ↦ matrixToVec (f x)) :
     𝚺ᴬ₁-Predicate fun x ↦ FefermanDerivableAtᵢ τ.val s φ (f x) := by
-  unfold FefermanDerivableAtᵢ
+  unfold FefermanDerivableAtᵢ ProvableAtTermsᵢ
   definability
 
 variable (H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvableᵢ τ.val (⌜σ⌝ : V))
@@ -229,6 +229,7 @@ lemma ballGraph {k : ℕ} {φ : ArithmeticSemisentence (k + 1)} (hφ : ℬ[<, �
     (hs : IsFormulaSetᵢ ℒₒᵣ s) {t : Fin k → V} (ht : ∀ i, IsTerm ℒₒᵣ (t i))
     (h : ∀ i < n, FefermanDerivableAtᵢ τ.val s φⁱ (numeral i :> t)) :
     FefermanDerivableAtᵢ τ.val s (Bootstrapping.ballGraph φ)ⁱ (numeral n :> t) := by
+  have HP := FefermanDerivableᵢ.isHeytingTheoryᵢ H hs
   suffices ∀ m, m ≤ n →
       FefermanDerivableAtᵢ τ.val s (Bootstrapping.ballGraph φ)ⁱ (numeral m :> t) from this n le_rfl
   intro m
@@ -242,19 +243,19 @@ lemma ballGraph {k : ℕ} {φ : ArithmeticSemisentence (k + 1)} (hφ : ℬ[<, �
     definability
   | zero =>
     intro _
-    apply of_models₁ H (t := numeral 0 :> t) (φ := “x. x = 0”) ![0] id
+    apply HP.of_models₁ (t := numeral 0 :> t) (φ := “x. x = 0”) ![0] id
       (by simp [Fin.forall_fin_succ, ht]) (hierarchy_ballGraph hφ)
     · intro M _ _ v h
       have h : v 0 = 0 := by simpa using h
       simp [h]
-    · exact of_models_sigma1 H hs (v := ![0]) (by simp) (by simp)
+    · exact HP.of_models_sigma1 (v := ![0]) (by simp) (by simp)
   | succ m ih =>
     intro hm
-    apply of_models₃ H (t := numeral (m + 1) :> numeral m :> t) (φ₂ := “x y. x = y + 1”)
+    apply HP.of_models₃ (t := numeral (m + 1) :> numeral m :> t) (φ₂ := “x y. x = y + 1”)
       Fin.succ Fin.succ (0 :> fun i ↦ i.succ.succ) ![0, 1]
       (by simp [Fin.forall_fin_succ, ht]) (hierarchy_ballGraph hφ) _
       (ih (le_trans le_self_add hm)) (h m (by simpa using lt_iff_succ_le.mpr hm))
-      (of_models_sigma1 H hs (v := ![m + 1, m]) (by simp) (by simp))
+      (HP.of_models_sigma1 (v := ![m + 1, m]) (by simp) (by simp))
     intro M _ _ v h₁ h₂ h₃
     have h₃ : v 0 = v 1 + 1 := by simpa using h₃
     rw [eval_ballGraph] at h₁ ⊢
@@ -283,7 +284,7 @@ lemma qqPolyCons (hs : IsFormulaSetᵢ ℒₒᵣ s) (ht : IsTerm ℒₒᵣ t) (h
   have hv : IsSemitermVec ℒₒᵣ ((3 : ℕ) : V) 0 (matrixToVec ![Bootstrapping.qqPolyCons t u, t, u]) :=
     IsSemitermVec.matrixToVec (by simp [Fin.forall_fin_succ, ht, hu])
   have h₁ : IsUTerm ℒₒᵣ (numeral (1 : V)) := (numeral_semiterm 0 1).isUTerm
-  rw [FefermanDerivableAtᵢ, quote_polyCons, substᵢ_qqEQ (by simp)
+  rw [FefermanDerivableAtᵢ, ProvableAtTermsᵢ, quote_polyCons, substᵢ_qqEQ (by simp)
     (by simpa [Bootstrapping.qqPolyCons, qqAdd, qqMul] using h₁),
     termSubst_qqPolyCons (by simp) (by simp) hv]
   simpa [Matrix.vecHead, Matrix.vecTail] using
@@ -293,6 +294,7 @@ lemma qqPolyCons (hs : IsFormulaSetᵢ ℒₒᵣ s) (ht : IsTerm ℒₒᵣ t) (h
 lemma polyNth_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec ℒₒᵣ (len u) 0 u) :
     ∀ i < len u, FefermanDerivableAtᵢ τ.val s polyNthDef.valⁱ
       ![u.[i], vecTerm u, numeral i] := by
+  have HP := FefermanDerivableᵢ.isHeytingTheoryᵢ H hs
   induction u using adjoin_ISigma1.sigma1_succ_induction with
   | hP =>
     change 𝚺ᴬ₁-Predicate fun u ↦ IsSemitermVec ℒₒᵣ (len u) 0 u → ∀ i < len u,
@@ -305,11 +307,11 @@ lemma polyNth_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec ℒ
     intro i hi
     rcases zero_or_succ i with rfl | ⟨i, rfl⟩
     · rw [nth_adjoin_zero, vecTerm_adjoin]
-      apply of_models₂ H (t := ![Bootstrapping.qqPolyCons t (vecTerm u), t, vecTerm u, numeral 0])
+      apply HP.of_models₂ (t := ![Bootstrapping.qqPolyCons t (vecTerm u), t, vecTerm u, numeral 0])
         (φ₁ := “x. x = 0”) ![0, 1, 2] ![3] ![1, 0, 3]
         (by simp [Fin.forall_fin_succ, ht, hu']) (by simp) _
         (FefermanDerivableAtᵢ.qqPolyCons H hs ht hu')
-        (of_models_sigma1 H hs (v := ![0]) (by simp) (by simp))
+        (HP.of_models_sigma1 (v := ![0]) (by simp) (by simp))
       intro M _ _ v h₁ h₂
       have h₁ : v 0 = Bootstrapping.polyCons (v 1) (v 2) := by
         simpa [Bootstrapping.polyCons] using h₁
@@ -318,13 +320,13 @@ lemma polyNth_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec ℒ
     · have hi : i < len u := by simpa using hi
       have hi' : IsTerm ℒₒᵣ u.[i] := hu.nth hi
       rw [nth_adjoin_succ, vecTerm_adjoin]
-      apply of_models₃ H
+      apply HP.of_models₃
         (t := ![Bootstrapping.qqPolyCons t (vecTerm u), t, vecTerm u, numeral (i + 1), numeral i,
           u.[i]])
         (φ₁ := “x y. x = y + 1”) ![0, 1, 2] ![3, 4] ![5, 0, 3] ![5, 2, 4]
         (by simp [Fin.forall_fin_succ, ht, hu', hi']) (by simp) _
         (FefermanDerivableAtᵢ.qqPolyCons H hs ht hu')
-        (of_models_sigma1 H hs (v := ![i + 1, i]) (by simp) (by simp)) (ih hu i hi)
+        (HP.of_models_sigma1 (v := ![i + 1, i]) (by simp) (by simp)) (ih hu i hi)
       intro M _ _ v h₁ h₂ h₃
       have h₁ : v 0 = Bootstrapping.polyCons (v 1) (v 2) := by
         simpa [Bootstrapping.polyCons] using h₁
@@ -339,6 +341,7 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
     (hf : ∀ x ∈ termFreeVariables ℒₒᵣ t, x < len g) :
     FefermanDerivableAtᵢ τ.val s termValueAtDef.valⁱ
       ![termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t), vecTerm u, vecTerm g, numeral t] := by
+  have HP := FefermanDerivableᵢ.isHeytingTheoryᵢ H hs
   have hu' : IsTerm ℒₒᵣ (vecTerm u) := hu.isSemiterm_vecTerm
   have hg' : IsTerm ℒₒᵣ (vecTerm g) := hg.isSemiterm_vecTerm
   have hi {t : V} (ht : IsSemiterm ℒₒᵣ (len u) t) :
@@ -348,10 +351,10 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
       ![termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g (numeral a)), vecTerm u, vecTerm g,
         numeral (numeral a)] := by
     rw [termFvSubst_numeral, numeral_substs hu]
-    apply of_models₁ H (t := ![numeral a, vecTerm u, vecTerm g, numeral (numeral a)])
+    apply HP.of_models₁ (t := ![numeral a, vecTerm u, vecTerm g, numeral (numeral a)])
       (φ := “q a. !numeralGraph q a”) ![3, 0] ![0, 1, 2, 3]
       (by simp [Fin.forall_fin_succ, hu', hg']) (by simp) _
-      (of_models_sigma1 H hs (v := ![numeral a, a]) (by simp) (by simp))
+      (HP.of_models_sigma1 (v := ![numeral a, a]) (by simp) (by simp))
     intro M _ _ v h
     have h : v 3 = numeral (v 0) := by simpa using h
     simp [termValueAt.defined.iff, h]
@@ -365,10 +368,10 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
   | bvar i hi =>
     have hi' : IsTerm ℒₒᵣ u.[i] := hu.nth hi
     rw [termFvSubst_bvar, termSubst_bvar]
-    apply of_models₂ H (t := ![u.[i], vecTerm u, vecTerm g, numeral ^#i, numeral i])
+    apply HP.of_models₂ (t := ![u.[i], vecTerm u, vecTerm g, numeral ^#i, numeral i])
       (φ₁ := “q i. !qqBvarDef q i”) ![0, 1, 4] ![3, 4] ![0, 1, 2, 3]
       (by simp [Fin.forall_fin_succ, hu', hg', hi']) (by simp) _ (polyNth_vecTerm H hs hu i hi)
-      (of_models_sigma1 H hs (v := ![^#i, i]) (by simp) (by simp))
+      (HP.of_models_sigma1 (v := ![^#i, i]) (by simp) (by simp))
     intro M _ _ v h₁ h₂
     have h₁ : v 0 = polyNth (v 1) (v 4) := by simpa [polyNth.defined.iff] using h₁
     have h₂ : v 3 = ^#(v 4) := by simpa using h₂
@@ -380,10 +383,10 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
       rw [termFvSubst_fvar, ite_eq_left hx]
       exact termSubst_eq_self hx' (by simp)
     rw [e]
-    apply of_models₂ H (t := ![g.[x], vecTerm u, vecTerm g, numeral ^&x, numeral x])
+    apply HP.of_models₂ (t := ![g.[x], vecTerm u, vecTerm g, numeral ^&x, numeral x])
       (φ₁ := “q i. !qqFvarDef q i”) ![0, 2, 4] ![3, 4] ![0, 1, 2, 3]
       (by simp [Fin.forall_fin_succ, hu', hg', hx']) (by simp) _ (polyNth_vecTerm H hs hg x hx)
-      (of_models_sigma1 H hs (v := ![^&x, x]) (by simp) (by simp))
+      (HP.of_models_sigma1 (v := ![^&x, x]) (by simp) (by simp))
     intro M _ _ v h₁ h₂
     have h₁ : v 0 = polyNth (v 2) (v 4) := by simpa [polyNth.defined.iff] using h₁
     have h₂ : v 3 = ^&(v 4) := by simpa using h₂
@@ -401,7 +404,7 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
     have h := FefermanDerivableᵢ.eq_refl H hs
       (t := termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t) ^+ termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g r))
       (by simp [h₁, h₂])
-    apply of_models₄ H
+    apply HP.of_models₄
       (t := ![termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t) ^+ termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g r),
         vecTerm u, vecTerm g, numeral (t ^+ r), termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t),
         termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g r), numeral t, numeral r])
@@ -409,8 +412,8 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
       ![4, 1, 2, 6] ![5, 1, 2, 7] ![0, 1, 2, 3] ![3, 6, 7] ![0, 4, 5]
       (by simp [Fin.forall_fin_succ, h₁, h₂, hu', hg']) (by simp) _
       (iht hfv.1) (ihr hfv.2)
-      (of_models_sigma1 H hs (v := ![t ^+ r, t, r]) (by simp)
-        (by simp [ht.isUTerm, hr.isUTerm])) (fefermanDerivableAtᵢ_add_iff.mpr h)
+      (HP.of_models_sigma1 (v := ![t ^+ r, t, r]) (by simp)
+        (by simp [ht.isUTerm, hr.isUTerm])) (provableAtTermsᵢ_add_iff.mpr h)
     intro M _ _ v h₁ h₂ h₃ h₄
     have h₁ : v 4 = termValueAt (v 1) (v 2) (v 6) := by simpa [termValueAt.defined.iff] using h₁
     have h₂ : v 5 = termValueAt (v 1) (v 2) (v 7) := by simpa [termValueAt.defined.iff] using h₂
@@ -428,7 +431,7 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
     have h := FefermanDerivableᵢ.eq_refl H hs
       (t := termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t) ^* termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g r))
       (by simp [h₁, h₂])
-    apply of_models₄ H
+    apply HP.of_models₄
       (t := ![termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t) ^* termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g r),
         vecTerm u, vecTerm g, numeral (t ^* r), termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g t),
         termSubst ℒₒᵣ u (termFvSubst ℒₒᵣ g r), numeral t, numeral r])
@@ -436,8 +439,8 @@ lemma termValueAt_vecTerm (hs : IsFormulaSetᵢ ℒₒᵣ s) (hu : IsSemitermVec
       ![4, 1, 2, 6] ![5, 1, 2, 7] ![0, 1, 2, 3] ![3, 6, 7] ![0, 4, 5]
       (by simp [Fin.forall_fin_succ, h₁, h₂, hu', hg']) (by simp) _
       (iht hfv.1) (ihr hfv.2)
-      (of_models_sigma1 H hs (v := ![t ^* r, t, r]) (by simp)
-        (by simp [ht.isUTerm, hr.isUTerm])) (fefermanDerivableAtᵢ_mul_iff.mpr h)
+      (HP.of_models_sigma1 (v := ![t ^* r, t, r]) (by simp)
+        (by simp [ht.isUTerm, hr.isUTerm])) (provableAtTermsᵢ_mul_iff.mpr h)
     intro M _ _ v h₁ h₂ h₃ h₄
     have h₁ : v 4 = termValueAt (v 1) (v 2) (v 6) := by simpa [termValueAt.defined.iff] using h₁
     have h₂ : v 5 = termValueAt (v 1) (v 2) (v 7) := by simpa [termValueAt.defined.iff] using h₂

@@ -970,7 +970,10 @@ lemma doubleton_seq (x y : V) : Seq !⟦x, y⟧ := by apply Seq.seqCons; simp
 lemma mem_singleton_seq_iff (x y : V) : ⟪0, x⟫ ∈ !⟦y⟧ ↔ x = y := by simp [mem_seqCons_iff]
 
 instance mkSeq₁_defined : 𝚺ᴬ₀-Function₁ (fun x : V ↦ !⟦x⟧) via mkSeq₁Def :=
-  .mk fun v ↦ by simp [mkSeq₁Def]; rfl
+  .mk fun v ↦ by
+    -- The proof found by a single `simp` takes the kernel gigabytes of memory to check.
+    simp only [mkSeq₁Def, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+    simp [emptyset_def]
 
 instance mkSeq₁_definable : 𝚺ᴬ₀-Function₁ (fun x : V ↦ !⟦x⟧) := mkSeq₁_defined.to_definable
 

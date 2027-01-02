@@ -38,7 +38,10 @@ noncomputable def construction : Language.TermRec.Construction V blueprint where
   func _ _ _ _ v' := listUnion v'
   bvar_defined := .mk fun v ↦ by simp [blueprint, emptyset_def]
   fvar_defined := .mk fun v ↦ by simp [blueprint, singleton_eq_insert, emptyset_def]
-  func_defined := .mk fun v ↦ by simp [blueprint]
+  func_defined := .mk fun v ↦ by
+    -- The proof found by a single `simp` takes the kernel gigabytes of memory to check.
+    simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+    simp
   bvar_locallyDelta0 := LocallyDelta0Function.const ∅
   fvar_locallyDelta0 := LocallyDelta0Function.exp.comp₁ (LocallyDelta0Function.var 0)
   func_locallyDelta0 := listUnion_locallyDelta0.comp₁ (LocallyDelta0Function.var 3)

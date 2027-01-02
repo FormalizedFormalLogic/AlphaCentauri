@@ -153,12 +153,13 @@ instance [M.IsILM] : (ofVeltman M).IsLocallySound where
     rintro τ A ⟨σ, Rστ⟩ h
     exact forces_iff.mpr <| (provable_iff Rστ).mp h _ <| s_refl <| rel_tip Rστ
 
-instance [M.IsIL] : (ofVeltman M).ClosedUnderNec where
+instance [M.IsJ2] [M.IsJ5] : (ofVeltman M).ClosedUnderNec where
   nec := by
     rintro τ A ⟨σ, Rστ⟩ hA
     apply (provable_iff Rστ).mpr
     intro x hx y Rxy
-    exact (provable_iff Rστ).mp hA y <| s_trans hx <| s_of_rel (rel_of_s_right hx) Rxy
+    exact (provable_iff Rστ).mp hA y <|
+      IsJ2.s_trans hx <| IsJ5.s_of_rel (IsJ4.rel_of_s_right hx) Rxy
 
 end ofVeltman
 

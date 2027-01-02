@@ -60,6 +60,17 @@ instance (v : α → Prop) : (pointModel v).IsPerfect where
   cwf := ⟨fun _ ↦ ⟨_, fun _ ↦ False.elim⟩⟩
   iRel_of_mRel := False.elim
 
+lemma wellFounded_iRel_ne [Finite K.World] [Std.Antisymm K.IRel] :
+    WellFounded fun y x : K.World ↦ x ≼ y ∧ x ≠ y := by
+  have : IsTrans K.World fun y x ↦ x ≼ y ∧ x ≠ y := by
+    constructor
+    rintro z y x ⟨h₁, h₂⟩ ⟨h₃, h₄⟩
+    use K.iRel_trans h₃ h₁
+    rintro rfl
+    exact h₄ <| Std.Antisymm.antisymm (r := K.IRel) _ _ h₃ h₁
+  have : Std.Irrefl fun y x : K.World ↦ x ≼ y ∧ x ≠ y := ⟨fun _ h ↦ h.2 rfl⟩
+  exact Finite.wellFounded_of_trans_of_irrefl _
+
 /-! ### The root -/
 
 section root
@@ -108,6 +119,106 @@ lemma IsFiniteTree.comap [K.IsFiniteTree] {e : κ' ≃ κ} : (K.comap e).IsFinit
   iRel_total := IsFiniteTree.iRel_total (K := K)
 
 end comap
+
+/-! ### Adding a root -/
+
+/-- The model with a new world `none`, which forces no atom and is below and sees all the worlds of
+`K`.
+
+- [AM18]
+-/
+def extendRoot (K : Model κ α) : Model (Option K.World) α where
+  IRel'
+    | none, _ => True
+    | some _, none => False
+    | some x, some y => x ≼ y
+  MRel'
+    | _, none => False
+    | none, some _ => True
+    | some x, some y => x ⊏ y
+  Val'
+    | none, _ => False
+    | some x, a => K x a
+  iRel_refl := by rintro (_ | x) <;> simp [K.iRel_refl]
+  iRel_trans := by
+    rintro (_ | x) (_ | y) (_ | z) <;> first | tauto | exact K.iRel_trans
+  val_persistent := by
+    rintro (_ | x) (_ | y) a <;> first | tauto | exact K.val_persistent
+  mRel_of_iRel_mRel := by
+    rintro (_ | x) (_ | y) (_ | z) <;> first | tauto | exact K.mRel_of_iRel_mRel
+
+namespace extendRoot
+
+@[simp, grind .]
+lemma none_iRel (x : K.extendRoot.World) : IRel (M := K.extendRoot) none x := trivial
+
+@[simp, grind .]
+lemma not_some_iRel_none : ¬IRel (M := K.extendRoot) (some x) none := id
+
+@[simp, grind =]
+lemma some_iRel_some : IRel (M := K.extendRoot) (some x) (some y) ↔ x ≼ y := Iff.rfl
+
+@[simp, grind .]
+lemma none_mRel_some : MRel (M := K.extendRoot) none (some x) := trivial
+
+@[simp, grind .]
+lemma not_mRel_none (x : K.extendRoot.World) : ¬MRel (M := K.extendRoot) x none := by
+  rcases x with _ | x <;> exact id
+
+@[simp, grind =]
+lemma some_mRel_some : MRel (M := K.extendRoot) (some x) (some y) ↔ x ⊏ y := Iff.rfl
+
+@[simp, grind .]
+lemma not_val_none (a : α) : ¬K.extendRoot none a := id
+
+@[simp, grind =]
+lemma forces_some : some x ⊩[K.extendRoot] A ↔ x ⊩ A := by
+  induction A generalizing x with
+  | atom | falsum => rfl
+  | and A B ihA ihB => exact and_congr ihA ihB
+  | or A B ihA ihB => exact or_congr ihA ihB
+  | imp A B ihA ihB => simp [forces_imp, Option.forall, ihA, ihB]
+  | box A ih => simp [forces_box, Option.forall, ih]
+
+instance [K.IsPerfect] : K.extendRoot.IsPerfect where
+  mRel_of_mRel_iRel := by
+    have h {x y z : K.World} : x ⊏ y → y ≼ z → x ⊏ z := IsBrilliant.mRel_of_mRel_iRel
+    rintro (_ | x) (_ | y) (_ | z) <;> grind
+  cwf := by
+    have h (x : K.World) : Acc (flip (MRel (M := K.extendRoot))) (some x) := by
+      induction x using (IsConverseWellFounded.cwf (rel := K.MRel)).induction with
+      | h x ih =>
+        constructor
+        rintro (_ | y) h
+        · exact (not_mRel_none _ h).elim
+        · exact ih y h
+    constructor
+    rintro (_ | x)
+    · constructor
+      rintro (_ | y) h'
+      · exact (not_mRel_none _ h').elim
+      · exact h y
+    · exact h x
+  iRel_of_mRel := by
+    rintro (_ | x) (_ | y) <;> grind
+
+instance [K.IsNeat] : K.extendRoot.IsNeat where
+  mRel_or_mRel := by
+    rintro (_ | x) (_ | y) (_ | z) <;> grind
+
+instance [K.IsFiniteTree] : K.extendRoot.IsFiniteTree where
+  finite := inferInstanceAs (Finite (Option K.World))
+  antisymm
+    | none, none, _, _ => rfl
+    | some _, some _, h₁, h₂ => congrArg some <| Std.Antisymm.antisymm (r := K.IRel) _ _ h₁ h₂
+  exists_root := ⟨none, none_iRel⟩
+  iRel_total := by
+    rintro (_ | x) (_ | y) (_ | z) <;> grind
+
+@[simp, grind =]
+lemma root_eq [K.IsFiniteTree] : K.extendRoot.root = none := (eq_root_iff.mpr none_iRel).symm
+
+end extendRoot
 
 /-! ### Unravelling along `≼` -/
 

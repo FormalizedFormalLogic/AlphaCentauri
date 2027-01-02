@@ -102,6 +102,14 @@ lemma IsTNNIL.of_mem_subfmls [DecidableEq α] (h : A.IsTNNIL) (hB : B ∈ A.subf
     simp only [subfmls, Finset.mem_insert, Finset.mem_union] at hB
     grind
 
+lemma IsTNNILBox.of_mem_subfmls [DecidableEq α] (h : A.IsTNNILBox) (hB : B ∈ A.subfmls) :
+    B.IsTNNILBox := by
+  induction A with
+  | atom | falsum => simp_all [subfmls]
+  | and | or | imp | box =>
+    simp only [subfmls, Finset.mem_insert, Finset.mem_union] at hB
+    grind [IsTNNIL.of_mem_subfmls]
+
 lemma exists_impModalized_and_not_isTNNIL : ∃ A : Formula α, A.ImpModalized ∧ ¬A.IsTNNIL :=
   ⟨□(∼⊤), by simp⟩
 

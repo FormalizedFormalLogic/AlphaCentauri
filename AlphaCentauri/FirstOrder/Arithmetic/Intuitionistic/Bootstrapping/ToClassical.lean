@@ -375,4 +375,15 @@ theorem provable_standardProvability_peano_neg_iff (σ : ArithmeticSentence) :
     exact provable_imp_of_peano (k := 0) (by simp [standardProvability_def]) <|
       weakening inferInstance <| 𝗣𝗔.standardProvability.mono h₁
 
+/-- If `𝗣𝗔` proves `φ 🡒 ψ` from `∼χ` for a `Σ₁` sentence `ψ`, then `𝗛𝗔` proves that `φⁱ 🡒 ψⁱ` is
+provable in `𝗛𝗔` if `∼χⁱ` is. -/
+@[grind .]
+theorem provable_standardProvability_imp_of_peano_neg_imp {φ ψ χ : ArithmeticSentence}
+    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ) (h : 𝗣𝗔 ⊢ ∼χ 🡒 φ 🡒 ψ) :
+    𝗛𝗔 ⊢ 𝔅[𝗛𝗔] (∼χⁱ) 🡒 𝔅[𝗛𝗔] (φⁱ 🡒 ψⁱ) := by
+  apply C_trans <| K_right (provable_standardProvability_peano_neg_iff χ)
+  apply C_trans _ <| provable_standardProvability_imp_of_peano hψ
+  exact provable_imp_of_peano (k := 0) (by simp [standardProvability_def]) <|
+    weakening inferInstance <| 𝗣𝗔.standardProvability.mono h
+
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 
 /-!
@@ -273,8 +274,9 @@ end FFL.FirstOrder
 ## Coded finite sets and lists
 
 The graph of the image of a coded finite set, from which its definability follows also when the
-function has parameters, a bound for the length of a coded finite set, and the length and the
-entries of the concatenation `vecAppend v w` of coded lists.
+function has parameters, a bound for the length of a coded finite set, the length and the entries
+of the concatenation `vecAppend v w` of coded lists, and the definability and the absoluteness of
+`matrixToVec`.
 -/
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -324,5 +326,27 @@ lemma eq_hfsImage_iff {f : V → V} [𝚺ᴬ₁-Function₁ f] {s t : V} :
   rw [mem_ext_iff]
   simp only [mem_hfsImage_iff]
   grind
+
+namespace Bootstrapping
+
+@[simp, grind =]
+lemma natCast_matrixToVec : ∀ {k : ℕ} (v : Fin k → ℕ),
+    ((matrixToVec v : ℕ) : V) = matrixToVec fun i ↦ (v i : V)
+  | 0, _ => by simp
+  | k + 1, _ => by
+    simp [adjoin_absolute, natCast_matrixToVec, Matrix.vecHead, Matrix.vecTail, Function.comp_def]
+
+lemma definable_matrixToVec : ∀ {k : ℕ} {f : Fin k → V → V},
+    (∀ i, 𝚺ᴬ₁-Function₁ f i) → 𝚺ᴬ₁-Function₁ fun x ↦ matrixToVec fun i ↦ f i x
+  | 0, _, _ => by
+    simp only [matrixToVec_nil]
+    definability
+  | k + 1, f, h => by
+    have h₀ := h 0
+    have h₁ := definable_matrixToVec fun i ↦ h i.succ
+    simp only [matrixToVec_succ, Matrix.vecHead, Matrix.vecTail, Function.comp_def]
+    definability
+
+end Bootstrapping
 
 end FFL.FirstOrder.Arithmetic

@@ -2,9 +2,9 @@ module
 
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.CourseOfValues
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.FixedPoint
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.DepthDerivability
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.StandardProvabilityAt
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.ToClassical
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DepthDerivability
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.StandardProvabilityAt
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.ToClassical
 public import AlphaCentauri.FirstOrder.Arithmetic.HFS.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.Sigma1
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Perfect

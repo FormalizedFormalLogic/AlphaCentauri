@@ -31,7 +31,8 @@ namespace Formula
 variable [DecidableEq ν] [DecidableEq π] {A B : Formula (ν ⊕ π)}
 
 lemma box_mem_subfmls_or_of_mem_subfmls_gödelTranslation (hA : A.IsNNIL)
-    (h : □B ∈ A.gödelTranslation.subfmls) : □B ∈ A.subfmls ∨ ⊡B ∈ selfCompleteNNIL := by
+    (h : □B ∈ A.gödelTranslation.subfmls) :
+    □B ∈ A.subfmls ∨ ⊡B ∈ selfCompleteNNIL ∧ (A.OuterClosed → B.OuterClosed) := by
   induction A with
   | atom a => rcases a with x | p <;> simp_all [subfmls]
   | falsum => simp_all [subfmls]
@@ -39,12 +40,17 @@ lemma box_mem_subfmls_or_of_mem_subfmls_gödelTranslation (hA : A.IsNNIL)
   | imp A₁ A₂ ih₁ ih₂ =>
     have h₁ : ⊡(A₁.gödelTranslation 🡒 A₂.gödelTranslation) ∈ selfCompleteNNIL :=
       gödelTranslation_mem_selfCompleteNNIL.mpr hA
-    have h₂ := isNNIL_imp.mp hA
-    have h₃ := ih₁ h₂.1.isNNIL
-    have h₄ := ih₂ h₂.2
+    have h₂ : A₁.OuterClosed ∧ A₂.OuterClosed →
+      (A₁.gödelTranslation 🡒 A₂.gödelTranslation).OuterClosed := by simp
+    have h₃ := isNNIL_imp.mp hA
+    have h₄ := ih₁ h₃.1.isNNIL
+    have h₅ := ih₂ h₃.2
     simp only [gödelTranslation_imp, box_mem_subfmls_and, box_mem_subfmls_imp,
-      box_mem_subfmls_box] at h ⊢
-    rcases h with h | rfl | h <;> tauto
+      box_mem_subfmls_box] at h
+    rcases h with h | rfl | h
+    · grind
+    · exact .inr ⟨h₁, h₂⟩
+    · grind
   | box A _ => exact .inl h
 
 lemma box_mem_subfmls_iff_exists_mem_atoms_outer :
@@ -68,6 +74,12 @@ lemma isNNIL_nnilApprox : A.nnilApprox.IsNNIL := by
   rw [IsNNIL, outer_nnilApprox]
   exact Propositional.Formula.isNNIL_nnilApprox _
 
+lemma OuterClosed.nnilApprox (hA : A.OuterClosed) : A.nnilApprox.OuterClosed := by
+  rw [outerClosed_iff_forall_notMem_atoms_outer] at hA ⊢
+  intro x hx
+  rw [outer_nnilApprox] at hx
+  exact hA x <| Propositional.Formula.atoms_nnilApprox_subset _ hx
+
 lemma box_mem_subfmls_of_mem_subfmls_nnilApprox (h : □B ∈ A.nnilApprox.subfmls) :
     □B ∈ A.subfmls := by
   rw [box_mem_subfmls_iff_exists_mem_atoms_outer, outer_nnilApprox] at h
@@ -90,8 +102,8 @@ lemma selfCompleteNNILApprox_mem_selfCompleteNNIL :
 /-- - [Moj22] -/
 theorem box_mem_subfmls_or_of_mem_subfmls_selfCompleteNNILApprox
     (h : □B ∈ A.selfCompleteNNILApprox.subfmls) : □B ∈ A.subfmls ∨ ⊡B ∈ selfCompleteNNIL :=
-  (box_mem_subfmls_or_of_mem_subfmls_gödelTranslation isNNIL_nnilApprox h).imp_left
-    box_mem_subfmls_of_mem_subfmls_nnilApprox
+  (box_mem_subfmls_or_of_mem_subfmls_gödelTranslation isNNIL_nnilApprox h).imp
+    box_mem_subfmls_of_mem_subfmls_nnilApprox And.left
 
 end Formula
 
@@ -282,12 +294,14 @@ theorem nnilApprox [DecidableEq ν] [DecidableEq π] (A : Formula (ν ⊕ π)) :
   rw [outer_nnilApprox]
   exact Propositional.Formula.sigmaRel_nnilApprox _
 
-/-- - [Moj22] -/
-theorem gödelTranslation_of_isNNIL (hA : A.IsNNIL) :
-    𝐢𝐊𝟒𝐂𝐚.PreservativityDerivable atomsOrBoxes (visserAxioms atomsOrBoxes ∪ leAxioms)
-      A A.gödelTranslation := by
-  have h₁ {C : Formula (ν ⊕ π)} : 𝐢𝐊𝟒𝐂𝐚.PreservativityDerivable atomsOrBoxes
-      (visserAxioms atomsOrBoxes ∪ leAxioms) C (⊡C) := conj (.refl C) <| axm <| .inr rfl
+lemma gödelTranslation_of_forall_modalizedIn {T : Logic (ν ⊕ π)} [Entailment.Minimal T]
+    {Δ : Set (Formula (ν ⊕ π))} {𝔸 : Set (Formula (ν ⊕ π) × Formula (ν ⊕ π))}
+    (hΔ : parametersOrBoxes ⊆ Δ) (h𝔸 : leAxioms ⊆ 𝔸)
+    (h : ∀ x, ¬A.ModalizedIn (.inl x) →
+      atom (.inl x) ∈ Δ ∧ T ⊢ atom (.inl x) 🡒 □(atom (.inl x)))
+    (hA : A.IsNNIL) : T.PreservativityDerivable Δ 𝔸 A A.gödelTranslation := by
+  have h₁ {C : Formula (ν ⊕ π)} : T.PreservativityDerivable Δ 𝔸 C (⊡C) :=
+    conj (.refl C) <| axm <| h𝔸 rfl
   induction A with
   | atom a =>
     rcases a with x | p
@@ -295,14 +309,27 @@ theorem gödelTranslation_of_isNNIL (hA : A.IsNNIL) :
     · exact .refl _
   | falsum | box => exact .refl _
   | and A B ihA ihB =>
-    exact conj (cut (imp and₁) <| ihA hA.1) (cut (imp and₂) <| ihB hA.2)
+    exact conj (cut (imp and₁) <| ihA (by grind) hA.1) (cut (imp and₂) <| ihB (by grind) hA.2)
   | or A B ihA ihB =>
-    exact disj (cut (ihA hA.1) <| imp or₁) (cut (ihB hA.2) <| imp or₂)
+    exact disj (cut (ihA (by grind) hA.1) <| imp or₁) (cut (ihB (by grind) hA.2) <| imp or₂)
   | imp A B _ ihB =>
     obtain ⟨hA, hB⟩ := isNNIL_imp.mp hA
-    have h₂ : 𝐢𝐊𝟒𝐂𝐚 ⊢ (A 🡒 B.gödelTranslation) 🡒 A.gödelTranslation 🡒 B.gödelTranslation :=
-      CCC_of_C_left <| K_right <| iK4Ca.iff_gödelTranslation_of_impModalized hA
-    exact cut (mont_of_impModalized subset_rfl hA <| ihB hB) <| cut (imp h₂) h₁
+    have h₂ : T ⊢ (A 🡒 B.gödelTranslation) 🡒 A.gödelTranslation 🡒 B.gödelTranslation :=
+      CCC_of_C_left <| K_right <|
+        iff_gödelTranslation_of_impModalized (fun x hx ↦ (h x <| by grind).2) hA
+    have h₃ : ∀ a, ¬A.ModalizedIn a → atom a ∈ Δ := by
+      rintro (x | p) ha
+      · exact (h x <| by grind).1
+      · exact hΔ <| by grind
+    exact cut (mont_of_impModalized (hΔ <| by grind) (fun _ ↦ hΔ <| by grind) h₃ hA <|
+      ihB (by grind) hB) <| cut (imp h₂) h₁
+
+/-- - [Moj22] -/
+theorem gödelTranslation_of_isNNIL (hA : A.IsNNIL) :
+    𝐢𝐊𝟒𝐂𝐚.PreservativityDerivable atomsOrBoxes (visserAxioms atomsOrBoxes ∪ leAxioms)
+      A A.gödelTranslation :=
+  gödelTranslation_of_forall_modalizedIn (fun _ h ↦ (mem_parametersOrBoxes_iff.mp h).1)
+    Set.subset_union_right (fun _ _ ↦ ⟨atom_mem_atomsOrBoxes, iK4Ca.axiomCPa⟩) hA
 
 /-- - [Moj22] -/
 theorem selfCompleteNNILApprox [DecidableEq ν] [DecidableEq π] (A : Formula (ν ⊕ π)) :

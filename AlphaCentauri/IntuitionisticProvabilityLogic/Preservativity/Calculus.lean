@@ -68,6 +68,12 @@ lemma substVar_mem_parametersOrBoxes (h : A ∈ parametersOrBoxes) :
   | atom a => cases a <;> simp_all [parametersOrBoxes]
   | _ => simp_all [parametersOrBoxes]
 
+lemma substOuter_mem_parametersOrBoxes (hθ : ∀ x, θ x ∈ parametersOrBoxes)
+    (h : A ∈ atomsOrBoxes) : A.substOuter θ ∈ parametersOrBoxes := by
+  cases A with
+  | atom a => cases a <;> simp_all [parametersOrBoxes]
+  | _ => simp_all [parametersOrBoxes]
+
 end
 
 /-! ### Implication relative to a set of formulas -/
@@ -79,8 +85,8 @@ noncomputable def impUnlessMem (Δ : Set (Formula α)) (B E : Formula α) : Form
 
 section
 
-variable {Δ : Set (Formula α)} {Δ' : Set (Formula β)} {B E : Formula α} {s : Substitution α β}
-  {T : Logic β}
+variable {Δ : Set (Formula α)} {Δ' : Set (Formula β)} {B E : Formula α}
+  {f : Formula α →ˡᶜ Formula β} {T : Logic β}
 
 @[simp, grind =]
 lemma impUnlessMem_of_mem (h : E ∈ Δ) : impUnlessMem Δ B E = E := ite_eq_left h
@@ -88,11 +94,11 @@ lemma impUnlessMem_of_mem (h : E ∈ Δ) : impUnlessMem Δ B E = E := ite_eq_lef
 @[simp, grind =]
 lemma impUnlessMem_of_notMem (h : E ∉ Δ) : impUnlessMem Δ B E = B 🡒 E := ite_eq_right h
 
-lemma provable_impUnlessMem_subst [Entailment.Minimal T] (h : E ∈ Δ → E⟦s⟧ ∈ Δ') :
-    T ⊢ impUnlessMem Δ' (B⟦s⟧) (E⟦s⟧) 🡒 (impUnlessMem Δ B E)⟦s⟧ := by
+lemma provable_impUnlessMem_map [Entailment.Minimal T] (h : E ∈ Δ → f E ∈ Δ') :
+    T ⊢ impUnlessMem Δ' (f B) (f E) 🡒 f (impUnlessMem Δ B E) := by
   by_cases hE : E ∈ Δ
   · simp [hE, h hE]
-  · by_cases hE' : E⟦s⟧ ∈ Δ' <;> simp [hE, hE']
+  · by_cases hE' : f E ∈ Δ' <;> simp [hE, hE']
 
 end
 
@@ -188,17 +194,21 @@ lemma disj₂ [Entailment.Int T] {l : List (Formula α)}
     rw [List.disj₂_cons_nonempty hl]
     exact disj (h A List.mem_cons_self) (ih fun C hC ↦ h C <| List.mem_cons_of_mem _ hC)
 
-lemma mont_of_impModalized [Entailment.Minimal T] {C : Formula α} (hΔ : atomsOrBoxes ⊆ Δ)
-    (hC : C.ImpModalized) (h : T.PreservativityDerivable Δ 𝔸 A B) :
+lemma mont_of_impModalized [Entailment.Minimal T] {C : Formula α} (h₁ : ⊥ ∈ Δ)
+    (h₂ : ∀ D, □D ∈ Δ) (h₃ : ∀ a, ¬C.ModalizedIn a → atom a ∈ Δ) (hC : C.ImpModalized)
+    (h : T.PreservativityDerivable Δ 𝔸 A B) :
     T.PreservativityDerivable Δ 𝔸 (C 🡒 A) (C 🡒 B) := by
   induction C generalizing A B with
-  | atom | falsum | box => exact mont (hΔ <| by simp) h
+  | atom a => exact mont (h₃ a <| by simp) h
+  | falsum => exact mont h₁ h
+  | box D => exact mont (h₂ D) h
   | and C D ihC ihD =>
-    exact cut (imp <| K_left ECKCC) <| cut (ihC hC.1 <| ihD hC.2 h) <| imp <| K_right ECKCC
+    exact cut (imp <| K_left ECKCC) <|
+      cut (ihC (by grind) hC.1 <| ihD (by grind) hC.2 h) <| imp <| K_right ECKCC
   | or C D ihC ihD =>
-    have h₁ : T ⊢ (C 🡒 B) ⋏ (D 🡒 B) 🡒 C ⋎ D 🡒 B := CK_iff_CC.mpr or₃
-    exact cut (conj (cut (imp <| CCC_of_C_left or₁) <| ihC hC.1 h)
-      (cut (imp <| CCC_of_C_left or₂) <| ihD hC.2 h)) (imp h₁)
+    have h₄ : T ⊢ (C 🡒 B) ⋏ (D 🡒 B) 🡒 C ⋎ D 🡒 B := CK_iff_CC.mpr or₃
+    exact cut (conj (cut (imp <| CCC_of_C_left or₁) <| ihC (by grind) hC.1 h)
+      (cut (imp <| CCC_of_C_left or₂) <| ihD (by grind) hC.2 h)) (imp h₄)
   | imp => exact hC.elim
 
 end
@@ -207,52 +217,57 @@ section
 
 variable {T : Logic α} {T' : Logic β} {Δ : Set (Formula α)} {Δ' : Set (Formula β)}
   {𝔸 : Set (Formula α × Formula α)} {𝔸' : Set (Formula β × Formula β)} {A B : Formula α}
-  {s : Substitution α β}
+  {f : Formula α →ˡᶜ Formula β}
 
-lemma subst (hT : ∀ A, T ⊢ A → T' ⊢ A⟦s⟧) (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')
-    (h𝔸 : ∀ A B, (A, B) ∈ 𝔸 → T'.PreservativityDerivable Δ' 𝔸' (A⟦s⟧) (B⟦s⟧))
-    (h : T.PreservativityDerivable Δ 𝔸 A B) : T'.PreservativityDerivable Δ' 𝔸' (A⟦s⟧) (B⟦s⟧) := by
+lemma map (hT : ∀ A, T ⊢ A → T' ⊢ f A) (hΔ : ∀ C ∈ Δ, f C ∈ Δ')
+    (h𝔸 : ∀ A B, (A, B) ∈ 𝔸 → T'.PreservativityDerivable Δ' 𝔸' (f A) (f B))
+    (h : T.PreservativityDerivable Δ 𝔸 A B) : T'.PreservativityDerivable Δ' 𝔸' (f A) (f B) := by
   induction h with
-  | imp h => exact imp <| hT _ h
+  | imp h => exact imp <| by simpa using hT _ h
   | axm h => exact h𝔸 _ _ h
-  | conj _ _ ih₁ ih₂ => exact conj ih₁ ih₂
+  | conj _ _ ih₁ ih₂ => simpa using conj ih₁ ih₂
   | cut _ _ ih₁ ih₂ => exact cut ih₁ ih₂
-  | disj _ _ ih₁ ih₂ => exact disj ih₁ ih₂
-  | mont hC _ ih => exact mont (hΔ _ hC) ih
+  | disj _ _ ih₁ ih₂ => simpa using disj ih₁ ih₂
+  | mont hC _ ih => simpa using mont (hΔ _ hC) ih
 
-lemma exists_mem_visserAxioms_subst [Entailment.Int T'] (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')
-    (h : (A, B) ∈ visserAxioms Δ) : ∃ C, (A⟦s⟧, C) ∈ visserAxioms Δ' ∧ T' ⊢ C 🡒 B⟦s⟧ := by
+lemma exists_mem_visserAxioms_map [Entailment.Int T'] (hΔ : ∀ C ∈ Δ, f C ∈ Δ')
+    (h : (A, B) ∈ visserAxioms Δ) : ∃ C, (f A, C) ∈ visserAxioms Δ' ∧ T' ⊢ C 🡒 f B := by
   obtain ⟨X, Y, h⟩ := h
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-  have h₁ := mem_visserAxioms (Δ := Δ') (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)) (Y.map fun A ↦ A⟦s⟧)
-  have h₂ : ⋀((X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map fun p ↦ p.1 🡒 p.2) =
-      (⋀(X.map fun p ↦ p.1 🡒 p.2))⟦s⟧ := by
-    simp [Function.comp_def]
-  have h₃ : (X.map fun p ↦ (p.1⟦s⟧, p.2⟦s⟧)).map Prod.fst ++ Y.map (fun A ↦ A⟦s⟧) =
-      (X.map Prod.fst ++ Y).map fun A ↦ A⟦s⟧ := by
+  have h₁ := mem_visserAxioms (Δ := Δ') (X.map fun p ↦ (f p.1, f p.2)) (Y.map f)
+  have h₂ : ⋀((X.map fun p ↦ (f p.1, f p.2)).map fun p ↦ p.1 🡒 p.2) =
+      f (⋀(X.map fun p ↦ p.1 🡒 p.2)) := by
+    simp [List.map_conj₂, Function.comp_def]
+  have h₃ : (X.map fun p ↦ (f p.1, f p.2)).map Prod.fst ++ Y.map f =
+      (X.map Prod.fst ++ Y).map f := by
     simp [Function.comp_def]
   rw [h₂, h₃] at h₁
-  rw [subst_imp, subst_disj₂, subst_disj₂]
+  rw [LogicalConnective.HomClass.map_imply, List.map_disj₂, List.map_disj₂]
   constructor
   use h₁
   apply left_Disj₂_intro
   intro C hC
   obtain ⟨_, h₄, rfl⟩ := List.mem_map.mp hC
   obtain ⟨E, hE, rfl⟩ := List.mem_map.mp h₄
-  apply C_trans <| provable_impUnlessMem_subst <| hΔ E
+  apply C_trans <| provable_impUnlessMem_map <| hΔ E
   exact right_Disj₂_intro _ <| List.mem_map_of_mem <| List.mem_map_of_mem hE
 
-lemma subst_visserAxioms [Entailment.Int T'] (hT : ∀ A, T ⊢ A → T' ⊢ A⟦s⟧)
-    (hΔ : ∀ C ∈ Δ, C⟦s⟧ ∈ Δ')
+lemma map_visserAxioms_union [Entailment.Int T'] (hT : ∀ A, T ⊢ A → T' ⊢ f A)
+    (hΔ : ∀ C ∈ Δ, f C ∈ Δ')
     (h𝔸 : ∀ A B, (A, B) ∈ 𝔸 →
-      T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸') (A⟦s⟧) (B⟦s⟧))
+      T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸') (f A) (f B))
     (h : T.PreservativityDerivable Δ (visserAxioms Δ ∪ 𝔸) A B) :
-    T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸') (A⟦s⟧) (B⟦s⟧) := by
-  apply subst hT hΔ _ h
+    T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸') (f A) (f B) := by
+  apply map hT hΔ _ h
   rintro _ _ (h | h)
-  · obtain ⟨C, h₁, h₂⟩ := exists_mem_visserAxioms_subst (T' := T') hΔ h
+  · obtain ⟨C, h₁, h₂⟩ := exists_mem_visserAxioms_map (T' := T') hΔ h
     exact cut (axm <| .inl h₁) (imp h₂)
   · exact h𝔸 _ _ h
+
+lemma map_visserAxioms [Entailment.Int T'] (hT : ∀ A, T ⊢ A → T' ⊢ f A)
+    (hΔ : ∀ C ∈ Δ, f C ∈ Δ') (h : T.PreservativityDerivable Δ (visserAxioms Δ) A B) :
+    T'.PreservativityDerivable Δ' (visserAxioms Δ') (f A) (f B) := by
+  simpa using map_visserAxioms_union (𝔸 := ∅) (𝔸' := ∅) hT hΔ (by simp) <| by simpa using h
 
 end
 
@@ -262,24 +277,22 @@ variable {T T' : Logic α} {Δ Δ' : Set (Formula α)} {𝔸 𝔸' : Set (Formul
   {A B : Formula α}
 
 lemma mono (hT : T ⊆ T') (hΔ : Δ ⊆ Δ') (h𝔸 : 𝔸 ⊆ 𝔸') (h : T.PreservativityDerivable Δ 𝔸 A B) :
-    T'.PreservativityDerivable Δ' 𝔸' A B := by
-  simpa using subst (s := atom) (fun _ h ↦ subst_id.symm ▸ hT h) (fun _ h ↦ subst_id.symm ▸ hΔ h)
-    (by simpa using fun _ _ h ↦ axm <| h𝔸 h) h
+    T'.PreservativityDerivable Δ' 𝔸' A B :=
+  map (f := .id) (fun _ h ↦ hT h) (fun _ h ↦ hΔ h) (fun _ _ h ↦ axm <| h𝔸 h) h
 
 /-- The calculus with Visser's scheme and the further axioms `𝔸` is monotone in `T` and `Δ`.
 
 - [Moj22] -/
 theorem mono_visserAxioms_union [Entailment.Int T'] (hT : T ⊆ T') (hΔ : Δ ⊆ Δ')
     (h : T.PreservativityDerivable Δ (visserAxioms Δ ∪ 𝔸) A B) :
-    T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸) A B := by
-  simpa using subst_visserAxioms (s := atom) (fun _ h ↦ subst_id.symm ▸ hT h)
-    (fun _ h ↦ subst_id.symm ▸ hΔ h)
-    (by simpa using fun _ _ h ↦ axm <| Set.mem_union_right _ h) h
+    T'.PreservativityDerivable Δ' (visserAxioms Δ' ∪ 𝔸) A B :=
+  map_visserAxioms_union (f := .id) (fun _ h ↦ hT h) (fun _ h ↦ hΔ h)
+    (fun _ _ h ↦ axm <| .inr h) h
 
 lemma mono_visserAxioms [Entailment.Int T'] (hT : T ⊆ T') (hΔ : Δ ⊆ Δ')
     (h : T.PreservativityDerivable Δ (visserAxioms Δ) A B) :
-    T'.PreservativityDerivable Δ' (visserAxioms Δ') A B := by
-  simpa using mono_visserAxioms_union (𝔸 := ∅) hT hΔ <| by simpa using h
+    T'.PreservativityDerivable Δ' (visserAxioms Δ') A B :=
+  map_visserAxioms (f := .id) (fun _ h ↦ hT h) (fun _ h ↦ hΔ h) h
 
 end
 
@@ -293,10 +306,20 @@ theorem substVar {T : Logic (ν ⊕ π)} [Entailment.Int T] {θ : VarSubstitutio
       (visserAxioms parametersOrBoxes ∪ leAxioms) A B) :
     T.PreservativityDerivable parametersOrBoxes (visserAxioms parametersOrBoxes ∪ leAxioms)
       (A.substVar θ) (B.substVar θ) := by
-  apply subst_visserAxioms hT (fun _ ↦ substVar_mem_parametersOrBoxes) _ h
+  apply map_visserAxioms_union (f := substHom _) hT (fun _ ↦ substVar_mem_parametersOrBoxes) _ h
   intro A B hB
   obtain rfl : B = □A := hB
   exact axm <| .inr rfl
+
+/-- If `A` and `B` have no variables outside of boxes, then a derivation from Visser's scheme for
+atoms, boxed formulas and `⊥` gives one from the scheme for parameters, boxed formulas and `⊥`. -/
+lemma of_outerClosed {T : Logic (ν ⊕ π)} [Entailment.Int T] {A B : Formula (ν ⊕ π)}
+    (hT : ∀ A, T ⊢ A → T ⊢ A.substOuter fun _ ↦ ⊥) (hA : A.OuterClosed) (hB : B.OuterClosed)
+    (h : T.PreservativityDerivable atomsOrBoxes (visserAxioms atomsOrBoxes) A B) :
+    T.PreservativityDerivable parametersOrBoxes (visserAxioms parametersOrBoxes) A B := by
+  have h₁ := map_visserAxioms (T' := T) (Δ' := parametersOrBoxes) (f := substOuterHom fun _ ↦ ⊥)
+    hT (fun _ ↦ substOuter_mem_parametersOrBoxes (by grind)) h
+  simpa [hA.substOuter_eq, hB.substOuter_eq] using h₁
 
 end PreservativityDerivable
 

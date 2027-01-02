@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.ToMathlib.Computability.PrimrecCode
+public import AlphaCentauri.ToMathlib.Computability.PrimrecCode.Basic
 public import Foundation.Syntax.Predicate.Language
 public import Mathlib.Logic.Encodable.Basic
 

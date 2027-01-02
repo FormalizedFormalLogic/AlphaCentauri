@@ -2,6 +2,7 @@ module
 
 public import Foundation.Vorspiel.Computability.Primrec
 public import Mathlib.Computability.Primrec.List
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Codes of lists and primitive recursion
@@ -39,3 +40,12 @@ lemma Primrec.list_filter_range {α : Type*} [Primcodable α] {n : α → ℕ} {
     [DecidableRel p] (hn : Primrec n) (hp : PrimrecRel p) :
     Primrec fun x ↦ (List.range (n x)).filter fun y ↦ p x y :=
   (PrimrecRel.listFilter hp.swap).comp (Primrec.list_range.comp hn) .id
+
+lemma Primrec.list_sublists' {α : Type*} [Primcodable α] :
+    Primrec (List.sublists' : List α → List (List α)) := by
+  have h₁ : Primrec₂ fun (_ : List α) (x : α × List (List α)) ↦ x.2 ++ x.2.map (x.1 :: ·) := by
+    primrec
+  have h := Primrec.list_foldr .id (.const [[]]) h₁
+  apply h.of_eq
+  intro l
+  induction l <;> simp_all

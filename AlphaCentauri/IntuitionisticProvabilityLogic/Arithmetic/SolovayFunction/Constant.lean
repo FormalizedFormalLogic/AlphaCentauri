@@ -1,6 +1,6 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.DepthReflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.DepthReflection
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Arithmetic.SolovayFunction.Boxed
 
 /-!

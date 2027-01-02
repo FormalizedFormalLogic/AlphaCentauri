@@ -174,6 +174,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.ProvablyTotal.Soundness
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.EndExtension
 public import AlphaCentauri.FirstOrder.Arithmetic.Q.InterpretationOfPeanoMinus
+public import AlphaCentauri.FirstOrder.Arithmetic.Q.Predecessor
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Approximation
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Certificate
 public import AlphaCentauri.FirstOrder.Arithmetic.R0.Cobham

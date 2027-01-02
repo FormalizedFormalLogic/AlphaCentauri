@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.ProvabilityLogic.Formula
+public import AlphaCentauri.ProvabilityLogic.MaximalConsistentTheory
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Kripke
 
 /-!
@@ -133,6 +134,80 @@ theorem iff_valid_provabilityModel : 𝐆𝐋 ⊢ A ↔
     exact h P r
 
 end Logic.GL
+
+/-! ### Strong completeness -/
+
+open MaximalConsistentTheory
+
+namespace ProvabilityModel
+
+variable {α : Type*} {A : Formula α}
+
+variable (α) in
+/-- The worlds are the pairs `(Γ, Δ)` of maximal consistent sets, of which `Δ` decides the atoms.
+Such a pair sees the pairs `(Δ, Θ)` with `Θ` a successor of `Δ`, and the set of `(Γ, Δ)` consists of
+the formulas that belong to all successors of `Γ`. -/
+def canonicalModel : ProvabilityModel
+    (MaximalConsistentTheory (𝐆𝐋 : Logic α) × MaximalConsistentTheory (𝐆𝐋 : Logic α)) α where
+  Rel' x y := x.snd = y.fst ∧ Successor x.snd y.snd
+  Val' x a := #a ∈ x.snd
+  theory x := {A | ∀ Γ, Successor x.fst Γ → A ∈ Γ}
+
+namespace canonicalModel
+
+lemma provable_iff {x : (canonicalModel α).World} :
+    (canonicalModel α).theory x ⊢ A ↔ □A ∈ x.fst :=
+  box_mem_iff.symm
+
+lemma forces_iff {x : (canonicalModel α).World} : x ⊩[canonicalModel α] A ↔ A ∈ x.snd := by
+  induction A with
+  | atom a => rfl
+  | falsum => exact iff_of_false id bot_not_mem
+  | imp A B ihA ihB => exact (imp_congr ihA ihB).trans imp_mem_iff.symm
+  | box A =>
+    constructor
+    · intro h
+      exact box_mem_iff.mpr fun Γ hΓ ↦ h (x.snd, Γ) ⟨rfl, hΓ⟩ Γ hΓ
+    · rintro h y ⟨hxy, _⟩
+      exact provable_iff.mpr <| hxy ▸ h
+
+instance : (canonicalModel α).IsClassical where
+  cl {x} _ := .of_forall_iff (v := fun (Γ : {Γ // Successor x.fst Γ}) A ↦ A ∈ Γ.val)
+    (fun _ ↦ isClassicalValuation) fun _ ↦ ⟨fun h Γ ↦ h Γ.val Γ.property, fun h Γ hΓ ↦ h ⟨Γ, hΓ⟩⟩
+
+instance : (canonicalModel α).IsFull Set.univ where
+  provable_of_plusForces {x A} _ h Γ hΓ := by
+    obtain ⟨y, ⟨hyx, _⟩, h⟩ := h
+    exact forces_iff.mp <| h (x.fst, Γ) <| .single ⟨hyx, hyx ▸ hΓ⟩
+
+instance : (canonicalModel α).ClosedUnderLöb where
+  löb _ h := provable_iff.mpr <| mem_of_imp Logic.GL.axiomL <| provable_iff.mp h
+
+end canonicalModel
+
+end ProvabilityModel
+
+open ProvabilityModel
+
+universe u
+
+variable {α : Type u} {X : Set (Formula α)} {A : Formula α}
+
+/-- - [MBS25] -/
+theorem Logic.GL.provable_context_iff_provabilityModel : X *⊢[𝐆𝐋] A ↔
+    ∀ {κ : Type u} [Nonempty κ] (P : ProvabilityModel κ α) [P.IsClassical]
+      [P.IsFull {A | A.Modalized}] [P.ClosedUnderLöb],
+      ∀ x : P.World, (∀ B ∈ X, x ⊩[P] B) → x ⊩[P] A := by
+  constructor
+  · exact fun h κ _ P _ _ _ x hX ↦
+      forces_of_context (fun B hB ↦ (stronglySound_GL B hB).1 x) hX h
+  · contrapose!
+    intro h
+    obtain ⟨Γ, hΓ, hA⟩ := exists_not_mem_of_unprovable h
+    use MaximalConsistentTheory (𝐆𝐋 : Logic α) × MaximalConsistentTheory (𝐆𝐋 : Logic α),
+      inferInstance, canonicalModel α, inferInstance, inferInstance, inferInstance, (Γ, Γ)
+    exact ⟨fun B hB ↦ canonicalModel.forces_iff.mpr <| hΓ hB,
+      fun h ↦ hA <| canonicalModel.forces_iff.mp h⟩
 
 end FFL.ProvabilityLogic
 

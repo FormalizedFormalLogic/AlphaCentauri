@@ -86,6 +86,16 @@ lemma forces_box : x ⊩[P] □A ↔ ∀ y : P.World, x ≺ y → P.theory y ⊢
 lemma not_forces_box : x ⊮[P] □A ↔ ∃ y : P.World, x ≺ y ∧ P.theory y ⊬ A := by
   simp [forces_box, Unprovable]
 
+lemma forces_conj₂ : {l : List (Formula α)} → (x ⊩[P] ⋀l ↔ ∀ B ∈ l, x ⊩[P] B)
+  | [] => by simp
+  | [B] => by simp
+  | B :: C :: l => by simp [forces_and, forces_conj₂ (l := C :: l)]
+
+lemma forces_of_context {L : Logic α} (hL : ∀ B, L ⊢ B → x ⊩[P] B) (hX : ∀ B ∈ X, x ⊩[P] B)
+    (h : X *⊢[L] A) : x ⊩[P] A := by
+  obtain ⟨Γ, hΓ, h⟩ := Context.provable_iff.mp h
+  exact hL _ h <| forces_conj₂.mpr fun B hB ↦ hX B <| hΓ B hB
+
 instance : Semantics (ProvabilityModel κ α) (Formula α) := ⟨fun P A ↦ ∀ x : P.World, x ⊩[P] A⟩
 
 @[grind =]

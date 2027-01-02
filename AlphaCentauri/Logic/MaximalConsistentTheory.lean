@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Propositional.Entailment.Int
+public import AlphaCentauri.Logic.Valuation
 public import Mathlib.Data.Set.Finite.Lattice
 public import Mathlib.Order.Zorn
 
@@ -69,6 +69,10 @@ lemma imp_mem_iff [Entailment.Int 𝓢] : φ 🡒 ψ ∈ Γ ↔ (φ ∈ Γ → �
     · exact mem_of_imp implyK (h hA)
     · exact mem_of_imp CNC (neg_mem_iff.mpr hA)
 
+omit [Entailment.Minimal 𝓢] in
+lemma isClassicalValuation [Entailment.Int 𝓢] : IsClassicalValuation (· ∈ Γ) :=
+  ⟨bot_not_mem, imp_mem_iff⟩
+
 /-! ### Lindenbaum's lemma -/
 
 /-- Every consistent set is contained in a maximal consistent set. -/
@@ -96,6 +100,13 @@ lemma exists_superset (h : X *⊬[𝓢] ⊥) : ∃ Γ : MaximalConsistentTheory 
   exact neg_mdp h₂ h₁
 
 end
+
+instance [Entailment.Int 𝓢] [h : Consistent 𝓢] : Nonempty (MaximalConsistentTheory 𝓢) := by
+  have h₁ : ∅ *⊬[𝓢] ⊥ := by
+    intro h₁
+    exact h.not_inconsistent fun _ ↦ efq ⨀ Context.provable_iff_provable.mpr h₁
+  obtain ⟨Γ, _⟩ := exists_superset h₁
+  exact ⟨Γ⟩
 
 end MaximalConsistentTheory
 

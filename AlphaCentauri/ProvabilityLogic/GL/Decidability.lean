@@ -4,6 +4,7 @@ public import AlphaCentauri.ProvabilityLogic.Enumerability
 public import AlphaCentauri.ProvabilityLogic.Kripke.Decidability
 public import Foundation.Logic.Decidability
 public import Foundation.ProvabilityLogic.GL.Basic
+public import Mathlib.Computability.Reduce
 
 /-!
 # Decidability of `𝐆𝐋`
@@ -46,6 +47,18 @@ theorem computablePred_provable : ComputablePred ((𝐆𝐋 : Logic α) ⊢ ·) 
     exact hc.mp <| h c ⟨e.symm.toRelEmbedding.isTrans, e.symm.toRelEmbedding.irrefl⟩
 
 instance : Entailment.Decidable (𝐆𝐋 : Logic α) := ⟨computablePred_provable⟩
+
+/-! ### Reductions to `𝐆𝐋` -/
+
+lemma computablePred_provable_of_iff {L : Logic α} {f : Formula α → Formula α} (hf : Primrec f)
+    (h : ∀ A, L ⊢ A ↔ 𝐆𝐋 ⊢ f A) : ComputablePred (L ⊢ ·) :=
+  ComputablePred.computable_of_manyOneReducible ⟨f, hf.to_comp, h⟩ computablePred_provable
+
+open Kripke.Model.World in
+lemma provable_congr.{u} {α : Type u} {A B : Formula α}
+    (h : ∀ {κ : Type u} [Nonempty κ] (M : Model κ α) (x : M.World), x ⊩ A ↔ x ⊩ B) :
+    𝐆𝐋 ⊢ A ↔ 𝐆𝐋 ⊢ B := by
+  simp [iff_valid_finite, Model.models_iff, h]
 
 end FFL.ProvabilityLogic.Logic.GL
 

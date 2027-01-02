@@ -515,6 +515,7 @@ public import AlphaCentauri.Propositional.NNILPreservativity
 public import AlphaCentauri.Propositional.NegativeTranslation
 public import AlphaCentauri.Propositional.Projective
 public import AlphaCentauri.Propositional.SigmaRelation
+public import AlphaCentauri.ProvabilityLogic.A.Decidability
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Interpret
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.Letterless
 public import AlphaCentauri.ProvabilityLogic.Arithmetic.SolovaySentences
@@ -527,9 +528,9 @@ public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Realization
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Reduction
 public import AlphaCentauri.ProvabilityLogic.Classification.Sigma1.Truth
 public import AlphaCentauri.ProvabilityLogic.D.Basic
+public import AlphaCentauri.ProvabilityLogic.D.Decidability
 public import AlphaCentauri.ProvabilityLogic.DRfn.Basic
 public import AlphaCentauri.ProvabilityLogic.DRfn.Order
-public import AlphaCentauri.ProvabilityLogic.Decidability
 public import AlphaCentauri.ProvabilityLogic.Enumerability
 public import AlphaCentauri.ProvabilityLogic.Formula
 public import AlphaCentauri.ProvabilityLogic.Formula.PrimrecCoding
@@ -538,12 +539,14 @@ public import AlphaCentauri.ProvabilityLogic.GL.Decidability
 public import AlphaCentauri.ProvabilityLogic.GL.LRClosure
 public import AlphaCentauri.ProvabilityLogic.GLBeta.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPlusBoxBot.Basic
+public import AlphaCentauri.ProvabilityLogic.GLPlusBoxBot.Decidability
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Arithmetic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Basic
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Gentzen.Kripke
 public import AlphaCentauri.ProvabilityLogic.GLPoint3.Letterless
 public import AlphaCentauri.ProvabilityLogic.GLV.Trace
+public import AlphaCentauri.ProvabilityLogic.Grz.Decidability
 public import AlphaCentauri.ProvabilityLogic.Kripke.Basic
 public import AlphaCentauri.ProvabilityLogic.Kripke.Decidability
 public import AlphaCentauri.ProvabilityLogic.Kripke.Linearity
@@ -557,6 +560,7 @@ public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.GL
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Generated
 public import AlphaCentauri.ProvabilityLogic.ProvabilityModel.Kripke
 public import AlphaCentauri.ProvabilityLogic.S.Basic
+public import AlphaCentauri.ProvabilityLogic.S.Decidability
 public import AlphaCentauri.Syntax.Predicate.Language
 public import AlphaCentauri.Syntax.Predicate.Quantifier
 public import AlphaCentauri.ToMathlib.Algebra.Order.Ring.Orderability

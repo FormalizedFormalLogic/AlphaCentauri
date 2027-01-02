@@ -338,6 +338,28 @@ end Kripke
 
 /-! ### Kripke soundness of normal logics -/
 
+/-- For any forcing relation `F` persistent along a preorder `R`, with the clauses of intuitionistic
+forcing for `⊥`, `⋏`, `⋎` and `🡒`, the set of the formulas forced at all worlds in `X` contains the
+theorems of intuitionistic propositional logic and is closed under modus ponens. -/
+lemma Logic.int_setOf_forces {κ α : Type*} {R : κ → κ → Prop} {F : κ → Formula α → Prop}
+    (refl : ∀ x, R x x) (trans : ∀ {x y z}, R x y → R y z → R x z)
+    (mono : ∀ {x y A}, R x y → F x A → F y A) (bot : ∀ {x}, ¬F x ⊥)
+    (and : ∀ {x A B}, F x (A ⋏ B) ↔ F x A ∧ F x B) (or : ∀ {x A B}, F x (A ⋎ B) ↔ F x A ∨ F x B)
+    (imp : ∀ {x A B}, F x (A 🡒 B) ↔ ∀ y, R x y → F y A → F y B) (X : Set κ) :
+    Entailment.Int ({A | ∀ x ∈ X, F x A} : Logic α) where
+  mdp h₁ h₂ x hx := imp.mp (h₁ x hx) x (refl x) (h₂ x hx)
+  verum x _ := imp.mpr fun _ _ ↦ id
+  implyK x _ := by grind
+  implyS x _ := by grind
+  and₁ x _ := by grind
+  and₂ x _ := by grind
+  and₃ x _ := by grind
+  or₁ x _ := by grind
+  or₂ x _ := by grind
+  or₃ x _ := by grind
+  efq x _ := by grind
+  neg_equiv x _ := and.mpr ⟨imp.mpr fun _ _ ↦ id, imp.mpr fun _ _ ↦ id⟩
+
 namespace Logic.normalOf
 
 open Kripke Kripke.Model Kripke.Model.World
@@ -345,28 +367,14 @@ open Kripke Kripke.Model Kripke.Model.World
 variable {κ α : Type*} {M : Model κ α} {𝔸 : Set (Formula α)} {A : Formula α}
 
 theorem sound (h𝔸 : ∀ A ∈ 𝔸, M ⊧ A) (h : normalOf 𝔸 ⊢ A) : M ⊧ A := by
-  intro x
-  induction h generalizing x with
-  | axm hA => exact h𝔸 _ hA x
-  | mdp _ _ ih₁ ih₂ => exact ih₁ x x (M.iRel_refl x) (ih₂ x)
-  | nec _ ih => exact fun y _ ↦ ih y
-  | verum => exact forces_top
-  | implyK => exact fun y _ hA z Ryz _ ↦ hA.mono Ryz
-  | implyS =>
-    exact fun y _ h₁ z Ryz h₂ w Rzw hA ↦
-      h₁ w (M.iRel_trans Ryz Rzw) hA w (M.iRel_refl w) (h₂ w Rzw hA)
-  | andElimL => exact fun y _ h ↦ h.1
-  | andElimR => exact fun y _ h ↦ h.2
-  | andIntro => exact fun y _ hA z Ryz hB ↦ ⟨hA.mono Ryz, hB⟩
-  | orIntroL => exact fun y _ h ↦ .inl h
-  | orIntroR => exact fun y _ h ↦ .inr h
-  | orElim =>
-    exact fun y _ h₁ z Ryz h₂ w Rzw h ↦
-      h.elim (h₁ w (M.iRel_trans Ryz Rzw)) (h₂ w Rzw)
-  | efq => exact fun y _ h ↦ h.elim
-  | axiomK =>
-    exact fun y _ h₁ z Ryz h₂ w Rzw ↦
-      h₁ w (M.mRel_of_iRel_mRel Ryz Rzw) w (M.iRel_refl w) (h₂ w Rzw)
+  have := int_setOf_forces (F := Forces M) M.iRel_refl M.iRel_trans Forces.mono not_forces_bot
+    forces_and forces_or forces_imp Set.univ
+  have h₁ : ({A | ∀ x ∈ Set.univ, x ⊩[M] A} : Logic α) ⊢ A :=
+    minimal (fun B hB x _ ↦ h𝔸 B hB x)
+      (fun B C _ _ y _ h₁ z Ryz h₂ w Rzw ↦
+        h₁ w (M.mRel_of_iRel_mRel Ryz Rzw) w (M.iRel_refl w) (h₂ w Rzw))
+      (fun B _ hB x _ y _ ↦ hB y trivial) h
+  exact fun x ↦ h₁ x trivial
 
 end Logic.normalOf
 

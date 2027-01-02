@@ -134,9 +134,37 @@ instance : Entailment.Int (normalOf 𝔸) where
 @[simp, grind .]
 lemma imp_box_verum : normalOf 𝔸 ⊢ A 🡒 □⊤ := C_of_conseq <| nec verum
 
+/-- `normalOf 𝔸` is contained in every `T` that contains `𝔸`, the axiom `K` and the theorems of
+intuitionistic propositional logic, and is closed under modus ponens and necessitation. -/
+lemma minimal {T : Logic α} [Entailment.Int T] (h𝔸 : ∀ A ∈ 𝔸, T ⊢ A)
+    (hK : ∀ A B, T ⊢ □(A 🡒 B) 🡒 □A 🡒 □B) (hN : ∀ A, normalOf 𝔸 ⊢ A → T ⊢ A → T ⊢ □A)
+    (h : normalOf 𝔸 ⊢ A) : T ⊢ A := by
+  induction h with
+  | axm hA => exact h𝔸 _ hA
+  | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+  | nec hA ih => exact hN _ hA ih
+  | verum => exact Entailment.verum
+  | implyK => exact Entailment.implyK
+  | implyS => exact Entailment.implyS
+  | andElimL => exact and₁
+  | andElimR => exact and₂
+  | andIntro => exact and₃
+  | orIntroL => exact or₁
+  | orIntroR => exact or₂
+  | orElim => exact or₃
+  | efq => exact Entailment.efq
+  | axiomK => exact hK _ _
+
 lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 □B := axiomK ⨀ nec h
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
+
+lemma boxdot_imp_box_boxdot (h : normalOf 𝔸 ⊢ □A 🡒 □□A) : normalOf 𝔸 ⊢ ⊡A 🡒 □⊡A :=
+  C_trans (C_trans and₂ <| CK_of_C_of_C C_id h) box_and
+
+lemma imp_boxdot_of_and_imp (hA : normalOf 𝔸 ⊢ A 🡒 □A) (h : normalOf 𝔸 ⊢ A ⋏ B 🡒 C) :
+    normalOf 𝔸 ⊢ A 🡒 ⊡(B 🡒 C) :=
+  CK_of_C_of_C (CK_iff_CC.mp h) <| C_trans hA <| box_mono <| CK_iff_CC.mp h
 
 private lemma imp_box_and_box_imp : normalOf 𝔸 ⊢ A 🡒 □(A ⋏ □A) 🡒 A ⋏ □A :=
   C_swap <| CK_iff_CC.mp <| CK_of_C_of_C and₂ <| C_trans and₁ <| box_mono and₁
@@ -171,9 +199,8 @@ theorem provable_union_iff {𝔹 : Set (Formula α)} (h4 : ∀ B, normalOf 𝔸 
     | nec _ ih =>
       exact context_box ih <| by
         rintro _ ⟨B, hB, rfl⟩
-        have h : normalOf 𝔸 ⊢ ⊡B 🡒 □⊡B :=
-          C_trans (C_trans and₂ <| CK_of_C_of_C C_id (h4 B)) box_and
-        exact Context.of h ⨀ (Context.by_axm <| Set.mem_image_of_mem _ hB)
+        exact Context.of (boxdot_imp_box_boxdot <| h4 B) ⨀
+          (Context.by_axm <| Set.mem_image_of_mem _ hB)
     | _ => exact Context.of (by simp)
   · apply Context.provable_map (fun _ _ ↦ mdp) fun _ ↦ of_subset Set.subset_union_left
     rintro _ ⟨B, hB, rfl⟩
@@ -275,6 +302,47 @@ lemma conj_imp_disj_impR (h : normalOf 𝔸 ⊢ (insert A Γ).conj 🡒 B) :
   C_swap <| CK_iff_CC.mp <| C_trans CKFConjinsertFConj h
 
 end Logic.normalOf
+
+/-! ### Axiomatizing sets -/
+
+/-- `Δ` is `L`-axiomatizing: `L` is the closure, under modus ponens and necessitation, of the
+theorems of intuitionistic propositional logic and some `X ⊆ Δ`.
+
+- [Moj22]
+-/
+def Logic.IsAxiomatizing (L : Logic α) (Δ : Set (Formula α)) : Prop :=
+  ∃ X ⊆ Δ, IsLeast {T : Logic α | X ⊆ T ∧ Entailment.Int T ∧ ∀ A, T ⊢ A → T ⊢ □A} L
+
+namespace Logic
+
+variable {L T : Logic α} {𝔸 Γ Δ : Set (Formula α)} {A : Formula α}
+
+lemma IsAxiomatizing.of_subset (h : Γ ⊆ Δ) (hΓ : L.IsAxiomatizing Γ) : L.IsAxiomatizing Δ :=
+  let ⟨X, hX, hL⟩ := hΓ
+  ⟨X, hX.trans h, hL⟩
+
+lemma IsAxiomatizing.provable_of [Entailment.Int T] (hΔ : L.IsAxiomatizing Δ)
+    (hT : ∀ A ∈ Δ, L ⊢ A → T ⊢ A) (hN : ∀ A, T ⊢ A → T ⊢ □A) (h : L ⊢ A) : T ⊢ A := by
+  obtain ⟨X, hX, hL⟩ := hΔ
+  exact hL.2 ⟨fun B hB ↦ hT B (hX hB) (hL.1.1 hB), inferInstance, hN⟩ h
+
+lemma isAxiomatizing_normalOf (h𝔸 : 𝔸 ⊆ Δ) (hK : ∀ A B, □(A 🡒 B) 🡒 □A 🡒 □B ∈ Δ) :
+    (normalOf 𝔸).IsAxiomatizing Δ := by
+  use 𝔸 ∪ {□(A 🡒 B) 🡒 □A 🡒 □B | (A) (B)}
+  and_intros
+  · rintro _ (hA | ⟨A, B, rfl⟩)
+    · exact h𝔸 hA
+    · exact hK A B
+  · rintro _ (hA | ⟨A, B, rfl⟩)
+    · exact normalOf.axm hA
+    · exact normalOf.axiomK
+  · infer_instance
+  · exact fun _ ↦ normalOf.nec
+  · rintro T ⟨hT, _, hN⟩ A hA
+    exact normalOf.minimal (fun _ hB ↦ hT <| .inl hB) (fun A B ↦ hT <| .inr ⟨A, B, rfl⟩)
+      (fun A _ ↦ hN A) hA
+
+end Logic
 
 end FFL.IntuitionisticProvabilityLogic
 

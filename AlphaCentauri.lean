@@ -431,6 +431,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.ExtensiblyComplete
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Formula
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Gentzen.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Gentzen.Kripke
+public import AlphaCentauri.IntuitionisticProvabilityLogic.GödelTranslation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Kripke.ModelClass
@@ -442,6 +443,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.LLePlus.Conservativit
 public import AlphaCentauri.IntuitionisticProvabilityLogic.LayeredGentzen.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.LayeredGentzen.Kripke
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Logic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.NNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.OfPropositional
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Parameters
 public import AlphaCentauri.IntuitionisticProvabilityLogic.Preservativity.Calculus
@@ -457,6 +459,7 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Fixedpoint
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.GL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.ProvabilityModel
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good

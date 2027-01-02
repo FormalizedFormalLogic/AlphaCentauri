@@ -1,6 +1,7 @@
 module
 
 public import AlphaCentauri.ToMathlib.Data.Vector.Basic
+public import Foundation.Vorspiel.Computability.Primrec
 public import Mathlib.Computability.Primrec.List
 
 /-!
@@ -29,6 +30,16 @@ lemma PrimrecRel.list_mem {α : Type*} [Primcodable α] :
 lemma Primrec.list_map_prodSwap {α β : Type*} [Primcodable α] [Primcodable β] :
     Primrec (List.map (Prod.swap : α × β → β × α)) :=
   Primrec.list_map .id (Primrec.pair (Primrec.snd.comp .snd) (Primrec.fst.comp .snd)).to₂
+
+@[primrec]
+lemma PrimrecPred.list_mem {α β : Type*} [Primcodable α] [Primcodable β] {f : α → β}
+    {l : α → List β} (hf : Primrec f) (hl : Primrec l) : PrimrecPred fun x ↦ f x ∈ l x :=
+  PrimrecRel.list_mem.comp hf hl
+
+lemma Primrec.list_filter_range {α : Type*} [Primcodable α] {n : α → ℕ} {p : α → ℕ → Prop}
+    [DecidableRel p] (hn : Primrec n) (hp : PrimrecRel p) :
+    Primrec fun x ↦ (List.range (n x)).filter fun y ↦ p x y :=
+  (PrimrecRel.listFilter hp.swap).comp (Primrec.list_range.comp hn) .id
 
 /-- Primitive recursive functions are closed under composition with a family of primitive recursive
 functions indexed by `Fin n`. -/

@@ -210,8 +210,9 @@ private lemma fefermanProvableᵢ_of_isInductionAxiomInᵢ (hx : IsSemiformula�
   obtain ⟨a, ha, d⟩ := fefermanProvableᵢ_qqSuccIndᵢ (hq.substPredicate hx) hsq'
   use a, ha
   rw [substPredicateᵢ_qqAlls hr.isUFormulaᵢ]
-  exact .qqAlls_of_fvarVec (hr.substPredicate hx) hsr'
-    (setShiftᵢ_eq_self fun y hy ↦ (ha y hy).1.shift_eq) (e₁ ▸ d)
+  have hs := setShiftᵢ_eq_self fun y hy ↦ (ha y hy).1.shift_eq
+  exact qqAlls_of_substᵢ_fvarVec (by definability) (fun _ hp d ↦ .allRight hp (by rwa [hs]))
+    (hr.substPredicate hx) hsr' (e₁ ▸ d)
 
 /-! ### Equality axioms -/
 
@@ -257,8 +258,9 @@ private lemma fefermanProvableᵢ_substPredicateᵢ_allClosure (hx : IsSemiformu
   obtain ⟨a, ha, d⟩ := h
   use a, ha
   rw [Sentenceᵢ.quote_allClosure, substPredicateᵢ_qqAlls hφ.isUFormulaᵢ]
-  apply Derivableᵢ.qqAlls_of_fvarVec (hφ.substPredicate hx) _
-    (setShiftᵢ_eq_self fun y hy ↦ (ha y hy).1.shift_eq) d
+  have hs := setShiftᵢ_eq_self fun y hy ↦ (ha y hy).1.shift_eq
+  apply qqAlls_of_substᵢ_fvarVec (by definability) (fun _ hp d ↦ .allRight hp (by rwa [hs]))
+    (hφ.substPredicate hx) _ d
   rw [shiftᵢ_substPredicateᵢ hx hφ.isUFormulaᵢ, hsh, shiftᵢ_quote]
 
 /-- Coded formulas are closed under the replacement of equal terms. -/
@@ -360,7 +362,9 @@ lemma FefermanProvableᵢ.substPredicate_of_provable_allClosure (hx : IsSemiform
   have hφ := Sentenceᵢ.quote_isSemiformulaᵢ (V := V) φ
   obtain ⟨s, hs, d⟩ := substPredicate_of_provable hx hsh h
   rw [Sentenceᵢ.quote_allClosure, substPredicateᵢ_qqAlls hφ.isUFormulaᵢ] at d
-  exact ⟨s, hs, .of_qqAlls (hφ.substPredicate hx) hw d⟩
+  use s, hs
+  exact substᵢ_of_qqAlls (by definability) (fun _ _ _ ht d ↦ d.specialize ht)
+    (hφ.substPredicate hx) hw d
 
 /-- The numeral instances of the image of a theorem of `𝗛𝗔ˣ[k]` are provable. -/
 lemma FefermanProvableᵢ.substPredicate_numeral_of_provable_all (hx : IsSemiformulaᵢ ℒₒᵣ ↑k x)

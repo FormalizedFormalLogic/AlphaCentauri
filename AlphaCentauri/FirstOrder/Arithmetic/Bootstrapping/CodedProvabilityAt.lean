@@ -1034,7 +1034,7 @@ omit [𝗛𝗔 ⪯ T] in
 /-- For the code of a standard formula the coded formula is the code of `□_T φ`. -/
 theorem qqProvableAtᵢ_quote_iff {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) (hk : len u = k) :
     FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T u g ⌜φ⌝) ↔
-      FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ u ⌜T.standardProvabilityAt φ⌝) := by
+      FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ u ⌜𝔅[T] φ⌝) := by
   have e : matrixToVec (fun i : Fin k ↦ u.[((i : ℕ) : V)]) = u := by
     apply nth_ext' (k : V) (by simp) hk
     intro i hi

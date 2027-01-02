@@ -52,9 +52,9 @@ equivalent in `𝗛𝗔`.
 - [Vis02]
 -/
 noncomputable def sigma1Preservativity (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1] :
-    Preservativityᵢ T.standardProvability where
-  rhd σ τ := ∀¹ (T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
-    T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ τ))
+    Preservativityᵢ 𝔅[T] where
+  rhd σ τ := ∀¹ (𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
+    𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ τ))
 
 variable {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1] [𝗛𝗔 ⪯ T] {σ τ : Sentenceᵢ ℒₒᵣ}
 
@@ -64,7 +64,7 @@ private lemma imp_bShift_subst {φ : Semisentenceᵢ ℒₒᵣ 1} (t : ClosedSem
   simp [Rewriting.subst, ← TransitiveRewriting.comp_app, Rew.subst_comp_bShift_eq_id]
 
 private lemma models_all_imp_iff {φ ψ : Semisentenceᵢ ℒₒᵣ 1} :
-    ℕ↓[ℒₒᵣ] ⊧ (∀¹ (T.standardProvabilityAt φ 🡒 T.standardProvabilityAt ψ))ᶜ ↔
+    ℕ↓[ℒₒᵣ] ⊧ (∀¹ (𝔅[T] φ 🡒 𝔅[T] ψ))ᶜ ↔
       ∀ n : ℕ, T ⊢ φ/[n] → T ⊢ ψ/[n] := by
   have e (n : ℕ) : (fun _ : Fin 1 ↦ (n : ClosedSemiterm ℒₒᵣ 0)) = ![↑n] :=
     Matrix.constant_eq_singleton
@@ -97,20 +97,18 @@ theorem models_sigma1Preservativity_iff :
 @[grind .]
 theorem provable_sigma1Preservativity_imp {ρ : ArithmeticSentence}
     (hρ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ρ) :
-    𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 T.standardProvability (ρⁱ 🡒 σ) 🡒
-      T.standardProvability (ρⁱ 🡒 τ) := by
+    𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 𝔅[T] (ρⁱ 🡒 σ) 🡒 𝔅[T] (ρⁱ 🡒 τ) := by
   have hn := HeytingArithmetic.provable_partialTrue_iff_of_hierarchy hρ
   generalize (⌜hρ.prenex.val⌝ : ClosedSemiterm ℒₒᵣ 0) = t at hn
   replace hn : T ⊢ (partialTrue 𝚺 0).valⁱ/[t] 🡘 ρⁱ := WeakerThan.pbl hn
   have h₁ (π : Sentenceᵢ ℒₒᵣ) :
-      𝗛𝗔 ⊢ T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ π) ⇜ ![t] 🡘
-        T.standardProvability (ρⁱ 🡒 π) := by
+      𝗛𝗔 ⊢ 𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ π) ⇜ ![t] 🡘 𝔅[T] (ρⁱ 🡒 π) := by
     apply E_trans (T.provable_standardProvabilityAt_subst_closed _ _)
     rw [imp_bShift_subst]
     exact Provabilityᵢ.ext <| ECC_of_E_of_E hn E_id
   have h₂ := provable_all_imply (T := 𝗛𝗔)
-    (T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
-      T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ τ)) t
+    (𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
+      𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ τ)) t
   rw [Rewriting.subst, LogicalConnective.HomClass.map_imply] at h₂
   exact C_trans h₂ <| K_left <| ECC_of_E_of_E (h₁ σ) (h₁ τ)
 
@@ -253,7 +251,7 @@ end
 -/
 instance : T.sigma1Preservativity.Basic where
   of_box_imp {σ τ} := by
-    have h₁ := Provabilityᵢ.mono (𝔅 := T.standardProvability) <|
+    have h₁ := Provabilityᵢ.mono (𝔅 := 𝔅[T]) <|
       provable_imp_all_imp (φ := (partialTrue 𝚺 0).valⁱ) σ τ
     have h₂ := K_right <| T.provable_standardProvabilityAt_zero <|
       ∀¹ (((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒 (partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ τ)
@@ -271,8 +269,7 @@ instance : T.sigma1Preservativity.Basic where
     exact provable_all_imp_and <| provable_allClosure_iff (n := 1).mpr <| by
       simpa [Rewriting.subst] using .imply_intro (.assumption _ _)
   box_imp {σ τ} := by
-    have h (π : Sentenceᵢ ℒₒᵣ) :
-        𝗛𝗔 ⊢ T.standardProvability ((⊤ : ArithmeticSentence)ⁱ 🡒 π) 🡘 T.standardProvability π :=
+    have h (π : Sentenceᵢ ℒₒᵣ) : 𝗛𝗔 ⊢ 𝔅[T] ((⊤ : ArithmeticSentence)ⁱ 🡒 π) 🡘 𝔅[T] π :=
       Provabilityᵢ.ext <| E_intro (mdp₁ C_id <| C_of_conseq verum) implyK
     exact C_trans (provable_sigma1Preservativity_imp (ρ := ⊤) (by simp)) <|
       K_left <| ECC_of_E_of_E (h σ) (h τ)
@@ -285,8 +282,8 @@ instance : T.sigma1Preservativity.Basic where
 instance : T.sigma1Preservativity.PreservesBox where
   preserves_box {σ} := by
     have h₁ : 𝗛𝗔 ⊢ ∀¹* ((partialTrue 𝚺 0).valⁱ ⋏
-        T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
-          T.standardProvabilityAt (Rew.bShift ▹ σ)) := by
+        𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
+          𝔅[T] (Rew.bShift ▹ σ)) := by
       apply T.provable_sigma1_and_standardProvabilityAt_imp (partialTrue 𝚺 0).sigma_prop
       apply provable_allClosure_iff.mpr
       simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply,
@@ -294,8 +291,8 @@ instance : T.sigma1Preservativity.PreservesBox where
       apply Derivable.imply_intro
       have h := Derivable.assumption (T := T) 0
       exact (h _).and_right.mp (h _).and_left
-    have h₂ : 𝗛𝗔 ⊢ ∀¹* (T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
-        (partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ T.standardProvability σ) := by
+    have h₂ : 𝗛𝗔 ⊢ ∀¹* (𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ σ) 🡒
+        (partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ 𝔅[T] σ) := by
       have h := provable_allClosure_imp_trans h₁ <| (provable_allClosure_and_iff (n := 1).mp <|
         T.provable_standardProvabilityAt_bShift σ).1
       simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
@@ -311,8 +308,8 @@ instance : T.sigma1Preservativity.PreservesBox where
 @[grind .]
 theorem provable_sigma1Preservativity_imp_all {φ : ArithmeticSemisentence 1}
     (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
-    𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 ∀¹ (T.standardProvabilityAt (φⁱ 🡒 Rew.bShift ▹ σ) 🡒
-      T.standardProvabilityAt (φⁱ 🡒 Rew.bShift ▹ τ)) := by
+    𝗛𝗔 ⊢ T.sigma1Preservativity σ τ 🡒 ∀¹ (𝔅[T] (φⁱ 🡒 Rew.bShift ▹ σ) 🡒
+      𝔅[T] (φⁱ 🡒 Rew.bShift ▹ τ)) := by
   have h₁ := HeytingArithmetic.provable_exs_prenexNumerals hφ
   have h₂ : T ⊢ _ :=
     WeakerThan.pbl <| HeytingArithmetic.provable_prenexNumerals_imp_partialTrue_iff hφ
@@ -349,8 +346,8 @@ theorem provable_sigma1Preservativity_imp_imp {ρ : ArithmeticSentence}
   have h₁ := provable_sigma1Preservativity_imp_all (T := T) (σ := σ) (τ := τ)
     (φ := (partialTrue 𝚺 0).val ⋏ Rew.bShift ▹ ρ) (by simp [hρ, (partialTrue 𝚺 0).sigma_prop])
   have h₂ (π : Sentenceᵢ ℒₒᵣ) : 𝗛𝗔 ⊢ ∀¹* (
-      T.standardProvabilityAt (((partialTrue 𝚺 0).val ⋏ Rew.bShift ▹ ρ)ⁱ 🡒 Rew.bShift ▹ π) 🡘
-        T.standardProvabilityAt ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ (ρⁱ 🡒 π))) := by
+      𝔅[T] (((partialTrue 𝚺 0).val ⋏ Rew.bShift ▹ ρ)ⁱ 🡒 Rew.bShift ▹ π) 🡘
+        𝔅[T] ((partialTrue 𝚺 0).valⁱ 🡒 Rew.bShift ▹ (ρⁱ 🡒 π))) := by
     apply T.provable_standardProvabilityAt_congr
     rw [Semiformula.toIntuitionistic_and, Semiformula.toIntuitionistic_rew,
       LogicalConnective.HomClass.map_imply]
@@ -368,10 +365,10 @@ instance : T.sigma1Preservativity.Montagna where
     rw [fefermanProvability_apply]
     exact provable_sigma1Preservativity_imp_imp (hierarchy_fefermanProvabilityPredᵢ T χ)
 
-example : 𝗛𝗔 ⊢ T.sigma1Preservativity (T.standardProvability σ 🡒 σ) σ := Preservativityᵢ.löb
+example : 𝗛𝗔 ⊢ T.sigma1Preservativity (𝔅[T] σ 🡒 σ) σ := Preservativityᵢ.löb
 
-example {χ : Sentenceᵢ ℒₒᵣ} : 𝗛𝗔 ⊢ T.sigma1Preservativity (T.standardProvability χ) τ 🡘
-    T.standardProvability (T.standardProvability χ 🡒 τ) :=
+example {χ : Sentenceᵢ ℒₒᵣ} : 𝗛𝗔 ⊢ T.sigma1Preservativity (𝔅[T] χ) τ 🡘
+    𝔅[T] (𝔅[T] χ 🡒 τ) :=
   Preservativityᵢ.box_left_iff
 
 end Theoryᵢ

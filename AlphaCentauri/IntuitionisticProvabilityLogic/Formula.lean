@@ -337,6 +337,13 @@ lemma modalizedIn_or : (A ⋎ B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.Modaliz
 lemma modalizedIn_imp : (A 🡒 B).ModalizedIn p ↔ A.ModalizedIn p ∧ B.ModalizedIn p := Iff.rfl
 @[simp, grind .] lemma modalizedIn_box : (□A).ModalizedIn p := trivial
 
+@[simp, grind =]
+lemma modalizedIn_subst {p : β} :
+    A⟦s⟧.ModalizedIn p ↔ ∀ a, A.ModalizedIn a ∨ (s a).ModalizedIn p := by
+  induction A with
+  | atom => grind
+  | _ => simp_all [and_or_right, forall_and]
+
 end Formula
 
 namespace FormulaFinset

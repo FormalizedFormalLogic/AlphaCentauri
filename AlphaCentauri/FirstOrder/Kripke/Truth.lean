@@ -2,6 +2,7 @@ module
 
 public import AlphaCentauri.FirstOrder.Kripke.Basic
 public import AlphaCentauri.FirstOrder.Syntax.Classical.ToIntuitionistic
+public import Foundation.FirstOrder.LJ.GoedelGentzen
 
 @[expose] public section
 /-!
@@ -79,6 +80,39 @@ lemma Forces.not_toIntuitionistic_neg {φ : Semiformula L ξ n}
   have h₁ := h'.eval_of_toIntuitionistic
   rw [LogicalConnective.HomClass.map_neg] at h₁
   exact h₁ h.eval_of_toIntuitionistic
+
+/-- No world forces both the intuitionistic reading of `φ` and the negative translation of `∼φ`. -/
+lemma Forces.not_doubleNegation_neg {bv : Fin n → K.Carrier} {fv : ξ → K.Carrier}
+    (hbv : ∀ i, bv i ∈ K.Domain x) (hfv : ∀ i, fv i ∈ K.Domain x) {φ : Semiformula L ξ n}
+    (h : x ⊩[bv|fv] φⁱ) : x ⊮[bv|fv] (∼φ)ᴺ := by
+  have hcons {m} {y : K.World} {bv : Fin m → K.Carrier} (hbv : ∀ i, bv i ∈ K.Domain y) {a}
+      (ha : a ∈ K.Domain y) : ∀ i, (a :> bv) i ∈ K.Domain y := Fin.cases ha hbv
+  induction φ using Semiformula.rec' generalizing x with
+  | hverum => exact Forces.falsum
+  | hfalsum => exact h.elim
+  | hrel R t => exact fun h' ↦ h' x (K.rel_refl x) h
+  | hnrel R t => exact fun h' ↦ h' x (K.rel_refl x) h
+  | hand φ ψ ihφ ihψ =>
+    intro h'
+    apply h' x (K.rel_refl x)
+    constructor
+    · intro y hy
+      exact ihφ (fun i ↦ K.domain_monotone hy (hbv i)) (fun i ↦ K.domain_monotone hy (hfv i))
+        (h.1.monotone hbv hfv hy)
+    · intro y hy
+      exact ihψ (fun i ↦ K.domain_monotone hy (hbv i)) (fun i ↦ K.domain_monotone hy (hfv i))
+        (h.2.monotone hbv hfv hy)
+  | hor φ ψ ihφ ihψ => exact fun h' ↦ h.elim (ihφ hbv hfv · h'.1) (ihψ hbv hfv · h'.2)
+  | hall φ ih =>
+    intro h'
+    apply h' x (K.rel_refl x)
+    intro y hy a ha z hz
+    have hxz := K.rel_trans hy hz
+    exact ih (hcons (fun i ↦ K.domain_monotone hxz (hbv i)) (K.domain_monotone hz ha))
+      (fun i ↦ K.domain_monotone hxz (hfv i)) (h z hxz a (K.domain_monotone hz ha))
+  | hexs φ ih =>
+    obtain ⟨a, ha, h⟩ := h
+    exact fun h' ↦ ih (hcons hbv ha) hfv h (h' x (K.rel_refl x) a ha)
 
 lemma Forces.toIntuitionistic_subst {m : ℕ} {φ : Semisentence L m} {bv : Fin n → K.Carrier}
     {t : Fin m → ClosedSemiterm L n} (ht : ∀ i, K.Stable x bv Empty.elim (t i)) :

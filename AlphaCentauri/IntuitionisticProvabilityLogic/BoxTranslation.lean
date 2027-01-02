@@ -257,11 +257,8 @@ open normalOf
 variable {A : Formula α}
 
 /-- - [AM19] -/
-theorem boxTranslation (h : 𝐢𝐒𝐋 ⊢ A) :
-    𝐢𝐒𝐋 ⊢ A.boxTranslation := by
-  rw [eq_normalOf_axiomCP] at h ⊢
-  exact boxTranslation_union (fun _ ↦ iGL.axiom4) (fun _ hB ↦ iGL.boxTranslation <| axm hB)
-    subset_rfl h
+theorem boxTranslation (h : 𝐢𝐒𝐋 ⊢ A) : 𝐢𝐒𝐋 ⊢ A.boxTranslation :=
+  K_left (iff_boxTranslation (fun _ ↦ axiomCP) A) ⨀ h
 
 /-- - [AM18] -/
 theorem provable_iff_boxTranslation : 𝐢𝐒𝐋 ⊢ A ↔ 𝐢𝐆𝐋 ⊢ A.boxTranslation := by

@@ -180,6 +180,13 @@ lemma depthᵢ_shiftᵢ (p : V) : depthᵢ L (shiftᵢ L p) = depthᵢ L p := by
   · rw [shiftᵢ_not_uformula hp]
     simp [depthᵢ_eq_zero_of_not_isUFormulaᵢ, hp]
 
+@[simp, grind =]
+lemma depthᵢ_shiftIterᵢ (p m : V) : depthᵢ L (shiftIterᵢ L p m) = depthᵢ L p := by
+  induction m using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ m ih => simp [shiftIterᵢ_succ, ih]
+
 lemma depthᵢ_substᵢ {n m w : V} (hp : IsSemiformulaᵢ L n p) (hw : IsSemitermVec L n m w) :
     depthᵢ L (substᵢ L w p) = depthᵢ L p := by
   induction hp using IsSemiformulaᵢ.pi1_structural_induction generalizing m w with

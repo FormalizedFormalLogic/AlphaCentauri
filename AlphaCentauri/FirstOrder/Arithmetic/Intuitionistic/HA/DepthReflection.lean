@@ -1,14 +1,16 @@
 module
 
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.DepthDerivabilityAt
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Coded
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Reflection
+public import AlphaCentauri.FirstOrder.Arithmetic.Function.Basic
 
 /-!
 # Reflection for derivations of bounded depth in `𝗛𝗔`
 
 `𝗛𝗔` proves of a derivation from its axioms in which every formula has depth at most `n` that it
 preserves truth, and hence the reflection principle for these derivations. It also proves that for
-every `n` it proves this principle.
+every `n` it proves this principle, by a derivation whose depth a `𝚺ᴬ₁` function of `n` bounds.
 
 - [Vis02]
 -/
@@ -17,7 +19,7 @@ every `n` it proves this principle.
 
 namespace FFL.FirstOrder.Arithmetic.HeytingArithmetic
 
-open scoped FFL.FirstOrder.KripkeStructure
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding FFL.FirstOrder.KripkeStructure
 
 open Bootstrapping Kripke.Structure Language PeanoExtension Semiformulaᵢ
 
@@ -172,5 +174,129 @@ theorem provable_standardProvability_iff_exs_depthDerivabilityᵢ (π : Sentence
       fun h ↦ h x (K.rel_refl x) Forces.verum⟩
   exact Entailment.E_trans (ProvabilityAbstraction.Provabilityᵢ.ext h) <|
     provable_standardProvability_imply_iff_exs_depthDerivabilityᵢ ⊤ π
+
+/-! ## A bound for the depth of the reflection principle -/
+
+section
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (π : Sentenceᵢ ℒₒᵣ)
+
+lemma fefermanProvableAtᵢ_depthDerivabilityAt_top_imply (v : Fin 1 → V) :
+    FefermanProvableAtᵢ isAxiom.val (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) v := by
+  have h₁ : 𝗛𝗔 ⊢ ∀¹* (((depthDerivabilityᵢ ⊤ π).valⁱ 🡒 Rew.bShift ▹ (⊤ 🡒 π)) 🡒
+      (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π)) := by
+    have h := provable_depthDerivabilityAt_iff_depthDerivabilityᵢ ⊤ π
+    apply Theoryᵢ.provable_allClosure_imp_iff_kripke.mpr
+    intro K hK x v hv h' y hy hd
+    have hd := (Theoryᵢ.provable_allClosure_iff_iff_kripke (n := 1).mp h K hK y v
+      fun i ↦ K.domain_monotone hy (hv i)).mp hd
+    have h' := h' y hy hd
+    rw [LogicalConnective.HomClass.map_imply] at h'
+    exact h' y (K.rel_refl y) Forces.verum
+  exact (FefermanProvableAtᵢ.of_allClosure (.of_presentation h₁) v).mp <|
+    fefermanProvableAtᵢ_of_provable_truthClausesᵢ_imply
+      (provable_depthDerivabilityᵢ_imply_of_truthClausesᵢ ⊤ π) v
+
+/-- `𝗛𝗔` proves that for every `n` it proves `π` from the assumption that `π` is derivable with
+depth at most `n`.
+
+- [AM18]
+-/
+theorem provable_all_standardProvabilityAt_depthDerivabilityAt_top_imply :
+    𝗛𝗔 ⊢ ∀¹ 𝔅[𝗛𝗔] (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) :=
+  provable_of_models (k := 1) (hierarchy_fefermanProvableAtᵢ isAxiom.sigma_prop _) fun _ _ _ v ↦
+    models_fefermanProvableAtᵢ_iff.mpr <| fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π v
+
+/-- The graph of `depthReflectionBound π`. -/
+noncomputable def depthReflectionBoundGraph : 𝚺ᴬ₁.Semisentence 2 := minimalGraph <| .mkSigma
+  (“m n. n ≤ m” ⋏ depthDerivableAtᵢ ⊤ (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ⇜ ![#1, #0])
+  (by simp [hierarchy_depthDerivableAtᵢ.rew])
+
+variable {π} in
+private lemma evalb_of_depthReflectionBoundGraph {m n : V}
+    (h : (depthReflectionBoundGraph π).val.Evalb ![m, n]) :
+    n ≤ m ∧ DepthDerivableAtᵢ ⊤ m (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ![n] := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗕𝚺₁ 𝗜𝚺₁ inferInstance
+  simpa [Semiformula.eval_substs, Function.comp_def, Matrix.comp_vecCons',
+    Matrix.constant_eq_singleton] using evalb_of_evalb_minimalGraph h
+
+lemma existsUnique_depthReflectionBoundGraph (n : V) :
+    ∃! m, (depthReflectionBoundGraph π).val.Evalb ![m, n] := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗕𝚺₁ 𝗜𝚺₁ inferInstance
+  apply existsUnique_evalb_minimalGraph
+  obtain ⟨d, h⟩ := fefermanProvableAtᵢ_iff_exists_depthDerivableAtᵢ.mp <|
+    fefermanProvableAtᵢ_depthDerivabilityAt_top_imply π ![n]
+  use max n d
+  simpa [Semiformula.eval_substs, Function.comp_def, Matrix.comp_vecCons',
+    Matrix.constant_eq_singleton] using h.mono (le_max_right n d)
+
+/-- A bound for the depth of a derivation in `𝗛𝗔` of the reflection principle for the derivations
+of `π` of depth at most `n`. -/
+noncomputable def depthReflectionBound (n : V) : V :=
+  Classical.choose! (existsUnique_depthReflectionBoundGraph π n)
+
+instance depthReflectionBound.defined :
+    𝚺ᴬ₁-Function₁ (depthReflectionBound π : V → V) via depthReflectionBoundGraph π := .mk fun v ↦ by
+  have h := Classical.choose!_eq_iff_right (existsUnique_depthReflectionBoundGraph π (v 1))
+    (x := v 0)
+  rw [← Matrix.fun_eq_vec_two] at h
+  exact h.symm
+
+instance depthReflectionBound.definable :
+    𝚺ᴬ₁-Function₁ (depthReflectionBound π : V → V) := (defined π).to_definable
+
+@[simp, grind .]
+lemma le_depthReflectionBound (n : V) : n ≤ depthReflectionBound π n :=
+  (evalb_of_depthReflectionBoundGraph <|
+    Classical.choose!_spec (existsUnique_depthReflectionBoundGraph π n)).1
+
+/-- The reflection principle for the derivations of `π` of depth at most `n` has a derivation of
+depth at most `depthReflectionBound π n`. -/
+@[simp, grind .]
+theorem depthDerivableAtᵢ_depthReflectionBound (n : V) :
+    DepthDerivableAtᵢ ⊤ (depthReflectionBound π n)
+      (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ![n] :=
+  (evalb_of_depthReflectionBoundGraph <|
+    Classical.choose!_spec (existsUnique_depthReflectionBoundGraph π n)).2
+
+/-- `𝗛𝗔` proves that `depthReflectionBound π` is total. -/
+lemma provable_all_exs_depthReflectionBoundGraph :
+    𝗛𝗔 ⊢ ∀¹ ∃¹ (depthReflectionBoundGraph π).valⁱ :=
+  provable_of_models (k := 1) (ψ := ∃¹ (depthReflectionBoundGraph π).val) (by simp)
+    fun M _ _ v ↦ by simp [(depthReflectionBound.defined π).df]
+
+/-- `𝗛𝗔` proves that `depthReflectionBound π` is single-valued. -/
+lemma provable_depthReflectionBoundGraph_unique :
+    𝗛𝗔 ⊢ ∀¹* ((depthReflectionBoundGraph π).valⁱ ⇜ ![#0, #2] ⋏
+      (depthReflectionBoundGraph π).valⁱ ⇜ ![#1, #2] 🡒 ᵢ“#0 = #1” : Semisentenceᵢ ℒₒᵣ 3) := by
+  have h := provable_imp_of_models (k := 3)
+    (φ := (depthReflectionBoundGraph π).val ⇜ ![#0, #2] ⋏
+      (depthReflectionBoundGraph π).val ⇜ ![#1, #2])
+    (ψ := “#0 = #1”) (by simp) fun M _ _ v ↦ by
+      simp [(depthReflectionBound.defined π).df, Semiformula.eval_substs]
+      grind
+  simpa [Semiformula.toIntuitionistic_rew, Semiformula.Operator.eq_def] using h
+
+/-- `𝗛𝗔` proves of the value `m` of `depthReflectionBound π` at `n` that `n ≤ m`, and that the
+reflection principle for the derivations of `π` of depth at most `n` has a derivation of depth at
+most `m`.
+
+- [AM18]
+-/
+theorem provable_depthReflectionBoundGraph_imp :
+    𝗛𝗔 ⊢ ∀¹* ((depthReflectionBoundGraph π).valⁱ 🡒 ᵢ“#1 ≤ #0” ⋏
+      depthDerivabilityAt ⊤ (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ⇜ ![#1, #0]) := by
+  have h := provable_imp_of_models (k := 2) (φ := (depthReflectionBoundGraph π).val)
+    (ψ := “#1 ≤ #0” ⋏
+      depthDerivableAtᵢ ⊤ (depthDerivabilityAt ⊤ π 🡒 Rew.bShift ▹ π) ⇜ ![#1, #0])
+    (by simp [hierarchy_depthDerivableAtᵢ.rew]) fun M _ _ v h ↦ by
+      obtain ⟨h, h'⟩ := evalb_of_depthReflectionBoundGraph (m := v 0) (n := v 1) <| by
+        rwa [← Matrix.fun_eq_vec_two]
+      simpa [Semiformula.eval_substs, Function.comp_def, Matrix.comp_vecCons',
+        Matrix.constant_eq_singleton] using And.intro h h'
+  simpa [Semiformula.toIntuitionistic_rew, Semiformula.Operator.le_def, depthDerivabilityAt]
+    using h
+
+end
 
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

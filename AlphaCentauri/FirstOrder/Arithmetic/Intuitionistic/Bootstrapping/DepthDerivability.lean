@@ -291,6 +291,18 @@ lemma and_iff : DepthDerivableᵢ n s (p ^⋏ q) ↔ DepthDerivableᵢ n s p ∧
     rw [depthᵢ_and hp.isUFormulaᵢ hq.isUFormulaᵢ]
     exact max_le h₁.depthᵢ_succedent_le h₂.depthᵢ_succedent_le
 
+/-- The antecedent `⊤` can be left out if the bound is not `0`. -/
+lemma singleton_quote_verum_iff (hn : 1 ≤ n) :
+    DepthDerivableᵢ n {⌜(⊤ : Sentenceᵢ ℒₒᵣ)⌝} r ↔ DepthDerivableᵢ n ∅ r := by
+  have hd : depthᵢ ℒₒᵣ (⌜(⊤ : Sentenceᵢ ℒₒᵣ)⌝ : V) ≤ n := by simpa using hn
+  constructor
+  · have h : DepthDerivableᵢ n ∅ (⌜(⊤ : Sentenceᵢ ℒₒᵣ)⌝ : V) :=
+      of_step (by simp) (by simp) (by simp) hd <| .impRight (p := ^⊥) (q := ^⊥) (by simp) <|
+        initial (by simp) (by simp) (by simp)
+    intro h'
+    exact h.cut <| by rwa [singleton_eq_insert] at h'
+  · exact weakening le_rfl (by simp) (by simpa using hd) (by simp)
+
 /-- Derivability of bounded depth is closed under the substitution of terms for free variables. -/
 theorem fvSubst (hw : IsSemitermVec ℒₒᵣ (len w) 0 w) (h : DepthDerivableᵢ n s r) :
     DepthDerivableᵢ n (fvSubstImageᵢ ℒₒᵣ w s) (fvSubstᵢ ℒₒᵣ w r) := by

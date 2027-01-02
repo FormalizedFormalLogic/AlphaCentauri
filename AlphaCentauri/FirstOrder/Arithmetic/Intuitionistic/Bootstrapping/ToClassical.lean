@@ -354,4 +354,25 @@ theorem provable_standardProvability_peano_iff_sigma1 {σ : ArithmeticSentence}
   rw [Theoryᵢ.standardProvability, fefermanProvability_apply]
   exact provable_imp_of_peano (k := 0) (by simp [standardProvability_def]) h₂
 
+/-- `𝗛𝗔` proves that a sentence is refutable in `𝗣𝗔` if and only if its intuitionistic reading is
+refutable in `𝗛𝗔`. -/
+@[grind .]
+theorem provable_standardProvability_peano_neg_iff (σ : ArithmeticSentence) :
+    𝗛𝗔 ⊢ (𝗣𝗔.standardProvability (∼σ))ⁱ 🡘 𝔅[𝗛𝗔] (∼σⁱ) := by
+  apply E_intro
+  · apply C_trans (provable_standardProvability_doubleNegation (∼σ))
+    apply 𝔅[𝗛𝗔].mono
+    apply Theoryᵢ.provable_allClosure_imp_iff_kripke (n := 0).mpr
+    intro K _ x bv hbv h y hy hσ
+    exact hσ.not_doubleNegation_neg (fun i ↦ i.elim0) (fun i ↦ i.elim)
+      (h.monotone hbv (fun i ↦ i.elim) hy)
+  · have h₁ : 𝗣𝗔 ⊢ (∼σⁱ)ᶜ 🡒 ∼σ := by
+      apply Theory.Proof.small_complete
+      apply consequence_iff.mpr
+      intro M _ _ _
+      simp [models_iff, Semiformula.eval_toClassical_toIntuitionistic]
+    apply C_trans (provable_standardProvability_toClassical (∼σⁱ))
+    exact provable_imp_of_peano (k := 0) (by simp [standardProvability_def]) <|
+      weakening inferInstance <| 𝗣𝗔.standardProvability.mono h₁
+
 end FFL.FirstOrder.Arithmetic.HeytingArithmetic

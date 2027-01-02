@@ -75,7 +75,7 @@ lemma forces_rhd_iff (hQ : ∀ a, a ∈ Q) :
     obtain ⟨E', hE', h₁⟩ := Logic.ofILAxioms.exists_mem_boundedDepthFormulas_iff
       (𝔸 := {Axioms.M A B C | (A) (B) (C)}) (n := Fintype.card κ) (A := E) fun a _ ↦ hQ a
     have h₂ : 𝐈𝐋𝐌 ⊢ □(□^[Fintype.card κ](⊥ : Formula α)) 🡒 (□(∼E) 🡘 □(∼E')) :=
-      Logic.ofILAxioms.box_iff_box <| by cl_prover [h₁]
+      Logic.box_iff_box <| by cl_prover [h₁]
     have h₃ := (stronglySound_ILM _ h₂).2 y hy
     have h₄ : P.theory y ⊢ □(□^[Fintype.card κ](⊥ : Formula α)) :=
       boxItr_succ (A := ⊥) ▸ provable_boxItr_bot hy

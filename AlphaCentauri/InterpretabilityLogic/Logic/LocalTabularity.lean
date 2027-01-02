@@ -39,7 +39,7 @@ lemma Modalized.boxItr_succ (n : ℕ) (A : Formula α) : (□^[n + 1]A).Modalize
 end Formula
 
 /-- Representatives of the formulas with atoms in `Q`, up to provable equivalence in the extensions
-of `𝐈𝐋` by `□^[n]⊥`. -/
+of `𝐂𝐋` by `□^[n]⊥`. -/
 def boundedDepthFormulas (Q : List α) : ℕ → List (Formula α)
   | 0 => booleanCombinations (Q.map (#·))
   | n + 1 => booleanCombinations (Q.map (#·) ++ ((boundedDepthFormulas Q n).map (□·) ++
@@ -76,63 +76,57 @@ lemma mem_of_mem_boundedDepthFormulas [DecidableEq α] :
     · simpa [subformulas] using ih A hA b
     · simpa [subformulas, or_imp] using ⟨ih A hA b, ih B hB b⟩
 
-namespace Logic.ofILAxioms
+namespace Logic.ofCLAxioms
 
 variable {𝔸 : FormulaSet α} {C A' B' : Formula α}
 
-lemma box_iff_box (h : ofILAxioms 𝔸 ⊢ C 🡒 (A 🡘 B)) : ofILAxioms 𝔸 ⊢ □C 🡒 (□A 🡘 □B) := by
-  have h₁ : ofILAxioms 𝔸 ⊢ □C 🡒 □(A 🡒 B) := box_mono <| by cl_prover [h]
-  have h₂ : ofILAxioms 𝔸 ⊢ □C 🡒 □(B 🡒 A) := box_mono <| by cl_prover [h]
-  have h₃ : ofILAxioms 𝔸 ⊢ □(A 🡒 B) 🡒 □A 🡒 □B := axiomK
-  have h₄ : ofILAxioms 𝔸 ⊢ □(B 🡒 A) 🡒 □B 🡒 □A := axiomK
-  cl_prover [h₁, h₂, h₃, h₄]
-
-private lemma rhd_imp_rhd (h₁ : ofILAxioms 𝔸 ⊢ C 🡒 (A 🡘 A')) (h₂ : ofILAxioms 𝔸 ⊢ C 🡒 (B 🡘 B')) :
-    ofILAxioms 𝔸 ⊢ □C 🡒 A ▷ B 🡒 A' ▷ B' := by
-  have e₁ : ofILAxioms 𝔸 ⊢ □C 🡒 □(A' 🡒 A) := box_mono <| by cl_prover [h₁]
-  have e₂ : ofILAxioms 𝔸 ⊢ □C 🡒 □(B 🡒 B') := box_mono <| by cl_prover [h₂]
-  have e₃ : ofILAxioms 𝔸 ⊢ □(A' 🡒 A) 🡒 A' ▷ A := axiomJ1
-  have e₄ : ofILAxioms 𝔸 ⊢ □(B 🡒 B') 🡒 B ▷ B' := axiomJ1
-  have e₅ : ofILAxioms 𝔸 ⊢ A' ▷ A ⋏ A ▷ B 🡒 A' ▷ B := axiomJ2
-  have e₆ : ofILAxioms 𝔸 ⊢ A' ▷ B ⋏ B ▷ B' 🡒 A' ▷ B' := axiomJ2
+private lemma rhd_imp_rhd (h₁ : ofCLAxioms 𝔸 ⊢ C 🡒 (A 🡘 A')) (h₂ : ofCLAxioms 𝔸 ⊢ C 🡒 (B 🡘 B')) :
+    ofCLAxioms 𝔸 ⊢ □C 🡒 A ▷ B 🡒 A' ▷ B' := by
+  have e₁ : ofCLAxioms 𝔸 ⊢ □C 🡒 □(A' 🡒 A) := box_mono <| by cl_prover [h₁]
+  have e₂ : ofCLAxioms 𝔸 ⊢ □C 🡒 □(B 🡒 B') := box_mono <| by cl_prover [h₂]
+  have e₃ : ofCLAxioms 𝔸 ⊢ □(A' 🡒 A) 🡒 A' ▷ A := axiomJ1
+  have e₄ : ofCLAxioms 𝔸 ⊢ □(B 🡒 B') 🡒 B ▷ B' := axiomJ1
+  have e₅ : ofCLAxioms 𝔸 ⊢ A' ▷ A ⋏ A ▷ B 🡒 A' ▷ B := axiomJ2
+  have e₆ : ofCLAxioms 𝔸 ⊢ A' ▷ B ⋏ B ▷ B' 🡒 A' ▷ B' := axiomJ2
   cl_prover [e₁, e₂, e₃, e₄, e₅, e₆]
 
-lemma rhd_iff_rhd (h₁ : ofILAxioms 𝔸 ⊢ C 🡒 (A 🡘 A')) (h₂ : ofILAxioms 𝔸 ⊢ C 🡒 (B 🡘 B')) :
-    ofILAxioms 𝔸 ⊢ □C 🡒 (A ▷ B 🡘 A' ▷ B') := by
-  have h₃ : ofILAxioms 𝔸 ⊢ C 🡒 (A' 🡘 A) := by cl_prover [h₁]
-  have h₄ : ofILAxioms 𝔸 ⊢ C 🡒 (B' 🡘 B) := by cl_prover [h₂]
+lemma rhd_iff_rhd (h₁ : ofCLAxioms 𝔸 ⊢ C 🡒 (A 🡘 A')) (h₂ : ofCLAxioms 𝔸 ⊢ C 🡒 (B 🡘 B')) :
+    ofCLAxioms 𝔸 ⊢ □C 🡒 (A ▷ B 🡘 A' ▷ B') := by
+  have h₃ : ofCLAxioms 𝔸 ⊢ C 🡒 (A' 🡘 A) := by cl_prover [h₁]
+  have h₄ : ofCLAxioms 𝔸 ⊢ C 🡒 (B' 🡘 B) := by cl_prover [h₂]
   have e₁ := rhd_imp_rhd h₁ h₂
   have e₂ := rhd_imp_rhd h₃ h₄
   cl_prover [e₁, e₂]
 
-/-- - [MBS25] -/
+/-- Modulo `□^[n]⊥`, every formula with atoms in `Q` is equivalent to a member of the finite list
+`boundedDepthFormulas Q n`, in every extension of `𝐂𝐋` by axioms. -/
 theorem exists_mem_boundedDepthFormulas_iff [DecidableEq α]
     (hA : ∀ a, #a ∈ A.subformulas → a ∈ Q) :
-    ∃ B ∈ boundedDepthFormulas Q n, ofILAxioms 𝔸 ⊢ □^[n]⊥ 🡒 (A 🡘 B) := by
+    ∃ B ∈ boundedDepthFormulas Q n, ofCLAxioms 𝔸 ⊢ □^[n]⊥ 🡒 (A 🡘 B) := by
   induction A generalizing n with
   | atom a =>
     have h : a ∈ Q := hA a <| by simp
-    obtain ⟨B, hB, h₁⟩ : ∃ B ∈ boundedDepthFormulas Q n, ofILAxioms 𝔸 ⊢ #a 🡘 B := by
+    obtain ⟨B, hB, h₁⟩ : ∃ B ∈ boundedDepthFormulas Q n, ofCLAxioms 𝔸 ⊢ #a 🡘 B := by
       cases n <;> exact booleanCombinations.exists_iff_of_mem _ <| by simp [h]
     exact ⟨B, hB, C_of_conseq h₁⟩
   | falsum =>
-    obtain ⟨B, hB, h₁⟩ : ∃ B ∈ boundedDepthFormulas Q n, ofILAxioms 𝔸 ⊢ ⊥ 🡘 B := by
+    obtain ⟨B, hB, h₁⟩ : ∃ B ∈ boundedDepthFormulas Q n, ofCLAxioms 𝔸 ⊢ ⊥ 🡘 B := by
       cases n <;> exact booleanCombinations.exists_iff_bot _ _
     exact ⟨B, hB, C_of_conseq h₁⟩
   | imp A B ihA ihB =>
     obtain ⟨A', hA', h₁⟩ := ihA (n := n) fun a ha ↦ hA a <| by simp [subformulas, ha]
     obtain ⟨B', hB', h₂⟩ := ihB (n := n) fun a ha ↦ hA a <| by simp [subformulas, ha]
-    obtain ⟨C, hC, h₃⟩ : ∃ C ∈ boundedDepthFormulas Q n, ofILAxioms 𝔸 ⊢ (A' 🡒 B') 🡘 C := by
+    obtain ⟨C, hC, h₃⟩ : ∃ C ∈ boundedDepthFormulas Q n, ofCLAxioms 𝔸 ⊢ (A' 🡒 B') 🡘 C := by
       cases n <;> exact booleanCombinations.exists_iff_imp _ hA' hB'
     exact ⟨C, hC, by cl_prover 64 [h₁, h₂, h₃]⟩
   | box A ih =>
     cases n with
     | zero =>
-      obtain ⟨B, hB, -⟩ := booleanCombinations.exists_iff_bot (ofILAxioms 𝔸) (Q.map (#·))
+      obtain ⟨B, hB, -⟩ := booleanCombinations.exists_iff_bot (ofCLAxioms 𝔸) (Q.map (#·))
       exact ⟨B, hB, efq⟩
     | succ n =>
       obtain ⟨B, hB, h₁⟩ := ih (n := n) fun a ha ↦ hA a <| by simp [subformulas, ha]
-      obtain ⟨C, hC, h₂⟩ : ∃ C ∈ boundedDepthFormulas Q (n + 1), ofILAxioms 𝔸 ⊢ □B 🡘 C :=
+      obtain ⟨C, hC, h₂⟩ : ∃ C ∈ boundedDepthFormulas Q (n + 1), ofCLAxioms 𝔸 ⊢ □B 🡘 C :=
         booleanCombinations.exists_iff_of_mem _ <| by simp [hB]
       have h₃ := box_iff_box h₁
       rw [boxItr_succ]
@@ -140,18 +134,25 @@ theorem exists_mem_boundedDepthFormulas_iff [DecidableEq α]
   | rhd A B ihA ihB =>
     cases n with
     | zero =>
-      obtain ⟨B, hB, -⟩ := booleanCombinations.exists_iff_bot (ofILAxioms 𝔸) (Q.map (#·))
+      obtain ⟨B, hB, -⟩ := booleanCombinations.exists_iff_bot (ofCLAxioms 𝔸) (Q.map (#·))
       exact ⟨B, hB, efq⟩
     | succ n =>
       obtain ⟨A', hA', h₁⟩ := ihA (n := n) fun a ha ↦ hA a <| by simp [subformulas, ha]
       obtain ⟨B', hB', h₂⟩ := ihB (n := n) fun a ha ↦ hA a <| by simp [subformulas, ha]
-      obtain ⟨C, hC, h₃⟩ : ∃ C ∈ boundedDepthFormulas Q (n + 1), ofILAxioms 𝔸 ⊢ A' ▷ B' 🡘 C :=
+      obtain ⟨C, hC, h₃⟩ : ∃ C ∈ boundedDepthFormulas Q (n + 1), ofCLAxioms 𝔸 ⊢ A' ▷ B' 🡘 C :=
         booleanCombinations.exists_iff_of_mem _ <| by simp [hA', hB']
       have h₄ := rhd_iff_rhd h₁ h₂
       rw [boxItr_succ]
       exact ⟨C, hC, by cl_prover [h₃, h₄]⟩
 
-end Logic.ofILAxioms
+end Logic.ofCLAxioms
+
+/-- - [MBS25] -/
+lemma Logic.ofILAxioms.exists_mem_boundedDepthFormulas_iff [DecidableEq α] {𝔸 : FormulaSet α}
+    (hA : ∀ a, #a ∈ A.subformulas → a ∈ Q) :
+    ∃ B ∈ boundedDepthFormulas Q n, ofILAxioms 𝔸 ⊢ □^[n]⊥ 🡒 (A 🡘 B) := by
+  rw [eq_ofCLAxioms]
+  exact ofCLAxioms.exists_mem_boundedDepthFormulas_iff hA
 
 open Veltman Veltman.Model Veltman.Model.World
 

@@ -46,13 +46,20 @@ class Logic.ExtendsGL (L : Logic α) : Prop where
 
 namespace Logic
 
-variable {L : Logic α} [L.ExtendsGL] {X : FormulaSet α} {A B : Formula α}
+variable {L : Logic α} [L.ExtendsGL] {X : FormulaSet α} {A B C : Formula α}
 
 lemma provable_box (h : L ⊢ A) : L ⊢ □A := ExtendsGL.nec h
 
 variable [Entailment.Cl L]
 
 lemma box_mono (h : L ⊢ A 🡒 B) : L ⊢ □A 🡒 □B := ExtendsGL.axiomK ⨀ provable_box h
+
+lemma box_iff_box (h : L ⊢ C 🡒 (A 🡘 B)) : L ⊢ □C 🡒 (□A 🡘 □B) := by
+  have h₁ : L ⊢ □C 🡒 □(A 🡒 B) := box_mono <| by cl_prover [h]
+  have h₂ : L ⊢ □C 🡒 □(B 🡒 A) := box_mono <| by cl_prover [h]
+  have h₃ : L ⊢ □(A 🡒 B) 🡒 □A 🡒 □B := ExtendsGL.axiomK
+  have h₄ : L ⊢ □(B 🡒 A) 🡒 □B 🡒 □A := ExtendsGL.axiomK
+  cl_prover [h₁, h₂, h₃, h₄]
 
 lemma box_and : L ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := by
   have h₁ : L ⊢ □A 🡒 □(B 🡒 A ⋏ B) := box_mono and₃;

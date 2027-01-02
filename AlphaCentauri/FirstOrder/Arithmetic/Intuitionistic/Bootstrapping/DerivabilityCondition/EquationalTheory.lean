@@ -494,4 +494,15 @@ theorem substᵢ_congr (hsm : ∀ x ∈ s, depthᵢ ℒₒᵣ x ≤ m) (hpm : de
 
 end IsDerivabilityᵢ
 
+/-- Replacing equal terms in a coded formula without free variables. -/
+theorem FefermanDerivableᵢ.substᵢ_congr {τ : 𝚺ᴬ₁.Semisentence 1}
+    (H : ∀ σ : Sentenceᵢ ℒₒᵣ, 𝗛𝗔 ⊢ σ → FefermanProvableᵢ τ.val (⌜σ⌝ : V))
+    (hw : IsSemitermVec ℒₒᵣ n 0 w) (hw' : IsSemitermVec ℒₒᵣ n 0 w')
+    (h : ∀ i < n, FefermanDerivableᵢ τ.val s (w.[i] ^= w'.[i])) (hp : IsSemiformulaᵢ ℒₒᵣ n p)
+    (hpc : shiftᵢ ℒₒᵣ p = p) (d : FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ w p)) :
+    FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ w' p) :=
+  (isDerivabilityᵢ τ (s + p)).substᵢ_congr (fun hs _ ↦ isHeytingTheoryᵢ H hs)
+    (fun x hx ↦ (depthᵢ_le_self x).trans <| (lt_of_mem hx).le.trans le_self_add)
+    ((depthᵢ_le_self p).trans le_add_self) hw hw' h hp hpc d
+
 end FFL.FirstOrder.Arithmetic.Bootstrapping

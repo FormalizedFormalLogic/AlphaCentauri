@@ -133,6 +133,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.P
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Numerals
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Step
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PartialTruth.Substitution
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.PredicateSubstitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Sigma1Preservativity
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.SlashTranslation
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.StandardProvability
@@ -146,6 +147,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.S
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.FvSubst
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.GödelGentzen
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.NumeralInstance
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.PredicateSubstitution
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Basic
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Closure
 public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.Syntax.Proof.Coding

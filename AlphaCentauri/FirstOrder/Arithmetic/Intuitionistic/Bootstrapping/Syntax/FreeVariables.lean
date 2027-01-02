@@ -231,10 +231,10 @@ lemma quote_allClosure (φ : Semipropositionᵢ L n) :
     simpa [qqAlls_all] using ih (∀¹ φ)
 
 @[grind =]
-lemma quote_subst_fvar {m : ℕ} (φ : Semipropositionᵢ ℒₒᵣ m) :
-    (⌜φ ⇜ fun i : Fin m ↦ (&↑i : SyntacticTerm ℒₒᵣ)⌝ : V) = substᵢ ℒₒᵣ (fvarVec ↑m) ⌜φ⌝ := by
+lemma quote_subst_fvar {m : ℕ} (φ : Semipropositionᵢ L m) :
+    (⌜φ ⇜ fun i : Fin m ↦ (&↑i : SyntacticTerm L)⌝ : V) = substᵢ L (fvarVec ↑m) ⌜φ⌝ := by
   rw [quote_subst, fvarVec_val_eq]
-  simp [Semiterm.typed_quote_fvar]
+  rfl
 
 @[grind =]
 lemma bvᵢ_quote_fixitr (χ : Propositionᵢ L) {m : ℕ} (hm : χ.fvSup ≤ m) :
@@ -290,5 +290,11 @@ lemma bvᵢ_quote_fixitr (χ : Propositionᵢ L) {m : ℕ} (hm : χ.fvSup ≤ m)
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
   exact h₁ x hx
+
+@[grind =]
+lemma _root_.FFL.FirstOrder.Sentenceᵢ.quote_allClosure (σ : Semisentenceᵢ L n) :
+    (⌜(∀¹* σ : Sentenceᵢ L)⌝ : V) = qqAlls ⌜σ⌝ ↑n := by
+  have e : (Rewriting.emb (∀¹* σ) : Propositionᵢ L) = ∀¹* (Rewriting.emb σ) := by simp
+  rw [Sentenceᵢ.quote_def, e, Semiformulaᵢ.quote_allClosure, Sentenceᵢ.quote_def]
 
 end FFL.FirstOrder.Semiformulaᵢ

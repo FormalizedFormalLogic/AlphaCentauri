@@ -134,25 +134,34 @@ open Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {c : V}
 
-/-- The shape of a sentence that is an induction axiom. -/
-lemma IsInductionAxiomᵢ.exists_eq_qqAlls (h : IsInductionAxiomᵢ c) (hc : IsSentenceᵢ ℒₒᵣ c) :
-    ∃ m r p, c = qqAlls r m ∧ IsSemiformulaᵢ ℒₒᵣ m r ∧ shiftᵢ ℒₒᵣ r = r ∧
-      IsSemiformulaᵢ ℒₒᵣ (m + 1) p ∧ shiftᵢ ℒₒᵣ p = p ∧
-      substᵢ ℒₒᵣ (fvarVec m) r = qqSuccIndᵢ (substᵢ ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) p) := by
+/-- The shape of a sentence that is an induction axiom of `L`. -/
+lemma IsInductionAxiomInᵢ.exists_eq_qqAlls {L : Language} [L.ORing] [L.Encodable]
+    [L.LORDefinable]
+    (h : IsInductionAxiomInᵢ L c) (hc : IsSentenceᵢ L c) :
+    ∃ n r p, c = qqAlls r n ∧ IsSemiformulaᵢ L n r ∧ shiftᵢ L r = r ∧
+      IsSemiformulaᵢ L (n + 1) p ∧ shiftᵢ L p = p ∧
+      substᵢ L (fvarVec n) r = qqSuccIndInᵢ L (substᵢ L (qVec L (fvarVec n)) p) := by
   obtain ⟨r, q, rfl, hr, -, e⟩ := h
-  have hr' : IsSemiformulaᵢ ℒₒᵣ (bvᵢ ℒₒᵣ r + 1) r := ⟨hr, le_self_add⟩
-  have hsr : shiftᵢ ℒₒᵣ r = r := by
+  have hr' : IsSemiformulaᵢ L (bvᵢ L r + 1) r := ⟨hr, le_self_add⟩
+  have hsr : shiftᵢ L r = r := by
     apply (shiftᵢ_eq_self_iff hr).mpr
     rw [← freeVariablesᵢ_qqAlls hr, hc.freeVariablesᵢ_eq]
   obtain ⟨r₁, r₂, rfl, -, e'⟩ := exists_eq_imp_of_substᵢ_eq hr e
   obtain ⟨hr₁, hr₂⟩ := IsSemiformulaᵢ.imp.mp hr'
   obtain ⟨p, rfl, rfl⟩ := exists_eq_all_of_substᵢ_eq hr₂.isUFormulaᵢ e'
   have hp := IsSemiformulaᵢ.all.mp hr₂
-  have hsp : shiftᵢ ℒₒᵣ p = p := by
+  have hsp : shiftᵢ L p = p := by
     have h := hsr
     rw [shiftᵢ_imp hr₁.isUFormulaᵢ hr₂.isUFormulaᵢ, shiftᵢ_all hp.isUFormulaᵢ, qqImp_inj,
       qqAll_inj] at h
     exact h.2
   exact ⟨_, _, p, rfl, hr', hsr, hp, hsp, e⟩
+
+/-- The shape of a sentence that is an induction axiom. -/
+lemma IsInductionAxiomᵢ.exists_eq_qqAlls (h : IsInductionAxiomᵢ c) (hc : IsSentenceᵢ ℒₒᵣ c) :
+    ∃ m r p, c = qqAlls r m ∧ IsSemiformulaᵢ ℒₒᵣ m r ∧ shiftᵢ ℒₒᵣ r = r ∧
+      IsSemiformulaᵢ ℒₒᵣ (m + 1) p ∧ shiftᵢ ℒₒᵣ p = p ∧
+      substᵢ ℒₒᵣ (fvarVec m) r = qqSuccIndᵢ (substᵢ ℒₒᵣ (qVec ℒₒᵣ (fvarVec m)) p) :=
+  IsInductionAxiomInᵢ.exists_eq_qqAlls (L := ℒₒᵣ) h hc
 
 end FFL.FirstOrder.Arithmetic

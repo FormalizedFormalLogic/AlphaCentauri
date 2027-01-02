@@ -24,6 +24,11 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
+variable (L : Language) [L.Encodable] [L.LORDefinable] in
+/-- `p` is derivable in `LJ` from finitely many sentences of the language `L` satisfying `τ`. -/
+def FefermanProvableInᵢ (τ : ArithmeticSemisentence 1) (p : V) : Prop :=
+  ∃ s : V, (∀ a ∈ s, IsSentenceᵢ L a ∧ V ⊧/![a] τ) ∧ Derivableᵢ L s p
+
 /-- `p` is derivable in `LJ` from finitely many sentences satisfying `τ`. -/
 def FefermanProvableᵢ (τ : ArithmeticSemisentence 1) (p : V) : Prop :=
   ∃ s : V, (∀ a ∈ s, IsSentenceᵢ ℒₒᵣ a ∧ V ⊧/![a] τ) ∧ Derivableᵢ ℒₒᵣ s p
@@ -46,6 +51,32 @@ lemma hierarchy_fefermanProvableᵢ {m : ℕ} (hτ : ℬ[<, ℒₒᵣ].Hierarchy
   have h₁ (n : ℕ) (θ : 𝚺ᴬ₁.Semisentence n) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 1) θ.val :=
     θ.sigma_prop.mono (by simp)
   simp [fefermanProvableᵢ, hτ, h₁]
+
+@[simp, grind =]
+lemma fefermanProvableInᵢ_oRing {p : V} :
+    FefermanProvableInᵢ ℒₒᵣ τ p ↔ FefermanProvableᵢ τ p := Iff.rfl
+
+lemma FefermanProvableInᵢ.of_provable {L : Language} [L.Encodable] [L.LORDefinable]
+    {T : Theoryᵢ L} {σ : Sentenceᵢ L}
+    (hT : ∀ π ∈ T, V ⊧/![(⌜π⌝ : V)] τ) (h : T ⊢ σ) : FefermanProvableInᵢ L τ (⌜σ⌝ : V) := by
+  obtain ⟨⟨Γ, hΓ, d⟩⟩ := h
+  have code : ∃ s : V, ∀ x, x ∈ s ↔ ∃ π ∈ Γ, x = ⌜π⌝ := by
+    clear hΓ d
+    induction Γ using Multiset.induction_on with
+    | empty => exact ⟨∅, by simp⟩
+    | cons π Γ ih =>
+      obtain ⟨s, hs⟩ := ih
+      exact ⟨insert ⌜π⌝ s, by simp [hs]⟩
+  obtain ⟨s, hs⟩ := code
+  have h : ∀ a ∈ s, IsSentenceᵢ L a ∧ V ⊧/![a] τ := by
+    intro a ha
+    obtain ⟨π, hπ, rfl⟩ := (hs a).mp ha
+    exact ⟨.quote π, hT π (hΓ π hπ)⟩
+  use s, h
+  apply Derivableᵢ.of_derivation d fun a ha ↦ (h a ha).1.isFormulaᵢ
+  intro φ hφ
+  obtain ⟨π, hπ, rfl⟩ := Multiset.mem_map.mp hφ
+  exact (hs _).mpr ⟨π, hπ, rfl⟩
 
 namespace FefermanProvableᵢ
 
@@ -139,25 +170,8 @@ lemma of_derivableᵢ {τ : 𝚺ᴬ₁.Semisentence 1} {s : V} (hs : ∀ x ∈ s
   exact h.cut_all (.and (by definability) hτ) hs
 
 lemma of_provable {T : ArithmeticTheoryᵢ} {σ : Sentenceᵢ ℒₒᵣ}
-    (hT : ∀ π ∈ T, V ⊧/![(⌜π⌝ : V)] τ) (h : T ⊢ σ) : FefermanProvableᵢ τ (⌜σ⌝ : V) := by
-  obtain ⟨⟨Γ, hΓ, d⟩⟩ := h
-  have code : ∃ s : V, ∀ x, x ∈ s ↔ ∃ π ∈ Γ, x = ⌜π⌝ := by
-    clear hΓ d
-    induction Γ using Multiset.induction_on with
-    | empty => exact ⟨∅, by simp⟩
-    | cons π Γ ih =>
-      obtain ⟨s, hs⟩ := ih
-      exact ⟨insert ⌜π⌝ s, by simp [hs]⟩
-  obtain ⟨s, hs⟩ := code
-  have h : ∀ a ∈ s, IsSentenceᵢ ℒₒᵣ a ∧ V ⊧/![a] τ := by
-    intro a ha
-    obtain ⟨π, hπ, rfl⟩ := (hs a).mp ha
-    exact ⟨.quote π, hT π (hΓ π hπ)⟩
-  use s, h
-  apply Derivableᵢ.of_derivation d fun a ha ↦ (h a ha).1.isFormulaᵢ
-  intro φ hφ
-  obtain ⟨π, hπ, rfl⟩ := Multiset.mem_map.mp hφ
-  exact (hs _).mpr ⟨π, hπ, rfl⟩
+    (hT : ∀ π ∈ T, V ⊧/![(⌜π⌝ : V)] τ) (h : T ⊢ σ) : FefermanProvableᵢ τ (⌜σ⌝ : V) :=
+  FefermanProvableInᵢ.of_provable hT h
 
 end FefermanProvableᵢ
 
@@ -200,14 +214,19 @@ lemma fefermanProvability_apply (τ : T.Presentation Γ k) :
     fefermanProvability τ σ = (fefermanProvabilityPredᵢ (Presentation.formula T).val σ)ⁱ :=
   (Semiformula.toIntuitionistic_rew _ _).symm
 
-lemma FefermanProvableᵢ.of_presentation [T.Presentation 𝚺 1] (h : T ⊢ σ) :
-    FefermanProvableᵢ (Presentation.formula T).val (⌜σ⌝ : V) := by
-  apply FefermanProvableᵢ.of_provable _ h
+lemma FefermanProvableInᵢ.of_presentation {L : Language} [L.Encodable] [L.LORDefinable]
+    {T : Theoryᵢ L} [T.Presentation 𝚺 1] {σ : Sentenceᵢ L} (h : T ⊢ σ) :
+    FefermanProvableInᵢ L (Presentation.formula T).val (⌜σ⌝ : V) := by
+  apply FefermanProvableInᵢ.of_provable _ h
   intro π hπ
   have h := nat_extention_sigmaOne V (σ := (Presentation.formula T).val/[⌜π⌝])
     ((Presentation.formula T).sigma_prop.rew _) <| by
     simpa using (Presentation.mem_iff π).mpr hπ
   simpa using h
+
+lemma FefermanProvableᵢ.of_presentation [T.Presentation 𝚺 1] (h : T ⊢ σ) :
+    FefermanProvableᵢ (Presentation.formula T).val (⌜σ⌝ : V) :=
+  FefermanProvableInᵢ.of_presentation h
 
 variable (T σ) in
 @[simp, grind .]

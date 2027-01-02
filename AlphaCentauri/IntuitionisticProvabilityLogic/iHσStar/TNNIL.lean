@@ -269,7 +269,7 @@ theorem exists_TNNILBox_provable_iff (A : Formula α) :
   obtain ⟨B, h⟩ := exists_TNNILBox_provable_boxTranslation_iff A
   use B
   and_intros
-  · exact E_trans (iff_boxTranslation (fun _ ↦ iHσStar.of_iGLC iGLC.axiomCP) A) <|
+  · exact E_trans (iff_boxTranslation (fun _ ↦ iHσStar.of_iSL iSL.axiomCP) A) <|
       h (fun _ ↦ iHσStar.of_iGL iGL.axiom4) iHσStar.box_imp_box_of_sigmaRelStar
   · exact h (fun _ ↦ iHσ.of_iGL iGL.axiom4) fun h ↦ iHσ.box_imp_box_of_sigmaRel h.sigmaRel
 

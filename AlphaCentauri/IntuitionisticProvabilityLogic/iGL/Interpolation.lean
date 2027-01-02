@@ -256,6 +256,7 @@ theorem exists_interpolant (h : 𝒢𝐢𝐆𝐋 ⊢ S) (K : Formula α) (hΓ : 
     exact exists_interpolant_box (fun K hΓ ↦ ih K <| Finset.Subset.trans (by grind) hΓ) K hΓ hΔ
   | boxK4 h => simp at h
   | boxGL _ _ ih => exact exists_interpolant_box ih K hΓ hΔ
+  | boxSL h => simp at h
 
 end Gentzen.iGL
 

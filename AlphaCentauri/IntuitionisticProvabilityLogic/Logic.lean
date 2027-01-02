@@ -138,6 +138,15 @@ lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 �
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := CK_iff_CC.mpr <| C_trans (box_mono and₃) axiomK
 
+private lemma imp_box_and_box_imp : normalOf 𝔸 ⊢ A 🡒 □(A ⋏ □A) 🡒 A ⋏ □A :=
+  C_swap <| CK_iff_CC.mp <| CK_of_C_of_C and₂ <| C_trans and₁ <| box_mono and₁
+
+lemma axiom4_of_axiomL (h : ∀ B, normalOf 𝔸 ⊢ □(□B 🡒 B) 🡒 □B) : normalOf 𝔸 ⊢ □A 🡒 □□A :=
+  C_trans (box_mono imp_box_and_box_imp) <| C_trans (h _) <| box_mono and₂
+
+lemma axiomCP_of_axiomSL (h : ∀ B, normalOf 𝔸 ⊢ (□B 🡒 B) 🡒 B) : normalOf 𝔸 ⊢ A 🡒 □A :=
+  C_trans imp_box_and_box_imp <| C_trans (h _) and₂
+
 /-- If `A` is derivable from formulas whose boxes are derivable from `X`, then `□A` is derivable
 from `X`. -/
 lemma context_box {X Y : Set (Formula α)} (h : Y *⊢[normalOf 𝔸] A)

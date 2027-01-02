@@ -458,8 +458,6 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.GL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Interpolation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGL.Unprovable
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Basic
-public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLC.Completeness
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCa.Good
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iGLCp.Basic
@@ -473,6 +471,8 @@ public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.Basic
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.BoxTranslation
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iHσStar.TNNIL
 public import AlphaCentauri.IntuitionisticProvabilityLogic.iK4.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Basic
+public import AlphaCentauri.IntuitionisticProvabilityLogic.iSL.Completeness
 public import AlphaCentauri.Logic.BooleanCombination
 public import AlphaCentauri.Logic.Compact
 public import AlphaCentauri.Logic.Entailment

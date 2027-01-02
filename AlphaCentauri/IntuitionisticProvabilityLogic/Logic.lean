@@ -194,6 +194,17 @@ lemma box_conj {Γ : FormulaFinset α} : normalOf 𝔸 ⊢ Γ.box.conj 🡒 □�
     rw [FormulaFinset.box_insert]
     exact C_trans h₁ <| C_trans (CK_of_C_of_C and₁ (C_trans and₂ ih)) <| C_trans h₂ h₃
 
+lemma box_conj_union {Γ : FormulaFinset α} (h4 : ∀ B, normalOf 𝔸 ⊢ □B 🡒 □□B) :
+    normalOf 𝔸 ⊢ Γ.box.conj 🡒 □(Γ ∪ Γ.box).conj := by
+  have h₁ : normalOf 𝔸 ⊢ Γ.box.conj 🡒 Γ.box.box.conj := by
+    apply right_Fconj_intro
+    intro B hB
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
+    obtain ⟨D, -, rfl⟩ := Finset.mem_image.mp hC
+    exact C_trans (left_Fconj_intro hC) (h4 D)
+  exact C_trans (CK_of_C_of_C box_conj <| C_trans h₁ box_conj) <|
+    C_trans box_and <| box_mono CKFconjFconjUnion
+
 /-! ### Sequent rules as implications from a conjunction to a disjunction -/
 
 variable {Γ Δ : FormulaFinset α}

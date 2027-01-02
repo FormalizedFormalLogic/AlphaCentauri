@@ -77,6 +77,34 @@ lemma Theoryᵢ.provable_allClosure_iff_iff_kripke :
     provable_allClosure_imp_iff_kripke]
   grind
 
+lemma Theoryᵢ.provable_allClosure_imp_congr {φ₁ φ₂ ψ₁ ψ₂ : Semisentenceᵢ L n}
+    (h₁ : T ⊢ ∀¹* (φ₁ 🡘 φ₂)) (h₂ : T ⊢ ∀¹* (ψ₁ 🡘 ψ₂)) :
+    T ⊢ ∀¹* ((φ₁ 🡒 ψ₁) 🡘 (φ₂ 🡒 ψ₂)) := by
+  rw [provable_allClosure_iff_iff_kripke] at h₁ h₂ ⊢
+  intro K hK x bv hbv
+  apply forall₂_congr
+  intro y hy
+  have hbv' i := K.domain_monotone hy (hbv i)
+  exact imp_congr (h₁ K hK y bv hbv') (h₂ K hK y bv hbv')
+
+lemma Theoryᵢ.provable_allClosure_all_congr {φ ψ : Semisentenceᵢ L (n + 1)}
+    (h : T ⊢ ∀¹* (φ 🡘 ψ)) : T ⊢ ∀¹* (∀¹ φ 🡘 ∀¹ ψ) := by
+  rw [provable_allClosure_iff_iff_kripke] at h ⊢
+  intro K hK x bv hbv
+  apply forall₂_congr
+  intro y hy
+  apply forall₂_congr
+  intro a ha
+  exact h K hK y (a :> bv) <| Fin.cases ha fun i ↦ K.domain_monotone hy (hbv i)
+
+lemma Theoryᵢ.provable_allClosure_exs_congr {φ ψ : Semisentenceᵢ L (n + 1)}
+    (h : T ⊢ ∀¹* (φ 🡘 ψ)) : T ⊢ ∀¹* (∃¹ φ 🡘 ∃¹ ψ) := by
+  rw [provable_allClosure_iff_iff_kripke] at h ⊢
+  intro K hK x bv hbv
+  apply exists_congr
+  intro a
+  exact and_congr_right fun ha ↦ h K hK x (a :> bv) <| Fin.cases ha hbv
+
 lemma Theoryᵢ.provable_allClosure_imp_iff_iff_kripke :
     T ⊢ ∀¹* (χ 🡒 (φ 🡘 ψ)) ↔ ∀ K : Kripke.Structure.{u, u} L, K ⊧* T →
       ∀ (x : K.World) (bv : Fin n → K.Carrier), (∀ i, bv i ∈ K.Domain x) →

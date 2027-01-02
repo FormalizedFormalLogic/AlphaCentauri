@@ -150,16 +150,9 @@ theorem provable_boxTranslation_iff_of_open (hφ : φ.Open) :
     rw [provable_allClosure_iff_iff_kripke] at ihφ ihψ ⊢
     grind
   | hImp φ ψ ihφ ihψ =>
-    apply provable_and_standardProvabilityAt_iff _ <|
+    exact provable_and_standardProvabilityAt_iff
+      (provable_allClosure_imp_congr (ihφ hφ.1) (ihψ hφ.2)) <|
       T.provable_imp_standardProvabilityAt_of_open hφ
-    replace ihφ := ihφ hφ.1
-    replace ihψ := ihψ hφ.2
-    rw [provable_allClosure_iff_iff_kripke] at ihφ ihψ ⊢
-    intro K hK x bv hbv
-    apply forall₂_congr
-    intro y hy
-    have hbv' i := K.domain_monotone hy (hbv i)
-    exact imp_congr (ihφ K hK y bv hbv') (ihψ K hK y bv hbv')
   | hAll | hExs => simp at hφ
 
 /-- The intuitionistic reading of a `𝚺ᴬ₁` formula is equivalent to its box translation. The class is
@@ -198,12 +191,7 @@ theorem provable_boxTranslation_iff {φ : ArithmeticSemisentence n}
     intro a ha
     have hbv' : ∀ i, (a :> bv) i ∈ K.Domain y := Fin.cases ha fun i ↦ K.domain_monotone hy (hbv i)
     exact or_congr (h₂ K hK y _ hbv') (ih K hK y _ hbv')
-  | exs n φ _ ih =>
-    rw [provable_allClosure_iff_iff_kripke] at ih ⊢
-    intro K hK x bv hbv
-    apply exists_congr
-    intro a
-    exact and_congr_right fun ha ↦ ih K hK x (a :> bv) <| Fin.cases ha hbv
+  | exs n φ _ ih => exact provable_allClosure_exs_congr ih
 
 /-- The box translation commutes with substitution.
 
@@ -236,37 +224,18 @@ theorem provable_boxTranslation_subst (φ : Semisentenceᵢ ℒₒᵣ n)
     have e : (φ 🡒 ψ) ⇜ s = φ ⇜ s 🡒 ψ ⇜ s := by simp [Rewriting.subst]
     rw [e, T.boxTranslation_imp, T.boxTranslation_imp]
     apply hbox
-    replace ihφ := ihφ s
-    replace ihψ := ihψ s
-    simp only [Rewriting.subst, LogicalConnective.HomClass.map_imply] at ihφ ihψ ⊢
-    rw [provable_allClosure_iff_iff_kripke] at ihφ ihψ ⊢
-    intro K hK x bv hbv
-    apply forall₂_congr
-    intro y hy
-    have hbv' i := K.domain_monotone hy (hbv i)
-    exact imp_congr (ihφ K hK y bv hbv') (ihψ K hK y bv hbv')
+    simpa only [Rewriting.subst, LogicalConnective.HomClass.map_imply] using
+      provable_allClosure_imp_congr (ihφ s) (ihψ s)
   | hAll φ ih =>
     have e : (∀¹ φ) ⇜ s = ∀¹ (φ ⇜ (#0 :> Rew.bShift ∘ s)) := by
       simp [Rewriting.subst, Rew.q_subst]
     rw [e, T.boxTranslation_all, T.boxTranslation_all]
     apply hbox
-    replace ih := ih (#0 :> Rew.bShift ∘ s)
-    simp only [Rewriting.subst, Rewriting.app_all, Rew.q_subst] at ih ⊢
-    rw [provable_allClosure_iff_iff_kripke] at ih ⊢
-    intro K hK x bv hbv
-    apply forall₂_congr
-    intro y hy
-    apply forall₂_congr
-    intro a ha
-    exact ih K hK y (a :> bv) <| Fin.cases ha fun i ↦ K.domain_monotone hy (hbv i)
+    simpa only [Rewriting.subst, Rewriting.app_all, Rew.q_subst] using
+      provable_allClosure_all_congr <| ih (#0 :> Rew.bShift ∘ s)
   | hExs φ ih =>
-    replace ih := ih (#0 :> Rew.bShift ∘ s)
-    simp only [Rewriting.subst, Rewriting.app_exs, Rew.q_subst, T.boxTranslation_exs] at ih ⊢
-    rw [provable_allClosure_iff_iff_kripke] at ih ⊢
-    intro K hK x bv hbv
-    apply exists_congr
-    intro a
-    exact and_congr_right fun ha ↦ ih K hK x (a :> bv) <| Fin.cases ha hbv
+    simpa only [Rewriting.subst, Rewriting.app_exs, Rew.q_subst, T.boxTranslation_exs] using
+      provable_allClosure_exs_congr <| ih (#0 :> Rew.bShift ∘ s)
 
 private lemma provable_and_imp_boxTranslation (hφ : φ.IsCoherentImplication) :
     𝗛𝗔 ⊢ ∀¹* (φ ⋏ 𝔅[T] φ 🡒 T.boxTranslation φ) := by

@@ -90,28 +90,9 @@ private lemma provable_boxTranslation_iff_self {U : ArithmeticTheoryᵢ} [𝗛�
     rw [provable_allClosure_iff_iff_kripke] at ihφ ihψ ⊢
     grind
   | hImp φ ψ ihφ ihψ =>
-    apply hbox _ 𝗛𝗔.boxTranslation_imp
-    rw [provable_allClosure_iff_iff_kripke] at ihφ ihψ ⊢
-    intro K hK x bv hbv
-    apply forall₂_congr
-    intro y hy
-    have hbv' i := K.domain_monotone hy (hbv i)
-    exact imp_congr (ihφ K hK y bv hbv') (ihψ K hK y bv hbv')
-  | hAll φ ih =>
-    apply hbox _ (𝗛𝗔.boxTranslation_all φ)
-    rw [provable_allClosure_iff_iff_kripke] at ih ⊢
-    intro K hK x bv hbv
-    apply forall₂_congr
-    intro y hy
-    apply forall₂_congr
-    intro a ha
-    exact ih K hK y (a :> bv) <| Fin.cases ha fun i ↦ K.domain_monotone hy (hbv i)
-  | hExs φ ih =>
-    rw [provable_allClosure_iff_iff_kripke] at ih ⊢
-    intro K hK x bv hbv
-    apply exists_congr
-    intro a
-    exact and_congr_right fun ha ↦ ih K hK x (a :> bv) <| Fin.cases ha hbv
+    exact hbox (provable_allClosure_imp_congr ihφ ihψ) 𝗛𝗔.boxTranslation_imp
+  | hAll φ ih => exact hbox (provable_allClosure_all_congr ih) (𝗛𝗔.boxTranslation_all φ)
+  | hExs φ ih => exact provable_allClosure_exs_congr ih
 
 /-- `𝗛𝗔⋆` is axiomatized over `𝗛𝗔` by its completeness principle.
 

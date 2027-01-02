@@ -5,8 +5,7 @@ public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FefermanDerivabi
 /-!
 # Equality in coded derivations of intuitionistic arithmetic
 
-Equal terms can be replaced in every coded formula, standard or not, and a coded closed term is
-equal to the numeral of its value.
+Equal terms can be replaced in every coded formula without free variables, standard or not.
 -/
 
 @[expose] public section
@@ -329,6 +328,26 @@ private lemma eq_shift (hw : IsSemitermVec ℒₒᵣ n 0 w) (hw' : IsSemitermVec
       nth_termShiftVec hw'.isUTerm hi, ← shiftᵢ_qqEQ (hw.nth hi).isUTerm (hw'.nth hi).isUTerm]
     exact mem_bitInsert_iff.mpr <| .inr <| mem_setShiftᵢ_iff.mpr ⟨_, h i hi, rfl⟩
 
+private lemma substᵢ_rel_congr {k R : V} (hs : IsFormulaSetᵢ ℒₒᵣ s) (hw : IsSemitermVec ℒₒᵣ n 0 w)
+    (hw' : IsSemitermVec ℒₒᵣ n 0 w') (h : ∀ i < n, FefermanDerivableᵢ τ.val s (w.[i] ^= w'.[i]))
+    (hp : IsSemiformulaᵢ ℒₒᵣ n (^rel k R v)) :
+    FefermanDerivableᵢ τ.val (insert (substᵢ ℒₒᵣ w (^rel k R v)) s)
+      (substᵢ ℒₒᵣ w' (^rel k R v)) := by
+  obtain ⟨t, u, ht, hu, e⟩ := isSemiformulaᵢ_rel_cases hp
+  have hst := hw.termSubst ht
+  have hsu := hw.termSubst hu
+  have et := termSubst_congr H hs hw hw' h ht
+  have eu := termSubst_congr H hs hw hw' h hu
+  rcases e with e | e
+  · rw [e, substᵢ_qqEQ ht.isUTerm hu.isUTerm, substᵢ_qqEQ ht.isUTerm hu.isUTerm]
+    have hf : IsFormulaᵢ ℒₒᵣ (termSubst ℒₒᵣ w t ^= termSubst ℒₒᵣ w u) := by simp [hst, hsu]
+    exact eq_trans H (eq_symm H <| et.weakening_insert hf) <|
+      eq_trans H (.initial (by simp [hst, hsu, hs]) (by simp)) (eu.weakening_insert hf)
+  · rw [e, substᵢ_qqLT ht.isUTerm hu.isUTerm, substᵢ_qqLT ht.isUTerm hu.isUTerm]
+    have hf : IsFormulaᵢ ℒₒᵣ (termSubst ℒₒᵣ w t ^< termSubst ℒₒᵣ w u) := by simp [hst, hsu]
+    exact lt_congr H (et.weakening_insert hf) (eu.weakening_insert hf)
+      (.initial (by simp [hst, hsu, hs]) (by simp))
+
 private lemma substᵢ_congr_aux (p w w' s : V) :
     IsSemiformulaᵢ ℒₒᵣ (len w) p → shiftᵢ ℒₒᵣ p = p → len w = len w' →
     IsSemitermVec ℒₒᵣ (len w) 0 w → IsSemitermVec ℒₒᵣ (len w) 0 w' → IsFormulaSetᵢ ℒₒᵣ s →
@@ -374,22 +393,7 @@ private lemma substᵢ_congr_aux (p w w' s : V) :
     rcases IsSemiformulaᵢ.case_iff.mp hp with
       (⟨k, R, v, hR, hv, rfl⟩ | rfl | ⟨q, r, hq, hr, rfl⟩ | ⟨q, r, hq, hr, rfl⟩ |
         ⟨q, r, hq, hr, rfl⟩ | ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩)
-    · obtain ⟨t, u, ht, hu, e⟩ := isSemiformulaᵢ_rel_cases hp
-      have hst := hw.termSubst ht
-      have hsu := hw.termSubst hu
-      have heq (i : V) (hi : i < len w) : FefermanDerivableᵢ τ.val s (w.[i] ^= w'.[i]) :=
-        .initial hs (h i hi)
-      have et := termSubst_congr H hs hw hw' heq ht
-      have eu := termSubst_congr H hs hw hw' heq hu
-      rcases e with e | e
-      · rw [e, substᵢ_qqEQ ht.isUTerm hu.isUTerm, substᵢ_qqEQ ht.isUTerm hu.isUTerm]
-        have hf : IsFormulaᵢ ℒₒᵣ (termSubst ℒₒᵣ w t ^= termSubst ℒₒᵣ w u) := by simp [hst, hsu]
-        exact eq_trans H (eq_symm H <| et.weakening_insert hf) <|
-          eq_trans H (.initial (by simp [hst, hsu, hs]) (by simp)) (eu.weakening_insert hf)
-      · rw [e, substᵢ_qqLT ht.isUTerm hu.isUTerm, substᵢ_qqLT ht.isUTerm hu.isUTerm]
-        have hf : IsFormulaᵢ ℒₒᵣ (termSubst ℒₒᵣ w t ^< termSubst ℒₒᵣ w u) := by simp [hst, hsu]
-        exact lt_congr H (et.weakening_insert hf) (eu.weakening_insert hf)
-          (.initial (by simp [hst, hsu, hs]) (by simp))
+    · exact substᵢ_rel_congr H hs hw hw' (fun i hi ↦ .initial hs (h i hi)) hp
     · simpa using .initial (by simp [hs]) (by simp)
     · obtain ⟨hqc, hrc⟩ : shiftᵢ ℒₒᵣ q = q ∧ shiftᵢ ℒₒᵣ r = r := by
         simpa [hq.isUFormulaᵢ, hr.isUFormulaᵢ] using hpc

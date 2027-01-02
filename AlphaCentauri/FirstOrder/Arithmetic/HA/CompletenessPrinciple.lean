@@ -26,12 +26,12 @@ open FFL.Entailment Arithmetic Bootstrapping Theoryᵢ Kripke.Structure
 - [Vis82] -/
 def Theoryᵢ.completenessPrinciple (T : ArithmeticTheoryᵢ) [T.Presentation 𝚺 1] :
     Set (Sentenceᵢ ℒₒᵣ) :=
-  {σ | ∃ (n : ℕ) (φ : Semisentenceᵢ ℒₒᵣ n), σ = ∀¹* (φ 🡒 T.standardProvabilityAt φ)}
+  {σ | ∃ (n : ℕ) (φ : Semisentenceᵢ ℒₒᵣ n), σ = ∀¹* (φ 🡒 𝔅[T] φ)}
 
 @[simp, grind .]
 lemma Theoryᵢ.allClosure_mem_completenessPrinciple {T : ArithmeticTheoryᵢ} [T.Presentation 𝚺 1]
     {n : ℕ} (φ : Semisentenceᵢ ℒₒᵣ n) :
-    ∀¹* (φ 🡒 T.standardProvabilityAt φ) ∈ T.completenessPrinciple := ⟨n, φ, rfl⟩
+    ∀¹* (φ 🡒 𝔅[T] φ) ∈ T.completenessPrinciple := ⟨n, φ, rfl⟩
 
 namespace Arithmetic.HeytingArithmeticStar
 
@@ -74,12 +74,12 @@ private lemma provable_boxTranslation_iff_self {U : ArithmeticTheoryᵢ} [𝗛�
     (hU : U ⊢* 𝗛𝗔⋆.completenessPrinciple) (φ : Semisentenceᵢ ℒₒᵣ n) :
     U ⊢ ∀¹* (𝗛𝗔.boxTranslation φ 🡘 φ) := by
   have hbox {n} {φ ψ : Semisentenceᵢ ℒₒᵣ n} (h₁ : U ⊢ ∀¹* (ψ 🡘 φ))
-      (e : 𝗛𝗔.boxTranslation φ = ψ ⋏ 𝗛𝗔.standardProvabilityAt ψ) :
+      (e : 𝗛𝗔.boxTranslation φ = ψ ⋏ 𝔅[𝗛𝗔] ψ) :
       U ⊢ ∀¹* (𝗛𝗔.boxTranslation φ 🡘 φ) := by
     have h₂ := hU <| allClosure_mem_completenessPrinciple φ
     have h₃ : U ⊢ _ := WeakerThan.pbl <| provable_standardProvabilityAt_iff φ
     have h₄ : U ⊢ _ := WeakerThan.pbl <| 𝗛𝗔.provable_standardProvabilityAt_and_iff ψ
-      (𝗛𝗔.standardProvabilityAt ψ)
+      (𝔅[𝗛𝗔] ψ)
     rw [e] at h₃ ⊢
     rw [provable_allClosure_iff_iff_kripke] at h₁ h₃ h₄ ⊢
     rw [provable_allClosure_imp_iff_kripke] at h₂

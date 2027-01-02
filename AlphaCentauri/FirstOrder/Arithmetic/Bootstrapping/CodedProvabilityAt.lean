@@ -638,7 +638,7 @@ omit [𝗛𝗔 ⪯ T] in
 /-- For the code of a standard formula the coded formula is the code of `□_T φ`. -/
 theorem qqProvableAtᵢ_quote_iff {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) (hk : len u = k) :
     FefermanDerivableᵢ τ.val s (qqProvableAtᵢ T u g ⌜φ⌝) ↔
-      FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ u ⌜T.standardProvabilityAt φ⌝) := by
+      FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ u ⌜𝔅[T] φ⌝) := by
   have hu' : IsTerm ℒₒᵣ (vecTerm u) := hu.isSemiterm_vecTerm
   have hg' : IsTerm ℒₒᵣ (vecTerm g) := hg.isSemiterm_vecTerm
   have hi (i : Fin k) : ((i : ℕ) : V) < len u := by simp [hk]
@@ -683,7 +683,7 @@ theorem qqProvableAtᵢ_quote_iff {k : ℕ} (φ : Semisentenceᵢ ℒₒᵣ k) (
     rw [h₂, numeralInstanceᵢ_quote]
     exact congrArg _ <| funext fun i ↦ (h₁ i).symm
   have hφ := hierarchy_fefermanProvableAtᵢ (Presentation.formula T).sigma_prop φ
-  have e₁ : FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ u ⌜T.standardProvabilityAt φ⌝) ↔
+  have e₁ : FefermanDerivableᵢ τ.val s (substᵢ ℒₒᵣ u ⌜𝔅[T] φ⌝) ↔
       FefermanDerivableAtᵢ τ.val s (fefermanProvableAtᵢ (Presentation.formula T).val φ)ⁱ
         (t ∘ fun i : Fin k ↦ i.succ.succ.succ) := by
     conv_lhs => rw [← e]

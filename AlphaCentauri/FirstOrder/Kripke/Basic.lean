@@ -231,6 +231,10 @@ lemma matrixConj {k} {φ : Fin k → Semiformulaᵢ L ξ n} :
   | succ k ih => simp [Matrix.conj, Matrix.vecTail, Fin.forall_fin_succ, ih]
 
 @[simp, grind =]
+lemma conj₂ {l : List (Semiformulaᵢ L ξ n)} : x ⊩[bv|fv] (⋀l) ↔ ∀ φ ∈ l, x ⊩[bv|fv] φ := by
+  induction l using List.induction_with_singleton' <;> simp [*]
+
+@[simp, grind =]
 lemma disj₂ {l : List (Semiformulaᵢ L ξ n)} : x ⊩[bv|fv] (⋁l) ↔ ∃ φ ∈ l, x ⊩[bv|fv] φ := by
   induction l using List.induction_with_singleton' <;> simp [*]
 

@@ -147,8 +147,8 @@ implication depth at most `X.card`, or at most `1` if `X` is empty.
 
 - [Moj25v3]
 -/
-theorem exists_nnil_impDepth_le_card (A : Formula.NNIL α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
-    ∃ B : Formula.NNIL α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
+theorem exists_nnil_impDepth_le_card (A : NNILFormula α) (hX : ∀ a ∈ A.val.atoms, a ∈ X) :
+    ∃ B : NNILFormula α, (∀ a ∈ B.val.atoms, a ∈ X) ∧ B.val.impDepth ≤ max 1 X.card ∧
       𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   classical
   obtain ⟨A, hA⟩ := A
@@ -218,8 +218,8 @@ lemma finiteModulo_nnil (X : Finset α) :
 - [Moj22]
 -/
 theorem exists_finset_nnil (X : Finset α) :
-    ∃ Δ : Finset (Formula.NNIL α), (∀ B ∈ Δ, ∀ a ∈ B.val.atoms, a ∈ X) ∧
-      ∀ A : Formula.NNIL α, (∀ a ∈ A.val.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
+    ∃ Δ : Finset (NNILFormula α), (∀ B ∈ Δ, ∀ a ∈ B.val.atoms, a ∈ X) ∧
+      ∀ A : NNILFormula α, (∀ a ∈ A.val.atoms, a ∈ X) → ∃ B ∈ Δ, 𝐈𝐧𝐭 ⊢ A.val 🡘 B.val := by
   obtain ⟨Δ, h₁, h₂⟩ := finiteModulo_nnil X
   use Δ.subtype Formula.IsNNIL
   constructor

@@ -238,7 +238,8 @@ end HasNormalForm
 - [AM19]
 -/
 theorem exists_tnnil_sigmaRelStar (A : Formula α) :
-    ∃ B : TNNILFormula α, A.boxTranslation ▶* B ∧ B ▶* A.boxTranslation := HasNormalForm.of_formula A
+    ∃ B : TNNILFormula α, A.boxTranslation ▶* B ∧ B ▶* A.boxTranslation :=
+  HasNormalForm.of_formula A
 
 private lemma exists_tnnilBox_provable_boxTranslation_iff (A : Formula α) :
     ∃ B : TNNILBoxFormula α, ∀ {𝔸 : Set (Formula α)}, (∀ C, normalOf 𝔸 ⊢ □C 🡒 □□C) →

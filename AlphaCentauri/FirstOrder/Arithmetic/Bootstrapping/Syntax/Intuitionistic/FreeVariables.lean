@@ -153,6 +153,15 @@ lemma isSentenceᵢ_iff {p : V} : IsSentenceᵢ L p ↔ IsFormulaᵢ L p ∧ fre
     rintro ⟨hp, h⟩
     exact ⟨hp, h⟩⟩
 
+@[simp, grind =]
+lemma shiftᵢ_quote {n : ℕ} (φ : Semisentenceᵢ L n) : shiftᵢ L (⌜φ⌝ : V) = ⌜φ⌝ := by
+  rw [Sentenceᵢ.quote_def, ← Semiformulaᵢ.quote_shift,
+    Semiformulaᵢ.shift_eq_self_iff.mpr (Semiformulaᵢ.freeVariables_emb φ)]
+
+@[simp, grind =]
+lemma freeVariablesᵢ_quote {n : ℕ} (φ : Semisentenceᵢ L n) : freeVariablesᵢ L (⌜φ⌝ : V) = ∅ :=
+  (shiftᵢ_eq_self_iff (Sentenceᵢ.quote_isUFormulaᵢ φ)).mp (shiftᵢ_quote φ)
+
 namespace IsSentenceᵢ
 
 instance defined : 𝚫ᴬ₁-Predicate (IsSentenceᵢ (V := V) L) via isSentenceᵢ L := .mk <| by
@@ -174,10 +183,7 @@ lemma shift_eq {p : V} (h : IsSentenceᵢ L p) : shiftᵢ L p = p :=
 @[simp, grind .]
 lemma quote (σ : Sentenceᵢ L) : IsSentenceᵢ L (⌜σ⌝ : V) where
   isFormulaᵢ := Sentenceᵢ.quote_isSemiformulaᵢ₀ σ
-  freeVariablesᵢ_eq := by
-    rw [← shiftᵢ_eq_self_iff (Sentenceᵢ.quote_isSemiformulaᵢ₀ σ).isUFormulaᵢ,
-      Sentenceᵢ.quote_def, ← Semiformulaᵢ.quote_shift,
-      Semiformulaᵢ.shift_eq_self_iff.mpr (Semiformulaᵢ.freeVariables_emb σ)]
+  freeVariablesᵢ_eq := freeVariablesᵢ_quote σ
 
 lemma sound {p : ℕ} (h : IsSentenceᵢ L p) : ∃ σ : Sentenceᵢ L, ⌜σ⌝ = p := by
   obtain ⟨φ, rfl⟩ := IsSemiformulaᵢ.sound h.isFormulaᵢ
@@ -225,10 +231,10 @@ lemma quote_allClosure (φ : Semipropositionᵢ L n) :
     simpa [qqAlls_all] using ih (∀¹ φ)
 
 @[grind =]
-lemma quote_subst_fvar {m : ℕ} (φ : Semipropositionᵢ ℒₒᵣ m) :
-    (⌜φ ⇜ fun i : Fin m ↦ (&↑i : SyntacticTerm ℒₒᵣ)⌝ : V) = substᵢ ℒₒᵣ (fvarVec ↑m) ⌜φ⌝ := by
+lemma quote_subst_fvar {m : ℕ} (φ : Semipropositionᵢ L m) :
+    (⌜φ ⇜ fun i : Fin m ↦ (&↑i : SyntacticTerm L)⌝ : V) = substᵢ L (fvarVec ↑m) ⌜φ⌝ := by
   rw [quote_subst, fvarVec_val_eq]
-  simp [Semiterm.typed_quote_fvar]
+  rfl
 
 @[grind =]
 lemma bvᵢ_quote_fixitr (χ : Propositionᵢ L) {m : ℕ} (hm : χ.fvSup ≤ m) :
@@ -284,5 +290,11 @@ lemma bvᵢ_quote_fixitr (χ : Propositionᵢ L) {m : ℕ} (hm : χ.fvSup ≤ m)
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
   exact h₁ x hx
+
+@[grind =]
+lemma _root_.FFL.FirstOrder.Sentenceᵢ.quote_allClosure (σ : Semisentenceᵢ L n) :
+    (⌜(∀¹* σ : Sentenceᵢ L)⌝ : V) = qqAlls ⌜σ⌝ ↑n := by
+  have e : (Rewriting.emb (∀¹* σ) : Propositionᵢ L) = ∀¹* (Rewriting.emb σ) := by simp
+  rw [Sentenceᵢ.quote_def, e, Semiformulaᵢ.quote_allClosure, Sentenceᵢ.quote_def]
 
 end FFL.FirstOrder.Semiformulaᵢ

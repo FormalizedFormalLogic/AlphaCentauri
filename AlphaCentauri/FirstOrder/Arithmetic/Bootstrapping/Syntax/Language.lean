@@ -71,4 +71,67 @@ instance (k : ℕ) : (Language.predicate k).LORDefinable where
     rw [h]
     simp
 
+/-! ### Codes of symbols inside a model -/
+
+section
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {n c : V}
+
+variable {L S}
+
+@[grind =]
+lemma isFunc_add_iff :
+    (L.add S).IsFunc n c ↔ ∃ d, c = 2 * d ∧ L.IsFunc n d ∨ c = 2 * d + 1 ∧ S.IsFunc n d := by
+  have h : (L.add S).IsFunc n c ↔
+      ∃ d ≤ c, c = 2 * d ∧ L.IsFunc n d ∨ c = 2 * d + 1 ∧ S.IsFunc n d := by
+    simp [Language.IsFunc, Language.isFunc, Language.LORDefinable.func]
+  rw [h]
+  apply exists_congr
+  intro d
+  have h₁ : d ≤ 2 * d := by simp
+  have h₂ : d ≤ 2 * d + 1 := h₁.trans le_self_add
+  grind
+
+@[grind =]
+lemma isRel_add_iff :
+    (L.add S).IsRel n c ↔ ∃ d, c = 2 * d ∧ L.IsRel n d ∨ c = 2 * d + 1 ∧ S.IsRel n d := by
+  have h : (L.add S).IsRel n c ↔
+      ∃ d ≤ c, c = 2 * d ∧ L.IsRel n d ∨ c = 2 * d + 1 ∧ S.IsRel n d := by
+    simp [Language.IsRel, Language.isRel, Language.LORDefinable.rel]
+  rw [h]
+  apply exists_congr
+  intro d
+  have h₁ : d ≤ 2 * d := by simp
+  have h₂ : d ≤ 2 * d + 1 := h₁.trans le_self_add
+  grind
+
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
+@[simp, grind .]
+lemma not_isFunc_predicate (k : ℕ) : ¬(Language.predicate k).IsFunc n c := by
+  simp [Language.IsFunc, Language.isFunc, Language.LORDefinable.func]
+
+@[simp, grind =]
+lemma isRel_predicate_iff {k : ℕ} : (Language.predicate k).IsRel n c ↔ n = k ∧ c = 0 := by
+  simp [Language.IsRel, Language.isRel, Language.LORDefinable.rel]
+
+omit [L.LORDefinable] [S.LORDefinable] in
+lemma quote_func_add_inl {k : ℕ} (f : L.Func k) :
+    (⌜(Language.Hom.add₁ L S).func f⌝ : V) = 2 * ⌜f⌝ := by
+  have h : encode ((Language.Hom.add₁ L S).func f) = 2 * encode f := rfl
+  simp [quote_func_def, h]
+
+omit [L.LORDefinable] [S.LORDefinable] in
+lemma quote_rel_add_inl {k : ℕ} (R : L.Rel k) :
+    (⌜(Language.Hom.add₁ L S).rel R⌝ : V) = 2 * ⌜R⌝ := by
+  have h : encode ((Language.Hom.add₁ L S).rel R) = 2 * encode R := rfl
+  simp [quote_rel_def, h]
+
+omit [L.LORDefinable] [S.LORDefinable] in
+lemma quote_rel_add_inr {k : ℕ} (R : S.Rel k) :
+    (⌜(Language.Hom.add₂ L S).rel R⌝ : V) = 2 * ⌜R⌝ + 1 := by
+  have h : encode ((Language.Hom.add₂ L S).rel R) = 2 * encode R + 1 := rfl
+  simp [quote_rel_def, h]
+
+end
+
 end FFL.FirstOrder.Arithmetic.Bootstrapping

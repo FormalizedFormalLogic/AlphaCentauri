@@ -1,7 +1,7 @@
 module
 
-public import AlphaCentauri.FirstOrder.Arithmetic.Bootstrapping.FormalizedSlash.HeytingArithmetic
-public import AlphaCentauri.FirstOrder.Arithmetic.HA.FixedPoint
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.Bootstrapping.FormalizedSlash.HeytingArithmetic
+public import AlphaCentauri.FirstOrder.Arithmetic.Intuitionistic.HA.FixedPoint
 
 /-!
 # Provable disjunctions and existential sentences of `𝗛𝗔` in `𝗛𝗔`

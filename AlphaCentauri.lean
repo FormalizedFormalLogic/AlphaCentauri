@@ -502,12 +502,15 @@ public import AlphaCentauri.Propositional.Kripke.Leaves
 public import AlphaCentauri.Propositional.Kripke.Pointed
 public import AlphaCentauri.Propositional.Kripke.PrimeFactors
 public import AlphaCentauri.Propositional.Kripke.Projective
+public import AlphaCentauri.Propositional.Kripke.Subextendible
 public import AlphaCentauri.Propositional.Kripke.Submodel
+public import AlphaCentauri.Propositional.Kripke.Subsimulation
 public import AlphaCentauri.Propositional.Kripke.Unprovable
 public import AlphaCentauri.Propositional.LJ.Basic
 public import AlphaCentauri.Propositional.LJ.Interpolation
 public import AlphaCentauri.Propositional.Lindenbaum
 public import AlphaCentauri.Propositional.NNILApprox
+public import AlphaCentauri.Propositional.NNILInterpolation
 public import AlphaCentauri.Propositional.NNILPreservativity
 public import AlphaCentauri.Propositional.NegativeTranslation
 public import AlphaCentauri.Propositional.Projective

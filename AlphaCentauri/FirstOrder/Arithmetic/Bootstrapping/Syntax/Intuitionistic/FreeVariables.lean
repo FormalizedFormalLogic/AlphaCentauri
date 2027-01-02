@@ -153,6 +153,15 @@ lemma isSentenceᵢ_iff {p : V} : IsSentenceᵢ L p ↔ IsFormulaᵢ L p ∧ fre
     rintro ⟨hp, h⟩
     exact ⟨hp, h⟩⟩
 
+@[simp, grind =]
+lemma shiftᵢ_quote {n : ℕ} (φ : Semisentenceᵢ L n) : shiftᵢ L (⌜φ⌝ : V) = ⌜φ⌝ := by
+  rw [Sentenceᵢ.quote_def, ← Semiformulaᵢ.quote_shift,
+    Semiformulaᵢ.shift_eq_self_iff.mpr (Semiformulaᵢ.freeVariables_emb φ)]
+
+@[simp, grind =]
+lemma freeVariablesᵢ_quote {n : ℕ} (φ : Semisentenceᵢ L n) : freeVariablesᵢ L (⌜φ⌝ : V) = ∅ :=
+  (shiftᵢ_eq_self_iff (Sentenceᵢ.quote_isUFormulaᵢ φ)).mp (shiftᵢ_quote φ)
+
 namespace IsSentenceᵢ
 
 instance defined : 𝚫ᴬ₁-Predicate (IsSentenceᵢ (V := V) L) via isSentenceᵢ L := .mk <| by
@@ -174,10 +183,7 @@ lemma shift_eq {p : V} (h : IsSentenceᵢ L p) : shiftᵢ L p = p :=
 @[simp, grind .]
 lemma quote (σ : Sentenceᵢ L) : IsSentenceᵢ L (⌜σ⌝ : V) where
   isFormulaᵢ := Sentenceᵢ.quote_isSemiformulaᵢ₀ σ
-  freeVariablesᵢ_eq := by
-    rw [← shiftᵢ_eq_self_iff (Sentenceᵢ.quote_isSemiformulaᵢ₀ σ).isUFormulaᵢ,
-      Sentenceᵢ.quote_def, ← Semiformulaᵢ.quote_shift,
-      Semiformulaᵢ.shift_eq_self_iff.mpr (Semiformulaᵢ.freeVariables_emb σ)]
+  freeVariablesᵢ_eq := freeVariablesᵢ_quote σ
 
 lemma sound {p : ℕ} (h : IsSentenceᵢ L p) : ∃ σ : Sentenceᵢ L, ⌜σ⌝ = p := by
   obtain ⟨φ, rfl⟩ := IsSemiformulaᵢ.sound h.isFormulaᵢ

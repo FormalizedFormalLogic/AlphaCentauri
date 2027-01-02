@@ -208,7 +208,7 @@ lemma _root_.FFL.FirstOrder.Theoryᵢ.provable_standardProvabilityAt_or (φ ψ :
 
 variable [𝗛𝗔 ⪯ T]
 
-private lemma fefermanProvableᵢ_of_provable_heyting (ρ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ρ) :
+lemma fefermanProvableᵢ_of_provable_heyting (ρ : Sentenceᵢ ℒₒᵣ) (h : 𝗛𝗔 ⊢ ρ) :
     FefermanProvableᵢ (Presentation.formula T).val (⌜ρ⌝ : V) :=
   .of_presentation (WeakerThan.pbl h)
 

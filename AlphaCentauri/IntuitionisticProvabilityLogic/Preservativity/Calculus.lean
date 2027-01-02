@@ -27,7 +27,7 @@ namespace Formula
 def atomsOrBoxes : Set (Formula α) := {A | A = ⊥ ∨ (∃ a, A = atom a) ∨ ∃ B, A = □B}
 
 /-- The parameters, the boxed formulas and `⊥`, written `pb` in the literature. -/
-def parametersOrBoxes : Set (Formula (ν ⊕ π)) :=
+def parametersOrBoxes : Set (Formulaₚ ν π) :=
   {A | A = ⊥ ∨ (∃ p, A = atom (.inr p)) ∨ ∃ B, A = □B}
 
 section
@@ -49,7 +49,7 @@ end
 
 section
 
-variable {A : Formula (ν ⊕ π)} {θ : VarSubstitution ν π}
+variable {A : Formulaₚ ν π} {θ : VarSubstitution ν π}
 
 @[grind =]
 lemma mem_parametersOrBoxes_iff : A ∈ parametersOrBoxes ↔ A ∈ atomsOrBoxes ∧ A.OuterClosed := by
@@ -120,11 +120,11 @@ def leAxioms : Set (Formula α × Formula α) := {P | P.2 = □P.1}
 lemma mem_leAxioms_iff {A B : Formula α} : (A, B) ∈ leAxioms ↔ B = □A := Iff.rfl
 
 /-- The pairs of `A` and `A.substOuter θ`, the axiom `A` of the literature. -/
-def substOuterAxioms : Set (Formula (ν ⊕ π) × Formula (ν ⊕ π)) :=
+def substOuterAxioms : Set (Formulaₚ ν π × Formulaₚ ν π) :=
   {P | ∃ θ : VarSubstitution ν π, P.2 = P.1.substOuter θ}
 
 @[simp, grind =]
-lemma mem_substOuterAxioms_iff {A B : Formula (ν ⊕ π)} :
+lemma mem_substOuterAxioms_iff {A B : Formulaₚ ν π} :
     (A, B) ∈ substOuterAxioms ↔ ∃ θ : VarSubstitution ν π, B = A.substOuter θ := Iff.rfl
 
 /-- The calculus with the axioms `𝔸`, the implications provable in `T`, conjunction, cut, the
@@ -254,8 +254,8 @@ end
 from `A` to `□A` is closed under every substitution under which `T` is closed.
 
 - [Moj22] -/
-theorem substVar {T : Logic (ν ⊕ π)} [Entailment.Int T] {θ : VarSubstitution ν π}
-    {A B : Formula (ν ⊕ π)} (hT : ∀ A, T ⊢ A → T ⊢ A.substVar θ)
+theorem substVar {T : Logicₚ ν π} [Entailment.Int T] {θ : VarSubstitution ν π}
+    {A B : Formulaₚ ν π} (hT : ∀ A, T ⊢ A → T ⊢ A.substVar θ)
     (h : T.PreservativityDerivable parametersOrBoxes
       (visserAxioms parametersOrBoxes ∪ leAxioms) A B) :
     T.PreservativityDerivable parametersOrBoxes (visserAxioms parametersOrBoxes ∪ leAxioms)

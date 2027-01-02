@@ -104,7 +104,9 @@ def _root_.FFL.FirstOrder.Arithmetic.cardDef : 𝚺ᴬ₁.Semisentence 2 := .mkS
 
 instance card_defined : 𝚺ᴬ₁-Function₁ (card : V → V) via cardDef := .mk
   fun v ↦ by
-    simp [cardDef, card]
+    -- The proof found by a single `simp` takes the kernel gigabytes of memory to check.
+    simp only [cardDef, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
+    simp [card]
 
 instance card_definable : 𝚺ᴬ₁-Function₁ (card : V → V) := card_defined.to_definable
 

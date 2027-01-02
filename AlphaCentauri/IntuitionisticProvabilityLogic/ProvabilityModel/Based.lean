@@ -23,12 +23,12 @@ variable {κ ν π : Type*}
 
 section
 
-variable {P : ProvabilityModel κ (ν ⊕ π)} {x y : P.World} {A B : Formula (ν ⊕ π)}
-  {Γ Δ : Set (Formula (ν ⊕ π))} {Φ : κ → Formula (ν ⊕ π)}
+variable {P : ProvabilityModel κ (ν ⊕ π)} {x y : P.World} {A B : Formulaₚ ν π}
+  {Γ Δ : Set (Formulaₚ ν π)} {Φ : κ → Formulaₚ ν π}
 
 /-- The formulas in `Δ` that are strongly forced at `x`. -/
-def localAxioms (P : ProvabilityModel κ (ν ⊕ π)) (Δ : Set (Formula (ν ⊕ π))) (x : P.World) :
-    Set (Formula (ν ⊕ π)) :=
+def localAxioms (P : ProvabilityModel κ (ν ⊕ π)) (Δ : Set (Formulaₚ ν π)) (x : P.World) :
+    Set (Formulaₚ ν π) :=
   {A ∈ Δ | x ⊩*[P] A}
 
 @[simp, grind =]
@@ -44,15 +44,15 @@ from the formulas in `Δ` that are strongly forced there.
 
 - [Moj22]
 -/
-theorem localAxioms_provable_of_sound {L : Logic (ν ⊕ π)} [Sound L P] (hΔ : L.IsAxiomatizing Δ)
+theorem localAxioms_provable_of_sound {L : Logicₚ ν π} [Sound L P] (hΔ : L.IsAxiomatizing Δ)
     (hb : ∀ A, □A ∈ Δ) (x : P.World) (h : L ⊢ A) : P.localAxioms Δ x *⊢[Logic.IPC] A := by
   have hL := hΔ
   obtain ⟨_, _, ⟨_, _, hN⟩, _⟩ := hL
   have h₁ {A} (hA : A ∈ Δ) (h : L ⊢ A) : P.localAxioms Δ x *⊢[Logic.IPC] A :=
     Context.by_axm ⟨hA, fun y _ ↦ Sound.sound (𝓜 := P) h y⟩
-  have : Entailment.Int ({A | P.localAxioms Δ x *⊢[Logic.IPC] A} : Logic (ν ⊕ π)) :=
+  have : Entailment.Int ({A | P.localAxioms Δ x *⊢[Logic.IPC] A} : Logicₚ ν π) :=
     Logic.int_of_forall_iff
-      (𝓢 := (⟨P.localAxioms Δ x⟩ : Context (Formula (ν ⊕ π)) (Logic.IPC : Logic (ν ⊕ π))))
+      (𝓢 := (⟨P.localAxioms Δ x⟩ : Context (Formulaₚ ν π) (Logic.IPC : Logicₚ ν π)))
       fun _ ↦ Iff.rfl
   exact (hΔ.provable_of (T := L ∩ {A | P.localAxioms Δ x *⊢[Logic.IPC] A})
     (fun A hA h ↦ ⟨h, h₁ hA h⟩)
@@ -62,7 +62,7 @@ theorem localAxioms_provable_of_sound {L : Logic (ν ⊕ π)} [Sound L P] (hΔ :
 
 - [Moj22]
 -/
-def IsPersistent (P : ProvabilityModel κ (ν ⊕ π)) (Φ : κ → Formula (ν ⊕ π)) : Prop :=
+def IsPersistent (P : ProvabilityModel κ (ν ⊕ π)) (Φ : κ → Formulaₚ ν π) : Prop :=
   ∀ x : P.World, IsAccessible x → ∀ y : P.World, TransGen P.MRel' x y → P.theory y ⊢ Φ x
 
 end
@@ -70,7 +70,7 @@ end
 /-! ### Based models -/
 
 variable {K : Kripke.Model κ (ν ⊕ π)} [IsConverseWellFounded κ K.MRel']
-  {Γ Δ : Set (Formula (ν ⊕ π))} {Φ Ψ : κ → Formula (ν ⊕ π)} {x : κ} {A B : Formula (ν ⊕ π)}
+  {Γ Δ : Set (Formulaₚ ν π)} {Φ Ψ : κ → Formulaₚ ν π} {x : κ} {A B : Formulaₚ ν π}
 
 /-- The provability model on `K` in which the set of every world `x` consists of the consequences,
 in intuitionistic propositional logic, of `Φ x` and the formulas in `Δ` that are strongly forced at
@@ -79,7 +79,7 @@ in intuitionistic propositional logic, of `Φ x` and the formulas in `Δ` that a
 - [Moj22]
 -/
 def based (K : Kripke.Model κ (ν ⊕ π)) [IsConverseWellFounded κ K.MRel']
-    (Δ : Set (Formula (ν ⊕ π))) (Φ : κ → Formula (ν ⊕ π)) : ProvabilityModel κ (ν ⊕ π) where
+    (Δ : Set (Formulaₚ ν π)) (Φ : κ → Formulaₚ ν π) : ProvabilityModel κ (ν ⊕ π) where
   toModel := K
   theory := (IsConverseWellFounded.cwf (rel := K.MRel')).transGen.fix fun x T ↦
     {A | insert (Φ x) (localAxioms ⟨K, fun y ↦ {B | ∃ h, B ∈ T y h}⟩ Δ x) *⊢[Logic.IPC] A}
@@ -90,7 +90,7 @@ lemma provable_iff : (based K Δ Φ).theory x ⊢ A ↔
     insert (Φ x) ((based K Δ Φ).localAxioms Δ x) *⊢[Logic.IPC] A := by
   have h₁ : (based K Δ Φ).theory x = {A | insert (Φ x) (localAxioms ⟨K, fun y ↦
       {B | ∃ _ : TransGen (flip K.MRel') y x, B ∈ (based K Δ Φ).theory y}⟩ Δ x) *⊢[Logic.IPC] A} :=
-    WellFounded.fix_eq (C := fun _ ↦ Logic (ν ⊕ π))
+    WellFounded.fix_eq (C := fun _ ↦ Logicₚ ν π)
       (IsConverseWellFounded.cwf (rel := K.MRel')).transGen _ x
   have h₂ : localAxioms ⟨K, fun y ↦
       {B | ∃ _ : TransGen (flip K.MRel') y x, B ∈ (based K Δ Φ).theory y}⟩ Δ x =
@@ -105,7 +105,7 @@ lemma provable_iff : (based K Δ Φ).theory x ⊢ A ↔
   rw [h₁, h₂]
   rfl
 
-lemma eq_of_provable_iff {T : κ → Logic (ν ⊕ π)}
+lemma eq_of_provable_iff {T : κ → Logicₚ ν π}
     (hT : ∀ x A, T x ⊢ A ↔ insert (Φ x) (localAxioms ⟨K, T⟩ Δ x) *⊢[Logic.IPC] A) :
     ⟨K, T⟩ = based K Δ Φ := by
   suffices h : ∀ x, T x = (based K Δ Φ).theory x from congrArg (mk K) (funext h)
@@ -144,7 +144,7 @@ theorem isLocallySound_iff : (based K Δ Φ).IsLocallySound ↔
   · exact fun h x hx ↦ h x hx _ provable_family
   · intro h x hx A hA
     have := (based K Δ Φ).int_setOf_forces {x}
-    have h₁ : ({A | ∀ y ∈ ({x} : Set κ), y ⊩[based K Δ Φ] A} : Logic (ν ⊕ π)) ⊢ A := by
+    have h₁ : ({A | ∀ y ∈ ({x} : Set κ), y ⊩[based K Δ Φ] A} : Logicₚ ν π) ⊢ A := by
       apply Context.provable_map (f := id) (fun _ _ h₁ h₂ ↦ h₁ ⨀ h₂)
         (fun _ h ↦ Logic.IPC.subset_of_int h) _ (provable_iff.mp hA)
       rintro B (rfl | hB) _ rfl
@@ -206,9 +206,9 @@ to formulas in `Γ`.
 
 - [Moj22]
 -/
-def IsBased (P : ProvabilityModel κ (ν ⊕ π)) (Δ Γ : Set (Formula (ν ⊕ π))) : Prop :=
+def IsBased (P : ProvabilityModel κ (ν ⊕ π)) (Δ Γ : Set (Formulaₚ ν π)) : Prop :=
   ∃ (K : Kripke.Model κ (ν ⊕ π)) (_ : IsConverseWellFounded κ K.MRel')
-    (Φ : κ → Formula (ν ⊕ π)), P = based K Δ Φ ∧ P.IsPersistent Φ ∧
+    (Φ : κ → Formulaₚ ν π), P = based K Δ Φ ∧ P.IsPersistent Φ ∧
       ∀ x : P.World, ∃ E ∈ Γ, P.localAxioms Δ x *⊢[Logic.IPC] Φ x 🡘 E
 
 lemma isBased_verum (h : ⊤ ∈ Γ) : (based K Δ fun _ ↦ ⊤).IsBased Δ Γ :=

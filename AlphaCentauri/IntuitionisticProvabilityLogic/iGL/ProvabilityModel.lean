@@ -61,7 +61,7 @@ provability models.
 - [Moj22]
 -/
 theorem stronglySound_union_atoms_of_isBased {ν π : Type*} {P : ProvabilityModel κ (ν ⊕ π)}
-    {S : Set (ν ⊕ π)} {Γ Δ : Set (Formula (ν ⊕ π))} (hP : P.IsBased Δ Γ)
+    {S : Set (ν ⊕ π)} {Γ Δ : Set (Formulaₚ ν π)} (hP : P.IsBased Δ Γ)
     (hΔ : (normalOf
       ({□A 🡒 □□A | A} ∪ {□(□A 🡒 A) 🡒 □A | A} ∪ {atom a 🡒 □(atom a) | a ∈ S})).IsAxiomatizing Δ)
     (hb : ∀ A, □A ∈ Δ) (hSΔ : ∀ a ∈ S, atom a ∈ Δ) (hS : P.toModel.AscendingOn S) :

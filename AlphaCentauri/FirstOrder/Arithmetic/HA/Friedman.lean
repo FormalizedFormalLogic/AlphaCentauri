@@ -55,6 +55,26 @@ theorem provable_friedmanTranslation (A : Sentenceᵢ ℒₒᵣ) {σ : Sentence�
   rw [Rewriting.emb, Semiformulaᵢ.rew_friedmanTranslation]
   simpa using derivable_friedmanTranslation (derivable_zero_iff.mpr h) (A : Propositionᵢ ℒₒᵣ)
 
+variable {n : ℕ}
+
+/-- If `𝗛𝗔` proves the universal closure of `φ`, then it proves that of the Friedman translation of
+`φ` by `A`. -/
+@[grind <=]
+theorem provable_allClosure_friedmanTranslation {φ : Semisentenceᵢ ℒₒᵣ n} (h : 𝗛𝗔 ⊢ ∀¹* φ)
+    (A : Semisentenceᵢ ℒₒᵣ n) : 𝗛𝗔 ⊢ ∀¹* φ^[A] := by
+  rw [provable_allClosure_iff] at h ⊢
+  simp only [Rewriting.emb, Rewriting.subst, Semiformulaᵢ.rew_friedmanTranslation]
+  simpa using derivable_friedmanTranslation h _
+
+@[simp, grind .]
+lemma provable_allClosure_imp_friedmanTranslation (A φ : Semisentenceᵢ ℒₒᵣ n) :
+    𝗛𝗔 ⊢ ∀¹* (A 🡒 φ^[A]) := by
+  rw [provable_allClosure_iff]
+  simp only [Rewriting.emb, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    Semiformulaᵢ.rew_friedmanTranslation]
+  exact .imply_intro <| (Derivable.assumption _ _).trans_lj <|
+    LJ.Derivation.friedmanTranslationIntro _ _
+
 end HeytingArithmetic
 
 end FFL.FirstOrder.Arithmetic

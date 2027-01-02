@@ -419,6 +419,18 @@ lemma provable_allClosure_imp_imp_iff : T ⊢ ∀¹* (φ ⋏ ψ 🡒 χ) ↔ T �
     · exact (Derivable.assumption _ _).and_left
     · exact (Derivable.assumption _ _).and_right
 
+lemma provable_allClosure_imp_and_iff :
+    T ⊢ ∀¹* (φ 🡒 ψ ⋏ χ) ↔ T ⊢ ∀¹* (φ 🡒 ψ) ∧ T ⊢ ∀¹* (φ 🡒 χ) := by
+  simp only [provable_allClosure_iff, Rewriting.subst, LogicalConnective.HomClass.map_imply,
+    LogicalConnective.HomClass.map_and]
+  constructor
+  · intro h
+    have h' := (h.of_empty _).mp (.assumption 0 _)
+    exact ⟨h'.and_left.imply_intro, h'.and_right.imply_intro⟩
+  · rintro ⟨h₁, h₂⟩
+    exact (((h₁.of_empty _).mp (.assumption 0 _)).and_intro
+      ((h₂.of_empty _).mp (.assumption 0 _))).imply_intro
+
 lemma provable_allClosure_imp_all_iff {ψ : Semisentenceᵢ L (n + 1)} :
     T ⊢ ∀¹* ((φ ⇜ fun i ↦ #i.succ) 🡒 ψ) ↔ T ⊢ ∀¹* (φ 🡒 ∀¹ ψ) := by
   constructor

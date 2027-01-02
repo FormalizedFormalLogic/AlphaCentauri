@@ -253,6 +253,29 @@ theorem provable_of_peano_pi2 {k : ℕ} {ψ : ArithmeticSemisentence k}
   apply provable_allClosure_iff.mpr
   exact himp.mp (.of_lj .verum)
 
+lemma provable_of_models {k : ℕ} {ψ : ArithmeticSemisentence k} (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M), M ⊧/v ψ) :
+    𝗛𝗔 ⊢ ∀¹* ψⁱ :=
+  provable_of_peano_pi2 hψ <| complete 𝗣𝗔 _ fun (M : Type) _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
+    simpa using h M
+
+lemma provable_imp_of_models {k : ℕ} {φ ψ : ArithmeticSemisentence k}
+    (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M), M ⊧/v φ → M ⊧/v ψ) :
+    𝗛𝗔 ⊢ ∀¹* (φⁱ 🡒 ψⁱ) :=
+  provable_imp_of_peano hψ <| complete 𝗣𝗔 _ fun (M : Type) _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory M 𝗜𝚺₁ 𝗣𝗔 inferInstance
+    simpa using h M
+
+lemma provable_iff_of_models {k : ℕ} {φ ψ : ArithmeticSemisentence k}
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) (hψ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ)
+    (h : ∀ (M : Type) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (v : Fin k → M), M ⊧/v φ ↔ M ⊧/v ψ) :
+    𝗛𝗔 ⊢ ∀¹* (φⁱ 🡘 ψⁱ) :=
+  provable_allClosure_and_iff.mpr
+    ⟨provable_imp_of_models hψ fun M _ _ v ↦ (h M v).mp,
+      provable_imp_of_models hφ fun M _ _ v ↦ (h M v).mpr⟩
+
 /-- `𝗛𝗔` proves every true `Σ₁` sentence. -/
 theorem provable_of_models_sigma1 {σ : ArithmeticSentence}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) (h : ℕ↓[ℒₒᵣ] ⊧ σ) : 𝗛𝗔 ⊢ σⁱ :=

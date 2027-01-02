@@ -36,6 +36,9 @@ instance : Semantics (PointedModel α) (Formula α) := ⟨fun P A ↦ P.point �
 lemma models_of_provable_imp (h : 𝐈𝐧𝐭 ⊢ A 🡒 B) (hA : P ⊧ A) : P ⊧ B :=
   Logic.Int.kripke_sound P.model h _ _ (P.model.rel_refl _) hA
 
+lemma models_congr_of_provable_iff (h : 𝐈𝐧𝐭 ⊢ A 🡘 B) : P ⊧ A ↔ P ⊧ B :=
+  ⟨models_of_provable_imp (Entailment.K_left h), models_of_provable_imp (Entailment.K_right h)⟩
+
 /-- The point has finitely many worlds above it. -/
 def IsFinite (P : PointedModel α) : Prop := {x : P.model.World | P.point ≼ x}.Finite
 
@@ -68,16 +71,32 @@ lemma models_imp_iff (h : P.Extends Q) :
     · exact (h₁ (hA.mono Rz')).mono Rz
     · exact (hQ i _).mpr (h₂ i) z Ri hA
 
+/-- The subformulas of `A` forced by an extension of a family are determined by the atoms it forces
+and by the subformulas of `A` forced in the whole family. -/
+lemma models_iff_of_mem_subformulas [DecidableEq α] {κ : Type*} {Q' : κ → PointedModel α}
+    (h : P.Extends Q) (h' : P'.Extends Q')
+    (hQ : ∀ B ∈ A.subformulas, (∀ i, Q i ⊧ B) ↔ ∀ i, Q' i ⊧ B)
+    (hA : ∀ a, #a ∈ A.subformulas → (P ⊧ #a ↔ P' ⊧ #a)) (hB : B ∈ A.subformulas) :
+    P ⊧ B ↔ P' ⊧ B := by
+  induction B with
+  | atom a => exact hA a hB
+  | falsum => rfl
+  | and B C ihB ihC =>
+    have h₁ := Formula.subformulas.mem_and hB
+    exact and_congr (ihB h₁.left) (ihC h₁.right)
+  | or B C ihB ihC =>
+    have h₁ := Formula.subformulas.mem_or hB
+    exact or_congr (ihB h₁.left) (ihC h₁.right)
+  | imp B C ihB ihC =>
+    have h₁ := Formula.subformulas.mem_imp hB
+    rw [h.models_imp_iff, h'.models_imp_iff, ihB h₁.left, ihC h₁.right, hQ _ hB]
+
 /-- The formulas forced by an extension of a family are determined by the atoms it forces. -/
 lemma models_congr (h : P.Extends Q) (h' : P'.Extends Q)
     (hA : ∀ a ∈ A.atoms, P ⊧ #a ↔ P' ⊧ #a) : P ⊧ A ↔ P' ⊧ A := by
-  induction A with
-  | atom a => exact hA a (by simp)
-  | falsum => rfl
-  | and A B ihA ihB => exact and_congr (ihA (by grind)) (ihB (by grind))
-  | or A B ihA ihB => exact or_congr (ihA (by grind)) (ihB (by grind))
-  | imp A B ihA ihB =>
-    rw [h.models_imp_iff, h'.models_imp_iff, ihA (by grind), ihB (by grind)]
+  classical
+  exact h.models_iff_of_mem_subformulas h' (fun _ _ ↦ Iff.rfl)
+    (fun a ha ↦ hA a <| Formula.atom_mem_subformulas.mp ha) Formula.subformulas.mem_self
 
 end Extends
 

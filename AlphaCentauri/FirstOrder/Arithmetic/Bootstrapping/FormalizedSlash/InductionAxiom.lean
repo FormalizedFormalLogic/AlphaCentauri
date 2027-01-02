@@ -157,7 +157,8 @@ private lemma conjunct_of_qqAlls (hp : IsSemiformulaᵢ ℒₒᵣ m p) (hs : shi
   apply (hE.conjunct_fvarVec_substᵢ hv (lt_of_mem_termFreeVariables_nth_fvarVec m) hp hs
     hpN).derivable_iff_zero.mp
   apply hE.of_boundedDerivableᵢ (t := insert (qqAlls p m) ∅) (by simp) (by simpa using hv)
-    (.of_qqAlls hp hv <| .initial (by simp [hx]) (by simpa using hN) (by simp))
+    (substᵢ_of_qqAlls (by definability) (fun _ _ _ ht d ↦ d.specialize ht) hp hv <|
+      BoundedDerivableᵢ.initial (by simp [hx]) (by simpa using hN) (by simp))
   intro q hq
   obtain rfl : q = qqAlls p m := by simpa using hq
   have hs' : shiftᵢ ℒₒᵣ (qqAlls p m) = qqAlls p m := by rw [shiftᵢ_qqAlls hp.isUFormulaᵢ, hs]

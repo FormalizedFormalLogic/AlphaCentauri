@@ -58,6 +58,10 @@ lemma mapFunc_mapFunc (f : {k : ℕ} → L₁.Func k → L₂.Func k) (g : {k : 
   | fvar x => rfl
   | func h v ih => exact congrArg _ (funext ih)
 
+@[simp, grind =]
+lemma lMap_id (t : Semiterm L ξ n) : t.lMap (.id L) = t :=
+  (mapFunc_eq_lMap _ t).symm.trans (mapFunc_id t)
+
 end Semiterm
 
 namespace Rew
@@ -265,6 +269,20 @@ lemma substPredicate_rel_pred (Φ : L →ᵥ M) (Ξ : Semisentenceᵢ M k)
     substPredicate Φ Ξ (rel ((Language.Hom.add₂ L (Language.predicate k)).rel .pred) v) =
       Rew.embSubsts (fun i ↦ (v i).mapFunc (Language.RelSubst.ofPredicate Φ Ξ).func) ▹ Ξ := rfl
 
+variable (L k) in
+/-- The atomic formula `X x₁ … xₖ` of the predicate symbol `X`. -/
+def predicateAtom : Semisentenceᵢ (L.add (Language.predicate k)) k :=
+  rel ((Language.Hom.add₂ L (Language.predicate k)).rel .pred) (#·)
+
+@[simp, grind =]
+lemma substPredicate_predicateAtom (Φ : L →ᵥ M) (Ξ : Semisentenceᵢ M k) :
+    substPredicate Φ Ξ (predicateAtom L k) = Ξ := by
+  rw [predicateAtom, substPredicate_rel_pred]
+  have h : Rew.embSubsts (fun i : Fin k ↦ Semiterm.mapFunc (L₁ := L.add (Language.predicate k))
+      (Language.RelSubst.ofPredicate Φ Ξ).func (#i)) = (Rew.id : Rew M Empty k Empty k) :=
+    Rew.ext _ _ (fun i ↦ by simp [Semiterm.mapFunc]) fun i ↦ i.elim
+  rw [h, ReflectiveRewriting.id_app]
+
 @[simp, grind =]
 lemma substPredicate_rel_inl {m : ℕ} (Φ : L →ᵥ M) (Ξ : Semisentenceᵢ M k) (R : L.Rel m)
     (v : Fin m → Semiterm (L.add (Language.predicate k)) ξ n) :
@@ -273,7 +291,8 @@ lemma substPredicate_rel_inl {m : ℕ} (Φ : L →ᵥ M) (Ξ : Semisentenceᵢ M
   exact (substRel_rel _ _ _).trans <| by
     simp [Language.RelSubst.ofPredicate, Language.Hom.rel_add₁, rew_rel]
 
-private lemma mapFunc_ofPredicate_lMap_add₁ (Φ : L →ᵥ M) (Ξ : Semisentenceᵢ M k)
+@[simp, grind =]
+lemma mapFunc_ofPredicate_lMap_add₁ (Φ : L →ᵥ M) (Ξ : Semisentenceᵢ M k)
     (t : Semiterm L ξ n) :
     (t.lMap (Language.Hom.add₁ L (Language.predicate k))).mapFunc
       (Language.RelSubst.ofPredicate Φ Ξ).func = t.mapFunc Φ.func := by
